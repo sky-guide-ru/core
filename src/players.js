@@ -164,6 +164,9 @@ export function createPlayers(o) {
     const guildP = o.guildFor ? o.guildFor(v.player.uuid, { allowFetch: budgetLeft() > 10 }).catch(() => null) : null;
     // Онлайн и остров (/status, кэш 2 минуты) — тоже лишний запрос: только пока лимит не на исходе
     const statusP = o.statusFor && budgetLeft() > 10 ? o.statusFor(v.player.uuid).catch(() => null) : null;
+    // Ранг (/player) — тоже параллельно с профилем, а не после разбора: раньше запросы шли друг за другом,
+    // и первое открытие нового игрока ждало их сумму (до 2–3 с)
+    const rankP = o.rankFor && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
     const { resp, at } = await profilesOf(v.player.uuid, { force, ttlMs });
     const list = resp?.profiles || [];
     v.profiles = list.filter(p => p.members?.[v.player.uuid]).map(p => ({ id: p.profile_id, name: p.cute_name, selected: !!p.selected, mode: p.game_mode || 'normal', members: Math.max(1, coopRoster(p).length) }));
@@ -173,16 +176,18 @@ export function createPlayers(o) {
     // Просили профиль, которого у игрока нет (опечатка, удалён) — показываем основной, но говорим об этом
     const w = (want || '').toLowerCase().replace(/-/g, '');
     v.missingProfile = w && w !== String(profile.cute_name || '').toLowerCase() && w !== profile.profile_id ? want : null;
+    // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов); параллельно с Garden и музеем
+    const bingoP = o.bingoFor && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10 ? o.bingoFor(v.player.uuid).catch(() => null) : null;
     const extra = await extrasOf(profile.profile_id, v.player.uuid);
     const member = await parse.parseMember(profile, v.player.uuid, extra);
     // ранг — лишний запрос: только пока лимит ключа не на исходе
-    if (o.rankFor && budgetLeft() > 10) member.rank = await o.rankFor(v.player.uuid).catch(() => null);
+    if (rankP) member.rank = await rankP;
     member.hypixel = (o.hypixelInfo || hypixelInfo)(v.player.uuid); // из того же ответа /player, без запроса
     if (guildP) member.guild = await guildP;
     if (statusP) member.online = await statusP;
     // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов)
-    if (o.bingoFor && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10) {
-      const raw = await o.bingoFor(v.player.uuid).catch(() => null);
+    if (bingoP) {
+      const raw = await bingoP;
       member.bingo = (o.bingoOf || bingoOf)(raw, o.bingoEvent?.() || null);
       if (member.gameMode === 'bingo') member.bingoGoals = bingoGoalsLeft(raw, o.bingoEvent?.() || null);
     }

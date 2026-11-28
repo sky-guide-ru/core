@@ -181,3 +181,15 @@ test('строка с диска: сохранённый ключ восстан
   remember('Новый уровень SkyBlock: 321!', { key: 'Новый уровень SkyBlock: {0}!', vals: ['321'] });
   assert.equal(tt.tr('Новый уровень SkyBlock: 321!'), 'New SkyBlock level: 321!');
 });
+
+test('перевод: готовые строки и объекты ответа запоминаются, ключ, появившийся позже, тоже переводится', () => {
+  const t = createTranslator({ 'Торговля': 'Trading', 'Осталось {0} шт.': '{0} left' }, { messageOf });
+  const body = { tag: 'Торговля', list: ['Торговля', 'Новое слово'] }, skip = new Set();
+  const a = t.deep(body, skip);
+  assert.deepEqual(a, { tag: 'Trading', list: ['Trading', 'Новое слово'] });
+  assert.equal(t.deep(body, skip), a, 'тот же объект ответа — готовый перевод');
+  assert.equal(t.tr('Торговля'), 'Trading');
+  // Строка со вставкой, собранная после первого промаха: перевод по ключу работает
+  const s = ru`Осталось ${7} шт.`;
+  assert.equal(t.tr(s), '7 left');
+});
