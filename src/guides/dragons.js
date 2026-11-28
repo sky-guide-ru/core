@@ -3,6 +3,7 @@
 import { fmtCoins, plural, num, sortNext, nice } from './combat/util.js';
 import { DRAGONS, SLOTS, FRAGS_PER, PLACE_WEIGHT, MAJOR, FRAG_WEIGHT, FRAG_MAX, ZEALOT, EYE_SOURCES } from './dragons-data.js';
 import { tx } from '../../i18n/msg.js';
+import { equipSection, equipNextStep } from './equipment.js';
 import { statSheet } from '../calc/stats.js';
 import { petLevel } from '../parse/leveling.js';
 
@@ -240,6 +241,9 @@ export function build(m, ctx) {
       ? tx`Убито драконов: ${num(totalKills)}${kills.superior ? tx`, из них Superior ${num(kills.superior)}` : ''}. Summoning Eye: ${num(eyes)}${placed ? tx`, положено ${num(placed)}` : ''}.`
       : tx`Драконов пока не убивал. Summoning Eye: ${num(eyes)}${specials ? tx`, Special Zealot: ${num(specials)}` : ''}.`;
 
+  const eqStep = combat >= 12 ? equipNextStep(ctx, 'dragons', 35) : null;
+  if (eqStep) next.push(eqStep);
+
   return {
     summary,
     status,
@@ -253,6 +257,7 @@ export function build(m, ctx) {
         'Урон по дракону режется: всё, что выше 0,4% его HP за удар, почти не засчитывается. Поэтому важнее частые попадания (Ferocity, шортбоу), чем один огромный удар.',
         'Не путать с Dragon\'s Lair в Crystal Hollows: там продают Golden Dragon, драконов там не призывают.',
       ] },
+      equipSection(ctx, 'dragons'),
       { kind: 'table', title: 'Варианты дракона', card: 'variants', note: 'Шанс — с каким вариантом вылупится дракон. Фрагменты падают того же вида. Цена брони — полный сет на аукционе.',
         columns: ['Дракон', 'Шанс', 'Особенность', 'Фрагмент', 'Цена', 'Броня: сет и бонус', 'Только с него'], rows: typeRows },
       { kind: 'table', title: 'Вклад (Dragon Weight)', card: 'weight', note: 'Вклад = 100 за каждый свой Summoning Eye + бонус за место по урону + до 100 за долю урона от лидера. Максимум с глаз — 800.',

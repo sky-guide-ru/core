@@ -42,9 +42,14 @@ const RF = {
 };
 const MOLTEN_WHY = '+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть';
 const CAYENNE = { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' };
+const C12 = { skill: 'combat', lvl: 12 };
+const ENDER_WHY = '+15 Health, +10 Defense; на End Island вдвое больше';
+const DRAGONFADE = S('DRAGONFADE_CLOAK', '+5 Strength, +30 Health, +5 Defense; на End Island втрое больше, урон по драконам ×1,01', { skill: 'combat', lvl: 15 });
+const RIFT_NECK = S('RIFT_NECKLACE_OUTSIDE', 'при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее', null, { how: 'Elise в Rift; статы растут с числом Timecharms, максимум на 8' });
 const DMG_SLOTS = {
   necklace: [
     S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
+    RIFT_NECK,
   ],
   cloak: [
     S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW),
@@ -66,6 +71,7 @@ const SURV_SLOTS = {
   necklace: [
     S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
     S('TERA_SHELL_NECKLACE', '+80 Health, +30 Defense, +20 Intelligence; с ним не ловятся Trophy Fish', C22),
+    RIFT_NECK,
   ],
   cloak: [
     S('GHAST_CLOAK', '+7 Health, +7 Defense, лечит 5 Health в секунду', C22),
@@ -85,6 +91,7 @@ const MAGE_SLOTS = {
   necklace: [
     S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
     S('LAVA_SHELL_NECKLACE', '+100 Health, +30 Defense, +50 Intelligence; Health Regen падает до 0', C22),
+    RIFT_NECK,
   ],
   cloak: [S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW)],
   belt: [S('MOLTEN_BELT', MOLTEN_WHY, C22, MOLTEN_HOW)],
@@ -155,6 +162,7 @@ export const EQUIP = {
       gloves: [
         S('LOTUS_BRACELET', '+5 Farming Fortune, +10 Health', { garden: 2, skill: 'farming', lvl: 10 }),
         S('BLOSSOM_BRACELET', '+7 Farming Fortune, +15 Health', { garden: 6, skill: 'farming', lvl: 20 }),
+        S('SUNS_GRASP', '+12 Farming Fortune; при сборе рукой ×2 Overbloom (до 500 Farming Fortune), культуры сажаются сами', null),
       ],
     },
   },
@@ -205,30 +213,63 @@ export const EQUIP = {
       necklace: [
         S('ANGLER_NECKLACE', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
         S('BACKWATER_NECKLACE', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
-        S('THUNDERBOLT_NECKLACE', '+1,5% Sea Creature Chance, +40 Health, ×1,1 урона по Magmatic-мобам', { skill: 'fishing', lvl: 36 }),
-        S('MAGMA_LORD_GAUNTLET', '+2,5% Sea Creature Chance, Magic Find на Lava Sea Creatures, защита от лавы', { skill: 'fishing', lvl: 45 }),
+        S('FROZEN_AMULET', '+3 Fishing Speed, +1% Sea Creature Chance, +0,5% Treasure Chance', null, { event: true, how: 'Lukas the Aquarist за Fishy Treats в Year of the Seal' }),
+        S('THUNDERBOLT_NECKLACE', '+1,5% Sea Creature Chance, +40 Health, +30 Defense, ×1,1 урона по Magmatic-мобам', { skill: 'fishing', lvl: 36 }),
+        S('MAGMA_LORD_GAUNTLET', '+2,5% Sea Creature Chance, +45 Health, +2 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы', { skill: 'fishing', lvl: 45 }),
       ],
       cloak: [
         S('ANGLER_CLOAK', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
         S('BACKWATER_CLOAK', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
-        S('ICHTHYIC_CLOAK', '+6 Fishing Speed'),
-        S('FINWAVE_CLOAK', '+10 Fishing Speed'),
-        S('GILLSPLASH_CLOAK', '+14 Fishing Speed, +2 Health Regen'),
+        S('ICHTHYIC_CLOAK', '+6 Fishing Speed, +10 Health'),
+        S('FINWAVE_CLOAK', '+10 Fishing Speed, +15 Health, +1 Health Regen'),
+        S('GILLSPLASH_CLOAK', '+14 Fishing Speed, +25 Health, +2 Health Regen'),
       ],
       belt: [
         S('ANGLER_BELT', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
         S('BACKWATER_BELT', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
-        S('ICHTHYIC_BELT', '+6 Fishing Speed'),
-        S('FINWAVE_BELT', '+10 Fishing Speed'),
-        S('GILLSPLASH_BELT', '+14 Fishing Speed, +2 Health Regen'),
+        S('ICHTHYIC_BELT', '+6 Fishing Speed, +12 Health'),
+        S('FINWAVE_BELT', '+10 Fishing Speed, +18 Health, +1 Health Regen'),
+        S('GILLSPLASH_BELT', '+14 Fishing Speed, +30 Health, +2 Health Regen'),
       ],
       gloves: [
         S('ANGLER_BRACELET', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
         S('BACKWATER_GLOVES', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
-        S('ICHTHYIC_GLOVES', '+6 Fishing Speed'),
-        S('FINWAVE_GLOVES', '+10 Fishing Speed'),
-        S('GILLSPLASH_GLOVES', '+14 Fishing Speed, +2 Health Regen'),
+        S('ICHTHYIC_GLOVES', '+6 Fishing Speed, +8 Health'),
+        S('FINWAVE_GLOVES', '+10 Fishing Speed, +12 Health, +1 Health Regen'),
+        S('GILLSPLASH_GLOVES', '+14 Fishing Speed, +20 Health, +2 Health Regen'),
       ],
+    },
+  },
+  trophy: {
+    title: 'Equipment для Trophy Fish',
+    note: 'Fisherman-набор — за коллекции рыбы. Каждая часть даёт +1% Trophy Fish Chance; по Fishing Speed он слабее Gillsplash, так что надевай его только для Trophy Fish.',
+    mix: 'Набора с бонусом нет: каждая часть Fisherman даёт свой +1% Trophy Fish Chance, носить можно и часть.',
+    reforge: { name: 'Snowy', stone: 'TERRY_SNOWGLOBE', why: 'Fishing Speed и Sea Creature Chance' },
+    slots: {
+      necklace: [S('PRISMARINE_NECKLACE', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Prismarine Shard VII' })],
+      cloak: [S('CLOWNFISH_CLOAK', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Tropical Fish VII' })],
+      belt: [S('SPONGE_BELT', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Sponge V' })],
+      gloves: [S('CLAY_BRACELET', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Clay V' })],
+    },
+  },
+  dragons: {
+    title: 'Equipment для The End и драконов',
+    note: 'На End Island вещи Ender дают ×2 статов, а Dragonfade Cloak — ×3. Драконов мечом бить тяжело: обычно бьют луком (Terminator) или магом (Hyperion). Dragonfuse Glove нужен только с Aspect of the Dragons.',
+    mix: 'Ender-набора с бонусом нет: каждая часть просто удваивает свои статы на End Island, поэтому их можно смешивать с чем угодно.',
+    enchant: CAYENNE,
+    roles: {
+      dmg: { label: 'Лук / ближний бой', why: 'Strength и Crit Damage: Terminator и другие луки', reforge: RF.dmg, slots: {
+        necklace: [S('ENDER_NECKLACE', ENDER_WHY, C12), S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW), RIFT_NECK],
+        cloak: [S('ENDER_CLOAK', ENDER_WHY, C12), S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW), DRAGONFADE, ...DMG_SLOTS.cloak.slice(1)],
+        belt: [S('ENDER_BELT', ENDER_WHY, C12), ...DMG_SLOTS.belt],
+        gloves: [S('ENDER_GAUNTLET', ENDER_WHY, C12), ...DMG_SLOTS.gloves],
+      } },
+      mage: { label: 'Mage', why: 'Intelligence: Hyperion и другие мечи со способностью', reforge: RF.mage, slots: {
+        necklace: [S('ENDER_NECKLACE', ENDER_WHY, C12), ...MAGE_SLOTS.necklace],
+        cloak: [S('ENDER_CLOAK', ENDER_WHY, C12), S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW), DRAGONFADE],
+        belt: [S('ENDER_BELT', ENDER_WHY, C12), ...MAGE_SLOTS.belt],
+        gloves: [S('ENDER_GAUNTLET', ENDER_WHY, C12), ...MAGE_SLOTS.gloves],
+      } },
     },
   },
   kuudra: {
@@ -565,7 +606,7 @@ function equipSectionOne(ctx, key, opts = {}) {
   return {
     kind: 'equip', title: opts.title || P.def.title, news: 'equipment',
     intro: 'Equipment — 4 слота рядом с бронёй: Necklace, Cloak, Belt и Gloves/Bracelet. Каждый даёт статы, как часть брони.',
-    mix: P.def.mix || null, note: [P.def.note, note].filter(Boolean).join(' ') || null, slots,
+    mix: P.def.mix || null, note: [opts.note || P.def.note, note].filter(Boolean).join(' ') || null, slots,
   };
 }
 

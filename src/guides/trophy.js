@@ -5,6 +5,7 @@ import { TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS, armorIds, trophyTierCounts }
 import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, ASSUME } from './trophy-data.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
+import { equipSection, equipNextStep } from './equipment.js';
 import { isEn } from '../../i18n/lang.js';
 
 const PIECES = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
@@ -318,6 +319,9 @@ export default {
       rows: fish.map(x => [{ text: x.name, item: fishId(x.key) }, ...x.fillet.map(String)]),
     });
 
+    sections.push(equipSection(ctx, 'trophy'));
+    const eqStep = equipNextStep(ctx, 'trophy', 30);
+    if (eqStep) next.push(eqStep);
     sections.push(petLadderSection(ctx, 'trophy', { title: 'Питомцы для Trophy Fish' }));
 
     const tierLine = TIERS.map(t => tx`${TIER_RU[t]} ${counts.tiers[t].exact}/18`).join(' · ');

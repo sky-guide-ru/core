@@ -121,10 +121,19 @@ test('equipment: боевые роли — своя лестница и reforge,
   const sec = equipSection(c, 'combat');
   assert.equal(sec.role, 'mage');
   assert.deepEqual(sec.roles.map(r => r.key), ['dmg', 'surv', 'mage']);
-  assert.equal(sec.byRole.mage.slots[0].next.id, 'LAVA_SHELL_NECKLACE');
-  assert.equal(sec.byRole.surv.slots[0].next.id, 'TERA_SHELL_NECKLACE');
+  assert.equal(sec.byRole.mage.slots[0].next.id, 'RIFT_NECKLACE_OUTSIDE', 'Rift Necklace бесплатный — сразу он');
+  assert.ok(sec.byRole.surv.slots[0].ladder.some(x => x.id === 'TERA_SHELL_NECKLACE'));
   assert.ok(sec.byRole.surv.slots[0].upgrades.some(u => /Fortified/.test(u.label)));
   c.m.dungeons.selectedClass = 'tank';
   assert.equal(equipSection(c, 'dungeons').role, 'surv');
   assert.match(equipNextStep(c, 'combat').title, /Выживаемость/);
+});
+
+test('equipment: The End — Ender ×2 и Dragonfade в пути, роли лук и Mage', () => {
+  const c = ctx();
+  const sec = equipSection(c, 'dragons');
+  assert.deepEqual(sec.roles.map(r => r.key), ['dmg', 'mage']);
+  assert.ok(sec.byRole.dmg.slots[1].ladder.some(x => x.id === 'DRAGONFADE_CLOAK'));
+  assert.equal(sec.byRole.mage.slots[0].ladder[0].id, 'ENDER_NECKLACE');
+  assert.equal(equipSection(c, 'trophy').slots[2].next.id, 'SPONGE_BELT');
 });
