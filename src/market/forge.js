@@ -67,8 +67,26 @@ export function forgeNow(m, items, now = Date.now(), opts = {}) {
 /** Ритмы заходов в Forge: каждые 4 ч, 2 раза в день, раз в сутки. */
 export const VISITS = [4, 12, 24];
 
-/** Сколько часов рецепт занимает слот, если заходить раз в visitH часов. */
-export const slotHours = (durationH, visitH) => Math.max(1, Math.ceil(durationH / visitH - 1e-9)) * visitH;
+/** Быстрая ковка (до 15 мин): ждёшь у Forge и забираешь в тот же заход — слот между заходами не занят. */
+export const INSTANT_H = 0.25;
+export const isInstant = durationH => durationH > 0 && durationH <= INSTANT_H;
+
+/** Сколько часов рецепт занимает слот, если заходить раз в visitH часов. Быстрые рецепты — только своё время. */
+export const slotHours = (durationH, visitH) => (isInstant(durationH) ? durationH
+  : Math.max(1, Math.ceil(durationH / visitH - 1e-9)) * visitH);
+
+/**
+ * Рецепт при ритме visitH: сколько часов держит слот, доход полного слота (perHour, для раскладки),
+ * сколько слотов окупает спрос (maxSlots) и реальный доход в час с учётом спроса (earn — для таблицы).
+ * Быстрый рецепт даёт столько, сколько удаётся продать, а не «7 млн за 30 с».
+ */
+export function slotRate(r, visitH) {
+  const d = Math.max(r.durationH, 1 / 60); // как в flips.js: не меньше минуты, чтобы не делить на ноль
+  const slotH = Math.max(slotHours(r.durationH, visitH), 1 / 60);
+  const maxSlots = (r.maxSlots ?? 0) * slotH / d;
+  const perHour = r.profit / slotH;
+  return { slotH, perHour, maxSlots, earn: perHour * Math.min(1, maxSlots), instant: isInstant(r.durationH) };
+}
 
 /** Сколько штук предмета у игрока: хранилища, Sacks и уже лежащее в Forge. */
 export function stockOf(m, owned) {
@@ -120,21 +138,21 @@ export function forgeProfitPlans(mctx, m, o = {}) {
   });
   const open = rows.filter(r => !r.locked);
   const plans = VISITS.map(visitH => {
-    const sorted = open.map(r => {
-      const h = slotHours(r.durationH, visitH);
-      return { ...r, slotH: h, perHour: r.profit / h, perHourLow: 0, maxSlots: (r.maxSlots ?? 0) * h / Math.max(r.durationH, 0.01) };
-    }).sort((a, b) => b.perHour - a.perHour);
+    const sorted = open.map(r => ({ ...r, perHourLow: 0, ...slotRate(r, visitH) })).sort((a, b) => b.perHour - a.perHour);
     const p = planForge(sorted, slots);
     const used = new Set(p.used.map(u => u.id));
     return {
       visitH, perHour: p.perHour, idle: Math.round(p.idle * 10) / 10,
       used: p.used.map(u => ({ id: u.id, slots: u.slots, slotH: u.slotH, perHour: u.perHour })),
-      top: sorted.slice(0, 8).map(r => ({ id: r.id, perHour: r.perHour, slotH: r.slotH, slots: used.has(r.id) ? p.used.find(u => u.id === r.id).slots : 0 })),
+      // в таблице — по реальному доходу в час (с учётом спроса), а не по доходу «полного» слота
+      top: [...sorted].sort((a, b) => b.earn - a.earn).slice(0, 8).map(r => ({
+        id: r.id, perHour: r.earn, slotH: r.slotH, instant: r.instant, slots: used.has(r.id) ? p.used.find(u => u.id === r.id).slots : 0,
+      })),
     };
   });
   // цели: лучшие закрытые рецепты, ближайшие по уровню HotM
   const goals = rows.filter(r => r.locked).sort((a, b) => a.hotm - b.hotm || b.profit / b.durationH - a.profit / a.durationH).slice(0, 2)
-    .map(r => ({ ...r, perHour: r.profit / slotHours(r.durationH, 12) }));
+    .map(r => { const x = slotRate(r, 12); return { ...r, instant: x.instant, perHour: x.earn }; });
   return { slots, qf, rows: Object.fromEntries(rows.map(r => [r.id, r])), plans, goals };
 }
 
