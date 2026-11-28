@@ -40,3 +40,14 @@ test('reanalyze: одновременные вызовы — один разбо
   await p3;
   assert.equal(state.analysis, before);
 });
+
+test('moneyMethodsSteps: шаги по способам заработка, итог как у moneyMethods', async () => {
+  const { moneyMethods, moneyMethodsSteps } = await import('../src/market/index.js');
+  const { marketCtx } = await import('../src/analysis/money.js');
+  const m = ownercatMember(), ctx = marketCtx();
+  const it = moneyMethodsSteps(m, ctx, {});
+  let r = it.next(), n = 0;
+  while (!r.done) { n++; r = it.next(); }
+  assert.ok(n > 10, `шагов: ${n}`);
+  assert.deepEqual(strip(r.value), strip(moneyMethods(m, ctx, {})));
+});

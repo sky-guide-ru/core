@@ -43,5 +43,9 @@
  "Вещи из плана, на которые уже есть часть ресурсов. Цифры — сколько есть из нужного по рецепту.": "Items from the plan you already have some materials for. Numbers show how much of the recipe you have.",
  "Для вещей из плана в запасах пока ничего нет.": "Nothing in your stash fits items from the plan yet.",
  "можно крафтить": "ready to craft",
- "+{0} скрафтить": "+{0} craftable"
+ "+{0} скрафтить": "+{0} craftable",
+ "Вещи из плана, которые дешевле собрать из своих запасов, чем купить готовыми. Цифры — сколько есть из нужного по рецепту.": "Items from the plan that are cheaper to craft from your own stash than to buy ready-made. Numbers show how much of the recipe you already have.",
+ "выгода {0}": "save {0}",
+ "докупить на {0} вместо {1}": "buy the rest for {0} instead of {1}",
+ "всё есть, готовая стоит {0}": "you have everything, ready-made costs {0}"
 }

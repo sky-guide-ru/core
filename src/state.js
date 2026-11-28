@@ -15,7 +15,7 @@ import { resolveUuid, getProfiles, getGarden, getMuseum, keyedPause, setKeyOwner
 import { pickProfile, parseMember, parseGarden } from './parse/profile.js';
 import { analyzeAccessories, analyzeGear } from './parse/gear.js';
 import { advise, diffRoadmaps } from './analysis/roadmap.js';
-import { moneyMethods, setMoneyOwner, marketCtx } from './analysis/money.js';
+import { moneyMethodsSteps, setMoneyOwner, marketCtx } from './analysis/money.js';
 import { npcOnlyCtx } from './market/methods.js';
 import { SKILLS, SLAYERS } from '../i18n/ru.js';
 import { pricesReady, priceOf, buyPriceOf, prices } from './prices.js';
@@ -188,8 +188,8 @@ function* analyzeSteps(m) {
   const gear = analyzeGear(m);
   yield 'снаряжение';
   let methods = [];
-  try { methods = moneyMethods(m, { networth: gear?.networth?.total }); } catch (e) { console.warn('[заработок]', e.message); }
-  yield 'заработок';
+  // Способы заработка — по одному между паузами (их около полусотни, рынок считается заново после каждого обновления цен)
+  try { methods = yield* moneyMethodsSteps(m, { networth: gear?.networth?.total }); } catch (e) { console.warn('[заработок]', e.message); }
   const { roadmap, map, plan, summary, power } = advise(m, acc, gear, methods);
   yield 'план';
   // Гемы в снаряжении: цены покупки на Bazaar, статы игрока (Onyx или Jasper) — как в шаге плана «Гемы»
