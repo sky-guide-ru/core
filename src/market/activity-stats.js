@@ -29,7 +29,9 @@ export function hotmGemStats(m) {
   const env = id => ({ level: Number(nodes[id] || 0), potm: Number(m?.mining?.potm || 0) });
   const val = id => (Number(nodes[id] || 0) > 0 ? Number(calc(TREES.hotm[id]?.stats?.stat, env(id))) || 0 : 0);
   const boostDef = TREES.hotm.mining_speed_boost?.stats || {};
-  const hasBoost = Number(nodes.mining_speed_boost || 0) > 0 || Number(m?.mining?.hotm || 0) >= 1;
+  // Mining Speed Boost — способность кирки, открыта с HotM 1 (узел в профиле часто не записан); hotm — объект уровня { level }
+  const hotmLvl = Number(m?.mining?.hotm?.level ?? m?.mining?.hotm ?? 0) || 0;
+  const hasBoost = Number(nodes.mining_speed_boost || 0) > 0 || hotmLvl >= 1;
   return {
     mining_speed: val('mining_speed') + val('speedy_mineman') + val('professional'),
     mining_fortune: val('mining_fortune') + val('fortunate_mineman'),
