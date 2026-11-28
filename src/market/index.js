@@ -5,7 +5,7 @@ export { auctionKey, createBinBuilder, createSoldStore, recordSale, pruneSold, s
 export { pushHourly, trend, trendLabel } from './history.js';
 export { bazaarFlips, npcFlips, craftFlips, forgeFlips, binSnipes, buyPrice, sellValue, planForge, BAZAAR_SHARE, DEMAND_SHARE, SUSPICIOUS_PCT } from './flips.js';
 export { CROP_DATA, compressionForms, rawValue, cropProfits } from './crops.js';
-export { METHODS, moneyMethods, moneyPlan, estimateFarmingFortune, hasAny, ownedIds } from './methods.js';
+export { METHODS, moneyMethods, moneyMethodsSteps, moneyPlan, estimateFarmingFortune, hasAny, ownedIds } from './methods.js';
 export { makeSession, personalRate } from './calibration.js';
 export { topMovers } from './movers.js';
 export { categoryOf } from './categories.js';

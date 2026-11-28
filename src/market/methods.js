@@ -252,6 +252,18 @@ export function npcOnlyCtx(ctx) {
 }
 
 export function moneyMethods(member, ctx0, opts = {}) {
+  const it = moneyMethodsSteps(member, ctx0, opts);
+  let r = it.next();
+  while (!r.done) r = it.next();
+  return r.value;
+}
+
+/**
+ * Те же расчёты, что moneyMethods, шагами: после каждого способа с расчётом по рынку — yield (id способа).
+ * Разбор профиля (state.js analyzeMemberAsync) между шагами отвечает другим запросам: крафт-флипы, Forge и
+ * перепродажи по отдельности короткие, а вместе держали сервер до 0,3–0,4 с после каждого обновления цен.
+ */
+export function* moneyMethodsSteps(member, ctx0, opts = {}) {
   const out = [];
   const mode = profileMode(member?.gameMode);
   const ctx = mode.market ? ctx0 : npcOnlyCtx(ctx0);
@@ -263,6 +275,7 @@ export function moneyMethods(member, ctx0, opts = {}) {
     let computed = null;
     if (def.compute) {
       try { computed = def.compute(ctx, member, opts); } catch { computed = null; }
+      yield def.id;
     }
     // Перки мэра и министра (Aatrox, Paul, Derpy…) меняют доход: множитель к расчёту и ориентиру, личные сессии не трогаем
     const boost = mayorBoost(def, opts.perks);
