@@ -17,6 +17,8 @@ export const MOVE_MIN_HOLD = 1_000_000;
 /** Живой рынок: аукцион — от 10 продаж в сутки, Bazaar — от 100 штук продаж в сутки */
 export const MOVE_AH_SALES = 10;
 export const MOVE_BZ_PER_DAY = 100;
+/** Аукцион: самый дешёвый лот брони и оружия скачет от разных бросков и звёзд — сдвиг больше этого за сутки (неделю) считаем шумом */
+export const AH_MAX_MOVE = { d1: 30, d7: 50 };
 const MOVES_LIMIT = 12;
 const SACKS_LIMIT = 5;
 
@@ -88,7 +90,8 @@ export function myItems(member, o = {}) {
       kind = 'dup';
       reason = ru`Такая же вещь уже есть: ${dupAt}`;
     } else if (REPLACEABLE.test(type)) {
-      const better = active.filter(x => x.type === type && value(x.it) > invested).sort((a, b) => value(b.it) - value(a.it))[0];
+      // Лучшая вещь того же типа может лежать где угодно: игроки держат буры и луки в рюкзаках, пока не нужны
+      const better = withType.filter(x => x.it !== it && x.type === type && value(x.it) > invested).sort((a, b) => value(b.it) - value(a.it))[0];
       if (better) { kind = 'rep'; reason = ru`Заменён: у тебя ${stripName(better.it.name) || o.name?.(better.it.id) || better.it.id}`; }
     }
     if (!reason) {
@@ -127,8 +130,7 @@ export function myItems(member, o = {}) {
     for (const k of ['d1', 'd7']) {
       const pct = q[k];
       if (pct == null || !Number.isFinite(pct) || Math.abs(pct) < 1) continue;
-      // На аукционе скачок больше ±100% — обычно один странный лот, а не движение цены
-      if (Math.abs(pct) > 100 && q.market === 'ah' && (q.sold24 || 0) < 20) continue;
+      if (q.market === 'ah' && Math.abs(pct) > AH_MAX_MOVE[k]) continue;
       const delta = Math.round(moveDelta(hold, pct));
       moves[k].push({ id, name: a.name, count: a.count, now: Math.round(q.sell), hold: Math.round(hold), pct: Math.round(pct * 10) / 10, delta, market: q.market });
       moveTotal[k] += delta;
