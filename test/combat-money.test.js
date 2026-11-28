@@ -131,3 +131,14 @@ test('сундуки данжей: открытые этажи, ключ и Kism
   assert.ok(!r.floors.some(f => f.floor[0] === 'M'));
   assert.equal(dungeonChests(ctx, { dungeons: { catacombs: lvl(0), floors: {}, masterFloors: {} } }).floors[0].floor, 'F1');
 });
+
+test('слеер: свой Magic Find в «посчитано с» и Booster Cookie в «С улучшениями», если она не активна', () => {
+  const ctx = ctxWith({ NULL_SPHERE: [900, 850, 30_000_000], SUMMONING_EYE: [1_500_000, 1_400_000, 20_000], BOOSTER_COOKIE: [4e6, 3.9e6, 1e6] });
+  const m = { inv: { inventory: [], armor: [], equipment: [], talismans: [] }, slayers: { wolf: lvl(9), enderman: { level: 5, kills: { 1: 1, 2: 1, 3: 3, 4: 0 } } }, skills: { combat: lvl(40) }, pets: [] };
+  const [x] = moneyMethods(m, ctx, { magicFind: 80 }).filter(r => r.id === 'slayer-enderman');
+  assert.ok(x.basis.some(b => b.text === 'Magic Find 80'));
+  assert.match(x.detail, /твой, по снаряжению/);
+  const cookie = (x.upgrades || []).find(u => u.item === 'BOOSTER_COOKIE');
+  assert.ok(cookie && cookie.gainPerHour > 0 && cookie.paybackHours > 0, 'Cookie даёт прибавку и окупаемость');
+  assert.ok(x.luckShare > 0 && x.luckShare < 1, 'доля удачи из редких дропов');
+});

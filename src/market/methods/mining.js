@@ -17,6 +17,7 @@ import { sellValue, buyPrice, DEMAND_SHARE } from '../flips.js';
 import { nameOf } from '../util.js';
 import { RARE_CHANCE, RARE_PER_HOUR, meterPerRun } from '../drop-income.js';
 import { tx } from '../../../i18n/msg.js';
+import { gemMiningStats, gemRoughPerHour } from '../activity-stats.js';
 
 const M = 1_000_000;
 /** Доля дневного оборота Bazaar, которую один игрок может продать добытым. */
@@ -327,21 +328,31 @@ export const MINING_METHODS = [
     desc: 'Crystal Hollows (Ruby, Jade, Amber, Sapphire, Amethyst, Topaz) и Glacite Tunnels (Onyx, Aquamarine, Citrine, Peridot). Доход посчитан по каждому гему отдельно с учётом прочности блока после патча 0.27.3, лучший показан сверху.',
     req: m => [hollowsReq(m),
       { text: 'Гемовая дрель (Divan, Gemstone/Titanium Drill, Gemstone Gauntlet)', ok: hasAny(m, DRILLS.filter(d => !/MITHRIL|PICKONIMBUS|JUNGLE/.test(d))), soft: true, buy: ['GEMSTONE_DRILL_2', 'GEMSTONE_GAUNTLET', 'DIVAN_DRILL'] }],
-    compute: (ctx, m) => {
+    compute: (ctx, m, o = {}) => {
       const gems = [...HOLLOWS_GEMS, ...(hotm(m) >= 7 ? TUNNEL_GEMS : [])];
+      // Свои статы (лучший гемовый инструмент, броня, снаряжение, питомец, HotM) или, если их не видно, типичный темп
+      const st = gemMiningStats(m, ctx.constants);
+      const rough = g => st
+        ? [0.85, 1].map(k => gemRoughPerHour(st, GEM_STRENGTH[g], o.gemExtra) * k)
+        : RATES.gemRough.map(x => x * 2500 / GEM_STRENGTH[g]);
       const per = gems.map(g => {
-        const k = 2500 / GEM_STRENGTH[g];
-        const lo = valueOf(ctx, tx`ROUGH_${g}_GEM`, RATES.gemRough[0] * k);
-        const hi = valueOf(ctx, tx`ROUGH_${g}_GEM`, RATES.gemRough[1] * k);
-        return hi ? { g, lo: lo?.perHour || 0, hi: hi.perHour, form: hi.form, capped: hi.capped, market: hi.market } : null;
+        const [rl, rh] = rough(g);
+        const lo = valueOf(ctx, tx`ROUGH_${g}_GEM`, rl);
+        const hi = valueOf(ctx, tx`ROUGH_${g}_GEM`, rh);
+        return hi ? { g, lo: lo?.perHour || 0, hi: hi.perHour, form: hi.form, capped: hi.capped, market: hi.market, rough: rh } : null;
       }).filter(Boolean).sort((a, b) => b.hi - a.hi);
       if (!per.length || per[0].hi <= 0) return null;
       const b = per[0];
       const locked = hotm(m) >= 7 ? '' : ' Гемы Glacite Tunnels (Onyx, Aquamarine, Citrine, Peridot) откроются с HotM 7.';
+      const pace = st
+        ? tx`С твоими вещами (${st.tool.name}, Mining Speed ${fmtN(Math.round(st.speed))}, Fortune ${fmtN(Math.round(st.fortune))}, Pristine ${fmtN(st.pristine)}) выходит ≈${fmtK(b.rough)} Rough в час на ${GEM_RU[b.g]} (Flawed от Pristine пересчитаны в Rough), с переходами между жилами.`
+        : tx`Считаем ${fmtK(RATES.gemRough[0])}–${fmtK(RATES.gemRough[1])} Rough (вместе с Flawed от Pristine, пересчитанных в Rough) в час на Ruby: гемового инструмента в профиле не видно.`;
       return {
         coinsPerHour: Math.round(b.hi), range: [Math.round(b.lo), Math.round(b.hi)],
-        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. Считаем ${fmtK(RATES.gemRough[0])}–${fmtK(RATES.gemRough[1])} Rough (вместе с Flawed от Pristine, пересчитанных в Rough) в час на Ruby; гемы прочнее копаются медленнее во столько же раз.${locked}`,
+        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace} Гемы прочнее копаются медленнее.${locked}`,
         top: per.slice(0, 5).map(x => ({ id: x.form, name: tx`${GEM_RU[x.g]} (${nameOf(ctx, x.form)})`, perHour: x.hi })),
+        basis: st ? st.basis : [{ text: 'темп — типичная оценка', typical: true }],
+        gemStats: st || null,
       };
     },
     drops: ['FLAWLESS_RUBY_GEM', 'FLAWLESS_JADE_GEM', 'FLAWLESS_AMBER_GEM', 'FLAWLESS_TOPAZ_GEM', 'FLAWLESS_PERIDOT_GEM'],
@@ -541,7 +552,6 @@ export const MINING_DETAILS = {
       'Лут случайный: Divan Fragment выпадает примерно раз на 3 рана, а без него ран может уйти в минус.',
       'Основная часть дохода — Divan\'s Alloy: даже с RNG-метром он выпадает в среднем раз в ~500 ранов, до этого доход заметно ниже среднего.',
       'Детали Automaton и Jungle Key дорожают, когда много игроков делают раны.',
-      'Пока не поставил последний кристалл, остальные можно забрать обратно: не теряй их в смерти от лавы.',
     ],
     kit: [
       { text: '6 деталей Automaton для Sapphire', buy: ['SYNTHETIC_HEART'], note: 'цена одной детали' },

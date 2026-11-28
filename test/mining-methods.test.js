@@ -203,3 +203,26 @@ test('Nucleus: ран в минус без Alloy, но в плюс с метро
   const x = by(moneyMethods(member(7), ctx), 'crystal-nucleus');
   assert.ok(x.meter && x.coinsPerHour > 0, String(x.coinsPerHour));
 });
+
+test('Гемы: темп по своим вещам (инструмент, броня, HotM), «посчитано с» и Professional в «С улучшениями»', () => {
+  const drill = { id: 'DIVAN_DRILL', name: "§6Divan's Drill", lore: ['§7Mining Speed: §a+1,800', '§7Mining Fortune: §a+250', '§7Pristine: §a+4'] };
+  const m = member(10, {
+    inv: { inventory: [drill], armor: [{ id: 'DIVAN_HELMET', lore: ['§7Mining Speed: §a+300', '§7Mining Fortune: §a+100', '§7Pristine: §a+2'] }], equipment: [], wardrobe: [], talismans: [] },
+    mining: { hotm: { level: 10 }, potm: 7, nodes: { mining_speed: 50, speedy_mineman: 50, professional: 100, mining_fortune: 50, fortunate_mineman: 50, gem_lover: 20, mining_speed_boost: 1 }, mineshafts: 3, nucleusRuns: 0 },
+  });
+  const g = by(moneyMethods(m, ctxOf(), {}), 'gemstones');
+  assert.ok(g.coinsPerHour > 0);
+  assert.ok(g.basis.some(b => b.item === 'DIVAN_DRILL'), 'инструмент в «посчитано с»');
+  assert.ok(g.basis.some(b => /^Mining Speed /.test(b.text)));
+  assert.match(g.detail, /С твоими вещами/);
+  const prof = (g.upgrades || []).find(u => /Professional/.test(u.title));
+  assert.ok(prof && prof.gainPerHour > 0 && prof.cost === 0, 'Professional до 140 даёт прибавку');
+  assert.ok(g.future > g.coinsPerHour);
+  // без гемового инструмента — типичный темп и серая метка
+  const plain = by(moneyMethods(member(10), ctxOf(), {}), 'gemstones');
+  assert.ok(plain.basis.some(b => b.typical));
+});
+
+test('Nucleus: нет выдуманного риска про лаву', () => {
+  assert.ok(!METHOD_DETAILS['crystal-nucleus'].risks.some(r => /лав/i.test(r)));
+});
