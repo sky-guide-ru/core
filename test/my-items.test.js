@@ -61,6 +61,17 @@ test('движение цен: только живой рынок, сумма п
   assert.equal(r.moveTotal.d1, r.moves.d1.reduce((s, x) => s + x.delta, 0));
 });
 
+test('замена лежит в рюкзаке рядом — всё равно «заменён»; скачок AH на −87% за сутки — шум', () => {
+  const m = member();
+  m.inv.backpacks[0].push(m.inv.inventory.shift()); // DR-X655 тоже в рюкзаке
+  QUOTES.TERMINATOR.d1 = -87.5;
+  const r = myItems(m, o);
+  QUOTES.TERMINATOR.d1 = -0.7;
+  assert.equal(r.idle.find(x => x.id === 'JASPER_DRILL_X').kind, 'rep');
+  assert.ok(!r.idle.some(x => x.id === 'DIVAN_DRILL'), 'лучший бур не продаём');
+  assert.ok(!r.moves.d1.some(x => x.id === 'TERMINATOR'));
+});
+
 test('мешки берутся из «Что продать», Ironman и закрытый API — пусто', () => {
   const sellItems = [{ id: 'ENCHANTED_WET_SPONGE', name: 'Enchanted Wet Sponge', count: 56, where: [{ key: 'sacks' }], now: { total: 21.8e6, how: 'bazaar' }, wait: { total: 22.8e6 } },
     { id: 'X', name: 'X', count: 1, where: [{ key: 'ender' }], now: { total: 99e6 }, wait: { total: 99e6 } }];
