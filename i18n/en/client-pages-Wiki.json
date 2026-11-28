@@ -79,5 +79,9 @@
  "В плане добычи": "In farming plan",
  "+ В план добычи": "+ Add to farming plan",
  "✔ {0} («Что делать» → «{1}»)": "✔ {0} («What to do» → «{1}»)",
- "В плане покупок": "In shopping plan"
+ "В плане покупок": "In shopping plan",
+ "Твой экземпляр {0}: продать или передать его нельзя.": "Your copy {0}: it can't be sold or traded.",
+ "сдан в Museum": "donated to Museum",
+ "Этот аксессуар не даёт Magical Power: в сумке есть старшая версия.{0}": "This accessory gives no Magical Power: a higher tier is in your bag.{0}",
+ " Его можно продать.": " It can be sold."
 }
