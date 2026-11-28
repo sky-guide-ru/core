@@ -10,7 +10,8 @@ import { normCart, DONE_MS } from './cart.js';
 import { pruneHidden } from './hidden.js';
 import { ru, tx } from '../../i18n/msg.js';
 
-const strip = s => String(s || '').replace(/§./g, '').trim();
+// «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
+const strip = s => String(s || '').replace(/§./g, '').replace(/^\[Lvl \{LVL\}\]\s*/, '').trim();
 export const MAX_ROWS = 40;        // строк в плане добычи
 export const MAX_PER_STEP = 6;     // вещей одного шага (сет брони — 4)
 // Ключ убранной строки: в id шага нельзя «;» (питомцы TIGER;4) — меняем на «.»

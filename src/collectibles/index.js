@@ -5,7 +5,8 @@ import { FAIRY_SNAPSHOT, ABIPHONE_SNAPSHOT, WARPS_SNAPSHOT, ISLANDS, islandName,
 import { tx } from '../../i18n/msg.js';
 
 const DIRS = ['севернее', 'северо-восточнее', 'восточнее', 'юго-восточнее', 'южнее', 'юго-западнее', 'западнее', 'северо-западнее'];
-const strip = s => String(s || '').replace(/§./g, '').trim();
+// «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
+const strip = s => String(s || '').replace(/§./g, '').replace(/^\[Lvl \{LVL\}\]\s*/, '').trim();
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** Направление от (x0,z0) к (x,z) в Minecraft: север — это −Z, восток — +X. */

@@ -187,7 +187,7 @@ export function findPhrases(text, lex) {
 // ---------- данные для подсказок ----------
 function shortObtain(id, ctx) {
   const { items, idx } = ctx;
-  const nm = x => strip(items.get(x)?.name) || x;
+  const nm = x => strip(items.get(x)?.name).replace(/^\[Lvl \{LVL\}\]\s*/, '') || x;
   // Монеты в рецептах NEU — «предмет» SKYBLOCK_COIN: пишем «50 млн монет», а не «50000000× SKYBLOCK_COIN»
   const part = c => (c.id === 'SKYBLOCK_COIN' ? tx`${coinsRu(c.count)} монет` : tx`${c.count}× ${nm(c.id)}`);
   const place = npcId => {
