@@ -12,5 +12,6 @@
  "🏛 Принимается в музей ({0}).{1}": "🏛 Accepted by the museum ({0}).{1}",
  " Museum API у игрока выключен — статус не виден.": " The player's Museum API is off — status not visible.",
  " Засчитают и высшие тиры: {0}.": " Higher tiers count too: {0}.",
- "раздел «{0}», {1} XP": "section «{0}», {1} XP"
+ "раздел «{0}», {1} XP": "section «{0}», {1} XP",
+ "🏛 В музее ✔, сейчас одолжен обратно: XP засчитан {0}. Он стал Co-op Soulbound: продать или передать его нельзя.": "🏛 In the Museum ✔, now borrowed back: XP counted {0}. It became Co-op Soulbound: it can't be sold or traded."
 }

@@ -103,5 +103,8 @@
  "Список собирается из вещей в шагах плана, собранное уходит само.{0}": "The list is built from items in plan steps; collected items leave on their own.{0}",
  " Своё можно добавить и из карточки предмета.{0}": " You can also add your own from an item card.{0}",
  " Это чужой план: править его может только сам игрок.": " This is someone else's plan: only the player can edit it.",
- "План добычи": "Farming plan"
+ "План добычи": "Farming plan",
+ "{0}Нравится / Не хочу{1}{2}{3}": "{0}Like / Don't want{1}{2}{3}",
+ "Нравится": "Like",
+ "Не хочу": "Don't want"
 }
