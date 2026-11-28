@@ -83,7 +83,7 @@ export default {
           hotm: h, slots, qf, noMarket, guest, visits: VISITS,
           now: now ? now.list : null,
           plans: profit?.plans || null, goals: profit?.goals || [], rows,
-          drill: drill?.drill || null, parts: drill?.parts || [], self,
+          drill: drill?.drill || null, parts: drill?.parts || [], drills: drill?.drills || [], self,
         },
       },
       sections: [

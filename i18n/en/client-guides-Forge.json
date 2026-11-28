@@ -48,5 +48,7 @@
  "докупить": "to buy",
  "Готовый": "Ready-made",
  "Добыть": "Gather",
- " и {0} монет": " and {0} coins"
+ " и {0} монет": " and {0} coins",
+ "Какой бур улучшить": "Which drill to upgrade",
+ "Твой бур: {0}{1}": "Your drill: {0}{1}"
 }

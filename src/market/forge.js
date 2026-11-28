@@ -159,17 +159,32 @@ const drillRank = id => {
   return -1;
 };
 
-/** Лучший бур игрока (по месту в линейке) и его детали. */
-export function playerDrill(owned) {
-  let best = null;
-  for (const id of DRILL_IDS) for (const it of owned?.get(id) || []) if (!best || drillRank(id) > drillRank(best.id)) best = { id, item: it };
-  if (!best) return null;
+const drillParts = item => {
   const parts = {};
-  for (const u of best.item.upgrades || []) if (u.kind === 'drill') {
+  for (const u of item?.upgrades || []) if (u.kind === 'drill') {
     const c = DRILL_CHAINS.find(ch => ch.ids.includes(u.id));
     if (c) parts[c.key] = u.id;
   }
-  return { id: best.id, parts };
+  return parts;
+};
+
+/** Все буры игрока (инвентарь, Ender Chest, рюкзаки…): лучший по линейке — первым, одинаковые (бур + детали) — один раз. */
+export function playerDrills(owned) {
+  const out = new Map();
+  for (const id of DRILL_IDS) for (const it of owned?.get(id) || []) {
+    const parts = drillParts(it);
+    const key = [id, ...DRILL_CHAINS.map(c => parts[c.key] || '')].join('|');
+    const prev = out.get(key);
+    if (prev) { prev.count++; if (it.where && !prev.where.includes(it.where)) prev.where.push(it.where); continue; }
+    out.set(key, { key, id, parts, where: it.where ? [it.where] : [], count: 1 });
+  }
+  return [...out.values()].sort((a, b) => drillRank(b.id) - drillRank(a.id));
+}
+
+/** Лучший бур игрока (по месту в линейке) и его детали. */
+export function playerDrill(owned) {
+  const d = playerDrills(owned)[0];
+  return d ? { id: d.id, parts: d.parts } : null;
 }
 
 /**
@@ -245,7 +260,6 @@ function critPath(list) {
  * @param {{ owned: Map, stock: Map, price: (id) => number|null, priceAh?: (id) => number|null, qf, slots, noMarket, member }} o
  */
 export function drillUpgrades(items, o = {}) {
-  const drill = playerDrill(o.owned);
   const h = hotmOf(o.member);
   const chainOpts = { stock: o.stock, price: o.price, qf: o.qf || 0, slots: o.slots || 2, noMarket: !!o.noMarket };
   const make = (key, label, icon, cur, next, why) => {
@@ -257,17 +271,26 @@ export function drillUpgrades(items, o = {}) {
     return { key, label, icon, current: cur, currentName: cur ? nameOf({ items }, cur) : null, next, nextName: nameOf({ items }, next), why,
       hotm: req, locked: req > h ? tx`HotM ${req}` : null, readyPrice: ready || null, ...ch };
   };
-  const out = [];
-  for (const c of DRILL_CHAINS) {
-    const cur = drill?.parts?.[c.key] || null;
-    const i = cur ? c.ids.indexOf(cur) : -1;
-    out.push(make(c.key, c.label, c.icon, cur, c.ids[i + 1], c.why));
-  }
-  // сам бур: следующий в своей линейке; без бура — первый Mithril Drill
-  const line = drill ? DRILLS.find(l => l.includes(drill.id)) : DRILLS[0];
-  const nextDrill = drill ? line[line.indexOf(drill.id) + 1] : line[0];
-  out.push(make('drill', 'Сам бур', drill?.id || 'MITHRIL_DRILL_1', drill?.id || null, nextDrill, null));
-  return { drill: drill ? { id: drill.id, name: nameOf({ items }, drill.id), parts: drill.parts } : null, parts: out.filter(Boolean) };
+  // цепочки одной и той же детали у разных буров совпадают: считаем один раз
+  const memo = new Map();
+  const cached = (...a) => { const k = a.join('|'); if (!memo.has(k)) memo.set(k, make(...a)); return memo.get(k); };
+  const planFor = drill => {
+    const out = [];
+    for (const c of DRILL_CHAINS) {
+      const cur = drill?.parts?.[c.key] || null;
+      const i = cur ? c.ids.indexOf(cur) : -1;
+      out.push(cached(c.key, c.label, c.icon, cur, c.ids[i + 1], c.why));
+    }
+    // сам бур: следующий в своей линейке; без бура — первый Mithril Drill
+    const line = drill ? DRILLS.find(l => l.includes(drill.id)) : DRILLS[0];
+    const nextDrill = drill ? line[line.indexOf(drill.id) + 1] : line[0];
+    out.push(cached('drill', 'Сам бур', drill?.id || 'MITHRIL_DRILL_1', drill?.id || null, nextDrill, null));
+    return out.filter(Boolean);
+  };
+  const all = playerDrills(o.owned).slice(0, 8);
+  const drills = all.map(d => ({ key: d.key, id: d.id, name: nameOf({ items }, d.id), parts: d.parts, where: d.where, count: d.count, upgrades: planFor(d) }));
+  const best = drills[0];
+  return { drill: best ? { id: best.id, name: best.name, parts: best.parts } : null, parts: best ? best.upgrades : planFor(null), drills };
 }
 
 /** Для профилей без рынка: какие ковки нужны своей прокачке (шаги цепочек бура) и хватает ли материалов. */
