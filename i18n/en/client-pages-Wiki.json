@@ -83,5 +83,18 @@
  "Твой экземпляр {0}: продать или передать его нельзя.": "Your copy {0}: it can't be sold or traded.",
  "сдан в Museum": "donated to Museum",
  "Этот аксессуар не даёт Magical Power: в сумке есть старшая версия.{0}": "This accessory gives no Magical Power: a higher tier is in your bag.{0}",
- " Его можно продать.": " It can be sold."
+ " Его можно продать.": " It can be sold.",
+ " (новое)": " (new)",
+ "Линейка аксессуара": "Accessory line",
+ "ступень {0} из {1}": "tier {0} of {1}",
+ "переход: {0}": "step up: {0}",
+ "каждая ступень: {0}": "each tier: {0}",
+ "Следующая ступень: {0}{1}{2}": "Next tier: {0}{1}{2}",
+ " · до последней ещё {0}": " · {0} more to the last one",
+ "Это последняя ступень линейки.": "This is the last tier of the line.",
+ "▾ Скрыть младшие ступени": "▾ Hide lower tiers",
+ "▴ Младшие ступени ({0}): {1}": "▴ Lower tiers ({0}): {1}",
+ "{0} за ступень": "{0} per tier",
+ "▴ Скрыть старшие ступени": "▴ Hide higher tiers",
+ "▾ Старшие ступени ({0}): {1}": "▾ Higher tiers ({0}): {1}"
 }
