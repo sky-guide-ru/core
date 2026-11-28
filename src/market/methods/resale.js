@@ -29,11 +29,11 @@ export const RESALE_METHODS = [
       const budget = budgetOf(m, o);
       const list = binSnipes(ctx, { limit: 10, maxPrice: budget, minProfit: 300_000 });
       if (!list.length) return null;
-      // Лоты из снимка выкупают за секунды: без модов реально успеть 1–3 таких в час
+      // Лоты из снимка выкупают за секунды игроки с модами: вручную реально успеть одну удачную покупку в 1–4 часа
       const p = median(list.map(x => x.profit));
       return {
-        coinsPerHour: p * 2, range: [p, p * 3],
-        detail: tx`Сейчас в снимке ${list.length} лот(ов) до ${fmtM(budget)}, обычная прибыль с одного около ${fmtM(p)}. Лучший: ${list[0].name} за ${fmtM(list[0].price)} при обычной цене ${fmtM(Math.min(list[0].second, list[0].median))}. Такие лоты выкупают за секунды, поэтому считаем 1–3 удачных покупки в час, а не все из списка.`,
+        coinsPerHour: p / 2, range: [p / 4, p],
+        detail: tx`Сейчас в снимке ${list.length} лот(ов) до ${fmtM(budget)}, обычная прибыль с одного около ${fmtM(p)}. Лучший: ${list[0].name} за ${fmtM(list[0].price)} при обычной цене ${fmtM(Math.min(list[0].second, list[0].median))}. Такие лоты за секунды выкупают игроки с модами, поэтому считаем одну удачную покупку в 1–4 часа, а не все из списка.`,
       };
     },
     details: {

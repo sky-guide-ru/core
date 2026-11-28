@@ -53,6 +53,18 @@ test('Kat: прибыль за час по рецепту NEU, без прода
   assert.ok(f.profit > 1_500_000 && f.profit < 2_000_000, `прибыль ${f.profit}`);
 });
 
+test('Kat: короткое ожидание не даёт «миллионы в час» — доход ограничен спросом и часом на сделку', () => {
+  const sold = createSoldStore();
+  const items = [item('WITCH;1', { recipes: [{ type: 'katgrade', coins: 100, time: 60, input: 'WITCH;0', output: 'WITCH;1', items: [] }] })];
+  const bin = new Map([['WITCH;0', { price: 8_000_000, count: 5 }], ['WITCH;1', { price: 9_500_000, count: 5 }]]);
+  for (let i = 1; i <= 6; i++) recordSale(sold, 'WITCH;1', 9_400_000, NOW - i * H);
+  const [f] = katFlips(ctxWith(items, {}, bin, sold));
+  assert.ok(f && f.profit > 500_000);
+  // 6 продаж в сутки × 15% = 0,9 сделки в день, а не 60 в час
+  assert.ok(Math.abs(f.perDay - 0.9) < 1e-9, `сделок в день ${f.perDay}`);
+  assert.ok(f.perHour < f.profit / 24, `доход ${f.perHour}`);
+});
+
 test('NPC → рынок и переносимые предметы Рифта', () => {
   const ctx = ctxWith([
     item('BUILDER_NPC', { recipes: [{ type: 'npc_shop', cost: ['SKYBLOCK_COIN:100'], result: 'BRICK:64' }] }),
