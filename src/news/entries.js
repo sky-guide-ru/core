@@ -14,6 +14,17 @@
 
 export const NEWS = [
   {
+    id: '2026-11-28-equipment',
+    date: '2026-11-28',
+    kind: 'new',
+    title: 'Equipment по занятиям в гайдах',
+    items: [
+      'В гайдах Mining, Farming, Foraging, Fishing, Kuudra, слееров и Dungeons есть блок [Equipment](guides/fishing#equipment).',
+      'По каждому из 4 слотов: что надето, какой reforge и чары поставить, на что сменить дальше.',
+      'У следующей вещи рецепт: что собрать и сколько уже лежит в Sacks.',
+    ],
+  },
+  {
     id: '2026-11-28-petnames',
     date: '2026-11-28',
     kind: 'fix',

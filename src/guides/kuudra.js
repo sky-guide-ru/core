@@ -1,5 +1,6 @@
 // Гайд по Kuudra: тиры, репутация фракции, броня Kuudra, ключи и лут — по профилю игрока.
 import { petLadderSection } from './pets.js';
+import { equipSection, equipNextStep } from './equipment.js';
 import { CLASSES } from '../../i18n/ru.js';
 import { KUUDRA_TIERS, KUUDRA_SETS, KUUDRA_LOOT } from './combat/data.js';
 import { fmtCoins, plural, num, methodText, sortNext, pieces, nice, priceOfDrop } from './combat/util.js';
@@ -103,6 +104,9 @@ export function build(m, ctx) {
   const loot = KUUDRA_LOOT.map(id => ({ id, p: priceOfDrop(ctx, id) })).sort((a, b) => b.p - a.p);
   const income = (ctx.analysis?.methods || []).filter(x => /^kuudra/.test(x.id)).map(methodText).filter(Boolean);
 
+  const eqStep = equipNextStep(ctx, 'kuudra', 46);
+  if (eqStep) next.push(eqStep);
+
   return {
     summary: tx`${faction ? tx`Фракция ${faction}, ` : 'Фракция не выбрана, '}репутация ${num(rep)}. Пройдено заходов: ${total}${highest != null ? tx`, лучший тир ${KUUDRA_TIERS[highest].name}` : ''}.`,
     status: k.infernal ? 'done' : total ? 'progress' : faction ? 'start' : 'locked',
@@ -110,6 +114,7 @@ export function build(m, ctx) {
     next: sortNext(next),
     sections: [
       { kind: 'table', title: 'Тиры Kuudra', note: 'Репутация засчитывается любой фракции (Mages или Barbarians). Каждый тир требует победы на предыдущем; Hot — ещё и основной квест Crimson Isle.', columns: ['Тир', 'Репутация', 'Combat для брони', 'Статус', 'Лучшая волна'], rows: tierRows, current: nextTierI >= 0 ? nextTierI : undefined },
+      equipSection(ctx, 'kuudra'),
       petLadderSection(ctx, 'crimson', { title: 'Питомцы для Kuudra и Crimson Isle' }),
       { kind: 'text', title: 'Как устроен заход', text: [
         'Первый заход (Basic) — по квесту с NPC Elle на Crimson Isle, дальше вход через Kuudra Gatekeeper или Party Finder. Команда — 4 игрока.',

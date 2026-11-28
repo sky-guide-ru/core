@@ -1,0 +1,448 @@
+// Equipment (Necklace, Cloak, Belt, Gloves/Bracelet) по занятиям для гайдов: что надеть, как улучшить, на что сменить.
+// Лестницы и требования сверены 28.11.2026 с официальной вики (hypixelskyblock.minecraft.wiki/w/Equipment),
+// reforge-камни для Equipment — NEU constants/reforgestones.json, чары — вики (Green Thumb, Cayenne, Prosperity).
+// Рецепт следующей вещи берётся из NEU (крафт или Forge), запасы — Sacks и все хранилища игрока.
+import { tx } from '../../i18n/msg.js';
+import { fmtCoins } from '../advisor/lib/util.js';
+import { extractRecipes } from '../market/util.js';
+import { stockOf } from '../market/forge.js';
+import { howToGet, fmt } from './gathering-util.js';
+import { gardenLevel, GARDEN_EXP_FALLBACK } from '../parse/extras-view.js';
+
+export const SLOTS = [
+  { key: 'necklace', name: 'Necklace' },
+  { key: 'cloak', name: 'Cloak' },
+  { key: 'belt', name: 'Belt' },
+  { key: 'gloves', name: 'Gloves / Bracelet' },
+];
+
+const RARITY = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
+
+/**
+ * Ступень лестницы слота: id, why (что даёт), req (требование), how (если база NEU говорит мало),
+ * event: вещь из события или особого места (не советуем шагом, но показываем, если уже есть),
+ * boss: только для этого слеера.
+ * req: { hotm } | { skill, lvl } | { garden, skill?, lvl? } | { slayer, lvl } | { floor }.
+ */
+const S = (id, why, req = null, extra = {}) => ({ id, why, req, ...extra });
+
+const MOLTEN_HOW = { how: 'сундуки Kuudra (любой тир)' };
+const TITANIUM_SET = 'полный Titanium: ещё +50 Mining Speed и +40 Mining Fortune в Dwarven Mines';
+
+export const EQUIP = {
+  mining: {
+    title: 'Equipment для Mining',
+    note: 'Titanium сильнее всего полным набором в Dwarven Mines. В Glacite Tunnels и Mineshafts лучше Pendant of Divan и Dwarven Handwarmers. Для гемов в Crystal Hollows есть Gemstone Equipment (Amber Necklace, Sapphire Cloak, Jade Belt, Amethyst Gauntlet): +25 Mining Fortune только там.',
+    reforge: { name: 'Blazing', stone: 'BLAZEN_SPHERE', why: 'больше всего Mining Fortune' },
+    slots: {
+      necklace: [
+        S('MITHRIL_NECKLACE', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
+        S('TITANIUM_NECKLACE', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
+        S('DIVAN_PENDANT', '+100 Mining Speed, +25 Mining Fortune, +10 Cold Resistance; в Glacite Mineshafts ещё Pristine', { hotm: 10 }, { how: 'The Forge, 7 дней: Shattered Locket, Perfect Plate, Divan Fragments' }),
+      ],
+      cloak: [
+        S('MITHRIL_CLOAK', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
+        S('TITANIUM_CLOAK', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
+      ],
+      belt: [
+        S('MITHRIL_BELT', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
+        S('TITANIUM_BELT', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
+      ],
+      gloves: [
+        S('MITHRIL_GAUNTLET', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
+        S('TITANIUM_GAUNTLET', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
+        S('DWARVEN_HANDWARMERS', '+45 Mining Speed, +30 Mining Fortune, +5 Cold Resistance — лучше вне Dwarven Mines', { hotm: 8 }),
+      ],
+    },
+  },
+  farming: {
+    title: 'Equipment для Farming',
+    note: 'Peony и Blossom растут от выполненных заказов Visitors. Покупаются в SkyMart за Copper.',
+    reforge: { name: 'Rooted', stone: 'BURROWING_SPORES', why: 'больше всего Farming Fortune' },
+    enchant: { name: 'Green Thumb', key: 'green_thumb', why: 'Farming Fortune за каждого нового Visitor', how: 'SkyMart, 1 500 Copper; нужен Enchanting 24' },
+    slots: {
+      necklace: [
+        S('LOTUS_NECKLACE', '+5 Farming Fortune, +10 Health', { garden: 4, skill: 'farming', lvl: 10 }),
+        S('BLOSSOM_NECKLACE', '+7 Farming Fortune, +15 Health', { garden: 8, skill: 'farming', lvl: 20 }),
+      ],
+      cloak: [
+        S('LOTUS_CLOAK', '+5 Farming Fortune, +10 Health', { garden: 5, skill: 'farming', lvl: 20 }),
+        S('BLOSSOM_CLOAK', '+7 Farming Fortune, +15 Health', { garden: 9, skill: 'farming', lvl: 20 }),
+        S('ZORROS_CAPE', '+10 Farming Fortune, вдвое больше на Jacob\'s Contest', null, { event: true, how: 'Chocolate Factory, нужен Zorro в коллекции Hoppity' }),
+      ],
+      belt: [
+        S('LOTUS_BELT', '+5 Farming Fortune, +10 Health', { garden: 3, skill: 'farming', lvl: 10 }),
+        S('BLOSSOM_BELT', '+7 Farming Fortune, +15 Health', { garden: 7, skill: 'farming', lvl: 20 }),
+      ],
+      gloves: [
+        S('LOTUS_BRACELET', '+5 Farming Fortune, +10 Health', { garden: 2, skill: 'farming', lvl: 10 }),
+        S('BLOSSOM_BRACELET', '+7 Farming Fortune, +15 Health', { garden: 6, skill: 'farming', lvl: 20 }),
+      ],
+    },
+  },
+  pests: {
+    title: 'Equipment для Pests',
+    note: 'Второй набор в Wardrobe: надевать, когда ловишь Pests.',
+    reforge: { name: 'Squeaky', stone: 'SQUEAKY_TOY', why: 'Bonus Pest Chance и Pests появляются быстрее' },
+    slots: {
+      necklace: [S('PESTHUNTERS_NECKLACE', '+5 Bonus Pest Chance, Pests появляются на 10% быстрее', { garden: 5 })],
+      cloak: [
+        S('PESTHUNTERS_CLOAK', '+5 Bonus Pest Chance, Pests появляются на 10% быстрее', { garden: 5 }),
+        S('PEST_VEST', '+10% Bonus Pest Chance, Pests появляются на 15% быстрее', null, { how: 'Talbot в Trapper\'s Den, 250 Pelts' }),
+      ],
+      belt: [S('PESTHUNTERS_BELT', '+5 Bonus Pest Chance, Pests появляются на 10% быстрее', { garden: 5 })],
+      gloves: [S('PESTHUNTERS_GLOVES', '+5 Bonus Pest Chance, Pests появляются на 10% быстрее', { garden: 5 })],
+    },
+  },
+  foraging: {
+    title: 'Equipment для Foraging',
+    note: 'На Equipment для Foraging ставятся ещё Boosters.',
+    reforge: { name: 'Marshy', stone: 'MARSHROOM', why: 'Foraging Fortune и +1% Forest Whispers' },
+    slots: {
+      necklace: [
+        S('MANGROVE_LOCKET', '+5 Foraging Fortune, +1 Sweep', { skill: 'foraging', lvl: 12 }),
+        S('HONEYCOMB_NECKLACE', '+25 Foraging Fortune, +2 Sweep', { skill: 'foraging', lvl: 30 }),
+      ],
+      cloak: [
+        S('DAVIDS_CLOAK', 'растёт до Mythic с вехами Hunting: Foraging Fortune, Sweep, Strength', null, { how: 'David Hunterborough, Fusion House на Moonglade Marsh' }),
+      ],
+      belt: [
+        S('MANGROVE_VINE', '+5 Foraging Fortune, +1 Sweep, +5% очков Starlyn', { skill: 'foraging', lvl: 12 }),
+        S('TORRHUS_BELT', '+10 Foraging Fortune, +2 Sweep, +10% очков Starlyn', { skill: 'foraging', lvl: 24 }),
+      ],
+      gloves: [
+        S('MANGROVE_GRIPPERS', '+5 Foraging Fortune, +1 Sweep', { skill: 'foraging', lvl: 12 }),
+        S('VEILSHROOM_BRACELET', '+25 Foraging Fortune, +2 Sweep', { skill: 'foraging', lvl: 30 }),
+      ],
+    },
+  },
+  fishing: {
+    title: 'Equipment для Fishing',
+    note: 'Ichthyic и Finwave крафтятся из материалов Fishing Festival, Gillsplash — из Diamond Magmafish и Lava Shell.',
+    reforge: { name: 'Snowy', stone: 'TERRY_SNOWGLOBE', why: 'Fishing Speed и Sea Creature Chance' },
+    slots: {
+      necklace: [
+        S('ANGLER_NECKLACE', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
+        S('BACKWATER_NECKLACE', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
+        S('THUNDERBOLT_NECKLACE', '+1,5% Sea Creature Chance, +40 Health, ×1,1 урона по Magmatic-мобам', { skill: 'fishing', lvl: 36 }),
+        S('MAGMA_LORD_GAUNTLET', '+2,5% Sea Creature Chance, Magic Find на Lava Sea Creatures, защита от лавы', { skill: 'fishing', lvl: 45 }),
+      ],
+      cloak: [
+        S('ANGLER_CLOAK', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
+        S('BACKWATER_CLOAK', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
+        S('ICHTHYIC_CLOAK', '+6 Fishing Speed'),
+        S('FINWAVE_CLOAK', '+10 Fishing Speed'),
+        S('GILLSPLASH_CLOAK', '+14 Fishing Speed, +2 Health Regen'),
+      ],
+      belt: [
+        S('ANGLER_BELT', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
+        S('BACKWATER_BELT', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
+        S('ICHTHYIC_BELT', '+6 Fishing Speed'),
+        S('FINWAVE_BELT', '+10 Fishing Speed'),
+        S('GILLSPLASH_BELT', '+14 Fishing Speed, +2 Health Regen'),
+      ],
+      gloves: [
+        S('ANGLER_BRACELET', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
+        S('BACKWATER_GLOVES', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
+        S('ICHTHYIC_GLOVES', '+6 Fishing Speed'),
+        S('FINWAVE_GLOVES', '+10 Fishing Speed'),
+        S('GILLSPLASH_GLOVES', '+14 Fishing Speed, +2 Health Regen'),
+      ],
+    },
+  },
+  kuudra: {
+    title: 'Equipment для Kuudra и Crimson Isle',
+    note: 'Molten падает из сундуков Kuudra и стоит дёшево. Магма-набор Crimson Hunter — из коллекций Crimson Isle.',
+    reforge: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength и Defense; танку — Fortified' },
+    enchant: { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' },
+    slots: {
+      necklace: [
+        S('MAGMA_NECKLACE', '+15 Health, больше Magma Cream', { skill: 'combat', lvl: 22 }),
+        S('MOLTEN_NECKLACE', '+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
+      ],
+      cloak: [
+        S('GHAST_CLOAK', '+7 Health, +7 Defense, лечит 5 Health в секунду', { skill: 'combat', lvl: 22 }),
+        S('MOLTEN_CLOAK', '+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
+      ],
+      belt: [
+        S('BLAZE_BELT', '+7 Strength, +7 Defense, отражает огненные шары', { skill: 'combat', lvl: 22 }),
+        S('MOLTEN_BELT', '+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
+      ],
+      gloves: [
+        S('GLOWSTONE_GAUNTLET', '+10 Intelligence, +5 Mining Fortune', { skill: 'combat', lvl: 22 }),
+        S('MOLTEN_BRACELET', '+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
+      ],
+    },
+  },
+  slayers: {
+    title: 'Equipment для слееров',
+    note: 'Начало — дешёвый Molten. Потом вещи за уровни слееров: они дают Strength и Crit Damage.',
+    reforge: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength; на Belt — Bloodshot (Shriveled Cornea)' },
+    enchant: { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' },
+    slots: {
+      necklace: [S('MOLTEN_NECKLACE', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW)],
+      cloak: [
+        S('MOLTEN_CLOAK', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
+        S('DESTRUCTION_CLOAK', '+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду', { slayer: 'blaze', lvl: 5 }),
+        S('ANNIHILATION_CLOAK', '+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду', { slayer: 'blaze', lvl: 7 }),
+      ],
+      belt: [
+        S('MOLTEN_BELT', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
+        S('THE_PRIMORDIAL', '+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз', { slayer: 'spider', lvl: 8 }),
+      ],
+      gloves: [
+        S('MOLTEN_BRACELET', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
+        S('DEMONLORD_GAUNTLET', '+25% Crit Damage, +40 Health, +20 True Defense, ×1,15 урона по Infernal-мобам', { slayer: 'blaze', lvl: 4 }, { boss: 'blaze' }),
+        S('SHRIVELED_BRACELET', '+10 Strength, +15% Crit Damage', { slayer: 'spider', lvl: 7 }),
+      ],
+    },
+  },
+  dungeons: {
+    title: 'Equipment для Dungeons',
+    note: 'Вещи падают с боссов этажей. Starred-версия — та же вещь, улучшенная фрагментами босса.',
+    reforge: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength; Mage — Glistening (Intelligence)' },
+    slots: {
+      necklace: [
+        S('BALLOON_SNAKE', '+10 Health, +10 Intelligence, Jump Boost II', { floor: 1 }),
+        S('BONE_NECKLACE', '+35 Defense, +3% Crit Chance, Defense за врагов рядом', { floor: 4 }),
+        S('STARRED_BONE_NECKLACE', 'звёзды за фрагменты босса: больше статов', { floor: 4 }, { how: 'улучшить Bone Necklace фрагментами Thorn' }),
+      ],
+      cloak: [
+        S('SHADOW_ASSASSIN_CLOAK', '+20 Strength, +3 Speed, после телепорта удар на 10% сильнее', { floor: 5 }),
+        S('STARRED_SHADOW_ASSASSIN_CLOAK', 'звёзды за фрагменты босса: больше статов', { floor: 5 }, { how: 'улучшить фрагментами Livid' }),
+      ],
+      belt: [
+        S('ADAPTIVE_BELT', '+5 Strength, +10 Health, бонус по классу', { floor: 2 }),
+        S('STARRED_ADAPTIVE_BELT', 'звёзды за фрагменты босса: больше статов', { floor: 2 }, { how: 'улучшить фрагментами Scarf' }),
+      ],
+      gloves: [
+        S('SOULWEAVER_GLOVES', '+10 Strength, +10 Crit Damage, черепа оглушают мобов в Catacombs', { floor: 6 }),
+      ],
+    },
+  },
+};
+
+// ---------- что есть у игрока ----------
+
+/** Все экземпляры предмета у игрока: хранилища, Wardrobe (Equipment), надетое, рюкзаки. Надетое — первым. */
+export function itemsOf(ctx, id) {
+  const out = [];
+  const inv = ctx.m?.inv || {};
+  for (const it of inv.equipment || []) if (it?.id === id) out.push({ ...it, where: 'Надето' });
+  for (const it of ctx.owned?.get?.(id) || []) if (it.where !== 'Экипировка') out.push(it);
+  for (const k of ['wardrobeEquipment', 'backpackItems', 'sacksBag']) for (const it of inv[k] || []) if (it?.id === id) out.push({ ...it, where: k === 'wardrobeEquipment' ? 'Wardrobe' : 'Backpack' });
+  return out;
+}
+
+const skillLvl = (m, k) => Number(m?.skills?.[k]?.level ?? m?.skills?.[k] ?? 0) || 0;
+function gardenLvl(ctx) {
+  const g = ctx.m?.garden;
+  if (!g) return null;
+  if (g.level != null) return Number(g.level);
+  const c = ctx.constants?.garden?.garden_exp || GARDEN_EXP_FALLBACK;
+  return gardenLevel(Number(g.experience || 0), c);
+}
+
+/** Требование ступени: { ok, text } — text вида «HotM 10» и «у тебя 8», если не хватает. */
+export function reqCheck(ctx, req) {
+  if (!req) return { ok: true, text: '' };
+  const m = ctx.m || {};
+  const parts = [];
+  let ok = true;
+  const need = (label, have, lvl) => {
+    if (have == null) { parts.push(label); return; }
+    if (have < lvl) { ok = false; parts.push(tx`${label} (у тебя ${have})`); } else parts.push(label);
+  };
+  if (req.hotm) need(tx`HotM ${req.hotm}`, Number(m.mining?.hotm?.level ?? 0), req.hotm);
+  if (req.garden) need(tx`Garden ${req.garden}`, gardenLvl(ctx), req.garden);
+  if (req.skill) need(tx`${req.skill[0].toUpperCase()}${req.skill.slice(1)} ${req.lvl}`, skillLvl(m, req.skill), req.lvl);
+  if (req.slayer) need(tx`${SLAYER_NAME[req.slayer] || req.slayer} Slayer ${req.lvl}`, Number(m.slayers?.[req.slayer]?.level ?? 0), req.lvl);
+  if (req.floor) {
+    const done = Number(m.dungeons?.floors?.[String(req.floor)] ?? 0) > 0;
+    if (!done) ok = false;
+    parts.push(done ? tx`пройден Floor ${req.floor}` : tx`пройти Floor ${req.floor}`);
+  }
+  return { ok, text: parts.join(', ') };
+}
+const SLAYER_NAME = { zombie: 'Revenant', spider: 'Tarantula', wolf: 'Sven', enderman: 'Voidgloom', blaze: 'Inferno', vampire: 'Riftstalker' };
+
+// ---------- рецепт ----------
+
+/**
+ * Что собрать на вещь: рецепт крафта или Forge из NEU, сколько каждого материала уже есть.
+ * @returns {{ type: 'craft'|'forge', hours: number, inputs: Array<{ id, name, need, have }> }|null}
+ */
+export function recipeOf(ctx, id, stock) {
+  const it = ctx.items?.get?.(id);
+  if (!it) return null;
+  const rs = extractRecipes(it);
+  const r = rs.find(x => x.type === 'forge') || rs.find(x => x.type === 'craft');
+  if (!r) return null;
+  const inputs = Object.entries(r.inputs).map(([iid, n]) => ({
+    id: iid, need: n, name: iid === 'SKYBLOCK_COIN' ? 'Coins' : ctx.name(iid),
+    have: iid === 'SKYBLOCK_COIN' ? Number(ctx.m?.purse || 0) : Math.min(n, stock.get(iid) || 0),
+  }));
+  return { type: r.type, hours: r.type === 'forge' ? Math.round((r.duration || 0) / 360) / 10 : 0, inputs };
+}
+
+// ---------- разбор слота ----------
+
+const romanEnch = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][n] || String(n);
+
+/**
+ * Что улучшить у вещи, которая уже есть: reforge под занятие, Recombobulator, чары, Starred.
+ * @returns {string[]}
+ */
+function upgradesFor(ctx, def, inst, market) {
+  if (!inst) return [];
+  const out = [];
+  const rf = def.reforge;
+  if (rf && String(inst.reforge || '').toLowerCase() !== rf.name.toLowerCase()) {
+    const p = market ? ctx.price(rf.stone) : 0;
+    out.push(tx`Reforge ${rf.name}${inst.reforge ? tx` вместо ${cap(inst.reforge)}` : ''}: ${rf.why}. Камень ${ctx.name(rf.stone)}${p ? tx` (~${fmtCoins(p)})` : ''}, ставится у Reforge Anvil.`);
+  }
+  const ri = RARITY.indexOf(String(inst.rarity || '').toUpperCase());
+  // Recombobulator — после верного reforge: иначе редкость поднимает статы не того reforge
+  if (!out.length && !inst.recomb && ri >= 0 && ri < 5) {
+    const p = market ? ctx.price('RECOMBOBULATOR_3000') : 0;
+    out.push(tx`Recombobulator 3000: редкость на ступень выше, reforge даёт больше${p ? tx` (~${fmtCoins(p)})` : ''}.`);
+  }
+  const en = def.enchant;
+  if (en) {
+    const lvl = Number(inst.enchants?.[en.key] || 0);
+    if (lvl < 5) out.push(tx`${en.name} ${lvl ? tx`${romanEnch(lvl)} → V` : 'V'}: ${en.why}. ${en.how}.`);
+  }
+  return out;
+}
+/** Имя вещи; у Starred-версии имя то же, что у обычной — помечаем. */
+export const nm = (ctx, id) => (id.startsWith('STARRED_') ? tx`${ctx.name(id).replace(/^⚚\s*/, '')} (Starred)` : ctx.name(id));
+const dot = t => String(t).replace(/\.?$/, '.');
+const cap = s => String(s).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+/**
+ * Разбор одного занятия: по каждому слоту — что есть, что улучшить, что следующее и как его сделать.
+ * @param {string} key  ключ EQUIP
+ * @param {{ boss?: string }} opts
+ */
+export function equipPlan(ctx, key, opts = {}) {
+  const def = EQUIP[key];
+  if (!def) return null;
+  const src = ctx.adv || ctx;
+  const market = src.market !== false;
+  const liquid = Number(src.liquid || 0);
+  const stock = stockOf(ctx.m, ctx.owned);
+  const slots = SLOTS.map(s => {
+    const ladder = (def.slots[s.key] || []).filter(st => !st.boss || st.boss === opts.boss);
+    const rows = ladder.map((st, i) => {
+      const inst = itemsOf(ctx, st.id);
+      return { ...st, i, inst: inst[0] || null, has: inst.length > 0, worn: inst.some(x => x.where === 'Надето'), req: reqCheck(ctx, st.req) };
+    });
+    const bestI = rows.reduce((mx, r) => (r.has ? r.i : mx), -1);
+    const best = bestI >= 0 ? rows[bestI] : null;
+    // Следующая ступень: самая сильная из тех, что уже можно надеть и по карману (пустой слот у Fishing 36 —
+    // сразу Thunderbolt, а не Angler); если такой нет — ближайшая выше, к ней и копить
+    const cost = r => (market ? ctx.price(r.id) : 0);
+    const above = rows.slice(bestI + 1).filter(r => !r.event);
+    const ready = above.filter(r => r.req.ok && (!cost(r) || cost(r) <= liquid * 0.3));
+    const next = ready[ready.length - 1] || above[0] || null;
+    let recipe = null, price = 0, craftCost = null;
+    if (next) {
+      price = cost(next);
+      recipe = recipeOf(ctx, next.id, stock);
+      // Нет лотов на аукционе (Pendant of Divan и др.): цена — недостающие материалы рецепта; неизвестна — не советуем шагом
+      if (market && !price && recipe) {
+        const parts = recipe.inputs.map(x => (x.id === 'SKYBLOCK_COIN' ? x.need : (x.need - x.have) && ctx.price(x.id) * (x.need - x.have)));
+        craftCost = parts.reduce((a, b) => a + (b || 0), 0);
+        if (recipe.inputs.some(x => x.id !== 'SKYBLOCK_COIN' && x.need > x.have && !ctx.price(x.id))) craftCost = null;
+      }
+    }
+    const how = next ? (next.how || howToGet(ctx, next.id).ways[0] || '') : '';
+    const upgrades = best ? upgradesFor(ctx, def, best.inst, market) : [];
+    const unknown = market && next && !price && craftCost == null && !!recipe;
+    const spend = price || craftCost || 0;
+    return { ...s, rows, best, next, price, craftCost, recipe, how, upgrades, affordable: !!next && next.req.ok && !unknown && (!spend || spend <= liquid * 0.3) };
+  });
+  return { key, def, slots, market, liquid };
+}
+
+// ---------- вывод в гайд ----------
+
+function recipeLines(ctx, r, market) {
+  if (!r) return [];
+  const head = r.type === 'forge' ? tx`The Forge${r.hours ? tx`, ${r.hours} ч` : ''}:` : 'Крафт:';
+  const lines = [head];
+  for (const x of r.inputs) {
+    if (x.id === 'SKYBLOCK_COIN') { lines.push(tx`${fmtCoins(x.need)} Coins`); continue; }
+    const done = x.have >= x.need;
+    let line = tx`${x.name}: ${fmt(x.have)}/${fmt(x.need)}${done ? ' ✓' : ''}`;
+    if (!done) {
+      const p = market ? ctx.price(x.id) : 0;
+      if (p) line += tx` · не хватает на ~${fmtCoins(p * (x.need - x.have))}`;
+      else if (!market) { const w = howToGet(ctx, x.id).ways[0]; if (w) line += tx` · ${w}`; }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** Секция гайда: по карточке на слот — что надето, что улучшить, на что сменить и как сделать. */
+export function equipSection(ctx, key, opts = {}) {
+  const P = equipPlan(ctx, key, opts);
+  if (!P) return null;
+  const items = P.slots.map(s => {
+    const tags = [];
+    const lines = [];
+    let text;
+    if (s.best) {
+      text = tx`У тебя: ${nm(ctx, s.best.id)}${s.best.worn ? ' (надето)' : ''}.`;
+    } else text = 'Пусто.';
+    if (s.next) {
+      text += tx` Дальше: ${nm(ctx, s.next.id)}.`;
+      lines.push(tx`${nm(ctx, s.next.id)}: ${s.next.why}.`);
+      if (s.next.req.text) lines.push(tx`Нужно: ${s.next.req.text}.`);
+      if (s.how) lines.push(tx`Где взять: ${s.how}.`);
+      if (P.market && s.price) lines.push(dot(tx`На аукционе от ${fmtCoins(s.price)}`));
+      else if (P.market && s.craftCost) lines.push(dot(tx`Материалы ~${fmtCoins(s.craftCost)}`));
+      tags.push(s.next.req.ok ? { text: s.best ? 'сменить' : 'надеть', tone: 'warn' } : { text: 'позже', tone: 'muted' });
+      if (P.market && s.price) tags.push({ text: fmtCoins(s.price) });
+    } else if (s.best) {
+      tags.push({ text: 'лучшее', tone: 'good' });
+      lines.push(tx`${nm(ctx, s.best.id)}: ${s.best.why}.`);
+    }
+    for (const u of s.upgrades) lines.push(tx`Улучшить: ${u}`);
+    const rl = recipeLines(ctx, s.recipe, P.market);
+    return {
+      name: s.name, text, tags, lines,
+      ...(rl.length ? { more: { title: tx`Что собрать на ${nm(ctx, s.next.id)}`, lines: rl } } : {}),
+      ...(s.rows.length ? {} : { dim: true }),
+    };
+  });
+  const ladder = P.slots.map(s => s.rows.length > 1 ? tx`${s.name}: ${s.rows.filter(r => !r.event || r.has).map(r => nm(ctx, r.id)).join(' → ')}` : null).filter(Boolean);
+  const note = [P.def.note, P.market ? '' : 'Без рынка: только то, что можно скрафтить, выбить или купить у NPC.'].filter(Boolean).join(' ');
+  return {
+    kind: 'cards', title: opts.title || P.def.title, news: 'equipment', note,
+    items: ladder.length ? [...items, { name: 'Порядок улучшений', text: 'От слабого к сильному:', lines: ladder }] : items,
+  };
+}
+
+/** Шаг «Что делать»: самая дешёвая доступная смена Equipment для занятия (или null). */
+export function equipNextStep(ctx, key, priority = 40, opts = {}) {
+  const P = equipPlan(ctx, key, opts);
+  if (!P) return null;
+  // Без цены (Forge, NPC за Copper) — после вещей с известной ценой: их стоимость не видна
+  const key2 = s => (P.market ? s.price || Infinity : 0);
+  const cand = P.slots.filter(s => s.affordable).sort((a, b) => key2(a) - key2(b));
+  const s = cand[0];
+  if (s) {
+    const name = nm(ctx, s.next.id);
+    const cost = P.market && s.price ? dot(tx` На аукционе от ${fmtCoins(s.price)}`) : '';
+    return {
+      title: s.best ? tx`${P.def.title}: смени ${nm(ctx, s.best.id)} на ${name}` : tx`${P.def.title}: надень ${name}`,
+      why: tx`${s.name}: ${s.next.why}.${s.how ? tx` Где взять: ${s.how}.` : ''}${cost}`,
+      priority, item: s.next.id,
+    };
+  }
+  const up = P.slots.find(x => x.upgrades.length);
+  if (up) return { title: tx`${P.def.title}: улучши ${nm(ctx, up.best.id)}`, why: up.upgrades[0], priority: priority - 10, item: up.best.id };
+  return null;
+}

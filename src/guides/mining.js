@@ -2,6 +2,7 @@
 import { treePerks } from '../advisor/lib/hotm.js';
 import { hotmTreeSection } from './trees/index.js';
 import { petLadderSection, petNextStep } from './pets.js';
+import { equipSection, equipNextStep } from './equipment.js';
 import { fmt, short, plural, hasItem, ladderPos, howText, constants, cell, tone, topNext, lc } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 import { fossilSections } from './fossil.js';
@@ -48,7 +49,6 @@ const ARMOR = [
   { base: 'SORROW', name: 'Sorrow', why: 'скорость и Fortune, крафт из Sorrow (дроп Ghost в Dwarven Mines)' },
   { base: 'DIVAN', name: 'Divan', why: 'лучший сет для гемов, делается в Forge из Divan Fragment', ids: ['DIVAN_HELMET', 'DIVAN_CHESTPLATE', 'DIVAN_LEGGINGS', 'DIVAN_BOOTS'] },
 ];
-const EQUIP = ['TITANIUM_NECKLACE', 'TITANIUM_CLOAK', 'TITANIUM_BELT', 'DWARVEN_HANDWARMERS'];
 
 const pieces = (ctx, a) => (a.ids || ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => tx`${a.base}_${s}`)).filter(id => hasItem(ctx, id)).length;
 
@@ -132,10 +132,8 @@ export default {
     if (divan.n < 4 && lvl >= 6) {
       next.push({ title: tx`Броня Divan: ${divan.n}/4`, priority: 50, why: 'Лучший сет для гемов. Части делаются в Forge из Divan Fragment (сундуки Crystal Nucleus и Mines of Divan), Gemstone Mixture и Flawless Ruby.' });
     }
-    const eqMissing = EQUIP.filter(id => !hasItem(ctx, id));
-    if (eqMissing.length && lvl >= 3) {
-      next.push({ title: tx`Снаряжение для добычи: не хватает ${eqMissing.length} из ${EQUIP.length}`, priority: 44, why: eqMissing.map(id => tx`${ctx.name(id)}: ${howText(ctx, id)}`).join(' • ') });
-    }
+    const eqStep = lvl >= 2 ? equipNextStep(ctx, 'mining', 44) : null;
+    if (eqStep) next.push(eqStep);
     const petStep = petNextStep(ctx, 'mining');
     if (petStep) next.push(petStep);
 
@@ -206,11 +204,11 @@ export default {
         [cell('Бур', { item: drill.have || DRILLS[0] }), cell(drill.have ? ctx.name(drill.have) : 'нет', { tone: tone(drill.best >= 9, drill.best >= 5) }), drill.next ? tx`${ctx.name(drill.next)}: ${howText(ctx, drill.next)}` : 'Максимум. Дальше гемы в слоты, Perfect-гемы и реофордж Fleet/Auspicious'],
         [cell('Бур для гемов', { item: gem.have || GEM_DRILLS[0] }), gem.have ? ctx.name(gem.have) : 'нет', gem.next && !hasItem(ctx, 'DIVAN_DRILL') ? tx`${ctx.name(gem.next)}: ${howText(ctx, gem.next)}` : 'Не нужен, если есть Divan’s Drill'],
         ...armorRows.map(a => [cell(tx`Броня ${a.name}`, { item: (a.ids?.[1]) || tx`${a.base}_CHESTPLATE` }), cell(`${a.n}/4`, { tone: a.n === 4 ? 'good' : a.n ? 'warn' : 'muted' }), a.why]),
-        ...EQUIP.map(id => [cell(ctx.name(id), { item: id }), cell(hasItem(ctx, id) ? 'есть' : 'нет', { tone: tone(hasItem(ctx, id)) }), hasItem(ctx, id) ? '—' : howText(ctx, id)]),
       ],
     });
     if (!bestDrill.length) sections[sections.length - 1].note = 'Буров не нашлось в инвентаре, сундуках и рюкзаках. Если бур лежит в Storage на острове, API его не видит.';
 
+    sections.push(equipSection(ctx, 'mining'));
     sections.push(petLadderSection(ctx, 'mining'));
 
     // Заработок: методы из модуля цен с тегом «Добыча»

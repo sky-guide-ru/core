@@ -4,6 +4,7 @@
 import { treePerks } from '../advisor/lib/hotm.js';
 import { getItemRu } from '../items-ru/index.js';
 import { petLadderSection } from './pets.js';
+import { equipSection, equipNextStep } from './equipment.js';
 import { fmt, short, hasItem, bestPet, ladderPos, howText, constants, cell, tone, topNext, lc } from './gathering-util.js';
 import { AXES, SIDE_AXES, ARMOR, EQUIP, PETS, BOOSTS, SHARDS, AGATHA_SHOP, MIRIA_SHOP, GIFT_DROPS, SKILL_GATES, LOGS } from './foraging-data.js';
 import { tx } from '../../i18n/msg.js';
@@ -145,8 +146,8 @@ export default {
         item: nx.ids[1],
       });
     }
-    const eqNext = eq.filter(e => e.pos.next);
-    if (eqNext.length) next.push({ title: tx`Снаряжение Galatea: ${eqNext.map(e => ctx.name(e.pos.next)).join(', ')}`, priority: 40, why: eqNext.map(e => tx`${ctx.name(e.pos.next)}: ${howText(ctx, e.pos.next)}`).join(' • '), item: eqNext[0].pos.next });
+    const eqStep = equipNextStep(ctx, 'foraging', 40);
+    if (eqStep) next.push(eqStep);
 
     // Питомец
     const sloth = pets.find(p => p.type === 'SLOTH');
@@ -255,17 +256,17 @@ export default {
     });
 
     sections.push({
-      kind: 'table', title: 'Броня и снаряжение',
+      kind: 'table', title: 'Броня',
       columns: ['Что', 'Есть', 'Статы', 'Следующий шаг'],
       rows: [
         ...armor.map(a => {
           const cost = a.mat ? a.craft.reduce((s, n) => s + n, 0) * ctx.price(a.mat) : a.npcCoins;
           return [cell(tx`Броня ${a.name} (Foraging ${a.req})`, { item: a.ids[1] }), cell(`${a.n}/4`, { tone: a.n === 4 ? 'good' : a.n ? 'warn' : 'muted' }), tx`+${a.sweep} Sweep${a.fortune ? tx`, +${a.fortune} Fortune` : ''} за часть`, a.n === 4 ? 'собрано' : tx`${a.how}${cost ? tx`, сет ~${short(cost)}` : ''}`];
         }),
-        ...eq.map(e => [cell(e.slot, { item: e.pos.have || e.ladder[0] }), e.pos.have ? ctx.name(e.pos.have) : 'нет', e.ladder.map(id => tx`${ctx.name(id)}: +${stat(id, 'Sweep')}/+${stat(id, 'Foraging Fortune')}`).join(' → '), e.pos.next ? tx`${ctx.name(e.pos.next)}: ${howText(ctx, e.pos.next)}` : 'максимум']),
       ],
     });
 
+    sections.push(equipSection(ctx, 'foraging'));
     sections.push(petLadderSection(ctx, 'foraging'));
 
     sections.push({

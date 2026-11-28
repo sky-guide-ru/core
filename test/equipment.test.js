@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EQUIP, SLOTS, equipPlan, equipSection, equipNextStep, reqCheck } from '../src/guides/equipment.js';
+
+const ctx = (o = {}) => {
+  const m = {
+    skills: { fishing: { level: o.fishing ?? 36 }, foraging: { level: 24 }, combat: { level: 47 }, farming: { level: 60 } },
+    mining: { hotm: { level: o.hotm ?? 10 } }, slayers: { spider: { level: 7 }, blaze: { level: 0 } },
+    dungeons: { floors: { 4: 3, 5: 2 } }, garden: { level: 15 }, purse: 0,
+    inv: { equipment: o.worn || [], wardrobeEquipment: o.wardrobe || [], sacks: o.sacks || {} },
+  };
+  const owned = new Map();
+  return {
+    m, owned, items: o.items || null,
+    adv: { market: o.market ?? true, liquid: o.liquid ?? 60e6 },
+    price: id => (o.prices || {})[id] || 0, name: id => id,
+  };
+};
+const it = (id, extra = {}) => ({ id, rarity: 'RARE', enchants: {}, ...extra });
+
+test('equipment: у каждой ступени есть id и польза, слоты все четыре', () => {
+  for (const [k, def] of Object.entries(EQUIP)) {
+    assert.ok(def.title && def.reforge?.stone, k);
+    for (const s of SLOTS) for (const st of def.slots[s.key] || []) assert.ok(st.id && st.why, `${k} ${st.id}`);
+  }
+});
+
+test('equipment: пустой слот — сразу сильнейшая доступная вещь, а не стартовая', () => {
+  const P = equipPlan(ctx({ prices: { THUNDERBOLT_NECKLACE: 4e5 } }), 'fishing');
+  assert.equal(P.slots[0].next.id, 'THUNDERBOLT_NECKLACE');
+  const low = equipPlan(ctx({ fishing: 10 }), 'fishing');
+  assert.equal(low.slots[0].next.id, 'BACKWATER_NECKLACE', 'Thunderbolt нужен Fishing 36');
+});
+
+test('equipment: что есть, что улучшить и шаг плана', () => {
+  const c = ctx({ worn: [it('MANGROVE_LOCKET', { reforge: 'blooming' }), it('DAVIDS_CLOAK')], wardrobe: [it('MANGROVE_VINE')], prices: { TORRHUS_BELT: 30e6 }, liquid: 200e6 });
+  const P = equipPlan(c, 'foraging');
+  const neck = P.slots[0], belt = P.slots[2];
+  assert.ok(neck.best.worn);
+  assert.equal(neck.next.id, 'HONEYCOMB_NECKLACE');
+  assert.equal(neck.next.req.ok, false, 'Honeycomb — Foraging 30');
+  assert.match(neck.upgrades[0], /Marshy вместо Blooming/);
+  assert.equal(belt.next.id, 'TORRHUS_BELT');
+  const step = equipNextStep(c, 'foraging');
+  assert.equal(step.item, 'TORRHUS_BELT');
+  assert.match(step.title, /смени MANGROVE_VINE на TORRHUS_BELT/);
+  const sec = equipSection(c, 'foraging');
+  assert.equal(sec.kind, 'cards');
+  assert.equal(sec.items[0].tags[0].text, 'позже');
+});
+
+test('equipment: Recombobulator советуем только после верного reforge, Green Thumb — в Farming', () => {
+  const c = ctx({ wardrobe: [it('BLOSSOM_BELT', { reforge: 'rooted' })], prices: { RECOMBOBULATOR_3000: 9e6 } });
+  const belt = equipPlan(c, 'farming').slots[2];
+  assert.equal(belt.next, null);
+  assert.ok(belt.upgrades.some(u => /Recombobulator/.test(u)));
+  assert.ok(belt.upgrades.some(u => /Green Thumb V/.test(u)));
+});
+
+test('equipment: рецепт следующей вещи с запасами из Sacks', () => {
+  const items = new Map([['GILLSPLASH_CLOAK', { id: 'GILLSPLASH_CLOAK', recipe: { A1: 'DIAMOND_MAGMAFISH:2', A2: 'LAVA_SHELL:4', A3: 'FINWAVE_CLOAK:1' } }]]);
+  const c = ctx({ wardrobe: [it('FINWAVE_CLOAK')], items, sacks: { LAVA_SHELL: 10, DIAMOND_MAGMAFISH: 1 }, market: false });
+  const cloak = equipPlan(c, 'fishing').slots[1];
+  assert.equal(cloak.next.id, 'GILLSPLASH_CLOAK');
+  const shell = cloak.recipe.inputs.find(x => x.id === 'LAVA_SHELL');
+  assert.deepEqual([shell.have, shell.need], [4, 4]);
+  const card = equipSection(c, 'fishing').items[1];
+  assert.match(card.more.lines.join(' | '), /DIAMOND_MAGMAFISH: 1\/2/);
+  assert.ok(!card.tags.some(t => /млн/.test(t.text)), 'без рынка — без цен');
+});
+
+test('equipment: Starred-версия считается следующей ступенью, требования этажей и слееров', () => {
+  const P = equipPlan(ctx({ wardrobe: [it('STARRED_BONE_NECKLACE')] }), 'dungeons');
+  assert.equal(P.slots[0].best.id, 'STARRED_BONE_NECKLACE');
+  assert.equal(P.slots[0].next, null);
+  assert.equal(reqCheck(ctx(), { floor: 6 }).ok, false);
+  assert.equal(reqCheck(ctx(), { slayer: 'spider', lvl: 7 }).ok, true);
+  const blaze = equipPlan(ctx(), 'slayers', { boss: 'blaze' }).slots[3].rows.map(r => r.id);
+  assert.ok(blaze.includes('DEMONLORD_GAUNTLET'));
+  assert.ok(!equipPlan(ctx(), 'slayers', { boss: 'zombie' }).slots[3].rows.some(r => r.id === 'DEMONLORD_GAUNTLET'));
+});
