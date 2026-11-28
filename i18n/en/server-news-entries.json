@@ -395,5 +395,9 @@
  "[Bank](money/bank) учитывает прибавку от вех Музея и знает потолки Luxurious и Palatial.": "[Bank](money/bank) counts the Museum milestone bonus and knows the Luxurious and Palatial caps.",
  "«Крафт и Forge» по умолчанию показывает то, что по карману, а капитал флипов равен кошельку и банку.": "«Crafts and Forge» shows affordable items by default, and flip capital equals your purse and bank.",
  "Движение цен аукциона без дешёвых и редко продаваемых вещей, Midas Staff больше не в крафте.": "Auction price moves skip cheap and rarely sold items, and Midas Staff is gone from crafts.",
- "[Bits](money/bits): Pure Black и Pure White Dye в списке и пометка, когда Booster Cookie не активен.": "[Bits](money/bits): Pure Black and Pure White Dye are listed, with a note when Booster Cookie is inactive."
+ "[Bits](money/bits): Pure Black и Pure White Dye в списке и пометка, когда Booster Cookie не активен.": "[Bits](money/bits): Pure Black and Pure White Dye are listed, with a note when Booster Cookie is inactive.",
+ "Рядом — какие вещи профиля подорожали и подешевели за сутки или неделю и самое дорогое в Sacks.": "Next to it: which of the profile's items rose or fell over a day or a week, and the priciest in Sacks.",
+ "Ненужную подсказку убирает кнопка «Нужно мне», а общие списки AH открываются ссылкой внизу вкладки.": "The “I need it” button removes a hint, and the general AH lists open from a link at the bottom of the tab.",
+ "Что продать из вещей профиля": "What to sell from your profile's items",
+ "Новая вкладка в [Заработке](money): снаряжение без дела из рюкзаков и Ender Chest с ценой продажи.": "New tab in [Money](money): idle gear from backpacks and Ender Chest with its sell price."
 }
