@@ -10,7 +10,6 @@
  "вещи {0} · питомцы {1} · мешки {2}": "items {0} · pets {1} · sacks {2}",
  "Лежит без дела": "Lying idle",
  "Снаряжение в рюкзаках и Ender Chest, которое не нужно ни одному шагу плана: заменено лучшим, лишняя копия или не входит в рабочие наборы. Museum и Soulbound сюда не попадают. «Вложено» больше цены продажи: камни, чары и звёзды покупатели доплачивают не полностью.": "Gear in backpacks and Ender Chest that no plan step needs: replaced by something better, a spare copy, or outside your working sets. Museum and Soulbound items aren't included. “Invested” is higher than the sell price: buyers don't fully pay for gems, enchants and stars.",
- " · {0} продаж в сутки": " · {0} sales per day",
  "продашь за": "you'll get",
  "вложено": "invested",
  "Нужно мне": "I need it",
@@ -29,5 +28,6 @@
  "Всё, что можно продать, — «Запасы» → «Что продать»": "Everything you can sell — “Stash” → “What to sell”",
  "Надетое снаряжение, Wardrobe, Accessory Bag и рабочие наборы сюда не попадают. Общий рынок:{0}{1} и {2}.": "Worn gear, Wardrobe, Accessory Bag and working sets aren't included. General market:{0}{1} and {2}.",
  "дешёвые лоты AH": "cheap AH lots",
- "движение цен": "price moves"
+ "движение цен": "price moves",
+ " · продаж в сутки: {0}": " · sales per day: {0}"
 }
