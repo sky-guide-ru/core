@@ -20,8 +20,14 @@ const it = (id, extra = {}) => ({ id, rarity: 'RARE', enchants: {}, ...extra });
 
 test('equipment: у каждой ступени есть id и польза, слоты все четыре', () => {
   for (const [k, def] of Object.entries(EQUIP)) {
-    assert.ok(def.title && def.reforge?.stone, k);
-    for (const s of SLOTS) for (const st of def.slots[s.key] || []) assert.ok(st.id && st.why, `${k} ${st.id}`);
+    assert.ok(def.title, k);
+    const variants = def.roles ? Object.values(def.roles).map(r => ({ reforge: r.reforge || def.reforge, slots: r.slots || def.slots, label: r.label })) : [def];
+    for (const v of variants) {
+      assert.ok(v.reforge?.stone, `${k} reforge`);
+      assert.ok(v.slots, `${k} slots`);
+      if (def.roles) assert.ok(v.label, `${k} label`);
+      for (const s of SLOTS) for (const st of v.slots[s.key] || []) assert.ok(st.id && st.why, `${k} ${st.id}`);
+    }
   }
 });
 
@@ -107,4 +113,18 @@ test('equipment: Gemstone только в Mining Fiesta, Powder Coating на Pen
   const done = equipSection(ctx({ wardrobe: [it('DIVAN_PENDANT', { upgrades: [{ id: 'DIVAN_POWDER_COATING', count: 1 }] })] }), 'mining').slots[0];
   assert.ok(!done.upgrades.some(u => u.item === 'DIVAN_POWDER_COATING'));
   assert.match(neck.ladder.find(x => x.id === 'AMBER_NECKLACE').made, /Mining Fiesta/);
+});
+
+test('equipment: боевые роли — своя лестница и reforge, роль по умолчанию из класса Dungeons', () => {
+  const c = ctx({ worn: [it('MOLTEN_NECKLACE')] });
+  c.m.dungeons.selectedClass = 'mage';
+  const sec = equipSection(c, 'combat');
+  assert.equal(sec.role, 'mage');
+  assert.deepEqual(sec.roles.map(r => r.key), ['dmg', 'surv', 'mage']);
+  assert.equal(sec.byRole.mage.slots[0].next.id, 'LAVA_SHELL_NECKLACE');
+  assert.equal(sec.byRole.surv.slots[0].next.id, 'TERA_SHELL_NECKLACE');
+  assert.ok(sec.byRole.surv.slots[0].upgrades.some(u => /Fortified/.test(u.label)));
+  c.m.dungeons.selectedClass = 'tank';
+  assert.equal(equipSection(c, 'dungeons').role, 'surv');
+  assert.match(equipNextStep(c, 'combat').title, /Выживаемость/);
 });

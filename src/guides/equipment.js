@@ -27,6 +27,74 @@ const RARITY = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 const S = (id, why, req = null, extra = {}) => ({ id, why, req, ...extra });
 
 const MOLTEN_HOW = { how: 'сундуки Kuudra (любой тир)' };
+// Боевые роли: у каждой своя лестница и reforge. По умолчанию — роль по классу Dungeons из профиля
+const C22 = { skill: 'combat', lvl: 22 };
+const ROLE = {
+  dmg: { label: 'Урон', why: 'Strength и Crit Damage' },
+  surv: { label: 'Выживаемость', why: 'Health, Defense и True Defense' },
+  mage: { label: 'Mage', why: 'Intelligence для урона способностями' },
+};
+const RF = {
+  dmg: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength и Crit Damage' },
+  crit: { name: 'Waxed', stone: 'BLAZE_WAX', why: 'Crit Chance, если его не хватает до 100%' },
+  surv: { name: 'Fortified', stone: 'METEOR_SHARD', why: 'больше всего Defense' },
+  mage: { name: 'Glistening', stone: 'SHINY_PRISM', why: 'Intelligence' },
+};
+const MOLTEN_WHY = '+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть';
+const CAYENNE = { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' };
+const DMG_SLOTS = {
+  necklace: [
+    S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
+  ],
+  cloak: [
+    S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('DESTRUCTION_CLOAK', '+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду', { slayer: 'blaze', lvl: 5 }),
+    S('ANNIHILATION_CLOAK', '+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду', { slayer: 'blaze', lvl: 7 }),
+  ],
+  belt: [
+    S('MOLTEN_BELT', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('THE_PRIMORDIAL', '+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз', { slayer: 'spider', lvl: 8 }),
+  ],
+  gloves: [
+    S('MOLTEN_BRACELET', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('GAUNTLET_OF_CONTAGION', '+15 Strength, +20 Health, +10 Defense; убитый моб взрывается и задевает соседей', C22, { how: 'коллекция Mycelium X' }),
+    S('SHRIVELED_BRACELET', '+10 Strength, +15% Crit Damage', { slayer: 'spider', lvl: 7 }),
+    S('MANTICORE_CLAW', '+20 Strength, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца', null),
+  ],
+};
+const SURV_SLOTS = {
+  necklace: [
+    S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('TERA_SHELL_NECKLACE', '+80 Health, +30 Defense, +20 Intelligence; с ним не ловятся Trophy Fish', C22),
+  ],
+  cloak: [
+    S('GHAST_CLOAK', '+7 Health, +7 Defense, лечит 5 Health в секунду', C22),
+    S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW),
+  ],
+  belt: [
+    S('DOJO_BLACK_BELT', '+35 Health, +25 Defense, −6% получаемого урона', null, { how: 'Dojo на Crimson Isle: 7 000 очков всех испытаний' }),
+    S('MOLTEN_BELT', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('IMPLOSION_BELT', '+70 Defense, +25% урона от взрывов', C22, { how: 'коллекция Sulphur IX' }),
+  ],
+  gloves: [
+    S('MOLTEN_BRACELET', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('DEMONLORD_GAUNTLET', '+25% Crit Damage, +40 Health, +20 Defense, +20 True Defense, ×1,15 урона по Infernal-мобам', { slayer: 'blaze', lvl: 4 }),
+  ],
+};
+const MAGE_SLOTS = {
+  necklace: [
+    S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('LAVA_SHELL_NECKLACE', '+100 Health, +30 Defense, +50 Intelligence; Health Regen падает до 0', C22),
+  ],
+  cloak: [S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW)],
+  belt: [S('MOLTEN_BELT', MOLTEN_WHY, C22, MOLTEN_HOW)],
+  gloves: [
+    S('GLOWSTONE_GAUNTLET', '+10 Intelligence, +5 Mining Fortune', C22),
+    S('MOLTEN_BRACELET', MOLTEN_WHY, C22, MOLTEN_HOW),
+    S('VANQUISHED_GLOWSTONE_GAUNTLET', '+15 Intelligence; Intelligence копится за добытый Glowstone', C22, { how: 'коллекция Glowstone VII' }),
+  ],
+};
+
 const MITHRIL_WHY = '+20 Mining Speed, +5 Mining Fortune, ещё +5 Mining Fortune на Mithril; полный набор: +30 Mining Speed и +5 Mining Fortune в Dwarven Mines';
 const TITANIUM_WHY = '+30 Mining Speed, +10 Mining Fortune, ещё +10 Mining Fortune на Mithril и Titanium; полный набор: +50 Mining Speed и +40 Mining Fortune в Dwarven Mines';
 const TITANIUM_HOW = 'The Forge, только во время Mining Fiesta';
@@ -188,12 +256,27 @@ export const EQUIP = {
       ],
     },
   },
+  combat: {
+    title: 'Equipment для боя в открытом мире',
+    note: 'Основа — дешёвый Molten из Kuudra, дальше вещи за коллекции и уровни слееров. Vanquished-вещи Crimson Isle слабее Molten по базовым статам и растут только от убийств, поэтому в путь не входят.',
+    mix: 'Части разных наборов можно смешивать: у Molten бонус набора работает только в Kuudra, вне её каждая часть — просто свои статы.',
+    enchant: CAYENNE,
+    roles: {
+      dmg: { ...ROLE.dmg, reforge: RF.dmg, slots: DMG_SLOTS },
+      surv: { ...ROLE.surv, reforge: RF.surv, slots: SURV_SLOTS },
+      mage: { ...ROLE.mage, reforge: RF.mage, slots: MAGE_SLOTS },
+    },
+  },
   slayers: {
     mix: 'Molten и вещи за уровни слееров можно смешивать: у каждой свои Strength и Crit Damage.',
     title: 'Equipment для слееров',
     note: 'Начало — дешёвый Molten. Потом вещи за уровни слееров: они дают Strength и Crit Damage.',
     reforge: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength; на Belt — Bloodshot (Shriveled Cornea)' },
     enchant: { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' },
+    roles: {
+      dmg: { ...ROLE.dmg, reforge: { ...RF.dmg, why: 'Strength; на Belt — Bloodshot (Shriveled Cornea)' } },
+      surv: { ...ROLE.surv, reforge: RF.surv, slots: SURV_SLOTS },
+    },
     slots: {
       necklace: [S('MOLTEN_NECKLACE', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW)],
       cloak: [
@@ -216,7 +299,12 @@ export const EQUIP = {
     mix: 'Вещи с разных этажей носятся вместе: у каждой свой бонус, наборов нет.',
     title: 'Equipment для Dungeons',
     note: 'Вещи падают с боссов этажей. Starred-версия — та же вещь, улучшенная фрагментами босса.',
-    reforge: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength; Mage — Glistening (Intelligence)' },
+    reforge: RF.dmg,
+    roles: {
+      dmg: { label: 'Berserk / Archer', why: 'Strength и Crit Damage', reforge: RF.dmg },
+      surv: { label: 'Tank / Healer', why: 'Defense и Health; Bone Necklace у Tank сильнее', reforge: RF.surv },
+      mage: { label: 'Mage', why: 'Intelligence; Adaptive Belt даёт бонус Mage', reforge: RF.mage },
+    },
     slots: {
       necklace: [
         S('BALLOON_SNAKE', '+10 Health, +10 Intelligence, Jump Boost II', { floor: 1 }),
@@ -341,8 +429,24 @@ const cap = s => String(s).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCas
  * @param {string} key  ключ EQUIP
  * @param {{ boss?: string }} opts
  */
+/** Роль по классу Dungeons из профиля: Mage → mage, Tank/Healer → surv, остальные → dmg (если у занятия есть роли). */
+export function defaultRole(ctx, key) {
+  const roles = EQUIP[key]?.roles;
+  if (!roles) return null;
+  const cls = String(ctx.m?.dungeons?.selectedClass || '').toLowerCase();
+  const want = cls === 'mage' ? 'mage' : cls === 'tank' || cls === 'healer' ? 'surv' : 'dmg';
+  return roles[want] ? want : Object.keys(roles)[0];
+}
+
+function resolveDef(key, role) {
+  const base = EQUIP[key];
+  if (!base?.roles) return base;
+  const r = base.roles[role] || base.roles[defaultRole({}, key)];
+  return { ...base, reforge: r.reforge || base.reforge, slots: r.slots || base.slots, roleNote: r.why };
+}
+
 export function equipPlan(ctx, key, opts = {}) {
-  const def = EQUIP[key];
+  const def = resolveDef(key, opts.role || defaultRole(ctx, key));
   if (!def) return null;
   const src = ctx.adv || ctx;
   const market = src.market !== false;
@@ -409,8 +513,22 @@ const SLOT_TAG = {
   none: { text: 'не нужен', tone: 'muted' },
 };
 
-/** Секция гайда (kind 'equip'): 4 слота — что надето, что улучшить, на что сменить и что для этого собрать. */
+/** Секция гайда (kind 'equip'): 4 слота — что надето, что улучшить, на что сменить и что для этого собрать.
+ * У боевых занятий — по набору слотов на каждую роль (byRole) и роль по умолчанию из класса. */
 export function equipSection(ctx, key, opts = {}) {
+  const roles = EQUIP[key]?.roles;
+  if (!roles || opts.role) return equipSectionOne(ctx, key, opts);
+  const role = defaultRole(ctx, key);
+  const byRole = {};
+  for (const r of Object.keys(roles)) {
+    const one = equipSectionOne(ctx, key, { ...opts, role: r });
+    byRole[r] = { slots: one.slots, why: roles[r].why };
+  }
+  const main = equipSectionOne(ctx, key, { ...opts, role });
+  return { ...main, role, roles: Object.entries(roles).map(([k, v]) => ({ key: k, label: v.label, why: v.why })), byRole };
+}
+
+function equipSectionOne(ctx, key, opts = {}) {
   const P = equipPlan(ctx, key, opts);
   if (!P) return null;
   const slots = P.slots.map(s => {
@@ -453,8 +571,10 @@ export function equipSection(ctx, key, opts = {}) {
 
 /** Шаг «Что делать»: самая дешёвая доступная смена Equipment для занятия (или null). */
 export function equipNextStep(ctx, key, priority = 40, opts = {}) {
-  const P = equipPlan(ctx, key, opts);
+  const role = opts.role || defaultRole(ctx, key);
+  const P = equipPlan(ctx, key, { ...opts, role });
   if (!P) return null;
+  const T = role ? tx`${P.def.title} · ${EQUIP[key].roles[role].label}` : P.def.title;
   // Без цены (Forge, NPC за Copper) — после вещей с известной ценой: их стоимость не видна
   const key2 = s => (P.market ? s.price || s.craftCost || Infinity : 0);
   const cand = P.slots.filter(s => s.affordable).sort((a, b) => key2(a) - key2(b));
@@ -463,12 +583,12 @@ export function equipNextStep(ctx, key, priority = 40, opts = {}) {
     const name = nm(ctx, s.next.id);
     const cost = P.market && s.price ? dot(tx` На аукционе от ${fmtCoins(s.price)}`) : '';
     return {
-      title: s.best ? tx`${P.def.title}: смени ${nm(ctx, s.best.id)} на ${name}` : tx`${P.def.title}: надень ${name}`,
+      title: s.best ? tx`${T}: смени ${nm(ctx, s.best.id)} на ${name}` : tx`${T}: надень ${name}`,
       why: tx`${s.name}: ${s.next.why}.${s.how ? tx` Где взять: ${s.how}.` : ''}${cost}`,
       priority, item: s.next.id,
     };
   }
   const up = P.slots.find(x => x.upgrades.length);
-  if (up) return { title: tx`${P.def.title}: улучши ${nm(ctx, up.best.id)}`, why: tx`${up.upgrades[0].label}: ${up.upgrades[0].text}`, priority: priority - 10, item: up.best.id };
+  if (up) return { title: tx`${T}: улучши ${nm(ctx, up.best.id)}`, why: tx`${up.upgrades[0].label}: ${up.upgrades[0].text}`, priority: priority - 10, item: up.best.id };
   return null;
 }

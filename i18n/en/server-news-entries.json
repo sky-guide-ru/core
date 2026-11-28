@@ -375,5 +375,6 @@
  "Equipment по занятиям в гайдах": "Equipment by activity in guides",
  "В гайдах Mining, Farming, Foraging, Fishing, Kuudra, слееров и Dungeons есть блок [Equipment](guides/fishing#equipment).": "The Mining, Farming, Foraging, Fishing, Kuudra, Slayer and Dungeons guides have an [Equipment](guides/fishing#equipment) block.",
  "По каждому из 4 слотов: что надето, какой reforge и чары поставить, на что сменить дальше.": "For each of the 4 slots: what's worn, which reforge and enchants to use, and what to switch to next.",
- "У следующей вещи рецепт: что собрать и сколько уже лежит в Sacks.": "The next item shows its recipe: what to gather and how much is already in your Sacks."
+ "У следующей вещи рецепт: что собрать и сколько уже лежит в Sacks.": "The next item shows its recipe: what to gather and how much is already in your Sacks.",
+ "Для боя набор зависит от роли: урон, выживаемость или Mage, по умолчанию по классу Dungeons.": "For combat the set depends on your role: damage, survivability or Mage, defaulting to your Dungeons class."
 }

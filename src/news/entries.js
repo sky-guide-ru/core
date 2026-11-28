@@ -22,6 +22,7 @@ export const NEWS = [
       'В гайдах Mining, Farming, Foraging, Fishing, Kuudra, слееров и Dungeons есть блок [Equipment](guides/fishing#equipment).',
       'По каждому из 4 слотов: что надето, какой reforge и чары поставить, на что сменить дальше.',
       'У следующей вещи рецепт: что собрать и сколько уже лежит в Sacks.',
+    'Для боя набор зависит от роли: урон, выживаемость или Mage, по умолчанию по классу Dungeons.',
     ],
   },
   {
