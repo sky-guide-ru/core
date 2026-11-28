@@ -27,32 +27,39 @@ const RARITY = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 const S = (id, why, req = null, extra = {}) => ({ id, why, req, ...extra });
 
 const MOLTEN_HOW = { how: 'сундуки Kuudra (любой тир)' };
-const TITANIUM_SET = 'полный Titanium: ещё +50 Mining Speed и +40 Mining Fortune в Dwarven Mines';
+const MITHRIL_WHY = '+20 Mining Speed, +5 Mining Fortune, ещё +5 Mining Fortune на Mithril; полный набор: +30 Mining Speed и +5 Mining Fortune в Dwarven Mines';
+const TITANIUM_WHY = '+30 Mining Speed, +10 Mining Fortune, ещё +10 Mining Fortune на Mithril и Titanium; полный набор: +50 Mining Speed и +40 Mining Fortune в Dwarven Mines';
+const TITANIUM_HOW = 'The Forge, только во время Mining Fiesta';
+const gemWhy = g => tx`+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на ${g}; полный набор: +25 Mining Fortune в Crystal Hollows`;
 
 export const EQUIP = {
   mining: {
-    mix: 'Слоты можно собирать из разных наборов. Бонус Titanium работает только при всех 4 частях, поэтому Dwarven Handwarmers или Pendant of Divan вместо одной из них этот бонус снимают.',
+    mix: 'Слоты можно собирать из разных наборов, но бонус набора (Titanium в Dwarven Mines, Gemstone в Crystal Hollows) работает только при всех 4 частях одного набора. Pendant of Divan и Dwarven Handwarmers набора не имеют: их ставят вместо любой части, когда бонус уже не нужен.',
     title: 'Equipment для Mining',
-    note: 'Titanium сильнее всего полным набором в Dwarven Mines. В Glacite Tunnels и Mineshafts лучше Pendant of Divan и Dwarven Handwarmers. Для гемов в Crystal Hollows есть Gemstone Equipment (Amber Necklace, Sapphire Cloak, Jade Belt, Amethyst Gauntlet): +25 Mining Fortune только там.',
+    note: 'Путь слота: Mithril → Titanium (делается из Mithril) → Gemstone (новая вещь из гемов, для Crystal Hollows) → Pendant of Divan и Dwarven Handwarmers для Glacite. Titanium сильнее всего полным набором в Dwarven Mines.',
     reforge: { name: 'Blazing', stone: 'BLAZEN_SPHERE', why: 'больше всего Mining Fortune' },
     slots: {
       necklace: [
-        S('MITHRIL_NECKLACE', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
-        S('TITANIUM_NECKLACE', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
-        S('DIVAN_PENDANT', '+100 Mining Speed, +25 Mining Fortune, +10 Cold Resistance; в Glacite Mineshafts ещё Pristine', { hotm: 10 }, { how: 'The Forge, 7 дней: Shattered Locket, Perfect Plate, Divan Fragments' }),
+        S('MITHRIL_NECKLACE', MITHRIL_WHY, { hotm: 2 }, { zone: 'Dwarven Mines' }),
+        S('TITANIUM_NECKLACE', TITANIUM_WHY, { hotm: 3 }, { zone: 'Dwarven Mines', how: TITANIUM_HOW }),
+        S('AMBER_NECKLACE', gemWhy('Amber'), { hotm: 5 }, { zone: 'Crystal Hollows' }),
+        S('DIVAN_PENDANT', '+100 Mining Speed, +25 Mining Fortune, +10 Cold Resistance; в Glacite Mineshafts ещё Pristine', { hotm: 10 }, { zone: 'Glacite Tunnels' }),
       ],
       cloak: [
-        S('MITHRIL_CLOAK', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
-        S('TITANIUM_CLOAK', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
+        S('MITHRIL_CLOAK', MITHRIL_WHY, { hotm: 2 }, { zone: 'Dwarven Mines' }),
+        S('TITANIUM_CLOAK', TITANIUM_WHY, { hotm: 3 }, { zone: 'Dwarven Mines', how: TITANIUM_HOW }),
+        S('SAPPHIRE_CLOAK', gemWhy('Sapphire'), { hotm: 5 }, { zone: 'Crystal Hollows' }),
       ],
       belt: [
-        S('MITHRIL_BELT', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
-        S('TITANIUM_BELT', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
+        S('MITHRIL_BELT', MITHRIL_WHY, { hotm: 2 }, { zone: 'Dwarven Mines' }),
+        S('TITANIUM_BELT', TITANIUM_WHY, { hotm: 3 }, { zone: 'Dwarven Mines', how: TITANIUM_HOW }),
+        S('JADE_BELT', gemWhy('Jade'), { hotm: 5 }, { zone: 'Crystal Hollows' }),
       ],
       gloves: [
-        S('MITHRIL_GAUNTLET', '+20 Mining Speed, +5 Mining Fortune', { hotm: 2 }),
-        S('TITANIUM_GAUNTLET', tx`+30 Mining Speed, +10 Mining Fortune; ${TITANIUM_SET}`, { hotm: 3 }, { how: 'The Forge, только во время Mining Fiesta' }),
-        S('DWARVEN_HANDWARMERS', '+45 Mining Speed, +30 Mining Fortune, +5 Cold Resistance — лучше вне Dwarven Mines', { hotm: 8 }),
+        S('MITHRIL_GAUNTLET', MITHRIL_WHY, { hotm: 2 }, { zone: 'Dwarven Mines' }),
+        S('TITANIUM_GAUNTLET', TITANIUM_WHY, { hotm: 3 }, { zone: 'Dwarven Mines', how: TITANIUM_HOW }),
+        S('AMETHYST_GAUNTLET', gemWhy('Amethyst'), { hotm: 5 }, { zone: 'Crystal Hollows' }),
+        S('DWARVEN_HANDWARMERS', '+45 Mining Speed, +30 Mining Fortune, +5 Cold Resistance — лучше вне Dwarven Mines', { hotm: 8 }, { zone: 'Glacite Tunnels' }),
       ],
     },
   },
@@ -365,7 +372,8 @@ export function equipPlan(ctx, key, opts = {}) {
         if (recipe.inputs.some(x => x.id !== 'SKYBLOCK_COIN' && x.need > x.have && !ctx.price(x.id))) craftCost = null;
       }
     }
-    const how = next ? (next.how || howToGet(ctx, next.id).ways[0] || '') : '';
+    // Рецепт уже показан списком — общий «где взять» нужен только вещам без рецепта
+    const how = next ? (next.how || (recipe ? '' : howToGet(ctx, next.id).ways[0] || '')) : '';
     const upgrades = best ? upgradesFor(ctx, def, best.inst, market) : [];
     const unknown = market && next && !price && craftCost == null && !!recipe;
     const spend = price || craftCost || 0;
@@ -375,6 +383,17 @@ export function equipPlan(ctx, key, opts = {}) {
 }
 
 // ---------- вывод в гайд ----------
+
+// Из чего делается ступень пути: из прошлой вещи слота (Titanium из Mithril) или заново (Gemstone из гемов)
+function madeOf(ctx, row, rows) {
+  const r = recipeOf(ctx, row.id, new Map());
+  if (!r) { const w = row.how || howToGet(ctx, row.id).ways[0]; return w ? { made: w } : {}; }
+  const prev = rows.find(p => p.i < row.i && r.inputs.some(x => x.id === p.id));
+  const parts = [...r.inputs].sort((a, b) => (b.id === prev?.id) - (a.id === prev?.id)).map(x => (x.id === 'SKYBLOCK_COIN' ? fmtCoins(x.need) : `${x.need}× ${x.name}`)).join(' + ');
+  const where = r.type === 'forge' ? tx`The Forge${r.hours ? tx`, ${r.hours} ч` : ''}` : 'крафт';
+  const only = row.how === TITANIUM_HOW ? ', только во время Mining Fiesta' : '';
+  return { made: tx`${where}${only}: ${parts}`, from: prev ? nm(ctx, prev.id) : null, fresh: !prev && row.i > 0 };
+}
 
 const SLOT_TAG = {
   best: { text: 'лучшее', tone: 'good' },
@@ -412,7 +431,10 @@ export function equipSection(ctx, key, opts = {}) {
           return out;
         }),
       } : null,
-      ladder: s.rows.filter(x => !x.event || x.has).map(x => ({ id: x.id, name: nm(ctx, x.id), state: s.best?.id === x.id ? 'have' : s.next?.id === x.id ? 'next' : x.i < (s.best?.i ?? -1) ? 'past' : 'ahead' })),
+      ladder: s.rows.filter(x => !x.event || x.has).map(x => ({
+        id: x.id, name: nm(ctx, x.id), state: s.best?.id === x.id ? 'have' : s.next?.id === x.id ? 'next' : x.i < (s.best?.i ?? -1) ? 'past' : 'ahead',
+        why: x.why, req: x.req.text || null, reqOk: x.req.ok, zone: x.zone || null, ...madeOf(ctx, x, s.rows),
+      })),
     };
   });
   const note = [P.market ? '' : 'Без рынка: только то, что можно скрафтить, выбить или купить у NPC.'].filter(Boolean).join(' ');

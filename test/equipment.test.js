@@ -84,3 +84,18 @@ test('equipment: Starred-версия считается следующей ст
   assert.ok(blaze.includes('DEMONLORD_GAUNTLET'));
   assert.ok(!equipPlan(ctx(), 'slayers', { boss: 'zombie' }).slots[3].rows.some(r => r.id === 'DEMONLORD_GAUNTLET'));
 });
+
+test('equipment: путь слота — из чего делается каждая ступень', () => {
+  const items = new Map([
+    ['MITHRIL_BELT', { id: 'MITHRIL_BELT', recipes: [{ type: 'forge', inputs: ['ENCHANTED_MITHRIL:3.0'], duration: 3600 }] }],
+    ['TITANIUM_BELT', { id: 'TITANIUM_BELT', recipes: [{ type: 'forge', inputs: ['REFINED_TITANIUM:1.0', 'MITHRIL_BELT:1.0', 'REFINED_MINERAL:16.0'], duration: 16200 }] }],
+    ['JADE_BELT', { id: 'JADE_BELT', recipes: [{ type: 'forge', inputs: ['GLOSSY_GEMSTONE:32.0', 'FLAWLESS_JADE_GEM:2.0'], duration: 86400 }] }],
+  ]);
+  const belt = equipSection(ctx({ items, wardrobe: [it('MITHRIL_BELT')] }), 'mining').slots[2];
+  const [m, t, j] = belt.ladder;
+  assert.equal(t.from, 'MITHRIL_BELT');
+  assert.match(t.made, /^The Forge, 4.5 ч, только во время Mining Fiesta: 1× MITHRIL_BELT/);
+  assert.equal(j.fresh, true);
+  assert.equal(j.zone, 'Crystal Hollows');
+  assert.ok(!m.from && !m.fresh);
+});
