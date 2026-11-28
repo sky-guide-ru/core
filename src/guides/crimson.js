@@ -5,6 +5,7 @@ import { KUUDRA_TIERS } from './combat/data.js';
 import { num, plural, sortNext } from './combat/util.js';
 import { DOJO_TESTS, DOJO_RANKS, dojoState, BELTS, FACTIONS, FACTION_TITLES, KUUDRA_KEYS, QUEST_TYPES, MINIBOSSES } from './crimson-data.js';
 import { tx } from '../../i18n/msg.js';
+import { equipSection, equipNextStep } from './equipment.js';
 
 const RANK_TONE = { S: 'good', A: 'good', B: 'warn', C: 'warn', D: 'bad', F: 'bad' };
 const HOUR = 3600_000;
@@ -109,6 +110,9 @@ export function build(m, ctx) {
     : !f ? 'Фракция не выбрана: начни квест у Elle.'
     : tx`${f.name}, ${num(rep)} реп.${nextTier ? tx` До Kuudra ${nextTier.name} — ${num(nextTier.rep - rep)}.` : ' Все тиры Kuudra открыты.'} Dojo: ${num(dojo.total)} очков, S-рангов ${dojo.sRanks}/7.`;
 
+  const eqStep = combat >= 24 ? equipNextStep(ctx, 'combat', 36) : null;
+  if (eqStep) next.push(eqStep);
+
   return {
     summary,
     status: combat < 24 ? 'locked' : !f ? 'start' : (!nextTier && dojo.sRanks === 7) ? 'done' : 'progress',
@@ -117,6 +121,7 @@ export function build(m, ctx) {
     sections: [
       { kind: 'table', title: 'Репутация и тиры Kuudra', note: tx`${f ? tx`Фракция ${f.name} (${f.ru}), город ${f.town}. ` : ''}Тиры открывает репутация любой фракции.${otherRep ? tx` У второй фракции ${num(otherRep)} реп.` : ''} Сменить фракцию можно у Elle, но вся текущая репутация сгорит.`,
         columns: ['Что откроет', 'Титул фракции', 'Репутация', 'У тебя'], rows: repRows, current: nextTier ? KUUDRA_TIERS.indexOf(nextTier) : undefined },
+      equipSection(ctx, 'combat', { title: 'Equipment для Crimson Isle', note: 'Здесь много огненного урона: Scourge Cloak и Delirium Necklace на Crimson Isle опасны. Molten падает с Kuudra здесь же, Destruction Cloak и Demonslayer Gauntlet — за Blaze Slayer, который тоже живёт на острове.' }),
       petLadderSection(ctx, 'crimson', { title: 'Питомцы для Crimson Isle' }),
       { kind: 'steps', title: 'Каждый день на Crimson Isle', note: 'Порядок, в котором выгоднее всего: сначала квесты (их видно на доске), остальное — по пути.', items: dailies },
       { kind: 'table', title: 'Квесты фракции', note: 'До 5 в день. Тип квеста выпадает случайно; невыгодный можно не брать.',

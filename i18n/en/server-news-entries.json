@@ -372,6 +372,11 @@
  "Названия питомцев без шаблона уровня": "Pet names without the level template",
  "Исправлена ошибка: в «Как получить» в [Вики](wiki) у питомцев вместо названия стояло «[Lvl {LVL}] Bee».": "Fixed: in How to get in the [Wiki](wiki), pets showed «[Lvl {LVL}] Bee» instead of their name.",
  "Для улучшения у Kat указано, питомца какой редкости нужно отдать.": "Upgrades at Kat now say which rarity of pet to hand over.",
+ "Equipment по занятиям в гайдах": "Equipment by activity in guides",
+ "В гайдах Mining, Farming, Foraging, Fishing, Kuudra, слееров и Dungeons есть блок [Equipment](guides/fishing#equipment).": "The Mining, Farming, Foraging, Fishing, Kuudra, Slayer and Dungeons guides have an [Equipment](guides/fishing#equipment) block.",
+ "По каждому из 4 слотов: что надето, какой reforge и чары поставить, на что сменить дальше.": "For each of the 4 slots: what's worn, which reforge and enchants to use, and what to switch to next.",
+ "У следующей вещи рецепт: что собрать и сколько уже лежит в Sacks.": "The next item shows its recipe: what to gather and how much is already in your Sacks.",
+ "Для боя набор зависит от роли: урон, выживаемость или Mage, по умолчанию по классу Dungeons.": "For combat the set depends on your role: damage, survivability or Mage, defaulting to your Dungeons class.",
  "Понятная линейка аксессуара": "Clearer accessory line",
  "В карточке аксессуара в [Вики](wiki) ступени линейки собраны по группам в цвете редкости.": "In the accessory card in the [Wiki](wiki), the line tiers are grouped by rarity color.",
  "У каждой группы видно Magical Power и что прибавляет следующая ступень, например +1 Defense.": "Each group shows its Magical Power and what the next tier adds, for example +1 Defense."

@@ -1,7 +1,8 @@
 // Гайд по рыбалке: уровень, удочки и броня, Sea Creatures, Trophy Fish, события, заработок и что делать дальше.
 import { petLadderSection, petNextStep } from './pets.js';
+import { equipSection, equipNextStep } from './equipment.js';
 import {
-  RODS, ROD_PARTS, ARMOR, armorIds, EQUIPMENT, CREATURES, ZONES, TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS,
+  RODS, ROD_PARTS, ARMOR, armorIds, CREATURES, ZONES, TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS,
   DROPS, FISHING_PETS, COLLECTIONS, trophyTierCounts,
 } from './fishing-data.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
@@ -143,6 +144,8 @@ export default {
     if (jerry?.active) next.push({ title: "Открыт Jerry's Workshop — зимняя рыбалка", why: 'Yeti и Reindrake ловятся только в Late Winter. Ice/Frozen Bait работают только там.', priority: 88 });
     const petStep = petNextStep(ctx, 'fishing', FISHING_PETS.some(t => m.pets?.some(p => p.type === t)) ? 30 : 55);
     if (petStep) next.push(petStep);
+    const eqStep = equipNextStep(ctx, 'fishing', 42);
+    if (eqStep) next.push(eqStep);
     next.sort((a, b) => b.priority - a.priority);
 
     // ---------- секции ----------
@@ -213,12 +216,7 @@ export default {
       current: nextLavaArmor ? armor.indexOf(nextLavaArmor) : undefined,
     });
 
-    sections.push({
-      kind: 'checklist', title: 'Снаряжение',
-      items: [
-        ...EQUIPMENT.map(e => ({ text: tx`${e.tier} Cloak/Belt/Gloves (+${e.fs} Fishing Speed за часть)`, done: ctx.has(e.id) || ctx.has(e.id.replace('CLOAK', 'BELT')), item: e.id })),
-      ],
-    });
+    sections.push(equipSection(ctx, 'fishing'));
     sections.push(petLadderSection(ctx, 'fishing'));
 
     // Trophy Fish

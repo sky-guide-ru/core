@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EQUIP, SLOTS, equipPlan, equipSection, equipNextStep, reqCheck } from '../src/guides/equipment.js';
+
+const ctx = (o = {}) => {
+  const m = {
+    skills: { fishing: { level: o.fishing ?? 36 }, foraging: { level: 24 }, combat: { level: 47 }, farming: { level: 60 } },
+    mining: { hotm: { level: o.hotm ?? 10 } }, slayers: { spider: { level: 7 }, blaze: { level: 0 } },
+    dungeons: { floors: { 4: 3, 5: 2 } }, garden: { level: 15 }, purse: 0,
+    inv: { equipment: o.worn || [], wardrobeEquipment: o.wardrobe || [], sacks: o.sacks || {} },
+  };
+  const owned = new Map();
+  return {
+    m, owned, items: o.items || null,
+    adv: { market: o.market ?? true, liquid: o.liquid ?? 60e6 },
+    price: id => (o.prices || {})[id] || 0, name: id => id,
+  };
+};
+const it = (id, extra = {}) => ({ id, rarity: 'RARE', enchants: {}, ...extra });
+
+test('equipment: у каждой ступени есть id и польза, слоты все четыре', () => {
+  for (const [k, def] of Object.entries(EQUIP)) {
+    assert.ok(def.title, k);
+    const variants = def.roles ? Object.values(def.roles).map(r => ({ reforge: r.reforge || def.reforge, slots: r.slots || def.slots, label: r.label })) : [def];
+    for (const v of variants) {
+      assert.ok(v.reforge?.stone, `${k} reforge`);
+      assert.ok(v.slots, `${k} slots`);
+      if (def.roles) assert.ok(v.label, `${k} label`);
+      for (const s of SLOTS) for (const st of v.slots[s.key] || []) assert.ok(st.id && st.why, `${k} ${st.id}`);
+    }
+  }
+});
+
+test('equipment: пустой слот — сразу сильнейшая доступная вещь, а не стартовая', () => {
+  const P = equipPlan(ctx({ prices: { THUNDERBOLT_NECKLACE: 4e5 } }), 'fishing');
+  assert.equal(P.slots[0].next.id, 'THUNDERBOLT_NECKLACE');
+  const low = equipPlan(ctx({ fishing: 10 }), 'fishing');
+  assert.equal(low.slots[0].next.id, 'BACKWATER_NECKLACE', 'Thunderbolt нужен Fishing 36');
+});
+
+test('equipment: что есть, что улучшить и шаг плана', () => {
+  const c = ctx({ worn: [it('MANGROVE_LOCKET', { reforge: 'blooming' }), it('DAVIDS_CLOAK')], wardrobe: [it('MANGROVE_VINE')], prices: { TORRHUS_BELT: 30e6 }, liquid: 200e6 });
+  const P = equipPlan(c, 'foraging');
+  const neck = P.slots[0], belt = P.slots[2];
+  assert.ok(neck.best.worn);
+  assert.equal(neck.next.id, 'HONEYCOMB_NECKLACE');
+  assert.equal(neck.next.req.ok, false, 'Honeycomb — Foraging 30');
+  assert.equal(neck.upgrades[0].label, 'Reforge Marshy');
+  assert.match(neck.upgrades[0].text, /Вместо Blooming/);
+  assert.equal(belt.next.id, 'TORRHUS_BELT');
+  const step = equipNextStep(c, 'foraging');
+  assert.equal(step.item, 'TORRHUS_BELT');
+  assert.match(step.title, /смени MANGROVE_VINE на TORRHUS_BELT/);
+  const sec = equipSection(c, 'foraging');
+  assert.equal(sec.kind, 'equip');
+  assert.equal(sec.slots.length, 4);
+  assert.equal(sec.slots[0].tag.text, 'позже');
+  assert.ok(sec.mix && sec.intro);
+  assert.deepEqual(sec.slots[2].ladder.map(x => x.state), ['have', 'next']);
+});
+
+test('equipment: Recombobulator советуем только после верного reforge, Green Thumb — в Farming', () => {
+  const c = ctx({ wardrobe: [it('BLOSSOM_BELT', { reforge: 'rooted' })], prices: { RECOMBOBULATOR_3000: 9e6 } });
+  const belt = equipPlan(c, 'farming').slots[2];
+  assert.equal(belt.next, null);
+  assert.ok(belt.upgrades.some(u => u.kind === 'recomb'));
+  assert.ok(belt.upgrades.some(u => /Green Thumb V/.test(u.label)));
+});
+
+test('equipment: рецепт следующей вещи с запасами из Sacks', () => {
+  const items = new Map([['GILLSPLASH_CLOAK', { id: 'GILLSPLASH_CLOAK', recipe: { A1: 'DIAMOND_MAGMAFISH:2', A2: 'LAVA_SHELL:4', A3: 'FINWAVE_CLOAK:1' } }]]);
+  const c = ctx({ wardrobe: [it('FINWAVE_CLOAK')], items, sacks: { LAVA_SHELL: 10, DIAMOND_MAGMAFISH: 1 }, market: false });
+  const cloak = equipPlan(c, 'fishing').slots[1];
+  assert.equal(cloak.next.id, 'GILLSPLASH_CLOAK');
+  const shell = cloak.recipe.inputs.find(x => x.id === 'LAVA_SHELL');
+  assert.deepEqual([shell.have, shell.need], [4, 4]);
+  const card = equipSection(c, 'fishing').slots[1];
+  const fish = card.recipe.inputs.find(x => x.id === 'DIAMOND_MAGMAFISH');
+  assert.deepEqual([fish.have, fish.need, fish.cost], [1, 2, undefined]);
+  assert.equal(card.next.price, null, 'без рынка — без цен');
+});
+
+test('equipment: Starred-версия считается следующей ступенью, требования этажей и слееров', () => {
+  const P = equipPlan(ctx({ wardrobe: [it('STARRED_BONE_NECKLACE')] }), 'dungeons');
+  assert.equal(P.slots[0].best.id, 'STARRED_BONE_NECKLACE');
+  assert.equal(P.slots[0].next, null);
+  assert.equal(reqCheck(ctx(), { floor: 6 }).ok, false);
+  assert.equal(reqCheck(ctx(), { slayer: 'spider', lvl: 7 }).ok, true);
+  const blaze = equipPlan(ctx(), 'slayers', { boss: 'blaze' }).slots[3].rows.map(r => r.id);
+  assert.ok(blaze.includes('DEMONLORD_GAUNTLET'));
+  assert.ok(!equipPlan(ctx(), 'slayers', { boss: 'zombie' }).slots[3].rows.some(r => r.id === 'DEMONLORD_GAUNTLET'));
+});
+
+test('equipment: путь слота — из чего делается каждая ступень', () => {
+  const items = new Map([
+    ['MITHRIL_BELT', { id: 'MITHRIL_BELT', recipes: [{ type: 'forge', inputs: ['ENCHANTED_MITHRIL:3.0'], duration: 3600 }] }],
+    ['TITANIUM_BELT', { id: 'TITANIUM_BELT', recipes: [{ type: 'forge', inputs: ['REFINED_TITANIUM:1.0', 'MITHRIL_BELT:1.0', 'REFINED_MINERAL:16.0'], duration: 16200 }] }],
+    ['JADE_BELT', { id: 'JADE_BELT', recipes: [{ type: 'forge', inputs: ['GLOSSY_GEMSTONE:32.0', 'FLAWLESS_JADE_GEM:2.0'], duration: 86400 }] }],
+  ]);
+  const belt = equipSection(ctx({ items, wardrobe: [it('MITHRIL_BELT')] }), 'mining').slots[2];
+  const [m, t, j] = belt.ladder;
+  assert.equal(t.from, 'MITHRIL_BELT');
+  assert.match(t.made, /^The Forge, 4.5 ч, только во время Mining Fiesta: 1× MITHRIL_BELT/);
+  assert.equal(j.fresh, true);
+  assert.equal(j.zone, 'Crystal Hollows');
+  assert.ok(!m.from && !m.fresh);
+});
+
+test('equipment: Gemstone только в Mining Fiesta, Powder Coating на Pendant of Divan', () => {
+  const sec = equipSection(ctx({ wardrobe: [it('DIVAN_PENDANT')] }), 'mining');
+  const neck = sec.slots[0];
+  assert.ok(neck.upgrades.some(u => u.item === 'DIVAN_POWDER_COATING'));
+  const done = equipSection(ctx({ wardrobe: [it('DIVAN_PENDANT', { upgrades: [{ id: 'DIVAN_POWDER_COATING', count: 1 }] })] }), 'mining').slots[0];
+  assert.ok(!done.upgrades.some(u => u.item === 'DIVAN_POWDER_COATING'));
+  assert.match(neck.ladder.find(x => x.id === 'AMBER_NECKLACE').made, /Mining Fiesta/);
+});
+
+test('equipment: боевые роли — своя лестница и reforge, роль по умолчанию из класса Dungeons', () => {
+  const c = ctx({ worn: [it('MOLTEN_NECKLACE')] });
+  c.m.dungeons.selectedClass = 'mage';
+  const sec = equipSection(c, 'combat');
+  assert.equal(sec.role, 'mage');
+  assert.deepEqual(sec.roles.map(r => r.key), ['dmg', 'surv', 'mage']);
+  assert.equal(sec.byRole.mage.slots[0].next.id, 'RIFT_NECKLACE_OUTSIDE', 'Rift Necklace бесплатный — сразу он');
+  assert.ok(sec.byRole.surv.slots[0].ladder.some(x => x.id === 'TERA_SHELL_NECKLACE'));
+  assert.ok(sec.byRole.surv.slots[0].upgrades.some(u => /Fortified/.test(u.label)));
+  c.m.dungeons.selectedClass = 'tank';
+  assert.equal(equipSection(c, 'dungeons').role, 'surv');
+  assert.match(equipNextStep(c, 'combat').title, /Выживаемость/);
+});
+
+test('equipment: The End — Ender ×2 и Dragonfade в пути, роли лук и Mage', () => {
+  const c = ctx();
+  const sec = equipSection(c, 'dragons');
+  assert.deepEqual(sec.roles.map(r => r.key), ['dmg', 'mage']);
+  assert.ok(sec.byRole.dmg.slots[1].ladder.some(x => x.id === 'DRAGONFADE_CLOAK'));
+  assert.equal(sec.byRole.mage.slots[0].ladder[0].id, 'ENDER_NECKLACE');
+  assert.equal(equipSection(c, 'trophy').slots[2].next.id, 'SPONGE_BELT');
+});

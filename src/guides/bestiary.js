@@ -4,6 +4,7 @@ import { bestiarySummary, tierBonus, spotOf, placeOf, killCost } from '../calc/b
 import { PER_TIER, TIERS_PER_MILESTONE, milestoneCombatXp } from './bestiary-data.js';
 import { fmt, short, plural } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
+import { equipSection, equipNextStep } from './equipment.js';
 
 /** «+12 Magic Find, +12 Strength» / «+2 Farming Fortune» / «+3 Hunting Fortune, +30% Hunting XP» */
 export function bonusText(b) {
@@ -120,6 +121,12 @@ function build(m, ctx) {
       { text: tx`${r.maxed} / ${r.families}`, tone: r.maxed === r.families ? 'good' : undefined },
       { text: tx`${fmt(r.tiers)} / ${fmt(r.max)}`, tone: r.tiers === 0 ? 'muted' : undefined }]),
   });
+
+  // ── Equipment для боя в открытом мире (по ролям)
+  const eq = equipSection(ctx, 'combat');
+  if (eq) sections.push(eq);
+  const eqStep = equipNextStep(ctx, 'combat', 35);
+  if (eqStep) next.push(eqStep);
 
   // ── Как работает и награды вех
   sections.push({ kind: 'text', title: 'Как работает Bestiary', text: howText() });

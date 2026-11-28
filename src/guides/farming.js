@@ -1,6 +1,7 @@
 // Гайд по Farming и Garden: уровень Garden, Crop Upgrades, участки, Composter, Visitors, Jacob's Contest,
 // инструменты по культурам, броня и снаряжение, Pests, питомцы, заработок.
 import { petLadderSection, petNextStep } from './pets.js';
+import { equipSection, equipNextStep } from './equipment.js';
 import { fmt, short, plural, hasItem, ladderPos, howText, constants, cell, tone, topNext } from './gathering-util.js';
 import { gardenLevel, GARDEN_EXP_FALLBACK } from '../parse/extras-view.js';
 import { tx } from '../../i18n/msg.js';
@@ -25,8 +26,6 @@ const CROPS = [
 const UPG_ALIAS = { CARROT_ITEM: ['CARROT'], POTATO_ITEM: ['POTATO'], 'INK_SACK:3': ['COCOA_BEANS'], NETHER_STALK: ['NETHER_WART'], MUSHROOM_COLLECTION: ['MUSHROOM'], DOUBLE_PLANT: ['SUNFLOWER'] };
 
 const ARMOR = ['FARM_SUIT', 'MELON', 'CROPIE', 'SQUASH', 'FERMENTO', 'HELIANTHUS'];
-const PEONY = ['LOTUS_NECKLACE', 'LOTUS_CLOAK', 'LOTUS_BELT', 'LOTUS_BRACELET'];
-const PESTHUNTER = ['PESTHUNTERS_NECKLACE', 'PESTHUNTERS_CLOAK', 'PESTHUNTERS_BELT', 'PESTHUNTERS_GLOVES'];
 const VACUUMS = ['SKYMART_VACUUM', 'SKYMART_TURBO_VACUUM', 'SKYMART_HYPER_VACUUM', 'INFINI_VACUUM', 'INFINI_VACUUM_HOOVERIUS'];
 
 const CROP_UPG_COPPER_FALLBACK = [5, 10, 20, 50, 100, 500, 1000, 2000, 4000];
@@ -143,8 +142,8 @@ export default {
       const nb = ARMOR[topIdx + 1];
       next.push({ title: tx`Фермерская броня: следующий сет ${ctx.name(tx`${nb}_CHESTPLATE`).replace(/ Chestplate$/, '')}`, priority: topIdx < 3 ? 56 : 42, why: tx`${topIdx >= 0 ? tx`Сейчас лучший сет — ${ctx.name(tx`${ARMOR[topIdx]}_CHESTPLATE`).replace(/ Chestplate$/, '')}. ` : ''}${howText(ctx, tx`${nb}_CHESTPLATE`)}.` });
     }
-    const peony = PEONY.filter(id => hasItem(ctx, id)).length;
-    if (peony < 4) next.push({ title: tx`Снаряжение Peony: ${peony}/4`, priority: 40, why: 'Дёшево и сразу: по +5 Farming Fortune за предмет. Покупается у SkyMart в Garden за Copper (50–500 Copper).' });
+    const eqStep = equipNextStep(ctx, 'farming', 40);
+    if (eqStep) next.push(eqStep);
     const vac = ladderPos(ctx, VACUUMS);
     if (vac.best < 3) next.push({ title: tx`Пылесос для Pests: ${vac.next ? ctx.name(vac.next) : '—'}`, priority: 38, why: tx`Pests появляются при фарме и режут рост культур на участке. Пылесос засасывает их и даёт Pest-дропы. ${vac.next ? howText(ctx, vac.next) : ''}` });
     const petStep = petNextStep(ctx, 'farming');
@@ -204,12 +203,11 @@ export default {
       columns: ['Что', 'Есть', 'Как получить следующее'],
       rows: [
         ...armor.map(({ b, n }) => [cell(ctx.name(tx`${b}_CHESTPLATE`).replace(/ Chestplate$/, ''), { item: tx`${b}_CHESTPLATE` }), cell(`${n}/4`, { tone: n === 4 ? 'good' : n ? 'warn' : 'muted' }), n === 4 ? '—' : howText(ctx, tx`${b}_CHESTPLATE`)]),
-        [cell('Peony (ожерелье, плащ, пояс, браслет)', { item: 'LOTUS_BELT' }), cell(`${peony}/4`, { tone: peony === 4 ? 'good' : 'warn' }), '+5 Farming Fortune каждый, SkyMart за Copper'],
-        [cell('Pesthunter’s (снаряжение)', { item: 'PESTHUNTERS_GLOVES' }), `${PESTHUNTER.filter(id => hasItem(ctx, id)).length}/4`, 'Bonus Pest Chance, Pesthunter Phillip за Pests (40–100 шт.)'],
         [cell('Пылесос', { item: vac.have || VACUUMS[0] }), vac.have ? ctx.name(vac.have) : 'нет', vac.next ? howText(ctx, vac.next) : 'максимум'],
       ],
     });
 
+    sections.push(equipSection(ctx, 'farming'), equipSection(ctx, 'pests'));
     sections.push(petLadderSection(ctx, 'farming'));
 
     sections.push({

@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.79
+
+- Гайды: Equipment по занятиям (`guides/equipment.js`: `EQUIP`, `equipPlan`, `equipSection`, `equipNextStep`). Лестницы по слотам Necklace/Cloak/Belt/Gloves сверены с официальной вики: Mining, Farming, Pests, Foraging, Fishing, Kuudra, слееры (с вещами под босса), Dungeons (Starred-версии). Для надетой вещи — reforge под занятие (камни из NEU reforgestones), Recombobulator после верного reforge, Green Thumb / Cayenne; для следующей — требование, цена AH (без рынка — без цены) и рецепт крафта или Forge с запасами из Sacks.
+- Секции подключены в гайды mining, farming, foraging, fishing, kuudra, slayer-*, dungeons (карточки `cards`, `news: 'equipment'`) и шаг «Что делать». Старые строки «есть/нет» про Equipment убраны.
+- Новость «Equipment по занятиям в гайдах».
+
 ## 0.2.78
 
 - Английская версия: перевод новости «Понятная линейка аксессуара».
