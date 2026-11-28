@@ -22,6 +22,8 @@ export async function decodeItems(b64) {
 export const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 const COLOR = /§[0-9a-fk-or]/gi;
 export const stripColor = s => (s || '').replace(COLOR, '');
+// Значки из ресурс-пака Hypixel (Private Use Area, напр. U+E068 у Gold Gift Talisman) без пака видны как мусор.
+const cleanName = s => stripColor(s).replace(/[\uE000-\uF8FF]/g, '').replace(/\s{2,}/g, ' ').trim();
 
 export function normalizeItem(raw) {
   if (!raw || !raw.tag) return null;
@@ -37,7 +39,7 @@ export function normalizeItem(raw) {
   }
   return {
     id,
-    name: stripColor(display.Name || ''),
+    name: cleanName(display.Name || ''),
     rawName: display.Name || '',
     lore,
     count: raw.Count || 1,
