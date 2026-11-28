@@ -35,13 +35,13 @@ export function bestMelee(member, base, combatLevel) {
   return best;
 }
 
-/** Во сколько раз вырастет удар от прибавки Strength и Crit Damage (удар ∝ (1 + Str/100) × (1 + CD/100)) */
+/** Во сколько раз вырастет удар от прибавки Strength, Crit Damage и Crit Chance: удар ∝ (1 + Str/100) × (1 + min(CC, 100%) × CD/100) */
 export function hitGain(base, delta) {
   const s = base.strength || 0, c = base.crit_damage || 0;
-  // Прибавка меняет Crit Chance (например, смена Power: Fortuitous даёт много Crit Chance, Bloody — ни капли) —
-  // считаем средний удар: крит срабатывает с шансом min(Crit Chance, 100%). Иначе потерю критов не видно
-  if (delta.crit_chance) {
-    const cc0 = base.crit_chance || 0, cc1 = cc0 + delta.crit_chance;
+  // Считаем средний удар: крит срабатывает с шансом min(Crit Chance, 100%). Так видна потеря критов при смене Power
+  // (Fortuitous даёт много Crit Chance, Bloody — ни капли), и Crit Damage не переоценивается при низком Crit Chance
+  if (delta.crit_chance || base.crit_chance != null) {
+    const cc0 = base.crit_chance || 0, cc1 = cc0 + (delta.crit_chance || 0);
     const avg = (str, cd, cc) => (1 + str / 100) * (1 + Math.min(Math.max(cc, 0), 100) / 100 * Math.max(cd, 0) / 100);
     const b = avg(s, c, cc0);
     return b > 0 ? avg(s + (delta.strength || 0), c + (delta.crit_damage || 0), cc1) / b - 1 : 0;
@@ -49,6 +49,18 @@ export function hitGain(base, delta) {
   const before = (1 + s / 100) * (1 + c / 100);
   const after = (1 + (s + (delta.strength || 0)) / 100) * (1 + (c + (delta.crit_damage || 0)) / 100);
   return before > 0 ? after / before - 1 : 0;
+}
+
+/**
+ * Статы, по которым выбирать Power и Tuning: боевой набор целиком (броня, снаряжение, питомец и оружие).
+ * Лист world без оружия и с тем, что надето сейчас (например, фермерская броня и питомец), даёт неверный Crit Chance
+ * и перекос Strength/Crit Damage. Нет боевого набора — лист world плюс лучший меч.
+ */
+export function powerBase(snap) {
+  if (snap?.combat?.world) return snap.combat.world;
+  const w = snap?.world;
+  if (!w || !snap.weapon) return w || null;
+  return { ...w, strength: snap.weapon.strength, crit_damage: snap.weapon.critDamage, crit_chance: snap.weapon.critChance };
 }
 
 /** Прибавка статов от Power и Tuning, если Magical Power вырастет на gain */

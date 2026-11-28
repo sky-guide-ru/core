@@ -383,5 +383,8 @@
  "Честный доход флипов в «Заработке»": "Honest flip income in Money",
  "Исправлена ошибка в расчёте: прокачка питомцев у Kat в [Заработке](money) обещала до 60 млн в час.": "Fixed a calculation error: Kat pet upgrades in [Money](money) promised up to 60M per hour.",
  "«Улучшить и перепродать» пропускает предметы, где наценку дают камни или чары, а не улучшение.": "Upgrade and resell skips items whose markup comes from gems or enchants rather than the upgrade.",
- "Kat и снайп аукциона считаются по спросу и реальной скорости сделок, без модов.": "Kat and auction sniping are now counted by demand and a realistic deal pace without mods."
+ "Kat и снайп аукциона считаются по спросу и реальной скорости сделок, без модов.": "Kat and auction sniping are now counted by demand and a realistic deal pace without mods.",
+ "Power подбирается под оружие и питомца": "Power is picked for the weapon and pet",
+ "Исправлена ошибка в расчёте: совет сменить Power в [плане](roadmap) смотрел только на надетую сейчас броню.": "Fixed a calculation error: the advice to switch Power in the [plan](roadmap) only looked at the armor worn right now.",
+ "В расчёт идёт боевой набор: броня из Wardrobe, питомец и оружие, с учётом Crit Chance.": "The calculation uses the combat set: Wardrobe armor, pet and weapon, including Crit Chance."
 }
