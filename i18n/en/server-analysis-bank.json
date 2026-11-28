@@ -4,5 +4,7 @@
  "До потолка процентов не хватает {0}: каждый миллион сверху даёт ещё {1} за начисление.": "{0} short of the interest cap: each extra million gives another {1} per payout.",
  "Улучшать до {0} ради процентов не нужно: при твоём балансе прибавка 0. Улучшение нужно, только если хочешь хранить больше {1}.": "No need to upgrade to {0} for interest: at your balance the gain is 0. The upgrade is only needed if you want to hold more than {1}.",
  "{0} даст всего +{1} за начисление, а стоит ~{2}: окупится только через ~{3} года. Ради процентов улучшать не стоит, только если нужно хранить больше {4}.": "{0} gives only +{1} per payout but costs ~{2}: it would pay off only in ~{3} years. Not worth upgrading for interest, only if you need to hold more than {4}.",
- "{0}: +{1} за начисление (~{2} в день). Улучшение стоит ~{3}, окупится примерно за {4} дн.": "{0}: +{1} per payout (~{2} per day). The upgrade costs ~{3}, pays off in about {4} days."
+ "{0}: +{1} за начисление (~{2} в день). Улучшение стоит ~{3}, окупится примерно за {4} дн.": "{0}: +{1} per payout (~{2} per day). The upgrade costs ~{3}, pays off in about {4} days.",
+ "Вехи Музея добавляют к процентам +{0}% (по прошлым начислениям в истории банка). Следующие вехи поднимут их ещё, всего до +72%.": "Museum milestones add +{0}% to interest (from past payouts in the bank history). Further milestones raise it more, up to +72% in total.",
+ "Если весь кооператив долго не заходит в игру, проценты копятся, но не больше чем за два сезона: потом приходит двойное начисление.": "If nobody in the co-op logs in for a long time, interest accumulates, but for no more than two seasons: then a double payout arrives."
 }

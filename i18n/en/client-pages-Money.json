@@ -265,5 +265,11 @@
  "шанс {0} за {1}{2}": "chance {0} per {1}{2}",
  "Шансы с вики × цены сейчас. «Удача» — шанс меньше 5%: в среднем за долгий срок, а не каждый час.": "Wiki chances × current prices. “Luck” means a chance under 5%: an average over a long time, not every hour.",
  "Требования · {0}/{1}": "Requirements · {0}/{1}",
- "Риски{0}": "Risks{0}"
+ "Риски{0}": "Risks{0}",
+ "({0}; точное число — в игре в меню Stats; расчёт при ~19,5 блока/с и 90% времени в фарме, только урожай без Pests и редких дропов)": "({0}; exact number is in the in-game Stats menu; based on ~19.5 blocks/s and 90% of the time farming, crops only without Pests and rare drops)",
+ "своё значение": "your own value",
+ "по твоему снаряжению, как в «Методах»": "from your gear, same as in «Methods»",
+ "По умолчанию — твой кошелёк и банк": "Defaults to your purse and bank",
+ "По карману (до {0} млн)": "Affordable (up to {0}M)",
+ "Сравниваем с медианой цены вокруг начала периода. Скачки больше ±100% показываем только у товаров с оборотом от 1 млрд в неделю, а на аукционе — у вещей от 1 млн с 20+ продажами в сутки: на тонком рынке это обычно один лот или ордер, а не движение цены.": "Compared to the median price around the start of the period. Moves above ±100% are shown only for items with 1B+ weekly turnover, and on the auction house only for items worth 1M+ with 20+ sales a day: on a thin market it is usually one listing or order, not a real price move."
 }

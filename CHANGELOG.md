@@ -4,6 +4,15 @@
 
 ## Не выпущено
 
+## 0.2.84
+
+- Bank (`analysis/bank.js`): множитель вех Музея (до +72%) по истории банка — `interestMultiplier` восстанавливает баланс перед каждым начислением и делит начисление на расчёт по ступеням; начисление за два сезона делится на 2 (`double` в истории). Ступени и потолки Luxurious (1 млн) и Palatial (1,5 млн) по вики, цена улучшения — монеты + Enchanted Gold Block по живой цене (`opts.blockPrice`).
+- Крафт: Midas (`VARIABLE_VALUE`) не попадает в `craftFlips` ни результатом, ни ингредиентом.
+- Движение цен: аукцион только от 1 млн и от 5 продаж в сутки, скачки больше ±100% — от 20 продаж в сутки (`AH_MIN_PRICE`, `AH_MIN_SALES`, `AH_BIG_MOVE_SALES`).
+- Культуры: `cropProfits(fortune, bps, member)` без своего значения берёт Fortune как «Методы» (`farmingFortuneFor`).
+- Bits: Pure Black / Pure White Dye (250 000 Bits), `cookieActive`.
+- Новость «Bank, крафт и цены точнее».
+
 ## 0.2.83
 
 - «Заработок» по вещам игрока. Новый `market/activity-stats.js`: для добычи гемов — лучший гемовый инструмент по лору из всех хранилищ, броня, снаряжение и питомец из `buildKit` (по Mining Speed, Fortune и Pristine), узлы HotM по формулам дерева; Rough в час = 3600 × 0,7 × блоков/с (max(4, round(30 × прочность / Speed)) тиков, Mining Speed Boost 15 из 120 с) × 4 × (1 + 0,79 × Pristine) × (1 + Fortune / 100). Без инструмента — прежний типичный темп с меткой.
