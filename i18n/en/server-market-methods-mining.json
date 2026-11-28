@@ -112,5 +112,12 @@
  "Лут Umber и Tungsten по таблице патча 0.24.2: вики с тех пор поправила часть весов, доход может немного отличаться.": "Umber and Tungsten loot follows the 0.24.2 patch table: the wiki has since adjusted some weights, so income may differ slightly.",
  "С твоими вещами ({0}, Mining Speed {1}, Fortune {2}, Pristine {3}) выходит ≈{4} Rough в час на {5} (Flawed от Pristine пересчитаны в Rough), с переходами между жилами.": "With your items ({0}, Mining Speed {1}, Fortune {2}, Pristine {3}) you get ≈{4} Rough per hour on {5} (Flawed from Pristine converted to Rough), including walking between veins.",
  "Считаем {0}–{1} Rough (вместе с Flawed от Pristine, пересчитанных в Rough) в час на Ruby: гемового инструмента в профиле не видно.": "We count {0}–{1} Rough (Flawed from Pristine converted to Rough) per hour on Ruby: no gemstone tool is visible in the profile.",
- "Лучший сейчас: {0}, продавать как {1}{2}. Дальше: {3}. {4} Гемы прочнее копаются медленнее.{5}": "Best now: {0}, sell as {1}{2}. Next: {3}. {4} Tougher gemstones mine slower.{5}"
+ "Лучший сейчас: {0}, продавать как {1}{2}. Дальше: {3}. {4} Гемы прочнее копаются медленнее.{5}": "Best now: {0}, sell as {1}{2}. Next: {3}. {4} Tougher gemstones mine slower.{5}",
+ "Копай {0}: сейчас он выгоднее всех (список выше).": "Mine {0}: it pays the most right now (see the list above).",
+ "Бери {0}: с ним и посчитано.": "Use {0}: the numbers are calculated with it.",
+ "Возьми гемовую дрель с Breaking Power 6–9: Mining Speed, Gemstone Fortune и Pristine поднимают доход.": "Get a gemstone drill with Breaking Power 6–9: Mining Speed, Gemstone Fortune and Pristine raise income.",
+ "Открой в HotM Mining Speed Boost и включай его на каждой жиле.": "Unlock Mining Speed Boost in HotM and use it on every vein.",
+ "Включай Mining Speed Boost на каждой жиле.": "Use Mining Speed Boost on every vein.",
+ "На HotM 10 возьми Gemstone Infusion или Sheer Force.": "At HotM 10, take Gemstone Infusion or Sheer Force.",
+ "Складывай в Gemstone Sack и продавай ордером на Bazaar в форме из списка.": "Store in the Gemstone Sack and sell with a Bazaar order in the form from the list."
 }

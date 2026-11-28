@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.2.88
+
+- Добыча гемов: в «С улучшениями» — узлы HotM, которые входят в расчёт (Professional, Speedy Mineman, Mining Speed, Gem Lover, Fortunate Mineman, Mining Fortune, Mining Master): прибавка = стат на максимуме − сейчас, цена — Powder. Шаги под игрока (`computed.steps`): инструмент, Mining Speed Boost и перк HotM 10 не советуем, если есть. В списке все 10 гемов, включая Glacite Tunnels.
+- `marketNote`: проценты с запятой.
+
 ## 0.2.87
 
 - `lib/stalls.js`: первые 3 минуты после запуска (`warmupMs`, перезапуск при автообновлении) — прогрев: замирания и долгие ответы в это время помечены `startup: true` и не идут в `lastHour.stalls`, `lastHour.slow` и «самый долгий ответ»; их число — `lastHour.startupStalls`. В `summary()` добавлены `startedAt` и `warmupMs`.

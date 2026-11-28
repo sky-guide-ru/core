@@ -6,6 +6,8 @@ import { equipPlan } from '../guides/equipment.js';
 import { collectOwned } from '../advisor/lib/util.js';
 import { itemStats } from '../calc/stats.js';
 import { magicFind } from '../calc/magic-find.js';
+import { TREES } from '../guides/trees/data.js';
+import { calc } from '../guides/trees/index.js';
 import { tx } from '../../i18n/msg.js';
 
 const GEM_KEYS = { mining_speed: 'speed', mining_fortune: 'fortune', gemstone_fortune: 'fortune', pristine: 'pristine' };
@@ -28,6 +30,46 @@ export function upgradeShared(member, ctx, price) {
       return mf;
     },
   };
+}
+
+// Узлы HotM, которые прямо входят в расчёт гемов: прибавка = стат на максимуме − стат сейчас (формулы guides/trees/data.js)
+const GEM_NODES = [
+  { id: 'professional', key: 'speed', stat: 'Mining Speed на гемах' },
+  { id: 'speedy_mineman', key: 'speed', stat: 'Mining Speed' },
+  { id: 'mining_speed', key: 'speed', stat: 'Mining Speed' },
+  { id: 'gem_lover', key: 'fortune', stat: 'Gemstone Fortune' },
+  { id: 'fortunate_mineman', key: 'fortune', stat: 'Mining Fortune' },
+  { id: 'mining_fortune', key: 'fortune', stat: 'Mining Fortune' },
+  { id: 'mining_master', key: 'pristine', stat: 'Pristine' },
+];
+const POWDER = { MITHRIL: 'Mithril Powder', GEMSTONE: 'Gemstone Powder', GLACITE: 'Glacite Powder' };
+const fmtNum = n => Math.round(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+
+function hotmSteps(st) {
+  const out = [];
+  const nodes = st.nodes || {};
+  for (const n of GEM_NODES) {
+    const def = TREES.hotm[n.id];
+    if (!def?.max || !def.stats?.stat) continue;
+    const cur = Number(nodes[n.id] || 0);
+    // Узел ещё не открыт и HotM низкий — до него не дотянуться одной прокачкой
+    if (cur >= def.max || (cur === 0 && (st.hotmLvl || 0) < 7)) continue;
+    const at = level => (level > 0 ? Number(calc(def.stats.stat, { level, potm: st.potm || 0 })) || 0 : 0);
+    const add = at(def.max) - at(cur);
+    if (!(add > 0)) continue;
+    let powder = 0;
+    for (let l = Math.max(1, cur); l < def.max; l++) powder += Number(calc(def.cost, { level: l, potm: st.potm || 0 })) || 0;
+    const pw = POWDER[def.powder] || 'Powder';
+    out.push({
+      title: tx`${def.name} в HotM: ${cur} → ${def.max}`,
+      why: tx`+${fmtNum(add)} ${n.stat}`,
+      need: powder > 0 ? tx`≈${fmtNum(powder)} ${pw}` : pw,
+      cost: 0, free: pw,
+      guide: { path: 'guides/mining', text: 'Гайд Mining → HotM' },
+      patch: { gemExtra: { [n.key]: add } },
+    });
+  }
+  return out;
 }
 
 const loreStats = (ctx, it) => itemStats(it?.lore || ctx.items?.get?.(it?.id)?.lore || []).world || {};
@@ -64,9 +106,7 @@ function candidates(def, member, ctx, opts, computed, sh) {
       for (const [k, to] of Object.entries(GEM_KEYS)) { const v = (nxt[k] || 0) - (now[k] || 0); if (v) d[to] = (d[to] || 0) + v; }
       return (d.speed || 0) / 30 + (d.fortune || 0) + (d.pristine || 0) * 40 > 0 ? { gemExtra: d } : null;
     }));
-    if (st.professional < 140) {
-      out.push({ title: 'Professional в HotM до максимума', why: tx`+${(140 - st.professional) * 5} Mining Speed на гемах`, need: 'Gemstone Powder на узел Professional', cost: 0, free: 'Powder', guide: { path: 'guides/mining', text: 'Гайд Mining → HotM' }, patch: { gemExtra: { speed: (140 - st.professional) * 5 } } });
-    }
+    out.push(...hotmSteps(st));
   }
   if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) {
     const mf = sh.mf();
