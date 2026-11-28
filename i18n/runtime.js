@@ -82,8 +82,24 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
     if ((h = look(sw, true)) != null) return f === f.toLowerCase() ? h : h[0].toUpperCase() + h.slice(1);
     return null;
   };
+  // Готовый перевод строки целиком: ответы API на английском повторяют одни и те же строки (названия предметов,
+  // подписи гайдов), а разбор строки — словарь, регистр, ключи, склейки — на тысячах строк держал сервер до 0,4 с.
+  // Сбрасывается при prepare и раз в 10 минут: строки, у которых ключ появится позже, переведутся со следующего раза
+  let trMemo = new Map(), trMemoAt = Date.now();
   function tr(s, depth = 0) {
     if (typeof s !== 'string' || !CYR.test(s)) return s;
+    if (depth === 0) {
+      if (trMemo.size > 50_000 || Date.now() - trMemoAt > 600_000) { trMemo = new Map(); trMemoAt = Date.now(); }
+      const m = trMemo.get(s);
+      if (m !== undefined) return m;
+      const r = trRaw(s);
+      // Ответ, обрезанный по времени (late), склейки не разбирал: такой промах не запоминаем
+      if (r !== s || deadline === Infinity || !over) trMemo.set(s, r);
+      return r;
+    }
+    return trRaw(s, depth);
+  }
+  function trRaw(s, depth = 0) {
     let out = look(s);
     if (out == null && depth < 4) {
       const msg = msgOf(s);
@@ -171,9 +187,17 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
     }
     return v;
   }
+  // Один и тот же объект ответа (общие кэши: список гайдов, рынок) переводим один раз, пока он жив
+  const deepMemo = new WeakMap();
   function deep(v, skip, { budgetMs = Infinity, onOver } = {}) {
+    const obj = v && typeof v === 'object';
+    if (obj) { const h = deepMemo.get(v); if (h && h.skip === skip && h.trAt === trMemoAt) return h.out; }
     deadline = Date.now() + budgetMs; over = false;
-    try { return walk(v, skip); } finally { if (over) onOver?.(); deadline = Infinity; over = false; }
+    try {
+      const out = walk(v, skip);
+      if (obj && !over) deepMemo.set(v, { skip, out, trAt: trMemoAt });
+      return out;
+    } finally { if (over) onOver?.(); deadline = Infinity; over = false; }
   }
   /** Заготовить английский текст для строк, собранных при запуске (вызывать сразу после сборки, пока помнится их ключ) */
   // Частями по ~20 мс, чтобы сервер в это время отвечал на запросы
@@ -189,6 +213,7 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
     }
     prepared = next;
     extraOf = null;
+    trMemo = new Map(); trMemoAt = Date.now();
     return next.size;
   }
   return { tr, deep, prepare, size: exact.size + byKey.size };
