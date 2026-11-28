@@ -371,5 +371,8 @@
  "Улучшения буров вроде Topaz Drill KGR-12 забираются в тот же заход, доход в час считается по спросу.": "Drill upgrades like Topaz Drill KGR-12 are collected on the same visit, and income per hour follows demand.",
  "Названия питомцев без шаблона уровня": "Pet names without the level template",
  "Исправлена ошибка: в «Как получить» в [Вики](wiki) у питомцев вместо названия стояло «[Lvl {LVL}] Bee».": "Fixed: in How to get in the [Wiki](wiki), pets showed «[Lvl {LVL}] Bee» instead of their name.",
- "Для улучшения у Kat указано, питомца какой редкости нужно отдать.": "Upgrades at Kat now say which rarity of pet to hand over."
+ "Для улучшения у Kat указано, питомца какой редкости нужно отдать.": "Upgrades at Kat now say which rarity of pet to hand over.",
+ "Понятная линейка аксессуара": "Clearer accessory line",
+ "В карточке аксессуара в [Вики](wiki) ступени линейки собраны по группам в цвете редкости.": "In the accessory card in the [Wiki](wiki), the line tiers are grouped by rarity color.",
+ "У каждой группы видно Magical Power и что прибавляет следующая ступень, например +1 Defense.": "Each group shows its Magical Power and what the next tier adds, for example +1 Defense."
 }
