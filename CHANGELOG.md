@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.80
+
+- План: Power в Accessory Bag выбирается по боевому набору (`powerBase` в `calc/power.js`: броня из Wardrobe, снаряжение, питомец и оружие из `combatKitView`, без него — лист world плюс лучший меч), а не по надетому сейчас без оружия. Так же считаются Tuning и «что дадут статы от MP».
+- `hitGain` всегда учитывает Crit Chance (крит с шансом min(CC, 100%)): Crit Damage не переоценивается при низком Crit Chance.
+- Новость «Power подбирается под оружие и питомца».
+
 ## 0.2.79
 
 - Гайды: Equipment по занятиям (`guides/equipment.js`: `EQUIP`, `equipPlan`, `equipSection`, `equipNextStep`). Лестницы по слотам Necklace/Cloak/Belt/Gloves сверены с официальной вики: Mining, Farming, Pests, Foraging, Fishing, Kuudra, слееры (с вещами под босса), Dungeons (Starred-версии). Для надетой вещи — reforge под занятие (камни из NEU reforgestones), Recombobulator после верного reforge, Green Thumb / Cayenne; для следующей — требование, цена AH (без рынка — без цены) и рецепт крафта или Forge с запасами из Sacks.

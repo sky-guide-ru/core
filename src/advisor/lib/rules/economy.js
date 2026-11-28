@@ -3,7 +3,7 @@ import KEY_PETS from '../../data/key-pets.json' with { type: 'json' };
 import LADDERS from '../../data/ladders.json' with { type: 'json' };
 import { tamingCapPlan, RARITIES } from '../../../analysis/pet-score.js';
 import { fmtCoins, fmtNum, plural, prettyId, petName, bestPets, petLevel, petTierIndex, PET_TIER_RU } from '../util.js';
-import { mpGainStats, hitGain } from '../../../calc/power.js';
+import { mpGainStats, hitGain, powerBase } from '../../../calc/power.js';
 import { powerStats, POWERS, tuningPoints } from '../../../calc/stats.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
@@ -15,7 +15,7 @@ const statLine = d => [['strength', 'Strength'], ['crit_damage', 'Crit Damage'],
 
 /** Расчёт для шага: что дадут статы от прибавки Magical Power. Без листа статов — null */
 export function mpCalc(ctx, gain, cost) {
-  const base = ctx.power?.world;
+  const base = powerBase(ctx.power);
   if (!base || !ctx.m.selectedPower || !gain) return null;
   const d = mpGainStats(ctx.m, gain);
   const g = hitGain(base, d);
@@ -199,7 +199,7 @@ export function accessoryRules(ctx, add) {
       calc: tuningCalc(ctx, points - spent),
     });
   }
-  const bp = bestPowerForMelee(m, ctx.power?.world);
+  const bp = bestPowerForMelee(m, powerBase(ctx.power));
   if (!m.selectedPower && mp >= 100) {
     add({
       id: 'mp-power', cat: 'Быстрые победы', priority: 77, effort: 'минуты',
@@ -213,9 +213,9 @@ export function accessoryRules(ctx, add) {
     add({
       id: 'mp-power-switch', cat: 'Аксессуары и Magical Power', priority: 66, effort: 'минуты',
       title: ru`Смени Power на ${prettyId(bp.power)}: удар мечом примерно +${pct(bp.gain)}`,
-      why: ru`Сейчас выбрана ${prettyId(m.selectedPower)}. При твоих ${fmtNum(mp)} MP сила ${prettyId(bp.power)} даёт больше урона в ближнем бою.${(() => { const cc = Math.round((ctx.power?.world?.crit_chance || 0) + (bp.delta.crit_chance || 0)); return bp.delta.crit_chance < 0 && cc < 100 ? ru` Crit Chance упадёт примерно до ${Math.max(0, cc)}% — это уже учтено в расчёте, но критов станет меньше.` : ''; })()} Если играешь магом или тебе важнее защита, оставь как есть.`,
+      why: ru`Сейчас выбрана ${prettyId(m.selectedPower)}. При твоих ${fmtNum(mp)} MP сила ${prettyId(bp.power)} даёт больше урона в ближнем бою.${(() => { const cc = Math.round((powerBase(ctx.power)?.crit_chance || 0) + (bp.delta.crit_chance || 0)); return bp.delta.crit_chance < 0 && cc < 100 ? ru` Crit Chance упадёт примерно до ${Math.max(0, cc)}% — это уже учтено в расчёте, но критов станет меньше.` : ''; })()} Если играешь магом или тебе важнее защита, оставь как есть.`,
       how: ['Accessory Bag → Accessory Bag Thaumaturgy → выбери Power', 'Смена бесплатная, вернуть можно в любой момент'],
-      calc: ru`Примерно ${statLine(bp.delta)} по сравнению с ${prettyId(m.selectedPower)}`,
+      calc: ctx.power?.combat?.short ? ru`Примерно ${statLine(bp.delta)} по сравнению с ${prettyId(m.selectedPower)}. Считано по набору: ${ctx.power.combat.short}` : ru`Примерно ${statLine(bp.delta)} по сравнению с ${prettyId(m.selectedPower)}`,
       link: 'accessories',
     });
   }
@@ -223,7 +223,7 @@ export function accessoryRules(ctx, add) {
 
 /** Расчёт для свободных очков Tuning: куда выгоднее для удара мечом */
 function tuningCalc(ctx, free) {
-  const base = ctx.power?.world;
+  const base = powerBase(ctx.power);
   if (!base || free <= 0) return undefined;
   const str = hitGain(base, { strength: free }), cd = hitGain(base, { crit_damage: free });
   const [name, g] = str >= cd ? ['Strength', str] : ['Crit Damage', cd];

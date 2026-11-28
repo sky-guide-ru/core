@@ -97,5 +97,6 @@
  "; где взять: {0}": "; where to get: {0}",
  "Своего рабочего питомца не отдавай: добудь или скрафти отдельного": "Don't give away your working pet: obtain or craft a separate one",
  "Засчитывается каждый новый тир каждого типа; низкие тиры самые дешёвые — материалы копят сами миньоны и мешки Sacks": "Every new tier of every type counts; low tiers are cheapest — minions and Sacks collect the materials for you",
- "Качай на основном занятии; питомец в слоте Exp Share (/pets) получает часть опыта, предмет Exp Share добавляет +15%": "Level them in your main activity; a pet in an Exp Share slot (/pets) gets part of the XP, and the Exp Share item adds +15%"
+ "Качай на основном занятии; питомец в слоте Exp Share (/pets) получает часть опыта, предмет Exp Share добавляет +15%": "Level them in your main activity; a pet in an Exp Share slot (/pets) gets part of the XP, and the Exp Share item adds +15%",
+ "Примерно {0} по сравнению с {1}. Считано по набору: {2}": "About {0} compared to {1}. Calculated for the set: {2}"
 }
