@@ -350,9 +350,10 @@ export const MINING_METHODS = [
       return {
         coinsPerHour: Math.round(b.hi), range: [Math.round(b.lo), Math.round(b.hi)],
         detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace} Гемы прочнее копаются медленнее.${locked}`,
-        top: per.slice(0, 5).map(x => ({ id: x.form, name: tx`${GEM_RU[x.g]} (${nameOf(ctx, x.form)})`, perHour: x.hi })),
+        top: per.map(x => ({ id: x.form, name: tx`${GEM_RU[x.g]} (${nameOf(ctx, x.form)})`, perHour: x.hi })),
         basis: st ? st.basis : [{ text: 'темп — типичная оценка', typical: true }],
         gemStats: st || null,
+        steps: gemSteps(m, st, b),
       };
     },
     drops: ['FLAWLESS_RUBY_GEM', 'FLAWLESS_JADE_GEM', 'FLAWLESS_AMBER_GEM', 'FLAWLESS_TOPAZ_GEM', 'FLAWLESS_PERIDOT_GEM'],
@@ -478,6 +479,18 @@ export const MINING_METHODS = [
     drops: ['GOBLIN_EGG', 'GOBLIN_EGG_BLUE', 'GOBLIN_EGG_GREEN', 'GOBLIN_EGG_RED'],
   },
 ];
+
+/** Шаги гемов под игрока: что уже есть (дрель, Mining Speed Boost, перк HotM 10), не советуем. */
+function gemSteps(m, st, best) {
+  const nodes = st?.nodes || {};
+  const steps = [tx`Копай ${GEM_RU[best.g]}: сейчас он выгоднее всех (список выше).`];
+  steps.push(st ? tx`Бери ${st.tool.name}: с ним и посчитано.` : 'Возьми гемовую дрель с Breaking Power 6–9: Mining Speed, Gemstone Fortune и Pristine поднимают доход.');
+  if (st && !st.boost) steps.push('Открой в HotM Mining Speed Boost и включай его на каждой жиле.');
+  else if (st) steps.push('Включай Mining Speed Boost на каждой жиле.');
+  if (hotm(m) >= 10 && !(nodes.gemstone_infusion > 0) && !(nodes.sheer_force > 0)) steps.push('На HotM 10 возьми Gemstone Infusion или Sheer Force.');
+  steps.push('Складывай в Gemstone Sack и продавай ордером на Bazaar в форме из списка.');
+  return steps;
+}
 
 // ---------- разбор: шаги, риски, стартовый набор ----------
 export const MINING_DETAILS = {

@@ -40,6 +40,9 @@ export function hotmGemStats(m) {
     boost: hasBoost ? Number(calc(boostDef.statBoost, env('mining_speed_boost'))) || 0 : 0,
     boostSec: hasBoost ? Number(calc(boostDef.statDuration, env('mining_speed_boost'))) || 0 : 0,
     professional: Number(nodes.professional || 0),
+    nodes: Object.fromEntries(Object.entries(nodes).map(([k, v]) => [k, Number(v) || 0])),
+    potm: Number(m?.mining?.potm || 0),
+    hotmLvl,
   };
 }
 
@@ -73,7 +76,7 @@ export function gemMiningStats(m, constants = {}) {
     pristine ? { text: tx`Pristine ${pristine.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}` } : null,
     h.boost ? null : { text: 'без Mining Speed Boost', typical: true },
   ].filter(Boolean);
-  return { speed, fortune, pristine, boost: h.boost, boostSec: h.boostSec, professional: h.professional, tool: { id: tool.it.id, name: toolName }, armor: armor?.set || null, equip: equip?.label || null, pet: pet?.pet ? pet.label : null, basis };
+  return { speed, fortune, pristine, boost: h.boost, boostSec: h.boostSec, professional: h.professional, nodes: h.nodes, potm: h.potm, hotmLvl: h.hotmLvl, tool: { id: tool.it.id, name: toolName }, armor: armor?.set || null, equip: equip?.label || null, pet: pet?.pet ? pet.label : null, basis };
 }
 
 /**
