@@ -137,6 +137,17 @@ export function moneyMethods(member, extra) {
   methodsMemo.set(member, { key, value });
   return value;
 }
+/** То же, что moneyMethods, шагами (yield между способами) — для разбора профиля кусками (state.js). */
+export function* moneyMethodsSteps(member, extra) {
+  const opts = methodOpts(extra, member);
+  if (!member || typeof member !== 'object') return yield* mk.moneyMethodsSteps(member, marketCtx(), opts);
+  const key = JSON.stringify([marketEpoch(), moneyState.settings, extra || null, opts.perks]);
+  const hit = methodsMemo.get(member);
+  if (hit && hit.key === key) return hit.value;
+  const value = yield* mk.moneyMethodsSteps(member, marketCtx(), opts);
+  methodsMemo.set(member, { key, value });
+  return value;
+}
 export function moneyPlan(member, extra, list) {
   return mk.moneyPlan(member, marketCtx(), { ...methodOpts(extra, member), list: list || moneyMethods(member, extra) });
 }
