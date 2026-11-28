@@ -140,7 +140,7 @@ const TOOL_TYPES = /PICKAXE|DRILL|HOE|AXE|SHOVEL|FISHING ROD|GAUNTLET|CHISEL/;
 const ARMOR_TYPES = /HELMET|CHESTPLATE|LEGGINGS|BOOTS/;
 const EQUIP_TYPES = /NECKLACE|CLOAK|BELT|GLOVES|BRACELET/;
 
-function itemType(it) {
+export function itemType(it) {
   const n = neu.items.get(it.id);
   if (n?.type) return n.type;
   const last = (it.lore?.[it.lore.length - 1] || '').replace(/§./g, '');
