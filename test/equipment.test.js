@@ -99,3 +99,12 @@ test('equipment: путь слота — из чего делается кажд
   assert.equal(j.zone, 'Crystal Hollows');
   assert.ok(!m.from && !m.fresh);
 });
+
+test('equipment: Gemstone только в Mining Fiesta, Powder Coating на Pendant of Divan', () => {
+  const sec = equipSection(ctx({ wardrobe: [it('DIVAN_PENDANT')] }), 'mining');
+  const neck = sec.slots[0];
+  assert.ok(neck.upgrades.some(u => u.item === 'DIVAN_POWDER_COATING'));
+  const done = equipSection(ctx({ wardrobe: [it('DIVAN_PENDANT', { upgrades: [{ id: 'DIVAN_POWDER_COATING', count: 1 }] })] }), 'mining').slots[0];
+  assert.ok(!done.upgrades.some(u => u.item === 'DIVAN_POWDER_COATING'));
+  assert.match(neck.ladder.find(x => x.id === 'AMBER_NECKLACE').made, /Mining Fiesta/);
+});
