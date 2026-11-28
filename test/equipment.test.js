@@ -39,22 +39,26 @@ test('equipment: что есть, что улучшить и шаг плана',
   assert.ok(neck.best.worn);
   assert.equal(neck.next.id, 'HONEYCOMB_NECKLACE');
   assert.equal(neck.next.req.ok, false, 'Honeycomb — Foraging 30');
-  assert.match(neck.upgrades[0], /Marshy вместо Blooming/);
+  assert.equal(neck.upgrades[0].label, 'Reforge Marshy');
+  assert.match(neck.upgrades[0].text, /Вместо Blooming/);
   assert.equal(belt.next.id, 'TORRHUS_BELT');
   const step = equipNextStep(c, 'foraging');
   assert.equal(step.item, 'TORRHUS_BELT');
   assert.match(step.title, /смени MANGROVE_VINE на TORRHUS_BELT/);
   const sec = equipSection(c, 'foraging');
-  assert.equal(sec.kind, 'cards');
-  assert.equal(sec.items[0].tags[0].text, 'позже');
+  assert.equal(sec.kind, 'equip');
+  assert.equal(sec.slots.length, 4);
+  assert.equal(sec.slots[0].tag.text, 'позже');
+  assert.ok(sec.mix && sec.intro);
+  assert.deepEqual(sec.slots[2].ladder.map(x => x.state), ['have', 'next']);
 });
 
 test('equipment: Recombobulator советуем только после верного reforge, Green Thumb — в Farming', () => {
   const c = ctx({ wardrobe: [it('BLOSSOM_BELT', { reforge: 'rooted' })], prices: { RECOMBOBULATOR_3000: 9e6 } });
   const belt = equipPlan(c, 'farming').slots[2];
   assert.equal(belt.next, null);
-  assert.ok(belt.upgrades.some(u => /Recombobulator/.test(u)));
-  assert.ok(belt.upgrades.some(u => /Green Thumb V/.test(u)));
+  assert.ok(belt.upgrades.some(u => u.kind === 'recomb'));
+  assert.ok(belt.upgrades.some(u => /Green Thumb V/.test(u.label)));
 });
 
 test('equipment: рецепт следующей вещи с запасами из Sacks', () => {
@@ -64,9 +68,10 @@ test('equipment: рецепт следующей вещи с запасами и
   assert.equal(cloak.next.id, 'GILLSPLASH_CLOAK');
   const shell = cloak.recipe.inputs.find(x => x.id === 'LAVA_SHELL');
   assert.deepEqual([shell.have, shell.need], [4, 4]);
-  const card = equipSection(c, 'fishing').items[1];
-  assert.match(card.more.lines.join(' | '), /DIAMOND_MAGMAFISH: 1\/2/);
-  assert.ok(!card.tags.some(t => /млн/.test(t.text)), 'без рынка — без цен');
+  const card = equipSection(c, 'fishing').slots[1];
+  const fish = card.recipe.inputs.find(x => x.id === 'DIAMOND_MAGMAFISH');
+  assert.deepEqual([fish.have, fish.need, fish.cost], [1, 2, undefined]);
+  assert.equal(card.next.price, null, 'без рынка — без цен');
 });
 
 test('equipment: Starred-версия считается следующей ступенью, требования этажей и слееров', () => {

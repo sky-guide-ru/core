@@ -39,6 +39,7 @@ Section (`kind`):
 - `shapes`: `{ kind: 'shapes', title, items: [{ name, cells: [[x, y]], badge?, text?, hint?, done?, item? }] }` — фигуры на сетке (окаменелости Fossil Excavator)
 - `miningEvents`: `{ kind: 'miningEvents', title, note? }` — живой блок «что идёт сейчас»: сайт сам берёт `/v1/mining-events` (calendar/mining.js)
 - `cards`: `{ kind: 'cards', title, items: [{ name, text, tags?: [{ text, tone? }], lines?: [string], more?: { title, lines }, dim? }] }` — карточки с раскрываемыми подробностями (загадки Dungeons)
+- `equip`: `{ kind: 'equip', title, intro, mix?, note?, slots: [{ key, name, state, tag: { text, tone }, now?: { id, name, worn, why }, next?: { id, name, why, req?, reqOk, how?, price?, craftCost? }, upgrades: [{ kind, label, item?, price?, text }], recipe?: { title, where, inputs: [{ id, name, need, have, cost?, how? }] }, ladder: [{ id, name, state: 'past'|'have'|'next'|'ahead' }] }] }` — Equipment по 4 слотам (guides/equipment.js)
 - `table`: `{ kind: 'table', title, columns: [string], rows: [[Cell]], current?: rowIndex }`, где Cell — строка, число или `{ text, item?, tone?: 'good'|'bad'|'warn'|'muted' }`
 
 Любая секция может иметь `note` (мелкий текст под заголовком).
