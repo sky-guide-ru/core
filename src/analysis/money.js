@@ -133,8 +133,15 @@ export const craftFlips = (opts = {}) => memo('craft', opts, () => mk.craftFlips
 export const forgeFlips = (opts = {}) => memo('forge', opts, () => mk.forgeFlips(marketCtx(), opts));
 export const binSnipes = (opts = {}) => memo('snipe', opts, () => mk.binSnipes(marketCtx(), opts));
 export const topMovers = (opts = {}) => memo('movers', opts, () => mk.topMovers(marketCtx(), opts));
-export function cropProfits(fortune, bps) {
-  const ff = fortune ?? moneyState.settings.farmingFortune ?? 1500;
+/** Farming Fortune, по которой считают «Методы»: ползунок владельца или оценка по снаряжению профиля. */
+export function farmingFortuneFor(member) {
+  const own = methodOpts({}, member).farmingFortune;
+  if (own != null) return own;
+  return member && typeof member === 'object' ? mk.estimateFarmingFortune(member) : null;
+}
+/** @param {number} [fortune] своё значение; без него — как в «Методах» (member), иначе настройка или 1500 */
+export function cropProfits(fortune, bps, member = null) {
+  const ff = fortune ?? (member ? farmingFortuneFor(member) : null) ?? moneyState.settings.farmingFortune ?? 1500;
   return mk.cropProfits(marketCtx(), ff, { bps: bps ?? moneyState.settings.bps ?? 19.5 });
 }
 // Расчёт всех способов заработка — самое долгое на странице «Заработок» (~1–2 с на профиль).

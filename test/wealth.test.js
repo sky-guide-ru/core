@@ -40,11 +40,32 @@ test('bankAnalysis: Super Deluxe и 75,8 млн — потолок достиг�
   assert.equal(b.tier.id, 'SUPER_DELUXE');
   assert.equal(b.expected, 390_000);
   assert.equal(b.expectedPerDay, Math.round(390_000 * 24 / 31));
-  assert.deepEqual(b.last, { amount: 390_000, at: 1000 });
+  assert.deepEqual(b.last, { amount: 390_000, at: 1000, double: false });
+  assert.equal(b.museumMult, 1);
   const prem = b.tiers.find(t => t.id === 'PREMIER');
   assert.equal(prem.gain, 25_800);
   assert.ok(prem.paybackDays > 0);
   assert.ok(b.tips.some(t => t.includes('больше не растут')));
+});
+
+test('потолки Luxurious и Palatial по вики: 1 млн и 1,5 млн', () => {
+  assert.equal(maxInterest(T.LUXURIOUS), 1_000_000);
+  assert.equal(maxInterest(T.PALATIAL), 1_500_000);
+});
+
+test('bankAnalysis: бонус Музея берётся из истории, двойное начисление делится на 2', () => {
+  // Deluxe, 33,2 млн: по ступеням 350 тыс., а приходит 406 тыс. (+16%), последнее — за два сезона
+  const m = { bank: 33_239_568, bankUpgrades: ['BANK_UPGRADE_GOLD', 'BANK_UPGRADE_DELUXE'], coopMembers: 3,
+    bankTransactions: [{ amount: 812_000, at: 5, by: 'Bank Interest', action: 'DEPOSIT' }, { amount: 406_000, at: 4, by: 'Bank Interest', action: 'DEPOSIT' },
+      { amount: 1e6, at: 3, by: 'Friend', action: 'WITHDRAW' }, { amount: 406_000, at: 2, by: 'Bank Interest', action: 'DEPOSIT' }] };
+  const b = bankAnalysis(m, SB_EPOCH + 10 * SB_SEASON + 1, { blockPrice: 200_000 });
+  assert.equal(b.museumMult, 1.16);
+  assert.equal(b.expected, 406_000);
+  assert.equal(b.cap, 406_000);
+  assert.equal(b.last.double, true);
+  assert.ok(b.tips.some(t => t.includes('+16%')));
+  // Super Deluxe: 25 млн + 20 блоков по живой цене
+  assert.equal(b.tiers.find(t => t.id === 'SUPER_DELUXE').cost, 29_000_000);
 });
 
 test('bankAnalysis без баланса не падает', () => {

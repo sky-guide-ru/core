@@ -14,6 +14,18 @@
 
 export const NEWS = [
   {
+    id: '2026-11-28-money-tabs',
+    date: '2026-11-28',
+    kind: 'fix',
+    title: 'Bank, крафт и цены точнее',
+    items: [
+      '[Bank](money/bank) учитывает прибавку от вех Музея и знает потолки Luxurious и Palatial.',
+      '«Крафт и Forge» по умолчанию показывает то, что по карману, а капитал флипов равен кошельку и банку.',
+      'Движение цен аукциона без дешёвых и редко продаваемых вещей, Midas Staff больше не в крафте.',
+      '[Bits](money/bits): Pure Black и Pure White Dye в списке и пометка, когда Booster Cookie не активен.',
+    ],
+  },
+  {
     id: '2026-11-28-money-gear',
     date: '2026-11-28',
     kind: 'better',

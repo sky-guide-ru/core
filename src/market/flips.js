@@ -212,6 +212,9 @@ function recipeCost(ctx, r, mode, depth, memo, visiting) {
   return { cost, parts };
 }
 
+/** Цена зависит от свойства копии, которое сайт не различает: Midas — от суммы, заплаченной на Dark Auction. */
+export const VARIABLE_VALUE = new Set(['MIDAS_SWORD', 'MIDAS_STAFF', 'STARRED_MIDAS_SWORD', 'STARRED_MIDAS_STAFF']);
+
 /** Какую долю дневного спроса реально занять своим товаром: Bazaar — 3% оборота, аукцион — 15% продаж. */
 export const DEMAND_SHARE = { bazaar: 0.03, auction: 0.15 };
 /** Маржа выше этого — почти всегда ошибка цены (устаревший лот, пустой стакан), а не находка. */
@@ -240,6 +243,8 @@ export function craftFlips(ctx, opts = {}) {
       // у Forge без длительности доход в час не посчитать (раньше брали 1 минуту — отсюда «миллиарды в час»)
       if (r.type === 'forge' && !(r.duration > 0)) continue;
       const outId = marketId(r.output, ctx.items);
+      // Midas: рыночная цена копии зависит от ставки на Dark Auction, прибыль крафта не посчитать
+      if (VARIABLE_VALUE.has(outId) || Object.keys(r.inputs).some(k => VARIABLE_VALUE.has(marketId(k, ctx.items)))) continue;
       const sell = sellValue(ctx, outId, sellMode);
       if (!sell) continue;
       const ah = sell.market !== 'Bazaar';
@@ -332,8 +337,6 @@ export function planForge(list, slots) {
   return { perHour: mid, perHourLow: low, used, idle: Math.max(0, left) };
 }
 
-/** Цена зависит от свойства копии, которое сайт не различает: Midas — от суммы, заплаченной на Dark Auction. */
-const VARIABLE_VALUE = new Set(['MIDAS_SWORD', 'MIDAS_STAFF', 'STARRED_MIDAS_SWORD', 'STARRED_MIDAS_STAFF']);
 
 /**
  * Недооценённые лоты аукциона (снимок последнего скана, лоты быстро выкупают).

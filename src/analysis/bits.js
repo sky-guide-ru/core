@@ -42,6 +42,8 @@ export function bitsAnalysis(member, ctx) {
   const forYou = member ? personalPicks(member, items, owned) : [];
 
   return {
+    // Booster Cookie не активен — Bits не начисляются, пока не съешь новое печенье
+    cookieActive: member ? !!member.cookie : null,
     fame: { idx: fameIdx, ...fame }, ranks: FAME_RANKS.map((r, i) => ({ idx: i, name: r.name, mult: r.mult })),
     bits,
     cookie: { price: cookiePrice, bits: cookieBits, coinsPerBit: cookiePrice > 0 ? cookiePrice / cookieBits : 0,

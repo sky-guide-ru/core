@@ -72,5 +72,15 @@
  "Очки не распределены.": "No points assigned.",
  "свободно: {0}": "free: {0}",
  "{0} Одно очко даёт: {1}. Очки появляются за каждые 10 Magical Power.": "{0} One point gives: {1}. Points come for every 10 Magical Power.",
- "«Очки» — {0} вместе с уникальным бонусом. 9 одинаковых Power Stone превращает в силу Thaumaturgist в Hub. Стартовые силы ({1}) слабее, их статы в таблицу не вошли.": "\"Points\" are {0} together with the unique bonus. The Thaumaturgist in the Hub turns 9 identical Power Stones into a Power. Starter Powers ({1}) are weaker; their stats aren't in the table."
+ "«Очки» — {0} вместе с уникальным бонусом. 9 одинаковых Power Stone превращает в силу Thaumaturgist в Hub. Стартовые силы ({1}) слабее, их статы в таблицу не вошли.": "\"Points\" are {0} together with the unique bonus. The Thaumaturgist in the Hub turns 9 identical Power Stones into a Power. Starter Powers ({1}) are weaker; their stats aren't in the table.",
+ "Процент ступенчатый: {0}, 1% на следующие 10 млн, дальше 0,5%, 0,2%, 0,1% и меньше (зависит от счёта). Выше потолка баланс процентов не даёт совсем.": "Interest is tiered: {0}, 1% on the next 10M, then 0.5%, 0.2%, 0.1% and less (depends on the account). Above the cap the balance earns no interest at all.",
+ "Вехи Музея поднимают проценты до +72%.{0}": "Museum milestones raise interest by up to +72%.{0}",
+ " У тебя сейчас {0}: видно по прошлым начислениям, все суммы ниже уже с этим бонусом.": " You currently have {0}: seen from past payouts, all amounts below already include this bonus.",
+ " Бонус считается по прошлым начислениям в истории банка: пока их нет, суммы без него.": " The bonus is taken from past payouts in the bank history: until there are any, amounts are without it.",
+ "Последнее начисление в истории банка: {0}{1} {2}{3}": "Last payout in the bank history: {0}{1} {2}{3}",
+ " (за два сезона сразу)": " (two seasons at once)",
+ "Цена улучшения — монеты и Enchanted Gold Block {0}, путь считается от твоего счёта. Для каждого счёта нужны ещё вехи Музея и коллекция Gold. Улучшать счёт — у Banker в Hub. Ступени — по вики «Bank» (ноябрь 2026).": "Upgrade cost is coins plus Enchanted Gold Blocks {0}, the path starts from your account. Each account also needs Museum milestones and the Gold collection. Upgrade at the Banker in the Hub. Tiers are from the «Bank» wiki page (November 2026).",
+ "по {0} за блок (Bazaar сейчас)": "at {0} per block (Bazaar now)",
+ "по ~120 тыс. за блок": "at ~120k per block",
+ "Booster Cookie сейчас не активен, поэтому Bits не начисляются. Они начнут приходить после нового печенья: по {0} за штуку при твоём ранге.": "Booster Cookie is not active right now, so Bits are not coming in. They start again after a new cookie: {0} per cookie at your rank."
 }

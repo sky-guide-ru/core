@@ -1,8 +1,13 @@
 // Самые сильные изменения цен на Bazaar и аукционе (для ленты «что подорожало/подешевело»)
 import { HOUR, DAY, median, nameOf } from './util.js';
 import { categoryOf } from './categories.js';
+import { soldStats } from './auctions.js';
 
 const PERIOD = { d1: DAY, d7: 7 * DAY };
+/** Аукцион: лоты дешевле 1 млн и с редкими продажами в ленту не берём, а скачки больше ±100% — только при 20+ продажах в сутки. */
+export const AH_MIN_PRICE = 1_000_000;
+export const AH_MIN_SALES = 5;
+export const AH_BIG_MOVE_SALES = 20;
 
 /**
  * Сглаженная цена около момента ts: медиана почасовых точек в окне ±half.
@@ -39,6 +44,8 @@ export function topMovers(ctx, { period = 'd1', limit = 15, minWeeklyCoins = 100
     if (!cur || !from) return;
     const pct = Math.round((cur / from - 1) * 1000) / 10;
     if (Math.abs(pct) > 100 && weekly != null && weekly < bigMoveWeeklyCoins) return;
+    // аукцион: скачок больше ±100% верим только у ходового товара (самый дешёвый лот легко выкупить или выставить один)
+    if (Math.abs(pct) > 100 && extra.sold24h != null && extra.sold24h < AH_BIG_MOVE_SALES) return;
     rows.push({ id, name: nameOf(ctx, id), category: categoryOf(id, ctx), market, now: cur, from, pct, weekly, ...extra });
   };
   for (const [id, p] of ctx.bazaar) {
@@ -52,11 +59,14 @@ export function topMovers(ctx, { period = 'd1', limit = 15, minWeeklyCoins = 100
     add(id, 'Bazaar', p.sell, smoothAt(pts, ref, 2, half), weekly);
   }
   for (const [id, b] of ctx.bin) {
-    if ((b.count || 0) < 10 || b.price < 100_000) continue; // редкие лоты дают шум ±1000% от одной продажи
+    if ((b.count || 0) < 10 || b.price < AH_MIN_PRICE) continue; // редкие и копеечные лоты дают шум ±1000% от одной продажи
+    // без реальных продаж цена лота ничего не значит (Lapis Armor Helmet «+569%» при 15 лотах и почти без покупок)
+    const st = ctx.sold ? soldStats(ctx.sold, id, now) : null;
+    if (ctx.sold && (!st || st.count24h < AH_MIN_SALES)) continue;
     const pts = ctx.binHistory?.[id];
     const ref = pts?.length ? refTs(pts) : null;
     if (ref == null) continue;
-    add(id, 'Auction House', b.price, smoothAt(pts, ref, 1, half), null, { lots: b.count });
+    add(id, 'Auction House', b.price, smoothAt(pts, ref, 1, half), null, { lots: b.count, sold24h: st ? st.count24h : null });
   }
   // Аномалии (×10 и больше за период) почти всегда — ошибка лота, а не движение рынка
   const sane = rows.filter(r => r.pct < 900 && r.pct > -90);
