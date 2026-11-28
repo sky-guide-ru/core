@@ -208,12 +208,13 @@ test('Гемы: темп по своим вещам (инструмент, бр�
   const drill = { id: 'DIVAN_DRILL', name: "§6Divan's Drill", lore: ['§7Mining Speed: §a+1,800', '§7Mining Fortune: §a+250', '§7Pristine: §a+4'] };
   const m = member(10, {
     inv: { inventory: [drill], armor: [{ id: 'DIVAN_HELMET', lore: ['§7Mining Speed: §a+300', '§7Mining Fortune: §a+100', '§7Pristine: §a+2'] }], equipment: [], wardrobe: [], talismans: [] },
-    mining: { hotm: { level: 10 }, potm: 7, nodes: { mining_speed: 50, speedy_mineman: 50, professional: 100, mining_fortune: 50, fortunate_mineman: 50, gem_lover: 20, mining_speed_boost: 1 }, mineshafts: 3, nucleusRuns: 0 },
+    mining: { hotm: { level: 10 }, potm: 7, nodes: { mining_speed: 50, speedy_mineman: 50, professional: 100, mining_fortune: 50, fortunate_mineman: 50, gem_lover: 20 }, mineshafts: 3, nucleusRuns: 0 },
   });
   const g = by(moneyMethods(m, ctxOf(), {}), 'gemstones');
   assert.ok(g.coinsPerHour > 0);
   assert.ok(g.basis.some(b => b.item === 'DIVAN_DRILL'), 'инструмент в «посчитано с»');
   assert.ok(g.basis.some(b => /^Mining Speed /.test(b.text)));
+  assert.ok(!g.basis.some(b => /без Mining Speed Boost/.test(b.text)), 'Mining Speed Boost открыт с HotM 1, даже без узла в профиле');
   assert.match(g.detail, /С твоими вещами/);
   const prof = (g.upgrades || []).find(u => /Professional/.test(u.title));
   assert.ok(prof && prof.gainPerHour > 0 && prof.cost === 0, 'Professional до 140 даёт прибавку');
