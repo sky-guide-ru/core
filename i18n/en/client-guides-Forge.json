@@ -50,5 +50,10 @@
  "Добыть": "Gather",
  " и {0} монет": " and {0} coins",
  "Какой бур улучшить": "Which drill to upgrade",
- "Твой бур: {0}{1}": "Your drill: {0}{1}"
+ "Твой бур: {0}{1}": "Your drill: {0}{1}",
+ "Быстрые рецепты (секунды или минуты) забираешь в тот же заход, их доход ограничен спросом. Покупка материалов и продажа ордером на Bazaar, слотов на рецепт не больше, чем реально продать.": "Fast recipes (seconds or minutes) are collected on the same visit, so their income is limited by demand. Materials are bought and the result sold with Bazaar orders, with no more slots per recipe than can actually be sold.",
+ "Доход в час — на твой ритм: рецепт на 3 ч при заходе каждые 4 ч держит слот 4 ч, а на 6 ч — 8 ч.": "Income per hour follows your schedule: a 3 h recipe holds a slot for 4 h when you visit every 4 h, and a 6 h recipe for 8 h.",
+ "Доход в час — на твой ритм: рецепт на 6 ч при заходе 2 раза в день держит слот 12 ч.": "Income per hour follows your schedule: a 6 h recipe holds a slot for 12 h when you visit twice a day.",
+ "Доход в час — на твой ритм: рецепт на 6 ч при заходе раз в сутки держит слот 24 ч.": "Income per hour follows your schedule: a 6 h recipe holds a slot for 24 h when you visit once a day.",
+ "Куётся за секунды или минуты: забираешь в тот же заход, слот потом свободен": "Forges in seconds or minutes: collect it on the same visit, then the slot is free again"
 }

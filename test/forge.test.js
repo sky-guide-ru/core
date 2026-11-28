@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slotHours, hotmReq, forgeSlots, quickForgeOf, forgeNow, forgeChain, drillUpgrades, forgeProfitPlans, stockOf, forgeForSelf } from '../src/market/forge.js';
+import { slotHours, slotRate, hotmReq, forgeSlots, quickForgeOf, forgeNow, forgeChain, drillUpgrades, forgeProfitPlans, stockOf, forgeForSelf } from '../src/market/forge.js';
 import forgeGuide from '../src/guides/forge.js';
 import { guideCtx } from '../src/guides/index.js';
 
@@ -33,7 +33,8 @@ test('forge: время слота по ритму заходов и урове�
   assert.equal(slotHours(6, 12), 12);
   assert.equal(slotHours(13, 12), 24);
   assert.equal(slotHours(24, 12), 24);
-  assert.equal(slotHours(0.01, 4), 4);
+  assert.equal(slotHours(30 / H, 4), 30 / H, 'ковка за 30 с не держит слот весь заход: забираешь сразу');
+  assert.equal(slotHours(1, 4), 4);
   assert.equal(hotmReq('Requires: Mithril X & HotM 3'), 3);
   assert.equal(hotmReq(''), 0);
   assert.equal(forgeSlots({ mining: { hotm: { level: 5 } } }), 4);
@@ -111,6 +112,19 @@ test('forge: ритм заходов — при заходе раз в сутк�
   const low = forgeProfitPlans(mctx, member({ mining: { hotm: { level: 2 }, nodes: {} } }), { collections: new Map() });
   assert.ok(low.goals.some(g => g.id === 'MITHRIL_FUEL_TANK' || g.id === 'BIG_THING'), 'закрытые по HotM рецепты — целями');
   assert.ok(!low.plans[0].used.some(u => u.id === 'BIG_THING'), 'закрытый рецепт в раскладку не попадает');
+});
+
+test('forge: быстрый рецепт (30 с) — доход в час по спросу, а не «7 млн за 30 с»', () => {
+  // 7 млн за ковку, продаётся 2 шт. в сутки: maxSlots из flips.js = спрос × длительность / 24
+  const durationH = 24 / H; // 30 с с Quick Forge 20%
+  const d = Math.max(durationH, 1 / 60);
+  const x = slotRate({ durationH, profit: 7e6, maxSlots: 2 * d / 24 }, 4);
+  assert.ok(x.instant);
+  assert.ok(Math.abs(x.earn - 7e6 * 2 / 24) < 1, `в час ≈ прибыль × продажи в час, вышло ${x.earn}`);
+  assert.ok(x.maxSlots < 0.01, 'слот почти свободен для других рецептов');
+  const slow = slotRate({ durationH: 3.2, profit: 4.6e6, maxSlots: 10 }, 4);
+  assert.equal(slow.slotH, 4);
+  assert.ok(Math.abs(slow.earn - 4.6e6 / 4) < 1);
 });
 
 test('гайд The Forge: обычный профиль, Ironman и гость', () => {

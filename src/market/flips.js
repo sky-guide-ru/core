@@ -278,7 +278,9 @@ export function craftFlips(ctx, opts = {}) {
       }
       if (r.type === 'forge') {
         const hours = Math.max(r.duration * (1 - quickForge), 60) / 3600;
-        row.durationH = Math.round(hours * 100) / 100;
+        // настоящая длительность: у улучшений буров и части деталей это 30 с, округление до 0,01 ч давало «0 ч»
+        const realH = r.duration * (1 - quickForge) / 3600;
+        row.durationH = realH >= 1 ? Math.round(realH * 100) / 100 : Math.round(realH * 1e5) / 1e5;
         row.perHour = profit / hours; // доход на один слот Forge
         row.perHourLow = Math.max(0, profitLow) / hours;
         // сколько слотов имеет смысл занять этим рецептом, чтобы успевать продавать результат
