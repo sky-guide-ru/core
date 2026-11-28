@@ -363,6 +363,9 @@
  "Открытые свитки отмечаются в блоке [Мои телепорты](guides/collectibles#warps).": "Unlocked scrolls are ticked in the [My teleports](guides/collectibles#warps) block.",
  "Разделы открываются без подвисаний": "Sections open without freezes",
  "Исправлены подвисания: разделы сайта иногда открывались с задержкой до секунды.": "Fixed freezes: site sections sometimes took up to a second to open.",
+ "Можно выбрать, какой бур улучшать": "Choose which drill to upgrade",
+ "В блоке [Улучшить бур](guides/forge#forge-drill) есть список всех буров из инвентаря, Ender Chest и рюкзаков.": "The [Upgrade your drill](guides/forge#forge-drill) block lists every drill from your inventory, Ender Chest and backpacks.",
+ "Двигатель, бак, модуль и следующий бур подбираются под выбранный бур.": "Engine, tank, module and the next drill are picked for the selected drill.",
  "Быстрые рецепты Forge считаются верно": "Fast Forge recipes are calculated correctly",
  "Исправлена ошибка в расчёте [Выгодно ковать](guides/forge#forge-profit): у рецептов за 30 секунд стояло «0 ч».": "Fixed a calculation error in [Profitable to forge](guides/forge#forge-profit): 30-second recipes showed “0 h”.",
  "Улучшения буров вроде Topaz Drill KGR-12 забираются в тот же заход, доход в час считается по спросу.": "Drill upgrades like Topaz Drill KGR-12 are collected on the same visit, and income per hour follows demand."

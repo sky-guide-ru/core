@@ -81,6 +81,24 @@ test('forge: улучшение бура — следующая деталь в 
   assert.ok(self.some(s => s.id === 'REFINED_DIAMOND' && !s.enough), 'Ironman: Refined Diamond нужен, материалов нет');
 });
 
+test('forge: все буры игрока на выбор, советы — под каждый', () => {
+  const m = member();
+  const owned = new Map([
+    ['MITHRIL_DRILL_1', [{ id: 'MITHRIL_DRILL_1', where: 'Инвентарь', upgrades: [] }, { id: 'MITHRIL_DRILL_1', where: 'Backpack 2', upgrades: [] }]],
+    ['MITHRIL_DRILL_2', [{ id: 'MITHRIL_DRILL_2', where: 'Ender Chest', upgrades: [{ kind: 'drill', id: 'MITHRIL_FUEL_TANK' }] }]],
+  ]);
+  const u = drillUpgrades(items, { owned, stock: stockOf(m, owned), price: id => P[id] || null, member: m, slots: 4 });
+  assert.equal(u.drills.length, 2, 'два одинаковых бура — одна строка');
+  assert.equal(u.drills[0].id, 'MITHRIL_DRILL_2', 'лучший бур первым');
+  assert.equal(u.drill.id, 'MITHRIL_DRILL_2');
+  assert.deepEqual(u.drills[1].where, ['Инвентарь', 'Backpack 2']);
+  assert.equal(u.drills[1].count, 2);
+  const tankOf = d => d.upgrades.find(p => p.key === 'tank');
+  assert.equal(tankOf(u.drills[1]).next, 'MITHRIL_FUEL_TANK', 'у бура без бака — первый бак');
+  assert.notEqual(tankOf(u.drills[0])?.next, 'MITHRIL_FUEL_TANK', 'у бура с баком — следующий бак');
+  assert.equal(drillUpgrades(items, { owned: new Map(), stock: new Map(), member: m }).drills.length, 0);
+});
+
 test('forge: ритм заходов — при заходе раз в сутки длинный рецепт не хуже короткого', () => {
   const m = member({ mining: { hotm: { level: 7 }, nodes: {} } });
   const r = forgeProfitPlans(mctx, m, { collections: new Map() });
