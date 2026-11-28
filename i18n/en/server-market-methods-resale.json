@@ -3,7 +3,6 @@
  "Снайп аукциона": "Auction sniping",
  "Перепродажа": "Flipping",
  "Ловишь лоты, выставленные заметно дешевле рынка, и перепродаёшь по обычной цене. Сайт сканирует весь аукцион раз в 3 минуты и сверяет цену с реальными продажами.": "You catch lots listed well below market and resell at the normal price. The site scans the whole auction house every 3 minutes and compares prices with real sales.",
- "Сейчас в снимке {0} лот(ов) до {1}, обычная прибыль с одного около {2}. Лучший: {3} за {4} при обычной цене {5}. Такие лоты выкупают за секунды, поэтому считаем 1–3 удачных покупки в час, а не все из списка.": "The snapshot now has {0} lot(s) up to {1}, typical profit per lot about {2}. Best: {3} for {4} at a normal price of {5}. Such lots are bought within seconds, so we count 1–3 successful buys per hour, not the whole list.",
  "Открой вкладку «Дешёвые лоты AH» на сайте: там лоты дешевле второго по цене и медианы продаж за сутки, с командой /viewauction.": "Open the \"Cheap AH lots\" tab on the site: lots cheaper than the second-lowest price and the daily sales median, with a /viewauction command.",
  "Скопируй команду и введи в чат игры. Если лот ещё висит, купи его.": "Copy the command and enter it in game chat. If the lot is still up, buy it.",
  "Проверь предмет: звёзды, чары, перековку (reforge) и Recombobulator. Сайт сравнивает только по названию.": "Check the item: stars, enchants, reforge and Recombobulator. The site compares by name only.",
@@ -51,5 +50,6 @@
  "Если сундук пустой по ценности, а этаж высокий, перебрось его пером и посмотри снова.": "If the chest is worthless and the floor is high, reroll it with a feather and look again.",
  "На F1–F6 и M1–M3 перья лучше продавать: шанс окупить их там маленький.": "On F1–F6 and M1–M3 feathers are better sold: the chance to make them back there is small.",
  "Переброс случайный: новый сундук может оказаться хуже старого.": "The reroll is random: the new chest can be worse than the old one.",
- "Перо одноразовое, и цена открытия сундука не меняется.": "The feather is single-use, and the chest opening price doesn't change."
+ "Перо одноразовое, и цена открытия сундука не меняется.": "The feather is single-use, and the chest opening price doesn't change.",
+ "Сейчас в снимке {0} лот(ов) до {1}, обычная прибыль с одного около {2}. Лучший: {3} за {4} при обычной цене {5}. Такие лоты за секунды выкупают игроки с модами, поэтому считаем одну удачную покупку в 1–4 часа, а не все из списка.": "The snapshot now has {0} lot(s) up to {1}, typical profit per lot about {2}. Best: {3} for {4} at a normal price of {5}. Players with mods buy such lots within seconds, so we count one successful buy every 1–4 hours, not the whole list."
 }

@@ -379,5 +379,9 @@
  "Для боя набор зависит от роли: урон, выживаемость или Mage, по умолчанию по классу Dungeons.": "For combat the set depends on your role: damage, survivability or Mage, defaulting to your Dungeons class.",
  "Понятная линейка аксессуара": "Clearer accessory line",
  "В карточке аксессуара в [Вики](wiki) ступени линейки собраны по группам в цвете редкости.": "In the accessory card in the [Wiki](wiki), the line tiers are grouped by rarity color.",
- "У каждой группы видно Magical Power и что прибавляет следующая ступень, например +1 Defense.": "Each group shows its Magical Power and what the next tier adds, for example +1 Defense."
+ "У каждой группы видно Magical Power и что прибавляет следующая ступень, например +1 Defense.": "Each group shows its Magical Power and what the next tier adds, for example +1 Defense.",
+ "Честный доход флипов в «Заработке»": "Honest flip income in Money",
+ "Исправлена ошибка в расчёте: прокачка питомцев у Kat в [Заработке](money) обещала до 60 млн в час.": "Fixed a calculation error: Kat pet upgrades in [Money](money) promised up to 60M per hour.",
+ "«Улучшить и перепродать» пропускает предметы, где наценку дают камни или чары, а не улучшение.": "Upgrade and resell skips items whose markup comes from gems or enchants rather than the upgrade.",
+ "Kat и снайп аукциона считаются по спросу и реальной скорости сделок, без модов.": "Kat and auction sniping are now counted by demand and a realistic deal pace without mods."
 }

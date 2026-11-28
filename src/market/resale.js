@@ -189,6 +189,9 @@ export function upgradeFlips(ctx, opts = {}) {
       if (profit < minProfit) continue;
       const pct = profit / cost * 100;
       if (pct > SUSPICIOUS_PCT) continue;
+      // Наценка улучшенных копий больше двух цен самого улучшения — почти всегда это камни, чары или книги
+      // на проданных копиях (сайт их не различает), а не находка: Gemstone Gauntlet «+12 млн за Recombobulator».
+      if (profit > up) continue;
       const profitLow = ahNet(sell.gross * 0.9) - cost;
       const demandDay = sell.sold24h * DEMAND_SHARE.auction;
       const rate = Math.min(demandDay / 24, budget / cost);

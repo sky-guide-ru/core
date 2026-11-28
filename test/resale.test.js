@@ -81,7 +81,7 @@ function upgradeCtx() {
     ['HYPERION@5', { price: 740_000_000, count: 6 }],
   ]);
   const sold = createSoldStore();
-  for (let i = 0; i < 10; i++) recordSale(sold, 'HYPERION@5', 730_000_000, NOW - i * H);
+  for (let i = 0; i < 10; i++) recordSale(sold, 'HYPERION@5', 685_000_000, NOW - i * H);
   return { bazaar, bin: new Map(), binVar, sold, constants, now: NOW, tax: 0.01125 };
 }
 
@@ -91,8 +91,8 @@ test('улучшение: 0 → 5 звёзд считается по медиа�
   assert.ok(f, 'сделка найдена');
   assert.equal(f.from, 'HYPERION@0');
   assert.equal(f.to, 'HYPERION@5');
-  // продажа по медиане 730 млн (дешевле самого дешёвого лота 740), комиссия 2,5% + 1%
-  assert.ok(Math.abs(f.sell - 730_000_000 * 0.965) < 1);
+  // продажа по медиане 685 млн (дешевле самого дешёвого лота 740), комиссия 2,5% + 1%
+  assert.ok(Math.abs(f.sell - 685_000_000 * 0.965) < 1);
   assert.equal(f.upgrade, 3350 * 2000 + 35_000);
   assert.ok(f.perHour <= f.profit * 1.5 / 24 + 1, '10 продаж в сутки × 15% = 1,5 шт.');
   // Путь 0→5 один на свой вариант: тот же спрос не считается дважды
@@ -104,6 +104,10 @@ test('улучшение: 0 → 5 звёзд считается по медиа�
   // Без реальных продаж улучшенного предмета сделки нет
   const empty = { ...ctx, sold: createSoldStore() };
   assert.equal(upgradeFlips(empty).length, 0);
+  // Наценка больше двух цен улучшения — на проданных копиях что-то ещё (камни, чары): не сделка
+  const gem = upgradeCtx(); gem.sold = createSoldStore();
+  for (let i = 0; i < 10; i++) recordSale(gem.sold, 'HYPERION@5', 730_000_000, NOW - i * H);
+  assert.equal(upgradeFlips(gem).length, 0);
   // Дороже бюджета — не предлагаем
   assert.equal(upgradeFlips(ctx, { budget: 100_000_000 }).length, 0);
 });

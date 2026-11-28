@@ -332,6 +332,9 @@ export function planForge(list, slots) {
   return { perHour: mid, perHourLow: low, used, idle: Math.max(0, left) };
 }
 
+/** Цена зависит от свойства копии, которое сайт не различает: Midas — от суммы, заплаченной на Dark Auction. */
+const VARIABLE_VALUE = new Set(['MIDAS_SWORD', 'MIDAS_STAFF', 'STARRED_MIDAS_SWORD', 'STARRED_MIDAS_STAFF']);
+
 /**
  * Недооценённые лоты аукциона (снимок последнего скана, лоты быстро выкупают).
  * Сравнивает самый дешёвый лот со вторым по цене и с медианой реальных продаж.
@@ -340,6 +343,7 @@ export function binSnipes(ctx, { limit = 30, minProfit = 500_000, maxPrice = Inf
   const out = [];
   for (const [id, b] of ctx.bin) {
     if (!b.second || b.price > maxPrice || /;\d$/.test(id)) continue; // питомцы зависят от уровня — пропускаем
+    if (VARIABLE_VALUE.has(id)) continue;
     const st = ctx.sold ? soldStats(ctx.sold, id, ctx.now) : null;
     if (!st || st.count24h < minSoldDay) continue;
     const fair = Math.min(b.second, st.median);

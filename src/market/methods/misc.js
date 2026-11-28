@@ -237,7 +237,10 @@ export function katFlips(ctx, { limit = 5 } = {}) {
       const profit = outS.net - cost;
       if (profit <= 0 || profit > cost * 1.5) continue; // >150% — почти всегда кривая цена или редкий скин
       const hours = r.time / 3600;
-      out.push({ input: r.input, output: r.output, name: nameOf(ctx, r.output), fromName: nameOf(ctx, r.input), cost, profit, hours, perHour: profit / hours, sold24h: outS.sold24h });
+      // Kat держит одного питомца, а купить, выставить и дождаться продажи — не меньше часа; продать больше
+      // доли спроса (15% продаж за сутки) не выйдет. Раньше считали прибыль / время Kat: 60 с → «60 млн/ч».
+      const perDay = Math.min(24 / Math.max(hours, 1), outS.perDay || 0);
+      out.push({ input: r.input, output: r.output, name: nameOf(ctx, r.output), fromName: nameOf(ctx, r.input), cost, profit, hours, perDay, perHour: profit * perDay / 24, sold24h: outS.sold24h });
     }
   }
   return out.sort((a, b) => b.perHour - a.perHour).slice(0, limit);
@@ -425,7 +428,7 @@ export const MISC_METHODS = [
       const f = list[0];
       return {
         coinsPerHour: f.perHour, range: [f.perHour * 0.6, f.perHour],
-        detail: tx`Лучшее сейчас: ${f.fromName} → ${f.name}, +${fmtC(f.profit)} за ${Math.round(f.hours * 10) / 10} ч (вложить ${fmtC(f.cost)}, продаж в сутки: ${fmtN(f.sold24h)}). Kat Flower и Kat Bouquet из магазина Bits сокращают ожидание. Ещё варианты: ${list.slice(1, 3).map(x => tx`${x.fromName} → ${x.name} (${fmtC(x.perHour)}/ч)`).join(', ') || 'нет'}.`,
+        detail: tx`Лучшее сейчас: ${f.fromName} → ${f.name}, +${fmtC(f.profit)} за ${f.hours >= 1 ? tx`${Math.round(f.hours * 10) / 10} ч` : tx`${Math.round(f.hours * 60)} мин`} (вложить ${fmtC(f.cost)}, продаж в сутки: ${fmtN(f.sold24h)}, считаем 15% из них). Kat Flower и Kat Bouquet из магазина Bits сокращают ожидание. Ещё варианты: ${list.slice(1, 3).map(x => tx`${x.fromName} → ${x.name} (${fmtC(x.perHour)}/ч)`).join(', ') || 'нет'}.`,
         top: list.slice(0, 3).map(x => ({ id: x.output, name: x.name, perHour: x.perHour })),
       };
     },
