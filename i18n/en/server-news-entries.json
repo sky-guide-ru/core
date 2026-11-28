@@ -368,5 +368,8 @@
  "Двигатель, бак, модуль и следующий бур подбираются под выбранный бур.": "Engine, tank, module and the next drill are picked for the selected drill.",
  "Быстрые рецепты Forge считаются верно": "Fast Forge recipes are calculated correctly",
  "Исправлена ошибка в расчёте [Выгодно ковать](guides/forge#forge-profit): у рецептов за 30 секунд стояло «0 ч».": "Fixed a calculation error in [Profitable to forge](guides/forge#forge-profit): 30-second recipes showed “0 h”.",
- "Улучшения буров вроде Topaz Drill KGR-12 забираются в тот же заход, доход в час считается по спросу.": "Drill upgrades like Topaz Drill KGR-12 are collected on the same visit, and income per hour follows demand."
+ "Улучшения буров вроде Topaz Drill KGR-12 забираются в тот же заход, доход в час считается по спросу.": "Drill upgrades like Topaz Drill KGR-12 are collected on the same visit, and income per hour follows demand.",
+ "Названия питомцев без шаблона уровня": "Pet names without the level template",
+ "Исправлена ошибка: в «Как получить» в [Вики](wiki) у питомцев вместо названия стояло «[Lvl {LVL}] Bee».": "Fixed: in How to get in the [Wiki](wiki), pets showed «[Lvl {LVL}] Bee» instead of their name.",
+ "Для улучшения у Kat указано, питомца какой редкости нужно отдать.": "Upgrades at Kat now say which rarity of pet to hand over."
 }

@@ -79,7 +79,6 @@
  "Положи всё в свободный слот Forge и жди {0}. Перк Quick Forge в Heart of the Mountain сокращает время.": "Put everything into a free Forge slot and wait {0}. The Quick Forge perk in Heart of the Mountain cuts the time.",
  "Выковать в Forge": "Forge it",
  "Повысить редкость питомца у Kat": "Raise the pet's rarity at Kat",
- "Нужен питомец редкостью ниже: {0}{1}.": "You need the pet at a lower rarity: {0}{1}.",
  " (на аукционе от {0})": " (on the auction house from {0})",
  "Отдай питомца и заплати {0}.": "Give the pet and pay {0}.",
  "Жди {0} (можно ускорить у Kat за Flower).": "Wait {0} (can be sped up at Kat with a Flower).",
@@ -137,5 +136,7 @@
  "У тебя он найден.": "You have found it.",
  "У тебя он пока не найден.": "You have not found it yet.",
  "Найти в Crystal Hollows": "Find in Crystal Hollows",
- "Найти кристалл": "Find the crystal"
+ "Найти кристалл": "Find the crystal",
+ "Нужен питомец {0}{1}{2}.": "You need the pet {0}{1}{2}.",
+ " редкости {0}": " at {0} rarity"
 }

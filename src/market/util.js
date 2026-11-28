@@ -25,7 +25,7 @@ export function ahNet(price) {
  */
 export function nameOf(ctx, id) {
   const n = ctx?.name?.(id) || ctx?.items?.get(id)?.name || ctx?.items?.get(String(id).replace(/:(\d+)$/, '-$1'))?.name || id;
-  return String(n).replace(/§./g, '').trim();
+  return String(n).replace(/§./g, '').replace(/^\[Lvl \{LVL\}\]\s*/, '').trim();
 }
 
 export function median(arr) {

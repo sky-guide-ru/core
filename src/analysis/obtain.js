@@ -22,7 +22,10 @@ import { darkAuctionOf } from './dark-auction.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
 
-const strip = s => String(s || '').replace(/§./g, '').trim();
+// «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
+// редкость питомца по номеру после «;» в ID NEU (BEE;3 → Epic)
+const PET_RARITY = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+const strip = s => String(s || '').replace(/§./g, '').replace(/^\[Lvl \{LVL\}\]\s*/, '').trim();
 const SLOTS = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -551,15 +554,16 @@ export function buildObtainGuide(id, ctx) {
   for (const r of (idx.kat.get(id) || []).slice(0, 1)) {
     const place = npcPlace('KAT_NPC', ctx);
     const parts = costParts([{ id: 'SKYBLOCK_COIN', count: r.coins }, ...r.items], ctx);
-    const prev = items.get(r.input);
+    const prevName = englishName(r.input, items);
+    const prevRarity = PET_RARITY[Number(String(r.input).split(';')[1])];
     const prevBuy = ctx.buy(r.input);
-    const pet = { ...costTree(r.input, 1, { ...ctx, stock: stockPool(ctx.member) }, 1, new Set([id])), name: prev?.name || r.input };
+    const pet = { ...costTree(r.input, 1, { ...ctx, stock: stockPool(ctx.member) }, 1, new Set([id])), name: prevName };
     if (!prevBuy && !pet.have) Object.assign(pet, { via: 'none', viaRu: '' });
     const all = [pet, ...parts];
     methods.push({
       kind: 'kat', title: 'Повысить редкость питомца у Kat', total: sumTotal(parts) != null ? sumTotal(parts) + (prevBuy?.price || 0) : null, fromStock: stockSaving(all) || undefined, place,
       steps: [
-        { text: tx`Нужен питомец редкостью ниже: ${prev?.name || r.input}${prevBuy?.price && !pet.have ? tx` (на аукционе от ${fmtCoins(prevBuy.price)})` : ''}.`, items: [pet] },
+        { text: tx`Нужен питомец ${prevName}${prevRarity ? tx` редкости ${prevRarity}` : ''}${prevBuy?.price && !pet.have ? tx` (на аукционе от ${fmtCoins(prevBuy.price)})` : ''}.`, items: [pet] },
         ...goSteps(place),
         { text: tx`Отдай питомца и заплати ${costLine([{ id: 'SKYBLOCK_COIN', count: r.coins }, ...r.items], items)}.`, items: parts },
         { text: tx`Жди ${fmtDuration(r.time)} (можно ускорить у Kat за Flower).` },
