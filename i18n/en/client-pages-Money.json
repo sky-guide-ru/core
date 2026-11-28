@@ -272,6 +272,7 @@
  "По умолчанию — твой кошелёк и банк": "Defaults to your purse and bank",
  "По карману (до {0} млн)": "Affordable (up to {0}M)",
  "Сравниваем с медианой цены вокруг начала периода. Скачки больше ±100% показываем только у товаров с оборотом от 1 млрд в неделю, а на аукционе — у вещей от 1 млн с 20+ продажами в сутки: на тонком рынке это обычно один лот или ордер, а не движение цены.": "Compared to the median price around the start of the period. Moves above ±100% are shown only for items with 1B+ weekly turnover, and on the auction house only for items worth 1M+ with 20+ sales a day: on a thin market it is usually one listing or order, not a real price move.",
+ "Улучшений из гайдов, которые заметно поднимут доход, не нашлось: нужное уже есть или для этого способа прибавку пока не считаем.": "No guide upgrades that would noticeably raise income: you already have what matters, or gains are not calculated for this method yet.",
  "Твои вещи": "Your items",
  "← Твои вещи": "← Your items"
 }
