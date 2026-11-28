@@ -16,6 +16,7 @@ import { CRIMSON_METHODS } from './methods-crimson.js';
 import { PASSIVE_METHODS } from './methods-passive.js';
 import { PASSIVE_DETAILS } from './method-details-passive.js';
 import { mayorBoost, mayorNoteText } from './mayor-boost.js';
+import { upgradeShared, methodUpgrades } from './method-upgrades.js';
 import { tx } from '../../i18n/msg.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
 
@@ -267,6 +268,9 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
   const out = [];
   const mode = profileMode(member?.gameMode);
   const ctx = mode.market ? ctx0 : npcOnlyCtx(ctx0);
+  // Улучшения «С улучшениями» — только с рынком (Ironman и др. не покупают) и по видимому профилю
+  const shared = mode.market && member?.inv ? upgradeShared(member, ctx, id => marketPrice(ctx, id)) : null;
+  const ffBase = { farmingFortune: opts.farmingFortune ?? (member ? estimateFarmingFortune(member) : 0) };
   for (const def of METHODS) {
     if (!mode.market && (MARKET_ONLY.has(def.id) || def.marketOnly)) continue;
     const reqs = def.req(member, opts);
@@ -310,6 +314,25 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const buyCost = upgradeCost + kit.reduce((s, k) => s + (k.owned === false && k.cheapest ? k.cheapest.price : 0), 0);
     const capital = kit.reduce((s, k) => s + (k.capital || 0), 0);
     const startCost = buyCost + capital;
+    let ups = null;
+    if (shared && available && computed?.coinsPerHour && !personal) { try { ups = methodUpgrades(def, member, ctx, opts, computed, shared, ffBase); } catch { ups = null; } }
+    // «Посчитано с»: свои вещи и статы, а что взято типичной оценкой — отдельной серой меткой
+    const basis = computed?.basis ? [...computed.basis] : [];
+    if (!computed?.basis) {
+      if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) basis.push({ text: tx`Magic Find ${opts.magicFind}` });
+      if (def.id === 'farming') basis.push({ text: tx`Farming Fortune ${Math.round(opts.farmingFortune ?? ffBase.farmingFortune)}`, typical: opts.farmingFortune == null });
+      for (const k of kit) if (k.owned) basis.push({ text: k.text });
+      if (source === 'live' && def.mode === 'active' && !/flip|snipe|resale|npc-to-market|book-combine|kismet/.test(def.id)) basis.push({ text: 'темп — типичная оценка', typical: true });
+      if (source === 'estimate') basis.push({ text: 'ориентир сообщества', typical: true });
+    }
+    // Стабильно и удача: доля дохода от редких дропов (шанс < 5%) в разборе «откуда деньги»
+    const bd = computed?.breakdown?.rows || (Array.isArray(computed?.breakdown) ? computed.breakdown : null);
+    let luckShare = null;
+    if (bd?.length) {
+      const tot = bd.reduce((a, r) => a + Math.max(0, r.perHour || 0), 0);
+      const rare = bd.filter(r => r.rare).reduce((a, r) => a + Math.max(0, r.perHour || 0), 0);
+      if (tot > 0) luckShare = Math.round(rare / tot * 100) / 100;
+    } else if (computed?.coinsPerHour) luckShare = 0;
     out.push({
       id: def.id, title: def.title, tag: def.tag, mode: def.mode, desc: def.desc,
       available, ready: available && missing.length === 0,
@@ -333,6 +356,10 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       xp: det.xp || null, steps: det.steps || [], risks: det.risks || [],
       kit, startCost, buyCost, capital,
       paybackHours: buyCost && coinsPerHour ? Math.round(buyCost / coinsPerHour * 10) / 10 : null,
+      basis, luckShare,
+      upgrades: ups ? ups.list.map(u => ({ ...u, gainPerHour: Math.round(u.gainPerHour * k) })) : null,
+      future: ups ? Math.round(ups.future * k) : null,
+      futurePayback: ups ? (() => { const c = ups.list.reduce((a, u) => a + (u.cost || 0), 0); const g = (ups.future - computed.coinsPerHour) * k; return c && g > 0 ? Math.round(c / g) : null; })() : null,
     });
   }
   const rank = x => (x.available ? 2 : 0) + (x.ready ? 1 : 0);

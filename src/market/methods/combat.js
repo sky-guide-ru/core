@@ -61,7 +61,7 @@ const SLAYERS = {
 };
 // Если в профиле нет счётчика убийств по тирам: какой уровень слеера почти наверняка значит, что тир уже убит
 const KILLED_BY_LEVEL = [0, 1, 2, 3, 4, 7];
-// Magic Find в боевой экипировке [осторожно, хорошо]: в API профиля его нет, поэтому берём типичный диапазон
+// Magic Find: свой (calc/magic-find.js, подставляет analysis/money.js), а если профиль не виден — типичный диапазон [осторожно, хорошо]
 export const MF_RANGE = [60, 200];
 const mfRange = o => (o?.magicFind != null ? [o.magicFind, o.magicFind] : MF_RANGE);
 
@@ -120,7 +120,7 @@ function slayerCompute(key) {
     const others = tiers.filter(t => t !== best).map(t => tx`T${t.tier} ≈ ${fmtC(mid(t))}/ч${t.open ? '' : ' (закрыт)'}`).join(', ');
     return {
       coinsPerHour: Math.round(mid(best)), range: [Math.round(best.low), Math.round(best.high)],
-      detail: tx`${open.includes(best) ? 'Выгоднее всего для тебя' : 'Цель'}: ${def.boss} T${best.tier}. С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${fmtC(best.rare[0])}–${fmtC(best.rare[1])} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки. Шансы редких дропов с вики умножены на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} (в профиле его не видно).${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} боссов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} боссов и добавляет ≈${fmtC(best.meter.lift[0])}–${fmtC(best.meter.lift[1])} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
+      detail: tx`${open.includes(best) ? 'Выгоднее всего для тебя' : 'Цель'}: ${def.boss} T${best.tier}. С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${fmtC(best.rare[0])}–${fmtC(best.rare[1])} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки. Шансы редких дропов с вики умножены на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} ${best.mf[0] === best.mf[1] ? ' (твой, по снаряжению и аксессуарам)' : ' (в профиле его не видно)'}.${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} боссов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} боссов и добавляет ≈${fmtC(best.meter.lift[0])}–${fmtC(best.meter.lift[1])} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: best.rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.qty, unit: r.unit, perKill: Math.round(r.perKill), perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.rare })),
     };

@@ -120,5 +120,8 @@
  "Убивай мобов оружием по площади, двигаясь по кругу, чтобы не ждать появления новых.": "Kill mobs with an AoE weapon, moving in a loop so you don't wait for respawns.",
  "Частые дропы продавай на Bazaar сразу, редкие — на аукционе.": "Sell common drops on the Bazaar right away, rare ones on the auction house.",
  "Редкие дропы решают всё: за час может не выпасть ни одного.": "Rare drops decide everything: an hour may drop none.",
- "Темп сильно зависит от оружия и того, сколько игроков фармят рядом.": "The pace depends heavily on your weapon and how many players farm nearby."
+ "Темп сильно зависит от оружия и того, сколько игроков фармят рядом.": "The pace depends heavily on your weapon and how many players farm nearby.",
+ "{0}: {1} T{2}. С одного босса стабильно {3} (частые дропы) и ещё {4}–{5} в среднем с редких дропов, то есть удача. Квест у Maddox стоит {6}, он уже вычтен. Темп {7}–{8} боссов в час — оценка для хорошей экипировки. Шансы редких дропов с вики умножены на Magic Find {9} {10}.{11}{12}{13}": "{0}: {1} T{2}. Each boss gives a steady {3} (common drops) plus {4}–{5} on average from rare drops, which is luck. The Maddox quest costs {6} and is already subtracted. Pace {7}–{8} bosses per hour is an estimate for good gear. Wiki rare drop chances are multiplied by Magic Find {9} {10}.{11}{12}{13}",
+ " (твой, по снаряжению и аксессуарам)": " (yours, from gear and accessories)",
+ " (в профиле его не видно)": " (not visible in the profile)"
 }
