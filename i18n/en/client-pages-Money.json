@@ -329,5 +329,6 @@
  "✓ Все {0} ордеров заняты, свободно {1}.": "✓ All {0} orders used, {1} free.",
  "Набор подбирается по доходу на вложенную монету: дорогие флипы, которые съедают весь капитал, уступают нескольким дешёвым. Полный список — ниже.": "The set is picked by profit per invested coin: expensive flips that eat all the capital lose to several cheap ones. Full list below.",
  "Все флипы": "All flips",
- "Пассивное": "Passive"
+ "Пассивное": "Passive",
+ "Без инструмента в руке: броня, Equipment, аксессуары, питомец, Farming и Anita. Бонусы сетов и временные бонусы не входят: если в Stats больше, поставь своё число. Расчёт при ~19,5 блока/с и 90% времени в фарме, только урожай без Pests.": "Without the tool in hand: armor, Equipment, accessories, pet, Farming and Anita. Set bonuses and temporary bonuses are not included: if Stats shows more, set your own number. Based on ~19.5 blocks/s and 90% of time farming, crops only, without Pests."
 }

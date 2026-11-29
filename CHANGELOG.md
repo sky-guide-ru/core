@@ -4,6 +4,10 @@
 
 ## Не выпущено
 
+## 0.2.93
+
+- «Культуры»: в общий Farming Fortune входят аксессуары из Accessory Bag (по строке описания) и лучший питомец для фарма (`farmingPet`: Elephant 1,8 и Mooshroom Cow 1 за уровень). Раньше общий выходил заметно ниже игрового.
+
 ## 0.2.92
 
 - «Культуры»: Fortune по каждой культуре (`market/crop-fortune.js`): общий по снаряжению (лучшая часть брони и Equipment на слот из любого хранилища, Farming ×4, Anita ×4) + строка «… Fortune» и Farming Fortune инструмента культуры + Crop Upgrade ×5. `analysis/money.js cropProfits` с профилем отдаёт `ff`, `general`, `wasFortune`, `wasPerHour` и `next` (Crop Upgrade до 9, инструмент до Mk. III с ценой и окупаемостью); `fortune` — свой общий Fortune.

@@ -10,11 +10,13 @@ const typeOf = x => TYPES[x.id];
 const member = () => ({
   skills: { farming: { level: 60 } },
   jacob: { perks: { double_drops: 13 } },
+  pets: [{ type: 'MOOSHROOM_COW', tier: 'LEGENDARY', level: { level: 100 } }, { type: 'ELEPHANT', tier: 'LEGENDARY', level: 20 }, { type: 'RABBIT', level: 100 }],
   garden: { cropUpgrades: { MELON: 8, CARROT: 5 } },
   inv: {
     armor: [it('HELI_C', '§6Helianthus Chestplate', 'CHESTPLATE', ['§7Farming Fortune: §a+300 §9(+20)'])],
     wardrobe: [it('HELI_H', 'Helianthus Helmet', 'HELMET', ['Farming Fortune: +250']), it('OLD_C', 'Melon Chestplate', 'CHESTPLATE', ['Farming Fortune: +80'])],
     equipment: [it('NECK', 'Lotus Necklace', 'NECKLACE', ['Farming Fortune: +40'])],
+    talismans: [it('HELIANTHUS_RELIC', 'Helianthus Relic', 'ACCESSORY', ['Farming Fortune: +40']), it('FARMING_TALISMAN', 'Farming Talisman', 'ACCESSORY', ['Farming Fortune: +3'])],
     inventory: [
       it('MELON_DICER_3', 'Bountiful Melon Dicer Mk. III', 'AXE', ['§7Farming Fortune: §a+59 §9(+7) (+32)', '§7Melon Slice Fortune: §6+317']),
       it('THEORETICAL_HOE_CARROT_1', "Gauss Carrot Hoe Mk. I", 'HOE', ['Farming Fortune: +10', 'Carrot Fortune: +56']),
@@ -33,13 +35,15 @@ test('общий Fortune: лучшая часть на слот из любог�
   const g = generalFarmingFortune(member(), typeOf);
   assert.equal(g.armor, 550); // 300 надето + 250 шлем из Wardrobe; Melon Chestplate хуже
   assert.equal(g.equipment, 40);
-  assert.equal(g.total, 550 + 40 + 240 + 52);
+  assert.equal(g.accessories, 43);
+  assert.equal(g.pet, 100); // Mooshroom 100 ур. лучше Elephant 20 ур. (36)
+  assert.equal(g.total, 550 + 40 + 43 + 240 + 52 + 100);
   assert.equal(g.armorName, 'Helianthus Chestplate');
 });
 
 test('Fortune культуры = общий + инструмент + Crop Upgrade; своё общее число заменяет расчёт', () => {
   const f = cropFortunes(member(), ['MELON', 'CARROT_ITEM', 'CACTUS'], { typeOf });
-  const g = 882;
+  const g = 1025;
   assert.equal(f.crops.MELON.total, g + 317 + 59 + 40);
   assert.equal(f.crops.CARROT_ITEM.upgradeLvl, 5); // старый ключ CARROT
   assert.equal(f.crops.CARROT_ITEM.toolTier, 1);
