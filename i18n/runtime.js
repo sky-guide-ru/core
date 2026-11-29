@@ -85,16 +85,23 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
   // Готовый перевод строки целиком: ответы API на английском повторяют одни и те же строки (названия предметов,
   // подписи гайдов), а разбор строки — словарь, регистр, ключи, склейки — на тысячах строк держал сервер до 0,4 с.
   // Сбрасывается при prepare и раз в 10 минут: строки, у которых ключ появится позже, переведутся со следующего раза
-  let trMemo = new Map(), trMemoAt = Date.now();
+  // Переведённые целиком (без кириллицы в ответе) живут до prepare: словарь за это время не меняется,
+  // и раз в 10 минут английская версия не переводила все строки заново (каждый ответ — снова до 0,4 с)
+  let trMemo = new Map(), trMemoAt = Date.now(), trDone = new Map();
   function tr(s, depth = 0) {
     if (typeof s !== 'string' || !CYR.test(s)) return s;
     if (depth === 0) {
+      const d = trDone.get(s);
+      if (d !== undefined) return d;
       if (trMemo.size > 50_000 || Date.now() - trMemoAt > 600_000) { trMemo = new Map(); trMemoAt = Date.now(); }
       const m = trMemo.get(s);
       if (m !== undefined) return m;
       const r = trRaw(s);
+      if (r !== s && !CYR.test(r)) {
+        if (trDone.size > 100_000) trDone = new Map();
+        trDone.set(s, r);
       // Ответ, обрезанный по времени (late), склейки не разбирал: такой промах не запоминаем
-      if (r !== s || deadline === Infinity || !over) trMemo.set(s, r);
+      } else if (r !== s || deadline === Infinity || !over) trMemo.set(s, r);
       return r;
     }
     return trRaw(s, depth);
@@ -213,7 +220,7 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
     }
     prepared = next;
     extraOf = null;
-    trMemo = new Map(); trMemoAt = Date.now();
+    trMemo = new Map(); trMemoAt = Date.now(); trDone = new Map();
     return next.size;
   }
   return { tr, deep, prepare, size: exact.size + byKey.size };
