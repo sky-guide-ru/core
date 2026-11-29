@@ -102,6 +102,11 @@ export function fetchurPuzzlerDailies(m, ctx = {}, now = Date.now()) {
   ];
 }
 
+const PUZZLER_TILE = {
+  key: 'puzzler', icon: 'SIGN', name: 'Puzzler', sub: 'рядом с Grand Library · раз в 24 ч',
+  text: 'Встань на Glowstone лицом к выходу из комнаты, пройди по стрелкам (▲ к выходу, ▼ от выхода, ◀ влево, ▶ вправо) и сломай блок под ногами.',
+};
+
 /** Секция гайда Mining: где стоят NPC, круг Fetchur по дням месяца, как решать Puzzler. */
 export function fetchurPuzzlerSection(m, ctx = {}, now = Date.now()) {
   const today = fetchurIndex(nyDay(now));
@@ -110,6 +115,21 @@ export function fetchurPuzzlerSection(m, ctx = {}, now = Date.now()) {
     kind: 'table', news: 'fetchur', title: 'Каждый день: Fetchur и Puzzler',
     note: 'Оба NPC стоят в Dwarven Mines и дают по 2 500 Mithril Powder в день, Powder Buff и событие 2x Powder увеличивают награду. Fetchur (84, 224, −118) просит один предмет на всех игроков и ещё платит 20 000 монет: просьба меняется в полночь по Нью-Йорку, с 1-го числа круг начинается заново, отдать нужно ровно столько, сколько он просит. Puzzler (182, 196, 136) сидит в комнате рядом с Grand Library: нажмите на него, встаньте на Glowstone лицом к выходу из комнаты и пройдите по стрелкам (одна стрелка — один блок: ▲ к выходу, ▼ от выхода, ◀ влево, ▶ вправо), затем сломайте блок, на котором оказались. Новая головоломка — через 24 часа после решения.',
     columns: ['Числа месяца', 'Fetchur просит', 'Где взять'],
+    view: {
+      type: 'tiles', size: 'sm', show: 4,
+      note: 'Оба NPC в Dwarven Mines. Fetchur (84, 224, −118) просит один предмет на всех: просьба меняется в полночь по Нью-Йорку, с 1-го числа круг заново, отдать нужно ровно столько, сколько просит. Puzzler (182, 196, 136) — в комнате у Grand Library. Powder Buff и событие 2x Powder увеличивают награду.',
+      head: [{ label: 'Fetchur', value: '2 500 Mithril Powder + 20 000 монет' }, { label: 'Puzzler', value: '2 500 Mithril Powder' }],
+      items: [
+        ...FETCHUR.map((r, i) => ({ r, i })).sort((a, b) => (a.i === today ? -1 : b.i === today ? 1 : 0)).map(({ r, i }) => {
+          const src = r.ids.map(id => sourceOf(ctx, id, r.hint)).filter(o => o.coins > 0).sort((a, b) => a.coins - b.coins)[0] || sourceOf(ctx, r.ids[0], r.hint);
+          return {
+            key: tx`f${i}`, icon: r.ids[0], name: tx`${r.n}× ${r.name}`, sub: tx`Fetchur · числа: ${days(i)}`,
+            state: i === today ? 'next' : '', chip: i === today ? { text: 'сегодня', tone: 'warn' } : null,
+            text: src.coins > 0 ? ru`${src.where}, около ${short(src.coins * r.n)} монет` : src.where,
+          };
+        }),
+      ].flatMap((t, k) => (k === 0 ? [t, PUZZLER_TILE] : [t])),
+    },
     rows: FETCHUR.map((r, i) => {
       const src = r.ids.map(id => sourceOf(ctx, id, r.hint)).filter(o => o.coins > 0).sort((a, b) => a.coins - b.coins)[0] || sourceOf(ctx, r.ids[0], r.hint);
       return [

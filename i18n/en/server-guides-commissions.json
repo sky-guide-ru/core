@@ -44,5 +44,15 @@
  "В этом профиле выполнено {0} {1}, а забрана веха {2}. Награды не приходят сами: открой меню заданий у King, Emissary или через Royal Pigeon и нажми Commission Milestones. Там же {3} Mining XP.": "This profile has {0} {1} done, but milestone {2} is claimed. Rewards are not given automatically: open the commissions menu at the King, an Emissary or with the Royal Pigeon and click Commission Milestones. It also gives {3} Mining XP.",
  "Выполнено заданий в этом профиле: {0}. Забрано вех: {1} из 6.": "Commissions completed on this profile: {0}. Milestones claimed: {1} of 6.",
  "Забрано вех в этом профиле: {0} из 6{1}. Точное число заданий по профилю Hypixel не отдаёт: его видно в игре, в меню заданий → Commission Milestones.": "Milestones claimed on this profile: {0} of 6{1}. Hypixel does not share the exact per-profile commission count: you can see it in game, in the commissions menu → Commission Milestones.",
- ", то есть выполнено не меньше {0} заданий": ", so at least {0} commissions are done"
+ ", то есть выполнено не меньше {0} заданий": ", so at least {0} commissions are done",
+ "Награду за веху забирают сами: меню заданий у King, Emissary или Royal Pigeon → Commission Milestones. Слотов заданий {0} из 4: третий за веху III, четвёртый за Core of the Mountain 3. Mining XP за вехи не умножается бустами.{1}": "Claim milestone rewards yourself: commission menu at the King, an Emissary or the Royal Pigeon → Commission Milestones. Commission slots: {0} of 4 — the third for milestone III, the fourth for Core of the Mountain 3. Milestone Mining XP is not multiplied by boosts.{1}",
+ " Точное число заданий Hypixel не отдаёт: его видно в игре, в том же меню.": " Hypixel doesn't expose the exact commission count: you can see it in game, in the same menu.",
+ "Сброс в полночь по времени Hypixel (ET). На HotM 10 вместо бонуса за первые {0} задания — Powder острова. Daily Grind: +500 Powder за уровень HotM за первое задание дня на каждом острове.{1}": "Resets at midnight Hypixel time (ET). At HotM 10 the bonus for the first {0} commissions becomes island Powder. Daily Grind: +500 Powder per HotM level for the first commission of the day on each island.{1}",
+ " Только по {0} задания в день — ≈{1} {2} до HotM {3}.": " Doing only {0} commissions a day — ≈{1} {2} to HotM {3}.",
+ "До HotM {0}": "To HotM {0}",
+ "Первые 4 за день": "First 4 per day",
+ "+{0} опыта HotM": "+{0} HotM XP",
+ "тебе сюда": "go here",
+ "{0} · на HotM 10 — {1}": "{0} · at HotM 10 — {1}",
+ "Быстрые: {0}": "Quick ones: {0}"
 }

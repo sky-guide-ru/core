@@ -11,6 +11,9 @@ import { corpseGuide } from './corpses.js';
 import { MINING_EVENTS } from '../calendar/mining.js';
 import { fetchurPuzzlerSection, liveCtx } from '../analysis/daily-npcs.js';
 import { commissionGuide } from './commissions.js';
+import { petLadder } from './pets.js';
+import { petsBlock, methodsBlock } from './fishing-view.js';
+import { statsView, pathItems, gearView, nucleusView, otherCrystalsView, eventsView, MINING_PET_GOALS, MINING_PETS_TIP } from './mining-view.js';
 
 const POWDER = { MITHRIL: 'Mithril', GEMSTONE: 'Gemstone', GLACITE: 'Glacite' };
 
@@ -138,24 +141,55 @@ export default {
     if (petStep) next.push(petStep);
 
     // ================= Секции =================
+    const corpsesTotal = Object.values(corpses).reduce((x, v) => x + (Number(v) || 0), 0);
+    const sv = statsView({ mi, lvl, potm, skill, drill, gem, armorRows, cm, nucleusRuns, shafts, corpsesTotal, ctx });
     sections.push({
-      kind: 'steps', title: 'Порядок прокачки добычи',
-      items: [
-        { title: 'Dwarven Mines: HotM 1–3', text: 'Задания у King и Emissary (до 4 за раз), Mithril и Titanium. Первый бур Mithril Drill, затем Titanium Drill. Forge открывается с HotM 2.', done: lvl >= 3 },
-        { title: 'Crystal Hollows: HotM 3–6', text: 'Пропуск в Crystal Hollows, задания и гемы. Собери 5 кристаллов и проходи Crystal Nucleus ради частей Divan и Gemstone Powder.', done: lvl >= 6 && nucleusRuns > 0, current: lvl >= 3 && lvl < 6 },
-        { title: 'Glacite Tunnels: HotM 7–10', text: 'Dwarven Base Camp → Glacite Tunnels: Umber, Tungsten, Glacite и гемы Onyx, Aquamarine, Citrine, Peridot. Отсюда Glacite Powder и вход в Mineshafts.', done: lvl >= 10, current: lvl >= 7 && lvl < 10 },
-        { title: 'Mineshafts и Divan', text: 'Frozen Corpse, Dwarven Handwarmers, Divan’s Drill и броня Divan. Дальше — фарм гемов и Glacite ради денег.', current: lvl >= 10 },
+      kind: 'table', title: 'Твоя добыча в цифрах', columns: ['Показатель', 'Значение'],
+      rows: [
+        ['Heart of the Mountain', tx`${lvl} из 10`],
+        ['Core of the Mountain', tx`${potm} из 10`],
+        ...sv.tiles.slice(0, 3).map(t => [t.label, tx`${fmt(t.value)} (не вложено ${fmt(t.parts[1][1])})`]),
+        ...sv.tiles.slice(3).map(t => [t.label, tx`${t.text ?? fmt(t.value)} · ${t.sub}`]),
+        ...sv.rods.map(r => [r.label, r.name ? { text: r.name, item: r.id } : { text: r.none, tone: 'warn' }]),
       ],
+      view: sv,
     });
+    sections.push({
+      kind: 'steps', title: 'Путь по Heart of the Mountain',
+      note: 'Отмечено по твоему уровню HotM. Клик по значку открывает рецепт и цену.',
+      view: { type: 'path', label: 'HotM', lvl, max: 10 },
+      items: pathItems(lvl, nucleusRuns),
+    });
+
+    // Порядок блоков: цифры → путь → дерево HotM → задания → Fetchur/Puzzler → снаряжение и питомцы → кристаллы → трупы → ивенты → Fossil → заработок
+    const tree = hotmTreeSection(m, ctx);
+    if (tree) sections.push({ ...tree, news: 'hotm' });   // ссылка из новостей: guides/mining#hotm
 
     sections.push(...cm.sections);
 
-    const tree = hotmTreeSection(m, ctx);
-    if (tree) sections.push({ ...tree, news: 'hotm' });   // ссылка из новостей: guides/mining#hotm
     // Fetchur и Puzzler: бесплатный Mithril Powder каждый день (ссылка из новостей: guides/mining#fetchur)
     sections.push({ ...fetchurPuzzlerSection(m, liveCtx(ctx.items, ctx.adv?.market === false)), news: 'fetchur' });
+
+    const bestDrill = [drill.have, gem.have].filter(Boolean);
+    sections.push({
+      kind: 'table', title: 'Снаряжение майнера',
+      columns: ['Что', 'Есть', 'Следующий шаг'],
+      view: gearView(ctx, { DRILLS, GEM_DRILLS, drill, gem, armorRows }),
+      rows: [
+        [cell('Бур', { item: drill.have || DRILLS[0] }), cell(drill.have ? ctx.name(drill.have) : 'нет', { tone: tone(drill.best >= 9, drill.best >= 5) }), drill.next ? tx`${ctx.name(drill.next)}: ${howText(ctx, drill.next)}` : 'Максимум. Дальше гемы в слоты, Perfect-гемы и реофордж Fleet/Auspicious'],
+        [cell('Бур для гемов', { item: gem.have || GEM_DRILLS[0] }), gem.have ? ctx.name(gem.have) : 'нет', gem.next && !hasItem(ctx, 'DIVAN_DRILL') ? tx`${ctx.name(gem.next)}: ${howText(ctx, gem.next)}` : 'Не нужен, если есть Divan’s Drill'],
+        ...armorRows.map(a => [cell(tx`Броня ${a.name}`, { item: (a.ids?.[1]) || tx`${a.base}_CHESTPLATE` }), cell(`${a.n}/4`, { tone: a.n === 4 ? 'good' : a.n ? 'warn' : 'muted' }), a.why]),
+      ],
+    });
+    if (!bestDrill.length) sections[sections.length - 1].note = 'Буров не нашлось в инвентаре, сундуках и рюкзаках. Если бур лежит в Storage на острове, API его не видит.';
+
+    sections.push(equipSection(ctx, 'mining'));
+    const ladder = petLadder(ctx, 'mining').rows;
+    sections.push(petsBlock(ctx, petLadderSection(ctx, 'mining'), [], ladder.map(r => r.type), ladder, { goals: MINING_PET_GOALS, tip: MINING_PETS_TIP }));
+
     sections.push({
       kind: 'checklist', title: 'Crystal Hollows: кристаллы для Crystal Nucleus',
+      view: nucleusView(NUCLEUS_CRYSTALS, cr, nucleusRuns),
       note: tx`Nucleus пройден ${fmt(nucleusRuns)} ${plural(nucleusRuns, 'раз', 'раза', 'раз')}. Кристаллы сбрасываются после каждого прохождения, поэтому «найден» — это текущий заход.`,
       items: NUCLEUS_CRYSTALS.map(([k, n, where]) => ({
         text: tx`${n} Crystal${cr[k]?.placed ? tx` · поставлен ${fmt(cr[k].placed)} ${plural(cr[k].placed, 'раз', 'раза', 'раз')}` : ''}`,
@@ -167,6 +201,7 @@ export default {
     const otherFound = OTHER_CRYSTALS.filter(([k]) => cr[k]?.state === 'FOUND').length;
     sections.push({
       kind: 'checklist', news: 'crystals', title: 'Другие кристаллы: для Perfect-гемов',
+      view: otherCrystalsView(OTHER_CRYSTALS, cr),
       note: tx`Найдено ${otherFound} из ${OTHER_CRYSTALS.length}. Для Crystal Nucleus они не нужны: каждый кристалл уходит в Forge на один Perfect-гем (5 Flawless + 1 Crystal, 20 ч, HotM 5). В Mineshaft нужного типа кристалл появляется с шансом 25%, забрать его может только тот, кто нашёл шахту.`,
       items: OTHER_CRYSTALS.map(([k, n, where]) => ({
         text: tx`${n} Crystal${cr[k]?.found ? tx` · найден ${fmt(cr[k].found)} ${plural(cr[k].found, 'раз', 'раза', 'раз')}` : ''}`,
@@ -184,6 +219,7 @@ export default {
     sections.push({
       kind: 'table', title: 'Что дают ивенты и что делать',
       columns: ['Ивент', 'Где · сколько', 'Что даёт', 'Что делать'],
+      view: eventsView(MINING_EVENTS),
       rows: [
         ...MINING_EVENTS.map(e => [e.name, e.min ? tx`${e.where} · ${e.min} мин` : tx`${e.where} · случайно`, e.gives, e.todo]),
         [cell('Gone with the Wind', { tone: 'muted' }), cell('Убран в августе 2026', { tone: 'muted' }), cell('Вместо него погода: Breeze и Mist, каждый час с XX:35 до XX:55', { tone: 'muted' }), cell('—', { tone: 'muted' })],
@@ -196,27 +232,20 @@ export default {
     sections.push(...fossil.sections);
     next.push(...fossil.next);
 
-    const bestDrill = [drill.have, gem.have].filter(Boolean);
-    sections.push({
-      kind: 'table', title: 'Снаряжение майнера',
-      columns: ['Что', 'Есть', 'Следующий шаг'],
-      rows: [
-        [cell('Бур', { item: drill.have || DRILLS[0] }), cell(drill.have ? ctx.name(drill.have) : 'нет', { tone: tone(drill.best >= 9, drill.best >= 5) }), drill.next ? tx`${ctx.name(drill.next)}: ${howText(ctx, drill.next)}` : 'Максимум. Дальше гемы в слоты, Perfect-гемы и реофордж Fleet/Auspicious'],
-        [cell('Бур для гемов', { item: gem.have || GEM_DRILLS[0] }), gem.have ? ctx.name(gem.have) : 'нет', gem.next && !hasItem(ctx, 'DIVAN_DRILL') ? tx`${ctx.name(gem.next)}: ${howText(ctx, gem.next)}` : 'Не нужен, если есть Divan’s Drill'],
-        ...armorRows.map(a => [cell(tx`Броня ${a.name}`, { item: (a.ids?.[1]) || tx`${a.base}_CHESTPLATE` }), cell(`${a.n}/4`, { tone: a.n === 4 ? 'good' : a.n ? 'warn' : 'muted' }), a.why]),
-      ],
-    });
-    if (!bestDrill.length) sections[sections.length - 1].note = 'Буров не нашлось в инвентаре, сундуках и рюкзаках. Если бур лежит в Storage на острове, API его не видит.';
-
-    sections.push(equipSection(ctx, 'mining'));
-    sections.push(petLadderSection(ctx, 'mining'));
-
     // Заработок: методы из модуля цен с тегом «Добыча»
     const methods = (ctx.analysis?.methods || []).filter(x => x.tag === 'Mining' || /gem|forge|mining/i.test(x.id || ''));
     sections.push({
       kind: 'table', title: 'Заработок добычей',
       note: 'Доход по живым ценам Bazaar и аукциона, если модуль цен уже посчитал. Ориентиры — при хорошей экипировке.',
       columns: ['Способ', 'Монет в час', 'Как'],
+      view: methodsBlock(ctx, methods, [], [
+        ...(!methods.length ? [
+          { title: 'Гемы в Crystal Hollows', icon: 'FLAWLESS_JADE_GEM', text: '5–12 млн/ч: Divan’s Drill + броня Divan, жилы Jade/Amber/Topaz, продажа Flawless на Bazaar.' },
+          { title: 'Forge', icon: 'DRILL_ENGINE', text: 'Пассивно: все слоты Forge заняты выгодным рецептом (см. «Заработок» → Forge).' },
+        ] : []),
+        { title: 'Glacite и Umber/Tungsten', icon: 'GLACITE', text: 'Glacite Tunnels с Glacite Golem; продавай Enchanted-формы на Bazaar. Доход зависит от цен.' },
+        { title: 'Mineshafts', icon: 'TUNGSTEN_KEY', text: 'Frozen Corpse: гемы, Suspicious Scrap, Plate, ключи и Caged Wisp; Shattered Locket не продаётся.' },
+      ]).view,
       rows: [
         ...methods.map(x => [x.title, x.coinsPerHour ? short(x.coinsPerHour) : x.range ? tx`${x.range[0]}–${x.range[1]} млн` : '—', x.detail || x.desc || '']),
         ...(!methods.length ? [

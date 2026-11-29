@@ -126,6 +126,16 @@ export function corpseGuide(ctx, { corpses = {}, shafts = 0, perks = [], active 
     note: tx`Вехи за открытые трупы в Glacite Mineshafts. NPC Grandpa Wolf сидит в своей пещере в Glacite Tunnels (-56 125 332): поговори с ним один раз, дальше меню открывается командой /corpsemilestones. Старые трупы засчитаны. Сейчас пройдено ${st.done} из 7${st.done ? '; награду забирают в меню сами' : ''}. За каждую веху ещё очки RNG Meter и SkyBlock XP. Organ Donor звенит рядом с неоткрытым трупом и даёт Cold Resistance.`,
     columns: ['Веха', 'Lapis', 'Umber', 'Tungsten', 'Vanguard', 'Награда'],
     current: st.next ? st.next.n - 1 : undefined,
+    view: {
+      type: 'milestones',
+      note: 'Grandpa Wolf сидит в пещере в Glacite Tunnels (-56 125 332): после первого разговора меню открывается командой /corpsemilestones. Старые трупы засчитаны, награду забирают сами. Organ Donor звенит рядом с неоткрытым трупом и даёт Cold Resistance.',
+      items: MILESTONES.map(m => ({
+        key: m.roman, name: m.roman, item: m.item || null, reward: m.reward,
+        state: m.n <= st.done ? 'got' : st.next?.n === m.n ? 'next' : 'later',
+        need: CORPSE_TYPES.filter(t => m.need[t.k]).map(t => ({ label: t.name, have: st.have[t.k], need: m.need[t.k] })),
+        extra: tx`${short(m.powder)} Glacite Powder · ${short(m.meter)} RNG Meter`,
+      })),
+    },
     rows: MILESTONES.map(m => {
       const passed = m.n <= st.done, isNext = st.next?.n === m.n;
       const need = t => {
@@ -145,6 +155,17 @@ export function corpseGuide(ctx, { corpses = {}, shafts = 0, perks = [], active 
     kind: 'table', title: 'Glacite Tunnels и Mineshafts',
     note: tx`Входов в Mineshaft: ${fmt(shafts)}. В шахте 2–4 трупа (в шахте Fairy — один Vanguard). Шанс лишнего трупа растёт с перком Dead Man’s Chest и вехами II и V, лишнего предмета — с Gifts from the Departed и вехами III и VI.`,
     columns: ['Frozen Corpse', 'Залутано', 'Нужен ключ', 'Glacite Powder', 'RNG Meter'],
+    view: {
+      type: 'tiles', size: 'sm',
+      note: 'В шахте 2–4 трупа, в шахте Fairy — один Vanguard. Лишний труп: перк Dead Man’s Chest и вехи II и V; лишний предмет: Gifts from the Departed и вехи III и VI.',
+      head: [{ label: 'Входов в Mineshaft', value: fmt(shafts) }, { label: 'Трупов залутано', value: fmt(total), tone: total ? 'good' : null }],
+      items: CORPSE_TYPES.map(t => ({
+        key: t.k, icon: t.key || 'INK_SACK-4', name: tx`${t.name} Corpse`,
+        value: fmt(st.have[t.k]), valueTone: st.have[t.k] ? 'good' : 'muted', sub: 'залутано',
+        chip: t.fairy ? { text: 'шахта Fairy', tone: 'muted' } : null,
+        facts: [['Ключ', t.key ? ctx.name(t.key) : 'не нужен'], ['Glacite Powder', tx`${fmt(t.powder[0])}–${fmt(t.powder[1])}`], ['RNG Meter', fmt(t.meter)]],
+      })),
+    },
     rows: CORPSE_TYPES.map(t => [
       t.name,
       cell(fmt(st.have[t.k]), { tone: st.have[t.k] ? 'good' : 'muted' }),
@@ -168,6 +189,16 @@ export function corpseGuide(ctx, { corpses = {}, shafts = 0, perks = [], active 
     kind: 'table', title: 'Frozen Corpse RNG Meter',
     note: tx`Каждый труп копит очки на выбранный предмет: Lapis 500, Umber и Tungsten 2 500, Vanguard 25 000. Чем больше очков, тем выше шанс, а при полной шкале предмет гарантирован. Цель выбирают в /corpsemilestones → RNG Meter.${best ? tx` Выгоднее всего сейчас ${ctx.name(best.id)}: ~${short(best.per)} с трупа Umber или Tungsten.` : ''} Совет: гем-кристаллы держи в инвентаре и не трать — пока они у тебя, они не выпадают, и у ключей, Plate и Caged Wisp шанс выше.`,
     columns: market ? ['Цель', 'Очков', '≈ трупов Umber/Tungsten', 'Цена', 'Монет с трупа'] : ['Цель', 'Очков', '≈ трупов Umber/Tungsten'],
+    view: {
+      type: 'tiles', size: 'sm',
+      note: 'Очки с трупа: Lapis 500, Umber и Tungsten 2 500, Vanguard 25 000; полная шкала — предмет гарантирован. Цель выбирают в /corpsemilestones → RNG Meter. Гем-кристаллы держи в инвентаре: пока они у тебя, они не выпадают, и у ключей, Plate и Caged Wisp шанс выше.',
+      items: (market ? shown : rows.filter(r => r.xp >= 300_000)).map(r => ({
+        key: r.id, icon: r.id, name: ctx.name(r.id), state: r === best ? 'next' : '',
+        chip: r === best ? { text: 'выгоднее всего', tone: 'good' } : null,
+        value: market ? (r.per ? tx`${short(r.per)}/труп` : 'не продаётся') : null, valueTone: r.per ? null : 'muted',
+        facts: [['Очков', fmt(r.xp)], ['≈ трупов', fmt(r.corpsesN)], ...(market ? [['Цена', r.price ? short(r.price) : '—']] : [])],
+      })),
+    },
     rows: (market ? shown : rows.filter(r => r.xp >= 300_000)).map(r => [
       cell(ctx.name(r.id), { item: r.id }), fmt(r.xp), fmt(r.corpsesN),
       ...(market ? [r.price ? short(r.price) : cell('не продаётся', { tone: 'muted' }), r.per ? cell(short(r.per), r === best ? { tone: 'good' } : {}) : cell('—', { tone: 'muted' })] : []),
