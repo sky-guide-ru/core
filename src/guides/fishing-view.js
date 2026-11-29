@@ -261,7 +261,8 @@ export const PET_GOALS = [
   { key: 'seal', event: true, title: 'Year of the Seal', when: 'раз в несколько лет SkyBlock', icon: 'PRISMARINE_CRYSTALS', path: [['SEAL', 4]], items: [] },
 ];
 
-export function petsBlock(ctx, sec, petItems, fishPets, ladders) {
+export function petsBlock(ctx, sec, petItems, fishPets, ladders, opts = {}) {
+  const GOALS = opts.goals || PET_GOALS;
   if (!sec) return sec;
   const owned = (ctx.m?.pets || []).filter(p => fishPets.includes(p.type) || ladders.some(r => r.type === p.type));
   const best = type => owned.filter(p => p.type === type).sort((a, b) => RI(b.tier) - RI(a.tier) || (b.level || 0) - (a.level || 0))[0] || null;
@@ -279,7 +280,7 @@ export function petsBlock(ctx, sec, petItems, fishPets, ladders) {
       has: ot >= tier, own: own ? { tier: RN[ot], level: own.level || null } : null,
     };
   };
-  const goals = PET_GOALS.map(g => {
+  const goals = GOALS.map(g => {
     const path = g.path.map(([t, r]) => step(t, r)).filter(Boolean);
     if (!path.length) return null;
     // Состояния ступеней: have — самая высокая из имеющихся, past — ниже неё (можно пропустить), next — следующая, ahead — дальше
@@ -304,7 +305,7 @@ export function petsBlock(ctx, sec, petItems, fishPets, ladders) {
     note: 'У каждой задачи свой путь питомцев: от простого к лучшему. Ниже текущего шаги можно пропустить.',
     view: {
       type: 'pets', goals,
-      tip: 'Хватает 2–3 питомцев: один на Sea Creatures, второй на сокровища или Trophy Fish, остальные — под события. Меняй в Pets menu, а Autopet Rules в нём ставят нужного сами при входе на остров.',
+      tip: opts.tip || 'Хватает 2–3 питомцев: один на Sea Creatures, второй на сокровища или Trophy Fish, остальные — под события. Меняй в Pets menu, а Autopet Rules в нём ставят нужного сами при входе на остров.',
     } };
 }
 

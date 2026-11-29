@@ -105,3 +105,14 @@ export const topNext = (list, n = 8) => list.filter(Boolean)
 
 /** Первая буква строчная, если строка начинается с русского слова (для «Имя: описание» внутри фразы). */
 export const lc = s => (/^[А-ЯЁ][а-яё]/.test(String(s)) ? s[0].toLowerCase() + s.slice(1) : String(s));
+
+/** Чек-лист секции (items[{ text, done, item, hint }]) → плитки «Шаблона гайда v1» (view.type 'tiles'). */
+export function checklistTiles(items, { yes = 'есть', no = 'нет', size } = {}) {
+  return {
+    type: 'tiles', ...(size ? { size } : {}),
+    items: (items || []).map((x, i) => ({
+      key: String(i), icon: x.item || null, name: x.text, state: x.done ? 'done' : '',
+      chip: x.done ? { text: yes, tone: 'good' } : { text: no, tone: 'warn' }, text: x.hint || null,
+    })),
+  };
+}

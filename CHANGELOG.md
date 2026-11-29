@@ -4,9 +4,15 @@
 
 ## Не выпущено
 
-## 0.2.113
+## 0.2.114
 
 - Гайд Trophy Fish: шаг Equipment не советует Fisherman в слот, где уже есть вещь пути Fishing (`keepFrom` у набора в `EQUIP`). Radiant Fisher — только при Diamond Essence на следующий уровень, с верной ценой остатка до X и пояснением, что это перк рыбалки.
+
+## 0.2.113
+
+- Гайд Mining по «Шаблону гайда v1»: новый `guides/mining-view.js` — «Твоя добыча в цифрах» (кольцо HotM, Powder всего и не вложено, задания, Nucleus, шахты), путь по HotM из 4 этапов, бур/бур для гемов/броня как карточки Equipment, кристаллы, ивенты, питомцы по задачам (`MINING_PET_GOALS`). Порядок блоков: цифры → путь → дерево HotM → задания → Fetchur → снаряжение и питомцы → кристаллы → трупы → ивенты → Fossil → заработок.
+- Новые типы блоков `tiles` (карточки-плитки) и `milestones` (вехи с прогрессом): Commission Milestones, острова заданий, советы, Fetchur и Puzzler, Frozen Corpse Milestones, типы трупов, RNG Meter, «открыть скрап или продать», Chisel. `view.note` — короткое пояснение над блоком, полный `note` остаётся для SEO.
+- `petsBlock(..., { goals, tip })` — свои задачи питомцев для любого гайда; `checklistTiles(items)` в `gathering-util.js`; `HOWTO_CARDS` + mining.
 
 ## 0.2.112
 

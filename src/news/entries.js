@@ -24,6 +24,18 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-11-29-mining-cards',
+    date: '2026-11-29',
+    kind: 'better',
+    title: 'Гайд Mining стал карточками',
+    items: [
+      'Сверху в [гайде Mining](guides/mining) — уровень HotM, весь Powder и сколько его не вложено, путь по HotM.',
+      'Вехи Commission и Frozen Corpse — карточками с полосками до следующей награды.',
+      'Бур и броня — карточками как в Equipment, питомцы разбиты по задачам: гемы, Glacite, Mithril, Nucleus.',
+      'Кристаллы, трупы, RNG Meter и [Fetchur](guides/mining#fetchur) — тоже карточками.',
+    ],
+  },
+  {
     id: '2026-11-29-fishing-cards',
     date: '2026-11-29',
     kind: 'better',

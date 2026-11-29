@@ -464,5 +464,10 @@
  "Питомцы разбиты по задачам: кого взять на Sea Creatures, сокровища или Trophy Fish и что ему дать.": "Pets are grouped by job: which one to take for Sea Creatures, treasure or Trophy Fish, and what to give it.",
  "Точнее советы в гайде Trophy Fish": "More accurate Trophy Fish guide tips",
  "Fisherman Equipment в [гайде Trophy Fish](guides/trophy) не предлагается поверх уже надетых вещей для Fishing.": "The [Trophy Fish guide](guides/trophy) no longer suggests Fisherman Equipment over fishing gear you already wear.",
- "Radiant Fisher появляется в плане, когда Diamond Essence хватает на следующий уровень.": "Radiant Fisher shows up in the plan once you have enough Diamond Essence for the next level."
+ "Radiant Fisher появляется в плане, когда Diamond Essence хватает на следующий уровень.": "Radiant Fisher shows up in the plan once you have enough Diamond Essence for the next level.",
+ "Гайд Mining стал карточками": "Mining guide is now cards",
+ "Сверху в [гайде Mining](guides/mining) — уровень HotM, весь Powder и сколько его не вложено, путь по HotM.": "The top of the [Mining guide](guides/mining) shows your HotM level, all Powder and how much is unspent, and the HotM path.",
+ "Вехи Commission и Frozen Corpse — карточками с полосками до следующей награды.": "Commission and Frozen Corpse milestones are cards with bars to the next reward.",
+ "Бур и броня — карточками как в Equipment, питомцы разбиты по задачам: гемы, Glacite, Mithril, Nucleus.": "Drill and armor are cards like in Equipment; pets are grouped by task: gems, Glacite, Mithril, Nucleus.",
+ "Кристаллы, трупы, RNG Meter и [Fetchur](guides/mining#fetchur) — тоже карточками.": "Crystals, corpses, the RNG Meter and [Fetchur](guides/mining#fetchur) are cards too."
 }
