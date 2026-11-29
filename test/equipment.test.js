@@ -137,3 +137,19 @@ test('equipment: The End — Ender ×2 и Dragonfade в пути, роли лу�
   assert.equal(sec.byRole.mage.slots[0].ladder[0].id, 'ENDER_NECKLACE');
   assert.equal(equipSection(c, 'trophy').slots[2].next.id, 'SPONGE_BELT');
 });
+
+test('equipment: данжевые вещи вне данжей считаются, Molten не советуется поверх более сильного', () => {
+  const wardrobe = [it('STARRED_SHADOW_ASSASSIN_CLOAK'), it('STARRED_ADAPTIVE_BELT'), it('SOULWEAVER_GLOVES'), it('STARRED_BONE_NECKLACE')];
+  const P = equipPlan(ctx({ wardrobe, prices: { MOLTEN_CLOAK: 9e5, MOLTEN_BELT: 1.9e6, SHRIVELED_BRACELET: 3e6, MANTICORE_CLAW: 5e8 } }), 'slayers', { boss: 'zombie', role: 'dmg' });
+  const [neck, cloak, belt, gloves] = P.slots;
+  assert.equal(cloak.best.id, 'STARRED_SHADOW_ASSASSIN_CLOAK');
+  assert.equal(cloak.next.id, 'DESTRUCTION_CLOAK', 'дальше — плащ за Inferno, а не Molten');
+  assert.equal(belt.best.id, 'STARRED_ADAPTIVE_BELT');
+  assert.equal(belt.next.id, 'THE_PRIMORDIAL');
+  assert.equal(gloves.best.id, 'SOULWEAVER_GLOVES');
+  assert.equal(gloves.next.id, 'SHRIVELED_BRACELET', 'Spider 7 уже есть');
+  assert.equal(neck.best.id, 'STARRED_BONE_NECKLACE');
+  // Данжевые вещи сами шагом не советуются
+  const empty = equipPlan(ctx(), 'slayers', { boss: 'zombie', role: 'dmg' });
+  for (const s of empty.slots) assert.ok(!String(s.next?.id).includes('SHADOW_ASSASSIN') && !String(s.next?.id).includes('ADAPTIVE'), s.key);
+});

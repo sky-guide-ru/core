@@ -408,5 +408,10 @@
  "[Культуры](money/crops) считаются по Fortune каждой культуры: броня, инструмент и Crop Upgrade.": "[Crops](money/crops) use each crop's own Fortune: armor, tool and Crop Upgrade.",
  "Во «Флипах Bazaar» есть готовый набор на 14, 21 или 28 ордеров под свой капитал.": "Bazaar Flips have a ready set for 14, 21 or 28 orders within your capital.",
  "Bank и Bits собраны во вкладке «Пассивное» вместе с ответом, окупается ли Booster Cookie.": "Bank and Bits are combined in the Passive tab, with an answer on whether a Booster Cookie pays off.",
- "У добычи гемов в улучшениях есть камни в слотах бура и брони и двигатель бура, а потолок учитывает все шаги.": "Gemstone mining upgrades now include gems in drill and armor slots and the drill engine, and the ceiling counts every step."
+ "У добычи гемов в улучшениях есть камни в слотах бура и брони и двигатель бура, а потолок учитывает все шаги.": "Gemstone mining upgrades now include gems in drill and armor slots and the drill engine, and the ceiling counts every step.",
+ "[Equipment в гайдах слееров](guides/slayer-zombie#equipment) засчитывает вещи из Dungeons: вне данжей они тоже работают.": "[Equipment in slayer guides](guides/slayer-zombie#equipment) counts Dungeons items: they work outside dungeons too.",
+ "Следующий шаг — вещь сильнее надетой: Shriveled Bracelet, The Primordial или плащ за Inferno.": "The next step is an item stronger than what you wear: Shriveled Bracelet, The Primordial or an Inferno cloak.",
+ "У каждого босса своя подсказка, например Demonlord Gauntlet и лечащие плащи за Inferno Demonlord.": "Each boss has its own tip, e.g. Demonlord Gauntlet and healing cloaks from Inferno Demonlord.",
+ "Equipment учитывает уже имеющиеся вещи": "Equipment counts items you already have",
+ "Пустой слот в [плане](roadmap) при вещи в Wardrobe — шаг «надень», а не покупка Molten.": "An empty slot in the [plan](roadmap) with an item in the Wardrobe becomes a “wear it” step, not a Molten purchase."
 }

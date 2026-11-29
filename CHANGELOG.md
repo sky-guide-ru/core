@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.95
+
+- Equipment слееров (`guides/equipment.js`): данжевые вещи (Bone Necklace, Shadow Assassin Cloak, Adaptive Belt, Soulweaver Gloves и Starred) — ступени `alt`: засчитываются, если уже есть, но шагом не советуются. Molten больше не предлагается поверх более сильной вещи. У слееров своя лестница перчаток (без Gauntlet of Contagion), у Manticore Claw дописан Crit Damage.
+- `guides/slayers.js`: своя подсказка Equipment под каждого босса (`SLAYER_EQ_NOTE`).
+- «Что делать», `equipmentRules`: пустой слот, для которого вещь уже лежит в Wardrobe или хранилище, — новый шаг `gear-equipment-wear` («надень»); Molten и его цена — только на слоты, для которых ничего нет. Убрана неверная строка «для данжей стандарт — Molten».
+
 ## 0.2.94
 
 - Добыча гемов, «С улучшениями»: камни в слотах бура и брони до Perfect (`calc/gems.js` `itemGems`, роль mining: Jade — Fortune, Amber — Speed, Topaz — Pristine) и двигатель бура до Amber-polished (+Mining Speed по вики «Drill Engine»). `gemMiningStats` отдаёт `toolItem` и `armorItems`.

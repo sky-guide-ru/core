@@ -297,3 +297,22 @@ test('боевая сводка и расчёты у шагов', () => {
   assert.match(cheap.calc, /Power Silky: удар мечом \+[\d,]+%/);
   for (const st of r.roadmap) if (st.calc) assert.doesNotMatch(st.calc, /undefined|NaN/);
 });
+
+test('advisor: пустые слоты Equipment при вещах в Wardrobe — «надень», а не Molten', async () => {
+  const { equipmentRules } = await import('../src/advisor/lib/rules/gear.js');
+  const steps = [];
+  const ctx = {
+    m: { inv: { equipment: [null, null, { id: 'MOLTEN_BELT' }, null] } },
+    gear: { equipment: [
+      { id: 'STARRED_BONE_NECKLACE', type: 'NECKLACE', where: 'Wardrobe (Equipment)' },
+      { id: 'STARRED_SHADOW_ASSASSIN_CLOAK', type: 'CLOAK', where: 'Wardrobe (Equipment)' },
+    ] },
+    price: () => 1e6,
+  };
+  equipmentRules(ctx, s => steps.push(s));
+  const wear = steps.find(s => s.id === 'gear-equipment-wear');
+  const buy = steps.find(s => s.id === 'gear-equipment');
+  assert.deepEqual(wear.items, ['STARRED_BONE_NECKLACE', 'STARRED_SHADOW_ASSASSIN_CLOAK']);
+  assert.deepEqual(buy.items, ['MOLTEN_BRACELET'], 'Molten — только на слот, для которого ничего нет');
+  assert.equal(buy.cost, 1e6);
+});

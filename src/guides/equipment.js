@@ -46,30 +46,48 @@ const C12 = { skill: 'combat', lvl: 12 };
 const ENDER_WHY = '+15 Health, +10 Defense; на End Island вдвое больше';
 const DRAGONFADE = S('DRAGONFADE_CLOAK', '+5 Strength, +30 Health, +5 Defense; на End Island втрое больше, урон по драконам ×1,01', { skill: 'combat', lvl: 15 });
 const RIFT_NECK = S('RIFT_NECKLACE_OUTSIDE', 'при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее', null, { how: 'Elise в Rift; статы растут с числом Timecharms, максимум на 8' });
+// Данжевое Equipment работает и вне данжей (без бонуса звёзд, на базовых статах). Не советуем его шагом
+// вне гайда Dungeons, но если оно уже есть — слот не пустой, а следующая ступень — то, что реально сильнее
+const DUNG = {
+  sa: S('SHADOW_ASSASSIN_CLOAK', '+20 Strength, +3 Speed', { floor: 5 }, { alt: true }),
+  saStar: S('STARRED_SHADOW_ASSASSIN_CLOAK', '+25 Strength, +5 Speed', { floor: 5 }, { alt: true }),
+  bone: S('BONE_NECKLACE', '+35 Defense, +3% Crit Chance, до +30 Defense от врагов рядом', { floor: 4 }, { alt: true }),
+  boneStar: S('STARRED_BONE_NECKLACE', '+45 Defense, +5% Crit Chance, до +30 Defense от врагов рядом', { floor: 4 }, { alt: true }),
+  adapt: S('ADAPTIVE_BELT', '+5 Strength, +10 Health, +5 Defense и бонус класса (Berserk: +10 Strength)', { floor: 2 }, { alt: true }),
+  adaptStar: S('STARRED_ADAPTIVE_BELT', '+10 Strength, +15 Health, +10 Defense и бонус класса (Berserk: +10 Strength)', { floor: 2 }, { alt: true }),
+  soul: S('SOULWEAVER_GLOVES', '+10 Strength, +10% Crit Damage', { floor: 6 }, { alt: true }),
+};
 const DMG_SLOTS = {
   necklace: [
+    DUNG.bone, DUNG.boneStar,
     S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
     RIFT_NECK,
   ],
   cloak: [
+    DUNG.sa,
     S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW),
+    DUNG.saStar,
     S('DESTRUCTION_CLOAK', '+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду', { slayer: 'blaze', lvl: 5 }),
     S('ANNIHILATION_CLOAK', '+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду', { slayer: 'blaze', lvl: 7 }),
   ],
   belt: [
+    DUNG.adapt,
     S('MOLTEN_BELT', MOLTEN_WHY, C22, MOLTEN_HOW),
+    DUNG.adaptStar,
     S('THE_PRIMORDIAL', '+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз', { slayer: 'spider', lvl: 8 }),
   ],
   gloves: [
     S('MOLTEN_BRACELET', MOLTEN_WHY, C22, MOLTEN_HOW),
+    DUNG.soul,
     S('GAUNTLET_OF_CONTAGION', '+15 Strength, +20 Health, +10 Defense; убитый моб взрывается и задевает соседей', C22, { how: 'коллекция Mycelium X' }),
     S('SHRIVELED_BRACELET', '+10 Strength, +15% Crit Damage', { slayer: 'spider', lvl: 7 }),
-    S('MANTICORE_CLAW', '+20 Strength, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца', null),
+    S('MANTICORE_CLAW', '+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца', null),
   ],
 };
 const SURV_SLOTS = {
   necklace: [
     S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW),
+    DUNG.bone, DUNG.boneStar,
     S('TERA_SHELL_NECKLACE', '+80 Health, +30 Defense, +20 Intelligence; с ним не ловятся Trophy Fish', C22),
     RIFT_NECK,
   ],
@@ -80,6 +98,7 @@ const SURV_SLOTS = {
   belt: [
     S('DOJO_BLACK_BELT', '+35 Health, +25 Defense, −6% получаемого урона', null, { how: 'Dojo на Crimson Isle: 7 000 очков всех испытаний' }),
     S('MOLTEN_BELT', MOLTEN_WHY, C22, MOLTEN_HOW),
+    DUNG.adaptStar,
     S('IMPLOSION_BELT', '+70 Defense, +25% урона от взрывов', C22, { how: 'коллекция Sulphur IX' }),
   ],
   gloves: [
@@ -260,7 +279,7 @@ export const EQUIP = {
     roles: {
       dmg: { label: 'Лук / ближний бой', why: 'Strength и Crit Damage: Terminator и другие луки', reforge: RF.dmg, slots: {
         necklace: [S('ENDER_NECKLACE', ENDER_WHY, C12), S('MOLTEN_NECKLACE', MOLTEN_WHY, C22, MOLTEN_HOW), RIFT_NECK],
-        cloak: [S('ENDER_CLOAK', ENDER_WHY, C12), S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW), DRAGONFADE, ...DMG_SLOTS.cloak.slice(1)],
+        cloak: [S('ENDER_CLOAK', ENDER_WHY, C12), S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW), DRAGONFADE, ...DMG_SLOTS.cloak.slice(2)],
         belt: [S('ENDER_BELT', ENDER_WHY, C12), ...DMG_SLOTS.belt],
         gloves: [S('ENDER_GAUNTLET', ENDER_WHY, C12), ...DMG_SLOTS.gloves],
       } },
@@ -309,31 +328,23 @@ export const EQUIP = {
     },
   },
   slayers: {
-    mix: 'Molten и вещи за уровни слееров можно смешивать: у каждой свои Strength и Crit Damage.',
+    mix: 'Части разных наборов можно смешивать: у Molten бонус набора работает только в Kuudra, а данжевые вещи вне данжей дают свои базовые статы.',
     title: 'Equipment для слееров',
-    note: 'Начало — дешёвый Molten. Потом вещи за уровни слееров: они дают Strength и Crit Damage.',
-    reforge: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength; на Belt — Bloodshot (Shriveled Cornea)' },
-    enchant: { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' },
+    note: 'Лучшие вещи для урона — за уровни слееров: Shriveled Bracelet и The Primordial (Tarantula), Destruction и Annihilation Cloak (Inferno). Пока их нет, годятся Molten из Kuudra или данжевые вещи.',
+    enchant: CAYENNE,
     roles: {
-      dmg: { ...ROLE.dmg, reforge: { ...RF.dmg, why: 'Strength; на Belt — Bloodshot (Shriveled Cornea)' } },
+      dmg: { ...ROLE.dmg, reforge: { ...RF.dmg, why: 'Strength; на Belt — Bloodshot (Shriveled Cornea)' }, slots: {
+        ...DMG_SLOTS,
+        // Против босса слеера бьют одну цель: Gauntlet of Contagion (взрыв по соседям) тут не нужен
+        gloves: [
+          S('MOLTEN_BRACELET', MOLTEN_WHY, C22, MOLTEN_HOW),
+          DUNG.soul,
+          S('SHRIVELED_BRACELET', '+10 Strength, +15% Crit Damage; +5 Magic Find на Tarantula и Arachne', { slayer: 'spider', lvl: 7 }),
+          S('DEMONLORD_GAUNTLET', '+25% Crit Damage, +40 Health, +20 Defense, +20 True Defense, ×1,15 урона по Infernal-мобам', { slayer: 'blaze', lvl: 4 }, { boss: 'blaze' }),
+          S('MANTICORE_CLAW', '+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца', null),
+        ],
+      } },
       surv: { ...ROLE.surv, reforge: RF.surv, slots: SURV_SLOTS },
-    },
-    slots: {
-      necklace: [S('MOLTEN_NECKLACE', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW)],
-      cloak: [
-        S('MOLTEN_CLOAK', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
-        S('DESTRUCTION_CLOAK', '+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду', { slayer: 'blaze', lvl: 5 }),
-        S('ANNIHILATION_CLOAK', '+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду', { slayer: 'blaze', lvl: 7 }),
-      ],
-      belt: [
-        S('MOLTEN_BELT', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
-        S('THE_PRIMORDIAL', '+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз', { slayer: 'spider', lvl: 8 }),
-      ],
-      gloves: [
-        S('MOLTEN_BRACELET', '+20 Strength, +30 Health, +20 Defense', { skill: 'combat', lvl: 22 }, MOLTEN_HOW),
-        S('DEMONLORD_GAUNTLET', '+25% Crit Damage, +40 Health, +20 True Defense, ×1,15 урона по Infernal-мобам', { slayer: 'blaze', lvl: 4 }, { boss: 'blaze' }),
-        S('SHRIVELED_BRACELET', '+10 Strength, +15% Crit Damage', { slayer: 'spider', lvl: 7 }),
-      ],
     },
   },
   dungeons: {
@@ -504,7 +515,7 @@ export function equipPlan(ctx, key, opts = {}) {
     // Следующая ступень: самая сильная из тех, что уже можно надеть и по карману (пустой слот у Fishing 36 —
     // сразу Thunderbolt, а не Angler); если такой нет — ближайшая выше, к ней и копить
     const cost = r => (market ? ctx.price(r.id) : 0);
-    const above = rows.slice(bestI + 1).filter(r => !r.event);
+    const above = rows.slice(bestI + 1).filter(r => !r.event && !r.alt);
     const ready = above.filter(r => r.req.ok && (!cost(r) || cost(r) <= liquid * 0.3));
     const next = ready[ready.length - 1] || above[0] || null;
     let recipe = null, price = 0, craftCost = null;
@@ -596,7 +607,7 @@ function equipSectionOne(ctx, key, opts = {}) {
           return out;
         }),
       } : null,
-      ladder: s.rows.filter(x => !x.event || x.has).map(x => ({
+      ladder: s.rows.filter(x => (!x.event && !x.alt) || x.has).map(x => ({
         id: x.id, name: nm(ctx, x.id), state: s.best?.id === x.id ? 'have' : s.next?.id === x.id ? 'next' : x.i < (s.best?.i ?? -1) ? 'past' : 'ahead',
         why: x.why, req: x.req.text || null, reqOk: x.req.ok, zone: x.zone || null, ...madeOf(ctx, x, s.rows),
       })),
