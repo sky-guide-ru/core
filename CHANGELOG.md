@@ -4,6 +4,10 @@
 
 ## Не выпущено
 
+## 0.2.115
+
+- Гайд Trophy Fish по «Шаблону гайда v1» (`trophy-view.js`): «в цифрах» с кольцом и `level.hint`, Odger, личный план, Trophy Fish Chance, 18 видов, места и механика плитками, питомцы `petsBlock`. Советы: новые виды кроме двух быстрых — одним шагом, Hellfire Rod только по карману и с Fishing 35+, шаг Hot Bait, Equipment показывает надетые вещи пути Fishing и помечает Fisherman «по желанию».
+
 ## 0.2.114
 
 - Гайд Trophy Fish: шаг Equipment не советует Fisherman в слот, где уже есть вещь пути Fishing (`keepFrom` у набора в `EQUIP`). Radiant Fisher — только при Diamond Essence на следующий уровень, с верной ценой остатка до X и пояснением, что это перк рыбалки.
