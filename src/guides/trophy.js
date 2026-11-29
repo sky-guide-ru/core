@@ -9,6 +9,7 @@ import { equipSection, equipNextStep } from './equipment.js';
 import { isEn } from '../../i18n/lang.js';
 
 const PIECES = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+const PERK_COST_STEP = 200; // уровень N перков Essence Shop стоит 200·N эссенции (вики, Essence Shops/Diamond)
 const pct = (p, d = 1) => tx`${String(+(p * 100).toFixed(p < 0.01 ? 2 : d)).replace('.', ',')}%`;
 const fishId = (key, tier = 'bronze') => tx`${key.toUpperCase()}_${tier.toUpperCase()}`;
 
@@ -188,7 +189,10 @@ export default {
     if (silverLeft.length) next.push({ title: tx`Adept: серебро ещё у ${silverLeft.length} ${silverLeft.length === 1 ? 'вида' : 'видов'}`, why: tx`Быстрее всего: ${silverLeft.slice(0, 4).map(s => tx`${s.name} (${s.spot})`).join(', ')}. Награда открывает Lord Jawbus.`, priority: 80 });
     if (tfc.rod && tfc.rod !== 'HELLFIRE_ROD' && lvl >= 35) next.push({ title: 'Hellfire Rod: +25 Trophy Fish Chance вместо +20', why: 'Каждый +1 к стату — это +1% ко всем видам сразу (кроме Golden Fish).', priority: 60, item: 'HELLFIRE_ROD' });
     if (tfc.charm < 5) next.push({ title: tx`Charm ${tfc.charm ? tx`${tfc.charm} → V` : 'V'} на лавовую удочку`, why: 'Charm поднимает шанс серебра, золота и алмаза на 2% за уровень (Charm V: алмаз 0,2% → 0,22%). Книги на Bazaar; Charm VI — из Chain of the End Times.', priority: 55 });
-    if (tfc.radiant < 10 && fish.some(x => !x.tiers.diamond)) next.push({ title: tx`Radiant Fisher ${tfc.radiant ? tx`${tfc.radiant} → X` : 'X'} у Gemma (Crystal Nucleus)`, why: tx`Перк за Diamond Essence: +2% к шансу алмазного трофея за уровень, на X это +20%. Весь путь до X стоит 11 000 Diamond Essence.${tfc.midas < 10 ? ' Для золота так же работает Midas Lure у Marigold в Royal Mines (Gold Essence).' : ''}`, priority: 45, item: 'ESSENCE_DIAMOND' });
+    // Radiant Fisher — перк рыбалки, но продаётся за Diamond Essence у Gemma в Crystal Hollows: советуем, только когда эссенции хватает на следующий уровень
+    const diamondEss = Number(m.essence?.DIAMOND || 0), radNext = PERK_COST_STEP * (tfc.radiant + 1);
+    const radLeft = PERK_COST_STEP * (55 - (tfc.radiant * (tfc.radiant + 1)) / 2);
+    if (tfc.radiant < 10 && diamondEss >= radNext && fish.some(x => !x.tiers.diamond)) next.push({ title: tx`Radiant Fisher ${tfc.radiant} → ${tfc.radiant + 1}: перк для Trophy Fish`, why: tx`Продаётся у Gemma в Crystal Nucleus (Crystal Hollows), но работает на рыбалке: +2% к шансу алмазного трофея за уровень, до +20% на X. Следующий уровень стоит ${fmtNum(radNext)} Diamond Essence, у тебя ${fmtNum(diamondEss)}; до X нужно ещё ${fmtNum(radLeft)}.`, priority: 45, item: 'ESSENCE_DIAMOND' });
     if (!slugPet && fish.find(x => x.key === 'slugfish' && !x.tiers.diamond)) next.push({ title: 'Питомец Slug ускоряет Slugfish вдвое', why: 'С ним Slugfish ловится уже через 10 секунд после заброса, а не через 20.', priority: 40 });
     next.sort((a, b) => b.priority - a.priority);
 

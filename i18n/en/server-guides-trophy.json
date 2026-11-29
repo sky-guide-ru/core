@@ -95,5 +95,7 @@
  "Цифры — по fandom-вики (Odger) и SkyHanni, они совпадают.{0} Magmafish (и Silver/Gold/Diamond Magmafish) идут на звёзды Hunter Armor, Hot Bait и Corrupted Bait.": "Numbers from the fandom wiki (Odger) and SkyHanni, they match.{0} Magmafish (and Silver/Gold/Diamond Magmafish) go to Hunter Armor stars, Hot Bait and Corrupted Bait.",
  " Цена Magmafish сейчас: {0} за штуку.": " Magmafish price now: {0} each.",
  "{0} · поймано {1} · Trophy Fish Chance ~{2}": "{0} · caught {1} · Trophy Fish Chance ~{2}",
- "Питомцы для Trophy Fish": "Pets for Trophy Fish"
+ "Питомцы для Trophy Fish": "Pets for Trophy Fish",
+ "Radiant Fisher {0} → {1}: перк для Trophy Fish": "Radiant Fisher {0} → {1}: a Trophy Fish perk",
+ "Продаётся у Gemma в Crystal Nucleus (Crystal Hollows), но работает на рыбалке: +2% к шансу алмазного трофея за уровень, до +20% на X. Следующий уровень стоит {0} Diamond Essence, у тебя {1}; до X нужно ещё {2}.": "Sold by Gemma in the Crystal Nucleus (Crystal Hollows), but it works for fishing: +2% Diamond trophy chance per level, up to +20% at X. The next level costs {0} Diamond Essence, you have {1}; {2} more to reach X."
 }

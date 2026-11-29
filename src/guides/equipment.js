@@ -263,6 +263,8 @@ export const EQUIP = {
     title: 'Equipment для Trophy Fish',
     note: 'Fisherman-набор — за коллекции рыбы. Каждая часть даёт +1% Trophy Fish Chance; по Fishing Speed он слабее Gillsplash, так что надевай его только для Trophy Fish.',
     mix: 'Набора с бонусом нет: каждая часть Fisherman даёт свой +1% Trophy Fish Chance, носить можно и часть.',
+    // Fisherman — не ступень выше, а замена на время Trophy Fish: если в слоте уже есть вещь для Fishing, шагом плана не советуем
+    keepFrom: 'fishing',
     reforge: { name: 'Snowy', stone: 'TERRY_SNOWGLOBE', why: 'Fishing Speed и Sea Creature Chance' },
     slots: {
       necklace: [S('PRISMARINE_NECKLACE', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Prismarine Shard VII' })],
@@ -629,7 +631,10 @@ export function equipNextStep(ctx, key, priority = 40, opts = {}) {
   const T = role ? tx`${P.def.title} · ${EQUIP[key].roles[role].label}` : P.def.title;
   // Без цены (Forge, NPC за Copper) — после вещей с известной ценой: их стоимость не видна
   const key2 = s => (P.market ? s.price || s.craftCost || Infinity : 0);
-  const cand = P.slots.filter(s => s.affordable).sort((a, b) => key2(a) - key2(b));
+  // Слот уже занят вещью соседнего пути (Backwater/Finwave/Magma Lord для Trophy Fish) — менять её ради +1% не советуем
+  const keep = P.def.keepFrom && EQUIP[P.def.keepFrom]?.slots;
+  const busy = s => !s.best && !!keep && (keep[s.key] || []).some(st => itemsOf(ctx, st.id).length);
+  const cand = P.slots.filter(s => s.affordable && !busy(s)).sort((a, b) => key2(a) - key2(b));
   const s = cand[0];
   if (s) {
     const name = nm(ctx, s.next.id);
