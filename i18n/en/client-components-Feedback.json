@@ -37,5 +37,6 @@
  "Владелец сайта проверит его и уберёт ник из рейтинга. ": "The site owner will check it and remove the name from the leaderboard. ",
  "Владелец сайта его увидит и поправит. ": "The site owner will see it and fix it. ",
  "Какой ник убрать": "Which name to remove",
- "Комментарий (необязательно)": "Comment (optional)"
+ "Комментарий (необязательно)": "Comment (optional)",
+ "{0} Прикрепить скриншот{1}": "{0} Attach a screenshot{1}"
 }

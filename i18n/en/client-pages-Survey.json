@@ -20,5 +20,7 @@
  "Итоги": "Results",
  "Темы опроса": "Survey topics",
  "Спасибо! Ответы сохранены, поменять их можно в любой момент.": "Thanks! Answers are saved, you can change them any time.",
- "Прошли опрос (10+ ответов): {0} из {1}{2} · начали: {3} · {4} (откроется в Excel и Google Таблицах)": "Finished the survey (10+ answers): {0} of {1}{2} · started: {3} · {4} (opens in Excel and Google Sheets)"
+ "Прошли опрос (10+ ответов): {0} из {1}{2} · начали: {3} · {4} (откроется в Excel и Google Таблицах)": "Finished the survey (10+ answers): {0} of {1}{2} · started: {3} · {4} (opens in Excel and Google Sheets)",
+ "Каким быть советчику?": "What should the advisor be like?",
+ "Итоги опроса": "Survey results"
 }
