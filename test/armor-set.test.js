@@ -74,3 +74,19 @@ test('бонус сета: счётчики не надетого сета не 
   assert.equal(b.kind, 'Tiered Bonus');
   assert.equal(b.textEn, 'Some text here.');
 });
+
+test('кусок у NPC: аукцион без лотов не «дешевле всего», виден остров NPC', () => {
+  const lore = slot => ['§7Defense: §a+20', '', `§f§lCOMMON ${slot}`];
+  const its = new Map(Object.entries({
+    ANGLER_HELMET: { id: 'ANGLER_HELMET', name: 'Angler Helmet', type: 'HELMET', lore: lore('HELMET'), recipes: [] },
+    ANGLER_BOOTS: { id: 'ANGLER_BOOTS', name: 'Angler Boots', type: 'BOOTS', lore: lore('BOOTS'), recipes: [] },
+    FISH_MERCHANT_NPC: { id: 'FISH_MERCHANT_NPC', name: 'Fishing Merchant', island: 'hub', x: 1, y: 2, z: 3, lore: [], recipes: [
+      { type: 'npc_shop', result: 'ANGLER_HELMET', cost: ['SKYBLOCK_COIN:100'] }, { type: 'npc_shop', result: 'ANGLER_BOOTS', cost: ['SKYBLOCK_COIN:100'] }] },
+  }));
+  const buyNoLots = id => (/^ANGLER/.test(id) ? { price: 23, market: 'ah', noLots: true, sold7: 5 } : null);
+  const constants = { islands: { islands: { hub: 'Hub' }, warps: [{ name: 'hub', mode: 'hub', x: 0, z: 0 }] } };
+  const s = buildObtainGuide('ANGLER_HELMET', { items: its, constants, buy: buyNoLots }).set;
+  assert.equal(s.pieces[0].how.kind, 'npc');
+  assert.equal(s.pieces[0].price, 100);
+  assert.match(s.pieces[0].how.where || '', /Hub/);
+});
