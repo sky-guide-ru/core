@@ -74,8 +74,14 @@ export function createKeyed({ fetcher = getJson, usage = null, clock = () => Dat
     return promise;
   }
 
+  /** Новый ключ: пауза после 429 была у старого ключа — снимаем её (и из файла) */
+  function resetPause() {
+    pause = null;
+    if (pauseFile) { try { fs.rmSync(pauseFile, { force: true }); } catch { /* не критично */ } }
+  }
+
   return {
-    call, recent, paused,
+    call, recent, paused, resetPause,
     setOwner(...ids) { own.clear(); for (const x of ids) if (x) own.add(String(x).replace(/-/g, '').toLowerCase()); },
     inflight: () => inflight.size,
   };
@@ -87,6 +93,28 @@ export const keyedCallsRecent = (windowMs, now) => gate.recent(windowMs, now);
 /** Пауза после 429: { until, daily, cause } или null */
 export const keyedPause = () => gate.paused();
 export const setKeyOwner = (...ids) => gate.setOwner(...ids);
+/** Снять паузу 429 — после замены ключа */
+export const resetKeyedPause = () => gate.resetPause();
+
+/**
+ * Проверить ключ, ещё не поставленный на сайт: один лёгкий запрос /counts с этим ключом.
+ * → { ok, status, cause?, limit?, remaining?, resetSec? }. 429 — ключ рабочий, просто упёрся в лимит.
+ * Ответ не попадает в учёт API (sbNoTrack), чтобы неверный ключ не пометил рабочий как сломанный.
+ */
+export async function checkKey(key, { fetcher = globalThis.fetch, timeout = 10_000 } = {}) {
+  let res;
+  try {
+    res = await fetcher(`${BASE}/counts`, { headers: { 'API-Key': String(key || '').trim(), 'User-Agent': config.userAgent }, signal: AbortSignal.timeout(timeout), sbNoTrack: true });
+  } catch (e) {
+    return { ok: false, status: 0, cause: e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'Hypixel не ответил за 10 секунд' : 'Нет связи с Hypixel' };
+  }
+  const n = k => { const v = res.headers?.get?.(k); return v == null || v === '' ? null : Number(v); };
+  const limits = { limit: n('ratelimit-limit'), remaining: n('ratelimit-remaining'), resetSec: n('ratelimit-reset') };
+  if (res.ok || res.status === 429) return { ok: true, status: res.status, ...limits };
+  let cause = null;
+  try { cause = (await res.json())?.cause || null; } catch { /* не JSON */ }
+  return { ok: false, status: res.status, cause: cause || `HTTP ${res.status}` };
+}
 const keyed = path => gate.call(path);
 
 export async function resolveUuid(name) {
