@@ -340,6 +340,8 @@ export async function parseMember(profile, uuid, extra = {}) {
     nodes: hotmNodes,
     potm: hotmNodes.core_of_the_mountain ?? hotmNodes.special_0 ?? 0,
     tokensSpent: st.tokens_spent?.mountain ?? null,
+    // Лишний Token of the Mountain, выданный Hypixel задним числом (флаг retroactive_tier2_token): в игре 25 токенов при HotM 10 и Core 10
+    tokenBonus: mc.retroactive_tier2_token ? 1 : 0,
     ability: st.selected_ability?.mining || mc.selected_pickaxe_ability || null,
     crystals: Object.fromEntries(Object.entries(mc.crystals || {}).map(([k, v]) => [k.replace(/_crystal$/, ''), { state: v.state || null, found: v.total_found || 0, placed: v.total_placed || 0 }])),
     kingQuests: g(mc, 'biomes.goblin.king_quests_completed', 0),

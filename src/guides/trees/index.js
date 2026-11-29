@@ -258,12 +258,22 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
   const fit = (ids, n) => { const r = []; for (const id of ids) { if (!NO_TOKEN.has(id)) { if (n <= 0) break; n--; } r.push(id); } return r; };
   if (free == null) take = buyNow.slice(0, 4);
   else if (free > 0) take = fit(buyNow, free);
+  // мостик в конце без перка за ним — пустая трата токена
+  while (take.length && bridgeOf([take[take.length - 1]]).length && !b.perks.includes(take[take.length - 1])) take.pop();
+  const spareTok = free == null ? 0 : Math.max(0, free - take.filter(id => !NO_TOKEN.has(id)).length);
+  // на лишний токен — перк «по желанию», который стоит прямо рядом со взятыми
+  const spareFor = [];
+  for (const id of b.optional || []) {
+    if (spareFor.length >= spareTok || !by[id] || by[id].state === 'locked' || owned.includes(id) || take.includes(id)) continue;
+    const path = purchaseOrder(tree, [id], owned.concat(take, spareFor));
+    if (path.length === 1) spareFor.push(id);
+  }
   // Больше 6 токенов разом — стена перков: делим на шаги по ~6 в порядке покупки (мостик не отрываем от перка за ним)
   for (let i = 0, part = 0; i < take.length; part++) {
     let j = Math.min(take.length, i + 6);
     while (j < take.length && bridgeOf([take[j - 1]]).length) j++;
     const add = take.slice(i, j);
-    steps.push({ kind: 'take', add, bridge: bridgeOf(add), free: part ? null : free, part });
+    steps.push({ kind: 'take', add, bridge: bridgeOf(add), free: part ? null : free, part, spare: part ? 0 : spareTok, spareFor: part ? [] : spareFor });
     i = j;
   }
   if (free != null && buyNow.length > take.length) {
@@ -371,7 +381,7 @@ export function hotmTreeSection(m, ctx = {}) {
   const core = Number(nodes.core_of_the_mountain ?? nodes.special_0 ?? mi.potm ?? 0);
   const tree = buildTree('hotm', nodes, { level, potm: core, layout: ctx.adv?.opts?.constants?.hotmlayout?.hotm });
   const avail = { MITHRIL: mi.powder?.mithrilAvail || 0, GEMSTONE: mi.powder?.gemstoneAvail || 0, GLACITE: mi.powder?.glaciteAvail || 0 };
-  const total = hotmTokens(level, core);
+  const total = hotmTokens(level, core) + (mi.tokenBonus || 0);
   const spent = mi.tokensSpent ?? null;
   const free = spent != null ? Math.max(0, total - spent) : null;
   const builds = buildsFor('hotm', tree, { free: free ?? 0, avail });

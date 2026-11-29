@@ -248,3 +248,19 @@ test('HotM и HotF на любом уровне: «взять» + мостики
     for (const b of s.builds) assert.ok(cnt(b) <= s.tokens.free, `HotF ${i + 1} ${b.id}: ${cnt(b)} > ${s.tokens.free}`);
   });
 });
+
+test('HotM: лишний токен Hypixel (retroactive_tier2_token) — 25 токенов на HotM 10', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+  assert.deepEqual(s.tokens, { total: 25, spent: 0, free: 25 });
+  const g = s.builds.find(b => b.id === 'glacite');
+  assert.ok(g.steps.filter(x => x.kind === 'take').flatMap(x => x.add).length <= 25);
+});
+
+test('HotM: токен не тратится на мостик, за которым не хватает токена на сам перк', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+  const g = s.builds.find(b => b.id === 'glacite');
+  const takes = g.steps.filter(x => x.kind === 'take');
+  const last = takes.at(-1).add.at(-1);
+  assert.ok(g.perks.includes(last), `последний шаг не мостик: ${last}`);
+  assert.equal(takes[0].spare, 25 - takes.flatMap(x => x.add).length);
+});
