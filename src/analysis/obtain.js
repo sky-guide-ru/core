@@ -23,6 +23,7 @@ import { darkAuctionOf } from './dark-auction.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent } from '../lib/npc-fixes.js';
+import { buildArmorSet } from './armor-set.js';
 
 // «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
 // редкость питомца по номеру после «;» в ID NEU (BEE;3 → Epic)
@@ -666,7 +667,9 @@ export function buildObtainGuide(id, ctx) {
 
   // «~594 тыс..» — сокращение суммы уже кончается точкой
   for (const m of methods) for (const st of m.steps || []) if (typeof st.text === 'string') st.text = st.text.replace(/(тыс|млн|млрд|трлн)\.\./g, '$1.');
-  return { id, name, wiki: wikiLinks(it, name), methods, cheapest: cheapest ? { kind: cheapest.kind, title: cheapest.title, total: cheapest.total } : null };
+  // кусок брони: весь сет — остальные куски, цены, что нужно надеть, крафт каждого (analysis/armor-set.js)
+  const set = ctx.noSet ? null : buildArmorSet(id, ctx, pid => (pid === id ? { methods } : buildObtainGuide(pid, { ...ctx, noSet: true })), idx);
+  return { id, name, wiki: wikiLinks(it, name), methods, cheapest: cheapest ? { kind: cheapest.kind, title: cheapest.title, total: cheapest.total } : null, ...(set ? { set } : {}) };
 }
 
 /** Две цены способа «купить на рынке» для строки способа: купить, продать и откуда цена продажи */

@@ -448,5 +448,8 @@
  "«Без дела лежит» в [плане](roadmap) не предлагает продать Summoning Ring, Power Orb, топоры и другое снаряжение.": "“Lying idle” in the [plan](roadmap) no longer offers to sell the Summoning Ring, Power Orbs, axes and other gear.",
  "Улучшение брони Kuudra появляется после прохождения тира Kuudra, а до этого план ведёт к репутации.": "The Kuudra armor upgrade shows up once that Kuudra tier is cleared; until then the plan points to reputation.",
  "Вместо покупок не по карману, вроде Divan's Drill за 2 млрд, план советует ближайший доступный тир.": "Instead of purchases out of reach, like Divan's Drill for 2B, the plan suggests the nearest affordable tier.",
- "Кинжалы для Inferno Demonlord план не предлагает купить, если по победам видно, что они уже есть.": "The plan no longer offers to buy Inferno Demonlord daggers when your kills show you already have them."
+ "Кинжалы для Inferno Demonlord план не предлагает купить, если по победам видно, что они уже есть.": "The plan no longer offers to buy Inferno Demonlord daggers when your kills show you already have them.",
+ "Весь сет брони в карточке": "Full armor set in the item card",
+ "Карточка шлема, нагрудника, поножей или ботинок показывает весь сет: что уже есть, цену куска и сумму.": "The card of a helmet, chestplate, leggings or boots shows the whole set: what you have, piece prices and total.",
+ "В блоке «Весь сет» — Full Set Bonus, что нужно, чтобы надеть, и крафт каждого куска с ценами.": "The Full set block lists the Full Set Bonus, what you need to wear it, and each piece's craft with prices."
 }
