@@ -20,5 +20,14 @@
  " Выгоднее всего сейчас {0}: ~{1} с трупа Umber или Tungsten.": " Best value right now: {0}, ~{1} per Umber or Tungsten corpse.",
  "Очков": "XP",
  "≈ трупов Umber/Tungsten": "≈ Umber/Tungsten corpses",
- "Монет с трупа": "Coins per corpse"
+ "Монет с трупа": "Coins per corpse",
+ "Grandpa Wolf сидит в пещере в Glacite Tunnels (-56 125 332): после первого разговора меню открывается командой /corpsemilestones. Старые трупы засчитаны, награду забирают сами. Organ Donor звенит рядом с неоткрытым трупом и даёт Cold Resistance.": "Grandpa Wolf sits in his cave in the Glacite Tunnels (-56 125 332): after the first talk the menu opens with /corpsemilestones. Older corpses count, and you claim the rewards yourself. Organ Donor chimes near an unopened corpse and gives Cold Resistance.",
+ "В шахте 2–4 трупа, в шахте Fairy — один Vanguard. Лишний труп: перк Dead Man’s Chest и вехи II и V; лишний предмет: Gifts from the Departed и вехи III и VI.": "A shaft has 2–4 corpses; a Fairy shaft has a single Vanguard. Extra corpse: the Dead Man’s Chest perk and milestones II and V; extra item: Gifts from the Departed and milestones III and VI.",
+ "Входов в Mineshaft": "Mineshaft entries",
+ "Трупов залутано": "Corpses looted",
+ "залутано": "looted",
+ "шахта Fairy": "Fairy shaft",
+ "Очки с трупа: Lapis 500, Umber и Tungsten 2 500, Vanguard 25 000; полная шкала — предмет гарантирован. Цель выбирают в /corpsemilestones → RNG Meter. Гем-кристаллы держи в инвентаре: пока они у тебя, они не выпадают, и у ключей, Plate и Caged Wisp шанс выше.": "Points per corpse: Lapis 500, Umber and Tungsten 2,500, Vanguard 25,000; a full meter guarantees the item. Pick the target in /corpsemilestones → RNG Meter. Keep gem crystals in your inventory: while you hold them they don't drop, so keys, Plates and the Caged Wisp get a higher chance.",
+ "{0}/труп": "{0}/corpse",
+ "≈ трупов": "≈ corpses"
 }

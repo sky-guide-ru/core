@@ -1,6 +1,6 @@
 # Шаблон гайда v1
 
-Как выглядит и собирается гайд в новом стиле (первый — Fishing, core 0.2.112). Цель: вместо стен текста и таблиц —
+Как выглядит и собирается гайд в новом стиле (первый — Fishing, core 0.2.112; Mining — `mining-view.js`). Цель: вместо стен текста и таблиц —
 карточки «что есть у игрока → что улучшить → на что сменить», с иконками, статусами и короткими пояснениями.
 
 ## Как устроено
@@ -38,6 +38,13 @@
 | `market` | Что продаётся сейчас | `items[{id,price,d1,d7,perDay,turnover,note}]`, `top[]` |
 | `methods` | Способы заработка | `items[{title,coinsPerHour,reqs}]`, `ways[]` |
 | `collections` | Коллекции с тиром | `items[{id,tier,max,next{need,left,progress,unlocks}}]` |
+| `tiles` | Любые карточки: места, кристаллы, NPC, типы трупов, «что выгоднее» | `items[{key,icon\|skin,name,sub,chip{text,tone},state:done\|next\|warn\|off,value,bar,facts[[k,v]],text,hint,items[]}]`, `head[{label,value,tone}]`, `size: sm\|lg`, `show` (сколько видно до «Показать все») |
+| `milestones` | Вехи с наградами (Commission, Frozen Corpse) | `items[{key,name,state:got\|claim\|next\|later,item,reward,extra,need[{label,have,need}]}]` |
+
+Общее для всех блоков: `view.note` — короткое пояснение над блоком вместо длинного `note` секции (полный `note` остаётся для SEO).
+`stats` и `path` годятся не только для скилла: `label` (подпись кольца/шкалы), `facts[[k,v]]` под кольцом, `rods[{label,id,name,none}]` — главные вещи;
+у шагов пути `short` — заголовок карточки, этап с `from === to` рисуется без полосы. Чек-лист секции → плитки: `checklistTiles(items)` из `gathering-util.js`.
+Питомцы по задачам для любого гайда: `petsBlock(ctx, sec, items, types, ladder, { goals, tip })` из `fishing-view.js` (пример — `MINING_PET_GOALS` в `mining-view.js`).
 
 Головы мобов: `mobHeads(bestiary)` из `fishing-view.js` (NEU `constants/bestiary.json` → `skin`), в web — `ItemIcon item={{skin}}`.
 

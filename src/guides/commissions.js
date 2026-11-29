@@ -5,10 +5,11 @@
 // Прогресс игрока — только по выбранному профилю: веха — objectives.tutorial «commission_milestone_reward_mining_xp_tier_N»
 // (ставится, когда награда забрана). Число заданий — mining_core.commissions_completed, если API его отдаёт.
 // Достижение Hard Working Miner из /player общее на аккаунт (все профили, и удалённые тоже) — его не берём, чтобы не смешивать профили.
-import { fmt, short, plural, hasItem, cell } from './gathering-util.js';
+import { fmt, short, plural, hasItem, cell, checklistTiles } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const AREA_ICON = { mines: 'MITHRIL_ORE', hollows: 'ROUGH_AMBER_GEM', glacite: 'GLACITE' };
 
 /** Вехи: сколько заданий нужно, что дают. Mining XP за вехи не умножается бустами. */
 export const COMMISSION_MILESTONES = [
@@ -130,6 +131,16 @@ export function commissionGuide(m, ctx) {
     note: parts.join(' '),
     columns: ['Веха', 'Заданий', 'Награда', 'Mining XP'],
     current: st.next ? st.next.n - 1 : undefined,
+    view: {
+      type: 'milestones',
+      note: tx`Награду за веху забирают сами: меню заданий у King, Emissary или Royal Pigeon → Commission Milestones. Слотов заданий ${st.slots} из 4: третий за веху III, четвёртый за Core of the Mountain 3. Mining XP за вехи не умножается бустами.${done == null ? ' Точное число заданий Hypixel не отдаёт: его видно в игре, в том же меню.' : ''}`,
+      items: COMMISSION_MILESTONES.map(x => ({
+        key: x.roman, name: x.roman, item: x.item || null, reward: x.reward,
+        state: x.n <= st.claimed ? 'got' : x.n <= st.reached ? 'claim' : st.next?.n === x.n ? 'next' : 'later',
+        need: [{ label: 'заданий', have: done, need: x.need }],
+        extra: tx`${short(x.xp)} Mining XP · ${x.sbxp} SB XP`,
+      })),
+    },
     rows: COMMISSION_MILESTONES.map(x => {
       const got = x.n <= st.claimed, ready = !got && x.n <= st.reached, isNext = st.next?.n === x.n;
       const need = isNext && done != null ? cell(tx`${fmt(Math.min(done, x.need))}/${fmt(x.need)}`, { tone: 'warn' }) : cell(fmt(x.need), got ? { tone: 'good' } : ready ? { tone: 'warn' } : {});
@@ -147,6 +158,20 @@ export function commissionGuide(m, ctx) {
     kind: 'table', title: 'Commissions: где брать и что дают',
     note: tx`За каждое из первых ${DAILY_COUNT} заданий дня (на любом острове) ещё +${fmt(DAILY_BONUS)} опыта HotM, а на HotM 10 вместо него Powder острова. Перк Daily Grind даёт за первое задание дня на каждом острове +500 Powder за уровень HotM. Сброс в полночь по времени Hypixel (ET).${toHotm ? tx` До HotM ${lvl + 1}: ${fmt(toHotm.need)} опыта — ≈${fmt(toHotm.count)} ${plural(toHotm.count, 'задание', 'задания', 'заданий')} в ${toHotm.area}, или ≈${fmt(toHotm.days)} ${plural(toHotm.days, 'день', 'дня', 'дней')}, если делать только первые ${DAILY_COUNT} за день.` : ''}`,
     columns: ['Остров', 'Где брать', 'Опыт HotM', 'Powder', 'Быстрые задания'],
+    view: {
+      type: 'tiles', size: 'lg',
+      note: tx`Сброс в полночь по времени Hypixel (ET). На HotM 10 вместо бонуса за первые ${DAILY_COUNT} задания — Powder острова. Daily Grind: +500 Powder за уровень HotM за первое задание дня на каждом острове.${toHotm ? tx` Только по ${DAILY_COUNT} задания в день — ≈${fmt(toHotm.days)} ${plural(toHotm.days, 'день', 'дня', 'дней')} до HotM ${lvl + 1}.` : ''}`,
+      head: toHotm ? [{ label: tx`До HotM ${lvl + 1}`, value: tx`≈${fmt(toHotm.count)} ${plural(toHotm.count, 'задание', 'задания', 'заданий')}`, tone: 'warn' }, { label: 'Первые 4 за день', value: tx`+${fmt(DAILY_BONUS)} опыта HotM` }] : null,
+      items: COMMISSION_AREAS.map(a => {
+        const mine = a.k === (lvl >= 7 ? 'glacite' : lvl >= 3 ? 'hollows' : 'mines');
+        return {
+          key: a.k, icon: AREA_ICON[a.k], name: a.name, state: mine ? 'next' : '',
+          chip: mine ? { text: 'тебе сюда', tone: 'warn' } : null,
+          facts: [['Опыт HotM', a.hotmText], [tx`${a.powder} Powder`, tx`${fmt(a.pw[0])} · на HotM 10 — ${fmt(a.pw[1])}`], ['Mining XP', a.skill]],
+          text: a.where, hint: tx`Быстрые: ${a.fast}`,
+        };
+      }),
+    },
     rows: COMMISSION_AREAS.map(a => [
       a.name,
       a.where,
@@ -166,6 +191,7 @@ export function commissionGuide(m, ctx) {
       { text: 'King Talisman: +10 опыта HotM за каждое задание', done: king, item: 'KING_TALISMAN', hint: 'поговори со всеми семью King в Royal Palace: король меняется каждые 20 минут, по кругу' },
     ],
   });
+  sections[sections.length - 1].view = checklistTiles(sections[sections.length - 1].items);
 
   const hotmHow = toHotm
     ? tx`Задания: ≈${fmt(toHotm.count)} до HotM ${lvl + 1} (${fmt(toHotm.per)} опыта за задание в ${toHotm.area}), первые ${DAILY_COUNT} за день дают ещё +${fmt(DAILY_BONUS)}.`

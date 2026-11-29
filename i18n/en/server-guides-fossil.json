@@ -42,5 +42,12 @@
  "На Bazaar ~{0}, а раскопка с твоим Chisel даёт в среднем {1} за штуку. Открывай, только если нужны окаменелости для Dr. Stone или питомцев.": "About {0} on the Bazaar, while an excavation with your Chisel gives {1} each on average. Open them only if you need fossils for Dr. Stone or pets.",
  "Сдай Dr. Stone: {0}": "Donate to Dr. Stone: {0}",
  "Каждая новая окаменелость даёт 25 000 Glacite Powder, 25 000 Mining XP, 100 Fossil Essence и рецепт питомца в Forge. Сама окаменелость останется у Dr. Stone.": "Each new fossil gives 25,000 Glacite Powder, 25,000 Mining XP, 100 Fossil Essence and a pet recipe in the Forge. Dr. Stone keeps the fossil.",
- "Продать скрап выгоднее: +{0} с каждого. Открывать стоит ради окаменелостей: первая каждого вида у Dr. Stone даёт 25 000 Glacite Powder, а из окаменелости в Forge делается питомец.": "Selling the scrap pays +{0} more per scrap. Open it for fossils: the first of each kind gives 25,000 Glacite Powder from Dr. Stone, and a fossil forges into a pet."
+ "Продать скрап выгоднее: +{0} с каждого. Открывать стоит ради окаменелостей: первая каждого вида у Dr. Stone даёт 25 000 Glacite Powder, а из окаменелости в Forge делается питомец.": "Selling the scrap pays +{0} more per scrap. Open it for fossils: the first of each kind gives 25,000 Glacite Powder from Dr. Stone, and a fossil forges into a pet.",
+ "Продать на Bazaar": "Sell on the Bazaar",
+ "Сокровищ за раскопку": "Treasures per dig",
+ "~{0} из ~{1}": "~{0} of ~{1}",
+ "Гемы Flawed и Fine": "Flawed and Fine gems",
+ "Окаменелость": "Fossil",
+ "~{0} сокровищ": "~{0} treasures",
+ "{0} зарядов": "{0} charges"
 }

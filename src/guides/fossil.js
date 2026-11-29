@@ -120,6 +120,7 @@ export function fossilSections(m, ctx) {
 
   sections.push({
     kind: 'steps', title: 'Fossil Excavator: как открыть Suspicious Scrap', news: 'fossil',
+    view: { type: 'howto' },
     items: [
       { title: 'Где', text: 'Dwarven Base Camp → Fossil Research Center. Первый Chisel даёт Dr. Stone при первом разговоре, запасной стоит 5 Fossil Essence у Researcher Beryl.', done: !!haveChisel, items: ['CHISEL'] },
       { title: 'Откуда скрап', text: 'Копание в Glacite Mineshafts (первый с шансом 0,5%, каждый следующий за шахту вдвое реже) и Frozen Corpse. Ещё 100 Fossil Essence у Researcher Beryl.', items: ['SUSPICIOUS_SCRAP'] },
@@ -149,6 +150,21 @@ export function fossilSections(m, ctx) {
         ? tx`Открывать выгоднее на ${short(gain)} с каждого скрапа.`
         : tx`Продать скрап выгоднее: +${short(-gain)} с каждого. Открывать стоит ради окаменелостей: первая каждого вида у Dr. Stone даёт 25 000 Glacite Powder, а из окаменелости в Forge делается питомец.`}`,
     columns: ['Средний доход с одного скрапа', 'Монет'],
+    view: priced ? {
+      type: 'tiles', size: 'sm',
+      head: [
+        { label: 'Открыть', value: short(v.total), tone: gain > 0 ? 'good' : null },
+        { label: 'Продать на Bazaar', value: short(v.scrap), tone: gain <= 0 ? 'good' : null },
+        { label: 'Сокровищ за раскопку', value: tx`~${fmt1(v.found)} из ~${fmt1(v.onField)}` },
+      ],
+      items: [
+        { key: 'gems', icon: 'FINE_CITRINE_GEM', name: 'Гемы Flawed и Fine', sub: 'Aquamarine, Peridot, Citrine, Onyx', value: short(v.groups.gems), bar: pct(v.groups.gems) / 100 },
+        { key: 'metals', icon: 'ENCHANTED_UMBER', name: 'Enchanted Umber, Tungsten, Glacite', value: short(v.groups.metals), bar: pct(v.groups.metals) / 100 },
+        { key: 'essence', icon: 'SUSPICIOUS_SCRAP', name: 'Fossil Essence', value: short(v.groups.essence), bar: pct(v.groups.essence) / 100 },
+        { key: 'fossil', icon: 'CLAW_FOSSIL', name: 'Окаменелость', sub: tx`10% × ${short(v.fossilAvg)}`, value: short(v.fossil) },
+        ...(chisel.best < 3 || gems.CITRINE < 3 ? [{ key: 'best', icon: 'PERFECT_CHISEL', name: 'Для сравнения: Perfect Chisel и 3 Perfect Citrine', state: 'off', value: short(best.total), sub: tx`~${fmt1(best.found)} сокровищ` }] : []),
+      ],
+    } : undefined,
     rows: [
       ['Гемы Flawed и Fine (Aquamarine, Peridot, Citrine, Onyx)', tx`${short(v.groups.gems)} · ${pct(v.groups.gems)}%`],
       ['Enchanted Umber, Tungsten, Glacite', tx`${short(v.groups.metals)} · ${pct(v.groups.metals)}%`],
@@ -165,6 +181,15 @@ export function fossilSections(m, ctx) {
     note: tx`${haveChisel ? tx`Сейчас: ${ctx.name(haveChisel.id)}, ${haveChisel.charges} зарядов. ` : 'Chisel не нашёлся в инвентаре и сундуках. '}С 18 зарядами решатель (например, в моде SkyHanni) находит любую фигуру. Гемы в слотах: Aquamarine — шанс лишнего заряда, Citrine — подсветка сокровища, Onyx — лишнее сокровище, Peridot — больше Fossil Essence.${scrapsOwned ? tx` Скрапов в запасе: ${fmt(scrapsOwned)}.` : ''}${essence ? tx` Fossil Essence: ${fmt(essence)}.` : ''}`,
     columns: ['Chisel', 'Зарядов', 'Как получить'],
     current: chisel.best >= 0 ? chisel.best : undefined,
+    view: {
+      type: 'tiles', size: 'sm',
+      items: CHISELS.map((c, i) => ({
+        key: c.id, icon: c.id, name: ctx.name(c.id) || c.id, value: tx`${c.charges} зарядов`,
+        state: i === chisel.best ? 'done' : i === chisel.best + 1 ? 'next' : i < chisel.best ? 'off' : '',
+        chip: i === chisel.best ? { text: 'у тебя', tone: 'good' } : i === chisel.best + 1 ? { text: 'следующий', tone: 'warn' } : null,
+        text: i === 0 ? c.how : tx`Forge, HotM ${c.hotm}${lvl < c.hotm ? tx` (сейчас ${lvl})` : ''}: прошлый Chisel, Bejeweled Handle, ${c.how}`,
+      })),
+    },
     rows: CHISELS.map((c, i) => [
       cell(ctx.name(c.id) || c.id, { item: c.id }), String(c.charges),
       i === 0 ? c.how : tx`Forge, HotM ${c.hotm}${lvl < c.hotm ? tx` (сейчас ${lvl})` : ''}: прошлый Chisel, Bejeweled Handle, ${c.how}`,
