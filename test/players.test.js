@@ -229,3 +229,18 @@ test('вкладка в фоне и профиля нет в памяти: бе�
   assert.equal(calls.profiles.length, 0);
   assert.equal(players._views.size, 0);
 });
+
+test('peek (план покупок): профиля нет в памяти — сразу NOT_LOADED, без Hypixel; загружен — отдаёт без обновления', async () => {
+  const { players, calls } = setup();
+  await assert.rejects(players.get({ player: 'Friend4ik', profile: '' }, { peek: true }), e => e.code === 'NOT_LOADED');
+  assert.equal(calls.profiles.length, 0);
+  assert.equal(players._views.size, 0);
+  // Профиль грузится основным запросом — peek его не ждёт
+  const loading = players.get({ player: 'Friend4ik', profile: '' });
+  await assert.rejects(players.get({ player: 'Friend4ik', profile: '' }, { peek: true }), e => e.code === 'NOT_LOADED');
+  await loading;
+  const n = calls.profiles.length;
+  const v = await players.get({ player: 'Friend4ik', profile: '' }, { peek: true, ttlMs: 0 });
+  assert.ok(v.member);
+  assert.equal(calls.profiles.length, n, 'peek не обновляет профиль');
+});

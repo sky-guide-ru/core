@@ -122,10 +122,27 @@ const texMiss = new Map();
 // scope 'public' (Visitors и друзья): без текстур паков, не разрешённых для всех, и без db/icons (рендеры Coflnet)
 // Анимированные текстуры (command_block, magma, prismarine…) лежат полосой кадров 16×64 — отдаём только первый кадр,
 // иначе в квадратной иконке видна сплющенная «развёртка».
+// Одну и ту же текстуру страница спрашивает много раз сразу (десятки одинаковых блоков) — качаем её один раз
+const texInflight = new Map();
 export async function getTexture(name, opts = {}) {
-  const buf = await findTexture(name, opts);
+  const key = `${opts.scope || 'all'}|${name}`;
+  let p = texInflight.get(key);
+  if (!p) {
+    p = findTexture(name, opts).finally(() => texInflight.delete(key));
+    texInflight.set(key, p);
+  }
+  const buf = await p;
   return buf ? firstFrame(buf) : null;
 }
+// Первый хост, у которого нашёлся файл (оба спрашиваем сразу: GitHub из России иногда отвечает секундами)
+const fromAnyHost = (file, rel) => new Promise(done => {
+  let left = ASSET_HOSTS.length;
+  for (const host of ASSET_HOSTS) {
+    fetchTo(file, host + rel).then(buf => { if (buf) done(buf); else if (--left === 0) done(null); });
+  }
+});
+// Текстуру, которой нет ни у одного хоста, не ищем заново час (было 10 минут: промах снова стоил секунды)
+const TEX_MISS_MS = 3600e3;
 // Модели, у которых картинка предмета — не та, что находится по имени первой (у big_dripleaf под именем — почти пустой бок)
 const TEX_RENAME = { big_dripleaf: 'big_dripleaf_top' };
 async function findTexture(name, { scope = 'all' } = {}) {
@@ -148,15 +165,13 @@ async function findTexture(name, { scope = 'all' } = {}) {
   // до запросов в интернет: своей картинки у них нет нигде, а недоступный хост стоил бы секунды на каждую иконку
   const alt = blockAlt(name);
   if (alt && alt !== name) { const buf = await findTexture(alt, { scope }); if (buf) return buf; }
-  if (Date.now() - (texMiss.get(name) || 0) < 10 * 60e3) return null;
+  if (Date.now() - (texMiss.get(name) || 0) < TEX_MISS_MS) return null;
   const rel = [`items/${name}.png`, `blocks/${name}.png`, `blocks/${name}_side.png`];
   if (TEX_FILE[name]) { rel.unshift(TEX_FILE[name] + '.png'); files.unshift(`item_${name}.png`); }
-  for (const host of ASSET_HOSTS) {
-    for (let i = 0; i < rel.length; i++) {
-      const buf = await fetchTo(files[i], host + rel[i]);
-      if (buf) return buf;
-    }
-  }
+  // Все варианты пути — сразу, а не по очереди (было до 6 запросов подряд, по секунде-две каждый); порядок выбора прежний
+  const found = await Promise.all(rel.map((r, i) => fromAnyHost(files[i], r)));
+  const hit = found.find(Boolean);
+  if (hit) return hit;
   const drawn = await drawTexture(name);
   if (drawn) return drawn;
   texMiss.set(name, Date.now());
