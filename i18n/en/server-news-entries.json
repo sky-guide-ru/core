@@ -428,5 +428,9 @@
  "Как вкачать David's Cloak": "How to max David's Cloak",
  "Без плаща подсказано, где его забрать: у David Hunterborough в Tangleburg.": "Without the cloak, the guide says where to claim it: David Hunterborough in Tangleburg.",
  "В гайде [Hunting](guides/hunting#david) видны все 7 видов вех плаща: сколько взято и сколько до следующей.": "The [Hunting](guides/hunting#david) guide shows all 7 kinds of cloak milestones: how many are done and how far to the next.",
- "У каждой вехи указана награда, а ещё — сколько атрибутов нужно до Epic, Legendary и Mythic.": "Each milestone shows its reward, plus how many attributes you need for Epic, Legendary and Mythic."
+ "У каждой вехи указана награда, а ещё — сколько атрибутов нужно до Epic, Legendary и Mythic.": "Each milestone shows its reward, plus how many attributes you need for Epic, Legendary and Mythic.",
+ "План HotF строится по цепочке клеток": "HotF plan follows the chain of cells",
+ "План в [гайде Foraging](guides/foraging) берёт перки только по цепочке соседних клеток, как в игре.": "The plan in the [Foraging guide](guides/foraging) takes perks only along a chain of adjacent cells, as in the game.",
+ "Видно, сколько свободных Token of the Forest, и цену каждого уровня в Whispers.": "Shows how many Tokens of the Forest are free and the Whispers cost of every level.",
+ "Two-for-one описан верно: лишний Safari Ticket с Miria's Contest.": "Two-for-one is described correctly: an extra Safari Ticket from Miria's Contest."
 }

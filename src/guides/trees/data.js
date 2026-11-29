@@ -647,7 +647,7 @@ export const TREES = {
    "y": 7,
    "max": 50,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3)))",
    "stats": {
     "stat": "(id level)"
    },
@@ -661,7 +661,7 @@ export const TREES = {
    "y": 6,
    "max": 1,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Способность топора",
    "ru": "Способность топора Damage Boost: двойной урон по существам Galatea 10 с. Перезарядка 210 с.",
@@ -673,7 +673,7 @@ export const TREES = {
    "y": 6,
    "max": 40,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.07)))",
    "stats": {
     "stat": "(round-decimals (* level 0.5) 1)"
    },
@@ -687,7 +687,7 @@ export const TREES = {
    "y": 6,
    "max": 50,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.05)))",
    "stats": {
     "stat": "(* level 3)"
    },
@@ -701,7 +701,7 @@ export const TREES = {
    "y": 6,
    "max": 50,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 2.9)))",
    "stats": {
     "stat": "(* level 2)"
    },
@@ -715,7 +715,7 @@ export const TREES = {
    "y": 6,
    "max": 1,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Способность топора",
    "ru": "Способность топора Axe Toss: 10 с бросок топора без штрафа к Sweep. Перезарядка 120 с.",
@@ -727,7 +727,7 @@ export const TREES = {
    "y": 5,
    "max": 50,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 2.9)))",
    "stats": {
     "stat": "(id level)"
    },
@@ -741,7 +741,7 @@ export const TREES = {
    "y": 5,
    "max": 50,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.2)))",
    "stats": {
     "stat": "(id level)"
    },
@@ -755,7 +755,7 @@ export const TREES = {
    "y": 5,
    "max": 50,
    "powder": "FOREST_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.2)))",
    "stats": {
     "stat": "(round-decimals (* level 0.5) 1)"
    },
@@ -769,7 +769,7 @@ export const TREES = {
    "y": 4,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Лотерея",
    "ru": "Каждый игровой день случайный бафф: +50 Fig Fortune, +50 Mangrove Fortune, +50 Helix Fortune или +10 Sweep.",
@@ -781,7 +781,7 @@ export const TREES = {
    "y": 4,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Безумие рубки",
    "ru": "+10 Sweep и +50 Foraging Fortune.",
@@ -793,7 +793,7 @@ export const TREES = {
    "y": 4,
    "max": 50,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 2.9)))",
    "stats": {
     "stat": "(id level)"
    },
@@ -807,7 +807,7 @@ export const TREES = {
    "y": 4,
    "max": 40,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.07)))",
    "stats": {
     "stat": "(id level)"
    },
@@ -821,12 +821,13 @@ export const TREES = {
    "y": 4,
    "max": 100,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (+ 200 (* (+ level 1) 18)))",
    "stats": {
-    "stat": "(* level 200)"
+    "statForest": "(* level 400)",
+    "statDesert": "(* level 800)"
    },
    "short": "Желания дня",
-   "ru": "+{stat} Whispers за первый вид брёвен, срубленный на Galatea за день.",
+   "ru": "+{statForest} Forest Whispers (или +{statDesert} Desert Whispers с Helix) за первый вид брёвен, срубленный на Galatea за день.",
    "ability": false
   },
   "early_bird": {
@@ -835,7 +836,7 @@ export const TREES = {
    "y": 4,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Ранняя пташка",
    "ru": "Первые 250 деревьев за день: +20 Sweep и +100 Foraging Fortune.",
@@ -847,7 +848,7 @@ export const TREES = {
    "y": 4,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Точная рубка",
    "ru": "На ближних деревьях появляется метка: удар по отмеченному бревну даёт +10 Sweep.",
@@ -859,7 +860,7 @@ export const TREES = {
    "y": 3,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Шёпот деревьев",
    "ru": "Tree Gifts с Fig и Mangrove дают +200 Forest Whispers, с Helix — +200 Desert Whispers.",
@@ -886,7 +887,7 @@ export const TREES = {
    "y": 3,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Пробный билет",
    "ru": "Первый Tree Gift за день содержит Basic Safari Ticket.",
@@ -898,7 +899,7 @@ export const TREES = {
    "y": 2,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Самонаводка",
    "ru": "Брошенный топор сам летит к деревьям на Galatea.",
@@ -910,7 +911,7 @@ export const TREES = {
    "y": 2,
    "max": 40,
    "powder": "DESERT_WHISPERS",
-   "cost": "(pow (+ level 2) 3.7)",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.07)))",
    "stats": {
     "statFishingSpeed": "(+ (* level 0.5) 5)",
     "statSeaCreatureChance": "(+ (* level 0.1) 1)"
@@ -925,7 +926,7 @@ export const TREES = {
    "y": 2,
    "max": 50,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.1)))",
    "stats": {
     "stat": "(* level 2)"
    },
@@ -939,7 +940,7 @@ export const TREES = {
    "y": 2,
    "max": 100,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 2.6)))",
    "stats": {
     "stat": "(* level 0.2)"
    },
@@ -953,7 +954,7 @@ export const TREES = {
    "y": 2,
    "max": 50,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.1)))",
    "stats": {
     "stat": "(id level)"
    },
@@ -967,7 +968,7 @@ export const TREES = {
    "y": 2,
    "max": 100,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 2.6)))",
    "stats": {
     "stat": "(round-decimals (+ (* level 0.1) 5) 1)"
    },
@@ -981,7 +982,7 @@ export const TREES = {
    "y": 2,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Способность топора",
    "ru": "Способность топора Maniac Slicer: бросок тратит всю ману, +1 Sweep за каждые 100 маны на 20 с. Перезарядка 60 с.",
@@ -993,10 +994,10 @@ export const TREES = {
    "y": 1,
    "max": 25,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 4.1)))",
    "stats": {
-    "statFortune": "(* level 2)",
-    "statSweep": "(id level)"
+    "statFortune": "(id level)",
+    "statSweep": "(round-decimals (* level 0.4) 1)"
    },
    "short": "Наполовину пуст",
    "ru": "+{statFortune} Foraging Fortune и +{statSweep} Sweep за каждого игрока на острове с Half Full (до 5).",
@@ -1008,7 +1009,7 @@ export const TREES = {
    "y": 1,
    "max": 10,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 5.5)))",
    "stats": {
     "stat": "(id level)"
    },
@@ -1022,10 +1023,10 @@ export const TREES = {
    "y": 1,
    "max": 25,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 4.1)))",
    "stats": {
-    "statFortune": "(* level 2)",
-    "statSweep": "(id level)"
+    "statFortune": "(id level)",
+    "statSweep": "(round-decimals (* level 0.4) 1)"
    },
    "short": "Наполовину полон",
    "ru": "+{statFortune} Foraging Fortune и +{statSweep} Sweep за каждого игрока на острове с Half Empty (до 5).",
@@ -1037,7 +1038,7 @@ export const TREES = {
    "y": 0,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Охотник",
    "ru": "Охота на Critter даёт +25 Forest Whispers в Moonglade Marsh или +25 Desert Whispers в Torrhus Canyon.",
@@ -1049,7 +1050,7 @@ export const TREES = {
    "y": 0,
    "max": 50,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.4)))",
    "stats": {
     "stat": "(round-decimals (* level 0.2) 1)"
    },
@@ -1063,7 +1064,7 @@ export const TREES = {
    "y": 0,
    "max": 50,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.2)))",
    "stats": {
     "stat": "(round-decimals (* level 0.5) 1)"
    },
@@ -1077,7 +1078,7 @@ export const TREES = {
    "y": 0,
    "max": 10,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 8) 5)))",
    "stats": {
     "stat": "(* level 0.1)"
    },
@@ -1091,12 +1092,12 @@ export const TREES = {
    "y": 0,
    "max": 100,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 2.45)))",
    "stats": {
     "stat": "(* level 0.25)"
    },
-   "short": "Два в одном",
-   "ru": "Шанс {stat}% срубить всё дерево целиком.",
+   "short": "Лишний билет",
+   "ru": "Шанс {stat}% получить лишний Safari Ticket в награде Miria's Contest.",
    "ability": false
   },
   "forest_strength": {
@@ -1105,7 +1106,7 @@ export const TREES = {
    "y": 0,
    "max": 50,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "(if (= level 0) 0 (floor (pow (+ level 2) 3.4)))",
    "stats": {
     "stat": "(round-decimals (* level 0.1) 1)"
    },
@@ -1119,7 +1120,7 @@ export const TREES = {
    "y": 0,
    "max": 1,
    "powder": "DESERT_WHISPERS",
-   "cost": "",
+   "cost": "0",
    "stats": {},
    "short": "Пчеловод",
    "ru": "Ульи наполняются на 20% быстрее, деревья с Honeycomb на 20% быстрее приманивают Critter и с шансом 25% второго, вдвое больше Honeycomb.",

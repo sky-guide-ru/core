@@ -131,5 +131,8 @@
  "Шанс {stat}% удвоить Forest Essence.": "{stat}% chance to double Forest Essence.",
  "Шанс {stat}% срубить всё дерево целиком.": "{stat}% chance to fell the whole tree at once.",
  "{stat}% твоей Strength идёт в Foraging Fortune и Sweep (до 1 000 Strength).": "{stat}% of your Strength goes into Foraging Fortune and Sweep (up to 1,000 Strength).",
- "Ульи наполняются на 20% быстрее, деревья с Honeycomb на 20% быстрее приманивают Critter и с шансом 25% второго, вдвое больше Honeycomb.": "Beehives fill 20% faster, Honeycomb trees attract Critters 20% faster with a 25% chance of a second one, and twice as much Honeycomb."
+ "Ульи наполняются на 20% быстрее, деревья с Honeycomb на 20% быстрее приманивают Critter и с шансом 25% второго, вдвое больше Honeycomb.": "Beehives fill 20% faster, Honeycomb trees attract Critters 20% faster with a 25% chance of a second one, and twice as much Honeycomb.",
+ "+{statForest} Forest Whispers (или +{statDesert} Desert Whispers с Helix) за первый вид брёвен, срубленный на Galatea за день.": "+{statForest} Forest Whispers (or +{statDesert} Desert Whispers from Helix) from the first log type you cut on Galatea each day.",
+ "Лишний билет": "Extra ticket",
+ "Шанс {stat}% получить лишний Safari Ticket в награде Miria's Contest.": "{stat}% chance to get an extra Safari Ticket from Miria's Contest rewards."
 }

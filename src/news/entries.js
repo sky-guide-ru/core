@@ -14,6 +14,17 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-hotf-tree',
+    date: '2026-11-29',
+    kind: 'fix',
+    title: 'План HotF строится по цепочке клеток',
+    items: [
+      'План в [гайде Foraging](guides/foraging) берёт перки только по цепочке соседних клеток, как в игре.',
+      'Видно, сколько свободных Token of the Forest, и цену каждого уровня в Whispers.',
+      'Two-for-one описан верно: лишний Safari Ticket с Miria\'s Contest.',
+    ],
+  },
+  {
     id: '2026-11-29-david-cloak',
     date: '2026-11-29',
     kind: 'new',

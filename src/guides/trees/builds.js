@@ -62,34 +62,51 @@ export const BUILDS = {
     },
   ],
   hotf: [
+    // Перк открывается, только если соседняя клетка (слева, справа, сверху, снизу) уже взята (вики Hypixel SkyBlock,
+    // Heart of the Forest). Поэтому в каждой сборке есть bridges — перки-«мостики» за 1 токен, через которые идёт путь
+    // к нужным; сборка целиком связана от Sweep (проверяет тест). Токенов на HotF 8 с Center of the Forest 5 — 21.
     {
       id: 'logs', title: 'Рубка деревьев',
       desc: 'Рубишь деревья ради брёвен и Whispers.',
       pros: ['Быстрее всего растут Foraging и HotF', 'Больше брёвен на продажу и Whispers на перки'],
       cons: ['Почти ничего не даёт охоте и Starlyn'],
       // SkyKings (октябрь 2026): сначала Sweep и Foraging Fortune, затем Center of the Forest, затем Luck of the Forest
-      // и 250 Gifts ради Tree Gifts; способность с HotF 7 — Homing Axe (форум, июль 2026), до неё Axe Toss
-      perks: ['sweep', 'foraging_fortune', 'center_of_the_forest', 'luck_of_the_forest', '250_gifts', 'axe_toss', 'homing_axe', 'foraging_madness', 'early_bird', 'daily_wishes', 'precision_cutting', 'tree_whisperer', 'efficient_forager', 'two_for_one', 'timber', 'forest_strength'],
-      order: ['sweep', 'foraging_fortune', 'center_of_the_forest', 'luck_of_the_forest', '250_gifts', 'daily_wishes', 'efficient_forager', 'two_for_one', 'timber', 'forest_strength'],
-      optional: ['collector', 'lottery', 'forest_speed', 'essence_fortune', 'maniac_slicer', 'ricochet'],
+      // и 250 Gifts ради Tree Gifts; способность с HotF 6 — Homing Axe (форум, июль 2026).
+      // Foraging Madness, Early Bird и Precision Cutting — плоские +Sweep/+Fortune за 1 токен.
+      // Two-for-one — билеты Safari с Miria's Contest (вики), к рубке отношения не имеет.
+      perks: ['sweep', 'foraging_fortune', 'hunters_luck', 'luck_of_the_forest', '250_gifts', 'center_of_the_forest', 'early_bird',
+        'daily_wishes', 'precision_cutting', 'iron_lungs', 'foraging_madness', 'tree_whisperer', 'forest_fisher', 'homing_axe',
+        'starlyn_supreme', 'speed_boost', 'efficient_forager', 'half_full', 'forest_strength', 'ricochet', 'timber'],
+      bridges: ['hunters_luck', 'iron_lungs', 'forest_fisher', 'starlyn_supreme', 'speed_boost', 'half_full', 'ricochet'],
+      order: ['sweep', 'foraging_fortune', 'luck_of_the_forest', '250_gifts', 'early_bird', 'foraging_madness', 'precision_cutting',
+        'center_of_the_forest', 'daily_wishes', 'homing_axe', 'efficient_forager', 'forest_strength', 'tree_whisperer', 'timber'],
+      optional: ['collector', 'axe_toss', 'lottery', 'forest_speed', 'essence_fortune'],
     },
     {
       id: 'hunting', title: 'Охота',
       desc: 'Охотишься и сражаешься на Galatea.',
       pros: ['Больше осколков (shards) с охоты', 'Сильнее в бою на Galatea', 'Whispers за Critter'],
       cons: ['Рубка медленнее'],
-      perks: ['sweep', 'hunters_luck', 'galateas_might', 'deep_waters', 'iron_lungs', 'damage_boost', 'center_of_the_forest', 'free_trial', 'strength_boost', 'speed_boost', 'monster_hunter', 'beekeeper'],
-      order: ['sweep', 'hunters_luck', 'galateas_might', 'center_of_the_forest', 'deep_waters', 'iron_lungs', 'strength_boost', 'speed_boost'],
-      optional: ['foraging_fortune', 'collector'],
+      perks: ['sweep', 'foraging_fortune', 'hunters_luck', 'luck_of_the_forest', 'damage_boost', 'deep_waters', '250_gifts', 'iron_lungs',
+        'center_of_the_forest', 'daily_wishes', 'early_bird', 'galateas_might', 'free_trial', 'starlyn_supreme', 'strength_boost',
+        'speed_boost', 'forest_fisher', 'half_empty', 'forest_speed', 'monster_hunter'],
+      bridges: ['foraging_fortune', 'luck_of_the_forest', '250_gifts', 'daily_wishes', 'early_bird', 'starlyn_supreme', 'forest_fisher', 'half_empty'],
+      order: ['sweep', 'hunters_luck', 'galateas_might', 'center_of_the_forest', 'deep_waters', 'iron_lungs', 'damage_boost', 'strength_boost',
+        'speed_boost', 'free_trial', 'monster_hunter', 'forest_speed'],
+      optional: ['collector', 'axe_toss'],
     },
     {
       id: 'starlyn', title: 'Контесты Starlyn',
-      desc: 'Набираешь очки в контестах Agatha.',
-      pros: ['Выше места и награды в Starlyn'],
+      desc: 'Набираешь очки в контестах Agatha и Miria.',
+      pros: ['Выше места и награды в контестах', 'Больше билетов Safari с Miria\'s Contest'],
       cons: ['Узкая сборка: вне контестов слабее рубки'],
-      perks: ['sweep', 'foraging_fortune', 'center_of_the_forest', 'foraging_madness', 'early_bird', 'starlyn_supreme', 'maniac_slicer', 'homing_axe', 'ricochet', 'two_for_one'],
-      order: ['sweep', 'foraging_fortune', 'center_of_the_forest', 'starlyn_supreme', 'two_for_one', 'ricochet'],
-      optional: ['luck_of_the_forest', 'strength_boost', 'forest_strength'],
+      perks: ['sweep', 'foraging_fortune', 'hunters_luck', '250_gifts', 'center_of_the_forest', 'starlyn_supreme', 'iron_lungs',
+        'foraging_madness', 'daily_wishes', 'early_bird', 'precision_cutting', 'tree_whisperer', 'forest_fisher', 'homing_axe',
+        'ricochet', 'timber', 'two_for_one'],
+      bridges: ['hunters_luck', '250_gifts', 'iron_lungs', 'daily_wishes', 'tree_whisperer', 'forest_fisher'],
+      order: ['sweep', 'foraging_fortune', 'center_of_the_forest', 'starlyn_supreme', 'foraging_madness', 'early_bird', 'precision_cutting',
+        'homing_axe', 'ricochet', 'two_for_one', 'timber'],
+      optional: ['luck_of_the_forest', 'speed_boost', 'efficient_forager', 'maniac_slicer'],
     },
   ],
 };

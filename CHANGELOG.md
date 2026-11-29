@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.101
+
+- Дерево Heart of the Forest сверено с вики Hypixel SkyBlock: раскладка совпадает, цены уровней в Whispers — формулы вики (`(NextLevel+1)^k`, Timber `(NextLevel+7)^5`, Daily Wishes `200 + 18·NextLevel`; первый уровень — за токен), формулы NEU для HotF больше не берутся (Forest Fisher там со степенью 3.7). Two-for-one — лишний Safari Ticket с Miria's Contest, Daily Wishes — 400/800 Whispers за уровень, Half Empty/Full — +1 Fortune и +0,4 Sweep.
+- `hotfTokens(level, center)`: 1 + 2 за каждый уровень после первого, Center of the Forest по 1 (2 за пятый); в секции дерева `tokens.total/free`, план берёт столько перков, сколько свободных токенов (Center of the Forest — без токена).
+- Сборки HotF связаны от Sweep и влезают в 21 токен: поле `bridges` (перки-мостики за 1 токен, подпись «для прохода»), убраны перки, до которых не дойти по соседним клеткам. `purchaseOrder(tree, wanted, owned, prefer)` ищет мостик сперва через перки сборки.
+
 ## 0.2.100
 
 - Гайд Hunting: раздел David's Cloak поднят наверх (сразу после «Как устроен Hunting») и стал секцией `kind: 'cloak'` для своего рендера в web (`guides/Cloak.jsx`): редкость и лестница Common → Mythic, бонусы сейчас/максимум (`now`), 7 карточек веток (`tracks`: веха, доля до следующей `part`, `near`, `left`, `give`), свёрнутое «Где взять» (`more`). Cloak Improvement — отдельным советом. Короткие подписи веток (`sub`, `icon`) в `DAVID_TRACKS`.
