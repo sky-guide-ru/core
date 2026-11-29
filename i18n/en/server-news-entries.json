@@ -400,5 +400,8 @@
  "Ненужную подсказку убирает кнопка «Нужно мне», а общие списки AH открываются ссылкой внизу вкладки.": "The “I need it” button removes a hint, and the general AH lists open from a link at the bottom of the tab.",
  "Что продать из вещей профиля": "What to sell from your profile's items",
  "Новая вкладка в [Заработке](money): снаряжение без дела из рюкзаков и Ender Chest с ценой продажи.": "New tab in [Money](money): idle gear from backpacks and Ender Chest with its sell price.",
- "Для гемов в улучшениях есть узлы HotM с ценой в Powder, а шаги учитывают, что уже открыто.": "Gemstone upgrades now include HotM nodes with their Powder cost, and the steps account for what is already unlocked."
+ "Для гемов в улучшениях есть узлы HotM с ценой в Powder, а шаги учитывают, что уже открыто.": "Gemstone upgrades now include HotM nodes with their Powder cost, and the steps account for what is already unlocked.",
+ "Окно способа заработка стало нагляднее": "The money method window is easier to read",
+ "В окне способа в [Заработке](money) сверху доход сейчас и с улучшениями, ниже вещи и статы плитками.": "The method window in [Money](money) shows current and upgraded income at the top, with gear and stats as tiles below.",
+ "Выгодные варианты и дропы показаны полосками, шаги идут по строке, второстепенное свёрнуто.": "Best options and drops are shown as bars, steps fit on one line each, and secondary info is collapsed."
 }

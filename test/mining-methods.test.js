@@ -222,6 +222,9 @@ test('Гемы: темп по своим вещам (инструмент, бр�
   const mm = (g.upgrades || []).find(u => /Mining Master/.test(u.title));
   assert.ok(mm && /\+1 Pristine/.test(mm.why) && /Glacite Powder/.test(mm.need), 'Mining Master 0 → 10 даёт +1 Pristine за Glacite Powder');
   assert.ok(!(g.upgrades || []).some(u => /Gem Lover/.test(u.title)), 'вкачанный узел не предлагаем');
+  const m3 = { ...m, mining: { ...m.mining, nodes: { ...m.mining.nodes, mining_master: 3 } } };
+  const mm3 = (by(moneyMethods(m3, ctxOf(), {}), 'gemstones').upgrades || []).find(u => /Mining Master/.test(u.title));
+  assert.ok(mm3 && /\+0,7 Pristine/.test(mm3.why), mm3?.why);
   assert.equal(g.top.length, 10, 'в списке и гемы Glacite Tunnels');
   assert.ok(g.steps.some(s => /Divan's Drill/.test(s)) && !g.steps.some(s => /Открой в HotM Mining Speed Boost/.test(s)), 'шаги под игрока');
   // без гемового инструмента — типичный темп и серая метка

@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.2.90
+
+- Улучшения гемов: прибавка узла с дробью (Mining Master 3 → 10 — «+0,7 Pristine», раньше округлялось до «+1»), Powder — «≈3,6 млн».
+- Новость «Окно способа заработка стало нагляднее».
+
 ## 0.2.89
 
 - Добыча гемов: в «С улучшениями» — узлы HotM, которые входят в расчёт (Professional, Speedy Mineman, Mining Speed, Gem Lover, Fortunate Mineman, Mining Fortune, Mining Master): прибавка = стат на максимуме − сейчас, цена — Powder. Шаги под игрока (`computed.steps`): инструмент, Mining Speed Boost и перк HotM 10 не советуем, если есть. В списке все 10 гемов, включая Glacite Tunnels.
