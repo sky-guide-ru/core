@@ -26,7 +26,8 @@ export const BUILDS = {
       desc: 'Копаешь металлы в Glacite Tunnels и ищешь Mineshaft с трупами.',
       pros: ['Много Glacite Powder', 'Больше трупов и лута в Mineshaft', 'Морозостойкость для долгих заходов'],
       cons: ['Гемы фармятся медленнее', 'Доход зависит от удачи на Mineshaft'],
-      perks: [...HOTM_BASE, 'surveyor', 'metal_head', 'strong_arm', 'warm_heart', 'dead_mans_chest', 'vanguard_seeker', 'gifts_from_the_departed', 'rags_to_riches', 'eager_adventurer', 'sheer_force'],
+      perks: [...HOTM_BASE, 'surveyor', 'metal_head', 'sheer_force', 'strong_arm', 'warm_heart', 'dead_mans_chest', 'vanguard_seeker', 'gifts_from_the_departed', 'rags_to_riches', 'eager_adventurer'],
+      // способность Sheer Force — раньше «лёгких» перков трупов: на все перки и мостики 24 токенов не хватает
       order: ['mining_speed', 'mining_fortune', 'surveyor', 'metal_head', 'great_explorer', 'powder_buff', 'professional', 'fortunate_mineman', 'speedy_mineman', 'mole', 'efficient_miner', 'quick_forge', 'core_of_the_mountain'],
       optional: ['mineshaft_mayhem', 'no_stone_unturned', 'steady_hand', 'keep_it_cool', 'daily_grind', 'sky_mall', 'mining_master', 'gem_lover', 'seasoned_mineman', 'lonesome_miner'],
       targets: { mole: 70 },

@@ -224,3 +224,14 @@ test('HotM после сброса: перки шагами по ~6, цель и
   assert.equal(b.targets.seasoned_mineman.status, 'bridge', 'мостик к Front Loaded — нужен, а не «по желанию»');
   assert.ok(b.powder.need.GEMSTONE > 0 && b.powder.left.MITHRIL < 9e6);
 });
+
+test('HotM: «взять» и мостики вместе не больше токенов, лишнее — «не хватает токенов»', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: {} } }, {});
+  for (const b of s.builds) {
+    const n = Object.values(b.targets).filter(t => ['add', 'bridge'].includes(t.status)).length;
+    assert.ok(n <= 24, `${b.id}: ${n} перков на 24 токена`);
+  }
+  const g = s.builds.find(b => b.id === 'glacite');
+  assert.ok(g.notoken.length > 0 && g.notoken.every(id => g.targets[id].status === 'notoken'));
+  assert.notEqual(g.targets.sheer_force.status, 'notoken', 'способность важнее лёгких перков трупов');
+});

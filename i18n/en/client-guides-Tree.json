@@ -78,5 +78,7 @@
  "Затем возьми": "Then take",
  "· свободных токенов: {0}, по порядку": "· free tokens: {0}, in order",
  " · цель {0}": " · target {0}",
- "взять за токен: через него проход к нужным перкам": "take for a token: it leads to the perks you need"
+ "взять за токен: через него проход к нужным перкам": "take for a token: it leads to the perks you need",
+ "не хватает токенов": "not enough tokens",
+ "не хватает токенов: на остальные перки и проходы уходят все": "not enough tokens: the other perks and paths use them all"
 }

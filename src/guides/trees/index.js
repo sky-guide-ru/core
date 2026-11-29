@@ -319,7 +319,13 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
     }
     powder = { avail, left, need };
   }
-  return { steps, powder };
+  // Перки сборки, на которые не хватит токенов даже после перестановки: свободные + то, что можно снять
+  let notoken = [];
+  if (free != null) {
+    const spare = owned.filter(id => b.extra?.includes(id) || b.optional?.includes(id)).length;
+    notoken = buyNow.slice(fit(buyNow, free + spare).length).filter(id => b.perks.includes(id) && !bridgeOf([id]).length);
+  }
+  return { steps, powder, notoken };
 }
 
 function buildsFor(kind, tree, o = {}) {
@@ -333,6 +339,7 @@ function buildsFor(kind, tree, o = {}) {
     const sp = stepsFor(kind, tree, r, o);
     r.steps = sp.steps;
     r.powder = sp.powder;
+    r.notoken = sp.notoken;
     // Цель по каждому перку: до какого уровня качать (max — до максимума), брать ли вообще
     r.targets = {};
     const caps = capsOf(tree, b);
@@ -348,6 +355,8 @@ function buildsFor(kind, tree, o = {}) {
     }
     // что план предлагает снять при перестановке — помечаем «снять», даже если это перк «по желанию»
     for (const st of r.steps) for (const id of st.remove || []) r.targets[id] = { target: 0, status: 'remove' };
+    // на эти перки токенов не хватает: не «взять», а отдельной группой
+    for (const id of r.notoken) if (r.targets[id]?.status === 'add') r.targets[id] = { ...r.targets[id], status: 'notoken' };
     // мостик из шага «взять» — нужен для прохода, а не «по желанию»
     for (const st of r.steps) for (const id of st.bridge || []) if (!b.perks.includes(id) && !(st.remove || []).includes(id)) r.targets[id] = { target: 1, status: 'bridge' };
     return r;
