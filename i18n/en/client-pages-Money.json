@@ -333,5 +333,14 @@
  "Без инструмента в руке: броня, Equipment, аксессуары, питомец, Farming и Anita. Бонусы сетов и временные бонусы не входят: если в Stats больше, поставь своё число. Расчёт при ~19,5 блока/с и 90% времени в фарме, только урожай без Pests.": "Without the tool in hand: armor, Equipment, accessories, pet, Farming and Anita. Set bonuses and temporary bonuses are not included: if Stats shows more, set your own number. Based on ~19.5 blocks/s and 90% of time farming, crops only, without Pests.",
  "🧪 Подобрать вещи": "🧪 Try items",
  "Подобрать вещи": "Try items",
- "Примерь другой бур, броню или питомца — и сразу увидишь доход и цену набора": "Try another drill, armor or pet and instantly see the income and the set's cost"
+ "Примерь другой бур, броню или питомца — и сразу увидишь доход и цену набора": "Try another drill, armor or pet and instantly see the income and the set's cost",
+ "Похоже на накрутку: {0}": "Looks manipulated: {0}",
+ "{0} График на «Рынке» →": "{0} Chart in the \"Market\" →",
+ "Свободно ордеров: {0}, денег осталось {1}. {2}": "Free orders: {0}, money left: {1}. {2}",
+ "Все {0} ордеров заняты, свободно {1}.": "All {0} orders used, {1} free.",
+ " · нужно {0}": " · requires {0}",
+ " — закрыто": " — locked",
+ "вложить: {0}": "invest: {0}",
+ "риск: {0}": "risk: {0}",
+ "Профиль {0}: {1}. Флипы скрыты, доход посчитан по ценам продажи NPC.": "{0} profile: {1}. Flips are hidden, income is calculated at NPC sell prices."
 }

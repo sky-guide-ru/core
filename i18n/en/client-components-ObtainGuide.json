@@ -35,5 +35,9 @@
  ", докупить на {0}": ", buy the rest for {0}",
  "У тебя: {0}": "You have: {0}",
  "✔ есть{0}": "✔ have{0}",
- "Из своих запасов: −{0}{1}": "From what you own: −{0}{1}"
+ "Из своих запасов: −{0}{1}": "From what you own: −{0}{1}",
+ "{0} не открыто": "{0} locked",
+ "Дешевле всего сейчас: {0} — {1} монет": "Cheapest right now: {0} — {1} coins",
+ "{0} Полная страница на вики Hypixel SkyBlock →": "{0} Full page on the Hypixel SkyBlock wiki →",
+ "{0} Найти на вики Hypixel SkyBlock →": "{0} Find on the Hypixel SkyBlock wiki →"
 }

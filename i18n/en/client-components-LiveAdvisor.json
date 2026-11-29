@@ -66,5 +66,10 @@
  "Хочу ": "I want ",
  "Напиши в чате, чего хочешь добиться: советчик построит путь, а сайт будет вести прогресс": "Write in the chat what you want to achieve: the advisor will build a path and the site will track the progress",
  "🎯 Цель": "🎯 Goal",
- "Обновить разбор": "Refresh review"
+ "Обновить разбор": "Refresh review",
+ "{0} Цель: {1}{2}": "{0} Goal: {1}{2}",
+ "{0} Подсказки «Что делать» и гайды работают и без него.": "{0} The \"What to do\" tips and guides work without it.",
+ "Живой советчик {0}: чтобы получать разбор профиля и задавать вопросы, добавь {1} в {2} (см. README).": "Live advisor {0}: to get a profile review and ask questions, add {1} to {2} (see README).",
+ "Спроси советчика про свой профиль: почему застрял, на что копить, где взять предмет. Чат открывается кнопкой в углу.": "Ask the advisor about your profile: why you're stuck, what to save for, where to get an item. The chat opens with the button in the corner.",
+ "{0} Цель": "{0} Goal"
 }

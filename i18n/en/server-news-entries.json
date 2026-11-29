@@ -432,5 +432,9 @@
  "План HotF строится по цепочке клеток": "HotF plan follows the chain of cells",
  "План в [гайде Foraging](guides/foraging) берёт перки только по цепочке соседних клеток, как в игре.": "The plan in the [Foraging guide](guides/foraging) takes perks only along a chain of adjacent cells, as in the game.",
  "Видно, сколько свободных Token of the Forest, и цену каждого уровня в Whispers.": "Shows how many Tokens of the Forest are free and the Whispers cost of every level.",
- "Two-for-one описан верно: лишний Safari Ticket с Miria's Contest.": "Two-for-one is described correctly: an extra Safari Ticket from Miria's Contest."
+ "Two-for-one описан верно: лишний Safari Ticket с Miria's Contest.": "Two-for-one is described correctly: an extra Safari Ticket from Miria's Contest.",
+ "Новая внешность сайта": "A new look for the site",
+ "Тёмная тема, новые шрифты и спокойные цвета: зелёный для кнопок, золото для уровня и монет.": "Dark theme, new fonts and calm colours: green for buttons, gold for level and coins.",
+ "На [Обзоре](overview) шапка с парящим островом и кнопка «Главное сейчас» к первому шагу плана.": "The [Overview](overview) has a floating-island header and a “Main thing now” button leading to the first plan step.",
+ "Вместо эмодзи по всему сайту иконки предметов из игры.": "Item icons from the game replace emoji across the site."
 }

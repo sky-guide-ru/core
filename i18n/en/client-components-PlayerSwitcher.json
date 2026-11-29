@@ -33,5 +33,6 @@
  "Профиля «{0}» у {1} нет, поэтому открыт {2}. Другие профили — в списке под ником.": "{1} has no profile \"{0}\", so {2} is shown. Other profiles are in the list under the name.",
  "⚠️ {0} в настройках Hypixel выключен доступ к инвентарю через API, поэтому снаряжение, аксессуары, деньги и план здесь неполные.{1}Включить: в игре {2}, затем подождать пару минут.": "⚠️ {0} has inventory API access turned off in the Hypixel settings, so gear, accessories, money and the plan are incomplete here.{1}To enable it: in the game {2}, then wait a couple of minutes.",
  "У тебя": "You have",
- "У {0}": "{0} has"
+ "У {0}": "{0} has",
+ "{0} в настройках Hypixel выключен доступ к инвентарю через API, поэтому снаряжение, аксессуары, деньги и план здесь неполные.{1}Включить: в игре {2}, затем подождать пару минут.": "{0} has inventory API access turned off in the Hypixel settings, so gear, accessories, money and the plan are incomplete here.{1}To enable it: in the game {2}, then wait a couple of minutes."
 }

@@ -25,5 +25,6 @@
  "±0/ч": "±0/h",
  "есть лучше": "better exists",
  "✓ у тебя": "✓ yours",
- "Тот же расчёт, что «Сейчас»: статы вещей прибавляются к твоим HotM, аксессуарам и баффам. Цены — Auction House и Bazaar сейчас; продажу старой вещи в цену не вычитаем.": "Same calculation as \"Now\": item stats are added to your HotM, accessories and buffs. Prices are current Auction House and Bazaar; selling the old item is not subtracted."
+ "Тот же расчёт, что «Сейчас»: статы вещей прибавляются к твоим HotM, аксессуарам и баффам. Цены — Auction House и Bazaar сейчас; продажу старой вещи в цену не вычитаем.": "Same calculation as \"Now\": item stats are added to your HotM, accessories and buffs. Prices are current Auction House and Bazaar; selling the old item is not subtracted.",
+ "Блок {0} ломается за {1} тиков{2}. ": "A {0} block breaks in {1} ticks{2}. "
 }
