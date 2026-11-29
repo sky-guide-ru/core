@@ -4,6 +4,13 @@
 
 ## Не выпущено
 
+## 0.2.92
+
+- «Культуры»: Fortune по каждой культуре (`market/crop-fortune.js`): общий по снаряжению (лучшая часть брони и Equipment на слот из любого хранилища, Farming ×4, Anita ×4) + строка «… Fortune» и Farming Fortune инструмента культуры + Crop Upgrade ×5. `analysis/money.js cropProfits` с профилем отдаёт `ff`, `general`, `wasFortune`, `wasPerHour` и `next` (Crop Upgrade до 9, инструмент до Mk. III с ценой и окупаемостью); `fortune` — свой общий Fortune.
+- `flipSet(flips, { capital, orders })`: набор флипов под лимит ордеров Bazaar жадно по доходу на вложенную монету; `BAZAAR_ORDERS`.
+- `bitsAnalysis`: `cookie.diff` (Bits печенья через лучший товар минус цена), `cookie.bitsPerDay`, `cookie.perks`.
+- Новость «Заработок: культуры, флипы, Пассивное».
+
 ## 0.2.91
 
 - Улучшения гемов: прибавка узла с дробью (Mining Master 3 → 10 — «+0,7 Pristine», раньше округлялось до «+1»), Powder — «≈3,6 млн».

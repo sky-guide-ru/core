@@ -403,5 +403,9 @@
  "Для гемов в улучшениях есть узлы HotM с ценой в Powder, а шаги учитывают, что уже открыто.": "Gemstone upgrades now include HotM nodes with their Powder cost, and the steps account for what is already unlocked.",
  "Окно способа заработка стало нагляднее": "The money method window is easier to read",
  "В окне способа в [Заработке](money) сверху доход сейчас и с улучшениями, ниже вещи и статы плитками.": "The method window in [Money](money) shows current and upgraded income at the top, with gear and stats as tiles below.",
- "Выгодные варианты и дропы показаны полосками, шаги идут по строке, второстепенное свёрнуто.": "Best options and drops are shown as bars, steps fit on one line each, and secondary info is collapsed."
+ "Выгодные варианты и дропы показаны полосками, шаги идут по строке, второстепенное свёрнуто.": "Best options and drops are shown as bars, steps fit on one line each, and secondary info is collapsed.",
+ "Заработок: культуры, флипы, Пассивное": "Money: crops, flips, Passive",
+ "[Культуры](money/crops) считаются по Fortune каждой культуры: броня, инструмент и Crop Upgrade.": "[Crops](money/crops) use each crop's own Fortune: armor, tool and Crop Upgrade.",
+ "Во «Флипах Bazaar» есть готовый набор на 14, 21 или 28 ордеров под свой капитал.": "Bazaar Flips have a ready set for 14, 21 or 28 orders within your capital.",
+ "Bank и Bits собраны во вкладке «Пассивное» вместе с ответом, окупается ли Booster Cookie.": "Bank and Bits are combined in the Passive tab, with an answer on whether a Booster Cookie pays off."
 }
