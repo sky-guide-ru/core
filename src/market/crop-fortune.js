@@ -1,0 +1,151 @@
+// Farming Fortune по каждой культуре: общий (броня, Equipment, Farming, Anita) + инструмент этой культуры + Crop Upgrade.
+// Раньше «Культуры» считали все культуры по одному числу — а у игрока Mk. III на Melon и Mk. I на Carrot дают разницу в разы.
+// Чистые функции: профиль и цены приходят аргументами.
+import { allStoredItems, itemType } from '../parse/gear.js';
+import { ru } from '../../i18n/msg.js';
+
+/** Строка «… Fortune» в описании инструмента → id культуры из CROP_DATA */
+const LORE_CROP = {
+  'Wheat': 'WHEAT', 'Carrot': 'CARROT_ITEM', 'Potato': 'POTATO_ITEM', 'Pumpkin': 'PUMPKIN', 'Melon Slice': 'MELON', 'Melon': 'MELON',
+  'Sugar Cane': 'SUGAR_CANE', 'Cactus': 'CACTUS', 'Cocoa Beans': 'INK_SACK:3', 'Nether Wart': 'NETHER_STALK', 'Mushroom': 'RED_MUSHROOM',
+  'Sunflower': 'DOUBLE_PLANT', 'Moonflower': 'MOONFLOWER', 'Wild Rose': 'WILD_ROSE',
+};
+const CROP_LINE = new RegExp(`^(${Object.keys(LORE_CROP).sort((a, b) => b.length - a.length).join('|')}) Fortune: \\+([\\d.]+)`);
+
+/** Ключи Crop Upgrades в профиле: новые — id предмета, старые — названия */
+const UPG_KEYS = {
+  CARROT_ITEM: ['CARROT'], POTATO_ITEM: ['POTATO'], 'INK_SACK:3': ['COCOA_BEANS'], NETHER_STALK: ['NETHER_WART'],
+  RED_MUSHROOM: ['MUSHROOM_COLLECTION', 'MUSHROOM'], DOUBLE_PLANT: ['SUNFLOWER'],
+};
+/** Лучший инструмент культуры (Mk. III) — для совета «что поднять» */
+export const TOP_TOOL = {
+  WHEAT: 'THEORETICAL_HOE_WHEAT_3', CARROT_ITEM: 'THEORETICAL_HOE_CARROT_3', POTATO_ITEM: 'THEORETICAL_HOE_POTATO_3', PUMPKIN: 'PUMPKIN_DICER_3',
+  MELON: 'MELON_DICER_3', SUGAR_CANE: 'THEORETICAL_HOE_CANE_3', CACTUS: 'CACTUS_KNIFE_3', 'INK_SACK:3': 'COCO_CHOPPER_3',
+  NETHER_STALK: 'THEORETICAL_HOE_WARTS_3', RED_MUSHROOM: 'FUNGI_CUTTER_3', DOUBLE_PLANT: 'THEORETICAL_HOE_SUNFLOWER_3',
+  MOONFLOWER: 'THEORETICAL_HOE_SUNFLOWER_3', WILD_ROSE: 'THEORETICAL_HOE_WILD_ROSE_3',
+};
+export const CROP_UPG_MAX = 9;
+const ANITA_FF = 4, LEVEL_FF = 4, UPG_FF = 5;
+
+const ARMOR_SLOT = /\b(HELMET|CHESTPLATE|LEGGINGS|BOOTS)\b/;
+const EQUIP_SLOT = /\b(NECKLACE|CLOAK|BELT|GLOVES|BRACELET)\b/;
+const clean = s => String(s || '').replace(/§./g, '').trim();
+const stripName = s => clean(s).replace(/^[^A-Za-z0-9]+/, '');
+
+/** Первое число строки «Farming Fortune: +59 (+7) (+32)» */
+export function loreFarmingFortune(it) {
+  for (const l of it?.lore || []) {
+    const m = /^Farming Fortune: \+([\d.]+)/.exec(clean(l));
+    if (m) return Number(m[1]) || 0;
+  }
+  return 0;
+}
+
+/** { cropId: fortune } из строк «Melon Slice Fortune: +317» */
+export function loreCropFortunes(it) {
+  const out = {};
+  for (const l of it?.lore || []) {
+    const m = CROP_LINE.exec(clean(l));
+    if (m) out[LORE_CROP[m[1]]] = Number(m[2]) || 0;
+  }
+  return out;
+}
+
+const tierOf = id => { const m = /_(\d)$/.exec(id || ''); return m ? Number(m[1]) : 1; };
+
+/**
+ * Общий Farming Fortune по лучшему, что есть у игрока: лучшая часть брони и Equipment на каждый слот (из любого хранилища),
+ * Farming ×4 и перк Anita ×4. Питомец и временные бонусы не входят.
+ * @returns {{ total: number, armor: number, equipment: number, level: number, anita: number, armorName: string|null }}
+ */
+export function generalFarmingFortune(member, typeOf = itemType) {
+  const items = allStoredItems(member?.inv || {}).filter(it => !it.pet);
+  const best = {};
+  let armorName = null, armorBest = 0;
+  for (const it of items) {
+    const ff = loreFarmingFortune(it);
+    if (!ff) continue;
+    const type = String(typeOf(it) || '');
+    const slot = (ARMOR_SLOT.exec(type) || EQUIP_SLOT.exec(type) || [])[1];
+    if (!slot) continue;
+    if (ff > (best[slot] || 0)) best[slot] = ff;
+    if (slot === 'CHESTPLATE' && ff > armorBest) { armorBest = ff; armorName = stripName(it.name); }
+  }
+  const sum = re => Object.entries(best).filter(([k]) => re.test(k)).reduce((s, [, v]) => s + v, 0);
+  const armor = sum(ARMOR_SLOT), equipment = sum(EQUIP_SLOT);
+  const level = Number(member?.skills?.farming?.level || 0) * LEVEL_FF;
+  const anitaLvl = Number(member?.jacob?.perks?.double_drops || 0);
+  const anita = anitaLvl * ANITA_FF;
+  return { total: Math.round(armor + equipment + level + anita), armor: Math.round(armor), equipment: Math.round(equipment), level, anita, anitaLvl, armorName };
+}
+
+/**
+ * Fortune по культурам.
+ * @param {object} member
+ * @param {string[]} cropIds id из CROP_DATA
+ * @param {{ general?: number, typeOf?: Function }} [o] general — общий Fortune вместо расчёта по снаряжению
+ * @returns {{ general: object, crops: Record<string, { total, general, tool, toolFF, toolId, toolName, toolTier, upgrade, upgradeLvl }> }}
+ */
+export function cropFortunes(member, cropIds, o = {}) {
+  const g = generalFarmingFortune(member, o.typeOf);
+  const general = o.general != null && Number.isFinite(Number(o.general)) ? Number(o.general) : g.total;
+  const tools = {};
+  for (const it of allStoredItems(member?.inv || {})) {
+    const cf = loreCropFortunes(it);
+    const keys = Object.keys(cf);
+    if (!keys.length) continue;
+    const toolFF = loreFarmingFortune(it);
+    for (const id of keys) {
+      const sum = cf[id] + toolFF;
+      if (!tools[id] || sum > tools[id].crop + tools[id].toolFF) tools[id] = { crop: cf[id], toolFF, id: it.id, name: stripName(it.name) };
+    }
+  }
+  const cu = member?.garden?.cropUpgrades || {};
+  const upgOf = id => Number(cu[id] ?? (UPG_KEYS[id] || []).map(k => cu[k]).find(v => v != null) ?? 0) || 0;
+  const crops = {};
+  for (const id of cropIds) {
+    const t = tools[id];
+    const lvl = Math.min(CROP_UPG_MAX, upgOf(id));
+    const tool = t ? Math.round(t.crop) : 0, toolFF = t ? Math.round(t.toolFF) : 0;
+    crops[id] = {
+      total: Math.round(general + tool + toolFF + lvl * UPG_FF), general: Math.round(general), tool, toolFF,
+      toolId: t?.id || null, toolName: t?.name || null, toolTier: t ? tierOf(t.id) : 0, upgrade: lvl * UPG_FF, upgradeLvl: lvl,
+    };
+  }
+  return { general: { ...g, used: Math.round(general), custom: general !== g.total }, crops };
+}
+
+/**
+ * Что поднять дальше для культуры: Crop Upgrade до максимума и инструмент до Mk. III.
+ * Прибавка в час — от нынешнего дохода культуры: дроп растёт как (100 + Fortune).
+ * @param {{ id, perHour }} row строка cropProfits
+ * @param {object} f запись cropFortunes().crops[id]
+ * @param {{ price?(id): number, mk3Fortune?: number }} o mk3Fortune — сколько даёт Mk. III на других культурах игрока
+ */
+export function cropNextSteps(row, f, o = {}) {
+  const out = [];
+  if (!row || !f || !(row.perHour > 0)) return out;
+  const gainOf = add => row.perHour * add / (100 + f.total);
+  if (f.upgradeLvl < CROP_UPG_MAX) {
+    const add = (CROP_UPG_MAX - f.upgradeLvl) * UPG_FF;
+    out.push({ kind: 'upgrade', crop: row.id, from: f.upgradeLvl, to: CROP_UPG_MAX, fortune: add, cost: 0, currency: 'Copper', gain: Math.round(gainOf(add)) });
+  }
+  const top = TOP_TOOL[row.id];
+  if (top && f.toolTier < 3) {
+    const target = o.mk3Fortune || 250;
+    const add = Math.max(0, target - f.tool);
+    const cost = Math.max(0, (o.price?.(top) || 0) - (f.toolId ? o.price?.(f.toolId) || 0 : 0));
+    const gain = gainOf(add);
+    if (add > 0) out.push({ kind: 'tool', crop: row.id, from: f.toolId, to: top, fortune: Math.round(add), cost: Math.round(cost), currency: 'coins', gain: Math.round(gain), payback: cost && gain > 0 ? Math.round(cost / gain * 10) / 10 : null, approx: true });
+  }
+  return out;
+}
+
+/** Типичный Fortune культуры у Mk. III игрока (медиана), иначе null */
+export function mk3Fortune(fortunes) {
+  const v = Object.values(fortunes || {}).filter(f => f.toolTier >= 3).map(f => f.tool).sort((a, b) => a - b);
+  return v.length ? v[Math.floor(v.length / 2)] : null;
+}
+
+/** Подпись общего Fortune: из чего он сложен */
+export const generalNote = g => [g.armorName, g.equipment ? 'Equipment' : null, g.level ? ru`Farming ${g.level / LEVEL_FF}` : null, g.anitaLvl ? ru`Anita ${g.anitaLvl}/15` : null].filter(Boolean).join(', ');

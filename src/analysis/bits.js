@@ -2,6 +2,10 @@
 import { BITS_SHOP, COOKIE_BITS, FAME_RANKS } from './wealth-data.js';
 import { tx } from '../../i18n/msg.js';
 
+/** Booster Cookie действует 4 дня; бонусы — ради них печенье и берут */
+const COOKIE_DAYS = 4;
+const COOKIE_PERKS = ['+15 Magic Find', '+25 Wisdom', '/bazaar и /ah отовсюду', 'монеты не теряются при смерти'];
+
 // «EXPERTISE;1» → «Книга Expertise I» (в NEU у всех книг одно имя Enchanted Book)
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 function bookName(id) {
@@ -48,7 +52,11 @@ export function bitsAnalysis(member, ctx) {
     bits,
     cookie: { price: cookiePrice, bits: cookieBits, coinsPerBit: cookiePrice > 0 ? cookiePrice / cookieBits : 0,
       // Продать все Bits печенья через лучший товар: сколько монет вернётся с одного печенья
-      returnOnBest: best ? Math.round(cookieBits * best.perBit) : 0 },
+      returnOnBest: best ? Math.round(cookieBits * best.perBit) : 0,
+      // Bits за сутки, пока печенье действует (4 дня), и окупается ли печенье одними Bits
+      bitsPerDay: Math.round(cookieBits / COOKIE_DAYS),
+      diff: best && cookiePrice > 0 ? Math.round(cookieBits * best.perBit - cookiePrice) : null,
+      perks: COOKIE_PERKS },
     best: best && { id: best.id, name: best.name, perBit: best.perBit, bits: best.bits, price: best.price },
     bitsWorth: best && bits ? Math.round(bits * best.perBit) : 0,
     items, forYou,

@@ -3,8 +3,9 @@ export { DEFAULT_BAZAAR_TAX, ahNet, median, parseIngredient, marketId, extractRe
 export { parseBazaar } from './bazaar.js';
 export { auctionKey, createBinBuilder, createSoldStore, recordSale, pruneSold, soldStats } from './auctions.js';
 export { pushHourly, trend, trendLabel } from './history.js';
-export { bazaarFlips, npcFlips, craftFlips, forgeFlips, binSnipes, buyPrice, sellValue, planForge, BAZAAR_SHARE, DEMAND_SHARE, SUSPICIOUS_PCT } from './flips.js';
+export { bazaarFlips, flipSet, BAZAAR_ORDERS, npcFlips, craftFlips, forgeFlips, binSnipes, buyPrice, sellValue, planForge, BAZAAR_SHARE, DEMAND_SHARE, SUSPICIOUS_PCT } from './flips.js';
 export { CROP_DATA, compressionForms, rawValue, cropProfits } from './crops.js';
+export { cropFortunes, cropNextSteps, generalFarmingFortune, generalNote, mk3Fortune, TOP_TOOL, CROP_UPG_MAX } from './crop-fortune.js';
 export { METHODS, moneyMethods, moneyMethodsSteps, moneyPlan, estimateFarmingFortune, hasAny, ownedIds } from './methods.js';
 export { makeSession, personalRate } from './calibration.js';
 export { topMovers } from './movers.js';
