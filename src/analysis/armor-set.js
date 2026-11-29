@@ -112,7 +112,10 @@ function pieceInfo(p, ctx, pieceGuide, pool) {
   const g = pieceGuide(p.id);
   const methods = g?.methods || [];
   const market = methods.find(m => m.kind === 'market');
-  const best = methods.find(m => m.best) || null;
+  // самый дешёвый способ, которым можно взять кусок прямо сейчас: аукцион без лотов (цена — по прошлым продажам)
+  // и NPC ивента, которого сейчас нет, уступают NPC и крафту (Angler: «продают за 23» на аукционе, а у NPC — 100 монет всегда)
+  const now = methods.filter(m => m.total > 0 && m.kind !== 'trade' && !m.noLots && m.place?.event?.active !== false);
+  const best = now.sort((a, b) => (a.total - (a.fromStock || 0)) - (b.total - (b.fromStock || 0)))[0] || methods.find(m => m.best) || null;
   const craft = methods.find(m => m.kind === 'craft' || m.kind === 'forge') || null;
   const tree = craft?.steps?.find(s => s.tree)?.tree || [];
   const first = best || market || methods[0] || null;
@@ -122,7 +125,7 @@ function pieceInfo(p, ctx, pieceGuide, pool) {
     ...(owned ? { have: owned.n > 0, where: owned.where.map(([w]) => w) } : {}),
     price: best?.total ?? market?.total ?? null,
     ...(market ? { market: market.market } : {}),
-    how: first ? { kind: first.kind, title: first.title, viaRu: VIA_RU[first.kind] || '' } : null,
+    how: first ? { kind: first.kind, title: first.title, viaRu: VIA_RU[first.kind] || '', ...(placeOf(first) ? { where: placeOf(first) } : {}) } : null,
     wear: wearReqs(it?.lore, ctx.member, ctx.collections),
     craft: craft ? {
       kind: craft.kind, total: craft.total ?? null,
@@ -131,6 +134,13 @@ function pieceInfo(p, ctx, pieceGuide, pool) {
       inputs: tree.slice().sort((a, b) => (ctx.items.get(b.id)?.type === p.slot) - (ctx.items.get(a.id)?.type === p.slot) || (b.total ?? 0) - (a.total ?? 0)).map(n => ({ id: n.id, name: n.name, count: n.count, total: n.total ?? null, via: n.via, viaRu: n.viaRu || '', ...(n.have ? { have: n.have } : {}) })),
     } : null,
   };
+}
+
+// где стоит NPC: «Hub · /warp hub»
+function placeOf(m) {
+  const pl = m.place;
+  if (!pl?.islandRu) return null;
+  return pl.warp?.warp ? tx`${pl.islandRu} · /warp ${pl.warp.warp}` : pl.islandRu;
 }
 
 // во что кусок улучшается: рецепт (крафт или Forge), где он — ингредиент, а результат — броня того же слота

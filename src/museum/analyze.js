@@ -206,11 +206,12 @@ export function museumItemStatus(m, itemId, o = {}) {
   }
   const entryId = ids[0];
   const e = cat.entries.get(entryId);
-  const base = { entry: entryId, cat: e.cat, catRu: CATEGORY_BY_ID[e.cat]?.ru, xp: e.xp, set: e.set || undefined, parents: e.parents, children: e.children };
+  const nm = id => { const x = cat.entries.get(id); return x?.set ? setName(x.set, o.name || (i => i)) : (o.name?.(id) || id); };
+  // имя сета нужно и без Museum API (гость, API выключен): иначе в карточке «Входит в сет : …» с пустым именем
+  const base = { entry: entryId, cat: e.cat, catRu: CATEGORY_BY_ID[e.cat]?.ru, xp: e.xp, set: e.set || undefined, setName: e.set ? nm(entryId) : undefined, parents: e.parents, children: e.children };
   if (mu?.status !== 'ok') return { ...base, status: 'unknown', apiOff: mu?.status === 'off' };
   const a = analyzeMuseum(m, { ...o, full: true });
   const row = a.entries.find(x => x.id === entryId);
-  const nm = id => { const x = cat.entries.get(id); return x?.set ? setName(x.set, o.name || (i => i)) : (o.name?.(id) || id); };
   const names = Object.fromEntries([...e.parents, ...e.children, row.via].filter(Boolean).map(id => [id, nm(id)]));
-  return { ...base, status: row.status, via: row.via, gain: row.gain, owned: row.owned, cost: row.cost, names, setName: e.set ? nm(entryId) : undefined, value: a.value };
+  return { ...base, status: row.status, via: row.via, gain: row.gain, owned: row.owned, cost: row.cost, names, value: a.value };
 }
