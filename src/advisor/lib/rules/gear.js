@@ -286,25 +286,55 @@ export function upgradeRules(ctx, add) {
 }
 
 const MOLTEN = ['MOLTEN_NECKLACE', 'MOLTEN_CLOAK', 'MOLTEN_BELT', 'MOLTEN_BRACELET'];
+const SLOT_RU = ['ожерелье', 'плащ', 'пояс', 'перчатки'];
+const slotOfType = t => (/NECKLACE/.test(t) ? 0 : /CLOAK/.test(t) ? 1 : /BELT/.test(t) ? 2 : /GLOVES|BRACELET/.test(t) ? 3 : -1);
+
+/** Слоты Equipment, для которых у игрока уже есть вещь вне надетого (Wardrobe, хранилища): slot → вещь */
+function ownedEquipBySlot(ctx) {
+  const out = new Map();
+  const list = ctx.gear?.equipment || [];
+  for (const it of list) {
+    if (!it?.id || it.where === 'Экипировка') continue;
+    const s = slotOfType(String(it.type || ''));
+    if (s >= 0 && !out.has(s)) out.set(s, it);
+  }
+  return out;
+}
 
 export function equipmentRules(ctx, add) {
+  if (ctx.m.inv?.apiDisabled) return;
   const eq = ctx.m.inv?.equipment || [];
-  const empty = 4 - eq.filter(i => i?.id).length;
-  if (empty > 0 && !ctx.m.inv?.apiDisabled) {
+  const empty = [0, 1, 2, 3].filter(i => !eq[i]?.id);
+  if (!empty.length) return;
+  // Пустой слот, а вещь для него уже есть (данжевый набор в Wardrobe и т. п.): надеть, а не покупать Molten
+  const owned = ownedEquipBySlot(ctx);
+  const have = empty.filter(i => owned.has(i));
+  const none = empty.filter(i => !owned.has(i));
+  if (have.length) {
     add({
-      id: 'gear-equipment', cat: 'Снаряжение', priority: 70, effort: 'минуты, нужны монеты',
-      title: ru`Заполни пустые слоты экипировки: ${empty} из 4`,
-      why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.',
-      how: [
-        'Ранний вариант: экипировка из Rift и Dojo (Black Belt), Crimson Isle — Molten-экипировка из Kuudra',
-        'Для данжей стандарт — Molten-сет или его улучшения с атрибутами',
-      ],
-      items: MOLTEN,
-      // Цена Molten-экипировки на пустые слоты: без неё шаг выглядел бесплатным и вставал наверх даже на пустом профиле
-      cost: MOLTEN.map(id => ctx.price(id)).filter(Boolean).sort((a, b) => a - b).slice(0, empty).reduce((a, b) => a + b, 0) || undefined,
+      id: 'gear-equipment-wear', cat: 'Снаряжение', priority: 40, effort: 'минуты',
+      title: ru`Надень Equipment из Wardrobe: пусто ${have.length} из 4`,
+      why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Вещи для этих слотов у тебя уже есть.',
+      how: have.map(i => tx`${SLOT_RU[i]}: ${owned.get(i).name || owned.get(i).id}${owned.get(i).where ? tx` (${owned.get(i).where})` : ''}`),
+      items: have.map(i => owned.get(i).id),
       link: 'gear',
     });
   }
+  if (!none.length) return;
+  const ids = none.map(i => MOLTEN[i]);
+  add({
+    id: 'gear-equipment', cat: 'Снаряжение', priority: 70, effort: 'минуты, нужны монеты',
+    title: ru`Заполни пустые слоты экипировки: ${none.length} из 4`,
+    why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.',
+    how: [
+      'Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle',
+      'Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров',
+    ],
+    items: ids,
+    // Цена Molten-экипировки на пустые слоты: без неё шаг выглядел бесплатным и вставал наверх даже на пустом профиле
+    cost: ids.map(id => ctx.price(id)).filter(Boolean).reduce((a, b) => a + b, 0) || undefined,
+    link: 'gear',
+  });
 }
 
 /** План гемов: из разбора снаряжения (ядро считает его по ценам покупки) или здесь же по ценам плана */
