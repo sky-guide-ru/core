@@ -133,7 +133,7 @@ test('порядок покупки учитывает связи перков, 
   assert.ok(order.includes('professional') && order.includes('gem_lover'));
 
   const empty = hotmTreeSection({ mining: { hotm: { level: 5 }, nodes: {}, tokensSpent: 0, powder: {} } }, {});
-  const take = empty.builds.find(b => b.id === 'gems').steps[0];
+  const take = { add: empty.builds.find(b => b.id === 'gems').steps.filter(x => x.kind === 'take').flatMap(x => x.add) };
   for (let i = 1; i <= take.add.length; i++) assert.ok(connected(empty, take.add.slice(0, i)));
 
   const stuck = hotmTreeSection({ mining: { hotm: { level: 1 }, nodes: { mining_speed: 1 }, tokensSpent: 1, powder: {} } }, {});
@@ -200,11 +200,67 @@ test('HotF: цены Whispers по вики, токены и сборки, ко�
   const s = hotfTreeSection({ hotfXp: 40_000, hotfNodes: {}, gather: { tokensForest: 0, whispers: {} } }, {});
   assert.deepEqual(s.tokens, { total: 7, spent: 0, free: 7 });
   for (const b of s.builds) {
-    const take = b.steps[0].add;
+    const take = b.steps.filter(x => x.kind === 'take').flatMap(x => x.add);
     assert.equal(take.length, 7, b.id);
     for (let i = 1; i <= take.length; i++) assert.ok(connected(s, take.slice(0, i)), `${b.id}: шаг ${take[i - 1]} не соединён`);
     // «взять» — только то, до чего можно дойти по сборке на этом уровне дерева
     const add = Object.entries(b.targets).filter(([, x]) => x.status === 'add').map(([id]) => id);
     assert.ok(connected(s, add), `${b.id}: «взять» не связано`);
   }
+});
+
+test('HotM после сброса: перки шагами по ~6, цель и уровень на нынешний Powder, мостик не «по желанию»', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: { mithrilAvail: 9e6, gemstoneAvail: 3e6, glaciteAvail: 4e5 } } }, {});
+  const b = s.builds.find(x => x.id === 'glacite');
+  const takes = b.steps.filter(x => x.kind === 'take');
+  assert.ok(takes.length >= 3, 'не одна стена из 24 перков');
+  for (const t of takes) assert.ok(t.add.length <= 8, t.add.join());
+  assert.equal(takes.flatMap(t => t.add).length, 24, 'все 24 токена расписаны');
+  const g = Object.assign({}, ...takes.map(t => t.goals));
+  assert.equal(g.mining_speed.target, 50);
+  assert.equal(g.mining_speed.now, 50, '9 млн Mithril хватает на Mining Speed до максимума');
+  assert.ok(g.professional.now > 1 && g.professional.now < 140, 'Gemstone хватает только на часть');
+  assert.equal(g.seasoned_mineman.target, 1, 'мостик — 1 уровень');
+  assert.equal(b.targets.seasoned_mineman.status, 'bridge', 'мостик к Front Loaded — нужен, а не «по желанию»');
+  assert.ok(b.powder.need.GEMSTONE > 0 && b.powder.left.MITHRIL < 9e6);
+});
+
+test('HotM: «взять» и мостики вместе не больше токенов, лишнее — «не хватает токенов»', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: {} } }, {});
+  for (const b of s.builds) {
+    const n = Object.values(b.targets).filter(t => ['add', 'bridge'].includes(t.status)).length;
+    assert.ok(n <= 24, `${b.id}: ${n} перков на 24 токена`);
+  }
+  const g = s.builds.find(b => b.id === 'glacite');
+  assert.ok(g.notoken.length > 0 && g.notoken.every(id => g.targets[id].status === 'notoken'));
+  assert.notEqual(g.targets.sheer_force.status, 'notoken', 'способность важнее лёгких перков трупов');
+});
+
+test('HotM и HotF на любом уровне: «взять» + мостики не больше свободных токенов во всех сборках', () => {
+  const cnt = b => Object.entries(b.targets).filter(([id, t]) => ['add', 'bridge'].includes(t.status) && !['center_of_the_forest', 'core_of_the_mountain'].includes(id)).length;
+  for (let L = 1; L <= 10; L++) {
+    const core = L >= 5 ? L : 0;
+    const s = hotmTreeSection({ mining: { hotm: { level: L }, nodes: core ? { core_of_the_mountain: core } : {}, tokensSpent: 0, powder: {} } }, {});
+    for (const b of s.builds) assert.ok(cnt(b) <= s.tokens.free, `HotM ${L} ${b.id}: ${cnt(b)} > ${s.tokens.free}`);
+  }
+  [0, 3000, 12000, 37000, 97000, 197000, 347000, 547000].forEach((xp, i) => {
+    const s = hotfTreeSection({ hotfXp: xp, hotfNodes: {}, gather: { tokensForest: 0, whispers: {} } }, {});
+    for (const b of s.builds) assert.ok(cnt(b) <= s.tokens.free, `HotF ${i + 1} ${b.id}: ${cnt(b)} > ${s.tokens.free}`);
+  });
+});
+
+test('HotM: лишний токен Hypixel (retroactive_tier2_token) — 25 токенов на HotM 10', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+  assert.deepEqual(s.tokens, { total: 25, spent: 0, free: 25 });
+  const g = s.builds.find(b => b.id === 'glacite');
+  assert.ok(g.steps.filter(x => x.kind === 'take').flatMap(x => x.add).length <= 25);
+});
+
+test('HotM: токен не тратится на мостик, за которым не хватает токена на сам перк', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+  const g = s.builds.find(b => b.id === 'glacite');
+  const takes = g.steps.filter(x => x.kind === 'take');
+  const last = takes.at(-1).add.at(-1);
+  assert.ok(g.perks.includes(last), `последний шаг не мостик: ${last}`);
+  assert.equal(takes[0].spare, 25 - takes.flatMap(x => x.add).length);
 });

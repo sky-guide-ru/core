@@ -258,7 +258,24 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
   const fit = (ids, n) => { const r = []; for (const id of ids) { if (!NO_TOKEN.has(id)) { if (n <= 0) break; n--; } r.push(id); } return r; };
   if (free == null) take = buyNow.slice(0, 4);
   else if (free > 0) take = fit(buyNow, free);
-  if (take.length) steps.push({ kind: 'take', add: take, bridge: bridgeOf(take), free });
+  // мостик в конце без перка за ним — пустая трата токена
+  while (take.length && bridgeOf([take[take.length - 1]]).length && !b.perks.includes(take[take.length - 1])) take.pop();
+  const spareTok = free == null ? 0 : Math.max(0, free - take.filter(id => !NO_TOKEN.has(id)).length);
+  // на лишний токен — перк «по желанию», который стоит прямо рядом со взятыми
+  const spareFor = [];
+  for (const id of b.optional || []) {
+    if (spareFor.length >= spareTok || !by[id] || by[id].state === 'locked' || owned.includes(id) || take.includes(id)) continue;
+    const path = purchaseOrder(tree, [id], owned.concat(take, spareFor));
+    if (path.length === 1) spareFor.push(id);
+  }
+  // Больше 6 токенов разом — стена перков: делим на шаги по ~6 в порядке покупки (мостик не отрываем от перка за ним)
+  for (let i = 0, part = 0; i < take.length; part++) {
+    let j = Math.min(take.length, i + 6);
+    while (j < take.length && bridgeOf([take[j - 1]]).length) j++;
+    const add = take.slice(i, j);
+    steps.push({ kind: 'take', add, bridge: bridgeOf(add), free: part ? null : free, part, spare: part ? 0 : spareTok, spareFor: part ? [] : spareFor });
+    i = j;
+  }
   if (free != null && buyNow.length > take.length) {
     // Сброс дерева: снимаем лишнее (а если не хватает — перки «по желанию»), но только так,
     // чтобы оставшееся дерево не разорвалось. Снимаем с краёв, проходами по кругу.
@@ -280,13 +297,45 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
     route = route.slice(0, remove.length);
     if (route.length) steps.push({ kind: 'swap', add: route, bridge: bridgeOf(route), remove: remove.slice(0, route.length) });
   }
+  let powder = null;
   if (avail) {
-    const done = new Set();
-    const { plan } = spendPlan(tree, seq.filter(id => b.perks.includes(id)), avail, done, capsOf(tree, b));
-    // докачиваем только перки сборки: остальные — «по желанию» или на снятие
-    for (const x of plan.slice(0, Math.max(1, 5 - steps.length))) steps.push({ kind: 'up', ...x });
+    // Powder считаем так, будто перки из шагов «взять» уже взяты (1 уровень за токен): видно, до какого уровня
+    // хватает запаса прямо сейчас, а что останется на потом
+    const added = new Set(steps.flatMap(st => st.add || []));
+    const vt = { ...tree, perks: tree.perks.map(p => (added.has(p.id) && p.level === 0 ? { ...p, level: 1 } : p)) };
+    const caps = capsOf(tree, b);
+    const order = seq.filter(id => b.perks.includes(id));
+    const { plan, left } = spendPlan(vt, order, avail, new Set(), caps);
+    const reach = {};
+    for (const x of plan) reach[x.id] = Math.max(reach[x.id] || 0, x.to);
+    for (const st of steps) {
+      st.goals = Object.fromEntries((st.add || []).filter(id => by[id]).map(id => [id, { target: (st.bridge || []).includes(id) ? 1 : caps[id] ?? by[id].max, now: Math.max(1, reach[id] || 1) }]));
+    }
+    // докачиваем только перки сборки, уже взятые раньше: остальные — «по желанию» или на снятие
+    const ups = plan.filter(x => !added.has(x.id));
+    for (const x of ups.slice(0, Math.max(1, 5 - steps.length))) steps.push({ kind: 'up', ...x, target: caps[x.id] ?? by[x.id].max });
+    // сколько Powder ещё нужно, чтобы довести сборку до целей после того, что можно вложить сейчас
+    const need = {};
+    for (const id of order) {
+      const p = vt.perks.find(x => x.id === id);
+      if (!p || !p.level) continue;
+      const from = Math.max(p.level, reach[id] || 0);
+      for (let l = from; l < Math.min(p.max, caps[id] ?? p.max); l++) {
+        const e = { level: l, level0: l, maxLevel: p.max };
+        const c = calc(TREES[tree.kind][id].cost, e);
+        const kind = String(calc(TREES[tree.kind][id].powder, e) ?? TREES[tree.kind][id].powder);
+        if (typeof c === 'number' && c > 0) need[kind] = (need[kind] || 0) + Math.floor(c);
+      }
+    }
+    powder = { avail, left, need };
   }
-  return steps;
+  // Перки сборки, на которые не хватит токенов даже после перестановки: свободные + то, что можно снять
+  let notoken = [];
+  if (free != null) {
+    const spare = owned.filter(id => b.extra?.includes(id) || b.optional?.includes(id)).length;
+    notoken = buyNow.slice(fit(buyNow, free + spare).length).filter(id => b.perks.includes(id));
+  }
+  return { steps, powder, notoken };
 }
 
 function buildsFor(kind, tree, o = {}) {
@@ -297,7 +346,10 @@ function buildsFor(kind, tree, o = {}) {
       missing: ordered(b).filter(id => !have.has(id)),
       extra: [...have].filter(id => !b.perks.includes(id) && !b.optional?.includes(id) && !['core_of_the_mountain', 'center_of_the_forest'].includes(id)),
     };
-    r.steps = stepsFor(kind, tree, r, o);
+    const sp = stepsFor(kind, tree, r, o);
+    r.steps = sp.steps;
+    r.powder = sp.powder;
+    r.notoken = sp.notoken;
     // Цель по каждому перку: до какого уровня качать (max — до максимума), брать ли вообще
     r.targets = {};
     const caps = capsOf(tree, b);
@@ -313,6 +365,10 @@ function buildsFor(kind, tree, o = {}) {
     }
     // что план предлагает снять при перестановке — помечаем «снять», даже если это перк «по желанию»
     for (const st of r.steps) for (const id of st.remove || []) r.targets[id] = { target: 0, status: 'remove' };
+    // на эти перки токенов не хватает: не «взять», а отдельной группой
+    for (const id of r.notoken) if (r.targets[id]?.status === 'add') r.targets[id] = { ...r.targets[id], status: 'notoken' };
+    // мостик из шага «взять» — нужен для прохода, а не «по желанию»
+    for (const st of r.steps) for (const id of st.bridge || []) if (!b.perks.includes(id) && !(st.remove || []).includes(id)) r.targets[id] = { target: 1, status: 'bridge' };
     return r;
   });
 }
@@ -325,7 +381,7 @@ export function hotmTreeSection(m, ctx = {}) {
   const core = Number(nodes.core_of_the_mountain ?? nodes.special_0 ?? mi.potm ?? 0);
   const tree = buildTree('hotm', nodes, { level, potm: core, layout: ctx.adv?.opts?.constants?.hotmlayout?.hotm });
   const avail = { MITHRIL: mi.powder?.mithrilAvail || 0, GEMSTONE: mi.powder?.gemstoneAvail || 0, GLACITE: mi.powder?.glaciteAvail || 0 };
-  const total = hotmTokens(level, core);
+  const total = hotmTokens(level, core) + (mi.tokenBonus || 0);
   const spent = mi.tokensSpent ?? null;
   const free = spent != null ? Math.max(0, total - spent) : null;
   const builds = buildsFor('hotm', tree, { free: free ?? 0, avail });

@@ -66,5 +66,21 @@
  "{0}качается": "{0}leveling",
  "{0}не взят": "{0}not taken",
  "О сборке «{0}»": "About the \"{0}\" build",
- "Сборки сверены с: {0}. Где точных уровней в источниках нет, стоит «взять, уровни по остатку».": "Builds checked against: {0}. Where sources have no exact levels, it says \"take, levels with what's left\"."
+ "Сборки сверены с: {0}. Где точных уровней в источниках нет, стоит «взять, уровни по остатку».": "Builds checked against: {0}. Where sources have no exact levels, it says \"take, levels with what's left\".",
+ "взять за токен": "take for a token",
+ "макс {0}": "max {0}",
+ " · хватит Powder": " · enough Powder",
+ " · сейчас до {0}": " · now up to {0}",
+ " · Powder позже": " · Powder later",
+ "В запасе: {0}. ": "In stock: {0}. ",
+ "До целей сборки ещё нужно: {0}.": "Still needed for the build targets: {0}.",
+ "Запаса хватает на всю сборку.": "Your stock covers the whole build.",
+ "Затем возьми": "Then take",
+ "· свободных токенов: {0}, по порядку": "· free tokens: {0}, in order",
+ " · цель {0}": " · target {0}",
+ "взять за токен: через него проход к нужным перкам": "take for a token: it leads to the perks you need",
+ "не хватает токенов": "not enough tokens",
+ "не хватает токенов: на остальные перки и проходы уходят все": "not enough tokens: the other perks and paths use them all",
+ "Ещё 1 токен — по желанию:": "1 more token, optional:",
+ "Ещё {0} токена — по желанию:": "{0} more tokens, optional:"
 }
