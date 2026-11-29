@@ -198,30 +198,30 @@ const STAT_STEP = i => (i < 15 ? 1 : i < 25 ? 2 : 3);
 /** Награда вехи i (0…29) в ветке: { stat: число }, xp, rarity. */
 export const DAVID_TRACKS = [
   {
-    key: 'menu', ru: 'Новые атрибуты', what: 'сколько разных атрибутов открыто',
+    key: 'menu', ru: 'Новые атрибуты', icon: 'HUNTING_TOOLKIT', sub: 'разные атрибуты', what: 'сколько разных атрибутов открыто',
     how: 'Извлеки хотя бы один осколок каждого нового вида: дешёвые Common-осколки берут на Bazaar, новые виды дают фьюжн.',
     need: [2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 29, 33, 37, 41, 45, 50, 55, 60, 65, 70, 76, 82, 88, 94, 100, 110, 120, 130, 140, 150],
     reward: i => ({ Sweep: i < 5 ? 1 : i < 10 ? 2 : i < 15 ? 3 : i < 20 ? 4 : 5, ...(i % 5 === 0 && i > 0 ? { 'Hunting Wisdom': 1, 'Foraging Wisdom': 1 } : {}) }),
     rarity: { 5: 'UNCOMMON', 11: 'RARE', 17: 'EPIC', 23: 'LEGENDARY', 29: 'MYTHIC' },
   },
   {
-    key: 'stacks', ru: 'Извлечённые осколки', what: 'сколько осколков извлечено (Syphon) всего',
+    key: 'stacks', ru: 'Извлечённые осколки', icon: 'PRISMARINE_SHARD', sub: 'Syphon в /huntingbox', what: 'сколько осколков извлечено (Syphon) всего',
     how: 'Извлекай пойманные осколки в /huntingbox, а не копи их. Каждый осколок идёт в счёт, даже если атрибут уже высокий.',
     need: [5, 10, 20, 30, 40, 50, 75, 100, 125, 150, 200, 250, 300, 350, 400, 500, 600, 700, 850, 1000, 1200, 1400, 1600, 1800, 2000, 2500, 3000, 3500, 4000, 5000],
     reward: () => ({ 'Hunter Fortune': 1 }),
   },
-  { key: 'combat', ru: 'Охоты в бою', what: 'осколки боевых мобов (Huntaxe + Black Hole)', how: 'Huntaxe + Black Hole на боевых мобах Galatea.', need: HUNTS, reward: i => ({ Strength: STAT_STEP(i) }) },
-  { key: 'fishing', ru: 'Охоты в воде', what: 'осколки водных существ (Fishing Net)', how: 'Fishing Net на водных существах.', need: HUNTS, reward: i => ({ Health: STAT_STEP(i) }) },
-  { key: 'forest', ru: 'Охоты в лесу', what: 'осколки лесных мобов (Lasso)', how: 'Lasso на лесных мобах.', need: HUNTS, reward: i => ({ 'Foraging Fortune': STAT_STEP(i) }) },
+  { key: 'combat', ru: 'Охоты в бою', icon: 'VENATOR_GENESIS', sub: 'Huntaxe + Black Hole', what: 'осколки боевых мобов (Huntaxe + Black Hole)', how: 'Huntaxe + Black Hole на боевых мобах Galatea.', need: HUNTS, reward: i => ({ Strength: STAT_STEP(i) }) },
+  { key: 'fishing', ru: 'Охоты в воде', icon: 'BASIC_FISHING_NET', sub: 'Fishing Net', what: 'осколки водных существ (Fishing Net)', how: 'Fishing Net на водных существах.', need: HUNTS, reward: i => ({ Health: STAT_STEP(i) }) },
+  { key: 'forest', ru: 'Охоты в лесу', icon: 'ABYSMAL_LASSO', sub: 'Lasso', what: 'осколки лесных мобов (Lasso)', how: 'Lasso на лесных мобах.', need: HUNTS, reward: i => ({ 'Foraging Fortune': STAT_STEP(i) }) },
   {
-    key: 'trap', ru: 'Осколки из ловушек', what: 'осколки, пойманные Huntrap',
+    key: 'trap', ru: 'Ловушки', icon: 'RETIA_BASICA', sub: 'Huntrap', what: 'осколки, пойманные Huntrap',
     how: 'Ставь Huntrap у мест появления боевых мобов: каждая сама ловит осколок, даже когда тебя нет.',
     // XXVIII на вики записана как «18» (опечатка между 85 и 90) — считаем её взятой вместе с XXIX
     need: [1, 2, 3, 4, 5, 7, 9, 11, 13, 15, 18, 21, 24, 27, 30, 34, 38, 42, 46, 50, 55, 60, 65, 70, 75, 80, 85, 90, 90, 100],
     reward: i => ({ xp: XP_REWARD[i] }),
   },
   {
-    key: 'salt', ru: 'Осколки с солью', what: 'осколки, выпавшие под действием соли',
+    key: 'salt', ru: 'Соль', icon: 'LUSHLILAC_BONBON', sub: 'Lushlilac и другие соли', what: 'осколки, выпавшие под действием соли',
     how: 'Съешь соль (Lushlilac и др.) и бей обычных мобов: изредка выпадает их осколок.',
     need: [5, 10, 15, 20, 25, 35, 45, 55, 65, 75, 90, 105, 120, 135, 150, 170, 190, 210, 230, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500],
     reward: i => ({ xp: XP_REWARD[i] }),

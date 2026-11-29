@@ -84,5 +84,14 @@
  "Забери David's Cloak у David Hunterborough": "Claim David's Cloak from David Hunterborough",
  "Плащ для слота Cloak дарят бесплатно после обучения Hunting в Tangleburg. Он растёт до Mythic с вехами охоты.": "The Cloak slot item is free after the Hunting training in Tangleburg. It grows up to Mythic with hunting milestones.",
  "David's Cloak: веха {0} «{1}» — ещё {2}": "David's Cloak: milestone {0} \"{1}\" — {2} left",
- "Даст {0}. {1}": "Gives {0}. {1}"
+ "Даст {0}. {1}": "Gives {0}. {1}",
+ "Плаща пока нет — забери его у David Hunterborough в Tangleburg.": "No cloak yet — claim it from David Hunterborough in Tangleburg.",
+ "До {0} — ещё {1} новых атрибутов": "To {0}: {1} more new attributes",
+ "Плащ уже Mythic": "The cloak is already Mythic",
+ "ещё {0} · {1}/{2}": "{0} left · {1}/{2}",
+ "Где взять плащ и как добавить True Defense": "Where to get the cloak and how to add True Defense",
+ "Плащ дарит David Hunterborough в Fusion House (Tangleburg) после обучения Hunting, потерянный продаёт Rusty.": "David Hunterborough gives the cloak in the Fusion House (Tangleburg) after the Hunting training; Rusty sells a lost one.",
+ "Атрибут Cloak Improvement (Tortoise Shard, Hunting 20) даёт плащу до +10 True Defense — у тебя {0}/10.": "The Cloak Improvement attribute (Tortoise Shard, Hunting 20) gives the cloak up to +10 True Defense — you have {0}/10.",
+ "Cloak Improvement {0}/10: до +10 True Defense плащу": "Cloak Improvement {0}/10: up to +10 True Defense on the cloak",
+ "Атрибут осколка Tortoise (Legendary, водный, извлекать с Hunting 20).": "Tortoise shard attribute (Legendary, water, syphon at Hunting 20)."
 }
