@@ -6,7 +6,7 @@ export const EXCLUDE = [
   'src/items-ru/lib/lore.js', 'src/items-ru/lib/glossary.js', 'src/items-ru/lib/search.js', 'src/items-ru/lib/terms.js', 'src/items-ru/scripts',
   'i18n/lang.js', 'i18n/ru.js',
   // Только для владельца сайта: панели, почта
-  '../api/src/monitor/', '../api/src/lib/mailer.js', '../web/src/pages/StatusMonitor.jsx', '../web/src/pages/FeedbackAdmin.jsx',
+  '../api/src/monitor/', '../api/src/lib/mailer.js', '../web/src/pages/StatusMonitor.jsx', '../web/src/pages/FeedbackAdmin.jsx', '../web/src/pages/SurveyAdmin.jsx',
   // ИИ-советчик: промпт, сводка и инструменты читает только модель (на /en/ ей велено отвечать по-английски)
   'src/live-advisor/lib/', 'src/live-advisor/scripts/', '../api/src/live-advisor/integration/',
 ];

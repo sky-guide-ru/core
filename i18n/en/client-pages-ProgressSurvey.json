@@ -1,0 +1,22 @@
+{
+ "Что именно?": "What exactly?",
+ "Другое: {0}": "Other: {0}",
+ "Самое первое": "The very first",
+ "Самое первое: {0}": "The very first: {0}",
+ "Свободный ответ (можно пропустить)": "Free answer (you can skip it)",
+ "Этапы прогресса в SkyBlock": "Progress stages in SkyBlock",
+ "Помоги сделать план «Что делать» умнее. 6 коротких экранов, примерно 8 минут. Отвечай по своему опыту; если до чего-то не дошёл, так и отметь, это тоже полезно. Любой вопрос можно пропустить.": "Help make the \"What to do\" plan smarter. 6 short screens, about 8 minutes. Answer from your own experience; if you haven't got that far, just say so — that's useful too. Any question can be skipped.",
+ "Уровни и снаряжение подтянутся сами по нику: по ним ответы новичков и опытных игроков считаются отдельно. Пройти опрос можно один раз.": "Your levels and gear are pulled automatically from your name, so beginner and veteran answers are counted separately. You can take the survey once.",
+ "Спасибо!": "Thank you!",
+ "С этого ника или браузера ответы уже пришли. Пройти опрос можно один раз.": "Answers from this name or browser have already been sent. You can take the survey once.",
+ "Ответы отправлены. Они помогут плану «Что делать» точнее вести игроков по этапам.": "Your answers are sent. They will help the \"What to do\" plan guide players through the stages more accurately.",
+ "К плану «Что делать»": "To the \"What to do\" plan",
+ "Не удалось загрузить вопросы.": "Couldn't load the questions.",
+ "Ник {0}{1}": "Name {0}{1}",
+ " · профиль не загрузился, вопросы без подстройки": " · profile didn't load, questions aren't tailored",
+ "Ответы": "Answers",
+ "Экраны опроса": "Survey screens",
+ "Отправить ответы": "Send answers",
+ "Нужно ответить хотя бы на 5 вопросов.": "Answer at least 5 questions.",
+ "После отправки поменять ответы нельзя.": "Answers can't be changed after sending."
+}
