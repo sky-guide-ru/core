@@ -120,6 +120,11 @@ function davidCloak(ctx, hunts, stacks, mine) {
         left: r.need == null ? 'максимум' : tx`ещё ${fmt(left)} · ${fmt(r.have)}/${fmt(r.need)}`,
         give: r.nextReward ? shortReward(r.nextReward) + (r.t.rarity?.[r.done] ? tx`, ${RARITY_EN[r.t.rarity[r.done]]}` : '') : rewardText(r.max),
         how: r.t.how,
+        // Следующие 3 вехи: сколько нужно и что дадут
+        steps: r.t.need.slice(r.done, r.done + 3).map((n, k) => ({
+          roman: ROMAN[r.done + k], need: fmt(n),
+          give: shortReward(r.t.reward(r.done + k)) + (r.t.rarity?.[r.done + k] ? tx`, плащ станет ${RARITY_EN[r.t.rarity[r.done + k]]}` : ''),
+        })),
       };
     }),
     more: {
