@@ -33,8 +33,12 @@ test('breakOf: давно не заходил, вернулся, играет б
   assert.equal(back.state, 'back');
   assert.equal(back.days, 57);
   assert.equal(breakOf([NOW - DAY, NOW - 10 * DAY, NOW - 20 * DAY], NOW), null);
-  // перерыв закончился больше 14 дней назад — уже не показываем
-  assert.equal(breakOf([NOW - DAY, NOW - 20 * DAY, NOW - 80 * DAY], NOW), null);
+  // перерыв закончился больше недели назад — уже не показываем
+  assert.equal(breakOf([NOW - DAY, NOW - 8 * DAY, NOW - 80 * DAY], NOW), null);
+  assert.equal(breakOf([NOW - DAY, NOW - 6 * DAY, NOW - 80 * DAY], NOW).state, 'back');
+  // после возвращения играл в 3 разных дня — уже освоился, блок не нужен
+  assert.equal(breakOf([NOW - 1000, NOW - DAY, NOW - 2 * DAY, NOW - 70 * DAY], NOW), null);
+  assert.equal(breakOf([NOW - 1000, NOW - 2000, NOW - DAY, NOW - 70 * DAY], NOW).state, 'back');
   assert.equal(breakOf([], NOW), null);
 });
 
