@@ -67,7 +67,13 @@ export function createApiStats({ clock = () => Date.now() } = {}) {
     }).map(s => ({ ...s, state: s.lastErrAt > s.lastOkAt ? 'error' : s.lastOkAt ? 'ok' : 'none' }));
     return { sources: list, hypixel: { ...hypixel } };
   }
-  return { record, snapshot };
+  /** Ключ Hypixel заменили и он прошёл проверку: старая ошибка ключа больше не про него. limits — заголовки ответа проверки */
+  function keyReplaced({ limit = null, remaining = null, resetSec = null } = {}) {
+    const now = clock();
+    Object.assign(hypixel, { keyError: null, keyErrorAt: 0, keyOkAt: now });
+    if (limit != null) Object.assign(hypixel, { limit, remaining, resetSec, at: now });
+  }
+  return { record, snapshot, keyReplaced };
 }
 
 export const apiStats = createApiStats();
@@ -77,6 +83,8 @@ export function installFetchTracking(stats = apiStats, target = globalThis) {
   if (!target.fetch || target.fetch.__sbTracked) return;
   const real = target.fetch;
   const wrapped = async function (input, init) {
+    // sbNoTrack: проверка чужого (ещё не сохранённого) ключа — её ответ не должен менять состояние рабочего ключа
+    if (init?.sbNoTrack) return real.call(this, input, init);
     const url = typeof input === 'string' || input instanceof URL ? String(input) : input?.url;
     const t0 = performance.now();
     try {
