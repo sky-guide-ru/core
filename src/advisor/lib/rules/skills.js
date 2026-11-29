@@ -1,7 +1,7 @@
 // Быстрые победы, скиллы, добыча, Foraging (Galatea), Garden, Rift.
 import { hotmPowderRemaining } from '../hotm.js';
 import { commissionState, commissionsToNextHotm } from '../../../guides/commissions.js';
-import { fmtCoins, fmtNum, plural } from '../util.js';
+import { fmtCoins, fmtNum, plural, isEarly } from '../util.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
@@ -16,6 +16,11 @@ const SKILL_HOWTO = {
   mining: ['Commissions в Dwarven Mines и Glacite Tunnels', 'Gemstone mining в Crystal Hollows'],
   farming: ['Garden: культура с максимальной Farming Fortune', 'Контесты Jacob за медали и опыт'],
   hunting: ['Охота и ловушки на животных (Galatea, Backwater Bayou)'],
+};
+// Ранние уровни: Slayers T4–T5, Master Mode и Kuudra новичку ещё не по силам
+const SKILL_HOWTO_EARLY = {
+  combat: [24, ['Мобы Spider\'s Den и The End дают быстрый опыт на первых уровнях', 'Revenant Horror T1–T2 (Zombie Slayer): опыт боя и первые предметы', 'Зелье опыта боя и питомец с бонусом к Combat XP']],
+  mining: [12, ['Gold Mine и Deep Caverns: обычная руда и Lapis', 'Кирка с Efficiency копает заметно быстрее']],
 };
 // Без рынка (Ironman, Stranded, Bingo) — свои советы там, где обычный совет «купи на Bazaar»
 const SKILL_HOWTO_NO_MARKET = {
@@ -43,9 +48,9 @@ export function quickRules(ctx, add) {
   const left = Math.max(0, ctx.data.fairySoulsMax - (fs.collected || 0));
   if (left > 0) {
     add({
-      id: 'fairy-collect', cat: 'Быстрые победы', priority: left >= 20 ? 62 : 35, effort: 'часы',
-      title: ru`Собери оставшиеся феи: осталось ${left} из ${ctx.data.fairySoulsMax}`,
-      why: ru`Собрано ${fs.collected || 0}. Каждые 5 новых фей — ещё один обмен на постоянные статы, а это бесплатно.`,
+      id: 'fairy-collect', cat: 'Быстрые победы', priority: isEarly(m) ? 30 : left >= 20 ? 62 : 35, effort: 'часы',
+      title: isEarly(m) ? (() => { const n = Math.min(left, 5 - ((fs.collected || 0) % 5)); return ru`Найди ещё ${n} ${plural(n, 'фею', 'феи', 'фей')}: следующий обмен у Tia`; })() : ru`Собери оставшиеся феи: осталось ${left} из ${ctx.data.fairySoulsMax}`,
+      why: ru`Собрано ${fs.collected || 0} из ${ctx.data.fairySoulsMax}. Каждые 5 новых фей — ещё один обмен на постоянные статы, а это бесплатно.`,
       how: ['Гайды → «Души и коллекции»: все феи по островам с маршрутом, подсказкой «от какого варпа идти» и координатами', 'Отмечай найденные — останутся только недостающие', 'Мод с вэйпоинтами (SkyHanni, Skytils, NEU) покажет точку по координатам'],
       payoff: ru`до ${Math.floor(left / 5)} обменов у Tia`,
       link: 'fairy-souls',
@@ -53,7 +58,7 @@ export function quickRules(ctx, add) {
   }
   if (m.cookie === false) {
     add({
-      id: 'cookie', cat: 'Быстрые победы', priority: 92, effort: 'минуты',
+      id: 'cookie', cat: 'Быстрые победы', priority: isEarly(m) ? 30 : 92, effort: 'минуты',
       title: 'Активируй Booster Cookie',
       why: ctx.market ? '+25 к Wisdom всех скиллов (≈+25% опыта), +10 Magic Find, Bits для магазина Elizabeth, монеты не теряются при смерти, /ah и /bazaar откуда угодно.'
         : '+25 к Wisdom всех скиллов (≈+25% опыта), +10 Magic Find, Bits для магазина Elizabeth, монеты не теряются при смерти.',
@@ -64,21 +69,36 @@ export function quickRules(ctx, add) {
   }
 }
 
+// Уровни скилла, которые что-то открывают: цель шага — ближайший такой рубеж, а не максимум
+const SKILL_UNLOCKS = {
+  combat: [[15, 'Catacombs (Entrance)'], [24, 'Crimson Isle']],
+  mining: [[12, 'Dwarven Mines']],
+};
+
+/** Ближайшая цель скилла: рубеж с открытием (если до него ≤ 12 уровней) или следующий круглый уровень (кратный 5). */
+export function skillTarget(key, level, maxLevel) {
+  const unlock = (SKILL_UNLOCKS[key] || []).find(([lv]) => lv > level && lv <= maxLevel);
+  if (unlock && unlock[0] - level <= 12) return { level: unlock[0], unlock: unlock[1] };
+  return { level: Math.min(maxLevel, (Math.floor(level / 5) + 1) * 5), unlock: null };
+}
+
 export function skillRules(ctx, add) {
   const m = ctx.m;
   for (const [key, s] of Object.entries(m.skills || {})) {
     if (key === 'social' || key === 'runecrafting' || s.apiMissing) continue;
     if (s.level >= s.maxLevel) continue;
-    const gap = s.maxLevel - s.level;
+    const t = skillTarget(key, s.level, s.maxLevel);
+    const gap = t.level - s.level;
     const w = SKILL_WEIGHT[key] ?? 0.8;
     const left = Math.max(0, (s.xpForNext || 0) - (s.xpCurrent || 0));
-    // Skill, сильно отстающий от среднего, — самый дешёвый прогресс: первые уровни быстрые и стоят только времени
+    // Skill, сильно отстающий от среднего, — самый дешёвый прогресс: первые уровни быстрые и стоят только времени.
+    // Сам по себе уровень — не первая цель: он растёт по дороге, пока добываешь вещи и проходишь контент
     const lag = Math.max(0, (m.skillAverage || 0) - s.level);
     add({
-      id: tx`skill-${key}`, cat: 'Skills', priority: Math.round(Math.min(74, (24 + gap * 0.8) * w + lag * 1.4)), effort: gap > 10 ? 'долго' : 'часы',
-      title: tx`${s.name} ${s.level} → ${s.maxLevel}`,
-      why: ru`Осталось ${gap} ${plural(gap, 'уровень', 'уровня', 'уровней')}, до ${s.level + 1} — ${fmtNum(left)} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас ${(m.skillAverage || 0).toFixed(1)}.${lag >= 10 ? ' Этот скилл сильно отстаёт от остальных: первые уровни идут быстро и стоят только времени, а не монет.' : ''}`,
-      how: (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
+      id: tx`skill-${key}`, cat: 'Skills', priority: Math.round(Math.min(62, (30 + lag * 1.4) * w + (t.unlock ? 10 : 0))), effort: gap > 10 ? 'долго' : 'часы',
+      title: t.unlock ? ru`${s.name} ${s.level} → ${t.level}: откроет ${t.unlock}` : tx`${s.name} ${s.level} → ${t.level}`,
+      why: ru`До ${s.level + 1} — ${fmtNum(left)} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас ${(m.skillAverage || 0).toFixed(1)}.${t.unlock ? ru` На ${t.level} открывается ${t.unlock}.` : ''}${lag >= 10 ? ' Этот скилл сильно отстаёт от остальных: первые уровни идут быстро и стоят только времени, а не монет.' : ''}`,
+      how: (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
       link: 'skills',
     });
   }
@@ -112,8 +132,8 @@ export function foragingRules(ctx, add) {
   const max = ctx.data.hotf.length;
   if (lvl < max) {
     add({
-      id: 'hotf', cat: 'Foraging и Galatea', priority: lvl < 5 ? 64 : 46, effort: 'долго',
-      title: tx`Heart of the Forest ${lvl} → ${max}`,
+      id: 'hotf', cat: 'Foraging и Galatea', priority: isEarly(m) ? 36 : lvl < 5 ? 64 : 46, effort: 'часы',
+      title: tx`Heart of the Forest ${lvl} → ${lvl + 1}`,
       why: ru`HotF — дерево перков для Galatea: скорость и удача рубки, новые способности. Сейчас уровень ${lvl}${f ? tx`, Foraging ${f.level}` : ''}. Прокачка идёт параллельно со скиллом.`,
       how: ['Задания Hina в Moonglade Marsh дают опыт HotF', 'Рубка Fig, Mangrove и Helix и Tree Gifts дают Forest и Desert Whispers на перки HotF', 'Вкладывай Whispers в Sweep и Foraging Fortune в первую очередь'],
       payoff: 'Быстрее Foraging и доход с древесины Galatea',
@@ -139,8 +159,8 @@ export function miningRules(ctx, add) {
   if (!mi) return;
   if (mi.hotm.level < 10) {
     add({
-      id: 'hotm', cat: 'Mining', priority: 44, effort: 'долго',
-      title: tx`Heart of the Mountain ${mi.hotm.level} → 10`,
+      id: 'hotm', cat: 'Mining', priority: isEarly(ctx.m) ? 34 : 44, effort: 'часы',
+      title: tx`Heart of the Mountain ${mi.hotm.level} → ${mi.hotm.level + 1}`,
       why: 'HotM открывает перки скорости и Mining Fortune и Peak of the Mountain — основа дохода с гемов и Glacite.',
       how: hotmHow(ctx.m),
       link: 'mining',

@@ -167,4 +167,6 @@ export function bestPets(ctx) {
   return best;
 }
 
+/** Ранний этап: скиллы и Catacombs ещё низкие — сначала вещи и ближайшие рубежи, дорогие и «поздние» шаги ниже */
+export const isEarly = m => (m?.skillAverage || 0) < 15 && (m?.dungeons?.catacombs?.level || 0) < 10;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

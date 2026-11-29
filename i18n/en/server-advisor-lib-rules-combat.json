@@ -152,5 +152,18 @@
  "живучесть (без лечения продержишься около {0}, у босса {1} урона в секунду)": "survivability (without healing you last about {0}, the boss deals {1} damage per second)",
  "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT": "T5 (Atoned Horror) takes no ability damage: hit it with a melee weapon and step out of the red TNT circles",
  "Пройди Kuudra {0}: после этого {1} можно улучшить до {2} и надеть": "Clear Kuudra {0}: after that you can upgrade {1} to {2} and wear it",
- "Броню {0} улучшать пока рано: {1} надевается после Kuudra {2}, а для неё нужно {3} репутации": "It's too early to upgrade {0}: {1} can be worn after Kuudra {2}, which needs {3} reputation"
+ "Броню {0} улучшать пока рано: {1} надевается после Kuudra {2}, а для неё нужно {3} репутации": "It's too early to upgrade {0}: {1} can be worn after Kuudra {2}, which needs {3} reputation",
+ "Нужны броня и меч под этаж: каждая смерть режет счёт (Score) и опыт": "You need armor and a sword for the floor: every death cuts Score and XP",
+ "Качай Catacombs до {0}: откроет F{1}": "Level Catacombs to {0}: unlocks F{1}",
+ "Сейчас Catacombs {0}, осталось {1} опыта до {2}. {3}: F{4} пускает с Catacombs {5}.": "Catacombs {0} now, {1} XP to {2}. {3}: F{4} requires Catacombs {5}.",
+ "Пройден F{0}": "F{0} completed",
+ "Этажи ещё не пройдены": "No floors completed yet",
+ "Повторяй F{0}: чем выше ранг (S, S+), тем больше опыта": "Repeat F{0}: the higher the rank (S, S+), the more XP",
+ "Начни с Entrance: вход в Dungeon Hub, Party Finder или одиночный заход": "Start with the Entrance: Dungeon Hub, Party Finder or a solo run",
+ "Доступ к F{0}": "Access to F{0}",
+ "Пройди F{0}: следующий этаж Catacombs": "Clear F{0}: the next Catacombs floor",
+ "Начни Dungeons: пройди F1": "Start Dungeons: clear F1",
+ "Catacombs {0} уже пускает на F{1}. Новый этаж даёт больше опыта Catacombs и новый лут.": "Catacombs {0} already lets you into F{1}. A new floor gives more Catacombs XP and new loot.",
+ "Dungeon Hub → Party Finder (или вход в Catacombs) → F{0}": "Dungeon Hub → Party Finder (or the Catacombs entrance) → F{0}",
+ "Опыт Catacombs и лут F{0}": "Catacombs XP and F{0} loot"
 }

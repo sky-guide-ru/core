@@ -98,5 +98,14 @@
  "Зачарование на Enchantment Table и книги на наковальне (до 500 тыс. XP в день)": "Enchant on the Enchantment Table and apply books on the anvil (up to 500k XP a day)",
  "Commissions: ≈{0} до HotM {1} ({2} опыта за задание в {3})": "Commissions: ≈{0} to HotM {1} ({2} XP per commission in {3})",
  "Первые 4 задания каждый день дают ещё +900 опыта HotM — больше, чем само задание": "The first 4 commissions each day give another +900 HotM XP, more than the commission itself",
- "Слотов заданий {0} из 4: третий — за 100 заданий, четвёртый — Core of the Mountain 3": "Commission slots {0} of 4: the third at 100 commissions, the fourth with Core of the Mountain 3"
+ "Слотов заданий {0} из 4: третий — за 100 заданий, четвёртый — Core of the Mountain 3": "Commission slots {0} of 4: the third at 100 commissions, the fourth with Core of the Mountain 3",
+ "Мобы Spider's Den и The End дают быстрый опыт на первых уровнях": "Spider's Den and The End mobs give fast XP at early levels",
+ "Revenant Horror T1–T2 (Zombie Slayer): опыт боя и первые предметы": "Revenant Horror T1–T2 (Zombie Slayer): Combat XP and first items",
+ "Gold Mine и Deep Caverns: обычная руда и Lapis": "Gold Mine and Deep Caverns: regular ores and Lapis",
+ "Кирка с Efficiency копает заметно быстрее": "A pickaxe with Efficiency mines noticeably faster",
+ "Найди ещё {0} {1}: следующий обмен у Tia": "Find {0} more {1}: next exchange at Tia",
+ "Собрано {0} из {1}. Каждые 5 новых фей — ещё один обмен на постоянные статы, а это бесплатно.": "Collected {0} of {1}. Every 5 new souls is another exchange for permanent stats, and it's free.",
+ "{0} {1} → {2}: откроет {3}": "{0} {1} → {2}: unlocks {3}",
+ "До {0} — {1} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас {2}.{3}{4}": "{1} XP to {0}. Every level gives stats and SkyBlock XP; Skill Average is {2}.{3}{4}",
+ " На {0} открывается {1}.": " Level {0} unlocks {1}."
 }
