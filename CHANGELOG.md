@@ -4,6 +4,10 @@
 
 ## Не выпущено
 
+## 0.2.102
+
+- Новость «Новая внешность сайта» (редизайн web: тёмная тема, шрифты Unbounded/Onest, шапка «Обзора» с островом, пиксельные иконки вместо эмодзи) с переводом.
+
 ## 0.2.101
 
 - Дерево Heart of the Forest сверено с вики Hypixel SkyBlock: раскладка совпадает, цены уровней в Whispers — формулы вики (`(NextLevel+1)^k`, Timber `(NextLevel+7)^5`, Daily Wishes `200 + 18·NextLevel`; первый уровень — за токен), формулы NEU для HotF больше не берутся (Forest Fisher там со степенью 3.7). Two-for-one — лишний Safari Ticket с Miria's Contest, Daily Wishes — 400/800 Whispers за уровень, Half Empty/Full — +1 Fortune и +0,4 Sweep.
