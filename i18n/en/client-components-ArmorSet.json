@@ -8,5 +8,10 @@
  "Чтобы надеть": "To wear",
  "Где взять и крафт каждого куска": "Where to get and craft each piece",
  "Дальше улучшается в": "Upgrades into",
- "способы получения": "ways to get"
+ "способы получения": "ways to get",
+ "Скрафтить всё": "Craft everything",
+ "Купить всё готовым": "Buy everything ready-made",
+ "Итого за весь сет ({0} шт.)": "Total for the full set ({0} pcs)",
+ "Итого за недостающие ({0} из {1})": "Total for missing pieces ({0} of {1})",
+ "Материалы на крафт": "Crafting materials"
 }

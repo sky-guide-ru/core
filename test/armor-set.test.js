@@ -90,3 +90,13 @@ test('кусок у NPC: аукцион без лотов не «дешевле 
   assert.equal(s.pieces[0].price, 100);
   assert.match(s.pieces[0].how.where || '', /Hub/);
 });
+
+test('итог по сету: материалы на крафт, скрафтить всё, купить всё, дешевле всего — по кускам, которых нет', () => {
+  const member = { inv: { wardrobe: [{ id: 'SUPERIOR_DRAGON_BOOTS' }] }, skills: { combat: { level: 30 } } };
+  const t = buildObtainGuide('SUPERIOR_DRAGON_HELMET', { items, constants: {}, buy, member }).set.totals;
+  assert.equal(t.pieces, 3);
+  assert.deepEqual(t.materials.map(m => [m.id, m.count, m.total]), [['SUPERIOR_FRAGMENT', 200, 20e6]]);
+  assert.equal(t.craft, 20e6);
+  assert.equal(t.buy, 34e6);
+  assert.equal(t.cheapest, 20e6);
+});
