@@ -1,14 +1,16 @@
 // Гайд по рыбалке: уровень, удочки и броня, Sea Creatures, Trophy Fish, события, заработок и что делать дальше.
-import { petLadderSection, petNextStep } from './pets.js';
+import { petLadder, petLadderSection, petNextStep } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import {
-  RODS, ROD_PARTS, ARMOR, armorIds, CREATURES, ZONES, TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS,
+  RODS, ARMOR, armorIds, CREATURES, ZONES, TROPHY_FISH, TIERS, TROPHY_RANKS,
   DROPS, FISHING_PETS, COLLECTIONS, trophyTierCounts,
-  ROD_REFORGE, ARMOR_REFORGE, ROD_ENCHANTS, SC_WEAPON, GIANT_ROD,
+  ROD_REFORGE, SC_WEAPON,
 } from './fishing-data.js';
 import { PET_ITEMS } from './taming.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
+import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock } from './fishing-view.js';
+import { analyzeCollections } from '../collections/index.js';
 
 // ---------- календарь SkyBlock ----------
 // Год 1 начался 11.06.2019 17:55 UTC; день = 20 минут, месяц = 31 день, год = 12 месяцев.
@@ -80,43 +82,6 @@ function bestRodItem(ctx) {
 const FISH_PET_ITEMS = PET_ITEMS.filter(i => i.group === 'Fishing');
 const SCC_PET_ITEMS = new Set(['WASHED_UP_SOUVENIR', 'HEPHAESTUS_SOUVENIR']);
 
-/** «Довести сетап»: reforge, чары удочки, предмет питомцу, оружие и редкая удочка — с отметками по профилю. */
-function setupSection(ctx, m, rodBest, armor) {
-  const name = id => ctx.name(id);
-  const yes = t => ({ text: t, tone: 'good' });
-  const no = t => ({ text: t, tone: 'muted' });
-  const unknown = { text: '—', tone: 'muted' };
-  const rodItem = rodBest?.item || null;
-  const rodName = rodBest ? name(rodBest.rod.id) : null;
-  // Броня для лавы: самый сильный сет, где есть хоть 2 части
-  const set = [...armor].reverse().find(a => a.owned >= 2) || null;
-  const pieces = set ? armorIds(set).flatMap(id => (ctx.owned.get(id) || []).slice(0, 1)) : [];
-  const submerged = pieces.filter(p => p.reforge === ARMOR_REFORGE.reforge).length;
-  const pets = (m.pets || []).filter(p => FISHING_PETS.includes(p.type));
-  const petWith = id => pets.find(p => p.heldItem === id);
-  const rows = [
-    [cellItem(name(ROD_REFORGE.stone), ROD_REFORGE.stone), tx`Удочка (reforge ${ROD_REFORGE.name})`, ROD_REFORGE.what, ROD_REFORGE.how,
-      rodItem ? (rodItem.reforge === ROD_REFORGE.reforge ? yes(tx`есть на ${rodName}`) : no(tx`${rodName}: ${rodItem.reforge || 'без reforge'}`)) : unknown],
-    [cellItem(name(ARMOR_REFORGE.stone), ARMOR_REFORGE.stone), tx`Броня (reforge ${ARMOR_REFORGE.name})`, ARMOR_REFORGE.what, ARMOR_REFORGE.how,
-      pieces.length ? { text: tx`${submerged}/${pieces.length} на ${set.name}`, tone: submerged >= 4 ? 'good' : submerged ? 'warn' : 'muted' } : unknown],
-    ...ROD_ENCHANTS.map(e => {
-      const have = Number(rodItem?.enchants?.[e.ench] || 0);
-      return [cellItem(name(e.book), e.book), 'Удочка (зачарование)', e.what, e.how,
-        rodItem ? (have ? { text: tx`${have} из ${e.max}`, tone: have >= e.max ? 'good' : 'warn' } : no('нет')) : unknown];
-    }),
-    ...FISH_PET_ITEMS.map(i => [cellItem(name(i.id), i.id), 'Питомец (предмет)', i.what, i.how,
-      petWith(i.id) ? yes(tx`у ${name(tx`${petWith(i.id).type};4`) || petWith(i.id).type}`) : no('нет')]),
-    [cellItem(name(SC_WEAPON.id), SC_WEAPON.id), tx`Оружие (Fishing ${SC_WEAPON.lvl})`, SC_WEAPON.what, SC_WEAPON.how, ctx.has(SC_WEAPON.id) ? yes('есть') : no('нет')],
-    [cellItem(name(GIANT_ROD.id), GIANT_ROD.id), 'Удочка (редкая)', GIANT_ROD.what, GIANT_ROD.how, ctx.has(GIANT_ROD.id) ? yes('есть') : no('нет')],
-  ];
-  return {
-    kind: 'table', title: 'Довести сетап', news: 'setup',
-    note: tx`Что ставят на удочку, броню и питомца поверх лучших вещей. Отметки — по ${rodName || 'удочке'} и броне из профиля; «—» — инвентарь закрыт в API или вещи нет.`,
-    columns: ['Что', 'Куда', 'Что даёт', 'Где взять', 'У тебя'],
-    rows,
-  };
-}
-const cellItem = (text, item) => ({ text: text || item, item });
 
 // ---------- сам гайд ----------
 export default {
@@ -227,13 +192,27 @@ export default {
         ['Лучшая удочка для воды', bestWater ? { text: name(bestWater.id), item: bestWater.id } : { text: 'нет', tone: 'warn' }],
         ['Лучшая удочка для лавы', bestLava ? { text: name(bestLava.id), item: bestLava.id } : { text: 'нет', tone: 'warn' }],
       ],
+      view: {
+        type: 'stats',
+        level: { value: lvl, max: sk.maxLevel || 50, progress: sk.progress || 0 },
+        tiles: [
+          { key: 'fished', label: 'Всего выловлено', value: fished.total || 0, icon: 'RAW_FISH' },
+          { key: 'sc', label: 'Убито Sea Creatures', value: f.seaCreatureKills || 0, icon: 'PRISMARINE_SHARD' },
+          { key: 'trophy', label: 'Trophy Fish поймано', value: tf.total || 0, icon: 'GOLDEN_FISH_GOLD' },
+          { key: 'treasure', label: 'Сокровища', value: fished.treasure || 0, parts: [['обычные', fished.treasure || 0], ['крупные', fished.large_treasure || 0], ['outstanding', fished.outstanding || 0]], icon: 'CHEST' },
+        ],
+        rods: [
+          { label: 'Вода', id: bestWater?.id || null, name: bestWater ? name(bestWater.id) : null },
+          { label: 'Лава', id: bestLava?.id || null, name: bestLava ? name(bestLava.id) : null },
+        ],
+      },
     });
 
     // Прогрессия по уровням: шаги
     const stage = (from, to) => lvl >= to ? 'done' : lvl >= from ? 'current' : '';
-    const st = (from, to, title, text, items) => { const s = stage(from, to); return { title, text, items, done: s === 'done', current: s === 'current' }; };
+    const st = (from, to, title, text, items) => { const s = stage(from, to); return { title, text, items, from, to, done: s === 'done', current: s === 'current' }; };
     sections.push({
-      kind: 'steps', title: 'Путь по уровням',
+      kind: 'steps', title: 'Путь по уровням', view: { type: 'path', lvl, max: sk.maxLevel || 50 },
       note: 'Отмечено по твоему уровню Fishing. Клик по значку открывает рецепт и цену.',
       items: [
         st(0, 10, '1–10: вода, первые существа', 'Любая вода у Fisherman’s Hut в Hub или в Backwater Bayou. Challenging Rod с 5 уровня, Backwater Armor с 5.', ['CHALLENGE_ROD', 'BACKWATER_CHESTPLATE']),
@@ -245,68 +224,36 @@ export default {
       ],
     });
 
-    // Удочки
-    sections.push({
-      kind: 'table', title: 'Удочки', columns: ['Удочка', 'Где', 'Fishing', 'Чем хороша', 'Цена', 'У тебя'],
-      note: 'Детали удочки (крючок, леска, грузило) ставит Roddy в Backwater Bayou.',
-      rows: RODS.map(r => [
-        { text: name(r.id), item: r.id },
-        r.kind === 'lava' ? 'лава' : 'вода',
-        { text: String(r.lvl), tone: lvl >= r.lvl ? 'good' : 'bad' },
-        r.note,
-        price(r.id) ? fmtCoins(price(r.id)) : '—',
-        ctx.has(r.id) ? { text: 'есть', tone: 'good' } : { text: 'нет', tone: 'muted' },
-      ]),
-      current: RODS.findIndex(r => r === (nextLava || nextWater)),
-    });
-
-    sections.push({
-      kind: 'table', title: 'Детали удочки (Roddy)', columns: ['Деталь', 'Слот', 'Fishing', 'Эффект', 'Цена'],
-      rows: ROD_PARTS.map(p => [
-        { text: name(p.id), item: p.id }, p.slot, { text: String(p.lvl), tone: lvl >= p.lvl ? 'good' : 'bad' }, p.text, price(p.id) ? fmtCoins(price(p.id)) : '—',
-      ]),
-      note: lvl >= 30 ? 'Тебе уже доступна Titan Line (+2 Double Hook Chance): двойной улов существ = вдвое больше опыта и дропа.' : undefined,
-    });
+    // Удочка: вода и лава, детали Roddy, reforge и чары — одним блоком
+    sections.push(rodBlock(ctx, lvl, RODS.map(r => [
+      { text: name(r.id), item: r.id },
+      r.kind === 'lava' ? 'лава' : 'вода',
+      { text: String(r.lvl), tone: lvl >= r.lvl ? 'good' : 'bad' },
+      r.note,
+      price(r.id) ? fmtCoins(price(r.id)) : '—',
+      ctx.has(r.id) ? { text: 'есть', tone: 'good' } : { text: 'нет', tone: 'muted' },
+    ])));
 
     // Броня
-    sections.push({
-      kind: 'table', title: 'Броня', columns: ['Сет', 'Где', 'Fishing', 'Откуда', 'Частей у тебя'],
-      rows: armor.map(a => [
-        { text: a.name, item: armorIds(a)[1] },
-        a.kind === 'lava' ? 'лава' : 'вода',
-        { text: String(a.lvl || '—'), tone: lvl >= a.lvl ? 'good' : 'bad' },
-        a.note || '—',
-        { text: `${a.owned}/4`, tone: a.owned >= 4 ? 'good' : a.owned ? 'warn' : 'muted' },
-      ]),
-      current: nextLavaArmor ? armor.indexOf(nextLavaArmor) : undefined,
-    });
+    sections.push(armorBlock(ctx, lvl, armor, armor.map(a => [
+      { text: a.name, item: armorIds(a)[1] },
+      a.kind === 'lava' ? 'лава' : 'вода',
+      { text: String(a.lvl || '—'), tone: lvl >= a.lvl ? 'good' : 'bad' },
+      a.note || '—',
+      { text: `${a.owned}/4`, tone: a.owned >= 4 ? 'good' : a.owned ? 'warn' : 'muted' },
+    ]), nextLavaArmor ? armor.indexOf(nextLavaArmor) : undefined));
 
     sections.push(equipSection(ctx, 'fishing'));
-    sections.push(petLadderSection(ctx, 'fishing'));
-    sections.push(setupSection(ctx, m, rodBest, armor));
+    sections.push(petsBlock(ctx, petLadderSection(ctx, 'fishing'), FISH_PET_ITEMS, FISHING_PETS,
+      [...petLadder(ctx, 'fishing').rows, ...petLadder(ctx, 'trophy').rows]));
 
-    // Trophy Fish
-    sections.push({
-      kind: 'table', title: tx`Trophy Fish (${tf.fish.filter(x => x.atLeast.bronze).length}/18 видов)`,
-      note: 'Ловится удочкой для лавы в Crimson Isle. Сдавай Odger на вершине Blazing Volcano. Точные условия, шансы, гарантия на 100-й/600-й улов и личный план до алмаза — в гайде «Trophy Fish».',
-      columns: ['Рыба', 'Как поймать', 'Бронза', 'Серебро', 'Золото', 'Алмаз', 'Всего'],
-      rows: tf.fish.map(x => [
-        { text: x.name, item: tx`${x.key.toUpperCase()}_${(x.best || 'bronze').toUpperCase()}` },
-        x.how,
-        ...TIERS.map(t => x.tiers[t] ? { text: fmtNum(x.tiers[t]), tone: 'good' } : { text: '—', tone: 'muted' }),
-        x.total ? fmtNum(x.total) : { text: 'не поймана', tone: 'bad' },
-      ]),
-    });
-    sections.push({
-      kind: 'checklist', title: 'Награды Odger (Trophy Fisher)',
-      note: tf.rewardsKnown ? undefined : 'API не показал, какие награды уже забраны: отметки ниже — по выполненным условиям.',
-      items: tf.ranks.map(r => ({
-        text: tx`${r.name}: ${r.need === 'bronze' ? tx`${r.count} видов на бронзу или выше` : r.need === 'diamond' ? 'все тиры у всех 18 видов' : tx`${TIER_RU[r.need]} или выше у всех 18`}`,
-        done: r.claimed ?? r.ready,
-        hint: tx`${r.have}/${r.count} · ${r.reward}${r.ready && r.claimed === false ? ' · можно забрать!' : ''}`,
-        item: tx`${r.armor}_CHESTPLATE`,
-      })),
-    });
+    // Trophy Fish и награды Odger — одним блоком: что принести на следующую награду и сетка 18 видов
+    sections.push(trophyBlock(ctx, tf, f.trophyTiers || trophyTierCounts(f.trophyFish || {}), tf.fish.map(x => [
+      { text: x.name, item: tx`${x.key.toUpperCase()}_${(x.best || 'bronze').toUpperCase()}` },
+      x.how,
+      ...TIERS.map(t => x.tiers[t] ? { text: fmtNum(x.tiers[t]), tone: 'good' } : { text: '—', tone: 'muted' }),
+      x.total ? fmtNum(x.total) : { text: 'не поймана', tone: 'bad' },
+    ])));
 
     // Sea Creatures
     const zoneRows = Object.keys(ZONES).flatMap(z => CREATURES.filter(c => c.zone === z).map(c => {
@@ -319,49 +266,39 @@ export default {
         c.cap ? { text: tx`${fmtNum(k)} / ${fmtNum(c.cap)}`, tone: k >= c.cap ? 'good' : k ? undefined : 'muted' } : fmtNum(k),
       ];
     }));
-    sections.push({
-      kind: 'table', title: 'Sea Creatures и бестиарий', columns: ['Зона', 'Существо', 'Fishing', 'Где и когда', 'Убито / макс. бестиарий'],
-      note: 'Уровни — по вики; «—» — требование пока нигде не описано (новые существа). Убийства — из бестиария профиля.',
-      rows: zoneRows,
-    });
+    sections.push(creaturesBlock(ctx, lvl, CREATURES, ZONES, c => killsOf(c, kills), zoneRows));
 
     // События
     const ev = (w, title) => w ? (w.active ? tx`${title}: идёт сейчас, закончится ${inHours(w.end - now)}` : tx`${title}: начнётся ${inHours(w.start - now)}`) : null;
-    sections.push({
-      kind: 'text', title: 'События',
-      note: tx`Сейчас в SkyBlock: ${sb.day} ${MONTHS[sb.month]}, год ${sb.year}.`,
-      text: [
+    const evText = [
         ev(spooky, 'Spooky Festival (Autumn 29–31)') + '. Scarecrow (9), Nightmare (14), Werewolf (17), Phantom Fisher (21), Grim Reaper (26) — в любой воде. Бери Spooky Bait и Spooky Hook.',
         ev(jerry, "Jerry's Workshop (Late Winter)") + '. Frozen Steve, Frosty, Grinch, Yeti (25), Reindrake (35). Ice Bait и Frozen Bait работают только там.',
         'Fishing Festival — первые 3 дня каждого месяца SkyBlock, когда мэр Marina. Акулы: Nurse (5), Blue (10), Tiger (18), Great White (24); Shark Bait +20% к шансу акул.',
         'Хотспоты — светящиеся места на воде и лаве: в них свои существа и бонусы. Hotspot Bait, Hotspot Hook и Hotspot Sinker усиливают.',
-      ],
-    });
+    ];
+    sections.push(eventsBlock(ctx, lvl, CREATURES, { now, inHours, spooky, jerry, note: tx`Сейчас в SkyBlock: ${sb.day} ${MONTHS[sb.month]}, год ${sb.year}.`, text: evText }));
 
     // Заработок
     const dropRows = DROPS.map(d => [{ text: name(d.id), item: d.id }, d.from, price(d.id) ? fmtCoins(price(d.id)) : '—', d.note || '']);
     const magma = price('MAGMA_FISH');
     const filletValue = magma ? tf.fish.reduce((s, x) => s + TIERS.reduce((a, t, i) => a + x.tiers[t] * x.fillet[i], 0), 0) * magma : 0;
     const methods = (ctx.analysis?.methods || []).filter(x => x.tag === 'Fishing');
-    sections.push({
-      kind: 'table', title: 'Заработок: что продаётся', columns: ['Предмет', 'С кого', 'Цена сейчас', 'Зачем'],
-      note: 'Цены живые (Bazaar / мин. BIN). Доход в час на рыбалке держится на редких дропах, поэтому сильно скачет.',
-      rows: dropRows,
-    });
+    sections.push(marketBlock(ctx, DROPS, dropRows));
     const moneyText = [
       'Лава Crimson Isle (с Fishing 36 и 45): Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment и редкий Radioactive Vial. Двойной крючок (Titan Line, Double Hook Chance) удваивает дроп.',
       tx`Trophy Fishing: трофеи разделывают у Odger на Magmafish.${filletValue ? tx` Все твои пойманные трофеи по сегодняшней цене Magmafish стоили бы около ${fmtCoins(filletValue)} (если бы их разделали).` : ''}`,
       'Spooky Festival: дропы Phantom Fisher и Grim Reaper; Fishing Festival: зубы и плавники акул, особенно Great White Shark Tooth.',
-      ...methods.map(x => tx`${x.title}: ${x.coinsPerHour ? tx`около ${fmtCoins(x.coinsPerHour)} в час` : 'доход зависит от удачи'} (${x.sourceText})${x.ready ? '' : tx`; не хватает: ${(x.missing || []).join(', ')}`}.`),
+      ...methods.map(x => tx`${x.title}: ${x.coinsPerHour ? tx`около ${fmtCoins(x.coinsPerHour)} в час` : 'доход зависит от удачи'} (${x.sourceText})${x.ready || !x.missing?.length ? '' : tx`; не хватает: ${x.missing.join(', ')}`}.`),
     ];
-    sections.push({ kind: 'text', title: 'Заработок: как', text: moneyText });
+    sections.push(methodsBlock(ctx, methods, moneyText, [
+      { title: 'Лава Crimson Isle', icon: 'MAGMA_LORD_FRAGMENT', text: 'С Fishing 36 и 45: Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment и редкий Radioactive Vial. Двойной крючок (Titan Line, Double Hook Chance) удваивает дроп.' },
+      { title: 'Trophy Fishing', icon: 'MAGMA_FISH', text: 'Трофеи разделывают у Odger на Magmafish.', value: filletValue || null },
+      { title: 'События', icon: 'GREAT_WHITE_SHARK_TOOTH', text: 'Spooky Festival: дропы Phantom Fisher и Grim Reaper; Fishing Festival: зубы и плавники акул, особенно Great White Shark Tooth.' },
+    ]));
 
     // Коллекции
     const col = m.collections || {};
-    sections.push({
-      kind: 'table', title: 'Коллекции рыбалки', columns: ['Коллекция', 'Собрано'],
-      rows: COLLECTIONS.map(([id, n]) => [{ text: n, item: id }, fmtNum(col[id] || 0)]),
-    });
+    sections.push(collectionsBlock(ctx, COLLECTIONS, analyzeCollections, COLLECTIONS.map(([id, n]) => [{ text: n, item: id }, fmtNum(col[id] || 0)])));
 
     const tiers = f.trophyTiers || trophyTierCounts(f.trophyFish || {});
     const summary = tx`Fishing ${lvl}/${sk.maxLevel} · трофеи: видов ${tiers.species}/18, алмаз ${tiers.tiers.diamond.exact}/18 · удочка для лавы: ${bestLava ? name(bestLava.id) : 'нет'}`;

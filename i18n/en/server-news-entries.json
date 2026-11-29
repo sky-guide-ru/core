@@ -455,5 +455,11 @@
  "Fishing: как довести сетап": "Fishing: finishing your setup",
  "Блок [Довести сетап](guides/fishing#setup): reforge Pitchin' и Submerged, чары удочки, Washed-up Souvenir, Flaming Flay.": "The [Finish the setup](guides/fishing#setup) block: Pitchin' and Submerged reforges, rod enchants, Washed-up Souvenir, Flaming Flay.",
  "Ammonite в лестнице питомцев стоит по уровню HotM: с HotM 10 он даёт +15% Sea Creature Chance.": "Ammonite's place in the pet ladder depends on your HotM: at HotM 10 it gives +15% Sea Creature Chance.",
- "В лестнице появился Mythic Hermit Crab для ловли сокровищ и существ Hotspot.": "The ladder now has a Mythic Hermit Crab for treasure and Hotspot sea creatures."
+ "В лестнице появился Mythic Hermit Crab для ловли сокровищ и существ Hotspot.": "The ladder now has a Mythic Hermit Crab for treasure and Hotspot sea creatures.",
+ "Гайд Fishing стал карточками": "The Fishing guide is now cards",
+ "Удочка, детали Roddy, броня и питомцы в [гайде Fishing](guides/fishing#setup) — карточками: что есть, что улучшить, на что сменить.": "Rod, Roddy parts, armor and pets in the [Fishing guide](guides/fishing#setup) are now cards: what you have, what to upgrade, what to switch to.",
+ "В блоке [Trophy Fish и награды Odger](guides/fishing#trophy) видно, каких рыб и какого тира не хватает до следующей награды.": "The [Trophy Fish and Odger rewards](guides/fishing#trophy) block shows which fish and tiers are missing for the next reward.",
+ "Sea Creatures разбиты по зонам с фильтрами, а «Что продаётся» показывает самое дорогое и ходовое прямо сейчас.": "Sea Creatures are grouped by zone with filters, and “What sells” shows the most expensive and best-selling items right now.",
+ "Удочка, детали Roddy и броня в [гайде Fishing](guides/fishing#setup) — карточками: что есть, что улучшить, на что сменить.": "Rod, Roddy parts and armor in the [Fishing guide](guides/fishing#setup) are now cards: what you have, what to upgrade, what to switch to.",
+ "Питомцы разбиты по задачам: кого взять на Sea Creatures, сокровища или Trophy Fish и что ему дать.": "Pets are grouped by job: which one to take for Sea Creatures, treasure or Trophy Fish, and what to give it."
 }

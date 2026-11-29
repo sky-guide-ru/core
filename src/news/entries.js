@@ -14,6 +14,18 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-fishing-cards',
+    date: '2026-11-29',
+    kind: 'better',
+    title: 'Гайд Fishing стал карточками',
+    items: [
+      'Удочка, детали Roddy и броня в [гайде Fishing](guides/fishing#setup) — карточками: что есть, что улучшить, на что сменить.',
+      'Питомцы разбиты по задачам: кого взять на Sea Creatures, сокровища или Trophy Fish и что ему дать.',
+      'В блоке [Trophy Fish и награды Odger](guides/fishing#trophy) видно, каких рыб и какого тира не хватает до следующей награды.',
+      'Sea Creatures разбиты по зонам с фильтрами, а «Что продаётся» показывает самое дорогое и ходовое прямо сейчас.',
+    ],
+  },
+  {
     id: '2026-11-29-fishing-setup',
     date: '2026-11-29',
     kind: 'better',
