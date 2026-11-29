@@ -33,12 +33,24 @@ test('рыбалка: гайд по профилю OwnerCat (Fishing 36, Inferno
   assert.match(titles, /Adept/);
   const trophy = g.sections.find(s => s.title.startsWith('Trophy Fish'));
   assert.equal(trophy.rows.length, 18);
-  const ranks = g.sections.find(s => s.title.startsWith('Награды Odger'));
-  assert.equal(ranks.items[0].done, true);   // Novice: 16 видов ≥ 15
-  assert.equal(ranks.items[1].done, false);  // Adept: серебра нет у 5 видов
+  assert.equal(trophy.view.fish.length, 18);
+  const [novice, adept] = trophy.view.ranks;
+  assert.equal(novice.ready, true);   // Novice: 16 видов ≥ 15
+  assert.equal(adept.ready, false);   // Adept: серебра нет у 5 видов
+  assert.equal(adept.goal, true);
+  assert.deepEqual(adept.bring.map(b => b.name).sort(), ['Karate Fish', 'Moldfin', 'Obfuscated 3', 'Soul Fish', 'Steaming-Hot Flounder']);
+  assert.deepEqual(adept.bring[0].missing, ['silver']);
   const sea = g.sections.find(s => s.title.startsWith('Sea Creatures'));
   assert.equal(sea.rows.length, CREATURES.length);
   assert.ok(sea.rows.some(r => r[1] === 'Sea Walker' && /674/.test(r[4].text)));
+  const walker = sea.view.zones.find(z => z.key === 'water').items.find(c => c.name === 'Sea Walker');
+  assert.equal(walker.kills, 674);
+  assert.equal(walker.ok, true);
+  const rods = g.sections.find(s => s.view?.type === 'gear' && s.news === 'setup');
+  const lava = rods.view.slots.find(x => x.key === 'lava');
+  assert.equal(lava.now.id, 'INFERNO_ROD');
+  assert.equal(lava.next.id, 'HELLFIRE_ROD');
+  assert.equal(rods.view.parts.length, 3);
 });
 
 test('рыбалка: справочник без дублей, календарь SkyBlock', () => {
@@ -103,12 +115,37 @@ test('рыбалка: «Довести сетап» — reforge, чары удо
     pets: [{ type: 'AMMONITE', tier: 'LEGENDARY', level: 100, active: true, heldItem: null }] };
   const g = buildGuide('fishing', me, {}, deps);
   assert.notEqual(g.status, 'error', g.summary);
-  const s = g.sections.find(x => x.title === 'Довести сетап');
-  assert.ok(s, 'секция есть');
-  const row = book => s.rows.find(r => r[0].item === book);
-  assert.equal(row('PITCHIN_KOI')[4].text, 'Hellfire Rod: salty');
-  assert.equal(row('EXPERTISE;1')[4].text, '10 из 10');
-  assert.equal(row('LURE;6')[4].text, 'нет');
-  assert.ok(row('GIANT_FISHING_ROD') && row('FLAMING_FLAY') && row('WASHED_UP_SOUVENIR'));
+  const s = g.sections.find(x => x.news === 'setup');
+  assert.ok(s, 'блок удочки есть');
+  const lava = s.view.slots.find(x => x.key === 'lava');
+  const up = lava.upgrades.map(u => u.item);
+  assert.ok(up.includes('PITCHIN_KOI'), 'reforge Pitchin\' в улучшениях');
+  assert.ok(lava.upgrades.find(u => u.item === 'PITCHIN_KOI').text.includes('salty'));
+  assert.ok(!up.includes('EXPERTISE;1'), 'Expertise 10 уже максимум');
+  assert.ok(up.includes('LURE;6') && up.includes('CHARM;5'));
+  assert.ok(s.view.extras.some(x => x.id === 'GIANT_FISHING_ROD') && s.view.extras.some(x => x.id === 'FLAMING_FLAY'));
+  const pets = g.sections.find(x => x.view?.type === 'pets');
+  assert.ok(pets.view.goals.find(g => g.key === 'sc').items.some(x => x.id === 'WASHED_UP_SOUVENIR'));
+  assert.equal(pets.view.goals.find(g => g.key === 'sc').pick.type, 'AMMONITE');
+  assert.deepEqual(pets.view.goals.find(g => g.key === 'sc').path.map(x => x.state), ['past', 'have']);
+  const armor = g.sections.find(x => x.title === 'Броня');
+  assert.ok(armor.view.slots.length === 2);
   assert.ok(g.next.some(n => /на Pitchin'/.test(n.title)), 'шаг: перековать удочку');
+});
+
+test('рыбалка: «Заработок: как» — без пустого «не хватает: .», требования карточками; головы мобов из NEU', async () => {
+  const methods = [
+    { id: 'a', tag: 'Fishing', title: 'Spooky', coinsPerHour: 3e6, ready: false, available: false, missing: [], reqText: ['✅ Fishing 26+', '❔ идёт Spooky Festival'], sourceText: 'расчёт' },
+    { id: 'b', tag: 'Fishing', title: 'Лава', coinsPerHour: 3e5, ready: false, available: false, missing: ['Fishing 45+'], reqText: ['❌ Fishing 45+'], sourceText: 'расчёт' },
+  ];
+  const g = buildGuide('fishing', ownercatMember(), { methods }, deps);
+  const s = g.sections.find(x => x.title === 'Заработок: как');
+  assert.ok(!s.text.some(t => /не хватает: \./.test(t)), s.text.join('\n'));
+  assert.ok(s.text.some(t => /не хватает: Fishing 45\+/.test(t)));
+  assert.deepEqual(s.view.items[0].reqs, [{ state: 'ok', text: 'Fishing 26+' }, { state: 'unk', text: 'идёт Spooky Festival' }]);
+  const { mobHeads } = await import('../src/guides/fishing-view.js');
+  const tex = Buffer.from(JSON.stringify({ textures: { SKIN: { url: 'http://textures.minecraft.net/texture/abc123' } } })).toString('base64');
+  const h = mobHeads({ fishing: { mobs: [{ texture: tex, mobs: ['sea_walker_4'] }, { item: 'minecraft:pumpkin', mobs: ['scarecrow_9'] }] } });
+  assert.deepEqual(h.get('sea_walker_4'), { skin: 'abc123' });
+  assert.deepEqual(h.get('scarecrow_9'), { item: 'PUMPKIN' });
 });

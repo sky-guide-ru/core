@@ -52,12 +52,12 @@ export const HOWTO = {
     step('Обойди мини-боссов и Matriarch', 'Мини-боссы дают квестовые убийства и шанс на Kuudra Key. Matriarch в вулкане выдаёт 3 Heavy Pearl в сутки — нужны на звёзды брони Kuudra.', ['HEAVY_PEARL']),
   ],
   fishing: [
-    step('Собери удочку', 'Лучшая открытая тебе удочка — в таблице «Удочки». Детали (леска, крючок, грузило) ставит Roddy в Backwater Bayou (/warp bayou): ПКМ по нему, положи удочку и деталь.', ['TITAN_LINE', 'HOTSPOT_HOOK']),
+    step('Собери удочку', 'Лучшая открытая тебе удочка — в блоке «Удочка и что в неё поставить». Детали (леска, крючок, грузило) ставит Roddy в Backwater Bayou (/warp bayou): ПКМ по нему, положи удочку и деталь.', ['TITAN_LINE', 'HOTSPOT_HOOK']),
     step('Выбери место', 'До Fishing 27 — вода: Backwater Bayou, Moonglade Marsh на Galatea и Хотспоты. С 27 — лава Crimson Isle (/warp nether). Лавовые Хотспоты (пятна с частицами) дают свои бонусы и существ.'),
     step('Наживка и питомец', 'Положи наживку в Fishing Bag, надень питомца рыбалки (Flying Fish, Ammonite) и броню с Sea Creature Chance.'),
     step('Лови и убивай существ', 'Sea Creature надо убить — опыт и дроп даются за убийство. Thunder и Lord Jawbus сильные: зови друзей или бери хорошее оружие.'),
     step('Сдавай трофеи Odger', 'Trophy Fish неси Odger на вершине Blazing Volcano: он засчитает виды, выдаст награды Trophy Fisher и разделает лишнее на Magmafish.'),
-    step('Продавай дроп', 'Thunder Fragment, Magma Lord Fragment и Radioactive Vial — на Bazaar или аукционе (цены в таблице «Заработок»).', ['THUNDER_SHARDS', 'MAGMA_LORD_FRAGMENT', 'RADIOACTIVE_VIAL']),
+    step('Продавай дроп', 'Thunder Fragment, Magma Lord Fragment и Radioactive Vial — на Bazaar или аукционе (живые цены — в блоке «Заработок: что продаётся»).', ['THUNDER_SHARDS', 'MAGMA_LORD_FRAGMENT', 'RADIOACTIVE_VIAL']),
   ],
   trophy: [
     step('Возьми лавовую удочку и отправляйся на Crimson Isle', 'Телепорт /warp nether. Трофеи клюют только в лаве Crimson Isle. Charm на удочке поднимает шанс серебра, золота и алмаза.', ['INFERNO_ROD', 'HELLFIRE_ROD']),
@@ -183,8 +183,10 @@ HOWTO.diana = [
 ];
 
 /** Секция «Как это делать — пошагово» для гайда (или null). */
+// Гайды, переделанные по «Шаблону гайда v1» (docs/guide-template.md): шаги карточками в ряд
+const HOWTO_CARDS = new Set(['fishing']);
 export function howtoSection(id) {
   const items = HOWTO[id];
   if (!items) return null;
-  return { kind: 'steps', title: 'Как это делать — пошагово', note: 'Подчёркнутые слова — подсказки: наведи, чтобы прочитать, нажми на предмет, чтобы открыть его карточку.', items, howto: true };
+  return { kind: 'steps', title: 'Как это делать — пошагово', note: 'Подчёркнутые слова — подсказки: наведи, чтобы прочитать, нажми на предмет, чтобы открыть его карточку.', items, howto: true, ...(HOWTO_CARDS.has(id) ? { view: { type: 'howto' } } : {}) };
 }

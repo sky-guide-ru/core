@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.111
+
+- Гайд Fishing по «Шаблону гайда v1» (`docs/guide-template.md`): у секций поле `view = { type, ... }` для блоков сайта, `rows`/`text` остаются для SEO. Новый `guides/fishing-view.js`: удочка вода/лава с деталями Roddy, reforge и чарами (заменяет `setupSection`), броня, Trophy Fish + награды Odger с «что принести», Sea Creatures по зонам с головами мобов из NEU (`mobHeads`), события, «что продаётся» (цена, тренд, продажи в сутки), способы заработка карточками, коллекции с тиром и наградой следующего. Исправлено «не хватает: .» с пустым списком.
+- `petLadderSection`: поле `groups` — питомцы по назначению для карточек.
+- `howtoSection`: карточки (`view.type = "howto"`) для гайдов из `HOWTO_CARDS`.
+
 ## 0.2.110
 
 - Гайд Fishing: блок «Довести сетап» (`setupSection`) — reforge Pitchin' на удочку и Submerged на броню, чары удочки (Angler, Expertise, Lure, Flash, Luck of the Sea, Charm) с отметками по лучшей удочке из профиля, предметы питомцу (Washed-up/Hephaestus Souvenir, Edible Seaweed, Burnt Texts), Flaming Flay и Giant Fishing Rod. Шаги «Что делать»: перековать удочку на Pitchin', дать рыболовному питомцу Souvenir, Flaming Flay с Fishing 47.

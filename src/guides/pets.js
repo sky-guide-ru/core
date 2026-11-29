@@ -207,6 +207,16 @@ export function petLadderSection(ctx, key, opts = {}) {
       statusCell(r, L.next, L.market, L.liquid),
     ]),
     current: L.next ? L.rows.indexOf(L.next) : undefined,
+    // Для карточек: питомцы по назначению («для чего»), внутри — по этапам
+    groups: [...new Set(L.rows.map(r => r.use))].map(use => ({
+      use,
+      event: L.rows.filter(r => r.use === use).every(r => r.event),
+      items: L.rows.filter(r => r.use === use).map(r => ({
+        id: tx`${r.type};${r.tier}`, name: r.label, tier: tierName(r.tier), stage: r.event ? EVENT : STAGES[r.stage],
+        why: r.why, how: r.how, odds: r.odds || null, price: L.market ? r.price || null : null,
+        status: statusCell(r, L.next, L.market, L.liquid), next: r === L.next,
+      })),
+    })),
   };
 }
 
