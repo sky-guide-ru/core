@@ -149,3 +149,14 @@ test('рыбалка: «Заработок: как» — без пустого �
   assert.deepEqual(h.get('sea_walker_4'), { skin: 'abc123' });
   assert.deepEqual(h.get('scarecrow_9'), { item: 'PUMPKIN' });
 });
+
+test('трофеи: Radiant Fisher советуется, только когда хватает Diamond Essence, и с остатком до X', () => {
+  const m = ownercatMember();
+  const radiant = g => g.next.find(n => /Radiant Fisher/.test(n.title));
+  assert.equal(radiant(buildGuide('trophy', { ...m, essence: { DIAMOND: 150 } }, {}, deps)), undefined);
+  const r = radiant(buildGuide('trophy', { ...m, essence: { DIAMOND: 5000 }, perks: { radiant_fisher: 9 } }, {}, deps));
+  assert.match(r.title, /9 → 10: перк для Trophy Fish/);
+  assert.match(r.why, /Crystal Hollows\), но работает на рыбалке/);
+  assert.match(r.why, /стоит 2[  ]?000 Diamond Essence/);
+  assert.match(r.why, /до X нужно ещё 2[  ]?000/);
+});

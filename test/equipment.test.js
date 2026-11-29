@@ -153,3 +153,13 @@ test('equipment: данжевые вещи вне данжей считаютс�
   const empty = equipPlan(ctx(), 'slayers', { boss: 'zombie', role: 'dmg' });
   for (const s of empty.slots) assert.ok(!String(s.next?.id).includes('SHADOW_ASSASSIN') && !String(s.next?.id).includes('ADAPTIVE'), s.key);
 });
+
+test('equipment: Trophy Fish — не советует Fisherman поверх надетой вещи Fishing и надетое повторно', () => {
+  const step = o => equipNextStep(ctx({ prices: { PRISMARINE_NECKLACE: 1.5e5, CLOWNFISH_CLOAK: 3e5, SPONGE_BELT: 3e5, CLAY_BRACELET: 2e5 }, ...o }), 'trophy');
+  assert.match(step().title, /надень/);
+  const finwave = [it('BACKWATER_NECKLACE'), it('FINWAVE_CLOAK'), it('FINWAVE_BELT'), it('FINWAVE_GLOVES')];
+  assert.equal(step({ worn: finwave }), null, 'Backwater/Finwave уже в слотах — менять на Fisherman ради +1% не надо');
+  assert.equal(step({ wardrobe: [it('MAGMA_LORD_GAUNTLET'), it('GILLSPLASH_CLOAK'), it('GILLSPLASH_BELT'), it('GILLSPLASH_GLOVES')] }), null);
+  const s = step({ worn: [it('PRISMARINE_NECKLACE')] });
+  assert.doesNotMatch(s.title, /Prismarine/, 'надетое ожерелье не советуем');
+});

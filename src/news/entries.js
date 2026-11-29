@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-trophy-tips',
+    date: '2026-11-29',
+    kind: 'fix',
+    title: 'Точнее советы в гайде Trophy Fish',
+    items: [
+      'Fisherman Equipment в [гайде Trophy Fish](guides/trophy) не предлагается поверх уже надетых вещей для Fishing.',
+      'Radiant Fisher появляется в плане, когда Diamond Essence хватает на следующий уровень.',
+    ],
+  },
+  {
     id: '2026-11-29-fishing-cards',
     date: '2026-11-29',
     kind: 'better',

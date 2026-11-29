@@ -461,5 +461,8 @@
  "В блоке [Trophy Fish и награды Odger](guides/fishing#trophy) видно, каких рыб и какого тира не хватает до следующей награды.": "The [Trophy Fish and Odger rewards](guides/fishing#trophy) block shows which fish and tiers are missing for the next reward.",
  "Sea Creatures разбиты по зонам с фильтрами, а «Что продаётся» показывает самое дорогое и ходовое прямо сейчас.": "Sea Creatures are grouped by zone with filters, and “What sells” shows the most expensive and best-selling items right now.",
  "Удочка, детали Roddy и броня в [гайде Fishing](guides/fishing#setup) — карточками: что есть, что улучшить, на что сменить.": "Rod, Roddy parts and armor in the [Fishing guide](guides/fishing#setup) are now cards: what you have, what to upgrade, what to switch to.",
- "Питомцы разбиты по задачам: кого взять на Sea Creatures, сокровища или Trophy Fish и что ему дать.": "Pets are grouped by job: which one to take for Sea Creatures, treasure or Trophy Fish, and what to give it."
+ "Питомцы разбиты по задачам: кого взять на Sea Creatures, сокровища или Trophy Fish и что ему дать.": "Pets are grouped by job: which one to take for Sea Creatures, treasure or Trophy Fish, and what to give it.",
+ "Точнее советы в гайде Trophy Fish": "More accurate Trophy Fish guide tips",
+ "Fisherman Equipment в [гайде Trophy Fish](guides/trophy) не предлагается поверх уже надетых вещей для Fishing.": "The [Trophy Fish guide](guides/trophy) no longer suggests Fisherman Equipment over fishing gear you already wear.",
+ "Radiant Fisher появляется в плане, когда Diamond Essence хватает на следующий уровень.": "Radiant Fisher shows up in the plan once you have enough Diamond Essence for the next level."
 }
