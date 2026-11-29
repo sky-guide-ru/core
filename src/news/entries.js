@@ -14,6 +14,17 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-david-cloak',
+    date: '2026-11-29',
+    kind: 'new',
+    title: 'Как вкачать David\'s Cloak',
+    items: [
+      'В гайде [Hunting](guides/hunting#david) видны все 7 видов вех плаща: сколько взято и сколько до следующей.',
+      'У каждой вехи указана награда, а ещё — сколько атрибутов нужно до Epic, Legendary и Mythic.',
+      'Без плаща подсказано, где его забрать: у David Hunterborough в Tangleburg.',
+    ],
+  },
+  {
     id: '2026-11-29-event-npc',
     date: '2026-11-29',
     kind: 'fix',

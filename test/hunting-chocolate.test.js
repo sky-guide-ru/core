@@ -54,3 +54,15 @@ test('шоколад: резиденты сгруппированы по ост�
   const tip = a.tips.find(t => t.id === 'cf-residents');
   assert.ok(tip.text.length < 260, 'совет короткий, список — отдельно');
 });
+
+test('David\'s Cloak: вехи по счётчикам профиля и суммы наград как на вики', async () => {
+  const { cloakProgress } = await import('../src/guides/hunting.js');
+  const stacks = new Map(Array.from({ length: 13 }, (_, i) => [`A${i}`, 10]));
+  const rows = cloakProgress({ salt: 66, combat: 500, trap: 0 }, stacks);
+  const by = Object.fromEntries(rows.map(r => [r.t.key, r]));
+  assert.equal(by.salt.done, 9); assert.equal(by.salt.need, 75); // как в игре: «Milestone X: 66/75»
+  assert.equal(by.combat.done, 30); assert.equal(by.combat.need, null); assert.equal(by.combat.now.Strength, 50);
+  assert.equal(by.menu.done, 6); assert.equal(by.menu.now.Sweep, 7); // VI: +2 Sweep и Uncommon
+  assert.equal(by.stacks.have, 130); assert.equal(by.stacks.done, 9);
+  assert.equal(by.trap.max.xp, 939350); assert.equal(by.menu.max.Sweep, 100); assert.equal(by.stacks.max['Hunter Fortune'], 30);
+});
