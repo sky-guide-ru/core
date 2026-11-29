@@ -1,6 +1,9 @@
 // Гайд «Trophy Fish»: механика (условия, шансы, тиры, гарантия), твой Trophy Fish Chance,
 // счётчик по тирам и личный план до алмаза у всех 18 видов — от самого быстрого шага к самому долгому.
-import { petLadderSection } from './pets.js';
+import { petLadder, petLadderSection } from './pets.js';
+import { petsBlock } from './fishing-view.js';
+import { PET_ITEMS } from './taming.js';
+import { statsView, odgerView, planView, boostsView, fishView, spotsView, factsView } from './trophy-view.js';
 import { TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS, armorIds, trophyTierCounts } from './fishing-data.js';
 import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, ASSUME } from './trophy-data.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
@@ -8,6 +11,11 @@ import { tx } from '../../i18n/msg.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { isEn } from '../../i18n/lang.js';
 
+const TROPHY_PET_GOALS = [
+  { key: 'tfc', kit: true, title: 'Золотые и алмазные трофеи', when: 'Trophy Fish Chance на Crimson Isle', icon: 'GOLDEN_FISH_DIAMOND',
+    path: [['SPINOSAURUS', 4]], side: [['KUUDRA', 'если уже есть: тоже Trophy Fish Chance']], items: ['EDIBLE_SEAWEED'] },
+  { key: 'slug', title: 'Slugfish', when: 'ловится через 10 секунд вместо 20', icon: 'SLUGFISH_BRONZE', path: [['SLUG', 3]], items: [] },
+];
 const PIECES = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 const PERK_COST_STEP = 200; // уровень N перков Essence Shop стоит 200·N эссенции (вики, Essence Shops/Diamond)
 const pct = (p, d = 1) => tx`${String(+(p * 100).toFixed(p < 0.01 ? 2 : d)).replace('.', ',')}%`;
@@ -177,7 +185,13 @@ export default {
       next.push({ title: 'Забери у Odger награды Novice Trophy Fisher', why: tx`Условие выполнено (${novice.have}/15 видов), а Bronze Hunter Armor и Odger’s Bronze Tooth в профиле не видно. Это бесплатные +5 Trophy Fish Chance за сет и +1 за зуб, плюс Bronze Trophy Fishing Sack.`, priority: 96, item: 'BRONZE_HUNTER_CHESTPLATE' });
     }
     for (const r of ranks.slice(1)) if (r.ready && r.claimed !== true) next.push({ title: tx`Забери награду «${r.name}» у Odger`, why: tx`Условие выполнено (${r.have}/${r.count}). ${r.reward}.`, priority: 95 });
-    for (const x of missing) {
+    // Новые виды: два самых быстрых — отдельными шагами, остальные одним, чтобы план не состоял из одних «Поймай»
+    const missingSorted = missing.map(x => ({ x, h: effort(x, 'bronze', odds, tfc.total, { slugPet })?.hours || 0 })).sort((a, b) => a.h - b.h).map(o => o.x);
+    if (missingSorted.length > 2) {
+      const rest = missingSorted.slice(2);
+      next.push({ title: tx`Ещё ${rest.length} ${rest.length < 5 ? 'новых вида' : 'новых видов'}: ${rest.slice(0, 3).map(x => x.name).join(', ')}${rest.length > 3 ? '…' : ''}`, why: tx`Где: ${rest.slice(0, 4).map(x => tx`${x.name} — ${x.spot}`).join('; ')}. Все условия — в блоке «Все 18 видов».`, priority: 85, item: fishId(rest[0].key) });
+    }
+    for (const x of missingSorted.slice(0, 2)) {
       const e = effort(x, 'bronze', odds, tfc.total, { slugPet });
       next.push({
         title: tx`Поймай ${x.name} — этого вида у тебя ещё нет`,
@@ -187,20 +201,26 @@ export default {
     }
     const silverLeft = steps.filter(s => s.goal === 'silver');
     if (silverLeft.length) next.push({ title: tx`Adept: серебро ещё у ${silverLeft.length} ${silverLeft.length === 1 ? 'вида' : 'видов'}`, why: tx`Быстрее всего: ${silverLeft.slice(0, 4).map(s => tx`${s.name} (${s.spot})`).join(', ')}. Награда открывает Lord Jawbus.`, priority: 80 });
-    if (tfc.rod && tfc.rod !== 'HELLFIRE_ROD' && lvl >= 35) next.push({ title: 'Hellfire Rod: +25 Trophy Fish Chance вместо +20', why: 'Каждый +1 к стату — это +1% ко всем видам сразу (кроме Golden Fish).', priority: 60, item: 'HELLFIRE_ROD' });
+    // Hellfire Rod — только если по карману (до половины свободных монет), иначе это не «следующий шаг»
+    const hellfire = price('HELLFIRE_ROD'), liquid = Number(ctx.adv?.liquid || 0);
+    if (tfc.rod === 'INFERNO_ROD' && lvl >= 35 && (!hellfire || !liquid || hellfire <= liquid * 0.5)) next.push({ title: 'Hellfire Rod: +25 Trophy Fish Chance вместо +20', why: tx`Каждый +1 к стату — это +1% ко всем видам сразу (кроме Golden Fish).${hellfire ? tx` Сейчас от ${fmtCoins(hellfire)}.` : ''}`, priority: 60, item: 'HELLFIRE_ROD' });
+    if (!ctx.has('HOT_BAIT') && fish.some(x => !x.tiers.diamond)) next.push({ title: 'Hot Bait в Fishing Bag: +5 Trophy Fish Chance', why: tx`Дешёвый плюс ко всем видам, тратится по одной за улов.${price('HOT_BAIT') ? tx` Около ${fmtCoins(price('HOT_BAIT'))} за штуку.` : ''}`, priority: 50, item: 'HOT_BAIT' });
     if (tfc.charm < 5) next.push({ title: tx`Charm ${tfc.charm ? tx`${tfc.charm} → V` : 'V'} на лавовую удочку`, why: 'Charm поднимает шанс серебра, золота и алмаза на 2% за уровень (Charm V: алмаз 0,2% → 0,22%). Книги на Bazaar; Charm VI — из Chain of the End Times.', priority: 55 });
     // Radiant Fisher — перк рыбалки, но продаётся за Diamond Essence у Gemma в Crystal Hollows: советуем, только когда эссенции хватает на следующий уровень
     const diamondEss = Number(m.essence?.DIAMOND || 0), radNext = PERK_COST_STEP * (tfc.radiant + 1);
     const radLeft = PERK_COST_STEP * (55 - (tfc.radiant * (tfc.radiant + 1)) / 2);
-    if (tfc.radiant < 10 && diamondEss >= radNext && fish.some(x => !x.tiers.diamond)) next.push({ title: tx`Radiant Fisher ${tfc.radiant} → ${tfc.radiant + 1}: перк для Trophy Fish`, why: tx`Продаётся у Gemma в Crystal Nucleus (Crystal Hollows), но работает на рыбалке: +2% к шансу алмазного трофея за уровень, до +20% на X. Следующий уровень стоит ${fmtNum(radNext)} Diamond Essence, у тебя ${fmtNum(diamondEss)}; до X нужно ещё ${fmtNum(radLeft)}.`, priority: 45, item: 'ESSENCE_DIAMOND' });
+    if (tfc.radiant < 10 && diamondEss >= radNext && fish.some(x => !x.tiers.diamond)) next.push({ title: tx`Radiant Fisher ${tfc.radiant} → ${tfc.radiant + 1}: перк для Trophy Fish`, why: tx`Продаётся у Gemma в Crystal Nucleus (Crystal Hollows), но работает на рыбалке: +2% к шансу алмазного трофея за уровень, до +20% на X. Следующий уровень стоит ${fmtNum(radNext)} Diamond Essence, у тебя ${fmtNum(diamondEss)}; до X нужно ещё ${fmtNum(radLeft)}.`, priority: 58, item: 'ESSENCE_DIAMOND' });
     if (!slugPet && fish.find(x => x.key === 'slugfish' && !x.tiers.diamond)) next.push({ title: 'Питомец Slug ускоряет Slugfish вдвое', why: 'С ним Slugfish ловится уже через 10 секунд после заброса, а не через 20.', priority: 40 });
     next.sort((a, b) => b.priority - a.priority);
 
-    // ---------- секции ----------
+    // ---------- секции (rows/text — для SEO, view — блоки сайта) ----------
     const sections = [];
+    const total = Number(tf.total_caught || 0) || fish.reduce((s, x) => s + x.total, 0);
+    const fishB = fish.map(x => ({ ...x, best: [...TIERS].reverse().find(t => x.tiers[t]) || null }));
+
     sections.push({
-      kind: 'table', title: 'Счётчик по тирам',
-      note: '«Именно этот тир» — виды, у которых пойман ровно этот тир (нужно для Master). «Этот или выше» — как считает Odger для Novice, Adept и Expert.',
+      kind: 'table', title: 'Trophy Fish в цифрах', news: 'stats',
+      note: '«Этот или выше» — как считает Odger для Novice, Adept и Expert. «Именно этот тир» нужен для Master.',
       columns: ['Тир', 'Именно этот тир', 'Этот или выше', 'Чего не хватает'],
       rows: TIERS.map(t => [
         { text: TIER_RU[t][0].toUpperCase() + TIER_RU[t].slice(1), item: fishId('golden_fish', t) },
@@ -208,64 +228,20 @@ export default {
         { text: `${counts.tiers[t].atLeast}/18`, tone: counts.tiers[t].atLeast >= 18 ? 'good' : undefined },
         fish.filter(x => !x.tiers[t]).map(x => x.name).join(', ') || { text: 'всё собрано', tone: 'good' },
       ]),
+      view: { ...statsView(ctx, { counts, tfc, total }), note: null },
     });
 
     sections.push({
-      kind: 'table', title: tx`Твой Trophy Fish Chance: ~${fmtNum(tfc.total)}`,
-      note: tx`Стат умножает шанс каждого вида: итог = база × (1 + стат/100), предел ${TFC_CAP} (×2,5). Golden Fish он не касается. Посчитано по тому, что видно в профиле; ${tfc.unknown.join('; ')}.`,
-      columns: ['Источник', 'Trophy Fish Chance', 'У тебя'],
-      rows: [
-        ...tfc.parts.map(p => [{ text: p.label, item: p.what }, tx`+${fmtNum(p.value)}`, { text: 'есть', tone: 'good' }]),
-        ...[
-          ['HELLFIRE_ROD', 'Hellfire Rod (вместо Inferno +20)', '+25', tfc.rod === 'HELLFIRE_ROD'],
-          ['DIAMOND_HUNTER_CHESTPLATE', 'Hunter Armor: Bronze 5 / Silver 10 / Gold 20 / Diamond 30 за 4 части', 'до +30', tfc.hunter?.n === 4 && tfc.hunter.set === 'DIAMOND_HUNTER'],
-          ['ODGERS_DIAMOND_TOOTH', 'Зуб Odger: Bronze 1 / Silver 2 / Gold 3 / Diamond 4', 'до +4', tfc.tooth === 'ODGERS_DIAMOND_TOOTH'],
-          ['KUUDRA;3', 'Питомец Kuudra (Epic/Legendary)', '+20', ['EPIC', 'LEGENDARY'].includes(tfc.kuudra?.tier)],
-          ['ATTRIBUTE_SHARD_TROPHY_HUNTER;1', 'Атрибут Trophy Hunter 10 (осколки Fire Eel)', '+20', false],
-          ['TROPHY_LINE', 'Trophy Line (Roddy)', '+5', null],
-          ['HOT_BAIT', 'Hot Bait', '+5', ctx.has('HOT_BAIT')],
-          ['HOTSPOT_SINKER', 'Лавовый Хотспот с Trophy Fish Chance (+ Hotspot Sinker ещё +5)', '+5…+10', null],
-        ].filter(([id]) => !tfc.parts.some(p => p.what === id)).map(([id, label, v, have]) => [{ text: label, item: id }, v, have ? { text: 'есть', tone: 'good' } : have === null ? { text: 'не видно', tone: 'muted' } : { text: 'нет', tone: 'muted' }]),
-      ],
-    });
-
-    sections.push({
-      kind: 'table', title: 'Все 18 видов: где, как и с каким шансом',
-      note: tx`«Твой шанс» — за один улов при выполненном условии, с твоим Trophy Fish Chance ~${fmtNum(tfc.total)}. Гарантия: 100-й улов вида — золото, 600-й — алмаз, если этого тира ещё не было. Время суток и погода на трофеи не влияют.`,
-      columns: ['Рыба', 'Условие', 'База', 'Твой шанс', 'Тиры', 'Поймано', 'До гарантии золота / алмаза'],
-      rows: fish.map(x => {
-        const p = fishP(x, tfc.total);
-        const left = (t, at) => (x.tiers[t] ? '✓' : x.total >= at ? 'скоро' : fmtNum(at - x.total));
-        return [
-          { text: x.name, item: fishId(x.key, [...TIERS].reverse().find(t => x.tiers[t]) || 'bronze') },
-          x.cond,
-          x.golden ? 'по времени' : x.mana ? 'мана/1000 %' : pct(x.base),
-          x.golden ? '1 за 8–12 мин' : pct(p),
-          tiersText(x),
-          x.total ? fmtNum(x.total) : { text: 'не поймана', tone: 'bad' },
-          tx`${left('gold', PITY.gold)} / ${left('diamond', PITY.diamond)}`,
-        ];
-      }),
-    });
-
-    const o0 = tierOdds(0), o5 = tierOdds(5);
-    sections.push({
-      kind: 'text', title: 'Как выбирается рыба и тир',
-      text: [
-        'Каждый улов в лаве Crimson Isle сначала проверяет трофеи: все виды, условия которых ты выполняешь, бросаются по очереди от самого редкого к частому. Если трофей не выпал, дальше идут Sea Creatures и обычный улов.',
-        tx`Потом тир: сначала бросок на алмаз (${pct(TIER_ROLL.diamond)}), затем на золото (${pct(TIER_ROLL.gold)}), затем на серебро (${pct(TIER_ROLL.silver)}), иначе бронза. Итого: алмаз ${pct(o0.exact.diamond)}, золото ${pct(o0.exact.gold, 2)}, серебро ${pct(o0.exact.silver, 2)}, бронза ${pct(o0.exact.bronze, 2)}.`,
-        tx`Charm на удочке добавляет 2% за уровень к броскам алмаза, золота и серебра: с Charm V серебро или выше ${pct(o5.atLeast.silver, 2)} вместо ${pct(o0.atLeast.silver, 2)}.${tfc.charm ? tx` У тебя Charm ${tfc.charm}.` : ' На твоей лавовой удочке Charm не видно.'}`,
-        tx`Перки Essence Shop множат броски своего тира на +2% за уровень (до +20% на X): Midas Lure у Marigold в Royal Mines (Gold Essence) — золото, Radiant Fisher у Gemma в Crystal Nucleus (Diamond Essence) — алмаз. У тебя Midas Lure ${tfc.midas || 0}/10, Radiant Fisher ${tfc.radiant || 0}/10${tfc.midas || tfc.radiant ? ': это уже учтено в плане' : ''}.`,
-        tx`Гарантия (pity): 100-й улов вида всегда золото, 600-й — алмаз, если этого тира у тебя ещё нет. Счётчик — все уловы этого вида за всё время, поэтому у частых видов алмаз гарантирован уже скоро${fish.find(x => x.key === 'blobfish' && !x.tiers.diamond) ? tx` (Blobfish: ${fmtNum(fish.find(x => x.key === 'blobfish').total)} из 600)` : ''}.`,
-        'Золотой трофей даёт 15 Bits, алмазный — 30 (с твоим множителем Bits). Все 4 тира одного вида дают опыт SkyBlock.',
-        'Два надетых предмета Hunter Armor включают Peace Treaty: Sea Creatures перестают клевать и бить тебя. Удобно для чистой охоты на трофеи, но без существ нет опыта Fishing.',
-        'Odger разделывает всю Trophy Fish из инвентаря сразу. Перед разделкой убери Obfuscated, которые нужны как наживка.',
-      ],
-    });
-
-    sections.push({
-      kind: 'text', title: 'Самые трудные виды',
-      text: fish.filter(x => x.hard).map(x => tx`${x.name}: ${x.hard}. ${x.golden ? x.cond : tx`Где: ${x.spot}.`}`),
+      kind: 'table', title: 'Награды Odger: что принести', news: 'odger',
+      note: rewards ? undefined : 'API не показал, какие награды уже забраны: «готово» значит, что условие выполнено. Потерянные части Hunter Armor продаются в Lost Rewards Shop у Odger (Diamond — 2,5M за часть).',
+      columns: ['Ранг', 'Условие', 'Сейчас', 'Награда'],
+      rows: ranks.map(r => [
+        { text: r.name, item: tx`${r.armor}_CHESTPLATE` },
+        r.need === 'bronze' ? '15 видов на бронзу или выше' : r.need === 'diamond' ? 'все 4 тира у всех 18' : tx`${TIER_RU[r.need]} или выше у всех 18`,
+        { text: `${r.have}/${r.count}`, tone: r.ready ? 'good' : undefined },
+        r.reward,
+      ]),
+      view: { ...odgerView(fishB, ranks, counts, !!rewards), note: rewards ? 'Odger — на вершине Blazing Volcano.' : 'Odger — на вершине Blazing Volcano. API не показывает, забрана ли награда: «выполнено» — условие готово. Потерянные части Hunter Armor — в Lost Rewards Shop у Odger.' },
     });
 
     // Личный план
@@ -279,58 +255,91 @@ export default {
       s.catches ? tx`~${fmtNum(Math.ceil(s.catches))}` : '—',
       { text: hoursText(s.hours), tone: s.hours > 50 ? 'warn' : undefined },
     ]);
-    const totalHours = GOALS.map(g => [g.title, steps.filter(s => s.goal === g.goal).reduce((a, s) => Math.max(a, s.hours), 0), steps.filter(s => s.goal === g.goal).length]);
-    sections.push({
-      kind: 'table', title: 'Личный план до алмаза: от быстрого к долгому',
+    if (steps.length) sections.push({
+      kind: 'table', title: 'Личный план до алмаза: от быстрого к долгому', news: 'plan',
       note: tx`Цели идут по порядку наград Odger, внутри цели — от самого быстрого вида. «Уловов этого вида» уже учитывает гарантию на 100/600. Часы — грубая оценка при ~${ASSUME.catchesPerHour} уловах в час (Slugfish ~${ASSUME.slowCatchesPerHour}/ч из-за ожидания, Golden Fish ~${ASSUME.goldenPerHour}/ч): это допущение, не игровое число. Виды из одной точки ловятся одновременно, поэтому реальное время меньше суммы.`,
       columns: ['Цель', 'Рыба', 'Где', 'Сейчас', 'Уловов этого вида', 'Всего уловов', 'Время'],
       rows: planRows,
-    });
-    sections.push({
-      kind: 'checklist', title: 'Сколько осталось до каждой награды',
-      items: totalHours.map(([t, h, n], i) => ({ text: t, done: n === 0, hint: n ? tx`${n} ${n === 1 ? 'вид' : n < 5 ? 'вида' : 'видов'} · самый долгий ${hoursText(h)}` : 'готово', item: i ? tx`${['', 'SILVER', 'GOLD', 'DIAMOND'][i]}_HUNTER_CHESTPLATE` : 'BRONZE_HUNTER_CHESTPLATE' })),
+      view: planView(steps, GOALS, hoursText),
     });
 
-    // Точки-комбо
+    const boostExtra = [
+      ['HELLFIRE_ROD', 'Hellfire Rod', '+25', tfc.rod === 'HELLFIRE_ROD', 'вместо Inferno Rod (+20)'],
+      ['DIAMOND_HUNTER_CHESTPLATE', 'Hunter Armor', 'до +30', tfc.hunter?.n === 4 && tfc.hunter.set === 'DIAMOND_HUNTER', 'за 4 части: Bronze 5 · Silver 10 · Gold 20 · Diamond 30, награды Odger'],
+      ['ODGERS_DIAMOND_TOOTH', 'Зуб Odger', 'до +4', tfc.tooth === 'ODGERS_DIAMOND_TOOTH', 'Bronze 1 · Silver 2 · Gold 3 · Diamond 4'],
+      ['KUUDRA;3', 'Питомец Kuudra', '+20', ['EPIC', 'LEGENDARY'].includes(tfc.kuudra?.tier), 'Epic или Legendary'],
+      ['ATTRIBUTE_SHARD_TROPHY_HUNTER;1', 'Атрибут Trophy Hunter', '+20', false, '10-й уровень, осколки Fire Eel'],
+      ['TROPHY_LINE', 'Trophy Line', '+5', null, 'деталь удочки у Roddy'],
+      ['HOT_BAIT', 'Hot Bait', '+5', ctx.has('HOT_BAIT'), 'наживка в Fishing Bag'],
+      ['HOTSPOT_SINKER', 'Лавовый Хотспот', '+5…+10', null, 'стат Хотспота; с Hotspot Sinker ещё +5'],
+    ].filter(([id]) => !tfc.parts.some(p => p.what === id));
+    sections.push({
+      kind: 'table', title: tx`Твой Trophy Fish Chance: ~${fmtNum(tfc.total)}`, news: 'tfc',
+      note: tx`Стат умножает шанс каждого вида: итог = база × (1 + стат/100), предел ${TFC_CAP} (×2,5). Golden Fish он не касается. Посчитано по тому, что видно в профиле; ${tfc.unknown.join('; ')}.`,
+      columns: ['Источник', 'Trophy Fish Chance', 'У тебя'],
+      rows: [
+        ...tfc.parts.map(p => [{ text: p.label, item: p.what }, tx`+${fmtNum(p.value)}`, { text: 'есть', tone: 'good' }]),
+        ...boostExtra.map(([id, label, v, have, hint]) => [{ text: tx`${label} (${hint})`, item: id }, v, have ? { text: 'есть', tone: 'good' } : have === null ? { text: 'не видно', tone: 'muted' } : { text: 'нет', tone: 'muted' }]),
+      ],
+      view: { ...boostsView(tfc, boostExtra), note: tx`Итог шанса вида = база × (1 + стат/100), предел ${TFC_CAP}. Golden Fish стат не касается. Не видно в профиле: ${tfc.unknown.join('; ')}.` },
+    });
+
+    sections.push({
+      kind: 'table', title: 'Все 18 видов: где, как и с каким шансом', news: 'fish',
+      note: tx`«Твой шанс» — за один улов при выполненном условии, с твоим Trophy Fish Chance ~${fmtNum(tfc.total)}. Гарантия: 100-й улов вида — золото, 600-й — алмаз, если этого тира ещё не было. Время суток и погода на трофеи не влияют.`,
+      columns: ['Рыба', 'Условие', 'База', 'Твой шанс', 'Тиры', 'Поймано', 'До гарантии золота / алмаза', 'Разделка (Magmafish)'],
+      rows: fish.map(x => {
+        const p = fishP(x, tfc.total);
+        const left = (t, at) => (x.tiers[t] ? '✓' : x.total >= at ? 'скоро' : fmtNum(at - x.total));
+        return [
+          { text: x.name, item: fishId(x.key, [...TIERS].reverse().find(t => x.tiers[t]) || 'bronze') },
+          x.hard ? tx`${x.cond} Трудный: ${x.hard}.` : x.cond,
+          x.golden ? 'по времени' : x.mana ? 'мана/1000 %' : pct(x.base),
+          x.golden ? '1 за 8–12 мин' : pct(p),
+          tiersText(x),
+          x.total ? fmtNum(x.total) : { text: 'не поймана', tone: 'bad' },
+          tx`${left('gold', PITY.gold)} / ${left('diamond', PITY.diamond)}`,
+          x.fillet.join(' / '),
+        ];
+      }),
+      view: fishView(fish, tfc.total, fishP),
+    });
+
     const groups = [...new Set(fish.filter(x => !x.tiers.diamond).map(x => x.group))];
     sections.push({
-      kind: 'steps', title: 'Где ловить несколько видов разом',
+      kind: 'steps', title: 'Где ловить несколько видов разом', news: 'spots',
       note: 'Все виды, чьи условия выполнены, бросаются в одном улове. Отмечено, если в точке не осталось видов без алмаза.',
       items: Object.entries(SPOTS).map(([k, s]) => {
         const here = fish.filter(x => x.group === k);
         const left = here.filter(x => !x.tiers.diamond);
         return { title: s.title, text: tx`${s.text}${left.length ? tx` Без алмаза: ${left.map(x => x.name).join(', ')}.` : ''}`, done: !groups.includes(k), items: here.map(x => fishId(x.key)) };
       }),
+      view: spotsView(fish),
     });
 
-    sections.push({
-      kind: 'table', title: 'Odger: ранги и награды',
-      note: rewards ? undefined : 'API не показал, какие награды уже забраны: «готово» значит, что условие выполнено. Потерянные части Hunter Armor продаются в Lost Rewards Shop у Odger (Diamond — 2,5M за часть).',
-      columns: ['Ранг', 'Условие', 'Сейчас', 'Награда'],
-      rows: ranks.map(r => [
-        { text: r.name, item: tx`${r.armor}_CHESTPLATE` },
-        r.need === 'bronze' ? '15 видов на бронзу или выше' : r.need === 'diamond' ? 'все 4 тира у всех 18' : tx`${TIER_RU[r.need]} или выше у всех 18`,
-        { text: `${r.have}/${r.count}`, tone: r.ready ? 'good' : undefined },
-        r.reward,
-      ]),
-    });
-
+    const o0 = tierOdds(0), o5 = tierOdds(5);
     const magma = price('MAGMA_FISH');
-    sections.push({
-      kind: 'table', title: 'Разделка у Odger: Magmafish за рыбу',
-      note: tx`Цифры — по fandom-вики (Odger) и SkyHanni, они совпадают.${magma ? tx` Цена Magmafish сейчас: ${fmtCoins(magma)} за штуку.` : ''} Magmafish (и Silver/Gold/Diamond Magmafish) идут на звёзды Hunter Armor, Hot Bait и Corrupted Bait.`,
-      columns: ['Рыба', 'Бронза', 'Серебро', 'Золото', 'Алмаз'],
-      rows: fish.map(x => [{ text: x.name, item: fishId(x.key) }, ...x.fillet.map(String)]),
-    });
+    const facts = [
+      ['Сначала вид', 'Каждый улов в лаве Crimson Isle сначала проверяет трофеи: все доступные виды бросаются от редкого к частому. Не выпал — дальше Sea Creatures и обычный улов.', 'BLOBFISH_BRONZE'],
+      ['Потом тир', tx`Бросок на алмаз (${pct(TIER_ROLL.diamond)}), затем золото (${pct(TIER_ROLL.gold)}), серебро (${pct(TIER_ROLL.silver)}), иначе бронза. Итого: алмаз ${pct(o0.exact.diamond)}, золото ${pct(o0.exact.gold, 2)}, серебро ${pct(o0.exact.silver, 2)}.`, 'GOLDEN_FISH_DIAMOND'],
+      ['Charm', tx`+2% за уровень к броскам алмаза, золота и серебра: с Charm V серебро или выше ${pct(o5.atLeast.silver, 2)} вместо ${pct(o0.atLeast.silver, 2)}.${tfc.charm ? tx` У тебя Charm ${tfc.charm}.` : ' На твоей лавовой удочке Charm не видно.'}`, 'ENCHANTED_BOOK'],
+      ['Перки Essence Shop', tx`+2% за уровень к броску своего тира, до +20% на X: Midas Lure (золото, Gold Essence, Marigold в Royal Mines), Radiant Fisher (алмаз, Diamond Essence, Gemma в Crystal Nucleus). У тебя ${tfc.midas || 0}/10 и ${tfc.radiant || 0}/10.`, 'ESSENCE_DIAMOND'],
+      ['Гарантия', tx`100-й улов вида — золото, 600-й — алмаз, если этого тира ещё нет. Считаются все уловы вида за всё время${fish.find(x => x.key === 'blobfish' && !x.tiers.diamond) ? tx` (Blobfish: ${fmtNum(fish.find(x => x.key === 'blobfish').total)} из 600)` : ''}.`, 'BLOBFISH_GOLD'],
+      ['Награды за тиры', 'Золотой трофей даёт 15 Bits, алмазный — 30 (с твоим множителем Bits). Все 4 тира одного вида дают опыт SkyBlock.', 'BITS_TALISMAN'],
+      ['Peace Treaty', 'Две надетые части Hunter Armor: Sea Creatures не клюют и не бьют. Удобно для чистой охоты на трофеи, но без опыта Fishing.', 'BRONZE_HUNTER_CHESTPLATE'],
+      ['Разделка у Odger', tx`Odger разделывает все трофеи из инвентаря сразу — убери Obfuscated, нужные как наживка. Magmafish идут на звёзды Hunter Armor, Hot Bait и Corrupted Bait${magma ? tx`; сейчас ${fmtCoins(magma)} за штуку` : ''}.`, 'MAGMA_FISH'],
+    ];
+    sections.push({ kind: 'text', title: 'Как выбирается рыба и тир', news: 'mechanics', text: facts.map(([k, t]) => tx`${k}: ${t}`), view: factsView(facts) });
 
     sections.push(equipSection(ctx, 'trophy'));
     const eqStep = equipNextStep(ctx, 'trophy', 30);
     if (eqStep) next.push(eqStep);
-    sections.push(petLadderSection(ctx, 'trophy', { title: 'Питомцы для Trophy Fish' }));
+    const ladder = petLadder(ctx, 'trophy').rows;
+    sections.push(petsBlock(ctx, petLadderSection(ctx, 'trophy', { title: 'Питомцы для Trophy Fish' }), PET_ITEMS.filter(i => i.group === 'Fishing'), ladder.map(r => r.type), ladder, { goals: TROPHY_PET_GOALS, tip: 'Spinosaurus — основной питомец для трофеев; Slug надевай только на Slugfish.' }));
 
     const tierLine = TIERS.map(t => tx`${TIER_RU[t]} ${counts.tiers[t].exact}/18`).join(' · ');
     return {
-      summary: tx`${tierLine} · поймано ${fmtNum(Number(tf.total_caught || 0) || fish.reduce((s, x) => s + x.total, 0))} · Trophy Fish Chance ~${fmtNum(tfc.total)}`,
+      summary: tx`${tierLine} · поймано ${fmtNum(total)} · Trophy Fish Chance ~${fmtNum(tfc.total)}`,
       status: ranks[3].ready ? 'done' : counts.species ? 'progress' : 'start',
       level: { label: 'Алмаз', value: counts.tiers.diamond.exact, max: 18 },
       next: next.slice(0, 7),

@@ -14,6 +14,18 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-trophy-cards',
+    date: '2026-11-29',
+    kind: 'better',
+    title: 'Гайд Trophy Fish стал карточками',
+    items: [
+      'Сверху в [гайде Trophy Fish](guides/trophy#stats) — виды с алмазом, лавовая удочка, Hunter Armor и Trophy Fish Chance.',
+      'Личный план до алмаза — карточками: что ловить, где и сколько часов это займёт.',
+      'Все 18 видов — карточками с личным шансом и сколько осталось до гарантии золота и алмаза.',
+      'Hot Bait и Hellfire Rod попадают в план, когда они по карману.',
+    ],
+  },
+  {
     id: '2026-11-29-trophy-tips',
     date: '2026-11-29',
     kind: 'fix',

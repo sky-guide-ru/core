@@ -42,9 +42,11 @@
 | `milestones` | Вехи с наградами (Commission, Frozen Corpse) | `items[{key,name,state:got\|claim\|next\|later,item,reward,extra,need[{label,have,need}]}]` |
 
 Общее для всех блоков: `view.note` — короткое пояснение над блоком вместо длинного `note` секции (полный `note` остаётся для SEO).
-`stats` и `path` годятся не только для скилла: `label` (подпись кольца/шкалы), `facts[[k,v]]` под кольцом, `rods[{label,id,name,none}]` — главные вещи;
+`stats` и `path` годятся не только для скилла: `label` (подпись кольца/шкалы), `facts[[k,v]]` под кольцом, `rods[{label,id,name,none}]` — главные вещи, `level.hint` — своя строка под кольцом вместо «% до следующего»;
 у шагов пути `short` — заголовок карточки, этап с `from === to` рисуется без полосы. Чек-лист секции → плитки: `checklistTiles(items)` из `gathering-util.js`.
 Питомцы по задачам для любого гайда: `petsBlock(ctx, sec, items, types, ladder, { goals, tip })` из `fishing-view.js` (пример — `MINING_PET_GOALS` в `mining-view.js`).
+
+Equipment по `EQUIP` (`equipment.js`): `keepFrom: '<другой набор>'` — если в слоте уже есть вещь того пути, шаг не советует замену, а карточка помечает свой вариант «по желанию» (пример — `trophy` от `fishing`).
 
 Головы мобов: `mobHeads(bestiary)` из `fishing-view.js` (NEU `constants/bestiary.json` → `skin`), в web — `ItemIcon item={{skin}}`.
 

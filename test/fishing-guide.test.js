@@ -160,3 +160,19 @@ test('трофеи: Radiant Fisher советуется, только когда
   assert.match(r.why, /стоит 2[  ]?000 Diamond Essence/);
   assert.match(r.why, /до X нужно ещё 2[  ]?000/);
 });
+
+test('трофеи: блоки шаблона v1 (view) и сжатые шаги «новые виды»', () => {
+  const g = buildGuide('trophy', ownercatMember(), {}, deps);
+  const types = g.sections.map(s => s.view?.type || s.kind);
+  for (const t of ['howto', 'stats', 'trophy', 'tiles', 'equip', 'pets']) assert.ok(types.includes(t), t);
+  const stats = g.sections.find(s => s.view?.type === 'stats').view;
+  assert.equal(stats.level.max, 18);
+  assert.equal(stats.tiles.length, 4);
+  const odger = g.sections.find(s => s.view?.type === 'trophy').view;
+  assert.equal(odger.fish.length, 18);
+  assert.ok(odger.ranks.find(r => r.goal).bring.length > 0);
+  const fishTiles = g.sections.find(s => s.title.startsWith('Все 18 видов')).view;
+  assert.equal(fishTiles.items.length, 18);
+  assert.ok(fishTiles.items[0].chip.text !== 'все тиры', 'сначала виды, где не хватает тиров');
+  assert.ok(g.next.filter(n => /^Поймай/.test(n.title)).length <= 2);
+});
