@@ -7,7 +7,7 @@ import { tx } from '../../i18n/msg.js';
 // или сбой внешнего API, о котором и так тревожит проверка «Hypixel молчит».
 
 const CODES = {
-  NO_PLAYER: 400, BAD_NAME: 400, NOT_FOUND: 404, NO_PROFILE: 404, HIDDEN: 404, RATE: 429, PASSIVE: 409, // PASSIVE — вкладка в фоне, профиль не загружали ради неё
+  NO_PLAYER: 400, BAD_NAME: 400, NOT_FOUND: 404, NO_PROFILE: 404, HIDDEN: 404, RATE: 429, PASSIVE: 409, NOT_LOADED: 409, // PASSIVE — вкладка в фоне, профиль не загружали ради неё; NOT_LOADED — план покупок не ждёт загрузки профиля
 };
 
 /** Ответ, когда профиля нет. err — исключение из req.sbView(), view — то, что он вернул (если вернул) */

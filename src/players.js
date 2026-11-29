@@ -237,8 +237,10 @@ export function createPlayers(o) {
     /**
      * Профиль игрока для страниц сайта. Первый раз ждёт загрузки, дальше отдаёт кэш сразу
      * и обновляет его в фоне, если кэш старше ttl. passive — вкладка в фоне: только кэш, без обновления.
+     * peek — второстепенный блок (план покупок): только то, что уже в памяти. Профиля нет — сразу ошибка NOT_LOADED,
+     * без ожидания Hypixel: его загрузит основной запрос страницы (/api/state), а блок спросит ещё раз.
      */
-    async get(req, { force = false, ttlMs = ttl, passive = false } = {}) {
+    async get(req, { force = false, ttlMs = ttl, passive = false, peek = false } = {}) {
       const typed = String(req.player || '').trim();
       req = { ...req, player: fixNick(typed) };
       const badName = () => { const e = new Error(/[а-яё]/i.test(typed) ? tx`«${typed}» — не ник Minecraft: ники пишутся только латиницей, цифрами и _` : 'Такого ника не бывает: только латиница, цифры и _, до 16 символов'); e.code = 'BAD_NAME'; return e; };
@@ -247,12 +249,14 @@ export function createPlayers(o) {
       const player = await uuidOf(req.player).catch(e => { throw req.player !== typed && e.code === 'NOT_FOUND' ? badName() : e; });
       const key = `${player.uuid}:${(req.profile || '').toLowerCase()}`;
       let v = views.get(key);
+      if (peek && !v?.member) { const e = new Error('Профиль ещё загружается'); e.code = 'NOT_LOADED'; throw e; }
       if (!v) {
         v = { key, player: { uuid: player.uuid, name: player.name }, wantProfile: req.profile || '', profiles: [], member: null, analysis: null, status: 'loading', error: null, updatedAt: 0, feed: [], history: [], lastSnap: null, loading: null, seenAt: clock() };
         views.set(key, v);
         evict();
       }
       v.seenAt = clock();
+      if (peek) return v;
       if (!v.member && passive && !v.loading) {
         // Фоновая вкладка, а профиля в памяти нет (перезапуск сайта): не загружаем ради неё,
         // вкладка спросит снова, когда её откроют
