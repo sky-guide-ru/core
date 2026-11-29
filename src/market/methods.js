@@ -17,6 +17,7 @@ import { PASSIVE_METHODS } from './methods-passive.js';
 import { PASSIVE_DETAILS } from './method-details-passive.js';
 import { mayorBoost, mayorNoteText } from './mayor-boost.js';
 import { upgradeShared, methodUpgrades } from './method-upgrades.js';
+import { loadoutSlots, loadoutQuote, parsePicks } from './method-loadout.js';
 import { tx } from '../../i18n/msg.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
 
@@ -359,11 +360,34 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       basis, luckShare,
       upgrades: ups ? ups.list.map(u => ({ ...u, gainPerHour: Math.round(u.gainPerHour * k) })) : null,
       future: ups ? Math.round(ups.future * k) : null,
+      // В окне способа есть вкладка «Подобрать вещи» (methodLoadout)
+      tryable: !!ups,
       futurePayback: ups ? (() => { const c = ups.list.reduce((a, u) => a + (u.cost || 0), 0); const g = (ups.future - computed.coinsPerHour) * k; return c && g > 0 ? Math.round(c / g) : null; })() : null,
     });
   }
   const rank = x => (x.available ? 2 : 0) + (x.ready ? 1 : 0);
   return out.sort((a, b) => rank(b) - rank(a) || (b.mode === 'active') - (a.mode === 'active') || expectedPerHour(b) - expectedPerHour(a));
+}
+
+/**
+ * «Подобрать вещи» для одного способа: слоты с вариантами, доход и цена набора picks («drill:1,pet:2»).
+ * Тот же расчёт, что «Сейчас» и «С улучшениями» в окне способа. null — способа нет или подбирать нечего.
+ */
+export function methodLoadout(member, ctx0, opts = {}, id, picks = '') {
+  const def = METHODS.find(d => d.id === id);
+  const mode = profileMode(member?.gameMode);
+  if (!def?.compute || !mode.market || !member?.inv) return null;
+  const ctx = ctx0;
+  const sh = upgradeShared(member, ctx, x => marketPrice(ctx, x));
+  const base = { farmingFortune: opts.farmingFortune ?? estimateFarmingFortune(member) };
+  let computed = null;
+  try { computed = def.compute(ctx, member, opts); } catch { computed = null; }
+  if (!computed?.coinsPerHour) return null;
+  const slots = loadoutSlots(def, member, ctx, opts, computed, sh, base);
+  if (!slots.length) return null;
+  const k = mayorBoost(def, opts.perks)?.factor || 1;
+  const q = loadoutQuote(def, member, ctx, opts, computed, slots, parsePicks(picks, slots), { base, k });
+  return { id: def.id, title: def.title, ...q };
 }
 
 /**

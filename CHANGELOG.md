@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.2.97
+
+- «Подобрать вещи» в окне способа заработка: `market/method-loadout.js` (`loadoutSlots`, `loadoutQuote`, `parsePicks`), `methodLoadout(member, ctx, opts, id, picks)` в `market/methods.js` и `analysis/money.js`. Слоты — шаги `methodCandidates` (бывший `candidates` в `method-upgrades.js`) по новому полю `slot`; с `all` — ещё Flawless-камни, все двигатели получше, 3 питомца, 4 шага Magic Find и броня фарма (лестница Melon → Fermento, цена комплекта). Доход набора тем же `def.compute`, «Собрать лучшее» без вещей, которые дохода не прибавляют (скорость упёрлась в тики). У гемов — тики на блок и сколько Mining Speed до следующего.
+- У способа поле `tryable` (есть вкладка), у гемов в расчёте `bestGem`, у шагов улучшений короткое имя `short`. `mergePatch` экспортирован.
+
 ## 0.2.96
 
 - Добыча гемов, «С улучшениями»: бур получше (Divan's Drill против нынешнего по базовым статам NEU и числу слотов), Reforge бура и брони (лучший по Mining Speed/Fortune/Pristine из `reforgestones` и кузнеца против нынешнего, броня одним шагом) и питомец (статы `petnums` на Legendary 100 против нынешнего, без перков). `gemMiningStats` отдаёт `petType` и `petStats`.
