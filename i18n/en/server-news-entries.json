@@ -436,5 +436,9 @@
  "Новая внешность сайта": "A new look for the site",
  "Тёмная тема, новые шрифты и спокойные цвета: зелёный для кнопок, золото для уровня и монет.": "Dark theme, new fonts and calm colours: green for buttons, gold for level and coins.",
  "На [Обзоре](overview) шапка с парящим островом и кнопка «Главное сейчас» к первому шагу плана.": "The [Overview](overview) has a floating-island header and a “Main thing now” button leading to the first plan step.",
- "Вместо эмодзи по всему сайту иконки предметов из игры.": "Item icons from the game replace emoji across the site."
+ "Вместо эмодзи по всему сайту иконки предметов из игры.": "Item icons from the game replace emoji across the site.",
+ "Фон шапки можно выбрать": "Choose the header background",
+ "Кнопка [Фон](overview#herobg) на «Обзоре»: Ночь, Рассвет, День, Зима, Crimson Isle или The End.": "The [Background](overview#herobg) button on the Overview: Night, Dawn, Day, Winter, Crimson Isle or The End.",
+ "Выбранный фон видят все, кто открывает профиль, после входа на сайт.": "After signing in, everyone who opens the profile sees the chosen background.",
+ "Свою картинку видит только сам игрок, остальным показан последний фон с сайта.": "Only the player sees their own picture; others see the last site background."
 }

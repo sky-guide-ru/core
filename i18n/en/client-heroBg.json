@@ -1,0 +1,6 @@
+{
+ "Нужна картинка: PNG, JPEG или WebP": "An image is needed: PNG, JPEG or WebP",
+ "Файл больше 25 МБ": "The file is larger than 25 MB",
+ "Не получилось открыть картинку": "Couldn't open the image",
+ "Картинка слишком большая даже после сжатия": "The image is too large even after compression"
+}
