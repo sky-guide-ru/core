@@ -479,5 +479,9 @@
  "Личный план до алмаза — карточками: что ловить, где и сколько часов это займёт.": "Personal plan to diamond as cards: what to catch, where, and how many hours it takes.",
  "Все 18 видов — карточками с личным шансом и сколько осталось до гарантии золота и алмаза.": "All 18 species as cards with your chance and how many catches remain to guaranteed gold and diamond.",
  "Hot Bait и Hellfire Rod попадают в план, когда они по карману.": "Hot Bait and Hellfire Rod enter the plan when they are affordable.",
- "Перков вместе с проходами в плане не больше, чем свободных Token of the Mountain.": "The plan never lists more perks and paths than your free Tokens of the Mountain."
+ "Перков вместе с проходами в плане не больше, чем свободных Token of the Mountain.": "The plan never lists more perks and paths than your free Tokens of the Mountain.",
+ "План ведёт к ближайшим рубежам": "The plan leads to the nearest milestones",
+ "Скиллы в [плане](roadmap) ведут к ближайшему рубежу, например Combat 15 для входа в Catacombs.": "Skills in the [plan](roadmap) lead to the nearest milestone, like Combat 15 to enter the Catacombs.",
+ "Catacombs идут по этажам: F1 открывается на уровне 1, F7 — на 24.": "Catacombs go floor by floor: F1 unlocks at level 1, F7 at 24.",
+ "Новичкам план сначала советует первую броню и Aspect of the End.": "For new players the plan suggests first armor and an Aspect of the End first."
 }

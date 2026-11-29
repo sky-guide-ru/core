@@ -19,12 +19,20 @@
       "YOUNG_DRAGON"
      ],
      "name": "Strong / Unstable / Young Dragon Armor",
-     "note": "падает с драконов в The End (Dragon's Nest), даёт урон или скорость"
+     "note": "падает с драконов в The End (Dragon's Nest), нужен Combat 16, даёт урон или скорость",
+     "req": {
+      "skill": "combat",
+      "level": 16
+     }
     },
     {
      "set": "SUPERIOR_DRAGON",
      "name": "Superior Dragon Armor",
-     "note": "лучший сет драконов, его хватает до F5–F6"
+     "note": "лучший сет драконов, его хватает до F5–F6",
+     "req": {
+      "skill": "combat",
+      "level": 16
+     }
     }
    ]
   },
