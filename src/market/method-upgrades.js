@@ -43,7 +43,8 @@ const GEM_NODES = [
   { id: 'mining_master', key: 'pristine', stat: 'Pristine' },
 ];
 const POWDER = { MITHRIL: 'Mithril Powder', GEMSTONE: 'Gemstone Powder', GLACITE: 'Glacite Powder' };
-const fmtNum = n => Math.round(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+const fmtNum = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: n < 10 ? 1 : 0 });
+const fmtBig = n => (n >= 1e6 ? tx`${(n / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млн` : n >= 1e3 ? tx`${Math.round(n / 1e3).toLocaleString('ru-RU')} тыс.` : fmtNum(n));
 
 function hotmSteps(st) {
   const out = [];
@@ -63,7 +64,7 @@ function hotmSteps(st) {
     out.push({
       title: tx`${def.name} в HotM: ${cur} → ${def.max}`,
       why: tx`+${fmtNum(add)} ${n.stat}`,
-      need: powder > 0 ? tx`≈${fmtNum(powder)} ${pw}` : pw,
+      need: powder > 0 ? tx`≈${fmtBig(powder)} ${pw}` : pw,
       cost: 0, free: pw,
       guide: { path: 'guides/mining', text: 'Гайд Mining → HotM' },
       patch: { gemExtra: { [n.key]: add } },
