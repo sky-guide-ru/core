@@ -67,6 +67,15 @@ export function hotmTokens(hotm, core) {
   return base + fromCore;
 }
 
+// Token of the Forest: 1-й уровень HotF даёт 1, остальные по 2; Center of the Forest — по 1 за уровни 1–4 и 2 за 5-й (вики)
+export function hotfTokens(level, center = 0) {
+  const lv = Math.max(0, Math.min(8, level || 0));
+  const c = Math.max(0, Math.min(5, center || 0));
+  return (lv ? 1 + 2 * (lv - 1) : 0) + c + (c >= 5 ? 1 : 0);
+}
+// Перки, которые берутся без токена: Center of the Forest открывается бесплатно
+const NO_TOKEN = new Set(['center_of_the_forest']);
+
 const RES = {
   MITHRIL: 'Mithril Powder', GEMSTONE: 'Gemstone Powder', GLACITE: 'Glacite Powder',
   FOREST_WHISPERS: 'Forest Whispers', DESERT_WHISPERS: 'Desert Whispers',
@@ -80,7 +89,8 @@ const RES = {
  */
 export function buildTree(kind, nodes = {}, o = {}) {
   const def = TREES[kind];
-  const lay = o.layout?.perks || {};
+  // HotF: цены сверены с вики (в NEU их почти нет, а Forest Fisher там с другой степенью) — формулы NEU не берём
+  const lay = kind === 'hotm' ? (o.layout?.perks || {}) : {};
   const rows = Math.max(...Object.values(def).map(p => p.y)) + 1;
   const env = { potm: o.potm || 0, hotm: o.level || 0 };
   const perks = [];
@@ -96,7 +106,7 @@ export function buildTree(kind, nodes = {}, o = {}) {
       const pw = String(calc(p.powder, e) ?? p.powder);
       if (l === level) { costNext = typeof c === 'number' ? Math.floor(c) : null; powderNext = pw; }
       if (typeof c === 'number' && c > 0) costs[pw] = (costs[pw] || 0) + Math.floor(c);
-      else if (c == null && !(kind === 'hotm' && p.max === 1)) unknownCost = true; // в HotM перки-способности без уровней стоят только токен
+      else if (c == null && p.max !== 1) unknownCost = true; // перки без уровней стоят только токен
     }
     const open = tier <= (o.level || 0);
     perks.push({
@@ -143,7 +153,7 @@ export function spendPlan(tree, order, avail, skip = new Set(), caps = {}) {
 }
 
 // Целевой уровень перка в сборке: targets, «light» — 1 уровень, иначе максимум
-const capsOf = (tree, b) => Object.fromEntries(tree.perks.map(p => [p.id, Math.min(p.max, b.light?.includes(p.id) ? 1 : b.targets?.[p.id] ?? p.max)]));
+const capsOf = (tree, b) => Object.fromEntries(tree.perks.map(p => [p.id, Math.min(p.max, b.light?.includes(p.id) || b.bridges?.includes(p.id) ? 1 : b.targets?.[p.id] ?? p.max)]));
 
 // Порядок перков сборки: сначала order, потом остальные perks
 const ordered = b => [...new Set([...(b.order || []), ...b.perks])];
@@ -159,28 +169,34 @@ const ordered = b => [...new Set([...(b.order || []), ...b.perks])];
  * дотянуться, добавляем перки-«мостики» по кратчайшему пути через открытые клетки.
  * @returns {string[]} перки в порядке покупки (мостики включены)
  */
-export function purchaseOrder(tree, wanted, owned) {
-  const at = new Map(tree.perks.map(p => [tx`${p.x},${p.y}`, p]));
+export function purchaseOrder(tree, wanted, owned, prefer = null) {
+  const at = new Map(tree.perks.map(p => [`${p.x},${p.y}`, p]));
   const have = new Set(owned);
+  const good = prefer ? new Set(prefer) : null;
   const out = [];
   const pathTo = target => {
-    // BFS от взятых клеток (или от нижнего ряда, если дерево пустое) до цели через открытые клетки
+    // Кратчайший путь от взятых клеток (или от нижнего ряда, если дерево пустое) до цели через открытые клетки.
+    // Клетки сборки «дешевле» чужих: мостик ищем сперва через перки, которые и так нужны.
     const starts = have.size ? tree.perks.filter(p => have.has(p.id)) : tree.perks.filter(p => p.tier === 1 && p.state !== 'locked');
+    if (!have.size && starts.some(p => p.id === target)) return [target];
+    const dist = new Map(starts.map(p => [p.id, 0]));
     const prev = new Map(starts.map(p => [p.id, null]));
-    const q = [...starts];
-    if (!have.size && prev.has(target)) return [target];
-    while (q.length) {
-      const c = q.shift();
+    const todo = [...starts];
+    while (todo.length) {
+      todo.sort((a, b) => dist.get(a.id) - dist.get(b.id));
+      const c = todo.shift();
+      if (c.id === target) {
+        const path = [];
+        for (let id = target; id != null && !have.has(id); id = prev.get(id)) path.unshift(id);
+        return path;
+      }
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const n = at.get(`${c.x + dx},${c.y + dy}`);
-        if (!n || prev.has(n.id) || n.state === 'locked') continue;
-        prev.set(n.id, c.id);
-        if (n.id === target) {
-          const path = [];
-          for (let id = target; id != null && !have.has(id); id = prev.get(id)) path.unshift(id);
-          return path;
-        }
-        q.push(n);
+        if (!n || n.state === 'locked') continue;
+        const d = dist.get(c.id) + (have.has(n.id) ? 0 : !good || good.has(n.id) ? 1 : 10);
+        if (dist.has(n.id) && dist.get(n.id) <= d) continue;
+        if (!dist.has(n.id)) todo.push(n);
+        dist.set(n.id, d); prev.set(n.id, c.id);
       }
     }
     return null;
@@ -234,12 +250,14 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
   const seq = ordered(b);
   const owned = tree.perks.filter(p => p.level > 0).map(p => p.id);
   const wanted = seq.filter(id => by[id] && by[id].state !== 'locked');
-  const bridgeOf = ids => ids.filter(id => !b.perks.includes(id));
+  const bridgeOf = ids => ids.filter(id => !b.perks.includes(id) || b.bridges?.includes(id));
   const steps = [];
   let take = [];
-  const buyNow = purchaseOrder(tree, wanted, owned);
-  if (free == null) take = buyNow.slice(0, 4);             // HotF: сколько токенов, API не говорит
-  else if (free > 0) take = buyNow.slice(0, free);
+  const buyNow = purchaseOrder(tree, wanted, owned, seq);
+  // сколько перков влезает в токены (Center of the Forest — без токена)
+  const fit = (ids, n) => { const r = []; for (const id of ids) { if (!NO_TOKEN.has(id)) { if (n <= 0) break; n--; } r.push(id); } return r; };
+  if (free == null) take = buyNow.slice(0, 4);
+  else if (free > 0) take = fit(buyNow, free);
   if (take.length) steps.push({ kind: 'take', add: take, bridge: bridgeOf(take), free });
   if (free != null && buyNow.length > take.length) {
     // Сброс дерева: снимаем лишнее (а если не хватает — перки «по желанию»), но только так,
@@ -252,12 +270,12 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
     for (let i = 0; i < 3; i++) {
       const cand = [b.extra, owned.filter(id => b.optional?.includes(id))].map(g => g.filter(id => !keep.has(id)));
       remove = peel(tree, base, cand, Math.min(want.length, 4), by);
-      route = purchaseOrder(tree, wanted, base.filter(id => !remove.includes(id)));
+      route = purchaseOrder(tree, wanted, base.filter(id => !remove.includes(id)), seq);
       const need = remove.filter(id => route.includes(id));
       if (!need.length) break;
       need.forEach(id => keep.add(id));
       remove = remove.filter(id => !need.includes(id));
-      route = purchaseOrder(tree, wanted, base.filter(id => !remove.includes(id)));
+      route = purchaseOrder(tree, wanted, base.filter(id => !remove.includes(id)), seq);
     }
     route = route.slice(0, remove.length);
     if (route.length) steps.push({ kind: 'swap', add: route, bridge: bridgeOf(route), remove: remove.slice(0, route.length) });
@@ -348,14 +366,17 @@ export function hotfTreeSection(m, ctx = {}) {
   const nodes = m?.hotfNodes || {};
   const tree = buildTree('hotf', nodes, { level, layout: ctx.adv?.opts?.constants?.hotflayout?.hotf });
   const spent = m?.gather?.tokensForest ?? null;
-  const builds = buildsFor('hotf', tree);
+  const center = Number(nodes.center_of_the_forest || 0);
+  const total = hotfTokens(level, center);
+  const free = spent != null ? Math.max(0, total - spent) : null;
+  const builds = buildsFor('hotf', tree, { free });
   const wh = m?.gather?.whispers || {};
   return {
     kind: 'tree', title: 'Дерево Heart of the Forest', tree: 'hotf',
-    sources: 'SkyKings Heart of the Forest (октябрь 2026), форум hypixel.net (июль 2026)',
-    note: 'Цифры на клетках — шаги плана. Нажми на перк, чтобы увидеть, что он даёт. Цену в Whispers смотри в игре: в базе NEU её нет.',
+    sources: 'SkyKings Heart of the Forest (октябрь 2026), форум hypixel.net (июль 2026), вики Hypixel SkyBlock (ноябрь 2026)',
+    note: 'Цифры на клетках — шаги плана. Перк открывается, только если соседняя клетка уже взята. Нажми на перк, чтобы увидеть, что он даёт и сколько стоит.',
     level, maxLevel: table.length, rows: tree.rows, cols: tree.cols, perks: tree.perks,
-    tokens: { total: null, spent, free: null },
+    tokens: { total, spent, free },
     ability: m?.gather?.axeAbility || null,
     resources: [
       { id: 'FOREST_WHISPERS', name: RES.FOREST_WHISPERS, avail: wh.forest?.available ?? null, total: wh.forest?.total ?? null },

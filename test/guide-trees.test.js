@@ -176,3 +176,35 @@ test('сборка Mithril и Titanium: металлы сверху дерева
   assert.equal(b.targets.professional.status, 'bridge');
   assert.equal(b.targets.mole.status, 'bridge');
 });
+
+test('HotF: цены Whispers по вики, токены и сборки, которые можно собрать по цепочке', async () => {
+  const { TREES } = await import('../src/guides/trees/data.js');
+  const { hotfTokens } = await import('../src/guides/trees/index.js');
+  // суммы уровней 2–10 из таблиц вики (Heart of the Forest/List)
+  const sum = (id, a, b) => { let t = 0; for (let l = a - 1; l < b; l++) t += calc(TREES.hotf[id].cost, { level: l }); return t; };
+  assert.equal(sum('forest_speed', 2, 10), 10_493);
+  assert.equal(sum('two_for_one', 2, 10), 1_307);
+  assert.equal(sum('timber', 2, 10), 4_705_857);
+  assert.equal(calc(TREES.hotf.sweep.cost, { level: 0 }), 0, 'первый уровень — за токен');
+  const t8 = buildTree('hotf', {}, { level: 8 });
+  assert.ok(t8.perks.every(p => !p.unknownCost), 'у всех перков HotF есть цена');
+  // токены: 1 + 2×7 за уровни, Center of the Forest 1–4 по одному и 2 за пятый
+  assert.equal(hotfTokens(4, 0), 7);
+  assert.equal(hotfTokens(8, 5), 21);
+  for (const b of BUILDS.hotf) {
+    assert.ok(connected(t8, b.perks), `сборка ${b.id} связана от Sweep`);
+    assert.ok(b.perks.filter(id => id !== 'center_of_the_forest').length <= hotfTokens(8, 5), `сборка ${b.id} влезает в токены`);
+    for (const id of [...b.order, ...(b.bridges || [])]) assert.ok(b.perks.includes(id), `${b.id}: ${id} есть в perks`);
+  }
+  // пустое дерево на HotF 4: план берёт ровно 7 перков, и каждый следующий соседствует с уже взятыми
+  const s = hotfTreeSection({ hotfXp: 40_000, hotfNodes: {}, gather: { tokensForest: 0, whispers: {} } }, {});
+  assert.deepEqual(s.tokens, { total: 7, spent: 0, free: 7 });
+  for (const b of s.builds) {
+    const take = b.steps[0].add;
+    assert.equal(take.length, 7, b.id);
+    for (let i = 1; i <= take.length; i++) assert.ok(connected(s, take.slice(0, i)), `${b.id}: шаг ${take[i - 1]} не соединён`);
+    // «взять» — только то, до чего можно дойти по сборке на этом уровне дерева
+    const add = Object.entries(b.targets).filter(([, x]) => x.status === 'add').map(([id]) => id);
+    assert.ok(connected(s, add), `${b.id}: «взять» не связано`);
+  }
+});
