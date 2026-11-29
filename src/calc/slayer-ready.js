@@ -5,9 +5,19 @@ import { bestKit } from './kit.js';
 import { tx } from '../../i18n/msg.js';
 
 // Что нужно пройти, чтобы открыть босса (вики, Slayer)
-export const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3], vampire: ['wolf', 2] };
+// Vampire Slayer прошлых слееров не требует: его открывает Globulate Timecharm в Rift (см. rift/)
+export const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3] };
 // Сколько побед на тире считаем доказательством, что тир проходится
 const PROVEN_KILLS = 5;
+// Время на босса вне боя: квест, набить Combat XP для спавна, дорога. Почти не растёт с тиром,
+// поэтому на старших тирах опыт в час растёт почти как опыт за босса (Revenant: спавн T4 4 800, T5 6 000 Combat XP).
+const OVERHEAD_SEC = 60;
+// Модель без зелий и сетовых бонусов завышает время боя. Тир, который игрок уже фармит, обычно падает за 10–20 с
+const PROVEN_TTK_CAP = 15;
+// Шанс победы по оценке, пока своих попыток на тире нет
+const P_WIN = { proven: 0.97, easy: 0.95, ok: 0.85, hard: 0.5, no: 0.15 };
+const RANK = { no: 0, hard: 1, ok: 2, easy: 3 };
+const worse = (a, b) => (RANK[a] <= RANK[b] ? a : b);
 const DAGGER_IDS = new Set(Object.keys(BLAZE_DAGGERS));
 
 // Пары кинжалов Blaze-слеера по ступеням (NEU): урон, статы, средний бонус против Infernal у пары
@@ -64,26 +74,40 @@ export function slayerPlan(member, key, kit, bossXp) {
   // тогда опорой для сравнения служит расчёт с парой кинжалов этого тира.
   const proven = [...raw].reverse().find(t => t.kills >= PROVEN_KILLS) || null;
   const provenBest = proven && (proven.best || proven.hypo?.best);
+  const provenTtk = provenBest ? Math.min(provenBest.f.ttk, PROVEN_TTK_CAP) : null;
+  // Урон судим по оценке времени боя в секундах (пройденный тир × во сколько раз дольше), а не по одному отношению:
+  // «в 7 раз дольше» при бое в несколько секунд — всё ещё быстро. Живучесть — по отношению к пройденному тиру.
   const relative = best => {
-    if (!provenBest) return { ratio: null, verdict: best.verdict };
+    if (!provenBest) return { ratio: null, verdict: best.verdict, ttk: best.f.ttk };
     const kT = best.f.ttk / Math.max(provenBest.f.ttk, 1);
     const kS = best.f.survive / Math.max(provenBest.f.survive, 0.1);
-    return { ratio: { ttk: kT, survive: kS, vs: proven.tier }, verdict: kT <= 2 && kS >= 0.7 ? 'easy' : kT <= 5 && kS >= 0.35 ? 'ok' : kT <= 12 && kS >= 0.15 ? 'hard' : 'no' };
+    const ttk = kT * provenTtk;
+    const dmg = ttk <= 30 ? 'easy' : ttk <= 90 ? 'ok' : ttk <= 150 ? 'hard' : 'no';
+    const surv = kS >= 0.7 ? 'easy' : kS >= 0.35 ? 'ok' : kS >= 0.15 ? 'hard' : 'no';
+    // Отношения к пройденному тиру почти не зависят от вещей (их задают HP и урон боссов), поэтому сильный набор
+    // распознаём по прямой оценке: она без лечения и зелий, и если даже она «посильно» — так и есть.
+    const rel = worse(dmg, surv);
+    return { ratio: { ttk: kT, survive: kS, vs: proven.tier, sec: ttk }, verdict: RANK[best.verdict] > RANK[rel] ? best.verdict : rel, ttk: Math.min(ttk, best.f.ttk) };
   };
   const tiers = raw.map(t => {
-    let verdict = t.model, ratio = null;
+    let verdict = t.model, ratio = null, ttk = t.best?.f?.ttk ?? null;
     // Ниже пройденного тира — тоже «проходишь»: босс слабее, а оружие старшего тира (кинжалы Blaze) подходит и здесь
-    if (t.kills >= PROVEN_KILLS || (proven && t.tier < proven.tier && t.open)) verdict = 'proven';
-    else if (t.model !== 'no-weapon' && proven && t.tier > proven.tier && t.best) ({ ratio, verdict } = relative(t.best));
+    if (t.kills >= PROVEN_KILLS || (proven && t.tier < proven.tier && t.open)) { verdict = 'proven'; ttk = provenTtk ?? (ttk == null ? null : Math.min(ttk, PROVEN_TTK_CAP)); }
+    else if (t.model !== 'no-weapon' && proven && t.tier > proven.tier && t.best) ({ ratio, verdict, ttk } = relative(t.best));
     if (t.hypo) {
       const rel = proven && t.tier > proven.tier ? relative(t.hypo.best) : { ratio: null, verdict: t.hypo.best.verdict };
       t.hypo = { ...t.hypo, ...rel, lack: lackOf(t.hypo.best, rel.ratio) };
     }
-    // Уже были попытки без победы — не обещаем, что легко
-    const failed = t.attempts - t.kills;
-    if (verdict !== 'proven' && failed >= 2 && (verdict === 'easy' || verdict === 'ok')) verdict = 'hard';
+    // Свои попытки на тире (в API попытки включают победы) уточняют шанс победы: оценка по статам весит как 3 попытки.
+    // Стабильные победы поднимают тир до «посильно», а серия проигрышей не даёт обещать «легко».
+    const p0 = P_WIN[verdict] ?? 0;
+    const winP = verdict === 'proven' || !t.attempts ? p0 : (t.kills + p0 * 3) / (t.attempts + 3);
+    if (verdict !== 'proven' && t.attempts >= 3 && t.kills / t.attempts >= 0.7 && RANK[verdict] < RANK.ok) verdict = 'ok';
+    if (verdict !== 'proven' && t.attempts - t.kills >= 2 && winP < 0.6 && (verdict === 'easy' || verdict === 'ok')) verdict = 'hard';
     const lack = ['hard', 'no'].includes(verdict) && t.best ? lackOf(t.best, ratio) : null;
-    return { ...t, verdict, ratio, lack };
+    // Опыт слеера в час: опыт за босса × шанс победы / (время вне боя + бой). Проигранная попытка тоже съедает время.
+    const rateAt = p => (ttk != null && Number.isFinite(ttk) && t.xp ? (t.xp * p * 3600) / (OVERHEAD_SEC + ttk) : null);
+    return { ...t, verdict, ratio, lack, ttk, winP, xpHour: rateAt(winP), xpHourIfWin: rateAt(Math.max(winP, 0.9)) };
   });
   const usable = tiers.filter(t => t.open && ['proven', 'easy', 'ok'].includes(t.verdict));
   const farm = usable[usable.length - 1] || null;
@@ -99,8 +123,8 @@ export function slayerPlan(member, key, kit, bossXp) {
 export function lackOf(best, ratio) {
   if (!best?.f) return null;
   const out = [];
-  if (ratio ? ratio.ttk > 5 : best.f.ttk > 90) out.push('damage');
-  if (ratio ? ratio.survive < 0.35 : best.f.survive < 6) out.push('survive');
+  if (ratio ? Math.min(ratio.sec ?? Infinity, best.f.ttk) > 90 : best.f.ttk > 90) out.push('damage');
+  if (best.f.survive < 6 && (!ratio || ratio.survive < 0.35)) out.push('survive');
   return out.length ? out : null;
 }
 

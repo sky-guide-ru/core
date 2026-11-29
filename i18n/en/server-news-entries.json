@@ -440,5 +440,8 @@
  "Фон шапки можно выбрать": "Choose the header background",
  "Кнопка [Фон](overview) на «Обзоре»: Ночь, Рассвет, День, Зима, Crimson Isle или The End.": "The [Background](overview) button on the Overview: Night, Dawn, Day, Winter, Crimson Isle or The End.",
  "Выбранный фон видят все, кто открывает профиль, после входа на сайт.": "After signing in, everyone who opens the profile sees the chosen background.",
- "Свою картинку видит только сам игрок, остальным показан последний фон с сайта.": "Only the player sees their own picture; others see the last site background."
+ "Свою картинку видит только сам игрок, остальным показан последний фон с сайта.": "Only the player sees their own picture; others see the last site background.",
+ "Точнее советы по слеерам": "More accurate slayer advice",
+ "Revenant Horror и другие слееры в [плане](roadmap): тир для фарма выбирается по опыту в час и шансу победы.": "Revenant Horror and other slayers in the [plan](roadmap): the farming tier is picked by XP per hour and win chance.",
+ "Vampire Slayer советуется после Globulate Timecharm, а до него план ведёт к Stillgore Château по таймчармам Rift.": "Vampire Slayer is suggested after the Globulate Timecharm; before that the plan leads to Stillgore Château through the Rift timecharms."
 }
