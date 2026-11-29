@@ -1,0 +1,10 @@
+{
+ "Ночь": "Night",
+ "Рассвет": "Dawn",
+ "День": "Day",
+ "Зима": "Winter",
+ "Нужна картинка WebP, JPEG или PNG": "A WebP, JPEG or PNG image is needed",
+ "Картинка слишком большая": "The image is too large",
+ "Нет игрока": "No player",
+ "Такого фона нет": "No such background"
+}
