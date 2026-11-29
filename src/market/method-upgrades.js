@@ -11,6 +11,7 @@ import { itemGems } from '../calc/gems.js';
 import { calc } from '../guides/trees/index.js';
 import { classify, reforgeFits } from '../analysis/item-upgrades.js';
 import { petStats } from '../calc/stats.js';
+import { farmingPet } from './crop-fortune.js';
 import { tx } from '../../i18n/msg.js';
 
 const GEM_KEYS = { mining_speed: 'speed', mining_fortune: 'fortune', gemstone_fortune: 'fortune', pristine: 'pristine' };
@@ -193,14 +194,18 @@ const GEM_PET = {
   guide: { path: 'guides/mining', text: 'Гайд Mining → Equipment' },
   delta: (nxt, now) => { const d = gemDelta(nxt, now); return Object.keys(d).length ? { w: gemWeight(d), why: gemWhy(d), patch: { gemExtra: d } } : null; },
 };
-const FARM_PET = {
-  guide: { path: 'guides/farming', text: 'Гайд Farming → Equipment' },
-  delta: (nxt, now) => { const v = (nxt.farming_fortune || 0) - (now.farming_fortune || 0); return v > 0 ? { w: v, why: tx`+${fmtNum(v)} Farming Fortune`, patch: { farmingFortune: v } } : null; },
-};
-/** Нынешний питомец игрока: активный, иначе никакого. */
-function activePet(member, ctx) {
-  const p = (member?.pets || []).find(x => x.active);
-  return p ? { type: p.type, stats: petStats(p, ctx.constants?.petnums) } : { type: null, stats: {} };
+/** Фарм: питомец по той же модели, что и общий Farming Fortune (crop-fortune.js farmingPet: Elephant 1,8 за уровень). */
+function farmPetStep(member, sh) {
+  const cur = farmingPet(member);
+  const v = Math.round(1.8 * 100) - cur.ff;
+  if (v <= 0) return null;
+  return {
+    title: cur.name ? tx`Питомец Elephant вместо ${cur.name}` : 'Питомец Elephant',
+    why: tx`+${fmtNum(v)} Farming Fortune (Legendary, ур. 100)`, need: 'Auction House, потом прокачать', item: 'ELEPHANT;4',
+    cost: sh.guideCtx().price('ELEPHANT;4') || null,
+    guide: { path: 'guides/farming', text: 'Гайд Farming → Equipment' },
+    patch: { farmingFortune: v },
+  };
 }
 
 // Reforge брони и бура: лучший по статам гемов камень реформы (или кузнец) против нынешнего
@@ -307,7 +312,8 @@ function candidates(def, member, ctx, opts, computed, sh, base = {}) {
       const v = (nxt.farming_fortune || 0) - (now.farming_fortune || 0);
       return v > 0 ? { farmingFortune: v } : null;
     }));
-    if (typeof (opts.farmingFortune ?? base.farmingFortune) === 'number') out.push(...petSteps(ctx, sh, activePet(member, ctx), FARM_PET));
+    const pet = opts.farmingFortune == null && typeof base.farmingFortune === 'number' ? farmPetStep(member, sh) : null;
+    if (pet) out.push(pet);
   }
   return out;
 }

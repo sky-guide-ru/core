@@ -55,5 +55,13 @@
  "Камни добываются в Crystal Hollows и крафтятся: 80 штук дают камень следующего качества. Fine — уже хорошая прибавка.": "Gems are mined in the Crystal Hollows and crafted: 80 of them make the next quality. Fine is already a good boost.",
  "{0}, {1} слот: {2} ({3})": "{0}, {1} slot: {2} ({3})",
  "Вставить и снять камень — Gemstone Grinder у Geo в Dwarven Mines (Dwarven Village). Снять платно, камень возвращается": "The Gemstone Grinder at Geo in the Dwarven Mines (Dwarven Village) applies and removes gems. Removing costs coins, the gem comes back",
- "Вставить камень — Gemstone Grinder у Geo в Dwarven Mines (Dwarven Village)": "Apply the gem at the Gemstone Grinder at Geo in the Dwarven Mines (Dwarven Village)"
+ "Вставить камень — Gemstone Grinder у Geo в Dwarven Mines (Dwarven Village)": "Apply the gem at the Gemstone Grinder at Geo in the Dwarven Mines (Dwarven Village)",
+ "ожерелье": "necklace",
+ "плащ": "cloak",
+ "пояс": "belt",
+ "перчатки": "gloves",
+ "Надень Equipment из Wardrobe: пусто {0} из 4": "Wear Equipment from your Wardrobe: {0} of 4 slots empty",
+ "Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Вещи для этих слотов у тебя уже есть.": "Necklace, cloak, belt and gloves give stats just like armor. You already have items for these slots.",
+ "Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle": "Cheap start for combat: Molten from Kuudra chests (needs Combat 22) or Black Belt from the Dojo on Crimson Isle",
+ "Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров": "For each activity, its own set: the Equipment block in the Mining, Farming, Fishing, Dungeons and slayer guides"
 }

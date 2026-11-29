@@ -294,3 +294,14 @@ test('Гемы: бур получше, Reforge и питомец вместо н
   assert.ok(sc && /\+100 Mining Speed, \+25 Mining Fortune/.test(sc.why), dump);
   assert.ok(!ups.some(u => /Silverfish/.test(u.title)), 'питомец хуже нынешнего не предлагается');
 });
+
+test('Фарм: Elephant в «С улучшениями», если его нет, и не предлагается, если уже есть', () => {
+  const crops = new Map([['WHEAT', 4], ['CARROT_ITEM', 3], ['POTATO_ITEM', 3], ['MELON', 1], ['PUMPKIN', 5], ['SUGAR_CANE', 3], ['NETHER_STALK', 3], ['INK_SACK:3', 4], ['CACTUS', 3], ['MUSHROOM_COLLECTION', 4]]);
+  const m = pets => ({ purse: M, skills: { farming: { level: 50 } }, slayers: {}, dungeons: {}, pets, inv: { inventory: [], armor: [], equipment: [], wardrobe: [], talismans: [] }, mining: {} });
+  const ctx = ctxOf({ npc: crops });
+  const f = by(moneyMethods(m([{ type: 'BEE', tier: 'LEGENDARY', level: 100, active: true }]), ctx, {}), 'farming');
+  const el = (f.upgrades || []).find(u => /^Питомец Elephant/.test(u.title));
+  assert.ok(el && /\+180 Farming Fortune/.test(el.why) && el.gainPerHour > 0, JSON.stringify(f.upgrades));
+  const had = by(moneyMethods(m([{ type: 'ELEPHANT', tier: 'LEGENDARY', level: 100 }]), ctx, {}), 'farming');
+  assert.ok(!(had.upgrades || []).some(u => /Elephant/.test(u.title)));
+});
