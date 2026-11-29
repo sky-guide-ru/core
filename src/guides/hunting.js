@@ -65,6 +65,9 @@ function rewardText(r) {
   return Object.entries(r).map(([k, v]) => tx`+${v} ${k}`).join(', ');
 }
 
+/** Коротко для таблицы: Wisdom одной строкой. */
+const shortReward = r => (r['Hunting Wisdom'] ? tx`+${r.Sweep} Sweep, +1 Wisdom` : rewardText(r));
+
 /** Прогресс по веткам David's Cloak: сколько вех взято, что даст следующая, что плащ даёт уже сейчас. */
 export function cloakProgress(hunts, stacks) {
   const counts = {
@@ -94,26 +97,43 @@ function davidCloak(ctx, hunts, stacks, mine) {
   const tortoise = catalog().byId.get(shardId('TORTOISE'));
   const tLevel = tortoise ? attrLevel(mine(tortoise.id), tortoise.rarity).level : 0;
 
-  const note = [
-    owned ? tx`Твой плащ сейчас ${rarity}.` : 'Плаща у тебя нет: его дарит David Hunterborough в Fusion House (Tangleburg) после обучения Hunting, потерянный продаёт Rusty.',
-    nextRar ? tx`До ${RARITY_EN[nextRar[1]]} — веха ${ROMAN[Number(nextRar[0])]} ветки «Новые атрибуты» (${fmt(menu.t.need[Number(nextRar[0])])} атрибутов, у тебя ${fmt(menu.have)}).` : 'Плащ уже Mythic.',
-    tx`На максимуме плащ даёт +50 Strength, +50 Health, +50 Foraging Fortune, +100 Sweep, +30 Hunter Fortune и по +5 Hunting и Foraging Wisdom.`,
-    tortoise ? tx`Атрибут Cloak Improvement (Tortoise Shard, Hunting 20) добавляет плащу до +10 True Defense — у тебя ${tLevel}/10.` : '',
-  ].filter(Boolean).join(' ');
+  const toRar = nextRar ? menu.t.need[Number(nextRar[0])] - menu.have : 0;
+  // Что плащ даёт сейчас из максимума (Wisdom — одной строкой: Hunting и Foraging растут вместе)
+  const sum = (k, field) => rows.reduce((a, r) => a + (r[field][k] || 0), 0);
+  const now = ['Strength', 'Health', 'Foraging Fortune', 'Sweep', 'Hunter Fortune', 'Hunting Wisdom']
+    .map(k => ({ stat: k === 'Hunting Wisdom' ? 'Wisdom' : k, now: sum(k, 'now'), max: sum(k, 'max') }));
 
   const section = {
-    kind: 'table', title: allDone ? 'David\'s Cloak на максимуме ✓' : 'Как вкачать David\'s Cloak на максимум', news: 'david',
-    note,
-    columns: ['Ветка', 'Что считается', 'Вехи', 'До следующей', 'Следующая даст', 'Сейчас даёт', 'Всего за 30'],
-    rows: rows.map(r => [
-      cell(r.t.ru, { item: r.t.key === 'menu' || r.t.key === 'stacks' ? 'DAVIDS_CLOAK' : undefined }),
-      r.t.what,
-      cell(tx`${r.done}/30`, { tone: r.done >= 30 ? 'good' : r.done ? 'warn' : 'muted' }),
-      r.need == null ? cell('максимум ✓', { tone: 'good' }) : tx`${fmt(r.have)}/${fmt(r.need)}, ещё ${fmt(r.need - r.have)}`,
-      r.nextReward ? rewardText(r.nextReward) + (r.t.rarity?.[r.done] ? tx`, плащ станет ${RARITY_EN[r.t.rarity[r.done]]}` : '') : '—',
-      Object.keys(r.now).length ? rewardText(r.now) : '—',
-      rewardText(r.max),
-    ]),
+    kind: 'cloak', title: allDone ? 'David\'s Cloak на максимуме ✓' : 'Как вкачать David\'s Cloak', news: 'david',
+    item: 'DAVIDS_CLOAK', owned, rarity: CLOAK_RARITY[rarityIdx], rarities: CLOAK_RARITY,
+    hint: !owned ? 'Плаща пока нет — забери его у David Hunterborough в Tangleburg.'
+      : nextRar ? tx`До ${RARITY_EN[nextRar[1]]} — ещё ${fmt(toRar)} новых атрибутов` : 'Плащ уже Mythic',
+    nextRarity: nextRar ? nextRar[1] : null,
+    now,
+    tracks: rows.map(r => {
+      const prev = r.done ? r.t.need[r.done - 1] : 0;
+      const left = r.need == null ? 0 : r.need - r.have;
+      return {
+        key: r.t.key, name: r.t.ru, sub: r.t.sub, icon: r.t.icon, done: r.done, roman: r.done ? ROMAN[r.done - 1] : '0',
+        part: r.need == null ? 1 : Math.max(0, Math.min(1, (r.have - prev) / Math.max(1, r.need - prev))),
+        near: r.need != null && left / Math.max(1, r.need - prev) <= 0.34,
+        left: r.need == null ? 'максимум' : tx`ещё ${fmt(left)} · ${fmt(r.have)}/${fmt(r.need)}`,
+        give: r.nextReward ? shortReward(r.nextReward) + (r.t.rarity?.[r.done] ? tx`, ${RARITY_EN[r.t.rarity[r.done]]}` : '') : rewardText(r.max),
+        how: r.t.how,
+        // Следующие 3 вехи: сколько нужно и что дадут
+        steps: r.t.need.slice(r.done, r.done + 3).map((n, k) => ({
+          roman: ROMAN[r.done + k], need: fmt(n),
+          give: shortReward(r.t.reward(r.done + k)) + (r.t.rarity?.[r.done + k] ? tx`, плащ станет ${RARITY_EN[r.t.rarity[r.done + k]]}` : ''),
+        })),
+      };
+    }),
+    more: {
+      title: 'Где взять плащ и как добавить True Defense',
+      text: [
+        'Плащ дарит David Hunterborough в Fusion House (Tangleburg) после обучения Hunting, потерянный продаёт Rusty.',
+        tortoise ? tx`Атрибут Cloak Improvement (Tortoise Shard, Hunting 20) даёт плащу до +10 True Defense — у тебя ${tLevel}/10.` : '',
+      ].filter(Boolean),
+    },
   };
 
   const next = [];
@@ -129,6 +149,9 @@ function davidCloak(ctx, hunts, stacks, mine) {
     const { r, left } = open[0];
     next.push({ priority: 48, title: tx`David's Cloak: веха ${ROMAN[r.done]} «${r.t.ru}» — ещё ${fmt(left)}`,
       why: tx`Даст ${rewardText(r.nextReward)}. ${r.t.how}`, item: 'DAVIDS_CLOAK' });
+  }
+  if (owned && tortoise && tLevel < 10) {
+    next.push({ priority: 30, title: tx`Cloak Improvement ${tLevel}/10: до +10 True Defense плащу`, why: 'Атрибут осколка Tortoise (Legendary, водный, извлекать с Hunting 20).', item: tortoise.id });
   }
   return { section, next };
 }
@@ -196,6 +219,10 @@ function build(m, ctx) {
       tx`Опыт Hunting даётся за пойманный осколок (${HUNT_XP.COMMON}–${HUNT_XP.LEGENDARY} по редкости), за фьюжн и извлечение. Каждый уровень даёт +1 Hunter Fortune и шанс «очаровать» осколок при убийстве любого моба (Charming).`,
     ],
   });
+
+  const cloak = davidCloak(ctx, hunts, stacks, mine);
+  sections.push(cloak.section);
+  next.push(...cloak.next);
 
   sections.push({
     kind: 'steps', title: 'С чего начать: обучение в Tangleburg',
@@ -280,10 +307,6 @@ function build(m, ctx) {
       'Так добываются почти все Hunter Fortune-атрибуты (Newt → Salamander → Lizard King → Leviathan → Megalith) и Hideonring для слотов аксессуаров.',
     ],
   });
-
-  const cloak = davidCloak(ctx, hunts, stacks, mine);
-  sections.push(cloak.section);
-  next.push(...cloak.next);
 
   // Все осколки: откуда каждый — три таблицы по типу
   for (const c of ['FOREST', 'WATER', 'COMBAT']) {
