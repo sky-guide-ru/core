@@ -106,6 +106,32 @@ export function bazaarFlips(ctx, opts = {}) {
  * Перепродажа NPC: покупаем на Bazaar дешевле, чем NPC платит за предмет.
  * @param {MarketCtx} ctx
  */
+/** Лимит ордеров Bazaar без улучшений и прибавка за уровень Bazaar Flipper (Community Shop) */
+export const BAZAAR_ORDERS = { base: 14, perLevel: 7 };
+
+/**
+ * Набор флипов под свои ордера и капитал: жадно по доходу на вложенную монету (perHour / invest),
+ * пока хватает денег и свободных ордеров. Дорогой флип на весь капитал уступает нескольким дешёвым.
+ * @param {Array<{ id: string, invest: number, perHour: number }>} flips строки bazaarFlips (посчитанные с тем же budget)
+ * @param {{ capital: number, orders?: number }} o
+ * @returns {{ ids: string[], invest: number, perHour: number, free: number, left: number }}
+ */
+export function flipSet(flips, { capital, orders = BAZAAR_ORDERS.base } = {}) {
+  const eff = f => f.perHour / Math.max(1, f.invest);
+  const pool = (flips || []).filter(f => f.invest > 0 && f.perHour > 0 && !f.warning).sort((a, b) => eff(b) - eff(a));
+  const out = [];
+  let left = Math.max(0, Number(capital) || 0);
+  for (const f of pool) {
+    if (out.length >= orders) break;
+    if (f.invest <= left) { out.push(f); left -= f.invest; }
+  }
+  out.sort((a, b) => b.perHour - a.perHour);
+  return {
+    ids: out.map(f => f.id), invest: Math.round(out.reduce((s, f) => s + f.invest, 0)), perHour: Math.round(out.reduce((s, f) => s + f.perHour, 0)),
+    free: orders - out.length, left: Math.round(left),
+  };
+}
+
 export function npcFlips(ctx, { limit = 30, mode = 'order', share = 0.05, minProfit = 0.5 } = {}) {
   const out = [];
   if (!ctx.npc) return out;

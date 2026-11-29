@@ -128,6 +128,8 @@ function methodOpts(extra = {}, member = null) {
 
 // ---------- публичные функции (контракт) ----------
 export const bazaarFlips = (opts = {}) => memo('bz', opts, () => mk.bazaarFlips(marketCtx(), opts));
+export const flipSet = (flips, o) => mk.flipSet(flips, o);
+export const BAZAAR_ORDERS = mk.BAZAAR_ORDERS;
 export const npcFlips = (opts = {}) => memo('npc', opts, () => mk.npcFlips(marketCtx(), opts));
 export const craftFlips = (opts = {}) => memo('craft', opts, () => mk.craftFlips(marketCtx(), opts));
 export const forgeFlips = (opts = {}) => memo('forge', opts, () => mk.forgeFlips(marketCtx(), opts));
@@ -139,10 +141,31 @@ export function farmingFortuneFor(member) {
   if (own != null) return own;
   return member && typeof member === 'object' ? mk.estimateFarmingFortune(member) : null;
 }
-/** @param {number} [fortune] своё значение; без него — как в «Методах» (member), иначе настройка или 1500 */
+/**
+ * Доход по культурам.
+ * Без профиля — одно число Fortune на все культуры (своё, настройка или 1500).
+ * С профилем — Fortune каждой культуры: общий (по снаряжению или своё число fortune) + инструмент культуры + Crop Upgrade;
+ * в строке ещё разбор Fortune (ff), прежний расчёт одним числом (wasFortune, wasPerHour) и что поднять дальше (next).
+ */
 export function cropProfits(fortune, bps, member = null) {
-  const ff = fortune ?? (member ? farmingFortuneFor(member) : null) ?? moneyState.settings.farmingFortune ?? 1500;
-  return mk.cropProfits(marketCtx(), ff, { bps: bps ?? moneyState.settings.bps ?? 19.5 });
+  const opts = { bps: bps ?? moneyState.settings.bps ?? 19.5 };
+  const ctx = marketCtx();
+  if (!member || typeof member !== 'object') {
+    const ff = fortune ?? moneyState.settings.farmingFortune ?? 1500;
+    return mk.cropProfits(ctx, ff, opts);
+  }
+  const was = farmingFortuneFor(member) ?? moneyState.settings.farmingFortune ?? 1500;
+  const f = mk.cropFortunes(member, mk.CROP_DATA.map(c => c.id), { general: fortune });
+  const per = Object.fromEntries(Object.entries(f.crops).map(([id, x]) => [id, x.total]));
+  const rows = mk.cropProfits(ctx, per, opts);
+  const old = new Map(mk.cropProfits(ctx, was, opts).map(r => [r.id, r.perHour]));
+  const mk3 = mk.mk3Fortune(f.crops);
+  const price = id => ctx.bin?.get(id)?.price || ctx.bazaar?.get(id)?.buy || 0;
+  const general = { ...f.general, note: mk.generalNote(f.general) };
+  return rows.map(r => ({
+    ...r, ff: f.crops[r.id], general, wasFortune: was, wasPerHour: old.get(r.id) ?? null,
+    next: mk.cropNextSteps(r, f.crops[r.id], { price: member.mode?.market === false ? null : price, mk3Fortune: mk3 }),
+  }));
 }
 // Расчёт всех способов заработка — самое долгое на странице «Заработок» (~1–2 с на профиль).
 // Держим последний результат на профиль, пока не обновились профиль (новый объект member), цены и настройки.

@@ -41,4 +41,8 @@ test('Bits: Pure Black Dye в списке, печенье не активно �
   assert.equal(dye.bits, 250_000);
   assert.equal(dye.perBit, 1180);
   assert.equal(r.cookieActive, false);
+  // Окупается ли печенье одними Bits: продать Bits печенья через лучший товар минус цена печенья
+  assert.equal(r.cookie.diff, Math.round(r.cookie.bits * r.best.perBit - 13.7e6));
+  assert.equal(r.cookie.bitsPerDay, Math.round(r.cookie.bits / 4));
+  assert.ok(r.cookie.perks.includes('+15 Magic Find'));
 });
