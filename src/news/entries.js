@@ -14,6 +14,17 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-slayer-equip',
+    date: '2026-11-29',
+    kind: 'fix',
+    title: 'Equipment слееров видит вещи из Dungeons',
+    items: [
+      '[Equipment в гайдах слееров](guides/slayer-zombie#equipment) засчитывает вещи из Dungeons: вне данжей они тоже работают.',
+      'Следующий шаг — вещь сильнее надетой: Shriveled Bracelet, The Primordial или плащ за Inferno.',
+      'У каждого босса своя подсказка, например Demonlord Gauntlet и лечащие плащи за Inferno Demonlord.',
+    ],
+  },
+  {
     id: '2026-11-29-crops-flips',
     date: '2026-11-29',
     kind: 'better',

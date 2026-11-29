@@ -10,6 +10,15 @@ import { SLAYER_BOSSES } from '../calc/slayer-bosses.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
 
+// Equipment под каждого босса: общий путь один, но акценты разные
+const SLAYER_EQ_NOTE = {
+  zombie: 'Против Revenant важен урон по одной цели: Strength и Crit Damage. Shriveled Bracelet (Tarantula 7) — первая сильная вещь за слееров, работает на любом боссе.',
+  spider: 'Вещи за уровни Tarantula — лучшие для урона по любому боссу: Shriveled Bracelet (уровень 7, ещё +5 Magic Find на Tarantula) и The Primordial (уровень 8).',
+  wolf: 'Своего Equipment у Sven нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
+  enderman: 'Своего Equipment у Voidgloom нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
+  blaze: 'Inferno Demonlord сам даёт лучшее Equipment: Demonlord Gauntlet (уровень 4, ×1,15 урона по Infernal-мобам) и лечащие Destruction и Annihilation Cloak (уровни 5 и 7).',
+};
+
 const TONE = { proven: 'good', easy: 'good', ok: 'warn', hard: 'bad', no: 'bad', 'no-weapon': 'bad' };
 const shortNum = n => (n >= 999_500 ? tx`${String(Math.round(n / 1e5) / 10).replace('.', ',')} млн` : n >= 1e3 ? tx`${Math.round(n / 1e3)} тыс.` : String(n));
 
@@ -208,7 +217,7 @@ export function build(key, m, ctx) {
     sections: [
       { kind: 'text', title: 'Где и как', text: [tx`Где: ${info.where}.`, tx`Открытие: ${info.unlock}.`, vamp ? 'Квесты оплачиваются Motes (валюта Рифта).' : 'Квест берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).'] },
       { kind: 'table', title: 'Тиры босса', note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.', columns: ['Тир', 'HP', 'Механика', 'Квест', 'Опыт', 'Твои убийства'], rows: tierRows, current: farm - 1 },
-      ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key }), petLadderSection(ctx, 'slayers', { boss: key, title: 'Питомцы для слееров' })]),
+      ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key, note: SLAYER_EQ_NOTE[key] }), petLadderSection(ctx, 'slayers', { boss: key, title: 'Питомцы для слееров' })]),
       ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия ближнего боя. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1) }, ...kitSections(plan, key, ctx)] : []),
       ...(key === 'blaze' ? [daggerSection(m, ctx)] : []),
       { kind: 'steps', title: 'Снаряжение', items: info.gear.map(g => ({ title: g })) },

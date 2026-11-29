@@ -149,5 +149,13 @@
  "Ender-набора с бонусом нет: каждая часть просто удваивает свои статы на End Island, поэтому их можно смешивать с чем угодно.": "There is no Ender set bonus: each piece just doubles its own stats on the End Island, so mix them with anything.",
  "Лук / ближний бой": "Bow / melee",
  "Strength и Crit Damage: Terminator и другие луки": "Strength and Crit Damage: Terminator and other bows",
- "Intelligence: Hyperion и другие мечи со способностью": "Intelligence: Hyperion and other ability swords"
+ "Intelligence: Hyperion и другие мечи со способностью": "Intelligence: Hyperion and other ability swords",
+ "+35 Defense, +3% Crit Chance, до +30 Defense от врагов рядом": "+35 Defense, +3% Crit Chance, up to +30 Defense from nearby enemies",
+ "+45 Defense, +5% Crit Chance, до +30 Defense от врагов рядом": "+45 Defense, +5% Crit Chance, up to +30 Defense from nearby enemies",
+ "+5 Strength, +10 Health, +5 Defense и бонус класса (Berserk: +10 Strength)": "+5 Strength, +10 Health, +5 Defense and a class bonus (Berserk: +10 Strength)",
+ "+10 Strength, +15 Health, +10 Defense и бонус класса (Berserk: +10 Strength)": "+10 Strength, +15 Health, +10 Defense and a class bonus (Berserk: +10 Strength)",
+ "+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца": "+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; copies 10% of your pet's combat stats",
+ "Части разных наборов можно смешивать: у Molten бонус набора работает только в Kuudra, а данжевые вещи вне данжей дают свои базовые статы.": "Pieces of different sets can be mixed: the Molten set bonus only works in Kuudra, and dungeon items keep their base stats outside dungeons.",
+ "Лучшие вещи для урона — за уровни слееров: Shriveled Bracelet и The Primordial (Tarantula), Destruction и Annihilation Cloak (Inferno). Пока их нет, годятся Molten из Kuudra или данжевые вещи.": "The best damage items come from slayer levels: Shriveled Bracelet and The Primordial (Tarantula), Destruction and Annihilation Cloak (Inferno). Until then, Molten from Kuudra or dungeon items will do.",
+ "+10 Strength, +15% Crit Damage; +5 Magic Find на Tarantula и Arachne": "+10 Strength, +15% Crit Damage; +5 Magic Find on Tarantula and Arachne"
 }
