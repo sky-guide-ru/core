@@ -13,6 +13,8 @@ import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
 export const MASTER_REQ = { 1: 24, 2: 26, 3: 28, 4: 30, 5: 32, 6: 34, 7: 36 };
+// Обычные этажи (fandom, The Catacombs): Entrance — Combat 15, F1–F7 — уровень Catacombs; этаж открывается и победой на предыдущем
+export const FLOOR_REQ = { 1: 1, 2: 3, 3: 5, 4: 9, 5: 14, 6: 19, 7: 24 };
 // Репутация фракции, нужная для тиров Kuudra
 export const KUUDRA_TIERS = [
   { key: 'basic', name: 'Basic', rep: 0 },
@@ -133,7 +135,7 @@ export function dungeonRules(ctx, add) {
     }
   }
 
-  if (cata < 50) {
+  if (cata < 50 && f7 > 0) {
     const next = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
     const target = next ? next[1] : Math.min(50, cata + 1);
     const left = Math.max(0, (d.catacombs.xpForNext || 0) - (d.catacombs.xpCurrent || 0));
@@ -149,6 +151,44 @@ export function dungeonRules(ctx, add) {
       payoff: next ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
       link: 'dungeons',
     });
+  } else if (!f7) {
+    // До F7 — по одному этажу: следующий непройденный этаж и уровень Catacombs, который его открывает
+    const doneF = Object.entries(d.floors || {}).filter(([f, n]) => Number(f) >= 1 && Number(n) > 0).map(([f]) => Number(f));
+    const best = doneF.length ? Math.max(...doneF) : 0;
+    const nextF = best + 1;
+    const need = FLOOR_REQ[nextF];
+    const combat = ctx.m.skills?.combat?.level ?? 99;
+    const left = Math.max(0, (d.catacombs.xpForNext || 0) - (d.catacombs.xpCurrent || 0));
+    const gearLine = 'Нужны броня и меч под этаж: каждая смерть режет счёт (Score) и опыт';
+    if (cata === 0 && !best && combat < 15) {
+      // Вход в данжи закрыт: путь к нему — Combat 15 (шаг скилла), отдельный шаг Catacombs не нужен
+    } else if (cata < need) {
+      add({
+        id: 'dungeon-cata', cat: 'Dungeons', priority: cata < 5 ? 48 : 56, effort: 'часы',
+        title: ru`Качай Catacombs до ${need}: откроет F${nextF}`,
+        why: ru`Сейчас Catacombs ${cata}, осталось ${fmtNum(left)} опыта до ${cata + 1}. ${best ? ru`Пройден F${best}` : 'Этажи ещё не пройдены'}: F${nextF} пускает с Catacombs ${need}.`,
+        how: [
+          best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта` : 'Начни с Entrance: вход в Dungeon Hub, Party Finder или одиночный заход',
+          gearLine,
+          'Играй выбранным классом: остальным идёт только 25% опыта',
+        ],
+        payoff: ru`Доступ к F${nextF}`,
+        link: 'dungeons',
+      });
+    } else {
+      add({
+        id: 'dungeon-cata', cat: 'Dungeons', priority: 56, effort: 'часы',
+        title: best ? ru`Пройди F${nextF}: следующий этаж Catacombs` : ru`Начни Dungeons: пройди F1`,
+        why: ru`Catacombs ${cata} уже пускает на F${nextF}. Новый этаж даёт больше опыта Catacombs и новый лут.`,
+        how: [
+          ru`Dungeon Hub → Party Finder (или вход в Catacombs) → F${nextF}`,
+          gearLine,
+          'Играй выбранным классом: остальным идёт только 25% опыта',
+        ],
+        payoff: ru`Опыт Catacombs и лут F${nextF}`,
+        link: 'dungeons',
+      });
+    }
   }
 
   const weak = Object.entries(d.classes || {}).filter(([, c]) => c.level < cata - 8);
@@ -311,6 +351,8 @@ export function crimsonRules(ctx, add) {
   const farmTier = unlocked.filter(t => KUUDRA_TIERS.indexOf(t) <= (highestDone ? KUUDRA_TIERS.indexOf(highestDone) + 1 : 0)).pop() || KUUDRA_TIERS[0];
 
   if (!c.faction) {
+    // Остров открывается с Combat 24: до него ведёт шаг Combat («Combat … → 24: откроет Crimson Isle»)
+    if ((ctx.m.skills?.combat?.level ?? 99) < 24) return;
     add({
       id: 'crimson-faction', cat: 'Crimson Isle и Kuudra', priority: 60, effort: 'часы',
       title: 'Открой Crimson Isle и выбери фракцию',

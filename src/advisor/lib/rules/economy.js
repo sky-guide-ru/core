@@ -120,14 +120,22 @@ export function accessoryRules(ctx, add) {
     const sum = list => ({ gain: list.reduce((g, r) => g + r.gain, 0), cost: list.reduce((c, r) => c + (r.price || 0), 0) });
     const line = r => ru`${r.name} — +${r.gain} MP, ~${fmtCoins(r.price)} (${fmtCoins(r.perMp)} за 1 MP)${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom} (доплата за вычетом старой версии)` : ''}`;
     if (cheap.length) {
-      const { gain, cost } = sum(cheap);
+      // По карману: столько выгодных, сколько покрывают деньги на руках и в банке; остальное — строкой «на потом»
+      let wallet = ctx.hasPrices && ctx.liquid >= 0 ? ctx.liquid : Infinity;
+      const now = [], later = [];
+      for (const r of cheap) { if ((r.price || 0) <= wallet) { now.push(r); wallet -= r.price || 0; } else later.push(r); }
+      const list = now.length ? now : cheap;
+      const { gain, cost } = sum(list);
+      const rest = now.length && later.length ? sum(later) : null;
       add({
         id: 'mp-cheap', cat: 'Аксессуары и Magical Power', priority: 88, effort: 'минуты, нужны монеты',
-        title: ru`Докупи ${cheap.length} ${plural(cheap.length, 'самый выгодный аксессуар', 'самых выгодных аксессуара', 'самых выгодных аксессуаров')}: +${gain} MP за ~${fmtCoins(cost)}`,
+        title: now.length
+          ? ru`Докупи ${now.length} ${plural(now.length, 'выгодный аксессуар', 'выгодных аксессуара', 'выгодных аксессуаров')} по карману: +${gain} MP за ~${fmtCoins(cost)}`
+          : ru`Выгодные аксессуары, когда появятся деньги: +${gain} MP за ~${fmtCoins(cost)}`,
         why: ru`Сейчас ${fmtNum(mp)} MP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Magical Power усиливает все статы через Power в Accessory Bag — это самый дешёвый рост урона на твоём этапе.`,
         // Сколько слотов в Accessory Bag, Hypixel API прямо не отдаёт — не обещаем, что место есть
-        how: [...cheap.map(line), bagLine(m)].filter(Boolean),
-        items: cheap.map(r => r.id),
+        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} MP за ~${fmtCoins(rest.cost)}` : null, bagLine(m)].filter(Boolean),
+        items: list.map(r => r.id),
         cost: cost || undefined,
         payoff: tx`+${gain} MP`,
         calc: mpCalc(ctx, gain, cost) || undefined,
@@ -208,15 +216,15 @@ export function accessoryRules(ctx, add) {
     });
   }
   const bp = bestPowerForMelee(m, powerBase(ctx.power));
-  if (!m.selectedPower && mp >= 100) {
+  if (!m.selectedPower && (mp >= 100 || (bp && bp.gain >= 0.03))) {
     add({
-      id: 'mp-power', cat: 'Быстрые победы', priority: 77, effort: 'минуты',
+      id: 'mp-power', cat: 'Быстрые победы', priority: mp >= 100 ? 77 : 60, effort: 'минуты',
       title: 'Выбери Power в Accessory Bag',
       why: 'Power превращает Magical Power в статы. Без выбранной силы большая часть пользы от аксессуаров теряется.',
       how: ['Accessory Bag → Accessory Bag Thaumaturgy → выбери Power', 'Сильные Power открываются Power Stone (через Maxwell)'],
       calc: bp && bp.gain > 0 ? ru`Для урона мечом лучше всего ${prettyId(bp.power)}: примерно ${statLine(bp.delta)}, удар +${pct(bp.gain)}` : undefined,
     });
-  } else if (bp && bp.gain >= 0.03 && m.dungeons?.selectedClass !== 'mage' && bp.power !== String(m.selectedPower).toLowerCase()) {
+  } else if (m.selectedPower && bp && bp.gain >= 0.03 && m.dungeons?.selectedClass !== 'mage' && bp.power !== String(m.selectedPower).toLowerCase()) {
     // Мага не трогаем: его урон от Intelligence, а не от удара мечом
     add({
       id: 'mp-power-switch', cat: 'Аксессуары и Magical Power', priority: 66, effort: 'минуты',
@@ -282,7 +290,8 @@ export function petRules(ctx, add) {
     const left = plan.left;
     const line = c => ru`${petName(prettyId(c.type))} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
     add({
-      id: 'pets-taming-cap', cat: 'Питомцы', priority: 66, effort: 'монеты',
+      // Сдать 10 питомцев — дорого; пока Taming далеко от капа, это последнее, о чём стоит думать
+      id: 'pets-taming-cap', cat: 'Питомцы', priority: (m.skills?.taming?.level || 0) >= (m.tamingCap || 50) - 5 ? 66 : 15, effort: 'монеты',
       title: ru`Подними кап Taming: ${m.tamingCap} → 60`,
       why: ru`George в Pet Care поднимает кап Taming на 1 за каждого питомца из своего списка (всего 10). Сдано ${m.tamingSacrificed || 0} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`,
       how: [

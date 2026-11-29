@@ -2,6 +2,49 @@
  "_comment": "Лестницы снаряжения: тиры от слабого к сильному. Для брони указывается set (префикс id), предмет считается полученным при 3+ частях сета; для оружия/инструментов — ids (любой из них). stage — этап, на котором ветка важна. ID проверены по репозиторию NEU.",
  "ladders": [
   {
+   "id": "starter-armor",
+   "cat": "Снаряжение",
+   "kind": "armor",
+   "titleRu": "Первая боевая броня",
+   "tiers": [
+    {
+     "set": "HARDENED_DIAMOND",
+     "name": "Hardened Diamond Armor",
+     "note": "крафт из Enchanted Diamond (Diamond Collection), много Defense"
+    },
+    {
+     "set": "STRONG_DRAGON",
+     "altSets": [
+      "UNSTABLE_DRAGON",
+      "YOUNG_DRAGON"
+     ],
+     "name": "Strong / Unstable / Young Dragon Armor",
+     "note": "падает с драконов в The End (Dragon's Nest), даёт урон или скорость"
+    },
+    {
+     "set": "SUPERIOR_DRAGON",
+     "name": "Superior Dragon Armor",
+     "note": "лучший сет драконов, его хватает до F5–F6"
+    }
+   ]
+  },
+  {
+   "id": "starter-weapon",
+   "cat": "Снаряжение",
+   "kind": "weapon",
+   "style": "melee",
+   "titleRu": "Первый сильный меч",
+   "tiers": [
+    {
+     "ids": [
+      "ASPECT_OF_THE_END"
+     ],
+     "name": "Aspect of the End",
+     "note": "+100 Strength и телепорт вперёд: главный меч до первых данжей и слееров"
+    }
+   ]
+  },
+  {
    "id": "dungeon-archer-weapon",
    "cat": "Dungeons",
    "kind": "weapon",

@@ -25,6 +25,13 @@ function relevant(ctx, l) {
   const cata = m.dungeons?.catacombs?.level || 0;
   const sk = k => m.skills?.[k]?.level || 0;
   switch (l.id) {
+    // Ранний этап: пока нет данжевого/слеерского снаряжения своей ступени — первая броня и меч
+    case 'starter-armor':
+    case 'starter-weapon': {
+      if (cata >= 15) return false;
+      const others = LADDERS.ladders.filter(x => x.kind === l.kind && !x.id.startsWith('starter-') && x.cat !== 'Mining' && x.cat !== 'Garden' && x.cat !== 'Fishing');
+      return !others.some(x => ladderState(ctx, x).best >= 0);
+    }
     case 'dungeon-archer-weapon':
     case 'dungeon-mage-weapon':
       return cata >= 15 && (!cls || l.classes.includes(cls));
@@ -188,7 +195,7 @@ export function ladderRules(ctx, add) {
     const cost = tierPrice(next);
     const have = best >= 0 ? tierLabel(l, best).name : null;
     // Самые важные ветки для текущего этапа среднего профиля — данжи и Kuudra
-    const base = ({ 'Dungeons': 70, 'Crimson Isle и Kuudra': 62, 'Slayers': 46, 'Mining': 36, 'Garden': 34, 'Fishing': 30 }[l.cat] ?? 40) - (best < 0 && l.kind !== 'kuudra-armor' && l.cat !== 'Dungeons' ? 6 : 0);
+    const base = ({ 'Снаряжение': 64, 'Dungeons': 70, 'Crimson Isle и Kuudra': 62, 'Slayers': 46, 'Mining': 36, 'Garden': 34, 'Fishing': 30 }[l.cat] ?? 40) - (best < 0 && l.kind !== 'kuudra-armor' && l.cat !== 'Dungeons' ? 6 : 0);
     const items = next.ids || (next.set ? SLOTS.map(s => tx`${next.set}_${s}`) : l.families ? SLOTS.map(s => tx`${next.prefix}${l.families[0]}_${s}`) : []);
     // Меч против слеера при сильном луке (Juju, Terminator): лук и ближний бой — разные стили, меч не обязателен.
     // Кинжалы Inferno Demonlord исключение: без нужной Attunement урон по щиту босса режется на 99%
