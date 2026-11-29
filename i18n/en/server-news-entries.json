@@ -416,5 +416,9 @@
  "Следующий шаг — вещь сильнее надетой: Shriveled Bracelet, The Primordial или плащ за Inferno.": "The next step is an item stronger than what you wear: Shriveled Bracelet, The Primordial or an Inferno cloak.",
  "У каждого босса своя подсказка, например Demonlord Gauntlet и лечащие плащи за Inferno Demonlord.": "Each boss has its own tip, e.g. Demonlord Gauntlet and healing cloaks from Inferno Demonlord.",
  "Equipment учитывает уже имеющиеся вещи": "Equipment counts items you already have",
- "Пустой слот в [плане](roadmap) при вещи в Wardrobe — шаг «надень», а не покупка Molten.": "An empty slot in the [plan](roadmap) with an item in the Wardrobe becomes a “wear it” step, not a Molten purchase."
+ "Пустой слот в [плане](roadmap) при вещи в Wardrobe — шаг «надень», а не покупка Molten.": "An empty slot in the [plan](roadmap) with an item in the Wardrobe becomes a “wear it” step, not a Molten purchase.",
+ "Вещи можно примерить в Заработке": "Try items in Money",
+ "В окне способа в [Заработке](money) появилась вкладка «Подобрать вещи»: бур, камни, Reforge, питомец, HotM.": "The method window in [Money](money) has a new \"Try items\" tab: drill, gems, Reforge, pet, HotM.",
+ "Сразу видно доход с новым набором, разницу с нынешним, цену покупок и окупаемость.": "Income with the new set, the difference from the current one, purchase cost and payback are shown at once.",
+ "Кнопка «Собрать лучшее» сама соберёт самый доходный набор, пока это гемы, фарм и слееры.": "\"Best set\" builds the most profitable set automatically; gems, farming and slayers for now."
 }

@@ -191,6 +191,11 @@ export function* moneyMethodsSteps(member, extra) {
   methodsMemo.set(member, { key, value });
   return value;
 }
+/** «Подобрать вещи» в окне способа: слоты, доход и цена набора (?pick=drill:1,pet:2). null — подбирать нечего. */
+export function methodLoadout(member, extra, id, picks) {
+  if (!member || typeof member !== 'object') return null;
+  return mk.methodLoadout(member, marketCtx(), methodOpts(extra, member), id, picks);
+}
 export function moneyPlan(member, extra, list) {
   return mk.moneyPlan(member, marketCtx(), { ...methodOpts(extra, member), list: list || moneyMethods(member, extra) });
 }

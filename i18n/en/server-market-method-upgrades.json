@@ -29,5 +29,15 @@
  "у Blacksmith (Hub), случайный бросок": "at the Blacksmith (Hub), random roll",
  "Питомец Elephant вместо {0}": "Elephant pet instead of {0}",
  "Питомец Elephant": "Elephant pet",
- "+{0} Farming Fortune (Legendary, ур. 100)": "+{0} Farming Fortune (Legendary, lvl 100)"
+ "+{0} Farming Fortune (Legendary, ур. 100)": "+{0} Farming Fortune (Legendary, lvl 100)",
+ "Ур. {0}": "Lvl {0}",
+ "Ур. {0} из {1}": "Lvl {0} of {1}",
+ "Камни в {0}: {1} шт. до {2}": "Gems in {0}: {1} to {2}",
+ "как сейчас": "as now",
+ "без Farming Fortune": "no Farming Fortune",
+ "Auction House или крафт у Garden": "Auction House or craft in the Garden",
+ "Комплект": "Set",
+ "другая броня": "other armor",
+ "Reforge бура": "Drill reforge",
+ "Reforge брони": "Armor reforge"
 }

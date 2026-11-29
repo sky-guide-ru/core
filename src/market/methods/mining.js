@@ -352,7 +352,7 @@ export const MINING_METHODS = [
         detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace} Гемы прочнее копаются медленнее.${locked}`,
         top: per.map(x => ({ id: x.form, name: tx`${GEM_RU[x.g]} (${nameOf(ctx, x.form)})`, perHour: x.hi })),
         basis: st ? st.basis : [{ text: 'темп — типичная оценка', typical: true }],
-        gemStats: st || null,
+        gemStats: st || null, bestGem: b.g,
         steps: gemSteps(m, st, b),
       };
     },
