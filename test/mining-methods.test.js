@@ -257,3 +257,40 @@ test('Гемы: камни в слотах бура и брони и двига�
   assert.ok(eng && /\+250 Mining Speed/.test(eng.why), JSON.stringify(ups.map(u => [u.title, u.why, u.gainPerHour, u.cost])));
   assert.ok(g.future >= g.coinsPerHour + Math.max(...ups.map(u => u.gainPerHour)));
 });
+
+test('Гемы: бур получше, Reforge и питомец вместо нынешнего в «С улучшениями»', () => {
+  const drill = { id: 'TITANIUM_DRILL_4', name: '§6Fleet Titanium Drill DR-X655', rarity: 'LEGENDARY', reforge: 'fleet', lore: ['§7Mining Speed: §a+2,800', '§7Mining Fortune: §a+400', '§7Pristine: §a+6', '§6§lLEGENDARY DRILL'] };
+  const helmet = { id: 'DIVAN_HELMET', rarity: 'LEGENDARY', reforge: 'jaded', lore: ['§7Mining Speed: §a+300', '§7Mining Fortune: §a+100', '§7Pristine: §a+2', '§6§lLEGENDARY HELMET'] };
+  const m = member(10, {
+    inv: { inventory: [drill], armor: [helmet], equipment: [], wardrobe: [], talismans: [] },
+    pets: [{ type: 'BAL', tier: 'LEGENDARY', level: 100, active: true, uid: 'p1' }],
+    mining: { hotm: { level: 10 }, potm: 7, nodes: { mining_speed: 0, speedy_mineman: 0, professional: 0, mining_fortune: 50, fortunate_mineman: 50, gem_lover: 20, mining_master: 10 }, mineshafts: 3, nucleusRuns: 0 },
+  });
+  const pet = s => ({ LEGENDARY: { 1: { statNums: {} }, 100: { statNums: s } } });
+  const ctx = ctxOf({
+    items: new Map([
+      ['DIVAN_DRILL', { lore: ['§7Mining Speed: §6+1,800', '§7Mining Fortune: §6+150', '§7Gemstones: §8[§7§8] [§7§8] [] [] [✦]'] }],
+      ['TITANIUM_DRILL_4', { lore: ['§7Mining Speed: §6+1,600', '§7Mining Fortune: §6+120', '§7Gemstones: §8[§7§8] [] [✦]'] }],
+    ]),
+    constants: {
+      petnums: { BAL: pet({ MINING_FORTUNE: 100 }), SCATHA: pet({ MINING_SPEED: 100, MINING_FORTUNE: 125 }), SILVERFISH: pet({ MINING_FORTUNE: 20 }) },
+      reforgestones: {
+        GLEAMING_CRYSTAL: { reforgeName: 'Lustrous', itemTypes: 'PICKAXE', reforgeStats: { LEGENDARY: { mining_speed: 50, mining_fortune: 50 } }, reforgeCosts: { LEGENDARY: 100_000 } },
+        DIAMONITE: { reforgeName: 'Fleet', itemTypes: 'PICKAXE', reforgeStats: { LEGENDARY: { mining_speed: 50, block_fortune: 55 } }, reforgeCosts: { LEGENDARY: 100_000 } },
+        JADERALD: { reforgeName: 'Jaded', itemTypes: 'ARMOR', reforgeStats: { LEGENDARY: { mining_speed: 45, mining_fortune: 25 } }, reforgeCosts: { LEGENDARY: 100_000 } },
+      },
+    },
+  });
+  ctx.bazaar.set('GLEAMING_CRYSTAL', bz(2 * M, 1e4));
+  const g = by(moneyMethods(m, ctx, {}), 'gemstones');
+  const ups = g.upgrades || [];
+  const dump = JSON.stringify(ups.map(u => [u.title, u.why, u.gainPerHour]));
+  const dr = ups.find(u => /Divan Drill вместо/.test(u.title));
+  assert.ok(dr && /\+200 Mining Speed, \+30 Mining Fortune, слотов для камней \+2/.test(dr.why), dump);
+  const rf = ups.find(u => /^Reforge Lustrous/.test(u.title));
+  assert.ok(rf && /\+50 Mining Fortune/.test(rf.why) && rf.cost === 2_100_000, dump);
+  assert.ok(!ups.some(u => /Reforge Jaded/.test(u.title)), 'лучший Reforge на броне уже стоит');
+  const sc = ups.find(u => /^Питомец Scatha вместо Bal/.test(u.title));
+  assert.ok(sc && /\+100 Mining Speed, \+25 Mining Fortune/.test(sc.why), dump);
+  assert.ok(!ups.some(u => /Silverfish/.test(u.title)), 'питомец хуже нынешнего не предлагается');
+});

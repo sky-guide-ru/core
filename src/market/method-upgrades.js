@@ -9,6 +9,8 @@ import { magicFind } from '../calc/magic-find.js';
 import { TREES } from '../guides/trees/data.js';
 import { itemGems } from '../calc/gems.js';
 import { calc } from '../guides/trees/index.js';
+import { classify, reforgeFits } from '../analysis/item-upgrades.js';
+import { petStats } from '../calc/stats.js';
 import { tx } from '../../i18n/msg.js';
 
 const GEM_KEYS = { mining_speed: 'speed', mining_fortune: 'fortune', gemstone_fortune: 'fortune', pristine: 'pristine' };
@@ -130,6 +132,125 @@ function engineStep(ctx, sh, st) {
   };
 }
 
+// Перевод статов в прибавку для расчёта гемов и короткая подпись «+X Mining Speed, +Y Mining Fortune»
+const gemDelta = (nxt, now) => {
+  const d = {};
+  for (const [k, to] of Object.entries(GEM_KEYS)) { const v = (nxt[k] || 0) - (now[k] || 0); if (v) d[to] = (d[to] || 0) + v; }
+  return d;
+};
+const gemWeight = d => (d.speed || 0) / 30 + (d.fortune || 0) + (d.pristine || 0) * 40;
+const GEM_STAT_EN = { speed: 'Mining Speed', fortune: 'Mining Fortune', pristine: 'Pristine' };
+const gemWhy = d => Object.entries(d).filter(([, v]) => v).map(([k, v]) => tx`${v > 0 ? '+' : '−'}${fmtNum(Math.abs(v))} ${GEM_STAT_EN[k]}`).join(', ');
+
+// Бур получше: базовые статы по NEU (детали и камни переставляются), сравниваем базу с базой
+const DRILLS = ['DIVAN_DRILL'];
+function drillStep(ctx, sh, st) {
+  const it = st.toolItem;
+  if (!it?.id || DRILLS.includes(it.id)) return null;
+  const now = loreStats(ctx, { id: it.id });
+  for (const id of DRILLS) {
+    const nxt = loreStats(ctx, { id });
+    const d = gemDelta(nxt, now);
+    if (!Object.keys(d).length || gemWeight(d) <= 0) continue;
+    const slots = x => (String((ctx.items?.get?.(x)?.lore || []).find(l => /Gemstones:/.test(l)) || '').match(/\[/g) || []).length;
+    const more = slots(id) - slots(it.id);
+    return {
+      title: tx`${ctx.name?.(id) || id} вместо ${ctx.name?.(it.id) || it.id}`,
+      why: more > 0 ? tx`${gemWhy(d)}, слотов для камней +${more}` : gemWhy(d), need: 'Forge (Dwarven Mines) или Auction House; двигатель и камни переставить', item: id,
+      cost: sh.guideCtx().price(id) || null,
+      guide: { path: 'guides/mining', text: 'Гайд Mining → Equipment' },
+      patch: { gemExtra: d },
+    };
+  }
+  return null;
+}
+
+// Питомец: статы по таблице NEU на Legendary 100 (перки вроде защиты от жара не считаются).
+// role: { delta(stats новый, stats нынешний) → { w, why, patch } | null, guide }
+const titleCase = t => t.split('_').map(w => w[0] + w.slice(1).toLowerCase()).join(' ');
+function petSteps(ctx, sh, cur, role) {
+  const petnums = ctx.constants?.petnums;
+  if (!petnums) return [];
+  const g = sh.guideCtx();
+  const out = [];
+  for (const type of Object.keys(petnums)) {
+    if (type === cur.type || !petnums[type]?.LEGENDARY) continue;
+    const r = role.delta(petStats({ type, tier: 'LEGENDARY', level: 100 }, petnums), cur.stats || {});
+    if (!r || r.w <= 0) continue;
+    const id = tx`${type};4`;
+    out.push({
+      w: r.w,
+      step: {
+        title: cur.type ? tx`Питомец ${titleCase(type)} вместо ${titleCase(cur.type)}` : tx`Питомец ${titleCase(type)}`,
+        why: tx`${r.why} (Legendary, ур. 100)`, need: 'Auction House, потом прокачать', item: id,
+        cost: g.price(id) || null, guide: role.guide, patch: r.patch,
+      },
+    });
+  }
+  return out.sort((a, b) => b.w - a.w).slice(0, 2).map(x => x.step);
+}
+const GEM_PET = {
+  guide: { path: 'guides/mining', text: 'Гайд Mining → Equipment' },
+  delta: (nxt, now) => { const d = gemDelta(nxt, now); return Object.keys(d).length ? { w: gemWeight(d), why: gemWhy(d), patch: { gemExtra: d } } : null; },
+};
+const FARM_PET = {
+  guide: { path: 'guides/farming', text: 'Гайд Farming → Equipment' },
+  delta: (nxt, now) => { const v = (nxt.farming_fortune || 0) - (now.farming_fortune || 0); return v > 0 ? { w: v, why: tx`+${fmtNum(v)} Farming Fortune`, patch: { farmingFortune: v } } : null; },
+};
+/** Нынешний питомец игрока: активный, иначе никакого. */
+function activePet(member, ctx) {
+  const p = (member?.pets || []).find(x => x.active);
+  return p ? { type: p.type, stats: petStats(p, ctx.constants?.petnums) } : { type: null, stats: {} };
+}
+
+// Reforge брони и бура: лучший по статам гемов камень реформы (или кузнец) против нынешнего
+const BLACKSMITH = { COMMON: 250, UNCOMMON: 500, RARE: 1000, EPIC: 2500, LEGENDARY: 5000, MYTHIC: 10000, DIVINE: 15000 };
+const lowerKeys = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k.toLowerCase(), v]));
+const refKey = s => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[\s-]+/g, '_');
+function reforgeOptions(ctx, it) {
+  const rarity = it.rarity;
+  if (!rarity) return [];
+  let cls;
+  try { cls = classify(it, ctx.items?.get?.(it.id), null); } catch { return []; }
+  const list = [];
+  for (const [stone, r] of Object.entries(ctx.constants?.reforgestones || {})) {
+    if (!reforgeFits(r, it, cls) || (r.requiredRarities && !r.requiredRarities.includes(rarity)) || !r.reforgeStats?.[rarity]) continue;
+    list.push({ name: r.reforgeName, keys: [refKey(r.nbtModifier), refKey(r.reforgeName)], stone, apply: r.reforgeCosts?.[rarity] || 0, stats: lowerKeys(r.reforgeStats[rarity]) });
+  }
+  for (const r of Object.values(ctx.constants?.reforges || {})) {
+    if (!reforgeFits(r, it, cls) || !r.reforgeStats?.[rarity]) continue;
+    list.push({ name: r.reforgeName, keys: [refKey(r.reforgeName)], stone: null, apply: (BLACKSMITH[rarity] || 5000) * 5, stats: lowerKeys(r.reforgeStats[rarity]) });
+  }
+  return list;
+}
+function reforgeSteps(ctx, sh, st) {
+  const g = sh.guideCtx();
+  const groups = new Map();
+  for (const it of [st.toolItem, ...(st.armorItems || [])].filter(x => x?.id)) {
+    const opts = reforgeOptions(ctx, it);
+    if (!opts.length) continue;
+    const cur = it.reforge ? opts.find(o => o.keys.includes(refKey(it.reforge))) : null;
+    const best = opts.map(o => ({ o, d: gemDelta(o.stats, cur?.stats || {}) })).sort((a, b) => gemWeight(b.d) - gemWeight(a.d))[0];
+    if (!best || gemWeight(best.d) <= 0 || best.o === cur) continue;
+    const kind = it === st.toolItem ? 'tool' : 'armor';
+    const key = tx`${kind}:${best.o.name}`;
+    const gr = groups.get(key) || { name: best.o.name, kind, d: {}, items: [], cost: 0, unpriced: false, stone: best.o.stone };
+    for (const [k, v] of Object.entries(best.d)) gr.d[k] = (gr.d[k] || 0) + v;
+    gr.items.push(it);
+    const sp = best.o.stone ? g.price(best.o.stone) : 0;
+    if (best.o.stone && !sp) gr.unpriced = true; else gr.cost += sp + best.o.apply;
+    groups.set(key, gr);
+  }
+  return [...groups.values()].map(gr => ({
+    title: gr.kind === 'tool' ? tx`Reforge ${gr.name} на ${ctx.name?.(gr.items[0].id) || gr.items[0].id}` : tx`Reforge ${gr.name} на броню: ${gr.items.length} шт.`,
+    why: gemWhy(gr.d),
+    need: gr.stone ? tx`${ctx.name?.(gr.stone) || gr.stone} у Reforge Anvil` : 'у Blacksmith (Hub), случайный бросок',
+    item: gr.stone || null, cost: gr.unpriced ? null : Math.round(gr.cost),
+    guide: { path: 'guides/mining', text: 'Гайд Mining → Equipment' },
+    patch: { gemExtra: gr.d },
+  }));
+}
+
 const loreStats = (ctx, it) => itemStats(it?.lore || ctx.items?.get?.(it?.id)?.lore || []).world || {};
 
 /** Шаги Equipment из гайда с разницей статов «следующая вещь − нынешняя». */
@@ -155,7 +276,7 @@ function equipSteps(ctx, sh, key, pickDelta) {
 }
 
 /** Кандидаты улучшений способа: { title, why, need, item, cost, guide, patch } — patch меняет opts расчёта. */
-function candidates(def, member, ctx, opts, computed, sh) {
+function candidates(def, member, ctx, opts, computed, sh, base = {}) {
   const out = [];
   if (computed?.gemStats) {
     const st = computed.gemStats;
@@ -168,6 +289,10 @@ function candidates(def, member, ctx, opts, computed, sh) {
     out.push(...gemSlotSteps(ctx, sh, st));
     const eng = engineStep(ctx, sh, st);
     if (eng) out.push(eng);
+    const drill = drillStep(ctx, sh, st);
+    if (drill && !out.some(c => c.item === drill.item)) out.push(drill);
+    out.push(...reforgeSteps(ctx, sh, st));
+    out.push(...petSteps(ctx, sh, { type: st.petType, stats: st.petStats }, GEM_PET));
   }
   if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) {
     const mf = sh.mf();
@@ -182,6 +307,7 @@ function candidates(def, member, ctx, opts, computed, sh) {
       const v = (nxt.farming_fortune || 0) - (now.farming_fortune || 0);
       return v > 0 ? { farmingFortune: v } : null;
     }));
+    if (typeof (opts.farmingFortune ?? base.farmingFortune) === 'number') out.push(...petSteps(ctx, sh, activePet(member, ctx), FARM_PET));
   }
   return out;
 }
@@ -197,12 +323,12 @@ const mergePatch = (opts, patches, base) => {
 };
 
 /**
- * Улучшения способа с прибавкой и окупаемостью, лучшие (прибавка на монету) первыми, до 6 штук; потолок — со всеми шагами.
+ * Улучшения способа с прибавкой и окупаемостью, лучшие (прибавка на монету) первыми, до 8 штук; потолок — со всеми шагами.
  * @returns {{ list: object[], future: number|null } | null}
  */
 export function methodUpgrades(def, member, ctx, opts, computed, sh, base = {}) {
   if (!computed?.coinsPerHour || !def.compute) return null;
-  const cands = candidates(def, member, ctx, opts, computed, sh);
+  const cands = candidates(def, member, ctx, opts, computed, sh, base);
   if (!cands.length) return null;
   const run = o => { try { return def.compute(ctx, member, o)?.coinsPerHour || 0; } catch { return 0; } };
   const now = computed.coinsPerHour;
@@ -215,7 +341,7 @@ export function methodUpgrades(def, member, ctx, opts, computed, sh, base = {}) 
   }
   if (!list.length) return null;
   list.sort((a, b) => (a.cost ? a.cost / a.gainPerHour : 0) - (b.cost ? b.cost / b.gainPerHour : 0) || b.gainPerHour - a.gainPerHour);
-  const top = list.slice(0, 6);
+  const top = list.slice(0, 8);
   // Потолок «если улучшить всё»: все шаги с прибавкой, а не только показанные
   const kept = new Set(list.map(x => x.title));
   const all = run(mergePatch(opts, cands.filter(c => kept.has(c.title)).map(c => c.patch), base));

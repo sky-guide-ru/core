@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.95
+
+- Добыча гемов, «С улучшениями»: бур получше (Divan's Drill против нынешнего по базовым статам NEU и числу слотов), Reforge бура и брони (лучший по Mining Speed/Fortune/Pristine из `reforgestones` и кузнеца против нынешнего, броня одним шагом) и питомец (статы `petnums` на Legendary 100 против нынешнего, без перков). `gemMiningStats` отдаёт `petType` и `petStats`.
+- Фарм культур: питомец с большим Farming Fortune в «С улучшениями».
+- `methodUpgrades` показывает до 8 шагов. `reforgeFits` из `analysis/item-upgrades.js` экспортирован.
+
 ## 0.2.94
 
 - Добыча гемов, «С улучшениями»: камни в слотах бура и брони до Perfect (`calc/gems.js` `itemGems`, роль mining: Jade — Fortune, Amber — Speed, Topaz — Pristine) и двигатель бура до Amber-polished (+Mining Speed по вики «Drill Engine»). `gemMiningStats` отдаёт `toolItem` и `armorItems`.
