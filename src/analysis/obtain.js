@@ -9,6 +9,7 @@
 //   member?: Member             — профиль выбранного игрока (проверка требований),
 //   collections?: Map           — пороги коллекций (market/requirements.js collectionsByName),
 //   noMarket?: boolean          — профиль без рынка (Ironman, Stranded, Bingo): без Bazaar, аукциона и Dark Auction,
+//   now?: number                — момент «сейчас» (мс) для ивентовых NPC, по умолчанию Date.now(),
 // }
 
 import fs from 'node:fs';
@@ -21,6 +22,7 @@ import { tx } from '../../i18n/msg.js';
 import { darkAuctionOf } from './dark-auction.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
+import { npcEvent } from '../lib/npc-fixes.js';
 
 // «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
 // редкость питомца по номеру после «;» в ID NEU (BEE;3 → Epic)
@@ -105,8 +107,9 @@ export function islandRu(key, constants) {
 }
 
 /** Ближайший варп к точке на острове: { warp, dist } */
-export function nearestWarp(island, x, z, constants) {
-  const warps = (constants?.islands?.island_warps || []).filter(w => w.mode === island);
+export function nearestWarp(island, x, z, constants, opts = {}) {
+  // /warp carnival работает только во время Carnival: к остальным NPC через него не ведём
+  const warps = (constants?.islands?.island_warps || []).filter(w => w.mode === island && (w.warp !== 'carnival' || opts.carnival));
   if (island === 'hub') warps.unshift({ warp: 'hub', x: -3, z: -70 }); // точка появления в Hub
   let best = null;
   for (const w of warps) {
@@ -431,12 +434,15 @@ function npcPlace(npcId, ctx) {
   if (!npc) return { name: npcId };
   const name = npc.name.replace(/\s*\((NPC|Monster)\)$/i, '');
   const coords = npc.x != null ? [npc.x, npc.y, npc.z] : null;
-  const warp = npc.island ? nearestWarp(npc.island, npc.x, npc.z, ctx.constants) : null;
-  return { id: npcId, name, island: npc.island, islandRu: islandRu(npc.island, ctx.constants), coords, warp, note: ISLAND_NOTE[npc.island] || null };
+  const warp = npc.island ? nearestWarp(npc.island, npc.x, npc.z, ctx.constants, { carnival: /^(DOUG|CARNIVAL_|CHANTELLE)/.test(npcId) }) : null;
+  const event = npcEvent(npcId, npc.lore, ctx.now) || undefined;
+  return { id: npcId, name, island: npc.island, islandRu: islandRu(npc.island, ctx.constants), coords, warp, note: ISLAND_NOTE[npc.island] || null, event };
 }
 
 function goSteps(place) {
   const steps = [];
+  // NPC стоит не всегда (ивент, мэр, условие): это первым, иначе игрок пойдёт к пустому месту
+  if (place.event) steps.push({ text: place.event.when ? tx`${place.event.text} ${place.event.when}` : place.event.text, warn: true });
   if (place.islandRu) {
     const w = place.warp ? tx` — ближайший телепорт: /warp ${place.warp.warp}` : '';
     steps.push({ text: tx`Отправляйся: ${place.islandRu}${w}.`, note: place.note || undefined });
@@ -517,7 +523,7 @@ export function buildObtainGuide(id, ctx) {
     const parts = costParts(o.cost, ctx);
     const total = sumTotal(parts);
     methods.push({
-      kind: 'npc', title: tx`Купить у NPC ${place.name}`, total, fromStock: stockSaving(parts) || undefined, place,
+      kind: 'npc', title: tx`Купить у NPC ${place.name}${place.event?.short ? tx` (${place.event.short})` : ''}`, total, fromStock: stockSaving(parts) || undefined, place,
       steps: [
         ...goSteps(place),
         { text: tx`Открой его магазин (ПКМ) и купи «${name}»${o.count > 1 ? tx` (${o.count} шт. за раз)` : ''} за ${costLine(o.cost, items)}.`, items: parts },
@@ -652,7 +658,8 @@ export function buildObtainGuide(id, ctx) {
 
   // самый дешёвый способ из тех, где есть цена
   // с учётом того, что уже есть у игрока: докупить меньше — выгоднее
-  const priced = methods.filter(m => m.total != null && m.total > 0 && m.kind !== 'trade');
+  // NPC ивента, которого сейчас нет, — не «выгоднее всего»: купить у него сейчас нельзя
+  const priced = methods.filter(m => m.total != null && m.total > 0 && m.kind !== 'trade' && m.place?.event?.active !== false);
   const left = m => m.total - (m.fromStock || 0);
   const cheapest = priced.sort((a, b) => left(a) - left(b))[0] || null;
   if (cheapest) cheapest.best = true;

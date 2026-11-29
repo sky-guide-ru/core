@@ -420,5 +420,9 @@
  "Вещи можно примерить в Заработке": "Try items in Money",
  "В окне способа в [Заработке](money) появилась вкладка «Подобрать вещи»: бур, камни, Reforge, питомец, HotM.": "The method window in [Money](money) has a new \"Try items\" tab: drill, gems, Reforge, pet, HotM.",
  "Сразу видно доход с новым набором, разницу с нынешним, цену покупок и окупаемость.": "Income with the new set, the difference from the current one, purchase cost and payback are shown at once.",
- "Кнопка «Собрать лучшее» сама соберёт самый доходный набор, пока это гемы, фарм и слееры.": "\"Best set\" builds the most profitable set automatically; gems, farming and slayers for now."
+ "Кнопка «Собрать лучшее» сама соберёт самый доходный набор, пока это гемы, фарм и слееры.": "\"Best set\" builds the most profitable set automatically; gems, farming and slayers for now.",
+ "Видно, когда стоят ивентовые NPC": "See when event NPCs are around",
+ "В «Как получить» у ивентового NPC первым шагом сказано, когда он стоит: Lukas the Aquarist — только в Year of the Seal.": "In “How to get”, an event NPC's first step says when it stands: Lukas the Aquarist only during the Year of the Seal.",
+ "Для Year of the Seal, Pig и Witch видно, через сколько дней начнётся ивент.": "For the Year of the Seal, Pig and Witch, the days until the event starts are shown.",
+ "Исправлены координаты NPC, перенесённых при перестройке Hub: Ludleth, Curator, Baker, Fisherman Gerald и другие.": "Fixed coordinates of NPCs moved in the Hub rebuild: Ludleth, Curator, Baker, Fisherman Gerald and others."
 }

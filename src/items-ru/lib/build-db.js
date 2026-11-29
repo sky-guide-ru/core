@@ -10,6 +10,7 @@ import { wikiDropAmount } from '../../analysis/obtain.js';
 import { stripColor, normalizeGlyphs, translateLore, translateLoreLine } from './lore.js';
 import { TYPE_GENDER, agreeAdj, RARITY_WORDS_RU } from './glossary.js';
 import { tx } from '../../../i18n/msg.js';
+import { NPC_COORDS } from '../../lib/npc-fixes.js';
 export { agreeAdj };
 
 /**
@@ -53,14 +54,14 @@ function normalize(j) {
       id: j.internalname, rawName: j.displayname || j.internalname, mcId: j.itemid || '', damage: j.damage || 0,
       nbt: j.nbttag || '', lore: j.lore || [], recipe: j.recipe || null, recipes: j.recipes || [], info: j.info || [],
       infoType: j.infoType || '', crafttext: j.crafttext || '', vanilla: !!j.vanilla, island: j.island || null,
-      coords: j.x != null ? [j.x, j.y, j.z] : null, slayerReq: j.slayer_req || null,
+      coords: NPC_COORDS[j.internalname] || (j.x != null ? [j.x, j.y, j.z] : null), slayerReq: j.slayer_req || null,
     };
   }
   return {
     id: j.id, rawName: j.rawName || j.name || j.id, mcId: j.mcId || '', damage: j.damage || 0, nbt: j.rawNbt || '',
     lore: j.lore || [], recipe: j.recipe || null, recipes: j.recipes || [], info: j.info || [], infoType: j.infoType || '',
     crafttext: j.crafttext || '', vanilla: !!j.vanilla, island: j.island || null,
-    coords: j.x != null ? [j.x, j.y, j.z] : null, slayerReq: j.slayer_req || j.slayerReq || null,
+    coords: NPC_COORDS[j.id] || (j.x != null ? [j.x, j.y, j.z] : null), slayerReq: j.slayer_req || j.slayerReq || null,
   };
 }
 

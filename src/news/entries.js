@@ -14,6 +14,17 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-event-npc',
+    date: '2026-11-29',
+    kind: 'fix',
+    title: 'Видно, когда стоят ивентовые NPC',
+    items: [
+      'В «Как получить» у ивентового NPC первым шагом сказано, когда он стоит: Lukas the Aquarist — только в Year of the Seal.',
+      'Для Year of the Seal, Pig и Witch видно, через сколько дней начнётся ивент.',
+      'Исправлены координаты NPC, перенесённых при перестройке Hub: Ludleth, Curator, Baker, Fisherman Gerald и другие.',
+    ],
+  },
+  {
     id: '2026-11-29-loadout',
     date: '2026-11-29',
     kind: 'new',
