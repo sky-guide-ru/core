@@ -5,6 +5,7 @@ import { openZip } from './lib/zip-lazy.js';
 import { config } from './config.js';
 import { stripColor } from './nbt.js';
 import { englishName } from './names.js';
+import { fixNpcCoords } from './lib/npc-fixes.js';
 
 const ZIP_URL = 'https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/archive/refs/heads/master.zip';
 const RAW = 'https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/';
@@ -19,6 +20,10 @@ export const neu = {
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY SPECIAL', 'ULTIMATE', 'ADMIN'];
 
 function parseItem(j) {
+  return fixNpcCoords(parseItemRaw(j));
+}
+
+function parseItemRaw(j) {
   const lore = j.lore || [];
   const last = stripColor(lore[lore.length - 1] || '');
   const rarity = RARITIES.slice().reverse().find(r => last.startsWith(r) || last.startsWith('a ' + r)) || null;

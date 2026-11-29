@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.98
+
+- Ивентовые NPC в «Как получить»: `lib/npc-fixes.js` (`NPC_EVENTS`, `npcEvent`, `yearlyStatus`). У NPC, которые стоят не всегда (Year of the Seal/Pig/Witch, Carnival, Bingo, Harvest Feast, The Great Spook, Cult of the Fallen Star, Gregory, Ludleth, Sirius), первый шаг — предупреждение, в заголовке — когда бывает; для «Year of the …» (раз в 12 лет SkyBlock) — идёт ли сейчас и через сколько дней. Новый ивентовый NPC без таблицы — текст «Only appears…» из NEU. NPC ивента, которого сейчас нет, не попадает в «выгоднее всего». `ctx.now` у `buildObtainGuide`.
+- `NPC_COORDS`: 27 NPC, которых NEU держит на старом месте (перестройка Hub 30.01.2026, The Park, Dungeon Hub), — координаты с вики; правятся при загрузке NEU (`neu.js`) и в `items-ru` (`build-db.js`, данные пересобраны точечно).
+- `nearestWarp(island, x, z, constants, { carnival })`: `/warp carnival` только для NPC Carnival.
+
 ## 0.2.97
 
 - «Подобрать вещи» в окне способа заработка: `market/method-loadout.js` (`loadoutSlots`, `loadoutQuote`, `parsePicks`), `methodLoadout(member, ctx, opts, id, picks)` в `market/methods.js` и `analysis/money.js`. Слоты — шаги `methodCandidates` (бывший `candidates` в `method-upgrades.js`) по новому полю `slot`; с `all` — ещё Flawless-камни, все двигатели получше, 3 питомца, 4 шага Magic Find и броня фарма (лестница Melon → Fermento, цена комплекта). Доход набора тем же `def.compute`, «Собрать лучшее» без вещей, которые дохода не прибавляют (скорость упёрлась в тики). У гемов — тики на блок и сколько Mining Speed до следующего.
