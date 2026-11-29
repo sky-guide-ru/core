@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.96
+
+- Добыча гемов, «С улучшениями»: бур получше (Divan's Drill против нынешнего по базовым статам NEU и числу слотов), Reforge бура и брони (лучший по Mining Speed/Fortune/Pristine из `reforgestones` и кузнеца против нынешнего, броня одним шагом) и питомец (статы `petnums` на Legendary 100 против нынешнего, без перков). `gemMiningStats` отдаёт `petType` и `petStats`.
+- Фарм культур: Elephant в «С улучшениями», если Farming Fortune посчитан по профилю (та же модель, что `farmingPet`).
+- `methodUpgrades` показывает до 8 шагов. `reforgeFits` из `analysis/item-upgrades.js` экспортирован.
+
 ## 0.2.95
 
 - Equipment слееров (`guides/equipment.js`): данжевые вещи (Bone Necklace, Shadow Assassin Cloak, Adaptive Belt, Soulweaver Gloves и Starred) — ступени `alt`: засчитываются, если уже есть, но шагом не советуются. Molten больше не предлагается поверх более сильной вещи. У слееров своя лестница перчаток (без Gauntlet of Contagion), у Manticore Claw дописан Crit Damage.

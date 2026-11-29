@@ -16,5 +16,18 @@
  "Снаряжение → Гемы": "Gear → Gems",
  "{0} в бур": "{0} in the drill",
  "поставить у Jotraeline Greatforge (Dwarven Mines)": "install at Jotraeline Greatforge (Dwarven Mines)",
- "Гайд Mining → Equipment": "Mining guide → Equipment"
+ "Гайд Mining → Equipment": "Mining guide → Equipment",
+ "{0}, слотов для камней +{1}": "{0}, +{1} gemstone slots",
+ "Forge (Dwarven Mines) или Auction House; двигатель и камни переставить": "Forge (Dwarven Mines) or Auction House; move the engine and gems over",
+ "Питомец {0} вместо {1}": "{0} pet instead of {1}",
+ "{0} (Legendary, ур. 100)": "{0} (Legendary, lvl 100)",
+ "Auction House, потом прокачать": "Auction House, then level it up",
+ "Гайд Farming → Equipment": "Farming guide → Equipment",
+ "Reforge {0} на {1}": "{0} reforge on {1}",
+ "Reforge {0} на броню: {1} шт.": "{0} reforge on armor: {1} pcs",
+ "{0} у Reforge Anvil": "{0} at the Reforge Anvil",
+ "у Blacksmith (Hub), случайный бросок": "at the Blacksmith (Hub), random roll",
+ "Питомец Elephant вместо {0}": "Elephant pet instead of {0}",
+ "Питомец Elephant": "Elephant pet",
+ "+{0} Farming Fortune (Legendary, ур. 100)": "+{0} Farming Fortune (Legendary, lvl 100)"
 }

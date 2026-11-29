@@ -104,7 +104,7 @@ const ROLE_RU = { melee: 'ближний бой', archer: 'лучник', mage: 
 const BLACKSMITH_COST = { COMMON: 250, UNCOMMON: 500, RARE: 1000, EPIC: 2500, LEGENDARY: 5000, MYTHIC: 10000, DIVINE: 15000, SPECIAL: 25000, 'VERY SPECIAL': 50000 };
 
 /** Подходит ли реформа к предмету: itemTypes из NEU бывает строкой «SWORD/ROD» или { internalName: [...] } */
-function reforgeFits(r, it, cls) {
+export function reforgeFits(r, it, cls) {
   const t = r.itemTypes;
   if (t && typeof t === 'object') return (t.internalName || []).includes(it.id);
   const T = cls.type;
