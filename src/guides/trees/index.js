@@ -323,7 +323,7 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
   let notoken = [];
   if (free != null) {
     const spare = owned.filter(id => b.extra?.includes(id) || b.optional?.includes(id)).length;
-    notoken = buyNow.slice(fit(buyNow, free + spare).length).filter(id => b.perks.includes(id) && !bridgeOf([id]).length);
+    notoken = buyNow.slice(fit(buyNow, free + spare).length).filter(id => b.perks.includes(id));
   }
   return { steps, powder, notoken };
 }

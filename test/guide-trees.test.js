@@ -235,3 +235,16 @@ test('HotM: «взять» и мостики вместе не больше то
   assert.ok(g.notoken.length > 0 && g.notoken.every(id => g.targets[id].status === 'notoken'));
   assert.notEqual(g.targets.sheer_force.status, 'notoken', 'способность важнее лёгких перков трупов');
 });
+
+test('HotM и HotF на любом уровне: «взять» + мостики не больше свободных токенов во всех сборках', () => {
+  const cnt = b => Object.entries(b.targets).filter(([id, t]) => ['add', 'bridge'].includes(t.status) && !['center_of_the_forest', 'core_of_the_mountain'].includes(id)).length;
+  for (let L = 1; L <= 10; L++) {
+    const core = L >= 5 ? L : 0;
+    const s = hotmTreeSection({ mining: { hotm: { level: L }, nodes: core ? { core_of_the_mountain: core } : {}, tokensSpent: 0, powder: {} } }, {});
+    for (const b of s.builds) assert.ok(cnt(b) <= s.tokens.free, `HotM ${L} ${b.id}: ${cnt(b)} > ${s.tokens.free}`);
+  }
+  [0, 3000, 12000, 37000, 97000, 197000, 347000, 547000].forEach((xp, i) => {
+    const s = hotfTreeSection({ hotfXp: xp, hotfNodes: {}, gather: { tokensForest: 0, whispers: {} } }, {});
+    for (const b of s.builds) assert.ok(cnt(b) <= s.tokens.free, `HotF ${i + 1} ${b.id}: ${cnt(b)} > ${s.tokens.free}`);
+  });
+});
