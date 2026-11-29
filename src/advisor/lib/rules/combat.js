@@ -4,8 +4,10 @@ import { fmtCoins, fmtNum, plural } from '../util.js';
 import { dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';
 import { slayerPlan, VERDICT_RU, secText } from '../../../calc/slayer-ready.js';
-import { QUEST_COST } from '../../../calc/slayer-bosses.js';
+import { QUEST_COST, SLAYER_BOSSES } from '../../../calc/slayer-bosses.js';
+const SLAYER_DPS = Object.fromEntries(Object.entries(SLAYER_BOSSES).map(([k, b]) => [k, b.tiers.map(t => t.dps)]));
 import { kitText } from '../../../calc/kit.js';
+import { timecharmStatus, riftItems } from '../../../rift/index.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
@@ -27,6 +29,43 @@ const SLAYER_WHERE = {
   blaze: 'Crimson Isle → Smoldering Tomb и Stronghold',
   vampire: 'Rift → Stillgore Château',
 };
+// Дорога к Stillgore Château (вики: Barrier Street, Photon Pathway, Stillgore Château)
+const CASTLE_ROUTE = 'Путь: Barrier Street (нужно от 10:00 Rift Time) → паркур Photon Pathway (или 150 000 Motes у Phaser) → поговори с Deer';
+// Таймчармы по порядку до Globulate: он открывает Barrier Street, дорогу к замку и Vampire Slayer
+const CASTLE_CHAIN = ['wyldly_supreme', 'mirrored', 'chicken_n_egg', 'citizen', 'lazy_living', 'slime'];
+
+/** Шаг Vampire Slayer, пока уровень 0: сам квест, если замок открыт, иначе — что сделать в Rift, чтобы до него дойти */
+function vampireStart(ctx, sl, add) {
+  const charms = timecharmStatus(ctx.m.rift || {}, riftItems(ctx.m));
+  const chain = CASTLE_CHAIN.map(t => charms.find(c => c.type === t)).filter(Boolean);
+  const left = chain.filter(c => !c.secured);
+  if (!left.length) {
+    add({
+      id: 'slayer-vampire', cat: 'Slayers', priority: 68, effort: 'часы',
+      title: ru`Начни ${sl.name} (${sl.ru}): сейчас уровень 0`,
+      why: 'Вампир-слеер (Rift) даёт постоянные статы и предметы Rift. Пять уровней качаются за пару вечеров и добавляют SkyBlock XP.',
+      how: [CASTLE_ROUTE, 'Квест у Maddox в Stillgore Château, стоит Motes, а не монеты: 2 000 за T1', 'Нужен Steak Stake, чтобы добить босса'],
+      payoff: 'Статы и SkyBlock XP',
+      items: ['STEAK_STAKE'],
+      link: 'slayers',
+    });
+    return;
+  }
+  const first = left[0];
+  add({
+    id: 'slayer-vampire', cat: 'Rift', priority: 52, effort: 'долго',
+    title: ru`Vampire Slayer: сначала открой Stillgore Château в Rift`,
+    why: ru`Вампиры живут в замке Stillgore, а дорогу к нему открывает Globulate Timecharm. До него ${left.length === 1 ? 'остался 1 таймчарм' : ru`осталось ${left.length} ${plural(left.length, 'таймчарм', 'таймчарма', 'таймчармов')}`}: ${left.map(c => c.name).join(' → ')}.`,
+    how: [
+      first.inBag ? ru`${first.name} уже у тебя: поставь его в Rift Gallery у Elise` : ru`Сейчас: ${first.name} (${first.areaName}). ${first.how}`,
+      'Таймчарм засчитывается, когда стоит в Rift Gallery (телепорт в Wizard Tower Rift)',
+      ru`После Globulate Timecharm: ${CASTLE_ROUTE.replace(/^Путь: /, '')}`,
+    ],
+    payoff: 'Доступ к Vampire Slayer, новые зоны Rift',
+    link: 'rift',
+    guide: { id: 'rift', title: 'Rift' },
+  });
+}
 
 /** Какие предметы из лестниц открывает данный уровень слеера. */
 function unlocksAt(slayer, level) {
@@ -191,18 +230,7 @@ export function slayerRules(ctx, add) {
       continue;
     }
 
-    if (sl.level === 0 && key === 'vampire') {
-      add({
-        id: 'slayer-vampire', cat: 'Slayers', priority: 68, effort: 'часы',
-        title: ru`Начни ${sl.name} (${sl.ru}): сейчас уровень 0`,
-        why: 'Вампир-слеер (Rift) даёт постоянные статы и предметы Rift. Пять уровней качаются за пару вечеров и добавляют SkyBlock XP.',
-        how: ['Rift → Stillgore Château → NPC вампир-слеера', 'Нужен Steak Stake, чтобы добить босса', 'Квест стоит Motes, а не монеты: копи их в Rift'],
-        payoff: 'Статы и SkyBlock XP',
-        items: ['STEAK_STAKE'],
-        link: 'slayers',
-      });
-      continue;
-    }
+    if (sl.level === 0 && key === 'vampire') { vampireStart(ctx, sl, add); continue; }
     if (plan?.prereq && sl.level === 0) continue; // босс ещё закрыт: его откроет шаг предыдущего слеера
 
     // Blaze 2+ без кинжалов: главное — кинжалы
@@ -232,19 +260,30 @@ export function slayerRules(ctx, add) {
       const mult = bossXp[nx.tier - 1] / bossXp[tier - 1];
       const nb = Math.ceil(left / bossXp[nx.tier - 1]);
       const multText = Number.isInteger(mult) ? mult : mult.toFixed(1).replace('.', ',');
-      const failed = Math.max(0, nx.attempts - nx.kills);
+      const fmtMul = x => (x >= 10 ? String(Math.round(x)) : x.toFixed(1).replace('.', ',').replace(/,0$/, ''));
+      const bossesText = ru`~${fmtNum(nb)} ${plural(nb, 'босс', 'босса', 'боссов')}`;
+      // Опыт в час, если побеждать стабильно, и с нынешним шансом победы (с учётом своих попыток)
+      const ifWin = farm?.xpHour && nx.xpHourIfWin ? nx.xpHourIfWin / farm.xpHour : null;
+      const worthNow = farm?.xpHour && nx.xpHour && nx.xpHour > farm.xpHour * 1.1;
       if (!nx.open && nx.needLevel > sl.level) nextNote = ru` T${nx.tier} откроется на ${nx.needLevel} уровне.`;
       else if (nx.verdict === 'hard' || nx.verdict === 'no') {
-        nextNote = ru` T${nx.tier} даёт в ${multText} раза больше опыта (~${fmtNum(nb)} ${plural(nb, 'босс', 'босса', 'боссов')}), но по твоим статам пока ${nx.verdict === 'hard' ? 'тяжело' : 'рано'}${failed ? ru`: ${failed} ${plural(failed, 'попытка', 'попытки', 'попыток')} без победы` : ''}.`;
+        const gain = ifWin && ifWin >= 1.2 ? ru`примерно в ${fmtMul(ifWin)} раза больше опыта в час` : ru`в ${multText} раза больше опыта за босса`;
+        const now = nx.attempts ? ru`сейчас на T${nx.tier} ${nx.kills} ${plural(nx.kills, 'победа', 'победы', 'побед')} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}` : ru`по твоим статам пока ${nx.verdict === 'hard' ? 'тяжело' : 'рано'}`;
+        nextNote = worthNow
+          ? ru` Попробуй T${nx.tier}: ${gain} (${bossesText}), и даже с риском проиграть выходит быстрее.`
+          : ifWin != null && ifWin < 1
+            ? ru` T${nx.tier} даёт в ${multText} раза больше опыта за босса, но бой пока слишком долгий: по опыту в час T${tier} выгоднее.`
+            : ru` T${nx.tier} выгоднее, как только будешь побеждать стабильно: ${gain} (${bossesText}), но ${now}.`;
         const r = nx.ratio;
-        if (r) {
-          const lack = [r.ttk > 3 ? ru`урон (бой примерно в ${Math.round(r.ttk)} раз дольше, чем на T${r.vs})` : null, r.survive < 0.5 ? ru`живучесть (продержишься примерно в ${Math.round(1 / Math.max(r.survive, 0.01))} раз меньше)` : null].filter(Boolean);
+        if (r && nx.lack) {
+          const lack = [nx.lack.includes('damage') ? ru`урон (бой примерно в ${Math.round(r.ttk)} раз дольше, чем на T${r.vs})` : null, nx.lack.includes('survive') ? ru`живучесть (без лечения продержишься около ${secText(nx.best.f.survive)}, у босса ${fmtNum(SLAYER_DPS[key]?.[nx.tier - 1] || 0)} урона в секунду)` : null].filter(Boolean);
           if (lack.length) how.push(ru`Для T${nx.tier} не хватает: ${lack.length > 1 ? ru`${lack[0]} и ${lack[1]}` : lack[0]}`);
         }
         const w = nx.best ? wearLine(nx) : null;
         if (w && w !== wearLine(farm)) how.push(ru`Для T${nx.tier}: ${w.replace(/^Надень/, 'надень')}`);
       }
     }
+    if (key === 'zombie' && (tier === 5 || nx?.tier === 5) && sl.level >= 7) how.push('T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT');
     how.push(doneTiers.length ? ru`Твои победы: ${doneTiers.map(t => tx`T${t}: ${sl.kills[t]}`).join(', ')}` : 'Начни с T1–T2, потом поднимай тир');
     if (aatrox) how.push('Сейчас мэр Aatrox: перк Slayer XP Buff даёт +25% опыта слееров');
     const tierWord = farm && farm.verdict !== 'proven' && farm.tier > top ? ru` T${tier} по твоим статам ${VERDICT_RU[farm.verdict]}, а опыта за босса больше.` : '';

@@ -9,6 +9,7 @@ import { kitGemHint } from '../calc/gems.js';
 import { SLAYER_BOSSES } from '../calc/slayer-bosses.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
+import { timecharmStatus, riftItems } from '../rift/index.js';
 
 // Equipment под каждого босса: общий путь один, но акценты разные
 const SLAYER_EQ_NOTE = {
@@ -106,7 +107,9 @@ function daggerSection(m, ctx) {
 
 export const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'];
 // Что нужно пройти, чтобы открыть босса (вики, страница Slayer)
-const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3], vampire: ['wolf', 2] };
+// Vampire Slayer прошлых слееров не требует: его открывает Globulate Timecharm в Rift
+const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3] };
+const globulateSecured = m => timecharmStatus(m.rift || {}, riftItems(m)).some(c => c.type === 'slime' && c.secured);
 // Минимальный уровень этого слеера для тира (известные требования)
 const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 } };
 
@@ -145,11 +148,17 @@ export function build(key, m, ctx) {
   let plan = null;
   if (!vamp) { try { plan = slayerPlan(m, key, typeof ctx.adv?.kit === 'function' ? ctx.adv.kit() : null, bossXp); } catch { plan = null; } }
 
-  if (!unlocked && lvl === 0) {
+  if (vamp && lvl === 0 && top === 0 && !globulateSecured(m)) {
+    const charms = timecharmStatus(m.rift || {}, riftItems(m));
+    const order = ['wyldly_supreme', 'mirrored', 'chicken_n_egg', 'citizen', 'lazy_living', 'slime'];
+    const left = order.map(t => charms.find(c => c.type === t)).filter(c => c && !c.secured);
+    next.push({ priority: 88, title: 'Сначала открой Stillgore Château в Rift',
+      why: tx`Дорогу к замку открывает Globulate Timecharm. Осталось: ${left.map(c => c.name).join(' → ')}. Следующий — ${left[0].name} (${left[0].areaName}): ${left[0].how} Потом Barrier Street (от 10:00 Rift Time), паркур Photon Pathway и разговор с Deer.` });
+  } else if (!unlocked && lvl === 0) {
     const [o, t] = PREREQ[key];
     next.push({ priority: 85, title: tx`Сначала открой босса: пройди ${SLAYER_INFO[o].title} T${t}`, why: info.unlock });
   } else if (lvl === 0 && top === 0) {
-    next.push({ priority: 88, title: tx`Начни ${info.title}: квест T1 у ${vamp ? 'NPC в Stillgore Château' : 'Maddox the Slayer (Hub или Maddox Batphone)'}`,
+    next.push({ priority: 88, title: tx`Начни ${info.title}: квест T1 у ${vamp ? 'Maddox в Stillgore Château' : 'Maddox the Slayer (Hub или Maddox Batphone)'}`,
       why: tx`Квест стоит ${num(costs[0])} ${cur}, первый уровень — ${num(left)} опыта (${Math.ceil(left / bossXp[0])} ${plural(Math.ceil(left / bossXp[0]), 'босс', 'босса', 'боссов')} T1). Где: ${info.where}.${nextUnlocks.length ? tx` Уровень 1 откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''}` });
   }
   if (left > 0 && (unlocked || lvl > 0) && !(lvl === 0 && top === 0)) {
@@ -158,14 +167,13 @@ export function build(key, m, ctx) {
   }
   const nx = plan?.tiers?.[tryNext - 1];
   if (tryNext && nx && (nx.verdict === 'hard' || nx.verdict === 'no')) {
-    const r = nx.ratio;
     next.push({ priority: 45, title: tx`T${tryNext} по твоим статам: ${VERDICT_RU[nx.verdict]}`,
-      why: r ? tx`Бой примерно в ${Math.max(1, Math.round(r.ttk))} раз дольше, чем на T${r.vs}, а продержишься в ${Math.max(1, Math.round(1 / Math.max(r.survive, 0.01)))} раз меньше. Подтяни урон и живучесть: таблица «Что надеть» ниже.` : 'Подтяни урон и живучесть: таблица «Что надеть» ниже.' });
+      why: tx`${nx.attempts ? tx`Побед ${nx.kills} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}. ` : ''}${nx.lack ? tx`Для T${tryNext} ${nx.lack.map(l => LACK_RU[l]).join('; ')}.` : 'Подтяни урон и живучесть.'} Что надеть — в таблице ниже.` });
   } else if (tryNext && nx?.verdict !== 'no-weapon') {
     const mult = bossXp[tryNext - 1] / bossXp[farm - 1];
     const mech = info.tiers[tryNext - 1]?.mech;
     next.push({ priority: 70, title: tx`Пробуй T${tryNext}: в ${Number.isInteger(mult) ? mult : mult.toFixed(1).replace('.', ',')} раза больше опыта за босса`,
-      why: tx`Ты проходишь T${top} (${num(kills(sl)[top] || 0)} ${plural(kills(sl)[top] || 0, 'победа', 'победы', 'побед')}).${(sl.attempts?.[tryNext] || 0) > 0 ? tx` На T${tryNext} уже ${sl.attempts[tryNext]} ${plural(sl.attempts[tryNext], 'попытка', 'попытки', 'попыток')} без победы: сначала подтяни урон и защиту.` : ''}${mech && !/^(Сильнее|Высший|Первый)/.test(mech) ? tx` На T${tryNext}: ${mech}.` : ''}` });
+      why: tx`Ты проходишь T${top} (${num(kills(sl)[top] || 0)} ${plural(kills(sl)[top] || 0, 'победа', 'победы', 'побед')}).${(sl.attempts?.[tryNext] || 0) > (kills(sl)[tryNext] || 0) ? tx` На T${tryNext} пока ${kills(sl)[tryNext] || 0} ${plural(kills(sl)[tryNext] || 0, 'победа', 'победы', 'побед')} из ${sl.attempts[tryNext]} ${plural(sl.attempts[tryNext], 'попытки', 'попыток', 'попыток')}.` : ''}${mech && !/^(Сильнее|Высший|Первый)/.test(mech) ? tx` На T${tryNext}: ${mech}.` : ''}` });
   }
   for (const [L, ids] of Object.entries(SLAYER_UNLOCKS[key] || {})) {
     if (Number(L) > lvl) continue;

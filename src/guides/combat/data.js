@@ -101,7 +101,7 @@ export const SLAYER_INFO = {
   },
   vampire: {
     title: 'Riftstalker Bloodfiend', ru: 'Вампир', icon: 'STEAK_STAKE', where: 'Rift → Stillgore Château',
-    unlock: 'Нужен Sven Packmaster T2 и доступ в Stillgore Château',
+    unlock: 'Прошлые слееры не нужны: дорогу в Stillgore Château открывает Globulate Timecharm в Rift',
     motes: true,
     tiers: [
       { hp: '625', mech: 'Coagulation, Spectral Form, Mania' },

@@ -155,3 +155,36 @@ test('шаги плана ведут в свои гайды', () => {
   assert.equal(guideFor('hotm-powder').id, 'mining');
   assert.equal(guideFor('mp-cheap'), null);
 });
+
+test('Vampire Slayer: без Globulate Timecharm — шаги до Stillgore Château, с ним — сам квест', () => {
+  const vamp = { level: 0, maxLevel: 5, name: 'Riftstalker Bloodfiend', ru: 'Vampire', xp: 0, xpForNext: 20, kills: {} };
+  const closed = { ...member({ slayers: { vampire: vamp } }), rift: { trophies: ['wyldly_supreme', 'mirrored', 'chicken_n_egg', 'citizen'] } };
+  const steps = []; slayerRules(makeCtx(closed, null, null, {}), s => steps.push(s));
+  const s = steps.find(x => x.id === 'slayer-vampire');
+  assert.match(s.title, /Stillgore Château/);
+  assert.match(s.why, /Living Timecharm → Globulate Timecharm/);
+  assert.match(s.how[0], /Living Timecharm/);
+  assert.equal(s.guide.id, 'rift');
+  const open = { ...closed, rift: { trophies: [...closed.rift.trophies, 'lazy_living', 'slime'] } };
+  const steps2 = []; slayerRules(makeCtx(open, null, null, {}), s2 => steps2.push(s2));
+  const s2 = steps2.find(x => x.id === 'slayer-vampire');
+  assert.match(s2.title, /Начни Riftstalker Bloodfiend/);
+  assert.ok(s2.how.some(h => /Barrier Street/.test(h)));
+});
+
+test('Revenant 7: T5 по опыту в час, свои попытки уточняют шанс победы', () => {
+  const zombie = (k5, a5) => ({ level: 7, maxLevel: 9, name: 'Revenant Horror', ru: 'Zombie', xp: 100843, xpForNext: 400000, kills: { 3: 62, 4: 189, 5: k5 }, attempts: { 4: 191, 5: a5 } });
+  const run = z => { const m = member({ slayers: { zombie: z } }); const steps = []; slayerRules(makeCtx(m, null, null, {}), s => steps.push(s)); return { m, step: steps.find(s => s.id === 'slayer-zombie') }; };
+  // Ни одной победы из 6: T4, но T5 назван выгоднее при стабильных победах, без «6 попыток без победы»
+  const lost = run(zombie(0, 6));
+  assert.match(lost.step.title, /T4$/);
+  assert.match(lost.step.why, /T5 .*(выгоднее|опыта)/);
+  assert.match(lost.step.why, /0 побед из 6 попыток/);
+  assert.doesNotMatch(lost.step.why, /без победы/);
+  assert.ok(lost.step.how.some(h => /Atoned Horror/.test(h)));
+  // 4 победы из 5 — уже фармит T5
+  const won = run(zombie(4, 5));
+  assert.match(won.step.title, /T5$/);
+  const p = slayerPlan(won.m, 'zombie', buildKit(won.m, {}), [5, 25, 100, 500, 1500]);
+  assert.ok(p.tiers[4].xpHour > p.tiers[3].xpHour * 0.9, 'T5 по опыту в час не хуже T4');
+});

@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-slayer-tiers',
+    date: '2026-11-29',
+    kind: 'fix',
+    title: 'Точнее советы по слеерам',
+    items: [
+      'Revenant Horror и другие слееры в [плане](roadmap): тир для фарма выбирается по опыту в час и шансу победы.',
+      'Vampire Slayer советуется после Globulate Timecharm, а до него план ведёт к Stillgore Château по таймчармам Rift.',
+    ],
+  },
+  {
     id: '2026-11-29-hero-bg',
     date: '2026-11-29',
     kind: 'new',

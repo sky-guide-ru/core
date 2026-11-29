@@ -19,7 +19,7 @@ export const AREAS = [
     about: 'Живой металл: Self-Recursive Pickaxe, броня Living Metal, внизу Living Stillness с Frozilles.' },
   { id: 'colosseum', name: 'Colosseum', ru: 'Колизей', boundary: 'colosseum', gate: 'Нужен Living Timecharm.',
     about: 'Групповой босс Bacte (из него Globulate Timecharm) и Mole с душой «Full Circle».' },
-  { id: 'stillgore_chateau', name: 'Stillgore Château', ru: 'Замок Stillgore', boundary: 'stillgore_chateau', gate: 'Через Barrier Street и Photon Pathway, дальше к Deer с Flying Boat (лодка Reed).',
+  { id: 'stillgore_chateau', name: 'Stillgore Château', ru: 'Замок Stillgore', boundary: 'stillgore_chateau', gate: 'Нужен Globulate Timecharm: Barrier Street (от 10:00 Rift Time), паркур Photon Pathway (или 150 000 Motes у Phaser) и разговор с Deer.',
     about: 'Вампиры, Maddox и Vampire Slayer, Healing Melon. Монстры здесь бьют по ❤ здоровью, а не по времени.' },
   { id: 'mountaintop', name: 'Mountaintop', ru: 'Горная вершина', boundary: 'mountaintop', gate: 'Подъём съедает много Rift Time: бери запас минимум минут на 10, на Walk of Fame — около 40.',
     about: 'Самая поздняя зона: Eleanor, Ubik, Sun Gecko, коллекция Timite и Celestial Timecharm.' },
