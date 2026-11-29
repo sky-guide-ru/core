@@ -4,7 +4,9 @@ import { equipSection, equipNextStep } from './equipment.js';
 import {
   RODS, ROD_PARTS, ARMOR, armorIds, CREATURES, ZONES, TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS,
   DROPS, FISHING_PETS, COLLECTIONS, trophyTierCounts,
+  ROD_REFORGE, ARMOR_REFORGE, ROD_ENCHANTS, SC_WEAPON, GIANT_ROD,
 } from './fishing-data.js';
+import { PET_ITEMS } from './taming.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -66,6 +68,55 @@ function ownedRod(ctx) {
 function armorOwned(ctx, a) {
   return armorIds(a).filter(id => ctx.has(id)).length;
 }
+
+// Самая сильная удочка из имеющихся (лава важнее воды) и её экземпляр с наибольшим числом чар
+function bestRodItem(ctx) {
+  const rod = [...RODS].sort((a, b) => (b.kind === 'lava') - (a.kind === 'lava') || b.lvl - a.lvl).find(r => ctx.has(r.id));
+  if (!rod) return null;
+  const list = ctx.owned.get(rod.id) || [];
+  const item = [...list].sort((a, b) => Object.keys(b.enchants || {}).length - Object.keys(a.enchants || {}).length)[0] || null;
+  return { rod, item };
+}
+const FISH_PET_ITEMS = PET_ITEMS.filter(i => i.group === 'Fishing');
+const SCC_PET_ITEMS = new Set(['WASHED_UP_SOUVENIR', 'HEPHAESTUS_SOUVENIR']);
+
+/** «Довести сетап»: reforge, чары удочки, предмет питомцу, оружие и редкая удочка — с отметками по профилю. */
+function setupSection(ctx, m, rodBest, armor) {
+  const name = id => ctx.name(id);
+  const yes = t => ({ text: t, tone: 'good' });
+  const no = t => ({ text: t, tone: 'muted' });
+  const unknown = { text: '—', tone: 'muted' };
+  const rodItem = rodBest?.item || null;
+  const rodName = rodBest ? name(rodBest.rod.id) : null;
+  // Броня для лавы: самый сильный сет, где есть хоть 2 части
+  const set = [...armor].reverse().find(a => a.owned >= 2) || null;
+  const pieces = set ? armorIds(set).flatMap(id => (ctx.owned.get(id) || []).slice(0, 1)) : [];
+  const submerged = pieces.filter(p => p.reforge === ARMOR_REFORGE.reforge).length;
+  const pets = (m.pets || []).filter(p => FISHING_PETS.includes(p.type));
+  const petWith = id => pets.find(p => p.heldItem === id);
+  const rows = [
+    [cellItem(name(ROD_REFORGE.stone), ROD_REFORGE.stone), tx`Удочка (reforge ${ROD_REFORGE.name})`, ROD_REFORGE.what, ROD_REFORGE.how,
+      rodItem ? (rodItem.reforge === ROD_REFORGE.reforge ? yes(tx`есть на ${rodName}`) : no(tx`${rodName}: ${rodItem.reforge || 'без reforge'}`)) : unknown],
+    [cellItem(name(ARMOR_REFORGE.stone), ARMOR_REFORGE.stone), tx`Броня (reforge ${ARMOR_REFORGE.name})`, ARMOR_REFORGE.what, ARMOR_REFORGE.how,
+      pieces.length ? { text: tx`${submerged}/${pieces.length} на ${set.name}`, tone: submerged >= 4 ? 'good' : submerged ? 'warn' : 'muted' } : unknown],
+    ...ROD_ENCHANTS.map(e => {
+      const have = Number(rodItem?.enchants?.[e.ench] || 0);
+      return [cellItem(name(e.book), e.book), 'Удочка (зачарование)', e.what, e.how,
+        rodItem ? (have ? { text: tx`${have} из ${e.max}`, tone: have >= e.max ? 'good' : 'warn' } : no('нет')) : unknown];
+    }),
+    ...FISH_PET_ITEMS.map(i => [cellItem(name(i.id), i.id), 'Питомец (предмет)', i.what, i.how,
+      petWith(i.id) ? yes(tx`у ${name(tx`${petWith(i.id).type};4`) || petWith(i.id).type}`) : no('нет')]),
+    [cellItem(name(SC_WEAPON.id), SC_WEAPON.id), tx`Оружие (Fishing ${SC_WEAPON.lvl})`, SC_WEAPON.what, SC_WEAPON.how, ctx.has(SC_WEAPON.id) ? yes('есть') : no('нет')],
+    [cellItem(name(GIANT_ROD.id), GIANT_ROD.id), 'Удочка (редкая)', GIANT_ROD.what, GIANT_ROD.how, ctx.has(GIANT_ROD.id) ? yes('есть') : no('нет')],
+  ];
+  return {
+    kind: 'table', title: 'Довести сетап', news: 'setup',
+    note: tx`Что ставят на удочку, броню и питомца поверх лучших вещей. Отметки — по ${rodName || 'удочке'} и броне из профиля; «—» — инвентарь закрыт в API или вещи нет.`,
+    columns: ['Что', 'Куда', 'Что даёт', 'Где взять', 'У тебя'],
+    rows,
+  };
+}
+const cellItem = (text, item) => ({ text: text || item, item });
 
 // ---------- сам гайд ----------
 export default {
@@ -142,6 +193,20 @@ export default {
     }
     if (spooky?.active) next.push({ title: 'Идёт Spooky Festival — лови Spooky существ', why: 'Phantom Fisher и Grim Reaper ловятся только сейчас; Spooky Bait и Spooky Hook повышают шанс.', priority: 90 });
     if (jerry?.active) next.push({ title: "Открыт Jerry's Workshop — зимняя рыбалка", why: 'Yeti и Reindrake ловятся только в Late Winter. Ice/Frozen Bait работают только там.', priority: 88 });
+    // Довести сетап: reforge удочки, предмет питомцу, оружие против существ
+    const rodBest = bestRodItem(ctx);
+    if (lvl >= 30 && rodBest?.item && rodBest.item.reforge !== ROD_REFORGE.reforge) {
+      next.push({ title: tx`Перекуй ${name(rodBest.rod.id)} на ${ROD_REFORGE.name}`, why: tx`${ROD_REFORGE.what}. ${ROD_REFORGE.how}.`, priority: 40, item: ROD_REFORGE.stone });
+    }
+    const fishPets = (m.pets || []).filter(p => FISHING_PETS.includes(p.type) && (p.level || 0) >= 50);
+    if (lvl >= 30 && fishPets.length && !fishPets.some(p => SCC_PET_ITEMS.has(p.heldItem))) {
+      const pet = fishPets.find(p => p.active) || fishPets.sort((a, b) => (b.level || 0) - (a.level || 0))[0];
+      const souv = FISH_PET_ITEMS.find(i => i.id === 'WASHED_UP_SOUVENIR');
+      next.push({ title: tx`Дай питомцу ${name(tx`${pet.type};4`) || pet.type} Washed-up Souvenir`, why: tx`${souv.what}. ${souv.how}.`, priority: 35, item: 'WASHED_UP_SOUVENIR' });
+    }
+    if (lvl >= SC_WEAPON.lvl && !ctx.has(SC_WEAPON.id)) {
+      next.push({ title: 'Возьми Flaming Flay против Sea Creatures', why: tx`Fishing ${lvl} ≥ ${SC_WEAPON.lvl}. ${SC_WEAPON.what[0].toUpperCase()}${SC_WEAPON.what.slice(1)}: ${SC_WEAPON.how}.${price(SC_WEAPON.id) ? tx` Цена сейчас около ${fmtCoins(price(SC_WEAPON.id))}.` : ''}`, priority: 38, item: SC_WEAPON.id });
+    }
     const petStep = petNextStep(ctx, 'fishing', FISHING_PETS.some(t => m.pets?.some(p => p.type === t)) ? 30 : 55);
     if (petStep) next.push(petStep);
     const eqStep = equipNextStep(ctx, 'fishing', 42);
@@ -218,6 +283,7 @@ export default {
 
     sections.push(equipSection(ctx, 'fishing'));
     sections.push(petLadderSection(ctx, 'fishing'));
+    sections.push(setupSection(ctx, m, rodBest, armor));
 
     // Trophy Fish
     sections.push({

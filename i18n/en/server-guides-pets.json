@@ -171,5 +171,12 @@
  "Питомец {0}{1}: {2}": "Pet {0}{1}: {2}",
  "{0}{1}. Где взять: {2}.{3}{4}": "{0}{1}. Where to get: {2}.{3}{4}",
  " Шанс: {0}.": " Chance: {0}.",
- "Как быстро прокачать питомца и какой предмет ему дать →": "How to level a pet fast and which item to give it →"
+ "Как быстро прокачать питомца и какой предмет ему дать →": "How to level a pet fast and which item to give it →",
+ "у тебя HotM {0}: +{1}% Sea Creature Chance на 100 уровне (Dolphin +5%, Megalodon +10%), ещё Double Hook Chance в Crystal Hollows": "you have HotM {0}: +{1}% Sea Creature Chance at level 100 (Dolphin +5%, Megalodon +10%), plus Double Hook Chance in the Crystal Hollows",
+ "+5% Sea Creature Chance, Fishing Speed рядом с другими игроками": "+5% Sea Creature Chance, Fishing Speed near other players",
+ "Fishing Speed и урон": "Fishing Speed and damage",
+ "Fishing Speed, Strength и Defense у воды и лавы (Sea Creature Chance не даёт), сильнее с Magma Lord и Diver": "Fishing Speed, Strength and Defense near water and lava (no Sea Creature Chance), stronger with Magma Lord and Diver",
+ "то же, что Legendary, но сильнее: на 100 уровне +40 Fishing Speed на 30 с после сокровища": "same as Legendary but stronger: at level 100, +40 Fishing Speed for 30 s after a treasure catch",
+ "Legendary → Mythic у Kat: Scuttler Shell + 1 млн": "Legendary → Mythic at Kat: Scuttler Shell + 1M",
+ "Scuttler Shell — 0,33% с Fiery Scuttler": "Scuttler Shell — 0.33% from Fiery Scuttler"
 }

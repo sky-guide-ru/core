@@ -76,8 +76,8 @@ export const PET_ITEMS = [
   { id: 'YELLOW_BANDANA', group: 'Farming', what: '+30 Farming Fortune', how: 'SkyMart на Garden за 300 Copper', fit: 'Farming-питомцу, пока Garden ниже 8 уровня' },
   { id: 'GREEN_BANDANA', group: 'Farming', what: '+4 Farming Fortune за каждый уровень Garden', how: 'награда посетителей Garden', fit: 'Farming-питомцу с Garden 8 и выше: Mooshroom Cow, Elephant, Rose Dragon' },
   { id: 'BROWN_BANDANA', group: 'Farming', what: '+0,2 Bonus Pest Chance за тир бестиария Pests', how: 'Talbot за 50 тыс.', fit: 'питомцам для Pests: Slug, Hedgehog, Mosquito' },
-  { id: 'WASHED_UP_SOUVENIR', group: 'Fishing', what: '+5 Sea Creature Chance', how: 'Stranded Nymph (0,2–0,5%) на Diana; Hephaestus Souvenir — 3 штуки и Hephaestus Anvil, +10', fit: 'рыбалке на существ: Flying Fish, Ammonite, Dolphin' },
-  { id: 'EDIBLE_SEAWEED', group: 'Fishing', what: '+10 Fishing Speed', how: 'Snapping Turtle (0,5%)', fit: 'рыбалке на Trophy Fish и предметы' },
+  { id: 'WASHED_UP_SOUVENIR', group: 'Fishing', what: '+5 Sea Creature Chance', how: 'Stranded Nymph (0,5–1,5%) на Diana; Hephaestus Souvenir — 3 штуки и Hephaestus Anvil, +10', fit: 'рыбалке на существ: Ammonite, Megalodon, Dolphin' },
+  { id: 'EDIBLE_SEAWEED', group: 'Fishing', what: '+10 Fishing Speed', how: 'Snapping Turtle и Blue Ringed Octopus в Hotspot (0,5%)', fit: 'рыбалке на сокровища и Trophy Fish: Hermit Crab, Spinosaurus' },
   { id: 'BURNT_TEXTS', group: 'Fishing', what: '+5 Double Hook Chance, −50 Fishing Speed', how: 'Ragnarock (1%)', fit: 'фарму существ, когда Fishing Speed с запасом' },
   // удача и редкость
   { id: 'PET_ITEM_LUCKY_CLOVER', group: 'Удача', what: '+7 Magic Find', how: 'крафт: 256 Enchanted Emerald и Lucky Clover Core', fit: 'фарму редких дропов, где питомец не даёт статов для боя' },

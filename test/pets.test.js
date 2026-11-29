@@ -47,7 +47,7 @@ test('питомцы: Bingo без эндгейма, события и onlyOwned
   const b = petLadder(ctx([], { mode: 'bingo', market: false }), 'farming');
   assert.ok(b.rows.every(r => r.stage < 3));
   assert.ok(!b.rows.some(r => r.type === 'ELEPHANT'));
-  const all = ['DOLPHIN', 'AMMONITE', 'SQUID', 'HERMIT_CRAB', 'FLYING_FISH', 'PENGUIN'].map(t => pet(t, t === 'FLYING_FISH' ? 'MYTHIC' : 'LEGENDARY'));
+  const all = ['DOLPHIN', 'AMMONITE', 'SQUID', 'HERMIT_CRAB', 'FLYING_FISH', 'PENGUIN'].map(t => pet(t, t === 'FLYING_FISH' || t === 'HERMIT_CRAB' ? 'MYTHIC' : 'LEGENDARY'));
   assert.equal(petNextStep(ctx(all), 'fishing'), null, 'питомцы событий не идут в «Что делать»');
 });
 
@@ -58,4 +58,18 @@ test('питомцы: слееры — только свой босс, Dungeons 
   const d = petLadder(ctx([]), 'dungeons', { cls: 'mage' });
   assert.ok(d.rows.some(r => r.type === 'SHEEP') && d.rows.some(r => r.type === 'SPIRIT'));
   assert.ok(!d.rows.some(r => r.type === 'JELLYFISH' || r.type === 'TIGER'));
+});
+
+test('питомцы: Ammonite — по уровню HotM, Flying Fish его не закрывает', () => {
+  const withHotm = (pets, h) => ({ ...ctx(pets), m: { pets, mining: { hotm: { level: h } } } });
+  const hi = petLadder(withHotm([pet('FLYING_FISH', 'MYTHIC')], 10), 'fishing');
+  const amm = hi.rows.find(r => r.type === 'AMMONITE');
+  assert.equal(amm.stage, 3, 'HotM 10 — эндгейм');
+  assert.ok(!amm.covered && !amm.late, 'Mythic Flying Fish (Fishing Speed) не заменяет Ammonite (Sea Creature Chance)');
+  assert.match(amm.why, /\+15% Sea Creature Chance/);
+  const stages = hi.rows.filter(r => !r.event).map(r => r.stage);
+  assert.deepEqual(stages, [...stages].sort((a, b) => a - b), 'таблица идёт по этапам');
+  assert.equal(petLadder(withHotm([], 2), 'fishing').rows.find(r => r.type === 'AMMONITE').stage, 1);
+  const dol = petLadder(withHotm([pet('AMMONITE', 'LEGENDARY')], 10), 'fishing').rows.find(r => r.type === 'DOLPHIN');
+  assert.ok(dol.covered, 'Ammonite закрывает Dolphin');
 });
