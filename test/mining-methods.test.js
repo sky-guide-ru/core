@@ -235,3 +235,25 @@ test('Гемы: темп по своим вещам (инструмент, бр�
 test('Nucleus: нет выдуманного риска про лаву', () => {
   assert.ok(!METHOD_DETAILS['crystal-nucleus'].risks.some(r => /лав/i.test(r)));
 });
+
+test('Гемы: камни в слотах бура и брони и двигатель бура в «С улучшениями», потолок со всеми шагами', () => {
+  const drill = { id: 'TITANIUM_DRILL_4', name: '§6Fleet Titanium Drill DR-X655', rarity: 'LEGENDARY', lore: ['§7Mining Speed: §a+2,800', '§7Mining Fortune: §a+400', '§7Pristine: §a+6'],
+    gems: { AMBER_0: 'FINE', unlocked_slots: ['AMBER_0', 'JADE_0', 'MINING_0'] }, upgrades: [{ id: 'RUBY_POLISHED_DRILL_ENGINE', kind: 'drill', count: 1 }] };
+  const helmet = { id: 'DIVAN_HELMET', rarity: 'LEGENDARY', lore: ['§7Mining Speed: §a+300', '§7Mining Fortune: §a+100', '§7Pristine: §a+2'], gems: { unlocked_slots: ['AMBER_0', 'JADE_0'] } };
+  const m = member(10, {
+    inv: { inventory: [drill], armor: [helmet], equipment: [], wardrobe: [], talismans: [] },
+    mining: { hotm: { level: 10 }, potm: 7, nodes: { mining_speed: 0, speedy_mineman: 0, professional: 0, mining_fortune: 50, fortunate_mineman: 50, gem_lover: 20, mining_master: 10 }, mineshafts: 3, nucleusRuns: 0 },
+  });
+  const ctx = ctxOf({ constants: { gemstonecosts: { TITANIUM_DRILL_4: { AMBER_0: [], JADE_0: [], MINING_0: [] }, DIVAN_HELMET: { AMBER_0: [], JADE_0: [] } } } });
+  for (const g of ['AMBER', 'JADE', 'TOPAZ']) ctx.bazaar.set(`PERFECT_${g}_GEM`, bz(15 * M, 1e4));
+  ctx.bazaar.set('AMBER_POLISHED_DRILL_ENGINE', bz(60 * M, 1e3));
+  const g = by(moneyMethods(m, ctx, {}), 'gemstones');
+  const ups = g.upgrades || [];
+  const drillGems = ups.find(u => /^Камни в .*Drill/.test(u.title));
+  assert.ok(drillGems && drillGems.gainPerHour > 0 && drillGems.cost > 0, JSON.stringify(ups.map(u => u.title)));
+  assert.match(drillGems.why, /Mining Speed/);
+  assert.ok(ups.some(u => /^Камни в .*Helmet/i.test(u.title)), 'камни в броне');
+  const eng = ups.find(u => /Amber Polished Drill Engine/.test(u.title));
+  assert.ok(eng && /\+250 Mining Speed/.test(eng.why), JSON.stringify(ups.map(u => [u.title, u.why, u.gainPerHour, u.cost])));
+  assert.ok(g.future >= g.coinsPerHour + Math.max(...ups.map(u => u.gainPerHour)));
+});

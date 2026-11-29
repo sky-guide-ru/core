@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.2.94
+
+- Добыча гемов, «С улучшениями»: камни в слотах бура и брони до Perfect (`calc/gems.js` `itemGems`, роль mining: Jade — Fortune, Amber — Speed, Topaz — Pristine) и двигатель бура до Amber-polished (+Mining Speed по вики «Drill Engine»). `gemMiningStats` отдаёт `toolItem` и `armorItems`.
+- `methodUpgrades`: показываем до 6 шагов, «С улучшениями» (потолок) — со всеми шагами с прибавкой, а не только с показанными.
+
 ## 0.2.93
 
 - «Культуры»: в общий Farming Fortune входят аксессуары из Accessory Bag (по строке описания) и лучший питомец для фарма (`farmingPet`: Elephant 1,8 и Mooshroom Cow 1 за уровень). Раньше общий выходил заметно ниже игрового.
