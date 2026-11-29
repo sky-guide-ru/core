@@ -125,6 +125,8 @@ function pieceInfo(p, ctx, pieceGuide, pool) {
     ...(owned ? { have: owned.n > 0, where: owned.where.map(([w]) => w) } : {}),
     price: best?.total ?? market?.total ?? null,
     ...(market ? { market: market.market } : {}),
+    // купить готовым прямо сейчас (Bazaar или BIN-лот; аукцион без лотов не в счёт)
+    buy: market && !market.noLots ? market.total : null,
     how: first ? { kind: first.kind, title: first.title, viaRu: VIA_RU[first.kind] || '', ...(placeOf(first) ? { where: placeOf(first) } : {}) } : null,
     wear: wearReqs(it?.lore, ctx.member, ctx.collections),
     craft: craft ? {
@@ -169,6 +171,27 @@ export function setName(id, items) {
 }
 
 /**
+ * Итог по кускам, которых нет (или по всему сету): сколько всего материалов на крафт и во что обойдётся
+ * скрафтить всё, купить всё готовым и самый дешёвый способ по каждому куску.
+ */
+export function setTotals(pieces) {
+  const mats = new Map();
+  for (const p of pieces) for (const n of p.craft?.inputs || []) {
+    const m = mats.get(n.id) || { id: n.id, name: n.name, count: 0, total: 0, via: n.via, viaRu: n.viaRu, priced: true };
+    m.count += n.count;
+    if (n.total == null) m.priced = false; else m.total += n.total;
+    mats.set(n.id, m);
+  }
+  const sum = key => (pieces.every(p => p[key] != null) ? pieces.reduce((s, p) => s + p[key], 0) : null);
+  const craftAll = pieces.every(p => p.craft?.total != null) ? pieces.reduce((s, p) => s + p.craft.total, 0) : null;
+  return {
+    pieces: pieces.length,
+    materials: [...mats.values()].map(({ priced, ...m }) => ({ ...m, total: priced ? m.total : null })).sort((a, b) => (b.total ?? 0) - (a.total ?? 0)),
+    craft: craftAll, buy: sum('buy'), cheapest: sum('price'),
+  };
+}
+
+/**
  * @param {string} id   любой кусок сета
  * @param {object} ctx  как у buildObtainGuide: items, buy, member?, collections?
  * @param {(id: string) => object} pieceGuide  «Как получить» для одного куска (buildObtainGuide без сета)
@@ -189,7 +212,7 @@ export function buildArmorSet(id, ctx, pieceGuide, idx) {
   const missing = pieces.filter(p => !p.have);
   const left = pool && missing.every(p => p.price != null) ? missing.reduce((s, p) => s + p.price, 0) : null;
   return {
-    name: setName(chest, ctx.items), bonus, pieces, wear,
+    name: setName(chest, ctx.items), bonus, pieces, wear, totals: setTotals(missing.length ? missing : pieces),
     total, ...(pool ? { haveCount: pieces.filter(p => p.have).length, left } : {}),
     upgrades: upgradesOf(list, ctx, idx),
   };
