@@ -121,5 +121,21 @@
  "The Loch Emperor на 20 (Moonglade Marsh, Galatea), Diver’s Armor, Rod of Legends → Rod of the Sea (24). Shark Scale Armor (24) из чешуи Great White Shark. На Spooky Festival: Phantom Fisher (21), Grim Reaper (26).": "The Loch Emperor at 20 (Moonglade Marsh, Galatea), Diver’s Armor, Rod of Legends → Rod of the Sea (24). Shark Scale Armor (24) from Great White Shark scales. During the Spooky Festival: Phantom Fisher (21), Grim Reaper (26).",
  "Thunder ловится после награды Novice Trophy Fisher. Из Thunder Fragment — Thunder Armor (36). Цель — 45 и награда Adept, чтобы открыть Lord Jawbus.": "Thunder can be caught after the Novice Trophy Fisher reward. Thunder Fragment crafts Thunder Armor (36). Aim for 45 and the Adept reward to unlock Lord Jawbus.",
  "Уровни — по вики; «—» — требование пока нигде не описано (новые существа). Убийства — из бестиария профиля.": "Levels are from the wiki; \"—\" means the requirement isn't documented anywhere yet (new creatures). Kills come from your profile's bestiary.",
- "Лава Crimson Isle (с Fishing 36 и 45): Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment и редкий Radioactive Vial. Двойной крючок (Titan Line, Double Hook Chance) удваивает дроп.": "Crimson Isle lava (Fishing 36 and 45): Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment and the rare Radioactive Vial. Double hooks (Titan Line, Double Hook Chance) double the drops."
+ "Лава Crimson Isle (с Fishing 36 и 45): Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment и редкий Radioactive Vial. Двойной крючок (Titan Line, Double Hook Chance) удваивает дроп.": "Crimson Isle lava (Fishing 36 and 45): Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment and the rare Radioactive Vial. Double hooks (Titan Line, Double Hook Chance) double the drops.",
+ "Удочка (reforge {0})": "Rod (reforge {0})",
+ "есть на {0}": "on {0}",
+ "без reforge": "no reforge",
+ "Броня (reforge {0})": "Armor (reforge {0})",
+ "{0}/{1} на {2}": "{0}/{1} on {2}",
+ "Удочка (зачарование)": "Rod (enchantment)",
+ "Питомец (предмет)": "Pet (item)",
+ "Оружие (Fishing {0})": "Weapon (Fishing {0})",
+ "Удочка (редкая)": "Rod (rare)",
+ "Довести сетап": "Finish the setup",
+ "Что ставят на удочку, броню и питомца поверх лучших вещей. Отметки — по {0} и броне из профиля; «—» — инвентарь закрыт в API или вещи нет.": "What goes on the rod, armor and pet on top of your best gear. Marks are for your {0} and armor from the profile; «—» means the inventory API is off or you don't have the item.",
+ "удочке": "rod",
+ "Куда": "Where",
+ "Перекуй {0} на {1}": "Reforge {0} to {1}",
+ "Дай питомцу {0} Washed-up Souvenir": "Give your {0} a Washed-up Souvenir",
+ "Возьми Flaming Flay против Sea Creatures": "Get a Flaming Flay for Sea Creatures"
 }

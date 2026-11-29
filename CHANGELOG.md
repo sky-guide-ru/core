@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.2.110
+
+- Гайд Fishing: блок «Довести сетап» (`setupSection`) — reforge Pitchin' на удочку и Submerged на броню, чары удочки (Angler, Expertise, Lure, Flash, Luck of the Sea, Charm) с отметками по лучшей удочке из профиля, предметы питомцу (Washed-up/Hephaestus Souvenir, Edible Seaweed, Burnt Texts), Flaming Flay и Giant Fishing Rod. Шаги «Что делать»: перековать удочку на Pitchin', дать рыболовному питомцу Souvenir, Flaming Flay с Fishing 47.
+- Лестница питомцев: `stageBy`/`whyBy` — этап и описание по профилю. Ammonite (Sea Creature Chance 5 + HotM) — эндгейм с HotM 7, Flying Fish (Fishing Speed) его больше не закрывает, Ammonite закрывает Dolphin. Добавлен Mythic Hermit Crab. Шансы Washed-up Souvenir обновлены по вики (0,5–1,5%).
+
 ## 0.2.109
 
 - «Весь сет»: `set.totals` — итог по кускам, которых нет (или по всему сету): материалы на крафт всех кусков (сумма количеств и цен), «скрафтить всё», «купить всё готовым» (`piece.buy`: Bazaar или BIN-лот, без аукциона без лотов) и самый дешёвый способ по каждому куску.

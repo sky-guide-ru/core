@@ -20,8 +20,21 @@ const EVENT = 'Событие';
  * Редкость поднимает Kat (проверено по рецептам katgrade в NEU); kat: false — у Kat не поднять.
  * boss — только для этого слеера; cls — только для этих классов Dungeons.
  * event — нужен только в событие или особом месте (не советуем шагом плана); onlyOwned — строку видно, только если питомец уже есть.
+ * stageBy(ctx) / whyBy(ctx) — этап и «что даёт» по профилю (Ammonite — по уровню HotM).
  * coins — сколько монет просит NPC (для Ironman и др. без рынка вместо цены аукциона).
  */
+const hotmLevel = ctx => Number(ctx?.m?.mining?.hotm?.level || 0);
+// Ammonite: Forge с HotM 4; с HotM 7 его Sea Creature Chance (5 + HotM) обгоняет всех рыболовных питомцев
+function ammoniteStage(ctx) {
+  const h = hotmLevel(ctx);
+  return h >= 7 ? 3 : h >= 4 ? 2 : 1;
+}
+function ammoniteWhy(ctx) {
+  const h = hotmLevel(ctx);
+  if (!h) return null;
+  return tx`у тебя HotM ${h}: +${5 + h}% Sea Creature Chance на 100 уровне (Dolphin +5%, Megalodon +10%), ещё Double Hook Chance в Crystal Hollows`;
+}
+
 export const PET_LADDERS = {
   mining: [
     { type: 'SILVERFISH', tier: 4, stage: 1, use: 'опыт Mining', why: 'Mining Wisdom, скорость и немного Fortune: быстрее качает скилл', how: 'крафт после Cobblestone III (яйцо), редкость у Kat' },
@@ -56,13 +69,15 @@ export const PET_LADDERS = {
     { type: 'JADE_DRAGON', tier: 4, stage: 3, use: 'Foraging Fortune', why: 'сила и скорость топорам, Fortune и Sweep за каждую цифру коллекции Mangrove', coins: 500e6, how: 'яйцо у дракона под Murkwater Depths: 500 млн + Shiniest + Figstone и Mangcore' },
   ],
   fishing: [
-    { type: 'DOLPHIN', tier: 4, stage: 1, use: 'рыбалка', why: 'Sea Creature Chance и Fishing Speed рядом с другими игроками', how: 'бесплатно за выловленных существ: Legendary за 10 000' },
-    { type: 'AMMONITE', tier: 4, stage: 1, use: 'рыбалка', why: 'Sea Creature Chance за уровни HotM, Fishing Speed за уровни Mining и Fishing', how: 'Forge: Helix Fossil + 300 тыс., 3 дня, нужен HotM 4' },
+    { type: 'DOLPHIN', tier: 4, stage: 1, use: 'Sea Creature Chance', why: '+5% Sea Creature Chance, Fishing Speed рядом с другими игроками', how: 'бесплатно за выловленных существ: Legendary за 10 000' },
+    // Sea Creature Chance: 5% на 100 уровне + 1% за уровень HotM (вики «Ammonite Pet»): при HotM 10 это 15%, больше всех рыболовных питомцев
+    { type: 'AMMONITE', tier: 4, stage: 1, stageBy: ammoniteStage, whyBy: ammoniteWhy, use: 'Sea Creature Chance', why: 'Sea Creature Chance за уровни HotM, Fishing Speed за уровни Mining и Fishing', how: 'Forge: Helix Fossil + 300 тыс., 3 дня, нужен HotM 4' },
     { type: 'SQUID', tier: 4, stage: 2, use: 'опыт Fishing', why: 'Fishing Wisdom: быстрее растёт скилл', how: 'редкий улов-сокровище в любой воде', odds: 'Legendary — 0,0017% за улов, проще купить' },
     { type: 'HERMIT_CRAB', tier: 4, stage: 2, use: 'сокровища и Hotspot', why: 'Treasure Chance, Fishing Speed после сокровища, чаще существа Hotspot', how: 'Junker Joel за 32 Rusty Coin, редкость у Kat' },
-    { type: 'FLYING_FISH', tier: 4, stage: 2, use: 'рыбалка', why: 'Fishing Speed, Strength и Defense у воды и лавы, сильнее Magma Lord и Diver', how: 'дроп с The Loch Emperor (Fishing 20)', odds: 'Rare 4%, Epic 2%, Legendary 0,5% за Loch Emperor' },
+    { type: 'FLYING_FISH', tier: 4, stage: 2, use: 'Fishing Speed и урон', why: 'Fishing Speed, Strength и Defense у воды и лавы (Sea Creature Chance не даёт), сильнее с Magma Lord и Diver', how: 'дроп с The Loch Emperor (Fishing 20)', odds: 'Rare 4%, Epic 2%, Legendary 0,5% за Loch Emperor' },
     { type: 'PENGUIN', tier: 4, stage: 2, use: 'Glacite Tunnels', why: 'Fishing Speed в Glacite Tunnels, каждый улов снижает холод', how: 'Forge: Flawless Aquamarine + Webbed Fossil, 7 дней (после сдачи Webbed Fossil Dr. Stone)' },
-    { type: 'FLYING_FISH', tier: 5, stage: 3, use: 'рыбалка', why: 'то же, что Legendary, но сильнее', how: 'Legendary → Mythic у Kat: Radioactive Vial + 1 млн' },
+    { type: 'HERMIT_CRAB', tier: 5, stage: 3, use: 'сокровища и Hotspot', why: 'то же, что Legendary, но сильнее: на 100 уровне +40 Fishing Speed на 30 с после сокровища', how: 'Legendary → Mythic у Kat: Scuttler Shell + 1 млн', odds: 'Scuttler Shell — 0,33% с Fiery Scuttler' },
+    { type: 'FLYING_FISH', tier: 5, stage: 3, use: 'Fishing Speed и урон', why: 'то же, что Legendary, но сильнее', how: 'Legendary → Mythic у Kat: Radioactive Vial + 1 млн' },
     { type: 'MEGALODON', tier: 4, stage: 2, event: true, use: 'Fishing Festival', why: 'статы вдвое и больше акул во время Fishing Festival', how: 'дроп с Great White Shark', odds: '1% за Great White Shark' },
     { type: 'BABY_YETI', tier: 4, stage: 2, event: true, use: 'Jerry\'s Workshop', why: 'боевые и рыболовные статы на Jerry\'s Workshop, Magic Find по зимним существам', how: 'дроп с Yeti (рыбалка на Jerry\'s Workshop)' },
     { type: 'REINDEER', kat: false, tier: 4, stage: 1, event: true, use: 'Jerry\'s Workshop', why: 'Fishing Speed и Treasure Chance на Jerry\'s Workshop, двойной опыт питомца', how: 'Einary в Einary\'s Emporium (Jerry\'s Workshop)' },
@@ -126,12 +141,15 @@ export function petLadder(ctx, key, opts = {}) {
   // Bingo живёт недолго: эндгейм не советуем; onlyOwned показываем только владельцу
   const ladder = (PET_LADDERS[key] || []).filter(r => !(bingo && r.stage === 3) && (!r.onlyOwned || bestPet(ctx, r.type))
     && (!r.boss || r.boss === opts.boss) && (!r.cls || !opts.cls || r.cls.includes(opts.cls)));
-  const rows = ladder.map((r, i) => {
+  const rows = ladder.map((r0, i) => {
+    const r = r0.stageBy || r0.whyBy ? { ...r0, stage: r0.stageBy?.(ctx) ?? r0.stage, why: r0.whyBy?.(ctx) || r0.why } : r0;
     const own = bestPet(ctx, r.type);
     const ownTier = own ? RARITY.indexOf(own.tier) : -1;
     const price = market ? ctx.price(tx`${r.type};${r.tier}`) : 0;
     return { ...r, i, own, ownTier, price, has: ownTier >= r.tier };
   });
+  // Этап мог смениться по профилю (stageBy): держим таблицу по порядку этапов, питомцы событий — в конце
+  if (ladder.some(r => r.stageBy)) rows.sort((a, b) => Number(!!a.event) - Number(!!b.event) || a.stage - b.stage || a.i - b.i);
   // Ступень «закрыта», если для той же цели уже есть питомец ступенью выше (или тот же питомец старшей редкости)
   for (const r of rows) {
     const better = rows.find(o => o !== r && o.has && o.use === r.use && (o.stage > r.stage || (o.type === r.type && o.tier > r.tier)));

@@ -14,6 +14,17 @@
 
 export const NEWS = [
   {
+    id: '2026-11-29-fishing-setup',
+    date: '2026-11-29',
+    kind: 'better',
+    title: 'Fishing: как довести сетап',
+    items: [
+      'Блок [Довести сетап](guides/fishing#setup): reforge Pitchin\' и Submerged, чары удочки, Washed-up Souvenir, Flaming Flay.',
+      'Ammonite в лестнице питомцев стоит по уровню HotM: с HotM 10 он даёт +15% Sea Creature Chance.',
+      'В лестнице появился Mythic Hermit Crab для ловли сокровищ и существ Hotspot.',
+    ],
+  },
+  {
     id: '2026-11-29-armor-set',
     date: '2026-11-29',
     kind: 'new',

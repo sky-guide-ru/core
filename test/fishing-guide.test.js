@@ -93,3 +93,22 @@ test('трофеи: Radiant Fisher и Midas Lure множат броски ал�
   assert.ok(Math.abs(o.exact.gold - (1 - 0.0024) * 0.024) < 1e-9);
   assert.ok(Math.abs(tierOdds(5, { radiant: 10 }).exact.diamond - 0.002 * 1.1 * 1.2) < 1e-9);
 });
+
+test('рыбалка: «Довести сетап» — reforge, чары удочки, предмет питомцу, Flaming Flay', () => {
+  const m = ownercatMember();
+  const inv = { ...(m.inv || {}) };
+  const rod = { id: 'HELLFIRE_ROD', name: 'Hellfire Rod', reforge: 'salty', enchants: { angler: 6, expertise: 10 } };
+  inv.inventory = [...(inv.inventory || []), rod];
+  const me = { ...m, inv, skills: { ...m.skills, fishing: { ...m.skills.fishing, level: 48 } },
+    pets: [{ type: 'AMMONITE', tier: 'LEGENDARY', level: 100, active: true, heldItem: null }] };
+  const g = buildGuide('fishing', me, {}, deps);
+  assert.notEqual(g.status, 'error', g.summary);
+  const s = g.sections.find(x => x.title === 'Довести сетап');
+  assert.ok(s, 'секция есть');
+  const row = book => s.rows.find(r => r[0].item === book);
+  assert.equal(row('PITCHIN_KOI')[4].text, 'Hellfire Rod: salty');
+  assert.equal(row('EXPERTISE;1')[4].text, '10 из 10');
+  assert.equal(row('LURE;6')[4].text, 'нет');
+  assert.ok(row('GIANT_FISHING_ROD') && row('FLAMING_FLAY') && row('WASHED_UP_SOUVENIR'));
+  assert.ok(g.next.some(n => /на Pitchin'/.test(n.title)), 'шаг: перековать удочку');
+});

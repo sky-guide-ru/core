@@ -235,3 +235,23 @@ export const COLLECTIONS = [
   ['PRISMARINE_SHARD', 'Prismarine Shard'], ['PRISMARINE_CRYSTALS', 'Prismarine Crystals'], ['CLAY_BALL', 'Clay'],
   ['WATER_LILY', 'Lily Pad'], ['INK_SACK', 'Ink Sac'], ['SPONGE', 'Sponge'], ['MAGMA_FISH', 'Magmafish'],
 ];
+
+/**
+ * «Довести сетап»: reforge, зачарования удочки, оружие и редкая удочка. Сверено 29.11.2026: вики (страницы камней,
+ * зачарований, Flaming Flay, Giant Fishing Rod) и NEU constants/reforgestones.json (статы reforge на Legendary).
+ * ench — ключ зачарования в предмете (enchants), reforge — модификатор в предмете.
+ */
+export const ROD_REFORGE = { stone: 'PITCHIN_KOI', reforge: 'pitchin', name: "Pitchin'", what: 'Sea Creature Chance и Fishing Speed: на Legendary-удочке +4% и +8', how: 'Pitchin\' Koi: Lava Leech (0,5%)' };
+export const ARMOR_REFORGE = { stone: 'DEEP_SEA_ORB', reforge: 'submerged', name: 'Submerged', what: 'на каждую часть: Sea Creature Chance, Fishing Speed и Crit Chance (Legendary: +0,9%, +4, +10)', how: 'Deep Sea Orb: Grim Reaper на Spooky Festival (4%)' };
+export const ROD_ENCHANTS = [
+  { ench: 'angler', book: 'ANGLER;6', max: 6, what: '+Sea Creature Chance', how: 'I–V — стол зачарований, VI — книга с Bazaar' },
+  { ench: 'expertise', book: 'EXPERTISE;1', max: 10, what: 'Sea Creature Chance и Fishing Wisdom, растёт с убийствами Sea Creatures', how: 'Elizabeth за 4 000 Bits' },
+  { ench: 'lure', book: 'LURE;6', max: 6, what: 'рыба клюёт быстрее', how: 'I–V — стол зачарований, VI — книга с Bazaar' },
+  { ench: 'ultimate_flash', book: 'ULTIMATE_FLASH;5', max: 5, what: 'Ultimate: 1–5% шанс мгновенной поклёвки', how: 'книга с Bazaar, нужен Enchanting 30' },
+  { ench: 'luck_of_the_sea', book: 'LUCK_OF_THE_SEA;6', max: 6, what: 'Treasure Chance: для ловли сокровищ', how: 'I–V — стол зачарований, VI — Junker Joel за 16 Rusty Coin', treasure: true },
+  { ench: 'charm', book: 'CHARM;5', max: 5, what: 'чаще высокие тиры Trophy Fish', how: 'книга, нужен Enchanting 25', trophy: true },
+];
+/** Оружие против Sea Creatures (вики «Flaming Flay»; ×3 урона — из описания предмета в игре). */
+export const SC_WEAPON = { id: 'FLAMING_FLAY', lvl: 47, what: '×3 урона по Sea Creatures, удар по дуге, лечит за каждое задетое существо', how: 'крафт из Soul Whip и материалов с существ воды и лавы' };
+/** Редкая удочка: только с Shen's Auction (топ-10 ставок), +10 Double Hook Chance с 2.09.2025. */
+export const GIANT_ROD = { id: 'GIANT_FISHING_ROD', what: '+10 Double Hook Chance', how: 'только Shen\'s Auction: предмет получают 10 самых высоких ставок' };

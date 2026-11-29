@@ -451,5 +451,9 @@
  "Кинжалы для Inferno Demonlord план не предлагает купить, если по победам видно, что они уже есть.": "The plan no longer offers to buy Inferno Demonlord daggers when your kills show you already have them.",
  "Весь сет брони в карточке": "Full armor set in the item card",
  "Карточка шлема, нагрудника, поножей или ботинок показывает весь сет: что уже есть, цену куска и сумму.": "The card of a helmet, chestplate, leggings or boots shows the whole set: what you have, piece prices and total.",
- "В блоке «Весь сет» — Full Set Bonus, что нужно, чтобы надеть, и крафт каждого куска с ценами.": "The Full set block lists the Full Set Bonus, what you need to wear it, and each piece's craft with prices."
+ "В блоке «Весь сет» — Full Set Bonus, что нужно, чтобы надеть, и крафт каждого куска с ценами.": "The Full set block lists the Full Set Bonus, what you need to wear it, and each piece's craft with prices.",
+ "Fishing: как довести сетап": "Fishing: finishing your setup",
+ "Блок [Довести сетап](guides/fishing#setup): reforge Pitchin' и Submerged, чары удочки, Washed-up Souvenir, Flaming Flay.": "The [Finish the setup](guides/fishing#setup) block: Pitchin' and Submerged reforges, rod enchants, Washed-up Souvenir, Flaming Flay.",
+ "Ammonite в лестнице питомцев стоит по уровню HotM: с HotM 10 он даёт +15% Sea Creature Chance.": "Ammonite's place in the pet ladder depends on your HotM: at HotM 10 it gives +15% Sea Creature Chance.",
+ "В лестнице появился Mythic Hermit Crab для ловли сокровищ и существ Hotspot.": "The ladder now has a Mythic Hermit Crab for treasure and Hotspot sea creatures."
 }
