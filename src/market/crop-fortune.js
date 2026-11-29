@@ -26,6 +26,22 @@ export const TOP_TOOL = {
 };
 export const CROP_UPG_MAX = 9;
 const ANITA_FF = 4, LEVEL_FF = 4, UPG_FF = 5;
+/** Питомцы для фарма: Farming Fortune за уровень (вики, Legendary; ниже редкость — меньше, считаем так же грубо) */
+const PET_FF = { ELEPHANT: 1.8, MOOSHROOM_COW: 1 };
+const PET_NAME = { ELEPHANT: 'Elephant', MOOSHROOM_COW: 'Mooshroom Cow' };
+
+/** Лучший питомец для фарма из профиля: { ff, name } */
+export function farmingPet(member) {
+  let best = { ff: 0, name: null };
+  for (const p of member?.pets || []) {
+    const per = PET_FF[p?.type];
+    if (!per) continue;
+    const lvl = Number(p.level?.level ?? p.level) || 0;
+    const ff = Math.round(per * lvl);
+    if (ff > best.ff) best = { ff, name: PET_NAME[p.type] };
+  }
+  return best;
+}
 
 const ARMOR_SLOT = /\b(HELMET|CHESTPLATE|LEGGINGS|BOOTS)\b/;
 const EQUIP_SLOT = /\b(NECKLACE|CLOAK|BELT|GLOVES|BRACELET)\b/;
@@ -55,16 +71,18 @@ const tierOf = id => { const m = /_(\d)$/.exec(id || ''); return m ? Number(m[1]
 
 /**
  * Общий Farming Fortune по лучшему, что есть у игрока: лучшая часть брони и Equipment на каждый слот (из любого хранилища),
- * Farming ×4 и перк Anita ×4. Питомец и временные бонусы не входят.
+ * аксессуары из Accessory Bag, лучший питомец для фарма, Farming ×4 и перк Anita ×4. Бонусы сетов и временные бонусы не входят.
  * @returns {{ total: number, armor: number, equipment: number, level: number, anita: number, armorName: string|null }}
  */
 export function generalFarmingFortune(member, typeOf = itemType) {
   const items = allStoredItems(member?.inv || {}).filter(it => !it.pet);
-  const best = {};
+  const best = {}, acc = {};
   let armorName = null, armorBest = 0;
   for (const it of items) {
     const ff = loreFarmingFortune(it);
     if (!ff) continue;
+    // аксессуары в Accessory Bag работают все сразу (одинаковые — один раз)
+    if (it.where === 'Accessory Bag') { acc[it.id] = Math.max(acc[it.id] || 0, ff); continue; }
     const type = String(typeOf(it) || '');
     const slot = (ARMOR_SLOT.exec(type) || EQUIP_SLOT.exec(type) || [])[1];
     if (!slot) continue;
@@ -76,7 +94,9 @@ export function generalFarmingFortune(member, typeOf = itemType) {
   const level = Number(member?.skills?.farming?.level || 0) * LEVEL_FF;
   const anitaLvl = Number(member?.jacob?.perks?.double_drops || 0);
   const anita = anitaLvl * ANITA_FF;
-  return { total: Math.round(armor + equipment + level + anita), armor: Math.round(armor), equipment: Math.round(equipment), level, anita, anitaLvl, armorName };
+  const accessories = Math.round(Object.values(acc).reduce((a, v) => a + v, 0));
+  const pet = farmingPet(member);
+  return { total: Math.round(armor + equipment + accessories + level + anita + pet.ff), pet: pet.ff, petName: pet.name, armor: Math.round(armor), equipment: Math.round(equipment), accessories, level, anita, anitaLvl, armorName };
 }
 
 /**
@@ -148,4 +168,4 @@ export function mk3Fortune(fortunes) {
 }
 
 /** Подпись общего Fortune: из чего он сложен */
-export const generalNote = g => [g.armorName, g.equipment ? 'Equipment' : null, g.level ? ru`Farming ${g.level / LEVEL_FF}` : null, g.anitaLvl ? ru`Anita ${g.anitaLvl}/15` : null].filter(Boolean).join(', ');
+export const generalNote = g => [g.armorName, g.equipment ? 'Equipment' : null, g.accessories ? ru`аксессуары +${g.accessories}` : null, g.petName ? ru`${g.petName} +${g.pet}` : null, g.level ? ru`Farming ${g.level / LEVEL_FF}` : null, g.anitaLvl ? ru`Anita ${g.anitaLvl}/15` : null].filter(Boolean).join(', ');
