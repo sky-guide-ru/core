@@ -407,5 +407,6 @@
  "Заработок: культуры, флипы, Пассивное": "Money: crops, flips, Passive",
  "[Культуры](money/crops) считаются по Fortune каждой культуры: броня, инструмент и Crop Upgrade.": "[Crops](money/crops) use each crop's own Fortune: armor, tool and Crop Upgrade.",
  "Во «Флипах Bazaar» есть готовый набор на 14, 21 или 28 ордеров под свой капитал.": "Bazaar Flips have a ready set for 14, 21 or 28 orders within your capital.",
- "Bank и Bits собраны во вкладке «Пассивное» вместе с ответом, окупается ли Booster Cookie.": "Bank and Bits are combined in the Passive tab, with an answer on whether a Booster Cookie pays off."
+ "Bank и Bits собраны во вкладке «Пассивное» вместе с ответом, окупается ли Booster Cookie.": "Bank and Bits are combined in the Passive tab, with an answer on whether a Booster Cookie pays off.",
+ "У добычи гемов в улучшениях есть камни в слотах бура и брони и двигатель бура, а потолок учитывает все шаги.": "Gemstone mining upgrades now include gems in drill and armor slots and the drill engine, and the ceiling counts every step."
 }

@@ -76,7 +76,7 @@ export function gemMiningStats(m, constants = {}) {
     pristine ? { text: tx`Pristine ${pristine.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}` } : null,
     h.boost ? null : { text: 'без Mining Speed Boost', typical: true },
   ].filter(Boolean);
-  return { speed, fortune, pristine, boost: h.boost, boostSec: h.boostSec, professional: h.professional, nodes: h.nodes, potm: h.potm, hotmLvl: h.hotmLvl, tool: { id: tool.it.id, name: toolName }, armor: armor?.set || null, equip: equip?.label || null, pet: pet?.pet ? pet.label : null, basis };
+  return { speed, fortune, pristine, boost: h.boost, boostSec: h.boostSec, professional: h.professional, nodes: h.nodes, potm: h.potm, hotmLvl: h.hotmLvl, tool: { id: tool.it.id, name: toolName }, toolItem: tool.it, armorItems: armor?.items || [], armor: armor?.set || null, equip: equip?.label || null, pet: pet?.pet ? pet.label : null, basis };
 }
 
 /**
