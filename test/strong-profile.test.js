@@ -48,6 +48,7 @@ test('Kuudra: часть другого сета в том же слоте га�
   const m = ownercatMember();
   m.crimson.barbarianRep = 13000;
   m.crimson.faction = 'barbarians';
+  m.crimson.kuudra = { ...(m.crimson.kuudra || {}), infernal: 1 }; // Infernal пройден — броню можно надеть
   const pieces = SLOTS.slice(1).map(s => ({ id: `FIERY_CRIMSON_${s}`, name: `Fiery Crimson ${s}`, rarity: 'LEGENDARY', stars: 0 }));
   const helm = { id: 'WARDEN_HELMET', name: 'Ancient Warden Helmet', rarity: 'LEGENDARY' };
   m.inv.wardrobe = [...(m.inv.wardrobe || []), helm, ...pieces];

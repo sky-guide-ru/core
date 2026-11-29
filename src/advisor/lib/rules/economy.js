@@ -85,6 +85,13 @@ export const MP_MILESTONES = [500, 750, 1000, 1100, 1200, 1300, 1400, 1500, 1600
 // Уникальные крафты миньонов → слотов миньонов (без слотов из Community Shop)
 export const MINION_SLOTS = [[0, 5], [5, 6], [15, 7], [30, 8], [50, 9], [75, 10], [100, 11], [125, 12], [150, 13], [175, 14], [200, 15], [225, 16], [250, 17], [275, 18], [300, 19], [350, 20], [400, 21], [450, 22], [500, 23], [550, 24], [600, 25], [650, 26]];
 
+// Свободных слотов в сумке API не показывает: напоминаем, где взять ещё, если места нет
+function bagLine(m) {
+  const n = (m.inv?.talismans || []).filter(i => i?.id).length;
+  if (!n) return null;
+  return ru`Аксессуаров в Accessory Bag сейчас: ${n}. Если свободных слотов не хватит, их добавляют Redstone Collection и улучшения сумки у Jacobus`;
+}
+
 export function accessoryRules(ctx, add) {
   const m = ctx.m;
   const acc = ctx.acc;
@@ -118,7 +125,8 @@ export function accessoryRules(ctx, add) {
         id: 'mp-cheap', cat: 'Аксессуары и Magical Power', priority: 88, effort: 'минуты, нужны монеты',
         title: ru`Докупи ${cheap.length} ${plural(cheap.length, 'самый выгодный аксессуар', 'самых выгодных аксессуара', 'самых выгодных аксессуаров')}: +${gain} MP за ~${fmtCoins(cost)}`,
         why: ru`Сейчас ${fmtNum(mp)} MP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Magical Power усиливает все статы через Power в Accessory Bag — это самый дешёвый рост урона на твоём этапе.`,
-        how: cheap.map(line),
+        // Сколько слотов в Accessory Bag, Hypixel API прямо не отдаёт — не обещаем, что место есть
+        how: [...cheap.map(line), bagLine(m)].filter(Boolean),
         items: cheap.map(r => r.id),
         cost: cost || undefined,
         payoff: tx`+${gain} MP`,
@@ -414,15 +422,19 @@ export function moneyRules(ctx, add) {
     for (const f of l.families || []) gearPrefixes.push(tx`${t.prefix || ''}${f}_`);
   }
   const isGear = id => gearIds.has(id) || gearPrefixes.some(p => id.startsWith(p));
+  // Вещи, которыми пользуются по ситуации (оружие, броня, инструменты, Power Orb, аксессуары, Equipment), — тоже не «без дела»:
+  // Summoning Ring нужен в данжах, Power Orb — в бою, топор — для Foraging. Продать советуем только то, чем не пользуются.
+  const USABLE = /SWORD|BOW|WAND|STAFF|DAGGER|DEPLOYABLE|WEAPON|GAUNTLET|PICKAXE|DRILL|HOE|AXE|SHOVEL|ROD|CHISEL|SHEARS|HELMET|CHESTPLATE|LEGGINGS|BOOTS|NECKLACE|CLOAK|BELT|GLOVES|BRACELET|ACCESSORY|HATCESSORY|POWER STONE|ORB|LASSO|NET|VACUUM/;
+  const isUsable = i => USABLE.test(String(i.type || '').toUpperCase()) || /(_ORB|_RING|_TALISMAN|_ARTIFACT|_RELIC)$/.test(i.id || '');
   const sellable = (ctx.gear?.topItems || [])
     // сданное в Museum (одолженное обратно) и Soulbound продать нельзя — не советуем
-    .filter(i => /Backpack|Рюкзак|Ender Chest|Эндер|Vault|Хранилище/.test(i.where || '') && i.value > 5_000_000 && !isGear(i.id || '') && canSellCopy(i))
+    .filter(i => /Backpack|Рюкзак|Ender Chest|Эндер|Vault|Хранилище/.test(i.where || '') && i.value > 5_000_000 && !isGear(i.id || '') && !isUsable(i) && canSellCopy(i))
     .slice(0, 8);
   if (sellable.length) {
     add({
       id: 'money-idle', cat: 'Деньги', priority: 52, effort: 'минуты',
       title: ru`Без дела лежит ~${fmtCoins(sellable.reduce((s, i) => s + i.value, 0))}`,
-      why: 'Эти предметы лежат в рюкзаках и сундуках и не входят в твоё основное снаряжение. Если не пользуешься ими, продай и вложи в шаги выше.',
+      why: 'Эти предметы лежат в рюкзаках и сундуках, и это не снаряжение и не инструменты. Если они не нужны для крафта, их можно продать и вложить в шаги выше.',
       how: sellable.map(i => tx`${i.name} (${i.where}) — ~${fmtCoins(i.value)}`),
       link: 'money',
     });

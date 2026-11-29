@@ -8,6 +8,7 @@ import { QUEST_COST, SLAYER_BOSSES } from '../../../calc/slayer-bosses.js';
 const SLAYER_DPS = Object.fromEntries(Object.entries(SLAYER_BOSSES).map(([k, b]) => [k, b.tiers.map(t => t.dps)]));
 import { kitText } from '../../../calc/kit.js';
 import { timecharmStatus, riftItems } from '../../../rift/index.js';
+import { ownKuudraSet, kuudraSetName } from './kuudra-upgrade.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
@@ -319,6 +320,17 @@ export function crimsonRules(ctx, add) {
     return;
   }
 
+  // Своя броня Kuudra: следующий тир можно надеть только после прохождения Kuudra этого тира.
+  // Пока тир не пройден, шаг улучшения брони не показываем — говорим здесь, что сначала нужно пройти тир
+  const kl = LADDERS.ladders.find(x => x.kind === 'kuudra-armor');
+  const own = kl ? ownKuudraSet(ctx, kl.families) : null;
+  const nextArmor = own && own.tier < KUUDRA_TIERS.length - 1 ? KUUDRA_TIERS[own.tier + 1] : null;
+  const armorWait = nextArmor && !(k[nextArmor.key] > 0)
+    ? (rep >= nextArmor.rep
+      ? ru`Пройди Kuudra ${nextArmor.name}: после этого ${kuudraSetName(own.fam, own.tier)} можно улучшить до ${kuudraSetName(own.fam, own.tier + 1)} и надеть`
+      : ru`Броню ${kuudraSetName(own.fam, own.tier)} улучшать пока рано: ${kuudraSetName(own.fam, own.tier + 1)} надевается после Kuudra ${nextArmor.name}, а для неё нужно ${fmtNum(nextArmor.rep)} репутации`)
+    : null;
+
   add({
     id: 'kuudra', cat: 'Crimson Isle и Kuudra', priority: total < 20 ? 74 : 55, effort: 'часы',
     title: total < 20 ? ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, фарми ${farmTier.name}` : ((k[farmTier.key] || 0) >= 10 ? ru`Kuudra: фарми ${farmTier.name}` : ru`Kuudra: переходи на ${farmTier.name}`),
@@ -327,6 +339,7 @@ export function crimsonRules(ctx, add) {
       'Платный сундук открывается Kuudra Key своего тира (крафт за монеты и материалы; ещё падает с мини-боссов, а за Nether Star его продаёт Emissary) — сверяй его цену с ценой лута',
       ru`Прохождения по тирам: ${KUUDRA_TIERS.map(t => tx`${t.name} ${k[t.key] || 0}`).join(', ')}`,
       nextLocked ? ru`Репутацию проще всего добрать ежедневными квестами фракции (${fmtNum(nextLocked.rep - rep)} до ${nextLocked.name})` : 'Все тиры открыты — фарми максимальный тир, который проходишь стабильно',
+      ...(armorWait && rep >= nextArmor.rep ? [armorWait] : []),
     ],
     items: ['KUUDRA_TEETH', 'ESSENCE_CRIMSON'],
     payoff: 'Регулярный доход и материалы для брони Kuudra',
@@ -335,10 +348,10 @@ export function crimsonRules(ctx, add) {
 
   if (nextLocked && rep < nextLocked.rep) {
     add({
-      id: 'crimson-rep', cat: 'Crimson Isle и Kuudra', priority: 46, effort: 'часы',
+      id: 'crimson-rep', cat: 'Crimson Isle и Kuudra', priority: armorWait && rep < nextArmor.rep ? 60 : 46, effort: 'часы',
       title: ru`Добери репутацию до ${fmtNum(nextLocked.rep)}: откроет Kuudra ${nextLocked.name}`,
       why: ru`Сейчас ${fmtNum(rep)} репутации (${c.faction === 'mages' ? 'Mages' : 'Barbarians'}). Высокие тиры Kuudra дают в разы более дорогой лут.`,
-      how: ['До 5 квестов фракции в день на доске в Community Center своего города', 'Типы квестов: мини-босс, принести предметы, рыбалка, спасение, Dojo, Kuudra'],
+      how: ['До 5 квестов фракции в день на доске в Community Center своего города', 'Типы квестов: мини-босс, принести предметы, рыбалка, спасение, Dojo, Kuudra', ...(armorWait && rep < nextArmor.rep ? [armorWait] : [])],
       link: 'crimson',
     });
   }

@@ -443,5 +443,10 @@
  "Свою картинку видит только сам игрок, остальным показан последний фон с сайта.": "Only the player sees their own picture; others see the last site background.",
  "Точнее советы по слеерам": "More accurate slayer advice",
  "Revenant Horror и другие слееры в [плане](roadmap): тир для фарма выбирается по опыту в час и шансу победы.": "Revenant Horror and other slayers in the [plan](roadmap): the farming tier is picked by XP per hour and win chance.",
- "Vampire Slayer советуется после Globulate Timecharm, а до него план ведёт к Stillgore Château по таймчармам Rift.": "Vampire Slayer is suggested after the Globulate Timecharm; before that the plan leads to Stillgore Château through the Rift timecharms."
+ "Vampire Slayer советуется после Globulate Timecharm, а до него план ведёт к Stillgore Château по таймчармам Rift.": "Vampire Slayer is suggested after the Globulate Timecharm; before that the plan leads to Stillgore Château through the Rift timecharms.",
+ "Советы плана точнее": "More accurate plan advice",
+ "«Без дела лежит» в [плане](roadmap) не предлагает продать Summoning Ring, Power Orb, топоры и другое снаряжение.": "“Lying idle” in the [plan](roadmap) no longer offers to sell the Summoning Ring, Power Orbs, axes and other gear.",
+ "Улучшение брони Kuudra появляется после прохождения тира Kuudra, а до этого план ведёт к репутации.": "The Kuudra armor upgrade shows up once that Kuudra tier is cleared; until then the plan points to reputation.",
+ "Вместо покупок не по карману, вроде Divan's Drill за 2 млрд, план советует ближайший доступный тир.": "Instead of purchases out of reach, like Divan's Drill for 2B, the plan suggests the nearest affordable tier.",
+ "Кинжалы для Inferno Demonlord план не предлагает купить, если по победам видно, что они уже есть.": "The plan no longer offers to buy Inferno Demonlord daggers when your kills show you already have them."
 }
