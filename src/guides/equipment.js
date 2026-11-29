@@ -565,6 +565,7 @@ const SLOT_TAG = {
   wear: { text: 'надеть', tone: 'warn' },
   later: { text: 'позже', tone: 'muted' },
   none: { text: 'не нужен', tone: 'muted' },
+  alt: { text: 'по желанию', tone: 'muted' },
 };
 
 /** Секция гайда (kind 'equip'): 4 слота — что надето, что улучшить, на что сменить и что для этого собрать.
@@ -586,11 +587,15 @@ function equipSectionOne(ctx, key, opts = {}) {
   const P = equipPlan(ctx, key, opts);
   if (!P) return null;
   const slots = P.slots.map(s => {
-    const state = !s.rows.length ? 'none' : !s.next ? 'best' : !s.next.req.ok ? 'later' : s.best ? 'swap' : 'wear';
+    // Слот занят вещью соседнего пути (keepFrom: Backwater/Finwave для Trophy Fish) — показываем её, а замену — «по желанию»
+    const keepLadder = !s.best && P.def.keepFrom ? EQUIP[P.def.keepFrom]?.slots?.[s.key] || [] : [];
+    const keep = [...keepLadder].reverse().map(st => ({ st, inst: itemsOf(ctx, st.id)[0] })).find(x => x.inst) || null;
+    const state = !s.rows.length ? 'none' : !s.next ? 'best' : !s.next.req.ok ? 'later' : s.best || keep ? 'swap' : 'wear';
     const r = s.recipe;
     return {
-      key: s.key, name: s.name, tag: SLOT_TAG[state], state,
-      now: s.best ? { id: s.best.id, name: nm(ctx, s.best.id), worn: s.best.worn, why: s.best.why, where: s.best.inst?.where || null } : null,
+      key: s.key, name: s.name, tag: keep && state === 'swap' ? SLOT_TAG.alt : SLOT_TAG[state], state,
+      now: s.best ? { id: s.best.id, name: nm(ctx, s.best.id), worn: s.best.worn, why: s.best.why, where: s.best.inst?.where || null }
+        : keep ? { id: keep.st.id, name: nm(ctx, keep.st.id), worn: keep.inst.where === 'Надето', why: keep.st.why, where: keep.inst.where || null } : null,
       next: s.next ? {
         id: s.next.id, name: nm(ctx, s.next.id), why: s.next.why, req: s.next.req.text || null, reqOk: s.next.req.ok,
         how: s.how || null, price: P.market ? s.price || null : null, craftCost: P.market ? s.craftCost || null : null,

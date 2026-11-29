@@ -184,7 +184,7 @@ HOWTO.diana = [
 
 /** Секция «Как это делать — пошагово» для гайда (или null). */
 // Гайды, переделанные по «Шаблону гайда v1» (docs/guide-template.md): шаги карточками в ряд
-const HOWTO_CARDS = new Set(['fishing', 'mining']);
+const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy']);
 export function howtoSection(id) {
   const items = HOWTO[id];
   if (!items) return null;

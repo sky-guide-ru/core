@@ -163,3 +163,10 @@ test('equipment: Trophy Fish — не советует Fisherman поверх н
   const s = step({ worn: [it('PRISMARINE_NECKLACE')] });
   assert.doesNotMatch(s.title, /Prismarine/, 'надетое ожерелье не советуем');
 });
+
+test('equipment: Trophy Fish — надетая вещь Fishing видна в слоте, замена Fisherman «по желанию»', () => {
+  const sec = equipSection(ctx({ worn: [it('BACKWATER_NECKLACE')] }), 'trophy');
+  assert.equal(sec.slots[0].now.id, 'BACKWATER_NECKLACE');
+  assert.equal(sec.slots[0].tag.text, 'по желанию');
+  assert.equal(sec.slots[1].now, null);
+});

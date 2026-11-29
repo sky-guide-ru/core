@@ -473,5 +473,11 @@
  "План HotM учитывает запас Powder": "HotM plan counts your Powder",
  "Перки в плане дерева HotM в [гайде Mining](guides/mining) идут шагами по 5–7 штук.": "Perks in the HotM tree plan in the [Mining guide](guides/mining) come in steps of 5–7.",
  "У каждого перка видна цель (до 70, макс 50) и до какого уровня хватает нынешнего Powder.": "Each perk shows its target (to 70, max 50) and how far your current Powder takes it.",
- "Под планом — сколько Powder ещё нужно до целей сборки.": "Below the plan: how much Powder the build still needs."
+ "Под планом — сколько Powder ещё нужно до целей сборки.": "Below the plan: how much Powder the build still needs.",
+ "Гайд Trophy Fish стал карточками": "Trophy Fish guide is now cards",
+ "Сверху в [гайде Trophy Fish](guides/trophy#stats) — виды с алмазом, лавовая удочка, Hunter Armor и Trophy Fish Chance.": "The top of the [Trophy Fish guide](guides/trophy#stats) shows species with diamond, lava rod, Hunter Armor and Trophy Fish Chance.",
+ "Личный план до алмаза — карточками: что ловить, где и сколько часов это займёт.": "Personal plan to diamond as cards: what to catch, where, and how many hours it takes.",
+ "Все 18 видов — карточками с личным шансом и сколько осталось до гарантии золота и алмаза.": "All 18 species as cards with your chance and how many catches remain to guaranteed gold and diamond.",
+ "Hot Bait и Hellfire Rod попадают в план, когда они по карману.": "Hot Bait and Hellfire Rod enter the plan when they are affordable.",
+ "Перков вместе с проходами в плане не больше, чем свободных Token of the Mountain.": "The plan never lists more perks and paths than your free Tokens of the Mountain."
 }
