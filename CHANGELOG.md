@@ -4,6 +4,10 @@
 
 ## Не выпущено
 
+## 0.2.99
+
+- Гайд Hunting: раздел «Как вкачать David's Cloak на максимум» (секция `news: 'david'`). `DAVID_TRACKS` в `guides/hunting-data.js` — 7 веток вех (новые атрибуты, извлечённые осколки, охоты в бою/воде/лесу, ловушки, соль) с порогами и наградами по 30 вехам с официальной вики; `cloakProgress(hunts, stacks)` в `guides/hunting.js` считает взятые вехи, следующую, бонусы сейчас и на максимуме, редкость плаща (Uncommon → Mythic по ветке атрибутов). Совет «Забери David's Cloak», если плаща нет, и ближайшая веха в «Что делать» гайда. Уровень Cloak Improvement (Tortoise Shard).
+
 ## 0.2.98
 
 - Ивентовые NPC в «Как получить»: `lib/npc-fixes.js` (`NPC_EVENTS`, `npcEvent`, `yearlyStatus`). У NPC, которые стоят не всегда (Year of the Seal/Pig/Witch, Carnival, Bingo, Harvest Feast, The Great Spook, Cult of the Fallen Star, Gregory, Ludleth, Sirius), первый шаг — предупреждение, в заголовке — когда бывает; для «Year of the …» (раз в 12 лет SkyBlock) — идёт ли сейчас и через сколько дней. Новый ивентовый NPC без таблицы — текст «Only appears…» из NEU. NPC ивента, которого сейчас нет, не попадает в «выгоднее всего». `ctx.now` у `buildObtainGuide`.

@@ -3,7 +3,7 @@
 // Данные — hunting-data.js (fandom) + база осколков NEU (items-ru): редкость, тип, ID, эффект на русском.
 import { getLoreRu, getLoreEn, listByCategory, shardId } from '../items-ru/index.js';
 import { isEn } from '../../i18n/lang.js';
-import { LEVEL_SHARDS, SYPHON_LEVEL, HUNT_XP, RARITY_RU, CATEGORY_RU, TOOLS, SOURCES, RENAMED, sourceText, PRIORITY, PRIORITY_FOCUS_RU, DAVID_TRACKS } from './hunting-data.js';
+import { LEVEL_SHARDS, SYPHON_LEVEL, HUNT_XP, RARITY_RU, CATEGORY_RU, TOOLS, SOURCES, RENAMED, sourceText, PRIORITY, PRIORITY_FOCUS_RU, DAVID_TRACKS, CLOAK_RARITY } from './hunting-data.js';
 import { fmt, short, plural, cell, hasItem } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -54,6 +54,84 @@ export function catalog() {
 }
 
 const shardOf = name => catalog().byId.get(shardId(key(name)));
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX',
+  'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX'];
+const RARITY_EN = { COMMON: 'Common', UNCOMMON: 'Uncommon', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary', MYTHIC: 'Mythic' };
+
+/** «+2 Sweep, +1 Hunting Wisdom» или «+50 000 опыта Hunting». */
+function rewardText(r) {
+  if (r.xp) return tx`+${fmt(r.xp)} опыта Hunting`;
+  return Object.entries(r).map(([k, v]) => tx`+${v} ${k}`).join(', ');
+}
+
+/** Прогресс по веткам David's Cloak: сколько вех взято, что даст следующая, что плащ даёт уже сейчас. */
+export function cloakProgress(hunts, stacks) {
+  const counts = {
+    menu: [...stacks.values()].filter(n => n > 0).length,
+    stacks: [...stacks.values()].reduce((a, b) => a + (b || 0), 0),
+    combat: hunts.combat || 0, fishing: hunts.fishing || 0, forest: hunts.forest || 0, trap: hunts.trap || 0, salt: hunts.salt || 0,
+  };
+  return DAVID_TRACKS.map(t => {
+    const have = counts[t.key];
+    const done = t.need.filter(n => have >= n).length;
+    const now = {}, max = {};
+    t.need.forEach((_, i) => {
+      for (const [k, v] of Object.entries(t.reward(i))) { max[k] = (max[k] || 0) + v; if (i < done) now[k] = (now[k] || 0) + v; }
+    });
+    return { t, have, done, need: done < 30 ? t.need[done] : null, now, max, nextReward: done < 30 ? t.reward(done) : null };
+  });
+}
+
+function davidCloak(ctx, hunts, stacks, mine) {
+  const rows = cloakProgress(hunts, stacks);
+  const owned = hasItem(ctx, 'DAVIDS_CLOAK');
+  const menu = rows.find(r => r.t.key === 'menu');
+  const rarityIdx = Object.keys(menu.t.rarity).filter(i => menu.done > Number(i)).length;
+  const rarity = RARITY_EN[CLOAK_RARITY[rarityIdx]];
+  const nextRar = Object.entries(menu.t.rarity).find(([i]) => menu.done <= Number(i));
+  const allDone = rows.every(r => r.done >= 30);
+  const tortoise = catalog().byId.get(shardId('TORTOISE'));
+  const tLevel = tortoise ? attrLevel(mine(tortoise.id), tortoise.rarity).level : 0;
+
+  const note = [
+    owned ? tx`Твой плащ сейчас ${rarity}.` : 'Плаща у тебя нет: его дарит David Hunterborough в Fusion House (Tangleburg) после обучения Hunting, потерянный продаёт Rusty.',
+    nextRar ? tx`До ${RARITY_EN[nextRar[1]]} — веха ${ROMAN[Number(nextRar[0])]} ветки «Новые атрибуты» (${fmt(menu.t.need[Number(nextRar[0])])} атрибутов, у тебя ${fmt(menu.have)}).` : 'Плащ уже Mythic.',
+    tx`На максимуме плащ даёт +50 Strength, +50 Health, +50 Foraging Fortune, +100 Sweep, +30 Hunter Fortune и по +5 Hunting и Foraging Wisdom.`,
+    tortoise ? tx`Атрибут Cloak Improvement (Tortoise Shard, Hunting 20) добавляет плащу до +10 True Defense — у тебя ${tLevel}/10.` : '',
+  ].filter(Boolean).join(' ');
+
+  const section = {
+    kind: 'table', title: allDone ? 'David\'s Cloak на максимуме ✓' : 'Как вкачать David\'s Cloak на максимум', news: 'david',
+    note,
+    columns: ['Ветка', 'Что считается', 'Вехи', 'До следующей', 'Следующая даст', 'Сейчас даёт', 'Всего за 30'],
+    rows: rows.map(r => [
+      cell(r.t.ru, { item: r.t.key === 'menu' || r.t.key === 'stacks' ? 'DAVIDS_CLOAK' : undefined }),
+      r.t.what,
+      cell(tx`${r.done}/30`, { tone: r.done >= 30 ? 'good' : r.done ? 'warn' : 'muted' }),
+      r.need == null ? cell('максимум ✓', { tone: 'good' }) : tx`${fmt(r.have)}/${fmt(r.need)}, ещё ${fmt(r.need - r.have)}`,
+      r.nextReward ? rewardText(r.nextReward) + (r.t.rarity?.[r.done] ? tx`, плащ станет ${RARITY_EN[r.t.rarity[r.done]]}` : '') : '—',
+      Object.keys(r.now).length ? rewardText(r.now) : '—',
+      rewardText(r.max),
+    ]),
+  };
+
+  const next = [];
+  if (!owned) {
+    next.push({ priority: 75, title: 'Забери David\'s Cloak у David Hunterborough', why: 'Плащ для слота Cloak дарят бесплатно после обучения Hunting в Tangleburg. Он растёт до Mythic с вехами охоты.', item: 'DAVIDS_CLOAK' });
+  }
+  // Ближайшая веха: меньше всего осталось относительно шага
+  const open = rows.filter(r => r.need != null).map(r => {
+    const prev = r.done ? r.t.need[r.done - 1] : 0;
+    return { r, left: r.need - r.have, part: (r.need - r.have) / Math.max(1, r.need - prev) };
+  }).sort((a, b) => a.part - b.part);
+  if (open.length) {
+    const { r, left } = open[0];
+    next.push({ priority: 48, title: tx`David's Cloak: веха ${ROMAN[r.done]} «${r.t.ru}» — ещё ${fmt(left)}`,
+      why: tx`Даст ${rewardText(r.nextReward)}. ${r.t.how}`, item: 'DAVIDS_CLOAK' });
+  }
+  return { section, next };
+}
 
 function build(m, ctx) {
   const cat = catalog();
@@ -203,12 +281,9 @@ function build(m, ctx) {
     ],
   });
 
-  sections.push({
-    kind: 'table', title: 'Вехи David Hunterborough',
-    note: 'В меню David копятся 30 вех по каждой ветке. Пороги вех Hypixel в API не отдаёт, поэтому показываем только твои счётчики.',
-    columns: ['Ветка', 'У тебя', 'Что даёт'],
-    rows: DAVID_TRACKS.map(t => [t.ru, fmt(hunts[t.key]), t.gives]),
-  });
+  const cloak = davidCloak(ctx, hunts, stacks, mine);
+  sections.push(cloak.section);
+  next.push(...cloak.next);
 
   // Все осколки: откуда каждый — три таблицы по типу
   for (const c of ['FOREST', 'WATER', 'COMBAT']) {

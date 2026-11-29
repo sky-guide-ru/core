@@ -424,5 +424,9 @@
  "Видно, когда стоят ивентовые NPC": "See when event NPCs are around",
  "В «Как получить» у ивентового NPC первым шагом сказано, когда он стоит: Lukas the Aquarist — только в Year of the Seal.": "In “How to get”, an event NPC's first step says when it stands: Lukas the Aquarist only during the Year of the Seal.",
  "Для Year of the Seal, Pig и Witch видно, через сколько дней начнётся ивент.": "For the Year of the Seal, Pig and Witch, the days until the event starts are shown.",
- "Исправлены координаты NPC, перенесённых при перестройке Hub: Ludleth, Curator, Baker, Fisherman Gerald и другие.": "Fixed coordinates of NPCs moved in the Hub rebuild: Ludleth, Curator, Baker, Fisherman Gerald and others."
+ "Исправлены координаты NPC, перенесённых при перестройке Hub: Ludleth, Curator, Baker, Fisherman Gerald и другие.": "Fixed coordinates of NPCs moved in the Hub rebuild: Ludleth, Curator, Baker, Fisherman Gerald and others.",
+ "Как вкачать David's Cloak": "How to max David's Cloak",
+ "Без плаща подсказано, где его забрать: у David Hunterborough в Tangleburg.": "Without the cloak, the guide says where to claim it: David Hunterborough in Tangleburg.",
+ "В гайде [Hunting](guides/hunting#david) видны все 7 видов вех плаща: сколько взято и сколько до следующей.": "The [Hunting](guides/hunting#david) guide shows all 7 kinds of cloak milestones: how many are done and how far to the next.",
+ "У каждой вехи указана награда, а ещё — сколько атрибутов нужно до Epic, Legendary и Mythic.": "Each milestone shows its reward, plus how many attributes you need for Epic, Legendary and Mythic."
 }

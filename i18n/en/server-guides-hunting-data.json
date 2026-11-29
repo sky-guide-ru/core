@@ -217,5 +217,21 @@
  "Kraken + вода": "Kraken + water",
  "ловится рыбалкой с атрибутом Star Bait": "caught by fishing with the Star Bait attribute",
  "Tortoise + вода Epic+": "Tortoise + water Epic+",
- "Power Dragon + любой": "Power Dragon + any"
+ "Power Dragon + любой": "Power Dragon + any",
+ "Новые атрибуты": "New attributes",
+ "сколько разных атрибутов открыто": "how many different attributes are unlocked",
+ "Извлеки хотя бы один осколок каждого нового вида: дешёвые Common-осколки берут на Bazaar, новые виды дают фьюжн.": "Syphon at least one shard of every new kind: cheap Common shards are on the Bazaar, and fusion gives new kinds.",
+ "Извлечённые осколки": "Syphoned shards",
+ "сколько осколков извлечено (Syphon) всего": "total shards syphoned",
+ "Извлекай пойманные осколки в /huntingbox, а не копи их. Каждый осколок идёт в счёт, даже если атрибут уже высокий.": "Syphon caught shards in /huntingbox instead of hoarding them. Every shard counts, even if the attribute is already high.",
+ "осколки боевых мобов (Huntaxe + Black Hole)": "combat creature shards (Huntaxe + Black Hole)",
+ "Huntaxe + Black Hole на боевых мобах Galatea.": "Huntaxe + Black Hole on Galatea combat mobs.",
+ "осколки водных существ (Fishing Net)": "water creature shards (Fishing Net)",
+ "Fishing Net на водных существах.": "Fishing Net on water creatures.",
+ "осколки лесных мобов (Lasso)": "forest mob shards (Lasso)",
+ "Lasso на лесных мобах.": "Lasso on forest mobs.",
+ "осколки, пойманные Huntrap": "shards caught by a Huntrap",
+ "Ставь Huntrap у мест появления боевых мобов: каждая сама ловит осколок, даже когда тебя нет.": "Place Huntraps next to combat mob spawns: each one catches a shard on its own, even while you are away.",
+ "осколки, выпавшие под действием соли": "shards dropped while a salt is active",
+ "Съешь соль (Lushlilac и др.) и бей обычных мобов: изредка выпадает их осколок.": "Eat a salt (Lushlilac and others) and kill regular mobs: sometimes they drop their shard."
 }
