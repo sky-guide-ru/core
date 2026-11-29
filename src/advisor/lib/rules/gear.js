@@ -12,6 +12,7 @@ import { tx } from '../../../../i18n/msg.js';
 const capFirst = s => s[0].toUpperCase() + s.slice(1);
 
 const KUUDRA_REP = [0, 1000, 3000, 7000, 12000];
+const KUUDRA_RUN = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
 const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 // Сеты для сбора ресурсов: их не качают книгами Hot Potato (дают только здоровье и защиту)
 const GATHERING_ARMOR = /^(FERMENTO|HELIANTHUS|SQUASH|CROPIE|MELON|FARM_SUIT|FARM_ARMOR|RANCHERS|PUMPKIN|MINERAL|GLACITE|DIVAN|SORROW|LAPIS_ARMOR|MINER_OUTFIT|ARMOR_OF_YOG|HARDENED_DIAMOND|SPONGE|ANGLER|SHARK_SCALE|DIVER|THUNDER|MAGMA_LORD|BIOHAZARD|SALMON|LUMBERJACK|FIG|ARMOR_OF_THE_RESISTANCE)/;
@@ -133,16 +134,31 @@ export function ladderRules(ctx, add) {
   const bow = ownedBow(ctx);
   for (const l of LADDERS.ladders) {
     if (!relevant(ctx, l)) continue;
-    const { best, tierPrice } = ladderState(ctx, l);
+    const st = ladderState(ctx, l);
+    const { tierPrice } = st;
+    let { best } = st;
+    // Кинжалы Blaze могут быть не видны (закрытый API, лежат у друга), но победы на T2+ без них невозможны —
+    // значит, первая пара есть: не советуем её купить
+    if (l.id === 'blaze-slayer-weapon' && best < 0 && Object.entries(ctx.m.slayers?.blaze?.kills || {}).some(([t, k]) => Number(t) >= 2 && k > 0)) best = 0;
+    // Пары кинжалов ещё нет: её советует шаг Blaze-слеера («Возьми кинжалы…»), второй шаг про то же не нужен
+    if (l.id === 'blaze-slayer-weapon' && best < 0) continue;
     if (best >= l.tiers.length - 1) continue;
-    // Цель — самый высокий тир, требования к которому уже выполнены (нет смысла советить Voidwalker при Enderman 7)
+    // Цель — самый высокий тир, требования к которому уже выполнены (нет смысла советить Voidwalker при Enderman 7),
+    // и который по карману: Divan's Drill за 2 млрд при 7 млн на руках — не следующий шаг, лучше ближайший тир
+    const nw = ctx.gear?.networth?.total || 0;
+    const affordable = i => { const c = tierPrice(l.tiers[i]); return !ctx.market || !c || c <= Math.max((ctx.liquid || 0) * 3, nw * 0.15, 5_000_000); };
     let targetIdx = best + 1;
-    for (let i = l.tiers.length - 1; i > best; i--) if (reqMet(ctx, l.tiers[i].req).ok) { targetIdx = i; break; }
+    for (let i = l.tiers.length - 1; i > best; i--) if (reqMet(ctx, l.tiers[i].req).ok && (i === best + 1 || affordable(i))) { targetIdx = i; break; }
     if (l.kind === 'kuudra-armor') {
-      // Броня Kuudra — под тот тир Kuudra, который открыт репутацией
+      // Броня Kuudra тира N надевается только после прохождения Kuudra этого тира (а тир открывает репутация).
+      // Пока тир не пройден, улучшать броню рано: к нему ведут шаги «Kuudra» и «Добери репутацию»
       const rep = Math.max(ctx.m.crimson?.barbarianRep || 0, ctx.m.crimson?.mageRep || 0);
-      const open = KUUDRA_REP.filter(r => rep >= r).length - 1;
-      targetIdx = Math.max(best + 1, Math.min(open, l.tiers.length - 1));
+      const open = Math.min(KUUDRA_REP.filter(r => rep >= r).length - 1, l.tiers.length - 1);
+      const runs = ctx.m.crimson?.kuudra || {};
+      const done = i => (runs[KUUDRA_RUN[i]] || 0) > 0;
+      targetIdx = -1;
+      for (let i = open; i > best; i--) if (done(i)) { targetIdx = i; break; }
+      if (targetIdx < 0) continue;
     }
     // Своя броня Kuudra: не «купи», а как улучшить именно её (престиж у кузнеца), с ценой и сравнением с покупкой
     const own = l.kind === 'kuudra-armor' ? ownKuudraSet(ctx, l.families) : null;

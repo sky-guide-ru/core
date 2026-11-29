@@ -11,6 +11,7 @@ const constants = { essencecosts: Object.fromEntries(SLOTS.map(s => [`HOT_CRIMSO
 function member(stars) {
   const m = ownercatMember();
   m.crimson.barbarianRep = 3500; // открыт Burning
+  m.crimson.kuudra = { ...(m.crimson.kuudra || {}), burning: 1 }; // и пройден: броню Burning можно надеть
   m.inv.wardrobe = [...(m.inv.wardrobe || []), ...SLOTS.map((s, i) => ({ id: `HOT_CRIMSON_${s}`, name: `Hot Crimson ${s}`, rarity: 'LEGENDARY', stars: stars[i] }))];
   return m;
 }
@@ -27,7 +28,7 @@ test('своя Hot Crimson: шаг «улучши свою» с точной ц�
   assert.ok(s.how[0].includes('3 200 эссенции Crimson, 80 Kuudra Teeth'), s.how[0]);
   assert.ok(s.how.some(l => /престиж/.test(l) && /Blacksmith/.test(l)));
   assert.ok(s.how.some(l => /купить готовый Burning Crimson ~160/.test(l)), s.how.join('\n'));
-  assert.ok(s.how.some(l => /пройти Kuudra Burning/.test(l)), 'требование, чтобы надеть');
+  assert.ok(!s.how.some(l => /пройти Kuudra Burning/.test(l)), 'тир уже пройден — требование не повторяем');
   assert.equal(s.itemNames.KUUDRA_TEETH, 'kuudra_teeth');
 });
 
@@ -37,4 +38,24 @@ test('звёзды до 10 входят в цену; если готовая б�
   assert.match(s.title, /выгоднее купить/);
   const helm = s.how.find(l => l.startsWith('шлем'));
   assert.match(helm, /звёзды 0→10 \(3 055 эссенции, 12 Heavy Pearl\)/);
+});
+
+test('тир Kuudra не пройден: шага улучшения брони нет, в шаге Kuudra сказано, что сначала пройти тир', () => {
+  const m = member([10, 10, 10, 10]);
+  m.crimson.kuudra = { ...m.crimson.kuudra, burning: 0 };
+  const prices = { ESSENCE_CRIMSON: 1000, KUUDRA_TEETH: 50_000 };
+  const steps = buildRoadmap(m, null, null, { price: id => prices[id] || 0, constants, itemName: id => id.toLowerCase() });
+  assert.ok(!steps.find(s => s.id === 'gear-kuudra-armor'), 'улучшать броню рано');
+  const k = steps.find(s => s.id === 'kuudra');
+  assert.ok(k.how.some(l => /Пройди Kuudra Burning/.test(l)), k.how.join('\n'));
+});
+
+test('репутации не хватает: улучшение брони ждёт, шаг репутации объясняет почему', () => {
+  const m = member([10, 10, 10, 10]);
+  m.crimson.barbarianRep = 1500; m.crimson.mageRep = 0; // открыт только Hot
+  m.crimson.kuudra = { ...m.crimson.kuudra, burning: 0 };
+  const steps = buildRoadmap(m, null, null, { price: () => 0, constants, itemName: id => id.toLowerCase() });
+  assert.ok(!steps.find(s => s.id === 'gear-kuudra-armor'));
+  const r = steps.find(s => s.id === 'crimson-rep');
+  assert.ok(r && r.how.some(l => /улучшать пока рано/.test(l)), r?.how.join('\n'));
 });

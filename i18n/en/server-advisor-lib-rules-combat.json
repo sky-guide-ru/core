@@ -150,5 +150,7 @@
  " T{0} даёт в {1} раза больше опыта за босса, но бой пока слишком долгий: по опыту в час T{2} выгоднее.": " T{0} gives {1}x more XP per boss, but the fight is still too long: T{2} gives more XP per hour.",
  " T{0} выгоднее, как только будешь побеждать стабильно: {1} ({2}), но {3}.": " T{0} pays off once you win it reliably: {1} ({2}), but {3}.",
  "живучесть (без лечения продержишься около {0}, у босса {1} урона в секунду)": "survivability (without healing you last about {0}, the boss deals {1} damage per second)",
- "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT": "T5 (Atoned Horror) takes no ability damage: hit it with a melee weapon and step out of the red TNT circles"
+ "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT": "T5 (Atoned Horror) takes no ability damage: hit it with a melee weapon and step out of the red TNT circles",
+ "Пройди Kuudra {0}: после этого {1} можно улучшить до {2} и надеть": "Clear Kuudra {0}: after that you can upgrade {1} to {2} and wear it",
+ "Броню {0} улучшать пока рано: {1} надевается после Kuudra {2}, а для неё нужно {3} репутации": "It's too early to upgrade {0}: {1} can be worn after Kuudra {2}, which needs {3} reputation"
 }
