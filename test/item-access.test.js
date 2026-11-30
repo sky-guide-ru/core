@@ -5,7 +5,7 @@ import { bestMelee } from '../src/calc/power.js';
 import { itemAccess } from '../src/calc/item-access.js';
 import { buildGuide } from '../src/guides/index.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
-import { ladderState, ladderRules } from '../src/advisor/lib/rules/gear.js';
+import { ladderState, upgradeRules, equipmentRules } from '../src/advisor/lib/rules/gear.js';
 import { equipPlan } from '../src/guides/equipment.js';
 import { inLang, translateDeep } from '../i18n/lang.js';
 
@@ -136,4 +136,30 @@ test('wrapped lore, Garden requirements, dungeon classes and alternative require
   m.gameMode = 'island';
   const any = { type: 'ANY_OF', requirements: [{ type: 'PROFILE_TYPE', profile_type: 'ISLAND' }, { type: 'HEART_OF_THE_MOUNTAIN', tier: 5 }] };
   assert.equal(itemAccess({ id: 'X', lore: ['❣ Requires Any of the following:', 'HotM 5 or Stranded'], requirements: [any] }, m).ok, true);
+});
+
+
+test('What to do never recommends upgrading or wearing locked inventory equipment', () => {
+  const m = profile(), requirement = [{ type: 'SKILL', skill: 'COMBAT', level: 30 }];
+  const armor = { id: 'LOCKED_HELMET', name: 'Locked Helmet', requirements: requirement, lore: ['Health: +1000', 'LEGENDARY HELMET'] };
+  m.inv.armor = [armor];
+  let steps = [];
+  upgradeRules(makeCtx(m), step => steps.push(step));
+  assert.equal(steps.length, 0);
+  m.inv.armor = [{ id: 'AVAILABLE_HELMET', name: 'Available Helmet', lore: ['Health: +10', 'COMMON HELMET'] }];
+  m.inv.wardrobeSets = [{ slot: 2, items: ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(slot => ({ id: `POWER_WITHER_${slot}`, name: `Locked ${slot}`, lore: ['Health: +1000', `LEGENDARY DUNGEON ${slot}`] })) }];
+  steps = [];
+  upgradeRules(makeCtx(m), step => steps.push(step));
+  assert.ok(steps[0].how.every(line => !line.includes('Locked')));
+  assert.ok(steps[0].how.some(line => line.includes('Available Helmet')));
+  steps = [];
+  const equipment = { ...armor, id: 'LOCKED_NECKLACE', type: 'NECKLACE', where: 'Wardrobe' };
+  equipmentRules(makeCtx(m, null, { equipment: [equipment] }), step => steps.push(step));
+  assert.ok(!steps.some(step => step.id === 'gear-equipment-wear'));
+  assert.deepEqual(steps.find(step => step.id === 'gear-equipment').items, []);
+  assert.match(steps.find(step => step.id === 'gear-equipment').how[0], /Combat 22/);
+  m.skills.combat.level = 30;
+  steps = [];
+  equipmentRules(makeCtx(m, null, { equipment: [equipment] }), step => steps.push(step));
+  assert.deepEqual(steps.find(step => step.id === 'gear-equipment-wear').items, ['LOCKED_NECKLACE']);
 });

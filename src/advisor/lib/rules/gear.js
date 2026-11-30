@@ -242,11 +242,13 @@ const isDungeonItem = it => /DUNGEON/.test((it.lore?.[it.lore.length - 1] || '')
 export function upgradeRules(ctx, add) {
   const m = ctx.m;
   const main = [];
+  const usable = it => itemAccess(it, m, { items: ctx.opts?.items }).ok;
   // Надетая броня может быть фермерской/шахтёрской — книги Hot Potato ей бесполезны.
   // Для доводки берём боевую броню: надетую, если она боевая, иначе лучший сет для данжей из хранилищ.
-  for (const it of m.inv?.armor || []) if (it?.id && !GATHERING_ARMOR.test(it.id)) main.push(it);
+  for (const it of m.inv?.armor || []) if (it?.id && usable(it) && !GATHERING_ARMOR.test(it.id)) main.push(it);
   // Если надет не сет Wither, а он есть в гардеробе — качать надо его (смешанный сет тоже считается)
-  const dlo = dungeonLoadout(m);
+  const allowedPieces = items => (items || []).map(it => it?.id && usable(it) ? it : null);
+  const dlo = dungeonLoadout({ ...m, inv: { ...m.inv, armor: allowedPieces(m.inv?.armor), wardrobeSets: (m.inv?.wardrobeSets || []).map(set => ({ ...set, items: allowedPieces(set.items) })) } });
   if (dlo && !main.some(it => witherFamily(it.id)) && dlo.wither >= 3) {
     main.length = 0;
     for (const p of dlo.pieces) if (!GATHERING_ARMOR.test(p.item.id)) main.push(p.item);
@@ -257,15 +259,15 @@ export function upgradeRules(ctx, add) {
     if (st.best >= 0) {
       const t = dl.tiers[st.best];
       const set = [t.set, ...(t.altSets || [])].find(x => setPieces(ctx, x) >= 3);
-      for (const slot of SLOTS) { const it = ctx.owned.get(`${set}_${slot}`)?.[0]; if (it) main.push(it); }
+      for (const slot of SLOTS) { const it = ctx.owned.get(`${set}_${slot}`)?.find(usable); if (it) main.push(it); }
     }
   }
   // лучшее оружие: верхний полученный тир лестниц оружия, актуальных для профиля
   for (const l of LADDERS.ladders.filter(x => x.kind === 'weapon' && relevant(ctx, x) && x.cat === 'Dungeons')) {
     const { best } = ladderState(ctx, l);
     if (best < 0) continue;
-    const id = l.tiers[best].ids.find(i => ctx.owned.has(i));
-    const it = ctx.owned.get(id)?.[0];
+    const id = l.tiers[best].ids.find(i => ctx.owned.get(i)?.some(usable));
+    const it = ctx.owned.get(id)?.find(usable);
     if (it) main.push(it);
   }
   if (!main.length) return;
@@ -332,7 +334,7 @@ function ownedEquipBySlot(ctx) {
   const out = new Map();
   const list = ctx.gear?.equipment || [];
   for (const it of list) {
-    if (!it?.id || it.where === 'Экипировка') continue;
+    if (!it?.id || it.where === 'Экипировка' || !itemAccess(it, ctx.m, { items: ctx.opts?.items }).ok) continue;
     const s = slotOfType(String(it.type || ''));
     if (s >= 0 && !out.has(s)) out.set(s, it);
   }
@@ -342,7 +344,7 @@ function ownedEquipBySlot(ctx) {
 export function equipmentRules(ctx, add) {
   if (ctx.m.inv?.apiDisabled) return;
   const eq = ctx.m.inv?.equipment || [];
-  const empty = [0, 1, 2, 3].filter(i => !eq[i]?.id);
+  const empty = [0, 1, 2, 3].filter(i => !eq[i]?.id || !itemAccess(eq[i], ctx.m, { items: ctx.opts?.items }).ok);
   if (!empty.length) return;
   // Пустой слот, а вещь для него уже есть (данжевый набор в Wardrobe и т. п.): надеть, а не покупать Molten
   const owned = ownedEquipBySlot(ctx);
@@ -359,13 +361,15 @@ export function equipmentRules(ctx, add) {
     });
   }
   if (!none.length) return;
-  const ids = none.map(i => MOLTEN[i]);
+  const candidates = none.map(i => MOLTEN[i]);
+  const ids = candidates.filter(id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).ok);
+  const missing = [...new Set(candidates.flatMap(id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).missing.map(r => r.text)))];
   add({
     id: 'gear-equipment', cat: 'Снаряжение', priority: 70, effort: 'минуты, нужны монеты',
     title: ru`Заполни пустые слоты экипировки: ${none.length} из 4`,
     why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.',
     how: [
-      'Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle',
+      ids.length ? 'Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle' : tx`Сначала выполни требования: ${missing.join(', ')}.`,
       'Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров',
     ],
     items: ids,
