@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-11-30-account-marks',
+    date: '2026-11-30',
+    kind: 'better',
+    title: 'Отметки сохраняются у всех',
+    items: [
+      'Fairy Souls и [дела на сегодня](overview#dailies) можно отмечать без входа.',
+      'Вход через Discord сохраняет отметки, избранное и настройки на любом устройстве.',
+    ],
+  },
+  {
     id: '2026-11-30-market-history',
     date: '2026-11-30',
     kind: 'fix',

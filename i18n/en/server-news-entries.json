@@ -485,5 +485,8 @@
  "Catacombs идут по этажам: F1 открывается на уровне 1, F7 — на 24.": "Catacombs go floor by floor: F1 unlocks at level 1, F7 at 24.",
  "Новичкам план сначала советует первую броню и Aspect of the End.": "For new players the plan suggests first armor and an Aspect of the End first.",
  "История цен за месяц доступна": "Monthly price history is available",
- "На [Рынке](market) восстановлена история цен Bazaar за прошедший месяц.": "Bazaar price history for the past month is restored on the [Market](market)."
+ "На [Рынке](market) восстановлена история цен Bazaar за прошедший месяц.": "Bazaar price history for the past month is restored on the [Market](market).",
+ "Отметки сохраняются у всех": "Everyone can save their progress",
+ "Fairy Souls и [дела на сегодня](overview#dailies) можно отмечать без входа.": "Mark Fairy Souls and [daily tasks](overview#dailies) without signing in.",
+ "Вход через Discord сохраняет отметки, избранное и настройки на любом устройстве.": "Sign in with Discord to keep marks, favorites and settings across devices."
 }
