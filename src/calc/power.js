@@ -6,6 +6,7 @@ import { buildUpgrades } from '../lib/acc-upgrades.js';
 
 import { itemType, MELEE, buildKit, bestKit, kitText } from './kit.js';
 import { dungeonLoadout } from '../advisor/lib/loadouts.js';
+import { itemAccess } from './item-access.js';
 import { tx } from '../../i18n/msg.js';
 
 export { itemType };
@@ -22,6 +23,7 @@ export function bestMelee(member, base, combatLevel) {
   const seen = new Set();
   for (const it of pool) {
     if (!it?.id || seen.has(it.uuid || it.id) || !MELEE.has(itemType(it))) continue;
+    if (!itemAccess(it, member).ok) continue;
     seen.add(it.uuid || it.id);
     const s = itemStats(it.lore).world;
     if (!s.damage) continue;
@@ -162,7 +164,7 @@ export function combatKitView(member, neu, combatLevel) {
     const dl = dungeonLoadout(member);
     let dungeonEhp = null;
     if (dl) {
-      const d = statSheet(member, { neu, where: 'dungeon', armor: dl.items, equipment: b.equip?.items || [], pet: b.pet?.pet || null }).total;
+      const d = statSheet(member, { neu, where: 'dungeon', armor: dl.items.filter(it => itemAccess(it, member, { ...neu, where: 'dungeon' }).ok), equipment: (b.equip?.items || []).filter(it => itemAccess(it, member, { ...neu, where: 'dungeon' }).ok), pet: b.pet?.pet || null }).total;
       dungeonEhp = ehp(d.health, d.defense, d.true_defense).normal;
     }
     const round = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 100) / 100]));

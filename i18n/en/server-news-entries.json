@@ -488,5 +488,7 @@
  "На [Рынке](market) восстановлена история цен Bazaar за прошедший месяц.": "Bazaar price history for the past month is restored on the [Market](market).",
  "Отметки сохраняются у всех": "Everyone can save their progress",
  "Fairy Souls и [дела на сегодня](overview#dailies) можно отмечать без входа.": "Mark Fairy Souls and [daily tasks](overview#dailies) without signing in.",
- "Вход через Discord сохраняет отметки, избранное и настройки на любом устройстве.": "Sign in with Discord to keep marks, favorites and settings across devices."
+ "Вход через Discord сохраняет отметки, избранное и настройки на любом устройстве.": "Sign in with Discord to keep marks, favorites and settings across devices.",
+ "Снаряжение для Slayer учитывает требования": "Slayer loadouts respect item requirements",
+ "В [гайдах Slayer](guides/slayer-zombie#wear) исправлен подбор вещей, закрытых уровнем персонажа.": "Fixed [Slayer guides](guides/slayer-zombie#wear) selecting items locked by character level."
 }

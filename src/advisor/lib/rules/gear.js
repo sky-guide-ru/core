@@ -1,4 +1,5 @@
 // Снаряжение: лестницы брони/оружия/инструментов под этап и доводка надетого (рекомб, книги, звёзды).
+import { itemAccess } from '../../../calc/item-access.js';
 import LADDERS from '../../data/ladders.json' with { type: 'json' };
 import { fmtCoins, setPieces, plural } from '../util.js';
 import { planItemUpgrades, classify } from '../../../analysis/item-upgrades.js';
@@ -101,9 +102,23 @@ export function tierLabel(l, i) {
   return { ...t, name: ru`${t.prefix ? KUUDRA_RU[t.prefix].trim() : 'Базовый тир'} (любое: Crimson, Aurora, Terror, Fervor, Hollow)` };
 }
 
+function tierAccess(ctx, ladder, tier) {
+  const declared = reqMet(ctx, tier.req);
+  if (!declared.ok) return declared;
+  const ids = tier.ids || (tier.set ? SLOTS.map(s => `${tier.set}_${s}`) : []);
+  const access = ids.map(id => {
+    const copies = ctx.owned.get(id) || [];
+    const checks = (copies.length ? copies : [{ id }]).map(it => itemAccess(it, ctx.m, { items: ctx.opts?.items }));
+    return checks.find(c => c.ok) || checks[0];
+  });
+  const missing = tier.ids && access.some(c => c.ok) ? [] : access.flatMap(c => c.missing);
+  return missing.length ? { ok: false, text: tx`нужно: ${[...new Set(missing.map(r => r.text))].join(', ')}` } : declared;
+}
+
 /** Индекс лучшего полученного тира (−1 если ничего) и цена тира. */
 export function ladderState(ctx, l) {
   const tierOwned = t => {
+    if (!tierAccess(ctx, l, t).ok) return false;
     if (l.kind === 'kuudra-armor') return l.families.some(f => setPieces(ctx, tx`${t.prefix}${f}`) >= 3);
     // Броня Wither смешивается: Necron + Maxor + Storm… — это один сет с общим бонусом Witherborn
     if (t.set && witherFamily(tx`${t.set}_HELMET`)) return witherOwned(ctx.owned).slotsCovered >= 3 || (dungeonLoadout(ctx.m)?.wither || 0) >= 3;
@@ -155,7 +170,7 @@ export function ladderRules(ctx, add) {
     const nw = ctx.gear?.networth?.total || 0;
     const affordable = i => { const c = tierPrice(l.tiers[i]); return !ctx.market || !c || c <= Math.max((ctx.liquid || 0) * 3, nw * 0.15, 5_000_000); };
     let targetIdx = best + 1;
-    for (let i = l.tiers.length - 1; i > best; i--) if (reqMet(ctx, l.tiers[i].req).ok && (i === best + 1 || affordable(i))) { targetIdx = i; break; }
+    for (let i = l.tiers.length - 1; i > best; i--) if (tierAccess(ctx, l, l.tiers[i]).ok && (i === best + 1 || affordable(i))) { targetIdx = i; break; }
     if (l.kind === 'kuudra-armor') {
       // Броня Kuudra тира N надевается только после прохождения Kuudra этого тира (а тир открывает репутация).
       // Пока тир не пройден, улучшать броню рано: к нему ведут шаги «Kuudra» и «Добери репутацию»
@@ -187,7 +202,7 @@ export function ladderRules(ctx, add) {
       continue;
     }
     const next = tierLabel(l, targetIdx);
-    const req = reqMet(ctx, next.req);
+    const req = tierAccess(ctx, l, next);
     // Своё оружие/броня уже есть, а следующий тир закрыт уровнем слеера, скилла или HotM — покупать его рано.
     // К нему ведёт свой шаг («Revenant Horror 7 → 8 … Откроет: Halberd of the Shredded»), отдельный «Купить» не показываем.
     // Первый тир ветки (best < 0) остаётся целью: с ним понятно, зачем вообще качать слеера.
@@ -206,7 +221,7 @@ export function ladderRules(ctx, add) {
       why: tx`${capFirst(next.note)}.${req.ok ? '' : ru` Сначала ${req.text}.`}${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}`,
       how: [
         // Без рынка: где добыть (по первой части сета — у частей один источник), или у какого NPC купить
-        !ctx.market && items.length ? (() => { const h = ctx.obtain(items[0]); return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${next.name}` : ru`Добыть: ${next.name} — ${h?.text || 'добыть самому'}`; })()
+        !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(items[0]); return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${next.name}` : ru`Добыть: ${next.name} — ${h?.text || 'добыть самому'}`; })()
           : cost ? ru`Купить: ${next.name} — ~${fmtCoins(cost)} на Auction House` : ru`Получить: ${next.name}`,
         ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
         ...(best >= 0 ? [ctx.market ? ru`Старое снаряжение (${tierLabel(l, best).name}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${tierLabel(l, best).name}) можно продать NPC, когда перейдёшь на новое`] : []),

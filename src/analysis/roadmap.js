@@ -23,6 +23,7 @@ function opts(member, methods = null) {
     // itemName убирает шаблон «[Lvl {LVL}]» из названий питомцев NEU
     itemName: id => itemName(id)?.replace(/§./g, ''),
     constants: neu.constants,
+    items: neu.items,
     moneyMethods: methods,
     collectionTiers,
     // Ironman, Stranded, Bingo: где добыть или у какого NPC купить

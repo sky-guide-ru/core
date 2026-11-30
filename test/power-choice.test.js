@@ -15,7 +15,7 @@ function member() {
     magicalPower: 1000,
     selectedPower: 'silky',
     unlockedPowers: ['silky', 'bloody', 'forceful', 'shaded'],
-    dungeons: { selectedClass: 'berserk' },
+    dungeons: { selectedClass: 'berserk', floors: { 5: 1 }, catacombs: { level: 20 } },
     inv: {
       armor: set('FARM', ['§7Health: §a+10']),
       equipment: [],

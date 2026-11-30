@@ -73,7 +73,7 @@ export const GROUPS = {
  * @param {Object} deps  { priceOf, priceInfo, itemName, constants }
  */
 export function guideCtx(member, analysis = {}, deps = {}) {
-  const adv = makeCtx(member, analysis?.acc, analysis?.gear, { price: deps.priceOf, itemName: deps.itemName, constants: deps.constants });
+  const adv = makeCtx(member, analysis?.acc, analysis?.gear, { price: deps.priceOf, itemName: deps.itemName, constants: deps.constants, items: deps.items });
   return {
     m: member,
     analysis: analysis || {},

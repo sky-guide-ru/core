@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-11-30-slayer-requirements',
+    date: '2026-11-30',
+    kind: 'fix',
+    title: 'Снаряжение для Slayer учитывает требования',
+    items: ['В [гайдах Slayer](guides/slayer-zombie#wear) исправлен подбор вещей, закрытых уровнем персонажа.'],
+  },
+  {
     id: '2026-11-30-account-marks',
     date: '2026-11-30',
     kind: 'better',

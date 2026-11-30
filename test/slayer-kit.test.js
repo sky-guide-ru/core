@@ -17,7 +17,9 @@ const sword = (id, damage, extra = [], type = 'SWORD') => ({ id, uuid: id, name:
 function member(o = {}) {
   return {
     skills: { combat: { level: 50 } },
-    slayers: o.slayers || {},
+    dungeons: { catacombs: { level: 30 }, floors: { 6: 1, 7: 1 } },
+    crimson: { kuudra: { hot: 1 } },
+    slayers: o.slayers || (o.daggers ? { blaze: { level: 2 } } : {}),
     pets: [],
     inv: {
       armor: set('FARM', ['§7Health: §a+10']),

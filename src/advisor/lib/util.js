@@ -49,7 +49,7 @@ export function makeCtx(member, acc, gear, opts = {}) {
   // Всё, из чего игрок собирает боевой набор (Wardrobe, снаряжение, питомцы, оружие) — считается один раз, по требованию
   let kit;
   const getKit = () => {
-    if (kit === undefined) { try { kit = buildKit(member, neuForCalc(c)); } catch { kit = null; } }
+    if (kit === undefined) { try { kit = buildKit(member, { ...neuForCalc(c), items: opts.items }); } catch { kit = null; } }
     return kit;
   };
   return {

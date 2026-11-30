@@ -4,6 +4,7 @@
 import { statSheet, itemStats, petStats, petStatBoost, BOOSTED, CAPS } from './stats.js';
 import { meleeHit, expectedHit, enchantBonus, meleeHitsPerSecond, ehp, damageReduction } from './damage.js';
 import { armorLoadouts, witherFamily, WITHER_FAMILIES } from '../advisor/lib/loadouts.js';
+import { itemAccess } from './item-access.js';
 import { tx } from '../../i18n/msg.js';
 
 const strip = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '');
@@ -95,17 +96,30 @@ function petLabel(p) {
  */
 export function buildKit(member, neu = {}) {
   const inv = member?.inv || {};
+  const blocked = [], rejected = new Set();
+  const usable = item => {
+    if (!item?.id) return true;
+    const access = itemAccess(item, member, neu);
+    if (!access.ok && !rejected.has(item.id)) {
+      rejected.add(item.id); blocked.push({ id: item.id, name: strip(item.name || item.id), requirements: access.missing.map(r => r.text) });
+    }
+    return access.ok;
+  };
+  const usablePieces = items => (items || []).map(it => it?.id && usable(it) ? it : null);
+
   const base = statSheet(member, { neu, armor: [], equipment: [], pet: null });
-  const armors = armorLoadouts(member).map(l => ({ key: l.key, slot: l.slot, label: l.label, set: setName(l.items), vs: armorVs(l.items), equipped: l.equipped, items: l.items, stats: sumLore(l.items) }));
+  const armors = armorLoadouts(member).map(l => ({ ...l, items: usablePieces(l.items) })).filter(l => l.items.some(Boolean)).map(l => ({ key: l.key, slot: l.slot, label: l.label, set: setName(l.items), vs: armorVs(l.items), equipped: l.equipped, items: l.items, stats: sumLore(l.items) }));
   const equips = [];
   if ((inv.equipment || []).some(i => i?.id)) {
     const eq = (inv.equipmentSets || []).find(s => s.equipped);
-    equips.push({ key: 'worn', slot: eq?.slot ?? null, label: 'надетое снаряжение', equipped: true, items: inv.equipment, stats: sumLore(inv.equipment) });
+    const pieces = usablePieces(inv.equipment);
+    if (pieces.some(Boolean)) equips.push({ key: 'worn', slot: eq?.slot ?? null, label: 'надетое снаряжение', equipped: true, items: pieces, stats: sumLore(pieces) });
   }
   for (const s of inv.equipmentSets || []) {
     if (!s.items?.some(i => i?.id) || (s.equipped && equips[0]?.key === 'worn')) continue;
     const n = (s.names || []).filter(Boolean)[0];
-    equips.push({ key: tx`eq${s.slot}`, slot: s.slot, label: n ? tx`набор снаряжения ${s.slot} «${n}»` : tx`набор снаряжения ${s.slot}`, equipped: !!s.equipped, items: s.items, stats: sumLore(s.items) });
+    const pieces = usablePieces(s.items);
+    if (pieces.some(Boolean)) equips.push({ key: tx`eq${s.slot}`, slot: s.slot, label: n ? tx`набор снаряжения ${s.slot} «${n}»` : tx`набор снаряжения ${s.slot}`, equipped: !!s.equipped, items: pieces, stats: sumLore(pieces) });
   }
   if (!equips.length) equips.push({ key: 'none', slot: null, label: 'без снаряжения', items: [], stats: {} });
 
@@ -113,6 +127,7 @@ export function buildKit(member, neu = {}) {
   const savedPets = new Set(saved.map(l => l.pet).filter(Boolean));
   const seenPet = new Set();
   const pets = (member?.pets || [])
+    .filter(p => usable({ ...p, id: `${p.type};${PET_TIERS.indexOf(p.tier)}`, name: petLabel(p) }))
     .filter(p => p.active || savedPets.has(p.uid) || PET_TIERS.indexOf(p.tier) >= 3)
     .filter(p => { const k = p.uid || tx`${p.type}:${p.tier}:${p.exp}`; if (seenPet.has(k)) return false; seenPet.add(k); return true; })
     .sort((a, b) => Number(b.active) - Number(a.active) || PET_TIERS.indexOf(b.tier) - PET_TIERS.indexOf(a.tier) || (b.level || 0) - (a.level || 0))
@@ -125,6 +140,7 @@ export function buildKit(member, neu = {}) {
   const seenW = new Set();
   for (const it of pool) {
     if (!it?.id || seenW.has(it.uuid || it.id) || !MELEE.has(itemType(it))) continue;
+    if (!usable(it)) continue;
     seenW.add(it.uuid || it.id);
     const st = { ...itemStats(it.lore).world };
     const damage = st.damage || 0;
@@ -132,7 +148,7 @@ export function buildKit(member, neu = {}) {
     delete st.damage;
     weapons.push({ id: it.id, name: strip(it.name).trim(), type: itemType(it), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), item: it });
   }
-  return { member, base: base.total, armors, equips, pets, weapons, saved, combatLevel: member?.skills?.combat?.level || 0 };
+  return { member, base: base.total, armors, equips, pets, weapons, saved, blocked, combatLevel: member?.skills?.combat?.level || 0 };
 }
 
 /** Итоговые статы набора: база + броня + снаряжение + питомец + оружие, перк питомца на «большинство статов», потолки */
