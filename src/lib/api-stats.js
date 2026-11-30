@@ -50,8 +50,9 @@ export function createApiStats({ clock = () => Date.now() } = {}) {
     const now = clock();
     s.lastMs = Math.round(ms);
     s.avgMs = s.avgMs == null ? s.lastMs : Math.round(s.avgMs * 0.8 + ms * 0.2);
-    // 404 у файловых хостов (GitHub, jsDelivr) — сервер ответил, просто такого файла нет: иконки ищутся перебором путей
-    const ok = (!error && status > 0 && status < 400) || (status === 404 && FILE_HOSTS.has(src.id));
+    // 404 у файловых хостов (GitHub, jsDelivr) и отдельных иконок Coflnet — сервер ответил, просто такого файла нет: иконки ищутся перебором путей
+    const missingIcon = src.id === 'coflnet' && new URL(String(url)).pathname.startsWith('/static/icon/');
+    const ok = (!error && status > 0 && status < 400) || (status === 404 && (FILE_HOSTS.has(src.id) || missingIcon));
     if (ok) { s.ok++; s.lastOkAt = now; } else { s.errors++; s.lastErrAt = now; s.lastError = clean(error || `HTTP ${status}`); }
     if (src.id === 'hypixel-key') {
       const n = k => { const v = headers?.get?.(k); return v == null || v === '' ? null : Number(v); };
