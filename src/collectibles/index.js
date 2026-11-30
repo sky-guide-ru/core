@@ -1,7 +1,7 @@
 // «Души и коллекции»: Fairy Souls по островам (с ручными отметками), Enigma Souls (сводка из Рифта),
 // контакты Abiphone и песни арфы Melody. Чистые функции без сети: справочник в ./data.js.
 import { tr, isEn } from '../../i18n/lang.js';
-import { FAIRY_SNAPSHOT, ABIPHONE_SNAPSHOT, WARPS_SNAPSHOT, ISLANDS, islandName, HARP_SONGS, requirementRu } from './data.js';
+import { FAIRY_SNAPSHOT, FAIRY_HINTS, ABIPHONE_SNAPSHOT, WARPS_SNAPSHOT, ISLANDS, islandName, HARP_SONGS, requirementRu } from './data.js';
 import { tx } from '../../i18n/msg.js';
 
 const DIRS = ['севернее', 'северо-восточнее', 'восточнее', 'юго-восточнее', 'южнее', 'юго-западнее', 'западнее', 'северо-западнее'];
@@ -92,7 +92,9 @@ export function analyzeFairy(m, { marks = {}, constants, items } = {}) {
     const start = lm.find(l => l.kind === 'warp');
     const souls = route(pts, start).map((p, i) => {
       const id = fairyId(island, p.x, p.y, p.z);
-      return { id, n: i + 1, island, x: p.x, y: p.y, z: p.z, hint: placeHint(p, lm), status: all || marks[id] ? 'found' : 'unknown', marked: !!marks[id] };
+      const nearby = placeHint(p, lm);
+      const hint = FAIRY_HINTS[id] ? tr(tx`${FAIRY_HINTS[id]} ${nearby}`) : nearby;
+      return { id, n: i + 1, island, x: p.x, y: p.y, z: p.z, hint, status: all || marks[id] ? 'found' : 'unknown', marked: !!marks[id] };
     });
     const found = souls.filter(s => s.status === 'found').length;
     islands.push({ id: island, name: ISLANDS[island]?.name || island, ru: '', tip: ISLANDS[island]?.tip || '', total: souls.length, found, souls });

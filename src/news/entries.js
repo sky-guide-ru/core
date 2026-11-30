@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-11-30-fairy-hints',
+    date: '2026-11-30',
+    kind: 'better',
+    title: 'Подсказки к Fairy Souls уточнены',
+    items: ['Две близкие точки у Taylor’s Shop в [гайде](guides/collectibles) получили разные ориентиры.'],
+  },
+  {
     id: '2026-11-30-account-marks',
     date: '2026-11-30',
     kind: 'better',
