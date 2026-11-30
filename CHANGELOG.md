@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.2.123
+
+- RU: уточнены ориентиры для двух близких Fairy Souls у Taylor’s Shop. Аудит всех 16 островов: координаты, ID и номера сохранены; тесты проверяют повторы, рассмотренные близкие пары, количество и существующие отметки.
+- EN: clarified landmarks for the two nearby Fairy Souls at Taylor’s Shop. Audited all 16 islands; coordinates, IDs and numbering are preserved, with regression checks for duplicates, reviewed close pairs, counts and existing marks.
+
 ## 0.2.120
 
 - RU/EN: вход через Discord, локальные отметки гостей и сохранение отметок, избранного и настроек между устройствами. Новость об отметках для всех игроков.
