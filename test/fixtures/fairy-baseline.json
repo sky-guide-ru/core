@@ -1,0 +1,66 @@
+{
+  "hub": {
+    "count": 80,
+    "routeSha256": "0ad44027cc6d9a8ea883a0b83d206264cf2ad7e45e1562900b39bb954635259c"
+  },
+  "combat_1": {
+    "count": 19,
+    "routeSha256": "a12f9fd12aee578f03d8f6b19e567c2d553568645c08398ee4e5f6822c3b43bb"
+  },
+  "crimson_isle": {
+    "count": 29,
+    "routeSha256": "976c0bfe41e28844c854f170d5708c1810a1b6c252f56365e635ad18afe73e66"
+  },
+  "combat_3": {
+    "count": 12,
+    "routeSha256": "7ea7b22755d0f2592763c85e3096935c564b062b8124d388a95adf02661e20e9"
+  },
+  "foraging_1": {
+    "count": 12,
+    "routeSha256": "55570c01956a665e1362b839501c590ca51bc6f4a094d5bb26e5c06935880c01"
+  },
+  "foraging_2": {
+    "count": 12,
+    "routeSha256": "a6b6b9d39699e423d0254fb79dcd02330e296aff2be51037823d7eafecadbdeb"
+  },
+  "farming_1": {
+    "count": 20,
+    "routeSha256": "d8d6dda756fd99c283e72721520adddc66da0a9c760f9a084e187d19e208e129"
+  },
+  "mining_1": {
+    "count": 12,
+    "routeSha256": "a11c10e1fe49f737fbff6ecfc0e8b21f57adcff6d67d75f2f3432fe5c417acc1"
+  },
+  "mining_2": {
+    "count": 21,
+    "routeSha256": "c52fa1fdcf9acbafc91354954f57bb3ed9025bfbe0293062ae7086f5b6d1087e"
+  },
+  "mining_3": {
+    "count": 15,
+    "routeSha256": "21827d9bedb096a6cf39a67491b645104c897b9d0014037ac295e9e87c1e2209"
+  },
+  "winter": {
+    "count": 5,
+    "routeSha256": "7f17e54b334ae8cbb1602046aaab5e27c211c4815801b5a24701bb1a519c6d63"
+  },
+  "dungeon_hub": {
+    "count": 7,
+    "routeSha256": "2f7d7aed5c9150a95741649f9b3ae89c66bc73f2cd5503fa58763077db7d7912"
+  },
+  "fishing_1": {
+    "count": 5,
+    "routeSha256": "fe9ae5fe4528318b777481ed71e5e52eee2d838a47b12358a44ea36c6c7108a0"
+  },
+  "lotus_atoll": {
+    "count": 6,
+    "routeSha256": "5536a1d4e368b519f5c8596052d35f2d7e96760c15057e6ff32756a83236840c"
+  },
+  "foraging_3": {
+    "count": 12,
+    "routeSha256": "a85be87af1407f782a44960f265075f4746bcbdb6fd0a2a31fd1cde485ecf07c"
+  },
+  "safari": {
+    "count": 4,
+    "routeSha256": "1288a9758fee7829d3e37a311fe30bb90a994bdd1449def5f68e062f7f71f997"
+  }
+}

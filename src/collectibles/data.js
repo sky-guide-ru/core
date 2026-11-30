@@ -16,6 +16,12 @@ export const FAIRY_SNAPSHOT = read('fairy_souls.json');
 export const ABIPHONE_SNAPSHOT = read('abiphone.json');
 export const WARPS_SNAPSHOT = read('island_warps.json').island_warps;
 
+// Reviewed close pair; retain both coordinate IDs (see docs/fairy-souls-audit.md).
+export const FAIRY_HINTS = {
+  'hub:36,66,-35': 'Под Taylor’s Shop, внутри Fashion Shop.',
+  'hub:38,67,-36': 'Под наружным настилом у Taylor’s Shop.',
+};
+
 // Острова в порядке, удобном для сбора фей (сначала доступные с самого начала)
 export const ISLANDS = {
   hub: { name: 'Hub', ru: 'Hub',
