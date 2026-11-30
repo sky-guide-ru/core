@@ -18,3 +18,15 @@ test('jsDelivr: 500 и таймаут — по-прежнему ошибка', (
   s.record('https://cdn.jsdelivr.net/gh/x/a.png', { status: 500 });
   assert.equal(s.snapshot().sources[0].state, 'error');
 });
+
+test('Coflnet: optional icon 404 is a file miss, history 404 and icon 5xx remain errors', () => {
+  for (const [url, status, expected] of [
+    ['https://sky.coflnet.com/static/icon/MISSING', 404, 'ok'],
+    ['https://sky.coflnet.com/api/bazaar/COOKIE/history/month', 404, 'error'],
+    ['https://sky.coflnet.com/static/icon/MISSING', 503, 'error'],
+  ]) {
+    const stats = createApiStats({ clock: () => 1000 });
+    stats.record(url, { status, error: `HTTP ${status}` });
+    assert.equal(stats.snapshot().sources[0].state, expected, url);
+  }
+});

@@ -142,7 +142,9 @@ test('backfillCandles: Coflnet за месяц → часовые и дневн�
   const fetchJson = async url => { calls.push(url); return [{ timestamp: new Date(h).toISOString(), buy: 10, sell: 9 }, { timestamp: new Date(h + 3600_000).toISOString(), buy: 11, sell: 9 }]; };
   const added = await backfillCandles(s, prices, { coflToCandles, fetchJson, pause: 0, log: () => {} });
   assert.equal(added, 2 * 2 + 2 * 1); // 2 товара × (2 часа + 1 день)
-  assert.ok(calls[0].includes('/bazaar/BOOSTER_COOKIE/history/month'));
+  const url = new URL(calls[0]);
+  assert.equal(url.pathname, '/api/bazaar/BOOSTER_COOKIE/history');
+  assert.equal(Date.parse(url.searchParams.get('end')) - Date.parse(url.searchParams.get('start')), 30 * 86400_000);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

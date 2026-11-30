@@ -337,6 +337,10 @@ export async function getRender(id, { scope = 'all' } = {}) {
     const buf = await renderOne(cand, scope);
     if (buf) return buf;
   }
+  // Рендер недоступен: обычный предмет можно показать ванильной текстурой (GitHub/jsDelivr).
+  // Головы и окрашиваемую броню оставляем клиенту: он рисует скин и применяет цвет.
+  const meta = iconMeta(id);
+  if (meta.kind === 'item' && meta.color == null) return getTexture(meta.name, { scope }).catch(() => null);
   return null;
 }
 
