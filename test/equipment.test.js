@@ -140,7 +140,10 @@ test('equipment: The End — Ender ×2 и Dragonfade в пути, роли лу�
 
 test('equipment: данжевые вещи вне данжей считаются, Molten не советуется поверх более сильного', () => {
   const wardrobe = [it('STARRED_SHADOW_ASSASSIN_CLOAK'), it('STARRED_ADAPTIVE_BELT'), it('SOULWEAVER_GLOVES'), it('STARRED_BONE_NECKLACE')];
-  const P = equipPlan(ctx({ wardrobe, prices: { MOLTEN_CLOAK: 9e5, MOLTEN_BELT: 1.9e6, SHRIVELED_BRACELET: 3e6, MANTICORE_CLAW: 5e8 } }), 'slayers', { boss: 'zombie', role: 'dmg' });
+  const c = ctx({ wardrobe, prices: { MOLTEN_CLOAK: 9e5, MOLTEN_BELT: 1.9e6, SHRIVELED_BRACELET: 3e6, MANTICORE_CLAW: 5e8 } });
+  c.m.dungeons.floors[2] = 1; // Adaptive Belt requires F2.
+  c.m.dungeons.floors[6] = 1; // Soulweaver Gloves require an F6 completion.
+  const P = equipPlan(c, 'slayers', { boss: 'zombie', role: 'dmg' });
   const [neck, cloak, belt, gloves] = P.slots;
   assert.equal(cloak.best.id, 'STARRED_SHADOW_ASSASSIN_CLOAK');
   assert.equal(cloak.next.id, 'DESTRUCTION_CLOAK', 'дальше — плащ за Inferno, а не Molten');

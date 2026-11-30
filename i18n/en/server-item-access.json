@@ -1,0 +1,13 @@
+{
+  "Недоступные вещи": "Unavailable items",
+  "нужно: {0}": "requires: {0}",
+  "требование предмета не подтверждено": "item requirement not verified",
+  " или ": " or ",
+  "пройти {0}": "complete {0}",
+  "коллекция {0} {1}": "{0} Collection {1}",
+  "{0} {1}: побед {2}": "{0} {1}: {2} completions",
+  "завершить песни Melody": "complete Melody songs",
+  "возраст профиля: {0} {1}": "profile age: {0} {1}",
+  "Эти вещи не входят в текущий набор: требования не выполнены или не подтверждены.": "These items are excluded from the current loadout: their requirements are unmet or unverified.",
+  "Сначала выполни требования: {0}.": "Meet the requirements first: {0}."
+}

@@ -2,6 +2,7 @@
 // Лестницы и требования сверены 28.11.2026 с официальной вики (hypixelskyblock.minecraft.wiki/w/Equipment),
 // reforge-камни для Equipment — NEU constants/reforgestones.json, чары — вики (Green Thumb, Cayenne, Prosperity).
 // Рецепт следующей вещи берётся из NEU (крафт или Forge), запасы — Sacks и все хранилища игрока.
+import { itemAccess } from '../calc/item-access.js';
 import { tx } from '../../i18n/msg.js';
 import { fmtCoins } from '../advisor/lib/util.js';
 import { extractRecipes } from '../market/util.js';
@@ -408,7 +409,7 @@ export function reqCheck(ctx, req) {
   const parts = [];
   let ok = true;
   const need = (label, have, lvl) => {
-    if (have == null) { parts.push(label); return; }
+    if (have == null) { ok = false; parts.push(label); return; }
     if (have < lvl) { ok = false; parts.push(tx`${label} (у тебя ${have})`); } else parts.push(label);
   };
   if (req.hotm) need(tx`HotM ${req.hotm}`, Number(m.mining?.hotm?.level ?? 0), req.hotm);
@@ -510,9 +511,12 @@ export function equipPlan(ctx, key, opts = {}) {
     const ladder = (def.slots[s.key] || []).filter(st => !st.boss || st.boss === opts.boss);
     const rows = ladder.map((st, i) => {
       const inst = itemsOf(ctx, st.id);
-      return { ...st, i, inst: inst[0] || null, has: inst.length > 0, worn: inst.some(x => x.where === 'Надето'), req: reqCheck(ctx, st.req) };
+      const available = inst.find(it => itemAccess(it, ctx.m, ctx).ok);
+      const access = itemAccess(available || inst[0] || { id: st.id }, ctx.m, ctx), declared = reqCheck(ctx, st.req);
+      const req = { ok: declared.ok && access.ok, text: [...new Set([declared.text, ...access.missing.map(r => r.text)].filter(Boolean))].join(', ') };
+      return { ...st, i, inst: available || inst[0] || null, has: inst.length > 0, worn: inst.some(x => x.where === 'Надето'), req };
     });
-    const bestI = rows.reduce((mx, r) => (r.has ? r.i : mx), -1);
+    const bestI = rows.reduce((mx, r) => (r.has && r.req.ok ? r.i : mx), -1);
     const best = bestI >= 0 ? rows[bestI] : null;
     // Следующая ступень: самая сильная из тех, что уже можно надеть и по карману (пустой слот у Fishing 36 —
     // сразу Thunderbolt, а не Angler); если такой нет — ближайшая выше, к ней и копить
@@ -589,7 +593,7 @@ function equipSectionOne(ctx, key, opts = {}) {
   const slots = P.slots.map(s => {
     // Слот занят вещью соседнего пути (keepFrom: Backwater/Finwave для Trophy Fish) — показываем её, а замену — «по желанию»
     const keepLadder = !s.best && P.def.keepFrom ? EQUIP[P.def.keepFrom]?.slots?.[s.key] || [] : [];
-    const keep = [...keepLadder].reverse().map(st => ({ st, inst: itemsOf(ctx, st.id)[0] })).find(x => x.inst) || null;
+    const keep = [...keepLadder].reverse().map(st => ({ st, inst: reqCheck(ctx, st.req).ok ? itemsOf(ctx, st.id).find(it => itemAccess(it, ctx.m, ctx).ok) : null })).find(x => x.inst) || null;
     const state = !s.rows.length ? 'none' : !s.next ? 'best' : !s.next.req.ok ? 'later' : s.best || keep ? 'swap' : 'wear';
     const r = s.recipe;
     return {

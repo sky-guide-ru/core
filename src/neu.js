@@ -36,6 +36,8 @@ function parseItemRaw(j) {
     damage: j.damage || 0,
     rawNbt: j.nbttag || '',
     lore,
+    requirements: j.requirements,
+    catacombs_requirements: j.catacombs_requirements,
     rarity,
     type,
     recipe: j.recipe || null,

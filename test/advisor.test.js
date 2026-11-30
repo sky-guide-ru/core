@@ -302,7 +302,7 @@ test('advisor: пустые слоты Equipment при вещах в Wardrobe �
   const { equipmentRules } = await import('../src/advisor/lib/rules/gear.js');
   const steps = [];
   const ctx = {
-    m: { inv: { equipment: [null, null, { id: 'MOLTEN_BELT' }, null] } },
+    m: { skills: { combat: { level: 22 } }, dungeons: { floors: { 4: 1, 5: 1 } }, inv: { equipment: [null, null, { id: 'MOLTEN_BELT' }, null] } },
     gear: { equipment: [
       { id: 'STARRED_BONE_NECKLACE', type: 'NECKLACE', where: 'Wardrobe (Equipment)' },
       { id: 'STARRED_SHADOW_ASSASSIN_CLOAK', type: 'CLOAK', where: 'Wardrobe (Equipment)' },
