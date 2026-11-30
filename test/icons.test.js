@@ -71,3 +71,35 @@ test('аватарка: лицо и второй слой из скина, ст�
   assert.deepEqual(px(legacy, 20, 20), [200, 150, 100, 255]);
   assert.equal(headFromSkin(PNG.sync.write(new PNG({ width: 16, height: 16 }))), null);
 });
+
+test('missing Coflnet icon falls back to Minecraft texture without throwing', async t => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { config } = await import('../src/config.js');
+  const { PNG } = await import('pngjs');
+  const { getRender } = await import('../src/icons.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-fallback-'));
+  const before = { dataDir: config.dataDir, iconsDir: config.iconsDir, fetch: globalThis.fetch };
+  t.after(() => {
+    Object.assign(config, { dataDir: before.dataDir, iconsDir: before.iconsDir });
+    globalThis.fetch = before.fetch;
+    neu.items.delete('COFL_FALLBACK_TEST');
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  Object.assign(config, { dataDir: dir, iconsDir: path.join(dir, 'renders') });
+  neu.items.set('COFL_FALLBACK_TEST', { id: 'COFL_FALLBACK_TEST', name: 'Stick', mcId: 'minecraft:stick', rawNbt: '' });
+  const png = PNG.sync.write(new PNG({ width: 16, height: 16 }));
+  const urls = [];
+  globalThis.fetch = async url => {
+    urls.push(String(url));
+    return String(url).startsWith('https://sky.coflnet.com/') ? new Response('', { status: 404 }) : new Response(png);
+  };
+  assert.deepEqual(await getRender('COFL_FALLBACK_TEST'), png);
+  assert.equal(urls.filter(u => u.includes('sky.coflnet.com/')).length, 1);
+  assert.ok(urls.some(u => u.includes('minecraft-assets') && u.endsWith('/stick.png')));
+  assert.deepEqual(await getRender('COFL_FALLBACK_TEST'), png);
+  assert.equal(urls.filter(u => u.includes('sky.coflnet.com/')).length, 1, 'negative cache prevents repeated missing render requests');
+  assert.deepEqual(await getRender('COFL_FALLBACK_TEST', { scope: 'public' }), png);
+  assert.equal(urls.filter(u => u.includes('sky.coflnet.com/')).length, 1, 'public fallback never requests restricted renders');
+});

@@ -20,3 +20,26 @@ test('перепутанные buy/sell у источника меняются �
   assert.ok(pts.every(p => p[1] >= p[2]));
   assert.deepEqual(parseAuctionHistory([{ time: '2026-11-20T00:00:00Z', min: 100, max: 200 }]).map(p => p[1]), [100]);
 });
+
+test('unavailable external history leaves live data intact (404, 410, 503, network)', async t => {
+  const { backfillHistory, backfillCandles } = await import('../src/market/backfill.js');
+  const realFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = realFetch; });
+  for (const status of [404, 410, 503, 0]) {
+    const live = [[Date.now(), 10, 9]];
+    const prices = { bazaar: new Map([['COOKIE', { buy: 10, sell: 9 }]]), bin: new Map(), history: { COOKIE: structuredClone(live) }, binHistory: {} };
+    globalThis.fetch = async () => {
+      if (!status) throw new Error('network unavailable');
+      return new Response('', { status });
+    };
+    let saved = 0;
+    await backfillHistory(prices, { pause: 0, log() {}, onSave() { saved++; } });
+    assert.deepEqual(prices.history.COOKIE, live);
+    assert.equal(saved, 1);
+    const inserted = [];
+    const store = { firstTime: async () => null, insertOlder: async (id, tf, bars) => { inserted.push(...bars); return bars.length; } };
+    const { coflToCandles } = await import('../src/market/candles.js');
+    assert.equal(await backfillCandles(store, prices, { coflToCandles, pause: 0, log() {} }), 0);
+    assert.deepEqual(inserted, []);
+  }
+});

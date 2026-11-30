@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-11-30-market-history',
+    date: '2026-11-30',
+    kind: 'fix',
+    title: 'История цен за месяц доступна',
+    items: ['На [Рынке](market) восстановлена история цен Bazaar за прошедший месяц.'],
+  },
+  {
     id: '2026-11-29-plan-steps',
     date: '2026-11-29',
     kind: 'better',

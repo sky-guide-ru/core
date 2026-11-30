@@ -15,6 +15,8 @@ const round = v => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
 async function getJson(url) {
   const r = await fetch(url, { headers: { 'User-Agent': 'skyblock-tracker (personal use)' }, signal: AbortSignal.timeout(15_000) });
   if (r.status === 429) { const e = new Error('429'); e.rate = true; throw e; }
+  // История необязательна: неизвестный товар или снятый маршрут не мешают своим ценам.
+  if (r.status === 404 || r.status === 410) return [];
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -53,9 +55,9 @@ export function parseAuctionHistory(list) {
 let running = false;
 /**
  * @param {{ bazaar: Map, bin: Map, history: object, binHistory: object }} prices
- * @param {{ bazaarLimit?: number, binLimit?: number, onSave?: () => void, log?: (...a) => void }} opts
+ * @param {{ bazaarLimit?: number, binLimit?: number, onSave?: () => void, log?: (...a) => void, fetchJson?: Function, pause?: number }} opts
  */
-export async function backfillHistory(prices, { bazaarLimit = 250, binLimit = 0, onSave = () => {}, log = console.log } = {}) {
+export async function backfillHistory(prices, { bazaarLimit = 250, binLimit = 0, onSave = () => {}, log = console.log, fetchJson = getJson, pause = 1200 } = {}) {
   if (running) return;
   running = true;
   const need = arr => !arr || !arr.length || arr[0][0] > Date.now() - 6 * 24 * HOUR; // меньше ~6 дней истории
@@ -71,8 +73,8 @@ export async function backfillHistory(prices, { bazaarLimit = 250, binLimit = 0,
   log(`[история цен] дозаполняю прошлую неделю с Coflnet: Bazaar ${bz.length}, аукцион ${ah.length} товаров`);
   let added = 0, fails = 0, done = 0;
   const jobs = [
-    ...bz.map(([id]) => async () => mergeOlder(prices.history, id, parseBazaarHistory(await getJson(`${BASE}/bazaar/${encodeURIComponent(id)}/history/week`)))),
-    ...ah.map(([id]) => async () => mergeOlder(prices.binHistory, id, parseAuctionHistory(await getJson(`${BASE}/item/price/${encodeURIComponent(id)}/history/week`)))),
+    ...bz.map(([id]) => async () => mergeOlder(prices.history, id, parseBazaarHistory(await fetchJson(`${BASE}/bazaar/${encodeURIComponent(id)}/history/week`)))),
+    ...ah.map(([id]) => async () => mergeOlder(prices.binHistory, id, parseAuctionHistory(await fetchJson(`${BASE}/item/price/${encodeURIComponent(id)}/history/week`)))),
   ];
   try {
     for (const job of jobs) {
@@ -82,7 +84,7 @@ export async function backfillHistory(prices, { bazaarLimit = 250, binLimit = 0,
         if (++fails >= 15 && added === 0) { log('[история цен] Coflnet недоступен, пропускаю дозаполнение'); break; }
       }
       if (++done % 50 === 0) onSave();
-      await sleep(1200);
+      await sleep(pause);
     }
   } finally {
     onSave();
@@ -107,7 +109,10 @@ export async function backfillCandles(store, prices, { coflToCandles, limit = 25
   candlesRunning = true;
   let added = 0, fails = 0;
   try {
-    const want = Date.now() / 1000 - 25 * 86400;
+    const end = new Date();
+    const start = new Date(end.getTime() - 30 * 86400_000);
+    const range = new URLSearchParams({ start: start.toISOString(), end: end.toISOString() });
+    const want = end.getTime() / 1000 - 25 * 86400;
     const top = [...prices.bazaar.entries()]
       .sort((a, b) => ((b[1].buyWeek || 0) + (b[1].sellWeek || 0)) * (b[1].sell || 0) - ((a[1].buyWeek || 0) + (a[1].sellWeek || 0)) * (a[1].sell || 0))
       .slice(0, limit).map(([id]) => id);
@@ -117,7 +122,7 @@ export async function backfillCandles(store, prices, { coflToCandles, limit = 25
     log(`[рынок] дозаполняю свечи за месяц с Coflnet: ${todo.length} товаров`);
     for (const id of todo) {
       try {
-        const list = await fetchJson(`${BASE}/bazaar/${encodeURIComponent(id)}/history/month`);
+        const list = await fetchJson(`${BASE}/bazaar/${encodeURIComponent(id)}/history?${range}`);
         added += await store.insertOlder(id, '1h', coflToCandles(list, '1h'));
         added += await store.insertOlder(id, '1d', coflToCandles(list, '1d'));
       } catch (e) {
