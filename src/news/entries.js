@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-11-30-password-discord',
+    date: '2026-11-30',
+    kind: 'better',
+    title: 'Discord для существующего аккаунта',
+    items: ['Существующий аккаунт можно связать с Discord и входить без пароля.'],
+  },
+  {
     id: '2026-11-30-account-marks',
     date: '2026-11-30',
     kind: 'better',
