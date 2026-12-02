@@ -273,6 +273,12 @@ function critPath(list) {
   return Math.max(0, ...list.map(s => len(s.id)));
 }
 
+// Compare every priced forge route; a missing quote does not mean zero cost.
+export function cheapestForgeCost(plan) {
+  const costs = [plan.purchaseCost, plan.cost].filter(x => Number.isFinite(x) && x >= 0);
+  return costs.length ? Math.min(...costs) : null;
+}
+
 /**
  * Что улучшить в буре: следующая деталь в каждой цепочке и следующий бур, у каждого — пошаговая цепочка Forge.
  * @param {object} items база NEU
@@ -297,7 +303,7 @@ export function drillUpgrades(items, o = {}) {
     const recipeCost = !o.noMarket && priced.length && priced.every(x => x.full != null) ? priced.reduce((a, x) => a + x.full, 0) : null;
     const ready = !o.noMarket && o.priceAh ? o.priceAh(next) : null;
     return { key, label, icon, current: cur, currentName: cur ? nameOf({ items }, cur) : null, next, nextName: nameOf({ items }, next), why,
-      hotm: req, locked: req > h ? tx`HotM ${req}` : null, readyPrice: ready || null, purchaseCost, recipeCost, purchaseMaterials: priced, ...ch };
+      hotm: req, locked: req > h ? tx`HotM ${req}` : null, readyPrice: ready || null, purchaseCost, recipeCost, purchaseMaterials: priced, comparisonCost: cheapestForgeCost({ purchaseCost, cost: ch.cost }), ...ch };
   };
   const planFor = drill => {
     const stock = new Map(o.stock || []);

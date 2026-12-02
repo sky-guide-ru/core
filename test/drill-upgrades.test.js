@@ -35,6 +35,7 @@ test('drill: personal purchase cost excludes installed component, full recipe ke
   const p = drillUpgrades(items, options()).parts.find(p => p.key === 'engine');
   assert.equal(p.purchaseCost, 80);
   assert.equal(p.recipeCost, 170);
+  assert.equal(p.comparisonCost, 80);
   assert.equal(p.readyPrice, 195);
   assert.equal(p.purchaseMaterials.find(x => x.id === 'RUBY_POLISHED_DRILL_ENGINE').missing, 0);
   const noQuote = drillUpgrades(items, { ...options(), price: () => null }).parts.find(p => p.key === 'engine');
@@ -83,6 +84,7 @@ test('Mining owns the drill section; Ironman, Stranded and Bingo do not receive 
       assert.equal(p.cost, null);
       assert.equal(p.purchaseCost, null);
       assert.equal(p.recipeCost, null);
+      assert.equal(p.comparisonCost, null);
       assert.equal(p.readyPrice, null);
     }
   }
