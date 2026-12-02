@@ -498,5 +498,7 @@
  "Стоимость докупки компонентов учитывает установленные детали, для модуля есть варианты.": "Missing-component costs account for installed parts, with a choice of upgrade modules.",
  "Fairy Souls: другие способы получения": "Fairy Souls: other sources",
  "В [Душах и коллекциях](guides/collectibles) — подсказки по рыбалке, Catacombs и другим источникам.": "[Souls & collections](guides/collectibles) explains fishing, Catacombs and other sources.",
- "Общий прогресс Fairy Souls отделён от отметок точек на островах.": "Overall Fairy Soul progress is distinguished from marks on island points."
+ "Общий прогресс Fairy Souls отделён от отметок точек на островах.": "Overall Fairy Soul progress is distinguished from marks on island points.",
+ "Fairy Souls: отметки всех источников": "Fairy Souls: marks for every source",
+ "Рыбалку, Catacombs и другие источники можно отметить в [Душах и коллекциях](guides/collectibles).": "Fishing, Catacombs and other sources can be marked in [Souls & collections](guides/collectibles)."
 }

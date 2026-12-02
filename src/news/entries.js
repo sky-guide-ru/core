@@ -15,9 +15,9 @@
 export const NEWS = [
   {
     id: '2026-12-02-fairy-sources', date: '2026-12-02', kind: 'better',
-    title: 'Fairy Souls: другие способы получения',
+    title: 'Fairy Souls: отметки всех источников',
     items: [
-      'В [Душах и коллекциях](guides/collectibles) — подсказки по рыбалке, Catacombs и другим источникам.',
+      'Рыбалку, Catacombs и другие источники можно отметить в [Душах и коллекциях](guides/collectibles).',
       'Общий прогресс Fairy Souls отделён от отметок точек на островах.',
     ],
   },
