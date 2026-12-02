@@ -35,5 +35,9 @@
  "Чек-лист выполнен ✓": "Checklist complete ✓",
  "Пошаговое улучшение бура и варианты модулей — в гайде Mining →": "Step-by-step drill upgrades and module options — in the Mining guide →",
  "Порядок учитывает условную важность и цену, а не окупаемость. Процент показывает выполнение чек-листа, а не прирост добычи или урона. Сумма — покупка предложенных улучшений без продажи старых деталей; замена самого предмета не включена.": "The order uses approximate importance and price, not payback. The percentage measures checklist completion, not mining output or damage. The total buys the suggested upgrades without selling old parts; replacing the item itself is excluded.",
- "Цена не получена — способы получения есть в блоке «Как получить»": "No price quote — see How to obtain for available methods"
+ "Цена не получена — способы получения есть в блоке «Как получить»": "No price quote — see How to obtain for available methods",
+ "Предложенные улучшения:": "Suggested upgrades:",
+ "До максимума:": "To max out:",
+ "шаг(ов) без цены": "step(s) without a quote",
+ "шаг(ов) не купить на рынке": "step(s) unavailable on the market"
 }
