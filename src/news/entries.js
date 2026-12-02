@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-02-fairy-sources', date: '2026-12-02', kind: 'better',
+    title: 'Fairy Souls: отметки всех источников',
+    items: [
+      'Рыбалку, Catacombs и другие источники можно отметить в [Душах и коллекциях](guides/collectibles).',
+      'Общий прогресс Fairy Souls отделён от отметок точек на островах.',
+    ],
+  },
+  {
     id: '2026-12-02-mining-drill', date: '2026-12-02', kind: 'better',
     title: 'Улучшение бура — в Mining',
     items: [

@@ -2,6 +2,7 @@
 // Enigma Souls (сводка, подробно — в гайде «Рифт»), контакты Abiphone и песни арфы Melody.
 // Расчёт — server/collectibles/.
 import { analyzeFairy, analyzeAbiphone, analyzeHarp } from '../collectibles/index.js';
+import { fairyOtherProgress } from '../collectibles/sources.js';
 import { getCollectMarks } from '../collectibles/marks.js';
 import { HARP_TIER_RU } from '../collectibles/data.js';
 import { soulStatus, areaName } from '../rift/index.js';
@@ -11,9 +12,9 @@ import { tx } from '../../i18n/msg.js';
 const plural = (n, a, b, c) => { const t = n % 10, h = n % 100; return t === 1 && h !== 11 ? a : t >= 2 && t <= 4 && (h < 12 || h > 14) ? b : c; };
 
 export const FAIRY_TIPS = [
-  'Hypixel отдаёт только число собранных фей, а не какие именно. Отмечай найденные на этой странице: тогда счётчики по островам станут точными, а в «недостающих» останутся только реальные.',
+  'Hypixel отдаёт общее число собранных Fairy Souls. На сайте можно отметить и точки на островах, и души из других источников. В игре прогресс можно сверить в Quest Log → Fairy Souls.',
   'Координаты x y z удобно вставлять в мод с вэйпоинтами (SkyHanni, Skytils, NEU): кнопка 📍 копирует их. Список внутри острова идёт маршрутом — от варпа к ближайшей следующей душе.',
-  'Каждые 5 фей меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на постоянные +здоровье, +защиту, +силу и +скорость. Обмен не сгорает: копить можно сколько угодно.',
+  'Каждые 5 Fairy Souls меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на 10 SkyBlock XP. На определённых этапах открываются Backpack slots. Постоянные боевые статы за души больше не выдаются.',
   'Высокие души берутся с Aspect of the End / Aspect of the Void и Grappling Hook, подводные — с зельем Water Breathing или шлемом с Respiration.',
 ];
 
@@ -33,20 +34,21 @@ export default {
   id: 'collectibles', title: 'Души и коллекции', icon: 'PLACEABLE_FAIRY_SOUL_RIFT', group: 'other',
   build(m, ctx = {}) {
     const fairy = analyzeFairy(m, { marks: getCollectMarks(m.uuid).fairy || {}, constants: ctx.constants, items: ctx.items });
+    const other = fairyOtherProgress(getCollectMarks(m.uuid).fairy || {}, fairy.collected, fairy.max);
     const abi = analyzeAbiphone(m, { constants: ctx.constants, owned: ctx.owned, items: ctx.items });
     const harp = analyzeHarp(m, { has: ctx.has });
     const enigma = soulStatus(m.rift || {}, getMarks(m.uuid));
     enigma.found = Math.max(enigma.found, m.rift?.enigmaSouls || 0); // число из API, даже если коды душ не разобраны
 
     const next = [];
-    if (fairy.unspent >= 5) next.push({ title: tx`Обменяй ${fairy.unspent} ${plural(fairy.unspent, 'фею', 'феи', 'фей')} у Tia the Fairy`, why: tx`Это ${Math.floor(fairy.unspent / 5)} обмена на постоянные статы, идти минуту.`, priority: 95 });
+    if (fairy.unspent >= 5) next.push({ title: tx`Обменяй ${fairy.unspent} ${plural(fairy.unspent, 'фею', 'феи', 'фей')} у Tia the Fairy`, why: tx`Это ${Math.floor(fairy.unspent / 5)} обмена по 10 SkyBlock XP у Tia в Hub.`, priority: 95 });
     if (fairy.left > 0) {
       const best = fairy.islands.filter(i => i.found < i.total).sort((a, b) => (b.total - b.found) - (a.total - a.found))[0];
       next.push({
         title: tx`Собери Fairy Souls: осталось ${fairy.left} из ${fairy.max}`,
-        why: fairy.marked
+        why: best && fairy.marked
           ? tx`Больше всего не отмечено на острове ${best?.name} (${best ? best.total - best.found : 0}). Каждые 5 новых фей — ещё один обмен у Tia.`
-          : 'Отметь на странице, какие души уже собраны, — останутся только недостающие, с маршрутом по острову.',
+          : best ? 'Отметь собранные точки на островах. Для остальных душ выбери нужный источник в списке Fairy Souls.' : 'Все точки на островах отмечены. Проверь другие способы получения Fairy Souls и Quest Log в игре.',
         priority: fairy.left >= 20 ? 62 : 40,
       });
     }
@@ -109,8 +111,8 @@ export default {
       sections,
       collect: {
         fairy: {
-          collected: fairy.collected, max: fairy.max, left: fairy.left, listed: fairy.listed, marked: fairy.marked, unmarkedFound: fairy.unmarkedFound, unspent: fairy.unspent,
-          islands: fairy.islands,
+          collected: fairy.collected, max: fairy.max, left: fairy.left, listed: fairy.listed, trackable: fairy.listed + other.total, marked: fairy.marked + other.marked, unmarkedFound: fairy.collected >= fairy.max ? 0 : Math.max(0, fairy.collected - fairy.marked - other.marked), unspent: fairy.unspent,
+          islands: fairy.islands, otherSources: other.sources, otherTotal: other.total, otherMarked: other.marked, otherFound: other.found,
         },
         enigma: { found: enigma.found, total: enigma.total, byArea: Object.entries(byArea).map(([a, n]) => ({ area: a, name: areaName(a), left: n })) },
         abiphone: { available: abi.available, have: abi.have, total: abi.total, contacts: abi.contacts, other: abi.other, phone: abi.phone },
