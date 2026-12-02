@@ -55,5 +55,7 @@
  "Доход в час — на твой ритм: рецепт на 3 ч при заходе каждые 4 ч держит слот 4 ч, а на 6 ч — 8 ч.": "Income per hour follows your schedule: a 3 h recipe holds a slot for 4 h when you visit every 4 h, and a 6 h recipe for 8 h.",
  "Доход в час — на твой ритм: рецепт на 6 ч при заходе 2 раза в день держит слот 12 ч.": "Income per hour follows your schedule: a 6 h recipe holds a slot for 12 h when you visit twice a day.",
  "Доход в час — на твой ритм: рецепт на 6 ч при заходе раз в сутки держит слот 24 ч.": "Income per hour follows your schedule: a 6 h recipe holds a slot for 24 h when you visit once a day.",
- "Куётся за секунды или минуты: забираешь в тот же заход, слот потом свободен": "Forges in seconds or minutes: collect it on the same visit, then the slot is free again"
+ "Куётся за секунды или минуты: забираешь в тот же заход, слот потом свободен": "Forges in seconds or minutes: collect it on the same visit, then the slot is free again",
+ "Детали и переход на следующий бур — в гайде Mining.": "Parts and the next drill are in the Mining guide.",
+ "Открыть гайд Mining →": "Open the Mining guide →"
 }

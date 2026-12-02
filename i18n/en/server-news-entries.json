@@ -492,5 +492,8 @@
  "Fairy Souls и [дела на сегодня](overview#dailies) можно отмечать без входа.": "Mark Fairy Souls and [daily tasks](overview#dailies) without signing in.",
  "Вход через Discord сохраняет отметки, избранное и настройки на любом устройстве.": "Sign in with Discord to keep marks, favorites and settings across devices.",
  "Снаряжение для Slayer учитывает требования": "Slayer loadouts respect item requirements",
- "В [гайдах Slayer](guides/slayer-zombie#wear) исправлен подбор вещей, закрытых уровнем персонажа.": "Fixed [Slayer guides](guides/slayer-zombie#wear) selecting items locked by character level."
+ "В [гайдах Slayer](guides/slayer-zombie#wear) исправлен подбор вещей, закрытых уровнем персонажа.": "Fixed [Slayer guides](guides/slayer-zombie#wear) selecting items locked by character level.",
+ "Улучшение бура — в Mining": "Drill upgrades in Mining",
+ "Детали и переход на следующий бур собраны в [гайде Mining](guides/mining).": "Parts and the next drill are together in the [Mining guide](guides/mining).",
+ "Стоимость докупки компонентов учитывает установленные детали, для модуля есть варианты.": "Missing-component costs account for installed parts, with a choice of upgrade modules."
 }

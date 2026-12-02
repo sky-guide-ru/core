@@ -68,7 +68,7 @@ export default {
       next.push({ title: tx`Свободных слотов: ${empty}`, priority: 60, why: s ? tx`Положи ${s.suggestName} — самый выгодный сейчас рецепт под твой HotM.` : 'Положи выгодный рецепт из блока «Выгодно ковать».' });
     }
     const part = drill?.parts.find(p => !p.locked && p.key !== 'drill');
-    if (part) next.push({ title: tx`${part.label} бура: ${part.nextName}`, priority: 40, why: tx`Пошаговая цепочка — в блоке «Улучшить бур»: около ${Math.max(1, Math.round(part.hours / 24))} дн. ковки на твоих слотах.` });
+    if (part) next.push({ title: tx`${part.label} бура: ${part.nextName}`, priority: 40, why: tx`Пошаговая цепочка — в гайде Mining: около ${Math.max(1, Math.round(part.hours / 24))} дн. ковки на твоих слотах.` });
 
     const best = profit?.plans.find(p => p.visitH === 12);
     const summary = guest ? 'Что ковать в The Forge и как собрать детали бура: прибыль по живым ценам, время ковки и цепочки рецептов.'

@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 0.2.125
+
+- RU: пошаговое улучшение бура перенесено в Mining; сохранены выбор бура и отметки рецептов. Все варианты Omelette распознаются, Blue Cheese и Sunny Side показаны как варианты. Докупка компонентов отделена от полной цены рецепта; деталь другого бура автоматически не расходуется. Coating доступен для DR-X655 и других буров, исправлен счётчик Polarvoid. Процент чек-листа и условный порядок улучшений больше не названы приростом силы и окупаемостью.
+- EN: moved personal drill upgrade chains into Mining while retaining selection and recipe marks. Recognize all Omelette variants and offer Blue Cheese/Sunny Side choices. Separate missing-component purchases from full recipe cost without consuming another drill's installed parts. Include Coating for X655 and other drills; preserve Polarvoid counts. Clarify checklist progress and heuristic ordering.
+
+
 ## 0.2.124
 
 - Подбор боевого набора для Slayer и советов учитывает требования предметов: навыки, Catacombs, классы, Slayers, этажи и другие условия Hypixel/NEU. Заблокированные вещи показаны отдельно с требованиями, а броня и сохранённые наборы считаются только по доступным частям.

@@ -26,7 +26,7 @@ const COUNTED = [
   ['wood_singularity_count', 'WOOD_SINGULARITY', 0.5],
   ['jalapeno_count', 'JALAPENO_BOOK', 0.8],
   ['ethermerge!', 'ETHERWARP_CONDUIT', 1],
-  ['polarvoid!', 'POLARVOID_BOOK', 1],
+  ['polarvoid', 'POLARVOID_BOOK', 1],
   ['divan_powder_coating!', 'DIVAN_POWDER_COATING', 0.8],
   ['stats_book!', 'BOOK_OF_STATS', 0.6],
 ];

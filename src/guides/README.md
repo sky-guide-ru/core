@@ -55,3 +55,5 @@ Section (`kind`):
 - Маршруты берут выбранного игрока (`req.sbView()`: свой профиль или друг).
 - `GET /api/guides` → `{ groups, guides: [{ id, title, icon, group, summary, status, level, nextCount, next: [первый шаг] }] }`
 - `GET /api/guides/:id` → гайд целиком
+
+`drillUpgrades`: персональные цепочки деталей и самого бура в Mining; `data` — результат `drillGuideData`. / Personal drill and part chains in Mining; `data` comes from `drillGuideData`.
