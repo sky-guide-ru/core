@@ -50,5 +50,10 @@
  "Fairy Souls {0}/{1} · Enigma {2}/{3} · Abiphone {4} · арфа {5}/{6}": "Fairy Souls {0}/{1} · Enigma {2}/{3} · Abiphone {4} · harp {5}/{6}",
  "Собрано всего": "Total collected",
  "Мои телепорты: Travel Scrolls": "My teleports: Travel Scrolls",
- "Отметь открытые свитки — подсказки «/warp …» на всём сайте покажут, сработает ли телепорт. Hub, Private Island и Garden открыты всегда, EPIC-свитки работают только с MVP+.": "Tick the scrolls you have unlocked, and \"/warp …\" hints across the site will show whether the teleport works. Hub, Private Island and Garden are always open; EPIC scrolls work only with MVP+."
+ "Отметь открытые свитки — подсказки «/warp …» на всём сайте покажут, сработает ли телепорт. Hub, Private Island и Garden открыты всегда, EPIC-свитки работают только с MVP+.": "Tick the scrolls you have unlocked, and \"/warp …\" hints across the site will show whether the teleport works. Hub, Private Island and Garden are always open; EPIC scrolls work only with MVP+.",
+ "Hypixel отдаёт общее число собранных Fairy Souls. Отметки на сайте относятся к точкам на островах; дополнительные источники описаны отдельно. В игре прогресс можно сверить в Quest Log → Fairy Souls.": "Hypixel provides the overall Fairy Soul count. Website marks cover island points; additional sources are described separately. Check in-game progress in Quest Log → Fairy Souls.",
+ "Каждые 5 Fairy Souls меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на 10 SkyBlock XP. На определённых этапах открываются Backpack slots. Постоянные боевые статы за души больше не выдаются.": "Exchange every 5 Fairy Souls at Tia the Fairy (Hub, Fairy Pond in Wilderness) for 10 SkyBlock XP. Backpack slots unlock at specific milestones. Souls no longer grant permanent combat stats.",
+ "Это {0} обмена по 10 SkyBlock XP у Tia в Hub.": "That is {0} exchanges worth 10 SkyBlock XP each at Tia in Hub.",
+ "Отметь собранные точки на островах. Для остальных источников открой «Другие способы» в списке Fairy Souls.": "Mark the island points you have collected. For other sources, open “Other sources” in the Fairy Souls list.",
+ "Все точки на островах отмечены. Проверь другие способы получения Fairy Souls и Quest Log в игре.": "All island points are marked. Check the other Fairy Soul sources and the in-game Quest Log."
 }

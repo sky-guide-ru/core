@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.2.126
+
+- RU: в Fairy Souls добавлена справка о 18 душах вне списка координат: рыбалка, комнаты Catacombs, Garden, Placeable Fairy Soul, Fairy Mineshaft и Rift. Общий прогресс отделён от ручных отметок; уточнены награды Tia. ID, номера и сохранённые отметки точек не меняются.
+- EN: Fairy Souls now explains the 18 souls outside the coordinate checklist: fishing, Catacombs rooms, Garden, Placeable Fairy Soul, Fairy Mineshaft and Rift. Overall progress is distinguished from manual marks, and Tia rewards are corrected. Existing point IDs, numbering and marks are preserved.
+
 ## 0.2.125
 
 - RU: пошаговое улучшение бура перенесено в Mining; сохранены выбор бура и отметки рецептов. Все варианты Omelette распознаются, Blue Cheese и Sunny Side показаны как варианты. Докупка компонентов отделена от полной цены рецепта; деталь другого бура автоматически не расходуется. Coating доступен для DR-X655 и других буров, исправлен счётчик Polarvoid. Процент чек-листа и условный порядок улучшений больше не названы приростом силы и окупаемостью.

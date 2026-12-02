@@ -495,5 +495,8 @@
  "В [гайдах Slayer](guides/slayer-zombie#wear) исправлен подбор вещей, закрытых уровнем персонажа.": "Fixed [Slayer guides](guides/slayer-zombie#wear) selecting items locked by character level.",
  "Улучшение бура — в Mining": "Drill upgrades in Mining",
  "Детали и переход на следующий бур собраны в [гайде Mining](guides/mining).": "Parts and the next drill are together in the [Mining guide](guides/mining).",
- "Стоимость докупки компонентов учитывает установленные детали, для модуля есть варианты.": "Missing-component costs account for installed parts, with a choice of upgrade modules."
+ "Стоимость докупки компонентов учитывает установленные детали, для модуля есть варианты.": "Missing-component costs account for installed parts, with a choice of upgrade modules.",
+ "Fairy Souls: другие способы получения": "Fairy Souls: other sources",
+ "В [Душах и коллекциях](guides/collectibles) — подсказки по рыбалке, Catacombs и другим источникам.": "[Souls & collections](guides/collectibles) explains fishing, Catacombs and other sources.",
+ "Общий прогресс Fairy Souls отделён от отметок точек на островах.": "Overall Fairy Soul progress is distinguished from marks on island points."
 }
