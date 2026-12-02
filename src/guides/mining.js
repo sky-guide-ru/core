@@ -1,4 +1,5 @@
 // Гайд по добыче: Heart of the Mountain, Powder, Crystal Hollows, Glacite Tunnels и Mineshafts, снаряжение, заработок.
+import { drillGuideData } from './drill-upgrades.js';
 import { treePerks } from '../advisor/lib/hotm.js';
 import { hotmTreeSection } from './trees/index.js';
 import { petLadderSection, petNextStep } from './pets.js';
@@ -183,6 +184,7 @@ export default {
     });
     if (!bestDrill.length) sections[sections.length - 1].note = 'Буров не нашлось в инвентаре, сундуках и рюкзаках. Если бур лежит в Storage на острове, API его не видит.';
 
+    sections.push({ kind: 'drillUpgrades', title: 'Улучшить бур', news: 'forge-drill', data: drillGuideData(m, ctx) });
     sections.push(equipSection(ctx, 'mining'));
     const ladder = petLadder(ctx, 'mining').rows;
     sections.push(petsBlock(ctx, petLadderSection(ctx, 'mining'), [], ladder.map(r => r.type), ladder, { goals: MINING_PET_GOALS, tip: MINING_PETS_TIP }));

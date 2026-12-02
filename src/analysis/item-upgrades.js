@@ -382,6 +382,7 @@ function gemSteps(it, cls, ctx) {
 
 const NECRON_BLADES = new Set(['HYPERION', 'VALKYRIE', 'SCYLLA', 'ASTRAEA', 'NECRON_BLADE']);
 const SCROLLS = [['IMPLOSION_SCROLL', 'Implosion'], ['SHADOW_WARP_SCROLL', 'Shadow Warp'], ['WITHER_SHIELD_SCROLL', 'Wither Shield']];
+const DRILL_MODULE_OPTIONS = ['GOBLIN_OMELETTE_BLUE_CHEESE', 'GOBLIN_OMELETTE_SUNNY_SIDE'];
 const DRILL_PARTS = [
   ['engine', /DRILL_ENGINE/, 'AMBER_POLISHED_DRILL_ENGINE', 'Двигатель бура'],
   ['tank', /FUEL_TANK/, 'PERFECTLY_CUT_FUEL_TANK', 'Топливный бак'],
@@ -432,13 +433,15 @@ function extraSteps(it, cls, ctx) {
     s.push(simple('tuner', 'books', 'Transmission Tuner ×4', partCount(it, 'TRANSMISSION_TUNER'), 4, 'TRANSMISSION_TUNER', ctx, 1.5));
   }
   if (/DRILL/.test(T) || /_DRILL$|DRILL_/.test(it.id || '')) {
-    for (const [k, re, best, ru] of DRILL_PARTS) {
+    const installed = (it.upgrades || []).find(u => u.kind === 'drill' && /OMELETTE/.test(u.id));
+    for (const [k, re, defaultBest, ru] of DRILL_PARTS) {
+      const best = k === 'module' && DRILL_MODULE_OPTIONS.includes(installed?.id) ? installed.id : defaultBest;
       const cur = (it.upgrades || []).find(u => u.kind === 'drill' && re.test(u.id));
       const p = ctx.priceOf(best);
-      s.push({ key: tx`drill:${k}`, group: 'core', title: tx`${ru}: ${title(best)}`, current: cur ? title(cur.id) : 'нет', target: title(best), done: cur?.id === best, cost: cur?.id === best ? 0 : p || null, parts: [{ id: best, count: 1, price: p }], impact: 6 });
+      s.push({ key: tx`drill:${k}`, group: 'core', title: tx`${ru}: ${title(best)}`, current: cur ? title(cur.id) : 'нет', target: title(best), done: cur?.id === best, cost: cur?.id === best ? 0 : p || null, parts: [{ id: best, count: 1, price: p }], impact: 6, ...(k === 'module' ? { note: 'Blue Cheese: +1 к открытым перкам HotM; Sunny Side: +50 Mining Fortune, расход топлива ×4. Выбор зависит от способа добычи.', alternatives: DRILL_MODULE_OPTIONS.map(id => ({ id, price: ctx.priceOf(id) || null })) } : {}) });
     }
     s.push(simple('polarvoid', 'books', 'Polarvoid Book ×5', partCount(it, 'POLARVOID_BOOK'), 5, 'POLARVOID_BOOK', ctx, 2));
-    if (it.id === 'DIVAN_DRILL') s.push(simple('divan_coating', 'core', 'Divan Powder Coating', partCount(it, 'DIVAN_POWDER_COATING'), 1, 'DIVAN_POWDER_COATING', ctx, 4));
+    s.push(simple('divan_coating', 'core', 'Divan Powder Coating', partCount(it, 'DIVAN_POWDER_COATING'), 1, 'DIVAN_POWDER_COATING', ctx, 4));
   }
   if (/HOE|FARMING/.test(T) || (cls.role === 'farming' && cls.kind === 'tool')) s.push({ ...simple('ffd', 'books', 'Farming for Dummies ×5', partCount(it, 'FARMING_FOR_DUMMIES'), 5, 'FARMING_FOR_DUMMIES', ctx, 3), why: '+1 Farming Fortune за книгу' });
   if (cls.kind === 'accessory') {

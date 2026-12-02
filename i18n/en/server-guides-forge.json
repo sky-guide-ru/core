@@ -11,5 +11,6 @@
  "≈ {0}/ч на все слоты": "≈ {0}/h on all slots",
  "Как работает Forge": "How the Forge works",
  "The Forge в Dwarven Mines (/warp forge) открывается с HotM 1. Положи материалы в слот — предмет куётся в реальном времени, даже когда ты не в игре.": "The Forge in the Dwarven Mines (/warp forge) opens at HotM 1. Put materials in a slot — the item forges in real time, even while you are offline.",
- "Слоты добавляются с уровнями HotM, перк Quick Forge ускоряет ковку до 30%. Детали бура снимает и переставляет Jotraeline Greatforge в той же кузнице.": "Slots come with HotM levels, the Quick Forge perk speeds forging up to 30%. Jotraeline Greatforge in the same forge installs and removes drill parts."
+ "Слоты добавляются с уровнями HotM, перк Quick Forge ускоряет ковку до 30%. Детали бура снимает и переставляет Jotraeline Greatforge в той же кузнице.": "Slots come with HotM levels, the Quick Forge perk speeds forging up to 30%. Jotraeline Greatforge in the same forge installs and removes drill parts.",
+ "Пошаговая цепочка — в гайде Mining: около {0} дн. ковки на твоих слотах.": "Step-by-step recipe in the Mining guide: about {0} days of forging on your slots."
 }

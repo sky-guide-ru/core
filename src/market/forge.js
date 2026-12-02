@@ -165,7 +165,8 @@ export const DRILL_CHAINS = [
   { key: 'tank', label: 'Топливный бак', field: 'drill_part_fuel_tank', icon: 'MITHRIL_FUEL_TANK', why: 'больше топлива',
     ids: ['MITHRIL_FUEL_TANK', 'TITANIUM_FUEL_TANK', 'GEMSTONE_FUEL_TANK', 'PERFECTLY_CUT_FUEL_TANK'] },
   { key: 'module', label: 'Модуль', field: 'drill_part_upgrade_module', icon: 'GOBLIN_OMELETTE', why: 'бонус модуля',
-    ids: ['GOBLIN_OMELETTE', 'GOBLIN_OMELETTE_BLUE_CHEESE'] },
+    ids: ['GOBLIN_OMELETTE', 'GOBLIN_OMELETTE_BLUE_CHEESE'],
+    variants: ['GOBLIN_OMELETTE', 'GOBLIN_OMELETTE_BLUE_CHEESE', 'GOBLIN_OMELETTE_SUNNY_SIDE', 'GOBLIN_OMELETTE_SPICY', 'GOBLIN_OMELETTE_PESTO'] },
 ];
 export const DRILLS = [
   ['MITHRIL_DRILL_1', 'MITHRIL_DRILL_2', 'TITANIUM_DRILL_1', 'TITANIUM_DRILL_2', 'TITANIUM_DRILL_3', 'TITANIUM_DRILL_4', 'DIVAN_DRILL'],
@@ -180,7 +181,7 @@ const drillRank = id => {
 const drillParts = item => {
   const parts = {};
   for (const u of item?.upgrades || []) if (u.kind === 'drill') {
-    const c = DRILL_CHAINS.find(ch => ch.ids.includes(u.id));
+    const c = DRILL_CHAINS.find(ch => (ch.variants || ch.ids).includes(u.id));
     if (c) parts[c.key] = u.id;
   }
   return parts;
@@ -272,6 +273,12 @@ function critPath(list) {
   return Math.max(0, ...list.map(s => len(s.id)));
 }
 
+// Compare every priced forge route; a missing quote does not mean zero cost.
+export function cheapestForgeCost(plan) {
+  const costs = [plan.purchaseCost, plan.cost].filter(x => Number.isFinite(x) && x >= 0);
+  return costs.length ? Math.min(...costs) : null;
+}
+
 /**
  * Что улучшить в буре: следующая деталь в каждой цепочке и следующий бур, у каждого — пошаговая цепочка Forge.
  * @param {object} items база NEU
@@ -280,29 +287,48 @@ function critPath(list) {
 export function drillUpgrades(items, o = {}) {
   const h = hotmOf(o.member);
   const chainOpts = { stock: o.stock, price: o.price, qf: o.qf || 0, slots: o.slots || 2, noMarket: !!o.noMarket };
-  const make = (key, label, icon, cur, next, why) => {
+  const make = (key, label, icon, cur, next, why, stock) => {
     if (!next || !items?.get?.(next)) return null;
     const r = forgeRecipe(items, next);
     const req = hotmReq(r?.crafttext);
-    const ch = forgeChain(items, next, chainOpts);
+    const ch = forgeChain(items, next, { ...chainOpts, stock });
+    const inputs = Object.entries(r?.inputs || {});
+    const priced = inputs.map(([id, n]) => {
+      const unit = id === 'SKYBLOCK_COIN' ? 1 : o.noMarket ? null : o.price?.(id);
+      const have = id === 'SKYBLOCK_COIN' ? 0 : Math.min(n, stock?.get(id) || 0);
+      const missing = n - have;
+      return { id, name: nameOf({ items }, id), need: n, have, missing, cost: missing ? unit > 0 ? unit * missing : null : 0, full: unit > 0 ? unit * n : null };
+    });
+    const purchaseCost = !o.noMarket && priced.length && priced.every(x => x.cost != null) ? priced.reduce((a, x) => a + x.cost, 0) : null;
+    const recipeCost = !o.noMarket && priced.length && priced.every(x => x.full != null) ? priced.reduce((a, x) => a + x.full, 0) : null;
     const ready = !o.noMarket && o.priceAh ? o.priceAh(next) : null;
     return { key, label, icon, current: cur, currentName: cur ? nameOf({ items }, cur) : null, next, nextName: nameOf({ items }, next), why,
-      hotm: req, locked: req > h ? tx`HotM ${req}` : null, readyPrice: ready || null, ...ch };
+      hotm: req, locked: req > h ? tx`HotM ${req}` : null, readyPrice: ready || null, purchaseCost, recipeCost, purchaseMaterials: priced, comparisonCost: cheapestForgeCost({ purchaseCost, cost: ch.cost }), ...ch };
   };
-  // цепочки одной и той же детали у разных буров совпадают: считаем один раз
-  const memo = new Map();
-  const cached = (...a) => { const k = a.join('|'); if (!memo.has(k)) memo.set(k, make(...a)); return memo.get(k); };
   const planFor = drill => {
+    const stock = new Map(o.stock || []);
+    // An installed part on another drill is not automatically available for this one.
+    for (const [, copies] of o.owned || []) for (const it of copies) for (const u of it.upgrades || []) {
+      if (u.kind === 'drill') stock.set(u.id, Math.max(0, (stock.get(u.id) || 0) - 1));
+    }
+    for (const id of Object.values(drill?.parts || {})) stock.set(id, (stock.get(id) || 0) + 1);
     const out = [];
     for (const c of DRILL_CHAINS) {
       const cur = drill?.parts?.[c.key] || null;
-      const i = cur ? c.ids.indexOf(cur) : -1;
-      out.push(cached(c.key, c.label, c.icon, cur, c.ids[i + 1], c.why));
+      if (c.key === 'module') {
+        for (const next of ['GOBLIN_OMELETTE_BLUE_CHEESE', 'GOBLIN_OMELETTE_SUNNY_SIDE']) {
+          if (cur === next) continue;
+          const why = next.endsWith('BLUE_CHEESE') ? '+1 к открытым перкам HotM' : '+50 Mining Fortune; расход топлива ×4';
+          out.push(make(`module:${next}`, 'Вариант модуля', c.icon, cur, next, why, stock));
+        }
+      } else {
+        const i = cur ? c.ids.indexOf(cur) : -1;
+        out.push(make(c.key, c.label, c.icon, cur, c.ids[i + 1], c.why, stock));
+      }
     }
-    // сам бур: следующий в своей линейке; без бура — первый Mithril Drill
     const line = drill ? DRILLS.find(l => l.includes(drill.id)) : DRILLS[0];
     const nextDrill = drill ? line[line.indexOf(drill.id) + 1] : line[0];
-    out.push(cached('drill', 'Сам бур', drill?.id || 'MITHRIL_DRILL_1', drill?.id || null, nextDrill, null));
+    out.push(make('drill', 'Сам бур', drill?.id || 'MITHRIL_DRILL_1', drill?.id || null, nextDrill, 'Детали можно переставить', stock));
     return out.filter(Boolean);
   };
   const all = playerDrills(o.owned).slice(0, 8);
@@ -315,6 +341,8 @@ export function drillUpgrades(items, o = {}) {
 export function forgeForSelf(upgrades) {
   const seen = new Map();
   for (const p of upgrades?.parts || []) {
+    // Mutually exclusive module options are chosen in Mining, not auto-queued together.
+    if (p.key?.startsWith('module:')) continue;
     if (p.locked) continue;
     for (const s of p.steps) {
       if (s.done || seen.has(s.id)) continue;
