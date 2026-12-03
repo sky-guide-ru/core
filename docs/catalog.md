@@ -13,7 +13,7 @@
 ## Выход `buildCatalog()`
 - `items[id]` — карточка: `name, rarity, category, slot, kind, stats, tieredStats, requires[{type,node,text}], gemSlots, stars, dungeon, salvage, prestige, minion,
   abilities, setBonus, set, gameStage, museum, flags, npcSell, obtainment{text,refs}, wiki, sources[], noSell, in[], from{поле: источник}`.
-- `sources[id]` — `kind: craft|forge|npc_shop|trade|drop|kat|fishing`, `output, count, inputs, coins, by, chance, where, condition`.
+- `sources[id]` — `kind: craft|forge|npc_shop|trade|drop|kat|fishing|lore|anvil`, `output, count, inputs, coins, by, chance, where, condition`. `lore` — место из списка «Sources» в лоре NEU (книги чар, `where` — текст), `anvil` — две книги уровня n-1. Рыбалка — только то, что ловится само (без сжатых вещей и дропа морских существ).
 - `nodes[id]` — `item:` не хранится (это карточки), остальное: `mob:, npc:, island:, warp:, poi:, skill:<скилл>:<ур>, collection:<ID>:<тир>, slayer:, slayer_boss:,
   catacombs:, floor:, hotm:, hotf:, garden:, kuudra:, enchant:, reforge:, essence:, pet:, minion:, set:, fishing:, mayor:, bingo:, event:, fairy_souls:`.
   Узел, на который есть ссылка, но нет данных, — `stub: true` (видно в отчёте).

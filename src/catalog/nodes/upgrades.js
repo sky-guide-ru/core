@@ -2,6 +2,18 @@
 // Источники: NEU constants (enchants, reforges, reforgestones, essenceshops, pets, parents), карточки справочника. Чистые функции.
 
 const lower = s => String(s || '').toLowerCase();
+const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL'];
+/** Виды, у которых семья NEU бывает цепочкой улучшений */
+export const FAMILY_KINDS = new Set(['accessory', 'pet', 'minion', 'enchant_book', 'rune', 'armor', 'weapon', 'tool', 'equipment', 'sack', 'pet_item']);
+const PREFIX = { SMALL: 1, MEDIUM: 2, LARGE: 3, EXTRA_LARGE: 4, HOT: 1, BURNING: 2, FIERY: 3, INFERNAL: 4 };
+/** Уровень вещи в семье: [редкость, приставка (мешки, тиры Kuudra), номер (тир, уровень)] */
+export function familyRank(id, card) {
+  const r = RARITIES.indexOf(String(card?.rarity || '').replace(/\s+/g, '_'));
+  const pre = /^(EXTRA_LARGE|SMALL|MEDIUM|LARGE|HOT|BURNING|FIERY|INFERNAL)_/.exec(id);
+  const num = /[_;](\d+)$/.exec(id);
+  return [r, pre ? PREFIX[pre[1]] : 0, num ? +num[1] : 0];
+}
+const cmpRank = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
 export function upgradeNodes(constants = {}, cards = new Map()) {
   const nodes = [], edges = [];
@@ -40,10 +52,15 @@ export function upgradeNodes(constants = {}, cards = new Map()) {
     nodes.push({ id: `pet:${type}`, kind: 'pet', pet: type, skill: lower(constants.pets.pet_types[type]), title: constants.pets.id_to_display_name?.[type] || type });
     for (let r = 0; r <= 5; r++) if (cards.has(`${type};${r}`)) edges.push({ from: `item:${type};${r}`, to: `pet:${type}`, type: 'is' });
   }
-  // Семьи аксессуаров: родитель → улучшение
+  // Семьи вещей. NEU parents.json только группирует варианты одной вещи для списка (порядок любой, а красители, скины,
+  // цвета шерсти, Wither → Necron/Storm — просто соседи). Улучшение — только там, где растёт редкость или тир.
   for (const [parent, kids] of Object.entries(constants.parents || {})) {
-    const chain = [parent, ...(kids || [])];
-    for (let i = 1; i < chain.length; i++) if (cards.has(chain[i - 1]) && cards.has(chain[i])) edges.push({ from: `item:${chain[i - 1]}`, to: `item:${chain[i]}`, type: 'upgrades_to', via: 'family' });
+    const group = [parent, ...(kids || [])].filter(id => FAMILY_KINDS.has(cards.get(id)?.kind));
+    const ranked = group.map(id => ({ id, r: familyRank(id, cards.get(id)) })).sort((a, b) => cmpRank(a.r, b.r));
+    for (let i = 1; i < ranked.length; i++) {
+      if (cmpRank(ranked[i - 1].r, ranked[i].r) === 0) continue;   // тот же уровень — вариант, не улучшение
+      edges.push({ from: `item:${ranked[i - 1].id}`, to: `item:${ranked[i].id}`, type: 'upgrades_to', via: 'family' });
+    }
   }
   // Миньоны: тип → тиры
   const minions = new Map();

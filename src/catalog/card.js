@@ -24,12 +24,13 @@ export function kindOf(id, category) {
     else if (/^[A-Z0-9_]+;\d+$/.test(id) && cat === 'PET') kind = 'pet';
     else if (/_RUNE;\d+$/.test(id)) kind = 'rune';                 // руны — не книги чар
     else if (/^POTION_[A-Z0-9_]+;\d+$/.test(id)) kind = 'potion';  // зелья по уровням — тоже не книги
+    else if (/^BINGO;\d+$/.test(id)) kind = 'cosmetic';             // головы Bingo, не книги
     else if (/^[A-Z0-9_]+;\d+$/.test(id)) kind = 'enchant_book';
     else if (cat === 'REFORGE_STONE') kind = 'reforge_stone';
     else if (cat === 'COSMETIC' || /^(PARTY_HAT|BALLOON_HAT|DYE_)/.test(id)) kind = 'cosmetic';
     else if (/_GENERATOR_\d+$/.test(id)) kind = 'minion';
     else if (cat === 'PET_ITEM') kind = 'pet_item';
-    else if (cat) kind = cat.toLowerCase();
+    else if (cat && !/^(NONE|ITEM)$/.test(cat)) kind = cat.toLowerCase();
     else kind = 'material';
   }
   return { slot, kind };
@@ -51,12 +52,20 @@ export function makeCard(id, h, n) {
   };
   pick('name', ['hypixel', H], ['neu', N]);
   pick('rarity', ['hypixel', H], ['neu', N]);
+  // Hypixel пишет NONE/ITEM, когда тип не задан, — тогда тип из лора NEU точнее
+  if (/^(NONE|ITEM)$/i.test(H.category || '') && N.type) delete H.category;
   pick('category', ['hypixel', H], ['neu', N, 'type']);
+  // Hypixel не пишет редкость COMMON (поле tier просто пропущено)
+  if (!card.rarity && h) { card.rarity = 'COMMON'; from.rarity = 'hypixel'; }
   pick('stats', ['hypixel', H], ['neu', N]);
   for (const k of ['tieredStats', 'requires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',
     'itemSpecific', 'obtainment', 'riftObtainment', 'museum', 'gameStage', 'flags', 'npcSell', 'motesSell', 'material']) pick(k, ['hypixel', H]);
   for (const k of ['abilities', 'setBonus', 'wiki', 'craftReqText', 'slayerReq']) pick(k, ['neu', N]);
+  if (!card.requires && N.requires) { card.requires = N.requires; from.requires = 'neu'; }
+  // soulbound: хватит любого из источников (Hypixel иногда не ставит флаг, лор NEU — ставит)
+  if (!card.flags?.soulbound && N.soulbound) { card.flags = { ...card.flags, soulbound: N.soulbound }; from.flags = from.flags || 'neu'; }
   Object.assign(card, kindOf(id, card.category));
+  if (N.type === 'POWER STONE') card.kind = 'power_stone';
   card.in = [h && 'hypixel', n && 'neu'].filter(Boolean);
   card.from = from;
   card.sources = [];

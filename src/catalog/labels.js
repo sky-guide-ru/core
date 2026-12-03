@@ -36,6 +36,8 @@ const KIND_BRANCH = { shard: 'hunting', pet_item: 'pets', trophy: 'fishing', mut
 const RARITY_KINDS = new Set(['shard', 'pet_item', 'gemstone', 'reforge_stone']);
 const RARITY_STAGE = { COMMON: 'novice', UNCOMMON: 'early', RARE: 'early', EPIC: 'mid', LEGENDARY: 'late', MYTHIC: 'endgame', DIVINE: 'endgame' };
 const KUUDRA_STAGE = { basic: 'mid', hot: 'late', burning: 'late', fiery: 'endgame', infernal: 'endgame' };
+/** Остров магазина NPC → самый ранний этап, когда туда добираются */
+const ISLAND_STAGE = { hub: 'novice', farming_1: 'novice', foraging_1: 'novice', mining_1: 'novice', combat_1: 'novice', mining_2: 'early', fishing_1: 'early', dungeon_hub: 'early', garden: 'early', winter: 'early', combat_3: 'early', mining_3: 'early', foraging_2: 'mid', foraging_3: 'mid', crystal_hollows: 'mid', crimson_isle: 'mid', rift: 'mid', lotus_atoll: 'mid' };
 const TROPHY_STAGE = { bronze: 'mid', silver: 'mid', gold: 'late', diamond: 'endgame' };
 
 /** Этап и ветка, которые даёт узел графа (требование, тир коллекции, этаж, босс слеера…) */
@@ -122,7 +124,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     const item = `item:${c.id}`;
     const L = { branch: [], stage: null, role: [], unlocks: [], keep: null, prov: {} };
     const branch = new Set(), why = [];
-    let reqStage = null, gameStage = null, srcStage = null, petRole = null, dropsFromMob = false, mobStage = null;
+    let reqStage = null, gameStage = null, srcStage = null, petRole = null, dropsFromMob = false, mobStage = null, wayStage = null;
 
     // --- ветка и этап из данных (auto)
     if (c.museum?.category && MUSEUM_BRANCH[c.museum.category]) branch.add(MUSEUM_BRANCH[c.museum.category]);
@@ -170,22 +172,28 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
       else if (e.type === 'drops') {
         const ml = mobLabel.get(e.from), mob = nodes[e.from];
         if (ml?.branch) branch.add(ml.branch);
-        if (ml?.stage) srcStage = srcStage == null ? ml.stage : srcStage;
+        if (ml?.stage) wayStage = minStage(wayStage, ml.stage);
         if (mob?.kind === 'sea_creature') branch.add('fishing');
         else if (mob?.panorama === 'dungeon') branch.add('dungeons');
-        else {
-          dropsFromMob = true;
+        if (mob?.panorama !== 'dungeon') {
+          if (mob?.kind !== 'sea_creature') dropsFromMob = true;
           // обычный моб: этап по уровню самого слабого моба, с которого падает
           const lv = +mob?.level;
           if (lv > 0 && !ml?.stage) mobStage = minStage(mobStage, by(lv, [[15, 'novice'], [50, 'early'], [150, 'mid'], [350, 'late'], [Infinity, 'endgame']]));
         }
+      } else if (e.type === 'sells' && !(e.cost || []).length) {
+        // магазин NPC за монеты: этап не позже острова, где он стоит (Hub — с первого дня)
+        const st = ISLAND_STAGE[nodes[e.from]?.island];
+        if (st) wayStage = minStage(wayStage, st);
       } else if (e.type === 'catches') branch.add('fishing');
     }
     if (c.sources.some(s => s.startsWith('forge:'))) branch.add('mining');
     for (const e of out.get(item) || []) if (e.type === 'collect') { const cat = nodes[e.to]?.category; if (SKILL_BRANCH[cat]) branch.add(SKILL_BRANCH[cat]); else if (cat === 'rift') branch.add('rift'); }
 
     if (!branch.size && dropsFromMob) branch.add('combat');
-    if (srcStage == null && mobStage) srcStage = mobStage;
+    // этап по источнику — самый ранний способ достать вещь (моб, NPC), но не раньше того, что её открывает
+    wayStage = minStage(wayStage, mobStage);
+    srcStage = minStage(srcStage, wayStage);
 
     // --- роль (rule)
     const role = new Set();
@@ -198,6 +206,12 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
         const st = c.stats || {};
         if (!role.size) role.add((+st.intelligence || 0) > 2 * ((+st.strength || 0) + (+st.critical_damage || 0)) ? 'mage' : 'melee');
       } else for (const r of sr) role.add(r);
+      // броня и экипировка скилла (Farmer Boots, Farm Suit) без атакующих статов — роль скилла, а не tank
+      const st = c.stats || {};
+      const SKILL_ROLE = { farming: 'farmer', mining: 'miner', fishing: 'fisher', foraging: 'forager' };
+      const sk = [...branch].filter(b => SKILL_ROLE[b]);
+      if (c.kind !== 'weapon' && sk.length === 1 && ![...branch].some(b => b === 'combat' || b === 'dungeons' || b === 'slayer')
+        && !(+st.strength || +st.critical_damage || +st.intelligence || +st.ferocity)) { role.delete('tank'); role.add(SKILL_ROLE[sk[0]]); }
     }
     if (!branch.size && (c.kind === 'armor' || c.kind === 'weapon' || c.kind === 'equipment')) {
       // боевое снаряжение без других подсказок; инструменты ролей miner/farmer/… дают свою ветку
@@ -243,12 +257,27 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
   }
 
   // --- вещи из крафта: ветка — от ингредиентов, этап — не раньше самого позднего ингредиента (Enchanted X → ветка и этап X)
-  const ingredients = new Map();
+  const ingredients = new Map(), recipes = new Map();
   for (const e of edges) if (e.type === 'ingredient_of' && e.to.startsWith('item:')) {
     const to = e.to.slice(5);
-    if (!ingredients.has(to)) ingredients.set(to, new Set());
+    if (!ingredients.has(to)) { ingredients.set(to, new Set()); recipes.set(to, new Map()); }
     ingredients.get(to).add(e.from.slice(5));
+    const r = recipes.get(to);
+    if (!r.has(e.via)) r.set(e.via, []);
+    r.get(e.via).push(e.from.slice(5));
   }
+  // этап по рецептам: у каждого рецепта — самый поздний ингредиент, из рецептов — самый ранний
+  const recipeStage = id => {
+    let best = null, any = false;
+    for (const ins of recipes.get(id).values()) {
+      const st = ins.map(i => cards.get(i)?.labels?.stage?.from).filter(Boolean);
+      if (!st.length) continue;
+      any = true;
+      const mx = maxStage(...st);
+      best = best == null ? mx : minStage(best, mx);
+    }
+    return any ? best : null;
+  };
   for (let pass = 0; pass < 6; pass++) {
     let changed = false;
     for (const [id, ins] of ingredients) {
@@ -261,8 +290,10 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
         const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([b]) => b);
         if (top.length) { L.branch = top; L.prov.branch = 'craft'; changed = true; }
       }
-      if (!L.stage || L.prov.stage === 'rarity') {
-        const st = maxStage(...ls.map(l => l.stage?.from));
+      // вещь, которую можно только скрафтить, не раньше своего рецепта
+      const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil):/.test(x));
+      if (!L.stage || L.prov.stage === 'rarity' || (onlyCraft && (L.prov.stage === 'source' || L.prov.stage === 'craft'))) {
+        const st = recipeStage(id) || (!L.stage ? maxStage(...ls.map(l => l.stage?.from)) : null);
         if (st && (!L.stage || S(st) > S(L.stage.from))) {
           L.stage = { from: st, to: null }; L.prov.stage = 'craft'; L.conf = Math.max(L.conf, 0.55); changed = true;
         }
@@ -291,7 +322,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     if (!L.stage) continue;
     const next = L.upgradesTo.map(to => cards.get(to.slice(5))?.labels?.stage?.from).filter(Boolean);
     const to = next.length ? next.reduce((a, b) => (S(b) < S(a) ? b : a)) : null;
-    if (to && S(to) >= S(L.stage.from)) L.stage.to = to;
+    if (to && S(to) > S(L.stage.from)) L.stage.to = to;
   }
 
   // --- ручные ярлыки поверх всего

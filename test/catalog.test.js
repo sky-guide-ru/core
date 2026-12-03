@@ -71,7 +71,7 @@ test('источники: крафт, дроп, NPC, улов рыбалки; р
   const s = cat.items.HARDENED_DIAMOND_CHESTPLATE.sources;
   assert.deepEqual(s, ['craft:HARDENED_DIAMOND_CHESTPLATE']);
   assert.ok(cat.items.SHARK_FIN.sources.includes('drop:SHARK_FIN'));
-  assert.ok(cat.items.SHARK_FIN.sources.includes('fishing:SHARK_FIN'));
+  assert.ok(!cat.items.SHARK_FIN.sources.includes('fishing:SHARK_FIN'), 'дроп морского существа — не улов');
   assert.deepEqual(cat.items.BLOBFISH_BRONZE.sources, ['fishing:BLOBFISH_BRONZE'], 'Trophy Fish из двух файлов — один источник');
   assert.equal(cat.sources['fishing:BLOBFISH_BRONZE'].condition, 'Caught everywhere.');
   assert.ok(cat.items['LURE;1'].sources.includes('fishing:LURE;1'), 'LURE из SkyHanni → книга LURE;1');
@@ -146,4 +146,37 @@ test('живые цены: рынок, себестоимость крафта, 
   assert.equal(iron.mode, 'ironman');
   assert.equal(iron.market, null, 'Ironman: без цен рынка');
   assert.equal(iron.craft, null, 'ингредиенты не купить ни на рынке, ни у NPC');
+});
+
+test('сверка 03.12: книги по лору и Anvil, рыбалка без сжатых вещей, дубли, семьи по возрастанию, вид и soulbound', () => {
+  const book = (lvl, rarity) => neuItem(`SHARPNESS;${lvl}`, `Sharpness ${lvl}`, { rarity, lore: ['§7Sources:', '§7 - Enchantment Table (§aI-V§7)', '§7 - Bazaar (§aVI-VII§7)', '§7 - Scorpius (§aVII§7)', '§7Applied To:', '§7 - Sword', 'Combinable in Anvil'] });
+  const mob = { type: 'drops', name: 'Zombie', level: 1, drops: [{ id: 'ROTTEN_FLESH', chance: '100%' }] };
+  const n = { items: new Map([
+    book(5, 'UNCOMMON'), book(6, 'RARE'), book(7, 'EPIC'),
+    neuItem('ROTTEN_FLESH', 'Rotten Flesh', { rarity: 'COMMON' }), neuItem('ENCHANTED_SPONGE', 'Enchanted Sponge', { rarity: 'UNCOMMON' }),
+    neuItem('ZOMBIE_MONSTER', 'Zombie', { recipes: [mob, mob] }),
+    neuItem('ZOMBIE_TALISMAN', 'Zombie Talisman', { rarity: 'COMMON', type: 'ACCESSORY' }), neuItem('ZOMBIE_RING', 'Zombie Ring', { rarity: 'UNCOMMON', type: 'ACCESSORY' }),
+    neuItem('ZOMBIE_ARTIFACT', 'Zombie Artifact', { rarity: 'RARE', type: 'ACCESSORY' }),
+    neuItem('DYE_A', 'A Dye', { rarity: 'EPIC' }), neuItem('DYE_B', 'B Dye', { rarity: 'LEGENDARY' }),
+    neuItem('STONE_X', 'Stone X', { rarity: 'RARE', type: 'POWER STONE', lore: ['§8§l* §8Soulbound §8§l*'] }),
+    neuItem('BINGO;1', 'Bingo head'),
+  ]), constants: { parents: { ZOMBIE_ARTIFACT: ['ZOMBIE_RING', 'ZOMBIE_TALISMAN'], DYE_A: ['DYE_B'] } } };
+  const h = { items: [{ id: 'MYSTERY', name: 'Mystery', category: 'NONE' }, { id: 'STONE_X', name: 'Stone X', tier: 'RARE', category: 'REFORGE_STONE' }] };
+  const sh = { constants: { FishingProfitItems: { categories: { Water: ['ENCHANTED_SPONGE', 'ROTTEN_FLESH'] } } } };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, now: 1 });
+  const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
+  assert.deepEqual(kinds('SHARPNESS;5'), ['lore']);
+  assert.deepEqual(kinds('SHARPNESS;7'), ['anvil', 'lore'], 'Bazaar — рынок, не источник; VII = Scorpius + две VI на Anvil');
+  assert.equal(c.sources['lore:SHARPNESS;7'].where, 'Scorpius');
+  assert.deepEqual(c.sources['anvil:SHARPNESS;7'].inputs, [{ id: 'SHARPNESS;6', count: 2 }]);
+  assert.deepEqual(c.items.ENCHANTED_SPONGE.sources, [], 'сжатую вещь не ловят');
+  assert.deepEqual(kinds('ROTTEN_FLESH'), ['drop', 'fishing'], 'одинаковый дроп дважды — один источник');
+  const up = c.edges.filter(e => e.via === 'family').map(e => `${e.from.slice(5)}>${e.to.slice(5)}`);
+  assert.deepEqual(up, ['ZOMBIE_TALISMAN>ZOMBIE_RING', 'ZOMBIE_RING>ZOMBIE_ARTIFACT'], 'семья — по возрастанию, красители не цепочка');
+  assert.equal(c.items.STONE_X.kind, 'power_stone');
+  assert.equal(c.items.STONE_X.labels.keep, 'soulbound', 'soulbound из лора NEU');
+  assert.equal(c.items['BINGO;1'].kind, 'cosmetic');
+  assert.equal(c.items.MYSTERY.kind, 'material');
+  assert.equal(c.items.MYSTERY.rarity, 'COMMON', 'Hypixel не пишет COMMON');
+  assert.equal(c.items.ZOMBIE_TALISMAN.labels.stage?.from, 'novice');
 });

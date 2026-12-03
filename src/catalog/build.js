@@ -38,9 +38,20 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // 2. Источники
   const { sources: neuSrc, mobs, npcs } = neuSources(neuItems);
   const sh = skyhanniData(skyhanni, resolve, mobs);
-  const sources = [], orphanSources = [];
+  const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();
+  // Рыбалка SkyHanni — список трекера прибыли, а не улова: сжатые ENCHANTED_* поймать нельзя,
+  // а дроп морских существ уже есть в NEU как drop. Оставляем только то, что ловится само.
+  const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
+  const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output));
+  // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
+  const seenSrc = new Set();
+  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort()]);
   for (const s of [...neuSrc, ...sh.sources]) {
+    if (!fishingOk(s)) { skipped.fishing++; continue; }
+    const sk = sameKey(s);
+    if (seenSrc.has(sk)) { skipped.duplicate++; continue; }
+    seenSrc.add(sk);
     const out = resolve(s.output);
     if (!out) { orphanSources.push(s); continue; }
     s.output = out;
@@ -57,7 +68,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const E = (from, to, type, extra) => edges.push({ from, to, type, ...extra });
   for (const s of sources) {
     const to = `item:${s.output}`;
-    if (s.kind === 'craft' || s.kind === 'forge') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
+    if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'anvil') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
     else if (s.kind === 'npc_shop' || s.kind === 'trade') E(`npc:${s.by}`, to, 'sells', { via: s.id, coins: s.coins || 0, cost: s.inputs });
     else if (s.kind === 'drop') E(`mob:${s.by}`, to, 'drops', { via: s.id, chance: s.chance });
     else if (s.kind === 'kat') E(`item:${s.inputs[0]?.id}`, to, 'upgrades_to', { via: s.id });
@@ -123,6 +134,6 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     edges,
     navigation: sh.navigation,
   };
-  catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: sh.unresolved, orphanSources, stubs, prev, labels });
+  catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: sh.unresolved, orphanSources, stubs, skipped, prev, labels });
   return catalog;
 }
