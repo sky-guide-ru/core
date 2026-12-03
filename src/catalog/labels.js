@@ -197,6 +197,9 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
         // магазин NPC за монеты: этап не позже острова, где он стоит (Hub — с первого дня)
         const st = ISLAND_STAGE[nodes[e.from]?.island];
         if (st) wayStage = minStage(wayStage, st);
+      } else if (e.type === 'sells' && e.coins >= 1e7) {
+        // дорогая покупка у NPC: от 10M — late, от 100M — endgame (Golden Dragon Egg за 500M)
+        wayStage = minStage(wayStage, e.coins >= 1e8 ? 'endgame' : 'late');
       } else if (e.type === 'gathers') {
         // добыча на острове: этап острова и требований зоны (Mining 12, HOTM 4…)
         const isl = e.from.slice(7);
