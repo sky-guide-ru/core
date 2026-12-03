@@ -94,10 +94,10 @@ test('режим профиля фильтрует способы получен
   assert.equal(iron.market, false);
   assert.deepEqual(iron.sources.map(s => s.kind), ['craft']);
   assert.equal(iron.obtainable, true);
-  assert.equal(sourcesFor('SOUL_THING', cat, 'ironman').obtainable, false, 'без своего источника в Ironman не достать');
+  assert.deepEqual(sourcesFor('SOUL_THING', cat, 'ironman').sources.map(s => s.kind), ['obtainment'], 'текст Hypixel «где взять» — свой способ получения');
   assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat, 'bingo').obtainable, false);
   assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat).obtainable, true, 'в обычном профиле можно купить');
-  assert.equal(sourcesFor('SOUL_THING', cat).obtainable, false, 'soulbound не купить');
+  assert.equal(sourcesFor('SOUL_THING', cat).obtainable, true, 'soulbound не купить, но есть способ из текста Hypixel');
   assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat, 'island').mode, 'island');
   assert.equal(cat.items.SOUL_THING.noSell, 'soulbound');
 });
@@ -245,4 +245,28 @@ test('способности и статы из лора: кнопка, урон
   assert.equal(c.stats.shot_cooldown, 0.5, 'стат, которого нет у Hypixel, — из лора');
   assert.equal(c.stats.damage, 225);
   assert.deepEqual(c.labels.role.sort(), ['mage', 'melee'], 'урон способности на ПКМ — ещё и магия');
+});
+
+test('дыры «как получить»: престиж брони Kuudra, Dark Auction, Year of the Witch, причина без источника, узлы требований', () => {
+  const n = { items: new Map([
+    neuItem('MIDAS_SWORD', "Midas' Sword", { rarity: 'LEGENDARY', lore: ['§7The ability damage bonus of this item', '§7is dependent on the price paid for it at the Dark Auction!'] }),
+    neuItem('FROG_LEGS', 'Frog Legs', { rarity: 'RARE', lore: ['§7Drops sometimes from §a Animal§7 mobs', '§7during the §5Year of the Witch§7!'] }),
+    neuItem('OLD_THING', 'Old Thing', { rarity: 'RARE' }),
+  ]), constants: {} };
+  const h = { items: [
+    { id: 'CRIMSON_CHESTPLATE', name: 'Crimson Chestplate', tier: 'LEGENDARY', category: 'CHESTPLATE', prestige: { item_id: 'HOT_CRIMSON_CHESTPLATE', costs: [{ type: 'ESSENCE', essence_type: 'CRIMSON', amount: 30 }, { type: 'ITEM', item_id: 'KUUDRA_TEETH', amount: 2 }] } },
+    { id: 'HOT_CRIMSON_CHESTPLATE', name: 'Hot Crimson Chestplate', tier: 'LEGENDARY', category: 'CHESTPLATE', requirements: [{ type: 'KUUDRA_COMPLETION', kuudra_tier: 'HOT' }, { type: 'DUNGEON_BOSS_COLLECTION', dungeon_type: 'CATACOMBS', tier: 4, amount: 1000 }] },
+    { id: 'KUUDRA_TEETH', name: 'Kuudra Teeth', tier: 'RARE' }, { id: 'MIDAS_SWORD', name: "Midas' Sword", tier: 'LEGENDARY' }, { id: 'FROG_LEGS', name: 'Frog Legs', tier: 'RARE' },
+    { id: 'BIRD_HOUSE', name: 'Bird House', furniture: 'BIRD_HOUSE' },
+  ] };
+  const c = buildCatalog({ hypixel: h, neu: n, now: 1 });
+  const p = c.sources['prestige:HOT_CRIMSON_CHESTPLATE'];
+  assert.deepEqual(p.inputs, [{ id: 'CRIMSON_CHESTPLATE', count: 1 }, { id: 'KUUDRA_TEETH', count: 2 }]);
+  assert.deepEqual(p.essence, [{ type: 'CRIMSON', amount: 30 }]);
+  assert.equal(c.sources['event:MIDAS_SWORD'].where, 'event:dark_auction');
+  assert.equal(c.sources['event:FROG_LEGS'].condition, 'Animal mobs');
+  assert.equal(c.items.OLD_THING.noSource, 'not_in_api');
+  assert.equal(c.items.BIRD_HOUSE.noSource, 'furniture');
+  assert.ok(c.nodes['boss_collection:f4:1000'] && !c.nodes['boss_collection:f4:1000'].stub);
+  for (const id of ['kuudra:hot', 'event:dark_auction', 'event:witch']) assert.ok(c.nodes[id] && !c.nodes[id].stub, id);
 });

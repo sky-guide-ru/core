@@ -41,8 +41,8 @@ const ISLAND_STAGE = { hub: 'novice', farming_1: 'novice', foraging_1: 'novice',
 const TROPHY_STAGE = { bronze: 'mid', silver: 'mid', gold: 'late', diamond: 'endgame' };
 
 /** Этап и ветка, которые даёт узел графа (требование, тир коллекции, этаж, босс слеера…) */
-const EVENT_STAGE = { diana: 'mid', jerry: 'early', spooky: 'early', fishing_festival: 'mid', jacob: 'early' };
-const EVENT_BRANCH = { diana: 'combat', jerry: 'combat', spooky: 'combat', fishing_festival: 'fishing', jacob: 'farming' };
+export const EVENT_STAGE = { diana: 'mid', jerry: 'early', spooky: 'early', fishing_festival: 'mid', jacob: 'early', dark_auction: 'mid', witch: 'early' };
+const EVENT_BRANCH = { diana: 'combat', jerry: 'combat', spooky: 'combat', fishing_festival: 'fishing', jacob: 'farming', dark_auction: 'misc', witch: 'combat' };
 export function nodeLabel(id, nodes = {}, colCat = null) {
   const p = String(id).split(':');
   const n = +p[p.length - 1];
@@ -50,7 +50,7 @@ export function nodeLabel(id, nodes = {}, colCat = null) {
     case 'skill': return { stage: by(+p[2], SKILL_STAGE), branch: SKILL_BRANCH[p[1]] || 'misc' };
     case 'catacombs': return { stage: by(n, [[5, 'early'], [20, 'mid'], [30, 'late'], [Infinity, 'endgame']]), branch: 'dungeons' };
     case 'floor': return { stage: FLOOR_STAGE(p[1]), branch: 'dungeons' };
-    case 'boss_collection': return { stage: 'mid', branch: 'dungeons' };
+    case 'boss_collection': return { stage: FLOOR_STAGE(String(p[1] || '').toUpperCase()) || 'mid', branch: 'dungeons' };
     // Blaze и Riftstalker: слеер на Crimson Isle (Combat 22) и в Rift — не раньше mid
     case 'slayer': return { stage: maxStage(by(n, [[3, 'early'], [5, 'mid'], [7, 'late'], [Infinity, 'endgame']]), p[1] === 'blaze' || p[1] === 'vampire' ? 'mid' : null), branch: 'slayer' };
     case 'slayer_boss': return { stage: by(n, [[2, 'early'], [4, 'mid'], [Infinity, 'late']]), branch: 'slayer' };
@@ -328,7 +328,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
       const t = tmp.get(id) || {};
       const rs = recipeStage(id) || (!L.stage ? maxStage(...ls.map(l => l.stage?.from)) : null);
       if (!rs) continue;
-      const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil):/.test(x));
+      const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil|prestige):/.test(x));
       const craftWay = maxStage(rs, t.unlock);
       const st = maxStage(t.req, onlyCraft ? craftWay : minStage(t.src, craftWay));
       if (st && st !== L.stage?.from) {

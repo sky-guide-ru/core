@@ -30,10 +30,12 @@ export function reqOf(r) {
     case 'GARDEN_LEVEL': return { type: 'garden', node: `garden:${r.level}`, text: `Garden ${r.level}` };
     case 'COLLECTION': return { type: 'collection', node: `collection:${r.collection}:${r.tier}`, text: `${cap(r.collection)} ${roman(r.tier)}` };
     case 'CRIMSON_ISLE_REPUTATION': return { type: 'reputation', node: `reputation:${lower(r.faction)}:${r.reputation}`, text: `${cap(r.faction)} ${r.reputation}` };
-    case 'KUUDRA_COMPLETION': return { type: 'kuudra', node: `kuudra:${lower(r.kuudra_tier)}`, text: `Kuudra ${cap(r.kuudra_tier)}` };
+    // KUUDRA_COMPLETION без тира (NONE) — первое прохождение, то есть Basic
+    case 'KUUDRA_COMPLETION': { const t = !r.kuudra_tier || /^none$/i.test(r.kuudra_tier) ? 'basic' : lower(r.kuudra_tier); return { type: 'kuudra', node: `kuudra:${t}`, text: `Kuudra ${cap(t)}` }; }
     case 'TROPHY_FISHING': return { type: 'trophy', node: `trophy:${lower(r.reward || r.trophy_type || 'any')}`, text: `Trophy Fishing ${cap(r.reward || r.trophy_type || '')}`.trim() };
     case 'TARGET_PRACTICE': return { type: 'target_practice', node: `target_practice:${lower(r.mode)}`, text: `Target Practice ${cap(r.mode)}` };
-    case 'DUNGEON_BOSS_COLLECTION': return { type: 'boss_collection', node: `boss_collection:${lower(r.boss || r.collection || '')}:${r.tier || r.level || 0}`, text: 'Boss Collection' };
+    // tier — номер этажа (босс этажа), amount — сколько раз его убить
+    case 'DUNGEON_BOSS_COLLECTION': return { type: 'boss_collection', node: `boss_collection:${r.mode === 'MASTER' ? 'm' : 'f'}${r.tier}:${r.amount || 0}`, text: `Boss Collection ${r.mode === 'MASTER' ? 'M' : 'F'}${r.tier}: ${r.amount || 0}` };
     case 'ANY_OF': case 'ONE_OF': return { type: 'any_of', any: (r.requirements || []).map(reqOf).filter(Boolean), text: 'One of' };
     default: return { type: lower(r.type), node: `req:${lower(r.type)}`, raw: r, text: cap(r.type) };
   }
@@ -91,6 +93,7 @@ export function fromHypixel(h) {
   if (h.can_have_attributes) flags.attributes = true;
   if (h.unstackable) flags.unstackable = true;
   if (h.origin) flags.origin = h.origin;
+  if (h.furniture) flags.furniture = true;
   if (h.rift_transferrable) flags.riftTransfer = true;
   put('flags', flags);
   if (h.npc_sell_price) c.npcSell = h.npc_sell_price;
