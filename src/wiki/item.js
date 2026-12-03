@@ -9,11 +9,11 @@ const STAT_ORDER = ['gear_score', 'damage', 'strength', 'crit_chance', 'critical
   'intelligence', 'mana_regen', 'magic_find', 'pet_luck', 'sea_creature_chance', 'fishing_speed', 'mining_speed', 'mining_fortune', 'breaking_power'];
 const HIDE = new Set(['weapon_ability_damage']);
 const titleCase = k => k.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
-export const statName = k => STAT_KEYS[k] || titleCase(k);
+export const statName = k => (k === 'weapon_ability_damage' ? 'Base Ability Damage' : STAT_KEYS[k] || titleCase(k));
 
 /** Статы карточки → [{ key, name, value }] в порядке подсказки */
-export function statList(stats = {}) {
-  const keys = Object.keys(stats).filter(k => !HIDE.has(k) && typeof stats[k] === 'number' && stats[k] !== 0);
+export function statList(stats = {}, { keepAbilityDamage = false } = {}) {
+  const keys = Object.keys(stats).filter(k => (keepAbilityDamage || !HIDE.has(k)) && typeof stats[k] === 'number' && stats[k] !== 0);
   const rank = k => { const i = STAT_ORDER.indexOf(k); return i < 0 ? 999 : i; };
   return keys.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(k => ({ key: k, name: statName(k), value: stats[k] }));
 }
@@ -78,7 +78,7 @@ export function itemPage(id, cat, opt = {}) {
     museum: !!(c.museum && c.museum.category !== undefined && c.museum !== false) || L.keep === 'museum',
     soulbound: c.flags?.soulbound || null, tradeable: !c.flags?.soulbound && !c.noSell,
     ironman, wiki: c.wiki || null,
-    stats: statList(c.stats), gems: (c.gemSlots || []).map(g => ({ type: g.type, unlock: g.unlock || [] })),
+    stats: statList(c.stats, { keepAbilityDamage: !(c.abilities || []).some(a => a.damage) }), gems: (c.gemSlots || []).map(g => ({ type: g.type, unlock: g.unlock || [] })),
     abilities, effects: c.effects || [], setBonus: c.setBonus || null,
     requires: (c.requires || []).map(r => checkReq(r, player)),
     ways: waysFor(id, cat).filter(w => !ironman || !['auction', 'bazaar'].includes(w.kind)),

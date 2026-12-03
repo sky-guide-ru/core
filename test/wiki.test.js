@@ -121,6 +121,16 @@ test('описание способности из переведённого л
 
 test('мелочи: статы без нулей и служебных, урон способности', () => {
   assert.deepEqual(statList({ strength: 5, damage: 10, weapon_ability_damage: 9, speed: 0 }).map(s => s.key), ['damage', 'strength']);
+  assert.deepEqual(statList({ weapon_ability_damage: 3000 }, { keepAbilityDamage: true }).map(s => s.name), ['Base Ability Damage'], 'у вещи без разобранной способности урон способности не теряется');
   assert.equal(abilityDamage({ damage: 100000, scaling: 0.05, scalesWith: 'intelligence' }, 500), 125000);
   assert.equal(abilityDamage({ damage: 100 }, 500), null);
+});
+
+test('Prestige Kuudra и текст Hypixel «где взять» не теряются', () => {
+  const cat = { items: { HOT_TERROR_HELMET: { id: 'HOT_TERROR_HELMET', name: 'Hot Terror Helmet', sources: ['prestige:HOT_TERROR_HELMET'] }, TERROR_HELMET: { id: 'TERROR_HELMET', name: 'Terror Helmet' }, X: { id: 'X', name: 'X', sources: ['obtainment:X'] } },
+    sources: { 'prestige:HOT_TERROR_HELMET': { kind: 'prestige', output: 'HOT_TERROR_HELMET', note: '10 stars', inputs: [{ id: 'TERROR_HELMET', count: 1 }], essence: [{ type: 'CRIMSON', amount: 150 }] },
+      'obtainment:X': { kind: 'obtainment', output: 'X', text: 'Purchased at the Dark Auction.' } }, nodes: {}, edges: [] };
+  const [p] = waysFor('HOT_TERROR_HELMET', cat);
+  assert.equal(p.note, '10 stars'); assert.deepEqual(p.essence, [{ type: 'CRIMSON', amount: 150 }]);
+  assert.equal(waysFor('X', cat)[0].text, 'Purchased at the Dark Auction.');
 });

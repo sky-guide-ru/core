@@ -2,7 +2,7 @@
 // Чистые функции над готовым справочником (buildCatalog). Тексты шагов собирает сайт по полю kind.
 import { summonFor, APPEARS } from './data/spawn.js';
 
-const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11 };
+const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
 const strip = s => String(s || '').replace(/§./g, '').trim();
 const nodeOf = (cat, id) => cat.nodes?.[id] || null;
 const itemRef = (cat, id, count) => { const c = cat.items?.[id]; return { id, name: c?.name || id, rarity: c?.rarity || null, ...(count && count !== 1 ? { count } : {}) }; };
@@ -124,6 +124,9 @@ export function waysFor(id, cat) {
     else if (s.kind === 'kat') Object.assign(w, { coins: s.coins || 0, duration: s.duration || 0 });
     else if (['lore', 'event', 'found', 'fishing'].includes(s.kind)) Object.assign(w, { where: s.where || null, zone: s.zone || null, chance: s.chance ?? null });
     else if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') Object.assign(w, { where: s.where, chest: s.chest || null, cost: s.coins ?? null, chance: s.chance ?? null });
+    else if (s.kind === 'prestige') Object.assign(w, { note: s.note || null, essence: s.essence || [] });
+    // остальное (obtainment и новые виды): текст Hypixel «где взять», если есть
+    if (s.text) w.text = s.text;
     ways.push(w);
   }
   // самый вероятный дроп — первым среди дропов
