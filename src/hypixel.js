@@ -154,3 +154,4 @@ export const getCollectionsResource = () => getJson(`${BASE}/resources/skyblock/
 export const getElection = () => getJson(`${BASE}/resources/skyblock/election`);
 export const getFireSales = () => getJson(`${BASE}/skyblock/firesales`);
 export const getBingoResource = () => getJson(`${BASE}/resources/skyblock/bingo`);
+export const getSkillsResource = () => getJson(`${BASE}/resources/skyblock/skills`);
