@@ -15,6 +15,7 @@ export const GEAR = new Set(['armor', 'weapon', 'tool', 'equipment', 'accessory'
 export const needsLabels = c => GEAR.has(c.kind) && (c.kind === 'pet' || c.kind === 'accessory' || c.kind === 'tool' || Object.keys(c.stats || {}).length > 0 || !!c.abilities?.length);
 
 const S = s => STAGES.indexOf(s);
+const minStage = (...xs) => xs.filter(Boolean).reduce((a, b) => (a == null || S(b) < S(a) ? b : a), null);
 const maxStage = (...xs) => xs.filter(Boolean).reduce((a, b) => (S(b) > S(a) ? b : a), null);
 
 // Hypixel museum game_stage (7 ступеней) → наши 5 этапов
@@ -29,6 +30,10 @@ const FLOOR_STAGE = f => {
   const n = +m[2];
   return m[1] === 'F' ? (n <= 3 ? 'early' : n <= 6 ? 'mid' : 'late') : (n <= 3 ? 'late' : 'endgame');
 };
+// Вид вещи → ветка, когда других подсказок нет у целого вида
+const KIND_BRANCH = { shard: 'hunting', pet_item: 'pets', trophy: 'fishing', mutation: 'farming', gemstone: 'mining', rabbit: 'misc', bait: 'fishing', fishing_rod_part: 'fishing', dwarven_metal: 'mining', garden_chip: 'farming', rift_timecharm: 'rift' };
+// Не снаряжение, у которого редкость тоже неплохо говорит об этапе
+const RARITY_KINDS = new Set(['shard', 'pet_item', 'gemstone', 'reforge_stone']);
 const RARITY_STAGE = { COMMON: 'novice', UNCOMMON: 'early', RARE: 'early', EPIC: 'mid', LEGENDARY: 'late', MYTHIC: 'endgame', DIVINE: 'endgame' };
 const KUUDRA_STAGE = { basic: 'mid', hot: 'late', burning: 'late', fiery: 'endgame', infernal: 'endgame' };
 const TROPHY_STAGE = { bronze: 'mid', silver: 'mid', gold: 'late', diamond: 'endgame' };
@@ -117,7 +122,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     const item = `item:${c.id}`;
     const L = { branch: [], stage: null, role: [], unlocks: [], keep: null, prov: {} };
     const branch = new Set(), why = [];
-    let reqStage = null, gameStage = null, srcStage = null, petRole = null;
+    let reqStage = null, gameStage = null, srcStage = null, petRole = null, dropsFromMob = false, mobStage = null;
 
     // --- ветка и этап из данных (auto)
     if (c.museum?.category && MUSEUM_BRANCH[c.museum.category]) branch.add(MUSEUM_BRANCH[c.museum.category]);
@@ -129,6 +134,21 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     if (c.kind === 'accessory') branch.add('accessories');
     if (c.kind === 'pet') branch.add('pets');
     if (c.kind === 'minion') branch.add('minions');
+    if (KIND_BRANCH[c.kind]) branch.add(KIND_BRANCH[c.kind]);
+    // Trophy Fish по тиру: BRONZE … DIAMOND
+    const tf = c.kind === 'trophy' && /_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(c.id);
+    if (tf) srcStage = TROPHY_STAGE[tf[1].toLowerCase()];
+    // Книга чар: ветка — куда накладывается чара, этап — по уровню (I–V даёт стол зачарований)
+    const book = c.kind === 'enchant_book' && /;(\d+)$/.exec(c.id);
+    if (book) {
+      const lvl = +book[1];
+      srcStage = lvl <= 5 ? 'early' : lvl === 6 ? 'mid' : lvl === 7 ? 'late' : 'endgame';
+      for (const e of out.get(item) || []) if (e.type === 'applies') for (const t of nodes[e.to]?.appliesTo || []) {
+        const k = String(t).toUpperCase().replace(/\s+/g, '_');
+        branch.add(CAT_BRANCH[k] || (/^(SWORD|BOW|LONGSWORD|HELMET|CHESTPLATE|LEGGINGS|BOOTS|ARMOR|WAND|GAUNTLET)$/.test(k) ? 'combat' : 'misc'));
+      }
+      if (branch.has('combat')) { branch.clear(); branch.add('combat'); } else if (branch.size > 1) branch.delete('misc');
+    }
     const PET_ROLE = { mining: 'miner', farming: 'farmer', fishing: 'fisher', foraging: 'forager' };
     for (const e of out.get(item) || []) if (e.type === 'is' && nodes[e.to]?.kind === 'pet') {
       const sk = nodes[e.to].skill; if (SKILL_BRANCH[sk]) branch.add(SKILL_BRANCH[sk]); if (PET_ROLE[sk]) petRole = PET_ROLE[sk];
@@ -153,10 +173,19 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
         if (ml?.stage) srcStage = srcStage == null ? ml.stage : srcStage;
         if (mob?.kind === 'sea_creature') branch.add('fishing');
         else if (mob?.panorama === 'dungeon') branch.add('dungeons');
+        else {
+          dropsFromMob = true;
+          // обычный моб: этап по уровню самого слабого моба, с которого падает
+          const lv = +mob?.level;
+          if (lv > 0 && !ml?.stage) mobStage = minStage(mobStage, by(lv, [[15, 'novice'], [50, 'early'], [150, 'mid'], [350, 'late'], [Infinity, 'endgame']]));
+        }
       } else if (e.type === 'catches') branch.add('fishing');
     }
     if (c.sources.some(s => s.startsWith('forge:'))) branch.add('mining');
     for (const e of out.get(item) || []) if (e.type === 'collect') { const cat = nodes[e.to]?.category; if (SKILL_BRANCH[cat]) branch.add(SKILL_BRANCH[cat]); else if (cat === 'rift') branch.add('rift'); }
+
+    if (!branch.size && dropsFromMob) branch.add('combat');
+    if (srcStage == null && mobStage) srcStage = mobStage;
 
     // --- роль (rule)
     const role = new Set();
@@ -185,7 +214,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
       if (reqStage && S(reqStage) - S(gameStage) > 1) { conf = 0.5; why.push('stage:conflict'); }
     } else if (reqStage) { stage = maxStage(reqStage, srcStage); prov = 'requires'; conf = 0.75; }
     else if (srcStage) { stage = srcStage; prov = 'source'; conf = 0.6; }
-    else if (GEAR.has(c.kind) && RARITY_STAGE[c.rarity]) {
+    else if ((GEAR.has(c.kind) || RARITY_KINDS.has(c.kind)) && RARITY_STAGE[c.rarity]) {
       // последняя подсказка — редкость: у питомцев и аксессуаров она неплохо совпадает с этапом, у остального — грубо
       stage = RARITY_STAGE[c.rarity]; prov = 'rarity'; conf = c.kind === 'pet' || c.kind === 'accessory' || c.rarity === 'COMMON' ? 0.6 : 0.5;
     }
@@ -211,6 +240,35 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     // --- «не продавать»
     L.keep = c.flags?.soulbound ? 'soulbound' : c.museum ? 'museum' : null;
     c.labels = L;
+  }
+
+  // --- вещи из крафта: ветка — от ингредиентов, этап — не раньше самого позднего ингредиента (Enchanted X → ветка и этап X)
+  const ingredients = new Map();
+  for (const e of edges) if (e.type === 'ingredient_of' && e.to.startsWith('item:')) {
+    const to = e.to.slice(5);
+    if (!ingredients.has(to)) ingredients.set(to, new Set());
+    ingredients.get(to).add(e.from.slice(5));
+  }
+  for (let pass = 0; pass < 6; pass++) {
+    let changed = false;
+    for (const [id, ins] of ingredients) {
+      const c = cards.get(id), L = c?.labels;
+      if (!L) continue;
+      const ls = [...ins].map(i => cards.get(i)?.labels).filter(Boolean);
+      if (!L.branch.length) {
+        const cnt = {};
+        for (const l of ls) for (const b of l.branch) if (b !== 'misc') cnt[b] = (cnt[b] || 0) + 1;
+        const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([b]) => b);
+        if (top.length) { L.branch = top; L.prov.branch = 'craft'; changed = true; }
+      }
+      if (!L.stage || L.prov.stage === 'rarity') {
+        const st = maxStage(...ls.map(l => l.stage?.from));
+        if (st && (!L.stage || S(st) > S(L.stage.from))) {
+          L.stage = { from: st, to: null }; L.prov.stage = 'craft'; L.conf = Math.max(L.conf, 0.55); changed = true;
+        }
+      }
+    }
+    if (!changed) break;
   }
 
   // --- этап «до»: вещь своя, пока не пришло её улучшение. И правило: улучшение не раньше исходной вещи.
@@ -287,6 +345,10 @@ export function labelsReport(cards, manualApplied = 0) {
     stage: count(all.filter(has.stage), c => c.labels.stage.from),
     branch: count(all, c => c.labels.branch),
     role: count(all, c => c.labels.role),
+    byKind: Object.fromEntries(Object.entries(count(all, c => c.kind)).map(([k, n]) => {
+      const list = all.filter(c => c.kind === k);
+      return [k, { n, noBranch: list.filter(c => !has.branch(c)).length, noStage: list.filter(c => !has.stage(c)).length }];
+    })),
     conflicts: all.filter(c => c.labels.why?.includes('stage:conflict')).map(c => c.id).slice(0, 100),
     manual: {
       applied: manualApplied,

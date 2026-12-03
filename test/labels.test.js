@@ -88,3 +88,41 @@ test('снаряжение без подсказок попадает в «ра�
   assert.deepEqual(r.manual.sample[0].lack, ['stage']);
   assert.equal(r.manual.missing.stage, 1);
 });
+
+test('не снаряжение: крафт передаёт ветку и этап, книги чар, Trophy Fish, обычные мобы', () => {
+  const cards = new Map([
+    card('DIAMOND', { sources: [] }),
+    card('ENCHANTED_DIAMOND', { sources: ['craft:ENCHANTED_DIAMOND'] }),
+    card('SHARPNESS;6', { kind: 'enchant_book', sources: [] }),
+    card('BLOBFISH_GOLD', { kind: 'trophy', sources: ['fishing:BLOBFISH_GOLD'] }),
+    card('ROTTEN_FLESH', { sources: ['drop:ROTTEN_FLESH', 'drop:ROTTEN_FLESH#2'] }),
+    card('ODD_SHARD;1', { kind: 'shard', rarity: 'RARE', sources: [] }),
+  ]);
+  const edges = [
+    { from: 'item:DIAMOND', to: 'collection:DIAMOND:1', type: 'collect' },
+    { from: 'collection:DIAMOND:3', to: 'item:DIAMOND', type: 'unlocks' },
+    { from: 'item:DIAMOND', to: 'item:ENCHANTED_DIAMOND', type: 'ingredient_of' },
+    { from: 'item:SHARPNESS;6', to: 'enchant:sharpness', type: 'applies' },
+    { from: 'mob:ZOMBIE', to: 'item:ROTTEN_FLESH', type: 'drops' },
+    { from: 'mob:BIG_ZOMBIE', to: 'item:ROTTEN_FLESH', type: 'drops' },
+  ];
+  const nodes = {
+    'collection:DIAMOND:1': { kind: 'collection_tier', item: 'DIAMOND', tier: 1, category: 'mining' },
+    'collection:DIAMOND:3': { kind: 'collection_tier', item: 'DIAMOND', tier: 3, category: 'mining' },
+    'enchant:sharpness': { kind: 'enchant', appliesTo: ['SWORD', 'FISHING WEAPON'] },
+    'mob:ZOMBIE': { kind: 'mob', level: 1 },
+    'mob:BIG_ZOMBIE': { kind: 'mob', level: 400 },
+  };
+  applyLabels(cards, edges, nodes, {});
+  const L = id => cards.get(id).labels;
+  assert.deepEqual(L('ENCHANTED_DIAMOND').branch, ['mining']);
+  assert.equal(L('ENCHANTED_DIAMOND').prov.branch, 'craft');
+  assert.equal(L('ENCHANTED_DIAMOND').stage.from, 'novice');
+  assert.deepEqual(L('SHARPNESS;6').branch, ['combat']);
+  assert.equal(L('SHARPNESS;6').stage.from, 'mid');
+  assert.equal(L('BLOBFISH_GOLD').stage.from, 'late');
+  assert.deepEqual(L('ROTTEN_FLESH').branch, ['combat']);
+  assert.equal(L('ROTTEN_FLESH').stage.from, 'novice', 'этап — по самому слабому мобу');
+  assert.deepEqual(L('ODD_SHARD;1').branch, ['hunting']);
+  assert.equal(L('ODD_SHARD;1').stage.from, 'early');
+});

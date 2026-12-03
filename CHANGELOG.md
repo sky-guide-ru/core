@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.4.1
+
+- RU: ярлыки не только у снаряжения: вещи из крафта берут ветку и этап у ингредиентов, книги чар — ветку по тому, куда накладываются, и этап по уровню, Trophy Fish — этап по тиру, дроп обычных мобов — по уровню самого слабого моба, Attribute Shards, предметы для питомцев, гемы и камни рефоржа — по виду и редкости. Тир коллекции «X Minion Recipes» открывает миньона I тира. В отчёте — пробелы ярлыков по видам вещей (`labels.byKind`).
+- EN: labels beyond gear: crafted items inherit branch and stage from ingredients, enchant books get branch from what they apply to and stage from level, Trophy Fish by tier, plain mob drops by the weakest mob's level, Attribute Shards, pet items, gemstones and reforge stones by kind and rarity. "X Minion Recipes" collection rewards now unlock the tier I minion. The report shows label gaps per item kind (`labels.byKind`).
+
 ## 0.4.0
 
 - RU: ярлыки вещей в справочнике (`src/catalog/labels.js`): ветка, этап (`game_stage` Hypixel, требования, источник, улучшения, редкость), роль (по типу и статам; стиль оружия — по стату урона), что открывает и «не продавать». Ironman, Stranded и Bingo — режим профиля, а не ярлык вещи: `sourcesFor(id, catalog, gameMode)` оставляет способы получения без рынка, `priceCard` с `gameMode` не берёт цены рынка; поле `ironman` у карточки убрано. У каждого ярлыка — откуда он и уверенность. Ручные правки — `data/labels-manual.json`. В отчёте о покрытии — `labels`: сколько вещей получили каждый ярлык и список «разметить вручную».
