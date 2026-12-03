@@ -1,0 +1,299 @@
+// Ярлыки вещей правилами: ветка, этап, роль, что открывает, «не продавать».
+// Ironman/Stranded/Bingo здесь нет: это режим профиля, доступные способы получения фильтрует modes.js (sourcesFor).
+// Слои по порядку (каждый следующий перекрывает предыдущий): auto (данные Hypixel/NEU) → rule (правила ниже) → manual (data/labels-manual.json).
+// У каждого ярлыка есть prov (откуда он) и у вещи conf 0..1; conf < 0.6 и пустые ярлыки у снаряжения идут в отчёт «разметить вручную».
+import fs from 'node:fs';
+
+const MANUAL = JSON.parse(fs.readFileSync(new URL('./data/labels-manual.json', import.meta.url), 'utf8'));
+
+export const STAGES = ['novice', 'early', 'mid', 'late', 'endgame'];
+export const BRANCHES = ['combat', 'dungeons', 'slayer', 'mining', 'farming', 'fishing', 'foraging', 'hunting', 'rift', 'accessories', 'pets', 'minions', 'money', 'misc'];
+export const ROLES = ['melee', 'mage', 'archer', 'tank', 'healer', 'miner', 'farmer', 'fisher', 'forager', 'utility'];
+/** Вещи, у которых ярлыки обязательны: без них движок прогресса не сможет их советовать */
+export const GEAR = new Set(['armor', 'weapon', 'tool', 'equipment', 'accessory', 'pet']);
+/** Снаряжение, которому ярлыки нужны: шляпы и броня без статов (косметика) не в счёт */
+export const needsLabels = c => GEAR.has(c.kind) && (c.kind === 'pet' || c.kind === 'accessory' || c.kind === 'tool' || Object.keys(c.stats || {}).length > 0 || !!c.abilities?.length);
+
+const S = s => STAGES.indexOf(s);
+const maxStage = (...xs) => xs.filter(Boolean).reduce((a, b) => (S(b) > S(a) ? b : a), null);
+
+// Hypixel museum game_stage (7 ступеней) → наши 5 этапов
+export const GAME_STAGE = { STARTER: 'novice', AMATEUR: 'early', INTERMEDIATE: 'mid', SKILLED: 'mid', EXPERT: 'late', PROFESSIONAL: 'late', MASTER: 'endgame' };
+
+const by = (n, steps) => { for (const [lim, st] of steps) if (n <= lim) return st; return steps[steps.length - 1][1]; };
+const SKILL_STAGE = [[5, 'novice'], [15, 'early'], [25, 'mid'], [35, 'late'], [Infinity, 'endgame']];
+const SKILL_BRANCH = { combat: 'combat', mining: 'mining', farming: 'farming', fishing: 'fishing', foraging: 'foraging', hunting: 'hunting' };
+const MUSEUM_BRANCH = { COMBAT: 'combat', DUNGEONEERING: 'dungeons', FARMING: 'farming', FISHING: 'fishing', MINING: 'mining', FORAGING: 'foraging', HUNTING: 'hunting' };
+const FLOOR_STAGE = f => {
+  const m = /^(F|M)(\d)$/.exec(f || ''); if (!m) return null;
+  const n = +m[2];
+  return m[1] === 'F' ? (n <= 3 ? 'early' : n <= 6 ? 'mid' : 'late') : (n <= 3 ? 'late' : 'endgame');
+};
+const RARITY_STAGE = { COMMON: 'novice', UNCOMMON: 'early', RARE: 'early', EPIC: 'mid', LEGENDARY: 'late', MYTHIC: 'endgame', DIVINE: 'endgame' };
+const KUUDRA_STAGE = { basic: 'mid', hot: 'late', burning: 'late', fiery: 'endgame', infernal: 'endgame' };
+const TROPHY_STAGE = { bronze: 'mid', silver: 'mid', gold: 'late', diamond: 'endgame' };
+
+/** Этап и ветка, которые даёт узел графа (требование, тир коллекции, этаж, босс слеера…) */
+export function nodeLabel(id, nodes = {}, colCat = null) {
+  const p = String(id).split(':');
+  const n = +p[p.length - 1];
+  switch (p[0]) {
+    case 'skill': return { stage: by(+p[2], SKILL_STAGE), branch: SKILL_BRANCH[p[1]] || 'misc' };
+    case 'catacombs': return { stage: by(n, [[5, 'early'], [20, 'mid'], [30, 'late'], [Infinity, 'endgame']]), branch: 'dungeons' };
+    case 'floor': return { stage: FLOOR_STAGE(p[1]), branch: 'dungeons' };
+    case 'boss_collection': return { stage: 'mid', branch: 'dungeons' };
+    case 'slayer': return { stage: by(n, [[3, 'early'], [5, 'mid'], [7, 'late'], [Infinity, 'endgame']]), branch: 'slayer' };
+    case 'slayer_boss': return { stage: by(n, [[2, 'early'], [4, 'mid'], [Infinity, 'late']]), branch: 'slayer' };
+    case 'hotm': return { stage: by(n, [[3, 'early'], [6, 'mid'], [Infinity, 'late']]), branch: 'mining' };
+    case 'garden': return { stage: by(n, [[5, 'early'], [10, 'mid'], [Infinity, 'late']]), branch: 'farming' };
+    case 'kuudra': return { stage: KUUDRA_STAGE[p[1]] || 'late', branch: 'combat' };
+    case 'reputation': return { stage: n < 3000 ? 'mid' : 'late', branch: 'combat' };
+    case 'trophy': return { stage: TROPHY_STAGE[p[1]] || 'mid', branch: 'fishing' };
+    case 'collection': {
+      // collection:ITEM:tier (требование вещи) или collection:ITEM:dmg:tier (узел тира) — ветка из категории коллекции
+      const cat = nodes[id]?.category || colCat?.get(p.slice(1, -1).join(':')) || colCat?.get(p[1]);
+      return { stage: by(n, [[3, 'novice'], [6, 'early'], [9, 'mid'], [Infinity, 'late']]), branch: SKILL_BRANCH[cat] || (cat === 'rift' ? 'rift' : null) };
+    }
+    default: return { stage: null, branch: null };
+  }
+}
+
+const CAT_BRANCH = {
+  DRILL: 'mining', PICKAXE: 'mining', GAUNTLET: 'mining', CHISEL: 'mining',
+  HOE: 'farming', FARMING_TOOL: 'farming', WATERING_CAN: 'farming', VACUUM: 'farming',
+  AXE: 'foraging', SHEARS: 'foraging',
+  FISHING_ROD: 'fishing', FISHING_ROD_PART: 'fishing', BAIT: 'fishing', FISHING_NET: 'fishing', FISHING_WEAPON: 'fishing',
+  LASSO: 'hunting', SPADE: 'combat', SHOVEL: 'misc',
+};
+const CAT_ROLE = {
+  DRILL: 'miner', PICKAXE: 'miner', GAUNTLET: 'miner', CHISEL: 'miner', HOE: 'farmer', FARMING_TOOL: 'farmer', WATERING_CAN: 'farmer',
+  VACUUM: 'farmer', AXE: 'forager', SPADE: 'utility', SHOVEL: 'utility', LASSO: 'utility', SHEARS: 'forager', FISHING_ROD: 'fisher', FISHING_NET: 'fisher', BOW: 'archer', WAND: 'mage',
+};
+
+/** Роль по статам: побеждает самая сильная группа, вторая — если она не меньше 60% первой */
+export function rolesFromStats(st = {}) {
+  const v = k => +st[k] || 0;
+  const fortune = pre => Object.keys(st).filter(k => k.endsWith('_fortune') && pre.test(k)).reduce((a, k) => a + v(k), 0);
+  const score = {
+    mage: v('intelligence') + 3 * v('ability_damage_percent') + 3 * v('weapon_ability_damage'),
+    melee: v('strength') + v('critical_damage') + v('crit_damage') + 2 * v('ferocity'),
+    tank: v('defense') + 0.5 * v('health') + 3 * v('true_defense'),
+    healer: 3 * (v('mending') + v('vitality')),
+    miner: v('mining_speed') / 4 + 3 * (v('mining_fortune') + v('gemstone_fortune') + v('ore_fortune') + v('block_fortune') + v('dwarven_metal_fortune')) + 10 * v('breaking_power') + 5 * v('pristine'),
+    farmer: 3 * (v('farming_fortune') + fortune(/^(wheat|carrot|potato|melon|pumpkin|sugar_cane|cactus|mushroom|nether_stalk|cocoa_beans)_/)) + 5 * v('bonus_pest_chance'),
+    fisher: 10 * (v('sea_creature_chance') + v('trophy_fish_chance') + v('double_hook_chance') + v('treasure_chance')) + 2 * v('fishing_speed'),
+    forager: 3 * (v('foraging_fortune') + fortune(/^(fig|mangrove|helix)_/)),
+  };
+  // Health и Defense есть почти у всей брони: tank — только если атакующих статов мало (меньше 20% защитных)
+  const tank = score.tank; delete score.tank;
+  const list = Object.entries(score).filter(([, x]) => x > 0).sort((a, b) => b[1] - a[1]);
+  if (!list.length || list[0][1] < 0.2 * tank) return tank > 0 ? ['tank'] : [];
+  return list.filter(([, x], i) => i === 0 || x >= 0.6 * list[0][1]).slice(0, 2).map(([k]) => k);
+}
+
+/**
+ * Проставляет card.labels всем вещам. Возвращает сводку для отчёта о покрытии.
+ * @param {Map<string, object>} cards
+ * @param {Array} edges
+ * @param {Record<string, object>} nodes
+ * @param {object} [manual] переопределения по id (по умолчанию data/labels-manual.json)
+ */
+export function applyLabels(cards, edges, nodes, manual = MANUAL) {
+  const out = new Map(), into = new Map();
+  for (const e of edges) {
+    if (!out.has(e.from)) out.set(e.from, []);
+    out.get(e.from).push(e);
+    if (!into.has(e.to)) into.set(e.to, []);
+    into.get(e.to).push(e);
+  }
+  // Что открывает моб: этаж/босс слеера, который его вызывает, и остров (dungeon → dungeons)
+  const colCat = new Map();
+  for (const n of Object.values(nodes)) if (n.kind === 'collection_tier' && n.category) colCat.set(n.item, n.category);
+  const NL = id => nodeLabel(id, nodes, colCat);
+  const mobLabel = new Map();
+  for (const e of edges) if (e.type === 'spawns') mobLabel.set(e.to, NL(e.from));
+
+  for (const c of cards.values()) {
+    const item = `item:${c.id}`;
+    const L = { branch: [], stage: null, role: [], unlocks: [], keep: null, prov: {} };
+    const branch = new Set(), why = [];
+    let reqStage = null, gameStage = null, srcStage = null, petRole = null;
+
+    // --- ветка и этап из данных (auto)
+    if (c.museum?.category && MUSEUM_BRANCH[c.museum.category]) branch.add(MUSEUM_BRANCH[c.museum.category]);
+    if (c.gameStage && GAME_STAGE[c.gameStage]) gameStage = GAME_STAGE[c.gameStage];
+    if (c.dungeon?.item) branch.add('dungeons');
+    if (c.flags?.origin === 'RIFT' || c.riftObtainment || c.motesSell) branch.add('rift');
+    const cat = String(c.category || '').toUpperCase().replace(/^DUNGEON\s+/, '').replace(/\s+/g, '_');
+    if (CAT_BRANCH[cat]) branch.add(CAT_BRANCH[cat]);
+    if (c.kind === 'accessory') branch.add('accessories');
+    if (c.kind === 'pet') branch.add('pets');
+    if (c.kind === 'minion') branch.add('minions');
+    const PET_ROLE = { mining: 'miner', farming: 'farmer', fishing: 'fisher', foraging: 'forager' };
+    for (const e of out.get(item) || []) if (e.type === 'is' && nodes[e.to]?.kind === 'pet') {
+      const sk = nodes[e.to].skill; if (SKILL_BRANCH[sk]) branch.add(SKILL_BRANCH[sk]); if (PET_ROLE[sk]) petRole = PET_ROLE[sk];
+    }
+
+    // --- требования вещи (rule): этап = самый поздний из требований
+    for (const r of c.requires || []) {
+      const ids = r.any ? r.any.map(a => a.node) : [r.node];
+      const ls = ids.map(NL).filter(l => l.stage || l.branch);
+      // «одно из»: берём самый ранний вариант
+      const pick = r.any ? ls.sort((a, b) => S(a.stage) - S(b.stage))[0] : ls[0];
+      if (!pick) continue;
+      if (pick.branch) branch.add(pick.branch);
+      reqStage = maxStage(reqStage, pick.stage);
+    }
+    // --- откуда берётся (rule): тир коллекции/уровень скилла, открывающий рецепт; этаж/слеер моба; рыбалка; Forge
+    for (const e of into.get(item) || []) {
+      if (e.type === 'unlocks') { const l = NL(e.from); if (l.branch) branch.add(l.branch); srcStage = srcStage == null ? l.stage : maxStage(srcStage, l.stage); }
+      else if (e.type === 'drops') {
+        const ml = mobLabel.get(e.from), mob = nodes[e.from];
+        if (ml?.branch) branch.add(ml.branch);
+        if (ml?.stage) srcStage = srcStage == null ? ml.stage : srcStage;
+        if (mob?.kind === 'sea_creature') branch.add('fishing');
+        else if (mob?.panorama === 'dungeon') branch.add('dungeons');
+      } else if (e.type === 'catches') branch.add('fishing');
+    }
+    if (c.sources.some(s => s.startsWith('forge:'))) branch.add('mining');
+    for (const e of out.get(item) || []) if (e.type === 'collect') { const cat = nodes[e.to]?.category; if (SKILL_BRANCH[cat]) branch.add(SKILL_BRANCH[cat]); else if (cat === 'rift') branch.add('rift'); }
+
+    // --- роль (rule)
+    const role = new Set();
+    if (CAT_ROLE[cat]) role.add(CAT_ROLE[cat]);
+    if (petRole) role.add(petRole);
+    if (GEAR.has(c.kind) && c.kind !== 'pet') {
+      const sr = rolesFromStats(c.stats);
+      if (c.kind === 'weapon') {
+        // стиль оружия — по стату, от которого растёт урон: Intelligence → mage, иначе melee (Giant's Sword с маной остаётся melee)
+        const st = c.stats || {};
+        if (!role.size) role.add((+st.intelligence || 0) > 2 * ((+st.strength || 0) + (+st.critical_damage || 0)) ? 'mage' : 'melee');
+      } else for (const r of sr) role.add(r);
+    }
+    if (!branch.size && (c.kind === 'armor' || c.kind === 'weapon' || c.kind === 'equipment')) {
+      // боевое снаряжение без других подсказок; инструменты ролей miner/farmer/… дают свою ветку
+      const rb = { miner: 'mining', farmer: 'farming', fisher: 'fishing', forager: 'foraging' };
+      const b = [...role].map(r => rb[r]).find(Boolean);
+      branch.add(b || 'combat');
+      why.push('branch:fallback');
+    }
+
+    // --- этап: Hypixel game_stage, но не раньше требований; иначе требования; иначе источник
+    let stage = null, prov = null, conf = 0.3;
+    if (gameStage) {
+      stage = maxStage(gameStage, reqStage); prov = 'hypixel'; conf = 0.9;
+      if (reqStage && S(reqStage) - S(gameStage) > 1) { conf = 0.5; why.push('stage:conflict'); }
+    } else if (reqStage) { stage = maxStage(reqStage, srcStage); prov = 'requires'; conf = 0.75; }
+    else if (srcStage) { stage = srcStage; prov = 'source'; conf = 0.6; }
+    else if (GEAR.has(c.kind) && RARITY_STAGE[c.rarity]) {
+      // последняя подсказка — редкость: у питомцев и аксессуаров она неплохо совпадает с этапом, у остального — грубо
+      stage = RARITY_STAGE[c.rarity]; prov = 'rarity'; conf = c.kind === 'pet' || c.kind === 'accessory' || c.rarity === 'COMMON' ? 0.6 : 0.5;
+    }
+
+    L.branch = [...branch].sort((a, b) => BRANCHES.indexOf(a) - BRANCHES.indexOf(b));
+    L.stage = stage ? { from: stage, to: null } : null;
+    L.role = [...role];
+    L.prov = { branch: L.branch.length ? (why.includes('branch:fallback') ? 'fallback' : 'rule') : null, stage: prov, role: L.role.length ? 'rule' : null };
+    L.conf = conf;
+    if (why.length) L.why = why;
+
+    // --- что открывает: улучшения, рецепты, коллекция
+    const crafts = new Set(), ups = new Set();
+    for (const e of out.get(item) || []) {
+      if (e.type === 'ingredient_of') crafts.add(e.to);
+      else if (e.type === 'upgrades_to') ups.add(e.to);
+      else if (e.type === 'collect') L.unlocks.push(`collection:${nodes[e.to]?.item}`);
+    }
+    L.unlocks = [...new Set([...ups, ...L.unlocks, ...[...crafts].slice(0, 20)])];
+    L.crafts = crafts.size;
+    L.upgradesTo = [...ups];
+
+    // --- «не продавать»
+    L.keep = c.flags?.soulbound ? 'soulbound' : c.museum ? 'museum' : null;
+    c.labels = L;
+  }
+
+  // --- этап «до»: вещь своя, пока не пришло её улучшение. И правило: улучшение не раньше исходной вещи.
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false;
+    for (const c of cards.values()) {
+      const L = c.labels;
+      if (!L.stage) continue;
+      for (const to of L.upgradesTo) {
+        const t = cards.get(to.slice(5))?.labels;
+        if (!t) continue;
+        if (!t.stage) { t.stage = { from: L.stage.from, to: null }; t.prov.stage = 'upgrade'; t.conf = Math.max(t.conf, 0.5); changed = true; }
+        else if (S(t.stage.from) < S(L.stage.from) && t.prov.stage !== 'hypixel') { t.stage.from = L.stage.from; changed = true; }
+      }
+    }
+    if (!changed) break;
+  }
+  for (const c of cards.values()) {
+    const L = c.labels;
+    if (!L.stage) continue;
+    const next = L.upgradesTo.map(to => cards.get(to.slice(5))?.labels?.stage?.from).filter(Boolean);
+    const to = next.length ? next.reduce((a, b) => (S(b) < S(a) ? b : a)) : null;
+    if (to && S(to) >= S(L.stage.from)) L.stage.to = to;
+  }
+
+  // --- ручные ярлыки поверх всего
+  let manualApplied = 0;
+  for (const [id, m] of Object.entries(manual || {})) {
+    if (id.startsWith('$')) continue;
+    const c = cards.get(id);
+    if (!c) continue;
+    manualApplied++;
+    const L = c.labels;
+    if (m.branch) { L.branch = m.branch; L.prov.branch = 'manual'; }
+    if (m.stage) { L.stage = typeof m.stage === 'string' ? { from: m.stage, to: null } : m.stage; L.prov.stage = 'manual'; }
+    if (m.role) { L.role = m.role; L.prov.role = 'manual'; }
+    if (m.unlocks) L.unlocks = [...new Set([...m.unlocks, ...L.unlocks])];
+    if (m.why) L.note = m.why;
+    L.conf = 1;
+  }
+
+  for (const c of cards.values()) {
+    const L = c.labels;
+    // снаряжение без этапа/роли/ветки — сомнительно
+    if (needsLabels(c) && (!L.stage || !L.branch.length || (c.kind !== 'pet' && c.kind !== 'accessory' && !L.role.length))) L.conf = Math.min(L.conf, 0.4);
+  }
+  return labelsReport(cards, manualApplied);
+}
+
+/** Сводка для отчёта: сколько вещей получили каждый ярлык, откуда, и что осталось разметить вручную */
+export function labelsReport(cards, manualApplied = 0) {
+  const all = [...cards.values()], gear = all.filter(needsLabels);
+  const pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : 0);
+  const count = (list, f) => { const m = {}; for (const c of list) for (const k of [].concat(f(c) ?? [])) m[k] = (m[k] || 0) + 1; return Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1])); };
+  const has = {
+    branch: c => c.labels.branch.length > 0,
+    stage: c => !!c.labels.stage,
+    role: c => c.labels.role.length > 0,
+    unlocks: c => c.labels.unlocks.length > 0,
+    keep: c => !!c.labels.keep,
+  };
+  const fields = {};
+  for (const [k, f] of Object.entries(has)) {
+    const a = all.filter(f), g = gear.filter(f);
+    fields[k] = { n: a.length, pct: pct(a.length, all.length), gear: g.length, gearPct: pct(g.length, gear.length) };
+  }
+  for (const k of ['branch', 'stage', 'role']) fields[k].prov = count(all.filter(has[k]), c => c.labels.prov[k]);
+  // Разметить вручную: снаряжение, где правила не справились, — сначала то, у чего вообще нет этапа
+  const todo = gear.filter(c => c.labels.conf < 0.6)
+    .sort((a, b) => (!!a.labels.stage - !!b.labels.stage) || a.kind.localeCompare(b.kind) || String(a.name).localeCompare(String(b.name)));
+  return {
+    total: all.length, gear: gear.length,
+    fields,
+    stage: count(all.filter(has.stage), c => c.labels.stage.from),
+    branch: count(all, c => c.labels.branch),
+    role: count(all, c => c.labels.role),
+    conflicts: all.filter(c => c.labels.why?.includes('stage:conflict')).map(c => c.id).slice(0, 100),
+    manual: {
+      applied: manualApplied,
+      todo: todo.length,
+      byKind: count(todo, c => c.kind),
+      missing: { stage: gear.filter(c => !c.labels.stage).length, branch: gear.filter(c => !c.labels.branch.length).length, role: gear.filter(c => c.kind !== 'pet' && c.kind !== 'accessory' && !c.labels.role.length).length },
+      sample: todo.slice(0, 200).map(c => ({ id: c.id, name: String(c.name || c.id).replace(/§./g, '').replace(/%%\w+%%/g, ''), kind: c.kind, lack: [...['stage', 'branch', 'role'].filter(k => !has[k](c)), ...(c.labels.prov.stage === 'rarity' ? ['stage?'] : []), ...(c.labels.why?.includes('stage:conflict') ? ['conflict'] : [])] })),
+    },
+  };
+}

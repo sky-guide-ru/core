@@ -15,7 +15,7 @@ const sortObj = o => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - 
  * @param {object} cat  собранный справочник (без report)
  * @param {{ hypixel?: object, skyhanni?: object, unresolved?: object[], orphanSources?: object[], stubs?: Set<string>, prev?: object|null }} ctx
  */
-export function coverage(cat, { hypixel = {}, skyhanni = {}, unresolved = [], orphanSources = [], stubs = new Set(), prev = null } = {}) {
+export function coverage(cat, { hypixel = {}, skyhanni = {}, unresolved = [], orphanSources = [], stubs = new Set(), prev = null, labels = null } = {}) {
   const items = Object.values(cat.items);
   const filled = {};
   for (const f of FIELDS) {
@@ -56,7 +56,6 @@ export function coverage(cat, { hypixel = {}, skyhanni = {}, unresolved = [], or
       onlyHypixel: items.filter(c => c.in.length === 1 && c.in[0] === 'hypixel').length,
       onlyNeu: items.filter(c => c.in.length === 1 && c.in[0] === 'neu').length,
       sources: Object.keys(cat.sources).length, nodes: Object.keys(cat.nodes).length, edges: cat.edges.length,
-      ironman: items.filter(c => c.ironman).length,
     },
     fields: filled,
     sourceKinds: sortObj(sourceKinds),
@@ -68,6 +67,7 @@ export function coverage(cat, { hypixel = {}, skyhanni = {}, unresolved = [], or
     stubs: { count: stubs.size, byKind: sortObj(count([...stubs], id => id.split(':')[0])) },
     newHypixelKeys: sortObj(newKeys),
     skyhanniUnused: shUnused,
+    labels,
     diff,
   };
 }

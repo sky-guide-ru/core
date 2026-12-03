@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.4.0
+
+- RU: ярлыки вещей в справочнике (`src/catalog/labels.js`): ветка, этап (`game_stage` Hypixel, требования, источник, улучшения, редкость), роль (по типу и статам; стиль оружия — по стату урона), что открывает и «не продавать». Ironman, Stranded и Bingo — режим профиля, а не ярлык вещи: `sourcesFor(id, catalog, gameMode)` оставляет способы получения без рынка, `priceCard` с `gameMode` не берёт цены рынка; поле `ironman` у карточки убрано. У каждого ярлыка — откуда он и уверенность. Ручные правки — `data/labels-manual.json`. В отчёте о покрытии — `labels`: сколько вещей получили каждый ярлык и список «разметить вручную».
+- EN: item labels in the catalog (`src/catalog/labels.js`): branch, stage (Hypixel `game_stage`, requirements, source, upgrades, rarity), role (by type and stats; weapon style by damage stat), unlocks and keep/no-sell. Ironman, Stranded and Bingo are a profile mode, not an item label: `sourcesFor(id, catalog, gameMode)` keeps non-market sources, `priceCard` with `gameMode` skips market prices; the card `ironman` field is removed. Each label records its provenance and confidence. Manual overrides in `data/labels-manual.json`. The coverage report gains `labels`: per-label counts and a manual-labeling list.
+
 ## 0.3.0
 
 - RU: единый справочник предметов `src/catalog` — первая часть движка прогресса. Раз в сутки склеивает Hypixel resources (items, skills, collections, election, bingo), NEU-REPO и SkyHanni-REPO в одну карточку на вещь: статы и статы по редкости, `game_stage`, требования с типами, гемы и цена слотов, звёзды и их цена, разбор, способности, набор брони. Источники: крафт, кузница, NPC, дроп мобов, Kat и улов рыбалки (Trophy Fish, лягушки, treasure — из SkyHanni). Сразу строит граф: мобы и морские мобы, NPC, острова, warp и точки островов, уровни скиллов и тиры коллекций с наградами, слееры, Catacombs и этажи, HOTM/HOTF, Garden, Kuudra, чары, рефоржи, эссенции, питомцы, миньоны, мэр и Bingo. Отчёт о покрытии (`report`): заполненность полей, вещи без источника, новые ключи Hypixel, неиспользуемые файлы SkyHanni, что изменилось с прошлой сборки. Живые цены к карточке — `priceCard`: рынок, тренд, NPC, себестоимость крафта, цена звёзд и гемов. Загрузка SkyHanni — `src/skyhanni.js`, `getSkillsResource` в `hypixel.js`. Схема — `docs/catalog.md`.

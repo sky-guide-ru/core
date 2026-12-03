@@ -12,17 +12,36 @@
 
 ## Выход `buildCatalog()`
 - `items[id]` — карточка: `name, rarity, category, slot, kind, stats, tieredStats, requires[{type,node,text}], gemSlots, stars, dungeon, salvage, prestige, minion,
-  abilities, setBonus, set, gameStage, museum, flags, npcSell, obtainment{text,refs}, wiki, sources[], ironman, noSell, in[], from{поле: источник}`.
+  abilities, setBonus, set, gameStage, museum, flags, npcSell, obtainment{text,refs}, wiki, sources[], noSell, in[], from{поле: источник}`.
 - `sources[id]` — `kind: craft|forge|npc_shop|trade|drop|kat|fishing`, `output, count, inputs, coins, by, chance, where, condition`.
 - `nodes[id]` — `item:` не хранится (это карточки), остальное: `mob:, npc:, island:, warp:, poi:, skill:<скилл>:<ур>, collection:<ID>:<тир>, slayer:, slayer_boss:,
   catacombs:, floor:, hotm:, hotf:, garden:, kuudra:, enchant:, reforge:, essence:, pet:, minion:, set:, fishing:, mayor:, bingo:, event:, fairy_souls:`.
   Узел, на который есть ссылка, но нет данных, — `stub: true` (видно в отчёте).
 - `edges[]` — `{from, to, type}`: `ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns`.
-- `report` — отчёт о покрытии (`coverage.js`), показывается на странице «Владельцу».
+- `items[id].labels` — ярлыки (`labels.js`): `branch[]`, `stage{from,to}` (novice|early|mid|late|endgame), `role[]`, `unlocks[]`, `crafts`, `upgradesTo[]`,
+  `keep` (soulbound|museum), `prov{branch,stage,role}`, `conf` 0..1, `why[]`.
+- `report` — отчёт о покрытии (`coverage.js`), показывается на странице «Владельцу»; `report.labels` — сколько вещей получили каждый ярлык и что разметить вручную.
+
+## Ярлыки
+Порядок (каждый следующий перекрывает предыдущий):
+1. **Этап**: Hypixel `game_stage` (STARTER→novice, AMATEUR→early, INTERMEDIATE/SKILLED→mid, EXPERT/PROFESSIONAL→late, MASTER→endgame), но не раньше требований вещи;
+   без него — самое позднее требование (скилл, Catacombs, этаж, слеер, HOTM, Garden, Kuudra, репутация, Trophy Fishing, коллекция);
+   потом — источник (тир коллекции или уровень скилла, который открывает рецепт; этаж или босс слеера, с которого падает); потом — от вещи-предшественника по `upgrades_to`;
+   у снаряжения в последнюю очередь — редкость. `stage.to` — этап улучшения вещи (своя, пока не пришло улучшение).
+2. **Ветка**: категория музея, тип (DRILL → mining, ROD → fishing…), требования, откуда берётся (морской моб, данж, Forge, коллекция), питомец по скиллу; боевое снаряжение без подсказок — combat (`prov: fallback`).
+3. **Роль**: тип (BOW → archer, WAND → mage, инструменты), у оружия — Intelligence против Strength, у брони — самая сильная группа статов; tank только если атакующих статов меньше 20% защитных.
+4. **Ручные** — `data/labels-manual.json`, только через PR, по списку «Разметить вручную» из отчёта. `conf` = 1.
+
+`conf`: Hypixel 0.9, требования 0.75, источник 0.6, редкость 0.5–0.6; снаряжение без этапа/роли — 0.4. Ниже 0.6 — в список «Разметить вручную».
+
+## Режим профиля
+Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а не ярлык вещи. `sourcesFor(id, catalog, gameMode)` (`modes.js`) оставляет только
+способы получения без рынка игроков (крафт, кузница, NPC, дроп, Kat, рыбалка); в обычном профиле вещь ещё и можно купить, если она не soulbound.
+`priceCard(..., { gameMode })` в таком режиме не берёт цены Bazaar и аукциона.
 
 ## Живые цены
 `priceCard(id, catalog, { info })` — `info` = `priceInfo` из `src/prices.js`. Рынок, тренд, NPC, себестоимость крафта (глубина 2), цена звёзд и слотов гемов.
 
 ## Ручные правки
 Соответствия id — `src/catalog/data/id-aliases.json` (через PR, когда отчёт показывает «не найдено по id»).
-Ярлыки (ветка, этап, роль, «зачем») — следующий этап.
+Ярлыки — `src/catalog/data/labels-manual.json` (см. «Ярлыки»).
