@@ -279,3 +279,60 @@ test('дыры «как получить»: престиж брони Kuudra, Da
   assert.ok(c.nodes['boss_collection:f4:1000'] && !c.nodes['boss_collection:f4:1000'].stub);
   for (const id of ['kuudra:hot', 'event:dark_auction', 'event:witch']) assert.ok(c.nodes[id] && !c.nodes[id].stub, id);
 });
+
+test('необычные механики: шарды (Hunting, Fusion), руны, кролики фракций, зелья, скины рюкзаков; что исследовать модом', () => {
+  const lore = (...l) => ({ lore: l });
+  const n = { items: new Map([
+    neuItem('ATTRIBUTE_SHARD_A;1', 'Gator Shard', { rarity: 'COMMON' }), neuItem('ATTRIBUTE_SHARD_B;1', 'Drake Shard', { rarity: 'LEGENDARY' }),
+    neuItem('ATTRIBUTE_SHARD_C;1', 'Worm Shard', { rarity: 'LEGENDARY' }), neuItem('ATTRIBUTE_SHARD_D;1', 'Molt Shard', { rarity: 'LEGENDARY' }),
+    neuItem('GATOR_SC', 'Gator', { recipes: [{ type: 'drops', name: '§aGator', level: 5, drops: [{ id: 'COAL', chance: '1%' }] }] }),
+    neuItem('FIRE_RUNE;1', '◆ Fire Rune I', lore('§7Obtained rarely from slaying the', '§7Revenant Horror.')), neuItem('FIRE_RUNE;2', '◆ Fire Rune II'),
+    neuItem('FACTION_RABBIT_ALLEY', 'Alley', { rarity: 'RARE', ...lore('§7This is a City Faction Rabbit!') }),
+    neuItem('POTION_HASTE;1', 'Haste I Potion'), neuItem('POTION_HASTE;2', 'Haste II Potion'),
+    neuItem('FAIRY_BACKPACK', 'Small Backpack'), neuItem('SMALL_BACKPACK', 'Small Backpack'),
+  ]) };
+  const h = { items: [{ id: 'COAL', name: 'Coal', tier: 'COMMON' }, { id: 'SMALL_BACKPACK', name: 'Small Backpack', tier: 'UNCOMMON' }, { id: 'FAIRY_BACKPACK', name: 'Small Backpack', tier: 'UNCOMMON' }] };
+  const wiki = {
+    shards: [{ name: 'Drake Shard', families: ['Dragon'] }, { name: 'Worm Shard', families: ['Reptile'] }],
+    shardPages: {
+      'Gator Shard': "{{Infobox/Shard}}\n== Obtaining ==\n=== Hunting ===\nFrom killing an {{MobSprite|Gator}}.\n\n=== Huntraps ===\nPlace them in the {{Zone|Backwater Bayou}}.\n\n=== Fishing ===\nIn {{Zone|Backwater Bayou}} with {{Item|Coal}}. {{Chance|9.09%|1|11}}\n\n=== Fusion ===\nVia [[Chameleon Fusion]].\n== Usage ==",
+      'Molt Shard': "== Obtaining ==\n=== Fusion ===\nVia [[Special Fusion]]:\n* First: {{Item|Drake Shard}}\n* Second: {{Item|Worm Shard}}\n{{Fusion Obtaining Table}}\n== Usage ==",
+    },
+    pages: { 'Potions/Brewable Potions': '{{PotionPageRow\n|name= Haste\n|unlock= {{CollectionLink|Coal III}}\n}}' },
+  };
+  const c = buildCatalog({ hypixel: h, neu: n, wiki: { data: wiki }, now: 1 });
+  const S = c.sources;
+  // шарды: охота на моба, Huntrap в зоне, рыбалка с шансом и наживкой, Fusion
+  assert.equal(S['hunt:ATTRIBUTE_SHARD_A;1'].method, 'kill');
+  assert.equal(S['hunt:ATTRIBUTE_SHARD_A;1'].by, 'GATOR_SC');
+  assert.ok(c.edges.some(e => e.from === 'mob:GATOR_SC' && e.to === 'item:ATTRIBUTE_SHARD_A;1' && e.type === 'drops'));
+  const trap = Object.values(S).find(s => s.output === 'ATTRIBUTE_SHARD_A;1' && s.method === 'huntrap');
+  assert.equal(trap.where, 'fishing_1');
+  const fish = Object.values(S).find(s => s.output === 'ATTRIBUTE_SHARD_A;1' && s.method === 'fishing');
+  assert.equal(fish.chanceText, '9.09%');
+  assert.deepEqual(fish.need, ['COAL']);
+  assert.ok(!('condition' in fish), 'без текста вики');
+  assert.deepEqual(S['fusion:ATTRIBUTE_SHARD_A;1'].types, ['chameleon']);
+  assert.deepEqual(S['fusion:ATTRIBUTE_SHARD_D;1'].inputs, [{ id: 'ATTRIBUTE_SHARD_B;1', count: 5 }, { id: 'ATTRIBUTE_SHARD_C;1', count: 2 }], 'Reptile — по 2, остальные — по 5');
+  assert.equal(S['fusion:ATTRIBUTE_SHARD_D;1'].count, 2);
+  // руны: II из двух I, I — из лора
+  assert.deepEqual(S['fusion:FIRE_RUNE;2'].inputs, [{ id: 'FIRE_RUNE;1', count: 2 }]);
+  assert.match(S['lore:FIRE_RUNE;1'].where, /Revenant Horror/);
+  // кролик фракции: Hoppity, тир фракции по редкости
+  assert.equal(S['event:FACTION_RABBIT_ALLEY'].where, 'event:hoppity');
+  assert.match(S['event:FACTION_RABBIT_ALLEY'].condition, /City.*tier 3/);
+  assert.ok(c.nodes['event:hoppity']);
+  // зелья: Brewing Stand, рецепт открывает Coal III
+  assert.equal(S['brew:POTION_HASTE;2'].unlock, 'collection:COAL:3');
+  // скин рюкзака — косметика, обычный рюкзак — нет
+  assert.equal(c.items.FAIRY_BACKPACK.noSource, 'cosmetic');
+  assert.notEqual(c.items.SMALL_BACKPACK.noSource, 'cosmetic');
+  // что Hypixel API не показывает
+  assert.ok(c.items['ATTRIBUTE_SHARD_A;1'].modResearch.includes('not_in_api'));
+  assert.ok(c.items['ATTRIBUTE_SHARD_A;1'].modResearch.includes('hunt_spawn'));
+  assert.ok(c.items['POTION_HASTE;1'].modResearch.includes('brew_recipe'));
+  assert.ok(c.items['FIRE_RUNE;1'].modResearch.includes('rune_drop'));
+  const mr = Object.fromEntries(c.report.modResearch.map(m => [m.id, m.count]));
+  assert.equal(mr.not_in_api, 9, 'шарды, руны, кролик, зелья — только в NEU');
+  assert.equal(mr.hoppity_faction, 1);
+});

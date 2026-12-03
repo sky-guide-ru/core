@@ -1,6 +1,7 @@
 // Отчёт о покрытии справочника: сколько вещей, чем заполнены поля, у кого нет источника, что нового в сырых данных,
 // что изменилось с прошлой сборки. Показывается владельцу на странице «Владельцу». Чистая функция.
 import { KNOWN_KEYS } from './sources/hypixel.js';
+import { researchReport } from './research.js';
 
 /** Поля карточки, по которым считаем заполненность */
 export const FIELDS = ['name', 'rarity', 'category', 'slot', 'stats', 'tieredStats', 'requires', 'gemSlots', 'stars', 'abilities', 'setBonus',
@@ -58,6 +59,7 @@ export function coverage(cat, { hypixel = {}, skyhanni = {}, unresolved = [], or
       sources: Object.keys(cat.sources).length, nodes: Object.keys(cat.nodes).length, edges: cat.edges.length,
     },
     fields: filled,
+    modResearch: researchReport(items),
     sourceKinds: sortObj(sourceKinds),
     nodeKinds: sortObj(count(Object.values(cat.nodes), n => n.kind)),
     edgeTypes: sortObj(count(cat.edges, e => e.type)),

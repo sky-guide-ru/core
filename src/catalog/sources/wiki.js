@@ -7,6 +7,9 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 /** Разметка вики → текст: [[A|b]] → b, {{…}} и html — прочь */
 export const clean = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\{\{[^}]*\}\}/g, '')
   .replace(/&#?\w+;/g, ' ').replace(/^\s*\*+\s*/gm, '').replace(/\s+/g, ' ').trim();
+/** Разметка вики → предложение: шаблоны мобов, зон, вещей, шансов оставляют своё имя */
+export const prose = s => clean(String(s ?? '').replace(/\{\{(?:MobSprite|Zone|zone|Item|item|NPCSprite|MobType|Skl|Skill|Coll|Catch)\|([^|}]+)(?:\|[^}]*)?\}\}/g, '$1')
+  .replace(/\{\{Bits\|([^}]+)\}\}/g, '$1 Bits').replace(/\{\{Chance\|([^|}]+)[^}]*\}\}/g, '$1').replace(/'{2,3}/g, ''));
 const num = s => Number((String(s ?? '').replace(/,/g, '').match(/\d+(?:\.\d+)?/) || [0])[0]) || 0;
 /** Названия ресурсов в карточках мест → id */
 const ORE = {
@@ -256,6 +259,53 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const rq = /\[\[([^#\]|]+)#([IVXL]+)\|/.exec(String(j.requirement || ''));
     const col = rq && item(rq[1], true);
     add({ kind: 'craft', output, count: +ocount || 1, inputs: [...inputs].map(([id, count]) => ({ id, count })), ...(col ? { unlock: `collection:${col}:${toNum(rq[2])}` } : {}) });
+  }
+  // шарды (страницы шардов вики, раздел Obtaining): охота на моба, Huntrap, рыбалка, Fusion и прочие места
+  const shardRow = new Map((data.shards || []).map(r => [clean(r.name).toLowerCase(), r]));
+  // сколько шардов уходит в Fusion: Chameleon — 1, Reptile/Amphibian/Elemental — 2, остальные — 5
+  const fuseCount = nm => /^chameleon/i.test(nm) ? 1 : /Reptile|Amphibian|Elemental/i.test([].concat(shardRow.get(nm.toLowerCase())?.families || []).join(' ')) ? 2 : 5;
+  const mobByName = new Map([...mobs.values()].map(m => [String(m.name || '').toLowerCase(), m]));
+  for (const [title, text] of Object.entries(data.shardPages || {})) {
+    if (!text) continue;
+    const output = item(title, true);
+    if (!output) continue;
+    const ob = (String(text).split(/==\s*Obtaining\s*==/)[1] || '').split(/\n==[^=]/)[0];
+    for (const part of ob.split(/^===\s*/m).slice(1)) {
+      const nl = part.indexOf('\n');
+      const head = (nl < 0 ? part : part.slice(0, nl)).replace(/=+\s*$/, '').trim(), body = nl < 0 ? '' : part.slice(nl + 1);
+      // эти способы уже приходят из таблиц вики (рецепты, дроп, сундуки) и магазинов
+      if (/^(Crafting|Mob Drops|Dungeon Reward Chest|Floor Drops|Shop Purchase)$/.test(head)) continue;
+      if (head === 'Fusion') {
+        const pair = /First:\s*\{\{Item\|([^|}]+)\}\}\s*\n\*\s*Second:\s*\{\{Item\|([^|}]+)\}\}/.exec(body);
+        const types = ['Special', 'Chameleon', 'ID'].filter(t => new RegExp(`${t} Fusion`).test(body)).map(t => t.toLowerCase());
+        const inputs = pair ? [pair[1], pair[2]].map(n => ({ id: item(n.trim(), true), count: fuseCount(n.trim()) })).filter(i => i.id) : [];
+        const cond = !pair && /First:/.test(body) ? prose(body.split('\n').filter(l => /First:|Second:/.test(l)).join('; ')) : null;
+        add({ kind: 'fusion', output, count: types.includes('special') ? 2 : 1, inputs, where: 'foraging_2', zone: 'Fusion House', types, ...(cond ? { condition: cond } : {}) });
+        continue;
+      }
+      const mob = /\{\{MobSprite\|([^|}]+)/.exec(body)?.[1]?.trim();
+      const zn = /\{\{Zone\|([^|}]+)/i.exec(body)?.[1]?.trim();
+      const method = head === 'Hunting' ? 'kill' : head === 'Huntraps' ? 'huntrap' : squash(head).toLowerCase();
+      const by = method === 'kill' && mob ? mobByName.get(mob.toLowerCase())?.id : undefined;
+      // только факты: моб, зона, шанс, нужная вещь (наживка, Huntrap) — без текста вики
+      const ch = /\{\{Chance\|([\d.]+%)/.exec(body)?.[1];
+      const need = [...body.matchAll(/\{\{Item\|([^|}]+)/g)].map(m => item(m[1].trim(), true)).filter(Boolean);
+      const npc = /\{\{NPCSprite\|([^|}]+)/.exec(body)?.[1]?.trim();
+      add({ kind: 'hunt', output, count: 1, method, ...(by ? { by } : {}), ...(mob ? { mob } : {}), ...(zn ? { zone: zn, where: zone(zn) } : {}), ...(npc ? { npc } : {}),
+        ...(ch ? { chance: chanceOf(ch), chanceText: ch } : {}), ...(need.length ? { need: [...new Set(need)] } : {}) });
+    }
+  }
+  // зелья: что варится на Brewing Stand и какой тир коллекции открывает рецепт (страница Potions/Brewable Potions)
+  const bp = data.pages?.['Potions/Brewable Potions'];
+  if (bp) for (const row of String(bp).split('{{PotionPageRow').slice(1)) {
+    const nm = /\|name=\s*([^\n|]+)/.exec(row)?.[1]?.trim();
+    if (!nm) continue;
+    const un = /\{\{CollectionLink\|([^|}]+?)\s*(?:\|([IVXL]+)|\s([IVXL]+))\}\}/.exec(row);
+    const col = un && item(un[1].trim(), true);
+    for (let lv = 1; lv <= 10; lv++) {
+      const id = names.all(`${nm} ${ROMAN[lv]} Potion`)?.[0];
+      if (id) add({ kind: 'brew', output: id, count: 1, inputs: [], where: 'brewing_stand', ...(col ? { unlock: `collection:${col}:${toNum(un[2] || un[3])}` } : {}) });
+    }
   }
   return { sources, unresolved: [...new Set(unresolved)], islandReqs };
 }

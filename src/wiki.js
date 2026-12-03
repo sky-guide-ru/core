@@ -13,10 +13,11 @@ export const WIKI_BUCKETS = {
   npcs: ['name', 'location', 'shop', 'x', 'y', 'z'],
   sacks: ['sack', 'items'],
   crafting_recipes: ['page_name', 'json'],
+  shards: ['name', 'rarity', 'category', 'skill', 'families', 'skyblock_id'],
 };
 
 /** Страницы, которые разбираем как текст (таблицы лута без Bucket) */
-export const WIKI_PAGES = ['Kuudra/Loot', 'Mutations'];
+export const WIKI_PAGES = ['Kuudra/Loot', 'Mutations', 'Potions/Brewable Potions'];
 
 export const wiki = { data: {}, loadedAt: 0, source: 'none' };
 
@@ -44,6 +45,7 @@ export async function loadWiki({ force = false, fetcher = globalThis.fetch } = {
       const data = {};
       for (const [n, f] of Object.entries(WIKI_BUCKETS)) data[n] = await fetchBucket(n, f, fetcher);
       data.locations = await fetchLocations(fetcher);
+      data.shardPages = await fetchPages(data.shards.map(r => r.name).filter(Boolean), fetcher);
       data.pages = {};
       for (const p of WIKI_PAGES) {
         const j = await fetcher(`${API}?action=parse&format=json&prop=wikitext&page=${encodeURIComponent(p)}`, { headers: { 'User-Agent': config.userAgent } }).then(r => r.json());
@@ -78,6 +80,16 @@ export function infobox(w, name) {
   const f = {};
   for (const p of parts.slice(1)) { const k = /^\s*([a-z_0-9]+)\s*=([\s\S]*)$/.exec(p); if (k) f[k[1]] = k[2].trim(); }
   return f;
+}
+
+/** Тексты страниц по 50 за запрос (страницы шардов) */
+export async function fetchPages(titles, fetcher = globalThis.fetch) {
+  const out = {};
+  for (let i = 0; i < titles.length; i += 50) {
+    const j = await fetcher(`${API}?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&redirects=1&titles=${encodeURIComponent(titles.slice(i, i + 50).join('|'))}`, { headers: { 'User-Agent': config.userAgent } }).then(r => r.json());
+    for (const p of Object.values(j.query?.pages || {})) if (p.revisions) out[p.title] = p.revisions[0].slots?.main?.['*'] || '';
+  }
+  return out;
 }
 
 /** Карточки мест (Infobox/Location): остров, требования входа, ресурсы, мобы */
