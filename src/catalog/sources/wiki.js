@@ -212,6 +212,26 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
   for (const raw of ['JACOBS_TICKET', 'SKYBLOCK_BRONZE_MEDAL', 'SKYBLOCK_SILVER_MEDAL', 'SKYBLOCK_GOLD_MEDAL']) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:jacob' });
   // редкие урожаи в Garden (SkyHanni ArmorDrops): Cropie — в Melon Armor, Squash — в Cropie, Fermento — в Squash
   for (const [raw, armor, stage] of (data.specialCrops || [])) if (cards.has(raw)) add({ kind: 'found', output: raw, count: 1, where: 'garden', zone: `${armor} Armor`, req: [], stage });
+  // мутации Greenhouse (страница Mutations): что должно расти рядом, на какой почве; вещи-соседи не тратятся
+  const mt = data.pages?.Mutations;
+  if (mt) for (const row of String(mt).split(/\n\|-\n/)) {
+    const nm = /^\|\s*\[\[([^\]|]+)/m.exec(row.split('\n').slice(1).join('\n')) || /\n\|\s*\[\[([^\]|]+)/.exec(row);
+    const cond = /Spreading Conditions:'''\s*([^\n]*)/.exec(row);
+    if (!nm || !cond) continue;
+    const output = item(nm[1].trim(), true);
+    if (!output) continue;
+    const text = cond[1].replace(/<ref[^>]*>.*?<\/ref>/g, '');
+    const inputs = [];
+    for (const m of text.matchAll(/\{\{Item\|([^|}]+)(?:\|amount=(\d+))?\}\}|(\d+)x \[\[([^\]|]+)/g)) {
+      const id = item((m[1] || m[4]).trim(), true);
+      if (id) inputs.push({ id, count: +(m[2] || m[3]) || 1 });
+    }
+    const surface = /Growth Surface:'''\s*\{\{Item\|([^|}]+)/.exec(row);
+    const s = { kind: 'mutation', output, count: 1, where: 'garden', inputs, surface: surface ? surface[1].trim() : null };
+    // особые условия (взорвать Turtlellini, все положительные эффекты) — текстом
+    if (!inputs.length) s.condition = clean(text.replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, '$1').replace(/\{\{[^|}]+\|([^}]+)\}\}/g, '$1'));
+    add(s);
+  }
   // рецепты верстака из вики (только действующие, без legacy): нужны там, где у NEU рецепта нет
   for (const row of data.crafting_recipes || []) {
     let j; try { j = JSON.parse(row.json); } catch { continue; }

@@ -16,7 +16,7 @@ export const WIKI_BUCKETS = {
 };
 
 /** Страницы, которые разбираем как текст (таблицы лута без Bucket) */
-export const WIKI_PAGES = ['Kuudra/Loot'];
+export const WIKI_PAGES = ['Kuudra/Loot', 'Mutations'];
 
 export const wiki = { data: {}, loadedAt: 0, source: 'none' };
 

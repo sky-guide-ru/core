@@ -192,6 +192,7 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
     neuItem('REVENANT_FLESH', 'Revenant Flesh', { rarity: 'UNCOMMON' }),
     neuItem('REVENANT_GENERATOR_1', 'Revenant Minion I', { rarity: 'RARE', recipe: { A1: 'REVENANT_FLESH:80' } }),
     neuItem('INK_SACK-2', 'Cactus Green', { rarity: 'COMMON' }), neuItem('CACTUS', 'Cactus', { rarity: 'COMMON' }),
+    neuItem('CHOCONUT', 'Choconut', { rarity: 'COMMON' }), neuItem('INK_SACK-3', 'Cocoa Beans', { rarity: 'COMMON' }),
   ]), constants: { leveling: { slayer_xp: { zombie: [5, 15, 200, 1000, 5000] } } } };
   const h = { items: [{ id: 'INK_SACK:2', name: 'Cactus Green', tier: 'COMMON' }] };
   const wiki = {
@@ -202,7 +203,10 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
       'Crystal Hollows': { level: '{{Skl|Mining 12}} <br> {{HotM|4}}', resources: '*Titanium\n*Gemstone' },
       'Crimson Isle': { level: '{{Skl|Combat 22}}' },
     },
-    pages: { 'Kuudra/Loot': '<tabber>\n|-|Burning=\n{|\n|-\n| {{Item|Hollow Wand}} || {{Chance|2%}}\n|}\n</tabber>' },
+    pages: {
+      'Kuudra/Loot': '<tabber>\n|-|Burning=\n{|\n|-\n| {{Item|Hollow Wand}} || {{Chance|2%}}\n|}\n</tabber>',
+      Mutations: "{|\n|-\n| class=\"ct\" | {{Slot|Choconut}}\n| [[Choconut]]\n| {{Plainlist|\n* '''Growth Surface:''' {{Item|Farmland}}\n* '''Spreading Conditions:''' {{Item|Cocoa Beans|amount=2}}\n}}\n|-\n|}",
+    },
   };
   const sh = { constants: { DianaDrops: { diana_drops: ['GRIFFIN_FEATHER'] } } };
   const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
@@ -210,6 +214,11 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   assert.deepEqual(kinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
   assert.equal(c.sources['dungeon_chest:RECOMBOBULATOR_3000'].where, 'floor:F1');
   assert.deepEqual(kinds('HOLLOW_WAND'), ['kuudra_chest']);
+  const mut = c.sources['mutation:CHOCONUT'];
+  assert.ok(mut, 'мутация из вики');
+  assert.deepEqual(mut.inputs, [{ id: 'INK_SACK-3', count: 2 }]);
+  assert.equal(mut.surface, 'Farmland');
+  assert.ok(c.edges.some(e => e.from === 'garden:7' && e.to === 'item:CHOCONUT' && e.type === 'unlocks'), 'Greenhouse открывается на Garden 7');
   assert.equal(c.sources['kuudra_chest:HOLLOW_WAND'].where, 'kuudra:burning');
   assert.deepEqual(c.items.HOLLOW_WAND.labels.branch, ['combat'], 'сундук Kuudra — не Dungeons');
   assert.ok(c.edges.some(e => e.from === 'floor:F7' && e.type === 'spawns'), 'моб вики привязан к этажу');

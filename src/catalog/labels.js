@@ -328,7 +328,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
       const t = tmp.get(id) || {};
       const rs = recipeStage(id) || (!L.stage ? maxStage(...ls.map(l => l.stage?.from)) : null);
       if (!rs) continue;
-      const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil|prestige):/.test(x));
+      const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil|prestige|mutation):/.test(x));
       const craftWay = maxStage(rs, t.unlock);
       const st = maxStage(t.req, onlyCraft ? craftWay : minStage(t.src, craftWay));
       if (st && st !== L.stage?.from) {

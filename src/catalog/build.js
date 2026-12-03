@@ -54,9 +54,11 @@ function knownNode(id) {
 }
 
 /** Причина, по которой у вещи нет способа получения: not_in_api | admin | legacy | limited | bingo | furniture | cosmetic | null */
+const MECHANIC_KINDS = new Set(['potion', 'rune', 'shard', 'rabbit', 'pet']);
 export function noSourceReason(c, n) {
   const lore = (n?.lore || []).join(' ').replace(/§./g, '');
-  if (!c.in.includes('hypixel')) return 'not_in_api';
+  // зелья, руны, шарды, кролики и питомцы есть только в NEU, но это обычные механики (варка, Runecrafting, Hunting, Hoppity)
+  if (!c.in.includes('hypixel') && !MECHANIC_KINDS.has(c.kind)) return 'not_in_api';
   if (c.rarity === 'ADMIN' || /(^|_)(ADMIN|TEST|DEBUG)(_|$)/.test(c.id)) return 'admin';
   if (/no longer|legacy item|discontinued|This legacy/i.test(lore)) return 'legacy';
   if (/BINGO/.test(c.id) || c.flags?.origin === 'BINGO') return 'bingo';
@@ -134,7 +136,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const E = (from, to, type, extra) => edges.push({ from, to, type, ...extra });
   for (const s of sources) {
     const to = `item:${s.output}`;
-    if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'anvil' || s.kind === 'prestige') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
+    // мутации растут только в Greenhouse — он открывается на Garden 7
+    if (s.kind === 'mutation') E('garden:7', to, 'unlocks', { via: s.id, text: 'Greenhouse' });
+    if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'anvil' || s.kind === 'prestige' || s.kind === 'mutation') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
     else if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) E(`npc:${s.by}`, to, 'sells', { via: s.id, coins: s.coins || 0, cost: s.inputs });
     else if (s.kind === 'drop') E(`mob:${s.by}`, to, 'drops', { via: s.id, chance: s.chance });
     else if (s.kind === 'kat') E(`item:${s.inputs[0]?.id}`, to, 'upgrades_to', { via: s.id });
