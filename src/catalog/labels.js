@@ -41,6 +41,8 @@ const ISLAND_STAGE = { hub: 'novice', farming_1: 'novice', foraging_1: 'novice',
 const TROPHY_STAGE = { bronze: 'mid', silver: 'mid', gold: 'late', diamond: 'endgame' };
 
 /** Этап и ветка, которые даёт узел графа (требование, тир коллекции, этаж, босс слеера…) */
+const EVENT_STAGE = { diana: 'mid', jerry: 'early', spooky: 'early', fishing_festival: 'mid', jacob: 'early' };
+const EVENT_BRANCH = { diana: 'combat', jerry: 'combat', spooky: 'combat', fishing_festival: 'fishing', jacob: 'farming' };
 export function nodeLabel(id, nodes = {}, colCat = null) {
   const p = String(id).split(':');
   const n = +p[p.length - 1];
@@ -49,9 +51,14 @@ export function nodeLabel(id, nodes = {}, colCat = null) {
     case 'catacombs': return { stage: by(n, [[5, 'early'], [20, 'mid'], [30, 'late'], [Infinity, 'endgame']]), branch: 'dungeons' };
     case 'floor': return { stage: FLOOR_STAGE(p[1]), branch: 'dungeons' };
     case 'boss_collection': return { stage: 'mid', branch: 'dungeons' };
-    case 'slayer': return { stage: by(n, [[3, 'early'], [5, 'mid'], [7, 'late'], [Infinity, 'endgame']]), branch: 'slayer' };
+    // Blaze и Riftstalker: слеер на Crimson Isle (Combat 22) и в Rift — не раньше mid
+    case 'slayer': return { stage: maxStage(by(n, [[3, 'early'], [5, 'mid'], [7, 'late'], [Infinity, 'endgame']]), p[1] === 'blaze' || p[1] === 'vampire' ? 'mid' : null), branch: 'slayer' };
     case 'slayer_boss': return { stage: by(n, [[2, 'early'], [4, 'mid'], [Infinity, 'late']]), branch: 'slayer' };
     case 'hotm': return { stage: by(n, [[3, 'early'], [6, 'mid'], [Infinity, 'late']]), branch: 'mining' };
+    case 'hotf': return { stage: by(n, [[3, 'mid'], [Infinity, 'late']]), branch: 'foraging' };
+    case 'sblevel': return { stage: by(n, [[10, 'novice'], [50, 'early'], [150, 'mid'], [250, 'late'], [Infinity, 'endgame']]), branch: null };
+    // события: Diana — мэр и Griffin, Jerry's Workshop — зима, Spooky Festival — мобы в любом месте
+    case 'event': return { stage: EVENT_STAGE[p[1]] || 'early', branch: EVENT_BRANCH[p[1]] || 'misc' };
     case 'garden': return { stage: by(n, [[5, 'early'], [10, 'mid'], [Infinity, 'late']]), branch: 'farming' };
     case 'kuudra': return { stage: KUUDRA_STAGE[p[1]] || 'late', branch: 'combat' };
     case 'reputation': return { stage: n < 3000 ? 'mid' : 'late', branch: 'combat' };
@@ -117,14 +124,18 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
   const colCat = new Map();
   for (const n of Object.values(nodes)) if (n.kind === 'collection_tier' && n.category) colCat.set(n.item, n.category);
   const NL = id => nodeLabel(id, nodes, colCat);
+  // этап острова по требованиям входа (Crimson Isle — Combat 22…)
+  const islandStage = new Map();
+  for (const e of edges) if (e.type === 'requires' && e.to.startsWith('island:')) islandStage.set(e.to.slice(7), maxStage(islandStage.get(e.to.slice(7)), NL(e.from).stage));
   const mobLabel = new Map();
   for (const e of edges) if (e.type === 'spawns') mobLabel.set(e.to, NL(e.from));
 
+  const tmp = new Map();   // для прохода по рецептам: этап по источнику, по требованиям, что открывает рецепт
   for (const c of cards.values()) {
     const item = `item:${c.id}`;
     const L = { branch: [], stage: null, role: [], unlocks: [], keep: null, prov: {} };
     const branch = new Set(), why = [];
-    let reqStage = null, gameStage = null, srcStage = null, petRole = null, dropsFromMob = false, mobStage = null, wayStage = null;
+    let reqStage = null, gameStage = null, srcStage = null, petRole = null, dropsFromMob = false, mobStage = null, wayStage = null, unlockStage = null;
 
     // --- ветка и этап из данных (auto)
     if (c.museum?.category && MUSEUM_BRANCH[c.museum.category]) branch.add(MUSEUM_BRANCH[c.museum.category]);
@@ -168,7 +179,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     }
     // --- откуда берётся (rule): тир коллекции/уровень скилла, открывающий рецепт; этаж/слеер моба; рыбалка; Forge
     for (const e of into.get(item) || []) {
-      if (e.type === 'unlocks') { const l = NL(e.from); if (l.branch) branch.add(l.branch); srcStage = srcStage == null ? l.stage : maxStage(srcStage, l.stage); }
+      if (e.type === 'unlocks') { const l = NL(e.from); if (l.branch) branch.add(l.branch); srcStage = srcStage == null ? l.stage : maxStage(srcStage, l.stage); unlockStage = maxStage(unlockStage, l.stage); }
       else if (e.type === 'drops') {
         const ml = mobLabel.get(e.from), mob = nodes[e.from];
         if (ml?.branch) branch.add(ml.branch);
@@ -179,12 +190,25 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
           if (mob?.kind !== 'sea_creature') dropsFromMob = true;
           // обычный моб: этап по уровню самого слабого моба, с которого падает
           const lv = +mob?.level;
-          if (lv > 0 && !ml?.stage) mobStage = minStage(mobStage, by(lv, [[15, 'novice'], [50, 'early'], [150, 'mid'], [350, 'late'], [Infinity, 'endgame']]));
+          // не раньше острова, где живёт моб (Crimson Isle — не novice даже у слабого моба)
+          if (lv > 0 && !ml?.stage) mobStage = minStage(mobStage, maxStage(by(lv, [[15, 'novice'], [50, 'early'], [150, 'mid'], [350, 'late'], [Infinity, 'endgame']]), ISLAND_STAGE[mob.island || mob.panorama], islandStage.get(mob.island || mob.panorama)));
         }
       } else if (e.type === 'sells' && !(e.cost || []).length) {
         // магазин NPC за монеты: этап не позже острова, где он стоит (Hub — с первого дня)
         const st = ISLAND_STAGE[nodes[e.from]?.island];
         if (st) wayStage = minStage(wayStage, st);
+      } else if (e.type === 'gathers') {
+        // добыча на острове: этап острова и требований зоны (Mining 12, HOTM 4…)
+        const isl = e.from.slice(7);
+        const st = maxStage(ISLAND_STAGE[isl] || (isl === 'dynamic' ? 'novice' : null), islandStage.get(isl), e.stage, ...(e.req || []).map(r => NL(r).stage));
+        if (st) wayStage = minStage(wayStage, st);
+      } else if (e.type === 'loot') {
+        // сундук Catacombs или Kuudra: этап и ветка этажа или тира
+        const l = NL(e.from); branch.add(l.branch || 'dungeons');
+        if (l.stage) wayStage = minStage(wayStage, l.stage);
+      } else if (e.type === 'rewards') {
+        const l = NL(e.from); if (l.branch) branch.add(l.branch);
+        if (l.stage) wayStage = minStage(wayStage, l.stage);
       } else if (e.type === 'catches') branch.add('fishing');
     }
     if (c.sources.some(s => s.startsWith('forge:'))) branch.add('mining');
@@ -235,6 +259,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
 
     L.branch = [...branch].sort((a, b) => BRANCHES.indexOf(a) - BRANCHES.indexOf(b));
     L.stage = stage ? { from: stage, to: null } : null;
+    tmp.set(c.id, { src: srcStage, req: reqStage, unlock: unlockStage });
     L.role = [...role];
     L.prov = { branch: L.branch.length ? (why.includes('branch:fallback') ? 'fallback' : 'rule') : null, stage: prov, role: L.role.length ? 'rule' : null };
     L.conf = conf;
@@ -278,7 +303,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     }
     return any ? best : null;
   };
-  for (let pass = 0; pass < 6; pass++) {
+  for (let pass = 0; pass < 10; pass++) {
     let changed = false;
     for (const [id, ins] of ingredients) {
       const c = cards.get(id), L = c?.labels;
@@ -290,13 +315,21 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
         const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([b]) => b);
         if (top.length) { L.branch = top; L.prov.branch = 'craft'; changed = true; }
       }
-      // вещь, которую можно только скрафтить, не раньше своего рецепта
+      // крафт — ещё один способ достать вещь: его этап = рецепт (самый поздний ингредиент, из рецептов — самый ранний), но не раньше,
+      // чем рецепт откроется. Итог — самый ранний из способов, и не раньше требований вещи. Вещь только из крафта — не раньше рецепта.
+      const P = L.prov.stage;
+      if (P && !['source', 'craft', 'requires', 'rarity'].includes(P)) continue;
+      if (c.kind === 'enchant_book' && L.stage) continue;   // у книг этап по уровню, Anvil его не понижает
+      const t = tmp.get(id) || {};
+      const rs = recipeStage(id) || (!L.stage ? maxStage(...ls.map(l => l.stage?.from)) : null);
+      if (!rs) continue;
       const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil):/.test(x));
-      if (!L.stage || L.prov.stage === 'rarity' || (onlyCraft && (L.prov.stage === 'source' || L.prov.stage === 'craft'))) {
-        const st = recipeStage(id) || (!L.stage ? maxStage(...ls.map(l => l.stage?.from)) : null);
-        if (st && (!L.stage || S(st) > S(L.stage.from))) {
-          L.stage = { from: st, to: null }; L.prov.stage = 'craft'; L.conf = Math.max(L.conf, 0.55); changed = true;
-        }
+      const craftWay = maxStage(rs, t.unlock);
+      const st = maxStage(t.req, onlyCraft ? craftWay : minStage(t.src, craftWay));
+      if (st && st !== L.stage?.from) {
+        L.stage = { from: st, to: null };
+        L.prov.stage = t.req && S(t.req) >= S(st) ? 'requires' : !onlyCraft && st === t.src ? 'source' : 'craft';
+        L.conf = Math.max(L.conf, 0.55); changed = true;
       }
     }
     if (!changed) break;

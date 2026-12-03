@@ -24,7 +24,6 @@ export function kindOf(id, category) {
     else if (/^[A-Z0-9_]+;\d+$/.test(id) && cat === 'PET') kind = 'pet';
     else if (/_RUNE;\d+$/.test(id)) kind = 'rune';                 // руны — не книги чар
     else if (/^POTION_[A-Z0-9_]+;\d+$/.test(id)) kind = 'potion';  // зелья по уровням — тоже не книги
-    else if (/^BINGO;\d+$/.test(id)) kind = 'cosmetic';             // головы Bingo, не книги
     else if (/^[A-Z0-9_]+;\d+$/.test(id)) kind = 'enchant_book';
     else if (cat === 'REFORGE_STONE') kind = 'reforge_stone';
     else if (cat === 'COSMETIC' || /^(PARTY_HAT|BALLOON_HAT|DYE_)/.test(id)) kind = 'cosmetic';
@@ -66,6 +65,7 @@ export function makeCard(id, h, n) {
   if (!card.flags?.soulbound && N.soulbound) { card.flags = { ...card.flags, soulbound: N.soulbound }; from.flags = from.flags || 'neu'; }
   Object.assign(card, kindOf(id, card.category));
   if (N.type === 'POWER STONE') card.kind = 'power_stone';
+  if (N.isPet && card.kind === 'enchant_book') { card.kind = 'pet'; card.slot = 'pet'; }  // «[Lvl {LVL}] Bingo» — питомец без типа в лоре
   card.in = [h && 'hypixel', n && 'neu'].filter(Boolean);
   card.from = from;
   card.sources = [];

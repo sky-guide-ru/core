@@ -32,7 +32,13 @@ export const isPseudo = it => isNpc(it) || isMob(it);
 /** Поля карточки из NEU (то, чего может не быть у Hypixel) */
 export function fromNeu(it) {
   const c = {};
-  if (it.name) c.name = strip(it.name);
+  if (it.name) c.name = strip(it.name).replace(/^\[Lvl \{LVL\}\]\s*/, '');
+  if (/^\[Lvl \{LVL\}\]/.test(strip(it.name))) c.isPet = true;
+  // книга чар: в названии NEU просто «Enchanted Book», настоящее имя — первая строка лора вида «Sharpness VII»
+  if (c.name === 'Enchanted Book' && /;\d+$/.test(it.id)) {
+    const t = (it.lore || []).map(strip).find(l => /^[A-Z][A-Za-z' -]+ [IVX]+$/.test(l));
+    if (t) c.name = t;
+  }
   if (it.rarity) c.rarity = it.rarity;
   // Тип — из последней строки лора («LEGENDARY SWORD»), только если там действительно редкость, иначе это обрывок описания
   if (it.rarity && it.type && /^[A-Z][A-Z _-]{1,30}$/.test(it.type)) c.type = it.type;
@@ -85,7 +91,10 @@ export function neuSources(items) {
     const seen = new Set();
     for (const r of it.recipes || []) {
       if (r.type === 'crafting') crafts.push(r);
-      else if (r.type === 'forge') add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: (r.inputs || []).map(parseCount), duration: r.duration || 0 });
+      else if (r.type === 'forge') {
+        const all = (r.inputs || []).map(parseCount);
+        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, duration: r.duration || 0 });
+      }
       else if (r.type === 'npc_shop') {
         const res = parseCount(r.result);
         const cost = (r.cost || []).map(parseCount);
@@ -143,6 +152,7 @@ export function bookSources(items) {
     if (!lore.some(l => /^(Applied To|Combinable in Anvil)/.test(l))) continue;
     const lvl = +m[2];
     const k = lore.findIndex(l => /^Sources?:$/.test(l));
+    let tableMax = 0;   // до какого уровня даёт стол зачарований: на Anvil две книги этого уровня не дают следующую
     if (k >= 0) {
       for (let i = k + 1; i < lore.length; i++) {
         const l = lore[i];
@@ -151,13 +161,14 @@ export function bookSources(items) {
         if ((r = /^-\s*(.+?)\s*\(([IVX]+(?:\s*-\s*[IVX]+)?)\)$/.exec(l))) { where = r[1]; lv = range(r[2]); }
         else if ((r = /^([IVX]+(?:\s*-\s*[IVX]+)?):\s*(.+?),?$/.exec(l))) { where = r[2]; lv = range(r[1]); }
         else if ((r = /^-?\s*([^()]+?),?$/.exec(l)) && !/^Applied/.test(l)) { where = r[1]; lv = null; }
+        if (where && /^Enchantment Table$/i.test(where) && lv) tableMax = Math.max(tableMax, lv[1]);
         if (!where || MARKET.test(where)) continue;
         if (lv && (lvl < lv[0] || lvl > lv[1])) continue;
         out.push({ kind: 'lore', output: it.id, count: 1, where, from: 'neu' });
       }
     }
     const prev = `${m[1]};${lvl - 1}`;
-    if (lvl > 1 && items.has(prev)) out.push({ kind: 'anvil', output: it.id, count: 1, inputs: [{ id: prev, count: 2 }], from: 'neu' });
+    if (lvl > 1 && items.has(prev) && (lvl <= tableMax || lvl - 1 > tableMax)) out.push({ kind: 'anvil', output: it.id, count: 1, inputs: [{ id: prev, count: 2 }], from: 'neu' });
   }
   return out;
 }
