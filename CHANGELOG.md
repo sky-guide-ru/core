@@ -6,8 +6,8 @@
 
 ## 0.4.0
 
-- RU: ярлыки вещей в справочнике (`src/catalog/labels.js`): ветка, этап (`game_stage` Hypixel, требования, источник, улучшения, редкость), роль (по типу и статам; стиль оружия — по стату урона), что открывает, Ironman-доступность и «не продавать». У каждого ярлыка — откуда он и уверенность. Ручные правки — `data/labels-manual.json`. В отчёте о покрытии — `labels`: сколько вещей получили каждый ярлык и список «разметить вручную».
-- EN: item labels in the catalog (`src/catalog/labels.js`): branch, stage (Hypixel `game_stage`, requirements, source, upgrades, rarity), role (by type and stats; weapon style by damage stat), unlocks, Ironman availability and keep/no-sell. Each label records its provenance and confidence. Manual overrides in `data/labels-manual.json`. The coverage report gains `labels`: per-label counts and a manual-labeling list.
+- RU: ярлыки вещей в справочнике (`src/catalog/labels.js`): ветка, этап (`game_stage` Hypixel, требования, источник, улучшения, редкость), роль (по типу и статам; стиль оружия — по стату урона), что открывает и «не продавать». Ironman, Stranded и Bingo — режим профиля, а не ярлык вещи: `sourcesFor(id, catalog, gameMode)` оставляет способы получения без рынка, `priceCard` с `gameMode` не берёт цены рынка; поле `ironman` у карточки убрано. У каждого ярлыка — откуда он и уверенность. Ручные правки — `data/labels-manual.json`. В отчёте о покрытии — `labels`: сколько вещей получили каждый ярлык и список «разметить вручную».
+- EN: item labels in the catalog (`src/catalog/labels.js`): branch, stage (Hypixel `game_stage`, requirements, source, upgrades, rarity), role (by type and stats; weapon style by damage stat), unlocks and keep/no-sell. Ironman, Stranded and Bingo are a profile mode, not an item label: `sourcesFor(id, catalog, gameMode)` keeps non-market sources, `priceCard` with `gameMode` skips market prices; the card `ironman` field is removed. Each label records its provenance and confidence. Manual overrides in `data/labels-manual.json`. The coverage report gains `labels`: per-label counts and a manual-labeling list.
 
 ## 0.3.0
 

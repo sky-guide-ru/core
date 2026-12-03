@@ -1,19 +1,22 @@
 // Живой слой цен к карточке справочника. Карточка неизменна в версии, цены — на момент запроса.
 // Чистая функция: функции рынка передаёт сервер (core/src/prices.js: priceInfo).
 
+import { profileMode } from '../lib/profile-mode.js';
+
 const INF = Number.POSITIVE_INFINITY;
 
 /**
  * @param {string} id
  * @param {{ items: object, sources: object }} cat  справочник
  * @param {{ info: (id: string) => ({ quote?: object|null, sold?: object|null, trend?: object|null }|null) }} market
- * @param {{ depth?: number }} [opt]
+ * @param {{ depth?: number, gameMode?: string }} [opt]  gameMode профиля: без рынка (Ironman/Stranded/Bingo) цены рынка не учитываются
  */
 export function priceCard(id, cat, market, opt = {}) {
   const card = cat.items[id];
   if (!card) return null;
   const memo = new Map();
-  const buyOf = x => { const q = market.info(x)?.quote; return q ? (q.buy || (q.market === 'ah' ? q.sell : 0) || 0) : 0; };
+  const noMarket = profileMode(opt.gameMode).market === false;
+  const buyOf = x => { if (noMarket) return 0; const q = market.info(x)?.quote; return q ? (q.buy || (q.market === 'ah' ? q.sell : 0) || 0) : 0; };
   const npcBuy = x => {
     let best = INF;
     for (const sid of cat.items[x]?.sources || []) {
@@ -44,7 +47,7 @@ export function priceCard(id, cat, market, opt = {}) {
     memo.set(key, r);
     return r;
   };
-  const info = market.info(id) || {};
+  const info = noMarket ? {} : (market.info(id) || {});
   const q = info.quote || null;
   const craft = craftCost(id, opt.depth ?? 2);
   const npc = npcBuy(id);
@@ -64,6 +67,6 @@ export function priceCard(id, cat, market, opt = {}) {
       gemSlots: (card.gemSlots || []).map(s => ({ type: s.type, unlock: Math.round(costSum(s.unlock)) })),
     },
     noSell: card.noSell || null,
-    ironman: { obtainable: !!card.ironman, npcOnly: Number.isFinite(npc) ? npc : null },
+    mode: profileMode(opt.gameMode).id,
   };
 }

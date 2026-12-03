@@ -1,4 +1,5 @@
-// Ярлыки вещей правилами: ветка, этап, роль, что открывает, Ironman, «не продавать».
+// Ярлыки вещей правилами: ветка, этап, роль, что открывает, «не продавать».
+// Ironman/Stranded/Bingo здесь нет: это режим профиля, доступные способы получения фильтрует modes.js (sourcesFor).
 // Слои по порядку (каждый следующий перекрывает предыдущий): auto (данные Hypixel/NEU) → rule (правила ниже) → manual (data/labels-manual.json).
 // У каждого ярлыка есть prov (откуда он) и у вещи conf 0..1; conf < 0.6 и пустые ярлыки у снаряжения идут в отчёт «разметить вручную».
 import fs from 'node:fs';
@@ -114,7 +115,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
 
   for (const c of cards.values()) {
     const item = `item:${c.id}`;
-    const L = { branch: [], stage: null, role: [], unlocks: [], keep: null, modes: {}, prov: {} };
+    const L = { branch: [], stage: null, role: [], unlocks: [], keep: null, prov: {} };
     const branch = new Set(), why = [];
     let reqStage = null, gameStage = null, srcStage = null, petRole = null;
 
@@ -207,9 +208,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     L.crafts = crafts.size;
     L.upgradesTo = [...ups];
 
-    // --- Ironman и «не продавать»
-    const own = c.sources.map(s => s.split(':')[0]).filter(k => k !== 'market');
-    L.modes.ironman = c.ironman ? (own.find(k => k === 'craft' || k === 'forge') || own[0]) : c.sources.length ? 'no' : 'unknown';
+    // --- «не продавать»
     L.keep = c.flags?.soulbound ? 'soulbound' : c.museum ? 'museum' : null;
     c.labels = L;
   }
@@ -250,7 +249,6 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     if (m.role) { L.role = m.role; L.prov.role = 'manual'; }
     if (m.unlocks) L.unlocks = [...new Set([...m.unlocks, ...L.unlocks])];
     if (m.why) L.note = m.why;
-    if (m.ironman) L.modes.ironman = m.ironman;
     L.conf = 1;
   }
 
@@ -272,7 +270,6 @@ export function labelsReport(cards, manualApplied = 0) {
     stage: c => !!c.labels.stage,
     role: c => c.labels.role.length > 0,
     unlocks: c => c.labels.unlocks.length > 0,
-    ironman: c => c.labels.modes.ironman !== 'unknown',
     keep: c => !!c.labels.keep,
   };
   const fields = {};
@@ -290,7 +287,6 @@ export function labelsReport(cards, manualApplied = 0) {
     stage: count(all.filter(has.stage), c => c.labels.stage.from),
     branch: count(all, c => c.labels.branch),
     role: count(all, c => c.labels.role),
-    ironman: count(all, c => c.labels.modes.ironman),
     conflicts: all.filter(c => c.labels.why?.includes('stage:conflict')).map(c => c.id).slice(0, 100),
     manual: {
       applied: manualApplied,

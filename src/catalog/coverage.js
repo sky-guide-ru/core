@@ -56,7 +56,6 @@ export function coverage(cat, { hypixel = {}, skyhanni = {}, unresolved = [], or
       onlyHypixel: items.filter(c => c.in.length === 1 && c.in[0] === 'hypixel').length,
       onlyNeu: items.filter(c => c.in.length === 1 && c.in[0] === 'neu').length,
       sources: Object.keys(cat.sources).length, nodes: Object.keys(cat.nodes).length, edges: cat.edges.length,
-      ironman: items.filter(c => c.ironman).length,
     },
     fields: filled,
     sourceKinds: sortObj(sourceKinds),

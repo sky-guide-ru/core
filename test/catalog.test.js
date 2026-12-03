@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCatalog, priceCard, createResolver } from '../src/catalog/index.js';
+import { buildCatalog, priceCard, createResolver, sourcesFor } from '../src/catalog/index.js';
 import { reqOf, obtainmentOf } from '../src/catalog/sources/hypixel.js';
 
 // Мини-выборка в форме настоящих данных: Hypixel items/collections/skills, NEU (как src/neu.js parseItem), SkyHanni
@@ -87,9 +87,18 @@ test('источники: крафт, дроп, NPC, улов рыбалки; р
   assert.ok(cat.nodes['poi:HUB:0'] && !cat.nodes['poi:HUB:1'], 'в справочник идут только именованные точки');
 });
 
-test('Ironman и «не продавать»', () => {
-  assert.equal(cat.items.HARDENED_DIAMOND_CHESTPLATE.ironman, true);
-  assert.equal(cat.items.SOUL_THING.ironman, false);
+test('режим профиля фильтрует способы получения, у вещей Ironman-ярлыка нет; «не продавать»', () => {
+  assert.equal(cat.items.HARDENED_DIAMOND_CHESTPLATE.ironman, undefined);
+  const iron = sourcesFor('HARDENED_DIAMOND_CHESTPLATE', cat, 'ironman');
+  assert.equal(iron.mode, 'ironman');
+  assert.equal(iron.market, false);
+  assert.deepEqual(iron.sources.map(s => s.kind), ['craft']);
+  assert.equal(iron.obtainable, true);
+  assert.equal(sourcesFor('SOUL_THING', cat, 'ironman').obtainable, false, 'без своего источника в Ironman не достать');
+  assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat, 'bingo').obtainable, false);
+  assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat).obtainable, true, 'в обычном профиле можно купить');
+  assert.equal(sourcesFor('SOUL_THING', cat).obtainable, false, 'soulbound не купить');
+  assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat, 'island').mode, 'island');
   assert.equal(cat.items.SOUL_THING.noSell, 'soulbound');
 });
 
@@ -133,4 +142,8 @@ test('живые цены: рынок, себестоимость крафта, 
   assert.equal(priceCard('HYPERION', cat, market).upgrades.gemSlots[0].unlock, 450000);
   assert.equal(priceCard('HYPERION', cat, market).npcBuy, 1000000);
   assert.equal(priceCard('NOPE', cat, market), null);
+  const iron = priceCard('HARDENED_DIAMOND_CHESTPLATE', cat, market, { gameMode: 'ironman' });
+  assert.equal(iron.mode, 'ironman');
+  assert.equal(iron.market, null, 'Ironman: без цен рынка');
+  assert.equal(iron.craft, null, 'ингредиенты не купить ни на рынке, ни у NPC');
 });

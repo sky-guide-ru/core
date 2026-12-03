@@ -21,14 +21,14 @@ test('роль по статам: Health и Defense не делают броню
   assert.deepEqual(rolesFromStats({}), []);
 });
 
-test('ярлыки вещей: ветка, этап, роль, Ironman, «не продавать», что открывает и ручные поверх', () => {
+test('ярлыки вещей: ветка, этап, роль, «не продавать», что открывает и ручные поверх', () => {
   const cards = new Map([
     card('HYPERION', { kind: 'weapon', category: 'SWORD', stats: { damage: 260, strength: 150, intelligence: 350 }, gameStage: 'MASTER', dungeon: { item: true },
-      requires: [{ type: 'floor', node: 'floor:F7' }], museum: { category: 'DUNGEONEERING' }, sources: ['craft:HYPERION'], ironman: true }),
-    card('GIANTS_SWORD', { kind: 'weapon', category: 'SWORD', stats: { damage: 500, strength: 100, intelligence: 0 }, sources: ['drop:GIANTS_SWORD'], ironman: true }),
-    card('DRILL_A', { kind: 'tool', category: 'DRILL', stats: { mining_speed: 500 }, requires: [{ type: 'hotm', node: 'hotm:3' }], sources: ['forge:DRILL_A'], ironman: true }),
+      requires: [{ type: 'floor', node: 'floor:F7' }], museum: { category: 'DUNGEONEERING' }, sources: ['craft:HYPERION'] }),
+    card('GIANTS_SWORD', { kind: 'weapon', category: 'SWORD', stats: { damage: 500, strength: 100, intelligence: 0 }, sources: ['drop:GIANTS_SWORD'] }),
+    card('DRILL_A', { kind: 'tool', category: 'DRILL', stats: { mining_speed: 500 }, requires: [{ type: 'hotm', node: 'hotm:3' }], sources: ['forge:DRILL_A'] }),
     card('DRILL_B', { kind: 'tool', category: 'DRILL', stats: { mining_speed: 900 }, requires: [{ type: 'hotm', node: 'hotm:7' }] }),
-    card('ENCHANTED_DIAMOND', { sources: ['craft:ENCHANTED_DIAMOND'], ironman: true }),
+    card('ENCHANTED_DIAMOND', { sources: ['craft:ENCHANTED_DIAMOND'] }),
     card('SOUL_RING', { kind: 'accessory', category: 'ACCESSORY', rarity: 'EPIC', flags: { soulbound: true } }),
     card('ODD_BOOTS', { kind: 'armor', category: 'BOOTS', stats: { defense: 10, strength: 5 } }),
   ]);
@@ -50,7 +50,7 @@ test('ярлыки вещей: ветка, этап, роль, Ironman, «не �
   assert.deepEqual(L('HYPERION').role, ['mage']);
   assert.equal(L('HYPERION').prov.stage, 'hypixel');
   assert.equal(L('HYPERION').keep, 'museum');
-  assert.equal(L('HYPERION').modes.ironman, 'craft');
+  assert.equal(L('HYPERION').modes, undefined, 'режим — свойство профиля, не вещи');
 
   assert.deepEqual(L('GIANTS_SWORD').role, ['melee'], 'урон от Strength — melee, даже если способность тратит ману');
   assert.deepEqual(L('GIANTS_SWORD').branch, ['combat']);
@@ -59,8 +59,6 @@ test('ярлыки вещей: ветка, этап, роль, Ironman, «не �
   assert.deepEqual(L('DRILL_A').branch, ['mining']);
   assert.deepEqual(L('DRILL_A').role, ['miner']);
   assert.deepEqual(L('DRILL_A').stage, { from: 'early', to: 'late' }, 'своя до этапа улучшения');
-  assert.equal(L('DRILL_A').modes.ironman, 'forge');
-  assert.equal(L('DRILL_B').modes.ironman, 'unknown');
 
   assert.deepEqual(L('ENCHANTED_DIAMOND').branch, ['mining']);
   assert.equal(L('ENCHANTED_DIAMOND').stage.from, 'early');

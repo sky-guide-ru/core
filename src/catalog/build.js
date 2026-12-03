@@ -13,7 +13,6 @@ import { applyLabels } from './labels.js';
 
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
-export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing']);
 
 /**
  * @param {{
@@ -72,9 +71,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     }
     if (c.prestige?.to) E(item, `item:${c.prestige.to}`, 'upgrades_to', { via: 'prestige' });
     for (const s of c.salvage || []) if (s.essence) E(item, `essence:${s.essence}`, 'salvages_to', { amount: s.amount });
-    // Ironman: есть ли свой источник без рынка; «не продавать» — soulbound
-    const kinds = new Set(c.sources.map(id => id.split(':')[0]));
-    c.ironman = [...kinds].some(k => OWN_SOURCES.has(k));
+    // «не продавать» — soulbound. Ironman/Stranded/Bingo — режим профиля, фильтр в modes.js
     if (c.flags?.soulbound) c.noSell = 'soulbound';
   }
   const sets = armorSets(cards);
