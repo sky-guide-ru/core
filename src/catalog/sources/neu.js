@@ -109,7 +109,8 @@ export function loreBlocks(lore = []) {
 }
 const STAT_ALIAS = { speed: 'walk_speed', crit_chance: 'critical_chance', crit_damage: 'critical_damage', health_regen: 'health_regeneration', trophy_chance: 'trophy_fish_chance', ability_damage: 'ability_damage_percent', bonus_attack_speed: 'attack_speed' };
 const NOT_EFFECT = /^(Collection Item|Brewing Ingredient|Right-click to view recipes!|Click to view recipes!)$/;
-const tidy = t => t.replace(/\s+/g, ' ').replace(/\s+([.,!?%])/g, '$1').trim();
+// значки статов в лоре — символы из личной области Unicode (U+E000…): убираем, иначе «from  Animal mobs»
+const tidy = t => t.replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').replace(/\s+([.,!?%])/g, '$1').trim();
 
 /** Поля карточки из NEU (то, чего может не быть у Hypixel) */
 export function fromNeu(it) {
@@ -176,7 +177,7 @@ export function neuSources(items) {
         add({ kind: 'npc_shop', output: res.id, count: res.count || 1, by: it.id, inputs: cost.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: cost.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0 });
       } else if (r.type === 'trade') {
         const res = parseCount(r.result);
-        add({ kind: 'trade', output: res.id, count: res.count || 1, by: isNpc(it) ? it.id : null, inputs: [parseCount(r.cost)] });
+        add({ kind: 'trade', output: res.id, count: res.count || 1, by: isNpc(it) ? it.id : undefined, inputs: [parseCount(r.cost)] });
       } else if (r.type === 'katgrade') {
         add({ kind: 'kat', output: r.output, count: 1, inputs: [parseCount(r.input), ...(r.items || []).map(parseCount)], coins: r.coins || 0, duration: r.time || 0 });
       } else if (r.type === 'drops') {
@@ -213,6 +214,22 @@ export function roman(s) {
 const range = s => { const [a, b] = String(s).split(/\s*-\s*/); return [roman(a), roman(b || a)]; };
 /** Рынок — это не способ получения (в Ironman его нет), цена берётся отдельно */
 const MARKET = /^(Bazaar|Auction House)$/i;
+
+/**
+ * Способ получения прямо в лоре вещи: Dark Auction (Midas' Sword), дроп во время Year of the Witch («Drops sometimes from Animal mobs»).
+ * @returns {object[]} источники kind 'event'
+ */
+export function loreEventSources(items) {
+  const out = [];
+  for (const it of items.values()) {
+    if (isPseudo(it)) continue;
+    const t = tidy((it.lore || []).map(strip).join(' '));
+    if (/\bat the Dark Auction\b/.test(t)) out.push({ kind: 'event', output: it.id, count: 1, where: 'event:dark_auction', from: 'neu' });
+    const w = /Drops? sometimes from (\w+) mobs during the Year of the Witch/.exec(t);
+    if (w) out.push({ kind: 'event', output: it.id, count: 1, where: 'event:witch', condition: `${w[1]} mobs`, from: 'neu' });
+  }
+  return out;
+}
 
 /**
  * Книги чар: список «Sources» в лоре NEU (с уровнями: «Enchantment Table (I-V)») и объединение двух одинаковых книг на Anvil.
