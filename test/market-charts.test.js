@@ -137,7 +137,8 @@ test('backfillCandles: Coflnet за месяц → часовые и дневн�
   const dir = tmp();
   const s = createChartStore({ dir });
   const prices = { bazaar: bz(100, 90) };
-  const h = Math.floor(Date.now() / 3600_000) * 3600_000 - 48 * 3600_000;
+  // два часа одних суток (01:00 и 02:00 UTC позавчера): около полуночи «48 ч назад» и «47 ч назад» попадали в разные сутки
+  const h = Math.floor(Date.now() / 86400_000) * 86400_000 - 2 * 86400_000 + 3600_000;
   const calls = [];
   const fetchJson = async url => { calls.push(url); return [{ timestamp: new Date(h).toISOString(), buy: 10, sell: 9 }, { timestamp: new Date(h + 3600_000).toISOString(), buy: 11, sell: 9 }]; };
   const added = await backfillCandles(s, prices, { coflToCandles, fetchJson, pause: 0, log: () => {} });

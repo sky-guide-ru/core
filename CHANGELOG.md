@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.5
+
+- RU: переводы карточки предмета вики: «Прошлый тир», «Следующий тир», время Forge в секундах и днях.
+- EN: wiki item card translations: previous/next tier, Forge time in seconds and days.
+
 ## 0.4.4
 
 - RU: необычные механики получения в справочнике. Шарды со страниц шардов вики: Hunting (моб, Huntrap, зона, рыбалка с шансом и наживкой, вид `hunt`) и Fusion (пары Special Fusion с числом шардов, Chameleon и ID Fusion, вид `fusion`). Руны II и III — из двух рун уровнем ниже на Runic Pedestal, руна I — где выпадает (лор). Кролики фракций Hoppity (событие `hoppity`, тир фракции). Зелья варятся на Brewing Stand (вид `brew`, рецепт открывает тир коллекции). Скины рюкзаков — косметика. Дыр «как получить» 1 402 → 902.

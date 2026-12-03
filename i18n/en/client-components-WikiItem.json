@@ -61,5 +61,9 @@
  "Идёт в крафт ({0}, первые {1})": "Used in crafts ({0}, first {1})",
  "Идёт в крафт": "Used in crafts",
  "Prestige у Kuudra": "Kuudra Prestige",
- "Где взять": "Where to get"
+ "Где взять": "Where to get",
+ "{0} д": "{0} d",
+ "{0} сек": "{0} sec",
+ "Прошлый тир": "Previous tier",
+ "Следующий тир": "Next tier"
 }
