@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.4
+
+- RU: необычные механики получения в справочнике. Шарды со страниц шардов вики: Hunting (моб, Huntrap, зона, рыбалка с шансом и наживкой, вид `hunt`) и Fusion (пары Special Fusion с числом шардов, Chameleon и ID Fusion, вид `fusion`). Руны II и III — из двух рун уровнем ниже на Runic Pedestal, руна I — где выпадает (лор). Кролики фракций Hoppity (событие `hoppity`, тир фракции). Зелья варятся на Brewing Stand (вид `brew`, рецепт открывает тир коллекции). Скины рюкзаков — косметика. Дыр «как получить» 1 402 → 902.
+- RU: что Hypixel API не показывает — у карточки `modResearch` (not_in_api, no_source, brew_recipe, fusion_menu, hunt_spawn, rune_drop, hoppity_faction, mutation_chance), в отчёте `modResearch` — сводка по механикам: что потом читать модом из клиента игры.
+- EN: unusual obtain mechanics. Shards from wiki shard pages: Hunting (mob, Huntrap, zone, fishing with chance and bait, `hunt` kind) and Fusion (Special Fusion pairs with shard counts, Chameleon and ID Fusion, `fusion` kind). Runes II and III from two runes of the previous level at the Runic Pedestal, rune I from lore. Hoppity faction rabbits (`hoppity` event, faction tier). Potions brewed at the Brewing Stand (`brew` kind, recipe unlocked by a collection tier). Backpack skins are cosmetic. "How to get" gaps 1,402 → 902.
+- EN: what the Hypixel API does not show: cards carry `modResearch` reasons, the report has a `modResearch` summary per mechanic, for the companion mod to read from the game client later.
+
 ## 0.4.3
 
 - RU: `src/wiki/` — страница предмета вики из справочника: `itemPage(id, catalog, { price, player, gameMode, lore, abilityText })` — статы по порядку игровой подсказки, слоты гемов, способности (кнопка, описание, урон и мана; «у тебя» — урон с учётом Intelligence игрока), требования с отметками по профилю, «Как получить» (`waysFor`): способы цепочками шагов — дроп похожих мобов одной группой («Ender Dragon»), как появляется моб (Special Zealot из Zealot, призыв дракона глазами), сундук данжа с этажами и ценой, крафт, Forge, NPC с островом, обмен, Kat; звёзды Essence, во что улучшается и куда идёт. Ironman — без цен рынка. `playerFromMember` — уровни игрока для отметок.

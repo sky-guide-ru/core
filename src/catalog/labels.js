@@ -41,8 +41,8 @@ const ISLAND_STAGE = { hub: 'novice', farming_1: 'novice', foraging_1: 'novice',
 const TROPHY_STAGE = { bronze: 'mid', silver: 'mid', gold: 'late', diamond: 'endgame' };
 
 /** Этап и ветка, которые даёт узел графа (требование, тир коллекции, этаж, босс слеера…) */
-export const EVENT_STAGE = { diana: 'mid', jerry: 'early', spooky: 'early', fishing_festival: 'mid', jacob: 'early', dark_auction: 'mid', witch: 'early' };
-const EVENT_BRANCH = { diana: 'combat', jerry: 'combat', spooky: 'combat', fishing_festival: 'fishing', jacob: 'farming', dark_auction: 'misc', witch: 'combat' };
+export const EVENT_STAGE = { diana: 'mid', jerry: 'early', spooky: 'early', fishing_festival: 'mid', jacob: 'early', dark_auction: 'mid', witch: 'early', hoppity: 'mid' };
+const EVENT_BRANCH = { diana: 'combat', jerry: 'combat', spooky: 'combat', fishing_festival: 'fishing', jacob: 'farming', dark_auction: 'misc', witch: 'combat', hoppity: 'misc' };
 export function nodeLabel(id, nodes = {}, colCat = null) {
   const p = String(id).split(':');
   const n = +p[p.length - 1];
@@ -328,7 +328,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
       const t = tmp.get(id) || {};
       const rs = recipeStage(id) || (!L.stage ? maxStage(...ls.map(l => l.stage?.from)) : null);
       if (!rs) continue;
-      const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil|prestige|mutation):/.test(x));
+      const onlyCraft = c.sources.length > 0 && c.sources.every(x => /^(craft|forge|anvil|prestige|mutation|fusion|brew):/.test(x));
       const craftWay = maxStage(rs, t.unlock);
       const st = maxStage(t.req, onlyCraft ? craftWay : minStage(t.src, craftWay));
       if (st && st !== L.stage?.from) {
