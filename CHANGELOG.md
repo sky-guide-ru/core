@@ -4,6 +4,9 @@
 
 ## Не выпущено
 
+- RU: `src/wiki/` — страница предмета вики из справочника: `itemPage(id, catalog, { price, player, gameMode, lore, abilityText })` — статы по порядку игровой подсказки, слоты гемов, способности (кнопка, описание, урон и мана; «у тебя» — урон с учётом Intelligence игрока), требования с отметками по профилю, «Как получить» (`waysFor`): способы цепочками шагов — дроп похожих мобов одной группой («Ender Dragon»), как появляется моб (Special Zealot из Zealot, призыв дракона глазами), сундук данжа с этажами и ценой, крафт, Forge, NPC с островом, обмен, Kat; звёзды Essence, во что улучшается и куда идёт. Ironman — без цен рынка. `playerFromMember` — уровни игрока для отметок.
+- EN: `src/wiki/` — wiki item page from the catalog: `itemPage(...)` with stats in tooltip order, gem slots, abilities (button, description, damage, mana; personal damage with the player's Intelligence), requirements checked against the profile, «How to get» (`waysFor`) as step chains (grouped mob drops, how a mob appears or is summoned, dungeon chests with floors and price, crafts, Forge, NPC with island, trades, Kat), Essence stars, upgrades and uses. Ironman gets no market prices. `playerFromMember` gives player levels for the checks.
+
 ## 0.4.2
 
 - RU: способности вещей разбираются у всех вещей с лором NEU (было 291 вещь, стало 1 007): название, кнопка (`button`: right, left, sneak, passive…), описание, базовый урон, мана, кулдаун, Soulflow; урон растёт от Intelligence с `scaling` из Hypixel. Пассивки, бонусы набора и частей, Shortbow — там же (`kind`). Эффекты из описания (`effects`: «Deals +50% damage to Wither mobs.»). Статы, которых нет у Hypixel (Shot Cooldown, Hunting Fortune…), добавляются из лора; имена статов NEU приведены к именам Hypixel. Оружие с уроном способности от 1 000 получает роль mage вдобавок к melee (Aspect of the Dragons, Giant's Sword).

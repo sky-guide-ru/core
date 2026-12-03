@@ -1,0 +1,92 @@
+// Страница предмета вики из справочника (catalog): что это, статы и способности, требования, как получить, улучшения.
+// Чистая функция: справочник, живая цена (priceCard) и при желании игрок (для «у тебя»). Тексты — на сайте.
+import { waysFor } from './ways.js';
+import { STAT_KEYS } from '../items-ru/lib/glossary.js';
+
+// Статы в порядке игровой подсказки
+const STAT_ORDER = ['gear_score', 'damage', 'strength', 'crit_chance', 'critical_chance', 'crit_damage', 'critical_damage', 'bonus_attack_speed', 'attack_speed',
+  'ability_damage', 'ability_damage_percent', 'ferocity', 'swing_range', 'shot_cooldown', 'health', 'defense', 'true_defense', 'walk_speed', 'speed',
+  'intelligence', 'mana_regen', 'magic_find', 'pet_luck', 'sea_creature_chance', 'fishing_speed', 'mining_speed', 'mining_fortune', 'breaking_power'];
+const HIDE = new Set(['weapon_ability_damage']);
+const titleCase = k => k.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+export const statName = k => STAT_KEYS[k] || titleCase(k);
+
+/** Статы карточки → [{ key, name, value }] в порядке подсказки */
+export function statList(stats = {}) {
+  const keys = Object.keys(stats).filter(k => !HIDE.has(k) && typeof stats[k] === 'number' && stats[k] !== 0);
+  const rank = k => { const i = STAT_ORDER.indexOf(k); return i < 0 ? 999 : i; };
+  return keys.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(k => ({ key: k, name: statName(k), value: stats[k] }));
+}
+
+/** Урон способности с учётом Intelligence: damage × (1 + Int/100 × scaling) */
+export function abilityDamage(a, intelligence) {
+  if (!a?.damage || !a.scaling || a.scalesWith !== 'intelligence' || !(intelligence > 0)) return null;
+  return Math.round(a.damage * (1 + intelligence / 100 * a.scaling));
+}
+
+/**
+ * Требование и игрок. player: { skills: { combat: 24 }, catacombs, slayers: { zombie: 4 }, floors: ['F5'], hotm }.
+ * Узнать не можем — ok: null (сайт покажет требование без отметки).
+ */
+export function checkReq(r, player) {
+  if (!player) return { ...r, ok: null };
+  const p = String(r.node || '').split(':');
+  let have = null;
+  if (p[0] === 'skill') have = player.skills?.[p[1]] ?? null;
+  else if (p[0] === 'catacombs') have = player.catacombs ?? null;
+  else if (p[0] === 'slayer') have = player.slayers?.[p[1]] ?? null;
+  else if (p[0] === 'hotm') have = player.hotm ?? null;
+  if (p[0] === 'floor') { const done = player.floors || null; return { ...r, ok: done ? done.includes(p[1]) : null }; }
+  const need = Number(p[p.length - 1]);
+  if (have == null || !Number.isFinite(need)) return { ...r, ok: null };
+  return { ...r, ok: have >= need, have };
+}
+
+/** Звёзды (essence) по порядку и сумма каждой essence */
+function starsOf(stars = []) {
+  const steps = stars.map(st => st.map(c => c.essence ? { essence: c.essence, amount: c.amount } : c.item ? { item: c.item, amount: c.amount } : { coins: c.coins }));
+  const total = {};
+  for (const st of steps) for (const c of st) if (c.essence) total[c.essence] = (total[c.essence] || 0) + c.amount;
+  return steps.length ? { steps, total } : null;
+}
+
+/**
+ * @param {string} id
+ * @param {object} cat  справочник buildCatalog()
+ * @param {{ price?: object, player?: object, gameMode?: string, lore?: string[], abilityText?: (a, i) => string|null }} [opt]
+ */
+export function itemPage(id, cat, opt = {}) {
+  const c = cat?.items?.[id];
+  if (!c) return null;
+  const { player = null, price = null } = opt;
+  const L = c.labels || {};
+  const edges = cat.edges || [];
+  const ironman = !!opt.gameMode && /ironman|island|bingo/i.test(opt.gameMode);
+  const ref = x => { const k = cat.items?.[x]; return k ? { id: x, name: k.name, rarity: k.rarity } : { id: x, name: x }; };
+  const abilities = (c.abilities || []).map((a, i) => ({
+    kind: a.kind || 'ability', name: a.name, button: a.button || (a.trigger ? 'right' : 'passive'), trigger: a.trigger || null,
+    desc: opt.abilityText?.(a, i) ?? a.desc ?? null,
+    damage: a.damage ?? ((c.abilities.length === 1 && c.stats?.weapon_ability_damage) || null),
+    manaCost: a.manaCost ?? null, manaPct: a.manaPct ?? null, cooldown: a.cooldown ?? null, soulflow: a.soulflow ?? null,
+    scalesWith: a.scalesWith || (c.abilityScaling ? 'intelligence' : null), scaling: a.scaling ?? c.abilityScaling ?? null,
+  })).map(a => ({ ...a, you: player?.intelligence != null ? abilityDamage(a, player.intelligence) : null, youInt: player?.intelligence ?? null }));
+  const up = edges.filter(e => e.type === 'upgrades_to');
+  const usedIn = [...new Set(edges.filter(e => e.type === 'ingredient_of' && e.from === `item:${id}`).map(e => e.to.replace(/^item:/, '')))];
+  return {
+    id, name: c.name || id, rarity: c.rarity || null, kind: c.kind || null, category: c.category || null, slot: c.slot || null,
+    stage: L.stage?.from || null, branch: L.branch || [], role: L.role || [],
+    museum: !!(c.museum && c.museum.category !== undefined && c.museum !== false) || L.keep === 'museum',
+    soulbound: c.flags?.soulbound || null, tradeable: !c.flags?.soulbound && !c.noSell,
+    ironman, wiki: c.wiki || null,
+    stats: statList(c.stats), gems: (c.gemSlots || []).map(g => ({ type: g.type, unlock: g.unlock || [] })),
+    abilities, effects: c.effects || [], setBonus: c.setBonus || null,
+    requires: (c.requires || []).map(r => checkReq(r, player)),
+    ways: waysFor(id, cat).filter(w => !ironman || !['auction', 'bazaar'].includes(w.kind)),
+    stars: starsOf(c.stars),
+    upgradesTo: up.filter(e => e.from === `item:${id}`).map(e => ref(e.to.replace(/^item:/, ''))),
+    upgradesFrom: up.filter(e => e.to === `item:${id}`).map(e => ref(e.from.replace(/^item:/, ''))),
+    usedIn: usedIn.slice(0, 24).map(ref), usedInTotal: usedIn.length,
+    npcSell: c.npcSell || null, price: ironman ? null : price,
+    lore: opt.lore || null,
+  };
+}

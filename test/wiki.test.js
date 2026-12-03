@@ -1,0 +1,126 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { itemPage, waysFor, parseChance, groupName, abilityTextFromLore, playerFromMember, statList, abilityDamage } from '../src/wiki/index.js';
+
+// Мини-справочник в форме buildCatalog(): драконы и Zealot, сундук данжа, крафт, NPC
+const D = n => `${n}_ENDER_DRAGON_BOSS`;
+const cat = {
+  items: {
+    ASPECT_OF_THE_DRAGON: { id: 'ASPECT_OF_THE_DRAGON', name: 'Aspect of the Dragons', rarity: 'LEGENDARY', kind: 'weapon', category: 'SWORD',
+      stats: { damage: 225, strength: 100, weapon_ability_damage: 12000 }, abilityScaling: 0.1,
+      abilities: [{ kind: 'ability', name: 'Dragon Rage', trigger: 'RIGHT CLICK', button: 'right', manaCost: 100, damage: 12000, scalesWith: 'intelligence', scaling: 0.1, desc: 'All Monsters in front of you take 12,000 damage.' }],
+      requires: [{ type: 'skill', node: 'skill:combat:18', text: 'Combat 18' }, { type: 'catacombs', node: 'catacombs:12', text: 'Catacombs 12' }],
+      gemSlots: [{ type: 'JASPER', unlock: [{ coins: 50000 }, { item: 'FINE_JASPER_GEM', amount: 20 }] }],
+      stars: [[{ essence: 'DRAGON', amount: 50 }], [{ essence: 'DRAGON', amount: 100 }]], museum: { category: 'COMBAT' },
+      labels: { stage: { from: 'mid' }, branch: ['combat'], role: ['melee', 'mage'], keep: 'museum' },
+      sources: ['drop:A', 'drop:A#2'] },
+    SUMMONING_EYE: { id: 'SUMMONING_EYE', name: 'Summoning Eye', rarity: 'EPIC', sources: ['drop:EYE', 'drop:EYE#2'] },
+    GIANTS_SWORD: { id: 'GIANTS_SWORD', name: "Giant's Sword", rarity: 'LEGENDARY', stats: { damage: 500, swing_range: 1 }, sources: ['drop:GS'],
+      requires: [{ type: 'floor', node: 'floor:F6', text: 'Catacombs Floor VI' }] },
+    ROGUE_SWORD: { id: 'ROGUE_SWORD', name: 'Rogue Sword', rarity: 'COMMON', sources: ['npc_shop:RS', 'craft:RS'] },
+    EMERALD: { id: 'EMERALD', name: 'Emerald' },
+    SOUL: { id: 'SOUL', name: 'Soul', flags: { soulbound: 'SOLO' }, sources: [] },
+  },
+  sources: {
+    'drop:A': { kind: 'drop', output: 'ASPECT_OF_THE_DRAGON', by: D('YOUNG'), chance: null, chanceText: '3% per Summoning Eye', extra: [] },
+    'drop:A#2': { kind: 'drop', output: 'ASPECT_OF_THE_DRAGON', by: D('OLD'), chance: null, chanceText: '3% per Summoning Eye', extra: [] },
+    'drop:EYE': { kind: 'drop', output: 'SUMMONING_EYE', by: 'ZEALOT_SPECIAL_MONSTER', chance: 1, extra: [] },
+    'drop:EYE#2': { kind: 'drop', output: 'SUMMONING_EYE', by: 'VOIDGLOOM_SERAPH_4_BOSS', chance: 0.01, extra: [] },
+    'drop:GS': { kind: 'drop', output: 'GIANTS_SWORD', by: 'SADAN_BOSS', chance: 0.00187, extra: ['§e§lFound in: §8Bedrock Chest', '§e§lChest Price: §625,000,000 coins'] },
+    'npc_shop:RS': { kind: 'npc_shop', output: 'ROGUE_SWORD', by: 'WEAPONSMITH_NPC', coins: 100, inputs: [] },
+    'craft:RS': { kind: 'craft', output: 'ROGUE_SWORD', inputs: [{ id: 'EMERALD', count: 120 }], req: 'Requires: Emerald III' },
+  },
+  nodes: {
+    [`mob:${D('YOUNG')}`]: { kind: 'mob', name: 'Young Ender Dragon', level: 325, panorama: 'combat_3' },
+    [`mob:${D('OLD')}`]: { kind: 'mob', name: 'Old Ender Dragon', level: 358, panorama: 'combat_3' },
+    'mob:ZEALOT_SPECIAL_MONSTER': { kind: 'mob', name: 'Special Zealot', level: 73, panorama: 'combat_3' },
+    'mob:ZEALOT_MONSTER': { kind: 'mob', name: 'Zealot', level: 73, panorama: 'combat_3' },
+    'mob:SADAN_BOSS': { kind: 'mob', name: 'Sadan', panorama: 'dungeon' },
+    'island:combat_3': { kind: 'island', title: 'The End' },
+    'island:hub': { kind: 'island', title: 'Hub' },
+    'npc:WEAPONSMITH_NPC': { kind: 'npc', title: 'Weaponsmith (NPC)', island: 'hub' },
+  },
+  edges: [
+    { from: 'floor:F6', to: 'mob:SADAN_BOSS', type: 'spawns' }, { from: 'floor:M6', to: 'mob:SADAN_BOSS', type: 'spawns' },
+    { from: 'item:EMERALD', to: 'item:ROGUE_SWORD', type: 'ingredient_of', via: 'craft:RS' },
+  ],
+};
+
+test('шанс «за каждый глаз» и общее имя группы мобов', () => {
+  assert.deepEqual(parseChance({ chanceText: '3% per Summoning Eye' }, cat), { chance: 0.03, per: 'SUMMONING_EYE', perName: 'Summoning Eye' });
+  assert.equal(parseChance({ chance: 0.5 }, cat).chance, 0.5);
+  assert.equal(groupName(['Young Ender Dragon', 'Old Ender Dragon']), 'Ender Dragon');
+  assert.equal(groupName(['Zealot']), 'Zealot');
+});
+
+test('дракон: цепочка Zealot → Special Zealot → Summoning Eye → алтарь → бой, драконы одной группой', () => {
+  const [w] = waysFor('ASPECT_OF_THE_DRAGON', cat);
+  assert.equal(w.kind, 'drop');
+  assert.deepEqual(w.steps.map(s => s.kind), ['appears', 'get', 'summon', 'kill']);
+  assert.equal(w.steps[0].oneIn, 420);
+  assert.equal(w.steps[2].item.count, 8);
+  const kill = w.steps[3];
+  assert.equal(kill.group, 'Ender Dragon');
+  assert.equal(kill.mobs.length, 2);
+  assert.equal(kill.island.name, 'The End');
+  assert.equal(w.chance, 0.03);
+  assert.equal(w.per.id, 'SUMMONING_EYE');
+});
+
+test('сундук данжа: этажи и цена сундука из пометок NEU', () => {
+  const [w] = waysFor('GIANTS_SWORD', cat);
+  assert.equal(w.kind, 'dungeon_chest');
+  assert.deepEqual(w.steps[0].floors, ['F6', 'M6']);
+  assert.equal(w.steps[1].chest, 'Bedrock Chest');
+  assert.equal(w.steps[1].cost, 25000000);
+});
+
+test('крафт раньше NPC, у NPC — остров, у крафта — требование', () => {
+  const ways = waysFor('ROGUE_SWORD', cat);
+  assert.deepEqual(ways.map(w => w.kind), ['craft', 'npc_shop']);
+  assert.equal(ways[0].req, 'Emerald III');
+  assert.equal(ways[0].inputs[0].count, 120);
+  assert.deepEqual(ways[1].npc, { id: 'WEAPONSMITH_NPC', name: 'Weaponsmith', island: { id: 'hub', name: 'Hub' } });
+});
+
+test('страница: статы по порядку, способность с ростом от Intelligence, отметки требований', () => {
+  const player = playerFromMember({ skills: { combat: { level: 24 } }, dungeons: { catacombs: { level: 9 }, floors: { 5: 3, 6: 0 } } }, { intelligence: 500 });
+  const p = itemPage('ASPECT_OF_THE_DRAGON', cat, { player });
+  assert.deepEqual(p.stats.map(s => s.name), ['Damage', 'Strength']);
+  assert.equal(p.abilities[0].button, 'right');
+  assert.equal(p.abilities[0].you, 18000);
+  assert.deepEqual(p.requires.map(r => r.ok), [true, false]);
+  assert.equal(p.stage, 'mid');
+  assert.equal(p.museum, true);
+  assert.equal(p.ironman, false);
+  assert.deepEqual(p.stars.total, { DRAGON: 150 });
+  assert.equal(p.gems[0].type, 'JASPER');
+  const gs = itemPage('GIANTS_SWORD', cat, { player });
+  assert.equal(gs.requires[0].ok, false, 'F6 не пройден');
+  assert.equal(itemPage('NOPE', cat), null);
+});
+
+test('без профиля — без отметок; Ironman — без цены рынка', () => {
+  const p = itemPage('ASPECT_OF_THE_DRAGON', cat, { price: { market: 1 } });
+  assert.deepEqual(p.requires.map(r => r.ok), [null, null]);
+  assert.equal(p.abilities[0].you, null);
+  assert.ok(p.price);
+  const iron = itemPage('ASPECT_OF_THE_DRAGON', cat, { price: { market: 1 }, gameMode: 'ironman' });
+  assert.equal(iron.ironman, true);
+  assert.equal(iron.price, null);
+  assert.equal(itemPage('SOUL', cat).tradeable, false);
+  assert.deepEqual(itemPage('EMERALD', cat).usedIn.map(x => x.id), ['ROGUE_SWORD']);
+});
+
+test('описание способности из переведённого лора', () => {
+  const lore = ['Damage: +500', '', "Способность: Giant's Slam (ПКМ)", 'Бьёт мечом о землю и наносит 100,000 урона', 'врагам рядом.', 'Mana Cost: 100✎'];
+  assert.equal(abilityTextFromLore(lore, "Giant's Slam"), 'Бьёт мечом о землю и наносит 100,000 урона врагам рядом.');
+  assert.equal(abilityTextFromLore(['§6Ability: Dragon Rage §e§lRIGHT CLICK', '§7All Monsters take damage.', ''], 'Dragon Rage'), 'All Monsters take damage.');
+  assert.equal(abilityTextFromLore(lore, 'Other'), null);
+});
+
+test('мелочи: статы без нулей и служебных, урон способности', () => {
+  assert.deepEqual(statList({ strength: 5, damage: 10, weapon_ability_damage: 9, speed: 0 }).map(s => s.key), ['damage', 'strength']);
+  assert.equal(abilityDamage({ damage: 100000, scaling: 0.05, scalesWith: 'intelligence' }, 500), 125000);
+  assert.equal(abilityDamage({ damage: 100 }, 500), null);
+});
