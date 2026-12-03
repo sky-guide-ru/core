@@ -226,3 +226,23 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   assert.ok(!c.items['INK_SACK-2'] && c.items['INK_SACK:2'].in.includes('neu'), 'INK_SACK-2 и INK_SACK:2 — одна вещь');
   assert.deepEqual(c.sources['craft:INK_SACK:2'].inputs, [{ id: 'CACTUS', count: 1 }], 'переплавка в печи');
 });
+
+test('способности и статы из лора: кнопка, урон, мана, кулдаун, пассивки, бонус набора, эффекты; роль с учётом способности', () => {
+  const lore = ['§7Damage: §c+225', '§7Strength: §c+100', '§7Shot Cooldown: §a0.5s', '§7Gemstones: [] []', '',
+    '§7Deals +50% damage to §cWither', '§7mobs.', '',
+    '§6Ability: Dragon Rage §e§lRIGHT CLICK', '§7All Monsters in front of you take §a12,000', '§7damage.', '§8Mana Cost: §370', '§8Cooldown: §a2s', '',
+    '§6Ability: Greed', '§7Passive text.', '', '§6Full Set Bonus: Superior Blood (4/4)', '§7+5% stats.', '',
+    '§8This item can be reforged!', '§6§lLEGENDARY SWORD'];
+  const n = { items: new Map([neuItem('TEST_SWORD', 'Test Sword', { rarity: 'LEGENDARY', type: 'SWORD', lore })]), constants: {} };
+  const h = { items: [{ id: 'TEST_SWORD', name: 'Test Sword', tier: 'LEGENDARY', category: 'SWORD', stats: { DAMAGE: 225, STRENGTH: 100 }, ability_damage_scaling: 0.1 }] };
+  const c = buildCatalog({ hypixel: h, neu: n, now: 1 }).items.TEST_SWORD;
+  const [rage, greed, set] = c.abilities;
+  assert.deepEqual([rage.name, rage.trigger, rage.button, rage.damage, rage.manaCost, rage.cooldown, rage.scaling, rage.scalesWith], ['Dragon Rage', 'RIGHT CLICK', 'right', 12000, 70, 2, 0.1, 'intelligence']);
+  assert.equal(rage.desc, 'All Monsters in front of you take 12,000 damage.');
+  assert.deepEqual([greed.kind, greed.button, greed.trigger], ['ability', 'passive', null], 'способность без кнопки — пассивная');
+  assert.deepEqual([set.kind, set.name], ['full_set', 'Superior Blood']);
+  assert.deepEqual(c.effects, ['Deals +50% damage to Wither mobs.']);
+  assert.equal(c.stats.shot_cooldown, 0.5, 'стат, которого нет у Hypixel, — из лора');
+  assert.equal(c.stats.damage, 225);
+  assert.deepEqual(c.labels.role.sort(), ['mage', 'melee'], 'урон способности на ПКМ — ещё и магия');
+});

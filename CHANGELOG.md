@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+## 0.4.2
+
+- RU: способности вещей разбираются у всех вещей с лором NEU (было 291 вещь, стало 1 007): название, кнопка (`button`: right, left, sneak, passive…), описание, базовый урон, мана, кулдаун, Soulflow; урон растёт от Intelligence с `scaling` из Hypixel. Пассивки, бонусы набора и частей, Shortbow — там же (`kind`). Эффекты из описания (`effects`: «Deals +50% damage to Wither mobs.»). Статы, которых нет у Hypixel (Shot Cooldown, Hunting Fortune…), добавляются из лора; имена статов NEU приведены к именам Hypixel. Оружие с уроном способности от 1 000 получает роль mage вдобавок к melee (Aspect of the Dragons, Giant's Sword).
+- EN: abilities parsed for every item with NEU lore (291 → 1,007 items): name, button (`button`: right, left, sneak, passive…), description, base damage, mana, cooldown, Soulflow; damage scales with Intelligence using Hypixel `scaling`. Passives, full set and piece bonuses, Shortbow are included (`kind`). Description effects (`effects`). Stats Hypixel lacks (Shot Cooldown, Hunting Fortune…) are added from lore; NEU stat names are mapped to Hypixel names. Weapons with 1,000+ ability damage get the mage role in addition to melee.
+
 ## 0.4.1
 
 - RU: ярлыки не только у снаряжения: вещи из крафта берут ветку и этап у ингредиентов, книги чар — ветку по тому, куда накладываются, и этап по уровню, Trophy Fish — этап по тиру, дроп обычных мобов — по уровню самого слабого моба, Attribute Shards, предметы для питомцев, гемы и камни рефоржа — по виду и редкости. Руны и зелья больше не считаются книгами чар (виды `rune`, `potion`). Тир коллекции «X Minion Recipes» открывает миньона I тира. В отчёте — пробелы ярлыков по видам вещей (`labels.byKind`).

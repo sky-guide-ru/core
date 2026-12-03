@@ -232,6 +232,8 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
         // стиль оружия — по стату, от которого растёт урон: Intelligence → mage, иначе melee (Giant's Sword с маной остаётся melee)
         const st = c.stats || {};
         if (!role.size) role.add((+st.intelligence || 0) > 2 * ((+st.strength || 0) + (+st.critical_damage || 0)) ? 'mage' : 'melee');
+        // урон способности на ПКМ (Dragon Rage 12 000, Giant's Slam 100 000) — оружие ещё и магическое
+        if ((c.abilities || []).some(a => a.damage >= 1000 && a.scaling !== 0)) role.add('mage');
       } else for (const r of sr) role.add(r);
       // броня и экипировка скилла (Farmer Boots, Farm Suit) без атакующих статов — роль скилла, а не tank
       const st = c.stats || {};

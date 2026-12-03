@@ -29,6 +29,88 @@ export const isNpc = it => /_NPC$/.test(it.id);
 export const isMob = it => !isNpc(it) && (it.recipes || []).some(r => r.type === 'drops') && /(_SC|_MONSTER|_BOSS|_MINIBOSS|_ANIMAL|_MOB|_CREATURE|_GIFTS)$|^SKYBLOCK_CORPSE_/.test(it.id);
 export const isPseudo = it => isNpc(it) || isMob(it);
 
+// Слова, которыми лор заканчивает строку способности: «Ability: Dragon Rage RIGHT CLICK»
+const TRIGGER_WORDS = new Set(['RIGHT', 'LEFT', 'MIDDLE', 'CLICK', 'SNEAK', 'HOLD', 'DOUBLE', 'TAP', 'JUMP', 'ON', 'SHOOT', 'DIG', 'SMASH', 'HEAD', 'TWICE', 'HIT']);
+const num = t => { const m = /^([\d,.]+)\s*([kKmM])?$/.exec(String(t).trim()); return m ? Number(m[1].replace(/,/g, '')) * ({ k: 1e3, m: 1e6 }[String(m[2] || '').toLowerCase()] || 1) : null; };
+
+/**
+ * Способности из лора: «Ability: Dragon Rage RIGHT CLICK», описание, Mana Cost, Cooldown.
+ * name, trigger (как в игре, null — пассивная), button (right|left|middle|sneak|jump|shoot|dig|passive),
+ * text — строки описания, damage — базовый урон из описания, manaCost (или manaPct), cooldown (с), soulflow.
+ */
+export function abilitiesFromLore(lore = []) {
+  const out = [];
+  let a = null;
+  for (const raw of lore) {
+    const l = strip(raw).trim();
+    // бонусы набора и пассивки — те же блоки, но без кнопки
+    const b = /^(Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus): ?(.*)$/.exec(l);
+    if (b) {
+      const kind = { 'Full Set Bonus': 'full_set', 'Piece Bonus': 'piece', 'Tiered Bonus': 'tiered', Passive: 'passive', 'Spirit Ability': 'spirit', Shortbow: 'shortbow', 'Extra Bonus': 'extra' }[b[1]];
+      const nm = b[2].replace(/\s*\(\d\/\d\)$/, '').trim();
+      a = { kind, name: kind === 'shortbow' ? 'Shortbow' : nm || b[1], trigger: null, button: 'passive', text: kind === 'shortbow' && nm ? [nm] : [] };
+      out.push(a);
+      continue;
+    }
+    const h = /^(?:Item )?Ability: (.+)$/.exec(l);
+    if (h) {
+      const words = h[1].trim().split(/\s+/);
+      let k = words.length;
+      while (k > 1 && TRIGGER_WORDS.has(words[k - 1])) k--;
+      const trigger = k < words.length ? words.slice(k).join(' ') : null;
+      const button = !trigger ? 'passive' : /MIDDLE/.test(trigger) ? 'middle' : /RIGHT/.test(trigger) ? 'right' : /LEFT/.test(trigger) ? 'left'
+        : /SNEAK/.test(trigger) ? 'sneak' : /JUMP/.test(trigger) ? 'jump' : /SHOOT/.test(trigger) ? 'shoot' : /DIG/.test(trigger) ? 'dig' : 'other';
+      a = { kind: 'ability', name: words.slice(0, k).join(' '), trigger, button, text: [] };
+      out.push(a);
+      continue;
+    }
+    if (!a) continue;
+    if (!l) { if (a.text.length || a.manaCost != null || a.cooldown != null) a = null; continue; }
+    let m;
+    if ((m = /^Mana Cost: ([\d,.]+)(%)?/.exec(l))) { if (m[2]) a.manaPct = Number(m[1]); else a.manaCost = Number(m[1].replace(/,/g, '')); }
+    else if ((m = /^Cooldown: ([\d.]+)s/.exec(l))) a.cooldown = Number(m[1]);
+    else if ((m = /^Soulflow Cost: ([\d,]+)/.exec(l))) a.soulflow = Number(m[1].replace(/,/g, ''));
+    else if (/^(This item can be reforged|Gemstones?:|❣|Requires )/.test(l) || /^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)\b/.test(l)) a = null;
+    else a.text.push(l);
+  }
+  for (const x of out) {
+    const t = tidy(x.text.join(' '));
+    if (t) x.desc = t;
+    delete x.text;
+    // «take 12,000 damage», «dealing 100,000 damage», «deals 15k damage»
+    const d = /(?:deal(?:s|ing)?|take|takes|inflict(?:s|ing)?|for)\s+(?:up to\s+)?([\d,.]+\s*[kKmM]?)\s+(?:\w+\s+)?damage/i.exec(t);
+    if (d && num(d[1]) >= 1) x.damage = num(d[1]);
+  }
+  return out;
+}
+
+const STAT_SKIP = /^(Gear Score|Gemstones?|Teleport|Island|Mob Types|Specialty|Fuel Tank|Drill Engine|Upgrade Module|Tier|Counter|Duration)$/;
+/**
+ * Верхний блок лора: статы («Shot Cooldown: 0.5s», «Hunting Fortune: +5») и строки-эффекты описания
+ * («Deals +50% damage to Wither mobs.») — до первой способности, бонуса набора или строки про reforge.
+ */
+export function loreBlocks(lore = []) {
+  const stats = {}, effects = [];
+  let para = [];
+  const flush = () => { if (para.length) { const t = tidy(para.join(' ')); if (t && !NOT_EFFECT.test(t)) effects.push(t); } para = []; };
+  for (const raw of lore) {
+    const l = strip(raw).trim();
+    if (!l) { flush(); continue; }
+    if (/^((?:Item )?Ability|Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus):|^(This item can be reforged|❣|☠|Requires |Right-click to use your class ability)|^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)\b/.test(l)) {
+      if (effects.length || para.length || Object.keys(stats).length) break; else continue;
+    }
+    const m = /^([A-Z][A-Za-z' ]{1,30}): ([+-]?[\d,]+(?:\.\d+)?)(%|s)?(?:\s|$)/.exec(l);
+    if (m && !STAT_SKIP.test(m[1]) && !effects.length && !para.length) { const k = m[1].trim().toLowerCase().replace(/[^a-z]+/g, '_'); if (stats[k] == null) stats[k] = Number(m[2].replace(/,/g, '')); continue; }
+    if (/^Gemstones?:|^Gear Score:/.test(l)) continue;
+    para.push(l);
+  }
+  flush();
+  return { stats, effects };
+}
+const STAT_ALIAS = { speed: 'walk_speed', crit_chance: 'critical_chance', crit_damage: 'critical_damage', health_regen: 'health_regeneration', trophy_chance: 'trophy_fish_chance', ability_damage: 'ability_damage_percent', bonus_attack_speed: 'attack_speed' };
+const NOT_EFFECT = /^(Collection Item|Brewing Ingredient|Right-click to view recipes!|Click to view recipes!)$/;
+const tidy = t => t.replace(/\s+/g, ' ').replace(/\s+([.,!?%])/g, '$1').trim();
+
 /** Поля карточки из NEU (то, чего может не быть у Hypixel) */
 export function fromNeu(it) {
   const c = {};
@@ -42,23 +124,16 @@ export function fromNeu(it) {
   if (it.rarity) c.rarity = it.rarity;
   // Тип — из последней строки лора («LEGENDARY SWORD»), только если там действительно редкость, иначе это обрывок описания
   if (it.rarity && it.type && /^[A-Z][A-Z _-]{1,30}$/.test(it.type)) c.type = it.type;
-  const st = itemStats(it.lore || []).world;
+  const lb = loreBlocks(it.lore || []);
+  // имена статов — как у Hypixel (critical_damage, walk_speed…), чтобы статы из двух источников складывались
+  const st = Object.fromEntries(Object.entries({ ...lb.stats, ...itemStats(it.lore || []).world }).map(([k, v]) => [STAT_ALIAS[k] || k, v]));
   if (Object.keys(st).length) c.stats = st;
+  if (lb.effects.length) c.effects = lb.effects;
   const wiki = (it.info || []).find(u => /^https?:/.test(u));
   if (wiki) c.wiki = wiki;
   if (it.crafttext) c.craftReqText = strip(it.crafttext);
   if (it.slayer_req) c.slayerReq = it.slayer_req;
-  const ability = [];
-  for (const raw of it.lore || []) {
-    const l = strip(raw);
-    let m = /^(?:Item )?Ability: (.+?)\s+(RIGHT CLICK|LEFT CLICK|SNEAK|RIGHT CLICK TWICE|SNEAK RIGHT CLICK|HOLD RIGHT CLICK)?$/.exec(l);
-    if (m) { ability.push({ name: m[1].trim(), trigger: m[2] || null }); continue; }
-    const a = ability[ability.length - 1];
-    if (!a) continue;
-    if ((m = /^Mana Cost: ([\d,]+)/.exec(l))) a.manaCost = Number(m[1].replace(/,/g, ''));
-    else if ((m = /^Cooldown: ([\d.]+)s/.exec(l))) a.cooldown = Number(m[1]);
-    else if ((m = /^Soulflow Cost: ([\d,]+)/.exec(l))) a.soulflow = Number(m[1].replace(/,/g, ''));
-  }
+  const ability = abilitiesFromLore(it.lore || []);
   if (ability.length) c.abilities = ability;
   const lines = (it.lore || []).map(strip);
   if (lines.includes('* Co-op Soulbound *')) c.soulbound = 'COOP'; else if (lines.includes('* Soulbound *')) c.soulbound = 'SOLO';
