@@ -1,0 +1,138 @@
+// «Как получить» для страницы вики: источники справочника → способы, каждый — короткая цепочка шагов.
+// Чистые функции над готовым справочником (buildCatalog). Тексты шагов собирает сайт по полю kind.
+import { summonFor, APPEARS } from './data/spawn.js';
+
+const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
+const strip = s => String(s || '').replace(/§./g, '').trim();
+const nodeOf = (cat, id) => cat.nodes?.[id] || null;
+const itemRef = (cat, id, count) => { const c = cat.items?.[id]; return { id, name: c?.name || id, rarity: c?.rarity || null, ...(count && count !== 1 ? { count } : {}) }; };
+
+/** «3% per Summoning Eye» → { chance: 0.03, per: 'SUMMONING_EYE' } */
+export function parseChance(s, cat) {
+  if (s.chance != null) return { chance: s.chance };
+  const m = /^([\d.]+)\s*%\s*per\s+(.+)$/i.exec(String(s.chanceText || '').trim());
+  if (!m) return { chance: null, text: s.chanceText || null };
+  const name = m[2].trim().toLowerCase();
+  const per = Object.values(cat.items || {}).find(c => String(c.name || '').toLowerCase() === name)?.id || null;
+  return { chance: Number(m[1]) / 100, per, perName: m[2].trim() };
+}
+
+/** Сундук данжа из пометок NEU: «Found in: Bedrock Chest», «Chest Price: 25,000,000 coins» */
+function chestOf(extra = []) {
+  let chest = null, cost = null;
+  for (const raw of extra) {
+    const l = strip(raw);
+    let m = /^Found in:\s*(.+)$/i.exec(l); if (m) chest = m[1].trim();
+    m = /^Chest Price:\s*([\d,]+)/i.exec(l); if (m) cost = Number(m[1].replace(/,/g, ''));
+  }
+  return chest ? { chest, cost } : null;
+}
+
+/** Общее имя группы мобов: «Unstable Ender Dragon», «Wise Ender Dragon» → «Ender Dragon» */
+export function groupName(names) {
+  const w = names.map(n => String(n).split(/\s+/));
+  const out = [];
+  for (let i = 1; i <= Math.min(...w.map(x => x.length)); i++) {
+    const word = w[0][w[0].length - i];
+    if (w.every(x => x[x.length - i] === word)) out.unshift(word); else break;
+  }
+  return out.length ? out.join(' ') : names[0];
+}
+
+function mobInfo(cat, mobId) {
+  const n = nodeOf(cat, `mob:${mobId}`) || {};
+  const isl = n.panorama ? nodeOf(cat, `island:${n.panorama}`) : null;
+  const floors = (cat._spawnIdx?.get(`mob:${mobId}`) || []).filter(f => f.startsWith('floor:')).map(f => f.slice(6));
+  const slayer = (cat._spawnIdx?.get(`mob:${mobId}`) || []).find(f => f.startsWith('slayer_boss:'))?.slice(12) || null;
+  return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: isl.title } : null, floors, slayer };
+}
+
+function spawnIndex(cat) {
+  if (cat._spawnIdx) return cat._spawnIdx;
+  const idx = new Map();
+  for (const e of cat.edges || []) if (e.type === 'spawns') { if (!idx.has(e.to)) idx.set(e.to, []); idx.get(e.to).push(e.from); }
+  Object.defineProperty(cat, '_spawnIdx', { value: idx, enumerable: false });
+  return idx;
+}
+
+/** Самый надёжный дроп предмета (для шага «добудь X»): с наибольшим шансом */
+function bestDrop(cat, itemId) {
+  const src = (cat.items?.[itemId]?.sources || []).map(s => cat.sources?.[s]).filter(s => s?.kind === 'drop');
+  return src.sort((a, b) => (b.chance ?? 0) - (a.chance ?? 0))[0] || null;
+}
+
+/** Шаги перед боем с мобом: как он появляется */
+function preSteps(cat, mobId, depth = 0) {
+  const steps = [];
+  const ap = APPEARS[mobId];
+  if (ap) steps.push({ kind: 'appears', mob: mobInfo(cat, mobId), from: ap.from.map(id => mobInfo(cat, id)), oneIn: ap.oneIn, place: ap.place });
+  const sm = summonFor(mobId);
+  if (sm) {
+    const d = depth < 1 ? bestDrop(cat, sm.item) : null;
+    if (d) steps.push(...preSteps(cat, d.by, depth + 1), { kind: 'get', item: itemRef(cat, sm.item), from: mobInfo(cat, d.by), chance: d.chance });
+    steps.push({ kind: 'summon', item: itemRef(cat, sm.item, sm.count), place: sm.place, shared: !!sm.shared, group: sm.group });
+  }
+  return steps;
+}
+
+/** Все способы получить вещь: [{ kind, steps[], chance?, ... }], по порядку: крафт → NPC → дроп → прочее */
+export function waysFor(id, cat) {
+  spawnIndex(cat);
+  const card = cat.items?.[id];
+  if (!card) return [];
+  const src = (card.sources || []).map(s => cat.sources?.[s]).filter(Boolean);
+  const ways = [];
+  // Дроп: одинаковый шанс с похожих мобов одного острова — один способ («Ender Dragon, 7 видов»)
+  const drops = new Map();
+  for (const s of src.filter(s => s.kind === 'drop')) {
+    const mob = mobInfo(cat, s.by);
+    const ch = parseChance(s, cat);
+    const chest = chestOf(s.extra);
+    const key = chest ? `chest|${s.by}|${chest.chest}` : `${ch.chance}|${ch.per || ''}|${mob.island?.id || ''}|${summonFor(s.by)?.group || mob.name}`;
+    if (!drops.has(key)) drops.set(key, { s, mobs: [], chances: [], ch, chest });
+    const g = drops.get(key);
+    if (!g.mobs.some(m => m.id === mob.id)) g.mobs.push(mob);
+    if (ch.chance != null) g.chances.push(ch.chance);
+  }
+  for (const g of drops.values()) {
+    const first = g.mobs[0];
+    const group = g.mobs.length > 1 ? groupName(g.mobs.map(m => m.name)) : null;
+    const base = { chance: g.chances.length ? Math.min(...g.chances) : null, chanceMax: g.chances.length > 1 ? Math.max(...g.chances) : null, per: g.ch.per ? itemRef(cat, g.ch.per) : null, chanceText: g.ch.chance == null ? g.ch.text || null : null };
+    if (g.chest) {
+      const floors = first.floors;
+      ways.push({ kind: 'dungeon_chest', ...base, steps: [
+        { kind: 'floor', floors, boss: first },
+        { kind: 'chest', chest: g.chest.chest, cost: g.chest.cost, ...base },
+      ] });
+      continue;
+    }
+    ways.push({ kind: 'drop', ...base, steps: [
+      ...preSteps(cat, first.id),
+      { kind: 'kill', mobs: g.mobs, group, island: first.island, slayer: first.slayer, floors: first.floors, ...base },
+    ] });
+  }
+  for (const s of src) {
+    if (s.kind === 'drop') continue;
+    const inputs = (s.inputs || []).map(i => itemRef(cat, i.id, i.count));
+    const by = s.by ? nodeOf(cat, `npc:${s.by}`) : null;
+    const npc = by ? { id: s.by, name: strip(by.title).replace(/\s*\(NPC\)$/, ''), island: by.island ? { id: by.island, name: nodeOf(cat, `island:${by.island}`)?.title || by.island } : null } : null;
+    const w = { kind: s.kind, count: s.count || 1, inputs };
+    if (s.kind === 'craft') Object.assign(w, { req: s.req ? strip(s.req).replace(/^Requires:\s*/i, '') : null, station: s.station || null, unlock: s.unlock || null });
+    else if (s.kind === 'forge') Object.assign(w, { coins: s.coins || 0, duration: s.duration || 0 });
+    else if (s.kind === 'npc_shop') Object.assign(w, { coins: s.coins || 0, npc });
+    else if (s.kind === 'trade') Object.assign(w, { npc });
+    else if (s.kind === 'kat') Object.assign(w, { coins: s.coins || 0, duration: s.duration || 0 });
+    else if (['lore', 'event', 'found', 'fishing'].includes(s.kind)) Object.assign(w, { where: s.where || null, zone: s.zone || null, chance: s.chance ?? null });
+    else if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') Object.assign(w, { where: s.where, chest: s.chest || null, cost: s.coins ?? null, chance: s.chance ?? null });
+    else if (s.kind === 'prestige') Object.assign(w, { note: s.note || null, essence: s.essence || [] });
+    // остальное (obtainment и новые виды): текст Hypixel «где взять», если есть
+    if (s.text) w.text = s.text;
+    ways.push(w);
+  }
+  // самый вероятный дроп — первым среди дропов
+  ways.sort((a, b) => (a.kind === 'drop' && b.kind === 'drop' ? (b.chance ?? 0) - (a.chance ?? 0) : 0));
+  // одинаковые способы (NPC продаёт одно и то же в двух местах) не повторяем
+  const seen = new Set();
+  return ways.filter(w => { const k = JSON.stringify(w); if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => (ORDER[a.kind] || 20) - (ORDER[b.kind] || 20));
+}
