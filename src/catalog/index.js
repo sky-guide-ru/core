@@ -3,3 +3,4 @@ export { buildCatalog, SCHEMA, OWN_SOURCES } from './build.js';
 export { coverage, FIELDS } from './coverage.js';
 export { priceCard } from './price.js';
 export { createResolver } from './ids.js';
+export { applyLabels, labelsReport, nodeLabel, rolesFromStats, STAGES, BRANCHES, ROLES, GAME_STAGE } from './labels.js';

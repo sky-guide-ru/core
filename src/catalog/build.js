@@ -9,6 +9,7 @@ import { worldNodes } from './nodes/world.js';
 import { upgradeNodes } from './nodes/upgrades.js';
 import { timeNodes } from './nodes/time.js';
 import { coverage } from './coverage.js';
+import { applyLabels } from './labels.js';
 
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
@@ -23,7 +24,7 @@ export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop
  *   now?: number,
  * }} input
  */
-export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, prev = null, now = Date.now() } = {}) {
+export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, prev = null, now = Date.now(), manual } = {}) {
   const hyItems = new Map((hypixel.items || []).filter(h => h?.id).map(h => [h.id, h]));
   const neuItems = neu.items instanceof Map ? neu.items : new Map((neu.items || []).map(i => [i.id, i]));
   const constants = neu.constants || {};
@@ -110,6 +111,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     stubs.add(id);
   }
 
+  // 6. Ярлыки правилами (ветка, этап, роль, что открывает, Ironman) + ручные поверх
+  const labels = applyLabels(cards, edges, Object.fromEntries(nodes), manual);
+
   const catalog = {
     schema: SCHEMA,
     version: new Date(now).toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(now).slice(-6),
@@ -122,6 +126,6 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     edges,
     navigation: sh.navigation,
   };
-  catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: sh.unresolved, orphanSources, stubs, prev });
+  catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: sh.unresolved, orphanSources, stubs, prev, labels });
   return catalog;
 }
