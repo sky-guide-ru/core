@@ -3,7 +3,9 @@
 import { makeCard, armorSets } from './card.js';
 import { neuSources, isPseudo } from './sources/neu.js';
 import { skyhanniData } from './sources/skyhanni.js';
+import { wikiSources } from './sources/wiki.js';
 import { createResolver, nameIndex } from './ids.js';
+import { vanillaSources } from './sources/vanilla.js';
 import { skillNodes, collectionNodes, slayerNodes, dungeonNodes, treeNodes } from './nodes/progress.js';
 import { worldNodes } from './nodes/world.js';
 import { upgradeNodes } from './nodes/upgrades.js';
@@ -23,24 +25,56 @@ export const SCHEMA = 1;
  *   now?: number,
  * }} input
  */
-export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, prev = null, now = Date.now(), manual } = {}) {
+const MINION_UNLOCK = {
+  REVENANT_GENERATOR_1: 'slayer:zombie:5', TARANTULA_GENERATOR_1: 'slayer:spider:5', VOIDLING_GENERATOR_1: 'slayer:enderman:4',
+  INFERNO_GENERATOR_1: 'slayer:blaze:3', VAMPIRE_GENERATOR_1: 'collection:HEMOVIBE:1',
+};
+
+// ArmorDrops SkyHanni: { CROPIE: { armor_type: 'MELON' } … } → этап по броне, в которой урожай падает
+const CROP_STAGE = { MELON: 'early', CROPIE: 'mid', SQUASH: 'late', FERMENTO: 'late' };
+const specialCrops = ad => Object.entries(ad?.special_crops || {}).map(([id, v]) => [id, v.armor_type[0] + v.armor_type.slice(1).toLowerCase(), CROP_STAGE[v.armor_type] || 'mid']);
+
+export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, wiki = {}, prev = null, now = Date.now(), manual } = {}) {
   const hyItems = new Map((hypixel.items || []).filter(h => h?.id).map(h => [h.id, h]));
   const neuItems = neu.items instanceof Map ? neu.items : new Map((neu.items || []).map(i => [i.id, i]));
   const constants = neu.constants || {};
 
   // 1. Карточки: все вещи Hypixel и все «настоящие» вещи NEU (без мобов и NPC)
   const cards = new Map();
-  const ids = new Set([...hyItems.keys(), ...[...neuItems.values()].filter(i => !isPseudo(i)).map(i => i.id)]);
-  for (const id of ids) cards.set(id, makeCard(id, hyItems.get(id) || null, neuItems.get(id) || null));
+  // NEU пишет варианты по damage через дефис (INK_SACK-2), Hypixel — через двоеточие (INK_SACK:2): это одна вещь
+  const neuFor = new Map();
+  for (const i of neuItems.values()) if (!isPseudo(i)) {
+    const hy = i.id.replace(/-(\d+)$/, ':$1');
+    neuFor.set(hy !== i.id && hyItems.has(hy) && !hyItems.has(i.id) ? hy : i.id, i);
+  }
+  const ids = new Set([...hyItems.keys(), ...neuFor.keys()]);
+  for (const id of ids) cards.set(id, makeCard(id, hyItems.get(id) || null, neuFor.get(id) || null));
   const resolve = createResolver(cards);
   const names = nameIndex(cards.values());
 
   // 2. Источники
   const { sources: neuSrc, mobs, npcs } = neuSources(neuItems);
   const sh = skyhanniData(skyhanni, resolve, mobs);
-  const sources = [], orphanSources = [];
+  // Вики: дроп мобов, которых нет в NEU (или вещей, которых у моба в NEU нет), и лут сундуков Catacombs
+  const wk = wikiSources({ ...(wiki.data || wiki), events: { diana: skyhanni.constants?.DianaDrops?.diana_drops || [] }, specialCrops: specialCrops(skyhanni.constants?.ArmorDrops) }, cards, mobs, sh.pois);
+  const neuDrop = new Set(neuSrc.filter(s => s.kind === 'drop').map(s => `${resolve(s.output) || s.output}|${s.by}`));
+  // рецепт вики — только если у NEU рецепта этой вещи нет
+  const neuCraft = new Set(neuSrc.filter(s => s.kind === 'craft').map(s => resolve(s.output) || s.output));
+  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
+  const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();
-  for (const s of [...neuSrc, ...sh.sources]) {
+  // Рыбалка SkyHanni — список трекера прибыли, а не улова: сжатые ENCHANTED_* поймать нельзя,
+  // а дроп морских существ уже есть в NEU как drop. Оставляем только то, что ловится само.
+  const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
+  const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output));
+  // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
+  const seenSrc = new Set();
+  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort()]);
+  for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards)]) {
+    if (!fishingOk(s)) { skipped.fishing++; continue; }
+    const sk = sameKey(s);
+    if (seenSrc.has(sk)) { skipped.duplicate++; continue; }
+    seenSrc.add(sk);
     const out = resolve(s.output);
     if (!out) { orphanSources.push(s); continue; }
     s.output = out;
@@ -57,10 +91,14 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const E = (from, to, type, extra) => edges.push({ from, to, type, ...extra });
   for (const s of sources) {
     const to = `item:${s.output}`;
-    if (s.kind === 'craft' || s.kind === 'forge') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
+    if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'anvil') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
     else if (s.kind === 'npc_shop' || s.kind === 'trade') E(`npc:${s.by}`, to, 'sells', { via: s.id, coins: s.coins || 0, cost: s.inputs });
     else if (s.kind === 'drop') E(`mob:${s.by}`, to, 'drops', { via: s.id, chance: s.chance });
     else if (s.kind === 'kat') E(`item:${s.inputs[0]?.id}`, to, 'upgrades_to', { via: s.id });
+    else if (s.kind === 'found') E(`island:${s.where}`, to, 'gathers', { via: s.id, zone: s.zone, req: s.req, ...(s.stage ? { stage: s.stage } : {}) });
+    else if (s.kind === 'kuudra_chest') E(s.where, to, 'loot', { via: s.id, chance: s.chance });
+    else if (s.kind === 'event') E(s.where, to, 'rewards', { via: s.id });
+    else if (s.kind === 'dungeon_chest') E(s.where, to, 'loot', { via: s.id, chance: s.chance, chest: s.chest });
     else if (s.kind === 'fishing') E(`fishing:${s.where}`, to, 'catches', { via: s.id, condition: s.condition || undefined });
   }
   for (const c of cards.values()) {
@@ -98,6 +136,14 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     E(`fairy_souls:${island}`, `island:${island}`, 'located_in');
   }
   for (const g of groups) edges.push(...g.edges);
+  // рецепты миньонов, которые открывает не коллекция (вики): Revenant — Zombie Slayer 5 и т. п.
+  for (const [item, node] of Object.entries(MINION_UNLOCK)) if (cards.has(item) && nodes.has(node) && !edges.some(e => e.to === `item:${item}` && e.type === 'unlocks')) E(node, `item:${item}`, 'unlocks', { text: 'вики' });
+  // рецепты вики: тир коллекции, который их открывает
+  for (const src of sources) if (src.unlock && nodes.has(src.unlock) && !edges.some(e => e.to === `item:${src.output}` && e.type === 'unlocks')) E(src.unlock, `item:${src.output}`, 'unlocks', { text: 'вики' });
+  // требования входа на острова (из карточек мест вики); требования зон — в источниках «found»
+  for (const r of wk.islandReqs) if (!r.zone && !edges.some(e => e.from === r.node && e.to === `island:${r.island}`)) E(r.node, `island:${r.island}`, 'requires');
+  // мобы этажей Catacombs (из вики): этаж → моб, чтобы этап и ветка дропа шли от этажа
+  for (const m of mobs.values()) if (m.floor) E(`floor:${m.floor}`, `mob:${m.id}`, 'spawns');
 
   // 5. Узлы, на которые есть ссылки, но нет своих данных (репутация, Trophy Fishing…) — создаём заглушки
   const stubs = new Set();
@@ -115,14 +161,14 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     schema: SCHEMA,
     version: new Date(now).toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(now).slice(-6),
     builtAt: now,
-    inputs: { hypixel: hypixel.lastUpdated || null, neu: neu.commit || null, skyhanni: skyhanni.commit || null, neuItems: neuItems.size, hypixelItems: hyItems.size },
-    attribution: ['NotEnoughUpdates-REPO (MIT, © Moulberry)', 'SkyHanni-REPO (MIT, © SkyHanni contributors)', 'Hypixel Public API resources'],
+    inputs: { hypixel: hypixel.lastUpdated || null, neu: neu.commit || null, skyhanni: skyhanni.commit || null, wiki: wiki.loadedAt || ((wiki.data || wiki).mob_drops ? 1 : null), neuItems: neuItems.size, hypixelItems: hyItems.size },
+    attribution: ['NotEnoughUpdates-REPO (MIT, © Moulberry)', 'SkyHanni-REPO (MIT, © SkyHanni contributors)', 'Hypixel Public API resources', 'Hypixel SkyBlock Wiki — только факты: дроп, лут, места мобов (CC BY-NC-SA 3.0)'],
     items: Object.fromEntries(cards),
     sources: Object.fromEntries(sources.map(s => [s.id, s])),
     nodes: Object.fromEntries(nodes),
     edges,
     navigation: sh.navigation,
   };
-  catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: sh.unresolved, orphanSources, stubs, prev, labels });
+  catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: [...sh.unresolved, ...wk.unresolved.map(raw => ({ from: 'wiki', raw }))], orphanSources, stubs, skipped, prev, labels });
   return catalog;
 }

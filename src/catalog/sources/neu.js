@@ -32,7 +32,13 @@ export const isPseudo = it => isNpc(it) || isMob(it);
 /** Поля карточки из NEU (то, чего может не быть у Hypixel) */
 export function fromNeu(it) {
   const c = {};
-  if (it.name) c.name = strip(it.name);
+  if (it.name) c.name = strip(it.name).replace(/^\[Lvl \{LVL\}\]\s*/, '');
+  if (/^\[Lvl \{LVL\}\]/.test(strip(it.name))) c.isPet = true;
+  // книга чар: в названии NEU просто «Enchanted Book», настоящее имя — первая строка лора вида «Sharpness VII»
+  if (c.name === 'Enchanted Book' && /;\d+$/.test(it.id)) {
+    const t = (it.lore || []).map(strip).find(l => /^[A-Z][A-Za-z' -]+ [IVX]+$/.test(l));
+    if (t) c.name = t;
+  }
   if (it.rarity) c.rarity = it.rarity;
   // Тип — из последней строки лора («LEGENDARY SWORD»), только если там действительно редкость, иначе это обрывок описания
   if (it.rarity && it.type && /^[A-Z][A-Z _-]{1,30}$/.test(it.type)) c.type = it.type;
@@ -54,7 +60,13 @@ export function fromNeu(it) {
     else if ((m = /^Soulflow Cost: ([\d,]+)/.exec(l))) a.soulflow = Number(m[1].replace(/,/g, ''));
   }
   if (ability.length) c.abilities = ability;
-  const set = (it.lore || []).map(strip).find(l => /^Full Set Bonus: /.test(l));
+  const lines = (it.lore || []).map(strip);
+  if (lines.includes('* Co-op Soulbound *')) c.soulbound = 'COOP'; else if (lines.includes('* Soulbound *')) c.soulbound = 'SOLO';
+  // «Requires Ender Slayer VI!» — требование слеера, которого нет в данных Hypixel
+  const sl = lines.map(l => /^Requires (\w+) Slayer ([IVX]+)!?$/.exec(l)).find(Boolean);
+  const SLAYER = { zombie: 'zombie', revenant: 'zombie', spider: 'spider', tarantula: 'spider', wolf: 'wolf', sven: 'wolf', ender: 'enderman', enderman: 'enderman', voidgloom: 'enderman', blaze: 'blaze', inferno: 'blaze', vampire: 'vampire', riftstalker: 'vampire' };
+  if (sl && SLAYER[sl[1].toLowerCase()]) c.requires = [{ type: 'slayer', node: `slayer:${SLAYER[sl[1].toLowerCase()]}:${roman(sl[2])}`, text: `${sl[1]} Slayer ${roman(sl[2])}` }];
+  const set = lines.find(l => /^Full Set Bonus: /.test(l));
   if (set) c.setBonus = set.replace(/^Full Set Bonus: /, '').replace(/\s+\(\d\/\d\)$/, '');
   return c;
 }
@@ -79,7 +91,10 @@ export function neuSources(items) {
     const seen = new Set();
     for (const r of it.recipes || []) {
       if (r.type === 'crafting') crafts.push(r);
-      else if (r.type === 'forge') add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: (r.inputs || []).map(parseCount), duration: r.duration || 0 });
+      else if (r.type === 'forge') {
+        const all = (r.inputs || []).map(parseCount);
+        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, duration: r.duration || 0 });
+      }
       else if (r.type === 'npc_shop') {
         const res = parseCount(r.result);
         const cost = (r.cost || []).map(parseCount);
@@ -107,5 +122,53 @@ export function neuSources(items) {
       add({ kind: 'craft', output: out, count: r.count || 1, inputs, req: out === it.id && it.crafttext ? strip(it.crafttext) : undefined });
     }
   }
+  sources.push(...bookSources(items));
   return { sources, mobs, npcs };
+}
+
+const ROMAN = { I: 1, V: 5, X: 10 };
+/** «VII» → 7 */
+export function roman(s) {
+  let n = 0;
+  const t = String(s || '').toUpperCase();
+  for (let i = 0; i < t.length; i++) { const v = ROMAN[t[i]] || 0, nx = ROMAN[t[i + 1]] || 0; n += v < nx ? -v : v; }
+  return n;
+}
+/** «I-V» / «VII» → [от, до] */
+const range = s => { const [a, b] = String(s).split(/\s*-\s*/); return [roman(a), roman(b || a)]; };
+/** Рынок — это не способ получения (в Ironman его нет), цена берётся отдельно */
+const MARKET = /^(Bazaar|Auction House)$/i;
+
+/**
+ * Книги чар: список «Sources» в лоре NEU (с уровнями: «Enchantment Table (I-V)») и объединение двух одинаковых книг на Anvil.
+ * @returns {object[]} источники kind 'lore' (текст места) и 'anvil'
+ */
+export function bookSources(items) {
+  const out = [];
+  for (const it of items.values()) {
+    const m = /^([A-Z0-9_]+);(\d+)$/.exec(it.id);
+    if (!m || /_RUNE$|^POTION_|^ATTRIBUTE_SHARD_/.test(m[1])) continue;
+    const lore = (it.lore || []).map(strip);
+    if (!lore.some(l => /^(Applied To|Combinable in Anvil)/.test(l))) continue;
+    const lvl = +m[2];
+    const k = lore.findIndex(l => /^Sources?:$/.test(l));
+    let tableMax = 0;   // до какого уровня даёт стол зачарований: на Anvil две книги этого уровня не дают следующую
+    if (k >= 0) {
+      for (let i = k + 1; i < lore.length; i++) {
+        const l = lore[i];
+        if (!l || /^[A-Z][A-Za-z ]+:$/.test(l)) break;
+        let where = null, lv = null, r;
+        if ((r = /^-\s*(.+?)\s*\(([IVX]+(?:\s*-\s*[IVX]+)?)\)$/.exec(l))) { where = r[1]; lv = range(r[2]); }
+        else if ((r = /^([IVX]+(?:\s*-\s*[IVX]+)?):\s*(.+?),?$/.exec(l))) { where = r[2]; lv = range(r[1]); }
+        else if ((r = /^-?\s*([^()]+?),?$/.exec(l)) && !/^Applied/.test(l)) { where = r[1]; lv = null; }
+        if (where && /^Enchantment Table$/i.test(where) && lv) tableMax = Math.max(tableMax, lv[1]);
+        if (!where || MARKET.test(where)) continue;
+        if (lv && (lvl < lv[0] || lvl > lv[1])) continue;
+        out.push({ kind: 'lore', output: it.id, count: 1, where, from: 'neu' });
+      }
+    }
+    const prev = `${m[1]};${lvl - 1}`;
+    if (lvl > 1 && items.has(prev) && (lvl <= tableMax || lvl - 1 > tableMax)) out.push({ kind: 'anvil', output: it.id, count: 1, inputs: [{ id: prev, count: 2 }], from: 'neu' });
+  }
+  return out;
 }

@@ -1,0 +1,241 @@
+// Разбор таблиц Hypixel SkyBlock Wiki (src/wiki.js): дроп мобов, которых нет в NEU, лут сундуков Catacombs, где живут мобы.
+// Только факты (имена, шансы, этажи, места). Чистые функции.
+import { chanceOf } from './neu.js';
+
+const RARITY_CODE = { c: 'COMMON', u: 'UNCOMMON', r: 'RARE', e: 'EPIC', l: 'LEGENDARY', m: 'MYTHIC', common: 'COMMON', uncommon: 'UNCOMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY', mythic: 'MYTHIC' };
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+/** Разметка вики → текст: [[A|b]] → b, {{…}} и html — прочь */
+export const clean = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\{\{[^}]*\}\}/g, '')
+  .replace(/&#?\w+;/g, ' ').replace(/^\s*\*+\s*/gm, '').replace(/\s+/g, ' ').trim();
+const num = s => Number((String(s ?? '').replace(/,/g, '').match(/\d+(?:\.\d+)?/) || [0])[0]) || 0;
+/** Названия ресурсов в карточках мест → id */
+const ORE = {
+  Coal: 'COAL', 'Coal Ore': 'COAL', 'Iron Ore': 'IRON_INGOT', Iron: 'IRON_INGOT', 'Gold Ore': 'GOLD_INGOT', Gold: 'GOLD_INGOT', Redstone: 'REDSTONE', Lapis: 'INK_SACK-4',
+  'Lapis Lazuli': 'INK_SACK-4', Glowstone: 'GLOWSTONE_DUST', Wood: 'LOG', 'Oak Log': 'LOG', Mithril: 'MITHRIL_ORE', Titanium: 'TITANIUM_ORE', 'Hard Stone': 'HARD_STONE',
+  Seeds: 'SEEDS', 'Cocoa Beans': 'INK_SACK-3', 'Nether Wart': 'NETHER_STALK', Stone: 'COBBLESTONE', 'Spruce Log': 'LOG:1', 'Birch Log': 'LOG:2', 'Jungle Log': 'LOG:3',
+  'Acacia Log': 'LOG_2', 'Dark Oak Log': 'LOG_2:1', Melon: 'MELON', Flowers: 'YELLOW_FLOWER', Ice: 'ICE', Gravel: 'GRAVEL', Sand: 'SAND',
+};
+/** «Gemstone» в карточке места: какие гемы там добываются */
+const GEMS = {
+  crystal_hollows: ['ROUGH_RUBY_GEM', 'ROUGH_AMBER_GEM', 'ROUGH_SAPPHIRE_GEM', 'ROUGH_JADE_GEM', 'ROUGH_AMETHYST_GEM', 'ROUGH_TOPAZ_GEM'],
+  mining_3: ['ROUGH_RUBY_GEM', 'ROUGH_ONYX_GEM', 'ROUGH_AQUAMARINE_GEM', 'ROUGH_CITRINE_GEM', 'ROUGH_PERIDOT_GEM'],
+  mineshaft: ['ROUGH_ONYX_GEM', 'ROUGH_AQUAMARINE_GEM', 'ROUGH_CITRINE_GEM', 'ROUGH_PERIDOT_GEM', 'ROUGH_RUBY_GEM', 'ROUGH_JASPER_GEM', 'ROUGH_TOPAZ_GEM'],
+};
+const squash = s => String(s).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+/** Остров SkyHanni (точки островов) → id острова NEU */
+export const SH_ISLAND = {
+  HUB: 'hub', GOLD_MINES: 'mining_1', DEEP_CAVERNS: 'mining_2', DWARVEN_MINES: 'mining_3', CRYSTAL_HOLLOWS: 'crystal_hollows', GLACITE_TUNNELS: 'mining_3',
+  SPIDER_DEN: 'combat_1', THE_END: 'combat_3', CRIMSON_ISLE: 'crimson_isle', THE_FARMING_ISLANDS: 'farming_1', THE_PARK: 'foraging_1', WINTER: 'winter',
+  THE_RIFT: 'rift', DUNGEON_HUB: 'dungeon_hub', BACKWATER_BAYOU: 'fishing_1', GALATEA: 'foraging_2', TORRHUS_CANYON: 'foraging_3', LOTUS_ATOLL: 'lotus_atoll', SAFARI: 'safari',
+};
+/** Зоны, которые вики пишет как остров целиком */
+const ZONE_ISLAND = {
+  'private island': 'dynamic', 'hub island': 'hub', hub: 'hub', "spider's den": 'combat_1', 'the end': 'combat_3', 'crimson isle': 'crimson_isle', 'dwarven mines': 'mining_3',
+  'crystal hollows': 'crystal_hollows', 'deep caverns': 'mining_2', 'gold mine': 'mining_1', 'the park': 'foraging_1', 'the barn': 'farming_1', 'mushroom desert': 'farming_1',
+  "jerry's workshop": 'winter', 'the rift': 'rift', 'the garden': 'garden', 'dungeon hub': 'dungeon_hub', 'backwater bayou': 'fishing_1', 'glacite tunnels': 'mining_3',
+  'glacite mineshafts': 'mineshaft', "kuudra's hollow": 'kuudra', 'the catacombs': 'dungeon', anywhere: null,
+};
+
+/** Страницы, которые описывают сам остров (их требования — требования входа на остров) */
+const CANON = new Set(['hub island', 'gold mine', 'deep caverns', 'dwarven mines', 'crystal hollows', 'glacite mineshafts', "spider's den", 'the end', 'crimson isle', "kuudra's hollow",
+  'the barn', 'the park', "jerry's workshop", 'the garden', 'rift dimension', 'dungeon hub', 'backwater bayou', 'galatea', 'lotus atoll', 'critter safari']);
+/** Верхние места вики (страница без «location») → id острова */
+const TOP_ISLAND = {
+  'hub island': 'hub', 'gold mine': 'mining_1', 'deep caverns': 'mining_2', 'dwarven mines': 'mining_3', 'crystal hollows': 'crystal_hollows', 'glacite mineshafts': 'mineshaft',
+  "spider's den": 'combat_1', "arachne's burrow": 'combat_1', 'the end': 'combat_3', 'crimson isle': 'crimson_isle', 'blazing fortress': 'crimson_isle', "kuudra's hollow": 'kuudra', "kuudra's end": 'kuudra',
+  'blazing fortress': null, 'the barn': 'farming_1', 'mushroom desert': 'farming_1', 'the park': 'foraging_1', "jerry's workshop": 'winter', 'the garden': 'garden', 'rift dimension': 'rift', 'dungeon hub': 'dungeon_hub',
+  'backwater bayou': 'fishing_1', 'galatea': 'foraging_2', 'lotus atoll': 'lotus_atoll', 'private island': 'dynamic', 'critter safari': 'safari', 'hub well': 'hub', 'floating islands': 'hub',
+  "dragon's lair (crystal hollows)": 'crystal_hollows', 'golemforge': 'foraging_2', 'pale citadel': 'foraging_2', 'desecrated shrine': 'foraging_2', 'reflective pond': 'foraging_2',
+};
+const RN = { I: 1, V: 5, X: 10, L: 50 };
+const toNum = t => (/^\d+$/.test(t) ? +t : [...String(t).toUpperCase()].reduce((a, ch, i, arr) => a + ((RN[ch] || 0) < (RN[arr[i + 1]] || 0) ? -(RN[ch] || 0) : (RN[ch] || 0)), 0));
+/** Поле «level» карточки места → требования (узлы графа) */
+export function locationReqs(raw) {
+  const t = String(raw || ''), out = [];
+  for (const m of t.matchAll(/\{\{(?:Skl|Skill)\|([A-Za-z]+)[| ]([0-9IVXL]+)\}\}|\[\[([A-Za-z]+)\]\] [Ll]evel ([0-9IVXL]+)/gi)) {
+    const sk = (m[1] || m[3]).toLowerCase(), n = toNum(m[2] || m[4]);
+    if (n > 0) out.push({ type: 'skill', node: `skill:${sk}:${n}`, text: `${sk[0].toUpperCase()}${sk.slice(1)} ${n}` });
+  }
+  for (const m of t.matchAll(/\{\{HotM\|(\d+)\}\}|Heart of the Mountain\]\] Tier (\d+)/g)) out.push({ type: 'hotm', node: `hotm:${m[1] || m[2]}`, text: `HOTM ${m[1] || m[2]}` });
+  for (const m of t.matchAll(/Heart of the Forest\]\] Tier (\d+)/g)) out.push({ type: 'hotf', node: `hotf:${m[1]}`, text: `HOTF ${m[1]}` });
+  for (const m of t.matchAll(/\{\{SkyBlock Level\|(\d+)\}\}/g)) out.push({ type: 'sblevel', node: `sblevel:${m[1]}`, text: `SkyBlock Level ${m[1]}` });
+  return out;
+}
+/** Места вики: остров, требования (с учётом мест выше по цепочке), ресурсы */
+export function locationModel(locs = {}) {
+  const page = new Map(Object.entries(locs).map(([k, v]) => [k.toLowerCase(), { title: k, ...v }]));
+  const parent = t => { const l = page.get(t)?.location; return l ? clean(String(l).split('\n')[0]).toLowerCase() : null; };
+  const island = (t, seen = new Set()) => { t = String(t || '').toLowerCase(); if (!t || seen.has(t)) return null; seen.add(t); if (TOP_ISLAND[t] !== undefined) return TOP_ISLAND[t]; return island(parent(t), seen); };
+  const reqs = (t, seen = new Set()) => { t = String(t || '').toLowerCase(); if (!t || seen.has(t) || !page.has(t)) return []; seen.add(t); return [...locationReqs(page.get(t).level), ...reqs(parent(t), seen)]; };
+  return { page, island, reqs };
+}
+
+/** «Зона» → остров: по названию острова, по местам вики или по именованным точкам SkyHanni */
+export function zoneResolver(pois = [], loc = locationModel()) {
+  const byName = new Map();
+  for (const p of pois) if (p.name && SH_ISLAND[p.island] && !byName.has(p.name.toLowerCase())) byName.set(p.name.toLowerCase(), SH_ISLAND[p.island]);
+  return zone => {
+    const z = clean(zone).toLowerCase();
+    if (!z) return null;
+    if (/^the catacombs/.test(z)) return 'dungeon';
+    if (z in ZONE_ISLAND) return ZONE_ISLAND[z];
+    return loc.island(z) || byName.get(z) || null;
+  };
+}
+
+/**
+ * @param {{ mob_drops?: object[], catacombs_loot?: object[], mob_stats?: object[] }} data  таблицы вики
+ * @param {Map<string, object>} cards  карточки (имя → все id с таким именем, например питомец во всех редкостях)
+ * @param {Map<string, object>} mobs  мобы NEU (дополняются мобами вики)
+ * @param {object[]} pois  точки островов SkyHanni
+ */
+// короткие названия вики → id (ресурсы мест: «Amber» — это Rough Amber Gemstone)
+const ALIAS = {
+  Amber: 'ROUGH_AMBER_GEM', Jasper: 'ROUGH_JASPER_GEM', 'Enchanted Clay': 'ENCHANTED_CLAY_BALL', Wool: 'WOOL',
+  'Cave Frog': 'CAVE_FROG_BRONZE', 'Highlands Frog': 'HIGHLANDS_FROG_BRONZE', 'Puddle Jumper Trophy Frog': 'PUDDLE_JUMPER_BRONZE',
+};
+export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois = []) {
+  const byName = new Map();
+  const norm = x => String(x || '').replace(/§./g, '').replace(/^◆\s*/, '').replace(/[’']/g, "'").trim().toLowerCase();
+  for (const c of cards.values()) { const k = norm(c.name); if (!k) continue; if (!byName.has(k)) byName.set(k, []); byName.get(k).push(c.id); }
+  const names = { all: n => byName.get(norm(n)) || null, rarity: id => cards.get(id)?.rarity };
+  const sources = [], unresolved = [];
+  const add = s => { s.from = 'wiki'; sources.push(s); };
+  const item = (raw, quiet = false) => {
+    let n = clean(raw).replace(/^Enchanted Lapis$/, 'Enchanted Lapis Lazuli');
+    // «$r$ Enderman Pet», «$Rare$ Fishing Exp Boost» — редкость впереди
+    let rar = null;
+    const pr = /^\$(\w+)\$\s*(.+)$/.exec(n);
+    if (pr) { rar = RARITY_CODE[pr[1].toLowerCase()] || pr[1].toUpperCase(); n = pr[2]; }
+    const b = /^Enchanted Book\s*[&(]\s*(.+?)\s+(\d+|[IVX]+)\s*[&)]$/.exec(n);
+    let ids;
+    if (b) { const lv = /^\d+$/.test(b[2]) ? ROMAN[+b[2]] || b[2] : b[2]; ids = names.all(`${b[1]} ${lv}`) || names.all(`Ultimate ${b[1]} ${lv}`); }
+    else ids = names.all(n) || names.all(n.replace(/ Pet$/, '')) || names.all(`${n} I`);
+    if (!ids && ALIAS[n]) ids = [ALIAS[n]].filter(id => cards.has(id));
+    if (!ids?.length) { if (!quiet) unresolved.push(clean(raw)); return null; }
+    if (ids.length > 1 && rar) return ids.find(i => names.rarity(i) === rar) || ids[0];
+    return ids[0];
+  };
+  const loc = locationModel(data.locations || {});
+  const zone = zoneResolver(pois, loc);
+  // где живут мобы
+  const where = new Map();
+  for (const r of data.mob_stats || []) {
+    const zs = String(r.spawn_location || '').split(/\n|,/).map(clean).filter(Boolean);
+    const isl = zs.map(zone).find(Boolean) || null;
+    if (r.mob && !where.has(r.mob.toLowerCase())) where.set(r.mob.toLowerCase(), { zones: zs, island: isl, condition: clean(r.spawn_condition) || null });
+  }
+  const neuByName = new Map([...mobs.values()].map(m => [String(m.name || '').toLowerCase(), m]));
+  // дроп мобов: моба NEU дополняем местом, новых мобов добавляем
+  for (const row of data.mob_drops || []) {
+    let j; try { j = JSON.parse(row.json); } catch { continue; }
+    const name = clean(j.source);
+    const full = j.variant ? `${name} ${clean(j.variant)}` : name;
+    const w = where.get(name.toLowerCase());
+    // «Revenant Horror Tier I» у вики — «Revenant Horror I» у NEU
+    let mob = neuByName.get(full.toLowerCase()) || neuByName.get(full.replace(/\s+Tier\s+/i, ' ').toLowerCase()) || (!j.variant && neuByName.get(name.toLowerCase()));
+    if (!mob) {
+      mob = { id: `WIKI_${squash(full)}`, name: full, level: num(j.level) || null, coins: num(j.coins), combatXp: num(j.combat_xp), from: 'wiki' };
+      mobs.set(mob.id, mob); neuByName.set(full.toLowerCase(), mob);
+    }
+    if (w && !mob.island) { mob.island = w.island; mob.zones = w.zones; if (w.condition) mob.condition = w.condition; }
+    // этаж Catacombs: «The Catacombs - Floor VI» (Master Mode — тоже)
+    const fl = (w?.zones || []).map(z => /Catacombs - (Master Mode )?Floor ([IVX]+)/.exec(z)).find(Boolean);
+    if (fl && !mob.floor) mob.floor = `${fl[1] ? 'M' : 'F'}${ROMAN.indexOf(fl[2])}`;
+    if (mob.from === 'wiki' && !mob.panorama && mob.island) mob.panorama = mob.island;
+    for (const d of j.drops || []) {
+      const id = item(d.name);
+      if (!id) continue;
+      const ch = (d.chance || []).map(x => clean(x));
+      add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [] });
+    }
+  }
+  // лут сундуков Catacombs: одна запись на вещь и этаж (лучший сундук)
+  const loot = new Map();
+  for (const row of data.catacombs_loot || []) {
+    let j; try { j = JSON.parse(row.json); } catch { continue; }
+    const id = item(row.entry);
+    if (!id) continue;
+    const floor = `${j.master_mode && j.master_mode !== 'false' ? 'M' : 'F'}${num(j.floor)}`;
+    const chance = chanceOf((clean(j.average_chance_no_bonuses).match(/[\d.]+%/) || [])[0]);
+    const k = `${id}|${floor}`, old = loot.get(k);
+    const s = { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, chest: j.chest, coins: num(j.cost), chance };
+    if (!old || (chance || 0) > (old.chance || 0)) loot.set(k, s);
+  }
+  for (const s of loot.values()) add(s);
+  // что добывается или находится в месте: ресурсы карточек мест вики («Gemstone» — все гемы зоны)
+  const found = new Map();
+  for (const p of loc.page.values()) {
+    const isl = loc.island(p.title);
+    if (!p.resources || isl == null) continue;
+    for (const raw of String(p.resources).split(/\n|\*/).map(x => clean(x).replace(/%\w+%/g, '').trim()).filter(Boolean)) {
+      const list = raw === 'Gemstone' ? (GEMS[isl] || []) : [ORE[raw] || item(raw)].filter(Boolean);
+      for (const id of list) {
+        const k = `${id}|${p.title}`;
+        if (found.has(k)) continue;
+        found.set(k, { kind: 'found', output: id, count: 1, where: isl, zone: p.title, req: loc.reqs(p.title).map(r => r.node) });
+      }
+    }
+  }
+  // одна запись на вещь и остров: зона с самыми простыми требованиями
+  const best = new Map();
+  for (const s of found.values()) { const k = `${s.output}|${s.where}`; const o = best.get(k); if (!o || s.req.length < o.req.length) best.set(k, s); }
+  for (const s of best.values()) add(s);
+  // требования входа на острова и в зоны
+  const islandReqs = [];
+  for (const p of loc.page.values()) {
+    const isl = loc.island(p.title);
+    if (!isl || !p.level) continue;
+    const top = CANON.has(p.title.toLowerCase());
+    for (const r of locationReqs(p.level)) islandReqs.push({ ...r, island: isl, zone: top ? null : p.title });
+  }
+  // лут сундуков Kuudra по тирам (страница Kuudra/Loot): лучший шанс на тир
+  const kl = data.pages?.['Kuudra/Loot'];
+  if (kl) for (const [tier, part] of String(kl).split(/\|-\|/).slice(1).map(x => [x.split('=')[0].trim().toLowerCase(), x])) {
+    const seen = new Map();
+    for (const row of part.split(/\n\|-/)) {
+      const nm = /\{\{Item\|([^|}]+)/.exec(row) || /\{\{RD\|(?:\d+\s+)?([^%|}]+)/.exec(row);
+      if (!nm) continue;
+      const id = item(nm[1].trim());
+      if (!id) continue;
+      const ch = chanceOf((/\{\{(?:Chance|Green)\|([\d.]+%)/.exec(row) || [])[1]);
+      if (!seen.has(id) || (ch || 0) > (seen.get(id).chance || 0)) seen.set(id, { kind: 'kuudra_chest', output: id, count: 1, where: `kuudra:${tier}`, chance: ch });
+    }
+    for (const x of seen.values()) add(x);
+  }
+  // события: дроп Diana (раскопки Griffin Burrow) — список SkyHanni передаётся как data.events.diana
+  for (const raw of data.events?.diana || []) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:diana' });
+  // Spooky Festival: Green и Purple Candy падают с любых мобов во время события
+  for (const raw of ['GREEN_CANDY', 'PURPLE_CANDY']) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:spooky' });
+  // Jacob's Farming Contest: медали и Jacob's Ticket
+  for (const raw of ['JACOBS_TICKET', 'SKYBLOCK_BRONZE_MEDAL', 'SKYBLOCK_SILVER_MEDAL', 'SKYBLOCK_GOLD_MEDAL']) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:jacob' });
+  // редкие урожаи в Garden (SkyHanni ArmorDrops): Cropie — в Melon Armor, Squash — в Cropie, Fermento — в Squash
+  for (const [raw, armor, stage] of (data.specialCrops || [])) if (cards.has(raw)) add({ kind: 'found', output: raw, count: 1, where: 'garden', zone: `${armor} Armor`, req: [], stage });
+  // рецепты верстака из вики (только действующие, без legacy): нужны там, где у NEU рецепта нет
+  for (const row of data.crafting_recipes || []) {
+    let j; try { j = JSON.parse(row.json); } catch { continue; }
+    if (j.legacy) continue;
+    const grid = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'].map(k => j[k]).filter(Boolean);
+    if (!grid.length || !j.Output) continue;
+    // ячейка: «Enchanted Emerald, 9 ; Enchanted Emerald» — варианты через «;», берём первый
+    const cellOf = c => String(c).split(';').map(x => x.trim()).find(Boolean) || '';
+    const [oname, ocount] = cellOf(j.Output).split(/,\s*(?=\d+$)/);
+    const output = item(oname, true);
+    if (!output) continue;
+    const inputs = new Map();
+    let ok = true;
+    for (const cell of grid) {
+      const [nm, cnt] = cellOf(cell).split(/,\s*(?=\d+$)/);
+      const id = item(nm, true);
+      if (!id) { ok = false; break; }
+      inputs.set(id, (inputs.get(id) || 0) + (+cnt || 1));
+    }
+    if (!ok) continue;
+    // «[[Raw Porkchop#IX|…]]» — рецепт открывает тир коллекции
+    const rq = /\[\[([^#\]|]+)#([IVXL]+)\|/.exec(String(j.requirement || ''));
+    const col = rq && item(rq[1], true);
+    add({ kind: 'craft', output, count: +ocount || 1, inputs: [...inputs].map(([id, count]) => ({ id, count })), ...(col ? { unlock: `collection:${col}:${toNum(rq[2])}` } : {}) });
+  }
+  return { sources, unresolved: [...new Set(unresolved)], islandReqs };
+}

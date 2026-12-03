@@ -11,7 +11,9 @@ function unlockTarget(text, names) {
   const t = String(text || '').replace(/§./g, '').trim();
   if (/^\+/.test(t)) return null;                                  // «+4 SkyBlock XP», «+30,000 Coins»
   const base = t.replace(/\s+Recipes?$/i, '');
-  return names.get(base) || names.get(base.replace(/s$/, '')) || names.get(base.replace(/\s+Power Stone$/i, '')) || names.get(t) || null;
+  // «Snow Minion Recipes» открывает миньона I тира; дальше тиры крафтятся из предыдущего
+  return names.get(base) || names.get(base.replace(/s$/, '')) || names.get(base.replace(/\s+Power Stone$/i, '')) || names.get(t)
+    || (/\sMinion$/i.test(base) ? names.get(`${base} I`) : null) || null;
 }
 
 /** Уровни 12 скиллов: что открывает каждый (Hypixel `skills.unlocks`) */

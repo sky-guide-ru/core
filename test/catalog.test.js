@@ -71,7 +71,7 @@ test('источники: крафт, дроп, NPC, улов рыбалки; р
   const s = cat.items.HARDENED_DIAMOND_CHESTPLATE.sources;
   assert.deepEqual(s, ['craft:HARDENED_DIAMOND_CHESTPLATE']);
   assert.ok(cat.items.SHARK_FIN.sources.includes('drop:SHARK_FIN'));
-  assert.ok(cat.items.SHARK_FIN.sources.includes('fishing:SHARK_FIN'));
+  assert.ok(!cat.items.SHARK_FIN.sources.includes('fishing:SHARK_FIN'), 'дроп морского существа — не улов');
   assert.deepEqual(cat.items.BLOBFISH_BRONZE.sources, ['fishing:BLOBFISH_BRONZE'], 'Trophy Fish из двух файлов — один источник');
   assert.equal(cat.sources['fishing:BLOBFISH_BRONZE'].condition, 'Caught everywhere.');
   assert.ok(cat.items['LURE;1'].sources.includes('fishing:LURE;1'), 'LURE из SkyHanni → книга LURE;1');
@@ -146,4 +146,83 @@ test('живые цены: рынок, себестоимость крафта, 
   assert.equal(iron.mode, 'ironman');
   assert.equal(iron.market, null, 'Ironman: без цен рынка');
   assert.equal(iron.craft, null, 'ингредиенты не купить ни на рынке, ни у NPC');
+});
+
+test('сверка 03.12: книги по лору и Anvil, рыбалка без сжатых вещей, дубли, семьи по возрастанию, вид и soulbound', () => {
+  const book = (lvl, rarity) => neuItem(`SHARPNESS;${lvl}`, '§5Enchanted Book', { rarity, lore: ['§8Combinable in Anvil', '', `§9Sharpness ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][lvl]}`, '§7Sources:', '§7 - Enchantment Table (§aI-V§7)', '§7 - Bazaar (§aVI-VII§7)', '§7 - Scorpius (§aVII§7)', '§7Applied To:', '§7 - Sword', 'Combinable in Anvil'] });
+  const mob = { type: 'drops', name: 'Zombie', level: 1, drops: [{ id: 'ROTTEN_FLESH', chance: '100%' }] };
+  const n = { items: new Map([
+    book(5, 'UNCOMMON'), book(6, 'RARE'), book(7, 'EPIC'),
+    neuItem('ROTTEN_FLESH', 'Rotten Flesh', { rarity: 'COMMON' }), neuItem('ENCHANTED_SPONGE', 'Enchanted Sponge', { rarity: 'UNCOMMON' }),
+    neuItem('ZOMBIE_MONSTER', 'Zombie', { recipes: [mob, mob] }),
+    neuItem('ZOMBIE_TALISMAN', 'Zombie Talisman', { rarity: 'COMMON', type: 'ACCESSORY' }), neuItem('ZOMBIE_RING', 'Zombie Ring', { rarity: 'UNCOMMON', type: 'ACCESSORY' }),
+    neuItem('ZOMBIE_ARTIFACT', 'Zombie Artifact', { rarity: 'RARE', type: 'ACCESSORY' }),
+    neuItem('DYE_A', 'A Dye', { rarity: 'EPIC' }), neuItem('DYE_B', 'B Dye', { rarity: 'LEGENDARY' }),
+    neuItem('STONE_X', 'Stone X', { rarity: 'RARE', type: 'POWER STONE', lore: ['§8§l* §8Soulbound §8§l*'] }),
+    neuItem('BINGO;1', '§f[Lvl {LVL}] Bingo'),
+  ]), constants: { parents: { ZOMBIE_ARTIFACT: ['ZOMBIE_RING', 'ZOMBIE_TALISMAN'], DYE_A: ['DYE_B'] } } };
+  const h = { items: [{ id: 'MYSTERY', name: 'Mystery', category: 'NONE' }, { id: 'STONE_X', name: 'Stone X', tier: 'RARE', category: 'REFORGE_STONE' }] };
+  const sh = { constants: { FishingProfitItems: { categories: { Water: ['ENCHANTED_SPONGE', 'ROTTEN_FLESH'] } } } };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, now: 1 });
+  const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
+  assert.deepEqual(kinds('SHARPNESS;5'), ['lore']);
+  assert.deepEqual(kinds('SHARPNESS;7'), ['anvil', 'lore'], 'Bazaar — рынок, не источник; VII = Scorpius + две VI на Anvil');
+  assert.equal(c.sources['lore:SHARPNESS;7'].where, 'Scorpius');
+  assert.deepEqual(c.sources['anvil:SHARPNESS;7'].inputs, [{ id: 'SHARPNESS;6', count: 2 }]);
+  assert.deepEqual(c.items.ENCHANTED_SPONGE.sources, [], 'сжатую вещь не ловят');
+  assert.deepEqual(kinds('ROTTEN_FLESH'), ['drop', 'fishing'], 'одинаковый дроп дважды — один источник');
+  const up = c.edges.filter(e => e.via === 'family').map(e => `${e.from.slice(5)}>${e.to.slice(5)}`);
+  assert.deepEqual(up, ['ZOMBIE_TALISMAN>ZOMBIE_RING', 'ZOMBIE_RING>ZOMBIE_ARTIFACT'], 'семья — по возрастанию, красители не цепочка');
+  assert.equal(c.items.STONE_X.kind, 'power_stone');
+  assert.equal(c.items.STONE_X.labels.keep, 'soulbound', 'soulbound из лора NEU');
+  assert.equal(c.items['BINGO;1'].kind, 'pet');
+  assert.equal(c.items['BINGO;1'].name, 'Bingo');
+  assert.equal(c.items['SHARPNESS;7'].name, 'Sharpness VII', 'имя книги из лора, если NEU пишет «Enchanted Book»');
+  assert.equal(c.items.MYSTERY.kind, 'material');
+  assert.equal(c.items.MYSTERY.rarity, 'COMMON', 'Hypixel не пишет COMMON');
+  assert.equal(c.items.ZOMBIE_TALISMAN.labels.stage?.from, 'novice');
+});
+
+test('вики: дроп моба, сундуки Catacombs и Kuudra, добыча и требования островов, события, миньоны слееров', () => {
+  const n = { items: new Map([
+    neuItem('TITANIUM_ORE', 'Titanium', { rarity: 'RARE' }), neuItem('ROUGH_RUBY_GEM', 'Rough Ruby Gemstone', { rarity: 'COMMON' }),
+    neuItem('RECOMBOBULATOR_3000', 'Recombobulator 3000', { rarity: 'LEGENDARY' }), neuItem('HOLLOW_WAND', 'Hollow Wand', { rarity: 'LEGENDARY' }),
+    neuItem('WATCHER_EYE', 'Watcher Eye', { rarity: 'EPIC' }), neuItem('GRIFFIN_FEATHER', 'Griffin Feather', { rarity: 'RARE' }),
+    neuItem('GREEN_CANDY', 'Green Candy', { rarity: 'UNCOMMON' }),
+    neuItem('REVENANT_FLESH', 'Revenant Flesh', { rarity: 'UNCOMMON' }),
+    neuItem('REVENANT_GENERATOR_1', 'Revenant Minion I', { rarity: 'RARE', recipe: { A1: 'REVENANT_FLESH:80' } }),
+    neuItem('INK_SACK-2', 'Cactus Green', { rarity: 'COMMON' }), neuItem('CACTUS', 'Cactus', { rarity: 'COMMON' }),
+  ]), constants: { leveling: { slayer_xp: { zombie: [5, 15, 200, 1000, 5000] } } } };
+  const h = { items: [{ id: 'INK_SACK:2', name: 'Cactus Green', tier: 'COMMON' }] };
+  const wiki = {
+    mob_drops: [{ json: JSON.stringify({ source: 'Watcher', drops: [{ name: 'Watcher Eye', chance: ['5%'] }] }) }],
+    mob_stats: [{ mob: 'Watcher', spawn_location: 'The Catacombs - Floor VII' }],
+    catacombs_loot: [{ entry: 'Recombobulator 3000', json: JSON.stringify({ floor: '1', chest: 'Bedrock', cost: '1,000,000', average_chance_no_bonuses: '0.1%' }) }],
+    locations: {
+      'Crystal Hollows': { level: '{{Skl|Mining 12}} <br> {{HotM|4}}', resources: '*Titanium\n*Gemstone' },
+      'Crimson Isle': { level: '{{Skl|Combat 22}}' },
+    },
+    pages: { 'Kuudra/Loot': '<tabber>\n|-|Burning=\n{|\n|-\n| {{Item|Hollow Wand}} || {{Chance|2%}}\n|}\n</tabber>' },
+  };
+  const sh = { constants: { DianaDrops: { diana_drops: ['GRIFFIN_FEATHER'] } } };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
+  const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
+  assert.deepEqual(kinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
+  assert.equal(c.sources['dungeon_chest:RECOMBOBULATOR_3000'].where, 'floor:F1');
+  assert.deepEqual(kinds('HOLLOW_WAND'), ['kuudra_chest']);
+  assert.equal(c.sources['kuudra_chest:HOLLOW_WAND'].where, 'kuudra:burning');
+  assert.deepEqual(c.items.HOLLOW_WAND.labels.branch, ['combat'], 'сундук Kuudra — не Dungeons');
+  assert.ok(c.edges.some(e => e.from === 'floor:F7' && e.type === 'spawns'), 'моб вики привязан к этажу');
+  assert.equal(c.items.WATCHER_EYE.labels.stage.from, 'late', 'этап дропа — по этажу F7');
+  const ti = c.sources['found:TITANIUM_ORE'];
+  assert.equal(ti.where, 'crystal_hollows');
+  assert.deepEqual(ti.req, ['skill:mining:12', 'hotm:4']);
+  assert.ok(c.items.ROUGH_RUBY_GEM.sources.includes('found:ROUGH_RUBY_GEM'), '«Gemstone» — все гемы острова');
+  assert.ok(c.edges.some(e => e.from === 'skill:combat:22' && e.to === 'island:crimson_isle' && e.type === 'requires'));
+  assert.deepEqual(kinds('GRIFFIN_FEATHER'), ['event']);
+  assert.equal(c.items.GRIFFIN_FEATHER.labels.stage.from, 'mid');
+  assert.ok(c.items.GREEN_CANDY.sources.includes('event:GREEN_CANDY'));
+  assert.ok(c.edges.some(e => e.from === 'slayer:zombie:5' && e.to === 'item:REVENANT_GENERATOR_1' && e.type === 'unlocks'), 'рецепт миньона открывает Zombie Slayer 5');
+  assert.ok(!c.items['INK_SACK-2'] && c.items['INK_SACK:2'].in.includes('neu'), 'INK_SACK-2 и INK_SACK:2 — одна вещь');
+  assert.deepEqual(c.sources['craft:INK_SACK:2'].inputs, [{ id: 'CACTUS', count: 1 }], 'переплавка в печи');
 });
