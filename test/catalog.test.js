@@ -94,10 +94,10 @@ test('режим профиля фильтрует способы получен
   assert.equal(iron.market, false);
   assert.deepEqual(iron.sources.map(s => s.kind), ['craft']);
   assert.equal(iron.obtainable, true);
-  assert.equal(sourcesFor('SOUL_THING', cat, 'ironman').obtainable, false, 'без своего источника в Ironman не достать');
+  assert.deepEqual(sourcesFor('SOUL_THING', cat, 'ironman').sources.map(s => s.kind), ['obtainment'], 'текст Hypixel «где взять» — свой способ получения');
   assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat, 'bingo').obtainable, false);
   assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat).obtainable, true, 'в обычном профиле можно купить');
-  assert.equal(sourcesFor('SOUL_THING', cat).obtainable, false, 'soulbound не купить');
+  assert.equal(sourcesFor('SOUL_THING', cat).obtainable, true, 'soulbound не купить, но есть способ из текста Hypixel');
   assert.equal(sourcesFor('ENCHANTED_DIAMOND', cat, 'island').mode, 'island');
   assert.equal(cat.items.SOUL_THING.noSell, 'soulbound');
 });
@@ -192,6 +192,7 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
     neuItem('REVENANT_FLESH', 'Revenant Flesh', { rarity: 'UNCOMMON' }),
     neuItem('REVENANT_GENERATOR_1', 'Revenant Minion I', { rarity: 'RARE', recipe: { A1: 'REVENANT_FLESH:80' } }),
     neuItem('INK_SACK-2', 'Cactus Green', { rarity: 'COMMON' }), neuItem('CACTUS', 'Cactus', { rarity: 'COMMON' }),
+    neuItem('CHOCONUT', 'Choconut', { rarity: 'COMMON' }), neuItem('INK_SACK-3', 'Cocoa Beans', { rarity: 'COMMON' }),
   ]), constants: { leveling: { slayer_xp: { zombie: [5, 15, 200, 1000, 5000] } } } };
   const h = { items: [{ id: 'INK_SACK:2', name: 'Cactus Green', tier: 'COMMON' }] };
   const wiki = {
@@ -202,7 +203,10 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
       'Crystal Hollows': { level: '{{Skl|Mining 12}} <br> {{HotM|4}}', resources: '*Titanium\n*Gemstone' },
       'Crimson Isle': { level: '{{Skl|Combat 22}}' },
     },
-    pages: { 'Kuudra/Loot': '<tabber>\n|-|Burning=\n{|\n|-\n| {{Item|Hollow Wand}} || {{Chance|2%}}\n|}\n</tabber>' },
+    pages: {
+      'Kuudra/Loot': '<tabber>\n|-|Burning=\n{|\n|-\n| {{Item|Hollow Wand}} || {{Chance|2%}}\n|}\n</tabber>',
+      Mutations: "{|\n|-\n| class=\"ct\" | {{Slot|Choconut}}\n| [[Choconut]]\n| {{Plainlist|\n* '''Growth Surface:''' {{Item|Farmland}}\n* '''Spreading Conditions:''' {{Item|Cocoa Beans|amount=2}}\n}}\n|-\n|}",
+    },
   };
   const sh = { constants: { DianaDrops: { diana_drops: ['GRIFFIN_FEATHER'] } } };
   const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
@@ -210,6 +214,11 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   assert.deepEqual(kinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
   assert.equal(c.sources['dungeon_chest:RECOMBOBULATOR_3000'].where, 'floor:F1');
   assert.deepEqual(kinds('HOLLOW_WAND'), ['kuudra_chest']);
+  const mut = c.sources['mutation:CHOCONUT'];
+  assert.ok(mut, 'мутация из вики');
+  assert.deepEqual(mut.inputs, [{ id: 'INK_SACK-3', count: 2 }]);
+  assert.equal(mut.surface, 'Farmland');
+  assert.ok(c.edges.some(e => e.from === 'garden:7' && e.to === 'item:CHOCONUT' && e.type === 'unlocks'), 'Greenhouse открывается на Garden 7');
   assert.equal(c.sources['kuudra_chest:HOLLOW_WAND'].where, 'kuudra:burning');
   assert.deepEqual(c.items.HOLLOW_WAND.labels.branch, ['combat'], 'сундук Kuudra — не Dungeons');
   assert.ok(c.edges.some(e => e.from === 'floor:F7' && e.type === 'spawns'), 'моб вики привязан к этажу');
@@ -225,4 +234,48 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   assert.ok(c.edges.some(e => e.from === 'slayer:zombie:5' && e.to === 'item:REVENANT_GENERATOR_1' && e.type === 'unlocks'), 'рецепт миньона открывает Zombie Slayer 5');
   assert.ok(!c.items['INK_SACK-2'] && c.items['INK_SACK:2'].in.includes('neu'), 'INK_SACK-2 и INK_SACK:2 — одна вещь');
   assert.deepEqual(c.sources['craft:INK_SACK:2'].inputs, [{ id: 'CACTUS', count: 1 }], 'переплавка в печи');
+});
+
+test('способности и статы из лора: кнопка, урон, мана, кулдаун, пассивки, бонус набора, эффекты; роль с учётом способности', () => {
+  const lore = ['§7Damage: §c+225', '§7Strength: §c+100', '§7Shot Cooldown: §a0.5s', '§7Gemstones: [] []', '',
+    '§7Deals +50% damage to §cWither', '§7mobs.', '',
+    '§6Ability: Dragon Rage §e§lRIGHT CLICK', '§7All Monsters in front of you take §a12,000', '§7damage.', '§8Mana Cost: §370', '§8Cooldown: §a2s', '',
+    '§6Ability: Greed', '§7Passive text.', '', '§6Full Set Bonus: Superior Blood (4/4)', '§7+5% stats.', '',
+    '§8This item can be reforged!', '§6§lLEGENDARY SWORD'];
+  const n = { items: new Map([neuItem('TEST_SWORD', 'Test Sword', { rarity: 'LEGENDARY', type: 'SWORD', lore })]), constants: {} };
+  const h = { items: [{ id: 'TEST_SWORD', name: 'Test Sword', tier: 'LEGENDARY', category: 'SWORD', stats: { DAMAGE: 225, STRENGTH: 100 }, ability_damage_scaling: 0.1 }] };
+  const c = buildCatalog({ hypixel: h, neu: n, now: 1 }).items.TEST_SWORD;
+  const [rage, greed, set] = c.abilities;
+  assert.deepEqual([rage.name, rage.trigger, rage.button, rage.damage, rage.manaCost, rage.cooldown, rage.scaling, rage.scalesWith], ['Dragon Rage', 'RIGHT CLICK', 'right', 12000, 70, 2, 0.1, 'intelligence']);
+  assert.equal(rage.desc, 'All Monsters in front of you take 12,000 damage.');
+  assert.deepEqual([greed.kind, greed.button, greed.trigger], ['ability', 'passive', null], 'способность без кнопки — пассивная');
+  assert.deepEqual([set.kind, set.name], ['full_set', 'Superior Blood']);
+  assert.deepEqual(c.effects, ['Deals +50% damage to Wither mobs.']);
+  assert.equal(c.stats.shot_cooldown, 0.5, 'стат, которого нет у Hypixel, — из лора');
+  assert.equal(c.stats.damage, 225);
+  assert.deepEqual(c.labels.role.sort(), ['mage', 'melee'], 'урон способности на ПКМ — ещё и магия');
+});
+
+test('дыры «как получить»: престиж брони Kuudra, Dark Auction, Year of the Witch, причина без источника, узлы требований', () => {
+  const n = { items: new Map([
+    neuItem('MIDAS_SWORD', "Midas' Sword", { rarity: 'LEGENDARY', lore: ['§7The ability damage bonus of this item', '§7is dependent on the price paid for it at the Dark Auction!'] }),
+    neuItem('FROG_LEGS', 'Frog Legs', { rarity: 'RARE', lore: ['§7Drops sometimes from §a Animal§7 mobs', '§7during the §5Year of the Witch§7!'] }),
+    neuItem('OLD_THING', 'Old Thing', { rarity: 'RARE' }),
+  ]), constants: {} };
+  const h = { items: [
+    { id: 'CRIMSON_CHESTPLATE', name: 'Crimson Chestplate', tier: 'LEGENDARY', category: 'CHESTPLATE', prestige: { item_id: 'HOT_CRIMSON_CHESTPLATE', costs: [{ type: 'ESSENCE', essence_type: 'CRIMSON', amount: 30 }, { type: 'ITEM', item_id: 'KUUDRA_TEETH', amount: 2 }] } },
+    { id: 'HOT_CRIMSON_CHESTPLATE', name: 'Hot Crimson Chestplate', tier: 'LEGENDARY', category: 'CHESTPLATE', requirements: [{ type: 'KUUDRA_COMPLETION', kuudra_tier: 'HOT' }, { type: 'DUNGEON_BOSS_COLLECTION', dungeon_type: 'CATACOMBS', tier: 4, amount: 1000 }] },
+    { id: 'KUUDRA_TEETH', name: 'Kuudra Teeth', tier: 'RARE' }, { id: 'MIDAS_SWORD', name: "Midas' Sword", tier: 'LEGENDARY' }, { id: 'FROG_LEGS', name: 'Frog Legs', tier: 'RARE' },
+    { id: 'BIRD_HOUSE', name: 'Bird House', furniture: 'BIRD_HOUSE' },
+  ] };
+  const c = buildCatalog({ hypixel: h, neu: n, now: 1 });
+  const p = c.sources['prestige:HOT_CRIMSON_CHESTPLATE'];
+  assert.deepEqual(p.inputs, [{ id: 'CRIMSON_CHESTPLATE', count: 1 }, { id: 'KUUDRA_TEETH', count: 2 }]);
+  assert.deepEqual(p.essence, [{ type: 'CRIMSON', amount: 30 }]);
+  assert.equal(c.sources['event:MIDAS_SWORD'].where, 'event:dark_auction');
+  assert.equal(c.sources['event:FROG_LEGS'].condition, 'Animal mobs');
+  assert.equal(c.items.OLD_THING.noSource, 'not_in_api');
+  assert.equal(c.items.BIRD_HOUSE.noSource, 'furniture');
+  assert.ok(c.nodes['boss_collection:f4:1000'] && !c.nodes['boss_collection:f4:1000'].stub);
+  for (const id of ['kuudra:hot', 'event:dark_auction', 'event:witch']) assert.ok(c.nodes[id] && !c.nodes[id].stub, id);
 });

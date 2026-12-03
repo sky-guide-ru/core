@@ -57,9 +57,16 @@ export function makeCard(id, h, n) {
   // Hypixel не пишет редкость COMMON (поле tier просто пропущено)
   if (!card.rarity && h) { card.rarity = 'COMMON'; from.rarity = 'hypixel'; }
   pick('stats', ['hypixel', H], ['neu', N]);
+  // статы, которых нет у Hypixel (Shot Cooldown, Swing Range, новые Fortune), — из лора NEU
+  if (from.stats === 'hypixel' && N.stats) {
+    const extra = Object.entries(N.stats).filter(([k]) => card.stats[k] == null);
+    if (extra.length) { card.stats = { ...card.stats, ...Object.fromEntries(extra) }; from.stats = 'hypixel+neu'; }
+  }
   for (const k of ['tieredStats', 'requires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',
     'itemSpecific', 'obtainment', 'riftObtainment', 'museum', 'gameStage', 'flags', 'npcSell', 'motesSell', 'material']) pick(k, ['hypixel', H]);
-  for (const k of ['abilities', 'setBonus', 'wiki', 'craftReqText', 'slayerReq']) pick(k, ['neu', N]);
+  for (const k of ['abilities', 'effects', 'setBonus', 'wiki', 'craftReqText', 'slayerReq']) pick(k, ['neu', N]);
+  // урон способности растёт от Intelligence: урон × (1 + Intelligence / 100 × scaling); scaling — из Hypixel, иначе 1
+  for (const a of card.abilities || []) if (a.damage) { a.scalesWith = 'intelligence'; a.scaling = card.abilityScaling ?? 1; }
   if (!card.requires && N.requires) { card.requires = N.requires; from.requires = 'neu'; }
   // soulbound: хватит любого из источников (Hypixel иногда не ставит флаг, лор NEU — ставит)
   if (!card.flags?.soulbound && N.soulbound) { card.flags = { ...card.flags, soulbound: N.soulbound }; from.flags = from.flags || 'neu'; }

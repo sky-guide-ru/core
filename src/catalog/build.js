@@ -1,7 +1,7 @@
 // Сборка справочника: Hypixel + NEU + SkyHanni → карточки вещей, служебные узлы (мобы, NPC, уровни, острова…) и рёбра графа.
 // Чистая функция: сеть и расписание — в api. Ручные данные — catalog/manual (позже), id-соответствия — data/id-aliases.json.
 import { makeCard, armorSets } from './card.js';
-import { neuSources, isPseudo } from './sources/neu.js';
+import { neuSources, isPseudo, loreEventSources } from './sources/neu.js';
 import { skyhanniData } from './sources/skyhanni.js';
 import { wikiSources } from './sources/wiki.js';
 import { createResolver, nameIndex } from './ids.js';
@@ -11,7 +11,7 @@ import { worldNodes } from './nodes/world.js';
 import { upgradeNodes } from './nodes/upgrades.js';
 import { timeNodes } from './nodes/time.js';
 import { coverage } from './coverage.js';
-import { applyLabels } from './labels.js';
+import { applyLabels, EVENT_STAGE } from './labels.js';
 
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
@@ -25,6 +25,49 @@ export const SCHEMA = 1;
  *   now?: number,
  * }} input
  */
+// Престиж брони Kuudra (Crimson → Hot → Burning…): у Hypixel поле prestige у прошлого тира — { to, costs }
+const prestigeSources = cards => [...cards.values()].filter(c => c.prestige?.to && cards.has(c.prestige.to)).map(c => ({
+  kind: 'prestige', output: c.prestige.to, count: 1, from: 'hypixel', note: '10 stars',
+  inputs: [{ id: c.id, count: 1 }, ...(c.prestige.costs || []).filter(x => x.item).map(x => ({ id: x.item, count: x.amount || 1 }))],
+  essence: (c.prestige.costs || []).filter(x => x.essence).map(x => ({ type: x.essence, amount: x.amount })),
+}));
+// Текст Hypixel «где взять» (Earned by talking to…) — когда другого способа нет
+const obtainmentSources = cards => [...cards.values()].filter(c => c.obtainment?.text).map(c => ({ kind: 'obtainment', output: c.id, count: 1, from: 'hypixel', text: c.obtainment.text, refs: c.obtainment.refs || [] }));
+
+// Узлы, которые знаем по самому id (требования Hypixel и события), — не заглушки
+const cap = t => String(t).replace(/_/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+const REQ_TITLE = { chapter_tier: 'Rift: глава', easter_rabbit: 'Hoppity: кролик', profile_type: 'Тип профиля', chocolate_factory: 'Chocolate Factory', profile_age: 'Возраст профиля', melody_hair: "Melody's Hair" };
+function knownNode(id) {
+  const [kind, a, b] = id.split(':');
+  switch (kind) {
+    case 'event': return EVENT_STAGE[a] ? { id, kind: 'event', title: { dark_auction: 'Dark Auction', witch: 'Year of the Witch', jacob: "Jacob's Farming Contest", spooky: 'Spooky Festival', diana: 'Mythological Ritual (Diana)', jerry: "Season of Jerry", fishing_festival: 'Fishing Festival' }[a] || cap(a) } : null;
+    case 'reputation': return { id, kind: 'reputation', faction: a, amount: +b, title: `${cap(a)} Reputation ${b}` };
+    case 'trophy': return { id, kind: 'trophy', tier: a, title: `Trophy Fishing ${cap(a)}` };
+    case 'target_practice': return { id, kind: 'target_practice', mode: a, title: `Target Practice ${a.toUpperCase()}` };
+    case 'boss_collection': return /^[fm]\d$/.test(a) ? { id, kind: 'boss_collection', floor: a.toUpperCase(), amount: +b, title: `Boss Collection ${a.toUpperCase()}: ${b}` } : null;
+    case 'kuudra': return { id, kind: 'kuudra_tier', tier: a, title: `Kuudra ${cap(a)}` };
+    case 'sblevel': return { id, kind: 'sblevel', level: +a, title: `SkyBlock Level ${a}` };
+    case 'island': return a === 'dynamic' ? { id, kind: 'island', title: 'Private Island' } : null;
+    case 'req': return { id, kind: 'req', type: a, title: REQ_TITLE[a] || cap(a) };
+    default: return null;
+  }
+}
+
+/** Причина, по которой у вещи нет способа получения: not_in_api | admin | legacy | limited | bingo | furniture | cosmetic | null */
+const MECHANIC_KINDS = new Set(['potion', 'rune', 'shard', 'rabbit', 'pet']);
+export function noSourceReason(c, n) {
+  const lore = (n?.lore || []).join(' ').replace(/§./g, '');
+  // зелья, руны, шарды, кролики и питомцы есть только в NEU, но это обычные механики (варка, Runecrafting, Hunting, Hoppity)
+  if (!c.in.includes('hypixel') && !MECHANIC_KINDS.has(c.kind)) return 'not_in_api';
+  if (c.rarity === 'ADMIN' || /(^|_)(ADMIN|TEST|DEBUG)(_|$)/.test(c.id)) return 'admin';
+  if (/no longer|legacy item|discontinued|This legacy/i.test(lore)) return 'legacy';
+  if (/BINGO/.test(c.id) || c.flags?.origin === 'BINGO') return 'bingo';
+  if (/Obtained (in|during)|Anniversary|Century|Raffle|Year \d+/i.test(lore + ' ' + (c.obtainment?.text || '')) || /CENTURY|EPOCH_CAKE|ANNIVERSARY/.test(c.id)) return 'limited';
+  if (c.flags?.furniture) return 'furniture';
+  if (c.kind === 'cosmetic' || /^PET_SKIN_|_SKIN$|_PERSONALITY$|_BARN_SKIN$/.test(c.id)) return 'cosmetic';
+  return null;
+}
+
 const MINION_UNLOCK = {
   REVENANT_GENERATOR_1: 'slayer:zombie:5', TARANTULA_GENERATOR_1: 'slayer:spider:5', VOIDLING_GENERATOR_1: 'slayer:enderman:4',
   INFERNO_GENERATOR_1: 'slayer:blaze:3', VAMPIRE_GENERATOR_1: 'collection:HEMOVIBE:1',
@@ -70,7 +113,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
   const seenSrc = new Set();
   const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort()]);
-  for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards)]) {
+  for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards), ...loreEventSources(neuItems), ...prestigeSources(cards), ...obtainmentSources(cards)]) {
     if (!fishingOk(s)) { skipped.fishing++; continue; }
     const sk = sameKey(s);
     if (seenSrc.has(sk)) { skipped.duplicate++; continue; }
@@ -85,14 +128,18 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     sources.push(s);
     cards.get(out).sources.push(s.id);
   }
+  // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра
+  for (const c of cards.values()) if (!c.sources.length) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) c.noSource = r; }
 
   // 3. Рёбра из источников и полей карточек
   const edges = [];
   const E = (from, to, type, extra) => edges.push({ from, to, type, ...extra });
   for (const s of sources) {
     const to = `item:${s.output}`;
-    if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'anvil') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
-    else if (s.kind === 'npc_shop' || s.kind === 'trade') E(`npc:${s.by}`, to, 'sells', { via: s.id, coins: s.coins || 0, cost: s.inputs });
+    // мутации растут только в Greenhouse — он открывается на Garden 7
+    if (s.kind === 'mutation') E('garden:7', to, 'unlocks', { via: s.id, text: 'Greenhouse' });
+    if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'anvil' || s.kind === 'prestige' || s.kind === 'mutation') for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
+    else if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) E(`npc:${s.by}`, to, 'sells', { via: s.id, coins: s.coins || 0, cost: s.inputs });
     else if (s.kind === 'drop') E(`mob:${s.by}`, to, 'drops', { via: s.id, chance: s.chance });
     else if (s.kind === 'kat') E(`item:${s.inputs[0]?.id}`, to, 'upgrades_to', { via: s.id });
     else if (s.kind === 'found') E(`island:${s.where}`, to, 'gathers', { via: s.id, zone: s.zone, req: s.req, ...(s.stage ? { stage: s.stage } : {}) });
@@ -150,6 +197,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const e of edges) for (const id of [e.from, e.to]) {
     if (!id || id.startsWith('item:') || nodes.has(id)) continue;
     const kind = id.split(':')[0];
+    const known = knownNode(id);
+    if (known) { nodes.set(id, known); continue; }
     nodes.set(id, { id, kind, title: id.split(':').slice(1).join(' '), stub: true });
     stubs.add(id);
   }
