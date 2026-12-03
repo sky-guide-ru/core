@@ -1,0 +1,74 @@
+// Карточка вещи: склейка Hypixel + NEU в одну запись. По каждому полю запоминаем, откуда оно (card.from).
+import { fromHypixel } from './sources/hypixel.js';
+import { fromNeu } from './sources/neu.js';
+
+const SLOT = {
+  HELMET: 'helmet', CHESTPLATE: 'chest', LEGGINGS: 'legs', BOOTS: 'boots', NECKLACE: 'necklace', CLOAK: 'cloak', BELT: 'belt',
+  GLOVES: 'gloves', BRACELET: 'gloves', ACCESSORY: 'accessory', HATCESSORY: 'helmet', PET: 'pet',
+  SWORD: 'weapon', LONGSWORD: 'weapon', BOW: 'weapon', WAND: 'weapon', GAUNTLET: 'weapon', FISHING_WEAPON: 'weapon',
+  PICKAXE: 'tool', DRILL: 'tool', AXE: 'tool', HOE: 'tool', FARMING_TOOL: 'tool', SHOVEL: 'tool', SHEARS: 'tool', FISHING_ROD: 'tool',
+  SPADE: 'tool', CHISEL: 'tool', VACUUM: 'tool', LASSO: 'tool', FISHING_NET: 'tool', WATERING_CAN: 'tool',
+};
+const KIND = {
+  helmet: 'armor', chest: 'armor', legs: 'armor', boots: 'armor', necklace: 'equipment', cloak: 'equipment', belt: 'equipment',
+  gloves: 'equipment', accessory: 'accessory', pet: 'pet', weapon: 'weapon', tool: 'tool',
+};
+
+/** Вид вещи по категории/типу и id */
+export function kindOf(id, category) {
+  const cat = String(category || '').toUpperCase().replace(/^DUNGEON\s+/, '').replace(/\s+/g, '_');
+  const slot = SLOT[cat] || null;
+  let kind = slot ? KIND[slot] : null;
+  if (!kind) {
+    if (/^[A-Z0-9_]+;\d+$/.test(id) && /^ATTRIBUTE_SHARD_/.test(id)) kind = 'shard';
+    else if (/^[A-Z0-9_]+;\d+$/.test(id) && cat === 'PET') kind = 'pet';
+    else if (/^[A-Z0-9_]+;\d+$/.test(id)) kind = 'enchant_book';
+    else if (cat === 'REFORGE_STONE') kind = 'reforge_stone';
+    else if (cat === 'COSMETIC' || /^(PARTY_HAT|BALLOON_HAT|DYE_)/.test(id)) kind = 'cosmetic';
+    else if (/_GENERATOR_\d+$/.test(id)) kind = 'minion';
+    else if (cat === 'PET_ITEM') kind = 'pet_item';
+    else if (cat) kind = cat.toLowerCase();
+    else kind = 'material';
+  }
+  return { slot, kind };
+}
+
+/**
+ * @param {string} id
+ * @param {object|null} h  запись Hypixel items
+ * @param {object|null} n  предмет NEU (parseItem)
+ */
+export function makeCard(id, h, n) {
+  const H = h ? fromHypixel(h) : {}, N = n ? fromNeu(n) : {};
+  const card = { id }, from = {};
+  const pick = (k, ...order) => {
+    for (const [src, obj, key = k] of order) {
+      const v = obj[key];
+      if (v !== undefined && v !== null && !(typeof v === 'object' && !Object.keys(v).length)) { card[k] = v; from[k] = src; return; }
+    }
+  };
+  pick('name', ['hypixel', H], ['neu', N]);
+  pick('rarity', ['hypixel', H], ['neu', N]);
+  pick('category', ['hypixel', H], ['neu', N, 'type']);
+  pick('stats', ['hypixel', H], ['neu', N]);
+  for (const k of ['tieredStats', 'requires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',
+    'itemSpecific', 'obtainment', 'riftObtainment', 'museum', 'gameStage', 'flags', 'npcSell', 'motesSell', 'material']) pick(k, ['hypixel', H]);
+  for (const k of ['abilities', 'setBonus', 'wiki', 'craftReqText', 'slayerReq']) pick(k, ['neu', N]);
+  Object.assign(card, kindOf(id, card.category));
+  card.in = [h && 'hypixel', n && 'neu'].filter(Boolean);
+  card.from = from;
+  card.sources = [];
+  return card;
+}
+
+/** Набор брони по id: X_HELMET, X_CHESTPLATE, X_LEGGINGS, X_BOOTS → «X» (если частей ≥ 2) */
+export function armorSets(cards) {
+  const parts = new Map();
+  for (const c of cards.values()) {
+    const m = /^(.+)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/.exec(c.id);
+    if (!m || c.kind !== 'armor') continue;
+    if (!parts.has(m[1])) parts.set(m[1], []);
+    parts.get(m[1]).push(c.id);
+  }
+  return new Map([...parts].filter(([, v]) => v.length >= 2));
+}

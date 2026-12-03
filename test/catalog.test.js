@@ -1,0 +1,136 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCatalog, priceCard, createResolver } from '../src/catalog/index.js';
+import { reqOf, obtainmentOf } from '../src/catalog/sources/hypixel.js';
+
+// Мини-выборка в форме настоящих данных: Hypixel items/collections/skills, NEU (как src/neu.js parseItem), SkyHanni
+const hypixel = {
+  lastUpdated: 1,
+  items: [
+    { id: 'HARDENED_DIAMOND_CHESTPLATE', name: 'Hardened Diamond Chestplate', tier: 'RARE', category: 'CHESTPLATE', stats: { DEFENSE: 120 }, npc_sell_price: 5120,
+      upgrade_costs: [[{ type: 'ESSENCE', essence_type: 'DIAMOND', amount: 5 }]], museum_data: { game_stage: 'INTERMEDIATE', category: 'COMBAT', donation_xp: 3 } },
+    { id: 'HYPERION', name: 'Hyperion', tier: 'LEGENDARY', category: 'SWORD', stats: { DAMAGE: 260, INTELLIGENCE: 350 }, requirements: [{ type: 'DUNGEON_TIER', dungeon_type: 'CATACOMBS', tier: 7 }],
+      gemstone_slots: [{ slot_type: 'SAPPHIRE', costs: [{ type: 'COINS', coins: 250000 }, { type: 'ITEM', item_id: 'FLAWLESS_SAPPHIRE_GEM', amount: 4 }] }], dungeon_item: true },
+    { id: 'ENCHANTED_DIAMOND', name: 'Enchanted Diamond', tier: 'UNCOMMON', npc_sell_price: 1280 },
+    { id: 'SOUL_THING', name: 'Soul Thing', tier: 'EPIC', soulbound: 'SOLO', obtainment: 'Purchased from {npc:anita} in {zone:garden}.', SHINY_NEW_FIELD: true },
+  ],
+  collections: { collections: { MINING: { items: { DIAMOND: { name: 'Diamond', tiers: [{ tier: 7, amountRequired: 10000, unlocks: ['Hardened Diamond Chestplate Recipe', '+4 SkyBlock XP'] }] } } } } },
+  skills: { skills: { COMBAT: { levels: [{ level: 15, totalExpRequired: 67425, unlocks: ['Luxurious Spool Power Stone', '+30,000 Coins'] }] } } },
+};
+const neuItem = (id, name, extra = {}) => [id, { id, name, lore: [], recipes: [], info: [], ...extra }];
+const neu = {
+  items: new Map([
+    neuItem('HARDENED_DIAMOND_CHESTPLATE', 'Hardened Diamond Chestplate', { rarity: 'RARE', type: 'CHESTPLATE', recipe: { A1: 'ENCHANTED_DIAMOND:8' }, lore: ['§7Defense: §a+120', '§6Full Set Bonus: Tough (4/4)'] }),
+    neuItem('HARDENED_DIAMOND_HELMET', 'Hardened Diamond Helmet', { rarity: 'RARE', type: 'HELMET' }),
+    neuItem('ENCHANTED_DIAMOND', 'Enchanted Diamond', { rarity: 'UNCOMMON', lore: ['§9§lUNCOMMON'] }),
+    neuItem('LUXURIOUS_SPOOL', 'Luxurious Spool'),
+    neuItem('SHARK_FIN', 'Shark Fin', { rarity: 'RARE' }),
+    neuItem('BLOBFISH_BRONZE', 'Blobfish BRONZE', { rarity: 'COMMON' }),
+    neuItem('LURE;1', 'Lure I'),
+    neuItem('OLD_JUNK', 'Old Junk', { lore: ['it rarely appears!'], type: 'it rarely appears!' }),
+    neuItem('BLUE_SHARK_SC', 'Blue Shark', { recipes: [{ type: 'drops', name: '§bBlue Shark', level: 52, drops: [{ id: 'SHARK_FIN:2', chance: '100%' }] }] }),
+    neuItem('ANITA_NPC', 'Anita', { island: 'garden', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'HYPERION', cost: ['SKYBLOCK_COIN:1000000'] }] }),
+  ]),
+  constants: { islands: { area_names: { garden: 'The Garden', hub: 'Hub' }, teleporters: [{ from: 'hub', to: 'garden' }] }, leveling: { slayer_xp: { zombie: [5, 15] }, catacombs: [50, 75] } },
+};
+const skyhanni = {
+  constants: {
+    FishingProfitItems: { categories: { Water: ['SHARK_FIN', 'LURE', 'NOPE_ITEM'], 'Trophy Fish': ['BLOBFISH_BRONZE'] } },
+    TrophyFish: { trophy_fish: { blobfish: { displayName: '§fBlobfish', description: '§7Caught everywhere.', rate: 25, fillet: { bronze: 4 } } } },
+    SeaCreatures: { SHARK: { sea_creatures: { 'Blue Shark': { fishing_experience: 650, rarity: 'RARE' } } }, PARK: { sea_creatures: { 'Night Squid': { rarity: 'COMMON' } } } },
+    Unused: {},
+  },
+  islandGraphs: { HUB: { 0: { Position: '1:2:3', Name: 'Bank', Tags: ['npc'], Neighbours: {} }, 1: { Position: '4:5:6', Neighbours: {} } } },
+};
+const cat = buildCatalog({ hypixel, neu, skyhanni, now: Date.UTC(2026, 11, 3) });
+
+test('карточка склеивает Hypixel и NEU и помнит источник поля', () => {
+  const c = cat.items.HARDENED_DIAMOND_CHESTPLATE;
+  assert.equal(c.rarity, 'RARE');
+  assert.deepEqual(c.stats, { defense: 120 });
+  assert.equal(c.from.stats, 'hypixel');
+  assert.equal(c.gameStage, 'INTERMEDIATE');
+  assert.equal(c.slot, 'chest');
+  assert.equal(c.kind, 'armor');
+  assert.equal(c.setBonus, 'Tough');
+  assert.deepEqual(c.in, ['hypixel', 'neu']);
+  assert.equal(cat.items.OLD_JUNK.category, undefined, 'обрывок описания не становится типом');
+});
+
+test('мобы и NPC — узлы, а не вещи', () => {
+  assert.equal(cat.items.BLUE_SHARK_SC, undefined);
+  assert.equal(cat.items.ANITA_NPC, undefined);
+  assert.equal(cat.nodes['npc:ANITA_NPC'].island, 'garden');
+  const shark = cat.nodes['mob:BLUE_SHARK_SC'];
+  assert.equal(shark.kind, 'sea_creature');
+  assert.deepEqual(shark.fishing.areas, ['SHARK']);
+  assert.equal(cat.nodes['mob:SH_NIGHT_SQUID'].kind, 'sea_creature', 'морской моб без дропа в NEU всё равно попадает в граф');
+});
+
+test('источники: крафт, дроп, NPC, улов рыбалки; рёбра графа', () => {
+  const s = cat.items.HARDENED_DIAMOND_CHESTPLATE.sources;
+  assert.deepEqual(s, ['craft:HARDENED_DIAMOND_CHESTPLATE']);
+  assert.ok(cat.items.SHARK_FIN.sources.includes('drop:SHARK_FIN'));
+  assert.ok(cat.items.SHARK_FIN.sources.includes('fishing:SHARK_FIN'));
+  assert.deepEqual(cat.items.BLOBFISH_BRONZE.sources, ['fishing:BLOBFISH_BRONZE'], 'Trophy Fish из двух файлов — один источник');
+  assert.equal(cat.sources['fishing:BLOBFISH_BRONZE'].condition, 'Caught everywhere.');
+  assert.ok(cat.items['LURE;1'].sources.includes('fishing:LURE;1'), 'LURE из SkyHanni → книга LURE;1');
+  const has = (from, to, type) => cat.edges.some(e => e.from === from && e.to === to && e.type === type);
+  assert.ok(has('item:ENCHANTED_DIAMOND', 'item:HARDENED_DIAMOND_CHESTPLATE', 'ingredient_of'));
+  assert.ok(has('collection:DIAMOND:7', 'item:HARDENED_DIAMOND_CHESTPLATE', 'unlocks'));
+  assert.ok(has('skill:combat:15', 'item:LUXURIOUS_SPOOL', 'unlocks'));
+  assert.ok(has('floor:F7', 'item:HYPERION', 'requires'));
+  assert.ok(has('mob:BLUE_SHARK_SC', 'item:SHARK_FIN', 'drops'));
+  assert.ok(has('npc:ANITA_NPC', 'item:HYPERION', 'sells'));
+  assert.ok(has('item:HARDENED_DIAMOND_CHESTPLATE', 'set:HARDENED_DIAMOND', 'part_of'));
+  assert.ok(has('island:hub', 'island:garden', 'travel'));
+  assert.ok(cat.nodes['poi:HUB:0'] && !cat.nodes['poi:HUB:1'], 'в справочник идут только именованные точки');
+});
+
+test('Ironman и «не продавать»', () => {
+  assert.equal(cat.items.HARDENED_DIAMOND_CHESTPLATE.ironman, true);
+  assert.equal(cat.items.SOUL_THING.ironman, false);
+  assert.equal(cat.items.SOUL_THING.noSell, 'soulbound');
+});
+
+test('отчёт о покрытии', () => {
+  const r = cat.report;
+  assert.equal(r.totals.items, Object.keys(cat.items).length);
+  assert.equal(r.fields.stats.from.hypixel, 2);
+  assert.equal(r.newHypixelKeys.SHINY_NEW_FIELD, 1);
+  assert.deepEqual(r.skyhanniUnused, ['Unused']);
+  assert.deepEqual(r.unresolved.list.map(x => x.raw), ['NOPE_ITEM']);
+  assert.ok(r.noSource.sample.some(x => x.id === 'SOUL_THING') === false, 'вещь с текстом «откуда» от Hypixel не в списке «без источника»');
+  const next = buildCatalog({ hypixel: { ...hypixel, items: hypixel.items.slice(1) }, neu, skyhanni, prev: cat });
+  assert.equal(next.report.diff.removedCount, 0, 'вещь NEU остаётся, даже если пропала у Hypixel');
+  assert.ok(next.report.diff.changed.some(c => c.id === 'HARDENED_DIAMOND_CHESTPLATE'));
+});
+
+test('требования Hypixel превращаются в узлы графа', () => {
+  assert.equal(reqOf({ type: 'SKILL', skill: 'COMBAT', level: 15 }).node, 'skill:combat:15');
+  assert.equal(reqOf({ type: 'SLAYER', slayer_boss_type: 'zombie', level: 4 }).node, 'slayer:zombie:4');
+  assert.equal(reqOf({ type: 'COLLECTION', collection: 'DIAMOND', tier: 7 }).node, 'collection:DIAMOND:7');
+  assert.equal(reqOf({ type: 'ANY_OF', requirements: [{ type: 'HEART_OF_THE_MOUNTAIN', tier: 5 }] }).any[0].node, 'hotm:5');
+  assert.deepEqual(obtainmentOf('Purchased from {npc:anita} in {zone:garden}.').refs, [{ kind: 'npc', id: 'anita' }, { kind: 'zone', id: 'garden' }]);
+});
+
+test('таблица id: книги, шарды, варианты', () => {
+  const r = createResolver(new Set(['LURE;1', 'RAW_FISH-1', 'X']));
+  assert.equal(r('LURE'), 'LURE;1');
+  assert.equal(r('RAW_FISH-1'), 'RAW_FISH-1');
+  assert.equal(r('X;3'), 'X');
+  assert.equal(r.loose('obfuscatedfish1'), null);
+  assert.equal(createResolver(new Set(['OBFUSCATED_FISH_1_BRONZE'])).loose('obfuscatedfish1_bronze'), 'OBFUSCATED_FISH_1_BRONZE');
+});
+
+test('живые цены: рынок, себестоимость крафта, звёзды и гемы', () => {
+  const P = { ENCHANTED_DIAMOND: 1500, HARDENED_DIAMOND_CHESTPLATE: 20000, ESSENCE_DIAMOND: 100, FLAWLESS_SAPPHIRE_GEM: 50000 };
+  const market = { info: id => (P[id] ? { quote: { market: 'bazaar', buy: P[id], sell: P[id] * 0.9 }, trend: { label: 'ровно' } } : null) };
+  const p = priceCard('HARDENED_DIAMOND_CHESTPLATE', cat, market);
+  assert.equal(p.craft.cost, 12000);
+  assert.equal(p.craft.vsMarket, -8000);
+  assert.deepEqual(p.upgrades.stars, [{ star: 1, cost: 500 }]);
+  assert.equal(priceCard('HYPERION', cat, market).upgrades.gemSlots[0].unlock, 450000);
+  assert.equal(priceCard('HYPERION', cat, market).npcBuy, 1000000);
+  assert.equal(priceCard('NOPE', cat, market), null);
+});

@@ -1,0 +1,99 @@
+// Разбор ответа Hypixel /v2/resources/skyblock/items в поля карточки справочника. Чистые функции.
+// Данные Hypixel берём как есть, только переименовываем ключи в наш стиль и переводим требования в узлы графа.
+
+const lower = s => String(s || '').toLowerCase();
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+export const roman = n => ROMAN[n] || String(n);
+
+/** Ключи Hypixel, которые карточка понимает. Всё остальное отчёт покажет как «новые ключи». */
+export const KNOWN_KEYS = new Set([
+  'id', 'name', 'material', 'item_model', 'skin', 'color', 'durability', 'glowing', 'furniture', 'unstackable', 'description',
+  'category', 'category_display', 'tier', 'stats', 'tiered_stats', 'npc_sell_price', 'motes_sell_price', 'soulbound', 'can_trade', 'can_auction',
+  'museum', 'museum_data', 'requirements', 'catacombs_requirements', 'gemstone_slots', 'upgrade_costs', 'dungeon_item', 'dungeon_item_conversion_cost',
+  'salvages', 'salvage', 'rarity_salvageable', 'salvageable_from_recipe', 'prestige', 'generator', 'generator_tier', 'experience', 'gear_score',
+  'ability_damage_scaling', 'item_specific', 'obtainment', 'rift_obtainment', 'origin', 'can_recombobulate', 'can_have_power_scroll',
+  'can_have_attributes', 'rift_transferrable', 'lose_motes_value_on_transfer', 'force_wipe_recomb', 'has_uuid', 'can_place', 'can_interact',
+  'can_interact_right_click', 'can_interact_entity', 'can_burn_in_furnace', 'can_have_booster', 'components', 'enchantments', 'crystal',
+  'sword_type', 'slayer_weapon', 'private_island', 'actionbar_resource', 'double_tap_to_drop', 'serializable', 'hide_from_api',
+  'hide_from_viewrecipe_command', 'editioned', 'is_upgradeable_without_soulbinding', 'safari_only', 'recipes', 'rarity', 'game_stage',
+]);
+
+/** Требование Hypixel → { node, type, text } (node — id узла графа, к которому ведёт ребро «требует») */
+export function reqOf(r) {
+  if (!r || !r.type) return null;
+  switch (r.type) {
+    case 'SKILL': return { type: 'skill', node: `skill:${lower(r.skill)}:${r.level}`, text: `${cap(r.skill)} ${r.level}` };
+    case 'SLAYER': return { type: 'slayer', node: `slayer:${lower(r.slayer_boss_type)}:${r.level}`, text: `${cap(r.slayer_boss_type)} Slayer ${r.level}` };
+    case 'DUNGEON_TIER': return { type: 'floor', node: `floor:${r.mode === 'MASTER' ? 'M' : 'F'}${r.tier}`, text: `${lower(r.dungeon_type) === 'catacombs' ? 'Catacombs ' : ''}Floor ${roman(r.tier)}` };
+    case 'DUNGEON_SKILL': return { type: 'catacombs', node: `catacombs:${r.level}`, text: `Catacombs ${r.level}` };
+    case 'HEART_OF_THE_MOUNTAIN': return { type: 'hotm', node: `hotm:${r.tier}`, text: `HOTM ${r.tier}` };
+    case 'GARDEN_LEVEL': return { type: 'garden', node: `garden:${r.level}`, text: `Garden ${r.level}` };
+    case 'COLLECTION': return { type: 'collection', node: `collection:${r.collection}:${r.tier}`, text: `${cap(r.collection)} ${roman(r.tier)}` };
+    case 'CRIMSON_ISLE_REPUTATION': return { type: 'reputation', node: `reputation:${lower(r.faction)}:${r.reputation}`, text: `${cap(r.faction)} ${r.reputation}` };
+    case 'KUUDRA_COMPLETION': return { type: 'kuudra', node: `kuudra:${lower(r.kuudra_tier)}`, text: `Kuudra ${cap(r.kuudra_tier)}` };
+    case 'TROPHY_FISHING': return { type: 'trophy', node: `trophy:${lower(r.reward || r.trophy_type || 'any')}`, text: `Trophy Fishing ${cap(r.reward || r.trophy_type || '')}`.trim() };
+    case 'TARGET_PRACTICE': return { type: 'target_practice', node: `target_practice:${lower(r.mode)}`, text: `Target Practice ${cap(r.mode)}` };
+    case 'DUNGEON_BOSS_COLLECTION': return { type: 'boss_collection', node: `boss_collection:${lower(r.boss || r.collection || '')}:${r.tier || r.level || 0}`, text: 'Boss Collection' };
+    case 'ANY_OF': case 'ONE_OF': return { type: 'any_of', any: (r.requirements || []).map(reqOf).filter(Boolean), text: 'One of' };
+    default: return { type: lower(r.type), node: `req:${lower(r.type)}`, raw: r, text: cap(r.type) };
+  }
+}
+const cap = s => lower(s).split('_').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+
+const TOKEN = /\{(\w+):([^}|]+)(?:\|[^}]*)?\}/g;
+/** «Purchased from {npc:anita} in {zone:garden}.» → { text, refs:[{kind,id}] } */
+export function obtainmentOf(s) {
+  if (!s) return null;
+  const refs = [];
+  for (const m of String(s).matchAll(TOKEN)) refs.push({ kind: m[1], id: m[2] });
+  const text = String(s).replace(TOKEN, (_, k, v) => cap(v)).replace(/%%[a-z_]+%%/g, '').trim();
+  return { text, refs };
+}
+
+const costOf = c => c.type === 'ESSENCE' ? { essence: c.essence_type, amount: c.amount }
+  : c.type === 'COINS' ? { coins: c.coins } : c.type === 'ITEM' ? { item: c.item_id, amount: c.amount || 1 } : { raw: c };
+
+/** Поля карточки из записи Hypixel. Возвращает только то, что заполнено. */
+export function fromHypixel(h) {
+  const c = {};
+  const put = (k, v) => { if (v !== undefined && v !== null && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) c[k] = v; };
+  put('name', h.name);
+  put('rarity', h.tier);
+  put('category', h.category);
+  put('material', h.material);
+  if (h.stats) put('stats', Object.fromEntries(Object.entries(h.stats).map(([k, v]) => [lower(k), v])));
+  if (h.tiered_stats) put('tieredStats', Object.fromEntries(Object.entries(h.tiered_stats).map(([k, v]) => [lower(k), v])));
+  const reqs = (h.requirements || []).map(reqOf).filter(Boolean);
+  const cata = (h.catacombs_requirements || []).map(reqOf).filter(Boolean);
+  put('requires', [...reqs, ...cata.filter(x => !reqs.some(r => r.node === x.node))]);
+  put('gemSlots', (h.gemstone_slots || []).map(s => ({ type: s.slot_type, unlock: (s.costs || []).map(costOf), requires: s.requirements || undefined })));
+  put('stars', (h.upgrade_costs || []).map(step => step.map(costOf)));
+  if (h.dungeon_item) put('dungeon', { item: true, conversion: h.dungeon_item_conversion_cost ? { essence: h.dungeon_item_conversion_cost.essence_type, amount: h.dungeon_item_conversion_cost.amount } : undefined });
+  put('salvage', (h.salvages || (h.salvage ? [h.salvage] : [])).map(s => s.essence_type ? { essence: s.essence_type, amount: s.amount } : { item: s.item_id, amount: s.amount }));
+  if (h.prestige) put('prestige', { to: h.prestige.item_id, costs: (h.prestige.costs || []).map(costOf) });
+  if (h.generator) put('minion', { type: h.generator, tier: h.generator_tier || null });
+  put('skillXp', h.experience ? Object.fromEntries(Object.entries(h.experience).map(([k, v]) => [lower(k), v])) : null);
+  put('gearScore', h.gear_score);
+  put('abilityScaling', h.ability_damage_scaling);
+  put('itemSpecific', h.item_specific);
+  put('obtainment', obtainmentOf(h.obtainment));
+  put('riftObtainment', obtainmentOf(h.rift_obtainment));
+  const md = h.museum_data;
+  if (md) put('museum', { category: md.category, stage: md.game_stage, donationXp: md.donation_xp ?? md.armor_set_donation_xp ?? null, parent: md.parent && Object.keys(md.parent).length ? md.parent : null });
+  else if (h.museum) put('museum', { category: null });
+  put('gameStage', md?.game_stage || h.game_stage);
+  const flags = {};
+  if (h.soulbound) flags.soulbound = h.soulbound;
+  if (h.can_trade === false) flags.noTrade = true;
+  if (h.can_auction === false) flags.noAuction = true;
+  if (h.can_recombobulate) flags.recomb = true;
+  if (h.can_have_power_scroll) flags.powerScroll = true;
+  if (h.can_have_attributes) flags.attributes = true;
+  if (h.unstackable) flags.unstackable = true;
+  if (h.origin) flags.origin = h.origin;
+  if (h.rift_transferrable) flags.riftTransfer = true;
+  put('flags', flags);
+  if (h.npc_sell_price) c.npcSell = h.npc_sell_price;
+  if (h.motes_sell_price) c.motesSell = h.motes_sell_price;
+  return c;
+}
