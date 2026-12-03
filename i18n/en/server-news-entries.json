@@ -504,5 +504,9 @@
  "Предмет в вики: способности и шаги": "Wiki items: abilities and steps",
  "У предмета в [вики](wiki) все статы и способности: кнопка, урон, мана и перезарядка.": "Items in the [wiki](wiki) show every stat and ability: button, damage, mana and cooldown.",
  "«Как получить» расписано шагами: от первого моба до нужного босса или сундука.": "“How to get” is laid out in steps, from the first mob to the right boss or chest.",
- "Звёзды за Essence и слоты Gemstone показаны вместе с ценой улучшения.": "Essence stars and Gemstone slots come with their upgrade cost."
+ "Звёзды за Essence и слоты Gemstone показаны вместе с ценой улучшения.": "Essence stars and Gemstone slots come with their upgrade cost.",
+ "Вики: мобы, NPC и острова": "Wiki: mobs, NPCs and islands",
+ "В [вики](wiki) появились страницы мобов, NPC и островов, связанные между собой.": "The [wiki](wiki) now has linked pages for mobs, NPCs and islands.",
+ "У моба — как его найти или призвать и дроп по шансам, у NPC — магазин наборами.": "Mobs show how to find or summon them and drops by chance; NPCs show their shop in sets.",
+ "Разделы предметов с фильтром по этапу, ветке, редкости и способу получения.": "Item sections filter by stage, branch, rarity and how to get."
 }

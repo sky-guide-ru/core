@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.6
+
+- RU: вики целиком из справочника (`src/wiki/lists.js`, `src/wiki/world.js`). `wikiHome` — число вещей по разделам, мобы/NPC/острова, «Путь по этапам» (вид → ветка → этап, лучшие вещи по редкости). `itemSection` — короткие строки раздела для фильтров на сайте (редкость, тип, этап, ветки, виды источников, два стата; Supreme → Divine). `mobList`/`mobPage` — уровень, остров, вид (моб, мини-босс, босс, Slayer, данж), шаги «как найти» (появление вместо моба, предмет для призыва и откуда он, призыв, случайный вид, Slayer, этаж), варианты, награда, дроп без повторов группами по шансу. `npcList`/`npcPage` — остров, координаты, ближайший warp, магазин наборами (Squire Helmet…Sword → Squire), обмены. `islandList`/`islandPage` — warp'ы, порталы из других островов, Fairy Souls, мобы группами, NPC, главное с мобов острова.
+- EN: the whole wiki from the catalog: `wikiHome` (section counts, world counts, path by stage), `itemSection` (compact rows for site filters), `mobList`/`mobPage` (steps to find or summon, variants, rewards, deduplicated drops grouped by chance), `npcList`/`npcPage` (nearest warp, shop grouped into sets, trades), `islandList`/`islandPage` (warps, portals, Fairy Souls, grouped mobs, NPCs, highlights).
+
 ## 0.4.5
 
 - RU: переводы карточки предмета вики: «Прошлый тир», «Следующий тир», время Forge в секундах и днях.
