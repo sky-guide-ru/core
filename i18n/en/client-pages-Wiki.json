@@ -97,5 +97,8 @@
  "{0} за ступень": "{0} per tier",
  "▴ Скрыть старшие ступени": "▴ Hide higher tiers",
  "▾ Старшие ступени ({0}): {1}": "▾ Higher tiers ({0}): {1}",
- "Улучшения выбранного бура": "Upgrades for this drill"
+ "Улучшения выбранного бура": "Upgrades for this drill",
+ "Soulbound: не продаётся": "Soulbound: can't be sold",
+ "Как улучшить твой экземпляр до максимума": "How to max out your copy",
+ "Описание как в игре": "In-game tooltip"
 }
