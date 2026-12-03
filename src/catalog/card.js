@@ -22,6 +22,8 @@ export function kindOf(id, category) {
   if (!kind) {
     if (/^[A-Z0-9_]+;\d+$/.test(id) && /^ATTRIBUTE_SHARD_/.test(id)) kind = 'shard';
     else if (/^[A-Z0-9_]+;\d+$/.test(id) && cat === 'PET') kind = 'pet';
+    else if (/_RUNE;\d+$/.test(id)) kind = 'rune';                 // руны — не книги чар
+    else if (/^POTION_[A-Z0-9_]+;\d+$/.test(id)) kind = 'potion';  // зелья по уровням — тоже не книги
     else if (/^[A-Z0-9_]+;\d+$/.test(id)) kind = 'enchant_book';
     else if (cat === 'REFORGE_STONE') kind = 'reforge_stone';
     else if (cat === 'COSMETIC' || /^(PARTY_HAT|BALLOON_HAT|DYE_)/.test(id)) kind = 'cosmetic';

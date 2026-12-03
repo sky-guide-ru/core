@@ -6,8 +6,8 @@
 
 ## 0.4.1
 
-- RU: ярлыки не только у снаряжения: вещи из крафта берут ветку и этап у ингредиентов, книги чар — ветку по тому, куда накладываются, и этап по уровню, Trophy Fish — этап по тиру, дроп обычных мобов — по уровню самого слабого моба, Attribute Shards, предметы для питомцев, гемы и камни рефоржа — по виду и редкости. Тир коллекции «X Minion Recipes» открывает миньона I тира. В отчёте — пробелы ярлыков по видам вещей (`labels.byKind`).
-- EN: labels beyond gear: crafted items inherit branch and stage from ingredients, enchant books get branch from what they apply to and stage from level, Trophy Fish by tier, plain mob drops by the weakest mob's level, Attribute Shards, pet items, gemstones and reforge stones by kind and rarity. "X Minion Recipes" collection rewards now unlock the tier I minion. The report shows label gaps per item kind (`labels.byKind`).
+- RU: ярлыки не только у снаряжения: вещи из крафта берут ветку и этап у ингредиентов, книги чар — ветку по тому, куда накладываются, и этап по уровню, Trophy Fish — этап по тиру, дроп обычных мобов — по уровню самого слабого моба, Attribute Shards, предметы для питомцев, гемы и камни рефоржа — по виду и редкости. Руны и зелья больше не считаются книгами чар (виды `rune`, `potion`). Тир коллекции «X Minion Recipes» открывает миньона I тира. В отчёте — пробелы ярлыков по видам вещей (`labels.byKind`).
+- EN: labels beyond gear: crafted items inherit branch and stage from ingredients, enchant books get branch from what they apply to and stage from level, Trophy Fish by tier, plain mob drops by the weakest mob's level, Attribute Shards, pet items, gemstones and reforge stones by kind and rarity. Runes and potions are no longer classified as enchant books (`rune`, `potion` kinds). "X Minion Recipes" collection rewards now unlock the tier I minion. The report shows label gaps per item kind (`labels.byKind`).
 
 ## 0.4.0
 
