@@ -269,5 +269,18 @@
  "Проверь требование": "Check the requirement",
  "У многих камней для применения нужен уровень Mining. Требование написано в описании камня.": "Many stones need a Mining level to apply. The requirement is in the stone's description.",
  "Смотри статы в игре": "Check stats in game",
- "Команда /reforges открывает Reforge Guide со всеми reforges. Правый клик по камню показывает статы на каждой редкости.": "The /reforges command opens the Reforge Guide with every reforge. Right-click a stone to see its stats at every rarity."
+ "Команда /reforges открывает Reforge Guide со всеми reforges. Правый клик по камню показывает статы на каждой редкости.": "The /reforges command opens the Reforge Guide with every reforge. Right-click a stone to see its stats at every rarity.",
+ "Какая культура сейчас выгоднее — в блоке «Заработок Farming» и на странице «Заработок». Во время Jacob's Contest фарми одну из трёх культур конкурса.": "Which crop pays best right now is in the “Farming money making” block and on the “Money making” page. During Jacob's Contest farm one of the three contest crops.",
+ "Возьми инструмент своей культуры": "Get the tool for your crop",
+ "Mk. I продаёт SkyMart за Copper, Mk. II и Mk. III крафтятся за Jacob's Ticket и сжатые культуры. Инструмент растёт в уровне, пока им фармишь.": "SkyMart sells Mk. I for Copper, Mk. II and Mk. III are crafted with Jacob's Tickets and compacted crops. The tool levels up while you farm with it.",
+ "Собери Farming Fortune": "Collect Farming Fortune",
+ "Броня фермера, Equipment, питомец и чары: что уже взято и где добрать — в блоке «Откуда берётся Farming Fortune».": "Farmer armor, Equipment, pet and enchantments: what you already have and where to get more is in the “Where Farming Fortune comes from” block.",
+ "Медали Jacob's Contest меняй у Anita сначала на кап Farming, потом на постоянный Farming Fortune.": "Trade Jacob's Contest medals at Anita first for the Farming cap, then for permanent Farming Fortune.",
+ "Каждый день — Visitors": "Visitors every day",
+ "Телепорт /warp garden. Выполняй просьбы Visitors у Desk: это Copper и опыт Garden. Отказывайся, если просьба дороже награды.": "Teleport with /warp garden. Complete Visitor requests at the Desk: that is Copper and Garden XP. Decline when a request costs more than the reward.",
+ "Compost — в участки": "Compost goes into plots",
+ "Composter делает Compost из органики и топлива. Им платят за новые участки: каждый даёт +3 Farming Fortune.": "The Composter makes Compost from organic matter and fuel. It pays for new plots: each gives +3 Farming Fortune.",
+ "Pests появляются на участках при фарме с Garden 5 и режут Farming Fortune. Засасывай их пылесосом, дроп продаётся.": "Pests appear on plots while you farm from Garden 5 and cut your Farming Fortune. Suck them in with a vacuum, the drops sell.",
+ "Заведи Greenhouse": "Start a Greenhouse",
+ "С Garden 7 выполни просьбу Carpenter и получи Greenhouse Blueprint. Мутации растут, даже когда тебя нет в игре.": "From Garden 7 complete Carpenter's request and get the Greenhouse Blueprint. Mutations grow even when you are not in the game."
 }

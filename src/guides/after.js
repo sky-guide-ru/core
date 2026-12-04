@@ -84,10 +84,18 @@ export const AFTER = {
   farming: {
     goals: [
       'Jacob\'s Contest на золото и выше: медали и уникальные награды.',
-      'Вехи культур (milestones) в Garden и фарм самой выгодной культуры ради денег.',
-      'Visitors Garden каждый день: Copper и редкие дропы.',
+      'Инструменты Mk. III на 50 уровне для всех культур и вехи культур (milestones).',
+      'Фарм самой выгодной культуры ради денег.',
     ],
-    related: ['minions', 'foraging'],
+    related: ['garden', 'minions'],
+  },
+  garden: {
+    goals: [
+      'Visitors каждый день: Copper, уникальные гости и редкие дропы.',
+      'Greenhouse: все клетки, второй и третий Greenhouse, редкие мутации.',
+      'Garden Chips до 20 уровня за Sowdust.',
+    ],
+    related: ['farming', 'foraging'],
   },
   foraging: {
     goals: [
