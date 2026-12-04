@@ -204,6 +204,8 @@ export function nodeStage(id, nodes = {}) {
     case 'reputation': return n < 3000 ? M : L;
     case 'trophy': return { bronze: M, silver: M, gold: L, diamond: X }[p[1]] ?? M;
     case 'island': return ISLAND[p[1]] ?? null;
+    case 'target_practice': return E;   // стрельбище Jax (Hub)
+    case 'req': return { chocolate_factory: M, easter_rabbit: M, melody_hair: M, chapter_tier: M }[p[1]] ?? null;
     case 'collection': {
       // тир коллекции: этап — по тому, сколько штук нужно набрать (считается в solve через часы); тут — грубая граница
       return by(n, [[3, N], [6, E], [9, M], [Infinity, L]]);
@@ -247,6 +249,15 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
     else if (e.type === 'requires' && e.to.startsWith('island:')) islandReq.set(e.to.slice(7), max(islandReq.get(e.to.slice(7)), nodeStage(e.from, nodes)));
     else if (e.type === 'spawns') mobBoss.set(e.to, e.from);
   }
+  // текст рецепта «Requires: Spider Slayer 7» / «Requires Bone III», если ребра unlocks нет (рецепты питомцев, слееров)
+  const tierByTitle = new Map(Object.values(nodes).filter(n => n?.kind === 'collection_tier' && n.title).map(n => [n.title.toLowerCase(), n.id]));
+  const SLAYER_ID = { zombie: 'zombie', spider: 'spider', wolf: 'wolf', enderman: 'enderman', blaze: 'blaze', vampire: 'vampire' };
+  const reqNode = txt => {
+    const t = String(txt || '').replace(/^Requires:?\s*/i, '').trim();
+    const m = /^(\w+) Slayer (?:LVL )?(\d+)$/i.exec(t);
+    if (m && SLAYER_ID[m[1].toLowerCase()]) return `slayer:${SLAYER_ID[m[1].toLowerCase()]}:${m[2]}`;
+    return tierByTitle.get(t.toLowerCase()) || null;
+  };
   const islandStage = isl => (isl ? max(ISLAND[isl] ?? null, islandReq.get(isl) ?? null) : null);
   const itemReqStage = new Map();
   for (const c of cards.values()) {
@@ -296,7 +307,13 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
   // ---- сам расчёт: итеративно (в графе есть циклы), значения только улучшаются
   const val = new Map();   // id → { gate, hours, via, how }
   const get = id => val.get(id);
-  const better = (a, b) => !b || a.gate < b.gate || (a.gate === b.gate && a.hours < b.hours * 0.98);
+  // лучший способ — с самым ранним итоговым этапом (замок + часы), при равенстве — ранний замок, потом меньше часов:
+  // Digested Mosquito с T5 по 1% лучше, чем с T4 по 0,1% за 40 часов
+  const better = (a, b) => {
+    if (!b) return true;
+    const sa = bump(a.gate, a.hours), sb = bump(b.gate, b.hours);
+    return sa < sb || (sa === sb && (a.gate < b.gate || (a.gate === b.gate && a.hours < b.hours * 0.98)));
+  };
   const fromCurrency = (id) => { const c = CURRENCY[id]; return c ? { gate: c.stage, hours: 1 / c.perHour, via: null, how: 'currency' } : null; };
 
   const CRAFTY = new Set(['craft', 'forge', 'brew', 'mutation']);
@@ -315,7 +332,11 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
     let g = null; const why = [];
     // рецепт открывает тир коллекции или уровень скилла: замок только у крафта, не у дропа или магазина
     let ug = null; const uwhy = [];
-    if (CRAFTY.has(s.kind)) for (const u of unlockOf.get(s.output) || []) { const x = unlockStage(u); if (x != null) { ug = max(ug, x); uwhy.push(u); } }
+    if (CRAFTY.has(s.kind)) {
+      const us = unlockOf.get(s.output) || [];
+      const rn = !us.length && s.req ? reqNode(s.req) : null;
+      for (const u of rn ? [rn] : us) { const x = unlockStage(u); if (x != null) { ug = max(ug, x); uwhy.push(u); } }
+    }
     if (s.by && nodes[`npc:${s.by}`]?.island) { const x = islandStage(nodes[`npc:${s.by}`].island); if (x != null) { g = max(g, x); } }
     if (s.where && String(s.where).startsWith('event:')) g = max(g, EVENT[s.where.slice(6)] ?? E);
     const cg = coinGate(s.coins || 0); if (cg != null) { g = max(g, cg); why.push(`${Math.round(s.coins / 1e6)}M coins`); }
@@ -360,7 +381,16 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
       case 'drop': {
         const mi = mobInfo(`mob:${s.by}`);
         if (mi.st == null) return null;
-        const p = s.chance > 0 && s.chance <= 1 ? s.chance : 1;
+        let p = s.chance > 0 && s.chance <= 1 ? s.chance : 1;
+        // «3% per Summoning Eye» (драконы: в среднем 2 глаза свои), «0.0054% per Hit» (Bal: ~200 ударов за бой)
+        const pm = /([\d.]+)%\s*per\s*(Summoning Eye|Hit)/i.exec(s.chanceText || '');
+        if (pm) { const x = +pm[1] / 100; p = Math.min(1, /eye/i.test(pm[2]) ? x * 2 : 1 - (1 - x) ** 200); }
+        else if (!(s.chance > 0)) {
+          // шанс только текстом (вики): «0-0.08%*» — середина диапазона, «1/500» — дробь, «12%» — как есть
+          const t = String(s.chanceText || ''), r = /([\d.]+)\s*[-–]\s*([\d.]+)\s*%/.exec(t), q = /([\d.]+)\s*%/.exec(t), f = /1\s*\/\s*([\d,]+)/.exec(t);
+          if (r) p = Math.max(1e-5, (+r[1] + +r[2]) / 200); else if (q) p = Math.max(1e-5, +q[1] / 100); else if (f) p = 1 / +f[1].replace(/,/g, '');
+          p = Math.min(1, p);
+        }
         return { gate: max(g, mi.st), hours: (mi.h / p) * per * (p < 0.05 ? RARE_SPEEDUP : 1), how: 'drop', commodity: p >= 0.05, why: [mi.why, p < 1 ? `шанс ${+(p * 100).toPrecision(2)}%` : ''].filter(Boolean) };
       }
       case 'hunt': {

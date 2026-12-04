@@ -91,3 +91,20 @@ test('престиж Kuudra: Essence за улучшение входит в ч�
   assert.equal(g('HOT').hours, 10, '3000 Crimson Essence по 300 в час');
   assert.equal(g('HOT').gate, 2);
 });
+
+test('шанс текстом и требование рецепта текстом тоже считаются', () => {
+  const nodes = {
+    'mob:OLD_ENDER_DRAGON_BOSS': { kind: 'mob', name: 'Old Dragon', level: 358 },
+    'collection:BONE:3': { id: 'collection:BONE:3', kind: 'collection_tier', item: 'BONE', amount: 500, tier: 3, title: 'Bone III' },
+    'mob:SPIDER': { kind: 'mob', name: 'Spider', level: 2, island: 'hub' },
+  };
+  const g = solve([card('PET_X', { kind: 'pet' }), card('BONE', { npcSell: 1 }), card('SKELLY', { kind: 'pet' }), card('MOSQ', { kind: 'pet' })], {
+    'drop:PET_X': { id: 'drop:PET_X', kind: 'drop', output: 'PET_X', by: 'OLD_ENDER_DRAGON_BOSS', chance: null, chanceText: '.05% per Summoning Eye' },
+    'npc_shop:BONE': { id: 'npc_shop:BONE', kind: 'npc_shop', output: 'BONE', coins: 1 },
+    'craft:SKELLY': { id: 'craft:SKELLY', kind: 'craft', output: 'SKELLY', req: 'Requires Bone III', inputs: [{ id: 'BONE', count: 256 }] },
+    'craft:MOSQ': { id: 'craft:MOSQ', kind: 'craft', output: 'MOSQ', req: 'Requires: Spider Slayer 7', inputs: [{ id: 'BONE', count: 1 }] },
+  }, { nodes });
+  assert.ok(g('PET_X').hours > 50, '0,05% за глаз — не «каждый бой»');
+  assert.ok(g('SKELLY').why.includes('collection:BONE:3'));
+  assert.equal(g('MOSQ').st, 'late', 'Spider Slayer 7 из текста рецепта');
+});
