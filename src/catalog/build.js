@@ -13,6 +13,7 @@ import { timeNodes } from './nodes/time.js';
 import { coverage } from './coverage.js';
 import { applyLabels, EVENT_STAGE } from './labels.js';
 import { researchReasons } from './research.js';
+import { factsFor } from './stage.js';
 
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
@@ -158,6 +159,17 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     s.id = n > 1 ? `${base}#${n}` : base;
     sources.push(s);
     cards.get(out).sources.push(s.id);
+  }
+  // Способ, которого нет в таблицах данных, но он сверен с вики (data/stage-facts.json): вики покажет его текстом «где взять»,
+  // а факт «вне игры» (legacy, разовое событие) — причиной
+  const factOf = factsFor();
+  for (const c of cards.values()) {
+    if (c.sources.length) continue;
+    const f = factOf(c.id);
+    if (f?.none) { c.noSource = f.none; continue; }
+    if (!f?.how || (f.stage == null && !f.agree)) continue;
+    const s = { kind: 'obtainment', output: c.id, count: 1, from: 'facts', text: f.how, id: `obtainment:${c.id}` };
+    sources.push(s); c.sources.push(s.id);
   }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра
   for (const c of cards.values()) if (!c.sources.length) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) c.noSource = r; }

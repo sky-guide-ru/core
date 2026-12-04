@@ -245,6 +245,8 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL, sources = null
       const sk = [...branch].filter(b => SKILL_ROLE[b]);
       if (c.kind !== 'weapon' && sk.length === 1 && ![...branch].some(b => b === 'combat' || b === 'dungeons' || b === 'slayer')
         && !(+st.strength || +st.critical_damage || +st.intelligence || +st.ferocity)) { role.delete('tank'); role.add(SKILL_ROLE[sk[0]]); }
+      // без боевых и скилловых статов (Rift Time, Speed, Fear, жетоны Carnival, Feather Falling) — вещь для своего дела, utility
+      if (!role.size && (c.kind === 'armor' || c.kind === 'equipment')) role.add('utility');
     }
     if (!branch.size && (c.kind === 'armor' || c.kind === 'weapon' || c.kind === 'equipment')) {
       // боевое снаряжение без других подсказок; инструменты ролей miner/farmer/… дают свою ветку
@@ -365,12 +367,13 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL, sources = null
       const st = PATH_STAGES[r.stage];
       L.stage = { from: st, to: null };
       L.prov.stage = r.how === 'fact' ? 'fact' : r.how === 'text' ? 'text' : r.how === 'requires' ? 'requires' : 'path';
-      L.conf = r.how === 'fact' ? (r.check ? 0.5 : 0.9) : r.how === 'text' ? 0.55 : r.how === 'requires' ? 0.6 : 0.8;
+      // текст «где взять» разбирают выверенные шаблоны (PATTERNS в stage.js, сверены с вики 04.12) — этап надёжный, но без цифр
+      L.conf = r.how === 'fact' ? (r.check ? 0.5 : 0.9) : r.how === 'text' ? 0.65 : r.how === 'requires' ? 0.6 : 0.8;
       L.path = { how: r.how, via: r.via, gate: PATH_STAGES[r.gate], hours: Math.round(r.hours * 10) / 10, why: r.why };
       L.why = (L.why || []).filter(w => w !== 'stage:conflict' && w !== 'stage:check');
       if (r.check) L.why.push('stage:check');   // факт-оценка: вики не даёт точного порога — проверить вручную
       const hy = c.gameStage && GAME_STAGE[c.gameStage];
-      if (hy && Math.abs(S(hy) - r.stage) >= 2) { L.why.push('stage:conflict'); L.conf = Math.min(L.conf, 0.5); }
+      if (hy && Math.abs(S(hy) - r.stage) >= 2 && !r.agree) { L.why.push('stage:conflict'); L.conf = Math.min(L.conf, 0.5); }
       if (!L.why.length) delete L.why;
     }
   }
@@ -461,7 +464,7 @@ export function labelsReport(cards, manualApplied = 0) {
       todo: todo.length,
       byKind: count(todo, c => c.kind),
       missing: { stage: gear.filter(c => !c.labels.stage).length, branch: gear.filter(c => !c.labels.branch.length).length, role: gear.filter(c => c.kind !== 'pet' && c.kind !== 'accessory' && !c.labels.role.length).length },
-      sample: todo.slice(0, 200).map(c => ({ id: c.id, name: String(c.name || c.id).replace(/§./g, '').replace(/%%\w+%%/g, ''), kind: c.kind, lack: [...['stage', 'branch', 'role'].filter(k => !has[k](c)), ...(c.labels.prov.stage === 'rarity' || c.labels.why?.includes('stage:check') ? ['stage?'] : []), ...(c.labels.why?.includes('stage:conflict') ? ['conflict'] : [])] })),
+      sample: todo.slice(0, 200).map(c => ({ id: c.id, name: String(c.name || c.id).replace(/§./g, '').replace(/%%\w+%%/g, ''), kind: c.kind, lack: [...['stage', 'branch', 'role'].filter(k => !has[k](c) && !(k === 'role' && (c.kind === 'pet' || c.kind === 'accessory'))), ...(c.labels.prov.stage === 'rarity' || c.labels.why?.includes('stage:check') ? ['stage?'] : []), ...(c.labels.why?.includes('stage:conflict') ? ['conflict'] : [])] })),
     },
   };
 }

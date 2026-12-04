@@ -459,26 +459,22 @@
  "GRANDMA_WOLF;1": {
   "stage": "early",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 5",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 5"
  },
  "GRANDMA_WOLF;2": {
   "stage": "mid",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 10",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 10"
  },
  "GRANDMA_WOLF;3": {
-  "stage": "late",
+  "stage": "mid",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 15",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 15"
  },
  "GRANDMA_WOLF;4": {
-  "stage": "endgame",
+  "stage": "late",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 20",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 20"
  },
  "KUUDRA;0": {
   "stage": "mid",
@@ -522,51 +518,67 @@
  },
  "FROST_WISP;2": {
   "stage": "mid",
-  "hours": 5,
-  "how": "Wisp Upgrade Stone (Rare) из дропа Inferno Demonlord",
-  "check": true
+  "hours": 0,
+  "inputs": [
+   {
+    "id": "DROPLET_WISP;1"
+   },
+   {
+    "id": "UPGRADE_STONE_FROST"
+   }
+  ],
+  "how": "Droplet Wisp + Wisp Upgrade Stone (Rare)"
  },
  "GLACIAL_WISP;3": {
-  "stage": "late",
-  "hours": 10,
-  "how": "Wisp Upgrade Stone (Epic) из дропа Inferno Demonlord",
-  "check": true
+  "stage": "mid",
+  "hours": 0,
+  "inputs": [
+   {
+    "id": "FROST_WISP;2"
+   },
+   {
+    "id": "UPGRADE_STONE_GLACIAL"
+   }
+  ],
+  "how": "Frost Wisp + Wisp Upgrade Stone (Epic)"
  },
  "SUBZERO_WISP;4": {
-  "stage": "late",
-  "hours": 25,
-  "how": "Wisp Upgrade Stone (Legendary) из дропа Inferno Demonlord",
-  "check": true
+  "stage": "mid",
+  "hours": 0,
+  "inputs": [
+   {
+    "id": "GLACIAL_WISP;3"
+   },
+   {
+    "id": "UPGRADE_STONE_SUBZERO"
+   }
+  ],
+  "how": "Glacial Wisp + Wisp Upgrade Stone (Legendary)"
  },
  "EAGLE;0": {
   "stage": "early",
   "hours": 5,
-  "how": "Safari Essence Shop",
-  "check": true
+  "how": "Safari Essence Shop: 500 Safari Essence всего"
  },
  "EAGLE;1": {
   "stage": "early",
-  "hours": 10,
-  "how": "Safari Essence Shop",
-  "check": true
+  "hours": 15,
+  "how": "Safari Essence Shop: 1 500 Safari Essence всего"
  },
  "EAGLE;2": {
   "stage": "early",
-  "hours": 20,
-  "how": "Safari Essence Shop",
-  "check": true
+  "hours": 30,
+  "how": "Safari Essence Shop: 3 000 Safari Essence всего"
  },
  "EAGLE;3": {
-  "stage": "mid",
-  "hours": 30,
-  "how": "Safari Essence Shop",
-  "check": true
+  "stage": "early",
+  "hours": 50,
+  "how": "Safari Essence Shop: 5 000 Safari Essence всего"
  },
  "EAGLE;4": {
-  "stage": "mid",
-  "hours": 50,
-  "how": "Safari Essence Shop",
-  "check": true
+  "stage": "early",
+  "hours": 75,
+  "how": "Safari Essence Shop: 7 500 Safari Essence всего"
  },
  "/^CAMPFIRE_TALISMAN_(\\d+)$/": {
   "byNum": [
@@ -632,17 +644,20 @@
  "/^WEDDING_RING_(\\d)$/": {
   "byNum": [
    [
-    3,
-    "novice"
+    2,
+    "early"
+   ],
+   [
+    5,
+    "mid"
    ],
    [
     null,
-    "early"
+    "late"
    ]
   ],
   "hours": 0.5,
-  "how": "задание Romero and Juliette (The Park)",
-  "check": true
+  "how": "квест Romero and Juliette (The Park): шаг 4 на Crimson Isle, шаг 7 — 1 291 Intelligence, шаг 8 — Emerald Blade"
  },
  "ANCESTRAL_SPADE": {
   "stage": "mid",
@@ -667,8 +682,7 @@
  "VAMPIRE_MASK": {
   "stage": "mid",
   "hours": 2,
-  "how": "Spooky Festival: Party Chests при перке Foxy",
-  "check": true
+  "how": "Spooky Festival: Party Chests при перке Foxy «A Time for Giving»"
  },
  "IRIDIUM": {
   "stage": "late",
@@ -710,5 +724,82 @@
  "/^CENTURY_(RING|ARTIFACT)$/": {
   "none": "limited",
   "how": "Raffle of the Century"
+ },
+ "HYPERGOLIC_IONIZED_CERAMICS": {
+  "stage": "late",
+  "hours": 1,
+  "how": "Inferno Minion на Hypergolic-топливе: 1 шт., когда топливо кончается"
+ },
+ "PHOENIX;7": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "дроп с любого моба: 1 на 6 млн убийств"
+ },
+ "/^ELLES_(LAVA_ROD|PICKAXE)$/": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Kuudra Perk Shop за 10 токенов внутри забега"
+ },
+ "ALPHA_PICK": {
+  "none": "legacy",
+  "how": "выдавали за вход на Alpha Network при тесте Crystal Hollows"
+ },
+ "/^DIAMOND_[A-Z]+_HEAD$/": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "рецепт — награда за 1 000 побед над боссом этажа"
+ },
+ "/^(BURSTFIRE|BURSTMAW)_DAGGER$/": {
+  "stage": "late",
+  "hours": 0,
+  "how": "Blaze Slayer 4: Kindlebane из Gold Magmafish, Mawdredge из Enchanted Sulphur Cube"
+ },
+ "DEAD_PLANT": {
+  "stage": "mid",
+  "hours": 0.2,
+  "how": "Greenhouse (Garden): мутация засыхает без воды или со временем"
+ },
+ "/^DOUBLE_PLANT(:\\d)?$/": {
+  "stage": "novice",
+  "hours": 0.01,
+  "how": "цветы в Village и The Park, Bone Meal на своём острове; часть продаёт Builder"
+ },
+ "/^SPEEDSTER_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/": {
+  "agree": "Sugar Cane III и Enchanted Sugar — набирается за вечер"
+ },
+ "/^PARTY_(HAT|CLOAK|GLOVES|BELT|NECKLACE)$/": {
+  "agree": "Party Gifts и Party Chests в праздник — шанс небольшой, но условий нет"
+ },
+ "SNOWMAN_MASK": {
+  "agree": "Party Gifts в праздник, без условий"
+ },
+ "/^FIG_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/": {
+  "agree": "Galatea открывается с Foraging 12, Fig Log VIII"
+ },
+ "/^MANGROVE_(GRIPPERS|LOCKET|VINE)$/": {
+  "agree": "Galatea открывается с Foraging 12, Mangrove Log"
+ },
+ "/^(APEX_PRAEDATOR|NEX_TITANUM|EVERSTRETCH_LASSO)$/": {
+  "agree": "Galatea (Foraging 12), Vinesap VI–IX"
+ },
+ "INFINI_VACUUM_HOOVERIUS": {
+  "agree": "SkyMart: 2 500 Copper + Chirping Stereo, ~14 ч в Garden"
+ },
+ "SQUEAKY_MOUSEMAT": {
+  "agree": "дроп с Mouse (вредитель Garden), 1%"
+ },
+ "PET": {
+  "none": "admin",
+  "how": "служебная запись Hypixel API (общий «питомец»), не вещь"
+ },
+ "GODSEED": {
+  "stage": "late",
+  "hours": 10,
+  "how": "Greenhouse (Garden): растёт, только если рядом есть все положительные эффекты культур"
+ },
+ "RAY_OF_HELIOS": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "Harvest Feast: 1 на 500 млн собранных культур"
  }
 }
