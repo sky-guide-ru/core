@@ -208,5 +208,10 @@
  "Быстрый выстрел": "Quickdraw",
  "Час новичка": "Amateur Hour",
  "Знаток блеска": "Sparkling Specialist",
- "Орлиный глаз": "Eagle Advantage"
+ "Орлиный глаз": "Eagle Advantage",
+ "Самая ценная Essence из Dungeons. Нужна для звёзд на поздних данжевых предметах (Necron, Storm, Goldor, Maxor, Wither-клинки) и для перков Forbidden, которые дают статы навсегда.": "The most valuable Essence from Dungeons. Needed for stars on late dungeon items (Necron, Storm, Goldor, Maxor, Wither blades) and for Forbidden perks that give permanent stats.",
+ "Основная Essence ранних и средних этажей Dungeons. Звёзды на большинство данжевых предметов F1–F4 и перки, которые помогают именно в данжах.": "The main Essence of early and mid Dungeons floors. Stars on most F1–F4 dungeon items and perks that help in dungeons specifically.",
+ "Перки: Cooled Forges (больше Essence при Salvage), Season of Joy (больше подарков в Gift Attack), Drake Piper (шанс Reindrake), Frozen Skin (сопротивление холоду), Cold Efficiency (опыт класса Mage).": "Perks: Cooled Forges (more Essence from Salvage), Season of Joy (more gifts in Gift Attack), Drake Piper (Reindrake chance), Frozen Skin (cold resistance), Cold Efficiency (Mage class XP).",
+ "Bazaar — единственная Essence, которую можно купить без Catacombs 20.": "Bazaar: the only Essence you can buy without Catacombs 20.",
+ "Больше Essence при Salvage.": "More Essence from Salvage."
 }

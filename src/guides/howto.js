@@ -115,8 +115,8 @@ export const HOWTO = {
   essence: [
     step('Посмотри, что есть', 'Essence лежат на счёте профиля, а не в инвентаре. Сайт показывает их в разделе «Запасы» → «Essence» и в таблице ниже.'),
     step('Поставь звёзды', 'Меню Essence Crafting: положи предмет, и меню покажет цену следующей звезды. Начни с того, чем пользуешься каждый день: оружие и броня.'),
-    step('Купи перки', 'Открой магазин нужной эссенции и бери перки по порядку уровней. Wither Essence в первую очередь — на Forbidden-перки: статы навсегда.'),
-    step('Докупай на Bazaar', 'С Catacombs 20 недостающую эссенцию можно купить на Bazaar (Forest — без требования). Сравни цену звезды с разницей в цене предмета со звёздами и без.', ['ESSENCE_WITHER']),
+    step('Купи перки', 'Открой магазин нужной Essence и бери перки по порядку уровней. Wither Essence в первую очередь — на Forbidden-перки: статы навсегда.'),
+    step('Докупай на Bazaar', 'С Catacombs 20 недостающую Essence можно купить на Bazaar (Forest — без требования). Сравни цену звезды с разницей в цене предмета со звёздами и без.', ['ESSENCE_WITHER']),
   ],
   hunting: [
     step('Пройди обучение в Tangleburg', 'Galatea → Tangleburg: David Hunterborough, потом Alan (Huntaxe), Oden, Albert (Black Hole), Jaeger (сеть) и Auryon (лассо). В конце Kysha покажет фьюжн.', ['VENATOR_GENESIS', 'BASIC_FISHING_NET', 'ABYSMAL_LASSO']),

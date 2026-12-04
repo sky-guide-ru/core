@@ -197,7 +197,9 @@ export function neuSources(items) {
       } else if (r.type === 'katgrade') {
         add({ kind: 'kat', output: r.output, count: 1, inputs: [parseCount(r.input), ...(r.items || []).map(parseCount)], coins: r.coins || 0, duration: r.time || 0 });
       } else if (r.type === 'drops') {
-        const mob = { id: it.id, name: strip(r.name) || strip(it.name), level: r.level || null, coins: r.coins || 0, xp: r.xp || 0, combatXp: r.combat_xp || 0, fishingXp: r.fishing_xp || 0, extra: (r.extra || []).map(strip), panorama: r.panorama || null };
+        // имя из рецепта дропа бывает с опечаткой цветового кода («§cfutcracker»): тогда берём имя самой карточки
+        const rn = strip(r.name);
+        const mob = { id: it.id, name: (rn && !/^[a-z]/.test(rn) ? rn : strip(it.name).replace(/\s*\([^)]*\)\s*$/, '')) || rn, level: r.level || null, coins: r.coins || 0, xp: r.xp || 0, combatXp: r.combat_xp || 0, fishingXp: r.fishing_xp || 0, extra: (r.extra || []).map(strip), panorama: r.panorama || null };
         if (!mobs.has(it.id)) mobs.set(it.id, mob);
         const all = [...(r.drops || []), ...(r.drops || []).flatMap(x => x.alternatives || [])];
         // босс этажа Catacombs: NEU пишет лут сундуков награды как «дроп» босса — это сундук этажа, а не убийство

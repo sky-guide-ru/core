@@ -37,5 +37,21 @@
  "Докачай Forbidden-перки: нужно {0} Wither Essence": "Max out the Forbidden perks: {0} Wither Essence needed",
  "Статы навсегда и везде: {0}. Wither Essence дают сундуки поздних данжей.": "Permanent stats everywhere: {0}. Wither Essence comes from late dungeon chests.",
  "{0} {1} эссенции на {2}, перков прокачано {3} из {4}": "{0} {1} of essence worth {2}, {3} of {4} perks maxed",
- "Essence пока нет: первые дадут данжи и Crystal Hollows": "No essence yet: the first will come from dungeons and the Crystal Hollows"
+ "Essence пока нет: первые дадут данжи и Crystal Hollows": "No essence yet: the first will come from dungeons and the Crystal Hollows",
+ "Второе применение — магазины Essence (Essence Shop): перки, которые покупаются один раз и действуют навсегда. Самые полезные — Forbidden-перки за Wither Essence: статы везде, не только в данже.": "The second use is Essence shops (Essence Shop): perks bought once that last forever. The most useful are the Forbidden perks for Wither Essence: stats everywhere, not just in dungeons.",
+ "На Bazaar Essence покупается только с Catacombs 20. Исключение — Forest Essence: её можно купить сразу.": "Essence can be bought on the Bazaar only from Catacombs 20. The exception is Forest Essence: it can be bought right away.",
+ "Звёзды ставят в меню Essence Crafting (NPC Malik). Звёзды остаются на предмете: продаёшь предмет — Essence уходит вместе с ним (и предмет со звёздами стоит дороже).": "Stars are added in the Essence Crafting menu (NPC Malik). Stars stay on the item: sell the item and the Essence goes with it (and a starred item costs more).",
+ "Essence в цифрах": "Essence in numbers",
+ "Что такое Essence": "What Essence is",
+ "Где ставят звёзды": "Where stars are added",
+ "Твои Essence": "Your Essence",
+ "Цена — мгновенная продажа на Bazaar. Нажми на Essence — откроется её карточка в вики.": "The price is an instant sell on the Bazaar. Tap an Essence to open its wiki card.",
+ "Wither и Undead Essence по этажам": "Wither and Undead Essence by floor",
+ "За заход": "Per run",
+ "Сколько Essence лежит в сундуке награды: от дешёвого сундука до самого дорогого. Данные справочника.": "How much Essence a reward chest holds: from the cheapest chest to the most expensive. Item database data.",
+ "Звёзды за эту Essence ставятся на {0} {1} (по NEU).": "Stars for this Essence go on {0} {1} (per NEU).",
+ "Звёзд за эту Essence нет.": "No stars use this Essence.",
+ "Перк покупается один раз и действует навсегда. Цены уровней — из данных игры.": "A perk is bought once and lasts forever. Level prices come from game data.",
+ "Твои предметы, у которых звёзд меньше максимума. Подсвечены те, на следующую звезду которых Essence уже хватает.": "Your items with fewer stars than the maximum. Highlighted ones already have enough Essence for the next star.",
+ "{0} {1} Essence на {2}, перков прокачано {3} из {4}": "{0} {1} of Essence worth {2}, {3} of {4} perks leveled"
 }

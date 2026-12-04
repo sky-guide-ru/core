@@ -8,7 +8,7 @@
 export const ESSENCE_INFO = {
   WITHER: {
     ru: 'Wither', color: '#7c7c9c', area: 'Dungeons',
-    what: 'Самая ценная данжевая эссенция. Нужна для звёзд на поздних данжевых предметах (Necron, Storm, Goldor, Maxor, Wither-клинки) и для перков Forbidden, которые дают статы навсегда.',
+    what: 'Самая ценная Essence из Dungeons. Нужна для звёзд на поздних данжевых предметах (Necron, Storm, Goldor, Maxor, Wither-клинки) и для перков Forbidden, которые дают статы навсегда.',
     get: ['Сундуки после данжа (больше на поздних этажах F5–F7 и в Master Mode).', 'Секреты в данжах.', 'Гонки Guildford в Dungeon Hub.', 'Salvage данжевых предметов у Salvager в Dungeon Hub.', 'Bazaar — покупка открывается с Catacombs 20.'],
     use: ['Звёзды на Wither-предметах.', 'Перки магазина: Forbidden Health/Defense/Strength/Intelligence/Speed — статы навсегда, не только в данже.'],
     shop: 'Malik у входа в Catacombs (Dungeon Hub).',
@@ -16,7 +16,7 @@ export const ESSENCE_INFO = {
   },
   UNDEAD: {
     ru: 'Undead', color: '#8fbf6a', area: 'Dungeons',
-    what: 'Основная эссенция ранних и средних данжей. Звёзды на большинство данжевых предметов F1–F4 и перки, которые помогают именно в данжах.',
+    what: 'Основная Essence ранних и средних этажей Dungeons. Звёзды на большинство данжевых предметов F1–F4 и перки, которые помогают именно в данжах.',
     get: ['Сундуки после данжа на любом этаже.', 'Мобы Crypt Undead в данжах.', 'Salvage данжевых предметов (особенно ранних: Zombie Soldier, Skeleton Grunt и т. п.).', 'Bazaar с Catacombs 20.'],
     use: ['Звёзды на Undead-предметах (Shadow Assassin, Livid Dagger, Bonzo и др.).', 'Перки: статы в данже, Looting и Boss Luck — больше и лучше лут, Help of the Fairies — бесплатный Revive Stone в каждом забеге.'],
     shop: 'Malik у входа в Catacombs (Dungeon Hub).',
@@ -42,7 +42,7 @@ export const ESSENCE_INFO = {
     ru: 'Ice', color: '#7dd3fc', area: "Jerry's Workshop и шахты",
     what: 'Essence ледяных предметов: Frozen Blaze, Yeti Sword, Glacial Scythe, Ice Spray Wand.',
     get: ['Зимние Sea Creatures (рыбалка в Jerry\'s Workshop).', 'Frozen Adventurer в данжах.', 'Salvage ледяных предметов.', 'Bazaar — покупка открывается с Catacombs 20.'],
-    use: ['Звёзды на ледяных предметах.', 'Перки: Cooled Forges (больше эссенции при Salvage), Season of Joy (больше подарков в Gift Attack), Drake Piper (шанс Reindrake), Frozen Skin (сопротивление холоду), Cold Efficiency (опыт класса Mage).'],
+    use: ['Звёзды на ледяных предметах.', 'Перки: Cooled Forges (больше Essence при Salvage), Season of Joy (больше подарков в Gift Attack), Drake Piper (шанс Reindrake), Frozen Skin (сопротивление холоду), Cold Efficiency (опыт класса Mage).'],
     shop: "Frozen Alex у Jerry Pond в Jerry's Workshop (остров открыт в Late Winter).",
     npc: 'FROZEN_ALEX_NPC',
   },
@@ -73,7 +73,7 @@ export const ESSENCE_INFO = {
   FOREST: {
     ru: 'Forest', color: '#4ade80', area: 'Galatea',
     what: 'Essence Foraging, появилась в обновлении Galatea (июнь 2025). Звёзды на топоры Fig/Figstone/Helix Chopper и перки для лесоруба.',
-    get: ['Tree Gifts в Galatea.', 'Рубка Fig и Mangrove.', 'Награды Agatha.', 'Bazaar — единственная эссенция, которую можно купить без Catacombs 20.'],
+    get: ['Tree Gifts в Galatea.', 'Рубка Fig и Mangrove.', 'Награды Agatha.', 'Bazaar — единственная Essence, которую можно купить без Catacombs 20.'],
     use: ['Звёзды на Fig Axe, Figstone Axe, Helix Chopper.', 'Перки: Lumberjack (Foraging Fortune), Forest Training (Foraging Wisdom), Axed (статы топоров сильнее), Trapped (ловушки быстрее), Tasty (ягоды сильнее), Extreme Pressure (сопротивление давлению).'],
     shop: 'Rosemary в Murkwater Outpost (Galatea).',
     npc: 'ROSEMARY_NPC',
@@ -133,7 +133,7 @@ export const PERK_RU = {
   toxophilite: 'Больше опыта класса Archer.',
   // Ice
   cold_efficiency: 'Больше опыта класса Mage.',
-  cooled_forges: 'Больше эссенции при Salvage.',
+  cooled_forges: 'Больше Essence при Salvage.',
   frozen_skin: 'Сопротивление холоду.',
   season_of_joy: 'Больше подарков в ивенте Gift Attack.',
   drake_piper: "Выше шанс Reindrake на рыбалке в Jerry's Workshop.",

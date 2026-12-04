@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-dungeons', date: '2026-12-04', kind: 'better',
+    title: 'Dungeons и Essence по-новому',
+    items: [
+      '[Этажи Catacombs](guides/dungeons#floors): вход, свои заходы, Essence за заход и лут сундуков с шансами и ценами.',
+      '[Заработок в данжах](guides/dungeons#money): средний доход с каждого сундука своего этажа по живым ценам.',
+      'Master Mode M1–M7 отдельным блоком: что нужно для входа и чего не хватает по своим вещам.',
+      'Гайд Essence: где взять каждую Essence, перки и звёзды карточками, Wither и Undead Essence по этажам.',
+    ],
+  },
+  {
     id: '2026-12-04-rift', date: '2026-12-04', kind: 'better',
     title: 'Rift: свои вещи, Rift Time, Motes',
     items: [

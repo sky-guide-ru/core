@@ -8,6 +8,11 @@ import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyF
 import { planItemUpgrades } from '../analysis/item-upgrades.js';
 import { masterReadiness } from '../calc/power.js';
 import { tx } from '../../i18n/msg.js';
+import { analyzeEssence } from '../stash/index.js';
+import { constants } from './gathering-util.js';
+import { petsView } from './slayer-view.js';
+import { hereByLevel } from './catalog-kit.js';
+import { cataStatsView, floorsView, chestMoneyView, dungeonStages, lootUsesView, cataLevelsView, classesView, essentialsView, setView, dungeonEssenceView, scoreView, blessingsView, linesView, stepsTiles, scoreFloorsView, chestsView, CHEST_RULES, FLOOR_TIPS, MASTER_TIPS, floorIndex } from './dungeon-view.js';
 import { puzzlesSection, scoreTable, scoreSection, secretsSection, bloodSection, blessingSection, scoreNext, scoreCalcSection, puzzleToolsSection } from './dungeons-rooms.js';
 
 // «8 раз» целиком одной строкой: английской версии нужен свой ключ на каждую форму (once / 8 times)
@@ -168,37 +173,81 @@ export function build(m, ctx) {
   const status = cata >= 50 && n(mf[7]) > 0 ? 'done' : highestF == null ? 'start' : 'progress';
   const summary = tx`Catacombs ${cata}, ${clsName} ${clsLvl}. F7 пройден ${times(f7)}; Master Mode: ${mDone.length ? tx`пройдены M${mDone.join(', M')}` : 'ещё не начат'}.`;
 
+  // Шаблон v1: карточки и данные справочника (dungeon-view.js). rows/text остаются для SEO и старых клиентов
+  const v1 = !!floorIndex(ctx.catalog);
+  const guest = !!m.guest;
+  const topM = [7, 6, 5, 4, 3, 2, 1].find(f => n(mf[f]) > 0);
+  const topLabel = topM ? tx`M${topM}` : highestF == null ? null : highestF === 0 ? 'Entrance' : tx`F${highestF}`;
+  const runs = Object.values(floors).reduce((a, b) => a + n(b), 0) + Object.values(mf).reduce((a, b) => a + n(b), 0);
+  const fOpen = f => (f === 0 ? (m.skills?.combat?.level || 0) >= 15 || n(floors[0]) > 0 : n(floors[f - 1]) > 0 || n(floors[f]) > 0);
+  const nextF = [0, 1, 2, 3, 4, 5, 6, 7].find(f => !n(floors[f]));
+  const mTips = { ...MASTER_TIPS, ...Object.fromEntries(mPath.map((x, i) => [i + 1, x.text[0]]).filter(([, t]) => t)) };
+  // этаж, на котором игрок сейчас: лучший пройденный (Master Mode выше обычных)
+  const myFloor = topM ? `M${topM}` : highestF ? `F${highestF}` : 'F1';
+  const cmpFloor = topM ? (topM < 7 ? `M${topM + 1}` : null) : highestF && highestF < 7 ? `F${highestF + 1}` : highestF === 7 ? 'M1' : 'F7';
+  // «ты здесь»: этап вещей с лучшего пройденного этажа (F1–F3 ранние, F4–F6 середина, F7 и Master Mode поздние)
+  const here = guest || highestF == null ? null : topM === 7 ? 'endgame' : topM || highestF >= 7 ? 'late' : hereByLevel(highestF, [0, 3, 6]);
+  let ess = null;
+  if (v1) { try { ess = analyzeEssence(m, { constants: constants(ctx), price: ctx.price, name: ctx.name, owned: ctx.owned }); } catch { ess = null; } }
+  const V = v1 ? {
+    stats: cataStatsView({ d, cata, cataL, cls, clsName, clsLvl, topLabel, runs }),
+    floors: floorsView(ctx, { d, cata, bosses: FLOORS.map(x => x.boss), icons: FLOORS.map(x => x.loot?.[0]), isOpen: fOpen, nextFloor: nextF, tips: FLOOR_TIPS }),
+    master: floorsView(ctx, { d, cata, master: true, bosses: FLOORS.map(x => x.boss), icons: FLOORS.map(x => x.mloot?.[0]), isOpen: mIsOpen, nextFloor: nextM, tips: mTips, readiness: guest ? null : f => masterReadiness(m, f) }),
+    stages: dungeonStages(ctx, { here, hereLabel: here ? tx`Catacombs ${cata}, лучший этаж ${topLabel}` : '' }),
+    levels: cataLevelsView(ctx, { cata }),
+    uses: lootUsesView(ctx),
+    money: chestMoneyView(ctx, { floor: myFloor, mine: !guest && highestF != null, compare: cmpFloor }),
+    essence: dungeonEssenceView(ctx, { ess, floor: myFloor }),
+  } : {};
+  const petSec = petLadderSection(ctx, 'dungeons', { cls, title: cls ? tx`Питомцы: ${clsName}` : 'Питомцы по классам' });
+  const petV = v1 && petsView(petSec);
+  const blood = bloodSection(d);
+  const secrets = secretsSection(d);
+  const fastText = [
+    'Играй на S+ (300 очков): из чего складывается счёт — в блоке «Как набрать 300 очков» ниже.',
+    lo?.witherborn ? tx`Твой сет для данжей — ${loName}: бонус Witherborn 4/4 активен. Смешивать части Necron/Storm/Goldor/Maxor можно, бонус у них общий.`
+      : wo.total ? tx`Частей Wither у тебя ${wo.total}; в лучшем слоте ${lo?.wither || 0}/4. Бонус Witherborn включается, когда надеты 4 любые части Wither.`
+      : 'Брони Wither пока нет: она падает с F7/M7 и улучшается за Wither Essence.',
+    'Kismet Feather перекручивает содержимое сундука после захода, а Dungeon Chest Key позволяет открыть ещё один сундук.',
+  ];
+  const view = (sec, v) => (v ? { ...sec, view: v } : sec);
+
   return {
     summary, status,
     level: { label: 'Catacombs', value: cata, max: 50 },
     next: sortNext(next),
     sections: [
-      { kind: 'table', title: 'Этажи и Master Mode', note: 'Ценный лут — заметные дропы из сундуков этажа (по RNG-метру NEU).', columns: ['Этаж', 'Босс', 'Пройдено', 'Master Mode', 'Ценный лут'], rows: floorRows, current: curRow },
-      { kind: 'steps', title: 'Путь M1 → M7', note: tx`Каждый Master-этаж открывается победой на предыдущем (M1 — после F7) и уровнем Catacombs: M1 — 24, M2 — 26, M3 — 28, M4 — 30, M5 — 32, M6 — 34, M7 — 36. У тебя ${cata}.`, items: mPath },
-      { kind: 'checklist', title: tx`Снаряжение: ${clsName}`, note: cg.note, items: gearChecks },
+      ...(v1 ? [{ kind: 'table', title: 'Dungeons в цифрах', columns: ['', ''], rows: V.stats.facts, view: V.stats }] : []),
+      view({ kind: 'table', news: 'floors', title: v1 ? 'Этажи Catacombs' : 'Этажи и Master Mode', note: 'Ценный лут — заметные дропы из сундуков этажа (по RNG-метру NEU).', columns: ['Этаж', 'Босс', 'Пройдено', 'Master Mode', 'Ценный лут'], rows: floorRows, current: curRow },
+        V.floors && { ...V.floors, note: 'Вход, Essence за заход и лут сундуков — из справочника; что нового на этаже — по вики. Нажми «Лут сундуков», чтобы увидеть шансы и цены.' }),
+      view({ kind: 'steps', news: 'master', title: v1 ? 'Master Mode: M1 → M7' : 'Путь M1 → M7', note: tx`Каждый Master-этаж открывается победой на предыдущем (M1 — после F7) и уровнем Catacombs: M1 — 24, M2 — 26, M3 — 28, M4 — 30, M5 — 32, M6 — 34, M7 — 36. У тебя ${cata}.`, items: mPath },
+        V.master && { ...V.master, note: guest ? 'Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs.' : tx`Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs: у тебя ${cata}. «По твоим вещам» — чего не хватает для следующего этажа.` }),
+      ...(V.stages ? [{ kind: 'table', news: 'dungeon-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Catacombs и то, что крафтят из их материалов. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.' } }] : []),
+      view({ kind: 'table', title: 'Классы', note: 'Опыт получает в полной мере только выбранный класс, остальные — 25%.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
+        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES }), note: 'Опыт в полной мере получает только выбранный класс, остальные — 25%. Лесенка — оружие класса от простого к лучшему, ✓ — уже есть у тебя.' }),
+      view({ kind: 'checklist', title: v1 ? 'Вещи для заходов' : tx`Снаряжение: ${clsName}`, note: cg.note, items: gearChecks },
+        v1 && { ...essentialsView(ctx, DUNGEON_ESSENTIALS), note: 'Урона эти вещи не дают, но спасают от смерти и ускоряют заход. Нажми на вещь — откроется её карточка в вики.' }),
       equipSection(ctx, 'dungeons'),
-      petLadderSection(ctx, 'dungeons', { cls, title: cls ? tx`Питомцы: ${clsName}` : 'Питомцы по классам' }),
-      ...(setPlan ? [{ kind: 'table', title: tx`Твой сет: ${loName}`,
+      view(petSec, petV),
+      ...(setPlan ? [view({ kind: 'table', news: 'wear', title: tx`Твой сет: ${loName}`,
         note: tx`${lo.witherborn ? 'Бонус Witherborn 4/4 активен' : tx`Частей Wither в этом слоте: ${lo.wither}/4`}. Что улучшить в каждой части — по тому же движку, что карточка предмета${setPlan.cost ? tx`; всё вместе ~${fmtCoins(setPlan.cost)}` : ''}.`,
         columns: ['Часть', 'Предмет', 'Звёзды', 'Прокачано', 'Что дальше'],
-        rows: setPlan.rows.map(r => [SLOT_RU[r.slot], { text: r.name, item: r.id }, r.stars, r.score == null ? '—' : { text: tx`${r.score}%`, tone: r.score >= 90 ? 'good' : r.score >= 60 ? 'warn' : 'bad' }, r.nextList || (r.score == null ? '—' : { text: 'доведено', tone: 'good' })]) }] : []),
-      { kind: 'table', title: 'Классы', note: 'Опыт получает в полной мере только выбранный класс, остальные — 25%.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
-      { kind: 'text', title: 'Как быстрее качать Catacombs', text: [
-        'Играй на S+ (300 очков): из чего складывается счёт — в блоке «Как набрать 300 очков» ниже.',
-        lo?.witherborn ? tx`Твой сет для данжей — ${loName}: бонус Witherborn 4/4 активен. Смешивать части Necron/Storm/Goldor/Maxor можно, бонус у них общий.`
-          : wo.total ? tx`Частей Wither у тебя ${wo.total}; в лучшем слоте ${lo?.wither || 0}/4. Бонус Witherborn включается, когда надеты 4 любые части Wither.`
-          : 'Брони Wither пока нет: она падает с F7/M7 и улучшается эссенцией Wither.',
-        'Kismet Feather перекручивает содержимое сундука после захода, а Dungeon Chest Key позволяет открыть ещё один сундук.',
-      ] },
-      scoreTable(d),
+        rows: setPlan.rows.map(r => [SLOT_RU[r.slot], { text: r.name, item: r.id }, r.stars, r.score == null ? '—' : { text: tx`${r.score}%`, tone: r.score >= 90 ? 'good' : r.score >= 60 ? 'warn' : 'bad' }, r.nextList || (r.score == null ? '—' : { text: 'доведено', tone: 'good' })]) },
+        v1 && { ...setView({ plan: setPlan, lo, slotRu: SLOT_RU }), note: 'Сет, в котором ты ходишь в данжи: надетый или из Wardrobe. Бонус Witherborn общий для Necron, Storm, Goldor, Maxor и Wither, части можно смешивать.' })] : []),
+      ...(V.levels ? [{ kind: 'table', title: 'Что открывают уровни Catacombs', columns: ['Уровень', 'Открывает'], rows: V.levels.items.map(t => [t.name, t.facts.map(f => tx`${f[0]}: ${f[1]}`).join('; ')]), view: { ...V.levels, note: 'Этажи и вещи, которые можно носить с этого уровня Catacombs. Требования — из справочника.' } }] : []),
+      view({ kind: 'text', title: 'Как быстрее качать Catacombs', text: fastText }, v1 && linesView(fastText, ['Счёт', 'Сет', 'Сундуки'])),
+      view(scoreTable(d), v1 && { ...scoreFloorsView(ctx, d), note: 'Секреты — какая доля секретов этажа даёт полные 40 очков Explore. Время — сколько можно идти без потери очков Speed.' }),
       scoreCalcSection(d),
-      scoreSection(),
+      view(scoreSection(), v1 && { ...scoreView(), note: 'Оценки: S+ — 300 и больше, S — от 270, A — от 230, B — от 160, C — от 100. Если остальное по максимуму, S+ выдерживает до 2 смертей на F1–F5 и до 3 на F6–F7.' }),
       puzzleToolsSection(),
       puzzlesSection(topFloor),
-      secretsSection(d),
-      bloodSection(d),
-      blessingSection(),
-      ...(income.length ? [{ kind: 'text', title: 'Заработок в данжах', text: income }] : []),
+      view(secrets, v1 && linesView(secrets.text, ['Твои секреты', 'Виды секретов', 'Очки Explore', 'Что падает', 'На карте', 'Как достать'])),
+      view(blood, v1 && stepsTiles(blood)),
+      view(blessingSection(), v1 && { ...blessingsView(), note: 'Усиление всей команды до конца захода. Загадки и мобы дают уровень V, секреты — I–II, одинаковые складываются.' }),
+      ...(v1 ? [{ kind: 'table', news: 'chests', title: 'Сундуки награды', columns: ['Сундук', 'Когда появляется', 'Базовая цена'], rows: chestsView().items.map(t => [t.name, t.facts[0][1], t.facts[1][1]]), view: { ...chestsView(), note: CHEST_RULES.join(' ') } }] : []),
+      ...(V.uses ? [{ kind: 'table', title: 'Куда идёт лут', columns: ['Материал', 'Что из него делают'], rows: V.uses.items.map(t => [{ text: t.name, item: t.key }, t.facts.map(f => tx`${f[0]} (${f[1]})`).join('; ')]), view: { ...V.uses, note: 'На каждый материал из сундуков — что из него крафтят, сколько его нужно и на каком этапе игры вещь пригодится.' } }] : []),
+      ...(V.essence ? [{ kind: 'table', news: 'essence', title: 'Essence из данжей', columns: ['Essence', 'Куда тратить'], rows: V.essence.items.map(t => [t.name, t.text]), view: { ...V.essence, note: 'Essence лежит в каждом сундуке награды: чем дороже сундук и выше этаж, тем её больше. Тратится на звёзды и на перки у Malik в Dungeon Hub.' } }] : []),
+      ...(income.length || V.money ? [{ kind: 'text', news: 'money', title: 'Заработок в данжах', text: income.length ? income : ['Доход считается по сундукам награды.'], ...(V.money ? { view: { ...V.money, note: tx`Сколько в среднем приносит один сундук на ${myFloor} по ценам прямо сейчас: шанс × цена вещей плюс Essence, минус цена открытия. Считаем, что сундук открывают, только когда он окупается. Редкие вещи падают не каждый раз: на короткой дистанции выйдет меньше.` } } : {}) }] : []),
     ],
   };
 }
