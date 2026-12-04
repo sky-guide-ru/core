@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-revenant', date: '2026-12-04', kind: 'better',
+    title: 'Гайд Revenant Horror по-новому',
+    items: [
+      '[Дроп босса](guides/slayer-zombie#slayer-drops): шанс, с какого тира и с какого уровня Zombie Slayer падает каждая вещь.',
+      'Путь по этапам: вещи за уровни и из дропа, от ранних до Endgame, и куда дроп идёт в Dungeons.',
+    ],
+  },
+  {
     id: '2026-12-04-essence', date: '2026-12-04', kind: 'better',
     title: 'Откуда брать каждую Essence',
     items: [

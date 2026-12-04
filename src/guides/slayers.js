@@ -10,6 +10,7 @@ import { SLAYER_BOSSES } from '../calc/slayer-bosses.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
 import { timecharmStatus, riftItems } from '../rift/index.js';
+import { statsView, tiersView, levelsView, bossDrops, slayerStages, crossView } from './slayer-view.js';
 
 // Equipment под каждого босса: общий путь один, но акценты разные
 const SLAYER_EQ_NOTE = {
@@ -213,6 +214,19 @@ export function build(key, m, ctx) {
   const drops = (SLAYER_RNG[key] || []).map(id => ({ id, p: priceOfDrop(ctx, id) })).sort((a, b) => b.p - a.p);
   const dropRows = drops.map(d => [{ text: nice(ctx, d.id), item: d.id }, d.p ? fmtCoins(d.p) : '—']);
 
+  // Шаблон v1: карточки и данные справочника (catalog-kit.js). rows/text остаются для SEO и старых клиентов
+  const hpOf = i => { const t = info.tiers[i]; return t?.hp && t.hp !== '—' ? t.hp : SLAYER_BOSSES[key]?.tiers?.[i]?.hp ? shortNum(SLAYER_BOSSES[key].tiers[i].hp) : '—'; };
+  const lv = levelsView(ctx, { key, lvl, maxLvl, xpTable, fallback: SLAYER_UNLOCKS[key] || {} });
+  const bd = bossDrops(ctx, key, SLAYER_RNG[key] || [], lvl);
+  // редкий дроп первым: «куда идёт» показывает вещь через самый ценный материал (Shard of the Shredded, а не Viscera)
+  const dropIds = bd ? [...bd.rows].sort((a, b) => (a.chance ?? 1) - (b.chance ?? 1)).map(r => r.id) : (SLAYER_RNG[key] || []);
+  const stages = slayerStages(ctx, { key, lvl, unlocks: lv.unlocks, dropIds });
+  const cross = crossView(ctx, { dropIds });
+  const views = {
+    stats: statsView({ info, lvl, maxLvl, xp: sl.xp || 0, xpNext: sl.xpForNext || 0, prevXp: xpTable[lvl - 1] || 0, top, kills: kills(sl), bosses, farm, cost: questCost, vamp }),
+    tiers: tiersView({ info, key, costs, bossXp, kills: kills(sl), top, tierLevel: TIER_LEVEL[key], lvl, vamp, hpOf }),
+  };
+
   const eqStep = vamp ? null : equipNextStep(ctx, 'slayers', 44, { boss: key });
   if (eqStep) next.push(eqStep);
   const mt = method(ctx, tx`slayer-${key}`);
@@ -223,15 +237,18 @@ export function build(key, m, ctx) {
     level: { label: tx`${info.ru}-слеер`, value: lvl, max: maxLvl },
     next: sortNext(next),
     sections: [
+      { kind: 'table', title: tx`${info.title} в цифрах`, columns: ['', ''], rows: views.stats.facts, view: views.stats },
       { kind: 'text', title: 'Где и как', text: [tx`Где: ${info.where}.`, tx`Открытие: ${info.unlock}.`, vamp ? 'Квесты оплачиваются Motes (валюта Рифта).' : 'Квест берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).'] },
-      { kind: 'table', title: 'Тиры босса', note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.', columns: ['Тир', 'HP', 'Механика', 'Квест', 'Опыт', 'Твои убийства'], rows: tierRows, current: farm - 1 },
+      { kind: 'table', title: 'Тиры босса', note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.', columns: ['Тир', 'HP', 'Механика', 'Квест', 'Опыт', 'Твои убийства'], rows: tierRows, current: farm - 1, view: { ...views.tiers, note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.' } },
+      ...(stages ? [{ kind: 'table', news: 'slayer-path', title: 'Путь по этапам', note: 'Вещи этого слеера: за уровни, из дропа босса и из его материалов. Этап — по полному пути добычи, как в вики.', columns: ['Этап', 'Вещи'], rows: stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...stages, note: 'Вещи за уровни, из дропа босса и из его материалов. Нажми на вещь — откроется её карточка в вики.' } }] : []),
       ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key, note: SLAYER_EQ_NOTE[key] }), petLadderSection(ctx, 'slayers', { boss: key, title: 'Питомцы для слееров' })]),
       ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия ближнего боя. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1) }, ...kitSections(plan, key, ctx)] : []),
       ...(!vamp && ctx.adv?.kit?.()?.blocked?.length ? [{ kind: 'table', title: 'Недоступные вещи', note: 'Эти вещи не входят в текущий набор: требования не выполнены или не подтверждены.', columns: ['Предмет', 'Требования'], rows: ctx.adv.kit().blocked.map(it => [{ text: it.name, item: it.id }, tx`нужно: ${it.requirements.join(', ')}`]) }] : []),
       ...(key === 'blaze' ? [daggerSection(m, ctx)] : []),
       { kind: 'steps', title: 'Снаряжение', items: info.gear.map(g => ({ title: g })) },
-      { kind: 'table', title: 'Что открывают уровни', note: 'Опыт — сколько всего нужно набрать для уровня.', columns: ['Уровень', 'Опыт', 'Открывает'], rows: levelRows, current: Math.min(lvl, maxLvl - 1) },
-      { kind: 'table', title: 'Редкие дропы', note: 'Дропы RNG-метра, отсортированы по текущей цене. Чем выше тир, тем выше шанс.', columns: ['Предмет', 'Цена'], rows: dropRows },
+      { kind: 'table', title: 'Что открывают уровни', note: 'Опыт — сколько всего нужно набрать для уровня.', columns: ['Уровень', 'Опыт', 'Открывает'], rows: levelRows, current: Math.min(lvl, maxLvl - 1), view: { ...lv.view, note: 'Рецепты — что можно скрафтить с этого уровня, «Носить» — что можно надеть. Опыт — сколько всего нужно набрать.' } },
+      { kind: 'table', news: 'slayer-drops', title: bd ? 'Дроп босса' : 'Редкие дропы', note: 'Дропы RNG-метра, отсортированы по текущей цене. Чем выше тир, тем выше шанс.', columns: ['Предмет', 'Цена'], rows: dropRows, ...(bd ? { view: { ...bd.view, note: 'Шанс — на верхнем тире. RNG — можно выбрать целью RNG Meter у Maddox: при полной шкале вещь выпадет гарантированно.' } } : {}) },
+      ...(cross ? [{ kind: 'table', title: 'Куда идёт дроп в других ветках', columns: ['Ветка', 'Вещи'], rows: cross.items.map(t => [t.name, t.text]), view: { ...cross, note: 'Снаряжение других веток, которое крафтят из материалов этого босса.' } }] : []),
       { kind: 'text', title: 'Деньги', text: [info.money, methodText(mt)].filter(Boolean) },
     ],
   };

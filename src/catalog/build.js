@@ -156,6 +156,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // лут сундуков Catacombs: вики главнее (все сундуки этажа и шанс на ран), NEU — только чего у вики нет (питомцы, книги с другим именем)
   const wikiChest = new Set(wk.sources.filter(s => s.kind === 'dungeon_chest').map(s => `${s.output}|${s.where}`));
   neuSrc = neuSrc.filter(s => !(s.kind === 'dungeon_chest' && wikiChest.has(`${resolve(s.output) || s.output}|${s.where}`)));
+  // требование к дропу знает только вики («Requires Zombie Slayer 7»): переносим его на тот же дроп из NEU
+  const wikiReq = new Map(wk.sources.filter(s => s.kind === 'drop' && s.req).map(s => [`${s.output}|${s.by}`, s.req]));
+  for (const s of neuSrc) if (s.kind === 'drop' && !s.req) { const r = wikiReq.get(`${resolve(s.output) || s.output}|${s.by}`); if (r) s.req = r; }
   const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
   const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();

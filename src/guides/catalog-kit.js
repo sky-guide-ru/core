@@ -1,0 +1,185 @@
+// Общие блоки гайдов на справочнике предметов (core/catalog): путь по этапам, дроп мобов с шансами,
+// что открывают уровни, куда идёт дроп. Справочник приходит в ctx.catalog (api держит его для вики);
+// без него каждая функция возвращает null, и гайд показывает старые секции.
+// Индексы считаются один раз на сборку справочника (WeakMap по объекту справочника).
+import { tx } from '../../i18n/msg.js';
+import { strip } from '../wiki/ways.js';
+import { sourcesFor } from '../catalog/modes.js';
+import { profileMode } from '../lib/profile-mode.js';
+
+export const STAGES = ['novice', 'early', 'mid', 'late', 'endgame'];
+const GEAR = new Set(['weapon', 'armor', 'accessory', 'equipment', 'pet', 'tool']);
+const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
+const RAR = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL'];
+const rarityOf = r => String(r || 'COMMON').toUpperCase().replace(/\s+/g, '_');
+const rank = r => Math.max(0, RAR.indexOf(rarityOf(r)));
+const S = s => STAGES.indexOf(s);
+
+const memo = new WeakMap();
+/** Индексы справочника: дроп по мобу, рецепты по ингредиенту, рёбра по началу */
+export function catIndex(cat) {
+  if (!cat?.items) return null;
+  let ix = memo.get(cat);
+  if (ix) return ix;
+  const dropsBy = new Map(), usedIn = new Map(), edgesFrom = new Map(), recipeReq = new Map();
+  for (const s of Object.values(cat.sources || {})) {
+    if (s.kind === 'drop' && s.by) (dropsBy.get(s.by) || dropsBy.set(s.by, []).get(s.by)).push(s);
+    if (['craft', 'forge', 'anvil'].includes(s.kind)) {
+      for (const i of s.inputs || []) (usedIn.get(i.id) || usedIn.set(i.id, new Set()).get(i.id)).add(s.output);
+      if (s.req) recipeReq.set(s.output, s.req);
+    }
+  }
+  for (const e of cat.edges || []) (edgesFrom.get(e.from) || edgesFrom.set(e.from, []).get(e.from)).push(e);
+  ix = { dropsBy, usedIn, edgesFrom, recipeReq };
+  memo.set(cat, ix);
+  return ix;
+}
+
+export const card = (cat, id) => cat?.items?.[id] || null;
+export const nameOf = (cat, id) => strip(card(cat, id)?.name) || id;
+export const stageOf = (cat, id) => card(cat, id)?.labels?.stage?.from || null;
+
+/** Ironman / Stranded / Bingo: рынок игроков закрыт — цен Bazaar и аукциона в гайде не показываем */
+export const noMarket = ctx => profileMode(ctx?.m?.gameMode).market === false;
+
+/** Способы получения вещи с учётом режима профиля (без рынка для Ironman и т. п.) */
+export const waysOf = (ctx, id) => (ctx?.catalog ? sourcesFor(id, ctx.catalog, ctx.m?.gameMode || null).sources : []);
+
+/** Мобы, которых порождает узел (slayer_boss:zombie:N → REVENANT_HORROR_N_BOSS) по тирам */
+export function spawnedMobs(cat, prefix) {
+  const ix = catIndex(cat);
+  if (!ix) return [];
+  const out = [];
+  for (const [from, list] of ix.edgesFrom) if (from.startsWith(prefix)) for (const e of list) if (e.type === 'spawns') out.push({ tier: Number(from.split(':').pop()) || 0, mob: e.to.replace(/^mob:/, '') });
+  return out.sort((a, b) => a.tier - b.tier);
+}
+
+/** Дроп нескольких тиров одного моба одной строкой на вещь: с какого тира падает, шанс на верхнем тире, сколько штук */
+export function tierDrops(cat, mobs) {
+  const ix = catIndex(cat);
+  if (!ix || !mobs.length) return [];
+  const by = new Map();
+  for (const { tier, mob } of mobs) for (const s of ix.dropsBy.get(mob) || []) {
+    const id = s.output;
+    const d = by.get(id) || { id, from: tier, chance: s.chance ?? null, count: s.count || 1, extra: [], mob };
+    if (tier < d.from) d.from = tier;
+    if (tier >= (d.top || 0)) { d.top = tier; d.chance = s.chance ?? d.chance; d.count = s.count || d.count; d.extra = s.extra || []; d.mob = mob; d.req = s.req || d.req || null; }
+    by.set(id, d);
+  }
+  return [...by.values()];
+}
+
+const group = ch => (ch == null ? 'unknown' : ch >= 1 ? 'always' : ch >= 0.05 ? 'common' : ch >= 0.005 ? 'rare' : 'veryRare');
+export const DROP_GROUPS = ['always', 'common', 'rare', 'veryRare', 'unknown'];
+
+/** view для блока drops: строки дропа с шансом, тиром, ценой и отметкой RNG Meter */
+export function dropsView(ctx, rows, { rng = [], tierLabel = t => tx`с T${t}`, mobLink = null, reqOk = null } = {}) {
+  const cat = ctx.catalog;
+  const market = !noMarket(ctx);
+  const rngSet = new Set(rng.map(x => String(x).split(';')[0]));
+  const items = rows.map(d => {
+    const c = card(cat, d.id);
+    const range = (d.extra || []).map(x => /Drop Count: x([\d-]+)/.exec(x)?.[1]).find(Boolean);
+    return {
+      id: d.id, name: nameOf(cat, d.id), rarity: rarityOf(c?.rarity), count: range ? range.replace('-', '–') : d.count > 1 ? String(d.count) : null,
+      chance: d.chance, group: group(d.chance), tier: d.from > 1 ? tierLabel(d.from) : null,
+      price: market ? ctx.price(d.id) || 0 : 0,
+      rng: rngSet.has(String(d.id).split(';')[0]) || undefined, own: ctx.has?.(d.id) || undefined,
+      ...(d.req ? { need: d.req, ok: reqOk ? reqOk(d.req) : undefined } : {}),
+    };
+  }).sort((a, b) => DROP_GROUPS.indexOf(a.group) - DROP_GROUPS.indexOf(b.group) || (b.chance ?? 0) - (a.chance ?? 0) || b.price - a.price);
+  return { type: 'drops', items, groups: DROP_GROUPS.filter(g => items.some(i => i.group === g)), mob: mobLink, market };
+}
+
+/** Уровень, на котором слеер открывает рецепт: «Requires: Zombie Slayer 5» (или римскими) */
+export function recipeLevel(ix, id, label) {
+  const r = ix.recipeReq.get(id);
+  const m = r && new RegExp(`${label} Slayer (\\d+|[IVX]+)\\b`).exec(r);
+  return m ? Number(m[1]) || ROMAN[m[1]] || null : null;
+}
+
+/**
+ * Что открывают уровни ветки: рецепты («Requires: … N» у крафта) и вещи, которые можно носить с этого уровня
+ * (требование вещи, ребро slayer:key:N requires item). fallback — ручной список, если в справочнике пусто.
+ * → { [level]: { recipes: [id], wear: [id] } }
+ */
+export function levelUnlocks(cat, { node, label, fallback = {} }) {
+  const ix = catIndex(cat);
+  const out = {};
+  const add = (L, k, id) => { const o = (out[L] ||= { recipes: [], wear: [] }); if (!o[k].includes(id)) o[k].push(id); };
+  if (ix) {
+    for (const [id] of ix.recipeReq) { const L = recipeLevel(ix, id, label); if (L) add(L, 'recipes', id); }
+    for (const [from, list] of ix.edgesFrom) if (from.startsWith(node + ':')) for (const e of list) if (e.type === 'requires') add(Number(from.split(':').pop()), 'wear', e.to.replace(/^item:/, ''));
+  }
+  // ручные данные — только то, чего справочник не знает совсем (у NEU нет рецепта с требованием)
+  const known = new Set(Object.values(out).flatMap(o => [...o.recipes, ...o.wear]));
+  for (const [L, ids] of Object.entries(fallback)) for (const id of ids) if (!known.has(id)) add(Number(L), 'recipes', id);
+  // вещь, которую и крафтят, и носят с одного уровня, — только в рецептах
+  for (const o of Object.values(out)) o.wear = o.wear.filter(id => !o.recipes.includes(id));
+  return out;
+}
+
+/** Куда идёт дроп: снаряжение из этих материалов (на 2 шага вверх по рецептам), сгруппировано по веткам игры */
+export function dropUses(cat, ids, { depth = 2 } = {}) {
+  const ix = catIndex(cat);
+  if (!ix) return [];
+  const found = new Map();
+  let wave = [...new Set(ids)];
+  for (let d = 0; d < depth && wave.length; d++) {
+    const next = [];
+    for (const id of wave) for (const out of ix.usedIn.get(id) || []) {
+      const c = card(cat, out);
+      if (!c || found.has(out)) continue;
+      found.set(out, { id: out, via: id, gear: GEAR.has(c.kind) });
+      next.push(out);
+    }
+    wave = next;
+  }
+  return [...found.values()].filter(x => x.gear);
+}
+
+const META = new Set(['accessories', 'pets', 'minions']);
+export const branchesOf = (cat, id) => (card(cat, id)?.labels?.branch || []).filter(b => !META.has(b));
+
+/** Юнит пути (как в вики): броня — комплект, питомец — без редкости, остальное — сама вещь */
+const unitKey = c => (c.kind === 'pet' ? 'pet:' + String(c.id).split(';')[0] : c.kind === 'armor' && c.set ? 'set:' + c.set : c.id);
+
+/**
+ * view для блока stages: «Путь по этапам» по своему набору вещей (Начало → Endgame), карточки по виду вещи,
+ * ✓ на своих вещах и рамка «ты здесь». kinds — порядок видов в карточке этапа.
+ */
+export function stagesView(ctx, ids, { here = null, hereLabel = '', kinds = ['weapon', 'armor', 'accessory', 'equipment', 'pet'], perStage = 6 } = {}) {
+  const cat = ctx.catalog;
+  if (!cat) return null;
+  const units = new Map();
+  for (const id of new Set(ids)) {
+    const c = card(cat, id);
+    const st = c?.labels?.stage?.from;
+    if (!c || S(st) < 0 || !kinds.includes(c.kind)) continue;
+    const k = unitKey(c);
+    const u = units.get(k) || { ids: [], rep: c, kind: c.kind };
+    u.ids.push(id);
+    if (S(st) < S(u.rep.labels.stage.from)) u.rep = c;
+    units.set(k, u);
+  }
+  const stages = STAGES.map(s => {
+    const list = [...units.values()].filter(u => u.rep.labels.stage.from === s)
+      .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || rank(b.rep.rarity) - rank(a.rep.rarity) || nameOf(cat, a.rep.id).localeCompare(nameOf(cat, b.rep.id)));
+    const items = list.map(u => ({ id: u.rep.id, name: u.rep.kind === 'armor' && u.rep.set ? setName(cat, u.rep) : nameOf(cat, u.rep.id), rarity: rarityOf(u.rep.rarity), kind: u.kind, own: u.ids.some(id => ctx.has?.(id)) || undefined, more: u.ids.length > 1 ? u.ids.length : undefined }));
+    return { key: s, count: items.length, own: items.filter(i => i.own).length, items: items.slice(0, perStage), rest: Math.max(0, items.length - perStage) };
+  });
+  return { type: 'stages', stages, here, hereLabel, total: units.size };
+}
+
+const setName = (cat, c) => {
+  const n = nameOf(cat, c.id);
+  const m = /^(.*?)\s+(Helmet|Chestplate|Leggings|Boots|Mask|Hood|Cap|Crown|Head|Hat)$/.exec(n);
+  return m ? tx`${m[1]} (комплект)` : n;
+};
+
+/** Этап «ты здесь» по уровню ветки (как в вики: пороги на каждый этап) */
+export function hereByLevel(level, steps) {
+  if (level == null) return null;
+  const i = steps.findIndex(x => level <= x);
+  return STAGES[i < 0 ? STAGES.length - 1 : i];
+}

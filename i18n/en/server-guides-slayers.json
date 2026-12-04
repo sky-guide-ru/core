@@ -92,5 +92,15 @@
  "{0}{1} Что надеть — в таблице ниже.": "{0}{1} What to wear is in the table below.",
  "Побед {0} из {1} {2}. ": "Wins: {0} out of {1} {2}. ",
  "Подтяни урон и живучесть.": "Improve damage and survivability.",
- " На T{0} пока {1} {2} из {3} {4}.": " On T{0} so far {1} {2} out of {3} {4}."
+ " На T{0} пока {1} {2} из {3} {4}.": " On T{0} so far {1} {2} out of {3} {4}.",
+ "{0} в цифрах": "{0} in numbers",
+ "Вещи этого слеера: за уровни, из дропа босса и из его материалов. Этап — по полному пути добычи, как в вики.": "Items of this slayer: from levels, from the boss drop and made from its materials. Stage follows the full way to get the item, as in the wiki.",
+ "Вещи": "Items",
+ "Вещи за уровни, из дропа босса и из его материалов. Нажми на вещь — откроется её карточка в вики.": "Items from levels, from the boss drop and made from its materials. Click an item to open its wiki card.",
+ "Требования": "Requirements",
+ "Рецепты — что можно скрафтить с этого уровня, «Носить» — что можно надеть. Опыт — сколько всего нужно набрать.": "Recipes are what you can craft from this level, Wear is what you can put on. XP is the total you need.",
+ "Дроп босса": "Boss drops",
+ "Шанс — на верхнем тире. RNG — можно выбрать целью RNG Meter у Maddox: при полной шкале вещь выпадет гарантированно.": "Chance is for the top tier. RNG means you can pick it as the RNG Meter goal at Maddox: when the meter is full, the item drops for sure.",
+ "Куда идёт дроп в других ветках": "Where the drops go in other branches",
+ "Снаряжение других веток, которое крафтят из материалов этого босса.": "Gear from other branches crafted from this boss's materials."
 }

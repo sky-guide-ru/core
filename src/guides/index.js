@@ -72,6 +72,8 @@ export const GROUPS = {
  * @param {Object} analysis  state.analysis ({ acc, gear, roadmap, map, plan, summary, methods })
  * @param {Object} deps  { priceOf, priceInfo, itemName, constants }
  */
+const safeGet = f => { try { return f(); } catch { return null; } };
+
 export function guideCtx(member, analysis = {}, deps = {}) {
   const adv = makeCtx(member, analysis?.acc, analysis?.gear, { price: deps.priceOf, itemName: deps.itemName, constants: deps.constants, items: deps.items });
   return {
@@ -88,6 +90,7 @@ export function guideCtx(member, analysis = {}, deps = {}) {
     items: deps.items || null,              // Map id → предмет NEU (координаты NPC для подсказок)
     market: deps.market || null,            // MarketCtx (цены Bazaar/AH для гайда The Forge); без него — только цены priceOf
     collections: deps.collections || null,  // пороги коллекций для «Requires: Mithril X»
+    catalog: safeGet(() => deps.catalog) || null, // справочник предметов (core/catalog) — общие блоки catalog-kit.js; нет — старые секции
   };
 }
 

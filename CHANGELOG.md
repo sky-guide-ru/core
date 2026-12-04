@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.17
+
+- RU: гайды читают справочник (`ctx.catalog`, api передаёт его через `guideDeps.catalog`). Общие блоки `guides/catalog-kit.js`: дроп нескольких тиров моба одной строкой (`tierDrops`, `dropsView` → блок `drops`), что открывают уровни — рецепты по «Requires: … N» и вещи по требованию (`levelUnlocks`), куда идёт дроп (`dropUses`), путь по этапам своего набора вещей с «ты здесь» (`stagesView` → блок `stages`), режим профиля без рынка (`noMarket`, `waysOf`). Без справочника гайды показывают прежние секции.
+- RU: гайд Revenant Horror по шаблону v1 (`guides/slayer-view.js`): «в цифрах», тиры карточками, путь по этапам, что открывают уровни, дроп босса с шансом, тиром, требованием уровня и RNG Meter, куда идёт дроп в Dungeons. Остальные Slayers получают те же данные; карточки «пошагово» — пока только у Revenant.
+- RU: граф: у дропа появилось требование уровня из вики (`req`: «Zombie Slayer 7» — Revenant Viscera, Scythe Blade и т. д.), переносится и на тот же дроп из NEU; «Atoned Horror Tier V» вики = Revenant Horror V (раньше двоился отдельным мобом).
+- EN: guides read the catalog (`ctx.catalog`); shared blocks in `guides/catalog-kit.js` (`drops`, `stages` views, level unlocks, drop uses, no-market mode). Revenant Horror guide on template v1. Catalog: wiki drop requirements (`req`) carried over to NEU drops; Atoned Horror Tier V merged into Revenant Horror V.
+
 ## 0.4.16
 
 - RU: Essence из сундуков награды Catacombs F1–F7 и M1–M7 (страницы вики «Floor N/Loot», гарантированное количество по сундукам) и из сундуков Kuudra по тирам (Free Chest, у Infernal ещё Paid Chest) — источники `dungeon_chest`/`kuudra_chest` с `perRun`, `count`–`countMax`, `chance: 1`. В «Как получить» — одна строка «от N шт. на F1 до M шт. на M7 за забег».
