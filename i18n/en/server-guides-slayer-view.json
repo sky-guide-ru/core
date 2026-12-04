@@ -35,5 +35,22 @@
  "Подробнее — в блоке «Питомцы для слееров» выше.": "More in the «Pets for slayers» block above.",
  "старт": "start",
  "дальше": "next",
- "Что обычно берут на этого босса: сверху вниз от простого к лучшему. Что подходит из твоих вещей — в блоке «Что надеть» выше.": "What players usually take for this boss: top to bottom, from simple to best. What fits from your own items is in the «What to wear» block above."
+ "Что обычно берут на этого босса: сверху вниз от простого к лучшему. Что подходит из твоих вещей — в блоке «Что надеть» выше.": "What players usually take for this boss: top to bottom, from simple to best. What fits from your own items is in the «What to wear» block above.",
+ "Tarantula Armor открывается на 4 уровне, Primordial Armor — на 7.": "Tarantula Armor unlocks at level 4, Primordial Armor at level 7.",
+ "Лучникам: Spider Shortbow, потом Mosquito Shortbow.": "For archers: Spider Shortbow, then Mosquito Shortbow.",
+ "Бонус к урону по паукам. Книга Bane of Arthropods VI падает с самого босса.": "A damage bonus against spiders. The Bane of Arthropods VI book drops from the boss itself.",
+ "Босс бьёт истинным уроном (True Damage): важны Health и True Defense. Sorrow и Necron тоже подходят.": "The boss deals True Damage: Health and True Defense matter. Sorrow and Necron also work.",
+ "Подойдёт и любой сильный меч ближнего боя, например Hyperion.": "Any strong melee sword works too, for example Hyperion.",
+ "Открывается на 3 уровне и становится сильнее с каждым убитым эндерменом.": "Unlocks at level 3 and gets stronger with every Enderman killed.",
+ "Щит босса ломается числом ударов, а не уроном: быстрее всего его сбивают Atomsplit Katana и Terminator.": "The boss shield breaks by the number of hits, not damage: Atomsplit Katana and Terminator break it fastest.",
+ "Кинжал Ashen и Auric": "Ashen and Auric dagger",
+ "Босса бьют только кинжалы этого слеера. Нужны оба кинжала: щит требует то один, то другой.": "Only this slayer's daggers damage the boss. You need both daggers: the shield asks for one or the other.",
+ "Кинжал Spirit и Crystal": "Spirit and Crystal dagger",
+ "Против щита переключай аттюнмент кинжала правой кнопкой, чтобы цвет совпал.": "Against the shield, switch the dagger attunement with right click so the color matches.",
+ "Обе из сундуков Kuudra. На старте хватит любой сильной брони.": "Both come from Kuudra chests. Any strong armor is enough at the start.",
+ "Wisp лечит у огненных столбов и защищает от Blaze. Каждый следующий — улучшение прошлого.": "A Wisp heals near fire pillars and protects against Blazes. Each next one is an upgrade of the previous.",
+ "В Rift своё снаряжение: решают Hearts и Rift-статы, а не броня основного мира.": "The Rift has its own gear: Hearts and Rift stats matter, not main-world armor.",
+ "Добивание": "Finisher",
+ "Колом добивают босса, когда у него осталось мало здоровья.": "The stake finishes the boss when it is low on health.",
+ "Все три вещи открывают уровни этого слеера.": "All three items are unlocked by this slayer's levels."
 }

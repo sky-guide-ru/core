@@ -78,6 +78,8 @@ export function bossDrops(ctx, key, rng, lvl = 0) {
   const top = mobs[mobs.length - 1].mob;
   // «Zombie Slayer 7» — дроп падает только с этого уровня; у вошедшего игрока ✓ или ✕
   const reqOk = ctx.m?.guest ? null : r => { const n = Number(new RegExp(`${REQ_LABEL[key]} Slayer (\\d+)`).exec(r)?.[1]); return Number.isFinite(n) ? lvl >= n : undefined; };
+  // «… Slayer 1» есть у каждого, кто вообще дошёл до T2: такое требование — шум
+  for (const r of rows) if (/ Slayer 1$/.test(r.req || '')) r.req = null;
   return { mobs, rows, view: { ...dropsView(ctx, rows, { rng, mobLink: top, reqOk }), slayer: true } };
 }
 
@@ -135,7 +137,7 @@ export function wearView(rows, farmTier, more = []) {
       key: `w${i}`, name: cellText(tier), icon: weapon?.item || undefined,
       chip: { text: cellText(verdict), tone },
       state: i + 1 === farmTier ? 'next' : tone === 'good' ? 'done' : tone === 'bad' ? 'off' : undefined,
-      ...(facts.length ? { facts } : { hint: tx`Победы уже есть: подбирать набор не нужно` }),
+      ...(facts.length ? { facts } : tone === 'good' ? { hint: tx`Победы уже есть: подбирать набор не нужно` } : {}),
       ...(more[i]?.parts?.length ? { more: { label: tx`Набор по частям`, note: more[i].note, parts: more[i].parts } } : {}),
     };
   });
@@ -161,6 +163,33 @@ const GEAR_TIPS = {
     { name: 'Зачарование', ord: true, path: [['SMITE;6', 'Smite VI'], ['SMITE;7', 'Smite VII']], hint: 'Большой бонус к урону по нежити. Книга Smite VI падает с самого босса.' },
     { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
   ],
+  spider: [
+    { name: 'Броня', path: [['TARANTULA_CHESTPLATE', 'Tarantula Armor'], ['PRIMORDIAL_CHESTPLATE', 'Primordial Armor']], hint: 'Tarantula Armor открывается на 4 уровне, Primordial Armor — на 7.' },
+    { name: 'Оружие', path: [['RECLUSE_FANG', 'Recluse Fang'], ['SCORPION_FOIL', 'Scorpion Foil'], ['STING', 'Sting']], hint: 'Лучникам: Spider Shortbow, потом Mosquito Shortbow.' },
+    { name: 'Зачарование', ord: true, path: [['BANE_OF_ARTHROPODS;6', 'Bane of Arthropods VI'], ['BANE_OF_ARTHROPODS;7', 'Bane of Arthropods VII']], hint: 'Бонус к урону по паукам. Книга Bane of Arthropods VI падает с самого босса.' },
+    { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
+  ],
+  wolf: [
+    { name: 'Броня', path: [['MASTIFF_CHESTPLATE', 'Mastiff Armor'], ['HELMET_OF_THE_PACK', 'Armor of the Pack']], hint: 'Босс бьёт истинным уроном (True Damage): важны Health и True Defense. Sorrow и Necron тоже подходят.' },
+    { name: 'Оружие', path: [['SHAMAN_SWORD', 'Shaman Sword'], ['EDIBLE_MACE', 'Edible Mace'], ['POOCH_SWORD', 'Pooch Sword']], hint: 'Подойдёт и любой сильный меч ближнего боя, например Hyperion.' },
+    { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
+  ],
+  enderman: [
+    { name: 'Броня', path: [['FINAL_DESTINATION_CHESTPLATE', 'Final Destination Armor']], hint: 'Открывается на 3 уровне и становится сильнее с каждым убитым эндерменом.' },
+    { name: 'Оружие', path: [['VOIDEDGE_KATANA', 'Voidedge Katana'], ['VORPAL_KATANA', 'Vorpal Katana'], ['ATOMSPLIT_KATANA', 'Atomsplit Katana']], hint: 'Щит босса ломается числом ударов, а не уроном: быстрее всего его сбивают Atomsplit Katana и Terminator.' },
+    { name: 'Питомец', ord: true, path: [['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
+  ],
+  blaze: [
+    { name: 'Кинжал Ashen и Auric', path: [['FIREDUST_DAGGER', 'Firedust Dagger'], ['BURSTFIRE_DAGGER', 'Kindlebane Dagger'], ['HEARTFIRE_DAGGER', 'Pyrochaos Dagger']], hint: 'Босса бьют только кинжалы этого слеера. Нужны оба кинжала: щит требует то один, то другой.' },
+    { name: 'Кинжал Spirit и Crystal', path: [['MAWDUST_DAGGER', 'Twilight Dagger'], ['BURSTMAW_DAGGER', 'Mawdredge Dagger'], ['HEARTMAW_DAGGER', 'Deathripper Dagger']], hint: 'Против щита переключай аттюнмент кинжала правой кнопкой, чтобы цвет совпал.' },
+    { name: 'Броня', ord: true, path: [['CRIMSON_CHESTPLATE', 'Crimson Armor'], ['AURORA_CHESTPLATE', 'Aurora Armor']], hint: 'Обе из сундуков Kuudra. На старте хватит любой сильной брони.' },
+    { name: 'Питомец', ord: true, path: [['DROPLET_WISP;1', 'Droplet Wisp'], ['FROST_WISP;2', 'Frost Wisp'], ['GLACIAL_WISP;3', 'Glacial Wisp'], ['SUBZERO_WISP;4', 'Subzero Wisp']], hint: 'Wisp лечит у огненных столбов и защищает от Blaze. Каждый следующий — улучшение прошлого.' },
+  ],
+  vampire: [
+    { name: 'Оружие', path: [['SILVER_LACED_KARAMBIT', 'Silver-Laced Karambit'], ['SILVERTWIST_KARAMBIT', 'Silver-Twist Karambit']], hint: 'В Rift своё снаряжение: решают Hearts и Rift-статы, а не броня основного мира.' },
+    { name: 'Добивание', path: [['STEAK_STAKE', 'Steak Stake'], ['SHARP_STEAK_STAKE', "Super Sharp 'n Stabby Steak Stake"]], hint: 'Колом добивают босса, когда у него осталось мало здоровья.' },
+    { name: 'Броня', path: [['ANTI_BITE_SCARF', 'Anti-Bite Scarf'], ['LEGGINGS_OF_THE_COVEN', 'Leggings of the Coven'], ['LIVELY_SEPULTURE_CHESTPLATE', 'Lively Sepulture Chestplate']], hint: 'Все три вещи открывают уровни этого слеера.' },
+  ],
 };
 const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
 /** «Снаряжение»: общий совет на босса цепочками вещей (Броня / Оружие / Зачарование / Питомец) вместо списка строк */
@@ -179,7 +208,13 @@ export function dropUsesView(ctx, { rows }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const byId = new Map(rows.map(r => [r.id, r]));
-  const items = dropUsesBy(cat, rows.map(r => r.id)).map(({ id, uses }) => {
+  const dropped = new Set(rows.map(r => r.id));
+  const srcOf = id => (card(cat, id)?.sources || []).map(k => cat.sources?.[k]).filter(Boolean);
+  // не материал босса: гемы и то, что крафтят из обычных ресурсов (Enchanted Blaze Powder) — их добывают и без слеера
+  const own = id => card(cat, id)?.kind !== 'gemstone' && !srcOf(id).some(x => x.kind === 'craft' && !(x.inputs || []).every(n => dropped.has(n.id)));
+  const items = dropUsesBy(cat, rows.filter(r => own(r.id)).map(r => r.id)).map(({ id, uses: all }) => {
+    const seen = new Set();
+    const uses = all.filter(u => { const n = nameOf(cat, u.id); if (seen.has(n)) return false; seen.add(n); return true; });
     const d = byId.get(id);
     // сначала ранние вещи, потом поздние: так видно, когда материал пригодится
     const list = uses.map(u => ({ ...u, st: stageOf(cat, u.id), br: branchesOf(cat, u.id) }))
@@ -228,4 +263,9 @@ export function moneyView(ctx, { rows, tier, questCost }) {
       { label: tx`В среднем чистыми`, value: tx`${net < 0 ? '−' : ''}${fmtCoins(Math.abs(Math.round(net)))}`, tone: net >= 0 ? 'good' : 'warn' },
     ],
   };
+}
+
+/** Секция-список шагов (Кинжалы по тирам) карточками: заголовок шага, пояснение, значки вещей */
+export function stepsView(sec) {
+  return { type: 'tiles', items: (sec.items || []).map((x, i) => ({ key: `s${i}`, name: x.title, icon: x.items?.[0], state: x.done ? 'done' : x.current ? 'next' : undefined, text: Array.isArray(x.text) ? x.text[0] : x.text || '', hint: Array.isArray(x.text) ? x.text.slice(1).join(' ') : '', items: x.items || [] })) };
 }

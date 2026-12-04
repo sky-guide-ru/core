@@ -36,7 +36,8 @@ export function catIndex(cat) {
 }
 
 export const card = (cat, id) => cat?.items?.[id] || null;
-export const nameOf = (cat, id) => strip(card(cat, id)?.name) || id;
+// у обликов питомцев имя в данных из двух строк («Void Conqueror» + «Enderman»): расклеиваем
+export const nameOf = (cat, id) => (strip(card(cat, id)?.name) || id).replace(/([a-zа-я])([A-ZА-Я][a-zа-я])/g, '$1 $2');
 export const stageOf = (cat, id) => card(cat, id)?.labels?.stage?.from || null;
 
 /** Ironman / Stranded / Bingo: рынок игроков закрыт — цен Bazaar и аукциона в гайде не показываем */
@@ -142,7 +143,14 @@ const META = new Set(['accessories', 'pets', 'minions']);
 export const branchesOf = (cat, id) => (card(cat, id)?.labels?.branch || []).filter(b => !META.has(b));
 
 /** Юнит пути (как в вики): броня — комплект, питомец — без редкости, остальное — сама вещь */
-const unitKey = c => (c.kind === 'pet' ? 'pet:' + String(c.id).split(';')[0] : c.kind === 'armor' && c.set ? 'set:' + c.set : c.id);
+const PIECE_OF = /^(Helmet|Chestplate|Leggings|Boots) of (.+)$/;
+const unitKey = c => {
+  if (c.kind === 'pet') return 'pet:' + String(c.id).split(';')[0];
+  if (c.kind === 'armor' && c.set) return 'set:' + c.set;
+  const n = strip(c.name) || c.id;
+  const m = c.kind === 'armor' && PIECE_OF.exec(n);
+  return m ? 'set:of:' + m[2] : 'name:' + n; // улучшения одной вещи (Anti-Bite Scarf двух тиров) — один юнит
+};
 
 /**
  * view для блока stages: «Путь по этапам» по своему набору вещей (Начало → Endgame), карточки по виду вещи,
@@ -165,7 +173,7 @@ export function stagesView(ctx, ids, { here = null, hereLabel = '', kinds = ['we
   const stages = STAGES.map(s => {
     const list = [...units.values()].filter(u => u.rep.labels.stage.from === s)
       .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || rank(b.rep.rarity) - rank(a.rep.rarity) || nameOf(cat, a.rep.id).localeCompare(nameOf(cat, b.rep.id)));
-    const items = list.map(u => ({ id: u.rep.id, name: u.rep.kind === 'armor' && u.rep.set ? setName(cat, u.rep) : nameOf(cat, u.rep.id), rarity: rarityOf(u.rep.rarity), kind: u.kind, own: u.ids.some(id => ctx.has?.(id)) || undefined, more: u.ids.length > 1 ? u.ids.length : undefined }));
+    const items = list.map(u => ({ id: u.rep.id, name: u.rep.kind === 'armor' && u.ids.length > 1 ? setName(cat, u.rep) : nameOf(cat, u.rep.id), rarity: rarityOf(u.rep.rarity), kind: u.kind, own: u.ids.some(id => ctx.has?.(id)) || undefined, more: u.ids.length > 1 ? u.ids.length : undefined }));
     return { key: s, count: items.length, own: items.filter(i => i.own).length, items: items.slice(0, perStage), rest: Math.max(0, items.length - perStage) };
   });
   return { type: 'stages', stages, here, hereLabel, total: units.size };
@@ -173,6 +181,8 @@ export function stagesView(ctx, ids, { here = null, hereLabel = '', kinds = ['we
 
 const setName = (cat, c) => {
   const n = nameOf(cat, c.id);
+  const of = PIECE_OF.exec(n);
+  if (of) return tx`Armor of ${of[2]} (комплект)`;
   const m = /^(.*?)\s+(Helmet|Chestplate|Leggings|Boots|Mask|Hood|Cap|Crown|Head|Hat)$/.exec(n);
   return m ? tx`${m[1]} (комплект)` : n;
 };
