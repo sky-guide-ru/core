@@ -134,3 +134,23 @@ test('Prestige Kuudra и текст Hypixel «где взять» не теря�
   assert.equal(p.note, '10 stars'); assert.deepEqual(p.essence, [{ type: 'CRIMSON', amount: 150 }]);
   assert.equal(waysFor('X', cat)[0].text, 'Purchased at the Dark Auction.');
 });
+
+test('anvilChain: книга чар — сколько штук каждого уровня нужно', async () => {
+  const { anvilChain } = await import('../src/wiki/item.js');
+  const c = {
+    items: {
+      'L;1': { name: 'L I', sources: [] },
+      'L;2': { name: 'L II', sources: ['anvil:L;2'] },
+      'L;3': { name: 'L III', sources: ['lore:L;3', 'anvil:L;3'] },
+      X: { name: 'X', sources: ['craft:X'] },
+    },
+    sources: {
+      'anvil:L;2': { kind: 'anvil', inputs: [{ id: 'L;1', count: 2 }] },
+      'anvil:L;3': { kind: 'anvil', inputs: [{ id: 'L;2', count: 2 }] },
+      'lore:L;3': { kind: 'lore' }, 'craft:X': { kind: 'craft', inputs: [{ id: 'L;1', count: 1 }] },
+    },
+  };
+  assert.deepEqual(anvilChain('L;3', c).map(x => [x.id, x.count]), [['L;1', 4], ['L;2', 2], ['L;3', 1]]);
+  assert.equal(anvilChain('L;1', c), null);
+  assert.equal(anvilChain('X', c), null);
+});

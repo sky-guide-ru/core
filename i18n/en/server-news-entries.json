@@ -512,5 +512,9 @@
  "Путь по этапам в вики точнее": "Wiki path by stage is more accurate",
  "[Путь по этапам](wiki#wiki-path) сразу показывает все направления, питомца — один раз на все редкости.": "[Path by stage](wiki#wiki-path) shows every direction at once, and each pet once across rarities.",
  "Броня считается комплектами, а лопаты и кирки перешли из Combat в Mining.": "Armor is counted by set, and shovels and pickaxes moved from Combat to Mining.",
- "Этап вещи считается по всему пути добычи: крафт, шанс дропа, нужные Slayer, этажи и скиллы.": "An item's stage now follows its whole obtain path: crafting, drop chance, required Slayer, floors and skills."
+ "Этап вещи считается по всему пути добычи: крафт, шанс дропа, нужные Slayer, этажи и скиллы.": "An item's stage now follows its whole obtain path: crafting, drop chance, required Slayer, floors and skills.",
+ "Книги чар: вся цепочка и цена": "Enchanted books: the full chain and cost",
+ "У книги в [вики](wiki) видно, сколько книг каждого уровня нужно, например 16 × Legion I на Legion V.": "A book in the [wiki](wiki) shows how many books of each level it takes, e.g. 16 × Legion I for Legion V.",
+ "Рядом цены Bazaar и подсказка, что дешевле: собрать самому или купить сразу.": "Bazaar prices sit next to it with a hint on what is cheaper: combine it yourself or buy it outright.",
+ "Описание как в игре стоит в карточке предмета первым и показано целиком.": "The in-game description now comes first on the item card and is shown in full."
 }

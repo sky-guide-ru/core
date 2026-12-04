@@ -88,5 +88,26 @@ export function itemPage(id, cat, opt = {}) {
     usedIn: usedIn.slice(0, 24).map(ref), usedInTotal: usedIn.length,
     npcSell: c.npcSell || null, price: ironman ? null : price,
     lore: opt.lore || null,
+    chain: anvilChain(id, cat),
   };
+}
+
+/**
+ * Цепочка «собрать самому» на Anvil (книги чар): от самого низкого уровня до этого, сколько штук каждого нужно на 1 вещь.
+ * Legion V → [{ Legion I, 16 }, … , { Legion IV, 2 }, { Legion V, 1 }]. Нет Anvil-рецепта — null.
+ */
+export function anvilChain(id, cat) {
+  const out = [];
+  let cur = id, count = 1;
+  const seen = new Set();
+  while (cur && !seen.has(cur)) {
+    seen.add(cur);
+    const k = cat?.items?.[cur];
+    out.unshift({ id: cur, name: k?.name || cur, rarity: k?.rarity || null, count });
+    const src = (k?.sources || []).map(s => cat.sources?.[s]).find(s => s?.kind === 'anvil' && s.inputs?.length === 1);
+    if (!src) break;
+    count *= src.inputs[0].count || 1;
+    cur = src.inputs[0].id;
+  }
+  return out.length > 1 ? out : null;
 }
