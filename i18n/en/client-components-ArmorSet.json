@@ -13,5 +13,12 @@
  "Купить всё готовым": "Buy everything ready-made",
  "Итого за весь сет ({0} шт.)": "Total for the full set ({0} pcs)",
  "Итого за недостающие ({0} из {1})": "Total for missing pieces ({0} of {1})",
- "Материалы на крафт": "Crafting materials"
+ "Материалы на крафт": "Crafting materials",
+ "Нагр.": "Chest.",
+ "Пон.": "Legs",
+ "Бот.": "Boots",
+ "Без звёзд, камней и бонуса сета.": "No stars, gems or set bonus.",
+ "Цена сета": "Set price",
+ "Каждый кусок": "Each piece",
+ "Сет · {0}": "Set · {0}"
 }

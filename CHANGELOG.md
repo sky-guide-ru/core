@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.14
+
+- RU: улучшения вещи для вики с точным приростом (`wiki/upgrades.js`: `wikiUpgrades`, `mergeSet`, `metricFor`, `markSteps`). Метрика по виду вещи: урон удара `(5+Damage)(1+Strength/100)(1+Crit Damage/100)` у оружия, урон и EHP у брони бойца, EHP у танка, урон способностей у мага, Fortune/Speed у инструментов, Magical Power у талисманов. База — типичные статы игрока этапа вещи (`BASE`, пишется в `basis`).
+- RU: шаг — прибавка в %, цена, монет за +1% и пометка: `good` (≤0,5 медианы цены за +1%), `bad` (≥2,5), `small` (<0,3%), `core` (свитки Wither, двигатель и бак бура), `situational`. Reforge — лучший из камней и Blacksmith, звёзды +10% в Dungeons (иначе +2%), Master Star +5%, Gemstone Perfect, чары по таблицам вики (`data/enchant-effects.json`, 114 чар). Все чары и reforges с приростом, у питомца — Pet Items и редкость выше, у миньона — топливо и улучшения (% скорости). Сет — шаги четырёх кусков вместе.
+- EN: exact upgrade gains for the wiki (`wikiUpgrades`): per-item metric (melee damage, damage + EHP, EHP, ability damage, Fortune/Speed, Magical Power) against typical stats for the item's stage, cost per +1% and good/bad/small/core/situational marks; all enchants and reforges with gains; pet items and minion fuels/upgrades; whole-set merge (`mergeSet`).
+
 ## 0.4.13
 
 - RU: лут боссов этажей Catacombs — сундук награды, а не дроп. У NEU он записан «дропом» босса (Bonzo…Necron, обычный и Master Mode): теперь это источник `dungeon_chest` с `where: floor:F7|M7`, `by` (босс), ценой сундука и шансом; сундук без пометки «Found in» — самый частый у этого босса, иначе Bedrock Chest (F5–F7) / Obsidian Chest (F1–F4), а вики его уточняет. Лут вики того же этажа не повторяется; «дроп» босса из вики тоже идёт сундуком. Ребро `loot` от этажа вместо `drops` от моба.
