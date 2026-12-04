@@ -222,7 +222,7 @@ export function nodeStage(id, nodes = {}) {
  * @param {Array} edges
  * @returns {Map<string, { gate:number, hours:number, stage:number, via:string|null, how:string, why:string[] }>}
  */
-function factsFor(facts = FACTS_RAW) {
+export function factsFor(facts = FACTS_RAW) {
   const exact = new Map(), rx = [];
   for (const [k, v] of Object.entries(facts)) {
     if (k.startsWith('$')) continue;
@@ -234,7 +234,7 @@ function factsFor(facts = FACTS_RAW) {
     if (!f) return null;
     let stage = f.stage != null ? ST(f.stage) : null;
     if (f.byNum) { const n = +(m?.[1] ?? /\d+/.exec(id)?.[0] ?? 0); stage = ST(by(n, f.byNum.map(([a, b]) => [a ?? Infinity, b]))); }
-    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null };
+    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null, agree: f.agree || null };
   };
 }
 
@@ -252,12 +252,15 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
   // текст рецепта «Requires: Spider Slayer 7» / «Requires Bone III», если ребра unlocks нет (рецепты питомцев, слееров)
   const tierByTitle = new Map(Object.values(nodes).filter(n => n?.kind === 'collection_tier' && n.title).map(n => [n.title.toLowerCase(), n.id]));
   const SLAYER_ID = { zombie: 'zombie', spider: 'spider', wolf: 'wolf', enderman: 'enderman', blaze: 'blaze', vampire: 'vampire' };
-  const reqNode = txt => {
-    const t = String(txt || '').replace(/^Requires:?\s*/i, '').trim();
+  // «Requires: Gemstone X & HotM 6» — несколько замков через «&»
+  const reqNodes = txt => String(txt || '').replace(/^Requires:?\s*/i, '').split(/\s*&\s*/).map(t => {
+    t = t.trim();
     const m = /^(\w+) Slayer (?:LVL )?(\d+)$/i.exec(t);
     if (m && SLAYER_ID[m[1].toLowerCase()]) return `slayer:${SLAYER_ID[m[1].toLowerCase()]}:${m[2]}`;
+    const h = /^(?:HotM|Heart of the Mountain(?: Tier)?) (\d+)$/i.exec(t);
+    if (h) return `hotm:${h[1]}`;
     return tierByTitle.get(t.toLowerCase()) || null;
-  };
+  }).filter(Boolean);
   const islandStage = isl => (isl ? max(ISLAND[isl] ?? null, islandReq.get(isl) ?? null) : null);
   const itemReqStage = new Map();
   for (const c of cards.values()) {
@@ -331,21 +334,23 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
     // замки, общие для способа: тир коллекции/скилл, открывающий рецепт; остров NPC; событие; цена
     let g = null; const why = [];
     // рецепт открывает тир коллекции или уровень скилла: замок только у крафта, не у дропа или магазина
-    let ug = null; const uwhy = [];
+    // hg — уровень HotM для Forge: это замок самой Forge, а не рецепта, его не снимает и покупка ингредиентов
+    let ug = null, hg = null; const uwhy = [];
     if (CRAFTY.has(s.kind)) {
       const us = unlockOf.get(s.output) || [];
-      const rn = !us.length && s.req ? reqNode(s.req) : null;
-      for (const u of rn ? [rn] : us) { const x = unlockStage(u); if (x != null) { ug = max(ug, x); uwhy.push(u); } }
+      // своё требование рецепта (текст) добавляется к замкам коллекции: HotM у Forge есть только в тексте
+      const rn = s.req ? reqNodes(s.req) : [];
+      for (const u of new Set([...us, ...rn])) { const x = unlockStage(u); if (x != null) { ug = max(ug, x); uwhy.push(u); if (u.startsWith('hotm:')) hg = max(hg, x); } }
     }
     if (s.by && nodes[`npc:${s.by}`]?.island) { const x = islandStage(nodes[`npc:${s.by}`].island); if (x != null) { g = max(g, x); } }
     if (s.where && String(s.where).startsWith('event:')) g = max(g, EVENT[s.where.slice(6)] ?? E);
     const cg = coinGate(s.coins || 0); if (cg != null) { g = max(g, cg); why.push(`${Math.round(s.coins / 1e6)}M coins`); }
     if (s.unlock) { const x = nodeStage(s.unlock, nodes); if (x != null) g = max(g, x); }
-    return { g, why, ug, uwhy };
+    return { g, why, ug, uwhy, hg };
   }
 
   function evalSource(s) {
-    const { g: g0, why: why0, ug, uwhy } = gatesOf(s);
+    const { g: g0, why: why0, ug, uwhy, hg } = gatesOf(s);
     // замок рецепта (тир коллекции) — только у крафта; вещь с Bazaar можно купить и без рецепта (см. ниже)
     let g = max(g0, ug), why = [...why0, ...uwhy];
     const per = 1 / (s.count || 1);
@@ -370,8 +375,8 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
         if (s.kind === 'npc_shop' && !(s.inputs || []).length) commodity = true;
         // товар с Bazaar (вся цепочка из массовых материалов): рецепт не нужен, его покупают — замок тира коллекции снимаем
         if (commodity && !unknown && ug != null && CRAFTY.has(s.kind) && cards.get(s.output)?.kind === 'material' && !cards.get(s.output)?.flags?.soulbound) {
-          gate = g0; for (const i of s.inputs || []) { const v = get(i.id); if (v) gate = max(gate, v.gate); }
-          why = why0;
+          gate = max(g0, hg); for (const i of s.inputs || []) { const v = get(i.id); if (v) gate = max(gate, v.gate); }
+          why = hg != null ? [...why0, ...uwhy.filter(u => u.startsWith('hotm:'))] : why0;
         }
         if (s.kind === 'mutation') gate = max(gate, nodeStage('garden:7', nodes));
         if (s.kind === 'fusion' && !(s.inputs || []).length) gate = max(gate, islandStage(s.where));
@@ -481,7 +486,9 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
     const why = [...(v?.why || [])];
     if (req != null && (v?.gate == null || req > v.gate)) why.push('требования');
     if (stage > gate) why.push(`~${Math.round(hours)} ч`);
-    out.set(c.id, { gate, hours, stage, via: v?.via || null, how: v ? v.how : 'requires', check: !!v?.check, why });
+    // agree: расчёт сверен вручную и расходится с Hypixel game_stage сознательно (почему — в тексте факта)
+    const agree = factOf(c.id)?.agree || null;
+    out.set(c.id, { gate, hours, stage, via: v?.via || null, how: v ? v.how : 'requires', check: !!v?.check, why, ...(agree ? { agree } : {}) });
   }
   return out;
 }

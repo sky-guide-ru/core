@@ -208,9 +208,9 @@
   "how": "Rift: все глифы Sorcerer Okron"
  },
  "WIZARD_FACE": {
-  "stage": "mid",
+  "stage": "late",
   "hours": 2,
-  "how": "Rift: Wizardman, комплект из фрагментов"
+  "how": "Rift: Wizardman в W Logo, Wizardman Leggings и Ugly Boots"
  },
  "GOLDEN_BELT": {
   "stage": "late",
@@ -459,26 +459,22 @@
  "GRANDMA_WOLF;1": {
   "stage": "early",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 5",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 5"
  },
  "GRANDMA_WOLF;2": {
   "stage": "mid",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 10",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 10"
  },
  "GRANDMA_WOLF;3": {
-  "stage": "late",
+  "stage": "mid",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 15",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 15"
  },
  "GRANDMA_WOLF;4": {
-  "stage": "endgame",
+  "stage": "late",
   "hours": 1,
-  "how": "Grandma Wolf: Bestiary Milestone 20",
-  "check": true
+  "how": "Grandma Wolf: Bestiary Milestone 20"
  },
  "KUUDRA;0": {
   "stage": "mid",
@@ -522,51 +518,67 @@
  },
  "FROST_WISP;2": {
   "stage": "mid",
-  "hours": 5,
-  "how": "Wisp Upgrade Stone (Rare) из дропа Inferno Demonlord",
-  "check": true
+  "hours": 0,
+  "inputs": [
+   {
+    "id": "DROPLET_WISP;1"
+   },
+   {
+    "id": "UPGRADE_STONE_FROST"
+   }
+  ],
+  "how": "Droplet Wisp + Wisp Upgrade Stone (Rare)"
  },
  "GLACIAL_WISP;3": {
-  "stage": "late",
-  "hours": 10,
-  "how": "Wisp Upgrade Stone (Epic) из дропа Inferno Demonlord",
-  "check": true
+  "stage": "mid",
+  "hours": 0,
+  "inputs": [
+   {
+    "id": "FROST_WISP;2"
+   },
+   {
+    "id": "UPGRADE_STONE_GLACIAL"
+   }
+  ],
+  "how": "Frost Wisp + Wisp Upgrade Stone (Epic)"
  },
  "SUBZERO_WISP;4": {
-  "stage": "late",
-  "hours": 25,
-  "how": "Wisp Upgrade Stone (Legendary) из дропа Inferno Demonlord",
-  "check": true
+  "stage": "mid",
+  "hours": 0,
+  "inputs": [
+   {
+    "id": "GLACIAL_WISP;3"
+   },
+   {
+    "id": "UPGRADE_STONE_SUBZERO"
+   }
+  ],
+  "how": "Glacial Wisp + Wisp Upgrade Stone (Legendary)"
  },
  "EAGLE;0": {
   "stage": "early",
   "hours": 5,
-  "how": "Safari Essence Shop",
-  "check": true
+  "how": "Safari Essence Shop: 500 Safari Essence всего"
  },
  "EAGLE;1": {
   "stage": "early",
-  "hours": 10,
-  "how": "Safari Essence Shop",
-  "check": true
+  "hours": 15,
+  "how": "Safari Essence Shop: 1 500 Safari Essence всего"
  },
  "EAGLE;2": {
   "stage": "early",
-  "hours": 20,
-  "how": "Safari Essence Shop",
-  "check": true
+  "hours": 30,
+  "how": "Safari Essence Shop: 3 000 Safari Essence всего"
  },
  "EAGLE;3": {
-  "stage": "mid",
-  "hours": 30,
-  "how": "Safari Essence Shop",
-  "check": true
+  "stage": "early",
+  "hours": 50,
+  "how": "Safari Essence Shop: 5 000 Safari Essence всего"
  },
  "EAGLE;4": {
-  "stage": "mid",
-  "hours": 50,
-  "how": "Safari Essence Shop",
-  "check": true
+  "stage": "early",
+  "hours": 75,
+  "how": "Safari Essence Shop: 7 500 Safari Essence всего"
  },
  "/^CAMPFIRE_TALISMAN_(\\d+)$/": {
   "byNum": [
@@ -632,17 +644,20 @@
  "/^WEDDING_RING_(\\d)$/": {
   "byNum": [
    [
-    3,
-    "novice"
+    2,
+    "early"
+   ],
+   [
+    5,
+    "mid"
    ],
    [
     null,
-    "early"
+    "late"
    ]
   ],
   "hours": 0.5,
-  "how": "задание Romero and Juliette (The Park)",
-  "check": true
+  "how": "квест Romero and Juliette (The Park): шаг 4 на Crimson Isle, шаг 7 — 1 291 Intelligence, шаг 8 — Emerald Blade"
  },
  "ANCESTRAL_SPADE": {
   "stage": "mid",
@@ -667,8 +682,7 @@
  "VAMPIRE_MASK": {
   "stage": "mid",
   "hours": 2,
-  "how": "Spooky Festival: Party Chests при перке Foxy",
-  "check": true
+  "how": "Spooky Festival: Party Chests при перке Foxy «A Time for Giving»"
  },
  "IRIDIUM": {
   "stage": "late",
@@ -710,5 +724,1551 @@
  "/^CENTURY_(RING|ARTIFACT)$/": {
   "none": "limited",
   "how": "Raffle of the Century"
+ },
+ "HYPERGOLIC_IONIZED_CERAMICS": {
+  "stage": "late",
+  "hours": 1,
+  "how": "Inferno Minion на Hypergolic-топливе: 1 шт., когда топливо кончается"
+ },
+ "PHOENIX;7": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "дроп с любого моба: 1 на 6 млн убийств"
+ },
+ "/^ELLES_(LAVA_ROD|PICKAXE)$/": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Kuudra Perk Shop за 10 токенов внутри забега"
+ },
+ "ALPHA_PICK": {
+  "none": "legacy",
+  "how": "выдавали за вход на Alpha Network при тесте Crystal Hollows"
+ },
+ "/^DIAMOND_[A-Z]+_HEAD$/": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "рецепт — награда за 1 000 побед над боссом этажа"
+ },
+ "/^(BURSTFIRE|BURSTMAW)_DAGGER$/": {
+  "stage": "late",
+  "hours": 0,
+  "how": "Blaze Slayer 4: Kindlebane из Gold Magmafish, Mawdredge из Enchanted Sulphur Cube"
+ },
+ "DEAD_PLANT": {
+  "stage": "mid",
+  "hours": 0.2,
+  "how": "Greenhouse (Garden): мутация засыхает без воды или со временем"
+ },
+ "/^DOUBLE_PLANT(:\\d)?$/": {
+  "stage": "novice",
+  "hours": 0.01,
+  "how": "цветы в Village и The Park, Bone Meal на своём острове; часть продаёт Builder"
+ },
+ "/^SPEEDSTER_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/": {
+  "agree": "Sugar Cane III и Enchanted Sugar — набирается за вечер"
+ },
+ "/^PARTY_(HAT|CLOAK|GLOVES|BELT|NECKLACE)$/": {
+  "agree": "Party Gifts и Party Chests в праздник — шанс небольшой, но условий нет",
+  "stage": "novice",
+  "hours": 3,
+  "how": "Party Gifts и Party Chests в праздник"
+ },
+ "SNOWMAN_MASK": {
+  "agree": "Party Gifts в праздник, без условий"
+ },
+ "/^FIG_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/": {
+  "agree": "Galatea открывается с Foraging 12, Fig Log VIII"
+ },
+ "/^MANGROVE_(GRIPPERS|LOCKET|VINE)$/": {
+  "agree": "Galatea открывается с Foraging 12, Mangrove Log"
+ },
+ "/^(APEX_PRAEDATOR|NEX_TITANUM|EVERSTRETCH_LASSO)$/": {
+  "agree": "Galatea (Foraging 12), Vinesap VI–IX"
+ },
+ "INFINI_VACUUM_HOOVERIUS": {
+  "agree": "SkyMart: 2 500 Copper + Chirping Stereo, ~14 ч в Garden"
+ },
+ "SQUEAKY_MOUSEMAT": {
+  "agree": "дроп с Mouse (вредитель Garden), 1%"
+ },
+ "PET": {
+  "none": "admin",
+  "how": "служебная запись Hypixel API (общий «питомец»), не вещь"
+ },
+ "GODSEED": {
+  "stage": "late",
+  "hours": 10,
+  "how": "Greenhouse (Garden): растёт, только если рядом есть все положительные эффекты культур"
+ },
+ "RAY_OF_HELIOS": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "Harvest Feast: 1 на 500 млн собранных культур"
+ },
+ "/^PERFECT_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)_13$/": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "крафт из Tier XII и Enchanted Diamond Block (Diamond IX)"
+ },
+ "/^CRYPT_WITHERLORD_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD)$/": {
+  "none": "unreleased",
+  "how": "так и не вышла: была видна только в Essence Guide"
+ },
+ "/^FLAMEBREAKER_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/": {
+  "none": "legacy",
+  "how": "Ember Ash: сет выдали на один день до 0.12, теперь только обмен"
+ },
+ "DUECES_BUILDER_CLAY": {
+  "none": "legacy",
+  "how": "выдавал администратор за постройки на острове"
+ },
+ "DCTR_SPACE_HELM": {
+  "stage": "late",
+  "hours": 20,
+  "how": "Garden: редкий посетитель Spaceman"
+ },
+ "/^SALMON_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/": {
+  "stage": "early",
+  "hours": 1,
+  "how": "крафт из Enchanted Raw Salmon (Raw Salmon VI)"
+ },
+ "/^(CASHMERE_JACKET|OXFORD_SHOES|SATIN_TROUSERS|VELVET_TOP_HAT)$/": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Garden: награда посетителя Seymour"
+ },
+ "/^ELEANOR_(CAP|TUNIC|TROUSERS|SLIPPERS)$/": {
+  "stage": "late",
+  "hours": 3,
+  "how": "Rift: квест Madame Eleanor Q. Goldsworth (The Mountaintop)"
+ },
+ "MOLE_HAT": {
+  "stage": "early",
+  "hours": 1,
+  "how": "награда Molbert за квест Mole Problems"
+ },
+ "ZORROS_CAPE": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "Chocolate Shop: 20 млрд Chocolate, Chocolate Factory V и кролик Zorro"
+ },
+ "/^DOJO_(WHITE|YELLOW|GREEN)_BELT$/": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Dojo (Crimson Isle): очки у Master Tao"
+ },
+ "/^DOJO_(BLUE|BROWN)_BELT$/": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dojo (Crimson Isle): 4 000–6 000 очков у Master Tao"
+ },
+ "DOJO_BLACK_BELT": {
+  "stage": "late",
+  "hours": 4,
+  "how": "Dojo (Crimson Isle): 7 000 очков у Master Tao"
+ },
+ "RIFT_NECKLACE_OUTSIDE": {
+  "stage": "late",
+  "hours": 1,
+  "how": "Elise (Wizard Tower) после Supreme Timecharm в Rift"
+ },
+ "ENDER_GAUNTLET": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Ender Nodes в The End: ~3%"
+ },
+ "DAVIDS_CLOAK": {
+  "stage": "early",
+  "hours": 1,
+  "how": "David Hunterborough (Fusion House, Galatea) после его тренировки"
+ },
+ "SAFARI_BELT": {
+  "stage": "early",
+  "hours": 0,
+  "how": "выдают при входе в Critter Safari"
+ },
+ "SPARKLING_AMULET": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Critter Safari: перк Sparkling Specialist у Archie"
+ },
+ "/^(WIZARD_PORTAL_MEMENTO|VILLAGER_DOLL|GOLDEN_COLLAR|PAINTERS_PALETTE|LOCKED_BALLOT_BOX)$/": {
+  "none": "limited",
+  "how": "City Project: 10–20 вкладов, пока проект шёл"
+ },
+ "RUSTY_SPOON": {
+  "none": "limited",
+  "how": "Corrupt Goon в Hub, пока мэром была Aura"
+ },
+ "FRENCH_BREAD": {
+  "none": "legacy",
+  "how": "Alpha Network: Bonzo или Scarf во время теста"
+ },
+ "POTATO_BASKET": {
+  "none": "limited",
+  "how": "топ-1000 Potato Collection в Great Potato War"
+ },
+ "SHINY_RELIC": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "находки для Blood God Shrine (7 штук вызывают Ancient Pig)"
+ },
+ "EXPENSIVE_TOY": {
+  "stage": "late",
+  "hours": 10,
+  "how": "Generow: 600 подарков разным игрокам"
+ },
+ "RIFT_COMPLETION_MEMENTO": {
+  "stage": "late",
+  "hours": 0,
+  "how": "Wizard после всего сюжета Rift"
+ },
+ "JERRY_STONE": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Jerry Box (Hidden Jerry при мэре Jerry)"
+ },
+ "DWARVEN_TREASURE": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "события Dwarven Mines: 20% за участие"
+ },
+ "CANDY_CORN": {
+  "stage": "early",
+  "hours": 2,
+  "how": "Spooky Festival: Trick or Treat Chest, 3%"
+ },
+ "GOLDEN_BALL": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Jake: 1M coins за пойманного Loch Emperor (Moonglade Marsh)"
+ },
+ "ENDSTONE_GEODE": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Ender Nodes в The End: 1,4%"
+ },
+ "BULKY_STONE": {
+  "stage": "early",
+  "hours": 2,
+  "how": "клад после разговора с Treasure Hunter"
+ },
+ "OPTICAL_LENS": {
+  "stage": "mid",
+  "hours": 8,
+  "how": "The Watcher в Catacombs: 1,2%"
+ },
+ "OVERGROWN_GRASS": {
+  "stage": "mid",
+  "hours": 20,
+  "how": "Garden: посетитель или Harvest Bounty, 0,1%"
+ },
+ "FLOWERING_BOUQUET": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Garden: награда посетителя, 2%"
+ },
+ "BURROWING_SPORES": {
+  "stage": "mid",
+  "hours": 10,
+  "how": "Garden: 1 на 350 000 сломанных грибов"
+ },
+ "JERRY_STAFF": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Jerry Box (Hidden Jerry при мэре Jerry)"
+ },
+ "ENRAGER": {
+  "none": "legacy",
+  "how": "раньше выпадал из Paid Chest Kuudra, теперь недоступен"
+ },
+ "EMBER_ROD": {
+  "none": "legacy",
+  "how": "выпадал до 0.7.8, теперь недоступен"
+ },
+ "STINGER_BOW": {
+  "none": "unreleased",
+  "how": "отменён: был виден только в Essence Guide"
+ },
+ "GIANTS_EYE_SWORD": {
+  "none": "legacy",
+  "how": "выпадал из Bedrock Chest Master Mode VI"
+ },
+ "TIME_KNIFE": {
+  "none": "limited",
+  "how": "временный предмет боя с Sun Gecko"
+ },
+ "ALCHEMISTS_STAFF": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "Baar или Alchemage (Crimson Isle) за набор предметов"
+ },
+ "VOID_SWORD": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "Lone Adventurer (The End) за 200k после 5 Enderman"
+ },
+ "DRAGON_SHORTBOW": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Seer после задания Pearl Deal: 10%"
+ },
+ "/^POTION_(SPIRIT|MAGIC_FIND);\\d$/": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Spooky Festival: Fear Mongerer за Green Candy"
+ },
+ "POTION_SECRETS;1": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Brewing из предметов данжа в броне Lava Sea Creature или Monster Hunter"
+ },
+ "POTION_RIFT_GRAVITY;1": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Rift: Vending Machine (The Mountaintop) за 1 000 Motes"
+ },
+ "POTION_HARVEST_HARBINGER;5": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "Garden: награда посетителя Maeve"
+ },
+ "POIGNANT_LUCKY_CLOVER": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Garden: Carrot King Avatar с Poignant Carrot Bait"
+ },
+ "PET_ITEM_SPOOKY_CUPCAKE": {
+  "stage": "early",
+  "hours": 2,
+  "how": "Spooky Festival: Trick or Treat Chest, 1,7%"
+ },
+ "/^PET_ITEM_(COMBAT|FARMING|MINING|FORAGING|FISHING)_SKILL_BOOST_UNCOMMON$/": {
+  "stage": "early",
+  "hours": 0,
+  "how": "Zog (Village) за 250k coins"
+ },
+ "PET_ITEM_MINING_SKILL_BOOST_RARE": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "события Dwarven Mines: 20% за участие"
+ },
+ "PET_ITEM_TITANIUM_MINECART": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "события Dwarven Mines: 20% за участие"
+ },
+ "REAPER_GEM": {
+  "stage": "endgame",
+  "hours": 0,
+  "how": "Maddox за Zombie Slayer IX"
+ },
+ "DEAD_CAT_FOOD": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: Barrier Street"
+ },
+ "/^(COAL|IRON|GOLD)_ORE$/": {
+  "stage": "novice",
+  "hours": 0.1,
+  "how": "руда с Silk Touch (Coal Mine, Gold Mine)"
+ },
+ "/^(LAPIS|REDSTONE|DIAMOND|EMERALD)_ORE$/": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "руда с Silk Touch (Deep Caverns)"
+ },
+ "QUARTZ_ORE": {
+  "stage": "mid",
+  "hours": 0.2,
+  "how": "руда с Silk Touch (Crimson Isle)"
+ },
+ "/^(WINTER_ROD|AUGER_ROD|SPEEDSTER_ROD|FARMER_ROD|SPONGE_ROD|PRISMARINE_ROD|CHUM_ROD)$/": {
+  "none": "legacy",
+  "how": "рецепт или продажа убраны в обновлении рыбалки"
+ },
+ "/^(QUICKDRAW|HYPERCHARGE)_GARDEN_CHIP$/": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Garden: награда посетителя, 2%"
+ },
+ "/^(SYNTHESIS|EVERGREEN)_GARDEN_CHIP$/": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Greenhouse: Harvest Bounty, 3%"
+ },
+ "RAREFINDER_GARDEN_CHIP": {
+  "stage": "mid",
+  "hours": 10,
+  "how": "Garden: 1 на 200 000 собранных культур"
+ },
+ "TUTORIAL_GARDEN_CHIP": {
+  "stage": "early",
+  "hours": 3,
+  "how": "SkyMart (Garden) за 500 Copper или от Jeff"
+ },
+ "END_STONE_SHULKER": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Ender Nodes в The End: 1,9%"
+ },
+ "ECCENTRIC_PAINTING": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dark Auction: Eccentric Painting Bundle от 20M"
+ },
+ "PRECIOUS_PEARL": {
+  "stage": "late",
+  "hours": 30,
+  "how": "Crystal Nucleus: ~1 на 610 наград"
+ },
+ "ROCK_CANDY": {
+  "stage": "early",
+  "hours": 2,
+  "how": "Spooky Festival: Trick or Treat Chest, 2%"
+ },
+ "VITAMIN_DEATH": {
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Healthy-мобы Master Mode Catacombs: 0,4%"
+ },
+ "BAYOU_TRAVEL_SCROLL": {
+  "stage": "early",
+  "hours": 2,
+  "how": "Backwater Bayou: награда за вторую главу"
+ },
+ "MINING_3_TRAVEL_SCROLL": {
+  "stage": "mid",
+  "hours": 15,
+  "how": "Commission Milestone IV (250 заданий)"
+ },
+ "CRYSTAL_NUCLEUS_TRAVEL_SCROLL": {
+  "stage": "late",
+  "hours": 40,
+  "how": "Commission Milestone VI"
+ },
+ "HUB_DA_TRAVEL_SCROLL": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dark Auction"
+ },
+ "TORRHUS_SAFARI_ENTRANCE_TRAVEL_SCROLL": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Torrhus Canyon: награда за главу"
+ },
+ "CRITTER_CAPSULE": {
+  "stage": "early",
+  "hours": 0,
+  "how": "выдаёт Safari Manager при входе в Critter Safari"
+ },
+ "MASTERFUL_CRITTER_CAPSULE": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Critter Safari: перк Critter Master у Archie"
+ },
+ "FLOWER_GENERATOR_1": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dark Auction, от 2,5M"
+ },
+ "FROZEN_BAIT": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Glacial Cave: Frozen Treasure, 0,7%; вехи подарков Generow"
+ },
+ "DWARVEN_OS_ORE_OATS": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "события Dwarven Mines"
+ },
+ "MAGMA_ARROW": {
+  "stage": "mid",
+  "hours": 0.1,
+  "how": "Bundle of Magma Arrows: 256 шт., нужен Blaze Slayer 1"
+ },
+ "CANDYCOMB": {
+  "stage": "early",
+  "hours": 2,
+  "how": "Dungeon Secrets на любом этаже Catacombs"
+ },
+ "MINIATURE_NUKE": {
+  "none": "admin",
+  "how": "служебный предмет, в игре не выдаётся"
+ },
+ "JERRY_RUNE;3": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Jerry Box (Hidden Jerry при мэре Jerry)",
+  "check": true
+ },
+ "KUUDRA_WASHING_MACHINE": {
+  "none": "admin",
+  "how": "выдавали только на альфа-тесте Attributes (Centauri)"
+ },
+ "THEORETICAL_HOE": {
+  "none": "legacy",
+  "how": "Anita больше не продаёт чертёж (с 05.12.2025)"
+ },
+ "DRAGON_EGG_IN_A_BOX": {
+  "none": "limited",
+  "how": "Raffle of the Century, год 500"
+ },
+ "HEPHAESTUS_LUCKY_DIP": {
+  "none": "limited",
+  "how": "Raffle of the Century, год 500"
+ },
+ "PET_SIZED_CUPCAKE": {
+  "none": "limited",
+  "how": "Raffle of the Century, год 500"
+ },
+ "MAGMA_URCHIN_BUNDLE": {
+  "none": "limited",
+  "how": "Raffle of the Century, год 500"
+ },
+ "RNG_JUICE": {
+  "none": "limited",
+  "how": "Raffle of the Century, Gift Bag of the Century"
+ },
+ "MYSTERIOUS_PACKAGE": {
+  "none": "limited",
+  "how": "Raffle of the Century, Gift Bag of the Century"
+ },
+ "PAINT_CARTRIDGE": {
+  "none": "limited",
+  "how": "Raffle of the Century, Gift Bag of the Century"
+ },
+ "/^SLICE_OF_/": {
+  "none": "limited",
+  "how": "Raffle of the Century: задания и вехи"
+ },
+ "ENCHANTED_BOOK_BUNDLE_RAINBOW": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "ENCHANTED_BOOK_BUNDLE_SMALL_BRAIN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "ENCHANTED_BOOK_BUNDLE_ICE_COLD": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "ENCHANTED_BOOK_BUNDLE_POWER": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "ENCHANTED_BOOK_BUNDLE_CHIMERA": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "ENCHANTED_BOOK_BUNDLE_PRISMATIC": {
+  "none": "legacy",
+  "how": "убран из игры (был в Raffle of the Century, год 400)"
+ },
+ "ENCHANTED_BOOK_BUNDLE_BIG_BRAIN": {
+  "stage": "late",
+  "hours": 4,
+  "how": "Darker Auction при мэре Scorpius"
+ },
+ "ENCHANTED_BOOK_BUNDLE_VICIOUS": {
+  "stage": "late",
+  "hours": 4,
+  "how": "Darker Auction при мэре Scorpius"
+ },
+ "EDITOR_PENCIL": {
+  "none": "admin",
+  "how": "награда редакторам вики Hypixel"
+ },
+ "WIKI_JOURNAL": {
+  "none": "admin",
+  "how": "награда авторам вики Hypixel"
+ },
+ "GAME_BREAKER": {
+  "none": "admin",
+  "how": "награда за найденный баг"
+ },
+ "GAME_ANNIHILATOR": {
+  "none": "admin",
+  "how": "награда за 75+ найденных багов"
+ },
+ "QUALITY_MAP": {
+  "none": "admin",
+  "how": "награда строителям островов"
+ },
+ "CREATIVE_MIND": {
+  "none": "admin",
+  "how": "награда строителям островов"
+ },
+ "DEAD_BUSH_OF_LOVE": {
+  "none": "admin",
+  "how": "подарок от администрации"
+ },
+ "SKYBLOCK_MENU": {
+  "none": "admin",
+  "how": "кнопка меню, не предмет"
+ },
+ "SWAPPABLE_PREVIEW": {
+  "none": "admin",
+  "how": "кнопка меню, не предмет"
+ },
+ "HAUNT_ABILITY": {
+  "none": "admin",
+  "how": "способность призрака в Dungeons, не предмет"
+ },
+ "AUTO_REVIVE_PERK_ITEM": {
+  "none": "admin",
+  "how": "кнопка меню Kuudra, не предмет"
+ },
+ "KUUDRA_SHOP_ITEM": {
+  "none": "admin",
+  "how": "кнопка меню Kuudra, не предмет"
+ },
+ "SLEEPING_EYE": {
+  "none": "admin",
+  "how": "появляется вместо Summoning Eye, пока он стоит на алтаре"
+ },
+ "BARRIER": {
+  "none": "admin",
+  "how": "только через баг"
+ },
+ "BEDROCK": {
+  "none": "admin",
+  "how": "только через баг"
+ },
+ "ENDER_PORTAL_FRAME": {
+  "none": "admin",
+  "how": "только через баг"
+ },
+ "SKULL_ITEM": {
+  "none": "admin",
+  "how": "только через баг"
+ },
+ "DRAGON_EGG": {
+  "none": "legacy",
+  "how": "был доступен недолго через баг Ender Chest"
+ },
+ "AMALGAMATED_CRIMSONITE": {
+  "none": "legacy",
+  "how": "старая версия предмета, заменена новой"
+ },
+ "/^TALISMAN_ENRICHMENT_/": {
+  "none": "legacy",
+  "how": "Elizabeth больше не продаёт Enrichments"
+ },
+ "IRON_BARDING": {
+  "none": "legacy",
+  "how": "ловились удочкой до первого обновления рыбалки"
+ },
+ "GOLD_BARDING": {
+  "none": "legacy",
+  "how": "ловились удочкой до первого обновления рыбалки"
+ },
+ "DIAMOND_BARDING": {
+  "none": "legacy",
+  "how": "ловились удочкой до первого обновления рыбалки"
+ },
+ "SILEX": {
+  "none": "legacy",
+  "how": "старый Silex, превращён в Sharp Rock"
+ },
+ "EMBER_FRAGMENT": {
+  "none": "legacy",
+  "how": "падали с убранного Magma Cube Boss"
+ },
+ "BAG_OF_CASH": {
+  "none": "legacy",
+  "how": "падал с Ghost в The Mist, убран"
+ },
+ "AATROX_PHONE_NUMBER": {
+  "none": "legacy",
+  "how": "убран из рецепта Maddox Batphone"
+ },
+ "OOPS_THE_FISH": {
+  "none": "limited",
+  "how": "улов в Main Lobby на летнем событии, забрать у Jerry"
+ },
+ "EGG_THE_FISH": {
+  "none": "limited",
+  "how": "улов в Main Lobby на Easter, забрать у Jerry"
+ },
+ "SPOOK_THE_FISH": {
+  "none": "limited",
+  "how": "улов в Main Lobby на Halloween, забрать у Jerry"
+ },
+ "CHILL_THE_FISH": {
+  "none": "limited",
+  "how": "улов в Main Lobby на зимнем событии, забрать у Jerry"
+ },
+ "CHILL_THE_FISH_2": {
+  "none": "limited",
+  "how": "улов в Main Lobby на зимнем событии, забрать у Jerry"
+ },
+ "BEACH_BALL": {
+  "none": "limited",
+  "how": "награда за ранг на летнем событии 2019"
+ },
+ "NAME_TAG": {
+  "none": "stranded",
+  "how": "только Stranded: улов при рыбалке"
+ },
+ "TNT_CHARGE": {
+  "none": "admin",
+  "how": "вики не знает способа получить"
+ },
+ "REFINED_BOTTLE_OF_JYRRE": {
+  "none": "admin",
+  "how": "вики не знает способа получить"
+ },
+ "RUSTY_SHIP_ENGINE": {
+  "stage": "novice",
+  "hours": 0.3,
+  "how": "Fisherman's Hut: улов во время задания Fisherman Gerald"
+ },
+ "MOBY_DUCK_COLLECTOR_EDITION": {
+  "stage": "mid",
+  "hours": 10,
+  "how": "Backwater Bayou: редкий улов с Junk Sinker"
+ },
+ "FISH_FOOD": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "проигранная дуэль Loudmouth Bass (Seal's Treat Bag)"
+ },
+ "SKELETON_THE_FISH": {
+  "stage": "mid",
+  "hours": 10,
+  "how": "проигранная дуэль Loudmouth Bass весом от 50"
+ },
+ "SEWER_FISH": {
+  "stage": "novice",
+  "hours": 0.05,
+  "how": "Hub: рыбалка в Sewer"
+ },
+ "SPECKLED_TEACUP": {
+  "stage": "early",
+  "hours": 10,
+  "how": "Abandoned Quarry: Great Catch при рыбалке"
+ },
+ "WORM_THE_FISH": {
+  "stage": "early",
+  "hours": 15,
+  "how": "рыбалка в землю с Dirt Rod, 0,5%"
+ },
+ "DIAMOND_THE_FISH": {
+  "stage": "late",
+  "hours": 150,
+  "how": "титул Master Trophy Fisher: все Trophy Fish на Crimson Isle"
+ },
+ "FRAMED_VOLCANIC_STONEFISH": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Crimson Isle: задание Odexar"
+ },
+ "FRUIT_BOWL": {
+  "stage": "early",
+  "hours": 15,
+  "how": "Garden: гость, 0,2% за заказ"
+ },
+ "FINE_FLOUR": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "Garden: заказы гостей при перке Finnegan Blooming Business"
+ },
+ "PET_CAKE": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Garden: заказ гостя Oringo"
+ },
+ "MYSTERIOUS_CROP": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Garden: заказ гостя Xalx"
+ },
+ "OVERCLOCKER_3000": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Garden: гости, Jacob's Farming Contest, Pests"
+ },
+ "TOOL_EXP_CAPSULE": {
+  "stage": "late",
+  "hours": 20,
+  "how": "фермерский инструмент 50 уровня: каждые 200 000 опыта"
+ },
+ "WARTY": {
+  "stage": "late",
+  "hours": 30,
+  "how": "урожай с атрибутом Wart Eater, до 0,1%"
+ },
+ "ETHEREAL_VINE": {
+  "stage": "late",
+  "hours": 5,
+  "how": "Greenhouse: урожай мутаций"
+ },
+ "GREENHOUSE_BLUEPRINT": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Garden: Carpenter после первого заказа"
+ },
+ "ALL_IN_ALOE_FRAGMENT": {
+  "stage": "late",
+  "hours": 3,
+  "how": "Greenhouse: урожай мутации All-in Aloe"
+ },
+ "SUPREME_CHOCOLATE_BAR": {
+  "stage": "mid",
+  "hours": 10,
+  "how": "Chocolate Shop: 2M Chocolate, до 500 за год"
+ },
+ "RABBIT_THE_FISH": {
+  "stage": "early",
+  "hours": 20,
+  "how": "редко в Chocolate Egg и в лотерее кроликов"
+ },
+ "DARK_CACAO_TRUFFLE": {
+  "stage": "late",
+  "hours": 60,
+  "how": "Chocolate Shop: 2,5B Chocolate, до 3 за год"
+ },
+ "REFINED_DARK_CACAO_TRUFFLE": {
+  "stage": "late",
+  "hours": 60,
+  "how": "Dark Cacao Truffle через 2 дня в Chocolate Factory"
+ },
+ "EGGLOCATOR": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Chocolate Shop: 7,5M Chocolate, Chocolate Factory II"
+ },
+ "STEAMED_CHOCOLATE_FISH": {
+  "stage": "endgame",
+  "hours": 150,
+  "how": "Chocolate Shop: 50B Chocolate и Rabbit the Fish"
+ },
+ "HOT_CHOCOLATE_MIXIN": {
+  "stage": "late",
+  "hours": 40,
+  "how": "Chocolate Shop: 1,5B Chocolate, Chocolate Factory VI"
+ },
+ "GOD_POTION": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Bits Shop у Elizabeth: 1 500 Bits"
+ },
+ "BOOSTER_COOKIE": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Community Shop: 325 Gems или Bazaar"
+ },
+ "FREE_COOKIE": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Elizabeth: один бесплатный Booster Cookie"
+ },
+ "QUEST_COOKIE": {
+  "stage": "novice",
+  "hours": 0.5,
+  "how": "Elizabeth после задания в Security Hall, раз на профиль"
+ },
+ "REFUND_COOKIE": {
+  "none": "admin",
+  "how": "выдаётся при возврате Booster Cookie"
+ },
+ "DIANAS_BOOKSHELF": {
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Regalia Room: 75M, по кругу"
+ },
+ "NECRONS_LADDER": {
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Regalia Room: 75M, по кругу"
+ },
+ "REFRACTIVE_PAINT_PALETTE": {
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Regalia Room: 75M, по кругу"
+ },
+ "THE_ART_OF_PEACE": {
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Regalia Room: 50M, до 4 в день"
+ },
+ "DIVINE_GIFT": {
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Regalia Room: 20M, до 5 в день"
+ },
+ "PUZZLE_CUBE": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Shen's Special при перке Diaz: ставка, побеждают лучшие 20"
+ },
+ "PRICELESS_THE_FISH": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Shen's Auction: ставка, побеждают лучшие 5"
+ },
+ "ANCIENT_ELEVATOR": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 15"
+ },
+ "PLACEABLE_FAIRY_SOUL_RIFT": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 25"
+ },
+ "ECCENTRIC_PAINTING_BUNDLE": {
+  "stage": "late",
+  "hours": 4,
+  "how": "Dark Auction, 4,87% в раундах 1, 3, 4"
+ },
+ "SIRIUS_PERSONAL_PHONE_NUMBER": {
+  "stage": "late",
+  "hours": 4,
+  "how": "Dark Auction, раунды 1, 3, 4"
+ },
+ "DEFUSE_KIT": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "Dungeon Secrets"
+ },
+ "DUNGEON_TRAP": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "Dungeon Secrets"
+ },
+ "DUNGEON_DECOY": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "Dungeon Secrets"
+ },
+ "INFLATABLE_JERRY": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "Dungeon Secrets"
+ },
+ "TRAINING_WEIGHTS": {
+  "stage": "early",
+  "hours": 0.3,
+  "how": "Dungeon Secrets"
+ },
+ "SPIRIT_LEAP": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "Dungeon Secrets, по 5 шт."
+ },
+ "ARCHITECT_FIRST_DRAFT": {
+  "stage": "early",
+  "hours": 1,
+  "how": "секретные сундуки на любом этаже Catacombs"
+ },
+ "DUNGEON_CHEST_KEY": {
+  "stage": "mid",
+  "hours": 20,
+  "how": "Dungeon Secrets с Floor IV, 0,6%"
+ },
+ "SECRET_DUNGEON_REDSTONE_KEY": {
+  "stage": "early",
+  "hours": 0.3,
+  "how": "Catacombs: лежит в комнате с Redstone Node"
+ },
+ "DUNGEON_WIZARD_CRYSTAL": {
+  "stage": "early",
+  "hours": 0.3,
+  "how": "Catacombs: комната Wizard"
+ },
+ "DUNGEON_LORE_PAPER": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Catacombs: лежат у тел в комнатах"
+ },
+ "DUNGEON_STONE": {
+  "stage": "early",
+  "hours": 0,
+  "how": "Mort перед забегом на Floor III и ниже"
+ },
+ "MAXOR_ENERGY_CRYSTAL": {
+  "stage": "late",
+  "hours": 0.5,
+  "how": "Floor VII: бой с Maxor"
+ },
+ "HEALING_TISSUE": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Floor V и выше: Undead со свойством Healthy"
+ },
+ "SAULS_RECOMMENDATION": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Adventurer Saul после победы над The Professor на Floor III"
+ },
+ "/^DUNGEON_DISC_[1235]$/": {
+  "stage": "late",
+  "hours": 40,
+  "how": "Obsidian/Bedrock Chest: 2% вместо Essence"
+ },
+ "DUNGEON_DISC_4": {
+  "stage": "endgame",
+  "hours": 60,
+  "how": "Master Mode: Obsidian/Bedrock Chest вместо Essence"
+ },
+ "TANK_DUNGEON_ABILITY_1": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "Brewing: Obsidian Collection VI"
+ },
+ "TANK_DUNGEON_ABILITY_2": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "Brewing: Gold Collection V"
+ },
+ "DWARVEN_GOLD_HAMMER": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Mines of Divan: сундуки по Metal Detector, 20%"
+ },
+ "DWARVEN_EMERALD_HAMMER": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Mines of Divan: сундуки по Metal Detector, 20%"
+ },
+ "DWARVEN_DIAMOND_AXE": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Mines of Divan: сундуки по Metal Detector, 20%"
+ },
+ "DWARVEN_LAPIS_SWORD": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Mines of Divan: сундуки по Metal Detector, 20%"
+ },
+ "DWARVEN_METAL_DETECTOR": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Mines of Divan: Keeper выдаёт для поиска сундуков"
+ },
+ "/^(AMETHYST|TOPAZ|AMBER|SAPPHIRE|JADE)_CRYSTAL$/": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Crystal Hollows: особое задание, см. Gemstone Crystals"
+ },
+ "ROYAL_PIGEON": {
+  "stage": "mid",
+  "hours": 25,
+  "how": "Commission Milestone V"
+ },
+ "ROYAL_COMPASS": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Commission Milestone I"
+ },
+ "THE_CAKE": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "Dwarven Mines: ~20 минут говорить с Royal Resident"
+ },
+ "DWARVEN_TANKARD": {
+  "stage": "early",
+  "hours": 0.1,
+  "how": "Dwarven Tavern: написать «burp» в общий чат"
+ },
+ "FROZEN_WATER": {
+  "stage": "mid",
+  "hours": 0.01,
+  "how": "Rift: лёд в Living Stillness"
+ },
+ "SCATHA_IN_A_BOTTLE": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Crystal Hollows: Nothing-in-a-Bottle на Scatha"
+ },
+ "FOSSIL_THE_FISH": {
+  "stage": "mid",
+  "hours": 30,
+  "how": "Fossil Excavator: Suspicious Scrap, 0,22%"
+ },
+ "STOCK_OF_STONKS": {
+  "stage": "late",
+  "hours": 5,
+  "how": "Relic of Coins, Stonks Auction"
+ },
+ "BAG_OF_GOLD": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "Crimson Isle: задание Rollim или Kaus"
+ },
+ "DEAN_LETTER_OF_RECOMMENDATION": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Crimson Isle: путь в Mage Faction"
+ },
+ "CHYME": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Crimson Isle: Aranya раз в 7 дней"
+ },
+ "REAPER_PEPPER": {
+  "stage": "endgame",
+  "hours": 300,
+  "how": "Inferno Minion с Hypergolic: 1 на 458 182 урожая"
+ },
+ "GABAGOOL_THE_FISH": {
+  "stage": "endgame",
+  "hours": 300,
+  "how": "Inferno Minion с Hypergolic: 1 на 3,9M урожая"
+ },
+ "CHILI_PEPPER": {
+  "stage": "late",
+  "hours": 0.1,
+  "how": "Inferno Minion с Hypergolic: 0,74% за урожай"
+ },
+ "/^(UNCOMMON|RARE|EPIC|LEGENDARY)_KUUDRA_CHUNK$/": {
+  "stage": "mid",
+  "hours": 10,
+  "how": "Kuudra Collection"
+ },
+ "NEW_BOTTLE_OF_JYRRE": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Red Gift: 1,68%"
+ },
+ "SNOW_BLASTER": {
+  "stage": "early",
+  "hours": 0.3,
+  "how": "Jerry's Workshop: Sherry за 75 000"
+ },
+ "SNOW_CANNON": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "Jerry's Workshop: Frosty"
+ },
+ "VOLCANIC_ROCK": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Defend Jerry's Workshop: защита Gift Piles"
+ },
+ "EINARY_RED_HOODIE": {
+  "stage": "early",
+  "hours": 40,
+  "how": "Glacial Cave: Frozen Treasure, 0,04%"
+ },
+ "GIFT_OF_LEARNING": {
+  "stage": "early",
+  "hours": 10,
+  "how": "Generow: Gift Milestone XXV"
+ },
+ "NEW_YEAR_CAKE": {
+  "stage": "novice",
+  "hours": 0.2,
+  "how": "Baker на New Year Celebration, раз в год"
+ },
+ "CANDY_THE_FISH": {
+  "stage": "early",
+  "hours": 10,
+  "how": "Spooky Festival: Trick or Treat Chest, 0,21%"
+ },
+ "SPOOKY_DISC": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Spooky Festival: топ-2000"
+ },
+ "FEAST_FLASK": {
+  "stage": "novice",
+  "hours": 1,
+  "how": "Harvest Feast: вехи"
+ },
+ "FISHY_TREAT": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Year of the Seal: пляжные мячи"
+ },
+ "JERRY_CANDY": {
+  "stage": "early",
+  "hours": 3,
+  "how": "Jerry Box"
+ },
+ "GIFT_COMPASS": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Chicken Race: Cluckpoint 2"
+ },
+ "CAKE_SOUL": {
+  "none": "limited",
+  "how": "съесть Century Cake (только с Raffle of the Century): 0,1%"
+ },
+ "CLUCK_THE_FISH": {
+  "stage": "early",
+  "hours": 20,
+  "how": "курица Gulliver: яйцо раз в ~13 мин"
+ },
+ "/^(WARTS_STEW|ROSE_BOUQUET|POEM_OF_INFINITE_LOVE|VERY_OFFICIAL_YELLOW_ROCK|WRAPPED_GIFT_FOR_JULIETTE|SOLVED_PRISM|FLOWER_MAELSTROM|MOON_CHUNK|POORLY_WRAPPED_ROCK|FAKE_EMERALD_ALTAR)$/": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "квест Romero and Juliette (The Park)"
+ },
+ "MAGICAL_MILK_BUCKET": {
+  "stage": "novice",
+  "hours": 0.1,
+  "how": "Hub, Farm: быстро кликать ведром по Shania"
+ },
+ "CARNIVAL_DART_TUBE": {
+  "stage": "early",
+  "hours": 0.1,
+  "how": "Carnival: Carnival Cowboy, Zombie Shootout"
+ },
+ "TOY": {
+  "stage": "early",
+  "hours": 1,
+  "how": "моб, которого назвал Suus, 10%"
+ },
+ "TELEPORT_PAD": {
+  "stage": "early",
+  "hours": 0.2,
+  "how": "Trades: Enchanted Eye of Ender, Ender Pearl Collection VII"
+ },
+ "STEW_THE_FISH": {
+  "stage": "early",
+  "hours": 20,
+  "how": "Suspicious Stew: 0,43%"
+ },
+ "GORF_THE_FISH": {
+  "stage": "early",
+  "hours": 20,
+  "how": "Exploding Lily Pad: 0,2%"
+ },
+ "EXPERIMENT_THE_FISH": {
+  "stage": "mid",
+  "hours": 10,
+  "how": "Experimentation Table: Superpairs, 5,28%"
+ },
+ "METAPHYSICAL_SERUM": {
+  "stage": "mid",
+  "hours": 30,
+  "how": "Experimentation Table: Grand и выше, ~1,06%"
+ },
+ "DUST_THE_FISH": {
+  "stage": "early",
+  "hours": 20,
+  "how": "Museum Milestone 10"
+ },
+ "EON_THE_FISH": {
+  "stage": "mid",
+  "hours": 50,
+  "how": "Museum Milestone 20"
+ },
+ "TUNING_FORK": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Harp: 100% в Pachelbel"
+ },
+ "FISHING_CRYSTAL": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "появляется с Pond Island на Private Island"
+ },
+ "WINTER_ISLAND_CRYSTAL": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "появляется с Winter Island на Private Island"
+ },
+ "WHEAT_ISLAND_CRYSTAL": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "появляется с Farming Island на Private Island"
+ },
+ "DESERT_ISLAND_CRYSTAL": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "появляется с Desert Island на Private Island"
+ },
+ "NETHER_WART_ISLAND_CRYSTAL": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "появляется с Nether Wart Island на Private Island"
+ },
+ "/^RED_ROSE(:\\d)?$/": {
+  "stage": "novice",
+  "hours": 0.003,
+  "how": "цветы: Village у Flower House, The Park, Bone Meal на траве"
+ },
+ "/^SAPLING:\\d$/": {
+  "stage": "novice",
+  "hours": 0.01,
+  "how": "листва в Forest и The Park, Builder по 2"
+ },
+ "/^LEAVES(_2)?:?\\d?$/": {
+  "stage": "novice",
+  "hours": 0.005,
+  "how": "Forest и The Park: Shears или Silk Touch, Builder"
+ },
+ "APPLE": {
+  "stage": "novice",
+  "hours": 0.05,
+  "how": "Sweet Axe: 20% с бревна"
+ },
+ "VINE": {
+  "stage": "novice",
+  "hours": 0.01,
+  "how": "Trades: 5 Jungle Leaves, Jungle Log Collection IV"
+ },
+ "GRASS": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Private Island, стартовый сундук, Trades за Dirt"
+ },
+ "SOUL_SAND": {
+  "stage": "novice",
+  "hours": 0.005,
+  "how": "Builder, Trades, Nether Wart Island"
+ },
+ "DEAD_BUSH": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Builder за 2, Trades за Dirt"
+ },
+ "/^LONG_GRASS:[12]$/": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Builder, Trades за Dirt"
+ },
+ "WATER_BUCKET": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Builder за 12 или ведро у воды"
+ },
+ "LAVA_BUCKET": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Builder за 20 или ведро у лавы"
+ },
+ "SPONGE:1": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Builder за 800"
+ },
+ "SMOOTH_BRICK:2": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "Builder за 2 или переплавка Stone Bricks"
+ },
+ "CHARCOAL": {
+  "stage": "novice",
+  "hours": 0.005,
+  "how": "переплавка Log"
+ },
+ "FIREWORK_CHARGE": {
+  "stage": "novice",
+  "hours": 0.01,
+  "how": "верстак: Gunpowder + краситель"
+ },
+ "SADDLE": {
+  "stage": "early",
+  "hours": 1,
+  "how": "верстак: Enchanted Leather и Enchanted Iron, Leather Collection VIII"
+ },
+ "WIZARD_BREADCRUMBS": {
+  "stage": "mid",
+  "hours": 0.2,
+  "how": "Rift: Wizard But Weird в Wizard Tower"
+ },
+ "DETECTIVE_WALLET": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: последнее убийство Detective Amog"
+ },
+ "DETECTIVE_SCANNER": {
+  "stage": "mid",
+  "hours": 0.3,
+  "how": "Rift: Detective Amog"
+ },
+ "WAND_OF_WARDING": {
+  "stage": "mid",
+  "hours": 0.3,
+  "how": "Rift: Sorcerer Okron в начале задания"
+ },
+ "PROTOCHICKEN": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "Rift: Shania в Dreadfarm"
+ },
+ "BARRY_PEN": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: Barry после всех протестующих"
+ },
+ "DARK_PEBBLE": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: гонка Gunther быстрее 60 с"
+ },
+ "FAMILY_DOUBLOON": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: Inverted Sirius за Stability Elixir"
+ },
+ "VERY_SCIENTIFIC_PAPER": {
+  "stage": "mid",
+  "hours": 0.3,
+  "how": "Rift: Kay после разговора с Dr. Edwin"
+ },
+ "REED_BOAT": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Rift: Reed за 25 000 Motes после 5 шагов"
+ },
+ "UBIKS_CUBE": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: Ubik Von Neumann, Split or Steal"
+ },
+ "FREE_WILL": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Rift: Ubik's Averages, лучшие 10%"
+ },
+ "POSTCARD": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "миньон ушёл после Free Will — открытка у Jerry"
+ },
+ "MIRRORED_SLIME_BALL": {
+  "stage": "mid",
+  "hours": 0.02,
+  "how": "Rift: Mirrorverse, третья комната"
+ },
+ "MIRRORED_WOOD": {
+  "stage": "mid",
+  "hours": 0.02,
+  "how": "Rift: Mirrorverse, третья комната"
+ },
+ "EMMETT_POINTER": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: Dr. Emmett в седьмой загадке Mirrorverse"
+ },
+ "DEAD_CAT_DETECTOR": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Rift: задание Sad Jacquelle"
+ },
+ "HORSEZOOKA": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Rift: Cowboy Nick в Village Plaza"
+ },
+ "TURBOMAX_VACUUM": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Rift: Kat в Infested House"
+ },
+ "SAM_ASSISTANT": {
+  "stage": "mid",
+  "hours": 0.1,
+  "how": "Rift: Sam, кнопка Move Sam"
+ },
+ "X": {
+  "stage": "mid",
+  "hours": 0.01,
+  "how": "Rift: Atominizer на Exe (Mystic Marsh)"
+ },
+ "Y": {
+  "stage": "mid",
+  "hours": 0.03,
+  "how": "Rift: Atominizer на Wai"
+ },
+ "Z": {
+  "stage": "mid",
+  "hours": 0.06,
+  "how": "Rift: Atominizer на Zee"
+ },
+ "KLOONBOAT": {
+  "none": "admin",
+  "how": "вики не знает способа получить"
+ },
+ "BERRY_THE_FISH": {
+  "stage": "mid",
+  "hours": 20,
+  "how": "Moonglade Marsh: Lushlilac, 0,1%"
+ },
+ "MOB_THE_FISH": {
+  "stage": "mid",
+  "hours": 20,
+  "how": "Moonglade Marsh, Torrhus Canyon: любой моб, 0,05%"
+ },
+ "STARLYN_PRIZE": {
+  "stage": "mid",
+  "hours": 3,
+  "how": "Starlyn Contest: Epic или Legendary"
+ },
+ "AGATHA_COUPON": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Agatha's Contest"
+ },
+ "FALLEN_STAR_TRACKER": {
+  "stage": "mid",
+  "hours": 0.2,
+  "how": "Silnar, если надет Fallen Star Helmet"
+ },
+ "SPOTLITE": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Rift: верстак, Timite Collection IV"
+ },
+ "EXTRA_LARGE_GEMSTONE_SACK": {
+  "none": "legacy",
+  "how": "рецепт был 3 дня в июле 2021"
+ },
+ "VERY_MOLDY_BREAD": {
+  "stage": "mid",
+  "hours": 30,
+  "how": "Not Very Moldy Bread дорастает до +30 Farming Wisdom",
+  "inputs": [
+   {
+    "id": "NOT_VERY_MOLDY_BREAD",
+    "count": 1
+   }
+  ]
+ },
+ "MUSHROOM_COLLECTION": {
+  "none": "admin",
+  "how": "значок коллекции, не предмет"
+ },
+ "GEMSTONE_COLLECTION": {
+  "none": "admin",
+  "how": "значок коллекции, не предмет"
+ },
+ "RAW_SOULFLOW": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "миньон с Lesser Soulflow Engine или Soulflow Engine"
+ },
+ "FILLED_ROSEWATER_FLASK": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "верстак: Compacted Wild Rose и Bottle of Jyrre, Wild Rose Collection VI",
+  "inputs": [
+   {
+    "id": "NEW_BOTTLE_OF_JYRRE",
+    "count": 1
+   }
+  ]
+ },
+ "RAINBOW_FEATHER": {
+  "stage": "mid",
+  "hours": 2,
+  "how": "Critter Safari: Sparkling Critter, всегда"
+ },
+ "CRYOPOWDER_SHARD": {
+  "stage": "early",
+  "hours": 20,
+  "how": "Red Gift: 0,10% (~1 на 970 подарков)"
+ },
+ "/^(NETHER_STALK|BLAZE_ROD|MAGMA_CREAM|GLOWSTONE_DUST)_DISTILLATE$/": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Inferno Demonlord II+ при Blaze Slayer 3"
  }
 }

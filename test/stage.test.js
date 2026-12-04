@@ -108,3 +108,23 @@ test('шанс текстом и требование рецепта текст�
   assert.ok(g('SKELLY').why.includes('collection:BONE:3'));
   assert.equal(g('MOSQ').st, 'late', 'Spider Slayer 7 из текста рецепта');
 });
+
+test('Forge с требованием HotM: этап не ниже уровня HotM даже из дешёвых материалов', () => {
+  const g = solve([card('ORE', { npcSell: 1 }), card('TANK')], {
+    'npc_shop:ORE': { id: 'npc_shop:ORE', kind: 'npc_shop', output: 'ORE', coins: 1 },
+    'forge:TANK': { id: 'forge:TANK', kind: 'forge', output: 'TANK', req: 'Requires HotM 7', inputs: [{ id: 'ORE', count: 4 }] },
+  });
+  assert.equal(g('TANK').st, 'late');
+  assert.ok(g('TANK').why.includes('hotm:7'));
+});
+
+test('факт agree оставляет посчитанный этап и помечает его согласованным; none — без этапа', () => {
+  const g = solve([card('LOG', { npcSell: 1 }), card('AXE', { kind: 'tool' }), card('OLD')], {
+    'npc_shop:LOG': { id: 'npc_shop:LOG', kind: 'npc_shop', output: 'LOG', coins: 1 },
+    'craft:AXE': { id: 'craft:AXE', kind: 'craft', output: 'AXE', inputs: [{ id: 'LOG', count: 1 }] },
+  }, { facts: { AXE: { agree: 'Galatea с Foraging 12' }, OLD: { none: 'legacy', how: 'убрано' } } });
+  assert.equal(g('AXE').st, 'novice');
+  assert.equal(g('AXE').agree, 'Galatea с Foraging 12');
+  assert.equal(g('OLD').stage, null);
+  assert.equal(g('OLD').none, 'legacy');
+});

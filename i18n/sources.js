@@ -14,12 +14,12 @@ export const EXCLUDE = [
 export const groupOf = file => file.replace(/^\.\.\/web\/src\//, 'client/').replace(/^(\.\.\/api\/)?src\//, 'server/').replace(/\.(m?js|jsx)$/, '').replace(/[\\/]/g, '-');
 
 // Данные в JSON, которые сайт показывает как есть: русские строки из них тоже идут в словарь (поля _comment — нет)
-export const DATA = ['src/advisor/data/ladders.json', 'src/advisor/data/key-pets.json'];
+export const DATA = ['src/advisor/data/ladders.json', 'src/advisor/data/key-pets.json', 'src/catalog/data/stage-facts.json'];
 /** Русские строки JSON-данных */
 export function dataStrings(json) {
   const out = [];
   const walk = (v, k) => {
-    if (typeof v === 'string') { if (/[А-Яа-яЁё]/.test(v) && !/^_/.test(k || '')) out.push(v); }
+    if (typeof v === 'string') { if (/[А-Яа-яЁё]/.test(v) && !/^[_$]/.test(k || '')) out.push(v); }
     else if (Array.isArray(v)) for (const x of v) walk(x, k);
     else if (v && typeof v === 'object') for (const kk in v) walk(v[kk], kk);
   };

@@ -13,6 +13,7 @@ import { timeNodes } from './nodes/time.js';
 import { coverage } from './coverage.js';
 import { applyLabels, EVENT_STAGE } from './labels.js';
 import { researchReasons } from './research.js';
+import { factsFor } from './stage.js';
 
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
@@ -36,8 +37,25 @@ const prestigeSources = cards => [...cards.values()].filter(c => c.prestige?.to 
 // Руны: II и III — две руны уровнем ниже на Runic Pedestal; I — где выпадает, из лора NEU
 // Кролики фракций Hoppity: Rabbit Faction открывается на Chocolate Factory 5, редкость — тир фракции
 const RABBIT_TIER = { COMMON: 1, UNCOMMON: 2, RARE: 3, EPIC: 4, LEGENDARY: 5 };
+// Портал без рецепта: Portalizer (Bits Shop) + Travel Scroll того же места на Anvil (вики «Portal», Portalizer)
+const PORTAL_SCROLL = {
+  FORGE_PORTAL: 'FORGE_TRAVEL_SCROLL', TOP_OF_SPIDERS_DEN_PORTAL: 'SPIDERS_DEN_TOP_TRAVEL_SCROLL', CRYSTAL_HOLLOWS_PORTAL: 'CRYSTAL_HOLLOWS_TRAVEL_SCROLL',
+  VOID_SEPULTURE_PORTAL: 'VOID_SEPULTURE_TRAVEL_SCROLL', HUB_CASTLE_PORTAL: 'HUB_CASTLE_TRAVEL_SCROLL', DWARVEN_MINES_PORTAL: 'MINING_3_TRAVEL_SCROLL',
+  DARK_AUCTION_PORTAL: 'HUB_DA_TRAVEL_SCROLL', RIFT_WIZARD_TOWER_PORTAL: 'RIFT_WIZARD_TOWER_TRAVEL_SCROLL', CRYSTAL_NUCLEUS_PORTAL: 'CRYSTAL_NUCLEUS_TRAVEL_SCROLL',
+  BASE_CAMP_PORTAL: 'BASE_CAMP_TRAVEL_SCROLL', KUUDRA_SKULL_PORTAL: 'NETHER_FORTRESS_BOSS_TRAVEL_SCROLL', SMOLDERING_TOMB_PORTAL: 'SMOLDERING_CHAMBERS_TRAVEL_SCROLL',
+  ARACHNE_SANCTUARY_PORTAL: 'ARACHNE_SANCTUARY_TRAVEL_SCROLL', DRAGON_NEST_PORTAL: 'DRAGON_NEST_TRAVEL_SCROLL', WIZARD_TOWER_PORTAL: 'HUB_WIZARD_TOWER_TRAVEL_SCROLL',
+  HUB_CRYPTS_PORTAL: 'HUB_CRYPTS_TRAVEL_SCROLL', MURKWATER_LOCH_PORTAL: 'MURKWATER_TRAVEL_SCROLL', GLOWING_MUSHROOM_CAVE_PORTAL: 'GLOWING_MUSHROOM_CAVE_TRAVEL_SCROLL',
+  TRAPPER_DEN_PORTAL: 'TRAPPER_DEN_TRAVEL_SCROLL', MUSEUM_PORTAL: 'MUSEUM_TRAVEL_SCROLL', HOWLING_CAVE_PORTAL: 'PARK_CAVE_TRAVEL_SCROLL',
+  FISHING_1_PORTAL: 'BAYOU_TRAVEL_SCROLL', LOTUS_ATOLL_PORTAL: 'LOTUS_ATOLL_TRAVEL_SCROLL', TORRHUS_SAFARI_ENTRANCE_PORTAL: 'TORRHUS_SAFARI_ENTRANCE_TRAVEL_SCROLL',
+  TORRHUS_SPRINGS_PORTAL: 'TORRHUS_SPRINGS_TRAVEL_SCROLL',
+};
 function mechanicSources(cards, neuFor) {
   const out = [];
+  for (const [portal, scroll] of Object.entries(PORTAL_SCROLL)) {
+    if (cards.has(portal) && cards.has(scroll) && cards.has('PORTALIZER')) out.push({ kind: 'anvil', output: portal, count: 1, inputs: [{ id: 'PORTALIZER', count: 1 }, { id: scroll, count: 1 }], from: 'wiki' });
+  }
+  // Портал на Hub: меню Trades за 100 coins, когда старый убран через Jerry (нужен любой скилл 5)
+  if (cards.has('HUB_PORTAL')) out.push({ kind: 'npc_shop', output: 'HUB_PORTAL', count: 1, coins: 100, inputs: [], from: 'wiki', note: 'Trades' });
   for (const c of cards.values()) {
     const rn = /^(.+_RUNE);(\d)$/.exec(c.id);
     if (rn) {
@@ -46,7 +64,8 @@ function mechanicSources(cards, neuFor) {
       else {
         const lore = (neuFor.get(c.id)?.lore || []).map(l => l.replace(/§./g, '')).join(' ').replace(/\s+/g, ' ');
         const m = /(Obtained [^.]+\.)/.exec(lore);
-        if (m) out.push({ kind: 'lore', output: c.id, count: 1, where: m[1], from: 'neu' });
+        // в лоре не сказано — общий способ всех рун I: Runic Mobs (вики «Runes»: 0,5% мобов становятся Runic)
+        out.push({ kind: 'lore', output: c.id, count: 1, where: m ? m[1] : 'Runic mobs', from: m ? 'neu' : 'wiki' });
       }
     }
     if (/^FACTION_RABBIT_/.test(c.id)) {
@@ -78,7 +97,7 @@ function knownNode(id) {
   }
 }
 
-/** Причина, по которой у вещи нет способа получения: not_in_api | unreleased | admin | legacy | limited | bingo | furniture | cosmetic | null */
+/** Причина, по которой у вещи нет способа получения: not_in_api | unreleased | admin | legacy | limited | bingo | stranded | furniture | cosmetic | null */
 const MECHANIC_KINDS = new Set(['potion', 'rune', 'shard', 'rabbit', 'pet']);
 export function noSourceReason(c, n) {
   const lore = (n?.lore || []).join(' ').replace(/§./g, '');
@@ -159,8 +178,19 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     sources.push(s);
     cards.get(out).sources.push(s.id);
   }
+  // Способ, которого нет в таблицах данных, но он сверен с вики (data/stage-facts.json): вики покажет его текстом «где взять»,
+  // а факт «вне игры» (legacy, разовое событие) — причиной
+  const factOf = factsFor();
+  for (const c of cards.values()) {
+    if (c.sources.length) continue;
+    const f = factOf(c.id);
+    if (f?.none) { c.noSource = f.none; continue; }
+    if (!f?.how || (f.stage == null && !f.agree)) continue;
+    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, id: `obtainment:${c.id}` };
+    sources.push(s); c.sources.push(s.id);
+  }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра
-  for (const c of cards.values()) if (!c.sources.length) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) c.noSource = r; }
+  for (const c of cards.values()) if (!c.sources.length && !c.noSource) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) c.noSource = r; }
   // что Hypixel API не показывает — исследовать модом
   const srcById = new Map(sources.map(x => [x.id, x]));
   for (const c of cards.values()) { const r = researchReasons(c, id => srcById.get(id)); if (r.length) c.modResearch = r; }

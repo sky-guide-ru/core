@@ -169,7 +169,7 @@ export function neuSources(items) {
       if (r.type === 'crafting') crafts.push(r);
       else if (r.type === 'forge') {
         const all = (r.inputs || []).map(parseCount);
-        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, duration: r.duration || 0 });
+        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, duration: r.duration || 0, req: it.crafttext ? strip(it.crafttext) : undefined });
       }
       else if (r.type === 'npc_shop') {
         const res = parseCount(r.result);

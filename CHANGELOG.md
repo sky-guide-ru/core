@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.12
+
+- RU: ручная разметка снаряжения — 0 (было 136): факты с вики для брони, оружия, снаряжения, питомцев и pet items; требование Forge «Requires HotM N» задаёт этап; броня и снаряжение без подсказок — роль `utility`; факт `agree` — этап сверен, расхождение с Hypixel не флажок.
+- RU: способ получения есть у всех вещей обычной игры: 276 материалов разобраны по вики (квестовые вещи, Rift, Garden, Dungeons, Chocolate Shop, Regalia Room, обычные блоки). Факт с `how` даёт способ `obtainment` (`from: 'facts'`) — «Где взять» на вики. Порталы — `anvil` из Portalizer и Travel Scroll, Hub Portal — у NPC. Руны I без лора — «Runic mobs».
+- RU: причина без источника из факта не перетирается; новая причина `stranded`. Отчёт: `noSource.byReason`, `modResearch[].names`. Строки фактов переводятся (`stage-facts.json` в i18n DATA).
+- EN: manual label queue is empty (wiki facts, Forge HotM requirement, `utility` role, `agree` facts); every normal-play item now has a way to obtain it (276 materials from the wiki, fact `obtainment` sources, portals on the Anvil); `stranded` no-source reason, `noSource.byReason` and `modResearch[].names` in the report; fact texts are translated.
+
 ## 0.4.11
 
 - RU: Ironman, Stranded и Bingo без советов про Bazaar и аукцион. Аксессуары (`analyzeAccessories`): цены только у NPC за монеты, способ `other` вместо `ah`/`bazaar`, `npcOnly`. Миньоны (`analyzeMinions`, `o.npcSell`): доход и материалы по цене продажи NPC, `npcOnly`. Культуры (`cropProfits`, `rawValue`): только продажа NPC. Essence: без цены Bazaar и строки «Bazaar — покупка…». Кап Taming: совет без аукциона (`tamingCapPlan({ npcOnly })`). Подсказка «Покупается на Bazaar или аукционе» — не для `noMarket`. Способы `stonks` и `hoppity-rabbits` — `marketOnly`.
