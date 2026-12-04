@@ -357,3 +357,34 @@ test('способы из фактов вики: «где взять», порт
   const nia = c.report.modResearch.find(m => m.id === 'not_in_api');
   assert.ok(nia.names.includes('Fish Food'));
 });
+
+test('босс этажа Catacombs: «дроп» NEU — сундук награды этажа, F7 и M7 раздельно, сундук без пометки — Bedrock Chest', () => {
+  const extra = price => [`§e§lChest Price: §6${price} coins`];
+  const n = { items: new Map([
+    neuItem('NECRON_HANDLE', "Necron's Handle", { rarity: 'LEGENDARY' }),
+    neuItem('WITHER_CATALYST', 'Wither Catalyst', { rarity: 'RARE' }),
+    neuItem('NECRON_BOSS', 'Necron', { recipes: [
+      { type: 'drops', name: '§cNecron', panorama: 'dungeon', drops: [{ id: 'NECRON_HANDLE', chance: '0.1%', extra: extra('100,000,000') }, { id: 'WITHER_CATALYST', chance: '5.27%', extra: extra('2,000,000') }] },
+      { type: 'drops', name: '§cNecron (Master Mode)', panorama: 'dungeon', drops: [{ id: 'NECRON_HANDLE', chance: '0.13%', extra: extra('100,000,000') }] },
+    ] }),
+  ]), constants: {} };
+  // вики называет сундук («Bedrock») и тоже пишет лут как дроп Necron — повторов быть не должно
+  const wiki = {
+    mob_drops: [{ json: JSON.stringify({ source: 'Necron', drops: [{ name: "Necron's Handle", chance: ['0.1%'] }] }) }],
+    catacombs_loot: [{ entry: 'Wither Catalyst', json: JSON.stringify({ floor: '7', chest: 'Obsidian', cost: '2,000,000', average_chance_no_bonuses: '5%' }) }],
+  };
+  const c = buildCatalog({ neu: n, wiki: { data: wiki }, now: 1 });
+  const src = id => c.items[id].sources.map(s => c.sources[s]);
+  const h = src('NECRON_HANDLE');
+  assert.deepEqual(h.map(s => s.kind), ['dungeon_chest', 'dungeon_chest'], 'не «убивай Necron»');
+  assert.deepEqual(h.map(s => s.where).sort(), ['floor:F7', 'floor:M7']);
+  assert.deepEqual(h.map(s => s.chance).sort(), [0.001, 0.0013]);
+  assert.equal(h[0].chest, 'Bedrock Chest');
+  assert.equal(h[0].coins, 100000000);
+  assert.equal(h[0].by, 'NECRON_BOSS');
+  const cat = src('WITHER_CATALYST');
+  assert.equal(cat.length, 1, 'сундук вики того же этажа не повторяется');
+  assert.equal(cat[0].chest, 'Obsidian Chest', 'сундук, который NEU не назвал, — из вики');
+  assert.ok(c.edges.some(e => e.from === 'floor:F7' && e.to === 'item:NECRON_HANDLE' && e.type === 'loot'));
+  assert.ok(!c.edges.some(e => e.from === 'mob:NECRON_BOSS' && e.to === 'item:NECRON_HANDLE'), 'не дроп моба');
+});

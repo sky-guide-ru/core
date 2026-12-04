@@ -148,10 +148,19 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const sh = skyhanniData(skyhanni, resolve, mobs);
   // Вики: дроп мобов, которых нет в NEU (или вещей, которых у моба в NEU нет), и лут сундуков Catacombs
   const wk = wikiSources({ ...(wiki.data || wiki), events: { diana: skyhanni.constants?.DianaDrops?.diana_drops || [] }, specialCrops: specialCrops(skyhanni.constants?.ArmorDrops) }, cards, mobs, sh.pois);
-  const neuDrop = new Set(neuSrc.filter(s => s.kind === 'drop').map(s => `${resolve(s.output) || s.output}|${s.by}`));
+  // лут сундука босса этажа тоже считается: вики пишет его «дропом» босса, а это сундук награды
+  const neuDrop = new Set(neuSrc.filter(s => s.kind === 'drop' || (s.kind === 'dungeon_chest' && s.by)).map(s => `${resolve(s.output) || s.output}|${s.by}`));
   // рецепт вики — только если у NEU рецепта этой вещи нет
   const neuCraft = new Set(neuSrc.filter(s => s.kind === 'craft').map(s => resolve(s.output) || s.output));
-  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
+  // лут сундуков Catacombs: NEU (у него есть босс и цена сундука) главнее; сундук, который NEU не назвал, берём у вики
+  const neuChest = new Map(neuSrc.filter(s => s.kind === 'dungeon_chest').map(s => [`${resolve(s.output) || s.output}|${s.where}`, s]));
+  const chestDup = s => {
+    const n = s.kind === 'dungeon_chest' && neuChest.get(`${resolve(s.output) || s.output}|${s.where}`);
+    if (!n) return false;
+    if (n.chestGuess && s.chest) { n.chest = s.chest; delete n.chestGuess; }
+    return true;
+  };
+  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : !chestDup(s));
   const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();
   // Рыбалка SkyHanni — список трекера прибыли, а не улова: сжатые ENCHANTED_* поймать нельзя,

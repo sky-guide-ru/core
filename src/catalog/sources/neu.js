@@ -24,6 +24,22 @@ export function chanceOf(s) {
   return null;
 }
 
+/** Боссы этажей Catacombs (их «дроп» в NEU — лут сундуков награды) → номер этажа */
+export const BOSS_FLOOR = { BONZO_BOSS: 1, SCARF_BOSS: 2, PROFESSOR_BOSS: 3, THORN_BOSS: 4, LIVID_BOSS: 5, SADAN_BOSS: 6, NECRON_BOSS: 7 };
+// Сундук, если NEU его не назвал ни у одной вещи этажа (у Necron пометок «Found in» нет): ценный лут F5–F7 — в Bedrock Chest
+export const CHEST_FALLBACK = { 1: 'Obsidian Chest', 2: 'Obsidian Chest', 3: 'Obsidian Chest', 4: 'Obsidian Chest', 5: 'Bedrock Chest', 6: 'Bedrock Chest', 7: 'Bedrock Chest' };
+
+/** Пометки NEU у лута сундука: «Found in: Bedrock Chest», «Chest Price: 25,000,000 coins» → { chest, cost } или null */
+export function chestNote(extra = []) {
+  let chest = null, cost = null, seen = false;
+  for (const raw of extra || []) {
+    const l = strip(raw);
+    let m = /^Found in:\s*(.+)$/i.exec(l); if (m) { chest = m[1].trim(); seen = true; }
+    m = /^Chest Price:\s*([\d,]+)/i.exec(l); if (m) { cost = Number(m[1].replace(/,/g, '')); seen = true; }
+  }
+  return seen ? { chest, cost } : null;
+}
+
 /** Служебная запись NEU, а не вещь: моб (есть дроп) или NPC */
 export const isNpc = it => /_NPC$/.test(it.id);
 export const isMob = it => !isNpc(it) && (it.recipes || []).some(r => r.type === 'drops') && /(_SC|_MONSTER|_BOSS|_MINIBOSS|_ANIMAL|_MOB|_CREATURE|_GIFTS)$|^SKYBLOCK_CORPSE_/.test(it.id);
@@ -183,10 +199,20 @@ export function neuSources(items) {
       } else if (r.type === 'drops') {
         const mob = { id: it.id, name: strip(r.name) || strip(it.name), level: r.level || null, coins: r.coins || 0, xp: r.xp || 0, combatXp: r.combat_xp || 0, fishingXp: r.fishing_xp || 0, extra: (r.extra || []).map(strip), panorama: r.panorama || null };
         if (!mobs.has(it.id)) mobs.set(it.id, mob);
-        for (const d of [...(r.drops || []), ...(r.drops || []).flatMap(x => x.alternatives || [])]) {
+        const all = [...(r.drops || []), ...(r.drops || []).flatMap(x => x.alternatives || [])];
+        // босс этажа Catacombs: NEU пишет лут сундуков награды как «дроп» босса — это сундук этажа, а не убийство
+        const floor = BOSS_FLOOR[it.id];
+        const chests = floor ? all.map(d => chestNote(d.extra)) : [];
+        // сундук без пометки — тот, что назван у большинства вещей этого босса
+        const cnt = new Map();
+        for (const c of chests) if (c?.chest) cnt.set(c.chest, (cnt.get(c.chest) || 0) + 1);
+        const usual = [...cnt].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+        all.forEach((d, i) => {
           const p = parseCount(d.id);
-          add({ kind: 'drop', output: p.id, count: p.count || 1, by: it.id, chance: chanceOf(d.chance), chanceText: d.chance || null, extra: (d.extra || []).map(strip) });
-        }
+          const ch = chests[i];
+          if (ch) add({ kind: 'dungeon_chest', output: p.id, count: p.count || 1, by: it.id, where: `floor:${/Master Mode/i.test(strip(r.name)) ? 'M' : 'F'}${floor}`, chest: ch.chest || usual || CHEST_FALLBACK[floor], ...(ch.chest ? {} : { chestGuess: true }), coins: ch.cost, chance: chanceOf(d.chance), chanceText: d.chance || null, from: 'neu' });
+          else add({ kind: 'drop', output: p.id, count: p.count || 1, by: it.id, chance: chanceOf(d.chance), chanceText: d.chance || null, extra: (d.extra || []).map(strip) });
+        });
       }
     }
     for (const r of crafts) {

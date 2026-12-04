@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-dungeon-chests', date: '2026-12-04', kind: 'fix',
+    title: 'Лут боссов Dungeons — из сундуков',
+    items: [
+      "Necron's Handle, Wither Catalyst и другой лут боссов в [вики](wiki) — из сундука после босса, а не с убийства.",
+      'Шансы этажа и его Master Mode видны вместе, с ценой открытия сундука.',
+    ],
+  },
+  {
     id: '2026-12-04-wiki-ways', date: '2026-12-04', kind: 'better',
     title: 'Вики: где взять ещё 270 вещей',
     items: [

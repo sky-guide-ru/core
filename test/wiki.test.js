@@ -19,6 +19,8 @@ const cat = {
       requires: [{ type: 'floor', node: 'floor:F6', text: 'Catacombs Floor VI' }] },
     ROGUE_SWORD: { id: 'ROGUE_SWORD', name: 'Rogue Sword', rarity: 'COMMON', sources: ['npc_shop:RS', 'craft:RS'] },
     EMERALD: { id: 'EMERALD', name: 'Emerald' },
+    NECRON_HANDLE: { id: 'NECRON_HANDLE', name: "Necron's Handle", rarity: 'LEGENDARY', sources: ['dungeon_chest:NH', 'dungeon_chest:NH#2'] },
+    RECOMB: { id: 'RECOMB', name: 'Recombobulator 3000', rarity: 'LEGENDARY', sources: ['dungeon_chest:R', 'dungeon_chest:R#2'] },
     SOUL: { id: 'SOUL', name: 'Soul', flags: { soulbound: 'SOLO' }, sources: [] },
   },
   sources: {
@@ -27,6 +29,10 @@ const cat = {
     'drop:EYE': { kind: 'drop', output: 'SUMMONING_EYE', by: 'ZEALOT_SPECIAL_MONSTER', chance: 1, extra: [] },
     'drop:EYE#2': { kind: 'drop', output: 'SUMMONING_EYE', by: 'VOIDGLOOM_SERAPH_4_BOSS', chance: 0.01, extra: [] },
     'drop:GS': { kind: 'drop', output: 'GIANTS_SWORD', by: 'SADAN_BOSS', chance: 0.00187, extra: ['§e§lFound in: §8Bedrock Chest', '§e§lChest Price: §625,000,000 coins'] },
+    'dungeon_chest:NH': { kind: 'dungeon_chest', output: 'NECRON_HANDLE', by: 'NECRON_BOSS', where: 'floor:F7', chest: 'Bedrock Chest', coins: 100000000, chance: 0.001 },
+    'dungeon_chest:NH#2': { kind: 'dungeon_chest', output: 'NECRON_HANDLE', by: 'NECRON_BOSS', where: 'floor:M7', chest: 'Bedrock Chest', coins: 100000000, chance: 0.0013 },
+    'dungeon_chest:R': { kind: 'dungeon_chest', output: 'RECOMB', where: 'floor:F5', chest: 'Bedrock Chest', coins: 5000000, chance: 0.01 },
+    'dungeon_chest:R#2': { kind: 'dungeon_chest', output: 'RECOMB', where: 'floor:F7', chest: null, coins: 10000000, chance: 0.02 },
     'npc_shop:RS': { kind: 'npc_shop', output: 'ROGUE_SWORD', by: 'WEAPONSMITH_NPC', coins: 100, inputs: [] },
     'craft:RS': { kind: 'craft', output: 'ROGUE_SWORD', inputs: [{ id: 'EMERALD', count: 120 }], req: 'Requires: Emerald III' },
   },
@@ -36,12 +42,14 @@ const cat = {
     'mob:ZEALOT_SPECIAL_MONSTER': { kind: 'mob', name: 'Special Zealot', level: 73, panorama: 'combat_3' },
     'mob:ZEALOT_MONSTER': { kind: 'mob', name: 'Zealot', level: 73, panorama: 'combat_3' },
     'mob:SADAN_BOSS': { kind: 'mob', name: 'Sadan', panorama: 'dungeon' },
+    'mob:NECRON_BOSS': { kind: 'mob', name: 'Necron', panorama: 'dungeon' },
     'island:combat_3': { kind: 'island', title: 'The End' },
     'island:hub': { kind: 'island', title: 'Hub' },
     'npc:WEAPONSMITH_NPC': { kind: 'npc', title: 'Weaponsmith (NPC)', island: 'hub' },
   },
   edges: [
     { from: 'floor:F6', to: 'mob:SADAN_BOSS', type: 'spawns' }, { from: 'floor:M6', to: 'mob:SADAN_BOSS', type: 'spawns' },
+    { from: 'floor:F7', to: 'mob:NECRON_BOSS', type: 'spawns' }, { from: 'floor:M7', to: 'mob:NECRON_BOSS', type: 'spawns' },
     { from: 'item:EMERALD', to: 'item:ROGUE_SWORD', type: 'ingredient_of', via: 'craft:RS' },
   ],
 };
@@ -73,6 +81,27 @@ test('сундук данжа: этажи и цена сундука из пом
   assert.deepEqual(w.steps[0].floors, ['F6', 'M6']);
   assert.equal(w.steps[1].chest, 'Bedrock Chest');
   assert.equal(w.steps[1].cost, 25000000);
+});
+
+test('сундук награды босса: F7 и M7 — один способ, шанс от и до, а не «убивай Necron»', () => {
+  const ways = waysFor('NECRON_HANDLE', cat);
+  assert.equal(ways.length, 1);
+  const [w] = ways;
+  assert.equal(w.kind, 'dungeon_chest');
+  assert.deepEqual(w.steps.map(s => s.kind), ['floor', 'chest']);
+  assert.deepEqual(w.steps[0].floors, ['F7', 'M7']);
+  assert.equal(w.steps[0].boss.id, 'NECRON_BOSS');
+  assert.equal(w.steps[1].chest, 'Bedrock Chest');
+  assert.equal(w.steps[1].cost, 100000000);
+  assert.equal(w.chance, 0.001);
+  assert.equal(w.chanceMax, 0.0013);
+});
+
+test('лут сундуков вики по этажам: свой способ на этаж, босс — по графу, лучший шанс первым', () => {
+  const ways = waysFor('RECOMB', cat);
+  assert.deepEqual(ways.map(w => w.steps[0].floors[0]), ['F7', 'F5']);
+  assert.equal(ways[0].steps[0].boss.id, 'NECRON_BOSS');
+  assert.equal(ways[0].steps[1].chest, 'Bedrock Chest', 'сундук не назван — сундук ценного лута этажа');
 });
 
 test('крафт раньше NPC, у NPC — остров, у крафта — требование', () => {
