@@ -2,7 +2,7 @@
 // (catalog-kit.js), механика тиров — из combat/data.js. Без справочника — только то, что можно собрать без него.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural, nice } from './combat/util.js';
-import { spawnedMobs, tierDrops, dropsView, levelUnlocks, dropUses, stagesView, hereByLevel, branchesOf, nameOf, card } from './catalog-kit.js';
+import { spawnedMobs, tierDrops, dropsView, levelUnlocks, dropUses, stagesView, hereByLevel, branchesOf, nameOf, card, noMarket, dropUsesBy, stageOf, STAGES } from './catalog-kit.js';
 
 // как называется слеер в требованиях рецептов («Requires: Zombie Slayer 5»)
 export const REQ_LABEL = { zombie: 'Zombie', spider: 'Spider', wolf: 'Wolf', enderman: 'Enderman', blaze: 'Blaze', vampire: 'Vampire' };
@@ -107,4 +107,120 @@ export function crossView(ctx, { dropIds }) {
     items: list.slice(0, 8).map(u => u.id),
   }));
   return { type: 'tiles', items };
+}
+
+/** Питомцы карточками: кто, для чего, что даёт, где взять и что с ним у игрока (из petLadderSection) */
+export function petsView(sec) {
+  const items = (sec?.groups || []).flatMap(g => g.items.map(p => {
+    const st = p.status?.text ?? String(p.status || '');
+    const tone = p.status?.tone || 'muted';
+    return {
+      key: p.id, icon: p.id, name: p.name, sub: tx`${p.tier} · ${p.stage} · ${g.use}`,
+      chip: st ? { text: st, tone } : null,
+      state: tone === 'good' ? 'done' : p.next ? 'next' : undefined,
+      text: p.why || '', // без правки регистра: строка переводится по словарю целиком
+      facts: [[tx`Где взять`, p.how], ...(p.odds ? [[tx`Шанс`, p.odds]] : []), ...(p.price ? [[tx`Аукцион`, tx`от ${fmtCoins(p.price)}`]] : [])],
+    };
+  }));
+  return items.length ? { type: 'tiles', items } : null;
+}
+
+const cellText = c => (c && typeof c === 'object' ? c.text : c) || '';
+/** «Что надеть»: карточка на тир — оценка, броня, оружие, питомец и что подтянуть (из строк wearRows) */
+export function wearView(rows, farmTier) {
+  const items = rows.map(([tier, verdict, armor, weapon, pet, need], i) => {
+    const facts = [[tx`Броня`, armor], [tx`Оружие`, weapon], [tx`Питомец`, pet], [tx`Подтянуть`, need]].map(([k, v]) => [k, cellText(v)]).filter(([, v]) => v && v !== '—');
+    const tone = verdict?.tone || 'muted';
+    return {
+      key: `w${i}`, name: cellText(tier), icon: weapon?.item || undefined,
+      chip: { text: cellText(verdict), tone },
+      state: i + 1 === farmTier ? 'next' : tone === 'good' ? 'done' : tone === 'bad' ? 'off' : undefined,
+      ...(facts.length ? { facts } : { hint: tx`Победы уже есть: подбирать набор не нужно` }),
+    };
+  });
+  return { type: 'tiles', size: 'sm', items };
+}
+
+/** «Где и как»: три карточки вместо абзацев */
+export function whereView({ info, vamp }) {
+  return {
+    type: 'tiles', items: [
+      { key: 'where', name: tx`Где`, text: info.where },
+      { key: 'unlock', name: tx`Как открыть`, text: info.unlock },
+      { key: 'quest', name: tx`Квест`, icon: vamp ? undefined : 'AATROX_BATPHONE', text: vamp ? tx`Квесты оплачиваются Motes (валюта Рифта).` : tx`Берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).` },
+    ],
+  };
+}
+
+// Общий совет на босса карточками. Свои тексты (а не куски строк combat/data.js), чтобы английская версия переводила их целиком
+const GEAR_TIPS = {
+  zombie: [
+    { name: 'Броня', icon: 'REVENANT_CHESTPLATE', text: 'На старте Revenant Armor или Reaper Armor, дальше Warden Helmet и любая сильная броня ближнего боя: Crimson, Necron.', items: ['REVENANT_CHESTPLATE', 'REAPER_CHESTPLATE', 'WARDEN_HELMET'] },
+    { name: 'Оружие', icon: 'REAPER_SWORD', text: 'Reaper Falchion, потом Halberd of the Shredded или Reaper Scythe. Hyperion и Livid Dagger тоже подходят.', items: ['REAPER_SWORD', 'AXE_OF_THE_SHREDDED', 'REAPER_SCYTHE'] },
+    { name: 'Зачарование', icon: 'ENCHANTED_BOOK', text: 'Smite VI–VII: большой бонус к урону по нежити. Книга Smite VI падает с самого босса.' },
+    { name: 'Питомец', icon: 'ENDER_DRAGON;4', text: 'Golden Dragon, Ender Dragon или Tiger — подробнее в блоке «Питомцы для слееров».' },
+  ],
+};
+/** «Снаряжение»: общий совет на босса карточками (Броня / Оружие / Зачарование / Питомец) вместо списка строк */
+export function gearTipsView(key, lines) {
+  const tips = GEAR_TIPS[key];
+  const items = tips ? tips.map((t, i) => ({ key: `g${i}`, ...t })) : lines.map((line, i) => ({ key: `g${i}`, name: tx`Совет ${i + 1}`, text: line }));
+  return { type: 'tiles', size: 'sm', items, note: 'Общий совет на этого босса, одинаковый для всех. Что подходит из твоих вещей — в блоке «Что надеть» выше.' };
+}
+
+const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
+/** Куда идёт дроп: карточка на материал босса — что из него делают, сколько нужно, для какой ветки и этапа */
+export function dropUsesView(ctx, { rows }) {
+  const cat = ctx.catalog;
+  if (!cat) return null;
+  const byId = new Map(rows.map(r => [r.id, r]));
+  const items = dropUsesBy(cat, rows.map(r => r.id)).map(({ id, uses }) => {
+    const d = byId.get(id);
+    // сначала ранние вещи, потом поздние: так видно, когда материал пригодится
+    const list = uses.map(u => ({ ...u, st: stageOf(cat, u.id), br: branchesOf(cat, u.id) }))
+      .sort((a, b) => STAGES.indexOf(a.st) - STAGES.indexOf(b.st) || nameOf(cat, a.id).localeCompare(nameOf(cat, b.id)));
+    const where = [...new Set(list.flatMap(u => u.br).filter(b => b !== 'slayer'))].map(b => BRANCH_RU[b] || b);
+    return {
+      key: id, icon: id, name: nameOf(cat, id),
+      sub: [d?.chance != null && d.chance < 1 ? tx`шанс ${String(+(d.chance * 100).toFixed(2)).replace('.', ',')}%` : d?.chance >= 1 ? tx`падает всегда` : '', d?.from > 1 ? tx`с T${d.from}` : ''].filter(Boolean).join(' · '),
+      chip: { text: tx`${list.length} ${plural(list.length, 'вещь', 'вещи', 'вещей')}`, tone: 'muted' },
+      facts: list.slice(0, 8).map(u => [nameOf(cat, u.id), [tx`нужно ${num(u.count)}`, u.through ? tx`через ${nameOf(cat, u.through)}` : '', STAGE_RU[u.st] || ''].filter(Boolean).join(' · ')]),
+      hint: [where.length ? tx`Пригодится в: ${where.join(', ')}` : '', list.length > 8 ? tx`и ещё ${list.length - 8}` : ''].filter(Boolean).join(' · '),
+      items: list.slice(0, 8).map(u => u.id),
+    };
+  });
+  return items.length ? { type: 'tiles', items } : null;
+}
+
+const avgCount = d => { const r = (d.extra || []).map(x => /Drop Count: x(\d+)-(\d+)/.exec(x)).find(Boolean); return r ? (Number(r[1]) + Number(r[2])) / 2 : d.count || 1; };
+const pctText = ch => tx`${String(+(ch * 100).toFixed(2)).replace('.', ',')}%`;
+/**
+ * «Деньги»: средний доход с одного босса верхнего тира по живым ценам (шанс × количество × цена),
+ * минус квест, и вещи, которые дают основную часть. Без рынка (Ironman и т. п.) — null.
+ */
+export function moneyView(ctx, { rows, tier, questCost }) {
+  if (!ctx.catalog || noMarket(ctx)) return null;
+  const list = rows.filter(d => d.chance != null && d.top === tier).map(d => {
+    const price = ctx.price(d.id) || 0, n = avgCount(d);
+    return { d, price, n, ev: price * n * Math.min(1, d.chance) };
+  }).filter(x => x.ev > 0).sort((a, b) => b.ev - a.ev);
+  if (!list.length) return null;
+  const total = list.reduce((a, x) => a + x.ev, 0);
+  const net = total - (questCost || 0);
+  const items = list.slice(0, 8).map(x => ({
+    key: x.d.id, icon: x.d.id, name: nameOf(ctx.catalog, x.d.id),
+    sub: x.d.chance >= 1 ? tx`падает всегда · ~${num(Math.round(x.n))} шт.` : tx`шанс ${pctText(x.d.chance)}${x.n > 1 ? tx` · ${num(Math.round(x.n))} шт.` : ''}`,
+    chip: { text: tx`${Math.round(x.ev / total * 100)}% дохода`, tone: x.ev / total >= 0.2 ? 'good' : 'muted' },
+    value: tx`~${fmtCoins(Math.round(x.ev))} за босса`,
+    bar: x.ev / list[0].ev,
+    facts: [[tx`Цена`, fmtCoins(x.price)], ...(x.d.chance < 1 ? [[tx`Падает раз в`, tx`~${num(Math.round(1 / x.d.chance))} ${plural(Math.round(1 / x.d.chance), 'босс', 'босса', 'боссов')}`]] : [])],
+  }));
+  return {
+    type: 'tiles', size: 'sm', items,
+    head: [
+      { label: tx`Дроп с босса T${tier}`, value: tx`~${fmtCoins(Math.round(total))}` },
+      { label: tx`Квест`, value: tx`−${fmtCoins(questCost || 0)}` },
+      { label: tx`В среднем чистыми`, value: tx`${net < 0 ? '−' : ''}${fmtCoins(Math.abs(Math.round(net)))}`, tone: net >= 0 ? 'good' : 'warn' },
+    ],
+  };
 }

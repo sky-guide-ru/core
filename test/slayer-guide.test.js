@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildGuide } from '../src/guides/index.js';
-import { levelUnlocks, tierDrops, spawnedMobs, stagesView, dropUses } from '../src/guides/catalog-kit.js';
+import { levelUnlocks, tierDrops, spawnedMobs, stagesView, dropUses, dropUsesBy } from '../src/guides/catalog-kit.js';
 import { ownercatMember, PRICES } from './fixtures/ownercat.js';
+import { moneyView } from '../src/guides/slayer-view.js';
 
 // Маленький справочник: два тира босса, дроп с требованием уровня, рецепт за уровень, вещь Dungeons из дропа
 const st = from => ({ stage: { from }, branch: ['slayer'] });
@@ -71,4 +72,17 @@ test('гайд Revenant: со справочником — карточки, б�
   assert.equal(drops.items.find(i => i.id === 'SCYTHE_BLADE').need, 'Zombie Slayer 7');
   // у секций с карточками остаются строки для SEO
   for (const s of g.sections) if (s.view && s.kind === 'table') assert.ok(Array.isArray(s.rows));
+});
+
+test('гайд Revenant: «Куда идёт дроп» по материалам и «Деньги» расчётом с босса', () => {
+  const uses = dropUsesBy(CAT, ['SCYTHE_BLADE', 'REVENANT_FLESH']);
+  assert.deepEqual(uses.find(u => u.id === 'SCYTHE_BLADE').uses, [{ id: 'REAPER_SCYTHE', count: 1, through: null }]);
+  assert.equal(uses.find(u => u.id === 'REVENANT_FLESH').uses.find(u => u.id === 'REVENANT_SWORD').count, 64);
+  const ctx = { catalog: CAT, price: id => ({ REVENANT_FLESH: 100, SCYTHE_BLADE: 1e7 })[id] || 0 };
+  const rows = tierDrops(CAT, spawnedMobs(CAT, 'slayer_boss:zombie:'));
+  const v = moneyView(ctx, { rows, tier: 2, questCost: 1000 });
+  // Flesh: 6 шт. × 100 = 600; Blade: 0,002 × 10 млн = 20 000
+  assert.equal(v.items[0].key, 'SCYTHE_BLADE');
+  assert.match(v.head[0].value, /20,6/);
+  assert.equal(moneyView({ ...ctx, m: { gameMode: 'ironman' } }, { rows, tier: 2, questCost: 0 }), null); // без рынка цен нет
 });

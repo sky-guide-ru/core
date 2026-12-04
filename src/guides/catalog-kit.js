@@ -183,3 +183,31 @@ export function hereByLevel(level, steps) {
   const i = steps.findIndex(x => level <= x);
   return STAGES[i < 0 ? STAGES.length - 1 : i];
 }
+
+/**
+ * Куда идёт каждый материал: рецепты, где он нужен напрямую (со счётом), и снаряжение через один промежуточный материал.
+ * → [{ id, uses: [{ id, count, through }] }] — только материалы, из которых что-то делают
+ */
+export function dropUsesBy(cat, ids) {
+  if (!catIndex(cat)) return [];
+  const recipes = new Map(); // материал → [{ out, count }]
+  for (const s of Object.values(cat.sources || {})) {
+    if (!['craft', 'forge', 'anvil'].includes(s.kind)) continue;
+    for (const i of s.inputs || []) (recipes.get(i.id) || recipes.set(i.id, []).get(i.id)).push({ out: s.output, count: i.count || 1 });
+  }
+  const out = [];
+  for (const id of new Set(ids)) {
+    const uses = new Map();
+    for (const r of recipes.get(id) || []) {
+      const c = card(cat, r.out);
+      if (!c || r.out === id) continue;
+      if (GEAR.has(c.kind)) { if (!uses.has(r.out)) uses.set(r.out, { id: r.out, count: r.count, through: null }); continue; }
+      for (const r2 of recipes.get(r.out) || []) {
+        const c2 = card(cat, r2.out);
+        if (c2 && GEAR.has(c2.kind) && r2.out !== id && !uses.has(r2.out)) uses.set(r2.out, { id: r2.out, count: r.count * r2.count, through: r.out });
+      }
+    }
+    if (uses.size) out.push({ id, uses: [...uses.values()] });
+  }
+  return out;
+}
