@@ -1697,7 +1697,7 @@
  "HEALING_TISSUE": {
   "stage": "mid",
   "hours": 1,
-  "how": "Floor V и выше: Undead с свойством Healthy"
+  "how": "Floor V и выше: Undead со свойством Healthy"
  },
  "SAULS_RECOMMENDATION": {
   "stage": "early",

@@ -186,11 +186,11 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     const f = factOf(c.id);
     if (f?.none) { c.noSource = f.none; continue; }
     if (!f?.how || (f.stage == null && !f.agree)) continue;
-    const s = { kind: 'obtainment', output: c.id, count: 1, from: 'facts', text: f.how, id: `obtainment:${c.id}` };
+    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, id: `obtainment:${c.id}` };
     sources.push(s); c.sources.push(s.id);
   }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра
-  for (const c of cards.values()) if (!c.sources.length) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) c.noSource = r; }
+  for (const c of cards.values()) if (!c.sources.length && !c.noSource) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) c.noSource = r; }
   // что Hypixel API не показывает — исследовать модом
   const srcById = new Map(sources.map(x => [x.id, x]));
   for (const c of cards.values()) { const r = researchReasons(c, id => srcById.get(id)); if (r.length) c.modResearch = r; }

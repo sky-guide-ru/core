@@ -32,6 +32,6 @@ export function researchReasons(c, srcOf) {
 export function researchReport(items) {
   return MOD_RESEARCH.map(m => {
     const list = items.filter(c => c.modResearch?.includes(m.id));
-    return { ...m, count: list.length, sample: list.slice(0, 20).map(c => c.id) };
+    return { ...m, count: list.length, sample: list.slice(0, 20).map(c => c.id), names: list.slice(0, 20).map(c => c.name || c.id) };
   });
 }

@@ -338,3 +338,22 @@ test('необычные механики: шарды (Hunting, Fusion), рун�
   assert.equal(mr.not_in_api, 9, 'шарды, руны, кролик, зелья — только в NEU');
   assert.equal(mr.hoppity_faction, 1);
 });
+
+test('способы из фактов вики: «где взять», порталы на Anvil, причины без источника в отчёте', () => {
+  const n = { items: new Map([
+    neuItem('FISH_FOOD', 'Fish Food', { rarity: 'COMMON' }), neuItem('NAME_TAG', 'Name Tag', { rarity: 'UNCOMMON' }),
+    neuItem('NOT_VERY_MOLDY_BREAD', 'Not Very Moldy Bread', { rarity: 'RARE' }), neuItem('VERY_MOLDY_BREAD', 'Very Moldy Bread', { rarity: 'LEGENDARY' }),
+    neuItem('PORTALIZER', 'Portalizer'), neuItem('FORGE_TRAVEL_SCROLL', 'Travel Scroll to the Dwarven Forge'), neuItem('FORGE_PORTAL', 'Dwarven Forge Portal'),
+  ]), constants: {} };
+  const c = buildCatalog({ hypixel: { items: [] }, neu: n, now: 1 });
+  const ff = c.sources['obtainment:FISH_FOOD'];
+  assert.equal(ff.from, 'facts');
+  assert.match(ff.text, /Loudmouth Bass/);
+  assert.deepEqual(c.sources['obtainment:VERY_MOLDY_BREAD'].inputs, [{ id: 'NOT_VERY_MOLDY_BREAD', count: 1 }]);
+  assert.equal(c.items.NAME_TAG.noSource, 'stranded');
+  const portal = Object.values(c.sources).find(s => s.output === 'FORGE_PORTAL' && s.kind === 'anvil');
+  assert.deepEqual(portal.inputs.map(i => i.id), ['PORTALIZER', 'FORGE_TRAVEL_SCROLL']);
+  assert.equal(c.report.noSource.byReason.stranded, 1);
+  const nia = c.report.modResearch.find(m => m.id === 'not_in_api');
+  assert.ok(nia.names.includes('Fish Food'));
+});

@@ -63,7 +63,7 @@ export function coverage(cat, { hypixel = {}, skyhanni = {}, unresolved = [], or
     sourceKinds: sortObj(sourceKinds),
     nodeKinds: sortObj(count(Object.values(cat.nodes), n => n.kind)),
     edgeTypes: sortObj(count(cat.edges, e => e.type)),
-    noSource: { count: noSource.length, withoutText: noSourceNoText.length, byKind: sortObj(count(noSourceNoText, c => c.kind)), sample: noSourceNoText.slice(0, 200).map(c => ({ id: c.id, name: c.name || c.id, kind: c.kind })) },
+    noSource: { count: noSource.length, withoutText: noSourceNoText.length, byReason: sortObj(count(noSource, c => c.noSource || 'unknown')), byKind: sortObj(count(noSourceNoText, c => c.kind)), sample: noSourceNoText.slice(0, 200).map(c => ({ id: c.id, name: c.name || c.id, kind: c.kind })) },
     unresolved: { count: unresolved.length, list: unresolved.slice(0, 300) },
     skippedSources: skipped,
     orphanSources: { count: orphanSources.length, sample: orphanSources.slice(0, 50).map(s => ({ kind: s.kind, output: s.output, by: s.by || null })) },

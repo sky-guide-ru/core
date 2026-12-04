@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-wiki-ways', date: '2026-12-04', kind: 'better',
+    title: 'Вики: где взять ещё 270 вещей',
+    items: [
+      'В карточках [вики](wiki) появились способы получить квестовые вещи, находки Rift, Garden, Dungeons и Chocolate Shop.',
+      'Порталы для Private Island собираются на Anvil: Portalizer и Travel Scroll нужного острова.',
+    ],
+  },
+  {
     id: '2026-12-04-ironman-npc', date: '2026-12-04', kind: 'fix',
     title: 'Ironman: без советов про AH',
     items: [
