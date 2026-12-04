@@ -80,7 +80,7 @@ export function bossDrops(ctx, key, rng, lvl = 0) {
   const reqOk = ctx.m?.guest ? null : r => { const n = Number(new RegExp(`${REQ_LABEL[key]} Slayer (\\d+)`).exec(r)?.[1]); return Number.isFinite(n) ? lvl >= n : undefined; };
   // «… Slayer 1» есть у каждого, кто вообще дошёл до T2: такое требование — шум
   for (const r of rows) if (/ Slayer 1$/.test(r.req || '')) r.req = null;
-  return { mobs, rows, view: { ...dropsView(ctx, rows, { rng, mobLink: top, reqOk }), slayer: true } };
+  return { mobs, rows, view: { ...dropsView(ctx, rows, { rng, mobLink: top, reqOk }), slayer: true, ...(key === 'vampire' ? { noMf: true } : {}) } };
 }
 
 /** Путь по этапам: вещи этого слеера (за уровни, из дропа и из его материалов) от Начала до Endgame */
@@ -200,7 +200,7 @@ export function gearTipsView(ctx, key, lines) {
     key: `g${i}`, name: t.name, hint: t.hint,
     path: t.path.map(([id, name], n) => ({ id, name, tag: (!t.ord && STAGE_RU[stageOf(cat, id)]) || (n === 0 ? tx`старт` : n === t.path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!ctx?.m?.guest && ctx?.has?.(id)) || undefined })),
   })) : lines.map((line, i) => ({ key: `g${i}`, name: tx`Совет ${i + 1}`, text: line }));
-  return { type: 'tiles', size: 'sm', items, note: 'Что обычно берут на этого босса: сверху вниз от простого к лучшему. Что подходит из твоих вещей — в блоке «Что надеть» выше.' };
+  return { type: 'tiles', size: 'sm', items, note: key === 'vampire' ? 'Что берут на этого босса: сверху вниз от простого к лучшему. ✓ — вещь уже есть у тебя.' : 'Что обычно берут на этого босса: сверху вниз от простого к лучшему. Что подходит из твоих вещей — в блоке «Что надеть» выше.' };
 }
 
 /** Куда идёт дроп: карточка на материал босса — что из него делают, сколько нужно, для какой ветки и этапа */

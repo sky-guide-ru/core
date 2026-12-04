@@ -184,6 +184,11 @@ export function build(key, m, ctx) {
     next.push({ priority: 88, title: tx`Начни ${info.title}: квест T1 у ${vamp ? 'Maddox в Stillgore Château' : 'Maddox the Slayer (Hub или Maddox Batphone)'}`,
       why: tx`Квест стоит ${num(costs[0])} ${cur}, первый уровень — ${num(left)} опыта (${Math.ceil(left / bossXp[0])} ${plural(Math.ceil(left / bossXp[0]), 'босс', 'босса', 'боссов')} T1). Где: ${info.where}.${nextUnlocks.length ? tx` Уровень 1 откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''}` });
   }
+  // У вампира два условия сразу: замок и Sven Packmaster T3. Замок выше, второе — отдельной строкой
+  if (vamp && !unlocked && lvl === 0 && next.length && next[0].priority === 88) {
+    const [o, t] = PREREQ[key];
+    next.push({ priority: 85, title: tx`Сначала открой босса: пройди ${SLAYER_INFO[o].title} T${t}`, why: info.unlock });
+  }
   if (left > 0 && (unlocked || lvl > 0) && !(lvl === 0 && top === 0)) {
     next.push({ priority: 75, title: tx`${info.ru} ${lvl} → ${lvl + 1}: ~${num(bosses)} ${plural(bosses, 'босс', 'босса', 'боссов')} T${farm}`,
       why: tx`Осталось ${num(left)} опыта слеера (T${farm} даёт ${bossXp[farm - 1]}).${nextUnlocks.length ? tx` Откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''} Квесты: ~${vamp ? num(questCost) + ' Motes' : fmtCoins(questCost)}` });
