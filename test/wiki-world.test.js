@@ -85,3 +85,24 @@ test('остров: как попасть, Fairy Souls, мобы группам�
   assert.ok(i.highlights.some(h => h.item.id === 'AOTD'));
   assert.equal(islandList(cat).find(x => x.id === 'combat_3').mobs, 3);
 });
+
+test('путь по этапам: питомец один на все редкости, броня комплектом, «Все ветки», служебные ветки — в «Разном»', () => {
+  const L = (stage, branch) => ({ stage: { from: stage }, branch });
+  const c2 = { items: {
+    'BEE;0': { id: 'BEE;0', name: 'Bee', kind: 'pet', rarity: 'COMMON', labels: L('novice', ['farming', 'pets']), sources: ['x'] },
+    'BEE;4': { id: 'BEE;4', name: 'Bee', kind: 'pet', rarity: 'LEGENDARY', labels: L('late', ['farming', 'pets']), sources: ['x'] },
+    'SHEEP;2': { id: 'SHEEP;2', name: 'Sheep', kind: 'pet', rarity: 'RARE', labels: L('early', ['pets']), sources: ['x'] },
+    SD_H: { id: 'SD_H', name: 'Helmet', kind: 'armor', category: 'HELMET', set: 'SD', rarity: 'LEGENDARY', labels: L('late', ['combat']), sources: ['x'] },
+    SD_C: { id: 'SD_C', name: 'Chestplate', kind: 'armor', category: 'CHESTPLATE', set: 'SD', rarity: 'LEGENDARY', labels: L('late', ['combat']), sources: ['x'] },
+    TAL: { id: 'TAL', name: 'Talisman', kind: 'accessory', rarity: 'COMMON', labels: L('novice', ['accessories']), sources: ['x'] },
+  }, sources: {}, nodes: {} };
+  const p = wikiHome(c2).path;
+  assert.equal(p.pet.all.novice.count, 1, 'Bee — один раз, на этапе самой ранней редкости');
+  assert.equal(p.pet.all.late.count, 0);
+  assert.equal(p.pet.misc.early.items[0].id, 'SHEEP;2', 'питомец без ветки игры — в «Разном»');
+  assert.ok(!p.pet.pets, 'служебной ветки нет');
+  assert.equal(p.armor.combat.late.count, 1, 'комплект — одна вещь');
+  assert.equal(p.armor.combat.late.items[0].id, 'SD_C', 'комплект показан нагрудником');
+  assert.equal(p.accessory.misc.novice.count, 1);
+  assert.equal(itemSection(c2, 'accessory').rows[0][5][0], 'misc');
+});

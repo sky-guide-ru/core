@@ -72,6 +72,9 @@ export function nodeLabel(id, nodes = {}, colCat = null) {
   }
 }
 
+/** Инструмент → ветка по типу (CAT_BRANCH + лопаты, удочки, сети) */
+const TOOL_BRANCH = { DRILL: 'mining', PICKAXE: 'mining', CHISEL: 'mining', SPADE: 'mining', HOE: 'farming', FARMING_TOOL: 'farming', WATERING_CAN: 'farming', VACUUM: 'farming',
+  AXE: 'foraging', SHEARS: 'foraging', FISHING_ROD: 'fishing', FISHING_NET: 'fishing', LASSO: 'hunting' };
 const CAT_BRANCH = {
   DRILL: 'mining', PICKAXE: 'mining', GAUNTLET: 'mining', CHISEL: 'mining',
   HOE: 'farming', FARMING_TOOL: 'farming', WATERING_CAN: 'farming', VACUUM: 'farming',
@@ -262,6 +265,12 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
       stage = RARITY_STAGE[c.rarity]; prov = 'rarity'; conf = c.kind === 'pet' || c.kind === 'accessory' || c.rarity === 'COMMON' ? 0.6 : 0.5;
     }
 
+    // инструмент — ветка того дела, для которого он нужен, а не коллекции, что открыла рецепт (Wooden Shovel и Zombie Pickaxe — не Combat).
+    // Лопаты Diana (Ancestral, Archaic, Deific Spade) копают норы события — ветка события.
+    if (c.kind === 'tool') {
+      const tb = /^(ANCESTRAL|ARCHAIC|DEIFIC)_SPADE$/.test(c.id) ? EVENT_BRANCH.diana : TOOL_BRANCH[cat];
+      if (tb) { for (const b of [...branch]) if (b === 'combat' || b === 'dungeons') branch.delete(b); branch.add(tb); }
+    }
     L.branch = [...branch].sort((a, b) => BRANCHES.indexOf(a) - BRANCHES.indexOf(b));
     L.stage = stage ? { from: stage, to: null } : null;
     tmp.set(c.id, { src: srcStage, req: reqStage, unlock: unlockStage });
