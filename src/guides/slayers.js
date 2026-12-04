@@ -63,12 +63,8 @@ function wearRows(plan, ctx) {
   });
 }
 
-/** Секции «по частям»: каждая часть набора для тира, который стоит фармить или пробовать, и что улучшить дешевле всего */
-function kitSections(plan, key, ctx) {
-  const t = plan.next && plan.next.open !== false && (plan.next.best || plan.next.hypo) ? plan.next : plan.farm || plan.tiers[0];
-  if (!t) return [];
-  const { c, saved } = pickKit(plan, t);
-  if (!c?.armor) return [];
+/** Набор по частям: броня, оружие, снаряжение, питомец — для блока «по частям» и раскрытия тира в «Что надеть» */
+function kitParts(c) {
   const items = (c.armor.items || []).map(it => pieceDetail(it, 'armor')).filter(Boolean)
     .map(d => ({ title: tx`${d.slot ? d.slot[0].toUpperCase() + d.slot.slice(1) + ': ' : ''}${d.name}`, items: [d.id], text: d.text }));
   const w = c.weapon?.hypo ? null : pieceDetail(c.weapon?.item, 'weapon');
@@ -76,6 +72,29 @@ function kitSections(plan, key, ctx) {
   else if (c.weapon?.hypo) items.push({ title: tx`Оружие: ${c.weapon.name}`, items: [c.weapon.id], text: 'пока нет: расчёт сделан так, будто пара уже есть' });
   if (c.equip && c.equip.key !== 'none') items.push({ title: tx`Снаряжение: ${c.equip.label}`, items: (c.equip.items || []).filter(i => i?.id).map(i => i.id).slice(0, 4) });
   if (c.pet?.pet) items.push({ title: tx`Питомец: ${c.pet.label}`, items: [] });
+  return { items, w };
+}
+
+/** Раскрытие карточек «Что надеть»: для каждого тира — его набор по частям и расчётные цифры (null, если набора нет) */
+function wearMore(plan) {
+  return plan.tiers.map(t => {
+    const { c, saved } = pickKit(plan, t);
+    if (!c?.armor) return null;
+    const f = c.f;
+    return {
+      note: tx`${saved ? tx`Твой сохранённый набор «${saved}». ` : ''}По расчёту: удар ~${num(f.avg)}, урон в секунду ~${num(f.dps)}, Health ${num(f.health)}, EHP ~${num(Math.round(f.ehp))}.`,
+      parts: kitParts(c).items,
+    };
+  });
+}
+
+/** Секции «по частям»: каждая часть набора для тира, который стоит фармить или пробовать, и что улучшить дешевле всего */
+function kitSections(plan, key, ctx) {
+  const t = plan.next && plan.next.open !== false && (plan.next.best || plan.next.hypo) ? plan.next : plan.farm || plan.tiers[0];
+  if (!t) return [];
+  const { c, saved } = pickKit(plan, t);
+  if (!c?.armor) return [];
+  const { items, w } = kitParts(c);
   const lack = t.lack || t.hypo?.lack;
   const hints = upgradeHints(c, { types: SLAYER_BOSSES[key]?.types, lack, price: id => ctx.price(id), fmt: fmtCoins });
   // Пустые и слабые слоты гемов на вещах набора — по ценам Bazaar и под деньги игрока (calc/gems.js)
@@ -250,10 +269,10 @@ export function build(key, m, ctx) {
       { kind: 'table', title: 'Тиры босса', note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.', columns: ['Тир', 'HP', 'Механика', 'Квест', 'Опыт', 'Твои убийства'], rows: tierRows, current: farm - 1, ...(v1 ? { view: { ...views.tiers, note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.' } } : {}) },
       ...(stages ? [{ kind: 'table', news: 'slayer-path', title: 'Путь по этапам', note: 'Вещи этого слеера: за уровни, из дропа босса и из его материалов. Этап — по полному пути добычи, как в вики.', columns: ['Этап', 'Вещи'], rows: stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...stages, note: 'Вещи за уровни, из дропа босса и из его материалов. Нажми на вещь — откроется её карточка в вики.' } }] : []),
       ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key, note: SLAYER_EQ_NOTE[key] }), petCards(petLadderSection(ctx, 'slayers', { boss: key, title: 'Питомцы для слееров' }), v1)]),
-      ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия ближнего боя. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Расчёт примерный: без зелий и лечения.' } } : {}) }, ...kitSections(plan, key, ctx)] : []),
+      ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия ближнего боя. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0, wearMore(plan)), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий и лечения.' } } : {}) }, ...kitSections(plan, key, ctx)] : []),
       ...(!vamp && ctx.adv?.kit?.()?.blocked?.length ? [{ kind: 'table', title: 'Недоступные вещи', note: 'Эти вещи не входят в текущий набор: требования не выполнены или не подтверждены.', columns: ['Предмет', 'Требования'], rows: ctx.adv.kit().blocked.map(it => [{ text: it.name, item: it.id }, tx`нужно: ${it.requirements.join(', ')}`]) }] : []),
       ...(key === 'blaze' ? [daggerSection(m, ctx)] : []),
-      { kind: 'steps', title: 'Снаряжение', items: info.gear.map(g => ({ title: g })), ...(v1 ? { view: gearTipsView(key, info.gear) } : {}) },
+      { kind: 'steps', title: 'Снаряжение', items: info.gear.map(g => ({ title: g })), ...(v1 ? { view: gearTipsView(ctx, key, info.gear) } : {}) },
       { kind: 'table', title: 'Что открывают уровни', note: 'Опыт — сколько всего нужно набрать для уровня.', columns: ['Уровень', 'Опыт', 'Открывает'], rows: levelRows, current: Math.min(lvl, maxLvl - 1), ...(v1 ? { view: { ...lv.view, note: 'Рецепты — что можно скрафтить с этого уровня, «Носить» — что можно надеть. Опыт — сколько всего нужно набрать.' } } : {}) },
       { kind: 'table', news: 'slayer-drops', title: bd ? 'Дроп босса' : 'Редкие дропы', note: 'Дропы RNG-метра, отсортированы по текущей цене. Чем выше тир, тем выше шанс.', columns: ['Предмет', 'Цена'], rows: dropRows, ...(bd ? { view: { ...bd.view, note: 'Шанс — на верхнем тире. RNG — можно выбрать целью RNG Meter у Maddox: при полной шкале вещь выпадет гарантированно.' } } : {}) },
       ...(usesV ? [{ kind: 'table', title: 'Куда идёт дроп', columns: ['Материал', 'Что из него делают'], rows: usesV.items.map(t => [{ text: t.name, item: t.key }, t.facts.map(f => tx`${f[0]} (${f[1]})`).join('; ')]), view: { ...usesV, note: 'На каждый материал босса — что из него крафтят, сколько его нужно и на каком этапе игры вещь пригодится. Нажми на значок — откроется карточка вещи в вики.' } }] : cross ? [{ kind: 'table', title: 'Куда идёт дроп в других ветках', columns: ['Ветка', 'Вещи'], rows: cross.items.map(t => [t.name, t.text]), view: { ...cross, note: 'Снаряжение других веток, которое крафтят из материалов этого босса.' } }] : []),

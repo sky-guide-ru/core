@@ -127,7 +127,7 @@ export function petsView(sec) {
 
 const cellText = c => (c && typeof c === 'object' ? c.text : c) || '';
 /** «Что надеть»: карточка на тир — оценка, броня, оружие, питомец и что подтянуть (из строк wearRows) */
-export function wearView(rows, farmTier) {
+export function wearView(rows, farmTier, more = []) {
   const items = rows.map(([tier, verdict, armor, weapon, pet, need], i) => {
     const facts = [[tx`Броня`, armor], [tx`Оружие`, weapon], [tx`Питомец`, pet], [tx`Подтянуть`, need]].map(([k, v]) => [k, cellText(v)]).filter(([, v]) => v && v !== '—');
     const tone = verdict?.tone || 'muted';
@@ -136,6 +136,7 @@ export function wearView(rows, farmTier) {
       chip: { text: cellText(verdict), tone },
       state: i + 1 === farmTier ? 'next' : tone === 'good' ? 'done' : tone === 'bad' ? 'off' : undefined,
       ...(facts.length ? { facts } : { hint: tx`Победы уже есть: подбирать набор не нужно` }),
+      ...(more[i]?.parts?.length ? { more: { label: tx`Набор по частям`, note: more[i].note, parts: more[i].parts } } : {}),
     };
   });
   return { type: 'tiles', size: 'sm', items };
@@ -152,23 +153,27 @@ export function whereView({ info, vamp }) {
   };
 }
 
-// Общий совет на босса карточками. Свои тексты (а не куски строк combat/data.js), чтобы английская версия переводила их целиком
+// Общий совет на босса: цепочки вещей «от простого к лучшему» вместо текста. path — [id, название]; этап и «есть» — из справочника и профиля
 const GEAR_TIPS = {
   zombie: [
-    { name: 'Броня', icon: 'REVENANT_CHESTPLATE', text: 'На старте Revenant Armor или Reaper Armor, дальше Warden Helmet и любая сильная броня ближнего боя: Crimson, Necron.', items: ['REVENANT_CHESTPLATE', 'REAPER_CHESTPLATE', 'WARDEN_HELMET'] },
-    { name: 'Оружие', icon: 'REAPER_SWORD', text: 'Reaper Falchion, потом Halberd of the Shredded или Reaper Scythe. Hyperion и Livid Dagger тоже подходят.', items: ['REAPER_SWORD', 'AXE_OF_THE_SHREDDED', 'REAPER_SCYTHE'] },
-    { name: 'Зачарование', icon: 'ENCHANTED_BOOK', text: 'Smite VI–VII: большой бонус к урону по нежити. Книга Smite VI падает с самого босса.' },
-    { name: 'Питомец', icon: 'ENDER_DRAGON;4', text: 'Golden Dragon, Ender Dragon или Tiger — подробнее в блоке «Питомцы для слееров».' },
+    { name: 'Броня', path: [['REVENANT_CHESTPLATE', 'Revenant Armor'], ['REAPER_CHESTPLATE', 'Reaper Armor'], ['WARDEN_HELMET', 'Warden Helmet']], hint: 'Вместо них подойдёт любая сильная броня ближнего боя: Crimson, Necron.' },
+    { name: 'Оружие', path: [['REAPER_SWORD', 'Reaper Falchion'], ['REAPER_SCYTHE', 'Reaper Scythe'], ['AXE_OF_THE_SHREDDED', 'Halberd of the Shredded']], hint: 'Hyperion и Livid Dagger тоже подходят.' },
+    { name: 'Зачарование', ord: true, path: [['SMITE;6', 'Smite VI'], ['SMITE;7', 'Smite VII']], hint: 'Большой бонус к урону по нежити. Книга Smite VI падает с самого босса.' },
+    { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
   ],
 };
-/** «Снаряжение»: общий совет на босса карточками (Броня / Оружие / Зачарование / Питомец) вместо списка строк */
-export function gearTipsView(key, lines) {
+const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
+/** «Снаряжение»: общий совет на босса цепочками вещей (Броня / Оружие / Зачарование / Питомец) вместо списка строк */
+export function gearTipsView(ctx, key, lines) {
   const tips = GEAR_TIPS[key];
-  const items = tips ? tips.map((t, i) => ({ key: `g${i}`, ...t })) : lines.map((line, i) => ({ key: `g${i}`, name: tx`Совет ${i + 1}`, text: line }));
-  return { type: 'tiles', size: 'sm', items, note: 'Общий совет на этого босса, одинаковый для всех. Что подходит из твоих вещей — в блоке «Что надеть» выше.' };
+  const cat = ctx?.catalog;
+  const items = tips ? tips.map((t, i) => ({
+    key: `g${i}`, name: t.name, hint: t.hint,
+    path: t.path.map(([id, name], n) => ({ id, name, tag: (!t.ord && STAGE_RU[stageOf(cat, id)]) || (n === 0 ? tx`старт` : n === t.path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!ctx?.m?.guest && ctx?.has?.(id)) || undefined })),
+  })) : lines.map((line, i) => ({ key: `g${i}`, name: tx`Совет ${i + 1}`, text: line }));
+  return { type: 'tiles', size: 'sm', items, note: 'Что обычно берут на этого босса: сверху вниз от простого к лучшему. Что подходит из твоих вещей — в блоке «Что надеть» выше.' };
 }
 
-const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
 /** Куда идёт дроп: карточка на материал босса — что из него делают, сколько нужно, для какой ветки и этапа */
 export function dropUsesView(ctx, { rows }) {
   const cat = ctx.catalog;

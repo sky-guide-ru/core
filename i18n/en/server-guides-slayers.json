@@ -108,5 +108,6 @@
  "Куда идёт дроп": "Where the drops go",
  "Что из него делают": "What it is made into",
  "На каждый материал босса — что из него крафтят, сколько его нужно и на каком этапе игры вещь пригодится. Нажми на значок — откроется карточка вещи в вики.": "For each boss material: what is crafted from it, how much is needed and at which stage of the game the item is useful. Click an icon to open the item in the wiki.",
- "Средний доход с одного босса T{0} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Magic Find не учтён.": "Average income from one T{0} boss at current prices: chance × amount × price. Rare items do not drop every time, so a short run gives less and a long run evens out. Magic Find is not included."
+ "Средний доход с одного босса T{0} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Magic Find не учтён.": "Average income from one T{0} boss at current prices: chance × amount × price. Rare items do not drop every time, so a short run gives less and a long run evens out. Magic Find is not included.",
+ "Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий и лечения.": "Picked from your Wardrobe sets, gear loadouts, pets and weapons. Click a tier to expand the set piece by piece. The estimate is rough: no potions or healing."
 }
