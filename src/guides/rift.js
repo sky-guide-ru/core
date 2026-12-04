@@ -120,7 +120,7 @@ export default {
     });
     const exp = riftExportView(vctx);
     if (exp) sections.push({ kind: 'table', title: 'Что вынести из Rift', columns: ['Аксессуар', 'Как получить'], rows: exp.items.map(t => [{ text: t.name, item: t.key }, t.hint || '—']),
-      view: { ...exp, note: 'Аксессуары Rift, которые работают и в обычном мире: каждый добавляет Magical Power. Выносят их через сундук у Inverted Sirius за Dark Auction.' } });
+      view: { ...exp, note: 'Аксессуары Rift, которые работают и в обычном мире: каждый добавляет Accessory Power. Выносят их через сундук у Inverted Sirius за Dark Auction.' } });
     sections.push({ kind: 'text', title: 'Как устроено время в Rift', text: MECHANICS, view: textTiles(MECHANICS, ['Вход', 'Rift Time', 'Что поднимает максимум', 'Respiration', 'Hearts', 'Перенос вещей', 'Таймчармы']) });
 
     return {

@@ -245,7 +245,7 @@ test('дорогие покупки не попадают в «Быстрые п
   assert.equal(cookie.cat, 'Покупки');
   // Богатый игрок: призма — дорогой шаг про аксессуары, а не «минуты»
   const rich = byId(buildRoadmap({ ...ownercatMember(), riftPrism: false, purse: 3e9 }, ACC, GEAR, { price: pr }));
-  assert.equal(rich.get('mp-rift-prism').cat, 'Аксессуары и Magical Power');
+  assert.equal(rich.get('mp-rift-prism').cat, 'Аксессуары и Accessory Power');
   assert.equal(rich.get('mp-rift-prism').cost, 1.35e9);
   assert.ok(rich.get('mp-rift-prism').priority < 50);
   // Призма уже лежит в инвентаре — тогда это быстрая победа
@@ -276,7 +276,7 @@ test('Master Mode: не готов по снаряжению — шаг подг
   assert.ok(!s.has('dungeon-master'), 'рано советовать M1');
   const prep = s.get('dungeon-master-prep');
   assert.match(prep.title, /Подготовься к M1/);
-  assert.ok(prep.how.some(h => /Magical Power 355/.test(h)));
+  assert.ok(prep.how.some(h => /Accessory Power 355/.test(h)));
   assert.match(prep.why, /F7/);
   assert.ok(prep.priority < 86);
 });

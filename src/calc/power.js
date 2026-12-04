@@ -65,7 +65,7 @@ export function powerBase(snap) {
   return { ...w, strength: snap.weapon.strength, crit_damage: snap.weapon.critDamage, crit_chance: snap.weapon.critChance };
 }
 
-/** Прибавка статов от Power и Tuning, если Magical Power вырастет на gain */
+/** Прибавка статов от Power и Tuning, если Accessory Power вырастет на gain */
 export function mpGainStats(member, gain) {
   const mp = member?.magicalPower || 0;
   const out = {};
@@ -74,11 +74,11 @@ export function mpGainStats(member, gain) {
   return out;
 }
 
-// Ориентиры Magical Power для этажей (Berserk Guide на вики; M1–M2 по сложности близки к F7)
+// Ориентиры Accessory Power для этажей (Berserk Guide на вики; M1–M2 по сложности близки к F7)
 export const FLOOR_MP = { F5: 550, F6: 550, F7: 700, M1: 700, M2: 700, M3: 950, M4: 1050, M5: 1200, M6: 1350, M7: 1500 };
 
 /**
- * Готовность к этажу Master Mode: Magical Power, звёзды брони, EHP в данже.
+ * Готовность к этажу Master Mode: Accessory Power, звёзды брони, EHP в данже.
  * @returns {{ floor, verdict: 'ready'|'almost'|'early', score, checks: Array<{ ok, text }> }}
  */
 export function masterReadiness(member, floor, snap) {
@@ -91,7 +91,7 @@ export function masterReadiness(member, floor, snap) {
   const dungeonArmor = armor.filter(it => /DUNGEON/.test(strip((it.lore || []).at(-1))));
   const stars = dungeonArmor.length ? Math.min(...dungeonArmor.map(it => it.stars || 0)) : 0;
   const checks = [
-    { ok: mp >= needMp, part: Math.min(1, mp / needMp), text: tx`Magical Power ${mp} из ~${needMp}, с которыми обычно идут на ${key}` },
+    { ok: mp >= needMp, part: Math.min(1, mp / needMp), text: tx`Accessory Power ${mp} из ~${needMp}, с которыми обычно идут на ${key}` },
     { ok: dungeonArmor.length >= 4 && stars >= 5, part: dungeonArmor.length >= 4 ? Math.min(1, stars / 5) : dungeonArmor.length / 8, text: dungeonArmor.length >= 4 ? tx`данж-броня: звёзд ${stars} из 5` : 'надета не данж-броня: в данже её статы не растут от Catacombs' },
   ];
   if (floor >= 3) {

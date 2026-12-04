@@ -42,7 +42,7 @@ const RF = {
   mage: { name: 'Glistening', stone: 'SHINY_PRISM', why: 'Intelligence' },
 };
 const MOLTEN_WHY = '+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть';
-const CAYENNE = { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' };
+const CAYENNE = { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Accessory Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' };
 const C12 = { skill: 'combat', lvl: 12 };
 const ENDER_WHY = '+15 Health, +10 Defense; на End Island вдвое больше';
 const DRAGONFADE = S('DRAGONFADE_CLOAK', '+5 Strength, +30 Health, +5 Defense; на End Island втрое больше, урон по драконам ×1,01', { skill: 'combat', lvl: 15 });
@@ -299,7 +299,7 @@ export const EQUIP = {
     title: 'Equipment для Kuudra и Crimson Isle',
     note: 'Molten падает из сундуков Kuudra и стоит дёшево. Магма-набор Crimson Hunter — из коллекций Crimson Isle.',
     reforge: { name: 'Strengthened', stone: 'SEARING_STONE', why: 'Strength и Defense; танку — Fortified' },
-    enchant: { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Magical Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' },
+    enchant: { name: 'Cayenne', key: 'cayenne', why: 'Health и True Defense от Accessory Power', how: 'крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper' },
     slots: {
       necklace: [
         S('MAGMA_NECKLACE', '+15 Health, больше Magma Cream', { skill: 'combat', lvl: 22 }),

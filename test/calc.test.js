@@ -15,8 +15,8 @@ test('лор: итог вне данжа и серое число в скобк�
   assert.equal(s.dungeon.strength, 50, 'синяя скобка перековки — не данжевое значение');
 });
 
-test('множитель Magical Power совпадает со статами камней при 250 MP', () => {
-  // Forceful: 18 Strength базово, в игре при 250 MP — 173.56
+test('множитель Accessory Power совпадает со статами камней при 250 AP', () => {
+  // Forceful: 18 Strength базово, в игре при 250 AP — 173.56
   near(mpMultiplier(250) * 18, 173.56, 0.05);
   assert.equal(mpMultiplier(0), 0);
   const p = powerStats('Forceful', 250);
@@ -88,7 +88,7 @@ test('лист статов Steve: сумма источников', () => {
   near(sh.total.crit_damage, 50 + 5 + 46.28 + 51, 0.05);
   assert.equal(sh.total.ferocity, 4 + 25);
   assert.equal(sh.total.health, 100 + 245 + 16.39 + 500);
-  assert.ok(sh.sources.find(s => s.key === 'power').label.includes('250 MP'));
+  assert.ok(sh.sources.find(s => s.key === 'power').label.includes('250 Accessory Power'));
   assert.ok(sh.missing.length > 0);
 });
 
@@ -180,13 +180,13 @@ test('прирост удара от Strength и Crit Damage', () => {
   near(hitGain({ strength: 100, crit_damage: 100, crit_chance: 150 }, { crit_damage: 100, crit_chance: -50 }), 0.5);
 });
 
-test('прибавка статов силы от роста MP', () => {
+test('прибавка статов силы от роста AP', () => {
   const d = mpGainStats({ magicalPower: 250, selectedPower: 'forceful' }, 50);
   assert.ok(d.strength > 0 && d.crit_damage > 0);
   assert.deepEqual(mpGainStats({ magicalPower: 250 }, 50), {});
 });
 
-test('готовность к M1: MP и звёзды данж-брони', () => {
+test('готовность к M1: AP и звёзды данж-брони', () => {
   const armor = s => ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => ({ id: x, stars: s, lore: ['§6§lLEGENDARY DUNGEON ' + x] }));
   assert.equal(masterReadiness({ magicalPower: 800, inv: { armor: armor(5) } }, 1).verdict, 'ready');
   assert.equal(masterReadiness({ magicalPower: 355, inv: { armor: armor(0) } }, 1).verdict, 'early');
@@ -257,7 +257,7 @@ test('Voidgloom Seraph 7: +9 Intelligence (в NEU меньше, сверено �
   assert.equal(slayerTable(neuTable, 'zombie'), neuTable);
 });
 
-test('очки Tuning: 1 за 10 MP, Accessory Enrichment очков не даёт', () => {
+test('очки Tuning: 1 за 10 AP, Accessory Enrichment очков не даёт', () => {
   assert.equal(tuningPoints({ magicalPower: 1059 }), 105);
   const inv = { talismans: [{ id: 'A', enrichment: 'intelligence' }, { id: 'B', upgrades: [{ kind: 'enrichment' }] }, { id: 'C' }] };
   assert.equal(tuningPoints({ magicalPower: 1059, inv }), 105);

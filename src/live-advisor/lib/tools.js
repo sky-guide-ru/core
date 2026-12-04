@@ -57,7 +57,7 @@ export const TOOLS = [
   },
   {
     name: 'get_accessories',
-    description: 'Аксессуары игрока: Magical Power, список с редкостью, перековкой, recomb и enrichment; сколько без recomb; самые дешёвые недостающие аксессуары по цене за 1 MP.',
+    description: 'Аксессуары игрока: Accessory Power, список с редкостью, перековкой, recomb и enrichment; сколько без recomb; самые дешёвые недостающие аксессуары по цене за 1 AP.',
     strict: true,
     input_schema: { type: 'object', additionalProperties: false, required: [], properties: {} },
   },

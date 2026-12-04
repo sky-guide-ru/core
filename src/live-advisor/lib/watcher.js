@@ -141,7 +141,7 @@ export function diffSnapshots(prev, cur, opt = {}) {
   if (Math.abs(dc) >= 20_000_000 || (Math.abs(dc) >= 2_000_000 && rel >= 0.10)) {
     add('coins', tx`Монеты (кошелёк+Bank): ${fmtCoins(prev.coins)} → ${fmtCoins(cur.coins)} (${dc > 0 ? '+' : ''}${fmtCoins(dc)})`, rel >= 0.5 ? 3 : 2);
   }
-  if (cur.mp !== prev.mp) add('mp', `Magical Power: ${prev.mp} → ${cur.mp}`, Math.abs(cur.mp - prev.mp) >= 20 ? 3 : Math.abs(cur.mp - prev.mp) >= 10 ? 2 : 1);
+  if (cur.mp !== prev.mp) add('mp', `Accessory Power: ${prev.mp} → ${cur.mp}`, Math.abs(cur.mp - prev.mp) >= 20 ? 3 : Math.abs(cur.mp - prev.mp) >= 10 ? 2 : 1);
   if (cur.fairy > prev.fairy) add('progress', `Fairy Souls: +${cur.fairy - prev.fairy}`, 0.5);
   if (cur.enigma > prev.enigma) add('progress', `Enigma Souls: +${cur.enigma - prev.enigma}`, 0.5);
 

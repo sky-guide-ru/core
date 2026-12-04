@@ -8,7 +8,7 @@ import { bestiaryFamilies, familyProgress } from './bestiary.js';
 // Источники (официальная вики закрыта с июля 2026):
 //  - патчноут 0.27.3 и ветки тестов реворка на форуме Hypixel (15.10–10.11.2026): потолок 500, Looting стал плоским MF,
 //    MF у Combat и Slayers, урезаны Booster Cookie (+10), зелье Magic Find (+2.5/5/7.5/10), Private Island Beacon (до +2.5);
-//    убраны MF от SkyBlock Level, Magical Power, обычных перков питомцев, Hatcessories, сетов вроде Sorrow;
+//    убраны MF от SkyBlock Level, Accessory Power, обычных перков питомцев, Hatcessories, сетов вроде Sorrow;
 //  - NEU-REPO (лор предметов 26.11.2026): Anguish, Pulse Ring, книги Looting I–VII, осколки Cinderbat и Fortune, Divine Gift;
 //  - NEU constants/bonuses.json (pet_rewards) — MF от Pet Score; на форуме максимум +13, порогов не публиковали.
 
@@ -220,7 +220,7 @@ export function magicFind(member, o = {}) {
   const hidden = HIDDEN.map(h => ({ ...h, icon: h.icon || h.id || null, cost: h.id ? price(h.id) : 0 }));
 
   const total = r1(Math.min(MF_CAP, sources.reduce((s, x) => s + x.mf, 0)));
-  // Цель «как у Magical Power»: всё, что даёт MF на любых мобах, собранное до конца (без баффов на время и бонусов на отдельных мобов)
+  // Цель «как у Accessory Power»: всё, что даёт MF на любых мобах, собранное до конца (без баффов на время и бонусов на отдельных мобов)
   const petMax = Math.max(0, ...Object.values(c.bonuses?.pet_rewards || {}).map(v => Number(v?.magic_find) || 0));
   const slayersMax = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'].reduce((s, k) => s + slayerMf(k, k === 'vampire' ? 5 : 9), 0);
   const accMax = ACC_LINES.reduce((s, l) => s + l.steps[l.steps.length - 1][1], 0);

@@ -1,4 +1,4 @@
-// Проверки игровой точности: требования контента, powder, MP-семейства, лента изменений плана.
+// Проверки игровой точности: требования контента, powder, AP-семейства, лента изменений плана.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hotmPowderRemaining } from '../src/advisor/lib/hotm.js';

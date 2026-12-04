@@ -44,9 +44,9 @@ test('analyzeAccessories: шаги плана и tier', () => {
     // Enrichment — только Legendary и выше, +1 очко Tuning
     assert.equal(steps['enrich:GOLD_RELIC'].tuning, 1);
     assert.equal(steps['enrich:SPEED_RING'], undefined);
-    // покупка: одна на семейство Bat — дешевле за 1 MP (Talisman 2 млн / 8 MP против Ring 9 млн / 12 MP)
+    // покупка: одна на семейство Bat — дешевле за 1 AP (Talisman 2 млн / 8 AP против Ring 9 млн / 12 AP)
     assert.equal(acc.steps.filter(s => s.kind === 'buy').map(s => s.id).join(), 'BAT_TALISMAN');
-    // порядок — по цене за 1 MP, Enrichment (без MP) в конце
+    // порядок — по цене за 1 AP, Enrichment (без AP) в конце
     assert.equal(acc.steps.at(-1).kind, 'enrich');
     assert.equal(acc.enrichPrice, 4e6);
     assert.equal(by.SPEED_RING.sellable, true);

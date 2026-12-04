@@ -50,7 +50,7 @@ export function buildDigest(member, analysis = {}, opt = {}) {
   }
   if (m.mining) L.push(`Mining: HotM ${m.mining.hotm?.level ?? '?'}, Powder mithril ${fmtCoins(m.mining.powder?.mithril)}, gemstone ${fmtCoins(m.mining.powder?.gemstone)}, glacite ${fmtCoins(m.mining.powder?.glacite)}.`);
   if (m.garden) L.push(tx`Garden: copper ${fmtCoins(m.garden.copper)}, участков ${m.garden.unlockedPlots ?? '?'}/24.`);
-  L.push(`Magical Power ${m.magicalPower ?? '?'}${m.selectedPower ? tx`, сила ${m.selectedPower}` : ''}. Rift: Enigma Souls ${m.rift?.enigmaSouls ?? '?'}/52, motes ${fmtCoins(m.rift?.motes)}.`);
+  L.push(`Accessory Power ${m.magicalPower ?? '?'}${m.selectedPower ? tx`, сила ${m.selectedPower}` : ''}. Rift: Enigma Souls ${m.rift?.enigmaSouls ?? '?'}/52, motes ${fmtCoins(m.rift?.motes)}.`);
 
   // Снаряжение и питомцы
   // Названия без значков звёзд (они плохо отображаются), звёзды числом

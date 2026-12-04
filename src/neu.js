@@ -127,7 +127,7 @@ export function itemName(id) {
   return englishName(id);
 }
 
-// Аксессуары (для расчёта недостающих и Magical Power)
+// Аксессуары (для расчёта недостающих и Accessory Power)
 export function allAccessories() {
   const out = [];
   for (const it of neu.items.values()) {

@@ -23,7 +23,7 @@ const ITEMS = {
 const ctx = { constants, getItem: id => ITEMS[id] || null, priceOf: id => PRICES[id] || 0 };
 const page = { id: 'TEST_SWORD', name: 'Test Sword', kind: 'weapon', rarity: 'LEGENDARY', stage: 'late', role: ['melee'], stats: [{ key: 'damage', value: 200 }, { key: 'strength', value: 100 }] };
 
-test('метрика: урон ближнего боя по формуле Hypixel, EHP у танка, MP у талисмана', () => {
+test('метрика: урон ближнего боя по формуле Hypixel, EHP у танка, AP у талисмана', () => {
   const m = metricFor({ kind: 'weapon', role: 'melee' });
   assert.equal(m.key, 'melee');
   assert.equal(m.value({ damage: 95, strength: 100, crit_damage: 100 }), 100 * 2 * 2);

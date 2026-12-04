@@ -135,7 +135,7 @@ export function analyzeRift(m, { marks = {}, petLevel } = {}) {
   if (!rift.boughtCloak) add(95, 'Купи Enigma Cloak у Enigma за 100 Motes', 'Enigma стоит у подножия Wizard Tower в Rift. Каждая найденная Enigma Soul добавляет плащу +20 с Rift Time.');
   for (const c of charms.filter(c => c.inBag)) add(92, tx`Отнеси ${c.name} в галерею Elise`, 'Таймчарм уже у тебя, но засчитывается только после того, как его поставят в Rift Gallery.');
   // Призму советуем, только если она уже у игрока: на аукционе она стоит больше миллиарда
-  if (!m?.riftPrism && m?.inv && hasAnywhere(m, 'RIFT_PRISM')) add(90, 'Употреби Rift Prism', 'Призма уже у тебя: навсегда +11 Magical Power и бесплатный вход в Rift.');
+  if (!m?.riftPrism && m?.inv && hasAnywhere(m, 'RIFT_PRISM')) add(90, 'Употреби Rift Prism', 'Призма уже у тебя: навсегда +11 Accessory Power и бесплатный вход в Rift.');
   // Души в текущих доступных зонах
   const easy = souls.list.filter(s => s.status !== 'found' && visited.has(s.area));
   const left = easy.length - (souls.unexplained ? Math.min(souls.unexplained, easy.filter(s => s.status === 'maybe').length) : 0);

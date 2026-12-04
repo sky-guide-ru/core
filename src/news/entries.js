@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-accessories', date: '2026-12-04', kind: 'new',
+    title: 'Гайды Accessories и Reforges',
+    items: [
+      '[Accessories](guides/accessories#next): шаги по своей сумке от самого дешёвого за 1 Accessory Power, линейки и слоты.',
+      'Powers у Maxwell со статами при своём Accessory Power, Tuning Points и цена одного очка разными способами.',
+      '[Reforges](guides/reforges#list): все reforges по виду вещи со статами, камнем и ценой применения.',
+      'Magical Power на сайте называется Accessory Power, как в игре с июля 2026.',
+    ],
+  },
+  {
     id: '2026-12-04-dungeons', date: '2026-12-04', kind: 'better',
     title: 'Dungeons и Essence по-новому',
     items: [
@@ -484,7 +494,7 @@ export const NEWS = [
     title: 'Понятная линейка аксессуара',
     items: [
       'В карточке аксессуара в [Вики](wiki) ступени линейки собраны по группам в цвете редкости.',
-      'У каждой группы видно Magical Power и что прибавляет следующая ступень, например +1 Defense.',
+      'У каждой группы видно Accessory Power и что прибавляет следующая ступень, например +1 Defense.',
     ],
   },
   {
@@ -808,7 +818,7 @@ export const NEWS = [
     items: [
       'Культуры Garden, ресурсы коллекций, гемы, зоны и NPC Рифта в [плане](roadmap) и гайдах открывают подсказку.',
       'Питомцы в шаге Pet Score ведут на карточку питомца, а не моба с тем же именем.',
-      'Аксессуары вроде Runebook и InfiniPot™ в шаге про Magical Power открывают карточку.',
+      'Аксессуары вроде Runebook и InfiniPot™ в шаге про Accessory Power открывают карточку.',
     ],
   },
   {
@@ -942,7 +952,7 @@ export const NEWS = [
     title: 'Советы плана стали точнее',
     items: [
       'Совет сменить Power в [плане](roadmap) учитывает, сколько Crit Chance пропадёт.',
-      'Очки Tuning считаются только от Magical Power: одно на каждые 10 MP.',
+      'Очки Tuning считаются только от Accessory Power: одно на каждые 10 AP.',
       'После Fermento Armor план ведёт к Helianthus Armor, а для Farming советует Mooshroom Cow.',
     ],
   },
@@ -1066,7 +1076,7 @@ export const NEWS = [
     kind: 'better',
     title: 'План и список аксессуаров вместе',
     items: [
-      'В [плане](accessories#acc-planner) покупки, tier, Recombobulator и Enrichment идут по цене за 1 MP.',
+      'В [плане](accessories#acc-planner) покупки, tier, Recombobulator и Enrichment идут по цене за 1 AP.',
       'Бюджет и цену шага можно задать любой суммой: в поле или ползунком.',
       'Фильтры общие для плана и списка: редкость, что даёт, как получить, что не доделано.',
     ],
@@ -1100,7 +1110,7 @@ export const NEWS = [
     title: 'Две цены в карточках предметов',
     items: [
       'Карточка предмета показывает, за сколько его купить и продать; нажатие открывает график на [Рынке](market).',
-      'Шаги улучшения считаются по цене покупки и показывают пользу: Magical Power и монеты за 1 MP.',
+      'Шаги улучшения считаются по цене покупки и показывают пользу: Accessory Power и монеты за 1 AP.',
       'В «Как получить» появился Dark Auction: какие предметы там бывают и минимальная ставка.',
       'Свойства предмета видны сразу: продажа NPC, обмен, Auction House и Museum.',
     ],
@@ -1226,7 +1236,7 @@ export const NEWS = [
     title: 'План считает силу персонажа',
     items: [
       'В блоке [Что делать прямо сейчас](overview#now) видны Health, Defense, EHP, Strength, Crit Damage и удар лучшим мечом.',
-      'Шаги про Magical Power, Tuning и Power показывают, на сколько процентов вырастет удар.',
+      'Шаги про Accessory Power, Tuning и Power показывают, на сколько процентов вырастет удар.',
       'Master Mode советуется по готовности снаряжения, а M1 и M2 честно названы ступенькой к M3.',
     ],
   },
@@ -1364,7 +1374,7 @@ export const NEWS = [
     kind: 'better',
     title: 'Игровые термины снова на английском',
     items: [
-      'Названия как в игре: Farming, Garden, Strength, Magical Power, Enchanted Carrot, Sharpness V.',
+      'Названия как в игре: Farming, Garden, Strength, Accessory Power, Enchanted Carrot, Sharpness V.',
       'Искать предметы по-русски по-прежнему можно.',
     ],
   },
@@ -1406,7 +1416,7 @@ export const NEWS = [
     title: 'Умнее порядок шагов',
     items: [
       'В блоке [Что делать прямо сейчас](overview#now) первыми идут шаги на сегодня, а не долгие накопления.',
-      'Аксессуары разделены: выгодные (до ~15 млн за 1 Magical Power) наверху, дорогие — на потом.',
+      'Аксессуары разделены: выгодные (до ~15 млн за 1 Accessory Power) наверху, дорогие — на потом.',
       'Выше поднялись отстающие скиллы, Riftstalker Bloodfiend и Heart of the Forest.',
     ],
   },

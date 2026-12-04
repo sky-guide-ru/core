@@ -4,7 +4,7 @@ import { ru } from '../../i18n/msg.js';
 
 export const SBXP = {
   fairyPerExchange: 10, fairyMax: 490,   // 10 XP за каждую сдачу 5 душ Tia
-  perMp: 1,                               // Accessory Bag: 1 XP за 1 Magical Power
+  perMp: 1,                               // Accessory Bag: 1 XP за 1 Accessory Power
   perPetScore: 3,                         // Pet Score: 3 XP за очко
   perCollectionTier: 4, collectionsMax: 2696,
   minionMax: 2834, minionByTier: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 2, 8: 3, 9: 4, 10: 6, 11: 12, 12: 24 },
@@ -34,12 +34,12 @@ export function sbxpPlan(m, o = {}) {
   if (fairyHave < SBXP.fairyMax) rows.push({ id: 'fairy', title: 'Fairy Souls', have: fairyHave, max: SBXP.fairyMax, free: fairyFree, perXp: fairyFree ? 0 : null,
     text: fairyFree ? ru`Несданные души (${fs.unspent}) отнести Tia в Wilderness.` : 'Каждые 5 найденных душ у Tia в Wilderness — 10 XP.', href: '#/guides/collectibles' });
 
-  // Magical Power: самый дешёвый аксессуар за 1 MP
+  // Accessory Power: самый дешёвый аксессуар за 1 AP
   const accBest = (o.acc?.cheapestNext || []).find(r => r.perMp > 0);
-  if (o.noMarket) rows.push({ id: 'mp', title: 'Magical Power', have: Number(m.magicalPower) || 0, max: null, perXp: null,
-    text: '1 XP за каждый Magical Power: новые аксессуары, что проще добыть, — в плане и в «Аксессуарах».', href: '#/accessories' });
-  else if (accBest) rows.push({ id: 'mp', title: 'Magical Power', have: Number(m.magicalPower) || 0, max: null, perXp: Math.round(accBest.perMp / SBXP.perMp), cost: Math.round(accBest.price), gain: accBest.gain * SBXP.perMp,
-    text: ru`1 XP за каждый Magical Power. Дешевле всего: ${accBest.name} (+${accBest.gain} MP).`, href: '#/accessories' });
+  if (o.noMarket) rows.push({ id: 'mp', title: 'Accessory Power', have: Number(m.magicalPower) || 0, max: null, perXp: null,
+    text: '1 XP за каждый Accessory Power: новые аксессуары, что проще добыть, — в плане и в «Аксессуарах».', href: '#/accessories' });
+  else if (accBest) rows.push({ id: 'mp', title: 'Accessory Power', have: Number(m.magicalPower) || 0, max: null, perXp: Math.round(accBest.perMp / SBXP.perMp), cost: Math.round(accBest.price), gain: accBest.gain * SBXP.perMp,
+    text: ru`1 XP за каждый Accessory Power. Дешевле всего: ${accBest.name} (+${accBest.gain} AP).`, href: '#/accessories' });
 
   // Pet Score: 3 XP за очко
   const petBest = (o.petScore?.cheapest || []).find(r => r.perPoint > 0);

@@ -413,7 +413,7 @@ export function riftEarnView(ctx, r, { burgers = 0, mirrorverse = false } = {}) 
   return { type: 'tiles', size: 'sm', items, head: guest ? [] : [{ label: tx`Твои Motes`, value: num(r.motes) }, { label: tx`McGrubber's Burger`, value: tx`${burgers} из 5 · +${burgers * 5}% к продаже`, tone: burgers >= 5 ? 'good' : undefined }] };
 }
 
-/** Что из Rift работает снаружи: аксессуары с пометкой Rift-Transferable (Magical Power) — есть ли уже у игрока */
+/** Что из Rift работает снаружи: аксессуары с пометкой Rift-Transferable (Accessory Power) — есть ли уже у игрока */
 export function riftExportView(ctx) {
   const cat = ctx.catalog;
   if (!cat) return null;

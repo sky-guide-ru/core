@@ -37,7 +37,7 @@
     "tipRu": "Для Etherwarp нужен Etherwarp Merger + Etherwarp Conduit."
   },
   "RECOMBOBULATOR_3000": {
-    "descriptionRu": "Повышает редкость предмета на один уровень: больше характеристик и Magical Power у аксессуаров.",
+    "descriptionRu": "Повышает редкость предмета на один уровень: больше характеристик и Accessory Power у аксессуаров.",
     "tipRu": "Выгоднее всего на дорогом оружии, броне и аксессуарах с высокой редкостью.",
     "whereToGet": [
       {
@@ -68,7 +68,7 @@
     "descriptionRu": "Легендарный боевой питомец: усиливает все боевые характеристики в процентах и меч Aspect of the Dragons."
   },
   "SPEED_TALISMAN": {
-    "tipRu": "Первая ступень линейки Speed Talisman → Ring → Artifact → Relic. Храните только старшую версию, младшие не дают Magical Power вместе со старшей."
+    "tipRu": "Первая ступень линейки Speed Talisman → Ring → Artifact → Relic. Храните только старшую версию, младшие не дают Accessory Power вместе со старшей."
   },
   "KUUDRA_TEETH": {
     "whereToGet": [

@@ -4,8 +4,8 @@ import { tuningPoints } from '../calc/stats.js';
 import { tx } from '../../i18n/msg.js';
 
 /**
- * Во сколько раз статы силы больше, чем при 250 MP. Формула множителя с вики
- * (29.97 · ln(1 + 0.0019·MP)^1.2); значение при 250 MP из лора камней точное, остальное — оценка.
+ * Во сколько раз статы силы больше, чем при 250 AP. Формула множителя с вики
+ * (29.97 · ln(1 + 0.0019·AP)^1.2); значение при 250 AP из лора камней точное, остальное — оценка.
  */
 export function powerScale(mp) {
   const f = x => 29.97 * Math.pow(Math.log(1 + 0.0019 * Math.max(0, x)), 1.2);
@@ -28,7 +28,7 @@ export function maxwellAnalysis(member) {
 
   const powers = POWER_STONES.map(p => {
     const reqLvl = Number(/Combat Skill (\d+)/.exec(p.req || '')?.[1]) || 0;
-    // Уникальный бонус не растёт от MP, основные статы — растут
+    // Уникальный бонус не растёт от AP, основные статы — растут
     const at = Object.fromEntries(Object.entries(p.stats).map(([k, v]) => [k, Math.round(v * scale * 10) / 10]));
     const total = { ...at };
     for (const [k, v] of Object.entries(p.unique)) total[k] = (total[k] || 0) + v;
@@ -44,13 +44,13 @@ export function maxwellAnalysis(member) {
   const best = powers[0];
   const cur = powers.find(p => p.selected) || null;
   const tips = [];
-  if (!selected) tips.push('Сила не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери силу, иначе Magical Power почти ничего не даёт.');
+  if (!selected) tips.push('Сила не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери силу, иначе Accessory Power почти ничего не даёт.');
   else if (cur && best && cur.power !== best.power && best.score > cur.score * 1.05) {
     tips.push(tx`Для стиля «${ROLE[role].label}» ${best.power} даёт больше (${best.score} против ${cur.score} очков Strength+Crit Damage${role === 'mage' ? '/Intelligence' : ''}). ${best.unlocked ? 'Она уже открыта — просто переключись у Maxwell.' : tx`Нужно 9 × ${best.stoneName} у Thaumaturgist в Hub${best.combatOk ? '' : tx` и Combat ${best.reqCombat}`}.`}`);
   } else if (cur) tips.push(tx`${cur.power} — одна из лучших сил для стиля «${ROLE[role].label}». Менять не нужно.`);
   if (!cur && selected && STARTER_POWERS.map(s => s.toLowerCase()).includes(selected)) tips.push(tx`Сейчас стоит стартовая сила (${selected[0].toUpperCase() + selected.slice(1)}). Силы из Power Stone заметно сильнее: см. таблицу.`);
 
-  // Tuning: 1 очко на 10 MP
+  // Tuning: 1 очко на 10 AP
   const slot = member.tuning?.slot_0 || {};
   const points = tuningPoints({ ...member, magicalPower: mp });
   const dist = Object.entries(slot).filter(([, v]) => typeof v === 'number' && v > 0)

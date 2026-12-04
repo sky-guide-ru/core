@@ -16,25 +16,25 @@ const SLAYER_OPTS = [['zombie', 'Revenant Horror'], ['spider', 'Tarantula Broodf
 const ARMOR = [['dchest', 'Броня из сундуков данжей (Zombie Soldier, Skeleton Grunt и т. п.)'], ['dragon', 'Young, Strong или Unstable Dragon'], ['superior', 'Superior Dragon'], ['sa', 'Shadow Assassin'], ['wither', 'Necron, Storm, Goldor или Maxor'], ['slayer', 'Броня слееров'], OTHER, ['nr', 'Не помню']];
 const SLAYER_ARMOR = [...ARMOR.slice(0, 5), ['revenant', 'Revenant'], ['tarantula', 'Tarantula'], ['fd', 'Final Destination'], OTHER, ['nr', 'Не помню']];
 const WEAPON = [['aotd', 'Aspect of the Dragons'], ['livid', 'Livid Dagger'], ['sceptre', 'Spirit Sceptre'], ['giant', "Giant's Sword"], ['bow', 'Juju Shortbow или Terminator'], ['wither', 'Hyperion, Valkyrie, Astraea или Scylla'], OTHER, ['nr', 'Не помню']];
-const HELP = [['mp', 'Accessories (поднять Magical Power)'], ['pet', 'Питомец получше'], ['reforge', 'Reforges и Enchantments'], ['armor', 'Следующий сет брони'], ['weapon', 'Оружие получше'], ['levels', 'Уровень Catacombs и класса (походить ниже этажом)'], ['slayer', 'Вещи со слееров'], ['potions', 'Зелья'], ['carry', 'Кэрри'], OTHER, DK];
+const HELP = [['mp', 'Accessories (поднять Accessory Power)'], ['pet', 'Питомец получше'], ['reforge', 'Reforges и Enchantments'], ['armor', 'Следующий сет брони'], ['weapon', 'Оружие получше'], ['levels', 'Уровень Catacombs и класса (походить ниже этажом)'], ['slayer', 'Вещи со слееров'], ['potions', 'Зелья'], ['carry', 'Кэрри'], OTHER, DK];
 const NOT_LEVELED = ['none', 'Не качал'];
 
 // Профили для экрана «Совет новичку»: игрок видит один, не выше своей ступени (T1 — только A)
 export const ARCHETYPES = {
   A: {
     title: 'Профиль A — ранний этап',
-    lines: ['SkyBlock Level 40', 'Combat 14 · Mining 10 · Farming 15', 'Catacombs 0 · Слееров нет', 'Броня Leaflet', '1,5 млн монет · Magical Power 60'],
+    lines: ['SkyBlock Level 40', 'Combat 14 · Mining 10 · Farming 15', 'Catacombs 0 · Слееров нет', 'Броня Leaflet', '1,5 млн монет · Accessory Power 60'],
     rows: [['a1', 'Combat до 15 и сходить в Catacombs Entrance'], ['a2', 'Mining до 12 и попасть в Dwarven Mines'], ['a3', 'Первый Revenant Horror (T1–T2)'], ['a4', 'Собрать дешёвые аксессуары'], ['a5', 'Больше Minions и их улучшение'], ['a6', 'Купить драконью броню'], ['a7', 'Начать Garden'], ['a8', 'Качать Fishing'], ['a9', 'Копить на оружие за 100+ млн']],
   },
   B: {
     title: 'Профиль B — средний этап',
-    lines: ['SkyBlock Level 150', 'Combat 26 · Catacombs 12 (пройден F4)', 'Revenant 5 · Tarantula 3 · Sven 3', 'Mining 25 · HOTM 4', 'Strong Dragon + Aspect of the Dragons', '40 млн монет · Magical Power 300'],
-    rows: [['b1', 'Catacombs до 14 и пройти F5'], ['b2', 'Купить Superior Dragon'], ['b3', 'Начать Voidgloom Seraph'], ['b4', 'Довести Revenant до T4–T5'], ['b5', 'Accessories до Magical Power 500'], ['b6', 'HOTM 5–7 и гемы в Crystal Hollows'], ['b7', 'Kuudra (Basic) на Crimson Isle'], ['b8', 'Копить на Hyperion'], ['b9', 'Поднять Garden']],
+    lines: ['SkyBlock Level 150', 'Combat 26 · Catacombs 12 (пройден F4)', 'Revenant 5 · Tarantula 3 · Sven 3', 'Mining 25 · HOTM 4', 'Strong Dragon + Aspect of the Dragons', '40 млн монет · Accessory Power 300'],
+    rows: [['b1', 'Catacombs до 14 и пройти F5'], ['b2', 'Купить Superior Dragon'], ['b3', 'Начать Voidgloom Seraph'], ['b4', 'Довести Revenant до T4–T5'], ['b5', 'Accessories до Accessory Power 500'], ['b6', 'HOTM 5–7 и гемы в Crystal Hollows'], ['b7', 'Kuudra (Basic) на Crimson Isle'], ['b8', 'Копить на Hyperion'], ['b9', 'Поднять Garden']],
   },
   C: {
     title: 'Профиль C — поздний этап',
-    lines: ['SkyBlock Level 260', 'Catacombs 26 (пройден F7)', 'Voidgloom 3 · HOTM 7 · Garden 9', 'Shadow Assassin + Livid Dagger', '400 млн монет · Magical Power 800'],
-    rows: [['c1', 'Master Mode M1–M3'], ['c2', 'Броня Necron, Storm или Goldor'], ['c3', 'Terminator или Hyperion'], ['c4', 'Magical Power 1 000+'], ['c5', 'Voidgloom T4'], ['c6', 'Kuudra Hot и выше'], ['c7', 'Garden 12+ и Farming Fortune'], ['c8', 'HOTM 9–10 и Glacite'], ['c9', 'Начать Inferno Demonlord']],
+    lines: ['SkyBlock Level 260', 'Catacombs 26 (пройден F7)', 'Voidgloom 3 · HOTM 7 · Garden 9', 'Shadow Assassin + Livid Dagger', '400 млн монет · Accessory Power 800'],
+    rows: [['c1', 'Master Mode M1–M3'], ['c2', 'Броня Necron, Storm или Goldor'], ['c3', 'Terminator или Hyperion'], ['c4', 'Accessory Power 1 000+'], ['c5', 'Voidgloom T4'], ['c6', 'Kuudra Hot и выше'], ['c7', 'Garden 12+ и Farming Fortune'], ['c8', 'HOTM 9–10 и Glacite'], ['c9', 'Начать Inferno Demonlord']],
   },
 };
 
@@ -48,14 +48,14 @@ export const SCREENS = [
       {
         id: 'st_stage_map', type: 'grid', text: 'К какому этапу игры ты бы отнёс каждый рубеж?', hint: 'Старт — первые дни, дальше на твоё усмотрение.',
         cols: [...STAGES, DK],
-        rows: [['minions', 'Первый набор Minions на острове'], ['entrance', 'Первый поход в Catacombs (Entrance)'], ['dwarven', 'Доступ в Dwarven Mines'], ['slayer3', 'Первый Slayer T3 (любой)'], ['f3', 'Пройден F3'], ['garden10', 'Garden 10'], ['hotm7', 'HOTM 7'], ['kuudra', 'Первый Kuudra (Basic)'], ['f7', 'Пройден F7'], ['mp1000', 'Magical Power 1 000'], ['weapon500', 'Первое оружие от 500 млн (Hyperion, Terminator)']],
+        rows: [['minions', 'Первый набор Minions на острове'], ['entrance', 'Первый поход в Catacombs (Entrance)'], ['dwarven', 'Доступ в Dwarven Mines'], ['slayer3', 'Первый Slayer T3 (любой)'], ['f3', 'Пройден F3'], ['garden10', 'Garden 10'], ['hotm7', 'HOTM 7'], ['kuudra', 'Первый Kuudra (Basic)'], ['f7', 'Пройден F7'], ['mp1000', 'Accessory Power 1 000'], ['weapon500', 'Первое оружие от 500 млн (Hyperion, Terminator)']],
         shuffleRows: true,
       },
       { id: 'st_self', type: 'one', text: 'На каком этапе ты сам сейчас?', options: STAGES, ordinal: true },
       {
         id: 'st_branch_order', type: 'multi', max: 3, ordered: true,
         text: 'Новый игрок без предпочтений. В каком порядке ты бы вёл его по направлениям?', hint: 'Выбери первые три по порядку.',
-        options: [['combat', 'Combat и Slayers'], ['dungeons', 'Dungeons'], ['mining', 'Mining'], ['farming', 'Farming и Garden'], ['fishing', 'Fishing'], ['foraging', 'Foraging'], ['money', 'Деньги (Minions, Bazaar)'], ['acc', 'Accessories (Magical Power)']],
+        options: [['combat', 'Combat и Slayers'], ['dungeons', 'Dungeons'], ['mining', 'Mining'], ['farming', 'Farming и Garden'], ['fishing', 'Fishing'], ['foraging', 'Foraging'], ['money', 'Деньги (Minions, Bazaar)'], ['acc', 'Accessories (Accessory Power)']],
       },
       { id: 'st_stuck_free', type: 'text', text: 'Где ты дольше всего застревал за всю игру и что в итоге помогло?' },
     ],

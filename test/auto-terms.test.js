@@ -25,11 +25,11 @@ const constants = {
   islands: { area_names: { hub: 'Hub', garden: 'The Garden', foraging_3: 'Torrhus Canyon' }, island_warps: [] },
   reforges: { a: { reforgeName: 'Fabled', itemTypes: 'SWORD', reforgeStats: { LEGENDARY: { strength: 30, crit_damage: 20 } } }, b: { reforgeName: 'Fast', itemTypes: 'BOW' } },
 };
-const NEWS = 'Скиллы, статы, острова и разделы игры: Farming, Dungeons, Slayers, Garden, Strength, Magical Power. Предметы, питомцы и книги: Enchanted Carrot, Sharpness V.';
+const NEWS = 'Скиллы, статы, острова и разделы игры: Farming, Dungeons, Slayers, Garden, Strength, Accessory Power. Предметы, питомцы и книги: Enchanted Carrot, Sharpness V.';
 
 test('термины из новости получают подсказки (статы, разделы, книги чар)', () => {
   const r = enrichGuide({ status: 'ok', sections: [{ kind: 'text', text: NEWS }] }, { items, constants }).refs;
-  for (const p of ['Farming', 'Dungeons', 'Slayers', 'Garden', 'Strength', 'Magical Power', 'Enchanted Carrot', 'Sharpness V']) assert.ok(r.phrases[p], `нет подсказки: ${p}`);
+  for (const p of ['Farming', 'Dungeons', 'Slayers', 'Garden', 'Strength', 'Accessory Power', 'Enchanted Carrot', 'Sharpness V']) assert.ok(r.phrases[p], `нет подсказки: ${p}`);
   assert.equal(r.phrases['Sharpness V'], 'i:SHARPNESS;5');
   assert.equal(r.data['i:SHARPNESS;5'].name, 'Sharpness V', 'книга называется по чаре, а не «Enchanted Book»');
   assert.equal(r.data['t:stat.Strength'].kind, 'stat');
@@ -74,7 +74,7 @@ test('питомцы, ресурсы коллекций, NPC, зоны и мен
   assert.equal(ref('Wyld Woods'), 't:zone.rift.wyld_woods');
   assert.equal(ref('Jade'), 't:gem.Jade');
   assert.equal(ref('Mages'), 't:factions');
-  assert.equal(ref('Runebook — +3 MP'), 'i:RUNEBOOK', 'COMMON-аксессуар из одного слова');
-  assert.equal(ref('InfiniPot™ — +8 MP'), 'i:INFINIPOT', '™ не мешает');
+  assert.equal(ref('Runebook — +3 AP'), 'i:RUNEBOOK', 'COMMON-аксессуар из одного слова');
+  assert.equal(ref('InfiniPot™ — +8 AP'), 'i:INFINIPOT', '™ не мешает');
   assert.equal(ref('InfiniVacuum™ Hooverius'), 'i:INFINI_VACUUM_HOOVERIUS', '™ внутри названия');
 });

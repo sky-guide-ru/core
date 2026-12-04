@@ -146,7 +146,7 @@ test('Аксессуар: рекомб и следующая версия сем
   assert.equal(leg.role, null, 'у аксессуара нет роли');
   const div = planItemUpgrades({ id: 'X', rarity: 'DIVINE', upgrades: [], lore: ['', '§b§lDIVINE ACCESSORY'] }, ctx);
   assert.ok(!step(div, 'enrichment'), 'Enrichment — только Legendary и Mythic');
-  // Recombobulator на Epic аксессуаре: Epic 12 MP → Legendary 16 MP
+  // Recombobulator на Epic аксессуаре: Epic 12 AP → Legendary 16 AP
   assert.equal(step(plan, 'recomb').gain.mp, 4);
 });
 

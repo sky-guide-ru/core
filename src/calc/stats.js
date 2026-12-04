@@ -6,8 +6,8 @@ import { tx } from '../../i18n/msg.js';
 //  - базовые статы игрока;
 //  - лор надетой брони, экипировки, оружия в руке и аксессуаров (в лоре уже итог с перековкой, звёздами, камнями,
 //    книгами и Hot Potato; серое число в скобках у данжевых вещей — значение внутри данжа);
-//  - Accessory Power: базовые статы силы × множитель от Magical Power (29.97 · ln(1 + 0.0019·MP)^1.2), плюс уникальный бонус;
-//  - Tuning у Maxwell (1 очко на 10 MP);
+//  - Accessory Power: базовые статы силы × множитель от Accessory Power (29.97 · ln(1 + 0.0019·AP)^1.2), плюс уникальный бонус;
+//  - Tuning у Maxwell (1 очко на 10 AP);
 //  - питомец (NEU petnums по уровню);
 //  - скиллы и слееры (NEU bonuses.json);
 //  - SkyBlock Level: +5 Health за уровень, +1 Strength за каждые 5 уровней;
@@ -67,10 +67,10 @@ export function itemStats(lore = []) {
 
 // ---------- Accessory Power ----------
 
-/** Множитель статов силы от Magical Power (вики, Magical Power) */
+/** Множитель статов силы от Accessory Power (вики, Accessory Power) */
 export const mpMultiplier = mp => (mp > 0 ? 29.97 * Math.pow(Math.log(1 + 0.0019 * mp), 1.2) : 0);
 
-/** Базовые статы сил (до множителя) и уникальный бонус (не растёт от MP). Вики: Accessory Powers, Power Stones */
+/** Базовые статы сил (до множителя) и уникальный бонус (не растёт от AP). Вики: Accessory Powers, Power Stones */
 export const POWERS = {
   fortuitous: { hp: 3.35, def: 1.2, str: 4.8, cc: 4.35, cd: 4.8 },
   pretty: { hp: 1.65, def: 1.2, spd: 0.65, str: 4.8, int: 10.8, cc: 0.475, cd: 1.2 },
@@ -105,7 +105,7 @@ export const POWERS = {
 };
 const SHORT = { hp: 'health', def: 'defense', spd: 'speed', str: 'strength', int: 'intelligence', cc: 'crit_chance', cd: 'crit_damage', as: 'attack_speed', fer: 'ferocity', tdef: 'true_defense', ad: 'ability_damage', vt: 'vitality', md: 'mending' };
 
-/** Статы выбранной силы при данном MP: { stats, unique, multiplier } */
+/** Статы выбранной силы при данном AP: { stats, unique, multiplier } */
 export function powerStats(power, mp) {
   const p = POWERS[String(power || '').toLowerCase()];
   if (!p) return null;
@@ -220,10 +220,10 @@ export function petStatBoost(pet) {
 
 // ---------- Очки Tuning ----------
 
-/** Очки Tuning: 1 за каждые 10 Magical Power и 1 за каждый аксессуар с Accessory Enrichment (меню Stats Tuning) */
+/** Очки Tuning: 1 за каждые 10 Accessory Power и 1 за каждый аксессуар с Accessory Enrichment (меню Stats Tuning) */
 export function tuningPoints(member) {
-  // 1 очко на каждые 10 MP. Accessory Enrichment даёт только свой стат, очков Tuning не добавляет
-  // (игроки с полностью распределённым Tuning: потрачено ровно MP/10)
+  // 1 очко на каждые 10 AP. Accessory Enrichment даёт только свой стат, очков Tuning не добавляет
+  // (игроки с полностью распределённым Tuning: потрачено ровно AP/10)
   const mp = member?.magicalPower || 0;
   return Math.floor(mp / 10);
 }
@@ -327,7 +327,7 @@ export function statSheet(member, o = {}) {
   const power = o.power || member?.selectedPower;
   const ps = powerStats(power, member?.magicalPower || 0);
   if (ps) {
-    push('power', tx`Accessory Power ${power} (×${ps.multiplier.toFixed(2)} от ${member.magicalPower} MP)`, ps.stats);
+    push('power', tx`Power ${power} (×${ps.multiplier.toFixed(2)} от ${member.magicalPower} Accessory Power)`, ps.stats);
     push('power-unique', tx`Уникальный бонус ${power}`, ps.unique);
   }
   push('tuning', 'Tuning (Maxwell)', tuningStats(member?.tuning));
@@ -371,7 +371,7 @@ export function statSheet(member, o = {}) {
   for (const [k, cap] of Object.entries(CAPS)) if (total[k] > cap) { capped[k] = total[k]; total[k] = cap; }
 
   const missing = ['зелья и баффы', 'Century Cake', 'сетовые бонусы брони', 'бонусы мэров', 'Booster Cookie и прочие временные эффекты'];
-  if (where === 'dungeon') missing.push('перки Undead Essence (статы в данже)', 'двойной Magical Power данжевых аксессуаров', 'бонусы класса');
+  if (where === 'dungeon') missing.push('перки Undead Essence (статы в данже)', 'двойной Accessory Power данжевых аксессуаров', 'бонусы класса');
   return { where, total, capped, sources, missing };
 }
 

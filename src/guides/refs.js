@@ -110,7 +110,7 @@ function entryOf(items, constants) {
       continue;
     }
     // Одно слово — только для заметных предметов (не COMMON): иначе «Mushroom», «Bucket», «Emerald» подчёркивались бы везде
-    // Исключение — аксессуары (Runebook): их называют советы про Magical Power, и обычным словом они не бывают
+    // Исключение — аксессуары (Runebook): их называют советы про Accessory Power, и обычным словом они не бывают
     if (!/\s/.test(name) && !(RARITY_RANK[it.rarity] >= 1) && !/ACCESSORY/.test(it.type || '')) continue;
     let pri = 1;
     if (/_NEW$|^STARRED_|_SKIN|^DUNGEON_|_RIFT$|^RIFT_TROPHY/.test(it.id)) pri = 1.5;

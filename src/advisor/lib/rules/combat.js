@@ -116,7 +116,7 @@ export function dungeonRules(ctx, add) {
         id: 'dungeon-master-prep', cat: 'Dungeons', priority: 60, effort: 'долго',
         title: ru`Подготовься к M${next}: сейчас рано`,
         why: ru`Уровень Catacombs уже позволяет зайти на M${next}, но по снаряжению пока рано: мобы и боссы там намного крепче, чем на F${next}.${ehpLine} ${stepping ? 'Пока выгоднее фармить F7: он даёт больше опыта, чем M1 и M2.' : ru`Пока выгоднее фармить M${next - 1}, где ты уже проходишь.`}`,
-        how: [...gaps.map(g => ru`Не хватает: ${g}`), stepping ? 'Продолжай F7 на S+ и закрывай шаги по Magical Power и снаряжению выше' : ru`Продолжай M${next - 1} и закрывай шаги по Magical Power и снаряжению выше`],
+        how: [...gaps.map(g => ru`Не хватает: ${g}`), stepping ? 'Продолжай F7 на S+ и закрывай шаги по Accessory Power и снаряжению выше' : ru`Продолжай M${next - 1} и закрывай шаги по Accessory Power и снаряжению выше`],
         calc: ru`Готовность к M${next} примерно ${Math.round(r.score * 100)}%`,
         link: 'dungeons',
       });
