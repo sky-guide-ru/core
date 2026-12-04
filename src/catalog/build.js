@@ -78,7 +78,7 @@ function knownNode(id) {
   }
 }
 
-/** Причина, по которой у вещи нет способа получения: not_in_api | admin | legacy | limited | bingo | furniture | cosmetic | null */
+/** Причина, по которой у вещи нет способа получения: not_in_api | unreleased | admin | legacy | limited | bingo | furniture | cosmetic | null */
 const MECHANIC_KINDS = new Set(['potion', 'rune', 'shard', 'rabbit', 'pet']);
 export function noSourceReason(c, n) {
   const lore = (n?.lore || []).join(' ').replace(/§./g, '');
@@ -92,6 +92,8 @@ export function noSourceReason(c, n) {
   // скины рюкзаков: то же имя (Small Backpack…), другой id
   if (/BACKPACK/.test(c.id) && !/^(SMALL|MEDIUM|LARGE|GREATER|JUMBO)_BACKPACK$/.test(c.id) && /Backpack$/.test(c.name || '')) return 'cosmetic';
   if (c.kind === 'cosmetic' || /^PET_SKIN_|_SKIN$|_PERSONALITY$|_BARN_SKIN$/.test(c.id)) return 'cosmetic';
+  // есть в Hypixel API, но нет в NEU и нет способа получения: ещё не вышла или убрана (NEU прячет такие вещи)
+  if (!c.in.includes('neu') && !MECHANIC_KINDS.has(c.kind) && !c.obtainment) return 'unreleased';
   return null;
 }
 
@@ -148,6 +150,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     const out = resolve(s.output);
     if (!out) { orphanSources.push(s); continue; }
     s.output = out;
+    // ингредиенты — тем же id, что у карточек (NEU пишет «LOG-3», карточка — «LOG:3»), иначе путь крафта рвётся
+    if (s.inputs) for (const i of s.inputs) { const r = resolve(i.id); if (r) i.id = r; }
     const base = `${s.kind}:${out}`;
     const n = (counter.get(base) || 0) + 1;
     counter.set(base, n);
@@ -236,7 +240,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   }
 
   // 6. Ярлыки правилами (ветка, этап, роль, что открывает, Ironman) + ручные поверх
-  const labels = applyLabels(cards, edges, Object.fromEntries(nodes), manual);
+  const labels = applyLabels(cards, edges, Object.fromEntries(nodes), manual, Object.fromEntries(sources.map(s => [s.id, s])));
 
   const catalog = {
     schema: SCHEMA,

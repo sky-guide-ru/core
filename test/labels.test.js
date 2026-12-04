@@ -77,7 +77,7 @@ test('ярлыки вещей: ветка, этап, роль, «не прода
   assert.equal(r.manual.applied, 1);
   assert.equal(r.fields.stage.n, 6);
   assert.equal(r.fields.role.gear, 5);
-  assert.equal(r.manual.todo, 1, 'у Giant Sword нет этапа');
+  assert.equal(r.manual.todo, 2, 'у Giant Sword нет этапа, Soul Ring — только по редкости');
   assert.equal(r.stage.endgame, 1);
 });
 

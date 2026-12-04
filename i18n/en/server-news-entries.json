@@ -511,5 +511,6 @@
  "Разделы предметов с фильтром по этапу, ветке, редкости и способу получения.": "Item sections filter by stage, branch, rarity and how to get.",
  "Путь по этапам в вики точнее": "Wiki path by stage is more accurate",
  "[Путь по этапам](wiki#wiki-path) сразу показывает все направления, питомца — один раз на все редкости.": "[Path by stage](wiki#wiki-path) shows every direction at once, and each pet once across rarities.",
- "Броня считается комплектами, а лопаты и кирки перешли из Combat в Mining.": "Armor is counted by set, and shovels and pickaxes moved from Combat to Mining."
+ "Броня считается комплектами, а лопаты и кирки перешли из Combat в Mining.": "Armor is counted by set, and shovels and pickaxes moved from Combat to Mining.",
+ "Этап вещи считается по всему пути добычи: крафт, шанс дропа, нужные Slayer, этажи и скиллы.": "An item's stage now follows its whole obtain path: crafting, drop chance, required Slayer, floors and skills."
 }

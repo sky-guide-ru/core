@@ -180,7 +180,9 @@ test('сверка 03.12: книги по лору и Anvil, рыбалка бе
   assert.equal(c.items['SHARPNESS;7'].name, 'Sharpness VII', 'имя книги из лора, если NEU пишет «Enchanted Book»');
   assert.equal(c.items.MYSTERY.kind, 'material');
   assert.equal(c.items.MYSTERY.rarity, 'COMMON', 'Hypixel не пишет COMMON');
-  assert.equal(c.items.ZOMBIE_TALISMAN.labels.stage?.from, 'novice');
+  // нет в API Hypixel и нет способа получения (скины шляп годовщины и т. п.) — вне пути по этапам, а не «по редкости»
+  assert.equal(c.items.ZOMBIE_TALISMAN.labels.prov.stage, 'none');
+  assert.equal(c.items.ZOMBIE_TALISMAN.labels.stage, null);
 });
 
 test('вики: дроп моба, сундуки Catacombs и Kuudra, добыча и требования островов, события, миньоны слееров', () => {
