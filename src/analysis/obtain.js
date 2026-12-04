@@ -8,7 +8,8 @@
 //   buy(id) → { price, market: 'bazaar'|'ah', count?, order? } | null — цена покупки сейчас,
 //   member?: Member             — профиль выбранного игрока (проверка требований),
 //   collections?: Map           — пороги коллекций (market/requirements.js collectionsByName),
-//   noMarket?: boolean          — профиль без рынка (Ironman, Stranded, Bingo): без Bazaar, аукциона и Dark Auction,
+//   noMarket?: boolean          — профиль без рынка (Ironman, Stranded, Bingo): без Bazaar и аукциона,
+//   darkAuction?: boolean       — Dark Auction доступен (обычный и Ironman; у Stranded и Bingo нет). Без него: !noMarket,
 //   now?: number                — момент «сейчас» (мс) для ивентовых NPC, по умолчанию Date.now(),
 // }
 
@@ -464,7 +465,7 @@ const sumTotal = parts => parts.every(p => p.total != null) ? parts.reduce((s, p
  * @param {object} ctx см. шапку файла
  */
 export function buildObtainGuide(id, ctx) {
-  // Ironman, Stranded, Bingo (ctx.noMarket): нет Bazaar, аукциона и Dark Auction — только NPC, крафт, Forge, дроп.
+  // Ironman, Stranded, Bingo (ctx.noMarket): нет Bazaar и аукциона — только NPC, крафт, Forge, дроп (Ironman — ещё Dark Auction).
   // Покупку на рынке убираем и из способов, и из дерева ингредиентов: что NPC не продаёт, добывается самому
   if (ctx.noMarket) ctx = { ...ctx, buy: () => null };
   const { items } = ctx;
@@ -506,7 +507,7 @@ export function buildObtainGuide(id, ctx) {
   }
 
   // 1б. Dark Auction: лотов и цен в API нет — только то, что предмет там бывает, и минимальная ставка
-  const da = ctx.noMarket ? null : darkAuctionOf(id);
+  const da = (ctx.darkAuction ?? !ctx.noMarket) ? darkAuctionOf(id) : null;
   if (da) {
     methods.push({
       kind: 'dark-auction', title: da.darker ? 'Dark Auction (только при мэре Scorpius)' : 'Выиграть на Dark Auction', total: null, minBid: da.minBid,

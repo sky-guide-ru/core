@@ -3,6 +3,7 @@
 //   GET /api/minions — разбор для выбранного игрока (свой профиль, друг или гость по нику)
 import { extractRecipes, marketId } from '../market/util.js';
 import { stripColor } from '../nbt.js';
+import { profileMode } from '../lib/profile-mode.js';
 
 // Уникальных крафтов → слотов миньонов (без Community Shop). Из Hypixel: 5 слотов на старте, последний — 26-й на 650.
 export const SLOT_STEPS = [[0, 5], [5, 6], [15, 7], [30, 8], [50, 9], [75, 10], [100, 11], [125, 12], [150, 13], [175, 14], [200, 15], [225, 16], [250, 17], [275, 18], [300, 19], [350, 20], [400, 21], [450, 22], [500, 23], [550, 24], [600, 25], [650, 26]];
@@ -96,11 +97,13 @@ const parseCrafted = list => {
 /**
  * Разбор миньонов игрока.
  * @param m участник (minions, coop.minions, extras.communityUpgrades, collections)
- * @param o { items, constants, price, name, collections? — результат analyzeCollections }
+ * @param o { items, constants, price, npcSell?, name, collections? — результат analyzeCollections }
+ *   npcSell(id) — цена продажи NPC: у Ironman, Stranded и Bingo нет Bazaar, поэтому доход дропа и цена материалов — по NPC
  */
 export function analyzeMinions(m, o = {}) {
   const items = o.items;
-  const price = o.price || (() => 0);
+  const npcOnly = profileMode(m?.gameMode).market === false && typeof o.npcSell === 'function';
+  const price = (npcOnly ? o.npcSell : o.price) || (() => 0);
   const name = o.name || (id => id);
   const maxTier = o.constants?.misc?.minions || {};
   const own = parseCrafted(m?.minions);
@@ -183,6 +186,7 @@ export function analyzeMinions(m, o = {}) {
     cheapest: cands.slice(0, 40),
     toNext, toNextCost,
     profit,
+    npcOnly, // цены — продажа NPC (Ironman, Stranded, Bingo)
     locked: types.filter(t => t.locked).map(t => t.type),
     notStarted: types.filter(t => !t.top).map(t => t.type),
     maxed: types.filter(t => t.top >= t.max && !t.missing.length).length,

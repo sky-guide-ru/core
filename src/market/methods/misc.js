@@ -1043,7 +1043,7 @@ MISC_METHODS.push(
     },
   },
   {
-    id: 'hoppity-rabbits', title: 'Hoppity: кролики фракций', tag: 'Ивенты', mode: 'active',
+    id: 'hoppity-rabbits', marketOnly: true, title: 'Hoppity: кролики фракций', tag: 'Ивенты', mode: 'active',
     desc: 'Во время Hoppity\'s Hunt можно получить кроликов фракций (Faction Rabbits) — они продаются на аукционе по несколько миллионов.',
     req: (m, o) => [eventReq(o, 'hoppity', "Идёт Hoppity's Hunt")],
     compute: ctx => {

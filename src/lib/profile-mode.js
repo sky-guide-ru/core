@@ -1,14 +1,15 @@
 // Тип профиля SkyBlock (game_mode из API) и что в нём доступно.
 // Ironman, Stranded и Bingo не могут пользоваться Bazaar, аукционом и обменом с игроками —
 // советы «купи на аукционе» и флипы им не подходят, всё добывается и крафтится самому.
+// darkAuction: Dark Auction открыт обычным и Ironman; у Stranded и Bingo его нет (вики: Ironman, Dark Auction, Stranded; Bingo — с 09.10.2024)
 export const MODES = {
-  normal: { label: 'Обычный', market: true },
-  ironman: { label: 'Ironman', market: false, note: 'нет Bazaar, аукциона и обмена: всё добываешь и крафтишь сам, продаёшь только NPC' },
-  island: { label: 'Stranded', market: false, note: 'ты на своём острове: нет Bazaar, аукциона и обмена, всё добываешь сам' },
-  bingo: { label: 'Bingo', market: false, note: 'временный профиль Bingo: нет Bazaar, аукциона и обмена' },
+  normal: { label: 'Обычный', market: true, darkAuction: true },
+  ironman: { label: 'Ironman', market: false, darkAuction: true, note: 'нет Bazaar, аукциона и обмена: всё добываешь и крафтишь сам, продаёшь только NPC' },
+  island: { label: 'Stranded', market: false, darkAuction: false, note: 'ты на своём острове: нет Bazaar, аукциона и обмена, всё добываешь сам' },
+  bingo: { label: 'Bingo', market: false, darkAuction: false, note: 'временный профиль Bingo: нет Bazaar, аукциона и обмена' },
 };
 
-/** @returns {{ id: string, label: string, market: boolean, note?: string }} */
+/** @returns {{ id: string, label: string, market: boolean, darkAuction: boolean, note?: string }} */
 export function profileMode(gameMode) {
   const id = MODES[gameMode] ? gameMode : 'normal';
   return { id, ...MODES[id] };

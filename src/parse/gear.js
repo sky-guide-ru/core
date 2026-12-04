@@ -8,6 +8,8 @@ import { buildUpgrades, nextUpgrade, NO_RECOMB } from '../lib/acc-upgrades.js';
 import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
 import { statOf, howOf, reqOf, tierOf, accSteps, up1 } from './acc-meta.js';
+import { profileMode } from '../lib/profile-mode.js';
+import { npcCoinPrice } from '../lib/npc-shop.js';
 
 export const MP_BY_RARITY = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22, DIVINE: 22, SPECIAL: 3, 'VERY SPECIAL': 5 };
 const RARITY_ORDER = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY SPECIAL'];
@@ -42,6 +44,10 @@ export function analyzeAccessories(member) {
     return { hidden: true, calculatedMp: 0, highestMp: member.magicalPower, count: 0, list: [], missing: [], cheapestNext: [], notRecombCount: 0, recombPrice: priceOf('RECOMBOBULATOR_3000'), enrichPrice: 0, steps: [], recombGain: 0 };
   }
   const up = upgradesMap();
+  // Ironman, Stranded, Bingo: аксессуары не купить на Bazaar и аукционе — цена только у NPC за монеты, способ без рынка
+  const mode = profileMode(member.gameMode);
+  const noMarket = mode.market === false;
+  const buyPrice = noMarket ? id => npcCoinPrice(neu.items, id) || 0 : priceOf;
   const ignored = new Set(neu.constants.misc?.ignored_talisman || []);
   const items = (member.inv.talismans || []).filter(Boolean).filter(i => i.id);
   // Аксессуары в инвентаре/эндерсундуке тоже учитываются игрой только в сумке — показываем отдельно
@@ -73,7 +79,7 @@ export function analyzeAccessories(member) {
       next: next ? { id: next, name: itemName(next), rarity: neu.items.get(next)?.rarity || null } : null,
       canRecomb: active && !it.recomb && recombable.includes(it.rarity) && !NO_RECOMB.has(it.id),
       canEnrich: enrichable.includes(it.rarity),
-      tier: tierOf(it.id, up, coveredBy), stat: statOf(neu.items.get(it.id)), how: howOf(it.id),
+      tier: tierOf(it.id, up, coveredBy), stat: statOf(neu.items.get(it.id)), how: howOf(it.id, mode),
     });
   }
   if (member.riftPrism) mp += 11;
@@ -94,26 +100,26 @@ export function analyzeAccessories(member) {
     // если существует старшая версия, которую мы не покрыли — тоже ок, рекомендуем по цене
     const gain = accMp - lowerMp;
     if (gain <= 0) continue;
-    const price = priceOf(acc.id);
+    const price = buyPrice(acc.id);
     // апгрейд обычно крафтится из младшей версии или её можно продать — считаем доплату
-    // (младшую из Museum или Soulbound не продать — тогда полная цена)
-    const lowerValue = lower && canSellCopy(owned.get(lower)) ? priceOf(lower) : 0;
+    // (младшую из Museum или Soulbound не продать — тогда полная цена; без рынка младшую не продать вовсе)
+    const lowerValue = lower && !noMarket && canSellCopy(owned.get(lower)) ? priceOf(lower) : 0;
     const net = price ? Math.max(price - lowerValue, price * 0.1) : 0;
     recs.push({
       id: acc.id, name: acc.name, rarity: acc.rarity, gain, price: net || price, fullPrice: price,
       perMp: net ? net / gain : null, upgradeFrom: lower ? owned.get(lower).name : null,
       // семейство (младшие и старшие версии): из одного семейства в сумке работает только один аксессуар
       family: [...new Set([acc.id, ...coveredBy(acc.id, up), ...(up[acc.id] || [])])],
-      tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), how: howOf(acc.id), req: reqOf(acc.id, member),
+      tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), how: howOf(acc.id, mode), req: reqOf(acc.id, member),
     });
   }
   // Убираем дубли семейств: если есть и X и его апгрейд Y в рекомендациях — оставляем оба, но сортируем по цене за MP
   recs.sort((a, b) => (a.perMp ?? Infinity) - (b.perMp ?? Infinity));
 
   const notRecomb = list.filter(a => a.canRecomb);
-  const recombPrice = priceOf('RECOMBOBULATOR_3000');
+  const recombPrice = buyPrice('RECOMBOBULATOR_3000') || null;
   // План «что сделать дальше»: все шаги (купить, tier, Recombobulator, Enrichment) по цене за 1 MP
-  const { steps, enrichPrice } = accSteps({ list, missing: recs, mpBy: MP_BY_RARITY });
+  const { steps, enrichPrice } = accSteps({ list, missing: recs, mpBy: MP_BY_RARITY, noMarket });
 
   return {
     calculatedMp: mp,
@@ -125,6 +131,7 @@ export function analyzeAccessories(member) {
     notRecombCount: notRecomb.length,
     recombPrice,
     enrichPrice,
+    npcOnly: noMarket, // Ironman, Stranded, Bingo: цены только у NPC за монеты
     steps,
     // Рекомб повышает редкость на 1 — прирост MP зависит от редкости
     recombGain: notRecomb.reduce((s, a) => {

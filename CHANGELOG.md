@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.11
+
+- RU: Ironman, Stranded и Bingo без советов про Bazaar и аукцион. Аксессуары (`analyzeAccessories`): цены только у NPC за монеты, способ `other` вместо `ah`/`bazaar`, `npcOnly`. Миньоны (`analyzeMinions`, `o.npcSell`): доход и материалы по цене продажи NPC, `npcOnly`. Культуры (`cropProfits`, `rawValue`): только продажа NPC. Essence: без цены Bazaar и строки «Bazaar — покупка…». Кап Taming: совет без аукциона (`tamingCapPlan({ npcOnly })`). Подсказка «Покупается на Bazaar или аукционе» — не для `noMarket`. Способы `stonks` и `hoppity-rabbits` — `marketOnly`.
+- RU: Dark Auction по режиму профиля (`profileMode().darkAuction`, вики): у обычных и Ironman есть, у Stranded и Bingo нет. `buildObtainGuide({ darkAuction })`, `howOf(id, mode)`.
+- EN: Ironman, Stranded and Bingo get no Bazaar/Auction House advice: accessories, minions, crops, essence and Taming use NPC prices only; `profileMode().darkAuction` (Ironman keeps the Dark Auction, Stranded and Bingo do not); `stonks` and `hoppity-rabbits` are market-only.
+
 ## 0.4.10
 
 - RU: личный слой вики. Кусок профиля `wiki` (`/api/part/wiki`, `wikiMe` в `src/wiki/player.js`): вещи игрока id справочника (питомцы как `TYPE;N`, с Accessory Bag), уровни, SkyBlock Level, Magic Find (итог, источники, баффы на время) и Pet Luck. `pathUnits(cat, kind)` — юниты «Пути по этапам» для отметок «есть». В дропе у питомцев `item.pet`.

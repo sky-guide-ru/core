@@ -54,5 +54,12 @@ test('analyzeAccessories: шаги плана и tier', () => {
     const mu = analyzeAccessories({ inv: { talismans: [{ id: 'SPEED_RING', name: 'Speed Ring', rarity: 'UNCOMMON', recomb: false, museum: true }] } });
     assert.equal(mu.list[0].sellable, false);
     assert.equal(mu.steps.find(s => s.kind === 'tier').cost, 3e6);
+    assert.equal(by.SPEED_RING.how, 'ah');
+    // Ironman: аукциона нет — ни одной покупки по цене аукциона, способ «другое», Recombobulator без цены
+    const iron = analyzeAccessories({ gameMode: 'ironman', inv: { talismans: [{ id: 'SPEED_RING', name: 'Speed Ring', rarity: 'UNCOMMON', recomb: false }] } });
+    assert.equal(iron.npcOnly, true);
+    assert.equal(iron.list[0].how, 'other');
+    assert.ok(iron.steps.every(s => !s.cost), 'NPC эти аксессуары не продают — без цены');
+    assert.equal(iron.recombPrice, null);
   } finally { neu.items = old.items; neu.constants = old.constants; prices.bin = old.bin; prices.bazaar = old.bz; }
 });

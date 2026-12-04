@@ -79,5 +79,9 @@
  "часть не продаётся": "some not for sale",
  "{0}засчитан": "{0}counted",
  "{0}пропущен: скрафти ради слота": "{0}skipped: craft it for a slot",
- "{0}ещё нет": "{0}not yet"
+ "{0}ещё нет": "{0}not yet",
+ "материалы по цене продажи NPC, без миньона прошлого тира (он уже есть). Скрафченного миньона можно сразу разобрать — крафт засчитан навсегда.": "materials at NPC sell price, without the previous tier minion (you already have it). You can take the crafted minion apart right away — the craft counts forever.",
+ "{0} Без топлива и улучшений: с Plasma Bucket и Flycatcher будет примерно в 1,5–1,7 раза больше. Тир — самый высокий {1}, у не скрафченных — I.": "{0} No fuel or upgrades: with a Plasma Bucket and Flycatcher it is about 1.5–1.7 times more. Tier — the highest {1}, I for ones not crafted yet.",
+ "Примерный доход одного миньона за сутки, если продавать дроп NPC.": "Approximate daily income of one minion if you sell the drops to an NPC.",
+ "Примерный доход одного миньона за сутки, если продавать дроп на Bazaar сразу (Sell Instantly).": "Approximate daily income of one minion if you sell the drops on the Bazaar right away (Sell Instantly)."
 }

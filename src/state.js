@@ -212,13 +212,13 @@ function* analyzeSteps(m) {
   try { museum = museumSummary(m, { constants: neu.constants, price: noMarket ? npcPrice : priceOf, name: itemName }); if (museum && noMarket) museum.npcOnly = true; } catch (e) { console.warn('[музей]', e.message); }
   yield 'музей';
   let petScore = null;
-  try { petScore = petScoreSummary(m, { petIds: allPetIds(), price: noMarket ? npcPrice : priceOf, maxedPrice: noMarket ? () => 0 : id => { const b = prices.bin.get(id); return b?.max || 0; }, name: itemName }); if (petScore && noMarket) petScore.npcOnly = true; } catch (e) { console.warn('[pet score]', e.message); }
+  try { petScore = petScoreSummary(m, { petIds: allPetIds(), npcOnly: noMarket, price: noMarket ? npcPrice : priceOf, maxedPrice: noMarket ? () => 0 : id => { const b = prices.bin.get(id); return b?.max || 0; }, name: itemName }); if (petScore && noMarket) petScore.npcOnly = true; } catch (e) { console.warn('[pet score]', e.message); }
   // Подсказки по тексту карточки «Кап Taming»
   if (petScore?.taming?.text) {
     try {
       const t = petScore.taming;
       const text = [t.text.intro, t.text.note, ...t.candidates.map(c => c.name)].join('\n');
-      t.refs = enrichGuide({ status: 'ok', sections: [{ kind: 'text', text }] }, { items: neu.items, constants: neu.constants, price: priceOf }).refs;
+      t.refs = enrichGuide({ status: 'ok', sections: [{ kind: 'text', text }] }, { items: neu.items, constants: neu.constants, price: priceOf, noMarket }).refs;
     } catch (e) { console.warn('[taming refs]', e.message); }
   }
   yield 'Pet Score';

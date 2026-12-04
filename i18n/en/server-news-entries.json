@@ -520,5 +520,9 @@
  "Свой Magic Find в дропе вики": "Your Magic Find in wiki drops",
  "После входа в дропе мобов в [вики](wiki) рядом с шансом видна прибавка от своего Magic Find.": "After signing in, mob drops in the [wiki](wiki) show the bonus from your Magic Find next to each chance.",
  "Кнопка с числом Magic Find открывает, из чего он набран; питомцам добавляется Pet Luck.": "A button with the Magic Find number shows what it is made of; pets also get Pet Luck.",
- "[Путь по этапам](wiki#wiki-path) отмечает текущий этап и вещи, которые уже есть.": "[Path by stage](wiki#wiki-path) marks the current stage and the items already owned."
+ "[Путь по этапам](wiki#wiki-path) отмечает текущий этап и вещи, которые уже есть.": "[Path by stage](wiki#wiki-path) marks the current stage and the items already owned.",
+ "Ironman: без советов про AH": "Ironman: no more AH tips",
+ "В [Заработке](money) и «Миньонах» у Ironman, Stranded и Bingo доход по ценам NPC, без Bazaar и аукциона.": "In [Money](money) and «Minions», Ironman, Stranded and Bingo income uses NPC prices, without the Bazaar or Auction House.",
+ "В «Аксессуарах» и карточке предмета вместо аукциона — NPC, крафт и добыча.": "In «Accessories» and the item card, NPCs, crafting and farming replace the Auction House.",
+ "Dark Auction в «Как получить» виден и Ironman: туда пускают, закрыт он только для Stranded и Bingo.": "Dark Auction in «How to get» now shows for Ironman too: they can enter, it is closed only for Stranded and Bingo."
 }

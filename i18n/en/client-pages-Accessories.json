@@ -104,5 +104,7 @@
  "У игрока выключен Inventory API, поэтому содержимое Accessory Bag неизвестно и план покупок не строится. Включить: SkyBlock Menu → Settings → API Settings → Inventory API, затем подождать пару минут.": "This player has the Inventory API turned off, so the Accessory Bag contents are unknown and no shopping plan is built. To turn it on: SkyBlock Menu → Settings → API Settings → Inventory API, then wait a couple of minutes.",
  "Наибольший Magical Power за всё время — {0}, сейчас он может быть меньше.": "Highest Magical Power ever — {0}; the current value may be lower.",
  "не считается, продать нельзя": "not counted, can't be sold",
- "продать нельзя": "can't be sold"
+ "продать нельзя": "can't be sold",
+ "В этом профиле нет Bazaar и аукциона: в плане только то, что продают NPC за монеты. Остальные аксессуары добываются, способ — в списке «Все аксессуары», а что добыть сначала — в разделе «Что делать».": "This profile has no Bazaar or Auction House: the plan only lists what NPCs sell for coins. Other accessories have to be obtained: the way is in the «All accessories» list, and what to get first is in «What to do».",
+ "NPC за монеты не продают ни одного аксессуара, которого у тебя нет.": "NPCs do not sell any accessory you are missing for coins."
 }

@@ -164,3 +164,53 @@ test('Музей без рынка: цены только NPC, обычный п
   assert.equal(normal.npcOnly, false);
   assert.equal(Object.fromEntries(normal.cheapest.map(x => [x.id, x.cost])).ROGUE_SWORD, 500);
 });
+
+import { profileMode } from '../src/lib/profile-mode.js';
+import { tamingCapPlan } from '../src/analysis/pet-score.js';
+import { analyzeMinions } from '../src/minions/index.js';
+import { analyzeEssence } from '../src/stash/index.js';
+import { rawValue } from '../src/market/crops.js';
+
+test('Dark Auction: у Ironman есть, у Stranded и Bingo нет (вики)', () => {
+  assert.equal(profileMode('ironman').darkAuction, true);
+  assert.equal(profileMode('island').darkAuction, false);
+  assert.equal(profileMode('bingo').darkAuction, false);
+  assert.equal(profileMode().darkAuction, true);
+  const items = new Map([['MIDAS_SWORD', { id: 'MIDAS_SWORD', name: 'Midas Sword', recipes: [] }]]);
+  const has = o => buildObtainGuide('MIDAS_SWORD', { items, constants: {}, buy: () => null, ...o }).methods.some(m => m.kind === 'dark-auction');
+  assert.ok(has({}), 'обычный профиль');
+  assert.ok(has({ noMarket: true, darkAuction: true }), 'Ironman');
+  assert.ok(!has({ noMarket: true, darkAuction: false }), 'Stranded, Bingo');
+  assert.ok(!has({ noMarket: true }), 'без флага — как раньше: без рынка нет и Dark Auction');
+});
+
+test('Кап Taming без рынка: совет без аукциона', () => {
+  assert.match(tamingCapPlan({ tamingCap: 50 }).text.note, /аукционе/);
+  assert.doesNotMatch(tamingCapPlan({ tamingCap: 50, npcOnly: true }).text.note, /аукцион|Bazaar/);
+});
+
+test('Миньоны без рынка: доход дропа по цене NPC, обычный — по Bazaar', () => {
+  const m = { minions: [], gameMode: 'ironman' };
+  const o = { items: new Map(), constants: { misc: { minions: {} } }, price: () => 100, npcSell: () => 3 };
+  assert.equal(analyzeMinions(m, o).npcOnly, true);
+  assert.equal(analyzeMinions({ minions: [] }, o).npcOnly, false);
+});
+
+test('Essence без рынка: без цены Bazaar и без строки «Bazaar — покупка…»', () => {
+  const o = { constants: {}, price: id => (id === 'ESSENCE_SPIDER' ? 1000 : 0) };
+  const spider = r => r.types.find(t => t.type === 'SPIDER');
+  const normal = spider(analyzeEssence({ essence: { SPIDER: 10 } }, o));
+  assert.equal(normal.price, 1000);
+  assert.ok(normal.info.get.some(g => /^Bazaar/.test(g)));
+  const iron = spider(analyzeEssence({ essence: { SPIDER: 10 }, gameMode: 'ironman' }, o));
+  assert.ok(!iron.price);
+  assert.ok(!iron.info.get.some(g => /Bazaar/.test(g)));
+});
+
+test('Культуры без рынка: продажа только NPC, в том числе сжатым', () => {
+  const items = new Map([['ENCHANTED_WHEAT', { id: 'ENCHANTED_WHEAT', recipe: { A1: 'WHEAT:32', A2: 'WHEAT:32', A3: 'WHEAT:32', B1: 'WHEAT:32', B2: 'WHEAT:32' } }]]);
+  const ctx = { items, npc: new Map([['WHEAT', 6], ['ENCHANTED_WHEAT', 960]]), bazaar: new Map([['WHEAT', { id: 'WHEAT', sell: 10, buy: 11, sellWeek: 1e9, buyWeek: 1e9 }]]), bin: new Map(), tax: 0.0125 };
+  assert.equal(rawValue(ctx, 'WHEAT').market, 'Bazaar');
+  const iron = rawValue(npcOnlyCtx(ctx), 'WHEAT');
+  assert.equal(iron.market, 'NPC');
+});
