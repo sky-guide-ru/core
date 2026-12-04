@@ -20,6 +20,8 @@ import { npcOnlyCtx } from './market/methods.js';
 import { SKILLS, SLAYERS } from '../i18n/ru.js';
 import { pricesReady, priceOf, buyPriceOf, prices } from './prices.js';
 import { magicFind } from './calc/magic-find.js';
+import { statSheet } from './calc/stats.js';
+import { wikiMe } from './wiki/player.js';
 import { gemPlan, gemCandidates } from './calc/gems.js';
 import { classify } from './analysis/item-upgrades.js';
 import { buildUpgrades } from './lib/acc-upgrades.js';
@@ -236,7 +238,13 @@ function* analyzeSteps(m) {
   const colls = safe('коллекции', () => analyzeCollections(m));
   const sbxp = safe('SkyBlock XP', () => sbxpPlan(m, { acc, petScore, museumBest: museum?.best || null, museumFreeXp: museum?.canDonateXp || 0, noMarket, collections: colls?.status === 'ok' ? colls : null }));
   const chests = safe('сундуки', () => dungeonChests(noMarket ? npcOnlyCtx(marketCtx()) : marketCtx(), m));
-  return { acc, gear, roadmap, map, plan, summary, power, methods, museum, petScore, chocolate, returning, dailies, sbxp, chests };
+  // Вики: что есть у игрока, уровни, Magic Find и Pet Luck (кусок «wiki», в /api/state не уходит)
+  const wiki = safe('вики', () => {
+    let petLuck = 0;
+    try { petLuck = statSheet(m, { neu: { petnums: neu.constants?.petnums, bonuses: neu.constants?.bonuses } })?.total?.pet_luck || 0; } catch { petLuck = 0; }
+    return wikiMe(m, { mf: gear?.mf || null, petLuck });
+  });
+  return { acc, gear, roadmap, map, plan, summary, power, methods, museum, petScore, chocolate, returning, dailies, sbxp, chests, wiki };
 }
 
 let upMemo = null;

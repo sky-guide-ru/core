@@ -48,6 +48,39 @@ export function itemSection(cat, id) {
   return { id, stats: sec.stats, cols: ['id', 'name', 'rarity', 'type', 'stage', 'branch', 'sources', ...sec.stats], rows };
 }
 
+// путь: вид → ветка → этап → юниты { rep, ids }. Одна вещь в пути — один «юнит»: питомец один на все редкости
+// (этап — самой ранней), броня — комплект целиком. Ветка 'all' — все ветки сразу; служебные ветки графа
+// (accessories, pets, minions) — не ветки игры: без другой ветки вещь в «Разном».
+function pathGroups(items, k) {
+  const S = s => STAGES.indexOf(s);
+  const units = new Map();
+  for (const c of items) {
+    if (sectionOf(c) !== k || !(c.sources || []).length || S(c.labels?.stage?.from) < 0) continue;
+    const key = unitOf(c);
+    (units.get(key) || units.set(key, []).get(key)).push(c);
+  }
+  const out = {};
+  for (const list of units.values()) {
+    const byBranch = new Map();
+    for (const c of list) for (const b of ['all', ...gameBranches(c)]) (byBranch.get(b) || byBranch.set(b, []).get(b)).push(c);
+    for (const [b, cs] of byBranch) {
+      const rep = cs.reduce((x, y) => (S(y.labels.stage.from) < S(x.labels.stage.from) || (S(y.labels.stage.from) === S(x.labels.stage.from) && slotRank(y) < slotRank(x)) ? y : x));
+      ((out[b] ||= Object.fromEntries(STAGES.map(s => [s, []])))[rep.labels.stage.from]).push({ rep, ids: cs.map(c => c.id) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Юниты пути одного вида для отметок «есть»: ветка → этап → [[id вещей юнита]] (питомец — все редкости, броня — все части).
+ * Отдельно от главной: нужно только вошедшим игрокам.
+ */
+export function pathUnits(cat, kind) {
+  if (!PATH_KINDS.includes(kind)) return null;
+  const g = pathGroups(Object.values(cat.items || {}), kind);
+  return Object.fromEntries(Object.entries(g).map(([b, st]) => [b, Object.fromEntries(STAGES.map(s => [s, st[s].map(u => u.ids)]))]));
+}
+
 /** Главная вики: число вещей по разделам, мир (мобы, NPC, острова), «Путь по этапам» по виду и ветке */
 export function wikiHome(cat, { perStage = 8 } = {}) {
   const items = Object.values(cat.items || {});
@@ -58,29 +91,13 @@ export function wikiHome(cat, { perStage = 8 } = {}) {
   // Одна вещь в пути — один «юнит»: питомец один на все редкости (этап — самой ранней), броня — комплект целиком.
   // Ветка 'all' — все ветки сразу; служебные ветки графа (accessories, pets, minions) — не ветки игры: без другой ветки вещь в «Разном».
   const path = {};
-  const S = s => STAGES.indexOf(s);
   for (const k of PATH_KINDS) {
     path[k] = {};
-    const units = new Map();
-    for (const c of items) {
-      if (sectionOf(c) !== k || !(c.sources || []).length || S(c.labels?.stage?.from) < 0) continue;
-      const key = unitOf(c);
-      (units.get(key) || units.set(key, []).get(key)).push(c);
-    }
-    for (const list of units.values()) {
-      const byBranch = new Map();
-      for (const c of list) for (const b of ['all', ...gameBranches(c)]) (byBranch.get(b) || byBranch.set(b, []).get(b)).push(c);
-      for (const [b, cs] of byBranch) {
-        const rep = cs.reduce((x, y) => (S(y.labels.stage.from) < S(x.labels.stage.from) || (S(y.labels.stage.from) === S(x.labels.stage.from) && slotRank(y) < slotRank(x)) ? y : x));
-        const p = (path[k][b] ||= Object.fromEntries(STAGES.map(s => [s, { count: 0, items: [] }])));
-        p[rep.labels.stage.from].count++; p[rep.labels.stage.from].items.push(rep);
-      }
-    }
-    for (const b of Object.keys(path[k])) for (const s of STAGES) {
-      const p = path[k][b][s];
-      p.items = p.items.sort((x, y) => rank(y.rarity) - rank(x.rarity) || (y.stats?.damage || 0) - (x.stats?.damage || 0) || x.name.localeCompare(y.name))
-        .slice(0, perStage).map(c => ({ id: c.id, name: strip(c.name), rarity: rarityOf(c.rarity) }));
-    }
+    for (const [b, st] of Object.entries(pathGroups(items, k))) path[k][b] = Object.fromEntries(STAGES.map(s => [s, {
+      count: st[s].length,
+      items: st[s].map(u => u.rep).sort((x, y) => rank(y.rarity) - rank(x.rarity) || (y.stats?.damage || 0) - (x.stats?.damage || 0) || x.name.localeCompare(y.name))
+        .slice(0, perStage).map(c => ({ id: c.id, name: strip(c.name), rarity: rarityOf(c.rarity) })),
+    }]));
   }
   return { sections, world, path, stages: STAGES, rarities: RARITIES };
 }

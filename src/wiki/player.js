@@ -1,4 +1,5 @@
 // Игрок для отметок «у тебя» на странице вики: уровни из разобранного профиля (parse/profile.js → member).
+import { ownedIds } from '../market/methods.js';
 const SLAYER = { zombie: 'zombie', spider: 'spider', wolf: 'wolf', enderman: 'enderman', blaze: 'blaze', vampire: 'vampire' };
 
 /** member → { skills, catacombs, slayers, floors, hotm, intelligence? } (чего нет в профиле — не кладём) */
@@ -14,5 +15,27 @@ export function playerFromMember(m, { intelligence = null } = {}) {
     catacombs: m.dungeons?.catacombs?.level ?? null,
     hotm: m.mining?.hotm?.level ?? null,
     ...(intelligence != null ? { intelligence } : {}),
+  };
+}
+
+const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
+
+/**
+ * Личный слой вики: что у игрока есть, уровни, Magic Find и Pet Luck — одним небольшим куском (/api/part/wiki).
+ * owned — id карточек справочника (питомцы как TYPE;N, N — редкость 0…5), включая Accessory Bag.
+ * mf — из magicFind() («Снаряжение»): итог, источники и баффы на время (активные прибавляются к шансу).
+ */
+export function wikiMe(m, { mf = null, petLuck = 0 } = {}) {
+  if (!m) return null;
+  const owned = new Set([...ownedIds(m)].filter(x => !x.startsWith('PET_')));
+  for (const t of m.inv?.talismans || []) if (typeof t?.id === 'string') owned.add(t.id);
+  for (const p of m.pets || []) { const n = PET_TIERS.indexOf(p?.tier); if (p?.type && n >= 0) owned.add(`${p.type};${n}`); }
+  const temp = (mf?.temp || []).map(t => ({ key: t.key, label: t.label, mf: t.mf, active: !!t.active }));
+  return {
+    sb: m.sbLevel != null ? Math.floor(m.sbLevel) : null,
+    player: playerFromMember(m),
+    owned: [...owned].sort(),
+    mf: mf ? { total: mf.total, cap: mf.cap, sources: (mf.sources || []).map(s => ({ key: s.key, label: s.label, mf: s.mf })), temp } : null,
+    petLuck: Math.max(0, Math.round(petLuck || 0)),
   };
 }

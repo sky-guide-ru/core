@@ -5,7 +5,7 @@ import { summonFor, APPEARS } from './data/spawn.js';
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
 export const strip = s => String(s || '').replace(/§./g, '').trim();
 export const nodeOf = (cat, id) => cat.nodes?.[id] || null;
-export const itemRef = (cat, id, count) => { const c = cat.items?.[id]; return { id, name: c?.name || id, rarity: c?.rarity || null, ...(count && count !== 1 ? { count } : {}) }; };
+export const itemRef = (cat, id, count) => { const c = cat.items?.[id]; return { id, name: c?.name || id, rarity: c?.rarity || null, ...(c?.kind === 'pet' ? { pet: true } : {}), ...(count && count !== 1 ? { count } : {}) }; };
 
 /** «3% per Summoning Eye» → { chance: 0.03, per: 'SUMMONING_EYE' } */
 export function parseChance(s, cat) {
