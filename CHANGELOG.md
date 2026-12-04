@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.14
+
+- RU: лут сундуков Catacombs — главный источник вики (`catacombs_loot`): все сундуки этажа (`chests` — сундук, цена, шанс на ран), лучший сундук и шанс — в самом источнике, `by` — босс этажа. NEU — только то, чего у вики нет. «Дроп» боссов этажей из вики пропускается (он уже в таблице сундуков).
+- RU: «Как получить»: один способ на сундук для всех этажей, этажи диапазоном (`floorRanges`: «F5–F7, M5–M7»), босс — только если номер этажа один. Сундук Kuudra — один способ на все тиры (`where: kuudra:Basic, Hot…`, шанс от и до). Этажи у «Убивай …» и на странице моба — тоже диапазоном.
+- RU: мобы Watcher в Blood Room (Bonzo/Scarf/Spirit Bear/Livid (Watcher), Undead (Watcher)) и другие с местом только в `spawn_condition`: этажи диапазоном («Floor III–VII» → F3…F7), остров Catacombs. Frozen Adventurer и Woke Golem у вики — те же мобы NEU (`MOB_ALIAS`), без двойников.
+- RU: книги в луте Kuudra (`{{Item|Enchanted Book|enchant=…}}`) — книги чар (Fatal Tempo, Inferno, Vitality), а не пустая Enchanted Book.
+- EN: Catacombs chest loot comes from the wiki table first (every chest of a floor, best chest and per-run chance, floor boss); one way per chest with floor ranges; Kuudra tiers in one way; Watcher and other condition-only mobs get floor ranges; wiki/NEU mob aliases; Kuudra enchanted books resolve to the actual books.
+
 ## 0.4.13
 
 - RU: лут боссов этажей Catacombs — сундук награды, а не дроп. У NEU он записан «дропом» босса (Bonzo…Necron, обычный и Master Mode): теперь это источник `dungeon_chest` с `where: floor:F7|M7`, `by` (босс), ценой сундука и шансом; сундук без пометки «Found in» — самый частый у этого босса, иначе Bedrock Chest (F5–F7) / Obsidian Chest (F1–F4), а вики его уточняет. Лут вики того же этажа не повторяется; «дроп» босса из вики тоже идёт сундуком. Ребро `loot` от этажа вместо `drops` от моба.

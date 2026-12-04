@@ -48,6 +48,23 @@ export function mobInfo(cat, mobId) {
   return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: isl.title } : null, floors, slayer };
 }
 
+const KUUDRA_TIERS = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
+
+/** ['F5','F6','F7','M7'] → ['F5–F7', 'M7']: подряд идущие этажи — диапазоном */
+export function floorRanges(floors) {
+  const out = [];
+  for (const m of ['F', 'M']) {
+    const n = floors.filter(f => f[0] === m).map(f => +f.slice(1)).sort((a, b) => a - b);
+    for (let i = 0; i < n.length; i++) {
+      let j = i;
+      while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++;
+      out.push(j - i >= 2 ? `${m}${n[i]}–${m}${n[j]}` : `${m}${n[i]}`, ...(j - i === 1 ? [`${m}${n[j]}`] : []));
+      i = j;
+    }
+  }
+  return out;
+}
+
 /** Босс этажа: floor:F7 → NECRON_BOSS (по связи «появляется» в графе) */
 function bossOfFloor(cat, floor) {
   if (!floor) return null;
@@ -116,31 +133,41 @@ export function waysFor(id, cat) {
     }
     ways.push({ kind: 'drop', ...base, steps: [
       ...preSteps(cat, first.id),
-      { kind: 'kill', mobs: g.mobs, group, island: first.island, slayer: first.slayer, floors: first.floors, ...base },
+      { kind: 'kill', mobs: g.mobs, group, island: first.island, slayer: first.slayer, floors: floorRanges(first.floors), ...base },
     ] });
   }
-  // Сундук Catacombs: F7 и M7 одного сундука — один способ («Пройди F7 или M7 → открой Bedrock Chest»), шанс — от и до
+  // Сундук Catacombs: один сундук на всех этажах — один способ («Пройди F7 или M7 → открой Bedrock Chest»), шанс — от и до
   const chests = new Map();
   for (const s of src.filter(s => s.kind === 'dungeon_chest')) {
     const f = String(s.where || '').replace(/^floor:/, '');
-    const key = `${f.slice(1)}|${s.chest || ''}`;
-    if (!chests.has(key)) chests.set(key, { floors: [], chances: [], costs: [], chest: s.chest || null, by: null });
+    const key = s.chest || '';
+    if (!chests.has(key)) chests.set(key, { floors: [], chances: [], costs: [], chest: s.chest || null, bosses: new Set() });
     const g = chests.get(key);
     if (f && !g.floors.includes(f)) g.floors.push(f);
     if (s.chance != null) g.chances.push(s.chance);
     if (s.coins != null) g.costs.push(s.coins);
-    g.by = g.by || s.by || bossOfFloor(cat, f);
+    const b = s.by || bossOfFloor(cat, f);
+    if (b) g.bosses.add(b);
   }
   for (const g of chests.values()) {
-    g.floors.sort((a, b) => (a[0] === b[0] ? 0 : a[0] === 'F' ? -1 : 1));
     const base = { chance: g.chances.length ? Math.min(...g.chances) : null, chanceMax: g.chances.length > 1 ? Math.max(...g.chances) : null, per: null, chanceText: null };
+    // босс — только когда все этажи одного номера (F7 и M7 — Necron)
+    const boss = g.bosses.size === 1 && new Set(g.floors.map(f => f.slice(1))).size === 1 ? [...g.bosses][0] : null;
     ways.push({ kind: 'dungeon_chest', ...base, steps: [
-      { kind: 'floor', floors: g.floors, boss: g.by ? mobInfo(cat, g.by) : null },
+      { kind: 'floor', floors: floorRanges(g.floors), boss: boss ? mobInfo(cat, boss) : null },
       { kind: 'chest', chest: g.chest || CHEST_FALLBACK[g.floors[0]?.slice(1)] || 'Bedrock Chest', cost: g.costs.length ? Math.min(...g.costs) : null, ...base },
     ] });
   }
+  // Сундук Kuudra: все тиры одной строкой («Basic, Hot, Burning»), шанс — от и до
+  const kt = src.filter(s => s.kind === 'kuudra_chest');
+  if (kt.length) {
+    const tiers = KUUDRA_TIERS.filter(t => kt.some(s => s.where === `kuudra:${t}`));
+    const ch = kt.map(s => s.chance).filter(c => c != null);
+    ways.push({ kind: 'kuudra_chest', count: 1, inputs: [], where: `kuudra:${tiers.map(t => t[0].toUpperCase() + t.slice(1)).join(', ')}`, chest: null, cost: null,
+      chance: ch.length ? Math.min(...ch) : null, ...(ch.length > 1 && Math.max(...ch) !== Math.min(...ch) ? { chanceMax: Math.max(...ch) } : {}) });
+  }
   for (const s of src) {
-    if (s.kind === 'drop' || s.kind === 'dungeon_chest') continue;
+    if (s.kind === 'drop' || s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') continue;
     const inputs = (s.inputs || []).map(i => itemRef(cat, i.id, i.count));
     const by = s.by ? nodeOf(cat, `npc:${s.by}`) : null;
     const npc = by ? { id: s.by, name: strip(by.title).replace(/\s*\(NPC\)$/, ''), island: by.island ? { id: by.island, name: nodeOf(cat, `island:${by.island}`)?.title || by.island } : null } : null;

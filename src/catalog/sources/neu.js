@@ -210,7 +210,7 @@ export function neuSources(items) {
         all.forEach((d, i) => {
           const p = parseCount(d.id);
           const ch = chests[i];
-          if (ch) add({ kind: 'dungeon_chest', output: p.id, count: p.count || 1, by: it.id, where: `floor:${/Master Mode/i.test(strip(r.name)) ? 'M' : 'F'}${floor}`, chest: ch.chest || usual || CHEST_FALLBACK[floor], ...(ch.chest ? {} : { chestGuess: true }), coins: ch.cost, chance: chanceOf(d.chance), chanceText: d.chance || null, from: 'neu' });
+          if (ch) add({ kind: 'dungeon_chest', output: p.id, count: p.count || 1, by: it.id, where: `floor:${/Master Mode/i.test(strip(r.name)) ? 'M' : 'F'}${floor}`, chest: ch.chest || usual || CHEST_FALLBACK[floor], coins: ch.cost, chance: chanceOf(d.chance), chanceText: d.chance || null, from: 'neu' });
           else add({ kind: 'drop', output: p.id, count: p.count || 1, by: it.id, chance: chanceOf(d.chance), chanceText: d.chance || null, extra: (d.extra || []).map(strip) });
         });
       }

@@ -14,11 +14,19 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-kuudra-books', date: '2026-12-04', kind: 'fix',
+    title: 'Книги чар из сундуков Kuudra',
+    items: [
+      'Fatal Tempo, Inferno и книги Vitality в [вики](wiki) — из сундуков Kuudra, с шансом по тирам.',
+    ],
+  },
+  {
     id: '2026-12-04-dungeon-chests', date: '2026-12-04', kind: 'fix',
     title: 'Лут боссов Dungeons — из сундуков',
     items: [
       "Necron's Handle, Wither Catalyst и другой лут боссов в [вики](wiki) — из сундука после босса, а не с убийства.",
       'Шансы этажа и его Master Mode видны вместе, с ценой открытия сундука.',
+      'Лут с разных этажей собран в одну строку на сундук: «F5–F7, M5–M7 → Bedrock Chest».',
     ],
   },
   {
