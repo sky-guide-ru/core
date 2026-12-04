@@ -3,9 +3,9 @@
 import { summonFor, APPEARS } from './data/spawn.js';
 
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
-const strip = s => String(s || '').replace(/§./g, '').trim();
-const nodeOf = (cat, id) => cat.nodes?.[id] || null;
-const itemRef = (cat, id, count) => { const c = cat.items?.[id]; return { id, name: c?.name || id, rarity: c?.rarity || null, ...(count && count !== 1 ? { count } : {}) }; };
+export const strip = s => String(s || '').replace(/§./g, '').trim();
+export const nodeOf = (cat, id) => cat.nodes?.[id] || null;
+export const itemRef = (cat, id, count) => { const c = cat.items?.[id]; return { id, name: c?.name || id, rarity: c?.rarity || null, ...(count && count !== 1 ? { count } : {}) }; };
 
 /** «3% per Summoning Eye» → { chance: 0.03, per: 'SUMMONING_EYE' } */
 export function parseChance(s, cat) {
@@ -39,7 +39,7 @@ export function groupName(names) {
   return out.length ? out.join(' ') : names[0];
 }
 
-function mobInfo(cat, mobId) {
+export function mobInfo(cat, mobId) {
   const n = nodeOf(cat, `mob:${mobId}`) || {};
   const isl = n.panorama ? nodeOf(cat, `island:${n.panorama}`) : null;
   const floors = (cat._spawnIdx?.get(`mob:${mobId}`) || []).filter(f => f.startsWith('floor:')).map(f => f.slice(6));
@@ -47,7 +47,7 @@ function mobInfo(cat, mobId) {
   return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: isl.title } : null, floors, slayer };
 }
 
-function spawnIndex(cat) {
+export function spawnIndex(cat) {
   if (cat._spawnIdx) return cat._spawnIdx;
   const idx = new Map();
   for (const e of cat.edges || []) if (e.type === 'spawns') { if (!idx.has(e.to)) idx.set(e.to, []); idx.get(e.to).push(e.from); }
@@ -56,7 +56,7 @@ function spawnIndex(cat) {
 }
 
 /** Самый надёжный дроп предмета (для шага «добудь X»): с наибольшим шансом */
-function bestDrop(cat, itemId) {
+export function bestDrop(cat, itemId) {
   const src = (cat.items?.[itemId]?.sources || []).map(s => cat.sources?.[s]).filter(s => s?.kind === 'drop');
   return src.sort((a, b) => (b.chance ?? 0) - (a.chance ?? 0))[0] || null;
 }
