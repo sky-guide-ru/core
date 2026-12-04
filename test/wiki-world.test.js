@@ -109,3 +109,18 @@ test('путь по этапам: питомец один на все редко
   assert.deepEqual(pathUnits(c2, 'armor').combat.late, [['SD_H', 'SD_C']]);
   assert.equal(pathUnits(c2, 'nope'), null);
 });
+
+test('страница босса этажа: лут сундука награды в дропе, вещь F7 и M7 — одной строкой с шансом F7', () => {
+  const c = {
+    items: { NH: { id: 'NH', name: "Necron's Handle", rarity: 'LEGENDARY', sources: [] }, STAR: { id: 'STAR', name: 'Fifth Master Star', rarity: 'SPECIAL', sources: [] } },
+    sources: {
+      'dungeon_chest:NH#2': { kind: 'dungeon_chest', output: 'NH', by: 'NECRON_BOSS', where: 'floor:M7', chance: 0.0013 },
+      'dungeon_chest:NH': { kind: 'dungeon_chest', output: 'NH', by: 'NECRON_BOSS', where: 'floor:F7', chance: 0.001 },
+      'dungeon_chest:STAR': { kind: 'dungeon_chest', output: 'STAR', by: 'NECRON_BOSS', where: 'floor:M7', chance: 0.0033 },
+    },
+    nodes: { 'mob:NECRON_BOSS': { id: 'mob:NECRON_BOSS', kind: 'mob', name: 'Necron', panorama: 'dungeon' } },
+    edges: [{ from: 'floor:F7', to: 'mob:NECRON_BOSS', type: 'spawns' }],
+  };
+  const p = mobPage('NECRON_BOSS', c);
+  assert.deepEqual(p.drops.map(d => [d.item.id, d.chance]), [['STAR', 0.0033], ['NH', 0.001]]);
+});

@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.13
+
+- RU: лут боссов этажей Catacombs — сундук награды, а не дроп. У NEU он записан «дропом» босса (Bonzo…Necron, обычный и Master Mode): теперь это источник `dungeon_chest` с `where: floor:F7|M7`, `by` (босс), ценой сундука и шансом; сундук без пометки «Found in» — самый частый у этого босса, иначе Bedrock Chest (F5–F7) / Obsidian Chest (F1–F4), а вики его уточняет. Лут вики того же этажа не повторяется; «дроп» босса из вики тоже идёт сундуком. Ребро `loot` от этажа вместо `drops` от моба.
+- RU: «Как получить» (`waysFor`): сундуки одного этажа (F7 и M7) — один способ «Пройди F7 или M7 → открой Bedrock Chest» с шансом от и до; лут вики по этажам — свой способ на этаж, босс — из графа. Страница босса (`mobPage`) показывает лут сундука, вещь F и M — одной строкой. Старое «Как получить» (`buildObtainGuide`): «Сундук после босса F7 (Bedrock Chest)» вместо «Выбить с Necron».
+- RU: этап лута сундуков считается по своему этажу (раньше все шансы шли как с Master Mode): Bonzo Staff — early, Spirit Sword и Shadow Assassin — mid, Wither-броня и Implosion Scroll — late, Necron's Handle — endgame.
+- EN: floor boss loot is a reward chest (`dungeon_chest` with floor, boss, chest and price) instead of a kill drop, F and Master Mode kept apart; wiki chest loot and boss "drops" are merged; one "clear F7 or M7 → open Bedrock Chest" way per chest; boss pages list chest loot; stages use the right floor.
+
 ## 0.4.12
 
 - RU: ручная разметка снаряжения — 0 (было 136): факты с вики для брони, оружия, снаряжения, питомцев и pet items; требование Forge «Requires HotM N» задаёт этап; броня и снаряжение без подсказок — роль `utility`; факт `agree` — этап сверен, расхождение с Hypixel не флажок.

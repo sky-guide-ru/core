@@ -25,6 +25,7 @@ import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent } from '../lib/npc-fixes.js';
 import { buildArmorSet } from './armor-set.js';
+import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
 
 // «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
 // редкость питомца по номеру после «;» в ID NEU (BEE;3 → Epic)
@@ -80,7 +81,7 @@ export function indexNeu(items) {
       } else if (r.type === 'drops') {
         for (const d of [...(r.drops || []), ...(r.drops || []).flatMap(x => x.alternatives || [])]) {
           const did = parseCount(d.id).id;
-          push(idx.drops, did, { mob: it.id, name: strip(r.name) || it.name, level: r.level || null, chance: chanceRu(d.chance), panorama: r.panorama || null, coins: r.coins || 0, amount: dropAmount(d) || wikiDropAmount(it, items.get(did)?.name) });
+          push(idx.drops, did, { mob: it.id, name: strip(r.name) || it.name, level: r.level || null, chance: chanceRu(d.chance), panorama: r.panorama || null, coins: r.coins || 0, amount: dropAmount(d) || wikiDropAmount(it, items.get(did)?.name), chest: chestNote(d.extra)?.chest || (BOSS_FLOOR[it.id] >= 5 && chestNote(d.extra) ? 'Bedrock Chest' : null) });
         }
       } else if (r.type === 'katgrade') push(idx.kat, r.output, { input: parseCount(r.input).id, coins: r.coins || 0, time: r.time || 0, items: (r.items || []).map(parseCount) });
       else if (r.type === 'trade') {
@@ -604,9 +605,11 @@ export function buildObtainGuide(id, ctx) {
     const lv = d.levels.sort((a, b) => a - b);
     const tries = pct && pct < 100 ? Math.max(1, Math.round(100 / pct)) : null;
     const boss = !!DUNGEON_BOSS[d.mob];
+    // босс этажа: вещь не «выбивается», а лежит в сундуке награды после боя (F7 и M7 — разные шансы)
+    const bf = boss ? `${/Master Mode/i.test(d.name) ? 'M' : 'F'}${DUNGEON_BOSS[d.mob]}` : null;
     const amt = d.amount ? tx` по ${amountRu(d.amount).slice(1)} шт.` : '';
     steps.push({ text: boss
-      ? tx`Проходи этаж: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${plural(tries, 'ран', 'рана', 'ранов')} на один дроп` : ''}.`
+      ? tx`Проходи ${bf} и открывай ${d.chest || tx`сундуки награды`}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${plural(tries, 'ран', 'рана', 'ранов')} на один дроп` : ''}.`
       : tx`${slayer ? 'Побеждай' : 'Убивай'} ${d.name}${lv.length && !slayer ? tx` (ур. ${lv.join('/')})` : ''}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${slayer ? plural(tries, 'босс', 'босса', 'боссов') : plural(tries, 'убийство', 'убийства', 'убийств')} на один дроп` : ''}.` });
     // сколько в среднем приносит один заход по цене рынка — чтобы сравнить с покупкой
     // без известного количества оценку не показываем: подставленная «1 шт.» врёт для дропа пачками (Revenant Flesh и т.п.)
@@ -616,7 +619,7 @@ export function buildObtainGuide(id, ctx) {
       steps.push({ text: tx`В среднем ${what} даёт ~${fmtNum(per >= 10 ? Math.round(per) : Math.round(per * 100) / 100)} шт. — это ~${fmtCoins(per * mk.price)} монет по цене ${mk.market === 'bazaar' ? 'Bazaar' : 'аукциона'}.${per < 1 ? (mk.noLots ? tx` На аукционе 1 шт. уходит в среднем за ${fmtCoins(mk.price)}.` : tx` Купить 1 шт. сейчас стоит ${fmtCoins(mk.price)}.`) : ''}` });
     }
     if (pct != null && pct < 5 && !DUNGEON_BOSS[d.mob]) steps.push({ text: 'Редкий дроп: Magic Find (питомцы, броня, зелья) повышает шанс.' });
-    methods.push({ kind: 'drop', title: tx`Выбить с ${d.name}`, chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, steps });
+    methods.push({ kind: 'drop', title: bf ? tx`Сундук после босса ${bf}${d.chest ? tx` (${d.chest})` : ''}` : tx`Выбить с ${d.name}`, chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, steps });
   }
 
   // 6б. Предмет коллекции Рифта: на рынке его нет, добывается только руками

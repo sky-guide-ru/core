@@ -1,6 +1,7 @@
 // «Как получить» для страницы вики: источники справочника → способы, каждый — короткая цепочка шагов.
 // Чистые функции над готовым справочником (buildCatalog). Тексты шагов собирает сайт по полю kind.
 import { summonFor, APPEARS } from './data/spawn.js';
+import { CHEST_FALLBACK } from '../catalog/sources/neu.js';
 
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
 export const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -45,6 +46,13 @@ export function mobInfo(cat, mobId) {
   const floors = (cat._spawnIdx?.get(`mob:${mobId}`) || []).filter(f => f.startsWith('floor:')).map(f => f.slice(6));
   const slayer = (cat._spawnIdx?.get(`mob:${mobId}`) || []).find(f => f.startsWith('slayer_boss:'))?.slice(12) || null;
   return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: isl.title } : null, floors, slayer };
+}
+
+/** Босс этажа: floor:F7 → NECRON_BOSS (по связи «появляется» в графе) */
+function bossOfFloor(cat, floor) {
+  if (!floor) return null;
+  const e = (cat.edges || []).find(x => x.type === 'spawns' && x.from === `floor:${floor}` && String(x.to).startsWith('mob:'));
+  return e ? e.to.slice(4) : null;
 }
 
 export function spawnIndex(cat) {
@@ -111,8 +119,28 @@ export function waysFor(id, cat) {
       { kind: 'kill', mobs: g.mobs, group, island: first.island, slayer: first.slayer, floors: first.floors, ...base },
     ] });
   }
+  // Сундук Catacombs: F7 и M7 одного сундука — один способ («Пройди F7 или M7 → открой Bedrock Chest»), шанс — от и до
+  const chests = new Map();
+  for (const s of src.filter(s => s.kind === 'dungeon_chest')) {
+    const f = String(s.where || '').replace(/^floor:/, '');
+    const key = `${f.slice(1)}|${s.chest || ''}`;
+    if (!chests.has(key)) chests.set(key, { floors: [], chances: [], costs: [], chest: s.chest || null, by: null });
+    const g = chests.get(key);
+    if (f && !g.floors.includes(f)) g.floors.push(f);
+    if (s.chance != null) g.chances.push(s.chance);
+    if (s.coins != null) g.costs.push(s.coins);
+    g.by = g.by || s.by || bossOfFloor(cat, f);
+  }
+  for (const g of chests.values()) {
+    g.floors.sort((a, b) => (a[0] === b[0] ? 0 : a[0] === 'F' ? -1 : 1));
+    const base = { chance: g.chances.length ? Math.min(...g.chances) : null, chanceMax: g.chances.length > 1 ? Math.max(...g.chances) : null, per: null, chanceText: null };
+    ways.push({ kind: 'dungeon_chest', ...base, steps: [
+      { kind: 'floor', floors: g.floors, boss: g.by ? mobInfo(cat, g.by) : null },
+      { kind: 'chest', chest: g.chest || CHEST_FALLBACK[g.floors[0]?.slice(1)] || 'Bedrock Chest', cost: g.costs.length ? Math.min(...g.costs) : null, ...base },
+    ] });
+  }
   for (const s of src) {
-    if (s.kind === 'drop') continue;
+    if (s.kind === 'drop' || s.kind === 'dungeon_chest') continue;
     const inputs = (s.inputs || []).map(i => itemRef(cat, i.id, i.count));
     const by = s.by ? nodeOf(cat, `npc:${s.by}`) : null;
     const npc = by ? { id: s.by, name: strip(by.title).replace(/\s*\(NPC\)$/, ''), island: by.island ? { id: by.island, name: nodeOf(cat, `island:${by.island}`)?.title || by.island } : null } : null;
@@ -129,8 +157,8 @@ export function waysFor(id, cat) {
     if (s.text) w.text = s.text;
     ways.push(w);
   }
-  // самый вероятный дроп — первым среди дропов
-  ways.sort((a, b) => (a.kind === 'drop' && b.kind === 'drop' ? (b.chance ?? 0) - (a.chance ?? 0) : 0));
+  // самый вероятный дроп (и сундук) — первым среди своих
+  ways.sort((a, b) => (a.kind === b.kind && (a.kind === 'drop' || a.kind === 'dungeon_chest') ? (b.chance ?? 0) - (a.chance ?? 0) : 0));
   // одинаковые способы (NPC продаёт одно и то же в двух местах) не повторяем
   const seen = new Set();
   return ways.filter(w => { const k = JSON.stringify(w); if (seen.has(k)) return false; seen.add(k); return true; })

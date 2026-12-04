@@ -1,6 +1,6 @@
 // Разбор таблиц Hypixel SkyBlock Wiki (src/wiki.js): дроп мобов, которых нет в NEU, лут сундуков Catacombs, где живут мобы.
 // Только факты (имена, шансы, этажи, места). Чистые функции.
-import { chanceOf } from './neu.js';
+import { chanceOf, BOSS_FLOOR } from './neu.js';
 
 const RARITY_CODE = { c: 'COMMON', u: 'UNCOMMON', r: 'RARE', e: 'EPIC', l: 'LEGENDARY', m: 'MYTHIC', common: 'COMMON', uncommon: 'UNCOMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY', mythic: 'MYTHIC' };
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -54,6 +54,9 @@ const TOP_ISLAND = {
 const RN = { I: 1, V: 5, X: 10, L: 50 };
 const toNum = t => (/^\d+$/.test(t) ? +t : [...String(t).toUpperCase()].reduce((a, ch, i, arr) => a + ((RN[ch] || 0) < (RN[arr[i + 1]] || 0) ? -(RN[ch] || 0) : (RN[ch] || 0)), 0));
 /** Поле «level» карточки места → требования (узлы графа) */
+/** «Bedrock» у вики — «Bedrock Chest», как в игре и у NEU */
+const chestName = c => { const t = clean(c || ''); return !t ? null : /chest$/i.test(t) ? t : `${t} Chest`; };
+
 export function locationReqs(raw) {
   const t = String(raw || ''), out = [];
   for (const m of t.matchAll(/\{\{(?:Skl|Skill)\|([A-Za-z]+)[| ]([0-9IVXL]+)\}\}|\[\[([A-Za-z]+)\]\] [Ll]evel ([0-9IVXL]+)/gi)) {
@@ -151,7 +154,9 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const id = item(d.name);
       if (!id) continue;
       const ch = (d.chance || []).map(x => clean(x));
-      add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [] });
+      // босс этажа Catacombs: его «дроп» — лут сундука награды
+      if (BOSS_FLOOR[mob.id]) add({ kind: 'dungeon_chest', output: id, count: 1, by: mob.id, where: `floor:F${BOSS_FLOOR[mob.id]}`, chest: null, coins: null, chance: chanceOf(ch[0]), chanceText: ch[0] || null });
+      else add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [] });
     }
   }
   // лут сундуков Catacombs: одна запись на вещь и этаж (лучший сундук)
@@ -163,7 +168,7 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const floor = `${j.master_mode && j.master_mode !== 'false' ? 'M' : 'F'}${num(j.floor)}`;
     const chance = chanceOf((clean(j.average_chance_no_bonuses).match(/[\d.]+%/) || [])[0]);
     const k = `${id}|${floor}`, old = loot.get(k);
-    const s = { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, chest: j.chest, coins: num(j.cost), chance };
+    const s = { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, chest: chestName(j.chest), coins: num(j.cost), chance };
     if (!old || (chance || 0) > (old.chance || 0)) loot.set(k, s);
   }
   for (const s of loot.values()) add(s);

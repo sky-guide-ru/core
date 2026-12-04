@@ -15,6 +15,8 @@ function idx(cat) {
   const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
   for (const s of Object.values(cat.sources || {})) {
     if (s.kind === 'drop' && s.by) push(dropsBy, s.by, s);
+    // лут сундука этажа — на странице босса; Master Mode той же вещи не повторяем (шанс — обычного этажа)
+    else if (s.kind === 'dungeon_chest' && s.by) push(dropsBy, s.by, s);
     else if (s.kind === 'npc_shop' && s.by) push(shopBy, s.by, s);
     else if (s.kind === 'trade' && s.by) push(tradeBy, s.by, s);
   }
@@ -54,13 +56,16 @@ export function mobPage(id, cat) {
   const base = sm?.group || strip(n.name).replace(ROMAN, '');
   const variants = I.mobs.filter(m => { const nm = strip(m.name || m.title); return nm === base || nm.replace(ROMAN, '') === base || (sm && summonFor(m.id.slice(4))?.group === sm.group); })
     .map(m => ({ id: m.id.slice(4), name: strip(m.name || m.title), level: m.level ?? null })).sort((a, b) => (a.level || 0) - (b.level || 0));
-  const drops = (I.dropsBy.get(id) || []).map(s => {
+  // лут сундука обычного этажа — раньше Master Mode: одна вещь сундука — одна строка с шансом обычного этажа
+  const list = (I.dropsBy.get(id) || []).map(s => ({ s, mm: s.kind === 'dungeon_chest' && /^floor:M/.test(s.where) })).sort((a, b) => a.mm - b.mm);
+  const drops = list.map(({ s }) => {
     const p = parseChance(s, cat);
-    return { item: itemRef(cat, s.output, s.count), chance: p.chance, per: p.per || null, perName: p.perName || null, text: p.chance == null && !p.per ? (s.chanceText || null) : null, group: dropGroup(p.chance, p.per) };
+    return { item: itemRef(cat, s.output, s.count), chance: p.chance, per: p.per || null, perName: p.perName || null, text: p.chance == null && !p.per ? (s.chanceText || null) : null, group: dropGroup(p.chance, p.per), _k: s.kind === 'dungeon_chest' ? s.output : null };
   });
   // одна вещь — одна строка (у NEU бывают повторы с разными #n)
   const seen = new Set();
-  const uniq = drops.filter(d => { const k = d.item.id + '|' + d.chance + '|' + d.per; if (seen.has(k)) return false; seen.add(k); return true; })
+  const uniq = drops.filter(d => { const k = d._k || d.item.id + '|' + d.chance + '|' + d.per; if (seen.has(k)) return false; seen.add(k); return true; })
+    .map(({ _k, ...d }) => d)
     .sort((a, b) => (b.chance ?? -1) - (a.chance ?? -1) || rank(b.item.rarity) - rank(a.item.rarity));
   const steps = [];
   if (ap) steps.push({ kind: 'appears', from: ap.from.map(f => ({ id: f, name: strip(nodeOf(cat, `mob:${f}`)?.name || f) })), oneIn: ap.oneIn, place: ap.place || null });
