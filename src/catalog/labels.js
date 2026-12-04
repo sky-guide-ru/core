@@ -3,6 +3,7 @@
 // Слои по порядку (каждый следующий перекрывает предыдущий): auto (данные Hypixel/NEU) → rule (правила ниже) → manual (data/labels-manual.json).
 // У каждого ярлыка есть prov (откуда он) и у вещи conf 0..1; conf < 0.6 и пустые ярлыки у снаряжения идут в отчёт «разметить вручную».
 import fs from 'node:fs';
+import { solveStages, STAGES as PATH_STAGES } from './stage.js';
 
 const MANUAL = JSON.parse(fs.readFileSync(new URL('./data/labels-manual.json', import.meta.url), 'utf8'));
 
@@ -115,7 +116,7 @@ export function rolesFromStats(st = {}) {
  * @param {Record<string, object>} nodes
  * @param {object} [manual] переопределения по id (по умолчанию data/labels-manual.json)
  */
-export function applyLabels(cards, edges, nodes, manual = MANUAL) {
+export function applyLabels(cards, edges, nodes, manual = MANUAL, sources = null) {
   const out = new Map(), into = new Map();
   for (const e of edges) {
     if (!out.has(e.from)) out.set(e.from, []);
@@ -262,7 +263,8 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     else if (srcStage) { stage = srcStage; prov = 'source'; conf = 0.6; }
     else if ((GEAR.has(c.kind) || RARITY_KINDS.has(c.kind)) && RARITY_STAGE[c.rarity]) {
       // последняя подсказка — редкость: у питомцев и аксессуаров она неплохо совпадает с этапом, у остального — грубо
-      stage = RARITY_STAGE[c.rarity]; prov = 'rarity'; conf = c.kind === 'pet' || c.kind === 'accessory' || c.rarity === 'COMMON' ? 0.6 : 0.5;
+      // крайний случай: путь добычи неизвестен — вещь уходит в «разметить вручную»
+      stage = RARITY_STAGE[c.rarity]; prov = 'rarity'; conf = 0.35;
     }
 
     // инструмент — ветка того дела, для которого он нужен, а не коллекции, что открыла рецепт (Wooden Shovel и Zombie Pickaxe — не Combat).
@@ -349,6 +351,30 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
     if (!changed) break;
   }
 
+  // --- этап по пути добычи (stage.js): вся цепочка крафта и ингредиентов, дроп с шансом, NPC, события, требования.
+  // Перекрывает каскад выше. Этап Hypixel остаётся проверкой: расхождение на 2 этапа и больше — в «разметить вручную».
+  const NO_STAGE_REASONS = new Set(['legacy', 'admin', 'bingo', 'limited', 'unreleased', 'not_in_api']);
+  if (sources) {
+    const solved = solveStages(cards, sources, nodes, edges);
+    for (const c of cards.values()) {
+      const r = solved.get(c.id), L = c.labels;
+      // вещи нет в обычной игре (legacy, Bingo, разовое событие, ещё не вышла): в пути по этапам её нет
+      const none = r?.none || (!r && NO_STAGE_REASONS.has(c.noSource) ? c.noSource : null);
+      if (none) { L.stage = null; L.prov.stage = 'none'; L.path = { how: 'none', none, why: r?.why || [] }; continue; }
+      if (!r || r.stage == null) continue;
+      const st = PATH_STAGES[r.stage];
+      L.stage = { from: st, to: null };
+      L.prov.stage = r.how === 'fact' ? 'fact' : r.how === 'text' ? 'text' : r.how === 'requires' ? 'requires' : 'path';
+      L.conf = r.how === 'fact' ? (r.check ? 0.5 : 0.9) : r.how === 'text' ? 0.55 : r.how === 'requires' ? 0.6 : 0.8;
+      L.path = { how: r.how, via: r.via, gate: PATH_STAGES[r.gate], hours: Math.round(r.hours * 10) / 10, why: r.why };
+      L.why = (L.why || []).filter(w => w !== 'stage:conflict' && w !== 'stage:check');
+      if (r.check) L.why.push('stage:check');   // факт-оценка: вики не даёт точного порога — проверить вручную
+      const hy = c.gameStage && GAME_STAGE[c.gameStage];
+      if (hy && Math.abs(S(hy) - r.stage) >= 2) { L.why.push('stage:conflict'); L.conf = Math.min(L.conf, 0.5); }
+      if (!L.why.length) delete L.why;
+    }
+  }
+
   // --- этап «до»: вещь своя, пока не пришло её улучшение. И правило: улучшение не раньше исходной вещи.
   for (let pass = 0; pass < 4; pass++) {
     let changed = false;
@@ -359,7 +385,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL) {
         const t = cards.get(to.slice(5))?.labels;
         if (!t) continue;
         if (!t.stage) { t.stage = { from: L.stage.from, to: null }; t.prov.stage = 'upgrade'; t.conf = Math.max(t.conf, 0.5); changed = true; }
-        else if (S(t.stage.from) < S(L.stage.from) && t.prov.stage !== 'hypixel') { t.stage.from = L.stage.from; changed = true; }
+        else if (S(t.stage.from) < S(L.stage.from) && !['hypixel', 'path', 'fact', 'text'].includes(t.prov.stage)) { t.stage.from = L.stage.from; changed = true; }
       }
     }
     if (!changed) break;
@@ -415,12 +441,14 @@ export function labelsReport(cards, manualApplied = 0) {
   }
   for (const k of ['branch', 'stage', 'role']) fields[k].prov = count(all.filter(has[k]), c => c.labels.prov[k]);
   // Разметить вручную: снаряжение, где правила не справились, — сначала то, у чего вообще нет этапа
-  const todo = gear.filter(c => c.labels.conf < 0.6)
+  // вещи вне обычной игры (legacy, Bingo, ещё не вышли) размечать незачем
+  const todo = gear.filter(c => c.labels.conf < 0.6 && c.labels.prov.stage !== 'none')
     .sort((a, b) => (!!a.labels.stage - !!b.labels.stage) || a.kind.localeCompare(b.kind) || String(a.name).localeCompare(String(b.name)));
   return {
     total: all.length, gear: gear.length,
     fields,
     stage: count(all.filter(has.stage), c => c.labels.stage.from),
+    noStage: count(all.filter(c => c.labels.prov.stage === 'none'), c => c.labels.path?.none),
     branch: count(all, c => c.labels.branch),
     role: count(all, c => c.labels.role),
     byKind: Object.fromEntries(Object.entries(count(all, c => c.kind)).map(([k, n]) => {
@@ -433,7 +461,7 @@ export function labelsReport(cards, manualApplied = 0) {
       todo: todo.length,
       byKind: count(todo, c => c.kind),
       missing: { stage: gear.filter(c => !c.labels.stage).length, branch: gear.filter(c => !c.labels.branch.length).length, role: gear.filter(c => c.kind !== 'pet' && c.kind !== 'accessory' && !c.labels.role.length).length },
-      sample: todo.slice(0, 200).map(c => ({ id: c.id, name: String(c.name || c.id).replace(/§./g, '').replace(/%%\w+%%/g, ''), kind: c.kind, lack: [...['stage', 'branch', 'role'].filter(k => !has[k](c)), ...(c.labels.prov.stage === 'rarity' ? ['stage?'] : []), ...(c.labels.why?.includes('stage:conflict') ? ['conflict'] : [])] })),
+      sample: todo.slice(0, 200).map(c => ({ id: c.id, name: String(c.name || c.id).replace(/§./g, '').replace(/%%\w+%%/g, ''), kind: c.kind, lack: [...['stage', 'branch', 'role'].filter(k => !has[k](c)), ...(c.labels.prov.stage === 'rarity' || c.labels.why?.includes('stage:check') ? ['stage?'] : []), ...(c.labels.why?.includes('stage:conflict') ? ['conflict'] : [])] })),
     },
   };
 }
