@@ -149,11 +149,13 @@ export function farmingFortuneFor(member) {
  */
 export function cropProfits(fortune, bps, member = null) {
   const opts = { bps: bps ?? moneyState.settings.bps ?? 19.5 };
-  const ctx = marketCtx();
+  let ctx = marketCtx();
   if (!member || typeof member !== 'object') {
     const ff = fortune ?? moneyState.settings.farmingFortune ?? 1500;
     return mk.cropProfits(ctx, ff, opts);
   }
+  // Ironman, Stranded, Bingo: культуры продаются только NPC — доход по ценам NPC, как в «Методах»
+  if (member.mode?.market === false) ctx = mk.npcOnlyCtx(ctx);
   const was = farmingFortuneFor(member) ?? moneyState.settings.farmingFortune ?? 1500;
   const f = mk.cropFortunes(member, mk.CROP_DATA.map(c => c.id), { general: fortune });
   const per = Object.fromEntries(Object.entries(f.crops).map(([id, x]) => [id, x.total]));

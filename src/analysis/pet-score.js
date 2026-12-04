@@ -136,7 +136,7 @@ export const TAMING_PETS = [
  * Кап Taming: какие питомцы из списка George ещё не сданы, какая редкость нужна и сколько стоит самый
  * дешёвый подходящий. Если такой питомец уже есть в меню питомцев — отмечаем (можно сдать своего).
  */
-export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pets = [], price = () => 0 } = {}) {
+export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pets = [], price = () => 0, npcOnly = false } = {}) {
   const left = Math.max(0, TAMING_MAX_CAP - tamingCap);
   const done = new Set(sacrificed.map(t => String(t).toUpperCase()));
   const candidates = [];
@@ -162,7 +162,9 @@ export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pe
     intro: left
       ? tx`George в Pet Care (Hub) поднимает кап Taming на 1 за каждого питомца из своего списка, всего 10, порядок любой. Осталось ${left} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`
       : `Кап Taming максимальный: George получил всех 10 питомцев.`,
-    note: 'Подходит питомец указанной редкости или выше. Своего рабочего питомца не отдавай: дешевле купить отдельного на аукционе.',
+    // Ironman, Stranded, Bingo: аукциона нет — тот же совет, что в плане (advisor economy.js)
+    note: npcOnly ? 'Подходит питомец указанной редкости или выше. Своего рабочего питомца не отдавай: добудь или скрафти отдельного.'
+      : 'Подходит питомец указанной редкости или выше. Своего рабочего питомца не отдавай: дешевле купить отдельного на аукционе.',
   };
   return {
     text,
@@ -192,7 +194,7 @@ export function petScoreSummary(member, opts = {}) {
   const taming = tamingCapPlan({
     tamingCap: member?.tamingCap || TAMING_BASE_CAP,
     sacrificed: member?.tamingSacrificedTypes || [],
-    pets, price: opts.price || (() => 0),
+    pets, price: opts.price || (() => 0), npcOnly: !!opts.npcOnly,
   });
   return {
     score, rarityPoints, maxedPoints, uniqueTypes: types.size, apiScore,

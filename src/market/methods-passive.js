@@ -211,7 +211,7 @@ export const PASSIVE_METHODS = [
     drops: ['HEAVY_PEARL'],
   },
   {
-    id: 'stonks', title: 'Stock of Stonks (мэр Diaz)', tag: 'Ивенты', mode: 'daily',
+    id: 'stonks', marketOnly: true, title: 'Stock of Stonks (мэр Diaz)', tag: 'Ивенты', mode: 'daily',
     desc: 'Пока мэр Diaz, Richard в Trade Center проводит аукцион Stonks: ставка от 2 млн, каждый участник получает хотя бы один Stock of Stonks, больше ставка — больше акций. Их продают на Bazaar или меняют у Liz на Freshly-minted Coins, Golden Fragment и Avaricious Chalice.',
     req: (m, o) => {
       const on = perksOf(o).includes('Stock Exchange') || /diaz/i.test(o?.mayor || '');

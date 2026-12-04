@@ -77,6 +77,12 @@ export function rawValue(ctx, id, { sellMode = 'instant', unitsPerHour = 0 } = {
   if (npc) options.push({ unit: npc, market: 'NPC', sellAs: id });
   const forms = compressionForms(ctx.items)[id] || [];
   for (const [fid, ratio] of [[id, 1], ...forms]) {
+    // профиль без рынка (npcOnlyCtx: Ironman, Stranded, Bingo) — только продажа NPC, в том числе сжатым
+    if (ctx.npcOnly) {
+      const fnpc = fid !== id && ctx.npc?.get(fid);
+      if (fnpc) options.push({ unit: fnpc / ratio, market: 'NPC', sellAs: fid, ratio });
+      continue;
+    }
     const s = ctx.bazaar.has(fid) ? sellValue({ ...ctx, tax }, fid, sellMode) : null;
     if (!s?.net) continue;
     // если за час нужно продать больше половины часового оборота — рынок не потянет, такой вариант понижаем

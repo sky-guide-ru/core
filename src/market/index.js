@@ -6,7 +6,7 @@ export { pushHourly, trend, trendLabel } from './history.js';
 export { bazaarFlips, flipSet, BAZAAR_ORDERS, npcFlips, craftFlips, forgeFlips, binSnipes, buyPrice, sellValue, planForge, BAZAAR_SHARE, DEMAND_SHARE, SUSPICIOUS_PCT } from './flips.js';
 export { CROP_DATA, compressionForms, rawValue, cropProfits } from './crops.js';
 export { cropFortunes, cropNextSteps, generalFarmingFortune, generalNote, mk3Fortune, TOP_TOOL, CROP_UPG_MAX } from './crop-fortune.js';
-export { METHODS, moneyMethods, moneyMethodsSteps, moneyPlan, methodLoadout, estimateFarmingFortune, hasAny, ownedIds } from './methods.js';
+export { METHODS, moneyMethods, moneyMethodsSteps, moneyPlan, methodLoadout, estimateFarmingFortune, hasAny, ownedIds, npcOnlyCtx } from './methods.js';
 export { makeSession, personalRate } from './calibration.js';
 export { topMovers } from './movers.js';
 export { categoryOf } from './categories.js';

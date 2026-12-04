@@ -213,7 +213,8 @@ function shortObtain(id, ctx) {
   if (trade) return tx`Обмен у NPC${trade.npc ? ` ${place(trade.npc)}` : ''}`;
   const kat = idx.kat.get(id)?.[0];
   if (kat) return tx`Улучшение питомца у Kat из ${nm(kat.input)}`;
-  if (ctx.price?.(id) > 0) return 'Покупается на Bazaar или аукционе';
+  // профиль без рынка (Ironman, Stranded, Bingo) на Bazaar и аукционе не покупает — подсказки нет
+  if (!ctx.noMarket && ctx.price?.(id) > 0) return 'Покупается на Bazaar или аукционе';
   return '';
 }
 
@@ -310,7 +311,7 @@ const EMPTY = c => c == null || c === '' || c === '—' || (typeof c === 'object
 export function enrichGuide(guide, deps = {}) {
   if (!guide || guide.status === 'error') return guide;
   const items = deps.items || new Map();
-  const ctx = { items, constants: deps.constants, price: deps.price, idx: indexNeu(items), scByName: scIndex(items) };
+  const ctx = { items, constants: deps.constants, price: deps.price, noMarket: !!deps.noMarket, idx: indexNeu(items), scByName: scIndex(items) };
   const lex = lexicon(items.size ? items : EMPTY_ITEMS, deps.constants);
 
   // 1) пустые «Откуда» в таблицах
@@ -400,7 +401,7 @@ export function lexiconPhrases(items, constants) {
 /** Данные подсказок для списка ref ('i:ID', 't:key', 'n:ID', 'm:ID', 'c:Имя'). Неизвестные пропускаются. */
 export function refsData(refs, deps = {}) {
   const items = deps.items || EMPTY_ITEMS;
-  const ctx = { items, constants: deps.constants, price: deps.price, idx: indexNeu(items), scByName: scIndex(items) };
+  const ctx = { items, constants: deps.constants, price: deps.price, noMarket: !!deps.noMarket, idx: indexNeu(items), scByName: scIndex(items) };
   const out = {};
   for (const ref of refs) {
     if (typeof ref !== 'string' || !/^[itnmc]:./.test(ref)) continue;

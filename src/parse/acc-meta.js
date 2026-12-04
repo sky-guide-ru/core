@@ -5,6 +5,7 @@ import { prices, buyPriceOf, priceOf } from '../prices.js';
 import { indexNeu, reqRu } from '../analysis/obtain.js';
 import { checkCrafttext, collectionsFromNeu } from '../market/requirements.js';
 import { darkAuctionOf } from '../analysis/dark-auction.js';
+import { npcCoinPrice } from '../lib/npc-shop.js';
 
 const ORDER = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 export const up1 = r => ORDER[Math.min(ORDER.indexOf(r) + 1, 5)] || r;
@@ -29,14 +30,18 @@ export function statOf(item) {
   return 'util';
 }
 
-// Как получить: у NPC за монеты, крафт, выбить с моба, Dark Auction, иначе — купить (Bazaar или аукцион)
-export function howOf(id) {
+// Как получить: у NPC за монеты, крафт, выбить с моба, Dark Auction, иначе — купить (Bazaar или аукцион).
+// mode — режим профиля (lib/profile-mode.js): без рынка (Ironman, Stranded, Bingo) вместо Bazaar и аукциона — «другое»
+// (события, сундуки, обмен), Dark Auction — только если он открыт (у Ironman есть, у Stranded и Bingo нет)
+export function howOf(id, mode) {
   const idx = indexNeu(neu.items);
-  if (darkAuctionOf(id)) return 'da';
+  const market = mode?.market !== false;
+  if (darkAuctionOf(id) && (mode?.darkAuction ?? market)) return 'da';
   if ((idx.npc.get(id) || []).some(o => o.cost.every(c => c.id === 'SKYBLOCK_COIN'))) return 'npc';
   if (idx.craft.has(id) || idx.forge.has(id)) return 'craft';
   if (idx.drops.has(id)) return 'drop';
   if (idx.npc.has(id) || idx.trade.has(id)) return 'npc';
+  if (!market) return 'other';
   if (prices.bazaar.has(id)) return 'bazaar';
   return 'ah';
 }
@@ -69,10 +74,12 @@ export function tierOf(id, up, coveredBy) {
  * Шаги «что сделать дальше»: купить недостающий, поднять tier, Recombobulator, Accessory Enrichment.
  * cost — монеты (null, если цены нет), gain — +MP; у Enrichment gain 0 и tuning 1.
  */
-export function accSteps({ list, missing, mpBy }) {
+export function accSteps({ list, missing, mpBy, noMarket = false }) {
   const steps = [];
-  const recombPrice = buyPriceOf('RECOMBOBULATOR_3000') || priceOf('RECOMBOBULATOR_3000') || null;
-  const enrichPrice = buyPriceOf(ENRICH_ID) || priceOf(ENRICH_ID) || null;
+  // Без рынка (Ironman, Stranded, Bingo) Recombobulator, Enrichment и старшие версии не купить: цена только у NPC за монеты
+  const buy = noMarket ? id => npcCoinPrice(neu.items, id) || null : id => buyPriceOf(id) || priceOf(id) || null;
+  const recombPrice = buy('RECOMBOBULATOR_3000');
+  const enrichPrice = buy(ENRICH_ID);
   // недостающие: по одному на семейство — самый дешёвый за 1 MP
   const fam = new Map();
   for (const r of missing) {
@@ -87,7 +94,7 @@ export function accSteps({ list, missing, mpBy }) {
     if (a.next) {
       const nr = a.recomb ? up1(a.next.rarity) : a.next.rarity;
       const gain = (mpBy[nr] || 0) - a.mp;
-      const full = buyPriceOf(a.next.id) || 0;
+      const full = (noMarket ? npcCoinPrice(neu.items, a.next.id) : buyPriceOf(a.next.id)) || 0;
       // младшую из Museum или Soulbound не продать — без вычета
       const cost = full ? Math.max(full - (a.sellable === false ? 0 : a.value || 0), full * 0.1) : null;
       if (gain > 0) steps.push({ kind: 'tier', id: a.id, name: a.next.name, target: a.next.id, from: a.name, rarity: nr, cost, gain });

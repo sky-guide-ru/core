@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { islandRu, nearestWarp } from '../analysis/obtain.js';
 import { ESSENCE_INFO, PERK_RU, PERK_NAME_RU, ESSENCE_ORDER } from './essence-info.js';
 import { tx } from '../../i18n/msg.js';
+import { profileMode } from '../lib/profile-mode.js';
 
 const local = f => { try { return JSON.parse(readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8')); } catch { return null; } };
 let LOCAL_SACKS, LOCAL_SHOPS;
@@ -204,11 +205,13 @@ export function analyzeEssence(member, o = {}) {
   const perksOwned = member?.perks || {};
   const shops = shopsConst(o.constants) || {};
   const costs = o.constants?.essencecosts || {};
+  // Ironman, Stranded, Bingo: эссенции на Bazaar не купить — без цены и без строки «Bazaar — покупка…» в «где взять»
+  const noMarket = profileMode(member?.gameMode).market === false;
   const types = [];
   const known = new Set([...ESSENCE_ORDER, ...Object.keys(shops).map(k => k.replace(/^ESSENCE_/, '')), ...Object.keys(have)]);
   for (const type of [...ESSENCE_ORDER.filter(t => known.has(t)), ...[...known].filter(t => !ESSENCE_ORDER.includes(t))]) {
     const amount = have[type] || 0;
-    const price = essencePrice(o, type);
+    const price = noMarket ? null : essencePrice(o, type);
     const info = ESSENCE_INFO[type] || { ru: type, what: '', get: [], use: [], shop: null };
     const perks = Object.entries(shops[tx`ESSENCE_${type}`] || {}).map(([key, p]) => {
       const c = p.costs || [];
@@ -259,7 +262,7 @@ export function analyzeEssence(member, o = {}) {
       perks, perkLeft, perkDone: perks.filter(p => p.level >= p.max).length, buyable,
       itemsUsing: Object.values(costs).filter(c => String(c.type).toUpperCase() === type).length,
       stars: stars.slice(0, 20), starsCount: stars.length,
-      info: { what: info.what, get: info.get, use: info.use, shop: info.shop, shopPlace: shopPlace(info.npc, o) },
+      info: { what: info.what, get: noMarket ? info.get.filter(g => !/^Bazaar\b/.test(g)) : info.get, use: info.use, shop: info.shop, shopPlace: shopPlace(info.npc, o) },
     });
   }
   const total = types.reduce((s, t) => s + t.value, 0);

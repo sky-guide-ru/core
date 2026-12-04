@@ -372,7 +372,7 @@ export function build(m, ctx) {
 
   // --- George ---
   if (cap < TAMING_MAX_CAP) {
-    const plan = tamingCapPlan({ tamingCap: cap, sacrificed: m.tamingSacrificedTypes || [], pets, price: market ? ctx.price : () => 0 });
+    const plan = tamingCapPlan({ tamingCap: cap, sacrificed: m.tamingSacrificedTypes || [], pets, price: market ? ctx.price : () => 0, npcOnly: !market });
     sections.push({
       kind: 'checklist', title: tx`Кап Taming ${cap} → ${TAMING_MAX_CAP}: питомцы для George`,
       note: tx`${plan.text.intro} ${plan.text.note}`,

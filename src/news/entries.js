@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-ironman-npc', date: '2026-12-04', kind: 'fix',
+    title: 'Ironman: без советов про AH',
+    items: [
+      'В [Заработке](money) и «Миньонах» у Ironman, Stranded и Bingo доход по ценам NPC, без Bazaar и аукциона.',
+      'В «Аксессуарах» и карточке предмета вместо аукциона — NPC, крафт и добыча.',
+      'Dark Auction в «Как получить» виден и Ironman: туда пускают, закрыт он только для Stranded и Bingo.',
+    ],
+  },
+  {
     id: '2026-12-04-wiki-mf', date: '2026-12-04', kind: 'new',
     title: 'Свой Magic Find в дропе вики',
     items: [
