@@ -34,6 +34,14 @@ export const AFTER = {
     ],
     related: ['crimson', 'slayer-blaze', 'dungeons'],
   },
+  combat: {
+    goals: [
+      'Combat 60 даёт +210% к урону оружием: дальше урон растёт только от снаряжения и статов.',
+      'Собери Endgame-оружие своей роли: Dark Claymore, Terminator или Hyperion.',
+      'Подними броню Kuudra до Infernal и добей звёзды за Essence.',
+    ],
+    related: ['dungeons', 'slayer-zombie', 'kuudra'],
+  },
   bestiary: {
     goals: [
       'Добивай до максимума семейства, которых фармишь: +3 Magic Find за уровень повышает шанс редкого дропа.',

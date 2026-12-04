@@ -224,3 +224,17 @@ export function dropUsesBy(cat, ids) {
   }
   return out;
 }
+
+export const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
+/**
+ * Цепочки вещей карточками: tips[{ name, path: [[id, имя]], ord?, hint?, chip? }]. Подпись ступени — этап из справочника
+ * (или «старт / дальше / лучшее» при ord), ✓ — вещь есть у игрока. Нажатие на ступень открывает вещь в вики.
+ */
+export function chainsView(ctx, tips, note) {
+  const cat = ctx?.catalog;
+  const items = tips.map((t, i) => ({
+    key: `g${i}`, name: t.name, hint: t.hint, ...(t.chip ? { chip: t.chip } : {}), ...(t.text ? { text: t.text } : {}),
+    path: t.path.map(([id, name], n) => ({ id, name, tag: (!t.ord && STAGE_RU[stageOf(cat, id)]) || (n === 0 ? tx`старт` : n === t.path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!ctx?.m?.guest && ctx?.has?.(id)) || undefined })),
+  }));
+  return { type: 'tiles', size: 'sm', items, note };
+}

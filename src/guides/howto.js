@@ -14,6 +14,13 @@ const SLAYER = [
 ];
 
 export const HOWTO = {
+  combat: [
+    step('Выбери роль', 'Ближний бой проще всего для старта. Лук и магия раскрываются позже, когда появляются Juju Shortbow или Spirit Sceptre.', ['ASPECT_OF_THE_END']),
+    step('Возьми оружие своего этапа', 'Удар считается от Damage оружия, поэтому новый меч даёт больше, чем любые статы. Цепочки — в блоке «Оружие по ролям».', ['ASPECT_OF_THE_DRAGON']),
+    step('Добери Crit Chance до 100%', 'Без крита Crit Damage не работает. Crit Chance дают Reforge, Accessory Power, броня и питомец.'),
+    step('Держи Strength и Crit Damage примерно равными', 'Они перемножаются: удар растёт быстрее, когда оба стата близки. Перекос показан в блоке «Статы: что они дают».'),
+    step('Не забывай про живучесть', 'Health и Defense дают EHP. Если босс убивает за пару ударов, урон уже не важен: сначала броня.'),
+  ],
   dragons: [
     step('Доберись до Dragon\'s Nest', 'Нужен Combat 12. С острова The End иди вниз по тропе к воротам гнезда или телепортируйся: /warp drag ведёт прямо в гнездо.', ['DRAGON_NEST_TRAVEL_SCROLL']),
     step('Фарми Zealot ради Summoning Eye', 'Примерно один Zealot из 420 вызывает Special Zealot: убей его, и Summoning Eye твой.', ['SUMMONING_EYE']),
@@ -204,7 +211,7 @@ HOWTO.diana = [
 
 /** Секция «Как это делать — пошагово» для гайда (или null). */
 // Гайды, переделанные по «Шаблону гайда v1» (docs/guide-template.md): шаги карточками в ряд
-const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy', 'slayer-zombie', 'slayer-spider', 'slayer-wolf', 'slayer-enderman', 'slayer-blaze', 'slayer-vampire']);
+const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy', 'combat', 'slayer-zombie', 'slayer-spider', 'slayer-wolf', 'slayer-enderman', 'slayer-blaze', 'slayer-vampire']);
 export function howtoSection(id) {
   const items = HOWTO[id];
   if (!items) return null;

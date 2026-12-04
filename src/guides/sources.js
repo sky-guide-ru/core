@@ -17,6 +17,7 @@ const EXTRA_DATA = { trophy: ['skyhanni'] };
 // Страницы fandom-вики по гайду, кроме тех, за правками которых следит wiki/watch.js (GUIDE_PAGES).
 // Каждая страница проверена поиском: она существует на hypixel-skyblock.fandom.com.
 const WIKI_EXTRA = {
+  combat: ['Combat', 'Damage Calculation', 'Stats'],
   dungeons: ['Catacombs', 'Dungeons'],
   'slayer-zombie': ['Slayer', 'Revenant Horror'],
   'slayer-spider': ['Slayer', 'Tarantula Broodfather'],

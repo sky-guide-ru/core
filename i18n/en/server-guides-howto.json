@@ -282,5 +282,15 @@
  "Composter делает Compost из органики и топлива. Им платят за новые участки: каждый даёт +3 Farming Fortune.": "The Composter makes Compost from organic matter and fuel. It pays for new plots: each gives +3 Farming Fortune.",
  "Pests появляются на участках при фарме с Garden 5 и режут Farming Fortune. Засасывай их пылесосом, дроп продаётся.": "Pests appear on plots while you farm from Garden 5 and cut your Farming Fortune. Suck them in with a vacuum, the drops sell.",
  "Заведи Greenhouse": "Start a Greenhouse",
- "С Garden 7 выполни просьбу Carpenter и получи Greenhouse Blueprint. Мутации растут, даже когда тебя нет в игре.": "From Garden 7 complete Carpenter's request and get the Greenhouse Blueprint. Mutations grow even when you are not in the game."
+ "С Garden 7 выполни просьбу Carpenter и получи Greenhouse Blueprint. Мутации растут, даже когда тебя нет в игре.": "From Garden 7 complete Carpenter's request and get the Greenhouse Blueprint. Mutations grow even when you are not in the game.",
+ "Выбери роль": "Pick a role",
+ "Ближний бой проще всего для старта. Лук и магия раскрываются позже, когда появляются Juju Shortbow или Spirit Sceptre.": "Melee is the easiest start. Bow and magic open up later, once you get a Juju Shortbow or Spirit Sceptre.",
+ "Возьми оружие своего этапа": "Get the weapon of your stage",
+ "Удар считается от Damage оружия, поэтому новый меч даёт больше, чем любые статы. Цепочки — в блоке «Оружие по ролям».": "The hit is calculated from weapon Damage, so a new sword gives more than any stats. Chains are in the \"Weapons by role\" block.",
+ "Добери Crit Chance до 100%": "Get Crit Chance to 100%",
+ "Без крита Crit Damage не работает. Crit Chance дают чары Critical, Reforge, аксессуары и питомец.": "Without a crit, Crit Damage does nothing. Crit Chance comes from Reforges, Accessory Power, armor and the pet.",
+ "Держи Strength и Crit Damage примерно равными": "Keep Strength and Crit Damage roughly equal",
+ "Они перемножаются: удар растёт быстрее, когда оба стата близки. Перекос показан в блоке «Статы: что они дают».": "They multiply each other: the hit grows faster when both stats are close. The \"Stats: what they do\" block shows the imbalance.",
+ "Не забывай про живучесть": "Don't forget survivability",
+ "Health и Defense дают EHP. Если босс убивает за пару ударов, урон уже не важен: сначала броня.": "Health and Defense make EHP. If a boss kills you in a couple of hits, damage no longer matters: armor first."
 }
