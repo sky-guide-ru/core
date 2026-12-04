@@ -144,7 +144,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const names = nameIndex(cards.values());
 
   // 2. Источники
-  const { sources: neuSrc, mobs, npcs } = neuSources(neuItems);
+  let { sources: neuSrc, mobs, npcs } = neuSources(neuItems);
   const sh = skyhanniData(skyhanni, resolve, mobs);
   // Вики: дроп мобов, которых нет в NEU (или вещей, которых у моба в NEU нет), и лут сундуков Catacombs
   const wk = wikiSources({ ...(wiki.data || wiki), events: { diana: skyhanni.constants?.DianaDrops?.diana_drops || [] }, specialCrops: specialCrops(skyhanni.constants?.ArmorDrops) }, cards, mobs, sh.pois);
@@ -152,15 +152,10 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const neuDrop = new Set(neuSrc.filter(s => s.kind === 'drop' || (s.kind === 'dungeon_chest' && s.by)).map(s => `${resolve(s.output) || s.output}|${s.by}`));
   // рецепт вики — только если у NEU рецепта этой вещи нет
   const neuCraft = new Set(neuSrc.filter(s => s.kind === 'craft').map(s => resolve(s.output) || s.output));
-  // лут сундуков Catacombs: NEU (у него есть босс и цена сундука) главнее; сундук, который NEU не назвал, берём у вики
-  const neuChest = new Map(neuSrc.filter(s => s.kind === 'dungeon_chest').map(s => [`${resolve(s.output) || s.output}|${s.where}`, s]));
-  const chestDup = s => {
-    const n = s.kind === 'dungeon_chest' && neuChest.get(`${resolve(s.output) || s.output}|${s.where}`);
-    if (!n) return false;
-    if (n.chestGuess && s.chest) { n.chest = s.chest; delete n.chestGuess; }
-    return true;
-  };
-  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : !chestDup(s));
+  // лут сундуков Catacombs: вики главнее (все сундуки этажа и шанс на ран), NEU — только чего у вики нет (питомцы, книги с другим именем)
+  const wikiChest = new Set(wk.sources.filter(s => s.kind === 'dungeon_chest').map(s => `${s.output}|${s.where}`));
+  neuSrc = neuSrc.filter(s => !(s.kind === 'dungeon_chest' && wikiChest.has(`${resolve(s.output) || s.output}|${s.where}`)));
+  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
   const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();
   // Рыбалка SkyHanni — список трекера прибыли, а не улова: сжатые ENCHANTED_* поймать нельзя,
@@ -265,7 +260,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // требования входа на острова (из карточек мест вики); требования зон — в источниках «found»
   for (const r of wk.islandReqs) if (!r.zone && !edges.some(e => e.from === r.node && e.to === `island:${r.island}`)) E(r.node, `island:${r.island}`, 'requires');
   // мобы этажей Catacombs (из вики): этаж → моб, чтобы этап и ветка дропа шли от этажа
-  for (const m of mobs.values()) if (m.floor) E(`floor:${m.floor}`, `mob:${m.id}`, 'spawns');
+  for (const m of mobs.values()) for (const f of m.floors || (m.floor ? [m.floor] : [])) E(`floor:${f}`, `mob:${m.id}`, 'spawns');
 
   // 5. Узлы, на которые есть ссылки, но нет своих данных (репутация, Trophy Fishing…) — создаём заглушки
   const stubs = new Set();

@@ -363,6 +363,7 @@ test('босс этажа Catacombs: «дроп» NEU — сундук нагр�
   const n = { items: new Map([
     neuItem('NECRON_HANDLE', "Necron's Handle", { rarity: 'LEGENDARY' }),
     neuItem('WITHER_CATALYST', 'Wither Catalyst', { rarity: 'RARE' }),
+    neuItem('BONZO_FRAGMENT', 'Bonzo Fragment', { rarity: 'RARE' }), neuItem('ULTIMATE_FATAL_TEMPO;1', 'Fatal Tempo I', { rarity: 'COMMON' }), neuItem('ENCHANTED_BOOK', 'Enchanted Book', { rarity: 'COMMON' }),
     neuItem('NECRON_BOSS', 'Necron', { recipes: [
       { type: 'drops', name: '§cNecron', panorama: 'dungeon', drops: [{ id: 'NECRON_HANDLE', chance: '0.1%', extra: extra('100,000,000') }, { id: 'WITHER_CATALYST', chance: '5.27%', extra: extra('2,000,000') }] },
       { type: 'drops', name: '§cNecron (Master Mode)', panorama: 'dungeon', drops: [{ id: 'NECRON_HANDLE', chance: '0.13%', extra: extra('100,000,000') }] },
@@ -371,8 +372,15 @@ test('босс этажа Catacombs: «дроп» NEU — сундук нагр�
   // вики называет сундук («Bedrock») и тоже пишет лут как дроп Necron — повторов быть не должно
   const wiki = {
     mob_drops: [{ json: JSON.stringify({ source: 'Necron', drops: [{ name: "Necron's Handle", chance: ['0.1%'] }] }) }],
-    catacombs_loot: [{ entry: 'Wither Catalyst', json: JSON.stringify({ floor: '7', chest: 'Obsidian', cost: '2,000,000', average_chance_no_bonuses: '5%' }) }],
+    catacombs_loot: [
+      { entry: 'Wither Catalyst', json: JSON.stringify({ floor: '7', chest: 'Obsidian', cost: '1,000,000', average_chance_no_bonuses: '5%' }) },
+      { entry: 'Wither Catalyst', json: JSON.stringify({ floor: '7', chest: 'Bedrock', cost: '2,000,000', average_chance_no_bonuses: '<span>8%</span> (1 in 12.5 runs)' }) },
+    ],
+    // мобы Watcher в Blood Room: место только в условии появления, этажи диапазоном
+    mob_stats: [{ mob: 'Bonzo (Watcher)', spawn_condition: '[[The Catacombs - Floor III]]-[[The Catacombs - Floor VII|VII]]' }],
+    pages: { 'Kuudra/Loot': '<tabber>\n|-|Burning=\n{|\n|-\n| {{Item|Enchanted Book|enchant=Fatal Tempo|amount=1}} || {{Chance|0.5%}}\n|}\n</tabber>' },
   };
+  wiki.mob_drops.push({ json: JSON.stringify({ source: 'Bonzo (Watcher)', drops: [{ name: 'Bonzo Fragment', chance: ['25%'] }] }) });
   const c = buildCatalog({ neu: n, wiki: { data: wiki }, now: 1 });
   const src = id => c.items[id].sources.map(s => c.sources[s]);
   const h = src('NECRON_HANDLE');
@@ -384,7 +392,16 @@ test('босс этажа Catacombs: «дроп» NEU — сундук нагр�
   assert.equal(h[0].by, 'NECRON_BOSS');
   const cat = src('WITHER_CATALYST');
   assert.equal(cat.length, 1, 'сундук вики того же этажа не повторяется');
-  assert.equal(cat[0].chest, 'Obsidian Chest', 'сундук, который NEU не назвал, — из вики');
+  assert.equal(cat[0].from, 'wiki', 'вики главнее: у неё все сундуки этажа и шанс на ран');
+  assert.equal(cat[0].chest, 'Bedrock Chest', 'лучший сундук — с большим шансом');
+  assert.equal(cat[0].chance, 0.08);
+  assert.deepEqual(cat[0].chests.map(x => x.chest), ['Bedrock Chest', 'Obsidian Chest']);
+  assert.equal(cat[0].by, 'NECRON_BOSS', 'босс этажа — и у лута вики');
   assert.ok(c.edges.some(e => e.from === 'floor:F7' && e.to === 'item:NECRON_HANDLE' && e.type === 'loot'));
   assert.ok(!c.edges.some(e => e.from === 'mob:NECRON_BOSS' && e.to === 'item:NECRON_HANDLE'), 'не дроп моба');
+  const bz = src('BONZO_FRAGMENT')[0];
+  assert.equal(c.nodes[`mob:${bz.by}`].panorama, 'dungeon', 'моб Watcher — в Catacombs');
+  assert.deepEqual(c.edges.filter(e => e.to === `mob:${bz.by}` && e.type === 'spawns').map(e => e.from), ['floor:F3', 'floor:F4', 'floor:F5', 'floor:F6', 'floor:F7']);
+  assert.deepEqual(src('ULTIMATE_FATAL_TEMPO;1').map(s => s.where), ['kuudra:burning'], 'книга Kuudra — книга чар, а не пустая Enchanted Book');
+  assert.equal(c.items.ENCHANTED_BOOK.sources.length, 0);
 });

@@ -2,11 +2,19 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.4.14
+## 0.4.15
 
 - RU: улучшения вещи для вики с точным приростом (`wiki/upgrades.js`: `wikiUpgrades`, `mergeSet`, `metricFor`, `markSteps`). Метрика по виду вещи: урон удара `(5+Damage)(1+Strength/100)(1+Crit Damage/100)` у оружия, урон и EHP у брони бойца, EHP у танка, урон способностей у мага, Fortune/Speed у инструментов, Magical Power у талисманов. База — типичные статы игрока этапа вещи (`BASE`, пишется в `basis`).
 - RU: шаг — прибавка в %, цена, монет за +1% и пометка: `good` (≤0,5 медианы цены за +1%), `bad` (≥2,5), `small` (<0,3%), `core` (свитки Wither, двигатель и бак бура), `situational`. Reforge — лучший из камней и Blacksmith, звёзды +10% в Dungeons (иначе +2%), Master Star +5%, Gemstone Perfect, чары по таблицам вики (`data/enchant-effects.json`, 114 чар). Все чары и reforges с приростом, у питомца — Pet Items и редкость выше, у миньона — топливо и улучшения (% скорости). Сет — шаги четырёх кусков вместе.
 - EN: exact upgrade gains for the wiki (`wikiUpgrades`): per-item metric (melee damage, damage + EHP, EHP, ability damage, Fortune/Speed, Magical Power) against typical stats for the item's stage, cost per +1% and good/bad/small/core/situational marks; all enchants and reforges with gains; pet items and minion fuels/upgrades; whole-set merge (`mergeSet`).
+
+## 0.4.14
+
+- RU: лут сундуков Catacombs — главный источник вики (`catacombs_loot`): все сундуки этажа (`chests` — сундук, цена, шанс на ран), лучший сундук и шанс — в самом источнике, `by` — босс этажа. NEU — только то, чего у вики нет. «Дроп» боссов этажей из вики пропускается (он уже в таблице сундуков).
+- RU: «Как получить»: один способ на сундук для всех этажей, этажи диапазоном (`floorRanges`: «F5–F7, M5–M7»), босс — только если номер этажа один. Сундук Kuudra — один способ на все тиры (`where: kuudra:Basic, Hot…`, шанс от и до). Этажи у «Убивай …» и на странице моба — тоже диапазоном.
+- RU: мобы Watcher в Blood Room (Bonzo/Scarf/Spirit Bear/Livid (Watcher), Undead (Watcher)) и другие с местом только в `spawn_condition`: этажи диапазоном («Floor III–VII» → F3…F7), остров Catacombs. Frozen Adventurer и Woke Golem у вики — те же мобы NEU (`MOB_ALIAS`), без двойников.
+- RU: книги в луте Kuudra (`{{Item|Enchanted Book|enchant=…}}`) — книги чар (Fatal Tempo, Inferno, Vitality), а не пустая Enchanted Book.
+- EN: Catacombs chest loot comes from the wiki table first (every chest of a floor, best chest and per-run chance, floor boss); one way per chest with floor ranges; Kuudra tiers in one way; Watcher and other condition-only mobs get floor ranges; wiki/NEU mob aliases; Kuudra enchanted books resolve to the actual books.
 
 ## 0.4.13
 
