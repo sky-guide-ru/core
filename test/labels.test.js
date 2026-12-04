@@ -126,3 +126,15 @@ test('не снаряжение: крафт передаёт ветку и эт�
   assert.deepEqual(L('ODD_SHARD;1').branch, ['hunting']);
   assert.equal(L('ODD_SHARD;1').stage.from, 'early');
 });
+
+test('инструмент: ветка по типу, а не по коллекции рецепта; лопаты Diana — ветка события', () => {
+  const cards = new Map([
+    card('IRON_SPADE', { kind: 'tool', category: 'SPADE', rarity: 'COMMON' }),
+    card('ZOMBIE_PICKAXE', { kind: 'tool', category: 'PICKAXE', rarity: 'COMMON' }),
+    card('DEIFIC_SPADE', { kind: 'tool', category: 'SPADE', rarity: 'LEGENDARY' }),
+  ]);
+  applyLabels(cards, [], {}, {});
+  assert.deepEqual(cards.get('IRON_SPADE').labels.branch, ['mining']);
+  assert.deepEqual(cards.get('ZOMBIE_PICKAXE').labels.branch, ['mining']);
+  assert.deepEqual(cards.get('DEIFIC_SPADE').labels.branch, ['combat']);
+});

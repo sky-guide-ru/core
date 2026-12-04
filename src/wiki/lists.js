@@ -23,12 +23,19 @@ export const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYT
 const rarityOf = r => { const x = String(r || 'COMMON').toUpperCase().replace(/\s+/g, '_'); return x === 'SUPREME' ? 'DIVINE' : x; };
 const rank = r => { const i = RARITIES.indexOf(rarityOf(r)); return i < 0 ? 0 : i; };
 const PATH_KINDS = ['weapon', 'armor', 'accessory', 'pet', 'tool'];
+const META_BRANCHES = new Set(['accessories', 'pets', 'minions']);
+/** Ветки игры у вещи: без служебных веток графа; если других нет — «Разное» */
+const gameBranches = c => { const b = (c.labels?.branch || []).filter(x => !META_BRANCHES.has(x)); return b.length ? b : ['misc']; };
+/** Юнит пути: питомец — без редкости (BEE;3 → BEE), броня — комплект, остальное — сама вещь */
+const unitOf = c => (c.kind === 'pet' ? 'pet:' + String(c.id).split(';')[0] : c.kind === 'armor' && c.set ? 'set:' + c.set : c.id);
+const SLOT_ORDER = ['CHESTPLATE', 'HELMET', 'LEGGINGS', 'BOOTS'];
+const slotRank = c => { const i = SLOT_ORDER.findIndex(x => String(c.category || c.slot || '').toUpperCase().includes(x)); return i < 0 ? 9 : i; };
 
 /** Строка раздела: [id, name, rarity, type, stage, branch[], src kinds[], stat1, stat2] — короткие массивы, раздел «Материалы» — 2 400 строк */
 function row(cat, c, statKeys) {
   const L = c.labels || {};
   const src = [...new Set((c.sources || []).map(s => cat.sources?.[s]?.kind).filter(Boolean))];
-  return [c.id, strip(c.name) || c.id, rarityOf(c.rarity), c.category || c.kind || null, L.stage?.from || null, L.branch || [], src,
+  return [c.id, strip(c.name) || c.id, rarityOf(c.rarity), c.category || c.kind || null, L.stage?.from || null, gameBranches(c), src,
     ...statKeys.map(k => c.stats?.[k] || 0)];
 }
 
@@ -47,16 +54,26 @@ export function wikiHome(cat, { perStage = 8 } = {}) {
   const sections = SECTIONS.map(s => ({ id: s.id, count: items.filter(c => sectionOf(c) === s.id).length }));
   const nodes = Object.values(cat.nodes || {});
   const world = { mobs: nodes.filter(n => n.kind === 'mob').length, npcs: nodes.filter(n => n.kind === 'npc').length, islands: nodes.filter(n => n.kind === 'island' && n.island !== 'dynamic').length };
-  // путь: вид → ветка → этап → { count, items: лучшие по редкости, с известным способом получения }
+  // путь: вид → ветка → этап → { count, items: лучшие по редкости, с известным способом получения }.
+  // Одна вещь в пути — один «юнит»: питомец один на все редкости (этап — самой ранней), броня — комплект целиком.
+  // Ветка 'all' — все ветки сразу; служебные ветки графа (accessories, pets, minions) — не ветки игры: без другой ветки вещь в «Разном».
   const path = {};
+  const S = s => STAGES.indexOf(s);
   for (const k of PATH_KINDS) {
     path[k] = {};
+    const units = new Map();
     for (const c of items) {
-      if (sectionOf(c) !== k || !(c.sources || []).length) continue;
-      const st = c.labels?.stage?.from; if (!STAGES.includes(st)) continue;
-      for (const b of c.labels?.branch || []) {
+      if (sectionOf(c) !== k || !(c.sources || []).length || S(c.labels?.stage?.from) < 0) continue;
+      const key = unitOf(c);
+      (units.get(key) || units.set(key, []).get(key)).push(c);
+    }
+    for (const list of units.values()) {
+      const byBranch = new Map();
+      for (const c of list) for (const b of ['all', ...gameBranches(c)]) (byBranch.get(b) || byBranch.set(b, []).get(b)).push(c);
+      for (const [b, cs] of byBranch) {
+        const rep = cs.reduce((x, y) => (S(y.labels.stage.from) < S(x.labels.stage.from) || (S(y.labels.stage.from) === S(x.labels.stage.from) && slotRank(y) < slotRank(x)) ? y : x));
         const p = (path[k][b] ||= Object.fromEntries(STAGES.map(s => [s, { count: 0, items: [] }])));
-        p[st].count++; p[st].items.push(c);
+        p[rep.labels.stage.from].count++; p[rep.labels.stage.from].items.push(rep);
       }
     }
     for (const b of Object.keys(path[k])) for (const s of STAGES) {

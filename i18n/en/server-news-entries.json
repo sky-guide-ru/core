@@ -508,5 +508,8 @@
  "Вики: мобы, NPC и острова": "Wiki: mobs, NPCs and islands",
  "В [вики](wiki) появились страницы мобов, NPC и островов, связанные между собой.": "The [wiki](wiki) now has linked pages for mobs, NPCs and islands.",
  "У моба — как его найти или призвать и дроп по шансам, у NPC — магазин наборами.": "Mobs show how to find or summon them and drops by chance; NPCs show their shop in sets.",
- "Разделы предметов с фильтром по этапу, ветке, редкости и способу получения.": "Item sections filter by stage, branch, rarity and how to get."
+ "Разделы предметов с фильтром по этапу, ветке, редкости и способу получения.": "Item sections filter by stage, branch, rarity and how to get.",
+ "Путь по этапам в вики точнее": "Wiki path by stage is more accurate",
+ "[Путь по этапам](wiki#wiki-path) сразу показывает все направления, питомца — один раз на все редкости.": "[Path by stage](wiki#wiki-path) shows every direction at once, and each pet once across rarities.",
+ "Броня считается комплектами, а лопаты и кирки перешли из Combat в Mining.": "Armor is counted by set, and shovels and pickaxes moved from Combat to Mining."
 }
