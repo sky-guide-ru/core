@@ -1,7 +1,7 @@
 // Вики, этап 2: главная, разделы, мобы, NPC, острова — на маленьком справочнике.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wikiHome, itemSection, sectionOf, mobList, mobPage, npcList, npcPage, islandList, islandPage } from '../src/wiki/index.js';
+import { wikiHome, pathUnits, itemSection, sectionOf, mobList, mobPage, npcList, npcPage, islandList, islandPage } from '../src/wiki/index.js';
 
 const cat = {
   items: {
@@ -105,4 +105,7 @@ test('путь по этапам: питомец один на все редко
   assert.equal(p.armor.combat.late.items[0].id, 'SD_C', 'комплект показан нагрудником');
   assert.equal(p.accessory.misc.novice.count, 1);
   assert.equal(itemSection(c2, 'accessory').rows[0][5][0], 'misc');
+  // юниты для отметок «есть»: комплект — все части, вне пути — null
+  assert.deepEqual(pathUnits(c2, 'armor').combat.late, [['SD_H', 'SD_C']]);
+  assert.equal(pathUnits(c2, 'nope'), null);
 });

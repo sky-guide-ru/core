@@ -14,6 +14,7 @@ export const PARTS = {
   extras: ({ member, analysis }) => (member?.extras ? { extras: member.extras, chocolate: analysis?.chocolate || null } : null), // нижние блоки «Прогресса»
   petScore: ({ analysis }) => analysis?.petScore,  // «Питомцы»: Pet Score и Taming
   map: ({ analysis }) => analysis?.map,            // «Что делать» → карта прогрессии
+  wiki: ({ analysis }) => analysis?.wiki,          // вики: что есть у игрока, уровни, Magic Find, Pet Luck (~10 КБ)
 };
 
 // У недостающих аксессуаров вместо массива всех расцветок семейства (~65 КБ повторов) — один ключ семейства fk,
@@ -68,7 +69,7 @@ export function partVersions(view) {
 /** Лёгкий разбор для /api/state: тяжёлые куски заменены короткой сводкой для «Обзора», шапки и карточки. */
 export function lightAnalysis(a) {
   if (!a) return a;
-  const { gear, acc, chocolate, petScore, map, ...rest } = a;
+  const { gear, acc, chocolate, petScore, map, wiki, ...rest } = a;
   if (gear) rest.gear = { networth: gear.networth, itemCount: gear.itemCount, topItems: (gear.topItems || []).slice(0, 10) };
   if (acc) {
     const { missing, list, cheapestNext, steps, ...nums } = acc;

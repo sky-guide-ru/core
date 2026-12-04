@@ -154,3 +154,17 @@ test('anvilChain: книга чар — сколько штук каждого �
   assert.equal(anvilChain('L;1', c), null);
   assert.equal(anvilChain('X', c), null);
 });
+
+test('wikiMe: что есть у игрока — вещи, Accessory Bag, питомцы как TYPE;N, MF и Pet Luck', async () => {
+  const { wikiMe } = await import('../src/wiki/player.js');
+  const m = { sbLevel: 123.7, skills: { combat: { level: 30 } }, inv: { inventory: [{ id: 'HYPERION' }], talismans: [{ id: 'ZOMBIE_TALISMAN' }] },
+    pets: [{ type: 'ENDER_DRAGON', tier: 'LEGENDARY' }] };
+  const w = wikiMe(m, { mf: { total: 120, cap: 500, sources: [{ key: 'combat', label: 'Combat', mf: 30, cost: 9 }], temp: [{ key: 'cookie', label: 'Booster Cookie', mf: 10, active: true, cost: 1 }] }, petLuck: 12.4 });
+  assert.equal(w.sb, 123);
+  assert.deepEqual(w.owned, ['ENDER_DRAGON;4', 'HYPERION', 'ZOMBIE_TALISMAN']);
+  assert.equal(w.player.skills.combat, 30);
+  assert.deepEqual(w.mf.sources, [{ key: 'combat', label: 'Combat', mf: 30 }]);
+  assert.equal(w.mf.temp[0].active, true);
+  assert.equal(w.petLuck, 12);
+  assert.equal(wikiMe(null), null);
+});

@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.10
+
+- RU: личный слой вики. Кусок профиля `wiki` (`/api/part/wiki`, `wikiMe` в `src/wiki/player.js`): вещи игрока id справочника (питомцы как `TYPE;N`, с Accessory Bag), уровни, SkyBlock Level, Magic Find (итог, источники, баффы на время) и Pet Luck. `pathUnits(cat, kind)` — юниты «Пути по этапам» для отметок «есть». В дропе у питомцев `item.pet`.
+- EN: personal wiki layer: profile part `wiki` (`wikiMe`: owned catalog ids, levels, SkyBlock Level, Magic Find with sources and timed buffs, Pet Luck), `pathUnits(cat, kind)` for owned marks on the stage path, `item.pet` on drops.
+
 ## 0.4.9
 
 - RU: карточка вики (`itemPage`) отдаёт `chain` — цепочку книги чар на Anvil от самого низкого уровня: сколько штук каждого уровня нужно на одну книгу (`anvilChain`, по источникам `anvil`). Есть у 556 книг.

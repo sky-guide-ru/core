@@ -5,7 +5,7 @@ import { statePart, partVersions, lightAnalysis, lightMember, PARTS } from '../s
 const analysis = {
   gear: { networth: { total: 5 }, itemCount: 3, topItems: Array.from({ length: 30 }, (_, i) => ({ id: `I${i}` })), armorSets: [{ id: 'X' }], worn: { armor: [] } },
   acc: { count: 2, recombPrice: 9, list: [{ id: 'A' }], cheapestNext: [], missing: [{ id: 'B', family: ['B2', 'B1'] }] },
-  chocolate: { eggs: [] }, petScore: { score: 1 }, map: { branches: [1] }, roadmap: [{ id: 's' }], summary: { headline: 'x' },
+  chocolate: { eggs: [] }, petScore: { score: 1 }, map: { branches: [1] }, wiki: { sb: 5, owned: ['A'] }, roadmap: [{ id: 's' }], summary: { headline: 'x' },
 };
 const member = { uuid: 'u', extras: { view: {} }, unlockedCollTiers: ['A_1'], bankTransactions: [1], pets: [] };
 
@@ -14,7 +14,7 @@ test('лёгкий разбор: только сводка тяжёлых кус
   assert.deepEqual(Object.keys(a.gear).sort(), ['itemCount', 'networth', 'topItems']);
   assert.equal(a.gear.topItems.length, 10);
   assert.deepEqual(a.acc, { count: 2, recombPrice: 9 });
-  assert.equal(a.chocolate, undefined); assert.equal(a.petScore, undefined); assert.equal(a.map, undefined);
+  assert.equal(a.chocolate, undefined); assert.equal(a.petScore, undefined); assert.equal(a.map, undefined); assert.equal(a.wiki, undefined);
   assert.deepEqual(a.roadmap, analysis.roadmap);
   const m = lightMember(member);
   assert.equal(m.extras, undefined); assert.equal(m.unlockedCollTiers, undefined); assert.equal(m.bankTransactions, undefined);

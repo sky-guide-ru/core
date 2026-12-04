@@ -516,5 +516,9 @@
  "Книги чар: вся цепочка и цена": "Enchanted books: the full chain and cost",
  "У книги в [вики](wiki) видно, сколько книг каждого уровня нужно, например 16 × Legion I на Legion V.": "A book in the [wiki](wiki) shows how many books of each level it takes, e.g. 16 × Legion I for Legion V.",
  "Рядом цены Bazaar и подсказка, что дешевле: собрать самому или купить сразу.": "Bazaar prices sit next to it with a hint on what is cheaper: combine it yourself or buy it outright.",
- "Описание как в игре стоит в карточке предмета первым и показано целиком.": "The in-game description now comes first on the item card and is shown in full."
+ "Описание как в игре стоит в карточке предмета первым и показано целиком.": "The in-game description now comes first on the item card and is shown in full.",
+ "Свой Magic Find в дропе вики": "Your Magic Find in wiki drops",
+ "После входа в дропе мобов в [вики](wiki) рядом с шансом видна прибавка от своего Magic Find.": "After signing in, mob drops in the [wiki](wiki) show the bonus from your Magic Find next to each chance.",
+ "Кнопка с числом Magic Find открывает, из чего он набран; питомцам добавляется Pet Luck.": "A button with the Magic Find number shows what it is made of; pets also get Pet Luck.",
+ "[Путь по этапам](wiki#wiki-path) отмечает текущий этап и вещи, которые уже есть.": "[Path by stage](wiki#wiki-path) marks the current stage and the items already owned."
 }
