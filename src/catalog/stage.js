@@ -339,6 +339,11 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
           if (!v) { unknown++; continue; }   // ингредиент пока неизвестен
           gate = max(gate, v.gate); hours += i.count * v.hours; if (!v.commodity) commodity = false;
         }
+        // Essence за престиж (Kuudra: Hot → Burning → Fiery → Infernal) — те же часы, что у валюты Essence
+        for (const e of s.essence || []) {
+          const cur = CURRENCY[`ESSENCE_${String(e.type).toUpperCase()}`];
+          if (cur) { gate = max(gate, cur.stage); hours += (e.amount || 0) / cur.perHour; } else unknown++;
+        }
         // неизвестный ингредиент рвёт путь — кроме случая, когда известная часть уже Endgame (Golden Dragon за 500M)
         if (unknown && !(gate === X)) return null;
         if (s.kind === 'npc_shop' && !(s.inputs || []).length) commodity = true;

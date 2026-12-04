@@ -82,3 +82,12 @@ test('факты из вики: этап по номеру, «нет в игре
   assert.equal(g('OLD_HAT').none, 'legacy');
   assert.equal(g('CROWN').how, 'drop', 'редкий дроп события, а не «просто событие»');
 });
+
+test('престиж Kuudra: Essence за улучшение входит в часы', () => {
+  const g = solve([card('ESSENCE_CRIMSON'), card('BASE', { kind: 'armor' }), card('HOT', { kind: 'armor' })], {
+    'npc_shop:BASE': { id: 'npc_shop:BASE', kind: 'npc_shop', output: 'BASE', coins: 100 },
+    'prestige:HOT': { id: 'prestige:HOT', kind: 'prestige', output: 'HOT', inputs: [{ id: 'BASE', count: 1 }], essence: [{ type: 'CRIMSON', amount: 3000 }] },
+  });
+  assert.equal(g('HOT').hours, 10, '3000 Crimson Essence по 300 в час');
+  assert.equal(g('HOT').gate, 2);
+});

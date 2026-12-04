@@ -6,6 +6,7 @@
 
 - RU: этап вещи — по полному пути добычи, а не по редкости (`src/catalog/stage.js`). Для каждого способа: самый поздний замок (остров, NPC, тир коллекции рецепта, Slayer, этаж, Kuudra, событие, цена, этап каждого ингредиента) и часы игры (количества в дереве крафта, шанс дропа, валюты по часам); долгая цепочка поднимает этап, порог свой для каждого этапа. Требования вещи — нижняя граница, этап Hypixel — проверка. `labels.path` объясняет этап.
 - RU: `data/stage-facts.json` — факты с вики для вещей без данных: бейджи Trial of Fire по уровню, Rock и Dolphin по вехам, Kuudra Teeth уже с Basic, Kuudra/Griffin/Armadillo, Rift, Great Spook, Shen. Вещи вне обычной игры (legacy, Bingo, разовые события, `unreleased` — есть в Hypixel, нет в NEU) — без этапа и не в ручной разметке. По редкости осталось 4 вещи (было ~520).
+- RU: Essence за престиж брони (Kuudra Hot → Infernal) входит в часы пути: Infernal — ~146 ч, Endgame.
 - RU: исправлено: ингредиенты источников с id NEU (`LOG-3`) теперь находят карточку (`LOG:3`); драконы The End — середина игры, а не по уровню 300+; Dark Auction — поздний этап.
 - EN: item stage from the full obtain path instead of rarity (`stage.js`): per way, the latest lock and estimated hours of play; long chains bump the stage with per-stage thresholds; item requirements are a floor, Hypixel game stage is a cross-check; `labels.path` explains it. Wiki-checked facts in `data/stage-facts.json`; items outside normal play get no stage. Fixed NEU-style ingredient ids in sources.
 
