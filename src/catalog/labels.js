@@ -355,7 +355,7 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL, sources = null
 
   // --- этап по пути добычи (stage.js): вся цепочка крафта и ингредиентов, дроп с шансом, NPC, события, требования.
   // Перекрывает каскад выше. Этап Hypixel остаётся проверкой: расхождение на 2 этапа и больше — в «разметить вручную».
-  const NO_STAGE_REASONS = new Set(['legacy', 'admin', 'bingo', 'limited', 'unreleased', 'not_in_api']);
+  const NO_STAGE_REASONS = new Set(['legacy', 'admin', 'bingo', 'stranded', 'limited', 'unreleased', 'not_in_api']);
   if (sources) {
     const solved = solveStages(cards, sources, nodes, edges);
     for (const c of cards.values()) {
