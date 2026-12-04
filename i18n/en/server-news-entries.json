@@ -537,5 +537,10 @@
  "Новая карточка предмета в вики": "New item card in the wiki",
  "Улучшения в [вики](wiki) посчитаны точно: сколько % урона или EHP даёт каждый шаг и цена за +1%.": "Upgrades in the [wiki](wiki) are calculated exactly: how much damage or EHP each step adds and the cost per +1%.",
  "Пометки «выгодно» и «дорого за мало», у брони — расчёт на весь сет, у питомцев и миньонов — свои вкладки.": "\"Good value\" and \"costly for little\" marks, whole-set totals for armor, and separate tabs for pets and minions.",
- "Все способы получить вещь собраны в один блок «Как получить», у сета брони — статы и цена за все куски.": "All ways to get an item are in one \"How to get\" block; armor sets show stats and the price of all pieces."
+ "Все способы получить вещь собраны в один блок «Как получить», у сета брони — статы и цена за все куски.": "All ways to get an item are in one \"How to get\" block; armor sets show stats and the price of all pieces.",
+ "Откуда брать каждую Essence": "Where to get every Essence",
+ "Wither и Undead Essence в [вики](wiki): сколько дают сундуки Catacombs за забег, от F1 до M7.": "Wither and Undead Essence in the [wiki](wiki): how much Catacombs chests give per run, from F1 to M7.",
+ "Crimson Essence — сколько приходит из сундуков Kuudra, от Basic до Infernal.": "Crimson Essence: how much Kuudra chests give, from Basic to Infernal.",
+ "Для каждой Essence видно, какие вещи выгоднее всего разобрать и у кого.": "Every Essence shows which items are best to salvage and where.",
+ "Fossil, Safari, Forest, Diamond и Gold Essence — с главными способами: Fossil Excavator, Critters, Crystal Hollows.": "Fossil, Safari, Forest, Diamond and Gold Essence with their main sources: Fossil Excavator, Critters, Crystal Hollows."
 }

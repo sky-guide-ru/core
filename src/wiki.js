@@ -17,7 +17,8 @@ export const WIKI_BUCKETS = {
 };
 
 /** Страницы, которые разбираем как текст (таблицы лута без Bucket) */
-export const WIKI_PAGES = ['Kuudra/Loot', 'Mutations', 'Potions/Brewable Potions'];
+export const WIKI_PAGES = ['Kuudra/Loot', 'Mutations', 'Potions/Brewable Potions', 'Salvaging',
+  ...['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'].flatMap(n => [`The Catacombs - Floor ${n}/Loot`, `The Catacombs - Floor ${n}/Master Mode Loot`])];
 
 export const wiki = { data: {}, loadedAt: 0, source: 'none' };
 

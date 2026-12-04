@@ -1,0 +1,8 @@
+{
+ "мобов в Catacombs": "Catacombs mobs",
+ "Есть в каждом сундуке после Kuudra: от {0} шт. на {1} до {2} шт. на {3} за забег.": "Found in every chest after Kuudra: from {0} on {1} to {2} on {3} per run.",
+ "Есть в каждом сундуке награды: от {0} шт. на {1} до {2} шт. на {3} за забег, в дорогих сундуках больше.": "Found in every reward chest: from {0} on {1} to {2} on {3} per run, more in pricier chests.",
+ "{0} или {1}": "{0} or {1}",
+ "Разобрать у {0}. Больше всего даёт {1} — {2} шт., всего подходящих вещей: {3}.": "Salvage at {0}. The most comes from {1}: {2}; salvageable items in total: {3}.",
+ "Больше всего даёт {0} — {1} шт., всего подходящих вещей: {2}.": "The most comes from {0}: {1}; salvageable items in total: {2}."
+}

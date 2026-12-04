@@ -14,6 +14,7 @@ import { coverage } from './coverage.js';
 import { applyLabels, EVENT_STAGE } from './labels.js';
 import { researchReasons } from './research.js';
 import { factsFor } from './stage.js';
+import { essenceSources } from './sources/essence.js';
 
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
@@ -164,8 +165,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output));
   // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
   const seenSrc = new Set();
-  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort()]);
-  for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards), ...loreEventSources(neuItems), ...prestigeSources(cards), ...mechanicSources(cards, neuFor), ...obtainmentSources(cards)]) {
+  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort(), s.text]);
+  for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards), ...loreEventSources(neuItems), ...prestigeSources(cards), ...mechanicSources(cards, neuFor), ...obtainmentSources(cards), ...essenceSources(cards)]) {
     if (!fishingOk(s)) { skipped.fishing++; continue; }
     const sk = sameKey(s);
     if (seenSrc.has(sk)) { skipped.duplicate++; continue; }

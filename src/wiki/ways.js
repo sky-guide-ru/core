@@ -2,6 +2,7 @@
 // Чистые функции над готовым справочником (buildCatalog). Тексты шагов собирает сайт по полю kind.
 import { summonFor, APPEARS } from './data/spawn.js';
 import { CHEST_FALLBACK } from '../catalog/sources/neu.js';
+import { ru } from '../../i18n/msg.js';
 
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
 export const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -49,6 +50,10 @@ export function mobInfo(cat, mobId) {
 }
 
 const KUUDRA_TIERS = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
+const ESSENCE_ORDER = { dungeon_chest: 2, kuudra_chest: 2, salvage: 3, drop: 5 };
+/** Кто разбирает вещи на Essence (вики, Salvaging и страницы NPC) */
+const SALVAGE_NPC = { ESSENCE_WITHER: 'Malik', ESSENCE_UNDEAD: 'Malik', ESSENCE_DRAGON: 'Tyzzo', ESSENCE_SPIDER: 'Spider Tamer', ESSENCE_ICE: 'Frozen Alex',
+  ESSENCE_GOLD: 'Marigold', ESSENCE_DIAMOND: 'Gemma', ESSENCE_CRIMSON: 'Igor', ESSENCE_FOREST: 'Rosemary' };
 
 /** ['F5','F6','F7','M7'] → ['F5–F7', 'M7']: подряд идущие этажи — диапазоном */
 export function floorRanges(floors) {
@@ -113,10 +118,12 @@ export function waysFor(id, cat) {
     const mob = mobInfo(cat, s.by);
     const ch = parseChance(s, cat);
     const chest = chestOf(s.extra);
-    const key = chest ? `chest|${s.by}|${chest.chest}` : `${ch.chance}|${ch.per || ''}|${mob.island?.id || ''}|${summonFor(s.by)?.group || mob.name}`;
-    if (!drops.has(key)) drops.set(key, { s, mobs: [], chances: [], ch, chest });
+    // Essence с мобов Catacombs: одинаковый шанс — один способ «Убивай мобов в Catacombs» со списком мобов
+    const essDungeon = /^ESSENCE_/.test(id) && mob.island?.id === 'dungeon' && !chest;
+    const key = chest ? `chest|${s.by}|${chest.chest}` : essDungeon ? `ess|dungeon|${ch.chance}` : `${ch.chance}|${ch.per || ''}|${mob.island?.id || ''}|${summonFor(s.by)?.group || mob.name}`;
+    if (!drops.has(key)) drops.set(key, { s, mobs: [], chances: [], ch, chest, essDungeon });
     const g = drops.get(key);
-    if (!g.mobs.some(m => m.id === mob.id)) g.mobs.push(mob);
+    if (!g.mobs.some(m => m.id === mob.id || m.name === mob.name)) g.mobs.push(mob);
     if (ch.chance != null) g.chances.push(ch.chance);
   }
   for (const g of drops.values()) {
@@ -131,6 +138,12 @@ export function waysFor(id, cat) {
       ] });
       continue;
     }
+    if (g.essDungeon && g.mobs.length > 1) {
+      ways.push({ kind: 'drop', ...base, steps: [
+        { kind: 'kill', mobs: g.mobs, group: 'мобов в Catacombs', island: null, slayer: null, floors: floorRanges([...new Set(g.mobs.flatMap(m => m.floors))]), ...base },
+      ] });
+      continue;
+    }
     ways.push({ kind: 'drop', ...base, steps: [
       ...preSteps(cat, first.id),
       { kind: 'kill', mobs: g.mobs, group, island: first.island, slayer: first.slayer, floors: floorRanges(first.floors), ...base },
@@ -138,7 +151,7 @@ export function waysFor(id, cat) {
   }
   // Сундук Catacombs: один сундук на всех этажах — один способ («Пройди F7 или M7 → открой Bedrock Chest»), шанс — от и до
   const chests = new Map();
-  for (const s of src.filter(s => s.kind === 'dungeon_chest')) {
+  for (const s of src.filter(s => s.kind === 'dungeon_chest' && !s.perRun)) {
     const f = String(s.where || '').replace(/^floor:/, '');
     const key = s.chest || '';
     if (!chests.has(key)) chests.set(key, { floors: [], chances: [], costs: [], chest: s.chest || null, bosses: new Set() });
@@ -158,8 +171,35 @@ export function waysFor(id, cat) {
       { kind: 'chest', chest: g.chest || CHEST_FALLBACK[g.floors[0]?.slice(1)] || 'Bedrock Chest', cost: g.costs.length ? Math.min(...g.costs) : null, ...base },
     ] });
   }
+  // Essence: есть в каждом сундуке награды — одна строка «сколько за забег» от первого этажа (тира) до последнего
+  for (const kind of ['dungeon_chest', 'kuudra_chest']) {
+    const per = src.filter(s => s.kind === kind && s.perRun);
+    if (!per.length) continue;
+    const place = s => String(s.where).replace(/^(floor|kuudra):/, '');
+    const cap1 = t => t[0].toUpperCase() + t.slice(1);
+    const lo = per.reduce((a, s) => (s.count < a.count ? s : a)), hi = per.reduce((a, s) => ((s.countMax ?? s.count) > (a.countMax ?? a.count) ? s : a));
+    const where = kind === 'kuudra_chest'
+      ? KUUDRA_TIERS.filter(t => per.some(s => place(s) === t)).map(cap1).join(', ')
+      : floorRanges(per.map(place)).join(', ');
+    const a = kind === 'kuudra_chest' ? cap1(place(lo)) : place(lo), b = kind === 'kuudra_chest' ? cap1(place(hi)) : place(hi);
+    ways.push({ kind, where: `${kind === 'kuudra_chest' ? 'kuudra' : 'floor'}:${where}`, chance: 1, perRun: true,
+      text: kind === 'kuudra_chest'
+        ? ru`Есть в каждом сундуке после Kuudra: от ${lo.count} шт. на ${a} до ${hi.countMax ?? hi.count} шт. на ${b} за забег.`
+        : ru`Есть в каждом сундуке награды: от ${lo.count} шт. на ${a} до ${hi.countMax ?? hi.count} шт. на ${b} за забег, в дорогих сундуках больше.` });
+  }
+  // Salvage: какие вещи разбираются на эту Essence — самые выгодные впереди
+  for (const s of src.filter(s => s.kind === 'salvage')) {
+    const top = s.inputs[0];
+    const places = [...new Set((s.places || []).map(p => (p === 'npc' ? SALVAGE_NPC[id] : p)).filter(Boolean))];
+    const where = places.length > 1 ? ru`${places[0]} или ${places[1]}` : places[0];
+    const name = itemRef(cat, top.id).name;
+    ways.push({ kind: 'salvage', inputs: s.inputs.slice(0, 5).map(i => itemRef(cat, i.id)),
+      text: where
+        ? ru`Разобрать у ${where}. Больше всего даёт ${name} — ${top.essence} шт., всего подходящих вещей: ${s.inputs.length}.`
+        : ru`Больше всего даёт ${name} — ${top.essence} шт., всего подходящих вещей: ${s.inputs.length}.` });
+  }
   // Сундук Kuudra: все тиры одной строкой («Basic, Hot, Burning»), шанс — от и до
-  const kt = src.filter(s => s.kind === 'kuudra_chest');
+  const kt = src.filter(s => s.kind === 'kuudra_chest' && !s.perRun);
   if (kt.length) {
     const tiers = KUUDRA_TIERS.filter(t => kt.some(s => s.where === `kuudra:${t}`));
     const ch = kt.map(s => s.chance).filter(c => c != null);
@@ -167,7 +207,7 @@ export function waysFor(id, cat) {
       chance: ch.length ? Math.min(...ch) : null, ...(ch.length > 1 && Math.max(...ch) !== Math.min(...ch) ? { chanceMax: Math.max(...ch) } : {}) });
   }
   for (const s of src) {
-    if (s.kind === 'drop' || s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') continue;
+    if (s.kind === 'drop' || s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest' || s.kind === 'salvage') continue;
     const inputs = (s.inputs || []).map(i => itemRef(cat, i.id, i.count));
     const by = s.by ? nodeOf(cat, `npc:${s.by}`) : null;
     const npc = by ? { id: s.by, name: strip(by.title).replace(/\s*\(NPC\)$/, ''), island: by.island ? { id: by.island, name: nodeOf(cat, `island:${by.island}`)?.title || by.island } : null } : null;
@@ -182,12 +222,15 @@ export function waysFor(id, cat) {
     else if (s.kind === 'prestige') Object.assign(w, { note: s.note || null, essence: s.essence || [] });
     // остальное (obtainment и новые виды): текст Hypixel «где взять», если есть
     if (s.text) w.text = s.text;
+    if (s.rank != null) w.rank = s.rank;
     ways.push(w);
   }
   // самый вероятный дроп (и сундук) — первым среди своих
   ways.sort((a, b) => (a.kind === b.kind && (a.kind === 'drop' || a.kind === 'dungeon_chest') ? (b.chance ?? 0) - (a.chance ?? 0) : 0));
   // одинаковые способы (NPC продаёт одно и то же в двух местах) не повторяем
   const seen = new Set();
+  // Essence: сундуки за забег → главные способы → Salvage → прочие способы → дроп с мобов
+  const order = /^ESSENCE_/.test(id) ? w => (w.perRun ? 1 : w.rank ?? ESSENCE_ORDER[w.kind] ?? 4) : w => ORDER[w.kind] || 20;
   return ways.filter(w => { const k = JSON.stringify(w); if (seen.has(k)) return false; seen.add(k); return true; })
-    .sort((a, b) => (ORDER[a.kind] || 20) - (ORDER[b.kind] || 20));
+    .sort((a, b) => order(a) - order(b));
 }

@@ -3,7 +3,7 @@
 import { profileMode } from '../lib/profile-mode.js';
 
 /** Способы получения, которые не зависят от рынка игроков (Bazaar, аукцион, обмен) */
-export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing', 'lore', 'anvil', 'dungeon_chest', 'found', 'kuudra_chest', 'event', 'prestige', 'obtainment', 'mutation', 'hunt', 'fusion', 'brew']);
+export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing', 'lore', 'anvil', 'dungeon_chest', 'found', 'kuudra_chest', 'event', 'prestige', 'obtainment', 'mutation', 'hunt', 'fusion', 'brew', 'salvage']);
 
 /**
  * Способы получения вещи, доступные в режиме профиля.

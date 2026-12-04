@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.16
+
+- RU: Essence из сундуков награды Catacombs F1–F7 и M1–M7 (страницы вики «Floor N/Loot», гарантированное количество по сундукам) и из сундуков Kuudra по тирам (Free Chest, у Infernal ещё Paid Chest) — источники `dungeon_chest`/`kuudra_chest` с `perRun`, `count`–`countMax`, `chance: 1`. В «Как получить» — одна строка «от N шт. на F1 до M шт. на M7 за забег».
+- RU: Salvage — новый вид источника `salvage` (страница вики Salvaging: вещь → Essence, NPC или Draconic Altar/Archie), один на вид Essence, вещи по выгоде.
+- RU: остальные способы Essence словами (`catalog/sources/essence.js`: секреты, Dungeon Hub Race, Crystal Hollows, Garden-визитёры, Fossil Excavator, Critters, Tree Gifts…). Порядок у Essence: сундуки → главные способы → Salvage → прочее → мобы; Essence с мобов Catacombs с одним шансом — одна строка.
+- RU: имена вики → id: обычная вещь вместо `STARRED_` (лут сундуков Shadow Assassin, Shadow Fury, Bonzo's Mask, Adaptive шёл на звёздный вариант), «Lost Adventurer (Young)» → Young Lost Adventurer, «Old Dragon» → Old Ender Dragon, Angry Archaeologist; мобы «(Admin)» пропускаются.
+- EN: Essence sources: Catacombs reward chests per floor (F1–M7) and Kuudra chests per tier with guaranteed amounts per run, new `salvage` source kind from the wiki Salvaging page, curated ways for the rest (`sources/essence.js`), Essence-specific ordering in `waysFor`. Wiki name resolution prefers non-`STARRED_` items and merges wiki dragon/Lost Adventurer names with NEU mobs.
+
 ## 0.4.15
 
 - RU: улучшения вещи для вики с точным приростом (`wiki/upgrades.js`: `wikiUpgrades`, `mergeSet`, `metricFor`, `markSteps`). Метрика по виду вещи: урон удара `(5+Damage)(1+Strength/100)(1+Crit Damage/100)` у оружия, урон и EHP у брони бойца, EHP у танка, урон способностей у мага, Fortune/Speed у инструментов, Magical Power у талисманов. База — типичные статы игрока этапа вещи (`BASE`, пишется в `basis`).

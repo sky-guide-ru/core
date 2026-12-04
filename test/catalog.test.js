@@ -405,3 +405,30 @@ test('босс этажа Catacombs: «дроп» NEU — сундук нагр�
   assert.deepEqual(src('ULTIMATE_FATAL_TEMPO;1').map(s => s.where), ['kuudra:burning'], 'книга Kuudra — книга чар, а не пустая Enchanted Book');
   assert.equal(c.items.ENCHANTED_BOOK.sources.length, 0);
 });
+
+test('Essence: сундуки Catacombs и Kuudra за забег, Salvage одной записью', async () => {
+  const { wikiSources } = await import('../src/catalog/sources/wiki.js');
+  const cards = new Map([['ESSENCE_WITHER', 'Wither Essence'], ['ESSENCE_UNDEAD', 'Undead Essence'], ['ESSENCE_CRIMSON', 'Crimson Essence'],
+    ['ESSENCE_GOLD', 'Gold Essence'], ['TREASURE_ARTIFACT', 'Treasure Artifact'], ['SHADOW_ASSASSIN_CLOAK', 'Shadow Assassin Cloak'], ['STARRED_SHADOW_ASSASSIN_CLOAK', 'Shadow Assassin Cloak']]
+    .map(([id, name]) => [id, { id, name }]));
+  const entry = (chest, e, avg) => `{{Catacombs Chest Loot Table Entry\n|floor = 7\n|chest = ${chest}\n|entry = ${e}\n|average_chance_no_bonuses = ${avg}\n}}`;
+  const pages = {
+    'The Catacombs - Floor VII/Loot': [entry('Wood', '15 Wither Essence', '{{Green|100%}} (guaranteed)'), entry('Wood', '1 Wither Essence', '{{Chance|363%}}'),
+      entry('Bedrock', '50 Wither Essence', '{{Green|100%}} (guaranteed)'), entry('Bedrock', '70 Undead Essence', '{{Green|100%}} (guaranteed)')].join('\n'),
+    'Kuudra/Loot': '<tabber>\n|-|Infernal=\n{| class="wikitable"\n|+ Free Chest\n|-\n| {{Item|Crimson Essence|amount=200}}\n| 1\n|}\n\n{| class="wikitable"\n|+ Paid Chest Guaranteed\n|-\n| {{Item|Crimson Essence|amount=2000}}\n|}\n</tabber>',
+    Salvaging: '<tabber>\n|-|Gold={{TA|Gold|}}\n{|\n|-\n| {{Item|Treasure Artifact}} || {{Item|Gold Essence|amount=1,080}} || x\n|}\n|-|Wither=\n{|\n|-\n| {{Item|Shadow Assassin Cloak}} || {{Item|Wither Essence|amount=15}} || x\n|}\n</tabber>\n=== Crafted Items ===',
+  };
+  const { sources } = wikiSources({ pages }, cards);
+  const w = sources.find(s => s.output === 'ESSENCE_WITHER' && s.kind === 'dungeon_chest');
+  assert.equal(w.where, 'floor:F7');
+  assert.equal(w.count, 15, 'гарантированно в Wood Chest, случайная 1 шт. не считается');
+  assert.equal(w.countMax, 50);
+  assert.equal(w.chance, 1);
+  assert.ok(w.perRun);
+  const k = sources.find(s => s.output === 'ESSENCE_CRIMSON');
+  assert.deepEqual([k.kind, k.where, k.count, k.countMax, k.chance], ['kuudra_chest', 'kuudra:infernal', 200, 2200, 1]);
+  const g = sources.find(s => s.kind === 'salvage' && s.output === 'ESSENCE_GOLD');
+  assert.deepEqual(g.inputs, [{ id: 'TREASURE_ARTIFACT', count: 1, essence: 1080 }], 'число с запятой');
+  const sa = sources.find(s => s.kind === 'salvage' && s.output === 'ESSENCE_WITHER');
+  assert.equal(sa.inputs[0].id, 'SHADOW_ASSASSIN_CLOAK', 'обычная вещь, не STARRED_');
+});
