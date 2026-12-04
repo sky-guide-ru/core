@@ -79,8 +79,8 @@ function personalPicks(m, items, owned) {
   const by = Object.fromEntries(items.map(i => [i.id, i]));
   const out = [];
   const push = (id, why) => { if (by[id]) out.push({ ...by[id], why }); };
-  if (!hasFamily(owned, 'BITS_TALISMAN')) push('BITS_TALISMAN', 'У тебя нет Bits Talisman: это ещё один аксессуар в сумку, то есть +Magical Power.');
-  if (!hasFamily(owned, 'ABICASE_SUMSUNG_1')) push('ABICASE_SUMSUNG_1', 'Чехол абифона тоже считается аксессуаром: +Magical Power.');
+  if (!hasFamily(owned, 'BITS_TALISMAN')) push('BITS_TALISMAN', 'У тебя нет Bits Talisman: это ещё один аксессуар в сумку, то есть +Accessory Power.');
+  if (!hasFamily(owned, 'ABICASE_SUMSUNG_1')) push('ABICASE_SUMSUNG_1', 'Чехол абифона тоже считается аксессуаром: +Accessory Power.');
   const master = Object.keys(m.dungeons?.masterFloors || {}).map(Number).filter(n => n >= 5 && (m.dungeons.masterFloors[n] || 0) > 0);
   if (master.length) push('KISMET_FEATHER', tx`Ты проходишь Master Mode (M${Math.max(...master)}): перебросить сундук ради дорогого дропа обычно выгоднее, чем продать перо.`);
   push('GOD_POTION_2', 'Все эффекты зелий разом. Полезно на любом этапе, особенно для фарма и слеера.');

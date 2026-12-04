@@ -155,7 +155,7 @@ export function sourceText(name, code) {
 // Что качать первым. Порядок внутри — от дешёвого и полезного всем к узкому.
 // focus: all — всем; combat/fishing/gathering — по стилю игры; hunt — ускоряет саму охоту.
 export const PRIORITY = [
-  { shard: 'Hideonring', focus: 'all', why: '+1 слот в Accessory Bag за уровень, это больше Magical Power' },
+  { shard: 'Hideonring', focus: 'all', why: '+1 слот в Accessory Bag за уровень, это больше Accessory Power' },
   { shard: 'Newt', focus: 'hunt', why: 'Hunter Fortune на Common: больше осколков с каждой охоты' },
   { shard: 'Salamander', focus: 'hunt', why: 'Hunter Fortune на Uncommon' },
   { shard: 'Lizard King', focus: 'hunt', why: 'Hunter Fortune на Rare' },

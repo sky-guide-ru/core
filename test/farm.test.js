@@ -16,7 +16,7 @@ const ITEMS = new Map([
 ].map(i => [i.id, i]));
 const inv = { inventory: [{ id: 'WHEAT', count: 20 }], talismans: [{ id: 'SPEED_TALISMAN', count: 1 }] };
 const steps = [
-  { id: 'mp-cheap', title: 'Добудь 3 аксессуара', payoff: '+9 MP', items: ['ZOMBIE_TALISMAN', 'FARMING_TALISMAN', 'SPEED_TALISMAN'] },
+  { id: 'mp-cheap', title: 'Добудь 3 аксессуара', payoff: '+9 AP', items: ['ZOMBIE_TALISMAN', 'FARMING_TALISMAN', 'SPEED_TALISMAN'] },
   { id: 'skill-x', title: 'Качай скилл', items: [] },
   { id: 'gear-lapis', title: 'Броня для добычи', items: ['LAPIS_ARMOR_HELMET', 'ZOMBIE_TALISMAN'] },
   { id: 'pets', title: 'Питомцы', items: ['TIGER;4'] },

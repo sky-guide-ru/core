@@ -11,8 +11,8 @@
  "Пока выгоднее фармить F7: он даёт больше опыта, чем M1 и M2.": "F7 is the better farm for now: it gives more XP than M1 and M2.",
  "Пока выгоднее фармить M{0}, где ты уже проходишь.": "M{0}, which you already clear, is the better farm for now.",
  "Не хватает: {0}": "Missing: {0}",
- "Продолжай F7 на S+ и закрывай шаги по Magical Power и снаряжению выше": "Keep doing F7 at S+ and finish the Magical Power and gear steps above",
- "Продолжай M{0} и закрывай шаги по Magical Power и снаряжению выше": "Keep doing M{0} and finish the Magical Power and gear steps above",
+ "Продолжай F7 на S+ и закрывай шаги по Accessory Power и снаряжению выше": "Keep doing F7 at S+ and finish the Accessory Power and gear steps above",
+ "Продолжай M{0} и закрывай шаги по Accessory Power и снаряжению выше": "Keep doing M{0} and finish the Accessory Power and gear steps above",
  "Готовность к M{0} примерно {1}%": "Readiness for M{0} is about {1}%",
  "часы": "hours",
  "Пройди M{0}: следующий открытый этаж Master Mode": "Clear M{0}: the next unlocked Master Mode floor",
@@ -165,5 +165,6 @@
  "Начни Dungeons: пройди F1": "Start Dungeons: clear F1",
  "Catacombs {0} уже пускает на F{1}. Новый этаж даёт больше опыта Catacombs и новый лут.": "Catacombs {0} already lets you into F{1}. A new floor gives more Catacombs XP and new loot.",
  "Dungeon Hub → Party Finder (или вход в Catacombs) → F{0}": "Dungeon Hub → Party Finder (or the Catacombs entrance) → F{0}",
- "Опыт Catacombs и лут F{0}": "Catacombs XP and F{0} loot"
+ "Опыт Catacombs и лут F{0}": "Catacombs XP and F{0} loot",
+ "Сначала убей Sven Packmaster T3: без него Maddox не даст квест вампира": "Kill Sven Packmaster T3 first: Maddox won't give the vampire quest without it"
 }

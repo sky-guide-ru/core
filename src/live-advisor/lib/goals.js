@@ -44,7 +44,7 @@ export function metricLabel(m, kind, key) {
     case 'floor': return tx`F${k}: прохождения`;
     case 'master': return tx`M${k}: прохождения`;
     case 'kuudra': return tx`Kuudra ${k[0]?.toUpperCase()}${k.slice(1)}: заходы`;
-    case 'mp': return 'Magical Power';
+    case 'mp': return 'Accessory Power';
     case 'hotm': return 'HOTM';
     case 'coins': return 'Монеты';
     default: return kind;

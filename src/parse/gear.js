@@ -1,4 +1,4 @@
-// Снаряжение, аксессуары, Magical Power, оценка стоимости
+// Снаряжение, аксессуары, Accessory Power, оценка стоимости
 import { isGuiItem } from '../lib/gui-items.js';
 import { neu, allAccessories, itemName } from '../neu.js';
 import { priceOf, petPriceOf, prices } from '../prices.js';
@@ -59,7 +59,7 @@ export function analyzeAccessories(member) {
   const covered = new Set();
   for (const id of owned.keys()) for (const c of coveredBy(id, up)) covered.add(c);
 
-  // Mythic и выше рекомб не поднимает по MP, Special/Very Special — отдельная шкала
+  // Mythic и выше рекомб не поднимает по AP, Special/Very Special — отдельная шкала
   const recombable = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
   // Enrichment ставится только на Legendary и выше
   const enrichable = ['LEGENDARY', 'MYTHIC', 'DIVINE'];
@@ -84,11 +84,11 @@ export function analyzeAccessories(member) {
   }
   if (member.riftPrism) mp += 11;
 
-  // Недостающие и апгрейды: сколько монет за 1 MP
+  // Недостающие и апгрейды: сколько монет за 1 AP
   const recs = [];
   const all = allAccessories();
   for (const acc of all) {
-    // Rift Prism — не аксессуар для сумки: его употребляют один раз (+11 MP), для него свой шаг mp-rift-prism
+    // Rift Prism — не аксессуар для сумки: его употребляют один раз (+11 AP), для него свой шаг mp-rift-prism
     if (owned.has(acc.id) || covered.has(acc.id) || ignored.has(acc.id) || NOT_IN_BAG.has(acc.id)) continue;
     if (!(MP_BY_RARITY[acc.rarity] || 0)) continue;
     // если владеем младшей версией — считаем прирост
@@ -113,12 +113,12 @@ export function analyzeAccessories(member) {
       tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), how: howOf(acc.id, mode), req: reqOf(acc.id, member),
     });
   }
-  // Убираем дубли семейств: если есть и X и его апгрейд Y в рекомендациях — оставляем оба, но сортируем по цене за MP
+  // Убираем дубли семейств: если есть и X и его апгрейд Y в рекомендациях — оставляем оба, но сортируем по цене за AP
   recs.sort((a, b) => (a.perMp ?? Infinity) - (b.perMp ?? Infinity));
 
   const notRecomb = list.filter(a => a.canRecomb);
   const recombPrice = buyPrice('RECOMBOBULATOR_3000') || null;
-  // План «что сделать дальше»: все шаги (купить, tier, Recombobulator, Enrichment) по цене за 1 MP
+  // План «что сделать дальше»: все шаги (купить, tier, Recombobulator, Enrichment) по цене за 1 AP
   const { steps, enrichPrice } = accSteps({ list, missing: recs, mpBy: MP_BY_RARITY, noMarket });
 
   return {
@@ -133,7 +133,7 @@ export function analyzeAccessories(member) {
     enrichPrice,
     npcOnly: noMarket, // Ironman, Stranded, Bingo: цены только у NPC за монеты
     steps,
-    // Рекомб повышает редкость на 1 — прирост MP зависит от редкости
+    // Рекомб повышает редкость на 1 — прирост AP зависит от редкости
     recombGain: notRecomb.reduce((s, a) => {
       const i = RARITY_ORDER.indexOf(a.rarity);
       const next = RARITY_ORDER[Math.min(i + 1, 5)];

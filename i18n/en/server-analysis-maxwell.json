@@ -1,7 +1,7 @@
 {
  "бой и данжи (урон оружием)": "combat and dungeons (weapon damage)",
  "маг (урон способностями)": "mage (ability damage)",
- "Сила не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери силу, иначе Magical Power почти ничего не даёт.": "No power selected: open Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) and pick a power, otherwise Magical Power gives almost nothing.",
+ "Сила не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери силу, иначе Accessory Power почти ничего не даёт.": "No power selected: open Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) and pick a power, otherwise Accessory Power gives almost nothing.",
  "Для стиля «{0}» {1} даёт больше ({2} против {3} очков Strength+Crit Damage{4}). {5}": "For the \"{0}\" style {1} gives more ({2} vs {3} Strength+Crit Damage points{4}). {5}",
  "Она уже открыта — просто переключись у Maxwell.": "It's already unlocked — just switch at Maxwell.",
  "Нужно 9 × {0} у Thaumaturgist в Hub{1}.": "Requires 9 × {0} at the Thaumaturgist in the Hub{1}.",

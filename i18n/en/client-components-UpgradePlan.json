@@ -20,7 +20,7 @@
  "{0} Уже сделано: {1}": "{0} Already done: {1}",
  "Порядок — по выгоде: сначала то, что даёт больше силы за меньшие деньги. Цены — Bazaar и самые дешёвые лоты аукциона прямо сейчас. «Максимум» — мета-сборка для роли, а не всё подряд: например, Knockback на меч не советуется.": "Ordered by value: first what gives the most power for the least money. Prices are the Bazaar and the cheapest auction BINs right now. \"Max\" is the meta build for the role, not everything possible: for example, Knockback on a sword isn't recommended.",
  "Сейчас нельзя купить на Bazaar и аукционе — где взять, смотри в блоке «Как получить»": "Can't be bought on the Bazaar or the auction right now — see \"How to get\" for where to find it",
- " · {0} за 1 MP": " · {0} per 1 MP",
+ " · {0} за 1 AP": " · {0} per 1 AP",
  "+{0} очко Tuning{1}": "+{0} Tuning point{1}",
  " · {0} за очко": " · {0} per point",
  " + {0} шаг(ов) не купить на рынке": " + {0} step(s) not on the market",

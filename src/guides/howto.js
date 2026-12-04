@@ -112,11 +112,25 @@ export const HOWTO = {
     step('Особые предметы', 'Special Items (трофеи событий и редкости) кладутся на отдельную страницу. XP не дают, только для коллекции и оценки музея.'),
     step('Включи Museum API', 'Чтобы сайт видел музей: SkyBlock Menu → Settings → API Settings → Museum API.'),
   ],
+  accessories: [
+    step('Клади всё в Accessory Bag', 'Accessory Power считается только у аксессуаров в сумке: SkyBlock Menu → Your Bags → Accessory Bag. Из одной линейки (Talisman → Ring → Artifact) считается старший.'),
+    step('Выбери Power у Maxwell', 'Maxwell стоит в Hub, его меню открывается и из сумки: Accessory Bag Thaumaturgy. Без выбранной Power очки не дают статов.'),
+    step('Распредели Tuning Points', 'В том же меню — Stats Tuning: каждые 10 Accessory Power дают одно очко. Перекладывать очки можно бесплатно.'),
+    step('Добирай дешёвое', 'Сначала аксессуары у NPC и простые крафты по коллекциям, потом старшие ступени своих линеек. Блок «Что сделать дальше» считает цену за одно очко.'),
+    step('Recombobulator 3000 — после дешёвых', 'Поднимает редкость на ступень. Выгоднее всего на Legendary (+6 Accessory Power), хуже всего на Common (+2).', ['RECOMBOBULATOR_3000']),
+    step('Следи за слотами', 'Слоты сумки дают коллекция Redstone и Jacobus в Community Center. Когда слоты кончились, новые аксессуары класть некуда.'),
+  ],
+  reforges: [
+    step('Сначала случайная', 'Blacksmith в Hub ставит случайную reforge за монеты. Для начала игры этого хватает: перековывай, пока не выпадет подходящая.'),
+    step('Потом камень', 'Reforge Stone кладут в Anvil справа, вещь слева. Камень даёт свою reforge и тратится. Цена применения зависит от редкости камня.'),
+    step('Проверь требование', 'У многих камней для применения нужен уровень Mining. Требование написано в описании камня.'),
+    step('Смотри статы в игре', 'Команда /reforges открывает Reforge Guide со всеми reforges. Правый клик по камню показывает статы на каждой редкости.'),
+  ],
   essence: [
     step('Посмотри, что есть', 'Essence лежат на счёте профиля, а не в инвентаре. Сайт показывает их в разделе «Запасы» → «Essence» и в таблице ниже.'),
     step('Поставь звёзды', 'Меню Essence Crafting: положи предмет, и меню покажет цену следующей звезды. Начни с того, чем пользуешься каждый день: оружие и броня.'),
-    step('Купи перки', 'Открой магазин нужной эссенции и бери перки по порядку уровней. Wither Essence в первую очередь — на Forbidden-перки: статы навсегда.'),
-    step('Докупай на Bazaar', 'С Catacombs 20 недостающую эссенцию можно купить на Bazaar (Forest — без требования). Сравни цену звезды с разницей в цене предмета со звёздами и без.', ['ESSENCE_WITHER']),
+    step('Купи перки', 'Открой магазин нужной Essence и бери перки по порядку уровней. Wither Essence в первую очередь — на Forbidden-перки: статы навсегда.'),
+    step('Докупай на Bazaar', 'С Catacombs 20 недостающую Essence можно купить на Bazaar (Forest — без требования). Сравни цену звезды с разницей в цене предмета со звёздами и без.', ['ESSENCE_WITHER']),
   ],
   hunting: [
     step('Пройди обучение в Tangleburg', 'Galatea → Tangleburg: David Hunterborough, потом Alan (Huntaxe), Oden, Albert (Black Hole), Jaeger (сеть) и Auryon (лассо). В конце Kysha покажет фьюжн.', ['VENATOR_GENESIS', 'BASIC_FISHING_NET', 'ABYSMAL_LASSO']),
@@ -160,16 +174,16 @@ export const HOWTO = {
     step('Играй на арфе', 'Melody в Парке (/warp park). Песни открываются по очереди, за первое прохождение каждой — постоянный Intelligence.', ['MELODY_HAIR']),
   ],
   rift: [
-    step('Войди в Рифт', 'В Hub иди в Wizard Tower (/warp wizard), сделай Dimensional Infusion у Wizard и войди в портал.'),
-    step('Купи Enigma Cloak', 'Enigma стоит у подножия Wizard Tower в Рифте, плащ стоит 100 Motes: каждая душа даст +20 с Rift Time.', ['ENIGMA_CLOAK']),
+    step('Войди в Rift', 'В Hub иди в Wizard Tower (/warp wizard), сделай Dimensional Infusion у Wizard и войди в портал.'),
+    step('Купи Enigma Cloak', 'Enigma стоит у подножия Wizard Tower в Rift, плащ стоит 100 Motes: каждая душа даст +20 с Rift Time.', ['ENIGMA_CLOAK']),
     step('Собирай души и таймчармы', 'Координаты душ — в таблице ниже (их удобно вбить в мод с вэйпоинтами). Таймчармы ставь в галерею Elise.'),
-    step('Зарабатывай Motes', 'Собирай розовые шарики, продавай Рифт-предметы Motes Grubber, убивай боссов.'),
+    step('Зарабатывай Motes', 'Собирай розовые шарики, продавай Rift-предметы Motes Grubber, убивай боссов.'),
   ],
 };
 
 for (const k of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) HOWTO[tx`slayer-${k}`] = SLAYER;
 HOWTO['slayer-vampire'] = [
-  step('Открой Vampire Slayer', 'Нужен Globulate Timecharm и доступ в Stillgore Château в Рифте.'),
+  step('Открой Vampire Slayer', 'Нужны Sven Packmaster T3, Globulate Timecharm и доступ в Stillgore Château в Rift.'),
   step('Возьми квест', 'Maddox в замке Stillgore Château, оплата в Motes.'),
   ...SLAYER.slice(1, 4),
 ];
@@ -184,7 +198,7 @@ HOWTO.diana = [
 
 /** Секция «Как это делать — пошагово» для гайда (или null). */
 // Гайды, переделанные по «Шаблону гайда v1» (docs/guide-template.md): шаги карточками в ряд
-const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy']);
+const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy', 'slayer-zombie', 'slayer-spider', 'slayer-wolf', 'slayer-enderman', 'slayer-blaze', 'slayer-vampire']);
 export function howtoSection(id) {
   const items = HOWTO[id];
   if (!items) return null;

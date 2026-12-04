@@ -1,4 +1,4 @@
-// Анализ прогресса в Рифте по данным профиля (member.rift, member.inv.rift, member.slayers.vampire).
+// Анализ прогресса в Rift по данным профиля (member.rift, member.inv.rift, member.slayers.vampire).
 // Чистые функции без сети: справочник в ./data.js.
 import { AREAS, SOULS, AMBIGUOUS_SOUL_CODES, TIMECHARMS, EYES, CATS, SHOP, SOUL_PURCHASES, VAMPIRE_XP } from './data.js';
 import { tx } from '../../i18n/msg.js';
@@ -13,7 +13,7 @@ const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const CODE_TO_SOUL = new Map(SOULS.flatMap(s => s.api.map(c => [norm(c), s.id])));
 const AMBIG = new Set(AMBIGUOUS_SOUL_CODES.map(norm));
 
-/** Предметы, которые лежат в Рифте (инвентарь, броня, снаряжение, эндер-сундук Рифта). */
+/** Предметы, которые лежат в Rift (инвентарь, броня, снаряжение, эндер-сундук Rift). */
 export function riftItems(m) {
   const r = m?.inv?.rift || {};
   const ids = new Set();
@@ -103,7 +103,7 @@ export function vampireStatus(m) {
   return { level, max: VAMPIRE_XP.length, xp, nextXp: next ?? null };
 }
 
-/** Полный разбор прогресса Рифта + приоритетный список «что делать дальше». */
+/** Полный разбор прогресса Rift + приоритетный список «что делать дальше». */
 export function analyzeRift(m, { marks = {}, petLevel } = {}) {
   const rift = m?.rift || {};
   const items = riftItems(m);
@@ -132,10 +132,10 @@ export function analyzeRift(m, { marks = {}, petLevel } = {}) {
 
   const next = [];
   const add = (priority, title, why) => next.push({ priority, title, why });
-  if (!rift.boughtCloak) add(95, 'Купи Enigma Cloak у Enigma за 100 Motes', 'Enigma стоит у подножия Wizard Tower в Рифте. Каждая найденная Enigma Soul добавляет плащу +20 с Rift Time.');
+  if (!rift.boughtCloak) add(95, 'Купи Enigma Cloak у Enigma за 100 Motes', 'Enigma стоит у подножия Wizard Tower в Rift. Каждая найденная Enigma Soul добавляет плащу +20 с Rift Time.');
   for (const c of charms.filter(c => c.inBag)) add(92, tx`Отнеси ${c.name} в галерею Elise`, 'Таймчарм уже у тебя, но засчитывается только после того, как его поставят в Rift Gallery.');
   // Призму советуем, только если она уже у игрока: на аукционе она стоит больше миллиарда
-  if (!m?.riftPrism && m?.inv && hasAnywhere(m, 'RIFT_PRISM')) add(90, 'Употреби Rift Prism', 'Призма уже у тебя: навсегда +11 Magical Power и бесплатный вход в Рифт.');
+  if (!m?.riftPrism && m?.inv && hasAnywhere(m, 'RIFT_PRISM')) add(90, 'Употреби Rift Prism', 'Призма уже у тебя: навсегда +11 Accessory Power и бесплатный вход в Rift.');
   // Души в текущих доступных зонах
   const easy = souls.list.filter(s => s.status !== 'found' && visited.has(s.area));
   const left = easy.length - (souls.unexplained ? Math.min(souls.unexplained, easy.filter(s => s.status === 'maybe').length) : 0);

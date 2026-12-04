@@ -1,7 +1,7 @@
 {
  "Базовые статы": "Base stats",
  "Аксессуары (сумма по лору)": "Accessories (sum from lore)",
- "Accessory Power {0} (×{1} от {2} MP)": "Accessory Power {0} (×{1} from {2} MP)",
+ "Accessory Power {0} (×{1} от {2} AP)": "Accessory Power {0} (×{1} from {2} AP)",
  "Уникальный бонус {0}": "Unique bonus {0}",
  "Питомец {0} ({1}, ур. {2})": "Pet {0} ({1}, lvl {2})",
  "Скиллы": "Skills",
@@ -12,8 +12,9 @@
  "бонусы мэров": "mayor bonuses",
  "Booster Cookie и прочие временные эффекты": "Booster Cookie and other temporary effects",
  "перки Undead Essence (статы в данже)": "Undead Essence perks (dungeon stats)",
- "двойной Magical Power данжевых аксессуаров": "double Magical Power of dungeon accessories",
+ "двойной Accessory Power данжевых аксессуаров": "double Accessory Power of dungeon accessories",
  "бонусы класса": "class bonuses",
  "Песни Melody's Harp": "Melody's Harp songs",
- "Перк питомца {0}: +{1}% к статам": "Pet perk {0}: +{1}% stats"
+ "Перк питомца {0}: +{1}% к статам": "Pet perk {0}: +{1}% stats",
+ "Power {0} (×{1} от {2} Accessory Power)": "Power {0} (×{1} from {2} Accessory Power)"
 }

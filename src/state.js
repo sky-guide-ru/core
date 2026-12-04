@@ -148,7 +148,7 @@ export function diffFeed(prev, cur) {
     const d = xp - (prev.slayers?.[k] || 0);
     if (d > 0) ev.push({ t: cur.t, kind: 'slayer', text: tx`+${d.toLocaleString('ru-RU')} опыта слеера: ${SLAYERS[k]?.name || k}` });
   }
-  if (cur.mp !== prev.mp) ev.push({ t: cur.t, kind: 'mp', text: tx`Magical Power: ${prev.mp} → ${cur.mp}` });
+  if (cur.mp !== prev.mp) ev.push({ t: cur.t, kind: 'mp', text: tx`Accessory Power: ${prev.mp} → ${cur.mp}` });
   if (Math.floor(cur.sb) > Math.floor(prev.sb)) ev.push({ t: cur.t, kind: 'level', text: tx`Новый уровень SkyBlock: ${Math.floor(cur.sb)}!` });
   if (Math.floor(cur.cata) > Math.floor(prev.cata)) ev.push({ t: cur.t, kind: 'level', text: tx`Catacombs ${Math.floor(cur.cata)}!` });
   const dc = cur.coins - prev.coins;

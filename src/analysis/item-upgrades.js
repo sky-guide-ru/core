@@ -393,7 +393,7 @@ const DRILL_PARTS = [
 const ENRICH_ID = 'ACCESSORY_ENRICHMENT';
 const ENRICH_RARITIES = new Set(['LEGENDARY', 'MYTHIC']);
 const MP_BY_RARITY = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22, DIVINE: 22, SPECIAL: 3, 'VERY SPECIAL': 5 };
-/** Польза шага в Magical Power: «+4 Magical Power · 1,2 млн за 1 MP» (цена за 1 MP считается на клиенте из cost) */
+/** Польза шага в Accessory Power: «+4 Accessory Power · 1,2 млн за 1 AP» (цена за 1 AP считается на клиенте из cost) */
 const mpGain = n => (n > 0 ? { gain: { mp: n } } : {});
 
 function part(it, id) { return (it.upgrades || []).find(u => u.id === id); }
@@ -415,7 +415,7 @@ function extraSteps(it, cls, ctx) {
   if (cls.kind !== 'pet' && it.rarity && rarityIdx >= 0 && rarityIdx < 7) {
     const accGain = cls.kind === 'accessory' && !it.recomb ? (MP_BY_RARITY[RARITIES[Math.min(rarityIdx + 1, 5)]] || 0) - (MP_BY_RARITY[it.rarity] || 0) : 0;
     s.push(simple('recomb', 'core', 'Recombobulator 3000 (+1 редкость)', it.recomb ? 1 : 0, 1, 'RECOMBOBULATOR_3000', ctx, cls.kind === 'accessory' ? 4 : 7,
-      { why: cls.kind === 'accessory' ? 'больше Magical Power' : 'выше редкость — сильнее реформа и самоцветы', ...mpGain(accGain) }));
+      { why: cls.kind === 'accessory' ? 'больше Accessory Power' : 'выше редкость — сильнее реформа и самоцветы', ...mpGain(accGain) }));
   }
   if (cls.kind === 'weapon' || cls.kind === 'armor') {
     const hpb = Number(it.hpb || 0);
@@ -462,7 +462,7 @@ function extraSteps(it, cls, ctx) {
       const p = ctx.priceOf(next), own = sellOld ? (ctx.sellOf || ctx.priceOf)(it.id) : 0;
       const nextRarity = ctx.getItem(next)?.rarity;
       const mp = nextRarity ? (MP_BY_RARITY[RARITIES[Math.min(RARITIES.indexOf(nextRarity) + (it.recomb ? 1 : 0), 6)]] || 0) - (MP_BY_RARITY[it.rarity] || 0) : 0;
-      s.push({ key: 'acc_upgrade', group: 'core', title: tx`Следующая версия: ${ctx.getItem(next)?.name || title(next)}`, current: it.name || it.id, target: ctx.getItem(next)?.name || next, done: false, cost: p ? Math.max(p - own, p * 0.1) : null, parts: [{ id: next, count: 1, price: p }], impact: 5, why: sellOld ? 'больше Magical Power; старую версию можно продать' : 'больше Magical Power; старая версия в Museum или Soulbound, её не продать', approx: true, ...mpGain(mp) });
+      s.push({ key: 'acc_upgrade', group: 'core', title: tx`Следующая версия: ${ctx.getItem(next)?.name || title(next)}`, current: it.name || it.id, target: ctx.getItem(next)?.name || next, done: false, cost: p ? Math.max(p - own, p * 0.1) : null, parts: [{ id: next, count: 1, price: p }], impact: 5, why: sellOld ? 'больше Accessory Power; старую версию можно продать' : 'больше Accessory Power; старая версия в Museum или Soulbound, её не продать', approx: true, ...mpGain(mp) });
     }
   }
   if (it.attributes && typeof it.attributes === 'object') {

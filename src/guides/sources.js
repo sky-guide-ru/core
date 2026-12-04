@@ -37,6 +37,8 @@ const WIKI_EXTRA = {
   minions: ['Minions'],
   museum: ['Museum', 'Museum/Items'],
   collectibles: ['Fairy Souls', 'Abiphones'],
+  accessories: ['Accessories', 'Accessory Bag', 'Maxwell', 'Power Stones'],
+  reforges: ['Reforging', 'Reforge Stones'],
   enchanting: ['Experiments', 'Experimentation Table', 'Enchanting', 'Metaphysical Serum'],
   alchemy: ['Alchemy', 'Potions', 'God Potion', 'Booster Cookie', 'Mixins', 'Brewing Stand'],
   taming: ['Taming', 'Pets', 'Pet Items', 'Fann', 'Pet Food', 'Kat', 'George'],

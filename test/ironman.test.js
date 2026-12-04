@@ -68,10 +68,10 @@ test('Ironman: в плане нет покупок на рынке, вместо
   assert.equal(s.get('cookie').cost, undefined);
   // Аксессуары: сначала то, что продаёт NPC, потом крафт, потом дроп — а не по цене AH
   const acc = s.get('mp-cheap');
-  assert.match(acc.title, /^Добудь 3 аксессуара: \+14 MP$/);
-  assert.match(acc.how[0], /^Zombie Talisman — \+3 MP: купить у NPC Adventurer \(~500\)/);
-  assert.match(acc.how[1], /^Farming Talisman — \+3 MP: скрафтить/);
-  assert.match(acc.how[2], /^Rare Thing — \+8 MP: выпадает с Zombie Lord/);
+  assert.match(acc.title, /^Добудь 3 аксессуара: \+14 AP$/);
+  assert.match(acc.how[0], /^Zombie Talisman — \+3 AP: купить у NPC Adventurer \(~500\)/);
+  assert.match(acc.how[1], /^Farming Talisman — \+3 AP: скрафтить/);
+  assert.match(acc.how[2], /^Rare Thing — \+8 AP: выпадает с Zombie Lord/);
   assert.equal(acc.cost, undefined, 'не всё продаёт NPC — цены у шага нет');
 });
 

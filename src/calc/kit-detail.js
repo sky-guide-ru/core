@@ -75,7 +75,7 @@ export function upgradeHints(c, o = {}) {
   const noRecomb = armor.filter(i => !i.recomb);
   if (noRecomb.length) out.push(tx`Recombobulator 3000 на ${list(noRecomb.map(ru))}${cost('RECOMBOBULATOR_3000')} за штуку: +1 редкость и больше статов`);
   // Вещи уже прокачаны — тогда советуем то, что поднимает урон или живучесть помимо брони
-  if (!out.length && o.lack?.includes('damage')) out.push('Урон сверх вещей: больше Magical Power в Accessory Bag, зелья Strength и Critical, God Potion');
+  if (!out.length && o.lack?.includes('damage')) out.push('Урон сверх вещей: больше Accessory Power в Accessory Bag, зелья Strength и Critical, God Potion');
   if (!out.length && o.lack?.includes('survive')) out.push('Живучесть сверх вещей: зелья Healing и Absorption, питомец с лечением, Wand of Atonement');
   if (out.length === 1 && o.lack?.length === 2) out.push('Живучесть сверх вещей: зелья Healing и Absorption, питомец с лечением, Wand of Atonement');
   return out.slice(0, 3);

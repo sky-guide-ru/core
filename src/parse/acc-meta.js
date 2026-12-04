@@ -72,7 +72,7 @@ export function tierOf(id, up, coveredBy) {
 
 /**
  * Шаги «что сделать дальше»: купить недостающий, поднять tier, Recombobulator, Accessory Enrichment.
- * cost — монеты (null, если цены нет), gain — +MP; у Enrichment gain 0 и tuning 1.
+ * cost — монеты (null, если цены нет), gain — +AP; у Enrichment gain 0 и tuning 1.
  */
 export function accSteps({ list, missing, mpBy, noMarket = false }) {
   const steps = [];
@@ -80,7 +80,7 @@ export function accSteps({ list, missing, mpBy, noMarket = false }) {
   const buy = noMarket ? id => npcCoinPrice(neu.items, id) || null : id => buyPriceOf(id) || priceOf(id) || null;
   const recombPrice = buy('RECOMBOBULATOR_3000');
   const enrichPrice = buy(ENRICH_ID);
-  // недостающие: по одному на семейство — самый дешёвый за 1 MP
+  // недостающие: по одному на семейство — самый дешёвый за 1 AP
   const fam = new Map();
   for (const r of missing) {
     if (!r.price || r.upgradeFrom) continue; // апгрейд своего — это шаг «tier»
@@ -99,7 +99,7 @@ export function accSteps({ list, missing, mpBy, noMarket = false }) {
       const cost = full ? Math.max(full - (a.sellable === false ? 0 : a.value || 0), full * 0.1) : null;
       if (gain > 0) steps.push({ kind: 'tier', id: a.id, name: a.next.name, target: a.next.id, from: a.name, rarity: nr, cost, gain });
     }
-    if (a.canRecomb) steps.push({ kind: 'recomb', id: a.id, name: a.name, rarity: a.rarity, to: up1(a.rarity), cost: recombPrice, gain: (mpBy[up1(a.rarity)] || 0) - (mpBy[a.rarity] || 0) });
+    if (a.canRecomb) steps.push({ kind: 'recomb', id: a.id, name: a.name, rarity: a.rarity, to: up1(a.rarity), cost: recombPrice, gain: ((mpBy[up1(a.rarity)] || 0) - (mpBy[a.rarity] || 0)) * (a.id === 'HEGEMONY_ARTIFACT' ? 2 : 1) });
     if (a.canEnrich && !a.enrichment) steps.push({ kind: 'enrich', id: a.id, name: a.name, rarity: a.rarity, cost: enrichPrice, gain: 0, tuning: 1 });
   }
   const per = s => s.gain > 0 && s.cost ? s.cost / s.gain : Infinity;

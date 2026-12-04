@@ -2,6 +2,7 @@
 // Источники: NotEnoughUpdates-REPO (items/*.json: требования слеера, рецепты; constants/rngscore.json: дропы RNG-метра;
 // constants/leveling.json и misc.json: опыт и стоимость квестов) и вики hypixel-skyblock.fandom.com (тиры, HP, механики).
 // Сверено 2026-11-23. Если в игре что-то поменяется — правится здесь, логика гайдов не трогается.
+// 2026-12-04: HP, механики тиров и требования открытия сверены заново с hypixelskyblock.minecraft.wiki (Tarantula, Sven, Voidgloom, Inferno, Riftstalker).
 
 // ---------- Slayers ----------
 // Стоимость квеста по тирам. Блейз дороже остальных, вампир платится Motes.
@@ -37,11 +38,11 @@ export const SLAYER_INFO = {
     title: 'Tarantula Broodfather', ru: 'Паук', icon: 'TARANTULA_HELMET', where: "Spider's Den → Arachne's Burrow (и верхушка горы)",
     unlock: 'Нужен Revenant Horror T2',
     tiers: [
-      { hp: '—', mech: 'Первый тир' },
-      { hp: '—', mech: 'Сильнее предыдущего' },
-      { hp: '—', mech: 'Сильнее предыдущего' },
-      { hp: '—', mech: 'Сильнее предыдущего' },
-      { hp: '—', mech: 'Высший тир' },
+      { hp: '2 500', mech: 'Backstab: прыгает за спину и бьёт на 20% сильнее' },
+      { hp: '50 тыс.', mech: 'Noxious Paralysis: яд режет Vitality на 15% и Speed на 10%' },
+      { hp: '1 млн', mech: 'Web of Lies на 66% и 33% HP: телепорт выключен, сломай 2 Egg Sacs, иначе вылупятся помощники' },
+      { hp: '2,5 млн', mech: 'Bat Barrage: Primordial Bats, их не берёт Magic Damage; Egg Sacs уже 3' },
+      { hp: '10 млн', mech: 'Ability Damage не проходит, босс лечится; после смерти встаёт Conjoined Brood с 20 млн HP. Нужны Combat 25 и Spider Slayer 7' },
     ],
     gear: [
       'Броня: Tarantula (с 4–5 уровня) → Primordial (7 уровень)',
@@ -54,10 +55,10 @@ export const SLAYER_INFO = {
     title: 'Sven Packmaster', ru: 'Волк', icon: 'MASTIFF_HELMET', where: 'Hub → Ruins или Howling Cave в Парке',
     unlock: 'Нужен Tarantula Broodfather T2',
     tiers: [
-      { hp: '—', mech: 'Быстрые удары с истинным уроном (True Damage)' },
-      { hp: '—', mech: 'Больше урона и здоровья' },
-      { hp: '—', mech: 'На 50% HP зовёт щенков и неуязвим, пока они живы' },
-      { hp: '—', mech: 'То же, сильнее; лучший тир для фарма' },
+      { hp: '2 000', mech: 'Agile: маленький и быстрый, попасть труднее' },
+      { hp: '40 тыс.', mech: 'True Damage: 10 урона за удар мимо Defense' },
+      { hp: '750 тыс.', mech: 'Call the Pups на 50% HP: 5 щенков, босс неуязвим, пока они живы; True Damage 50' },
+      { hp: '2 млн', mech: 'То же, True Damage 440 за удар; лучший тир для фарма' },
     ],
     gear: [
       'Нужна истинная защита (True Defense): Mastiff даёт много здоровья, Sorrow/Necron тоже подходят',
@@ -88,7 +89,7 @@ export const SLAYER_INFO = {
     unlock: 'Нужен Voidgloom Seraph T3',
     tiers: [
       { hp: '2,5 млн', mech: 'Immolate: истинный урон каждую секунду; на 50% HP делится на Quazii и Typhoeus' },
-      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если аттюнмент кинжала не совпал; щит меняется каждые 8 ударов' },
+      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если аттюнмент кинжала не совпал; щит меняется каждые 8 ударов. Fire Pillars: сломай столб 8 ударами за 7 с' },
       { hp: '45 млн', mech: 'Огненные ямы (DDR Apocalypse), луч у Quazii' },
       { hp: '150 млн', mech: 'Огненный след у Typhoeus, демоны делятся на 2/3 и 1/3 HP' },
     ],
@@ -101,21 +102,21 @@ export const SLAYER_INFO = {
   },
   vampire: {
     title: 'Riftstalker Bloodfiend', ru: 'Вампир', icon: 'STEAK_STAKE', where: 'Rift → Stillgore Château',
-    unlock: 'Прошлые слееры не нужны: дорогу в Stillgore Château открывает Globulate Timecharm в Rift',
+    unlock: 'Нужен Sven Packmaster T3 и дорога в Stillgore Château (Globulate Timecharm в Rift)',
     motes: true,
     tiers: [
       { hp: '625', mech: 'Coagulation, Spectral Form, Mania' },
       { hp: '1100', mech: 'Twinclaws (уклоняйся), Stonewrath' },
       { hp: '1800', mech: 'Killer Spring, Impel (жми нужную кнопку)' },
-      { hp: '2400', mech: 'Больше урона' },
-      { hp: '3000', mech: 'Blood Ichor' },
+      { hp: '2400', mech: 'Всё прежнее, бьёт сильнее. Нужен Combat 15' },
+      { hp: '3000', mech: 'Blood Ichor: кровавые лужи, из них надо выходить. Нужен Combat 25' },
     ],
     gear: [
-      'В Рифте своё снаряжение: всё решают Hearts и Rift-статы, а не броня основного мира',
+      'В Rift своё снаряжение: всё решают Hearts и Rift-статы, а не броня основного мира',
       'Steak Stake (2 уровень) добивает босса на низком HP; Super Sharp \'n Stabby Steak Stake — с 3 уровня',
       'Silver-Laced Karambit → Silver-Twist Karambit, Leggings of the Coven, Lively Sepulture Chestplate (5 уровень)',
     ],
-    money: 'Денег почти не даёт: ценность в постоянных статах и SkyBlock XP. Редкие McGrubber\'s Burger и Unfanged Vampire Part полезны в Рифте.',
+    money: 'Монет почти не даёт, зато окупается в Motes: 1 000 за босса плюс дроп для Motes Grubber. Главная ценность — Rift Time и SkyBlock XP за уровни, McGrubber\'s Burger и Unfanged Vampire Part.',
   },
 };
 

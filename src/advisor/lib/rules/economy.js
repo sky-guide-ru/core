@@ -1,4 +1,4 @@
-// Аксессуары и Magical Power, питомцы, миньоны, коллекции, заработок и план покупок.
+// Аксессуары и Accessory Power, питомцы, миньоны, коллекции, заработок и план покупок.
 import KEY_PETS from '../../data/key-pets.json' with { type: 'json' };
 import LADDERS from '../../data/ladders.json' with { type: 'json' };
 import { tamingCapPlan, RARITIES } from '../../../analysis/pet-score.js';
@@ -13,7 +13,7 @@ const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%
 const statLine = d => [['strength', 'Strength'], ['crit_damage', 'Crit Damage'], ['crit_chance', 'Crit Chance'], ['health', 'Health'], ['defense', 'Defense'], ['intelligence', 'Intelligence']]
   .filter(([k]) => Math.round(d[k] || 0)).map(([k, n]) => tx`${d[k] > 0 ? '+' : ''}${Math.round(d[k])} ${n}`).join(', ');
 
-/** Расчёт для шага: что дадут статы от прибавки Magical Power. Без листа статов — null */
+/** Расчёт для шага: что дадут статы от прибавки Accessory Power. Без листа статов — null */
 export function mpCalc(ctx, gain, cost) {
   const base = powerBase(ctx.power);
   if (!base || !ctx.m.selectedPower || !gain) return null;
@@ -67,19 +67,19 @@ function noMarketAccessories(ctx, add, acc, mp, nextMs) {
   const gain = pick.reduce((g, r) => g + r.gain, 0);
   const coins = pick.reduce((c, r) => c + (r.hint.kind === 'npc' ? r.hint.coins : 0), 0);
   add({
-    id: 'mp-cheap', cat: 'Аксессуары и Magical Power', priority: 88, effort: 'часы',
-    title: ru`Добудь ${pick.length} ${plural(pick.length, 'аксессуар', 'аксессуара', 'аксессуаров')}: +${gain} MP`,
-    why: ru`Сейчас ${fmtNum(mp)} MP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. В ${ctx.mode.label} аксессуары не купить на рынке, поэтому сначала те, что продаёт NPC или легко скрафтить.`,
-    how: pick.map(r => ru`${r.name} — +${r.gain} MP: ${r.hint.text}${r.hint.kind === 'npc' ? tx` (~${fmtCoins(r.hint.coins)})` : ''}${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom}` : ''}`),
+    id: 'mp-cheap', cat: 'Аксессуары и Accessory Power', priority: 88, effort: 'часы',
+    title: ru`Добудь ${pick.length} ${plural(pick.length, 'аксессуар', 'аксессуара', 'аксессуаров')}: +${gain} AP`,
+    why: ru`Сейчас ${fmtNum(mp)} AP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. В ${ctx.mode.label} аксессуары не купить на рынке, поэтому сначала те, что продаёт NPC или легко скрафтить.`,
+    how: pick.map(r => ru`${r.name} — +${r.gain} AP: ${r.hint.text}${r.hint.kind === 'npc' ? tx` (~${fmtCoins(r.hint.coins)})` : ''}${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom}` : ''}`),
     items: pick.map(r => r.id),
     cost: coins && pick.every(r => r.hint.kind === 'npc') ? coins : undefined,
-    payoff: tx`+${gain} MP`,
+    payoff: tx`+${gain} AP`,
     calc: mpCalc(ctx, gain, 0) || undefined,
     link: 'accessories',
   });
 }
 
-// Граница «выгодного» аксессуара: сколько монет за 1 Magical Power ещё считаем дёшево
+// Граница «выгодного» аксессуара: сколько монет за 1 Accessory Power ещё считаем дёшево
 export const CHEAP_MP_COINS = 15_000_000;
 export const MP_MILESTONES = [500, 750, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700];
 // Уникальные крафты миньонов → слотов миньонов (без слотов из Community Shop)
@@ -101,15 +101,15 @@ export function accessoryRules(ctx, add) {
   // Ironman, Stranded, Bingo: аксессуары не купить — порядок по тому, что проще добыть (NPC → крафт → дроп), а не по цене AH
   if (!ctx.market && acc?.missing?.length) noMarketAccessories(ctx, add, acc, mp, nextMs);
   else if (acc?.cheapestNext?.length) {
-    // Две группы: выгодные (дёшево за 1 MP) — наверх плана, дорогие — отдельным шагом «на потом».
-    // Иначе в один шаг попадали аксессуары по 100+ млн за 1 MP, и «главным» становилась покупка на миллиарды.
+    // Две группы: выгодные (дёшево за 1 AP) — наверх плана, дорогие — отдельным шагом «на потом».
+    // Иначе в один шаг попадали аксессуары по 100+ млн за 1 AP, и «главным» становилась покупка на миллиарды.
     const need = nextMs ? nextMs - mp : 50;
     const cheapLimit = Math.max(CHEAP_MP_COINS, Math.min(CHEAP_MP_COINS * 2, (ctx.liquid || 0) * 0.005));
     const cheap = [], dear = [];
     let got = 0;
     for (const r of acc.cheapestNext) {
       if (got >= need && cheap.length >= 5) break;
-      // две версии одного аксессуара MP не складывают — берём только первую (самую выгодную)
+      // две версии одного аксессуара AP не складывают — берём только первую (самую выгодную)
       if (r.family && [...cheap, ...dear].some(p => p.family?.includes(r.id) || r.family.includes(p.id))) continue;
       const isCheap = !ctx.hasPrices || !r.perMp || r.perMp <= cheapLimit;
       if (isCheap && cheap.length < 15) cheap.push(r);
@@ -118,7 +118,7 @@ export function accessoryRules(ctx, add) {
       got += r.gain;
     }
     const sum = list => ({ gain: list.reduce((g, r) => g + r.gain, 0), cost: list.reduce((c, r) => c + (r.price || 0), 0) });
-    const line = r => ru`${r.name} — +${r.gain} MP, ~${fmtCoins(r.price)} (${fmtCoins(r.perMp)} за 1 MP)${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom} (доплата за вычетом старой версии)` : ''}`;
+    const line = r => ru`${r.name} — +${r.gain} AP, ~${fmtCoins(r.price)} (${fmtCoins(r.perMp)} за 1 AP)${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom} (доплата за вычетом старой версии)` : ''}`;
     if (cheap.length) {
       // По карману: столько выгодных, сколько покрывают деньги на руках и в банке; остальное — строкой «на потом»
       let wallet = ctx.hasPrices && ctx.liquid >= 0 ? ctx.liquid : Infinity;
@@ -128,16 +128,16 @@ export function accessoryRules(ctx, add) {
       const { gain, cost } = sum(list);
       const rest = now.length && later.length ? sum(later) : null;
       add({
-        id: 'mp-cheap', cat: 'Аксессуары и Magical Power', priority: 88, effort: 'минуты, нужны монеты',
+        id: 'mp-cheap', cat: 'Аксессуары и Accessory Power', priority: 88, effort: 'минуты, нужны монеты',
         title: now.length
-          ? ru`Докупи ${now.length} ${plural(now.length, 'выгодный аксессуар', 'выгодных аксессуара', 'выгодных аксессуаров')} по карману: +${gain} MP за ~${fmtCoins(cost)}`
-          : ru`Выгодные аксессуары, когда появятся деньги: +${gain} MP за ~${fmtCoins(cost)}`,
-        why: ru`Сейчас ${fmtNum(mp)} MP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Magical Power усиливает все статы через Power в Accessory Bag — это самый дешёвый рост урона на твоём этапе.`,
+          ? ru`Докупи ${now.length} ${plural(now.length, 'выгодный аксессуар', 'выгодных аксессуара', 'выгодных аксессуаров')} по карману: +${gain} AP за ~${fmtCoins(cost)}`
+          : ru`Выгодные аксессуары, когда появятся деньги: +${gain} AP за ~${fmtCoins(cost)}`,
+        why: ru`Сейчас ${fmtNum(mp)} AP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Accessory Power усиливает все статы через Power в Accessory Bag — это самый дешёвый рост урона на твоём этапе.`,
         // Сколько слотов в Accessory Bag, Hypixel API прямо не отдаёт — не обещаем, что место есть
-        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} MP за ~${fmtCoins(rest.cost)}` : null, bagLine(m)].filter(Boolean),
+        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null, bagLine(m)].filter(Boolean),
         items: list.map(r => r.id),
         cost: cost || undefined,
-        payoff: tx`+${gain} MP`,
+        payoff: tx`+${gain} AP`,
         calc: mpCalc(ctx, gain, cost) || undefined,
         link: 'accessories',
       });
@@ -145,13 +145,13 @@ export function accessoryRules(ctx, add) {
     if (dear.length) {
       const { gain, cost } = sum(dear);
       add({
-        id: 'mp-expensive', cat: 'Аксессуары и Magical Power', priority: cheap.length ? 40 : 52, effort: 'дорого',
-        title: ru`Дорогие аксессуары на потом: ${dear.length} шт., +${gain} MP за ~${fmtCoins(cost)}`,
-        why: ru`Каждый из них стоит больше ${fmtCoins(cheapLimit)} за 1 MP. Это вложение на будущее: сначала прокачай отстающие скиллы и слееров и закрой дешёвые шаги выше, а сюда откладывай со своего заработка.`,
+        id: 'mp-expensive', cat: 'Аксессуары и Accessory Power', priority: cheap.length ? 40 : 52, effort: 'дорого',
+        title: ru`Дорогие аксессуары на потом: ${dear.length} шт., +${gain} AP за ~${fmtCoins(cost)}`,
+        why: ru`Каждый из них стоит больше ${fmtCoins(cheapLimit)} за 1 AP. Это вложение на будущее: сначала прокачай отстающие скиллы и слееров и закрой дешёвые шаги выше, а сюда откладывай со своего заработка.`,
         how: dear.map(line),
         items: dear.map(r => r.id),
         cost: cost || undefined,
-        payoff: tx`+${gain} MP`,
+        payoff: tx`+${gain} AP`,
         calc: mpCalc(ctx, gain, cost) || undefined,
         link: 'accessories',
       });
@@ -162,17 +162,17 @@ export function accessoryRules(ctx, add) {
     const perMp = acc.recombGain ? acc.recombPrice * acc.notRecombCount / acc.recombGain : null;
     const recombHint = !ctx.market && ctx.obtain('RECOMBOBULATOR_3000');
     add({
-      id: 'mp-recomb', cat: 'Аксессуары и Magical Power', priority: 58, effort: ctx.market ? 'дорого' : 'нужно добыть',
-      title: ru`Рекомбобулируй аксессуары: ${acc.notRecombCount} шт., до +${acc.recombGain} MP`,
+      id: 'mp-recomb', cat: 'Аксессуары и Accessory Power', priority: 58, effort: ctx.market ? 'дорого' : 'нужно добыть',
+      title: ru`Рекомбобулируй аксессуары: ${acc.notRecombCount} шт., до +${acc.recombGain} AP`,
       why: !ctx.market ? ru`Recombobulator 3000 поднимает редкость на ступень. В ${ctx.mode.label} его не купить${recombHint ? ru`: ${recombHint.text}` : ''}. Сначала добывай новые аксессуары, рекомб — когда они закончатся.`
-        : ru`Recombobulator 3000 поднимает редкость на ступень. Сейчас ~${fmtCoins(acc.recombPrice)} за штуку${perMp ? ru`, в среднем ~${fmtCoins(perMp)} за 1 MP` : ''}. Делай это, когда дешёвые новые аксессуары закончатся (сравни с ценой за MP в шаге выше).`,
-      how: ['Начинай с Legendary-аксессуаров: Legendary → Mythic даёт +6 MP', 'Применяется на Reforge Anvil'],
+        : ru`Recombobulator 3000 поднимает редкость на ступень. Сейчас ~${fmtCoins(acc.recombPrice)} за штуку${perMp ? ru`, в среднем ~${fmtCoins(perMp)} за 1 AP` : ''}. Делай это, когда дешёвые новые аксессуары закончатся (сравни с ценой за AP в шаге выше).`,
+      how: ['Начинай с Legendary-аксессуаров: Legendary → Mythic даёт +6 AP', 'Применяется на Reforge Anvil'],
       items: ['RECOMBOBULATOR_3000'],
     });
   }
 
-  // Rift Prism (+11 MP) — редкий предмет с аукциона, стоит больше миллиарда. Это не «быстрая победа»:
-  // советуем, только если призма уже лежит у игрока или её цена за 1 MP выгодна / по карману.
+  // Rift Prism (+11 AP) — редкий предмет с аукциона, стоит больше миллиарда. Это не «быстрая победа»:
+  // советуем, только если призма уже лежит у игрока или её цена за 1 AP выгодна / по карману.
   if (m.riftPrism === false) {
     const RIFT_PRISM_MP = 11;
     const inBag = ctx.owned?.has('RIFT_PRISM');
@@ -182,21 +182,21 @@ export function accessoryRules(ctx, add) {
     if (inBag) {
       add({
         id: 'mp-rift-prism', cat: 'Быстрые победы', priority: 80, effort: 'минуты',
-        title: 'Употреби Rift Prism: +11 MP навсегда',
-        why: 'Rift Prism уже у тебя. После употребления она навсегда добавляет 11 Magical Power и бесплатный вход в Rift.',
+        title: 'Употреби Rift Prism: +11 AP навсегда',
+        why: 'Rift Prism уже у тебя. После употребления она навсегда добавляет 11 Accessory Power и бесплатный вход в Rift.',
         how: [ru`Rift Prism лежит: ${ctx.owned.get('RIFT_PRISM')[0].where}`],
         items: ['RIFT_PRISM'],
-        payoff: '+11 MP',
+        payoff: '+11 AP',
       });
     } else if (price && (perMp <= cheapLimit || price <= (ctx.liquid || 0))) {
       add({
-        id: 'mp-rift-prism', cat: 'Аксессуары и Magical Power', priority: perMp <= cheapLimit ? 70 : 38, effort: 'дорого',
-        title: ctx.market ? ru`Rift Prism: +11 MP за ~${fmtCoins(price)}` : 'Rift Prism: +11 MP навсегда',
-        why: !ctx.market ? 'После употребления даёт +11 Magical Power навсегда и бесплатный вход в Rift.' : ru`Покупается на аукционе, ~${fmtCoins(perMp)} за 1 MP. После употребления даёт +11 Magical Power навсегда и бесплатный вход в Rift.`,
-        how: [ru`Купить: Rift Prism — ~${fmtCoins(price)}`, 'Сравни цену за 1 MP с шагами про аксессуары: обычно сначала выгоднее они'],
+        id: 'mp-rift-prism', cat: 'Аксессуары и Accessory Power', priority: perMp <= cheapLimit ? 70 : 38, effort: 'дорого',
+        title: ctx.market ? ru`Rift Prism: +11 AP за ~${fmtCoins(price)}` : 'Rift Prism: +11 AP навсегда',
+        why: !ctx.market ? 'После употребления даёт +11 Accessory Power навсегда и бесплатный вход в Rift.' : ru`Покупается на аукционе, ~${fmtCoins(perMp)} за 1 AP. После употребления даёт +11 Accessory Power навсегда и бесплатный вход в Rift.`,
+        how: [ru`Купить: Rift Prism — ~${fmtCoins(price)}`, 'Сравни цену за 1 AP с шагами про аксессуары: обычно сначала выгоднее они'],
         items: ['RIFT_PRISM'],
         cost: price,
-        payoff: '+11 MP',
+        payoff: '+11 AP',
         link: 'accessories',
       });
     }
@@ -210,7 +210,7 @@ export function accessoryRules(ctx, add) {
     add({
       id: 'mp-tuning', cat: 'Быстрые победы', priority: 78, effort: 'минуты',
       title: ru`Распредели Tuning Points: использовано ${spent} из ~${points}`,
-      why: 'Каждые 10 MP дают 1 очко настройки (Tuning) — бесплатные статы. Нераспределённые очки ничего не дают.',
+      why: 'Каждые 10 AP дают 1 очко настройки (Tuning) — бесплатные статы. Нераспределённые очки ничего не дают.',
       how: ['Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning', 'Для данжей и боя обычно вкладывают в Crit Damage и Strength'],
       calc: tuningCalc(ctx, points - spent),
     });
@@ -220,16 +220,16 @@ export function accessoryRules(ctx, add) {
     add({
       id: 'mp-power', cat: 'Быстрые победы', priority: mp >= 100 ? 77 : 60, effort: 'минуты',
       title: 'Выбери Power в Accessory Bag',
-      why: 'Power превращает Magical Power в статы. Без выбранной силы большая часть пользы от аксессуаров теряется.',
+      why: 'Power превращает Accessory Power в статы. Без выбранной силы большая часть пользы от аксессуаров теряется.',
       how: ['Accessory Bag → Accessory Bag Thaumaturgy → выбери Power', 'Сильные Power открываются Power Stone (через Maxwell)'],
       calc: bp && bp.gain > 0 ? ru`Для урона мечом лучше всего ${prettyId(bp.power)}: примерно ${statLine(bp.delta)}, удар +${pct(bp.gain)}` : undefined,
     });
   } else if (m.selectedPower && bp && bp.gain >= 0.03 && m.dungeons?.selectedClass !== 'mage' && bp.power !== String(m.selectedPower).toLowerCase()) {
     // Мага не трогаем: его урон от Intelligence, а не от удара мечом
     add({
-      id: 'mp-power-switch', cat: 'Аксессуары и Magical Power', priority: 66, effort: 'минуты',
+      id: 'mp-power-switch', cat: 'Аксессуары и Accessory Power', priority: 66, effort: 'минуты',
       title: ru`Смени Power на ${prettyId(bp.power)}: удар мечом примерно +${pct(bp.gain)}`,
-      why: ru`Сейчас выбрана ${prettyId(m.selectedPower)}. При твоих ${fmtNum(mp)} MP сила ${prettyId(bp.power)} даёт больше урона в ближнем бою.${(() => { const cc = Math.round((powerBase(ctx.power)?.crit_chance || 0) + (bp.delta.crit_chance || 0)); return bp.delta.crit_chance < 0 && cc < 100 ? ru` Crit Chance упадёт примерно до ${Math.max(0, cc)}% — это уже учтено в расчёте, но критов станет меньше.` : ''; })()} Если играешь магом или тебе важнее защита, оставь как есть.`,
+      why: ru`Сейчас выбрана ${prettyId(m.selectedPower)}. При твоих ${fmtNum(mp)} AP сила ${prettyId(bp.power)} даёт больше урона в ближнем бою.${(() => { const cc = Math.round((powerBase(ctx.power)?.crit_chance || 0) + (bp.delta.crit_chance || 0)); return bp.delta.crit_chance < 0 && cc < 100 ? ru` Crit Chance упадёт примерно до ${Math.max(0, cc)}% — это уже учтено в расчёте, но критов станет меньше.` : ''; })()} Если играешь магом или тебе важнее защита, оставь как есть.`,
       how: ['Accessory Bag → Accessory Bag Thaumaturgy → выбери Power', 'Смена бесплатная, вернуть можно в любой момент'],
       calc: ctx.power?.combat?.short ? ru`Примерно ${statLine(bp.delta)} по сравнению с ${prettyId(m.selectedPower)}. Считано по набору: ${ctx.power.combat.short}` : ru`Примерно ${statLine(bp.delta)} по сравнению с ${prettyId(m.selectedPower)}`,
       link: 'accessories',

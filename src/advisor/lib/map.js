@@ -99,13 +99,13 @@ export function buildMap(ctx) {
     B.push(branch('kuudra', 'Crimson Isle и Kuudra', markCurrent(nodes), ru`репутация ${fmtNum(rep)}`));
   }
 
-  // ===== Magical Power =====
+  // ===== Accessory Power =====
   const mp = m.magicalPower || 0;
-  const mpNodes = MP_MILESTONES.map(x => ({ id: tx`mp:${x}`, title: tx`${x} MP`, status: mp >= x ? 'done' : 'available', stepId: 'mp-cheap' }));
+  const mpNodes = MP_MILESTONES.map(x => ({ id: tx`mp:${x}`, title: tx`${x} AP`, status: mp >= x ? 'done' : 'available', stepId: 'mp-cheap' }));
   markCurrent(mpNodes);
   const cur = mpNodes.find(n => n.status === 'current');
   if (cur) { const i = mpNodes.indexOf(cur); const prev = i ? MP_MILESTONES[i - 1] : 0; cur.progress = clamp((mp - prev) / (MP_MILESTONES[i] - prev), 0, 1); }
-  B.push(branch('accessories', 'Аксессуары и Magical Power', mpNodes, tx`${fmtNum(mp)} MP`));
+  B.push(branch('accessories', 'Аксессуары и Accessory Power', mpNodes, tx`${fmtNum(mp)} AP`));
 
   // ===== Снаряжение =====
   const gearNodes = [];
@@ -198,7 +198,7 @@ export function buildMap(ctx) {
   const souls = m.rift?.enigmaSouls ?? 0;
   const riftNodes = [10, 20, 30, 40, 52].map(x => ({ id: tx`rift:souls${x}`, title: tx`${x} Enigma Souls`, status: souls >= x ? 'done' : 'available', stepId: 'rift-souls' }));
   // Rift Prism стоит больше миллиарда — на карте только как уже пройденная веха, а не как «следующий шаг»
-  if (m.riftPrism) riftNodes.push({ id: 'rift:prism', title: 'Rift Prism (+11 MP)', status: 'done' });
+  if (m.riftPrism) riftNodes.push({ id: 'rift:prism', title: 'Rift Prism (+11 AP)', status: 'done' });
   const vamp = m.slayers?.vampire;
   if (vamp) riftNodes.push({ id: 'rift:vampire', title: tx`Vampire Slayer ${vamp.maxLevel}`, status: vamp.level >= vamp.maxLevel ? 'done' : 'available', detail: ru`сейчас ${vamp.level}`, stepId: 'slayer-vampire' });
   B.push(branch('rift', 'Rift', markCurrent(riftNodes), tx`${souls}/52 Enigma Souls`));

@@ -55,13 +55,13 @@ export const BITS_SHOP = [
   { id: 'DITTO_BLOB', bits: 600, use: 'Ингредиент для Ditto-скинов' },
   { id: 'BUILDERS_WAND', bits: 12000, use: 'Строительство', once: true },
   { id: 'BLOCK_ZAPPER', bits: 5000, use: 'Быстро убирать блоки', once: true },
-  { id: 'BITS_TALISMAN', bits: 15000, use: 'Аксессуар: +Magical Power, если его ещё нет', accessory: true, once: true },
+  { id: 'BITS_TALISMAN', bits: 15000, use: 'Аксессуар: +Accessory Power, если его ещё нет', accessory: true, once: true },
   { id: 'POCKET_SACK_IN_A_SACK', bits: 8000, use: 'Больше места в мешках (до 3 штук на мешок)' },
   { id: 'LARGE_DUNGEON_SACK', bits: 10000, use: 'Мешок для данж-лута', once: true },
   { id: 'RUNE_SACK', bits: 10000, use: 'Мешок для рун', once: true },
   { id: 'PORTALIZER', bits: 4800, use: 'Портал на остров' },
   { id: 'TRIO_CONTACTS_ADDON', bits: 6450, use: 'Абифон: ещё 3 контакта' },
-  { id: 'ABICASE_SUMSUNG_1', bits: 15000, use: 'Чехол абифона: +MP как аксессуар', accessory: true, once: true },
+  { id: 'ABICASE_SUMSUNG_1', bits: 15000, use: 'Чехол абифона: +AP как аксессуар', accessory: true, once: true },
   { id: 'AUTOPET_RULES_2', bits: 21000, use: '+2 правила автосмены питомцев', once: true },
   { id: 'INFERNO_FUEL_BLOCK', bits: 75, use: 'Топливо для Inferno-миньонов' },
   { id: 'EXPERTISE;1', bits: 4000, use: 'Книга Expertise (удочка)' },
@@ -103,6 +103,6 @@ export const POWER_STONES = [
   { power: "Healthy", stone: "VITAMIN_DEATH", stoneName: "Vitamin Death", rarity: "LEGENDARY", req: "Combat Skill 30", stats: {"Health": 323.97}, unique: {"Health": 200.0} },
 ];
 
-// Что даёт одно очко Stats Tuning (1 очко на каждые 10 Magical Power)
+// Что даёт одно очко Stats Tuning (1 очко на каждые 10 Accessory Power)
 export const TUNING_PER_POINT = { health: 5, defense: 1, walk_speed: 1.5, strength: 1, critical_damage: 1, critical_chance: 0.2, intelligence: 2 };
 export const TUNING_RU = { health: 'Health', defense: 'Defense', walk_speed: 'Speed', strength: 'Strength', critical_damage: 'Crit Damage', critical_chance: 'Crit Chance', attack_speed: 'Attack Speed', intelligence: 'Intelligence' };

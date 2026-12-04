@@ -67,7 +67,7 @@ const ehp = s => (s.health || 0) * (1 + (s.defense || 0) / 100);
 /** Какая метрика у вещи: { key, label, value(stats) } */
 export function metricFor(cls) {
   const kind = cls.kind, role = cls.role;
-  if (kind === 'accessory') return { key: 'mp', label: 'Magical Power', value: s => s.magical_power || 0 };
+  if (kind === 'accessory') return { key: 'mp', label: 'Accessory Power', value: s => s.magical_power || 0 };
   if (role === 'mining') return { key: 'mining', label: 'Mining Fortune', value: s => (s.mining_fortune || 0) + 0.3 * (s.mining_speed || 0) / 10 };
   if (role === 'farming') return { key: 'farming', label: 'Farming Fortune', value: s => s.farming_fortune || 0 };
   if (role === 'fishing') return { key: 'fishing', label: 'Sea Creature Chance', value: s => (s.sea_creature_chance || 0) * 10 + (s.fishing_speed || 0) };
@@ -108,7 +108,7 @@ function loreStats(lore = []) {
   }
   return out;
 }
-const fmtStats = d => Object.entries(d).filter(([k, v]) => v && (Object.values(STAT_KEY).includes(k) || k === 'magical_power')).map(([k, v]) => `+${String(Math.round(v * 10) / 10).replace('.', ',')}${k === 'crit_damage' || k === 'crit_chance' ? '%' : ''} ${(k === 'magical_power' ? 'Magical Power' : Object.keys(STAT_KEY).find(n => STAT_KEY[n] === k) || k)}`).join(', ');
+const fmtStats = d => Object.entries(d).filter(([k, v]) => v && (Object.values(STAT_KEY).includes(k) || k === 'magical_power')).map(([k, v]) => `+${String(Math.round(v * 10) / 10).replace('.', ',')}${k === 'crit_damage' || k === 'crit_chance' ? '%' : ''} ${(k === 'magical_power' ? 'Accessory Power' : Object.keys(STAT_KEY).find(n => STAT_KEY[n] === k) || k)}`).join(', ');
 
 /** Лучшие статы реформы на редкости (для Recombobulator и Reforge) */
 function reforgeStats(it, cls, ctx, rarity, metric, base) {

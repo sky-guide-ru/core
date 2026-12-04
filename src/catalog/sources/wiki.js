@@ -102,7 +102,7 @@ const ALIAS = {
   'Cave Frog': 'CAVE_FROG_BRONZE', 'Highlands Frog': 'HIGHLANDS_FROG_BRONZE', 'Puddle Jumper Trophy Frog': 'PUDDLE_JUMPER_BRONZE',
 };
 // мобы, которых вики и NEU зовут по-разному: без этого моб двоится, а у копии вики нет места
-const MOB_ALIAS = { 'Frozen Adventurer': 'FROZEN_ADVENTURER_MINIBOSS', 'Woke Golem': 'GOLEM_MONSTER', 'Angry Archaeologist': 'ANGRY_ARCHEOLOGIST_MINIBOSS' };
+const MOB_ALIAS = { 'Atoned Horror Tier V': 'REVENANT_HORROR_5_BOSS', 'Frozen Adventurer': 'FROZEN_ADVENTURER_MINIBOSS', 'Woke Golem': 'GOLEM_MONSTER', 'Angry Archaeologist': 'ANGRY_ARCHEOLOGIST_MINIBOSS' };
 export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois = []) {
   const byName = new Map();
   const norm = x => String(x || '').replace(/§./g, '').replace(/^◆\s*/, '').replace(/[’']/g, "'").trim().toLowerCase();
@@ -170,7 +170,8 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       if (!id) continue;
       const ch = (d.chance || []).map(x => clean(x));
       // босс этажа Catacombs: его «дроп» — лут сундука награды, он уже есть в таблице сундуков
-      if (!BOSS_FLOOR[mob.id]) add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [] });
+      // requirement — уровень, без которого вещь не падает («Zombie Slayer 7»)
+      if (!BOSS_FLOOR[mob.id]) add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [], ...(d.requirement ? { req: clean(d.requirement) } : {}) });
     }
   }
   // лут сундуков Catacombs: одна запись на вещь и этаж — сундук с лучшим шансом, остальные сундуки в chests

@@ -68,7 +68,7 @@ test('эссенции: перки магазина из NEU, следующий
 test('гайд «Эссенции и перки» собирается на фикстуре', () => {
   const g = buildGuide('essence', ownercatMember(), {}, { priceOf: id => PRICES[id] || 0 });
   assert.notEqual(g.status, 'error', g.summary);
-  assert.ok(g.sections.some(s => s.title === 'Твои эссенции'));
+  assert.ok(g.sections.some(s => s.title === 'Твои Essence'));
   assert.ok(g.sections.some(s => s.title === 'Перки за Wither Essence'));
   assert.ok(g.sections.some(s => /Crimson Essence/.test(s.title)));
 });
