@@ -115,7 +115,7 @@ export function petsView(sec) {
     const st = p.status?.text ?? String(p.status || '');
     const tone = p.status?.tone || 'muted';
     return {
-      key: p.id, icon: p.id, name: p.name, sub: tx`${p.tier} · ${p.stage} · ${g.use}`,
+      open: p.id, key: p.id, icon: p.id, name: p.name, sub: tx`${p.tier} · ${p.stage} · ${g.use}`,
       chip: st ? { text: st, tone } : null,
       state: tone === 'good' ? 'done' : p.next ? 'next' : undefined,
       text: p.why || '', // без правки регистра: строка переводится по словарю целиком
@@ -181,7 +181,7 @@ export function dropUsesView(ctx, { rows }) {
       .sort((a, b) => STAGES.indexOf(a.st) - STAGES.indexOf(b.st) || nameOf(cat, a.id).localeCompare(nameOf(cat, b.id)));
     const where = [...new Set(list.flatMap(u => u.br).filter(b => b !== 'slayer'))].map(b => BRANCH_RU[b] || b);
     return {
-      key: id, icon: id, name: nameOf(cat, id),
+      open: id, key: id, icon: id, name: nameOf(cat, id),
       sub: [d?.chance != null && d.chance < 1 ? tx`шанс ${String(+(d.chance * 100).toFixed(2)).replace('.', ',')}%` : d?.chance >= 1 ? tx`падает всегда` : '', d?.from > 1 ? tx`с T${d.from}` : ''].filter(Boolean).join(' · '),
       chip: { text: tx`${list.length} ${plural(list.length, 'вещь', 'вещи', 'вещей')}`, tone: 'muted' },
       facts: list.slice(0, 8).map(u => [nameOf(cat, u.id), [tx`нужно ${num(u.count)}`, u.through ? tx`через ${nameOf(cat, u.through)}` : '', STAGE_RU[u.st] || ''].filter(Boolean).join(' · ')]),
@@ -208,7 +208,7 @@ export function moneyView(ctx, { rows, tier, questCost }) {
   const total = list.reduce((a, x) => a + x.ev, 0);
   const net = total - (questCost || 0);
   const items = list.slice(0, 8).map(x => ({
-    key: x.d.id, icon: x.d.id, name: nameOf(ctx.catalog, x.d.id),
+    open: x.d.id, key: x.d.id, icon: x.d.id, name: nameOf(ctx.catalog, x.d.id),
     sub: x.d.chance >= 1 ? tx`падает всегда · ~${num(Math.round(x.n))} шт.` : tx`шанс ${pctText(x.d.chance)}${x.n > 1 ? tx` · ${num(Math.round(x.n))} шт.` : ''}`,
     chip: { text: tx`${Math.round(x.ev / total * 100)}% дохода`, tone: x.ev / total >= 0.2 ? 'good' : 'muted' },
     value: tx`~${fmtCoins(Math.round(x.ev))} за босса`,
