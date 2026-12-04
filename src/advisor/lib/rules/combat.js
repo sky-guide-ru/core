@@ -42,12 +42,15 @@ function vampireStart(ctx, sl, add) {
   const charms = timecharmStatus(ctx.m.rift || {}, riftItems(ctx.m));
   const chain = CASTLE_CHAIN.map(t => charms.find(c => c.type === t)).filter(Boolean);
   const left = chain.filter(c => !c.secured);
+  // Maddox в замке не даст квест без победы над Sven Packmaster T3
+  const svenT3 = Object.entries(ctx.m.slayers?.wolf?.kills || {}).some(([t, k]) => Number(t) >= 3 && k > 0);
+  const svenLine = svenT3 ? [] : ['Сначала убей Sven Packmaster T3: без него Maddox не даст квест вампира'];
   if (!left.length) {
     add({
       id: 'slayer-vampire', cat: 'Slayers', priority: 68, effort: 'часы',
       title: ru`Начни ${sl.name} (${sl.ru}): сейчас уровень 0`,
       why: 'Вампир-слеер (Rift) даёт постоянные статы и предметы Rift. Пять уровней качаются за пару вечеров и добавляют SkyBlock XP.',
-      how: [CASTLE_ROUTE, 'Квест у Maddox в Stillgore Château, стоит Motes, а не монеты: 2 000 за T1', 'Нужен Steak Stake, чтобы добить босса'],
+      how: [...svenLine, CASTLE_ROUTE, 'Квест у Maddox в Stillgore Château, стоит Motes, а не монеты: 2 000 за T1', 'Нужен Steak Stake, чтобы добить босса'],
       payoff: 'Статы и SkyBlock XP',
       items: ['STEAK_STAKE'],
       link: 'slayers',
@@ -63,6 +66,7 @@ function vampireStart(ctx, sl, add) {
       first.inBag ? ru`${first.name} уже у тебя: поставь его в Rift Gallery у Elise` : ru`Сейчас: ${first.name} (${first.areaName}). ${first.how}`,
       'Таймчарм засчитывается, когда стоит в Rift Gallery (телепорт в Wizard Tower Rift)',
       ru`После Globulate Timecharm: ${CASTLE_ROUTE.replace(/^Путь: /, '')}`,
+      ...svenLine,
     ],
     payoff: 'Доступ к Vampire Slayer, новые зоны Rift',
     link: 'rift',

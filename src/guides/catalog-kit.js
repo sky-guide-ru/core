@@ -37,7 +37,10 @@ export function catIndex(cat) {
 
 export const card = (cat, id) => cat?.items?.[id] || null;
 // у обликов питомцев имя в данных из двух строк («Void Conqueror» + «Enderman»): расклеиваем
-export const nameOf = (cat, id) => (strip(card(cat, id)?.name) || id).replace(/([a-zа-я])([A-ZА-Я][a-zа-я])/g, '$1 $2');
+// «Enchanted Book Bundle» у нескольких вещей одно имя: показываем, какая книга внутри
+const BUNDLE = /^ENCHANTED_BOOK_BUNDLE_(.+)$/;
+const bundleName = id => { const m = BUNDLE.exec(String(id)); return m ? `Bundle (${m[1].toLowerCase().split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')})` : null; };
+export const nameOf = (cat, id) => bundleName(id) || (strip(card(cat, id)?.name) || id).replace(/([a-zа-я])([A-ZА-Я][a-zа-я])/g, '$1 $2');
 export const stageOf = (cat, id) => card(cat, id)?.labels?.stage?.from || null;
 
 /** Ironman / Stranded / Bingo: рынок игроков закрыт — цен Bazaar и аукциона в гайде не показываем */

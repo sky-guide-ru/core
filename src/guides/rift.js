@@ -87,7 +87,7 @@ export default {
     sections.push({
       kind: 'text', title: tx`Vampire Slayer: ${v.level} из ${v.max}`,
       text: [
-        'Квест берётся у Maddox в замке Stillgore Château (потом — по Maddox Badphone). Открывается после Globulate Timecharm. Босс — Riftstalker Bloodfiend.',
+        'Квест берётся у Maddox в замке Stillgore Château (потом — по Maddox Badphone). Открывается после Globulate Timecharm и победы над Sven Packmaster T3. Босс — Riftstalker Bloodfiend.',
         'Цена квеста в Motes: T1 2 000 · T2 4 000 · T3 5 000 · T4 7 000 · T5 10 000. Уровни 1–5 дают +20 / +30 / +45 / +60 / +80 с Rift Time.',
         v.level < v.max ? tx`Опыт: ${fmt(v.xp)} из ${fmt(v.nextXp)} до уровня ${v.level + 1}.` : 'Максимальный уровень — готово.',
         'Уровень 3 открывает Bloodbadge и Vampiric Timecharm, уровень 5 — Vampire Dentist Relic (Bloodbadge + Unfanged Vampire Part, работает и вне Рифта) и McGrubber\'s Burger.',

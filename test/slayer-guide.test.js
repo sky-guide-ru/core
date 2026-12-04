@@ -85,4 +85,8 @@ test('гайд Revenant: «Куда идёт дроп» по материала�
   assert.equal(v.items[0].key, 'SCYTHE_BLADE');
   assert.match(v.head[0].value, /20,6/);
   assert.equal(moneyView({ ...ctx, m: { gameMode: 'ironman' } }, { rows, tier: 2, questCost: 0 }), null); // без рынка цен нет
+  // Magic Find +100 удваивает только редкий дроп (шанс ниже 5%): Blade 40 000 + Flesh 600
+  const mine = moneyView(ctx, { rows, tier: 2, questCost: 1000, mf: 100, mine: true, compare: { rows, tier: 2, questCost: 0 } });
+  assert.match(mine.head[0].value, /40,6/);
+  assert.equal(mine.head.length, 5); // дроп, квест, чистыми, сравнение с другим тиром, Magic Find
 });

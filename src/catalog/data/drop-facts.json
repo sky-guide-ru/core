@@ -1,0 +1,11 @@
+{
+  "$comment": "Ручные поправки дропа, где NEU расходится с вики или вики называет вещь иначе и требование не переносится само. Ключ — «вещь|моб». Сверено с hypixelskyblock.minecraft.wiki 2026-12-04.",
+  "TARANTULA_WEB|TARANTULA_BROODFATHER_5_BOSS": { "extra": ["Drop Count: x32-64"] },
+  "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1|TARANTULA_BROODFATHER_5_BOSS": { "chance": 0.002, "chanceText": "0.2%" },
+  "PET_SKIN_ENDERMAN_SLAYER|VOIDGLOOM_SERAPH_4_BOSS": { "req": "Enderman Slayer 7" },
+  "ENCHANTED_BOOK_BUNDLE_QUANTUM|RIFTSTALKER_BLOODFIEND_2_BOSS": { "req": "Vampire Slayer 2" },
+  "ENCHANTED_BOOK_BUNDLE_QUANTUM|RIFTSTALKER_BLOODFIEND_3_BOSS": { "req": "Vampire Slayer 2" },
+  "ENCHANTED_BOOK_BUNDLE_QUANTUM|RIFTSTALKER_BLOODFIEND_4_BOSS": { "req": "Vampire Slayer 2" },
+  "ENCHANTED_BOOK_BUNDLE_QUANTUM|RIFTSTALKER_BLOODFIEND_5_BOSS": { "req": "Vampire Slayer 2" },
+  "ENCHANTED_BOOK_BUNDLE_THE_ONE|RIFTSTALKER_BLOODFIEND_5_BOSS": { "req": "Vampire Slayer 5" }
+}

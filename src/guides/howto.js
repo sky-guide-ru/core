@@ -169,7 +169,7 @@ export const HOWTO = {
 
 for (const k of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) HOWTO[tx`slayer-${k}`] = SLAYER;
 HOWTO['slayer-vampire'] = [
-  step('Открой Vampire Slayer', 'Нужен Globulate Timecharm и доступ в Stillgore Château в Рифте.'),
+  step('Открой Vampire Slayer', 'Нужны Sven Packmaster T3, Globulate Timecharm и доступ в Stillgore Château в Рифте.'),
   step('Возьми квест', 'Maddox в замке Stillgore Château, оплата в Motes.'),
   ...SLAYER.slice(1, 4),
 ];

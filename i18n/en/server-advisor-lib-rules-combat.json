@@ -165,5 +165,6 @@
  "Начни Dungeons: пройди F1": "Start Dungeons: clear F1",
  "Catacombs {0} уже пускает на F{1}. Новый этаж даёт больше опыта Catacombs и новый лут.": "Catacombs {0} already lets you into F{1}. A new floor gives more Catacombs XP and new loot.",
  "Dungeon Hub → Party Finder (или вход в Catacombs) → F{0}": "Dungeon Hub → Party Finder (or the Catacombs entrance) → F{0}",
- "Опыт Catacombs и лут F{0}": "Catacombs XP and F{0} loot"
+ "Опыт Catacombs и лут F{0}": "Catacombs XP and F{0} loot",
+ "Сначала убей Sven Packmaster T3: без него Maddox не даст квест вампира": "Kill Sven Packmaster T3 first: Maddox won't give the vampire quest without it"
 }

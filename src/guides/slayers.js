@@ -10,7 +10,7 @@ import { SLAYER_BOSSES } from '../calc/slayer-bosses.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
 import { timecharmStatus, riftItems } from '../rift/index.js';
-import { statsView, tiersView, levelsView, bossDrops, slayerStages, crossView, petsView, wearView, whereView, gearTipsView, dropUsesView, moneyView, stepsView } from './slayer-view.js';
+import { statsView, tiersView, levelsView, bossDrops, slayerStages, crossView, petsView, wearView, whereView, gearTipsView, dropUsesView, moneyView, tierDropRows, stepsView } from './slayer-view.js';
 // слееры, у которых блоки на справочнике сверены и показаны владельцу
 const V1_READY = new Set(['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire']);
 const petCards = (sec, v1) => { const view = v1 && petsView(sec); return view ? { ...sec, view } : sec; };
@@ -131,7 +131,7 @@ function daggerSection(m, ctx) {
 export const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'];
 // Что нужно пройти, чтобы открыть босса (вики, страница Slayer)
 // Vampire Slayer прошлых слееров не требует: его открывает Globulate Timecharm в Rift
-const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3] };
+const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3], vampire: ['wolf', 3] };
 const globulateSecured = m => timecharmStatus(m.rift || {}, riftItems(m)).some(c => c.type === 'slime' && c.secured);
 // Минимальный уровень этого слеера для тира (известные требования)
 const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 } };
@@ -247,7 +247,13 @@ export function build(key, m, ctx) {
   const stages = v1 && slayerStages(ctx, { key, lvl, unlocks: lv.unlocks, dropIds });
   const cross = v1 && crossView(ctx, { dropIds });
   const topTier = bd ? bd.mobs[bd.mobs.length - 1].tier : 0;
-  const moneyV = v1 && bd && !vamp ? moneyView(ctx, { rows: bd.rows, tier: topTier, questCost: costs[topTier - 1] || 0 }) : null;
+  // Деньги считаются под тир, который игрок уже проходит; верхний тир — для сравнения. Гостю — верхний
+  const myTier = top > 0 ? Math.min(top, topTier) : topTier;
+  const mfGear = Number(ctx.analysis?.gear?.mf?.total) || 0;
+  const moneyV = v1 && bd && !vamp ? moneyView(ctx, {
+    rows: tierDropRows(ctx, bd.mobs, myTier), tier: myTier, questCost: costs[myTier - 1] || 0, mf: mfGear, mine: top > 0,
+    compare: myTier < topTier ? { rows: tierDropRows(ctx, bd.mobs, topTier), tier: topTier, questCost: costs[topTier - 1] || 0 } : null,
+  }) : null;
   const usesV = v1 && bd && dropUsesView(ctx, { rows: [...bd.rows].sort((x, y) => (x.chance ?? 1) - (y.chance ?? 1)) });
   const views = {
     stats: statsView({ info, lvl, maxLvl, xp: sl.xp || 0, xpNext: sl.xpForNext || 0, prevXp: xpTable[lvl - 1] || 0, top, kills: kills(sl), bosses, farm, cost: questCost, vamp }),
@@ -276,7 +282,9 @@ export function build(key, m, ctx) {
       { kind: 'table', title: 'Что открывают уровни', note: 'Опыт — сколько всего нужно набрать для уровня.', columns: ['Уровень', 'Опыт', 'Открывает'], rows: levelRows, current: Math.min(lvl, maxLvl - 1), ...(v1 ? { view: { ...lv.view, note: 'Рецепты — что можно скрафтить с этого уровня, «Носить» — что можно надеть. Опыт — сколько всего нужно набрать.' } } : {}) },
       { kind: 'table', news: 'slayer-drops', title: bd ? 'Дроп босса' : 'Редкие дропы', note: 'Дропы RNG-метра, отсортированы по текущей цене. Чем выше тир, тем выше шанс.', columns: ['Предмет', 'Цена'], rows: dropRows, ...(bd ? { view: { ...bd.view, note: 'Шанс — на верхнем тире. RNG — можно выбрать целью RNG Meter у Maddox: при полной шкале вещь выпадет гарантированно.' } } : {}) },
       ...(usesV ? [{ kind: 'table', title: 'Куда идёт дроп', columns: ['Материал', 'Что из него делают'], rows: usesV.items.map(t => [{ text: t.name, item: t.key }, t.facts.map(f => tx`${f[0]} (${f[1]})`).join('; ')]), view: { ...usesV, note: 'На каждый материал босса — что из него крафтят, сколько его нужно и на каком этапе игры вещь пригодится. Нажми на значок — откроется карточка вещи в вики.' } }] : cross && !v1 ? [{ kind: 'table', title: 'Куда идёт дроп в других ветках', columns: ['Ветка', 'Вещи'], rows: cross.items.map(t => [t.name, t.text]), view: { ...cross, note: 'Снаряжение других веток, которое крафтят из материалов этого босса.' } }] : []),
-      { kind: 'text', title: 'Деньги', text: [info.money, methodText(mt)].filter(Boolean), ...(moneyV ? { view: { ...moneyV, note: tx`Средний доход с одного босса T${topTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Magic Find не учтён.` } } : {}) },
+      { kind: 'text', title: 'Деньги', text: [info.money, methodText(mt)].filter(Boolean), ...(moneyV ? { view: { ...moneyV, note: mfGear > 0
+        ? tx`Средний доход с одного босса T${myTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Твой Magic Find +${num(Math.round(mfGear))} уже учтён у дропа с шансом ниже 5%.`
+        : tx`Средний доход с одного босса T${myTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Magic Find не учтён.` } } : {}) },
     ],
   };
 }

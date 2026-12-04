@@ -238,29 +238,39 @@ const pctText = ch => tx`${String(+(ch * 100).toFixed(2)).replace('.', ',')}%`;
  * «Деньги»: средний доход с одного босса верхнего тира по живым ценам (шанс × количество × цена),
  * минус квест, и вещи, которые дают основную часть. Без рынка (Ironman и т. п.) — null.
  */
-export function moneyView(ctx, { rows, tier, questCost }) {
+/** Дроп одного тира босса (а не верхнего): для расчёта денег под тир, который игрок фармит */
+export const tierDropRows = (ctx, mobs, tier) => tierDrops(ctx.catalog, mobs.filter(x => x.tier === tier));
+// Magic Find работает только на дроп с шансом ниже 5%
+const withMf = (ch, mf) => Math.min(1, ch < 0.05 ? ch * (1 + mf / 100) : ch);
+const tierIncome = (ctx, rows, tier, mf) => rows.filter(d => d.chance != null && d.top === tier).map(d => {
+  const price = ctx.price(d.id) || 0, n = avgCount(d), chance = withMf(d.chance, mf);
+  return { d, price, n, chance, ev: price * n * chance };
+}).filter(x => x.ev > 0).sort((a, b) => b.ev - a.ev);
+
+export function moneyView(ctx, { rows, tier, questCost, mf = 0, mine = false, compare = null }) {
   if (!ctx.catalog || noMarket(ctx)) return null;
-  const list = rows.filter(d => d.chance != null && d.top === tier).map(d => {
-    const price = ctx.price(d.id) || 0, n = avgCount(d);
-    return { d, price, n, ev: price * n * Math.min(1, d.chance) };
-  }).filter(x => x.ev > 0).sort((a, b) => b.ev - a.ev);
+  const list = tierIncome(ctx, rows, tier, mf);
   if (!list.length) return null;
   const total = list.reduce((a, x) => a + x.ev, 0);
   const net = total - (questCost || 0);
+  const coins = v => tx`${v < 0 ? '−' : ''}${fmtCoins(Math.abs(Math.round(v)))}`;
+  const other = compare ? tierIncome(ctx, compare.rows, compare.tier, mf).reduce((a, x) => a + x.ev, 0) - (compare.questCost || 0) : null;
   const items = list.slice(0, 8).map(x => ({
     open: x.d.id, key: x.d.id, icon: x.d.id, name: nameOf(ctx.catalog, x.d.id),
-    sub: x.d.chance >= 1 ? tx`падает всегда · ~${num(Math.round(x.n))} шт.` : tx`шанс ${pctText(x.d.chance)}${x.n > 1 ? tx` · ${num(Math.round(x.n))} шт.` : ''}`,
+    sub: x.chance >= 1 ? tx`падает всегда · ~${num(Math.round(x.n))} шт.` : tx`шанс ${pctText(x.chance)}${x.n > 1 ? tx` · ${num(Math.round(x.n))} шт.` : ''}`,
     chip: { text: tx`${Math.round(x.ev / total * 100)}% дохода`, tone: x.ev / total >= 0.2 ? 'good' : 'muted' },
     value: tx`~${fmtCoins(Math.round(x.ev))} за босса`,
     bar: x.ev / list[0].ev,
-    facts: [[tx`Цена`, fmtCoins(x.price)], ...(x.d.chance < 1 ? [[tx`Падает раз в`, tx`~${num(Math.round(1 / x.d.chance))} ${plural(Math.round(1 / x.d.chance), 'босс', 'босса', 'боссов')}`]] : [])],
+    facts: [[tx`Цена`, fmtCoins(x.price)], ...(x.chance < 1 ? [[tx`Падает раз в`, tx`~${num(Math.round(1 / x.chance))} ${plural(Math.round(1 / x.chance), 'босс', 'босса', 'боссов')}`]] : [])],
   }));
   return {
     type: 'tiles', size: 'sm', items,
     head: [
-      { label: tx`Дроп с босса T${tier}`, value: tx`~${fmtCoins(Math.round(total))}` },
+      { label: mine ? tx`Твой тир: дроп с босса T${tier}` : tx`Дроп с босса T${tier}`, value: tx`~${fmtCoins(Math.round(total))}` },
       { label: tx`Квест`, value: tx`−${fmtCoins(questCost || 0)}` },
-      { label: tx`В среднем чистыми`, value: tx`${net < 0 ? '−' : ''}${fmtCoins(Math.abs(Math.round(net)))}`, tone: net >= 0 ? 'good' : 'warn' },
+      { label: tx`В среднем чистыми`, value: coins(net), tone: net >= 0 ? 'good' : 'warn' },
+      ...(other != null ? [{ label: tx`Для сравнения: T${compare.tier} чистыми`, value: coins(other), tone: other > net ? 'good' : 'muted' }] : []),
+      ...(mf > 0 ? [{ label: tx`Твой Magic Find`, value: tx`+${num(Math.round(mf))}` }] : []),
     ],
   };
 }

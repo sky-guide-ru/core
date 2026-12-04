@@ -546,5 +546,6 @@
  "Гайды всех шести Slayers по-новому": "All six Slayer guides, rebuilt",
  "[Дроп босса](guides/slayer-zombie#slayer-drops): шанс, с какого тира и с какого уровня Slayer падает каждая вещь.": "[Boss drops](guides/slayer-zombie#slayer-drops): the chance, and from which tier and Slayer level each item drops.",
  "Путь по этапам, цепочки снаряжения и питомцы — карточками, вещи открываются в вики.": "Path by stages, gear chains and pets as cards; items open in the wiki.",
- "Куда идёт каждый материал босса и средний доход с одного босса по живым ценам.": "Where each boss material goes and the average income per boss at live prices."
+ "Куда идёт каждый материал босса и доход с босса своего тира по живым ценам, с учётом Magic Find.": "Where each boss material goes and the income per boss of your own tier at live prices, Magic Find included.",
+ "Tarantula Broodfather и Sven Packmaster: HP и механики каждого тира; Vampire Slayer требует Sven Packmaster T3.": "Tarantula Broodfather and Sven Packmaster: HP and mechanics of every tier; Vampire Slayer requires Sven Packmaster T3."
 }

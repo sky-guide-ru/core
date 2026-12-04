@@ -52,5 +52,8 @@
  "В Rift своё снаряжение: решают Hearts и Rift-статы, а не броня основного мира.": "The Rift has its own gear: Hearts and Rift stats matter, not main-world armor.",
  "Добивание": "Finisher",
  "Колом добивают босса, когда у него осталось мало здоровья.": "The stake finishes the boss when it is low on health.",
- "Все три вещи открывают уровни этого слеера.": "All three items are unlocked by this slayer's levels."
+ "Все три вещи открывают уровни этого слеера.": "All three items are unlocked by this slayer's levels.",
+ "Твой тир: дроп с босса T{0}": "Your tier: drops from a T{0} boss",
+ "Для сравнения: T{0} чистыми": "For comparison: T{0} net",
+ "Твой Magic Find": "Your Magic Find"
 }
