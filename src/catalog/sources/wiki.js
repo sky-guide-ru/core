@@ -101,6 +101,8 @@ const ALIAS = {
   Amber: 'ROUGH_AMBER_GEM', Jasper: 'ROUGH_JASPER_GEM', 'Enchanted Clay': 'ENCHANTED_CLAY_BALL', Wool: 'WOOL',
   'Cave Frog': 'CAVE_FROG_BRONZE', 'Highlands Frog': 'HIGHLANDS_FROG_BRONZE', 'Puddle Jumper Trophy Frog': 'PUDDLE_JUMPER_BRONZE',
 };
+// мобы, которых вики и NEU зовут по-разному: без этого моб двоится, а у копии вики нет места
+const MOB_ALIAS = { 'Frozen Adventurer': 'FROZEN_ADVENTURER_MINIBOSS', 'Woke Golem': 'GOLEM_MONSTER' };
 export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois = []) {
   const byName = new Map();
   const norm = x => String(x || '').replace(/§./g, '').replace(/^◆\s*/, '').replace(/[’']/g, "'").trim().toLowerCase();
@@ -128,7 +130,8 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
   // где живут мобы
   const where = new Map();
   for (const r of data.mob_stats || []) {
-    const zs = String(r.spawn_location || '').split(/\n|,/).map(clean).filter(Boolean);
+    // место бывает только в условии появления: «Floor III–VII» у мобов Watcher в Blood Room
+    const zs = String(r.spawn_location || r.spawn_condition || '').split(/\n|,/).map(clean).filter(Boolean);
     const isl = zs.map(zone).find(Boolean) || null;
     if (r.mob && !where.has(r.mob.toLowerCase())) where.set(r.mob.toLowerCase(), { zones: zs, island: isl, condition: clean(r.spawn_condition) || null });
   }
@@ -140,36 +143,48 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const full = j.variant ? `${name} ${clean(j.variant)}` : name;
     const w = where.get(name.toLowerCase());
     // «Revenant Horror Tier I» у вики — «Revenant Horror I» у NEU
-    let mob = neuByName.get(full.toLowerCase()) || neuByName.get(full.replace(/\s+Tier\s+/i, ' ').toLowerCase()) || (!j.variant && neuByName.get(name.toLowerCase()));
+    let mob = (MOB_ALIAS[full] && mobs.get(MOB_ALIAS[full])) || neuByName.get(full.toLowerCase()) || neuByName.get(full.replace(/\s+Tier\s+/i, ' ').toLowerCase()) || (!j.variant && neuByName.get(name.toLowerCase()));
     if (!mob) {
       mob = { id: `WIKI_${squash(full)}`, name: full, level: num(j.level) || null, coins: num(j.coins), combatXp: num(j.combat_xp), from: 'wiki' };
       mobs.set(mob.id, mob); neuByName.set(full.toLowerCase(), mob);
     }
     if (w && !mob.island) { mob.island = w.island; mob.zones = w.zones; if (w.condition) mob.condition = w.condition; }
     // этаж Catacombs: «The Catacombs - Floor VI» (Master Mode — тоже)
-    const fl = (w?.zones || []).map(z => /Catacombs - (Master Mode )?Floor ([IVX]+)/.exec(z)).find(Boolean);
-    if (fl && !mob.floor) mob.floor = `${fl[1] ? 'M' : 'F'}${ROMAN.indexOf(fl[2])}`;
+    // «Floor III-VII» — все этажи диапазона
+    const fl = (w?.zones || []).map(z => /Catacombs - (Master Mode )?Floor ([IVX]+)(?:\s*-\s*(?:The Catacombs - (?:Master Mode )?Floor )?([IVX]+))?/.exec(z)).find(Boolean);
+    if (fl && !mob.floor) {
+      const a = ROMAN.indexOf(fl[2]), b = fl[3] ? ROMAN.indexOf(fl[3]) : a, m = fl[1] ? 'M' : 'F';
+      mob.floor = `${m}${a}`;
+      if (b > a) mob.floors = Array.from({ length: b - a + 1 }, (_, i) => `${m}${a + i}`);
+      if (!mob.panorama && !mob.island) mob.island = 'dungeon';
+    }
     if (mob.from === 'wiki' && !mob.panorama && mob.island) mob.panorama = mob.island;
     for (const d of j.drops || []) {
       const id = item(d.name);
       if (!id) continue;
       const ch = (d.chance || []).map(x => clean(x));
-      // босс этажа Catacombs: его «дроп» — лут сундука награды
-      if (BOSS_FLOOR[mob.id]) add({ kind: 'dungeon_chest', output: id, count: 1, by: mob.id, where: `floor:F${BOSS_FLOOR[mob.id]}`, chest: null, coins: null, chance: chanceOf(ch[0]), chanceText: ch[0] || null });
-      else add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [] });
+      // босс этажа Catacombs: его «дроп» — лут сундука награды, он уже есть в таблице сундуков
+      if (!BOSS_FLOOR[mob.id]) add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [] });
     }
   }
-  // лут сундуков Catacombs: одна запись на вещь и этаж (лучший сундук)
+  // лут сундуков Catacombs: одна запись на вещь и этаж — сундук с лучшим шансом, остальные сундуки в chests
   const loot = new Map();
+  const BOSS = Object.fromEntries(Object.entries(BOSS_FLOOR).map(([m, f]) => [f, m]));
   for (const row of data.catacombs_loot || []) {
     let j; try { j = JSON.parse(row.json); } catch { continue; }
     const id = item(row.entry);
     if (!id) continue;
-    const floor = `${j.master_mode && j.master_mode !== 'false' ? 'M' : 'F'}${num(j.floor)}`;
+    const n = num(j.floor);
+    const floor = `${j.master_mode && j.master_mode !== 'false' ? 'M' : 'F'}${n}`;
     const chance = chanceOf((clean(j.average_chance_no_bonuses).match(/[\d.]+%/) || [])[0]);
-    const k = `${id}|${floor}`, old = loot.get(k);
-    const s = { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, chest: chestName(j.chest), coins: num(j.cost), chance };
-    if (!old || (chance || 0) > (old.chance || 0)) loot.set(k, s);
+    const k = `${id}|${floor}`;
+    if (!loot.has(k)) loot.set(k, { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, ...(BOSS[n] ? { by: BOSS[n] } : {}), chests: [] });
+    const g = loot.get(k);
+    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: num(j.cost), chance });
+  }
+  for (const s of loot.values()) {
+    s.chests.sort((a, b) => (b.chance || 0) - (a.chance || 0));
+    Object.assign(s, { chest: s.chests[0].chest, coins: s.chests[0].coins, chance: s.chests[0].chance });
   }
   for (const s of loot.values()) add(s);
   // что добывается или находится в месте: ресурсы карточек мест вики («Gemstone» — все гемы зоны)
@@ -205,7 +220,10 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     for (const row of part.split(/\n\|-/)) {
       const nm = /\{\{Item\|([^|}]+)/.exec(row) || /\{\{RD\|(?:\d+\s+)?([^%|}]+)/.exec(row);
       if (!nm) continue;
-      const id = item(nm[1].trim());
+      // книга: {{Item|Enchanted Book|enchant=Fatal Tempo I}} — это книга чар, а не пустая Enchanted Book; без уровня — I
+      const en = /^Enchanted Book$/i.test(nm[1].trim()) && /enchant=([^|}]+)/.exec(row);
+      const ename = en && en[1].trim();
+      const id = en ? item(`Enchanted Book (${/\s[IVX]+$/.test(ename) ? ename : `${ename} I`})`) : item(nm[1].trim());
       if (!id) continue;
       const ch = chanceOf((/\{\{(?:Chance|Green)\|([\d.]+%)/.exec(row) || [])[1]);
       if (!seen.has(id) || (ch || 0) > (seen.get(id).chance || 0)) seen.set(id, { kind: 'kuudra_chest', output: id, count: 1, where: `kuudra:${tier}`, chance: ch });

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { floorRanges } from '../src/wiki/ways.js';
 import { itemPage, waysFor, parseChance, groupName, abilityTextFromLore, playerFromMember, statList, abilityDamage } from '../src/wiki/index.js';
 
 // Мини-справочник в форме buildCatalog(): драконы и Zealot, сундук данжа, крафт, NPC
@@ -20,6 +21,7 @@ const cat = {
     ROGUE_SWORD: { id: 'ROGUE_SWORD', name: 'Rogue Sword', rarity: 'COMMON', sources: ['npc_shop:RS', 'craft:RS'] },
     EMERALD: { id: 'EMERALD', name: 'Emerald' },
     NECRON_HANDLE: { id: 'NECRON_HANDLE', name: "Necron's Handle", rarity: 'LEGENDARY', sources: ['dungeon_chest:NH', 'dungeon_chest:NH#2'] },
+    TERROR: { id: 'TERROR', name: 'Terror Chestplate', rarity: 'LEGENDARY', sources: ['kuudra_chest:T', 'kuudra_chest:T#2', 'kuudra_chest:T#3'] },
     RECOMB: { id: 'RECOMB', name: 'Recombobulator 3000', rarity: 'LEGENDARY', sources: ['dungeon_chest:R', 'dungeon_chest:R#2'] },
     SOUL: { id: 'SOUL', name: 'Soul', flags: { soulbound: 'SOLO' }, sources: [] },
   },
@@ -31,8 +33,11 @@ const cat = {
     'drop:GS': { kind: 'drop', output: 'GIANTS_SWORD', by: 'SADAN_BOSS', chance: 0.00187, extra: ['§e§lFound in: §8Bedrock Chest', '§e§lChest Price: §625,000,000 coins'] },
     'dungeon_chest:NH': { kind: 'dungeon_chest', output: 'NECRON_HANDLE', by: 'NECRON_BOSS', where: 'floor:F7', chest: 'Bedrock Chest', coins: 100000000, chance: 0.001 },
     'dungeon_chest:NH#2': { kind: 'dungeon_chest', output: 'NECRON_HANDLE', by: 'NECRON_BOSS', where: 'floor:M7', chest: 'Bedrock Chest', coins: 100000000, chance: 0.0013 },
+    'kuudra_chest:T': { kind: 'kuudra_chest', output: 'TERROR', where: 'kuudra:hot', chance: 0.04 },
+    'kuudra_chest:T#2': { kind: 'kuudra_chest', output: 'TERROR', where: 'kuudra:basic', chance: 0.043 },
+    'kuudra_chest:T#3': { kind: 'kuudra_chest', output: 'TERROR', where: 'kuudra:infernal', chance: 0.03 },
     'dungeon_chest:R': { kind: 'dungeon_chest', output: 'RECOMB', where: 'floor:F5', chest: 'Bedrock Chest', coins: 5000000, chance: 0.01 },
-    'dungeon_chest:R#2': { kind: 'dungeon_chest', output: 'RECOMB', where: 'floor:F7', chest: null, coins: 10000000, chance: 0.02 },
+    'dungeon_chest:R#2': { kind: 'dungeon_chest', output: 'RECOMB', where: 'floor:F7', chest: 'Bedrock Chest', coins: 10000000, chance: 0.02 },
     'npc_shop:RS': { kind: 'npc_shop', output: 'ROGUE_SWORD', by: 'WEAPONSMITH_NPC', coins: 100, inputs: [] },
     'craft:RS': { kind: 'craft', output: 'ROGUE_SWORD', inputs: [{ id: 'EMERALD', count: 120 }], req: 'Requires: Emerald III' },
   },
@@ -97,11 +102,22 @@ test('сундук награды босса: F7 и M7 — один способ
   assert.equal(w.chanceMax, 0.0013);
 });
 
-test('лут сундуков вики по этажам: свой способ на этаж, босс — по графу, лучший шанс первым', () => {
+test('лут сундука на нескольких этажах: один способ, этажи диапазоном, босс — только если он один', () => {
   const ways = waysFor('RECOMB', cat);
-  assert.deepEqual(ways.map(w => w.steps[0].floors[0]), ['F7', 'F5']);
-  assert.equal(ways[0].steps[0].boss.id, 'NECRON_BOSS');
-  assert.equal(ways[0].steps[1].chest, 'Bedrock Chest', 'сундук не назван — сундук ценного лута этажа');
+  assert.equal(ways.length, 1);
+  assert.deepEqual(ways[0].steps[0].floors, ['F5', 'F7']);
+  assert.equal(ways[0].steps[0].boss, null);
+  assert.equal(ways[0].chance, 0.01);
+  assert.equal(ways[0].chanceMax, 0.02);
+  assert.deepEqual(floorRanges(['F7', 'F1', 'F2', 'F3', 'M5', 'M6', 'F5']), ['F1–F3', 'F5', 'F7', 'M5', 'M6']);
+});
+
+test('сундук Kuudra: все тиры одним способом, по порядку тиров, шанс от и до', () => {
+  const ways = waysFor('TERROR', cat);
+  assert.equal(ways.length, 1);
+  assert.equal(ways[0].where, 'kuudra:Basic, Hot, Infernal');
+  assert.equal(ways[0].chance, 0.03);
+  assert.equal(ways[0].chanceMax, 0.043);
 });
 
 test('крафт раньше NPC, у NPC — остров, у крафта — требование', () => {

@@ -1,5 +1,5 @@
 // Мир в вики: мобы, NPC и острова из графа справочника. Чистые функции; тексты шагов — на сайте по полю kind.
-import { strip, nodeOf, itemRef, parseChance, mobInfo, spawnIndex, bestDrop } from './ways.js';
+import { strip, nodeOf, itemRef, parseChance, mobInfo, spawnIndex, bestDrop, floorRanges } from './ways.js';
 import { summonFor, APPEARS } from './data/spawn.js';
 
 const RAR = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL'];
@@ -76,7 +76,7 @@ export function mobPage(id, cat) {
     steps.push({ kind: 'random', group: sm.group, of: variants.length });
   }
   if (info.slayer) { const s = nodeOf(cat, `slayer_boss:${info.slayer}`); steps.push({ kind: 'slayer', slayer: s?.slayer || null, tier: s?.tier || null, name: s?.title || null }); }
-  if (info.floors.length) steps.push({ kind: 'floor', floors: info.floors });
+  if (info.floors.length) steps.push({ kind: 'floor', floors: floorRanges(info.floors) });
   const warps = I.warps.filter(w => w.island === n.panorama).map(w => w.warp);
   return {
     id, name: strip(n.name || n.title), level: n.level ?? null, type: mobType(cat, id), island: info.island,
