@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-essence', date: '2026-12-04', kind: 'better',
+    title: 'Откуда брать каждую Essence',
+    items: [
+      'Wither и Undead Essence в [вики](wiki): сколько дают сундуки Catacombs за забег, от F1 до M7.',
+      'Crimson Essence — сколько приходит из сундуков Kuudra, от Basic до Infernal.',
+      'Для каждой Essence видно, какие вещи выгоднее всего разобрать и у кого.',
+      'Fossil, Safari, Forest, Diamond и Gold Essence — с главными способами: Fossil Excavator, Critters, Crystal Hollows.',
+    ],
+  },
+  {
     id: '2026-12-04-wiki-card', date: '2026-12-04', kind: 'new',
     title: 'Новая карточка предмета в вики',
     items: [

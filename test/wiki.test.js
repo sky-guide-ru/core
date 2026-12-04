@@ -213,3 +213,27 @@ test('wikiMe: что есть у игрока — вещи, Accessory Bag, пи�
   assert.equal(w.petLuck, 12);
   assert.equal(wikiMe(null), null);
 });
+
+test('Essence: сундуки за забег → главный способ → Salvage → прочее → мобы', () => {
+  const cat = {
+    items: {
+      ESSENCE_WITHER: { id: 'ESSENCE_WITHER', name: 'Wither Essence', sources: ['d', 'd2', 'm', 's', 'o', 'o2'] },
+      LIVID_DAGGER: { id: 'LIVID_DAGGER', name: 'Livid Dagger' },
+    },
+    sources: {
+      d: { kind: 'dungeon_chest', output: 'ESSENCE_WITHER', where: 'floor:F1', count: 4, countMax: 6, chance: 1, perRun: true },
+      d2: { kind: 'dungeon_chest', output: 'ESSENCE_WITHER', where: 'floor:M7', count: 30, countMax: 100, chance: 1, perRun: true },
+      m: { kind: 'drop', output: 'ESSENCE_WITHER', by: 'X', chance: 0.1 },
+      s: { kind: 'salvage', output: 'ESSENCE_WITHER', inputs: [{ id: 'LIVID_DAGGER', count: 1, essence: 40 }], places: ['npc'] },
+      o: { kind: 'obtainment', output: 'ESSENCE_WITHER', text: 'Секреты', rank: 3.5 },
+      o2: { kind: 'obtainment', output: 'ESSENCE_WITHER', text: 'Главное', rank: 1.5 },
+    },
+    nodes: {}, edges: [],
+  };
+  const ways = waysFor('ESSENCE_WITHER', cat);
+  assert.deepEqual(ways.map(w => w.kind), ['dungeon_chest', 'obtainment', 'salvage', 'obtainment', 'drop']);
+  assert.equal(ways[0].where, 'floor:F1, M7');
+  assert.match(ways[0].text, /от 4 шт\. на F1 до 100 шт\. на M7/);
+  assert.match(ways[2].text, /у Malik\. Больше всего даёт Livid Dagger — 40 шт\./);
+  assert.equal(ways[2].inputs[0].id, 'LIVID_DAGGER');
+});

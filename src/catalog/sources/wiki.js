@@ -102,7 +102,7 @@ const ALIAS = {
   'Cave Frog': 'CAVE_FROG_BRONZE', 'Highlands Frog': 'HIGHLANDS_FROG_BRONZE', 'Puddle Jumper Trophy Frog': 'PUDDLE_JUMPER_BRONZE',
 };
 // мобы, которых вики и NEU зовут по-разному: без этого моб двоится, а у копии вики нет места
-const MOB_ALIAS = { 'Frozen Adventurer': 'FROZEN_ADVENTURER_MINIBOSS', 'Woke Golem': 'GOLEM_MONSTER' };
+const MOB_ALIAS = { 'Frozen Adventurer': 'FROZEN_ADVENTURER_MINIBOSS', 'Woke Golem': 'GOLEM_MONSTER', 'Angry Archaeologist': 'ANGRY_ARCHEOLOGIST_MINIBOSS' };
 export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois = []) {
   const byName = new Map();
   const norm = x => String(x || '').replace(/§./g, '').replace(/^◆\s*/, '').replace(/[’']/g, "'").trim().toLowerCase();
@@ -123,7 +123,8 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     if (!ids && ALIAS[n]) ids = [ALIAS[n]].filter(id => cards.has(id));
     if (!ids?.length) { if (!quiet) unresolved.push(clean(raw)); return null; }
     if (ids.length > 1 && rar) return ids.find(i => names.rarity(i) === rar) || ids[0];
-    return ids[0];
+    // «Shadow Assassin Cloak» — и обычная вещь, и STARRED_ (вариант за Essence): вики пишет про обычную
+    return ids.find(i => !i.startsWith('STARRED_')) || ids[0];
   };
   const loc = locationModel(data.locations || {});
   const zone = zoneResolver(pois, loc);
@@ -141,9 +142,14 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     let j; try { j = JSON.parse(row.json); } catch { continue; }
     const name = clean(j.source);
     const full = j.variant ? `${name} ${clean(j.variant)}` : name;
+    // моб только для админов (Crypt Undead (Admin)) игроку не встретится
+    if (/\(Admin\)$/.test(full)) continue;
     const w = where.get(name.toLowerCase());
-    // «Revenant Horror Tier I» у вики — «Revenant Horror I» у NEU
-    let mob = (MOB_ALIAS[full] && mobs.get(MOB_ALIAS[full])) || neuByName.get(full.toLowerCase()) || neuByName.get(full.replace(/\s+Tier\s+/i, ' ').toLowerCase()) || (!j.variant && neuByName.get(name.toLowerCase()));
+    // «Revenant Horror Tier I» у вики — «Revenant Horror I» у NEU; «Lost Adventurer (Young)» — «Young Lost Adventurer»; «Old Dragon» — «Old Ender Dragon»
+    const flip = /^(.+) \(([^)]+)\)$/.exec(full);
+    let mob = (MOB_ALIAS[full] && mobs.get(MOB_ALIAS[full])) || neuByName.get(full.toLowerCase()) || neuByName.get(full.replace(/\s+Tier\s+/i, ' ').toLowerCase())
+      || (flip && neuByName.get(`${flip[2]} ${flip[1]}`.toLowerCase())) || neuByName.get(full.replace(/ Dragon$/, ' Ender Dragon').toLowerCase())
+      || (!j.variant && neuByName.get(name.toLowerCase()));
     if (!mob) {
       mob = { id: `WIKI_${squash(full)}`, name: full, level: num(j.level) || null, coins: num(j.coins), combatXp: num(j.combat_xp), from: 'wiki' };
       mobs.set(mob.id, mob); neuByName.set(full.toLowerCase(), mob);
@@ -228,7 +234,65 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const ch = chanceOf((/\{\{(?:Chance|Green)\|([\d.]+%)/.exec(row) || [])[1]);
       if (!seen.has(id) || (ch || 0) > (seen.get(id).chance || 0)) seen.set(id, { kind: 'kuudra_chest', output: id, count: 1, where: `kuudra:${tier}`, chance: ch });
     }
+    // Essence: Free Chest даёт её всегда (Basic 1–2 … Infernal 200), Infernal Paid Chest — ещё 2000 гарантированно
+    const amounts = [];
+    for (const t of part.split(/\n\|\+\s*/).slice(1).filter(t => /^(Free Chest|Paid Chest Guaranteed)/.test(t))) {
+      const tbl = t.split(/\n\|\}/)[0];
+      for (const m of tbl.matchAll(/\{\{(?:RD\|(\d[\d,]*)\s+|Item\|)([^|}%]+? Essence)(?:\|amount=(\d[\d,]*))?/g)) {
+        const id = item(m[2].trim(), true);
+        if (id) amounts.push({ id, n: num(m[1] || m[3]), paid: /^Paid/.test(t) });
+      }
+    }
+    for (const id of new Set(amounts.map(a => a.id))) {
+      const free = amounts.filter(a => a.id === id && !a.paid).map(a => a.n), paid = amounts.filter(a => a.id === id && a.paid).reduce((x, a) => x + a.n, 0);
+      if (!free.length) continue;
+      seen.set(id, { kind: 'kuudra_chest', output: id, count: Math.min(...free), countMax: Math.max(...free) + paid, where: `kuudra:${tier}`, chance: 1, perRun: true });
+    }
     for (const x of seen.values()) add(x);
+  }
+  // Essence из сундуков награды Catacombs (страницы «Floor N/Loot»): у каждого сундука своё гарантированное количество
+  for (const [title, text] of Object.entries(data.pages || {})) {
+    const fm = /Floor ([IVX]+)\/(Master Mode )?Loot$/.exec(title);
+    if (!fm) continue;
+    const floor = `${fm[2] ? 'M' : 'F'}${toNum(fm[1])}`;
+    const per = new Map(); // id → { chest → гарантировано }
+    for (const m of String(text).matchAll(/\{\{Catacombs Chest Loot Table Entry([\s\S]*?)\n\}\}/g)) {
+      const p = Object.fromEntries([...m[1].matchAll(/\n\|\s*([a-z_]+)\s*=\s*([^\n]*)/g)].map(x => [x[1], x[2].trim()]));
+      const e = /^(\d+)\s+(.+ Essence)$/.exec(p.entry || '');
+      if (!e || !/guaranteed/i.test(p.average_chance_no_bonuses || '')) continue;
+      const id = item(e[2], true);
+      if (!id) continue;
+      if (!per.has(id)) per.set(id, new Map());
+      const ch = chestName(p.chest);
+      per.get(id).set(ch, (per.get(id).get(ch) || 0) + +e[1]);
+    }
+    for (const [id, m] of per) {
+      const chests = [...m].map(([chest, count]) => ({ chest, count })).sort((a, b) => a.count - b.count);
+      add({ kind: 'dungeon_chest', output: id, count: chests[0].count, countMax: chests[chests.length - 1].count, where: `floor:${floor}`, chance: 1, perRun: true, chests });
+    }
+  }
+  // Salvage (страница Salvaging): какие вещи разбираются на Essence и сколько дают; одна запись на вид Essence
+  const sv = data.pages?.Salvaging;
+  if (sv) {
+    const body = String(sv).split(/=== Crafted Items ===/)[0];
+    for (const tab of body.split(/\n\|-\|/).slice(1)) {
+      const out = new Map();
+      // часть вещей разбирается не у NPC, а на Draconic Altar или в меню Archie
+      let place = null;
+      for (const line of tab.split('\n')) {
+        const pl = /^Items below can only be salvaged (?:on|in) (?:the )?(?:\[\[)?([^\]'{]+?)(?:\]\])?(?:'s menu)?\./.exec(line.replace(/\{\{NPCSprite\|([^}]+)\}\}/, '$1'));
+        if (pl) { place = pl[1].trim(); continue; }
+        const r = /^\|\s*\{\{Item\|([^|}]+)[^}]*\}\}\s*\|\|\s*\{\{Item\|([^|}]+ Essence)\|amount=(\d[\d,]*)/.exec(line);
+        if (!r) continue;
+        const ess = item(r[2], true), from = item(r[1].trim(), true);
+        if (!ess || !from) continue;
+        if (!out.has(ess)) out.set(ess, { inputs: [], places: new Set() });
+        const g = out.get(ess);
+        if (!g.inputs.some(i => i.id === from)) g.inputs.push({ id: from, count: 1, essence: num(r[3]) });
+        g.places.add(place || 'npc');
+      }
+      for (const [id, g] of out) add({ kind: 'salvage', output: id, count: 1, inputs: g.inputs.sort((a, b) => b.essence - a.essence), places: [...g.places] });
+    }
   }
   // события: дроп Diana (раскопки Griffin Burrow) — список SkyHanni передаётся как data.events.diana
   for (const raw of data.events?.diana || []) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:diana' });
