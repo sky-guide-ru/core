@@ -65,5 +65,12 @@
  "{0} д": "{0} d",
  "{0} сек": "{0} sec",
  "Прошлый тир": "Previous tier",
- "Следующий тир": "Next tier"
+ "Следующий тир": "Next tier",
+ "{0}: у тебя ≈ {1} урона (Intelligence {2})": "{0}: for you ≈ {1} damage (Intelligence {2})",
+ "Выгоднее купить {0} сразу.": "Cheaper to buy {0} outright.",
+ "Собрать из {0} × {1} на {2} дешевле, чем купить {3} сразу.": "Combining from {0} × {1} is {2} cheaper than buying {3} outright.",
+ "Дешевле всего собрать из {0} × {1}.": "Cheapest to combine from {0} × {1}.",
+ "Собрать с нуля": "Combine from scratch",
+ "Две книги одного уровня на Anvil дают книгу уровнем выше. Начать можно с любого шага.": "Two books of the same level on an Anvil make a book one level higher. You can start at any step.",
+ "купить сразу": "buy outright"
 }
