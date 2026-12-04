@@ -112,11 +112,11 @@ export const SLAYER_INFO = {
       { hp: '3000', mech: 'Blood Ichor: кровавые лужи, из них надо выходить. Нужен Combat 25' },
     ],
     gear: [
-      'В Рифте своё снаряжение: всё решают Hearts и Rift-статы, а не броня основного мира',
+      'В Rift своё снаряжение: всё решают Hearts и Rift-статы, а не броня основного мира',
       'Steak Stake (2 уровень) добивает босса на низком HP; Super Sharp \'n Stabby Steak Stake — с 3 уровня',
       'Silver-Laced Karambit → Silver-Twist Karambit, Leggings of the Coven, Lively Sepulture Chestplate (5 уровень)',
     ],
-    money: 'Денег почти не даёт: ценность в постоянных статах и SkyBlock XP. Редкие McGrubber\'s Burger и Unfanged Vampire Part полезны в Рифте.',
+    money: 'Монет почти не даёт, зато окупается в Motes: 1 000 за босса плюс дроп для Motes Grubber. Главная ценность — Rift Time и SkyBlock XP за уровни, McGrubber\'s Burger и Unfanged Vampire Part.',
   },
 };
 

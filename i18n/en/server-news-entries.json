@@ -547,5 +547,10 @@
  "[Дроп босса](guides/slayer-zombie#slayer-drops): шанс, с какого тира и с какого уровня Slayer падает каждая вещь.": "[Boss drops](guides/slayer-zombie#slayer-drops): the chance, and from which tier and Slayer level each item drops.",
  "Путь по этапам, цепочки снаряжения и питомцы — карточками, вещи открываются в вики.": "Path by stages, gear chains and pets as cards; items open in the wiki.",
  "Куда идёт каждый материал босса и доход с босса своего тира по живым ценам, с учётом Magic Find.": "Where each boss material goes and the income per boss of your own tier at live prices, Magic Find included.",
- "Tarantula Broodfather и Sven Packmaster: HP и механики каждого тира; Vampire Slayer требует Sven Packmaster T3.": "Tarantula Broodfather and Sven Packmaster: HP and mechanics of every tier; Vampire Slayer requires Sven Packmaster T3."
+ "Tarantula Broodfather и Sven Packmaster: HP и механики каждого тира; Vampire Slayer требует Sven Packmaster T3.": "Tarantula Broodfather and Sven Packmaster: HP and mechanics of every tier; Vampire Slayer requires Sven Packmaster T3.",
+ "Rift: свои вещи, Rift Time, Motes": "Rift: your gear, Rift Time, Motes",
+ "[Что надеть в Rift](guides/rift#wear): надетое и лежащее в Rift, статы Rift и следующая вещь на каждый слот.": "[What to wear in the Rift](guides/rift#wear): what is worn and stored in the Rift, Rift stats and the next item for every slot.",
+ "Rift Time разложен по источникам: сколько уже набрано и сколько ещё можно добрать.": "Rift Time is split by source: how much is already collected and how much more is available.",
+ "[Riftstalker Bloodfiend](guides/slayer-vampire#wear): удары до победы на каждом тире и доход с квеста в Motes.": "[Riftstalker Bloodfiend](guides/slayer-vampire#wear): hits to win on every tier and income per quest in Motes.",
+ "Зоны, таймчармы, покупки и способы заработка Motes — карточками, с отметками пройденного.": "Zones, timecharms, purchases and ways to earn Motes are shown as cards, with completed ones marked."
 }

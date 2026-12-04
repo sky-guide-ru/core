@@ -10,6 +10,8 @@ import { SLAYER_BOSSES } from '../calc/slayer-bosses.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
 import { timecharmStatus, riftItems } from '../rift/index.js';
+import { riftLoadout } from '../rift/gear.js';
+import { riftGearView, vampireFightView, motesView } from './rift-view.js';
 import { statsView, tiersView, levelsView, bossDrops, slayerStages, crossView, petsView, wearView, whereView, gearTipsView, dropUsesView, moneyView, tierDropRows, stepsView } from './slayer-view.js';
 // слееры, у которых блоки на справочнике сверены и показаны владельцу
 const V1_READY = new Set(['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire']);
@@ -259,6 +261,14 @@ export function build(key, m, ctx) {
     rows: tierDropRows(ctx, bd.mobs, myTier), tier: myTier, questCost: costs[myTier - 1] || 0, mf: mfGear, mine: top > 0,
     compare: myTier < topTier ? { rows: tierDropRows(ctx, bd.mobs, topTier), tier: topTier, questCost: costs[topTier - 1] || 0 } : null,
   }) : null;
+  // Rift: свои вещи и свои статы. «Что надеть» и «Деньги» считаются по инвентарю Rift и ценам Motes Grubber
+  const RL = vamp && ctx.catalog ? riftLoadout(m, ctx.catalog) : null;
+  const riftGear = RL ? riftGearView(ctx, RL, { focus: 'boss' }) : null;
+  const riftFight = RL ? vampireFightView(ctx, RL, { hp: info.tiers.map((t, i) => Number(String(hpOf(i)).replace(/\D/g, '')) || 0), kills: kills(sl), top, combat: m.skills?.combat?.level || 0 }) : null;
+  const motesV = v1 && bd && vamp ? motesView(ctx, {
+    rows: tierDropRows(ctx, bd.mobs, myTier), tier: myTier, questCost: costs[myTier - 1] || 0, burgers: RL?.burgers || 0, mine: top > 0, motes: m.guest ? null : (m.rift?.motes || 0),
+    compare: myTier < topTier ? { rows: tierDropRows(ctx, bd.mobs, topTier), tier: topTier, questCost: costs[topTier - 1] || 0 } : null,
+  }) : null;
   const usesV = v1 && bd && dropUsesView(ctx, { rows: [...bd.rows].sort((x, y) => (x.chance ?? 1) - (y.chance ?? 1)) });
   const views = {
     stats: statsView({ info, lvl, maxLvl, xp: sl.xp || 0, xpNext: sl.xpForNext || 0, prevXp: xpTable[lvl - 1] || 0, top, kills: kills(sl), bosses, farm, cost: questCost, vamp }),
@@ -276,10 +286,17 @@ export function build(key, m, ctx) {
     next: sortNext(next),
     sections: [
       ...(v1 ? [{ kind: 'table', title: tx`${info.title} в цифрах`, columns: ['', ''], rows: views.stats.facts, view: views.stats }] : []),
-      { kind: 'text', title: 'Где и как', text: [tx`Где: ${info.where}.`, tx`Открытие: ${info.unlock}.`, vamp ? 'Квесты оплачиваются Motes (валюта Рифта).' : 'Квест берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).'], ...(v1 ? { view: whereView({ info, vamp }) } : {}) },
+      { kind: 'text', title: 'Где и как', text: [tx`Где: ${info.where}.`, tx`Открытие: ${info.unlock}.`, vamp ? 'Квесты оплачиваются Motes (валюта Rift).' : 'Квест берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).'], ...(v1 ? { view: whereView({ info, vamp }) } : {}) },
       { kind: 'table', title: 'Тиры босса', note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.', columns: ['Тир', 'HP', 'Механика', 'Квест', 'Опыт', 'Твои убийства'], rows: tierRows, current: farm - 1, ...(v1 ? { view: { ...views.tiers, note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.' } } : {}) },
       ...(stages ? [{ kind: 'table', news: 'slayer-path', title: 'Путь по этапам', note: 'Вещи этого слеера: за уровни, из дропа босса и из его материалов. Этап — по полному пути добычи, как в вики.', columns: ['Этап', 'Вещи'], rows: stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...stages, note: 'Вещи за уровни, из дропа босса и из его материалов. Нажми на вещь — откроется её карточка в вики.' } }] : []),
       ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key, note: SLAYER_EQ_NOTE[key] }), petCards(petLadderSection(ctx, 'slayers', { boss: key, title: 'Питомцы для слееров' }), v1)]),
+      ...(riftGear ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи Rift', columns: ['Слот', 'Сейчас', 'Дальше'],
+        rows: riftGear.items.map(t => [t.name, t.sub || '—', t.hint || '—']),
+        view: { ...riftGear, note: RL.api && !m.guest
+          ? 'Обычное снаряжение в Rift не действует: здесь свои вещи и свои статы. Надетое и лежащее в инвентаре Rift — из твоего профиля, статы вещей — из справочника. Лесенка в каждой плитке — от простой вещи к лучшей, ✓ — уже есть.'
+          : (m.guest ? 'Обычное снаряжение в Rift не действует: здесь свои вещи и свои статы. Лесенка в каждой плитке — от простой вещи к лучшей. После входа на сайт здесь будут твои вещи из Rift.' : 'Обычное снаряжение в Rift не действует: здесь свои вещи и свои статы. Лесенка в каждой плитке — от простой вещи к лучшей. Hypixel не отдал твой инвентарь Rift: включи Inventory API в настройках SkyBlock или зайди в Rift, и здесь появятся твои вещи.') } }] : []),
+      ...(riftFight ? [{ kind: 'table', title: 'Бой по твоим вещам', columns: ['Тир', 'Бой'], rows: riftFight.items.map(t => [t.name, [t.sub, ...t.facts.map(f => tx`${f[0]}: ${f[1]}`)].join(' · ')]),
+        view: { ...riftFight, note: 'Урон в Rift — это Rift Damage оружия за удар, а здоровье — Hearts. Число ударов и запас Hearts посчитаны по твоим вещам из Rift; лечение и уклонение от атак в расчёт не входят.' } }] : []),
       ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия ближнего боя. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0, wearMore(plan)), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий и лечения.' } } : {}) }, ...kitSections(plan, key, ctx).filter((x, n) => !v1 || n > 0 || !/по частям/.test(x.title))] : []),
       ...(!vamp && ctx.adv?.kit?.()?.blocked?.length ? [{ kind: 'table', title: 'Недоступные вещи', note: 'Эти вещи не входят в текущий набор: требования не выполнены или не подтверждены.', columns: ['Предмет', 'Требования'], rows: ctx.adv.kit().blocked.map(it => [{ text: it.name, item: it.id }, tx`нужно: ${it.requirements.join(', ')}`]) }] : []),
       ...(key === 'blaze' ? [(d => (v1 ? { ...d, view: stepsView(d) } : d))(daggerSection(m, ctx))] : []),
@@ -287,7 +304,7 @@ export function build(key, m, ctx) {
       { kind: 'table', title: 'Что открывают уровни', note: 'Опыт — сколько всего нужно набрать для уровня.', columns: ['Уровень', 'Опыт', 'Открывает'], rows: levelRows, current: Math.min(lvl, maxLvl - 1), ...(v1 ? { view: { ...lv.view, note: 'Рецепты — что можно скрафтить с этого уровня, «Носить» — что можно надеть. Опыт — сколько всего нужно набрать.' } } : {}) },
       { kind: 'table', news: 'slayer-drops', title: bd ? 'Дроп босса' : 'Редкие дропы', note: 'Дропы RNG-метра, отсортированы по текущей цене. Чем выше тир, тем выше шанс.', columns: ['Предмет', 'Цена'], rows: dropRows, ...(bd ? { view: { ...bd.view, note: 'Шанс — на верхнем тире. RNG — можно выбрать целью RNG Meter у Maddox: при полной шкале вещь выпадет гарантированно.' } } : {}) },
       ...(usesV ? [{ kind: 'table', title: 'Куда идёт дроп', columns: ['Материал', 'Что из него делают'], rows: usesV.items.map(t => [{ text: t.name, item: t.key }, t.facts.map(f => tx`${f[0]} (${f[1]})`).join('; ')]), view: { ...usesV, note: 'На каждый материал босса — что из него крафтят, сколько его нужно и на каком этапе игры вещь пригодится. Нажми на значок — откроется карточка вещи в вики.' } }] : cross && !v1 ? [{ kind: 'table', title: 'Куда идёт дроп в других ветках', columns: ['Ветка', 'Вещи'], rows: cross.items.map(t => [t.name, t.text]), view: { ...cross, note: 'Снаряжение других веток, которое крафтят из материалов этого босса.' } }] : []),
-      { kind: 'text', title: 'Деньги', text: [info.money, methodText(mt)].filter(Boolean), ...(moneyV ? { view: { ...moneyV, note: mfGear > 0
+      { kind: 'text', title: 'Деньги', text: [info.money, methodText(mt)].filter(Boolean), ...(motesV ? { view: { ...motesV, note: 'Средний доход с одного квеста в Motes: мобы замка для вызова босса, 1 000 за победу и дроп по цене Motes Grubber (шанс × количество × цена), минус квест. Каждый съеденный McGrubber\'s Burger добавляет 5% к продаже. Magic Find из обычного мира в Rift не действует.' } } : {}), ...(moneyV ? { view: { ...moneyV, note: mfGear > 0
         ? tx`Средний доход с одного босса T${myTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Твой Magic Find +${num(Math.round(mfGear))} уже учтён у дропа с шансом ниже 5%.`
         : tx`Средний доход с одного босса T${myTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Magic Find не учтён.` } } : {}) },
     ],

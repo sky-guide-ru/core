@@ -21,5 +21,7 @@
  "Купи душу у {0}: {1} Motes": "Buy a soul from {0}: {1} Motes",
  "Плюс {0}. {1}": "Plus {0}. {1}",
  "Motes уже хватает.": "You already have enough Motes.",
- "Не хватает {0} Motes.": "{0} Motes short."
+ "Не хватает {0} Motes.": "{0} Motes short.",
+ "Enigma стоит у подножия Wizard Tower в Rift. Каждая найденная Enigma Soul добавляет плащу +20 с Rift Time.": "Enigma stands at the foot of the Wizard Tower in the Rift. Every Enigma Soul found adds +20s Rift Time to the cloak.",
+ "Призма уже у тебя: навсегда +11 Magical Power и бесплатный вход в Rift.": "You already have the Prism: +11 Magical Power forever and free entry to the Rift."
 }

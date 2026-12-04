@@ -160,16 +160,16 @@ export const HOWTO = {
     step('Играй на арфе', 'Melody в Парке (/warp park). Песни открываются по очереди, за первое прохождение каждой — постоянный Intelligence.', ['MELODY_HAIR']),
   ],
   rift: [
-    step('Войди в Рифт', 'В Hub иди в Wizard Tower (/warp wizard), сделай Dimensional Infusion у Wizard и войди в портал.'),
-    step('Купи Enigma Cloak', 'Enigma стоит у подножия Wizard Tower в Рифте, плащ стоит 100 Motes: каждая душа даст +20 с Rift Time.', ['ENIGMA_CLOAK']),
+    step('Войди в Rift', 'В Hub иди в Wizard Tower (/warp wizard), сделай Dimensional Infusion у Wizard и войди в портал.'),
+    step('Купи Enigma Cloak', 'Enigma стоит у подножия Wizard Tower в Rift, плащ стоит 100 Motes: каждая душа даст +20 с Rift Time.', ['ENIGMA_CLOAK']),
     step('Собирай души и таймчармы', 'Координаты душ — в таблице ниже (их удобно вбить в мод с вэйпоинтами). Таймчармы ставь в галерею Elise.'),
-    step('Зарабатывай Motes', 'Собирай розовые шарики, продавай Рифт-предметы Motes Grubber, убивай боссов.'),
+    step('Зарабатывай Motes', 'Собирай розовые шарики, продавай Rift-предметы Motes Grubber, убивай боссов.'),
   ],
 };
 
 for (const k of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) HOWTO[tx`slayer-${k}`] = SLAYER;
 HOWTO['slayer-vampire'] = [
-  step('Открой Vampire Slayer', 'Нужны Sven Packmaster T3, Globulate Timecharm и доступ в Stillgore Château в Рифте.'),
+  step('Открой Vampire Slayer', 'Нужны Sven Packmaster T3, Globulate Timecharm и доступ в Stillgore Château в Rift.'),
   step('Возьми квест', 'Maddox в замке Stillgore Château, оплата в Motes.'),
   ...SLAYER.slice(1, 4),
 ];

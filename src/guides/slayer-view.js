@@ -150,7 +150,7 @@ export function whereView({ info, vamp }) {
     type: 'tiles', items: [
       { key: 'where', name: tx`Где`, text: info.where },
       { key: 'unlock', name: tx`Как открыть`, text: info.unlock },
-      { key: 'quest', name: tx`Квест`, icon: vamp ? undefined : 'AATROX_BATPHONE', text: vamp ? tx`Квесты оплачиваются Motes (валюта Рифта).` : tx`Берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).` },
+      { key: 'quest', name: tx`Квест`, icon: vamp ? undefined : 'AATROX_BATPHONE', text: vamp ? tx`Квесты оплачиваются Motes (валюта Rift).` : tx`Берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).` },
     ],
   };
 }

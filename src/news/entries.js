@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-rift', date: '2026-12-04', kind: 'better',
+    title: 'Rift: свои вещи, Rift Time, Motes',
+    items: [
+      '[Что надеть в Rift](guides/rift#wear): надетое и лежащее в Rift, статы Rift и следующая вещь на каждый слот.',
+      'Rift Time разложен по источникам: сколько уже набрано и сколько ещё можно добрать.',
+      '[Riftstalker Bloodfiend](guides/slayer-vampire#wear): удары до победы на каждом тире и доход с квеста в Motes.',
+      'Зоны, таймчармы, покупки и способы заработка Motes — карточками, с отметками пройденного.',
+    ],
+  },
+  {
     id: '2026-12-04-revenant', date: '2026-12-04', kind: 'better',
     title: 'Гайды всех шести Slayers по-новому',
     items: [
