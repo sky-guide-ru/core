@@ -37,14 +37,17 @@ test('forge: время слота по ритму заходов и урове�
   assert.equal(slotHours(1, 4), 4);
   assert.equal(hotmReq('Requires: Mithril X & HotM 3'), 3);
   assert.equal(hotmReq(''), 0);
-  assert.equal(forgeSlots({ mining: { hotm: { level: 5 } } }), 4);
+  assert.equal(forgeSlots({ mining: { hotm: { level: 5 } } }), 5);
+  assert.equal(forgeSlots({ mining: { hotm: { level: 10 } } }), 7, 'слоты растут до HotM 7');
+  assert.equal(forgeSlots({ mining: { hotm: { level: 1 } } }), 2);
   assert.equal(forgeSlots({ mining: { hotm: { level: 2 } }, gather: { forge: [{ slot: 3 }] } }), 3, 'занятый слот 3 — значит слотов не меньше трёх');
-  assert.equal(quickForgeOf({ mining: { nodes: { quick_forge: 20 } } }), 0.2);
+  assert.equal(quickForgeOf({ mining: { nodes: { quick_forge: 20 } } }), 0.3, '20 уровень перка сразу даёт 30%');
+  assert.equal(quickForgeOf({ mining: { nodes: { quick_forge: 1 } } }), 0.105);
 });
 
 test('forge: что лежит в слотах — готово, куётся, пусто', () => {
   const r = forgeNow(member(), items, NOW);
-  assert.equal(r.slots, 4);
+  assert.equal(r.slots, 5);
   assert.equal(r.list[0].ready, true, 'Refined Mithril 6 ч начат 7 ч назад — готов');
   assert.equal(r.list[1].ready, false);
   assert.equal(Math.round(r.list[1].leftMs / 3600_000), 7, 'Fuel Canister 10 ч, прошло 3 ч');
@@ -132,7 +135,7 @@ test('гайд The Forge: обычный профиль, Ironman и гость',
   const m = member();
   const g = forgeGuide.build(m, guideCtx(m, {}, deps));
   const f = g.extra.forge;
-  assert.equal(f.slots, 4);
+  assert.equal(f.slots, 5);
   assert.ok(f.plans?.length === 3 && f.rows);
   assert.ok(f.now.some(s => s.empty && s.suggest), 'в пустой слот есть подсказка');
   assert.ok(g.next.some(n => /Забери готовое/.test(n.title)));

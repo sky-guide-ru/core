@@ -55,7 +55,7 @@ const STAT_RU = {
   'Fishing Speed': 'Ускоряет поклёвку.',
   'Treasure Chance': 'Шанс выловить сундук с сокровищами.',
   'Double Hook Chance': 'Шанс, что клюнут сразу два Sea Creature.',
-  'Trophy Fish Chance': 'Шанс поймать Trophy Fish в лаве Crimson Isle.',
+  'Trophy Chance': 'Шанс поймать Trophy Fish в лаве Crimson Isle.',
   'Health Regen': 'Как быстро восстанавливается здоровье.',
   'Vitality': 'Усиливает лечение, которое получаешь ты.',
   'Mending': 'Усиливает лечение, которое ты даёшь другим.',

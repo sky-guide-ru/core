@@ -4,6 +4,7 @@ import { bazaarFlips, craftFlips, forgeFlips, planForge, buyPrice } from './flip
 import { cropProfits } from './crops.js';
 import { trend } from './history.js';
 import { nameOf } from './util.js';
+import { forgeSlots, quickForgeOf } from './forge.js';
 import { personalRate } from './calibration.js';
 import { checkCrafttext, collectionsFromNeu } from './requirements.js';
 import { METHOD_DETAILS, EFFORT, RISK } from './method-details.js';
@@ -149,10 +150,8 @@ export const METHODS = [
     desc: 'Пассивный доход: загружаешь слоты Forge и забираешь результат. Посчитано на все слоты по лучшему рецепту прямо сейчас.',
     req: m => [need('HotM', hotm(m), 2)],
     compute: (ctx, m, o) => {
-      const slots = o.forgeSlots ?? (hotm(m) >= 7 ? 5 : hotm(m) >= 5 ? 4 : hotm(m) >= 3 ? 3 : 2);
-      // Quick Forge: 10% + 0.5% за уровень перка (если в профиле есть уровень перка)
-      const qfLvl = Number(m?.mining?.nodes?.quick_forge || 0);
-      const qf = o.quickForge ?? (qfLvl > 0 ? Math.min(0.3, 0.1 + 0.005 * qfLvl) : 0);
+      const slots = o.forgeSlots ?? forgeSlots(m);
+      const qf = quickForgeOf(m, o.quickForge);
       const colls = o.collections || collectionsFromNeu(ctx.items);
       const budget = spendBudget(m, o);
       const list = forgeFlips(ctx, { limit: 40, quickForge: qf, maxCost: budget, skipSuspicious: true })

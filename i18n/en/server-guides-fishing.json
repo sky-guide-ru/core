@@ -143,5 +143,11 @@
  "крупные": "large",
  "Лава": "Lava",
  "С Fishing 36 и 45: Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment и редкий Radioactive Vial. Двойной крючок (Titan Line, Double Hook Chance) удваивает дроп.": "From Fishing 36 and 45: Thunder → Thunder Fragment, Lord Jawbus → Magma Lord Fragment and the rare Radioactive Vial. Double hooking (Titan Line, Double Hook Chance) doubles the drops.",
- "Трофеи разделывают у Odger на Magmafish.": "Odger fillets trophies into Magmafish."
+ "Трофеи разделывают у Odger на Magmafish.": "Odger fillets trophies into Magmafish.",
+ "Редкий дроп Sea Creatures": "Rare Sea Creature drops",
+ "Шансы из справочника, без прибавки Magic Find. Крупно — главная редкая вещь существа, ниже остальной редкий дроп. Нажми на плитку, чтобы открыть карточку вещи.": "Chances come from the item reference, without Magic Find. The big line is the creature's main rare item, the rest of its rare drops are below. Click a tile to open the item card.",
+ "Что открывают уровни Fishing": "What Fishing levels unlock",
+ "Вещи справочника, которые можно использовать с этого уровня Fishing: удочки, броня, Equipment и наживки.": "Reference items you can use from this Fishing level: rods, armor, Equipment and baits.",
+ "ты здесь · Fishing {0}": "you are here · Fishing {0}",
+ "Удочки, броня, Equipment, аксессуары и питомцы Fishing из справочника по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.": "Fishing rods, armor, Equipment, accessories and pets from the reference by game stage. The stage follows the full way to get the item, like in the wiki. Click an item to open its card."
 }

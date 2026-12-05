@@ -30,7 +30,7 @@ export const GLOSSARY = {
     how: ['Даёт удочка (Rod of the Sea, Hellfire Rod), броня рыбака, питомцы (Flying Fish, Ammonite, Megalodon), аксессуары Sea Creature Talisman/Ring/Artifact и зелье Fishing.'],
   },
   trophy_chance: {
-    names: ['Trophy Chance', 'Trophy Fish Chance'], kind: 'stat', title: 'Trophy Fish Chance',
+    names: ['Trophy Chance', 'Trophy Fish Chance'], kind: 'stat', title: 'Trophy Chance',
     text: 'Шанс поймать Trophy Fish при рыбалке в лаве Crimson Isle. Чем выше, тем быстрее закрываются виды и тиры для наград Odger.',
     how: ['Даёт лавовая удочка (Magma → Inferno → Hellfire Rod), Trophy Line и Hot Bait.'],
     items: ['TROPHY_LINE', 'HOT_BAIT'],
@@ -64,7 +64,7 @@ export const GLOSSARY = {
   },
   odgers_blessing: {
     names: ["Odger's Blessing", 'Odger’s Blessing'], kind: 'mech', title: "Odger's Blessing",
-    text: 'Бонус Hunter Armor к Trophy Fish Chance за 2/3/4 части: Bronze 3/4/5, Silver 5/7,5/10, Gold 10/15/20, Diamond 20/25/30.',
+    text: 'Бонус Hunter Armor к Trophy Chance за 2/3/4 части: Bronze 3/4/5, Silver 5/7,5/10, Gold 10/15/20, Diamond 20/25/30.',
   },
   trophy_fisher: {
     names: ['Novice Trophy Fisher', 'Adept Trophy Fisher', 'Expert Trophy Fisher', 'Master Trophy Fisher', 'Trophy Fisher'], kind: 'mech', title: 'Награды Trophy Fisher',

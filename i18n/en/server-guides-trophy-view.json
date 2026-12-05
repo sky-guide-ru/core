@@ -19,7 +19,7 @@
  "Предел": "Cap",
  "Итог шанса вида = база × (1 + стат/100). Golden Fish стат не касается.": "Final species chance = base × (1 + stat/100). Golden Fish is not affected by the stat.",
  "можно добавить": "can add",
- "«Твой шанс» — за улов при выполненном условии, с Trophy Fish Chance ~{0}. 100-й улов вида — золото, 600-й — алмаз, если их ещё не было.": "“Your chance” is per catch with the condition met, at Trophy Fish Chance ~{0}. The 100th catch of a species is gold, the 600th is diamond, if you don't have them yet.",
+ "«Твой шанс» — за улов при выполненном условии, с Trophy Chance ~{0}. 100-й улов вида — золото, 600-й — алмаз, если их ещё не было.": "“Your chance” is per catch with the condition met, at Trophy Chance ~{0}. The 100th catch of a species is gold, the 600th is diamond, if you don't have them yet.",
  "нет: {0}": "missing: {0}",
  "мана ÷ 1000 %": "mana ÷ 1000 %",
  "{0} (база {1})": "{0} (base {1})",
@@ -28,5 +28,6 @@
  "Разделка": "Filleting",
  "Трудный: {0}.": "Hard: {0}.",
  "Все виды, чьи условия выполнены, бросаются в одном улове.": "Every species whose conditions are met is rolled in the same catch.",
- "без алмаза: {0}": "no diamond: {0}"
+ "без алмаза: {0}": "no diamond: {0}",
+ "Меняют тир пойманного трофея, а не шанс поймать вид.": "They change the tier of a caught trophy, not the chance to catch the species."
 }

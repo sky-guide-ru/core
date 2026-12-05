@@ -14,6 +14,26 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-seadrops', date: '2026-12-05', kind: 'better',
+    title: 'Редкий дроп Sea Creatures в Fishing',
+    items: [
+      '[Fishing](guides/fishing#sea-drops): редкий дроп каждого Sea Creature с шансами, по зонам.',
+      'Уровни Fishing с тем, что открывает каждый, и путь снаряжения по этапам.',
+      '[Trophy Fish](guides/trophy#tiers): что поднимает шанс золотого и алмазного трофея.',
+      'Стат трофеев называется Trophy Chance, как в игре; уровни Sea Creatures сверены с вики.',
+    ],
+  },
+  {
+    id: '2026-12-05-forge', date: '2026-12-05', kind: 'better',
+    title: 'Гайд The Forge: все рецепты',
+    items: [
+      '[The Forge](guides/forge#speed): слоты, Quick Forge и остальное, что ускоряет ковку.',
+      'Рецепты кузницы по группам: время, материалы и нужный уровень HotM.',
+      'Слотов кузницы до 7, а Quick Forge на 20 уровне даёт −30%: исправлена ошибка в расчёте.',
+      '[Mining](guides/mining#hotm-levels): что открывают уровни HotM и Mining, путь по этапам.',
+    ],
+  },
+  {
     id: '2026-12-05-wikiuse', date: '2026-12-05', kind: 'fix',
     title: 'Вики отличает мутации от крафта',
     items: [

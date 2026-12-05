@@ -8,20 +8,23 @@ import { tx } from '../../i18n/msg.js';
 const lvl = x => Number((x && typeof x === 'object' ? x.level : x) || 0);
 export const hotmOf = m => lvl(m?.mining?.hotm);
 
-/** Слоты Forge по уровню HotM (как в «Заработке»); занятый слот с бо́льшим номером поднимает число. */
+/**
+ * Слоты Forge по уровню HotM: 2 на HotM 2, дальше +1 за каждый тир до HotM 7, всего 7 (вики The Forge и
+ * обновление 20.08.2024: слот убран из Core of the Mountain II). Занятый слот с бо́льшим номером поднимает число.
+ */
+export const FORGE_SLOTS_MAX = 7;
 export function forgeSlots(m, override) {
   if (override) return override;
-  const h = hotmOf(m);
-  const base = h >= 7 ? 5 : h >= 5 ? 4 : h >= 3 ? 3 : 2;
+  const base = Math.max(2, Math.min(FORGE_SLOTS_MAX, hotmOf(m)));
   const busy = (m?.gather?.forge || []).reduce((a, f) => Math.max(a, Number(f.slot) || 0), 0);
   return Math.max(base, busy);
 }
 
-/** Quick Forge: 10% + 0,5% за уровень перка, не больше 30%. */
+/** Quick Forge: 10% + 0,5% за уровень перка, на 20 уровне сразу 30% (как в игре: 19 уровень даёт 19,5%). */
 export function quickForgeOf(m, override) {
   if (override != null) return override;
   const q = Number(m?.mining?.nodes?.quick_forge || 0);
-  return q > 0 ? Math.min(0.3, 0.1 + 0.005 * q) : 0;
+  return q >= 20 ? 0.3 : q > 0 ? Math.round((0.1 + 0.005 * q) * 1000) / 1000 : 0;
 }
 
 /** «Requires: Mithril X & HotM 3» → 3 (или 0, если уровень не нужен). */

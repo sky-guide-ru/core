@@ -12,6 +12,7 @@ import { corpseGuide } from './corpses.js';
 import { MINING_EVENTS } from '../calendar/mining.js';
 import { fetchurPuzzlerSection, liveCtx } from '../analysis/daily-npcs.js';
 import { commissionGuide } from './commissions.js';
+import { unlockLevelsView, branchStagesView } from './branch-view.js';
 import { petLadder } from './pets.js';
 import { petsBlock, methodsBlock } from './fishing-view.js';
 import { statsView, pathItems, gearView, nucleusView, otherCrystalsView, eventsView, MINING_PET_GOALS, MINING_PETS_TIP } from './mining-view.js';
@@ -39,7 +40,7 @@ const KEY_PERKS = {
   gifts_from_the_departed: 'Шанс на лишний предмет с Frozen Corpse',
   dead_mans_chest: 'Шанс на лишний Frozen Corpse в Mineshaft',
   surveyor: 'Mineshaft попадается чаще',
-  core_of_the_mountain: 'Core of the Mountain: слоты Forge, токены и бонусы ко всем видам Powder',
+  core_of_the_mountain: 'Core of the Mountain: уровень способности кирки, слот заданий, токены и бонусы ко всем видам Powder',
   sky_mall: 'Случайный бафф добычи каждый день',
 };
 
@@ -108,7 +109,7 @@ export default {
     }
     next.push(...cm.next);
     if (layout && potm < 10) {
-      next.push({ title: tx`Core of the Mountain: ${potm} → 10`, priority: 62, why: 'Даёт слоты Forge, токены HotM и бонусы к Powder. Уровни 1–3 стоят Mithril Powder, 4–7 Gemstone, 8–10 Glacite.' });
+      next.push({ title: tx`Core of the Mountain: ${potm} → 10`, priority: 62, why: 'Даёт уровень способности кирки, слот заданий, токены HotM и бонусы к Powder. Уровни 1–3 стоят Mithril Powder, 4–7 Gemstone, 8–10 Glacite.' });
     }
 
     // ---- Crystal Hollows ----
@@ -188,6 +189,15 @@ export default {
     sections.push(equipSection(ctx, 'mining'));
     const ladder = petLadder(ctx, 'mining').rows;
     sections.push(petsBlock(ctx, petLadderSection(ctx, 'mining'), [], ladder.map(r => r.type), ladder, { goals: MINING_PET_GOALS, tip: MINING_PETS_TIP }));
+
+    // блоки на данных справочника: что открывают уровни HotM и Mining, путь по этапам
+    const guestM = !!m.guest;
+    const hlv = unlockLevelsView(ctx, { node: 'hotm', label: 'HotM', level: lvl, guest: guestM, show: 9 });
+    if (hlv) sections.push({ kind: 'table', news: 'hotm-levels', title: 'Что открывают уровни HotM', note: 'Вещи справочника с требованием Heart of the Mountain: буры, броня, детали и рецепты кузницы. Все рецепты — в гайде The Forge.', columns: ['Уровень', 'Вещи'], rows: hlv.items.map(t => [t.name, t.list[0]]), view: hlv, link: { href: '#/guides/forge', text: 'Все рецепты кузницы — в гайде The Forge →' } });
+    const mlv = unlockLevelsView(ctx, { node: 'skill:mining', label: 'Mining', level: skill?.level || 0, guest: guestM });
+    if (mlv) sections.push({ kind: 'table', news: 'mining-levels', title: 'Что открывают уровни Mining', note: 'Вещи справочника, которые можно использовать с этого уровня Mining.', columns: ['Уровень', 'Вещи'], rows: mlv.items.map(t => [t.name, t.list[0]]), view: mlv });
+    const mst = branchStagesView(ctx, { branch: 'mining', level: guestM ? null : lvl, steps: [1, 4, 6, 10], hereLabel: tx`ты здесь · HotM ${lvl}` });
+    if (mst) sections.push({ kind: 'text', news: 'mining-path', title: 'Путь по этапам', note: 'Кирки и буры, броня, Equipment, аксессуары и питомцы Mining из справочника по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.', text: [tx`Вещей в справочнике: ${mst.total}.`], view: mst });
 
     sections.push({
       kind: 'checklist', title: 'Crystal Hollows: кристаллы для Crystal Nucleus',

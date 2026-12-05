@@ -40,7 +40,7 @@ const LORE_KEY = {
   'Pet Luck': 'pet_luck', 'Damage': 'damage', 'Mining Speed': 'mining_speed', 'Mining Fortune': 'mining_fortune',
   'Farming Fortune': 'farming_fortune', 'Foraging Fortune': 'foraging_fortune', 'Fishing Speed': 'fishing_speed',
   'Swing Range': 'swing_range', 'Heat Resistance': 'heat_resistance', 'Cold Resistance': 'cold_resistance',
-  'Pristine': 'pristine', 'Treasure Chance': 'treasure_chance', 'Trophy Fish Chance': 'trophy_chance', 'Gemstone Fortune': 'gemstone_fortune',
+  'Pristine': 'pristine', 'Treasure Chance': 'treasure_chance', 'Trophy Fish Chance': 'trophy_chance', 'Trophy Chance': 'trophy_chance', 'Gemstone Fortune': 'gemstone_fortune',
   'Ore Fortune': 'ore_fortune', 'Block Fortune': 'block_fortune', 'Wheat Fortune': 'wheat_fortune', 'Bonus Pest Chance': 'bonus_pest_chance',
   'Combat Wisdom': 'combat_wisdom', 'Mining Wisdom': 'mining_wisdom', 'Farming Wisdom': 'farming_wisdom', 'Fishing Wisdom': 'fishing_wisdom',
 };

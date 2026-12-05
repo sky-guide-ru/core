@@ -12,5 +12,11 @@
  "Как работает Forge": "How the Forge works",
  "The Forge в Dwarven Mines (/warp forge) открывается с HotM 1. Положи материалы в слот — предмет куётся в реальном времени, даже когда ты не в игре.": "The Forge in the Dwarven Mines (/warp forge) opens at HotM 1. Put materials in a slot — the item forges in real time, even while you are offline.",
  "Слоты добавляются с уровнями HotM, перк Quick Forge ускоряет ковку до 30%. Детали бура снимает и переставляет Jotraeline Greatforge в той же кузнице.": "Slots come with HotM levels, the Quick Forge perk speeds forging up to 30%. Jotraeline Greatforge in the same forge installs and removes drill parts.",
- "Пошаговая цепочка — в гайде Mining: около {0} дн. ковки на твоих слотах.": "Step-by-step recipe in the Mining guide: about {0} days of forging on your slots."
+ "Пошаговая цепочка — в гайде Mining: около {0} дн. ковки на твоих слотах.": "Step-by-step recipe in the Mining guide: about {0} days of forging on your slots.",
+ "Forge откроется с HotM 2: начни с заданий в Dwarven Mines.": "The Forge opens at HotM 2: start with commissions in the Dwarven Mines.",
+ "Forge в цифрах": "The Forge in numbers",
+ "The Forge в Dwarven Mines (/warp forge) открывается с HotM 2. Положи материалы в слот — предмет куётся в реальном времени, даже когда ты не в игре.": "The Forge in the Dwarven Mines (/warp forge) opens at HotM 2. Put materials into a slot and the item is forged in real time, even when you are offline.",
+ "Слоты и ускорение": "Slots and speed-ups",
+ "Все ускорения складываются. Время в рецептах ниже уже посчитано с твоим Quick Forge.": "All speed-ups stack. Recipe times below already include your Quick Forge.",
+ "Инструменты, броня, Equipment, аксессуары и питомцы из кузницы по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.": "Tools, armor, Equipment, accessories and pets from the forge by game stage. The stage follows the full way to get the item, like in the wiki. Click an item to open its card."
 }

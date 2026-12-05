@@ -63,7 +63,7 @@ export const STAT_KEYS = {
   swing_range: 'Swing Range', combat_wisdom: 'Combat Wisdom', mining_wisdom: 'Mining Wisdom', farming_wisdom: 'Farming Wisdom',
   foraging_wisdom: 'Foraging Wisdom', fishing_wisdom: 'Fishing Wisdom', breaking_power: 'Breaking Power',
   heat_resistance: 'Heat Resistance', cold_resistance: 'Cold Resistance', double_hook_chance: 'Double Hook Chance',
-  trophy_fish_chance: 'Trophy Fish Chance', treasure_chance: 'Treasure Chance', gemstone_fortune: 'Gemstone Fortune',
+  trophy_fish_chance: 'Trophy Chance', trophy_chance: 'Trophy Chance', treasure_chance: 'Treasure Chance', gemstone_fortune: 'Gemstone Fortune',
   mining_spread: 'Mining Spread', hunting_fortune: 'Hunting Fortune', bonus_pest_chance: 'Bonus Pest Chance',
   sweep: 'Sweep', respiration: 'Respiration', pressure_resistance: 'Pressure Resistance', mana_regen: 'Mana Regen',
 };

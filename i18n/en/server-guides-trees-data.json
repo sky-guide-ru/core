@@ -134,5 +134,6 @@
  "Ульи наполняются на 20% быстрее, деревья с Honeycomb на 20% быстрее приманивают Critter и с шансом 25% второго, вдвое больше Honeycomb.": "Beehives fill 20% faster, Honeycomb trees attract Critters 20% faster with a 25% chance of a second one, and twice as much Honeycomb.",
  "+{statForest} Forest Whispers (или +{statDesert} Desert Whispers с Helix) за первый вид брёвен, срубленный на Galatea за день.": "+{statForest} Forest Whispers (or +{statDesert} Desert Whispers from Helix) from the first log type you cut on Galatea each day.",
  "Лишний билет": "Extra ticket",
- "Шанс {stat}% получить лишний Safari Ticket в награде Miria's Contest.": "{stat}% chance to get an extra Safari Ticket from Miria's Contest rewards."
+ "Шанс {stat}% получить лишний Safari Ticket в награде Miria's Contest.": "{stat}% chance to get an extra Safari Ticket from Miria's Contest rewards.",
+ "Центр дерева. Уровни дают: +1 уровень способности кирки, +1 слот заданий, больше базового Powder (Mithril, Gemstone, Glacite), +10% шанс Glacite Mineshaft и всего 4 Token of the Mountain.": "The center of the tree. Levels give: +1 pickaxe ability level, +1 commission slot, more base Powder (Mithril, Gemstone, Glacite), +10% Glacite Mineshaft chance and 4 Tokens of the Mountain in total."
 }

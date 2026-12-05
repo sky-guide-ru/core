@@ -5,6 +5,7 @@ import {
   RODS, ROD_PARTS, ARMOR, armorIds, TIERS, TIER_RU, ROD_REFORGE, ARMOR_REFORGE, ROD_ENCHANTS, SC_WEAPON, GIANT_ROD,
 } from './fishing-data.js';
 import { fmtCoins } from '../advisor/lib/util.js';
+import { nameOf as catName } from './catalog-kit.js';
 
 const TAG = {
   best: { text: 'лучшее', tone: 'good' },
@@ -392,4 +393,53 @@ export function collectionsBlock(ctx, list, analyze, rows) {
     });
   } catch { entries = list.map(([id, n]) => ({ id, name: n, icon: id.replace(':', '-'), amount: Number(ctx.m?.collections?.[id] || 0), tier: null, max: null })); }
   return { kind: 'table', title: 'Коллекции рыбалки', news: 'collections', columns: ['Коллекция', 'Собрано'], rows, view: { type: 'collections', items: entries } };
+}
+
+// ---------- Дроп Sea Creatures из справочника ----------
+const AREA_ZONE = {
+  WATER: 'water', PARK: 'water', CARROT: 'water', OASIS: 'water', WATER_HOTSPOT: 'hotspot', LAVA_HOTSPOT: 'lava', BACKWATER_BAYOU: 'bayou',
+  MOONGLADE_MARSH: 'galatea', TORRHUS_CANYON: 'torrhus', LOTUS_ATOLL: 'atoll', LAVA_CRIMSON_ISLE: 'lava', PLHLEGBLAST: 'lava',
+  WATER_CRYSTAL_HOLLOWS: 'hollows', GOBLIN_BURROWS: 'hollows', MAGMA_FIELDS: 'hollows', LAVA_PRECURSOR: 'hollows', ABANDONED_QUARRY: 'hollows', CHUMCAP: 'hollows',
+  SPOOKY: 'spooky', SHARK: 'festival', WINTER_ISLAND: 'winter',
+};
+const pctText = c => (c >= 0.1 ? String(Math.round(c * 1000) / 10) : String(Number((c * 100).toPrecision(2)))).replace('.', ',') + '%';
+/**
+ * Редкий дроп Sea Creatures: существа и шансы из справочника (источники drop по мобу), по зонам гайда.
+ * Обычный лут со 100% и краски с шансом меньше 0,01% в плитку не идут. need — требования Fishing из данных гайда (вики).
+ */
+const GEAR_KINDS = ['weapon', 'armor', 'tool', 'equipment', 'accessory', 'pet', 'pet_item', 'enchant_book', 'reforge_stone', 'fishing_rod_part', 'shard', 'cosmetic'];
+const gearRank = c => (GEAR_KINDS.includes(c?.kind) ? 0 : 1);
+export function seaDropsView(ctx, lvl, zones, creatures) {
+  const cat = ctx.catalog;
+  if (!cat?.nodes || !cat?.sources) return null;
+  const drops = new Map();
+  for (const s of Object.values(cat.sources)) if (s.kind === 'drop' && s.by) (drops.get(s.by) || drops.set(s.by, []).get(s.by)).push(s);
+  const norm = x => String(x).toLowerCase().replace(/^the /, '').replace(/[^a-z]/g, '');
+  const need = new Map(creatures.map(c => [norm(c.name), c.lvl]));
+  const zoneKeys = Object.keys(zones);
+  const guest = lvl == null;
+  const list = Object.values(cat.nodes).filter(n => n.kind === 'sea_creature').map(n => {
+    const zone = AREA_ZONE[n.fishing?.areas?.[0]] || 'water';
+    const rare = (drops.get(n.id.replace(/^mob:/, '')) || []).filter(d => d.chance != null && d.chance < 1 && d.chance >= 0.0001 && cat.items[d.output] && d.output !== 'CARNIVAL_TICKET')
+      .sort((a, b) => gearRank(cat.items[a.output]) - gearRank(cat.items[b.output]) || a.chance - b.chance);
+    return { n, zone, rare, lvl: need.get(norm(n.name)) ?? null };
+  }).filter(x => x.rare.length).sort((a, b) => zoneKeys.indexOf(a.zone) - zoneKeys.indexOf(b.zone) || (a.lvl ?? 99) - (b.lvl ?? 99) || a.n.name.localeCompare(b.n.name));
+  if (!list.length) return null;
+  let prev = null;
+  const items = list.map(x => {
+    const top = x.rare[0];
+    const ok = !guest && x.lvl != null && lvl >= x.lvl;
+    const t = {
+      key: x.n.id, icon: top.output, open: top.output, name: x.n.name,
+      sub: x.lvl != null ? tx`Fishing ${x.lvl}` : zones[x.zone],
+      value: tx`${catName(cat, top.output)} · ${pctText(top.chance)}`,
+      ...(guest || x.lvl == null ? {} : ok ? {} : { chip: { text: tx`нужен Fishing ${x.lvl}`, tone: 'bad' }, state: 'off' }),
+      facts: x.rare.slice(1, 5).map(d => [catName(cat, d.output), pctText(d.chance)]),
+      ...(x.n.fishingXp ? { hint: tx`${x.n.fishingXp} опыта Fishing за убийство` } : {}),
+      ...(x.zone !== prev ? { group: zones[x.zone] } : {}),
+    };
+    prev = x.zone;
+    return t;
+  });
+  return { type: 'tiles', size: 'sm', show: 9, items };
 }

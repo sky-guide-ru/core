@@ -61,7 +61,7 @@ export const HOWTO = {
   ],
   trophy: [
     step('Возьми лавовую удочку и отправляйся на Crimson Isle', 'Телепорт /warp nether. Трофеи клюют только в лаве Crimson Isle. Charm на удочке поднимает шанс серебра, золота и алмаза.', ['INFERNO_ROD', 'HELLFIRE_ROD']),
-    step('Подними Trophy Fish Chance', 'Hunter Armor и зуб Odger (бесплатно за ранги Odger), Hot Bait в Fishing Bag, Trophy Line у Roddy, питомец Kuudra. Стат умножает шанс каждого вида.', ['HOT_BAIT', 'TROPHY_LINE']),
+    step('Подними Trophy Chance', 'Hunter Armor и зуб Odger (бесплатно за ранги Odger), Hot Bait в Fishing Bag, Trophy Line у Roddy, питомец Kuudra. Стат умножает шанс каждого вида.', ['HOT_BAIT', 'TROPHY_LINE']),
     step('Выполни условие вида', 'Встань в нужную зону или выполни приём (гейзер, высота 8 блоков, 20 секунд ожидания, наживка Obfuscated). Условия всех 18 видов — в таблице ниже.'),
     step('Сдавай Odger', 'Odger на вершине Blazing Volcano засчитывает виды и тиры, выдаёт награды рангов и разделывает рыбу на Magmafish.'),
     step('Иди по плану', 'План ниже: сначала новые виды, потом серебро (Adept), золото (Expert) и алмаз (Master), внутри — от самых быстрых.'),

@@ -2,6 +2,19 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.22
+
+- RU: гайд The Forge по шаблону v1 (`guides/forge-view.js`): рецепты кузницы из справочника (`sources` вида `forge`) по группам со временем с учётом Quick Forge игрока, требованием HotM и материалами, слоты и ускорения, путь по этапам. Блоки «что в слотах», прибыль и улучшение бура сохранены.
+- RU: кузница: слотов от 2 до 7 по тиру HotM (`forgeSlots`, `FORGE_SLOTS_MAX`; раньше максимум 5 и слот от Core of the Mountain), Quick Forge 10% + 0,5% за уровень и 30% на 20 уровне (`quickForgeOf`); кузница открывается с HotM 2. Те же формулы в способах заработка.
+- RU: общие блоки веток `guides/branch-view.js`: «Что открывают уровни» по рёбрам `requires` и «Путь по этапам» по метке ветки. Подключены в Mining (HotM и Mining) и Fishing.
+- RU: Fishing: блок «Редкий дроп Sea Creatures» из справочника (`seaDropsView`): существа по зонам, редкий дроп с шансами, требование Fishing. Уровни и частота существ сверены с вики (`guides/fishing-data.js`, `market/methods/fishing-data.js`); Night Squid заменён на Inkling, Sea Guardian на Jumpin' Jack.
+- RU: Trophy Fish: стат называется Trophy Chance, как в игре (в разборе статов старое имя осталось синонимом); личный стат добирает аксессуары и Equipment из справочника (`catalogChance`); новый блок «Шанс золота и алмаза» (`tierBoostsView`).
+- EN: The Forge guide on template v1: forge recipes from the catalog by group with time under the player's Quick Forge, HotM requirement and materials, slots and speed-ups, stage path. The slot status, profit and drill upgrade blocks are kept.
+- EN: forge: 2 to 7 slots by HotM tier (was a maximum of 5 plus a Core of the Mountain slot), Quick Forge is 10% + 0.5% per level and 30% at level 20; the forge opens at HotM 2. Money methods use the same formulas.
+- EN: shared branch blocks in `guides/branch-view.js`: level unlocks from `requires` edges and a stage path from the branch label. Used in Mining (HotM and Mining) and Fishing.
+- EN: Fishing: a rare Sea Creature drops block from the catalog: creatures by zone, rare drops with chances and the Fishing requirement. Creature levels and weights are checked against the wiki; Night Squid is replaced with Inkling and Sea Guardian with Jumpin' Jack.
+- EN: Trophy Fish: the stat is named Trophy Chance as in the game (the old name stays an alias in stat parsing); the player's stat also counts accessories and Equipment from the catalog; a new gold and diamond chance block.
+
 ## 0.4.21
 
 - RU: вики: у каждой вещи в `usedIn` поле `via` — вид рецепта из источника ребра (`craft`, `mutation`, `forge`, `anvil`, `prestige`, `fusion`); сайт подписывает «Идёт в мутации», «Идёт в Forge» и т.д. вместо «Идёт в крафт» для всего.

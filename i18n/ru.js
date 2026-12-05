@@ -31,7 +31,7 @@ export const STATS = Object.fromEntries([
   'Ability Damage', 'Mining Speed', 'Mining Fortune', 'Farming Fortune', 'Foraging Fortune', 'Pristine',
   'Health Regen', 'Vitality', 'Mending', 'Damage', 'Gear Score', 'Fishing Speed', 'Swing Range', 'Combat Wisdom',
   'Mining Wisdom', 'Farming Wisdom', 'Breaking Power', 'Heat Resistance', 'Cold Resistance', 'Bonus Pest Chance',
-  'Trophy Fish Chance', 'Double Hook Chance',
+  'Trophy Fish Chance', 'Trophy Chance', 'Double Hook Chance',
 ].map(k => [k, k]));
 
 export const ISLANDS = {

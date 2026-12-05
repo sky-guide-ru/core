@@ -56,5 +56,7 @@
  "раз в несколько лет SkyBlock": "once every few SkyBlock years",
  "Питомцы: кого взять под задачу": "Pets: which one for the job",
  "У каждой задачи свой путь питомцев: от простого к лучшему. Ниже текущего шаги можно пропустить.": "Each job has its own pet path, from simple to best. Steps below your current one can be skipped.",
- "Хватает 2–3 питомцев: один на Sea Creatures, второй на сокровища или Trophy Fish, остальные — под события. Меняй в Pets menu, а Autopet Rules в нём ставят нужного сами при входе на остров.": "2–3 pets are enough: one for Sea Creatures, one for treasure or Trophy Fish, the rest for events. Swap them in the Pets menu; its Autopet Rules equip the right one when you join an island."
+ "Хватает 2–3 питомцев: один на Sea Creatures, второй на сокровища или Trophy Fish, остальные — под события. Меняй в Pets menu, а Autopet Rules в нём ставят нужного сами при входе на остров.": "2–3 pets are enough: one for Sea Creatures, one for treasure or Trophy Fish, the rest for events. Swap them in the Pets menu; its Autopet Rules equip the right one when you join an island.",
+ "нужен Fishing {0}": "needs Fishing {0}",
+ "{0} опыта Fishing за убийство": "{0} Fishing XP per kill"
 }
