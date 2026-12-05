@@ -11,6 +11,7 @@ import { wikiNoticeSection } from '../wiki/watch.js';
 import { sourcesSection } from './sources.js';
 import dungeons from './dungeons.js';
 import slayers from './slayers.js';
+import combatGuide from './combat-guide.js';
 import kuudra from './kuudra.js';
 import dragons from './dragons.js';
 import crimson from './crimson.js';
@@ -39,6 +40,7 @@ import { tx } from '../../i18n/msg.js';
 
 export const GUIDES = [
   // ↓ по одной строке на гайд (импорт сверху файла)
+  combatGuide,
   dungeons,
   ...slayers,
   kuudra,

@@ -2,7 +2,7 @@
 // (catalog-kit.js), механика тиров — из combat/data.js. Без справочника — только то, что можно собрать без него.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural, nice } from './combat/util.js';
-import { spawnedMobs, tierDrops, dropsView, levelUnlocks, dropUses, stagesView, hereByLevel, branchesOf, nameOf, card, noMarket, dropUsesBy, stageOf, STAGES } from './catalog-kit.js';
+import { spawnedMobs, tierDrops, dropsView, levelUnlocks, dropUses, stagesView, hereByLevel, branchesOf, nameOf, card, noMarket, dropUsesBy, stageOf, STAGES, STAGE_RU, chainsView } from './catalog-kit.js';
 
 // как называется слеер в требованиях рецептов («Requires: Zombie Slayer 5»)
 export const REQ_LABEL = { zombie: 'Zombie', spider: 'Spider', wolf: 'Wolf', enderman: 'Enderman', blaze: 'Blaze', vampire: 'Vampire' };
@@ -191,16 +191,12 @@ const GEAR_TIPS = {
     { name: 'Броня', path: [['ANTI_BITE_SCARF', 'Anti-Bite Scarf'], ['LEGGINGS_OF_THE_COVEN', 'Leggings of the Coven'], ['LIVELY_SEPULTURE_CHESTPLATE', 'Lively Sepulture Chestplate']], hint: 'Все три вещи открывают уровни этого слеера.' },
   ],
 };
-const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
 /** «Снаряжение»: общий совет на босса цепочками вещей (Броня / Оружие / Зачарование / Питомец) вместо списка строк */
 export function gearTipsView(ctx, key, lines) {
   const tips = GEAR_TIPS[key];
-  const cat = ctx?.catalog;
-  const items = tips ? tips.map((t, i) => ({
-    key: `g${i}`, name: t.name, hint: t.hint,
-    path: t.path.map(([id, name], n) => ({ id, name, tag: (!t.ord && STAGE_RU[stageOf(cat, id)]) || (n === 0 ? tx`старт` : n === t.path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!ctx?.m?.guest && ctx?.has?.(id)) || undefined })),
-  })) : lines.map((line, i) => ({ key: `g${i}`, name: tx`Совет ${i + 1}`, text: line }));
-  return { type: 'tiles', size: 'sm', items, note: key === 'vampire' ? 'Что берут на этого босса: сверху вниз от простого к лучшему. ✓ — вещь уже есть у тебя.' : 'Что обычно берут на этого босса: сверху вниз от простого к лучшему. Что подходит из твоих вещей — в блоке «Что надеть» выше.' };
+  const note = key === 'vampire' ? 'Что берут на этого босса: сверху вниз от простого к лучшему. ✓ — вещь уже есть у тебя.' : 'Что обычно берут на этого босса: сверху вниз от простого к лучшему. Что подходит из твоих вещей — в блоке «Что надеть» выше.';
+  if (tips) return chainsView(ctx, tips, note);
+  return { type: 'tiles', size: 'sm', items: lines.map((line, i) => ({ key: `g${i}`, name: tx`Совет ${i + 1}`, text: line })), note };
 }
 
 /** Куда идёт дроп: карточка на материал босса — что из него делают, сколько нужно, для какой ветки и этапа */
