@@ -71,7 +71,14 @@ export function itemPage(id, cat, opt = {}) {
     scalesWith: a.scalesWith || (c.abilityScaling ? 'intelligence' : null), scaling: a.scaling ?? c.abilityScaling ?? null,
   })).map(a => ({ ...a, you: player?.intelligence != null ? abilityDamage(a, player.intelligence) : null, youInt: player?.intelligence ?? null }));
   const up = edges.filter(e => e.type === 'upgrades_to');
-  const usedIn = [...new Set(edges.filter(e => e.type === 'ingredient_of' && e.from === `item:${id}`).map(e => e.to.replace(/^item:/, '')))];
+  // Во что идёт вещь и как: крафт, мутация, Forge, Anvil, престиж, слияние — вид берём из источника ребра
+  const usedVia = new Map();
+  for (const e of edges) {
+    if (e.type !== 'ingredient_of' || e.from !== `item:${id}`) continue;
+    const to = e.to.replace(/^item:/, '');
+    if (!usedVia.has(to)) usedVia.set(to, cat.sources?.[e.via]?.kind || 'craft');
+  }
+  const usedIn = [...usedVia.keys()];
   return {
     id, name: c.name || id, rarity: c.rarity || null, kind: c.kind || null, category: c.category || null, slot: c.slot || null,
     stage: L.stage?.from || null, branch: L.branch || [], role: L.role || [],
@@ -85,7 +92,7 @@ export function itemPage(id, cat, opt = {}) {
     stars: starsOf(c.stars),
     upgradesTo: up.filter(e => e.from === `item:${id}`).map(e => ref(e.to.replace(/^item:/, ''))),
     upgradesFrom: up.filter(e => e.to === `item:${id}`).map(e => ref(e.from.replace(/^item:/, ''))),
-    usedIn: usedIn.slice(0, 24).map(ref), usedInTotal: usedIn.length,
+    usedIn: usedIn.slice(0, 24).map(x => ({ ...ref(x), via: usedVia.get(x) })), usedInTotal: usedIn.length,
     npcSell: c.npcSell || null, price: ironman ? null : price,
     lore: opt.lore || null,
     chain: anvilChain(id, cat),

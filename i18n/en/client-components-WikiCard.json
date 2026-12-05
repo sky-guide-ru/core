@@ -35,5 +35,17 @@
  "Редкости": "Rarities",
  "Всего рецептов: {0}, показаны первые {1}.": "Recipes in total: {0}, showing the first {1}.",
  "{0}идёт в крафт {1}{2}.": "{0}used to craft {1}{2}.",
- "Для чего: ": "Used for: "
+ "Для чего: ": "Used for: ",
+ "Всего вещей: {0}, показаны первые {1}.": "{0} items in total, showing the first {1}.",
+ "идёт в крафт": "used to craft",
+ "Идёт в мутации": "Used in mutations",
+ "идёт в мутации": "used in mutations",
+ "Идёт в Forge": "Used in the Forge",
+ "идёт в Forge": "used in the Forge",
+ "Идёт в Anvil": "Used on the Anvil",
+ "идёт в Anvil": "used on the Anvil",
+ "Идёт в Prestige": "Used in Prestige",
+ "идёт в Prestige": "used in Prestige",
+ "Идёт в Fusion": "Used in Fusion",
+ "идёт в Fusion": "used in Fusion"
 }

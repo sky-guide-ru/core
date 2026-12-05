@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.21
+
+- RU: вики: у каждой вещи в `usedIn` поле `via` — вид рецепта из источника ребра (`craft`, `mutation`, `forge`, `anvil`, `prestige`, `fusion`); сайт подписывает «Идёт в мутации», «Идёт в Forge» и т.д. вместо «Идёт в крафт» для всего.
+- EN: wiki: every `usedIn` entry carries `via`, the recipe kind (craft, mutation, forge, anvil, prestige, fusion), so the site labels mutations, Forge and Anvil uses correctly instead of calling everything crafting.
+
 ## 0.4.20
 
 - RU: гайд Foraging по шаблону v1 (`guides/foraging-view.js`): деревья Galatea с Toughness и порогами Sweep, источники Sweep и Foraging Fortune с личным слоем (`forState`), топоры и броня из справочника с цепочками и Frenzy, осколки для Foraging, Starlyn Contests с брекетами, лавки Agatha, Miria, Amaury, Sawyer и Maxim из справочника, Tree Gifts с лутом по деревьям, что открывают уровни, путь по этапам, деньги с 1 000 брёвен по живым ценам (без рынка блока нет).

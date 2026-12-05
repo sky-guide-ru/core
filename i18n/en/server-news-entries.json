@@ -577,5 +577,8 @@
  "[Kuudra](guides/kuudra#tiers): тиры с лутом сундука, цена ключа по живым ценам и средний доход с забега.": "[Kuudra](guides/kuudra#tiers): tiers with chest loot, key cost at live prices and average income per run.",
  "Броня Kuudra по комплектам с лесенкой тиров, звёзды и prestige со стоимостью в Crimson Essence.": "Kuudra armor by set with tier ladders, stars and prestige with their Crimson Essence cost.",
  "[Crimson Isle](guides/crimson#rep): титулы фракции, все способы набрать репутацию, Dojo и пояса.": "[Crimson Isle](guides/crimson#rep): faction titles, every way to earn reputation, Dojo and belts.",
- "Мини-боссы с шансом Kuudra Key и редким дропом, мобы по зонам, Vanquisher и Matriarch.": "Minibosses with Kuudra Key chance and rare drops, mobs by zone, Vanquisher and Matriarch."
+ "Мини-боссы с шансом Kuudra Key и редким дропом, мобы по зонам, Vanquisher и Matriarch.": "Minibosses with Kuudra Key chance and rare drops, mobs by zone, Vanquisher and Matriarch.",
+ "Вики отличает мутации от крафта": "Wiki tells mutations from crafting",
+ "Карточка вещи в [вики](wiki) пишет, куда она идёт: в мутации, Forge, Anvil, Prestige или в крафт.": "An item card in the [wiki](wiki) shows where it goes: into mutations, the Forge, the Anvil, Prestige or crafting.",
+ "Кнопка «В план покупок» есть только у вещей, которые продаются на Bazaar или аукционе.": "The “+ To shopping plan” button only appears on items sold on the Bazaar or Auction House."
 }
