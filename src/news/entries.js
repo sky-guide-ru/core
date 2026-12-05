@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-foraging', date: '2026-12-05', kind: 'better',
+    title: 'Новые гайды Foraging и Hunting',
+    items: [
+      '[Foraging](guides/foraging#sweep): откуда берутся Sweep и Foraging Fortune и сколько из каждого источника уже взято.',
+      'Деревья Galatea с порогами Sweep, топоры и броня по цепочкам, лавки Agatha и Miria, лут Tree Gifts.',
+      '[Hunting](guides/hunting#methods): пять способов охоты, инструменты от первого к лучшему и порядок атрибутов.',
+      'Все осколки по редкости с эффектом и местом добычи, фьюжн и уровни Foraging с 51 по 57.',
+    ],
+  },
+  {
     id: '2026-12-05-kuudra', date: '2026-12-05', kind: 'better',
     title: 'Новые гайды Kuudra и Crimson Isle',
     items: [

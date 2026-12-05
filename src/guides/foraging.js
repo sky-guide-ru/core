@@ -5,7 +5,10 @@ import { treePerks } from '../advisor/lib/hotm.js';
 import { getItemRu } from '../items-ru/index.js';
 import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
-import { fmt, short, hasItem, bestPet, ladderPos, howText, constants, cell, tone, topNext, lc } from './gathering-util.js';
+import { fmt, short, hasItem, bestPet, ladderPos, howText, constants, cell, topNext, lc } from './gathering-util.js';
+import { noMarket } from './catalog-kit.js';
+import { petsView, stepsView } from './slayer-view.js';
+import { FORAGING_CAP, TREES, forState, forStatsView, treesView, sourcesView, axesView, armorView, shardsView, contestsView, shopView, giftsView, giftDropsView, levelsView, forStages, logMoneyView } from './foraging-view.js';
 import { AXES, SIDE_AXES, ARMOR, EQUIP, PETS, BOOSTS, SHARDS, AGATHA_SHOP, MIRIA_SHOP, GIFT_DROPS, SKILL_GATES, LOGS } from './foraging-data.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -15,7 +18,7 @@ const trees = await import('./trees/index.js').catch(() => null);
 
 const HOTF_FALLBACK = [0, 3000, 9000, 25000, 60000, 100000, 150000, 200000];
 const WHISPER = { FOREST_WHISPERS: 'Forest Whispers', DESERT_WHISPERS: 'Desert Whispers' };
-const SKILL_CAP = 50; // NEU leveling_caps.foraging
+const SKILL_CAP = FORAGING_CAP; // 50 обычных уровней и 7 за коллекции и вехи контестов (вики)
 
 const KEY_PERKS = {
   sweep: 'Sweep: сколько брёвен ломается за удар',
@@ -57,7 +60,9 @@ export default {
     const C = constants(ctx);
     const skill = m.skills?.foraging;
     const sLvl = lvlOf(skill);
-    const cap = skill?.maxLevel || SKILL_CAP;
+    const cap = Math.max(skill?.maxLevel || 0, SKILL_CAP);
+    const guest = !!m.guest;
+    const st = forState(m, ctx);
     const xp = Number(m.hotfXp || 0);
     const hl = hotfLevel(xp, C.leveling?.HOTF || ctx.adv?.data?.hotf || HOTF_FALLBACK);
     const nodes = m.hotfNodes || {};
@@ -74,6 +79,7 @@ export default {
     const attrs = new Map((m.extras?.attributes || []).map(a => [String(a.id).toLowerCase(), a.n]));
     const next = [];
     const sections = [];
+    const hasTree = typeof trees?.hotfTreeSection === 'function';
 
     // ---------- Снаряжение игрока ----------
     const axe = ladderPos(ctx, AXES.map(a => a.id));
@@ -161,10 +167,12 @@ export default {
     }
 
     // Skill
-    if (sLvl < cap) {
+    if (sLvl >= 50 && sLvl < cap) {
+      next.push({ title: tx`Открой уровни Foraging с 51 по ${cap}`, priority: 42, why: 'Обычный кап 50. По одному уровню открывают коллекции Fig Log IX, Mangrove Log IX и Helix Log IX (150 000 брёвен каждая) и вехи IV и V у Agatha и Miria. Каждый уровень даёт +4 Foraging Fortune.' });
+    } else if (sLvl < 50) {
       const gate = SKILL_GATES.find(([lv]) => lv > sLvl);
       next.push({
-        title: tx`Foraging ${sLvl} → ${gate ? gate[0] : cap}`, priority: sLvl < 25 ? 66 : 42,
+        title: tx`Foraging ${sLvl} → ${gate ? gate[0] : 50}`, priority: sLvl < 25 ? 66 : 42,
         why: tx`${gate ? tx`На ${gate[0]} открывается: ${gate[1]}. ` : ''}${skill?.xpForNext ? tx`До следующего уровня ${short(skill.xpForNext - (skill.xpCurrent || 0))} опыта. ` : ''}Быстрее всего — рубить Fig и Mangrove с перком Efficient Forager, перековкой Moonglade и Ocelot.`,
       });
     }
@@ -175,26 +183,35 @@ export default {
     }
     next.push({ title: starlynPb ? tx`Starlyn Contest у Agatha: побей рекорд ${fmt(starlynPb)}` : 'Сыграй Starlyn Contest у Agatha', priority: 36, why: 'Конкурс по рубке: очки за брёвна, награда — Agatha\'s Coupons (Frog, шарды Crow/Heron, Moonglade Jewel). Очки поднимают Sloth, Torrhus Belt (+10%) и перк Starlyn Supreme.' });
 
-    // ================= Секции =================
-    const hasTree = typeof trees?.hotfTreeSection === 'function';
-    sections.push({
-      kind: 'table', title: 'Где ты сейчас',
-      columns: ['Что', 'Сейчас', 'Комментарий'],
-      rows: [
-        ['Foraging', cell(`${sLvl}/${cap}`, { tone: tone(sLvl >= cap, sLvl >= 25) }), sLvl < 25 ? 'Galatea-снаряжение требует 12–30' : sLvl < cap ? 'дальше — ради силы и SkyBlock XP' : 'максимум'],
-        ['Heart of the Forest', cell(`${hl.level}/${hl.max}`, { tone: tone(hl.level >= hl.max, hl.level >= 4) }), hl.level < hl.max ? tx`до следующего ${fmt(hl.toNext)} опыта` : 'максимум'],
-        ['Перки HotF', cell(taken.length ? tx`${taken.length} взято` : 'не взяты', { tone: taken.length ? 'good' : 'bad' }), tx`токенов потрачено: ${fmt(ga.tokensForest || 0)}`],
-        ['Forest Whispers', short(wh.forest?.available ?? wh.forest?.total ?? 0), wh.forest?.available == null ? 'API отдаёт только сколько получено всего' : 'свободно'],
-        ['Desert Whispers', short(wh.desert?.available ?? wh.desert?.total ?? 0), 'с деревьев Helix (Torrhus Canyon)'],
-        ['Sweep от снаряжения', cell(fmt(gearSweep), { tone: gearSweep >= 100 ? 'good' : gearSweep ? 'warn' : 'bad' }), 'топор + броня + снаряжение, без перков и питомца'],
-        ['Fortune от снаряжения', cell(fmt(gearFortune), { tone: gearFortune >= 200 ? 'good' : gearFortune ? 'warn' : 'bad' }), 'Foraging Fortune: шанс лишних брёвен'],
-        ['Hina', tx`тир ${hina.tier_claimed ?? 0}`, tx`заданий выполнено: ${fmt(hina.completed_tasks_count || 0)}`],
-        ['Starlyn (Agatha)', starlynPb ? tx`рекорд ${fmt(starlynPb)}` : 'не играл', 'рекорд очков в конкурсе'],
-      ],
+    // Заработок: какие брёвна дороже и выгодна ли переработка
+    const logRows = LOGS.map(l => {
+      const e = ctx.price(l.ench), mat = ctx.price(l.mat);
+      return { l, e, mat, per1k: e ? e / 160 * 1000 : ctx.price(l.id) * 1000, craft: e && mat ? mat - 160 * e : null };
     });
+    const bestLog = [...logRows].sort((x, y) => y.per1k - x.per1k)[0];
+    if (bestLog?.per1k && !noMarket(ctx)) {
+      const crafty = logRows.filter(r => r.craft > 0).sort((x, y) => y.craft - x.craft)[0];
+      next.push({ title: tx`Заработок: ${bestLog.l.name} сейчас дороже всех`, priority: 30, why: tx`1000 брёвен ${bestLog.l.name} ≈ ${short(bestLog.per1k)} монет на Bazaar.${crafty ? tx` ${ctx.name(crafty.l.mat)} выгоднее продавать, чем 160× ${ctx.name(crafty.l.ench)}: +${short(crafty.craft)} за штуку.` : ' Переработка в Figstone/Mangcore/Helixis сейчас не окупается — продавай Enchanted брёвна.'}`, item: bestLog.l.ench });
+    }
 
-    sections.push({
-      kind: 'steps', title: 'Путь по Galatea',
+    // ================= Секции =================
+    const v1 = !!ctx.catalog?.items;
+    const view = (sec, v) => (v ? { ...sec, view: v } : sec);
+    const tileRows = v => (v?.items || []).map(t => [t.name, [t.value, ...(t.facts || []).map(f => tx`${f[0]}: ${f[1]}`)].filter(Boolean).join('; ') || t.text || '']);
+    const add = (sec, v) => { if (v) sections.push({ ...sec, columns: sec.columns || ['Что', 'Сколько'], rows: sec.rows || tileRows(v), view: v }); else if (sec.rows?.length || sec.text || sec.items?.length) sections.push(sec.kind === 'table' ? { ...sec, columns: sec.columns || ['Что', 'Сколько'] } : sec); };
+
+    if (v1 && !guest) {
+      const stv = forStatsView(ctx, st, { hl, taken: taken.length, perks: perks.length });
+      sections.push({ kind: 'table', title: 'Foraging в цифрах', columns: ['', ''], rows: stv.tiles.map(t => [t.label, String(t.text ?? '')]), view: stv });
+    } else if (!guest) {
+      sections.push({
+        kind: 'table', title: 'Где ты сейчас', columns: ['Что', 'Сейчас'],
+        rows: [['Foraging', `${sLvl}/${cap}`], ['Heart of the Forest', `${hl.level}/${hl.max}`], ['Перки HotF', taken.length ? tx`${taken.length} взято` : 'не взяты'], ['Sweep от снаряжения', fmt(gearSweep)], ['Fortune от снаряжения', fmt(gearFortune)]],
+      });
+    }
+
+    const pathSec = {
+      kind: 'steps', news: 'galatea', title: 'Путь по Galatea',
       items: [
         { title: 'Задания Hina', text: 'Hina в Moonglade Marsh выдаёт задания острова: они открывают зоны и дают опыт Heart of the Forest.', done: (hina.tier_claimed || 0) >= 3, current: (hina.tier_claimed || 0) < 3 },
         { title: 'Fig Hew и Canopy (Foraging 12)', text: 'Первый топор — крафт из Enchanted Fig Log и Stretching Sticks (падают из Fig Tree Gifts). Броню Canopy продаёт Amaury.', done: axe.best >= 0 && armor[0].n + armor[1].n + armor[2].n >= 4, items: ['FIG_AXE', 'CANOPY_CHESTPLATE'] },
@@ -203,8 +220,15 @@ export default {
         { title: 'Figstone (Foraging 15)', text: 'Figstone Splitter и броня Fig: 160× Enchanted Fig Log = 1 Figstone (или дроп с Hewver).', done: axe.best >= 1 && topArmor >= 1, items: ['FIGSTONE_AXE', 'FIG_CHESTPLATE'] },
         { title: 'Helix (Foraging 20–25)', text: 'Helix Chopper и броня Helix из Helixis (160× Enchanted Helix Log). Деревья Helix дают Desert Whispers для верхних рядов HotF.', done: axe.best >= 2 && topArmor >= 2, items: ['HELIX_CHOPPER', 'HELIX_ARMOR_CHESTPLATE'] },
         { title: 'Эндгейм', text: 'Honeycomb Necklace и Veilshroom Bracelet (Foraging 30), атрибуты Hunting на максимум, Jade Dragon.', done: eq.every(e => !e.pos.next) },
-      ],
-    });
+      ].map(x => (guest ? { ...x, done: false, current: false } : x)),
+    };
+    sections.push(view(pathSec, v1 && stepsView(pathSec)));
+
+    add({
+      kind: 'table', news: 'trees', title: 'Деревья Galatea',
+      note: guest ? 'Sweep решает, сколько брёвен ломает один удар, а Toughness дерева этому мешает. Бросок топора ломает вдвое меньше, рубка не по порядку ещё вдвое меньше.'
+        : 'Sweep решает, сколько брёвен ломает один удар, а Toughness дерева этому мешает. «Твой Sweep» считается по топору, броне, Equipment, David\'s Cloak и осколку Sharpening; перки HotF и питомец добавят сверху. Бросок топора ломает вдвое меньше, рубка не по порядку ещё вдвое меньше.',
+    }, v1 && treesView(ctx, st));
 
     if (hasTree) {
       try { const t = trees.hotfTreeSection(m, ctx); if (t) sections.push(t); } catch (e) { console.warn('[foraging] дерево HotF:', e.message); }
@@ -220,122 +244,91 @@ export default {
       });
     }
 
-    sections.push({
-      kind: 'text', title: 'Sweep и Foraging Fortune — что это',
-      text: [
-        'Sweep — сколько брёвен ломается одним ударом. Это главный стат скорости: дерево Galatea падает за меньше ударов, а за каждое полностью срубленное дерево падает Tree Gift.',
-        'Foraging Fortune — шанс получить лишние брёвна: 100 Fortune = в среднем вдвое больше брёвен. Есть и Fortune на конкретное дерево (Fig Fortune, Mangrove Fortune, Helix Fortune) от талисманов Moonglade и атрибутов-коллекционеров.',
-        'Бросок топора (ПКМ) рубит дерево издалека, но со штрафом к Sweep. Перк Axe Toss на 10 с убирает штраф, Homing Axe делает бросок самонаводящимся, Ricochet — даёт отскок на соседнее дерево.',
-      ],
-    });
+    add({
+      kind: 'table', news: 'sweep', title: 'Откуда Sweep и Foraging Fortune',
+      note: guest ? 'Каждые 100 Foraging Fortune дают ещё одно бревно с каждого сломанного. Источники складываются.'
+        : 'Каждые 100 Foraging Fortune дают ещё одно бревно с каждого сломанного. Полоса показывает, сколько из источника уже взято. Числа сверху считаются по вещам во всех твоих хранилищах; перки HotF, питомец, чары и бустеры в сумму не входят.',
+      rows: v1 ? undefined : BOOSTS.map(b => [b.what, [b.fortune, b.sweep].filter(Boolean).join(' / ') || '—']),
+    }, v1 && sourcesView(ctx, st, { perks }));
 
-    sections.push({
-      kind: 'table', title: 'Откуда брать Fortune и Sweep',
-      note: 'Кроме топора, брони и перков HotF. Цены — Bazaar/аукцион сейчас.',
-      columns: ['Что', 'Fortune', 'Sweep', 'Как получить', 'Цена'],
-      rows: BOOSTS.map(b => [b.item ? cell(b.what, { item: b.item }) : b.what, b.fortune || '—', b.sweep || '—', b.how, b.item && ctx.price(b.item) ? short(ctx.price(b.item)) : '—']),
-    });
+    add({
+      kind: 'table', news: 'axes', title: 'Топоры',
+      note: 'Топоры Galatea улучшаются по цепочке и копят Sweep через Frenzy. Счётчик брёвен при улучшении начинается заново. Запасные топоры годятся для броска, пока нет Fig Hew. Нажми на плитку, чтобы открыть карточку.',
+      rows: v1 ? undefined : AXES.map(x => [ctx.name(x.id), tx`+${x.sweep} Sweep, +${x.fortune} Fortune`]),
+    }, v1 && axesView(ctx, st));
 
-    // Стоимость топора с нуля: рынок, а если лотов нет — сумма ингредиентов по цепочке крафта
-    const axeCost = [];
-    const parts = [30 * ctx.price('ENCHANTED_FIG_LOG') + 8 * ctx.price('STRETCHING_STICKS'), 4 * ctx.price('FIGSTONE'), 3 * ctx.price('HELIXIS') + 8 * ctx.price('FLEXBONE')];
-    AXES.forEach((a, i) => { const craft = parts[i] && (i === 0 || axeCost[i - 1]) ? parts[i] + (axeCost[i - 1] || 0) : 0; axeCost[i] = ctx.price(a.id) || craft; });
-    sections.push({
-      kind: 'table', title: 'Топоры: лестница и улучшения',
-      note: tx`Frenzy копит +1 Sweep за брёвна, срубленные на Galatea этим топором. Твой топор: ${axe.have ? ctx.name(axe.have) : 'нет топора Galatea'}${axeItem?.reforge ? tx`, перековка ${axeItem.reforge}` : ''}.`,
-      columns: ['Топор', 'Нужен Foraging', 'Sweep / Fortune', 'Frenzy', 'Как получить', 'Стоимость с нуля'],
-      current: axe.best >= 0 ? axe.best : undefined,
-      rows: AXES.map((a, i) => [
-        cell(ctx.name(a.id), { item: a.id, tone: i <= axe.best ? 'good' : 'muted' }),
-        cell(a.req, { tone: sLvl >= a.req ? 'good' : 'bad' }),
-        tx`+${a.sweep} / +${a.fortune}`,
-        tx`+1 за ${fmt(a.frenzy[0])} брёвен, до +${a.frenzy[1]}`,
-        a.recipe + (a.gems ? tx`; ${a.gems} слота под камни` : ''),
-        axeCost[i] ? tx`~${short(axeCost[i])}` : '—',
-      ]),
-    });
-
-    sections.push({
-      kind: 'table', title: 'Броня',
-      columns: ['Что', 'Есть', 'Статы', 'Следующий шаг'],
-      rows: [
-        ...armor.map(a => {
-          const cost = a.mat ? a.craft.reduce((s, n) => s + n, 0) * ctx.price(a.mat) : a.npcCoins;
-          return [cell(tx`Броня ${a.name} (Foraging ${a.req})`, { item: a.ids[1] }), cell(`${a.n}/4`, { tone: a.n === 4 ? 'good' : a.n ? 'warn' : 'muted' }), tx`+${a.sweep} Sweep${a.fortune ? tx`, +${a.fortune} Fortune` : ''} за часть`, a.n === 4 ? 'собрано' : tx`${a.how}${cost ? tx`, сет ~${short(cost)}` : ''}`];
-        }),
-      ],
-    });
+    add({
+      kind: 'table', news: 'armor', title: 'Броня Foraging',
+      note: 'Комплекты из справочника от слабого к сильному. Число на плитке — статы четырёх частей. Каждый следующий комплект Galatea крафтится из предыдущего.',
+      rows: v1 ? undefined : armor.map(x => [tx`Броня ${x.name}`, tx`+${x.sweep} Sweep${x.fortune ? tx`, +${x.fortune} Fortune` : ''} за часть`]),
+    }, v1 && armorView(ctx, st));
 
     sections.push(equipSection(ctx, 'foraging'));
-    sections.push(petLadderSection(ctx, 'foraging'));
+    const petSec = petLadderSection(ctx, 'foraging');
+    sections.push(view(petSec, v1 && petsView(petSec)));
 
-    sections.push({
-      kind: 'table', title: 'Осколки Hunting для Foraging',
-      note: tx`Осколок кладёшь в Hunting Box и прокачиваешь атрибут (до 10 уровней). У тебя Hunting ${lvlOf(m.skills?.hunting)}.`,
-      columns: ['Осколок', 'Атрибут', 'Твой уровень', 'Где взять', 'Цена'],
-      rows: SHARDS.map(s => {
-        const n = attrs.get(s.attr) || 0;
-        const p = shardPrice(ctx, s);
-        return [cell(s.shard, { item: tx`ATTRIBUTE_SHARD_${s.attr.toUpperCase()};1` }), s.what, cell(n ? tx`${n} осколков` : 'нет', { tone: n ? 'good' : 'muted' }), s.how, p ? short(p) : '—'];
-      }),
-    });
+    const shv = v1 && shardsView(ctx, st);
+    add({
+      kind: 'table', news: 'shards', title: 'Осколки Hunting для Foraging',
+      note: guest ? 'Осколок извлекают в Hunting Box, и его атрибут работает всегда. Здесь все осколки справочника, которые дают Sweep, Fortune, лут Tree Gifts или помогают с топором.'
+        : tx`Осколок извлекают в Hunting Box, и его атрибут работает всегда. Здесь все осколки справочника, которые дают Sweep, Fortune, лут Tree Gifts или помогают с топором. У тебя Hunting ${st.hunting}: Uncommon извлекают с 5 уровня, Rare с 10, Epic с 15, Legendary с 20.`,
+      rows: v1 ? undefined : SHARDS.map(x => [x.shard, x.what]),
+      link: { href: '#/guides/hunting', text: 'Как ловить осколки и что такое фьюжн — в гайде Hunting →' },
+    }, shv);
 
-    sections.push({
-      kind: 'table', title: 'Agatha, Miria и Starlyn Contests',
-      note: tx`Agatha (Moonglade Marsh) проводит Starlyn Contests — конкурсы по рубке на очки. Награда — Agatha's Coupons, за лучшие результаты — Agatha's Prize. Твой рекорд: ${starlynPb ? fmt(starlynPb) : 'нет'}. Очки поднимают Sloth, Torrhus Belt (+10%) и перк Starlyn Supreme. У Miria (Torrhus Canyon) свой магазин за Miria's Coupon.`,
-      columns: ['Что', 'Цена', 'Зачем'],
-      rows: [
-        ...AGATHA_SHOP.map(([id, price, why]) => [cell(ctx.name(id).replace(/^\[Lvl \{LVL\}\] /, ''), { item: id }), tx`Agatha: ${price}`, why]),
-        ...MIRIA_SHOP.map(([id, price, why]) => [cell(ctx.name(id).replace(/^\[Lvl \{LVL\}\] /, ''), { item: id }), tx`Miria: ${price}`, why]),
-      ],
-    });
+    add({
+      kind: 'table', news: 'contests', title: 'Starlyn Contests',
+      note: 'Очки за 20 минут решают брекет. Купоны тратятся в лавках Agatha и Miria, Prize нужен для редких покупок. Рекорд поднимают Sloth, Torrhus Belt и перк Starlyn Supreme.',
+      rows: v1 ? undefined : [['Agatha', starlynPb ? tx`рекорд ${fmt(starlynPb)}` : 'не играл']],
+    }, v1 && contestsView(ctx, st));
 
-    sections.push({
-      kind: 'table', title: 'Tree Gifts: что падает',
-      note: tx`Tree Gift падает за каждое полностью срубленное дерево: всегда Forest Essence и Whispers. Твои подарки: Fig ${fmt(gifts.FIG || 0)}${giftMs.FIG ? tx` (веха ${giftMs.FIG})` : ''}, Mangrove ${fmt(gifts.MANGROVE || 0)}${giftMs.MANGROVE ? tx` (веха ${giftMs.MANGROVE})` : ''}, Helix ${fmt(gifts.HELIX || 0)}${giftMs.HELIX ? tx` (веха ${giftMs.HELIX})` : ''}.`,
-      columns: ['Предмет', 'Из какого дерева', 'Шанс', 'Цена'],
-      rows: GIFT_DROPS.map(d => [cell(ctx.name(d.id), { item: d.id }), d.from, d.chance, ctx.price(d.id) ? short(ctx.price(d.id)) : '—']),
-    });
+    add({
+      kind: 'table', news: 'shops', title: 'Лавки Agatha и Miria',
+      note: 'Товары и цены из справочника. Agatha стоит в Moonglade Marsh, Miria в Torrhus Canyon. Ступени одной вещи собраны в одну плитку.',
+      rows: v1 ? undefined : [...AGATHA_SHOP, ...MIRIA_SHOP].map(([id, price, why]) => [ctx.name(id), tx`${price}: ${why}`]),
+    }, v1 && shopView(ctx, st, ['AGATHA_NPC', 'MIRIA_NPC']));
 
-    // Заработок: сколько стоят брёвна и выгодно ли перерабатывать
-    const logRows = LOGS.map(l => {
-      const e = ctx.price(l.ench), mat = ctx.price(l.mat);
-      const per1k = e ? e / 160 * 1000 : ctx.price(l.id) * 1000;
-      const craft = e && mat ? mat - 160 * e : null;
-      return { l, e, mat, per1k, craft };
-    });
-    const bestLog = [...logRows].sort((a, b) => b.per1k - a.per1k)[0];
-    if (bestLog?.per1k) {
-      const crafty = logRows.filter(r => r.craft > 0).sort((a, b) => b.craft - a.craft)[0];
-      next.push({ title: tx`Заработок: ${bestLog.l.name} сейчас дороже всех`, priority: 30, why: tx`1000 брёвен ${bestLog.l.name} ≈ ${short(bestLog.per1k)} монет на Bazaar.${crafty ? tx` ${ctx.name(crafty.l.mat)} выгоднее продавать, чем 160× ${ctx.name(crafty.l.ench)}: +${short(crafty.craft)} за штуку.` : ' Переработка в Figstone/Mangcore/Helixis сейчас не окупается — продавай Enchanted брёвна.'}`, item: bestLog.l.ench });
+    add({
+      kind: 'table', news: 'galatea-shops', title: 'Другие лавки Galatea',
+      note: 'Amaury продаёт первую броню и запасные топоры, Sawyer продаёт Booster, Maxim улучшает Booster до Uncommon.',
+    }, v1 && shopView(ctx, st, ['AMAURY_NPC', 'SAWYER_NPC', 'MAXIM_NPC']));
+
+    add({
+      kind: 'table', news: 'gifts', title: 'Tree Gifts',
+      note: 'Tree Gift выдают за полностью срубленное дерево Galatea. Награда зависит от того, какую долю дерева срубил ты.',
+      rows: v1 ? undefined : GIFT_DROPS.map(d => [ctx.name(d.id), tx`${d.from}: ${d.chance}`]),
+    }, v1 && giftsView(ctx, st));
+    if (v1) for (const t of TREES) {
+      const gv = giftDropsView(ctx, t);
+      if (gv) sections.push({ kind: 'table', news: `gift-${t.key}`, title: tx`${t.name} Tree Gift: что падает`, note: 'Шансы из справочника для обычной награды. Осколки Piranha и Stingray поднимают шанс редкого до +20%, чары Karma и осколок Puck дают шанс на двойной лут.', columns: ['Предмет', 'Шанс'], rows: gv.items.map(i => [i.name, i.chance == null ? '—' : tx`${Number((i.chance * 100).toPrecision(3))}%`]), view: gv });
     }
-    sections.push({
-      kind: 'table', title: 'Заработок с Galatea',
-      note: 'Цены Bazaar прямо сейчас (мгновенная продажа). «Переработка» — сколько добавляет крафт 160× Enchanted → материал: плюс — выгоднее продавать материал, минус — продавай Enchanted брёвна. Ещё деньги: редкий дроп Tree Gifts (таблица выше) и осколки Hunting.',
-      columns: ['Брёвна', 'Enchanted', '1000 брёвен', 'Материал', 'Переработка'],
-      rows: logRows.map(r => [
-        cell(r.l.name, { item: r.l.ench }),
-        r.e ? short(r.e) : 'нет данных',
-        r.per1k ? short(r.per1k) : '—',
-        cell(tx`${ctx.name(r.l.mat)}${r.mat ? ` ${short(r.mat)}` : ''}`, { item: r.l.mat }),
-        r.craft == null ? '—' : cell(tx`${r.craft > 0 ? '+' : ''}${short(r.craft)}`, { tone: r.craft > 0 ? 'good' : 'bad' }),
-      ]),
-    });
 
-    sections.push({
-      kind: 'table', title: tx`Путь скилла Foraging до ${cap}`,
-      note: tx`Кап Foraging — ${cap}. Каждый уровень даёт силу и SkyBlock XP. Опыт ускоряют: перк Efficient Forager (Foraging Wisdom), перековка Moonglade, бустер Foraging Wisdom, Ocelot, Foraging Exp Boost на питомце, Booster Cookie.`,
-      columns: ['Уровень', 'Что открывает', 'Статус'],
-      rows: SKILL_GATES.map(([lv, what]) => [lv, what, cell(sLvl >= lv ? 'открыто' : tx`нужно ещё ${lv - sLvl}`, { tone: sLvl >= lv ? 'good' : 'muted' })]),
-    });
+    add({
+      kind: 'text', news: 'levels', title: 'Что открывают уровни Foraging',
+      note: 'Вещи справочника, которые можно носить с этого уровня Foraging. Обычный кап 50; ещё семь уровней дают три коллекции брёвен и четыре вехи контестов.',
+      text: ['Требования к уровню Foraging стоят на топорах, броне и Equipment Galatea.'],
+    }, v1 && levelsView(ctx, st));
+
+    const stages = v1 && forStages(ctx, st);
+    if (stages) sections.push({ kind: 'text', news: 'foraging-path', title: 'Путь по этапам', note: 'Топоры, броня, Equipment, питомцы и аксессуары Foraging из справочника по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.', text: [tx`Вещей в справочнике: ${stages.total}.`], view: stages });
+
+    const mv = v1 && logMoneyView(ctx);
+    add({
+      kind: 'table', news: 'log-money', title: 'Заработок с Galatea',
+      note: mv ? 'Цены Bazaar прямо сейчас. Материал — это 160 Enchanted брёвен: плитка показывает, выгодно ли перерабатывать или лучше продать Enchanted. Ещё деньги дают редкий лут Tree Gifts и осколки.'
+        : 'В этом режиме Bazaar закрыт: брёвна идут на своё снаряжение, а не на продажу.',
+      columns: ['Брёвна', '1000 брёвен'],
+      rows: logRows.filter(r => r.per1k && !noMarket(ctx)).map(r => [r.l.name, short(r.per1k)]),
+      text: undefined,
+    }, mv);
 
     const done = hl.level >= hl.max && axe.best >= 2 && topArmor >= 2;
     const status = done ? 'done' : sLvl ? 'progress' : 'start';
     return {
-      summary: [skill ? tx`Foraging ${sLvl}` : null, tx`HotF ${hl.level}/${hl.max}`, taken.length ? tx`перков ${taken.length}` : 'перки HotF не взяты', axe.have ? ctx.name(axe.have) : 'нет топора Galatea'].filter(Boolean).join(' · '),
+      summary: guest ? tx`Деревья Galatea и Sweep, топоры и броня, Heart of the Forest, осколки, Starlyn Contests, Tree Gifts и деньги с брёвен` : [skill ? tx`Foraging ${sLvl}` : null, tx`HotF ${hl.level}/${hl.max}`, taken.length ? tx`перков ${taken.length}` : 'перки HotF не взяты', axe.have ? ctx.name(axe.have) : 'нет топора Galatea'].filter(Boolean).join(' · '),
       status,
       level: { label: 'Heart of the Forest', value: hl.level, max: hl.max },
-      next: topNext(next),
+      next: guest ? [] : topNext(next),
       sections,
     };
   },

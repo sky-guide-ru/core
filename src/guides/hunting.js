@@ -6,6 +6,8 @@ import { isEn } from '../../i18n/lang.js';
 import { LEVEL_SHARDS, SYPHON_LEVEL, HUNT_XP, RARITY_RU, CATEGORY_RU, TOOLS, SOURCES, RENAMED, sourceText, PRIORITY, PRIORITY_FOCUS_RU, DAVID_TRACKS, CLOAK_RARITY } from './hunting-data.js';
 import { fmt, short, plural, cell, hasItem } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
+import { stepsView } from './slayer-view.js';
+import { huntStatsView, basicsView, methodsView, toolsView, myAttrsView, priorityView, levelsView, fusionView, shardListView, shardMoneyView, huntStages } from './hunting-view.js';
 
 const RAR = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
 const key = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
@@ -208,9 +210,18 @@ function build(m, ctx) {
     next.push({ priority: 40, title: 'Поставь ловушки (Huntrap)', why: 'Ловушка сама ловит осколок за 24 часа, пока ты занят другим. Первая — за коллекцию Tender Wood I, ставь в Galatea или под воду в Murkwater Depths.', item: 'RETIA_BASICA' });
   }
 
+  const guest = !!m.guest;
+  const v1 = !!ctx.catalog?.items;
+  const view = (sec, v) => (v ? { ...sec, view: v } : sec);
+  const levelOf = sh => attrLevel(guest ? 0 : mine(sh.id), sh.rarity);
   const sections = [];
-  sections.push({
-    kind: 'text', title: 'Как устроен Hunting',
+  const maxedNow = [...stacks.entries()].filter(([a, n]) => { const sh = cat.byAttr.get(a); return sh && attrLevel(n, sh.rarity).left === 0; }).length;
+  if (v1 && !guest) {
+    const stv = huntStatsView({ hl, total: cat.list.length, opened: stacks.size, maxed: maxedNow, boxCount: box.reduce((a, b) => a + b.owned, 0), boxKinds: box.length, hunts, canSyphon: canSyphon.length });
+    sections.push({ kind: 'table', title: 'Hunting в цифрах', columns: ['', ''], rows: stv.tiles.map(t => [t.label, String(t.text ?? '')]), view: stv });
+  }
+  sections.push(view({
+    kind: 'text', news: 'basics', title: 'Как устроен Hunting',
     link: { href: '#/guides/foraging', text: 'Осколки для Foraging (Sweep и Fortune по деревьям) — в гайде Foraging →' },
     text: [
       'Hunting — навык с острова Galatea (центр — Tangleburg). Ты ловишь мобов и получаешь их осколок (Shard). Все осколки попадают в Hunting Box (/huntingbox).',
@@ -218,14 +229,14 @@ function build(m, ctx) {
       'Есть три типа осколков: лес, вода и бой. Лесные ловят Lasso, водные — Fishing Net, боевые — Huntaxe + Black Hole. Ещё есть ловушки, соли и фьюжн.',
       tx`Опыт Hunting даётся за пойманный осколок (${HUNT_XP.COMMON}–${HUNT_XP.LEGENDARY} по редкости), за фьюжн и извлечение. Каждый уровень даёт +1 Hunter Fortune и шанс «очаровать» осколок при убийстве любого моба (Charming).`,
     ],
-  });
+  }, v1 && basicsView()));
 
   const cloak = davidCloak(ctx, hunts, stacks, mine);
   sections.push(cloak.section);
   next.push(...cloak.next);
 
-  sections.push({
-    kind: 'steps', title: 'С чего начать: обучение в Tangleburg',
+  const startSec = {
+    kind: 'steps', news: 'start', title: 'С чего начать: обучение в Tangleburg',
     note: 'NPC стоят в Tangleburg на Galatea. Каждый даёт первый инструмент и учит одному способу.',
     items: [
       { title: 'David Hunterborough', text: 'Знакомит с Hunting, ведёт вехи и выдаёт David\'s Cloak в конце обучения.', done: (hunts.combat || 0) > 0 },
@@ -233,12 +244,13 @@ function build(m, ctx) {
       { title: 'Jaeger (у Loch): водная охота', text: 'Даёт Basic Fishing Net. Сеть ловит водных существ, урон зависит от Pull.', items: ['BASIC_FISHING_NET'], done: (hunts.fishing || 0) > 0 },
       { title: 'Auryon (к югу от деревни): лесная охота', text: 'Даёт Abysmal Lasso. Брось на моба, держи взгляд, жми ПКМ, когда появится REEL.', items: ['ABYSMAL_LASSO'], done: (hunts.forest || 0) > 0 },
       { title: 'Kysha: фьюжн', text: 'Рядом с Fusion Machine. Объясняет, как из двух осколков сделать новый. Потом Kysha доступна по Abiphone.', done: (x.attributes || []).length > 5 },
-    ],
-  });
+    ].map(it => (guest ? { ...it, done: false } : it)),
+  };
+  sections.push(view(startSec, v1 && stepsView(startSec)));
 
-  sections.push({
-    kind: 'table', title: 'Способы охоты',
-    note: 'Сколько раз ты ловил осколки каждым способом — из статистики профиля.',
+  sections.push(view({
+    kind: 'table', news: 'methods', title: 'Способы охоты',
+    note: guest ? 'Пять способов получить осколок. У каждого свой инструмент.' : 'Сколько раз ты ловил осколки каждым способом — из статистики профиля.',
     columns: ['Способ', 'Чем', 'Как', 'У тебя'],
     rows: [
       [cell('Combat', { item: 'VENATOR_GENESIS' }), 'Huntaxe + Black Hole', 'Бей моба Huntaxe (он не добивает), ниже 10% здоровья ставь Black Hole. Huntaxe берёт до 25% статов вставленного оружия.', fmt(hunts.combat)],
@@ -247,26 +259,27 @@ function build(m, ctx) {
       [cell('Ловушка', { item: 'RETIA_BASICA' }), 'Huntrap', 'Поставь там, где водятся мобы с осколками: через ~24 часа в ней будет осколок.', fmt(hunts.trap)],
       [cell('Соль', { item: 'LUSHLILAC' }), 'Lushlilac и др.', 'Съешь соль (ЛКМ) и убивай мобов как обычно: маленький шанс получить их осколок. Время соли не идёт оффлайн.', fmt(hunts.salt)],
     ],
-  });
+  }, v1 && methodsView(ctx, { hunts, guest })));
 
-  sections.push({
-    kind: 'table', title: 'Инструменты и где их взять',
-    note: 'Почти всё открывается коллекциями Galatea: Vinesap (Huntaxe, Lasso), Sea Lumies (сети), Tender Wood (ловушки), Lushlilac (соли).',
+  sections.push(view({
+    kind: 'table', news: 'tools', title: 'Инструменты',
+    note: v1 ? 'Инструменты и рецепты из справочника, от первого к лучшему. Почти всё открывают коллекции Galatea: Vinesap, Sea Lumies, Tender Wood и Lushlilac. ✓ стоит на том, что у тебя уже есть. Нажми на ступень, чтобы открыть карточку.'
+      : 'Почти всё открывается коллекциями Galatea: Vinesap (Huntaxe, Lasso), Sea Lumies (сети), Tender Wood (ловушки), Lushlilac (соли).',
     columns: ['Инструмент', 'Где взять', 'Есть'],
     rows: Object.values(TOOLS).flatMap(t => t.items.map(([id, name, from]) => {
       const have = hasItem(ctx, id);
       return [cell(name, { item: id }), from, cell(have ? 'есть' : '—', { tone: have ? 'good' : 'muted' })];
     })),
-  });
+  }, v1 && toolsView(ctx, { guest })));
 
   // Мои атрибуты, которые ещё не на максимуме
   const myOpen = [...stacks.entries()].map(([a, n]) => ({ s: cat.byAttr.get(a), n })).filter(r => r.s && attrLevel(r.n, r.s.rarity).left > 0)
     .map(r => ({ ...r, L: attrLevel(r.n, r.s.rarity), inBox: box.find(b => b.sh.id === r.s.id)?.owned || 0 }))
     .sort((a, b) => a.L.left - b.L.left);
-  const maxed = [...stacks.entries()].filter(([a, n]) => { const s = cat.byAttr.get(a); return s && attrLevel(n, s.rarity).left === 0; }).length;
-  if (myOpen.length) {
-    sections.push({
-      kind: 'table', title: tx`Твои атрибуты не на максимуме: ${myOpen.length}`,
+  const maxed = maxedNow;
+  if (myOpen.length && !guest) {
+    sections.push(view({
+      kind: 'table', news: 'mine', title: tx`Твои атрибуты не на максимуме: ${myOpen.length}`,
       note: tx`На максимуме уже ${maxed}. Сверху — те, где осталось меньше всего осколков. «В коробке» — уже лежат в Hunting Box, их можно извлечь.`,
       columns: ['Атрибут', 'Осколок', 'Уровень', 'Ещё осколков', 'В коробке', 'Где взять'],
       rows: myOpen.map(r => [
@@ -274,60 +287,67 @@ function build(m, ctx) {
         r.inBox ? cell(tx`×${r.inBox}`, { tone: 'good' }) : '—',
         cell(r.s.source || 'фьюжн, подробности в игре', { tone: r.s.source ? undefined : 'muted' }),
       ]),
-    });
+    }, v1 && myAttrsView(ctx, myOpen)));
   }
 
-  sections.push({
-    kind: 'table', title: 'Что качать первым',
-    note: tx`Сначала то, что полезно всем и ускоряет саму охоту, потом — по стилю игры. Отмечены твои направления: ${[...focus].map(f => PRIORITY_FOCUS_RU[f]).join(', ')}.`,
+  sections.push(view({
+    kind: 'table', news: 'priority', title: 'Что качать первым',
+    note: guest ? 'Сначала то, что полезно всем и ускоряет саму охоту, потом по стилю игры.' : tx`Сначала то, что полезно всем и ускоряет саму охоту, потом — по стилю игры. Отмечены твои направления: ${[...focus].map(f => PRIORITY_FOCUS_RU[f]).join(', ')}.`,
     columns: ['Атрибут', 'Осколок', 'Зачем', 'Кому', 'У тебя', 'Где взять'],
     rows: prio.map(p => {
       const L = attrLevel(mine(p.sh.id), p.sh.rarity);
       return [p.sh.name, cell(p.sh.shard, { item: p.sh.id }), p.why, cell(PRIORITY_FOCUS_RU[p.focus], { tone: focus.has(p.focus) ? undefined : 'muted' }),
         cell(L.level >= 10 ? 'X ✓' : `${L.level}/10`, { tone: L.level >= 10 ? 'good' : L.level ? 'warn' : 'muted' }), p.sh.source || 'фьюжн'];
     }),
-  });
+  }, v1 && priorityView(ctx, prio, { focus, levelOf, guest })));
 
-  sections.push({
-    kind: 'table', title: 'Сколько осколков на уровень',
-    note: tx`Извлекать осколок можно только с нужным уровнем Hunting. У тебя Hunting ${hl}.`,
+  sections.push(view({
+    kind: 'table', news: 'levels', title: 'Сколько осколков на уровень',
+    note: guest ? 'Чем реже осколок, тем меньше их нужно до X, но извлекать его можно только с нужным уровнем Hunting.' : tx`Извлекать осколок можно только с нужным уровнем Hunting. У тебя Hunting ${hl}.`,
     columns: ['Редкость', 'Hunting', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'Всего'],
     rows: RAR.map(r => {
       const ok = hl >= SYPHON_LEVEL[r];
       return [RARITY_RU[r], cell(String(SYPHON_LEVEL[r]), { tone: ok ? 'good' : 'bad' }), ...LEVEL_SHARDS[r].map(n => String(n)), String(LEVEL_SHARDS[r].reduce((a, b) => a + b, 0))];
     }),
-  });
+  }, v1 && levelsView({ hl, guest })));
 
-  sections.push({
-    kind: 'text', title: 'Фьюжн (Fusion Machine)',
+  sections.push(view({
+    kind: 'text', news: 'fusion', title: 'Фьюжн (Fusion Machine)',
     text: [
       'Fusion Machine — в Fusion House в Tangleburg или удалённо через Kysha по Abiphone. Кладёшь два вида осколков, выбираешь один из до трёх результатов.',
       'Обычно нужно 5 осколков каждого вида. Рептилии, амфибии и Elemental-осколки — по 2. Chameleon — 1, и он даёт следующие 3 ID второго осколка.',
       'Особые рецепты дают 2 осколка за раз. Осколки рептилий могут удвоить результат (атрибут Pure Reptile, 2–20%).',
       'Так добываются почти все Hunter Fortune-атрибуты (Newt → Salamander → Lizard King → Leviathan → Megalith) и Hideonring для слотов аксессуаров.',
     ],
-  });
+  }, v1 && fusionView()));
 
-  // Все осколки: откуда каждый — три таблицы по типу
+  const mv = v1 && shardMoneyView(ctx, cat.list);
+  if (mv) sections.push({ kind: 'table', news: 'shard-money', title: 'Дорогие осколки сейчас', note: 'Осколки, которые можно поймать самому, по цене Bazaar прямо сейчас. Лишние осколки атрибутов на максимуме тоже идут на продажу.', columns: ['Осколок', 'Цена'], rows: mv.items.map(t => [t.name, t.value]), view: mv });
+
+  const stg = v1 && huntStages(ctx, { hl, guest });
+  if (stg && stg.total) sections.push({ kind: 'text', news: 'hunting-path', title: 'Путь по этапам', note: 'Инструменты охоты, ловушки и Equipment из справочника по этапам игры. ✓ стоит на том, что у тебя уже есть.', text: [tx`Вещей в справочнике: ${stg.total}.`], view: stg });
+
+  // Все осколки: откуда каждый — три блока по типу
   for (const c of ['FOREST', 'WATER', 'COMBAT']) {
     const list = cat.list.filter(s => s.category === c);
-    sections.push({
-      kind: 'table', title: tx`Все осколки: ${CATEGORY_RU[c]} (${list.length})`,
-      note: c === 'FOREST' ? 'Редкость, эффект на I уровне и где взять. «Фьюжн» — рецепт пишется как «семейство или тип + что добавить».' : undefined,
+    sections.push(view({
+      kind: 'table', news: `shards-${c.toLowerCase()}`, title: tx`Все осколки: ${CATEGORY_RU[c]} (${list.length})`,
+      note: v1 ? 'По редкости. Эффект указан для I уровня. «Где взять» собрано из справочника: охота, Huntrap, лавки, сундуки и Tree Gifts; рецепт фьюжна — из вики. Нажми на плитку, чтобы открыть карточку осколка.'
+        : c === 'FOREST' ? 'Редкость, эффект на I уровне и где взять. «Фьюжн» — рецепт пишется как «семейство или тип + что добавить».' : undefined,
       columns: ['Осколок', 'Атрибут', 'Редкость', 'Эффект (I ур.)', 'У тебя', 'Где взять'],
       rows: list.map(s => [cell(s.shard, { item: s.id }), s.name, RARITY_RU[s.rarity] || s.rarity, s.effect || '—',
         mine(s.id) ? cell(lvlText(s), { tone: attrLevel(mine(s.id), s.rarity).left ? 'warn' : 'good' }) : '—',
         cell(s.source || 'нет данных', { tone: s.source ? undefined : 'muted' })]),
-    });
+    }, v1 && shardListView(ctx, list, { levelOf, mine, guest })));
   }
 
   next.sort((a, b) => b.priority - a.priority);
   const total = cat.list.length;
   return {
-    summary: tx`Hunting ${hl}, атрибутов ${stacks.size} из ${total}, на максимуме ${maxed}. Осколков в коробке: ${box.reduce((s, b) => s + b.owned, 0)}.`,
+    summary: guest ? tx`Осколки и атрибуты, способы охоты и инструменты, David's Cloak, фьюжн и где взять каждый осколок` : tx`Hunting ${hl}, атрибутов ${stacks.size} из ${total}, на максимуме ${maxed}. Осколков в коробке: ${box.reduce((s, b) => s + b.owned, 0)}.`,
     status: !stacks.size ? 'start' : maxed >= total ? 'done' : 'progress',
     level: { label: 'Hunting', value: hl, max: 50 },
-    next,
+    next: guest ? [] : next,
     sections,
   };
 }
