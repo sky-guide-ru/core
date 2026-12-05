@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.29
+
+- RU: гайд `chocolate` пересобран на справочнике и вики: блоки `guides/chocolate-view.js` (фабрика в цифрах со скоростью из сотрудников, кроликов и Coach, уровни фабрики, сотрудники, улучшения, кролики по редкости из NEU, Hoppity's Hunt, Stray Rabbits, жители, места яиц, вехи, магазин с ценой и уровнем, фракции, ускорения). Потолок Chocolate по уровням обновлён по вики: 500 млн, 1,2, 5, 25, 50 и 100 млрд.
+- RU: новые гайды `carnival` (`guides/carnival-view.js`: игры, очки на медали, цели Chantelle, источники Carnival Ticket, маски у Doug из справочника, перки Events Shop из NEU) и `spook` (`guides/spook-view.js`: Fear игрока и ожидание Primal Fear, магазин Tyashoi Alchemist со способом добыть каждый предмет, воплощения Primal Fear, магазин Vargul с доходом за одну Dark Candy, потолок Fear).
+- EN: `chocolate` guide rebuilt on the catalog and the wiki (factory speed, prestige levels, employees, rabbits by rarity, shop, factions; Chocolate caps updated). New `carnival` and `spook` guides: Carnival games, goals, masks and Events Shop perks; The Great Spook Fear, Primal Fear cooldown, Tyashoi Alchemist and Vargul shops.
+
 ## 0.4.28
 
 - RU: гайды `minions` и `bestiary` пересобраны на справочнике. Minions: блоки `guides/minions-view.js` (слоты в цифрах, лестница слотов, самые дешёвые новые крафты, все типы по скиллам с коллекцией рецепта, продавцы Tier XII, улучшения, топливо и отгрузка с текстом игры, прочие ускорения, доход своих тиров), расчёт общий со страницей «Миньоны» (`analyzeMinions`). `SLOT_STEPS` продлена до 700 крафтов (27 слотов без Community Shop, по вики на 05.12.2026). Bestiary: блоки `guides/bestiary-view.js` (редкий дроп семейства с бонусом Magic Find, все семейства по разделам с местом, уровнем моба и Combat XP из справочника).
