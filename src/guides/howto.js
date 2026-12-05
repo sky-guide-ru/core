@@ -81,11 +81,17 @@ export const HOWTO = {
     step('Ускорь ковку', 'Перк Quick Forge в /hotm сокращает время ковки до 30%.'),
   ],
   farming: [
-    step('Каждый день — Visitors Garden', 'Телепорт /warp garden. Выполняй заказы Visitors у Desk: это Copper и опыт Garden. Отказывайся, если заказ дороже награды.'),
-    step('Фарми выгодную культуру', 'Какая культура сейчас выгоднее — на странице «Заработок». Во время Jacob\'s Contest фарми одну из трёх культур конкурса.'),
+    step('Фарми выгодную культуру', 'Какая культура сейчас выгоднее — в блоке «Заработок Farming» и на странице «Заработок». Во время Jacob\'s Contest фарми одну из трёх культур конкурса.'),
+    step('Возьми инструмент своей культуры', 'Mk. I продаёт SkyMart за Copper, Mk. II и Mk. III крафтятся за Jacob\'s Ticket и сжатые культуры. Инструмент растёт в уровне, пока им фармишь.', ['THEORETICAL_HOE_WHEAT_1']),
+    step('Собери Farming Fortune', 'Броня фермера, Equipment, питомец и чары: что уже взято и где добрать — в блоке «Откуда берётся Farming Fortune».'),
+    step('Медали — к Anita', 'Медали Jacob\'s Contest меняй у Anita сначала на кап Farming, потом на постоянный Farming Fortune.'),
+  ],
+  garden: [
+    step('Каждый день — Visitors', 'Телепорт /warp garden. Выполняй просьбы Visitors у Desk: это Copper и опыт Garden. Отказывайся, если просьба дороже награды.'),
     step('Copper — в Crop Upgrades', 'Desk → Crop Upgrades: +5 Farming Fortune культуре за уровень. Сначала дешёвые уровни.'),
-    step('Убирай Pests', 'Pests появляются на участках при фарме и режут рост. Засасывай их пылесосом (SkyMart Vacuum), дроп продаётся.', ['SKYMART_VACUUM']),
-    step('Медали — к Anita', 'Медали Jacob\'s Contest меняй у Anita на постоянный Farming Fortune.'),
+    step('Compost — в участки', 'Composter делает Compost из органики и топлива. Им платят за новые участки: каждый даёт +3 Farming Fortune.', ['COMPOST']),
+    step('Убирай Pests', 'Pests появляются на участках при фарме с Garden 5 и режут Farming Fortune. Засасывай их пылесосом, дроп продаётся.', ['SKYMART_VACUUM']),
+    step('Заведи Greenhouse', 'С Garden 7 выполни просьбу Carpenter и получи Greenhouse Blueprint. Мутации растут, даже когда тебя нет в игре.'),
   ],
   foraging: [
     step('Отправляйся на Galatea', 'Телепорт /warp galatea. Начни с заданий Hina в Moonglade Marsh: они открывают зоны и дают опыт Heart of the Forest.'),

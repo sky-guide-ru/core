@@ -20,6 +20,7 @@ import trophy from './trophy.js';
 import mining from './mining.js';
 import forge from './forge.js';
 import farming from './farming.js';
+import garden from './garden.js';
 import foraging from './foraging.js';
 import minions from './minions.js';
 import museum from './museum.js';
@@ -50,6 +51,7 @@ export const GUIDES = [
   mining,
   forge,
   farming,
+  garden,
   foraging,
   hunting,
   minions,

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { guideCtx } from '../src/guides/index.js';
 import mining from '../src/guides/mining.js';
 import farming from '../src/guides/farming.js';
+import garden from '../src/guides/garden.js';
 import foraging from '../src/guides/foraging.js';
 import minions, { minionSlots } from '../src/guides/minions.js';
 import { treePerks } from '../src/advisor/lib/hotm.js';
@@ -70,18 +71,19 @@ test('гайд по добыче: Powder без дела, не взятые пе
   assert.ok(tree.plan.length > 0);
 });
 
-test('гайд по Саду: Crop Upgrades по меди, участок, гости, Anita', () => {
-  const g = farming.build(zucchini(), ctxOf(zucchini()));
+test('гайды Garden и Farming: Crop Upgrades по меди, участок, гости, Anita', () => {
+  const g = garden.build(zucchini(), ctxOf(zucchini()));
   assert.equal(g.level.value, 15);
   const titles = g.next.map(n => n.title).join('\n');
   assert.match(titles, /Crop Upgrades: 12 культур/);
-  assert.match(titles, /Extra Farming Fortune: 13\/15/);
   assert.match(titles, /участок Garden: 23\/24/);
   const plot = g.next.find(n => /участок/.test(n.title));
   assert.match(plot.why, /15× /); // четвёртый экспертный участок стоит 15 Enchanted Compost
-  const crops = g.sections.find(s => s.title === 'Культуры');
+  const f = farming.build(zucchini(), ctxOf(zucchini()));
+  assert.match(f.next.map(n => n.title).join('\n'), /Extra Farming Fortune: 13\/15/);
+  const crops = f.sections.find(s => s.title === 'Культуры и инструменты');
   assert.equal(crops.rows.length, 13);
-  assert.equal(crops.rows.find(r => r[0].text === 'Пшеница')[3], '46/46');
+  assert.equal(crops.view.items.find(t => t.key === 'WHEAT').facts.find(x => x[0] === 'Веха')[1], '46/46');
 });
 
 test('гайд по Foraging: HotF считается по поуровневой таблице, нераспределённые токены — первый шаг', () => {

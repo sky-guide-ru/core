@@ -32,7 +32,8 @@ const WIKI_EXTRA = {
   fishing: ['Fishing'],
   mining: ['Mining', 'Heart of the Mountain'],
   forge: ['The Forge', 'Drills'],
-  farming: ['Farming', 'The Garden'],
+  farming: ['Farming', 'Farming Fortune', "Jacob's Farming Contest", 'Anita'],
+  garden: ['The Garden', 'Garden Visitors', 'Composter', 'Pests', 'Greenhouse', 'Mutations', 'Garden Chips'],
   foraging: ['Galatea', 'Heart of the Forest'],
   minions: ['Minions'],
   museum: ['Museum', 'Museum/Items'],
@@ -95,8 +96,10 @@ export const VIDEOS = {
     { id: 'SgkoxCUnlgw', label: 'Подробный гайд по майнингу', channel: 'Noguti', lang: 'ru', title: 'Подробный гайд по майнингу (Hypixel skyblock)' },
     { id: 'j8cfzN9sbo4', label: 'Прогрессия добычи: HotM, снаряжение, питомцы', channel: 'Skyployee', lang: 'en', year: 2026, title: 'COMPREHENSIVE Mining Progression Guide *2026 Updated* (Hypixel Skyblock)' },
   ],
-  farming: [
+  garden: [
     { id: 'Afa-EaaFIGE', label: 'Гайд по Garden', channel: 'Pumpukk', lang: 'ru', title: 'Гайд на гарден! (Hypixel Skyblock)' },
+  ],
+  farming: [
     { id: 'nw7nzNBxot4', label: 'Прогрессия Farming', channel: 'Udex2', lang: 'en', year: 2026, title: 'The COMPLETE Farming Progression Guide! Hypixel SkyBlock 2026' },
   ],
   foraging: [

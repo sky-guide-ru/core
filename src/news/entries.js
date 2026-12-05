@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-12-04-garden', date: '2026-12-04', kind: 'new',
+    title: 'Гайд Garden и новый Farming',
+    items: [
+      '[Farming](guides/farming#ff): откуда берётся Farming Fortune и сколько из каждого источника уже взято.',
+      'Культуры с инструментами от Mk. I до Mk. III, броня фермера и доход с часа по своему Farming Fortune.',
+      '[Garden](guides/garden#levels) отдельным гайдом: уровни, участки, Crop Upgrades, Visitors, Composter и Pests.',
+      'Greenhouse: все 40 мутаций с растениями и почвой, а ещё Garden Chips со своими уровнями.',
+    ],
+  },
+  {
     id: '2026-12-04-accessories', date: '2026-12-04', kind: 'new',
     title: 'Гайды Accessories и Reforges',
     items: [
