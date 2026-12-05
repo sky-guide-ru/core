@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.25
+
+- RU: Trophy Fish: личный план считается для каждой лавовой удочки игрока (`rodChoices`), в блоке переключатель `view.type: 'switch'` (варианты `options[{ key, icon, label, sub, view }]`), первой идёт удочка с самым быстрым Master; название удочки написано в блоке. `trophyChance(m, ctx, rodId)` считает стат с выбранной удочкой.
+- EN: Trophy Fish: the personal plan is computed for each lava rod the player owns, the block has a `switch` view with one option per rod, the fastest to Master first; the rod name is shown in the block.
+
 ## 0.4.24
 
 - RU: вики: `itemPage` находит вещь и по варианту NEU через дефис (`INK_SACK-3`, `RAW_FISH-1` → `INK_SACK:3`, `RAW_FISH:1`); раньше `/v1/wiki/items/INK_SACK-3` отвечал 404 и карточка открывалась старой версией.

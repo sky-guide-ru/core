@@ -31,5 +31,7 @@
  "без алмаза: {0}": "no diamond: {0}",
  "Меняют тир пойманного трофея, а не шанс поймать вид.": "They change the tier of a caught trophy, not the chance to catch the species.",
  "Сначала новые виды, потом серебро, золото и все тиры; внутри — от быстрого к долгому. Сверху — время до цели целиком{0}.": "New species first, then silver, gold and all tiers; within each, fastest to slowest. The top row is the time to finish the whole goal{0}.",
- ", при Fishing Speed {0} (~{1} уловов в час)": ", at Fishing Speed {0} (~{1} catches per hour)"
+ ", при Fishing Speed {0} (~{1} уловов в час)": ", at Fishing Speed {0} (~{1} catches per hour)",
+ ", {0}при Fishing Speed {1} (~{2} уловов в час)": ", {0}at Fishing Speed {1} (~{2} catches per hour)",
+ "с {0} ": "with {0} "
 }

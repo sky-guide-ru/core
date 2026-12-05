@@ -58,7 +58,7 @@ const GOAL_TONE = { bronze: 'warn', silver: 'muted', gold: 'warn', master: 'good
 const GOAL_SHORT = { bronze: 'новый вид', silver: 'серебро', gold: 'золото', master: 'все тиры' };
 
 /** Личный план: плитка на каждый шаг, сверху — сколько осталось до каждой награды. */
-export function planView(steps, goals, hoursText, { totals = null, pace = null } = {}) {
+export function planView(steps, goals, hoursText, { totals = null, pace = null, rod = null } = {}) {
   const head = goals.map(g => {
     const list = steps.filter(s => s.goal === g.goal);
     const h = totals?.[g.goal] ?? list.reduce((a, s) => Math.max(a, s.hours), 0);
@@ -66,7 +66,7 @@ export function planView(steps, goals, hoursText, { totals = null, pace = null }
   });
   return {
     type: 'tiles', head, show: 9, size: 'sm',
-    note: tx`Сначала новые виды, потом серебро, золото и все тиры; внутри — от быстрого к долгому. Сверху — время до цели целиком${pace ? tx`, при Fishing Speed ${pace.speed} (~${fmtNum(Math.round(catchesPerHour(pace.speed)))} уловов в час)` : ''}.`,
+    note: tx`Сначала новые виды, потом серебро, золото и все тиры; внутри — от быстрого к долгому. Сверху — время до цели целиком${pace ? tx`, ${rod ? tx`с ${rod} ` : ''}при Fishing Speed ${pace.speed} (~${fmtNum(Math.round(catchesPerHour(pace.speed)))} уловов в час)` : ''}.`,
     items: steps.map((s, i) => ({
       key: tx`${s.goal}-${s.key}`, icon: fishId(s.key, s.goal === 'master' ? 'diamond' : s.goal === 'bronze' ? 'bronze' : s.goal), name: s.name,
       chip: { text: GOAL_SHORT[s.goal], tone: GOAL_TONE[s.goal] }, sub: tx`${s.spot} · сейчас ${tierLetters(s.fish)}`, state: i === 0 ? 'next' : '',
