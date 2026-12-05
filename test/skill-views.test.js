@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { enchantIndex, enchantsView, enchLevelsView, stakesView } from '../src/guides/enchanting-view.js';
-import { potionIndex, potionsView, compareView } from '../src/guides/alchemy-view.js';
+import { potionIndex, potionsView, compareView, mixinList } from '../src/guides/alchemy-view.js';
 import { petIndex, ownPets, katView, katTime } from '../src/guides/taming-view.js';
 import { tableTiles, autoViews } from '../src/guides/gathering-util.js';
 
@@ -116,4 +116,16 @@ test('tableTiles и autoViews: «—» не выводится, тон и «ты
   assert.equal(out[3].view.type, 'tiles');
   const cmp = compareView({ columns: ['', 'God Potion', 'Booster Cookie'], rows: [['Цена', '1 млн', '—'], ['Срок', '12 ч', '4 дня']] }, ['GOD_POTION_2']);
   assert.deepEqual(cmp.items.map(i => i.facts.length), [2, 1]);
+});
+
+test('mixinList: известные по-русски, новые из справочника текстом игры', () => {
+  const cat = { items: {
+    A_MIXIN: { id: 'A_MIXIN', effects: ['Mixins provide a buff that can be added to God Potions in a brewing stand and lasts for the full duration.', 'Gain +10 Ferocity!', 'Duration: 36h 0m'], sources: ['s1'] },
+    NEW_MIXIN: { id: 'NEW_MIXIN', effects: ['Mixins provide a buff that can be added to God Potions in a brewing stand and lasts for the full duration.', 'Grants the following: - +3 Magic Find - +5 Tracking Right-click to consume! (Requires active Booster Cookie)'], sources: ['s2'] },
+    STONE: { id: 'STONE', effects: ['A rock'] },
+  }, sources: { s1: { kind: 'npc_shop', by: 'BARTENDER_NPC' }, s2: { kind: 'craft' } } };
+  const list = mixinList(cat, [{ id: 'A_MIXIN', gives: '+10 Ferocity', where: 'Bartender' }]);
+  assert.deepEqual(list.map(x => x.id), ['A_MIXIN', 'NEW_MIXIN']);
+  assert.equal(list[1].gives, '+3 Magic Find, +5 Tracking');
+  assert.equal(list[1].where, 'крафт');
 });

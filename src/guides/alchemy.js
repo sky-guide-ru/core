@@ -1,9 +1,9 @@
 // Potions и Alchemy: какие зелья держать под занятие, God Potion и Booster Cookie, Mixins, как варить,
 // как качать Alchemy и что выгоднее — сварить зелье или купить.
-// Сверено 28.11.2026: hypixelskyblock.minecraft.wiki (Alchemy, Potions, God_Potion, Booster_Cookie, Mixins,
+// Сверено 05.12.2026 (Mixins, God_Potion, Potions), остальное 28.11.2026: hypixelskyblock.minecraft.wiki (Alchemy, Potions, God_Potion, Booster_Cookie, Mixins,
 // Brewing_Stand, Tutorial:Alchemy_Guide) и описания зелий в NEU (POTION_<ID>;<уровень>, POTION_DUNGEON;7).
 import { fmt, short, plural, cell, topNext, bestPet, autoViews } from './gathering-util.js';
-import { potionIndex, alchStatsView, potionsView, compareView } from './alchemy-view.js';
+import { potionIndex, alchStatsView, potionsView, compareView, mixinList } from './alchemy-view.js';
 import { tx } from '../../i18n/msg.js';
 import { extractRecipes, marketId, ahNet } from '../market/util.js';
 import { ownedCount } from '../lib/owned.js';
@@ -78,6 +78,12 @@ export const MIXINS = [
   { id: 'MUSHED_MUSHROOM_MIXIN', gives: '+30 Fishing Speed (если нет Mushed Glowy Tonic)', where: 'Moby: 64 Full Chum Bucket и 80 Glowing Mushroom' },
   { id: 'MELON_JUICE_MIXIN', gives: '+15 Farming Fortune', where: 'крафт' },
   { id: 'HOT_CHOCOLATE_MIXIN', gives: '+15 Pet Luck и +0,05x Chocolate в секунду', where: 'Chocolate Shop, 1,5 млрд Chocolate' },
+  { id: 'HOTSPOT_TONIC_MIXIN', gives: '+10% к шансу Sea Creatures из Hotspot', where: 'крафт' },
+  { id: 'BLENDED_FISH_MIXIN', gives: '+3 Fishy Treat с Bouncy Beach Ball', where: 'Agnes: 128 Waterbourne Lice, до 3 за Year of the Witch' },
+  { id: 'PIG_BRAIN_MIXIN', gives: '10% на лишний предмет с Shiny Pigs', where: 'Agnes: 128 Frog Legs, до 3 за Year of the Witch' },
+  { id: 'SCATHA_IN_A_BOTTLE', gives: '+20 Tracking по Scatha', where: 'Nothing-in-a-Bottle, применённая на Scatha' },
+  { id: 'BLIZZARD_BOTTLE', gives: 'эффекты Weather сильнее на 10%', where: 'крафт' },
+  { id: 'CELESTIAL_MASON_JAR', gives: '+3 Magic Find, +5 Tracking, +3 Wisdom, по +15 Farming, Foraging и Mining Fortune', where: 'крафт' },
 ];
 
 // Варки ради Alchemy XP (вики Tutorial:Alchemy Guide): 15 000 XP за зелье, Glowstone Dust поднимает до VI ради продажи NPC.
@@ -283,7 +289,7 @@ export function build(m, ctx) {
     columns: ['', 'God Potion', 'Booster Cookie'],
     rows: [
       ['Что даёт', 'Почти все зелья сразу и на максимуме: 32 эффекта, в том числе Strength VIII, Critical IV, Magic Find IV', 'Опыт всех скиллов +25%, +10 Magic Find, Bits, команды /ah и /bz из любого места, монеты не теряются при смерти'],
-      ['Сколько длится', tx`12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя ${hm(hours * 3600)}${parrot ? ', Parrot добавляет до 20%' : ''}. Можно пить подряд, время складывается`, '4 дня, идёт и когда ты не в игре. Можно съесть несколько подряд'],
+      ['Сколько длится', tx`12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя ${hm(hours * 3600)}${parrot ? ', Parrot добавляет до 20%' : ''}. Можно пить подряд, время складывается до 192 ч. На Private Island время не идёт`, '4 дня, идёт и когда ты не в игре. Можно съесть несколько подряд'],
       ['Где взять', noMarket ? '1 500 Bits у Elizabeth в Community Center' : '1 500 Bits у Elizabeth в Community Center или аукцион', '325 SkyBlock Gems у Elizabeth или Bazaar. Первый — бесплатно, раз на аккаунт'],
       ...(noMarket ? [] : [['Цена сейчас', godPrice ? tx`${short(godPrice)}, это ${short(perHour)} в час игры` : '—', cookiePrice ? tx`${short(cookiePrice)}, это ${short(cookiePrice / 96)} в час` : '—']]),
     ],
@@ -293,7 +299,7 @@ export function build(m, ctx) {
     kind: 'table', title: 'Mixins к God Potion', news: 'mixins', tile: { value: 1 },
     note: 'Mixin кладут в Brewing Stand вместе с God Potion, он действует всё время зелья. С Booster Cookie Mixin можно выпить прямо из инвентаря.',
     columns: ['Mixin', 'Что даёт', 'Где взять', 'Цена'],
-    rows: MIXINS.map(x => [cell(ctx.name(x.id) || x.id, { item: x.id }), x.gives, x.where, noMarket ? '—' : (bin(x.id) || ctx.price(x.id)) ? short(bin(x.id) || ctx.price(x.id)) : '—']),
+    rows: mixinList(ctx.catalog, MIXINS).map(x => [cell(ctx.name(x.id) || x.id, { item: x.id }), x.gives, x.where, noMarket ? '—' : (bin(x.id) || ctx.price(x.id)) ? short(bin(x.id) || ctx.price(x.id)) : '—']),
   });
 
   // ── Как варить

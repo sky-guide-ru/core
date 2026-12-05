@@ -106,3 +106,17 @@ export function compareView(sec, icons = []) {
     })),
   };
 }
+
+/** Mixins справочника: своё описание по-русски из known, остальные — текстом игры, чтобы новые появлялись сами */
+export function mixinList(cat, known = []) {
+  const by = new Map(known.map(x => [x.id, x]));
+  const out = known.map(x => ({ ...x }));
+  for (const c of Object.values(cat?.items || {})) {
+    if (by.has(c.id) || !/^Mixins provide a buff/.test(c.effects?.[0] || '')) continue;
+    const kinds = [...new Set((c.sources || []).map(id => cat.sources?.[id]?.kind).filter(Boolean))];
+    const npc = [...new Set((c.sources || []).map(id => cat.sources?.[id]).filter(x => x?.kind === 'npc_shop' && x.by).map(x => pretty(x.by)))];
+    const gives = (c.effects || []).slice(1).filter(e => !/^(Duration|The duration|Right-click|\(Requires)/.test(e)).join(' ').replace(/^Grants the following:\s*-?\s*/, '').replace(/\s*Right-click to consume!.*$/, '').replace(/\s+-\s+/g, ', ');
+    out.push({ id: c.id, gives, where: npc.length ? npc.join(', ') : kinds.map(k => HOW[k] || k).join(', ') });
+  }
+  return out;
+}
