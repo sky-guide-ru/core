@@ -34,7 +34,7 @@ export function museumPage(m, o) {
   const entryInfo = {};
   for (const e of cat.entries.values()) entryInfo[e.id] = e.set ? { name: setName(e.set, name), icon: setIcon(e.set) } : { name: name(e.id), icon: e.id };
   const milestones = [];
-  for (let i = 1; i <= MILESTONES; i++) milestones.push({ n: i, xp: i * MILESTONE_XP, done: a.milestone.n >= i, rewards: MILESTONE_REWARDS[i] || null });
+  for (let i = 1; i <= MILESTONES; i++) milestones.push({ n: i, xp: i * MILESTONE_XP, done: a.milestone.n >= i, rewards: [...(MILESTONE_REWARDS[i] || []), '+1% Bits Multiplier', '+2% Bank Interest'] });
   return { ...a, entryInfo, milestones, otherRewards: OTHER_REWARDS, npcOnly: !!o.npcOnly };
 }
 

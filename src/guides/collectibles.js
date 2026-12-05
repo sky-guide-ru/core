@@ -8,19 +8,21 @@ import { HARP_TIER_RU } from '../collectibles/data.js';
 import { soulStatus, areaName } from '../rift/index.js';
 import { getMarks } from '../rift/marks.js';
 import { tx } from '../../i18n/msg.js';
+import { tiaView, phonesView } from './collectibles-view.js';
 
 const plural = (n, a, b, c) => { const t = n % 10, h = n % 100; return t === 1 && h !== 11 ? a : t >= 2 && t <= 4 && (h < 12 || h > 14) ? b : c; };
 
 export const FAIRY_TIPS = [
   'Hypixel отдаёт общее число собранных Fairy Souls. На сайте можно отметить и точки на островах, и души из других источников. В игре прогресс можно сверить в Quest Log → Fairy Souls.',
   'Координаты x y z удобно вставлять в мод с вэйпоинтами (SkyHanni, Skytils, NEU): кнопка 📍 копирует их. Список внутри острова идёт маршрутом — от варпа к ближайшей следующей душе.',
-  'Каждые 5 Fairy Souls меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на 10 SkyBlock XP. На определённых этапах открываются Backpack slots. Постоянные боевые статы за души больше не выдаются.',
+  'Каждые 5 Fairy Souls меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на 10 SkyBlock XP. На 17 обменах из 57 открывается слот Backpack: список ниже. Постоянные боевые статы за души больше не выдаются.',
   'Высокие души берутся с Aspect of the End / Aspect of the Void и Grappling Hook, подводные — с зельем Water Breathing или шлемом с Respiration.',
 ];
 
 export const ABIPHONE_TIPS = [
   'Abiphone — телефон SkyBlock. Контакт добавляется разговором с NPC, когда телефон у тебя в инвентаре; у части NPC сначала нужно выполнить условие из таблицы.',
   'Звонки — /call имя: Maddox берёт слеер-квест, Elizabeth открывает магазин Bits, Fear Mongerer и Plumber Joe — свои лавки и задания. Число контактов ограничено моделью телефона: лишние можно удалить и добавить позже.',
+  'Каждый новый контакт даёт 10 SkyBlock XP. Слоты контактов сверх модели: Abiphone Contacts Trio добавляет 3 слота (до 25 раз, всего +75), чехлы Sumsung — 1 или 2, реле 9f™ Network — до 2.',
 ];
 
 export const HARP_TIPS = [
@@ -28,6 +30,7 @@ export const HARP_TIPS = [
   'Награда за первое прохождение песни — постоянный +Intelligence (лёгкие +1, сложные +2, эксперт +3, виртуоз +4) и SkyBlock XP.',
   'Ноты падают сверху по столбцам: жми слот, когда нота доходит до нижнего ряда. Отключи анимации инвентаря в модах и играй с хорошим пингом.',
   'Melody\'s Hair — аксессуар Epic (+6 Intelligence, Accessory Power): выдаётся после прохождения всей арфы.',
+  'Вся арфа целиком даёт +26 Intelligence навсегда и 140 SkyBlock XP.',
 ];
 
 export default {
@@ -68,6 +71,11 @@ export default {
       columns: ['Остров', 'Отмечено', 'Где искать'],
       rows: fairy.islands.map(i => [tx`${i.name} — ${i.ru}`, { text: `${i.found}/${i.total}`, tone: i.found >= i.total ? 'good' : undefined }, i.tip]),
     });
+    const tia = tiaView(fairy, { guest: !!m.guest });
+    sections.push({
+      kind: 'table', news: 'tia', title: 'Обмены у Tia the Fairy: слоты Backpack', columns: ['Обмен', 'Нужно Fairy Souls'], rows: tia.items.map(t => [t.name, t.value]),
+      view: { ...tia, note: 'Каждый обмен пяти душ даёт 10 SkyBlock XP, а эти обмены ещё и открывают слот Backpack. По вики, сверено 05.12.2026.' },
+    });
     sections.push({ kind: 'text', title: 'Как собирать Fairy Souls', text: FAIRY_TIPS });
     sections.push({
       kind: 'table', title: abi.available ? tx`Недостающие контакты Abiphone: ${abi.total - abi.have}` : 'Контакты Abiphone',
@@ -76,6 +84,11 @@ export default {
       rows: abi.contacts.filter(c => c.status !== 'have').map(c => [c.name, c.islandName ? tx`${c.islandName}${c.where ? tx`: ${c.where}` : ''}` : 'по квесту или ивенту', c.requirement.join('; ') || '—']),
     });
     sections.push({ kind: 'text', title: 'Как устроен Abiphone', text: ABIPHONE_TIPS });
+    const phones = phonesView(ctx, { guest: !!m.guest });
+    if (phones) sections.push({
+      kind: 'table', news: 'phones', title: 'Модели Abiphone и чехлы', columns: ['Модель', 'Контактов'], rows: phones.items.map(t => [t.name, t.value || t.text || '']),
+      view: { ...phones, note: 'Лимит контактов, продавец и цена из справочника, эффект чехла текстом игры. Работает только один чехол.' },
+    });
     sections.push({
       kind: 'table', title: harp.available ? tx`Песни арфы: ${harp.done} из ${harp.total}` : 'Песни арфы Melody',
       note: harp.available ? tx`Intelligence с арфы у Melody: +${harp.intGot} из +${harp.intMax}. Последние две песни есть только на Personal Harp (600 000 монет у Melody после 100% в Greensleeves) и дают ещё по +1.` : 'В профиле нет данных арфы — значит, ни одна песня ещё не сыграна.',

@@ -41,5 +41,9 @@
  "Вредители Garden вместо этого дают Farming Fortune, существа Hunting — Hunting Fortune и Hunting XP.": "Garden pests give Farming Fortune instead, and Hunting critters give Hunting Fortune and Hunting XP.",
  "Каждые {0} уровней любых семейств — веха: +1 Health навсегда, а за каждую 5-ю ещё и Combat XP.": "Every {0} tiers of any families is a milestone: +1 Health forever, and every 5th also gives Combat XP.",
  "Убийство засчитывается, если ты в пятёрке по урону. В Dungeons и Kuudra — всей группе, Sea Creature — тому, кто её поймал.": "A kill counts if you are in the top five by damage. In Dungeons and Kuudra it counts for the whole party, and a Sea Creature counts for whoever caught it.",
- "Первые уровни у новых семейств почти бесплатные: часто хватает 1–20 убийств.": "The first tiers of new families are almost free: 1–20 kills is often enough."
+ "Первые уровни у новых семейств почти бесплатные: часто хватает 1–20 убийств.": "The first tiers of new families are almost free: 1–20 kills is often enough.",
+ "Где бонус Bestiary даёт редкий дроп": "Where the Bestiary bonus helps rare drops",
+ "Дроп и базовый шанс из справочника. Посчитан только бонус Bestiary: остальной Magic Find множит шанс сверху. Уровень семейства даёт +3 Magic Find против него.": "Drops and base chances from the catalog. Only the Bestiary bonus is counted: the rest of your Magic Find multiplies the chance on top. A family tier gives +3 Magic Find against it.",
+ "Все семейства по разделам": "All families by section",
+ "Пороги и разделы из игры, место, уровень моба и Combat XP из справочника. Внутри раздела сначала мобы, которых ты бьёшь чаще.": "Thresholds and sections from the game; location, mob level and Combat XP from the catalog. Within a section, mobs you kill most come first."
 }

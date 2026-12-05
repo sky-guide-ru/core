@@ -26,16 +26,24 @@ export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map(c => [c.id, c]))
 export const MILESTONE_XP = 100;
 export const MILESTONES = 40;
 
-// Награды вех, которые известны точно (меню Museum Milestones). Остальные вехи дают те же
-// +1% Bits Multiplier и +2% Bank Interest плюс свои предметы — полный список виден только в игре.
+// Особые награды вех (вики, Museum/Milestones, сверено 05.12.2026). Каждая веха даёт ещё +1% Bits Multiplier
+// и +2% Bank Interest; вехи без строки здесь дают только их. С 25-й особых наград нет.
 export const MILESTONE_REWARDS = {
-  1: ['+1% Bits Multiplier', '+2% Bank Interest'],
-  2: ['+1% Bits Multiplier', '+2% Bank Interest'],
-  3: ['Deluxe Bank Upgrade', 'Museum Appraisal Service', '+1% Bits Multiplier', '+2% Bank Interest'],
-  8: ['доступ к The Hex'],
+  3: ['Deluxe Bank Upgrade', 'Museum Appraisal Service'],
+  5: ['Travel Scroll to Museum'],
+  6: ['Super Deluxe Bank Upgrade'],
+  8: ['The Hex'],
+  10: ['Dust the Fish', 'Premier Bank Upgrade', "Shen's Auction", 'Flower Minion XII Recipe'],
+  12: ['Collecting Top Hat Emblem'],
+  14: ['Luxurious Bank Upgrade'],
+  18: ['Palatial Bank Upgrade'],
+  20: ['Eon the Fish', "Shen's Special"],
+  24: ['Golden Collecting Top Hat Emblem'],
 };
-// Что ещё встречается среди наград вех (без точного номера вехи)
-export const OTHER_REWARDS = ['Travel Scroll', 'Dust и Eon the Fish', 'рецепт Flower Minion', 'эмблемы Collecting Top Hat', 'улучшения банка'];
+// Что встречается среди наград вех (коротко, для сводки)
+export const OTHER_REWARDS = ['Travel Scroll to Museum', 'Dust the Fish и Eon the Fish', 'рецепт Flower Minion XII', 'эмблемы Collecting Top Hat', 'улучшения банка'];
+/** Сколько Special Items вмещает музей (вики) */
+export const SPECIAL_LIMIT = 48;
 
 let cache = { src: null, cat: null };
 

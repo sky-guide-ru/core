@@ -25,7 +25,7 @@ export function ownedForMuseum(m) {
 export function milestoneOf(xp) {
   const n = Math.min(MILESTONES, Math.floor((xp || 0) / MILESTONE_XP));
   const nextXp = n >= MILESTONES ? null : (n + 1) * MILESTONE_XP;
-  return { n, max: MILESTONES, xp: xp || 0, nextXp, toNext: nextXp == null ? 0 : nextXp - (xp || 0), progress: nextXp == null ? 1 : ((xp || 0) - n * MILESTONE_XP) / MILESTONE_XP, next: nextXp == null ? null : n + 1, rewardsNext: nextXp == null ? [] : MILESTONE_REWARDS[n + 1] || null };
+  return { n, max: MILESTONES, xp: xp || 0, nextXp, toNext: nextXp == null ? 0 : nextXp - (xp || 0), progress: nextXp == null ? 1 : ((xp || 0) - n * MILESTONE_XP) / MILESTONE_XP, next: nextXp == null ? null : n + 1, rewardsNext: nextXp == null ? [] : [...(MILESTONE_REWARDS[n + 1] || []), '+1% Bits Multiplier', '+2% Bank Interest'] };
 }
 
 /**
