@@ -203,5 +203,21 @@
  "Stranded Nymph (0,5–1,5%) на Diana; Hephaestus Souvenir — 3 штуки и Hephaestus Anvil, +10": "Stranded Nymph (0.5–1.5%) on Diana; Hephaestus Souvenir — 3 of them plus a Hephaestus Anvil, +10",
  "рыбалке на существ: Ammonite, Megalodon, Dolphin": "sea creature fishing: Ammonite, Megalodon, Dolphin",
  "Snapping Turtle и Blue Ringed Octopus в Hotspot (0,5%)": "Snapping Turtle and Blue Ringed Octopus in a Hotspot (0.5%)",
- "рыбалке на сокровища и Trophy Fish: Hermit Crab, Spinosaurus": "treasure and Trophy Fish fishing: Hermit Crab, Spinosaurus"
+ "рыбалке на сокровища и Trophy Fish: Hermit Crab, Spinosaurus": "treasure and Trophy Fish fishing: Hermit Crab, Spinosaurus",
+ "Что открывают уровни Taming": "What Taming levels unlock",
+ "Тренировки Fann из наград уровней справочника и ступени Kat. Каждый уровень сверх того даёт +1% опыта питомцам и +1 Pet Luck.": "Fann training sessions from the item database level rewards, plus Kat tiers. On top of that, every level gives +1% pet XP and +1 Pet Luck.",
+ "Только с активным питомцем": "Only with an active pet",
+ "Свой скилл": "Matching skill",
+ "Что не даёт опыта": "What gives no XP",
+ "Скидка и ускорение": "Discount and speed-up",
+ "Кого Kat не берёт": "Pets Kat won't take",
+ "Кого брать": "Which to pick",
+ "Kat: цена и срок каждого повышения": "Kat: cost and time of every upgrade",
+ "Цены, сроки и предметы из справочника. У твоих питомцев цена уже со скидкой за уровень и показаны только оставшиеся ступени.": "Costs, times and items from the item database. For your pets the cost already includes the level discount and only the remaining tiers are shown.",
+ "Всего монет": "Total coins",
+ "Ступени": "Tiers",
+ "Все питомцы по скиллам": "All pets by skill",
+ "Питомец получает полный опыт от своего скилла. Редкости, этап игры и способ получения — из справочника. Нажми на плитку, чтобы открыть карточку питомца.": "A pet gets full XP from its own skill. Rarities, game stage and how to get it come from the item database. Click a tile to open the pet card.",
+ "Все предметы питомцев": "All pet items",
+ "Каждый предмет питомца из справочника с эффектом и способом получения. Что дать конкретному питомцу — в блоке выше.": "Every pet item in the item database with its effect and how to get it. What to give a specific pet is in the block above."
 }

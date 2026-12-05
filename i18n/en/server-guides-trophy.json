@@ -168,5 +168,8 @@
  "до +10%": "up to +10%",
  "способность питомца, растёт с уровнем": "pet ability, grows with level",
  "Шанс золота и алмаза: что его поднимает": "Gold and diamond chance: what raises it",
- "Эти бонусы меняют тир пойманного трофея, а не шанс поймать вид. Гарантию на 100-й и 600-й улов они не отменяют.": "These bonuses change the tier of a caught trophy, not the chance to catch the species. They do not cancel the guarantee on the 100th and 600th catch."
+ "Эти бонусы меняют тир пойманного трофея, а не шанс поймать вид. Гарантию на 100-й и 600-й улов они не отменяют.": "These bonuses change the tier of a caught trophy, not the chance to catch the species. They do not cancel the guarantee on the 100th and 600th catch.",
+ "Цели идут по порядку наград Odger, внутри цели — от самого быстрого вида. «Уловов этого вида» уже учитывает гарантию на 100/600. Время считается по Fishing Speed {0}{1}: ~{2} уловов в час. Питомец, наживка и зелья ускоряют ещё, по API их не видно. Виды одной точки ловятся вместе, поэтому итог цели меньше суммы строк.": "Goals follow the order of Odger rewards; within a goal, the fastest species comes first. \"Catches of this species\" already includes the guarantee at 100/600. Time is based on Fishing Speed {0}{1}: ~{2} catches per hour. A pet, bait and potions speed it up further, the API does not show them. Species from one spot are caught together, so the goal total is less than the sum of rows.",
+ " с твоей удочки и Hunter Armor": " from your rod and Hunter Armor",
+ " (удочка не найдена, взято среднее)": " (no rod found, an average is used)"
 }

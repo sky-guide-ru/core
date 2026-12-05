@@ -1,8 +1,9 @@
 // Potions и Alchemy: какие зелья держать под занятие, God Potion и Booster Cookie, Mixins, как варить,
 // как качать Alchemy и что выгоднее — сварить зелье или купить.
-// Сверено 28.11.2026: hypixelskyblock.minecraft.wiki (Alchemy, Potions, God_Potion, Booster_Cookie, Mixins,
+// Сверено 05.12.2026 (Mixins, God_Potion, Potions), остальное 28.11.2026: hypixelskyblock.minecraft.wiki (Alchemy, Potions, God_Potion, Booster_Cookie, Mixins,
 // Brewing_Stand, Tutorial:Alchemy_Guide) и описания зелий в NEU (POTION_<ID>;<уровень>, POTION_DUNGEON;7).
-import { fmt, short, plural, cell, topNext, bestPet } from './gathering-util.js';
+import { fmt, short, plural, cell, topNext, bestPet, autoViews } from './gathering-util.js';
+import { potionIndex, alchStatsView, potionsView, compareView, mixinList } from './alchemy-view.js';
 import { tx } from '../../i18n/msg.js';
 import { extractRecipes, marketId, ahNet } from '../market/util.js';
 import { ownedCount } from '../lib/owned.js';
@@ -77,6 +78,12 @@ export const MIXINS = [
   { id: 'MUSHED_MUSHROOM_MIXIN', gives: '+30 Fishing Speed (если нет Mushed Glowy Tonic)', where: 'Moby: 64 Full Chum Bucket и 80 Glowing Mushroom' },
   { id: 'MELON_JUICE_MIXIN', gives: '+15 Farming Fortune', where: 'крафт' },
   { id: 'HOT_CHOCOLATE_MIXIN', gives: '+15 Pet Luck и +0,05x Chocolate в секунду', where: 'Chocolate Shop, 1,5 млрд Chocolate' },
+  { id: 'HOTSPOT_TONIC_MIXIN', gives: '+10% к шансу Sea Creatures из Hotspot', where: 'крафт' },
+  { id: 'BLENDED_FISH_MIXIN', gives: '+3 Fishy Treat с Bouncy Beach Ball', where: 'Agnes: 128 Waterbourne Lice, до 3 за Year of the Witch' },
+  { id: 'PIG_BRAIN_MIXIN', gives: '10% на лишний предмет с Shiny Pigs', where: 'Agnes: 128 Frog Legs, до 3 за Year of the Witch' },
+  { id: 'SCATHA_IN_A_BOTTLE', gives: '+20 Tracking по Scatha', where: 'Nothing-in-a-Bottle, применённая на Scatha' },
+  { id: 'BLIZZARD_BOTTLE', gives: 'эффекты Weather сильнее на 10%', where: 'крафт' },
+  { id: 'CELESTIAL_MASON_JAR', gives: '+3 Magic Find, +5 Tracking, +3 Wisdom, по +15 Farming, Foraging и Mining Fortune', where: 'крафт' },
 ];
 
 // Варки ради Alchemy XP (вики Tutorial:Alchemy Guide): 15 000 XP за зелье, Glowstone Dust поднимает до VI ради продажи NPC.
@@ -232,6 +239,7 @@ export function build(m, ctx) {
         hint: 'Сумка для зелий: /potionbag, до 45 штук.' },
       ...(parrot ? [{ text: tx`Parrot ${parrot.tier}: God Potion дольше до 20%`, done: parrot.tier === 'LEGENDARY' || parrot.tier === 'MYTHIC', item: 'PARROT;4' }] : []),
     ],
+    view: alchStatsView(ctx, { lvl, int: alchemyInt(lvl), god, godHours: hm(hours * 3600), active: active.size, cookie }),
   });
 
   // Действующие эффекты
@@ -239,7 +247,7 @@ export function build(m, ctx) {
   if (shown.length) {
     const off = new Set(effects.disabled || []);
     sections.push({
-      kind: 'table', title: 'Действующие эффекты', news: 'effects',
+      kind: 'table', title: 'Действующие эффекты', news: 'effects', tile: { show: 9 },
       note: off.size ? tx`Выключено в меню Booster Cookie: ${off.size}.` : undefined,
       columns: ['Эффект', 'Осталось'],
       rows: shown.sort((a, b) => (b.secLeft ?? 1e12) - (a.secLeft ?? 1e12)).slice(0, 40).map(e => [
@@ -250,7 +258,7 @@ export function build(m, ctx) {
 
   // ── Что держать под занятие
   sections.push({
-    kind: 'table', title: 'Какие зелья нужны под занятие', news: 'activities',
+    kind: 'table', title: 'Какие зелья нужны под занятие', news: 'activities', tile: { value: null, skip: [] },
     note: god ? 'У тебя God Potion: он уже даёт почти всё из списка. Докупать стоит только Harvest Harbinger и Mushed Glowy Tonic. ✓ — действует сейчас.' : 'Почти всё из списка даёт один God Potion. Отдельно нужны только Harvest Harbinger и Mushed Glowy Tonic. ✓ — действует сейчас.',
     columns: ['Чем занят', 'Зелья', 'Главное'],
     rows: ACTIVITIES.map(a => [
@@ -265,6 +273,7 @@ export function build(m, ctx) {
   });
   sections.push({
     kind: 'text', title: 'Dungeons', news: 'dungeons',
+    tile: { names: ['Правило', 'Dungeon Potion', 'Healer'], icons: ['BARRIER', 'POTION_DUNGEON;7', 'JELLYFISH;4'] },
     text: [
       'В Catacombs God Potion и другие зелья на паузе, а за заход можно выпить только одно зелье.',
       'Бери Dungeon Potion: VII даёт на 40 минут сразу Strength, Critical, Speed, Resistance, Archery и Regeneration. Продаёт Ophelia в Dungeon Hub, 5 000 монет за уровень.',
@@ -280,16 +289,17 @@ export function build(m, ctx) {
     columns: ['', 'God Potion', 'Booster Cookie'],
     rows: [
       ['Что даёт', 'Почти все зелья сразу и на максимуме: 32 эффекта, в том числе Strength VIII, Critical IV, Magic Find IV', 'Опыт всех скиллов +25%, +10 Magic Find, Bits, команды /ah и /bz из любого места, монеты не теряются при смерти'],
-      ['Сколько длится', tx`12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя ${hm(hours * 3600)}${parrot ? ', Parrot добавляет до 20%' : ''}. Можно пить подряд, время складывается`, '4 дня, идёт и когда ты не в игре. Можно съесть несколько подряд'],
+      ['Сколько длится', tx`12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя ${hm(hours * 3600)}${parrot ? ', Parrot добавляет до 20%' : ''}. Можно пить подряд, время складывается до 192 ч. На Private Island время не идёт`, '4 дня, идёт и когда ты не в игре. Можно съесть несколько подряд'],
       ['Где взять', noMarket ? '1 500 Bits у Elizabeth в Community Center' : '1 500 Bits у Elizabeth в Community Center или аукцион', '325 SkyBlock Gems у Elizabeth или Bazaar. Первый — бесплатно, раз на аккаунт'],
       ...(noMarket ? [] : [['Цена сейчас', godPrice ? tx`${short(godPrice)}, это ${short(perHour)} в час игры` : '—', cookiePrice ? tx`${short(cookiePrice)}, это ${short(cookiePrice / 96)} в час` : '—']]),
     ],
   });
+  sections[sections.length - 1].view = compareView(sections[sections.length - 1], ['GOD_POTION_2', 'BOOSTER_COOKIE']);
   sections.push({
-    kind: 'table', title: 'Mixins к God Potion', news: 'mixins',
+    kind: 'table', title: 'Mixins к God Potion', news: 'mixins', tile: { value: 1 },
     note: 'Mixin кладут в Brewing Stand вместе с God Potion, он действует всё время зелья. С Booster Cookie Mixin можно выпить прямо из инвентаря.',
     columns: ['Mixin', 'Что даёт', 'Где взять', 'Цена'],
-    rows: MIXINS.map(x => [cell(ctx.name(x.id) || x.id, { item: x.id }), x.gives, x.where, noMarket ? '—' : (bin(x.id) || ctx.price(x.id)) ? short(bin(x.id) || ctx.price(x.id)) : '—']),
+    rows: mixinList(ctx.catalog, MIXINS).map(x => [cell(ctx.name(x.id) || x.id, { item: x.id }), x.gives, x.where, noMarket ? '—' : (bin(x.id) || ctx.price(x.id)) ? short(bin(x.id) || ctx.price(x.id)) : '—']),
   });
 
   // ── Как варить
@@ -331,7 +341,7 @@ export function build(m, ctx) {
     ] };
   });
   sections.push({
-    kind: 'table', title: noMarket ? 'Что варить' : 'Сварить или купить', news: 'brews',
+    kind: 'table', title: noMarket ? 'Что варить' : 'Сварить или купить', news: 'brews', tile: { value: noMarket ? null : 5, sub: 1, show: 6 },
     note: noMarket
       ? 'Ингредиенты добывай сам: миньоны, коллекции, мобы. Уровень поднимает Glowstone, время — Redstone.'
       : tx`Для тех, кто хочет экономить или зарабатывать. Зелёное — дешевле. «1 зелье» — максимальный уровень на ${fmt(LONG_MIN * (1 + lvl / 100))} минут. «Из своего фарма» — если ингредиент добыл сам.`,
@@ -344,7 +354,7 @@ export function build(m, ctx) {
     const ownFlips = brewRows.filter(x => x.own && x.ah && !flips.includes(x) && gain(x, x.own) > x.own.perPotion * 0.1).sort((a, b) => gain(b, b.own) - gain(a, a.own));
     const crafts = brewRows.filter(x => x.craftWins);
     sections.push({
-      kind: 'text', title: 'Варка на продажу', news: 'sell',
+      kind: 'text', title: 'Варка на продажу', news: 'sell', tile: { names: [] },
       text: [
         ...(perHour && brewRows[0].c ? [tx`Одно Strength VIII на ${fmt(LONG_MIN * (1 + lvl / 100))} минут обходится в ${short(brewRows[0].c.perPotion)}, а God Potion — ${short(perHour)} за час со всеми баффами: для обычной игры он дешевле.`] : []),
         flips.length
@@ -361,6 +371,7 @@ export function build(m, ctx) {
   // ── Автоварка
   sections.push({
     kind: 'text', title: 'Автоварка', news: 'auto',
+    tile: { names: ['Воронки', 'Остров должен быть загружен', 'Ряды стоек', 'Вода и продажа'], icons: ['HOPPER', 'WATCH', 'BREWING_STAND_ITEM', 'POTION'] },
     text: [
       'Воронки (Hopper) подают ингредиенты в Brewing Stand, но, по вики, так варятся только ванильные зелья. Зелья SkyBlock и XP Alchemy надёжно получаются только руками.',
       'Варка идёт, только пока Private Island загружен: без тебя на острове стойки стоят.',
@@ -386,7 +397,7 @@ export function build(m, ctx) {
   // ── God Potion растёт с Alchemy
   const ladder = [...new Set([0, 10, 20, 30, 40, 50, lvl])].sort((a, b) => a - b);
   sections.push({
-    kind: 'table', title: 'God Potion растёт с Alchemy', news: 'godlevel',
+    kind: 'table', title: 'God Potion растёт с Alchemy', news: 'godlevel', tile: { value: 1 },
     note: lvl >= 50
       ? 'У тебя Alchemy 50: каждый God Potion длится 24 часа — вдвое дольше, чем на старте.'
       : tx`Каждый уровень Alchemy добавляет каждому God Potion 14 минут. На 50 он длится 24 ч — вдвое дольше, чем на старте. Тебе до 50: ${short(xpLeft)} XP, это около ${fmt(potionsTo50)} зелий${costTo50 > 0 ? tx` и ${short(costTo50)} монет` : ''}.`,
@@ -401,7 +412,7 @@ export function build(m, ctx) {
     const brewSec = witch ? 10 : 20;
     const plans = [8, 16, 32, 64].map(n => standPlan(n, { steps, brewSec, xpPer }));
     sections.push({
-      kind: 'table', title: 'Сколько стоек ставить', news: 'stands',
+      kind: 'table', title: 'Сколько стоек ставить', news: 'stands', tile: { value: 4 },
       note: tx`Расчёт для ${ctx.name(best.b.id) || best.b.id} (${best.b.potion}): ${fmt(xpPer)} XP за зелье${wisdom ? tx` с твоими +${wisdom} Alchemy Wisdom` : ''}. Пока раскладываешь ингредиенты по стойкам, первые уже варят, поэтому больше стоек — больше XP в час. Время примерное: около секунды на стойку за шаг${witch ? ', варка с Witch — 10 секунд' : ''}.`,
       columns: ['Стоек', 'Зелий за круг', 'XP за круг', 'Круг', 'XP в час', ...(costTo50 > 0 ? ['Потратишь за час'] : []), 'До Alchemy 50'],
       rows: plans.map(x => [
@@ -412,7 +423,7 @@ export function build(m, ctx) {
     });
   }
   sections.push({
-    kind: 'table', title: 'Как качать Alchemy', news: 'leveling',
+    kind: 'table', title: 'Как качать Alchemy', news: 'leveling', tile: { value: xpPlain ? 2 : 5, sub: 1 },
     note: xpPlain
       ? 'Без Bazaar: ферма Sugar Cane или миньоны Sugar Cane и Gold. Absorption III из Enchanted Gold даёт 300 XP за зелье.'
       : tx`Каждое такое зелье даёт ${fmt(xpPer)} XP${wisdom ? tx` (15 000 и твои +${wisdom} Alchemy Wisdom)` : ''}. Добавь Glowstone Dust и продай зелья NPC: так вернётся часть денег.${lvl < 50 ? tx` До Alchemy 50 осталось ${short(xpLeft)} XP.` : ''}`,
@@ -426,6 +437,7 @@ export function build(m, ctx) {
   });
   sections.push({
     kind: 'text', title: 'Советы по прокачке', news: 'tips',
+    tile: { names: ['Партиями', 'Alchemy Wisdom', 'Что даёт уровень', 'Witch'], icons: ['BREWING_STAND_ITEM', 'BOOSTER_COOKIE', 'EXP_BOTTLE', 'WITCH;4'] },
     text: [
       'Ставь ряд Brewing Stand и вари партиями: вода → Nether Wart → ингредиент → Glowstone Dust. С Booster Cookie продавай зелья NPC прямо из меню печенья.',
       'Wisdom ускоряет: Booster Cookie (+25 Alchemy Wisdom) и Alchemy XP Boost III из подарков Jerry\'s Workshop (+20). God Potion включает этот буст.',
@@ -462,7 +474,7 @@ export function build(m, ctx) {
       text.push('Если урожай выгоднее продать, чем сварить, — продай его и купи ингредиент.');
     }
     sections.push({
-      kind: 'table', title: 'Где взять ингредиенты', news: 'ingredients',
+      kind: 'table', title: 'Где взять ингредиенты', news: 'ingredients', tile: { value: 3, sub: 1 },
       note: text.join(' '),
       columns: ['Ингредиент', 'Зелье', 'У тебя есть', 'Хватит на', 'Где добыть', ...(noMarket ? [] : ['Купить 1 шт', 'Твой запас на Bazaar'])],
       rows: srcRows.map(r => [
@@ -477,7 +489,27 @@ export function build(m, ctx) {
   }
 
   // Порядок: сначала простое (баффы, God Potion, что нужно), потом варка, в конце — деньги и тонкости
-  const ORDER = ['buffs', 'effects', 'god', 'godlevel', 'activities', 'dungeons', 'brew', 'leveling', 'ingredients', 'stands', 'tips', 'brews', 'sell', 'mixins', 'auto'];
+  // ── Все зелья справочника
+  const potions = potionIndex(ctx.catalog);
+  const potView = potionsView(ctx, potions, {
+    guest: !!m.guest, active: id => active.has(id === 'true_defense' ? 'true_resistance' : id), god: GOD_EFFECTS.map(e => (e === 'true_resistance' ? 'true_defense' : e)),
+    coll: item => {
+      // Тир надёжнее суммы: в коопе коллекция общая, а в m.collections только свой вклад
+      const tiers = (m.unlockedCollTiers || []).filter(t => t.startsWith(`${item}_`)).map(t => Number(t.slice(item.length + 1))).filter(Number.isFinite);
+      const own = m.collections || {};
+      if (!Object.keys(own).length && !(m.unlockedCollTiers || []).length) return null;
+      return { amount: Math.max(Number(own[item] || 0), Number(m.coop?.collections?.[item] || 0)), tier: Math.max(0, ...tiers) };
+    },
+  });
+  if (potView) sections.push({
+    kind: 'table', title: 'Все зелья: эффект и как получить', news: 'potions',
+    note: 'Зелья из справочника на максимальном уровне: что дают, сколько длятся и какая коллекция открывает рецепт. Нажми на плитку, чтобы открыть карточку зелья.',
+    columns: ['Зелье', 'Максимум', 'Эффект'],
+    rows: potions.map(x => [cell(x.name, { item: x.top }), String(x.max), x.effect]),
+    view: potView,
+  });
+
+  const ORDER = ['buffs', 'effects', 'god', 'godlevel', 'activities', 'dungeons', 'potions', 'brew', 'leveling', 'ingredients', 'stands', 'tips', 'brews', 'sell', 'mixins', 'auto'];
   sections.sort((a, b) => ORDER.indexOf(a.news) - ORDER.indexOf(b.news));
 
   // ── Что дальше
@@ -487,7 +519,7 @@ export function build(m, ctx) {
 
   const status = lvl >= 50 ? 'done' : lvl > 0 ? 'progress' : 'start';
   const summary = tx`Alchemy ${lvl}/50 · God Potion: ${god ? 'действует' : 'нет'} · Booster Cookie: ${cookie ? 'есть' : 'нет'}`;
-  return { summary, status, level: { label: 'Alchemy', value: lvl, max: 50 }, next: topNext(next), sections };
+  return { summary, status, level: { label: 'Alchemy', value: lvl, max: 50 }, next: topNext(next), sections: autoViews(sections) };
 }
 
 export default {

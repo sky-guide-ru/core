@@ -1,0 +1,16 @@
+{
+ "Варятся: баффы": "Brewed: buffs",
+ "Варятся: вред и броски": "Brewed: harmful and splash",
+ "Не варятся": "Not brewed",
+ "каждый уровень: сваренные зелья дольше на 1%": "each level: brewed potions last 1% longer",
+ "к длительности своих зелий": "to the duration of your own potions",
+ "с уровней Alchemy": "from Alchemy levels",
+ "не действует": "not active",
+ "длится {0} у тебя": "lasts {0} for you",
+ "Эффектов сейчас": "Effects right now",
+ "у NPC": "from an NPC",
+ "{0} без добавок": "{0} without modifiers",
+ "есть в God Potion": "included in God Potion",
+ "коллекция {0}{1}": "{0}{1} collection",
+ " (собрано {0} из {1})": " ({0} of {1} collected)"
+}

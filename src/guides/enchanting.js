@@ -3,7 +3,8 @@
 // Сверено 28.11.2026: hypixelskyblock.minecraft.wiki (Experiments, Experimentation_Table, Metaphysical_Serum,
 // Enchanting, Enchantment_Table, Experience_Bottle, Titanic_Experience_Bottle).
 // Bookshelf Power убран из игры в 0.26.1 (22.07.2026): стол зачарования больше не зависит от полок.
-import { fmt, short, plural, cell, topNext, bestPet } from './gathering-util.js';
+import { fmt, short, plural, cell, topNext, bestPet, autoViews } from './gathering-util.js';
+import { enchantIndex, enchStatsView, enchLevelsView, enchantsView, stakesView, ENCHANT_GROUPS } from './enchanting-view.js';
 import { tx } from '../../i18n/msg.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -65,10 +66,10 @@ export const ENCHANTS = [
   { slot: 'Броня', name: 'Growth', lvl: 5, why: 'Health' },
   { slot: 'Броня', name: 'Rejuvenate', lvl: 10, why: 'восстановление здоровья' },
   { slot: 'Броня', name: 'True Protection', lvl: 15, why: 'True Defense (только нагрудник)' },
-  { slot: 'Броня', name: 'Strong Mana', lvl: 22, why: 'Strength от Intelligence (маги)' },
-  { slot: 'Броня', name: 'Ultimate Wisdom', lvl: 27, why: 'Ultimate: Intelligence' },
+  { slot: 'Броня', name: 'Strong Vitality', lvl: 22, why: 'Strength от потраченной Vitality' },
+  { slot: 'Броня', name: 'Wisdom', lvl: 27, why: 'Ultimate: Intelligence' },
   { slot: 'Броня', name: 'Last Stand', lvl: 30, why: 'Ultimate: Defense при низком здоровье' },
-  { slot: 'Броня', name: 'Ultimate Legion', lvl: 34, why: 'Ultimate: все статы за игроков рядом' },
+  { slot: 'Броня', name: 'Legion', lvl: 34, why: 'Ultimate: все статы за игроков рядом' },
   { slot: 'Ботинки', name: 'Sugar Rush', lvl: 7, why: 'Speed' },
   { slot: 'Инструменты', name: 'Efficiency', lvl: 0, why: 'быстрее ломает блоки' },
   { slot: 'Инструменты', name: 'Dedication', lvl: 12, why: 'Farming Fortune от Milestones культуры' },
@@ -113,6 +114,8 @@ export function build(m, ctx) {
   const titanic = p('TITANIC_EXP_BOTTLE');
   const sections = [];
   const next = [];
+  const guest = !!m.guest;
+  const enchants = enchantIndex(ctx.catalog);
 
   // ── Где ты сейчас
   const daily = m.daily?.experiments || [];
@@ -132,11 +135,13 @@ export function build(m, ctx) {
         hint: guardian ? undefined : 'Даёт до 30 Enchanting Wisdom с Epic. Выпадает в Superpairs.' },
       ...(lvl >= 10 ? [{ text: today ? 'Superpairs сегодня пройден' : 'Superpairs сегодня ещё не пройден', done: !!today }] : []),
     ],
+    view: enchStatsView(ctx, { lvl, stake: sp ? STAKES[sp.i] : '', runXp: runs.total, serums, open: enchants.filter(e => e.req <= lvl).length, total: enchants.length }),
   });
 
   // ── Как работает стол
   sections.push({
     kind: 'text', title: 'Как устроен Experimentation Table', news: 'table',
+    tile: { names: ['Один заход', 'Заряды', 'Заходы за Bits', 'Зачем стол'], icons: ['EXPERIMENTATION_TABLE', 'WATCH', 'BOOSTER_COOKIE', 'EXP_BOTTLE'] },
     text: [
       'На Private Island может стоять только один стол. Один заход: сначала две доп. игры (Chronomatron и Ultrasequencer), они дают XP и лишние клики, потом главная — Superpairs.',
       'У стола 3 заряда, каждый Superpairs тратит один. Заряды возвращаются через 24 часа после последнего.',
@@ -154,26 +159,29 @@ export function build(m, ctx) {
       cell(STAKES[t.i], { tone: t.lvl <= lvl ? 'good' : 'muted' }), roman(t.lvl), t.grid, String(t.clicks), short(t.xp), t.pairs, t.loot, tx`${t.cost} ур.`,
     ]),
     current: sp ? SUPERPAIRS.indexOf(sp) : undefined,
+    view: stakesView(SUPERPAIRS.map(t => ({ name: STAKES[t.i], lvl: t.lvl, value: tx`${short(t.xp)} XP`, facts: [['Поле', t.grid], ['Клики', String(t.clicks)], ['С пар', t.pairs], ['Награды', t.loot], ['Цена', tx`${t.cost} ур.`]] })), { lvl, guest }),
   });
 
   // ── Доп. игры
   sections.push({
-    kind: 'table', title: 'Chronomatron: ставки',
+    kind: 'table', title: 'Chronomatron: ставки', news: 'chrono',
     note: tx`XP за каждую ноту самой длинной цепочки, считается до ${CHRONO_CAP} нот. Клики — бонус в Superpairs за длину цепочки.`,
     columns: ['Ставка', 'Enchanting', 'Цветов', 'XP за ноту', 'Максимум XP', 'Клики', 'Повтор'],
     rows: CHRONOMATRON.map(t => [
       cell(STAKES[t.i], { tone: t.lvl <= lvl ? 'good' : 'muted' }), roman(t.lvl), String(t.colors), fmt(t.perNote), short(t.perNote * CHRONO_CAP), t.clicks, tx`${t.retry} ур.`,
     ]),
     current: ch ? CHRONOMATRON.indexOf(ch) : undefined,
+    view: stakesView(CHRONOMATRON.map(t => ({ name: STAKES[t.i], lvl: t.lvl, value: tx`до ${short(t.perNote * CHRONO_CAP)} XP`, facts: [['Цветов', String(t.colors)], ['XP за ноту', fmt(t.perNote)], ['Клики', t.clicks], ['Повтор', tx`${t.retry} ур.`]] })), { lvl, guest }),
   });
   sections.push({
-    kind: 'table', title: 'Ultrasequencer: ставки',
+    kind: 'table', title: 'Ultrasequencer: ставки', news: 'ultra',
     note: tx`XP за каждое число самой длинной последовательности, считается до ${ULTRA_CAP}.`,
     columns: ['Ставка', 'Enchanting', 'Поле', 'XP за число', 'Максимум XP', 'Клики', 'Повтор'],
     rows: ULTRASEQUENCER.map(t => [
       cell(STAKES[t.i], { tone: t.lvl <= lvl ? 'good' : 'muted' }), roman(t.lvl), t.grid, fmt(t.perNum), short(t.perNum * ULTRA_CAP), t.clicks, tx`${t.retry} ур.`,
     ]),
     current: us ? ULTRASEQUENCER.indexOf(us) : undefined,
+    view: stakesView(ULTRASEQUENCER.map(t => ({ name: STAKES[t.i], lvl: t.lvl, value: tx`до ${short(t.perNum * ULTRA_CAP)} XP`, facts: [['Поле', t.grid], ['XP за число', fmt(t.perNum)], ['Клики', t.clicks], ['Повтор', tx`${t.retry} ур.`]] })), { lvl, guest }),
   });
 
   // ── Как играть
@@ -196,13 +204,14 @@ export function build(m, ctx) {
     ['EXPERIMENT_THE_FISH', 'только Metaphysical'],
   ];
   sections.push({
-    kind: 'table', title: 'Что продаётся', news: 'loot',
+    kind: 'table', title: 'Что продаётся', news: 'loot', tile: { value: 2, sub: 1 },
     note: 'Цена — мгновенная продажа сейчас. Книги VI и VII стоят от сотен тысяч до сотен миллионов монет, но выпадают редко.',
     columns: ['Награда', 'Где', 'Цена'],
     rows: lootRows.map(([id, where]) => [cell(ctx.name(id) || id, { item: id }), where, p(id) ? short(p(id)) : '—']),
   });
   sections.push({
-    kind: 'text', title: 'Сколько это даёт',
+    kind: 'text', title: 'Сколько это даёт', news: 'gain',
+    tile: { names: ['Опыт за заход', 'Деньги', 'Редкие награды'], icons: ['EXP_BOTTLE', 'TITANIC_EXP_BOTTLE', 'ENCHANTED_BOOK'] },
     text: [
       lvl >= 10
         ? tx`На твоих ставках один полный заход даёт до ${short(runs.total)} Enchanting XP без пар: Superpairs ${short(runs.superpairs)}${runs.chronomatron ? tx`, Chronomatron ${short(runs.chronomatron)}` : ''}${runs.ultrasequencer ? tx`, Ultrasequencer ${short(runs.ultrasequencer)}` : ''}.`
@@ -215,6 +224,7 @@ export function build(m, ctx) {
   // ── Serum и RNG Meter
   sections.push({
     kind: 'text', title: 'Metaphysical Serum и RNG Meter', news: 'serum',
+    tile: { names: ['Что даёт Serum', 'Лишние сыворотки', 'RNG Meter'], icons: ['METAPHYSICAL_SERUM', 'GOLD_INGOT', 'EXPERIMENTATION_TABLE'] },
     text: [
       tx`Metaphysical Serum можно выпить 3 раза: каждая сокращает нужную цепочку в доп. играх на 1 и даёт +5 SkyBlock XP, после третьей Superpairs даёт +2 клика навсегда. У тебя выпито ${serums} из 3.`,
       'Сыворотку нельзя выставить на аукцион, но она продаётся на Bazaar: если все 3 выпиты, лишние продавай.',
@@ -223,14 +233,19 @@ export function build(m, ctx) {
   });
 
   // ── Как качать Enchanting
+  const levelsView = enchLevelsView(ctx, enchants, { lvl, guest, milestones: MILESTONES });
   sections.push({
     kind: 'table', title: 'Уровни Enchanting: что открывается', news: 'levels',
+    note: levelsView ? 'Зачарования с требованием Enchanting из справочника и ставки стола. Нажми на книгу, чтобы открыть её карточку.' : undefined,
     columns: ['Уровень', 'Что открывается'],
-    rows: MILESTONES.map(s => [cell(roman(s.lvl), { tone: s.lvl <= lvl ? 'good' : undefined }), s.text]),
-    current: Math.max(0, MILESTONES.filter(s => s.lvl <= lvl).length - 1),
+    rows: levelsView
+      ? levelsView.items.map(t => [cell(t.name, { tone: t.state === 'done' ? 'good' : undefined }), t.list.join('; ')])
+      : MILESTONES.map(s => [cell(roman(s.lvl), { tone: s.lvl <= lvl ? 'good' : undefined }), s.text]),
+    ...(levelsView ? { view: levelsView } : { current: Math.max(0, MILESTONES.filter(s => s.lvl <= lvl).length - 1) }),
   });
   sections.push({
-    kind: 'text', title: 'Как качать Enchanting',
+    kind: 'text', title: 'Как качать Enchanting', news: 'leveling',
+    tile: { names: ['До 10 уровня', 'С 10 уровня', 'Enchanting Wisdom', 'Conjurer', 'Книжные полки'], icons: ['ENCHANTMENT_TABLE', 'EXPERIMENTATION_TABLE', 'GUARDIAN;3', 'EXP_BOTTLE', 'BOOKSHELF'] },
     text: [
       'До 10: зачаровывай вещи на Enchantment Table (/et с Booster Cookie) или ставь книги на наковальне. XP растёт от потраченных уровней опыта; Experience Bottle продаёт Librarian в Hub по 30 монет.',
       'С 10: Experiments каждый день — основной источник. Не пропускай заряды, при лишних Bits докупай заходы.',
@@ -241,11 +256,20 @@ export function build(m, ctx) {
   });
 
   // ── Какие чары ставить
-  sections.push({
+  const enchView = enchantsView(ctx, enchants, { lvl, guest });
+  const groupTitle = Object.fromEntries(ENCHANT_GROUPS.map(g => [g.key, g.title]));
+  sections.push(enchView ? {
+    kind: 'table', title: 'Зачарования: что на какую вещь', news: 'enchants',
+    note: 'Все зачарования справочника по типу вещи: максимальный уровень, эффект на максимуме, откуда берётся и цена книги. Чего не хватает на твоих вещах — в разделе «Снаряжение» у каждого предмета.',
+    columns: ['Вещь', 'Зачарование', 'Максимум', 'Enchanting', 'Эффект'],
+    rows: enchants.map(e => [groupTitle[e.group], cell(e.name, { item: e.top, tone: e.req <= lvl ? 'good' : 'muted' }), String(e.max), e.req ? String(e.req) : 'сразу', e.effect]),
+    view: enchView,
+  } : {
     kind: 'table', title: 'Какие зачарования ставить', news: 'enchants',
     note: 'Главное по слотам и уровень Enchanting, с которого чары появляются на столе. Чего не хватает на твоих вещах — в разделе «Снаряжение» у каждого предмета.',
     columns: ['Слот', 'Зачарование', 'Enchanting', 'Зачем'],
     rows: ENCHANTS.map(e => [e.slot, cell(e.name, { tone: e.lvl <= lvl ? 'good' : 'muted' }), e.lvl ? roman(e.lvl) : 'сразу', e.why]),
+    tile: { name: 1, value: 2, sub: 0 },
   });
 
   // ── Что дальше
@@ -263,7 +287,7 @@ export function build(m, ctx) {
   const summary = lvl < 10
     ? tx`Enchanting ${lvl}: до стола экспериментов ${10 - lvl} ${plural(10 - lvl, 'уровень', 'уровня', 'уровней')}.`
     : tx`Enchanting ${lvl}, Superpairs до ${STAKES[sp.i]}. Serum: ${serums}/3.`;
-  return { summary, status, level: { label: 'Enchanting', value: lvl, max: 60 }, next: topNext(next), sections };
+  return { summary, status, level: { label: 'Enchanting', value: lvl, max: 60 }, next: topNext(next), sections: autoViews(sections) };
 }
 
 export default {

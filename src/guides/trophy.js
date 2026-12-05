@@ -3,9 +3,10 @@
 import { petLadder, petLadderSection } from './pets.js';
 import { petsBlock } from './fishing-view.js';
 import { PET_ITEMS } from './taming.js';
+import { itemStats } from '../calc/stats.js';
 import { statsView, odgerView, planView, boostsView, tierBoostsView, fishView, spotsView, factsView } from './trophy-view.js';
 import { TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS, armorIds, trophyTierCounts } from './fishing-data.js';
-import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, ASSUME } from './trophy-data.js';
+import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, PACE, catchesPerHour } from './trophy-data.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
 import { equipSection, equipNextStep } from './equipment.js';
@@ -81,7 +82,7 @@ export function trophyChance(m, ctx) {
   const tooth = Object.entries(TFC_SOURCES.teeth).filter(([id]) => ctx.has(id)).sort((a, b) => b[1] - a[1])[0];
   if (tooth) parts.push({ label: 'Зуб Odger', what: tooth[0], value: tooth[1] });
   const kuudra = petOf(m, 'KUUDRA');
-  if (kuudra && TFC_SOURCES.kuudraPet[kuudra.tier]) parts.push({ label: tx`Питомец Kuudra (${kuudra.tier})`, what: tx`KUUDRA;${['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'].indexOf(kuudra.tier)}`, value: TFC_SOURCES.kuudraPet[kuudra.tier] });
+  if (kuudra && TFC_SOURCES.kuudraPet[kuudra.tier]) parts.push({ label: tx`Питомец Kuudra (${kuudra.tier})`, what: tx`KUUDRA;${['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'].indexOf(kuudra.tier)}`, value: TFC_SOURCES.kuudraPet[kuudra.tier] });
   // Остальные вещи со статом берём из справочника: линейка аксессуаров (считается старший) и Equipment (слоты разные, складываются)
   const extra = catalogChance(ctx.catalog);
   const acc = extra.filter(x => x.kind === 'accessory' && !TFC_SOURCES.teeth[x.id] && ctx.has(x.id)).sort((a, b) => b.value - a.value)[0];
@@ -133,7 +134,7 @@ function effort(f, goal, odds, tfc, opts = {}) {
     need = parts.length ? Math.max(...parts) : 0;
   }
   if (!need) return null;
-  if (f.golden) return { need, catches: null, hours: need / ASSUME.goldenPerHour, chain: null };
+  if (f.golden) return { need, catches: null, hours: need * PACE.goldenMinutes / 60, chain: null };
   const p = fishP(f, tfc);
   let catches = need / p;
   let chain = null;
@@ -147,7 +148,8 @@ function effort(f, goal, odds, tfc, opts = {}) {
     chain = { obf2: Math.ceil(obf2), obf1: Math.ceil(obf1), corrupted: Math.ceil(corrupted) };
     catches = obf2 + obf1 + corrupted;
   }
-  const rate = f.slow ? ASSUME.slowCatchesPerHour * (opts.slugPet ? 2 : 1) : ASSUME.catchesPerHour;
+  const speed = opts.speed ?? PACE.defaultSpeed;
+  const rate = catchesPerHour(speed, f.slow ? (opts.slugPet ? PACE.slugPetWait : PACE.slugWait) : 0);
   return { need, catches, hours: catches / rate, chain };
 }
 
@@ -173,7 +175,28 @@ export function trophyPlan(fish, tfcInfo, opts = {}) {
     list.sort((a, b) => a.e.hours - b.e.hours);
     for (const { f, e } of list) steps.push({ goal: g.goal, goalTitle: g.title, key: f.key, name: f.name, spot: f.spot, ...e, fish: f });
   }
-  return { steps, odds };
+  return { steps, odds, totals: Object.fromEntries(GOALS.map(g => [g.goal, goalHours(steps.filter(s => s.goal === g.goal))])) };
+}
+
+/**
+ * Часы до цели целиком: виды одной точки ловятся одновременно (берём самый долгий), точки идут по очереди,
+ * а то, что клюёт в любой лаве (и Golden Fish), ловится попутно и добавляет время, только если дольше всех точек вместе.
+ */
+export function goalHours(steps) {
+  const by = new Map();
+  for (const s of steps) by.set(s.fish?.group || 'any', Math.max(by.get(s.fish?.group || 'any') || 0, s.hours));
+  const any = by.get('any') || 0;
+  by.delete('any');
+  return Math.max(any, [...by.values()].reduce((a, b) => a + b, 0));
+}
+
+/** Fishing Speed игрока по описаниям его лавовой удочки и частей Hunter Armor; питомец, наживка и зелья по API не видны. */
+export function lavaFishingSpeed(ctx, tfc) {
+  const of = id => Math.max(0, ...(ctx.owned?.get(id) || []).map(it => Number(itemStats(it.lore).world.fishing_speed || 0)));
+  if (!tfc.rod) return { speed: PACE.defaultSpeed, known: false };
+  let speed = of(tfc.rod);
+  if (tfc.hunter) for (const p of PIECES) speed += of(`${tfc.hunter.set}_${p}`);
+  return speed > 0 ? { speed: Math.round(speed), known: true } : { speed: PACE.defaultSpeed, known: false };
 }
 
 // ---------- сам гайд ----------
@@ -186,7 +209,8 @@ export default {
     const fish = fishState(tf);
     const tfc = trophyChance(m, ctx);
     const slugPet = !!petOf(m, 'SLUG');
-    const { steps, odds } = trophyPlan(fish, tfc, { slugPet });
+    const pace = lavaFishingSpeed(ctx, tfc);
+    const { steps, odds, totals } = trophyPlan(fish, tfc, { slugPet, speed: pace.speed });
     const lvl = m.skills?.fishing?.level || 0;
     const name = id => ctx.name(id);
     const price = id => ctx.price(id);
@@ -204,13 +228,13 @@ export default {
     }
     for (const r of ranks.slice(1)) if (r.ready && r.claimed !== true) next.push({ title: tx`Забери награду «${r.name}» у Odger`, why: tx`Условие выполнено (${r.have}/${r.count}). ${r.reward}.`, priority: 95 });
     // Новые виды: два самых быстрых — отдельными шагами, остальные одним, чтобы план не состоял из одних «Поймай»
-    const missingSorted = missing.map(x => ({ x, h: effort(x, 'bronze', odds, tfc.total, { slugPet })?.hours || 0 })).sort((a, b) => a.h - b.h).map(o => o.x);
+    const missingSorted = missing.map(x => ({ x, h: effort(x, 'bronze', odds, tfc.total, { slugPet, speed: pace.speed })?.hours || 0 })).sort((a, b) => a.h - b.h).map(o => o.x);
     if (missingSorted.length > 2) {
       const rest = missingSorted.slice(2);
       next.push({ title: tx`Ещё ${rest.length} ${rest.length < 5 ? 'новых вида' : 'новых видов'}: ${rest.slice(0, 3).map(x => x.name).join(', ')}${rest.length > 3 ? '…' : ''}`, why: tx`Где: ${rest.slice(0, 4).map(x => tx`${x.name} — ${x.spot}`).join('; ')}. Все условия — в блоке «Все 18 видов».`, priority: 85, item: fishId(rest[0].key) });
     }
     for (const x of missingSorted.slice(0, 2)) {
-      const e = effort(x, 'bronze', odds, tfc.total, { slugPet });
+      const e = effort(x, 'bronze', odds, tfc.total, { slugPet, speed: pace.speed });
       next.push({
         title: tx`Поймай ${x.name} — этого вида у тебя ещё нет`,
         why: tx`${x.cond}${e?.chain ? tx` В среднем это ~${fmtNum(e.chain.obf2 || 0)} Obfuscated 2 как наживки (их самих ~${fmtNum(e.chain.obf1)} уловов на Obfuscated 1).` : e ? tx` В среднем ~${fmtNum(Math.ceil(e.catches))} уловов (${hoursText(e.hours)}).` : ''}`,
@@ -275,10 +299,10 @@ export default {
     ]);
     if (steps.length) sections.push({
       kind: 'table', title: 'Личный план до алмаза: от быстрого к долгому', news: 'plan',
-      note: tx`Цели идут по порядку наград Odger, внутри цели — от самого быстрого вида. «Уловов этого вида» уже учитывает гарантию на 100/600. Часы — грубая оценка при ~${ASSUME.catchesPerHour} уловах в час (Slugfish ~${ASSUME.slowCatchesPerHour}/ч из-за ожидания, Golden Fish ~${ASSUME.goldenPerHour}/ч): это допущение, не игровое число. Виды из одной точки ловятся одновременно, поэтому реальное время меньше суммы.`,
+      note: tx`Цели идут по порядку наград Odger, внутри цели — от самого быстрого вида. «Уловов этого вида» уже учитывает гарантию на 100/600. Время считается по Fishing Speed ${pace.speed}${pace.known ? ' с твоей удочки и Hunter Armor' : ' (удочка не найдена, взято среднее)'}: ~${fmtNum(Math.round(catchesPerHour(pace.speed)))} уловов в час. Питомец, наживка и зелья ускоряют ещё, по API их не видно. Виды одной точки ловятся вместе, поэтому итог цели меньше суммы строк.`,
       columns: ['Цель', 'Рыба', 'Где', 'Сейчас', 'Уловов этого вида', 'Всего уловов', 'Время'],
       rows: planRows,
-      view: planView(steps, GOALS, hoursText),
+      view: planView(steps, GOALS, hoursText, { totals, pace }),
     });
 
     const boostExtra = [
@@ -311,7 +335,7 @@ export default {
         ...tfc.parts.map(p => [{ text: p.label, item: p.what }, tx`+${fmtNum(p.value)}`, { text: 'есть', tone: 'good' }]),
         ...boostExtra.map(([id, label, v, have, hint]) => [{ text: tx`${label} (${hint})`, item: id }, v, have ? { text: 'есть', tone: 'good' } : have === null ? { text: 'не видно', tone: 'muted' } : { text: 'нет', tone: 'muted' }]),
       ],
-      view: { ...boostsView(tfc, boostExtra), note: tx`Итог шанса вида = база × (1 + стат/100), предел ${TFC_CAP}. Golden Fish стат не касается. Не видно в профиле: ${tfc.unknown.join('; ')}.` },
+      view: { ...boostsView(tfc, boostExtra, ctx.catalog), note: tx`Итог шанса вида = база × (1 + стат/100), предел ${TFC_CAP}. Golden Fish стат не касается. Не видно в профиле: ${tfc.unknown.join('; ')}.` },
     });
 
     sections.push({

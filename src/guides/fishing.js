@@ -9,6 +9,7 @@ import {
 import { PET_ITEMS } from './taming.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
+import { lc } from './gathering-util.js';
 import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock, seaDropsView } from './fishing-view.js';
 import { unlockLevelsView, branchStagesView } from './branch-view.js';
 import { analyzeCollections } from '../collections/index.js';
@@ -65,6 +66,34 @@ function trophyState(tf = {}) {
 
 const killsOf = (c, kills) => c.keys.reduce((s, k) => s + Number(kills?.[k] || 0), 0);
 
+/**
+ * Где игрок рыбачит на деле: по убитым Sea Creatures (зона lava против остальных) и пойманным Trophy Fish.
+ * Мало данных — по удочкам и уровню. 'lava' | 'water' | 'both'.
+ */
+export function fishingStyle({ kills = {}, trophies = 0, lvl = 0, hasLava = false, hasWater = false } = {}) {
+  let lava = Number(trophies) || 0, water = 0;
+  for (const c of CREATURES) {
+    const k = killsOf(c, kills);
+    if (c.zone === 'lava') lava += k; else water += k;
+  }
+  // За всю игру воды у всех больше, поэтому лаву считаем живой уже по удочке или заметному улову, а не по доле
+  const lavaActive = (hasLava && lvl >= 27) || lava >= 50;
+  if (!lavaActive) return 'water';
+  if (!hasWater && water < 50) return 'lava';
+  return lava / (lava + water) >= 0.65 ? 'lava' : 'both';
+}
+const TRACK_TITLE = { lava: t => tx`Лава: ${t}`, water: t => tx`Вода: ${t}`, trophy: t => tx`Trophy Fish: ${t}` };
+/** Шаги чужого места рыбалки уходят вниз, из них остаётся по одному; у каждого шага в заголовке видно, для какой он рыбалки. */
+export function arrangeFishingSteps(next, style) {
+  const off = t => (style === 'water' && (t === 'lava' || t === 'trophy')) || (style === 'lava' && t === 'water');
+  const seen = new Set();
+  return next
+    .map(n => ({ ...n, priority: n.priority - (off(n.track) ? 60 : 0) }))
+    .sort((a, b) => b.priority - a.priority)
+    .filter(n => !off(n.track) || (!seen.has(n.track) && seen.add(n.track)))
+    .map(n => (TRACK_TITLE[n.track] ? { ...n, title: TRACK_TITLE[n.track](lc(n.title)) } : n));
+}
+
 function ownedRod(ctx) {
   return RODS.filter(r => ctx.has(r.id));
 }
@@ -108,6 +137,9 @@ export default {
     const armor = ARMOR.map(a => ({ ...a, owned: armorOwned(ctx, a) }));
     const bestLavaArmor = [...armor].reverse().find(a => a.kind === 'lava' && a.owned >= 2);
     const nextLavaArmor = armor.find(a => a.kind === 'lava' && a.lvl > (bestLavaArmor?.lvl ?? -1) && a.owned < 4);
+    const bestWaterArmor = [...armor].reverse().find(a => a.kind === 'water' && a.owned >= 2);
+    const nextWaterArmor = [...armor].reverse().find(a => a.kind === 'water' && a.lvl <= lvl && a.lvl > (bestWaterArmor?.lvl ?? -1) && a.owned < 4);
+    const style = fishingStyle({ kills, trophies: tf.fish.reduce((n, x) => n + (x.total || 0), 0), lvl, hasLava: !!bestLava && bestLava.lvl >= 27, hasWater: !!bestWater });
 
     // Существа, которых можно ловить сейчас, и ближайшие разблокировки
     const unlockNext = CREATURES.filter(c => c.lvl && c.lvl > lvl).sort((a, b) => a.lvl - b.lvl);
@@ -121,44 +153,55 @@ export default {
     const next = [];
     const novice = tf.ranks[0], adept = tf.ranks[1], expert = tf.ranks[2];
     for (const r of tf.ranks) {
-      if (r.ready && r.claimed === false) next.push({ title: tx`Забери награду «${r.name}» у Odger`, why: tx`Условие выполнено (${r.have}/${r.count}). Награда: ${r.reward}.`, priority: 95 });
+      if (r.ready && r.claimed === false) next.push({ title: tx`Забери награду «${r.name}» у Odger`, why: tx`Условие выполнено (${r.have}/${r.count}). Награда: ${r.reward}.`, track: 'trophy', priority: 95 });
     }
     if (!tf.rewardsKnown && novice.ready) {
-      next.push({ title: 'Проверь награды Trophy Fisher у Odger', why: tx`Для Novice хватает (${novice.have} видов на бронзу+), а API не показал, забрана ли награда. Без неё не ловится Thunder.`, priority: 70 });
+      next.push({ title: 'Проверь награды Trophy Fisher у Odger', why: tx`Для Novice хватает (${novice.have} видов на бронзу+), а API не показал, забрана ли награда. Без неё не ловится Thunder.`, track: 'trophy', priority: 70 });
     }
     if (lvl >= 35 && !ctx.has('HELLFIRE_ROD')) {
-      next.push({ title: 'Улучши удочку до Hellfire Rod', why: tx`Fishing ${lvl} ≥ 35. Hellfire Rod: +20% Sea Creature Chance и +25 Trophy Chance против +15%/+20 у Inferno Rod.${price('HELLFIRE_ROD') ? tx` Цена сейчас около ${fmtCoins(price('HELLFIRE_ROD'))}.` : ''}`, priority: 85 });
+      next.push({ title: 'Улучши удочку до Hellfire Rod', why: tx`Fishing ${lvl} ≥ 35. Hellfire Rod: +20% Sea Creature Chance и +25 Trophy Chance против +15%/+20 у Inferno Rod.${price('HELLFIRE_ROD') ? tx` Цена сейчас около ${fmtCoins(price('HELLFIRE_ROD'))}.` : ''}`, track: 'lava', priority: 85 });
     } else if (nextLava && lvl >= nextLava.lvl) {
-      next.push({ title: tx`Возьми ${name(nextLava.id)} для лавы`, why: tx`Требует Fishing ${nextLava.lvl}, у тебя ${lvl}. ${nextLava.note}.`, priority: 80 });
+      next.push({ title: tx`Возьми ${name(nextLava.id)} для лавы`, why: tx`Требует Fishing ${nextLava.lvl}, у тебя ${lvl}. ${nextLava.note}.`, track: 'lava', priority: 80 });
     }
     if (nextLavaArmor && lvl >= nextLavaArmor.lvl) {
       const thunder = nextLavaArmor.set === 'THUNDER';
       next.push({
         title: tx`Собери ${nextLavaArmor.name} (${nextLavaArmor.owned}/4)`,
         why: thunder ? tx`Fishing ${lvl} уже открывает Thunder: лови его в лаве Crimson Isle, Thunder Fragment идёт на крафт сета (+4% SCC за часть против 3% у лавовых частей).` : nextLavaArmor.note || '',
-        priority: 80,
+        track: 'lava', priority: 80,
       });
+    }
+    // Лучшая удочка для воды, доступная по уровню: не предлагаем стартовую тому, кто уже перерос её
+    const waterGoal = [...RODS].reverse().find(r => r.kind === 'water' && r.lvl <= lvl && r.lvl > (bestWater?.lvl ?? -1) && !ctx.has(r.id));
+    if (waterGoal && lvl >= waterGoal.lvl) {
+      next.push({ title: tx`Возьми ${name(waterGoal.id)}`, why: tx`Требует Fishing ${waterGoal.lvl}, у тебя ${lvl}. ${waterGoal.note}.${price(waterGoal.id) ? tx` Цена сейчас около ${fmtCoins(price(waterGoal.id))}.` : ''}`, track: 'water', priority: 82, item: waterGoal.id });
+    }
+    if (nextWaterArmor && lvl >= nextWaterArmor.lvl) {
+      next.push({ title: tx`Собери ${nextWaterArmor.name} (${nextWaterArmor.owned}/4)`, why: nextWaterArmor.note || '', track: 'water', priority: 78 });
     }
     const missBronze = tf.fish.filter(x => !x.atLeast.bronze);
     if (missBronze.length) {
       const names = missBronze.map(x => x.name);
-      next.push({ title: tx`Поймай ${names.length > 3 ? tx`ещё ${names.length} видов трофеев` : tx`недостающие трофеи: ${names.join(', ')}`}`, why: missBronze.map(x => tx`${x.name} — ${x.how}`).join('; ') + '.', priority: 75 });
+      next.push({ title: tx`Поймай ${names.length > 3 ? tx`ещё ${names.length} видов трофеев` : tx`недостающие трофеи: ${names.join(', ')}`}`, why: missBronze.map(x => tx`${x.name} — ${x.how}`).join('; ') + '.', track: 'trophy', priority: 75 });
     }
     if (novice.ready && !adept.ready) {
       const miss = tf.fish.filter(x => !x.atLeast.silver).map(x => x.name);
-      next.push({ title: tx`Adept Trophy Fisher: серебро ещё у ${miss.length} видов`, why: tx`Нужно серебро или выше у всех 18. Не хватает: ${miss.join(', ')}. Награда открывает Lord Jawbus.`, priority: 65 });
+      next.push({ title: tx`Adept Trophy Fisher: серебро ещё у ${miss.length} видов`, why: tx`Нужно серебро или выше у всех 18. Не хватает: ${miss.join(', ')}. Награда открывает Lord Jawbus.`, track: 'trophy', priority: 65 });
     } else if (adept.ready && !expert.ready) {
       const miss = tf.fish.filter(x => !x.atLeast.gold).map(x => x.name);
-      next.push({ title: tx`Expert Trophy Fisher: золото ещё у ${miss.length} видов`, why: tx`Не хватает: ${miss.join(', ')}.`, priority: 50 });
+      next.push({ title: tx`Expert Trophy Fisher: золото ещё у ${miss.length} видов`, why: tx`Не хватает: ${miss.join(', ')}.`, track: 'trophy', priority: 50 });
     }
     if (lvl < 45) {
       const u = unlockNext[0];
-      next.push({ title: `Качай Fishing до 45`, why: tx`Сейчас ${lvl}. ${u ? tx`Следующее существо: ${u.name} на ${u.lvl}. ` : ''}На 45 открываются Lord Jawbus и Magma Lord Armor. ${lvl >= 27 ? 'Основной опыт — лава Crimson Isle.' : 'До 27 — вода: Backwater Bayou, Moonglade Marsh на Galatea и Хотспоты; с 27 — лава Crimson Isle.'}`, priority: 60 });
+      const where = style === 'water'
+        ? tx`В воде быстрее всего Backwater Bayou, Moonglade Marsh на Galatea и Хотспоты.${lvl >= 27 ? ' Лава Crimson Isle даёт больше опыта, но это другое снаряжение.' : ''}`
+        : lvl >= 27 ? 'Основной опыт — лава Crimson Isle.' : 'До 27 — вода: Backwater Bayou, Moonglade Marsh на Galatea и Хотспоты; с 27 — лава Crimson Isle.';
+      next.push({ title: `Качай Fishing до 45`, why: tx`Сейчас ${lvl}. ${u ? tx`Следующее существо: ${u.name} на ${u.lvl}. ` : ''}На 45 открываются Lord Jawbus и Magma Lord Armor. ${where}`, priority: 60 });
     } else if (lvl < sk.maxLevel) {
       next.push({ title: tx`Качай Fishing до ${sk.maxLevel}`, why: 'Уровни Fishing дают здоровье и Treasure Chance, а также опыт SkyBlock.', priority: 30 });
     }
-    if (spooky?.active) next.push({ title: 'Идёт Spooky Festival — лови Spooky существ', why: 'Phantom Fisher и Grim Reaper ловятся только сейчас; Spooky Bait и Spooky Hook повышают шанс.', priority: 90 });
-    if (jerry?.active) next.push({ title: "Открыт Jerry's Workshop — зимняя рыбалка", why: 'Yeti и Reindrake ловятся только в Late Winter. Ice/Frozen Bait работают только там.', priority: 88 });
+    if (spooky?.active) next.push({ title: 'Идёт Spooky Festival — лови Spooky существ', why: 'Phantom Fisher и Grim Reaper ловятся только сейчас; Spooky Bait и Spooky Hook повышают шанс.', track: 'event', priority: 90 });
+    if (jerry?.active) next.push({ title: "Открыт Jerry's Workshop — зимняя рыбалка", why: 'Yeti и Reindrake ловятся только в Late Winter. Ice/Frozen Bait работают только там.', track: 'event', priority: 88 });
     // Довести сетап: reforge удочки, предмет питомцу, оружие против существ
     const rodBest = bestRodItem(ctx);
     if (lvl >= 30 && rodBest?.item && rodBest.item.reforge !== ROD_REFORGE.reforge) {
@@ -171,13 +214,13 @@ export default {
       next.push({ title: tx`Дай питомцу ${name(tx`${pet.type};4`) || pet.type} Washed-up Souvenir`, why: tx`${souv.what}. ${souv.how}.`, priority: 35, item: 'WASHED_UP_SOUVENIR' });
     }
     if (lvl >= SC_WEAPON.lvl && !ctx.has(SC_WEAPON.id)) {
-      next.push({ title: 'Возьми Flaming Flay против Sea Creatures', why: tx`Fishing ${lvl} ≥ ${SC_WEAPON.lvl}. ${SC_WEAPON.what[0].toUpperCase()}${SC_WEAPON.what.slice(1)}: ${SC_WEAPON.how}.${price(SC_WEAPON.id) ? tx` Цена сейчас около ${fmtCoins(price(SC_WEAPON.id))}.` : ''}`, priority: 38, item: SC_WEAPON.id });
+      next.push({ title: 'Возьми Flaming Flay против Sea Creatures', why: tx`Fishing ${lvl} ≥ ${SC_WEAPON.lvl}. ${SC_WEAPON.what[0].toUpperCase()}${SC_WEAPON.what.slice(1)}: ${SC_WEAPON.how}.${price(SC_WEAPON.id) ? tx` Цена сейчас около ${fmtCoins(price(SC_WEAPON.id))}.` : ''}`, track: 'lava', priority: 38, item: SC_WEAPON.id });
     }
     const petStep = petNextStep(ctx, 'fishing', FISHING_PETS.some(t => m.pets?.some(p => p.type === t)) ? 30 : 55);
     if (petStep) next.push(petStep);
     const eqStep = equipNextStep(ctx, 'fishing', 42);
     if (eqStep) next.push(eqStep);
-    next.sort((a, b) => b.priority - a.priority);
+    const steps = arrangeFishingSteps(next, style);
 
     // ---------- секции ----------
     const sections = [];
@@ -311,12 +354,12 @@ export default {
     sections.push(collectionsBlock(ctx, COLLECTIONS, analyzeCollections, COLLECTIONS.map(([id, n]) => [{ text: n, item: id }, fmtNum(col[id] || 0)])));
 
     const tiers = f.trophyTiers || trophyTierCounts(f.trophyFish || {});
-    const summary = tx`Fishing ${lvl}/${sk.maxLevel} · трофеи: видов ${tiers.species}/18, алмаз ${tiers.tiers.diamond.exact}/18 · удочка для лавы: ${bestLava ? name(bestLava.id) : 'нет'}`;
+    const summary = tx`Fishing ${lvl}/${sk.maxLevel} · трофеи: видов ${tiers.species}/18, алмаз ${tiers.tiers.diamond.exact}/18 · удочка для лавы: ${bestLava ? name(bestLava.id) : 'нет'} · чаще ловишь: ${style === 'lava' ? 'лава' : style === 'water' ? 'вода' : 'вода и лава'}`;
     return {
       summary,
       status: lvl >= sk.maxLevel && tf.ranks[3].ready ? 'done' : lvl > 0 ? 'progress' : 'start',
       level: { label: 'Fishing', value: lvl, max: sk.maxLevel || 50 },
-      next: next.slice(0, 7),
+      next: steps.slice(0, 7),
       sections,
       // Для своего компонента страницы
       extra: { tierCounts: tiers, trophy: tf.fish.map(x => ({ key: x.key, name: x.name, rarity: x.rarity, tiers: x.tiers, how: x.how })), ranks: tf.ranks, rods: rods.map(r => r.id) },

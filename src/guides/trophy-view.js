@@ -1,7 +1,7 @@
 // Гайд Trophy Fish по «Шаблону гайда v1» (docs/guide-template.md): сборщики блоков view.
 // rows/text секций остаются для SEO, сайт рисует view.
 import { TIERS, TIER_RU } from './fishing-data.js';
-import { SPOTS, PITY, TFC_CAP, ASSUME } from './trophy-data.js';
+import { SPOTS, PITY, TFC_CAP, catchesPerHour } from './trophy-data.js';
 import { fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
 import { isEn } from '../../i18n/lang.js';
@@ -58,15 +58,15 @@ const GOAL_TONE = { bronze: 'warn', silver: 'muted', gold: 'warn', master: 'good
 const GOAL_SHORT = { bronze: 'новый вид', silver: 'серебро', gold: 'золото', master: 'все тиры' };
 
 /** Личный план: плитка на каждый шаг, сверху — сколько осталось до каждой награды. */
-export function planView(steps, goals, hoursText) {
+export function planView(steps, goals, hoursText, { totals = null, pace = null } = {}) {
   const head = goals.map(g => {
     const list = steps.filter(s => s.goal === g.goal);
-    const h = list.reduce((a, s) => Math.max(a, s.hours), 0);
+    const h = totals?.[g.goal] ?? list.reduce((a, s) => Math.max(a, s.hours), 0);
     return { label: g.title.split(':')[0], value: list.length ? tx`${list.length} · ${hoursText(h)}` : '✓', tone: list.length ? undefined : 'good' };
   });
   return {
     type: 'tiles', head, show: 9, size: 'sm',
-    note: tx`Сначала новые виды, потом серебро, золото и все тиры; внутри — от быстрого к долгому. Время — при ~${ASSUME.catchesPerHour} уловах в час.`,
+    note: tx`Сначала новые виды, потом серебро, золото и все тиры; внутри — от быстрого к долгому. Сверху — время до цели целиком${pace ? tx`, при Fishing Speed ${pace.speed} (~${fmtNum(Math.round(catchesPerHour(pace.speed)))} уловов в час)` : ''}.`,
     items: steps.map((s, i) => ({
       key: tx`${s.goal}-${s.key}`, icon: fishId(s.key, s.goal === 'master' ? 'diamond' : s.goal === 'bronze' ? 'bronze' : s.goal), name: s.name,
       chip: { text: GOAL_SHORT[s.goal], tone: GOAL_TONE[s.goal] }, sub: tx`${s.spot} · сейчас ${tierLetters(s.fish)}`, state: i === 0 ? 'next' : '',
@@ -81,15 +81,17 @@ export function planView(steps, goals, hoursText) {
 }
 
 /** Trophy Chance: что уже даёт стат и что можно добавить. */
-export function boostsView(tfc, extra) {
+export function boostsView(tfc, extra, cat = null) {
+  // Карточка открывает предмет или питомца, если он есть в справочнике
+  const link = id => (id && cat?.items?.[id] ? { icon: id, open: id } : { icon: id && !id.includes(';') && id !== 'HELLSTORM' ? id : null });
   return {
     type: 'tiles', size: 'sm',
     head: [{ label: 'Сейчас', value: tx`~${fmtNum(tfc.total)}`, tone: 'good' }, { label: 'Предел', value: String(TFC_CAP) }],
     note: tx`Итог шанса вида = база × (1 + стат/100). Golden Fish стат не касается.`,
     items: [
-      ...tfc.parts.map((p, i) => ({ key: tx`have-${i}`, icon: p.what?.split(';')[0] === 'KUUDRA' ? null : p.what, name: p.label, value: tx`+${fmtNum(p.value)}`, chip: { text: 'есть', tone: 'good' }, state: 'done' })),
+      ...tfc.parts.map((p, i) => ({ key: tx`have-${i}`, ...link(p.what), name: p.label, value: tx`+${fmtNum(p.value)}`, chip: { text: 'есть', tone: 'good' }, state: 'done' })),
       ...extra.map(([id, label, v, have, hint], i) => ({
-        key: tx`add-${i}`, icon: id.includes(';') || id === 'HELLSTORM' ? null : id, name: label, value: v, hint,
+        key: tx`add-${i}`, ...link(id), name: label, value: v, hint,
         chip: have ? { text: 'есть', tone: 'good' } : have === null ? { text: 'не видно', tone: 'muted' } : { text: 'можно добавить', tone: 'warn' },
         state: have ? 'done' : '',
       })),
