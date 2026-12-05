@@ -155,6 +155,17 @@ test('без профиля — без отметок; Ironman — без цен
   assert.equal(iron.price, null);
   assert.equal(itemPage('SOUL', cat).tradeable, false);
   assert.deepEqual(itemPage('EMERALD', cat).usedIn.map(x => x.id), ['ROGUE_SWORD']);
+  assert.equal(itemPage('EMERALD', cat).usedIn[0].via, 'craft');
+});
+
+test('«Идёт в»: у мутации вид источника — mutation, а не крафт', () => {
+  const m = {
+    ...cat,
+    items: { ...cat.items, CHOCONUT: { id: 'CHOCONUT', name: 'Choconut' }, CHOCOBERRY: { id: 'CHOCOBERRY', name: 'Chocoberry', sources: ['mutation:CB'] } },
+    sources: { ...cat.sources, 'mutation:CB': { kind: 'mutation', output: 'CHOCOBERRY', inputs: [{ id: 'CHOCONUT', count: 1 }] } },
+    edges: [...cat.edges, { from: 'item:CHOCONUT', to: 'item:CHOCOBERRY', type: 'ingredient_of', via: 'mutation:CB' }],
+  };
+  assert.deepEqual(itemPage('CHOCONUT', m).usedIn, [{ id: 'CHOCOBERRY', name: 'Chocoberry', rarity: undefined, via: 'mutation' }]);
 });
 
 test('описание способности из переведённого лора', () => {

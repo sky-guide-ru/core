@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-wikiuse', date: '2026-12-05', kind: 'fix',
+    title: 'Вики отличает мутации от крафта',
+    items: [
+      'Карточка вещи в [вики](wiki) пишет, куда она идёт: в мутации, Forge, Anvil, Prestige или в крафт.',
+      'Кнопка «В план покупок» есть только у вещей, которые продаются на Bazaar или аукционе.',
+    ],
+  },
+  {
     id: '2026-12-05-foraging', date: '2026-12-05', kind: 'better',
     title: 'Новые гайды Foraging и Hunting',
     items: [
