@@ -129,3 +129,45 @@ test('mixinList: известные по-русски, новые из спра�
   assert.equal(list[1].gives, '+3 Magic Find, +5 Tracking');
   assert.equal(list[1].where, 'крафт');
 });
+
+import { fishingStyle, arrangeFishingSteps } from '../src/guides/fishing.js';
+import { catchSeconds, catchesPerHour } from '../src/guides/trophy-data.js';
+import { goalHours, lavaFishingSpeed } from '../src/guides/trophy.js';
+import { linkTiles } from '../src/guides/index.js';
+
+test('fishingStyle и arrangeFishingSteps: советы по месту, где игрок рыбачит', () => {
+  assert.equal(fishingStyle({ kills: { pond_squid_1: 900 }, trophies: 5 }), 'water');
+  assert.equal(fishingStyle({ kills: { pond_squid_1: 100 }, trophies: 900 }), 'lava');
+  assert.equal(fishingStyle({ kills: { pond_squid_1: 4000 }, trophies: 300 }), 'both', 'лава живая, хотя воды за всю игру больше');
+  assert.equal(fishingStyle({ lvl: 30, hasLava: true }), 'lava');
+  assert.equal(fishingStyle({ lvl: 30, hasLava: true, hasWater: true }), 'both');
+  assert.equal(fishingStyle({ lvl: 30 }), 'water');
+  const next = [{ title: 'Возьми Hellfire Rod', track: 'lava', priority: 85 }, { title: 'Собери Thunder Armor', track: 'lava', priority: 80 }, { title: 'Возьми Rod of the Sea', track: 'water', priority: 82 }, { title: 'Качай Fishing', priority: 60 }, { title: 'Поймай трофеи', track: 'trophy', priority: 75 }];
+  const water = arrangeFishingSteps(next, 'water').map(n => n.title);
+  assert.deepEqual(water, ['Вода: возьми Rod of the Sea', 'Качай Fishing', 'Лава: возьми Hellfire Rod', 'Trophy Fish: поймай трофеи']);
+  const lava = arrangeFishingSteps(next, 'lava').map(n => n.title);
+  assert.deepEqual(lava.slice(0, 3), ['Лава: возьми Hellfire Rod', 'Лава: собери Thunder Armor', 'Trophy Fish: поймай трофеи']);
+  assert.equal(arrangeFishingSteps(next, 'both').length, 5);
+});
+
+test('Trophy Fish: темп по Fishing Speed и время цели по точкам', () => {
+  assert.equal(catchSeconds(0), 19);
+  assert.equal(catchSeconds(350), 4);
+  assert.equal(catchSeconds(999), 4, 'выше предела Crimson Isle не ускоряет');
+  assert.equal(catchSeconds(350, 20), 21.5, 'Slugfish: поплавок лежит 20 секунд');
+  assert.ok(catchesPerHour(100) > 240 && catchesPerHour(100) < 250);
+  const st = (group, hours) => ({ hours, fish: { group } });
+  assert.equal(goalHours([st('volcano', 3), st('volcano', 5), st('dojo', 4), st('any', 2)]), 9, 'точки по очереди, внутри точки самый долгий');
+  assert.equal(goalHours([st('dojo', 4), st('any', 60)]), 60, 'то, что клюёт везде, считается попутно');
+  const lore = n => [`§7Fishing Speed: §a+${n}`];
+  const ctx2 = { owned: new Map([['HELLFIRE_ROD', [{ lore: lore(75) }]], ['GOLD_HUNTER_HELMET', [{ lore: lore(10) }]]]) };
+  assert.deepEqual(lavaFishingSpeed(ctx2, { rod: 'HELLFIRE_ROD', hunter: { set: 'GOLD_HUNTER' } }), { speed: 85, known: true });
+  assert.equal(lavaFishingSpeed(ctx2, { rod: null }).known, false);
+});
+
+test('linkTiles: плитка про вещь открывает её карточку, пояснение не трогаем', () => {
+  const cat = { items: { BLOBFISH_BRONZE: { name: 'Blobfish BRONZE' }, ENCHANTED_BOOK: { name: 'Enchanted Book' }, 'TIGER;4': { name: '[Lvl {LVL}] Tiger' } } };
+  const sec = [{ view: { type: 'tiles', items: [{ icon: 'BLOBFISH_BRONZE', name: 'Blobfish' }, { icon: 'ENCHANTED_BOOK', name: 'Charm' }, { icon: 'TIGER;4', name: 'Tiger (Epic или выше)' }, { icon: 'ENCHANTED_BOOK', name: 'Enchanted Book', open: 'X' }] } }];
+  linkTiles(sec, cat);
+  assert.deepEqual(sec[0].view.items.map(i => i.open), ['BLOBFISH_BRONZE', undefined, 'TIGER;4', 'X']);
+});

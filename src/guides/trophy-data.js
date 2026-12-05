@@ -74,5 +74,15 @@ export const TFC_SOURCES = {
   hotBait: 5, trophyLine: 5, hotspot: 5, hotspotSinker: 5, attributePerLvl: 2, umberella: 5,
 };
 
-/** Темп рыбалки для оценки часов: в игре такого числа нет, это средний темп с хорошей лавовой удочкой. */
-export const ASSUME = { catchesPerHour: 400, slowCatchesPerHour: 150, goldenPerHour: 6 };
+/**
+ * Темп рыбалки по Fishing Speed (вики, Fishing Speed, сверено 05.12.2026): до поклёвки 10–20 с (в среднем 15),
+ * Fishing Speed убирает долю стат/предел (предел на Crimson Isle 350), потом 1–4 с подплывает рыба и ~1,5 с на подсечку и заброс.
+ * Golden Fish появляется на 8–12 минуте рыбалки и ещё вываживается: в среднем одна за ~11 минут.
+ */
+export const PACE = { speedCap: 350, baseWait: 15, approach: 2.5, recast: 1.5, slugWait: 20, slugPetWait: 10, goldenMinutes: 11, defaultSpeed: 100 };
+/** Секунд на один улов при таком Fishing Speed; minWait — сколько поплавок обязан пролежать (Slugfish). */
+export function catchSeconds(speed = 0, minWait = 0) {
+  const wait = PACE.baseWait * (1 - Math.min(Math.max(0, speed), PACE.speedCap) / PACE.speedCap) + PACE.approach;
+  return Math.max(wait, minWait) + PACE.recast;
+}
+export const catchesPerHour = (speed, minWait = 0) => 3600 / catchSeconds(speed, minWait);

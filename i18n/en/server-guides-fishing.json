@@ -149,5 +149,13 @@
  "Что открывают уровни Fishing": "What Fishing levels unlock",
  "Вещи справочника, которые можно использовать с этого уровня Fishing: удочки, броня, Equipment и наживки.": "Reference items you can use from this Fishing level: rods, armor, Equipment and baits.",
  "ты здесь · Fishing {0}": "you are here · Fishing {0}",
- "Удочки, броня, Equipment, аксессуары и питомцы Fishing из справочника по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.": "Fishing rods, armor, Equipment, accessories and pets from the reference by game stage. The stage follows the full way to get the item, like in the wiki. Click an item to open its card."
+ "Удочки, броня, Equipment, аксессуары и питомцы Fishing из справочника по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.": "Fishing rods, armor, Equipment, accessories and pets from the reference by game stage. The stage follows the full way to get the item, like in the wiki. Click an item to open its card.",
+ "Лава: {0}": "Lava: {0}",
+ "Вода: {0}": "Water: {0}",
+ "Возьми {0}": "Get {0}",
+ "Требует Fishing {0}, у тебя {1}. {2}.{3}": "Requires Fishing {0}, you have {1}. {2}.{3}",
+ "В воде быстрее всего Backwater Bayou, Moonglade Marsh на Galatea и Хотспоты.{0}": "In water the fastest spots are Backwater Bayou, Moonglade Marsh on Galatea and Hotspots.{0}",
+ " Лава Crimson Isle даёт больше опыта, но это другое снаряжение.": " Crimson Isle lava gives more XP, but it needs different gear.",
+ "Fishing {0}/{1} · трофеи: видов {2}/18, алмаз {3}/18 · удочка для лавы: {4} · чаще ловишь: {5}": "Fishing {0}/{1} · trophies: {2}/18 species, {3}/18 diamond · lava rod: {4} · you mostly fish: {5}",
+ "вода и лава": "water and lava"
 }

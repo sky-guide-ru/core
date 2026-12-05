@@ -100,6 +100,24 @@ export function guideCtx(member, analysis = {}, deps = {}) {
   };
 }
 
+const tileKey = t => String(t || '').toLowerCase().replace(/\[lvl[^\]]*\]\s*/g, '').replace(/[^a-zа-яё0-9]+/g, ' ').trim();
+/**
+ * Плитка про саму вещь должна открывать её карточку: если у плитки значок-предмет из справочника,
+ * своей ссылки нет, а название плитки и предмета начинаются одинаково, ставим open. Плитки-пояснения не трогаем.
+ */
+export function linkTiles(sections, cat) {
+  if (!cat?.items) return sections;
+  for (const s of sections || []) {
+    for (const it of s.view?.type === 'tiles' ? s.view.items || [] : []) {
+      if (it.open || !it.icon || it.items?.length) continue;
+      const c = cat.items[it.icon];
+      const a = tileKey(it.name), b = tileKey(c?.name);
+      if (a && b && (a.startsWith(b) || b.startsWith(a))) it.open = it.icon;
+    }
+  }
+  return sections;
+}
+
 function safeBuild(g, member, ctx) {
   try {
     const r = g.build(member, ctx) || {};
@@ -109,6 +127,7 @@ function safeBuild(g, member, ctx) {
     const wiki = wikiNoticeSection(g.id); // страницы вики правили после сверки — честная пометка в конце
     if (wiki) out.sections = [...out.sections, wiki];
     out.sections = [...out.sections, sourcesSection(g.id)]; // откуда данные и видеогайды — всегда последним
+    linkTiles(out.sections, ctx.catalog);
     return finalizeGuide(out); // «почти готово» и «что дальше» для пройденного (after.js)
   } catch (e) {
     return { id: g.id, title: g.title, icon: g.icon, group: g.group, status: 'error', summary: tx`Гайд не собрался: ${e?.message || e}`, sections: [] };

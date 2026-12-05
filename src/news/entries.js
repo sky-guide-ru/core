@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-trophytime', date: '2026-12-05', kind: 'fix',
+    title: 'Trophy Fish: точнее время плана',
+    items: [
+      '[Личный план](guides/trophy#plan) считает время по Fishing Speed удочки и Hunter Armor: исправлена ошибка в расчёте.',
+      'Fishing: шаги «Что делать» разделены на воду, лаву и Trophy Fish по тому, где идёт рыбалка.',
+      'Плитки Trophy Chance и другие плитки с вещами в гайдах открывают карточку предмета или питомца.',
+    ],
+  },
+  {
     id: '2026-12-05-skills', date: '2026-12-05', kind: 'better',
     title: 'Зачарования, зелья и питомцы в гайдах',
     items: [
