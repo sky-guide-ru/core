@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.27
+
+- RU: гайды `dragons` и `diana` пересобраны на справочнике и свежей вики. Dragons: блоки `guides/dragons-view.js` (атаки и кристаллы, шанс Superior, дроп с личным шансом, что падает всегда, источники Summoning Eye, удача, Special Zealot, броня драконов карточками, путь по этапам, куда идёт дроп, Draconic Altar), в `dragons-data.js` новые `EXTRA_LOOT`, `PEARLS`, `ATTACKS`, `CRYSTALS`, `ALTAR`, `RECOMB_SUPERIOR`, в расчёт дропа добавлена Dragon Essence. Diana: блоки `guides/diana-view.js` (мобы и шансы по ступеням из справочника, доля моба среди нор, лопаты, цепочки снаряжения, предметы питомцев, Tracking, заработок со 100 нор по редкости Griffin), новые шаги про Mythic Griffin и доход.
+- EN: `dragons` and `diana` guides rebuilt on the catalog and the current wiki: fight mechanics, Superior chance, personal drop chances, dragon armor cards, Draconic Altar; Diana mob tiers and chances, spawn share, spades, gear chains, pet items, Tracking and earnings per 100 burrows by Griffin rarity.
+
 ## 0.4.26
 
 - RU: новый гайд `combat` (`src/guides/combat-guide.js`): девять боевых статов с числами профиля, удар по шагам (оружие, множители, крит, скорость, магия, EHP), роли, оружие и броня по ролям и этапам из справочника, связи с Enchanting, аксессуарами, питомцами, Slayers и Bestiary. `chainsView` и `STAGE_RU` переехали в `catalog-kit.js`.

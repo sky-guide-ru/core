@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-dragons', date: '2026-12-05', kind: 'better', title: 'Гайды Dragons и Diana пересобраны',
+    items: [
+      '[Dragons](guides/dragons#fight): атаки дракона, 6 кристаллов, шанс Superior по глазам с Recombobulator 3000.',
+      'Броня драконов карточками с рецептом и ценой, Draconic Altar и материалы из дропа.',
+      '[Diana](guides/diana#mobs): шансы дропа мобов по редкости Griffin и своему Magic Find, как часто выходит каждый.',
+      'Заработок со 100 нор для каждой редкости Griffin, источники Tracking и вещи ивента по этапам.',
+    ],
+  },
+  {
     id: '2026-12-05-combat', date: '2026-12-05', kind: 'new', title: 'Новый гайд Combat',
     items: [
       '[Combat](guides/combat): девять боевых статов с числами своего профиля и приростом урона от каждого.',
