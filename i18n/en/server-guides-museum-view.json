@@ -1,0 +1,22 @@
+{
+ "до вехи {0} ещё {1} XP": "{1} XP to milestone {0}",
+ "предметов и сетов, с учётом низших тиров": "items and sets, including lower tiers",
+ "веха каждые {0}, столько же SkyBlock XP": "a milestone every {0}, the same amount of SkyBlock XP",
+ "Бонус вех": "Milestone bonus",
+ "и +{0}% Bank Interest": "and +{0}% Bank Interest",
+ "Можно сдать сейчас": "Can donate now",
+ "{0} {1} уже лежат у тебя": "{0} {1} you already own",
+ "Museum Appraisal куплен": "Museum Appraisal bought",
+ "Museum Appraisal с вехи 3": "Museum Appraisal from milestone 3",
+ "{0} из {1} XP": "{0} of {1} XP",
+ "после сдачи не продать, сейчас ~{0}": "cannot be sold after donating, now ~{0}",
+ "ничего": "nothing",
+ "{0} за XP": "{0} per XP",
+ "+{0} XP за ~{1}": "+{0} XP for ~{1}",
+ "сет из {0} частей, цена за все": "set of {0} pieces, price for all",
+ "+{0} XP за целый сет": "+{0} XP for the full set",
+ "ещё {0} XP": "{0} XP to go",
+ "Выставлено": "Displayed",
+ "Особые предметы не дают SkyBlock XP и не становятся Co-op Soulbound: их выставляют для коллекции и оценки музея.": "Special Items give no SkyBlock XP and do not become Co-op Soulbound: they are displayed for the collection and the museum appraisal.",
+ "можно выставить": "can be displayed"
+}

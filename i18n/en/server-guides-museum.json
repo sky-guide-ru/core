@@ -53,5 +53,21 @@
  "Они не дают SkyBlock XP, поэтому их жертвуют только для коллекции и оценки музея.": "They give no SkyBlock XP, so they are donated only for the collection and the museum appraisal.",
  "{0} из {1} · {2} XP музея · веха {3}/{4}{5}": "{0} of {1} · {2} museum XP · milestone {3}/{4}{5}",
  " · оценка {0}": " · appraisal {0}",
- "Охота": "Hunting"
+ "Охота": "Hunting",
+ "Музей в Hub принимает {0} предметов и сетов в 7 разделах: Combat, Farming, Mining, Fishing, Foraging, Dungeoneering и Hunting. Каждый сданный предмет навсегда даёт SkyBlock XP (от 1 до 30), всего {1} XP.": "The Museum in the Hub accepts {0} items and sets in 7 sections: Combat, Farming, Mining, Fishing, Foraging, Dungeoneering and Hunting. Each donated item permanently gives SkyBlock XP (1 to 30), {1} XP in total.",
+ "Веха — каждые 100 XP музея, всего 40. Каждая даёт +1% Bits Multiplier и +2% Bank Interest, а некоторые ещё и свои награды: на вехе 3 открываются Museum Appraisal и Deluxe Bank Upgrade.": "A milestone comes every 100 museum XP, 40 in total. Each gives +1% Bits Multiplier and +2% Bank Interest, and some have their own rewards: milestone 3 unlocks Museum Appraisal and the Deluxe Bank Upgrade.",
+ "Высший тир засчитывает низшие: сдал Aspect of the Void — Aspect of the End тоже считается сданным. Иногда выгоднее сдать дорогой предмет и закрыть сразу несколько строк.": "A higher tier counts the lower ones: donate Aspect of the Void and Aspect of the End counts as donated too. Sometimes it is better to donate an expensive item and close several rows at once.",
+ "Сет брони или Equipment сдаётся только целиком: все части должны лежать в инвентаре одновременно. Звёздные версии данжевых предметов засчитываются как обычные.": "An armor or Equipment set is donated only as a whole: all pieces must be in the inventory at once. Starred versions of dungeon items count as regular ones.",
+ "Сданный предмет становится Co-op Soulbound: продать его уже нельзя, но можно в любой момент забрать обратно (Borrowing), XP при этом остаётся.": "A donated item becomes Co-op Soulbound: it can no longer be sold, but it can be taken back at any time (Borrowing) and the XP stays.",
+ "Special Items XP не дают и в проценты не входят, их вмещается {0}. На профилях Stranded и Bingo музея нет.": "Special Items give no XP and do not count toward percentages; there is room for {0}. Stranded and Bingo profiles have no Museum.",
+ "Что принимает": "What it accepts",
+ "Сеты": "Sets",
+ "После сдачи": "After donating",
+ "Музей в цифрах": "Museum in numbers",
+ "Эти предметы уже лежат у тебя, но не в музее. После сдачи предмет становится Co-op Soulbound: продать его нельзя, забрать обратно можно.": "These items are already yours but not in the museum. After donating, an item becomes Co-op Soulbound: it cannot be sold but can be taken back.",
+ "Сначала то, что уже есть, потом самое дешёвое за XP.": "First what you already own, then the cheapest per XP.",
+ "С ценами на рынке набирается меньше нужного: остальное — предметы, которые не продаются.": "Market prices cover less than needed: the rest are items that are not sold.",
+ "Цена прямо сейчас; для сета — сумма всех частей. Этап вещи из справочника: по полному пути добычи.": "Price right now; for a set, the sum of all pieces. Item stage from the catalog: based on the full obtaining path.",
+ "Части уже есть, но сет сдаётся только целиком. Подсвечены сеты, где не хватает одной части.": "You already own some pieces, but a set is donated only as a whole. Sets missing one piece are highlighted.",
+ "Сейчас {0} XP музея, веха {1} из {2}. Каждая веха даёт +1% Bits Multiplier и +2% Bank Interest, здесь показаны вехи с особыми наградами. По вики, сверено 05.12.2026.": "Now {0} museum XP, milestone {1} of {2}. Every milestone gives +1% Bits Multiplier and +2% Bank Interest; shown here are milestones with special rewards. Per the wiki, checked Dec 5, 2026."
 }

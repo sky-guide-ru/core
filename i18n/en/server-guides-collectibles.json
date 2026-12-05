@@ -57,5 +57,15 @@
  "Отметь собранные точки на островах. Для остальных источников открой «Другие способы» в списке Fairy Souls.": "Mark the island points you have collected. For other sources, open “Other sources” in the Fairy Souls list.",
  "Все точки на островах отмечены. Проверь другие способы получения Fairy Souls и Quest Log в игре.": "All island points are marked. Check the other Fairy Soul sources and the in-game Quest Log.",
  "Hypixel отдаёт общее число собранных Fairy Souls. На сайте можно отметить и точки на островах, и души из других источников. В игре прогресс можно сверить в Quest Log → Fairy Souls.": "Hypixel provides the overall Fairy Soul count. You can mark both island points and souls from other sources on the website. Check in-game progress in Quest Log → Fairy Souls.",
- "Отметь собранные точки на островах. Для остальных душ выбери нужный источник в списке Fairy Souls.": "Mark the island points you have collected. For other souls, select the relevant source in the Fairy Souls list."
+ "Отметь собранные точки на островах. Для остальных душ выбери нужный источник в списке Fairy Souls.": "Mark the island points you have collected. For other souls, select the relevant source in the Fairy Souls list.",
+ "Каждые 5 Fairy Souls меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на 10 SkyBlock XP. На 17 обменах из 57 открывается слот Backpack: список ниже. Постоянные боевые статы за души больше не выдаются.": "Every 5 Fairy Souls are exchanged at Tia the Fairy (Hub, Fairy Pond in the Wilderness) for 10 SkyBlock XP. 17 of the 57 exchanges unlock a Backpack slot: see the list below. Fairy Souls no longer grant permanent combat stats.",
+ "Каждый новый контакт даёт 10 SkyBlock XP. Слоты контактов сверх модели: Abiphone Contacts Trio добавляет 3 слота (до 25 раз, всего +75), чехлы Sumsung — 1 или 2, реле 9f™ Network — до 2.": "Each new contact gives 10 SkyBlock XP. Contact slots beyond the model: Abiphone Contacts Trio adds 3 slots (up to 25 times, +75 in total), Sumsung cases add 1 or 2, and 9f™ Network relays add up to 2.",
+ "Вся арфа целиком даёт +26 Intelligence навсегда и 140 SkyBlock XP.": "The whole harp gives +26 Intelligence permanently and 140 SkyBlock XP.",
+ "Обмены у Tia the Fairy: слоты Backpack": "Exchanges at Tia the Fairy: Backpack slots",
+ "Нужно Fairy Souls": "Fairy Souls needed",
+ "Каждый обмен пяти душ даёт 10 SkyBlock XP, а эти обмены ещё и открывают слот Backpack. По вики, сверено 05.12.2026.": "Every exchange of five souls gives 10 SkyBlock XP, and these exchanges also unlock a Backpack slot. Per the wiki, checked Dec 5, 2026.",
+ "Модели Abiphone и чехлы": "Abiphone models and cases",
+ "Модель": "Model",
+ "Контактов": "Contacts",
+ "Лимит контактов, продавец и цена из справочника, эффект чехла текстом игры. Работает только один чехол.": "Contact limit, seller and price from the catalog, case effect in the game's own text. Only one case works at a time."
 }

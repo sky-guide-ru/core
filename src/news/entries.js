@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-museum', date: '2026-12-05', kind: 'better', title: 'Музей и коллекции: вехи, Tia, Abiphone',
+    items: [
+      '[Музей](guides/museum#milestones): награды вех по номерам, план до следующей вехи и предметы, которые уже можно сдать.',
+      '[Души и коллекции](guides/collectibles#tia): обмены у Tia со слотами Backpack, модели Abiphone и чехлы с ценами.',
+    ],
+  },
+  {
     id: '2026-12-05-minions', date: '2026-12-05', kind: 'better', title: 'Гайды «Миньоны» и Bestiary пересобраны',
     items: [
       '[Миньоны](guides/minions#types): все типы по скиллам с коллекцией рецепта и своим тиром, продавцы Tier XII.',
