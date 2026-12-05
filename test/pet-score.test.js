@@ -68,7 +68,7 @@ test('шоколадная фабрика: кап по престижу, сов�
   assert.equal(employeeCap(6, { rabbit_bro: 220 }), 220);
   assert.equal(employeeCap(6, { rabbit_bro: 223 }), 223, 'Divine-кролики поднимают кап');
   const a = chocolateAdvice({
-    prestige: 3, chocolate: 3.9e9, total: 12e9, sincePrestige: 2e9, timeTower: 10, timeTowerCharges: 3, clickUpgrades: 10,
+    prestige: 3, chocolate: 4.9e9, total: 12e9, sincePrestige: 2e9, timeTower: 10, timeTowerCharges: 3, clickUpgrades: 10,
     employees: { rabbit_bro: 160, rabbit_cousin: 150, rabbit_sis: 140 }, shrine: 5, coach: null, hitmanSlots: 4, shopSpent: 30e6,
     found: ['castle', 'towny', 'mush_mush'], rabbits: 3, locations: { hub: ['hub_big_useless_door'] },
   });
