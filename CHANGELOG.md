@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.24
+
+- RU: вики: `itemPage` находит вещь и по варианту NEU через дефис (`INK_SACK-3`, `RAW_FISH-1` → `INK_SACK:3`, `RAW_FISH:1`); раньше `/v1/wiki/items/INK_SACK-3` отвечал 404 и карточка открывалась старой версией.
+- RU: новость об исправлениях после прокликивания сайта (карточки, Вики, «Снаряжение», поиск).
+- EN: wiki: `itemPage` also finds an item by its NEU dash variant (`INK_SACK-3`, `RAW_FISH-1`); before, `/v1/wiki/items/INK_SACK-3` returned 404 and the card fell back to the old layout.
+- EN: news entry about the fixes after clicking through the site (item cards, Wiki, Gear, search).
+
 ## 0.4.23
 
 - RU: гайд Enchanting по шаблону v1 (`guides/enchanting-view.js`): все зачарования из справочника по типу вещи (максимум, эффект на максимуме, источники, цена книги, конфликты), «Уровни Enchanting» из требований книг, ставки Superpairs, Chronomatron и Ultrasequencer плитками с «ты здесь».

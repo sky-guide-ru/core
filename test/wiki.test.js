@@ -248,3 +248,11 @@ test('Essence: сундуки за забег → главный способ �
   assert.match(ways[2].text, /у Malik\. Больше всего даёт Livid Dagger — 40 шт\./);
   assert.equal(ways[2].inputs[0].id, 'LIVID_DAGGER');
 });
+
+test('itemPage: вариант NEU через дефис находит вещь справочника с двоеточием', () => {
+  const mini = { items: { 'INK_SACK:3': { id: 'INK_SACK:3', name: 'Cocoa Beans', rarity: 'COMMON', kind: 'material' } }, edges: [] };
+  const p = itemPage('INK_SACK-3', mini);
+  assert.ok(p);
+  assert.equal(p.name, 'Cocoa Beans');
+  assert.equal(itemPage('INK_SACK-9', mini), null);
+});
