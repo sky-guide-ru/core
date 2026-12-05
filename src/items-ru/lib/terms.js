@@ -17,7 +17,7 @@ const CROP_FORTUNE = [
 const STAT_RU = [
   ['Крит\\.? урон' + W, 'Crit Damage'], ['Шанс' + W + ' крита', 'Crit Chance'],
   ['Шанс' + W + ' морского существа', 'Sea Creature Chance'], ['Шанс' + W + ' сокровища', 'Treasure Chance'],
-  ['Шанс' + W + ' двойного улова', 'Double Hook Chance'], ['Шанс' + W + ' трофе' + W, 'Trophy Fish Chance'],
+  ['Шанс' + W + ' двойного улова', 'Double Hook Chance'], ['Шанс' + W + ' трофе' + W, 'Trophy Chance'],
   ['Бонусн' + W + ' шанс' + W + ' вредителей', 'Bonus Pest Chance'], ['Шанс' + W + ' вредителей', 'Bonus Pest Chance'],
   ['Удач' + W + ' добычи', 'Mining Fortune'], ['Фермерск' + W + ' удач' + W, 'Farming Fortune'], ['Удач' + W + ' фермерства', 'Farming Fortune'],
   ['Удач' + W + ' лесорубства', 'Foraging Fortune'], ['Удач' + W + ' охоты', 'Hunting Fortune'], ['Удач' + W + ' питомцев', 'Pet Luck'],
@@ -54,7 +54,7 @@ const STAT_LINE_RU = {
   'Мудрость рунического ремесла': 'Runecrafting Wisdom', 'Мудрость охоты': 'Hunting Wisdom',
   'Сила разрушения': 'Breaking Power', 'Термостойкость': 'Heat Resistance', 'Морозостойкость': 'Cold Resistance',
   'Сопротивление давлению': 'Pressure Resistance', 'Дыхание': 'Respiration', 'Шанс вредителей': 'Bonus Pest Chance',
-  'Шанс трофейной рыбы': 'Trophy Fish Chance', 'Шанс двойного улова': 'Double Hook Chance',
+  'Шанс трофейной рыбы': 'Trophy Chance', 'Шанс двойного улова': 'Double Hook Chance',
   'Шанс сокровища': 'Treasure Chance', 'Размах (Sweep)': 'Sweep', 'Перезарядка выстрела': 'Shot Cooldown',
   'Время в Rift': 'Rift Time', 'Урон в Rift': 'Rift Damage', 'Сердца': 'Hearts', 'Сила аксессуара': 'Accessory Power',
   'Затраты маны': 'Mana Cost', 'Перезарядка': 'Cooldown', 'Затраты Soulflow': 'Soulflow Cost', 'Топливо': 'Fuel',

@@ -9,7 +9,8 @@ import {
 import { PET_ITEMS } from './taming.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
-import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock } from './fishing-view.js';
+import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock, seaDropsView } from './fishing-view.js';
+import { unlockLevelsView, branchStagesView } from './branch-view.js';
 import { analyzeCollections } from '../collections/index.js';
 
 // ---------- календарь SkyBlock ----------
@@ -267,6 +268,15 @@ export default {
       ];
     }));
     sections.push(creaturesBlock(ctx, lvl, CREATURES, ZONES, c => killsOf(c, kills), zoneRows));
+
+    // блоки на данных справочника: редкий дроп существ, что открывают уровни, путь по этапам
+    const guestF = !!m.guest;
+    const sdv = seaDropsView(ctx, guestF ? null : lvl, ZONES, CREATURES);
+    if (sdv) sections.push({ kind: 'table', news: 'sea-drops', title: 'Редкий дроп Sea Creatures', note: 'Шансы из справочника, без прибавки Magic Find. Крупно — главная редкая вещь существа, ниже остальной редкий дроп. Нажми на плитку, чтобы открыть карточку вещи.', columns: ['Существо', 'Редкий дроп'], rows: sdv.items.map(t => [t.name, t.value]), view: sdv });
+    const ulv = unlockLevelsView(ctx, { node: 'skill:fishing', label: 'Fishing', level: lvl, guest: guestF });
+    if (ulv) sections.push({ kind: 'table', news: 'fishing-levels', title: 'Что открывают уровни Fishing', note: 'Вещи справочника, которые можно использовать с этого уровня Fishing: удочки, броня, Equipment и наживки.', columns: ['Уровень', 'Вещи'], rows: ulv.items.map(t => [t.name, t.list[0]]), view: ulv });
+    const fst = branchStagesView(ctx, { branch: 'fishing', level: guestF ? null : lvl, steps: [9, 19, 29, 44], hereLabel: tx`ты здесь · Fishing ${lvl}`, skip: c => c.kind === 'shard' });
+    if (fst) sections.push({ kind: 'text', news: 'fishing-path', title: 'Путь по этапам', note: 'Удочки, броня, Equipment, аксессуары и питомцы Fishing из справочника по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.', text: [tx`Вещей в справочнике: ${fst.total}.`], view: fst });
 
     // События
     const ev = (w, title) => w ? (w.active ? tx`${title}: идёт сейчас, закончится ${inHours(w.end - now)}` : tx`${title}: начнётся ${inHours(w.start - now)}`) : null;

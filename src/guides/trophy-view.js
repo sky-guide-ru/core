@@ -27,7 +27,7 @@ export function statsView(ctx, { counts, tfc, total }) {
     ],
     tiles: [
       { key: 'caught', label: 'Trophy Fish поймано', value: total, icon: 'GOLDEN_FISH_GOLD' },
-      { key: 'tfc', label: 'Trophy Fish Chance', text: tx`~${fmtNum(tfc.total)}`, sub: tx`шанс каждого вида ×${String(+(1 + tfc.total / 100).toFixed(2)).replace('.', ',')}`, icon: 'MAGMA_FISH' },
+      { key: 'tfc', label: 'Trophy Chance', text: tx`~${fmtNum(tfc.total)}`, sub: tx`шанс каждого вида ×${String(+(1 + tfc.total / 100).toFixed(2)).replace('.', ',')}`, icon: 'MAGMA_FISH' },
       { key: 'species', label: 'Видов поймано', text: tx`${counts.species}/18`, icon: 'BLOBFISH_BRONZE' },
       { key: 'charm', label: 'Charm на удочке', text: tfc.charm ? ROMAN[tfc.charm] || String(tfc.charm) : 'нет', sub: tfc.charm >= 5 ? null : 'до V: книги на Bazaar', icon: 'ENCHANTED_BOOK' },
     ],
@@ -80,7 +80,7 @@ export function planView(steps, goals, hoursText) {
   };
 }
 
-/** Trophy Fish Chance: что уже даёт стат и что можно добавить. */
+/** Trophy Chance: что уже даёт стат и что можно добавить. */
 export function boostsView(tfc, extra) {
   return {
     type: 'tiles', size: 'sm',
@@ -89,12 +89,25 @@ export function boostsView(tfc, extra) {
     items: [
       ...tfc.parts.map((p, i) => ({ key: tx`have-${i}`, icon: p.what?.split(';')[0] === 'KUUDRA' ? null : p.what, name: p.label, value: tx`+${fmtNum(p.value)}`, chip: { text: 'есть', tone: 'good' }, state: 'done' })),
       ...extra.map(([id, label, v, have, hint], i) => ({
-        key: tx`add-${i}`, icon: id.includes(';') ? null : id, name: label, value: v, hint,
+        key: tx`add-${i}`, icon: id.includes(';') || id === 'HELLSTORM' ? null : id, name: label, value: v, hint,
         chip: have ? { text: 'есть', tone: 'good' } : have === null ? { text: 'не видно', tone: 'muted' } : { text: 'можно добавить', tone: 'warn' },
         state: have ? 'done' : '',
       })),
     ],
     unknown: tfc.unknown,
+  };
+}
+
+/** Что поднимает шанс золотого и алмазного тира. */
+export function tierBoostsView(rows) {
+  return {
+    type: 'tiles', size: 'sm',
+    note: 'Меняют тир пойманного трофея, а не шанс поймать вид.',
+    items: rows.map(([id, name, tier, value, hint, have], i) => ({
+      key: tx`tier-${i}`, icon: id.includes(';') || id === 'HELLSTORM' ? null : id, name, sub: tier, value, hint,
+      chip: have ? { text: 'есть', tone: 'good' } : have === null ? null : { text: 'можно добавить', tone: 'warn' },
+      state: have ? 'done' : '',
+    })),
   };
 }
 
@@ -104,7 +117,7 @@ export function fishView(fish, tfcTotal, fishP) {
   const sorted = [...fish].sort((a, b) => TIERS.filter(t => !b.tiers[t]).length - TIERS.filter(t => !a.tiers[t]).length);
   return {
     type: 'tiles', show: 6,
-    note: tx`«Твой шанс» — за улов при выполненном условии, с Trophy Fish Chance ~${fmtNum(tfcTotal)}. 100-й улов вида — золото, 600-й — алмаз, если их ещё не было.`,
+    note: tx`«Твой шанс» — за улов при выполненном условии, с Trophy Chance ~${fmtNum(tfcTotal)}. 100-й улов вида — золото, 600-й — алмаз, если их ещё не было.`,
     items: sorted.map(f => {
       const missing = TIERS.filter(t => !f.tiers[t]);
       const p = fishP(f, tfcTotal);

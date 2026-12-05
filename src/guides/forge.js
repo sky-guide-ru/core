@@ -7,6 +7,7 @@ import { spendBudget } from '../market/methods.js';
 import { nameOf } from '../market/util.js';
 import { short, plural } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
+import { FORGE_GROUPS, forgeState, forgeStatsView, speedView, recipesView, forgeStages } from './forge-view.js';
 
 
 export default {
@@ -72,11 +73,37 @@ export default {
 
     const best = profit?.plans.find(p => p.visitH === 12);
     const summary = guest ? 'Что ковать в The Forge и как собрать детали бура: прибыль по живым ценам, время ковки и цепочки рецептов.'
-      : h < 1 ? 'Forge откроется с HotM 1: начни с заданий в Dwarven Mines.'
+      : h < 2 ? 'Forge откроется с HotM 2: начни с заданий в Dwarven Mines.'
         : [tx`HotM ${h}`, tx`${slots} ${plural(slots, 'слот', 'слота', 'слотов')}`, qf ? tx`Quick Forge −${Math.round(qf * 100)}%` : null, best?.perHour ? tx`≈ ${short(best.perHour)}/ч на все слоты` : null].filter(Boolean).join(' · ');
 
+    // ================= Секции =================
+    const v1 = !!ctx.catalog?.sources;
+    const st = forgeState(m, ctx);
+    const sections = [];
+    if (v1 && !guest) {
+      const stv = forgeStatsView(ctx, st);
+      sections.push({ kind: 'table', title: 'Forge в цифрах', columns: ['', ''], rows: stv.tiles.map(t => [t.label, String(t.text ?? '')]), view: stv });
+    }
+    sections.push({
+      kind: 'text', title: 'Как работает Forge',
+      text: [
+        'The Forge в Dwarven Mines (/warp forge) открывается с HotM 2. Положи материалы в слот — предмет куётся в реальном времени, даже когда ты не в игре.',
+        'Слоты добавляются с уровнями HotM, перк Quick Forge ускоряет ковку до 30%. Детали бура снимает и переставляет Jotraeline Greatforge в той же кузнице.',
+      ],
+    });
+    if (v1) {
+      const sv = speedView(ctx, st);
+      sections.push({ kind: 'table', news: 'speed', title: 'Слоты и ускорение', note: 'Все ускорения складываются. Время в рецептах ниже уже посчитано с твоим Quick Forge.', columns: ['Что', 'Сколько'], rows: sv.items.map(t => [t.name, t.value]), view: sv });
+      for (const g of FORGE_GROUPS) {
+        const rv = recipesView(ctx, st, g.key);
+        if (rv) sections.push({ kind: 'table', news: `forge-${g.key}`, title: g.title, note: g.note, columns: ['Рецепт', 'Время'], rows: rv.items.map(t => [t.name, t.value]), view: rv });
+      }
+      const stages = forgeStages(ctx, st);
+      if (stages) sections.push({ kind: 'text', news: 'forge-path', title: 'Путь по этапам', note: 'Инструменты, броня, Equipment, аксессуары и питомцы из кузницы по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.', text: [tx`Вещей в справочнике: ${stages.total}.`], view: stages });
+    }
+
     return {
-      summary, status: guest ? null : h < 1 ? 'locked' : 'progress',
+      summary, status: guest ? null : h < 2 ? 'locked' : 'progress',
       next,
       extra: {
         forge: {
@@ -86,15 +113,7 @@ export default {
           drill: drill?.drill || null, parts: drill?.parts || [], drills: drill?.drills || [], self,
         },
       },
-      sections: [
-        {
-          kind: 'text', title: 'Как работает Forge',
-          text: [
-            'The Forge в Dwarven Mines (/warp forge) открывается с HotM 1. Положи материалы в слот — предмет куётся в реальном времени, даже когда ты не в игре.',
-            'Слоты добавляются с уровнями HotM, перк Quick Forge ускоряет ковку до 30%. Детали бура снимает и переставляет Jotraeline Greatforge в той же кузнице.',
-          ],
-        },
-      ],
+      sections,
     };
   },
 };

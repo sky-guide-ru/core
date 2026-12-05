@@ -1,13 +1,17 @@
 // Механика трофейной рыбалки (Crimson Isle). Источники, сверено 23.11.2026:
 //  • NEU-REPO: описания *_BRONZE.json (условия), предметы Odger's Tooth, Hunter Armor, Hot Bait, Corrupted Bait,
 //    Trophy Line, книги Charm I–VI.
-//  • hypixel-skyblock.fandom.com (правки 2026 года): Trophy Fish, Trophy Fish Chance, Odger, Essence Shops/Gold и /Diamond:
+//  • hypixel-skyblock.fandom.com (правки 2026 года): Trophy Fish, Trophy Chance, Odger, Essence Shops/Gold и /Diamond:
 //    шансы видов, тиры, гарантия 100/600, окно Gusher 7–16 минут, Golden Fish 8–12 мин, разделка у Odger.
 //  • SkyHanni-REPO constants/TrophyFish.json: базовые шансы и разделка — совпадают с fandom (Lavahorse на алмазе 24;
 //    у NEU там 40, это его ошибка: две другие базы и вики сходятся на 24).
 //  • Новая вики hypixelskyblock.minecraft.wiki недоступна из России (и с ПК, и из облака), официальная wiki.hypixel.net
 //    закрыта Hypixel в июле 2026, поэтому сверка идёт по fandom. Сервер раз в сутки проверяет, не правили ли эти страницы
 //    после сверки (server/wiki/watch.js), и тогда гайд показывает пометку.
+
+// Сверка 05.12.2026 с hypixelskyblock.minecraft.wiki (Trophy Fish, Trophy Fish/List, Trophy Chance): стат в игре
+// называется Trophy Chance; шансы видов, тиры, гарантия и предел 150 совпали. Расхождение одно: Volcanic Stonefish
+// на вики 4%, в SkyHanni-REPO 3% — оставлено 3% до проверки в игре.
 
 /** Тиры: шанс каждого броска (сверху вниз: алмаз → золото → серебро, иначе бронза) и итоговая доля. */
 export const TIER_ROLL = { diamond: 0.002, gold: 0.02, silver: 0.25 };
@@ -17,7 +21,7 @@ export const CHARM_PER_LVL = 0.02;
 export const PERK_PER_LVL = 0.02;
 /** Гарантия: N-й улов этого вида — гарантированно такой тир, если его ещё не было. */
 export const PITY = { gold: 100, diamond: 600 };
-/** Предел стата Trophy Fish Chance. */
+/** Предел стата Trophy Chance. */
 export const TFC_CAP = 150;
 
 /**
@@ -36,15 +40,15 @@ export const TROPHY_INFO = {
   lava_horse: { base: 0.04, spot: 'любая лава Crimson Isle', cond: 'Без условий.', group: 'any' },
   mana_ray: { base: 0.012, spot: 'любая лава, много маны', cond: 'Нужно минимум 1200 маны. Шанс = мана ÷ 1000 % (1200 маны → 1,2%, 2400 → 2,4%): надень сет на Intelligence.', group: 'any', mana: true, hard: 'шанс зависит от маны: при 1200 мане всего 1,2%' },
   volcanic_stonefish: { base: 0.03, spot: 'лава Blazing Volcano', cond: 'Поплавок в зоне Blazing Volcano.', group: 'volcano' },
-  vanille: { base: 0.08, spot: 'любая лава, Starter Lava Rod', cond: 'Только Starter Lava Rod без зачарований. Детали удочки, реформа, самоцветы и Wet Book можно.', group: 'vanille', hard: 'с Starter Lava Rod всего +5 Trophy Fish Chance от удочки' },
+  vanille: { base: 0.08, spot: 'любая лава, Starter Lava Rod', cond: 'Только Starter Lava Rod без зачарований. Детали удочки, реформа, самоцветы и Wet Book можно.', group: 'vanille', hard: 'с Starter Lava Rod всего +5 Trophy Chance от удочки' },
   obfuscated_fish_3: { base: 0.10, spot: 'любая лава, наживка Obfuscated 2', cond: 'Наживка — пойманная Obfuscated 2. Цепочка: Corrupted Bait → Obfuscated 1 → Obfuscated 2 → Obfuscated 3.', group: 'obf', bait: 'OBFUSCATED_FISH_2_BRONZE', hard: 'каждая попытка съедает одну Obfuscated 2, а та сама ловится только на Obfuscated 1' },
   skeleton_fish: { base: 0.02, spot: 'Burning Desert (или Dragontail)', cond: 'Поплавок в зоне Burning Desert. Dragontail тоже считается.', group: 'desert', hard: 'базовый шанс 2%' },
   moldfin: { base: 0.02, spot: 'Mystic Marsh (или Scarleton)', cond: 'Поплавок в зоне Mystic Marsh. Scarleton тоже считается; на западном краю Marsh клюёт ещё и Volcanic Stonefish.', group: 'marsh', hard: 'базовый шанс 2%' },
   soul_fish: { base: 0.02, spot: 'лава Stronghold', cond: 'Поплавок в зоне Stronghold.', group: 'stronghold', hard: 'базовый шанс 2%' },
   karate_fish: { base: 0.02, spot: 'лава Dojo', cond: 'Поплавок в зоне Dojo.', group: 'dojo', hard: 'базовый шанс 2% (до 0.20.9 был 1%)' },
   golden_fish: { base: null, spot: 'любая лава, долгая рыбалка', group: 'any', golden: true,
-    cond: 'Появляется не раньше 8 минут рыбалки: шанс растёт от 0% на 8-й минуте до 100% на 12-й (бросок каждую секунду, пока поплавок в лаве). Trophy Fish Chance на неё не действует. Всплывает золотой головой в лаве: подсекай её, пока не появится «The Golden Fish escapes your hook but looks weakened», потом снова, пока не будет «The Golden Fish is weak!», и тогда тяни. После поимки отсчёт начинается заново.',
-    hard: 'не больше одной примерно за 8–12 минут, Trophy Fish Chance не помогает' },
+    cond: 'Появляется не раньше 8 минут рыбалки: шанс растёт от 0% на 8-й минуте до 100% на 12-й (бросок каждую секунду, пока поплавок в лаве). Trophy Chance на неё не действует. Всплывает золотой головой в лаве: подсекай её, пока не появится «The Golden Fish escapes your hook but looks weakened», потом снова, пока не будет «The Golden Fish is weak!», и тогда тяни. После поимки отсчёт начинается заново.',
+    hard: 'не больше одной примерно за 8–12 минут, Trophy Chance не помогает' },
 };
 
 /** Точки, где условия нескольких видов выполняются одновременно. */
@@ -60,7 +64,7 @@ export const SPOTS = {
   any: { title: 'Любая лава', text: 'Blobfish, Lavahorse, Slugfish, Mana Ray, Gusher и Golden Fish ловятся где угодно, параллельно с остальным.' },
 };
 
-/** Откуда берётся Trophy Fish Chance (числа: fandom «Trophy Fish Chance», NEU). */
+/** Откуда берётся Trophy Chance (числа: fandom «Trophy Chance», NEU). */
 export const TFC_SOURCES = {
   rods: { STARTER_LAVA_ROD: 5, MAGMA_ROD: 15, INFERNO_ROD: 20, HELLFIRE_ROD: 25 },
   // Тир-бонус Odger's Blessing за 1/2/3/4 надетые части

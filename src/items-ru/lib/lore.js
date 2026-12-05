@@ -201,7 +201,7 @@ const DAT = {
   'Mining Speed': 'скорости добычи', 'Mining Fortune': 'удаче добычи', 'Farming Fortune': 'фермерской удаче',
   'Foraging Fortune': 'удаче лесорубства', 'Fishing Speed': 'скорости рыбалки', 'Sea Creature Chance': 'шансу морского существа',
   'Pet Luck': 'удаче питомцев', 'Swing Range': 'дальности удара', 'Pristine': 'Pristine', 'Magic Find': 'Magic Find',
-  'Trophy Fish Chance': 'шансу трофейной рыбы', 'Treasure Chance': 'шансу сокровища', 'Gemstone Fortune': 'удаче на самоцветы',
+  'Trophy Fish Chance': 'шансу трофейной рыбы', 'Trophy Chance': 'шансу трофейной рыбы', 'Treasure Chance': 'шансу сокровища', 'Gemstone Fortune': 'удаче на самоцветы',
 };
 // статы как в игре: «Даёт +5❁ Strength»
 const kStat = st => STATS[st] || st;

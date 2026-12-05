@@ -262,16 +262,16 @@ export const EQUIP = {
   },
   trophy: {
     title: 'Equipment для Trophy Fish',
-    note: 'Fisherman-набор — за коллекции рыбы. Каждая часть даёт +1% Trophy Fish Chance; по Fishing Speed он слабее Gillsplash, так что надевай его только для Trophy Fish.',
-    mix: 'Набора с бонусом нет: каждая часть Fisherman даёт свой +1% Trophy Fish Chance, носить можно и часть.',
+    note: 'Fisherman-набор — за коллекции рыбы. Каждая часть даёт +1% Trophy Chance; по Fishing Speed он слабее Gillsplash, так что надевай его только для Trophy Fish.',
+    mix: 'Набора с бонусом нет: каждая часть Fisherman даёт свой +1% Trophy Chance, носить можно и часть.',
     // Fisherman — не ступень выше, а замена на время Trophy Fish: если в слоте уже есть вещь для Fishing, шагом плана не советуем
     keepFrom: 'fishing',
     reforge: { name: 'Snowy', stone: 'TERRY_SNOWGLOBE', why: 'Fishing Speed и Sea Creature Chance' },
     slots: {
-      necklace: [S('PRISMARINE_NECKLACE', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Prismarine Shard VII' })],
-      cloak: [S('CLOWNFISH_CLOAK', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Tropical Fish VII' })],
-      belt: [S('SPONGE_BELT', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Sponge V' })],
-      gloves: [S('CLAY_BRACELET', '+2 Fishing Speed, +1% Trophy Fish Chance', null, { how: 'коллекция Clay V' })],
+      necklace: [S('PRISMARINE_NECKLACE', '+2 Fishing Speed, +1% Trophy Chance', null, { how: 'коллекция Prismarine Shard VII' })],
+      cloak: [S('CLOWNFISH_CLOAK', '+2 Fishing Speed, +1% Trophy Chance', null, { how: 'коллекция Tropical Fish VII' })],
+      belt: [S('SPONGE_BELT', '+2 Fishing Speed, +1% Trophy Chance', null, { how: 'коллекция Sponge V' })],
+      gloves: [S('CLAY_BRACELET', '+2 Fishing Speed, +1% Trophy Chance', null, { how: 'коллекция Clay V' })],
     },
   },
   dragons: {

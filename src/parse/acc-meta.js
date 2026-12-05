@@ -15,7 +15,7 @@ export const ENRICH_ID = 'ACCESSORY_ENRICHMENT';
 const STAT_KEYS = [
   [/^(Strength)$/, 'str'], [/^(Crit Damage)$/, 'cd'], [/^(Crit Chance)$/, 'cc'], [/^(Intelligence)$/, 'int'],
   [/^(Health|Vitality|Health Regen)$/, 'hp'], [/^(Defense|True Defense)$/, 'def'], [/^(Speed)$/, 'speed'],
-  [/^(Magic Find|Pet Luck)$/, 'mf'], [/^(Sea Creature Chance|Fishing Speed|Treasure Chance|Trophy Fish Chance)$/, 'fish'],
+  [/^(Magic Find|Pet Luck)$/, 'mf'], [/^(Sea Creature Chance|Fishing Speed|Treasure Chance|Trophy Fish Chance|Trophy Chance)$/, 'fish'],
   [/^(Farming Fortune|Farming Wisdom)$/, 'farm'], [/^(Mining Speed|Mining Fortune|Pristine)$/, 'mining'],
   [/^(Ferocity|Bonus Attack Speed|Attack Speed)$/, 'atk'],
 ];

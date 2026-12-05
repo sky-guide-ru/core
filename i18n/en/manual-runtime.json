@@ -263,7 +263,7 @@
   "ловушка: {0} (в лаве)": "trap: {0} (in lava)",
   "ловушка: {0}": "trap: {0}",
   "Появляется не раньше {0} минут рыбалки: шанс растёт от {1}% на {2}-й минуте до {3}% на {4}-й (бросок каждую секунду, пока поплавок в лаве).": "Appears after at least {0} minutes of fishing: the chance grows from {1}% at minute {2} to {3}% at minute {4} (rolled every second while the bobber is in lava).",
-  "Trophy Fish Chance на неё не действует.": "Trophy Fish Chance doesn't affect it.",
+  "Trophy Chance на неё не действует.": "Trophy Chance doesn't affect it.",
   "Всплывает золотой головой в лаве: подсекай её, пока не появится «The Golden Fish escapes your hook but looks weakened», потом снова, пока не будет «The Golden Fish is weak!», и тогда тяни.": "It surfaces as a golden head in the lava: hook it until \"The Golden Fish escapes your hook but looks weakened\" appears, then again until \"The Golden Fish is weak!\", and then reel it in.",
   "После поимки отсчёт начинается заново.": "The timer restarts after a catch.",
   "~{0} ч": "~{0} h",

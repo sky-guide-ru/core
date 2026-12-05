@@ -244,7 +244,7 @@ export const TREES = {
    "cost": "(list.at (list.new 0 50000 100000 200000 300000 400000 600000 750000 1000000 1250000 0) level)",
    "stats": {},
    "short": "Ядро горы",
-   "ru": "Центр дерева. Уровни дают: +1 уровень способности кирки, +1 слот Forge, +1 слот заданий, больше базового Powder (Mithril, Gemstone, Glacite), +10% шанс Glacite Mineshaft и всего 4 Token of the Mountain.",
+   "ru": "Центр дерева. Уровни дают: +1 уровень способности кирки, +1 слот заданий, больше базового Powder (Mithril, Gemstone, Glacite), +10% шанс Glacite Mineshaft и всего 4 Token of the Mountain.",
    "ability": false
   },
   "daily_powder": {

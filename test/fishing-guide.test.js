@@ -95,7 +95,7 @@ test('трофеи: гайд — пропавшие виды названы, п�
   assert.equal(plan.rows.at(-1)[1].text, 'Obfuscated 3');
   const all = g.sections.find(s => s.title.startsWith('Все 18 видов'));
   assert.equal(all.rows.length, 18);
-  assert.ok(g.sections.find(s => s.title.startsWith('Твой Trophy Fish Chance')).title.includes('~20'));   // Inferno Rod
+  assert.ok(g.sections.find(s => s.title.startsWith('Твой Trophy Chance')).title.includes('~20'));   // Inferno Rod
 });
 
 test('трофеи: Radiant Fisher и Midas Lure множат броски алмаза и золота (+2% за уровень)', async () => {
