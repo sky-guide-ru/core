@@ -176,7 +176,12 @@ test('Pests, мутации и чипы', () => {
   assert.deepEqual(mv.items.map(t => t.key), ['ASHWREATH', 'LONELILY', 'CINDERSHADE']);
   assert.match(tile(mv, 'ASHWREATH').facts[0][1], /2× Nether Wart/);
   assert.equal(tile(mv, 'LONELILY').facts[0][1], 'рядом нет ни одного растения');
-  assert.deepEqual(tile(mv, 'CINDERSHADE').items, ['ASHWREATH']);
+  const cg = tile(mv, 'CINDERSHADE').grid;
+  assert.equal(cg.cols, 3, 'схема посадки с вики');
+  assert.equal(cg.cells.filter(c => c.role === 'in' && c.id === 'ASHWREATH').length, 4);
+  assert.deepEqual(cg.cells[4], { id: 'CINDERSHADE', name: 'Cindershade', role: 'out' });
+  assert.equal(cg.soil, 'soul_sand');
+  assert.equal(tile(mv, 'ASHWREATH').grid.cells.filter(c => c.name === 'Fire').length, 2);
   const ch = chipsView(ctx, st);
   assert.equal(ch.items.some(t => t.key === 'TUTORIAL_GARDEN_CHIP'), false);
   assert.equal(tile(ch, 'CROPSHOT_GARDEN_CHIP').chip.text, '7/20');

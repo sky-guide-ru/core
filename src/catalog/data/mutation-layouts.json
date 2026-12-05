@@ -1,0 +1,192 @@
+{
+  "All-in Aloe": [
+    ["PlantBoy Advance","PlantBoy Advance","Magic Jellybean"],
+    ["Magic Jellybean","All-in Aloe","Magic Jellybean"],
+    ["Magic Jellybean","Magic Jellybean","Magic Jellybean"]
+  ],
+  "Ashwreath": [
+    ["","Fire",""],
+    ["Nether Wart","Ashwreath","Nether Wart"],
+    ["","Fire",""]
+  ],
+  "Blastberry": [
+    ["Chocoberry","Chocoberry","Chocoberry"],
+    ["Ashwreath","Blastberry","Chocoberry"],
+    ["Ashwreath","Ashwreath","Chocoberry"]
+  ],
+  "Cheesebite": [
+    ["Creambloom","Creambloom","Creambloom"],
+    ["Fermento","Cheesebite","Creambloom"],
+    ["Fermento","Fermento","Fermento"]
+  ],
+  "Chloronite": [
+    ["Coalroot","Coalroot","Coalroot"],
+    ["Thornshade","Chloronite","Coalroot"],
+    ["Thornshade","Coalroot","Coalroot"]
+  ],
+  "Chocoberry": [
+    ["Choconut","Choconut","Choconut"],
+    ["Gloomgourd","Chocoberry","Choconut"],
+    ["Gloomgourd","Choconut","Choconut"]
+  ],
+  "Choconut": [
+    ["","",""],
+    ["Cocoa Beans","Choconut","Cocoa Beans"],
+    ["","",""]
+  ],
+  "Chorus Fruit": [
+    ["Chloronite","Chloronite","Chloronite"],
+    ["Magic Jellybean","Chorus Fruit","Chloronite"],
+    ["Magic Jellybean","Magic Jellybean","Chloronite"]
+  ],
+  "Cindershade": [
+    ["Ashwreath","Ashwreath","Ashwreath"],
+    ["Witherbloom","Cindershade","Ashwreath"],
+    ["Witherbloom","Witherbloom","Witherbloom"]
+  ],
+  "Coalroot": [
+    ["Ashwreath","Ashwreath","Ashwreath"],
+    ["Scourroot","Coalroot","Ashwreath"],
+    ["Scourroot","Scourroot","Ashwreath"]
+  ],
+  "Creambloom": [
+    ["Choconut","Choconut","Choconut"],
+    ["Choconut","Creambloom","Choconut"],
+    ["Choconut","Choconut","Choconut"]
+  ],
+  "Devourer": [
+    ["Puffercloud","Puffercloud","Puffercloud"],
+    ["Zombud","Devourer","Puffercloud"],
+    ["Zombud","Zombud","Zombud"]
+  ],
+  "Do-not-eat-shroom": [
+    ["Veilshroom","Veilshroom","Veilshroom"],
+    ["Scourroot","Do-not-eat-shroom","Veilshroom"],
+    ["Scourroot","Scourroot","Scourroot"]
+  ],
+  "Duskbloom": [
+    ["Moonflower","Moonflower","Shadevine"],
+    ["Dustgrain","Duskbloom","Shadevine"],
+    ["Dustgrain","Sunflower","Sunflower"]
+  ],
+  "Dustgrain": [
+    ["","",""],
+    ["Wheat","Dustgrain","Wheat"],
+    ["","",""]
+  ],
+  "Fleshtrap": [
+    ["Cindershade","Cindershade","Cindershade"],
+    ["Lonelily","Fleshtrap","Cindershade"],
+    ["Lonelily","Lonelily","Lonelily"]
+  ],
+  "Glasscorn": [
+    ["Startlevine","Startlevine","Startlevine","Startlevine"],
+    ["Chloronite","Glasscorn","Glasscorn","Startlevine"],
+    ["Chloronite","Glasscorn","Glasscorn","Startlevine"],
+    ["Chloronite","Chloronite","Chloronite","Chloronite"]
+  ],
+  "Gloomgourd": [
+    ["","",""],
+    ["Pumpkin","Gloomgourd","Melon Slice"],
+    ["","",""]
+  ],
+  "Lonelily": [
+    ["","",""],
+    ["","Lonelily",""],
+    ["","",""]
+  ],
+  "Magic Jellybean": [
+    ["Sugar Cane","Sugar Cane","Sugar Cane"],
+    ["Duskbloom","Magic Jellybean","Sugar Cane"],
+    ["Duskbloom","Duskbloom","Sugar Cane"]
+  ],
+  "Noctilume": [
+    ["Duskbloom","Duskbloom","Duskbloom","Duskbloom"],
+    ["Lonelily","Noctilume","Noctilume","Duskbloom"],
+    ["Lonelily","Noctilume","Noctilume","Duskbloom"],
+    ["Lonelily","Lonelily","Lonelily","Lonelily"]
+  ],
+  "Phantomleaf": [
+    ["Chorus Fruit","Chorus Fruit","Chorus Fruit"],
+    ["Shellfruit","Phantomleaf","Chorus Fruit"],
+    ["Shellfruit","Shellfruit","Shellfruit"]
+  ],
+  "PlantBoy Advance": [
+    ["Snoozling","Snoozling","Snoozling","Thunderling"],
+    ["Thunderling","PlantBoy Advance","PlantBoy Advance","Thunderling"],
+    ["Thunderling","PlantBoy Advance","PlantBoy Advance","Thunderling"],
+    ["Snoozling","Snoozling","Snoozling","Thunderling"]
+  ],
+  "Puffercloud": [
+    ["Snoozling","Snoozling","Do-not-eat-shroom"],
+    ["Do-not-eat-shroom","Puffercloud","Do-not-eat-shroom"],
+    ["Do-not-eat-shroom","Do-not-eat-shroom","Do-not-eat-shroom"]
+  ],
+  "Scourroot": [
+    ["","",""],
+    ["Potato","Scourroot","Carrot"],
+    ["","",""]
+  ],
+  "Shadevine": [
+    ["","",""],
+    ["Cactus","Shadevine","Sugar Cane"],
+    ["","",""]
+  ],
+  "Snoozling": [
+    ["Creambloom","Creambloom","Creambloom","Creambloom","Dustgrain"],
+    ["Thornshade","Snoozling","Snoozling","Snoozling","Dustgrain"],
+    ["Thornshade","Snoozling","Snoozling","Snoozling","Dustgrain"],
+    ["Thornshade","Snoozling","Snoozling","Snoozling","Witherbloom"],
+    ["Duskbloom","Duskbloom","Duskbloom","Witherbloom","Witherbloom"]
+  ],
+  "Soggybud": [
+    ["","Gloomgourd",""],
+    ["Melon Slice","Soggybud","Melon Slice"],
+    ["","Gloomgourd",""]
+  ],
+  "Startlevine": [
+    ["Blastberry","Blastberry","Blastberry"],
+    ["Cheesebite","Startlevine","Blastberry"],
+    ["Cheesebite","Cheesebite","Cheesebite"]
+  ],
+  "Stoplight Petal": [
+    ["Noctilume","Noctilume","Snoozling"],
+    ["Snoozling","Stoplight Petal","Snoozling"],
+    ["Snoozling","Noctilume","Noctilume"]
+  ],
+  "Thornshade": [
+    ["Wild Rose","Wild Rose","Wild Rose"],
+    ["Veilshroom","Thornshade","Wild Rose"],
+    ["Veilshroom","Veilshroom","Veilshroom"]
+  ],
+  "Thunderling": [
+    ["Noctilume","Noctilume","Noctilume"],
+    ["Soggybud","Thunderling","Soggybud"],
+    ["Soggybud","Soggybud","Soggybud"]
+  ],
+  "Timestalk": [
+    ["Stoplight Petal","Stoplight Petal","Stoplight Petal"],
+    ["Shellfruit","Timestalk","Stoplight Petal"],
+    ["Shellfruit","Chorus Fruit","Chorus Fruit"]
+  ],
+  "Turtlellini": [
+    ["Soggybud","Soggybud","Soggybud"],
+    ["Choconut","Turtlellini","Soggybud"],
+    ["Choconut","Choconut","Choconut"]
+  ],
+  "Veilshroom": [
+    ["","",""],
+    ["Red Mushroom","Veilshroom","Brown Mushroom"],
+    ["","",""]
+  ],
+  "Witherbloom": [
+    ["","Dead Plant",""],
+    ["Dead Plant","Witherbloom","Dead Plant"],
+    ["","Dead Plant",""]
+  ],
+  "Zombud": [
+    ["Dead Plant","Dead Plant","Dead Plant"],
+    ["Fleshtrap","Zombud","Dead Plant"],
+    ["Fleshtrap","Cindershade","Cindershade"]
+  ]
+}

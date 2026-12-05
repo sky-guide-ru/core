@@ -25,5 +25,6 @@
  "Чипы и где их взять — из справочника. Нажми на чип — откроется его карточка.": "Chips and where to get them come from the item database. Click a chip to open its card.",
  "Garden Chips дают постоянные бонусы к Farming и качаются за Sowdust.": "Garden Chips give permanent Farming bonuses and are leveled with Sowdust.",
  "Уровни Garden, участки, Crop Upgrades, Visitors, Composter, Pests, Greenhouse с мутациями и Garden Chips": "Garden levels, plots, Crop Upgrades, Visitors, Composter, Pests, Greenhouse with mutations and Garden Chips",
- "Visitors ждут: {0}": "Visitors waiting: {0}"
+ "Visitors ждут: {0}": "Visitors waiting: {0}",
+ "Схема в плитке: в золотой клетке вырастет мутация, вокруг — что посадить. Соседей можно менять местами. Нажми на значок — откроется карточка.": "The diagram on each tile: the mutation grows in the gold cell, plant the rest around it. Neighbours can swap places. Click an icon to open its card."
 }

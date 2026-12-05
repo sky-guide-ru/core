@@ -6,8 +6,10 @@
 
 - RU: гайд Farming по шаблону v1 (`guides/farming-view.js`): Farming Fortune по источникам с личным слоем (`farmState` — общий разбор профиля для Farming и Garden), культуры с цепочкой инструмента, броня фермера из справочника (`farmArmorSets`), что открывают уровни (`unlockItems`), Jacob и Anita, доход с часа по культурам (`cropMoneyRows`, в режимах без рынка — продажа NPC).
 - RU: новый гайд Garden (`guides/garden.js`, `guides/garden-view.js`): уровни, участки, Crop Upgrades, Visitors, Composter, Pests и пылесосы, Greenhouse, мутации и Garden Chips из справочника. Шаги советчика `garden-*` ведут в него.
+- RU: схемы посадки мутаций (`catalog/data/mutation-layouts.json`, с вики `Mutations/Layout/*`; `mutationGrid` → поле плитки `grid`). В справочнике «Melon» в соседях мутаций — культура Melon Slice, а не Builder's Melon.
 - EN: Farming guide on template v1: Farming Fortune by source with the player's numbers, crops with tool chains, farmer armor sets from the catalog, level unlocks, Jacob and Anita, hourly income per crop (NPC selling in no-market modes).
 - EN: new Garden guide: levels, plots, Crop Upgrades, Visitors, Composter, Pests and vacuums, Greenhouse, mutations and Garden Chips from the catalog. Advisor steps `garden-*` now link to it.
+- EN: mutation planting diagrams from the wiki layouts (tile field `grid`); mutation neighbour "Melon" now resolves to the Melon Slice crop.
 
 ## 0.4.17
 

@@ -314,7 +314,9 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const text = cond[1].replace(/<ref[^>]*>.*?<\/ref>/g, '');
     const inputs = [];
     for (const m of text.matchAll(/\{\{Item\|([^|}]+)(?:\|amount=(\d+))?\}\}|(\d+)x \[\[([^\]|]+)/g)) {
-      const id = item((m[1] || m[4]).trim(), true);
+      // «Melon» на странице мутаций — культура (Melon Slice), а не блок Builder's Melon
+      const nm2 = (m[1] || m[4]).trim();
+      const id = item(nm2 === 'Melon' ? 'Melon Slice' : nm2, true);
       if (id) inputs.push({ id, count: +(m[2] || m[3]) || 1 });
     }
     const surface = /Growth Surface:'''\s*\{\{Item\|([^|}]+)/.exec(row);

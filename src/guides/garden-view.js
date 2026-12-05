@@ -2,6 +2,7 @@
 // Pests и пылесосы, Greenhouse и мутации, Garden Chips. Вещи по уровням Garden, мутации с рецептами и чипы —
 // из справочника (catalog); уровень, участки, Copper, Composter, Visitors и чипы игрока — из профиля;
 // цены участков и улучшений — константы NEU; правила механики сверены с вики 04.12.2026.
+import fs from 'node:fs';
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, noMarket } from './catalog-kit.js';
@@ -248,6 +249,21 @@ export const greenhouseView = (ctx, st) => ({
 });
 
 /** Мутации справочника: редкость, из чего вырастает, почва, цена. Простые сначала. */
+// Схемы посадки мутаций (вики, Mutations/Layout/*, сверено 05.12.2026): сетка клеток, '' — пустая клетка,
+// название мутации — куда она вырастет, остальное — что посадить рядом. Соседей можно менять местами.
+const LAYOUTS = JSON.parse(fs.readFileSync(new URL('../catalog/data/mutation-layouts.json', import.meta.url), 'utf8'));
+const SOIL = { 'Soul Sand': ['soul_sand', 'SOUL_SAND'], Farmland: ['farmland', 'DIRT'], Mycelium: ['mycelium', 'MYCEL'], Sand: ['sand', 'SAND'], 'End Stone': ['end_stone', 'ENDER_STONE'] };
+/** Схема посадки одной мутации: клетки с id предметов, роль out (вырастет здесь) или in (посадить), почва под мутацией */
+export function mutationGrid(cat, name, surface) {
+  const g = LAYOUTS[name];
+  if (!g) return null;
+  const [soil, soilIcon] = SOIL[surface] || [];
+  return {
+    cols: g[0].length, ...(soil ? { soil, soilIcon, soilName: surface } : {}),
+    cells: g.flat().map(c => (!c ? {} : c === 'Fire' ? { id: 'FLINT_AND_STEEL', name: 'Fire', role: 'in' } : { id: idByName(cat, c) || undefined, name: c, role: c === name ? 'out' : 'in' })),
+  };
+}
+
 export function mutationsView(ctx) {
   const cat = ctx.catalog;
   if (!cat?.sources) return null;
@@ -258,6 +274,7 @@ export function mutationsView(ctx) {
     const c = card(cat, s.output);
     const price = priceOf(ctx, s.output) || n(c.npcSell);
     const fromMut = (s.inputs || []).filter(i => outs.has(i.id));
+    const grid = mutationGrid(cat, String(c.name || '').replace(/§./g, ''), s.surface);
     return {
       rank: RANK.indexOf(c.rarity), deep: fromMut.length,
       tile: {
@@ -267,7 +284,7 @@ export function mutationsView(ctx) {
           [tx`Почва`, s.surface || '—'],
           ...(price ? [[tx`Цена`, tx`~${fmtCoins(Math.round(price))}`]] : []),
         ],
-        ...(fromMut.length ? { items: fromMut.map(i => i.id) } : {}),
+        ...(grid ? { grid } : fromMut.length ? { items: fromMut.map(i => i.id) } : {}),
       },
     };
   }).sort((a, b) => a.rank - b.rank || a.deep - b.deep || a.tile.name.localeCompare(b.tile.name));
