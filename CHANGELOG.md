@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.28
+
+- RU: гайды `minions` и `bestiary` пересобраны на справочнике. Minions: блоки `guides/minions-view.js` (слоты в цифрах, лестница слотов, самые дешёвые новые крафты, все типы по скиллам с коллекцией рецепта, продавцы Tier XII, улучшения, топливо и отгрузка с текстом игры, прочие ускорения, доход своих тиров), расчёт общий со страницей «Миньоны» (`analyzeMinions`). `SLOT_STEPS` продлена до 700 крафтов (27 слотов без Community Shop, по вики на 05.12.2026). Bestiary: блоки `guides/bestiary-view.js` (редкий дроп семейства с бонусом Magic Find, все семейства по разделам с местом, уровнем моба и Combat XP из справочника).
+- EN: `minions` and `bestiary` guides rebuilt on the catalog: slot ladder up to 700 crafts, all minion types by skill, Tier XII sellers, upgrades and fuel, other speed boosts; Bestiary rare drops with the family Magic Find bonus and all families by section.
+
 ## 0.4.27
 
 - RU: гайды `dragons` и `diana` пересобраны на справочнике и свежей вики. Dragons: блоки `guides/dragons-view.js` (атаки и кристаллы, шанс Superior, дроп с личным шансом, что падает всегда, источники Summoning Eye, удача, Special Zealot, броня драконов карточками, путь по этапам, куда идёт дроп, Draconic Altar), в `dragons-data.js` новые `EXTRA_LOOT`, `PEARLS`, `ATTACKS`, `CRYSTALS`, `ALTAR`, `RECOMB_SUPERIOR`, в расчёт дропа добавлена Dragon Essence. Diana: блоки `guides/diana-view.js` (мобы и шансы по ступеням из справочника, доля моба среди нор, лопаты, цепочки снаряжения, предметы питомцев, Tracking, заработок со 100 нор по редкости Griffin), новые шаги про Mythic Griffin и доход.

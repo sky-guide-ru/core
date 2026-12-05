@@ -130,7 +130,11 @@ test('миньоны: слоты с Community Shop, пропуски тиров,
 test('гайд «Миньоны» считает кооп и Community Shop', () => {
   const ctx = { items: ITEMS, price, name, adv: { data: {}, opts: { constants: CONSTANTS } }, owned: new Map(), has: () => false };
   const g = minionsGuide.build({ minions: ['WHEAT_1'], coop: { members: [{}, {}], minions: ['WHEAT_1', 'SNOW_1', 'SNOW_2', 'WHEAT_2', 'WHEAT_3'] }, extras: { communityUpgrades: { minion_slots: 3 } } }, { ...ctx, constants: CONSTANTS });
-  const text = g.sections.find(s => s.title === 'Как работают слоты').text.join(' ');
-  assert.match(text, /В коопе 5 из/);
-  assert.match(text, /ещё 3 из Community Shop, всего 9/);
+  const text = g.sections.find(s => s.title === 'Как работают миньоны и слоты').text.join(' ');
+  assert.match(text, /крафты всего кооператива/);
+  const tiles = g.sections.find(s => s.news === 'minions-stats').view.tiles;
+  assert.match(tiles.find(t => t.key === 'unique').text, /^5 из/);
+  assert.equal(tiles.find(t => t.key === 'community').text, '3 из 5');
+  assert.equal(g.level.value, 9); // 6 за крафты и 3 у Elizabeth
+  assert.equal(g.level.max, 32);
 });

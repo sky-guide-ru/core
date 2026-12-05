@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-minions', date: '2026-12-05', kind: 'better', title: 'Гайды «Миньоны» и Bestiary пересобраны',
+    items: [
+      '[Миньоны](guides/minions#types): все типы по скиллам с коллекцией рецепта и своим тиром, продавцы Tier XII.',
+      'Лестница слотов продлена до 700 крафтов: всего до 32 слотов вместе с Elizabeth.',
+      'Улучшения, топливо и всё, что ускоряет миньонов: эффект, цена и отметка «есть».',
+      '[Bestiary](guides/bestiary#rare): редкий дроп с бонусом Magic Find и все семейства по разделам.',
+    ],
+  },
+  {
     id: '2026-12-05-dragons', date: '2026-12-05', kind: 'better', title: 'Гайды Dragons и Diana пересобраны',
     items: [
       '[Dragons](guides/dragons#fight): атаки дракона, 6 кристаллов, шанс Superior по глазам с Recombobulator 3000.',

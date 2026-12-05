@@ -1,138 +1,108 @@
-// Гайд по миньонам: слоты за уникальные крафты, самые дешёвые следующие крафты по ценам Bazaar, улучшения и топливо.
+// Гайд по миньонам по «Шаблону гайда v1»: слоты за уникальные крафты, самые дешёвые следующие крафты, все типы
+// по скиллам с коллекцией рецепта, Tier XII, улучшения и топливо из справочника, прочие ускорения, доход своих тиров.
+// Расчёт — minions/index.js (общий со страницей «Миньоны»), блоки — minions-view.js.
 import { neu } from '../neu.js';
-import { extractRecipes, marketId } from '../market/util.js';
-import { fmt, short, plural, hasItem, constants, cell, topNext, lc } from './gathering-util.js';
-
-// Лестница слотов общая со страницей «Миньоны» (server/minions)
-import { SLOT_STEPS, minionSlots } from '../minions/index.js';
+import { short, plural, constants, topNext } from './gathering-util.js';
+import { SLOT_STEPS, COMMUNITY_SLOTS_MAX, minionSlots, analyzeMinions, roman } from '../minions/index.js';
+import { card, noMarket } from './catalog-kit.js';
+import { linesView } from './dungeon-view.js';
+import {
+  minionIndex, collTier, minionStatsView, ladderView, cheapestView, typesView, tierTwelveView, modifiersView, speedView, profitView, TIER_SBXP,
+} from './minions-view.js';
 import { tx } from '../../i18n/msg.js';
 export { SLOT_STEPS, minionSlots };
 
-// Имя типа: WHEAT → Wheat, CAVESPIDER → Cave Spider
-const TYPE_NAME = { CAVESPIDER: 'Cave Spider', ENDER_STONE: 'End Stone', MAGMA_CUBE: 'Magma Cube', LILY_PAD: 'Lily Pad', DARK_OAK: 'Dark Oak', SNOW: 'Snow', REDSTONE: 'Redstone', NETHERWARTS: 'Nether Wart', SAND: 'Sand', RED_SAND: 'Red Sand', MYCELIUM: 'Mycelium' };
-const typeName = t => TYPE_NAME[t] || t.toLowerCase().split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-
-/** Стоимость крафта уровня по рецепту NEU (без самого миньона прошлого уровня). null — нет рецепта или цен. */
-function craftCost(ctx, items, type, tier) {
-  const it = items?.get?.(`${type}_GENERATOR_${tier}`);
-  if (!it) return null;
-  const r = extractRecipes(it).find(x => x.type === 'craft');
-  if (!r) return null;
-  let sum = 0, unknown = false;
-  const parts = [];
-  for (const [id, n] of Object.entries(r.inputs)) {
-    if (/_GENERATOR_\d+$/.test(id)) continue;
-    const p = ctx.price(marketId(id, items));
-    if (!p) unknown = true;
-    sum += p * n;
-    parts.push(tx`${n}× ${ctx.name(id)}`);
-  }
-  return { coins: unknown ? null : sum, parts };
-}
-
-const UPGRADES = [
-  ['SUPER_COMPACTOR_3000', 'Сжимает дроп в Enchanted-формы: место в миньоне не кончается'],
-  ['DIAMOND_SPREADING', 'Дополнительные алмазы с каждого действия'],
-  ['FLYCATCHER_UPGRADE', '+20% скорости работы'],
-  ['MINION_EXPANDER', '+5% скорости и +1 блок радиуса'],
-  ['ENCHANTED_HOPPER', 'Продаёт дроп NPC сам, без захода на остров (90% цены)'],
-  ['CORRUPT_SOIL', 'Для миньонов мобов: дополнительный дроп'],
-];
-const FUELS = [
-  ['ENCHANTED_LAVA_BUCKET', '+25%, навсегда'],
-  ['MAGMA_BUCKET', '+30%, навсегда'],
-  ['PLASMA_BUCKET', '+35%, навсегда'],
-  ['EVERBURNING_FLAME', '+35% и бонус миньонам мобов, навсегда'],
-];
+const tileRows = v => (v?.items || []).map(t => [t.name, t.value || t.text || '']);
 
 export default {
   id: 'minions', title: 'Миньоны', icon: 'WHEAT_GENERATOR_12', group: 'other',
   build(m, ctx) {
-    const items = ctx.items || neu.items;
-    const maxTier = constants(ctx).misc?.minions || ctx.adv?.data?.minionMaxTier || {};
-    const crafted = new Map(); // тип → Set уровней
-    for (const s of m.coop?.minions || m.minions || []) {
-      const r = /^(.+)_(\d+)$/.exec(s);
-      if (!r) continue;
-      if (!crafted.has(r[1])) crafted.set(r[1], new Set());
-      crafted.get(r[1]).add(Number(r[2]));
-    }
-    const unique = [...crafted.values()].reduce((n, set) => n + set.size, 0);
-    const sl = minionSlots(unique);
-    const community = Math.min(5, Number(m.extras?.communityUpgrades?.minion_slots || 0));
-    const types = Object.entries(maxTier).map(([gen, max]) => ({ type: gen.replace(/_GENERATOR$/, ''), max: Number(max) }));
-    const totalPossible = types.reduce((s, t) => s + t.max, 0);
+    const cat = ctx.catalog;
+    const guest = !!m.guest;
+    const market = !noMarket(ctx);
+    const a = analyzeMinions(m, {
+      items: ctx.items || neu.items, constants: constants(ctx), price: ctx.price, name: ctx.name,
+      npcSell: id => Number(card(cat, id)?.npcSell || 0),
+    });
+    const list = minionIndex(cat);
+    const price = id => { try { return market ? ctx.price(id) || 0 : 0; } catch { return 0; } };
+    const maxSlots = SLOT_STEPS[SLOT_STEPS.length - 1][1] + COMMUNITY_SLOTS_MAX;
 
-    // Кандидаты: следующий уровень над самым высоким скрафченным (или первый уровень нового типа)
-    const cands = [];
-    for (const t of types) {
-      const set = crafted.get(t.type) || new Set();
-      const top = set.size ? Math.max(...set) : 0;
-      if (top >= t.max) continue;
-      const tier = top + 1;
-      const cost = craftCost(ctx, items, t.type, tier);
-      cands.push({ ...t, tier, top, cost: cost?.coins ?? null, parts: cost?.parts || [], isNew: top === 0 });
-    }
-    const priced = cands.filter(c => c.cost != null).sort((a, b) => a.cost - b.cost);
-    const toNext = sl.left > 0 ? priced.slice(0, sl.left) : [];
-    const toNextCost = toNext.reduce((s, c) => s + c.cost, 0);
-
+    // ── Что делать: слоты, слоты у Elizabeth, ближайшие закрытые рецепты, топливо
     const next = [];
-    if (sl.nextAt != null) {
+    if (a.nextAt != null) {
+      const cheap = a.toNext.slice(0, 6).map(c => tx`${c.name} ${roman(c.tier)} (~${short(c.cost)})`).join(', ');
       next.push({
-        title: tx`${sl.left} ${plural(sl.left, 'новый крафт', 'новых крафта', 'новых крафтов')} до ${sl.slots + 1}-го слота миньона`, priority: sl.left <= 5 ? 74 : 56,
-        why: tx`Уникальных крафтов: ${unique}, следующий слот на ${sl.nextAt}. ${toNext.length === sl.left ? tx`Дешевле всего добрать: ${toNext.slice(0, 6).map(c => tx`${typeName(c.type)} ${ROMAN[c.tier]} (~${short(c.cost)})`).join(', ')}${toNext.length > 6 ? ' и др.' : ''} — всего ~${short(toNextCost)} монет.` : 'Посмотри таблицу ниже: там самые дешёвые следующие уровни.'}`,
+        title: tx`${a.left} ${plural(a.left, 'новый крафт', 'новых крафта', 'новых крафтов')} до ${a.totalSlots + 1}-го слота миньона`, priority: a.left <= 5 ? 74 : 56,
+        why: a.toNextCost != null
+          ? tx`Уникальных крафтов: ${a.unique}, следующий слот на ${a.nextAt}. Дешевле всего добрать: ${cheap}${a.toNext.length > 6 ? ' и др.' : ''} — всего ~${short(a.toNextCost)}${a.npcOnly ? ' по ценам NPC' : ''}.`
+          : tx`Уникальных крафтов: ${a.unique}, следующий слот на ${a.nextAt}. Самые дешёвые следующие тиры — в блоке ниже.`,
       });
     }
-    const missingUp = UPGRADES.filter(([id]) => !hasItem(ctx, id)).slice(0, 3);
-    if (missingUp.length) next.push({ title: 'Улучшения для миньонов', priority: 40, why: missingUp.map(([id, why]) => tx`${ctx.name(id)}: ${lc(why)}`).join('; ') + '. Если они уже стоят в миньонах на острове, API их не видит — тогда пропусти этот шаг.' });
-    next.push({ title: 'Топливо навсегда вместо угля', priority: 30, why: 'Enchanted Lava Bucket → Magma Bucket → Plasma Bucket → Everburning Flame: один раз положил, и миньон работает быстрее без расхода.' });
+    if (!guest && a.community < a.communityMax) {
+      next.push({
+        title: tx`Слот миньона у Elizabeth: ${a.community} из ${a.communityMax}`, priority: 44,
+        why: 'Community Shop, раздел Account & Profile Upgrades: слот покупается за монеты, общий на кооп и не зависит от крафтов.',
+      });
+    }
+    if (!guest) {
+      // Закрытые рецепты, до которых ближе всего по коллекции
+      const near = list.filter(t => t.coll && !(a.types.find(x => x.type === t.type)?.top)).map(t => ({ t, have: collTier(m, t.coll.item) }))
+        .filter(x => x.have && x.have.tier < x.t.coll.tier && x.t.coll.amount > 0)
+        .map(x => ({ ...x, left: Math.max(0, x.t.coll.amount - x.have.amount) })).sort((x, y) => x.left - y.left).slice(0, 3);
+      if (near.length) {
+        next.push({
+          title: tx`Открыть рецепт: ${near[0].t.name}`, priority: 38,
+          why: tx`Новый тип миньона даёт сразу несколько дешёвых уникальных крафтов. Ближе всего: ${near.map(x => tx`${x.t.name} (${x.t.reqText}, осталось ${short(x.left)})`).join(', ')}.`,
+        });
+      }
+    }
+    next.push({ title: 'Топливо навсегда вместо угля', priority: 30, why: 'Enchanted Lava Bucket, Magma Bucket или Plasma Bucket кладутся один раз и ускоряют миньона на 25–35% без расхода.' });
 
-    const sections = [];
-    sections.push({
-      kind: 'text', title: 'Как работают слоты',
-      text: [
-        tx`Слоты дают уникальные крафты: каждый новый уровень каждого миньона считается один раз. ${m.coop?.members?.length > 1 ? 'В коопе' : 'У тебя'} ${unique} из ${totalPossible || '?'} возможных, это ${sl.slots} ${plural(sl.slots, 'слот', 'слота', 'слотов')}${community ? tx` и ещё ${community} из Community Shop, всего ${sl.slots + community}` : ' (Community Shop даёт ещё до +5)'}.`,
-        m.coop?.members?.length > 1 ? 'В коопе уникальные крафты всех участников складываются: здесь посчитаны крафты всего кооператива.' : 'В коопе уникальные крафты всех участников складываются.',
-        'Все типы, тиры, замки коллекций и доходность — на странице «Миньоны» (в меню слева).',
-        'Самый дешёвый способ добрать слоты — скрафтить низкие уровни тех миньонов, которых ещё нет, и сразу продать или разобрать их.',
-      ],
-    });
-    sections.push({
-      kind: 'table', title: 'Лестница слотов',
-      columns: ['Уникальных крафтов', 'Слотов'],
-      rows: (() => {
-        const i = Math.max(0, SLOT_STEPS.findIndex(([, s]) => s === sl.slots));
-        return SLOT_STEPS.slice(Math.max(0, i - 1), i + 6).map(([need, s]) => [cell(fmt(need), { tone: unique >= need ? 'good' : 'muted' }), cell(s, { tone: s === sl.slots ? 'good' : undefined })]);
-      })(),
-    });
-    sections.push({
-      kind: 'table', title: 'Самые дешёвые следующие крафты',
-      note: priced.length ? 'Цена ингредиентов по Bazaar/аукциону прямо сейчас, без миньона прошлого уровня (он входит в рецепт).' : 'Цены или рецепты ещё не загрузились: список появится после загрузки NEU и Bazaar.',
-      columns: ['Миньон', 'Сейчас', 'Следующий', 'Ингредиенты', 'Цена'],
-      rows: (priced.length ? priced : cands).slice(0, 25).map(c => [
-        cell(typeName(c.type), { item: tx`${c.type}_GENERATOR_${Math.max(1, c.top)}` }),
-        c.top ? `${ROMAN[c.top]}/${ROMAN[c.max]}` : cell('нет', { tone: 'warn' }),
-        ROMAN[c.tier],
-        c.parts.join(', ') || '—',
-        c.cost != null ? short(c.cost) : '—',
-      ]),
-    });
-    sections.push({
-      kind: 'table', title: 'Улучшения и топливо',
-      columns: ['Предмет', 'Что даёт', 'Как получить'],
-      rows: [...UPGRADES, ...FUELS].map(([id, why]) => {
-        let how = '';
-        try { how = ctx.price(id) ? tx`~${short(ctx.price(id))} на рынке` : ''; } catch { how = ''; }
-        return [cell(ctx.name(id), { item: id }), why, how || 'крафт, см. карточку предмета'];
-      }),
-    });
+    // ── Блоки
+    const V = {
+      stats: minionStatsView(ctx, a),
+      ladder: ladderView(a),
+      cheapest: cheapestView(ctx, a),
+      types: typesView(ctx, list, a, { guest }),
+      twelve: tierTwelveView(ctx, list, a),
+      mods: modifiersView(ctx, { price, guest }),
+      speed: speedView(ctx, { guest }),
+      profit: profitView(ctx, a),
+    };
+    const coop = m.coop?.members?.length > 1;
+    const howText = [
+      tx`Слот даёт набор уникальных крафтов: каждый тир каждого миньона считается один раз. Всего слотов до ${maxSlots}: 5 на старте, ${SLOT_STEPS.length - 1} за крафты и ${COMMUNITY_SLOTS_MAX} у Elizabeth.`,
+      coop ? 'В коопе уникальные крафты всех участников складываются: здесь посчитаны крафты всего кооператива.' : 'В коопе уникальные крафты всех участников складываются, слоты общие.',
+      tx`Первый крафт тира даёт SkyBlock XP: 1 за тиры I–VI, затем ${TIER_SBXP.slice(7).join(', ')} за VII–XII.`,
+      'Самый дешёвый способ добрать слоты — низкие тиры тех миньонов, которых ещё нет. Скрафченный миньон можно сразу улучшать дальше: тиры ниже уже засчитаны.',
+      'Миньон работает всегда, даже когда остров не загружен. В нём 1 слот топлива, 1 слот отгрузки и 2 слота улучшений. Время действия = базовое / (1 + сумма всех ускорений).',
+      'Опыт скилла приходит, когда забираешь дроп из миньона, и растёт от Wisdom.',
+    ];
+    const sections = [
+      { kind: 'table', news: 'minions-stats', title: 'Миньоны в цифрах', columns: ['Что', 'Сколько'], rows: V.stats.tiles.map(t => [t.label, t.text]), view: V.stats },
+      { kind: 'text', news: 'how', title: 'Как работают миньоны и слоты', text: howText, view: linesView(howText, ['Слоты', 'Кооп', 'SkyBlock XP', 'Как добирать', 'Что в миньоне', 'Опыт']) },
+      { kind: 'table', news: 'ladder', title: 'Лестница слотов', columns: ['Слотов', 'Уникальных крафтов'], rows: tileRows(V.ladder), view: { ...V.ladder, note: 'Слоты за крафты, без пяти слотов Elizabeth. Сверено с вики 05.12.2026: последний слот на 700 крафтах.' } },
+      ...(V.cheapest ? [{ kind: 'table', news: 'cheapest', title: 'Самые дешёвые новые крафты', columns: ['Миньон', 'Цена'], rows: tileRows(V.cheapest),
+        view: { ...V.cheapest, note: a.npcOnly ? 'Цена материалов по продаже NPC, без миньона прошлого тира. Подсвечены крафты, которых хватит до следующего слота.' : 'Цена материалов прямо сейчас, без миньона прошлого тира. Подсвечены крафты, которых хватит до следующего слота.' } }] : []),
+      ...(V.types ? [{ kind: 'table', news: 'types', title: 'Все миньоны по скиллам', columns: ['Миньон', 'Тир'], rows: tileRows(V.types),
+        view: { ...V.types, note: guest ? 'Типы, тиры и коллекция рецепта из справочника.' : 'Типы, тиры и коллекция рецепта из справочника. «Рецепт закрыт» — коллекция ещё не дошла до нужного тира.' },
+        link: { href: '#/minions', text: 'Страница «Миньоны»: все тиры и доходность' } }] : []),
+      ...(V.twelve ? [{ kind: 'table', news: 'tier12', title: 'Tier XII: у кого купить', columns: ['NPC', 'Миньоны'], rows: V.twelve.items.map(t => [t.name, t.facts[0][1]]),
+        view: { ...V.twelve, note: 'Tier XII не крафтится из материалов, но считается уникальным крафтом. Продавцы и цены из справочника.' } }] : []),
+      ...(V.mods ? [{ kind: 'table', news: 'mods', title: 'Улучшения, топливо и отгрузка', columns: ['Предмет', 'Что даёт'], rows: V.mods.items.map(t => [t.name, t.text]),
+        view: { ...V.mods, note: market ? 'Список и эффект из справочника, эффект текстом игры. Цена прямо сейчас. Топливо Inferno Minion здесь не показано: оно работает только в нём.' : 'Список и эффект из справочника, эффект текстом игры. Топливо Inferno Minion здесь не показано: оно работает только в нём.' } }] : []),
+      { kind: 'table', news: 'speed', title: 'Что ещё ускоряет миньонов', columns: ['Что', 'Сколько'], rows: tileRows(V.speed),
+        view: { ...V.speed, note: 'По вики, сверено 05.12.2026. Все ускорения складываются между собой, с топливом и улучшениями.' } },
+      ...(V.profit ? [{ kind: 'table', news: 'profit', title: 'Доход твоих миньонов', columns: ['Миньон', 'В сутки'], rows: tileRows(V.profit),
+        view: { ...V.profit, note: a.npcOnly ? 'С одного миньона на твоём тире по ценам NPC, без топлива и улучшений. Миньоны с редким дропом не считаются.' : 'С одного миньона на твоём тире по текущим ценам, без топлива и улучшений. Миньоны с редким дропом не считаются.' },
+        link: { href: '#/minions', text: 'Страница «Миньоны»: доходность всех типов' } }] : []),
+    ];
 
     return {
-      summary: tx`${sl.slots} ${plural(sl.slots, 'слот', 'слота', 'слотов')} · ${unique} уникальных крафтов${sl.nextAt ? tx` · до следующего слота ${sl.left}` : ''}`,
-      status: sl.nextAt == null ? 'done' : 'progress',
-      level: { label: 'Слоты миньонов', value: sl.slots, max: 26 },
+      summary: tx`${a.totalSlots} ${plural(a.totalSlots, 'слот', 'слота', 'слотов')} · ${a.unique} уникальных крафтов${a.nextAt ? tx` · до следующего слота ${a.left}` : ''}`,
+      status: a.nextAt == null ? 'done' : 'progress',
+      level: { label: 'Слоты миньонов', value: a.totalSlots, max: maxSlots },
       next: topNext(next),
       sections,
     };

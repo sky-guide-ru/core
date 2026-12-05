@@ -128,7 +128,8 @@ test('гайд по миньонам: слоты, самые дешёвые сл
   ]);
   const g = minions.build(m, ctxOf(m, { items }));
   assert.match(g.summary, /3 уникальных/);
-  const t = g.sections.find(s => s.title === 'Самые дешёвые следующие крафты');
-  assert.equal(t.rows[0][0].text, 'Carrot'); // 4 × 500 дешевле, чем 8 × 1000
-  assert.equal(t.rows[1][0].text, 'Wheat');
+  const t = g.sections.find(s => s.title === 'Самые дешёвые новые крафты');
+  assert.equal(t.view.items[0].name, 'Carrot II'); // 4 × 500 дешевле, чем 8 × 1000
+  assert.equal(t.view.items[1].name, 'Wheat III');
+  assert.equal(t.view.items[0].open, 'CARROT_GENERATOR_2');
 });

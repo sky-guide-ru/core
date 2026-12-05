@@ -1,10 +1,13 @@
 // Гайд Bestiary: вехи и что они дают, уровни семейств, какие мобы быстрее всего добить до следующей вехи и где их искать.
-// Расчёт — calc/bestiary.js (семейства и пороги NEU, убийства из API), данные вики — bestiary-data.js (сверено 28.11.2026).
+// Расчёт — calc/bestiary.js (семейства и пороги NEU, убийства из API), данные вики — bestiary-data.js (сверено 28.11.2026,
+// 05.12.2026 страница вики без новых правок). Блоки на справочнике — bestiary-view.js.
 import { bestiarySummary, tierBonus, spotOf, placeOf, killCost } from '../calc/bestiary.js';
 import { PER_TIER, TIERS_PER_MILESTONE, milestoneCombatXp } from './bestiary-data.js';
 import { fmt, short, plural } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 import { equipSection, equipNextStep } from './equipment.js';
+import { bestiaryIndex, familiesView, rareDropsView } from './bestiary-view.js';
+import { noMarket } from './catalog-kit.js';
 
 /** «+12 Magic Find, +12 Strength» / «+2 Farming Fortune» / «+3 Hunting Fortune, +30% Hunting XP» */
 export function bonusText(b) {
@@ -121,6 +124,27 @@ function build(m, ctx) {
       { text: tx`${r.maxed} / ${r.families}`, tone: r.maxed === r.families ? 'good' : undefined },
       { text: tx`${fmt(r.tiers)} / ${fmt(r.max)}`, tone: r.tiers === 0 ? 'muted' : undefined }]),
   });
+
+  // ── Блоки на справочнике: редкий дроп с бонусом Magic Find и все семейства по разделам
+  const ix = bestiaryIndex(ctx.catalog);
+  const guest = !!m.guest;
+  const price = id => { try { return noMarket(ctx) ? 0 : ctx.price(id) || 0; } catch { return 0; } };
+  const rare = rareDropsView(ctx, s, ix, { guest, price });
+  if (rare) {
+    sections.push({
+      kind: 'table', news: 'rare', title: 'Где бонус Bestiary даёт редкий дроп', columns: ['Дроп', 'Шанс'],
+      rows: rare.items.map(t => [t.name, t.facts[0][1]]),
+      view: { ...rare, note: 'Дроп и базовый шанс из справочника. Посчитан только бонус Bestiary: остальной Magic Find множит шанс сверху. Уровень семейства даёт +3 Magic Find против него.' },
+    });
+  }
+  const fam = familiesView(ctx, s, ix, { guest, bonusText });
+  if (fam) {
+    sections.push({
+      kind: 'table', news: 'families', title: 'Все семейства по разделам', columns: ['Моб', 'Уровень'],
+      rows: fam.items.map(t => [t.name, t.value]),
+      view: { ...fam, note: 'Пороги и разделы из игры, место, уровень моба и Combat XP из справочника. Внутри раздела сначала мобы, которых ты бьёшь чаще.' },
+    });
+  }
 
   // ── Equipment для боя в открытом мире (по ролям)
   const eq = equipSection(ctx, 'combat');
