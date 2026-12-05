@@ -62,11 +62,13 @@ export function catalogChance(cat) {
   return out.sort((a, b) => a.kind.localeCompare(b.kind) || a.value - b.value);
 }
 
-export function trophyChance(m, ctx) {
+export function trophyChance(m, ctx, rodId = null) {
   const parts = [];
   const unknown = [];
   const rods = Object.entries(TFC_SOURCES.rods).filter(([id]) => ctx.has(id) && id !== 'STARTER_LAVA_ROD');
-  const rod = rods.sort((a, b) => b[1] - a[1])[0] || (ctx.has('STARTER_LAVA_ROD') ? ['STARTER_LAVA_ROD', 5] : null);
+  // rodId — посчитать с конкретной удочкой игрока (выбор в личном плане), иначе лучшая по Trophy Chance
+  const rod = (rodId && ctx.has(rodId) && TFC_SOURCES.rods[rodId] ? [rodId, TFC_SOURCES.rods[rodId]] : null)
+    || rods.sort((a, b) => b[1] - a[1])[0] || (ctx.has('STARTER_LAVA_ROD') ? ['STARTER_LAVA_ROD', 5] : null);
   let charm = 0;
   if (rod) {
     parts.push({ label: 'Удочка', what: rod[0], value: rod[1] });
@@ -190,6 +192,17 @@ export function goalHours(steps) {
   return Math.max(any, [...by.values()].reduce((a, b) => a + b, 0));
 }
 
+/** Планы по каждой лавовой удочке игрока, от самой быстрой до Master (при равенстве — по сумме целей). */
+export function rodChoices(m, ctx, fish, opts = {}) {
+  const sum = t => Object.values(t).reduce((a, b) => a + b, 0);
+  return Object.keys(TFC_SOURCES.rods).filter(id => ctx.has(id)).map(id => {
+    const tfc = trophyChance(m, ctx, id);
+    const pace = lavaFishingSpeed(ctx, tfc);
+    const plan = trophyPlan(fish, tfc, { ...opts, speed: pace.speed });
+    return { id, tfc, pace, plan };
+  }).sort((a, b) => (a.plan.totals.master - b.plan.totals.master) || (sum(a.plan.totals) - sum(b.plan.totals)));
+}
+
 /** Fishing Speed игрока по описаниям его лавовой удочки и частей Hunter Armor; питомец, наживка и зелья по API не видны. */
 export function lavaFishingSpeed(ctx, tfc) {
   const of = id => Math.max(0, ...(ctx.owned?.get(id) || []).map(it => Number(itemStats(it.lore).world.fishing_speed || 0)));
@@ -209,8 +222,12 @@ export default {
     const fish = fishState(tf);
     const tfc = trophyChance(m, ctx);
     const slugPet = !!petOf(m, 'SLUG');
-    const pace = lavaFishingSpeed(ctx, tfc);
-    const { steps, odds, totals } = trophyPlan(fish, tfc, { slugPet, speed: pace.speed });
+    // План считается для каждой лавовой удочки игрока; по умолчанию та, с которой Master ближе всего
+    const rodPlans = rodChoices(m, ctx, fish, { slugPet });
+    const chosen = rodPlans[0] || null;
+    const tfcPlan = chosen?.tfc || tfc;
+    const pace = chosen?.pace || lavaFishingSpeed(ctx, tfc);
+    const { steps, odds, totals } = chosen?.plan || trophyPlan(fish, tfc, { slugPet, speed: pace.speed });
     const lvl = m.skills?.fishing?.level || 0;
     const name = id => ctx.name(id);
     const price = id => ctx.price(id);
@@ -299,10 +316,13 @@ export default {
     ]);
     if (steps.length) sections.push({
       kind: 'table', title: 'Личный план до алмаза: от быстрого к долгому', news: 'plan',
-      note: tx`Цели идут по порядку наград Odger, внутри цели — от самого быстрого вида. «Уловов этого вида» уже учитывает гарантию на 100/600. Время считается по Fishing Speed ${pace.speed}${pace.known ? ' с твоей удочки и Hunter Armor' : ' (удочка не найдена, взято среднее)'}: ~${fmtNum(Math.round(catchesPerHour(pace.speed)))} уловов в час. Питомец, наживка и зелья ускоряют ещё, по API их не видно. Виды одной точки ловятся вместе, поэтому итог цели меньше суммы строк.`,
+      note: tx`Цели идут по порядку наград Odger, внутри цели — от самого быстрого вида. «Уловов этого вида» уже учитывает гарантию на 100/600. Время считается по Fishing Speed ${pace.speed}${pace.known ? tx` с ${name(tfcPlan.rod)} и Hunter Armor` : ' (удочка не найдена, взято среднее)'}: ~${fmtNum(Math.round(catchesPerHour(pace.speed)))} уловов в час. Питомец, наживка и зелья ускоряют ещё, по API их не видно. Виды одной точки ловятся вместе, поэтому итог цели меньше суммы строк.`,
       columns: ['Цель', 'Рыба', 'Где', 'Сейчас', 'Уловов этого вида', 'Всего уловов', 'Время'],
       rows: planRows,
-      view: planView(steps, GOALS, hoursText, { totals, pace }),
+      view: rodPlans.length > 1
+        ? { type: 'switch', label: 'Удочка', note: 'Выбери лавовую удочку: время пересчитается по её Trophy Chance и Fishing Speed. Первой стоит та, с которой Master ближе всего.',
+          options: rodPlans.map(r => ({ key: r.id, icon: r.id, label: name(r.id), sub: tx`Trophy Chance ${fmtNum(r.tfc.total)} · Fishing Speed ${r.pace.speed}`, view: planView(r.plan.steps, GOALS, hoursText, { totals: r.plan.totals, pace: r.pace, rod: name(r.id) }) })) }
+        : planView(steps, GOALS, hoursText, { totals, pace, rod: tfcPlan.rod ? name(tfcPlan.rod) : null }),
     });
 
     const boostExtra = [

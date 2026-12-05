@@ -171,3 +171,15 @@ test('linkTiles: плитка про вещь открывает её карто
   linkTiles(sec, cat);
   assert.deepEqual(sec[0].view.items.map(i => i.open), ['BLOBFISH_BRONZE', undefined, 'TIGER;4', 'X']);
 });
+
+import { rodChoices } from '../src/guides/trophy.js';
+test('Trophy Fish: план под каждую лавовую удочку, первой идёт самая быстрая', () => {
+  const lore = n => [`§7Fishing Speed: §a+${n}`];
+  const owned = new Map([['HELLFIRE_ROD', [{ lore: lore(20) }]], ['INFERNO_ROD', [{ lore: lore(250) }]], ['ROD_OF_THE_SEA', [{ lore: lore(300) }]]]);
+  const ctx2 = { owned, has: id => owned.has(id), catalog: { items: {} }, name: id => id };
+  const fish = [{ key: 'blobfish', name: 'Blobfish', base: 0.25, group: 'any', total: 0, tiers: { bronze: 0, silver: 0, gold: 0, diamond: 0 }, atLeast: { bronze: false, silver: false, gold: false, diamond: false } }];
+  const list = rodChoices({ pets: [] }, ctx2, fish);
+  assert.deepEqual(list.map(r => r.id), ['INFERNO_ROD', 'HELLFIRE_ROD'], 'удочка для воды не в счёт; разогнанная Inferno быстрее Hellfire');
+  assert.deepEqual(list.map(r => [r.tfc.rod, r.pace.speed]), [['INFERNO_ROD', 250], ['HELLFIRE_ROD', 20]]);
+  assert.ok(list[0].plan.totals.master < list[1].plan.totals.master);
+});
