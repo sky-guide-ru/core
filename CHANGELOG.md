@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.26
+
+- RU: новый гайд `combat` (`src/guides/combat-guide.js`): девять боевых статов с числами профиля, удар по шагам (оружие, множители, крит, скорость, магия, EHP), роли, оружие и броня по ролям и этапам из справочника, связи с Enchanting, аксессуарами, питомцами, Slayers и Bestiary. `chainsView` и `STAGE_RU` переехали в `catalog-kit.js`.
+- EN: new `combat` guide: nine combat stats with the profile's numbers, the hit formula step by step, roles, weapons and armor by role and stage from the catalog, links to related guides.
+
 ## 0.4.25
 
 - RU: Trophy Fish: личный план считается для каждой лавовой удочки игрока (`rodChoices`), в блоке переключатель `view.type: 'switch'` (варианты `options[{ key, icon, label, sub, view }]`), первой идёт удочка с самым быстрым Master; название удочки написано в блоке. `trophyChance(m, ctx, rodId)` считает стат с выбранной удочкой.
