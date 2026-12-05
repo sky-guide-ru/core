@@ -1,4 +1,5 @@
-// Факты для гайда «Драконы и Zealots» (The End). Сверено 28.11.2026 по fandom-вики:
+// Факты для гайда «Драконы и Zealots» (The End). Сверено 05.12.2026 по hypixelskyblock.minecraft.wiki
+// («Ender Dragon» правка 29.11.2026, «Summoning Eye», «Special Zealot», «Draconic Altar» правки 21.11.2026); раньше 28.11.2026 по fandom:
 // «Ender Dragon» (таблицы вариантов, Dragon Weight, Major Loot — правка весов 2025/Sep 2), «Summoning Eye», «Zealot»,
 // «Dragon's Nest», «Remnant of the Eye», «Dragon Armor», «Draconic Altar», «Tutorial:Dragon Fights Guide», «Ender Dragon Pet».
 // Названия и id предметов — NEU-REPO. Ключи боёв в API — как у SkyCrypt (player_stats.end_island.dragon_fight, kills.<тип>_dragon).
@@ -45,22 +46,53 @@ export const MAJOR = [
 export const FRAG_WEIGHT = 22; // остаток вклада → фрагменты (22), Enchanted Ender Pearl (15), Ender Pearl (5)
 export const FRAG_MAX = 32;    // по вики за бой выпадает 3–32 фрагмента
 
-// Special Zealot: базовый шанс и что его повышает (вики «Zealot», «Summoning Eye»)
+// Special Zealot: базовый шанс и что его повышает (вики «Special Zealot», таблица Spawn Rate Bonus).
+// Строку «убит не с одного удара ×1,111» вики убрала: вместо неё Pity без точных чисел.
 export const ZEALOT = {
   base: 420, bruiser: 380,
   boosts: [
-    ['Zealot убит не с одного удара', '×1,111 (1 из 378)'],
-    ['420 Zealot подряд без Special', '×2 (1 из 210), дальше ×3 и ×4'],
+    ['Zealot Bruiser', '×1,105 (1 из 380)'],
     ['Enderman Legendary 100 уровня', '×1,25 (1 из 336)'],
-    ['Перк Zealuck (Dragon Essence) I–V', '+2…10%'],
+    ['Перк Zealuck (Dragon Essence) I–V', '×1,02…×1,1 (на V уровне 1 из 382)'],
     ['Tracking', '+1% за каждое очко'],
+    ['Pity', 'шанс растёт, пока Special Zealot долго не выходит'],
   ],
 };
 
-// Другие источники Summoning Eye
+// Другие источники Summoning Eye (запасной список, когда справочника нет; с ним блок строится по его дропу)
 export const EYE_SOURCES = [
   ['Special Zealot', '100% с каждого', 'появляется после убийства Zealot: 1 из 420, с Zealot Bruiser 1 из 380'],
-  ['Voidgloom Seraph II / III / IV', '0,67% / 0,6% / 0,56%', 'нужен Enderman Slayer 1'],
-  ['Voidling Extremist', '0,04%', 'в Void Sepulture'],
-  ['Draconic Altar (Void Slate)', '4,82% за часть Dragon Armor', '4,71% за Aspect of the Dragons, 1% за броню Ender'],
+  ['Voidgloom Seraph II / III / IV', '1%', 'нужен Enderman Slayer 2'],
+  ['Voidling Extremist', '0,08%', 'в Void Sepulture; Voidling Fanatic 0,04%'],
+  ['Draconic Altar (Void Slate)', '4,82% в бонусе за часть Dragon Armor', '4,71% за Aspect of the Dragons, 1% за броню Ender'],
 ];
+
+// Падает помимо главной вещи (вики «Ender Dragon», Other Drops и Additional Loot)
+export const EXTRA_LOOT = [
+  { id: 'SUPERIOR_FRAGMENT', name: 'Dragon Fragment', open: false, chip: '22 вклада за штуку', text: 'Остаток вклада после главной вещи идёт во фрагменты того же дракона: от 3 до 32 за бой.' },
+  { id: 'ENCHANTED_ENDER_PEARL', chip: '15 вклада за штуку', priced: true, text: 'Что не ушло во фрагменты: до 4 штук, затем Ender Pearl по 5 вклада.' },
+  { id: 'ESSENCE_DRAGON', chip: 'всегда', priced: true, text: '5 Dragon Essence с любого дракона, 10 с Superior.' },
+  { id: 'ATTRIBUTE_SHARD_DRAGON_ESSENCE;1', chip: 'вклад от 125', text: 'Draconic Shard падает всегда при вкладе от 125, сам вклад не тратит.' },
+  { id: 'DYE_PEARLESCENT', chip: '0,001%', priced: true, text: 'Pearlescent Dye: 0,001% с любого дракона и 0,004% с Superior, порога вклада нет.' },
+];
+// Гарантированный жемчуг за место по урону: [место, Ender Pearl, Enchanted Ender Pearl]
+export const PEARLS = [
+  ['1 место', 30, 7], ['2 место', 25, 6], ['3 место', 22, 5], ['4 место', 20, 4], ['5 место', 18, 3],
+  ['6–12 место', 15, 2], ['13–18 место', 12, 1], ['19–25 место', 10, 0], ['ниже 25, урон больше 1', 8, 0], ['урона нет', 5, 0],
+];
+// Атаки дракона: весь урон True Damage, ниже половины HP дракон бьёт в полтора раза сильнее
+export const ATTACKS = [
+  { name: 'Rush', dmg: '2 000 + 550 True Damage', text: 'Дракон летит в игрока и отбрасывает. У Strong и Superior сильнее на 20% и 15%.' },
+  { name: 'Fireball', dmg: '1 700 + 200 True Damage', text: 'Зависает и стреляет залпом: взрыв задевает всех рядом и подбрасывает. У Wise сильнее на 20%.' },
+  { name: 'Lightning', dmg: '1 700 + 200 True Damage', text: 'Останавливается и бьёт молнией сверху. Блок над головой спасает полностью.' },
+  { name: 'Касание', dmg: '50% Health + 2 000', text: 'Столкновение с драконом в полёте. Ниже половины HP дракона весь его урон выше в полтора раза.' },
+];
+export const CRYSTALS = { count: 6, heal: 0.3, range: 32, damage: 1000, respawns: 3 };
+// Draconic Altar: Dragon Essence за часть брони и бонус (45% случаев, до +10% с Endermite Mythic)
+export const ALTAR = {
+  bonus: 0.45, eye: 0.0482, aotd: 0.0471,
+  essence: { HELMET: 25, CHESTPLATE: 40, LEGGINGS: 35, BOOTS: 20 },
+  rolls: [['15–20 фрагментов того же дракона', 0.8193], ['Ritual Residue', 0.1084], ['Summoning Eye', 0.0482], ['Dragon Horn', 0.0241]],
+};
+// Шанс Superior по числу рекомбобулированных глаз в алтаре (вики «Summoning Eye»)
+export const RECOMB_SUPERIOR = [[0, 0.04], [1, 0.125], [2, 0.25], [4, 0.5], [6, 0.75], [8, 1]];
