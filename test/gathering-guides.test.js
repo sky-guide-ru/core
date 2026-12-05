@@ -105,18 +105,15 @@ test('гайд по Foraging: топор, Sloth, осколки, Agatha и за�
   assert.match(titles, /первый топор Galatea/);
   assert.match(titles, /Sloth/);
   assert.match(g.summary, /нет топора Galatea/);
+  // без справочника гайд собирается простыми таблицами; полный вид проверяет foraging-hunting-view.test.js
   const money = g.sections.find(s => s.title === 'Заработок с Galatea');
-  // Fig: 160 × 1000 = 160 000 → Figstone дороже на 40 000; Helix: 480 000 > 400 000 → минус
-  assert.equal(money.rows[0][4].text, '+40 тыс.');
-  assert.equal(money.rows[0][4].tone, 'good');
-  assert.equal(money.rows[2][4].tone, 'bad');
-  assert.match(money.rows[0][2], /^6\s250$/);
-  const shards = g.sections.find(s => s.title === 'Осколки Hunting для Foraging');
-  assert.equal(shards.rows[0][2].text, '3 осколков');
-  const skill = g.sections.find(s => s.title.startsWith('Путь скилла'));
-  assert.match(skill.title, /до 50/);
-  assert.equal(skill.rows.find(r => r[0] === 25)[2].text, 'нужно ещё 1');
-  assert.ok(g.sections.some(s => s.title === 'Agatha, Miria и Starlyn Contests'));
+  // Fig: 6,25 Enchanted на 1000 брёвен × 1000 = 6 250
+  assert.equal(money.rows[0][0], 'Fig');
+  assert.match(money.rows[0][1], /^6\s250$/);
+  for (const s of g.sections.filter(x => x.kind === 'table')) for (const r of s.rows) assert.equal(r.length, s.columns.length, s.title);
+  for (const t of ['Откуда Sweep и Foraging Fortune', 'Топоры', 'Броня Foraging', 'Осколки Hunting для Foraging', 'Starlyn Contests', 'Лавки Agatha и Miria', 'Tree Gifts', 'Что открывают уровни Foraging']) {
+    assert.ok(g.sections.some(s => s.title === t), t);
+  }
 });
 
 test('гайд по миньонам: слоты, самые дешёвые следующие крафты по рецептам', () => {

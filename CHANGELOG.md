@@ -2,6 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.20
+
+- RU: гайд Foraging по шаблону v1 (`guides/foraging-view.js`): деревья Galatea с Toughness и порогами Sweep, источники Sweep и Foraging Fortune с личным слоем (`forState`), топоры и броня из справочника с цепочками и Frenzy, осколки для Foraging, Starlyn Contests с брекетами, лавки Agatha, Miria, Amaury, Sawyer и Maxim из справочника, Tree Gifts с лутом по деревьям, что открывают уровни, путь по этапам, деньги с 1 000 брёвен по живым ценам (без рынка блока нет).
+- RU: кап Foraging 57: уровни с 51 по 57 открывают коллекции Fig, Mangrove и Helix Log IX и вехи IV и V у Agatha и Miria; +4 Foraging Fortune за уровень.
+- RU: гайд Hunting по шаблону v1 (`guides/hunting-view.js`): способы охоты, инструменты по семействам из справочника, свои атрибуты и что извлекать первым, уровни атрибутов, фьюжн, все осколки по редкости с эффектом и местом добычи (`whereOf`: способы из справочника, рецепт фьюжна из вики), дорогие осколки по живым ценам, путь по этапам.
+- EN: Foraging guide on template v1: Galatea trees with Toughness and Sweep thresholds, Sweep and Foraging Fortune sources with the player layer, axes and armor from the catalog, Foraging shards, Starlyn Contests, Galatea shops, Tree Gifts loot, level unlocks, stage path and income per 1,000 logs.
+- EN: Foraging cap is 57: levels 51 to 57 come from the Fig, Mangrove and Helix Log IX collections and milestones IV and V with Agatha and Miria; +4 Foraging Fortune per level.
+- EN: Hunting guide on template v1: hunting methods, tools from the catalog, own attributes and extraction priority, attribute levels, Fusion, every shard by rarity with effect and source, valuable shards at live prices and a stage path.
+
 ## 0.4.19
 
 - RU: гайд Kuudra по шаблону v1 (`guides/kuudra-view.js`): тиры с лутом платного сундука и Crimson Essence из справочника (`kuudraIndex`), фазы боя, Perk Shop, мобы волн, ключи с ценой у Emissary своей фракции по живым ценам (`keyCost`), броня по комплектам с лесенкой тиров, звёзды и prestige, путь по этапам, куда идёт лут и средний доход с сундука (`kuudraMoneyView`; без рынка блока нет).
