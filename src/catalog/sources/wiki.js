@@ -99,6 +99,8 @@ export function zoneResolver(pois = [], loc = locationModel()) {
 // короткие названия вики → id (ресурсы мест: «Amber» — это Rough Amber Gemstone)
 const ALIAS = {
   Amber: 'ROUGH_AMBER_GEM', Jasper: 'ROUGH_JASPER_GEM', 'Enchanted Clay': 'ENCHANTED_CLAY_BALL', Wool: 'WOOL',
+  // «Nether Star» в игре — CORRUPTED_NETHER_STAR (дроп Vanquisher, ключи Kuudra); NETHER_STAR — ванильная вещь с тем же именем
+  'Nether Star': 'CORRUPTED_NETHER_STAR',
   'Cave Frog': 'CAVE_FROG_BRONZE', 'Highlands Frog': 'HIGHLANDS_FROG_BRONZE', 'Puddle Jumper Trophy Frog': 'PUDDLE_JUMPER_BRONZE',
 };
 // мобы, которых вики и NEU зовут по-разному: без этого моб двоится, а у копии вики нет места
@@ -119,8 +121,8 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const b = /^Enchanted Book\s*[&(]\s*(.+?)\s+(\d+|[IVX]+)\s*[&)]$/.exec(n);
     let ids;
     if (b) { const lv = /^\d+$/.test(b[2]) ? ROMAN[+b[2]] || b[2] : b[2]; ids = names.all(`${b[1]} ${lv}`) || names.all(`Ultimate ${b[1]} ${lv}`); }
+    else if (ALIAS[n] && cards.has(ALIAS[n])) ids = [ALIAS[n]];
     else ids = names.all(n) || names.all(n.replace(/ Pet$/, '')) || names.all(`${n} I`);
-    if (!ids && ALIAS[n]) ids = [ALIAS[n]].filter(id => cards.has(id));
     if (!ids?.length) { if (!quiet) unresolved.push(clean(raw)); return null; }
     if (ids.length > 1 && rar) return ids.find(i => names.rarity(i) === rar) || ids[0];
     // «Shadow Assassin Cloak» — и обычная вещь, и STARRED_ (вариант за Essence): вики пишет про обычную
@@ -224,7 +226,11 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
   const kl = data.pages?.['Kuudra/Loot'];
   if (kl) for (const [tier, part] of String(kl).split(/\|-\|/).slice(1).map(x => [x.split('=')[0].trim().toLowerCase(), x])) {
     const seen = new Map();
-    for (const row of part.split(/\n\|-/)) {
+    // «Paid Chest Guaranteed» разбирается отдельно ниже: в общий цикл не идёт, иначе Kraken Shard получает шанс Tentacle Dye из приписки под таблицей
+    const tables = part.split(/\n\|\+\s*/);
+    const sure = tables.slice(1).filter(t => /^Paid Chest Guaranteed/.test(t));
+    const slots = [tables[0], ...tables.slice(1).filter(t => !/^Paid Chest Guaranteed/.test(t))].join('\n|+ ');
+    for (const row of slots.split(/\n\|-/)) {
       const nm = /\{\{Item\|([^|}]+)/.exec(row) || /\{\{RD\|(?:\d+\s+)?([^%|}]+)/.exec(row);
       if (!nm) continue;
       // книга: {{Item|Enchanted Book|enchant=Fatal Tempo I}} — это книга чар, а не пустая Enchanted Book; без уровня — I
@@ -233,9 +239,23 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const id = en ? item(`Enchanted Book (${/\s[IVX]+$/.test(ename) ? ename : `${ename} I`})`) : item(nm[1].trim());
       if (!id) continue;
       const ch = chanceOf((/\{\{(?:Chance|Green)\|([\d.]+%)/.exec(row) || [])[1]);
-      if (!seen.has(id) || (ch || 0) > (seen.get(id).chance || 0)) seen.set(id, { kind: 'kuudra_chest', output: id, count: 1, where: `kuudra:${tier}`, chance: ch });
+      // количество — из строки с лучшим шансом (Kuudra Teeth ×5, Heavy Pearl ×3)
+      const am = /\|amount=(\d[\d,]*)/.exec(row);
+      if (!seen.has(id) || (ch || 0) > (seen.get(id).chance || 0)) seen.set(id, { kind: 'kuudra_chest', output: id, count: (am && num(am[1])) || 1, where: `kuudra:${tier}`, chance: ch });
     }
-    // Essence: Free Chest даёт её всегда (Basic 1–2 … Infernal 200), Infernal Paid Chest — ещё 2000 гарантированно
+    // Гарантированное в платном сундуке (Infernal: Kuudra Teeth 3–4, Kraken Shard 1–2) и приписка под таблицей («Tentacle Dye has a 0.005% chance»)
+    for (const t of sure) {
+      const [body, tail = ''] = t.split(/\n\|\}/);
+      for (const m of body.matchAll(/\{\{Item\|([^|}]+)\|amount=(\d+)(?:-(\d+))?/g)) {
+        if (/ Essence$/.test(m[1].trim())) continue;
+        const id = item(m[1].trim(), true);
+        if (id) seen.set(id, { kind: 'kuudra_chest', output: id, count: +m[2], ...(m[3] ? { countMax: +m[3] } : {}), where: `kuudra:${tier}`, chance: 1 });
+      }
+      const extra = /\{\{Item\|([^|}]+)\}\}\s+has a \{\{Chance\|([\d.]+%)/.exec(tail);
+      const xid = extra && item(extra[1].trim(), true);
+      if (xid && !seen.has(xid)) seen.set(xid, { kind: 'kuudra_chest', output: xid, count: 1, where: `kuudra:${tier}`, chance: chanceOf(extra[2]) });
+    }
+    // Essence: Free Chest даёт её всегда (Basic 1–2 … Infernal 200), Infernal Paid Chest — ещё 2000 гарантированно (поле paid)
     const amounts = [];
     for (const t of part.split(/\n\|\+\s*/).slice(1).filter(t => /^(Free Chest|Paid Chest Guaranteed)/.test(t))) {
       const tbl = t.split(/\n\|\}/)[0];
@@ -247,7 +267,7 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     for (const id of new Set(amounts.map(a => a.id))) {
       const free = amounts.filter(a => a.id === id && !a.paid).map(a => a.n), paid = amounts.filter(a => a.id === id && a.paid).reduce((x, a) => x + a.n, 0);
       if (!free.length) continue;
-      seen.set(id, { kind: 'kuudra_chest', output: id, count: Math.min(...free), countMax: Math.max(...free) + paid, where: `kuudra:${tier}`, chance: 1, perRun: true });
+      seen.set(id, { kind: 'kuudra_chest', output: id, count: Math.min(...free), countMax: Math.max(...free) + paid, ...(paid ? { paid } : {}), where: `kuudra:${tier}`, chance: 1, perRun: true });
     }
     for (const x of seen.values()) add(x);
   }

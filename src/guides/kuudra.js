@@ -5,31 +5,9 @@ import { CLASSES } from '../../i18n/ru.js';
 import { KUUDRA_TIERS, KUUDRA_SETS, KUUDRA_LOOT } from './combat/data.js';
 import { fmtCoins, plural, num, methodText, sortNext, pieces, nice, priceOfDrop } from './combat/util.js';
 import { tx } from '../../i18n/msg.js';
-
-const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
-
-/**
- * Броня Kuudra у игрока по семействам: { CRIMSON: { tier, base, pieces, stars: [..], mixedTiers } }.
- * Бонус сета считается по семейству, а не по тиру (Hot-шлем + Burning-нагрудник Crimson — это 2 части Crimson),
- * поэтому части разных тиров складываем; tier — самый слабый тир среди частей (его и качать первым).
- */
-function kuudraArmor(ctx) {
-  const out = {};
-  for (const s of KUUDRA_SETS) {
-    const slots = SLOTS.map(p => {
-      for (let i = KUUDRA_TIERS.length - 1; i >= 0; i--) {
-        const list = ctx.owned.get(`${KUUDRA_TIERS[i].prefix}${s.base}_${p}`) || [];
-        if (list.length) return { tier: i, stars: Math.max(0, ...list.map(it => it.stars || 0)) };
-      }
-      return null;
-    });
-    const have = slots.filter(Boolean);
-    if (!have.length) continue;
-    const tier = Math.min(...have.map(x => x.tier));
-    out[s.base] = { tier, base: tx`${KUUDRA_TIERS[tier].prefix}${s.base}`, pieces: have.length, stars: slots.map(x => x?.stars || 0), mixedTiers: new Set(have.map(x => x.tier)).size > 1 };
-  }
-  return out;
-}
+import { kuudraIndex, kuudraArmor, kuudraStatsView, tiersView, phasesView, mobsView, perksView, keysView, armorView, upgradesView, kuudraStages, kuudraUsesView, kuudraMoneyView } from './kuudra-view.js';
+import { petsView } from './slayer-view.js';
+import { linesView } from './dungeon-view.js';
 
 export function build(m, ctx) {
   const c = m.crimson || {};
@@ -107,29 +85,61 @@ export function build(m, ctx) {
   const eqStep = equipNextStep(ctx, 'kuudra', 46);
   if (eqStep) next.push(eqStep);
 
+  // Шаблон v1: карточки и данные справочника (kuudra-view.js). rows/text остаются для SEO и старых клиентов
+  const v1 = !!kuudraIndex(ctx.catalog);
+  const guest = !!m.guest;
+  const myTier = highest != null ? KUUDRA_TIERS[highest].key : null;
+  // «ты здесь»: Basic и Hot — середина игры, Burning и Fiery — поздняя, Infernal — Endgame
+  const here = guest || highest == null ? null : highest >= 4 ? 'endgame' : highest >= 2 ? 'late' : 'mid';
+  const V = v1 ? {
+    stats: kuudraStatsView({ rep, faction, k, highest, nextTier: KUUDRA_TIERS.find(t => rep < t.rep) || null }),
+    tiers: tiersView(ctx, { k, waves: c.kuudraWaves || {}, rep, combat, faction: c.faction, isOpen: open, nextTierI }),
+    keys: keysView(ctx, { faction: c.faction, rep }),
+    armor: armorView(ctx, { armor, mySet: guest ? null : mySet }),
+    upgrades: upgradesView(ctx, { armor, mySet }),
+    stages: kuudraStages(ctx, { here, hereLabel: here ? tx`лучший тир: ${KUUDRA_TIERS[highest].name}` : '' }),
+    uses: kuudraUsesView(ctx),
+    money: kuudraMoneyView(ctx, { faction: c.faction, myTier }),
+  } : {};
+  const petSec = petLadderSection(ctx, 'crimson', { title: 'Питомцы для Kuudra и Crimson Isle' });
+  const view = (sec, v) => (v ? { ...sec, view: v } : sec);
+  const tileRows = v => (v?.items || []).map(t => [t.name, (t.facts || []).map(f => tx`${f[0]}: ${f[1]}`).join('; ') || t.text || '']);
+  const entryText = [
+    'Первый заход на Basic — по квесту Elle на Crimson Isle. Дальше вход через Kuudra Gatekeeper в Forgotten Skull или Party Finder, команда до 4 игроков.',
+    'После победы стоят два сундука: бесплатный с Crimson Essence и платный, который открывается ключом своего тира.',
+    'Каждая победа идёт в Kuudra Collection: Basic даёт 1 очко, Infernal — 5. Коллекция открывает питомца Kuudra и улучшения Kuudra Chunk.',
+  ];
+
   return {
     summary: tx`${faction ? tx`Фракция ${faction}, ` : 'Фракция не выбрана, '}репутация ${num(rep)}. Пройдено заходов: ${total}${highest != null ? tx`, лучший тир ${KUUDRA_TIERS[highest].name}` : ''}.`,
     status: k.infernal ? 'done' : total ? 'progress' : faction ? 'start' : 'locked',
     level: { label: 'Репутация фракции', value: rep, max: 12000 },
     next: sortNext(next),
     sections: [
-      { kind: 'table', title: 'Тиры Kuudra', note: 'Репутация засчитывается любой фракции (Mages или Barbarians). Каждый тир требует победы на предыдущем; Hot — ещё и основной квест Crimson Isle.', columns: ['Тир', 'Репутация', 'Combat для брони', 'Статус', 'Лучшая волна'], rows: tierRows, current: nextTierI >= 0 ? nextTierI : undefined },
+      ...(v1 ? [{ kind: 'table', title: 'Kuudra в цифрах', columns: ['', ''], rows: V.stats.tiles.map(t => [t.label, String(t.text ?? t.value)]), view: V.stats }] : []),
+      view({ kind: 'table', news: 'tiers', title: 'Тиры Kuudra', note: 'Репутация засчитывается любой фракции (Mages или Barbarians). Каждый тир требует победы на предыдущем; Hot — ещё и основной квест Crimson Isle.', columns: ['Тир', 'Репутация', 'Combat для брони', 'Статус', 'Лучшая волна'], rows: tierRows, current: nextTierI >= 0 ? nextTierI : undefined },
+        V.tiers && { ...V.tiers, note: 'Вход, лут и Crimson Essence — из справочника, шансы сверены с вики. Нажми «Лут платного сундука», чтобы увидеть шансы и цены.' }),
+      view({ kind: 'text', news: 'entry', title: 'Как попасть и что в конце', text: entryText }, v1 && linesView(entryText, ['Вход', 'Сундуки', 'Kuudra Collection'])),
+      ...(v1 ? [
+        { kind: 'table', news: 'fight', title: 'Как проходит бой', columns: ['Фаза', 'Что делать'], rows: tileRows(phasesView()), view: { ...phasesView(), note: 'Basic и Hot — три фазы. С Burning добавляется желудок Kuudra, на Infernal — пятая фаза в логове.' } },
+        { kind: 'table', news: 'perks', title: 'Perk Shop: четыре маршрута', columns: ['Маршрут', 'Зачем'], rows: perksView().items.map(t => [t.name, tx`${t.text} ${t.list.join('; ')}`]), view: { ...perksView(), note: 'Перки покупаются за Tokens прямо в бою, Tokens дают за убитых мобов. Команде нужны разные маршруты: договорись до старта.' } },
+        { kind: 'table', news: 'mobs', title: 'Мобы волн', columns: ['Моб', 'Чем опасен'], rows: mobsView(ctx).items.map(t => [t.name, tx`${t.sub}. ${t.text}`]), view: { ...mobsView(ctx), note: 'Волна приходит по таймеру тира: от 35 секунд на Basic до 15 на Infernal. Если живых мобов слишком много, новые не появляются.' } },
+      ] : []),
+      ...(V.keys ? [{ kind: 'table', news: 'keys', title: 'Ключи Kuudra', columns: ['Ключ', 'Где взять'], rows: tileRows(V.keys), view: { ...V.keys, note: tx`Ключ привязан к профилю, на аукционе его нет. Цены — у ${c.faction === 'mages' ? 'Mage Emissary' : c.faction === 'barbarians' ? 'Barbarian Emissary' : 'Emissary своей фракции'}; за репутацию монеты дешевеют до 20%. Nether Star падает с Vanquisher.` } }] : []),
+      view({ kind: 'table', news: 'armor', title: 'Броня Kuudra', note: tx`Под твой класс подходит ${mySet.base[0] + mySet.base.slice(1).toLowerCase()} (${mySet.bonus}). Цена — нагрудник тира, который ты уже проходишь.`, columns: ['Сет', 'Бонус сета', 'Кому', 'У тебя', 'Цена нагрудника'], rows: armorRows },
+        V.armor && { ...V.armor, note: 'Части падают из платного сундука тиром Basic, выше их поднимают через prestige. Носить тир можно после победы на нём и с нужным Combat. Бонус сета считается по семейству: части разных тиров складываются.' }),
+      ...(V.upgrades ? [{ kind: 'table', news: 'stars', title: 'Звёзды и prestige', columns: ['Тир', 'Сколько нужно'], rows: tileRows(V.upgrades), view: { ...V.upgrades, note: tx`Цены на одну часть сета ${mySet.base[0] + mySet.base.slice(1).toLowerCase()}, у остальных комплектов они такие же. Prestige делают у Malik, Igor, Alwin или в The Hex на 10 звёздах; звёзды после него сбрасываются.` } }] : [
+        { kind: 'steps', title: 'Как растёт броня', items: [
+          { title: 'Звёзды 1–10 за эссенцию Crimson', text: 'С 8-й звезды нужен ещё и Heavy Pearl.', items: ['ESSENCE_CRIMSON', 'HEAVY_PEARL'] },
+          { title: 'Переход на следующий тир', text: tx`Basic → Hot → Burning → Fiery → Infernal. Носить тир можно только после победы на нём; Combat: ${KUUDRA_TIERS.map(t => tx`${t.name} ${t.combat}`).join(', ')}.`, done: !!(myArmor && myArmor.tier >= (highest ?? 0)) },
+          { title: 'Infernal: звёзды 11–15', text: 'У Infernal-брони есть звёзды 11–15: к эссенции и Heavy Pearl добавляются Kuudra Teeth.', items: ['KUUDRA_TEETH'] },
+        ] }]),
       equipSection(ctx, 'kuudra'),
-      petLadderSection(ctx, 'crimson', { title: 'Питомцы для Kuudra и Crimson Isle' }),
-      { kind: 'text', title: 'Как устроен заход', text: [
-        'Первый заход (Basic) — по квесту с NPC Elle на Crimson Isle, дальше вход через Kuudra Gatekeeper или Party Finder. Команда — 4 игрока.',
-        'После победы открывается платный сундук — для него нужен Kuudra Key своего тира. Если команда погибла, остаётся только бесплатный сундук с более скромным лутом.',
-        'Ключ привязан к профилю (Co-op Soulbound), его нельзя купить на аукционе. Ключи изредка падают с мини-боссов Crimson Isle, а за Nether Star с Vanquisher их продаёт Emissary в городе фракции. Перед фармом сравни цену ключа с ценой лута.',
-        '«Лучшая волна» в таблице тиров — до какой волны ты доходил на этом тире (так считает Hypixel). Репутация, Dojo, мини-боссы и Matriarch — в гайде Crimson Isle.',
-      ] },
-      { kind: 'table', title: 'Броня Kuudra', note: tx`Под твой класс подходит ${mySet.base[0] + mySet.base.slice(1).toLowerCase()} (${mySet.bonus}). Цена — нагрудник тира, который ты уже проходишь.`, columns: ['Сет', 'Бонус сета', 'Кому', 'У тебя', 'Цена нагрудника'], rows: armorRows },
-      { kind: 'steps', title: 'Как растёт броня', items: [
-        { title: 'Звёзды 1–10 за эссенцию Crimson', text: 'С 4-й звезды добавляются монеты, с 8-й — Heavy Pearl (2–5 штук в зависимости от тира).', items: ['ESSENCE_CRIMSON', 'HEAVY_PEARL'] },
-        { title: 'Переход на следующий тир', text: tx`Basic → Hot → Burning → Fiery → Infernal. Носить тир можно только после победы на нём; Combat: ${KUUDRA_TIERS.map(t => tx`${t.name} ${t.combat}`).join(', ')}.`, done: !!(myArmor && myArmor.tier >= (highest ?? 0)) },
-        { title: 'Infernal: звёзды 11–15', text: 'У Infernal-брони есть звёзды 11–15: к эссенции и Heavy Pearl добавляются Kuudra Teeth (20–100 штук).', items: ['KUUDRA_TEETH'] },
-      ] },
-      { kind: 'table', title: 'Ценный лут', note: 'Текущие цены. Kuudra Teeth и эссенция Crimson падают почти всегда.', columns: ['Предмет', 'Цена'], rows: loot.map(l => [{ text: nice(ctx, l.id), item: l.id }, l.p ? fmtCoins(l.p) : '—']) },
-      ...(income.length ? [{ kind: 'text', title: 'Заработок', text: income }] : []),
+      view(petSec, v1 && petsView(petSec)),
+      ...(V.stages ? [{ kind: 'table', news: 'kuudra-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Kuudra, броня тиров и то, что делают из лута. ✓ — уже есть у тебя.' } }] : []),
+      ...(V.uses ? [{ kind: 'table', news: 'uses', title: 'Куда идёт лут', columns: ['Материал', 'Что из него делают'], rows: tileRows(V.uses), view: { ...V.uses, note: 'На каждый материал — на что он тратится. Нажми на плитку, чтобы открыть карточку.' } }] : [
+        { kind: 'table', title: 'Ценный лут', note: 'Текущие цены.', columns: ['Предмет', 'Цена'], rows: loot.map(l => [{ text: nice(ctx, l.id), item: l.id }, l.p ? fmtCoins(l.p) : '—']) }]),
+      ...(income.length || V.money ? [{ kind: 'text', news: 'money', title: 'Заработок на Kuudra', text: income.length ? income : ['Доход считается по платному сундуку тира.'], ...(V.money ? { view: { ...V.money, note: 'Сколько в среднем приносит один платный сундук: шанс каждой вещи на её цену, плюс Crimson Essence, минус ключ. Цены живые.' } } : {}) }] : []),
     ],
   };
 }

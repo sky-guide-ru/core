@@ -9,7 +9,7 @@
 //    Ashfang возрождается через 2 минуты после смерти, Magma Boss появляется каждые 2 минуты во всех лобби, Hot Kuudra Key с него 8%;
 //  - квесты фракции (вики Faction_Quests): Ⓓ–Ⓢ дают 2–20 тыс. опыта Combat, 30–125 репутации, 20–60 Bits и случайный материал;
 //  - Sulphur Ore: NEU-REPO mining/blocks/sulphur.json (губка, Breaking Power 8, прочность 500), рецепты Enchanted Sulphur (160) и Cube (160);
-//  - вход на остров с Combat 24, ключи Kuudra Co-op Soulbound: server/guides/crimson-data.js.
+//  - вход на остров с Combat 22, ключи Kuudra Co-op Soulbound: server/guides/crimson-data.js.
 // Сколько убийств или блоков в час — оценка (в API этого нет): поэтому везде диапазон «осторожно — обычно».
 // Цены живые: Bazaar по стакану, аукцион — по реальным продажам (sellValue), доход каждого предмета ограничен спросом.
 
@@ -150,7 +150,7 @@ export const CRIMSON_METHODS = [
   {
     id: 'crimson-minibosses', title: 'Мини-боссы Crimson Isle', tag: 'Crimson Isle', mode: 'active',
     desc: 'Обходишь по кругу Ashfang, Bladesoul, Barbarian Duke X и Mage Outlaw. С каждого — эссенция Crimson и материалы, редко Ragnarock Axe, Flaming Fist или Fire Veil Wand, плюс шанс на бесплатный ключ Kuudra.',
-    req: m => [need('Combat', skill(m, 'combat'), 24),
+    req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Броня Crimson Isle или сильнее', ok: hasAnyLocal(m, COMBAT_ARMOR), soft: true, buy: ['CRIMSON_CHESTPLATE', 'AURORA_CHESTPLATE'] }],
     compute: (ctx, m) => {
       const KPH = [8, 14];
@@ -172,7 +172,7 @@ export const CRIMSON_METHODS = [
   {
     id: 'crimson-magma-boss', title: 'Magma Boss', tag: 'Crimson Isle', mode: 'active',
     desc: 'Огромный куб в Magma Chamber внутри вулкана. Появляется каждые 2 минуты, бьют всем лобби, награда каждому, кто нанёс 1 млн урона. Ключи Kuudra падают вдвое чаще, чем с мини-боссов; редко Fire Fury Staff, Molten Cube и питомец Magma Cube.',
-    req: m => [need('Combat', skill(m, 'combat'), 24),
+    req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Броня Crimson Isle или сильнее', ok: hasAnyLocal(m, COMBAT_ARMOR), soft: true, buy: ['CRIMSON_CHESTPLATE', 'AURORA_CHESTPLATE'] }],
     compute: (ctx, m) => {
       const KPH = [4, 8];
@@ -191,7 +191,7 @@ export const CRIMSON_METHODS = [
   {
     id: 'crimson-vanquisher', title: 'Охота на Vanquisher', tag: 'Crimson Isle', mode: 'active',
     desc: 'Vanquisher иногда появляется, когда убиваешь мобов или Sea Creatures на Crimson Isle (шанс 1 из 640). С него падают 3 Nether Star: на них покупают ключи Kuudra у эмиссара и крафтят Vanquished-аксессуары. Обычно совмещают с фармом мобов острова.',
-    req: m => [need('Combat', skill(m, 'combat'), 24),
+    req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Оружие по площади (Hyperion, Terminator, Midas Staff)', ok: hasAnyLocal(m, AOE_WEAPONS), soft: true, buy: ['JUJU_SHORTBOW', 'MIDAS_STAFF'] }],
     compute: (ctx) => {
       // Убийств в час — как у быстрого фарма мобов острова (оценка), Vanquisher в час — по шансу с вики
@@ -212,7 +212,7 @@ export const CRIMSON_METHODS = [
   {
     id: 'crimson-mobs', title: 'Мобы Crimson Isle', tag: 'Crimson Isle', mode: 'active',
     desc: 'Фарм обычных мобов острова оружием по площади: Wither Skeleton, блейзы, Magma Cube Rider, Kada Knight, Flaming Spider. Выбираем моба, с которого сейчас выгоднее всего продавать дроп; заодно появляются Vanquisher.',
-    req: m => [need('Combat', skill(m, 'combat'), 24),
+    req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Оружие по площади (Hyperion, Terminator, Midas Staff)', ok: hasAnyLocal(m, AOE_WEAPONS), soft: true, buy: ['JUJU_SHORTBOW', 'MIDAS_STAFF'] }],
     compute: (ctx) => {
       const list = MOB_LOOT.map(mob => ({ mob, ...band(ctx, mob.drops, mob.kph) })).filter(x => x.hi.perHour > 0)
@@ -230,7 +230,7 @@ export const CRIMSON_METHODS = [
   {
     id: 'crimson-sulphur', title: 'Добыча Sulphur', tag: 'Crimson Isle', mode: 'active',
     desc: 'После извержения вулкана по Crimson Isle разбросаны губки Sulphur Ore: копаешь их (нужна сила ломания 8). Ещё Sulphur падает с порченых мобов и лавовой рыбалки. Enchanted Sulphur Cube — один из крупнейших рынков Bazaar: его берут на топливо и крафты острова. Продаём в той форме, где выгоднее.',
-    req: m => [need('Combat', skill(m, 'combat'), 24),
+    req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Дрель с силой ломания 8+ (Titanium/Gemstone Drill тира 2 и выше, Divan)', ok: hasAnyLocal(m, SULPHUR_DRILLS), soft: true, buy: ['TITANIUM_DRILL_2', 'GEMSTONE_DRILL_2'] }],
     compute: (ctx, m) => {
       const UPH = [1500, 3000]; // штук Sulphur в час с учётом Mining Fortune
@@ -266,7 +266,7 @@ export const CRIMSON_METHODS = [
     desc: 'До пяти заданий в день на доске своего города (Dragontail или Scarleton): мини-босс, принести предметы, рыбалка, спасение пленника, Dojo, Kuudra. Монет нет, но каждое задание даёт опыт Combat, 30–125 репутации, 20–60 Bits и случайный материал (Lumino Fiber, Hallowed Skull, Bezos и др.). Репутация открывает тиры Kuudra и ключи у Emissary.',
     req: m => {
       const rep = Math.max(Number(m?.crimson?.barbarianRep || 0), Number(m?.crimson?.mageRep || 0));
-      return [need('Combat', skill(m, 'combat'), 24),
+      return [need('Combat', skill(m, 'combat'), 22),
         { text: 'Выбрана фракция', ok: !!m?.crimson?.faction, have: m?.crimson?.faction ? (/mage/.test(m.crimson.faction) ? 'Mages' : 'Barbarians') : 'ещё не выбрана' },
         { text: 'Репутация 12 000 (тир Infernal)', ok: rep >= 12_000, soft: true, have: tx`у тебя ${fmtN(rep)}` }];
     },

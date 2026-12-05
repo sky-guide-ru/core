@@ -2,6 +2,19 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.19
+
+- RU: гайд Kuudra по шаблону v1 (`guides/kuudra-view.js`): тиры с лутом платного сундука и Crimson Essence из справочника (`kuudraIndex`), фазы боя, Perk Shop, мобы волн, ключи с ценой у Emissary своей фракции по живым ценам (`keyCost`), броня по комплектам с лесенкой тиров, звёзды и prestige, путь по этапам, куда идёт лут и средний доход с сундука (`kuudraMoneyView`; без рынка блока нет).
+- RU: гайд Crimson Isle по шаблону v1 (`guides/crimson-view.js`): титулы фракции с миньонами из рёбер `reputation:*`, способы набрать репутацию, квесты, Dojo и пояса, мини-боссы и мобы по зонам из справочника, Vanquisher и Matriarch, путь по этапам, куда идёт дроп.
+- RU: вход на Crimson Isle — Combat 22 (было 24) в гайдах, советчике и способах заработка; у Magma Boss 160 млн Health.
+- RU: граф: ручные поправки цен у NPC `catalog/data/shop-facts.json` (ключ «вещь|NPC») — ключи Kuudra у Emissary по вики; «Nether Star» из вики — это `CORRUPTED_NETHER_STAR`.
+- RU: граф: лут сундуков Kuudra с вики — количество из строки с лучшим шансом (Kuudra Teeth ×5, Heavy Pearl ×3), гарантированное в платном сундуке Infernal (Kuudra Teeth 3–4, Kraken Shard 1–2; раньше Kraken Shard получал шанс Tentacle Dye), Tentacle Dye отдельной вещью; у Essence за забег поле `paid` — сколько даёт платный сундук. Доход с сундука считает только Essence платного.
+- EN: Kuudra guide on template v1: tiers with paid chest loot and Crimson Essence from the catalog, fight phases, Perk Shop, wave mobs, keys priced at the player's faction Emissary, armor sets with tier ladders, stars and prestige, stage path, loot uses and average chest income.
+- EN: Crimson Isle guide on template v1: faction titles with faction minions, reputation sources, quests, Dojo and belts, minibosses and zone mobs from the catalog, Vanquisher and Matriarch, stage path and drop uses.
+- EN: Crimson Isle entry is Combat 22 (was 24) across guides, advisor and money methods; Magma Boss has 160M Health.
+- EN: catalog: manual NPC price fixes in `catalog/data/shop-facts.json` (Kuudra keys per wiki); wiki "Nether Star" resolves to `CORRUPTED_NETHER_STAR`.
+- EN: catalog: Kuudra chest loot from the wiki keeps amounts, guaranteed paid-chest items on Infernal and Tentacle Dye as its own entry; per-run Essence has a `paid` field, and chest income counts only the paid chest's Essence.
+
 ## 0.4.18
 
 - RU: гайд Farming по шаблону v1 (`guides/farming-view.js`): Farming Fortune по источникам с личным слоем (`farmState` — общий разбор профиля для Farming и Garden), культуры с цепочкой инструмента, броня фермера из справочника (`farmArmorSets`), что открывают уровни (`unlockItems`), Jacob и Anita, доход с часа по культурам (`cropMoneyRows`, в режимах без рынка — продажа NPC).

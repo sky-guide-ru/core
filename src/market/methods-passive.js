@@ -195,7 +195,7 @@ export const PASSIVE_METHODS = [
       const reset = matriarchReset();
       const leftH = last && last > reset - 86400_000 ? (reset - Date.now()) / 3600_000 : -1;
       return [
-        { text: 'Доступ на Crimson Isle', ok: !!m?.crimson?.faction || Number(m?.skills?.combat?.level || 0) >= 24, have: m?.crimson?.faction ? 'фракция выбрана' : 'фракция не выбрана' },
+        { text: 'Доступ на Crimson Isle', ok: !!m?.crimson?.faction || Number(m?.skills?.combat?.level || 0) >= 22, have: m?.crimson?.faction ? 'фракция выбрана' : 'фракция не выбрана' },
         ...(mt ? [{ text: 'Жемчуг сегодня ещё не забран', ok: leftH <= 0, soft: true, have: leftH > 0 ? tx`снова через ≈${Math.ceil(leftH)} ч` : tx`всего забрано ${fmtN(mt.pearls || 0)}` }] : []),
       ];
     },

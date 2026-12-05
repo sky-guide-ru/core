@@ -37,7 +37,7 @@ test('у каждого метода Crimson есть разбор и тег Cri
   }
 });
 
-test('без Combat 24 методы острова недоступны', () => {
+test('без Combat 22 методы острова недоступны', () => {
   const list = moneyMethods(member(20), market(), {}).filter(x => x.id.startsWith('crimson-'));
   assert.equal(list.length, CRIMSON_METHODS.length);
   assert.ok(list.every(x => !x.available));

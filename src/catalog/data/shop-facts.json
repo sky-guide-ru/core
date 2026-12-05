@@ -1,0 +1,133 @@
+{
+  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Сверено с hypixelskyblock.minecraft.wiki (Kuudra Keys) 2026-12-05: NEU записал цены ключей со скидкой за репутацию.",
+  "KUUDRA_TIER_KEY|MAGE_EMISSARY_NPC": {
+    "coins": 200000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_MYCELIUM",
+        "count": 2
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_HOT_TIER_KEY|MAGE_EMISSARY_NPC": {
+    "coins": 400000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_MYCELIUM",
+        "count": 6
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_BURNING_TIER_KEY|MAGE_EMISSARY_NPC": {
+    "coins": 750000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_MYCELIUM",
+        "count": 20
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_FIERY_TIER_KEY|MAGE_EMISSARY_NPC": {
+    "coins": 1500000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_MYCELIUM",
+        "count": 60
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_INFERNAL_TIER_KEY|MAGE_EMISSARY_NPC": {
+    "coins": 3000000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_MYCELIUM",
+        "count": 120
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
+    "coins": 200000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_RED_SAND",
+        "count": 2
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_HOT_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
+    "coins": 400000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_RED_SAND",
+        "count": 6
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_BURNING_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
+    "coins": 750000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_RED_SAND",
+        "count": 20
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_FIERY_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
+    "coins": 1500000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_RED_SAND",
+        "count": 60
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  },
+  "KUUDRA_INFERNAL_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
+    "coins": 3000000,
+    "inputs": [
+      {
+        "id": "ENCHANTED_RED_SAND",
+        "count": 120
+      },
+      {
+        "id": "CORRUPTED_NETHER_STAR",
+        "count": 2
+      }
+    ]
+  }
+}

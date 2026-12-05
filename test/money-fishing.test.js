@@ -110,7 +110,7 @@ test('ревью #182: награды Odger, вход на Crimson и перк �
   assert.ok(!creaturePool(unclaimed, ['lava']).map(c => c.name).includes('Thunder'));
   const claimed = member(16, 13, 36); claimed.fishing.trophyFish = { rewards: [1] };
   assert.ok(creaturePool(claimed, ['lava']).map(c => c.name).includes('Thunder'));
-  // Без Combat 24 на Crimson Isle не пустят — лавовые методы недоступны
+  // Без Combat 22 на Crimson Isle не пустят — лавовые методы недоступны
   const ctx = ctxFrom();
   const weak = member(16, 13, 40); weak.skills.combat = { level: 10 };
   const by = Object.fromEntries(mk.moneyMethods(weak, ctx, {}).map(x => [x.id, x]));

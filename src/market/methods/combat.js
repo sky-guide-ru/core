@@ -283,7 +283,7 @@ function kuudraCompute(tier) {
 function kuudraReq(tier) {
   return m => {
     const reqs = [];
-    if (tier === 'basic') reqs.push(need('Combat', skill(m, 'combat'), 24, { text: 'Combat 24+ (вход на Crimson Isle)' }));
+    if (tier === 'basic') reqs.push(need('Combat', skill(m, 'combat'), 22, { text: 'Combat 22+ (вход на Crimson Isle)' }));
     else {
       reqs.push({ text: tx`Репутация фракции ${fmtN(KUUDRA_REP[tier])}+`, ok: crimsonRep(m) >= KUUDRA_REP[tier] || kuudraRuns(m, tier) > 0, have: tx`у тебя ${fmtN(crimsonRep(m))}` });
       const prev = KUUDRA_PREV[tier];
