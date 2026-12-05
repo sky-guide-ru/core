@@ -48,7 +48,7 @@ const SCROLLS = {
 
 // Открыты без свитка: точка появления, свой остров, места, которые открываются первым визитом или по сезону
 const FREE = {
-  hub: 'Hub', home: 'Private Island', garden: 'Garden', dungeon_hub: 'Dungeon Hub', galatea: 'Galatea', winter: 'Jerry\'s Workshop',
+  hub: 'Hub', home: 'Private Island', garden: 'Garden', dungeon_hub: 'Dungeon Hub', galatea: 'Galatea', winter: 'Jerry\'s Workshop', carnival: 'Carnival',
 };
 
 // Главный варп острова: от него идут пешком, если до нужного места свитка нет

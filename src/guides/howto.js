@@ -201,6 +201,22 @@ HOWTO['slayer-vampire'] = [
   ...SLAYER.slice(1, 4),
 ];
 
+HOWTO.carnival = [
+  step('Дождись Foxy', 'Carnival стоит в Hub, только пока у Foxy перк Chivalrous Carnival. Идёт ли он сейчас — видно вверху гайда и на странице «События».'),
+  step('Возьми Carnival Ticket', 'Одна игра стоит 5 Carnival Tickets. Carnival Leader даёт 25 билетов раз в сутки, ещё билеты приходят за цели и другие события.', ['CARNIVAL_TICKET']),
+  step('Играй на очки', 'Fruit Digging, Catch a Fish и Zombie Shootout: чем больше очков, тем больше Carnival Tokens.'),
+  step('Закрой цели Chantelle', 'У каждой игры 5 целей на год. За цель дают Tokens и 5 билетов обратно.'),
+  step('Трать Tokens', 'Маски продаёт Doug, перки для других событий — Events Shop. Tokens лучше потратить до конца срока Foxy.'),
+];
+
+HOWTO.spook = [
+  step('Дождись октября', 'The Great Spook идёт около двух недель в реальный Хэллоуин. Нужны Combat 10 и 10 часов игры на профиле.'),
+  step('Поговори с Tyashoi Alchemist', 'Он стоит у Alchemy Shop в Hub и меняет странные предметы на вещи с Fear.'),
+  step('Собери Fear', 'Каждый Fear сокращает ожидание Primal Fear на 3 секунды. Сначала броня и экипировка: по 5 Fear за вещь.'),
+  step('Убивай Primal Fear', 'Бей любых мобов: Primal Fear появляется с шансом 10%. После него приходит воплощение со своим условием победы.'),
+  step('Меняй Dark Candy', 'Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.', ['DARK_CANDY']),
+];
+
 HOWTO.diana = [
   step('Проверь, идёт ли ивент', 'Мифологический ритуал идёт, только пока у Diana этот перк (она мэр или министр). Сейчас ли он — видно вверху гайда и на странице «События».'),
   step('Возьми Griffin и лопату', 'Надень питомца Griffin (чем выше редкость, тем больше видов мобов) и возьми Ancestral Spade у Diana в Hub.', ['ANCESTRAL_SPADE']),

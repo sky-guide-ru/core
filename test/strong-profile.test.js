@@ -23,8 +23,8 @@ test('Magic Find от Pet Score: пороги выше 325 (в NEU таблиц�
   assert.equal(petScoreMf(330, neuTable), 10);
 });
 
-test('Chocolate больше предела из таблицы — без «67 млрд из 60 млрд»', () => {
-  const a = chocolateAdvice({ prestige: 6, employees: {}, chocolate: 67e9 });
+test('Chocolate больше предела из таблицы — без «107 млрд из 100 млрд»', () => {
+  const a = chocolateAdvice({ prestige: 6, employees: {}, chocolate: 107e9 });
   const tip = a.tips.find(t => t.id === 'cf-full');
   assert.ok(tip && !/ из /.test(tip.title), tip?.title);
 });

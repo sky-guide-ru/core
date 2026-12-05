@@ -28,6 +28,8 @@ import museum from './museum.js';
 import essence from './essence.js';
 import collectibles from './collectibles.js';
 import diana from './diana.js';
+import carnival from './carnival.js';
+import spook from './spook.js';
 import hunting from './hunting.js';
 import chocolate from './chocolate.js';
 import enchanting from './enchanting.js';
@@ -63,6 +65,8 @@ export const GUIDES = [
   reforges,
   collectibles,
   diana,
+  carnival,
+  spook,
   chocolate,
   enchanting,
   alchemy,

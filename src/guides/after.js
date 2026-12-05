@@ -213,6 +213,20 @@ export const AFTER = {
     ],
     related: ['collectibles', 'diana'],
   },
+  carnival: {
+    goals: [
+      'Все 15 целей Chantelle закрываются раз в год: вместе это 1 200 Carnival Tokens.',
+      'Все перки Events Shop: бонусы к Spooky Festival, Fishing Festival и другим событиям.',
+    ],
+    related: ['spook', 'chocolate'],
+  },
+  spook: {
+    goals: [
+      'Recombobulator 3000 и Greater Spook на каждую вещь: Primal Fear появляется раз в 15 секунд при Fear 115.',
+      'Scare Fragment и Black Woolen Yarn у Vargul идут на продажу и на Mythic Black Cat.',
+    ],
+    related: ['carnival', 'bestiary'],
+  },
 };
 for (const id of SLAYERS) AFTER[id] = { goals: slayerGoals, related: [...SLAYERS.filter(x => x !== id), 'dungeons'] };
 

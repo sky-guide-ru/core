@@ -24,14 +24,15 @@ export function employeeCostTo(i, from, to, cf) {
 // Time Tower: цена уровня = (4,5 млн + 0,5 млн·CF)·множитель уровня
 export const TOWER_MULT = [0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 30, 40];
 export const towerCost = (nextLevel, cf) => (4.5e6 + 0.5e6 * cf) * (TOWER_MULT[nextLevel - 1] || 0);
+// Потолок Chocolate — вики 05.12.2026 (поднят в сентябре 2026: 500 млн / 1,2 / 5 / 25 / 50 / 100 млрд).
 // Престиж: [требуется Chocolate с прошлого престижа, множитель, кап сотрудников, предел Chocolate на фабрике]
 export const PRESTIGES = {
   1: { need: 0, mult: 1, cap: 120, maxChocolate: 500e6 },
   2: { need: 150e6, mult: 1.1, cap: 140, maxChocolate: 1.2e9 },
-  3: { need: 1e9, mult: 1.25, cap: 160, maxChocolate: 4e9 },
-  4: { need: 4e9, mult: 1.5, cap: 180, maxChocolate: 10e9 },
-  5: { need: 10e9, mult: 2, cap: 200, maxChocolate: 25e9 },
-  6: { need: 30e9, mult: 2.5, cap: 220, maxChocolate: 60e9 },
+  3: { need: 1e9, mult: 1.25, cap: 160, maxChocolate: 5e9 },
+  4: { need: 4e9, mult: 1.5, cap: 180, maxChocolate: 25e9 },
+  5: { need: 10e9, mult: 2, cap: 200, maxChocolate: 50e9 },
+  6: { need: 30e9, mult: 2.5, cap: 220, maxChocolate: 100e9 },
 };
 export const EMPLOYEES = [
   { key: 'rabbit_bro', name: 'Rabbit Bro', cps: 1 },
@@ -43,7 +44,7 @@ export const EMPLOYEES = [
   { key: 'rabbit_dog', name: 'Rabbit Dog', cps: 7 },
 ];
 export const TIME_TOWER_MAX = 15;
-export const HITMAN_SLOTS = 28; // fandom: всего 28 слотов за 291 611 000 монет
+export const HITMAN_SLOTS = 28; // вики: всего 28 слотов за 292 111 000 монет
 export const SHRINE_COSTS = [10, 20, 30, 40, 60, 80, 100, 120, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700].map(x => x * 1e6);
 export const COACH_COSTS = [2.2, 3.9, 5.3, 7.2, 9.7, 13, 18, 24, 32, 43, 59, 79, 110, 140, 190, 260, 350, 480, 650, 870].map(x => x * 1e6);
 
@@ -116,9 +117,9 @@ export function chocolateAdvice(ch) {
     tips.push({ id: 'cf-prestige', prio: ready ? 88 : 60, icon: 'PRESTIGE_CHOCOLATE_REALM',
       title: ready ? tx`Можно сделать престиж ${prestige + 1}` : tx`Престиж ${prestige + 1}: ${short(since)} из ${short(next.need)}`,
       text: tx`Множитель ${P.mult}× → ${next.mult}×, кап сотрудников ${P.cap} → ${next.cap}${prestige + 1 === 2 ? ', откроется Time Tower' : prestige + 1 === 3 ? ', откроется Rabbit Shrine' : prestige + 1 === 4 ? ', откроется Coach Jackrabbit' : prestige + 1 === 6 ? ', откроются Divine-кролики' : ''}. `
-        + (ready ? 'Престиж сбрасывает Chocolate и сотрудников, найденные кролики и Rabbit Barn остаются. Что ещё обнулится, видно в подсказке кнопки престижа: потрать перед ним лишний Chocolate в Chocolate Shop (траты там открывают кроликов-вех).' : tx`Осталось ${short(next.need - since)} Chocolate с прошлого престижа.`) });
+        + (ready ? 'Повышение уровня обнуляет Chocolate, сотрудников и улучшения, остаются найденные кролики и Rabbit Barn. Потрать перед ним лишний Chocolate в Chocolate Shop: траты там открывают кроликов-вех.' : tx`Осталось ${short(next.need - since)} Chocolate с прошлого престижа.`) });
   }
-  // 5. Апгрейды, которые не сбрасываются престижем
+  // 5. Улучшения (по вики сбрасываются при повышении уровня, кроме Rabbit Barn)
   if (prestige >= 2 && ch.timeTower < TIME_TOWER_MAX) {
     tips.push({ id: 'cf-tower', prio: 70, title: tx`Time Tower: ур. ${ch.timeTower} из ${TIME_TOWER_MAX}`,
       text: tx`Каждый уровень +0,1× к множителю на время работы башни (на ${TIME_TOWER_MAX} ур. +1,5×). Три заряда по 8 часов, каждый — час ускорения.` });

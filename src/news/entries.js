@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-events', date: '2026-12-05', kind: 'new', title: 'Chocolate Factory, Carnival, The Great Spook',
+    items: [
+      '[Chocolate Factory](guides/chocolate#shop): цены магазина, уровни фабрики, сотрудники и кролики по редкости.',
+      '[Carnival](guides/carnival#masks): три игры с очками на медали, цели Chantelle, маски у Doug и перки Events Shop.',
+      '[The Great Spook](guides/spook#alchemist): как добыть каждый предмет для Tyashoi Alchemist и сколько ждать Primal Fear.',
+    ],
+  },
+  {
     id: '2026-12-05-museum', date: '2026-12-05', kind: 'better', title: 'Музей и коллекции: вехи, Tia, Abiphone',
     items: [
       '[Музей](guides/museum#milestones): награды вех по номерам, план до следующей вехи и предметы, которые уже можно сдать.',
