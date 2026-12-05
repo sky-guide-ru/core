@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.4.21
+## 0.4.22
 
 - RU: гайд The Forge по шаблону v1 (`guides/forge-view.js`): рецепты кузницы из справочника (`sources` вида `forge`) по группам со временем с учётом Quick Forge игрока, требованием HotM и материалами, слоты и ускорения, путь по этапам. Блоки «что в слотах», прибыль и улучшение бура сохранены.
 - RU: кузница: слотов от 2 до 7 по тиру HotM (`forgeSlots`, `FORGE_SLOTS_MAX`; раньше максимум 5 и слот от Core of the Mountain), Quick Forge 10% + 0,5% за уровень и 30% на 20 уровне (`quickForgeOf`); кузница открывается с HotM 2. Те же формулы в способах заработка.
@@ -14,6 +14,11 @@
 - EN: shared branch blocks in `guides/branch-view.js`: level unlocks from `requires` edges and a stage path from the branch label. Used in Mining (HotM and Mining) and Fishing.
 - EN: Fishing: a rare Sea Creature drops block from the catalog: creatures by zone, rare drops with chances and the Fishing requirement. Creature levels and weights are checked against the wiki; Night Squid is replaced with Inkling and Sea Guardian with Jumpin' Jack.
 - EN: Trophy Fish: the stat is named Trophy Chance as in the game (the old name stays an alias in stat parsing); the player's stat also counts accessories and Equipment from the catalog; a new gold and diamond chance block.
+
+## 0.4.21
+
+- RU: вики: у каждой вещи в `usedIn` поле `via` — вид рецепта из источника ребра (`craft`, `mutation`, `forge`, `anvil`, `prestige`, `fusion`); сайт подписывает «Идёт в мутации», «Идёт в Forge» и т.д. вместо «Идёт в крафт» для всего.
+- EN: wiki: every `usedIn` entry carries `via`, the recipe kind (craft, mutation, forge, anvil, prestige, fusion), so the site labels mutations, Forge and Anvil uses correctly instead of calling everything crafting.
 
 ## 0.4.20
 
