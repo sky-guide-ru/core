@@ -38,8 +38,8 @@ export function trophyRanks(m) {
   };
 }
 const combatLvl = m => lvl(m?.skills?.combat);
-// Лава — только на Crimson Isle, а туда пускают с Combat 24 (server/guides/crimson-data.js)
-const crimsonAccess = m => ({ ...need('Combat', combatLvl(m), 24), text: 'Combat 24+ (вход на Crimson Isle)' });
+// Лава — только на Crimson Isle, а туда пускают с Combat 22 (server/guides/crimson-data.js)
+const crimsonAccess = m => ({ ...need('Combat', combatLvl(m), 22), text: 'Combat 22+ (вход на Crimson Isle)' });
 
 /**
  * Сколько чистыми приносит одна штука, если продавать units штук в час.

@@ -40,13 +40,13 @@ test('Crimson Isle: репутация до следующего тира, сл�
   assert.match(quests.rows.find(r => /Rescue/.test(r[0]))[1], /Cathedral/);
 });
 
-test('Crimson Isle: без Combat 24 — закрыт; без фракции — старт у Elle', () => {
+test('Crimson Isle: без Combat 22 — закрыт; без фракции — старт у Elle', () => {
   const m = ownercatMember();
   m.skills.combat = { level: 20 };
   m.crimson = { faction: null, barbarianRep: 0, mageRep: 0, kuudra: {}, dojo: {} };
   let g = buildGuide('crimson', m, {}, deps);
   assert.equal(g.status, 'locked');
-  assert.match(g.next[0].title, /Combat до 24/);
+  assert.match(g.next[0].title, /Combat до 22/);
   m.skills.combat = { level: 30 };
   g = buildGuide('crimson', m, {}, deps);
   assert.equal(g.status, 'start');

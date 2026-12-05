@@ -23,7 +23,7 @@
  " Другие этажи: {0}.": " Other floors: {0}.",
  "Платный сундук Kuudra {0} в среднем стоит {1}, ключ обходится в {2} (монеты эмиссару + материалы по ценам Bazaar), чистыми {3} за заход. Больше всего дают: {4}. Темп {5}–{6} заходов в час с сыгранной группой. {7}Kismet Feather для перекрутки и бесплатный сундук не учтены; броня посчитана по цене обычной брони без тира и атрибутов, как она и выпадает.": "The paid Kuudra {0} chest is worth {1} on average, the key costs {2} (coins to the Emissary + materials at Bazaar prices), {3} net per run. Most value comes from: {4}. A pace of {5}–{6} runs per hour with a practiced party. {7}Kismet Feather rerolls and the free chest aren't counted; armor is valued at the price of plain armor without tier and attributes, as it drops.",
  "Рынок не заберёт всё сразу ({0}): лишнее в доход в час не входит. ": "The market won't absorb everything at once ({0}): the excess isn't included in hourly income. ",
- "Combat 24+ (вход на Crimson Isle)": "Combat 24+ (Crimson Isle entry)",
+ "Combat 22+ (вход на Crimson Isle)": "Combat 22+ (Crimson Isle entry)",
  "Репутация фракции {0}+": "Faction reputation {0}+",
  "Пройден Kuudra {0}": "Cleared Kuudra {0}",
  "Броня Crimson Isle (Aurora/Terror/Crimson)": "Crimson Isle armor (Aurora/Terror/Crimson)",

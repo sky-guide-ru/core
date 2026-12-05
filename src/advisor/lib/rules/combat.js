@@ -355,13 +355,13 @@ export function crimsonRules(ctx, add) {
   const farmTier = unlocked.filter(t => KUUDRA_TIERS.indexOf(t) <= (highestDone ? KUUDRA_TIERS.indexOf(highestDone) + 1 : 0)).pop() || KUUDRA_TIERS[0];
 
   if (!c.faction) {
-    // Остров открывается с Combat 24: до него ведёт шаг Combat («Combat … → 24: откроет Crimson Isle»)
-    if ((ctx.m.skills?.combat?.level ?? 99) < 24) return;
+    // Остров открывается с Combat 22: до него ведёт шаг Combat («Combat … → 22: откроет Crimson Isle»)
+    if ((ctx.m.skills?.combat?.level ?? 99) < 22) return;
     add({
       id: 'crimson-faction', cat: 'Crimson Isle и Kuudra', priority: 60, effort: 'часы',
       title: 'Открой Crimson Isle и выбери фракцию',
       why: 'Без фракции нет квестов репутации, а без репутации не открываются тиры Kuudra.',
-      how: ['На Crimson Isle ведёт лаунчпад в глубине Spider\'s Den (нужен Combat 24)', 'Mages (Scarleton) или Barbarians (Dragontail): на тиры Kuudra засчитывается репутация любой. Сменить можно у Elle, но репутация сгорит'],
+      how: ['На Crimson Isle ведёт лаунчпад в глубине Spider\'s Den (нужен Combat 22)', 'Mages (Scarleton) или Barbarians (Dragontail): на тиры Kuudra засчитывается репутация любой. Сменить можно у Elle, но репутация сгорит'],
     });
     return;
   }

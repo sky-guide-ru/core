@@ -14,6 +14,16 @@
 
 export const NEWS = [
   {
+    id: '2026-12-05-kuudra', date: '2026-12-05', kind: 'better',
+    title: 'Новые гайды Kuudra и Crimson Isle',
+    items: [
+      '[Kuudra](guides/kuudra#tiers): тиры с лутом сундука, цена ключа по живым ценам и средний доход с забега.',
+      'Броня Kuudra по комплектам с лесенкой тиров, звёзды и prestige со стоимостью в Crimson Essence.',
+      '[Crimson Isle](guides/crimson#rep): титулы фракции, все способы набрать репутацию, Dojo и пояса.',
+      'Мини-боссы с шансом Kuudra Key и редким дропом, мобы по зонам, Vanquisher и Matriarch.',
+    ],
+  },
+  {
     id: '2026-12-04-garden', date: '2026-12-04', kind: 'new',
     title: 'Гайд Garden и новый Farming',
     items: [

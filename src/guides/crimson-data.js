@@ -88,7 +88,7 @@ export const MINIBOSSES = [
   { id: 'BARBARIAN_DUKE_X', name: 'Barbarian Duke X', where: 'окраина Dragontail', text: 'Пиглин-вожак варваров.' },
   { id: 'MAGE_OUTLAW', name: 'Mage Outlaw', where: 'за стенами Scarleton', text: 'Изгнанный маг.' },
   { id: 'ASHFANG', name: 'Ashfang', where: 'руины бастиона за Пустошами', text: 'Огромный блейз.' },
-  { id: 'MAGMA_BOSS', name: 'Magma Boss', where: 'Magma Chamber в вулкане', text: '200 млн здоровья, появляется каждые 2 минуты во всех лобби одновременно.' },
+  { id: 'MAGMA_BOSS', name: 'Magma Boss', where: 'Magma Chamber в вулкане', text: '160 млн здоровья, появляется каждые 2 минуты во всех лобби одновременно.' },
 ];
 
 /** Dojo по профилю: очки и ранг каждого испытания, сумма, сколько пройдено. */

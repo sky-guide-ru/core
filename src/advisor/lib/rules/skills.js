@@ -71,7 +71,7 @@ export function quickRules(ctx, add) {
 
 // Уровни скилла, которые что-то открывают: цель шага — ближайший такой рубеж, а не максимум
 const SKILL_UNLOCKS = {
-  combat: [[15, 'Catacombs (Entrance)'], [24, 'Crimson Isle']],
+  combat: [[15, 'Catacombs (Entrance)'], [22, 'Crimson Isle']],
   mining: [[12, 'Dwarven Mines']],
 };
 
