@@ -1,4 +1,9 @@
 {
+ "Зачарования, зелья и питомцы в гайдах": "Enchantments, potions and pets in guides",
+ "[Enchanting](guides/enchanting#enchants): все зачарования по типу вещи с эффектом, источником и ценой книги.": "[Enchanting](guides/enchanting#enchants): every enchantment by item type with its effect, source and book price.",
+ "Alchemy: все зелья с эффектом, длительностью и коллекцией, которая открывает рецепт.": "Alchemy: every potion with its effect, duration and the collection that unlocks the recipe.",
+ "[Taming](guides/taming#kat-costs): цена и срок каждого повышения у Kat, со скидкой за уровень питомца.": "[Taming](guides/taming#kat-costs): cost and time of every Kat upgrade, with the pet level discount.",
+ "Питомцы по скиллам и все предметы питомцев: что дают и как получить.": "Pets by skill and every pet item: what they give and how to get them.",
  "Редкий дроп Sea Creatures в Fishing": "Rare Sea Creature drops in Fishing",
  "[Fishing](guides/fishing#sea-drops): редкий дроп каждого Sea Creature с шансами, по зонам.": "[Fishing](guides/fishing#sea-drops): rare drops of every Sea Creature with chances, by zone.",
  "Уровни Fishing с тем, что открывает каждый, и путь снаряжения по этапам.": "Fishing levels with what each one unlocks, and a gear path by stage.",

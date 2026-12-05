@@ -116,3 +116,51 @@ export function checklistTiles(items, { yes = 'есть', no = 'нет', size } 
     })),
   };
 }
+
+const cellText = c => (c && typeof c === 'object' ? c.text : c == null ? '' : String(c));
+
+/**
+ * Таблица секции → плитки «Шаблона гайда v1». Имя — столбец name, крупное значение — столбец value,
+ * подпись — столбец sub, остальные столбцы идут фактами «заголовок: значение». Тон первой ячейки:
+ * good — плитка отмечена, muted — приглушена. current — индекс строки «ты здесь».
+ */
+export function tableTiles(sec, { name = 0, value = 1, sub = null, show = null, size = 'sm', skip = [], here = 'ты здесь' } = {}) {
+  const cols = sec.columns || [];
+  return {
+    type: 'tiles', size, ...(show ? { show } : {}),
+    items: (sec.rows || []).map((row, i) => {
+      const head = row[name];
+      const item = head && typeof head === 'object' ? head.item : null;
+      const tone = head && typeof head === 'object' ? head.tone : null;
+      const facts = row.map((c, j) => [cols[j] || '', cellText(c)]).filter(([k, v], j) => j !== name && j !== value && j !== sub && !skip.includes(j) && k && v && v !== '—');
+      return {
+        key: String(i), icon: item || null, ...(item ? { open: item } : {}), name: cellText(head),
+        ...(sub != null && cellText(row[sub]) ? { sub: cellText(row[sub]) } : {}),
+        ...(value != null && cellText(row[value]) && cellText(row[value]) !== '—' ? { value: cellText(row[value]) } : {}),
+        ...(sec.current === i ? { chip: { text: here, tone: 'good' }, state: 'next' } : tone === 'good' ? { state: 'done' } : tone === 'muted' ? { state: 'off' } : {}),
+        ...(facts.length ? { facts } : {}),
+      };
+    }),
+  };
+}
+
+/** Абзацы секции → плитки с коротким заголовком: names[i] — заголовок i-го абзаца, icons[i] — значок. */
+export function textTiles(text, names = [], icons = []) {
+  return { type: 'tiles', size: 'sm', items: (text || []).map((t, i) => ({ key: String(i), name: names[i] || '', text: t, icon: icons[i] || null })) };
+}
+
+/**
+ * Дорисовывает view секциям, у которых его нет: чек-лист и таблица — плитками, текст — плитками, если у секции есть tile.names.
+ * Настройки плиток секция несёт в поле tile (оно убирается): { value, sub, show, skip, names, icons }.
+ */
+export function autoViews(sections) {
+  for (const s of sections) {
+    const o = s.tile || {};
+    delete s.tile;
+    if (s.view) continue;
+    if (s.kind === 'checklist') s.view = checklistTiles(s.items, { size: 'sm' });
+    else if (s.kind === 'table' && s.rows?.length) s.view = tableTiles(s, o);
+    else if (s.kind === 'text' && o.names) s.view = textTiles(s.text, o.names, o.icons);
+  }
+  return sections;
+}

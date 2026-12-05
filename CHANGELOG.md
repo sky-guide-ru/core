@@ -2,6 +2,17 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.23
+
+- RU: гайд Enchanting по шаблону v1 (`guides/enchanting-view.js`): все зачарования из справочника по типу вещи (максимум, эффект на максимуме, источники, цена книги, конфликты), «Уровни Enchanting» из требований книг, ставки Superpairs, Chronomatron и Ultrasequencer плитками с «ты здесь».
+- RU: гайд Alchemy (`guides/alchemy-view.js`): блок «Все зелья» из справочника (эффект, длительность, коллекция рецепта по `unlockedCollTiers` и общей коллекции коопа, способ получения невариваемых), остальные блоки плитками.
+- RU: гайд Taming (`guides/taming-view.js`): «Что открывают уровни Taming», цена и срок каждого повышения у Kat из справочника (`sources` вида `kat`, скидка 0,3% за уровень своего питомца), все питомцы по скиллам и все предметы питомцев.
+- RU: `guides/gathering-util.js`: `tableTiles`, `textTiles` и `autoViews` — таблицы и тексты гайда плитками без своего блока.
+- EN: Enchanting guide on template v1: every enchantment from the catalog by item type (max level, effect at max, sources, book price, conflicts), Enchanting level unlocks from book requirements, Superpairs, Chronomatron and Ultrasequencer stakes as tiles.
+- EN: Alchemy guide: an "All potions" block from the catalog (effect, duration, recipe collection, how to get non-brewable ones), other blocks as tiles.
+- EN: Taming guide: Taming level unlocks, cost and time of every Kat upgrade from the catalog with the 0.3% per level discount, all pets by skill and all pet items.
+- EN: `tableTiles`, `textTiles` and `autoViews` in `guides/gathering-util.js` turn guide tables and texts into tiles.
+
 ## 0.4.22
 
 - RU: гайд The Forge по шаблону v1 (`guides/forge-view.js`): рецепты кузницы из справочника (`sources` вида `forge`) по группам со временем с учётом Quick Forge игрока, требованием HotM и материалами, слоты и ускорения, путь по этапам. Блоки «что в слотах», прибыль и улучшение бура сохранены.

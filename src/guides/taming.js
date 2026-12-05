@@ -4,7 +4,8 @@
 // Сверено 28.11.2026 по hypixel-skyblock.fandom.com: Taming, Pets (Leveling, Exp Sharing, Upgrading Rarity),
 // Pet Items, Exp Share, Exp Share Core, Pet Food (Pet_Candies), Fann, Kat, George, Beastmaster Crest.
 // Опыт до 100 — таблица pet_levels NEU (constants/pets.json), до 200 у драконов — custom_pet_leveling.
-import { fmt, short, plural, constants, cell, topNext } from './gathering-util.js';
+import { fmt, short, plural, constants, cell, topNext, autoViews } from './gathering-util.js';
+import { petIndex, ownPets, tamingStatsView, petsView, katView, petItemsView, tamingLevelsView, PET_RARITY } from './taming-view.js';
 import { RARITY } from './pets.js';
 import { tamingCapPlan, TAMING_MAX_CAP } from '../analysis/pet-score.js';
 import { activePerks } from '../calendar/index.js';
@@ -186,6 +187,9 @@ export function build(m, ctx) {
   };
   const sections = [];
   const next = [];
+  const guest = !!m.guest;
+  const catPets = petIndex(ctx.catalog);
+  const own = ownPets(m);
 
   // --- Taming: вехи ---
   const katMax = [...KAT_TAMING].reverse().find(k => taming >= k.lvl);
@@ -200,10 +204,20 @@ export function build(m, ctx) {
       { text: 'Taming 50: George берёт питомцев за кап', done: taming >= 50 },
       { text: tx`Кап Taming ${TAMING_MAX_CAP}: George получил 10 питомцев`, done: cap >= TAMING_MAX_CAP, hint: cap < TAMING_MAX_CAP ? tx`сдано ${m.tamingSacrificed || 0} из 10` : undefined },
     ],
+    view: tamingStatsView(ctx, { taming, cap, maxCap: TAMING_MAX_CAP, katMax: RARITY_NAME[katMax?.tier ?? 1], own: catPets.filter(p => own.has(p.type)).length || own.size, total: catPets.length || own.size, active: active ? petLabel(ctx, active) : '' }),
+  });
+  const lvView = tamingLevelsView(ctx, { taming, guest, katTiers: KAT_TAMING });
+  if (lvView) sections.push({
+    kind: 'table', title: 'Что открывают уровни Taming', news: 'taming-levels',
+    note: 'Тренировки Fann из наград уровней справочника и ступени Kat. Каждый уровень сверх того даёт +1% опыта питомцам и +1 Pet Luck.',
+    columns: ['Уровень', 'Что открывается'],
+    rows: lvView.items.map(t => [cell(t.name, { tone: t.state === 'done' ? 'good' : undefined }), t.list.join('; ')]),
+    view: lvView,
   });
 
   sections.push({
-    kind: 'text', title: 'Как растёт Taming',
+    kind: 'text', title: 'Как растёт Taming', news: 'growth',
+    tile: { names: ['Только с активным питомцем', 'Свой скилл', 'Что не даёт опыта', 'Что даёт уровень'], icons: ['PET_ITEM_EXP_SHARE', 'DIAMOND_SWORD', 'BARRIER', 'PET_ITEM_LUCKY_CLOVER'] },
     text: [
       'Taming растёт только вместе с активным питомцем: питомец получает опыт от твоих скиллов, а Taming — свою долю от него.',
       'Больше всего дают скиллы того же типа, что и питомец: Combat-питомец в бою, Mining-питомец на шахте. С чужого скилла и питомец, и Taming получают в три раза меньше.',
@@ -223,7 +237,7 @@ export function build(m, ctx) {
     reindeer: pets.some(p => p.type === 'REINDEER') ? cell('есть', { tone: 'good' }) : cell('—', { tone: 'muted' }),
   };
   sections.push({
-    kind: 'table', title: 'Что ускоряет опыт питомца', news: 'xp',
+    kind: 'table', title: 'Что ускоряет опыт питомца', news: 'xp', tile: { value: 1, sub: 3 },
     note: 'Все множители перемножаются. Wisdom твоего скилла тоже работает: больше опыта скилла — больше питомцу.',
     columns: ['Источник', 'Множитель', 'Как работает', 'У тебя'],
     rows: XP_FACTORS.map(f => [f.name, cell(f.mult, { tone: f.mult.startsWith('×0') ? 'bad' : 'good' }), f.text, facStatus[f.key] || cell('—', { tone: 'muted' })]),
@@ -239,7 +253,7 @@ export function build(m, ctx) {
     .sort((a, b) => Number(b.active) - Number(a.active) || tierOf(b) - tierOf(a) || (b.exp || 0) - (a.exp || 0)).slice(0, 12);
   if (growing.length) {
     sections.push({
-      kind: 'table', title: 'Твои питомцы: где качать',
+      kind: 'table', title: 'Твои питомцы: где качать', news: 'own', tile: { value: 1, sub: 2 },
       note: 'Лучший питомец каждого вида, который ещё не на максимуме. «Полный опыт» — скилл, от которого питомец растёт без штрафа.',
       columns: ['Питомец', 'Уровень', 'Полный опыт', 'До максимума', 'Предмет'],
       rows: growing.map(p => {
@@ -257,7 +271,7 @@ export function build(m, ctx) {
 
   // --- Exp Boost ---
   sections.push({
-    kind: 'table', title: 'Предметы Exp Boost',
+    kind: 'table', title: 'Предметы Exp Boost', news: 'boosts', tile: { value: 1, sub: 2 },
     note: tx`Предмет питомца даёт бонус только к опыту своего скилла (All Skills — ко всем). Если надеть новый предмет, старый вернётся за плату (от 25 тыс. до 2,5 млн по редкости), так что Exp Boost на время прокачки не пропадает.${market ? ' Цена — Bazaar или самый дешёвый лот аукциона.' : ''}`,
     columns: market ? ['Предмет', 'Бонус', 'Скилл', 'Где взять', 'Цена'] : ['Предмет', 'Бонус', 'Скилл', 'Где взять'],
     rows: EXP_BOOSTS.map(b => {
@@ -273,7 +287,7 @@ export function build(m, ctx) {
   const fitsMine = it => it.pet ? pets.some(p => p.type === it.pet || (it.pet === 'HORSE' && p.type === 'SKELETON_HORSE')) : true;
   const itemRows = PET_ITEMS.filter(it => !it.pet || fitsMine(it));
   sections.push({
-    kind: 'table', title: 'Предметы для питомцев: статы и бонусы', news: 'items',
+    kind: 'table', title: 'Предметы для питомцев: статы и бонусы', news: 'items', tile: { value: null, sub: 1, show: 9 },
     note: tx`Один предмет на питомца: ПКМ по призванному питомцу с предметом в руке. Проценты (Claws, Remedies, Textbook, Relic) умножают статы самого питомца, поэтому их ставят питомцам, у которых этих статов много. Предметы с Diana падают с мифических мобов Mythological Ritual.${market ? ' Цена — Bazaar или самый дешёвый лот аукциона.' : ''}`,
     columns: market ? ['Предмет', 'Для чего', 'Что даёт', 'Кому', 'Где взять', 'Цена'] : ['Предмет', 'Для чего', 'Что даёт', 'Кому', 'Где взять'],
     rows: itemRows.map(it => {
@@ -290,7 +304,7 @@ export function build(m, ctx) {
   // --- Exp Share ---
   const shareNow = expShareRate(taming, { item: shareItem, diana: sharing });
   sections.push({
-    kind: 'table', title: 'Exp Share: качать питомцев, пока они в меню', news: 'share',
+    kind: 'table', title: 'Exp Share: качать питомцев, пока они в меню', news: 'share', tile: { value: 1, sub: 3 },
     note: tx`Меню /pets → Exp Share. Питомец в слоте получает долю опыта активного питомца (штраф чужого скилла и ×1,5 за Mining и Fishing действуют). Без активного питомца слоты не качаются. Твоя доля сейчас: ${String(shareNow).replace('.', ',')}%.`,
     columns: ['Что даёт', 'Доля', 'Как получить', 'У тебя'],
     rows: [
@@ -304,7 +318,7 @@ export function build(m, ctx) {
   // --- Fann ---
   const legLeft = XP_TO_100[4];
   sections.push({
-    kind: 'table', title: 'Fann: тренировка за монеты', news: 'fann',
+    kind: 'table', title: 'Fann: тренировка за монеты', news: 'fann', tile: { value: 2 },
     note: tx`Fann в Pet Care (Hub) тренирует питомца, пока ты играешь: 1, 5, 10, 20 дней или до нужного уровня. Нужен Taming 10${taming >= 10 ? '' : tx` (у тебя ${taming})`}. Owl рядом даёт до +10% опыта и до −5% цены. Слоты 2 и 3 открываются за 5 Great и 1 Ultimate Carrot Candy для Hootie. Цены и опыт — по вики, точные цифры видны в меню Fann.`,
     columns: ['Тренировка', 'Цена в день', 'Опыт в день', 'Монет за 1 млн опыта', 'Legendary 1 → 100'],
     rows: FANN.map(f => [
@@ -318,7 +332,7 @@ export function build(m, ctx) {
 
   // --- Еда ---
   sections.push({
-    kind: 'table', title: 'Carrot Candy и другая еда',
+    kind: 'table', title: 'Carrot Candy и другая еда', news: 'food', tile: { value: 1 },
     note: 'ПКМ по питомцу с едой в руке. Carrot Candy — не больше 10 за жизнь питомца, и покупатели ценят «съевших конфеты» ниже (у Legendary и выше отметка пропадает, если питомец дошёл до 100 без них). Chyme и Pet Cake — без лимита и без отметки.',
     columns: market ? ['Еда', 'Опыт', 'Лимит 10', 'Где взять', 'Цена', 'Монет за 1 млн опыта'] : ['Еда', 'Опыт', 'Лимит 10', 'Где взять'],
     rows: FOOD.map(f => {
@@ -330,7 +344,7 @@ export function build(m, ctx) {
 
   // --- Сколько опыта до 100 ---
   sections.push({
-    kind: 'table', title: 'Сколько опыта до 100 уровня',
+    kind: 'table', title: 'Сколько опыта до 100 уровня', news: 'to100', tile: { value: 1 },
     note: 'Опыт с 1 уровня. Kat сохраняет весь опыт при повышении редкости и пересчитывает уровень, поэтому качать можно до или после повышения.',
     columns: ['Редкость', 'Опыт до 100', 'Ultimate Carrot Candy', 'Fann Turbo!'],
     rows: [
@@ -354,7 +368,7 @@ export function build(m, ctx) {
     if (deals.length) {
       const how = cheap.food ? ctx.name(cheap.food.id) : cheap.name;
       sections.push({
-        kind: 'table', title: 'Выгодно ли докачать до 100', news: 'profit',
+        kind: 'table', title: 'Выгодно ли докачать до 100', news: 'profit', tile: { value: 4 },
         note: tx`Разница цен на аукционе: 100 уровень против самого дешёвого лота. Опыт посчитан по самому дешёвому способу сейчас — ${how} (${short(cheap.perXp * 1e6)} за 1 млн опыта). Продажа на аукционе стоит ещё около 1–2% налога.`,
         columns: ['Питомец', 'Дешёвый лот', '100 уровень', 'Опыт докачать', 'Итог'],
         rows: deals.map(d => [
@@ -374,7 +388,7 @@ export function build(m, ctx) {
   if (cap < TAMING_MAX_CAP) {
     const plan = tamingCapPlan({ tamingCap: cap, sacrificed: m.tamingSacrificedTypes || [], pets, price: market ? ctx.price : () => 0, npcOnly: !market });
     sections.push({
-      kind: 'checklist', title: tx`Кап Taming ${cap} → ${TAMING_MAX_CAP}: питомцы для George`,
+      kind: 'checklist', news: 'george', title: tx`Кап Taming ${cap} → ${TAMING_MAX_CAP}: питомцы для George`,
       note: tx`${plan.text.intro} ${plan.text.note}`,
       items: [...(m.tamingSacrificedTypes || []).map(t => ({ text: tx`${petLabel(ctx, { type: t, tier: 'EPIC' })}`, done: true })),
         ...plan.candidates.map(c => ({ text: tx`${petLabel(ctx, { type: c.type, tier: c.minTier })} (${RARITY_NAME[RARITY.indexOf(c.minTier)]} или выше)`, done: false, item: c.id,
@@ -383,13 +397,40 @@ export function build(m, ctx) {
   }
 
   sections.push({
-    kind: 'text', title: 'Kat: повышение редкости',
+    kind: 'text', title: 'Kat: повышение редкости', news: 'kat',
+    tile: { names: ['Как работает', 'Скидка и ускорение', 'Кого Kat не берёт', 'Кого брать'], icons: ['KAT_FLOWER', 'KAT_BOUQUET', 'BARRIER', 'PET_ITEM_TIER_BOOST'] },
     text: [
       'Kat в Pet Care поднимает редкость на одну ступень за монеты и время; у части питомцев нужен ещё предмет. Опыт остаётся, уровень пересчитывается.',
       'Чем выше уровень питомца, тем дешевле: −0,3% цены за каждый уровень. Kat Flower (500 Bits) сокращает ожидание на день, Kat Bouquet — на 5 дней.',
       'Питомца с Tier Boost Kat не берёт. Bingo, Grandma Wolf, Kuudra, Montezuma и Wisp улучшаются своими способами.',
       'Какого питомца брать под занятие — в таблицах «Питомцы по этапам» гайдов Mining, Farming, Foraging, Fishing, Slayers и Dungeons.',
     ],
+  });
+
+  // --- Справочник: цены Kat, питомцы по скиллам, предметы питомцев ---
+  const kv = katView(ctx, catPets, { guest, own, taming, katTiers: KAT_TAMING });
+  if (kv) sections.push({
+    kind: 'table', title: 'Kat: цена и срок каждого повышения', news: 'kat-costs',
+    note: 'Цены, сроки и предметы из справочника. У твоих питомцев цена уже со скидкой за уровень и показаны только оставшиеся ступени.',
+    columns: ['Питомец', 'Всего монет', 'Ступени'],
+    rows: kv.items.map(t => [cell(t.name, { item: t.open }), t.value, t.facts.map(([k, v]) => tx`${k}: ${v}`).join('; ')]),
+    view: kv,
+  });
+  const pv = petsView(ctx, catPets, { guest, own });
+  if (pv) sections.push({
+    kind: 'table', title: 'Все питомцы по скиллам', news: 'pets',
+    note: 'Питомец получает полный опыт от своего скилла. Редкости, этап игры и способ получения — из справочника. Нажми на плитку, чтобы открыть карточку питомца.',
+    columns: ['Питомец', 'Скилл', 'Редкости'],
+    rows: catPets.map(p => [cell(p.name, { item: p.top }), SKILL_NAME[p.skill.toUpperCase()] || p.skill, tx`${PET_RARITY[p.tiers[0]]} → ${PET_RARITY[p.tiers[p.tiers.length - 1]]}`]),
+    view: pv,
+  });
+  const iv = petItemsView(ctx, { guest });
+  if (iv) sections.push({
+    kind: 'table', title: 'Все предметы питомцев', news: 'pet-items',
+    note: 'Каждый предмет питомца из справочника с эффектом и способом получения. Что дать конкретному питомцу — в блоке выше.',
+    columns: ['Предмет', 'Что даёт'],
+    rows: iv.items.map(t => [cell(t.name, { item: t.open }), t.text]),
+    view: iv,
   });
 
   // --- Что делать ---
@@ -426,7 +467,7 @@ export function build(m, ctx) {
     status: taming >= TAMING_MAX_CAP ? 'done' : taming ? 'progress' : 'start',
     level: { label: 'Taming', value: taming, max: cap },
     next: topNext(next),
-    sections,
+    sections: autoViews(sections),
   };
 }
 

@@ -121,5 +121,20 @@
  "До 30 Enchanting Wisdom. Выпадает в Superpairs или покупается на аукционе.": "Up to 30 Enchanting Wisdom. Drops from Superpairs or can be bought on the auction house.",
  "Enchanting {0}: до стола экспериментов {1} {2}.": "Enchanting {0}: {1} {2} to the Experimentation Table.",
  "Enchanting {0}, Superpairs до {1}. Serum: {2}/3.": "Enchanting {0}, Superpairs up to {1}. Serum: {2}/3.",
- "Enchanting и Experiments": "Enchanting and Experiments"
+ "Enchanting и Experiments": "Enchanting and Experiments",
+ "Strength от потраченной Vitality": "Strength from spent Vitality",
+ "Один заход": "One session",
+ "Заряды": "Charges",
+ "Заходы за Bits": "Sessions for Bits",
+ "Зачем стол": "Why the table matters",
+ "до {0} XP": "up to {0} XP",
+ "Редкие награды": "Rare rewards",
+ "Что даёт Serum": "What Serum gives",
+ "Лишние сыворотки": "Extra serums",
+ "Зачарования с требованием Enchanting из справочника и ставки стола. Нажми на книгу, чтобы открыть её карточку.": "Enchantments with an Enchanting requirement from the item database, plus table stakes. Click a book to open its card.",
+ "До 10 уровня": "Before level 10",
+ "С 10 уровня": "From level 10",
+ "Книжные полки": "Bookshelves",
+ "Зачарования: что на какую вещь": "Enchantments: what goes on which item",
+ "Все зачарования справочника по типу вещи: максимальный уровень, эффект на максимуме, откуда берётся и цена книги. Чего не хватает на твоих вещах — в разделе «Снаряжение» у каждого предмета.": "Every enchantment in the item database by item type: max level, effect at max, where it comes from and the book price. What your own items are missing is in the Gear section for each item."
 }

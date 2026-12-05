@@ -170,5 +170,14 @@
  "У тебя есть": "You have",
  "Хватит на": "Enough for",
  "Купить 1 шт": "Buy 1",
- "Твой запас на Bazaar": "Your stock on the Bazaar"
+ "Твой запас на Bazaar": "Your stock on the Bazaar",
+ "Воронки": "Hoppers",
+ "Остров должен быть загружен": "The island must be loaded",
+ "Ряды стоек": "Rows of stands",
+ "Вода и продажа": "Water and selling",
+ "Партиями": "In batches",
+ "Что даёт уровень": "What a level gives",
+ "Все зелья: эффект и как получить": "All potions: effect and how to get",
+ "Зелья из справочника на максимальном уровне: что дают, сколько длятся и какая коллекция открывает рецепт. Нажми на плитку, чтобы открыть карточку зелья.": "Potions from the item database at max level: what they give, how long they last and which collection unlocks the recipe. Click a tile to open the potion card.",
+ "Максимум": "Max"
 }
