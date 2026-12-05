@@ -1,4 +1,8 @@
 {
+ "Карточки предметов и Вики без сбоев": "Item cards and Wiki without crashes",
+ "Исправлен сбой, из-за которого карточка предмета иногда гасила весь сайт.": "Fixed a crash where an item card could sometimes blank the whole site.",
+ "Раздел «Миньоны» в [Вики](wiki) открывается без ошибки, а Cocoa Beans и Raw Salmon — полной карточкой.": "The Minions section of the [Wiki](wiki) opens without an error, and Cocoa Beans and Raw Salmon open as full cards.",
+ "Строки сетов в [Снаряжении](gear) открывают карточку, поиск в шапке больше не налезает на цены.": "Set rows in [Gear](gear) open the item card, and the header search no longer overlaps prices.",
  "Trophy Fish: точнее время плана": "Trophy Fish: more accurate plan time",
  "[Личный план](guides/trophy#plan) считает время по Fishing Speed удочки и Hunter Armor: исправлена ошибка в расчёте.": "[Personal plan](guides/trophy#plan) counts time from the Fishing Speed of the rod and Hunter Armor: a calculation error is fixed.",
  "Fishing: шаги «Что делать» разделены на воду, лаву и Trophy Fish по тому, где идёт рыбалка.": "Fishing: next steps are split into water, lava and Trophy Fish by where the fishing actually happens.",

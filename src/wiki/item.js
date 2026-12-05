@@ -56,6 +56,8 @@ function starsOf(stars = []) {
  * @param {{ price?: object, player?: object, gameMode?: string, lore?: string[], abilityText?: (a, i) => string|null }} [opt]
  */
 export function itemPage(id, cat, opt = {}) {
+  // NEU пишет варианты через дефис (INK_SACK-3), справочник — через двоеточие (INK_SACK:3)
+  if (!cat?.items?.[id] && /-\d+$/.test(String(id))) id = String(id).replace(/-(\d+)$/, ':$1');
   const c = cat?.items?.[id];
   if (!c) return null;
   const { player = null, price = null } = opt;
