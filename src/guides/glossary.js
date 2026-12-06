@@ -15,7 +15,7 @@ export const GLOSSARY = {
   double_hook: {
     names: ['Double Hook Chance', 'Double Hook', 'двойной улов', 'Двойной улов', 'двойной крючок', 'Двойной крючок'], kind: 'stat', title: 'Double Hook Chance',
     text: 'Шанс, что вместо одного Sea Creature клюнут сразу два. Вдвое больше опыта Fishing, дропа и убийств в бестиарий за один заброс.',
-    how: ['Посмотри текущее значение: SkyBlock Menu → Your SkyBlock Profile, стат Double Hook Chance.', 'Подними его Titan Line (+2) у Roddy, реофорджами удочки и снаряжением с этим статом.'],
+    how: ['Посмотри текущее значение: SkyBlock Menu → Your SkyBlock Profile, стат Double Hook Chance.', 'Подними его Titan Line (+2) у Roddy, Reforge удочки и снаряжением с этим статом.'],
     items: ['TITAN_LINE'],
   },
   hotspot: {
@@ -430,8 +430,8 @@ export const GLOSSARY = {
     items: ['BOOSTER_COOKIE'],
   },
   reforge: {
-    names: ['реофордж', 'реофорджи', 'реофорджами', 'Реофордж', 'реформу'], kind: 'mech', title: 'Reforge',
-    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем реофорджа (Reforge Stone) на наковальне Reforge Anvil.',
+    names: ['Reforge', 'Reforges'], kind: 'mech', title: 'Reforge',
+    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем Reforge Stone на наковальне Reforge Anvil.',
   },
 
   // ---------- Навыки (заголовки таблиц) ----------

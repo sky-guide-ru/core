@@ -496,7 +496,7 @@ export function buildObtainGuide(id, ctx) {
           mk.noLots
             ? { text: tx`Сейчас BIN-лотов с «${name}» нет, но вещь продаётся: за неделю ${fmtNum(mk.sold7 || 0)} шт., в среднем по ${fmtCoins(mk.price)}. Загляни позже — новые лоты появляются регулярно.` }
             : { text: tx`Найди «${name}» и выбери лот с пометкой BIN (Buy It Now) — самый дешёвый сейчас ${fmtCoins(mk.price)}${mk.count ? tx`, всего лотов: ${mk.count}` : ''}.` },
-          { text: 'Проверь в описании лота зачарования, реформу и звёзды: дешёвый лот часто «голый».' },
+          { text: 'Проверь в описании лота зачарования, Reforge и звёзды: дешёвый лот часто «голый».' },
           ...(mk.sell && !mk.noLots ? [{ text: mk.sellFrom === 'sales'
             ? tx`Продать: такие лоты недавно уходили в среднем за ${fmtCoins(mk.sell)}, после комиссий аукциона ~${fmtCoins(mk.sellNet)}.`
             : mk.sellFrom === 'cap'

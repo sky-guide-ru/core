@@ -122,7 +122,7 @@ export const PERK_RU = {
   inc_zealots_odds: 'Выше шанс Special Zealot.',
   combat_wisdom_in_end: 'Combat Wisdom в Крае.',
   edrag_cd: 'Больше крит. урона у питомца Ender Dragon.',
-  dragon_reforges_buff: 'Реформы Renowned и Spiked дают ещё и базовые статы.',
+  dragon_reforges_buff: 'Reforges Renowned и Spiked дают ещё и базовые статы.',
   increased_sup_chances: 'Выше шанс Superior Dragon, если ты положил Summoning Eye.',
   unbridled_rage: 'Больше опыта класса Berserk.',
   // Spider
