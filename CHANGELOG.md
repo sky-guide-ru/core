@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.4
+
+- RU: броня по ролям сверена с вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, страницы сетов Kuudra). Dungeons: «Классы» — переключатель класса с оружием и бронёй по вики (`CLASS_GEAR` с `armor`, `classesView` отдаёт `switch`); Healer носит Necron, а не Storm (`WITHER_SETS`, `WITHER_FAMILIES`). Kuudra: у каждого сета статы по тирам и тир, с которого он обгоняет сет Wither (`kuudraOvertakes`, `vsFacts`; для Crimson — расчёт удара по статам игрока), в «Звёзды и prestige» — сколько звёзд и Essence осталось до prestige и требования на ношение следующего тира; «свой» сет — тот, что уже есть. Справочник: броня с бонусом к стрелам (Terror, Maxor) получает роль `archer`. План: броня Kuudra подбирается под стиль (`kuudraFamilyFor`), а не всегда Crimson; лучнику из Wither советуется Necron, а не Maxor. `setOwned` в `catalog-kit.js`: сет по любой части и тиру Kuudra.
+- EN: armor by role checked against the wiki. Dungeons: the Classes block is a class switch with weapons and armor; Kuudra: per-tier set stats, the tier where a set overtakes its Wither counterpart, stars and Essence left until prestige; the catalog labels arrow-bonus armor as archer; the plan picks Kuudra armor for the player's style.
+
 ## 0.5.2
 
 - RU: «Новости Hypixel» (`src/hypixel-news/`): сбор постов о SkyBlock со страниц Changelog официальной вики (`collectPosts`, `parsePost`), черновик пересказа на русском и английском одним запросом к Claude (`writeDraft`), сверка каждого числа пересказа с оригиналом (`checkDraft`), правка текстом (`bodyToText`/`textToBody`) и вид для сайта (`publicPosts`). Хранение, расписание и публикация владельцем — в api.

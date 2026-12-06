@@ -3,7 +3,7 @@
 // Без справочника каждая функция возвращает null, и гайд показывает прежние таблицы.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
-import { card, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES } from './catalog-kit.js';
+import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES } from './catalog-kit.js';
 import { rankOf, SECRET_REQ, SPEED_MIN, SPEED_MIN_M, SCORE_ROWS, BLESSINGS } from './dungeons-rooms.js';
 
 const n = v => Number(v || 0);
@@ -262,18 +262,17 @@ export function classesView(ctx, { d, cls, gear, names }) {
   const cat = ctx.catalog;
   const guest = !!ctx.m?.guest;
   const order = Object.keys(names).sort((a, b) => Number(b === cls) - Number(a === cls) || n(d.classes?.[b]?.level) - n(d.classes?.[a]?.level));
-  const items = order.map(k => {
+  const options = order.map(k => {
     const g = gear[k] || { weapons: [], note: '' };
     const path = [...g.weapons].reverse().filter(id => !cat || card(cat, id));
-    return {
-      key: k, name: names[k], icon: g.weapons[0],
-      chip: guest ? null : k === cls ? { text: tx`выбран · ${n(d.classes?.[k]?.level)}`, tone: 'good' } : { text: tx`уровень ${n(d.classes?.[k]?.level)}`, tone: 'muted' },
-      state: !guest && k === cls ? 'next' : undefined,
-      text: g.note,
-      path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })),
-    };
+    const items = [
+      { key: 'w', name: tx`Оружие`, path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })) },
+      ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: g.armorHint, path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
+    ];
+    return { key: k, icon: g.weapons[0], label: names[k], ...(guest ? {} : { sub: k === cls ? tx`выбран · ${n(d.classes?.[k]?.level)}` : tx`уровень ${n(d.classes?.[k]?.level)}` }),
+      view: { type: 'tiles', size: 'sm', items, note: g.note } };
   });
-  return { type: 'tiles', size: 'sm', items };
+  return { type: 'switch', label: tx`Класс:`, options };
 }
 
 /** Вещи для заходов (Spirit Mask, Bonzo's Mask, Wither Cloak …): есть ли у игрока, этап и цена */

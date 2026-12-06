@@ -8,6 +8,7 @@ import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, stageOf, noMarket, stagesView, dropUsesBy, STAGES } from './catalog-kit.js';
 import { lootPrice } from './dungeon-view.js';
 import { KUUDRA_TIERS, KUUDRA_SETS } from './combat/data.js';
+import { hitGain } from '../calc/power.js';
 
 const n = v => Number(v || 0);
 const GEAR = new Set(['weapon', 'armor', 'accessory', 'equipment', 'pet']);
@@ -251,8 +252,49 @@ const SET_TEXT = {
   FERVOR: 'Танк: стаки Fervor за атаки, урон удара о землю растёт от здоровья и защиты.',
   HOLLOW: 'Поддержка: стаки Spirit копятся от атак игроков рядом.',
 };
+// Чем меряем сет и с каким сетом Wither той же роли сравниваем. Числа — сумма четырёх частей из справочника, без звёзд и бонусов сетов
+const SET_VS = {
+  CRIMSON: { stats: ['strength', 'critical_damage'], unit: 'Strength + Crit Damage', rival: 'POWER_WITHER', rivalName: "Necron's Armor", hit: true },
+  TERROR: { stats: ['critical_damage'], unit: 'Crit Damage', note: 'Strength у сета нет: урон стрел поднимают стаки Hydra Strike, по статам с Necron\'s Armor его не сравнить.' },
+  AURORA: { stats: ['intelligence'], unit: 'Intelligence', rival: 'WISE_WITHER', rivalName: "Storm's Armor" },
+  FERVOR: { stats: ['health', 'defense'], unit: 'Health / Defense', each: true, rival: 'TANK_WITHER', rivalName: "Goldor's Armor" },
+  HOLLOW: { stats: ['intelligence', 'mending'], unit: 'Intelligence / Mending', each: true, note: 'У сетов Wither нет Mending: это отдельная роль поддержки.' },
+};
+const SLOTS4 = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+const setSum = (cat, base, keys) => keys.map(k => Math.round(SLOTS4.reduce((a, sl) => a + n(card(cat, `${base}_${sl}`)?.stats?.[k]), 0)));
+/** С какого тира сет Kuudra обгоняет сет Wither своей роли по статам: индекс тира или −1 */
+export function kuudraOvertakes(cat, base) {
+  const v = SET_VS[base];
+  if (!v?.rival) return -1;
+  const r = setSum(cat, v.rival, v.stats);
+  if (!r.some(Boolean)) return -1;
+  const total = x => x.reduce((p, q) => p + q, 0);
+  return KUUDRA_TIERS.findIndex(t => { const k = setSum(cat, `${t.prefix}${base}`, v.stats); return v.each ? k.every((x, i) => x > r[i]) : total(k) > total(r); });
+}
+/** Строки «статы сета» и «против сета Wither» для карточки комплекта. S — боевые статы игрока (для расчёта удара) */
+function vsFacts(cat, base, S) {
+  const v = SET_VS[base];
+  if (!v) return [];
+  const fmt = x => (v.each ? x.map(num).join(' / ') : num(x.reduce((p, q) => p + q, 0)));
+  const first = setSum(cat, base, v.stats), last = setSum(cat, `${KUUDRA_TIERS.at(-1).prefix}${base}`, v.stats);
+  if (!first.some(Boolean)) return [];
+  const out = [[v.unit, tx`${fmt(first)} на Basic → ${fmt(last)} на Infernal`]];
+  if (!v.rival) return [...out, [tx`Против сетов Wither`, v.note]];
+  const over = kuudraOvertakes(cat, base);
+  const r = setSum(cat, v.rival, v.stats);
+  if (!r.some(Boolean)) return out;
+  out.push([tx`Против ${v.rivalName} (${fmt(r)})`, over < 0 ? tx`по статам не обгоняет` : over === 0 ? tx`сильнее с первого тира` : tx`слабее до тира ${KUUDRA_TIERS[over - 1].name}, сильнее с ${KUUDRA_TIERS[over].name}`]);
+  if (v.hit && S && over >= 0) {
+    const d = x => ({ strength: x[0], crit_damage: x[1] });
+    const k = setSum(cat, `${KUUDRA_TIERS[over].prefix}${base}`, v.stats);
+    const g = (1 + hitGain(S, d(k))) / (1 + hitGain(S, d(r))) - 1;
+    out.push([tx`С твоими статами`, tx`${KUUDRA_TIERS[over].name} бьёт на ${pct(g)} сильнее ${v.rivalName}`]);
+  }
+  return out;
+}
+
 /** Комплекты брони Kuudra: способность из справочника, лесенка тиров с отметкой своих частей, цена */
-export function armorView(ctx, { armor = {}, mySet = null }) {
+export function armorView(ctx, { armor = {}, mySet = null, S = null }) {
   const cat = ctx.catalog;
   if (!kuudraIndex(cat)) return null;
   const guest = !!ctx.m?.guest;
@@ -271,6 +313,7 @@ export function armorView(ctx, { armor = {}, mySet = null }) {
       facts: [
         ...(!guest && a ? [[tx`Звёзды`, a.stars.join(' / ')]] : []),
         ...(price ? [[tx`Нагрудник Basic`, tx`~${fmtCoins(price)}`]] : []),
+        ...vsFacts(cat, s.base, guest ? null : S),
       ],
       path: KUUDRA_TIERS.map((t, i) => ({ id: `${t.prefix}${chest}`, name: tx`${t.name}`, tag: tx`Combat ${t.combat}`, own: (!guest && a && i <= a.top) || undefined })).filter(x => card(cat, x.id)),
     };
@@ -281,7 +324,7 @@ export function armorView(ctx, { armor = {}, mySet = null }) {
 // Монеты за prestige (вики, страницы брони Kuudra): в API и NEU их нет
 const PRESTIGE_COINS = [2_000_000, 5_000_000, 10_000_000, 20_000_000];
 /** Звёзды и prestige по тирам: Crimson Essence, Heavy Pearl и Kuudra Teeth на часть и на весь сет (карточки справочника) */
-export function upgradesView(ctx, { armor = {}, mySet = null }) {
+export function upgradesView(ctx, { armor = {}, mySet = null, combat = 0, done = null }) {
   const cat = ctx.catalog;
   if (!kuudraIndex(cat)) return null;
   const guest = !!ctx.m?.guest;
@@ -306,6 +349,14 @@ export function upgradesView(ctx, { armor = {}, mySet = null }) {
         [tx`Звёзды 1–10`, tx`${num(ess)} Crimson Essence и ${pearls} Heavy Pearl на часть`],
         ...(next && prEss ? [[tx`Prestige в ${next.name}`, tx`${num(prEss)} Essence, ${prTeeth} Kuudra Teeth, ${fmtCoins(PRESTIGE_COINS[i])} монет`]] : []),
         ...(extra.length ? [[tx`Звёзды 11–15`, tx`${num(sum(extra, 'essence'))} Essence, ${sum(extra, 'item', 'HEAVY_PEARL')} Heavy Pearl, ${sum(extra, 'item', 'KUUDRA_TEETH')} Kuudra Teeth на часть`]] : []),
+        ...(here ? (() => {
+          // сколько звёзд и Essence осталось до 10★ на каждой из частей, что уже есть
+          const left = mine.stars.filter(st => st < 10).reduce((a, st) => a + (10 - st), 0);
+          const essLeft = mine.stars.reduce((a, st) => a + sum(first.slice(st), 'essence'), 0);
+          const own = [[tx`Тебе до prestige`, left ? tx`ещё ${left} ${plural(left, 'звезда', 'звезды', 'звёзд')} на частях сета: ${num(essLeft)} Crimson Essence${essPrice ? tx` · ~${fmtCoins(Math.round(essLeft * essPrice))}` : ''}` : tx`все части на 10★, можно делать prestige`]];
+          if (next) own.push([tx`Носить ${next.name}`, tx`Combat ${next.combat}: ${combat >= next.combat ? tx`есть` : tx`у тебя ${combat}`} · победа на Kuudra ${next.name}: ${done?.(i + 1) ? tx`есть` : tx`нет`}`]);
+          return own;
+        })() : []),
         [tx`На весь сет`, tx`${num((ess + prEss + sum(extra, 'essence')) * 4)} Crimson Essence${essPrice ? tx` · ~${fmtCoins(Math.round((ess + prEss + sum(extra, 'essence')) * 4 * essPrice))}` : ''}`],
       ],
       items: ['ESSENCE_CRIMSON', ...(pearls ? ['HEAVY_PEARL'] : []), ...(prTeeth || extra.length ? ['KUUDRA_TEETH'] : [])],

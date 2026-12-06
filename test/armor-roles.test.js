@@ -40,3 +40,34 @@ test('Wither для лучника — Necron (вики: 3/4 Necron и Maxor\'s 
   assert.equal(bestFamilyFor('mage'), 'WISE_WITHER');
   assert.equal(bestFamilyFor('tank'), 'TANK_WITHER');
 });
+
+test('Dungeons: «Классы» — переключатель, у каждого класса оружие и броня без сетов Kuudra', async () => {
+  const { classesView } = await import('../src/guides/dungeon-view.js');
+  const { CLASS_GEAR } = await import('../src/guides/combat/data.js');
+  const names = { archer: 'Archer', berserk: 'Berserk', mage: 'Mage', tank: 'Tank', healer: 'Healer' };
+  const v = classesView({ m: {}, has: id => id === 'JUJU_SHORTBOW', owned: new Map() }, { d: { classes: { archer: { level: 27 } } }, cls: 'archer', gear: CLASS_GEAR, names });
+  assert.equal(v.type, 'switch');
+  assert.equal(v.options[0].key, 'archer');
+  assert.equal(v.options.length, 5);
+  for (const o of v.options) {
+    const [w, a] = o.view.items;
+    assert.ok(w.path.length >= 4 && a.path.length === 3, o.key);
+    assert.ok(a.path.every(p => !/CRIMSON|TERROR|AURORA|FERVOR|HOLLOW/.test(p.id)));
+  }
+  const by = k => v.options.find(o => o.key === k).view.items[1].path.at(-1).id;
+  assert.equal(by('healer'), 'POWER_WITHER_CHESTPLATE');
+  assert.equal(by('mage'), 'WISE_WITHER_CHESTPLATE');
+  assert.equal(by('tank'), 'TANK_WITHER_CHESTPLATE');
+  assert.equal(v.options[0].view.items[0].path.find(p => p.id === 'JUJU_SHORTBOW').own, true);
+});
+
+test('Kuudra: Crimson обгоняет Necron с Burning, у Terror и Hollow сравнения нет', async () => {
+  const { kuudraOvertakes } = await import('../src/guides/kuudra-view.js');
+  const items = {};
+  const put = (base, stats) => { for (const sl of ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS']) items[`${base}_${sl}`] = { id: `${base}_${sl}`, stats }; };
+  put('POWER_WITHER', { strength: 40, critical_damage: 30 });
+  [50, 63, 80, 100, 126].forEach((x, i) => { const p = ['', 'HOT_', 'BURNING_', 'FIERY_', 'INFERNAL_'][i]; put(`${p}CRIMSON`, { strength: x * 0.6, critical_damage: x * 0.4 }); put(`${p}TERROR`, { critical_damage: x }); });
+  assert.equal(kuudraOvertakes({ items }, 'CRIMSON'), 2);
+  assert.equal(kuudraOvertakes({ items }, 'TERROR'), -1);
+  assert.equal(kuudraOvertakes({ items }, 'HOLLOW'), -1);
+});

@@ -8,6 +8,7 @@ import { tx } from '../../i18n/msg.js';
 import { kuudraIndex, kuudraArmor, kuudraStatsView, tiersView, phasesView, mobsView, perksView, keysView, armorView, upgradesView, kuudraStages, kuudraUsesView, kuudraMoneyView } from './kuudra-view.js';
 import { petsView } from './slayer-view.js';
 import { linesView } from './dungeon-view.js';
+import { powerBase } from '../calc/power.js';
 
 export function build(m, ctx) {
   const c = m.crimson || {};
@@ -97,8 +98,8 @@ export function build(m, ctx) {
     stats: kuudraStatsView({ rep, faction, k, highest, nextTier: KUUDRA_TIERS.find(t => rep < t.rep) || null }),
     tiers: tiersView(ctx, { k, waves: c.kuudraWaves || {}, rep, combat, faction: c.faction, isOpen: open, nextTierI }),
     keys: keysView(ctx, { faction: c.faction, rep }),
-    armor: armorView(ctx, { armor, mySet: guest ? null : mySet }),
-    upgrades: upgradesView(ctx, { armor, mySet }),
+    armor: armorView(ctx, { armor, mySet: guest ? null : mySet, S: ctx.adv?.power ? powerBase(ctx.adv.power) : null }),
+    upgrades: upgradesView(ctx, { armor, mySet, combat, done: i => done(KUUDRA_TIERS[i]) }),
     stages: kuudraStages(ctx, { here, hereLabel: here ? tx`лучший тир: ${KUUDRA_TIERS[highest].name}` : '' }),
     uses: kuudraUsesView(ctx),
     money: kuudraMoneyView(ctx, { faction: c.faction, myTier }),

@@ -641,5 +641,10 @@
  "Новости Hypixel в пересказе": "Hypixel news, retold",
  "Вкладка [Новости Hypixel](news/hypixel) коротко пересказывает обновления SkyBlock с точными числами.": "The [Hypixel news](news/hypixel) tab sums up SkyBlock updates in short, with exact numbers.",
  "Ярлык поста говорит, вышло ли изменение в игре или пока тестируется на Alpha.": "A label on each post says whether the change is live in the game or still in Alpha testing.",
- "Названия предметов открывают карточку вики, под постом — ссылка на оригинал.": "Item names open their wiki card, and a link to the original sits under each post."
+ "Названия предметов открывают карточку вики, под постом — ссылка на оригинал.": "Item names open their wiki card, and a link to the original sits under each post.",
+ "Броня по классам и ролям": "Armor by class and role",
+ "[Классы](guides/dungeons#classes) в гайде Dungeons: оружие и броня каждого класса, класс выбирается переключателем.": "[Classes](guides/dungeons#classes) in the Dungeons guide: weapons and armor for each class, with a class switch.",
+ "[Броня Kuudra](guides/kuudra#armor): статы сетов по тирам и тир, с которого сет обгоняет броню Wither.": "[Kuudra armor](guides/kuudra#armor): set stats per tier and the tier where a set overtakes Wither armor.",
+ "[Звёзды и prestige](guides/kuudra#stars): сколько звёзд и Crimson Essence осталось до следующего тира.": "[Stars and prestige](guides/kuudra#stars): how many stars and how much Crimson Essence are left until the next tier.",
+ "Лучнику план советует Terror Armor, ближнему бою — Crimson Armor, с учётом уже купленных частей.": "The plan suggests Terror Armor for archers and Crimson Armor for melee, counting pieces already owned."
 }
