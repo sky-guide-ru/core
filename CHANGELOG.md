@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.34
+
+- RU: гайд Combat пересобран (`guides/combat-guide.js`): блок «Твой бой сейчас» считает удар лучшим оружием игрока (меч или лук одной формулой, `mainWeapon`), Crit Chance под Terminator (400%), Attack Speed 82% для меча и 100% для шортбоу; переключатель ролей с оружием, бронёй вне Dungeons и питомцами (`PET_LADDERS.combat`); Equipment; зоны прокачки с опытом мобов из справочника; пороги уровня Combat. Убраны каталоги «всё по этапам» и отдельные плитки статов.
+- EN: the Combat guide is rebuilt: "Your fight now" computes the hit with the player's best weapon (sword or bow), Crit Chance target for Terminator (400%), Attack Speed caps; a role switch with weapons, non-dungeon armor and pets; Equipment; leveling zones with mob XP from the catalog; Combat level gates.
+
 ## 0.4.33
 
 - RU: вики, книги чар: одно сравнение «купить или собрать» (`wiki/item.js` `chainDeal`, поле `chainDeal` страницы предмета при `opt.quote`). Мгновенная покупка сравнивается с мгновенной, заявка с заявкой; собирать выгодно при экономии от 3%. Раньше «выгоднее всего» стояло на Bazaar, а цепочка ниже называла сборку дешевле.
