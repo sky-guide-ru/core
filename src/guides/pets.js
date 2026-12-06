@@ -8,7 +8,7 @@ import { bestPet, cell } from './gathering-util.js';
 import { fmtCoins } from '../advisor/lib/util.js';
 
 export const RARITY = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
-const RARITY_NAME = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+export const RARITY_NAME = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 export const STAGES = { 1: 'Старт', 2: 'Средний', 3: 'Эндгейм' };
 const EVENT = 'Событие';
 
@@ -114,6 +114,19 @@ export const PET_LADDERS = {
     { type: 'ANKYLOSAURUS', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'часть Defense переходит в Strength, сильнее Last Stand и Lifeline', how: 'Forge: Flawless Opal + Clubbed Fossil, 7 дней' },
     { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'Defense себе и группе, нет отбрасывания', how: 'Dark Auction' },
     { type: 'SPIRIT', tier: 4, stage: 1, use: 'все классы', why: 'помогает, пока ты призрак, меньше штраф за первую смерть', how: 'сундуки Catacombs: Epic с Floor IV за 1 млн, Legendary из Emerald и Obsidian за 5 млн', odds: 'около 1% за сундук' },
+  ],
+  // Открытый мир по ролям (cls — роль гайда Combat). Вики: Tutorial:Berserk / Archer / Right-Click Mage / Tank Guide
+  combat: [
+    { type: 'TIGER', tier: 3, stage: 1, cls: ['melee'], use: 'ближний бой', why: 'Strength, Crit Damage и Ferocity', how: 'Oringo (Traveling Zoo) за Enchanted Raw Chicken' },
+    { type: 'LION', tier: 4, stage: 2, cls: ['melee'], use: 'ближний бой', why: 'Damage и Strength, сильнее First Strike, Triple-Strike и Combo', how: 'Oringo (Traveling Zoo)' },
+    { type: 'SKELETON', tier: 4, stage: 1, cls: ['archer'], use: 'лук', why: 'Crit Chance и Crit Damage, урон стрел, Strength за попадания', how: 'крафт после Bone III: 256 Bone + Enchanted Egg, редкость у Kat' },
+    { type: 'SHEEP', tier: 4, stage: 1, cls: ['mage'], use: 'магия', why: 'способности дешевле по мане', how: 'крафт после Raw Mutton III: 256 Mutton + Enchanted Egg, редкость у Kat' },
+    { type: 'CROW', tier: 4, stage: 2, cls: ['mage'], use: 'магия', why: 'короче кулдаун способностей оружия, шанс не тратить ману', how: 'крафт после Moonflower III: Enchanted Moonflower + Enchanted Egg, редкость у Kat' },
+    { type: 'ENDER_DRAGON', tier: 4, stage: 3, cls: ['melee', 'archer'], use: 'ближний бой и лук', why: 'все боевые статы +10%, Strength, Crit Chance и Crit Damage', how: 'дроп с Ender Dragon (нужно 450 очков урона, Summoning Eye повышают шанс)' },
+    { type: 'GOLDEN_DRAGON', tier: 4, stage: 3, cls: ['melee', 'archer', 'mage'], use: 'урон любой роли', why: 'Strength за коллекцию Gold и Magic Find, урон за монеты в банке: действует и на магию', coins: 500e6, how: 'яйцо в Dragon\'s Lair (Crystal Hollows): 500 млн + 50 Enchanted Gold Block + 5 Perfect гемов' },
+    { type: 'BLUE_WHALE', tier: 4, stage: 1, cls: ['tank'], use: 'живучесть', why: 'много Health; Legendary даёт +25% к максимуму Health', how: 'Oringo (Traveling Zoo)' },
+    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'живучесть', why: 'Defense себе и игрокам рядом, нет отбрасывания', how: 'Dark Auction' },
+    { type: 'ANKYLOSAURUS', tier: 4, stage: 3, cls: ['tank'], use: 'живучесть', why: 'половина Defense переходит в Strength', how: 'Forge: Flawless Opal + Clubbed Fossil, 7 дней' },
   ],
   crimson: [
     { type: 'BLAZE', tier: 4, stage: 1, use: 'Crimson Isle', why: 'боевые статы на Crimson Isle, сильнее Blaze Armor, Hot Potato Book вдвое', how: 'крафт после Blaze Rod VI: Enchanted Blaze Powder + Super Enchanted Egg' },
