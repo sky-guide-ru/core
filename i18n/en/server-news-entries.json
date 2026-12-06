@@ -1,8 +1,4 @@
 {
- "Новый раздел: Greenhouse и мутации": "New section: Greenhouse and mutations",
- "[Развитие](greenhouse#path) показывает следующую мутацию, а «Что посадить» — весь путь до семян.": "[Progression](greenhouse#path) shows the next mutation, and \"What to plant\" shows the whole path down to seeds.",
- "[Сетка](greenhouse#grid) проверяет расстановку и подбирает посадку под открытые клетки.": "[Grid](greenhouse#grid) checks a layout and finds a planting for your unlocked cells.",
- "Прибыль мутаций считается по живым ценам, а способ Greenhouse в «Заработке» получил монеты в час.": "Mutation profit uses live prices, and the Greenhouse method in \"Money\" now shows coins per hour.",
  "Новогодняя тема: на сайте идёт снег": "Holiday theme: it snows on the site",
  "Снег идёт до 14 января и выключается кнопкой «Снег» внизу меню, на телефоне — в «Ещё».": "Snow falls until January 14 and is switched off with the \"Snow\" button at the bottom of the menu, on phones under \"More\".",
  "Надетый Equipment виден в гайдах": "Worn Equipment shows up in guides",
