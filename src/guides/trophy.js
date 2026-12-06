@@ -4,9 +4,9 @@ import { petLadder, petLadderSection } from './pets.js';
 import { petsBlock } from './fishing-view.js';
 import { PET_ITEMS } from './taming.js';
 import { itemStats } from '../calc/stats.js';
-import { statsView, odgerView, planView, boostsView, tierBoostsView, fishView, spotsView, factsView } from './trophy-view.js';
+import { statsView, odgerView, planView, boostsView, tierBoostsView, fishView, spotsView, factsView, rodView } from './trophy-view.js';
 import { TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS, armorIds, trophyTierCounts } from './fishing-data.js';
-import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, PACE, catchesPerHour } from './trophy-data.js';
+import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, PACE, catchesPerHour, LAVA_RODS, HOT_BAIT_SPEED, PITCHIN, ROD_LINES } from './trophy-data.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
 import { equipSection, equipNextStep } from './equipment.js';
@@ -62,17 +62,30 @@ export function catalogChance(cat) {
   return out.sort((a, b) => a.kind.localeCompare(b.kind) || a.value - b.value);
 }
 
-export function trophyChance(m, ctx, rodId = null) {
+/** Экземпляр удочки игрока: если их несколько, тот, где выше Charm. */
+export function rodItem(ctx, id) {
+  return [...(ctx.owned?.get(id) || [])].sort((a, b) => Number(b.enchants?.charm || 0) - Number(a.enchants?.charm || 0))[0] || null;
+}
+
+/** opts.virtual — считать с удочкой rodId, даже если её нет у игрока (Vanille ловится только на Starter Lava Rod). */
+export function trophyChance(m, ctx, rodId = null, opts = {}) {
   const parts = [];
   const unknown = [];
   const rods = Object.entries(TFC_SOURCES.rods).filter(([id]) => ctx.has(id) && id !== 'STARTER_LAVA_ROD');
   // rodId — посчитать с конкретной удочкой игрока (выбор в личном плане), иначе лучшая по Trophy Chance
-  const rod = (rodId && ctx.has(rodId) && TFC_SOURCES.rods[rodId] ? [rodId, TFC_SOURCES.rods[rodId]] : null)
+  const rod = (rodId && (ctx.has(rodId) || opts.virtual) && TFC_SOURCES.rods[rodId] ? [rodId, TFC_SOURCES.rods[rodId]] : null)
     || rods.sort((a, b) => b[1] - a[1])[0] || (ctx.has('STARTER_LAVA_ROD') ? ['STARTER_LAVA_ROD', 5] : null);
-  let charm = 0;
+  let charm = 0, line = false, stars = 0;
+  const inst = rod ? rodItem(ctx, rod[0]) : null;
   if (rod) {
     parts.push({ label: 'Удочка', what: rod[0], value: rod[1] });
-    charm = Math.max(0, ...(ctx.owned.get(rod[0]) || []).map(it => Number(it.enchants?.charm || 0)));
+    charm = Number(inst?.enchants?.charm || 0);
+    // Звёзды и леска видны в данных самой удочки
+    stars = Math.min(Number(inst?.stars || 0), LAVA_RODS[rod[0]]?.stars || 0);
+    const perStar = TFC_SOURCES.rodStar[rod[0]] || 0;
+    if (stars && perStar) parts.push({ label: tx`Звёзды удочки (${stars})`, what: 'ESSENCE_CRIMSON', value: +(stars * perStar).toFixed(1) });
+    line = (inst?.upgrades || []).some(u => u.kind === 'rod' && u.id === 'TROPHY_LINE');
+    if (line) parts.push({ label: 'Trophy Line на удочке', what: 'TROPHY_LINE', value: TFC_SOURCES.trophyLine });
   }
   // Hunter Armor: берём сет, который даёт больше (по числу частей, что у тебя есть)
   let hunter = null;
@@ -97,12 +110,12 @@ export function trophyChance(m, ctx, rodId = null) {
     if (attr.n >= 32) parts.push({ label: 'Атрибут Trophy Hunter (10 ур.)', what: 'ATTRIBUTE_SHARD_TROPHY_HUNTER;1', value: 20 });
     else unknown.push(tx`атрибут Trophy Hunter: ${attr.n}/32 осколков Fire Eel (+2 за уровень, точный уровень по API не считаем)`);
   }
-  unknown.push('Trophy Line на удочке (+5) API не показывает');
+  unknown.push('Хотспот, погоду Hellstorm и зелья API не показывает');
   const total = Math.min(TFC_CAP, parts.reduce((s, p) => s + p.value, 0));
   // Перки Essence Shop: уровни лежат в player_data.perks (0–10)
   const perkLvl = id => Math.max(0, Math.min(10, Number(m.perks?.[id] || 0)));
   const midas = perkLvl('midas_lure'), radiant = perkLvl('radiant_fisher');
-  return { parts, total, charm, midas, radiant, rod: rod?.[0] || null, hunter, tooth: tooth?.[0] || null, kuudra, unknown };
+  return { parts, total, charm, midas, radiant, line, stars, rod: rod?.[0] || null, hunter, tooth: tooth?.[0] || null, kuudra, unknown };
 }
 
 // ---------- разбор пойманного ----------
@@ -123,6 +136,8 @@ const fishP = (f, tfc) => (f.golden ? null : Math.min(1, f.base * (1 + tfc / 100
  * goal: 'bronze' | 'silver' | 'gold' | 'master'
  */
 function effort(f, goal, odds, tfc, opts = {}) {
+  // Vanille клюёт только на Starter Lava Rod без зачарований: свой Trophy Chance, темп и шансы тиров без Charm
+  if (f.key === 'vanille' && opts.vanille) return effort(f, goal, opts.vanille.odds, opts.vanille.tfc, { ...opts, vanille: null, speed: opts.vanille.speed });
   let need = 0;
   if (goal === 'bronze') need = f.atLeast.bronze ? 0 : 1;
   else if (goal === 'silver') need = f.atLeast.silver ? 0 : 1 / odds.atLeast.silver;
@@ -192,6 +207,12 @@ export function goalHours(steps) {
   return Math.max(any, [...by.values()].reduce((a, b) => a + b, 0));
 }
 
+/** С чем ловится Vanille: Starter Lava Rod (свой или купленный у Odger) без Charm, остальной Trophy Chance тот же. */
+export function vanilleSetup(m, ctx) {
+  const tfc = trophyChance(m, ctx, 'STARTER_LAVA_ROD', { virtual: true });
+  return { tfc: tfc.total, speed: lavaFishingSpeed(ctx, tfc).speed, odds: tierOdds(0, tfc) };
+}
+
 /** Планы по каждой лавовой удочке игрока, от самой быстрой до Master (при равенстве — по сумме целей). */
 export function rodChoices(m, ctx, fish, opts = {}) {
   const sum = t => Object.values(t).reduce((a, b) => a + b, 0);
@@ -207,9 +228,94 @@ export function rodChoices(m, ctx, fish, opts = {}) {
 export function lavaFishingSpeed(ctx, tfc) {
   const of = id => Math.max(0, ...(ctx.owned?.get(id) || []).map(it => Number(itemStats(it.lore).world.fishing_speed || 0)));
   if (!tfc.rod) return { speed: PACE.defaultSpeed, known: false };
-  let speed = of(tfc.rod);
+  // Нет удочки на руках (Starter Lava Rod для Vanille ещё не куплен) — берём её Fishing Speed без улучшений
+  let speed = of(tfc.rod) || LAVA_RODS[tfc.rod]?.speed || 0;
+  if (ctx.has?.('HOT_BAIT')) speed += HOT_BAIT_SPEED;
   if (tfc.hunter) for (const p of PIECES) speed += of(`${tfc.hunter.set}_${p}`);
   return speed > 0 ? { speed: Math.round(speed), known: true } : { speed: PACE.defaultSpeed, known: false };
+}
+
+/**
+ * Улучшения лавовой удочки rod (элемент rodChoices): наживка, Charm, леска, reforge, звёзды, следующая удочка.
+ * saved — на сколько часов сократится план до Master, если добавить только это улучшение.
+ * Порядок: сначала то, что можно взять уже сейчас (от дешёвого), потом закрытое требованиями, в конце — что уже стоит.
+ */
+export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugPet = false, vanille = null } = {}) {
+  const inst = rodItem(ctx, rod.id);
+  const info = LAVA_RODS[rod.id] || {};
+  const base = rod.plan.totals.master;
+  const price = id => Number(ctx.price?.(id) || 0) || null;
+  const skill = k => Number(m.skills?.[k]?.level || 0);
+  // all — улучшение не привязано к удочке (наживка): ускоряет и Vanille на Starter Lava Rod
+  const sim = ({ tfc = 0, speed = 0, charm = rod.tfc.charm, all = false }) => {
+    const van = all && vanille ? { ...vanille, tfc: Math.min(TFC_CAP, vanille.tfc + tfc), speed: vanille.speed + speed } : vanille;
+    const t = trophyPlan(fish, { ...rod.tfc, total: Math.min(TFC_CAP, rod.tfc.total + tfc), charm }, { slugPet, vanille: van, speed: rod.pace.speed + speed }).totals.master;
+    return Math.max(0, base - t);
+  };
+  const out = [];
+  const add = u => out.push({ ...u, saved: u.have ? 0 : sim(u.sim || {}) });
+
+  const hot = price('HOT_BAIT');
+  add({ key: 'bait', id: 'HOT_BAIT', name: 'Hot Bait', have: ctx.has('HOT_BAIT'), sim: { tfc: TFC_SOURCES.hotBait, speed: HOT_BAIT_SPEED, all: true },
+    gives: tx`+${TFC_SOURCES.hotBait} Trophy Chance, +${HOT_BAIT_SPEED} Fishing Speed`, price: hot, unit: 'за штуку', req: null,
+    text: 'Наживка в Fishing Bag, тратится по одной за улов. Bazaar или крафт: Magmafish + Blaze Ashes = 16 штук.' });
+
+  const charm = rod.tfc.charm;
+  if (rod.id !== 'STARTER_LAVA_ROD') add({ key: 'charm', id: 'ENCHANTED_BOOK', name: charm ? tx`Charm ${charm} → V` : 'Charm V', have: charm >= 5, haveText: charm >= 6 ? 'Charm VI' : 'Charm V', sim: { charm: 5 },
+    gives: '+10% к шансу серебра, золота и алмаза', price: price('ENCHANTMENT_CHARM_5'), req: 'Enchanting 25', locked: skill('enchanting') >= 25 ? null : 'с Enchanting 25',
+    text: 'Книга Charm V на Bazaar. Charm VI (+12%) — Chain of the End Times.' });
+
+  const otherLine = (inst?.upgrades || []).find(u => u.kind === 'rod' && ROD_LINES.includes(u.id) && u.id !== 'TROPHY_LINE');
+  add({ key: 'line', id: 'TROPHY_LINE', name: 'Trophy Line', have: rod.tfc.line, haveText: 'стоит', sim: { tfc: TFC_SOURCES.trophyLine },
+    gives: tx`+${TFC_SOURCES.trophyLine} Trophy Chance`, price: price('TROPHY_LINE'), req: 'Fishing 20', locked: lvl >= 20 ? null : 'с Fishing 20',
+    text: tx`Леска: ставит Roddy в Backwater Bayou. Крафт: 6 Gold Lotus, коллекция Lotus IX.${otherLine ? tx` Заменит ${ctx.name(otherLine.id)}.` : ''}` });
+
+  const pitchSpeed = PITCHIN.speed[inst?.rarity] || 0;
+  const stone = price(PITCHIN.stone);
+  if (inst && pitchSpeed) add({ key: 'reforge', id: PITCHIN.stone, name: "Reforge Pitchin'", have: inst.reforge === PITCHIN.reforge, haveText: 'стоит', sim: { speed: pitchSpeed },
+    gives: tx`+${pitchSpeed} Fishing Speed`, price: stone ? stone + PITCHIN.apply : null, req: tx`Mining ${PITCHIN.mining}`, locked: skill('mining') >= PITCHIN.mining ? null : tx`с Mining ${PITCHIN.mining}`,
+    text: "Камень Pitchin' Koi (Bazaar или Lava Leech) и 100 000 монет за установку у Reforge Anvil." });
+
+  const perStar = TFC_SOURCES.rodStar[rod.id] || 0, stars = rod.tfc.stars || 0;
+  if (perStar && info.stars) add({ key: 'stars', id: rod.id, name: tx`Звёзды удочки ${stars}/${info.stars}`, have: stars >= info.stars, haveText: 'все', sim: { tfc: (info.stars - stars) * perStar },
+    gives: tx`+${String(perStar).replace('.', ',')} Trophy Chance за звезду`, price: null, req: null,
+    text: tx`Звёзды за Crimson Essence и Magmafish. Все ${info.stars} дают +${String(+(info.stars * perStar).toFixed(1)).replace('.', ',')} Trophy Chance.` });
+
+  const nextId = info.next, nx = nextId ? LAVA_RODS[nextId] : null;
+  if (nx && !ctx.has(nextId)) {
+    const dTfc = TFC_SOURCES.rods[nextId] - TFC_SOURCES.rods[rod.id], dSpeed = nx.speed - (info.speed || 0);
+    const ways = nx.craft.map(parts => ({ parts, cost: parts.every(([id]) => price(id)) ? parts.reduce((s, [id, n]) => s + price(id) * n, 0) : null }));
+    const buy = price(nextId);
+    const costs = [buy, ...ways.map(w => w.cost)].filter(Boolean);
+    const craftText = ways.map(w => tx`${w.parts.map(([id, n]) => tx`${n} ${ctx.name(id)}`).join(' + ')}${w.cost ? tx` (${fmtCoins(w.cost)})` : ''}`).join(' или ');
+    add({ key: 'next', id: nextId, name: ctx.name(nextId), have: false, sim: { tfc: dTfc, speed: dSpeed },
+      gives: tx`+${dTfc} Trophy Chance, +${dSpeed} Fishing Speed`, price: costs.length ? Math.min(...costs) : null, from: costs.length > 1,
+      req: tx`Fishing ${nx.lvl}`, locked: lvl >= nx.lvl ? null : tx`с Fishing ${nx.lvl}`,
+      text: tx`Крафт из ${nx.fresh ? 'палок' : tx`своей ${ctx.name(rod.id)}`}: ${craftText}, коллекция ${nx.coll}.${buy ? tx` Готовая на Auction House: ${fmtCoins(buy)}.` : ''}` });
+  }
+
+  // Грузило и крючок: коротко, что годится под трофеи; полный список деталей — в гайде Fishing
+  const partOn = slot => (inst?.upgrades || []).find(u => u.kind === 'rod' && new RegExp(`_${slot}$`).test(u.id))?.id || null;
+  const sinker = partOn('SINKER'), hook = partOn('HOOK');
+  out.push({ key: 'sinker', id: 'HOTSPOT_SINKER', name: 'Грузило: Hotspot Sinker', have: sinker === 'HOTSPOT_SINKER', haveText: 'стоит', saved: 0, part: true,
+    gives: 'в лавовом Хотспоте +10 Trophy Chance вместо +5', price: price('HOTSPOT_SINKER'), req: 'Fishing 20', locked: lvl >= 20 ? null : 'с Fishing 20',
+    text: tx`Удваивает бонусы Хотспота, вне его ничего не даёт. Без Хотспотов хватит Stingy Sinker: 10% шанс не потратить наживку.${sinker && sinker !== 'HOTSPOT_SINKER' ? tx` Сейчас стоит ${ctx.name(sinker)}.` : ''}`,
+    link: { guide: 'fishing', label: 'Все детали удочки — в гайде Fishing' } });
+  out.push({ key: 'hook', id: hook || 'COMMON_HOOK', name: 'Крючок: любой, кроме Treasure Hook', have: !!hook && hook !== 'TREASURE_HOOK', haveText: hook ? ctx.name(hook) : null, saved: 0, part: true,
+    warn: hook === 'TREASURE_HOOK' ? 'сними' : null, gives: 'на трофеи не влияет', price: null, req: null, free: true,
+    text: tx`Крючки меняют только Sea Creatures. Treasure Hook ставить нельзя: с ним Trophy Chance не действует.${hook === 'TREASURE_HOOK' ? ' Сейчас стоит именно он.' : ''}` });
+
+  // Vanille: нужна отдельная чистая Starter Lava Rod
+  const vanilleLeft = fish.find(f => f.key === 'vanille' && TIERS.some(t => !f.tiers[t]));
+  if (vanilleLeft && rod.id !== 'STARTER_LAVA_ROD') {
+    const starter = ctx.owned?.get('STARTER_LAVA_ROD') || [];
+    const clean = starter.some(it => !Object.keys(it.enchants || {}).length);
+    out.push({ key: 'vanille', id: 'STARTER_LAVA_ROD', name: 'Starter Lava Rod для Vanille', have: clean, haveText: 'есть', saved: 0, gives: 'ловит Vanille', price: clean ? null : 10_000, req: 'Fishing 10', side: true,
+      text: tx`Vanille клюёт только на Starter Lava Rod без зачарований. ${starter.length && !clean ? 'На твоей есть зачарования: купи вторую у Odger.' : clean ? 'Не зачаровывай её.' : 'Продаёт Odger на Blazing Volcano.'}` });
+  }
+
+  const rank = u => (u.warn ? -1 : u.have ? 4 : u.side ? 3 : u.part ? 2 : u.locked ? 1 : 0);
+  return out.sort((a, b) => rank(a) - rank(b) || (a.price ?? Infinity) - (b.price ?? Infinity));
 }
 
 // ---------- сам гайд ----------
@@ -223,11 +329,12 @@ export default {
     const tfc = trophyChance(m, ctx);
     const slugPet = !!petOf(m, 'SLUG');
     // План считается для каждой лавовой удочки игрока; по умолчанию та, с которой Master ближе всего
-    const rodPlans = rodChoices(m, ctx, fish, { slugPet });
+    const vanille = vanilleSetup(m, ctx);
+    const rodPlans = rodChoices(m, ctx, fish, { slugPet, vanille });
     const chosen = rodPlans[0] || null;
     const tfcPlan = chosen?.tfc || tfc;
     const pace = chosen?.pace || lavaFishingSpeed(ctx, tfc);
-    const { steps, odds, totals } = chosen?.plan || trophyPlan(fish, tfc, { slugPet, speed: pace.speed });
+    const { steps, odds, totals } = chosen?.plan || trophyPlan(fish, tfc, { slugPet, vanille, speed: pace.speed });
     const lvl = m.skills?.fishing?.level || 0;
     const name = id => ctx.name(id);
     const price = id => ctx.price(id);
@@ -245,13 +352,13 @@ export default {
     }
     for (const r of ranks.slice(1)) if (r.ready && r.claimed !== true) next.push({ title: tx`Забери награду «${r.name}» у Odger`, why: tx`Условие выполнено (${r.have}/${r.count}). ${r.reward}.`, priority: 95 });
     // Новые виды: два самых быстрых — отдельными шагами, остальные одним, чтобы план не состоял из одних «Поймай»
-    const missingSorted = missing.map(x => ({ x, h: effort(x, 'bronze', odds, tfc.total, { slugPet, speed: pace.speed })?.hours || 0 })).sort((a, b) => a.h - b.h).map(o => o.x);
+    const missingSorted = missing.map(x => ({ x, h: effort(x, 'bronze', odds, tfc.total, { slugPet, vanille, speed: pace.speed })?.hours || 0 })).sort((a, b) => a.h - b.h).map(o => o.x);
     if (missingSorted.length > 2) {
       const rest = missingSorted.slice(2);
       next.push({ title: tx`Ещё ${rest.length} ${rest.length < 5 ? 'новых вида' : 'новых видов'}: ${rest.slice(0, 3).map(x => x.name).join(', ')}${rest.length > 3 ? '…' : ''}`, why: tx`Где: ${rest.slice(0, 4).map(x => tx`${x.name} — ${x.spot}`).join('; ')}. Все условия — в блоке «Все 18 видов».`, priority: 85, item: fishId(rest[0].key) });
     }
     for (const x of missingSorted.slice(0, 2)) {
-      const e = effort(x, 'bronze', odds, tfc.total, { slugPet, speed: pace.speed });
+      const e = effort(x, 'bronze', odds, tfc.total, { slugPet, vanille, speed: pace.speed });
       next.push({
         title: tx`Поймай ${x.name} — этого вида у тебя ещё нет`,
         why: tx`${x.cond}${e?.chain ? tx` В среднем это ~${fmtNum(e.chain.obf2 || 0)} Obfuscated 2 как наживки (их самих ~${fmtNum(e.chain.obf1)} уловов на Obfuscated 1).` : e ? tx` В среднем ~${fmtNum(Math.ceil(e.catches))} уловов (${hoursText(e.hours)}).` : ''}`,
@@ -263,7 +370,9 @@ export default {
     // Hellfire Rod — только если по карману (до половины свободных монет), иначе это не «следующий шаг»
     const hellfire = price('HELLFIRE_ROD'), liquid = Number(ctx.adv?.liquid || 0);
     if (tfc.rod === 'INFERNO_ROD' && lvl >= 35 && (!hellfire || !liquid || hellfire <= liquid * 0.5)) next.push({ title: 'Hellfire Rod: +25 Trophy Chance вместо +20', why: tx`Каждый +1 к стату — это +1% ко всем видам сразу (кроме Golden Fish).${hellfire ? tx` Сейчас от ${fmtCoins(hellfire)}.` : ''}`, priority: 60, item: 'HELLFIRE_ROD' });
-    if (!ctx.has('HOT_BAIT') && fish.some(x => !x.tiers.diamond)) next.push({ title: 'Hot Bait в Fishing Bag: +5 Trophy Chance', why: tx`Дешёвый плюс ко всем видам, тратится по одной за улов.${price('HOT_BAIT') ? tx` Около ${fmtCoins(price('HOT_BAIT'))} за штуку.` : ''}`, priority: 50, item: 'HOT_BAIT' });
+    const linePrice = price('TROPHY_LINE');
+    if (tfcPlan.rod && !tfcPlan.line && lvl >= 20 && fish.some(x => !x.tiers.diamond) && (!linePrice || !liquid || linePrice <= liquid * 0.5)) next.push({ title: tx`Trophy Line на ${name(tfcPlan.rod)}: +5 Trophy Chance`, why: tx`Леска ставится у Roddy в Backwater Bayou.${linePrice ? tx` Сейчас от ${fmtCoins(linePrice)}.` : ''} Все улучшения удочки с ценами — в блоке «Удочка: что улучшить».`, priority: 52, item: 'TROPHY_LINE' });
+    if (!ctx.has('HOT_BAIT') && fish.some(x => !x.tiers.diamond)) next.push({ title: 'Hot Bait в Fishing Bag: +5 Trophy Chance', why: tx`Дешёвый плюс ко всем видам и +15 Fishing Speed, тратится по одной за улов.${price('HOT_BAIT') ? tx` Около ${fmtCoins(price('HOT_BAIT'))} за штуку.` : ''}`, priority: 50, item: 'HOT_BAIT' });
     if (tfc.charm < 5) next.push({ title: tx`Charm ${tfc.charm ? tx`${tfc.charm} → V` : 'V'} на лавовую удочку`, why: 'Charm поднимает шанс серебра, золота и алмаза на 2% за уровень (Charm V: алмаз 0,2% → 0,22%). Книги на Bazaar; Charm VI — из Chain of the End Times.', priority: 55 });
     // Radiant Fisher — перк рыбалки, но продаётся за Diamond Essence у Gemma в Crystal Hollows: советуем, только когда эссенции хватает на следующий уровень
     const diamondEss = Number(m.essence?.DIAMOND || 0), radNext = PERK_COST_STEP * (tfc.radiant + 1);
@@ -325,13 +434,26 @@ export default {
         : planView(steps, GOALS, hoursText, { totals, pace, rod: tfcPlan.rod ? name(tfcPlan.rod) : null }),
     });
 
+    // Улучшения удочки, с которой считается план: что стоит, что добавить и сколько часов до Master это снимет
+    if (chosen) {
+      const ups = rodUpgrades(m, ctx, fish, chosen, { lvl, slugPet, vanille });
+      const rodName = name(chosen.id);
+      sections.push({
+        kind: 'table', title: 'Удочка: что улучшить', news: 'rod',
+        note: tx`Считается для ${rodName}: с ней Master ближе всего. «Быстрее» — на сколько сократится личный план до Master, если добавить только это улучшение.`,
+        columns: ['Улучшение', 'Даёт', 'Цена', 'Нужно', 'У тебя'],
+        rows: ups.map(u => [{ text: u.name, item: u.id }, u.gives, u.price ? fmtCoins(u.price) : '—', u.req || '—', { text: u.have ? 'есть' : u.locked ? u.locked : 'нет', tone: u.have ? 'good' : 'muted' }]),
+        view: rodView(ups, { rod: chosen.id, rodName, tfc: chosen.tfc, pace: chosen.pace, master: chosen.plan.totals.master, hoursText, fmtCoins }),
+      });
+    }
+
     const boostExtra = [
       ['HELLFIRE_ROD', 'Hellfire Rod', '+25', tfc.rod === 'HELLFIRE_ROD', 'вместо Inferno Rod (+20)'],
       ['DIAMOND_HUNTER_CHESTPLATE', 'Hunter Armor', 'до +30', tfc.hunter?.n === 4 && tfc.hunter.set === 'DIAMOND_HUNTER', 'за 4 части: Bronze 5 · Silver 10 · Gold 20 · Diamond 30, награды Odger'],
       ['ODGERS_DIAMOND_TOOTH', 'Зуб Odger', 'до +4', tfc.tooth === 'ODGERS_DIAMOND_TOOTH', 'Bronze 1 · Silver 2 · Gold 3 · Diamond 4'],
       ['KUUDRA;3', 'Питомец Kuudra', '+20', ['EPIC', 'LEGENDARY'].includes(tfc.kuudra?.tier), 'Epic или Legendary'],
       ['ATTRIBUTE_SHARD_TROPHY_HUNTER;1', 'Атрибут Trophy Hunter', '+20', false, '10-й уровень, осколки Fire Eel'],
-      ['TROPHY_LINE', 'Trophy Line', '+5', null, 'деталь удочки у Roddy'],
+      ['TROPHY_LINE', 'Trophy Line', '+5', false, 'леска, ставит Roddy в Backwater Bayou'],
       ['HOT_BAIT', 'Hot Bait', '+5', ctx.has('HOT_BAIT'), 'наживка в Fishing Bag'],
       ['HOTSPOT_SINKER', 'Лавовый Хотспот', '+5…+10', null, 'стат Хотспота; с Hotspot Sinker ещё +5'],
       ...(() => {
@@ -363,7 +485,7 @@ export default {
       note: tx`«Твой шанс» — за один улов при выполненном условии, с твоим Trophy Chance ~${fmtNum(tfc.total)}. Гарантия: 100-й улов вида — золото, 600-й — алмаз, если этого тира ещё не было. Время суток и погода на трофеи не влияют.`,
       columns: ['Рыба', 'Условие', 'База', 'Твой шанс', 'Тиры', 'Поймано', 'До гарантии золота / алмаза', 'Разделка (Magmafish)'],
       rows: fish.map(x => {
-        const p = fishP(x, tfc.total);
+        const p = fishP(x, x.key === 'vanille' ? vanille.tfc : tfc.total);
         const left = (t, at) => (x.tiers[t] ? '✓' : x.total >= at ? 'скоро' : fmtNum(at - x.total));
         return [
           { text: x.name, item: fishId(x.key, [...TIERS].reverse().find(t => x.tiers[t]) || 'bronze') },
@@ -376,7 +498,7 @@ export default {
           x.fillet.join(' / '),
         ];
       }),
-      view: fishView(fish, tfc.total, fishP),
+      view: fishView(fish, tfc.total, (f, t) => fishP(f, f.key === 'vanille' ? vanille.tfc : t)),
     });
 
     const groups = [...new Set(fish.filter(x => !x.tiers.diamond).map(x => x.group))];

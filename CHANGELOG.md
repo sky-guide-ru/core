@@ -2,10 +2,20 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.3
+## 0.5.5
 
 - RU: единые названия в текстах — Reforge вместо «реформа», «реофордж», «перековка» и Gemstones вместо «самоцветы» (план улучшений вещи, гайды Fishing, Trophy Fish, Foraging, Diana, Mining, «Заработок», подсказка Reforge). Ключи переводов в `i18n/en` переименованы вместе с текстами, английские тексты не менялись.
 - EN: no visible change (Russian wording only: "Reforge" and "Gemstones" are now used as in-game).
+
+## 0.5.4
+
+- RU: гайд Combat пересобран (`guides/combat-guide.js`): блок «Твой бой сейчас» считает удар лучшим оружием игрока (меч или лук одной формулой, `mainWeapon`), Crit Chance под Terminator (400%), Attack Speed 82% для меча и 100% для шортбоу; переключатель ролей с оружием, бронёй вне Dungeons и питомцами (`PET_LADDERS.combat`); Equipment; зоны прокачки с опытом мобов из справочника; пороги уровня Combat. Убраны каталоги «всё по этапам» и отдельные плитки статов.
+- EN: the Combat guide is rebuilt: "Your fight now" computes the hit with the player's best weapon (sword or bow), Crit Chance target for Terminator (400%), Attack Speed caps; a role switch with weapons, non-dungeon armor and pets; Equipment; leveling zones with mob XP from the catalog; Combat level gates.
+
+## 0.5.3
+
+- RU: гайд Trophy Fish: блок «Удочка: что улучшить» (`rodUpgrades`, `rodView`): Hot Bait, Charm V, Trophy Line, reforge Pitchin', звёзды, следующая удочка, коротко грузило и крючок; у каждого цена, требование и сколько часов до Master оно снимает. Trophy Line и звёзды удочки читаются с самой удочки и входят в Trophy Chance. Vanille в личном плане считается на Starter Lava Rod без Charm. Hot Bait даёт ещё +15 Fishing Speed.
+- EN: Trophy Fish guide: new "Rod: what to upgrade" block with price, requirement and hours saved to Master for each upgrade; Trophy Line and rod stars now count towards Trophy Chance; Vanille is calculated with a Starter Lava Rod.
 
 ## 0.5.2
 

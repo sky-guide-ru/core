@@ -14,6 +14,22 @@
 
 export const NEWS = [
   {
+    id: '2026-12-06-combat', date: '2026-12-06', kind: 'better', title: 'Combat: расчёт по своему оружию',
+    items: [
+      '[Combat](guides/combat#combat-formula) считает удар лучшим оружием профиля: мечом или луком, с нужным ему Crit Chance.',
+      '[Роль и снаряжение](guides/combat#combat-role): оружие, броня вне Dungeons и питомцы для каждой из четырёх ролей.',
+      'Блок «Где качать Combat» показывает зоны по порогам уровня и опыт за каждого моба.',
+    ],
+  },
+  {
+    id: '2026-12-06-rod', date: '2026-12-06', kind: 'new', title: 'Trophy Fish: что улучшить в удочке',
+    items: [
+      'Блок [Удочка: что улучшить](guides/trophy#rod) показывает цену каждого улучшения и сколько часов до Master оно снимает.',
+      'Trophy Line и звёзды удочки входят в Trophy Chance.',
+      'Vanille в личном плане считается на Starter Lava Rod.',
+    ],
+  },
+  {
     id: '2026-12-06-hypixel', date: '2026-12-06', kind: 'new', title: 'Новости Hypixel в пересказе',
     items: [
       'Вкладка [Новости Hypixel](news/hypixel) коротко пересказывает обновления SkyBlock с точными числами.',

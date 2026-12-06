@@ -161,3 +161,29 @@ export function spotsView(fish) {
 export function factsView(items) {
   return { type: 'tiles', size: 'sm', items: items.map(([name, text, icon], i) => ({ key: String(i), name, text, icon: icon || null })) };
 }
+
+/** Улучшения удочки: плитка на каждое, сверху — удочка, её Trophy Chance и Fishing Speed, время до Master. */
+export function rodView(ups, { rod, rodName, tfc, pace, master, hoursText, fmtCoins }) {
+  const rodPart = tfc.parts.filter(p => ['Удочка', 'Trophy Line на удочке'].includes(p.label) || p.what === 'ESSENCE_CRIMSON').reduce((s, p) => s + p.value, 0);
+  const firstOpen = ups.find(u => !u.have && !u.locked && !u.side && !u.part);
+  return {
+    type: 'tiles', size: 'sm',
+    head: [
+      { label: rodName, value: tx`+${fmtNum(rodPart)} Trophy Chance` },
+      { label: 'Fishing Speed', value: String(pace.speed) },
+      ...(master ? [{ label: 'До Master', value: hoursText(master) }] : []),
+    ],
+    note: tx`Считается для ${rodName}: с ней Master ближе всего. «Быстрее» — на сколько сократится личный план до Master, если добавить только это улучшение.`,
+    items: ups.map(u => ({
+      key: u.key, icon: u.id, open: u.key === 'charm' || u.key === 'stars' ? undefined : u.id, name: u.name, sub: u.gives,
+      chip: u.warn ? { text: u.warn, tone: 'bad' } : u.have ? { text: u.haveText || 'есть', tone: 'good' } : u.locked ? { text: u.locked, tone: 'muted' } : u.free ? { text: 'не важен', tone: 'muted' } : { text: u.side ? 'нужна' : u.part ? 'для Хотспотов' : 'можно взять', tone: u.part ? 'muted' : 'warn' },
+      state: u.warn ? 'warn' : u.have ? 'done' : u === firstOpen ? 'next' : '',
+      value: !u.have && u.saved >= 0.5 ? tx`Master быстрее на ${hoursText(u.saved)}` : null, valueTone: 'good',
+      facts: u.have ? [] : [
+        ...(u.price ? [['Цена', tx`${u.from ? 'от ' : ''}${fmtCoins(u.price)}${u.unit ? tx` ${u.unit}` : ''}`]] : []),
+        ...(u.req ? [['Нужно', u.req]] : []),
+      ],
+      text: u.text, link: u.link || undefined,
+    })),
+  };
+}

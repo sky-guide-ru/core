@@ -17,7 +17,7 @@ export const HOWTO = {
   combat: [
     step('Выбери роль', 'Ближний бой проще всего для старта. Лук и магия раскрываются позже, когда появляются Juju Shortbow или Spirit Sceptre.', ['ASPECT_OF_THE_END']),
     step('Возьми оружие своего этапа', 'Удар считается от Damage оружия, поэтому новый меч даёт больше, чем любые статы. Цепочки — в блоке «Оружие по ролям».', ['ASPECT_OF_THE_DRAGON']),
-    step('Добери Crit Chance до 100%', 'Без крита Crit Damage не работает. Crit Chance дают Reforge, Accessory Power, броня и питомец.'),
+    step('Добери Crit Chance до 100%', 'Без крита Crit Damage не работает. Crit Chance дают Reforge, Accessory Power, броня и питомец. Terminator делит Crit Chance на 4: под него нужно 400%.'),
     step('Держи Strength и Crit Damage примерно равными', 'Они перемножаются: удар растёт быстрее, когда оба стата близки. Перекос показан в блоке «Статы: что они дают».'),
     step('Не забывай про живучесть', 'Health и Defense дают EHP. Если босс убивает за пару ударов, урон уже не важен: сначала броня.'),
   ],

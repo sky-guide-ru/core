@@ -72,7 +72,26 @@ export const TFC_SOURCES = {
   teeth: { ODGERS_BRONZE_TOOTH: 1, ODGERS_SILVER_TOOTH: 2, ODGERS_GOLD_TOOTH: 3, ODGERS_DIAMOND_TOOTH: 4 },
   kuudraPet: { COMMON: 0, UNCOMMON: 15, RARE: 15, EPIC: 20, LEGENDARY: 20, MYTHIC: 20 },
   hotBait: 5, trophyLine: 5, hotspot: 5, hotspotSinker: 5, attributePerLvl: 2, umberella: 5,
+  // Звезда за Crimson Essence поднимает Trophy Chance удочки (вики, Trophy Chance, сверено 06.12.2026)
+  rodStar: { MAGMA_ROD: 0.3, INFERNO_ROD: 0.4, HELLFIRE_ROD: 0.5 },
 };
+
+/**
+ * Лавовые удочки по порядку (вики, страницы удочек, сверено 06.12.2026): Fishing Speed без улучшений, предел звёзд,
+ * требования и крафт из предыдущей удочки. craft — варианты [[id, штук], …]: любой один вариант плюс прежняя удочка.
+ */
+export const LAVA_RODS = {
+  STARTER_LAVA_ROD: { speed: 10, stars: 0, next: 'MAGMA_ROD' },
+  MAGMA_ROD: { speed: 40, stars: 3, lvl: 27, coll: 'Magmafish IV', craft: [[['MAGMA_FISH_SILVER', 10]]], fresh: true, next: 'INFERNO_ROD' },
+  INFERNO_ROD: { speed: 50, stars: 7, lvl: 30, coll: 'Magmafish VIII', craft: [[['MAGMA_FISH_GOLD', 16]]], next: 'HELLFIRE_ROD' },
+  HELLFIRE_ROD: { speed: 60, stars: 10, lvl: 35, coll: 'Magmafish XII', craft: [[['MAGMA_FISH_GOLD', 80]], [['MAGMA_FISH_DIAMOND', 4]]], next: null },
+};
+/** Hot Bait кроме Trophy Chance даёт Fishing Speed (вики, Hot Bait). */
+export const HOT_BAIT_SPEED = 15;
+/** Reforge Pitchin': Fishing Speed по редкости удочки (вики, Module:Reforge/Data); ставится с Mining 18, 100 000 монет. */
+export const PITCHIN = { stone: 'PITCHIN_KOI', reforge: 'pitchin', mining: 18, apply: 100_000, speed: { COMMON: 1, UNCOMMON: 2, RARE: 4, EPIC: 6, LEGENDARY: 8, MYTHIC: 10, DIVINE: 12 } };
+/** Лески Roddy: в слоте стоит одна, Trophy Line заменит другую. */
+export const ROD_LINES = ['SPEEDY_LINE', 'SHREDDED_LINE', 'TROPHY_LINE', 'TITAN_LINE'];
 
 /**
  * Темп рыбалки по Fishing Speed (вики, Fishing Speed, сверено 05.12.2026): до поклёвки 10–20 с (в среднем 15),
