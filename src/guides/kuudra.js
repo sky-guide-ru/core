@@ -8,6 +8,7 @@ import { tx } from '../../i18n/msg.js';
 import { kuudraIndex, kuudraArmor, kuudraStatsView, tiersView, phasesView, mobsView, perksView, keysView, armorView, upgradesView, kuudraStages, kuudraUsesView, kuudraMoneyView } from './kuudra-view.js';
 import { petsView } from './slayer-view.js';
 import { linesView } from './dungeon-view.js';
+import { powerBase } from '../calc/power.js';
 
 export function build(m, ctx) {
   const c = m.crimson || {};
@@ -24,7 +25,9 @@ export function build(m, ctx) {
   const nextTierI = KUUDRA_TIERS.findIndex((t, i) => !done(t) && i > (highest ?? -1));
   const nextTier = KUUDRA_TIERS[nextTierI];
   const armor = kuudraArmor(ctx);
-  const mySet = KUUDRA_SETS.find(s => s.for.includes(cls)) || KUUDRA_SETS[0];
+  // «Свой» сет — тот, что уже есть (старший тир, больше частей); если брони Kuudra нет — по классу Dungeons
+  const ownedBase = Object.keys(armor).sort((a, b) => armor[b].top - armor[a].top || armor[b].pieces - armor[a].pieces)[0];
+  const mySet = KUUDRA_SETS.find(s => s.base === ownedBase) || KUUDRA_SETS.find(s => s.for.includes(cls)) || KUUDRA_SETS[0];
   const myArmor = armor[mySet.base];
   const next = [];
 
@@ -95,8 +98,8 @@ export function build(m, ctx) {
     stats: kuudraStatsView({ rep, faction, k, highest, nextTier: KUUDRA_TIERS.find(t => rep < t.rep) || null }),
     tiers: tiersView(ctx, { k, waves: c.kuudraWaves || {}, rep, combat, faction: c.faction, isOpen: open, nextTierI }),
     keys: keysView(ctx, { faction: c.faction, rep }),
-    armor: armorView(ctx, { armor, mySet: guest ? null : mySet }),
-    upgrades: upgradesView(ctx, { armor, mySet }),
+    armor: armorView(ctx, { armor, mySet: guest ? null : mySet, S: ctx.adv?.power ? powerBase(ctx.adv.power) : null }),
+    upgrades: upgradesView(ctx, { armor, mySet, combat, done: i => done(KUUDRA_TIERS[i]) }),
     stages: kuudraStages(ctx, { here, hereLabel: here ? tx`лучший тир: ${KUUDRA_TIERS[highest].name}` : '' }),
     uses: kuudraUsesView(ctx),
     money: kuudraMoneyView(ctx, { faction: c.faction, myTier }),
@@ -126,8 +129,8 @@ export function build(m, ctx) {
         { kind: 'table', news: 'mobs', title: 'Мобы волн', columns: ['Моб', 'Чем опасен'], rows: mobsView(ctx).items.map(t => [t.name, tx`${t.sub}. ${t.text}`]), view: { ...mobsView(ctx), note: 'Волна приходит по таймеру тира: от 35 секунд на Basic до 15 на Infernal. Если живых мобов слишком много, новые не появляются.' } },
       ] : []),
       ...(V.keys ? [{ kind: 'table', news: 'keys', title: 'Ключи Kuudra', columns: ['Ключ', 'Где взять'], rows: tileRows(V.keys), view: { ...V.keys, note: tx`Ключ привязан к профилю, на аукционе его нет. Цены — у ${c.faction === 'mages' ? 'Mage Emissary' : c.faction === 'barbarians' ? 'Barbarian Emissary' : 'Emissary своей фракции'}; за репутацию монеты дешевеют до 20%. Nether Star падает с Vanquisher.` } }] : []),
-      view({ kind: 'table', news: 'armor', title: 'Броня Kuudra', note: tx`Под твой класс подходит ${mySet.base[0] + mySet.base.slice(1).toLowerCase()} (${mySet.bonus}). Цена — нагрудник тира, который ты уже проходишь.`, columns: ['Сет', 'Бонус сета', 'Кому', 'У тебя', 'Цена нагрудника'], rows: armorRows },
-        V.armor && { ...V.armor, note: 'Части падают из платного сундука тиром Basic, выше их поднимают через prestige. Носить тир можно после победы на нём и с нужным Combat. Бонус сета считается по семейству: части разных тиров складываются.' }),
+      view({ kind: 'table', news: 'armor', title: 'Броня Kuudra', note: ownedBase ? tx`У тебя ${mySet.base[0] + mySet.base.slice(1).toLowerCase()} (${mySet.bonus}): сет под роль «${mySet.role}». Цена — нагрудник тира, который ты уже проходишь.` : tx`Под твой класс подходит ${mySet.base[0] + mySet.base.slice(1).toLowerCase()} (${mySet.bonus}). Цена — нагрудник тира, который ты уже проходишь.`, columns: ['Сет', 'Бонус сета', 'Кому', 'У тебя', 'Цена нагрудника'], rows: armorRows },
+        V.armor && { ...V.armor, note: 'Части падают из платного сундука тиром Basic, выше их поднимают через prestige. Носить тир можно после победы на нём и с нужным Combat. Бонус сета считается по семейству: части разных тиров складываются. В самом бою по Kuudra стреляют в Terror Armor, а мобов чистят в Aurora Armor.' }),
       ...(V.upgrades ? [{ kind: 'table', news: 'stars', title: 'Звёзды и prestige', columns: ['Тир', 'Сколько нужно'], rows: tileRows(V.upgrades), view: { ...V.upgrades, note: tx`Цены на одну часть сета ${mySet.base[0] + mySet.base.slice(1).toLowerCase()}, у остальных комплектов они такие же. Prestige делают у Malik, Igor, Alwin или в The Hex на 10 звёздах; звёзды после него сбрасываются.` } }] : [
         { kind: 'steps', title: 'Как растёт броня', items: [
           { title: 'Звёзды 1–10 за эссенцию Crimson', text: 'С 8-й звезды нужен ещё и Heavy Pearl.', items: ['ESSENCE_CRIMSON', 'HEAVY_PEARL'] },

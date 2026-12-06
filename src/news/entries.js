@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-armor', date: '2026-12-07', kind: 'better', title: 'Броня по классам и ролям',
+    items: [
+      '[Классы](guides/dungeons#classes) в гайде Dungeons: оружие и броня каждого класса, класс выбирается переключателем.',
+      '[Броня Kuudra](guides/kuudra#armor): статы сетов по тирам и тир, с которого сет обгоняет броню Wither.',
+      '[Звёзды и prestige](guides/kuudra#stars): сколько звёзд и Crimson Essence осталось до следующего тира.',
+      'Лучнику план советует Terror Armor, ближнему бою — Crimson Armor, с учётом уже купленных частей.',
+    ],
+  },
+  {
     id: '2026-12-07-accmech', date: '2026-12-07', kind: 'better', title: 'Powers и Tuning в «Аксессуарах»',
     items: [
       '[Аксессуары](accessories#maxwell): под планом — выбор Power под свой стиль, Tuning Points и слоты Accessory Bag.',

@@ -63,5 +63,9 @@
  "Надень Equipment из Wardrobe: пусто {0} из 4": "Wear Equipment from your Wardrobe: {0} of 4 slots empty",
  "Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Вещи для этих слотов у тебя уже есть.": "Necklace, cloak, belt and gloves give stats just like armor. You already have items for these slots.",
  "Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle": "Cheap start for combat: Molten from Kuudra chests (needs Combat 22) or Black Belt from the Dojo on Crimson Isle",
- "Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров": "For each activity, its own set: the Equipment block in the Mining, Farming, Fishing, Dungeons and slayer guides"
+ "Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров": "For each activity, its own set: the Equipment block in the Mining, Farming, Fishing, Dungeons and slayer guides",
+ "магия": "magic",
+ "поддержка": "support",
+ "броня Kuudra": "Kuudra armor",
+ "{0} брони Kuudra": "{0} Kuudra armor"
 }

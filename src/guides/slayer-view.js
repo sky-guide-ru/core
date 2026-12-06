@@ -182,7 +182,7 @@ const GEAR_TIPS = {
   blaze: [
     { name: 'Кинжал Ashen и Auric', path: [['FIREDUST_DAGGER', 'Firedust Dagger'], ['BURSTFIRE_DAGGER', 'Kindlebane Dagger'], ['HEARTFIRE_DAGGER', 'Pyrochaos Dagger']], hint: 'Босса бьют только кинжалы этого слеера. Нужны оба кинжала: щит требует то один, то другой.' },
     { name: 'Кинжал Spirit и Crystal', path: [['MAWDUST_DAGGER', 'Twilight Dagger'], ['BURSTMAW_DAGGER', 'Mawdredge Dagger'], ['HEARTMAW_DAGGER', 'Deathripper Dagger']], hint: 'Против щита переключай аттюнмент кинжала правой кнопкой, чтобы цвет совпал.' },
-    { name: 'Броня', ord: true, path: [['CRIMSON_CHESTPLATE', 'Crimson Armor'], ['AURORA_CHESTPLATE', 'Aurora Armor']], hint: 'Обе из сундуков Kuudra. На старте хватит любой сильной брони.' },
+    { name: 'Броня', path: [['CRIMSON_CHESTPLATE', 'Crimson Armor', 'ближний бой'], ['AURORA_CHESTPLATE', 'Aurora Armor', 'маг']], hint: 'Сеты из сундуков Kuudra под свою роль: Crimson Armor — к кинжалам, Aurora Armor — к магии. На старте хватит любой сильной брони.' },
     { name: 'Питомец', ord: true, path: [['DROPLET_WISP;1', 'Droplet Wisp'], ['FROST_WISP;2', 'Frost Wisp'], ['GLACIAL_WISP;3', 'Glacial Wisp'], ['SUBZERO_WISP;4', 'Subzero Wisp']], hint: 'Wisp лечит у огненных столбов и защищает от Blaze. Каждый следующий — улучшение прошлого.' },
   ],
   vampire: [

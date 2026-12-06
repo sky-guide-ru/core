@@ -110,5 +110,20 @@
  "{0} в бесплатном сундуке{1}": "{0} in the free chest{1}",
  ", ещё {0} в платном": ", plus {0} in the paid one",
  "{0}–{1} шт.": "{0}–{1} pcs",
- "{0}{1} · цена ~{2} · в среднем ~{3} с сундука": "{0}{1} · price ~{2} · ~{3} per chest on average"
+ "{0}{1} · цена ~{2} · в среднем ~{3} с сундука": "{0}{1} · price ~{2} · ~{3} per chest on average",
+ "Strength у сета нет: урон стрел поднимают стаки Hydra Strike, по статам с Necron's Armor его не сравнить.": "The set has no Strength: Hydra Strike stacks raise arrow damage, so it cannot be compared with Necron's Armor by stats.",
+ "У сетов Wither нет Mending: это отдельная роль поддержки.": "Wither sets have no Mending: this is a separate support role.",
+ "{0} на Basic → {1} на Infernal": "{0} at Basic → {1} at Infernal",
+ "Против сетов Wither": "Versus Wither sets",
+ "Против {0} ({1})": "Versus {0} ({1})",
+ "по статам не обгоняет": "does not overtake it by stats",
+ "сильнее с первого тира": "stronger from the first tier",
+ "слабее до тира {0}, сильнее с {1}": "weaker up to the {0} tier, stronger from {1}",
+ "С твоими статами": "With your stats",
+ "{0} бьёт на {1} сильнее {2}": "{0} hits {1} harder than {2}",
+ "Тебе до prestige": "Until your prestige",
+ "ещё {0} {1} на частях сета: {2} Crimson Essence{3}": "{0} more {1} on the set pieces: {2} Crimson Essence{3}",
+ "все части на 10★, можно делать prestige": "all pieces are at 10★, ready to prestige",
+ "Носить {0}": "Wearing {0}",
+ "Combat {0}: {1} · победа на Kuudra {2}: {3}": "Combat {0}: {1} · Kuudra {2} win: {3}"
 }

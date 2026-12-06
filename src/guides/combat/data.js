@@ -169,17 +169,32 @@ export const FLOORS = [
 ];
 // Броня Wither по классам (POWER — Necron, WISE — Storm, TANK — Goldor, SPEED — Maxor)
 export const WITHER_SETS = [
-  { base: 'POWER_WITHER', name: "Necron's Armor", for: ['berserk', 'archer'] },
-  { base: 'WISE_WITHER', name: "Storm's Armor", for: ['mage', 'healer'] },
+  { base: 'POWER_WITHER', name: "Necron's Armor", for: ['berserk', 'archer', 'healer'] },
+  { base: 'WISE_WITHER', name: "Storm's Armor", for: ['mage'] },
   { base: 'TANK_WITHER', name: "Goldor's Armor", for: ['tank'] },
   { base: 'SPEED_WITHER', name: "Maxor's Armor", for: [] },
 ];
+// Снаряжение классов Catacombs по вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, сверено 06.12.2026).
+// weapons — от лучшего к первому; armor — от первого к лучшему, третий элемент — с какого этажа падает сет
+const ARMOR_DMG = lead => [[lead, lead === 'UNSTABLE_DRAGON_CHESTPLATE' ? 'Unstable Dragon Armor' : 'Strong Dragon Armor', 'первые этажи'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'с F5'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'с F7']];
 export const CLASS_GEAR = {
-  archer: { weapons: ['TERMINATOR', 'JUJU_SHORTBOW', 'LAST_BREATH', 'ITEM_SPIRIT_BOW'], note: 'Archer живёт на Terminator: он стреляет тремя стрелами, ломает щиты и чистит комнаты. До него — Juju Shortbow.' },
-  mage: { weapons: ['HYPERION', 'NECRON_BLADE', 'MIDAS_STAFF', 'BAT_WAND'], note: 'Mage чистит комнаты Hyperion (Implosion, Shadow Warp, Wither Shield) и бьёт боссов способностями.' },
-  berserk: { weapons: ['DARK_CLAYMORE', 'GIANTS_SWORD', 'SHADOW_FURY', 'LIVID_DAGGER'], note: 'Berserk — ближний урон: Livid Dagger, Shadow Fury, Giant\'s Sword, на M7 Dark Claymore.' },
-  healer: { weapons: ['HYPERION', 'SOUL_WHIP', 'BAT_WAND'], note: 'Healer держит группу живой (Wand of Atonement и т. п.) и часто стоит в Storm\'s Armor.' },
-  tank: { weapons: ['AXE_OF_THE_SHREDDED', 'GIANTS_SWORD'], note: 'Tank держит урон и стоит в Goldor\'s Armor.' },
+  archer: { weapons: ['TERMINATOR', 'JUJU_SHORTBOW', 'MOSQUITO_BOW', 'DRAGON_SHORTBOW', 'MACHINE_GUN_BOW'], armor: ARMOR_DMG('UNSTABLE_DRAGON_CHESTPLATE'),
+    armorHint: "К трём частям Necron's Armor лучники берут Maxor's Boots ради Speed. Strong и Superior Dragon Armor лучнику не нужны.",
+    note: 'Archer стреляет только из шортбоу: луки с натяжением в Catacombs почти бесполезны. Главный лук — Terminator, до него Juju Shortbow.' },
+  berserk: { weapons: ['DARK_CLAYMORE', 'GIANTS_SWORD', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'GIANT_CLEAVER', 'HYPER_CLEAVER'], armor: ARMOR_DMG('STRONG_DRAGON_CHESTPLATE'),
+    armorHint: "Шлем к Necron's Armor — Golden или Diamond Necron Head.",
+    note: "Berserk — ближний урон. Flower of Truth и Giant's Sword падают с F6, Dark Claymore — с M7." },
+  mage: { weapons: ['HYPERION', 'MIDAS_STAFF', 'YETI_SWORD', 'BAT_WAND', 'BONZO_STAFF', 'CRYPT_DREADLORD_SWORD'],
+    armor: [['WISE_DRAGON_CHESTPLATE', 'Wise Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['WISE_WITHER_CHESTPLATE', "Storm's Armor", 'с F7']],
+    armorHint: "Вместо шлема Storm's маги носят Wither Goggles.",
+    note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).' },
+  tank: { weapons: ['ASTRAEA', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'LIVID_DAGGER', 'HYPER_CLEAVER'],
+    armor: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'с F7']],
+    armorHint: 'Шлем танка — Reaper Mask.',
+    note: 'Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.' },
+  healer: { weapons: ['TERMINATOR', 'JUJU_SHORTBOW', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'SHADOW_FURY', 'HYPER_CLEAVER'], armor: ARMOR_DMG('STRONG_DRAGON_CHESTPLATE'),
+    armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6) или Reaper Mask.',
+    note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.' },
 };
 export const DUNGEON_ESSENTIALS = [
   { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с (M4 / покупка)' },
@@ -200,12 +215,12 @@ export const KUUDRA_TIERS = [
   { key: 'fiery', name: 'Fiery', rep: 7000, combat: 37, keyId: 'KUUDRA_FIERY_TIER_KEY', prefix: 'FIERY_', book: 'IV' },
   { key: 'infernal', name: 'Infernal', rep: 12000, combat: 42, keyId: 'KUUDRA_INFERNAL_TIER_KEY', prefix: 'INFERNAL_', book: 'V' },
 ];
-// Сеты брони Kuudra (бонус сета из лора NEU)
+// Сеты брони Kuudra (бонус сета из лора NEU; роль — по тому, от чего копятся стаки бонуса: вики, страницы сетов)
 export const KUUDRA_SETS = [
-  { base: 'CRIMSON', bonus: 'Dominus', role: 'мили (ближний бой)', for: ['berserk', 'tank'] },
-  { base: 'TERROR', bonus: 'Hydra Strike', role: 'лучник', for: ['archer'] },
-  { base: 'AURORA', bonus: 'Arcane Energy', role: 'маг', for: ['mage', 'healer'] },
-  { base: 'FERVOR', bonus: 'Fervor', role: 'другие сборки', for: [] },
-  { base: 'HOLLOW', bonus: 'Spirit', role: 'другие сборки', for: [] },
+  { base: 'CRIMSON', bonus: 'Dominus', role: 'ближний бой', for: ['berserk'], style: 'melee' },
+  { base: 'TERROR', bonus: 'Hydra Strike', role: 'лучник', for: ['archer'], style: 'archer' },
+  { base: 'AURORA', bonus: 'Arcane Energy', role: 'маг', for: ['mage', 'healer'], style: 'mage' },
+  { base: 'FERVOR', bonus: 'Fervor', role: 'танк', for: ['tank'], style: 'tank' },
+  { base: 'HOLLOW', bonus: 'Spirit', role: 'поддержка', for: [], style: 'healer' },
 ];
 export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'ENRAGER', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];
