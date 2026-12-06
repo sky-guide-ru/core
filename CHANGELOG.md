@@ -2,10 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.2
+## 0.5.3
 
 - RU: гайд Trophy Fish: блок «Удочка: что улучшить» (`rodUpgrades`, `rodView`): Hot Bait, Charm V, Trophy Line, reforge Pitchin', звёзды, следующая удочка, коротко грузило и крючок; у каждого цена, требование и сколько часов до Master оно снимает. Trophy Line и звёзды удочки читаются с самой удочки и входят в Trophy Chance. Vanille в личном плане считается на Starter Lava Rod без Charm. Hot Bait даёт ещё +15 Fishing Speed.
 - EN: Trophy Fish guide: new "Rod: what to upgrade" block with price, requirement and hours saved to Master for each upgrade; Trophy Line and rod stars now count towards Trophy Chance; Vanille is calculated with a Starter Lava Rod.
+
+## 0.5.2
+
+- RU: «Новости Hypixel» (`src/hypixel-news/`): сбор постов о SkyBlock со страниц Changelog официальной вики (`collectPosts`, `parsePost`), черновик пересказа на русском и английском одним запросом к Claude (`writeDraft`), сверка каждого числа пересказа с оригиналом (`checkDraft`), правка текстом (`bodyToText`/`textToBody`) и вид для сайта (`publicPosts`). Хранение, расписание и публикация владельцем — в api.
+- EN: "Hypixel news": collects SkyBlock posts from the official wiki's Changelog pages, drafts a short RU and EN summary with Claude, checks every number against the original; the owner publishes drafts from the site.
 
 ## 0.5.1
 
