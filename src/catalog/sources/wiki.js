@@ -331,16 +331,29 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     if (!nm || !cond) continue;
     const output = item(nm[1].trim(), true);
     if (!output) continue;
-    const text = cond[1].replace(/<ref[^>]*>.*?<\/ref>/g, '');
+    // число у соседа — клетки вокруг; большое растение (2x2, 3x3) закрывает несколько клеток сразу,
+    // тогда вики в сноске пишет, сколько растений хватит: «can be achieved using {{Item|Snoozling|amount=2}}»
+    const text = cond[1].replace(/<ref[^>]*\/>/g, '');
     const inputs = [];
-    for (const m of text.matchAll(/\{\{Item\|([^|}]+)(?:\|amount=(\d+))?\}\}|(\d+)x \[\[([^\]|]+)/g)) {
+    for (const part of text.split(/\s+\/\s+(?=\{\{Item|\d+x )/)) {
+      const m = /\{\{Item\|([^|}]+)(?:\|amount=(\d+))?\}\}|(\d+)x \[\[([^\]|]+)/.exec(part);
+      if (!m) continue;
       // «Melon» на странице мутаций — культура (Melon Slice), а не блок Builder's Melon
       const nm2 = (m[1] || m[4]).trim();
       const id = item(nm2 === 'Melon' ? 'Melon Slice' : nm2, true);
-      if (id) inputs.push({ id, count: +(m[2] || m[3]) || 1 });
+      const cells = +(m[2] || m[3]) || 1;
+      const pl = /achieved using \{\{Item\|[^|}]+\|amount=(\d+)/.exec(part);
+      if (id) inputs.push({ id, count: cells, ...(pl && +pl[1] !== cells ? { plants: +pl[1] } : {}) });
     }
     const surface = /Growth Surface:'''\s*\{\{Item\|([^|}]+)/.exec(row);
-    const s = { kind: 'mutation', output, count: 1, where: 'garden', inputs, surface: surface ? surface[1].trim() : null };
+    const size = /Size:'''\s*(\d)x\d/.exec(row);
+    // после редкости идут: вес (и шанс за цикл), запас мутаций до увядания, число стадий роста
+    const tail = row.slice(row.search(/\{\{(?:Common|Uncommon|Rare|Epic|Legendary)\}\}/));
+    const nums = [...tail.slice(0, tail.indexOf('Size:')).matchAll(/^\|(?: class="ct" \|)? *(\d+|\{\{bc\}\}) *$/gm)].map(x => (x[1] === '{{bc}}' ? null : +x[1]));
+    const chance = /\{\{Chance\|([\d.]+)%/.exec(tail);
+    const s = { kind: 'mutation', output, count: 1, where: 'garden', inputs, surface: surface ? surface[1].trim() : null,
+      ...(size && +size[1] > 1 ? { size: +size[1] } : {}), ...(nums.length >= 3 && nums[2] != null ? { stages: nums[2] } : {}),
+      ...(nums.length >= 3 && nums[1] != null ? { spreads: nums[1] } : {}), ...(chance ? { chance: +chance[1] } : {}) };
     // особые условия (взорвать Turtlellini, все положительные эффекты) — текстом
     if (!inputs.length) s.condition = clean(text.replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, '$1').replace(/\{\{[^|}]+\|([^}]+)\}\}/g, '$1'));
     add(s);
