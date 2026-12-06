@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.33
+
+- RU: вики, книги чар: одно сравнение «купить или собрать» (`wiki/item.js` `chainDeal`, поле `chainDeal` страницы предмета при `opt.quote`). Мгновенная покупка сравнивается с мгновенной, заявка с заявкой; собирать выгодно при экономии от 3%. Раньше «выгоднее всего» стояло на Bazaar, а цепочка ниже называла сборку дешевле.
+- EN: wiki, enchanted books: a single buy-or-combine comparison (instant buy vs instant buy, buy order vs buy order); the "best value" badge no longer contradicts the Anvil chain.
+
 ## 0.4.32
 
 - RU: блок Equipment в гайдах видит надетые вещи с требованием Garden (Peony-набор): уровень Garden считался отсутствующим (`item-access`, `wear-requirements` читали несуществующие поля), теперь берётся из опыта (`memberGardenLevel`). Требования в строке не повторяются.

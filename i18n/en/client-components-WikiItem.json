@@ -73,5 +73,15 @@
  "Собрать с нуля": "Combine from scratch",
  "Две книги одного уровня на Anvil дают книгу уровнем выше. Начать можно с любого шага.": "Two books of the same level on an Anvil make a book one level higher. You can start at any step.",
  "купить сразу": "buy outright",
- "Объединить на Anvil": "Combine on an Anvil"
+ "Объединить на Anvil": "Combine on an Anvil",
+ "Купить сразу: выгоднее взять {0} за {1}, чем собирать.": "Instant buy: buying {0} for {1} beats combining.",
+ "Заявкой на покупку: выгоднее взять {0} за {1}, чем собирать.": "Buy order: buying {0} for {1} beats combining.",
+ "Купить сразу: выгоднее собрать из {0} за {1} — на {2} дешевле, чем {3} за {4}.": "Instant buy: combining from {0} for {1} is {2} cheaper than {3} for {4}.",
+ "Заявкой на покупку: выгоднее собрать из {0} за {1} — на {2} дешевле, чем {3} за {4}.": "Buy order: combining from {0} for {1} is {2} cheaper than {3} for {4}.",
+ "Купить сразу: {0} не продаётся, дешевле всего собрать из {1} за {2}.": "Instant buy: {0} is not for sale; the cheapest way is combining from {1} for {2}.",
+ "Заявкой на покупку: {0} не продаётся, дешевле всего собрать из {1} за {2}.": "Buy order: {0} is not for sale; the cheapest way is combining from {1} for {2}.",
+ "Две книги одного уровня на Anvil дают книгу уровнем выше. Начать можно с любого шага, уровни опыта на объединение не тратятся.": "Two books of the same level on an Anvil make a book one level higher. You can start at any step, and combining costs no experience levels.",
+ "начать отсюда": "start here",
+ "по {0} за штуку": "{0} each",
+ "заявкой {0}": "buy order {0}"
 }

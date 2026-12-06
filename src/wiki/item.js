@@ -81,6 +81,7 @@ export function itemPage(id, cat, opt = {}) {
     if (!usedVia.has(to)) usedVia.set(to, cat.sources?.[e.via]?.kind || 'craft');
   }
   const usedIn = [...usedVia.keys()];
+  const chain = anvilChain(id, cat);
   return {
     id, name: c.name || id, rarity: c.rarity || null, kind: c.kind || null, category: c.category || null, slot: c.slot || null,
     stage: L.stage?.from || null, branch: L.branch || [], role: L.role || [],
@@ -97,8 +98,50 @@ export function itemPage(id, cat, opt = {}) {
     usedIn: usedIn.slice(0, 24).map(x => ({ ...ref(x), via: usedVia.get(x) })), usedInTotal: usedIn.length,
     npcSell: c.npcSell || null, price: ironman ? null : price,
     lore: opt.lore || null,
-    chain: anvilChain(id, cat),
+    chain,
+    // «купить или собрать»: одно сравнение по одинаковым ценам (opt.quote — живая котировка по id предмета)
+    chainDeal: chain && opt.quote && !ironman ? chainDeal(chain, opt.quote) : null,
   };
+}
+
+/** Собирать выгодно, только если это дешевле покупки готовой вещи хотя бы на 3%: иначе возня не окупается */
+const CHAIN_MIN_SAVE = 0.03;
+
+/**
+ * «Купить готовую книгу или собрать из младших» — одно сравнение для всей цепочки Anvil.
+ * Сравниваем одинаковое с одинаковым: buy — всё купить сразу (Bazaar Buy Instantly или самый дешёвый BIN),
+ * order — всё взять заявками на покупку (Bazaar Buy Order; у вещей с аукциона заявок нет).
+ * Объединение книг на Anvil уровней опыта не стоит, поэтому в цену входят только сами книги.
+ * @param {{ id: string, count: number }[]} chain цепочка anvilChain: от младшего уровня к готовой вещи
+ * @param {(id: string) => ({ market?: string, buy?: number, sell?: number }|null)} quote
+ * @returns {{ rows: { id: string, count: number, buy: number, order: number, buyTotal: number, orderTotal: number }[],
+ *   buy: ChainSide|null, order: ChainSide|null, assemble: boolean, from: string|null }|null}
+ *   ChainSide = { from, count, total, top, save }: с какого уровня дешевле всего начать, сколько штук, во что выйдет,
+ *   цена готовой вещи (0 — не продаётся) и выгода против неё. assemble — собирать выгоднее, from — с какого уровня.
+ */
+export function chainDeal(chain, quote) {
+  if (!chain?.length) return null;
+  const rows = chain.map(x => {
+    const q = quote(x.id) || null;
+    const buy = q?.buy > 0 ? q.buy : 0;
+    const order = q?.market === 'bazaar' && q.sell > 0 ? q.sell : 0;
+    return { id: x.id, count: x.count, buy, order, buyTotal: buy * x.count, orderTotal: order * x.count };
+  });
+  const top = rows[rows.length - 1];
+  const side = key => {
+    const priced = rows.filter(r => r[key] > 0);
+    if (!priced.length) return null;
+    const topTotal = top[key];
+    let best = priced.reduce((a, b) => (b[key] < a[key] ? b : a));
+    // готовая вещь продаётся, а сборка экономит меньше 3% — проще купить готовую
+    if (best !== top && topTotal > 0 && best[key] > topTotal * (1 - CHAIN_MIN_SAVE)) best = top;
+    return { from: best.id, count: best.count, total: best[key], top: topTotal, save: best !== top && topTotal > 0 ? topTotal - best[key] : 0 };
+  };
+  const buy = side('buyTotal'), order = side('orderTotal');
+  if (!buy && !order) return null;
+  // плашка «выгоднее всего» — по мгновенной покупке (эта цена стоит в шапке способа), нет её — по заявкам
+  const main = buy || order;
+  return { rows, buy, order, assemble: main.from !== top.id, from: main.from };
 }
 
 /**

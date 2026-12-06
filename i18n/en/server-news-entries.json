@@ -628,5 +628,8 @@
  "Вики отличает мутации от крафта": "Wiki tells mutations from crafting",
  "Карточка вещи в [вики](wiki) пишет, куда она идёт: в мутации, Forge, Anvil, Prestige или в крафт.": "An item card in the [wiki](wiki) shows where it goes: into mutations, the Forge, the Anvil, Prestige or crafting.",
  "Кнопка «В план покупок» есть только у вещей, которые продаются на Bazaar или аукционе.": "The “+ To shopping plan” button only appears on items sold on the Bazaar or Auction House.",
- "В плане можно выбрать лавовую удочку: первой стоит та, с которой Master ближе всего.": "The plan lets you pick a lava rod: the one that reaches Master fastest comes first."
+ "В плане можно выбрать лавовую удочку: первой стоит та, с которой Master ближе всего.": "The plan lets you pick a lava rod: the one that reaches Master fastest comes first.",
+ "Книги чар: купить или собрать": "Enchanted books: buy or combine",
+ "Карточка книги в [вики](wiki) отмечает «выгоднее всего» один способ: купить на Bazaar или собрать на Anvil.": "An enchanted book card in the [wiki](wiki) marks one way as the cheapest option: buying on the Bazaar or combining on an Anvil.",
+ "Цены сравниваются одинаково: покупка сразу с покупкой сразу, заявка с заявкой.": "Prices are compared like for like: instant buy against instant buy, buy order against buy order."
 }

@@ -256,3 +256,23 @@ test('itemPage: вариант NEU через дефис находит вещь
   assert.equal(p.name, 'Cocoa Beans');
   assert.equal(itemPage('INK_SACK-9', mini), null);
 });
+
+test('chainDeal: купить или собрать — мгновенная покупка с мгновенной, заявка с заявкой', async () => {
+  const { chainDeal } = await import('../src/wiki/item.js');
+  const chain = [{ id: 'F;1', count: 16 }, { id: 'F;2', count: 8 }, { id: 'F;5', count: 1 }];
+  const bz = (buy, sell) => ({ market: 'bazaar', buy, sell });
+  // как у Feast V: сразу дешевле собрать из I, заявкой — купить готовую
+  const q = { 'F;1': bz(1.8e6, 1.5e6), 'F;2': bz(8e6, 3e6), 'F;5': bz(36e6, 20.54e6) };
+  const d = chainDeal(chain, id => q[id]);
+  assert.deepEqual(d.buy, { from: 'F;1', count: 16, total: 28.8e6, top: 36e6, save: 7.2e6 });
+  assert.deepEqual(d.order, { from: 'F;5', count: 1, total: 20.54e6, top: 20.54e6, save: 0 });
+  assert.equal(d.assemble, true); assert.equal(d.from, 'F;1');
+  assert.deepEqual(d.rows[0], { id: 'F;1', count: 16, buy: 1.8e6, order: 1.5e6, buyTotal: 28.8e6, orderTotal: 24e6 });
+  // экономия меньше 3% — покупать готовую
+  const near = chainDeal(chain, id => ({ ...q, 'F;1': bz(2.2e6, 1.5e6) })[id]);
+  assert.equal(near.assemble, false); assert.equal(near.buy.from, 'F;5'); assert.equal(near.buy.save, 0);
+  // готовая не продаётся — собирать; аукцион: заявок нет
+  const ah = chainDeal(chain, id => (id === 'F;5' ? null : { market: 'ah', buy: 1e6, sell: 9e5 }));
+  assert.equal(ah.assemble, true); assert.equal(ah.buy.top, 0); assert.equal(ah.buy.save, 0); assert.equal(ah.order, null);
+  assert.equal(chainDeal(chain, () => null), null);
+});
