@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.31
+
+- RU: чат советчика подключён к вики на справочнике (`live-advisor/lib/wiki.js`). `get_item` отдаёт карточку из `core/wiki`: этап, статы, способности, требования с отметкой игрока, все способы получить по шагам, улучшения, «где используется». Новые инструменты `wiki_search` (предметы, мобы, NPC, острова) и `wiki_page` (моб с дропом и шансами, NPC с магазином, остров). Справочник передаётся в `deps.catalog`; без него `get_item` работает по старой базе.
+- EN: the advisor chat now reads the catalog-based wiki: item cards with every way to obtain, plus search and pages for mobs, NPCs and islands.
+
 ## 0.4.30
 
 - EN: строка согласия в форме пароля переведена целиком (состав данных, «privacy policy», фраза про 14 лет).

@@ -4,12 +4,13 @@ import { fmtCoins } from './util.js';
 import { allItems, compactItem, compareWeapons, cleanName, stripReforge, wornStats } from './inventory.js';
 import { armorLoadouts, describeLoadout, dungeonLoadout, familiesLabel, SLOTS, SLOT_RU } from '../../advisor/lib/loadouts.js';
 import { tx } from '../../../i18n/msg.js';
+import { wikiItemBrief, wikiItemSearch, wikiWorldSearch, wikiWorldPage } from './wiki.js';
 
 /** Порядок и текст определений фиксированы: они входят в кэшируемый префикс. */
 export const TOOLS = [
   {
     name: 'get_item',
-    description: 'Информация о предмете SkyBlock на русском: описание, где взять (крафт, дроп, NPC, магазин), текущая цена. Принимает SkyBlock ID (HYPERION) или название на русском/английском («гиперион», «терма»).',
+    description: 'Карточка предмета из вики сайта: редкость, этап игры, статы, способности, требования (с отметкой, хватает ли игроку), все способы получить по шагам (крафт с ингредиентами, дроп с шансом и мобом, сундуки Dungeons и Kuudra, NPC, The Forge), во что улучшается и где используется, цена. Принимает SkyBlock ID (HYPERION) или название на русском/английском («гиперион», «терма»).',
     strict: true,
     input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'ID или название предмета' } } },
   },
@@ -84,6 +85,18 @@ export const TOOLS = [
       },
     },
   },
+  {
+    name: 'wiki_search',
+    description: 'Поиск по вики сайта по названию (русскому или английскому) или ID: предметы, мобы и боссы, NPC, острова. Возвращает короткие списки с id. Вызывай, когда не уверен в точном названии или не знаешь, предмет это, моб или NPC.',
+    strict: true,
+    input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'Название или его часть' } } },
+  },
+  {
+    name: 'wiki_page',
+    description: 'Страница вики сайта о мобе, NPC или острове. mob: уровень, остров, как найти или призвать, весь дроп с шансами. npc: где стоит, ближайший warp, что продаёт и на что меняет. island: требования, warp, мобы, NPC, лучший дроп. id — из wiki_search или просто название.',
+    strict: true,
+    input_schema: { type: 'object', additionalProperties: false, required: ['kind', 'id'], properties: { kind: { type: 'string', enum: ['mob', 'npc', 'island'] }, id: { type: 'string', description: 'ID или название' } } },
+  },
 ];
 
 const short = (s, n = 600) => { s = typeof s === 'string' ? s : JSON.stringify(s); return s.length > n ? s.slice(0, n) + '…' : s; };
@@ -97,10 +110,12 @@ const short = (s, n = 600) => { s = typeof s === 'string' ? s : JSON.stringify(s
  *   priceInfo?: (id:string) => Object,
  *   priceOf?: (id:string) => number,
  *   pricesRaw?: Object,
+ *   catalog?: () => Object|null,   // справочник (core/catalog) — вики сайта для get_item, wiki_search, wiki_page
  * }} deps
  */
 export function makeToolHandlers(deps) {
   const member = () => deps.getMember?.() || null;
+  const catalog = () => { try { return deps.catalog?.() || null; } catch { return null; } };
   const value = it => deps.itemValue ? deps.itemValue(it) : (deps.priceOf?.(it.id) || 0);
   const reforgeNames = () => [...new Set(allItems(member()).map(i => i.reforge).filter(Boolean))];
   // Предметы игрока, чьё название (без звёзд) совпадает с запросом, в том числе с приставкой перековки
@@ -132,16 +147,40 @@ export function makeToolHandlers(deps) {
     get_item({ query }) {
       const id = findId(query);
       const it = deps.getItemRu?.(id, { prices: deps.pricesRaw });
+      const cat = catalog();
+      // Вики на справочнике: по ID, а если общий поиск промахнулся — по названию в самом справочнике
+      const wiki = wikiItemBrief(id, cat, { member: member(), priceOf: deps.priceOf })
+        || (cat ? wikiItemBrief(wikiItemSearch(query, cat, { limit: 1 })[0]?.id, cat, { member: member(), priceOf: deps.priceOf }) : null);
       const mine = ownedMatches(query).concat(ownedMatches(id)).filter((x, i, a) => a.findIndex(y => (y.uuid || y.where + y.id) === (x.uuid || x.where + x.id)) === i).slice(0, 3);
-      if (!it) return mine.length ? { note: 'В базе предметов нет, но он есть у игрока', owned: mine.map(x => compactItem(x, { value })) } : { error: tx`Предмет «${query}» не найден в базе` };
+      const owned = mine.length ? { owned: mine.map(x => compactItem(x, { value })), ownedNote: 'Это экземпляр игрока: статы уже с перековкой, книгами, звёздами и камнями' } : {};
+      if (wiki) return { ...owned, ...wiki, nameRu: it?.nameRu || undefined, description: it?.descriptionRu ? short(it.descriptionRu, 500) : undefined };
+      if (!it) return mine.length ? { note: 'В базе предметов нет, но он есть у игрока', owned: owned.owned } : { error: tx`Предмет «${query}» не найден в базе` };
       return {
-        ...(mine.length ? { owned: mine.map(x => compactItem(x, { value })), ownedNote: 'Это экземпляр игрока: статы уже с перековкой, книгами, звёздами и камнями' } : {}),
+        ...owned,
         id: it.id, nameEn: it.nameEn, nameRu: it.nameRu, category: it.category,
         description: short(it.descriptionRu, 700),
         whereToGet: (it.whereToGet || []).slice(0, 6).map(w => w.textRu),
         price: deps.priceOf ? fmtCoins(deps.priceOf(it.id)) : undefined,
         wikiUrl: it.wikiUrl,
       };
+    },
+    wiki_search({ query }) {
+      const cat = catalog();
+      const q = String(query || '').trim();
+      if (!q) return { error: 'Пустой запрос' };
+      const seen = new Set();
+      const items = [];
+      const add = (id, name, extra = {}) => { if (id && !seen.has(id) && items.length < 8) { seen.add(id); items.push({ id, name, ...extra }); } };
+      for (const variant of [q, stripReforge(q, reforgeNames())]) for (const h of deps.searchItems?.(variant, { limit: 8 }) || []) add(h.id, h.nameEn || h.name || deps.itemName?.(h.id) || h.id, { nameRu: h.nameRu || undefined, rarity: cat?.items?.[h.id]?.rarity || undefined });
+      for (const h of wikiItemSearch(q, cat)) add(h.id, h.name, { rarity: h.rarity });
+      const world = wikiWorldSearch(q, cat);
+      if (!items.length && !world.mobs.length && !world.npcs.length && !world.islands.length) return { error: tx`По запросу «${query}» в вики ничего нет`, ...(cat ? {} : { note: 'Справочник вики ещё собирается' }) };
+      return { items, ...world, note: 'Подробности: предмет — get_item, моб/NPC/остров — wiki_page' };
+    },
+    wiki_page({ kind, id }) {
+      const cat = catalog();
+      if (!cat) return { error: 'Справочник вики ещё собирается, попробуй через пару минут' };
+      return wikiWorldPage(kind, id, cat) || { error: tx`В вики нет такой страницы: «${id}». Попробуй wiki_search.` };
     },
     get_price({ id }) {
       const key = findId(id);
