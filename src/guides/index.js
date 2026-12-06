@@ -36,7 +36,6 @@ import enchanting from './enchanting.js';
 import alchemy from './alchemy.js';
 import bestiary from './bestiary.js';
 import taming from './taming.js';
-import accessories from './accessories.js';
 import reforges from './reforges.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -61,7 +60,6 @@ export const GUIDES = [
   minions,
   museum,
   essence,
-  accessories,
   reforges,
   collectibles,
   diana,

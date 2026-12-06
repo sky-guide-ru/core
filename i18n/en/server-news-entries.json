@@ -63,7 +63,6 @@
  "[Garden](guides/garden#levels) отдельным гайдом: уровни, участки, Crop Upgrades, Visitors, Composter и Pests.": "[Garden](guides/garden#levels) as its own guide: levels, plots, Crop Upgrades, Visitors, Composter and Pests.",
  "Greenhouse: все 40 мутаций с растениями и почвой, а ещё Garden Chips со своими уровнями.": "Greenhouse: all 40 mutations with plants and soil, plus Garden Chips with your levels.",
  "Гайды Accessories и Reforges": "Accessories and Reforges guides",
- "[Accessories](guides/accessories#next): шаги по своей сумке от самого дешёвого за 1 Accessory Power, линейки и слоты.": "[Accessories](guides/accessories#next): steps for your bag, cheapest per 1 Accessory Power first, plus lines and slots.",
  "Powers у Maxwell со статами при своём Accessory Power, Tuning Points и цена одного очка разными способами.": "Maxwell Powers with stats at your Accessory Power, Tuning Points and the price of one point in different ways.",
  "[Reforges](guides/reforges#list): все reforges по виду вещи со статами, камнем и ценой применения.": "[Reforges](guides/reforges#list): every reforge by item type with stats, its stone and the apply cost.",
  "Magical Power на сайте называется Accessory Power, как в игре с июля 2026.": "Magical Power is now called Accessory Power on the site, as in game since July 2026.",
@@ -649,5 +648,9 @@
  "Новости Hypixel в пересказе": "Hypixel news, retold",
  "Вкладка [Новости Hypixel](news/hypixel) коротко пересказывает обновления SkyBlock с точными числами.": "The [Hypixel news](news/hypixel) tab sums up SkyBlock updates in short, with exact numbers.",
  "Ярлык поста говорит, вышло ли изменение в игре или пока тестируется на Alpha.": "A label on each post says whether the change is live in the game or still in Alpha testing.",
- "Названия предметов открывают карточку вики, под постом — ссылка на оригинал.": "Item names open their wiki card, and a link to the original sits under each post."
+ "Названия предметов открывают карточку вики, под постом — ссылка на оригинал.": "Item names open their wiki card, and a link to the original sits under each post.",
+ "Powers и Tuning в «Аксессуарах»": "Powers and Tuning in Accessories",
+ "[Аксессуары](accessories#maxwell): под планом — выбор Power под свой стиль, Tuning Points и слоты Accessory Bag.": "[Accessories](accessories#maxwell): below the plan — picking a Power for your playstyle, Tuning Points and Accessory Bag slots.",
+ "Отдельного гайда Accessories больше нет: всё собрано в одном разделе.": "The separate Accessories guide is gone: everything now lives in one section.",
+ "[Аксессуары](accessories#acc-planner): шаги по своей сумке от самого дешёвого за 1 Accessory Power, линейки и слоты.": "[Accessories](accessories#acc-planner): steps for your bag, cheapest per 1 Accessory Power first, plus lines and slots."
 }
