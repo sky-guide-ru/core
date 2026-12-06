@@ -1,4 +1,7 @@
 {
+ "Надетый Equipment виден в гайдах": "Worn Equipment shows up in guides",
+ "Исправлена ошибка: [Equipment в гайде Farming](guides/farming#equipment) показывал надетый Peony-набор пустыми слотами.": "Fixed a bug: [Equipment in the Farming guide](guides/farming#equipment) showed a worn Peony set as empty slots.",
+ "Требования Garden у вещей Equipment отмечаются выполненными при нужном уровне.": "Garden requirements on Equipment items are marked as met at the required level.",
  "Chocolate Factory, Carnival, The Great Spook": "Chocolate Factory, Carnival, The Great Spook",
  "[Chocolate Factory](guides/chocolate#shop): цены магазина, уровни фабрики, сотрудники и кролики по редкости.": "[Chocolate Factory](guides/chocolate#shop): shop prices, factory levels, employees and rabbits by rarity.",
  "[Carnival](guides/carnival#masks): три игры с очками на медали, цели Chantelle, маски у Doug и перки Events Shop.": "[Carnival](guides/carnival#masks): three games with medal scores, Chantelle's goals, Doug's masks and Events Shop perks.",

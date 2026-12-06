@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.32
+
+- RU: блок Equipment в гайдах видит надетые вещи с требованием Garden (Peony-набор): уровень Garden считался отсутствующим (`item-access`, `wear-requirements` читали несуществующие поля), теперь берётся из опыта (`memberGardenLevel`). Требования в строке не повторяются.
+- EN: the Equipment block in guides now recognises worn items with a Garden requirement (Peony set); requirement lines no longer repeat.
+
 ## 0.4.31
 
 - RU: чат советчика подключён к вики на справочнике (`live-advisor/lib/wiki.js`). `get_item` отдаёт карточку из `core/wiki`: этап, статы, способности, требования с отметкой игрока, все способы получить по шагам, улучшения, «где используется». Новые инструменты `wiki_search` (предметы, мобы, NPC, острова) и `wiki_page` (моб с дропом и шансами, NPC с магазином, остров). Справочник передаётся в `deps.catalog`; без него `get_item` работает по старой базе.

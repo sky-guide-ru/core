@@ -3,6 +3,7 @@
 import { getItemRu, getLoreRu, getLoreEn, shardId } from '../items-ru/index.js';
 import { itemName } from '../neu.js';
 import { tx, both } from '../../i18n/msg.js';
+import { GARDEN_EXP_FALLBACK, gardenLevel, memberGardenLevel } from '../calc/garden-level.js';
 
 // Сколько осколков влезает в атрибут до 10-го уровня (по редкости осколка)
 export const ATTRIBUTE_MAX = { COMMON: 96, UNCOMMON: 64, RARE: 48, EPIC: 32, LEGENDARY: 24 };
@@ -15,13 +16,7 @@ export const GARDEN_PLOTS = 24;
 const GREENHOUSE_RU = { growth_speed: 'Скорость роста', yield: 'Урожайность', plot_limit: 'Лимит участков' };
 const RABBIT_EMPLOYEES = ['bro', 'cousin', 'sis', 'father', 'grandma', 'uncle', 'dog'];
 
-export const GARDEN_EXP_FALLBACK = [0, 70, 70, 140, 240, 600, 1500, 2000, 2500, 3000, 10000, 10000, 10000, 10000, 10000];
-export function gardenLevel(exp, table = GARDEN_EXP_FALLBACK) {
-  let lvl = 0, acc = 0;
-  for (const need of table) { if (exp >= acc + need) { acc += need; lvl++; } else break; }
-  const nextNeed = table[lvl];
-  return { level: lvl, max: table.length, progress: nextNeed ? (exp - acc) / nextNeed : 1, toNext: nextNeed ? acc + nextNeed - exp : 0 };
-}
+export { GARDEN_EXP_FALLBACK, gardenLevel, memberGardenLevel };
 
 const title = s => String(s || '').toLowerCase().split('_').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 

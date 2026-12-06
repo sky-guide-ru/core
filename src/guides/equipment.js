@@ -8,7 +8,7 @@ import { fmtCoins } from '../advisor/lib/util.js';
 import { extractRecipes } from '../market/util.js';
 import { stockOf } from '../market/forge.js';
 import { howToGet } from './gathering-util.js';
-import { gardenLevel, GARDEN_EXP_FALLBACK } from '../parse/extras-view.js';
+import { memberGardenLevel } from '../calc/garden-level.js';
 
 export const SLOTS = [
   { key: 'necklace', name: 'Necklace' },
@@ -395,16 +395,12 @@ export function itemsOf(ctx, id) {
 
 const skillLvl = (m, k) => Number(m?.skills?.[k]?.level ?? m?.skills?.[k] ?? 0) || 0;
 function gardenLvl(ctx) {
-  const g = ctx.m?.garden;
-  if (!g) return null;
-  if (g.level != null) return Number(g.level);
-  const c = ctx.constants?.garden?.garden_exp || GARDEN_EXP_FALLBACK;
-  return gardenLevel(Number(g.experience || 0), c);
+  return memberGardenLevel(ctx.m, ctx.constants?.garden?.garden_exp);
 }
 
 /** Требование ступени: { ok, text } — text вида «HotM 10» и «у тебя 8», если не хватает. */
 export function reqCheck(ctx, req) {
-  if (!req) return { ok: true, text: '' };
+  if (!req) return { ok: true, text: '', parts: [] };
   const m = ctx.m || {};
   const parts = [];
   let ok = true;
@@ -421,7 +417,7 @@ export function reqCheck(ctx, req) {
     if (!done) ok = false;
     parts.push(done ? tx`пройден Floor ${req.floor}` : tx`пройти Floor ${req.floor}`);
   }
-  return { ok, text: parts.join(', ') };
+  return { ok, text: parts.join(', '), parts };
 }
 const SLAYER_NAME = { zombie: 'Revenant', spider: 'Tarantula', wolf: 'Sven', enderman: 'Voidgloom', blaze: 'Inferno', vampire: 'Riftstalker' };
 
@@ -513,8 +509,12 @@ export function equipPlan(ctx, key, opts = {}) {
       const inst = itemsOf(ctx, st.id);
       const available = inst.find(it => itemAccess(it, ctx.m, ctx).ok);
       const access = itemAccess(available || inst[0] || { id: st.id }, ctx.m, ctx), declared = reqCheck(ctx, st.req);
-      const req = { ok: declared.ok && access.ok, text: [...new Set([declared.text, ...access.missing.map(r => r.text)].filter(Boolean))].join(', ') };
-      return { ...st, i, inst: available || inst[0] || null, has: inst.length > 0, worn: inst.some(x => x.where === 'Надето'), req };
+      // Надетую вещь игра уже пропустила: неподтверждённое (ok == null) требование её не блокирует
+      const worn = inst.some(x => x.where === 'Надето');
+      const blocked = access.missing.filter(r => !(worn && r.ok == null));
+      const extra = blocked.map(r => r.text).filter(t => !declared.parts.some(p => p === t || p.startsWith(`${t} `)));
+      const req = { ok: declared.ok && !blocked.length, text: [...new Set([...declared.parts, ...extra].filter(Boolean))].join(', ') };
+      return { ...st, i, inst: available || inst[0] || null, has: inst.length > 0, worn, req };
     });
     const bestI = rows.reduce((mx, r) => (r.has && r.req.ok ? r.i : mx), -1);
     const best = bestI >= 0 ? rows[bestI] : null;

@@ -3,6 +3,7 @@
 import DATA from './data/item-requirements.json' with { type: 'json' };
 import { wearReqs } from './wear-requirements.js';
 import { tx } from '../../i18n/msg.js';
+import { memberGardenLevel } from './garden-level.js';
 
 const title = s => String(s || '').toLowerCase().replace(/(?:^|_)(\w)/g, (_, c) => ` ${c.toUpperCase()}`).trim();
 const result = (key, text, have, need) => ({ key, text, ok: have == null ? null : Number(have) >= need });
@@ -20,7 +21,7 @@ function structured(r, m) {
     }
     case 'DUNGEON_BOSS_COLLECTION': return result(`boss:${r.tier}`, tx`${title(r.dungeon_type)} ${r.tier}: побед ${r.amount}`, m?.dungeons?.floors?.[r.tier], r.amount);
     case 'HEART_OF_THE_MOUNTAIN': return result('hotm', `Heart of the Mountain ${r.tier}`, m?.mining?.hotm?.level, r.tier);
-    case 'GARDEN_LEVEL': return result('garden', `Garden ${level}`, m?.extras?.gardenLevel ?? m?.garden?.level, level);
+    case 'GARDEN_LEVEL': return result('garden', `Garden ${level}`, memberGardenLevel(m), level);
     case 'KUUDRA_COMPLETION': {
       const tier = ({ NONE: 'basic', HOT: 'hot', BURNING: 'burning', FIERY: 'fiery', INFERNAL: 'infernal' })[r.kuudra_tier];
       return result(`kuudra:${tier}`, tx`пройти Kuudra ${title(tier)}`, m?.crimson?.kuudra?.[tier], 1);

@@ -173,3 +173,23 @@ test('equipment: Trophy Fish — надетая вещь Fishing видна в �
   assert.equal(sec.slots[0].tag.text, 'по желанию');
   assert.equal(sec.slots[1].now, null);
 });
+
+test('equipment: надетый Peony-набор виден, Garden считается по опыту, требования без повторов', () => {
+  const worn = ['LOTUS_NECKLACE', 'LOTUS_CLOAK', 'LOTUS_BELT', 'LOTUS_BRACELET'].map(id => it(id));
+  const c = ctx({ worn });
+  c.m.garden = { copper: 100, experience: 20000 }; // как в разобранном профиле: уровня нет, только опыт
+  const P = equipPlan(c, 'farming');
+  for (const s of P.slots) {
+    assert.ok(s.best, `${s.key}: надетая вещь считается текущей`);
+    assert.equal(s.best.worn, true);
+    assert.equal(s.best.req.ok, true, s.best.req.text);
+    const parts = s.best.req.text.split(', ');
+    assert.equal(new Set(parts).size, parts.length, s.best.req.text);
+  }
+  // Garden не хватает: «Garden 4 (у тебя 1)» один раз, без второго «Garden 4»
+  const low = ctx();
+  low.m.garden = { experience: 70 };
+  const neck = equipPlan(low, 'farming').slots.find(s => s.key === 'necklace').rows.find(r => r.id === 'LOTUS_NECKLACE');
+  assert.equal(neck.req.ok, false);
+  assert.equal(neck.req.text.match(/Garden 4/g).length, 1, neck.req.text);
+});
