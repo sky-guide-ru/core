@@ -2,10 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.2
+## 0.5.3
 
 - RU: гайд Combat пересобран (`guides/combat-guide.js`): блок «Твой бой сейчас» считает удар лучшим оружием игрока (меч или лук одной формулой, `mainWeapon`), Crit Chance под Terminator (400%), Attack Speed 82% для меча и 100% для шортбоу; переключатель ролей с оружием, бронёй вне Dungeons и питомцами (`PET_LADDERS.combat`); Equipment; зоны прокачки с опытом мобов из справочника; пороги уровня Combat. Убраны каталоги «всё по этапам» и отдельные плитки статов.
 - EN: the Combat guide is rebuilt: "Your fight now" computes the hit with the player's best weapon (sword or bow), Crit Chance target for Terminator (400%), Attack Speed caps; a role switch with weapons, non-dungeon armor and pets; Equipment; leveling zones with mob XP from the catalog; Combat level gates.
+
+## 0.5.2
+
+- RU: «Новости Hypixel» (`src/hypixel-news/`): сбор постов о SkyBlock со страниц Changelog официальной вики (`collectPosts`, `parsePost`), черновик пересказа на русском и английском одним запросом к Claude (`writeDraft`), сверка каждого числа пересказа с оригиналом (`checkDraft`), правка текстом (`bodyToText`/`textToBody`) и вид для сайта (`publicPosts`). Хранение, расписание и публикация владельцем — в api.
+- EN: "Hypixel news": collects SkyBlock posts from the official wiki's Changelog pages, drafts a short RU and EN summary with Claude, checks every number against the original; the owner publishes drafts from the site.
 
 ## 0.5.1
 

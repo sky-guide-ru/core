@@ -641,5 +641,9 @@
  "Combat: расчёт по своему оружию": "Combat: numbers for your own weapon",
  "[Combat](guides/combat#combat-formula) считает удар лучшим оружием профиля: мечом или луком, с нужным ему Crit Chance.": "[Combat](guides/combat#combat-formula) calculates the hit with the profile's best weapon, sword or bow, with the Crit Chance it needs.",
  "[Роль и снаряжение](guides/combat#combat-role): оружие, броня вне Dungeons и питомцы для каждой из четырёх ролей.": "[Role and gear](guides/combat#combat-role): weapons, armor outside Dungeons and pets for each of the four roles.",
- "Блок «Где качать Combat» показывает зоны по порогам уровня и опыт за каждого моба.": "The \"Where to level Combat\" block shows zones by level gates and XP for each mob."
+ "Блок «Где качать Combat» показывает зоны по порогам уровня и опыт за каждого моба.": "The \"Where to level Combat\" block shows zones by level gates and XP for each mob.",
+ "Новости Hypixel в пересказе": "Hypixel news, retold",
+ "Вкладка [Новости Hypixel](news/hypixel) коротко пересказывает обновления SkyBlock с точными числами.": "The [Hypixel news](news/hypixel) tab sums up SkyBlock updates in short, with exact numbers.",
+ "Ярлык поста говорит, вышло ли изменение в игре или пока тестируется на Alpha.": "A label on each post says whether the change is live in the game or still in Alpha testing.",
+ "Названия предметов открывают карточку вики, под постом — ссылка на оригинал.": "Item names open their wiki card, and a link to the original sits under each post."
 }
