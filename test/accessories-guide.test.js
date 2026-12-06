@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accIndex, apOf, accStatsView, stepsView, familiesView, waysView, slotsView, jacobusCost, apMoneyView, powersView } from '../src/guides/accessories-view.js';
+import { slotsView, jacobusCost, powersView, accessoryMechanics } from '../src/accessories/mechanics.js';
 import { reforgeIndex, groupView, reforgeStatsView, stonesMoneyView, statsText } from '../src/guides/reforges-view.js';
 import { maxwellAnalysis } from '../src/analysis/maxwell.js';
 import { buildGuide } from '../src/guides/index.js';
@@ -53,45 +53,6 @@ const member = () => ({ magicalPower: 40, selectedPower: 'silky', unlockedPowers
 const ctxOf = (m = member(), analysis = ANALYSIS()) => ({ catalog: CAT, m, analysis, price: id => P[id] || 0, has: () => false });
 const sp = v => String(v).replace(/\s/g, ' ');
 
-test('Accessories: линейки из справочника, без Rift и тестовых вещей', () => {
-  const ix = accIndex(CAT);
-  assert.equal(ix.all.has('CRUX_TALISMAN_1'), false);
-  assert.equal(ix.all.has('TEST_RING'), false);
-  assert.deepEqual(ix.familyOf.get('SPEED_RING').ids, ['SPEED_TALISMAN', 'SPEED_RING', 'SPEED_ARTIFACT']);
-  assert.equal(ix.familyOf.get('ABICASE_A').ids.length, 1, 'цветные варианты — одна вещь, не ступени');
-  assert.equal(apOf(CAT.items.HEGEMONY_ARTIFACT), 32);
-  assert.equal(ix.max, 8 + 32 + 8 + 5, 'максимум — старшие ступени линеек');
-  assert.equal(accIndex(null), null);
-});
-
-test('Accessories: «в цифрах», шаги и следующая ступень своей линейки', () => {
-  const ctx = ctxOf();
-  const st = accStatsView(ctx);
-  assert.equal(st.level.value, 35);
-  assert.equal(st.tiles.find(t => t.key === 'fam').text, '2 из 4');
-  assert.equal(st.tiles.find(t => t.key === 'tuning').value, 4, 'Tuning — от Accessory Power профиля');
-  const steps = stepsView(ctx);
-  assert.equal(steps.items[0].name, 'Speed Ring');
-  assert.equal(steps.items[0].state, 'next');
-  assert.equal(sp(steps.items[0].facts[1][1]), '~10 тыс.');
-  assert.equal(steps.items[2].icon, 'RECOMBOBULATOR_3000');
-  const fam = familiesView(ctx);
-  assert.equal(fam.items.length, 1);
-  assert.equal(fam.items[0].open, 'SPEED_RING');
-  assert.deepEqual(fam.items[0].path.map(p => !!p.own), [true, false, false]);
-  assert.equal(fam.items[0].chip.text, '+2 Accessory Power');
-  assert.equal(stepsView(ctxOf({ ...member(), guest: true })), null, 'гостю шаги не показываем');
-});
-
-test('Accessories: откуда берутся — по главному способу, свои линейки отмечены', () => {
-  const v = waysView(ctxOf());
-  const craft = v.items.find(t => t.key === 'craft');
-  assert.equal(craft.chip.text, '1 из 2');
-  assert.deepEqual(craft.items, ['ABICASE_A']);
-  assert.equal(v.items.find(t => t.key === 'npc').state, 'done');
-  assert.equal(v.items.find(t => t.key === 'drop').more.parts[0].title, 'Spider Talisman');
-});
-
 test('Accessories: слоты сумки — коллекция Redstone и Jacobus из профиля', () => {
   assert.deepEqual([1, 2, 3, 4, 5, 18, 22, 60].map(jacobusCost), [100_000, 250_000, 500_000, 1_000_000, 1_500_000, 8_000_000, 10_000_000, 10_000_000]);
   const v = slotsView(ctxOf());
@@ -101,17 +62,27 @@ test('Accessories: слоты сумки — коллекция Redstone и Jaco
   assert.equal(sp(v.items.find(t => t.key === 'jacobus').facts[0][1]), '1 млн');
 });
 
-test('Accessories: цена одного Accessory Power и Powers', () => {
-  const money = apMoneyView(ctxOf());
-  assert.equal(money.items[0].key, 'buy', 'дешевле всего купить недостающий: 10 тыс. за очко');
-  assert.equal(sp(money.items[0].value), '~10 тыс.');
-  assert.ok(money.items.find(t => t.key === 'recomb:LEGENDARY'));
-  assert.equal(money.items.find(t => t.key === 'recomb:RARE').state, 'off', 'нет своих Rare для Recombobulator');
-  assert.equal(apMoneyView(ctxOf({ ...member(), gameMode: 'ironman' })), null, 'без рынка блока нет');
+test('Accessories: Powers — выбранная отмечена, цена девяти камней', () => {
   const pv = powersView(ctxOf(), maxwellAnalysis(member()));
   const silky = pv.items.find(t => t.key === 'Silky');
   assert.equal(silky.chip.text, 'выбрана');
   assert.equal(sp(pv.items.find(t => t.key === 'Strong').facts.at(-1)[1]), '~3,6 млн', '9 камней Mandraa');
+});
+
+test('Accessories: механика для раздела — четыре вкладки, гостю без личного', () => {
+  const deps = { priceOf: id => P[id] || 0, catalog: CAT };
+  const r = accessoryMechanics(member(), ANALYSIS(), deps);
+  assert.deepEqual(r.tabs.map(t => t.id), ['powers', 'tuning', 'slots', 'rules']);
+  for (const t of r.tabs) assert.ok(r.sections.some(s => s.tab === t.id), `во вкладке ${t.id} есть блок`);
+  assert.deepEqual(r.sections.filter(s => s.tab === 'rules').map(s => s.news || s.title), ['ap', 'Правила Accessory Power', 'Что даёт рост Accessory Power']);
+  assert.match(r.sections.find(s => s.news === 'tuning').note, /У тебя 4, свободно 2/);
+  assert.ok(r.tips.some(t => t.tab === 'tuning'), 'свободные Tuning Points — подсказка');
+  assert.equal(r.guest, false);
+  const g = accessoryMechanics(null, {}, deps);
+  assert.equal(g.guest, true);
+  assert.deepEqual(g.tips, []);
+  assert.doesNotMatch(g.sections.find(s => s.news === 'tuning').note, /У тебя/);
+  assert.ok(g.sections.find(s => s.news === 'powers').view.items.length > 0, 'гость видит список Powers');
 });
 
 test('Reforges: список из справочника, камень с ценой применения, своя reforge отмечена', () => {
@@ -136,17 +107,15 @@ test('Reforges: список из справочника, камень с цен
   assert.equal(sp(money.items[0].value), '~3,25 млн');
 });
 
-test('гайды Accessories и Reforges собираются со справочником и без него', () => {
+test('гайд Reforges собирается со справочником и без него, гайда Accessories больше нет', () => {
   const m = ownercatMember();
   const deps = { priceOf: id => P[id] || PRICES[id] || 0, catalog: CAT };
-  for (const id of ['accessories', 'reforges']) {
-    const g = buildGuide(id, m, ANALYSIS(), deps);
-    assert.notEqual(g.status, 'error', g.summary);
-    assert.ok(g.sections.some(s => s.view?.type === 'stats'), `${id}: блок «в цифрах»`);
-    const plain = buildGuide(id, m, {}, { priceOf: deps.priceOf });
-    assert.notEqual(plain.status, 'error', plain.summary);
-    const guest = buildGuide(id, { guest: true, inv: {} }, {}, deps);
-    assert.notEqual(guest.status, 'error', guest.summary);
-  }
-  assert.match(buildGuide('accessories', m, ANALYSIS(), deps).summary, /Accessory Power 35/);
+  const g = buildGuide('reforges', m, ANALYSIS(), deps);
+  assert.notEqual(g.status, 'error', g.summary);
+  assert.ok(g.sections.some(s => s.view?.type === 'stats'), 'reforges: блок «в цифрах»');
+  assert.notEqual(buildGuide('reforges', m, {}, { priceOf: deps.priceOf }).status, 'error');
+  assert.notEqual(buildGuide('reforges', { guest: true, inv: {} }, {}, deps).status, 'error');
+  assert.equal(buildGuide('accessories', m, ANALYSIS(), deps), null, 'механика аксессуаров — в разделе «Аксессуары»');
+  const mech = accessoryMechanics(m, {}, { priceOf: deps.priceOf });
+  assert.ok(mech.sections.length >= 6, 'без справочника и разбора сумки блоки тоже собираются');
 });

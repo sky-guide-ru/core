@@ -2,10 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.5
+## 0.5.6
 
 - RU: единые названия в текстах — Reforge вместо «реформа», «реофордж», «перековка» и Gemstones вместо «самоцветы» (план улучшений вещи, гайды Fishing, Trophy Fish, Foraging, Diana, Mining, «Заработок», подсказка Reforge). Ключи переводов в `i18n/en` переименованы вместе с текстами, английские тексты не менялись.
 - EN: no visible change (Russian wording only: "Reforge" and "Gemstones" are now used as in-game).
+
+## 0.5.5
+
+- RU: гайд Accessories убран, его уникальные блоки переехали в раздел «Аксессуары»: `accessories/mechanics.js` `accessoryMechanics(member, analysis, deps)` отдаёт вкладки Powers, Tuning Points, слоты Accessory Bag и правила Accessory Power (гостю — без личных цифр) и подсказки по своей Power и свободным Tuning Points. Повторы раздела («Что сделать дальше», линейки, путь по этапам, откуда берутся, цена 1 Accessory Power) удалены. Новость и перевод; старая новость ведёт в раздел.
+- EN: the Accessories guide is removed; its unique blocks (Powers, Tuning Points, Accessory Bag slots, Accessory Power rules) now come from `accessoryMechanics` for the Accessories section.
 
 ## 0.5.4
 
