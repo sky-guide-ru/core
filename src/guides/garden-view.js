@@ -264,8 +264,19 @@ export function mutationGrid(cat, name, surface) {
   };
 }
 
-export function mutationsView(ctx) {
+// Цикл роста Greenhouse (вики, Growth Cycles): 4 часа, быстрее от Growth Speed (5% за уровень, 9-й даёт 50%) и Unique Crops (2,5% за вид, до 10)
+export function growthCycleHours({ speed = 0, unique = 0 } = {}) {
+  return 4 / (1 + (speed >= 9 ? 0.5 : 0.05 * Math.max(0, speed)) + 0.025 * Math.min(10, Math.max(0, unique)));
+}
+function growTime(stages, cycle) {
+  const h = stages * cycle;
+  return h >= 48 ? tx`~${Math.round(h / 24 * 10) / 10} дн.` : tx`~${Math.round(h)} ч`;
+}
+
+export function mutationsView(ctx, st) {
   const cat = ctx.catalog;
+  const up = st?.g?.upgrades || {};
+  const cycle = growthCycleHours({ speed: n(up.GROWTH_SPEED ?? up.growth_speed) });
   if (!cat?.sources) return null;
   const rows = Object.values(cat.sources).filter(s => s.kind === 'mutation' && card(cat, s.output));
   if (!rows.length) return null;
@@ -280,8 +291,9 @@ export function mutationsView(ctx) {
       tile: {
         open: s.output, key: s.output, icon: s.output, name: nameOf(cat, s.output), chip: { text: RARITY_NAME[c.rarity] || c.rarity, tone: RANK.indexOf(c.rarity) >= 3 ? 'good' : 'muted' },
         facts: [
-          [(s.inputs || []).length ? tx`Растения рядом` : tx`Условие`, (s.inputs || []).length ? s.inputs.map(i => tx`${i.count}× ${nameOf(cat, i.id)}`).join(', ') : CONDITION[s.condition] || s.condition || tx`особые условия, см. карточку`],
-          [tx`Почва`, s.surface || '—'],
+          [(s.inputs || []).length ? tx`Растения рядом` : tx`Условие`, (s.inputs || []).length ? s.inputs.map(i => (i.plants ? tx`${i.plants}× ${nameOf(cat, i.id)} (${i.count} кл.)` : tx`${i.count}× ${nameOf(cat, i.id)}`)).join(', ') : CONDITION[s.condition] || s.condition || tx`особые условия, см. карточку`],
+          [tx`Почва`, s.size ? tx`${s.surface || '—'}, место ${s.size}×${s.size}` : s.surface || '—'],
+          ...(s.stages != null ? [[tx`Рост`, s.stages ? tx`${s.stages} стадий, ${growTime(s.stages, cycle)}` : tx`готова сразу`]] : []),
           ...(price ? [[tx`Цена`, tx`~${fmtCoins(Math.round(price))}`]] : []),
         ],
         ...(grid ? { grid } : fromMut.length ? { items: fromMut.map(i => i.id) } : {}),
