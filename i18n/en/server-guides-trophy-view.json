@@ -33,5 +33,13 @@
  "Сначала новые виды, потом серебро, золото и все тиры; внутри — от быстрого к долгому. Сверху — время до цели целиком{0}.": "New species first, then silver, gold and all tiers; within each, fastest to slowest. The top row is the time to finish the whole goal{0}.",
  ", при Fishing Speed {0} (~{1} уловов в час)": ", at Fishing Speed {0} (~{1} catches per hour)",
  ", {0}при Fishing Speed {1} (~{2} уловов в час)": ", {0}at Fishing Speed {1} (~{2} catches per hour)",
- "с {0} ": "with {0} "
+ "с {0} ": "with {0} ",
+ "Trophy Line на удочке": "Trophy Line on the rod",
+ "До Master": "To Master",
+ "Считается для {0}: с ней Master ближе всего. «Быстрее» — на сколько сократится личный план до Master, если добавить только это улучшение.": "Calculated for {0}: it gets to Master fastest. \"Faster\" is how much the personal plan to Master shrinks if only this upgrade is added.",
+ "не важен": "any works",
+ "нужна": "needed",
+ "для Хотспотов": "for Hotspots",
+ "Master быстрее на {0}": "Master {0} faster",
+ "от ": "from "
 }

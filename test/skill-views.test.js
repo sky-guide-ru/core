@@ -183,3 +183,38 @@ test('Trophy Fish: план под каждую лавовую удочку, п�
   assert.deepEqual(list.map(r => [r.tfc.rod, r.pace.speed]), [['INFERNO_ROD', 250], ['HELLFIRE_ROD', 20]]);
   assert.ok(list[0].plan.totals.master < list[1].plan.totals.master);
 });
+
+import { rodUpgrades, trophyChance, vanilleSetup, trophyPlan } from '../src/guides/trophy.js';
+test('Trophy Fish: улучшения удочки — Trophy Line и звёзды видны на удочке, Vanille считается на Starter Lava Rod', () => {
+  const lore = n => [`§7Fishing Speed: §a+${n}`];
+  const rodInst = { lore: lore(73), rarity: 'EPIC', stars: 2, reforge: 'pitchin', enchants: { charm: 1 }, upgrades: [{ kind: 'rod', id: 'TROPHY_LINE' }] };
+  const owned = new Map([['INFERNO_ROD', [rodInst]], ['STARTER_LAVA_ROD', [{ lore: lore(17), enchants: {} }]]]);
+  const P = { HOT_BAIT: 50, HELLFIRE_ROD: 37_000_000, MAGMA_FISH_GOLD: 300_000, MAGMA_FISH_DIAMOND: 5_600_000, ENCHANTMENT_CHARM_5: 1_500_000 };
+  const ctx2 = { owned, has: id => owned.has(id), catalog: { items: {} }, name: id => id, price: id => P[id] || 0 };
+  const m = { pets: [], skills: { enchanting: { level: 60 }, mining: { level: 60 } } };
+  const tiers = { bronze: 0, silver: 1, gold: 0, diamond: 0 };
+  const fishOf = (key, base, group) => ({ key, name: key, base, group, total: 5, tiers, atLeast: { bronze: true, silver: true, gold: false, diamond: false } });
+  const fish = [fishOf('blobfish', 0.25, 'any'), fishOf('lava_horse', 0.02, 'any'), fishOf('vanille', 0.08, 'vanille')];
+
+  const tfc = trophyChance(m, ctx2);
+  assert.equal(tfc.total, 20 + 0.8 + 5, 'Inferno Rod 20 + две звезды по 0,4 + Trophy Line 5');
+  assert.equal(tfc.line, true);
+  assert.ok(!tfc.unknown.join(' ').includes('Trophy Line'));
+
+  const vanille = vanilleSetup(m, ctx2);
+  assert.deepEqual([vanille.tfc, vanille.speed], [5, 17], 'Vanille: Trophy Chance и Fishing Speed от Starter Lava Rod');
+  const rod = rodChoices(m, ctx2, fish, { vanille }).find(r => r.id === 'INFERNO_ROD');
+  const fast = trophyPlan(fish, rod.tfc, { speed: rod.pace.speed }).steps.find(s => s.key === 'vanille' && s.goal === 'master');
+  const real = rod.plan.steps.find(s => s.key === 'vanille' && s.goal === 'master');
+  assert.ok(real.hours > fast.hours * 1.2, 'на Starter Lava Rod Vanille дольше, чем если бы ловилась на Inferno Rod');
+
+  const ups = rodUpgrades(m, ctx2, fish, rod, { lvl: 30, vanille });
+  const by = Object.fromEntries(ups.map(u => [u.key, u]));
+  assert.deepEqual([by.line.have, by.reforge.have, by.charm.have, by.bait.have, by.vanille.have], [true, true, false, false, true]);
+  assert.equal(by.next.id, 'HELLFIRE_ROD');
+  assert.equal(by.next.locked, 'с Fishing 35');
+  assert.equal(by.next.price, 4 * 5_600_000, 'самый дешёвый путь — крафт из 4 Diamond Magmafish');
+  assert.ok(by.bait.saved > 0 && by.charm.saved > 0 && by.line.saved === 0);
+  assert.equal(ups[0].key, 'bait', 'сначала доступное и дешёвое');
+  assert.ok(ups.findIndex(u => u.key === 'next') < ups.findIndex(u => u.key === 'line'), 'то, что уже стоит, в конце');
+});
