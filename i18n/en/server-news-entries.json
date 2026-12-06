@@ -635,5 +635,8 @@
  "Броня лучника отдельно от ближнего боя": "Archer armor split from melee",
  "[Броня по ролям](guides/combat#combat-armor) в гайде Combat: лучнику — Terror Armor, ближнему бою — Crimson Armor.": "[Armor by role](guides/combat#combat-armor) in the Combat guide: Terror Armor for archers, Crimson Armor for melee.",
  "Надетый сет отмечен в своей роли вместе с тиром Kuudra: Hot, Burning, Fiery или Infernal.": "The worn set is marked in its role with its Kuudra tier: Hot, Burning, Fiery or Infernal.",
- "План подбирает броню Kuudra под оружие и уже купленные части.": "The plan picks Kuudra armor for the weapon in use and pieces already owned."
+ "План подбирает броню Kuudra под оружие и уже купленные части.": "The plan picks Kuudra armor for the weapon in use and pieces already owned.",
+ "Гайд Combat: [броня для Catacombs](guides/combat#combat-armor) и [броня вне Dungeons](guides/combat#combat-armor-open) — отдельно.": "Combat guide: [armor for Catacombs](guides/combat#combat-armor) and [armor outside Dungeons](guides/combat#combat-armor-open) are now separate.",
+ "Лучнику — Terror Armor, ближнему бою — Crimson Armor; надетый сет отмечен в своей роли.": "Archers get Terror Armor, melee gets Crimson Armor; the worn set is marked in its role.",
+ "[Сеты Kuudra по тирам](guides/combat#combat-kuudra-tiers): статы от Basic до Infernal и тир, с которого сет обгоняет Wither.": "[Kuudra sets by tier](guides/combat#combat-kuudra-tiers): stats from Basic to Infernal and the tier where a set overtakes Wither."
 }

@@ -16,8 +16,9 @@ export const NEWS = [
   {
     id: '2026-12-06-archer', date: '2026-12-06', kind: 'fix', title: 'Броня лучника отдельно от ближнего боя',
     items: [
-      '[Броня по ролям](guides/combat#combat-armor) в гайде Combat: лучнику — Terror Armor, ближнему бою — Crimson Armor.',
-      'Надетый сет отмечен в своей роли вместе с тиром Kuudra: Hot, Burning, Fiery или Infernal.',
+      'Гайд Combat: [броня для Catacombs](guides/combat#combat-armor) и [броня вне Dungeons](guides/combat#combat-armor-open) — отдельно.',
+      'Лучнику — Terror Armor, ближнему бою — Crimson Armor; надетый сет отмечен в своей роли.',
+      '[Сеты Kuudra по тирам](guides/combat#combat-kuudra-tiers): статы от Basic до Infernal и тир, с которого сет обгоняет Wither.',
       'План подбирает броню Kuudra под оружие и уже купленные части.',
     ],
   },
