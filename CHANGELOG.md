@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.34
+
+- RU: «Новости Hypixel» (`src/hypixel-news/`): сбор постов о SkyBlock со страниц Changelog официальной вики (`collectPosts`, `parsePost`), черновик пересказа на русском и английском одним запросом к Claude (`writeDraft`), сверка каждого числа пересказа с оригиналом (`checkDraft`), правка текстом (`bodyToText`/`textToBody`) и вид для сайта (`publicPosts`). Хранение, расписание и публикация владельцем — в api.
+- EN: "Hypixel news": collects SkyBlock posts from the official wiki's Changelog pages, drafts a short RU and EN summary with Claude, checks every number against the original; the owner publishes drafts from the site.
+
 ## 0.4.33
 
 - RU: вики, книги чар: одно сравнение «купить или собрать» (`wiki/item.js` `chainDeal`, поле `chainDeal` страницы предмета при `opt.quote`). Мгновенная покупка сравнивается с мгновенной, заявка с заявкой; собирать выгодно при экономии от 3%. Раньше «выгоднее всего» стояло на Bazaar, а цепочка ниже называла сборку дешевле.
