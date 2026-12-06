@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.8
+
+- RU: исправлен сбой гайда Taming («Гайд не собрался»), когда активный питомец на максимальном уровне без предмета и растёт не от Mining, Farming, Fishing или Combat: ему подбирался Exp Boost, у которого нет описания. Теперь такому питомцу предмет на опыт не советуется.
+- EN: fixed the Taming guide failing to build when the active pet is maxed, holds no item and has no skill-specific pet item.
+
 ## 0.5.7
 
 - RU: броня по ролям сверена с вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, страницы сетов Kuudra). Dungeons: «Классы» — переключатель класса с оружием и бронёй по вики (`CLASS_GEAR` с `armor`, `classesView` отдаёт `switch`); Healer носит Necron, а не Storm (`WITHER_SETS`, `WITHER_FAMILIES`). Kuudra: у каждого сета статы по тирам и тир, с которого он обгоняет сет Wither (`kuudraOvertakes`, `vsFacts`; для Crimson — расчёт удара по статам игрока), в «Звёзды и prestige» — сколько звёзд и Essence осталось до prestige и требования на ношение следующего тира; «свой» сет — тот, что уже есть. Справочник: броня с бонусом к стрелам (Terror, Maxor) получает роль `archer`. План: броня Kuudra подбирается под стиль (`kuudraFamilyFor`), а не всегда Crimson; лучнику из Wither советуется Necron, а не Maxor. `setOwned` в `catalog-kit.js`: сет по любой части и тиру Kuudra.
