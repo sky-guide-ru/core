@@ -2,10 +2,25 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.4.34
+## 0.5.2
 
 - RU: единые названия в текстах — Reforge вместо «реформа», «реофордж», «перековка» и Gemstones вместо «самоцветы» (план улучшений вещи, гайды Fishing, Trophy Fish, Foraging, Diana, Mining, «Заработок», подсказка Reforge). Ключи переводов в `i18n/en` переименованы вместе с текстами, английские тексты не менялись.
 - EN: no visible change (Russian wording only: "Reforge" and "Gemstones" are now used as in-game).
+
+## 0.5.1
+
+- RU: новость о разделе «Greenhouse» и её перевод.
+- EN: news entry for the Greenhouse section.
+
+## 0.5.0
+
+- RU: новый раздел «Greenhouse» (`src/greenhouse/`): данные мутаций из справочника (соседи в клетках и в растениях, размер места, стадии, шанс, урожай, ступень), проверка сетки 10×10 (`checkGrid`), подбор посадки под открытые клетки и до 4 целей (`planGrid`, `greenhousePlan`), готовые лучшие посадки (`catalog/data/mutation-best.json`), прибыль с износом соседей (`profitRows`), отметки игрока (`state.js`). Способ `greenhouse` в «Заработке» получил монеты в час; `setMoneyCatalog` даёт рынку справочник. Плитка мутации в гайде Garden: растения и клетки, место 2×2/3×3, стадии и время роста. `wiki.js` читает у мутаций размер, стадии, шанс, запас до увядания, эффекты, урожай.
+- EN: new Greenhouse section: mutation data, 10×10 grid check, auto-layout for unlocked cells, best found layouts, profit with neighbour wear, player marks. The Greenhouse money method now has coins per hour.
+
+## 0.4.34
+
+- RU: новость и переводы для новогодней темы сайта (снег с 1 декабря по 14 января, переключатель «Снег»).
+- EN: news entry and translations for the site's holiday theme (snow from December 1 to January 14, the "Snow" toggle).
 
 ## 0.4.33
 

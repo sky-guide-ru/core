@@ -7,6 +7,10 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, noMarket } from './catalog-kit.js';
 import { ladderPos, howText } from './gathering-util.js';
+import { growthCycleHours } from '../greenhouse/profit.js';
+import { CONDITION } from '../greenhouse/data.js';
+
+export { growthCycleHours };
 import { CROPS, CROP_UPG_GARDEN, VACUUMS, unlockItems, notable, prettyNpc, nm } from './farming-view.js';
 
 const n = v => Number(v || 0);
@@ -264,8 +268,15 @@ export function mutationGrid(cat, name, surface) {
   };
 }
 
-export function mutationsView(ctx) {
+function growTime(stages, cycle) {
+  const h = stages * cycle;
+  return h >= 48 ? tx`~${Math.round(h / 24 * 10) / 10} дн.` : tx`~${Math.round(h)} ч`;
+}
+
+export function mutationsView(ctx, st) {
   const cat = ctx.catalog;
+  const up = st?.g?.upgrades || {};
+  const cycle = growthCycleHours({ speed: n(up.GROWTH_SPEED ?? up.growth_speed) });
   if (!cat?.sources) return null;
   const rows = Object.values(cat.sources).filter(s => s.kind === 'mutation' && card(cat, s.output));
   if (!rows.length) return null;
@@ -280,8 +291,9 @@ export function mutationsView(ctx) {
       tile: {
         open: s.output, key: s.output, icon: s.output, name: nameOf(cat, s.output), chip: { text: RARITY_NAME[c.rarity] || c.rarity, tone: RANK.indexOf(c.rarity) >= 3 ? 'good' : 'muted' },
         facts: [
-          [(s.inputs || []).length ? tx`Растения рядом` : tx`Условие`, (s.inputs || []).length ? s.inputs.map(i => tx`${i.count}× ${nameOf(cat, i.id)}`).join(', ') : CONDITION[s.condition] || s.condition || tx`особые условия, см. карточку`],
-          [tx`Почва`, s.surface || '—'],
+          [(s.inputs || []).length ? tx`Растения рядом` : tx`Условие`, (s.inputs || []).length ? s.inputs.map(i => (i.plants ? tx`${i.plants}× ${nameOf(cat, i.id)} (${i.count} кл.)` : tx`${i.count}× ${nameOf(cat, i.id)}`)).join(', ') : CONDITION[s.condition] || s.condition || tx`особые условия, см. карточку`],
+          [tx`Почва`, s.size ? tx`${s.surface || '—'}, место ${s.size}×${s.size}` : s.surface || '—'],
+          ...(s.stages != null ? [[tx`Рост`, s.stages ? tx`${s.stages} стадий, ${growTime(s.stages, cycle)}` : tx`готова сразу`]] : []),
           ...(price ? [[tx`Цена`, tx`~${fmtCoins(Math.round(price))}`]] : []),
         ],
         ...(grid ? { grid } : fromMut.length ? { items: fromMut.map(i => i.id) } : {}),
@@ -296,13 +308,6 @@ export function mutationsView(ctx) {
   };
 }
 
-// Особые условия мутаций без соседей (справочник хранит их по-английски)
-const CONDITION = {
-  '0 adjacent crops': 'рядом нет ни одного растения',
-  'Explode a Turtlellini with a Blastberry.': 'взорвать Turtlellini с помощью Blastberry',
-  'All positive crop effects': 'на клетке все полезные эффекты культур сразу',
-  'Grow the Jerryseed': 'вырастить Jerryseed',
-};
 // Эффект чипа от первого уровня Rare до двадцатого уровня Legendary (вики, Garden Chips)
 const CHIP_EFFECT = {
   CROPSHOT: 'Farming Fortune: от +3 до +100.',

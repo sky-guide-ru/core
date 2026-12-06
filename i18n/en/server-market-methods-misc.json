@@ -338,5 +338,9 @@
  "Трать очки на улучшения ивентов или продавай Carnival Ticket.": "Spend points on event upgrades or sell Carnival Tickets.",
  "Hoppity's Hunt весной SkyBlock": "Hoppity's Hunt in SkyBlock spring",
  "Rabbits фракций, которые тебе не нужны, продавай на аукционе.": "Sell faction rabbits you don't need on the auction house.",
- "Лучшее сейчас: {0} → {1}, +{2} за {3} (вложить {4}, продаж в сутки: {5}, считаем 15% из них). Kat Flower и Kat Bouquet из магазина Bits сокращают ожидание. Ещё варианты: {6}.": "Best right now: {0} → {1}, +{2} per {3} (invest {4}, sales per day: {5}, we count 15% of them). Kat Flower and Kat Bouquet from the Bits shop cut the wait. Other options: {6}."
+ "Лучшее сейчас: {0} → {1}, +{2} за {3} (вложить {4}, продаж в сутки: {5}, считаем 15% из них). Kat Flower и Kat Bouquet из магазина Bits сокращают ожидание. Ещё варианты: {6}.": "Best right now: {0} → {1}, +{2} per {3} (invest {4}, sales per day: {5}, we count 15% of them). Kat Flower and Kat Bouquet from the Bits shop cut the wait. Other options: {6}.",
+ "расчёт раздела «Greenhouse» по живым ценам": "calculated in the Greenhouse section at live prices",
+ "Выгоднее всего {0} — {1}: около {2} мест на {3} открытых клетках, от пустой клетки до сбора {4} ч. С одного сбора: культуры {5}, сама мутация {6}, Ethereal Vine в среднем {7}, износ соседей {8}. На всех 100 клетках — {9} мест и {10} в час. Расстановку и свои клетки отмечай в разделе «Greenhouse».": "The most profitable {0} is {1}: about {2} spots on {3} unlocked cells, {4} h from an empty cell to harvest. Per harvest: crops {5}, the mutation itself {6}, Ethereal Vine on average {7}, neighbour wear {8}. On all 100 cells: {9} spots and {10} per hour. Mark your layout and cells in the Greenhouse section.",
+ "из изученных мутаций": "of the analyzed mutations",
+ "из мутаций от обычных культур": "of the mutations grown from regular crops"
 }
