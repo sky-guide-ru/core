@@ -631,5 +631,9 @@
  "В плане можно выбрать лавовую удочку: первой стоит та, с которой Master ближе всего.": "The plan lets you pick a lava rod: the one that reaches Master fastest comes first.",
  "Книги чар: купить или собрать": "Enchanted books: buy or combine",
  "Карточка книги в [вики](wiki) отмечает «выгоднее всего» один способ: купить на Bazaar или собрать на Anvil.": "An enchanted book card in the [wiki](wiki) marks one way as the cheapest option: buying on the Bazaar or combining on an Anvil.",
- "Цены сравниваются одинаково: покупка сразу с покупкой сразу, заявка с заявкой.": "Prices are compared like for like: instant buy against instant buy, buy order against buy order."
+ "Цены сравниваются одинаково: покупка сразу с покупкой сразу, заявка с заявкой.": "Prices are compared like for like: instant buy against instant buy, buy order against buy order.",
+ "Combat: расчёт по своему оружию": "Combat: numbers for your own weapon",
+ "[Combat](guides/combat#combat-formula) считает удар лучшим оружием профиля: мечом или луком, с нужным ему Crit Chance.": "[Combat](guides/combat#combat-formula) calculates the hit with the profile's best weapon, sword or bow, with the Crit Chance it needs.",
+ "[Роль и снаряжение](guides/combat#combat-role): оружие, броня вне Dungeons и питомцы для каждой из четырёх ролей.": "[Role and gear](guides/combat#combat-role): weapons, armor outside Dungeons and pets for each of the four roles.",
+ "Блок «Где качать Combat» показывает зоны по порогам уровня и опыт за каждого моба.": "The \"Where to level Combat\" block shows zones by level gates and XP for each mob."
 }
