@@ -72,6 +72,10 @@ const EPOCH_MS = 120_000;
 const epoch = t => Math.floor((t || 0) / EPOCH_MS);
 const marketEpoch = () => tx`${epoch(prices.bazaarAt)}|${prices.binAt}|${epoch(prices.soldAt)}`;
 let cache = { key: '', ctx: null };
+// Справочник предметов (core/catalog) для способов, которые считаются по нему (мутации Greenhouse): сервер отдаёт его функцией
+let catalogGetter = null;
+export const setMoneyCatalog = fn => { catalogGetter = typeof fn === 'function' ? fn : null; };
+
 export function marketCtx() {
   const key = tx`${marketEpoch()}|${neu.loadedAt}|${npcPrices.size}|${moneyState.settings.tax}`;
   if (cache.key !== key) {
@@ -79,6 +83,7 @@ export function marketCtx() {
       key,
       ctx: {
         bazaar: prices.bazaar, bin: prices.bin, binVar: prices.binVar, constants: neu.constants, sold: prices.sold, history: prices.history, binHistory: prices.binHistory,
+        get catalog() { try { return catalogGetter?.() || null; } catch { return null; } },
         npc: npcPrices, items: neu.items, name: id => displayName(id, neu.items), kind: itemCategory, tax: Number(moneyState.settings.tax ?? 0.01125), now: Date.now(),
       },
       memo: new Map(),

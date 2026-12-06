@@ -1,4 +1,10 @@
 {
+ "Новый раздел: Greenhouse и мутации": "New section: Greenhouse and mutations",
+ "[Развитие](greenhouse#path) показывает следующую мутацию, а «Что посадить» — весь путь до семян.": "[Progression](greenhouse#path) shows the next mutation, and \"What to plant\" shows the whole path down to seeds.",
+ "[Сетка](greenhouse#grid) проверяет расстановку и подбирает посадку под открытые клетки.": "[Grid](greenhouse#grid) checks a layout and finds a planting for your unlocked cells.",
+ "Прибыль мутаций считается по живым ценам, а способ Greenhouse в «Заработке» получил монеты в час.": "Mutation profit uses live prices, and the Greenhouse method in \"Money\" now shows coins per hour.",
+ "Новогодняя тема: на сайте идёт снег": "Holiday theme: it snows on the site",
+ "Снег идёт до 14 января и выключается кнопкой «Снег» внизу меню, на телефоне — в «Ещё».": "Snow falls until January 14 and is switched off with the \"Snow\" button at the bottom of the menu, on phones under \"More\".",
  "Надетый Equipment виден в гайдах": "Worn Equipment shows up in guides",
  "Исправлена ошибка: [Equipment в гайде Farming](guides/farming#equipment) показывал надетый Peony-набор пустыми слотами.": "Fixed a bug: [Equipment in the Farming guide](guides/farming#equipment) showed a worn Peony set as empty slots.",
  "Требования Garden у вещей Equipment отмечаются выполненными при нужном уровне.": "Garden requirements on Equipment items are marked as met at the required level.",
@@ -632,11 +638,8 @@
  "Книги чар: купить или собрать": "Enchanted books: buy or combine",
  "Карточка книги в [вики](wiki) отмечает «выгоднее всего» один способ: купить на Bazaar или собрать на Anvil.": "An enchanted book card in the [wiki](wiki) marks one way as the cheapest option: buying on the Bazaar or combining on an Anvil.",
  "Цены сравниваются одинаково: покупка сразу с покупкой сразу, заявка с заявкой.": "Prices are compared like for like: instant buy against instant buy, buy order against buy order.",
- "Броня лучника отдельно от ближнего боя": "Archer armor split from melee",
- "[Броня по ролям](guides/combat#combat-armor) в гайде Combat: лучнику — Terror Armor, ближнему бою — Crimson Armor.": "[Armor by role](guides/combat#combat-armor) in the Combat guide: Terror Armor for archers, Crimson Armor for melee.",
- "Надетый сет отмечен в своей роли вместе с тиром Kuudra: Hot, Burning, Fiery или Infernal.": "The worn set is marked in its role with its Kuudra tier: Hot, Burning, Fiery or Infernal.",
- "План подбирает броню Kuudra под оружие и уже купленные части.": "The plan picks Kuudra armor for the weapon in use and pieces already owned.",
- "Гайд Combat: [броня для Catacombs](guides/combat#combat-armor) и [броня вне Dungeons](guides/combat#combat-armor-open) — отдельно.": "Combat guide: [armor for Catacombs](guides/combat#combat-armor) and [armor outside Dungeons](guides/combat#combat-armor-open) are now separate.",
- "Лучнику — Terror Armor, ближнему бою — Crimson Armor; надетый сет отмечен в своей роли.": "Archers get Terror Armor, melee gets Crimson Armor; the worn set is marked in its role.",
- "[Сеты Kuudra по тирам](guides/combat#combat-kuudra-tiers): статы от Basic до Infernal и тир, с которого сет обгоняет Wither.": "[Kuudra sets by tier](guides/combat#combat-kuudra-tiers): stats from Basic to Infernal and the tier where a set overtakes Wither."
+ "Новости Hypixel в пересказе": "Hypixel news, retold",
+ "Вкладка [Новости Hypixel](news/hypixel) коротко пересказывает обновления SkyBlock с точными числами.": "The [Hypixel news](news/hypixel) tab sums up SkyBlock updates in short, with exact numbers.",
+ "Ярлык поста говорит, вышло ли изменение в игре или пока тестируется на Alpha.": "A label on each post says whether the change is live in the game or still in Alpha testing.",
+ "Названия предметов открывают карточку вики, под постом — ссылка на оригинал.": "Item names open their wiki card, and a link to the original sits under each post."
 }

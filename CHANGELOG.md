@@ -2,10 +2,25 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.2
+
+- RU: «Новости Hypixel» (`src/hypixel-news/`): сбор постов о SkyBlock со страниц Changelog официальной вики (`collectPosts`, `parsePost`), черновик пересказа на русском и английском одним запросом к Claude (`writeDraft`), сверка каждого числа пересказа с оригиналом (`checkDraft`), правка текстом (`bodyToText`/`textToBody`) и вид для сайта (`publicPosts`). Хранение, расписание и публикация владельцем — в api.
+- EN: "Hypixel news": collects SkyBlock posts from the official wiki's Changelog pages, drafts a short RU and EN summary with Claude, checks every number against the original; the owner publishes drafts from the site.
+
+## 0.5.1
+
+- RU: новость о разделе «Greenhouse» и её перевод.
+- EN: news entry for the Greenhouse section.
+
+## 0.5.0
+
+- RU: новый раздел «Greenhouse» (`src/greenhouse/`): данные мутаций из справочника (соседи в клетках и в растениях, размер места, стадии, шанс, урожай, ступень), проверка сетки 10×10 (`checkGrid`), подбор посадки под открытые клетки и до 4 целей (`planGrid`, `greenhousePlan`), готовые лучшие посадки (`catalog/data/mutation-best.json`), прибыль с износом соседей (`profitRows`), отметки игрока (`state.js`). Способ `greenhouse` в «Заработке» получил монеты в час; `setMoneyCatalog` даёт рынку справочник. Плитка мутации в гайде Garden: растения и клетки, место 2×2/3×3, стадии и время роста. `wiki.js` читает у мутаций размер, стадии, шанс, запас до увядания, эффекты, урожай.
+- EN: new Greenhouse section: mutation data, 10×10 grid check, auto-layout for unlocked cells, best found layouts, profit with neighbour wear, player marks. The Greenhouse money method now has coins per hour.
+
 ## 0.4.34
 
-- RU: броня по ролям сверена с вики (Tutorial:Archer / Berserk / Mage / Tank Guide, страницы сетов Kuudra). Гайд Combat: лучник отделён от ближнего боя (Terror Armor вместо Crimson Armor), броня разделена на «Броня для Catacombs» (классы, сеты Dungeons) и «Броня вне Dungeons» (старт → сет Dungeons → сет Kuudra, все пять сетов); блок «Сеты Kuudra по тирам» считает статы сета по справочнику и тир, с которого он обгоняет сет Wither (`kuudraOvertakes`); надетый сет отмечен «надето N/4» с тиром Kuudra (`setOwned` в `catalog-kit.js`). Справочник: броня с бонусом к стрелам (Terror, Skeleton Soldier/Master, Maxor) получает роль `archer`. Kuudra: Fervor — танк, Hollow — поддержка, «свой» сет — тот, что уже есть. План: броня Kuudra подбирается под стиль (`kuudraFamilyFor`), а не всегда Crimson; лучнику из Wither советуется Necron, а не Maxor. Blaze: Crimson и Aurora — по роли, а не «старт → лучшее».
-- EN: armor by role checked against the wiki. Combat guide: archer split from melee (Terror Armor instead of Crimson Armor), armor is split into Catacombs and outside-Dungeons blocks, a Kuudra tier block shows set stats per tier, worn sets are marked with their Kuudra tier; the catalog labels arrow-bonus armor as archer; the plan picks Kuudra armor for the player's style.
+- RU: новость и переводы для новогодней темы сайта (снег с 1 декабря по 14 января, переключатель «Снег»).
+- EN: news entry and translations for the site's holiday theme (snow from December 1 to January 14, the "Snow" toggle).
 
 ## 0.4.33
 

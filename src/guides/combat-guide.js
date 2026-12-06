@@ -3,10 +3,9 @@
 // Формулы — calc/damage.js (вики Hypixel SkyBlock: Damage Calculation, Attack Speed, Ferocity, Effective Health).
 import { tx } from '../../i18n/msg.js';
 import { num } from './combat/util.js';
-import { KUUDRA_SETS } from './combat/data.js';
 import { combatBonus, meleeHitsPerSecond, expectedHit } from '../calc/damage.js';
 import { hitGain, powerBase } from '../calc/power.js';
-import { card, chainsView, setOwned, stagesView, STAGES } from './catalog-kit.js';
+import { card, chainsView, stagesView, STAGES } from './catalog-kit.js';
 
 const pct = (v, d = 1) => `${String(+(v * 100).toFixed(d)).replace('.', ',')}%`;
 const one = v => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -36,82 +35,17 @@ const WEAPON_PATH = [
   { name: 'Магия', path: [['CRYPT_DREADLORD_SWORD', 'Dreadlord Sword'], ['FROZEN_SCYTHE', 'Frozen Scythe'], ['BAT_WAND', 'Spirit Sceptre'], ['MIDAS_STAFF', 'Midas Staff'], ['HYPERION', 'Hyperion']],
     hint: "Spirit Sceptre падает в Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
 ];
-// Путь брони по ролям (вики: Tutorial:Berserk / Archer / Mage / Tank Guide, страницы сетов Kuudra). Лучник и ближний бой — разные пути:
-// Dominus у Crimson копится от ударов мечом, Hydra Strike у Terror — от попаданий стрелами. Подпись ступени — где сет носят
-// Броня для Catacombs по классам (вики: Tutorial:Archer/Berserk/Mage/Tank/Healer Guide). Этаж — откуда падает сет (справочник)
-const DUNGEON_ARMOR = [
-  { key: 'berserk', name: 'Berserk', path: [['STRONG_DRAGON_CHESTPLATE', 'Strong Dragon Armor', 'первые этажи'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'с F5'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'с F7']],
-    hint: "Necron's Armor — Strength и Crit Damage для меча. Superior Dragon Armor дорогая и уступает Shadow Assassin Armor." },
-  { key: 'archer', name: 'Archer', path: [['UNSTABLE_DRAGON_CHESTPLATE', 'Unstable Dragon Armor', 'первые этажи'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'с F5'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'с F7']],
-    hint: "К трём частям Necron's Armor лучники берут Maxor's Boots ради Speed. Strong и Superior Dragon Armor лучнику не нужны." },
-  { key: 'mage', name: 'Mage', path: [['WISE_DRAGON_CHESTPLATE', 'Wise Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['WISE_WITHER_CHESTPLATE', "Storm's Armor", 'с F7']],
-    hint: "Вместо шлема Storm's маги носят Wither Goggles." },
-  { key: 'tank', name: 'Tank', path: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'с F7']],
-    hint: 'Шлем танка — Reaper Mask.' },
-  { key: 'healer', name: 'Healer', path: [['MENDER_FEDORA', 'Mender Fedora', 'шлем'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'с F5'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'с F7']],
-    hint: 'Лекарь носит броню на урон, а лечение усиливает шлемом Mender.' },
+// Путь брони: общий старт, дальше — по роли. Подписи «старт / дальше / лучшее»: этап у сетов Kuudra растёт с их тиром
+const ARMOR_PATH = [
+  { name: 'Старт для всех', ord: true, path: [['HARDENED_DIAMOND_CHESTPLATE', 'Hardened Diamond Armor'], ['STRONG_DRAGON_CHESTPLATE', 'Strong Dragon Armor'], ['SUPERIOR_DRAGON_CHESTPLATE', 'Superior Dragon Armor']],
+    hint: 'Вместо Strong подойдёт Unstable или Young Dragon Armor: что дешевле на аукционе.' },
+  { name: 'Ближний бой и лук', ord: true, path: [['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor"], ['CRIMSON_CHESTPLATE', 'Crimson Armor']],
+    hint: 'Лучникам вместо Crimson Armor — Terror Armor. Обе падают в Kuudra и растут тирами от Basic до Infernal.' },
+  { name: 'Маг', ord: true, path: [['WISE_DRAGON_CHESTPLATE', 'Wise Dragon Armor'], ['WISE_WITHER_CHESTPLATE', "Storm's Armor"], ['AURORA_CHESTPLATE', 'Aurora Armor']],
+    hint: "Storm's Armor собирают из Wither Armor и L.A.S.R.'s Eye: обе вещи падают в Catacombs F7." },
+  { name: 'Танк', ord: true, path: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor"], ['FERVOR_CHESTPLATE', 'Fervor Armor']],
+    hint: 'На ранних этажах Dungeons танку хватает Heavy Armor из сундуков.' },
 ];
-// Броня вне Dungeons: старт → сет Dungeons (работает везде, но без буста Catacombs) → сет Kuudra своей роли, который растят по тирам
-const OPEN_ARMOR = [
-  { key: 'start', name: 'Общий старт', path: [['HARDENED_DIAMOND_CHESTPLATE', 'Hardened Diamond Armor', 'старт'], ['UNSTABLE_DRAGON_CHESTPLATE', 'Unstable Dragon Armor', 'дальше']],
-    hint: 'Unstable Dragon Armor — дешёвый сет на Crit Chance и Crit Damage: подходит и мечу, и луку.' },
-  { key: 'melee', name: 'Ближний бой', kuudra: 'CRIMSON', path: [['STRONG_DRAGON_CHESTPLATE', 'Strong Dragon Armor', 'старт'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'дальше'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'до Kuudra'], ['CRIMSON_CHESTPLATE', 'Crimson Armor', 'Kuudra']],
-    hint: 'Crimson Armor копит стаки Dominus за удары мечом.' },
-  { key: 'archer', name: 'Лучник', kuudra: 'TERROR', path: [['SKELETON_SOLDIER_CHESTPLATE', 'Skeleton Soldier Armor', 'старт'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'дальше'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'до Kuudra'], ['TERROR_CHESTPLATE', 'Terror Armor', 'Kuudra']],
-    hint: 'Terror Armor копит стаки Hydra Strike за попадания стрелами.' },
-  { key: 'mage', name: 'Маг', kuudra: 'AURORA', path: [['WISE_DRAGON_CHESTPLATE', 'Wise Dragon Armor', 'старт'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'дальше'], ['WISE_WITHER_CHESTPLATE', "Storm's Armor", 'до Kuudra'], ['AURORA_CHESTPLATE', 'Aurora Armor', 'Kuudra']],
-    hint: 'Aurora Armor копит стаки Arcane Energy за урон способностями.' },
-  { key: 'tank', name: 'Танк', kuudra: 'FERVOR', path: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor', 'старт'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'дальше'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'до Kuudra'], ['FERVOR_CHESTPLATE', 'Fervor Armor', 'Kuudra']],
-    hint: 'Fervor Armor стягивает мобов на себя и бьёт Ground Pound от запаса EHP.' },
-  { key: 'support', name: 'Поддержка', kuudra: 'HOLLOW', path: [['HOLLOW_CHESTPLATE', 'Hollow Armor', 'Kuudra']],
-    hint: 'Hollow Armor даёт Mending и копит стаки Spirit от атак игроков рядом.' },
-];
-/** Цепочки брони с отметкой роли, чей сет сейчас надет. Общие сеты (Shadow Assassin, Necron) относим к роли по оружию */
-function armorChains(ctx, myRoles, chains) {
-  if (ctx?.m?.guest) return chains;
-  const worn = chains.map(t => t.path.reduce((best, [id], n) => ((setOwned(ctx, id)?.worn || 0) >= 2 ? n : best), -1));
-  const top = Math.max(...worn);
-  if (top < 0) return chains;
-  let mine = chains.map((t, i) => i).filter(i => worn[i] === top);
-  if (mine.length > 1 && mine.some(i => myRoles.has(ROLE_OF[chains[i].key] || chains[i].key))) mine = mine.filter(i => myRoles.has(ROLE_OF[chains[i].key] || chains[i].key));
-  return chains.map((t, i) => (mine.includes(i) ? { ...t, chip: { text: tx`твоя броня`, tone: 'good' }, state: 'next' } : t));
-}
-const ROLE_OF = { berserk: 'melee' };
-
-// Сеты Kuudra по тирам: чем меряем сет и с каким сетом Dungeons сравниваем (числа — сумма четырёх частей из справочника, без звёзд)
-const KUUDRA_TIERS = [['', 'Basic'], ['HOT_', 'Hot'], ['BURNING_', 'Burning'], ['FIERY_', 'Fiery'], ['INFERNAL_', 'Infernal']];
-const KUUDRA_VS = {
-  CRIMSON: { name: 'Crimson Armor', stats: ['strength', 'critical_damage'], unit: 'Strength + Crit Damage', rival: 'POWER_WITHER', rivalName: "Necron's Armor" },
-  TERROR: { name: 'Terror Armor', stats: ['critical_damage'], unit: 'Crit Damage', note: 'Crit Damage. Strength у сета нет: урон стрел поднимают стаки Hydra Strike.' },
-  AURORA: { name: 'Aurora Armor', stats: ['intelligence'], unit: 'Intelligence', rival: 'WISE_WITHER', rivalName: "Storm's Armor" },
-  FERVOR: { name: 'Fervor Armor', stats: ['health', 'defense'], unit: 'Health / Defense', each: true, rival: 'TANK_WITHER', rivalName: "Goldor's Armor" },
-  HOLLOW: { name: 'Hollow Armor', stats: ['intelligence', 'mending'], unit: 'Intelligence / Mending', each: true, note: 'Intelligence / Mending. У сетов Dungeons нет Mending: это отдельная роль лекаря.' },
-};
-const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
-const setSum = (cat, base, keys) => keys.map(k => Math.round(SLOTS.reduce((a, sl) => a + (card(cat, `${base}_${sl}`)?.stats?.[k] || 0), 0)));
-/** С какого тира сет Kuudra обгоняет сет Dungeons своей роли: индекс тира или −1 */
-export function kuudraOvertakes(cat, base) {
-  const v = KUUDRA_VS[base];
-  if (!v?.rival) return -1;
-  const r = setSum(cat, v.rival, v.stats);
-  const total = a => a.reduce((x, y) => x + y, 0);
-  return KUUDRA_TIERS.findIndex(([p]) => { const k = setSum(cat, p + base, v.stats); return v.each ? k.every((x, i) => x > r[i]) : total(k) > total(r); });
-}
-function kuudraTierTiles(ctx, roleRu) {
-  const cat = ctx.catalog, guest = !!ctx?.m?.guest;
-  return Object.entries(KUUDRA_VS).filter(([base]) => card(cat, `${base}_CHESTPLATE`)).map(([base, v]) => {
-    const own = guest ? null : setOwned(ctx, `${base}_CHESTPLATE`);
-    const mine = own?.pieces ? KUUDRA_TIERS.findIndex(t => t[1] === (own.tier || 'Basic')) : -1;
-    const over = kuudraOvertakes(cat, base);
-    const fmt = a => (v.each ? a.map(num).join(' / ') : num(a.reduce((x, y) => x + y, 0)));
-    const hint = v.rival
-      ? (over >= 0 ? tx`${v.unit}. У ${v.rivalName} — ${fmt(setSum(cat, v.rival, v.stats))}: сет обгоняет его с тира ${KUUDRA_TIERS[over][1]}.` : tx`${v.unit}. У ${v.rivalName} — ${fmt(setSum(cat, v.rival, v.stats))}.`)
-      : v.note;
-    return { key: base.toLowerCase(), name: `${v.name} · ${roleRu[base] || ''}`, hint,
-      ...(mine >= 0 ? { chip: { text: own.worn ? tx`твой сет: ${KUUDRA_TIERS[mine][1]}, надето ${own.worn}/${own.total}` : tx`твой сет: ${KUUDRA_TIERS[mine][1]}`, tone: 'good' }, state: 'next' } : {}),
-      path: KUUDRA_TIERS.map(([p, tier], n) => ({ id: `${p}${base}_CHESTPLATE`, name: tier, tag: fmt(setSum(cat, p + base, v.stats)), own: (mine >= n) || undefined })) };
-  });
-}
 
 // Чем поднимают боевые статы: связи с другими гайдами и разделами сайта
 const SOURCES = [
@@ -235,10 +169,7 @@ export default {
       note: 'Роль задаёт оружие. Менять её можно в любой момент: статы от Accessory Power и питомца переключаются за минуту.' } });
     if (cat) {
       sections.push({ kind: 'text', news: 'combat-weapons', title: 'Оружие по ролям', text: [], view: chainsView(ctx, WEAPON_PATH, 'От первого меча до Endgame. Нажми на вещь — откроется её карточка в вики с ценой и способом получения. ✓ — вещь уже есть у тебя.') });
-      sections.push({ kind: 'text', news: 'combat-armor', title: 'Броня для Catacombs', text: [], view: chainsView(ctx, armorChains(ctx, myRoles, DUNGEON_ARMOR), 'Сеты Dungeons в Catacombs сильнее, чем снаружи: +10% к статам за звезду и бонус от уровня Catacombs. Броня Kuudra этого буста не получает, поэтому здесь её нет.') });
-      sections.push({ kind: 'text', news: 'combat-armor-open', title: 'Броня вне Dungeons', text: [], view: chainsView(ctx, armorChains(ctx, myRoles, OPEN_ARMOR), 'Острова, Slayers и Kuudra. Сет Dungeons работает и здесь, но без буста Catacombs. Дальше — сет Kuudra своей роли: его растят по тирам, и первые тиры слабее сетов Wither.') });
-      const tiers = kuudraTierTiles(ctx, Object.fromEntries(KUUDRA_SETS.map(k => [k.base, k.role])));
-      if (tiers.length) sections.push({ kind: 'text', news: 'combat-kuudra-tiers', title: 'Сеты Kuudra по тирам', text: [], view: { type: 'tiles', size: 'sm', items: tiers, note: 'Число под тиром — статы всего сета без звёзд. Следующий тир — prestige за Crimson Essence, Kuudra Teeth и монеты; каждая звезда добавляет +2%.' } });
+      sections.push({ kind: 'text', news: 'combat-armor', title: 'Броня по ролям', text: [], view: chainsView(ctx, ARMOR_PATH, 'Первые три сета подходят всем, дальше броню выбирают под роль.') });
       const weaponsOf = role => idsBy(cat, c => c.kind === 'weapon' && (c.labels?.role || []).includes(role));
       for (const [role, title] of [['melee', 'Всё оружие ближнего боя по этапам'], ['archer', 'Все луки по этапам'], ['mage', 'Всё оружие мага по этапам']]) {
         const v = stagesView(ctx, weaponsOf(role), { kinds: ['weapon'], perStage: 8 });
