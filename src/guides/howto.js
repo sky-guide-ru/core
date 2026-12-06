@@ -125,14 +125,6 @@ export const HOWTO = {
     step('Особые предметы', 'Special Items (трофеи событий и редкости) кладутся на отдельную страницу. XP не дают, только для коллекции и оценки музея.'),
     step('Включи Museum API', 'Чтобы сайт видел музей: SkyBlock Menu → Settings → API Settings → Museum API.'),
   ],
-  accessories: [
-    step('Клади всё в Accessory Bag', 'Accessory Power считается только у аксессуаров в сумке: SkyBlock Menu → Your Bags → Accessory Bag. Из одной линейки (Talisman → Ring → Artifact) считается старший.'),
-    step('Выбери Power у Maxwell', 'Maxwell стоит в Hub, его меню открывается и из сумки: Accessory Bag Thaumaturgy. Без выбранной Power очки не дают статов.'),
-    step('Распредели Tuning Points', 'В том же меню — Stats Tuning: каждые 10 Accessory Power дают одно очко. Перекладывать очки можно бесплатно.'),
-    step('Добирай дешёвое', 'Сначала аксессуары у NPC и простые крафты по коллекциям, потом старшие ступени своих линеек. Блок «Что сделать дальше» считает цену за одно очко.'),
-    step('Recombobulator 3000 — после дешёвых', 'Поднимает редкость на ступень. Выгоднее всего на Legendary (+6 Accessory Power), хуже всего на Common (+2).', ['RECOMBOBULATOR_3000']),
-    step('Следи за слотами', 'Слоты сумки дают коллекция Redstone и Jacobus в Community Center. Когда слоты кончились, новые аксессуары класть некуда.'),
-  ],
   reforges: [
     step('Сначала случайная', 'Blacksmith в Hub ставит случайную reforge за монеты. Для начала игры этого хватает: перековывай, пока не выпадет подходящая.'),
     step('Потом камень', 'Reforge Stone кладут в Anvil справа, вещь слева. Камень даёт свою reforge и тратится. Цена применения зависит от редкости камня.'),

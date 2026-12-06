@@ -129,20 +129,12 @@ export const AFTER = {
     ],
     related: ['slayer-vampire', 'museum'],
   },
-  accessories: {
-    goals: [
-      'Recombobulator 3000 на оставшиеся аксессуары: дороже всего за очко, но других шагов уже нет.',
-      'Accessory Enrichment на каждый Legendary и Mythic аксессуар: по одному Tuning Point.',
-      'Слоты у Jacobus до конца и редкие Power Stones под разные занятия.',
-    ],
-    related: ['reforges', 'dungeons'],
-  },
   reforges: {
     goals: [
       'Под каждое занятие своя reforge: сет для Dungeons, сет для Mining и сет для Farming перековываются отдельно.',
       'После улучшения редкости вещи (Recombobulator 3000) статы reforge вырастают сами.',
     ],
-    related: ['accessories', 'enchanting'],
+    related: ['enchanting', 'essence'],
   },
   essence: {
     goals: [

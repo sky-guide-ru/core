@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-accmech', date: '2026-12-07', kind: 'better', title: 'Powers и Tuning в «Аксессуарах»',
+    items: [
+      '[Аксессуары](accessories#maxwell): под планом — выбор Power под свой стиль, Tuning Points и слоты Accessory Bag.',
+      'Отдельного гайда Accessories больше нет: всё собрано в одном разделе.',
+    ],
+  },
+  {
     id: '2026-12-06-greenhouse', date: '2026-12-06', kind: 'new', title: 'Новый раздел: Greenhouse и мутации',
     items: [
       '[Развитие](greenhouse#path) показывает следующую мутацию, а «Что посадить» — весь путь до семян.',
@@ -173,7 +180,7 @@ export const NEWS = [
     id: '2026-12-04-accessories', date: '2026-12-04', kind: 'new',
     title: 'Гайды Accessories и Reforges',
     items: [
-      '[Accessories](guides/accessories#next): шаги по своей сумке от самого дешёвого за 1 Accessory Power, линейки и слоты.',
+      '[Аксессуары](accessories#acc-planner): шаги по своей сумке от самого дешёвого за 1 Accessory Power, линейки и слоты.',
       'Powers у Maxwell со статами при своём Accessory Power, Tuning Points и цена одного очка разными способами.',
       '[Reforges](guides/reforges#list): все reforges по виду вещи со статами, камнем и ценой применения.',
       'Magical Power на сайте называется Accessory Power, как в игре с июля 2026.',

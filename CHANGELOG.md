@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.2
+
+- RU: гайд Accessories убран, его уникальные блоки переехали в раздел «Аксессуары»: `accessories/mechanics.js` `accessoryMechanics(member, analysis, deps)` отдаёт вкладки Powers, Tuning Points, слоты Accessory Bag и правила Accessory Power (гостю — без личных цифр) и подсказки по своей Power и свободным Tuning Points. Повторы раздела («Что сделать дальше», линейки, путь по этапам, откуда берутся, цена 1 Accessory Power) удалены. Новость и перевод; старая новость ведёт в раздел.
+- EN: the Accessories guide is removed; its unique blocks (Powers, Tuning Points, Accessory Bag slots, Accessory Power rules) now come from `accessoryMechanics` for the Accessories section.
+
 ## 0.5.1
 
 - RU: новость о разделе «Greenhouse» и её перевод.
