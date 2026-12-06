@@ -2,10 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.4
+## 0.5.5
 
 - RU: гайд Accessories убран, его уникальные блоки переехали в раздел «Аксессуары»: `accessories/mechanics.js` `accessoryMechanics(member, analysis, deps)` отдаёт вкладки Powers, Tuning Points, слоты Accessory Bag и правила Accessory Power (гостю — без личных цифр) и подсказки по своей Power и свободным Tuning Points. Повторы раздела («Что сделать дальше», линейки, путь по этапам, откуда берутся, цена 1 Accessory Power) удалены. Новость и перевод; старая новость ведёт в раздел.
 - EN: the Accessories guide is removed; its unique blocks (Powers, Tuning Points, Accessory Bag slots, Accessory Power rules) now come from `accessoryMechanics` for the Accessories section.
+
+## 0.5.4
+
+- RU: гайд Combat пересобран (`guides/combat-guide.js`): блок «Твой бой сейчас» считает удар лучшим оружием игрока (меч или лук одной формулой, `mainWeapon`), Crit Chance под Terminator (400%), Attack Speed 82% для меча и 100% для шортбоу; переключатель ролей с оружием, бронёй вне Dungeons и питомцами (`PET_LADDERS.combat`); Equipment; зоны прокачки с опытом мобов из справочника; пороги уровня Combat. Убраны каталоги «всё по этапам» и отдельные плитки статов.
+- EN: the Combat guide is rebuilt: "Your fight now" computes the hit with the player's best weapon (sword or bow), Crit Chance target for Terminator (400%), Attack Speed caps; a role switch with weapons, non-dungeon armor and pets; Equipment; leveling zones with mob XP from the catalog; Combat level gates.
 
 ## 0.5.3
 
