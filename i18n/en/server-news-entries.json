@@ -637,5 +637,9 @@
  "В плане можно выбрать лавовую удочку: первой стоит та, с которой Master ближе всего.": "The plan lets you pick a lava rod: the one that reaches Master fastest comes first.",
  "Книги чар: купить или собрать": "Enchanted books: buy or combine",
  "Карточка книги в [вики](wiki) отмечает «выгоднее всего» один способ: купить на Bazaar или собрать на Anvil.": "An enchanted book card in the [wiki](wiki) marks one way as the cheapest option: buying on the Bazaar or combining on an Anvil.",
- "Цены сравниваются одинаково: покупка сразу с покупкой сразу, заявка с заявкой.": "Prices are compared like for like: instant buy against instant buy, buy order against buy order."
+ "Цены сравниваются одинаково: покупка сразу с покупкой сразу, заявка с заявкой.": "Prices are compared like for like: instant buy against instant buy, buy order against buy order.",
+ "Новости Hypixel в пересказе": "Hypixel news, retold",
+ "Вкладка [Новости Hypixel](news/hypixel) коротко пересказывает обновления SkyBlock с точными числами.": "The [Hypixel news](news/hypixel) tab sums up SkyBlock updates in short, with exact numbers.",
+ "Ярлык поста говорит, вышло ли изменение в игре или пока тестируется на Alpha.": "A label on each post says whether the change is live in the game or still in Alpha testing.",
+ "Названия предметов открывают карточку вики, под постом — ссылка на оригинал.": "Item names open their wiki card, and a link to the original sits under each post."
 }
