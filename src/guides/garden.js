@@ -129,7 +129,7 @@ export default {
       kind: 'text', news: 'mutations', title: 'Мутации',
       note: 'Кнопка «Схема посадки» в плитке показывает раскладку: в золотой клетке вырастет мутация, вокруг — что посадить. Соседей можно менять местами.',
       text: ['Мутации вырастают в Greenhouse, когда рядом стоят нужные растения.'],
-    }, mutationsView(ctx));
+    }, mutationsView(ctx, st));
 
     add({
       kind: 'text', news: 'chips', title: 'Garden Chips',
