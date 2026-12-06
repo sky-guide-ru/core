@@ -69,3 +69,11 @@ test('taming: предметы для питомцев — по типу, уро
   assert.equal(petItemFor({ type: 'SCATHA', level: 80 }, 'MINING')[0], 'PET_ITEM_QUICK_CLAW');
   assert.equal(petItemFor({ type: 'SILVERFISH', level: 5 }, 'MINING')[0], 'BEJEWELED_COLLAR');
 });
+
+test('taming: активный питомец на максимуме без предмета и без своего скилла — гайд собирается, Exp Boost не советуем', () => {
+  const m = ownercatMember();
+  m.pets = [{ type: 'JELLYFISH', tier: 'LEGENDARY', exp: 30_000_000, level: 100, active: true, heldItem: null }];
+  const g = buildGuide('taming', m, {}, { ...deps, constants: { pets: { pet_types: { JELLYFISH: 'ALCHEMY' } } } });
+  assert.notEqual(g.status, 'error', g.summary);
+  assert.ok(!g.next.some(n => /Exp Boost/.test(n.title)), 'питомцу на максимуме опыт не нужен');
+});
