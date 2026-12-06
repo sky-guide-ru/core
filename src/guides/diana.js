@@ -171,7 +171,7 @@ export function build(m, ctx) {
     { text: 'Daedalus Blade (урон растёт с Taming) или Sword of Revelations', done: hasBlade || hasSword, item: hasBlade ? 'DAEDALUS_AXE' : 'SWORD_OF_REVELATIONS', hint: hasBlade ? 'есть Daedalus Blade' : hasSword ? 'есть Sword of Revelations' : tx`Taming ${taming}` },
     { text: 'Броня Challenger / Mythos (×2 статы в Hub во время ивента)', done: challPieces >= 4, item: 'MYTHOS_LEGGINGS', hint: tx`${challPieces}/8 частей${mythosPieces ? tx`, из них Mythos ${mythosPieces}` : ''}` },
     { text: 'Crown of Greed: ×2 монет из нор и +5 Magic Find (но урон по тебе ×1,25)', done: !!crown, item: crown || 'CROWN_OF_GREED' },
-    { text: 'Daedalus Notes на лопату (перековка Erudite: +2 норы в цепочке)', done: false, item: 'DAEDALUS_NOTES' },
+    { text: 'Daedalus Notes на лопату (Reforge Erudite: +2 норы в цепочке)', done: false, item: 'DAEDALUS_NOTES' },
     { text: 'Beastmaster Crest: аксессуар, который растёт от убитых мифических мобов', done: ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'].some(r => ctx.has(`BEASTMASTER_CREST_${r}`)) || ctx.has('BEASTMASTER_CREST'), item: 'BEASTMASTER_CREST_LEGENDARY' },
   ];
   const tips = [

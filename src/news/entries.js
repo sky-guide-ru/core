@@ -1265,7 +1265,7 @@ export const NEWS = [
     items: [
       'Magic 8 Ball, Atmospheric Filter и Crystal описаны по вики, текущий бонус виден крупно.',
       'Enrichment в плане — это Accessory Enrichment: на AH или за 5 000 Bits у Elizabeth.',
-      'Реформа для аксессуаров больше не советуется: в игре её заменили Accessory Powers.',
+      'Reforge для аксессуаров больше не советуется: в игре его заменили Accessory Powers.',
     ],
   },
   {

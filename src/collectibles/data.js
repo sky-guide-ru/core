@@ -94,7 +94,7 @@ const REQ_RU = {
   'Clear Target Practice IV': 'пройди Target Practice IV',
   'Common or': 'Abiphone редкости Common или',
   'Uncommon Abiphone': 'Uncommon',
-  'Flawless Gemstones in the following order:': 'Flawless-самоцветы по очереди:',
+  'Flawless Gemstones in the following order:': 'Flawless Gemstones по очереди:',
   'Reach the LEGENDARY bracket once.': 'хотя бы раз дойди до лиги LEGENDARY',
   "Scott's Contact Baked In Bread.": 'контакт Scott, запечённый в хлеб (ивент пира)',
   "Ted's Contact Baked In Bread.": 'контакт Ted, запечённый в хлеб (ивент пира)',

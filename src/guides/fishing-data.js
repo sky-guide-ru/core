@@ -12,12 +12,12 @@ export const RODS = [
   { id: 'CHALLENGE_ROD', lvl: 5, kind: 'water', note: 'первая нормальная удочка, крафт' },
   { id: 'CHAMP_ROD', lvl: 15, kind: 'water', note: '+8% Sea Creature Chance' },
   { id: 'LEGEND_ROD', lvl: 20, kind: 'water', note: '+12% Sea Creature Chance' },
-  { id: 'ROD_OF_THE_SEA', lvl: 24, kind: 'water', note: '+15% Sea Creature Chance, 2 слота самоцветов' },
+  { id: 'ROD_OF_THE_SEA', lvl: 24, kind: 'water', note: '+15% Sea Creature Chance, 2 слота Gemstone' },
   { id: 'STARTER_LAVA_ROD', lvl: 10, kind: 'lava', note: 'первая удочка для лавы; без зачарований нужна для Vanille' },
   { id: 'POLISHED_TOPAZ_ROD', lvl: 19, kind: 'lava', note: 'нужен ещё Heart of the Mountain 5' },
   { id: 'MAGMA_ROD', lvl: 27, kind: 'lava', note: '+10% Sea Creature Chance, +15 Trophy Chance' },
   { id: 'INFERNO_ROD', lvl: 30, kind: 'lava', note: '+15% Sea Creature Chance, +20 Trophy Chance' },
-  { id: 'HELLFIRE_ROD', lvl: 35, kind: 'lava', note: '+20% Sea Creature Chance, +25 Trophy Chance, 2 слота самоцветов' },
+  { id: 'HELLFIRE_ROD', lvl: 35, kind: 'lava', note: '+20% Sea Creature Chance, +25 Trophy Chance, 2 слота Gemstone' },
 ];
 
 /** Детали удочек (ставит Roddy в Backwater Bayou). */

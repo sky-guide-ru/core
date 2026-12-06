@@ -369,10 +369,10 @@ function gemSteps(it, cls, ctx) {
     }
     if (unlock && cost != null) { cost += unlock.cost; parts.push(...unlock.parts); }
     steps.push({
-      key: tx`gem:${slot}`, group: 'gems', title: tx`Самоцвет в ${slotRu}: Perfect ${GEM_RU[rec] || rec}`, why: statText(rec, gemStat(rec, 'PERFECT', it.rarity)) || undefined,
+      key: tx`gem:${slot}`, group: 'gems', title: tx`Gemstone в ${slotRu}: Perfect ${GEM_RU[rec] || rec}`, why: statText(rec, gemStat(rec, 'PERFECT', it.rarity)) || undefined,
       current: quality ? tx`${title(quality)} ${title(gemType || '?')}` : 'пусто', target: tx`Perfect ${title(rec)}`, done, cost: done ? 0 : cost, parts,
       impact: quality ? 1 + (4 - QUALITY.indexOf(quality)) * 0.6 : 3,
-      note: unlock ? `слот закрыт: открыть в меню самоцветов (Gemstone Grinder), цена открытия включена` : null,
+      note: unlock ? `слот закрыт: открыть в Gemstone Grinder, цена открытия включена` : null,
     });
   }
   return steps;
@@ -415,7 +415,7 @@ function extraSteps(it, cls, ctx) {
   if (cls.kind !== 'pet' && it.rarity && rarityIdx >= 0 && rarityIdx < 7) {
     const accGain = cls.kind === 'accessory' && !it.recomb ? (MP_BY_RARITY[RARITIES[Math.min(rarityIdx + 1, 5)]] || 0) - (MP_BY_RARITY[it.rarity] || 0) : 0;
     s.push(simple('recomb', 'core', 'Recombobulator 3000 (+1 редкость)', it.recomb ? 1 : 0, 1, 'RECOMBOBULATOR_3000', ctx, cls.kind === 'accessory' ? 4 : 7,
-      { why: cls.kind === 'accessory' ? 'больше Accessory Power' : 'выше редкость — сильнее реформа и самоцветы', ...mpGain(accGain) }));
+      { why: cls.kind === 'accessory' ? 'больше Accessory Power' : 'выше редкость — сильнее Reforge и Gemstones', ...mpGain(accGain) }));
   }
   if (cls.kind === 'weapon' || cls.kind === 'armor') {
     const hpb = Number(it.hpb || 0);
@@ -483,7 +483,7 @@ function reforgeStep(it, cls, ctx) {
   const parts = r.best.stone ? [{ id: r.best.stone, count: 1, price: ctx.priceOf(r.best.stone) }] : [];
   const gainPct = r.current ? Math.max(0, 1 - r.current.score / r.best.score) : 1;
   return {
-    key: 'reforge', group: 'core', title: tx`Реформа ${r.best.name}`, current: r.currentName || 'нет', target: r.best.name, done,
+    key: 'reforge', group: 'core', title: tx`Reforge ${r.best.name}`, current: r.currentName || 'нет', target: r.best.name, done,
     cost: done ? 0 : r.best.cost, parts, impact: 2 + 7 * gainPct,
     note: [r.best.stone ? tx`камень ${title(r.best.stone)} + ${r.best.applyCost.toLocaleString('ru-RU')} монет у кузнеца` : 'у кузнеца (случайный ролл, может понадобиться несколько попыток)',
       r.alternatives[0] && tx`альтернатива: ${r.alternatives[0].name}`].filter(Boolean).join('; '),

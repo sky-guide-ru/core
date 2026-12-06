@@ -104,7 +104,7 @@ export const HOWTO = {
     step('Отправляйся на Galatea', 'Телепорт /warp galatea. Начни с заданий Hina в Moonglade Marsh: они открывают зоны и дают опыт Heart of the Forest.'),
     step('Руби деревья целиком', 'Fig и Mangrove: за полностью срубленное дерево падает Tree Gift с лутом и Whispers. Helix (Torrhus Canyon) даёт Desert Whispers.'),
     step('Перки Heart of the Forest', 'Открой меню Heart of the Forest: токены — на новые перки, Whispers — на уровни (Sweep, Foraging Fortune).'),
-    step('Улучшай топор и броню', 'Fig Hew и броня Canopy с Foraging 12, дальше Figstone (15) и Helix (20–25). На топор — перековка Moonglade и Wood Singularity.', ['FIG_AXE', 'CANOPY_CHESTPLATE', 'MOONGLADE_JEWEL']),
+    step('Улучшай топор и броню', 'Fig Hew и броня Canopy с Foraging 12, дальше Figstone (15) и Helix (20–25). На топор — Reforge Moonglade и Wood Singularity.', ['FIG_AXE', 'CANOPY_CHESTPLATE', 'MOONGLADE_JEWEL']),
     step('Sloth и купоны', 'Sloth у Miria (Torrhus Canyon), Frog и осколки Crow/Heron у Agatha — за купоны Starlyn Contests.', ['SLOTH;4']),
     step('Конкурсы Starlyn', 'Соревнования по рубке у Agatha: чем больше очков, тем больше купонов. Бонус к очкам — Sloth и Torrhus Belt.'),
   ],
