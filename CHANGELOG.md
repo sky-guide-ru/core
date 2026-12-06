@@ -2,10 +2,25 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.4.34
+## 0.5.2
 
 - RU: гайд Combat пересобран (`guides/combat-guide.js`): блок «Твой бой сейчас» считает удар лучшим оружием игрока (меч или лук одной формулой, `mainWeapon`), Crit Chance под Terminator (400%), Attack Speed 82% для меча и 100% для шортбоу; переключатель ролей с оружием, бронёй вне Dungeons и питомцами (`PET_LADDERS.combat`); Equipment; зоны прокачки с опытом мобов из справочника; пороги уровня Combat. Убраны каталоги «всё по этапам» и отдельные плитки статов.
 - EN: the Combat guide is rebuilt: "Your fight now" computes the hit with the player's best weapon (sword or bow), Crit Chance target for Terminator (400%), Attack Speed caps; a role switch with weapons, non-dungeon armor and pets; Equipment; leveling zones with mob XP from the catalog; Combat level gates.
+
+## 0.5.1
+
+- RU: новость о разделе «Greenhouse» и её перевод.
+- EN: news entry for the Greenhouse section.
+
+## 0.5.0
+
+- RU: новый раздел «Greenhouse» (`src/greenhouse/`): данные мутаций из справочника (соседи в клетках и в растениях, размер места, стадии, шанс, урожай, ступень), проверка сетки 10×10 (`checkGrid`), подбор посадки под открытые клетки и до 4 целей (`planGrid`, `greenhousePlan`), готовые лучшие посадки (`catalog/data/mutation-best.json`), прибыль с износом соседей (`profitRows`), отметки игрока (`state.js`). Способ `greenhouse` в «Заработке» получил монеты в час; `setMoneyCatalog` даёт рынку справочник. Плитка мутации в гайде Garden: растения и клетки, место 2×2/3×3, стадии и время роста. `wiki.js` читает у мутаций размер, стадии, шанс, запас до увядания, эффекты, урожай.
+- EN: new Greenhouse section: mutation data, 10×10 grid check, auto-layout for unlocked cells, best found layouts, profit with neighbour wear, player marks. The Greenhouse money method now has coins per hour.
+
+## 0.4.34
+
+- RU: новость и переводы для новогодней темы сайта (снег с 1 декабря по 14 января, переключатель «Снег»).
+- EN: news entry and translations for the site's holiday theme (snow from December 1 to January 14, the "Snow" toggle).
 
 ## 0.4.33
 
