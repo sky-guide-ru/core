@@ -200,12 +200,12 @@ export const KUUDRA_TIERS = [
   { key: 'fiery', name: 'Fiery', rep: 7000, combat: 37, keyId: 'KUUDRA_FIERY_TIER_KEY', prefix: 'FIERY_', book: 'IV' },
   { key: 'infernal', name: 'Infernal', rep: 12000, combat: 42, keyId: 'KUUDRA_INFERNAL_TIER_KEY', prefix: 'INFERNAL_', book: 'V' },
 ];
-// Сеты брони Kuudra (бонус сета из лора NEU)
+// Сеты брони Kuudra (бонус сета из лора NEU; роль — по тому, от чего копятся стаки бонуса: вики, страницы сетов)
 export const KUUDRA_SETS = [
-  { base: 'CRIMSON', bonus: 'Dominus', role: 'мили (ближний бой)', for: ['berserk', 'tank'] },
-  { base: 'TERROR', bonus: 'Hydra Strike', role: 'лучник', for: ['archer'] },
-  { base: 'AURORA', bonus: 'Arcane Energy', role: 'маг', for: ['mage', 'healer'] },
-  { base: 'FERVOR', bonus: 'Fervor', role: 'другие сборки', for: [] },
-  { base: 'HOLLOW', bonus: 'Spirit', role: 'другие сборки', for: [] },
+  { base: 'CRIMSON', bonus: 'Dominus', role: 'ближний бой', for: ['berserk'], style: 'melee' },
+  { base: 'TERROR', bonus: 'Hydra Strike', role: 'лучник', for: ['archer'], style: 'archer' },
+  { base: 'AURORA', bonus: 'Arcane Energy', role: 'маг', for: ['mage', 'healer'], style: 'mage' },
+  { base: 'FERVOR', bonus: 'Fervor', role: 'танк', for: ['tank'], style: 'tank' },
+  { base: 'HOLLOW', bonus: 'Spirit', role: 'поддержка', for: [], style: 'healer' },
 ];
 export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'ENRAGER', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];

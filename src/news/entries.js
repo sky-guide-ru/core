@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-06-archer', date: '2026-12-06', kind: 'fix', title: 'Броня лучника отдельно от ближнего боя',
+    items: [
+      'Гайд Combat: [броня для Catacombs](guides/combat#combat-armor) и [броня вне Dungeons](guides/combat#combat-armor-open) — отдельно.',
+      'Лучнику — Terror Armor, ближнему бою — Crimson Armor; надетый сет отмечен в своей роли.',
+      '[Сеты Kuudra по тирам](guides/combat#combat-kuudra-tiers): статы от Basic до Infernal и тир, с которого сет обгоняет Wither.',
+      'План подбирает броню Kuudra под оружие и уже купленные части.',
+    ],
+  },
+  {
     id: '2026-12-06-books', date: '2026-12-06', kind: 'fix', title: 'Книги чар: купить или собрать',
     items: [
       'Карточка книги в [вики](wiki) отмечает «выгоднее всего» один способ: купить на Bazaar или собрать на Anvil.',

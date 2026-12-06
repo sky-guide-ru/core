@@ -94,12 +94,36 @@ export function reqMet(ctx, req) {
 }
 
 const KUUDRA_RU = { '': '', HOT_: 'Hot ', BURNING_: 'Burning ', FIERY_: 'Fiery ', INFERNAL_: 'Infernal ' };
-/** Тир с понятным именем (для брони Kuudra имя собирается из семейств). */
-export function tierLabel(l, i) {
+// Кому какой сет Kuudra: стаки бонуса копятся от своего вида урона (вики, страницы сетов)
+const KUUDRA_FAMILY_RU = { CRIMSON: 'ближний бой', TERROR: 'лук', AURORA: 'магия', FERVOR: 'танк', HOLLOW: 'поддержка' };
+const KUUDRA_FAMILY_NAME = { CRIMSON: 'Crimson', TERROR: 'Terror', AURORA: 'Aurora', FERVOR: 'Fervor', HOLLOW: 'Hollow' };
+/**
+ * Семейство брони Kuudra под игрока: то, из которого уже есть части (больше всего и старшим тиром);
+ * иначе — под стиль: сильный лук или класс Archer → Terror, Mage/Healer → Aurora, Tank → Fervor, остальным Crimson.
+ */
+export function kuudraFamilyFor(ctx, families) {
+  let best = null;
+  for (const fam of families) {
+    let pieces = 0, top = -1;
+    for (const sl of SLOTS) {
+      const t = Object.keys(KUUDRA_RU).map(p => ctx.owned.has(`${p}${fam}_${sl}`)).lastIndexOf(true);
+      if (t >= 0) { pieces++; top = Math.max(top, t); }
+    }
+    if (pieces && (!best || top > best.top || (top === best.top && pieces > best.pieces))) best = { fam, pieces, top };
+  }
+  if (best) return best.fam;
+  const cls = ctx.m?.dungeons?.selectedClass;
+  const want = cls === 'archer' || (cls !== 'mage' && cls !== 'healer' && cls !== 'tank' && ownedBow(ctx)?.top) ? 'TERROR'
+    : cls === 'mage' || cls === 'healer' ? 'AURORA' : cls === 'tank' ? 'FERVOR' : 'CRIMSON';
+  return families.includes(want) ? want : families[0];
+}
+
+/** Тир с понятным именем: для брони Kuudra — сет под игрока (fam), без него — тир без семейства. */
+export function tierLabel(l, i, fam = null) {
   const t = l.tiers[i];
   if (l.kind !== 'kuudra-armor') return t;
-  // Пять семейств в каждом названии читались как каша — семейство пишем один раз, в скобках
-  return { ...t, name: ru`${t.prefix ? KUUDRA_RU[t.prefix].trim() : 'Базовый тир'} (любое: Crimson, Aurora, Terror, Fervor, Hollow)` };
+  if (fam) return { ...t, name: ru`${KUUDRA_RU[t.prefix]}${KUUDRA_FAMILY_NAME[fam] || fam} Armor (${KUUDRA_FAMILY_RU[fam] || 'броня Kuudra'})` };
+  return { ...t, name: ru`${t.prefix ? KUUDRA_RU[t.prefix].trim() : 'Базовый тир'} брони Kuudra` };
 }
 
 function tierAccess(ctx, ladder, tier) {
@@ -127,6 +151,10 @@ export function ladderState(ctx, l) {
   };
   const tierPrice = t => {
     if (l.kind === 'kuudra-armor') {
+      // цена сета под игрока, а не самого дешёвого семейства: лучнику нужен Terror, а не Crimson
+      const fam = kuudraFamilyFor(ctx, l.families);
+      const own = SLOTS.reduce((s, sl) => s + ctx.price(tx`${t.prefix}${fam}_${sl}`), 0);
+      if (own) return own;
       const per = l.families.map(f => SLOTS.reduce((s, sl) => s + ctx.price(tx`${t.prefix}${f}_${sl}`), 0)).filter(Boolean);
       return per.length ? Math.min(...per) : 0;
     }
@@ -201,17 +229,18 @@ export function ladderRules(ctx, add) {
       });
       continue;
     }
-    const next = tierLabel(l, targetIdx);
+    const kfam = l.kind === 'kuudra-armor' ? kuudraFamilyFor(ctx, l.families) : null;
+    const next = tierLabel(l, targetIdx, kfam);
     const req = tierAccess(ctx, l, next);
     // Своё оружие/броня уже есть, а следующий тир закрыт уровнем слеера, скилла или HotM — покупать его рано.
     // К нему ведёт свой шаг («Revenant Horror 7 → 8 … Откроет: Halberd of the Shredded»), отдельный «Купить» не показываем.
     // Первый тир ветки (best < 0) остаётся целью: с ним понятно, зачем вообще качать слеера.
     if (best >= 0 && !req.ok && lockStepId(next.req)) continue;
     const cost = tierPrice(next);
-    const have = best >= 0 ? tierLabel(l, best).name : null;
+    const have = best >= 0 ? tierLabel(l, best, kfam).name : null;
     // Самые важные ветки для текущего этапа среднего профиля — данжи и Kuudra
     const base = ({ 'Снаряжение': 64, 'Dungeons': 70, 'Crimson Isle и Kuudra': 62, 'Slayers': 46, 'Mining': 36, 'Garden': 34, 'Fishing': 30 }[l.cat] ?? 40) - (best < 0 && l.kind !== 'kuudra-armor' && l.cat !== 'Dungeons' ? 6 : 0);
-    const items = next.ids || (next.set ? SLOTS.map(s => tx`${next.set}_${s}`) : l.families ? SLOTS.map(s => tx`${next.prefix}${l.families[0]}_${s}`) : []);
+    const items = next.ids || (next.set ? SLOTS.map(s => tx`${next.set}_${s}`) : l.families ? SLOTS.map(s => tx`${next.prefix}${kfam || l.families[0]}_${s}`) : []);
     // Меч против слеера при сильном луке (Juju, Terminator): лук и ближний бой — разные стили, меч не обязателен.
     // Кинжалы Inferno Demonlord исключение: без нужной Attunement урон по щиту босса режется на 99%
     const bowAlt = l.style === 'melee' && l.cat === 'Slayers' && l.id !== 'blaze-slayer-weapon' && bow?.top;
@@ -224,7 +253,7 @@ export function ladderRules(ctx, add) {
         !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(items[0]); return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${next.name}` : ru`Добыть: ${next.name} — ${h?.text || 'добыть самому'}`; })()
           : cost ? ru`Купить: ${next.name} — ~${fmtCoins(cost)} на Auction House` : ru`Получить: ${next.name}`,
         ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
-        ...(best >= 0 ? [ctx.market ? ru`Старое снаряжение (${tierLabel(l, best).name}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${tierLabel(l, best).name}) можно продать NPC, когда перейдёшь на новое`] : []),
+        ...(best >= 0 ? [ctx.market ? ru`Старое снаряжение (${tierLabel(l, best, kfam).name}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${tierLabel(l, best, kfam).name}) можно продать NPC, когда перейдёшь на новое`] : []),
         ...(bowAlt ? [ru`У тебя есть ${bow.name}: лук — свой стиль игры. Если ходишь на этого босса с луком, меч можно не брать; он нужен для ближнего боя`] : []),
       ],
       items,

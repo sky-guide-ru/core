@@ -77,5 +77,7 @@
  "Текущие цены.": "Current prices.",
  "Заработок на Kuudra": "Earning from Kuudra",
  "Доход считается по платному сундуку тира.": "Income is counted per paid chest of the tier.",
- "Сколько в среднем приносит один платный сундук: шанс каждой вещи на её цену, плюс Crimson Essence, минус ключ. Цены живые.": "What one paid chest brings on average: each item's chance times its price, plus Crimson Essence, minus the key. Prices are live."
+ "Сколько в среднем приносит один платный сундук: шанс каждой вещи на её цену, плюс Crimson Essence, минус ключ. Цены живые.": "What one paid chest brings on average: each item's chance times its price, plus Crimson Essence, minus the key. Prices are live.",
+ "У тебя {0} ({1}): сет под роль «{2}». Цена — нагрудник тира, который ты уже проходишь.": "You have {0} ({1}): a set for the \"{2}\" role. Price is the chestplate of the tier you already clear.",
+ "Части падают из платного сундука тиром Basic, выше их поднимают через prestige. Носить тир можно после победы на нём и с нужным Combat. Бонус сета считается по семейству: части разных тиров складываются. В самом бою по Kuudra стреляют в Terror Armor, а мобов чистят в Aurora Armor.": "Pieces drop from the paid chest at Basic tier and are raised through prestige. A tier can be worn after beating it and with the required Combat. The set bonus counts per family: pieces of different tiers stack. In the fight itself players shoot Kuudra in Terror Armor and clear mobs in Aurora Armor."
 }
