@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-06-equipment', date: '2026-12-06', kind: 'fix', title: 'Надетый Equipment виден в гайдах',
+    items: [
+      'Исправлена ошибка: [Equipment в гайде Farming](guides/farming#equipment) показывал надетый Peony-набор пустыми слотами.',
+      'Требования Garden у вещей Equipment отмечаются выполненными при нужном уровне.',
+    ],
+  },
+  {
     id: '2026-12-05-events', date: '2026-12-05', kind: 'new', title: 'Chocolate Factory, Carnival, The Great Spook',
     items: [
       '[Chocolate Factory](guides/chocolate#shop): цены магазина, уровни фабрики, сотрудники и кролики по редкости.',

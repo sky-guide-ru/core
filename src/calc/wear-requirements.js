@@ -1,6 +1,7 @@
 // Shared, browser-safe lore requirement parser.
 import { checkCrafttext, roman } from '../market/requirements.js';
 import { tx } from '../../i18n/msg.js';
+import { memberGardenLevel } from './garden-level.js';
 const strip = s => String(s || '').replace(/§./g, '').trim();
 const SLAYER_KEYS = { zombie: 'zombie', revenant: 'zombie', spider: 'spider', tarantula: 'spider', wolf: 'wolf', sven: 'wolf', enderman: 'enderman', voidgloom: 'enderman', blaze: 'blaze', inferno: 'blaze', vampire: 'vampire', riftstalker: 'vampire' };
 const KUUDRA_KEYS = { basic: 'basic', hot: 'hot', burning: 'burning', fiery: 'fiery', infernal: 'infernal' };
@@ -27,7 +28,7 @@ function wearReq(raw, member, collections) {
     const lv = key === 'catacombs' ? member?.dungeons?.catacombs?.level : member?.skills?.[key]?.level;
     if (member && lv != null) { ok = lv >= need; have = tx`у тебя ${Math.floor(lv)}`; }
   } else if ((m = /^Garden Level (\d+)$/i.exec(raw))) {
-    const need = Number(m[1]), lv = member?.extras?.gardenLevel ?? member?.garden?.level;
+    const need = Number(m[1]), lv = memberGardenLevel(member);
     text = `Garden ${need}`;
     if (lv != null) ok = lv >= need;
   } else if ((m = /^(?:Dungeon )?(\w+) Class (\d+)$/i.exec(raw))) {
