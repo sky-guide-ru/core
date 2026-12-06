@@ -98,7 +98,7 @@
  "Команда": "Command",
  "Нажми, чтобы скопировать": "Click to copy",
  "Лот стоит {0}, а следующий по цене — {1}; за сутки такие продавались {2} раз по медиане {3}. Если купить и перевыставить по меньшей из двух цен, после комиссии останется ≈{4}.": "The listing costs {0}, and the next cheapest is {1}; in the last 24h such items sold {2} times at a median of {3}. If you buy and relist at the lower of the two prices, ≈{4} remains after fees.",
- "Лоты выкупают за секунды, а список обновляется раз в 3 минуты. Перед покупкой проверь звёзды, чары и перековку: цена рынка дана для обычного предмета.": "Listings get sniped in seconds, and the list refreshes every 3 minutes. Before buying, check stars, enchantments and reforge: the market price is for a plain item.",
+ "Лоты выкупают за секунды, а список обновляется раз в 3 минуты. Перед покупкой проверь звёзды, чары и Reforge: цена рынка дана для обычного предмета.": "Listings get sniped in seconds, and the list refreshes every 3 minutes. Before buying, check stars, enchantments and reforge: the market price is for a plain item.",
  "Скопировать {0}": "Copy {0}",
  "любая": "any",
  "от 10%": "10%+",

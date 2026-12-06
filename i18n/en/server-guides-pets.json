@@ -178,5 +178,16 @@
  "Fishing Speed, Strength и Defense у воды и лавы (Sea Creature Chance не даёт), сильнее с Magma Lord и Diver": "Fishing Speed, Strength and Defense near water and lava (no Sea Creature Chance), stronger with Magma Lord and Diver",
  "то же, что Legendary, но сильнее: на 100 уровне +40 Fishing Speed на 30 с после сокровища": "same as Legendary but stronger: at level 100, +40 Fishing Speed for 30 s after a treasure catch",
  "Legendary → Mythic у Kat: Scuttler Shell + 1 млн": "Legendary → Mythic at Kat: Scuttler Shell + 1M",
- "Scuttler Shell — 0,33% с Fiery Scuttler": "Scuttler Shell — 0.33% from Fiery Scuttler"
+ "Scuttler Shell — 0,33% с Fiery Scuttler": "Scuttler Shell — 0.33% from Fiery Scuttler",
+ "Damage и Strength, сильнее First Strike, Triple-Strike и Combo": "Damage and Strength, stronger First Strike, Triple-Strike and Combo",
+ "Crit Chance и Crit Damage, урон стрел, Strength за попадания": "Crit Chance and Crit Damage, arrow damage, Strength for hits",
+ "магия": "magic",
+ "способности дешевле по мане": "abilities cost less mana",
+ "ближний бой и лук": "melee and bow",
+ "все боевые статы +10%, Strength, Crit Chance и Crit Damage": "all combat stats +10%, Strength, Crit Chance and Crit Damage",
+ "урон любой роли": "damage for any role",
+ "Strength за коллекцию Gold и Magic Find, урон за монеты в банке: действует и на магию": "Strength from Gold collection and Magic Find, damage from coins in the bank: works for magic too",
+ "много Health; Legendary даёт +25% к максимуму Health": "a lot of Health; Legendary gives +25% max Health",
+ "Defense себе и игрокам рядом, нет отбрасывания": "Defense for you and nearby players, no knockback",
+ "половина Defense переходит в Strength": "half of your Defense is added as Strength"
 }

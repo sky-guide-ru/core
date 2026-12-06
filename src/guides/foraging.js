@@ -136,7 +136,7 @@ export default {
     }
     if (axeItem) {
       const fix = [];
-      if (axeItem.reforge !== 'moonglade') fix.push('перековка Moonglade (Moonglade Jewel у Agatha за 50 купонов)');
+      if (axeItem.reforge !== 'moonglade') fix.push('Reforge Moonglade (Moonglade Jewel у Agatha за 50 купонов)');
       if (!(axeItem.upgrades || []).some(u => u.id === 'WOOD_SINGULARITY')) fix.push(tx`Wood Singularity (+25 Fortune, ~${short(ctx.price('WOOD_SINGULARITY'))})`);
       if (fix.length) next.push({ title: tx`Докрути топор ${ctx.name(axe.have)}`, priority: 52, why: tx`Не хватает: ${fix.join('; ')}. Плюс бустеры Foraging Fortune или Sweep (Sawyer, 50 тыс.).`, item: axe.have });
     }
@@ -173,7 +173,7 @@ export default {
       const gate = SKILL_GATES.find(([lv]) => lv > sLvl);
       next.push({
         title: tx`Foraging ${sLvl} → ${gate ? gate[0] : 50}`, priority: sLvl < 25 ? 66 : 42,
-        why: tx`${gate ? tx`На ${gate[0]} открывается: ${gate[1]}. ` : ''}${skill?.xpForNext ? tx`До следующего уровня ${short(skill.xpForNext - (skill.xpCurrent || 0))} опыта. ` : ''}Быстрее всего — рубить Fig и Mangrove с перком Efficient Forager, перековкой Moonglade и Ocelot.`,
+        why: tx`${gate ? tx`На ${gate[0]} открывается: ${gate[1]}. ` : ''}${skill?.xpForNext ? tx`До следующего уровня ${short(skill.xpForNext - (skill.xpCurrent || 0))} опыта. ` : ''}Быстрее всего — рубить Fig и Mangrove с перком Efficient Forager, Reforge Moonglade и Ocelot.`,
       });
     }
 

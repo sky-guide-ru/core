@@ -17,7 +17,7 @@ export const HOWTO = {
   combat: [
     step('Выбери роль', 'Ближний бой проще всего для старта. Лук и магия раскрываются позже, когда появляются Juju Shortbow или Spirit Sceptre.', ['ASPECT_OF_THE_END']),
     step('Возьми оружие своего этапа', 'Удар считается от Damage оружия, поэтому новый меч даёт больше, чем любые статы. Цепочки — в блоке «Оружие по ролям».', ['ASPECT_OF_THE_DRAGON']),
-    step('Добери Crit Chance до 100%', 'Без крита Crit Damage не работает. Crit Chance дают Reforge, Accessory Power, броня и питомец.'),
+    step('Добери Crit Chance до 100%', 'Без крита Crit Damage не работает. Crit Chance дают Reforge, Accessory Power, броня и питомец. Terminator делит Crit Chance на 4: под него нужно 400%.'),
     step('Держи Strength и Crit Damage примерно равными', 'Они перемножаются: удар растёт быстрее, когда оба стата близки. Перекос показан в блоке «Статы: что они дают».'),
     step('Не забывай про живучесть', 'Health и Defense дают EHP. Если босс убивает за пару ударов, урон уже не важен: сначала броня.'),
   ],
@@ -104,7 +104,7 @@ export const HOWTO = {
     step('Отправляйся на Galatea', 'Телепорт /warp galatea. Начни с заданий Hina в Moonglade Marsh: они открывают зоны и дают опыт Heart of the Forest.'),
     step('Руби деревья целиком', 'Fig и Mangrove: за полностью срубленное дерево падает Tree Gift с лутом и Whispers. Helix (Torrhus Canyon) даёт Desert Whispers.'),
     step('Перки Heart of the Forest', 'Открой меню Heart of the Forest: токены — на новые перки, Whispers — на уровни (Sweep, Foraging Fortune).'),
-    step('Улучшай топор и броню', 'Fig Hew и броня Canopy с Foraging 12, дальше Figstone (15) и Helix (20–25). На топор — перековка Moonglade и Wood Singularity.', ['FIG_AXE', 'CANOPY_CHESTPLATE', 'MOONGLADE_JEWEL']),
+    step('Улучшай топор и броню', 'Fig Hew и броня Canopy с Foraging 12, дальше Figstone (15) и Helix (20–25). На топор — Reforge Moonglade и Wood Singularity.', ['FIG_AXE', 'CANOPY_CHESTPLATE', 'MOONGLADE_JEWEL']),
     step('Sloth и купоны', 'Sloth у Miria (Torrhus Canyon), Frog и осколки Crow/Heron у Agatha — за купоны Starlyn Contests.', ['SLOTH;4']),
     step('Конкурсы Starlyn', 'Соревнования по рубке у Agatha: чем больше очков, тем больше купонов. Бонус к очкам — Sloth и Torrhus Belt.'),
   ],
@@ -124,14 +124,6 @@ export const HOWTO = {
     step('Забирай награды вех', 'Каждые 100 XP музея — веха (всего 40). Открой Museum Milestones и забери награды: +1% Bits Multiplier, +2% Bank Interest, а на вехе 3 — Museum Appraisal и Deluxe Bank Upgrade.'),
     step('Особые предметы', 'Special Items (трофеи событий и редкости) кладутся на отдельную страницу. XP не дают, только для коллекции и оценки музея.'),
     step('Включи Museum API', 'Чтобы сайт видел музей: SkyBlock Menu → Settings → API Settings → Museum API.'),
-  ],
-  accessories: [
-    step('Клади всё в Accessory Bag', 'Accessory Power считается только у аксессуаров в сумке: SkyBlock Menu → Your Bags → Accessory Bag. Из одной линейки (Talisman → Ring → Artifact) считается старший.'),
-    step('Выбери Power у Maxwell', 'Maxwell стоит в Hub, его меню открывается и из сумки: Accessory Bag Thaumaturgy. Без выбранной Power очки не дают статов.'),
-    step('Распредели Tuning Points', 'В том же меню — Stats Tuning: каждые 10 Accessory Power дают одно очко. Перекладывать очки можно бесплатно.'),
-    step('Добирай дешёвое', 'Сначала аксессуары у NPC и простые крафты по коллекциям, потом старшие ступени своих линеек. Блок «Что сделать дальше» считает цену за одно очко.'),
-    step('Recombobulator 3000 — после дешёвых', 'Поднимает редкость на ступень. Выгоднее всего на Legendary (+6 Accessory Power), хуже всего на Common (+2).', ['RECOMBOBULATOR_3000']),
-    step('Следи за слотами', 'Слоты сумки дают коллекция Redstone и Jacobus в Community Center. Когда слоты кончились, новые аксессуары класть некуда.'),
   ],
   reforges: [
     step('Сначала случайная', 'Blacksmith в Hub ставит случайную reforge за монеты. Для начала игры этого хватает: перековывай, пока не выпадет подходящая.'),

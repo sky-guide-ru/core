@@ -325,7 +325,7 @@ export function craftFlips(ctx, opts = {}) {
         row.perHourLow = Math.max(0, profitLow) * rate * 0.5;
       }
       const warns = [];
-      if (ah) warns.push('Цена на аукционе взята по реальным продажам за сутки. Проверь, что твой предмет такой же: звёзды, чары и перековка (reforge) здесь не учитываются.');
+      if (ah) warns.push('Цена на аукционе взята по реальным продажам за сутки. Проверь, что твой предмет такой же: звёзды, чары и Reforge здесь не учитываются.');
       if (suspicious) warns.push(tx`Маржа ${Math.round(pct)}% подозрительно высокая: скорее всего, цена устарела или рынок почти пустой. Проверь стакан перед покупкой.`);
       if (demandDay < 1) warns.push(tx`Спрос маленький: реально продать около ${demandDay < 0.1 ? 'одной штуки в 10+ дней' : tx`${Math.round(demandDay * 10) / 10} шт. в день`}.`);
       row.warning = warns.length ? warns.join(' ') : null;

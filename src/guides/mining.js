@@ -178,7 +178,7 @@ export default {
       columns: ['Что', 'Есть', 'Следующий шаг'],
       view: gearView(ctx, { DRILLS, GEM_DRILLS, drill, gem, armorRows }),
       rows: [
-        [cell('Бур', { item: drill.have || DRILLS[0] }), cell(drill.have ? ctx.name(drill.have) : 'нет', { tone: tone(drill.best >= 9, drill.best >= 5) }), drill.next ? tx`${ctx.name(drill.next)}: ${howText(ctx, drill.next)}` : 'Максимум. Дальше гемы в слоты, Perfect-гемы и реофордж Fleet/Auspicious'],
+        [cell('Бур', { item: drill.have || DRILLS[0] }), cell(drill.have ? ctx.name(drill.have) : 'нет', { tone: tone(drill.best >= 9, drill.best >= 5) }), drill.next ? tx`${ctx.name(drill.next)}: ${howText(ctx, drill.next)}` : 'Максимум. Дальше гемы в слоты, Perfect-гемы и Reforge Fleet/Auspicious'],
         [cell('Бур для гемов', { item: gem.have || GEM_DRILLS[0] }), gem.have ? ctx.name(gem.have) : 'нет', gem.next && !hasItem(ctx, 'DIVAN_DRILL') ? tx`${ctx.name(gem.next)}: ${howText(ctx, gem.next)}` : 'Не нужен, если есть Divan’s Drill'],
         ...armorRows.map(a => [cell(tx`Броня ${a.name}`, { item: (a.ids?.[1]) || tx`${a.base}_CHESTPLATE` }), cell(`${a.n}/4`, { tone: a.n === 4 ? 'good' : a.n ? 'warn' : 'muted' }), a.why]),
       ],

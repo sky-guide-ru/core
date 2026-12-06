@@ -90,7 +90,7 @@
  "Перки Heart of the Forest": "Heart of the Forest perks",
  "Открой меню Heart of the Forest: токены — на новые перки, Whispers — на уровни (Sweep, Foraging Fortune).": "Open the Heart of the Forest menu: tokens go to new perks, Whispers to levels (Sweep, Foraging Fortune).",
  "Улучшай топор и броню": "Upgrade your axe and armor",
- "Fig Hew и броня Canopy с Foraging 12, дальше Figstone (15) и Helix (20–25). На топор — перековка Moonglade и Wood Singularity.": "Fig Hew and Canopy armor at Foraging 12, then Figstone (15) and Helix (20–25). On the axe: the Moonglade reforge and a Wood Singularity.",
+ "Fig Hew и броня Canopy с Foraging 12, дальше Figstone (15) и Helix (20–25). На топор — Reforge Moonglade и Wood Singularity.": "Fig Hew and Canopy armor at Foraging 12, then Figstone (15) and Helix (20–25). On the axe: the Moonglade reforge and a Wood Singularity.",
  "Sloth и купоны": "Sloth and coupons",
  "Sloth у Miria (Torrhus Canyon), Frog и осколки Crow/Heron у Agatha — за купоны Starlyn Contests.": "Sloth from Miria (Torrhus Canyon), Frog and Crow/Heron shards from Agatha, for Starlyn Contest coupons.",
  "Конкурсы Starlyn": "Starlyn Contests",
@@ -313,5 +313,6 @@
  "Убивай Primal Fear": "Kill Primal Fear",
  "Бей любых мобов: Primal Fear появляется с шансом 10%. После него приходит воплощение со своим условием победы.": "Hit any mobs: Primal Fear spawns with a 10% chance. An incarnation with its own win condition follows it.",
  "Меняй Dark Candy": "Trade Dark Candy",
- "Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.": "Vargul the Unearthed in the Hub sells items for Dark Candy. Spending 600 candy gives the Great Spook Emblem."
+ "Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.": "Vargul the Unearthed in the Hub sells items for Dark Candy. Spending 600 candy gives the Great Spook Emblem.",
+ "Без крита Crit Damage не работает. Crit Chance дают Reforge, Accessory Power, броня и питомец. Terminator делит Crit Chance на 4: под него нужно 400%.": "Crit Damage does nothing without a crit. Crit Chance comes from Reforges, Accessory Power, armor and your pet. Terminator divides Crit Chance by 4, so it needs 400%."
 }

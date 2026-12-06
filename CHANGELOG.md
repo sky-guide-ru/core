@@ -2,10 +2,25 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.4
+## 0.5.7
 
 - RU: броня по ролям сверена с вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, страницы сетов Kuudra). Dungeons: «Классы» — переключатель класса с оружием и бронёй по вики (`CLASS_GEAR` с `armor`, `classesView` отдаёт `switch`); Healer носит Necron, а не Storm (`WITHER_SETS`, `WITHER_FAMILIES`). Kuudra: у каждого сета статы по тирам и тир, с которого он обгоняет сет Wither (`kuudraOvertakes`, `vsFacts`; для Crimson — расчёт удара по статам игрока), в «Звёзды и prestige» — сколько звёзд и Essence осталось до prestige и требования на ношение следующего тира; «свой» сет — тот, что уже есть. Справочник: броня с бонусом к стрелам (Terror, Maxor) получает роль `archer`. План: броня Kuudra подбирается под стиль (`kuudraFamilyFor`), а не всегда Crimson; лучнику из Wither советуется Necron, а не Maxor. `setOwned` в `catalog-kit.js`: сет по любой части и тиру Kuudra.
 - EN: armor by role checked against the wiki. Dungeons: the Classes block is a class switch with weapons and armor; Kuudra: per-tier set stats, the tier where a set overtakes its Wither counterpart, stars and Essence left until prestige; the catalog labels arrow-bonus armor as archer; the plan picks Kuudra armor for the player's style.
+## 0.5.6
+
+- RU: единые названия в текстах — Reforge вместо «реформа», «реофордж», «перековка» и Gemstones вместо «самоцветы» (план улучшений вещи, гайды Fishing, Trophy Fish, Foraging, Diana, Mining, «Заработок», подсказка Reforge). Ключи переводов в `i18n/en` переименованы вместе с текстами, английские тексты не менялись.
+- EN: no visible change (Russian wording only: "Reforge" and "Gemstones" are now used as in-game).
+
+## 0.5.5
+
+- RU: гайд Accessories убран, его уникальные блоки переехали в раздел «Аксессуары»: `accessories/mechanics.js` `accessoryMechanics(member, analysis, deps)` отдаёт вкладки Powers, Tuning Points, слоты Accessory Bag и правила Accessory Power (гостю — без личных цифр) и подсказки по своей Power и свободным Tuning Points. Повторы раздела («Что сделать дальше», линейки, путь по этапам, откуда берутся, цена 1 Accessory Power) удалены. Новость и перевод; старая новость ведёт в раздел.
+- EN: the Accessories guide is removed; its unique blocks (Powers, Tuning Points, Accessory Bag slots, Accessory Power rules) now come from `accessoryMechanics` for the Accessories section.
+
+## 0.5.4
+
+- RU: гайд Combat пересобран (`guides/combat-guide.js`): блок «Твой бой сейчас» считает удар лучшим оружием игрока (меч или лук одной формулой, `mainWeapon`), Crit Chance под Terminator (400%), Attack Speed 82% для меча и 100% для шортбоу; переключатель ролей с оружием, бронёй вне Dungeons и питомцами (`PET_LADDERS.combat`); Equipment; зоны прокачки с опытом мобов из справочника; пороги уровня Combat. Убраны каталоги «всё по этапам» и отдельные плитки статов.
+- EN: the Combat guide is rebuilt: "Your fight now" computes the hit with the player's best weapon (sword or bow), Crit Chance target for Terminator (400%), Attack Speed caps; a role switch with weapons, non-dungeon armor and pets; Equipment; leveling zones with mob XP from the catalog; Combat level gates.
+
 ## 0.5.3
 
 - RU: гайд Trophy Fish: блок «Удочка: что улучшить» (`rodUpgrades`, `rodView`): Hot Bait, Charm V, Trophy Line, reforge Pitchin', звёзды, следующая удочка, коротко грузило и крючок; у каждого цена, требование и сколько часов до Master оно снимает. Trophy Line и звёзды удочки читаются с самой удочки и входят в Trophy Chance. Vanille в личном плане считается на Starter Lava Rod без Charm. Hot Bait даёт ещё +15 Fishing Speed.

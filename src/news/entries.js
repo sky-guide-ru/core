@@ -14,12 +14,27 @@
 
 export const NEWS = [
   {
-    id: '2026-12-06-armor', date: '2026-12-06', kind: 'better', title: 'Броня по классам и ролям',
+    id: '2026-12-07-armor', date: '2026-12-07', kind: 'better', title: 'Броня по классам и ролям',
     items: [
       '[Классы](guides/dungeons#classes) в гайде Dungeons: оружие и броня каждого класса, класс выбирается переключателем.',
       '[Броня Kuudra](guides/kuudra#armor): статы сетов по тирам и тир, с которого сет обгоняет броню Wither.',
       '[Звёзды и prestige](guides/kuudra#stars): сколько звёзд и Crimson Essence осталось до следующего тира.',
       'Лучнику план советует Terror Armor, ближнему бою — Crimson Armor, с учётом уже купленных частей.',
+    ],
+  },
+  {
+    id: '2026-12-07-accmech', date: '2026-12-07', kind: 'better', title: 'Powers и Tuning в «Аксессуарах»',
+    items: [
+      '[Аксессуары](accessories#maxwell): под планом — выбор Power под свой стиль, Tuning Points и слоты Accessory Bag.',
+      'Отдельного гайда Accessories больше нет: всё собрано в одном разделе.',
+    ],
+  },
+  {
+    id: '2026-12-06-combat', date: '2026-12-06', kind: 'better', title: 'Combat: расчёт по своему оружию',
+    items: [
+      '[Combat](guides/combat#combat-formula) считает удар лучшим оружием профиля: мечом или луком, с нужным ему Crit Chance.',
+      '[Роль и снаряжение](guides/combat#combat-role): оружие, броня вне Dungeons и питомцы для каждой из четырёх ролей.',
+      'Блок «Где качать Combat» показывает зоны по порогам уровня и опыт за каждого моба.',
     ],
   },
   {
@@ -198,7 +213,7 @@ export const NEWS = [
     id: '2026-12-04-accessories', date: '2026-12-04', kind: 'new',
     title: 'Гайды Accessories и Reforges',
     items: [
-      '[Accessories](guides/accessories#next): шаги по своей сумке от самого дешёвого за 1 Accessory Power, линейки и слоты.',
+      '[Аксессуары](accessories#acc-planner): шаги по своей сумке от самого дешёвого за 1 Accessory Power, линейки и слоты.',
       'Powers у Maxwell со статами при своём Accessory Power, Tuning Points и цена одного очка разными способами.',
       '[Reforges](guides/reforges#list): все reforges по виду вещи со статами, камнем и ценой применения.',
       'Magical Power на сайте называется Accessory Power, как в игре с июля 2026.',
@@ -1304,7 +1319,7 @@ export const NEWS = [
     items: [
       'Magic 8 Ball, Atmospheric Filter и Crystal описаны по вики, текущий бонус виден крупно.',
       'Enrichment в плане — это Accessory Enrichment: на AH или за 5 000 Bits у Elizabeth.',
-      'Реформа для аксессуаров больше не советуется: в игре её заменили Accessory Powers.',
+      'Reforge для аксессуаров больше не советуется: в игре его заменили Accessory Powers.',
     ],
   },
   {
