@@ -2,10 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.2
+## 0.5.3
 
 - RU: единые названия в текстах — Reforge вместо «реформа», «реофордж», «перековка» и Gemstones вместо «самоцветы» (план улучшений вещи, гайды Fishing, Trophy Fish, Foraging, Diana, Mining, «Заработок», подсказка Reforge). Ключи переводов в `i18n/en` переименованы вместе с текстами, английские тексты не менялись.
 - EN: no visible change (Russian wording only: "Reforge" and "Gemstones" are now used as in-game).
+
+## 0.5.2
+
+- RU: «Новости Hypixel» (`src/hypixel-news/`): сбор постов о SkyBlock со страниц Changelog официальной вики (`collectPosts`, `parsePost`), черновик пересказа на русском и английском одним запросом к Claude (`writeDraft`), сверка каждого числа пересказа с оригиналом (`checkDraft`), правка текстом (`bodyToText`/`textToBody`) и вид для сайта (`publicPosts`). Хранение, расписание и публикация владельцем — в api.
+- EN: "Hypixel news": collects SkyBlock posts from the official wiki's Changelog pages, drafts a short RU and EN summary with Claude, checks every number against the original; the owner publishes drafts from the site.
 
 ## 0.5.1
 
