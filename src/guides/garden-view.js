@@ -7,6 +7,10 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, noMarket } from './catalog-kit.js';
 import { ladderPos, howText } from './gathering-util.js';
+import { growthCycleHours } from '../greenhouse/profit.js';
+import { CONDITION } from '../greenhouse/data.js';
+
+export { growthCycleHours };
 import { CROPS, CROP_UPG_GARDEN, VACUUMS, unlockItems, notable, prettyNpc, nm } from './farming-view.js';
 
 const n = v => Number(v || 0);
@@ -264,10 +268,6 @@ export function mutationGrid(cat, name, surface) {
   };
 }
 
-// Цикл роста Greenhouse (вики, Growth Cycles): 4 часа, быстрее от Growth Speed (5% за уровень, 9-й даёт 50%) и Unique Crops (2,5% за вид, до 10)
-export function growthCycleHours({ speed = 0, unique = 0 } = {}) {
-  return 4 / (1 + (speed >= 9 ? 0.5 : 0.05 * Math.max(0, speed)) + 0.025 * Math.min(10, Math.max(0, unique)));
-}
 function growTime(stages, cycle) {
   const h = stages * cycle;
   return h >= 48 ? tx`~${Math.round(h / 24 * 10) / 10} дн.` : tx`~${Math.round(h)} ч`;
@@ -308,13 +308,6 @@ export function mutationsView(ctx, st) {
   };
 }
 
-// Особые условия мутаций без соседей (справочник хранит их по-английски)
-const CONDITION = {
-  '0 adjacent crops': 'рядом нет ни одного растения',
-  'Explode a Turtlellini with a Blastberry.': 'взорвать Turtlellini с помощью Blastberry',
-  'All positive crop effects': 'на клетке все полезные эффекты культур сразу',
-  'Grow the Jerryseed': 'вырастить Jerryseed',
-};
 // Эффект чипа от первого уровня Rare до двадцатого уровня Legendary (вики, Garden Chips)
 const CHIP_EFFECT = {
   CROPSHOT: 'Farming Fortune: от +3 до +100.',

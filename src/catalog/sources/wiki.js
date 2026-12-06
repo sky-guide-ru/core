@@ -354,6 +354,20 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const s = { kind: 'mutation', output, count: 1, where: 'garden', inputs, surface: surface ? surface[1].trim() : null,
       ...(size && +size[1] > 1 ? { size: +size[1] } : {}), ...(nums.length >= 3 && nums[2] != null ? { stages: nums[2] } : {}),
       ...(nums.length >= 3 && nums[1] != null ? { spreads: nums[1] } : {}), ...(chance ? { chance: +chance[1] } : {}) };
+    // эффекты на соседей и урожай при сборе (культуры и опыт Farming) — для расчёта прибыли Greenhouse
+    const eff = /Effects:'''\s*([^\n]*)/.exec(row);
+    const effects = eff ? [...eff[1].matchAll(/\{\{(Green|Red)\|([^}]+)\}\}/g)].map(x => ({ name: x[2].trim(), good: x[1] === 'Green' })) : [];
+    if (effects.length) s.effects = effects;
+    const dl = row.lastIndexOf('{{Item List|');
+    const drops = [];
+    if (dl > row.indexOf('Size:')) for (const d of row.slice(dl).matchAll(/\{\{Item\|([^|}]+)\|amount=(\d+)\}\}/g)) {
+      const dn = d[1].trim();
+      const id = item(dn === 'Melon' ? 'Melon Slice' : dn, true);
+      if (id) drops.push({ id, count: +d[2] });
+    }
+    if (drops.length) s.drops = drops;
+    const xp = /\{\{Skill XP\|(\d+) Farming/.exec(row.slice(Math.max(0, dl)));
+    if (xp) s.xp = +xp[1];
     // особые условия (взорвать Turtlellini, все положительные эффекты) — текстом
     if (!inputs.length) s.condition = clean(text.replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, '$1').replace(/\{\{[^|}]+\|([^}]+)\}\}/g, '$1'));
     add(s);
