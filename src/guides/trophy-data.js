@@ -40,7 +40,7 @@ export const TROPHY_INFO = {
   lava_horse: { base: 0.04, spot: 'любая лава Crimson Isle', cond: 'Без условий.', group: 'any' },
   mana_ray: { base: 0.012, spot: 'любая лава, много маны', cond: 'Нужно минимум 1200 маны. Шанс = мана ÷ 1000 % (1200 маны → 1,2%, 2400 → 2,4%): надень сет на Intelligence.', group: 'any', mana: true, hard: 'шанс зависит от маны: при 1200 мане всего 1,2%' },
   volcanic_stonefish: { base: 0.03, spot: 'лава Blazing Volcano', cond: 'Поплавок в зоне Blazing Volcano.', group: 'volcano' },
-  vanille: { base: 0.08, spot: 'любая лава, Starter Lava Rod', cond: 'Только Starter Lava Rod без зачарований. Детали удочки, реформа, самоцветы и Wet Book можно.', group: 'vanille', hard: 'с Starter Lava Rod всего +5 Trophy Chance от удочки' },
+  vanille: { base: 0.08, spot: 'любая лава, Starter Lava Rod', cond: 'Только Starter Lava Rod без зачарований. Детали удочки, Reforge, Gemstones и Wet Book можно.', group: 'vanille', hard: 'с Starter Lava Rod всего +5 Trophy Chance от удочки' },
   obfuscated_fish_3: { base: 0.10, spot: 'любая лава, наживка Obfuscated 2', cond: 'Наживка — пойманная Obfuscated 2. Цепочка: Corrupted Bait → Obfuscated 1 → Obfuscated 2 → Obfuscated 3.', group: 'obf', bait: 'OBFUSCATED_FISH_2_BRONZE', hard: 'каждая попытка съедает одну Obfuscated 2, а та сама ловится только на Obfuscated 1' },
   skeleton_fish: { base: 0.02, spot: 'Burning Desert (или Dragontail)', cond: 'Поплавок в зоне Burning Desert. Dragontail тоже считается.', group: 'desert', hard: 'базовый шанс 2%' },
   moldfin: { base: 0.02, spot: 'Mystic Marsh (или Scarleton)', cond: 'Поплавок в зоне Mystic Marsh. Scarleton тоже считается; на западном краю Marsh клюёт ещё и Volcanic Stonefish.', group: 'marsh', hard: 'базовый шанс 2%' },

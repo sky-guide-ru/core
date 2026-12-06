@@ -65,7 +65,7 @@ export const AGATHA_SHOP = [
   ['FROG;0', '20× Agatha\'s Coupon', 'питомец Frog'],
   ['ATTRIBUTE_SHARD_FIG_SHARPENING;1', '15× Agatha\'s Coupon', 'Crow Shard: Sweep по Fig'],
   ['ATTRIBUTE_SHARD_MANGROVE_SHARPENING;1', '15× Agatha\'s Coupon', 'Heron Shard: Sweep по Mangrove'],
-  ['MOONGLADE_JEWEL', '50× Agatha\'s Coupon', 'перековка Moonglade на топор'],
+  ['MOONGLADE_JEWEL', '50× Agatha\'s Coupon', 'Reforge Moonglade на топор'],
   ['MOONGLADE_TALISMAN', '30× Agatha\'s Coupon', 'аксессуар, дальше Ring и Artifact по 30'],
   ['SMALL_FROG_TREAT', '30–60× Agatha\'s Coupon', 'Frog Treat: повышение редкости Frog (Small 30, Medium 40, Large 50, Giant 60)'],
   ['FIGHTING_BOOSTER', '100× Agatha\'s Coupon', 'боевой бустер'],

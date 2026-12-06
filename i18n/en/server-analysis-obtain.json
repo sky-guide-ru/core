@@ -65,7 +65,7 @@
  "Открой аукцион: команда /ah (нужен Booster Cookie) или Auction Master в Hub.": "Open the auction house: the /ah command (needs a Booster Cookie) or the Auction Master in the Hub.",
  "Найди «{0}» и выбери лот с пометкой BIN (Buy It Now) — самый дешёвый сейчас {1}{2}.": "Search for «{0}» and pick a lot marked BIN (Buy It Now): the cheapest now is {1}{2}.",
  ", всего лотов: {0}": ", lots in total: {0}",
- "Проверь в описании лота зачарования, реформу и звёзды: дешёвый лот часто «голый».": "Check the lot's enchants, reforge and stars in its description: a cheap lot is often \"bare\".",
+ "Проверь в описании лота зачарования, Reforge и звёзды: дешёвый лот часто «голый».": "Check the lot's enchants, reforge and stars in its description: a cheap lot is often \"bare\".",
  "Купить у NPC {0}": "Buy from the NPC {0}",
  "Открой его магазин (ПКМ) и купи «{0}»{1} за {2}.": "Open their shop (right-click) and buy «{0}»{1} for {2}.",
  " ({0} шт. за раз)": " ({0} at a time)",
