@@ -14,6 +14,10 @@ import { BITS_SHOP, COOKIE_BITS } from '../../analysis/wealth-data.js';
 import { actionTime, DROPS as MINION_DROPS, minionSlots, typeName, COMMUNITY_SLOTS_MAX } from '../../minions/index.js';
 import { SOURCES as SHARD_SOURCES } from '../../guides/hunting-data.js';
 import { tx } from '../../../i18n/msg.js';
+import { greenhouseData } from '../../greenhouse/data.js';
+import { profitRows } from '../../greenhouse/profit.js';
+import { greenhousePersonal, START_CELLS } from '../../greenhouse/view.js';
+import { getGreenhouseState } from '../../greenhouse/state.js';
 
 const M = 1_000_000;
 const DAYS = 24;
@@ -813,6 +817,32 @@ function shardRows(ctx, ids) {
 }
 const shardLine = (ctx, rows, n = 6) => rows.slice(0, n).map(r => tx`${nameOf(ctx, r.id)} ${fmtC(r.s.net)} (≈${fmtN(r.s.perDay)} в день)`).join(', ');
 
+/**
+ * Доход Greenhouse по расчёту раздела «Greenhouse»: самая выгодная мутация из изученных (без отметок — из тех, что растут
+ * от обычных культур) на открытых клетках игрока. Мест под мутацию — доля от лучшей посадки на 100 клеток.
+ */
+function greenhouseIncome(ctx, m, o) {
+  const data = greenhouseData(ctx.catalog);
+  if (!data) return null;
+  const st = getGreenhouseState(m?.uuid);
+  const me = greenhousePersonal(m, data);
+  const known = new Set([...(st.known || []), ...Object.keys(me.inSacks)]);
+  const marked = known.size > 0;
+  const ff = Number(o.farmingFortune ?? me.ff ?? roughFarmingFortune(m));
+  const price = id => sellable(ctx, id)?.net || Number(ctx.npc?.get?.(id)) || 0;
+  const rows = profitRows(data, { price, cost: id => buyPrice(ctx, id)?.price || price(id), ff, speed: me.speed, yieldLvl: me.yieldLvl })
+    .filter(r => r.profit > 0 && r.spots && (marked ? known.has(r.id) : data.byId[r.id].tier === 1));
+  if (!rows.length) return null;
+  const open = st.open ? st.open.length : START_CELLS;
+  const per = r => r.profit / r.hours * Math.max(1, Math.round(r.spots * open / 100));
+  const top = rows.sort((a, b) => per(b) - per(a))[0];
+  const spots = Math.max(1, Math.round(top.spots * open / 100));
+  return {
+    coinsPerHour: per(top), sourceText: 'расчёт раздела «Greenhouse» по живым ценам',
+    detail: tx`Выгоднее всего ${marked ? 'из изученных мутаций' : 'из мутаций от обычных культур'} — ${top.name}: около ${spots} мест на ${open} открытых клетках, от пустой клетки до сбора ${fmtN(top.hours)} ч. С одного сбора: культуры ${fmtC(top.crops)}, сама мутация ${fmtC(top.self)}, Ethereal Vine в среднем ${fmtC(top.vine)}, износ соседей ${fmtC(top.wear)}. На всех 100 клетках — ${top.spots} мест и ${fmtC(top.profit / top.hours * top.spots)} в час. Расстановку и свои клетки отмечай в разделе «Greenhouse».`,
+  };
+}
+
 const MUTATIONS = ['ALL_IN_ALOE', 'ASHWREATH', 'BLASTBERRY', 'CHEESEBITE', 'CHLORONITE', 'CHOCOBERRY', 'CINDERSHADE', 'COALROOT', 'CREAMBLOOM', 'DEVOURER', 'DO_NOT_EAT_SHROOM', 'DUSKBLOOM', 'DUSTGRAIN', 'FLESHTRAP', 'GLASSCORN', 'GLOOMGOURD', 'GODSEED', 'JERRYFLOWER', 'LONELILY', 'MAGIC_JELLYBEAN', 'NOCTILUME', 'PHANTOMLEAF', 'PUFFERCLOUD', 'SCOURROOT', 'SHADEVINE', 'SHELLFRUIT', 'SNOOZLING', 'SOGGYBUD', 'STARTLEVINE', 'STOPLIGHT_PETAL', 'THORNSHADE', 'THUNDERLING', 'TIMESTALK', 'TURTLELLINI', 'VEILSHROOM', 'WITHERBLOOM', 'ZOMBUD'];
 const CHIPS = ['RAREFINDER_GARDEN_CHIP', 'OVERDRIVE_GARDEN_CHIP', 'MECHAMIND_GARDEN_CHIP', 'CROPSHOT_GARDEN_CHIP', 'SOWLEDGE_GARDEN_CHIP', 'SYNTHESIS_GARDEN_CHIP', 'HYPERCHARGE_GARDEN_CHIP', 'QUICKDRAW_GARDEN_CHIP', 'EVERGREEN_GARDEN_CHIP', 'VERMIN_VAPORIZER_GARDEN_CHIP'];
 const LOGS = ['OAK', 'SPRUCE', 'BIRCH', 'DARK_OAK', 'ACACIA', 'JUNGLE'];
@@ -882,9 +912,11 @@ MISC_METHODS.push(
     id: 'greenhouse', title: 'Greenhouse: мутации и Garden Chips', tag: 'Farming', mode: 'active',
     desc: 'В Greenhouse Garden растут мутации культур (Glasscorn, Devourer, Timestalk и др.). Часть продаётся на Bazaar, часть нужна для Garden Chips и брони. Здесь — что из этого сейчас дороже всего.',
     req: m => { const l = gardenLevel(Number(m?.garden?.experience || 0)); return [{ text: 'Garden 7+ (Greenhouse)', ok: l >= 7, have: tx`у тебя ${l}`, soft: !m?.garden?.experience }]; },
-    compute: ctx => {
+    compute: (ctx, m, o = {}) => {
       const mut = priceLine(ctx, MUTATIONS, 6);
       const chips = priceLine(ctx, CHIPS, 4);
+      const calc = greenhouseIncome(ctx, m, o);
+      if (calc) return calc;
       if (!mut && !chips) return null;
       return { coinsPerHour: null, sourceText: 'цены по живым данным', detail: tx`${mut ? tx`Дорогие мутации: ${mut}. ` : ''}${chips ? tx`Garden Chips: ${chips}. ` : ''}Условия роста каждой мутации смотри в игре через Plant Diagnostics Tool.`.trim() };
     },

@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.0
+
+- RU: новый раздел «Greenhouse» (`src/greenhouse/`): данные мутаций из справочника (соседи в клетках и в растениях, размер места, стадии, шанс, урожай, ступень), проверка сетки 10×10 (`checkGrid`), подбор посадки под открытые клетки и до 4 целей (`planGrid`, `greenhousePlan`), готовые лучшие посадки (`catalog/data/mutation-best.json`), прибыль с износом соседей (`profitRows`), отметки игрока (`state.js`). Способ `greenhouse` в «Заработке» получил монеты в час; `setMoneyCatalog` даёт рынку справочник. Плитка мутации в гайде Garden: растения и клетки, место 2×2/3×3, стадии и время роста. `wiki.js` читает у мутаций размер, стадии, шанс, запас до увядания, эффекты, урожай.
+- EN: new Greenhouse section: mutation data, 10×10 grid check, auto-layout for unlocked cells, best found layouts, profit with neighbour wear, player marks. The Greenhouse money method now has coins per hour.
+
 ## 0.4.34
 
 - RU: новость и переводы для новогодней темы сайта (снег с 1 декабря по 14 января, переключатель «Снег»).

@@ -98,5 +98,11 @@
  "Лишние чипы того же вида поднимают редкость: Epic за 5 чипов, Legendary за 21. С редкостью растёт предел уровня, максимум 20.": "Extra chips of the same kind raise the rarity: Epic for 5 chips, Legendary for 21. The level limit grows with rarity, up to 20.",
  "Уровень поднимают за Sowdust: второй стоит 100 000, двадцатый 2 650 000. Один чип до 20 уровня — 25 млн Sowdust, все десять — 250 млн.": "Levels are bought with Sowdust: the second costs 100,000, the twentieth 2,650,000. One chip to level 20 is 25M Sowdust, all ten are 250M.",
  "уровней чипов": "chip levels",
- "дроп: {0}{1}": "drop: {0}{1}"
+ "дроп: {0}{1}": "drop: {0}{1}",
+ "~{0} дн.": "~{0} d",
+ "{0}× {1} ({2} кл.)": "{0}× {1} ({2} cells)",
+ "{0}, место {1}×{2}": "{0}, {1}×{2} spot",
+ "Рост": "Growth",
+ "{0} стадий, {1}": "{0} stages, {1}",
+ "готова сразу": "ready at once"
 }
