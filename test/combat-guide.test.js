@@ -55,3 +55,25 @@ test('гайд Combat: без оружия, гостю и без справоч�
   assert.equal(bare.status, 'progress');
   assert.equal(sec(bare, 'Оружие по ролям'), undefined);
 });
+
+test('гайд Combat: броня лучника отдельно от ближнего боя, надетый Hot Terror отмечен в роли «Лучник»', () => {
+  const piece = slot => ({ id: `HOT_TERROR_${slot}`, uuid: `t-${slot}`, name: `Hot Terror ${slot}`, lore: ['§6§lLEGENDARY'], enchants: {} });
+  const m = member();
+  m.inv.armor = ['BOOTS', 'LEGGINGS', 'CHESTPLATE', 'HELMET'].map(piece);
+  const chains = sec(buildGuide('combat', m, {}, { catalog: CAT }), 'Броня по ролям').view.items;
+  const by = k => chains.find(x => x.key === k);
+  assert.deepEqual(chains.map(x => x.key), ['start', 'melee', 'archer', 'mage', 'tank']);
+  // Terror — только у лучника, Crimson — только у ближнего боя
+  assert.ok(by('archer').path.some(p => p.id === 'TERROR_CHESTPLATE') && !by('archer').path.some(p => p.id === 'CRIMSON_CHESTPLATE'));
+  assert.ok(by('melee').path.some(p => p.id === 'CRIMSON_CHESTPLATE') && !by('melee').path.some(p => p.id === 'TERROR_CHESTPLATE'));
+  const terror = by('archer').path.at(-1);
+  assert.equal(terror.name, 'Hot Terror Armor');
+  assert.equal(terror.tag, 'надето 4/4');
+  assert.equal(terror.own, true);
+  assert.equal(by('archer').chip.tone, 'good');
+  assert.equal(by('melee').chip, undefined);
+  assert.equal(by('melee').path.at(-1).own, undefined);
+  // гость: без отметок
+  const guest = sec(buildGuide('combat', { guest: true }, {}, { catalog: CAT }), 'Броня по ролям').view.items;
+  assert.ok(guest.every(x => !x.chip && x.path.every(p => !p.own)));
+});

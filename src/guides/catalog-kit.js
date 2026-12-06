@@ -225,16 +225,46 @@ export function dropUsesBy(cat, ids) {
   return out;
 }
 
+const ARMOR_SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+const TIER_PREFIX = [['', ''], ['HOT_', 'Hot'], ['BURNING_', 'Burning'], ['FIERY_', 'Fiery'], ['INFERNAL_', 'Infernal']];
+/**
+ * Сет брони у игрока по одной его части (CRIMSON_CHESTPLATE → все четыре слота и все тиры Kuudra: Hot, Burning, Fiery, Infernal).
+ * → { pieces: сколько слотов есть, worn: сколько надето сейчас, total: сколько частей в сете, tier: старший тир Kuudra среди своих частей } или null, если id — не часть сета
+ */
+export function setOwned(ctx, id) {
+  const m = /^(.+)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/.exec(String(id || ''));
+  if (!m || !ctx?.has) return null;
+  const wornIds = new Set((ctx.m?.inv?.armor || []).map(i => i?.id).filter(Boolean));
+  const cat = ctx.catalog;
+  // одиночная вещь (Warden Helmet) — один слот; сет, которого в справочнике нет вовсе, считаем по всем четырём
+  const known = ARMOR_SLOTS.filter(slot => cat && card(cat, `${m[1]}_${slot}`));
+  const slots = known.length ? known : ARMOR_SLOTS;
+  let pieces = 0, worn = 0, top = 0;
+  for (const slot of slots) {
+    const ids = TIER_PREFIX.map(([p]) => `${p}${m[1]}_${slot}`);
+    const have = ids.map(x => ctx.has(x));
+    if (have.some(Boolean)) { pieces++; top = Math.max(top, have.lastIndexOf(true)); }
+    if (ids.some(x => wornIds.has(x))) worn++;
+  }
+  return { pieces, worn, total: slots.length, tier: TIER_PREFIX[top][1] };
+}
+
 export const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
 /**
- * Цепочки вещей карточками: tips[{ name, path: [[id, имя]], ord?, hint?, chip? }]. Подпись ступени — этап из справочника
- * (или «старт / дальше / лучшее» при ord), ✓ — вещь есть у игрока. Нажатие на ступень открывает вещь в вики.
+ * Цепочки вещей карточками: tips[{ name, path: [[id, имя, подпись?]], ord?, hint?, chip?, state? }]. Подпись ступени — своя, иначе этап из справочника
+ * (или «старт / дальше / лучшее» при ord). ✓ — вещь есть у игрока; у сета брони считается любая часть и любой тир Kuudra, надетый сет подписан «надето N/4». Нажатие на ступень открывает вещь в вики.
  */
 export function chainsView(ctx, tips, note) {
   const cat = ctx?.catalog;
+  const guest = !!ctx?.m?.guest;
   const items = tips.map((t, i) => ({
-    key: `g${i}`, name: t.name, hint: t.hint, ...(t.chip ? { chip: t.chip } : {}), ...(t.text ? { text: t.text } : {}),
-    path: t.path.map(([id, name], n) => ({ id, name, tag: (!t.ord && STAGE_RU[stageOf(cat, id)]) || (n === 0 ? tx`старт` : n === t.path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!ctx?.m?.guest && ctx?.has?.(id)) || undefined })),
+    key: t.key || `g${i}`, name: t.name, hint: t.hint, ...(t.chip ? { chip: t.chip } : {}), ...(t.state ? { state: t.state } : {}), ...(t.text ? { text: t.text } : {}),
+    path: t.path.map(([id, name, tag], n) => {
+      const set = guest ? null : setOwned(ctx, id);
+      return { id, name: set?.tier ? `${set.tier} ${name}` : name,
+        tag: set?.worn ? (set.total > 1 ? tx`надето ${set.worn}/${set.total}` : tx`надето`) : tag || (!t.ord && STAGE_RU[stageOf(cat, id)]) || (n === 0 ? tx`старт` : n === t.path.length - 1 ? tx`лучшее` : tx`дальше`),
+        own: (!guest && (set ? set.pieces > 0 : ctx?.has?.(id))) || undefined };
+    }),
   }));
   return { type: 'tiles', size: 'sm', items, note };
 }

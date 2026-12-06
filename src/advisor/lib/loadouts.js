@@ -11,7 +11,8 @@ export const SLOT_RU = { HELMET: 'шлем', CHESTPLATE: 'нагрудник', L
 // Семейства брони Wither (id части = <PREFIX>_<SLOT>)
 export const WITHER_FAMILIES = {
   POWER_WITHER: { short: 'Necron', name: "Necron's Armor", stats: 'сила и крит. урон', for: ['berserk', 'archer'] },
-  SPEED_WITHER: { short: 'Maxor', name: "Maxor's Armor", stats: 'скорость и крит. урон, +5% к урону стрел', for: ['archer', 'berserk'] },
+  // Maxor не «лучший сет лучника»: вики (Tutorial:Archer Guide) советует 3/4 Necron и Maxor's Boots ради Speed, поэтому первым в for стоит не archer
+  SPEED_WITHER: { short: 'Maxor', name: "Maxor's Armor", stats: 'скорость и крит. урон, +5% к урону стрел за часть', for: ['berserk', 'archer'] },
   WISE_WITHER: { short: 'Storm', name: "Storm's Armor", stats: 'интеллект (урон способностей)', for: ['mage', 'healer'] },
   TANK_WITHER: { short: 'Goldor', name: "Goldor's Armor", stats: 'защита и здоровье', for: ['tank'] },
   WITHER: { short: 'Wither', name: 'Wither Armor', stats: 'только здоровье и защита', for: [] },

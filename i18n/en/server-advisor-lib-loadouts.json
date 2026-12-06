@@ -10,5 +10,6 @@
  "только здоровье и защита": "health and defense only",
  "надетая броня": "equipped armor",
  "слот гардероба {0} «{1}»": "wardrobe slot {0} \"{1}\"",
- "слот гардероба {0}": "wardrobe slot {0}"
+ "слот гардероба {0}": "wardrobe slot {0}",
+ "скорость и крит. урон, +5% к урону стрел за часть": "Speed and Crit Damage, +5% arrow damage per piece"
 }

@@ -28,7 +28,7 @@
     {
      "set": "SUPERIOR_DRAGON",
      "name": "Superior Dragon Armor",
-     "note": "лучший сет драконов, его хватает до F5–F6",
+     "note": "сет драконов на все статы сразу, его хватает до F5–F6; лучнику выгоднее сразу копить на Shadow Assassin Armor",
      "req": {
       "skill": "combat",
       "level": 16
@@ -205,7 +205,7 @@
       "SPEED_WITHER"
      ],
      "name": "Necron's Armor (или другой сет Wither)",
-     "note": "броня F7: Necron для урона, Storm для мага, Goldor для танка",
+     "note": "броня F7: Necron для ближнего боя и лучника (лучнику — с Maxor's Boots), Storm для мага, Goldor для танка",
      "req": {
       "floor": 7
      }

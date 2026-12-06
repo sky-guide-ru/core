@@ -5,7 +5,7 @@ import { tx } from '../../i18n/msg.js';
 import { num } from './combat/util.js';
 import { combatBonus, meleeHitsPerSecond, expectedHit } from '../calc/damage.js';
 import { hitGain, powerBase } from '../calc/power.js';
-import { card, chainsView, stagesView, STAGES } from './catalog-kit.js';
+import { card, chainsView, setOwned, stagesView, STAGES } from './catalog-kit.js';
 
 const pct = (v, d = 1) => `${String(+(v * 100).toFixed(d)).replace('.', ',')}%`;
 const one = v => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -35,17 +35,30 @@ const WEAPON_PATH = [
   { name: 'Магия', path: [['CRYPT_DREADLORD_SWORD', 'Dreadlord Sword'], ['FROZEN_SCYTHE', 'Frozen Scythe'], ['BAT_WAND', 'Spirit Sceptre'], ['MIDAS_STAFF', 'Midas Staff'], ['HYPERION', 'Hyperion']],
     hint: "Spirit Sceptre падает в Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
 ];
-// Путь брони: общий старт, дальше — по роли. Подписи «старт / дальше / лучшее»: этап у сетов Kuudra растёт с их тиром
+// Путь брони по ролям (вики: Tutorial:Berserk / Archer / Mage / Tank Guide, страницы сетов Kuudra). Лучник и ближний бой — разные пути:
+// Dominus у Crimson копится от ударов мечом, Hydra Strike у Terror — от попаданий стрелами. Подпись ступени — где сет носят
 const ARMOR_PATH = [
-  { name: 'Старт для всех', ord: true, path: [['HARDENED_DIAMOND_CHESTPLATE', 'Hardened Diamond Armor'], ['STRONG_DRAGON_CHESTPLATE', 'Strong Dragon Armor'], ['SUPERIOR_DRAGON_CHESTPLATE', 'Superior Dragon Armor']],
-    hint: 'Вместо Strong подойдёт Unstable или Young Dragon Armor: что дешевле на аукционе.' },
-  { name: 'Ближний бой и лук', ord: true, path: [['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor"], ['CRIMSON_CHESTPLATE', 'Crimson Armor']],
-    hint: 'Лучникам вместо Crimson Armor — Terror Armor. Обе падают в Kuudra и растут тирами от Basic до Infernal.' },
-  { name: 'Маг', ord: true, path: [['WISE_DRAGON_CHESTPLATE', 'Wise Dragon Armor'], ['WISE_WITHER_CHESTPLATE', "Storm's Armor"], ['AURORA_CHESTPLATE', 'Aurora Armor']],
-    hint: "Storm's Armor собирают из Wither Armor и L.A.S.R.'s Eye: обе вещи падают в Catacombs F7." },
-  { name: 'Танк', ord: true, path: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor"], ['FERVOR_CHESTPLATE', 'Fervor Armor']],
-    hint: 'На ранних этажах Dungeons танку хватает Heavy Armor из сундуков.' },
+  { key: 'start', name: 'Общий старт', path: [['HARDENED_DIAMOND_CHESTPLATE', 'Hardened Diamond Armor', 'старт'], ['UNSTABLE_DRAGON_CHESTPLATE', 'Unstable Dragon Armor', 'дальше']],
+    hint: 'Unstable Dragon Armor — дешёвый сет на Crit Chance и Crit Damage: подходит и мечу, и луку.' },
+  { key: 'melee', name: 'Ближний бой', path: [['STRONG_DRAGON_CHESTPLATE', 'Strong Dragon Armor', 'старт'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'дальше'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'Dungeons'], ['CRIMSON_CHESTPLATE', 'Crimson Armor', 'вне Dungeons']],
+    hint: 'Crimson Armor копит стаки Dominus за удары мечом. Superior Dragon Armor дорогая и уступает Shadow Assassin Armor.' },
+  { key: 'archer', name: 'Лучник', path: [['SKELETON_SOLDIER_CHESTPLATE', 'Skeleton Soldier Armor', 'старт'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'дальше'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'Dungeons'], ['TERROR_CHESTPLATE', 'Terror Armor', 'Kuudra и вне Dungeons']],
+    hint: "Terror Armor копит стаки Hydra Strike за попадания стрелами. К Necron's Armor лучники берут Maxor's Boots ради Speed." },
+  { key: 'mage', name: 'Маг', path: [['WISE_DRAGON_CHESTPLATE', 'Wise Dragon Armor', 'старт'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'дальше'], ['WISE_WITHER_CHESTPLATE', "Storm's Armor", 'Dungeons'], ['AURORA_CHESTPLATE', 'Aurora Armor', 'вне Dungeons']],
+    hint: "Aurora Armor копит стаки Arcane Energy за урон способностями. Вместо шлема Storm's маги носят Wither Goggles." },
+  { key: 'tank', name: 'Танк', path: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor', 'старт'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'дальше'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'Dungeons'], ['FERVOR_CHESTPLATE', 'Fervor Armor', 'вне Dungeons']],
+    hint: 'Fervor Armor стягивает мобов на себя и бьёт Ground Pound от запаса EHP. Шлем танка — Reaper Mask.' },
 ];
+/** Цепочки брони с отметкой роли, чей сет сейчас надет. Общие сеты (Shadow Assassin, Necron) относим к роли по оружию */
+function armorChains(ctx, myRoles) {
+  if (ctx?.m?.guest) return ARMOR_PATH;
+  const worn = ARMOR_PATH.map(t => t.path.reduce((best, [id], n) => ((setOwned(ctx, id)?.worn || 0) >= 2 ? n : best), -1));
+  const top = Math.max(...worn);
+  if (top < 0) return ARMOR_PATH;
+  let mine = ARMOR_PATH.map((t, i) => i).filter(i => worn[i] === top);
+  if (mine.length > 1 && mine.some(i => myRoles.has(ARMOR_PATH[i].key))) mine = mine.filter(i => myRoles.has(ARMOR_PATH[i].key));
+  return ARMOR_PATH.map((t, i) => (mine.includes(i) ? { ...t, chip: { text: tx`твоя броня`, tone: 'good' }, state: 'next' } : t));
+}
 
 // Чем поднимают боевые статы: связи с другими гайдами и разделами сайта
 const SOURCES = [
@@ -169,7 +182,7 @@ export default {
       note: 'Роль задаёт оружие. Менять её можно в любой момент: статы от Accessory Power и питомца переключаются за минуту.' } });
     if (cat) {
       sections.push({ kind: 'text', news: 'combat-weapons', title: 'Оружие по ролям', text: [], view: chainsView(ctx, WEAPON_PATH, 'От первого меча до Endgame. Нажми на вещь — откроется её карточка в вики с ценой и способом получения. ✓ — вещь уже есть у тебя.') });
-      sections.push({ kind: 'text', news: 'combat-armor', title: 'Броня по ролям', text: [], view: chainsView(ctx, ARMOR_PATH, 'Первые три сета подходят всем, дальше броню выбирают под роль.') });
+      sections.push({ kind: 'text', news: 'combat-armor', title: 'Броня по ролям', text: [], view: chainsView(ctx, armorChains(ctx, myRoles), 'После общего старта броню выбирают под роль: у меча, лука, магии и танка свои сеты.') });
       const weaponsOf = role => idsBy(cat, c => c.kind === 'weapon' && (c.labels?.role || []).includes(role));
       for (const [role, title] of [['melee', 'Всё оружие ближнего боя по этапам'], ['archer', 'Все луки по этапам'], ['mage', 'Всё оружие мага по этапам']]) {
         const v = stagesView(ctx, weaponsOf(role), { kinds: ['weapon'], perStage: 8 });

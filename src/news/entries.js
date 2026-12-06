@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-06-archer', date: '2026-12-06', kind: 'fix', title: 'Броня лучника отдельно от ближнего боя',
+    items: [
+      '[Броня по ролям](guides/combat#combat-armor) в гайде Combat: лучнику — Terror Armor, ближнему бою — Crimson Armor.',
+      'Надетый сет отмечен в своей роли вместе с тиром Kuudra: Hot, Burning, Fiery или Infernal.',
+      'План подбирает броню Kuudra под оружие и уже купленные части.',
+    ],
+  },
+  {
     id: '2026-12-06-books', date: '2026-12-06', kind: 'fix', title: 'Книги чар: купить или собрать',
     items: [
       'Карточка книги в [вики](wiki) отмечает «выгоднее всего» один способ: купить на Bazaar или собрать на Anvil.',

@@ -106,5 +106,15 @@
  "Combat {0}: средний удар ~{1}, EHP {2}.": "Combat {0}: average hit ~{1}, EHP {2}.",
  "Combat {0}: боевое оружие не найдено.": "Combat {0}: no combat weapon found.",
  "Лучникам вместо Crimson Armor — Terror Armor. Обе падают в Kuudra и растут тирами от Basic до Infernal.": "Archers take Terror Armor instead of Crimson Armor. Both drop in Kuudra and grow in tiers from Basic to Infernal.",
- "Combat {0}: EHP {1}.": "Combat {0}: EHP {1}."
+ "Combat {0}: EHP {1}.": "Combat {0}: EHP {1}.",
+ "Общий старт": "Shared start",
+ "Unstable Dragon Armor — дешёвый сет на Crit Chance и Crit Damage: подходит и мечу, и луку.": "Unstable Dragon Armor is a cheap Crit Chance and Crit Damage set: it works for both sword and bow.",
+ "вне Dungeons": "outside Dungeons",
+ "Crimson Armor копит стаки Dominus за удары мечом. Superior Dragon Armor дорогая и уступает Shadow Assassin Armor.": "Crimson Armor builds Dominus stacks from sword hits. Superior Dragon Armor is expensive and loses to Shadow Assassin Armor.",
+ "Kuudra и вне Dungeons": "Kuudra and outside Dungeons",
+ "Terror Armor копит стаки Hydra Strike за попадания стрелами. К Necron's Armor лучники берут Maxor's Boots ради Speed.": "Terror Armor builds Hydra Strike stacks from arrow hits. Archers pair Necron's Armor with Maxor's Boots for Speed.",
+ "Aurora Armor копит стаки Arcane Energy за урон способностями. Вместо шлема Storm's маги носят Wither Goggles.": "Aurora Armor builds Arcane Energy stacks from ability damage. Mages wear Wither Goggles instead of Storm's Helmet.",
+ "Fervor Armor стягивает мобов на себя и бьёт Ground Pound от запаса EHP. Шлем танка — Reaper Mask.": "Fervor Armor pulls mobs onto you and its Ground Pound scales with EHP. The tank helmet is Reaper Mask.",
+ "твоя броня": "your armor",
+ "После общего старта броню выбирают под роль: у меча, лука, магии и танка свои сеты.": "After the shared start, armor is picked by role: sword, bow, magic and tank each have their own sets."
 }

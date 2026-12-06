@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.4.34
+
+- RU: броня по ролям сверена с вики (Tutorial:Archer / Berserk / Mage / Tank Guide, страницы сетов Kuudra). Гайд Combat: лучник отделён от ближнего боя (Terror Armor вместо Crimson Armor), у каждой роли свой путь; надетый сет отмечен «надето N/4» с тиром Kuudra (`setOwned` в `catalog-kit.js`). Справочник: броня с бонусом к стрелам (Terror, Skeleton Soldier/Master, Maxor) получает роль `archer`. Kuudra: Fervor — танк, Hollow — поддержка, «свой» сет — тот, что уже есть. План: броня Kuudra подбирается под стиль (`kuudraFamilyFor`), а не всегда Crimson; лучнику из Wither советуется Necron, а не Maxor. Blaze: Crimson и Aurora — по роли, а не «старт → лучшее».
+- EN: armor by role checked against the wiki. Combat guide: archer split from melee (Terror Armor instead of Crimson Armor), worn sets are marked with their Kuudra tier; the catalog labels arrow-bonus armor as archer; the plan picks Kuudra armor for the player's style.
+
 ## 0.4.33
 
 - RU: вики, книги чар: одно сравнение «купить или собрать» (`wiki/item.js` `chainDeal`, поле `chainDeal` страницы предмета при `opt.quote`). Мгновенная покупка сравнивается с мгновенной, заявка с заявкой; собирать выгодно при экономии от 3%. Раньше «выгоднее всего» стояло на Bazaar, а цепочка ниже называла сборку дешевле.

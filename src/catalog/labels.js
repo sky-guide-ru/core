@@ -88,6 +88,9 @@ const CAT_ROLE = {
   VACUUM: 'farmer', AXE: 'forager', SPADE: 'utility', SHOVEL: 'utility', LASSO: 'utility', SHEARS: 'forager', FISHING_ROD: 'fisher', FISHING_NET: 'fisher', BOW: 'archer', WAND: 'mage',
 };
 
+// Текст бонуса брони, который работает только со стрелами (не «knockback resistance to arrows» у Rotten)
+const ARROW_ARMOR = /arrow attacks|damage you deal with arrows|your arrow damage|arrows? (?:that )?deal/i;
+
 /** Роль по статам: побеждает самая сильная группа, вторая — если она не меньше 60% первой */
 export function rolesFromStats(st = {}) {
   const v = k => +st[k] || 0;
@@ -239,6 +242,8 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL, sources = null
         // урон способности на ПКМ (Dragon Rage 12 000, Giant's Slam 100 000) — оружие ещё и магическое
         if ((c.abilities || []).some(a => a.damage >= 1000 && a.scaling !== 0)) role.add('mage');
       } else for (const r of sr) role.add(r);
+      // броня лучника: бонус сета или эффект части усиливает стрелы (Hydra Strike у Terror, Skeleton Master, Maxor) — по статам её не отличить от ближнего боя
+      if (c.kind === 'armor' && ARROW_ARMOR.test([...(c.abilities || []).map(a => a.desc), ...(c.effects || [])].join(' '))) { role.delete('melee'); role.delete('tank'); role.add('archer'); }
       // броня и экипировка скилла (Farmer Boots, Farm Suit) без атакующих статов — роль скилла, а не tank
       const st = c.stats || {};
       const SKILL_ROLE = { farming: 'farmer', mining: 'miner', fishing: 'fisher', foraging: 'forager' };
