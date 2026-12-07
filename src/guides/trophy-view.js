@@ -113,6 +113,15 @@ export function tierBoostsView(rows) {
   };
 }
 
+const num = n => String(n).replace('-', '−');
+/** «−244 77 −729 (Mystic Marsh)»; у гейзера точек девять — первые три и сколько ещё */
+export function coordsText(coords, max = 3) {
+  const one = c => tx`${num(c.x)} ${num(c.y)} ${num(c.z)}`;
+  const zones = new Set(coords.map(c => c.zone));
+  const list = coords.slice(0, max).map(c => (zones.size > 1 && c.zone ? tx`${one(c)} (${c.zone})` : one(c))).join(' · ');
+  return coords.length > max ? tx`${list} и ещё ${coords.length - max}` : list;
+}
+
 /** Все 18 видов: условие, шанс, гарантия, разделка. Сначала те, где не хватает тиров. */
 export function fishView(fish, tfcTotal, fishP) {
   const left = (f, t, at) => (f.tiers[t] ? '✓' : f.total >= at ? 'скоро' : fmtNum(at - f.total));
@@ -132,6 +141,7 @@ export function fishView(fish, tfcTotal, fishP) {
           ...(f.golden ? [] : [['До гарантии', tx`золото ${left(f, 'gold', PITY.gold)} · алмаз ${left(f, 'diamond', PITY.diamond)}`]]),
           ...(f.total ? [['Поймано', fmtNum(f.total)]] : []),
           ['Разделка', tx`${f.fillet.join(' / ')} Magmafish`],
+          ...(f.coords?.length ? [[f.coords[0].kind === 'geyser' ? 'Гейзер (x y z)' : 'Координаты (x y z)', coordsText(f.coords)]] : []),
         ],
         text: f.cond,
         hint: f.hard ? tx`Трудный: ${f.hard}.` : null,

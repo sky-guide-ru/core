@@ -659,5 +659,8 @@
  "[Звёзды и prestige](guides/kuudra#stars): сколько звёзд и Crimson Essence осталось до следующего тира.": "[Stars and prestige](guides/kuudra#stars): how many stars and how much Crimson Essence are left until the next tier.",
  "Лучнику план советует Terror Armor, ближнему бою — Crimson Armor, с учётом уже купленных частей.": "The plan suggests Terror Armor for archers and Crimson Armor for melee, counting pieces already owned.",
  "Гайд Taming снова открывается": "The Taming guide opens again",
- "Исправлен сбой, из-за которого [гайд Taming](guides/taming) не открывался с активным питомцем 100 уровня без предмета.": "Fixed a failure that kept the [Taming guide](guides/taming) from opening with an active level 100 pet holding no item."
+ "Исправлен сбой, из-за которого [гайд Taming](guides/taming) не открывался с активным питомцем 100 уровня без предмета.": "Fixed a failure that kept the [Taming guide](guides/taming) from opening with an active level 100 pet holding no item.",
+ "Где ловить каждую Trophy Fish": "Where to catch each Trophy Fish",
+ "Карточка трофейной рыбы в [вики](wiki) называет зону, условие ловли, шанс вида и долю тира.": "A Trophy Fish card in the [wiki](wiki) now names the zone, the catch condition, the species chance and the tier share.",
+ "Блок [Все 18 видов](guides/trophy#fish) в гайде Trophy Fish идёт сразу после наград Odger.": "The [All 18 species](guides/trophy#fish) block in the Trophy Fish guide now comes right after the Odger rewards."
 }

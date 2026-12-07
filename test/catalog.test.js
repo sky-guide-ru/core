@@ -437,3 +437,47 @@ test('Essence: сундуки Catacombs и Kuudra за забег, Salvage од�
   const sa = sources.find(s => s.kind === 'salvage' && s.output === 'ESSENCE_WITHER');
   assert.equal(sa.inputs[0].id, 'SHADOW_ASSASSIN_CLOAK', 'обычная вещь, не STARRED_');
 });
+
+test('Trophy Fish: зоны, условие и шанс вида — из фактов справочника, а не сырой ключ острова', () => {
+  const n = { items: new Map([neuItem('MOLDFIN_BRONZE', 'Moldfin BRONZE', { rarity: 'EPIC' }), neuItem('MANA_RAY_GOLD', 'Mana Ray GOLD', { rarity: 'RARE' }), neuItem('OBFUSCATED_FISH_2_SILVER', 'Obfuscated-2 SILVER', { rarity: 'UNCOMMON' })]), constants: {} };
+  const h = { items: [{ id: 'MOLDFIN_BRONZE', name: 'Moldfin BRONZE', tier: 'EPIC' }, { id: 'MANA_RAY_GOLD', name: 'Mana Ray GOLD', tier: 'RARE' }, { id: 'OBFUSCATED_FISH_2_SILVER', name: 'Obfuscated-2 SILVER', tier: 'UNCOMMON' }] };
+  const sh = { constants: { TrophyFish: { trophy_fish: {
+    moldfin: { displayName: '§5Moldfin', description: '§7Caught in the Mystic Marsh.', rate: 2, fillet: { bronze: 32 } },
+    manaray: { displayName: '§9Mana Ray', description: '§7Caught when you have at least 1200 Mana.', fillet: { gold: 80 } },
+    obfuscatedfish2: { displayName: '§aObfuscated-2', description: '§7Caught with Obfuscated-1 bait.', rate: 20, fillet: { silver: 30 } },
+  } } } };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, now: 1 });
+  const m = c.sources['fishing:MOLDFIN_BRONZE'];
+  assert.deepEqual(m.zones, ['Mystic Marsh', 'Scarleton']);
+  assert.equal(m.zone, 'Mystic Marsh, Scarleton');
+  assert.equal(m.chance, 0.02);
+  assert.equal(m.tier, 'bronze');
+  assert.match(m.text, /Mystic Marsh/);
+  // шанса в SkyHanni нет — берётся с вики
+  assert.equal(c.sources['fishing:MANA_RAY_GOLD'].chance, 0.012);
+  assert.equal(c.sources['fishing:OBFUSCATED_FISH_2_SILVER'].bait, 'OBFUSCATED_FISH_1_BRONZE');
+});
+
+test('Trophy Fish: координаты — точка лавы зоны из графа SkyHanni, гейзеры с вики', async () => {
+  const { zoneSpots } = await import('../src/catalog/sources/skyhanni.js');
+  const graph = {
+    0: { Position: '0:80:0', Name: 'Mystic Marsh', Tags: ['area'], Neighbours: { 1: 1 } },
+    1: { Position: '5:80:0', Neighbours: { 0: 1, 2: 1 } },
+    2: { Position: '10:77:0', Name: 'Fishing Hotspot', Tags: ['fishing_hotspot'], Neighbours: { 1: 1, 3: 1 } },
+    3: { Position: '12:77:0', Name: 'Wormhole', Tags: ['fishing_wormhole'], Neighbours: { 2: 1 } },
+    4: { Position: '100:90:0', Name: 'Dojo', Tags: ['area'], Neighbours: { 5: 1 } },
+    5: { Position: '105:90:0', Neighbours: { 4: 1 } },
+  };
+  const spots = zoneSpots(graph);
+  assert.deepEqual(spots['Mystic Marsh'], [{ x: 10, y: 77, z: 0, kind: 'hotspot' }]);
+  assert.deepEqual(spots.Dojo, [{ x: 100, y: 90, z: 0, kind: 'zone' }], 'нет точек рыбалки — метка зоны');
+  const n = { items: new Map([neuItem('MOLDFIN_BRONZE', 'Moldfin BRONZE'), neuItem('STEAMING_HOT_FLOUNDER_BRONZE', 'Steaming-Hot Flounder BRONZE')]), constants: {} };
+  const h = { items: [{ id: 'MOLDFIN_BRONZE', name: 'Moldfin BRONZE' }, { id: 'STEAMING_HOT_FLOUNDER_BRONZE', name: 'Steaming-Hot Flounder BRONZE' }] };
+  const sh = { islandGraphs: { CRIMSON_ISLE: graph }, constants: { TrophyFish: { trophy_fish: {
+    moldfin: { displayName: '§5Moldfin', description: '', rate: 2 }, steaminghotflounder: { displayName: '§fSteaming-Hot Flounder', description: '', rate: 20 } } } } };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, now: 1 });
+  assert.deepEqual(c.sources['fishing:MOLDFIN_BRONZE'].coords, [{ x: 10, y: 77, z: 0, kind: 'hotspot', zone: 'Mystic Marsh' }]);
+  const g = c.sources['fishing:STEAMING_HOT_FLOUNDER_BRONZE'].coords;
+  assert.equal(g.length, 9);
+  assert.equal(g[0].kind, 'geyser');
+});

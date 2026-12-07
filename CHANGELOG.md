@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.9
+
+- RU: «Как получить» у Trophy Fish в вики: вместо сырого ключа `island:crimson_isle` — зона, точное условие, шанс вида, доля тира с гарантией, наживка и ссылка на гайд. Факты видов переехали из `guides/trophy-data.js` в справочник (`catalog/data/trophy-facts.json`): сборка кладёт в источник `zones`, `zone`, `chance`, `tier`, `text`, `bait`, гайд читает ту же таблицу. `waysFor` отдаёт `place` — название места словами для способов fishing, found, event, lore (`placeName`), у рыбалки ещё `liquid`. Сверка с вики 07.12.2026: Corrupted Bait −50% Fishing Speed, Chilled to the Bone у Skeleton Fish, Gold Bait у Golden Fish, оговорка о зоне у Gusher. В гайде Trophy Fish блоки «Все 18 видов» и «Где ловить несколько видов разом» идут сразу после наград Odger.
+- RU: координаты мест ловли Trophy Fish: `zoneSpots` (catalog/sources/skyhanni.js) берёт точку лавы каждой зоны Crimson Isle из графа SkyHanni (Хотспот или Wormhole, зона — по ближайшей метке), девять точек гейзера и озеро Blazing Volcano — с вики (`coords`, `zoneCoords` в trophy-facts.json). Источник получает `coords`, карточка вики и блок «Все 18 видов» гайда их показывают.
+- EN: Trophy Fish wiki cards show the zone, exact condition, catch chance, tier share and bait instead of a raw island key; species facts now live in the catalog and the guide reads the same table.
+
 ## 0.5.8
 
 - RU: исправлен сбой гайда Taming («Гайд не собрался»), когда активный питомец на максимальном уровне без предмета и растёт не от Mining, Farming, Fishing или Combat: ему подбирался Exp Boost, у которого нет описания. Теперь такому питомцу предмет на опыт не советуется.

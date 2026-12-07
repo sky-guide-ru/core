@@ -3,6 +3,7 @@
 import { summonFor, APPEARS } from './data/spawn.js';
 import { CHEST_FALLBACK } from '../catalog/sources/neu.js';
 import { ru } from '../../i18n/msg.js';
+import fs from 'node:fs';
 
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
 export const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -17,6 +18,48 @@ export function parseChance(s, cat) {
   const name = m[2].trim().toLowerCase();
   const per = Object.values(cat.items || {}).find(c => String(c.name || '').toLowerCase() === name)?.id || null;
   return { chance: Number(m[1]) / 100, per, perName: m[2].trim() };
+}
+
+/** Сырой ключ места из справочника («island:crimson_isle», «event:spooky», «mining_3», «lava») → название, как в игре */
+const LIQUID = { any: 'любой водоём', water: 'вода', lava: 'лава' };
+export function placeName(cat, where) {
+  const w = String(where || '');
+  if (!w) return null;
+  if (LIQUID[w]) return LIQUID[w];
+  const node = nodeOf(cat, w) || nodeOf(cat, `island:${w}`);
+  if (node?.title) return node.title;
+  // ключа нет в графе: «island:lotus_atoll» → «Lotus Atoll»; свободный текст («Runic mobs») остаётся как есть
+  const m = /^(?:island|event):(.+)$/.exec(w);
+  return m ? m[1].replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase()) : w;
+}
+
+const TROPHY = JSON.parse(fs.readFileSync(new URL('../catalog/data/trophy-facts.json', import.meta.url), 'utf8'));
+const pctRu = p => `${String(+(p * 100).toFixed(p < 0.01 ? 2 : p < 0.1 ? 1 : 0)).replace('.', ',')}%`;
+/** Trophy Fish: зона, условие, шанс вида и доля тира — из фактов справочника (catalog/data/trophy-facts.json) */
+function trophyWay(cat, s) {
+  const f = TROPHY[s.species] || {};
+  const { roll, pity, need } = TROPHY._rules;
+  const share = { diamond: roll.diamond, gold: (1 - roll.diamond) * roll.gold, silver: (1 - roll.diamond) * (1 - roll.gold) * roll.silver };
+  share.bronze = 1 - share.diamond - share.gold - share.silver;
+  const p = pctRu(share[s.tier]);
+  const tier = s.tier === 'bronze' ? ru`Бронза — ${p} уловов этого вида: тир выпадает отдельным броском.`
+    : s.tier === 'silver' ? ru`Серебро — ${p} уловов этого вида.`
+    : s.tier === 'gold' ? ru`Золото — ${p} уловов этого вида; ${pity.gold}-й улов вида даёт золото наверняка, если его ещё не было.`
+    : ru`Алмаз — ${p} уловов этого вида; ${pity.diamond}-й улов вида даёт алмаз наверняка, если его ещё не было.`;
+  const fixed = f.golden || f.mana;
+  return {
+    liquid: s.liquid || 'lava', zones: s.zones || [], chance: fixed ? null : s.chance ?? null,
+    ...(f.golden ? { chanceText: 'примерно одна за 8–12 минут рыбалки' } : f.mana ? { chanceText: 'шанс = мана ÷ 1000 %' } : {}),
+    notes: [
+      ...(fixed ? [] : ['Стат Trophy Chance умножает шанс вида: база × (1 + стат/100).']),
+      tier,
+      need,
+      ...(s.coords?.length ? [s.coords[0].kind === 'geyser' ? 'Гейзер каждые 10 минут переходит в одну из этих точек.' : 'Координаты — ориентир: точная зона видна на табло справа.'] : []),
+    ],
+    ...(s.bait ? { bait: itemRef(cat, s.bait) } : {}),
+    ...(s.coords?.length ? { coords: s.coords } : {}),
+    guide: { path: 'guides/trophy', block: 'fish', label: 'Все 18 видов и личный шанс — в гайде Trophy Fish' },
+  };
 }
 
 /** Сундук данжа из пометок NEU: «Found in: Bedrock Chest», «Chest Price: 25,000,000 coins» */
@@ -217,7 +260,12 @@ export function waysFor(id, cat) {
     else if (s.kind === 'npc_shop') Object.assign(w, { coins: s.coins || 0, npc });
     else if (s.kind === 'trade') Object.assign(w, { npc });
     else if (s.kind === 'kat') Object.assign(w, { coins: s.coins || 0, duration: s.duration || 0 });
-    else if (['lore', 'event', 'found', 'fishing'].includes(s.kind)) Object.assign(w, { where: s.where || null, zone: s.zone || null, chance: s.chance ?? null });
+    else if (['lore', 'event', 'found', 'fishing'].includes(s.kind)) {
+      Object.assign(w, { where: s.where || null, place: placeName(cat, s.where), zone: s.zone || null, chance: s.chance ?? null });
+      // «lava», «water», «any» — не место, а где плавает поплавок
+      if (s.kind === 'fishing' && LIQUID[s.where]) Object.assign(w, { liquid: s.where, place: null });
+      if (s.kind === 'fishing' && s.tier) Object.assign(w, trophyWay(cat, s));
+    }
     else if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') Object.assign(w, { where: s.where, chest: s.chest || null, cost: s.coins ?? null, chance: s.chance ?? null });
     else if (s.kind === 'prestige') Object.assign(w, { note: s.note || null, essence: s.essence || [] });
     // остальное (obtainment и новые виды): текст Hypixel «где взять», если есть

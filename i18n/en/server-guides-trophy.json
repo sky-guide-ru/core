@@ -214,5 +214,6 @@
  "Леска ставится у Roddy в Backwater Bayou.{0} Все улучшения удочки с ценами — в блоке «Удочка: что улучшить».": "The line is applied by Roddy in Backwater Bayou.{0} All rod upgrades with prices are in the \"Rod: what to upgrade\" block.",
  "Дешёвый плюс ко всем видам и +15 Fishing Speed, тратится по одной за улов.{0}": "A cheap boost to every species plus +15 Fishing Speed, one is used per catch.{0}",
  "Удочка: что улучшить": "Rod: what to upgrade",
- "леска, ставит Roddy в Backwater Bayou": "line, applied by Roddy in Backwater Bayou"
+ "леска, ставит Roddy в Backwater Bayou": "line, applied by Roddy in Backwater Bayou",
+ "Координаты: {0}.": "Coordinates: {0}."
 }
