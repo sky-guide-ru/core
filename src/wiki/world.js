@@ -116,7 +116,7 @@ export function npcPage(id, cat) {
     const d = Math.hypot(w.x - n.x, w.z - n.z);
     if (!warp || d < warp.dist) warp = { warp: w.warp, dist: Math.round(d) };
   }
-  return { id, name: npcName(n), island: islandRef(cat, n.island), pos: n.x != null ? { x: n.x, y: n.y, z: n.z } : null, warp, shop: shopGroups(shop), shopCount: shop.length, trades };
+  return { id, name: npcName(n), island: islandRef(cat, n.island), pos: n.x != null ? { x: n.x, y: n.y, z: n.z } : null, map: n.x != null && cat.maps?.[n.island] ? n.island : null, warp, shop: shopGroups(shop), shopCount: shop.length, trades };
 }
 
 /** Список островов: [{ id, name, mobs, npcs, souls, warps }] */
@@ -203,7 +203,8 @@ export function islandPage(id, cat) {
     id, name: n.title, requires: n.requires || [], souls: nodeOf(cat, `fairy_souls:${id}`)?.count || 0,
     warps: I.warps.filter(w => w.island === id).map(w => ({ warp: w.warp, pos: w.x != null ? { x: w.x, y: w.y, z: w.z } : null })),
     travel, mobGroups, mobCount: mobs.length,
-    npcs: npcList(cat).filter(x => x[2] === id).map(([nid, name, , , shop]) => ({ id: nid, name, shop })),
+    npcs: npcList(cat).filter(x => x[2] === id).map(([nid, name, , , shop]) => { const p = nodeOf(cat, `npc:${nid}`); return { id: nid, name, shop, ...(p?.x != null && p?.z != null ? { pos: { x: p.x, y: p.y, z: p.z } } : {}) }; }),
+    map: cat.maps?.[id] ? id : null,
     highlights: highlights.slice(0, 8),
   };
 }

@@ -15,5 +15,10 @@
  "{0} зона ловли{1}{2} · север сверху. {3}: путь показывает направление, в игре он не проверялся.{4}": "{0} fishing zone{1}{2} · north is up. {3}: the route shows the direction and was not checked in game.{4}",
  "Зелёная линия идёт по тропам острова": "The green line follows the island paths",
  "Точки на схеме — тропы острова, а не рельеф": "Dots are island paths, not terrain",
- " Снимок острова: {0}.": " Island image: {0}."
+ " Снимок острова: {0}.": " Island image: {0}.",
+ "Где стоит": "Where to find",
+ "зона ловли": "fishing zone",
+ "{0}{1}{2}{3}север сверху. {4}{5}": "{0}{1}{2}{3}north is up. {4}{5}",
+ "{0} путь · ": "{0} route · ",
+ "{0}: путь показывает направление, в игре он не проверялся.": "{0}: the route shows the direction and was not checked in game."
 }
