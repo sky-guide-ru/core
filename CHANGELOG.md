@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.15
+
+- EN: переводы описаний для поиска у 11 гайдов (Combat, Dragons, Bestiary, The Forge, Garden, Reforges, Carnival, The Great Spook, Enchanting, Alchemy, Taming) и заголовков ссылок на предметы на страницах для поисковиков.
+
 ## 0.5.14
 
 - Вики: у трофейной рыбы без зоны карточка прямо пишет, что она клюёт в любой лаве Crimson Isle.
