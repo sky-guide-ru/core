@@ -1,4 +1,6 @@
 {
+ "Совет по рыболовной броне точнее": "More accurate fishing armor advice",
+ "Шаг про рыболовную броню в [«Что делать»](roadmap) считает с надетого сета: после Diver's Armor — Abyssal или Shark Scale.": "The fishing armor step in [\"What to do\"](roadmap) starts from the set you own: after Diver's Armor comes Abyssal or Shark Scale.",
  "Новый раздел: Greenhouse и мутации": "New section: Greenhouse and mutations",
  "[Развитие](greenhouse#path) показывает следующую мутацию, а «Что посадить» — весь путь до семян.": "[Progression](greenhouse#path) shows the next mutation, and \"What to plant\" shows the whole path down to seeds.",
  "[Сетка](greenhouse#grid) проверяет расстановку и подбирает посадку под открытые клетки.": "[Grid](greenhouse#grid) checks a layout and finds a planting for your unlocked cells.",

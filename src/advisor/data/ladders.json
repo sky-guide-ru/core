@@ -522,12 +522,47 @@
    "titleRu": "Рыболовная броня",
    "tiers": [
     {
+     "set": "ANGLER",
+     "name": "Angler Armor",
+     "note": "стартовая: Fishing Merchant в Fisherman’s Hut (Hub)"
+    },
+    {
+     "set": "SALMON",
+     "name": "Salmon Armor",
+     "note": "крафт из Enchanted Raw Salmon",
+     "req": { "skill": "fishing", "level": 13 }
+    },
+    {
      "set": "SPONGE",
+     "name": "Sponge Armor",
+     "note": "крафт из Enchanted Wet Sponge",
+     "req": { "skill": "fishing", "level": 17 }
+    },
+    {
+     "set": "DIVER",
+     "name": "Diver's Armor",
+     "note": "крафт: часть Snorkeling Armor, Gill Membrane и Enchanted Sea Lumies",
+     "req": { "skill": "fishing", "level": 20 }
+    },
+    {
+     "set": "ABYSSAL",
      "altSets": [
       "SHARK_SCALE"
      ],
-     "name": "Sponge / Shark Scale Armor",
-     "note": "обычная вода"
+     "name": "Abyssal / Shark Scale Armor",
+     "note": "Legendary для обычной воды: Abyssal — улучшение Diver’s Armor, Shark Scale — с Great White Shark на Fishing Festival",
+     "req": { "skill": "fishing", "level": 22 }
+    },
+    {
+     "ids": [
+      "SLUG_BOOTS",
+      "MOOGMA_LEGGINGS",
+      "FLAMING_CHESTPLATE",
+      "TAURUS_HELMET"
+     ],
+     "name": "Slug / Moogma / Flaming / Taurus",
+     "note": "лавовая рыбалка в Crimson Isle: части с Magma Slug, Moogma, Lava Flame и Taurus",
+     "req": { "skill": "fishing", "level": 27 }
     },
     {
      "set": "THUNDER",
@@ -535,7 +570,8 @@
       "MAGMA_LORD"
      ],
      "name": "Thunder / Magma Lord Armor",
-     "note": "лавовая рыбалка в Crimson Isle"
+     "note": "лавовая рыбалка в Crimson Isle",
+     "req": { "skill": "fishing", "level": 36 }
     }
    ]
   },
