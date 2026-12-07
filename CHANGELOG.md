@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.16
+
+- «Что делать»: лестница рыболовной брони по гайду Fishing (Angler → Salmon → Sponge → Diver's → Abyssal / Shark Scale → лава); с Diver's Armor шаг ведёт к Abyssal / Shark Scale, а не «начни с Sponge».
+
 ## 0.5.15
 
 - EN: переводы описаний для поиска у 11 гайдов (Combat, Dragons, Bestiary, The Forge, Garden, Reforges, Carnival, The Great Spook, Enchanting, Alchemy, Taming) и заголовков ссылок на предметы на страницах для поисковиков.

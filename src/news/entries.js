@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-fisharmor', date: '2026-12-07', kind: 'fix', title: 'Совет по рыболовной броне точнее',
+    items: [
+      'Шаг про рыболовную броню в [«Что делать»](roadmap) считает с надетого сета: после Diver\'s Armor — Abyssal или Shark Scale.',
+    ],
+  },
+  {
     id: '2026-12-07-islands', date: '2026-12-07', kind: 'new', title: 'Карты островов с NPC и душами',
     items: [
       'Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.',

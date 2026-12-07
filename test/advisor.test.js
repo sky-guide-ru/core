@@ -316,3 +316,20 @@ test('advisor: пустые слоты Equipment при вещах в Wardrobe �
   assert.deepEqual(buy.items, ['MOLTEN_BRACELET'], 'Molten — только на слот, для которого ничего нет');
   assert.equal(buy.cost, 1e6);
 });
+
+test('рыболовная броня: Diver’s Armor в инвентаре — следующий шаг от него, а не «начни с Sponge»', () => {
+  const m = ownercatMember();
+  m.skills.fishing = { ...m.skills.fishing, level: 30, name: 'Fishing' };
+  // чистим рыболовную броню из всех хранилищ, потом кладём только Diver’s
+  const FISH = /^(ANGLER|BACKWATER|SALMON|SPONGE|DIVER|ABYSSAL|SHARK_SCALE|SLUG_|MOOGMA_|FLAMING_|TAURUS_|THUNDER_|MAGMA_LORD_)/;
+  const clean = v => Array.isArray(v) ? v.filter(it => !(it?.id && FISH.test(it.id))).map(it => (it?.items ? { ...it, items: clean(it.items) } : it)) : v;
+  m.inv = Object.fromEntries(Object.entries(m.inv || {}).map(([k, v]) => [k, clean(v)]));
+  const diver = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(p => ({ id: `DIVER_${p}`, name: `Diver ${p}`, count: 1 }));
+  m.inv.inventory = [...(m.inv.inventory || []), ...diver];
+  const s = byId(buildRoadmap(m, ACC, GEAR, { price })).get('gear-fishing-armor');
+  assert.ok(s, 'шаг про рыболовную броню есть');
+  assert.match(s.title, /Diver's Armor → /);
+  assert.doesNotMatch(s.title, /начни с|Sponge/);
+  const n = buildProgressMap(m, ACC, GEAR, { price }).branches.flatMap(b => b.nodes).find(x => x.id === 'ladder:fishing-armor');
+  assert.match(n?.detail || '', /Diver's Armor/);
+});
