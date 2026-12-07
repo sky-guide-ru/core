@@ -143,6 +143,7 @@ export function fishView(fish, tfcTotal, fishP) {
           ['Разделка', tx`${f.fillet.join(' / ')} Magmafish`],
           ...(f.coords?.length ? [[f.coords[0].kind === 'geyser' ? 'Гейзер (x y z)' : 'Координаты (x y z)', coordsText(f.coords)]] : []),
         ],
+        ...(f.map && (f.zones?.length || f.coords?.length) ? { map: { island: f.map, zones: f.zones || [], coords: f.coords || [] } } : {}),
         text: f.cond,
         hint: f.hard ? tx`Трудный: ${f.hard}.` : null,
       };

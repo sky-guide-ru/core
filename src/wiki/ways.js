@@ -58,6 +58,7 @@ function trophyWay(cat, s) {
     ],
     ...(s.bait ? { bait: itemRef(cat, s.bait) } : {}),
     ...(s.coords?.length ? { coords: s.coords } : {}),
+    ...((s.zones?.length || s.coords?.length) && cat.maps?.crimson_isle ? { map: 'crimson_isle' } : {}),
     guide: { path: 'guides/trophy', block: 'fish', label: 'Все 18 видов и личный шанс — в гайде Trophy Fish' },
   };
 }

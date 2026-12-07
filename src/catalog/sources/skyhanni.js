@@ -69,10 +69,76 @@ export function skyhanniData(sh = {}, resolve, mobs = new Map()) {
     navigation[island] = n;
   }
   const lavaSpots = zoneSpots(sh.islandGraphs?.CRIMSON_ISLE);
+  // Схемы островов для сайта: пока только Crimson Isle (места Trophy Fish)
+  const maps = { crimson_isle: islandMap(sh.islandGraphs?.CRIMSON_ISLE) };
+  for (const k of Object.keys(maps)) if (!maps[k]) delete maps[k];
+  const walk = maps.crimson_isle ? { crimson_isle: walkGraph(sh.islandGraphs.CRIMSON_ISLE) } : {};
   // Одна вещь в одном месте — один источник: Trophy Fish есть и в FishingProfitItems, и в TrophyFish (там подробнее)
   const uniq = new Map();
   for (const x of sources) { const k = `${x.output}|${x.where}`; const old = uniq.get(k); if (!old || (x.condition && !old.condition)) uniq.set(k, x); }
-  return { sources: [...uniq.values()], unresolved, seaCreatures: [...new Set(seaCreatures)], pois, navigation, lavaSpots };
+  return { sources: [...uniq.values()], unresolved, seaCreatures: [...new Set(seaCreatures)], pois, navigation, lavaSpots, maps, walk };
+}
+
+/** Зона каждой точки графа острова: от меток зон (tag area) волной по тропам. @returns {Map<string, string>} */
+function zoneLabels(graph) {
+  const label = new Map();
+  let queue = Object.keys(graph).filter(id => (graph[id].Tags || []).includes('area') && graph[id].Name);
+  for (const id of queue) label.set(id, strip(graph[id].Name));
+  while (queue.length) {
+    const next = [];
+    for (const id of queue) for (const nb of Object.keys(graph[id].Neighbours || {})) if (graph[nb] && !label.has(nb)) { label.set(nb, label.get(id)); next.push(nb); }
+    queue = next;
+  }
+  return label;
+}
+
+/**
+ * Схема острова сверху для сайта: тропы графа SkyHanni, прореженные по сетке `grid` блоков и разложенные по зонам.
+ * Это не картинка мира, а рисунок троп: по нему видно, в какой части острова зона. Север — меньший z.
+ * @returns {{ box: number[], grid: number, zones: { name: string|null, at: number[], pts: number[] }[], warps: { name: string, x: number, y: number, z: number }[] }|null}
+ *   box — [minX, minZ, maxX, maxZ]; pts — плоский список x, z; at — точка зоны, ближайшая к её середине (для подписи); name null — тропы вне зон
+ */
+export function islandMap(graph, grid = 6) {
+  if (!graph || !Object.keys(graph).length) return null;
+  const label = zoneLabels(graph);
+  const cells = new Map();
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  const warps = [];
+  for (const [id, n] of Object.entries(graph)) {
+    const [x, y, z] = String(n.Position || '').split(':').map(Number);
+    if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+    box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], z); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], z);
+    if ((n.Tags || []).includes('warp') && n.Name) warps.push({ name: strip(n.Name), x, y, z });
+    const zone = label.get(id); const name = !zone || zone === 'no_area' ? '' : zone;
+    if (!cells.has(name)) cells.set(name, new Set());
+    cells.get(name).add(`${Math.round(x / grid) * grid}:${Math.round(z / grid) * grid}`);
+  }
+  const zones = [...cells].map(([name, set]) => {
+    const p = [...set].map(k => k.split(':').map(Number));
+    const mid = [0, 1].map(i => p.reduce((a, q) => a + q[i], 0) / p.length);
+    const at = p.reduce((a, q) => (Math.hypot(q[0] - mid[0], q[1] - mid[1]) < Math.hypot(a[0] - mid[0], a[1] - mid[1]) ? q : a));
+    return { name: name || null, at, pts: p.flat() };
+  }).sort((a, b) => b.pts.length - a.pts.length);
+  return { box, grid, zones, warps };
+}
+
+/**
+ * Граф троп острова для расчёта маршрута на сайте (core/wiki islandRoute): точки и рёбра с длиной в блоках.
+ * @returns {{ p: number[], e: number[] }|null} p — плоский список x, y, z; e — плоский список a, b, длина (a < b, номера точек)
+ */
+export function walkGraph(graph) {
+  const ids = Object.keys(graph || {});
+  if (!ids.length) return null;
+  const at = new Map(ids.map((id, i) => [id, i]));
+  const p = [], e = [];
+  for (const id of ids) p.push(...String(graph[id].Position || '').split(':').map(v => Math.round(Number(v)) || 0));
+  for (const id of ids) for (const [nb, w] of Object.entries(graph[id].Neighbours || {})) {
+    const a = at.get(id), b = at.get(nb);
+    if (b == null || a === b) continue;
+    // ребро в одну сторону (спрыгнуть можно, залезть нельзя) в графе SkyHanni не помечено: считаем тропу проходимой в обе
+    if (a < b || graph[nb].Neighbours?.[id] == null) e.push(Math.min(a, b), Math.max(a, b), Math.round(Number(w) * 10) / 10 || 1);
+  }
+  return { p, e };
 }
 
 /**
@@ -85,14 +151,7 @@ export function zoneSpots(graph, max = 1) {
   if (!graph) return {};
   const pos = id => String(graph[id].Position || '').split(':').map(Number);
   const tags = id => graph[id].Tags || [];
-  const label = new Map();
-  let queue = Object.keys(graph).filter(id => tags(id).includes('area') && graph[id].Name);
-  for (const id of queue) label.set(id, strip(graph[id].Name));
-  while (queue.length) {
-    const next = [];
-    for (const id of queue) for (const nb of Object.keys(graph[id].Neighbours || {})) if (graph[nb] && !label.has(nb)) { label.set(nb, label.get(id)); next.push(nb); }
-    queue = next;
-  }
+  const label = zoneLabels(graph);
   const zones = new Map();
   for (const [id, z] of label) { if (z === 'no_area') continue; if (!zones.has(z)) zones.set(z, []); zones.get(z).push(id); }
   const out = {};

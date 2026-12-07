@@ -1,0 +1,15 @@
+{
+ "Приблизить": "Zoom in",
+ "Отдалить": "Zoom out",
+ "Расширить": "Expand",
+ "Где ловить": "Where to fish",
+ "Откуда идти": "Start from",
+ "или нажми на схему там, где стоишь": "or tap the scheme where you stand",
+ "≈ {0} бл. по тропам": "≈ {0} blocks along the paths",
+ "{0} зона ловли{1}{2} · север сверху. Точки на схеме — тропы острова, а не рельеф: путь показывает направление, в игре он не проверялся.": "{0} fishing zone{1}{2} · north is up. Dots are island paths, not terrain: the route shows the direction and was not checked in game.",
+ "точки гейзера": "geyser spots",
+ "точка ловли": "fishing spot",
+ " · {0} путь": " · {0} route",
+ "Схема острова": "Island scheme",
+ "На схеме острова ›": "On the island scheme ›"
+}

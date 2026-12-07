@@ -3,5 +3,8 @@
  "Раздел не найден": "Section not found",
  "Моб не найден": "Mob not found",
  "NPC не найден": "NPC not found",
- "Остров не найден": "Island not found"
+ "Остров не найден": "Island not found",
+ "Схемы этого острова нет": "No scheme for this island",
+ "Точки задаются как x,y,z или x,z": "Points are given as x,y,z or x,z",
+ "Маршрута нет": "No route"
 }

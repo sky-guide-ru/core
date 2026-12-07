@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.10
+
+- RU: схема острова и маршрут для мест ловли Trophy Fish. Справочник получает `maps.crimson_isle` (`islandMap` в catalog/sources/skyhanni.js: тропы графа SkyHanni по сетке 6 блоков, разложенные по зонам, и warp) и `walk.crimson_isle` (`walkGraph`: точки и рёбра для расчёта пути). `wiki/world.js`: `islandMap(id, cat)` и `islandRoute(id, cat, { from, to })` — кратчайший путь по тропам до точки от заданного места или от warp, откуда ближе, с длиной от каждого warp. Способ рыбалки в вики получает `map`, плитка вида в гайде Trophy Fish — `map: { island, zones, coords }`. Путь — ориентир: в игре он не проверялся.
+- EN: Crimson Isle top-down scheme and walking route for Trophy Fish spots: catalog `maps` and `walk`, `islandMap` and `islandRoute` in the wiki module.
+
 ## 0.5.9
 
 - RU: «Как получить» у Trophy Fish в вики: вместо сырого ключа `island:crimson_isle` — зона, точное условие, шанс вида, доля тира с гарантией, наживка и ссылка на гайд. Факты видов переехали из `guides/trophy-data.js` в справочник (`catalog/data/trophy-facts.json`): сборка кладёт в источник `zones`, `zone`, `chance`, `tier`, `text`, `bait`, гайд читает ту же таблицу. `waysFor` отдаёт `place` — название места словами для способов fishing, found, event, lore (`placeName`), у рыбалки ещё `liquid`. Сверка с вики 07.12.2026: Corrupted Bait −50% Fishing Speed, Chilled to the Bone у Skeleton Fish, Gold Bait у Golden Fish, оговорка о зоне у Gusher. В гайде Trophy Fish блоки «Все 18 видов» и «Где ловить несколько видов разом» идут сразу после наград Odger.
