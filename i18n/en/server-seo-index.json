@@ -14,5 +14,7 @@
  "- [Все гайды одним файлом]({0}/llms-full.txt)": "- [All guides in one file]({0}/llms-full.txt)",
  "# {0}: все гайды по Hypixel SkyBlock на русском": "# {0}: all Hypixel SkyBlock guides",
  "> Источник: {0}/guides. Названия предметов, NPC и мест — по-английски, как в игре.": "> Source: {0}/guides. Item, NPC and location names are in English, as in the game.",
- "Адрес: {0}/guides/{1}": "URL: {0}/guides/{1}"
+ "Адрес: {0}/guides/{1}": "URL: {0}/guides/{1}",
+ "Предметы из гайда": "Items in this guide",
+ "Связанные предметы": "Related items"
 }
