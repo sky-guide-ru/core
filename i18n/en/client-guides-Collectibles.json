@@ -64,5 +64,7 @@
  "Подробнее на Wiki": "More on the Wiki",
  "Отмечено на сайте: {0} из {1}. Общий счётчик Hypixel включает также рыбалку, Catacombs и другие источники. По нему нельзя определить, какие именно души собраны.": "Marked on the website: {0} of {1}. Hypixel’s overall count also includes fishing, Catacombs and other sources. It cannot identify which souls have been collected.",
  "Отмечай каждую полученную душу отдельно. Hypixel сообщает общий итог и не определяет эти отметки автоматически. Для Fairy Grotto отметь первую и вторую выловленные души; прогресс можно сверить в Quest Log → Fairy Souls в игре.": "Mark each collected soul separately. Hypixel reports the overall count and does not set these marks automatically. For Fairy Grotto, mark the first and second souls you fish up; check progress in Quest Log → Fairy Souls in game.",
- "Отмечай каждую полученную душу отдельно. Hypixel сообщает общий итог и не определяет эти отметки автоматически. Прогресс можно сверить в Quest Log → Fairy Souls в игре.": "Mark each collected soul separately. Hypixel reports the overall count and does not set these marks automatically. Check progress in Quest Log → Fairy Souls in game."
+ "Отмечай каждую полученную душу отдельно. Hypixel сообщает общий итог и не определяет эти отметки автоматически. Прогресс можно сверить в Quest Log → Fairy Souls в игре.": "Mark each collected soul separately. Hypixel reports the overall count and does not set these marks automatically. Check progress in Quest Log → Fairy Souls in game.",
+ "Душа №{0}: {1} {2} {3}": "Soul #{0}: {1} {2} {3}",
+ "душа": "soul"
 }

@@ -666,5 +666,9 @@
  "Схема острова с путём до рыбы": "Island scheme with a route to the fish",
  "Карточка трофейной рыбы в [вики](wiki) рисует Crimson Isle сверху: зона ловли, точка и путь по тропам.": "Trophy fish cards in the [wiki](wiki) draw Crimson Isle from above: fishing zone, spot and a route along the paths.",
  "Старт пути — любой warp острова или нажатие на схему там, где стоишь; длина пути считается в блоках.": "The route starts at any island warp or where the scheme is tapped; its length is counted in blocks.",
- "Схему можно приблизить и развернуть на весь экран; в гайде [Trophy Fish](guides/trophy#fish) она открывается кнопкой у вида.": "The scheme zooms and expands to full screen; in the [Trophy Fish](guides/trophy#fish) guide a button on each species opens it."
+ "Схему можно приблизить и развернуть на весь экран; в гайде [Trophy Fish](guides/trophy#fish) она открывается кнопкой у вида.": "The scheme zooms and expands to full screen; in the [Trophy Fish](guides/trophy#fish) guide a button on each species opens it.",
+ "Карты островов с NPC и душами": "Island maps with NPCs and souls",
+ "Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.": "Fairy Souls in [Souls and collections](guides/collectibles#fairy-sources) are shown as dots on the island map.",
+ "Страница NPC в [вики](wiki) показывает, где он стоит, и путь по тропам от ближайшего warp.": "An NPC page in the [wiki](wiki) shows where the NPC stands and the trail from the nearest warp.",
+ "Карты есть для Hub, Spider's Den, Farming Islands, Dwarven Mines и Jerry's Workshop.": "Maps cover the Hub, Spider's Den, Farming Islands, Dwarven Mines and Jerry's Workshop."
 }

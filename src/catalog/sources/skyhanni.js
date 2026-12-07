@@ -69,15 +69,20 @@ export function skyhanniData(sh = {}, resolve, mobs = new Map()) {
     navigation[island] = n;
   }
   const lavaSpots = zoneSpots(sh.islandGraphs?.CRIMSON_ISLE);
-  // Схемы островов для сайта: пока только Crimson Isle (места Trophy Fish)
-  const maps = { crimson_isle: islandMap(sh.islandGraphs?.CRIMSON_ISLE) };
-  for (const k of Object.keys(maps)) if (!maps[k]) delete maps[k];
-  const walk = maps.crimson_isle ? { crimson_isle: walkGraph(sh.islandGraphs.CRIMSON_ISLE) } : {};
+  // Схемы и тропы островов для сайта (ключ — id острова как в NEU): те острова, для которых у сайта есть сверенный снимок сверху
+  const maps = {}, walk = {};
+  for (const [id, g] of Object.entries(MAP_GRAPHS)) {
+    const m = islandMap(sh.islandGraphs?.[g]);
+    if (m) { maps[id] = m; walk[id] = walkGraph(sh.islandGraphs[g]); }
+  }
   // Одна вещь в одном месте — один источник: Trophy Fish есть и в FishingProfitItems, и в TrophyFish (там подробнее)
   const uniq = new Map();
   for (const x of sources) { const k = `${x.output}|${x.where}`; const old = uniq.get(k); if (!old || (x.condition && !old.condition)) uniq.set(k, x); }
   return { sources: [...uniq.values()], unresolved, seaCreatures: [...new Set(seaCreatures)], pois, navigation, lavaSpots, maps, walk };
 }
+
+/** Остров сайта (id NEU) → граф SkyHanni, по которому строятся схема и маршруты */
+export const MAP_GRAPHS = { hub: 'HUB', combat_1: 'SPIDER_DEN', farming_1: 'THE_FARMING_ISLANDS', mining_3: 'DWARVEN_MINES', winter: 'WINTER', crimson_isle: 'CRIMSON_ISLE' };
 
 /** Зона каждой точки графа острова: от меток зон (tag area) волной по тропам. @returns {Map<string, string>} */
 function zoneLabels(graph) {

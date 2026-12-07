@@ -63,6 +63,11 @@ function trophyWay(cat, s) {
   };
 }
 
+/** Где стоит NPC, если у острова есть схема: { coords: [{ x, y, z, kind: 'npc' }], map } — карточка рисует точку и путь от warp */
+function npcSpot(cat, n) {
+  return n?.x != null && n?.z != null && cat.maps?.[n.island] ? { coords: [{ x: n.x, y: n.y, z: n.z, kind: 'npc' }], map: n.island } : {};
+}
+
 /** Сундук данжа из пометок NEU: «Found in: Bedrock Chest», «Chest Price: 25,000,000 coins» */
 function chestOf(extra = []) {
   let chest = null, cost = null;
@@ -258,8 +263,8 @@ export function waysFor(id, cat) {
     const w = { kind: s.kind, count: s.count || 1, inputs };
     if (s.kind === 'craft') Object.assign(w, { req: s.req ? strip(s.req).replace(/^Requires:\s*/i, '') : null, station: s.station || null, unlock: s.unlock || null });
     else if (s.kind === 'forge') Object.assign(w, { coins: s.coins || 0, duration: s.duration || 0 });
-    else if (s.kind === 'npc_shop') Object.assign(w, { coins: s.coins || 0, npc });
-    else if (s.kind === 'trade') Object.assign(w, { npc });
+    else if (s.kind === 'npc_shop') Object.assign(w, { coins: s.coins || 0, npc }, npcSpot(cat, by));
+    else if (s.kind === 'trade') Object.assign(w, { npc }, npcSpot(cat, by));
     else if (s.kind === 'kat') Object.assign(w, { coins: s.coins || 0, duration: s.duration || 0 });
     else if (['lore', 'event', 'found', 'fishing'].includes(s.kind)) {
       Object.assign(w, { where: s.where || null, place: placeName(cat, s.where), zone: s.zone || null, chance: s.chance ?? null });

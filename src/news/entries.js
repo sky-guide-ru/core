@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-islands', date: '2026-12-07', kind: 'new', title: 'Карты островов с NPC и душами',
+    items: [
+      'Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.',
+      'Страница NPC в [вики](wiki) показывает, где он стоит, и путь по тропам от ближайшего warp.',
+      'Карты есть для Hub, Spider\'s Den, Farming Islands, Dwarven Mines и Jerry\'s Workshop.',
+    ],
+  },
+  {
     id: '2026-12-07-map', date: '2026-12-07', kind: 'new', title: 'Схема острова с путём до рыбы',
     items: [
       'Карточка трофейной рыбы в [вики](wiki) рисует Crimson Isle сверху: зона ловли, точка и путь по тропам.',
