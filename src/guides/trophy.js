@@ -327,7 +327,7 @@ export default {
     const tf = f.trophyFish || {};
     const counts = f.trophyTiers || trophyTierCounts(tf);
     // координаты мест ловли — из справочника (точки лавы в зонах вида, гейзеры с вики)
-    const fish = fishState(tf).map(x => ({ ...x, coords: ctx.catalog?.sources?.[`fishing:${fishId(x.key)}`]?.coords || [] }));
+    const fish = fishState(tf).map(x => ({ ...x, coords: ctx.catalog?.sources?.[`fishing:${fishId(x.key)}`]?.coords || [], map: ctx.catalog?.maps?.crimson_isle ? 'crimson_isle' : null }));
     const tfc = trophyChance(m, ctx);
     const slugPet = !!petOf(m, 'SLUG');
     // План считается для каждой лавовой удочки игрока; по умолчанию та, с которой Master ближе всего

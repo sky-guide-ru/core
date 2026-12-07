@@ -314,6 +314,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     nodes: Object.fromEntries(nodes),
     edges,
     navigation: sh.navigation,
+    maps: sh.maps || {},
+    walk: sh.walk || {},
   };
   catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: [...sh.unresolved, ...wk.unresolved.map(raw => ({ from: 'wiki', raw }))], orphanSources, stubs, skipped, prev, labels });
   return catalog;

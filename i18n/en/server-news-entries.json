@@ -662,5 +662,9 @@
  "Исправлен сбой, из-за которого [гайд Taming](guides/taming) не открывался с активным питомцем 100 уровня без предмета.": "Fixed a failure that kept the [Taming guide](guides/taming) from opening with an active level 100 pet holding no item.",
  "Где ловить каждую Trophy Fish": "Where to catch each Trophy Fish",
  "Карточка трофейной рыбы в [вики](wiki) называет зону, условие ловли, шанс вида и долю тира.": "A Trophy Fish card in the [wiki](wiki) now names the zone, the catch condition, the species chance and the tier share.",
- "Блок [Все 18 видов](guides/trophy#fish) в гайде Trophy Fish идёт сразу после наград Odger.": "The [All 18 species](guides/trophy#fish) block in the Trophy Fish guide now comes right after the Odger rewards."
+ "Блок [Все 18 видов](guides/trophy#fish) в гайде Trophy Fish идёт сразу после наград Odger.": "The [All 18 species](guides/trophy#fish) block in the Trophy Fish guide now comes right after the Odger rewards.",
+ "Схема острова с путём до рыбы": "Island scheme with a route to the fish",
+ "Карточка трофейной рыбы в [вики](wiki) рисует Crimson Isle сверху: зона ловли, точка и путь по тропам.": "Trophy fish cards in the [wiki](wiki) draw Crimson Isle from above: fishing zone, spot and a route along the paths.",
+ "Старт пути — любой warp острова или нажатие на схему там, где стоишь; длина пути считается в блоках.": "The route starts at any island warp or where the scheme is tapped; its length is counted in blocks.",
+ "Схему можно приблизить и развернуть на весь экран; в гайде [Trophy Fish](guides/trophy#fish) она открывается кнопкой у вида.": "The scheme zooms and expands to full screen; in the [Trophy Fish](guides/trophy#fish) guide a button on each species opens it."
 }

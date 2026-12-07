@@ -126,6 +126,62 @@ export function islandList(cat) {
     souls: nodeOf(cat, `fairy_souls:${n.island}`)?.count || 0, warps: I.warps.filter(w => w.island === n.island).length }));
 }
 
+/** Схема острова сверху (тропы по зонам, см. catalog islandMap): { box, grid, zones, warps } или null */
+export function islandMap(id, cat) {
+  return cat?.maps?.[id] || null;
+}
+
+const walkMemo = new WeakMap();
+function walkIndex(g) {
+  if (!walkMemo.has(g)) {
+    const n = g.p.length / 3, adj = Array.from({ length: n }, () => []);
+    for (let i = 0; i < g.e.length; i += 3) { adj[g.e[i]].push(g.e[i + 1], g.e[i + 2]); adj[g.e[i + 1]].push(g.e[i], g.e[i + 2]); }
+    walkMemo.set(g, adj);
+  }
+  return walkMemo.get(g);
+}
+/** Ближайшая точка графа: point = [x, y, z] или [x, z] (тогда высота не учитывается) */
+function nearestNode(g, point) {
+  const flat = point.length < 3; const [x, y, z] = flat ? [point[0], 0, point[1]] : point;
+  let best = -1, bd = Infinity;
+  for (let i = 0; i < g.p.length; i += 3) { const d = Math.hypot(g.p[i] - x, flat ? 0 : g.p[i + 1] - y, g.p[i + 2] - z); if (d < bd) { bd = d; best = i / 3; } }
+  return best;
+}
+/** Кратчайшие пути по тропам от точки до всех остальных (Дейкстра с кучей) */
+function walkFrom(g, start) {
+  const adj = walkIndex(g), n = adj.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
+  const heap = [[0, start]]; dist[start] = 0;
+  const up = () => { let i = heap.length - 1; while (i > 0) { const k = (i - 1) >> 1; if (heap[k][0] <= heap[i][0]) break; [heap[k], heap[i]] = [heap[i], heap[k]]; i = k; } };
+  const down = () => { let i = 0; for (;;) { let m = i; const l = i * 2 + 1, r = l + 1; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } };
+  while (heap.length) {
+    const [d, u] = heap[0]; const last = heap.pop(); if (heap.length) { heap[0] = last; down(); }
+    if (d > dist[u]) continue;
+    for (let i = 0; i < adj[u].length; i += 2) { const v = adj[u][i], nd = d + adj[u][i + 1]; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; heap.push([nd, v]); up(); } }
+  }
+  return { dist, prev };
+}
+
+/**
+ * Маршрут по тропам острова до точки `to`: от точки `from` или, если она не задана, от того warp острова, откуда идти ближе.
+ * Тропы — граф SkyHanni: это ориентир, в игре путь не проверялся (где-то может понадобиться прыжок или Grappling Hook).
+ * @param {{ from?: number[], to: number[] }} opt  точки [x, y, z] или [x, z]
+ * @returns {{ len: number, pts: number[][], from: { name: string|null, x, y, z }, to: { x, y, z }, warps: { name, len }[] }|null}
+ *   pts — путь сверху [[x, z], …]; warps — длина пути от каждого warp (для выбора старта)
+ */
+export function islandRoute(id, cat, { from = null, to } = {}) {
+  const g = cat?.walk?.[id], map = cat?.maps?.[id];
+  if (!g || !to || to.length < 2 || to.some(v => !Number.isFinite(v)) || (from && (from.length < 2 || from.some(v => !Number.isFinite(v))))) return null;
+  const xyz = i => ({ x: g.p[i * 3], y: g.p[i * 3 + 1], z: g.p[i * 3 + 2] });
+  const end = nearestNode(g, to);
+  const { dist, prev } = walkFrom(g, end); // граф без направлений: путь от цели — тот же, что к цели
+  const warps = (map?.warps || []).map(w => ({ name: w.name, node: nearestNode(g, [w.x, w.y, w.z]) })).map(w => ({ ...w, len: dist[w.node] })).filter(w => Number.isFinite(w.len)).sort((a, b) => a.len - b.len);
+  const start = from ? nearestNode(g, from) : warps[0]?.node;
+  if (start == null || start < 0 || !Number.isFinite(dist[start])) return null;
+  const pts = [];
+  for (let u = start; u !== -1; u = prev[u]) pts.push([g.p[u * 3], g.p[u * 3 + 2]]);
+  return { len: Math.round(dist[start]), pts, from: { name: from ? null : warps[0].name, ...xyz(start) }, to: xyz(end), warps: warps.map(w => ({ name: w.name, len: Math.round(w.len) })) };
+}
+
 /** Страница острова */
 export function islandPage(id, cat) {
   const n = nodeOf(cat, `island:${id}`);

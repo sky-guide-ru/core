@@ -481,3 +481,34 @@ test('Trophy Fish: координаты — точка лавы зоны из г
   assert.equal(g.length, 9);
   assert.equal(g[0].kind, 'geyser');
 });
+
+test('Схема острова и маршрут: тропы SkyHanni по зонам, путь от ближайшего warp или от своей точки', async () => {
+  const { islandMap, walkGraph } = await import('../src/catalog/sources/skyhanni.js');
+  const { islandRoute, islandMap: mapOf } = await import('../src/wiki/index.js');
+  // warp — 20 блоков тропой до зоны, обходная тропа длиннее; точка 9 ни с чем не связана
+  const graph = {
+    0: { Position: '0:80:0', Name: '/warp crimson', Tags: ['warp'], Neighbours: { 1: 10, 4: 30 } },
+    1: { Position: '10:80:0', Name: 'Mystic Marsh', Tags: ['area'], Neighbours: { 0: 10, 2: 10 } },
+    2: { Position: '20:77:0', Name: 'Fishing Hotspot', Tags: ['fishing_hotspot'], Neighbours: { 1: 10, 4: 30 } },
+    4: { Position: '10:80:25', Name: '/warp far', Tags: ['warp'], Neighbours: { 0: 30, 2: 30 } },
+    9: { Position: '500:80:500', Neighbours: {} },
+  };
+  const map = islandMap(graph, 6);
+  assert.deepEqual(map.box, [0, 0, 500, 500]);
+  assert.deepEqual(map.warps.map(w => w.name), ['/warp crimson', '/warp far']);
+  const marsh = map.zones.find(z => z.name === 'Mystic Marsh');
+  assert.ok(marsh && marsh.pts.length % 2 === 0 && marsh.pts.length >= 2, 'точки зоны — плоский список x, z');
+  const walk = walkGraph(graph);
+  assert.equal(walk.p.length, 15); assert.equal(walk.e.length, 4 * 3, 'каждая тропа один раз');
+  const cat = { maps: { crimson_isle: map }, walk: { crimson_isle: walk } };
+  assert.equal(mapOf('crimson_isle', cat), map); assert.equal(mapOf('hub', cat), null);
+  const r = islandRoute('crimson_isle', cat, { to: [20, 77, 0] });
+  assert.equal(r.len, 20); assert.equal(r.from.name, '/warp crimson');
+  assert.deepEqual(r.pts, [[0, 0], [10, 0], [20, 0]]);
+  assert.deepEqual(r.warps, [{ name: '/warp crimson', len: 20 }, { name: '/warp far', len: 30 }]);
+  const mine = islandRoute('crimson_isle', cat, { from: [11, 24], to: [20, 77, 0] });
+  assert.equal(mine.len, 30); assert.equal(mine.from.name, null); assert.deepEqual(mine.pts, [[10, 25], [20, 0]]);
+  assert.equal(islandRoute('crimson_isle', cat, { from: [500, 500], to: [20, 77, 0] }), null, 'тропы туда нет');
+  assert.equal(islandRoute('hub', cat, { to: [0, 0, 0] }), null);
+  assert.equal(islandRoute('crimson_isle', cat, { to: [NaN, 0] }), null);
+});
