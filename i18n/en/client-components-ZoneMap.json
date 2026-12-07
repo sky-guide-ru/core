@@ -11,5 +11,9 @@
  "точка ловли": "fishing spot",
  " · {0} путь": " · {0} route",
  "Схема острова": "Island scheme",
- "На схеме острова ›": "On the island scheme ›"
+ "На схеме острова ›": "On the island scheme ›",
+ "{0} зона ловли{1}{2} · север сверху. {3}: путь показывает направление, в игре он не проверялся.{4}": "{0} fishing zone{1}{2} · north is up. {3}: the route shows the direction and was not checked in game.{4}",
+ "Золотые точки — тропы зоны ловли": "Gold dots are the paths of the fishing zone",
+ "Точки на схеме — тропы острова, а не рельеф": "Dots are island paths, not terrain",
+ " Снимок острова: {0}.": " Island image: {0}."
 }
