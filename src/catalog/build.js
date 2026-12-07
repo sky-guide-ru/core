@@ -19,6 +19,7 @@ import { essenceSources } from './sources/essence.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
+const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
 
@@ -166,6 +167,15 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const s of neuSrc) if (s.kind === 'drop') { const f = DROP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, f); }
   // Ручные поправки цен у NPC (data/shop-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
+  // Trophy Fish (data/trophy-facts.json): зоны, точное условие и наживка с вики; шанс вида — из SkyHanni, а где его нет — с вики
+  for (const s of sh.sources) if (s.category === 'Trophy Fish') {
+    const m = /^(.+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(resolve(s.output) || s.output);
+    const f = m && TROPHY_FACTS[m[1].toLowerCase()];
+    if (!m) continue;
+    const chance = s.rate != null ? s.rate / 100 : f?.base ?? null;
+    Object.assign(s, { species: m[1].toLowerCase(), tier: m[2].toLowerCase(), liquid: 'lava', ...(chance != null ? { chance } : {}),
+      ...(f ? { zones: f.zones || [], zone: (f.zones || []).join(', ') || null, text: f.cond, ...(f.bait ? { bait: f.bait } : {}) } : {}) });
+  }
   const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
   const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();

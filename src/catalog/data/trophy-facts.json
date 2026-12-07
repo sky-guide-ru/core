@@ -1,0 +1,144 @@
+{
+  "_comment": "Факты вики о Trophy Fish, которых нет в данных игры: зоны, точные условия, наживка. Сверено 07.12.2026 с hypixelskyblock.minecraft.wiki (Trophy Fish, Trophy Fish/List) и SkyHanni-REPO TrophyFish.json. zones — зоны Crimson Isle, где должен быть поплавок (пусто — любая лава острова). base — шанс вида за улов, если в SkyHanni его нет. _rules — броски тира сверху вниз (алмаз → золото → серебро, иначе бронза) и гарантия: N-й улов вида даёт этот тир; need — без чего трофеи не ловятся.",
+  "_rules": { "roll": { "diamond": 0.002, "gold": 0.02, "silver": 0.25 }, "pity": { "gold": 100, "diamond": 600 }, "need": "Нужны лавовая удочка (Starter Lava Rod бесплатно даёт Odger, Fishing 10) и доступ на Crimson Isle (Combat 22)." },
+  "blobfish": {
+    "zones": [],
+    "base": 0.25,
+    "spot": "любая лава Crimson Isle",
+    "cond": "Без условий.",
+    "group": "any"
+  },
+  "sulphur_skitter": {
+    "zones": [],
+    "base": 0.3,
+    "spot": "лава рядом с блоком Sulphur Ore",
+    "cond": "Ты сам должен стоять не дальше 4 блоков от блока Sulphur Ore (с 0.20.6; раньше было 8).",
+    "group": "sulphur"
+  },
+  "gusher": {
+    "zones": [],
+    "base": 0.2,
+    "spot": "лава у Blazing Volcano после извержения",
+    "cond": "Ловится с 7-й по 16-ю минуту после извержения вулкана, в остальное время не клюёт. Вики расходится, нужна ли зона Blazing Volcano: надёжнее ловить в ней.",
+    "group": "any"
+  },
+  "steaming_hot_flounder": {
+    "zones": [ "Blazing Volcano" ],
+    "base": 0.2,
+    "spot": "гейзеры Blazing Volcano",
+    "cond": "Поплавок не дальше 2 блоков от гейзера (белые частицы над лавой) в зоне Blazing Volcano.",
+    "group": "volcano"
+  },
+  "obfuscated_fish_1": {
+    "zones": [],
+    "base": 0.25,
+    "spot": "любая лава, наживка Corrupted Bait",
+    "cond": "Только с Corrupted Bait в Fishing Bag. Наживка снижает Fishing Speed на 50%. Ещё падает с «испорченных» (corrupted) Sea Creatures с шансом 50%.",
+    "group": "obf",
+    "bait": "CORRUPTED_BAIT"
+  },
+  "slugfish": {
+    "zones": [],
+    "base": 0.15,
+    "spot": "любая лава, не подсекай 20 секунд",
+    "cond": "От заброса до подсечки должно пройти не меньше 20 секунд (10 секунд с питомцем Slug).",
+    "group": "any",
+    "slow": true
+  },
+  "flyfish": {
+    "zones": [ "Blazing Volcano" ],
+    "base": 0.08,
+    "spot": "Blazing Volcano, с высоты 8+ блоков",
+    "cond": "Поплавок в зоне Blazing Volcano и минимум на 8 блоков ниже тебя: забрасывай с уступа над лавой.",
+    "group": "volcano"
+  },
+  "obfuscated_fish_2": {
+    "zones": [],
+    "base": 0.2,
+    "spot": "любая лава, наживка Obfuscated 1",
+    "cond": "Наживка — пойманная Obfuscated 1 (лежит в Fishing Bag, тратится по одной за улов).",
+    "group": "obf",
+    "bait": "OBFUSCATED_FISH_1_BRONZE"
+  },
+  "lava_horse": {
+    "zones": [],
+    "base": 0.04,
+    "spot": "любая лава Crimson Isle",
+    "cond": "Без условий.",
+    "group": "any"
+  },
+  "mana_ray": {
+    "zones": [],
+    "base": 0.012,
+    "spot": "любая лава, много маны",
+    "cond": "Нужно минимум 1200 маны. Шанс = мана ÷ 1000 % (1200 маны → 1,2%, 2400 → 2,4%): надень сет на Intelligence.",
+    "group": "any",
+    "mana": true,
+    "hard": "шанс зависит от маны: при 1200 мане всего 1,2%"
+  },
+  "volcanic_stonefish": {
+    "zones": [ "Blazing Volcano" ],
+    "base": 0.03,
+    "spot": "лава Blazing Volcano",
+    "cond": "Поплавок в зоне Blazing Volcano.",
+    "group": "volcano"
+  },
+  "vanille": {
+    "zones": [],
+    "base": 0.08,
+    "spot": "любая лава, Starter Lava Rod",
+    "cond": "Только Starter Lava Rod без зачарований. Детали удочки, Reforge, Gemstones и Wet Book можно.",
+    "group": "vanille",
+    "hard": "с Starter Lava Rod всего +5 Trophy Chance от удочки"
+  },
+  "obfuscated_fish_3": {
+    "zones": [],
+    "base": 0.1,
+    "spot": "любая лава, наживка Obfuscated 2",
+    "cond": "Наживка — пойманная Obfuscated 2. Цепочка: Corrupted Bait → Obfuscated 1 → Obfuscated 2 → Obfuscated 3.",
+    "group": "obf",
+    "bait": "OBFUSCATED_FISH_2_BRONZE",
+    "hard": "каждая попытка съедает одну Obfuscated 2, а та сама ловится только на Obfuscated 1"
+  },
+  "skeleton_fish": {
+    "zones": [ "Burning Desert", "Dragontail" ],
+    "base": 0.02,
+    "spot": "Burning Desert (или Dragontail)",
+    "cond": "Поплавок в зоне Burning Desert. Dragontail тоже считается. Перк Chilled to the Bone у Researcher Beryl (Fossil Essence) повышает шанс на 2–20%.",
+    "group": "desert",
+    "hard": "базовый шанс 2%"
+  },
+  "moldfin": {
+    "zones": [ "Mystic Marsh", "Scarleton" ],
+    "base": 0.02,
+    "spot": "Mystic Marsh (или Scarleton)",
+    "cond": "Поплавок в зоне Mystic Marsh. Scarleton тоже считается; на западном краю Marsh клюёт ещё и Volcanic Stonefish.",
+    "group": "marsh",
+    "hard": "базовый шанс 2%"
+  },
+  "soul_fish": {
+    "zones": [ "Stronghold" ],
+    "base": 0.02,
+    "spot": "лава Stronghold",
+    "cond": "Поплавок в зоне Stronghold.",
+    "group": "stronghold",
+    "hard": "базовый шанс 2%"
+  },
+  "karate_fish": {
+    "zones": [ "Dojo" ],
+    "base": 0.02,
+    "spot": "лава Dojo",
+    "cond": "Поплавок в зоне Dojo.",
+    "group": "dojo",
+    "hard": "базовый шанс 2% (до 0.20.9 был 1%)"
+  },
+  "golden_fish": {
+    "zones": [],
+    "base": null,
+    "spot": "любая лава, долгая рыбалка",
+    "group": "any",
+    "golden": true,
+    "cond": "Появляется не раньше 8 минут рыбалки: шанс растёт от 0% на 8-й минуте до 100% на 12-й (бросок каждую секунду, пока поплавок в лаве). Trophy Chance на неё не действует. Всплывает золотой головой в лаве: подсекай её, пока не появится «The Golden Fish escapes your hook but looks weakened», потом снова, пока не будет «The Golden Fish is weak!», и тогда тяни. После поимки отсчёт начинается заново. Атрибут Gold Bait (осколок Goldfin) сокращает ожидание на 30–300 секунд. В лаве глубиной в полблока не появляется.",
+    "hard": "не больше одной примерно за 8–12 минут, Trophy Chance не помогает"
+  }
+}

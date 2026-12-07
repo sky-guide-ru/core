@@ -83,5 +83,7 @@
  "Две книги одного уровня на Anvil дают книгу уровнем выше. Начать можно с любого шага, уровни опыта на объединение не тратятся.": "Two books of the same level on an Anvil make a book one level higher. You can start at any step, and combining costs no experience levels.",
  "начать отсюда": "start here",
  "по {0} за штуку": "{0} each",
- "заявкой {0}": "buy order {0}"
+ "заявкой {0}": "buy order {0}",
+ "Рыбалка в лаве": "Lava fishing",
+ "за улов": "per catch"
 }

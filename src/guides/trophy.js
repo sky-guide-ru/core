@@ -552,6 +552,11 @@ export default {
     const ladder = petLadder(ctx, 'trophy').rows;
     sections.push(petsBlock(ctx, petLadderSection(ctx, 'trophy', { title: 'Питомцы для Trophy Fish' }), PET_ITEMS.filter(i => i.group === 'Fishing'), ladder.map(r => r.type), ladder, { goals: TROPHY_PET_GOALS, tip: 'Spinosaurus — основной питомец для трофеев; Slug надевай только на Slugfish.' }));
 
+    // «Где и как ловить» — сразу после наград Odger: это первый вопрос к гайду, расчёты плана и стата идут ниже
+    const where = sections.filter(x => x.news === 'fish' || x.news === 'spots');
+    const rest = sections.filter(x => !where.includes(x));
+    const at = rest.findIndex(x => x.news === 'odger') + 1;
+    sections.splice(0, sections.length, ...rest.slice(0, at), ...where, ...rest.slice(at));
     const tierLine = TIERS.map(t => tx`${TIER_RU[t]} ${counts.tiers[t].exact}/18`).join(' · ');
     return {
       summary: tx`${tierLine} · поймано ${fmtNum(total)} · Trophy Chance ~${fmtNum(tfc.total)}`,

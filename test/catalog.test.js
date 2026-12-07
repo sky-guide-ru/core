@@ -437,3 +437,23 @@ test('Essence: сундуки Catacombs и Kuudra за забег, Salvage од�
   const sa = sources.find(s => s.kind === 'salvage' && s.output === 'ESSENCE_WITHER');
   assert.equal(sa.inputs[0].id, 'SHADOW_ASSASSIN_CLOAK', 'обычная вещь, не STARRED_');
 });
+
+test('Trophy Fish: зоны, условие и шанс вида — из фактов справочника, а не сырой ключ острова', () => {
+  const n = { items: new Map([neuItem('MOLDFIN_BRONZE', 'Moldfin BRONZE', { rarity: 'EPIC' }), neuItem('MANA_RAY_GOLD', 'Mana Ray GOLD', { rarity: 'RARE' }), neuItem('OBFUSCATED_FISH_2_SILVER', 'Obfuscated-2 SILVER', { rarity: 'UNCOMMON' })]), constants: {} };
+  const h = { items: [{ id: 'MOLDFIN_BRONZE', name: 'Moldfin BRONZE', tier: 'EPIC' }, { id: 'MANA_RAY_GOLD', name: 'Mana Ray GOLD', tier: 'RARE' }, { id: 'OBFUSCATED_FISH_2_SILVER', name: 'Obfuscated-2 SILVER', tier: 'UNCOMMON' }] };
+  const sh = { constants: { TrophyFish: { trophy_fish: {
+    moldfin: { displayName: '§5Moldfin', description: '§7Caught in the Mystic Marsh.', rate: 2, fillet: { bronze: 32 } },
+    manaray: { displayName: '§9Mana Ray', description: '§7Caught when you have at least 1200 Mana.', fillet: { gold: 80 } },
+    obfuscatedfish2: { displayName: '§aObfuscated-2', description: '§7Caught with Obfuscated-1 bait.', rate: 20, fillet: { silver: 30 } },
+  } } } };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, now: 1 });
+  const m = c.sources['fishing:MOLDFIN_BRONZE'];
+  assert.deepEqual(m.zones, ['Mystic Marsh', 'Scarleton']);
+  assert.equal(m.zone, 'Mystic Marsh, Scarleton');
+  assert.equal(m.chance, 0.02);
+  assert.equal(m.tier, 'bronze');
+  assert.match(m.text, /Mystic Marsh/);
+  // шанса в SkyHanni нет — берётся с вики
+  assert.equal(c.sources['fishing:MANA_RAY_GOLD'].chance, 0.012);
+  assert.equal(c.sources['fishing:OBFUSCATED_FISH_2_SILVER'].bait, 'OBFUSCATED_FISH_1_BRONZE');
+});
