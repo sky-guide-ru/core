@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.16
+
+- Иконки: `composite` из паков (рукоять + сам бур, части питомцев, пылесосы и т.п.) рисуется всеми частями, а не только первой. Буры Titanium, Topaz и Jasper больше не выглядят как гем.
+
 ## 0.5.15
 
 - EN: переводы описаний для поиска у 11 гайдов (Combat, Dragons, Bestiary, The Forge, Garden, Reforges, Carnival, The Great Spook, Enchanting, Alchemy, Taming) и заголовков ссылок на предметы на страницах для поисковиков.

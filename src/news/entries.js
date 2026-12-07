@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-drills', date: '2026-12-07', kind: 'fix', title: 'Буры показываются целиком',
+    items: [
+      'Иконки буров в [плане](roadmap) и [гайде Mining](guides/mining) рисуются целиком, а не одной рукоятью.',
+    ],
+  },
+  {
     id: '2026-12-07-islands', date: '2026-12-07', kind: 'new', title: 'Карты островов с NPC и душами',
     items: [
       'Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.',

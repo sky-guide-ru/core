@@ -205,3 +205,26 @@ test('наложение слоёв не темнит полупрозрачны
   assert.deepEqual([px[0], px[1], px[2]], [255, 255, 255], 'белый остаётся белым');
   assert.ok(px[3] >= 190 && px[3] <= 193, `два слоя по 128 → ~192, а не ${px[3]}`);
 });
+
+test('composite: части (рукоять + бур) накладываются, а не берётся только первая', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'packs3-'));
+  const solid = (w, h, x0, x1, rgb) => { const p = new PNG({ width: w, height: h }); for (let y = 0; y < h; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4; p.data.set([...rgb, 255], i); } return PNG.sync.write(p); };
+  const z = new AdmZip();
+  z.addFile('pack.mcmeta', Buffer.from('{"pack":{"description":"H+"}}'));
+  const model = n => ({ type: 'minecraft:model', model: `hplus:${n}` });
+  const def = { model: { type: 'minecraft:condition', property: 'minecraft:component', predicate: 'minecraft:custom_data', value: { id: 'TITANIUM_DRILL_4' },
+    on_true: { type: 'minecraft:composite', models: [model('drill_4'), model('titanium_drill')] },
+    on_false: model('none') } };
+  z.addFile('assets/minecraft/items/prismarine_shard.json', Buffer.from(JSON.stringify(def)));
+  for (const n of ['drill_4', 'titanium_drill', 'none']) z.addFile(`assets/hplus/models/${n}.json`, Buffer.from(`{"parent":"item/generated","textures":{"layer0":"hplus:${n}"}}`));
+  z.addFile('assets/hplus/textures/drill_4.png', solid(16, 16, 0, 4, [255, 0, 0]));       // рукоять слева
+  z.addFile('assets/hplus/textures/titanium_drill.png', solid(16, 16, 8, 16, [0, 0, 255])); // сам бур справа
+  z.addFile('assets/hplus/textures/none.png', solid(16, 16, 0, 16, [1, 1, 1]));
+  z.writeZip(path.join(dir, 'Hypixel Plus 0.23.4.zip'));
+  loadPacks(dir);
+  const out = PNG.sync.read(packTexture('TITANIUM_DRILL_4').buf);
+  const at = x => [...out.data.subarray((8 * 16 + x) * 4, (8 * 16 + x) * 4 + 4)];
+  assert.deepEqual(at(1), [255, 0, 0, 255]);
+  assert.deepEqual(at(12), [0, 0, 255, 255]);
+  assert.equal(at(6)[3], 0);
+});
