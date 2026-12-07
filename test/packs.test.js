@@ -228,3 +228,23 @@ test('composite: части (рукоять + бур) накладываются
   assert.deepEqual(at(12), [0, 0, 255, 255]);
   assert.equal(at(6)[3], 0);
 });
+
+test('composite: ванильная часть без модели в паке берётся из ванильной текстуры', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'packs4-'));
+  const z = new AdmZip();
+  z.addFile('pack.mcmeta', Buffer.from('{"pack":{"description":"H+"}}'));
+  const def = { model: { type: 'minecraft:condition', property: 'minecraft:component', predicate: 'minecraft:custom_data', value: { id: 'GIFT_COMPASS' },
+    on_true: { type: 'minecraft:composite', models: [{ type: 'minecraft:model', model: 'minecraft:item/compass_16' }, { type: 'minecraft:model', model: 'hplus:ring' }] },
+    on_false: { type: 'minecraft:model', model: 'hplus:ring' } } };
+  z.addFile('assets/minecraft/items/compass.json', Buffer.from(JSON.stringify(def)));
+  z.addFile('assets/hplus/models/ring.json', Buffer.from('{"parent":"item/generated","textures":{"layer0":"hplus:ring"}}'));
+  const ring = new PNG({ width: 16, height: 16 }); ring.data.set([0, 255, 0, 255], (0 * 16 + 0) * 4);
+  z.addFile('assets/hplus/textures/ring.png', PNG.sync.write(ring));
+  z.writeZip(path.join(dir, 'Hypixel Plus 0.23.4.zip'));
+  loadPacks(dir);
+  const base = new PNG({ width: 16, height: 16 }); base.data.set([200, 100, 0, 255], (8 * 16 + 8) * 4);
+  const r = packTexture('GIFT_COMPASS', null, 'all', { vanilla: n => (n === 'compass_16' ? PNG.sync.write(base) : null) });
+  const out = PNG.sync.read(r.buf);
+  assert.deepEqual([...out.data.subarray((8 * 16 + 8) * 4, (8 * 16 + 8) * 4 + 4)], [200, 100, 0, 255]); // ванильный слой снизу
+  assert.deepEqual([...out.data.subarray(0, 4)], [0, 255, 0, 255]); // кольцо сверху
+});

@@ -227,7 +227,16 @@ function textureFromModel(pack, modelRef, opts) {
   if (!modelRef) return null;
   if (Array.isArray(modelRef)) {
     // composite: каждая часть — своя картинка, поверх друг друга (пустая или не найденная часть просто пропускается)
-    const parts = modelRef.map(r => textureFromModel(pack, r, opts)).filter(Boolean).map(firstFrame);
+    // Ванильная часть (minecraft:item/compass_16), которой нет в паке, — обычная текстура Minecraft с тем же именем
+    const part = r => {
+      const own = textureFromModel(pack, r, opts);
+      if (own || !/^(minecraft:)?(item\/)?[a-z0-9_]+$/.test(r)) return own;
+      const name = r.replace(/^minecraft:/, '').replace(/^item\//, '');
+      const v = opts?.vanilla?.(name);
+      if (!v) opts?.needs?.add(name);
+      return v || null;
+    };
+    const parts = modelRef.map(part).filter(Boolean).map(firstFrame);
     return parts.length ? composeLayers(parts) : null;
   }
   const m = resolveModel(pack, modelRef);
