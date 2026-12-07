@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.11
+
+- RU: перевод подписи схемы острова для варианта со снимком острова под тропами (web `ZoneMap`).
+- EN: translations for the island scheme caption with the island image backdrop.
+
 ## 0.5.10
 
 - RU: схема острова и маршрут для мест ловли Trophy Fish. Справочник получает `maps.crimson_isle` (`islandMap` в catalog/sources/skyhanni.js: тропы графа SkyHanni по сетке 6 блоков, разложенные по зонам, и warp) и `walk.crimson_isle` (`walkGraph`: точки и рёбра для расчёта пути). `wiki/world.js`: `islandMap(id, cat)` и `islandRoute(id, cat, { from, to })` — кратчайший путь по тропам до точки от заданного места или от warp, откуда ближе, с длиной от каждого warp. Способ рыбалки в вики получает `map`, плитка вида в гайде Trophy Fish — `map: { island, zones, coords }`. Путь — ориентир: в игре он не проверялся.
