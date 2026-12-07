@@ -47,10 +47,13 @@ function trophyWay(cat, s) {
     : s.tier === 'gold' ? ru`Золото — ${p} уловов этого вида; ${pity.gold}-й улов вида даёт золото наверняка, если его ещё не было.`
     : ru`Алмаз — ${p} уловов этого вида; ${pity.diamond}-й улов вида даёт алмаз наверняка, если его ещё не было.`;
   const fixed = f.golden || f.mana;
+  // вид без зоны: говорим прямо, что место любое (кроме привязанных к Sulphur Ore и извержению вулкана)
+  const anywhere = !s.zones?.length && !s.coords?.length && f.group !== 'sulphur' && s.species !== 'gusher';
   return {
     liquid: s.liquid || 'lava', zones: s.zones || [], chance: fixed ? null : s.chance ?? null,
     ...(f.golden ? { chanceText: 'примерно одна за 8–12 минут рыбалки' } : f.mana ? { chanceText: 'шанс = мана ÷ 1000 %' } : {}),
     notes: [
+      ...(anywhere ? ['Зона не важна: клюёт в любой лаве Crimson Isle.'] : []),
       ...(fixed ? [] : ['Стат Trophy Chance умножает шанс вида: база × (1 + стат/100).']),
       tier,
       need,
