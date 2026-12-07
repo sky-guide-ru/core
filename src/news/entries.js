@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-drills', date: '2026-12-07', kind: 'fix', title: 'Буры показываются целиком',
+    items: [
+      'Иконки буров в [плане](roadmap) и [гайде Mining](guides/mining) рисуются целиком, а не одной рукоятью.',
+    ],
+  },
+  {
     id: '2026-12-07-fisharmor', date: '2026-12-07', kind: 'fix', title: 'Совет по рыболовной броне точнее',
     items: [
       'Шаг про рыболовную броню в [«Что делать»](roadmap) считает с надетого сета: после Diver\'s Armor — Abyssal или Shark Scale.',

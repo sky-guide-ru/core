@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.17
+
+- Иконки: `composite` из паков (рукоять + сам бур, части питомцев, пылесосы и т.п.) рисуется всеми частями, а не только первой. Буры Titanium, Topaz и Jasper больше не выглядят как гем.
+
 ## 0.5.16
 
 - «Что делать»: лестница рыболовной брони по гайду Fishing (Angler → Salmon → Sponge → Diver's → Abyssal / Shark Scale → лава); с Diver's Armor шаг ведёт к Abyssal / Shark Scale, а не «начни с Sponge».
