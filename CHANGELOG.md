@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.14
+
+- Вики: у трофейной рыбы без зоны карточка прямо пишет, что она клюёт в любой лаве Crimson Isle.
+
 ## 0.5.13
 
 - Справочник: схемы и тропы (`maps`, `walk`) для Hub, Spider's Den, Farming Islands, Dwarven Mines и Jerry's Workshop, не только Crimson Isle (`MAP_GRAPHS`).
