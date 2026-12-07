@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-greenhouse', date: '2026-12-07', kind: 'better', title: 'Greenhouse: клетки и мутации из игры',
+    items: [
+      '[Развитие](greenhouse#path) само отмечает мутации, изученные в Crop Analyzer.',
+      '[Сетка](greenhouse#grid) показывает клетки, открытые в игре, и подбирает посадку под них.',
+    ],
+  },
+  {
     id: '2026-12-07-taming', date: '2026-12-07', kind: 'fix', title: 'Гайд Taming снова открывается',
     items: [
       'Исправлен сбой, из-за которого [гайд Taming](guides/taming) не открывался с активным питомцем 100 уровня без предмета.',

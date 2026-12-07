@@ -1,4 +1,7 @@
 {
+ "Greenhouse: клетки и мутации из игры": "Greenhouse: cells and mutations from the game",
+ "[Развитие](greenhouse#path) само отмечает мутации, изученные в Crop Analyzer.": "[Progression](greenhouse#path) marks the mutations analyzed in the Crop Analyzer on its own.",
+ "[Сетка](greenhouse#grid) показывает клетки, открытые в игре, и подбирает посадку под них.": "[Grid](greenhouse#grid) shows the cells unlocked in game and fits a planting to them.",
  "Новый раздел: Greenhouse и мутации": "New section: Greenhouse and mutations",
  "[Развитие](greenhouse#path) показывает следующую мутацию, а «Что посадить» — весь путь до семян.": "[Progression](greenhouse#path) shows the next mutation, and \"What to plant\" shows the whole path down to seeds.",
  "[Сетка](greenhouse#grid) проверяет расстановку и подбирает посадку под открытые клетки.": "[Grid](greenhouse#grid) checks a layout and finds a planting for your unlocked cells.",
