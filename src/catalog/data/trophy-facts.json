@@ -1,6 +1,6 @@
 {
-  "_comment": "Факты вики о Trophy Fish, которых нет в данных игры: зоны, точные условия, наживка. Сверено 07.12.2026 с hypixelskyblock.minecraft.wiki (Trophy Fish, Trophy Fish/List) и SkyHanni-REPO TrophyFish.json. zones — зоны Crimson Isle, где должен быть поплавок (пусто — любая лава острова). base — шанс вида за улов, если в SkyHanni его нет. _rules — броски тира сверху вниз (алмаз → золото → серебро, иначе бронза) и гарантия: N-й улов вида даёт этот тир; need — без чего трофеи не ловятся.",
-  "_rules": { "roll": { "diamond": 0.002, "gold": 0.02, "silver": 0.25 }, "pity": { "gold": 100, "diamond": 600 }, "need": "Нужны лавовая удочка (Starter Lava Rod бесплатно даёт Odger, Fishing 10) и доступ на Crimson Isle (Combat 22)." },
+  "_comment": "Факты вики о Trophy Fish, которых нет в данных игры: зоны, точные условия, наживка. Сверено 07.12.2026 с hypixelskyblock.minecraft.wiki (Trophy Fish, Trophy Fish/List) и SkyHanni-REPO TrophyFish.json. zones — зоны Crimson Isle, где должен быть поплавок (пусто — любая лава острова). base — шанс вида за улов, если в SkyHanni его нет. _rules — броски тира сверху вниз (алмаз → золото → серебро, иначе бронза) и гарантия: N-й улов вида даёт этот тир; need — без чего трофеи не ловятся. zoneCoords — точка лавы зоны, известная с вики (озеро Blazing Volcano); coords — точки с вики (гейзер Blazing Volcano каждые 10 минут переходит в одну из девяти).",
+  "_rules": { "roll": { "diamond": 0.002, "gold": 0.02, "silver": 0.25 }, "pity": { "gold": 100, "diamond": 600 }, "zoneCoords": { "Blazing Volcano": [ [-365, 118, -761] ] }, "need": "Нужны лавовая удочка (Starter Lava Rod бесплатно даёт Odger, Fishing 10) и доступ на Crimson Isle (Combat 22)." },
   "blobfish": {
     "zones": [],
     "base": 0.25,
@@ -26,6 +26,8 @@
     "zones": [ "Blazing Volcano" ],
     "base": 0.2,
     "spot": "гейзеры Blazing Volcano",
+    "coordsKind": "geyser",
+    "coords": [ [-397, 118, -772], [-390, 118, -754], [-386, 118, -795], [-377, 118, -767], [-365, 118, -761], [-360, 118, -782], [-357, 118, -797], [-344, 118, -786], [-349, 118, -766] ],
     "cond": "Поплавок не дальше 2 блоков от гейзера (белые частицы над лавой) в зоне Blazing Volcano.",
     "group": "volcano"
   },

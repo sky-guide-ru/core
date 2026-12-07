@@ -175,6 +175,12 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     const chance = s.rate != null ? s.rate / 100 : f?.base ?? null;
     Object.assign(s, { species: m[1].toLowerCase(), tier: m[2].toLowerCase(), liquid: 'lava', ...(chance != null ? { chance } : {}),
       ...(f ? { zones: f.zones || [], zone: (f.zones || []).join(', ') || null, text: f.cond, ...(f.bait ? { bait: f.bait } : {}) } : {}) });
+    // координаты: точки с вики (гейзеры), иначе точки лавы в зонах вида из графа SkyHanni
+    const coords = f?.coords?.length ? f.coords.map(([x, y, z]) => ({ x, y, z, kind: f.coordsKind || 'zone', zone: f.zones?.[0] || null }))
+      : (f?.zones || []).flatMap(zn => (TROPHY_FACTS._rules.zoneCoords?.[zn]?.map(([x, y, z]) => ({ x, y, z, kind: 'lava' })) || sh.lavaSpots?.[zn] || []).map(c => ({ ...c, zone: zn })));
+    // метка зоны (не лава) нужна, только когда точки лавы нет ни в одной зоне вида
+    const lava = coords.filter(c => c.kind !== 'zone');
+    if (coords.length) s.coords = lava.length ? lava : coords;
   }
   const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
   const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };

@@ -13,5 +13,7 @@
  "примерно одна за 8–12 минут рыбалки": "about one per 8–12 minutes of fishing",
  "шанс = мана ÷ 1000 %": "chance = Mana ÷ 1000 %",
  "Стат Trophy Chance умножает шанс вида: база × (1 + стат/100).": "The Trophy Chance stat multiplies the species chance: base × (1 + stat/100).",
- "Все 18 видов и личный шанс — в гайде Trophy Fish": "All 18 species and your own chance are in the Trophy Fish guide"
+ "Все 18 видов и личный шанс — в гайде Trophy Fish": "All 18 species and your own chance are in the Trophy Fish guide",
+ "Гейзер каждые 10 минут переходит в одну из этих точек.": "The geyser moves to one of these points every 10 minutes.",
+ "Координаты — ориентир: точная зона видна на табло справа.": "The coordinates are a landmark: the exact zone is shown on the sidebar."
 }

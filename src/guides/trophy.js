@@ -6,6 +6,7 @@ import { PET_ITEMS } from './taming.js';
 import { itemStats } from '../calc/stats.js';
 import { statsView, odgerView, planView, boostsView, tierBoostsView, fishView, spotsView, factsView, rodView } from './trophy-view.js';
 import { TROPHY_FISH, TIERS, TIER_RU, TROPHY_RANKS, armorIds, trophyTierCounts } from './fishing-data.js';
+import { coordsText } from './trophy-view.js';
 import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, PACE, catchesPerHour, LAVA_RODS, HOT_BAIT_SPEED, PITCHIN, ROD_LINES } from './trophy-data.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
@@ -325,7 +326,8 @@ export default {
     const f = m.fishing || {};
     const tf = f.trophyFish || {};
     const counts = f.trophyTiers || trophyTierCounts(tf);
-    const fish = fishState(tf);
+    // координаты мест ловли — из справочника (точки лавы в зонах вида, гейзеры с вики)
+    const fish = fishState(tf).map(x => ({ ...x, coords: ctx.catalog?.sources?.[`fishing:${fishId(x.key)}`]?.coords || [] }));
     const tfc = trophyChance(m, ctx);
     const slugPet = !!petOf(m, 'SLUG');
     // План считается для каждой лавовой удочки игрока; по умолчанию та, с которой Master ближе всего
@@ -487,9 +489,10 @@ export default {
       rows: fish.map(x => {
         const p = fishP(x, x.key === 'vanille' ? vanille.tfc : tfc.total);
         const left = (t, at) => (x.tiers[t] ? '✓' : x.total >= at ? 'скоро' : fmtNum(at - x.total));
+        const xyz = x.coords.length ? tx`Координаты: ${coordsText(x.coords)}.` : '';
         return [
           { text: x.name, item: fishId(x.key, [...TIERS].reverse().find(t => x.tiers[t]) || 'bronze') },
-          x.hard ? tx`${x.cond} Трудный: ${x.hard}.` : x.cond,
+          [x.hard ? tx`${x.cond} Трудный: ${x.hard}.` : x.cond, xyz].filter(Boolean).join(' '),
           x.golden ? 'по времени' : x.mana ? 'мана/1000 %' : pct(x.base),
           x.golden ? '1 за 8–12 мин' : pct(p),
           tiersText(x),

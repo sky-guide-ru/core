@@ -85,5 +85,8 @@
  "по {0} за штуку": "{0} each",
  "заявкой {0}": "buy order {0}",
  "Рыбалка в лаве": "Lava fishing",
- "за улов": "per catch"
+ "за улов": "per catch",
+ "Гейзер, x y z": "Geyser, x y z",
+ "Координаты, x y z": "Coordinates, x y z",
+ " метка зоны": " zone marker"
 }

@@ -54,8 +54,10 @@ function trophyWay(cat, s) {
       ...(fixed ? [] : ['Стат Trophy Chance умножает шанс вида: база × (1 + стат/100).']),
       tier,
       need,
+      ...(s.coords?.length ? [s.coords[0].kind === 'geyser' ? 'Гейзер каждые 10 минут переходит в одну из этих точек.' : 'Координаты — ориентир: точная зона видна на табло справа.'] : []),
     ],
     ...(s.bait ? { bait: itemRef(cat, s.bait) } : {}),
+    ...(s.coords?.length ? { coords: s.coords } : {}),
     guide: { path: 'guides/trophy', block: 'fish', label: 'Все 18 видов и личный шанс — в гайде Trophy Fish' },
   };
 }
