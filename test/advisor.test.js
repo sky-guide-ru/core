@@ -316,3 +316,20 @@ test('advisor: пустые слоты Equipment при вещах в Wardrobe �
   assert.deepEqual(buy.items, ['MOLTEN_BRACELET'], 'Molten — только на слот, для которого ничего нет');
   assert.equal(buy.cost, 1e6);
 });
+
+test('«Докупи аксессуары»: нехватка слотов Accessory Bag добавляет цену Jacobus в стоимость', () => {
+  const run = used => {
+    const m = ownercatMember();
+    m.bagUpgrades = 0; m.collections = { ...(m.collections || {}), REDSTONE: 0 };
+    m.inv.talismans = Array.from({ length: used }, (_, i) => ({ id: `ACC_${i}` }));
+    const acc = { highestMp: 700, cheapestNext: ['BURSTSTOPPER_TALISMAN', 'COIN_ARTIFACT'].map(id => ({ id, name: id, gain: 8, price: 1e6, perMp: 125e3 })) };
+    const st = byId(advise(m, acc, null, { price: () => 20_000 }).roadmap).get('mp-cheap');
+    return st;
+  };
+  const free = run(10), full = run(18);
+  assert.match(free.how.join('\n'), /места хватает/);
+  assert.equal(free.cost, 2e6);
+  assert.match(full.how.join('\n'), /не хватает.*Jacobus/);
+  assert.equal(full.cost, 2e6 + 100_000, 'нужно 2 слота: одна покупка у Jacobus = 100 тыс.');
+  assert.ok(full.cost > free.cost);
+});

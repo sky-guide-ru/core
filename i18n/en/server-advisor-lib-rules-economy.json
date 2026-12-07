@@ -98,12 +98,13 @@
  "Засчитывается каждый новый тир каждого типа; низкие тиры самые дешёвые — материалы копят сами миньоны и мешки Sacks": "Every new tier of every type counts; low tiers are cheapest — minions and Sacks collect the materials for you",
  "Качай на основном занятии; питомец в слоте Exp Share (/pets) получает часть опыта, предмет Exp Share добавляет +15%": "Level them in your main activity; a pet in an Exp Share slot (/pets) gets part of the XP, and the Exp Share item adds +15%",
  "Примерно {0} по сравнению с {1}. Считано по набору: {2}": "About {0} compared to {1}. Calculated for the set: {2}",
- "Аксессуаров в Accessory Bag сейчас: {0}. Если свободных слотов не хватит, их добавляют Redstone Collection и улучшения сумки у Jacobus": "Accessories in your Accessory Bag now: {0}. If you run out of free slots, add more via the Redstone Collection and bag upgrades from Jacobus",
  "Эти предметы лежат в рюкзаках и сундуках, и это не снаряжение и не инструменты. Если они не нужны для крафта, их можно продать и вложить в шаги выше.": "These items sit in backpacks and chests and aren't gear or tools. If you don't need them for crafting, sell them and put the coins into the steps above.",
  "Докупи {0} {1} по карману: +{2} AP за ~{3}": "Buy {0} {1} you can afford: +{2} AP for ~{3}",
  "выгодный аксессуар": "good-value accessory",
  "выгодных аксессуара": "good-value accessories",
  "выгодных аксессуаров": "good-value accessories",
  "Выгодные аксессуары, когда появятся деньги: +{0} AP за ~{1}": "Good-value accessories once you have coins: +{0} AP for ~{1}",
- "Потом, когда появятся деньги: ещё {0} шт., +{1} AP за ~{2}": "Later, once you have coins: {0} more, +{1} AP for ~{2}"
+ "Потом, когда появятся деньги: ещё {0} шт., +{1} AP за ~{2}": "Later, once you have coins: {0} more, +{1} AP for ~{2}",
+ "Аксессуаров в Accessory Bag сейчас: {0}, слотов точно есть {1}: места хватает": "Accessories in your Accessory Bag now: {0}, known slots: {1}, so there is room",
+ "Слотов в Accessory Bag не хватает: занято {0} из {1} известных, нужно ещё {2}. Улучшения у Jacobus (покупок: {3}) за ~{4} (уже в цене). Бесплатные слоты (Redstone Collection, Elizabeth, Redstone Miner) API не показывает: если они есть, доплата меньше": "Not enough Accessory Bag slots: {0} of {1} known slots used, {2} more needed. Jacobus upgrades ({3} purchases) for ~{4} (already in the price). Free slots (Redstone Collection, Elizabeth, Redstone Miner) are not visible in the API: if you have them, the extra cost is lower"
 }

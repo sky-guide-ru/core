@@ -670,5 +670,7 @@
  "Карты островов с NPC и душами": "Island maps with NPCs and souls",
  "Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.": "Fairy Souls in [Souls and collections](guides/collectibles#fairy-sources) are shown as dots on the island map.",
  "Страница NPC в [вики](wiki) показывает, где он стоит, и путь по тропам от ближайшего warp.": "An NPC page in the [wiki](wiki) shows where the NPC stands and the trail from the nearest warp.",
- "Карты есть для Hub, Spider's Den, Farming Islands, Dwarven Mines и Jerry's Workshop.": "Maps cover the Hub, Spider's Den, Farming Islands, Dwarven Mines and Jerry's Workshop."
+ "Карты есть для Hub, Spider's Den, Farming Islands, Dwarven Mines и Jerry's Workshop.": "Maps cover the Hub, Spider's Den, Farming Islands, Dwarven Mines and Jerry's Workshop.",
+ "Совет по аксессуарам учитывает слоты": "Accessory advice accounts for bag slots",
+ "Покупка аксессуаров в [плане](accessories#acc-planner) считает и слоты Accessory Bag, если сумка заполнена.": "Accessory purchases in the [plan](accessories#acc-planner) now include Accessory Bag slots when the bag is full."
 }

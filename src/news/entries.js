@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-07-bagslots', date: '2026-12-07', kind: 'fix', title: 'Совет по аксессуарам учитывает слоты',
+    items: [
+      'Покупка аксессуаров в [плане](accessories#acc-planner) считает и слоты Accessory Bag, если сумка заполнена.',
+    ],
+  },
+  {
     id: '2026-12-07-islands', date: '2026-12-07', kind: 'new', title: 'Карты островов с NPC и душами',
     items: [
       'Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.',
