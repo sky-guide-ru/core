@@ -136,7 +136,7 @@ export const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'v
 const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3], vampire: ['wolf', 3] };
 const globulateSecured = m => timecharmStatus(m.rift || {}, riftItems(m)).some(c => c.type === 'slime' && c.secured);
 // Минимальный уровень этого слеера для тира (известные требования)
-const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 } };
+const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 }, wolf: { 5: 7 } };
 
 const kills = sl => sl?.kills || {};
 const maxKilledTier = sl => Math.max(0, ...Object.entries(kills(sl)).filter(([, k]) => k > 0).map(([t]) => Number(t)));

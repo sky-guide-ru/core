@@ -123,5 +123,15 @@
  "Шлем танка — Reaper Mask.": "The tank helmet is Reaper Mask.",
  "Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.": "The tank takes the damage. A weapon is only for clearing nearby mobs; armor matters most.",
  "Шлем лекаря — Mender Fedora (F3), Mender Crown (F6) или Reaper Mask.": "The healer helmet is Mender Fedora (F3), Mender Crown (F6) or Reaper Mask.",
- "Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.": "Healers heal the party with class abilities and fight with the same weapons as Berserk or Archer."
+ "Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.": "Healers heal the party with class abilities and fight with the same weapons as Berserk or Archer.",
+ "10 тыс.": "10K",
+ "500 тыс.": "500K",
+ "60 млн": "60M",
+ "Maul бьёт по площади каждую секунду; на 50% HP зовёт 1 Alpha Pup (босс получает −25% урона, пока он жив)": "Maul hits in an area every second; at 50% HP it calls 1 Alpha Pup (the boss takes −25% damage while it lives)",
+ "Maul с 10 True Damage; Ferocious Charge — рывок с истинным уроном; на 50% HP 2 Alpha Pup": "Maul with 10 True Damage; Ferocious Charge is a leap with true damage; 2 Alpha Pups at 50% HP",
+ "Добавляется Howl: 3 с урона по площади; Bloodfrenzy копится от попаданий и убийств щенков; на 50% HP 3 Alpha Pup": "Howl is added: 3 s of area damage; Bloodfrenzy builds up from hits and from killing pups; 3 Alpha Pups at 50% HP",
+ "То же, True Damage в Maul 200; на 50% HP 4 Alpha Pup, среди них Explosive Wolf со взрывом в 5 блоков": "Same, with 200 True Damage in Maul; 4 Alpha Pups at 50% HP, including an Explosive Wolf with a 5-block blast",
+ "Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них. Цифры по вики (раздел Alpha), на релизе не перепроверены": "Packmaster Soul: fights alongside four Alpha Chiefs and possesses one of them. Figures are from the wiki (Alpha section), not re-checked on release",
+ "Нужна истинная защита (True Defense) и запас здоровья: Maul и рывок бьют мимо Defense": "You need True Defense and plenty of Health: Maul and the leap ignore Defense",
+ "Оружие: Pooch Sword (6 уровень) или любой сильный мили-меч, Hyperion; Shaman Sword и Edible Mace с 0.28 бьют по Bloodfrenzy": "Weapon: Pooch Sword (level 6) or any strong melee sword, Hyperion; since 0.28 Shaman Sword and Edible Mace hit the boss's Bloodfrenzy"
 }

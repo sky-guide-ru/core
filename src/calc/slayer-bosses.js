@@ -30,11 +30,14 @@ export const SLAYER_BOSSES = {
   },
   wolf: {
     name: 'Sven Packmaster', types: ['animal'],
+    // 0.28: HP и урон по вики hypixelskyblock.minecraft.wiki (раздел Alpha страницы Sven Packmaster, 06.12); в посте Hypixel от 01.12 урон T3 и T4 назван выше (800 и 1200).
+    // Maul растёт со стаками Bloodfrenzy, поэтому цифра ниже — нижняя оценка. T5 — Packmaster Soul, не перепроверен на релизе.
     tiers: [
-      { hp: 2000, dps: 60 },
-      { hp: 40_000, dps: 80, trueDps: 10 },
-      { hp: 750_000, dps: 180, trueDps: 50 },
-      { hp: 2_000_000, dps: 440, trueDps: 200 },
+      { hp: 10_000, dps: 200 },
+      { hp: 500_000, dps: 400, trueDps: 10 },
+      { hp: 2_500_000, dps: 600, trueDps: 50 },
+      { hp: 10_000_000, dps: 800, trueDps: 200 },
+      { hp: 60_000_000, dps: 1500, trueDps: 400 },
     ],
   },
   enderman: {
