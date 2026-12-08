@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.20
+
+- Варпы: свиток в Deep Caverns теперь награда за Chapter I (живой API 0.28.0.0 больше не даёт рецептов Travel Scroll за коллекции Coal и Redstone). Цены NPC Mining, выход Pure Ore и Dark Auction берутся из живых данных, правок кода не потребовали.
+
 ## 0.5.19
 
 - SkyBlock 0.28: валюта Garden теперь Brass (было Copper) — переименована в гайдах Farming/Garden, подсказках, справочнике и переводах; Gold Mine → Golemforge в варпах, подписях островов и совете по Mining; Deep Caverns: слои фей без Gunpowder Mines, путь в Dwarven Mines через Chapter IV. Поле API `garden.copper` не менялось.
