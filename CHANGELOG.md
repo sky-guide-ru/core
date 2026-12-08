@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.18
+## 0.5.19
 
 - SkyBlock 0.28: валюта Garden теперь Brass (было Copper) — переименована в гайдах Farming/Garden, подсказках, справочнике и переводах; Gold Mine → Golemforge в варпах, подписях островов и совете по Mining; Deep Caverns: слои фей без Gunpowder Mines, путь в Dwarven Mines через Chapter IV. Поле API `garden.copper` не менялось.
 
