@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-08-patch028', date: '2026-12-08', kind: 'better', title: 'Гайды под обновление 0.28',
+    items: [
+      '[Taming](guides/taming#xp): Pet Luck заменён на Pet Growth, опыт питомцев считается по новым источникам.',
+      '[Wolf Slayer](guides/slayer-wolf): появился Tier V, обновлены разблокировки и плащи Destruction и Annihilation.',
+      '[Mining](guides/mining): путь начинается с Golemforge и Deep Caverns, Garden-валюта теперь Brass.',
+    ],
+  },
+  {
     id: '2026-12-07-drills', date: '2026-12-07', kind: 'fix', title: 'Буры показываются целиком',
     items: [
       'Иконки буров в [плане](roadmap) и [гайде Mining](guides/mining) рисуются целиком, а не одной рукоятью.',

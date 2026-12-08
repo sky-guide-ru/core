@@ -23,7 +23,7 @@ const SLAYER_EQ_NOTE = {
   spider: 'Вещи за уровни Tarantula — лучшие для урона по любому боссу: Shriveled Bracelet (уровень 7, ещё +5 Magic Find на Tarantula) и The Primordial (уровень 8).',
   wolf: 'Своего Equipment у Sven нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
   enderman: 'Своего Equipment у Voidgloom нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
-  blaze: 'Inferno Demonlord сам даёт лучшее Equipment: Demonlord Gauntlet (уровень 4, ×1,15 урона по Infernal-мобам) и лечащие Destruction и Annihilation Cloak (уровни 5 и 7).',
+  blaze: 'Inferno Demonlord сам даёт лучшее Equipment: Demonlord Gauntlet (уровень 4, ×1,15 урона по Infernal-мобам) и Destruction и Annihilation Cloak (уровни 5 и 7: больше статов и ×1,025 / ×1,05 урона по слеерским боссам).',
 };
 
 const TONE = { proven: 'good', easy: 'good', ok: 'warn', hard: 'bad', no: 'bad', 'no-weapon': 'bad' };

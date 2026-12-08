@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.21
+
+- Гайды под 0.28: Taming считает опыт питомцев через Pet Growth (вместо Pet Luck), Wolf Slayer получил Tier V и новые разблокировки, плащи Destruction и Annihilation пересчитаны, в Mining добавлен шаг про Golemforge и Deep Caverns. Новость об обновлении.
+
 ## 0.5.20
 
 - Варпы: свиток в Deep Caverns теперь награда за Chapter I (живой API 0.28.0.0 больше не даёт рецептов Travel Scroll за коллекции Coal и Redstone). Цены NPC Mining, выход Pure Ore и Dark Auction берутся из живых данных, правок кода не потребовали.

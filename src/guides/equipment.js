@@ -68,8 +68,8 @@ const DMG_SLOTS = {
     DUNG.sa,
     S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW),
     DUNG.saStar,
-    S('DESTRUCTION_CLOAK', '+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду', { slayer: 'blaze', lvl: 5 }),
-    S('ANNIHILATION_CLOAK', '+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду', { slayer: 'blaze', lvl: 7 }),
+    S('DESTRUCTION_CLOAK', '+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам', { slayer: 'blaze', lvl: 5 }),
+    S('ANNIHILATION_CLOAK', '+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам', { slayer: 'blaze', lvl: 7 }),
   ],
   belt: [
     DUNG.adapt,
