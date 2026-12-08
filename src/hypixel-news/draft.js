@@ -2,6 +2,7 @@
 // Текст Hypixel целиком не копируем: модель пишет короткий пересказ своими словами на русском и английском,
 // а checkDraft сверяет каждое число пересказа с оригиналом. Публикует черновик владелец.
 import { NEWS_LINK } from '../news/links.js';
+import { postSource } from './wiki.js';
 
 export const STAGES = ['live', 'alpha', 'shop', 'info'];
 export const STAGE_RU = { live: 'В игре', alpha: 'Тест на Alpha', shop: 'Магазин и акции', info: 'Анонс' };
@@ -150,7 +151,7 @@ export function textToBody(text) {
 /** Пост для сайта на нужном языке (без оригинала и служебного) */
 export function publicPost(p, lang = 'ru') {
   const b = (lang === 'en' ? p.en : p.ru) || p.ru;
-  return { id: p.id, date: p.date, stage: p.stage, title: b.title, lead: b.lead, top: b.top, sections: b.sections, source: p.source };
+  return { id: p.id, date: p.date, stage: p.stage, title: b.title, lead: b.lead, top: b.top, sections: b.sections, source: postSource(p) };
 }
 /** Опубликованные посты, новые первыми */
 export function publicPosts(posts, lang = 'ru', max = 30) {

@@ -6,7 +6,14 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 export const listUrl = year => `${WIKI_API}?action=query&list=allpages&apprefix=${encodeURIComponent(`Changelog/${year}/`)}&aplimit=500&format=json`;
 export const pageUrl = title => `${WIKI_API}?action=parse&page=${encodeURIComponent(title)}&prop=wikitext&redirects=1&format=json`;
-export const sourceUrl = post => `https://hypixel.net/posts/${post}/`;
+// Число в шаблоне {{Update Link|post=N}} — id ТЕМЫ форума (так вики и строит ссылку: hypixel.net/threads/N), не id поста:
+// /posts/N/ открывал случайный старый пост 2017 года.
+export const sourceUrl = post => `https://hypixel.net/threads/${post}/`;
+/** Сохранённые раньше посты имеют source /posts/N/ — вернуть верную ссылку на тему (id оканчивается номером N) */
+export const postSource = p => {
+  const n = /^https:\/\/hypixel\.net\/posts\/(\d+)\/?$/.exec(String(p?.source || ''))?.[1] || (!p?.source ? /-(\d+)$/.exec(String(p?.id || ''))?.[1] : null);
+  return n ? sourceUrl(n) : p?.source;
+};
 
 /** «Changelog/2026/December 1/0» → { date: '2026-12-01', sub: '0' }; чужие страницы → null */
 export function datedTitle(title) {
