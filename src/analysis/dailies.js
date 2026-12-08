@@ -49,7 +49,7 @@ export function dailiesOf(m, now = Date.now(), ctx = {}) {
   // Garden: посетители ждут у Desk
   if (m.garden && (m.garden.experience > 0 || d.visitors)) {
     const n = d.visitors || 0;
-    items.push({ id: 'visitors', title: 'Garden Visitors', done: n === 0, progress: null, text: n ? ru`Ждут посетители: ${n}. Copper и опыт Garden.` : 'Посетителей нет, новые приходят сами.', href: '#/guides/farming' });
+    items.push({ id: 'visitors', title: 'Garden Visitors', done: n === 0, progress: null, text: n ? ru`Ждут посетители: ${n}. Brass и опыт Garden.` : 'Посетителей нет, новые приходят сами.', href: '#/guides/farming' });
   }
 
   // Dwarven Mines: Fetchur и Puzzler — по 2 500 Mithril Powder; API не показывает, сделано ли

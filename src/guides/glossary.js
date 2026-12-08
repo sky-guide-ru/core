@@ -349,17 +349,17 @@ export const GLOSSARY = {
     text: 'Сколько лишнего урожая падает с каждого блока: 100 Fortune = вдвое больше. Главный стат фермера.',
   },
   copper: {
-    names: ['медь', 'меди', 'медью', 'Copper'], kind: 'cur', title: 'Copper',
+    names: ['Brass', 'Copper', 'медь', 'латунь', 'латуни', 'латунью'], kind: 'cur', title: 'Brass',
     text: 'Валюта Garden. Её дают Visitors за выполненные заказы. Тратится на Crop Upgrades, инструменты и предметы SkyMart.',
   },
   visitors: {
     names: ['Visitors', 'гости', 'Гости', 'гостей'], kind: 'mech', title: 'Garden Visitors',
-    text: 'NPC, которые сами приходят в Garden (до 5 в очереди) и просят немного урожая. За заказ — Copper, опыт Garden и иногда редкий дроп.',
+    text: 'NPC, которые сами приходят в Garden (до 5 в очереди) и просят немного урожая. За заказ — Brass, опыт Garden и иногда редкий дроп.',
     how: ['Заходи в Garden, выполняй заказы у Desk. Отказывайся, если заказ дороже награды.'],
   },
   crop_upgrades: {
     names: ['Crop Upgrades', 'Crop Upgrade'], kind: 'mech', title: 'Crop Upgrades',
-    text: 'Улучшения культур в Garden за Copper: +5 Farming Fortune этой культуре за уровень, максимум 9.',
+    text: 'Улучшения культур в Garden за Brass: +5 Farming Fortune этой культуре за уровень, максимум 9.',
     how: ['В Garden: Desk → Crop Upgrades.'],
   },
   garden_desk: {
@@ -369,7 +369,7 @@ export const GLOSSARY = {
   },
   skymart: {
     names: ['SkyMart'], kind: 'place', title: 'SkyMart',
-    text: 'Магазин в Garden за Copper: инструменты фермера, улучшения и предметы для Garden.',
+    text: 'Магазин в Garden за Brass: инструменты фермера, улучшения и предметы для Garden.',
   },
   plots: {
     names: ['Plots', 'Plot'], kind: 'mech', title: 'Plots',

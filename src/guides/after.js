@@ -99,7 +99,7 @@ export const AFTER = {
   },
   garden: {
     goals: [
-      'Visitors каждый день: Copper, уникальные гости и редкие дропы.',
+      'Visitors каждый день: Brass, уникальные гости и редкие дропы.',
       'Greenhouse: все клетки, второй и третий Greenhouse, редкие мутации.',
       'Garden Chips до 20 уровня за Sowdust.',
     ],

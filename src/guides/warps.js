@@ -21,7 +21,7 @@ const SCROLLS = {
   trapper: ['Trapper\'s Den', 'RARE', 'Talbot, 100 Pelts'],
   park: ['The Park', 'RARE', 'Награда за квест Charlie'],
   murkwater: ['Murkwater Loch', 'RARE', 'Крафт, коллекция Mangrove Log I'],
-  gold: ['Gold Mine', 'RARE', 'Крафт, коллекция Coal VI'],
+  gold: ['Golemforge', 'RARE', 'Награда за Chapter I на Golemforge'],
   deep: ['Deep Caverns', 'RARE', 'Крафт, коллекция Redstone VII'],
   mines: ['Dwarven Mines', 'RARE', 'Награда Commission Milestone IV'],
   forge: ['The Forge', 'RARE', 'Куётся в The Forge'],
@@ -60,8 +60,8 @@ const ISLAND_BASE = {
 // Как попасть на остров без его свитка (только проверенные дороги)
 const ROUTE = {
   nether: 'Лаунчпад в глубине Spider\'s Den ведёт на Crimson Isle.',
-  deep: 'Из Gold Mine спустись вниз в Deep Caverns.',
-  mines: 'Из Deep Caverns спустись на самое дно: там проход в Dwarven Mines.',
+  deep: 'Пройди Chapters на Golemforge: после них открывается Deep Caverns.',
+  mines: 'Пройди Chapter IV в Deep Caverns: он открывает Dwarven Mines.',
   crystals: 'Войди в Crystal Hollows из Dwarven Mines (нужен Crystal Hollows Pass) и иди к центру.',
   rift: 'В The Rift ведёт портал в Wizard Tower в Hub.',
 };
