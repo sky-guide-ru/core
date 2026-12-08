@@ -48,6 +48,10 @@ export function pathItems(lvl, nucleusRuns) {
   // title — для SEO и старого вида (с уровнями), short — заголовок карточки (уровни показывает сам блок)
   const st = (from, to, done, current, short, text, items) => ({ from, to, short, title: to > from ? tx`${short}: HotM ${from || 1}–${to}` : tx`${short}: HotM ${from}`, text, items, done, current });
   return [
+    // 0.28 (Mining Remastered): первые шаги теперь на Golemforge и в Deep Caverns, а не в Gold Mine. Источник: вики Golemforge, Deep Caverns, Chapters/*
+    { from: 0, to: 0, short: 'Golemforge и Deep Caverns', title: tx`Golemforge и Deep Caverns: до HotM 1`, done: lvl >= 1, current: lvl < 1,
+      text: 'Golemsmith Gabriel даёт три Chapters: Copper Mine открыта сразу, Iron Mine — после Chapter I, Gold Mine — после Chapter II, а Chapter III открывает Deep Caverns. Chapter IV в Deep Caverns открывает Dwarven Mines. Golemheart Ripper даёт Copper Ingot II, Golemheart Extractor — Gold Ingot II.',
+      items: [] },
     st(0, 3, lvl >= 3, lvl < 3, 'Dwarven Mines', 'Задания у King и Emissary (до 4 за раз), Mithril и Titanium. Первый бур Mithril Drill, затем Titanium Drill. Forge открывается с HotM 2.', ['MITHRIL_DRILL_1', 'TITANIUM_DRILL_1']),
     st(3, 7, lvl >= 6 && nucleusRuns > 0, lvl >= 3 && lvl < 7 && !(lvl >= 6 && nucleusRuns > 0), 'Crystal Hollows', 'Пропуск в Crystal Hollows, задания и гемы. Собери 5 кристаллов и проходи Crystal Nucleus ради частей Divan и Gemstone Powder.', ['GEMSTONE_DRILL_1', 'DIVAN_FRAGMENT']),
     st(7, 10, lvl >= 10, lvl >= 7 && lvl < 10 || (lvl === 6 && nucleusRuns > 0), 'Glacite Tunnels', 'Dwarven Base Camp → Glacite Tunnels: Umber, Tungsten, Glacite и гемы Onyx, Aquamarine, Citrine, Peridot. Отсюда Glacite Powder и вход в Mineshafts.', ['UMBER', 'TUNGSTEN', 'GLACITE']),

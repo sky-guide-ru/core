@@ -32,7 +32,7 @@ test('Mining по шаблону гайда v1: у секций есть бло�
   assert.equal(stats.view.tiles.find(t => t.key === 'gemstone').parts[1][1], 1_800_000);
   assert.ok(stats.rows.length >= 8);
   const path = byView(g, 'path')[0];
-  assert.equal(path.items.length, 4);
+  assert.equal(path.items.length, 5);
   assert.ok(path.items.every(x => x.from != null && x.to != null));
   assert.equal(path.items.find(x => x.current).short, 'Crystal Hollows');
 
