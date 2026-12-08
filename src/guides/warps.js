@@ -22,7 +22,7 @@ const SCROLLS = {
   park: ['The Park', 'RARE', 'Награда за квест Charlie'],
   murkwater: ['Murkwater Loch', 'RARE', 'Крафт, коллекция Mangrove Log I'],
   gold: ['Golemforge', 'RARE', 'Награда за Chapter I на Golemforge'],
-  deep: ['Deep Caverns', 'RARE', 'Крафт, коллекция Redstone VII'],
+  deep: ['Deep Caverns', 'RARE', 'Награда за Chapter I в Deep Caverns'],
   mines: ['Dwarven Mines', 'RARE', 'Награда Commission Milestone IV'],
   forge: ['The Forge', 'RARE', 'Куётся в The Forge'],
   crystals: ['Crystal Nucleus', 'RARE', 'Награда Commission Milestone VI'],
