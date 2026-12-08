@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { collectPosts, parsePost, cleanWikitext, changelogPages, tabPages, datedTitle, writeDraft, draftRequest, checkDraft, cleanBody, fixLinks,
-  bodyToText, textToBody, publicPosts, DRAFT_SCHEMA } from '../src/hypixel-news/index.js';
+  bodyToText, textToBody, publicPosts, DRAFT_SCHEMA, sourceUrl, postSource } from '../src/hypixel-news/index.js';
 
 const WIKI = `{{Update Link|post=123456|title=[December 4] Pet Growth Alpha Testing #2|ahn=true
 |description=Various changes related to the [[Pet Luck]] Revamp.}}
@@ -58,13 +58,13 @@ test('сбор: только свежие и неизвестные посты, 
   const now = Date.UTC(2026, 11, 6);
   const got = await collectPosts({ fetchJson, now });
   assert.deepEqual(got.map(p => p.id), ['2026-12-04-123456', '2026-12-01-111']);
-  assert.equal(got[0].source, 'https://hypixel.net/posts/123456/');
+  assert.equal(got[0].source, 'https://hypixel.net/threads/123456/');
   assert.deepEqual(asked.sort(), ['Changelog/2026/December 1/0', 'Changelog/2026/December 4']);
   const again = await collectPosts({ fetchJson, now, known: id => id === '2026-12-04-123456' });
   assert.deepEqual(again.map(p => p.id), ['2026-12-01-111']);
 });
 
-const post = { id: '2026-12-04-123456', date: '2026-12-04', srcTitle: 'Pet Growth Alpha Testing #2', alpha: true, ...parsePost(WIKI), source: 'https://hypixel.net/posts/123456/' };
+const post = { id: '2026-12-04-123456', date: '2026-12-04', srcTitle: 'Pet Growth Alpha Testing #2', alpha: true, ...parsePost(WIKI), source: 'https://hypixel.net/threads/123456/' };
 const body = over => cleanBody({ title: 'Pet Growth: быстрее', lead: 'Правки теста.', top: ['Cretan Urn: +30 вместо +22,5.', 'Squid Pet падает с Inkling с шансом 0,5%.'], sections: [{ title: 'Цены', items: ['Uncommon продаётся за 10,000 Coins.'] }], ...over });
 
 test('сверка: числа пересказа должны быть в оригинале (0,5 = 0.5, 10,000 = 10000)', () => {
@@ -107,4 +107,13 @@ test('правка текстом: туда и обратно без потер�
   assert.equal(pub[0].title, 'Pet Growth: faster');
   assert.deepEqual(Object.keys(pub[0]).sort(), ['date', 'id', 'lead', 'sections', 'source', 'stage', 'title', 'top']);
   assert.equal(publicPosts(list, 'ru')[0].title, 'Pet Growth: быстрее');
+});
+
+test('ссылка «оригинал» ведёт на тему форума: /threads/N, старые /posts/N/ из хранилища исправляются', () => {
+  assert.equal(sourceUrl(6177317), 'https://hypixel.net/threads/6177317/');
+  const old = { id: '2026-12-01-6177317', source: 'https://hypixel.net/posts/6177317/' };
+  assert.equal(postSource(old), 'https://hypixel.net/threads/6177317/');
+  assert.equal(postSource({ id: '2026-12-01-6177317' }), 'https://hypixel.net/threads/6177317/');
+  assert.equal(postSource({ id: 'x-1', source: 'https://hypixel.net/threads/5/' }), 'https://hypixel.net/threads/5/');
+  assert.equal(publicPosts([{ ...post, source: 'https://hypixel.net/posts/123456/', status: 'published', ru: { title: 'T', lead: '', top: [], sections: [] } }])[0].source, 'https://hypixel.net/threads/123456/');
 });
