@@ -23,7 +23,7 @@ const SLAYER_EQ_NOTE = {
   spider: 'Вещи за уровни Tarantula — лучшие для урона по любому боссу: Shriveled Bracelet (уровень 7, ещё +5 Magic Find на Tarantula) и The Primordial (уровень 8).',
   wolf: 'Своего Equipment у Sven нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
   enderman: 'Своего Equipment у Voidgloom нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
-  blaze: 'Inferno Demonlord сам даёт лучшее Equipment: Demonlord Gauntlet (уровень 4, ×1,15 урона по Infernal-мобам) и лечащие Destruction и Annihilation Cloak (уровни 5 и 7).',
+  blaze: 'Inferno Demonlord сам даёт лучшее Equipment: Demonlord Gauntlet (уровень 4, ×1,15 урона по Infernal-мобам) и Destruction и Annihilation Cloak (уровни 5 и 7: больше статов и ×1,025 / ×1,05 урона по слеерским боссам).',
 };
 
 const TONE = { proven: 'good', easy: 'good', ok: 'warn', hard: 'bad', no: 'bad', 'no-weapon': 'bad' };
@@ -136,7 +136,7 @@ export const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'v
 const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3], vampire: ['wolf', 3] };
 const globulateSecured = m => timecharmStatus(m.rift || {}, riftItems(m)).some(c => c.type === 'slime' && c.secured);
 // Минимальный уровень этого слеера для тира (известные требования)
-const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 } };
+const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 }, wolf: { 5: 7 } };
 
 const kills = sl => sl?.kills || {};
 const maxKilledTier = sl => Math.max(0, ...Object.entries(kills(sl)).filter(([, k]) => k > 0).map(([t]) => Number(t)));

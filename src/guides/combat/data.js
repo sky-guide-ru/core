@@ -13,7 +13,7 @@ export const SLAYER_COST = {
 };
 // Опыт слеера за босса по тирам (NEU leveling.slayer_boss_xp / slayer_boss_xp_type)
 export const SLAYER_BOSS_XP = { default: [5, 25, 100, 500, 1500], vampire: [10, 25, 60, 120, 150] };
-export const SLAYER_MAX_TIER = { zombie: 5, spider: 5, wolf: 4, enderman: 4, blaze: 4, vampire: 5 };
+export const SLAYER_MAX_TIER = { zombie: 5, spider: 5, wolf: 5, enderman: 4, blaze: 4, vampire: 5 };
 
 export const SLAYER_INFO = {
   zombie: {
@@ -55,14 +55,15 @@ export const SLAYER_INFO = {
     title: 'Sven Packmaster', ru: 'Волк', icon: 'MASTIFF_HELMET', where: 'Hub → Ruins или Howling Cave в Парке',
     unlock: 'Нужен Tarantula Broodfather T2',
     tiers: [
-      { hp: '2 000', mech: 'Agile: маленький и быстрый, попасть труднее' },
-      { hp: '40 тыс.', mech: 'True Damage: 10 урона за удар мимо Defense' },
-      { hp: '750 тыс.', mech: 'Call the Pups на 50% HP: 5 щенков, босс неуязвим, пока они живы; True Damage 50' },
-      { hp: '2 млн', mech: 'То же, True Damage 440 за удар; лучший тир для фарма' },
+      { hp: '10 тыс.', mech: 'Maul бьёт по площади каждую секунду; на 50% HP зовёт 1 Alpha Pup (босс получает −25% урона, пока он жив)' },
+      { hp: '500 тыс.', mech: 'Maul с 10 True Damage; Ferocious Charge — рывок с истинным уроном; на 50% HP 2 Alpha Pup' },
+      { hp: '2,5 млн', mech: 'Добавляется Howl: 3 с урона по площади; Bloodfrenzy копится от попаданий и убийств щенков; на 50% HP 3 Alpha Pup' },
+      { hp: '10 млн', mech: 'То же, True Damage в Maul 200; на 50% HP 4 Alpha Pup, среди них Explosive Wolf со взрывом в 5 блоков' },
+      { hp: '60 млн', mech: 'Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них. Цифры по вики (раздел Alpha), на релизе не перепроверены' },
     ],
     gear: [
-      'Нужна истинная защита (True Defense): Mastiff даёт много здоровья, Sorrow/Necron тоже подходят',
-      'Оружие: Pooch Sword (6 уровень) или любой сильный мили-меч, Hyperion',
+      'Нужна истинная защита (True Defense) и запас здоровья: Maul и рывок бьют мимо Defense',
+      'Оружие: Pooch Sword (6 уровень) или любой сильный мили-меч, Hyperion; Shaman Sword и Edible Mace с 0.28 бьют по Bloodfrenzy',
       'Питомец: Golden Dragon или Tiger',
     ],
     money: 'Wolf Teeth и Golden Tooth стабильно продаются. Редкие: Overflux Capacitor (дорогой), Red Claw Egg, Grizzly Bait, Couture Rune.',
@@ -124,7 +125,7 @@ export const SLAYER_INFO = {
 export const SLAYER_UNLOCKS = {
   zombie: { 1: ['WAND_OF_HEALING'], 2: ['ZOMBIE_RING', 'REVENANT_VISCERA'], 3: ['REVENANT_SWORD', 'CRYSTALLIZED_HEART', 'WAND_OF_MENDING'], 4: ['REVENANT_BOOTS', 'REVENANT_LEGGINGS'], 5: ['REVENANT_CHESTPLATE', 'DEVOUR_RING', 'VOODOO_DOLL', 'REVENANT_GENERATOR_1'], 6: ['REAPER_SWORD', 'REVIVED_HEART', 'WAND_OF_RESTORATION'], 7: ['REAPER_MASK', 'REAPER_SCYTHE', 'REAPER_CHESTPLATE', 'ZOMBIE_ARTIFACT', 'WAND_OF_ATONEMENT'], 8: ['AXE_OF_THE_SHREDDED', 'WARDEN_HELMET', 'REAPER_ORB'], 9: ['REVENANT_GENERATOR_12'] },
   spider: { 1: ['SPIDER_RING'], 2: ['TARANTULA_SILK'], 3: ['RECLUSE_FANG', 'SCORPION_BOW'], 4: ['TARANTULA_BOOTS', 'TARANTULA_LEGGINGS'], 5: ['TARANTULA_HELMET', 'TARANTULA_CHESTPLATE', 'TARANTULA_GENERATOR_1'], 6: ['SCORPION_FOIL', 'SPIDER_ARTIFACT', 'TARANTULA_TALISMAN'], 7: ['PRIMORDIAL_CHESTPLATE', 'MOSQUITO_BOW', 'TARANTULA_RING', 'SURVIVOR_CUBE'], 8: ['STING', 'THE_PRIMORDIAL'] },
-  wolf: { 1: ['RED_CLAW_TALISMAN'], 2: ['RADIANT_POWER_ORB'], 3: ['SHAMAN_SWORD', 'AATROX_BATPHONE'], 4: ['MASTIFF_CHESTPLATE', 'MASTIFF_HELMET'], 5: ['RED_CLAW_RING', 'RED_CLAW_ARTIFACT', 'WEIRD_TUBA'], 6: ['POOCH_SWORD', 'CHESTPLATE_OF_THE_PACK', 'MANA_FLUX_POWER_ORB'], 7: ['OVERFLUX_POWER_ORB', 'HUNTER_TALISMAN', 'HUNTER_RING'] },
+  wolf: { 1: ['RED_CLAW_TALISMAN'], 2: ['RADIANT_POWER_ORB', 'EDIBLE_MACE'], 3: ['AATROX_BATPHONE', 'HELMET_OF_THE_PACK', 'CHESTPLATE_OF_THE_PACK'], 4: ['SHAMAN_SWORD', 'RED_CLAW_RING', 'MANA_FLUX_POWER_ORB'], 5: ['MASTIFF_CHESTPLATE', 'MASTIFF_HELMET', 'RED_CLAW_ARTIFACT', 'WEIRD_TUBA'], 6: ['POOCH_SWORD', 'HUNTER_TALISMAN', 'OVERFLUX_POWER_ORB', 'SLAYENT_RING', 'SLAYER_PROMOTION', 'WOLF_REPELLENT'], 7: ['HUNTER_RING', 'PLASMAFLUX_POWER_ORB', 'WOLFHOUND_CHESTPLATE', 'WOLFHOUND_HELMET', 'BLOOD_INJECTOR'], 8: ['ETHOLOGIST_ARTIFACT', 'VENGEFUL_MONARCH_GLOVES', 'WOLF_FUR_MIXIN'] },
   enderman: { 1: ['VOIDWALKER_KATANA'], 2: ['SOULFLOW_PILE', 'NULL_OVOID', 'LESSER_SOULFLOW_ENGINE'], 3: ['VOIDEDGE_KATANA', 'SOUL_ESOWARD'], 4: ['FINAL_DESTINATION_CHESTPLATE', 'VOIDLING_GENERATOR_1', 'POCKET_ESPRESSO_MACHINE'], 5: ['VORPAL_KATANA', 'JUJU_SHORTBOW', 'GLOOMLOCK_GRIMOIRE', 'SOULFLOW_ENGINE', 'HANDY_BLOOD_CHALICE'], 6: ['ATOMSPLIT_KATANA', 'ASPECT_OF_THE_VOID', 'GYROKINETIC_WAND', 'SINSEEKER_SCYTHE'], 7: ['TERMINATOR', 'ENDER_RELIC', 'ETHERWARP_CONDUIT', 'SOULFLOW_SUPERCELL'] },
   blaze: { 2: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'], 3: ['BURSTSTOPPER_TALISMAN', 'INFERNO_GENERATOR_1', 'WARNING_FLARE'], 4: ['BURSTFIRE_DAGGER', 'BURSTMAW_DAGGER', 'DEMONLORD_GAUNTLET', 'SMOLDERING_CHAMBERS_TRAVEL_SCROLL'], 5: ['DESTRUCTION_CLOAK'], 6: ['HEARTFIRE_DAGGER', 'HEARTMAW_DAGGER', 'ALERT_FLARE'], 7: ['ANNIHILATION_CLOAK', 'BURSTSTOPPER_ARTIFACT', 'SOS_FLARE'], 8: ['GABAGOEY_MIXIN'] },
   vampire: { 1: ['SILVER_LACED_KARAMBIT', 'ANTI_BITE_SCARF', 'HOLY_ICE'], 2: ['STEAK_STAKE', 'JUICY_HEALING_MELON'], 3: ['SHARP_STEAK_STAKE', 'LEGGINGS_OF_THE_COVEN', 'BLOODBADGE'], 4: ['SILVERTWIST_KARAMBIT', 'ANTI_BITE_SCARF_2'], 5: ['LIVELY_SEPULTURE_CHESTPLATE', 'VAMPIRE_DENTIST_RELIC'] },
@@ -134,7 +135,7 @@ export const SLAYER_UNLOCKS = {
 export const SLAYER_RNG = {
   zombie: ['WARDEN_HEART', 'SHARD_OF_THE_SHREDDED', 'SCYTHE_BLADE', 'SEVERED_HAND', 'BEHEADED_HORROR', 'REVENANT_CATALYST', 'UNDEAD_CATALYST', 'SNAKE_RUNE;1', 'SMITE;6', 'FESTERING_MAGGOT'],
   spider: ['PRIMORDIAL_EYE', 'SHRIVELED_WASP', 'ENSNARED_SNAIL', 'DIGESTED_MOSQUITO', 'TARANTULA_TALISMAN', 'FLY_SWATTER', 'VIAL_OF_VENOM', 'TARANTULA_CATALYST', 'BANE_OF_ARTHROPODS;6', 'BITE_RUNE;1'],
-  wolf: ['OVERFLUX_CAPACITOR', 'GRIZZLY_BAIT', 'RED_CLAW_EGG', 'COUTURE_RUNE;1', 'HAMSTER_WHEEL', 'FURBALL', 'CRITICAL;6', 'SPIRIT_RUNE;1'],
+  wolf: ['OVERFLUX_CAPACITOR', 'GRIZZLY_BAIT', 'RED_CLAW_EGG', 'COUTURE_RUNE;1', 'HAMSTER_WHEEL', 'FURBALL', 'CRITICAL;6', 'BUTCHER;6', 'SPIRIT_RUNE;1', 'SLAYENT_RING', 'EVER_REGENERATING_HEART', 'NATURE_SPIRIT', 'POINTY_EYE', 'SOUL_OF_THE_OMEGA', 'PLASMA_NUCLEUS'],
   enderman: ['JUDGEMENT_CORE', 'EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER', 'ENDSTONE_IDOL', 'ETHERWARP_MERGER', 'HANDY_BLOOD_CHALICE', 'POCKET_ESPRESSO_MACHINE', 'SINFUL_DICE', 'TRANSMISSION_TUNER', 'NULL_ATOM', 'SUMMONING_EYE', 'HAZMAT_ENDERMAN', 'DRAGON_RUNE;1', 'ENDERSNAKE_RUNE;1'],
   blaze: ['HIGH_CLASS_ARCHFIEND_DICE', 'WILSON_ENGINEERING_PLANS', 'SUBZERO_INVERTER', 'KELVIN_INVERTER', 'FINE_OPAL_GEM', 'SCORCHED_POWER_CRYSTAL', 'ARCHFIEND_DICE', 'MANA_DISINTEGRATOR', 'SCORCHED_BOOKS', 'FIERY_BURST_RUNE;1', 'LAVATEARS_RUNE;1', 'CRUDE_GABAGOOL_DISTILLATE', 'WISP_POTION'],
   vampire: ['MCGRUBBER_BURGER', 'UNFANGED_VAMPIRE_PART', 'BUBBA_BLISTER', 'GUARDIAN_LUCKY_BLOCK', 'SOULTWIST_RUNE;1', 'CHOCOLATE_CHIP'],
