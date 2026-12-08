@@ -20,7 +20,7 @@ const SKILL_HOWTO = {
 // Ранние уровни: Slayers T4–T5, Master Mode и Kuudra новичку ещё не по силам
 const SKILL_HOWTO_EARLY = {
   combat: [24, ['Мобы Spider\'s Den и The End дают быстрый опыт на первых уровнях', 'Revenant Horror T1–T2 (Zombie Slayer): опыт боя и первые предметы', 'Зелье опыта боя и питомец с бонусом к Combat XP']],
-  mining: [12, ['Gold Mine и Deep Caverns: обычная руда и Lapis', 'Кирка с Efficiency копает заметно быстрее']],
+  mining: [12, ['Golemforge и Deep Caverns: обычная руда и Lapis', 'Кирка с Efficiency копает заметно быстрее']],
 };
 // Без рынка (Ironman, Stranded, Bingo) — свои советы там, где обычный совет «купи на Bazaar»
 const SKILL_HOWTO_NO_MARKET = {
@@ -204,7 +204,7 @@ export function gardenRules(ctx, add) {
     add({
       id: 'garden-crops', cat: 'Garden', priority: 48, effort: 'минуты',
       title: ru`Улучши Crop Upgrades: ${low.length} ${plural(low.length, 'культура', 'культуры', 'культур')} не на максимуме`,
-      why: ru`Каждый уровень +5 Farming Fortune для своей культуры. Copper: ${fmtNum(g.copper || 0)}.`,
+      why: ru`Каждый уровень +5 Farming Fortune для своей культуры. Brass: ${fmtNum(g.copper || 0)}.`,
       how: ['Garden → Desk → Crop Upgrades', ...low.map(([c, v]) => tx`${c}: ${v}/9`)],
       link: 'garden',
     });

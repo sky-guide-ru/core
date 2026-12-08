@@ -75,7 +75,7 @@
  "культура": "crop",
  "культуры": "crops",
  "культур": "crops",
- "Каждый уровень +5 Farming Fortune для своей культуры. Copper: {0}.": "Each level gives +5 Farming Fortune to its crop. Copper: {0}.",
+ "Каждый уровень +5 Farming Fortune для своей культуры. Brass: {0}.": "Each level gives +5 Farming Fortune to its crop. Brass: {0}.",
  "Открой участки Garden: {0}/{1}": "Unlock Garden plots: {0}/{1}",
  "Больше участков — больше места под культуры и Pests, а значит больше дохода с Garden.": "More plots mean more room for crops and Pests, and so more Garden income.",
  "Garden → Desk → Configure Plots; оплата Compost": "Garden → Desk → Configure Plots; paid with Compost",
@@ -107,5 +107,6 @@
  "Собрано {0} из {1}. Каждые 5 новых фей — ещё один обмен на постоянные статы, а это бесплатно.": "Collected {0} of {1}. Every 5 new souls is another exchange for permanent stats, and it's free.",
  "{0} {1} → {2}: откроет {3}": "{0} {1} → {2}: unlocks {3}",
  "До {0} — {1} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас {2}.{3}{4}": "{1} XP to {0}. Every level gives stats and SkyBlock XP; Skill Average is {2}.{3}{4}",
- " На {0} открывается {1}.": " Level {0} unlocks {1}."
+ " На {0} открывается {1}.": " Level {0} unlocks {1}.",
+ "Golemforge и Deep Caverns: обычная руда и Lapis": "Golemforge and Deep Caverns: regular ore and Lapis"
 }

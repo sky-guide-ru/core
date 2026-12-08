@@ -786,7 +786,7 @@
   "agree": "Galatea (Foraging 12), Vinesap VI–IX"
  },
  "INFINI_VACUUM_HOOVERIUS": {
-  "agree": "SkyMart: 2 500 Copper + Chirping Stereo, ~14 ч в Garden"
+  "agree": "SkyMart: 2 500 Brass + Chirping Stereo, ~14 ч в Garden"
  },
  "SQUEAKY_MOUSEMAT": {
   "agree": "дроп с Mouse (вредитель Garden), 1%"
@@ -1105,7 +1105,7 @@
  "TUTORIAL_GARDEN_CHIP": {
   "stage": "early",
   "hours": 3,
-  "how": "SkyMart (Garden) за 500 Copper или от Jeff"
+  "how": "SkyMart (Garden) за 500 Brass или от Jeff"
  },
  "END_STONE_SHULKER": {
   "stage": "mid",

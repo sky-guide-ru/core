@@ -25,10 +25,10 @@ export const VARIABLE_STATS = {
   },
   ATMOSPHERIC_FILTER: {
     kind: 'season',
-    text: 'Rare Accessory. Работает только на Garden, бонус зависит от сезона: весной +25 Farming Fortune, летом +20 Farming Wisdom, осенью Pests появляются на 15% чаще, зимой Visitors дают на 5% больше Copper.',
+    text: 'Rare Accessory. Работает только на Garden, бонус зависит от сезона: весной +25 Farming Fortune, летом +20 Farming Wisdom, осенью Pests появляются на 15% чаще, зимой Visitors дают на 5% больше Brass.',
     options: [
       { season: 'Spring', stats: '+25 Farming Fortune' }, { season: 'Summer', stats: '+20 Farming Wisdom' },
-      { season: 'Autumn', stats: 'Pests на 15% чаще' }, { season: 'Winter', stats: '+5% Copper от Visitors' },
+      { season: 'Autumn', stats: 'Pests на 15% чаще' }, { season: 'Winter', stats: '+5% Brass от Visitors' },
     ],
     obtain: 'редкий дроп с Mite на Garden (0,5%)',
   },

@@ -150,15 +150,15 @@ test('Garden: участки по группам, Crop Upgrades по цене, V
   assert.equal(tile(pv, 'expert').state, 'off', 'Garden 7 ещё нет');
   const uv = cropUpgradesView(ctx, st);
   assert.equal(uv.items[uv.items.length - 1].key, 'WHEAT', 'максимальные в конце');
-  assert.equal(tile(uv, 'CARROT_ITEM').state, 'next', 'на уровень хватает Copper');
-  assert.match(tile(uv, 'CARROT_ITEM').facts[0][1], /10 Copper/);
-  assert.match(tile(uv, 'WILD_ROSE').facts[0][1], /Garden 12|5 Copper/);
+  assert.equal(tile(uv, 'CARROT_ITEM').state, 'next', 'на уровень хватает Brass');
+  assert.match(tile(uv, 'CARROT_ITEM').facts[0][1], /10 Brass/);
+  assert.match(tile(uv, 'WILD_ROSE').facts[0][1], /Garden 12|5 Brass/);
   const vv = visitorsView(ctx, st);
   assert.equal(vv.items[0].name, 'Jacob');
   assert.equal(vv.items[0].chip.text, 'Rare');
   assert.equal(sp(vv.items[0].value), '~10 тыс.');
   const cv = composterView(ctx, st);
-  assert.match(tile(cv, 'speed').facts[0][1], /150 Copper/);
+  assert.match(tile(cv, 'speed').facts[0][1], /150 Brass/);
   const guest = { guest: true, inv: {} }, gc = ctxOf(guest), gst = farmState(guest, gc);
   assert.equal(cropUpgradesView(gc, gst).items.length, 9, 'гостю — цены уровней');
   assert.equal(visitorsView(gc, gst).items.every(t => /^r/.test(t.key)), true);
@@ -185,7 +185,7 @@ test('Pests, мутации и чипы', () => {
   const ch = chipsView(ctx, st);
   assert.equal(ch.items.some(t => t.key === 'TUTORIAL_GARDEN_CHIP'), false);
   assert.equal(tile(ch, 'CROPSHOT_GARDEN_CHIP').chip.text, '7/20');
-  assert.equal(sp(tile(ch, 'CROPSHOT_GARDEN_CHIP').facts[0][1]), 'SkyMart: 500 Copper');
+  assert.equal(sp(tile(ch, 'CROPSHOT_GARDEN_CHIP').facts[0][1]), 'SkyMart: 500 Brass');
   assert.match(tile(ch, 'QUICKDRAW_GARDEN_CHIP').facts[0][1], /награда посетителя/);
 });
 

@@ -109,12 +109,12 @@ export const METHOD_DETAILS = {
     ],
   },
   visitors: {
-    effort: 'daily', risk: 'low', xp: 'Опыт Garden и Farming, Copper',
+    effort: 'daily', risk: 'low', xp: 'Опыт Garden и Farming, Brass',
     steps: [
       'Заходи в Garden: Visitors копятся сами (до 5 одновременно).',
       'Открой заказ и сравни стоимость нужных товаров на Bazaar с наградой.',
       'Принимай выгодные заказы и отклоняй убыточные.',
-      'Copper трать в SkyMart (апгрейды Composter, предметы для Pests).',
+      'Brass трать в SkyMart (апгрейды Composter, предметы для Pests).',
     ],
     risks: [
       'Часть заказов убыточна: проверяй цену нужного перед принятием.',

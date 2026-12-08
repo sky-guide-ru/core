@@ -186,7 +186,7 @@ export const METHODS = [
   },
   {
     id: 'visitors', title: 'Garden Visitors', tag: 'Farming', mode: 'daily',
-    desc: 'Выполняй заказы Visitors: Copper для SkyMart, Overgrown Grass, Jungle Key, опыт Garden. Отказывайся от убыточных заказов.',
+    desc: 'Выполняй заказы Visitors: Brass для SkyMart, Overgrown Grass, Jungle Key, опыт Garden. Отказывайся от убыточных заказов.',
     req: m => [{ text: 'Garden открыт', ok: !!m?.garden }],
     drops: ['JUNGLE_KEY', 'FINE_FLOUR', 'OVERGROWN_GRASS', 'DEDICATION;4'],
   },

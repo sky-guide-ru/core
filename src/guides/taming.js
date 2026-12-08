@@ -74,7 +74,7 @@ export const PET_ITEMS = [
   { id: 'PET_ITEM_QUICK_CLAW', group: 'Mining', what: '+1 Mining Speed и +1 Mining Fortune за каждые 2 уровня питомца', how: 'Treasure stash Crystal Nucleus', fit: 'Mining-питомцам высокого уровня: Scatha, Glacite Golem, Goblin' },
   { id: 'BEJEWELED_COLLAR', group: 'Mining', what: '+25 Mining Speed, +10 Mining Fortune', how: 'Forge (HotM 2): Bejeweled Handle и 4 Refined Mithril', fit: 'дешёвый вариант для Mining-питомца' },
   { id: 'PET_ITEM_TITANIUM_MINECART', group: 'Mining', what: '+33,3 Mining Fortune по Titanium Ore', how: 'шанс 20% за участие в Mining Event в Dwarven Mines', fit: 'фарму Titanium в Dwarven Mines' },
-  { id: 'YELLOW_BANDANA', group: 'Farming', what: '+30 Farming Fortune', how: 'SkyMart на Garden за 300 Copper', fit: 'Farming-питомцу, пока Garden ниже 8 уровня' },
+  { id: 'YELLOW_BANDANA', group: 'Farming', what: '+30 Farming Fortune', how: 'SkyMart на Garden за 300 Brass', fit: 'Farming-питомцу, пока Garden ниже 8 уровня' },
   { id: 'GREEN_BANDANA', group: 'Farming', what: '+4 Farming Fortune за каждый уровень Garden', how: 'награда посетителей Garden', fit: 'Farming-питомцу с Garden 8 и выше: Mooshroom Cow, Elephant, Rose Dragon' },
   { id: 'BROWN_BANDANA', group: 'Farming', what: '+0,2 Bonus Pest Chance за тир бестиария Pests', how: 'Talbot за 50 тыс.', fit: 'питомцам для Pests: Slug, Hedgehog, Mosquito' },
   { id: 'WASHED_UP_SOUVENIR', group: 'Fishing', what: '+5 Sea Creature Chance', how: 'Stranded Nymph (0,5–1,5%) на Diana; Hephaestus Souvenir — 3 штуки и Hephaestus Anvil, +10', fit: 'рыбалке на существ: Ammonite, Megalodon, Dolphin' },

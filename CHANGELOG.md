@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.18
+
+- SkyBlock 0.28: валюта Garden теперь Brass (было Copper) — переименована в гайдах Farming/Garden, подсказках, справочнике и переводах; Gold Mine → Golemforge в варпах, подписях островов и совете по Mining; Deep Caverns: слои фей без Gunpowder Mines, путь в Dwarven Mines через Chapter IV. Поле API `garden.copper` не менялось.
+
 ## 0.5.17
 
 - Иконки: `composite` из паков (рукоять + сам бур, части питомцев, пылесосы и т.п.) рисуется всеми частями, а не только первой. Буры Titanium, Topaz и Jasper больше не выглядят как гем.
