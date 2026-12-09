@@ -326,6 +326,8 @@ export async function parseMember(profile, uuid, extra = {}) {
     // убийства боссов этажей (основа Boss Collection), если в player_stats.kills они есть
     bossKills: bossKills(g(m, 'player_stats.kills', {})),
     bossKillKeys: bossKillKeys(g(m, 'player_stats.kills', {})),
+    // ВРЕМЕННО (09.12): ищем, где Hypixel хранит счёт Boss Collection (в игре Bonzo 17); убрать после сверки
+    bossDebug: { cata: Object.fromEntries(Object.entries(cata).filter(([, v]) => typeof v === 'number' || (v && typeof v === 'object' && Object.keys(v).length < 12))), paths17: findNum(m, 17, 60) },
     secrets: d.secrets || g(m, 'player_stats.dungeons.secrets', 0) || 0,
   };
 
@@ -646,4 +648,16 @@ export function findNucleusMeter(m) {
     return null;
   };
   try { return walk(m, '', 0); } catch { return null; }
+}
+
+/** ВРЕМЕННО: пути, где лежит число target (до глубины 6) — для поиска счётчика Boss Collection */
+function findNum(o, target, max, path = '', depth = 0, out = []) {
+  if (out.length >= max || depth > 6 || !o || typeof o !== 'object') return out;
+  for (const [k, v] of Object.entries(o)) {
+    const p = path ? `${path}.${k}` : k;
+    if (v === target) out.push(p);
+    else if (v && typeof v === 'object') findNum(v, target, max, p, depth + 1, out);
+    if (out.length >= max) break;
+  }
+  return out;
 }
