@@ -40,6 +40,8 @@ import { analyzeCollections } from './collections/index.js';
 import { pushSnapshot, compactHistory } from './history.js';
 import { createDiskCache } from './lib/disk-cache.js';
 import { tx, messageOf, remember } from '../i18n/msg.js';
+import { loadDict } from '../i18n/dict.js';
+import { pieces } from '../i18n/runtime.js';
 
 export const bus = new EventEmitter();
 bus.setMaxListeners(100);
@@ -63,7 +65,7 @@ const FIXTURE = () => path.join(config.dataDir, 'fixture-profiles.json');
 // lastSnap — последний снимок (не только часовой): после перезапуска сервера (автообновление с main) лента сравнивает
 // с ним, а не с часовой точкой истории, иначе прирост с прошлого часа попадает в ленту ещё раз после каждого рестарта
 let savedSnap = null;
-try { const h = JSON.parse(fs.readFileSync(HIST(), 'utf8')); state.history = compactHistory(h.history || []); state.feed = h.feed || []; for (const e of state.feed) remember(e.text, e.msg || legacyMsg(e.text)); savedSnap = h.lastSnap || null; } catch {}
+try { const h = JSON.parse(fs.readFileSync(HIST(), 'utf8')); state.history = compactHistory(h.history || []); state.feed = h.feed || []; for (const e of state.feed) restoreFeedMsg(e); savedSnap = h.lastSnap || null; } catch {}
 
 const r3 = x => +(Number(x) || 0).toFixed(3);
 const lvl = l => r3((l?.level || 0) + (l && l.progress < 1 ? l.progress : 0));
@@ -119,6 +121,49 @@ const LEGACY_FEED = [
   [/^Выполнено: (.+)$/s, 'Выполнено: {0}'],
   [/^Новый уровень SkyBlock: (\d+)!$/, 'Новый уровень SkyBlock: {0}!'],
 ];
+/** Ключ строки ленты и ключи её значений (заголовок шага плана — тоже строка с ключом): без них английская лента остаётся русской */
+export function saveFeedMsg(e) {
+  const m = messageOf(e.text);
+  if (!m) return;
+  e.msg = { key: m.key, vals: m.vals.map(String) };
+  const sub = e.msg.vals.map(v => { const x = messageOf(v); return x ? { key: x.key, vals: x.vals.map(String) } : null; });
+  if (sub.some(Boolean)) e.msg.sub = sub;
+}
+
+let tplRes = null; // шаблоны словаря с вставками → регулярки (для старых записей, сохранённых без ключей значений)
+function tplMsg(text) {
+  if (!tplRes) {
+    tplRes = [];
+    for (const key of Object.keys(loadDict())) {
+      if (!/\{\d+\}/.test(key)) continue;
+      const parts = pieces(key);
+      const lit = parts.filter(x => typeof x === 'string').join('');
+      if (lit.length < 8) continue;
+      const order = [];
+      const src = parts.map(x => typeof x === 'string' ? x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : (order.push(x), '(.+?)')).join('');
+      tplRes.push({ key, order, lit: lit.length, re: new RegExp('^' + src + '$', 's') });
+    }
+    tplRes.sort((a, b) => b.lit - a.lit);
+  }
+  for (const t of tplRes) {
+    const m = t.re.exec(text);
+    if (m) { const vals = []; t.order.forEach((n, i) => { vals[n] = m[i + 1]; }); return { key: t.key, vals }; }
+  }
+  return null;
+}
+
+/** Лента с диска: записываем ключи в реестр переводчика; у старых записей ключ заголовка шага находим по словарю */
+export function restoreFeedMsg(e) {
+  const msg = e.msg || legacyMsg(e.text);
+  remember(e.text, msg);
+  if (!msg) return;
+  msg.vals.forEach((v, i) => {
+    if (typeof v !== 'string' || !/[А-Яа-яЁё]/.test(v)) return;
+    const sub = msg.sub?.[i] || (['done', 'advice'].includes(e.kind) ? tplMsg(v) : null);
+    if (sub) remember(v, sub);
+  });
+}
+
 export function legacyMsg(text) {
   for (const [re, key] of LEGACY_FEED) { const m = re.exec(text || ''); if (m) return { key, vals: m.slice(1) }; }
   return null;
@@ -401,7 +446,7 @@ async function doRefreshProfile() {
     const prev = lastSnap || state.history[state.history.length - 1];
     const ev = [...diffFeed(prev, snap), ...adviceFeed(prevRoadmap, state.analysis?.roadmap, snap.t)];
     // ключ строки сохраняется вместе с лентой: после перезапуска английская версия переводит её так же
-    for (const e of ev) { const m = messageOf(e.text); if (m) e.msg = { key: m.key, vals: m.vals.map(String) }; }
+    for (const e of ev) saveFeedMsg(e);
     if (ev.length) state.feed = [...ev, ...state.feed].slice(0, 200);
     lastSnap = snap;
     // Пока цены не загрузились (сразу после перезапуска/автообновления), оценка = одни монеты: такую точку

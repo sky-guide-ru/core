@@ -193,3 +193,11 @@ test('перевод: готовые строки и объекты ответа
   const s = ru`Осталось ${7} шт.`;
   assert.equal(t.tr(s), '7 left');
 });
+
+test('лента: заголовок шага в старой записи переводится по шаблону словаря', async () => {
+  const { restoreFeedMsg } = await import('../src/state.js');
+  const e = { kind: 'advice', text: 'Новый совет: Дай активному питомцу (Golem Pet) предмет' };
+  restoreFeedMsg(e);
+  const tt = createTranslator({ 'Новый совет: {0}': 'New tip: {0}', 'Дай активному питомцу ({0}) предмет': 'Give your active pet ({0}) an item' }, { messageOf, pairOf });
+  assert.equal(tt.tr(e.text), 'New tip: Give your active pet (Golem Pet) an item');
+});
