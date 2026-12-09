@@ -65,7 +65,7 @@ const FIXTURE = () => path.join(config.dataDir, 'fixture-profiles.json');
 // lastSnap — последний снимок (не только часовой): после перезапуска сервера (автообновление с main) лента сравнивает
 // с ним, а не с часовой точкой истории, иначе прирост с прошлого часа попадает в ленту ещё раз после каждого рестарта
 let savedSnap = null;
-try { const h = JSON.parse(fs.readFileSync(HIST(), 'utf8')); state.history = compactHistory(h.history || []); state.feed = h.feed || []; for (const e of state.feed) restoreFeedMsg(e); savedSnap = h.lastSnap || null; } catch {}
+try { const h = JSON.parse(fs.readFileSync(HIST(), 'utf8')); state.history = compactHistory(h.history || []); state.feed = h.feed || []; savedSnap = h.lastSnap || null; } catch {}
 
 const r3 = x => +(Number(x) || 0).toFixed(3);
 const lvl = l => r3((l?.level || 0) + (l && l.progress < 1 ? l.progress : 0));
@@ -309,6 +309,8 @@ function allPetIds() {
   return [...ids];
 }
 
+// Ключи ленты — здесь, а не при чтении файла выше: restoreFeedMsg пользуется LEGACY_FEED и tplRes, объявленными ниже файла-чтения (до них — TDZ, и загрузка молча обрывалась)
+for (const e of state.feed) { try { restoreFeedMsg(e); } catch (err) { console.warn('[лента] запись не восстановлена:', err.message); } }
 let lastSnap = savedSnap;
 let analyzedAt = 0;
 /** Шаги последнего разбора своего профиля и их время, мс (для панели «Сервер»): [{ step, ms }] */
