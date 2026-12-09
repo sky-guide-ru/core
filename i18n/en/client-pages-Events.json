@@ -51,5 +51,7 @@
  "Мэр, выборы и календарь событий": "Mayor, election and event calendar",
  "Мэр {0}{1}": "Mayor {0}{1}",
  ", министр {0}": ", minister {0}",
- "календарь →": "calendar →"
+ "календарь →": "calendar →",
+ "{0}Новый год {1}": "{0}New Year {1}",
+ "уже завтра": "tomorrow"
 }
