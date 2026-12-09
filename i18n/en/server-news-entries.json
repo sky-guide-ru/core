@@ -688,5 +688,10 @@
  "То же исправлено для Wolf Ring и всей линейки Fish Affinity.": "Same fixed for Wolf Ring and the whole Fish Affinity line.",
  "У новых предметов появились иконки": "New items now have icons",
  "Описания «как в игре» у этих предметов переведены на русский.": "The in-game descriptions of these items are now translated into Russian.",
- "Предметы патча 0.28 (Fishing Outpost, Pet Growth и другие) показываются с настоящими иконками.": "Items from patch 0.28 (Fishing Outpost, Pet Growth and more) show real icons."
+ "Предметы патча 0.28 (Fishing Outpost, Pet Growth и другие) показываются с настоящими иконками.": "Items from patch 0.28 (Fishing Outpost, Pet Growth and more) show real icons.",
+ "Dungeons: отдельные части брони": "Dungeons: single armor pieces",
+ "В [Классах](guides/dungeons#classes) появились части со своим бонусом без полного сета: Skeleton Master Chestplate, Wither Goggles, Mender.": "[Classes](guides/dungeons#classes) now list single pieces with their own bonus and no full set: Skeleton Master Chestplate, Wither Goggles, Mender.",
+ "Строка «Шлем по этажу»: Golden и Diamond Head для F1–F7, у каждого этажа свой, с отметкой, какие уже есть.": "A \"Helmet by floor\" row: Golden and Diamond Heads for F1–F7, one per floor, marked if you already own them.",
+ "Шлем танка и лекаря: вместо устаревшего Reaper Mask советуется линия Mender.": "Tank and healer helmets: the Mender line is recommended instead of the outdated Reaper Mask.",
+ "Лучнику с Skeleton Master Chestplate показан средний удар до и после замены нагрудника.": "Archers with a Skeleton Master Chestplate see their average hit before and after swapping the chestplate."
 }

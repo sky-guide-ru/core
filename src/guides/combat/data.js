@@ -191,11 +191,19 @@ export const CLASS_GEAR = {
     note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).' },
   tank: { weapons: ['ASTRAEA', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'LIVID_DAGGER', 'HYPER_CLEAVER'],
     armor: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'с F7']],
-    armorHint: 'Шлем танка — Reaper Mask.',
+    armorHint: 'Шлем танка — линия Mender (Mender Crown с F6). Reaper Mask потерял двойной Vitality и Mending в июне 2026 и устарел.',
     note: 'Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.' },
   healer: { weapons: ['TERMINATOR', 'JUJU_SHORTBOW', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'SHADOW_FURY', 'HYPER_CLEAVER'], armor: ARMOR_DMG('STRONG_DRAGON_CHESTPLATE'),
-    armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6) или Reaper Mask.',
+    armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6).',
     note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.' },
+};
+// Какие отдельные части советует вики по классам (Tutorial: <класс> Guide) — выбор редакторский; что они дают (бонус стрелам,
+// ×2 статов, Ability Damage, лечение), берётся из лора NEU: card.labels.piece и card.stats. Golden/Diamond Head — из справочника целиком.
+export const CLASS_PARTS = {
+  archer: ['SKELETON_MASTER_CHESTPLATE', 'SPEED_WITHER_BOOTS'],
+  mage: ['WITHER_GOGGLES'],
+  tank: ['MENDER_CROWN'],
+  healer: ['MENDER_FEDORA', 'MENDER_CROWN'],
 };
 export const DUNGEON_ESSENTIALS = [
   { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с (M4 / покупка)' },

@@ -258,7 +258,7 @@ export function cataLevelsView(ctx, { cata }) {
 }
 
 /** Классы карточками: уровень, роль и цепочка оружия от простого к лучшему */
-export function classesView(ctx, { d, cls, gear, names }) {
+export function classesView(ctx, { d, cls, gear, names, parts = {}, floor = 1, swap = null }) {
   const cat = ctx.catalog;
   const guest = !!ctx.m?.guest;
   const order = Object.keys(names).sort((a, b) => Number(b === cls) - Number(a === cls) || n(d.classes?.[b]?.level) - n(d.classes?.[a]?.level));
@@ -268,11 +268,49 @@ export function classesView(ctx, { d, cls, gear, names }) {
     const items = [
       { key: 'w', name: tx`Оружие`, path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })) },
       ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: g.armorHint, path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
+      ...(partItems(cat, parts[k]).length ? [{ key: 'p', name: tx`Отдельные части`, hint: tx`Работают без полного сета: берутся к любому сету.`, path: partItems(cat, parts[k]).map(x => ({ ...x, own: (!guest && ctx.has?.(x.id)) || undefined })) }] : []),
+      ...(headItems(cat).length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head, выше — Diamond: удваивает статы самого шлема, но только на своём этаже.`, path: headItems(cat).map(h => { const id = !guest && ctx.has?.(h.diamond) ? h.diamond : h.gold; return { id, name: nameOf(cat, id), tag: h.floor === floor ? tx`F${h.floor} · твой этаж` : tx`F${h.floor}`, own: (!guest && (ctx.has?.(h.gold) || ctx.has?.(h.diamond))) || undefined }; }) }] : []),
     ];
     return { key: k, icon: g.weapons[0], label: names[k], ...(guest ? {} : { sub: k === cls ? tx`выбран · ${n(d.classes?.[k]?.level)}` : tx`уровень ${n(d.classes?.[k]?.level)}` }),
-      view: { type: 'tiles', size: 'sm', items, note: g.note } };
+      view: { type: 'tiles', size: 'sm', items, note: [g.note, k === 'archer' && swap ? swapNote(swap) : null].filter(Boolean).join(' ') } };
   });
   return { type: 'switch', label: tx`Класс:`, options };
+}
+
+/** Что часть даёт, словами: бонусы стрелам и Floor из лора (card.labels.piece), Ability Damage и лечение — из статов карточки */
+export function partTag(c) {
+  if (!c) return '';
+  const p = c.labels?.piece || {}, st = c.stats || {};
+  const out = [];
+  if (p.noArrowCost) out.push(tx`луки не тратят стрелы`);
+  if (p.arrowPct) out.push(tx`+${p.arrowPct}% урона стрелами`);
+  if (st.ability_damage_percent) out.push(tx`+${st.ability_damage_percent}% Ability Damage`);
+  if (st.mending || st.vitality) out.push([st.mending && `Mending ${st.mending}`, st.vitality && `Vitality ${st.vitality}`].filter(Boolean).join(', '));
+  return out.join(', ');
+}
+
+/** Отдельные части класса из справочника: [{ id, name, tag }] (нет в справочнике — нет и строки) */
+export function partItems(cat, ids = []) {
+  return (cat ? ids : []).filter(id => card(cat, id)).map(id => ({ id, name: nameOf(cat, id), tag: partTag(card(cat, id)) }));
+}
+
+/** Golden/Diamond Head по этажам: этаж берётся из лора («Grants 2x stats on The Catacombs Floor VII»), id — из справочника */
+export function headItems(cat) {
+  if (!cat?.items) return [];
+  const out = [];
+  for (const c of Object.values(cat.items)) {
+    const m = /^GOLD_(.+)_HEAD$/.exec(c.id);
+    const f = c.labels?.piece?.doubleFloor;
+    if (m && f && cat.items[`DIAMOND_${m[1]}_HEAD`]) out.push({ gold: c.id, diamond: `DIAMOND_${m[1]}_HEAD`, floor: f });
+  }
+  return out.sort((a, b) => a.floor - b.floor);
+}
+
+/** Подпись под классом лучника: удар до и после замены нагрудника на Skeleton Master Chestplate (calc/arrow-swap.js) */
+function swapNote(s) {
+  if (s.already) return tx`Skeleton Master Chestplate уже надет: стрелы не тратятся, +5% урона стрелами.`;
+  const delta = `${s.deltaPct >= 0 ? '+' : ''}${s.deltaPct}%`;
+  return tx`Skeleton Master Chestplate вместо ${s.fromName}: средний удар ${num(s.before)} → ${num(s.after)} (${delta}), стрелы не тратятся.`;
 }
 
 /** Вещи для заходов (Spirit Mask, Bonzo's Mask, Wither Cloak …): есть ли у игрока, этап и цена */

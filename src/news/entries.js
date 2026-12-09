@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-09-dungeonparts', date: '2026-12-09', kind: 'new', title: 'Dungeons: отдельные части брони',
+    items: [
+      'В [Классах](guides/dungeons#classes) появились части со своим бонусом без полного сета: Skeleton Master Chestplate, Wither Goggles, Mender.',
+      'Строка «Шлем по этажу»: Golden и Diamond Head для F1–F7, у каждого этажа свой, с отметкой, какие уже есть.',
+      'Лучнику с Skeleton Master Chestplate показан средний удар до и после замены нагрудника.',
+      'Шлем танка и лекаря: вместо устаревшего Reaper Mask советуется линия Mender.',
+    ],
+  },
+  {
     id: '2026-12-09-newicons', date: '2026-12-09', kind: 'fix', title: 'У новых предметов появились иконки',
     items: [
       'Предметы патча 0.28 (Fishing Outpost, Pet Growth и другие) показываются с настоящими иконками.',
