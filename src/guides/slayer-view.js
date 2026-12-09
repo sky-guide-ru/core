@@ -170,8 +170,8 @@ const GEAR_TIPS = {
     { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
   ],
   wolf: [
-    { name: 'Броня', path: [['MASTIFF_CHESTPLATE', 'Mastiff Armor'], ['HELMET_OF_THE_PACK', 'Armor of the Pack']], hint: 'Босс бьёт истинным уроном (True Damage): важны Health и True Defense. Sorrow и Necron тоже подходят.' },
-    { name: 'Оружие', path: [['SHAMAN_SWORD', 'Shaman Sword'], ['EDIBLE_MACE', 'Edible Mace'], ['POOCH_SWORD', 'Pooch Sword']], hint: 'Подойдёт и любой сильный меч ближнего боя, например Hyperion.' },
+    { name: 'Броня', path: [['HELMET_OF_THE_PACK', 'Armor of the Pack'], ['MASTIFF_CHESTPLATE', 'Mastiff Armor'], ['WOLFHOUND_CHESTPLATE', 'Wolfhound Armor']], hint: 'С 0.28 Armor of the Pack — младшая версия Mastiff (уровень 3), Mastiff — уровень 5, Wolfhound — уровень 7. Босс бьёт истинным уроном: важны Health и True Defense.' },
+    { name: 'Оружие', path: [['EDIBLE_MACE', 'Edible Mace'], ['SHAMAN_SWORD', 'Shaman Sword'], ['POOCH_SWORD', 'Pooch Sword']], hint: 'Edible Mace — уровень 2, Shaman Sword — 4, Pooch Sword — 6. Все три бьют по Bloodfrenzy босса. Подойдёт и любой сильный меч ближнего боя, например Hyperion.' },
     { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
   ],
   enderman: [

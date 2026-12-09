@@ -8,10 +8,10 @@
  "The Forge, 7 дней: Shattered Locket, Perfect Plate, Divan Fragments": "The Forge, 7 days: Shattered Locket, Perfect Plate, Divan Fragments",
  "+45 Mining Speed, +30 Mining Fortune, +5 Cold Resistance — лучше вне Dwarven Mines": "+45 Mining Speed, +30 Mining Fortune, +5 Cold Resistance — better outside the Dwarven Mines",
  "Equipment для Farming": "Equipment for Farming",
- "Peony и Blossom растут от выполненных заказов Visitors. Покупаются в SkyMart за Copper.": "Peony and Blossom grow with completed Visitor offers. Bought at SkyMart for Copper.",
+ "Peony и Blossom растут от выполненных заказов Visitors. Покупаются в SkyMart за Brass.": "Peony and Blossom grow with completed Visitor offers. Bought at SkyMart for Brass.",
  "больше всего Farming Fortune": "the most Farming Fortune",
  "Farming Fortune за каждого нового Visitor": "Farming Fortune for every new Visitor",
- "SkyMart, 1 500 Copper; нужен Enchanting 24": "SkyMart, 1,500 Copper; needs Enchanting 24",
+ "SkyMart, 1 500 Brass; нужен Enchanting 24": "SkyMart, 1,500 Brass; needs Enchanting 24",
  "+10 Farming Fortune, вдвое больше на Jacob's Contest": "+10 Farming Fortune, doubled during Jacob's Contest",
  "Chocolate Factory, нужен Zorro в коллекции Hoppity": "Chocolate Factory, needs Zorro in the Hoppity collection",
  "Equipment для Pests": "Equipment for Pests",
@@ -44,8 +44,6 @@
  "Equipment для слееров": "Equipment for Slayers",
  "Начало — дешёвый Molten. Потом вещи за уровни слееров: они дают Strength и Crit Damage.": "Start with cheap Molten. Then items unlocked by Slayer levels: they give Strength and Crit Damage.",
  "Strength; на Belt — Bloodshot (Shriveled Cornea)": "Strength; on the Belt — Bloodshot (Shriveled Cornea)",
- "+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду": "+15 Strength, +15 Crit Damage, +60 Health, heals 15 Health per second",
- "+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду": "+20 Strength, +20 Crit Damage, +80 Health, heals 25 Health per second",
  "+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз": "+15 Strength, +20% Crit Damage; a Slayer boss sometimes respawns once more",
  "+25% Crit Damage, +40 Health, +20 True Defense, ×1,15 урона по Infernal-мобам": "+25% Crit Damage, +40 Health, +20 True Defense, ×1.15 damage to Infernal mobs",
  "Equipment для Dungeons": "Equipment for Dungeons",
@@ -157,5 +155,7 @@
  "+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца": "+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; copies 10% of your pet's combat stats",
  "Части разных наборов можно смешивать: у Molten бонус набора работает только в Kuudra, а данжевые вещи вне данжей дают свои базовые статы.": "Pieces of different sets can be mixed: the Molten set bonus only works in Kuudra, and dungeon items keep their base stats outside dungeons.",
  "Лучшие вещи для урона — за уровни слееров: Shriveled Bracelet и The Primordial (Tarantula), Destruction и Annihilation Cloak (Inferno). Пока их нет, годятся Molten из Kuudra или данжевые вещи.": "The best damage items come from slayer levels: Shriveled Bracelet and The Primordial (Tarantula), Destruction and Annihilation Cloak (Inferno). Until then, Molten from Kuudra or dungeon items will do.",
- "+10 Strength, +15% Crit Damage; +5 Magic Find на Tarantula и Arachne": "+10 Strength, +15% Crit Damage; +5 Magic Find on Tarantula and Arachne"
+ "+10 Strength, +15% Crit Damage; +5 Magic Find на Tarantula и Arachne": "+10 Strength, +15% Crit Damage; +5 Magic Find on Tarantula and Arachne",
+ "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам": "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1.025 damage to Slayer bosses and minibosses",
+ "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам": "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1.05 damage to Slayer bosses and minibosses"
 }

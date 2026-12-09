@@ -45,7 +45,7 @@ export default {
     if (eqStep) next.push(eqStep);
     const petStep = petNextStep(ctx, 'farming');
     if (petStep) next.push(petStep);
-    if (!guest && st.notMax.length) next.push({ title: tx`Crop Upgrades: ${st.notMax.length} ${plural(st.notMax.length, 'культура', 'культуры', 'культур')} не на максимуме`, priority: 50, why: tx`Каждый уровень даёт +5 Fortune своей культуре. Уровни, цены в Copper и остальное про Garden — в гайде Garden.` });
+    if (!guest && st.notMax.length) next.push({ title: tx`Crop Upgrades: ${st.notMax.length} ${plural(st.notMax.length, 'культура', 'культуры', 'культур')} не на максимуме`, priority: 50, why: tx`Каждый уровень даёт +5 Fortune своей культуре. Уровни, цены в Brass и остальное про Garden — в гайде Garden.` });
 
     // ================= Секции =================
     const stv = farmStatsView(ctx, st);
@@ -62,7 +62,7 @@ export default {
     const cv = cropsView(ctx, st);
     sections.push({
       kind: 'table', news: 'crops', title: 'Культуры и инструменты',
-      note: guest ? 'У каждой культуры свой инструмент: Mk. I продаёт SkyMart за Copper, Mk. II и Mk. III крафтятся за Jacob’s Ticket и сжатые культуры. Нажми на ступень — откроется карточка.'
+      note: guest ? 'У каждой культуры свой инструмент: Mk. I продаёт SkyMart за Brass, Mk. II и Mk. III крафтятся за Jacob’s Ticket и сжатые культуры. Нажми на ступень — откроется карточка.'
         : 'Farming Fortune посчитан по каждой культуре отдельно: общий, инструмент и Crop Upgrade. ✓ — инструменты, которые у тебя есть. Нажми на ступень — откроется карточка.',
       columns: ['Культура', 'Garden', 'Инструмент'], rows: st.crops.map(r => [r.name, String(r.garden), r.tool.have ? ctx.name(r.tool.have) : ctx.name(r.tools[2])]), view: cv,
     });

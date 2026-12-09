@@ -14,9 +14,44 @@
 
 export const NEWS = [
   {
-    id: '2026-12-07-bagslots', date: '2026-12-07', kind: 'fix', title: 'Совет по аксессуарам учитывает слоты',
+    id: '2026-12-09-bagslots', date: '2026-12-09', kind: 'fix', title: 'Совет по аксессуарам учитывает слоты',
     items: [
       'Покупка аксессуаров в [плане](accessories#acc-planner) считает и слоты Accessory Bag, если сумка заполнена.',
+    ],
+  },
+  {
+    id: '2026-12-09-hasteline', date: '2026-12-09', kind: 'fix', title: 'Линейка Haste учтена в Аксессуарах',
+    items: [
+      'Исправлена ошибка: [Аксессуары](accessories) предлагали Haste Talisman, когда в сумке уже Ring или Artifact.',
+      'То же исправлено для Wolf Ring и всей линейки Fish Affinity.',
+    ],
+  },
+  {
+    id: '2026-12-09-xmas', date: '2026-12-09', kind: 'better', title: 'Новогодняя тема стала наряднее',
+    items: [
+      'Над шапкой сайта мигает гирлянда, а остров на [Обзоре](overview) стоит под снегом, с ёлкой и подарками.',
+      'Снег теперь из резных снежинок трёх размеров, его стало больше.',
+      'Снег и гирлянда выключаются кнопками внизу меню, на телефоне — в «Ещё».',
+    ],
+  },
+  {
+    id: '2026-12-08-patch028', date: '2026-12-08', kind: 'better', title: 'Гайды под обновление 0.28',
+    items: [
+      '[Taming](guides/taming#xp): Pet Luck заменён на Pet Growth, опыт питомцев считается по новым источникам.',
+      '[Wolf Slayer](guides/slayer-wolf): появился Tier V, обновлены разблокировки и плащи Destruction и Annihilation.',
+      '[Mining](guides/mining): путь начинается с Golemforge и Deep Caverns, Garden-валюта теперь Brass.',
+    ],
+  },
+  {
+    id: '2026-12-07-drills', date: '2026-12-07', kind: 'fix', title: 'Буры показываются целиком',
+    items: [
+      'Иконки буров в [плане](roadmap) и [гайде Mining](guides/mining) рисуются целиком, а не одной рукоятью.',
+    ],
+  },
+  {
+    id: '2026-12-07-fisharmor', date: '2026-12-07', kind: 'fix', title: 'Совет по рыболовной броне точнее',
+    items: [
+      'Шаг про рыболовную броню в [«Что делать»](roadmap) считает с надетого сета: после Diver\'s Armor — Abyssal или Shark Scale.',
     ],
   },
   {

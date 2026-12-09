@@ -4,7 +4,7 @@
 // mode сервера SkyBlock → остров, как он называется в игре
 export const ISLANDS = {
   dynamic: 'Private Island', hub: 'Hub', garden: 'Garden', farming_1: 'The Farming Islands',
-  foraging_1: 'The Park', foraging_2: 'Galatea', mining_1: 'Gold Mine', mining_2: 'Deep Caverns',
+  foraging_1: 'The Park', foraging_2: 'Galatea', mining_1: 'Golemforge', mining_2: 'Deep Caverns',
   mining_3: 'Dwarven Mines', crystal_hollows: 'Crystal Hollows', mineshaft: 'Glacite Mineshafts',
   combat_1: "Spider's Den", combat_3: 'The End', crimson_isle: 'Crimson Isle', kuudra: 'Kuudra',
   dungeon_hub: 'Dungeon Hub', dungeon: 'Catacombs', rift: 'The Rift', dark_auction: 'Dark Auction',

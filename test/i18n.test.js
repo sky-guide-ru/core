@@ -193,3 +193,25 @@ test('перевод: готовые строки и объекты ответа
   const s = ru`Осталось ${7} шт.`;
   assert.equal(t.tr(s), '7 left');
 });
+
+test('лента: заголовок шага в старой записи переводится по шаблону словаря', async () => {
+  const { restoreFeedMsg } = await import('../src/state.js');
+  const e = { kind: 'advice', text: 'Новый совет: Дай активному питомцу (Golem Pet) предмет' };
+  restoreFeedMsg(e);
+  const tt = createTranslator({ 'Новый совет: {0}': 'New tip: {0}', 'Дай активному питомцу ({0}) предмет': 'Give your active pet ({0}) an item' }, { messageOf, pairOf });
+  assert.equal(tt.tr(e.text), 'New tip: Give your active pet (Golem Pet) an item');
+});
+
+test('лента: загрузка с диска при импорте state.js не обрывается и переводит заголовок шага', async () => {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path'), cp = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-'));
+  fs.writeFileSync(path.join(dir, 'profile-history.json'), JSON.stringify({ history: [], feed: [
+    { t: 2, kind: 'mp', text: 'Accessory Power: 1026 → 1035' }, // без ключа: legacyMsg вызывается при загрузке
+    { t: 1, kind: 'skill', text: '+5 опыта: Mining' },
+    { t: 1, kind: 'advice', text: 'Новый совет: Дай активному питомцу (Golem Pet) предмет', msg: { key: 'Новый совет: {0}', vals: ['Дай активному питомцу (Golem Pet) предмет'] } },
+  ] }));
+  const code = `import '${path.resolve('src/state.js')}'; import { getTranslator } from '${path.resolve('i18n/lang.js')}'; console.log(getTranslator().tr('Новый совет: Дай активному питомцу (Golem Pet) предмет'), getTranslator().tr('+5 опыта: Mining')); process.exit(0)`;
+  const out = cp.execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8' });
+  assert.match(out, /New tip: Give your active pet \(Golem Pet\) an item/);
+  assert.match(out, /\+5 XP: Mining/);
+});

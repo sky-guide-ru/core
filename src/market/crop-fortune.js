@@ -148,7 +148,7 @@ export function cropNextSteps(row, f, o = {}) {
   const gainOf = add => row.perHour * add / (100 + f.total);
   if (f.upgradeLvl < CROP_UPG_MAX) {
     const add = (CROP_UPG_MAX - f.upgradeLvl) * UPG_FF;
-    out.push({ kind: 'upgrade', crop: row.id, from: f.upgradeLvl, to: CROP_UPG_MAX, fortune: add, cost: 0, currency: 'Copper', gain: Math.round(gainOf(add)) });
+    out.push({ kind: 'upgrade', crop: row.id, from: f.upgradeLvl, to: CROP_UPG_MAX, fortune: add, cost: 0, currency: 'Brass', gain: Math.round(gainOf(add)) });
   }
   const top = TOP_TOOL[row.id];
   if (top && f.toolTier < 3) {

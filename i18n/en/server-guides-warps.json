@@ -5,8 +5,6 @@
  "Крафт, коллекция Cocoa Beans V": "Craft, Cocoa Beans V collection",
  "Награда за квест Charlie": "Charlie's quest reward",
  "Крафт, коллекция Mangrove Log I": "Craft, Mangrove Log I collection",
- "Крафт, коллекция Coal VI": "Craft, Coal VI collection",
- "Крафт, коллекция Redstone VII": "Craft, Redstone VII collection",
  "Награда Commission Milestone IV": "Commission Milestone IV reward",
  "Куётся в The Forge": "Forged in The Forge",
  "Награда Commission Milestone VI": "Commission Milestone VI reward",
@@ -26,5 +24,9 @@
  "Из Gold Mine спустись вниз в Deep Caverns.": "From the Gold Mine go down into the Deep Caverns.",
  "Из Deep Caverns спустись на самое дно: там проход в Dwarven Mines.": "Go to the very bottom of the Deep Caverns: the passage to the Dwarven Mines is there.",
  "Войди в Crystal Hollows из Dwarven Mines (нужен Crystal Hollows Pass) и иди к центру.": "Enter the Crystal Hollows from the Dwarven Mines (Crystal Hollows Pass needed) and head to the center.",
- "В The Rift ведёт портал в Wizard Tower в Hub.": "A portal in the Wizard Tower in the Hub leads to The Rift."
+ "В The Rift ведёт портал в Wizard Tower в Hub.": "A portal in the Wizard Tower in the Hub leads to The Rift.",
+ "Награда за Chapter I на Golemforge": "Reward for Golemforge Chapter I",
+ "Пройди Chapters на Golemforge: после них открывается Deep Caverns.": "Complete the Golemforge Chapters: they unlock the Deep Caverns.",
+ "Пройди Chapter IV в Deep Caverns: он открывает Dwarven Mines.": "Complete Chapter IV in the Deep Caverns: it unlocks the Dwarven Mines.",
+ "Награда за Chapter I в Deep Caverns": "Reward for Chapter I in the Deep Caverns"
 }

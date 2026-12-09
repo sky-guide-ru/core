@@ -68,8 +68,8 @@ const DMG_SLOTS = {
     DUNG.sa,
     S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW),
     DUNG.saStar,
-    S('DESTRUCTION_CLOAK', '+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду', { slayer: 'blaze', lvl: 5 }),
-    S('ANNIHILATION_CLOAK', '+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду', { slayer: 'blaze', lvl: 7 }),
+    S('DESTRUCTION_CLOAK', '+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам', { slayer: 'blaze', lvl: 5 }),
+    S('ANNIHILATION_CLOAK', '+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам', { slayer: 'blaze', lvl: 7 }),
   ],
   belt: [
     DUNG.adapt,
@@ -162,9 +162,9 @@ export const EQUIP = {
   farming: {
     mix: 'Peony и Blossom можно носить вперемешку: каждая часть даёт свою Farming Fortune, так что менять их можно по одной.',
     title: 'Equipment для Farming',
-    note: 'Peony и Blossom растут от выполненных заказов Visitors. Покупаются в SkyMart за Copper.',
+    note: 'Peony и Blossom растут от выполненных заказов Visitors. Покупаются в SkyMart за Brass.',
     reforge: { name: 'Rooted', stone: 'BURROWING_SPORES', why: 'больше всего Farming Fortune' },
-    enchant: { name: 'Green Thumb', key: 'green_thumb', why: 'Farming Fortune за каждого нового Visitor', how: 'SkyMart, 1 500 Copper; нужен Enchanting 24' },
+    enchant: { name: 'Green Thumb', key: 'green_thumb', why: 'Farming Fortune за каждого нового Visitor', how: 'SkyMart, 1 500 Brass; нужен Enchanting 24' },
     slots: {
       necklace: [
         S('LOTUS_NECKLACE', '+5 Farming Fortune, +10 Health', { garden: 4, skill: 'farming', lvl: 10 }),
@@ -638,7 +638,7 @@ export function equipNextStep(ctx, key, priority = 40, opts = {}) {
   const P = equipPlan(ctx, key, { ...opts, role });
   if (!P) return null;
   const T = role ? tx`${P.def.title} · ${EQUIP[key].roles[role].label}` : P.def.title;
-  // Без цены (Forge, NPC за Copper) — после вещей с известной ценой: их стоимость не видна
+  // Без цены (Forge, NPC за Brass) — после вещей с известной ценой: их стоимость не видна
   const key2 = s => (P.market ? s.price || s.craftCost || Infinity : 0);
   // Слот уже занят вещью соседнего пути (Backwater/Finwave/Magma Lord для Trophy Fish) — менять её ради +1% не советуем
   const keep = P.def.keepFrom && EQUIP[P.def.keepFrom]?.slots;

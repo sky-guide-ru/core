@@ -59,7 +59,7 @@ export const PET_LADDERS = {
     { type: 'ORCHID_MANTIS', tier: 4, stage: 2, use: 'Overbloom', why: 'Overbloom, Farming Fortune за Speed выше 100, больше опыта инструментов', how: 'крафт: 8 Floral Gelatin + Enchanted Egg; Floral Gelatin редко падает с Wild Rose на Harvest Feast, редкость у Kat за неё же' },
     { type: 'MOSQUITO', tier: 4, stage: 2, use: 'Sugar Cane', why: 'Sugar Cane Fortune за каждого обслуженного посетителя Garden, Bonus Pest Chance', how: 'крафт на Spider Slayer VII: Digested Mosquito, Tarantula Silk, Super Enchanted Egg' },
     { type: 'PIG', tier: 4, stage: 2, event: true, use: 'Potato', why: 'Potato Fortune, сильнее в Year of the Pig', how: 'Pig Shop в Year of the Pig: Shiny Shard + Enchanted Raw Porkchop' },
-    { type: 'ROSE_DRAGON', tier: 4, stage: 3, use: 'Fortune по культурам', why: 'Farming Fortune за уровень Farming и каждую веху культур, Overbloom, больше Copper', coins: 500e6, how: 'яйцо у Ludleth: 500 млн + редкие культуры (Condensed Helianthus и др.)' },
+    { type: 'ROSE_DRAGON', tier: 4, stage: 3, use: 'Fortune по культурам', why: 'Farming Fortune за уровень Farming и каждую веху культур, Overbloom, больше Brass', coins: 500e6, how: 'яйцо у Ludleth: 500 млн + редкие культуры (Condensed Helianthus и др.)' },
   ],
   foraging: [
     { type: 'OCELOT', tier: 3, stage: 1, use: 'опыт Foraging', why: 'Foraging Wisdom (Epic хватает) и ускорение миньонов-лесорубов', how: 'крафт после Jungle Log III: 256 Jungle Log + Enchanted Egg' },

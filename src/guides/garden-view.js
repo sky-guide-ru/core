@@ -1,6 +1,6 @@
 // «Шаблон гайда v1» для гайда Garden: уровни и что они открывают, участки, Crop Upgrades, Visitors, Composter,
 // Pests и пылесосы, Greenhouse и мутации, Garden Chips. Вещи по уровням Garden, мутации с рецептами и чипы —
-// из справочника (catalog); уровень, участки, Copper, Composter, Visitors и чипы игрока — из профиля;
+// из справочника (catalog); уровень, участки, Brass, Composter, Visitors и чипы игрока — из профиля;
 // цены участков и улучшений — константы NEU; правила механики сверены с вики 04.12.2026.
 import fs from 'node:fs';
 import { tx } from '../../i18n/msg.js';
@@ -32,7 +32,7 @@ export function idByName(cat, name) {
   return ix.get(String(name).toLowerCase()) || null;
 }
 
-/** «В цифрах»: уровень Garden, участки, Copper, Visitors, Compost */
+/** «В цифрах»: уровень Garden, участки, Brass, Visitors, Compost */
 export function gardenStatsView(ctx, st) {
   const cd = st.g.composterData;
   return {
@@ -41,7 +41,7 @@ export function gardenStatsView(ctx, st) {
     facts: [], rods: [],
     tiles: [
       { key: 'plots', icon: 'COMPOST', label: tx`участков открыто`, text: `${st.plots.have}/${st.plots.total}`, sub: tx`+${st.plots.have * 3} Farming Fortune` },
-      { key: 'copper', icon: 'SKYBLOCK_COPPER', label: 'Copper', text: num(st.copper), sub: st.copperAll ? tx`на все Crop Upgrades нужно ещё ${num(st.copperAll)}` : tx`все Crop Upgrades куплены` },
+      { key: 'copper', icon: 'SKYBLOCK_COPPER', label: 'Brass', text: num(st.copper), sub: st.copperAll ? tx`на все Crop Upgrades нужно ещё ${num(st.copperAll)}` : tx`все Crop Upgrades куплены` },
       { key: 'visitors', icon: 'GREEN_THUMB;1', label: tx`обслужено Visitors`, text: num(st.g.visitorsServed), sub: tx`уникальных ${num(st.g.uniqueVisitors)}${st.visitorsTotal ? tx` из ${st.visitorsTotal}` : ''}` },
       { key: 'compost', icon: 'ENCHANTED_COMPOST', label: tx`Compost в Composter`, text: num(cd?.compost), sub: cd ? tx`органики ${num(cd.organic)}, топлива ${num(cd.fuel)}` : '' },
     ],
@@ -104,19 +104,19 @@ export function plotsView(ctx, st) {
   };
 }
 
-/** Crop Upgrades: уровень каждой культуры, цена следующего в Copper и нужный уровень Garden */
+/** Crop Upgrades: уровень каждой культуры, цена следующего в Brass и нужный уровень Garden */
 export function cropUpgradesView(ctx, st) {
   if (st.guest) {
     let sum = 0;
     return {
       type: 'tiles', size: 'sm', show: 9,
-      items: st.upgCost.map((c, i) => { sum += c; return { key: `t${i}`, icon: 'SKYBLOCK_COPPER', name: tx`Уровень ${i + 1}`, sub: tx`Garden ${CROP_UPG_GARDEN[i] || '—'}`, value: tx`${num(c)} Copper`, facts: [[tx`Всего с первого уровня`, tx`${num(sum)} Copper`], ['Crop Fortune', tx`+${(i + 1) * 5}`]] }; }),
+      items: st.upgCost.map((c, i) => { sum += c; return { key: `t${i}`, icon: 'SKYBLOCK_COPPER', name: tx`Уровень ${i + 1}`, sub: tx`Garden ${CROP_UPG_GARDEN[i] || '—'}`, value: tx`${num(c)} Brass`, facts: [[tx`Всего с первого уровня`, tx`${num(sum)} Brass`], ['Crop Fortune', tx`+${(i + 1) * 5}`]] }; }),
     };
   }
   const done = st.crops.length - st.notMax.length;
   return {
     type: 'tiles', size: 'sm', show: 6,
-    head: [{ label: 'Copper', text: num(st.copper) }, { label: tx`до максимума всех культур`, value: tx`${num(st.copperAll)} Copper`, tone: st.copperAll ? undefined : 'good' }, { label: tx`на максимуме`, value: tx`${done} из ${st.crops.length}` }],
+    head: [{ label: 'Brass', text: num(st.copper) }, { label: tx`до максимума всех культур`, value: tx`${num(st.copperAll)} Brass`, tone: st.copperAll ? undefined : 'good' }, { label: tx`на максимуме`, value: tx`${done} из ${st.crops.length}` }],
     items: [...st.crops].sort((a, b) => (a.upg >= st.maxUpg) - (b.upg >= st.maxUpg) || a.nextCopper - b.nextCopper).map(r => {
       const need = CROP_UPG_GARDEN[r.upg];
       const max = r.upg >= st.maxUpg;
@@ -124,7 +124,7 @@ export function cropUpgradesView(ctx, st) {
       return {
         key: r.id, icon: r.fid || r.id, name: r.name, chip: { text: `${r.upg}/${st.maxUpg}`, tone: max ? 'good' : r.upg >= 7 ? 'warn' : 'muted' }, bar: bar(r.upg, st.maxUpg),
         state: max ? 'done' : gate ? 'off' : st.copper >= r.nextCopper ? 'next' : undefined, value: tx`+${r.upg * 5} Crop Fortune`,
-        facts: max ? [] : [[tx`Следующий уровень`, tx`${num(r.nextCopper)} Copper${gate ? tx`, нужен Garden ${need}` : ''}`], [tx`До максимума`, tx`${num(r.copperLeft)} Copper`]],
+        facts: max ? [] : [[tx`Следующий уровень`, tx`${num(r.nextCopper)} Brass${gate ? tx`, нужен Garden ${need}` : ''}`], [tx`До максимума`, tx`${num(r.copperLeft)} Brass`]],
       };
     }),
   };
@@ -133,7 +133,7 @@ export function cropUpgradesView(ctx, st) {
 // Правила Visitors (вики, Garden Visitors)
 const VISITOR_RULES = [
   ['Очередь', 'В Garden одновременно стоит до 5 Visitors, улучшение Max Occupancy поднимает предел до 10. Гость ждёт, пока его не обслужат или не откажут.'],
-  ['Награда', 'За просьбу дают Farming XP, Garden XP, Copper и Bits, а редкие гости — особые вещи.'],
+  ['Награда', 'За просьбу дают Farming XP, Garden XP, Brass и Bits, а редкие гости — особые вещи.'],
   ['Размер просьбы', 'Чем выше уровень Garden и редкость гостя, тем больше просят: у Rare в 1,5 раза, у Legendary и выше в 3 раза больше, чем у Uncommon.'],
   ['Вехи', 'Число принятых просьб и число уникальных гостей — две отдельные вехи: они дают Garden XP, Farming XP и SkyBlock XP.'],
 ];
@@ -178,7 +178,7 @@ export function composterView(ctx, st) {
       name: COMP_NAME[r.k], text: COMP_TEXT[r.k],
       ...(st.guest ? { value: tx`${r.max} уровней` } : {
         chip: { text: `${r.lvl}/${r.max}`, tone: r.lvl >= r.max ? 'good' : r.lvl ? 'warn' : 'muted' }, bar: bar(r.lvl, r.max), state: r.lvl >= r.max ? 'done' : undefined,
-        facts: r.next ? [[tx`Следующий уровень`, tx`${num(r.next.copper)} Copper + ${Object.entries(r.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}`]] : [],
+        facts: r.next ? [[tx`Следующий уровень`, tx`${num(r.next.copper)} Brass + ${Object.entries(r.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}`]] : [],
       }),
     })),
   };
@@ -312,7 +312,7 @@ export function mutationsView(ctx, st) {
 const CHIP_EFFECT = {
   CROPSHOT: 'Farming Fortune: от +3 до +100.',
   VERMIN_VAPORIZER: 'Bonus Pest Chance: от +3 до +100.',
-  SYNTHESIS: 'Больше Copper от Crop Analyzer: от +1% до +40%.',
+  SYNTHESIS: 'Больше Brass от Crop Analyzer: от +1% до +40%.',
   SOWLEDGE: 'Farming Wisdom: от +1 до +30.',
   MECHAMIND: 'Больше опыта инструментам культур: от +1,5% до +50%.',
   HYPERCHARGE: 'Временные бонусы Farming Fortune сильнее: от +3% до +100%.',
@@ -322,7 +322,7 @@ const CHIP_EFFECT = {
   RAREFINDER: 'Overbloom: от +1,5 до +50.',
 };
 const SHOP = { SKYMART_NPC: 'SkyMart', ANITA_NPC: 'Anita' };
-const COIN = { SKYBLOCK_COPPER: 'Copper', SKYBLOCK_GOLD_MEDAL: 'Gold Medal', SKYBLOCK_SILVER_MEDAL: 'Silver Medal', SKYBLOCK_BRONZE_MEDAL: 'Bronze Medal' };
+const COIN = { SKYBLOCK_COPPER: 'Brass', SKYBLOCK_GOLD_MEDAL: 'Gold Medal', SKYBLOCK_SILVER_MEDAL: 'Silver Medal', SKYBLOCK_BRONZE_MEDAL: 'Bronze Medal' };
 // Стоимость уровней Garden Chip в Sowdust (вики, Garden Chips): уровень 2 стоит 100 тыс., полный чип — 25 млн
 const CHIP_RULES = [
   ['Как работают', 'Чип включают один раз, и он действует всегда. Меню — у Jeff в Garden, в меню Farming или по команде /chips.'],
