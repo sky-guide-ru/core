@@ -4,7 +4,7 @@
 
 ## 0.5.30
 
-- «Шлем по этажу» (Dungeons, блок «Классы»): путь к каждой голове по Boss Collection. Числа убийств и тиры — `catalog/data/boss-collections.json` (снято с вики, Module:Collection/Data: Golden Head — 100 убийств босса, рецепт Diamond Head — 1000), в карточке `labels.piece.collection`. Статус строки: «коллекция Boss: ~N/100», «открыт: купи у Ophelia за 1 Gold Essence», «Diamond: ~N/1000», «можно скрафтить Diamond». Убийства считаются по победам на этаже (обычный и Master Mode): API Hypixel не отдаёт счётчик Boss Collection, поэтому число с «~» — оценка снизу.
+- «Шлем по этажу» (Dungeons, блок «Классы»): путь к каждой голове по Boss Collection. Числа убийств и тиры — `catalog/data/boss-collections.json` (снято с вики, Module:Collection/Data: Golden Head — 100 убийств босса, рецепт Diamond Head — 1000), в карточке `labels.piece.collection`. Статус строки: «коллекция Boss: ~N/100», «открыт: купи у Ophelia за 1 Gold Essence», «Diamond: ~N/1000», «можно скрафтить Diamond». Убийства босса — из `player_stats.kills` (новый `parse/boss-kills.js`, `dungeons.bossKills`: boss, watcher_boss и master_ варианты, помощники боссов не считаются); если ключей нет (сейчас Necron), оценка по победам на этаже с «~».
 
 ## 0.5.29
 

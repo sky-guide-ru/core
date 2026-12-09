@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { pieceBonus, bossCollection } from '../src/catalog/piece-bonus.js';
 import { arrowSwap } from '../src/calc/arrow-swap.js';
 import { partTag, partItems, headItems } from '../src/guides/dungeon-view.js';
+import { bossKills } from '../src/parse/boss-kills.js';
 import { ownercatMember } from './fixtures/ownercat.js';
 
 const it = (id, name, lore, extra = {}) => ({ id, name, rarity: 'LEGENDARY', stars: 0, enchants: {}, count: 1, lore, ...extra });
@@ -62,4 +63,10 @@ test('Boss Collection: Golden Head открывается на 100 убийст�
   assert.equal(bossCollection('GOLD_LIVID_HEAD').tier, 2);
   assert.equal(bossCollection('DIAMOND_LIVID_HEAD').tier, 7);
   assert.equal(bossCollection('JUJU_SHORTBOW'), null);
+});
+
+test('bossKills: убийства боссов этажей из player_stats.kills, помощники боссов не считаются', () => {
+  const k = { watcher_bonzo: 40, master_watcher_bonzo: 10, bonzo_summon_undead: 900, scarf_mage: 500, thorn: 7, master_thorn: 3, livid: 20, watcher_livid: 20, livid_clone: 99, sadan: 5, sadan_giant: 50 };
+  assert.deepEqual(bossKills(k), { 1: 50, 4: 10, 5: 20, 6: 5 });
+  assert.deepEqual(bossKills({}), {});
 });

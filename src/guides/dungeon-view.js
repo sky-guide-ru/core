@@ -269,7 +269,7 @@ export function classesView(ctx, { d, cls, gear, names, parts = {}, floor = 1, s
       { key: 'w', name: tx`Оружие`, path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })) },
       ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: g.armorHint, path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
       ...(partItems(cat, parts[k]).length ? [{ key: 'p', name: tx`Отдельные части`, hint: tx`Работают без полного сета: берутся к любому сету.`, path: partItems(cat, parts[k]).map(x => ({ ...x, own: (!guest && ctx.has?.(x.id)) || undefined })) }] : []),
-      ...(headItems(cat).length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.`, path: headItems(cat).map(h => { const goldOwn = !guest && !!ctx.has?.(h.gold), diaOwn = !guest && !!ctx.has?.(h.diamond); const id = diaOwn ? h.diamond : h.gold; const wins = n(d.floors?.[h.floor]) + n(d.masterFloors?.[h.floor]); const st = guest ? '' : headStatus({ own: diaOwn ? 'diamond' : goldOwn ? 'gold' : null, goldOwn: goldOwn || diaOwn, wins, h }); return { id, name: nameOf(cat, id), tag: [h.floor === floor ? tx`F${h.floor} · твой этаж` : tx`F${h.floor}`, st].filter(Boolean).join(' · '), own: (goldOwn || diaOwn) || undefined }; }) }] : []),
+      ...(headItems(cat).length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.`, path: headItems(cat).map(h => { const goldOwn = !guest && !!ctx.has?.(h.gold), diaOwn = !guest && !!ctx.has?.(h.diamond); const id = diaOwn ? h.diamond : h.gold; const exact = d.bossKills?.[h.floor] != null; const wins = exact ? n(d.bossKills[h.floor]) : n(d.floors?.[h.floor]) + n(d.masterFloors?.[h.floor]); const st = guest ? '' : headStatus({ own: diaOwn ? 'diamond' : goldOwn ? 'gold' : null, goldOwn: goldOwn || diaOwn, wins, exact, h }); return { id, name: nameOf(cat, id), tag: [h.floor === floor ? tx`F${h.floor} · твой этаж` : tx`F${h.floor}`, st].filter(Boolean).join(' · '), own: (goldOwn || diaOwn) || undefined }; }) }] : []),
     ];
     return { key: k, icon: g.weapons[0], label: names[k], ...(guest ? {} : { sub: k === cls ? tx`выбран · ${n(d.classes?.[k]?.level)}` : tx`уровень ${n(d.classes?.[k]?.level)}` }),
       view: { type: 'tiles', size: 'sm', items, note: [g.note, k === 'archer' && swap ? swapNote(swap) : null].filter(Boolean).join(' ') } };
@@ -308,13 +308,14 @@ export function headItems(cat) {
 }
 
 /**
- * Где игрок на пути к шлему этажа. Убийства босса считаем по победам на этаже (обычный и Master Mode): API Hypixel не отдаёт
- * счётчик Boss Collection, поэтому «~» — оценка снизу.
+ * Где игрок на пути к шлему этажа. Убийства босса — из player_stats.kills (exact); если там ключей босса нет, считаем по победам
+ * на этаже (обычный и Master Mode), и число помечается «~» как оценка снизу.
  */
-export function headStatus({ own, goldOwn, wins, h }) {
+export function headStatus({ own, goldOwn, wins, exact = false, h }) {
+  const mark = exact ? '' : '~';
   if (own === 'diamond') return tx`Diamond`;
-  if (goldOwn) return wins >= h.diamondKills ? tx`можно скрафтить Diamond` : tx`Diamond: ~${wins}/${h.diamondKills}`;
-  return wins >= h.goldKills ? tx`открыт: купи у Ophelia за 1 Gold Essence` : tx`коллекция ${h.boss}: ~${wins}/${h.goldKills}`;
+  if (goldOwn) return wins >= h.diamondKills ? tx`можно скрафтить Diamond` : tx`Diamond: ${mark}${wins}/${h.diamondKills}`;
+  return wins >= h.goldKills ? tx`открыт: купи у Ophelia за 1 Gold Essence` : tx`коллекция ${h.boss}: ${mark}${wins}/${h.goldKills}`;
 }
 
 /** Подпись под классом лучника: удар до и после замены нагрудника на Skeleton Master Chestplate (calc/arrow-swap.js) */

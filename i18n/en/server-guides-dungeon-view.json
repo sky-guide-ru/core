@@ -78,5 +78,5 @@
  "Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.": "Golden Head is a Boss Collection reward (100 kills of the floor boss), afterwards you can buy it from Ophelia for 1 Gold Essence. Diamond Head: a Golden Head and 8 Enchanted Diamond Block after 1,000 kills. The helmet's stats are doubled only on its own floor.",
  "можно скрафтить Diamond": "you can craft Diamond now",
  "открыт: купи у Ophelia за 1 Gold Essence": "unlocked: buy from Ophelia for 1 Gold Essence",
- "коллекция {0}: ~{1}/{2}": "{0} collection: ~{1}/{2}"
+ "коллекция {0}: {1}{2}/{3}": "{0} collection: {1}{2}/{3}"
 }

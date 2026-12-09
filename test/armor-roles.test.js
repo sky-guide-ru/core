@@ -108,3 +108,10 @@ test('Шлем по этажу: путь к Golden и Diamond Head — колл�
   assert.match(headStatus({ own: 'gold', goldOwn: true, wins: 1000, h }), /скрафтить Diamond/);
   assert.equal(headStatus({ own: 'diamond', goldOwn: true, wins: 5, h }), 'Diamond');
 });
+
+test('Шлем по этажу: точные убийства босса из player_stats.kills важнее оценки по победам', async () => {
+  const { headStatus } = await import('../src/guides/dungeon-view.js');
+  const h = { boss: 'Thorn', goldKills: 100, diamondKills: 1000 };
+  assert.equal(headStatus({ own: null, goldOwn: false, wins: 37, exact: true, h }), 'коллекция Thorn: 37/100');
+  assert.equal(headStatus({ own: 'gold', goldOwn: true, wins: 640, exact: true, h }), 'Diamond: 640/1000');
+});
