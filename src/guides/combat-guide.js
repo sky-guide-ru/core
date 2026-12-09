@@ -120,7 +120,7 @@ export function mainWeapon(m, cat, world, combatLevel) {
     const ccRaw = (world?.crit_chance || 0) + (st.crit_chance || 0);
     const ccEff = it.id === 'TERMINATOR' ? ccRaw / 4 : ccRaw;
     const hit = role === 'mage' ? null : meleeHit({ weaponDamage: st.damage, strength: str, critDamage: cd, combatLevel, enchants: enchantBonus(it.enchants || {}) });
-    out.push({ id: it.id, name: strip(it.name), role, hit, avg: hit ? Math.round(expectedHit(hit, Math.min(100, ccEff))) : 0, str, cd, ccRaw, ccEff, stage: STAGES.indexOf(c.labels?.stage?.from) });
+    out.push({ item: it, damage: st.damage || 0, enchants: it.enchants || {}, id: it.id, name: strip(it.name), role, hit, avg: hit ? Math.round(expectedHit(hit, Math.min(100, ccEff))) : 0, str, cd, ccRaw, ccEff, stage: STAGES.indexOf(c.labels?.stage?.from) });
   }
   return out.sort((x, y) => y.stage - x.stage || y.avg - x.avg)[0] || null;
 }

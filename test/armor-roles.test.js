@@ -72,20 +72,26 @@ test('Kuudra: Crimson обгоняет Necron с Burning, у Terror и Hollow с
   assert.equal(kuudraOvertakes({ items }, 'HOLLOW'), -1);
 });
 
-test('Dungeons: «Классы» — отдельные части и шлем по этажу', async () => {
+test('Dungeons: «Классы» — отдельные части и шлем по этажу из справочника', async () => {
   const { classesView } = await import('../src/guides/dungeon-view.js');
-  const { CLASS_GEAR, CLASS_PARTS, FLOOR_HEADS } = await import('../src/guides/combat/data.js');
+  const { CLASS_GEAR, CLASS_PARTS } = await import('../src/guides/combat/data.js');
   const names = { archer: 'Archer', berserk: 'Berserk', mage: 'Mage', tank: 'Tank', healer: 'Healer' };
-  const own = new Set(['SKELETON_MASTER_CHESTPLATE', 'GOLD_THORN_HEAD', 'DIAMOND_NECRON_HEAD']);
-  const v = classesView({ m: {}, has: id => own.has(id), owned: new Map() }, { d: {}, cls: 'archer', gear: CLASS_GEAR, names, parts: CLASS_PARTS, heads: FLOOR_HEADS, floor: 5 });
+  const c = (id, name, piece, stats) => ({ id, name, kind: 'armor', stats, labels: { piece } });
+  const items = Object.fromEntries([
+    c('SKELETON_MASTER_CHESTPLATE', 'Skeleton Master Chestplate', { arrowPct: 5, noArrowCost: true }),
+    c('SPEED_WITHER_BOOTS', "Maxor's Boots", { arrowPct: 5 }),
+    c('GOLD_THORN_HEAD', 'Golden Thorn Head', { doubleFloor: 4 }), c('DIAMOND_THORN_HEAD', 'Diamond Thorn Head', { doubleFloor: 4 }),
+    c('GOLD_LIVID_HEAD', 'Golden Livid Head', { doubleFloor: 5 }), c('DIAMOND_LIVID_HEAD', 'Diamond Livid Head', { doubleFloor: 5 }),
+  ].map(x => [x.id, x]));
+  const own = new Set(['SKELETON_MASTER_CHESTPLATE', 'GOLD_THORN_HEAD', 'DIAMOND_LIVID_HEAD']);
+  const v = classesView({ m: {}, has: id => own.has(id), owned: new Map(), catalog: { items } }, { d: {}, cls: 'archer', gear: CLASS_GEAR, names, parts: CLASS_PARTS, floor: 5 });
   const archer = v.options.find(o => o.key === 'archer').view.items;
   const parts = archer.find(i => i.key === 'p');
   assert.equal(parts.path.find(p => p.id === 'SKELETON_MASTER_CHESTPLATE').own, true);
   assert.equal(parts.path.find(p => p.id === 'SPEED_WITHER_BOOTS').own, undefined);
   const heads = archer.find(i => i.key === 'h').path;
-  assert.equal(heads.length, 7);
-  assert.equal(heads[3].id, 'GOLD_THORN_HEAD'); assert.equal(heads[3].own, true);
-  assert.equal(heads[6].id, 'DIAMOND_NECRON_HEAD'); assert.equal(heads[6].own, true);
-  assert.match(heads[4].tag, /F5/); assert.match(heads[4].tag, /этаж/);
+  assert.deepEqual(heads.map(h => h.id), ['GOLD_THORN_HEAD', 'DIAMOND_LIVID_HEAD']);
+  assert.equal(heads[0].own, true); assert.equal(heads[1].own, true);
+  assert.match(heads[1].tag, /F5/); assert.match(heads[1].tag, /этаж/); assert.doesNotMatch(heads[0].tag, /этаж/);
   assert.equal(v.options.find(o => o.key === 'berserk').view.items.some(i => i.key === 'p'), false);
 });

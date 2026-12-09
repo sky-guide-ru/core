@@ -18,6 +18,7 @@ export const NEWS = [
     items: [
       'В [Классах](guides/dungeons#classes) появились части со своим бонусом без полного сета: Skeleton Master Chestplate, Wither Goggles, Mender.',
       'Строка «Шлем по этажу»: Golden и Diamond Head для F1–F7, у каждого этажа свой, с отметкой, какие уже есть.',
+      'Лучнику с Skeleton Master Chestplate показан средний удар до и после замены нагрудника.',
       'Шлем танка и лекаря: вместо устаревшего Reaper Mask советуется линия Mender.',
     ],
   },
