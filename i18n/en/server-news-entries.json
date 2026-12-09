@@ -685,5 +685,8 @@
  "[Wolf Slayer](guides/slayer-wolf): появился Tier V, обновлены разблокировки и плащи Destruction и Annihilation.": "[Wolf Slayer](guides/slayer-wolf): Wolf gets Tier V, with updated unlocks and Destruction and Annihilation Cloak stats.",
  "Линейка Haste учтена в Аксессуарах": "Haste line counted in Accessories",
  "Исправлена ошибка: [Аксессуары](accessories) предлагали Haste Talisman, когда в сумке уже Ring или Artifact.": "Fixed: [Accessories](accessories) suggested Haste Talisman when the bag already had a Ring or Artifact.",
- "То же исправлено для Wolf Ring и всей линейки Fish Affinity.": "Same fixed for Wolf Ring and the whole Fish Affinity line."
+ "То же исправлено для Wolf Ring и всей линейки Fish Affinity.": "Same fixed for Wolf Ring and the whole Fish Affinity line.",
+ "У новых предметов появились иконки": "New items now have icons",
+ "Описания «как в игре» у этих предметов переведены на русский.": "The in-game descriptions of these items are now translated into Russian.",
+ "Предметы патча 0.28 (Fishing Outpost, Pet Growth и другие) показываются с настоящими иконками.": "Items from patch 0.28 (Fishing Outpost, Pet Growth and more) show real icons."
 }

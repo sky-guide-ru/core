@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.28
+
+- Иконки новых предметов: сайт сам скачивает официальный ресурс-пак Hypixel SkyBlock (api.hypixel.net/v2/resources/packs, лицензия разрешает бесплатные сайты по Hypixel) в `data/packs-auto/` и подключает его после ваших паков из `packs/`. Раньше у предметов с моделью `hypixel_skyblock:…` (1444 штуки, в том числе всё из 0.28) без руками положенного пака была белая заглушка-бумага. Новый модуль `pack-sync.js` — проверка выкладки (`deployId`) и скачивание, вызывает его api (раз в несколько часов). Официальный пак виден всем всегда.
+- Переведены 331 абзац описаний (`lore-dict/e00.json`): Fishing Outpost и Bait, Pet Growth, Wolf Slayer T5 (Edible Mace, Pooch Sword, Armor of the Pack), Golemforge, Brass, Copper Golem, Butcher, Haste/Gratitude/Bait-аксессуары, апгрейды питомцев у Kat, скины. Не переведены только тестовые и мусорные строки (MAXED_ENCHANT_BOOK, SPOT_NPC и т. п.) и Phoenix T7 (в NEU нет чисел `petnums`).
+
 ## 0.5.27
 
 - Ещё одна дыра NEU: у Wolf Ring нет связи с Wolf Artifact (линейка Wolf кончалась на Ring). Достроено вместе с Haste. Третья — вся линейка Fish Affinity (Talisman → Ring → Artifact → Relic → Heirloom, новая в 0.28): в NEU у неё нет ни одной связи, сайт предлагал скрафтить Talisman при имеющейся старшей ступени. Остальные линейки сверены: по именам X_TALISMAN/RING/ARTIFACT/RELIC/BADGE/CHARM против базы предметов и по разрывам между цепочками — других дыр нет.

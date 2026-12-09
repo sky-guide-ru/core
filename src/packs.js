@@ -11,6 +11,7 @@ import path from 'node:path';
 import { openZip } from './lib/zip-lazy.js';
 import { PNG } from 'pngjs';
 import { config } from './config.js';
+import { autoPacksDir, OFFICIAL_PACK_FILE } from './pack-sync.js';
 
 const DEFAULT_ORDER = ['hypixel plus', 'hypixelplus', 'furfsky', 'fsr', 'hypixel skyblock', 'hypixel_skyblock', 'skyblock'];
 
@@ -104,7 +105,9 @@ export function publicPackNames(env = process.env) {
   return adsEnabled(env) ? [] : ['*']; // авто: без рекламы — всем
 }
 export const adsEnabled = (env = process.env) => /^R-A-\d{4,12}-\d{1,6}$/.test(String(env.YANDEX_RTB_BOTTOM || '').trim()) || /^R-A-\d{4,12}-\d{1,6}$/.test(String(env.YANDEX_RTB_LANDING || '').trim());
-export const isPublicPack = (p, env = process.env) => { const l = p.name.toLowerCase(); return publicPackNames(env).some(n => n === '*' || l.includes(n)); };
+// Официальный пак Hypixel (скачивается сам, pack-sync.js) отдаётся всем всегда: у него разрешающая лицензия
+const OFFICIAL_NAME = OFFICIAL_PACK_FILE.replace(/\.zip$/i, '').toLowerCase();
+export const isPublicPack = (p, env = process.env) => { const l = p.name.toLowerCase(); return l === OFFICIAL_NAME || publicPackNames(env).some(n => n === '*' || l.includes(n)); };
 const packsFor = scope => (scope === 'public' ? packs.list.filter(p => isPublicPack(p)) : packs.list);
 
 // Модель предмета → картинка иконки. Модель собираем по цепочке parent (текстуры ребёнка важнее родителя).
@@ -383,21 +386,26 @@ export function loadPacks(dir = config.packsDir) {
   fs.mkdirSync(dir, { recursive: true });
   let order = DEFAULT_ORDER;
   try { order = JSON.parse(fs.readFileSync(path.join(dir, 'order.json'), 'utf8')).map(s => String(s).toLowerCase()); } catch {}
-  const entries = fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith('.zip') || fs.statSync(path.join(dir, f)).isDirectory());
-  const rank = n => { const l = n.toLowerCase(); const i = order.findIndex(o => l.includes(o)); return i < 0 ? 99 : i; };
+  const isPack = (d, f) => f.toLowerCase().endsWith('.zip') || fs.statSync(path.join(d, f)).isDirectory();
+  const entries = fs.readdirSync(dir).filter(f => isPack(dir, f)).map(f => path.join(dir, f));
+  // Скачанный сам официальный пак лежит в data/packs-auto/ (папка packs/ в Docker только для чтения)
+  const auto = autoPacksDir();
+  const official = path.join(auto, OFFICIAL_PACK_FILE);
+  if (dir === config.packsDir && fs.existsSync(official) && !entries.some(e => path.basename(e) === OFFICIAL_PACK_FILE)) entries.push(official);
+  const rank = n => { const l = path.basename(n).toLowerCase(); const i = order.findIndex(o => l.includes(o)); return i < 0 ? 99 : i; };
   entries.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   for (const old of packs.list) old.close?.(); // перезагрузка паков: закрыть старые архивы
   packs.list = [];
   for (const e of entries) {
     try {
-      const p = new PackSource(path.join(dir, e));
+      const p = new PackSource(e);
       p.cit = indexCit(p);
       p.components = indexComponents(p);
       p.hasFirm = p.list('assets/firmskyblock/').length > 0;
       p.hasHypixel = p.list('assets/hypixel_skyblock/').length > 0;
       packs.list.push(p);
       console.log(`[паки] ${p.name}: CIT-правил ${p.cit.length}, предметов по custom_data ${p.components.size}${p.hasFirm ? ', Firmament' : ''}${p.hasHypixel ? ', модели Hypixel' : ''}`);
-    } catch (err) { console.warn(`[паки] не удалось открыть ${e}: ${err.message}`); }
+    } catch (err) { console.warn(`[паки] не удалось открыть ${path.basename(e)}: ${err.message}`); }
   }
   packs.byId.clear();
   vanillaCache.clear();
