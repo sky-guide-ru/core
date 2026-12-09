@@ -130,7 +130,7 @@ export function saveFeedMsg(e) {
   if (sub.some(Boolean)) e.msg.sub = sub;
 }
 
-let tplRes = null; // шаблоны словаря с вставками → регулярки (для старых записей, сохранённых без ключей значений)
+var tplRes = null; // var, не let: restoreFeedMsg вызывается при загрузке модуля, до этой строки (с let — TDZ, и загрузка ленты молча обрывается). Шаблоны словаря с вставками → регулярки (для старых записей, сохранённых без ключей значений)
 function tplMsg(text) {
   if (!tplRes) {
     tplRes = [];
