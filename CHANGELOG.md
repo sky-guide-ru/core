@@ -4,7 +4,7 @@
 
 ## 0.5.25
 
-- Ещё одна дыра NEU: у Wolf Ring нет связи с Wolf Artifact (линейка Wolf кончалась на Ring). Достроено вместе с Haste. Остальные линейки сверены: по именам X_TALISMAN/RING/ARTIFACT/RELIC/BADGE/CHARM против базы предметов и по разрывам между цепочками — других дыр нет.
+- Ещё одна дыра NEU: у Wolf Ring нет связи с Wolf Artifact (линейка Wolf кончалась на Ring). Достроено вместе с Haste. Третья — вся линейка Fish Affinity (Talisman → Ring → Artifact → Relic → Heirloom, новая в 0.28): в NEU у неё нет ни одной связи, сайт предлагал скрафтить Talisman при имеющейся старшей ступени. Остальные линейки сверены: по именам X_TALISMAN/RING/ARTIFACT/RELIC/BADGE/CHARM против базы предметов и по разрывам между цепочками — других дыр нет.
 
 ## 0.5.24
 

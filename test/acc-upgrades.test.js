@@ -39,6 +39,9 @@ test('дыра NEU: у Haste Talisman нет линейки, патч достр
   const w = { talisman_upgrades: { WOLF_TALISMAN: ['WOLF_RING'] } };
   const upw = buildUpgrades(patchTalismanUpgrades(w).talisman_upgrades);
   assert.deepEqual(upw.WOLF_TALISMAN.sort(), ['WOLF_ARTIFACT', 'WOLF_RING']);
+  const upf = buildUpgrades(patchTalismanUpgrades({ talisman_upgrades: {} }).talisman_upgrades);
+  assert.equal(nextUpgrade('FISH_AFFINITY_TALISMAN', upf), 'FISH_AFFINITY_RING');
+  assert.ok(upf.FISH_AFFINITY_RELIC.includes('FISH_AFFINITY_HEIRLOOM'));
   // уже есть в NEU — не затираем
   const own = { talisman_upgrades: { HASTE_TALISMAN: ['X'] } };
   assert.deepEqual(patchTalismanUpgrades(own).talisman_upgrades.HASTE_TALISMAN, ['X']);
