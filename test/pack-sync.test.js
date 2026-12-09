@@ -21,7 +21,7 @@ test('официальный пак скачивается один раз на 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'packsync-'));
   let deploy = 'd1', zips = 0;
   const fetchImpl = async url => {
-    if (url.includes('api.hypixel.net')) return { ok: true, status: 200, json: async () => list(deploy) };
+    if (new URL(url).host === 'api.hypixel.net') return { ok: true, status: 200, json: async () => list(deploy) };
     zips++;
     return { ok: true, status: 200, arrayBuffer: async () => zipBuf() };
   };
@@ -35,7 +35,7 @@ test('официальный пак скачивается один раз на 
   const bad = await syncOfficialPack({ dir, fetchImpl: async () => { throw new Error('нет сети'); } });
   assert.equal(bad.updated, false);
   assert.ok(fs.existsSync(path.join(dir, OFFICIAL_PACK_FILE))); // прошлый пак остался
-  const html = await syncOfficialPack({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'packsync-')), fetchImpl: async url => url.includes('api.') ? { ok: true, json: async () => list('d3') } : { ok: true, arrayBuffer: async () => Buffer.from('<html>'.repeat(500)) } });
+  const html = await syncOfficialPack({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'packsync-')), fetchImpl: async url => new URL(url).host === 'api.hypixel.net' ? { ok: true, json: async () => list('d3') } : { ok: true, arrayBuffer: async () => Buffer.from('<html>'.repeat(500)) } });
   assert.match(html.error, /не zip/);
 });
 
