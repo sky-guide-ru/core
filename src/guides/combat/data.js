@@ -197,6 +197,15 @@ export const CLASS_GEAR = {
     armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6).',
     note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.' },
 };
+// Отдельные части с бонусом без полного сета (вики: Skeleton Master Armor, Wither Goggles, Mender; Tutorial: <класс> Guide)
+export const CLASS_PARTS = {
+  archer: [['SKELETON_MASTER_CHESTPLATE', 'нагрудник: луки не тратят стрелы, +5% урона стрелами · M7'], ['SPEED_WITHER_BOOTS', 'ботинки к Necron: Speed и +5% урона стрелами']],
+  mage: [['WITHER_GOGGLES', 'шлем вместо Storm: +45% Ability Damage · F6']],
+  tank: [['MENDER_CROWN', 'шлем линии Mender вместо Reaper Mask · F6']],
+  healer: [['MENDER_FEDORA', 'шлем: больше лечения группы · F3'], ['MENDER_CROWN', 'шлем лучше Fedora · F6']],
+};
+// Golden → Diamond Head: удваивают статы только шлема и только на своём этаже (вики: Golden Heads)
+export const FLOOR_HEADS = [['BONZO', 1], ['SCARF', 2], ['PROFESSOR', 3], ['THORN', 4], ['LIVID', 5], ['SADAN', 6], ['NECRON', 7]];
 export const DUNGEON_ESSENTIALS = [
   { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с (M4 / покупка)' },
   { id: 'BONZO_MASK', alt: ['STARRED_BONZO_MASK'], hint: 'ещё одна «вторая жизнь» (F1/M1)' },

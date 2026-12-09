@@ -65,5 +65,10 @@
  "Четыре фазы: Maxor (принеси Energy Crystals и заведи его под луч), Storm (раздави колонной), Goldor (Terminals и устройства), Necron. Почти все телепорты в бою отключены.": "Four phases: Maxor (bring the Energy Crystals and lure him into the beam), Storm (crush him with a pillar), Goldor (Terminals and devices), Necron. Almost all teleports are disabled in the fight.",
  "Undead у Scarf приходят по два каждого вида, всего восемь.": "Scarf's Undead come two of each kind, eight in total.",
  "Thorn: Spirit Bear выходит за 30 убийств, а попаданий из Spirit Bow нужно 6.": "Thorn: the Spirit Bear spawns after 30 kills, and it takes 6 Spirit Bow hits.",
- "Класс:": "Class:"
+ "Класс:": "Class:",
+ "Отдельные части": "Single pieces",
+ "Работают без полного сета: берутся к любому сету.": "Work without the full set: wear them with any set.",
+ "Шлем по этажу": "Helmet by floor",
+ "Golden Head, выше — Diamond: удваивает статы самого шлема, но только на своём этаже.": "Golden Head, upgraded to Diamond: doubles the helmet's own stats, but only on its floor.",
+ "F{0} · твой этаж": "F{0} · your floor"
 }

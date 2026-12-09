@@ -258,7 +258,7 @@ export function cataLevelsView(ctx, { cata }) {
 }
 
 /** Классы карточками: уровень, роль и цепочка оружия от простого к лучшему */
-export function classesView(ctx, { d, cls, gear, names }) {
+export function classesView(ctx, { d, cls, gear, names, parts = {}, heads = [], floor = 1 }) {
   const cat = ctx.catalog;
   const guest = !!ctx.m?.guest;
   const order = Object.keys(names).sort((a, b) => Number(b === cls) - Number(a === cls) || n(d.classes?.[b]?.level) - n(d.classes?.[a]?.level));
@@ -268,6 +268,8 @@ export function classesView(ctx, { d, cls, gear, names }) {
     const items = [
       { key: 'w', name: tx`Оружие`, path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })) },
       ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: g.armorHint, path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
+      ...((parts[k] || []).length ? [{ key: 'p', name: tx`Отдельные части`, hint: tx`Работают без полного сета: берутся к любому сету.`, path: parts[k].map(([id, tag]) => ({ id, name: cat ? nameOf(cat, id) : id, tag, own: (!guest && ctx.has?.(id)) || undefined })) }] : []),
+      ...(heads.length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head, выше — Diamond: удваивает статы самого шлема, но только на своём этаже.`, path: heads.map(([h, f]) => { const g1 = `GOLD_${h}_HEAD`, d1 = `DIAMOND_${h}_HEAD`; const id = !guest && ctx.has?.(d1) ? d1 : g1; return { id, name: cat ? nameOf(cat, id) : id, tag: f === floor ? tx`F${f} · твой этаж` : tx`F${f}`, own: (!guest && (ctx.has?.(g1) || ctx.has?.(d1))) || undefined }; }) }] : []),
     ];
     return { key: k, icon: g.weapons[0], label: names[k], ...(guest ? {} : { sub: k === cls ? tx`выбран · ${n(d.classes?.[k]?.level)}` : tx`уровень ${n(d.classes?.[k]?.level)}` }),
       view: { type: 'tiles', size: 'sm', items, note: g.note } };

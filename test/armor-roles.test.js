@@ -71,3 +71,21 @@ test('Kuudra: Crimson обгоняет Necron с Burning, у Terror и Hollow с
   assert.equal(kuudraOvertakes({ items }, 'TERROR'), -1);
   assert.equal(kuudraOvertakes({ items }, 'HOLLOW'), -1);
 });
+
+test('Dungeons: «Классы» — отдельные части и шлем по этажу', async () => {
+  const { classesView } = await import('../src/guides/dungeon-view.js');
+  const { CLASS_GEAR, CLASS_PARTS, FLOOR_HEADS } = await import('../src/guides/combat/data.js');
+  const names = { archer: 'Archer', berserk: 'Berserk', mage: 'Mage', tank: 'Tank', healer: 'Healer' };
+  const own = new Set(['SKELETON_MASTER_CHESTPLATE', 'GOLD_THORN_HEAD', 'DIAMOND_NECRON_HEAD']);
+  const v = classesView({ m: {}, has: id => own.has(id), owned: new Map() }, { d: {}, cls: 'archer', gear: CLASS_GEAR, names, parts: CLASS_PARTS, heads: FLOOR_HEADS, floor: 5 });
+  const archer = v.options.find(o => o.key === 'archer').view.items;
+  const parts = archer.find(i => i.key === 'p');
+  assert.equal(parts.path.find(p => p.id === 'SKELETON_MASTER_CHESTPLATE').own, true);
+  assert.equal(parts.path.find(p => p.id === 'SPEED_WITHER_BOOTS').own, undefined);
+  const heads = archer.find(i => i.key === 'h').path;
+  assert.equal(heads.length, 7);
+  assert.equal(heads[3].id, 'GOLD_THORN_HEAD'); assert.equal(heads[3].own, true);
+  assert.equal(heads[6].id, 'DIAMOND_NECRON_HEAD'); assert.equal(heads[6].own, true);
+  assert.match(heads[4].tag, /F5/); assert.match(heads[4].tag, /этаж/);
+  assert.equal(v.options.find(o => o.key === 'berserk').view.items.some(i => i.key === 'p'), false);
+});
