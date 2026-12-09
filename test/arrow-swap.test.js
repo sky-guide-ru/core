@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pieceBonus } from '../src/catalog/piece-bonus.js';
+import { pieceBonus, bossCollection } from '../src/catalog/piece-bonus.js';
 import { arrowSwap } from '../src/calc/arrow-swap.js';
 import { partTag, partItems, headItems } from '../src/guides/dungeon-view.js';
 import { ownercatMember } from './fixtures/ownercat.js';
@@ -52,4 +52,14 @@ test('arrowSwap: нагрудник со стрелами — удар до и �
   assert.deepEqual(arrowSwap(m, cat, {}, { owned, weapon, combatLevel: 47 }), { already: true });
   // нет нагрудника — нет расчёта
   assert.equal(arrowSwap(m, cat, {}, { owned: new Map(), weapon, combatLevel: 47 }), null);
+});
+
+test('Boss Collection: Golden Head открывается на 100 убийствах, Diamond Head — на 1000', () => {
+  for (const b of ['BONZO', 'SCARF', 'PROFESSOR', 'THORN', 'LIVID', 'SADAN', 'NECRON']) {
+    assert.equal(bossCollection(`GOLD_${b}_HEAD`).kills, 100, b);
+    assert.equal(bossCollection(`DIAMOND_${b}_HEAD`).kills, 1000, b);
+  }
+  assert.equal(bossCollection('GOLD_LIVID_HEAD').tier, 2);
+  assert.equal(bossCollection('DIAMOND_LIVID_HEAD').tier, 7);
+  assert.equal(bossCollection('JUJU_SHORTBOW'), null);
 });

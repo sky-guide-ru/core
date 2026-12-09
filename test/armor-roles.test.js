@@ -80,11 +80,11 @@ test('Dungeons: «Классы» — отдельные части и шлем �
   const items = Object.fromEntries([
     c('SKELETON_MASTER_CHESTPLATE', 'Skeleton Master Chestplate', { arrowPct: 5, noArrowCost: true }),
     c('SPEED_WITHER_BOOTS', "Maxor's Boots", { arrowPct: 5 }),
-    c('GOLD_THORN_HEAD', 'Golden Thorn Head', { doubleFloor: 4 }), c('DIAMOND_THORN_HEAD', 'Diamond Thorn Head', { doubleFloor: 4 }),
-    c('GOLD_LIVID_HEAD', 'Golden Livid Head', { doubleFloor: 5 }), c('DIAMOND_LIVID_HEAD', 'Diamond Livid Head', { doubleFloor: 5 }),
+    c('GOLD_THORN_HEAD', 'Golden Thorn Head', { doubleFloor: 4, collection: { boss: 'Thorn', tier: 2, kills: 100 } }), c('DIAMOND_THORN_HEAD', 'Diamond Thorn Head', { doubleFloor: 4, collection: { boss: 'Thorn', tier: 6, kills: 1000 } }),
+    c('GOLD_LIVID_HEAD', 'Golden Livid Head', { doubleFloor: 5, collection: { boss: 'Livid', tier: 2, kills: 100 } }), c('DIAMOND_LIVID_HEAD', 'Diamond Livid Head', { doubleFloor: 5, collection: { boss: 'Livid', tier: 7, kills: 1000 } }),
   ].map(x => [x.id, x]));
   const own = new Set(['SKELETON_MASTER_CHESTPLATE', 'GOLD_THORN_HEAD', 'DIAMOND_LIVID_HEAD']);
-  const v = classesView({ m: {}, has: id => own.has(id), owned: new Map(), catalog: { items } }, { d: {}, cls: 'archer', gear: CLASS_GEAR, names, parts: CLASS_PARTS, floor: 5 });
+  const v = classesView({ m: {}, has: id => own.has(id), owned: new Map(), catalog: { items } }, { d: { floors: { 4: 7, 5: 40 }, masterFloors: { 5: 60 } }, cls: 'archer', gear: CLASS_GEAR, names, parts: CLASS_PARTS, floor: 5 });
   const archer = v.options.find(o => o.key === 'archer').view.items;
   const parts = archer.find(i => i.key === 'p');
   assert.equal(parts.path.find(p => p.id === 'SKELETON_MASTER_CHESTPLATE').own, true);
@@ -93,5 +93,18 @@ test('Dungeons: «Классы» — отдельные части и шлем �
   assert.deepEqual(heads.map(h => h.id), ['GOLD_THORN_HEAD', 'DIAMOND_LIVID_HEAD']);
   assert.equal(heads[0].own, true); assert.equal(heads[1].own, true);
   assert.match(heads[1].tag, /F5/); assert.match(heads[1].tag, /этаж/); assert.doesNotMatch(heads[0].tag, /этаж/);
+  // Thorn: Golden есть, побед 7 из 1000 до Diamond; Livid: Diamond уже есть
+  assert.match(heads[0].tag, /Diamond: ~7\/1000/);
+  assert.match(heads[1].tag, /Diamond$/);
   assert.equal(v.options.find(o => o.key === 'berserk').view.items.some(i => i.key === 'p'), false);
+});
+
+test('Шлем по этажу: путь к Golden и Diamond Head — коллекция босса, Ophelia, крафт', async () => {
+  const { headStatus } = await import('../src/guides/dungeon-view.js');
+  const h = { boss: 'Bonzo', goldKills: 100, diamondKills: 1000 };
+  assert.match(headStatus({ own: null, goldOwn: false, wins: 12, h }), /Bonzo: ~12\/100/);
+  assert.match(headStatus({ own: null, goldOwn: false, wins: 100, h }), /Ophelia за 1 Gold Essence/);
+  assert.match(headStatus({ own: 'gold', goldOwn: true, wins: 400, h }), /Diamond: ~400\/1000/);
+  assert.match(headStatus({ own: 'gold', goldOwn: true, wins: 1000, h }), /скрафтить Diamond/);
+  assert.equal(headStatus({ own: 'diamond', goldOwn: true, wins: 5, h }), 'Diamond');
 });

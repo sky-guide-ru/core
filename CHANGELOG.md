@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.30
+
+- «Шлем по этажу» (Dungeons, блок «Классы»): путь к каждой голове по Boss Collection. Числа убийств и тиры — `catalog/data/boss-collections.json` (снято с вики, Module:Collection/Data: Golden Head — 100 убийств босса, рецепт Diamond Head — 1000), в карточке `labels.piece.collection`. Статус строки: «коллекция Boss: ~N/100», «открыт: купи у Ophelia за 1 Gold Essence», «Diamond: ~N/1000», «можно скрафтить Diamond». Убийства считаются по победам на этаже (обычный и Master Mode): API Hypixel не отдаёт счётчик Boss Collection, поэтому число с «~» — оценка снизу.
+
 ## 0.5.29
 
 - Dungeons, блок «Классы»: у классов строка «Отдельные части» и у всех строка «Шлем по этажу». Что часть даёт, считается из лора NEU при сборке справочника: новый `catalog/piece-bonus.js` кладёт в `card.labels.piece` бонус стрелам (`arrowPct`, `noArrowCost`) и этаж «×2 статов» (`doubleFloor`); Golden/Diamond Head и их этажи берутся из справочника целиком. В `CLASS_PARTS` (`combat/data.js`) остался только выбор частей по вики для каждого класса.

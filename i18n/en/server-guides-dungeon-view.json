@@ -69,11 +69,14 @@
  "Отдельные части": "Single pieces",
  "Работают без полного сета: берутся к любому сету.": "Work without the full set: wear them with any set.",
  "Шлем по этажу": "Helmet by floor",
- "Golden Head, выше — Diamond: удваивает статы самого шлема, но только на своём этаже.": "Golden Head, upgraded to Diamond: doubles the helmet's own stats, but only on its floor.",
  "F{0} · твой этаж": "F{0} · your floor",
  "луки не тратят стрелы": "bows don't consume arrows",
  "+{0}% урона стрелами": "+{0}% arrow damage",
  "Skeleton Master Chestplate уже надет: стрелы не тратятся, +5% урона стрелами.": "Skeleton Master Chestplate is already worn: arrows are not consumed, +5% arrow damage.",
  "Skeleton Master Chestplate вместо {0}: средний удар {1} → {2} ({3}), стрелы не тратятся.": "Skeleton Master Chestplate instead of {0}: average hit {1} → {2} ({3}), arrows are not consumed.",
- "+{0}% Ability Damage": "+{0}% Ability Damage"
+ "+{0}% Ability Damage": "+{0}% Ability Damage",
+ "Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.": "Golden Head is a Boss Collection reward (100 kills of the floor boss), afterwards you can buy it from Ophelia for 1 Gold Essence. Diamond Head: a Golden Head and 8 Enchanted Diamond Block after 1,000 kills. The helmet's stats are doubled only on its own floor.",
+ "можно скрафтить Diamond": "you can craft Diamond now",
+ "открыт: купи у Ophelia за 1 Gold Essence": "unlocked: buy from Ophelia for 1 Gold Essence",
+ "коллекция {0}: ~{1}/{2}": "{0} collection: ~{1}/{2}"
 }
