@@ -5,6 +5,18 @@
 // и Relic не «закрывал» Artifact. Поэтому достраиваем: список старших в строке идёт по возрастанию
 // (каждый следующий старше предыдущего), плюс транзитивное замыкание. Списки «цветов» одного предмета
 // (Abicase, шляпы) взаимные — их порядок не трогаем.
+// Дыры в NEU, которые buildUpgrades не достроит (у младшей ступени нет своего ключа вовсе). Проверено 09.12.2026
+// перебором всех имён X_RING/X_ARTIFACT/X_RELIC против базы: пока такая дыра одна — Haste Talisman → Ring → Artifact.
+export const UPGRADE_GAPS = { HASTE_TALISMAN: ['HASTE_RING', 'HASTE_ARTIFACT'] };
+
+/** Дополняет misc.talisman_upgrades недостающими линейками (на месте, без перезаписи того, что есть в NEU). */
+export function patchTalismanUpgrades(misc) {
+  if (!misc) return misc;
+  const t = misc.talisman_upgrades || (misc.talisman_upgrades = {});
+  for (const [low, highs] of Object.entries(UPGRADE_GAPS)) if (!t[low]) t[low] = [...highs];
+  return misc;
+}
+
 export function buildUpgrades(raw) {
   const direct = new Map();
   const edge = (a, b) => { if (a === b) return; if (!direct.has(a)) direct.set(a, new Set()); direct.get(a).add(b); };

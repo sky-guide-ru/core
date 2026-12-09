@@ -6,6 +6,7 @@ import { config } from './config.js';
 import { stripColor } from './nbt.js';
 import { englishName } from './names.js';
 import { fixNpcCoords } from './lib/npc-fixes.js';
+import { patchTalismanUpgrades } from './lib/acc-upgrades.js';
 
 const ZIP_URL = 'https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/archive/refs/heads/master.zip';
 const RAW = 'https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/';
@@ -71,6 +72,7 @@ function loadFromZip(file) {
       }
     }
   } finally { zip.close(); }
+  patchTalismanUpgrades(constants.misc);
   return { items, constants };
 }
 
@@ -100,6 +102,7 @@ export async function loadNeu({ force = false } = {}) {
       if (r.ok) neu.constants[c] = await r.json();
     } catch {}
   }
+  patchTalismanUpgrades(neu.constants.misc);
   neu.source = 'raw';
 }
 

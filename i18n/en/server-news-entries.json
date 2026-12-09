@@ -682,5 +682,7 @@
  "Гайды под обновление 0.28": "Guides updated for 0.28",
  "[Taming](guides/taming#xp): Pet Luck заменён на Pet Growth, опыт питомцев считается по новым источникам.": "[Taming](guides/taming#xp): Pet Luck is replaced by Pet Growth, and pet XP is calculated from the new sources.",
  "[Mining](guides/mining): путь начинается с Golemforge и Deep Caverns, Garden-валюта теперь Brass.": "[Mining](guides/mining): the path starts with Golemforge and Deep Caverns, and the Garden currency is now Brass.",
- "[Wolf Slayer](guides/slayer-wolf): появился Tier V, обновлены разблокировки и плащи Destruction и Annihilation.": "[Wolf Slayer](guides/slayer-wolf): Wolf gets Tier V, with updated unlocks and Destruction and Annihilation Cloak stats."
+ "[Wolf Slayer](guides/slayer-wolf): появился Tier V, обновлены разблокировки и плащи Destruction и Annihilation.": "[Wolf Slayer](guides/slayer-wolf): Wolf gets Tier V, with updated unlocks and Destruction and Annihilation Cloak stats.",
+ "Линейка Haste учтена в Аксессуарах": "Haste line counted in Accessories",
+ "Исправлена ошибка: [Аксессуары](accessories) предлагали Haste Talisman, когда в сумке уже Haste Ring или Artifact.": "Fixed: [Accessories](accessories) suggested Haste Talisman when the bag already had Haste Ring or Artifact."
 }
