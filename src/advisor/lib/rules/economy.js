@@ -7,6 +7,7 @@ import { mpGainStats, hitGain, powerBase } from '../../../calc/power.js';
 import { powerStats, POWERS, tuningPoints } from '../../../calc/stats.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
+import { bagSlots, jacobusSlotsCost } from '../../../accessories/mechanics.js';
 import { canSellCopy } from '../../../lib/item-props.js';
 
 const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%`;
@@ -85,11 +86,21 @@ export const MP_MILESTONES = [500, 750, 1000, 1100, 1200, 1300, 1400, 1500, 1600
 // Уникальные крафты миньонов → слотов миньонов (без слотов из Community Shop)
 export const MINION_SLOTS = [[0, 5], [5, 6], [15, 7], [30, 8], [50, 9], [75, 10], [100, 11], [125, 12], [150, 13], [175, 14], [200, 15], [225, 16], [250, 17], [275, 18], [300, 19], [350, 20], [400, 21], [450, 22], [500, 23], [550, 24], [600, 25], [650, 26]];
 
-// Свободных слотов в сумке API не показывает: напоминаем, где взять ещё, если места нет
-function bagLine(m) {
-  const n = (m.inv?.talismans || []).filter(i => i?.id).length;
-  if (!n) return null;
-  return ru`Аксессуаров в Accessory Bag сейчас: ${n}. Если свободных слотов не хватит, их добавляют Redstone Collection и улучшения сумки у Jacobus`;
+// Слоты сумки: API отдаёт Redstone-уровень и покупки у Jacobus (Elizabeth, Redstone Miner, Accessory Size не видны).
+// Нехватку считаем по тому, что видно, поэтому формулируем осторожно; апгрейды старой версии слот не занимают.
+function bagInfo(ctx, list) {
+  const { known: seen, used, bought } = bagSlots(ctx);
+  if (!used) return { line: null, extra: 0 };
+  // занято не может быть больше, чем есть слотов: часть слотов (Elizabeth, Redstone Miner) API не показывает
+  const known = Math.max(seen, used);
+  const need = list.filter(r => !r.upgradeFrom).length;
+  const short = Math.max(0, used + need - known);
+  if (!short) return { line: ru`Аксессуаров в Accessory Bag сейчас: ${used}, слотов точно есть ${known}: места хватает`, extra: 0 };
+  const { buys, cost } = jacobusSlotsCost(bought, short);
+  return {
+    extra: cost,
+    line: ru`Слотов в Accessory Bag не хватает: занято ${used} из ${known} известных, нужно ещё ${short}. Улучшения у Jacobus (покупок: ${buys}) за ~${fmtCoins(cost)} (уже в цене). Бесплатные слоты (Redstone Collection, Elizabeth, Redstone Miner) API не показывает: если они есть, доплата меньше`,
+  };
 }
 
 export function accessoryRules(ctx, add) {
@@ -125,7 +136,9 @@ export function accessoryRules(ctx, add) {
       const now = [], later = [];
       for (const r of cheap) { if ((r.price || 0) <= wallet) { now.push(r); wallet -= r.price || 0; } else later.push(r); }
       const list = now.length ? now : cheap;
-      const { gain, cost } = sum(list);
+      const { gain, cost: itemsCost } = sum(list);
+      const bag = bagInfo(ctx, list);
+      const cost = itemsCost + bag.extra;
       const rest = now.length && later.length ? sum(later) : null;
       add({
         id: 'mp-cheap', cat: 'Аксессуары и Accessory Power', priority: 88, effort: 'минуты, нужны монеты',
@@ -134,7 +147,7 @@ export function accessoryRules(ctx, add) {
           : ru`Выгодные аксессуары, когда появятся деньги: +${gain} AP за ~${fmtCoins(cost)}`,
         why: ru`Сейчас ${fmtNum(mp)} AP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Accessory Power усиливает все статы через Power в Accessory Bag — это самый дешёвый рост урона на твоём этапе.`,
         // Сколько слотов в Accessory Bag, Hypixel API прямо не отдаёт — не обещаем, что место есть
-        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null, bagLine(m)].filter(Boolean),
+        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null, bag.line].filter(Boolean),
         items: list.map(r => r.id),
         cost: cost || undefined,
         payoff: tx`+${gain} AP`,

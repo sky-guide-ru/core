@@ -679,6 +679,8 @@
  "Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.": "Fairy Souls in [Souls and collections](guides/collectibles#fairy-sources) are shown as dots on the island map.",
  "Страница NPC в [вики](wiki) показывает, где он стоит, и путь по тропам от ближайшего warp.": "An NPC page in the [wiki](wiki) shows where the NPC stands and the trail from the nearest warp.",
  "Карты есть для Hub, Spider's Den, Farming Islands, Dwarven Mines и Jerry's Workshop.": "Maps cover the Hub, Spider's Den, Farming Islands, Dwarven Mines and Jerry's Workshop.",
+ "Совет по аксессуарам учитывает слоты": "Accessory advice accounts for bag slots",
+ "Покупка аксессуаров в [плане](accessories#acc-planner) считает и слоты Accessory Bag, если сумка заполнена.": "Accessory purchases in the [plan](accessories#acc-planner) now include Accessory Bag slots when the bag is full.",
  "Гайды под обновление 0.28": "Guides updated for 0.28",
  "[Taming](guides/taming#xp): Pet Luck заменён на Pet Growth, опыт питомцев считается по новым источникам.": "[Taming](guides/taming#xp): Pet Luck is replaced by Pet Growth, and pet XP is calculated from the new sources.",
  "[Mining](guides/mining): путь начинается с Golemforge и Deep Caverns, Garden-валюта теперь Brass.": "[Mining](guides/mining): the path starts with Golemforge and Deep Caverns, and the Garden currency is now Brass.",

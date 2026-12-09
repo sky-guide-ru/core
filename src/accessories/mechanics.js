@@ -96,6 +96,22 @@ export function tuningView(ctx, mx) {
 const REDSTONE = [[2, 250, 6], [3, 750, 12], [4, 1500, 18], [5, 2500, 24], [6, 5000, 30], [7, 25000, 36], [8, 100000, 42], [9, 250000, 48]];
 /** Цена следующего улучшения у Jacobus: +2 слота за покупку, с 22-й — по 10 млн */
 export const jacobusCost = k => (k < 1 ? 0 : k === 1 ? 100_000 : k === 2 ? 250_000 : k === 3 ? 500_000 : Math.min(10_000_000, 1_000_000 + (k - 4) * 500_000));
+/** Слотов Accessory Bag, что видно по API (Redstone + покупки у Jacobus; Elizabeth, Redstone Miner и Accessory Size не видны), и сколько занято */
+export function bagSlots(ctx) {
+  const m = ctx.m || {};
+  const red = n(m.collections?.REDSTONE);
+  const tier = REDSTONE.filter(t => red >= t[1]).at(-1) || null;
+  const bought = n(m.bagUpgrades);
+  const used = (m.inv?.talismans || []).filter(i => i?.id).length;
+  return { known: 18 + (tier ? tier[2] : 0) + bought * 2, used, bought };
+}
+/** Сколько стоит докупить `need` слотов у Jacobus (по +2 за покупку) */
+export function jacobusSlotsCost(bought, need) {
+  let c = 0;
+  const buys = Math.ceil(need / 2);
+  for (let i = 1; i <= buys && bought + i <= 99; i++) c += jacobusCost(bought + i);
+  return { buys, cost: c };
+}
 export function slotsView(ctx) {
   const m = ctx.m || {};
   const guest = hidden(ctx);

@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-09-bagslots', date: '2026-12-09', kind: 'fix', title: 'Совет по аксессуарам учитывает слоты',
+    items: [
+      'Покупка аксессуаров в [плане](accessories#acc-planner) считает и слоты Accessory Bag, если сумка заполнена.',
+    ],
+  },
+  {
     id: '2026-12-09-hasteline', date: '2026-12-09', kind: 'fix', title: 'Линейка Haste учтена в Аксессуарах',
     items: [
       'Исправлена ошибка: [Аксессуары](accessories) предлагали Haste Talisman, когда в сумке уже Ring или Artifact.',
