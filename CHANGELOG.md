@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.31
+
+- `parse/boss-kills.js`: убийства босса этажа считаются только по ключу босса (bonzo, scarf, professor, thorn, livid, sadan и master_…). Счётчики `watcher_<босс>` — это Watcher, на живом профиле они больше числа побед на этаже, поэтому в Boss Collection больше не попадают. Счёт к голове в Dungeons — большее из убийств по ключу босса и побед на этаже (Normal + Master): счётчик убийств мог начать считаться позже; точным («без ~») он считается, только когда ключ не меньше числа побед. Вики: Boss Collection растёт за каждое убийство босса, у Master Mode шаг больше, но сколько именно — не указано.
+
 ## 0.5.30
 
 - «Шлем по этажу» (Dungeons, блок «Классы»): путь к каждой голове по Boss Collection. Числа убийств и тиры — `catalog/data/boss-collections.json` (снято с вики, Module:Collection/Data: Golden Head — 100 убийств босса, рецепт Diamond Head — 1000), в карточке `labels.piece.collection`. Статус строки: «коллекция Boss: ~N/100», «открыт: купи у Ophelia за 1 Gold Essence», «Diamond: ~N/1000», «можно скрафтить Diamond». Убийства босса — из `player_stats.kills` (новый `parse/boss-kills.js`, `dungeons.bossKills`: boss, watcher_boss и master_ варианты, помощники боссов не считаются); если ключей нет (сейчас Necron), оценка по победам на этаже с «~».

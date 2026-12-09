@@ -66,7 +66,7 @@ test('Boss Collection: Golden Head открывается на 100 убийст�
 });
 
 test('bossKills: убийства боссов этажей из player_stats.kills, помощники боссов не считаются', () => {
-  const k = { watcher_bonzo: 40, master_watcher_bonzo: 10, bonzo_summon_undead: 900, scarf_mage: 500, thorn: 7, master_thorn: 3, livid: 20, watcher_livid: 20, livid_clone: 99, sadan: 5, sadan_giant: 50 };
+  const k = { bonzo: 40, master_bonzo: 10, watcher_bonzo: 99, bonzo_summon_undead: 900, scarf_mage: 500, thorn: 7, master_thorn: 3, livid: 20, watcher_livid: 6, livid_clone: 99, sadan: 5, sadan_giant: 50 };
   assert.deepEqual(bossKills(k), { 1: 50, 4: 10, 5: 20, 6: 5 });
   assert.deepEqual(bossKills({}), {});
 });
