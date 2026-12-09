@@ -1,4 +1,5 @@
 // Разбор ответа Hypixel API /v2/skyblock/profiles в удобную модель
+import { bossKills, bossKillKeys } from './boss-kills.js';
 import { profileMode, CAP_RAISE } from '../lib/profile-mode.js';
 import { skillLevel, cataLevel, hotmLevel, slayerLevel, petLevel, round2, overflowLevel } from './leveling.js';
 import { PET_TIERS } from '../nbt.js';
@@ -322,6 +323,9 @@ export async function parseMember(profile, uuid, extra = {}) {
     masterBestScore: master.best_score || {},
     mostDamage: Object.fromEntries(Object.keys(CLASSES).map(k => [k, Math.max(Number(g(cata, tx`most_damage_${k}.best`, 0)) || 0, Number(g(master, tx`most_damage_${k}.best`, 0)) || 0)]).filter(([, v]) => v > 0)),
     watcherKills: g(cata, 'watcher_kills.total', 0),
+    // убийства боссов этажей (основа Boss Collection), если в player_stats.kills они есть
+    bossKills: bossKills(g(m, 'player_stats.kills', {})),
+    bossKillKeys: bossKillKeys(g(m, 'player_stats.kills', {})),
     secrets: d.secrets || g(m, 'player_stats.dungeons.secrets', 0) || 0,
   };
 
