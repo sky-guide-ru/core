@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { pieceBonus, bossCollection } from '../src/catalog/piece-bonus.js';
 import { arrowSwap } from '../src/calc/arrow-swap.js';
 import { partTag, partItems, headItems } from '../src/guides/dungeon-view.js';
-import { bossKills } from '../src/parse/boss-kills.js';
+import { bossKills, bossKillKeys } from '../src/parse/boss-kills.js';
 import { ownercatMember } from './fixtures/ownercat.js';
 
 const it = (id, name, lore, extra = {}) => ({ id, name, rarity: 'LEGENDARY', stars: 0, enchants: {}, count: 1, lore, ...extra });
@@ -69,4 +69,8 @@ test('bossKills: убийства боссов этажей из player_stats.ki
   const k = { watcher_bonzo: 40, master_watcher_bonzo: 10, bonzo_summon_undead: 900, scarf_mage: 500, thorn: 7, master_thorn: 3, livid: 20, watcher_livid: 20, livid_clone: 99, sadan: 5, sadan_giant: 50 };
   assert.deepEqual(bossKills(k), { 1: 50, 4: 10, 5: 20, 6: 5 });
   assert.deepEqual(bossKills({}), {});
+});
+
+test('bossKillKeys: только ключи боссов этажей с убийствами', () => {
+  assert.deepEqual(bossKillKeys({ zombie: 9, watcher_livid: 4, master_necron: 2, thorn: 0, maxor: 7 }), { watcher_livid: 4, master_necron: 2, maxor: 7 });
 });

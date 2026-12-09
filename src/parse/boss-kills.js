@@ -15,3 +15,11 @@ export function bossKills(kills = {}) {
   }
   return out;
 }
+
+/**
+ * Все ключи player_stats.kills про боссов и их помощников — для сверки названий по живому профилю (какие ключи реально приходят,
+ * например у Necron и Livid). Только счётчики убийств, ничего личного.
+ */
+export function bossKillKeys(kills = {}) {
+  return Object.fromEntries(Object.entries(kills).filter(([k, v]) => /bonzo|scarf|professor|thorn|livid|sadan|necron|maxor|storm|goldor|wither_king|watcher/.test(k) && Number(v) > 0).map(([k, v]) => [k, Number(v)]));
+}
