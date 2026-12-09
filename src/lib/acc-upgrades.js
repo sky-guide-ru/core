@@ -6,8 +6,8 @@
 // (каждый следующий старше предыдущего), плюс транзитивное замыкание. Списки «цветов» одного предмета
 // (Abicase, шляпы) взаимные — их порядок не трогаем.
 // Дыры в NEU, которые buildUpgrades не достроит (у младшей ступени нет своего ключа вовсе). Проверено 09.12.2026
-// перебором всех имён X_RING/X_ARTIFACT/X_RELIC против базы: пока такая дыра одна — Haste Talisman → Ring → Artifact.
-export const UPGRADE_GAPS = { HASTE_TALISMAN: ['HASTE_RING', 'HASTE_ARTIFACT'] };
+// перебором всех имён X_RING/X_ARTIFACT/X_RELIC против базы: дыры две — Haste Talisman → Ring → Artifact и Wolf Ring → Artifact (в NEU Wolf кончается на Ring).
+export const UPGRADE_GAPS = { HASTE_TALISMAN: ['HASTE_RING', 'HASTE_ARTIFACT'], WOLF_RING: ['WOLF_ARTIFACT'] };
 
 /** Дополняет misc.talisman_upgrades недостающими линейками (на месте, без перезаписи того, что есть в NEU). */
 export function patchTalismanUpgrades(misc) {

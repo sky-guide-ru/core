@@ -16,7 +16,7 @@ export const NEWS = [
   {
     id: '2026-12-09-hasteline', date: '2026-12-09', kind: 'fix', title: 'Линейка Haste учтена в Аксессуарах',
     items: [
-      'Исправлена ошибка: [Аксессуары](accessories) предлагали Haste Talisman, когда в сумке уже Haste Ring или Artifact.',
+      'Исправлена ошибка: [Аксессуары](accessories) предлагали Haste Talisman, когда в сумке уже Haste Ring или Artifact; так же с Wolf Ring.',
     ],
   },
   {
