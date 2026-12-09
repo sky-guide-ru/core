@@ -1,10 +1,9 @@
 {
- "Новогодняя тема: идёт снег. Нажми, чтобы выключить": "Holiday theme: it is snowing. Click to turn it off",
- "Новогодняя тема выключена. Нажми, чтобы пошёл снег": "Holiday theme is off. Click to let it snow",
- "Снег": "Snow",
- "Снег, гирлянда и зимний остров включены. Нажми, чтобы выключить": "Snow, lights and the winter island are on. Click to turn them off",
- "Новогодняя тема выключена. Нажми, чтобы включить снег и гирлянду": "Holiday theme is off. Click to turn on the snow and lights",
+ "Снег идёт. Нажми, чтобы выключить": "It is snowing. Click to turn the snow off",
+ "Снег выключен. Нажми, чтобы пошёл": "Snow is off. Click to let it snow",
+ "Гирлянда горит. Нажми, чтобы выключить": "The lights are on. Click to turn them off",
+ "Гирлянда выключена. Нажми, чтобы зажечь": "The lights are off. Click to turn them on",
  "Новогодняя тема": "Holiday theme",
- "включена": "on",
- "выключена": "off"
+ "{0}Снег": "{0}Snow",
+ "{0}Гирлянда": "{0}Lights"
 }
