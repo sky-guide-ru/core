@@ -189,5 +189,8 @@
  "Strength за коллекцию Gold и Magic Find, урон за монеты в банке: действует и на магию": "Strength from Gold collection and Magic Find, damage from coins in the bank: works for magic too",
  "много Health; Legendary даёт +25% к максимуму Health": "a lot of Health; Legendary gives +25% max Health",
  "Defense себе и игрокам рядом, нет отбрасывания": "Defense for you and nearby players, no knockback",
- "половина Defense переходит в Strength": "half of your Defense is added as Strength"
+ "половина Defense переходит в Strength": "half of your Defense is added as Strength",
+ "Droplet Wisp + Wisp Upgrade Stone (Rare), нужен Blaze Slayer 3; у Kat не улучшается": "Droplet Wisp + Wisp Upgrade Stone (Rare), needs Blaze Slayer 3; Kat cannot upgrade it",
+ "Frost Wisp + Wisp Upgrade Stone (Epic), нужен Blaze Slayer 5; у Kat не улучшается": "Frost Wisp + Wisp Upgrade Stone (Epic), needs Blaze Slayer 5; Kat cannot upgrade it",
+ "Glacial Wisp + Wisp Upgrade Stone (Legendary), нужен Blaze Slayer 7; у Kat не улучшается": "Glacial Wisp + Wisp Upgrade Stone (Legendary), needs Blaze Slayer 7; Kat cannot upgrade it"
 }

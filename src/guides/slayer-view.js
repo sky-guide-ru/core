@@ -84,12 +84,20 @@ export function bossDrops(ctx, key, rng, lvl = 0) {
 }
 
 /** Путь по этапам: вещи этого слеера (за уровни, из дропа и из его материалов) от Начала до Endgame */
+/** Дропы, которые есть только у босса: без гемов и без вещей, что крафтят из обычных ресурсов (Enchanted Blaze Powder, Blaze Rod), — иначе в путь слеера попадают чужие вещи вроде Fire Talisman */
+export function ownDrops(cat, ids) {
+  const dropped = new Set(ids);
+  const srcOf = id => (card(cat, id)?.sources || []).map(k => cat.sources?.[k]).filter(Boolean);
+  return ids.filter(id => card(cat, id)?.kind !== 'gemstone' && !srcOf(id).some(x => x.kind === 'craft' && !(x.inputs || []).every(n => dropped.has(n.id))));
+}
+
 export function slayerStages(ctx, { key, lvl, unlocks, dropIds }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const ids = new Set(Object.values(unlocks).flatMap(u => [...u.recipes, ...u.wear]));
-  for (const id of dropIds) ids.add(id);
-  for (const u of dropUses(cat, dropIds)) ids.add(u.id);
+  const own = ownDrops(cat, dropIds);
+  for (const id of own) ids.add(id);
+  for (const u of dropUses(cat, own)) ids.add(u.id);
   const here = lvl > 0 ? hereByLevel(lvl, HERE_STEPS) : null;
   return stagesView(ctx, [...ids], { here, hereLabel: here ? tx`${REQ_LABEL[key]} Slayer ${lvl}` : '' });
 }
@@ -99,7 +107,7 @@ export function crossView(ctx, { dropIds }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const byBranch = new Map();
-  for (const u of dropUses(cat, dropIds)) {
+  for (const u of dropUses(cat, ownDrops(cat, dropIds))) {
     for (const b of branchesOf(cat, u.id)) if (b !== 'slayer' && b !== 'combat') (byBranch.get(b) || byBranch.set(b, []).get(b)).push(u);
   }
   if (!byBranch.size) return null;
