@@ -157,5 +157,7 @@
  "Лучшие вещи для урона — за уровни слееров: Shriveled Bracelet и The Primordial (Tarantula), Destruction и Annihilation Cloak (Inferno). Пока их нет, годятся Molten из Kuudra или данжевые вещи.": "The best damage items come from slayer levels: Shriveled Bracelet and The Primordial (Tarantula), Destruction and Annihilation Cloak (Inferno). Until then, Molten from Kuudra or dungeon items will do.",
  "+10 Strength, +15% Crit Damage; +5 Magic Find на Tarantula и Arachne": "+10 Strength, +15% Crit Damage; +5 Magic Find on Tarantula and Arachne",
  "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам": "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1.025 damage to Slayer bosses and minibosses",
- "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам": "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1.05 damage to Slayer bosses and minibosses"
+ "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам": "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1.05 damage to Slayer bosses and minibosses",
+ "уже есть: {0}": "already owned: {0}",
+ "в хранилище": "in storage"
 }

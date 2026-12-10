@@ -97,7 +97,7 @@ export const SLAYER_INFO = {
     gear: [
       'Оружие: только кинжалы блейз-слеера — Firedust или Twilight (2 уровень) → Kindlebane или Mawdredge (4) → Pyrochaos или Deathripper (6)',
       'Против щита переключай аттюнмент кинжала (ПКМ), чтобы цвет совпадал',
-      'Броня: Crimson (мили) с Kuudra или Aurora; на старте хватит любой сильной брони',
+      'Броня: Crimson Armor из сундуков Kuudra — её Dominus бьёт сквозь Hellion Shield (Crimson Swipes); способности и магия режутся на 99%, поэтому Aurora и маг-сеты не нужны. На старте хватит любой сильной брони ближнего боя',
     ],
     money: 'Дорогие редкие дропы: High Class Archfiend Dice, Fine Opal Gemstone, Kelvin/Subzero Inverter, Scorched Power Crystal, Wilson\'s Engineering Plans. Ещё Derelict Ashe и Enchanted Blaze Powder.',
   },

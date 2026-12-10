@@ -419,7 +419,7 @@ export function reqCheck(ctx, req) {
   }
   return { ok, text: parts.join(', '), parts };
 }
-const SLAYER_NAME = { zombie: 'Revenant', spider: 'Tarantula', wolf: 'Sven', enderman: 'Voidgloom', blaze: 'Inferno', vampire: 'Riftstalker' };
+const SLAYER_NAME = { zombie: 'Zombie', spider: 'Spider', wolf: 'Wolf', enderman: 'Enderman', blaze: 'Blaze', vampire: 'Vampire' };
 
 // ---------- рецепт ----------
 
@@ -517,15 +517,22 @@ export function equipPlan(ctx, key, opts = {}) {
       return { ...st, i, inst: available || inst[0] || null, has: inst.length > 0, worn, req };
     });
     const bestI = rows.reduce((mx, r) => (r.has && r.req.ok ? r.i : mx), -1);
-    const best = bestI >= 0 ? rows[bestI] : null;
+    let best = bestI >= 0 ? rows[bestI] : null;
+    // Лучшая вещь пути лежит в рюкзаке или Wardrobe, а в слоте надето другое: «сейчас» — то, что реально надето,
+    // а лежащая вещь — следующий шаг («надень»), иначе слот выглядит так, будто она уже на игроке
+    let owned = null;
+    if (best && !best.worn) {
+      const on = rows.find(r => r.worn && r.i < best.i);
+      if (on) { owned = best; best = on; }
+    }
     // Следующая ступень: самая сильная из тех, что уже можно надеть и по карману (пустой слот у Fishing 36 —
     // сразу Thunderbolt, а не Angler); если такой нет — ближайшая выше, к ней и копить
     const cost = r => (market ? ctx.price(r.id) : 0);
     const above = rows.slice(bestI + 1).filter(r => !r.event && !r.alt);
     const ready = above.filter(r => r.req.ok && (!cost(r) || cost(r) <= liquid * 0.3));
-    const next = ready[ready.length - 1] || above[0] || null;
+    const next = owned || ready[ready.length - 1] || above[0] || null;
     let recipe = null, price = 0, craftCost = null;
-    if (next) {
+    if (next && !owned) {
       price = cost(next);
       recipe = recipeOf(ctx, next.id, stock);
       // Нет лотов на аукционе (Pendant of Divan и др.): цена — недостающие материалы рецепта; неизвестна — не советуем шагом
@@ -536,7 +543,7 @@ export function equipPlan(ctx, key, opts = {}) {
       }
     }
     // Рецепт уже показан списком — общий «где взять» нужен только вещам без рецепта
-    const how = next ? (next.how || (recipe ? '' : howToGet(ctx, next.id).ways[0] || '')) : '';
+    const how = owned ? tx`уже есть: ${owned.inst?.where || 'в хранилище'}` : next ? (next.how || (recipe ? '' : howToGet(ctx, next.id).ways[0] || '')) : '';
     const upgrades = best ? upgradesFor(ctx, def, best.inst, market) : [];
     // Свои улучшения ступени (Divan's Powder Coating на Pendant of Divan), если ещё не нанесены
     for (const u of best?.ups || []) {

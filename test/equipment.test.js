@@ -193,3 +193,15 @@ test('equipment: надетый Peony-набор виден, Garden считае
   assert.equal(neck.req.ok, false);
   assert.equal(neck.req.text.match(/Garden 4/g).length, 1, neck.req.text);
 });
+
+test('equipment: лучшая вещь лежит в рюкзаке, а надето другое — «сейчас» это надетое, лежащую предлагаем надеть', () => {
+  const c = ctx({ worn: [it('STARRED_BONE_NECKLACE')] });
+  c.m.inv.backpackItems = [it('RIFT_NECKLACE_OUTSIDE')];
+  const P = equipPlan(c, 'slayers', { boss: 'blaze' });
+  const neck = P.slots.find(s => s.key === 'necklace');
+  assert.equal(neck.best.id, 'STARRED_BONE_NECKLACE');
+  assert.equal(neck.best.worn, true);
+  assert.equal(neck.next.id, 'RIFT_NECKLACE_OUTSIDE');
+  assert.match(neck.how, /Backpack/);
+  assert.equal(neck.recipe, null);
+});
