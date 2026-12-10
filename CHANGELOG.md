@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.31
+
+- Equipment в гайдах: если лучшая вещь пути лежит в рюкзаке или Wardrobe, а в слоте надето другое, «сейчас» показывает надетое, а лежащая вещь идёт как «Сменить на» (`guides/equipment.js`, `equipPlan`: `owned`). Раньше слот выдавал вещь из рюкзака за надетую и советовал улучшать её (у Necklace с Rift Necklace в Backpack).
+- Требование слеера у вещи Equipment больше не двоится («Inferno Slayer 5 (у тебя 2), Blaze Slayer 5» → «Blaze Slayer 5 (у тебя 2)»).
+- Гайд Inferno Demonlord: из брони убрана Aurora (магия и способности режутся Hellion Shield на 99%), у Crimson Armor указано почему (Crimson Swipes идут сквозь щит, вики Inferno Demonlord).
+
 ## 0.5.30
 
 - «Шлем по этажу» (Dungeons, блок «Классы»): путь к каждой голове по Boss Collection. Числа убийств и тиры — `catalog/data/boss-collections.json` (снято с вики, Module:Collection/Data: Golden Head — 100 убийств босса, рецепт Diamond Head — 1000), в карточке `labels.piece.collection`. Статус строки: «коллекция Boss: ~N/100», «открыт: купи у Ophelia за 1 Gold Essence», «Diamond: ~N/1000», «можно скрафтить Diamond». Убийства босса — из `player_stats.kills` (новый `parse/boss-kills.js`, `dungeons.bossKills`: boss, watcher_boss и master_ варианты, помощники боссов не считаются); если ключей нет (сейчас Necron), оценка по победам на этаже с «~».

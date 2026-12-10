@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-10-blazegear', date: '2026-12-10', kind: 'fix', title: 'Блок Equipment видит надетое',
+    items: [
+      'В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.',
+      'Для Blaze Slayer советуется Crimson Armor: её Dominus пробивает Hellion Shield, Aurora не нужна.',
+    ],
+  },
+  {
     id: '2026-12-09-dungeonparts', date: '2026-12-09', kind: 'new', title: 'Dungeons: отдельные части брони',
     items: [
       'В [Классах](guides/dungeons#classes) появились части со своим бонусом без полного сета: Skeleton Master Chestplate, Wither Goggles, Mender.',
