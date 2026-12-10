@@ -41,10 +41,20 @@ function pickKit(plan, t) {
   const useSaved = sv?.loadout?.name && b && sv.f.ttk <= b.f.ttk * 1.25 && sv.verdict === b.verdict;
   return { c: useSaved ? sv : b, saved: useSaved ? sv.loadout.name : null };
 }
-const setText = (c, saved) => (saved ? tx`набор «${saved}»${c.armor?.set ? tx` (${c.armor.set})` : ''}` : tx`${c.armor?.label || '—'}${c.armor?.set ? tx` (${c.armor.set})` : ''}`);
+const setText = (c, saved, worn) => {
+  const base = saved ? tx`набор «${saved}»${c.armor?.set ? tx` (${c.armor.set})` : ''}` : tx`${c.armor?.label || '—'}${c.armor?.set ? tx` (${c.armor.set})` : ''}`;
+  // подобранный набор не надет: прямо говорим, что надето сейчас, чтобы таблица не выглядела так, будто не видит надетое
+  return c.armor && !c.armor.equipped && worn ? tx`${base} — надень, сейчас на тебе ${worn}` : base;
+};
+/** Что надето на игроке: название сета или список частей */
+function wornName(ctx) {
+  const a = ctx.adv?.kit?.()?.armors?.find(x => x.key === 'worn');
+  return a ? (a.set || a.items.filter(Boolean).map(i => String(i.name || i.id).replace(/§./g, '').replace(/[✪➊-➎]/g, '').trim()).join(', ')) : null;
+}
 
 /** Строки таблицы «Что надеть»: для каждого тира — оценка, лучший набор из твоих вещей и что подтянуть */
 function wearRows(plan, ctx) {
+  const worn = wornName(ctx);
   return plan.tiers.map(t => {
     const { c, saved } = pickKit(plan, t);
     if (!c) return [tx`T${t.tier}`, { text: VERDICT_RU[t.verdict] || t.verdict, tone: TONE[t.verdict] || 'muted' }, '—', '—', '—', '—'];
@@ -53,7 +63,7 @@ function wearRows(plan, ctx) {
       const cost = p.ids.reduce((n, id) => n + (ctx.price(id) || 0), 0);
       return [tx`T${t.tier}`,
         { text: tx`нет кинжала · с ним: ${VERDICT_RU[h.verdict] || h.verdict}`, tone: TONE[h.verdict] || 'muted' },
-        setText(c, saved),
+        setText(c, saved, worn),
         { text: tx`${p.names} (Blaze ${p.level})`, item: p.ids[0] },
         c.pet?.pet ? c.pet.label : 'без питомца',
         tx`сначала кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}${h.lack ? tx`, потом ${lackText(h.lack)}` : ''}`];
@@ -61,7 +71,7 @@ function wearRows(plan, ctx) {
     const time = t.verdict === 'proven' || t.ratio ? '' : tx` · ~${secText(c.f.ttk)}`;
     const verdict = { text: tx`${VERDICT_RU[t.verdict] || t.verdict}${time}`, tone: TONE[t.verdict] || 'muted' };
     const need = t.lack ? lackText(t.lack) : t.verdict === 'proven' ? '—' : 'хватает';
-    return [tx`T${t.tier}`, verdict, setText(c, saved), { text: c.weapon.name, item: c.weapon.id }, c.pet?.pet ? c.pet.label : 'без питомца', need];
+    return [tx`T${t.tier}`, verdict, setText(c, saved, worn), { text: c.weapon.name, item: c.weapon.id }, c.pet?.pet ? c.pet.label : 'без питомца', need];
   });
 }
 
