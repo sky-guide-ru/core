@@ -17,9 +17,9 @@ export const NEWS = [
     id: '2026-12-10-blazegear', date: '2026-12-10', kind: 'fix', title: 'Блок Equipment видит надетое',
     items: [
       'В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.',
-      'Для Blaze Slayer советуется Crimson Armor: её Dominus пробивает Hellion Shield, Aurora не нужна.',
+      'Для Blaze Slayer советуется Crimson Armor: Dominus пробивает Hellion Shield; уточнены тиры босса и апгрейд Wisp.',
       'В «Недоступных вещах» гайдов слееров только боевые вещи; сет для Trophy Fishing там больше не показывается.',
-      'Уточнены тиры босса: демоны, огненные ямы и столбы по HP, апгрейд Wisp камнями.',
+      'В «Что надеть» видно, что надето сейчас, если подобранный набор лежит в Wardrobe.',
     ],
   },
   {
