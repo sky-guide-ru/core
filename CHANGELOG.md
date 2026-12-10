@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.32
+
+- «Недоступные вещи» в гайдах слееров: в список идут только боевые вещи (`blocked[].offense` в `calc/kit.js`: урон, Strength, Crit, Attack Speed, Ferocity или питомец). Раньше туда попадала вся Wardrobe игрока: Bronze Hunter Armor (рыбалка) в гайде Inferno Demonlord.
+- Требование `TROPHY_FISHING` (лавовые награды Odger) проверяется по `trophy_fish.rewards`, а не остаётся «не подтверждено» (`calc/item-access.js`).
+- «Путь по этапам» слеера: только дропы босса и вещи из них (`ownDrops` в `guides/slayer-view.js`): без Fire Talisman, Blaze Talisman, Blaze Armor, Fried Frozen Chicken, Gyrokinetic Wand, которые крафтят из обычного Enchanted Blaze Powder.
+- Inferno Demonlord по вики: T2 Fire Pillars с 50% HP; T3/T4 демоны делятся дважды (2/3 и 1/3 HP), ямы DDR Apocalypse 950 / 2 865 в секунду, ROFLcopter и Trail of Fire; совет про урон чар сквозь щит и Opal; Wisp Upgrade Stone (Frost/Glacial/Subzero) в уровнях 3/5/7 и «у Kat не улучшается».
+
 ## 0.5.31
 
 - Equipment в гайдах: если лучшая вещь пути лежит в рюкзаке или Wardrobe, а в слоте надето другое, «сейчас» показывает надетое, а лежащая вещь идёт как «Сменить на» (`guides/equipment.js`, `equipPlan`: `owned`). Раньше слот выдавал вещь из рюкзака за надетую и советовал улучшать её (у Necklace с Rift Necklace в Backpack).

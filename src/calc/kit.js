@@ -101,7 +101,11 @@ export function buildKit(member, neu = {}) {
     if (!item?.id) return true;
     const access = itemAccess(item, member, neu);
     if (!access.ok && !rejected.has(item.id)) {
-      rejected.add(item.id); blocked.push({ id: item.id, name: strip(item.name || item.id), requirements: access.missing.map(r => r.text) });
+      rejected.add(item.id);
+      // offense: вещь вообще может прибавить урон (иначе это чужая ветка — рыбалка, добыча — и в боевых гайдах её не показываем)
+      const w = itemStats(item.lore || []).world;
+      const offense = String(item.id).includes(';') || ['damage', 'strength', 'crit_damage', 'crit_chance', 'attack_speed', 'ferocity'].some(k => w[k] > 0);
+      blocked.push({ id: item.id, name: strip(item.name || item.id), requirements: access.missing.map(r => r.text), offense });
     }
     return access.ok;
   };

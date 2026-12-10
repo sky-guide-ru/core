@@ -99,9 +99,9 @@ export const PET_LADDERS = {
     { type: 'ENDERMAN', boss: 'enderman', tier: 4, stage: 1, use: 'Voidgloom Seraph', why: 'меньше урона от Ender-мобов, опыт за Enderman Slayer', how: 'дроп с Enderman и Voidling Fanatic в The End' },
     { type: 'GHOUL', boss: 'zombie', tier: 4, stage: 1, use: 'Revenant Horror', why: 'опыт за Zombie Slayer, Ferocity и Vitality', how: 'дроп с Crypt Ghoul', odds: 'Legendary — 1 из 100 000' },
     { type: 'DROPLET_WISP', boss: 'blaze', kat: false, tier: 1, stage: 1, use: 'Inferno Demonlord', why: 'лечение у огненных столбов, защита от Blaze и демонов, опыт за Blaze Slayer', how: 'крафт на Blaze Slayer 1: 8 Derelict Ashe + Omega Enchanted Egg' },
-    { type: 'FROST_WISP', boss: 'blaze', kat: false, tier: 2, stage: 2, use: 'Inferno Demonlord', why: 'то же, лечит сильнее', how: 'следующая форма Droplet Wisp' },
-    { type: 'GLACIAL_WISP', boss: 'blaze', kat: false, tier: 3, stage: 2, use: 'Inferno Demonlord', why: 'то же, лечит ещё сильнее', how: 'следующая форма Frost Wisp' },
-    { type: 'SUBZERO_WISP', boss: 'blaze', kat: false, tier: 4, stage: 3, use: 'Inferno Demonlord', why: 'лучшее лечение и защита против Blaze, быстрее мана', how: 'следующая форма Glacial Wisp' },
+    { type: 'FROST_WISP', boss: 'blaze', kat: false, tier: 2, stage: 2, use: 'Inferno Demonlord', why: 'то же, лечит сильнее', how: 'Droplet Wisp + Wisp Upgrade Stone (Rare), нужен Blaze Slayer 3; у Kat не улучшается' },
+    { type: 'GLACIAL_WISP', boss: 'blaze', kat: false, tier: 3, stage: 2, use: 'Inferno Demonlord', why: 'то же, лечит ещё сильнее', how: 'Frost Wisp + Wisp Upgrade Stone (Epic), нужен Blaze Slayer 5; у Kat не улучшается' },
+    { type: 'SUBZERO_WISP', boss: 'blaze', kat: false, tier: 4, stage: 3, use: 'Inferno Demonlord', why: 'лучшее лечение и защита против Blaze, быстрее мана', how: 'Glacial Wisp + Wisp Upgrade Stone (Legendary), нужен Blaze Slayer 7; у Kat не улучшается' },
   ],
   dungeons: [
     { type: 'TIGER', tier: 3, stage: 1, cls: ['berserk', 'archer'], use: 'Berserk и Archer', why: 'Strength, Crit Damage и Ferocity', how: 'Oringo (Traveling Zoo) за Enchanted Raw Chicken' },

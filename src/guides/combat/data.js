@@ -90,13 +90,14 @@ export const SLAYER_INFO = {
     unlock: 'Нужен Voidgloom Seraph T3',
     tiers: [
       { hp: '2,5 млн', mech: 'Immolate: истинный урон каждую секунду; на 50% HP делится на Quazii и Typhoeus' },
-      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если аттюнмент кинжала не совпал; щит меняется каждые 8 ударов. Fire Pillars: сломай столб 8 ударами за 7 с' },
-      { hp: '45 млн', mech: 'Огненные ямы (DDR Apocalypse), луч у Quazii' },
-      { hp: '150 млн', mech: 'Огненный след у Typhoeus, демоны делятся на 2/3 и 1/3 HP' },
+      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если аттюнмент кинжала не совпал; щит меняется каждые 8 ударов. С 50% HP Fire Pillars: сломай столб 8 ударами за 7 с' },
+      { hp: '45 млн', mech: 'Демоны делятся дважды, на 2/3 и 1/3 HP. С 1/3 HP огненные ямы DDR Apocalypse (950 true damage в секунду); луч ROFLcopter у Quazii лечит его' },
+      { hp: '150 млн', mech: 'Как T3, но ямы бьют на 2 865 в секунду; у Typhoeus огненный след (1 350 true damage)' },
     ],
     gear: [
       'Оружие: только кинжалы блейз-слеера — Firedust или Twilight (2 уровень) → Kindlebane или Mawdredge (4) → Pyrochaos или Deathripper (6)',
       'Против щита переключай аттюнмент кинжала (ПКМ), чтобы цвет совпадал',
+      'Урон чар идёт сквозь щит (вики: One For All для многих — лучший выбор по DPS); Opal Gemstone в боевых слотах брони и кинжалов гасит true damage босса',
       'Броня: Crimson Armor из сундуков Kuudra — её Dominus бьёт сквозь Hellion Shield (Crimson Swipes); способности и магия режутся на 99%, поэтому Aurora и маг-сеты не нужны. На старте хватит любой сильной брони ближнего боя',
     ],
     money: 'Дорогие редкие дропы: High Class Archfiend Dice, Fine Opal Gemstone, Kelvin/Subzero Inverter, Scorched Power Crystal, Wilson\'s Engineering Plans. Ещё Derelict Ashe и Enchanted Blaze Powder.',
@@ -127,7 +128,7 @@ export const SLAYER_UNLOCKS = {
   spider: { 1: ['SPIDER_RING'], 2: ['TARANTULA_SILK'], 3: ['RECLUSE_FANG', 'SCORPION_BOW'], 4: ['TARANTULA_BOOTS', 'TARANTULA_LEGGINGS'], 5: ['TARANTULA_HELMET', 'TARANTULA_CHESTPLATE', 'TARANTULA_GENERATOR_1'], 6: ['SCORPION_FOIL', 'SPIDER_ARTIFACT', 'TARANTULA_TALISMAN'], 7: ['PRIMORDIAL_CHESTPLATE', 'MOSQUITO_BOW', 'TARANTULA_RING', 'SURVIVOR_CUBE'], 8: ['STING', 'THE_PRIMORDIAL'] },
   wolf: { 1: ['RED_CLAW_TALISMAN'], 2: ['RADIANT_POWER_ORB', 'EDIBLE_MACE'], 3: ['AATROX_BATPHONE', 'HELMET_OF_THE_PACK', 'CHESTPLATE_OF_THE_PACK'], 4: ['SHAMAN_SWORD', 'RED_CLAW_RING', 'MANA_FLUX_POWER_ORB'], 5: ['MASTIFF_CHESTPLATE', 'MASTIFF_HELMET', 'RED_CLAW_ARTIFACT', 'WEIRD_TUBA'], 6: ['POOCH_SWORD', 'HUNTER_TALISMAN', 'OVERFLUX_POWER_ORB', 'SLAYENT_RING', 'SLAYER_PROMOTION', 'WOLF_REPELLENT'], 7: ['HUNTER_RING', 'PLASMAFLUX_POWER_ORB', 'WOLFHOUND_CHESTPLATE', 'WOLFHOUND_HELMET', 'BLOOD_INJECTOR'], 8: ['ETHOLOGIST_ARTIFACT', 'VENGEFUL_MONARCH_GLOVES', 'WOLF_FUR_MIXIN'] },
   enderman: { 1: ['VOIDWALKER_KATANA'], 2: ['SOULFLOW_PILE', 'NULL_OVOID', 'LESSER_SOULFLOW_ENGINE'], 3: ['VOIDEDGE_KATANA', 'SOUL_ESOWARD'], 4: ['FINAL_DESTINATION_CHESTPLATE', 'VOIDLING_GENERATOR_1', 'POCKET_ESPRESSO_MACHINE'], 5: ['VORPAL_KATANA', 'JUJU_SHORTBOW', 'GLOOMLOCK_GRIMOIRE', 'SOULFLOW_ENGINE', 'HANDY_BLOOD_CHALICE'], 6: ['ATOMSPLIT_KATANA', 'ASPECT_OF_THE_VOID', 'GYROKINETIC_WAND', 'SINSEEKER_SCYTHE'], 7: ['TERMINATOR', 'ENDER_RELIC', 'ETHERWARP_CONDUIT', 'SOULFLOW_SUPERCELL'] },
-  blaze: { 2: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'], 3: ['BURSTSTOPPER_TALISMAN', 'INFERNO_GENERATOR_1', 'WARNING_FLARE'], 4: ['BURSTFIRE_DAGGER', 'BURSTMAW_DAGGER', 'DEMONLORD_GAUNTLET', 'SMOLDERING_CHAMBERS_TRAVEL_SCROLL'], 5: ['DESTRUCTION_CLOAK'], 6: ['HEARTFIRE_DAGGER', 'HEARTMAW_DAGGER', 'ALERT_FLARE'], 7: ['ANNIHILATION_CLOAK', 'BURSTSTOPPER_ARTIFACT', 'SOS_FLARE'], 8: ['GABAGOEY_MIXIN'] },
+  blaze: { 2: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'], 3: ['BURSTSTOPPER_TALISMAN', 'INFERNO_GENERATOR_1', 'WARNING_FLARE', 'UPGRADE_STONE_FROST'], 4: ['BURSTFIRE_DAGGER', 'BURSTMAW_DAGGER', 'DEMONLORD_GAUNTLET', 'SMOLDERING_CHAMBERS_TRAVEL_SCROLL'], 5: ['DESTRUCTION_CLOAK', 'UPGRADE_STONE_GLACIAL'], 6: ['HEARTFIRE_DAGGER', 'HEARTMAW_DAGGER', 'ALERT_FLARE'], 7: ['ANNIHILATION_CLOAK', 'BURSTSTOPPER_ARTIFACT', 'SOS_FLARE', 'UPGRADE_STONE_SUBZERO'], 8: ['GABAGOEY_MIXIN'] },
   vampire: { 1: ['SILVER_LACED_KARAMBIT', 'ANTI_BITE_SCARF', 'HOLY_ICE'], 2: ['STEAK_STAKE', 'JUICY_HEALING_MELON'], 3: ['SHARP_STEAK_STAKE', 'LEGGINGS_OF_THE_COVEN', 'BLOODBADGE'], 4: ['SILVERTWIST_KARAMBIT', 'ANTI_BITE_SCARF_2'], 5: ['LIVELY_SEPULTURE_CHESTPLATE', 'VAMPIRE_DENTIST_RELIC'] },
 };
 

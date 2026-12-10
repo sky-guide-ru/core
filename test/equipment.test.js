@@ -205,3 +205,12 @@ test('equipment: лучшая вещь лежит в рюкзаке, а наде
   assert.match(neck.how, /Backpack/);
   assert.equal(neck.recipe, null);
 });
+
+test('item-access: награда Odger из trophy_fish.rewards закрывает требование Hunter Armor', async () => {
+  const { itemAccess } = await import('../src/calc/item-access.js');
+  const it = { id: 'BRONZE_HUNTER_HELMET' };
+  const mk = rewards => ({ fishing: { trophyFish: rewards ? { rewards } : {} } });
+  assert.equal(itemAccess(it, mk([1, 2])).ok, true);
+  assert.equal(itemAccess(it, mk([2])).ok, false);
+  assert.equal(itemAccess(it, mk(null)).ok, false); // награды неизвестны — не подтверждено
+});

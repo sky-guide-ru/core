@@ -18,6 +18,8 @@ export const NEWS = [
     items: [
       'В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.',
       'Для Blaze Slayer советуется Crimson Armor: её Dominus пробивает Hellion Shield, Aurora не нужна.',
+      'В «Недоступных вещах» гайдов слееров только боевые вещи; сет для Trophy Fishing там больше не показывается.',
+      'Уточнены тиры босса: демоны, огненные ямы и столбы по HP, апгрейд Wisp камнями.',
     ],
   },
   {
