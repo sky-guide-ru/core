@@ -16,7 +16,8 @@ export const BUILDS = {
       desc: 'Копаешь гемы в Magma Field и Fairy Grotto ради денег и Gemstone Powder (HotM 7+).',
       pros: ['Самый стабильный доход добычей', 'Много Gemstone Powder', 'Подходит к Divan’s Drill и броне Divan'],
       cons: ['Мало Glacite Powder', 'Трупы в Mineshafts дают меньше'],
-      // способность: Mining Speed Boost (руководство Mining Cult, Magma Field); Sheer Force — по желанию (SkyKings: Hard Stone, гемы)
+      // способность: Mining Speed Boost (руководство Mining Cult, Magma Field). Sheer Force даёт Mining Spread, а он работает на Blocks, Ores и Dwarven Metals;
+      // для гемов есть отдельный Gemstone Spread (вики: Mining_Spread). Поэтому Sheer Force — по желанию, для Hard Stone
       perks: [...HOTM_BASE, 'mining_speed_boost', 'professional', 'gem_lover', 'sky_mall', 'precision_mining', 'blockhead', 'daily_grind', 'warm_heart', 'surveyor', 'mineshaft_mayhem'],
       order: ['mining_speed', 'mining_fortune', 'professional', 'gem_lover', 'fortunate_mineman', 'speedy_mineman', 'efficient_miner', 'precision_mining', 'mining_speed_boost', 'sky_mall', 'blockhead', 'daily_grind', 'warm_heart', 'surveyor', 'mineshaft_mayhem', 'core_of_the_mountain'],
       optional: ['sheer_force', 'mole', 'great_explorer', 'powder_buff', 'quick_forge', 'daily_powder', 'front_loaded', 'mining_master', 'old_school', 'seasoned_mineman', 'lonesome_miner', 'keep_it_cool', 'subterranean_fisher', 'gemstone_infusion', 'pickobulus', 'steady_hand'],
