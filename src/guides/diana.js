@@ -19,7 +19,7 @@ export { MYTH_MOBS };
 const UPGRADES = [
   { to: 1, stone: 'GRIFFIN_UPGRADE_STONE_UNCOMMON', recipe: '8 Griffin Feather, 64 Enchanted Gold Ingot, 32 Ancient Claw', coins: 100, time: '1 мин' },
   { to: 2, stone: 'GRIFFIN_UPGRADE_STONE_RARE', recipe: '16 Griffin Feather, 4 Enchanted Gold Block, 64 Ancient Claw', coins: 10_000, time: '1 ч' },
-  { to: 3, stone: 'GRIFFIN_UPGRADE_STONE_EPIC', recipe: '64 Griffin Feather, 4 Mythos Fragment, 4 Enchanted Ancient Claw, 12 Enchanted Gold Block', coins: 250_000, time: '1 день' },
+  { to: 3, stone: 'GRIFFIN_UPGRADE_STONE_EPIC', recipe: '64 Griffin Feather, 4 Mythos Fragment, 4 Enchanted Ancient Claw, 16 Enchanted Gold Block', coins: 250_000, time: '1 день' },
   { to: 4, stone: 'GRIFFIN_UPGRADE_STONE_LEGENDARY', recipe: '16 Mythos Fragment, Braided Griffin Feather, 32 Enchanted Ancient Claw, 96 Enchanted Gold Block', coins: 500_000, time: '3 дня' },
   { to: 5, stone: 'GRIFFIN_UPGRADE_STONE_MYTHIC', recipe: '48 Mythos Fragment, 2 Braided Griffin Feather, 128 Enchanted Ancient Claw, 192 Enchanted Gold Block', coins: 1_000_000, time: '1 ч' },
 ];

@@ -233,4 +233,4 @@ export const KUUDRA_SETS = [
   { base: 'FERVOR', bonus: 'Fervor', role: 'танк', for: ['tank'], style: 'tank' },
   { base: 'HOLLOW', bonus: 'Spirit', role: 'поддержка', for: [], style: 'healer' },
 ];
-export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'ENRAGER', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];
+export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];

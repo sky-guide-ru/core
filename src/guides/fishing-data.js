@@ -43,7 +43,7 @@ export const ARMOR = [
   { set: 'SPONGE', name: 'Sponge Armor', lvl: 17, kind: 'water', note: 'крафт из 8 Enchanted Wet Sponge на нагрудник (коллекция Sponge IX)' },
   { set: 'DIVER', name: "Diver's Armor", lvl: 20, kind: 'water', ids: ['DIVER_HELMET', 'DIVER_CHESTPLATE', 'DIVER_LEGGINGS', 'DIVER_BOOTS'], note: 'крафт: часть Snorkeling Armor + Gill Membrane + Enchanted Sea Lumies' },
   { set: 'ABYSSAL', name: 'Abyssal Armor', lvl: 22, kind: 'water', note: 'крафт: часть Diver\'s Armor + Gill Membrane + Enchanted Sea Lumies + Emperor\'s Skull' },
-  { set: 'SHARK_SCALE', name: 'Shark Scale Armor', lvl: 24, kind: 'water', note: 'из чешуи Great White Shark (Fishing Festival)' },
+  { set: 'SHARK_SCALE', name: 'Shark Scale Armor', lvl: 24, kind: 'water', note: 'апгрейд Sponge Armor: Enchanted Shark Fin (Fishing Festival)' },
   { set: 'LAVA_MIX', name: 'Slug Boots + Moogma Leggings + Flaming Chestplate + Taurus Helmet', lvl: 27, kind: 'lava',
     ids: ['SLUG_BOOTS', 'MOOGMA_LEGGINGS', 'FLAMING_CHESTPLATE', 'TAURUS_HELMET'], note: 'по частям с Magma Slug (27), Moogma (28), Lava Flame (33), Taurus (35)' },
   { set: 'THUNDER', name: 'Thunder Armor', lvl: 36, kind: 'lava', note: 'крафт из Thunder Fragment (с Thunder)' },
@@ -64,18 +64,18 @@ export const EQUIPMENT = [
  * lvl: требование Fishing, null — вики его не описывает.
  */
 export const CREATURES = [
-  // Обычная вода
+  // Обычная вода. С 18.11.2026 (вики) Sea Walker, Sea Archer, Sea Leech, Guardian Defender, Deep Sea Protector и Water Hydra ловятся только в Hub, с Fishing 1.
   { name: 'Squid', zone: 'water', lvl: 1, where: 'любая вода', keys: ['pond_squid_1'], cap: 1000 },
-  { name: 'Sea Walker', zone: 'water', lvl: 1, where: 'любая вода', keys: ['sea_walker_4'], cap: 1000 },
+  { name: 'Sea Walker', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['sea_walker_4'], cap: 1000 },
   { name: 'Sea Witch', zone: 'water', lvl: 7, where: 'любая вода', keys: ['sea_witch_15'], cap: 1000 },
-  { name: 'Sea Archer', zone: 'water', lvl: 9, where: 'любая вода', keys: ['sea_archer_15'], cap: 1000 },
+  { name: 'Sea Archer', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['sea_archer_15'], cap: 1000 },
   { name: 'Rider of the Deep', zone: 'water', lvl: 11, where: 'любая вода', keys: ['zombie_deep_20', 'chicken_deep_20'], cap: 1000 },
   { name: 'Catfish', zone: 'water', lvl: 13, where: 'любая вода', keys: ['catfish_23'], cap: 750 },
   { name: 'Carrot King', zone: 'water', lvl: 14, where: 'любая вода с Carrot Bait', keys: ['carrot_king_25'], cap: 250 },
-  { name: 'Sea Leech', zone: 'water', lvl: 16, where: 'любая вода', keys: ['sea_leech_30'], cap: 750 },
-  { name: 'Guardian Defender', zone: 'water', lvl: 17, where: 'любая вода', keys: ['guardian_defender_45'], cap: 500 },
-  { name: 'Deep Sea Protector', zone: 'water', lvl: 18, where: 'любая вода', keys: ['deep_sea_protector_60'], cap: 500 },
-  { name: 'Water Hydra', zone: 'water', lvl: 19, where: 'любая вода', keys: ['water_hydra_100'], cap: 250 },
+  { name: 'Sea Leech', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['sea_leech_30'], cap: 750 },
+  { name: 'Guardian Defender', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['guardian_defender_45'], cap: 500 },
+  { name: 'Deep Sea Protector', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['deep_sea_protector_60'], cap: 500 },
+  { name: 'Water Hydra', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['water_hydra_100'], cap: 250 },
   { name: 'Agarimoo', zone: 'water', lvl: 15, where: 'вода рядом с Chumcap Bucket', keys: ['agarimoo_35'], cap: 750 },
   { name: 'Oasis Rabbit', zone: 'water', lvl: 10, where: 'Oasis в Mushroom Desert', keys: ['oasis_rabbit_10'], cap: 300 },
   { name: 'Oasis Sheep', zone: 'water', lvl: 10, where: 'Oasis в Mushroom Desert', keys: ['oasis_sheep_10'], cap: 300 },

@@ -13,8 +13,6 @@
  "Forge: Claw Fossil + 300 тыс., 3 дня, нужен HotM 4": "Forge: Claw Fossil + 300k, 3 days, needs HotM 4",
  "гемы в Magma Fields": "gemstones in the Magma Fields",
  "Pristine в Magma Fields и Mining Fortune, убийства мобов снижают жару": "Pristine in the Magma Fields and Mining Fortune; killing mobs lowers Heat",
- "дроп с босса Bal в Khazad-dûm (Crystal Hollows); Epic → Legendary у Kat за 100 Yoggie": "drop from the Bal boss in Khazad-dûm (Crystal Hollows); Epic → Legendary at Kat for 100 Yoggie",
- "Epic или Legendary примерно с 1 из 28 убийств Bal": "Epic or Legendary from roughly 1 in 28 Bal kills",
  "руды": "ores",
  "Ore Fortune и скорость по рудам, Mining Spread в Mines of Divan": "Ore Fortune and speed on ores, Mining Spread in the Mines of Divan",
  "Forge: Flawless Amber + Ugly Fossil, 7 дней (после сдачи Ugly Fossil Dr. Stone), HotM 7": "Forge: Flawless Amber + Ugly Fossil, 7 days (after giving the Ugly Fossil to Dr. Stone), HotM 7",
@@ -26,8 +24,6 @@
  "лишний Glacite Powder с каждого Frozen Corpse, статы в Mineshaft": "extra Glacite Powder from every Frozen Corpse, stats in the Mineshaft",
  "Forge: Flawless Onyx + Tusk Fossil, 7 дней (после сдачи Tusk Fossil Dr. Stone)": "Forge: Flawless Onyx + Tusk Fossil, 7 days (after giving the Tusk Fossil to Dr. Stone)",
  "Gemstone Fortune на бурах и больше Gemstone Powder": "Gemstone Fortune on drills and more Gemstone Powder",
- "только дроп со Scatha в туннелях Crystal Hollows; Epic → Legendary у Kat за 256 Enchanted Hard Stone": "only drops from Scatha in Crystal Hollows tunnels; Epic → Legendary at Kat for 256 Enchanted Hard Stone",
- "Scatha — 1 из ~3000 блоков туннеля; питомец любой редкости падает с 1 из 250 Scatha, Legendary — с 1 из 2500": "Scatha spawns about once per 3,000 tunnel blocks; a pet of any rarity drops from 1 in 250 Scatha, Legendary from 1 in 2,500",
  "Fortune по культурам": "crop Fortune",
  "немного Farming Fortune и Fortune по Sunflower, Moonflower и Wild Rose": "a little Farming Fortune and Sunflower, Moonflower and Wild Rose Fortune",
  "Bea в Hub, редкость у Kat": "Bea in the Hub, rarity at Kat",
@@ -192,5 +188,9 @@
  "половина Defense переходит в Strength": "half of your Defense is added as Strength",
  "Droplet Wisp + Wisp Upgrade Stone (Rare), нужен Blaze Slayer 3; у Kat не улучшается": "Droplet Wisp + Wisp Upgrade Stone (Rare), needs Blaze Slayer 3; Kat cannot upgrade it",
  "Frost Wisp + Wisp Upgrade Stone (Epic), нужен Blaze Slayer 5; у Kat не улучшается": "Frost Wisp + Wisp Upgrade Stone (Epic), needs Blaze Slayer 5; Kat cannot upgrade it",
- "Glacial Wisp + Wisp Upgrade Stone (Legendary), нужен Blaze Slayer 7; у Kat не улучшается": "Glacial Wisp + Wisp Upgrade Stone (Legendary), needs Blaze Slayer 7; Kat cannot upgrade it"
+ "Glacial Wisp + Wisp Upgrade Stone (Legendary), нужен Blaze Slayer 7; у Kat не улучшается": "Glacial Wisp + Wisp Upgrade Stone (Legendary), needs Blaze Slayer 7; Kat cannot upgrade it",
+ "Common-питомец с босса Bal в Khazad-dûm (Crystal Hollows), дальше у Kat; Epic → Legendary за 256 Yoggie и 500 000 монет, 7 дней": "a Common pet from the Bal boss in Khazad-dûm (Crystal Hollows), then Kat: Epic → Legendary costs 256 Yoggie and 500,000 coins, 7 days",
+ "Common Bal Pet — 0,015% за удар по Bal, редкость поднимает Kat": "a Common Bal Pet: 0.015% per hit on Bal, Kat raises the rarity",
+ "Common-питомец со Scatha в туннелях Crystal Hollows, дальше у Kat; Epic → Legendary за 32 Gemstone Mixture и 500 000 монет, 7 дней": "a Common pet from Scatha in the Crystal Hollows tunnels, then Kat: Epic → Legendary costs 32 Gemstone Mixture and 500,000 coins, 7 days",
+ "Scatha — 1 из ~3000 блоков туннеля; Common Scatha Pet падает с шансом 0,75% за Scatha, редкость поднимает Kat": "Scatha spawns about once per 3,000 tunnel blocks; a Common Scatha Pet drops at 0.75% per Scatha, Kat raises the rarity"
 }
