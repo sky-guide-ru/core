@@ -7,7 +7,7 @@ import { BUILDS } from '../src/guides/trees/builds.js';
 // Дерево HotM профиля Zucchini по снимку API 2026-11-23
 const ZUCCHINI_NODES = { core_of_the_mountain: 10, blockhead: 20, eager_adventurer: 55, efficient_miner: 100, fortunate_mineman: 21, gem_lover: 20, great_explorer: 20, keep_it_cool: 50, lonesome_miner: 37, mining_fortune: 50, mining_speed: 48, mole: 200, old_school: 20, powder_buff: 50, professional: 140, quick_forge: 20, seasoned_mineman: 1, sheer_force: 1, sky_mall: 1, speedy_mineman: 50, subterranean_fisher: 40, surveyor: 11, vanguard_seeker: 1, dead_mans_chest: 1, mining_master: 3 };
 const zucchini = () => ({
-  mining: { hotm: { level: 10 }, nodes: ZUCCHINI_NODES, potm: 10, tokensSpent: 24, ability: 'sheer_force', powder: { mithrilAvail: 8_749_860, gemstoneAvail: 27_946_599, glaciteAvail: 680_743 } },
+  mining: { hotm: { level: 10 }, nodes: ZUCCHINI_NODES, potm: 10, tokensSpent: 25, ability: 'sheer_force', powder: { mithrilAvail: 8_749_860, gemstoneAvail: 27_946_599, glaciteAvail: 680_743 } },
   hotfXp: 28_080, hotfNodes: {}, gather: { tokensForest: 0, whispers: { forest: { total: 250_122, available: null } } },
 });
 
@@ -39,9 +39,11 @@ test('деревья: сборки ссылаются только на суще
 });
 
 test('HotM: токены за уровни и Core of the Mountain', () => {
-  assert.equal(hotmTokens(10, 10), 24);
+  assert.equal(hotmTokens(10, 10), 25);
   assert.equal(hotmTokens(1, 0), 1);
-  assert.equal(hotmTokens(7, 7), 16);
+  assert.equal(hotmTokens(4, 0), 7);
+  assert.equal(hotmTokens(4, 1), 8);
+  assert.equal(hotmTokens(7, 7), 17);
 });
 
 test('HotM: дерево Zucchini — уровни, состояния и план вложения Powder', () => {
@@ -56,7 +58,7 @@ test('HotM: дерево Zucchini — уровни, состояния и пла
 
   const s = hotmTreeSection(zucchini(), {});
   assert.equal(s.kind, 'tree');
-  assert.deepEqual(s.tokens, { total: 24, spent: 24, free: 0 });
+  assert.deepEqual(s.tokens, { total: 25, spent: 25, free: 0 });
   assert.equal(s.recommended, 'gems');
   const plan = Object.fromEntries(s.plan.map(x => [x.id, x]));
   assert.equal(plan.mining_speed.to, 50);
@@ -249,15 +251,15 @@ test('HotM и HotF на любом уровне: «взять» + мостики
   });
 });
 
-test('HotM: лишний токен Hypixel (retroactive_tier2_token) — 25 токенов на HotM 10', () => {
-  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+test('HotM: 25 токенов на HotM 10 и Core 10 (вики: Core даёт +1/+1/+1/+2)', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: {} } }, {});
   assert.deepEqual(s.tokens, { total: 25, spent: 0, free: 25 });
   const g = s.builds.find(b => b.id === 'glacite');
   assert.ok(g.steps.filter(x => x.kind === 'take').flatMap(x => x.add).length <= 25);
 });
 
 test('HotM: токен не тратится на мостик, за которым не хватает токена на сам перк', () => {
-  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: {} } }, {});
   const g = s.builds.find(b => b.id === 'glacite');
   const takes = g.steps.filter(x => x.kind === 'take');
   const last = takes.at(-1).add.at(-1);

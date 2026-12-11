@@ -32,7 +32,7 @@ test('питомцы: дорогой дроп не советуем, если н
   assert.equal(petNextStep(ctx(have, { liquid: 2e9, prices }), 'mining').item, 'SCATHA;4');
   const sec = petLadderSection(ctx([], { prices }), 'mining');
   const scatha = sec.rows.find(r => r[1].item === 'SCATHA;4');
-  assert.match(scatha[4], /1 из 2500/);
+  assert.match(scatha[4], /0,75%/);
   assert.match(scatha[4], /369 млн/);
 });
 
