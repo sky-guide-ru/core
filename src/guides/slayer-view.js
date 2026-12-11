@@ -2,7 +2,7 @@
 // (catalog-kit.js), механика тиров — из combat/data.js. Без справочника — только то, что можно собрать без него.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural, nice } from './combat/util.js';
-import { spawnedMobs, tierDrops, dropsView, levelUnlocks, dropUses, stagesView, hereByLevel, branchesOf, nameOf, card, noMarket, dropUsesBy, stageOf, STAGES, STAGE_RU, chainsView, ownDrops } from './catalog-kit.js';
+import { spawnedMobs, tierDrops, dropsView, levelUnlocks, dropUses, stagesView, hereByLevel, branchesOf, nameOf, card, noMarket, dropUsesBy, stageOf, STAGES, STAGE_RU, chainsView } from './catalog-kit.js';
 
 // как называется слеер в требованиях рецептов («Requires: Zombie Slayer 5»)
 export const REQ_LABEL = { zombie: 'Zombie', spider: 'Spider', wolf: 'Wolf', enderman: 'Enderman', blaze: 'Blaze', vampire: 'Vampire' };
@@ -84,23 +84,30 @@ export function bossDrops(ctx, key, rng, lvl = 0) {
 }
 
 /** Путь по этапам: вещи этого слеера (за уровни, из дропа и из его материалов) от Начала до Endgame */
+/** Дропы, которые есть только у босса: без гемов и без вещей, что крафтят из обычных ресурсов (Enchanted Blaze Powder, Blaze Rod), — иначе в путь слеера попадают чужие вещи вроде Fire Talisman */
+export function ownDrops(cat, ids) {
+  const dropped = new Set(ids);
+  const srcOf = id => (card(cat, id)?.sources || []).map(k => cat.sources?.[k]).filter(Boolean);
+  return ids.filter(id => card(cat, id)?.kind !== 'gemstone' && !srcOf(id).some(x => x.kind === 'craft' && !(x.inputs || []).every(n => dropped.has(n.id))));
+}
+
 export function slayerStages(ctx, { key, lvl, unlocks, dropIds }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const ids = new Set(Object.values(unlocks).flatMap(u => [...u.recipes, ...u.wear]));
   const own = ownDrops(cat, dropIds);
   for (const id of own) ids.add(id);
-  for (const u of dropUses(cat, own, { rift: key === 'vampire' })) ids.add(u.id);
+  for (const u of dropUses(cat, own)) ids.add(u.id);
   const here = lvl > 0 ? hereByLevel(lvl, HERE_STEPS) : null;
   return stagesView(ctx, [...ids], { here, hereLabel: here ? tx`${REQ_LABEL[key]} Slayer ${lvl}` : '' });
 }
 
 /** Куда идёт дроп в другие ветки: снаряжение Dungeons, Combat и т. д. из материалов босса */
-export function crossView(ctx, { dropIds, key }) {
+export function crossView(ctx, { dropIds }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const byBranch = new Map();
-  for (const u of dropUses(cat, ownDrops(cat, dropIds), { rift: key === 'vampire' })) {
+  for (const u of dropUses(cat, ownDrops(cat, dropIds))) {
     for (const b of branchesOf(cat, u.id)) if (b !== 'slayer' && b !== 'combat') (byBranch.get(b) || byBranch.set(b, []).get(b)).push(u);
   }
   if (!byBranch.size) return null;
@@ -201,7 +208,7 @@ export function gearTipsView(ctx, key, lines) {
 }
 
 /** Куда идёт дроп: карточка на материал босса — что из него делают, сколько нужно, для какой ветки и этапа */
-export function dropUsesView(ctx, { rows, key }) {
+export function dropUsesView(ctx, { rows }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const byId = new Map(rows.map(r => [r.id, r]));
@@ -209,7 +216,7 @@ export function dropUsesView(ctx, { rows, key }) {
   const srcOf = id => (card(cat, id)?.sources || []).map(k => cat.sources?.[k]).filter(Boolean);
   // не материал босса: гемы и то, что крафтят из обычных ресурсов (Enchanted Blaze Powder) — их добывают и без слеера
   const own = id => card(cat, id)?.kind !== 'gemstone' && !srcOf(id).some(x => x.kind === 'craft' && !(x.inputs || []).every(n => dropped.has(n.id)));
-  const items = dropUsesBy(cat, rows.filter(r => own(r.id)).map(r => r.id), { rift: key === 'vampire' }).map(({ id, uses: all }) => {
+  const items = dropUsesBy(cat, rows.filter(r => own(r.id)).map(r => r.id)).map(({ id, uses: all }) => {
     const seen = new Set();
     const uses = all.filter(u => { const n = nameOf(cat, u.id); if (seen.has(n)) return false; seen.add(n); return true; });
     const d = byId.get(id);

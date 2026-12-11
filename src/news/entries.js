@@ -22,14 +22,6 @@ export const NEWS = [
     ],
   },
   {
-    id: '2026-12-11-guidepaths', date: '2026-12-11', kind: 'fix', title: 'Путь по этапам: без чужих вещей',
-    items: [
-      'В [Foraging](guides/foraging) и Fishing из пути убраны сети, лассо и чужая броня.',
-      'В [Crimson Isle](guides/crimson) и [Dungeons](guides/dungeons) нет вещей из обычных ресурсов вроде Leather armor.',
-      'В гайдах слееров нет вещей Rift и дублей Starred, метка текущего этапа стоит там, где есть вещи.',
-    ],
-  },
-  {
     id: '2026-12-10-blazegear', date: '2026-12-10', kind: 'fix', title: 'Блок Equipment видит надетое',
     items: [
       'В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.',

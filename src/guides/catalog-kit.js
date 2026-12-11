@@ -124,7 +124,7 @@ export function levelUnlocks(cat, { node, label, fallback = {} }) {
 }
 
 /** Куда идёт дроп: снаряжение из этих материалов (на 2 шага вверх по рецептам), сгруппировано по веткам игры */
-export function dropUses(cat, ids, { depth = 2, rift = false } = {}) {
+export function dropUses(cat, ids, { depth = 2 } = {}) {
   const ix = catIndex(cat);
   if (!ix) return [];
   const found = new Map();
@@ -133,7 +133,7 @@ export function dropUses(cat, ids, { depth = 2, rift = false } = {}) {
     const next = [];
     for (const id of wave) for (const out of ix.usedIn.get(id) || []) {
       const c = card(cat, out);
-      if (!c || found.has(out) || (!rift && isRift(c))) continue;
+      if (!c || found.has(out)) continue;
       found.set(out, { id: out, via: id, gear: GEAR.has(c.kind) });
       next.push(out);
     }
@@ -143,28 +143,6 @@ export function dropUses(cat, ids, { depth = 2, rift = false } = {}) {
 }
 
 const META = new Set(['accessories', 'pets', 'minions']);
-/**
- * Вещь относится к «Пути по этапам» ветки, только если ветка у неё главная: у справочника ветки собираются из всех
- * источников (требование уровня, дроп, коллекция), и у вещи чужого дела (Fishing Net, Diver's Armor) легко оказываются
- * сразу Foraging, Fishing и Hunting. Побочные ветки пропускаем, кроме вещей той роли, что ветка и «делает» (Huntaxe — и охота, и лес).
- */
-const ACTIVITY = new Set(['mining', 'farming', 'fishing', 'foraging', 'hunting', 'combat', 'dungeons', 'slayer', 'rift']);
-const BRANCH_ROLE = { mining: 'miner', farming: 'farmer', fishing: 'fisher', foraging: 'forager' };
-const HUNT_TOOLS = new Set(['LASSO', 'FISHING_NET', 'TRAP', 'DEPLOYABLE']);
-export function inBranch(c, branch) {
-  const cb = c?.labels?.branch || [];
-  if (!cb.includes(branch)) return false;
-  const cat = String(c.category || '').toUpperCase();
-  const huntish = cb.includes('hunting') && (HUNT_TOOLS.has(cat) || c.kind === 'trap' || c.kind === 'salt');
-  if (branch === 'hunting') return true;
-  if (huntish) return false; // сети, лассо и ловушки — Hunting, а не Fishing или Foraging
-  const others = cb.filter(b => b !== branch && ACTIVITY.has(b));
-  if (!others.length) return true;
-  return (c.labels?.role || []).includes(BRANCH_ROLE[branch]);
-}
-
-/** Вещь Rift: делается только там (Leggings of the Coven крафтят из Leggings of the Pack, но это Rift) — вне Rift-гайдов в путь не берём */
-export const isRift = c => (c?.labels?.branch || []).includes('rift') || c?.flags?.origin === 'RIFT';
 export const branchesOf = (cat, id) => (card(cat, id)?.labels?.branch || []).filter(b => !META.has(b));
 
 /** Юнит пути (как в вики): броня — комплект, питомец — без редкости, остальное — сама вещь */
@@ -189,8 +167,7 @@ export function stagesView(ctx, ids, { here = null, hereLabel = '', kinds = ['we
     const c = card(cat, id);
     const st = c?.labels?.stage?.from;
     if (!c || S(st) < 0 || !kinds.includes(c.kind)) continue;
-    // Starred-версия — та же вещь, а не второй комплект
-    const k = unitKey(/^STARRED_/.test(id) && card(cat, id.slice(8)) || c);
+    const k = unitKey(c);
     const u = units.get(k) || { ids: [], rep: c, kind: c.kind };
     u.ids.push(id);
     if (S(st) < S(u.rep.labels.stage.from)) u.rep = c;
@@ -202,13 +179,7 @@ export function stagesView(ctx, ids, { here = null, hereLabel = '', kinds = ['we
     const items = list.map(u => ({ id: u.rep.id, name: u.rep.kind === 'armor' && u.ids.length > 1 ? setName(cat, u.rep) : nameOf(cat, u.rep.id), rarity: rarityOf(u.rep.rarity), kind: u.kind, own: u.ids.some(id => ctx.has?.(id)) || undefined, more: u.ids.length > 1 ? u.ids.length : undefined }));
     return { key: s, count: items.length, own: items.filter(i => i.own).length, items: items.slice(0, perStage), rest: Math.max(0, items.length - perStage) };
   });
-  // «Ты здесь» не на пустом этапе (у Blaze и Riftstalker вещи начинаются со середины): ближайший этап с вещами, сначала вперёд
-  let at = here;
-  if (at && !stages.find(s => s.key === at)?.count) {
-    const i = S(at), pick = [...stages.slice(i + 1), ...stages.slice(0, i).reverse()].find(s => s.count);
-    at = pick ? pick.key : at;
-  }
-  return { type: 'stages', stages, here: at, hereLabel, total: units.size };
+  return { type: 'stages', stages, here, hereLabel, total: units.size };
 }
 
 const setName = (cat, c) => {
@@ -230,7 +201,7 @@ export function hereByLevel(level, steps) {
  * Куда идёт каждый материал: рецепты, где он нужен напрямую (со счётом), и снаряжение через один промежуточный материал.
  * → [{ id, uses: [{ id, count, through }] }] — только материалы, из которых что-то делают
  */
-export function dropUsesBy(cat, ids, { rift = false } = {}) {
+export function dropUsesBy(cat, ids) {
   if (!catIndex(cat)) return [];
   const recipes = new Map(); // материал → [{ out, count }]
   for (const s of Object.values(cat.sources || {})) {
@@ -242,23 +213,16 @@ export function dropUsesBy(cat, ids, { rift = false } = {}) {
     const uses = new Map();
     for (const r of recipes.get(id) || []) {
       const c = card(cat, r.out);
-      if (!c || r.out === id || (!rift && isRift(c))) continue;
+      if (!c || r.out === id) continue;
       if (GEAR.has(c.kind)) { if (!uses.has(r.out)) uses.set(r.out, { id: r.out, count: r.count, through: null }); continue; }
       for (const r2 of recipes.get(r.out) || []) {
         const c2 = card(cat, r2.out);
-        if (c2 && GEAR.has(c2.kind) && r2.out !== id && !uses.has(r2.out) && (rift || !isRift(c2))) uses.set(r2.out, { id: r2.out, count: r.count * r2.count, through: r.out });
+        if (c2 && GEAR.has(c2.kind) && r2.out !== id && !uses.has(r2.out)) uses.set(r2.out, { id: r2.out, count: r.count * r2.count, through: r.out });
       }
     }
     if (uses.size) out.push({ id, uses: [...uses.values()] });
   }
   return out;
-}
-
-/** Дропы, которые есть только у босса или места: без гемов и без вещей, что крафтят из обычных ресурсов (Enchanted Blaze Powder, Blaze Rod), — иначе в путь попадают чужие вещи вроде Fire Talisman */
-export function ownDrops(cat, ids) {
-  const dropped = new Set(ids);
-  const srcOf = id => (card(cat, id)?.sources || []).map(k => cat.sources?.[k]).filter(Boolean);
-  return ids.filter(id => card(cat, id)?.kind !== 'gemstone' && !srcOf(id).some(x => x.kind === 'craft' && !(x.inputs || []).every(n => dropped.has(n.id))));
 }
 
 const ARMOR_SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];

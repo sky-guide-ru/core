@@ -262,7 +262,7 @@ export function build(key, m, ctx) {
   // редкий дроп первым: «куда идёт» показывает вещь через самый ценный материал (Shard of the Shredded, а не Viscera)
   const dropIds = bd ? [...bd.rows].sort((a, b) => (a.chance ?? 1) - (b.chance ?? 1)).map(r => r.id) : (SLAYER_RNG[key] || []);
   const stages = v1 && slayerStages(ctx, { key, lvl, unlocks: lv.unlocks, dropIds });
-  const cross = v1 && crossView(ctx, { dropIds, key });
+  const cross = v1 && crossView(ctx, { dropIds });
   const topTier = bd ? bd.mobs[bd.mobs.length - 1].tier : 0;
   // Деньги считаются под тир, который игрок уже проходит; верхний тир — для сравнения. Гостю — верхний
   const myTier = top > 0 ? Math.min(top, topTier) : topTier;
@@ -279,7 +279,7 @@ export function build(key, m, ctx) {
     rows: tierDropRows(ctx, bd.mobs, myTier), tier: myTier, questCost: costs[myTier - 1] || 0, burgers: RL?.burgers || 0, mine: top > 0, motes: m.guest ? null : (m.rift?.motes || 0),
     compare: myTier < topTier ? { rows: tierDropRows(ctx, bd.mobs, topTier), tier: topTier, questCost: costs[topTier - 1] || 0 } : null,
   }) : null;
-  const usesV = v1 && bd && dropUsesView(ctx, { key, rows: [...bd.rows].sort((x, y) => (x.chance ?? 1) - (y.chance ?? 1)) });
+  const usesV = v1 && bd && dropUsesView(ctx, { rows: [...bd.rows].sort((x, y) => (x.chance ?? 1) - (y.chance ?? 1)) });
   const views = {
     stats: statsView({ info, lvl, maxLvl, xp: sl.xp || 0, xpNext: sl.xpForNext || 0, prevXp: xpTable[lvl - 1] || 0, top, kills: kills(sl), bosses, farm, cost: questCost, vamp }),
     tiers: tiersView({ info, key, costs, bossXp, kills: kills(sl), top, tierLevel: TIER_LEVEL[key], lvl, vamp, hpOf }),

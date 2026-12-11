@@ -5,7 +5,7 @@
 // контестов, сколько даёт каждый источник) — вики, сверено 05.12.2026.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
-import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex, dropsView, inBranch } from './catalog-kit.js';
+import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex, dropsView } from './catalog-kit.js';
 import { hasItem, howText, bestPet } from './gathering-util.js';
 import { unlockItems, notable, nm } from './farming-view.js';
 import { cloakProgress, catalog as shardCatalog, attrLevel } from './hunting.js';
@@ -489,7 +489,7 @@ export function levelsView(ctx, st) {
 export function forStages(ctx, st) {
   const cat = ctx.catalog;
   if (!cat?.items) return null;
-  const ids = Object.values(cat.items).filter(c => inBranch(c, 'foraging') && c.rarity !== 'UNOBTAINABLE' && c.kind !== 'shard').map(c => c.id);
+  const ids = Object.values(cat.items).filter(c => (c.labels?.branch || []).includes('foraging') && c.rarity !== 'UNOBTAINABLE' && c.kind !== 'shard').map(c => c.id);
   // этап по уровню Foraging: требования вещей справочника (12–15 ранний, 20–25 средний, 30 поздний)
   const here = st.guest ? null : hereByLevel(st.level, [11, 19, 29, 49]);
   return stagesView(ctx, ids, { here, hereLabel: tx`ты здесь · Foraging ${st.level}`, kinds: ['tool', 'armor', 'equipment', 'pet', 'accessory'] });
