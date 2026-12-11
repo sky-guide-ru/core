@@ -5,7 +5,7 @@
 // (Faction Quests), здоровье и появление мини-боссов, шанс Vanquisher, правила Matriarch.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
-import { card, nameOf, catIndex, noMarket, stagesView, dropUsesBy, stageOf, STAGES } from './catalog-kit.js';
+import { card, nameOf, catIndex, noMarket, stagesView, dropUsesBy, stageOf, STAGES, ownDrops } from './catalog-kit.js';
 import { KUUDRA_TIERS } from './combat/data.js';
 import { DOJO_TESTS, BELTS, FACTION_TITLES, QUEST_TYPES } from './crimson-data.js';
 
@@ -259,7 +259,7 @@ export function crimsonStages(ctx, { here, hereLabel }) {
   const cat = ctx.catalog;
   const mobs = crimsonMobs(cat);
   if (!mobs.length) return null;
-  const loot = new Set(mobs.flatMap(m => m.drops.map(d => d.id)));
+  const loot = new Set(ownDrops(cat, mobs.flatMap(m => m.drops.map(d => d.id)).filter(id => !VANILLA.test(id))));
   const ids = new Set([...loot, ...BELTS.map(b => b.id)]);
   for (const u of dropUsesBy(cat, [...loot])) for (const x of u.uses) ids.add(x.id);
   return stagesView(ctx, [...ids], { here, hereLabel });

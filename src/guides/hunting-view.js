@@ -5,7 +5,7 @@
 // (опыт, уровни извлечения, сколько осколков на уровень) — вики, сверено 05.12.2026.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
-import { card, nameOf, noMarket, stagesView, hereByLevel } from './catalog-kit.js';
+import { card, nameOf, noMarket, stagesView, hereByLevel, inBranch } from './catalog-kit.js';
 import { hasItem, howText } from './gathering-util.js';
 import { LEVEL_SHARDS, SYPHON_LEVEL, HUNT_XP, CATEGORY_RU, PRIORITY_FOCUS_RU, SOURCES, RENAMED } from './hunting-data.js';
 import { shardWays, plain } from './foraging-view.js';
@@ -241,7 +241,7 @@ export function shardMoneyView(ctx, list, { limit = 12 } = {}) {
 export function huntStages(ctx, { hl = 0, guest = false }) {
   const cat = ctx.catalog;
   if (!cat?.items) return null;
-  const ids = Object.values(cat.items).filter(c => (c.labels?.branch || []).includes('hunting') && c.kind !== 'shard' && c.rarity !== 'UNOBTAINABLE').map(c => c.id);
+  const ids = Object.values(cat.items).filter(c => inBranch(c, 'hunting') && c.kind !== 'shard' && c.rarity !== 'UNOBTAINABLE').map(c => c.id);
   // этап по уровню Hunting: пороги извлечения осколков (5, 10, 15, 20)
   const here = guest ? null : hereByLevel(hl, [4, 9, 14, 19]);
   return stagesView(ctx, ids, { here, hereLabel: tx`ты здесь · Hunting ${hl}`, kinds: ['tool', 'trap', 'deployable', 'equipment', 'salt'] });

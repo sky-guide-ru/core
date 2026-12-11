@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.34
+
+- Общие блоки гайдов, «Путь по этапам»: вещь попадает в путь ветки, только если ветка у неё главная (`inBranch` в `guides/catalog-kit.js`). У справочника ветки собираются из требований, дропа и коллекций, поэтому у сети Fishing Net было сразу `fishing+foraging+hunting`, и она стояла в Foraging и Fishing. Сети, лассо, ловушки — Hunting; броня Fishing (Diver's, Abyssal, Snorkeling) — не Foraging; Huntaxe остаются и в Foraging, и в Hunting.
+- Crimson Isle и Dungeons: путь по этапам берёт только дропы места (`ownDrops` перенесён в `catalog-kit.js`) без обычных ресурсов; было 92 вещи, среди них Leather armor, Cow Hat, Smelting Talisman. В Dungeons убраны вещи Rift (Anti-Bite Scarf, Warm Wizard Face).
+- Слееры: вещи Rift (Leggings of the Coven крафтят из Leggings of the Pack) не попадают в пути и «Куда идёт дроп» чужих слееров (`isRift`, опция `rift` у `dropUses` и `dropUsesBy`; только Riftstalker берёт Rift).
+- Starred-версия брони — та же вещь, а не второй комплект (Reaper ×3, Wolfhound ×2 и т. п. склеены).
+- «Ты здесь» в пути не стоит на пустом этапе: у Blaze и Riftstalker вещи начинаются со середины, метка уходит на ближайший этап с вещами.
+
 ## 0.5.33
 
 - «Что надеть» в гайдах слееров: если подобранный набор брони не надет, к нему дописано «надень, сейчас на тебе <надетое>» (`guides/slayers.js`: `wornName`). Раньше таблица называла лучший набор из Wardrobe и не говорила, что сейчас надето другое, поэтому казалось, что гайд не видит надетое.

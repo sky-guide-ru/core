@@ -3,7 +3,7 @@
 // Без справочника каждая функция возвращает null, и гайд показывает прежние таблицы.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
-import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES } from './catalog-kit.js';
+import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES, ownDrops } from './catalog-kit.js';
 import { rankOf, SECRET_REQ, SPEED_MIN, SPEED_MIN_M, SCORE_ROWS, BLESSINGS } from './dungeons-rooms.js';
 
 const n = v => Number(v || 0);
@@ -191,10 +191,12 @@ export function dungeonStages(ctx, { here, hereLabel }) {
   const cat = ctx.catalog;
   const ix = floorIndex(cat);
   if (!ix) return null;
-  const loot = new Set([...ix.values()].flatMap(f => f.loot.map(l => l.id)).filter(id => !isBook(cat, id)));
+  const loot = new Set(ownDrops(cat, [...ix.values()].flatMap(f => f.loot.map(l => l.id)).filter(id => !isBook(cat, id))));
   const ids = new Set(loot);
   for (const u of dropUsesBy(cat, [...loot])) for (const x of u.uses) ids.add(x.id);
-  return stagesView(ctx, [...ids].filter(id => !/^STARRED_/.test(id)), { here, hereLabel });
+  // чужие ветки (Anti-Bite Scarf и Warm Wizard Face — Rift) из материалов сундуков не берём
+  const own = id => { const b = [].concat(card(cat, id)?.labels?.branch || []); return !b.length || ((b.includes('dungeons') || b.includes('combat')) && !b.includes('rift')); };
+  return stagesView(ctx, [...ids].filter(id => !/^STARRED_/.test(id) && own(id)), { here, hereLabel });
 }
 
 /** Куда идёт лут: карточка на материал из сундуков — что из него крафтят, сколько нужно и на каком этапе */

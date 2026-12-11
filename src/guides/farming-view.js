@@ -4,7 +4,7 @@
 // механика (сколько даёт каждый источник) сверена с вики 04.12.2026. Блоки Garden — garden-view.js.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
-import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex } from './catalog-kit.js';
+import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex, inBranch } from './catalog-kit.js';
 import { ladderPos, howText, constants } from './gathering-util.js';
 import { cropFortunes, CROP_UPG_MAX } from '../market/crop-fortune.js';
 import { cropProfits } from '../market/crops.js';
@@ -309,7 +309,7 @@ export function farmLevelsView(ctx, st) {
 export function farmStages(ctx, st) {
   const cat = ctx.catalog;
   if (!cat?.items) return null;
-  const ids = Object.values(cat.items).filter(c => (c.labels?.branch || []).includes('farming') && c.rarity !== 'UNOBTAINABLE').map(c => c.id);
+  const ids = Object.values(cat.items).filter(c => inBranch(c, 'farming') && c.rarity !== 'UNOBTAINABLE').map(c => c.id);
   // этап по уровню Farming: требования комплектов справочника (Farming 10 → ранний, 20 → средний, 30–40 → поздний, 50 → Endgame)
   const here = st.guest ? null : hereByLevel(st.level, [9, 19, 29, 49]);
   return stagesView(ctx, ids, { here, hereLabel: tx`ты здесь · Farming ${st.level}`, kinds: ['tool', 'armor', 'equipment', 'pet', 'accessory'] });
