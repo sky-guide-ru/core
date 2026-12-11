@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.34
+
+- Mining/HotM по сверке с вики и руководством Mining Cult (отчёт 11.12.2026). Токены: Core of the Mountain даёт +1 с 1 уровня (`hotmTokens`), флаг `retroactive_tier2_token` больше не считается (`parse/profile.js`). Формулы дерева по вики: Quick Forge ^3,2, Mole ^2,17883, Subterranean Fisher ^3,07, Core 7 = 500k и смена Powder (Mithril до 3 уровня, Gemstone 4–7, Glacite 8–10). Буры: `advisor/data/ladders.json` по HotM из вики, Divan's Drill HotM 7.
+- Сборки HotM (`guides/trees/builds.js`) разобраны по картинкам деревьев руководства: gems (Magma Field), glacite (Mineshaft), gcomm (Glacite-задания), mithril, ores (руды и блоки), scatha, nucleus, commissions (старт). Принудительная основа убрана: Quick Forge, Powder Buff, Daily Powder, Front Loaded, Great Explorer, Mole в сборках по занятиям только по желанию.
+- Scatha после патча 0.28 (8.12.2026): питомец только Common, 0,75% (`market/methods/mining.js`, `guides/pets.js`), таблица дропа Scatha (4 Worm Membrane, по 32 Flawed гема, Bran 10%), затраты Kat до Legendary (60 Gemstone Mixture, 900 тыс.).
+- Тексты: Pickobulus радиус 3, потолок Maniac Miner 500 Mining Fortune, Better Together 20 минут, Mammoth HotM 7, Divan Fragment только из Crystal Nucleus, «Peak of the Mountain» → Core of the Mountain, Fossil Muncher в гайде Fossil Excavator, формулировка метода Mithril.
+- Не вошло (отдельные задачи): блочные методы «Заработка» (нужна модель темпа по Block Strength), сундуки Gemstone Powder и Fairy Grotto (картинки не разобраны), Pet Luck по сайту, атрибуты и Tick Threshold.
+
 ## 0.5.33
 
 - «Что надеть» в гайдах слееров: если подобранный набор брони не надет, к нему дописано «надень, сейчас на тебе <надетое>» (`guides/slayers.js`: `wornName`). Раньше таблица называла лучший набор из Wardrobe и не говорила, что сейчас надето другое, поэтому казалось, что гайд не видит надетое.

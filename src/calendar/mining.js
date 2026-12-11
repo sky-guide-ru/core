@@ -18,7 +18,7 @@ export const MINING_EVENTS = [
     gives: 'Весь Mithril, Gemstone и Glacite Powder ×2, в том числе от заданий, Fetchur, Puzzler и Daily Powder.',
     todo: 'Сдавай накопленные задания, копай гемы и открывай сундуки в Crystal Hollows.',
     tip: 'Весь Powder ×2: копай гемы и сдавай задания сейчас.' },
-  { id: 'BETTER_TOGETHER', name: 'Better Together', where: 'Dwarven Mines, Crystal Hollows', min: 18,
+  { id: 'BETTER_TOGETHER', name: 'Better Together', where: 'Dwarven Mines, Crystal Hollows', min: 20,
     gives: '+250 Mining Speed и +20 Mining Fortune за каждого игрока в той же зоне, до 5 игроков.',
     todo: 'Копай в людной зоне или с пати.',
     tip: 'Копай рядом с другими игроками: до +1 250 Mining Speed.' },

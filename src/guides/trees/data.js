@@ -82,7 +82,7 @@ export const TREES = {
     "stat": "(if (lt potm 2) \"60\" \"50\")"
    },
    "short": "Способность кирки",
-   "ru": "Способность кирки Pickobulus: бросаешь кирку, взрыв ломает всю руду в радиусе 2 блоков. Перезарядка {stat} с.",
+   "ru": "Способность кирки Pickobulus: бросаешь кирку, взрыв ломает всю руду в радиусе 3 блоков. Перезарядка {stat} с.",
    "ability": true
   },
   "luck_of_the_cave": {
@@ -360,7 +360,7 @@ export const TREES = {
     "statDuration": "(if (lt potm 2) \"25\" \"30\")"
    },
    "short": "Способность кирки",
-   "ru": "Способность кирки Maniac Miner: +1 Breaking Power и +{stat} Mining Fortune за каждый сломанный блок (до 1000) на {statDuration} с. Каждый блок стоит 20 маны. Перезарядка 120 с.",
+   "ru": "Способность кирки Maniac Miner: +1 Breaking Power и +{stat} Mining Fortune за каждый сломанный блок (потолок 500 Mining Fortune) на {statDuration} с. Каждый блок стоит 20 маны. Перезарядка 120 с.",
    "ability": true
   },
   "powder_buff": {

@@ -698,5 +698,10 @@
  "В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.": "In the [Inferno Demonlord](guides/slayer-blaze) guide and others, the Equipment slot shows what is worn and suggests wearing the best piece from the backpack.",
  "В «Недоступных вещах» гайдов слееров только боевые вещи; сет для Trophy Fishing там больше не показывается.": "\"Unavailable items\" in slayer guides lists only combat items; the Trophy Fishing set no longer shows up there.",
  "В «Что надеть» видно, что надето сейчас, если подобранный набор лежит в Wardrobe.": "\"What to wear\" shows what you are wearing now when the suggested set is in the Wardrobe.",
- "Для Blaze Slayer советуется Crimson Armor: Dominus пробивает Hellion Shield; уточнены тиры босса и апгрейд Wisp.": "Crimson Armor is recommended for Blaze Slayer: its Dominus hits through Hellion Shield; boss tiers and Wisp upgrades clarified."
+ "Для Blaze Slayer советуется Crimson Armor: Dominus пробивает Hellion Shield; уточнены тиры босса и апгрейд Wisp.": "Crimson Armor is recommended for Blaze Slayer: its Dominus hits through Hellion Shield; boss tiers and Wisp upgrades clarified.",
+ "Mining: сборки HotM и Scatha": "Mining: HotM builds and Scatha",
+ "В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.": "In the [Mining guide](guides/mining) the HotM tree is split by activity: Mineshafts, Glacite commissions, Mithril, ores and blocks, Scatha, Nucleus.",
+ "Scatha после патча 0.28: питомец падает только Common с шансом 0,75%, доход пересчитан.": "Scatha after patch 0.28: the pet drops only as Common at 0.75%, income recalculated.",
+ "Токены HotM: Core of the Mountain даёт +1 уже с 1 уровня, всего 25.": "HotM tokens: Core of the Mountain gives +1 from level 1, 25 in total.",
+ "Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.": "Fossil Muncher: one fossil a day for 25,000 Glacite Powder and 100 Fossil Essence."
 }

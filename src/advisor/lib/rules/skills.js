@@ -161,7 +161,7 @@ export function miningRules(ctx, add) {
     add({
       id: 'hotm', cat: 'Mining', priority: isEarly(ctx.m) ? 34 : 44, effort: 'часы',
       title: tx`Heart of the Mountain ${mi.hotm.level} → ${mi.hotm.level + 1}`,
-      why: 'HotM открывает перки скорости и Mining Fortune и Peak of the Mountain — основа дохода с гемов и Glacite.',
+      why: 'HotM открывает перки скорости и Mining Fortune и Core of the Mountain — основа дохода с гемов и Glacite.',
       how: hotmHow(ctx.m),
       link: 'mining',
     });

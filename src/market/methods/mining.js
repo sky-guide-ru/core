@@ -314,7 +314,7 @@ const rateText = (r, unit) => tx`${fmtN(r[0])}–${fmtN(r[1])} ${unit} в час
 export const MINING_METHODS = [
   {
     id: 'mining-mithril', title: 'Mithril и Titanium', tag: 'Mining', mode: 'active',
-    desc: 'Первый денежный майнинг: копаешь Mithril в Dwarven Mines, попутно падает Titanium. Мало денег, зато заодно идут коммишны, Powder Mithril и опыт HotM.',
+    desc: 'Копаешь Mithril в Dwarven Mines, попутно падает Titanium. Денег немного: метод окупается в основном с баффом Sky Mall ×5 Titanium, зато заодно идут коммишны, Powder Mithril и опыт HotM.',
     req: m => [minesReq(m), need('HotM', hotm(m), 1)],
     compute: (ctx) => {
       const loot = [{ id: 'MITHRIL_ORE', n: 1 }, { id: 'TITANIUM_ORE', n: RATES.titanium[1] / RATES.mithril[1] }];
@@ -581,7 +581,7 @@ export const MINING_DETAILS = {
       'Worm Membrane и гемы продавай на Bazaar, питомца Scatha — на аукционе.',
     ],
     risks: [
-      'Питомец Scatha падает только Common (0,75% с одной Scatha): он стоит дёшево, основной доход — Worm Membrane и Flawed гемы.',
+      'Питомец Scatha падает только Common (0,75% с одной Scatha): основной доход — Worm Membrane и Flawed гемы.',
       'Scatha больно бьёт: без брони майнера легко умереть и потерять время.',
     ],
   },

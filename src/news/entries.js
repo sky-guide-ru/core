@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-11-mining', date: '2026-12-11', kind: 'better', title: 'Mining: сборки HotM и Scatha',
+    items: [
+      'В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.',
+      'Scatha после патча 0.28: питомец падает только Common с шансом 0,75%, доход пересчитан.',
+      'Токены HotM: Core of the Mountain даёт +1 уже с 1 уровня, всего 25.',
+      'Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.',
+    ],
+  },
+  {
     id: '2026-12-10-blazegear', date: '2026-12-10', kind: 'fix', title: 'Блок Equipment видит надетое',
     items: [
       'В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.',
