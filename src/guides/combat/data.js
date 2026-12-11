@@ -78,7 +78,7 @@ export const SLAYER_INFO = {
       { hp: '210 млн', mech: 'Лучи Broken Heart Radiation (8 с неуязвимости), щит 100 ударов' },
     ],
     gear: [
-      'Броня: Final Destination (4 уровень) — сильнее с каждым убитым эндерменом',
+      'Броня: Final Destination (3 уровень) — сильнее с каждым убитым эндерменом',
       'Оружие: Voidedge → Vorpal → Atomsplit Katana; на T4 многие бьют Hyperion или Terminator',
       'Щит ломается количеством ударов, а не уроном: Terminator и Atomsplit сбивают его быстрее всего',
       'Питомец: Ender Dragon или Golden Dragon',

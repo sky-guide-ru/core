@@ -171,7 +171,7 @@ export const EQUIP = {
         S('BLOSSOM_NECKLACE', '+7 Farming Fortune, +15 Health', { garden: 8, skill: 'farming', lvl: 20 }),
       ],
       cloak: [
-        S('LOTUS_CLOAK', '+5 Farming Fortune, +10 Health', { garden: 5, skill: 'farming', lvl: 20 }),
+        S('LOTUS_CLOAK', '+5 Farming Fortune, +10 Health', { garden: 5, skill: 'farming', lvl: 10 }),
         S('BLOSSOM_CLOAK', '+7 Farming Fortune, +15 Health', { garden: 9, skill: 'farming', lvl: 20 }),
         S('ZORROS_CAPE', '+10 Farming Fortune, вдвое больше на Jacob\'s Contest', null, { event: true, how: 'Chocolate Factory, нужен Zorro в коллекции Hoppity' }),
       ],
@@ -235,7 +235,7 @@ export const EQUIP = {
         S('BACKWATER_NECKLACE', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
         S('FROZEN_AMULET', '+3 Fishing Speed, +1% Sea Creature Chance, +0,5% Treasure Chance', null, { event: true, how: 'Lukas the Aquarist за Fishy Treats в Year of the Seal' }),
         S('THUNDERBOLT_NECKLACE', '+1,5% Sea Creature Chance, +40 Health, +30 Defense, ×1,1 урона по Magmatic-мобам', { skill: 'fishing', lvl: 36 }),
-        S('MAGMA_LORD_GAUNTLET', '+2,5% Sea Creature Chance, +45 Health, +2 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы', { skill: 'fishing', lvl: 45 }),
+        S('MAGMA_LORD_GAUNTLET', '+2,5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы', { skill: 'fishing', lvl: 45 }),
       ],
       cloak: [
         S('ANGLER_CLOAK', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
@@ -455,7 +455,7 @@ function upgradesFor(ctx, def, inst, market) {
   if (rf && String(inst.reforge || '').toLowerCase() !== rf.name.toLowerCase()) {
     const p = market ? ctx.price(rf.stone) : 0;
     out.push({ kind: 'reforge', label: tx`Reforge ${rf.name}`, item: rf.stone, price: p || null,
-      text: tx`${inst.reforge ? tx`Вместо ${cap(inst.reforge)}: ` : ''}${rf.why}. Камень ${ctx.name(rf.stone)}, ставится у Reforge Anvil.` });
+      text: tx`${inst.reforge ? tx`Вместо ${cap(inst.reforge)}: ` : ''}${rf.why}. Камень ${ctx.name(rf.stone)}, ставится у Anvil или The Hex.` });
   }
   const ri = RARITY.indexOf(String(inst.rarity || '').toUpperCase());
   // Recombobulator — после верного reforge: иначе редкость поднимает статы не того reforge

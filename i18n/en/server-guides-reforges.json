@@ -18,12 +18,12 @@
  "Сколько стоит reforge из камня": "What a stone reforge costs",
  "Цена камня по рынку прямо сейчас плюс монеты за применение. Камень тратится при применении.": "The stone's current market price plus the coins to apply it. The stone is consumed.",
  "Поставь reforge: {0}": "Add a reforge: {0}",
- "На этих вещах reforge нет совсем. Даже случайная у Blacksmith даёт статы за несколько тысяч монет.": "These items have no reforge at all. Even a random one from the Blacksmith gives stats for a few thousand coins.",
  "{0}: смени reforge на {1}": "{0}: switch the reforge to {1}",
  "Сейчас стоит {0}. Под роль вещи другая reforge даёт больше.": "It has {0} now. Another reforge gives more for the item's role.",
  "Все reforges по виду вещи: статы, камни и цена применения": "All reforges by item type: stats, stones and apply cost",
  "Reforge стоит на {0} из {1} твоих вещей{2}": "{0} of {1} of your items have a reforge{2}",
  ", улучшить можно {0}": ", {0} can be improved",
  "Вещи с reforge": "Items with a reforge",
- "Reforges и Reforge Stones": "Reforges and Reforge Stones"
+ "Reforges и Reforge Stones": "Reforges and Reforge Stones",
+ "На этих вещах reforge нет совсем. Даже случайная у Blacksmith даёт статы за 500 монет (первая на профиле — за 10 Coal).": "These items have no reforge at all. Even a random one from the Blacksmith gives stats for 500 coins (the first one on a profile costs 10 Coal)."
 }

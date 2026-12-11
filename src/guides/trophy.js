@@ -275,7 +275,7 @@ export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugPet = false, vanil
   const stone = price(PITCHIN.stone);
   if (inst && pitchSpeed) add({ key: 'reforge', id: PITCHIN.stone, name: "Reforge Pitchin'", have: inst.reforge === PITCHIN.reforge, haveText: 'стоит', sim: { speed: pitchSpeed },
     gives: tx`+${pitchSpeed} Fishing Speed`, price: stone ? stone + PITCHIN.apply : null, req: tx`Mining ${PITCHIN.mining}`, locked: skill('mining') >= PITCHIN.mining ? null : tx`с Mining ${PITCHIN.mining}`,
-    text: "Камень Pitchin' Koi (Bazaar или Lava Leech) и 100 000 монет за установку у Reforge Anvil." });
+    text: "Камень Pitchin' Koi (Bazaar или Lava Leech) и 100 000 монет за установку у Anvil или The Hex." });
 
   const perStar = TFC_SOURCES.rodStar[rod.id] || 0, stars = rod.tfc.stars || 0;
   if (perStar && info.stars) add({ key: 'stars', id: rod.id, name: tx`Звёзды удочки ${stars}/${info.stars}`, have: stars >= info.stars, haveText: 'все', sim: { tfc: (info.stars - stars) * perStar },

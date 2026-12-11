@@ -70,7 +70,7 @@ export function dragonBestiary(m, constants) {
   const kills = Object.entries(m.bestiaryKills || {}).filter(([k]) => /_dragon_100$/.test(k) && !/^(master_|reindrake)/.test(k)).reduce((s, [, v]) => s + (Number(v) || 0), 0);
   const br = (constants?.bestiary?.brackets?.['6'] || DRAGON_BRACKET).filter(x => x <= 250);
   const tier = br.filter(x => kills >= x).length;
-  const mf = tier >= 25 ? 75 : tier >= 20 ? 60 : tier >= 15 ? 45 : 0;
+  const mf = 3 * tier; // вики Bestiary: Magic Find = 3 × Tier (с 0.27.3)
   return { kills, tier, max: br.length, mf, next: br[tier] ?? null };
 }
 

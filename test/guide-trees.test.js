@@ -188,9 +188,9 @@ test('HotF: цены Whispers по вики, токены и сборки, ко�
   assert.equal(calc(TREES.hotf.sweep.cost, { level: 0 }), 0, 'первый уровень — за токен');
   const t8 = buildTree('hotf', {}, { level: 8 });
   assert.ok(t8.perks.every(p => !p.unknownCost), 'у всех перков HotF есть цена');
-  // токены: 1 + 2×7 за уровни, Center of the Forest 1–4 по одному и 2 за пятый
+  // токены: 1 + 2×7 за уровни, Center of the Forest по одному на уровнях 1 и 5
   assert.equal(hotfTokens(4, 0), 7);
-  assert.equal(hotfTokens(8, 5), 21);
+  assert.equal(hotfTokens(8, 5), 17);
   for (const b of BUILDS.hotf) {
     assert.ok(connected(t8, b.perks), `сборка ${b.id} связана от Sweep`);
     assert.ok(b.perks.filter(id => id !== 'center_of_the_forest').length <= hotfTokens(8, 5), `сборка ${b.id} влезает в токены`);

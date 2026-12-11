@@ -67,11 +67,11 @@ export function hotmTokens(hotm, core) {
   return base + fromCore;
 }
 
-// Token of the Forest: 1-й уровень HotF даёт 1, остальные по 2; Center of the Forest — по 1 за уровни 1–4 и 2 за 5-й (вики)
+// Token of the Forest (вики): 1-й уровень HotF даёт 1, остальные по 2 (всего 15); Center of the Forest — по 1 токену на уровнях 1 и 5 (всего 17)
 export function hotfTokens(level, center = 0) {
   const lv = Math.max(0, Math.min(8, level || 0));
   const c = Math.max(0, Math.min(5, center || 0));
-  return (lv ? 1 + 2 * (lv - 1) : 0) + c + (c >= 5 ? 1 : 0);
+  return (lv ? 1 + 2 * (lv - 1) : 0) + (c >= 1 ? 1 : 0) + (c >= 5 ? 1 : 0);
 }
 // Перки, которые берутся без токена: Center of the Forest открывается бесплатно
 const NO_TOKEN = new Set(['center_of_the_forest']);

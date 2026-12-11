@@ -65,7 +65,7 @@ export const BUILDS = {
   hotf: [
     // Перк открывается, только если соседняя клетка (слева, справа, сверху, снизу) уже взята (вики Hypixel SkyBlock,
     // Heart of the Forest). Поэтому в каждой сборке есть bridges — перки-«мостики» за 1 токен, через которые идёт путь
-    // к нужным; сборка целиком связана от Sweep (проверяет тест). Токенов на HotF 8 с Center of the Forest 5 — 21.
+    // к нужным; сборка целиком связана от Sweep (проверяет тест). Токенов на HotF 8 с Center of the Forest 5 — 17 (вики Token of the Forest).
     {
       id: 'logs', title: 'Рубка деревьев',
       desc: 'Рубишь деревья ради брёвен и Whispers.',
@@ -77,10 +77,10 @@ export const BUILDS = {
       // Two-for-one — билеты Safari с Miria's Contest (вики), к рубке отношения не имеет.
       perks: ['sweep', 'foraging_fortune', 'hunters_luck', 'luck_of_the_forest', '250_gifts', 'center_of_the_forest', 'early_bird',
         'daily_wishes', 'precision_cutting', 'iron_lungs', 'foraging_madness', 'tree_whisperer', 'forest_fisher', 'homing_axe',
-        'starlyn_supreme', 'speed_boost', 'efficient_forager', 'half_full', 'forest_strength', 'ricochet', 'timber'],
-      bridges: ['hunters_luck', 'iron_lungs', 'forest_fisher', 'starlyn_supreme', 'speed_boost', 'half_full', 'ricochet'],
+        'starlyn_supreme', 'speed_boost', 'efficient_forager'],
+      bridges: ['hunters_luck', 'iron_lungs', 'forest_fisher', 'starlyn_supreme', 'speed_boost'],
       order: ['sweep', 'foraging_fortune', 'luck_of_the_forest', '250_gifts', 'early_bird', 'foraging_madness', 'precision_cutting',
-        'center_of_the_forest', 'daily_wishes', 'homing_axe', 'efficient_forager', 'forest_strength', 'tree_whisperer', 'timber'],
+        'center_of_the_forest', 'daily_wishes', 'homing_axe', 'efficient_forager', 'tree_whisperer'],
       optional: ['collector', 'axe_toss', 'lottery', 'forest_speed', 'essence_fortune'],
     },
     {
@@ -90,11 +90,11 @@ export const BUILDS = {
       cons: ['Рубка медленнее'],
       perks: ['sweep', 'foraging_fortune', 'hunters_luck', 'luck_of_the_forest', 'damage_boost', 'deep_waters', '250_gifts', 'iron_lungs',
         'center_of_the_forest', 'daily_wishes', 'early_bird', 'galateas_might', 'free_trial', 'starlyn_supreme', 'strength_boost',
-        'speed_boost', 'forest_fisher', 'half_empty', 'forest_speed', 'monster_hunter'],
-      bridges: ['foraging_fortune', 'luck_of_the_forest', '250_gifts', 'daily_wishes', 'early_bird', 'starlyn_supreme', 'forest_fisher', 'half_empty'],
+        'speed_boost', 'forest_fisher'],
+      bridges: ['foraging_fortune', 'luck_of_the_forest', '250_gifts', 'daily_wishes', 'early_bird', 'starlyn_supreme', 'forest_fisher'],
       order: ['sweep', 'hunters_luck', 'galateas_might', 'center_of_the_forest', 'deep_waters', 'iron_lungs', 'damage_boost', 'strength_boost',
-        'speed_boost', 'free_trial', 'monster_hunter', 'forest_speed'],
-      optional: ['collector', 'axe_toss'],
+        'speed_boost', 'free_trial'],
+      optional: ['collector', 'axe_toss', 'monster_hunter', 'forest_speed'],
     },
     {
       id: 'starlyn', title: 'Контесты Starlyn',

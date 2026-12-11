@@ -118,7 +118,7 @@ function reforgeStats(it, cls, ctx, rarity, metric, base) {
     const st = r.reforgeStats?.[rarity]; if (!st) continue;
     const g = gainPct(metric, base, st);
     const sp = ctx.priceOf(stone) || 0, apply = r.reforgeCosts?.[rarity] || 0;
-    if (g && (!best || g.score > best.g.score)) best = { stone, name: r.reforgeName, stats: st, g, cost: sp ? sp + apply : null, how: ru`${strip(ctx.getItem(stone)?.name || stone)} + ${apply.toLocaleString('ru-RU')} монет у Reforge Anvil` };
+    if (g && (!best || g.score > best.g.score)) best = { stone, name: r.reforgeName, stats: st, g, cost: sp ? sp + apply : null, how: ru`${strip(ctx.getItem(stone)?.name || stone)} + ${apply.toLocaleString('ru-RU')} монет у Anvil или The Hex` };
   }
   // реформы кузнеца (случайный ролл): в среднем несколько попыток
   for (const r of Object.values(ctx.constants?.reforges || {})) {

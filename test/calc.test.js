@@ -126,14 +126,14 @@ test('Combat: 4% до 50 уровня, дальше по 1%', () => {
 test('удар: пример с вики (Damage Calculation)', () => {
   // 100 Damage, 100 Strength, 0 Combat, без чар: (5+100) × 2 = 210; крит +100% = 420
   assert.deepEqual(meleeHit({ weaponDamage: 100, strength: 100, critDamage: 100 }), { normal: 210, crit: 420 });
-  // Sharpness VII + Combat 50: множитель 1 + 2 + 0.65 = 3.65
+  // Sharpness VII + Combat 50: множитель 1 + 2 + 0.50 = 3.5 (Sharpness VII = +50%, вики Sharpness)
   const h = meleeHit({ weaponDamage: 100, strength: 100, critDamage: 100, combatLevel: 50, enchants: enchantBonus({ sharpness: 7 }) });
-  assert.equal(h.normal, Math.floor(210 * 3.65));
+  assert.equal(h.normal, Math.floor(210 * 3.5));
 });
 
 test('чары против типа цели работают только против своих', () => {
-  near(enchantBonus({ sharpness: 7, smite: 7 }, { types: ['undead'] }), 1.65);
-  near(enchantBonus({ sharpness: 7, smite: 7 }, { types: ['ender'] }), 0.65);
+  near(enchantBonus({ sharpness: 7, smite: 7 }, { types: ['undead'] }), 1.0);
+  near(enchantBonus({ sharpness: 7, smite: 7 }, { types: ['ender'] }), 0.5);
   near(enchantBonus({ power: 7 }, {}, 'bow'), 0.65);
 });
 

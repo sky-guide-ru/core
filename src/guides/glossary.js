@@ -431,7 +431,7 @@ export const GLOSSARY = {
   },
   reforge: {
     names: ['Reforge', 'Reforges'], kind: 'mech', title: 'Reforge',
-    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем Reforge Stone на наковальне Reforge Anvil.',
+    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем Reforge Stone у Anvil или The Hex.',
   },
 
   // ---------- Навыки (заголовки таблиц) ----------
