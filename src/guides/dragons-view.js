@@ -57,7 +57,7 @@ export function lootView(ctx, { price, luck, chance4 }) {
     };
   });
   return { type: 'tiles', size: 'sm', items,
-    head: [{ label: tx`Magic Find на драконов`, value: num(luck.mf) }, { label: tx`Pet Luck`, value: num(luck.pl) }, { label: tx`Главных вещей за бой`, value: tx`одна` }] };
+    head: [{ label: tx`Magic Find на драконов`, value: num(luck.mf) }, { label: tx`Главных вещей за бой`, value: tx`одна` }] };
 }
 
 /** Что падает всегда: фрагменты за остаток вклада, жемчуг за место, Dragon Essence, Draconic Shard, краска */
@@ -110,7 +110,6 @@ export function luckView({ luck, mfGear, best, zc, eyesPerHour }) {
       chip: best.mf ? { text: tx`+${best.mf} Magic Find`, tone: 'good' } : { text: tx`+45 с 15 уровня`, tone: 'muted' },
       text: tx`Убито драконов: ${num(best.kills)}.${best.next ? tx` Следующий уровень на ${num(best.next)}.` : ''} На 20 уровне +60, на 25 уровне +75.` },
     { key: 'sum', name: tx`Итого на драконов`, value: num(luck.mf), text: tx`Броня, Aspect of the Dragons, Dragon Claw и Dragon Horn: ${mult(1 + luck.mf / 100)}.` },
-    { key: 'pl', name: 'Pet Luck', value: num(luck.pl), text: tx`Питомец Ender Dragon: ${mult(1 + (luck.mf + luck.pl) / 100)} вместе с Magic Find.` },
     { key: 'eyes', icon: 'SUMMONING_EYE', name: tx`Глаз с Zealot в час`, value: tx`${f1(eyesPerHour[0])}–${f1(eyesPerHour[1])}`, text: tx`При 500–900 Zealot в час и шансе 1 из ${num(zc.oneIn)}.` },
   ] };
 }

@@ -4,7 +4,6 @@ import { fmtCoins, plural, num, sortNext, nice } from './combat/util.js';
 import { DRAGONS, SLOTS, FRAGS_PER, PLACE_WEIGHT, MAJOR, FRAG_WEIGHT, FRAG_MAX, ZEALOT, EYE_SOURCES } from './dragons-data.js';
 import { tx } from '../../i18n/msg.js';
 import { equipSection, equipNextStep } from './equipment.js';
-import { statSheet } from '../calc/stats.js';
 import { petLevel } from '../parse/leveling.js';
 import { checklistTiles } from './gathering-util.js';
 import { linesView } from './dungeon-view.js';
@@ -118,8 +117,7 @@ export function build(m, ctx) {
   // ---------- личная удача: Magic Find (со «Снаряжения») + Bestiary драконов, Pet Luck, шанс Special Zealot ----------
   const best = dragonBestiary(m, ctx.constants);
   const mfGear = Number(ctx.analysis?.gear?.mf?.total) || 0;
-  let pl = 0;
-  try { pl = Math.max(0, Math.round(statSheet(m, { neu: { petnums: ctx.constants?.petnums, bonuses: ctx.constants?.bonuses } })?.total?.pet_luck || 0)); } catch { pl = 0; }
+  const pl = 0; // Pet Luck убран в 0.28 (вики «Pet Luck», «Changelog/2026/December 8»): на шанс питомца теперь влияет только Magic Find
   const luck = { mf: mfGear + best.mf, pl };
   const zc = zealotChance(m);
   const next = [];
@@ -160,7 +158,6 @@ export function build(m, ctx) {
     ['Magic Find (страница «Снаряжение»)', num(mfGear), tx`×${(1 + mfGear / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} к шансам`],
     ['Bestiary «Dragon»', tx`уровень ${best.tier} из ${best.max} (${num(best.kills)} убийств)`, best.mf ? tx`+${best.mf} Magic Find на драконов` : tx`+45 Magic Find с 15 уровня${best.next ? tx`, следующий уровень на ${num(best.next)}` : ''}`],
     [{ text: 'Итого Magic Find на драконов', tone: 'good' }, num(luck.mf), tx`броня, Aspect of the Dragons, Claw, Horn: ×${(1 + luck.mf / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}`],
-    ['Pet Luck', num(pl), tx`Ender Dragon: ×${(1 + (luck.mf + pl) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}`],
     [{ text: 'Special Zealot', item: 'SUMMONING_EYE' }, tx`1 из ${num(zc.oneIn)}`, [zc.ender ? 'Enderman 100 ×1,25' : 'без Enderman 100', zc.zealuck ? tx`Zealuck ${zc.zealuck} +${zc.zealuck * 2}%` : 'без Zealuck'].join(', ')],
     ['Summoning Eye с Zealot', tx`~${eyesPerHour[0].toLocaleString('ru-RU', { maximumFractionDigits: 1 })}–${eyesPerHour[1].toLocaleString('ru-RU', { maximumFractionDigits: 1 })} в час`, 'при 500–900 Zealot в час'],
   ];
@@ -307,9 +304,9 @@ export function build(m, ctx) {
       ] : []),
       { kind: 'table', title: 'Вклад (Dragon Weight)', card: 'weight', note: 'Вклад = 100 за каждый свой Summoning Eye + бонус за место по урону + до 100 за долю урона от лидера. Максимум с глаз — 800.',
         columns: ['Место по урону', 'Бонус'], rows: PLACE_WEIGHT.map(x => [x.place, `+${x.w}`]) },
-      view({ kind: 'table', news: 'loot', title: 'Дроп: порог вклада и шанс', note: 'Вещи проверяются сверху вниз. Выпала одна — остальные главные уже не выпадут, а порог вычитается из вклада. Остаток вклада идёт в фрагменты (22 за штуку, до 32), затем в Enchanted Ender Pearl. Magic Find и Pet Luck повышают шансы.',
+      view({ kind: 'table', news: 'loot', title: 'Дроп: порог вклада и шанс', note: 'Вещи проверяются сверху вниз. Выпала одна — остальные главные уже не выпадут, а порог вычитается из вклада. Остаток вклада идёт в фрагменты (22 за штуку, до 32), затем в Enchanted Ender Pearl. Magic Find повышает шансы.',
         columns: ['Вещь', 'Нужно вклада', 'Шанс', 'Цена'], rows: lootRows },
-        V.loot && { ...V.loot, note: 'Вещи проверяются сверху вниз: выпала одна, и остальные главные в этом бою уже не выпадут. «У тебя при 4 глазах» посчитано с твоим Magic Find и Pet Luck, с шансами вариантов дракона и порядком проверки.' }),
+        V.loot && { ...V.loot, note: 'Вещи проверяются сверху вниз: выпала одна, и остальные главные в этом бою уже не выпадут. «У тебя при 4 глазах» посчитано с твоим Magic Find, с шансами вариантов дракона и порядком проверки.' }),
       ...(V.extraLoot ? [{ kind: 'table', news: 'extra', title: 'Что падает всегда', columns: ['Что', 'Сколько'], rows: tileRows(V.extraLoot), view: { ...V.extraLoot, note: 'Сверх главной вещи. Остаток вклада после неё превращается во фрагменты и жемчуг.' } }] : []),
       { kind: 'table', title: 'Выгода: сколько глаз класть', card: 'profit', news: 'profit', note: noMarket
         ? 'В этом режиме профиля рынка нет: глаза только из Special Zealot, броня и фрагменты — для себя.'
@@ -317,7 +314,7 @@ export function build(m, ctx) {
         columns: ['Расклад', 'Вклад', 'Средний дроп', 'Свои глаза', 'Итог'], rows: scenRows },
       view({ kind: 'table', news: 'eyes', title: 'Откуда Summoning Eye', columns: ['Источник', 'Шанс', 'Условие'], rows: EYE_SOURCES.map(r => [...r]) },
         V.eyes && { ...V.eyes, note: 'Мобы и шансы из справочника. Magic Find на Special Zealot не влияет: глаз с него падает всегда.' }),
-      view({ kind: 'table', news: 'luck', title: 'Твоя удача на драконах', note: 'Шансы дропа множатся на (1 + Magic Find / 100), у питомца Ender Dragon — ещё и с Pet Luck. Калькулятор вклада уже считает с твоими цифрами.',
+      view({ kind: 'table', news: 'luck', title: 'Твоя удача на драконах', note: 'Шансы дропа множатся на (1 + Magic Find / 100). Калькулятор вклада уже считает с твоими цифрами.',
         columns: ['Что', 'У тебя', 'Что даёт'], rows: luckRows }, v1 && luckView({ luck, mfGear, best, zc, eyesPerHour })),
       view({ kind: 'table', news: 'zealot', title: 'Special Zealot: что повышает шанс', note: tx`У тебя примерно 1 из ${num(zc.oneIn)}. Базово 1 из ${ZEALOT.base} (с Zealot Bruiser 1 из ${ZEALOT.bruiser}), Magic Find не влияет. Глаз получает тот, кто вызвал Special Zealot, даже если добил другой.`,
         columns: ['Что', 'Эффект'], rows: ZEALOT.boosts.map(r => [...r]) }, v1 && zealotView({ zc, guest })),
