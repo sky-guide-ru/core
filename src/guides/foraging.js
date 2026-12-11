@@ -115,7 +115,7 @@ export default {
       next.push({ title: tx`Вкладывай Whispers в перки HotF: ${unfinished.length} не на максимуме`, priority: 62, why: tx`${unfinished.slice(0, 5).map(p => tx`${p.name} ${p.level}/${p.max}`).join(', ')}. Forest Whispers — с Fig и Mangrove, Desert Whispers — с Helix.` });
     }
     if (hl.level < hl.max) {
-      next.push({ title: tx`Подними Heart of the Forest: ${hl.level} → ${hl.max}`, priority: 70, why: tx`До следующего уровня ${fmt(hl.toNext)} опыта HotF. Опыт дают задания Hina, рубка деревьев на Galatea и Tree Gifts; каждый уровень — новый ряд перков и токен.` });
+      next.push({ title: tx`Подними Heart of the Forest: ${hl.level} → ${hl.max}`, priority: 70, why: tx`До следующего уровня ${fmt(hl.toNext)} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria); каждый уровень — новый ряд перков и токены.` });
     }
 
     // Топор

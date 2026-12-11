@@ -177,7 +177,6 @@
  "Fortune при добыче": "Mining Fortune",
  "Сколько лишних блоков падает с каждой добычи: 100 Fortune = вдвое больше дропа.": "How many extra blocks drop per break: 100 Fortune = twice the drops.",
  "Mining Speed: чем выше, тем быстрее ломаются руды, гемы и камень.": "Mining Speed: the higher it is, the faster ores, gems and stone break.",
- "Дерево перков Foraging на Galatea (уровни 1–8). Опыт — задания Hina и рубка деревьев, перки качаются Whispers.": "The Foraging perk tree on Galatea (levels 1–8). XP comes from Hina's tasks and chopping trees; perks are leveled with Whispers.",
  "Валюта перков Heart of the Forest: падает из Tree Gifts на Galatea.": "The Heart of the Forest perk currency: drops from Tree Gifts on Galatea.",
  "Подарок за полностью срубленное дерево на Galatea: лут и Whispers.": "A gift for a fully felled tree on Galatea: loot and Whispers.",
  "Сколько брёвен ломается одним ударом топора. Главный стат скорости Foraging.": "How many logs break with one axe hit. The main Foraging speed stat.",
@@ -343,5 +342,6 @@
  "Усиление статов всей команды до конца захода: Life, Power, Stone, Wisdom, Time. Загадки и мобы дают уровень V, секреты — I–II, одинаковые складываются.": "A stat buff for the whole team until the end of the run: Life, Power, Stone, Wisdom, Time. Puzzles and mobs give level V, secrets I–II, same ones stack.",
  "латунь": "brass",
  "латуни": "brass",
- "латунью": "brass"
+ "латунью": "brass",
+ "Дерево перков Foraging на Galatea (уровни 1–8). Опыт — Tree Gifts и Starlyn Contests, перки качаются Whispers.": "The Foraging perk tree on Galatea (levels 1–8). XP comes from Tree Gifts and Starlyn Contests; perks are leveled with Whispers."
 }

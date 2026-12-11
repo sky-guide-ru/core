@@ -3,8 +3,6 @@
  "Tyashoi Alchemist даёт задания только с Combat 10 и 10 часами игры на профиле.": "Tyashoi Alchemist only gives tasks at Combat 10 with 10 hours of playtime on the profile.",
  "Вещи с Fear: не хватает {0} из {1}": "Fear items: {0} of {1} missing",
  "Каждый Fear сокращает ожидание Primal Fear на 3 секунды: сейчас раз в {0} с вместо {1}. Вещи продаёт Tyashoi Alchemist только во время ивента.": "Each Fear cuts the Primal Fear wait by 3 seconds: now once every {0} s instead of {1}. Tyashoi Alchemist sells the items only during the event.",
- "Потрать {0} Dark Candy у Vargul": "Spend {0} Dark Candy at Vargul",
- "За 600 потраченных Dark Candy дают Great Spook Emblem для SkyBlock Level. Сами конфеты падают с Primal Fear и каждого воплощения.": "Spending 600 Dark Candy gives the Great Spook Emblem for SkyBlock Level. The candy drops from Primal Fear and every incarnation.",
  "Питомец сохраняет Fear с брони Great Spook из Wardrobe, даже когда она не надета, и усиливает урон по Primal Fear.": "The pet keeps the Fear of Great Spook armor from the Wardrobe even when it is not worn, and boosts damage to Primal Fear.",
  "The Great Spook проходит раз в год в реальном октябре и длится около двух недель. В это время чаще идут Spooky Festival и появляются особые NPC и мобы.": "The Great Spook runs once a year in real-life October and lasts about two weeks. Spooky Festival comes more often during it, and special NPCs and mobs appear.",
  "Tyashoi Alchemist стоит у Alchemy Shop на Farm в Hub. Он меняет странные предметы на вещи Great Spook: каждая даёт стат Fear.": "Tyashoi Alchemist stands by the Alchemy Shop on the Farm in the Hub. He trades odd items for Great Spook gear: each piece gives the Fear stat.",
@@ -27,7 +25,9 @@
  "Товары и цена из справочника. «За одну конфету» — цена предмета прямо сейчас минус доплата, делённая на Dark Candy.": "Items and price from the catalog. \"Per candy\" is the item's current price minus the coin cost, divided by Dark Candy.",
  "Товары и цена из справочника.": "Items and price from the catalog.",
  "Как собрать максимум Fear": "How to reach max Fear",
- "Ивент на реальный Хэллоуин: Fear, Primal Fear и {0} Dark Candy на эмблему.": "A real-life Halloween event: Fear, Primal Fear and {0} Dark Candy for the emblem.",
  "Fear с вещей {0}: Primal Fear раз в {1} с. Ивент идёт в реальном октябре.": "Fear from items {0}: Primal Fear once every {1} s. The event runs in real-life October.",
- "Fear с вещей": "Fear from items"
+ "Fear с вещей": "Fear from items",
+ "Потрать Dark Candy у Vargul": "Spend Dark Candy at Vargul",
+ "За вехи Vargul (траты Dark Candy) дают Great Spook Emblem для SkyBlock Level; сколько конфет нужно, вики не называет. Сами конфеты падают с Primal Fear и каждого воплощения.": "The Great Spook Emblem for SkyBlock Level comes from Vargul milestones (Dark Candy spent); the wiki does not say how many candies are needed. The candies drop from Primal Fear and every incarnation.",
+ "Ивент на реальный Хэллоуин: Fear, Primal Fear и Dark Candy на эмблему.": "A real-life Halloween event: Fear, Primal Fear and Dark Candy for the emblem."
 }

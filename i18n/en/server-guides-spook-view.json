@@ -40,7 +40,6 @@
  "без Boo Stone, чар, зелья и питомца": "without Boo Stone, enchants, potion and pet",
  "раз в {0}": "once every {0}",
  "шанс {0}% при убийстве моба, −{1} с за каждый Fear": "{0}% chance on a mob kill, −{1} s per Fear",
- "потратить у Vargul the Unearthed": "spend at Vargul the Unearthed",
  "Октябрь": "October",
  "реальный Хэллоуин, около двух недель": "real-life Halloween, about two weeks",
  "Чтобы начать": "To start",
@@ -56,9 +55,11 @@
  "5 HP, каждый удар снимает 1. После смерти появляется одно из шести воплощений.": "5 HP, each hit removes 1. One of six incarnations appears after it dies.",
  "Воплощения": "Incarnations",
  "Эмблема": "Emblem",
- "за {0} потраченных Dark Candy": "for {0} Dark Candy spent",
  "Dark Candy на Bazaar": "Dark Candy on the Bazaar",
  "{0}: {1} за конфету": "{0}: {1} per candy",
  "За одну конфету": "Per candy",
- "Потолок": "Cap"
+ "Потолок": "Cap",
+ "тратить Dark Candy у Vargul the Unearthed": "spend Dark Candy at Vargul the Unearthed",
+ "за вехи потраченных Dark Candy": "for milestones of Dark Candy spent",
+ "вехи Vargul": "Vargul milestones"
 }

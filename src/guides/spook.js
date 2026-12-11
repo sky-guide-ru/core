@@ -33,8 +33,8 @@ function build(m, ctx) {
     next.push({ title: tx`Вещи с Fear: не хватает ${missing.length} из ${fearItems.length}`, priority: 60, item: first.id,
       why: tx`Каждый Fear сокращает ожидание Primal Fear на 3 секунды: сейчас раз в ${Math.round(fearCooldown(pf.fear))} с вместо ${BASE_COOLDOWN}. Вещи продаёт Tyashoi Alchemist только во время ивента.` });
   }
-  next.push({ title: tx`Потрать ${EMBLEM_CANDY} Dark Candy у Vargul`, priority: 45, item: 'DARK_CANDY',
-    why: 'За 600 потраченных Dark Candy дают Great Spook Emblem для SkyBlock Level. Сами конфеты падают с Primal Fear и каждого воплощения.' });
+  next.push({ title: 'Потрать Dark Candy у Vargul', priority: 45, item: 'DARK_CANDY',
+    why: 'За вехи Vargul (траты Dark Candy) дают Great Spook Emblem для SkyBlock Level; сколько конфет нужно, вики не называет. Сами конфеты падают с Primal Fear и каждого воплощения.' });
   next.push({ title: 'Eerie Pet: 2 Ephemeral Gratitude', priority: 35, item: 'EERIE;0',
     why: 'Питомец сохраняет Fear с брони Great Spook из Wardrobe, даже когда она не надета, и усиливает урон по Primal Fear.' });
 
@@ -68,7 +68,7 @@ function build(m, ctx) {
     { kind: 'table', news: 'max-fear', title: 'Как собрать максимум Fear', columns: ['Что', 'Fear'], rows: tileRows(V.max), view: { ...V.max, note: 'По вики, сверено 05.12.2026.' } },
   ];
   return {
-    summary: guest ? tx`Ивент на реальный Хэллоуин: Fear, Primal Fear и ${EMBLEM_CANDY} Dark Candy на эмблему.`
+    summary: guest ? tx`Ивент на реальный Хэллоуин: Fear, Primal Fear и Dark Candy на эмблему.`
       : tx`Fear с вещей ${fmt(pf.fear)}: Primal Fear раз в ${Math.round(fearCooldown(pf.fear))} с. Ивент идёт в реальном октябре.`,
     status: guest ? 'start' : fearItems.length && !missing.length ? 'done' : 'progress',
     ...(guest ? {} : { level: { label: 'Fear с вещей', value: pf.fear, max: V.stats.level.max } }),
