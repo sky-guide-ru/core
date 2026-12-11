@@ -88,9 +88,10 @@ test('HotF: уровень по поуровневой таблице, Whispers 
 });
 
 test('HotM: Core of the Mountain через смену Powder — отдельные шаги со своей ценой', () => {
-  const t = buildTree('hotm', { core_of_the_mountain: 3 }, { level: 10, potm: 3 });
+  const t = buildTree('hotm', { core_of_the_mountain: 2 }, { level: 10, potm: 2 });
   const { plan } = spendPlan(t, ['core_of_the_mountain'], { MITHRIL: 1e6, GEMSTONE: 2e6, GLACITE: 0 });
-  assert.deepEqual(plan.map(x => [x.from, x.to, x.powder, x.cost]), [[3, 4, 'MITHRIL', 200000], [4, 7, 'GEMSTONE', 1300000]]);
+  // вики: уровни 2–3 за Mithril Powder, 4–7 за Gemstone Powder (уровень 7 — 500 000), 8–10 за Glacite Powder
+  assert.deepEqual(plan.map(x => [x.from, x.to, x.powder, x.cost]), [[2, 3, 'MITHRIL', 100000], [3, 7, 'GEMSTONE', 1400000]]);
 });
 
 test('сборки: короткий план шагов и цель по каждому перку', () => {

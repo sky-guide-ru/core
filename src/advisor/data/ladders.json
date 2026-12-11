@@ -409,11 +409,9 @@
    "tiers": [
     {
      "ids": [
-      "MITHRIL_DRILL_1",
-      "MITHRIL_DRILL_2",
-      "GEMSTONE_DRILL_1"
+      "MITHRIL_DRILL_1"
      ],
-     "name": "Mithril Drill / Ruby Drill",
+     "name": "Mithril Drill SX-R226",
      "note": "старт в Dwarven Mines",
      "req": {
       "hotm": 2
@@ -421,12 +419,21 @@
     },
     {
      "ids": [
-      "GEMSTONE_DRILL_2",
-      "TITANIUM_DRILL_1",
-      "TITANIUM_DRILL_2"
+      "MITHRIL_DRILL_2"
      ],
-     "name": "Gemstone / Titanium Drill DR-X555",
-     "note": "середина",
+     "name": "Mithril Drill SX-R326",
+     "note": "Mithril и Titanium",
+     "req": {
+      "hotm": 3
+     }
+    },
+    {
+     "ids": [
+      "GEMSTONE_DRILL_1",
+      "GEMSTONE_DRILL_2"
+     ],
+     "name": "Ruby Drill TX-15 / Gemstone Drill LT-522",
+     "note": "первые гемы",
      "req": {
       "hotm": 4
      }
@@ -434,14 +441,25 @@
     {
      "ids": [
       "GEMSTONE_DRILL_3",
-      "GEMSTONE_DRILL_4",
-      "TITANIUM_DRILL_3",
-      "TITANIUM_DRILL_4"
+      "TITANIUM_DRILL_1",
+      "TITANIUM_DRILL_2",
+      "TITANIUM_DRILL_3"
      ],
-     "name": "Topaz Drill KGR-12 / Jasper Drill X / Titanium DR-X455+",
-     "note": "сильные буры",
+     "name": "Topaz Drill KGR-12 / Titanium DR-X355–X555",
+     "note": "середина",
      "req": {
       "hotm": 5
+     }
+    },
+    {
+     "ids": [
+      "GEMSTONE_DRILL_4",
+      "TITANIUM_DRILL_4"
+     ],
+     "name": "Jasper Drill X / Titanium DR-X655",
+     "note": "сильные буры",
+     "req": {
+      "hotm": 6
      }
     },
     {
@@ -451,7 +469,7 @@
      "name": "Divan's Drill",
      "note": "топ для гемов",
      "req": {
-      "hotm": 6
+      "hotm": 7
      }
     }
    ]
@@ -530,19 +548,28 @@
      "set": "SALMON",
      "name": "Salmon Armor",
      "note": "крафт из Enchanted Raw Salmon",
-     "req": { "skill": "fishing", "level": 13 }
+     "req": {
+      "skill": "fishing",
+      "level": 13
+     }
     },
     {
      "set": "SPONGE",
      "name": "Sponge Armor",
      "note": "крафт из Enchanted Wet Sponge",
-     "req": { "skill": "fishing", "level": 17 }
+     "req": {
+      "skill": "fishing",
+      "level": 17
+     }
     },
     {
      "set": "DIVER",
      "name": "Diver's Armor",
      "note": "крафт: часть Snorkeling Armor, Gill Membrane и Enchanted Sea Lumies",
-     "req": { "skill": "fishing", "level": 20 }
+     "req": {
+      "skill": "fishing",
+      "level": 20
+     }
     },
     {
      "set": "ABYSSAL",
@@ -551,7 +578,10 @@
      ],
      "name": "Abyssal / Shark Scale Armor",
      "note": "Legendary для обычной воды: Abyssal — улучшение Diver’s Armor, Shark Scale — с Great White Shark на Fishing Festival",
-     "req": { "skill": "fishing", "level": 22 }
+     "req": {
+      "skill": "fishing",
+      "level": 22
+     }
     },
     {
      "ids": [
@@ -562,7 +592,10 @@
      ],
      "name": "Slug / Moogma / Flaming / Taurus",
      "note": "лавовая рыбалка в Crimson Isle: части с Magma Slug, Moogma, Lava Flame и Taurus",
-     "req": { "skill": "fishing", "level": 27 }
+     "req": {
+      "skill": "fishing",
+      "level": 27
+     }
     },
     {
      "set": "THUNDER",
@@ -571,7 +604,10 @@
      ],
      "name": "Thunder / Magma Lord Armor",
      "note": "лавовая рыбалка в Crimson Isle",
-     "req": { "skill": "fishing", "level": 36 }
+     "req": {
+      "skill": "fishing",
+      "level": 36
+     }
     }
    ]
   },
