@@ -46,8 +46,8 @@ export const SOULS = [
   { id: 'rocks_enigma', area: 'black_lagoon', name: 'Spinning Runes', pos: '-93:73:36', api: ['ROCKS_GAME_SOUL'], hint: 'Поверни все руны лицом к дереву.' },
   { id: 'tel_kar', area: 'black_lagoon', name: 'Tel Kar', pos: '-115:69:61', api: ['TELKAR'], hint: 'Поговори с Tel Kar и выслушай его рассказ о Rift.' },
   // West Village
-  { id: 'cake_house_1', area: 'west_village', name: 'Cake House #1', pos: '-95:76:-82', api: ['RIFT_CAKE'], hint: 'Две души спрятаны внутри торта в «тортовом» доме.' },
-  { id: 'cake_house_2', area: 'west_village', name: 'Cake House #2', pos: '-94:70:-84', api: ['RIFT_CAKE_2'], hint: 'Вторая душа в том же торте.' },
+  { id: 'cake_house_1', area: 'west_village', name: 'Cake House #1', pos: '-94:70:-84', api: ['RIFT_CAKE'], hint: 'Первый этаж Cake House.' },
+  { id: 'cake_house_2', area: 'west_village', name: 'Cake House #2', pos: '-95:76:-82', api: ['RIFT_CAKE_2'], hint: 'Второй этаж Cake House.' },
   { id: 'dolphin_soul', area: 'west_village', name: 'Dolphin Parkour', pos: '-38:44:130', api: ['DOLPHIN_PARKOUR'], hint: 'Водный паркур «как дельфин» — на самом деле под Wyld Woods.' },
   { id: 'hot_dog', area: 'west_village', name: 'Hot Dog Contest', pos: '-102:72:-103', api: [], hint: 'Помоги Joey McPizza выиграть конкурс по поеданию хот-догов.' },
   { id: 'kat_soul', area: 'west_village', name: 'Fake Neuroscience', pos: '-34:71:-88', api: [], hint: 'Помоги Kat очистить дом; Key to Kat Soul стоит 40 Silverfish.' },

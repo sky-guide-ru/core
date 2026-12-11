@@ -13,10 +13,11 @@ test('taming: числа по вики', () => {
   assert.equal(crestBonus(0, 0), 0.1);       // Common, 0–24 убийства
   assert.equal(crestBonus(4, 10_000), 5);    // Legendary, 10 000+
   assert.equal(crestBonus(2, 600), 1.5);     // Rare, 500–999 → 0,5% × 3
-  assert.equal(expShareRate(60, { item: true, diana: true, attr: true }), 37); // максимум по вики
+  assert.equal(expShareRate(60, { item: true, diana: true, attr: true }), 47); // максимум по вики (12 + 10 + 15 + 10)
   assert.equal(expShareRate(25), 5);
   assert.equal(XP_TO_100[4], 25_353_230);
   assert.equal(cheapestXp(() => 0).name, 'Fann Light');
+  assert.equal(cheapestXp(() => 0, true, 15), undefined); // Light открывается с Taming 20
   assert.equal(cheapestXp(id => (id === 'ULTIMATE_CARROT_CANDY' ? 600_000 : 0)).food.id, 'ULTIMATE_CARROT_CANDY');
   assert.ok(FANN.every(f => f.xp > 0) && EXP_BOOSTS.every(b => b.pct >= 10 && b.how));
 });

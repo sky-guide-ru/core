@@ -29,7 +29,7 @@ const UP3 = 'ENCHANTED_GLOWSTONE';       // +3 уровня
 export const BREWS = [
   { effect: 'strength', name: 'Strength', ings: [['BLAZE_POWDER', 1], ['ENCHANTED_BLAZE_POWDER', 3], ['ENCHANTED_BLAZE_ROD', 5]], max: 8, gives: '+75 Strength', unlock: null },
   { effect: 'critical', name: 'Critical', ings: [['FLINT', 1]], max: 4, gives: '+25% Crit Chance, +40 Crit Damage', unlock: ['Gravel', 7] },
-  { effect: 'speed', name: 'Speed', ings: [['SUGAR_CANE', 1], ['ENCHANTED_SUGAR', 3], ['ENCHANTED_SUGAR_CANE', 5]], max: 8, gives: '+40 Speed', unlock: null },
+  { effect: 'speed', name: 'Speed', ings: [['SUGAR', 1], ['ENCHANTED_SUGAR', 3], ['ENCHANTED_SUGAR_CANE', 5]], max: 8, gives: '+40 Speed', unlock: null },
   { effect: 'agility', name: 'Agility', ings: [['ENCHANTED_CAKE', 1]], max: 4, gives: '+40 Speed, мобы промахиваются на 40% чаще', unlock: ['Raw Chicken', 8] },
   { effect: 'resistance', name: 'Resistance', ings: [['CACTUS', 1], ['ENCHANTED_CACTUS_GREEN', 3], ['ENCHANTED_CACTUS', 5]], max: 8, gives: '+60 Defense', unlock: ['Cactus', 3] },
   { effect: 'regeneration', name: 'Regeneration', ings: [['GHAST_TEAR', 1], ['ENCHANTED_GHAST_TEAR', 5]], max: 8, gives: '+25 Health Regen', unlock: null },
@@ -39,7 +39,7 @@ export const BREWS = [
   { effect: 'adrenaline', name: 'Adrenaline', ings: [['ENCHANTED_COCOA', 3], ['ENCHANTED_COOKIE', 5]], max: 8, gives: '+300 Absorption, +40 Speed', unlock: ['Cocoa Beans', 7] },
   { effect: 'haste', name: 'Haste', ings: [['COAL', 1]], max: 4, gives: '+200 Mining Speed', unlock: ['Coal', 3] },
   { effect: 'spelunker', name: 'Spelunker', ings: [['MITHRIL_ORE', 1]], max: 4, gives: '+20 Mining Fortune (V — только в God Potion)', unlock: ['Mithril', 2] },
-  { effect: 'pet_luck', name: 'Pet Luck', ings: [['ENCHANTED_RABBIT_HIDE', 1]], max: 4, gives: '+20% к шансу питомцев', unlock: ['Raw Rabbit', 8] },
+  { effect: 'pet_luck', name: 'Pet Growth', ings: [['ENCHANTED_RABBIT_HIDE', 1]], max: 4, gives: '+10 Pet Growth (+10% опыта питомцам)', unlock: ['Raw Rabbit', 8] },
 ];
 const brewOf = id => BREWS.find(b => b.effect === id);
 
@@ -58,7 +58,7 @@ export const ACTIVITIES = [
   { key: 'fishing', title: 'Fishing', effects: ['mushed_glowy_tonic', 'water_breathing'],
     tip: 'Mushed Glowy Tonic: +30 Fishing Speed на час, у Moby за 8 Full Chum Bucket и 10 Glowing Mushroom. Не входит в God Potion.' },
   { key: 'pets', title: 'Питомцы', effects: ['pet_luck'],
-    tip: 'Pet Luck IV: +20% к шансу питомцев с мобов и редкости при крафте.' },
+    tip: 'Pet Growth IV: +10 Pet Growth, то есть +10% опыта всем питомцам.' },
 ];
 
 // God Potion: эффекты (вики God Potion → God Potion Effect)
@@ -83,7 +83,7 @@ export const MIXINS = [
   { id: 'PIG_BRAIN_MIXIN', gives: '10% на лишний предмет с Shiny Pigs', where: 'Agnes: 128 Frog Legs, до 3 за Year of the Witch' },
   { id: 'SCATHA_IN_A_BOTTLE', gives: '+20 Tracking по Scatha', where: 'Nothing-in-a-Bottle, применённая на Scatha' },
   { id: 'BLIZZARD_BOTTLE', gives: 'эффекты Weather сильнее на 10%', where: 'крафт' },
-  { id: 'CELESTIAL_MASON_JAR', gives: '+3 Magic Find, +5 Tracking, +3 Wisdom, по +15 Farming, Foraging и Mining Fortune', where: 'крафт' },
+  { id: 'CELESTIAL_MASON_JAR', gives: '+1 Magic Find, +5 Tracking, +3 Wisdom, по +15 Farming, Foraging и Mining Fortune', where: 'крафт' },
 ];
 
 // Варки ради Alchemy XP (вики Tutorial:Alchemy Guide): 15 000 XP за зелье, Glowstone Dust поднимает до VI ради продажи NPC.

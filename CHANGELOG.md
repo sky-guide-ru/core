@@ -5,6 +5,7 @@
 ## 0.5.35
 
 - Сверка с вики (11.12): чары в `calc/damage.js` (Sharpness VII +50%, Smite/Bane/Ender Slayer, Cubism, Impaling; лучник считается по Power), HP и урон Spider/Enderman в `slayer-bosses.js`, шансы Ender Dragon Pet и Magic Find Bestiary «Dragon» (3 × Tier), фьюжны и время Huntrap в Hunting, токены HotF (17) и сборки, Reforge Anvil убран из текстов (Anvil или The Hex), цена Blacksmith, Forge с HotM 2, Epic Griffin Upgrade Stone 16 Enchanted Gold Block, Magma Boss ключи Kuudra 12%/8%, Enrager убран из лута, зоны Sea Creatures в Hub, Scatha и Bal Pet после 0.28.
+- Сверка вторая (11.12): Brass вместо Copper в лоре и Garden, вехи Spook без выдуманных цифр, опыт HotF (Tree Gifts и Starlyn Contests), «веха №» в Bestiary; граф: `catalog/data/stat-facts.json` (Destruction/Annihilation Cloak), шансы Kuudra Key; Taming (`FANN` с уровнями Taming, Exp Share до 47%, ×1,5 только у Fishing, цены и шансы Zog и Diana, Pet Growth Potion, Saddle, Lucky Clover, Four-Eyed Fish), Alchemy (Pet Growth IV, Celestial Mason Jar +1 Magic Find, Speed на Sugar), Rift (награды глаз +10…+70, Healing Melon, девять зон, Cake House, XP мобов замка), Minions (слот Elizabeth бесплатный, по времени).
 
 ## 0.5.33
 

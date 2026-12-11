@@ -42,7 +42,7 @@ export default {
     if (!guest && a.community < a.communityMax) {
       next.push({
         title: tx`Слот миньона у Elizabeth: ${a.community} из ${a.communityMax}`, priority: 44,
-        why: 'Community Shop, раздел Account & Profile Upgrades: слот покупается за монеты, общий на кооп и не зависит от крафтов.',
+        why: 'Community Shop, раздел Account & Profile Upgrades: слот бесплатный, открывается временем (1, 4, 8, 16 и 24 дня на уровень), общий на кооп и не зависит от крафтов.',
       });
     }
     if (!guest) {

@@ -99,9 +99,9 @@ test('Rift: деньги Vampire Slayer в Motes — мобы, босс, дро�
   const ctx = { catalog: CAT, m: member(), price: () => 0 };
   const rows = [{ id: 'COVEN_SEAL', chance: 1, top: 3, extra: ['Drop Count: x16-32'] }, { id: 'BUBBA_BLISTER', chance: 0.075, top: 3, count: 1 }];
   const v = motesView(ctx, { rows, tier: 3, questCost: 5000, burgers: 2, mine: true, motes: 12000 });
-  // мобы: 15 × (200 + 132) = 4 980; босс 1 000; печати 24 × 11 = 264; Bubba 0,075 × 11 000 = 825
-  assert.equal(sp(v.head[0].value), '~7 069 Motes');
-  assert.equal(sp(v.head[2].value), '2 069 Motes');
+  // мобы: 17 × (200 + 132) ≈ 5 644 (Combat XP моба ~37); босс 1 000; печати 24 × 11 = 264; Bubba 0,075 × 11 000 = 825
+  assert.equal(sp(v.head[0].value), '~7 733 Motes');
+  assert.equal(sp(v.head[2].value), '2 733 Motes');
   assert.match(v.head.find(h => h.label === 'Твои Motes').value, /на 2 квеста T3/);
   const s = riftSellable(member(), CAT);
   assert.equal(s.total, 40 * 11 + 10 * 132 + 6);        // печати, дыни и Healing Melon с бонусом +10%

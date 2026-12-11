@@ -19,6 +19,7 @@ export const NEWS = [
       'Расчёт урона: Sharpness, Smite и Ender Slayer по актуальным значениям, HP и урон боссов Spider и Enderman обновлены.',
       'Ender Dragon Pet: шансы 0,02% и 0,1% за глаз; Bestiary «Dragon» даёт +3 Magic Find за уровень.',
       'Scatha и Bal Pet после 0.28 падают Common, редкость поднимает Kat; число токенов HotF — 17.',
+      'Taming, Alchemy, Rift: цены Zog, уровни Fann, Exp Share до 47%, Pet Growth вместо Pet Luck, награды глаз Porhtal.',
     ],
   },
   {
