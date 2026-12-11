@@ -71,7 +71,7 @@ export function build(m, ctx) {
   }
   if (g < 0) {
     next.push({ priority: ritualOn ? 92 : 50, title: 'Купи Griffin (лучше Legendary)',
-      why: tx`Без Griffin из нор лезут только 2 вида мобов. Minos Inquisitor (Chimera) появляется с Legendary Griffin.${p('GRIFFIN;4') ? tx` Legendary на аукционе ~${fmtCoins(p('GRIFFIN;4'))}.` : ''}` });
+      why: tx`Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.${p('GRIFFIN;4') ? tx` Legendary на аукционе ~${fmtCoins(p('GRIFFIN;4'))}.` : ''}` });
   } else if (g < 4) {
     const u = UPGRADES[g];
     next.push({ priority: ritualOn ? 70 : 45, title: tx`Улучши Griffin: ${RARITY_RU[g]} → ${RARITY_RU[g + 1]}`,
