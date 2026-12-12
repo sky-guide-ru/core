@@ -360,3 +360,17 @@ test('значки целей есть в справочнике NEU (иначе
   const bad = describeAll({}).filter(n => n.icon && !n.iconWiki && !has(n.icon)).map(n => `${n.id}: ${n.icon}`);
   assert.deepEqual(bad, []);
 });
+
+test('питомцы — цели графа: родитель там, откуда питомец получается', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  const pets = Object.keys(MILESTONES).filter(id => id.startsWith('pet:'));
+  assert.ok(pets.length >= 50, `питомцев в графе: ${pets.length}`);
+  const edges = goalEdges();
+  const from = (to, f) => edges.some(e => e.to === to && e.from === f);
+  assert.ok(from('pet:MOOSHROOM_COW', 'col:MYCEL'), 'Mooshroom Cow — после коллекции Mycelium');
+  assert.ok(from('pet:MOLE', 'ms:hotm-4'), 'Mole — Forge с HotM 4');
+  assert.ok(from('pet:SCATHA', 'ms:mining-hollows'), 'Scatha — Crystal Hollows');
+  assert.ok(from('pet:SPIRIT', 'floor:F4'), 'Spirit — сундук F4');
+  for (const id of pets) assert.ok(edges.some(e => e.to === id), `у питомца ${id} нет родителя`);
+});

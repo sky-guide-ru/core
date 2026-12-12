@@ -62,7 +62,7 @@ export function expandGraph(g) {
   chain(cl, n => `ms:cata-${n}`, 'floor:F0', 'опыт Catacombs идёт с первого захода в Entrance', n => `Catacombs ${n}: следующий рубеж уровня`);
 
   // 2. откуда берутся вещи цели
-  const sources = [];
+  const sources = [...(g.extraSources || [])];
   for (const [id, m] of Object.entries(g.milestones)) {
     const items = new Set([...(m.items || []), ...(m.item ? [m.item] : [])]);
     const seen = new Set();
