@@ -3,9 +3,11 @@
 import { planFor } from './planner.js';
 import { nodeInfo } from './describe.js';
 import { SOURCES, MILESTONES } from './graph.js';
+import { goalEdges } from './tree.js';
 import { statusOf } from './route.js';
 import { profileMode } from '../lib/profile-mode.js';
 
+export const STAGE_RU = { novice: 'Начало игры', early: 'Ранняя игра', mid: 'Середина игры', late: 'Поздняя игра', endgame: 'Endgame' };
 export const STYLES = ['auto', 'buy', 'farm'];
 // цели, которых в режиме нет совсем (Dark Auction у Stranded и Bingo)
 const NEEDS_AUCTION = new Set(['feature:dark_auction']);
@@ -13,9 +15,29 @@ const NEEDS_AUCTION = new Set(['feature:dark_auction']);
 /** Откуда берётся цель: рёбра-источники графа (сундук этажа, дроп слеера, коллекция, Forge…) — куда идти за ней */
 const acquireOf = id => SOURCES.filter(s => s.to === id && !/^collection:/.test(s.from)).slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
 
+// шаги старого плана (advisor roadmap), которые отвечают цели графа: расчёты, пошаговое «как», гайд, цена
+const LEGACY_IDS = [
+  [/^skill:(\w+):/, m => [`skill-${m[1]}`]], [/^slayer(?:_boss)?:(\w+):/, m => [`slayer-${m[1]}`]],
+  [/^catacombs:/, () => ['dungeon-cata']], [/^floor:M/, () => ['dungeon-master']], [/^floor:F/, () => ['dungeon-cata']],
+  [/^hotm:/, () => ['hotm', 'hotm-powder']], [/^hotf:/, () => ['hotf']], [/^(?:rep:|kuudra:|crimson:)/, () => ['crimson-rep', 'kuudra']],
+  [/^(?:garden:|island:garden|feature:garden_plots)/, () => ['garden-crops', 'garden-plots']], [/^feature:rift/, () => ['rift-souls']],
+];
+function legacyFor(id, legacy) {
+  if (!legacy?.length) return null;
+  const items = new Set([...(MILESTONES[id]?.items || []), ...(/^item:/.test(id) ? [id.slice(5)] : [])].map(i => i.split(';')[0]));
+  let hit = items.size ? legacy.find(l => (l.items || []).some(i => items.has(i.split(';')[0]))) : null;
+  for (const [re, f] of LEGACY_IDS) { const m = !hit && re.exec(id); if (m) hit = legacy.find(l => f(m).includes(l.id)); }
+  if (!hit) return null;
+  const { id: lid, title, why, how, calc, payoff, cost, guide, items: its, itemNames, effort } = hit;
+  return { id: lid, title, why, how, calc, payoff, cost, guide, items: its, itemNames, effort };
+}
+/** Что откроется сразу за целью: её прямые дети в графе, которые ещё не выполнены (по порядку маршрута) */
+const nameOf = id => title2(nodeInfo(id).title);
+const title2 = t => t?.ru || t?.en || '';
+
 /**
  * @param {object} ctx контекст игрока (как у advisor)
- * @param {{ style?: 'auto'|'buy'|'farm', max?: number, nextMax?: number }} [opts]
+ * @param {{ style?: 'auto'|'buy'|'farm', max?: number, nextMax?: number, legacy?: object[] }} [opts] legacy — шаги старого плана (analysis.roadmap): из них берутся расчёты, «как», гайд, цена
  * @returns {{ stage, mode: { id, label, market, note? }, style: string, now: object[], next: { blocker: object, unlocks: object[] }[] }}
  */
 export function planView(ctx, opts = {}) {
@@ -25,10 +47,19 @@ export function planView(ctx, opts = {}) {
   const style = !mode.market ? 'farm' : STYLES.includes(opts.style) ? opts.style : 'auto';
   const p = planFor(ctx, { max: (opts.max ?? 5) + 3 });
   const allowed = s => mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id);
+  const edges = goalEdges();
+  const doneIds = new Set();
+  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to)).map(e => e.to);
+  const sameFamily = (a, b) => a.split(':')[0] === b.split(':')[0] && /^(catacombs|skill|slayer|hotm|hotf|garden|slayer_boss|floor)/.test(a);
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
     const acquire = acquireOf(s.id);
-    return { ...s, howto: s.howto || info.howto, note: info.note, acquire,
+    const leg = legacyFor(s.forGoal || s.id, opts.legacy);
+    // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
+    const own = s.why?.[0]?.why;
+    const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k));
+    const why = own && !/следующий (тир|рубеж)|следующая ступень|^питомец /.test(own) ? own : useful.length ? `Откроет: ${useful.slice(0, 3).map(nameOf).join(', ')}` : own || null;
+    return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, note: info.note, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
   const now = p.now.filter(allowed).slice(0, opts.max ?? 5).map(decorate);
@@ -38,10 +69,17 @@ export function planView(ctx, opts = {}) {
   for (const s of p.next.filter(allowed)) {
     const b = s.blockers[0];
     if (!b || inNow.has(b.id) || /^collection:/.test(s.id)) continue;
-    const g = groups.get(b.id) || groups.set(b.id, { blocker: { id: b.id, title: nodeInfo(b.id).title, have: b.have, need: b.need, branch: MILESTONES[b.id]?.branch || s.branch }, unlocks: [] }).get(b.id);
-    g.unlocks.push({ id: s.id, title: s.title, branch: s.branch });
+    const g = groups.get(b.id) || groups.set(b.id, { blocker: { id: b.id, title: nodeInfo(b.id).title, have: b.have, need: b.need, branch: MILESTONES[b.id]?.branch || s.branch, icon: nodeInfo(b.id).icon }, unlocks: [] }).get(b.id);
+    g.unlocks.push(s);
   }
-  const next = [...groups.values()].sort((a, b) => b.unlocks.length - a.unlocks.length || a.blocker.id.localeCompare(b.blocker.id)).slice(0, opts.nextMax ?? 6)
-    .map(g => ({ ...g, unlocks: g.unlocks.slice(0, 5) }));
-  return { stage: p.stage, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, next };
+  // за блокером показываем только то, что он открывает сразу (прямые дети графа), а не всю цепочку после него
+  const next = [...groups.values()].map(g => {
+    const direct = new Set(edges.filter(e => e.from === g.blocker.id).map(e => e.to));
+    const list = g.unlocks.filter(u => direct.has(u.id));
+    return { ...g, unlocks: (list.length ? list : g.unlocks.slice(0, 1)).slice(0, 4).map(u => ({ id: u.id, title: u.title, branch: u.branch })) };
+  }).sort((a, b) => b.unlocks.length - a.unlocks.length || a.blocker.id.localeCompare(b.blocker.id)).slice(0, opts.nextMax ?? 6);
+  // что осталось из старого плана и не вошло в маршрут: ничего не теряем
+  const shown = new Set([...now.map(s => s.legacy?.id), ...next.flatMap(g => g.unlocks.map(u => legacyFor(u.id, opts.legacy)?.id))].filter(Boolean));
+  const extra = (opts.legacy || []).filter(l => !shown.has(l.id) && !l.done).slice(0, 12);
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, extra, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, next };
 }

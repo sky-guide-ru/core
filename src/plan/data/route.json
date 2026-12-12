@@ -49,8 +49,9 @@
    "item": "TROPHY_LINE"
   },
   "mob:THUNDER_SC": {
-   "title": "Thunder (лава Crimson Isle)",
-   "titleEn": "Thunder (Crimson Isle lava)",
+   "title": "Thunder",
+   "titleEn": "Thunder",
+   "note": "Морское существо лавы Crimson Isle: Fishing 36 и звание Novice Trophy Fisher",
    "branch": "fishing",
    "stage": "late",
    "check": {
@@ -60,8 +61,9 @@
    }
   },
   "mob:LORD_JAWBUS_SC": {
-   "title": "Lord Jawbus (лава Crimson Isle)",
-   "titleEn": "Lord Jawbus (Crimson Isle lava)",
+   "title": "Lord Jawbus",
+   "titleEn": "Lord Jawbus",
+   "note": "Морское существо лавы Crimson Isle: Fishing 45 и звание Adept Trophy Fisher",
    "branch": "fishing",
    "stage": "late",
    "check": {
