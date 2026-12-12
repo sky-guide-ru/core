@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.55
+
+- Перевод: «Этот опрос сейчас закрыт.» — ответ сайта, когда владелец выключил опрос (api: выключатели опросов на странице «Опросы»).
+
 ## 0.5.54
 - plan: новый расчёт «Что делать» на графе справочника (`plan/view.js` planView). Выпущен без страницы: сайт показывает прежний план, расчёт отдаёт только api (`/v1/players/…/route`)
 - plan: направление выбирается одно за раз; направления — группы гайдов (`plan/directions.js`): Combat ⊃ Slayers, Dungeons, Kuudra, Dragons, Bestiary; Mining; Farming; Fishing; Foraging; Hunting; Rift; Навыки ⊃ Enchanting, Alchemy, Taming, питомцы
