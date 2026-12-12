@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.41
+
+- Иконки предметов с моделью Hypixel (`hypixel_skyblock:`): если другой пак (Hypixel Plus, FurfSky) отдал вместо иконки ванильную текстуру предмета (бумагу), поиск идёт дальше и берёт настоящую текстуру из официального пака.
+
 ## 0.5.37
 
 - Роли и сеты брони переехали в справочник (issue #198). Новое: `catalog/armor.js` (+ `data/armor-facts.json`): семейства Wither и главный сет класса, тиры Kuudra, цена престижа, сеты Kuudra и их классы, оружие и броня по классам Dungeons, броня открытого мира по роли; `catalog/gear.js` (+ `data/gear-ladders.json`, `data/equipment-ladders.json`): лестницы брони/оружия/инструментов и ступени Equipment. Прочитано оттуда: `advisor/lib/loadouts.js`, `rules/kuudra-upgrade.js`, `rules/gear.js`, `guides/combat/data.js`, `combat-guide.js`, `kuudra-view.js`, `equipment.js`, `market/methods/combat.js`, `wiki/ways.js`. `advisor/data/ladders.json` перенесён в `catalog/data/gear-ladders.json` (импорт в `src/plan/ladders.js` нужно поменять на `GEAR_LADDERS` из `catalog/gear.js`).
