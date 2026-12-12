@@ -1,0 +1,2041 @@
+{
+ "source": "NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js",
+ "generated": "2026-12-12",
+ "items": {
+  "ABYSSAL_BOOTS": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "ABYSSAL_CHESTPLATE": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "ABYSSAL_HELMET": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "ABYSSAL_LEGGINGS": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "ASTRAEA": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
+   }
+  ],
+  "ATOMSPLIT_KATANA": [
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "col:QUARTZ",
+    "kind": "collection",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   }
+  ],
+  "AXE_OF_THE_SHREDDED": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "REAPER_SWORD"
+   },
+   {
+    "from": "col:ROTTEN_FLESH",
+    "kind": "collection",
+    "via": "REAPER_SWORD"
+   },
+   {
+    "from": "col:STRING",
+    "kind": "collection",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:1",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:2",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:3",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:4",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:5",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
+   }
+  ],
+  "BAT_WAND": [
+   {
+    "from": "col:INK_SACK-4",
+    "kind": "collection",
+    "via": "ENCHANTED_LAPIS_LAZULI_BLOCK"
+   },
+   {
+    "from": "floor:F4",
+    "kind": "dungeon_chest",
+    "via": "SPIRIT_WING"
+   }
+  ],
+  "BLOODBADGE": [
+   {
+    "from": "slayer_boss:vampire:1",
+    "kind": "slayer_drop",
+    "via": "COVEN_SEAL"
+   },
+   {
+    "from": "slayer_boss:vampire:2",
+    "kind": "slayer_drop",
+    "via": "COVEN_SEAL"
+   },
+   {
+    "from": "slayer_boss:vampire:3",
+    "kind": "slayer_drop",
+    "via": "COVEN_SEAL"
+   },
+   {
+    "from": "slayer_boss:vampire:4",
+    "kind": "slayer_drop",
+    "via": "COVEN_SEAL"
+   },
+   {
+    "from": "slayer_boss:vampire:5",
+    "kind": "slayer_drop",
+    "via": "COVEN_SEAL"
+   }
+  ],
+  "BONZO_STAFF": [
+   {
+    "from": "floor:F1",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "BURSTFIRE_DAGGER": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "FIREDUST_DAGGER"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MAGMA_FISH",
+    "kind": "collection",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SLIME_BALL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:1",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:2",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:3",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:4",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "BURSTMAW_DAGGER": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "MAWDUST_DAGGER"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SLIME_BALL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SULPHUR_ORE",
+    "kind": "collection",
+    "via": "ENCHANTED_SULPHUR_CUBE"
+   },
+   {
+    "from": "slayer_boss:blaze:1",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:2",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:3",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:4",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "CROPIE_BOOTS": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "MELON_BOOTS"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "MELON_BOOTS"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "ENCHANTED_HAY_BALE"
+   }
+  ],
+  "CROPIE_CHESTPLATE": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "MELON_CHESTPLATE"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "MELON_CHESTPLATE"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "BOX_OF_SEEDS"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "MELON_CHESTPLATE"
+   }
+  ],
+  "CROPIE_HELMET": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "MELON_HELMET"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "MELON_HELMET"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "BOX_OF_SEEDS"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "ENCHANTED_HAY_BALE"
+   }
+  ],
+  "CROPIE_LEGGINGS": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "MELON_LEGGINGS"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "MELON_LEGGINGS"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "BOX_OF_SEEDS"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "ENCHANTED_HAY_BALE"
+   }
+  ],
+  "DIVAN_DRILL": [
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "TITANIUM_DRILL_4"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "TITANIUM_DRILL_4"
+   }
+  ],
+  "DIVER_BOOTS": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "DIVER_CHESTPLATE": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "DIVER_HELMET": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "DIVER_LEGGINGS": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "FERMENTO_BOOTS": [
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "SQUASH_BOOTS"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "SQUASH_BOOTS"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "SQUASH_BOOTS"
+   }
+  ],
+  "FERMENTO_CHESTPLATE": [
+   {
+    "from": "col:CACTUS",
+    "kind": "collection",
+    "via": "ENCHANTED_CACTUS"
+   },
+   {
+    "from": "col:INK_SACK-3",
+    "kind": "collection",
+    "via": "SQUASH_CHESTPLATE"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "SQUASH_CHESTPLATE"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MUTANT_NETHER_STALK"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "SQUASH_CHESTPLATE"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "SQUASH_CHESTPLATE"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "SQUASH_CHESTPLATE"
+   },
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "ENCHANTED_SUGAR_CANE"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "SQUASH_CHESTPLATE"
+   }
+  ],
+  "FERMENTO_HELMET": [
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "SQUASH_HELMET"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "SQUASH_HELMET"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "SQUASH_HELMET"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "SQUASH_HELMET"
+   },
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "ENCHANTED_SUGAR_CANE"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "SQUASH_HELMET"
+   }
+  ],
+  "FERMENTO_LEGGINGS": [
+   {
+    "from": "col:INK_SACK-3",
+    "kind": "collection",
+    "via": "SQUASH_LEGGINGS"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "SQUASH_LEGGINGS"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MUTANT_NETHER_STALK"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "SQUASH_LEGGINGS"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "SQUASH_LEGGINGS"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "SQUASH_LEGGINGS"
+   },
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "ENCHANTED_SUGAR_CANE"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "SQUASH_LEGGINGS"
+   }
+  ],
+  "FIG_AXE": [
+   {
+    "from": "col:FIG_LOG",
+    "kind": "collection",
+    "via": "ENCHANTED_FIG_LOG"
+   }
+  ],
+  "FIGSTONE_AXE": [
+   {
+    "from": "col:FIG_LOG",
+    "kind": "collection",
+    "via": "FIGSTONE"
+   }
+  ],
+  "FINAL_DESTINATION_BOOTS": [
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_REDSTONE"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "FINAL_DESTINATION_CHESTPLATE": [
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_REDSTONE"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "FINAL_DESTINATION_HELMET": [
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_REDSTONE"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "FINAL_DESTINATION_LEGGINGS": [
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_REDSTONE"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "FIREDUST_DAGGER": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "STICK"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MAGMA_FISH",
+    "kind": "collection",
+    "via": "MAGMA_FISH_SILVER"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SLIME_BALL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:1",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:2",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:3",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:4",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "GEMSTONE_DRILL_1": [
+   {
+    "from": "col:COAL",
+    "kind": "collection",
+    "via": "FUEL_TANK"
+   },
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   }
+  ],
+  "GEMSTONE_DRILL_2": [
+   {
+    "from": "col:COAL",
+    "kind": "collection",
+    "via": "GEMSTONE_DRILL_1"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "GEMSTONE_DRILL_1"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "GEMSTONE_DRILL_1"
+   }
+  ],
+  "GIANTS_SWORD": [
+   {
+    "from": "floor:F6",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "HEARTFIRE_DAGGER": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "BURSTFIRE_DAGGER"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MAGMA_FISH",
+    "kind": "collection",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SLIME_BALL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:1",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:2",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:3",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:4",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "HEARTMAW_DAGGER": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "BURSTMAW_DAGGER"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SLIME_BALL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SULPHUR_ORE",
+    "kind": "collection",
+    "via": "ENCHANTED_SULPHUR_CUBE"
+   },
+   {
+    "from": "slayer_boss:blaze:1",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:2",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:3",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:4",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "HELIANTHUS_BOOTS": [
+   {
+    "from": "col:DOUBLE_PLANT",
+    "kind": "collection",
+    "via": "COMPACTED_SUNFLOWER"
+   },
+   {
+    "from": "col:MOONFLOWER",
+    "kind": "collection",
+    "via": "COMPACTED_MOONFLOWER"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "FERMENTO_BOOTS"
+   }
+  ],
+  "HELIANTHUS_CHESTPLATE": [
+   {
+    "from": "col:CACTUS",
+    "kind": "collection",
+    "via": "FERMENTO_CHESTPLATE"
+   },
+   {
+    "from": "col:DOUBLE_PLANT",
+    "kind": "collection",
+    "via": "COMPACTED_SUNFLOWER"
+   },
+   {
+    "from": "col:INK_SACK-3",
+    "kind": "collection",
+    "via": "FERMENTO_CHESTPLATE"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "FERMENTO_CHESTPLATE"
+   },
+   {
+    "from": "col:MOONFLOWER",
+    "kind": "collection",
+    "via": "COMPACTED_MOONFLOWER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "FERMENTO_CHESTPLATE"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "FERMENTO_CHESTPLATE"
+   },
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "FERMENTO_CHESTPLATE"
+   },
+   {
+    "from": "col:WILD_ROSE",
+    "kind": "collection",
+    "via": "COMPACTED_WILD_ROSE"
+   }
+  ],
+  "HELIANTHUS_HELMET": [
+   {
+    "from": "col:DOUBLE_PLANT",
+    "kind": "collection",
+    "via": "COMPACTED_SUNFLOWER"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "FERMENTO_HELMET"
+   },
+   {
+    "from": "col:MOONFLOWER",
+    "kind": "collection",
+    "via": "COMPACTED_MOONFLOWER"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "FERMENTO_HELMET"
+   },
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "FERMENTO_HELMET"
+   },
+   {
+    "from": "col:WILD_ROSE",
+    "kind": "collection",
+    "via": "COMPACTED_WILD_ROSE"
+   }
+  ],
+  "HELIANTHUS_LEGGINGS": [
+   {
+    "from": "col:DOUBLE_PLANT",
+    "kind": "collection",
+    "via": "COMPACTED_SUNFLOWER"
+   },
+   {
+    "from": "col:INK_SACK-3",
+    "kind": "collection",
+    "via": "FERMENTO_LEGGINGS"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "FERMENTO_LEGGINGS"
+   },
+   {
+    "from": "col:MOONFLOWER",
+    "kind": "collection",
+    "via": "COMPACTED_MOONFLOWER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "FERMENTO_LEGGINGS"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "FERMENTO_LEGGINGS"
+   },
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "FERMENTO_LEGGINGS"
+   },
+   {
+    "from": "col:WILD_ROSE",
+    "kind": "collection",
+    "via": "COMPACTED_WILD_ROSE"
+   }
+  ],
+  "HELIX_CHOPPER": [
+   {
+    "from": "col:FIG_LOG",
+    "kind": "collection",
+    "via": "FIGSTONE_AXE"
+   }
+  ],
+  "HELLFIRE_ROD": [
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "INFERNO_ROD"
+   },
+   {
+    "from": "col:MAGMA_FISH",
+    "kind": "collection",
+    "via": "MAGMA_FISH_GOLD"
+   }
+  ],
+  "HONEYCOMB_NECKLACE": [
+   {
+    "from": "col:MANGROVE_LOG",
+    "kind": "collection",
+    "via": "MANGROVE_LOCKET"
+   },
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "MANGROVE_LOCKET"
+   }
+  ],
+  "HYPERION": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
+   }
+  ],
+  "INFERNO_ROD": [
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "MAGMA_ROD"
+   },
+   {
+    "from": "col:MAGMA_FISH",
+    "kind": "collection",
+    "via": "MAGMA_FISH_GOLD"
+   }
+  ],
+  "ITEM_SPIRIT_BOW": [
+   {
+    "from": "floor:F4",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "JUJU_SHORTBOW": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
+    "from": "col:ENDER_PEARL",
+    "kind": "collection",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "col:QUARTZ",
+    "kind": "collection",
+    "via": "ENCHANTED_QUARTZ_BLOCK"
+   },
+   {
+    "from": "col:STRING",
+    "kind": "collection",
+    "via": "ENCHANTED_STRING"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "LAST_BREATH": [
+   {
+    "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "LIVID_DAGGER": [
+   {
+    "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "MAGMA_ROD": [
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "STICK"
+   },
+   {
+    "from": "col:MAGMA_FISH",
+    "kind": "collection",
+    "via": "MAGMA_FISH_SILVER"
+   }
+  ],
+  "MAWDUST_DAGGER": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "STICK"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SLIME_BALL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SULPHUR_ORE",
+    "kind": "collection",
+    "via": "ENCHANTED_SULPHUR"
+   },
+   {
+    "from": "slayer_boss:blaze:1",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:2",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:3",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:4",
+    "kind": "slayer_drop",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "MELON_BOOTS": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "PUMPKIN_BOOTS"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "ENCHANTED_POTATO"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "PUMPKIN_BOOTS"
+   }
+  ],
+  "MELON_CHESTPLATE": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "PUMPKIN_CHESTPLATE"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "ENCHANTED_POTATO"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "PUMPKIN_CHESTPLATE"
+   }
+  ],
+  "MELON_HELMET": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "PUMPKIN_HELMET"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "ENCHANTED_POTATO"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "PUMPKIN_HELMET"
+   }
+  ],
+  "MELON_LEGGINGS": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "PUMPKIN_LEGGINGS"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "ENCHANTED_POTATO"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "PUMPKIN_LEGGINGS"
+   }
+  ],
+  "MINERAL_BOOTS": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "HARDENED_DIAMOND_BOOTS"
+   }
+  ],
+  "MINERAL_CHESTPLATE": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "HARDENED_DIAMOND_CHESTPLATE"
+   }
+  ],
+  "MINERAL_HELMET": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "HARDENED_DIAMOND_HELMET"
+   }
+  ],
+  "MINERAL_LEGGINGS": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "HARDENED_DIAMOND_LEGGINGS"
+   }
+  ],
+  "MITHRIL_DRILL_1": [
+   {
+    "from": "col:COAL",
+    "kind": "collection",
+    "via": "FUEL_TANK"
+   },
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "REFINED_MITHRIL"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   }
+  ],
+  "MITHRIL_DRILL_2": [
+   {
+    "from": "col:COAL",
+    "kind": "collection",
+    "via": "MITHRIL_DRILL_1"
+   },
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "GOLDEN_PLATE"
+   },
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "GOLDEN_PLATE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "MITHRIL_DRILL_1"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "MITHRIL_DRILL_1"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "MITHRIL_DRILL_1"
+   }
+  ],
+  "NECRON_BLADE": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_CATALYST"
+   }
+  ],
+  "POWER_WITHER_BOOTS": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_BOOTS"
+   }
+  ],
+  "POWER_WITHER_CHESTPLATE": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_CHESTPLATE"
+   }
+  ],
+  "POWER_WITHER_HELMET": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_HELMET"
+   }
+  ],
+  "POWER_WITHER_LEGGINGS": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_LEGGINGS"
+   }
+  ],
+  "REAPER_SWORD": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "REVIVED_HEART"
+   },
+   {
+    "from": "col:ROTTEN_FLESH",
+    "kind": "collection",
+    "via": "REVIVED_HEART"
+   },
+   {
+    "from": "slayer_boss:zombie:2",
+    "kind": "slayer_drop",
+    "via": "REVENANT_CATALYST"
+   },
+   {
+    "from": "slayer_boss:zombie:3",
+    "kind": "slayer_drop",
+    "via": "REVENANT_CATALYST"
+   },
+   {
+    "from": "slayer_boss:zombie:4",
+    "kind": "slayer_drop",
+    "via": "REVENANT_CATALYST"
+   },
+   {
+    "from": "slayer_boss:zombie:5",
+    "kind": "slayer_drop",
+    "via": "REVENANT_CATALYST"
+   }
+  ],
+  "REVENANT_SWORD": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "CRYSTALLIZED_HEART"
+   },
+   {
+    "from": "col:ROTTEN_FLESH",
+    "kind": "collection",
+    "via": "CRYSTALLIZED_HEART"
+   },
+   {
+    "from": "slayer_boss:zombie:2",
+    "kind": "slayer_drop",
+    "via": "UNDEAD_CATALYST"
+   },
+   {
+    "from": "slayer_boss:zombie:3",
+    "kind": "slayer_drop",
+    "via": "UNDEAD_CATALYST"
+   },
+   {
+    "from": "slayer_boss:zombie:4",
+    "kind": "slayer_drop",
+    "via": "UNDEAD_CATALYST"
+   },
+   {
+    "from": "slayer_boss:zombie:5",
+    "kind": "slayer_drop",
+    "via": "UNDEAD_CATALYST"
+   }
+  ],
+  "ROD_OF_THE_SEA": [
+   {
+    "from": "col:WATER_LILY",
+    "kind": "collection",
+    "via": "LEGEND_ROD"
+   }
+  ],
+  "SCYLLA": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
+   }
+  ],
+  "SHADOW_ASSASSIN_BOOTS": [
+   {
+    "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "SHADOW_ASSASSIN_CHESTPLATE": [
+   {
+    "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "SHADOW_ASSASSIN_HELMET": [
+   {
+    "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "SHADOW_ASSASSIN_LEGGINGS": [
+   {
+    "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "SHADOW_FURY": [
+   {
+    "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "SPONGE_BOOTS": [
+   {
+    "from": "col:SPONGE",
+    "kind": "collection",
+    "via": "ENCHANTED_WET_SPONGE"
+   }
+  ],
+  "SPONGE_CHESTPLATE": [
+   {
+    "from": "col:SPONGE",
+    "kind": "collection",
+    "via": "ENCHANTED_WET_SPONGE"
+   }
+  ],
+  "SPONGE_HELMET": [
+   {
+    "from": "col:SPONGE",
+    "kind": "collection",
+    "via": "ENCHANTED_WET_SPONGE"
+   }
+  ],
+  "SPONGE_LEGGINGS": [
+   {
+    "from": "col:SPONGE",
+    "kind": "collection",
+    "via": "ENCHANTED_WET_SPONGE"
+   }
+  ],
+  "SQUASH_BOOTS": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_BOOTS"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_BOOTS"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "POLISHED_PUMPKIN"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "CROPIE_BOOTS"
+   }
+  ],
+  "SQUASH_CHESTPLATE": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_CHESTPLATE"
+   },
+   {
+    "from": "col:INK_SACK-3",
+    "kind": "collection",
+    "via": "ENCHANTED_COOKIE"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "ENCHANTED_MELON_BLOCK"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_CHESTPLATE"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "POLISHED_PUMPKIN"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "CROPIE_CHESTPLATE"
+   }
+  ],
+  "SQUASH_HELMET": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_HELMET"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "ENCHANTED_MELON_BLOCK"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_HELMET"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "POLISHED_PUMPKIN"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "CROPIE_HELMET"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "CROPIE_HELMET"
+   }
+  ],
+  "SQUASH_LEGGINGS": [
+   {
+    "from": "col:CARROT_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_LEGGINGS"
+   },
+   {
+    "from": "col:INK_SACK-3",
+    "kind": "collection",
+    "via": "ENCHANTED_COOKIE"
+   },
+   {
+    "from": "col:MELON",
+    "kind": "collection",
+    "via": "ENCHANTED_MELON_BLOCK"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "CROPIE_LEGGINGS"
+   },
+   {
+    "from": "col:PUMPKIN",
+    "kind": "collection",
+    "via": "POLISHED_PUMPKIN"
+   },
+   {
+    "from": "col:SEEDS",
+    "kind": "collection",
+    "via": "CROPIE_LEGGINGS"
+   },
+   {
+    "from": "col:WHEAT",
+    "kind": "collection",
+    "via": "CROPIE_LEGGINGS"
+   }
+  ],
+  "TERMINATOR": [
+   {
+    "from": "col:ENDER_PEARL",
+    "kind": "collection",
+    "via": "TESSELLATED_ENDER_PEARL"
+   },
+   {
+    "from": "col:INK_SACK-4",
+    "kind": "collection",
+    "via": "TESSELLATED_ENDER_PEARL"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "col:QUARTZ",
+    "kind": "collection",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_BLADE"
+   },
+   {
+    "from": "slayer_boss:spider:1",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_SILK"
+   },
+   {
+    "from": "slayer_boss:spider:2",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_SILK"
+   },
+   {
+    "from": "slayer_boss:spider:3",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_SILK"
+   },
+   {
+    "from": "slayer_boss:spider:4",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_SILK"
+   },
+   {
+    "from": "slayer_boss:spider:5",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_SILK"
+   }
+  ],
+  "TITANIUM_DRILL_1": [
+   {
+    "from": "col:COAL",
+    "kind": "collection",
+    "via": "FUEL_TANK"
+   },
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "REFINED_MITHRIL"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "DRILL_ENGINE"
+   }
+  ],
+  "TITANIUM_DRILL_2": [
+   {
+    "from": "col:COAL",
+    "kind": "collection",
+    "via": "TITANIUM_DRILL_1"
+   },
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "MITHRIL_PLATE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "MITHRIL_PLATE"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "MITHRIL_PLATE"
+   },
+   {
+    "from": "col:REDSTONE",
+    "kind": "collection",
+    "via": "TITANIUM_DRILL_1"
+   }
+  ],
+  "TITANIUM_DRILL_3": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "REFINED_DIAMOND"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_IRON_BLOCK"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "TITANIUM_DRILL_2"
+   }
+  ],
+  "TITANIUM_DRILL_4": [
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "MITHRIL_PLATE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "MITHRIL_PLATE"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "MITHRIL_PLATE"
+   }
+  ],
+  "TROPHY_LINE": [
+   {
+    "from": "col:LOTUS",
+    "kind": "collection",
+    "via": "LOTUS_GOLD"
+   }
+  ],
+  "VALKYRIE": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
+   }
+  ],
+  "VAMPIRE_DENTIST_RELIC": [
+   {
+    "from": "slayer_boss:vampire:1",
+    "kind": "slayer_drop",
+    "via": "BLOODBADGE"
+   },
+   {
+    "from": "slayer_boss:vampire:2",
+    "kind": "slayer_drop",
+    "via": "BLOODBADGE"
+   },
+   {
+    "from": "slayer_boss:vampire:3",
+    "kind": "slayer_drop",
+    "via": "BLOODBADGE"
+   },
+   {
+    "from": "slayer_boss:vampire:4",
+    "kind": "slayer_drop",
+    "via": "BLOODBADGE"
+   },
+   {
+    "from": "slayer_boss:vampire:5",
+    "kind": "slayer_drop",
+    "via": "BLOODBADGE"
+   }
+  ],
+  "VOIDEDGE_KATANA": [
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "VOIDWALKER_KATANA"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "REFINED_MITHRIL"
+   },
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "VOIDWALKER_KATANA": [
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "STICK"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_SPHERE"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_SPHERE"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_SPHERE"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_SPHERE"
+   }
+  ],
+  "VORPAL_KATANA": [
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "VOIDEDGE_KATANA"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "NULL_EDGE"
+   },
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:2",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:3",
+    "kind": "slayer_drop",
+    "via": "NULL_EDGE"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "NULL_EDGE"
+   }
+  ]
+ }
+}

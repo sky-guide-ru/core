@@ -26,6 +26,9 @@ export function checkDone(ctx, c, id) {
   if (c.owned) return c.owned.some(i => ctx.owned?.has(i));
   if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));
   if (c.any) return c.any.some(x => checkDone(ctx, x, id));
+  if (c.slayerLevel) return num(m.slayers?.[c.slayerLevel[0]]?.level) >= c.slayerLevel[1];
+  if (c.cata != null) return num(m.dungeons?.catacombs?.level) >= c.cata;
+  if (c.col) { const k = String(c.col).replace('-', ':'); return Math.max(num(m.collections?.[k]), num(m.collections?.[c.col]), num(m.coop?.collections?.[k])) > 0; }
   if (c.hotf != null) return hotfLevel(num(m.hotfXp)).level >= c.hotf;
   if (c.gardenLevel != null) return gardenLevel(num(m.garden?.experience)).level >= c.gardenLevel;
   if (c.hotm != null) return num(m.mining?.hotm?.level) >= c.hotm;
@@ -86,6 +89,7 @@ export function stateOf(ctx, id) {
       return flag('unknown', false);
     }
     case 'ld':
+    case 'col':
     case 'ms': {
       const ms = MILESTONES[id];
       if (!ms?.check) return flag('untracked', false); // выполненность по профилю не видна

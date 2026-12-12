@@ -35,6 +35,7 @@ export function ladderGoals() {
         stage: STAGES[Math.min(STAGES.length - 1, Math.floor((i / Math.max(1, l.tiers.length)) * STAGES.length))],
         check: { ladderTier: [l.id, i] }, note: t.note, ladder: l.id,
         item: (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : undefined),
+        items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);
@@ -52,7 +53,7 @@ export function ladderGoals() {
       }
       opens.push(prev
         ? { from: prev, to: id, why: `следующий тир: ${t.name}`.slice(0, 100), by: BY }
-        : { from: 'ms:start', to: id, why: `лестница «${l.titleRu}» начинается здесь`.slice(0, 100), by: BY });
+        : { from: 'ms:start', to: id, why: `доступно с нуля: лестница «${l.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
       prev = id;
     });
   }

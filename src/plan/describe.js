@@ -33,6 +33,17 @@ function parse(id) {
   return null;
 }
 
+/** Значок цели, выведенной из данных (уровни, коллекции): по id, без ручного маппинга */
+function derivedIcon(id) {
+  let m;
+  if ((m = /^ms:skill-(\w+)-\d+$/.exec(id))) return SKILL_ICON[m[1]] || 'DIAMOND_SWORD';
+  if ((m = /^ms:slayer-(\w+)-\d+$/.exec(id))) return SLAYER[m[1]]?.[1] || null;
+  if (/^ms:cata-\d+$/.test(id)) return 'DUNGEON_STONE';
+  if ((m = /^ms:coll-(\w+)$/.exec(id))) return { farming: 'GOLDEN_HOE', mining: 'DIAMOND_PICKAXE', combat: 'DIAMOND_SWORD', foraging: 'JUNGLE_LOG', fishing: 'FISHING_ROD', rift: 'ENDER_PEARL' }[m[1]] || null;
+  if ((m = /^col:(.+)$/.exec(id))) return m[1];
+  return null;
+}
+
 /**
  * @param {string} id
  * @param {{ card?: object }} [opts] card — карточка предмета из справочника (иконка и английское имя берутся из неё)
@@ -50,7 +61,7 @@ export function nodeInfo(id, opts = {}) {
     id, kind, role: roleOf(id), title,
     branch: o.branch || ms?.branch || branchOf(id),
     stage: o.stage || ms?.stage || p.stage || null,
-    icon: o.icon || opts.card?.id || ms?.icon || p.icon || null,
+    icon: o.icon || opts.card?.id || ms?.icon || p.icon || derivedIcon(id),
     itemId: o.itemId || opts.card?.id || null,
     action: o.action || null,
     iconWiki: o.iconWiki || null, // файл значка на вики, если предмета в справочнике нет (меню HotM, HotF, Garden)

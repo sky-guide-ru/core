@@ -326,3 +326,22 @@ test('у каждой ноды дерева есть иконка; у этаже
   assert.equal(nodeInfo('ms:hotf-3').iconWiki, 'Heart of the Forest.png');
   assert.equal(nodeInfo('ms:garden-lvl-4').iconWiki, 'The Garden.png');
 });
+
+test('со «Старта» идёт только то, что доступно с нуля; у остальных есть настоящий предок', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const edges = goalEdges();
+  const fromStart = edges.filter(e => e.from === 'ms:start');
+  assert.ok(fromStart.length <= 25, `со «Старта» слишком много рёбер: ${fromStart.length}`);
+  for (const e of fromStart) assert.match(e.why || '', /^доступно с нуля/, `ребро Старт → ${e.to} без причины «доступно с нуля»`);
+});
+
+test('вещь из чужой ветки: у цели есть ребро-источник в ветку, где это добывают', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  const edges = goalEdges();
+  const cross = edges.filter(e => e.kind === 'source' && MILESTONES[e.from] && MILESTONES[e.to] && MILESTONES[e.from].branch !== MILESTONES[e.to].branch);
+  assert.ok(cross.length >= 20, `межветочных источников мало: ${cross.length}`);
+  const into = id => edges.some(e => e.to === id && e.from !== 'ms:start' && MILESTONES[e.from] && MILESTONES[e.from].branch !== MILESTONES[id].branch);
+  const some = Object.keys(MILESTONES).filter(id => id.startsWith('ld:') && /dungeon|kuudra|slayer|mining/.test(id) && !id.endsWith(':0') && into(id));
+  assert.ok(some.length >= 8, `лестниц с чужим источником мало: ${some.length}`);
+});

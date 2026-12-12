@@ -1,6 +1,7 @@
 // Дерево целей сверху вниз: корни, дети и условия на каждой цели. Его читают редактор, маршрут и срез для гайдов.
 // Рёбра дерева: `opens` (решение о маршруте, есть `why` и `by`) и выведенные из `requires` связи цель→цель (факт: «нужна победа на предыдущем»).
-import { REQUIRES, OPENS, MILESTONES, requirementOf } from './graph.js';
+import { REQUIRES, OPENS, MILESTONES, SOURCES, requirementOf } from './graph.js';
+import { providerOf } from './expand.js';
 import { isCondition } from './roles.js';
 import { nodeInfo } from './describe.js';
 import { statusOf } from './route.js';
@@ -8,20 +9,38 @@ import { playerStage } from './stage.js';
 
 const flat = needs => needs.flatMap(n => (typeof n === 'string' ? [n] : n.any));
 
-/** Рёбра между целями: { from, to, kind: 'opens'|'requires', why, by } */
-export function goalEdges() {
-  const edges = OPENS.filter(o => !isCondition(o.from) && !isCondition(o.to)).map(o => ({ from: o.from, to: o.to, kind: 'opens', why: o.why, by: o.by }));
-  const seen = new Set(edges.map(e => `${e.from}>${e.to}`));
-  for (const r of REQUIRES) {
-    if (isCondition(r.to)) continue;
-    for (const n of flat(r.needs)) {
-      if (isCondition(n) || seen.has(`${n}>${r.to}`)) continue;
-      seen.add(`${n}>${r.to}`);
-      edges.push({ from: n, to: r.to, kind: 'requires', why: null, by: null });
-    }
+/**
+ * Рёбра между целями графа g: { from, to, kind: 'opens'|'requires'|'source', why, by, via? }.
+ *   opens — решение о маршруте; requires — выведено из `needs` (цель→цель и уровень→цель, которую даёт его поставщик);
+ *   source — откуда берутся вещи цели (сундук этажа, дроп слеера, коллекция по рецепту NEU).
+ * Ребро от «Старта» с пометкой optionalStart отбрасывается, если у цели есть другой предок: со «Старта» остаётся только то, что и правда доступно с нуля.
+ */
+export function goalEdgesOf(g) {
+  const isGoal = id => !isCondition(id);
+  const edges = [];
+  const seen = new Set();
+  const add = e => { const k = `${e.from}>${e.to}`; if (seen.has(k) || e.from === e.to) return; seen.add(k); edges.push(e); };
+  for (const o of g.opens) if (isGoal(o.from) && isGoal(o.to)) add({ from: o.from, to: o.to, kind: 'opens', why: o.why, by: o.by, optionalStart: !!o.optionalStart || (o.from === 'ms:start' && !/^доступно с нуля/.test(o.why || '')) });
+  const reqBy = new Map(g.requires.map(r => [r.to, r]));
+  // условие → цели-поставщики; условие со своими требованиями (остров) раскрывается до их поставщиков
+  const providers = (c, depth = 0) => {
+    if (isGoal(c)) return [c];
+    const p = providerOf(c, g.milestones);
+    if (p) return [p];
+    return depth < 4 ? flat(reqBy.get(c)?.needs || []).flatMap(n => providers(n, depth + 1)) : [];
+  };
+  for (const r of g.requires) {
+    if (!isGoal(r.to)) continue;
+    for (const n of flat(r.needs)) for (const from of providers(n)) add({ from, to: r.to, kind: 'requires', why: null, by: null });
   }
-  return edges;
+  for (const x of g.sources || []) if (isGoal(x.to)) add({ from: x.from, to: x.to, kind: 'source', why: null, by: null, via: x.via });
+  const incoming = new Map();
+  for (const e of edges) if (!(e.optionalStart && e.from === 'ms:start')) incoming.set(e.to, true);
+  return edges.filter(e => !(e.optionalStart && e.from === 'ms:start' && incoming.has(e.to)));
 }
+
+/** Рёбра между целями текущего графа */
+export const goalEdges = () => goalEdgesOf({ opens: OPENS, requires: REQUIRES, sources: SOURCES, milestones: MILESTONES });
 
 /** Условия цели: все условия из `needs`, а условие со своими требованиями (остров) раскрыто до его условий. */
 export function conditionsOf(id, seen = new Set()) {

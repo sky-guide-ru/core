@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { ladderGoals } from './ladders.js';
+import { expandGraph } from './expand.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
 export const BASE = load('graph.json');
@@ -28,6 +29,13 @@ const OBJ_KINDS = ['milestones', 'nodes']; // разделы-словари: id 
 export function mergeGraph(base, overlay = []) {
   const lad = ladderGoals(); // тиры лестниц снаряжения — цели, выведенные из данных старого движка
   const g = { milestones: { ...lad.milestones, ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map([...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])) };
+  // цели «получить предмет»: условия берутся из данных Hypixel, если для цели нет явного факта
+  for (const [id, m] of Object.entries(g.milestones)) {
+    if (!m.item || g.requires.has(id)) continue;
+    const needs = needsFromItem(m.item);
+    if (needs?.length) g.requires.set(id, { to: id, needs, src: `Hypixel resources items (${m.item}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
+  }
+  expandGraph(g); // связи между ветками и цели-поставщики (до слоя правок: владелец может их менять)
   for (const e of overlay) {
     const dict = g[e.kind];
     const get = k => dict instanceof Map ? dict.get(k) : dict[k];
@@ -37,22 +45,16 @@ export function mergeGraph(base, overlay = []) {
     else if (e.op === 'edit') { if (get(e.key)) set(e.key, { ...get(e.key), ...e.value }); }
     else if (e.op === 'add') set(e.key, OBJ_KINDS.includes(e.kind) ? e.value : { ...e.value });
   }
-  // цели «получить предмет»: условия берутся из данных Hypixel, если для цели нет явного факта
-  for (const [id, m] of Object.entries(g.milestones)) {
-    if (!m.item || g.requires.has(id)) continue;
-    const needs = needsFromItem(m.item);
-    if (needs?.length) g.requires.set(id, { to: id, needs, src: `Hypixel resources items (${m.item}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
-  }
-  return { milestones: g.milestones, nodes: g.nodes, requires: [...g.requires.values()], opens: [...g.opens.values()] };
+  return { milestones: g.milestones, nodes: g.nodes, requires: [...g.requires.values()], opens: [...g.opens.values()], sources: (g.sources || []).filter(x => g.milestones[x.to] && (g.milestones[x.from] || /^(floor|slayer_boss):/.test(x.from))) };
 }
 
 export { keyOf };
 
-export let MILESTONES, NODES, REQUIRES, OPENS;
+export let MILESTONES, NODES, REQUIRES, OPENS, SOURCES;
 let REQ_BY_TO;
 /** Подменить слой правок (его читает api из базы/файла данных) и пересобрать граф. Без аргумента — слой из репозитория. */
 export function setOverlay(overlay = FILE_OVERLAY) {
-  ({ milestones: MILESTONES, nodes: NODES, requires: REQUIRES, opens: OPENS } = mergeGraph(BASE, overlay));
+  ({ milestones: MILESTONES, nodes: NODES, requires: REQUIRES, opens: OPENS, sources: SOURCES } = mergeGraph(BASE, overlay));
   REQ_BY_TO = new Map(REQUIRES.map(r => [r.to, r]));
 }
 setOverlay();

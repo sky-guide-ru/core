@@ -1226,6 +1226,15 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, The Garden: 24 участка, открываются за Compost у Desk",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:kuudra-armor:0",
+   "needs": [
+    "kuudra:basic"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: Basic Tier открывает Crimson Isle и Combat 22",
+   "checked": null,
+   "note": "Claude, 12.12.2026, на согласование"
   }
  ],
  "opens": [
@@ -1280,13 +1289,13 @@
   {
    "from": "ms:start",
    "to": "ms:first-armor",
-   "why": "с брони начинается путь: в ней проще качать Combat",
+   "why": "доступно с нуля: с брони начинается путь, в ней проще качать Combat",
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
    "to": "ms:first-weapon",
-   "why": "первый сильный меч нужен для первых боссов Slayers",
+   "why": "доступно с нуля: первый сильный меч нужен для первых боссов Slayers",
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   },
   {
@@ -1424,7 +1433,7 @@
   {
    "from": "ms:start",
    "to": "ms:farming-garden",
-   "why": "Farming начинается с Garden",
+   "why": "доступно с нуля: Garden открывается с SkyBlock Level 5, его даёт любая игра",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
@@ -1442,13 +1451,13 @@
   {
    "from": "ms:start",
    "to": "ms:museum",
-   "why": "Museum копит SkyBlock XP с первых пожертвований",
+   "why": "доступно с нуля: Museum открыт всем, пожертвования копят SkyBlock XP",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
    "to": "ms:bestiary",
-   "why": "Bestiary копит бонусы за убийства мобов",
+   "why": "доступно с нуля: Bestiary открывает Bramass в Spiders Den",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
