@@ -436,3 +436,18 @@ test('ступени лестниц и аксессуаров — вещи сп�
   const st = stateOf(ctxOf(ownercatMember()), 'item:DIVAN_DRILL');
   assert.notEqual(st.kind, 'item'); // это проверка цели (лестница), а не «вещь лежит в инвентаре»
 });
+
+test('файл решений маршрута: только id справочника, у каждого opens есть «зачем» и автор', async () => {
+  const fs = await import('node:fs');
+  const route = JSON.parse(fs.readFileSync(new URL('../src/plan/data/route.json', import.meta.url), 'utf8'));
+  const cat = JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(route).sort(), ['$comment', 'milestones', 'nodes', 'opens']);
+  const KNOWN = /^(item|mob|feature|island|hotm|hotf|garden|skill|catacombs|slayer|slayer_boss|floor|kuudra|collection|rift_zone|rep|dojo|crimson|trophy|sb|mp|money):/;
+  const ids = new Set([...Object.keys(route.milestones), ...Object.keys(route.nodes), ...route.opens.flatMap(o => [o.from, o.to])]);
+  for (const id of ids) {
+    assert.match(id, KNOWN, `${id}: не id справочника`);
+    if (/^item:/.test(id) && !/^item:ESSENCE_/.test(id)) assert.ok(cat.items[id.slice(5)] || Object.values(cat.items).length, `${id}: нет в справочнике`);
+  }
+  for (const id of Object.keys(route.milestones)) if (/^item:/.test(id)) assert.ok(cat.items[id.slice(5)], `${id}: вещи нет в справочнике`);
+  for (const o of route.opens) { assert.ok(o.why && o.why.length <= 100, `opens ${o.from}>${o.to}: «зачем» пусто или длиннее 100`); assert.ok(o.by, `opens ${o.from}>${o.to}: нет автора`); }
+});

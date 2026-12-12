@@ -59,7 +59,7 @@ function derivedIcon(id) {
  */
 export function nodeInfo(id, opts = {}) {
   const ms = MILESTONES[id];
-  const o = NODES[id] || {}; // описание руками (graph.json `nodes` или слой правок) главнее выведенного
+  const o = NODES[id] || {}; // описание руками (route.json `nodes` или слой правок) главнее выведенного
   const p = parse(id) || {};
   const req = requirementOf(id);
   const kind = ms ? 'milestone' : p.kind || (catalogNode(id) ? 'state' : id.startsWith('item:') ? 'item' : 'unknown');

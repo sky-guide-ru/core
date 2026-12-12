@@ -1,4 +1,5 @@
 {
+ "$comment": "Решения маршрута «Что делать»: цели-вещи и мобы (ветка, этап, заметка), порядок opens («зачем», до 100 знаков) и значки. Только id справочника; факты игры — в src/catalog (data/progress-facts.json, feature-facts.json, crimson-facts.json…), проверки по профилю — plan/data/checks.json.",
  "milestones": {
   "item:SORROW_HELMET": {
    "title": "Sorrow Armor",

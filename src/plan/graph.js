@@ -1,5 +1,5 @@
 // Граф плана «Что делать», слой 2 поверх справочника (`catalog/`).
-// Данные лежат в JSON, а не в коде: `data/graph.json` — автограф (факты вики и решения о маршруте),
+// Данные лежат в JSON, а не в коде: `data/route.json` — автограф (факты вики и решения о маршруте),
 // `data/overlay.json` — правки владельца поверх него (редактор нод на сайте). Пересборка справочника слой правок не трогает.
 // Узлы-состояния (`skill:combat:15`, `catacombs:24`, `floor:F7`…) отдельно не описываются: их id разбирает `state.js`.
 //
@@ -24,7 +24,7 @@ import { expandGraph } from './expand.js';
 import { setCatalog as linkCatalog, catalogRequires } from './catalog-link.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
-export const BASE = load('graph.json');
+export const BASE = load('route.json');
 const FILE_OVERLAY = load('overlay.json');
 
 const keyOf = (kind, x) => kind === 'opens' ? `${x.from}>${x.to}` : kind === 'requires' ? x.to : x.id;

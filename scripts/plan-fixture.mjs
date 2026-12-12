@@ -18,6 +18,8 @@ const walk = (id, d) => {
   for (const sid of cat.items[id].sources || []) for (const i of cat.sources[sid]?.inputs || []) walk(i.id, d + 1);
 };
 for (const m of Object.values(MILESTONES)) for (const it of [...(m.items || []), ...(m.item ? [m.item] : []), ...(m.line || [])]) walk(it, 0);
+const route = JSON.parse(fs.readFileSync(new URL('../src/plan/data/route.json', import.meta.url), 'utf8')); // вещи файла решений маршрута тоже в срез
+for (const id of [...Object.keys(route.milestones), ...Object.keys(route.nodes), ...route.opens.flatMap(o => [o.from, o.to])]) if (/^item:/.test(id)) walk(id.slice(5), 0);
 const items = {}, sources = {};
 const accEdges = cat.edges.filter(e => e.type === 'upgrades_to' && cat.items[e.from.slice(5)]?.category === 'ACCESSORY' && cat.items[e.to.slice(5)]?.category === 'ACCESSORY');
 for (const e of accEdges) for (const x of [e.from, e.to]) want.add(x.slice(5)); // линии аксессуаров: сами вещи и их цепочки крафта
