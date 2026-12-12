@@ -4,7 +4,7 @@
 
 /** Поля карточки, за которыми следим (у карточки есть c.from[поле] — откуда взято) */
 export const WATCH_FIELDS = ['name', 'rarity', 'category', 'stats', 'tieredStats', 'requires', 'gemSlots', 'stars', 'abilities', 'setBonus',
-  'npcSell', 'museum', 'obtainment', 'slayerReq', 'gameStage'];
+  'npcSell', 'museum', 'obtainment', 'slayerReq', 'gameStage', 'effects'];
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 /** Короткий отпечаток значения: решение по правке привязано к нему, новое значение — новая проверка */
