@@ -18,7 +18,9 @@
 - `nodes[id]` — `item:` не хранится (это карточки), остальное: `mob:, npc:, island:, warp:, poi:, skill:<скилл>:<ур>, collection:<ID>:<тир>, slayer:, slayer_boss:,
   catacombs:, floor:, hotm:, hotf:, garden:, kuudra:, enchant:, reforge:, essence:, pet:, minion:, set:, fishing:, mayor:, bingo:, event:, fairy_souls:`.
   Узел, на который есть ссылка, но нет данных, — `stub: true` (видно в отчёте).
-- `edges[]` — `{from, to, type}`: `ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns`.
+- `edges[]` — `{from, to, type}`: `ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns, summons`.
+  `summons` — вещь призывает босса (`count`, `chance` — шанс варианта): 8 Summoning Eye → Ender Dragon (`data/mob-facts.json`: `summonItem`, `summonCount`, `summonWhere`, `spawnChance`, `spawnNote`). Это не замок пути в `stage.js`.
+  Факты NPC — `data/npc-facts.json` (простые поля узла `npc:<id>`): обмен Fairy Souls у Tia; у узлов `fairy_souls:*` поле `exchange` → этот NPC.
 - `items[id].labels` — ярлыки (`labels.js`): `branch[]`, `stage{from,to}` (novice|early|mid|late|endgame), `role[]`, `unlocks[]`, `crafts`, `upgradesTo[]`,
   `keep` (soulbound|museum), `prov{branch,stage,role}`, `conf` 0..1, `why[]`.
 - `report` — отчёт о покрытии (`coverage.js`), показывается на странице «Владельцу»; `report.labels` — сколько вещей получили каждый ярлык и что разметить вручную.
