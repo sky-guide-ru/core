@@ -23,7 +23,7 @@ const SKILL_RU = {
   fishing: 'Навык рыбалки: растёт за улов и Sea Creatures. Даёт Health.',
   enchanting: 'Навык зачарования: растёт за чары на столе и Experimentation Table. Даёт Intelligence и Ability Damage.',
   alchemy: 'Навык алхимии: растёт за варку зелий. Даёт Intelligence и делает зелья дольше.',
-  taming: 'Навык приручения: растёт, когда активный питомец получает опыт. Каждый уровень — +1% опыта питомцам и +1 Pet Luck; Kat требует Taming, чтобы поднимать редкость.',
+  taming: 'Навык приручения: растёт, когда активный питомец получает опыт. Каждый уровень — +1 Pet Growth (+1% опыта питомцам); Kat требует Taming, чтобы поднимать редкость.',
   carpentry: 'Навык плотничества: растёт за крафт. Даёт Health, проще всего качается крафтом мебели.',
   runecrafting: 'Навык рун: растёт за руны и убийства с рунами. Только косметика и немного опыта SkyBlock.',
   social: 'Навык общения: растёт, когда гости на твоём острове что-то добывают. Только опыт SkyBlock.',
@@ -50,7 +50,8 @@ const STAT_RU = {
   'Ferocity': 'Шанс нанести дополнительный удар: 100 Ferocity — ещё один удар каждый раз.',
   'Ability Damage': 'Увеличивает урон способностей предметов (маг-оружие, Hyperion и т.п.).',
   'Magic Find': 'Шанс редкого дропа с мобов. Работает только на дроп с шансом ниже 5%.',
-  'Pet Luck': 'Шанс получить питомца получше и шанс редких дропов с питомцев.',
+  'Pet Growth': 'Стат с 0.28: каждая единица даёт +1% опыта питомцам. Источники складываются: Taming (+1 за уровень), предметы Growth Boost, Cretan и Hephaestus Urn, Beastmaster Crest, перк Diana и другие.',
+  'Pet Luck': 'Стат до 0.28 (шанс получить питомца получше); теперь заменён на Pet Growth. Остался в названии Pet Luck Potion.',
   'Sea Creature Chance': 'Шанс, что вместо рыбы клюнет Sea Creature.',
   'Fishing Speed': 'Ускоряет поклёвку.',
   'Treasure Chance': 'Шанс выловить сундук с сокровищами.',
@@ -291,7 +292,7 @@ export function buildTerms(constants = {}) {
     const st = r.reforgeStats?.LEGENDARY || r.reforgeStats?.EPIC || null;
     const stats = st ? Object.entries(st).filter(([k, v]) => STAT_KEY[k] && v).map(([k, v]) => tx`${v > 0 ? '+' : ''}${v} ${STAT_KEY[k]}`).join(', ') : '';
     const types = String(r.itemTypes || '').split(/[,\s/]+/).map(t => TYPE_RU[t]).filter(Boolean);
-    const text = tx`Reforge${types.length ? tx` для ${types.join(', ')}` : ''}${stone ? ' (камень у Reforge Anvil)' : ' (у Blacksmith)'}.${stats ? tx` На Legendary: ${stats}.` : ''}`;
+    const text = tx`Reforge${types.length ? tx` для ${types.join(', ')}` : ''}${stone ? ' (камень у Anvil или The Hex)' : ' (у Blacksmith)'}.${stats ? tx` На Legendary: ${stats}.` : ''}`;
     add(tx`reforge.${name}`, { names: [name], kind: 'reforge', title: tx`Reforge ${name}`, text, items: stone && r.internalName ? [r.internalName] : undefined });
   };
   for (const r of Object.values(constants.reforges || {})) reforgeEntry(r, false);

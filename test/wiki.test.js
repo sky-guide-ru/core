@@ -276,3 +276,36 @@ test('chainDeal: купить или собрать — мгновенная п�
   assert.equal(ah.assemble, true); assert.equal(ah.buy.top, 0); assert.equal(ah.buy.save, 0); assert.equal(ah.order, null);
   assert.equal(chainDeal(chain, () => null), null);
 });
+
+test('Рыбалка: место словами вместо сырого ключа, у Trophy Fish — зона, шанс вида, доля тира и ссылка на гайд', async () => {
+  const { placeName } = await import('../src/wiki/ways.js');
+  const c = {
+    items: { MOLDFIN_GOLD: { id: 'MOLDFIN_GOLD', name: 'Moldfin GOLD', sources: ['fishing:M'] }, GOLDEN_FISH_BRONZE: { id: 'GOLDEN_FISH_BRONZE', name: 'Golden Fish BRONZE', sources: ['fishing:G'] },
+      SPONGE: { id: 'SPONGE', name: 'Sponge', sources: ['fishing:S'] }, OBFUSCATED_FISH_1_BRONZE: { id: 'OBFUSCATED_FISH_1_BRONZE', name: 'Obfuscated-1 BRONZE' } },
+    sources: {
+      'fishing:M': { kind: 'fishing', output: 'MOLDFIN_GOLD', where: 'island:crimson_isle', category: 'Trophy Fish', species: 'moldfin', tier: 'gold', liquid: 'lava', chance: 0.02, zones: ['Mystic Marsh', 'Scarleton'], zone: 'Mystic Marsh, Scarleton', text: 'Поплавок в зоне Mystic Marsh.' },
+      'fishing:G': { kind: 'fishing', output: 'GOLDEN_FISH_BRONZE', where: 'island:crimson_isle', category: 'Trophy Fish', species: 'golden_fish', tier: 'bronze', liquid: 'lava', zones: [], zone: null, text: 'Появляется не раньше 8 минут рыбалки.' },
+      'fishing:S': { kind: 'fishing', output: 'SPONGE', where: 'water', category: 'Water' },
+    },
+    nodes: { 'island:crimson_isle': { kind: 'island', title: 'Crimson Isle' }, 'island:mining_3': { kind: 'island', title: 'Dwarven Mines' }, 'event:spooky': { kind: 'event', title: 'Spooky Festival' } },
+    edges: [],
+  };
+  assert.equal(placeName(c, 'island:crimson_isle'), 'Crimson Isle');
+  assert.equal(placeName(c, 'mining_3'), 'Dwarven Mines');
+  assert.equal(placeName(c, 'event:spooky'), 'Spooky Festival');
+  assert.equal(placeName(c, 'island:lotus_atoll'), 'Lotus Atoll');
+  assert.equal(placeName(c, 'lava'), 'лава');
+  assert.equal(placeName(c, 'Runic mobs'), 'Runic mobs');
+  const [m] = waysFor('MOLDFIN_GOLD', c);
+  assert.equal(m.place, 'Crimson Isle');
+  assert.deepEqual(m.zones, ['Mystic Marsh', 'Scarleton']);
+  assert.equal(m.chance, 0.02);
+  assert.ok(m.notes.some(t => /Золото — 2% уловов/.test(t) && /100-й улов/.test(t)));
+  assert.equal(m.guide.path, 'guides/trophy');
+  const [g] = waysFor('GOLDEN_FISH_BRONZE', c);
+  assert.equal(g.chance, null);
+  assert.match(g.chanceText, /8–12 минут/);
+  assert.ok(!g.notes.some(t => /Trophy Chance умножает/.test(t)), 'Golden Fish стат не касается');
+  assert.equal(waysFor('SPONGE', c)[0].liquid, 'water');
+  assert.equal(waysFor('SPONGE', c)[0].place, null);
+});

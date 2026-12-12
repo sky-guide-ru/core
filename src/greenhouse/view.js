@@ -1,14 +1,12 @@
 // Раздел «Greenhouse» для сайта: всё, что нужно странице, одним ответом, и разбор запросов сетки.
 import { greenhouseData, plantingList } from './data.js';
 import { checkGrid, planGrid, spots, SIZE } from './grid.js';
-import { profitRows, growthCycleHours, VINE, VINE_CHANCE } from './profit.js';
+import { profitRows, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
 import { generalFarmingFortune } from '../market/crop-fortune.js';
 
 const CELLS = SIZE * SIZE;
-// У нового Greenhouse открыты 12 клеток в середине: Hypixel отдаёт только клетки, открытые за Ethereal Vine
-// (garden.greenhouse_slots), и у игрока с 88 такими клетками в списке нет именно этих двенадцати (сверено 07.12.2026).
-export const START_CELLS = 12;
-const START = [34, 35, 43, 44, 45, 46, 53, 54, 55, 56, 64, 65];
+// Клетки, открытые у нового Greenhouse, — факт справочника (catalog/data/greenhouse-facts.json)
+export const START_CELLS = START.length;
 const startOpen = () => [...START];
 const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
 

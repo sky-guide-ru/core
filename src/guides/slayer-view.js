@@ -84,12 +84,20 @@ export function bossDrops(ctx, key, rng, lvl = 0) {
 }
 
 /** Путь по этапам: вещи этого слеера (за уровни, из дропа и из его материалов) от Начала до Endgame */
+/** Дропы, которые есть только у босса: без гемов и без вещей, что крафтят из обычных ресурсов (Enchanted Blaze Powder, Blaze Rod), — иначе в путь слеера попадают чужие вещи вроде Fire Talisman */
+export function ownDrops(cat, ids) {
+  const dropped = new Set(ids);
+  const srcOf = id => (card(cat, id)?.sources || []).map(k => cat.sources?.[k]).filter(Boolean);
+  return ids.filter(id => card(cat, id)?.kind !== 'gemstone' && !srcOf(id).some(x => x.kind === 'craft' && !(x.inputs || []).every(n => dropped.has(n.id))));
+}
+
 export function slayerStages(ctx, { key, lvl, unlocks, dropIds }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const ids = new Set(Object.values(unlocks).flatMap(u => [...u.recipes, ...u.wear]));
-  for (const id of dropIds) ids.add(id);
-  for (const u of dropUses(cat, dropIds)) ids.add(u.id);
+  const own = ownDrops(cat, dropIds);
+  for (const id of own) ids.add(id);
+  for (const u of dropUses(cat, own)) ids.add(u.id);
   const here = lvl > 0 ? hereByLevel(lvl, HERE_STEPS) : null;
   return stagesView(ctx, [...ids], { here, hereLabel: here ? tx`${REQ_LABEL[key]} Slayer ${lvl}` : '' });
 }
@@ -99,7 +107,7 @@ export function crossView(ctx, { dropIds }) {
   const cat = ctx.catalog;
   if (!cat) return null;
   const byBranch = new Map();
-  for (const u of dropUses(cat, dropIds)) {
+  for (const u of dropUses(cat, ownDrops(cat, dropIds))) {
     for (const b of branchesOf(cat, u.id)) if (b !== 'slayer' && b !== 'combat') (byBranch.get(b) || byBranch.set(b, []).get(b)).push(u);
   }
   if (!byBranch.size) return null;
@@ -170,8 +178,8 @@ const GEAR_TIPS = {
     { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
   ],
   wolf: [
-    { name: 'Броня', path: [['MASTIFF_CHESTPLATE', 'Mastiff Armor'], ['HELMET_OF_THE_PACK', 'Armor of the Pack']], hint: 'Босс бьёт истинным уроном (True Damage): важны Health и True Defense. Sorrow и Necron тоже подходят.' },
-    { name: 'Оружие', path: [['SHAMAN_SWORD', 'Shaman Sword'], ['EDIBLE_MACE', 'Edible Mace'], ['POOCH_SWORD', 'Pooch Sword']], hint: 'Подойдёт и любой сильный меч ближнего боя, например Hyperion.' },
+    { name: 'Броня', path: [['HELMET_OF_THE_PACK', 'Armor of the Pack'], ['MASTIFF_CHESTPLATE', 'Mastiff Armor'], ['WOLFHOUND_CHESTPLATE', 'Wolfhound Armor']], hint: 'С 0.28 Armor of the Pack — младшая версия Mastiff (уровень 3), Mastiff — уровень 5, Wolfhound — уровень 7. Босс бьёт истинным уроном: важны Health и True Defense.' },
+    { name: 'Оружие', path: [['EDIBLE_MACE', 'Edible Mace'], ['SHAMAN_SWORD', 'Shaman Sword'], ['POOCH_SWORD', 'Pooch Sword']], hint: 'Edible Mace — уровень 2, Shaman Sword — 4, Pooch Sword — 6. Все три бьют по Bloodfrenzy босса. Подойдёт и любой сильный меч ближнего боя, например Hyperion.' },
     { name: 'Питомец', ord: true, path: [['TIGER;4', 'Tiger'], ['ENDER_DRAGON;4', 'Ender Dragon'], ['GOLDEN_DRAGON;4', 'Golden Dragon']], hint: 'Подробнее — в блоке «Питомцы для слееров» выше.' },
   ],
   enderman: [
@@ -182,7 +190,7 @@ const GEAR_TIPS = {
   blaze: [
     { name: 'Кинжал Ashen и Auric', path: [['FIREDUST_DAGGER', 'Firedust Dagger'], ['BURSTFIRE_DAGGER', 'Kindlebane Dagger'], ['HEARTFIRE_DAGGER', 'Pyrochaos Dagger']], hint: 'Босса бьют только кинжалы этого слеера. Нужны оба кинжала: щит требует то один, то другой.' },
     { name: 'Кинжал Spirit и Crystal', path: [['MAWDUST_DAGGER', 'Twilight Dagger'], ['BURSTMAW_DAGGER', 'Mawdredge Dagger'], ['HEARTMAW_DAGGER', 'Deathripper Dagger']], hint: 'Против щита переключай аттюнмент кинжала правой кнопкой, чтобы цвет совпал.' },
-    { name: 'Броня', path: [['CRIMSON_CHESTPLATE', 'Crimson Armor', 'ближний бой'], ['AURORA_CHESTPLATE', 'Aurora Armor', 'маг']], hint: 'Сеты из сундуков Kuudra под свою роль: Crimson Armor — к кинжалам, Aurora Armor — к магии. На старте хватит любой сильной брони.' },
+    { name: 'Броня', path: [['CRIMSON_CHESTPLATE', 'Crimson Armor']], hint: 'Dominus у Crimson Armor бьёт сквозь Hellion Shield (Crimson Swipes), а способности и магия режутся на 99%: Aurora и маг-сеты здесь не нужны. Тир Kuudra — любой, что надет по ношению; на старте хватит любой сильной брони ближнего боя.' },
     { name: 'Питомец', ord: true, path: [['DROPLET_WISP;1', 'Droplet Wisp'], ['FROST_WISP;2', 'Frost Wisp'], ['GLACIAL_WISP;3', 'Glacial Wisp'], ['SUBZERO_WISP;4', 'Subzero Wisp']], hint: 'Wisp лечит у огненных столбов и защищает от Blaze. Каждый следующий — улучшение прошлого.' },
   ],
   vampire: [

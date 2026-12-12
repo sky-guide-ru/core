@@ -3,26 +3,36 @@
 // SkyHanni-REPO constants/EnigmaSouls.json и island_graphs/THE_RIFT.json (координаты душ и глаз, MIT).
 // Имена собственные (зоны, NPC, предметы) оставлены английскими, как в игре.
 
+import RIFT_FACTS from '../catalog/data/rift-facts.json' with { type: 'json' };
+
+// Условия входа в зоны — факт игры, лежит в справочнике (catalog/data/rift-facts.json), здесь только текст для гайда.
+const FACTS = RIFT_FACTS.zones;
+const charmName = type => TIMECHARMS.find(c => c.type === type)?.name || type;
+const riftTime = min => `${min}:00`;
+export function zoneGate(id) {
+  const f = FACTS[id];
+  if (!f) return null;
+  if (!f.charms.length && !f.minRiftMinutes && !f.extra) return null;
+  const parts = [];
+  if (f.charms.length) parts.push(`${f.charms.length > 1 ? 'Нужны' : 'Нужен'} в галерее Elise: ${f.charms.map(charmName).join(' и ')}.`);
+  if (f.via) parts.push(`Вход через ${f.via}.`);
+  if (f.extra) parts.push(`Ещё: ${f.extra}.`);
+  if (f.minRiftMinutes) parts.push(`На входе должно оставаться минимум ${riftTime(f.minRiftMinutes)} Rift Time.`);
+  return parts.join(' ');
+}
+
 // Зоны в порядке прохождения
 export const AREAS = [
   { id: 'wyld_woods', name: 'Wyld Woods', ru: 'Дикий лес', boundary: null,
     about: 'Стартовая зона: Enigma и его плащ, Porhtal, Argofay на деревьях, мини-квесты на Wyld-броню и Wyld Sword.' },
-  { id: 'black_lagoon', name: 'Black Lagoon', ru: 'Чёрная лагуна', boundary: 'black_lagoon', gate: 'Рядом со стартом, отдельного условия нет.',
-    about: 'Лагуна с хижиной Reed, учёные и Leech Supreme, Roy продаёт душу. Все 5 душ лагуны простые.' },
-  { id: 'west_village', name: 'West Village', ru: 'Западная деревня', boundary: 'west_village', gate: 'Открывается, когда Supreme Timecharm поставлен в галерею Elise.',
-    about: 'Mirrorverse доктора Emmett, Kat и заражённый дом, гонка Gunther, Sorcerer Okron с глифами.' },
-  { id: 'dreadfarm', name: 'Dreadfarm', ru: 'Жуткая ферма', boundary: 'dreadfarm', gate: 'Идёт сразу за West Village.',
-    about: 'Фермерская зона Shania. Квест Shania даёт Chicken Leggs и Blowgun — он нужен для душ с шариками и кнопками.' },
-  { id: 'village_plaza', name: 'Village Plaza', ru: 'Деревенская площадь', boundary: 'village_plaza', gate: 'Нужны два таймчарма в галерее: Chicken N Egg и Mirrorverse.',
-    about: 'Центр Rift: Barry и протестующие, детектив Amog, аукционы Shen, Seymour и его кроссовки.' },
-  { id: 'living_cave', name: 'Living Cave', ru: 'Живая пещера', boundary: 'living_cave', gate: 'Нужен SkyBlock Citizen Timecharm (квест Barry).',
-    about: 'Живой металл: Self-Recursive Pickaxe, броня Living Metal, внизу Living Stillness с Frozilles.' },
-  { id: 'colosseum', name: 'Colosseum', ru: 'Колизей', boundary: 'colosseum', gate: 'Нужен Living Timecharm.',
-    about: 'Групповой босс Bacte (из него Globulate Timecharm) и Mole с душой «Full Circle».' },
-  { id: 'stillgore_chateau', name: 'Stillgore Château', ru: 'Замок Stillgore', boundary: 'stillgore_chateau', gate: 'Нужен Globulate Timecharm: Barrier Street (от 10:00 Rift Time), паркур Photon Pathway (или 150 000 Motes у Phaser) и разговор с Deer.',
-    about: 'Вампиры, Maddox и Vampire Slayer, Healing Melon. Монстры здесь бьют по ❤ здоровью, а не по времени.' },
-  { id: 'mountaintop', name: 'Mountaintop', ru: 'Горная вершина', boundary: 'mountaintop', gate: 'Подъём съедает много Rift Time: бери запас минимум минут на 10, на Walk of Fame — около 40.',
-    about: 'Самая поздняя зона: Eleanor, Ubik, Sun Gecko, коллекция Timite и Celestial Timecharm.' },
+  { id: 'black_lagoon', name: 'Black Lagoon', ru: 'Чёрная лагуна', boundary: 'black_lagoon', about: 'Лагуна с хижиной Reed, учёные и Leech Supreme, Roy продаёт душу. Все 5 душ лагуны простые.' },
+  { id: 'west_village', name: 'West Village', ru: 'Западная деревня', boundary: 'west_village', about: 'Mirrorverse доктора Emmett, Kat и заражённый дом, гонка Gunther, Sorcerer Okron с глифами.' },
+  { id: 'dreadfarm', name: 'Dreadfarm', ru: 'Жуткая ферма', boundary: 'dreadfarm', about: 'Фермерская зона Shania. Квест Shania даёт Chicken Leggs и Blowgun — он нужен для душ с шариками и кнопками.' },
+  { id: 'village_plaza', name: 'Village Plaza', ru: 'Деревенская площадь', boundary: 'village_plaza', about: 'Центр Rift: Barry и протестующие, детектив Amog, аукционы Shen, Seymour и его кроссовки.' },
+  { id: 'living_cave', name: 'Living Cave', ru: 'Живая пещера', boundary: 'living_cave', about: 'Живой металл: Self-Recursive Pickaxe, броня Living Metal, внизу Living Stillness с Frozilles.' },
+  { id: 'colosseum', name: 'Colosseum', ru: 'Колизей', boundary: 'colosseum', about: 'Групповой босс Bacte (из него Globulate Timecharm) и Mole с душой «Full Circle».' },
+  { id: 'stillgore_chateau', name: 'Stillgore Château', ru: 'Замок Stillgore', boundary: 'stillgore_chateau', about: 'Вампиры, Maddox и Vampire Slayer, Healing Melon. Монстры здесь бьют по ❤ здоровью, а не по времени.' },
+  { id: 'mountaintop', name: 'Mountaintop', ru: 'Горная вершина', boundary: 'mountaintop', about: 'Самая поздняя зона: Eleanor, Ubik, Sun Gecko, коллекция Timite и Celestial Timecharm.' },
 ];
 
 // 52 Enigma Souls. api — коды из profile.rift.enigma.found_souls, которые проверены на реальном профиле.
@@ -46,8 +56,8 @@ export const SOULS = [
   { id: 'rocks_enigma', area: 'black_lagoon', name: 'Spinning Runes', pos: '-93:73:36', api: ['ROCKS_GAME_SOUL'], hint: 'Поверни все руны лицом к дереву.' },
   { id: 'tel_kar', area: 'black_lagoon', name: 'Tel Kar', pos: '-115:69:61', api: ['TELKAR'], hint: 'Поговори с Tel Kar и выслушай его рассказ о Rift.' },
   // West Village
-  { id: 'cake_house_1', area: 'west_village', name: 'Cake House #1', pos: '-95:76:-82', api: ['RIFT_CAKE'], hint: 'Две души спрятаны внутри торта в «тортовом» доме.' },
-  { id: 'cake_house_2', area: 'west_village', name: 'Cake House #2', pos: '-94:70:-84', api: ['RIFT_CAKE_2'], hint: 'Вторая душа в том же торте.' },
+  { id: 'cake_house_1', area: 'west_village', name: 'Cake House #1', pos: '-94:70:-84', api: ['RIFT_CAKE'], hint: 'Первый этаж Cake House.' },
+  { id: 'cake_house_2', area: 'west_village', name: 'Cake House #2', pos: '-95:76:-82', api: ['RIFT_CAKE_2'], hint: 'Второй этаж Cake House.' },
   { id: 'dolphin_soul', area: 'west_village', name: 'Dolphin Parkour', pos: '-38:44:130', api: ['DOLPHIN_PARKOUR'], hint: 'Водный паркур «как дельфин» — на самом деле под Wyld Woods.' },
   { id: 'hot_dog', area: 'west_village', name: 'Hot Dog Contest', pos: '-102:72:-103', api: [], hint: 'Помоги Joey McPizza выиграть конкурс по поеданию хот-догов.' },
   { id: 'kat_soul', area: 'west_village', name: 'Fake Neuroscience', pos: '-34:71:-88', api: [], hint: 'Помоги Kat очистить дом; Key to Kat Soul стоит 40 Silverfish.' },
@@ -115,6 +125,8 @@ export const TIMECHARMS = [
   { type: 'mountain', id: 'RIFT_TROPHY_MOUNTAIN', name: 'Celestial Timecharm', area: 'mountaintop',
     how: 'Последний таймчарм: помоги всем Eleanor на вершине и пройди испытания Shen.' },
 ];
+
+for (const a of AREAS) a.gate = zoneGate(a.id) || (a.id === 'black_lagoon' ? 'Рядом со стартом, отдельного условия нет.' : undefined);
 
 // Глаза Porhtal: profile.rift.wither_cage.killed_eyes. key — код из API, match — запасной поиск по подстроке.
 export const EYES = [

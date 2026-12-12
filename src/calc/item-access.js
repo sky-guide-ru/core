@@ -37,7 +37,12 @@ function structured(r, m) {
       return { key: JSON.stringify(r), text: checks.map(c => c.text).join(tx` или `), ok: checks.some(c => c.ok === true) ? true : checks.some(c => c.ok == null) ? null : false };
     }
     case 'CHOCOLATE_FACTORY': return result('chocolate', `Chocolate Factory ${level}`, m?.extras?.chocolate?.prestige, level);
-    case 'TROPHY_FISHING': return { key: JSON.stringify(r), text: `Trophy Fishing: ${title(r.trophy_type)} ${title(r.reward)}`, ok: null };
+    case 'TROPHY_FISHING': {
+      // Лавовые награды Odger (Hunter Armor): API хранит номера полученных наград 1..4 (Bronze..Diamond)
+      const n = ({ BRONZE: 1, SILVER: 2, GOLD: 3, DIAMOND: 4 })[r.reward];
+      const got = r.trophy_type === 'LAVA' && n && Array.isArray(m?.fishing?.trophyFish?.rewards) ? m.fishing.trophyFish.rewards.map(Number).includes(n) : null;
+      return { key: JSON.stringify(r), text: `Trophy Fishing: ${title(r.trophy_type)} ${title(r.reward)}`, ok: got };
+    }
     case 'TARGET_PRACTICE': return { key: JSON.stringify(r), text: `Target Practice ${r.mode}`, ok: null };
     case 'CHAPTER_TIER': return { key: JSON.stringify(r), text: `${title(r.chapter)} ${r.tier}`, ok: null };
     case 'EASTER_RABBIT': return { key: JSON.stringify(r), text: `Hoppity: ${title(r.rabbit)}`, ok: null };

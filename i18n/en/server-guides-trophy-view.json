@@ -41,5 +41,8 @@
  "нужна": "needed",
  "для Хотспотов": "for Hotspots",
  "Master быстрее на {0}": "Master {0} faster",
- "от ": "from "
+ "от ": "from ",
+ "{0} и ещё {1}": "{0} and {1} more",
+ "Гейзер (x y z)": "Geyser (x y z)",
+ "Координаты (x y z)": "Coordinates (x y z)"
 }

@@ -13,7 +13,7 @@ export const SLAYER_COST = {
 };
 // Опыт слеера за босса по тирам (NEU leveling.slayer_boss_xp / slayer_boss_xp_type)
 export const SLAYER_BOSS_XP = { default: [5, 25, 100, 500, 1500], vampire: [10, 25, 60, 120, 150] };
-export const SLAYER_MAX_TIER = { zombie: 5, spider: 5, wolf: 4, enderman: 4, blaze: 4, vampire: 5 };
+export const SLAYER_MAX_TIER = { zombie: 5, spider: 5, wolf: 5, enderman: 4, blaze: 4, vampire: 5 };
 
 export const SLAYER_INFO = {
   zombie: {
@@ -55,14 +55,15 @@ export const SLAYER_INFO = {
     title: 'Sven Packmaster', ru: 'Волк', icon: 'MASTIFF_HELMET', where: 'Hub → Ruins или Howling Cave в Парке',
     unlock: 'Нужен Tarantula Broodfather T2',
     tiers: [
-      { hp: '2 000', mech: 'Agile: маленький и быстрый, попасть труднее' },
-      { hp: '40 тыс.', mech: 'True Damage: 10 урона за удар мимо Defense' },
-      { hp: '750 тыс.', mech: 'Call the Pups на 50% HP: 5 щенков, босс неуязвим, пока они живы; True Damage 50' },
-      { hp: '2 млн', mech: 'То же, True Damage 440 за удар; лучший тир для фарма' },
+      { hp: '10 тыс.', mech: 'Maul бьёт по площади каждую секунду; на 50% HP зовёт 1 Alpha Pup (босс получает −25% урона, пока он жив)' },
+      { hp: '500 тыс.', mech: 'Maul с 10 True Damage; Ferocious Charge — рывок с истинным уроном; на 50% HP 2 Alpha Pup' },
+      { hp: '2,5 млн', mech: 'Добавляется Howl: 3 с урона по площади; Bloodfrenzy копится от попаданий и убийств щенков; на 50% HP 3 Alpha Pup' },
+      { hp: '10 млн', mech: 'То же, True Damage в Maul 200; на 50% HP 4 Alpha Pup, среди них Explosive Wolf со взрывом в 5 блоков' },
+      { hp: '60 млн', mech: 'Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них' },
     ],
     gear: [
-      'Нужна истинная защита (True Defense): Mastiff даёт много здоровья, Sorrow/Necron тоже подходят',
-      'Оружие: Pooch Sword (6 уровень) или любой сильный мили-меч, Hyperion',
+      'Нужна истинная защита (True Defense) и запас здоровья: Maul и рывок бьют мимо Defense',
+      'Оружие: Pooch Sword (6 уровень) или любой сильный мили-меч, Hyperion; Shaman Sword и Edible Mace с 0.28 бьют по Bloodfrenzy',
       'Питомец: Golden Dragon или Tiger',
     ],
     money: 'Wolf Teeth и Golden Tooth стабильно продаются. Редкие: Overflux Capacitor (дорогой), Red Claw Egg, Grizzly Bait, Couture Rune.',
@@ -77,7 +78,7 @@ export const SLAYER_INFO = {
       { hp: '210 млн', mech: 'Лучи Broken Heart Radiation (8 с неуязвимости), щит 100 ударов' },
     ],
     gear: [
-      'Броня: Final Destination (4 уровень) — сильнее с каждым убитым эндерменом',
+      'Броня: Final Destination (3 уровень) — сильнее с каждым убитым эндерменом',
       'Оружие: Voidedge → Vorpal → Atomsplit Katana; на T4 многие бьют Hyperion или Terminator',
       'Щит ломается количеством ударов, а не уроном: Terminator и Atomsplit сбивают его быстрее всего',
       'Питомец: Ender Dragon или Golden Dragon',
@@ -89,14 +90,15 @@ export const SLAYER_INFO = {
     unlock: 'Нужен Voidgloom Seraph T3',
     tiers: [
       { hp: '2,5 млн', mech: 'Immolate: истинный урон каждую секунду; на 50% HP делится на Quazii и Typhoeus' },
-      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если аттюнмент кинжала не совпал; щит меняется каждые 8 ударов. Fire Pillars: сломай столб 8 ударами за 7 с' },
-      { hp: '45 млн', mech: 'Огненные ямы (DDR Apocalypse), луч у Quazii' },
-      { hp: '150 млн', mech: 'Огненный след у Typhoeus, демоны делятся на 2/3 и 1/3 HP' },
+      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если аттюнмент кинжала не совпал; щит меняется каждые 8 ударов. С 50% HP Fire Pillars: сломай столб 8 ударами за 7 с' },
+      { hp: '45 млн', mech: 'Демоны делятся дважды, на 2/3 и 1/3 HP. С 1/3 HP огненные ямы DDR Apocalypse (950 true damage в секунду); луч ROFLcopter у Quazii лечит его' },
+      { hp: '150 млн', mech: 'Как T3, но ямы бьют на 2 865 в секунду; у Typhoeus огненный след (1 350 true damage)' },
     ],
     gear: [
       'Оружие: только кинжалы блейз-слеера — Firedust или Twilight (2 уровень) → Kindlebane или Mawdredge (4) → Pyrochaos или Deathripper (6)',
       'Против щита переключай аттюнмент кинжала (ПКМ), чтобы цвет совпадал',
-      'Броня: Crimson (мили) с Kuudra или Aurora; на старте хватит любой сильной брони',
+      'Урон чар идёт сквозь щит (вики: One For All для многих — лучший выбор по DPS); Opal Gemstone в боевых слотах брони и кинжалов гасит true damage босса',
+      'Броня: Crimson Armor из сундуков Kuudra — её Dominus бьёт сквозь Hellion Shield (Crimson Swipes); способности и магия режутся на 99%, поэтому Aurora и маг-сеты не нужны. На старте хватит любой сильной брони ближнего боя',
     ],
     money: 'Дорогие редкие дропы: High Class Archfiend Dice, Fine Opal Gemstone, Kelvin/Subzero Inverter, Scorched Power Crystal, Wilson\'s Engineering Plans. Ещё Derelict Ashe и Enchanted Blaze Powder.',
   },
@@ -124,9 +126,9 @@ export const SLAYER_INFO = {
 export const SLAYER_UNLOCKS = {
   zombie: { 1: ['WAND_OF_HEALING'], 2: ['ZOMBIE_RING', 'REVENANT_VISCERA'], 3: ['REVENANT_SWORD', 'CRYSTALLIZED_HEART', 'WAND_OF_MENDING'], 4: ['REVENANT_BOOTS', 'REVENANT_LEGGINGS'], 5: ['REVENANT_CHESTPLATE', 'DEVOUR_RING', 'VOODOO_DOLL', 'REVENANT_GENERATOR_1'], 6: ['REAPER_SWORD', 'REVIVED_HEART', 'WAND_OF_RESTORATION'], 7: ['REAPER_MASK', 'REAPER_SCYTHE', 'REAPER_CHESTPLATE', 'ZOMBIE_ARTIFACT', 'WAND_OF_ATONEMENT'], 8: ['AXE_OF_THE_SHREDDED', 'WARDEN_HELMET', 'REAPER_ORB'], 9: ['REVENANT_GENERATOR_12'] },
   spider: { 1: ['SPIDER_RING'], 2: ['TARANTULA_SILK'], 3: ['RECLUSE_FANG', 'SCORPION_BOW'], 4: ['TARANTULA_BOOTS', 'TARANTULA_LEGGINGS'], 5: ['TARANTULA_HELMET', 'TARANTULA_CHESTPLATE', 'TARANTULA_GENERATOR_1'], 6: ['SCORPION_FOIL', 'SPIDER_ARTIFACT', 'TARANTULA_TALISMAN'], 7: ['PRIMORDIAL_CHESTPLATE', 'MOSQUITO_BOW', 'TARANTULA_RING', 'SURVIVOR_CUBE'], 8: ['STING', 'THE_PRIMORDIAL'] },
-  wolf: { 1: ['RED_CLAW_TALISMAN'], 2: ['RADIANT_POWER_ORB'], 3: ['SHAMAN_SWORD', 'AATROX_BATPHONE'], 4: ['MASTIFF_CHESTPLATE', 'MASTIFF_HELMET'], 5: ['RED_CLAW_RING', 'RED_CLAW_ARTIFACT', 'WEIRD_TUBA'], 6: ['POOCH_SWORD', 'CHESTPLATE_OF_THE_PACK', 'MANA_FLUX_POWER_ORB'], 7: ['OVERFLUX_POWER_ORB', 'HUNTER_TALISMAN', 'HUNTER_RING'] },
+  wolf: { 1: ['RED_CLAW_TALISMAN'], 2: ['RADIANT_POWER_ORB', 'EDIBLE_MACE'], 3: ['AATROX_BATPHONE', 'HELMET_OF_THE_PACK', 'CHESTPLATE_OF_THE_PACK'], 4: ['SHAMAN_SWORD', 'RED_CLAW_RING', 'MANA_FLUX_POWER_ORB'], 5: ['MASTIFF_CHESTPLATE', 'MASTIFF_HELMET', 'RED_CLAW_ARTIFACT', 'WEIRD_TUBA'], 6: ['POOCH_SWORD', 'HUNTER_TALISMAN', 'OVERFLUX_POWER_ORB', 'SLAYENT_RING', 'SLAYER_PROMOTION', 'WOLF_REPELLENT'], 7: ['HUNTER_RING', 'PLASMAFLUX_POWER_ORB', 'WOLFHOUND_CHESTPLATE', 'WOLFHOUND_HELMET', 'BLOOD_INJECTOR'], 8: ['ETHOLOGIST_ARTIFACT', 'VENGEFUL_MONARCH_GLOVES', 'WOLF_FUR_MIXIN'] },
   enderman: { 1: ['VOIDWALKER_KATANA'], 2: ['SOULFLOW_PILE', 'NULL_OVOID', 'LESSER_SOULFLOW_ENGINE'], 3: ['VOIDEDGE_KATANA', 'SOUL_ESOWARD'], 4: ['FINAL_DESTINATION_CHESTPLATE', 'VOIDLING_GENERATOR_1', 'POCKET_ESPRESSO_MACHINE'], 5: ['VORPAL_KATANA', 'JUJU_SHORTBOW', 'GLOOMLOCK_GRIMOIRE', 'SOULFLOW_ENGINE', 'HANDY_BLOOD_CHALICE'], 6: ['ATOMSPLIT_KATANA', 'ASPECT_OF_THE_VOID', 'GYROKINETIC_WAND', 'SINSEEKER_SCYTHE'], 7: ['TERMINATOR', 'ENDER_RELIC', 'ETHERWARP_CONDUIT', 'SOULFLOW_SUPERCELL'] },
-  blaze: { 2: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'], 3: ['BURSTSTOPPER_TALISMAN', 'INFERNO_GENERATOR_1', 'WARNING_FLARE'], 4: ['BURSTFIRE_DAGGER', 'BURSTMAW_DAGGER', 'DEMONLORD_GAUNTLET', 'SMOLDERING_CHAMBERS_TRAVEL_SCROLL'], 5: ['DESTRUCTION_CLOAK'], 6: ['HEARTFIRE_DAGGER', 'HEARTMAW_DAGGER', 'ALERT_FLARE'], 7: ['ANNIHILATION_CLOAK', 'BURSTSTOPPER_ARTIFACT', 'SOS_FLARE'], 8: ['GABAGOEY_MIXIN'] },
+  blaze: { 2: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'], 3: ['BURSTSTOPPER_TALISMAN', 'INFERNO_GENERATOR_1', 'WARNING_FLARE', 'UPGRADE_STONE_FROST'], 4: ['BURSTFIRE_DAGGER', 'BURSTMAW_DAGGER', 'DEMONLORD_GAUNTLET', 'SMOLDERING_CHAMBERS_TRAVEL_SCROLL'], 5: ['DESTRUCTION_CLOAK', 'UPGRADE_STONE_GLACIAL'], 6: ['HEARTFIRE_DAGGER', 'HEARTMAW_DAGGER', 'ALERT_FLARE'], 7: ['ANNIHILATION_CLOAK', 'BURSTSTOPPER_ARTIFACT', 'SOS_FLARE', 'UPGRADE_STONE_SUBZERO'], 8: ['GABAGOEY_MIXIN'] },
   vampire: { 1: ['SILVER_LACED_KARAMBIT', 'ANTI_BITE_SCARF', 'HOLY_ICE'], 2: ['STEAK_STAKE', 'JUICY_HEALING_MELON'], 3: ['SHARP_STEAK_STAKE', 'LEGGINGS_OF_THE_COVEN', 'BLOODBADGE'], 4: ['SILVERTWIST_KARAMBIT', 'ANTI_BITE_SCARF_2'], 5: ['LIVELY_SEPULTURE_CHESTPLATE', 'VAMPIRE_DENTIST_RELIC'] },
 };
 
@@ -134,7 +136,7 @@ export const SLAYER_UNLOCKS = {
 export const SLAYER_RNG = {
   zombie: ['WARDEN_HEART', 'SHARD_OF_THE_SHREDDED', 'SCYTHE_BLADE', 'SEVERED_HAND', 'BEHEADED_HORROR', 'REVENANT_CATALYST', 'UNDEAD_CATALYST', 'SNAKE_RUNE;1', 'SMITE;6', 'FESTERING_MAGGOT'],
   spider: ['PRIMORDIAL_EYE', 'SHRIVELED_WASP', 'ENSNARED_SNAIL', 'DIGESTED_MOSQUITO', 'TARANTULA_TALISMAN', 'FLY_SWATTER', 'VIAL_OF_VENOM', 'TARANTULA_CATALYST', 'BANE_OF_ARTHROPODS;6', 'BITE_RUNE;1'],
-  wolf: ['OVERFLUX_CAPACITOR', 'GRIZZLY_BAIT', 'RED_CLAW_EGG', 'COUTURE_RUNE;1', 'HAMSTER_WHEEL', 'FURBALL', 'CRITICAL;6', 'SPIRIT_RUNE;1'],
+  wolf: ['OVERFLUX_CAPACITOR', 'GRIZZLY_BAIT', 'RED_CLAW_EGG', 'COUTURE_RUNE;1', 'HAMSTER_WHEEL', 'FURBALL', 'CRITICAL;6', 'BUTCHER;6', 'SPIRIT_RUNE;1', 'SLAYENT_RING', 'EVER_REGENERATING_HEART', 'NATURE_SPIRIT', 'POINTY_EYE', 'SOUL_OF_THE_OMEGA', 'PLASMA_NUCLEUS'],
   enderman: ['JUDGEMENT_CORE', 'EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER', 'ENDSTONE_IDOL', 'ETHERWARP_MERGER', 'HANDY_BLOOD_CHALICE', 'POCKET_ESPRESSO_MACHINE', 'SINFUL_DICE', 'TRANSMISSION_TUNER', 'NULL_ATOM', 'SUMMONING_EYE', 'HAZMAT_ENDERMAN', 'DRAGON_RUNE;1', 'ENDERSNAKE_RUNE;1'],
   blaze: ['HIGH_CLASS_ARCHFIEND_DICE', 'WILSON_ENGINEERING_PLANS', 'SUBZERO_INVERTER', 'KELVIN_INVERTER', 'FINE_OPAL_GEM', 'SCORCHED_POWER_CRYSTAL', 'ARCHFIEND_DICE', 'MANA_DISINTEGRATOR', 'SCORCHED_BOOKS', 'FIERY_BURST_RUNE;1', 'LAVATEARS_RUNE;1', 'CRUDE_GABAGOOL_DISTILLATE', 'WISP_POTION'],
   vampire: ['MCGRUBBER_BURGER', 'UNFANGED_VAMPIRE_PART', 'BUBBA_BLISTER', 'GUARDIAN_LUCKY_BLOCK', 'SOULTWIST_RUNE;1', 'CHOCOLATE_CHIP'],
@@ -190,11 +192,19 @@ export const CLASS_GEAR = {
     note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).' },
   tank: { weapons: ['ASTRAEA', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'LIVID_DAGGER', 'HYPER_CLEAVER'],
     armor: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'с F7']],
-    armorHint: 'Шлем танка — Reaper Mask.',
+    armorHint: 'Шлем танка — линия Mender (Mender Crown с F6). Reaper Mask потерял двойной Vitality и Mending в июне 2026 и устарел.',
     note: 'Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.' },
   healer: { weapons: ['TERMINATOR', 'JUJU_SHORTBOW', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'SHADOW_FURY', 'HYPER_CLEAVER'], armor: ARMOR_DMG('STRONG_DRAGON_CHESTPLATE'),
-    armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6) или Reaper Mask.',
+    armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6).',
     note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.' },
+};
+// Какие отдельные части советует вики по классам (Tutorial: <класс> Guide) — выбор редакторский; что они дают (бонус стрелам,
+// ×2 статов, Ability Damage, лечение), берётся из лора NEU: card.labels.piece и card.stats. Golden/Diamond Head — из справочника целиком.
+export const CLASS_PARTS = {
+  archer: ['SKELETON_MASTER_CHESTPLATE', 'SPEED_WITHER_BOOTS'],
+  mage: ['WITHER_GOGGLES'],
+  tank: ['MENDER_CROWN'],
+  healer: ['MENDER_FEDORA', 'MENDER_CROWN'],
 };
 export const DUNGEON_ESSENTIALS = [
   { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с (M4 / покупка)' },
@@ -223,4 +233,4 @@ export const KUUDRA_SETS = [
   { base: 'FERVOR', bonus: 'Fervor', role: 'танк', for: ['tank'], style: 'tank' },
   { base: 'HOLLOW', bonus: 'Spirit', role: 'поддержка', for: [], style: 'healer' },
 ];
-export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'ENRAGER', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];
+export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];

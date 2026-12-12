@@ -55,5 +55,6 @@
  "заплатить {0} монет{1}": "pay {0} coins{1}",
  "принести {0}× {1}{2}{3}": "bring {0}× {1}{2}{3}",
  " (нужна коллекция {0})": " (requires the {0} collection)",
- "{0} репутации Mages{1}": "{0} Mages reputation{1}"
+ "{0} репутации Mages{1}": "{0} Mages reputation{1}",
+ "Феи по четырём слоям сверху вниз: Lapis Quarry → Redstone Caverns (с Piglin's Den) → Slimehill → Diamond Reserve.": "Fairy Souls on the four layers from top to bottom: Lapis Quarry → Redstone Caverns (with the Piglin's Den) → Slimehill → Diamond Reserve."
 }

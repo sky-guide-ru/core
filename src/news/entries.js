@@ -14,10 +14,111 @@
 
 export const NEWS = [
   {
-    id: '2026-12-07-greenhouse', date: '2026-12-07', kind: 'better', title: 'Greenhouse: клетки и мутации из игры',
+    id: '2026-12-12-greenhouse', date: '2026-12-12', kind: 'better', title: 'Greenhouse: клетки и мутации из игры',
     items: [
       '[Развитие](greenhouse#path) само отмечает мутации, изученные в Crop Analyzer.',
       '[Сетка](greenhouse#grid) показывает клетки, открытые в игре, и подбирает посадку под них.',
+    ],
+  },
+  {
+    id: '2026-12-11-mining', date: '2026-12-11', kind: 'better', title: 'Mining: сборки HotM и Scatha',
+    items: [
+      'В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.',
+      'Scatha после патча 0.28: питомец падает только Common с шансом 0,75%, доход пересчитан.',
+      'Токены HotM: Core of the Mountain даёт +1 уже с 1 уровня, всего 25.',
+      'Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.',
+    ],
+  },
+  {
+    id: '2026-12-11-guidefacts', date: '2026-12-11', kind: 'fix', title: 'Гайды: цифры сверены с вики',
+    items: [
+      'Расчёт урона: Sharpness, Smite и Ender Slayer по актуальным значениям, HP и урон боссов Spider и Enderman обновлены.',
+      'Ender Dragon Pet: шансы 0,02% и 0,1% за глаз; Bestiary «Dragon» даёт +3 Magic Find за уровень.',
+      'Bal Pet после 0.28 падает Common, редкость поднимает Kat; токенов Heart of the Forest — 17.',
+      'Taming, Alchemy, Rift: цены Zog, уровни Fann, Exp Share до 47%, Pet Growth вместо Pet Luck, награды глаз Porhtal.',
+    ],
+  },
+  {
+    id: '2026-12-10-blazegear', date: '2026-12-10', kind: 'fix', title: 'Блок Equipment видит надетое',
+    items: [
+      'В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.',
+      'Для Blaze Slayer советуется Crimson Armor: Dominus пробивает Hellion Shield; уточнены тиры босса и апгрейд Wisp.',
+      'В «Недоступных вещах» гайдов слееров только боевые вещи; сет для Trophy Fishing там больше не показывается.',
+      'В «Что надеть» видно, что надето сейчас, если подобранный набор лежит в Wardrobe.',
+    ],
+  },
+  {
+    id: '2026-12-09-dungeonparts', date: '2026-12-09', kind: 'new', title: 'Dungeons: отдельные части брони',
+    items: [
+      'В [Классах](guides/dungeons#classes) появились части со своим бонусом без полного сета: Skeleton Master Chestplate, Wither Goggles, Mender.',
+      'Строка «Шлем по этажу»: Golden и Diamond Head для F1–F7 с прогрессом Boss Collection и тем, где взять.',
+      'Лучнику с Skeleton Master Chestplate показан средний удар до и после замены нагрудника.',
+      'Шлем танка и лекаря: вместо устаревшего Reaper Mask советуется линия Mender.',
+    ],
+  },
+  {
+    id: '2026-12-09-newicons', date: '2026-12-09', kind: 'fix', title: 'У новых предметов появились иконки',
+    items: [
+      'Предметы патча 0.28 (Fishing Outpost, Pet Growth и другие) показываются с настоящими иконками.',
+      'Описания «как в игре» у этих предметов переведены на русский.',
+    ],
+  },
+  {
+    id: '2026-12-09-hasteline', date: '2026-12-09', kind: 'fix', title: 'Линейка Haste учтена в Аксессуарах',
+    items: [
+      'Исправлена ошибка: [Аксессуары](accessories) предлагали Haste Talisman, когда в сумке уже Ring или Artifact.',
+      'То же исправлено для Wolf Ring и всей линейки Fish Affinity.',
+    ],
+  },
+  {
+    id: '2026-12-09-xmas', date: '2026-12-09', kind: 'better', title: 'Новогодняя тема стала наряднее',
+    items: [
+      'Над шапкой сайта мигает гирлянда, а остров на [Обзоре](overview) стоит под снегом, с ёлкой и подарками.',
+      'Снег теперь из резных снежинок трёх размеров, его стало больше.',
+      'Снег и гирлянда выключаются кнопками внизу меню, на телефоне — в «Ещё».',
+    ],
+  },
+  {
+    id: '2026-12-08-patch028', date: '2026-12-08', kind: 'better', title: 'Гайды под обновление 0.28',
+    items: [
+      '[Taming](guides/taming#xp): Pet Luck заменён на Pet Growth, опыт питомцев считается по новым источникам.',
+      '[Wolf Slayer](guides/slayer-wolf): появился Tier V, обновлены разблокировки и плащи Destruction и Annihilation.',
+      '[Mining](guides/mining): путь начинается с Golemforge и Deep Caverns, Garden-валюта теперь Brass.',
+    ],
+  },
+  {
+    id: '2026-12-07-drills', date: '2026-12-07', kind: 'fix', title: 'Буры показываются целиком',
+    items: [
+      'Иконки буров в [плане](roadmap) и [гайде Mining](guides/mining) рисуются целиком, а не одной рукоятью.',
+    ],
+  },
+  {
+    id: '2026-12-07-fisharmor', date: '2026-12-07', kind: 'fix', title: 'Совет по рыболовной броне точнее',
+    items: [
+      'Шаг про рыболовную броню в [«Что делать»](roadmap) считает с надетого сета: после Diver\'s Armor — Abyssal или Shark Scale.',
+    ],
+  },
+  {
+    id: '2026-12-07-islands', date: '2026-12-07', kind: 'new', title: 'Карты островов с NPC и душами',
+    items: [
+      'Fairy Souls в [Душах и коллекциях](guides/collectibles#fairy-sources) стоят точками на карте острова.',
+      'Страница NPC в [вики](wiki) показывает, где он стоит, и путь по тропам от ближайшего warp.',
+      'Карты есть для Hub, Spider\'s Den, Farming Islands, Dwarven Mines и Jerry\'s Workshop.',
+    ],
+  },
+  {
+    id: '2026-12-07-map', date: '2026-12-07', kind: 'new', title: 'Схема острова с путём до рыбы',
+    items: [
+      'Карточка трофейной рыбы в [вики](wiki) рисует Crimson Isle сверху: зона ловли, точка и путь по тропам.',
+      'Старт пути — любой warp острова или нажатие на схему там, где стоишь; длина пути считается в блоках.',
+      'Схему можно приблизить и развернуть на весь экран; в гайде [Trophy Fish](guides/trophy#fish) она открывается кнопкой у вида.',
+    ],
+  },
+  {
+    id: '2026-12-07-trophy', date: '2026-12-07', kind: 'better', title: 'Где ловить каждую Trophy Fish',
+    items: [
+      'Карточка трофейной рыбы в [вики](wiki) называет зону, условие ловли, шанс вида и долю тира.',
+      'Блок [Все 18 видов](guides/trophy#fish) в гайде Trophy Fish идёт сразу после наград Odger.',
     ],
   },
   {

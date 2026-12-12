@@ -2,12 +2,15 @@
 import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { CLASSES } from '../../i18n/ru.js';
-import { MASTER_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, RECIPES } from './combat/data.js';
+import { MASTER_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, RECIPES, CLASS_PARTS } from './combat/data.js';
 import { fmtCoins, plural, num, priceText, craftCost, methodText, sortNext, pieces, setPrice, nice } from './combat/util.js';
 import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
 import { planItemUpgrades } from '../analysis/item-upgrades.js';
 import { masterReadiness } from '../calc/power.js';
 import { tx } from '../../i18n/msg.js';
+import { arrowSwap } from '../calc/arrow-swap.js';
+import { mainWeapon } from './combat-guide.js';
+import { neuForCalc } from '../calc/power.js';
 import { analyzeEssence } from '../stash/index.js';
 import { constants } from './gathering-util.js';
 import { petsView } from './slayer-view.js';
@@ -175,6 +178,14 @@ export function build(m, ctx) {
 
   // Шаблон v1: карточки и данные справочника (dungeon-view.js). rows/text остаются для SEO и старых клиентов
   const v1 = !!floorIndex(ctx.catalog);
+  // Удар лучника до и после замены нагрудника на Skeleton Master Chestplate (только для лучника с этим нагрудником и данж-сетом)
+  let archerSwap = null;
+  if (v1 && !m.guest && cls === 'archer' && ctx.adv?.power?.world) {
+    try {
+      const w = mainWeapon(m, ctx.catalog, ctx.adv.power.world, m.skills?.combat?.level || 0);
+      if (w?.role === 'archer') archerSwap = arrowSwap(m, ctx.catalog, neuForCalc(constants(ctx)), { owned: ctx.owned, weapon: w, combatLevel: m.skills?.combat?.level || 0 });
+    } catch { archerSwap = null; }
+  }
   const guest = !!m.guest;
   const topM = [7, 6, 5, 4, 3, 2, 1].find(f => n(mf[f]) > 0);
   const topLabel = topM ? tx`M${topM}` : highestF == null ? null : highestF === 0 ? 'Entrance' : tx`F${highestF}`;
@@ -224,7 +235,7 @@ export function build(m, ctx) {
         V.master && { ...V.master, note: guest ? 'Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs.' : tx`Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs: у тебя ${cata}. «По твоим вещам» — чего не хватает для следующего этажа.` }),
       ...(V.stages ? [{ kind: 'table', news: 'dungeon-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Catacombs и то, что крафтят из их материалов. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.' } }] : []),
       view({ kind: 'table', news: 'classes', title: 'Классы', note: 'Опыт получает в полной мере только выбранный класс, остальные — 25%.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
-        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES }), note: 'Выбери класс: его оружие и броня для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.' }),
+        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.' }),
       view({ kind: 'checklist', title: v1 ? 'Вещи для заходов' : tx`Снаряжение: ${clsName}`, note: cg.note, items: gearChecks },
         v1 && { ...essentialsView(ctx, DUNGEON_ESSENTIALS), note: 'Урона эти вещи не дают, но спасают от смерти и ускоряют заход. Нажми на вещь — откроется её карточка в вики.' }),
       equipSection(ctx, 'dungeons'),

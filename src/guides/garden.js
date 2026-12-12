@@ -24,7 +24,7 @@ export default {
       const cheap = [...(can.length ? can : st.notMax)].sort((a, b) => a.nextCopper - b.nextCopper).slice(0, 5);
       next.push({
         title: tx`Crop Upgrades: ${st.notMax.length} ${plural(st.notMax.length, 'культура', 'культуры', 'культур')} не на максимуме`, priority: 72,
-        why: tx`Каждый уровень даёт +5 Farming Fortune своей культуре. Copper ${fmt(st.copper)}, на всё нужно ${fmt(st.copperAll)}. Дешевле всего: ${cheap.map(r => tx`${r.name} ${r.upg}/${st.maxUpg} (${fmt(r.nextCopper)} Copper)`).join(', ')}.`,
+        why: tx`Каждый уровень даёт +5 Farming Fortune своей культуре. Brass ${fmt(st.copper)}, на всё нужно ${fmt(st.copperAll)}. Дешевле всего: ${cheap.map(r => tx`${r.name} ${r.upg}/${st.maxUpg} (${fmt(r.nextCopper)} Brass)`).join(', ')}.`,
       });
     }
     if (st.plots.have < st.plots.total) {
@@ -39,14 +39,14 @@ export default {
       const sp = st.comp.find(r => r.k === 'speed'), md = st.comp.find(r => r.k === 'multi_drop');
       next.push({
         title: tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}, Multi Drop ${md.lvl}/${md.max}`, priority: sp.lvl < 10 ? 58 : 36,
-        why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Copper + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
+        why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Brass + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
       });
     }
     if (st.visitors.length) {
       const priced = st.visitors.map(v => ({ ...v, cost: v.wants.reduce((s, w) => s + ctx.price(w.id) * w.amount, 0) }));
       next.push({
         title: tx`Обслужи Visitors в Garden: ${st.visitors.length} ждут`, priority: 60,
-        why: tx`Visitors дают Copper, опыт Garden и Farming XP, иногда редкие дропы. Сейчас: ${priced.slice(0, 5).map(v => tx`${prettyNpc(v.npc)} — ${v.wants.map(w => tx`${fmt(w.amount)}× ${ctx.name(w.id)}`).join(', ')}${v.cost ? tx` (~${short(v.cost)})` : ''}`).join('; ')}.`,
+        why: tx`Visitors дают Brass, опыт Garden и Farming XP, иногда редкие дропы. Сейчас: ${priced.slice(0, 5).map(v => tx`${prettyNpc(v.npc)} — ${v.wants.map(w => tx`${fmt(w.amount)}× ${ctx.name(w.id)}`).join(', ')}${v.cost ? tx` (~${short(v.cost)})` : ''}`).join('; ')}.`,
       });
     }
     const vac = ladderPos(ctx, VACUUMS);
@@ -60,8 +60,8 @@ export default {
     sections.push({
       kind: 'steps', title: 'Как развивать Garden',
       items: [
-        { title: 'Visitors каждый день', text: 'Visitors приходят сами (до 5 в очереди). Это главный источник Copper и опыта Garden; редкие Visitors дают ценные дропы.', current: st.visitors.length > 0 },
-        { title: 'Crop Upgrades и участки', text: tx`Copper → Crop Upgrades (+5 Fortune за уровень, максимум ${st.maxUpg}). Compost → новые участки.`, done: !st.notMax.length && st.plots.have >= st.plots.total },
+        { title: 'Visitors каждый день', text: 'Visitors приходят сами (до 5 в очереди). Это главный источник Brass и опыта Garden; редкие Visitors дают ценные дропы.', current: st.visitors.length > 0 },
+        { title: 'Crop Upgrades и участки', text: tx`Brass → Crop Upgrades (+5 Fortune за уровень, максимум ${st.maxUpg}). Compost → новые участки.`, done: !st.notMax.length && st.plots.have >= st.plots.total },
         { title: 'Composter', text: 'Прокачай Speed и Multi Drop: пассивный Compost на участки и на продажу.', done: !st.compLow.length },
         { title: 'Pests', text: 'Pests: пылесос, Sprayonator и Hedgehog. Pest-дропы продаются, а за Pests Pesthunter Phillip продаёт снаряжение Pesthunter’s.' },
         { title: 'Greenhouse', text: 'С Garden 7: растения растут и без тебя, а мутации дают Ethereal Vine и материалы для чипов и снаряжения.' },
@@ -86,16 +86,16 @@ export default {
     const uv = cropUpgradesView(ctx, st);
     sections.push({
       kind: 'table', news: 'upgrades', title: 'Crop Upgrades',
-      note: guest ? 'Покупаются в Desk за Copper отдельно для каждой культуры. Каждый уровень даёт +5 Crop Fortune и 1 SkyBlock XP.'
-        : 'Покупаются в Desk за Copper отдельно для каждой культуры. Сначала те, что дешевле докупить; подсвечены уровни, на которые уже хватает Copper.',
-      columns: ['Культура', 'Crop Upgrade', 'Copper до максимума'],
+      note: guest ? 'Покупаются в Desk за Brass отдельно для каждой культуры. Каждый уровень даёт +5 Crop Fortune и 1 SkyBlock XP.'
+        : 'Покупаются в Desk за Brass отдельно для каждой культуры. Сначала те, что дешевле докупить; подсвечены уровни, на которые уже хватает Brass.',
+      columns: ['Культура', 'Crop Upgrade', 'Brass до максимума'],
       rows: st.crops.map(r => [r.name, `${r.upg}/${st.maxUpg}`, r.copperLeft ? fmt(r.copperLeft) : '—']), view: uv,
     });
 
     const vv = visitorsView(ctx, st);
     sections.push({
       kind: 'table', news: 'visitors', title: 'Visitors',
-      note: guest ? 'Гости приходят в Garden с просьбами. За каждую дают Copper, Garden XP и Farming XP.'
+      note: guest ? 'Гости приходят в Garden с просьбами. За каждую дают Brass, Garden XP и Farming XP.'
         : tx`Кто ждёт прямо сейчас и сколько стоит купить просьбу на Bazaar. Обслужено всего: ${fmt(g.visitorsServed || 0)}.`,
       columns: ['Гость', 'Просит'], rows: st.visitors.map(v => [prettyNpc(v.npc), v.wants.map(w => tx`${fmt(w.amount)}× ${ctx.name(w.id)}`).join(', ') || '—']), view: vv,
     });

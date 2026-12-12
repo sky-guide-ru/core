@@ -17,40 +17,41 @@ export const XP_TO_100 = [5_624_785, 8_644_220, 12_626_665, 18_608_500, 25_353_2
 export const XP_TO_200 = 214_023_230;
 const DRAGONS = new Set(['GOLDEN_DRAGON', 'JADE_DRAGON', 'ROSE_DRAGON']);
 
-// Что умножает опыт питомца (все множители перемножаются)
+// Что даёт Pet Growth: каждая единица = +1% опыта питомцам (вики «Pet Growth», 0.28). Складывается, не перемножается.
+// Прежние множители (Taming, Diana, Exp Boost, Beastmaster Crest, Battle Experience, Reindeer) стали частью Pet Growth.
 export const XP_FACTORS = [
-  { key: 'taming', name: 'Taming', mult: '×1,01–1,6', text: '+1% за каждый уровень Taming (перк Zoologist)' },
-  { key: 'diana', name: 'Diana: Pet XP Buff', mult: '×1,35', text: 'перк мэра Diana, только пока она в должности' },
-  { key: 'item', name: 'Exp Boost у питомца', mult: '×1,1–1,5', text: 'предмет питомца; почти все — только для своего скилла' },
-  { key: 'crest', name: 'Beastmaster Crest', mult: '×1,001–1,05', text: 'аксессуар; растёт с редкостью и убийствами мифических мобов' },
-  { key: 'mf', name: 'Mining и Fishing', mult: '×1,5', text: 'опыт этих двух скиллов качает питомца на 50% быстрее' },
-  { key: 'battle', name: 'Battle Experience X', mult: '×1,1', text: 'атрибут, только для опыта Combat' },
-  { key: 'reindeer', name: 'Reindeer', mult: '×2', text: 'перк самого питомца: двойной опыт' },
-  { key: 'other', name: 'Чужой скилл', mult: '×0,33', text: 'опыт скилла не того типа, что у питомца' },
-  { key: 'alch', name: 'Alchemy и Enchanting', mult: '×0,083', text: 'для питомцев не этого типа почти ничего не дают' },
+  { key: 'taming', name: 'Taming', mult: '+1–60', text: '+1 за каждый уровень Taming (перк Zoologist)' },
+  { key: 'diana', name: 'Diana: Frenzied Growth', mult: '+25', text: 'перк мэра Diana, только пока она в должности' },
+  { key: 'item', name: 'Growth Boost у питомца', mult: '+10–60', text: 'предмет питомца: All Skills +10 (Super +20), Common +15, Uncommon +30, Rare +45, Epic +60; только для своего скилла' },
+  { key: 'urn', name: 'Cretan и Hephaestus Urn', mult: '+30 / +60', text: 'предмет питомца: Hephaestus Urn даёт +60 за любой скилл' },
+  { key: 'crest', name: 'Beastmaster Crest', mult: '+0,1–5', text: 'аксессуар; растёт с редкостью и убийствами мифических мобов' },
+  { key: 'battle', name: 'Battle Experience', mult: '+1–10', text: 'атрибут Falcon Shard, только для опыта Combat' },
+  { key: 'potion', name: 'Pet Growth Potion', mult: '+2,5–10', text: 'зелье (Pet Growth IV — +10); варится в Alchemy' },
+  { key: 'reindeer', name: 'Reindeer и Dolphin', mult: '+1–100 / +0,25–25', text: 'базовый стат самих питомцев' },
+  { key: 'other', name: 'Jacobus Register и Streamer\'s Century Cake', mult: '+1 + +1', text: 'аксессуар и торт' },
 ];
 
-// Предметы Exp Boost: бонус к опыту питомца и где взять (Pet Items, 28.11.2026). coins — цена у NPC
+// Предметы Exp Boost (с 0.28 — Growth Boost): Pet Growth питомцу, а не множитель. Значения — вики «Pet Growth» (04.12): Common 15, Uncommon 30, Rare 45, Epic 60 и где взять (Pet Items, 28.11.2026). coins — цена у NPC
 export const EXP_BOOSTS = [
-  { id: 'PET_ITEM_ALL_SKILLS_BOOST_COMMON', skill: 'ALL', pct: 10, how: 'Zog в Pet Care', coins: 50e3 },
+  { id: 'PET_ITEM_ALL_SKILLS_BOOST_COMMON', skill: 'ALL', pct: 10, how: 'Zog в Pet Care', coins: 1e3 },
   { id: 'ALL_SKILLS_SUPER_BOOST', skill: 'ALL', pct: 20, how: 'крафт: All Skills Exp Boost, 18 Enchanted Gold Block и Zog Anvil' },
-  { id: 'PET_ITEM_FARMING_SKILL_BOOST_COMMON', skill: 'FARMING', pct: 20, how: 'Zog в Pet Care', coins: 60e3 },
+  { id: 'PET_ITEM_FARMING_SKILL_BOOST_COMMON', skill: 'FARMING', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
   { id: 'PET_ITEM_FARMING_SKILL_BOOST_UNCOMMON', skill: 'FARMING', pct: 30, how: 'награда посетителя Garden Hungry Hiker' },
-  { id: 'PET_ITEM_FARMING_SKILL_BOOST_RARE', skill: 'FARMING', pct: 40, how: 'Zog в Pet Care', coins: 500e3 },
-  { id: 'PET_ITEM_FARMING_SKILL_BOOST_EPIC', skill: 'FARMING', pct: 50, how: 'Duncan', coins: 1.5e6 },
-  { id: 'PET_ITEM_MINING_SKILL_BOOST_COMMON', skill: 'MINING', pct: 20, how: 'Zog в Pet Care', coins: 60e3 },
+  { id: 'PET_ITEM_FARMING_SKILL_BOOST_RARE', skill: 'FARMING', pct: 45, how: 'Zog в Pet Care', coins: 500e3 },
+  { id: 'PET_ITEM_FARMING_SKILL_BOOST_EPIC', skill: 'FARMING', pct: 60, how: 'Duncan', coins: 1.5e6 },
+  { id: 'PET_ITEM_MINING_SKILL_BOOST_COMMON', skill: 'MINING', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
   { id: 'PET_ITEM_MINING_SKILL_BOOST_UNCOMMON', skill: 'MINING', pct: 30, how: 'Zog в Pet Care', coins: 250e3 },
-  { id: 'PET_ITEM_MINING_SKILL_BOOST_RARE', skill: 'MINING', pct: 40, how: 'шанс 20% за участие в Mining Event в Dwarven Mines' },
-  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_COMMON', skill: 'COMBAT', pct: 20, how: 'Zog в Pet Care', coins: 60e3 },
-  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_UNCOMMON', skill: 'COMBAT', pct: 30, how: 'редкий дроп с Magma Cube' },
-  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_RARE', skill: 'COMBAT', pct: 40, how: 'Seer (0,015%), Obsidian Defender (0,01%)' },
-  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_EPIC', skill: 'COMBAT', pct: 50, how: 'Seer (0,002%), Obsidian Defender (0,0033%)' },
-  { id: 'PET_ITEM_FORAGING_SKILL_BOOST_COMMON', skill: 'FORAGING', pct: 20, how: 'Zog в Pet Care', coins: 60e3 },
-  { id: 'PET_ITEM_FORAGING_SKILL_BOOST_EPIC', skill: 'FORAGING', pct: 50, how: 'Ent (0,02%), Soul of the Alpha (0,01%)' },
-  { id: 'PET_ITEM_FISHING_SKILL_BOOST_COMMON', skill: 'FISHING', pct: 20, how: 'Zog в Pet Care', coins: 60e3 },
-  { id: 'PET_ITEM_FISHING_SKILL_BOOST_UNCOMMON', skill: 'FISHING', pct: 30, how: 'Night Squid (0,5%)' },
-  { id: 'PET_ITEM_FISHING_SKILL_BOOST_RARE', skill: 'FISHING', pct: 40, how: 'Night Squid (0,1%), Sea Leech (0,08%)' },
-  { id: 'PET_ITEM_FISHING_SKILL_BOOST_EPIC', skill: 'FISHING', pct: 50, how: 'Sea Leech и Deep Sea Protector (0,02%), Water Hydra (0,04%)' },
+  { id: 'PET_ITEM_MINING_SKILL_BOOST_RARE', skill: 'MINING', pct: 45, how: 'шанс 20% за участие в Mining Event в Dwarven Mines' },
+  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_COMMON', skill: 'COMBAT', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
+  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_UNCOMMON', skill: 'COMBAT', pct: 30, how: 'Zog в Pet Care', coins: 250e3 },
+  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_RARE', skill: 'COMBAT', pct: 45, how: 'Seer (0,1%)' },
+  { id: 'PET_ITEM_COMBAT_SKILL_BOOST_EPIC', skill: 'COMBAT', pct: 60, how: 'Pyroclastic Worm (0,1%)' },
+  { id: 'PET_ITEM_FORAGING_SKILL_BOOST_COMMON', skill: 'FORAGING', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
+  { id: 'PET_ITEM_FORAGING_SKILL_BOOST_EPIC', skill: 'FORAGING', pct: 60, how: 'Helix Tree Gifts (0,025%)' },
+  { id: 'PET_ITEM_FISHING_SKILL_BOOST_COMMON', skill: 'FISHING', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
+  { id: 'PET_ITEM_FISHING_SKILL_BOOST_UNCOMMON', skill: 'FISHING', pct: 30, how: 'Inkling (0,1%)' },
+  { id: 'PET_ITEM_FISHING_SKILL_BOOST_RARE', skill: 'FISHING', pct: 45, how: 'Snapping Turtle (0,1%)' },
+  { id: 'PET_ITEM_FISHING_SKILL_BOOST_EPIC', skill: 'FISHING', pct: 60, how: 'Manta Ray (0,1%)' },
 ];
 const BOOST_BY_ID = new Map(EXP_BOOSTS.map(b => [b.id, b]));
 
@@ -58,37 +59,37 @@ const BOOST_BY_ID = new Map(EXP_BOOSTS.map(b => [b.id, b]));
 // Статы в процентах (Claws, Remedies, Textbook, Relic) умножают статы самого питомца, а не игрока.
 export const PET_ITEMS = [
   // бой
-  { id: 'MINOS_RELIC', group: 'Бой', what: 'все статы питомца +33,3% (не перки)', how: 'Minos Champion (0,02–0,04%) на Diana', fit: 'сильным боевым питомцам: Ender Dragon, Golden Dragon, Tiger' },
+  { id: 'MINOS_RELIC', group: 'Бой', what: 'все статы питомца +33,3% (не перки)', how: 'Minos Champion (0,05–0,15%) на Diana', fit: 'сильным боевым питомцам: Ender Dragon, Golden Dragon, Tiger' },
   { id: 'HEPHAESTUS_RELIC', group: 'Бой', what: 'все статы питомца +50% (не перки)', how: 'крафт: 3 Minos Relic и Hephaestus Anvil', fit: 'эндгейм-питомцам вместо Minos Relic' },
-  { id: 'GOLD_CLAWS', group: 'Бой', what: 'Crit Damage и Crit Chance питомца +50%', how: 'крафт: Iron Claws (Zog, 750 тыс.), 18 Enchanted Gold Block и Zog Anvil', fit: 'питомцам с крит-статами: Ender Dragon, Tiger' },
-  { id: 'ANTIQUE_REMEDIES', group: 'Бой', what: 'Strength питомца +80%', how: 'Harpy (0,35–0,6%) на Diana', fit: 'питомцам с большой Strength: Tiger, Golden Dragon' },
-  { id: 'SERRATED_CLAWS', group: 'Бой', what: '+25 Crit Damage', how: 'крафт: Sharpened Claws (Zog, 1 млн), 18 Enchanted Gold Block и Zog Anvil', fit: 'любому питомцу, если нужен Crit Damage' },
-  { id: 'BIGGER_TEETH', group: 'Бой', what: '+10 Crit Chance', how: 'крафт: Big Teeth (Zog, 750 тыс.), 18 Enchanted Gold Block и Zog Anvil', fit: 'пока не хватает Crit Chance' },
-  { id: 'CROCHET_TIGER_PLUSHIE', group: 'Бой', what: '+35 Bonus Attack Speed', how: 'Siamese Lynx (0,05–0,4%) на Diana; Hephaestus Plushie — 3 штуки и Hephaestus Anvil, +50', fit: 'ближнему бою с низкой скоростью атаки' },
+  { id: 'GOLD_CLAWS', group: 'Бой', what: 'Crit Damage и Crit Chance питомца +50%', how: 'крафт: Iron Claws (Zog, 100 тыс.), 18 Enchanted Gold Block и Zog Anvil', fit: 'питомцам с крит-статами: Ender Dragon, Tiger' },
+  { id: 'ANTIQUE_REMEDIES', group: 'Бой', what: 'Strength питомца +80%', how: 'Harpy (0,75–1,5%) на Diana', fit: 'питомцам с большой Strength: Tiger, Golden Dragon' },
+  { id: 'SERRATED_CLAWS', group: 'Бой', what: '+25 Crit Damage', how: 'крафт: Sharpened Claws (Zog, 100 тыс.), 18 Enchanted Gold Block и Zog Anvil', fit: 'любому питомцу, если нужен Crit Damage' },
+  { id: 'BIGGER_TEETH', group: 'Бой', what: '+10 Crit Chance', how: 'крафт: Big Teeth (Zog, 100 тыс.), 18 Enchanted Gold Block и Zog Anvil', fit: 'пока не хватает Crit Chance' },
+  { id: 'CROCHET_TIGER_PLUSHIE', group: 'Бой', what: '+35 Bonus Attack Speed', how: 'Siamese Lynx (0,25–1,5%) на Diana; Hephaestus Plushie — 3 штуки и Hephaestus Anvil, +50', fit: 'ближнему бою с низкой скоростью атаки' },
   { id: 'REAPER_GEM', group: 'Бой', what: '+8 Ferocity на 5 с после убийства', how: 'Rusty за 20 млн, нужен Zombie Slayer 9', fit: 'фарму мобов и слеерам' },
   { id: 'PET_ITEM_TEXTBOOK', group: 'Бой', what: 'Intelligence питомца +100%', how: 'крафт после Lapis X: 8 Enchanted Lapis Block и 64 Enchanted Paper', fit: 'Mage-питомцам с Intelligence, например Sheep' },
-  { id: 'REINFORCED_SCALES', group: 'Бой', what: '+40 Defense', how: 'крафт: Hardened Scales (Zog, 1 млн), 18 Enchanted Gold Block и Zog Anvil', fit: 'Tank в Dungeons' },
-  { id: 'DWARF_TURTLE_SHELMET', group: 'Бой', what: '+10 True Defense и нет отбрасывания', how: 'Gaia Construct (0,35–0,6%) на Diana; Hephaestus Shelmet — 3 штуки и Hephaestus Anvil, +20', fit: 'Tank и боссам, которые отбрасывают' },
-  { id: 'PET_ITEM_BUBBLEGUM', group: 'Бой', what: 'Deployables (Flare, Orb) держатся вдвое дольше', how: 'Zog за 5 млн', fit: 'тому, кто ставит Flare или Power Orb' },
+  { id: 'REINFORCED_SCALES', group: 'Бой', what: '+40 Defense', how: 'крафт: Diamond Scales (крафт, Diamond IV), 18 Enchanted Gold Block и Zog Anvil', fit: 'Tank в Dungeons' },
+  { id: 'DWARF_TURTLE_SHELMET', group: 'Бой', what: '+10 True Defense и нет отбрасывания', how: 'Gaia Construct (0,75–1,5%) на Diana; Hephaestus Shelmet — 3 штуки и Hephaestus Anvil, +20', fit: 'Tank и боссам, которые отбрасывают' },
+  { id: 'PET_ITEM_BUBBLEGUM', group: 'Бой', what: 'Deployables (Flare, Orb) держатся вдвое дольше', how: 'Zog за 1 млн', fit: 'тому, кто ставит Flare или Power Orb' },
   // добыча
   { id: 'PET_ITEM_QUICK_CLAW', group: 'Mining', what: '+1 Mining Speed и +1 Mining Fortune за каждые 2 уровня питомца', how: 'Treasure stash Crystal Nucleus', fit: 'Mining-питомцам высокого уровня: Scatha, Glacite Golem, Goblin' },
   { id: 'BEJEWELED_COLLAR', group: 'Mining', what: '+25 Mining Speed, +10 Mining Fortune', how: 'Forge (HotM 2): Bejeweled Handle и 4 Refined Mithril', fit: 'дешёвый вариант для Mining-питомца' },
   { id: 'PET_ITEM_TITANIUM_MINECART', group: 'Mining', what: '+33,3 Mining Fortune по Titanium Ore', how: 'шанс 20% за участие в Mining Event в Dwarven Mines', fit: 'фарму Titanium в Dwarven Mines' },
-  { id: 'YELLOW_BANDANA', group: 'Farming', what: '+30 Farming Fortune', how: 'SkyMart на Garden за 300 Copper', fit: 'Farming-питомцу, пока Garden ниже 8 уровня' },
+  { id: 'YELLOW_BANDANA', group: 'Farming', what: '+30 Farming Fortune', how: 'SkyMart на Garden за 300 Brass', fit: 'Farming-питомцу, пока Garden ниже 8 уровня' },
   { id: 'GREEN_BANDANA', group: 'Farming', what: '+4 Farming Fortune за каждый уровень Garden', how: 'награда посетителей Garden', fit: 'Farming-питомцу с Garden 8 и выше: Mooshroom Cow, Elephant, Rose Dragon' },
-  { id: 'BROWN_BANDANA', group: 'Farming', what: '+0,2 Bonus Pest Chance за тир бестиария Pests', how: 'Talbot за 50 тыс.', fit: 'питомцам для Pests: Slug, Hedgehog, Mosquito' },
+  { id: 'BROWN_BANDANA', group: 'Farming', what: '+0,2 Bonus Pest Chance за тир бестиария Pests', how: 'Talbot за 200 Pelts', fit: 'питомцам для Pests: Slug, Hedgehog, Mosquito' },
   { id: 'WASHED_UP_SOUVENIR', group: 'Fishing', what: '+5 Sea Creature Chance', how: 'Stranded Nymph (0,5–1,5%) на Diana; Hephaestus Souvenir — 3 штуки и Hephaestus Anvil, +10', fit: 'рыбалке на существ: Ammonite, Megalodon, Dolphin' },
-  { id: 'EDIBLE_SEAWEED', group: 'Fishing', what: '+10 Fishing Speed', how: 'Snapping Turtle и Blue Ringed Octopus в Hotspot (0,5%)', fit: 'рыбалке на сокровища и Trophy Fish: Hermit Crab, Spinosaurus' },
+  { id: 'EDIBLE_SEAWEED', group: 'Fishing', what: '+10 Fishing Speed', how: 'Snapping Turtle в Hotspot (1%)', fit: 'рыбалке на сокровища и Trophy Fish: Hermit Crab, Spinosaurus' },
   { id: 'BURNT_TEXTS', group: 'Fishing', what: '+5 Double Hook Chance, −50 Fishing Speed', how: 'Ragnarock (1%)', fit: 'фарму существ, когда Fishing Speed с запасом' },
   // удача и редкость
-  { id: 'PET_ITEM_LUCKY_CLOVER', group: 'Удача', what: '+7 Magic Find', how: 'крафт: 256 Enchanted Emerald и Lucky Clover Core', fit: 'фарму редких дропов, где питомец не даёт статов для боя' },
-  { id: 'CRETAN_URN', group: 'Удача', what: '+5 Pet Luck', how: 'Cretan Bull (0,2–0,5%) на Diana; Hephaestus Urn — 3 штуки и Hephaestus Anvil, +10', fit: 'охоте за питомцами с мобов' },
+  { id: 'PET_ITEM_LUCKY_CLOVER', group: 'Удача', what: '+7 Overbloom', how: 'крафт: 256 Enchanted Emerald и Lucky Clover Core', fit: 'Garden: Overbloom даёт шанс на редкие дары растений' },
+  { id: 'CRETAN_URN', group: 'Pet Growth', what: '+30 Pet Growth', how: 'Cretan Bull (0,5–1,5%) на Diana; Hephaestus Urn — 3 штуки и Hephaestus Anvil, +60', fit: 'прокачке питомцев: опыт +30% (с Hephaestus Urn +60%) за любой скилл' },
   { id: 'PET_ITEM_TIER_BOOST', group: 'Редкость', what: 'редкость питомца +1 ступень (до Legendary)', how: 'крафт: 10 Enchanted Iron Block и Tier Boost Core', fit: 'Epic-питомцу, у которого Legendary открывает нужный перк; не работает на Griffin и Wisp, Kat такого питомца не берёт' },
   // только для одного питомца
-  { id: 'FOUR_EYED_FISH', group: 'Свой питомец', pet: 'GRIFFIN', what: '+10 Magic Find, +55 Defense, +2 000 монет с каждой норы', how: 'крафт: 384 Enchanted Spider Eye, Lucky Clover, Reinforced Scales и Pre-Digestion Fish', fit: 'только Griffin' },
+  { id: 'FOUR_EYED_FISH', group: 'Свой питомец', pet: 'GRIFFIN', what: '+5 Magic Find на мифических мобах, +2 000 монет с каждой норы', how: 'крафт: 384 Enchanted Spider Eye, Lucky Clover, Reinforced Scales и Pre-Digestion Fish', fit: 'только Griffin' },
   { id: 'PET_ITEM_FLYING_PIG', group: 'Свой питомец', pet: 'PIG', what: '+40 Potato Fortune, +20 Speed', how: 'Shiny Pig (0,14%)', fit: 'только Pig' },
-  { id: 'GRANDMAS_KNITTING_NEEDLE', group: 'Свой питомец', pet: 'GRANDMA_WOLF', what: '+5% Magic Find при комбо от 50', how: 'Oruo the Almighty за 50 Sun Gecko Essence', fit: 'только Grandma Wolf' },
-  { id: 'PET_ITEM_SADDLE', group: 'Свой питомец', pet: 'HORSE', what: 'скорость +50%, прыжок +100%', how: 'крафт после Leather VII: 24 Enchanted Leather и 8 Enchanted Iron', fit: 'только Horse и Skeleton Horse' },
+  { id: 'GRANDMAS_KNITTING_NEEDLE', group: 'Свой питомец', pet: 'GRANDMA_WOLF', what: '+1 Combat Wisdom за каждый тир комбо', how: 'Oruo the Almighty за 50 Sun Gecko Essence', fit: 'только Grandma Wolf' },
+  { id: 'PET_ITEM_SADDLE', group: 'Свой питомец', what: '+30 Speed', how: 'крафт после Leather VIII: 24 Enchanted Leather и 8 Enchanted Iron', fit: 'любому питомцу, которому нужна скорость' },
 ];
 const PET_ONLY = new Map(PET_ITEMS.filter(i => i.pet).map(i => [i.pet, i]));
 const ITEM_BY_ID = new Map([...EXP_BOOSTS, ...PET_ITEMS].map(i => [i.id, i]));
@@ -97,7 +98,7 @@ const PEST_PETS = new Set(['SLUG', 'HEDGEHOG', 'MOSQUITO']);
 /** Что надеть питомцу: id предметов по порядку (первый — лучший), по типу питомца, уровню и уровню Garden. */
 export function petItemFor(p, type, { garden = 0 } = {}) {
   if (PET_ONLY.has(p.type)) return [PET_ONLY.get(p.type).id];
-  if (p.type === 'SKELETON_HORSE') return ['PET_ITEM_SADDLE'];
+  if (p.type === 'SKELETON_HORSE' || p.type === 'HORSE') return ['PET_ITEM_SADDLE'];
   if (PEST_PETS.has(p.type)) return ['BROWN_BANDANA'];
   const lvl = p.level || 0;
   if (type === 'MINING') return lvl >= 30 ? ['PET_ITEM_QUICK_CLAW', 'BEJEWELED_COLLAR'] : ['BEJEWELED_COLLAR', 'PET_ITEM_QUICK_CLAW'];
@@ -109,19 +110,19 @@ export function petItemFor(p, type, { garden = 0 } = {}) {
 
 // Fann в Pet Care (с Taming 10): тренировка за монеты, опыт в день (без Owl)
 export const FANN = [
-  { name: 'Free', coins: 0, xp: 20_000, xpTop: 50_000, note: 'растёт с Taming' },
-  { name: 'Light', coins: 200e3, xp: 250_000 },
-  { name: 'Moderate', coins: 1e6, xp: 500_000 },
-  { name: 'Expert', coins: 2e6, xp: 750_000 },
-  { name: 'Ultra', coins: 2.75e6, xp: 1_500_000 },
-  { name: 'Turbo!', coins: 3e6, bits: 500, xp: 2_500_000 },
+  { name: 'Free', taming: 10, coins: 0, xp: 20_000, xpTop: 50_000, note: 'растёт с Taming' },
+  { name: 'Light', taming: 20, coins: 200e3, xp: 250_000 },
+  { name: 'Moderate', taming: 30, coins: 1e6, xp: 500_000 },
+  { name: 'Expert', taming: 40, coins: 2e6, xp: 750_000 },
+  { name: 'Ultra', taming: 50, coins: 2.75e6, xp: 1_500_000 },
+  { name: 'Turbo!', taming: 60, coins: 3e6, bits: 500, xp: 2_500_000 },
 ];
 
 // Еда для питомцев: опыт за штуку. limit — входит в лимит 10 Carrot Candy за жизнь питомца
 export const FOOD = [
   { id: 'SIMPLE_CARROT_CANDY', xp: 20_000, limit: true, how: 'крафт из 576 Carrot (коллекция Carrot II)' },
   { id: 'GREAT_CARROT_CANDY', xp: 200_000, limit: true, how: 'крафт: Simple Carrot Candy и 320 Enchanted Carrot (Carrot VI)' },
-  { id: 'SUPERB_CARROT_CANDY', xp: 750_000, limit: true, how: 'крафт: Great Carrot Candy и 24 Enchanted Golden Carrot (Carrot VIII)' },
+  { id: 'SUPERB_CARROT_CANDY', xp: 750_000, limit: true, how: 'крафт: Great Carrot Candy и 24 Enchanted Golden Carrot (Carrot IX)' },
   { id: 'ULTIMATE_CARROT_CANDY', xp: 1_500_000, limit: true, how: '8 Superb Carrot Candy и Ultimate Carrot Candy Upgrade (8 000 Bits) → 10 штук' },
   { id: 'CHYME', xp: 90_000, how: 'Aranya' },
   { id: 'PET_CAKE', xp: 10_000, how: 'Oringo на Garden' },
@@ -146,16 +147,17 @@ const isMax = p => Number(p.exp || 0) >= maxXp(p);
 const petLabel = (ctx, p) => String(ctx.name(tx`${p.type};${Math.max(0, tierOf(p))}`) || p.type).replace(/^\[Lvl \{LVL\}\] /, '');
 
 /**
- * Доля опыта для Exp Share: 0,2% за уровень Taming, +15% Exp Share, +10% от Sharing is Caring и Why Not More.
- * Вики называет итог 37% (12 + 15 + 10), поэтому эти два бонуса вместе считаем за 10%.
+ * Доля опыта для Exp Share (вики «Pets → Exp Sharing»): 0,2% за уровень Taming (до 12), Why Not More (атрибут Toucan Shard, до 10),
+ * +15% предмет Exp Share и +10% от Sharing is Caring. Максимум 47%. attr — уже набранный процент Why Not More (0–10) или true = максимум.
  */
-export function expShareRate(taming, { item = false, diana = false, attr = false } = {}) {
-  return Math.round((0.2 * Math.min(taming, TAMING_MAX_CAP) + (item ? 15 : 0) + (diana || attr ? 10 : 0)) * 10) / 10;
+export function expShareRate(taming, { item = false, diana = false, attr = 0 } = {}) {
+  const a = attr === true ? 10 : Math.min(10, Math.max(0, Number(attr) || 0));
+  return Math.round((0.2 * Math.min(taming, TAMING_MAX_CAP) + a + (item ? 15 : 0) + (diana ? 10 : 0)) * 10) / 10;
 }
 
-/** Самый дешёвый способ купить опыт: монет за 1 опыт (Fann Light или Carrot Candy по живой цене). */
-export function cheapestXp(price, market = true) {
-  const opts = [{ name: 'Fann Light', perXp: FANN[1].coins / FANN[1].xp }];
+/** Самый дешёвый способ купить опыт: монет за 1 опыт (Fann Light, если хватает Taming 20, или Carrot Candy по живой цене). */
+export function cheapestXp(price, market = true, taming = 99) {
+  const opts = taming >= FANN[1].taming ? [{ name: 'Fann Light', perXp: FANN[1].coins / FANN[1].xp }] : [];
   if (market) for (const f of FOOD) { const p = price(f.id); if (p > 0 && f.xp >= 100_000) opts.push({ name: f.id, perXp: p / f.xp, food: f }); }
   return opts.sort((a, b) => a.perXp - b.perXp)[0];
 }
@@ -166,7 +168,7 @@ export function build(m, ctx) {
   const taming = sk.level || 0;
   const cap = m.tamingCap || 50;
   const perks = (() => { try { return activePerks(); } catch { return []; } })();
-  const petBuff = perks.includes('Pet XP Buff');
+  const petBuff = perks.includes('Frenzied Growth') || perks.includes('Pet XP Buff');
   const sharing = perks.includes('Sharing is Caring');
   const pets = (m.pets || []).filter(p => p?.type);
   const active = pets.find(p => p.active) || null;
@@ -195,7 +197,7 @@ export function build(m, ctx) {
   const katMax = [...KAT_TAMING].reverse().find(k => taming >= k.lvl);
   sections.push({
     kind: 'checklist', title: 'Твой Taming', news: 'taming',
-    note: tx`Taming ${taming} из ${cap}${cap < TAMING_MAX_CAP ? tx` (кап поднимается до ${TAMING_MAX_CAP} у George)` : ''}. Сейчас питомцы получают +${taming}% опыта, а Kat поднимает их до ${RARITY_NAME[katMax?.tier ?? 1]}.`,
+    note: tx`Taming ${taming} из ${cap}${cap < TAMING_MAX_CAP ? tx` (кап поднимается до ${TAMING_MAX_CAP} у George)` : ''}. Сейчас питомцы получают +${taming}% опыта (Pet Growth +${taming}), а Kat поднимает их до ${RARITY_NAME[katMax?.tier ?? 1]}.`,
     items: [
       { text: 'Taming 5: Kat поднимает до Rare', done: taming >= 5 },
       { text: 'Taming 10: Kat поднимает до Epic, открывается тренировка у Fann', done: taming >= 10 },
@@ -209,7 +211,7 @@ export function build(m, ctx) {
   const lvView = tamingLevelsView(ctx, { taming, guest, katTiers: KAT_TAMING });
   if (lvView) sections.push({
     kind: 'table', title: 'Что открывают уровни Taming', news: 'taming-levels',
-    note: 'Тренировки Fann из наград уровней справочника и ступени Kat. Каждый уровень сверх того даёт +1% опыта питомцам и +1 Pet Luck.',
+    note: 'Тренировки Fann из наград уровней справочника и ступени Kat. Каждый уровень сверх того даёт +1 Pet Growth: +1% опыта питомцам.',
     columns: ['Уровень', 'Что открывается'],
     rows: lvView.items.map(t => [cell(t.name, { tone: t.state === 'done' ? 'good' : undefined }), t.list.join('; ')]),
     view: lvView,
@@ -222,23 +224,22 @@ export function build(m, ctx) {
       'Taming растёт только вместе с активным питомцем: питомец получает опыт от твоих скиллов, а Taming — свою долю от него.',
       'Больше всего дают скиллы того же типа, что и питомец: Combat-питомец в бою, Mining-питомец на шахте. С чужого скилла и питомец, и Taming получают в три раза меньше.',
       'Carpentry, Runecrafting, Social, Taming и Catacombs опыта питомцам не дают. Питомец на 100 уровне всё равно качает Taming, а лишний опыт копится и пригодится после повышения редкости у Kat.',
-      'Каждый уровень Taming — это +1% опыта всем питомцам и +1 Pet Luck (перк Zoologist), плюс доля Exp Share растёт на 0,2%.',
+      'Каждый уровень Taming — это +1 Pet Growth, то есть +1% опыта всем питомцам (перк Zoologist), плюс доля Exp Share растёт на 0,2%. Pet Luck с 0.28 заменён на Pet Growth.',
     ],
   });
 
   // --- Множители ---
   const activeType = active ? types[active.type] : null;
   const facStatus = {
-    taming: cell(tx`×${(1 + taming / 100).toFixed(2).replace('.', ',')}`, { tone: taming ? 'good' : 'muted' }),
-    diana: petBuff ? cell('сейчас действует', { tone: 'good' }) : cell('Diana сейчас не мэр', { tone: 'muted' }),
-    item: activeBoost ? cell(tx`+${activeBoost.pct}% (${SKILL_NAME[activeBoost.skill]})`, { tone: 'good' }) : active ? cell('у активного питомца нет', { tone: 'warn' }) : cell('нет активного питомца', { tone: 'muted' }),
-    crest: crestTier >= 0 ? cell(tx`+${String(crest).replace('.', ',')}% (${RARITY_NAME[crestTier]}, ${fmt(kills)} убийств)`, { tone: 'good' }) : cell('нет', { tone: 'muted' }),
-    mf: activeType === 'MINING' || activeType === 'FISHING' ? cell(tx`да: активный питомец ${SKILL_NAME[activeType]}`, { tone: 'good' }) : cell('—', { tone: 'muted' }),
-    reindeer: pets.some(p => p.type === 'REINDEER') ? cell('есть', { tone: 'good' }) : cell('—', { tone: 'muted' }),
+    taming: cell(tx`+${taming}`, { tone: taming ? 'good' : 'muted' }),
+    diana: petBuff ? cell('+25 сейчас', { tone: 'good' }) : cell('Diana сейчас не мэр', { tone: 'muted' }),
+    item: activeBoost ? cell(tx`+${activeBoost.pct} (${SKILL_NAME[activeBoost.skill]})`, { tone: 'good' }) : active ? cell('у активного питомца нет', { tone: 'warn' }) : cell('нет активного питомца', { tone: 'muted' }),
+    crest: crestTier >= 0 ? cell(tx`+${String(crest).replace('.', ',')} (${RARITY_NAME[crestTier]}, ${fmt(kills)} убийств)`, { tone: 'good' }) : cell('нет', { tone: 'muted' }),
+    reindeer: pets.some(p => p.type === 'REINDEER' || p.type === 'DOLPHIN') ? cell('есть', { tone: 'good' }) : cell('—', { tone: 'muted' }),
   };
   sections.push({
     kind: 'table', title: 'Что ускоряет опыт питомца', news: 'xp', tile: { value: 1, sub: 3 },
-    note: 'Все множители перемножаются. Wisdom твоего скилла тоже работает: больше опыта скилла — больше питомцу.',
+    note: 'С 0.28 бонусы складываются в Pet Growth: каждая единица даёт +1% опыта питомцам. Wisdom твоего скилла тоже работает. Штрафы за чужой скилл (÷3) и Alchemy/Enchanting (÷4) на вики пока описаны по-старому.',
     columns: ['Источник', 'Множитель', 'Как работает', 'У тебя'],
     rows: XP_FACTORS.map(f => [f.name, cell(f.mult, { tone: f.mult.startsWith('×0') ? 'bad' : 'good' }), f.text, facStatus[f.key] || cell('—', { tone: 'muted' })]),
   });
@@ -261,7 +262,7 @@ export function build(m, ctx) {
         return [
           cell(tx`${petLabel(ctx, p)} (${RARITY_NAME[tierOf(p)] || p.tier})${p.active ? ' · активный' : ''}`, { item: tx`${p.type};${Math.max(0, tierOf(p))}` }),
           p.level ? tx`${p.level} / ${p.maxLevel || (DRAGONS.has(p.type) ? 200 : 100)}` : '—',
-          t ? cell(tx`${SKILL_NAME[t] || t}${t === 'MINING' || t === 'FISHING' ? ' (×1,5)' : ''}`) : cell('—', { tone: 'muted' }),
+          t ? cell(tx`${SKILL_NAME[t] || t}${t === 'FISHING' ? ' (×1,5)' : ''}`) : cell('—', { tone: 'muted' }),
           tx`${short(maxXp(p) - (p.exp || 0))} опыта`,
           heldCell(p),
         ];
@@ -305,13 +306,13 @@ export function build(m, ctx) {
   const shareNow = expShareRate(taming, { item: shareItem, diana: sharing });
   sections.push({
     kind: 'table', title: 'Exp Share: качать питомцев, пока они в меню', news: 'share', tile: { value: 1, sub: 3 },
-    note: tx`Меню /pets → Exp Share. Питомец в слоте получает долю опыта активного питомца (штраф чужого скилла и ×1,5 за Mining и Fishing действуют). Без активного питомца слоты не качаются. Твоя доля сейчас: ${String(shareNow).replace('.', ',')}%.`,
+    note: tx`Меню /pets → Exp Share. Питомец в слоте получает долю опыта активного питомца (штраф чужого скилла и ×1,5 за Fishing действуют). Без активного питомца слоты не качаются. Твоя доля сейчас: ${String(shareNow).replace('.', ',')}%.`,
     columns: ['Что даёт', 'Доля', 'Как получить', 'У тебя'],
     rows: [
       ['Taming', '+0,2% за уровень, до 12%', 'качать Taming', cell(tx`+${String(Math.round(taming * 2) / 10).replace('.', ',')}%`, { tone: taming ? 'good' : 'muted' })],
       [cell('Exp Share', { item: 'PET_ITEM_EXP_SHARE' }), '+15%', 'предмет питомца в слоте Exp Share: 72 Enchanted Gold Ingot и Exp Share Core (1 из 10 000 с мобов Deep Caverns)', shareItem ? cell('есть', { tone: 'good' }) : cell('нет', { tone: 'muted' })],
       ['Diana: Sharing is Caring', '+10% и ещё 2 слота', 'перк мэра Diana', sharing ? cell('сейчас действует', { tone: 'good' }) : cell('не сейчас', { tone: 'muted' })],
-      ['Why Not More', '+1% за уровень, до +10%', 'атрибут (осколок из Hunting Box); вики называет общий максимум 37%', cell('—', { tone: 'muted' })],
+      ['Why Not More', '+1% за уровень, до +10%', 'атрибут Toucan Shard; вместе с остальным до 47%', cell('—', { tone: 'muted' })],
     ],
   });
 
@@ -319,10 +320,11 @@ export function build(m, ctx) {
   const legLeft = XP_TO_100[4];
   sections.push({
     kind: 'table', title: 'Fann: тренировка за монеты', news: 'fann', tile: { value: 2 },
-    note: tx`Fann в Pet Care (Hub) тренирует питомца, пока ты играешь: 1, 5, 10, 20 дней или до нужного уровня. Нужен Taming 10${taming >= 10 ? '' : tx` (у тебя ${taming})`}. Owl рядом даёт до +10% опыта и до −5% цены. Слоты 2 и 3 открываются за 5 Great и 1 Ultimate Carrot Candy для Hootie. Цены и опыт — по вики, точные цифры видны в меню Fann.`,
-    columns: ['Тренировка', 'Цена в день', 'Опыт в день', 'Монет за 1 млн опыта', 'Legendary 1 → 100'],
+    note: tx`Fann в Pet Care (Hub) тренирует питомца, пока ты играешь. Тип тренировки открывается по уровню Taming (первый — с 10${taming >= 10 ? '' : tx`, у тебя ${taming}`}). Owl рядом даёт до +10% опыта и до −5% цены. Слоты 2 и 3 открываются за 5 Great и 1 Ultimate Carrot Candy для Hootie. Цены и опыт — по вики, точные цифры видны в меню Fann.`,
+    columns: ['Тренировка', 'Нужен Taming', 'Цена в день', 'Опыт в день', 'Монет за 1 млн опыта', 'Legendary 1 → 100'],
     rows: FANN.map(f => [
       f.name,
+      cell(String(f.taming), { tone: taming >= f.taming ? 'good' : 'muted' }),
       f.coins ? tx`${short(f.coins)}${f.bits ? tx` + ${f.bits} Bits` : ''}` : 'бесплатно',
       f.xpTop ? tx`${short(f.xp)}–${short(f.xpTop)} (${f.note})` : short(f.xp),
       f.coins ? short(f.coins / f.xp * 1e6) : '—',
@@ -354,8 +356,8 @@ export function build(m, ctx) {
   });
 
   // --- Выгода: прокачать своего питомца и продать ---
-  if (market) {
-    const cheap = cheapestXp(ctx.price, market);
+  const cheap = market ? cheapestXp(ctx.price, market, taming) : null;
+  if (market && cheap) {
     const deals = [...best.values()].filter(p => !isMax(p) && tierOf(p) >= 3).map(p => {
       const id = tx`${p.type};${tierOf(p)}`;
       const info = ctx.priceInfo(id);
@@ -434,12 +436,12 @@ export function build(m, ctx) {
   });
 
   // --- Что делать ---
-  if (petBuff) next.push({ priority: 70, title: 'Diana сейчас мэр: +35% опыта питомцам', why: 'Pet XP Buff действует, пока Diana в должности. Самое время качать питомцев и Taming.', item: 'GRIFFIN_FEATHER' });
+  if (petBuff) next.push({ priority: 70, title: 'Diana сейчас мэр: +25 Pet Growth', why: 'Frenzied Growth (+25% опыта питомцам) действует, пока Diana в должности. Самое время качать питомцев и Taming.', item: 'GRIFFIN_FEATHER' });
   if (active && !isMax(active) && !activeBoost) {
     const t = types[active.type];
     const pick = EXP_BOOSTS.find(b => b.skill === t && b.coins) || EXP_BOOSTS[0];
     next.push({ priority: 55, item: pick.id, title: tx`Дай ${petLabel(ctx, active)} ${ctx.name(pick.id)}`,
-      why: tx`+${pick.pct}% опыта питомцу${t && pick.skill === t ? tx` от ${SKILL_NAME[t]}` : ' от всех скиллов'}. Продаёт Zog в Pet Care за ${short(pick.coins)}.` });
+      why: tx`+${pick.pct} Pet Growth: +${pick.pct}% опыта питомцу${t && pick.skill === t ? tx` от ${SKILL_NAME[t]}` : ' от всех скиллов'}. Продаёт Zog в Pet Care за ${short(pick.coins)}.` });
   }
   if (active && !active.heldItem && isMax(active)) {
     const pick = petItemFor(active, activeType, { garden })[0];
@@ -449,14 +451,16 @@ export function build(m, ctx) {
   }
   if (active && activeType && activeType !== 'ALL' && !isMax(active)) {
     next.push({ priority: 30, item: tx`${active.type};${Math.max(0, tierOf(active))}`, title: tx`${petLabel(ctx, active)} растёт быстрее всего от ${SKILL_NAME[activeType] || activeType}`,
-      why: tx`Опыт других скиллов даёт этому питомцу ×0,33${activeType === 'MINING' || activeType === 'FISHING' ? tx`, а ${SKILL_NAME[activeType]} — ×1,5` : ''}. Под другое занятие лучше взять питомца, совпадающего по типу со скиллом.` });
+      why: tx`Опыт других скиллов даёт этому питомцу ×0,33${activeType === 'FISHING' ? tx`, а ${SKILL_NAME[activeType]} — ×1,5` : ''}. Под другое занятие лучше взять питомца, совпадающего по типу со скиллом.` });
   }
   if (taming < 10) next.push({ priority: 50, title: tx`Подними Taming до 10 (сейчас ${taming})`, why: 'Откроются тренировка у Fann и повышение до Epic у Kat. Taming растёт с любым активным питомцем.', item: 'PET_ITEM_ALL_SKILLS_BOOST_COMMON' });
   else if (taming < 20) next.push({ priority: 45, title: tx`Подними Taming до 20 (сейчас ${taming})`, why: 'С Taming 20 Kat поднимает питомцев до Legendary.', item: 'PET_ITEM_ALL_SKILLS_BOOST_COMMON' });
-  else if (taming < 50) next.push({ priority: 20, title: tx`Качай Taming до 50 (сейчас ${taming})`, why: tx`Каждый уровень — +1% опыта всем питомцам и +1 Pet Luck. С 50 George поднимает кап до ${TAMING_MAX_CAP}.`, item: 'PET_ITEM_ALL_SKILLS_BOOST_COMMON' });
+  else if (taming < 50) next.push({ priority: 20, title: tx`Качай Taming до 50 (сейчас ${taming})`, why: tx`Каждый уровень — +1 Pet Growth, то есть +1% опыта всем питомцам. С 50 George поднимает кап до ${TAMING_MAX_CAP}.`, item: 'PET_ITEM_ALL_SKILLS_BOOST_COMMON' });
   const idle = growing.find(p => !p.active && tierOf(p) >= 4);
   if (taming >= 10 && idle) next.push({ priority: 35, item: tx`${idle.type};${tierOf(idle)}`, title: tx`Отдай ${petLabel(ctx, idle)} на тренировку к Fann`,
-    why: tx`Бесплатная тренировка даёт до 50 тыс. опыта в день, Light — 250 тыс. за 200 тыс. монет в день. До максимума осталось ${short(maxXp(idle) - (idle.exp || 0))} опыта.` });
+    why: taming >= 20
+      ? tx`Бесплатная тренировка даёт до 50 тыс. опыта в день, Light — 250 тыс. за 200 тыс. монет в день. До максимума осталось ${short(maxXp(idle) - (idle.exp || 0))} опыта.`
+      : tx`Бесплатная тренировка даёт до 50 тыс. опыта в день; Light откроется с Taming 20. До максимума осталось ${short(maxXp(idle) - (idle.exp || 0))} опыта.` });
   if (!shareItem && growing.length > 1) next.push({ priority: 25, item: 'PET_ITEM_EXP_SHARE', title: 'Заполни слот Exp Share в /pets',
     why: tx`Меню /pets → Exp Share: питомец получает ${String(expShareRate(taming)).replace('.', ',')}% опыта активного, а с предметом Exp Share — ещё +15%.` });
   if (taming >= 50 && cap < TAMING_MAX_CAP) next.push({ priority: 60, title: tx`Подними кап Taming: ${cap} → ${TAMING_MAX_CAP}`, why: 'George в Pet Care поднимает кап на 1 за каждого питомца из списка. Список — в блоке ниже.', item: 'ENDERMAN;5' });

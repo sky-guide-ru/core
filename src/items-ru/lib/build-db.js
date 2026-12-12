@@ -199,7 +199,7 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
   const costText = arr => arr.map(c => {
     if (c.id === 'SKYBLOCK_COIN') return tx`${fmtCoins(c.count)} монет`;
     if (/^SKYBLOCK_(PELT|BITS|COPPER|NORTH_STAR|MOTE|GEMS)/.test(c.id)) {
-      const cur = { SKYBLOCK_PELT: 'пушнины (Pelts)', SKYBLOCK_BIT: 'Bits', SKYBLOCK_BITS: 'Bits', SKYBLOCK_COPPER: 'меди (Copper)',
+      const cur = { SKYBLOCK_PELT: 'пушнины (Pelts)', SKYBLOCK_BIT: 'Bits', SKYBLOCK_BITS: 'Bits', SKYBLOCK_COPPER: 'Brass',
         SKYBLOCK_NORTH_STAR: 'North Stars', SKYBLOCK_MOTE: 'Motes', SKYBLOCK_GEMS: 'SkyBlock Gems' }[c.id] || c.id;
       return `${fmtCoins(c.count)} ${cur}`;
     }

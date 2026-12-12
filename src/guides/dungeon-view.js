@@ -258,7 +258,7 @@ export function cataLevelsView(ctx, { cata }) {
 }
 
 /** Классы карточками: уровень, роль и цепочка оружия от простого к лучшему */
-export function classesView(ctx, { d, cls, gear, names }) {
+export function classesView(ctx, { d, cls, gear, names, parts = {}, floor = 1, swap = null }) {
   const cat = ctx.catalog;
   const guest = !!ctx.m?.guest;
   const order = Object.keys(names).sort((a, b) => Number(b === cls) - Number(a === cls) || n(d.classes?.[b]?.level) - n(d.classes?.[a]?.level));
@@ -268,11 +268,61 @@ export function classesView(ctx, { d, cls, gear, names }) {
     const items = [
       { key: 'w', name: tx`Оружие`, path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })) },
       ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: g.armorHint, path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
+      ...(partItems(cat, parts[k]).length ? [{ key: 'p', name: tx`Отдельные части`, hint: tx`Работают без полного сета: берутся к любому сету.`, path: partItems(cat, parts[k]).map(x => ({ ...x, own: (!guest && ctx.has?.(x.id)) || undefined })) }] : []),
+      ...(headItems(cat).length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.`, path: headItems(cat).map(h => { const goldOwn = !guest && !!ctx.has?.(h.gold), diaOwn = !guest && !!ctx.has?.(h.diamond); const id = diaOwn ? h.diamond : h.gold; const exact = d.bossKills?.[h.floor] != null; const wins = exact ? n(d.bossKills[h.floor]) : n(d.floors?.[h.floor]) + n(d.masterFloors?.[h.floor]); const st = guest ? '' : headStatus({ own: diaOwn ? 'diamond' : goldOwn ? 'gold' : null, goldOwn: goldOwn || diaOwn, wins, exact, h }); return { id, name: nameOf(cat, id), tag: [h.floor === floor ? tx`F${h.floor} · твой этаж` : tx`F${h.floor}`, st].filter(Boolean).join(' · '), own: (goldOwn || diaOwn) || undefined }; }) }] : []),
     ];
     return { key: k, icon: g.weapons[0], label: names[k], ...(guest ? {} : { sub: k === cls ? tx`выбран · ${n(d.classes?.[k]?.level)}` : tx`уровень ${n(d.classes?.[k]?.level)}` }),
-      view: { type: 'tiles', size: 'sm', items, note: g.note } };
+      view: { type: 'tiles', size: 'sm', items, note: [g.note, k === 'archer' && swap ? swapNote(swap) : null].filter(Boolean).join(' ') } };
   });
   return { type: 'switch', label: tx`Класс:`, options };
+}
+
+/** Что часть даёт, словами: бонусы стрелам и Floor из лора (card.labels.piece), Ability Damage и лечение — из статов карточки */
+export function partTag(c) {
+  if (!c) return '';
+  const p = c.labels?.piece || {}, st = c.stats || {};
+  const out = [];
+  if (p.noArrowCost) out.push(tx`луки не тратят стрелы`);
+  if (p.arrowPct) out.push(tx`+${p.arrowPct}% урона стрелами`);
+  if (st.ability_damage_percent) out.push(tx`+${st.ability_damage_percent}% Ability Damage`);
+  if (st.mending || st.vitality) out.push([st.mending && `Mending ${st.mending}`, st.vitality && `Vitality ${st.vitality}`].filter(Boolean).join(', '));
+  return out.join(', ');
+}
+
+/** Отдельные части класса из справочника: [{ id, name, tag }] (нет в справочнике — нет и строки) */
+export function partItems(cat, ids = []) {
+  return (cat ? ids : []).filter(id => card(cat, id)).map(id => ({ id, name: nameOf(cat, id), tag: partTag(card(cat, id)) }));
+}
+
+/** Golden/Diamond Head по этажам: этаж — из лора («Grants 2x stats on The Catacombs Floor VII»), число убийств босса — из Boss Collection (вики) */
+export function headItems(cat) {
+  if (!cat?.items) return [];
+  const out = [];
+  for (const c of Object.values(cat.items)) {
+    const m = /^GOLD_(.+)_HEAD$/.exec(c.id);
+    const f = c.labels?.piece?.doubleFloor;
+    const d = m && cat.items[`DIAMOND_${m[1]}_HEAD`];
+    if (m && f && d) out.push({ gold: c.id, diamond: d.id, floor: f, boss: c.labels.piece.collection?.boss || null, goldKills: c.labels.piece.collection?.kills || 0, diamondKills: d.labels?.piece?.collection?.kills || 0 });
+  }
+  return out.sort((a, b) => a.floor - b.floor);
+}
+
+/**
+ * Где игрок на пути к шлему этажа. Убийства босса — из player_stats.kills (exact); если там ключей босса нет, считаем по победам
+ * на этаже (обычный и Master Mode), и число помечается «~» как оценка снизу.
+ */
+export function headStatus({ own, goldOwn, wins, exact = false, h }) {
+  const mark = exact ? '' : '~';
+  if (own === 'diamond') return tx`Diamond`;
+  if (goldOwn) return wins >= h.diamondKills ? tx`можно скрафтить Diamond` : tx`Diamond: ${mark}${wins}/${h.diamondKills}`;
+  return wins >= h.goldKills ? tx`открыт: купи у Ophelia за 1 Gold Essence` : tx`коллекция ${h.boss}: ${mark}${wins}/${h.goldKills}`;
+}
+
+/** Подпись под классом лучника: удар до и после замены нагрудника на Skeleton Master Chestplate (calc/arrow-swap.js) */
+function swapNote(s) {
+  if (s.already) return tx`Skeleton Master Chestplate уже надет: стрелы не тратятся, +5% урона стрелами.`;
+  const delta = `${s.deltaPct >= 0 ? '+' : ''}${s.deltaPct}%`;
+  return tx`Skeleton Master Chestplate вместо ${s.fromName}: средний удар ${num(s.before)} → ${num(s.after)} (${delta}), стрелы не тратятся.`;
 }
 
 /** Вещи для заходов (Spirit Mask, Bonzo's Mask, Wither Cloak …): есть ли у игрока, этап и цена */

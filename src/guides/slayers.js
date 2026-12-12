@@ -23,7 +23,7 @@ const SLAYER_EQ_NOTE = {
   spider: 'Вещи за уровни Tarantula — лучшие для урона по любому боссу: Shriveled Bracelet (уровень 7, ещё +5 Magic Find на Tarantula) и The Primordial (уровень 8).',
   wolf: 'Своего Equipment у Sven нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
   enderman: 'Своего Equipment у Voidgloom нет: берут общий набор на урон. Shriveled Bracelet и The Primordial за Tarantula подходят и сюда.',
-  blaze: 'Inferno Demonlord сам даёт лучшее Equipment: Demonlord Gauntlet (уровень 4, ×1,15 урона по Infernal-мобам) и лечащие Destruction и Annihilation Cloak (уровни 5 и 7).',
+  blaze: 'Inferno Demonlord сам даёт лучшее Equipment: Demonlord Gauntlet (уровень 4, ×1,15 урона по Infernal-мобам) и Destruction и Annihilation Cloak (уровни 5 и 7: больше статов и ×1,025 / ×1,05 урона по слеерским боссам).',
 };
 
 const TONE = { proven: 'good', easy: 'good', ok: 'warn', hard: 'bad', no: 'bad', 'no-weapon': 'bad' };
@@ -41,10 +41,20 @@ function pickKit(plan, t) {
   const useSaved = sv?.loadout?.name && b && sv.f.ttk <= b.f.ttk * 1.25 && sv.verdict === b.verdict;
   return { c: useSaved ? sv : b, saved: useSaved ? sv.loadout.name : null };
 }
-const setText = (c, saved) => (saved ? tx`набор «${saved}»${c.armor?.set ? tx` (${c.armor.set})` : ''}` : tx`${c.armor?.label || '—'}${c.armor?.set ? tx` (${c.armor.set})` : ''}`);
+const setText = (c, saved, worn) => {
+  const base = saved ? tx`набор «${saved}»${c.armor?.set ? tx` (${c.armor.set})` : ''}` : tx`${c.armor?.label || '—'}${c.armor?.set ? tx` (${c.armor.set})` : ''}`;
+  // подобранный набор не надет: прямо говорим, что надето сейчас, чтобы таблица не выглядела так, будто не видит надетое
+  return c.armor && !c.armor.equipped && worn ? tx`${base} — надень, сейчас на тебе ${worn}` : base;
+};
+/** Что надето на игроке: название сета или список частей */
+function wornName(ctx) {
+  const a = ctx.adv?.kit?.()?.armors?.find(x => x.key === 'worn');
+  return a ? (a.set || a.items.filter(Boolean).map(i => String(i.name || i.id).replace(/§./g, '').replace(/[✪➊-➎]/g, '').trim()).join(', ')) : null;
+}
 
 /** Строки таблицы «Что надеть»: для каждого тира — оценка, лучший набор из твоих вещей и что подтянуть */
 function wearRows(plan, ctx) {
+  const worn = wornName(ctx);
   return plan.tiers.map(t => {
     const { c, saved } = pickKit(plan, t);
     if (!c) return [tx`T${t.tier}`, { text: VERDICT_RU[t.verdict] || t.verdict, tone: TONE[t.verdict] || 'muted' }, '—', '—', '—', '—'];
@@ -53,7 +63,7 @@ function wearRows(plan, ctx) {
       const cost = p.ids.reduce((n, id) => n + (ctx.price(id) || 0), 0);
       return [tx`T${t.tier}`,
         { text: tx`нет кинжала · с ним: ${VERDICT_RU[h.verdict] || h.verdict}`, tone: TONE[h.verdict] || 'muted' },
-        setText(c, saved),
+        setText(c, saved, worn),
         { text: tx`${p.names} (Blaze ${p.level})`, item: p.ids[0] },
         c.pet?.pet ? c.pet.label : 'без питомца',
         tx`сначала кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}${h.lack ? tx`, потом ${lackText(h.lack)}` : ''}`];
@@ -61,7 +71,7 @@ function wearRows(plan, ctx) {
     const time = t.verdict === 'proven' || t.ratio ? '' : tx` · ~${secText(c.f.ttk)}`;
     const verdict = { text: tx`${VERDICT_RU[t.verdict] || t.verdict}${time}`, tone: TONE[t.verdict] || 'muted' };
     const need = t.lack ? lackText(t.lack) : t.verdict === 'proven' ? '—' : 'хватает';
-    return [tx`T${t.tier}`, verdict, setText(c, saved), { text: c.weapon.name, item: c.weapon.id }, c.pet?.pet ? c.pet.label : 'без питомца', need];
+    return [tx`T${t.tier}`, verdict, setText(c, saved, worn), { text: c.weapon.name, item: c.weapon.id }, c.pet?.pet ? c.pet.label : 'без питомца', need];
   });
 }
 
@@ -136,7 +146,7 @@ export const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'v
 const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3], vampire: ['wolf', 3] };
 const globulateSecured = m => timecharmStatus(m.rift || {}, riftItems(m)).some(c => c.type === 'slime' && c.secured);
 // Минимальный уровень этого слеера для тира (известные требования)
-const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 } };
+const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 }, wolf: { 5: 7 } };
 
 const kills = sl => sl?.kills || {};
 const maxKilledTier = sl => Math.max(0, ...Object.entries(kills(sl)).filter(([, k]) => k > 0).map(([t]) => Number(t)));
@@ -298,7 +308,7 @@ export function build(key, m, ctx) {
       ...(riftFight ? [{ kind: 'table', title: 'Бой по твоим вещам', columns: ['Тир', 'Бой'], rows: riftFight.items.map(t => [t.name, [t.sub, ...t.facts.map(f => tx`${f[0]}: ${f[1]}`)].join(' · ')]),
         view: { ...riftFight, note: 'Урон в Rift — это Rift Damage оружия за удар, а здоровье — Hearts. Число ударов и запас Hearts посчитаны по твоим вещам из Rift; лечение и уклонение от атак в расчёт не входят.' } }] : []),
       ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия ближнего боя. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0, wearMore(plan)), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий и лечения.' } } : {}) }, ...kitSections(plan, key, ctx).filter((x, n) => !v1 || n > 0 || !/по частям/.test(x.title))] : []),
-      ...(!vamp && ctx.adv?.kit?.()?.blocked?.length ? [{ kind: 'table', title: 'Недоступные вещи', note: 'Эти вещи не входят в текущий набор: требования не выполнены или не подтверждены.', columns: ['Предмет', 'Требования'], rows: ctx.adv.kit().blocked.map(it => [{ text: it.name, item: it.id }, tx`нужно: ${it.requirements.join(', ')}`]) }] : []),
+      ...(!vamp && ctx.adv?.kit?.()?.blocked?.some(it => it.offense) ? [{ kind: 'table', title: 'Недоступные вещи', note: 'Боевые вещи, которые не вошли в расчёт: требования не выполнены или не подтверждены.', columns: ['Предмет', 'Требования'], rows: ctx.adv.kit().blocked.filter(it => it.offense).map(it => [{ text: it.name, item: it.id }, tx`нужно: ${it.requirements.join(', ')}`]) }] : []),
       ...(key === 'blaze' ? [(d => (v1 ? { ...d, view: stepsView(d) } : d))(daggerSection(m, ctx))] : []),
       { kind: 'steps', title: 'Снаряжение', items: info.gear.map(g => ({ title: g })), ...(v1 ? { view: gearTipsView(ctx, key, info.gear) } : {}) },
       { kind: 'table', title: 'Что открывают уровни', note: 'Опыт — сколько всего нужно набрать для уровня.', columns: ['Уровень', 'Опыт', 'Открывает'], rows: levelRows, current: Math.min(lvl, maxLvl - 1), ...(v1 ? { view: { ...lv.view, note: 'Рецепты — что можно скрафтить с этого уровня, «Носить» — что можно надеть. Опыт — сколько всего нужно набрать.' } } : {}) },

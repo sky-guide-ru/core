@@ -87,7 +87,7 @@ const FAMILIES = [
   ['net', 'Fishing Net', 'водные осколки', c => /_FISHING_NET$/.test(c.id)],
   ['axe', 'Huntaxe', 'боевые осколки', c => /Huntaxe/.test(c.name || '')],
   ['hole', 'Pocket Black Hole', 'добивает моба для Huntaxe', c => /POCKET_BLACK_HOLE$/.test(c.id)],
-  ['trap', 'Huntrap', 'ловит сама за сутки', c => c.kind === 'trap'],
+  ['trap', 'Huntrap', 'ловит сама за 8–24 часа', c => c.kind === 'trap'],
   ['salt', 'Соли', 'шанс осколка с обычных мобов', c => c.kind === 'salt'],
 ];
 const tierOf = c => { const r = /\b(I{1,3}|IV|V|VI{0,3}|IX|X)$/.exec(c.craftReqText || ''); return r ? ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].indexOf(r[1]) + 1 : 0; };

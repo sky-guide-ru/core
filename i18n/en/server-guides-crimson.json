@@ -46,7 +46,7 @@
  " Все тиры Kuudra открыты.": " All Kuudra tiers unlocked.",
  "Репутация фракции": "Faction reputation",
  "Репутация и тиры Kuudra": "Reputation and Kuudra tiers",
- "{0}Тиры открывает репутация любой фракции.{1} Сменить фракцию можно у Elle, но вся текущая репутация сгорит.": "{0}Tiers are unlocked by reputation of either faction.{1} You can switch factions at Elle, but all current reputation is lost.",
+ "{0}Тиры открывает репутация любой фракции.{1} Фракцию можно сменить у Elle; репутация у каждой фракции своя.": "{0}Tiers are unlocked by reputation of either faction.{1} You can switch factions at Elle; each faction keeps its own reputation.",
  "Фракция {0} ({1}), город {2}. ": "Faction {0} ({1}), town {2}. ",
  " У второй фракции {0} реп.": " The other faction has {0} rep.",
  "Что откроет": "What it unlocks",

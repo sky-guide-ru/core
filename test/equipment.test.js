@@ -193,3 +193,24 @@ test('equipment: надетый Peony-набор виден, Garden считае
   assert.equal(neck.req.ok, false);
   assert.equal(neck.req.text.match(/Garden 4/g).length, 1, neck.req.text);
 });
+
+test('equipment: лучшая вещь лежит в рюкзаке, а надето другое — «сейчас» это надетое, лежащую предлагаем надеть', () => {
+  const c = ctx({ worn: [it('STARRED_BONE_NECKLACE')] });
+  c.m.inv.backpackItems = [it('RIFT_NECKLACE_OUTSIDE')];
+  const P = equipPlan(c, 'slayers', { boss: 'blaze' });
+  const neck = P.slots.find(s => s.key === 'necklace');
+  assert.equal(neck.best.id, 'STARRED_BONE_NECKLACE');
+  assert.equal(neck.best.worn, true);
+  assert.equal(neck.next.id, 'RIFT_NECKLACE_OUTSIDE');
+  assert.match(neck.how, /Backpack/);
+  assert.equal(neck.recipe, null);
+});
+
+test('item-access: награда Odger из trophy_fish.rewards закрывает требование Hunter Armor', async () => {
+  const { itemAccess } = await import('../src/calc/item-access.js');
+  const it = { id: 'BRONZE_HUNTER_HELMET' };
+  const mk = rewards => ({ fishing: { trophyFish: rewards ? { rewards } : {} } });
+  assert.equal(itemAccess(it, mk([1, 2])).ok, true);
+  assert.equal(itemAccess(it, mk([2])).ok, false);
+  assert.equal(itemAccess(it, mk(null)).ok, false); // награды неизвестны — не подтверждено
+});

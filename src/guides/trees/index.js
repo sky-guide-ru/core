@@ -59,19 +59,19 @@ export function describe(p, level, env = {}) {
   return tr(p.ru).replace(/\{(stat\w*)\}/g, (_, k) => num(calc(p.stats?.[k], e)));
 }
 
-// Token of the Mountain за уровни HotM (1-й даёт 1, 7-й даёт 3, остальные по 2) + 4 от Core of the Mountain (5, 7 и 10 уровни)
+// Token of the Mountain за уровни HotM (1-й даёт 1, 7-й даёт 3, остальные по 2) + 5 от Core of the Mountain: +1 за 1-й, +1 за 5-й, +1 за 7-й и +2 за 10-й уровень (вики Token_of_the_Mountain: всего 25)
 const HOTM_TOKENS = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 export function hotmTokens(hotm, core) {
   const base = HOTM_TOKENS.slice(0, Math.max(0, Math.min(10, hotm))).reduce((s, v) => s + v, 0);
-  const fromCore = (core >= 5 ? 1 : 0) + (core >= 7 ? 1 : 0) + (core >= 10 ? 2 : 0);
+  const fromCore = (core >= 1 ? 1 : 0) + (core >= 5 ? 1 : 0) + (core >= 7 ? 1 : 0) + (core >= 10 ? 2 : 0);
   return base + fromCore;
 }
 
-// Token of the Forest: 1-й уровень HotF даёт 1, остальные по 2; Center of the Forest — по 1 за уровни 1–4 и 2 за 5-й (вики)
+// Token of the Forest (вики): 1-й уровень HotF даёт 1, остальные по 2 (всего 15); Center of the Forest — по 1 токену на уровнях 1 и 5 (всего 17)
 export function hotfTokens(level, center = 0) {
   const lv = Math.max(0, Math.min(8, level || 0));
   const c = Math.max(0, Math.min(5, center || 0));
-  return (lv ? 1 + 2 * (lv - 1) : 0) + c + (c >= 5 ? 1 : 0);
+  return (lv ? 1 + 2 * (lv - 1) : 0) + (c >= 1 ? 1 : 0) + (c >= 5 ? 1 : 0);
 }
 // Перки, которые берутся без токена: Center of the Forest открывается бесплатно
 const NO_TOKEN = new Set(['center_of_the_forest']);
@@ -381,7 +381,7 @@ export function hotmTreeSection(m, ctx = {}) {
   const core = Number(nodes.core_of_the_mountain ?? nodes.special_0 ?? mi.potm ?? 0);
   const tree = buildTree('hotm', nodes, { level, potm: core, layout: ctx.adv?.opts?.constants?.hotmlayout?.hotm });
   const avail = { MITHRIL: mi.powder?.mithrilAvail || 0, GEMSTONE: mi.powder?.gemstoneAvail || 0, GLACITE: mi.powder?.glaciteAvail || 0 };
-  const total = hotmTokens(level, core) + (mi.tokenBonus || 0);
+  const total = hotmTokens(level, core);
   const spent = mi.tokensSpent ?? null;
   const free = spent != null ? Math.max(0, total - spent) : null;
   const builds = buildsFor('hotm', tree, { free: free ?? 0, avail });

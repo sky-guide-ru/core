@@ -18,7 +18,7 @@
 ## Как подключить
 
 ```
-npm install github:sky-guide-ru/core#v0.2.1
+npm install github:sky-guide-ru/core#v0.5.21   # актуальный тег — на странице Releases
 ```
 
 ```js
@@ -40,4 +40,4 @@ import { bazaar, flips, calendar, damage } from '@sky-guide/core';
 | [web](https://github.com/sky-guide-ru/web) | сайт [sky-guide.ru](https://sky-guide.ru) на React + Vite, данные берёт только у api |
 | [deploy](https://github.com/sky-guide-ru/deploy) | запуск на сервере: Docker, Caddy, автообновление, бэкапы, браузерный e2e |
 
-Как запустить у себя и прислать правку — [CONTRIBUTING.md](CONTRIBUTING.md). Лицензия — [AGPL-3.0](LICENSE).
+Как запустить у себя и прислать правку — [CONTRIBUTING.md](CONTRIBUTING.md). Лицензия — [AGPL-3.0](LICENSE), права на вклад — [CLA.md](CLA.md).

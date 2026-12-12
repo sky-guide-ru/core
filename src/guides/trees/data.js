@@ -82,7 +82,7 @@ export const TREES = {
     "stat": "(if (lt potm 2) \"60\" \"50\")"
    },
    "short": "Способность кирки",
-   "ru": "Способность кирки Pickobulus: бросаешь кирку, взрыв ломает всю руду в радиусе 2 блоков. Перезарядка {stat} с.",
+   "ru": "Способность кирки Pickobulus: бросаешь кирку, взрыв ломает всю руду в радиусе 3 блоков. Перезарядка {stat} с.",
    "ability": true
   },
   "luck_of_the_cave": {
@@ -119,7 +119,7 @@ export const TREES = {
    "y": 7,
    "max": 20,
    "powder": "MITHRIL",
-   "cost": "(pow (+ level 2) 4)",
+   "cost": "(pow (+ level 2) 3.2)",
    "stats": {
     "stat": "(if (lt level 20) (+ 10 (* level 0.5)) 30)"
    },
@@ -173,7 +173,7 @@ export const TREES = {
    "y": 6,
    "max": 200,
    "powder": "GEMSTONE",
-   "cost": "(pow (+ level 2) 2.2)",
+   "cost": "(pow (+ level 2) 2.17883)",
    "stats": {
     "stat": "(+ 50 (/ (* (- level 1) 350) 199))"
    },
@@ -240,11 +240,11 @@ export const TREES = {
    "x": 3,
    "y": 5,
    "max": 10,
-   "powder": "(if (lt level 4) MITHRIL (if (lt level 8) GEMSTONE GLACITE))",
-   "cost": "(list.at (list.new 0 50000 100000 200000 300000 400000 600000 750000 1000000 1250000 0) level)",
+   "powder": "(if (lt level 3) MITHRIL (if (lt level 7) GEMSTONE GLACITE))",
+   "cost": "(list.at (list.new 0 50000 100000 200000 300000 400000 500000 750000 1000000 1250000 0) level)",
    "stats": {},
    "short": "Ядро горы",
-   "ru": "Центр дерева. Уровни дают: +1 уровень способности кирки, +1 слот заданий, больше базового Powder (Mithril, Gemstone, Glacite), +10% шанс Glacite Mineshaft и всего 4 Token of the Mountain.",
+   "ru": "Центр дерева. Уровни дают: +1 уровень способности кирки, +1 слот заданий, больше базового Powder (Mithril, Gemstone, Glacite), +10% шанс Glacite Mineshaft и всего 5 Token of the Mountain.",
    "ability": false
   },
   "daily_powder": {
@@ -296,7 +296,7 @@ export const TREES = {
    "y": 4,
    "max": 40,
    "powder": "GEMSTONE",
-   "cost": "(pow (+ level 2) 3.7)",
+   "cost": "(pow (+ level 2) 3.07)",
    "stats": {
     "statFishingSpeed": "(+ (* level 0.5) 5)",
     "statSeaCreatureChance": "(+ (* level 0.1) 1)"
@@ -360,7 +360,7 @@ export const TREES = {
     "statDuration": "(if (lt potm 2) \"25\" \"30\")"
    },
    "short": "Способность кирки",
-   "ru": "Способность кирки Maniac Miner: +1 Breaking Power и +{stat} Mining Fortune за каждый сломанный блок (до 1000) на {statDuration} с. Каждый блок стоит 20 маны. Перезарядка 120 с.",
+   "ru": "Способность кирки Maniac Miner: +1 Breaking Power и +{stat} Mining Fortune за каждый сломанный блок (потолок 500 Mining Fortune) на {statDuration} с. Каждый блок стоит 20 маны. Перезарядка 120 с.",
    "ability": true
   },
   "powder_buff": {

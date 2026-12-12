@@ -2,10 +2,141 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.40
+
+- RU: раздел «Greenhouse» берёт из игры изученные мутации (`garden_player_data.analyzed_greenhouse_crops`) и открытые клетки (`garden.greenhouse_slots` плюс 12 стартовых в середине); стартовых клеток 12, а не 10. Способ Greenhouse в «Заработке» считает по тем же данным. Факты Greenhouse (стартовые клетки, шанс Ethereal Vine, запас соседей) переехали в справочник: `catalog/data/greenhouse-facts.json`.
+- EN: the Greenhouse section reads analyzed mutations and unlocked cells from the game; a new Greenhouse starts with 12 cells. Greenhouse facts moved into the catalog data.
+
+## 0.5.36
+
+- Rift: условия входа в зоны сверены с вики и вынесены в справочник (`catalog/data/rift-facts.json`, узлы `rift_zone:*`, рёбра requires от таймчармов). Dreadfarm требует только Supreme Timecharm, Mountaintop — Vampiric Timecharm и 9:00 Rift Time; минимум Rift Time на входе: West Village 3:00, Village Plaza 8:00, Living Cave 5:00, Colosseum 15:00, Barrier Street 10:00. Гайд берёт текст условий из справочника.
+
+## 0.5.35
+
+- Сверка с вики (11.12): чары в `calc/damage.js` (Sharpness VII +50%, Smite/Bane/Ender Slayer, Cubism, Impaling; лучник считается по Power), HP и урон Spider/Enderman в `slayer-bosses.js`, шансы Ender Dragon Pet и Magic Find Bestiary «Dragon» (3 × Tier), фьюжны и время Huntrap в Hunting, токены HotF (17) и сборки, Reforge Anvil убран из текстов (Anvil или The Hex), цена Blacksmith, Forge с HotM 2, Epic Griffin Upgrade Stone 16 Enchanted Gold Block, Magma Boss ключи Kuudra 12%/8%, Enrager убран из лута, зоны Sea Creatures в Hub, Scatha и Bal Pet после 0.28.
+- Сверка вторая (11.12): Brass вместо Copper в лоре и Garden, вехи Spook без выдуманных цифр, опыт HotF (Tree Gifts и Starlyn Contests), «веха №» в Bestiary; граф: `catalog/data/stat-facts.json` (Destruction/Annihilation Cloak), шансы Kuudra Key; Taming (`FANN` с уровнями Taming, Exp Share до 47%, ×1,5 только у Fishing, цены и шансы Zog и Diana, Pet Growth Potion, Saddle, Lucky Clover, Four-Eyed Fish), Alchemy (Pet Growth IV, Celestial Mason Jar +1 Magic Find, Speed на Sugar), Rift (награды глаз +10…+70, Healing Melon, девять зон, Cake House, XP мобов замка), Minions (слот Elizabeth бесплатный, по времени). Dragons: Pet Luck убран (0.28), шанс питомца Ender Dragon считается по Magic Find.
+
+## 0.5.34
+
+- Mining/HotM по сверке с вики и руководством Mining Cult (отчёт 11.12.2026). Токены: Core of the Mountain даёт +1 с 1 уровня (`hotmTokens`), флаг `retroactive_tier2_token` больше не считается (`parse/profile.js`). Формулы дерева по вики: Quick Forge ^3,2, Mole ^2,17883, Subterranean Fisher ^3,07, Core 7 = 500k и смена Powder (Mithril до 3 уровня, Gemstone 4–7, Glacite 8–10). Буры: `advisor/data/ladders.json` по HotM из вики, Divan's Drill HotM 7.
+- Сборки HotM (`guides/trees/builds.js`) разобраны по картинкам деревьев руководства: gems (Magma Field), glacite (Mineshaft), gcomm (Glacite-задания), mithril, ores (руды и блоки), scatha, nucleus, commissions (старт). Принудительная основа убрана: Quick Forge, Powder Buff, Daily Powder, Front Loaded, Great Explorer, Mole в сборках по занятиям только по желанию.
+- Scatha после патча 0.28 (8.12.2026): питомец только Common, 0,75% (`market/methods/mining.js`, `guides/pets.js`), таблица дропа Scatha (4 Worm Membrane, по 32 Flawed гема, Bran 10%), затраты Kat до Legendary (60 Gemstone Mixture, 900 тыс.).
+- Тексты: Pickobulus радиус 3, потолок Maniac Miner 500 Mining Fortune, Better Together 20 минут, Mammoth HotM 7, Divan Fragment только из Crystal Nucleus, «Peak of the Mountain» → Core of the Mountain, Fossil Muncher в гайде Fossil Excavator, формулировка метода Mithril.
+- Не вошло (отдельные задачи): блочные методы «Заработка» (нужна модель темпа по Block Strength), сундуки Gemstone Powder и Fairy Grotto (картинки не разобраны), Pet Luck по сайту, атрибуты и Tick Threshold.
+
+## 0.5.33
+
+- «Что надеть» в гайдах слееров: если подобранный набор брони не надет, к нему дописано «надень, сейчас на тебе <надетое>» (`guides/slayers.js`: `wornName`). Раньше таблица называла лучший набор из Wardrobe и не говорила, что сейчас надето другое, поэтому казалось, что гайд не видит надетое.
+
+## 0.5.32
+
+- «Недоступные вещи» в гайдах слееров: в список идут только боевые вещи (`blocked[].offense` в `calc/kit.js`: урон, Strength, Crit, Attack Speed, Ferocity или питомец). Раньше туда попадала вся Wardrobe игрока: Bronze Hunter Armor (рыбалка) в гайде Inferno Demonlord.
+- Требование `TROPHY_FISHING` (лавовые награды Odger) проверяется по `trophy_fish.rewards`, а не остаётся «не подтверждено» (`calc/item-access.js`).
+- «Путь по этапам» слеера: только дропы босса и вещи из них (`ownDrops` в `guides/slayer-view.js`): без Fire Talisman, Blaze Talisman, Blaze Armor, Fried Frozen Chicken, Gyrokinetic Wand, которые крафтят из обычного Enchanted Blaze Powder.
+- Inferno Demonlord по вики: T2 Fire Pillars с 50% HP; T3/T4 демоны делятся дважды (2/3 и 1/3 HP), ямы DDR Apocalypse 950 / 2 865 в секунду, ROFLcopter и Trail of Fire; совет про урон чар сквозь щит и Opal; Wisp Upgrade Stone (Frost/Glacial/Subzero) в уровнях 3/5/7 и «у Kat не улучшается».
+
+## 0.5.31
+
+- Equipment в гайдах: если лучшая вещь пути лежит в рюкзаке или Wardrobe, а в слоте надето другое, «сейчас» показывает надетое, а лежащая вещь идёт как «Сменить на» (`guides/equipment.js`, `equipPlan`: `owned`). Раньше слот выдавал вещь из рюкзака за надетую и советовал улучшать её (у Necklace с Rift Necklace в Backpack).
+- Требование слеера у вещи Equipment больше не двоится («Inferno Slayer 5 (у тебя 2), Blaze Slayer 5» → «Blaze Slayer 5 (у тебя 2)»).
+- Гайд Inferno Demonlord: из брони убрана Aurora (магия и способности режутся Hellion Shield на 99%), у Crimson Armor указано почему (Crimson Swipes идут сквозь щит, вики Inferno Demonlord).
+
+## 0.5.30
+
+- «Шлем по этажу» (Dungeons, блок «Классы»): путь к каждой голове по Boss Collection. Числа убийств и тиры — `catalog/data/boss-collections.json` (снято с вики, Module:Collection/Data: Golden Head — 100 убийств босса, рецепт Diamond Head — 1000), в карточке `labels.piece.collection`. Статус строки: «коллекция Boss: ~N/100», «открыт: купи у Ophelia за 1 Gold Essence», «Diamond: ~N/1000», «можно скрафтить Diamond». Убийства босса — из `player_stats.kills` (новый `parse/boss-kills.js`, `dungeons.bossKills`: boss, watcher_boss и master_ варианты, помощники боссов не считаются); если ключей нет (сейчас Necron), оценка по победам на этаже с «~».
+
+## 0.5.29
+
+- Dungeons, блок «Классы»: у классов строка «Отдельные части» и у всех строка «Шлем по этажу». Что часть даёт, считается из лора NEU при сборке справочника: новый `catalog/piece-bonus.js` кладёт в `card.labels.piece` бонус стрелам (`arrowPct`, `noArrowCost`) и этаж «×2 статов» (`doubleFloor`); Golden/Diamond Head и их этажи берутся из справочника целиком. В `CLASS_PARTS` (`combat/data.js`) остался только выбор частей по вики для каждого класса.
+- Лучнику с Skeleton Master Chestplate: средний удар до и после замены нагрудника (`calc/arrow-swap.js`, формула `calc/damage.js`: статы в данже, лучший лук, +5% стрелам за часть). Не учтены Multishot Terminator (одинаков до и после) и бонусы фулл-сетов.
+- Подсказки шлема танка и лекаря без устаревшего Reaper Mask (вики, 06.2026).
+
+## 0.5.28
+
+- Иконки новых предметов: сайт сам скачивает официальный ресурс-пак Hypixel SkyBlock (api.hypixel.net/v2/resources/packs, лицензия разрешает бесплатные сайты по Hypixel) в `data/packs-auto/` и подключает его после ваших паков из `packs/`. Раньше у предметов с моделью `hypixel_skyblock:…` (1444 штуки, в том числе всё из 0.28) без руками положенного пака была белая заглушка-бумага. Новый модуль `pack-sync.js` — проверка выкладки (`deployId`) и скачивание, вызывает его api (раз в несколько часов). Официальный пак виден всем всегда.
+- Переведены 331 абзац описаний (`lore-dict/e00.json`): Fishing Outpost и Bait, Pet Growth, Wolf Slayer T5 (Edible Mace, Pooch Sword, Armor of the Pack), Golemforge, Brass, Copper Golem, Butcher, Haste/Gratitude/Bait-аксессуары, апгрейды питомцев у Kat, скины. Не переведены только тестовые и мусорные строки (MAXED_ENCHANT_BOOK, SPOT_NPC и т. п.) и Phoenix T7 (в NEU нет чисел `petnums`).
+
+## 0.5.27
+
+- Ещё одна дыра NEU: у Wolf Ring нет связи с Wolf Artifact (линейка Wolf кончалась на Ring). Достроено вместе с Haste. Третья — вся линейка Fish Affinity (Talisman → Ring → Artifact → Relic → Heirloom, новая в 0.28): в NEU у неё нет ни одной связи, сайт предлагал скрафтить Talisman при имеющейся старшей ступени. Остальные линейки сверены: по именам X_TALISMAN/RING/ARTIFACT/RELIC/BADGE/CHARM против базы предметов и по разрывам между цепочками — других дыр нет.
+
+## 0.5.26
+
+- Лента активности: после перезапуска сервера сохранённые записи теряли ключи перевода (загрузка обрывалась на первой записи без ключа), поэтому английская версия показывала их по-русски. Ключи восстанавливаются заново при запуске.
+
+## 0.5.25
+
+- Лента активности в английской версии: исправлена загрузка сохранённых записей при запуске сервера (в 0.5.23 она молча обрывалась, и заголовки шагов оставались русскими).
+
+## 0.5.24
+
+- Линейка Haste: в NEU у Haste Talisman нет связи со старшими Ring и Artifact, из-за чего сайт предлагал базовый талисман при уже лежащем Artifact. Связь достроена при загрузке базы (`patchTalismanUpgrades`); другие линейки на такую дыру проверены, их нет. Новость и перевод.
+
+## 0.5.23
+
+- Лента активности в английской версии: заголовки шагов плана («Done: …», «New tip: …») переводятся, в том числе в уже сохранённых записях.
+
+## 0.5.22
+
+- Новость и переводы второй версии новогодней темы сайта (гирлянда, зимний остров, резные снежинки, отсчёт до Нового года).
+
+## 0.5.21
+
+- Гайды под 0.28: Taming считает опыт питомцев через Pet Growth (вместо Pet Luck), Wolf Slayer получил Tier V и новые разблокировки, плащи Destruction и Annihilation пересчитаны, в Mining добавлен шаг про Golemforge и Deep Caverns. Новость об обновлении.
+
+## 0.5.20
+
+- Варпы: свиток в Deep Caverns теперь награда за Chapter I (живой API 0.28.0.0 больше не даёт рецептов Travel Scroll за коллекции Coal и Redstone). Цены NPC Mining, выход Pure Ore и Dark Auction берутся из живых данных, правок кода не потребовали.
+
+## 0.5.19
+
+- SkyBlock 0.28: валюта Garden теперь Brass (было Copper) — переименована в гайдах Farming/Garden, подсказках, справочнике и переводах; Gold Mine → Golemforge в варпах, подписях островов и совете по Mining; Deep Caverns: слои фей без Gunpowder Mines, путь в Dwarven Mines через Chapter IV. Поле API `garden.copper` не менялось.
+
+## 0.5.18
+
+- «Новости Hypixel»: ссылка «Оригинал» вела на случайный старый пост форума — число из вики это id темы, а не поста. Теперь `hypixel.net/threads/N/`; `postSource` исправляет и уже сохранённые посты.
+
+## 0.5.17
+
+- Иконки: `composite` из паков (рукоять + сам бур, части питомцев, пылесосы и т.п.) рисуется всеми частями, а не только первой. Буры Titanium, Topaz и Jasper больше не выглядят как гем.
+
+## 0.5.16
+
+- «Что делать»: лестница рыболовной брони по гайду Fishing (Angler → Salmon → Sponge → Diver's → Abyssal / Shark Scale → лава); с Diver's Armor шаг ведёт к Abyssal / Shark Scale, а не «начни с Sponge».
+
+## 0.5.15
+
+- EN: переводы описаний для поиска у 11 гайдов (Combat, Dragons, Bestiary, The Forge, Garden, Reforges, Carnival, The Great Spook, Enchanting, Alchemy, Taming) и заголовков ссылок на предметы на страницах для поисковиков.
+
+## 0.5.14
+
+- Вики: у трофейной рыбы без зоны карточка прямо пишет, что она клюёт в любой лаве Crimson Isle.
+
+## 0.5.13
+
+- Справочник: схемы и тропы (`maps`, `walk`) для Hub, Spider's Den, Farming Islands, Dwarven Mines и Jerry's Workshop, не только Crimson Isle (`MAP_GRAPHS`).
+- Вики: страница NPC и страница острова отдают `map`, NPC острова — `pos`; способ «купить у NPC» и обмен — `coords` и `map` для точки на схеме.
+- Новость «Карты островов с NPC и душами», переводы подписей схемы.
+
+## 0.5.12
+
+- Перевод подписи схемы острова: на снимке точки троп зоны не рисуются.
+
+## 0.5.11
+
+- RU: перевод подписи схемы острова для варианта со снимком острова под тропами (web `ZoneMap`).
+- EN: translations for the island scheme caption with the island image backdrop.
+
+## 0.5.10
+
+- RU: схема острова и маршрут для мест ловли Trophy Fish. Справочник получает `maps.crimson_isle` (`islandMap` в catalog/sources/skyhanni.js: тропы графа SkyHanni по сетке 6 блоков, разложенные по зонам, и warp) и `walk.crimson_isle` (`walkGraph`: точки и рёбра для расчёта пути). `wiki/world.js`: `islandMap(id, cat)` и `islandRoute(id, cat, { from, to })` — кратчайший путь по тропам до точки от заданного места или от warp, откуда ближе, с длиной от каждого warp. Способ рыбалки в вики получает `map`, плитка вида в гайде Trophy Fish — `map: { island, zones, coords }`. Путь — ориентир: в игре он не проверялся.
+- EN: Crimson Isle top-down scheme and walking route for Trophy Fish spots: catalog `maps` and `walk`, `islandMap` and `islandRoute` in the wiki module.
+
 ## 0.5.9
 
-- RU: раздел «Greenhouse» берёт из игры изученные мутации (`garden_player_data.analyzed_greenhouse_crops`) и открытые клетки (`garden.greenhouse_slots` плюс 12 стартовых в середине); стартовых клеток 12, а не 10. Способ Greenhouse в «Заработке» считает по тем же данным.
-- EN: the Greenhouse section reads analyzed mutations and unlocked cells from the game; a new Greenhouse starts with 12 cells.
+- RU: «Как получить» у Trophy Fish в вики: вместо сырого ключа `island:crimson_isle` — зона, точное условие, шанс вида, доля тира с гарантией, наживка и ссылка на гайд. Факты видов переехали из `guides/trophy-data.js` в справочник (`catalog/data/trophy-facts.json`): сборка кладёт в источник `zones`, `zone`, `chance`, `tier`, `text`, `bait`, гайд читает ту же таблицу. `waysFor` отдаёт `place` — название места словами для способов fishing, found, event, lore (`placeName`), у рыбалки ещё `liquid`. Сверка с вики 07.12.2026: Corrupted Bait −50% Fishing Speed, Chilled to the Bone у Skeleton Fish, Gold Bait у Golden Fish, оговорка о зоне у Gusher. В гайде Trophy Fish блоки «Все 18 видов» и «Где ловить несколько видов разом» идут сразу после наград Odger.
+- RU: координаты мест ловли Trophy Fish: `zoneSpots` (catalog/sources/skyhanni.js) берёт точку лавы каждой зоны Crimson Isle из графа SkyHanni (Хотспот или Wormhole, зона — по ближайшей метке), девять точек гейзера и озеро Blazing Volcano — с вики (`coords`, `zoneCoords` в trophy-facts.json). Источник получает `coords`, карточка вики и блок «Все 18 видов» гайда их показывают.
+- EN: Trophy Fish wiki cards show the zone, exact condition, catch chance, tier share and bait instead of a raw island key; species facts now live in the catalog and the guide reads the same table.
 
 ## 0.5.8
 

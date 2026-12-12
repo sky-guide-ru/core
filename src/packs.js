@@ -11,6 +11,7 @@ import path from 'node:path';
 import { openZip } from './lib/zip-lazy.js';
 import { PNG } from 'pngjs';
 import { config } from './config.js';
+import { autoPacksDir, OFFICIAL_PACK_FILE } from './pack-sync.js';
 
 const DEFAULT_ORDER = ['hypixel plus', 'hypixelplus', 'furfsky', 'fsr', 'hypixel skyblock', 'hypixel_skyblock', 'skyblock'];
 
@@ -104,7 +105,9 @@ export function publicPackNames(env = process.env) {
   return adsEnabled(env) ? [] : ['*']; // авто: без рекламы — всем
 }
 export const adsEnabled = (env = process.env) => /^R-A-\d{4,12}-\d{1,6}$/.test(String(env.YANDEX_RTB_BOTTOM || '').trim()) || /^R-A-\d{4,12}-\d{1,6}$/.test(String(env.YANDEX_RTB_LANDING || '').trim());
-export const isPublicPack = (p, env = process.env) => { const l = p.name.toLowerCase(); return publicPackNames(env).some(n => n === '*' || l.includes(n)); };
+// Официальный пак Hypixel (скачивается сам, pack-sync.js) отдаётся всем всегда: у него разрешающая лицензия
+const OFFICIAL_NAME = OFFICIAL_PACK_FILE.replace(/\.zip$/i, '').toLowerCase();
+export const isPublicPack = (p, env = process.env) => { const l = p.name.toLowerCase(); return l === OFFICIAL_NAME || publicPackNames(env).some(n => n === '*' || l.includes(n)); };
 const packsFor = scope => (scope === 'public' ? packs.list.filter(p => isPublicPack(p)) : packs.list);
 
 // Модель предмета → картинка иконки. Модель собираем по цепочке parent (текстуры ребёнка важнее родителя).
@@ -225,6 +228,20 @@ function frontFace(pack, m, opts) {
 }
 function textureFromModel(pack, modelRef, opts) {
   if (!modelRef) return null;
+  if (Array.isArray(modelRef)) {
+    // composite: каждая часть — своя картинка, поверх друг друга (пустая или не найденная часть просто пропускается)
+    // Ванильная часть (minecraft:item/compass_16), которой нет в паке, — обычная текстура Minecraft с тем же именем
+    const part = r => {
+      const own = textureFromModel(pack, r, opts);
+      if (own || !/^(minecraft:)?(item\/)?[a-z0-9_]+$/.test(r)) return own;
+      const name = r.replace(/^minecraft:/, '').replace(/^item\//, '');
+      const v = opts?.vanilla?.(name);
+      if (!v) opts?.needs?.add(name);
+      return v || null;
+    };
+    const parts = modelRef.map(part).filter(Boolean).map(firstFrame);
+    return parts.length ? composeLayers(parts) : null;
+  }
   const m = resolveModel(pack, modelRef);
   if (!m) return null;
   // Есть elements — модель объёмная, даже если текстура названа layer0 (шлемы FurfSky: развёртка головы в layer0)
@@ -244,24 +261,28 @@ function textureFromModel(pack, modelRef, opts) {
 
 // Новый формат 1.21.4+: items/<x>.json → { model: { type, model } } (с условиями/диспетчерами — берём первую модель)
 // Состояние «в покое»: условия (is_shiny, using_item, selected…) → on_false,
-// select/range_dispatch → fallback (иначе первый вариант), composite → первая модель.
-function firstModelRef(node, depth = 0) {
-  if (!node || depth > 12) return null;
-  if (typeof node === 'string') return node;
+// select/range_dispatch → fallback (иначе первый вариант).
+// composite — игра рисует ВСЕ части сразу (у буров: рукоять + сам бур), поэтому отдаём список моделей, а не первую.
+function modelRefs(node, depth = 0) {
+  if (!node || depth > 12) return [];
+  if (typeof node === 'string') return [node];
   const type = String(node.type || '').replace('minecraft:', '');
-  if (type === 'model' || (type.endsWith('model') && typeof node.model === 'string')) return typeof node.model === 'string' ? node.model : null;
+  if (type === 'model' || (type.endsWith('model') && typeof node.model === 'string')) return typeof node.model === 'string' ? [node.model] : [];
+  if (type === 'composite' && Array.isArray(node.models)) return node.models.flatMap(m => modelRefs(m, depth + 1));
   const order = type === 'condition' ? ['on_false', 'on_true']
     : (type === 'select' || type === 'range_dispatch') ? ['fallback'] : ['model', 'fallback', 'on_false', 'on_true'];
-  for (const k of order) { const r = firstModelRef(node[k], depth + 1); if (r) return r; }
+  for (const k of order) { const r = modelRefs(node[k], depth + 1); if (r.length) return r; }
   for (const k of ['cases', 'entries', 'models']) {
-    for (const c of node[k] || []) { const r = firstModelRef(c.model || c, depth + 1); if (r) return r; }
+    for (const c of node[k] || []) { const r = modelRefs(c.model || c, depth + 1); if (r.length) return r; }
   }
-  return null;
+  return [];
 }
+// Одна модель — как раньше; несколько (composite) — картинки частей накладываются друг на друга
+const refsOf = node => { const r = modelRefs(node); return r.length > 1 ? r : (r[0] || null); };
 
 function itemDefTexture(pack, ns, name, opts) {
   const def = pack.readJson(`assets/${ns}/items/${name}.json`);
-  const ref = def ? firstModelRef(def.model) : null;
+  const ref = def ? refsOf(def.model) : null;
   return ref ? textureFromModel(pack, ref, opts) : null;
 }
 
@@ -337,12 +358,12 @@ function walkItemDef(node, out, depth = 0) {
   if (!node || typeof node !== 'object' || depth > 40) return;
   const type = String(node.type || '').replace('minecraft:', '');
   if (type === 'condition' && /component$/.test(node.property || '') && isCustomData(node)) {
-    const ref = firstModelRef(node.on_true);
+    const ref = refsOf(node.on_true);
     if (ref) for (const id of idsFromValue(node.value)) if (!out.has(id)) out.set(id, ref);
   }
   if (type === 'select' && /component$/.test(node.property || '') && isCustomData(node)) {
     for (const c of node.cases || []) {
-      const ref = firstModelRef(c.model);
+      const ref = refsOf(c.model);
       if (ref) for (const id of idsFromValue(c.when)) if (!out.has(id)) out.set(id, ref);
     }
   }
@@ -365,21 +386,26 @@ export function loadPacks(dir = config.packsDir) {
   fs.mkdirSync(dir, { recursive: true });
   let order = DEFAULT_ORDER;
   try { order = JSON.parse(fs.readFileSync(path.join(dir, 'order.json'), 'utf8')).map(s => String(s).toLowerCase()); } catch {}
-  const entries = fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith('.zip') || fs.statSync(path.join(dir, f)).isDirectory());
-  const rank = n => { const l = n.toLowerCase(); const i = order.findIndex(o => l.includes(o)); return i < 0 ? 99 : i; };
+  const isPack = (d, f) => f.toLowerCase().endsWith('.zip') || fs.statSync(path.join(d, f)).isDirectory();
+  const entries = fs.readdirSync(dir).filter(f => isPack(dir, f)).map(f => path.join(dir, f));
+  // Скачанный сам официальный пак лежит в data/packs-auto/ (папка packs/ в Docker только для чтения)
+  const auto = autoPacksDir();
+  const official = path.join(auto, OFFICIAL_PACK_FILE);
+  if (dir === config.packsDir && fs.existsSync(official) && !entries.some(e => path.basename(e) === OFFICIAL_PACK_FILE)) entries.push(official);
+  const rank = n => { const l = path.basename(n).toLowerCase(); const i = order.findIndex(o => l.includes(o)); return i < 0 ? 99 : i; };
   entries.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   for (const old of packs.list) old.close?.(); // перезагрузка паков: закрыть старые архивы
   packs.list = [];
   for (const e of entries) {
     try {
-      const p = new PackSource(path.join(dir, e));
+      const p = new PackSource(e);
       p.cit = indexCit(p);
       p.components = indexComponents(p);
       p.hasFirm = p.list('assets/firmskyblock/').length > 0;
       p.hasHypixel = p.list('assets/hypixel_skyblock/').length > 0;
       packs.list.push(p);
       console.log(`[паки] ${p.name}: CIT-правил ${p.cit.length}, предметов по custom_data ${p.components.size}${p.hasFirm ? ', Firmament' : ''}${p.hasHypixel ? ', модели Hypixel' : ''}`);
-    } catch (err) { console.warn(`[паки] не удалось открыть ${e}: ${err.message}`); }
+    } catch (err) { console.warn(`[паки] не удалось открыть ${path.basename(e)}: ${err.message}`); }
   }
   packs.byId.clear();
   vanillaCache.clear();

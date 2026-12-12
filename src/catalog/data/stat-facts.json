@@ -1,0 +1,5 @@
+{
+  "$comment": "Поправки статов, где данные Hypixel/NEU отстают от вики. Ключ — id вещи, значение — статы поверх каталога. Сверено с hypixelskyblock.minecraft.wiki 2026-12-11.",
+  "DESTRUCTION_CLOAK": { "strength": 20, "critical_damage": 20 },
+  "ANNIHILATION_CLOAK": { "strength": 25, "critical_damage": 25 }
+}

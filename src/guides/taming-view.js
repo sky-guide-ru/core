@@ -67,7 +67,7 @@ export function tamingStatsView(ctx, st) {
     facts: [], rods: [],
     tiles: [
       { key: 'xp', icon: 'PET_ITEM_ALL_SKILLS_BOOST_COMMON', label: 'Zoologist', text: tx`+${st.taming}%`, sub: tx`опыта всем питомцам` },
-      { key: 'luck', icon: 'PET_ITEM_LUCKY_CLOVER', label: 'Pet Luck', text: tx`+${st.taming}`, sub: tx`по +1 за уровень Taming` },
+      { key: 'luck', icon: 'PET_ITEM_LUCKY_CLOVER', label: 'Pet Growth', text: tx`+${st.taming}`, sub: tx`по +1 за уровень Taming` },
       { key: 'kat', icon: 'KAT_FLOWER', label: 'Kat', text: tx`до ${st.katMax}`, sub: tx`до этой редкости поднимает на твоём Taming` },
       { key: 'pets', icon: 'PET_ITEM_EXP_SHARE', label: tx`Видов питомцев`, text: tx`${st.own} из ${st.total}`, sub: st.active ? tx`активный: ${st.active}` : tx`активного питомца нет` },
     ],

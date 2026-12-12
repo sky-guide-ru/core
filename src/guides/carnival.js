@@ -30,7 +30,7 @@ function build(m, ctx) {
       why: tx`Carnival Leader выдаёт 25 билетов раз в реальные сутки: это 5 игр. Сначала закрой цели Chantelle: ${fmt(GOAL_TOKENS)} Carnival Tokens и ${GOAL_TICKETS} билетов за год.` });
   } else {
     next.push({ title: foxyCand ? tx`Foxy на выборах: ${foxyCand.pct ?? '?'}%` : 'Carnival закрыт: копи Carnival Tickets', priority: 40, item: 'CARNIVAL_TICKET',
-      why: tx`Carnival работает, только когда у мэра Foxy есть перк Chivalrous Carnival${cal?.mayor ? tx` (мэр сейчас ${cal.mayor.name})` : ''}. Билеты копятся заранее: Jacob's Farming Contest, Spooky Festival, Harvest Feast, Chantelle на Garden.` });
+      why: tx`Carnival работает, только когда у Foxy (мэр или министр) есть перк Chivalrous Carnival${cal?.mayor ? tx` (мэр сейчас ${cal.mayor.name})` : ''}. Билеты копятся заранее: Jacob's Farming Contest, Spooky Festival, Harvest Feast, Chantelle на Garden.` });
   }
   if (!guest && bag && !hasItem(ctx, bag.id)) {
     next.push({ title: tx`Первая покупка: Carnival Mask Bag за ${fmt(bag.tokens)} Tokens`, priority: 55, item: bag.id,

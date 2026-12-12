@@ -153,7 +153,7 @@
  "пылесосов": "vacuums",
  "дрелей": "drills",
  " для {0}": " for {0}",
- " (камень у Reforge Anvil)": " (stone at the Reforge Anvil)",
+ " (камень у Anvil или The Hex)": " (stone at the Anvil or The Hex)",
  " (у Blacksmith)": " (at the Blacksmith)",
  " На Legendary: {0}.": " At Legendary: {0}.",
  "Больше брёвен Fig Log с каждого дерева Fig (Galatea).": "More Fig Log from every Fig tree (Galatea).",
@@ -174,5 +174,8 @@
  "Гем: в слоте снаряжения даёт {0}. Где добывать: {1}. Ступени: Rough → Flawed → Fine → Flawless → Perfect.": "Gemstone: in a gear slot it gives {0}. Where to mine: {1}. Tiers: Rough → Flawed → Fine → Flawless → Perfect.",
  "Навык приручения: растёт, когда активный питомец получает опыт. Каждый уровень — +1% опыта питомцам и +1 Pet Luck; Kat требует Taming, чтобы поднимать редкость.": "Taming skill: grows when the active pet gains XP. Each level is +1% pet XP and +1 Pet Luck; Kat requires Taming to upgrade rarity.",
  "Сумма очков всех аксессуаров в Accessory Bag (до июля 2026 называлась Magical Power). Чем больше Accessory Power, тем больше статов даёт Power, выбранная у Maxwell.": "The total points of all accessories in the Accessory Bag (called Magical Power until July 2026). The more Accessory Power, the more stats the Power picked at Maxwell gives.",
- "Старое название Accessory Power (до июля 2026): сумма очков всех аксессуаров в Accessory Bag.": "The old name of Accessory Power (until July 2026): the total points of all accessories in the Accessory Bag."
+ "Старое название Accessory Power (до июля 2026): сумма очков всех аксессуаров в Accessory Bag.": "The old name of Accessory Power (until July 2026): the total points of all accessories in the Accessory Bag.",
+ "Навык приручения: растёт, когда активный питомец получает опыт. Каждый уровень — +1 Pet Growth (+1% опыта питомцам); Kat требует Taming, чтобы поднимать редкость.": "Taming skill: grows when the active pet gains XP. Each level gives +1 Pet Growth (+1% pet XP); Kat needs Taming to raise rarity.",
+ "Стат с 0.28: каждая единица даёт +1% опыта питомцам. Источники складываются: Taming (+1 за уровень), предметы Growth Boost, Cretan и Hephaestus Urn, Beastmaster Crest, перк Diana и другие.": "Stat since 0.28: each point gives +1% pet XP. Sources add up: Taming (+1 per level), Growth Boost items, Cretan and Hephaestus Urn, Beastmaster Crest, Diana's perk and more.",
+ "Стат до 0.28 (шанс получить питомца получше); теперь заменён на Pet Growth. Остался в названии Pet Luck Potion.": "Stat before 0.28 (chance of a better pet); now replaced by Pet Growth. It remains in the name Pet Luck Potion."
 }

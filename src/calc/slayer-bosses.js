@@ -1,5 +1,5 @@
 // Боссы слееров для расчёта готовности: HP, урон в секунду, особые механики.
-// Источник — вики hypixel-skyblock.fandom.com (страницы боссов, ?action=raw), сверено 25.11.2026.
+// Источник — вики hypixelskyblock.minecraft.wiki (страницы боссов, ?action=raw); Spider и Enderman сверены 11.12.2026.
 // hp — сколько всего урона нужно нанести за бой (у Inferno Demonlord вместе с демонами Quazii и Typhoeus).
 // dps — обычный урон босса в секунду (режется Defense), trueDps — true damage в секунду (режется True Defense),
 // truePct — доля твоего максимального Health в секунду как true damage (у Blaze, среднее по фазам боя).
@@ -20,30 +20,34 @@ export const SLAYER_BOSSES = {
   spider: {
     name: 'Tarantula Broodfather', types: ['arthropod'],
     tiers: [
-      { hp: 750, dps: 35 },
-      { hp: 30_000, dps: 55 },
-      { hp: 900_000, dps: 260 },
-      { hp: 2_400_000, dps: 530 },
-      // T5: 10M, затем Conjoined Brood 20M, урон 3 500 → 7 000 в секунду
-      { hp: 30_000_000, dps: 5250 },
+      { hp: 2_500, dps: 40 },
+      { hp: 50_000, dps: 80 },
+      { hp: 1_000_000, dps: 300 },
+      { hp: 2_500_000, dps: 600 },
+      // T5: 10M (2 200 в секунду), затем Conjoined Brood 20M (4 400) — берём среднее по времени боя
+      { hp: 30_000_000, dps: 3300 },
     ],
   },
   wolf: {
     name: 'Sven Packmaster', types: ['animal'],
+    // 0.28: HP и урон по вики hypixelskyblock.minecraft.wiki (раздел Alpha страницы Sven Packmaster, правка 06.12). Урон T3/T4: пост Hypixel от 01.12 повторяет значения от 18.11 (800 и 1200),
+    // а история вики за 25.11 фиксирует их снижение до 600 и 800 (Alpha-патч, позже поста по смыслу правок), поэтому берём 600 и 800.
+    // Maul растёт со стаками Bloodfrenzy, поэтому цифра ниже — нижняя оценка.
     tiers: [
-      { hp: 2000, dps: 60 },
-      { hp: 40_000, dps: 80, trueDps: 10 },
-      { hp: 750_000, dps: 180, trueDps: 50 },
-      { hp: 2_000_000, dps: 440, trueDps: 200 },
+      { hp: 10_000, dps: 200 },
+      { hp: 500_000, dps: 400, trueDps: 10 },
+      { hp: 2_500_000, dps: 600, trueDps: 50 },
+      { hp: 10_000_000, dps: 800, trueDps: 200 },
+      { hp: 60_000_000, dps: 1500, trueDps: 400 },
     ],
   },
   enderman: {
     name: 'Voidgloom Seraph', types: ['ender'],
     tiers: [
-      { hp: 300_000, dps: 1200, shieldHits: 15 },
-      { hp: 12_000_000, dps: 5000, shieldHits: 30 },
-      { hp: 50_000_000, dps: 12_000, shieldHits: 60 },
-      { hp: 210_000_000, dps: 21_000, shieldHits: 100 },
+      { hp: 300_000, dps: 800, shieldHits: 15 },
+      { hp: 12_000_000, dps: 2720, shieldHits: 30 },
+      { hp: 50_000_000, dps: 7650, shieldHits: 60 },
+      { hp: 210_000_000, dps: 11_000, shieldHits: 100 },
     ],
   },
   blaze: {

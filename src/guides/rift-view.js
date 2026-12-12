@@ -189,7 +189,8 @@ const avgCount = d => { const r = (d.extra || []).map(x => /Drop Count: x(\d+)-(
 const pctText = ch => tx`${String(+(ch * 100).toFixed(2)).replace('.', ',')}%`;
 // Сколько Combat XP надо набить на мобах замка, чтобы босс появился, и что дают сами мобы (вики: Riftstalker Bloodfiend, Vampire Slayer, Motes)
 const SPAWN_XP = [360, 450, 600, 750, 900];
-const MOB_XP = 40, MOB_MOTES = 200;
+const MOB_XP = 37, // Combat XP моба замка: Thrall 30, Fledgling и Splatter 40 (вики, 0.27.2)
+   MOB_MOTES = 200;
 export const BOSS_MOTES = 1000; // Motes за самого босса на любом тире (вики, Riftstalker Bloodfiend)
 
 const motesIncome = (cat, rows, tier, bonus) => rows.filter(d => d.chance != null && d.top === tier).map(d => {
@@ -275,7 +276,7 @@ export function riftTimeView(ctx, L) {
     ['base', 'WATCH', tx`База`, RIFT_BASE_TIME, RIFT_BASE_TIME, tx`8:00 есть у каждого.`],
     ['cloak', 'ENIGMA_CLOAK', tx`Enigma Cloak`, cloak, 1040, L.worn.cloak || guest ? tx`+20 за каждую Enigma Soul, найдено ${L.souls} из 52.` : tx`Плащ не надет: ${L.souls} найденных душ дали бы +${L.souls * 20}. Купи у Enigma за 100 Motes и надень.`],
     ['neck', 'RIFT_NECKLACE_INSIDE', tx`Rift Necklace`, neck, 380, L.worn.necklace || guest ? tx`Растёт с каждым таймчармом в галерее Elise: ${L.charms} из 8.` : tx`Ожерелье не надето. Его даёт Elise за первый таймчарм в Rift Gallery.`],
-    ['eyes', 'EYE_OF_ENDER', tx`Глаза Porhtal`, L.time.eyes, 280, tx`+40 за каждый из семи глаз.`],
+    ['eyes', 'EYE_OF_ENDER', tx`Глаза Porhtal`, L.time.eyes, 280, tx`Глаза дают разное: от +10 (The Intruder) до +70 (The 7th Sin).`],
     ['vamp', 'COVEN_SEAL', tx`Vampire Slayer`, L.time.vampire, 235, tx`Уровни 1–5 дают +20, +30, +45, +60 и +80.`],
     ['armor', L.worn.helmet?.id || 'WYLD_HELMET', tx`Броня`, L.time.armor, armorMax, tx`Четыре части. Что надеть — в блоке выше.`],
     ['equip', L.worn.belt?.id || 'LEECH_BELT', tx`Пояс и перчатки`, L.time.equipment - cloak - neck, eqMax, tx`Golden Belt ещё и умножает весь Rift Time на 1,05.`],
@@ -312,7 +313,7 @@ export function riftStatsView(ctx, r, L) {
       { key: 'time', icon: 'WATCH', label: tx`Rift Time при входе`, text: guest ? clock(RIFT_BASE_TIME) : clock(L.time.total), sub: guest ? tx`база; растёт от вещей и прогресса` : tx`база 8:00 и +${num(L.time.total - RIFT_BASE_TIME)} с от вещей и прогресса` },
       { key: 'motes', icon: 'SKYBLOCK_MOTE', label: tx`Motes`, text: num(r.motes), sub: tx`валюта Rift` },
       { key: 'charms', icon: 'RIFT_TROPHY_WYLDLY_SUPREME', label: tx`таймчармы`, text: tx`${charms} / ${r.charms.length}`, sub: tx`каждый: +100 SkyBlock XP` },
-      { key: 'eyes', icon: 'EYE_OF_ENDER', label: tx`глаза Porhtal`, text: tx`${eyes} / ${r.eyes.length}`, sub: tx`+40 Rift Time за глаз` },
+      { key: 'eyes', icon: 'EYE_OF_ENDER', label: tx`глаза Porhtal`, text: tx`${eyes} / ${r.eyes.length}`, sub: tx`от +10 до +70 Rift Time за глаз` },
       { key: 'cats', icon: 'DEAD_CAT_FOOD', label: tx`Montezuma`, text: tx`${cats} / 9`, sub: tx`+15 Rift Time за часть` },
       { key: 'vamp', icon: 'COVEN_SEAL', label: tx`Vampire Slayer`, text: tx`${r.vamp.level} / ${r.vamp.max}`, sub: tx`до +235 Rift Time` },
     ],

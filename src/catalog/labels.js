@@ -4,6 +4,7 @@
 // У каждого ярлыка есть prov (откуда он) и у вещи conf 0..1; conf < 0.6 и пустые ярлыки у снаряжения идут в отчёт «разметить вручную».
 import fs from 'node:fs';
 import { solveStages, STAGES as PATH_STAGES } from './stage.js';
+import { pieceBonus, bossCollection } from './piece-bonus.js';
 
 const MANUAL = JSON.parse(fs.readFileSync(new URL('./data/labels-manual.json', import.meta.url), 'utf8'));
 
@@ -301,6 +302,9 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL, sources = null
 
     // --- «не продавать»
     L.keep = c.flags?.soulbound ? 'soulbound' : c.museum ? 'museum' : null;
+    const pb = pieceBonus(c);
+    const bc = bossCollection(c.id);
+    if (pb || bc) L.piece = { ...pb, ...(bc ? { collection: bc } : {}) };
     c.labels = L;
   }
 

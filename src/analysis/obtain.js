@@ -50,7 +50,7 @@ const CURRENCY = {
   SKYBLOCK_COIN: { ru: 'монет', coins: true },
   SKYBLOCK_BIT: { ru: 'Bits', how: 'Bits начисляются, пока активен Booster Cookie; тратятся в Community Shop у Elizabeth (Hub)' },
   SKYBLOCK_BITS: { ru: 'Bits', how: 'Bits начисляются, пока активен Booster Cookie; тратятся в Community Shop у Elizabeth (Hub)' },
-  SKYBLOCK_COPPER: { ru: 'Copper', how: 'Copper дают посетители Garden (Visitors) за выполненные заказы' },
+  SKYBLOCK_COPPER: { ru: 'Brass', how: 'Brass дают посетители Garden (Visitors) за выполненные заказы' },
   SKYBLOCK_MOTE: { ru: 'Motes', how: 'Motes — валюта Rift: за мобов, продажу предметов и задания в Rift' },
   SKYBLOCK_PELT: { ru: 'Pelts', how: 'Pelts дают за охоту на животных по заданиям Trevor в Mushroom Desert' },
   SKYBLOCK_NORTH_STAR: { ru: 'North Stars', how: 'North Stars дают в Jerry\'s Workshop во время Season of Jerry' },

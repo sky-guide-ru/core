@@ -1,0 +1,75 @@
+{
+ "_source": "hypixelskyblock.minecraft.wiki Module:Collection/Data (Boss collections), 2026-12-09",
+ "heads": {
+  "GOLD_BONZO_HEAD": {
+   "boss": "Bonzo",
+   "tier": 3,
+   "kills": 100
+  },
+  "DIAMOND_BONZO_HEAD": {
+   "boss": "Bonzo",
+   "tier": 6,
+   "kills": 1000
+  },
+  "GOLD_SCARF_HEAD": {
+   "boss": "Scarf",
+   "tier": 3,
+   "kills": 100
+  },
+  "DIAMOND_SCARF_HEAD": {
+   "boss": "Scarf",
+   "tier": 6,
+   "kills": 1000
+  },
+  "GOLD_PROFESSOR_HEAD": {
+   "boss": "The Professor",
+   "tier": 3,
+   "kills": 100
+  },
+  "DIAMOND_PROFESSOR_HEAD": {
+   "boss": "The Professor",
+   "tier": 6,
+   "kills": 1000
+  },
+  "GOLD_THORN_HEAD": {
+   "boss": "Thorn",
+   "tier": 2,
+   "kills": 100
+  },
+  "DIAMOND_THORN_HEAD": {
+   "boss": "Thorn",
+   "tier": 6,
+   "kills": 1000
+  },
+  "GOLD_LIVID_HEAD": {
+   "boss": "Livid",
+   "tier": 2,
+   "kills": 100
+  },
+  "DIAMOND_LIVID_HEAD": {
+   "boss": "Livid",
+   "tier": 7,
+   "kills": 1000
+  },
+  "GOLD_SADAN_HEAD": {
+   "boss": "Sadan",
+   "tier": 2,
+   "kills": 100
+  },
+  "DIAMOND_SADAN_HEAD": {
+   "boss": "Sadan",
+   "tier": 7,
+   "kills": 1000
+  },
+  "GOLD_NECRON_HEAD": {
+   "boss": "Necron",
+   "tier": 2,
+   "kills": 100
+  },
+  "DIAMOND_NECRON_HEAD": {
+   "boss": "Necron",
+   "tier": 7,
+   "kills": 1000
+  }
+ }
+}

@@ -328,7 +328,7 @@ export const GLOSSARY = {
   },
   hotf: {
     names: ['Heart of the Forest', 'HotF'], kind: 'mech', title: 'Heart of the Forest',
-    text: 'Дерево перков Foraging на Galatea (уровни 1–8). Опыт — задания Hina и рубка деревьев, перки качаются Whispers.',
+    text: 'Дерево перков Foraging на Galatea (уровни 1–8). Опыт — Tree Gifts и Starlyn Contests, перки качаются Whispers.',
   },
   whispers: {
     names: ['Whispers', 'Forest Whispers', 'Desert Whispers'], kind: 'cur', title: 'Whispers',
@@ -349,17 +349,17 @@ export const GLOSSARY = {
     text: 'Сколько лишнего урожая падает с каждого блока: 100 Fortune = вдвое больше. Главный стат фермера.',
   },
   copper: {
-    names: ['медь', 'меди', 'медью', 'Copper'], kind: 'cur', title: 'Copper',
+    names: ['Brass', 'Copper', 'медь', 'латунь', 'латуни', 'латунью'], kind: 'cur', title: 'Brass',
     text: 'Валюта Garden. Её дают Visitors за выполненные заказы. Тратится на Crop Upgrades, инструменты и предметы SkyMart.',
   },
   visitors: {
     names: ['Visitors', 'гости', 'Гости', 'гостей'], kind: 'mech', title: 'Garden Visitors',
-    text: 'NPC, которые сами приходят в Garden (до 5 в очереди) и просят немного урожая. За заказ — Copper, опыт Garden и иногда редкий дроп.',
+    text: 'NPC, которые сами приходят в Garden (до 5 в очереди) и просят немного урожая. За заказ — Brass, опыт Garden и иногда редкий дроп.',
     how: ['Заходи в Garden, выполняй заказы у Desk. Отказывайся, если заказ дороже награды.'],
   },
   crop_upgrades: {
     names: ['Crop Upgrades', 'Crop Upgrade'], kind: 'mech', title: 'Crop Upgrades',
-    text: 'Улучшения культур в Garden за Copper: +5 Farming Fortune этой культуре за уровень, максимум 9.',
+    text: 'Улучшения культур в Garden за Brass: +5 Farming Fortune этой культуре за уровень, максимум 9.',
     how: ['В Garden: Desk → Crop Upgrades.'],
   },
   garden_desk: {
@@ -369,7 +369,7 @@ export const GLOSSARY = {
   },
   skymart: {
     names: ['SkyMart'], kind: 'place', title: 'SkyMart',
-    text: 'Магазин в Garden за Copper: инструменты фермера, улучшения и предметы для Garden.',
+    text: 'Магазин в Garden за Brass: инструменты фермера, улучшения и предметы для Garden.',
   },
   plots: {
     names: ['Plots', 'Plot'], kind: 'mech', title: 'Plots',
@@ -431,7 +431,7 @@ export const GLOSSARY = {
   },
   reforge: {
     names: ['Reforge', 'Reforges'], kind: 'mech', title: 'Reforge',
-    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем Reforge Stone на наковальне Reforge Anvil.',
+    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем Reforge Stone у Anvil или The Hex.',
   },
 
   // ---------- Навыки (заголовки таблиц) ----------
@@ -497,7 +497,7 @@ export const GLOSSARY = {
   crystal_hollows: { names: ['Crystal Hollows'], kind: 'place', title: 'Crystal Hollows', warp: 'crystals', text: 'Огромная пещера гемов под Dwarven Mines. Нужен пропуск (Crystal Hollows Pass) у Gwendolyn. Зоны: Mines of Divan, Goblin Holdout, Jungle, Precursor Remnants, Magma Fields.' },
   dwarven_mines: { names: ['Dwarven Mines'], kind: 'place', title: 'Dwarven Mines', warp: 'mines', text: 'Шахты гномов: Mithril, Titanium, задания, кузница (The Forge).' },
   glacite_tunnels: { names: ['Glacite Tunnels', 'Dwarven Base Camp'], kind: 'place', title: 'Glacite Tunnels', warp: 'basecamp', text: 'Ледяные туннели под Dwarven Base Camp: Umber, Tungsten, Glacite и новые гемы, вход в Mineshafts.' },
-  mines_of_divan: { names: ['Mines of Divan'], kind: 'place', title: 'Mines of Divan', text: 'Зона Crystal Hollows: сундуки с Divan Fragment, кристалл Jade.' },
+  mines_of_divan: { names: ['Mines of Divan'], kind: 'place', title: 'Mines of Divan', text: 'Зона Crystal Hollows: кристалл Jade.' },
   goblin_holdout: { names: ['Goblin Holdout'], kind: 'place', title: 'Goblin Holdout', text: 'Зона гоблинов в Crystal Hollows: Goblin Queen и кристалл Amber.' },
   precursor_remnants: { names: ['Precursor Remnants', 'Lost Precursor City'], kind: 'place', title: 'Precursor Remnants', text: 'Руины в Crystal Hollows: Professor Robot и кристалл Sapphire.' },
   magma_fields: { names: ['Magma Fields', 'Khazad-dûm'], kind: 'place', title: 'Magma Fields', text: 'Нижняя зона Crystal Hollows: жарко, босс Bal и кристалл Topaz.' },

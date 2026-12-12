@@ -15,7 +15,7 @@ export const MECHANICS = [
   'Rift Time (ф) — главный ресурс: база 8:00, тикает 1 ф в секунду, некоторые мобы и эффекты отнимают ещё. На нуле тебя выкидывает в Wizard Tower, прогресс квестов остаётся.',
   'Что поднимает максимум: Enigma Cloak +20 с за каждую душу (до +1040 за все 52), Rift Necklace от таймчармов, уровни Vampire Slayer (+235 с суммарно), глаза Porhtal (до +280 с), Montezuma (+10 с и ещё +15 за каждую часть), пояса Leech / Vermin, линейка Crux-аксессуаров, Wyld-броня (+15 с за часть).',
   'Respiration-аксессуары (Talisman → Ring → Artifact) задерживают начало потери времени на 10 / 20 / 30 с при входе.',
-  'В замке Stillgore монстры бьют по ❤ здоровью — для этого нужен Healing Melon (крафт открывается после 12 убитых вампиров).',
+  'В замке Stillgore монстры бьют по ❤ здоровью — для этого нужен Healing Melon (крафт из 12 Vampiric Melon; Juicy и Luscious открываются на Vampire Slayer 2 и 4).',
   'Обычное снаряжение в Rift не берётся, кроме помеченного «Rift-Transferable». Переносить предметы между мирами можно через эндер-сундук у Inverted Sirius (за Dark Auction).',
   'Каждый таймчарм в галерее Elise даёт +100 SkyBlock XP и усиливает Rift Necklace — он работает и вне Rift (в Hub скажи Elise «CARAMEL»).',
 ];
@@ -23,7 +23,7 @@ export const MECHANICS = [
 export const MOTES_TIPS = [
   'Motes — валюта Rift. Розовые шарики на карте дают по 25 Motes и +2 с Rift Time — собирай их по пути.',
   'Мобы и боссы: Leech Supreme ≈3 тыс., Bacte ≈6 тыс. Motes за убийство (оценки игроков). Vampire Slayer окупает следующий квест.',
-  'Rift-предметы продавай Motes Grubber (Wyld Woods, West Village, замок Stillgore). Перед продажей съешь McGrubber\'s Burger: каждый +5% к выплатам, до +25% за пять.',
+  'Rift-предметы продавай Motes Grubber (Wyld Woods, West Village, замок Stillgore, The Mountaintop). Перед продажей съешь McGrubber\'s Burger: каждый +5% к выплатам, до +25% за пять.',
   'Dr. Emmett один раз платит 60 000 Motes после Mirrorverse.',
   'Тратить Motes в первую очередь на прогресс: Enigma Cloak (100), Wyld-броня, Rift Bucket, покупаемые души, квесты Vampire Slayer.',
 ];
@@ -44,7 +44,7 @@ export default {
     const st = riftStatsView(vctx, r, L);
     sections.push({ kind: 'table', title: 'Rift в цифрах', columns: ['', ''], rows: st.tiles.map(t => [t.label, t.text]), view: st });
     sections.push({
-      kind: 'steps', title: 'Зоны по порядку прохождения', view: { ...riftAreasView(vctx, r), note: 'Восемь зон открываются по очереди. В каждой плитке — что там есть, как открыть и недостающие души с координатами.' },
+      kind: 'steps', title: 'Зоны по порядку прохождения', view: { ...riftAreasView(vctx, r), note: 'Девять зон открываются по очереди. В каждой плитке — что там есть, как открыть и недостающие души с координатами.' },
       note: 'Отмечено, где ты уже был и сколько душ найдено в каждой зоне.',
       items: r.areas.map(a => ({
         title: tx`${a.name} — ${a.ru} · души ${a.souls.found}${a.souls.maybe ? tx` (+${a.souls.maybe}?)` : ''}/${a.souls.total}`,

@@ -19,6 +19,8 @@ import { essenceSources } from './sources/essence.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
+const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
+const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
 
@@ -166,6 +168,21 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const s of neuSrc) if (s.kind === 'drop') { const f = DROP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, f); }
   // Ручные поправки цен у NPC (data/shop-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
+  // Trophy Fish (data/trophy-facts.json): зоны, точное условие и наживка с вики; шанс вида — из SkyHanni, а где его нет — с вики
+  for (const s of sh.sources) if (s.category === 'Trophy Fish') {
+    const m = /^(.+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(resolve(s.output) || s.output);
+    const f = m && TROPHY_FACTS[m[1].toLowerCase()];
+    if (!m) continue;
+    const chance = s.rate != null ? s.rate / 100 : f?.base ?? null;
+    Object.assign(s, { species: m[1].toLowerCase(), tier: m[2].toLowerCase(), liquid: 'lava', ...(chance != null ? { chance } : {}),
+      ...(f ? { zones: f.zones || [], zone: (f.zones || []).join(', ') || null, text: f.cond, ...(f.bait ? { bait: f.bait } : {}) } : {}) });
+    // координаты: точки с вики (гейзеры), иначе точки лавы в зонах вида из графа SkyHanni
+    const coords = f?.coords?.length ? f.coords.map(([x, y, z]) => ({ x, y, z, kind: f.coordsKind || 'zone', zone: f.zones?.[0] || null }))
+      : (f?.zones || []).flatMap(zn => (TROPHY_FACTS._rules.zoneCoords?.[zn]?.map(([x, y, z]) => ({ x, y, z, kind: 'lava' })) || sh.lavaSpots?.[zn] || []).map(c => ({ ...c, zone: zn })));
+    // метка зоны (не лава) нужна, только когда точки лавы нет ни в одной зоне вида
+    const lava = coords.filter(c => c.kind !== 'zone');
+    if (coords.length) s.coords = lava.length ? lava : coords;
+  }
   const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
   const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();
@@ -264,6 +281,11 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     E(`fairy_souls:${island}`, `island:${island}`, 'located_in');
   }
   for (const g of groups) edges.push(...g.edges);
+  // зоны Rift: какие таймчармы нужны для входа (data/rift-facts.json, вики)
+  for (const [zone, f] of Object.entries(RIFT_FACTS.zones)) {
+    nodes.set(`rift_zone:${zone}`, { id: `rift_zone:${zone}`, kind: 'rift_zone', title: zone, minRiftMinutes: f.minRiftMinutes || 0 });
+    for (const c of f.charms) if (cards.has(`RIFT_TROPHY_${c.toUpperCase()}`)) E(`item:RIFT_TROPHY_${c.toUpperCase()}`, `rift_zone:${zone}`, 'requires', { hard: true });
+  }
   // рецепты миньонов, которые открывает не коллекция (вики): Revenant — Zombie Slayer 5 и т. п.
   for (const [item, node] of Object.entries(MINION_UNLOCK)) if (cards.has(item) && nodes.has(node) && !edges.some(e => e.to === `item:${item}` && e.type === 'unlocks')) E(node, `item:${item}`, 'unlocks', { text: 'вики' });
   // рецепты вики: тир коллекции, который их открывает
@@ -298,6 +320,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     nodes: Object.fromEntries(nodes),
     edges,
     navigation: sh.navigation,
+    maps: sh.maps || {},
+    walk: sh.walk || {},
   };
   catalog.report = coverage(catalog, { hypixel, skyhanni, unresolved: [...sh.unresolved, ...wk.unresolved.map(raw => ({ from: 'wiki', raw }))], orphanSources, stubs, skipped, prev, labels });
   return catalog;

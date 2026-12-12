@@ -15,7 +15,8 @@ import { commissionGuide } from './commissions.js';
 import { unlockLevelsView, branchStagesView } from './branch-view.js';
 import { petLadder } from './pets.js';
 import { petsBlock, methodsBlock } from './fishing-view.js';
-import { statsView, pathItems, gearView, nucleusView, otherCrystalsView, eventsView, MINING_PET_GOALS, MINING_PETS_TIP } from './mining-view.js';
+import { collectionsResource } from '../collections/index.js';
+import { statsView, earlyCollectionsView, pathItems, gearView, nucleusView, otherCrystalsView, eventsView, MINING_PET_GOALS, MINING_PETS_TIP } from './mining-view.js';
 
 const POWDER = { MITHRIL: 'Mithril', GEMSTONE: 'Gemstone', GLACITE: 'Glacite' };
 
@@ -135,7 +136,7 @@ export default {
     const armorRows = ARMOR.map(a => ({ ...a, n: pieces(ctx, a) }));
     const divan = armorRows.find(a => a.base === 'DIVAN');
     if (divan.n < 4 && lvl >= 6) {
-      next.push({ title: tx`Броня Divan: ${divan.n}/4`, priority: 50, why: 'Лучший сет для гемов. Части делаются в Forge из Divan Fragment (сундуки Crystal Nucleus и Mines of Divan), Gemstone Mixture и Flawless Ruby.' });
+      next.push({ title: tx`Броня Divan: ${divan.n}/4`, priority: 50, why: 'Лучший сет для гемов. Части делаются в Forge из Divan Fragment (падает только из наград Crystal Nucleus, шанс 1,96%), Gemstone Mixture и Flawless Ruby.' });
     }
     const eqStep = lvl >= 2 ? equipNextStep(ctx, 'mining', 44) : null;
     if (eqStep) next.push(eqStep);
@@ -198,6 +199,25 @@ export default {
     if (mlv) sections.push({ kind: 'table', news: 'mining-levels', title: 'Что открывают уровни Mining', note: 'Вещи справочника, которые можно использовать с этого уровня Mining.', columns: ['Уровень', 'Вещи'], rows: mlv.items.map(t => [t.name, t.list[0]]), view: mlv });
     const mst = branchStagesView(ctx, { branch: 'mining', level: guestM ? null : lvl, steps: [1, 4, 6, 10], hereLabel: tx`ты здесь · HotM ${lvl}` });
     if (mst) sections.push({ kind: 'text', news: 'mining-path', title: 'Путь по этапам', note: 'Кирки и буры, броня, Equipment, аксессуары и питомцы Mining из справочника по этапам игры. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.', text: [tx`Вещей в справочнике: ${mst.total}.`], view: mst });
+
+    // 0.28 (Mining Remastered): ранние коллекции открывают вещи и новые острова — награды из ресурса Hypixel
+    const early = earlyCollectionsView(collectionsResource(), m, guestM);
+    if (early) sections.push({ kind: 'table', news: 'early-collections', title: 'Ранние коллекции: что открывает каждый тир',
+      note: 'С 0.28 коллекции Mining сокращены до 9 тиров и перераспределены: Copper Ingot ведёт к Golemheart Ripper, Gold Ingot II даёт Golemheart Extractor, Coal I — Smelting Talisman, Iron IV — броню Golem, Diamond II — Speckled-экипировку. Рецепты Minion не показаны.',
+      view: early, columns: ['Коллекция', 'Тир'], rows: early.items.map(i => [i.name, i.chip?.text || '—']) });
+    sections.push({ kind: 'table', news: 'remastered', title: 'Что изменилось в ранней добыче (0.28)',
+      note: 'Сверено с вики и ресурсом Hypixel 0.28.0.0. Строки про Pure Ore и цены NPC взяты из Alpha-поста: на релизе числа могли сдвинуться, страница Pure Ore на вики ещё не обновлена.',
+      columns: ['Что', 'Как теперь'],
+      rows: [
+        ['Golemforge', 'Бывшая Gold Mine: Copper, Iron и Gold Mine открываются по Chapters у Golemsmith Gabriel, Chapter III даёт доступ в Deep Caverns'],
+        ['Deep Caverns', 'Четыре слоя: Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve. Chapter IV открывает Dwarven Mines без требования по Mining'],
+        ['Gunpowder Mines', 'Убраны; коллекция Gunpowder остаётся'],
+        ['Smelting Talisman', 'Заменил чары Smelting Touch: сам плавит руду, включается и выключается; нужен до перехода на Golemforge'],
+        ['Golemheart', 'Ripper (Copper Ingot II) и Extractor (Gold Ingot II) добывают Golemheart Chamber; 9 штук собираются в Reassembled Golemheart для магазина Golemforge'],
+        ['Pure Ore', 'Alpha: Pure Coal, Iron, Gold, Emerald и Diamond по 4 вместо 5; Pure Redstone 16–20 Redstone Dust, Pure Lapis 16–36 Lapis Lazuli'],
+        ['Цены NPC', 'Alpha: Iron Ingot 3, Emerald 6, Lapis Lazuli 0,5 монеты'],
+        ['Mining Speed', 'Ванильные кирки: Wooden +25, Stone +50, Iron +80, Gold +150, Diamond +100. Prospector Armor получил Mining Fortune +5 и Mining Speed +5; Reforge Stones требуют Mining V'],
+      ] });
 
     sections.push({
       kind: 'checklist', title: 'Crystal Hollows: кристаллы для Crystal Nucleus',

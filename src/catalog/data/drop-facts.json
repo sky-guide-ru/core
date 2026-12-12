@@ -1,5 +1,7 @@
 {
   "$comment": "Ручные поправки дропа, где NEU расходится с вики или вики называет вещь иначе и требование не переносится само. Ключ — «вещь|моб». Сверено с hypixelskyblock.minecraft.wiki 2026-12-04.",
+  "KUUDRA_HOT_TIER_KEY|MAGMA_CUBE_BOSS": { "chance": 0.08, "chanceText": "8%" },
+  "KUUDRA_TIER_KEY|MAGMA_CUBE_BOSS": { "chance": 0.12, "chanceText": "12%" },
   "TARANTULA_WEB|TARANTULA_BROODFATHER_5_BOSS": { "extra": ["Drop Count: x32-64"] },
   "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1|TARANTULA_BROODFATHER_5_BOSS": { "chance": 0.002, "chanceText": "0.2%" },
   "PET_SKIN_ENDERMAN_SLAYER|VOIDGLOOM_SERAPH_4_BOSS": { "req": "Enderman Slayer 7" },

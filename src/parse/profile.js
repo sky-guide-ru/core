@@ -1,4 +1,5 @@
 // Разбор ответа Hypixel API /v2/skyblock/profiles в удобную модель
+import { bossKills, bossKillKeys } from './boss-kills.js';
 import { profileMode, CAP_RAISE } from '../lib/profile-mode.js';
 import { skillLevel, cataLevel, hotmLevel, slayerLevel, petLevel, round2, overflowLevel } from './leveling.js';
 import { PET_TIERS } from '../nbt.js';
@@ -322,6 +323,9 @@ export async function parseMember(profile, uuid, extra = {}) {
     masterBestScore: master.best_score || {},
     mostDamage: Object.fromEntries(Object.keys(CLASSES).map(k => [k, Math.max(Number(g(cata, tx`most_damage_${k}.best`, 0)) || 0, Number(g(master, tx`most_damage_${k}.best`, 0)) || 0)]).filter(([, v]) => v > 0)),
     watcherKills: g(cata, 'watcher_kills.total', 0),
+    // убийства боссов этажей (основа Boss Collection), если в player_stats.kills они есть
+    bossKills: bossKills(g(m, 'player_stats.kills', {})),
+    bossKillKeys: bossKillKeys(g(m, 'player_stats.kills', {})),
     secrets: d.secrets || g(m, 'player_stats.dungeons.secrets', 0) || 0,
   };
 
@@ -340,8 +344,6 @@ export async function parseMember(profile, uuid, extra = {}) {
     nodes: hotmNodes,
     potm: hotmNodes.core_of_the_mountain ?? hotmNodes.special_0 ?? 0,
     tokensSpent: st.tokens_spent?.mountain ?? null,
-    // Лишний Token of the Mountain, выданный Hypixel задним числом (флаг retroactive_tier2_token): в игре 25 токенов при HotM 10 и Core 10
-    tokenBonus: mc.retroactive_tier2_token ? 1 : 0,
     ability: st.selected_ability?.mining || mc.selected_pickaxe_ability || null,
     crystals: Object.fromEntries(Object.entries(mc.crystals || {}).map(([k, v]) => [k.replace(/_crystal$/, ''), { state: v.state || null, found: v.total_found || 0, placed: v.total_placed || 0 }])),
     kingQuests: g(mc, 'biomes.goblin.king_quests_completed', 0),

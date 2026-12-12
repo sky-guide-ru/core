@@ -147,7 +147,7 @@ export function ffSourcesView(ctx, st) {
       src('plots', 'COMPOST', tx`Участки Garden`, st.plots.have * 3, GARDEN_PLOTS * 3, tx`+3 за каждый открытый участок, всего ${GARDEN_PLOTS}.`, { link: { guide: 'garden', label: tx`Участки в гайде Garden` } }),
       {
         key: 'upg', icon: 'SKYBLOCK_COPPER', name: 'Crop Upgrades', value: guest ? tx`до +${CROP_UPG_MAX * 5}` : tx`${maxed} из ${st.crops.length} культур на +${CROP_UPG_MAX * 5}`,
-        text: tx`+5 своей культуре за уровень, ${CROP_UPG_MAX} уровней за Copper.`, ...(guest ? {} : { bar: bar(st.crops.reduce((s, r) => s + r.upg, 0), st.crops.length * st.maxUpg), state: maxed === st.crops.length ? 'done' : undefined }),
+        text: tx`+5 своей культуре за уровень, ${CROP_UPG_MAX} уровней за Brass.`, ...(guest ? {} : { bar: bar(st.crops.reduce((s, r) => s + r.upg, 0), st.crops.length * st.maxUpg), state: maxed === st.crops.length ? 'done' : undefined }),
       },
       {
         key: 'tool', icon: bestTool?.ff.toolId || 'THEORETICAL_HOE_WARTS_3', name: tx`Инструмент культуры`,

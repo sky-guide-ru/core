@@ -68,8 +68,8 @@ const DMG_SLOTS = {
     DUNG.sa,
     S('MOLTEN_CLOAK', MOLTEN_WHY, C22, MOLTEN_HOW),
     DUNG.saStar,
-    S('DESTRUCTION_CLOAK', '+15 Strength, +15 Crit Damage, +60 Health, лечит 15 Health в секунду', { slayer: 'blaze', lvl: 5 }),
-    S('ANNIHILATION_CLOAK', '+20 Strength, +20 Crit Damage, +80 Health, лечит 25 Health в секунду', { slayer: 'blaze', lvl: 7 }),
+    S('DESTRUCTION_CLOAK', '+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам', { slayer: 'blaze', lvl: 5 }),
+    S('ANNIHILATION_CLOAK', '+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам', { slayer: 'blaze', lvl: 7 }),
   ],
   belt: [
     DUNG.adapt,
@@ -162,16 +162,16 @@ export const EQUIP = {
   farming: {
     mix: 'Peony и Blossom можно носить вперемешку: каждая часть даёт свою Farming Fortune, так что менять их можно по одной.',
     title: 'Equipment для Farming',
-    note: 'Peony и Blossom растут от выполненных заказов Visitors. Покупаются в SkyMart за Copper.',
+    note: 'Peony и Blossom растут от выполненных заказов Visitors. Покупаются в SkyMart за Brass.',
     reforge: { name: 'Rooted', stone: 'BURROWING_SPORES', why: 'больше всего Farming Fortune' },
-    enchant: { name: 'Green Thumb', key: 'green_thumb', why: 'Farming Fortune за каждого нового Visitor', how: 'SkyMart, 1 500 Copper; нужен Enchanting 24' },
+    enchant: { name: 'Green Thumb', key: 'green_thumb', why: 'Farming Fortune за каждого нового Visitor', how: 'SkyMart, 1 500 Brass; нужен Enchanting 24' },
     slots: {
       necklace: [
         S('LOTUS_NECKLACE', '+5 Farming Fortune, +10 Health', { garden: 4, skill: 'farming', lvl: 10 }),
         S('BLOSSOM_NECKLACE', '+7 Farming Fortune, +15 Health', { garden: 8, skill: 'farming', lvl: 20 }),
       ],
       cloak: [
-        S('LOTUS_CLOAK', '+5 Farming Fortune, +10 Health', { garden: 5, skill: 'farming', lvl: 20 }),
+        S('LOTUS_CLOAK', '+5 Farming Fortune, +10 Health', { garden: 5, skill: 'farming', lvl: 10 }),
         S('BLOSSOM_CLOAK', '+7 Farming Fortune, +15 Health', { garden: 9, skill: 'farming', lvl: 20 }),
         S('ZORROS_CAPE', '+10 Farming Fortune, вдвое больше на Jacob\'s Contest', null, { event: true, how: 'Chocolate Factory, нужен Zorro в коллекции Hoppity' }),
       ],
@@ -235,7 +235,7 @@ export const EQUIP = {
         S('BACKWATER_NECKLACE', '+2 Fishing Speed, +1% Sea Creature Chance', { skill: 'fishing', lvl: 5 }),
         S('FROZEN_AMULET', '+3 Fishing Speed, +1% Sea Creature Chance, +0,5% Treasure Chance', null, { event: true, how: 'Lukas the Aquarist за Fishy Treats в Year of the Seal' }),
         S('THUNDERBOLT_NECKLACE', '+1,5% Sea Creature Chance, +40 Health, +30 Defense, ×1,1 урона по Magmatic-мобам', { skill: 'fishing', lvl: 36 }),
-        S('MAGMA_LORD_GAUNTLET', '+2,5% Sea Creature Chance, +45 Health, +2 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы', { skill: 'fishing', lvl: 45 }),
+        S('MAGMA_LORD_GAUNTLET', '+2,5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы', { skill: 'fishing', lvl: 45 }),
       ],
       cloak: [
         S('ANGLER_CLOAK', '+1 Fishing Speed, +0,5% Sea Creature Chance'),
@@ -419,7 +419,7 @@ export function reqCheck(ctx, req) {
   }
   return { ok, text: parts.join(', '), parts };
 }
-const SLAYER_NAME = { zombie: 'Revenant', spider: 'Tarantula', wolf: 'Sven', enderman: 'Voidgloom', blaze: 'Inferno', vampire: 'Riftstalker' };
+const SLAYER_NAME = { zombie: 'Zombie', spider: 'Spider', wolf: 'Wolf', enderman: 'Enderman', blaze: 'Blaze', vampire: 'Vampire' };
 
 // ---------- рецепт ----------
 
@@ -455,7 +455,7 @@ function upgradesFor(ctx, def, inst, market) {
   if (rf && String(inst.reforge || '').toLowerCase() !== rf.name.toLowerCase()) {
     const p = market ? ctx.price(rf.stone) : 0;
     out.push({ kind: 'reforge', label: tx`Reforge ${rf.name}`, item: rf.stone, price: p || null,
-      text: tx`${inst.reforge ? tx`Вместо ${cap(inst.reforge)}: ` : ''}${rf.why}. Камень ${ctx.name(rf.stone)}, ставится у Reforge Anvil.` });
+      text: tx`${inst.reforge ? tx`Вместо ${cap(inst.reforge)}: ` : ''}${rf.why}. Камень ${ctx.name(rf.stone)}, ставится у Anvil или The Hex.` });
   }
   const ri = RARITY.indexOf(String(inst.rarity || '').toUpperCase());
   // Recombobulator — после верного reforge: иначе редкость поднимает статы не того reforge
@@ -517,15 +517,22 @@ export function equipPlan(ctx, key, opts = {}) {
       return { ...st, i, inst: available || inst[0] || null, has: inst.length > 0, worn, req };
     });
     const bestI = rows.reduce((mx, r) => (r.has && r.req.ok ? r.i : mx), -1);
-    const best = bestI >= 0 ? rows[bestI] : null;
+    let best = bestI >= 0 ? rows[bestI] : null;
+    // Лучшая вещь пути лежит в рюкзаке или Wardrobe, а в слоте надето другое: «сейчас» — то, что реально надето,
+    // а лежащая вещь — следующий шаг («надень»), иначе слот выглядит так, будто она уже на игроке
+    let owned = null;
+    if (best && !best.worn) {
+      const on = rows.find(r => r.worn && r.i < best.i);
+      if (on) { owned = best; best = on; }
+    }
     // Следующая ступень: самая сильная из тех, что уже можно надеть и по карману (пустой слот у Fishing 36 —
     // сразу Thunderbolt, а не Angler); если такой нет — ближайшая выше, к ней и копить
     const cost = r => (market ? ctx.price(r.id) : 0);
     const above = rows.slice(bestI + 1).filter(r => !r.event && !r.alt);
     const ready = above.filter(r => r.req.ok && (!cost(r) || cost(r) <= liquid * 0.3));
-    const next = ready[ready.length - 1] || above[0] || null;
+    const next = owned || ready[ready.length - 1] || above[0] || null;
     let recipe = null, price = 0, craftCost = null;
-    if (next) {
+    if (next && !owned) {
       price = cost(next);
       recipe = recipeOf(ctx, next.id, stock);
       // Нет лотов на аукционе (Pendant of Divan и др.): цена — недостающие материалы рецепта; неизвестна — не советуем шагом
@@ -536,7 +543,7 @@ export function equipPlan(ctx, key, opts = {}) {
       }
     }
     // Рецепт уже показан списком — общий «где взять» нужен только вещам без рецепта
-    const how = next ? (next.how || (recipe ? '' : howToGet(ctx, next.id).ways[0] || '')) : '';
+    const how = owned ? tx`уже есть: ${owned.inst?.where || 'в хранилище'}` : next ? (next.how || (recipe ? '' : howToGet(ctx, next.id).ways[0] || '')) : '';
     const upgrades = best ? upgradesFor(ctx, def, best.inst, market) : [];
     // Свои улучшения ступени (Divan's Powder Coating на Pendant of Divan), если ещё не нанесены
     for (const u of best?.ups || []) {
@@ -638,7 +645,7 @@ export function equipNextStep(ctx, key, priority = 40, opts = {}) {
   const P = equipPlan(ctx, key, { ...opts, role });
   if (!P) return null;
   const T = role ? tx`${P.def.title} · ${EQUIP[key].roles[role].label}` : P.def.title;
-  // Без цены (Forge, NPC за Copper) — после вещей с известной ценой: их стоимость не видна
+  // Без цены (Forge, NPC за Brass) — после вещей с известной ценой: их стоимость не видна
   const key2 = s => (P.market ? s.price || s.craftCost || Infinity : 0);
   // Слот уже занят вещью соседнего пути (Backwater/Finwave/Magma Lord для Trophy Fish) — менять её ради +1% не советуем
   const keep = P.def.keepFrom && EQUIP[P.def.keepFrom]?.slots;

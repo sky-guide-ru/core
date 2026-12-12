@@ -48,6 +48,10 @@ export function pathItems(lvl, nucleusRuns) {
   // title — для SEO и старого вида (с уровнями), short — заголовок карточки (уровни показывает сам блок)
   const st = (from, to, done, current, short, text, items) => ({ from, to, short, title: to > from ? tx`${short}: HotM ${from || 1}–${to}` : tx`${short}: HotM ${from}`, text, items, done, current });
   return [
+    // 0.28 (Mining Remastered): первые шаги теперь на Golemforge и в Deep Caverns, а не в Gold Mine. Источник: вики Golemforge, Deep Caverns, Chapters/*
+    { from: 0, to: 0, short: 'Golemforge и Deep Caverns', title: tx`Golemforge и Deep Caverns: до HotM 1`, done: lvl >= 1, current: lvl < 1,
+      text: 'Golemsmith Gabriel даёт три Chapters: Copper Mine открыта сразу, Iron Mine — после Chapter I, Gold Mine — после Chapter II, а Chapter III открывает Deep Caverns. Chapter IV в Deep Caverns открывает Dwarven Mines. Golemheart Ripper даёт Copper Ingot II, Golemheart Extractor — Gold Ingot II.',
+      items: [] },
     st(0, 3, lvl >= 3, lvl < 3, 'Dwarven Mines', 'Задания у King и Emissary (до 4 за раз), Mithril и Titanium. Первый бур Mithril Drill, затем Titanium Drill. Forge открывается с HotM 2.', ['MITHRIL_DRILL_1', 'TITANIUM_DRILL_1']),
     st(3, 7, lvl >= 6 && nucleusRuns > 0, lvl >= 3 && lvl < 7 && !(lvl >= 6 && nucleusRuns > 0), 'Crystal Hollows', 'Пропуск в Crystal Hollows, задания и гемы. Собери 5 кристаллов и проходи Crystal Nucleus ради частей Divan и Gemstone Powder.', ['GEMSTONE_DRILL_1', 'DIVAN_FRAGMENT']),
     st(7, 10, lvl >= 10, lvl >= 7 && lvl < 10 || (lvl === 6 && nucleusRuns > 0), 'Glacite Tunnels', 'Dwarven Base Camp → Glacite Tunnels: Umber, Tungsten, Glacite и гемы Onyx, Aquamarine, Citrine, Peridot. Отсюда Glacite Powder и вход в Mineshafts.', ['UMBER', 'TUNGSTEN', 'GLACITE']),
@@ -177,3 +181,36 @@ export const MINING_PET_GOALS = [
   { key: 'xp', title: 'Быстро поднять Mining', when: 'когда важен только опыт скилла', icon: 'EXP_BOTTLE', path: [['SILVERFISH', 4]], items: [] },
 ];
 export const MINING_PETS_TIP = 'Хватает 2–3 питомцев: один на гемы, второй на Glacite или задания. Меняй в Pets menu, а Autopet Rules в нём ставят нужного сами при входе на остров.';
+
+// ---------- ранние коллекции Mining (0.28: Mining Remastered) ----------
+// Коллекции и их награды берём из ресурса Hypixel (живой при работе сервера, снимок до его прихода), чтобы тиры и вещи не писать руками.
+export const EARLY_COLLECTIONS = ['COPPER_INGOT', 'IRON_INGOT', 'GOLD_INGOT', 'COAL', 'COBBLESTONE', 'INK_SACK:4', 'REDSTONE', 'DIAMOND', 'EMERALD'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const cleanUnlock = u => u.replace(/ Recipes?$/, '').replace(/^\+6 Accessory Bag Slots$/, '+6 Accessory Bag').trim();
+
+export function earlyCollectionsView(res, m, guest) {
+  const items = res?.collections?.MINING?.items || {};
+  const own = m?.collections || {};
+  const unlocked = {};
+  for (const x of m?.unlockedCollTiers || []) { const r = /^(.+)_(\d+)$/.exec(x); if (r) unlocked[r[1]] = Math.max(unlocked[r[1]] || 0, Number(r[2])); }
+  const out = [];
+  for (const id of EARLY_COLLECTIONS) {
+    const c = items[id];
+    if (!c?.tiers?.length) continue;
+    const tiers = c.tiers.slice().sort((a, b) => a.tier - b.tier);
+    const amount = Number(own[id] || 0);
+    let tier = unlocked[id] || 0;
+    for (const t of tiers) if (amount >= t.amountRequired) tier = Math.max(tier, t.tier);
+    const max = c.maxTiers || tiers.length;
+    const lines = tiers.map(t => {
+      const names = t.unlocks.filter(u => !/SkyBlock XP/.test(u) && !/Minion Recipes?$/.test(u)).map(cleanUnlock);
+      return names.length ? `${ROMAN[t.tier] || t.tier} · ${names.join(', ')}` : null;
+    }).filter(Boolean);
+    out.push({
+      key: id, name: c.name,
+      ...(guest ? {} : { chip: { text: tx`тир ${tier} из ${max}`, tone: tier >= max ? 'good' : 'muted' }, state: tier >= max ? 'done' : undefined }),
+      list: lines,
+    });
+  }
+  return out.length ? { type: 'tiles', size: 'sm', show: 9, items: out } : null;
+}

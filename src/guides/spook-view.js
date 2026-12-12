@@ -86,7 +86,7 @@ export function spookStatsView(ctx, alch, { guest = false, combat = 0 } = {}) {
     facts: [], rods: [],
     tiles: [
       { key: 'cd', icon: 'DARK_CANDY', label: tx`Primal Fear`, text: guest ? tx`раз в ${timeText(BASE_COOLDOWN)}` : tx`раз в ${timeText(fearCooldown(pf.fear))}`, sub: tx`шанс ${SPAWN_CHANCE}% при убийстве моба, −${COOLDOWN_PER_FEAR} с за каждый Fear` },
-      { key: 'emblem', icon: 'SCARE_FRAGMENT', label: tx`Great Spook Emblem`, text: tx`${EMBLEM_CANDY} Dark Candy`, sub: tx`потратить у Vargul the Unearthed` },
+      { key: 'emblem', icon: 'SCARE_FRAGMENT', label: tx`Great Spook Emblem`, text: tx`вехи Vargul`, sub: tx`тратить Dark Candy у Vargul the Unearthed` },
       { key: 'when', icon: 'JACK_O_LANTERN', label: tx`Когда`, text: tx`Октябрь`, sub: tx`реальный Хэллоуин, около двух недель` },
       { key: 'req', icon: 'IRON_SWORD', label: tx`Чтобы начать`, text: tx`Combat 10`, sub: guest ? tx`и 10 часов игры на профиле` : combat >= 10 ? tx`есть, ещё нужно 10 часов игры` : tx`у тебя Combat ${combat}, ещё нужно 10 часов игры` },
     ],
@@ -168,7 +168,7 @@ export function vargulView(ctx, shop, { price = null } = {}) {
   return {
     type: 'tiles', size: 'sm',
     head: [
-      { label: tx`Эмблема`, value: tx`за ${EMBLEM_CANDY} потраченных Dark Candy` },
+      { label: tx`Эмблема`, value: tx`за вехи потраченных Dark Candy` },
       ...(candy ? [{ label: tx`Dark Candy на Bazaar`, value: short(candy) }] : []),
       ...(best ? [{ label: tx`Выгоднее всего`, value: tx`${nameOf(cat, best.id)}: ${short(best.per)} за конфету`, tone: 'good' }] : []),
     ],

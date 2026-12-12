@@ -1,5 +1,5 @@
 // Методы заработка вне рыбалки, боя и майнинга: Рифт, Garden (Pests, Composter, Jacob), обмен валют
-// (Bits, Copper, North Star, Pelt, медали), Kat, NPC-флипы, миньоны, Foraging и осколки, ивенты.
+// (Bits, Brass, North Star, Pelt, медали), Kat, NPC-флипы, миньоны, Foraging и осколки, ивенты.
 // Подключается в methods.js одной строкой (...MISC_METHODS), тексты разбора — MISC_DETAILS в method-details.js.
 //
 // Источники (23.11.2026): NEU-REPO — магазины за валюты (recipes type npc_shop), рецепты Kat (katgrade),
@@ -598,7 +598,7 @@ export const MISC_DETAILS = {
       'Открой Composter в Garden и вложи органику: сайт показывает, из чего она сейчас дешевле всего.',
       'Залей топливо (Biofuel, Volta или Oil Barrel — что дешевле на 1 единицу).',
       'Забирай Compost и продавай ордером на Bazaar или трать на новые участки Garden.',
-      'Качай улучшения композера за Copper: скорость и шанс второго Compost окупаются быстрее всего.',
+      'Качай улучшения композера за Brass: скорость и шанс второго Compost окупаются быстрее всего.',
     ],
     risks: [
       'Разница между ценой Compost и сырья маленькая и бывает минусовой: перед закупкой обнови вкладку.',
@@ -742,7 +742,7 @@ export const MISC_PATCHES = [
       if (!v.length && !line) return null;
       return {
         coinsPerHour: null, sourceText: 'стоимость наград по живым ценам',
-        detail: tx`${v.length ? tx`1 Copper сейчас стоит до ${fmtC(v[0].perUnit)}: ${valueLine(v, 'Copper', 2)}. ` : ''}${line ? tx`Редкие награды Visitors: ${line}. ` : ''}Принимай заказ, если товары для него дешевле, чем награда плюс Copper по этой цене.`.trim(),
+        detail: tx`${v.length ? tx`1 Brass сейчас стоит до ${fmtC(v[0].perUnit)}: ${valueLine(v, 'Brass', 2)}. ` : ''}${line ? tx`Редкие награды Visitors: ${line}. ` : ''}Принимай заказ, если товары для него дешевле, чем награда плюс Brass по этой цене.`.trim(),
       };
     },
   },

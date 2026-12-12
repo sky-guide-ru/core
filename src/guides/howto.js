@@ -81,7 +81,7 @@ export const HOWTO = {
     step('Glacite Tunnels и Mineshafts', 'Из Dwarven Base Camp (/warp basecamp) иди в Glacite Tunnels: Umber, Tungsten, гемы. Если откроется Mineshaft — залутай Frozen Corpse, а награды за вехи забирай у Grandpa Wolf (/corpsemilestones).'),
   ],
   forge: [
-    step('Открой Forge', 'Телепорт /warp forge. Forge открывается с HotM 1, новые слоты дают уровни HotM.'),
+    step('Открой Forge', 'Телепорт /warp forge. Forge открывается с HotM 2, новые слоты дают уровни HotM.'),
     step('Забери готовое', 'Готовый предмет лежит в слоте, пока его не заберут: слот всё это время простаивает.'),
     step('Положи выгодный рецепт', 'Что ковать под твой HotM и ритм заходов — в блоке «Выгодно ковать». Материалы покупай на Bazaar или бери из Sacks.'),
     step('Собирай детали бура', 'Двигатель, топливный бак и модуль ставит и снимает Jotraeline Greatforge в той же кузнице. Цепочки рецептов — в блоке «Улучшить бур».', ['MITHRIL_DRILL_ENGINE', 'MITHRIL_FUEL_TANK']),
@@ -89,13 +89,13 @@ export const HOWTO = {
   ],
   farming: [
     step('Фарми выгодную культуру', 'Какая культура сейчас выгоднее — в блоке «Заработок Farming» и на странице «Заработок». Во время Jacob\'s Contest фарми одну из трёх культур конкурса.'),
-    step('Возьми инструмент своей культуры', 'Mk. I продаёт SkyMart за Copper, Mk. II и Mk. III крафтятся за Jacob\'s Ticket и сжатые культуры. Инструмент растёт в уровне, пока им фармишь.', ['THEORETICAL_HOE_WHEAT_1']),
+    step('Возьми инструмент своей культуры', 'Mk. I продаёт SkyMart за Brass, Mk. II и Mk. III крафтятся за Jacob\'s Ticket и сжатые культуры. Инструмент растёт в уровне, пока им фармишь.', ['THEORETICAL_HOE_WHEAT_1']),
     step('Собери Farming Fortune', 'Броня фермера, Equipment, питомец и чары: что уже взято и где добрать — в блоке «Откуда берётся Farming Fortune».'),
     step('Медали — к Anita', 'Медали Jacob\'s Contest меняй у Anita сначала на кап Farming, потом на постоянный Farming Fortune.'),
   ],
   garden: [
-    step('Каждый день — Visitors', 'Телепорт /warp garden. Выполняй просьбы Visitors у Desk: это Copper и опыт Garden. Отказывайся, если просьба дороже награды.'),
-    step('Copper — в Crop Upgrades', 'Desk → Crop Upgrades: +5 Farming Fortune культуре за уровень. Сначала дешёвые уровни.'),
+    step('Каждый день — Visitors', 'Телепорт /warp garden. Выполняй просьбы Visitors у Desk: это Brass и опыт Garden. Отказывайся, если просьба дороже награды.'),
+    step('Brass — в Crop Upgrades', 'Desk → Crop Upgrades: +5 Farming Fortune культуре за уровень. Сначала дешёвые уровни.'),
     step('Compost — в участки', 'Composter делает Compost из органики и топлива. Им платят за новые участки: каждый даёт +3 Farming Fortune.', ['COMPOST']),
     step('Убирай Pests', 'Pests появляются на участках при фарме с Garden 5 и режут Farming Fortune. Засасывай их пылесосом, дроп продаётся.', ['SKYMART_VACUUM']),
     step('Заведи Greenhouse', 'С Garden 7 выполни просьбу Carpenter и получи Greenhouse Blueprint. Мутации растут, даже когда тебя нет в игре.'),

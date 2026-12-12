@@ -124,3 +124,15 @@ test('страница босса этажа: лут сундука наград
   const p = mobPage('NECRON_BOSS', c);
   assert.deepEqual(p.drops.map(d => [d.item.id, d.chance]), [['STAR', 0.0033], ['NH', 0.001]]);
 });
+
+test('схема острова: NPC и остров отдают место для карты только там, где у острова есть схема', () => {
+  const withMap = { ...cat, maps: { hub: { box: [0, 0, 1, 1], grid: 6, zones: [], warps: [] } } };
+  const n = npcPage('ROSETTA_NPC', withMap);
+  assert.equal(n.map, 'hub');
+  assert.equal(npcPage('ROSETTA_NPC', cat).map, null);
+  const hub = islandPage('hub', withMap);
+  assert.equal(hub.map, 'hub');
+  const ros = hub.npcs.find(x => x.id === 'ROSETTA_NPC');
+  assert.deepEqual(ros.pos, n.pos);
+  assert.equal(islandPage('combat_3', withMap).map, null);
+});
