@@ -18,6 +18,7 @@ export function validateFacts(ops, catalog = null) {
   if (!Array.isArray(ops)) return { errors: ['Слой фактов должен быть списком'] };
   const seen = new Set();
   const edges = catalog ? new Map(catalog.edges.map(e => [edgeKey(e), e])) : null;
+  const already = new Set(catalog?.facts?.applied); // справочник мог быть собран уже с этой правкой
   const known = id => !!catalog.nodes?.[id] || (id.startsWith('item:') && !!catalog.items?.[id.slice(5)]);
   ops.forEach((e, i) => {
     const at = `правка факта №${i + 1}`;
@@ -37,16 +38,17 @@ export function validateFacts(ops, catalog = null) {
         if (e.key !== edgeKey(v)) errors.push(`${at}: ключ не совпадает с ребром ${edgeKey(v)}`);
         if (v.from === v.to) errors.push(`${at}: ребро не может вести в себя`);
         if (catalog && (!known(v.from) || !known(v.to))) errors.push(`${at}: узла ${!known(v.from) ? v.from : v.to} нет в справочнике`);
-        if (edges?.has(e.key)) errors.push(`${at}: такое ребро уже есть, его можно только править`);
+        if (edges?.has(e.key) && !already.has(e.key)) errors.push(`${at}: такое ребро уже есть, его можно только править`);
       }
     } else if (e.op === 'edit') {
       const v = e.value;
       if (!v || typeof v !== 'object' || !Object.keys(v).length) errors.push(`${at}: нет изменяемых полей`);
       else if (Object.keys(v).some(k => FIXED.has(k))) errors.push(`${at}: from, to, type и via менять нельзя: убери ребро и добавь новое`);
     }
+    if (e.op !== 'add' && edges && !edges.has(e.key) && !already.has(e.key)) errors.push(`${at}: ребра ${e.key} нет в справочнике`);
   });
   if (!errors.length && catalog) {
-    const { edges: out } = patchEdges(catalog.edges, ops);
+    const { edges: out } = patchEdges(catalog.edges, ops, already);
     const cyc = findCycle(out);
     if (cyc) errors.push(`цикл в требованиях: ${cyc.join(' → ')}`);
   }

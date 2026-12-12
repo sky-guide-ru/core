@@ -66,3 +66,10 @@ test('рёбра с одним ключом (без via) не склеивают
   const r = applyFacts(c, [{ op: 'disable', kind: 'facts', key: K, ...meta }]);
   assert.equal(r.edges.length, c.edges.length - 1);
 });
+
+test('правка несуществующего ребра отклоняется, а уже применённая к собранному справочнику — нет', () => {
+  const op = { op: 'disable', kind: 'facts', key: 'a>b>requires', ...meta };
+  assert.match(validateFacts([op], cat()).errors.join(), /нет в справочнике/);
+  const ok = { op: 'disable', kind: 'facts', key: K, ...meta };
+  assert.deepEqual(validateFacts([ok], applyFacts(cat(), [ok])).errors, []);
+});
