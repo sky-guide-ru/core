@@ -72,17 +72,21 @@ function findCycle(edges) {
 
 /** Применить слой к списку рёбер. Чистая функция. Правка, у которой нет ребра (устарела вместе со справочником), не применяется, а попадает в orphaned. */
 export function patchEdges(edges, ops = []) {
-  const map = new Map(edges.map(e => [edgeKey(e), e]));
+  let list = edges.slice();
   const orphaned = [];
   const applied = [];
   for (const o of ops) {
     const meta = { by: o.by, at: o.at, why: o.why, src: o.src, checked: o.checked };
-    const cur = map.get(o.key);
-    if (o.op === 'disable') { if (cur) { map.delete(o.key); applied.push(o.key); } else orphaned.push({ key: o.key, op: o.op, reason: 'ребра в справочнике уже нет' }); }
-    else if (o.op === 'edit') { if (cur) { map.set(o.key, { ...cur, ...o.value, src: o.src, checked: o.checked, edited: meta }); applied.push(o.key); } else orphaned.push({ key: o.key, op: o.op, reason: 'ребра в справочнике уже нет' }); }
-    else if (o.op === 'add') { if (!cur) { map.set(o.key, { ...o.value, src: o.src, checked: o.checked, edited: meta }); applied.push(o.key); } else orphaned.push({ key: o.key, op: o.op, reason: 'такое ребро уже есть в справочнике' }); }
+    const hit = list.some(e => edgeKey(e) === o.key); // у разных рёбер может быть один ключ (нет via): правка касается всех
+    if (o.op === 'add') {
+      if (!hit) { list.push({ ...o.value, src: o.src, checked: o.checked, edited: meta }); applied.push(o.key); } else orphaned.push({ key: o.key, op: o.op, reason: 'такое ребро уже есть в справочнике' });
+    } else if (!hit) orphaned.push({ key: o.key, op: o.op, reason: 'ребра в справочнике уже нет' });
+    else {
+      list = o.op === 'disable' ? list.filter(e => edgeKey(e) !== o.key) : list.map(e => (edgeKey(e) === o.key ? { ...e, ...o.value, src: o.src, checked: o.checked, edited: meta } : e));
+      applied.push(o.key);
+    }
   }
-  return { edges: [...map.values()], applied, orphaned };
+  return { edges: list, applied, orphaned };
 }
 
 /** Справочник с применённым слоем фактов (без новой сборки). Узлы-заглушки для новых концов ребра не создаются: validateFacts требует, чтобы узлы уже были. */
