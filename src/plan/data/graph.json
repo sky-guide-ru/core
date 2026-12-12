@@ -1,0 +1,332 @@
+{
+ "milestones": {
+  "ms:first-armor": {
+   "title": "Первая боевая броня",
+   "branch": "combat",
+   "stage": "novice",
+   "check": {
+    "ladder": "starter-armor"
+   }
+  },
+  "ms:first-weapon": {
+   "title": "Первый сильный меч",
+   "branch": "combat",
+   "stage": "novice",
+   "check": {
+    "ladder": "starter-weapon"
+   }
+  }
+ },
+ "requires": [
+  {
+   "to": "floor:F0",
+   "needs": [
+    "skill:combat:15"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: история 2021/03/30 «Entrance now requires Combat XV»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F1",
+   "needs": [
+    "catacombs:1",
+    "floor:F0"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: «Floor I now requires The Catacombs I»; этаж открывает победа на предыдущем",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F2",
+   "needs": [
+    "catacombs:3",
+    "floor:F1"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor II — The Catacombs III",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F3",
+   "needs": [
+    "catacombs:5",
+    "floor:F2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor III — The Catacombs V",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F4",
+   "needs": [
+    "catacombs:9",
+    "floor:F3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor IV — The Catacombs IX",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F5",
+   "needs": [
+    "catacombs:14",
+    "floor:F4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor V — The Catacombs XIV",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F6",
+   "needs": [
+    "catacombs:19",
+    "floor:F5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor VI — The Catacombs XIX",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F7",
+   "needs": [
+    "catacombs:24",
+    "floor:F6"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor VII — The Catacombs XXIV",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:M1",
+   "needs": [
+    "floor:F7",
+    "catacombs:24"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: победа над Necron открывает Master Mode; уровень — core MASTER_REQ",
+   "checked": null,
+   "note": "уровень Catacombs для M1–M7 не найден на вики"
+  },
+  {
+   "to": "floor:M2",
+   "needs": [
+    "floor:M1",
+    "catacombs:26"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null
+  },
+  {
+   "to": "floor:M3",
+   "needs": [
+    "floor:M2",
+    "catacombs:28"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null
+  },
+  {
+   "to": "floor:M4",
+   "needs": [
+    "floor:M3",
+    "catacombs:30"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null
+  },
+  {
+   "to": "floor:M5",
+   "needs": [
+    "floor:M4",
+    "catacombs:32"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null
+  },
+  {
+   "to": "floor:M6",
+   "needs": [
+    "floor:M5",
+    "catacombs:34"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null
+  },
+  {
+   "to": "floor:M7",
+   "needs": [
+    "floor:M6",
+    "catacombs:36"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null
+  },
+  {
+   "to": "slayer_boss:spider:1",
+   "needs": [
+    "slayer_boss:zombie:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 2 Revenant Horror»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:wolf:1",
+   "needs": [
+    "slayer_boss:spider:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 2 Tarantula Broodfather»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:enderman:1",
+   "needs": [
+    "slayer_boss:wolf:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 4 Sven Packmaster»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:blaze:1",
+   "needs": [
+    "slayer_boss:enderman:3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 3 Voidgloom Seraph»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:vampire:1",
+   "needs": [
+    "slayer_boss:wolf:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 2 Sven Packmaster»",
+   "checked": "2026-12-11",
+   "note": "расходится с кодом: vampireStart пишет «Sven T3»; сверить в игре до переноса. Доступ в Stillgore Château (Rift) — отдельный узел, добавится вместе с Rift"
+  },
+  {
+   "to": "island:crimson",
+   "needs": [
+    "skill:combat:22"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Crimson Isle: «Lowered Combat entry requirement from 24 to 22» (0.19.5)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "island:dwarven",
+   "needs": [
+    "skill:mining:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dwarven Mines: Mining 12 и квест Rhys",
+   "checked": "2026-12-11",
+   "note": "страница вики могла не обновиться после 0.28 (Mining Remastered); квест Rhys по профилю не проверяется"
+  },
+  {
+   "to": "island:crystal",
+   "needs": [
+    "skill:mining:12",
+    "hotm:4"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md: Crystal Hollows — Mining 12 и HotM 4 (вики, 0.20.6)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:basic",
+   "needs": [
+    "island:crimson"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:hot",
+   "needs": [
+    "rep:any:1000",
+    "kuudra:basic"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: «Complete the main quest», 1000 репутации в любой фракции, победа над предыдущим тиром",
+   "checked": "2026-12-11",
+   "note": "основной квест по профилю не проверяется"
+  },
+  {
+   "to": "kuudra:burning",
+   "needs": [
+    "rep:any:3000",
+    "kuudra:hot"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: 3000 репутации в любой фракции, победа над предыдущим тиром",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:fiery",
+   "needs": [
+    "rep:any:7000",
+    "kuudra:burning"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: 7000 репутации, победа над предыдущим тиром",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:infernal",
+   "needs": [
+    "rep:any:12000",
+    "kuudra:fiery"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: 12000 репутации, победа над предыдущим тиром",
+   "checked": "2026-12-11"
+  }
+ ],
+ "opens": [
+  {
+   "from": "ms:first-armor",
+   "to": "skill:combat:15",
+   "why": "в броне проще качать Combat до 15 и держать первых боссов Slayers",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "skill:combat:15",
+   "to": "floor:F0",
+   "why": "Combat 15 открывает Entrance, первый вход в Catacombs",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "floor:F0",
+   "to": "floor:F1",
+   "why": "победа на Entrance открывает F1",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "ms:first-weapon",
+   "to": "slayer_boss:zombie:2",
+   "why": "с Aspect of the End боссы Revenant Horror T2 идут заметно легче",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "slayer_boss:zombie:2",
+   "to": "slayer_boss:spider:1",
+   "why": "T2 Revenant Horror открывает Tarantula Broodfather",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "floor:F7",
+   "to": "floor:M1",
+   "why": "победа над Necron открывает Master Mode",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "floor:M1",
+   "to": "floor:M2",
+   "why": "M2 открывается победой на M1; опыта Catacombs больше, чем на F7",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "rep:any:3000",
+   "to": "kuudra:burning",
+   "why": "3 000 репутации открывают Kuudra Burning и броню Burning",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "skill:combat:22",
+   "to": "island:crimson",
+   "why": "Combat 22 открывает Crimson Isle",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "kuudra:hot",
+   "to": "kuudra:burning",
+   "why": "победа на Hot открывает Burning",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  }
+ ]
+}
+

@@ -156,3 +156,39 @@ test('planFor отдаёт этап игрока', () => {
   assert.equal(planFor(ctxOf(newbieMember())).stage.id, 'novice');
   assert.equal(planFor(ctxOf(ownercatMember())).stage.id, 'late');
 });
+
+import { BASE, mergeGraph, setOverlay, validateGraph, validateOverlay } from '../src/plan/index.js';
+
+test('граф лежит в JSON и проходит проверку (нет циклов, у всех есть источник и автор)', () => {
+  assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
+});
+
+test('правки владельца: добавить, изменить, выключить; автор, дата и причина обязательны', () => {
+  const who = { by: 'владелец', at: '2026-12-12', why: 'проверка' };
+  const ov = [
+    { op: 'edit', kind: 'requires', key: 'floor:F0', value: { needs: ['skill:combat:16'] }, ...who },
+    { op: 'disable', kind: 'opens', key: 'floor:F0>floor:F1', ...who },
+    { op: 'add', kind: 'opens', key: 'floor:F1>floor:F2', value: { from: 'floor:F1', to: 'floor:F2', why: 'F2 открывается победой на F1', by: 'владелец' }, ...who },
+  ];
+  assert.deepEqual(validateOverlay(BASE, ov), []);
+  const g = mergeGraph(BASE, ov);
+  assert.deepEqual(g.requires.find(r => r.to === 'floor:F0').needs, ['skill:combat:16']);
+  assert.ok(!g.opens.some(o => o.from === 'floor:F0' && o.to === 'floor:F1'));
+  assert.ok(g.opens.some(o => o.from === 'floor:F1' && o.to === 'floor:F2'));
+  assert.ok(validateOverlay(BASE, [{ op: 'disable', kind: 'opens', key: 'a>b' }]).some(e => /автор, дата и причина/.test(e)));
+});
+
+test('проверка ловит цикл и факт без источника', () => {
+  const who = { by: 'владелец', at: '2026-12-12', why: 'проверка' };
+  const loop = [{ op: 'add', kind: 'requires', key: 'floor:F0', value: { to: 'floor:F0', needs: ['floor:F2'], src: 'тест', checked: null }, ...who }];
+  assert.ok(validateOverlay(BASE, loop).some(e => e.startsWith('цикл')));
+  const nosrc = [{ op: 'add', kind: 'requires', key: 'x', value: { to: 'x', needs: ['skill:combat:1'], checked: null }, ...who }];
+  assert.ok(validateOverlay(BASE, nosrc).some(e => /нет источника/.test(e)));
+});
+
+test('setOverlay подменяет граф для расчёта и возвращается назад', () => {
+  const ctx = ctxOf(newbieMember());
+  setOverlay([{ op: 'edit', kind: 'requires', key: 'floor:F0', value: { needs: ['skill:combat:1'] }, by: 'в', at: '2026-12-12', why: 'тест' }]);
+  try { assert.equal(statusOf(ctx, 'floor:F0').ready, true); } finally { setOverlay(); }
+  assert.equal(statusOf(ctx, 'floor:F0').ready, false);
+});
