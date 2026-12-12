@@ -269,14 +269,8 @@
  "opens": [
   {
    "from": "ms:first-armor",
-   "to": "skill:combat:15",
-   "why": "в броне проще качать Combat до 15 и держать первых боссов Slayers",
-   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
-  },
-  {
-   "from": "skill:combat:15",
    "to": "floor:F0",
-   "why": "Combat 15 открывает Entrance, первый вход в Catacombs",
+   "why": "в броне проще качать Combat до 15 и дойти до Entrance, первого входа в Catacombs",
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
   },
   {
@@ -310,21 +304,15 @@
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
   },
   {
-   "from": "rep:any:3000",
-   "to": "kuudra:burning",
-   "why": "3 000 репутации открывают Kuudra Burning и броню Burning",
-   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
-  },
-  {
-   "from": "skill:combat:22",
-   "to": "island:crimson",
-   "why": "Combat 22 открывает Crimson Isle",
-   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
-  },
-  {
    "from": "kuudra:hot",
    "to": "kuudra:burning",
    "why": "победа на Hot открывает Burning",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "kuudra:basic",
+   "to": "kuudra:hot",
+   "why": "победа на Basic открывает Hot и первую броню Kuudra",
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
   }
  ],

@@ -4,6 +4,7 @@
 import { HOWTO } from '../guides/howto.js';
 import { MILESTONES, NODES, REQUIRES, OPENS, requirementOf } from './graph.js';
 import { branchOf } from './planner.js';
+import { roleOf } from './roles.js';
 
 const WIKI = 'https://hypixelskyblock.minecraft.wiki/w/';
 const SKILL = { combat: 'Combat', mining: 'Mining', farming: 'Farming', foraging: 'Foraging', fishing: 'Fishing', enchanting: 'Enchanting', alchemy: 'Alchemy', taming: 'Taming', carpentry: 'Carpentry', runecrafting: 'Runecrafting', social: 'Social' };
@@ -42,7 +43,7 @@ export function nodeInfo(id, opts = {}) {
   const title = { ru: o.title || base.ru, en: o.en || base.en };
   const howto = o.action || ms?.howto || p.howto || (HOWTO[id] ? id : null);
   return {
-    id, kind, title,
+    id, kind, role: roleOf(id), title,
     branch: o.branch || ms?.branch || branchOf(id),
     stage: o.stage || ms?.stage || p.stage || null,
     icon: o.icon || opts.card?.id || ms?.icon || p.icon || null,
@@ -65,7 +66,7 @@ export function describeAll(opts = {}) {
   const ids = new Set(Object.keys(MILESTONES));
   for (const r of REQUIRES) { ids.add(r.to); r.needs.forEach(n => (typeof n === 'string' ? [n] : n.any).forEach(x => ids.add(x))); }
   for (const o of OPENS) { ids.add(o.from); ids.add(o.to); }
-  return [...ids].sort().map(id => nodeInfo(id, { card: opts.cards?.get?.(id) }));
+  return [...ids].sort().filter(id => !opts.role || roleOf(id) === opts.role).map(id => nodeInfo(id, { card: opts.cards?.get?.(id) }));
 }
 
 export const describeNode = nodeInfo;

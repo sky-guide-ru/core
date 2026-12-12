@@ -1,6 +1,7 @@
 // Проверка графа: её вызывает редактор нод перед сохранением и тесты. Возвращает список ошибок (пусто = граф годен).
 import { mergeGraph } from './graph.js';
 import { HOWTO_ACTIONS } from './actions.js';
+import { isCondition } from './roles.js';
 
 const nodes = g => {
   const s = new Set(Object.keys(g.milestones));
@@ -37,6 +38,7 @@ export function validateGraph(g) {
     if (!r.needs?.length) err.push(`requires ${r.to}: пустой список needs`);
   }
   for (const o of g.opens) {
+    if (isCondition(o.from) || isCondition(o.to)) err.push(`opens ${o.from}>${o.to}: ребро «открывает» только между целями; уровень, деньги и доступ — условия (needs)`);
     if (!o.by) err.push(`opens ${o.from}>${o.to}: не указано, кто решил (by)`);
     if (!o.why || o.why.length > 100) err.push(`opens ${o.from}>${o.to}: «зачем» пустое или длиннее 100 знаков`);
   }

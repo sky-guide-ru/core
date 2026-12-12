@@ -1,6 +1,8 @@
 // Маршрут по графу: что делать сейчас, что следующим этапом. Одна функция на страницу «Что делать» и на блоки в гайдах.
 import { MILESTONES, REQUIRES, OPENS } from './graph.js';
 import { statusOf } from './route.js';
+import { goalEdges } from './tree.js';
+import { isCondition } from './roles.js';
 import { playerStage } from './stage.js';
 
 /** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
@@ -13,17 +15,17 @@ export function branchOf(id) {
 }
 
 /** Сколько узлов открывается за этим узлом по рёбрам `opens` (сам узел не считается). */
-export function weightOf(id, seen = new Set()) {
+export function weightOf(id, seen = new Set(), edges = goalEdges()) {
   let w = 0;
-  for (const o of OPENS) {
+  for (const o of edges) {
     if (o.from !== id || seen.has(o.to)) continue;
     seen.add(o.to);
-    w += 1 + weightOf(o.to, seen);
+    w += 1 + weightOf(o.to, seen, edges);
   }
   return w;
 }
 
-const goalIds = () => [...new Set([...Object.keys(MILESTONES), ...REQUIRES.map(r => r.to)])];
+const goalIds = () => [...new Set([...Object.keys(MILESTONES), ...REQUIRES.map(r => r.to)])].filter(id => !isCondition(id));
 
 const stepOf = (ctx, id, st) => ({
   id, branch: branchOf(id), have: st.have, need: st.need,

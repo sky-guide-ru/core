@@ -7,3 +7,5 @@ export { statusOf, opensOf } from './route.js';
 export { playerStage, combatStage } from './stage.js';
 export * from './planner.js';
 export { nodeInfo, describeNode, describeAll } from './describe.js';
+export { goalTree, goalEdges, conditionsOf } from './tree.js';
+export { isCondition, roleOf } from './roles.js';

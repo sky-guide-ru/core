@@ -135,9 +135,10 @@ test('planFor: по одному шагу на ветку, не больше п�
 
 test('planFor: у новичка то, что закрыто, уходит в next с блокерами', () => {
   const p = planFor(ctxOf(newbieMember()));
-  const crimson = p.next.find(s => s.id === 'island:crimson');
-  assert.ok(crimson && crimson.blockers.some(b => b.id === 'skill:combat:22'));
-  assert.ok(!p.now.some(s => s.id === 'island:crimson'));
+  const kuudra = p.next.find(s => s.id === 'kuudra:basic');
+  assert.ok(kuudra && kuudra.blockers.some(b => b.id === 'skill:combat:22'));
+  assert.ok(!p.now.some(s => s.id === 'kuudra:basic'));
+  assert.ok(!p.next.some(s => isCondition(s.id)), 'условия не бывают шагами маршрута');
 });
 
 test('branchSlice: срез ветки совпадает с шагом этой ветки на странице', () => {
@@ -227,4 +228,32 @@ test('nodeInfo: описание руками из `nodes` главнее выв
   assert.equal(nodeInfo('floor:F7').title.en, 'Floor VII: cleared');
   const bad = [{ ...ok[0], value: { ...ok[0].value, action: 'нет-такого' } }];
   assert.ok(validateOverlay(BASE, bad).some(e => /без инструкции/.test(e)));
+});
+
+import { goalTree, goalEdges, isCondition, roleOf } from '../src/plan/index.js';
+
+test('роли: уровни, деньги и доступ — условия; рёбра opens только между целями', () => {
+  assert.equal(roleOf('skill:combat:15'), 'condition');
+  assert.equal(roleOf('island:crimson'), 'condition');
+  assert.equal(roleOf('floor:F0'), 'goal');
+  assert.equal(roleOf('ms:first-armor'), 'goal');
+  for (const o of OPENS) assert.ok(!isCondition(o.from) && !isCondition(o.to), `${o.from}>${o.to}`);
+  const bad = [{ op: 'add', kind: 'opens', key: 'skill:combat:15>floor:F0', value: { from: 'skill:combat:15', to: 'floor:F0', why: 'x', by: 'в' }, by: 'в', at: '2026-12-12', why: 'тест' }];
+  assert.ok(validateOverlay(BASE, bad).some(e => /только между целями/.test(e)));
+});
+
+test('goalTree: сверху вниз, ветки расходятся, условия лежат на целях, а не нодами', () => {
+  const t = goalTree();
+  assert.ok(t.roots.includes('ms:first-armor') && t.roots.includes('ms:first-weapon'));
+  assert.ok(!t.roots.some(isCondition));
+  assert.ok(Object.keys(t.nodes).every(id => !isCondition(id)));
+  assert.ok(t.nodes['ms:first-armor'].children.includes('floor:F0'));
+  assert.ok(t.nodes['floor:F0'].conditions.some(c => c.id === 'skill:combat:15'));
+  // Crimson Isle раскрыт до своего условия
+  const k = t.nodes['kuudra:basic'].conditions.find(c => c.id === 'island:crimson');
+  assert.ok(k.via.some(c => c.id === 'skill:combat:22'));
+  // ветка расходится: M1 открывает M2, а F7 ведёт к M1
+  assert.ok(t.nodes['floor:F7'].children.includes('floor:M1'));
+  for (const e of t.edges) assert.ok(t.nodes[e.from] && t.nodes[e.to], `${e.from}>${e.to}`);
+  assert.ok(goalEdges().some(e => e.kind === 'requires'));
 });
