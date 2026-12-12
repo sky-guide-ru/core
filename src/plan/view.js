@@ -62,7 +62,23 @@ export function planView(ctx, opts = {}) {
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
     const own = s.why?.[0]?.why;
     const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k));
-    const why = own && !/следующий (тир|рубеж)|следующая ступень|^питомец /.test(own) ? own : useful.length ? `Откроет: ${useful.slice(0, 3).map(nameOf).join(', ')}` : own || null;
+    const generic = /следующий (тир|рубеж)|следующая ступень|^питомец /.test(own || '');
+    // ближайшее открытие дальше по той же линии уровней: «на Fishing 45 откроется Lord Jawbus»
+    const ahead = () => {
+      const start = s.forGoal || s.id; const seen = new Set([start]); let layer = [start];
+      for (let d = 0; d < 6 && layer.length; d++) {
+        const nxt = [];
+        for (const id of layer) for (const k of kids(id)) {
+          if (seen.has(k)) continue; seen.add(k);
+          if (!sameFamily(id, k)) return `Откроет на ${nameOf(id)}: ${[...new Set(kids(id).filter(x => !sameFamily(id, x)).slice(0, 3).map(nameOf))].join(', ')}`;
+          nxt.push(k);
+        }
+        layer = nxt;
+      }
+      return null;
+    };
+    const lvl = /^skill:/.test(s.forGoal || s.id) ? 'Каждый уровень даёт статы и SkyBlock XP' : null;
+    const why = own && !generic ? own : useful.length ? `Откроет: ${useful.slice(0, 3).map(nameOf).join(', ')}` : (generic && (ahead() || lvl)) || own || null;
     return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };

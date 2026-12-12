@@ -23,9 +23,9 @@ export const HOWTO = {
   ],
   'dragon-superior': [
     step('Набери 8 Summoning Eye', 'Ender Dragon вызывают восемью глазами. Глаз падает с Special Zealot (Zealot и Zealot Bruiser иногда зовут его), ещё его можно получить у Draconic Altar за жертву драконьей брони.', ['SUMMONING_EYE']),
-    step('Прокачай шанс Superior рекомбобуляторами', 'Каждый Recombobulator 3000 на глазе поднимает шанс Superior Dragon: 12,5% с одним глазом, 100% с восемью.', ['RECOMBOBULATOR_3000']),
+    step('Прокачай шанс Superior рекомбобуляторами', 'Каждый Recombobulated Summoning Eye добавляет 12,5% шанса Superior Dragon: с одним глазом 12,5%, с восемью 100% (вики Ender Dragon).', ['RECOMBOBULATOR_3000']),
     step('Положи глаза в Ender Altar', 'ПКМ по пустой рамке в центре Dragon\'s Nest (/warp drag). Когда положен восьмой, дракон появляется и бой начинается.'),
-    step('Бей дракона: у Superior 1650 урона', 'Superior сильнее остальных 6 видов, поэтому нужна живучесть. Сначала разбей Ender Crystal на шипах, потом стреляй.', ['DRAGON_SHORTBOW']),
+    step('Бей дракона: у Superior 1 650 урона (вики Ender Dragon)', 'Superior сильнее остальных 6 видов, поэтому нужна живучесть. Сначала разбей Ender Crystal на шипах, потом стреляй.', ['DRAGON_SHORTBOW']),
     step('Набирай Dragon Weight', 'Чем больше урона нанесено и чем лучше место, тем выше вклад: от него зависит дроп (броня Superior Dragon, Essence Dragon, Draconic Talisman).'),
   ],
   dragons: [
