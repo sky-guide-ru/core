@@ -465,3 +465,19 @@ test('редактор: goalTree, describeAll, nodeInfo и validateOverlay чи�
   assert.deepEqual(vo(ov).errors, []);
   assert.ok(vo([{ ...ov[0], kind: 'requires' }]).errors.some(e => /только opens и nodes/.test(e)));
 });
+
+test('planView: режим профиля и стиль; следующие этапы с блокером, которого нет среди шагов «сейчас»', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const base = newbieMember();
+  const a = planView(ctxOf(base));
+  assert.equal(a.mode.id, 'normal'); assert.equal(a.style, 'auto');
+  assert.ok(a.now.length >= 4 && a.next.length >= 3);
+  const nowIds = new Set(a.now.map(s => s.id));
+  for (const g of a.next) assert.ok(!nowIds.has(g.blocker.id) && g.unlocks.length, `блокер ${g.blocker.id} уже шаг «сейчас» или ничего не открывает`);
+  const iron = planView(ctxOf({ ...base, gameMode: 'ironman' }), { style: 'buy' });
+  assert.equal(iron.style, 'farm', 'без рынка стиль «покупать» невозможен');
+  assert.ok(!iron.now.some(s => s.how === 'buy' || s.how === 'farm-or-buy'));
+  const stranded = planView(ctxOf({ ...base, gameMode: 'island' }));
+  assert.equal(stranded.mode.id, 'island');
+  assert.ok(![...stranded.now, ...stranded.next.flatMap(g => g.unlocks)].some(s => s.id === 'feature:dark_auction'));
+});

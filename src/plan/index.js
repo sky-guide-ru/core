@@ -4,6 +4,7 @@ export { REQUIRES, OPENS, MILESTONES, requirementOf, unverified, BASE, mergeGrap
 export { validateGraph, validateOverlay } from './validate.js';
 export { stateOf, needDone } from './state.js';
 export { statusOf, opensOf } from './route.js';
+export { planView, STYLES } from './view.js';
 export { playerStage, combatStage } from './stage.js';
 export * from './planner.js';
 export { nodeInfo, describeNode, describeAll } from './describe.js';
