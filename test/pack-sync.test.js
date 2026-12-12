@@ -67,3 +67,22 @@ test('описания новых предметов (патч 0.28) перев�
   assert.match(ru(['§7Grants +45♣ Pet Growth from Farming.']), /Pet Growth/);
   assert.doesNotMatch(ru(['§7Use at Kat to upgrade Griffin Pets from EPIC to LEGENDARY.']), /Use at Kat/);
 });
+
+test('скачанный официальный пак главнее одноимённого файла в packs/', async () => {
+  const { loadPacks, packs } = await import('../src/packs.js');
+  const { config } = await import('../src/config.js');
+  const { autoPacksDir } = await import('../src/pack-sync.js');
+  const mk = marker => { const z = new AdmZip(); z.addFile('pack.mcmeta', Buffer.from('{"pack":{}}')); z.addFile(`assets/hypixel_skyblock/items/${marker}.json`, Buffer.from('{}')); return z.toBuffer(); };
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'packsprio-'));
+  const oldData = config.dataDir, oldPacks = config.packsDir;
+  config.dataDir = path.join(base, 'data'); config.packsDir = path.join(base, 'packs');
+  try {
+    fs.mkdirSync(config.packsDir, { recursive: true }); fs.mkdirSync(autoPacksDir(), { recursive: true });
+    fs.writeFileSync(path.join(config.packsDir, OFFICIAL_PACK_FILE), mk('old'));
+    fs.writeFileSync(path.join(autoPacksDir(), OFFICIAL_PACK_FILE), mk('fresh'));
+    loadPacks(config.packsDir);
+    const p = packs.list.find(x => x.hasHypixel);
+    assert.ok(p.list('assets/hypixel_skyblock/items/fresh.json').length === 1 && !p.list('assets/hypixel_skyblock/items/old.json').length);
+    assert.equal(packs.list.filter(x => x.hasHypixel).length, 1);
+  } finally { config.dataDir = oldData; config.packsDir = oldPacks; loadPacks(oldPacks); }
+});
