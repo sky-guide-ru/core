@@ -492,7 +492,7 @@ export function buildObtainGuide(id, ctx) {
       methods.push({
         kind: 'market', market: 'ah', title: 'Купить на аукционе', total: mk.price, quote: quoteOfBuy(mk), ...(mk.noLots ? { noLots: true } : {}),
         steps: [
-          { text: 'Открой аукцион: команда /ah (нужен Booster Cookie) или Auction Master в Hub.' },
+          { text: 'Открой аукцион: Auction Master в Hub или команда /ah (она требует Booster Cookie).' },
           mk.noLots
             ? { text: tx`Сейчас BIN-лотов с «${name}» нет, но вещь продаётся: за неделю ${fmtNum(mk.sold7 || 0)} шт., в среднем по ${fmtCoins(mk.price)}. Загляни позже — новые лоты появляются регулярно.` }
             : { text: tx`Найди «${name}» и выбери лот с пометкой BIN (Buy It Now) — самый дешёвый сейчас ${fmtCoins(mk.price)}${mk.count ? tx`, всего лотов: ${mk.count}` : ''}.` },

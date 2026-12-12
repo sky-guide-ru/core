@@ -50,7 +50,7 @@ export function expandGraph(g) {
   for (const [b, set] of Object.entries(used.slayer)) {
     const lv = [...set].sort((a, b2) => a - b2);
     for (const n of lv) g.milestones[`slayer:${b}:${n}`] ||= { title: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, titleEn: `${b} Slayer ${n}`, branch: 'slayers', stage: n < 3 ? 'early' : n < 6 ? 'mid' : n < 8 ? 'late' : 'endgame', check: { slayerLevel: [b, n] }, derived: true };
-    chain(lv, n => `slayer:${b}:${n}`, `slayer_boss:${b}:1`, `уровень Slayer растёт с убийств боссов ${b}`, n => `Slayer ${b} ${n}: следующий рубеж уровня`);
+    chain(lv, n => `slayer:${b}:${n}`, `slayer_boss:${b}:1`, `уровень Slayer растёт с убийств боссов ${b}`, n => `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}: следующий рубеж уровня`);
   }
   const cl = [...used.cata].sort((a, b) => a - b);
   for (const n of cl) g.milestones[`catacombs:${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame', check: { cata: n }, derived: true };
