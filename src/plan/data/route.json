@@ -142,6 +142,9 @@
   },
   "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
    "howto": "dragon-superior",
+   "buy": {
+    "SUMMONING_EYE": 8
+   },
    "title": "Superior Dragon",
    "titleEn": "Superior Dragon",
    "branch": "dragons",

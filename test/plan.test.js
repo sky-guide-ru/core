@@ -512,7 +512,7 @@ test('cookie и God Potion — советы «по карману», а не ц�
   const rich = { ...ctxOf({ ...m, purse: 100e6 }), liquid: 100e6 };
   const legacy = [{ id: 'cookie', cost: 13e6 }];
   const t = adviceTips(rich, { cookie: false, bits: 2000 }, legacy, 'mining');
-  assert.deepEqual(t.map(x => x.id), ['cookie']);
+  assert.deepEqual(t.map(x => x.id), ['cookie', 'god_potion'], 'Bits тратятся и без активного cookie');
   assert.deepEqual(adviceTips({ liquid: 20e6 }, { cookie: false }, legacy, 'mining'), [], 'без запаса денег совета нет');
   assert.deepEqual(adviceTips(rich, { cookie: false }, legacy, 'dungeons'), [], 'в Dungeons не советуем');
   assert.deepEqual(adviceTips({ liquid: 0 }, { cookie: true, bits: 2000, effects: {} }, [], 'mining').map(x => x.id), ['god_potion']);

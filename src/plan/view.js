@@ -73,6 +73,29 @@ export function planView(ctx, opts = {}) {
   const near = k => { const i = STAGE_ORDER.indexOf(nodeInfo(k).stage); return i < 0 || i <= pIdx + 1; };
   const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && near(e.to)).map(e => e.to);
   const sameFamily = (a, b) => a.split(':')[0] === b.split(':')[0] && /^(catacombs|skill|slayer|hotm|hotf|garden|slayer_boss|floor)/.test(a);
+
+  // цена: предметы цели по живым ценам (вещь цели или набор из milestone.buy, например 8 Summoning Eye)
+  const costOf = (s, isItem) => {
+    if (!mode.market || typeof ctx.price !== 'function') return null;
+    const buy = MILESTONES[s.forGoal || s.id]?.buy;
+    if (buy) { const parts = Object.entries(buy).map(([id, n]) => ctx.price(id) * n); return parts.every(x => x > 0) ? Math.round(parts.reduce((a, b) => a + b, 0)) : null; }
+    return isItem && ctx.price(s.id.slice(5)) > 0 ? Math.round(ctx.price(s.id.slice(5))) : null;
+  };
+  // грубая оценка времени по типу цели: минуты (настройка, покупка), часы (боссы, уровни рядом), дни (дальние уровни)
+  const timeOf = (s, isItem) => {
+    const id = s.forGoal || s.id, gap = s.need != null && s.have != null ? s.need - s.have : null;
+    if (/^(skill|catacombs|slayer|hotm|hotf|garden):/.test(id)) return gap == null ? 'часы' : gap <= 1 ? 'часы' : gap <= 5 ? 'дни' : 'дни';
+    if (/^(mob|slayer_boss|floor|kuudra|dojo):/.test(id)) return 'часы';
+    if (isItem) return s.how === 'buy' ? 'минуты' : 'часы';
+    return 'минуты';
+  };
+  // «что осталось» у цели-предмета из сета брони: N/4 частей
+  const leftOf = s => {
+    const m = /^item:(\w+)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/.exec(s.forGoal || s.id);
+    if (!m || !ctx.owned) return null;
+    const have = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${m[1]}_${x}`)).length;
+    return `${have}/4 части`;
+  };
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
     const acquire = acquireOf(s.id);
@@ -107,7 +130,7 @@ export function planView(ctx, opts = {}) {
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = noteTxt ? noteTxt.split(/(?<=\.)\s/)[0].replace(/^[^:]+:\s*/, m => (m.length < 28 ? '' : m)).slice(0, 150) : null;
     const why2 = why || gives;
-    return { ...s, why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : isItem && mode.market && typeof ctx.price === 'function' && ctx.price(s.id.slice(5)) > 0 ? Math.round(ctx.price(s.id.slice(5))) : null,
+    return { ...s, why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: leg?.effort || timeOf(s, isItem), left: leftOf(s),
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
@@ -126,7 +149,7 @@ export function planView(ctx, opts = {}) {
   const ready = p.now.filter(allowed).filter(s => !/^money:/.test(s.id) && !/^money:/.test(s.forGoal || '')).filter(s => { const w = weakness(s.forGoal || s.id); if (w) { weak.set(s.forGoal || s.id, w); return false; } return true; });
   const now = ready.slice(0, opts.max ?? 5).map(decorate);
   // остальные направления: ближайший шаг каждой ветки, что не влез в верх (кратко)
-  const more = ready.slice(opts.max ?? 5, (opts.max ?? 5) + (opts.moreMax ?? 16)).map(decorate).map(({ id, title, branch, icon, have, need, why, stageRu, type }) => ({ id, title, branch, icon, have, need, why, stageRu, type }));
+  const more = ready.slice(opts.max ?? 5, (opts.max ?? 5) + (opts.moreMax ?? 16)).map(decorate).map(({ id, title, branch, icon, have, need, why, stageRu, type, left }) => ({ id, title, branch, icon, have, need, why, stageRu, type, left }));
   // следующие этапы: цели, которым что-то мешает, сгруппированы по ближайшему блокеру («сделай X — откроется A, B»)
   // что мешает самому блокеру (его невыполненные требования): «Master Mode M1: сначала Floor VII: победа»
   const unmetNeeds = id => (REQUIRES.find(r => r.to === id)?.needs || []).map(n => ({ n, st: statusOf(ctx, n) })).filter(x => !x.st?.done).slice(0, 3).map(({ n, st }) => ({ id: n, title: nodeInfo(n).title, have: st?.have ?? null, need: st?.need ?? null }));
@@ -166,7 +189,7 @@ export function branchView(ctx, branch, opts = {}) {
 
 /**
  * Советы «по карману»: Booster Cookie и God Potion. Это не цели маршрута: показываются тихой подсказкой, и только когда хватает с запасом.
- * Cookie — цена с запасом ×2 от монет игрока. God Potion — 1 500 Bits (вики God Potion), нужен активный cookie (Bits копятся с него).
+ * Cookie — цена с запасом ×2 от монет игрока. God Potion — 1 500 Bits (вики God Potion); Bits тратятся и без активного cookie.
  * Эффекты зелий в Catacombs на паузе (вики Potions), поэтому у шагов Dungeons совет не показываем.
  */
 export function adviceTips(ctx, m, legacy, heroBranch) {
@@ -176,7 +199,7 @@ export function adviceTips(ctx, m, legacy, heroBranch) {
   const liquid = Number(ctx.liquid) || 0;
   if (m?.cookie === false && cookie?.cost > 0 && liquid >= cookie.cost * 2) tips.push({ id: 'cookie', title: 'Booster Cookie', icon: 'BOOSTER_COOKIE', text: '+25 Wisdom ко всем скиллам, +10 Magic Find и Bits для God Potion', cost: cookie.cost });
   const bits = Number(m?.bits);
-  if (m?.cookie && Number.isFinite(bits) && bits >= 1500 && !godActive(m?.effects)) {
+  if (Number.isFinite(bits) && bits >= 1500 && !godActive(m?.effects)) {
     const h = Math.round(godHours(Number(m?.skills?.alchemy?.level) || 0));
     tips.push({ id: 'god_potion', title: 'God Potion', icon: 'GOD_POTION_2', text: `почти все баффы зелий на ${h} ч за 1 500 Bits у Elizabeth (в Catacombs на паузе)`, bits: 1500 });
   }
