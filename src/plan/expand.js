@@ -55,6 +55,8 @@ export function expandGraph(g) {
   const cl = [...used.cata].sort((a, b) => a - b);
   for (const n of cl) g.milestones[`catacombs:${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame', check: { cata: n }, derived: true };
   chain(cl, n => `catacombs:${n}`, 'floor:F0', 'опыт Catacombs идёт с первого захода в Entrance', n => `Catacombs ${n}: следующий рубеж уровня`);
+  // уровни Catacombs берутся по порядку: следующий рубеж недоступен, пока не взят предыдущий (а первый — после Entrance)
+  cl.forEach((n, i) => { if (i === 0) return; const id = `catacombs:${n}`, prev = `catacombs:${cl[i - 1]}`, ex = g.requires.get(id); g.requires.set(id, { ...(ex || { src: 'порядок прокачки уровней Catacombs (вики The Catacombs)', checked: '2026-12-12' }), to: id, needs: [...new Set([...(ex?.needs || []), prev])] }); });
 
   // 2. откуда берутся вещи цели
   const sources = [...(g.extraSources || [])];

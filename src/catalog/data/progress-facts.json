@@ -171,6 +171,15 @@
    "note": "страница вики могла не обновиться после 0.28 (Mining Remastered); квест Rhys по профилю не проверяется"
   },
   {
+   "to": "catacombs:1",
+   "needs": [
+    "floor:F0"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: опыт Catacombs идёт с забегов; вход в данж — Entrance (Combat 15)",
+   "checked": "2026-12-12",
+   "note": "владелец 13.12.2026: советы Dungeons новичку до Combat 15 не давать (не понимают механик, умирают)"
+  },
+  {
    "to": "island:crystal_hollows",
    "needs": [
     "skill:mining:12",
