@@ -77,11 +77,11 @@ test('каждый факт графа имеет источник, каждое
   assert.equal(new Set(REQUIRES.map(r => r.to)).size, REQUIRES.length, 'узел описан дважды');
 });
 
-test('несверенные факты видны в отчёте: M1–M7 и каркас веток, у каждого есть пометка', () => {
+test('несверенные факты видны в отчёте: M4–M7 (вики не называет уровень), у каждого есть пометка', () => {
   const list = unverified();
   const ids = list.map(u => u.to);
-  for (const f of ['floor:M1', 'floor:M7', 'ms:trophy-charm', 'ms:garden-plots']) assert.ok(ids.includes(f), f);
-  assert.ok(!ids.includes('floor:F7') && !ids.includes('island:crimson') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
+  for (const f of ['floor:M4', 'floor:M7']) assert.ok(ids.includes(f), f);
+  assert.ok(!ids.includes('floor:M1') && !ids.includes('floor:M3') && !ids.includes('floor:F7') && !ids.includes('island:crimson') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
   for (const u of list) assert.ok(u.note, u.to);
 });
 
@@ -208,7 +208,7 @@ test('описание нод: название ru/en, тип, ветка, эт�
   assert.equal(f.branch, 'dungeons');
   assert.ok(f.wiki.startsWith('https://hypixelskyblock.minecraft.wiki/'));
   assert.equal(f.verified, true);
-  assert.equal(describeNode('floor:M3').verified, false); // без даты сверки
+  assert.equal(describeNode('floor:M5').verified, false); assert.equal(describeNode('floor:M2').verified, true); // без даты сверки
   assert.equal(describeNode('skill:combat:15').verified, null); // лист: фактов нет
   assert.equal(describeNode('slayer_boss:wolf:2').howto, 'slayer-wolf');
   assert.equal(describeNode('ms:first-armor').derived, false);

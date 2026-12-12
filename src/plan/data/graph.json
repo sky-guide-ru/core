@@ -104,14 +104,13 @@
    "item": "TROPHY_LINE"
   },
   "ms:trophy-charm": {
-   "title": "Enchantment Charm V (Trophy)",
-   "titleEn": "Enchantment Charm V (Trophy)",
+   "title": "Charm (зачарование удочки)",
+   "titleEn": "Charm (rod enchantment)",
    "branch": "fishing",
    "stage": "mid",
    "check": {
     "conds": true
-   },
-   "note": "Enchantment Charm V не найден ни на вики, ни в данных игры; порог Enchanting 25 взят из гайда"
+   }
   },
   "ms:fishing-thunder": {
    "title": "Thunder (лава Crimson Isle)",
@@ -271,8 +270,7 @@
    "check": {
     "gardenPlots": 24
    },
-   "verified": false,
-   "note": "сколько участков и чем открываются — сверить с вики"
+   "note": "24 участка (5×5 с Barn в центре), открываются за Compost или Compost Bundle у Desk"
   },
   "ms:hunting-galatea": {
    "title": "Остров Galatea (Hunting)",
@@ -530,8 +528,7 @@
    "check": {
     "hotf": 1
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
   "ms:hotf-2": {
    "title": "Heart of the Forest 2",
@@ -541,8 +538,7 @@
    "check": {
     "hotf": 2
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
   "ms:hotf-3": {
    "title": "Heart of the Forest 3",
@@ -552,8 +548,7 @@
    "check": {
     "hotf": 3
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
   "ms:hotf-4": {
    "title": "Heart of the Forest 4",
@@ -563,8 +558,7 @@
    "check": {
     "hotf": 4
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
   "ms:hotf-5": {
    "title": "Heart of the Forest 5",
@@ -574,8 +568,7 @@
    "check": {
     "hotf": 5
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
   "ms:hotf-6": {
    "title": "Heart of the Forest 6",
@@ -585,8 +578,7 @@
    "check": {
     "hotf": 6
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
   "ms:hotf-7": {
    "title": "Heart of the Forest 7",
@@ -596,8 +588,7 @@
    "check": {
     "hotf": 7
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
   "ms:hotf-8": {
    "title": "Heart of the Forest 8",
@@ -607,8 +598,7 @@
    "check": {
     "hotf": 8
    },
-   "verified": false,
-   "note": "максимум 8 взят из данных справочника, на вики не сверен"
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   }
  },
  "requires": [
@@ -684,36 +674,6 @@
    "checked": "2026-12-11"
   },
   {
-   "to": "floor:M1",
-   "needs": [
-    "floor:F7",
-    "catacombs:24"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: победа над Necron открывает Master Mode; уровень — core MASTER_REQ",
-   "checked": null,
-   "note": "вики 12.12.2026 (Catacombs, Floor I–VII): Master Mode открывает победа над Necron, требований по уровню Catacombs не названо; уровни из кода MASTER_REQ"
-  },
-  {
-   "to": "floor:M2",
-   "needs": [
-    "floor:M1",
-    "catacombs:26"
-   ],
-   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
-   "checked": null,
-   "note": "вики 12.12.2026 (Catacombs, Floor I–VII): Master Mode открывает победа над Necron, требований по уровню Catacombs не названо; уровни из кода MASTER_REQ"
-  },
-  {
-   "to": "floor:M3",
-   "needs": [
-    "floor:M2",
-    "catacombs:28"
-   ],
-   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
-   "checked": null,
-   "note": "вики 12.12.2026 (Catacombs, Floor I–VII): Master Mode открывает победа над Necron, требований по уровню Catacombs не названо; уровни из кода MASTER_REQ"
-  },
-  {
    "to": "floor:M4",
    "needs": [
     "floor:M3",
@@ -721,7 +681,7 @@
    ],
    "src": "core advisor/lib/rules/combat.js MASTER_REQ",
    "checked": null,
-   "note": "вики 12.12.2026 (Catacombs, Floor I–VII): Master Mode открывает победа над Necron, требований по уровню Catacombs не названо; уровни из кода MASTER_REQ"
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },
   {
    "to": "floor:M5",
@@ -731,7 +691,7 @@
    ],
    "src": "core advisor/lib/rules/combat.js MASTER_REQ",
    "checked": null,
-   "note": "вики 12.12.2026 (Catacombs, Floor I–VII): Master Mode открывает победа над Necron, требований по уровню Catacombs не названо; уровни из кода MASTER_REQ"
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },
   {
    "to": "floor:M6",
@@ -741,7 +701,7 @@
    ],
    "src": "core advisor/lib/rules/combat.js MASTER_REQ",
    "checked": null,
-   "note": "вики 12.12.2026 (Catacombs, Floor I–VII): Master Mode открывает победа над Necron, требований по уровню Catacombs не названо; уровни из кода MASTER_REQ"
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },
   {
    "to": "floor:M7",
@@ -751,7 +711,7 @@
    ],
    "src": "core advisor/lib/rules/combat.js MASTER_REQ",
    "checked": null,
-   "note": "вики 12.12.2026 (Catacombs, Floor I–VII): Master Mode открывает победа над Necron, требований по уровню Catacombs не названо; уровни из кода MASTER_REQ"
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },
   {
    "to": "slayer_boss:spider:1",
@@ -888,14 +848,6 @@
    ],
    "src": "audit/mining-hotm-audit-1211.md: Mining 12 и HotM 4 (вики Crystal_Hollows)",
    "checked": "2026-12-11"
-  },
-  {
-   "to": "ms:trophy-charm",
-   "needs": [
-    "skill:enchanting:25"
-   ],
-   "src": "core src/guides/fishing.js / trophy.js (сверка с вики не повторялась): Enchantment Charm V — Enchanting 25",
-   "checked": null
   },
   {
    "to": "ms:crimson-isle",
@@ -1177,6 +1129,102 @@
     "slayer_boss:vampire:4"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "floor:M1",
+   "needs": [
+    "floor:F7",
+    "catacombs:24"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs - Floor I: Master Mode reqs2 = Catacombs 24; открывает победа над Necron",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "floor:M2",
+   "needs": [
+    "floor:M1",
+    "catacombs:26"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs - Floor II: Master Mode reqs2 = Catacombs 26",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "floor:M3",
+   "needs": [
+    "floor:M2",
+    "catacombs:28"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs - Floor III: Master Mode reqs2 = Catacombs 28",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:dungeon-melee-weapon:0",
+   "needs": [
+    "floor:F5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Livid Dagger / Shadow Fury — The Catacombs Floor V: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:dungeon-melee-weapon:1",
+   "needs": [
+    "floor:F6"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Giant's Sword — Floor VI: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:dungeon-melee-weapon:2",
+   "needs": [
+    "floor:M7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dark Claymore — Master Mode Floor VII: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:dungeon-armor:1",
+   "needs": [
+    "floor:F5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Shadow Assassin Armor — Floor V: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:dungeon-armor:2",
+   "needs": [
+    "floor:F7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Necron's Armor — Floor VII: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:dungeon-archer-weapon:1",
+   "needs": [
+    {
+     "any": [
+      "slayer:enderman:5",
+      "floor:F5"
+     ]
+    }
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Last Breath: Floor V (Livid V); Hypixel resources items: Juju Shortbow — Enderman Slayer 5",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:trophy-charm",
+   "needs": [
+    "skill:enchanting:25"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Charm: накладывается на удочку с Enchanting 25",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:garden-plots",
+   "needs": [
+    "ms:farming-garden"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Garden: 24 участка, открываются за Compost у Desk",
    "checked": "2026-12-12"
   }
  ],
