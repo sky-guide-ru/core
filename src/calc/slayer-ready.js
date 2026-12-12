@@ -1,6 +1,6 @@
 // Готовность к тирам слееров по статам игрока: в чём идти, за сколько убьёшь босса, сколько продержишься,
 // какой тир выгоднее всего фармить. Основа — buildKit/bestKit (kit.js) и таблица боссов (slayer-bosses.js).
-import { SLAYER_BOSSES, BLAZE_DAGGERS, TIER_REQ } from './slayer-bosses.js';
+import { SLAYER_BOSSES, BLAZE_DAGGERS, TIER_REQ, slayerDamageRule } from './slayer-bosses.js';
 import { bestKit } from './kit.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -52,11 +52,12 @@ export function slayerPlan(member, key, kit, bossXp) {
   const top = maxKilledTier(sl);
   const pre = PREREQ[key];
   const prereq = !pre || maxKilledTier(member?.slayers?.[pre[0]]) >= pre[1] ? null : { slayer: pre[0], tier: pre[1] };
+  const rule = slayerDamageRule(key);
   const raw = boss.tiers.map((t, i) => {
     const T = i + 1;
     const needLevel = Math.max(TIER_REQ[key]?.[T] || 0, t.dagger ? 2 : 0);
     const open = !prereq && T <= top + 1 && level >= needLevel;
-    const target = { ...t, types: boss.types };
+    const target = { ...t, types: boss.types, arrows: rule?.arrows || 'none', ...(rule?.ferocityMult != null ? { ferocityMult: rule.ferocityMult } : {}) };
     const r = bestKit(kit, target, { daggerIds: DAGGER_IDS });
     const kills = sl.kills?.[T] || 0, attempts = sl.attempts?.[T] || 0;
     // Нет кинжала — считаем, как пойдёт бой, когда нужная пара появится: какая броня и питомец к ней
@@ -112,7 +113,7 @@ export function slayerPlan(member, key, kit, bossXp) {
   const usable = tiers.filter(t => t.open && ['proven', 'easy', 'ok'].includes(t.verdict));
   const farm = usable[usable.length - 1] || null;
   const next = tiers.find(t => t.tier === (farm?.tier || 0) + 1) || null;
-  return { key, name: boss.name, level, top, prereq, tiers, farm, next };
+  return { key, name: boss.name, level, top, prereq, rule, tiers, farm, next };
 }
 
 /**

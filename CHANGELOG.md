@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.59
+- catalog: `data/slayer-facts.json`, раздел `damage` — какой урон принимает босс слеера (стрелы: none / ender / all, Ferocity вне Hitshield, с какого тира только кинжалы), со ссылкой на страницу вики и датой сверки.
+- calc: `kit.js` берёт в набор луки (`kind: 'bow'`, свойства из лора: shortbow, Shot Cooldown, делитель Crit Chance, «Can damage endermen») и выбирает оружие под босса по этим фактам: Revenant и Sven — только ближний бой, Voidgloom — стрелы только из луков против Endermen, Tarantula и Inferno T1 — любое. Расчёты без поля `arrows` у цели луки не берут. У Terminator в урон идёт одна стрела за выстрел (нижняя оценка).
+- calc: Ferocity вне Hitshield у Voidgloom ×0,25 (`ferocityMult`).
+- plan: `planView` отдаёт `slayers` — готовность по тирам каждого слеера: оценка, оружие и его вид, броня, питомец, время боя, чего не хватает, правило урона босса с источником.
+- Новость `2026-12-13-slayerbows` с переводом.
+
 ## 0.5.57
 - plan: у шага-вещи поле `obtain` — «как выполнить» по шагам: `{ kind, title, steps[], place { name, island, coords, warp }, total }`. Берётся из разбора «как получить» (`analysis/obtain.js` buildObtainGuide, его передаёт api через `planView(ctx, { obtain })`: NPC, остров, ближайший варп, координаты, цена) либо из шага квеста справочника.
 - catalog: квесты с наградой за шаг — `data/quest-facts.json` и `catalog/quests.js` questStep(itemId). Первый квест — Romero and Juliette (10 шагов: где Romero, координаты, что просит, что отнести Juliette; вики). Шаг 4 требует Crimson Isle (progress-facts).

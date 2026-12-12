@@ -276,7 +276,16 @@ export function planView(ctx, opts = {}) {
   const KIND_ORDER = ['power', 'cost', 'odds', 'source', 'event', 'stage'];
   skipped.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
   const skippedOut = skipped.filter(x => (opts.allSkipped || (inFocus(x.branch) && x.kind !== 'stage' && x.kind !== 'req')) && !seenSkip.has(x.id) && seenSkip.add(x.id)).slice(0, opts.allSkipped ? 999 : 5);
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next };
+  // готовность к боссам Slayer по тирам: чем считал (оружие и его вид, броня, питомец), время боя, чего не хватает и какой урон босс принимает
+  const clean = x => (x ? String(x).replace(/§./g, '').replace(/[✪➊➋➌➍➎⚚]/g, '').trim() : null);
+  const slayers = [];
+  if (kit || opts.slayerPlanFn) for (const key of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) {
+    try { plans[key] ||= (opts.slayerPlanFn || slayerPlan)(m, key, kit, ctx.data?.slayerBossXpType?.[key] || ctx.data?.slayerBossXp || []); } catch { plans[key] = null; }
+    const sp = plans[key]; if (!sp) continue;
+    slayers.push({ key, name: sp.name, level: sp.level, rule: sp.rule ? { arrows: sp.rule.arrows, ferocityMult: sp.rule.ferocityMult ?? null, note: sp.rule.note, src: sp.rule.wiki } : null,
+      tiers: sp.tiers.map(t => ({ tier: t.tier, open: t.open, verdict: t.verdict, kills: t.kills, attempts: t.attempts, weapon: clean(t.best?.weapon?.name), weaponKind: t.best?.weapon?.kind || (t.best ? 'melee' : null), armor: t.best?.armor?.set || null, pet: t.best?.pet?.pet ? clean(t.best.pet.label) : null, ttk: Number.isFinite(t.ttk) ? Math.round(t.ttk) : null, survive: Number.isFinite(t.best?.f?.survive) ? Math.round(t.best.f.survive) : null, lack: t.lack || null })) });
+  }
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers };
 }
 
 /**
