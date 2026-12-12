@@ -19,6 +19,7 @@ import { essenceSources } from './sources/essence.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
+const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
@@ -280,6 +281,11 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     E(`fairy_souls:${island}`, `island:${island}`, 'located_in');
   }
   for (const g of groups) edges.push(...g.edges);
+  // зоны Rift: какие таймчармы нужны для входа (data/rift-facts.json, вики)
+  for (const [zone, f] of Object.entries(RIFT_FACTS.zones)) {
+    nodes.set(`rift_zone:${zone}`, { id: `rift_zone:${zone}`, kind: 'rift_zone', title: zone, minRiftMinutes: f.minRiftMinutes || 0 });
+    for (const c of f.charms) if (cards.has(`RIFT_TROPHY_${c.toUpperCase()}`)) E(`item:RIFT_TROPHY_${c.toUpperCase()}`, `rift_zone:${zone}`, 'requires', { hard: true });
+  }
   // рецепты миньонов, которые открывает не коллекция (вики): Revenant — Zombie Slayer 5 и т. п.
   for (const [item, node] of Object.entries(MINION_UNLOCK)) if (cards.has(item) && nodes.has(node) && !edges.some(e => e.to === `item:${item}` && e.type === 'unlocks')) E(node, `item:${item}`, 'unlocks', { text: 'вики' });
   // рецепты вики: тир коллекции, который их открывает

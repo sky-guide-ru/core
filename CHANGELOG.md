@@ -8,6 +8,10 @@
 - Тоже читают справочник: `parse/gear.js`, `live-advisor/lib/inventory.js`, `calc/kit-detail.js` (id частей Kuudra и Wither), `kuudra-view.js` (`TIER_FACTS`), ключи эмиссара и репутация тиров в `market/methods/combat.js`. Список старых дублей в `AGENTS.md` и `docs/code-map.md` обновлён.
 - Для игрока ничего не меняется: гайды, «Что делать» и «Заработок» на семи профилях (все классы, Terror/Aurora/Crimson/Hollow, смешанный Wither) собираются тем же текстом. Исправлено только одно: перевод бонуса Magma Lord Gauntlet на английский (в словаре был устаревший «+2 Strength» вместо «+10 Strength»), `i18n/sources.js` теперь проверяет и новые файлы данных.
 
+## 0.5.36
+
+- Rift: условия входа в зоны сверены с вики и вынесены в справочник (`catalog/data/rift-facts.json`, узлы `rift_zone:*`, рёбра requires от таймчармов). Dreadfarm требует только Supreme Timecharm, Mountaintop — Vampiric Timecharm и 9:00 Rift Time; минимум Rift Time на входе: West Village 3:00, Village Plaza 8:00, Living Cave 5:00, Colosseum 15:00, Barrier Street 10:00. Гайд берёт текст условий из справочника.
+
 ## 0.5.35
 
 - Сверка с вики (11.12): чары в `calc/damage.js` (Sharpness VII +50%, Smite/Bane/Ender Slayer, Cubism, Impaling; лучник считается по Power), HP и урон Spider/Enderman в `slayer-bosses.js`, шансы Ender Dragon Pet и Magic Find Bestiary «Dragon» (3 × Tier), фьюжны и время Huntrap в Hunting, токены HotF (17) и сборки, Reforge Anvil убран из текстов (Anvil или The Hex), цена Blacksmith, Forge с HotM 2, Epic Griffin Upgrade Stone 16 Enchanted Gold Block, Magma Boss ключи Kuudra 12%/8%, Enrager убран из лута, зоны Sea Creatures в Hub, Scatha и Bal Pet после 0.28.

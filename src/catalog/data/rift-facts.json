@@ -1,0 +1,13 @@
+{
+  "$comment": "Условия входа в зоны Rift (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026: страницы зон и Timecharm). charms — типы таймчармов, которые должны стоять в Rift Gallery (RIFT_TROPHY_<ТИП>); minRiftMinutes — минимум Rift Time на входе; extra — прочее условие. Граф: узлы rift_zone:<id>, рёбра requires от item:RIFT_TROPHY_*.",
+  "zones": {
+    "black_lagoon": { "charms": [] },
+    "west_village": { "charms": ["wyldly_supreme"], "minRiftMinutes": 3 },
+    "dreadfarm": { "charms": ["wyldly_supreme"] },
+    "village_plaza": { "charms": ["chicken_n_egg", "mirrored"], "minRiftMinutes": 8 },
+    "living_cave": { "charms": ["citizen"], "minRiftMinutes": 5 },
+    "colosseum": { "charms": ["lazy_living"], "minRiftMinutes": 15 },
+    "stillgore_chateau": { "charms": ["slime"], "minRiftMinutes": 10, "via": "Barrier Street", "extra": "паркур Photon Pathway (или 150 000 Motes у Phaser) и разговор с Deer" },
+    "mountaintop": { "charms": ["vampiric"], "minRiftMinutes": 9 }
+  }
+}
