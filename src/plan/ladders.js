@@ -1,4 +1,4 @@
-// Цели-тиры лестниц снаряжения (`advisor/data/ladders.json`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
+// Цели-тиры лестниц снаряжения (`catalog/gear.js (GEAR_LADDERS)`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
 import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
@@ -43,7 +43,7 @@ export function ladderGoals() {
       const dataSet = new Set(data.flat());
       const mine = needsOf(t.req);
       const flat = mine.flatMap(n => (typeof n === 'string' ? [n] : n.any));
-      const src = `core advisor/data/ladders.json, лестница ${l.id}, тир ${i + 1}`;
+      const src = `core catalog/gear.js (GEAR_LADDERS), лестница ${l.id}, тир ${i + 1}`;
       if (!mine.length && dataSet.size) {
         requires.push({ to: id, needs: [...dataSet], src: `Hypixel resources items (${items[0]}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
       } else if (mine.length && flat.every(c => dataSet.has(c))) {

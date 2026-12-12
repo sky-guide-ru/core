@@ -6,7 +6,7 @@
 //   ms:<id> — именованные узлы из `MILESTONES`
 import { visitedAreas } from '../rift/index.js';
 import { MILESTONES, requirementOf } from './graph.js';
-import LADDERS from '../advisor/data/ladders.json' with { type: 'json' };
+import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { hotfLevel } from '../parse/leveling.js';
 import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
