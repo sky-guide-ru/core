@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import AdmZip from 'adm-zip';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { pickPackVersion, syncOfficialPack, OFFICIAL_PACK_FILE } from '../src/pack-sync.js';
 import { translateLore } from '../src/items-ru/index.js';
 
@@ -37,6 +37,27 @@ test('официальный пак скачивается один раз на 
   assert.ok(fs.existsSync(path.join(dir, OFFICIAL_PACK_FILE))); // прошлый пак остался
   const html = await syncOfficialPack({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'packsync-')), fetchImpl: async url => new URL(url).host === 'api.hypixel.net' ? { ok: true, json: async () => list('d3') } : { ok: true, arrayBuffer: async () => Buffer.from('<html>'.repeat(500)) } });
   assert.match(html.error, /не zip/);
+});
+
+test('устаревший архив с тем же deployId перекачивается один раз, когда хэш списка не совпал с файлом', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'packsync2-'));
+  const fresh = zipBuf();
+  const sha = b => createHash('sha1').update(b).digest('hex');
+  let body = zipBuf(), zips = 0; // сначала на диск попадает «старый» архив
+  const fetchImpl = async url => {
+    if (new URL(url).host === 'api.hypixel.net') {
+      const l = list('d1'); l.packs[0].versions.forEach(v => { v.hash = sha(fresh); }); return { ok: true, status: 200, json: async () => l };
+    }
+    zips++;
+    return { ok: true, status: 200, arrayBuffer: async () => body };
+  };
+  await syncOfficialPack({ dir, fetchImpl, format: 97 });
+  assert.equal(zips, 1);
+  const n = zips;
+  body = fresh;
+  const b = await syncOfficialPack({ dir, fetchImpl, format: 97 }); // файл не совпал с хэшем — но «пробовали» уже этот хэш
+  assert.equal(zips, n, 'тот же хэш повторно не качаем, если он уже пробовался');
+  assert.equal(b.updated, false);
 });
 
 test('описания новых предметов (патч 0.28) переведены', () => {
