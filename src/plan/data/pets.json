@@ -1,0 +1,463 @@
+{
+ "source": "NEU + guides/pets.js",
+ "generated": "2026-12-12",
+ "pets": {
+  "AMMONITE": {
+   "activity": "fishing",
+   "stage": 1,
+   "tier": 4,
+   "hotm": 4,
+   "icon": "AMMONITE;4",
+   "name": "Ammonite"
+  },
+  "ANKYLOSAURUS": {
+   "activity": "dungeons",
+   "stage": 2,
+   "tier": 4,
+   "hotm": 7,
+   "icon": "ANKYLOSAURUS;4",
+   "name": "Ankylosaurus"
+  },
+  "ARMADILLO": {
+   "activity": "mining",
+   "stage": 1,
+   "tier": 4,
+   "icon": "ARMADILLO;0",
+   "name": "Armadillo"
+  },
+  "BAL": {
+   "activity": "mining",
+   "stage": 2,
+   "tier": 4,
+   "mob": "BAL_BOSS",
+   "icon": "BAL;0",
+   "name": "Bal"
+  },
+  "BEE": {
+   "activity": "farming",
+   "stage": 1,
+   "tier": 4,
+   "npc": "BEA",
+   "icon": "BEE;0",
+   "name": "Bee"
+  },
+  "BLAZE": {
+   "activity": "crimson",
+   "stage": 1,
+   "tier": 4,
+   "icon": "BLAZE;0",
+   "name": "Blaze"
+  },
+  "BLUE_WHALE": {
+   "activity": "combat",
+   "stage": 1,
+   "tier": 4,
+   "npc": "ORINGO",
+   "icon": "BLUE_WHALE;0",
+   "name": "Blue Whale"
+  },
+  "CROW": {
+   "activity": "dungeons",
+   "stage": 2,
+   "tier": 4,
+   "coll": {
+    "id": "MOONFLOWER",
+    "tier": 3,
+    "req": "Requires: Moonflower III"
+   },
+   "icon": "CROW;0",
+   "name": "Crow"
+  },
+  "DOLPHIN": {
+   "activity": "fishing",
+   "stage": 1,
+   "tier": 4,
+   "npc": "ANGLER_MARVIN",
+   "icon": "DOLPHIN;0",
+   "name": "Dolphin"
+  },
+  "DROPLET_WISP": {
+   "activity": "slayers",
+   "stage": 1,
+   "tier": 1,
+   "icon": "DROPLET_WISP;1",
+   "name": "Droplet Wisp"
+  },
+  "ELEPHANT": {
+   "activity": "farming",
+   "stage": 1,
+   "tier": 4,
+   "npc": "ORINGO",
+   "icon": "ELEPHANT;0",
+   "name": "Elephant"
+  },
+  "ENDER_DRAGON": {
+   "activity": "slayers",
+   "stage": 3,
+   "tier": 4,
+   "mob": "YOUNG_ENDER_DRAGON_BOSS",
+   "icon": "ENDER_DRAGON;3",
+   "name": "Ender Dragon"
+  },
+  "ENDERMAN": {
+   "activity": "slayers",
+   "stage": 1,
+   "tier": 4,
+   "mob": "ENDERMAN_MONSTER",
+   "icon": "ENDERMAN;0",
+   "name": "Enderman"
+  },
+  "FLYING_FISH": {
+   "activity": "fishing",
+   "stage": 2,
+   "tier": 4,
+   "mob": "THE_LOCH_EMPEROR_SC",
+   "icon": "FLYING_FISH;0",
+   "name": "Flying Fish"
+  },
+  "FROG": {
+   "activity": "foraging",
+   "stage": 1,
+   "tier": 4,
+   "npc": "AGATHA",
+   "icon": "FROG;0",
+   "name": "Frog"
+  },
+  "FROST_WISP": {
+   "activity": "slayers",
+   "stage": 2,
+   "tier": 2,
+   "icon": "FROST_WISP;2",
+   "name": "Frost Wisp"
+  },
+  "GHOUL": {
+   "activity": "slayers",
+   "stage": 1,
+   "tier": 4,
+   "mob": "GOLDEN_GHOUL_MONSTER",
+   "icon": "GHOUL;0",
+   "name": "Ghoul"
+  },
+  "GLACIAL_WISP": {
+   "activity": "slayers",
+   "stage": 2,
+   "tier": 3,
+   "icon": "GLACIAL_WISP;3",
+   "name": "Glacial Wisp"
+  },
+  "GLACITE_GOLEM": {
+   "activity": "mining",
+   "stage": 2,
+   "tier": 4,
+   "coll": {
+    "id": "GLACITE",
+    "tier": 4,
+    "req": "Requires Glacite IV"
+   },
+   "icon": "GLACITE_GOLEM;0",
+   "name": "Glacite Golem"
+  },
+  "GOBLIN": {
+   "activity": "mining",
+   "stage": 2,
+   "tier": 4,
+   "hotm": 7,
+   "icon": "GOBLIN;4",
+   "name": "Goblin"
+  },
+  "GOLDEN_DRAGON": {
+   "activity": "slayers",
+   "stage": 3,
+   "tier": 4,
+   "npc": "GOLDEN_DRAGON_EGG",
+   "icon": "GOLDEN_DRAGON;4",
+   "name": "Golden Dragon"
+  },
+  "HEDGEHOG": {
+   "activity": "farming",
+   "stage": 2,
+   "tier": 4,
+   "npc": "PESTHUNTER_PHILLIP",
+   "icon": "HEDGEHOG;4",
+   "name": "Hedgehog"
+  },
+  "HERMIT_CRAB": {
+   "activity": "fishing",
+   "stage": 2,
+   "tier": 4,
+   "npc": "JUNKER_JOEL",
+   "icon": "HERMIT_CRAB;0",
+   "name": "Hermit Crab"
+  },
+  "JADE_DRAGON": {
+   "activity": "foraging",
+   "stage": 3,
+   "tier": 4,
+   "npc": "JADE_DRAGON",
+   "icon": "JADE_DRAGON;4",
+   "name": "Jade Dragon"
+  },
+  "JELLYFISH": {
+   "activity": "dungeons",
+   "stage": 2,
+   "tier": 4,
+   "icon": "JELLYFISH;3",
+   "name": "Jellyfish"
+  },
+  "KUUDRA": {
+   "activity": "trophy",
+   "stage": 2,
+   "tier": 4,
+   "icon": "KUUDRA;0",
+   "name": "Kuudra"
+  },
+  "LION": {
+   "activity": "combat",
+   "stage": 2,
+   "tier": 4,
+   "npc": "ORINGO",
+   "icon": "LION;0",
+   "name": "Lion"
+  },
+  "MAMMOTH": {
+   "activity": "mining",
+   "stage": 2,
+   "tier": 4,
+   "hotm": 7,
+   "icon": "MAMMOTH;4",
+   "name": "Mammoth"
+  },
+  "MITHRIL_GOLEM": {
+   "activity": "mining",
+   "stage": 1,
+   "tier": 4,
+   "coll": {
+    "id": "MITHRIL_ORE",
+    "tier": 3,
+    "req": "Requires Mithril III"
+   },
+   "icon": "MITHRIL_GOLEM;0",
+   "name": "Mithril Golem"
+  },
+  "MOLE": {
+   "activity": "mining",
+   "stage": 2,
+   "tier": 4,
+   "hotm": 4,
+   "icon": "MOLE;4",
+   "name": "Mole"
+  },
+  "MONKEY": {
+   "activity": "foraging",
+   "stage": 1,
+   "tier": 4,
+   "npc": "ORINGO",
+   "icon": "MONKEY;0",
+   "name": "Monkey"
+  },
+  "MOOSHROOM_COW": {
+   "activity": "farming",
+   "stage": 1,
+   "tier": 4,
+   "coll": {
+    "id": "MYCEL",
+    "tier": 3,
+    "req": "Requires Mycelium III"
+   },
+   "icon": "MOOSHROOM_COW;0",
+   "name": "Mooshroom Cow"
+  },
+  "MOSQUITO": {
+   "activity": "farming",
+   "stage": 2,
+   "tier": 4,
+   "slayer": {
+    "boss": "spider",
+    "level": 7
+   },
+   "icon": "MOSQUITO;0",
+   "name": "Mosquito"
+  },
+  "OCELOT": {
+   "activity": "foraging",
+   "stage": 1,
+   "tier": 3,
+   "coll": {
+    "id": "LOG-3",
+    "tier": 3,
+    "req": "Requires Jungle Log III"
+   },
+   "icon": "OCELOT;0",
+   "name": "Ocelot"
+  },
+  "ORCHID_MANTIS": {
+   "activity": "farming",
+   "stage": 2,
+   "tier": 4,
+   "icon": "ORCHID_MANTIS;0",
+   "name": "Orchid Mantis"
+  },
+  "PENGUIN": {
+   "activity": "fishing",
+   "stage": 2,
+   "tier": 4,
+   "hotm": 7,
+   "icon": "PENGUIN;4",
+   "name": "Penguin"
+  },
+  "RABBIT": {
+   "activity": "farming",
+   "stage": 1,
+   "tier": 4,
+   "coll": {
+    "id": "RABBIT",
+    "tier": 3,
+    "req": "Requires Raw Rabbit III"
+   },
+   "icon": "RABBIT;0",
+   "name": "Rabbit"
+  },
+  "ROSE_DRAGON": {
+   "activity": "farming",
+   "stage": 3,
+   "tier": 4,
+   "npc": "LUDLETH",
+   "icon": "ROSE_DRAGON;4",
+   "name": "Rose Dragon"
+  },
+  "SCATHA": {
+   "activity": "mining",
+   "stage": 3,
+   "tier": 4,
+   "mob": "SCATHA_MONSTER",
+   "icon": "SCATHA;0",
+   "name": "Scatha"
+  },
+  "SHEEP": {
+   "activity": "dungeons",
+   "stage": 1,
+   "tier": 4,
+   "coll": {
+    "id": "MUTTON",
+    "tier": 3,
+    "req": "Requires Raw Mutton III"
+   },
+   "icon": "SHEEP;0",
+   "name": "Sheep"
+  },
+  "SILVERFISH": {
+   "activity": "mining",
+   "stage": 1,
+   "tier": 4,
+   "coll": {
+    "id": "COBBLESTONE",
+    "tier": 3,
+    "req": "Requires Cobblestone III"
+   },
+   "icon": "SILVERFISH;0",
+   "name": "Silverfish"
+  },
+  "SKELETON": {
+   "activity": "combat",
+   "stage": 1,
+   "tier": 4,
+   "coll": {
+    "id": "BONE",
+    "tier": 3,
+    "req": "Requires Bone III"
+   },
+   "icon": "SKELETON;0",
+   "name": "Skeleton"
+  },
+  "SLOTH": {
+   "activity": "foraging",
+   "stage": 2,
+   "tier": 4,
+   "npc": "MIRIA",
+   "icon": "SLOTH;0",
+   "name": "Sloth"
+  },
+  "SLUG": {
+   "activity": "trophy",
+   "stage": 1,
+   "tier": 3,
+   "mob": "SLUG_CREATURE",
+   "icon": "SLUG;0",
+   "name": "Slug"
+  },
+  "SNAIL": {
+   "activity": "mining",
+   "stage": 2,
+   "tier": 4,
+   "coll": {
+    "id": "SAND-1",
+    "tier": 3,
+    "req": "Requires Red Sand III"
+   },
+   "icon": "SNAIL;0",
+   "name": "Snail"
+  },
+  "SPINOSAURUS": {
+   "activity": "trophy",
+   "stage": 2,
+   "tier": 4,
+   "hotm": 7,
+   "icon": "SPINOSAURUS;4",
+   "name": "Spinosaurus"
+  },
+  "SPIRIT": {
+   "activity": "dungeons",
+   "stage": 1,
+   "tier": 4,
+   "floor": "floor:F4",
+   "icon": "SPIRIT;3",
+   "name": "Spirit"
+  },
+  "SQUID": {
+   "activity": "fishing",
+   "stage": 2,
+   "tier": 4,
+   "mob": "INKLING_SC",
+   "icon": "SQUID;0",
+   "name": "Squid"
+  },
+  "SUBZERO_WISP": {
+   "activity": "slayers",
+   "stage": 3,
+   "tier": 4,
+   "icon": "SUBZERO_WISP;4",
+   "name": "Subzero Wisp"
+  },
+  "TARANTULA": {
+   "activity": "slayers",
+   "stage": 1,
+   "tier": 4,
+   "mob": "ARACHNE_BOSS",
+   "icon": "TARANTULA;0",
+   "name": "Tarantula"
+  },
+  "TIGER": {
+   "activity": "slayers",
+   "stage": 1,
+   "tier": 3,
+   "npc": "ORINGO",
+   "icon": "TIGER;0",
+   "name": "Tiger"
+  },
+  "TURTLE": {
+   "activity": "dungeons",
+   "stage": 2,
+   "tier": 4,
+   "icon": "TURTLE;3",
+   "name": "Turtle"
+  },
+  "TYRANNOSAURUS": {
+   "activity": "slayers",
+   "stage": 2,
+   "tier": 4,
+   "hotm": 7,
+   "icon": "TYRANNOSAURUS;4",
+   "name": "T-Rex"
+  }
+ }
+}

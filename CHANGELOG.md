@@ -2,6 +2,45 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.36
+- plan: Essence и добыча материалов берутся из справочника (структурное `where` у способов Essence, острова/этажи/Kuudra из рёбер), вики-факты Titanium/Divan/Giant Fragments/Starter Lava Rod/Midas Staff из plan убраны: они уже в справочнике
+- plan: источники вещей целей считаются по рёбрам справочника (`setCatalog`), а не из своей копии materials.json; в тестах срез `test/fixtures/plan-catalog.json` (`node scripts/plan-fixture.mjs`)
+- plan: Crimson Isle — Vanquisher, Matriarch (Heavy Pearl), ключи Kuudra; Combat 22 для острова и Dojo сверен с вики (было 24 до 0.19.5)
+- plan: Crimson Isle — фракция, титулы репутации (1000–12000) как поставщики тиров Kuudra, Dojo и пояса по очкам
+- plan: ветка Rift — вход с SkyBlock Level 12, 9 зон (вход по таймчармам, вики), 8 таймчармов, Enigma Cloak, путь к Vampire Slayer
+- plan: Essence и перки — цели по типам (Undead, Wither, Spider, Ice, Dragon, Gold, Diamond, Crimson, Forest, Fossil) с источниками и магазинами; Glacite Tunnels
+- plan: линии аксессуаров из справочника (45 линий, ~150 ступеней) с источниками: Slayers, Dungeons, Mining, коллекции
+- plan: ветка аксессуаров — слоты Accessory Bag по Redstone II–IX, Tuning Points с Accessory Power 10
+- plan: питомцы без рецепта и покупки у NPC привязаны к доступу (Traveling Zoo, Galatea, Garden 5, Backwater Bayou, Dark Auction, Crystal Hollows)
+- plan: питомцы по этапам (53 цели из лестниц Taming-гайда): Forge по HotM, крафт после коллекции, этажи, боссы и дальше по линейке занятия
+- plan: Giant Fragments (Hyperion, Scylla, Astraea, Necron) привязаны к Floor VII по вики
+- plan: цели Dragons (The End, Superior Dragon) и Dark Auction; источники Midas Staff, Superior Dragon Armor, Machine Gun Bow, Salmon Armor, Starter Lava Rod закрыты по вики
+- plan: источники вещей целей из NEU и вики — 114 предметов вместо 95 (Forge по HotM, Titanium и Crystal Nucleus, морские существа, этажи Master Mode); значки сверяются со справочником, исправлены 5 ванильных id
+- plan: межветочные связи — цели с вещами из чужой ветки получают рёбра-источники (коллекции, сундуки данжей, дропы слееров по рецептам NEU), со «Старта» остаётся только доступное с нуля (19 рёбер вместо 27), тесты на оба правила
+
+- Ноды плана получили иконки (маппинг из редактора, id предметов NEU) и поле `iconWiki` для меню HotM, HotF и Garden, которых нет в справочнике. Сверка с вики: Master Mode M1–M3 (Catacombs 24, 26, 28), Charm (Enchanting 25), HotF до 8 уровня, 24 участка Garden; тиры лестниц сверены с данными игры. Без сверки остались M4–M7.
+
+- Дерево целей углублено: тиры лестниц снаряжения (оружие и броня Dungeons, Slayers, Kuudra, Mining, Farming, Fishing) выведены из данных старого движка, рубежи Heart of the Mountain 1–10, Heart of the Forest 1–8 и Garden 1–15. Условия тиров из лестниц без сверки с вики (`verified: false`).
+
+- Все цели плана отслеживаются по профилю: Crystal Hollows (кристаллы Nucleus), Museum (пожертвования), Bestiary (веха), Garden (опыт, участки), Thunder и Lord Jawbus (убийства), Galatea (Hunting); «открыто»-цели (Forge, Dwarven Mines, Kat, God Potion) считаются выполненными, когда выполнены условия.
+
+- Сверка каркаса плана с вики и данными игры (12.12.2026): пороги целей-предметов берутся из ресурса Hypixel (`plan/derive.js`), добавлены условия `sb:` (SkyBlock Level), `coll:` (тир коллекции), `trophy:` (звания Odger) и тиры Slayers (Combat 5/10/15/25, Slayer 7 для T5). Цели с предметом отслеживаются по профилю (`check.owned`).
+
+- Каркас целей для всех веток плана: Mining/HotM (факты сверены с вики 11.12), Fishing/Trophy Fish, Foraging, Taming, Enchanting, Alchemy, Rift, Crimson Isle, Garden, Hunting, Museum, Bestiary. Пороги из гайдов без повторной сверки и цели без чисел помечены `verified: false` (видны в `unverified()`); цели без проверки по профилю (`tracked: false`) в маршрут пока не попадают.
+
+- У дерева целей один вход — рубеж «Старт» (`ms:start`), цепочки тиров Slayers заведены (решения помечены `by: Claude … на согласование`). Если цель мешают только условия, `planFor` отдаёт шаг `type: 'train'` (Combat 12 → 15 ради Entrance). `goalTree({ ctx })` добавляет нодам `state` и дереву `stage`.
+
+- Роли нод плана: `goal` (цели и рубежи) и `condition` (уровень, деньги, доступ — лежат в `needs` цели). Рёбра `opens` только между целями (проверка в `validateGraph`), `goalTree()` отдаёт дерево сверху вниз: корни, дети, условия на каждой цели; `describeAll({ role: 'goal' })` — только ноды дерева.
+
+- `nodeInfo(id)` (`plan/describe.js`): одно описание ноды для редактора и маршрута — название ru/en, тип, ветка, этап, иконка, `itemId`, действие, ссылка на вики, статус сверки. Выводится из id; руками — в необязательном разделе `nodes` (`graph.json` или слой правок). `validateGraph` проверяет, что у действия есть инструкция в `howto.js`.
+
+- Граф плана лежит в данных (`plan/data/graph.json`), правки владельца — отдельным слоем `overlay.json` (добавить, изменить, выключить; автор, дата, причина обязательны) и не затираются пересборкой справочника. `validateGraph` / `validateOverlay` ловят циклы, факты без источника, решения без автора и действия без инструкции — их вызовет редактор нод перед сохранением.
+
+- `plan/planner.js`: `planFor(ctx)` (шаги «сейчас» по одному на ветку и «следующие этапы» с блокерами) и `branchSlice(ctx, ветка)` — один расчёт для страницы и для блоков в гайдах.
+
+- Каркас нового плана «Что делать» на графе (`src/plan/`, пока не подключён к сайту): узлы-состояния по профилю, факты-требования с источником и датой сверки (этажи Catacombs, цепочка Slayers, Kuudra по репутации, острова), рёбра «открывает» с «Зачем сейчас», доступность узла и этап игрока по бою. Тест паритета следит, чтобы ни один шаг старого движка не потерялся. Старый движок работает как раньше.
+- Факты сверены с вики 11.12.2026: Crimson Isle открывается с Combat 22 (не 24), Vampire Slayer открывает Sven T2 (в коде `slayer-vampire` написано T3, расхождение записано в `plan/graph.js`).
+
 ## 0.5.35
 
 - Сверка с вики (11.12): чары в `calc/damage.js` (Sharpness VII +50%, Smite/Bane/Ender Slayer, Cubism, Impaling; лучник считается по Power), HP и урон Spider/Enderman в `slayer-bosses.js`, шансы Ender Dragon Pet и Magic Find Bestiary «Dragon» (3 × Tier), фьюжны и время Huntrap в Hunting, токены HotF (17) и сборки, Reforge Anvil убран из текстов (Anvil или The Hex), цена Blacksmith, Forge с HotM 2, Epic Griffin Upgrade Stone 16 Enchanted Gold Block, Magma Boss ключи Kuudra 12%/8%, Enrager убран из лута, зоны Sea Creatures в Hub, Scatha и Bal Pet после 0.28.

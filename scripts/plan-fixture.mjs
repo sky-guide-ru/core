@@ -1,0 +1,28 @@
+// Срез справочника для тестов плана: только вещи целей графа и их цепочки крафта (test/fixtures/plan-catalog.json).
+// Запуск: node scripts/plan-fixture.mjs (качает NEU). Справочник собирается так же, как в api, без Hypixel API.
+import fs from 'node:fs';
+import { loadNeu, neu } from '../src/neu.js';
+import { loadWiki } from '../src/wiki.js';
+import { buildCatalog } from '../src/catalog/index.js';
+import { setCatalog, MILESTONES } from '../src/plan/graph.js';
+
+await loadNeu();
+const cat = buildCatalog({ hypixel: { items: [] }, neu, wiki: await loadWiki() });
+setCatalog(cat);
+const want = new Set();
+const walk = (id, d) => {
+  if (want.has(id) || d > 6 || !cat.items[id]) return;
+  want.add(id);
+  for (const sid of cat.items[id].sources || []) for (const i of cat.sources[sid]?.inputs || []) walk(i.id, d + 1);
+};
+for (const m of Object.values(MILESTONES)) for (const it of [...(m.items || []), ...(m.item ? [m.item] : []), ...(m.line || [])]) walk(it, 0);
+const items = {}, sources = {};
+for (const id of want) {
+  items[id] = { id, sources: cat.items[id].sources || [] };
+  for (const sid of items[id].sources) sources[sid] = cat.sources[sid];
+}
+const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → моб: откуда падают дропы мобов
+const nodes = {};
+for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, island: cat.nodes[`npc:${s.by}`].island };
+fs.writeFileSync(new URL('../test/fixtures/plan-catalog.json', import.meta.url), JSON.stringify({ items, sources, nodes, edges: spawns }) + '\n');
+console.log('items', want.size, 'sources', Object.keys(sources).length);

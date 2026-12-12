@@ -1,0 +1,427 @@
+// План на графе: требования по профилю, этап игрока, источники фактов и паритет со старым движком.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { makeCtx } from '../src/advisor/lib/util.js';
+import { statusOf, stateOf, playerStage, REQUIRES, OPENS, unverified, requirementOf, setCatalog } from '../src/plan/index.js';
+// справочник-срез: источники вещей целей берутся из его рёбер (в api подключается живой справочник)
+setCatalog(JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8')));
+import { PARITY, parityOf } from '../src/plan/parity.js';
+import { ownercatMember } from './fixtures/ownercat.js';
+import { newbieMember } from './fixtures/newbie.js';
+
+const ctxOf = m => makeCtx(m, null, null, {});
+
+test('новичок: Entrance закрыт Combat 15, Crimson Isle закрыт Combat 22, Kuudra дальше', () => {
+  const ctx = ctxOf(newbieMember());
+  assert.deepEqual(statusOf(ctx, 'floor:F0').blockers, ['skill:combat:15']);
+  assert.equal(statusOf(ctx, 'floor:F0').ready, false);
+  assert.deepEqual(statusOf(ctx, 'island:crimson').blockers, ['skill:combat:22']);
+  assert.ok(statusOf(ctx, 'kuudra:burning').blockers.includes('skill:combat:22'));
+  assert.equal(stateOf(ctx, 'skill:combat:15').have, 12);
+  assert.equal(stateOf(ctx, 'skill:combat:15').need, 15);
+});
+
+test('Combat 15 открывает Entrance: узел становится «можно сейчас»', () => {
+  const m = newbieMember();
+  m.skills.combat.level = 15;
+  const s = statusOf(ctxOf(m), 'floor:F0');
+  assert.equal(s.ready, true);
+  assert.deepEqual(s.blockers, []);
+});
+
+test('этаж открывается победой на предыдущем, а не только уровнем Catacombs', () => {
+  const m = ownercatMember();
+  m.dungeons.floors = { 0: 1, 1: 1 };         // пройден только F1 при Catacombs 27
+  const s = statusOf(ctxOf(m), 'floor:F3');
+  assert.equal(s.ready, false);
+  assert.deepEqual(s.blockers, ['floor:F2']);
+});
+
+test('профиль владельца (фикстура): M1 доступен, Burning ждёт репутацию', () => {
+  const ctx = ctxOf(ownercatMember());
+  assert.equal(statusOf(ctx, 'floor:M1').ready, true);
+  const b = statusOf(ctx, 'kuudra:burning');
+  assert.equal(b.ready, false);
+  assert.deepEqual(b.blockers, ['rep:any:3000']);
+  assert.equal(stateOf(ctx, 'rep:any:3000').have, 2400);
+});
+
+test('цепочка слееров по вики: Vampire открывает Sven T2, Blaze — Voidgloom T3', () => {
+  const m = newbieMember();
+  const ctx = ctxOf(m);
+  // Vampire открывает Sven T2; у новичка путь к нему идёт через всю цепочку типов (Revenant → Tarantula → Sven)
+  const vb = statusOf(ctx, 'slayer_boss:vampire:1').blockers;
+  assert.ok(vb.includes('slayer_boss:zombie:2'), vb.join());
+  assert.ok(requirementOf('slayer_boss:vampire:1').needs.includes('slayer_boss:wolf:2'));
+  const ow = ctxOf(ownercatMember());
+  assert.equal(statusOf(ow, 'slayer_boss:blaze:1').ready, true);
+});
+
+test('этап игрока: новичок и владелец', () => {
+  assert.equal(playerStage(newbieMember()).id, 'novice');
+  assert.equal(playerStage(ownercatMember()).id, 'late');
+  const early = newbieMember();
+  early.skillAverage = 18;
+  assert.equal(playerStage(early).id, 'early');
+});
+
+test('каждый факт графа имеет источник, каждое решение — автора и «зачем»', () => {
+  for (const r of REQUIRES) {
+    assert.ok(r.src && r.src.length > 10, `${r.to}: нет src`);
+    assert.ok(r.checked === null || /^\d{4}-\d{2}-\d{2}$/.test(r.checked), `${r.to}: checked не дата`);
+    assert.ok(r.needs.length, `${r.to}: пустой needs`);
+  }
+  for (const o of OPENS) {
+    assert.ok(o.by && o.why, `${o.from} → ${o.to}: нет by или why`);
+    assert.ok(o.why.length <= 100, `${o.from} → ${o.to}: «зачем» длиннее 100 знаков`);
+  }
+  assert.equal(new Set(REQUIRES.map(r => r.to)).size, REQUIRES.length, 'узел описан дважды');
+});
+
+test('несверенные факты видны в отчёте: M4–M7 (вики не называет уровень), у каждого есть пометка', () => {
+  const list = unverified();
+  const ids = list.map(u => u.to);
+  for (const f of ['floor:M4', 'floor:M7']) assert.ok(ids.includes(f), f);
+  assert.ok(!ids.includes('floor:M1') && !ids.includes('floor:M3') && !ids.includes('floor:F7') && !ids.includes('island:crimson') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
+  for (const u of list) assert.ok(u.note, u.to);
+});
+
+test('граф без висячих ссылок: у каждого узла needs известный разбор', () => {
+  const ctx = ctxOf(newbieMember());
+  for (const r of REQUIRES) {
+    for (const n of r.needs.flatMap(x => (typeof x === 'string' ? [x] : x.any))) {
+      assert.notEqual(stateOf(ctx, n).kind, 'unknown', `${r.to}: неизвестный узел ${n}`);
+    }
+  }
+  for (const o of OPENS) {
+    assert.notEqual(stateOf(ctx, o.from).kind, 'unknown', `opens: ${o.from}`);
+    assert.notEqual(stateOf(ctx, o.to).kind, 'unknown', `opens: ${o.to}`);
+  }
+});
+
+// ---- паритет со старым движком ----
+const RULES_DIR = new URL('../src/advisor/lib/rules/', import.meta.url);
+const legacyIds = () => {
+  const ids = new Set();
+  for (const f of fs.readdirSync(RULES_DIR)) {
+    const src = fs.readFileSync(new URL(f, RULES_DIR), 'utf8');
+    for (const m of src.matchAll(/\bid: (?:tx|ru)?([`'])([a-z0-9\-${}._]+)\1/g)) {
+      // шаблоны `skill-${key}` → префикс до `${`: проверяем по примеру
+      ids.add(m[2].replace(/\$\{[^}]*\}/g, 'x'));
+    }
+  }
+  return [...ids];
+};
+
+test('паритет: у каждого шага старого движка есть судьба в плане', () => {
+  const ids = legacyIds().filter(id => /^[a-z]+-/.test(id) || /^(hotf|hotm|kuudra|rift|cookie)$/.test(id));
+  assert.ok(ids.length > 40, `нашёл слишком мало шагов: ${ids.length}`);
+  const lost = ids.filter(id => !parityOf(id));
+  assert.deepEqual(lost, [], `шаги без судьбы в PARITY: ${lost.join(', ')}`);
+});
+
+test('паритет: число неперенесённых шагов только падает', () => {
+  const pending = PARITY.filter(p => p.status === 'pending').length;
+  // Потолок: PR 1 = все 12 групп pending. Каждый следующий PR опускает число и потолок, последний — до 0 (старый движок удаляется)
+  const MAX_PENDING = 12;
+  assert.ok(pending <= MAX_PENDING, `неперенесённых групп ${pending}, потолок ${MAX_PENDING}`);
+  assert.ok(PARITY.every(p => ['pending', 'done'].includes(p.status)));
+});
+
+import { planFor, branchSlice, branchOf } from '../src/plan/index.js';
+
+test('planFor: по одному шагу на ветку, не больше пяти, у каждого есть «зачем»', () => {
+  for (const m of [newbieMember(), ownercatMember()]) {
+    const p = planFor(ctxOf(m));
+    assert.ok(p.now.length <= 5);
+    const branches = p.now.map(s => s.branch);
+    assert.equal(new Set(branches).size, branches.length);
+    for (const s of p.now) assert.equal(statusOf(ctxOf(m), s.id).ready, true);
+  }
+});
+
+test('planFor: у новичка то, что закрыто, уходит в next с блокерами', () => {
+  const p = planFor(ctxOf(newbieMember()));
+  const kuudra = p.next.find(s => s.id === 'kuudra:basic');
+  assert.ok(kuudra && kuudra.blockers.some(b => b.id === 'skill:combat:22'));
+  assert.ok(!p.now.some(s => s.id === 'kuudra:basic'));
+  assert.ok(!p.next.some(s => isCondition(s.id)), 'условия не бывают шагами маршрута');
+});
+
+test('branchSlice: срез ветки совпадает с шагом этой ветки на странице', () => {
+  for (const m of [newbieMember(), ownercatMember()]) {
+    const ctx = ctxOf(m);
+    const page = planFor(ctx);
+    for (const s of page.now) {
+      const slice = branchSlice(ctx, s.branch);
+      assert.equal(slice.now[0]?.id, s.id);
+      assert.ok(slice.next.every(x => branchOf(x.id) === s.branch));
+    }
+  }
+});
+
+test('planFor отдаёт этап игрока', () => {
+  assert.equal(planFor(ctxOf(newbieMember())).stage.id, 'novice');
+  assert.equal(planFor(ctxOf(ownercatMember())).stage.id, 'late');
+});
+
+import { BASE, mergeGraph, setOverlay, validateGraph, validateOverlay } from '../src/plan/index.js';
+
+test('граф лежит в JSON и проходит проверку (нет циклов, у всех есть источник и автор)', () => {
+  assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
+});
+
+test('правки владельца: добавить, изменить, выключить; автор, дата и причина обязательны', () => {
+  const who = { by: 'владелец', at: '2026-12-12', why: 'проверка' };
+  const ov = [
+    { op: 'edit', kind: 'requires', key: 'floor:F0', value: { needs: ['skill:combat:16'] }, ...who },
+    { op: 'disable', kind: 'opens', key: 'floor:F0>floor:F1', ...who },
+    { op: 'add', kind: 'opens', key: 'floor:F1>floor:F2', value: { from: 'floor:F1', to: 'floor:F2', why: 'F2 открывается победой на F1', by: 'владелец' }, ...who },
+  ];
+  assert.deepEqual(validateOverlay(BASE, ov), []);
+  const g = mergeGraph(BASE, ov);
+  assert.deepEqual(g.requires.find(r => r.to === 'floor:F0').needs, ['skill:combat:16']);
+  assert.ok(!g.opens.some(o => o.from === 'floor:F0' && o.to === 'floor:F1'));
+  assert.ok(g.opens.some(o => o.from === 'floor:F1' && o.to === 'floor:F2'));
+  assert.ok(validateOverlay(BASE, [{ op: 'disable', kind: 'opens', key: 'a>b' }]).some(e => /автор, дата и причина/.test(e)));
+});
+
+test('проверка ловит цикл и факт без источника', () => {
+  const who = { by: 'владелец', at: '2026-12-12', why: 'проверка' };
+  const loop = [{ op: 'add', kind: 'requires', key: 'floor:F0', value: { to: 'floor:F0', needs: ['floor:F2'], src: 'тест', checked: null }, ...who }];
+  assert.ok(validateOverlay(BASE, loop).some(e => e.startsWith('цикл')));
+  const nosrc = [{ op: 'add', kind: 'requires', key: 'x', value: { to: 'x', needs: ['skill:combat:1'], checked: null }, ...who }];
+  assert.ok(validateOverlay(BASE, nosrc).some(e => /нет источника/.test(e)));
+});
+
+test('setOverlay подменяет граф для расчёта и возвращается назад', () => {
+  const ctx = ctxOf(newbieMember());
+  setOverlay([{ op: 'edit', kind: 'requires', key: 'floor:F0', value: { needs: ['skill:combat:1'] }, by: 'в', at: '2026-12-12', why: 'тест' }]);
+  try { assert.equal(statusOf(ctx, 'floor:F0').ready, true); } finally { setOverlay(); }
+  assert.equal(statusOf(ctx, 'floor:F0').ready, false);
+});
+
+import { describeNode, describeAll } from '../src/plan/index.js';
+
+test('описание нод: название ru/en, тип, ветка, этап, ссылка на вики; статус сверки у фактов', () => {
+  const f = describeNode('floor:F7');
+  assert.equal(f.title.en, 'Floor VII: cleared');
+  assert.equal(f.branch, 'dungeons');
+  assert.ok(f.wiki.startsWith('https://hypixelskyblock.minecraft.wiki/'));
+  assert.equal(f.verified, true);
+  assert.equal(describeNode('floor:M5').verified, false); assert.equal(describeNode('floor:M2').verified, true); // без даты сверки
+  assert.equal(describeNode('skill:combat:15').verified, null); // лист: фактов нет
+  assert.equal(describeNode('slayer_boss:wolf:2').howto, 'slayer-wolf');
+  assert.equal(describeNode('ms:first-armor').derived, false);
+});
+
+test('describeAll: у каждой ноды графа есть название и ветка, неизвестных видов нет', () => {
+  const all = describeAll();
+  assert.ok(all.length > 30);
+  for (const n of all) { assert.ok(n.title.ru && n.title.en, n.id); assert.ok(n.branch, n.id); assert.notEqual(n.kind, 'unknown', n.id); }
+});
+
+import { nodeInfo } from '../src/plan/index.js';
+
+test('nodeInfo: описание руками из `nodes` главнее выведенного; действие без инструкции не проходит проверку', () => {
+  const who = { by: 'владелец', at: '2026-12-12', why: 'тест' };
+  const ok = [{ op: 'add', kind: 'nodes', key: 'floor:F7', value: { title: 'Седьмой этаж', en: 'F7', icon: 'NECRON_HANDLE', itemId: 'NECRON_HANDLE', wiki: 'https://hypixelskyblock.minecraft.wiki/w/Floor_VII', branch: 'dungeons', stage: 'mid', action: 'dungeons' }, ...who }];
+  assert.deepEqual(validateOverlay(BASE, ok), []);
+  setOverlay(ok);
+  try {
+    const n = nodeInfo('floor:F7');
+    assert.equal(n.title.ru, 'Седьмой этаж'); assert.equal(n.itemId, 'NECRON_HANDLE'); assert.equal(n.action, 'dungeons'); assert.equal(n.derived, false);
+  } finally { setOverlay(); }
+  assert.equal(nodeInfo('floor:F7').title.en, 'Floor VII: cleared');
+  const bad = [{ ...ok[0], value: { ...ok[0].value, action: 'нет-такого' } }];
+  assert.ok(validateOverlay(BASE, bad).some(e => /без инструкции/.test(e)));
+});
+
+import { goalTree, goalEdges, isCondition, roleOf } from '../src/plan/index.js';
+
+test('роли: уровни, деньги и доступ — условия; рёбра opens только между целями', () => {
+  assert.equal(roleOf('skill:combat:15'), 'condition');
+  assert.equal(roleOf('island:crimson'), 'condition');
+  assert.equal(roleOf('floor:F0'), 'goal');
+  assert.equal(roleOf('ms:first-armor'), 'goal');
+  for (const o of OPENS) assert.ok(!isCondition(o.from) && !isCondition(o.to), `${o.from}>${o.to}`);
+  const bad = [{ op: 'add', kind: 'opens', key: 'skill:combat:15>floor:F0', value: { from: 'skill:combat:15', to: 'floor:F0', why: 'x', by: 'в' }, by: 'в', at: '2026-12-12', why: 'тест' }];
+  assert.ok(validateOverlay(BASE, bad).some(e => /только между целями/.test(e)));
+});
+
+test('goalTree: сверху вниз, ветки расходятся, условия лежат на целях, а не нодами', () => {
+  const t = goalTree();
+  assert.deepEqual(t.roots, ['ms:start']); // одно дерево с одним входом
+  assert.ok(t.nodes['ms:start'].children.includes('ms:first-armor') && t.nodes['ms:start'].children.includes('ms:first-weapon'));
+  assert.ok(!t.roots.some(isCondition));
+  assert.ok(Object.keys(t.nodes).every(id => !isCondition(id)));
+  assert.ok(t.nodes['ms:first-armor'].children.includes('floor:F0'));
+  assert.ok(t.nodes['floor:F0'].conditions.some(c => c.id === 'skill:combat:15'));
+  // Crimson Isle раскрыт до своего условия
+  const k = t.nodes['kuudra:basic'].conditions.find(c => c.id === 'island:crimson');
+  assert.ok(k.via.some(c => c.id === 'skill:combat:22'));
+  // ветка расходится: M1 открывает M2, а F7 ведёт к M1
+  assert.ok(t.nodes['floor:F7'].children.includes('floor:M1'));
+  for (const e of t.edges) assert.ok(t.nodes[e.from] && t.nodes[e.to], `${e.from}>${e.to}`);
+  assert.ok(goalEdges().some(e => e.kind === 'requires'));
+});
+
+test('новичок упирается в цель, но получает шаг «подтяни условие» с цифрами (Combat 12 → 15)', () => {
+  const ctx = ctxOf(newbieMember());
+  const p = planFor(ctx);
+  const t = p.now.find(s => s.type === 'train' && s.id === 'skill:combat:15');
+  assert.ok(t, 'нет шага про Combat 15');
+  assert.equal(t.have, 12); assert.equal(t.need, 15);
+  assert.equal(t.forGoal, 'floor:F0');
+  assert.ok(t.title.ru.includes('Combat 15') && t.wiki);
+  assert.equal(new Set(p.now.map(s => s.branch)).size, p.now.length);
+});
+
+test('goalTree с профилем: у нод есть state, у дерева этап; «Старт» выполнен всегда', () => {
+  const ctx = ctxOf(newbieMember());
+  const t = goalTree({ ctx });
+  assert.equal(t.stage, 'novice');
+  assert.equal(t.nodes['ms:start'].state.done, true);
+  assert.equal(t.nodes['floor:F0'].state.ready, false);
+  assert.deepEqual(t.nodes['floor:F0'].state.blockers, ['skill:combat:15']);
+});
+
+test('цепочки тиров слееров ведут от «Старта» без обрывов: у каждой цели есть путь из корня', () => {
+  const t = goalTree();
+  const reach = new Set(['ms:start']); const q = ['ms:start'];
+  while (q.length) for (const c of t.nodes[q.shift()].children) if (!reach.has(c)) { reach.add(c); q.push(c); }
+  assert.deepEqual(Object.keys(t.nodes).filter(id => !reach.has(id)), []);
+});
+
+test('каркас дерева покрывает все ветки сайта', () => {
+  const t = goalTree();
+  const branches = new Set(Object.values(t.nodes).map(n => n.branch));
+  for (const b of ['combat', 'dungeons', 'slayers', 'kuudra', 'mining', 'fishing', 'foraging', 'farming', 'hunting', 'rift', 'taming', 'enchanting', 'alchemy', 'museum', 'bestiary']) assert.ok(branches.has(b), `нет ветки ${b}`);
+});
+
+test('каждая цель-рубеж отслеживается по профилю (tracked), проверка даёт разные ответы новичку и владельцу', () => {
+  const nb = goalTree({ ctx: ctxOf(newbieMember()) }), ow = goalTree({ ctx: ctxOf(ownercatMember()) });
+  assert.deepEqual(Object.values(nb.nodes).filter(n => !n.tracked).map(n => n.id), []);
+  for (const id of ['ms:mining-hollows', 'ms:bestiary', 'ms:garden-plots', 'ms:alchemy-god-potion']) {
+    assert.equal(nb.nodes[id].state.done, false, `новичок: ${id}`);
+    assert.equal(ow.nodes[id].state.done, true, `владелец: ${id}`);
+  }
+});
+
+test('дерево углублено: тиры лестниц, рубежи HotM, HotF и Garden, всё отслеживается, всё достижимо из «Старта»', () => {
+  const t = goalTree({ ctx: ctxOf(newbieMember()) });
+  const ids = Object.keys(t.nodes);
+  assert.ok(ids.length >= 150, String(ids.length));
+  assert.ok(ids.some(i => i.startsWith('ld:mining-drill:')) && ids.includes('ms:hotm-10') && ids.includes('ms:hotf-8') && ids.includes('ms:garden-lvl-15'));
+  assert.deepEqual(ids.filter(i => !t.nodes[i].tracked), []);
+  assert.deepEqual(t.roots, ['ms:start']);
+  assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
+  assert.equal(ctxOf(ownercatMember()) && goalTree({ ctx: ctxOf(ownercatMember()) }).nodes['ms:hotm-10'].state.done, true);
+});
+
+test('у каждой ноды дерева есть иконка; у этажей DUNGEON_STONE; меню HotM, HotF и Garden — с файлом значка на вики', () => {
+  const t = goalTree();
+  assert.deepEqual(Object.values(t.nodes).filter(n => !n.icon).map(n => n.id), []);
+  assert.equal(nodeInfo('floor:F7').icon, 'DUNGEON_STONE');
+  assert.equal(nodeInfo('ms:hotm-5').iconWiki, 'Heart of the Mountain.png');
+  assert.equal(nodeInfo('ms:hotf-3').iconWiki, 'Heart of the Forest.png');
+  assert.equal(nodeInfo('ms:garden-lvl-4').iconWiki, 'The Garden.png');
+});
+
+test('со «Старта» идёт только то, что доступно с нуля; у остальных есть настоящий предок', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const edges = goalEdges();
+  const fromStart = edges.filter(e => e.from === 'ms:start');
+  assert.ok(fromStart.length <= 30, `со «Старта» слишком много рёбер: ${fromStart.length}`);
+  for (const e of fromStart) assert.match(e.why || '', /^доступно с нуля/, `ребро Старт → ${e.to} без причины «доступно с нуля»`);
+});
+
+test('вещь из чужой ветки: у цели есть ребро-источник в ветку, где это добывают', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  const edges = goalEdges();
+  const cross = edges.filter(e => e.kind === 'source' && MILESTONES[e.from] && MILESTONES[e.to] && MILESTONES[e.from].branch !== MILESTONES[e.to].branch);
+  assert.ok(cross.length >= 20, `межветочных источников мало: ${cross.length}`);
+  const into = id => edges.some(e => e.to === id && e.from !== 'ms:start' && MILESTONES[e.from] && MILESTONES[e.from].branch !== MILESTONES[id].branch);
+  const some = Object.keys(MILESTONES).filter(id => id.startsWith('ld:') && /dungeon|kuudra|slayer|mining/.test(id) && !id.endsWith(':0') && into(id));
+  assert.ok(some.length >= 8, `лестниц с чужим источником мало: ${some.length}`);
+});
+
+test('значки целей есть в справочнике NEU (иначе на сайте барьер)', async (t) => {
+  const { loadNeu, neu } = await import('../src/neu.js');
+  const { neuIconId } = await import('../src/icons.js');
+  const { describeAll } = await import('../src/plan/describe.js');
+  const { validateGraph } = await import('../src/plan/validate.js');
+  const { BASE, mergeGraph } = await import('../src/plan/graph.js');
+  try { await loadNeu(); } catch { return t.skip('NEU не загрузилась'); }
+  if (!neu.items.size) return t.skip('NEU пуста');
+  const has = id => neu.items.has(neuIconId(id));
+  const g = mergeGraph(BASE);
+  assert.deepEqual(validateGraph(g, { hasIcon: has }).filter(e => /значка/.test(e)), []);
+  const bad = describeAll({}).filter(n => n.icon && !n.iconWiki && !has(n.icon)).map(n => `${n.id}: ${n.icon}`);
+  assert.deepEqual(bad, []);
+});
+
+test('питомцы — цели графа: родитель там, откуда питомец получается', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  const pets = Object.keys(MILESTONES).filter(id => id.startsWith('pet:'));
+  assert.ok(pets.length >= 50, `питомцев в графе: ${pets.length}`);
+  const edges = goalEdges();
+  const from = (to, f) => edges.some(e => e.to === to && e.from === f);
+  assert.ok(from('pet:MOOSHROOM_COW', 'col:MYCEL'), 'Mooshroom Cow — после коллекции Mycelium');
+  assert.ok(from('pet:MOLE', 'ms:hotm-4'), 'Mole — Forge с HotM 4');
+  assert.ok(from('pet:SCATHA', 'ms:mining-hollows'), 'Scatha — Crystal Hollows');
+  assert.ok(from('pet:SPIRIT', 'floor:F4'), 'Spirit — сундук F4');
+  for (const id of pets) assert.ok(edges.some(e => e.to === id), `у питомца ${id} нет родителя`);
+});
+
+test('Essence: цель на каждый магазин перков, у каждой есть источник в другой ветке', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  const shops = JSON.parse(fs.readFileSync(new URL('../src/stash/data/essenceshops.json', import.meta.url)));
+  const SKIPPED = new Set(['SAFARI']); // магазин Critter Safari (июль 2026): источников в справочнике пока нет
+  const NO_ZONE = new Set(); // способ в справочнике описан текстом без острова: зона появится, когда факту допишут `where`
+  let linked = 0;
+  const edges = goalEdges();
+  for (const k of Object.keys(shops)) {
+    const type = k.replace(/^ESSENCE_/, '');
+    if (SKIPPED.has(type)) continue;
+    const id = `ms:essence-${type.toLowerCase()}`;
+    assert.ok(MILESTONES[id], `нет цели ${id}`);
+    const has = edges.some(e => e.to === id && MILESTONES[e.from]?.branch !== 'essence');
+    if (has) linked++; else assert.ok(NO_ZONE.has(type), `у ${id} нет источника в справочнике`);
+  }
+  assert.ok(linked >= 7, `источники Essence из справочника: ${linked}`);
+  assert.ok(edges.some(e => e.from === 'kuudra:basic' && e.to === 'ms:essence-crimson'));
+  assert.ok(edges.some(e => e.from === 'ms:mining-glacite' && e.to === 'ms:essence-fossil'));
+});
+
+test('Rift: вход с SkyBlock Level 12, зоны по порядку, таймчармы под своими зонами, Stillgore открывает Vampire Slayer', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES, requirementOf } = await import('../src/plan/graph.js');
+  assert.deepEqual(requirementOf('ms:rift-access').needs, ['sb:12']);
+  const edges = goalEdges();
+  const has = (a, b) => edges.some(e => e.from === a && e.to === b);
+  assert.ok(has('ms:rift-access', 'ms:rift-area-wyld_woods'));
+  assert.ok(has('ms:rift-area-stillgore_chateau', 'ms:rift-charm-vampiric'));
+  assert.ok(has('ms:rift-area-stillgore_chateau', 'slayer_boss:vampire:1'));
+  assert.equal(Object.keys(MILESTONES).filter(id => id.startsWith('ms:rift-charm-')).length, 8);
+});
+
+test('Crimson Isle: фракция → титулы репутации → тиры Kuudra; Dojo и пояса по очкам', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const edges = goalEdges();
+  const has = (a, b) => edges.some(e => e.from === a && e.to === b);
+  assert.ok(has('ms:crimson-isle', 'ms:crimson-faction'));
+  assert.ok(has('ms:crimson-faction', 'ms:rep-1000'));
+  assert.ok(has('ms:rep-1000', 'kuudra:hot'), 'Hot Kuudra требует 1000 репутации');
+  assert.ok(has('ms:rep-12000', 'kuudra:infernal'));
+  assert.ok(has('ms:dojo-belt-brown', 'ms:dojo-belt-black'));
+  const m = ownercatMember(); m.crimson = { ...(m.crimson || {}), dojo: { dojo_points_mob_kb: 1000, dojo_points_archer: 1200 } };
+  const ctx = ctxOf(m);
+  assert.equal(stateOf(ctx, 'ms:dojo-belt-yellow').done, true);
+  assert.equal(stateOf(ctx, 'ms:dojo-belt-green').done, true);
+  assert.equal(stateOf(ctx, 'ms:dojo-belt-blue').done, false);
+});

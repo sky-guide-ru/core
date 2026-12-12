@@ -1,0 +1,120 @@
+// Узлы-состояния: что уже есть у игрока. Id разбирается по префиксу, отдельно узлы не описываются.
+//   skill:<скилл>:<ур>   catacombs:<ур>   floor:F0..F7 | M1..M7 (пройден хоть раз)
+//   slayer_boss:<слеер>:<тир> (убит этот тир или выше)   slayer:<слеер>:<ур>
+//   kuudra:<тир> (пройден хоть раз)   rep:any:<N> (в любой фракции)   hotm:<ур>   mp:<N>   money:<N> (на руках и в банке)
+//   island:<id> — доступ: выполнены все требования из графа (посещение по профилю не видно)
+//   ms:<id> — именованные узлы из `MILESTONES`
+import { visitedAreas } from '../rift/index.js';
+import { MILESTONES, requirementOf } from './graph.js';
+import LADDERS from '../advisor/data/ladders.json' with { type: 'json' };
+import { hotfLevel } from '../parse/leveling.js';
+import { gardenLevel } from '../calc/garden-level.js';
+import { TROPHY_INFO } from '../guides/trophy-data.js';
+import { ladderState } from '../advisor/lib/rules/gear.js';
+
+const DOJO_KEYS = ['mob_kb', 'wall_jump', 'archer', 'sword_swap', 'snake', 'lock_head', 'fireball']; // ключи испытаний Dojo в API (guides/crimson-data.js)
+const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+/**
+ * Проверка цели-рубежа по профилю. Виды: always; ladder (лестница снаряжения); owned (есть любой из предметов);
+ * conds (цель — «открыто»: выполнены все её условия из `requires`); any (любая из вложенных проверок);
+ * hotm / skill / museum / bestiary / garden / crystals / kills — признаки из профиля (то, что API реально отдаёт).
+ */
+export function checkDone(ctx, c, id) {
+  const m = ctx.m;
+  if (c.always) return true;
+  if (c.ladder) { const l = LADDERS.ladders.find(x => x.id === c.ladder); return !!l && ladderState(ctx, l).best >= 0; }
+  if (c.ladderTier) { const l = LADDERS.ladders.find(x => x.id === c.ladderTier[0]); return !!l && ladderState(ctx, l).best >= c.ladderTier[1]; }
+  if (c.owned) return c.owned.some(i => ctx.owned?.has(i));
+  if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));
+  if (c.any) return c.any.some(x => checkDone(ctx, x, id));
+  if (c.slayerLevel) return num(m.slayers?.[c.slayerLevel[0]]?.level) >= c.slayerLevel[1];
+  if (c.cata != null) return num(m.dungeons?.catacombs?.level) >= c.cata;
+  if (c.col) { const k = String(c.col).replace('-', ':'); return Math.max(num(m.collections?.[k]), num(m.collections?.[c.col]), num(m.coop?.collections?.[k])) > 0; }
+  if (c.hotf != null) return hotfLevel(num(m.hotfXp)).level >= c.hotf;
+  if (c.gardenLevel != null) return gardenLevel(num(m.garden?.experience)).level >= c.gardenLevel;
+  if (c.hotm != null) return num(m.mining?.hotm?.level) >= c.hotm;
+  if (c.skill) return num(m.skills?.[c.skill[0]]?.level) >= c.skill[1];
+  if (c.museum) return num(m.museum?.count) > 0;                       // Museum: есть хотя бы одно пожертвование
+  if (c.bestiary != null) return num(m.bestiaryMilestone) >= c.bestiary; // Bestiary: забранная веха
+  if (c.garden === 'started') return num(m.garden?.experience) > 0 || num(m.garden?.unlockedPlots) > 0;
+  if (c.gardenPlots != null) return num(m.garden?.unlockedPlots) >= c.gardenPlots;
+  if (c.crystals) return num(m.mining?.nucleusRuns) > 0 || Object.values(m.mining?.crystals || {}).some(x => num(x.found) > 0); // заход в Crystal Hollows
+  if (c.kills) { const k = m.fishing?.kills || {}; return Object.keys(k).some(n => c.kills.some(p => n.startsWith(p)) && num(k[n]) > 0); }
+  if (c.faction) return !!m.crimson?.faction; // выбрана фракция Crimson Isle
+  if (c.repMin != null) return Math.max(num(m.crimson?.barbarianRep), num(m.crimson?.mageRep)) >= c.repMin; // репутация в любой фракции
+  if (c.dojoPoints != null) return DOJO_KEYS.reduce((t, k) => t + num(m.crimson?.dojo?.[`dojo_points_${k}`]), 0) >= c.dojoPoints; // сумма лучших очков Dojo
+  if (c.dojoTried) return DOJO_KEYS.some(k => m.crimson?.dojo?.[`dojo_points_${k}`] != null);
+  if (c.riftArea) return visitedAreas(m.rift || {}).has(c.riftArea) && (c.riftArea !== 'wyld_woods' || !!m.rift); // зона Rift посещена
+  if (c.riftCharm) return (m.rift?.trophies || []).map(x => String(x).toLowerCase()).includes(c.riftCharm); // таймчарм поставлен в галерею
+  if (c.rift === 'cloak') return !!m.rift?.boughtCloak;
+  if (c.essencePerks) return c.essencePerks.some(k => num(m.perks?.[k]) > 0); // куплен хотя бы один перк магазина
+  if (c.event) return false; // событие по профилю не видно: цель-источник, в маршрут не берётся
+  if (c.pet) return (m.pets || []).some(p => p?.type === c.pet); // питомец этого вида есть, любой редкости
+  if (c.bestiaryKill) { const re = new RegExp(c.bestiaryKill[0]), ex = c.bestiaryKill[1] ? new RegExp(c.bestiaryKill[1]) : null; return Object.entries(m.bestiaryKills || {}).some(([k, v]) => re.test(k) && !(ex && ex.test(k)) && num(v) > 0); } // убийства по Bestiary (драконы)
+  return false;
+}
+
+/**
+ * Состояние узла по профилю.
+ * @returns {{ done: boolean, have: number|null, need: number|null, kind: string }}
+ *   have/need — текущее и нужное значение для узлов-счётчиков (уровень, репутация), иначе null.
+ */
+export function stateOf(ctx, id) {
+  const m = ctx.m;
+  const p = String(id).split(':');
+  const counter = (kind, have, need) => ({ done: have >= need, have, need, kind });
+  const flag = (kind, done) => ({ done: !!done, have: null, need: null, kind });
+  switch (p[0]) {
+    case 'skill': return counter('skill', num(m.skills?.[p[1]]?.level), num(p[2]));
+    case 'catacombs': return counter('catacombs', num(m.dungeons?.catacombs?.level), num(p[1]));
+    case 'floor': {
+      const master = p[1][0] === 'M';
+      const n = p[1].slice(1);
+      return flag('floor', num((master ? m.dungeons?.masterFloors : m.dungeons?.floors)?.[n]) > 0);
+    }
+    case 'slayer_boss': {
+      const kills = m.slayers?.[p[1]]?.kills || {};
+      return flag('slayer_boss', Object.entries(kills).some(([t, k]) => num(t) >= num(p[2]) && num(k) > 0));
+    }
+    case 'slayer': return counter('slayer', num(m.slayers?.[p[1]]?.level), num(p[2]));
+    case 'kuudra': return flag('kuudra', num(m.crimson?.kuudra?.[p[1]]) > 0);
+    case 'rep': return counter('rep', Math.max(num(m.crimson?.barbarianRep), num(m.crimson?.mageRep)), num(p[2]));
+    case 'hotm': return counter('hotm', num(m.mining?.hotm?.level), num(p[1]));
+    case 'mp': return counter('mp', num(m.magicalPower), num(p[1]));
+    case 'money': return counter('money', num(ctx.liquid), num(p[1]));
+    case 'island': {
+      const req = requirementOf(id);
+      return flag('island', !req || req.needs.every(n => needDone(ctx, n)));
+    }
+    case 'sb': return counter('sb', num(m.sbLevel), num(p[1]));
+    case 'coll': { // coll:<ID>:<тир> — порог тира из opts.collectionTiers (ресурс Hypixel); без порогов не засчитываем
+      const th = ctx.opts?.collectionTiers?.[p[1]]?.[num(p[2]) - 1];
+      const have = Math.max(num(m.collections?.[p[1]]), num(m.coop?.collections?.[p[1]]));
+      return th == null ? { done: false, have, need: null, kind: 'coll' } : { done: have >= th, have, need: th, kind: 'coll' };
+    }
+    case 'trophy': { // звания Odger: Novice — 15 Trophy Fish Bronze и выше; Adept — Silver и выше каждого вида
+      const tf = m.fishing?.trophyFish || {};
+      const n = k => num(tf[k]);
+      const upper = (sp, from) => (['bronze', 'silver', 'gold', 'diamond'].slice(from)).reduce((a, t) => a + n(`${sp}_${t}`), 0);
+      if (p[1] === 'novice') return counter('trophy', Object.keys(TROPHY_INFO).reduce((a, sp) => a + upper(sp, 0), 0), 15);
+      if (p[1] === 'adept') return counter('trophy', Object.keys(TROPHY_INFO).filter(sp => upper(sp, 1) > 0).length, Object.keys(TROPHY_INFO).length);
+      return flag('unknown', false);
+    }
+    case 'acc':
+    case 'pet':
+    case 'ld':
+    case 'col':
+    case 'ms': {
+      const ms = MILESTONES[id];
+      if (!ms?.check) return flag('untracked', false); // выполненность по профилю не видна
+      return flag('milestone', checkDone(ctx, ms.check, id));
+    }
+    default: return flag('unknown', false);
+  }
+}
+
+/** Выполнено ли требование: строка — один узел, `{ any }` — любой из списка */
+export function needDone(ctx, need) {
+  return typeof need === 'string' ? stateOf(ctx, need).done : need.any.some(n => stateOf(ctx, n).done);
+}

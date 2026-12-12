@@ -4,6 +4,8 @@
 
 const SECRETS = 'Сундуки-секреты в Catacombs.';
 const CH = 'Treasure Chest в Crystal Hollows и награда за Crystal Nucleus.';
+// where — остров справочника (island:*), где способ работает; по нему «Что делать» связывает Essence с зоной
+const HOLLOWS = 'crystal_hollows';
 
 export const ESSENCE_WAYS = {
   ESSENCE_WITHER: [
@@ -11,12 +13,12 @@ export const ESSENCE_WAYS = {
     { text: 'Dungeon Hub Race у Guildford в Dungeon Hub: 3–6 шт. за каждый заезд.' },
   ],
   ESSENCE_DIAMOND: [
-    { text: CH, main: true },
+    { text: CH, main: true, where: HOLLOWS },
     { text: SECRETS },
     { text: 'Diamond Heads в Boss Collections, открытие магазина Gemma и визитёр Gemma на Garden.' },
   ],
   ESSENCE_GOLD: [
-    { text: CH, main: true },
+    { text: CH, main: true, where: HOLLOWS },
     { text: 'Сундуки-секреты в Catacombs и Undead с модификатором Golden от Watcher.' },
     { text: 'Golden Heads в Boss Collections, открытие магазина Marigold, визитёры Gold Forger и Marigold на Garden.' },
   ],
@@ -27,18 +29,18 @@ export const ESSENCE_WAYS = {
   ],
   ESSENCE_SPIDER: [
     { text: SECRETS },
-    { text: 'Визитёр Spider Tamer на Garden.' },
+    { text: 'Визитёр Spider Tamer на Garden.', where: 'garden' },
   ],
   ESSENCE_DRAGON: [
     { text: 'Визитёр Tyzzo на Garden.' },
   ],
   ESSENCE_FOREST: [
-    { text: 'Tree Gifts на Galatea.', main: true },
+    { text: 'Tree Gifts на Galatea.', main: true, where: 'galatea' },
     { text: 'Награды Starlyn Contest на Galatea.', main: true },
   ],
   ESSENCE_FOSSIL: [
     { text: 'Fossil Excavator в Glacite Tunnels.', main: true },
-    { text: 'Fossils в Glacite Mineshafts (блоки Quartz): 4–8 шт. за каждый.', main: true },
+    { text: 'Fossils в Glacite Mineshafts (блоки Quartz): 4–8 шт. за каждый.', main: true, where: 'mineshaft' },
     { text: 'Награды Dr. Stone и Fossil Muncher.' },
   ],
   ESSENCE_SAFARI: [
@@ -52,7 +54,7 @@ export function essenceSources(cards) {
   const out = [];
   for (const [id, list] of Object.entries(ESSENCE_WAYS)) {
     if (!cards.has(id)) continue;
-    for (const w of list) out.push({ kind: 'obtainment', output: id, count: 1, from: 'wiki', text: w.text, rank: w.main ? 1.5 : 3.5 });
+    for (const w of list) out.push({ kind: 'obtainment', output: id, count: 1, from: 'wiki', text: w.text, ...(w.where ? { where: w.where } : {}), rank: w.main ? 1.5 : 3.5 });
   }
   return out;
 }
