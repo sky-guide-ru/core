@@ -25,7 +25,7 @@
     "always": true
    }
   },
-  "ms:mining-dwarven": {
+  "island:mining_3": {
    "title": "Dwarven Mines",
    "titleEn": "Dwarven Mines",
    "branch": "mining",
@@ -43,7 +43,7 @@
     "conds": true
    }
   },
-  "ms:mining-hollows": {
+  "island:crystal_hollows": {
    "title": "Crystal Hollows",
    "titleEn": "Crystal Hollows",
    "branch": "mining",
@@ -244,7 +244,7 @@
    },
    "item": "VAMPIRE_DENTIST_RELIC"
   },
-  "ms:crimson-isle": {
+  "island:crimson_isle": {
    "title": "Crimson Isle",
    "titleEn": "Crimson Isle",
    "branch": "kuudra",
@@ -253,7 +253,7 @@
     "conds": true
    }
   },
-  "ms:farming-garden": {
+  "island:garden": {
    "title": "Garden",
    "titleEn": "Garden",
    "branch": "farming",
@@ -304,7 +304,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Bestiary: начать — поговорить с Bramass Beastslayer в Spiders Den (по профилю не видно)"
   },
-  "ms:hotm-1": {
+  "hotm:1": {
    "title": "Heart of the Mountain 1",
    "titleEn": "Heart of the Mountain 1",
    "branch": "mining",
@@ -313,7 +313,7 @@
     "hotm": 1
    }
   },
-  "ms:hotm-2": {
+  "hotm:2": {
    "title": "Heart of the Mountain 2",
    "titleEn": "Heart of the Mountain 2",
    "branch": "mining",
@@ -322,7 +322,7 @@
     "hotm": 2
    }
   },
-  "ms:hotm-3": {
+  "hotm:3": {
    "title": "Heart of the Mountain 3",
    "titleEn": "Heart of the Mountain 3",
    "branch": "mining",
@@ -331,7 +331,7 @@
     "hotm": 3
    }
   },
-  "ms:hotm-4": {
+  "hotm:4": {
    "title": "Heart of the Mountain 4",
    "titleEn": "Heart of the Mountain 4",
    "branch": "mining",
@@ -340,7 +340,7 @@
     "hotm": 4
    }
   },
-  "ms:hotm-5": {
+  "hotm:5": {
    "title": "Heart of the Mountain 5",
    "titleEn": "Heart of the Mountain 5",
    "branch": "mining",
@@ -349,7 +349,7 @@
     "hotm": 5
    }
   },
-  "ms:hotm-6": {
+  "hotm:6": {
    "title": "Heart of the Mountain 6",
    "titleEn": "Heart of the Mountain 6",
    "branch": "mining",
@@ -358,7 +358,7 @@
     "hotm": 6
    }
   },
-  "ms:hotm-7": {
+  "hotm:7": {
    "title": "Heart of the Mountain 7",
    "titleEn": "Heart of the Mountain 7",
    "branch": "mining",
@@ -367,7 +367,7 @@
     "hotm": 7
    }
   },
-  "ms:hotm-8": {
+  "hotm:8": {
    "title": "Heart of the Mountain 8",
    "titleEn": "Heart of the Mountain 8",
    "branch": "mining",
@@ -376,7 +376,7 @@
     "hotm": 8
    }
   },
-  "ms:hotm-9": {
+  "hotm:9": {
    "title": "Heart of the Mountain 9",
    "titleEn": "Heart of the Mountain 9",
    "branch": "mining",
@@ -385,7 +385,7 @@
     "hotm": 9
    }
   },
-  "ms:hotm-10": {
+  "hotm:10": {
    "title": "Heart of the Mountain 10",
    "titleEn": "Heart of the Mountain 10",
    "branch": "mining",
@@ -394,7 +394,7 @@
     "hotm": 10
    }
   },
-  "ms:garden-lvl-2": {
+  "garden:2": {
    "title": "Garden 2",
    "titleEn": "Garden Level 2",
    "branch": "farming",
@@ -403,7 +403,7 @@
     "gardenLevel": 2
    }
   },
-  "ms:garden-lvl-3": {
+  "garden:3": {
    "title": "Garden 3",
    "titleEn": "Garden Level 3",
    "branch": "farming",
@@ -412,7 +412,7 @@
     "gardenLevel": 3
    }
   },
-  "ms:garden-lvl-4": {
+  "garden:4": {
    "title": "Garden 4",
    "titleEn": "Garden Level 4",
    "branch": "farming",
@@ -421,7 +421,7 @@
     "gardenLevel": 4
    }
   },
-  "ms:garden-lvl-5": {
+  "garden:5": {
    "title": "Garden 5",
    "titleEn": "Garden Level 5",
    "branch": "farming",
@@ -430,7 +430,7 @@
     "gardenLevel": 5
    }
   },
-  "ms:garden-lvl-6": {
+  "garden:6": {
    "title": "Garden 6",
    "titleEn": "Garden Level 6",
    "branch": "farming",
@@ -439,7 +439,7 @@
     "gardenLevel": 6
    }
   },
-  "ms:garden-lvl-7": {
+  "garden:7": {
    "title": "Garden 7",
    "titleEn": "Garden Level 7",
    "branch": "farming",
@@ -448,7 +448,7 @@
     "gardenLevel": 7
    }
   },
-  "ms:garden-lvl-8": {
+  "garden:8": {
    "title": "Garden 8",
    "titleEn": "Garden Level 8",
    "branch": "farming",
@@ -457,7 +457,7 @@
     "gardenLevel": 8
    }
   },
-  "ms:garden-lvl-9": {
+  "garden:9": {
    "title": "Garden 9",
    "titleEn": "Garden Level 9",
    "branch": "farming",
@@ -466,7 +466,7 @@
     "gardenLevel": 9
    }
   },
-  "ms:garden-lvl-10": {
+  "garden:10": {
    "title": "Garden 10",
    "titleEn": "Garden Level 10",
    "branch": "farming",
@@ -475,7 +475,7 @@
     "gardenLevel": 10
    }
   },
-  "ms:garden-lvl-11": {
+  "garden:11": {
    "title": "Garden 11",
    "titleEn": "Garden Level 11",
    "branch": "farming",
@@ -484,7 +484,7 @@
     "gardenLevel": 11
    }
   },
-  "ms:garden-lvl-12": {
+  "garden:12": {
    "title": "Garden 12",
    "titleEn": "Garden Level 12",
    "branch": "farming",
@@ -493,7 +493,7 @@
     "gardenLevel": 12
    }
   },
-  "ms:garden-lvl-13": {
+  "garden:13": {
    "title": "Garden 13",
    "titleEn": "Garden Level 13",
    "branch": "farming",
@@ -502,7 +502,7 @@
     "gardenLevel": 13
    }
   },
-  "ms:garden-lvl-14": {
+  "garden:14": {
    "title": "Garden 14",
    "titleEn": "Garden Level 14",
    "branch": "farming",
@@ -511,7 +511,7 @@
     "gardenLevel": 14
    }
   },
-  "ms:garden-lvl-15": {
+  "garden:15": {
    "title": "Garden 15",
    "titleEn": "Garden Level 15",
    "branch": "farming",
@@ -520,7 +520,7 @@
     "gardenLevel": 15
    }
   },
-  "ms:hotf-1": {
+  "hotf:1": {
    "title": "Heart of the Forest 1",
    "titleEn": "Heart of the Forest 1",
    "branch": "foraging",
@@ -530,7 +530,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:hotf-2": {
+  "hotf:2": {
    "title": "Heart of the Forest 2",
    "titleEn": "Heart of the Forest 2",
    "branch": "foraging",
@@ -540,7 +540,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:hotf-3": {
+  "hotf:3": {
    "title": "Heart of the Forest 3",
    "titleEn": "Heart of the Forest 3",
    "branch": "foraging",
@@ -550,7 +550,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:hotf-4": {
+  "hotf:4": {
    "title": "Heart of the Forest 4",
    "titleEn": "Heart of the Forest 4",
    "branch": "foraging",
@@ -560,7 +560,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:hotf-5": {
+  "hotf:5": {
    "title": "Heart of the Forest 5",
    "titleEn": "Heart of the Forest 5",
    "branch": "foraging",
@@ -570,7 +570,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:hotf-6": {
+  "hotf:6": {
    "title": "Heart of the Forest 6",
    "titleEn": "Heart of the Forest 6",
    "branch": "foraging",
@@ -580,7 +580,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:hotf-7": {
+  "hotf:7": {
    "title": "Heart of the Forest 7",
    "titleEn": "Heart of the Forest 7",
    "branch": "foraging",
@@ -590,7 +590,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:hotf-8": {
+  "hotf:8": {
    "title": "Heart of the Forest 8",
    "titleEn": "Heart of the Forest 8",
    "branch": "foraging",
@@ -600,7 +600,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
   },
-  "ms:dragons-end": {
+  "island:combat_3": {
    "title": "Драконы The End: первый убитый",
    "titleEn": "The End dragons: first kill",
    "branch": "dragons",
@@ -647,7 +647,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Traveling Zoo: событие в Hub, Oringo в Village три игровых дня и продаёт питомцев; в профиле не видно"
   },
-  "ms:backwater-bayou": {
+  "island:fishing_1": {
    "title": "Backwater Bayou",
    "titleEn": "Backwater Bayou",
    "branch": "fishing",
@@ -757,7 +757,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: каждые 10 Accessory Power дают 1 Tuning Point у Maxwell"
   },
-  "ms:mining-glacite": {
+  "island:mineshaft": {
    "title": "Glacite Tunnels",
    "titleEn": "Glacite Tunnels",
    "branch": "mining",
@@ -975,7 +975,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Factions и Crimson Isle Main Questline: фракцию (Mages или Barbarians) выбирают в начале сюжетной линии с Elle"
   },
-  "ms:rep-1000": {
+  "rep:any:1000": {
    "title": "Репутация: Friendly (1000)",
    "titleEn": "Reputation: Friendly (1000)",
    "branch": "kuudra",
@@ -985,7 +985,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Friendly с 1000 репутации, +5 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
   },
-  "ms:rep-3000": {
+  "rep:any:3000": {
    "title": "Репутация: Trusted (3000)",
    "titleEn": "Reputation: Trusted (3000)",
    "branch": "kuudra",
@@ -995,7 +995,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Trusted с 3000 репутации, +10 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
   },
-  "ms:rep-7000": {
+  "rep:any:7000": {
    "title": "Репутация: Honored (7000)",
    "titleEn": "Reputation: Honored (7000)",
    "branch": "kuudra",
@@ -1005,7 +1005,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Honored с 7000 репутации, +20 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
   },
-  "ms:rep-12000": {
+  "rep:any:12000": {
    "title": "Репутация: Hero (12000)",
    "titleEn": "Reputation: Hero (12000)",
    "branch": "kuudra",
@@ -1266,7 +1266,7 @@
    "note": "расходится с кодом: vampireStart пишет «Sven T3»; сверить в игре до переноса. Доступ в Stillgore Château (Rift) — отдельный узел, добавится вместе с Rift"
   },
   {
-   "to": "island:crimson",
+   "to": "island:crimson_isle",
    "needs": [
     "skill:combat:22"
    ],
@@ -1274,7 +1274,7 @@
    "checked": "2026-12-11"
   },
   {
-   "to": "island:dwarven",
+   "to": "island:mining_3",
    "needs": [
     "skill:mining:12"
    ],
@@ -1283,7 +1283,7 @@
    "note": "страница вики могла не обновиться после 0.28 (Mining Remastered); квест Rhys по профилю не проверяется"
   },
   {
-   "to": "island:crystal",
+   "to": "island:crystal_hollows",
    "needs": [
     "skill:mining:12",
     "hotm:4"
@@ -1294,7 +1294,7 @@
   {
    "to": "kuudra:basic",
    "needs": [
-    "island:crimson"
+    "island:crimson_isle"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Kuudra",
    "checked": "2026-12-11"
@@ -1337,35 +1337,11 @@
    "checked": "2026-12-11"
   },
   {
-   "to": "ms:mining-dwarven",
-   "needs": [
-    "island:dwarven"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Dwarven Mines (см. island:dwarven)",
-   "checked": "2026-12-11"
-  },
-  {
    "to": "ms:mining-forge",
    "needs": [
     "hotm:2"
    ],
    "src": "audit/mining-hotm-audit-1211.md: «Forge с HotM 2 — совпадает (вики The_Forge)»",
-   "checked": "2026-12-11"
-  },
-  {
-   "to": "ms:mining-hollows",
-   "needs": [
-    "island:crystal"
-   ],
-   "src": "audit/mining-hotm-audit-1211.md: Mining 12 и HotM 4 (вики Crystal_Hollows)",
-   "checked": "2026-12-11"
-  },
-  {
-   "to": "ms:crimson-isle",
-   "needs": [
-    "island:crimson"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Crimson Isle: Combat 22 (см. island:crimson)",
    "checked": "2026-12-11"
   },
   {
@@ -1420,7 +1396,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:farming-garden",
+   "to": "island:garden",
    "needs": [
     "sb:5"
    ],
@@ -1710,19 +1686,6 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ld:dungeon-archer-weapon:1",
-   "needs": [
-    {
-     "any": [
-      "slayer:enderman:5",
-      "floor:F5"
-     ]
-    }
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Last Breath: Floor V (Livid V); Hypixel resources items: Juju Shortbow — Enderman Slayer 5",
-   "checked": "2026-12-12"
-  },
-  {
    "to": "ms:trophy-charm",
    "needs": [
     "skill:enchanting:25"
@@ -1733,7 +1696,7 @@
   {
    "to": "ms:garden-plots",
    "needs": [
-    "ms:farming-garden"
+    "island:garden"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, The Garden: 24 участка, открываются за Compost у Desk",
    "checked": "2026-12-12"
@@ -1748,7 +1711,7 @@
    "note": "Claude, 12.12.2026, на согласование"
   },
   {
-   "to": "ms:dragons-end",
+   "to": "island:combat_3",
    "needs": [
     "skill:combat:12"
    ],
@@ -1764,7 +1727,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:backwater-bayou",
+   "to": "island:fishing_1",
    "needs": [
     "skill:fishing:5"
    ],
@@ -1844,7 +1807,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:mining-glacite",
+   "to": "island:mineshaft",
    "needs": [
     "hotm:7"
    ],
@@ -1928,7 +1891,7 @@
   {
    "to": "ms:crimson-faction",
    "needs": [
-    "ms:crimson-isle"
+    "island:crimson_isle"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Factions: вступление после первых заданий Elle на Crimson Isle",
    "checked": "2026-12-12"
@@ -1936,7 +1899,7 @@
   {
    "to": "ms:dojo",
    "needs": [
-    "ms:crimson-isle"
+    "island:crimson_isle"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Dojo: на Crimson Isle (Combat 22)",
    "checked": "2026-12-12"
@@ -1944,7 +1907,7 @@
   {
    "to": "ms:vanquisher",
    "needs": [
-    "ms:crimson-isle"
+    "island:crimson_isle"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Vanquisher: спавнится на Crimson Isle",
    "checked": "2026-12-12"
@@ -1952,7 +1915,7 @@
   {
    "to": "ms:matriarch",
    "needs": [
-    "ms:crimson-isle"
+    "island:crimson_isle"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, The Matriarch: Matriarch's Lair на Crimson Isle",
    "checked": "2026-12-12"
@@ -2030,24 +1993,24 @@
   },
   {
    "from": "ms:start",
-   "to": "ms:mining-dwarven",
+   "to": "island:mining_3",
    "why": "Mining начинается с Dwarven Mines",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:mining-dwarven",
+   "from": "island:mining_3",
    "to": "ms:mining-forge",
    "why": "The Forge открывается с HotM 2, он появляется в Dwarven Mines",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:mining-forge",
-   "to": "ms:mining-hollows",
+   "to": "island:crystal_hollows",
    "why": "Crystal Hollows нужен HotM 4 — следующий рубеж после Forge",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:mining-hollows",
+   "from": "island:crystal_hollows",
    "to": "ms:mining-sorrow",
    "why": "Sorrow Armor — броня майнера с HotM 5",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -2059,7 +2022,7 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:crimson-isle",
+   "from": "island:crimson_isle",
    "to": "ms:fishing-lava-rod",
    "why": "Starter Lava Rod бесплатно даёт Odger на Crimson Isle",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -2150,24 +2113,24 @@
   },
   {
    "from": "ms:start",
-   "to": "ms:crimson-isle",
+   "to": "island:crimson_isle",
    "why": "Crimson Isle открывается с Combat 22: новая зона и Kuudra",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:crimson-isle",
+   "from": "island:crimson_isle",
    "to": "kuudra:basic",
    "why": "Kuudra Basic — первая цель на Crimson Isle",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:farming-garden",
+   "to": "island:garden",
    "why": "доступно с нуля: Garden открывается с SkyBlock Level 5, его даёт любая игра",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:farming-garden",
+   "from": "island:garden",
    "to": "ms:garden-plots",
    "why": "участки Garden — следующий шаг после открытия Garden",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -2197,199 +2160,199 @@
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:mining-dwarven",
-   "to": "ms:hotm-1",
+   "from": "island:mining_3",
+   "to": "hotm:1",
    "why": "HotM 1 — первый опыт в шахтах",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-1",
-   "to": "ms:hotm-2",
+   "from": "hotm:1",
+   "to": "hotm:2",
    "why": "HotM 2 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-2",
-   "to": "ms:hotm-3",
+   "from": "hotm:2",
+   "to": "hotm:3",
    "why": "HotM 3 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-3",
-   "to": "ms:hotm-4",
+   "from": "hotm:3",
+   "to": "hotm:4",
    "why": "HotM 4 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-4",
-   "to": "ms:hotm-5",
+   "from": "hotm:4",
+   "to": "hotm:5",
    "why": "HotM 5 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-5",
-   "to": "ms:hotm-6",
+   "from": "hotm:5",
+   "to": "hotm:6",
    "why": "HotM 6 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-6",
-   "to": "ms:hotm-7",
+   "from": "hotm:6",
+   "to": "hotm:7",
    "why": "HotM 7 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-7",
-   "to": "ms:hotm-8",
+   "from": "hotm:7",
+   "to": "hotm:8",
    "why": "HotM 8 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-8",
-   "to": "ms:hotm-9",
+   "from": "hotm:8",
+   "to": "hotm:9",
    "why": "HotM 9 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:hotm-9",
-   "to": "ms:hotm-10",
+   "from": "hotm:9",
+   "to": "hotm:10",
    "why": "HotM 10 — следующий уровень дерева перков",
    "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
   },
   {
-   "from": "ms:farming-garden",
-   "to": "ms:garden-lvl-2",
+   "from": "island:garden",
+   "to": "garden:2",
    "why": "Garden 2: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-2",
-   "to": "ms:garden-lvl-3",
+   "from": "garden:2",
+   "to": "garden:3",
    "why": "Garden 3: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-3",
-   "to": "ms:garden-lvl-4",
+   "from": "garden:3",
+   "to": "garden:4",
    "why": "Garden 4: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-4",
-   "to": "ms:garden-lvl-5",
+   "from": "garden:4",
+   "to": "garden:5",
    "why": "Garden 5: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-5",
-   "to": "ms:garden-lvl-6",
+   "from": "garden:5",
+   "to": "garden:6",
    "why": "Garden 6: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-6",
-   "to": "ms:garden-lvl-7",
+   "from": "garden:6",
+   "to": "garden:7",
    "why": "Garden 7: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-7",
-   "to": "ms:garden-lvl-8",
+   "from": "garden:7",
+   "to": "garden:8",
    "why": "Garden 8: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-8",
-   "to": "ms:garden-lvl-9",
+   "from": "garden:8",
+   "to": "garden:9",
    "why": "Garden 9: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-9",
-   "to": "ms:garden-lvl-10",
+   "from": "garden:9",
+   "to": "garden:10",
    "why": "Garden 10: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-10",
-   "to": "ms:garden-lvl-11",
+   "from": "garden:10",
+   "to": "garden:11",
    "why": "Garden 11: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-11",
-   "to": "ms:garden-lvl-12",
+   "from": "garden:11",
+   "to": "garden:12",
    "why": "Garden 12: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-12",
-   "to": "ms:garden-lvl-13",
+   "from": "garden:12",
+   "to": "garden:13",
    "why": "Garden 13: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-13",
-   "to": "ms:garden-lvl-14",
+   "from": "garden:13",
+   "to": "garden:14",
    "why": "Garden 14: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:garden-lvl-14",
-   "to": "ms:garden-lvl-15",
+   "from": "garden:14",
+   "to": "garden:15",
    "why": "Garden 15: опыт от Milestones и посетителей, новые культуры и апгрейды",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
    "from": "ms:foraging-fig",
-   "to": "ms:hotf-1",
+   "to": "hotf:1",
    "why": "HotF 1: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:hotf-1",
-   "to": "ms:hotf-2",
+   "from": "hotf:1",
+   "to": "hotf:2",
    "why": "HotF 2: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:hotf-2",
-   "to": "ms:hotf-3",
+   "from": "hotf:2",
+   "to": "hotf:3",
    "why": "HotF 3: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:hotf-3",
-   "to": "ms:hotf-4",
+   "from": "hotf:3",
+   "to": "hotf:4",
    "why": "HotF 4: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:hotf-4",
-   "to": "ms:hotf-5",
+   "from": "hotf:4",
+   "to": "hotf:5",
    "why": "HotF 5: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:hotf-5",
-   "to": "ms:hotf-6",
+   "from": "hotf:5",
+   "to": "hotf:6",
    "why": "HotF 6: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:hotf-6",
-   "to": "ms:hotf-7",
+   "from": "hotf:6",
+   "to": "hotf:7",
    "why": "HotF 7: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:hotf-7",
-   "to": "ms:hotf-8",
+   "from": "hotf:7",
+   "to": "hotf:8",
    "why": "HotF 8: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:dragons-end",
+   "from": "island:combat_3",
    "to": "ms:dragons-superior",
    "why": "Superior — один из 7 драконов того же боя в Dragon's Nest",
    "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
@@ -2540,25 +2503,25 @@
   },
   {
    "from": "ms:crimson-faction",
-   "to": "ms:rep-1000",
+   "to": "rep:any:1000",
    "why": "следующий титул фракции: Friendly",
    "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
   },
   {
-   "from": "ms:rep-1000",
-   "to": "ms:rep-3000",
+   "from": "rep:any:1000",
+   "to": "rep:any:3000",
    "why": "следующий титул фракции: Trusted",
    "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
   },
   {
-   "from": "ms:rep-3000",
-   "to": "ms:rep-7000",
+   "from": "rep:any:3000",
+   "to": "rep:any:7000",
    "why": "следующий титул фракции: Honored",
    "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
   },
   {
-   "from": "ms:rep-7000",
-   "to": "ms:rep-12000",
+   "from": "rep:any:7000",
+   "to": "rep:any:12000",
    "why": "следующий титул фракции: Hero",
    "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
   },
@@ -2756,7 +2719,7 @@
   "ms:bestiary": {
    "icon": "BONE"
   },
-  "ms:crimson-isle": {
+  "island:crimson_isle": {
    "icon": "BLAZE_ROD"
   },
   "ms:museum": {
@@ -2792,13 +2755,13 @@
   "ms:taming-epic": {
    "icon": "PET_ITEM_TIER_BOOST"
   },
-  "ms:mining-dwarven": {
+  "island:mining_3": {
    "icon": "MITHRIL_PICKAXE"
   },
   "ms:mining-forge": {
    "icon": "ANVIL"
   },
-  "ms:mining-hollows": {
+  "island:crystal_hollows": {
    "icon": "CRYSTAL_HOLLOWS_PORTAL"
   },
   "ms:mining-sorrow": {
@@ -2819,7 +2782,7 @@
   "ms:foraging-endgame": {
    "icon": "HONEYCOMB_NECKLACE"
   },
-  "ms:farming-garden": {
+  "island:garden": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
@@ -2838,135 +2801,135 @@
   "ms:first-weapon": {
    "icon": "DIAMOND_SWORD"
   },
-  "ms:garden-lvl-10": {
+  "garden:10": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-11": {
+  "garden:11": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-12": {
+  "garden:12": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-13": {
+  "garden:13": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-14": {
+  "garden:14": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-15": {
+  "garden:15": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-2": {
+  "garden:2": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-3": {
+  "garden:3": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-4": {
+  "garden:4": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-5": {
+  "garden:5": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-6": {
+  "garden:6": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-7": {
+  "garden:7": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-8": {
+  "garden:8": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-lvl-9": {
+  "garden:9": {
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:hotf-1": {
+  "hotf:1": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotf-2": {
+  "hotf:2": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotf-3": {
+  "hotf:3": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotf-4": {
+  "hotf:4": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotf-5": {
+  "hotf:5": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotf-6": {
+  "hotf:6": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotf-7": {
+  "hotf:7": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotf-8": {
+  "hotf:8": {
    "icon": "FIG_AXE",
    "iconWiki": "Heart of the Forest.png"
   },
-  "ms:hotm-1": {
+  "hotm:1": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-10": {
+  "hotm:10": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-2": {
+  "hotm:2": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-3": {
+  "hotm:3": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-4": {
+  "hotm:4": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-5": {
+  "hotm:5": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-6": {
+  "hotm:6": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-7": {
+  "hotm:7": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-8": {
+  "hotm:8": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:hotm-9": {
+  "hotm:9": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
   },
-  "ms:dragons-end": {
+  "island:combat_3": {
    "icon": "SUMMONING_EYE"
   },
   "ms:dragons-superior": {
@@ -2978,7 +2941,7 @@
   "ms:traveling-zoo": {
    "icon": "ORINGO_NPC"
   },
-  "ms:backwater-bayou": {
+  "island:fishing_1": {
    "icon": "FISHING_ROD"
   },
   "ms:acc-redstone-2": {
@@ -3011,7 +2974,7 @@
   "ms:acc-tuning": {
    "icon": "ACCESSORY_ENRICHMENT"
   },
-  "ms:mining-glacite": {
+  "island:mineshaft": {
    "icon": "GLACITE"
   },
   "ms:rift-area-wyld_woods": {
@@ -3050,16 +3013,16 @@
   "ms:crimson-faction": {
    "icon": "MAGMA_CREAM"
   },
-  "ms:rep-1000": {
+  "rep:any:1000": {
    "icon": "MAGMA_CREAM"
   },
-  "ms:rep-3000": {
+  "rep:any:3000": {
    "icon": "MAGMA_CREAM"
   },
-  "ms:rep-7000": {
+  "rep:any:7000": {
    "icon": "MAGMA_CREAM"
   },
-  "ms:rep-12000": {
+  "rep:any:12000": {
    "icon": "MAGMA_CREAM"
   },
   "ms:dojo": {

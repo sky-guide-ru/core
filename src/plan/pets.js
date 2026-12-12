@@ -6,18 +6,18 @@ const BY = 'Claude, 12.12.2026 (питомцы по этапам; на согл�
 const BRANCH = { mining: 'mining', farming: 'farming', foraging: 'foraging', fishing: 'fishing', trophy: 'fishing', combat: 'combat', dungeons: 'dungeons', slayers: 'slayers', crimson: 'kuudra' };
 const STAGE = { 1: 'early', 2: 'mid', 3: 'endgame' };
 // цель, с которой начинается линейка питомцев занятия
-const ANCHOR = { mining: 'ms:mining-dwarven', farming: 'ms:farming-garden', foraging: 'ms:skill-foraging-12', fishing: 'ms:skill-fishing-10', trophy: 'ms:trophy-line', combat: 'ms:skill-combat-5', dungeons: 'floor:F0', slayers: 'slayer_boss:zombie:1', crimson: 'ms:crimson-isle' };
+const ANCHOR = { mining: 'island:mining_3', farming: 'island:garden', foraging: 'skill:foraging:12', fishing: 'skill:fishing:10', trophy: 'ms:trophy-line', combat: 'skill:combat:5', dungeons: 'floor:F0', slayers: 'slayer_boss:zombie:1', crimson: 'island:crimson_isle' };
 // мобы NEU → цель, где их убивают (вики: Bal и Scatha — Crystal Hollows; Young Dragon — драконы The End)
-const MOB_GOAL = { BAL_BOSS: 'ms:mining-hollows', SCATHA_MONSTER: 'ms:mining-hollows', YOUNG_ENDER_DRAGON_BOSS: 'ms:dragons-end' };
+const MOB_GOAL = { BAL_BOSS: 'island:crystal_hollows', SCATHA_MONSTER: 'island:crystal_hollows', YOUNG_ENDER_DRAGON_BOSS: 'island:combat_3' };
 // NPC → цель доступа к нему (вики hypixelskyblock.minecraft.wiki, 12.12.2026): Oringo — событие Traveling Zoo в Hub; Bea и Angler Marvin в Hub с нуля;
 // Agatha (Murkwater Loch) и Miria (Torrhus Canyon) — Galatea; Pesthunter Phillip — с Garden 5; Junker Joel — Backwater Bayou (Fishing 5 + Captain Baha); Golden Dragon Egg — Dragon's Lair в Crystal Hollows
-const NPC_GOAL = { ORINGO: 'ms:traveling-zoo', BEA: 'ms:start', ANGLER_MARVIN: 'ms:start', AGATHA: 'ms:hunting-galatea', MIRIA: 'ms:hunting-galatea', PESTHUNTER_PHILLIP: 'ms:garden-lvl-5', JUNKER_JOEL: 'ms:backwater-bayou', GOLDEN_DRAGON_EGG: 'ms:mining-hollows' };
+const NPC_GOAL = { ORINGO: 'ms:traveling-zoo', BEA: 'ms:start', ANGLER_MARVIN: 'ms:start', AGATHA: 'ms:hunting-galatea', MIRIA: 'ms:hunting-galatea', PESTHUNTER_PHILLIP: 'garden:5', JUNKER_JOEL: 'island:fishing_1', GOLDEN_DRAGON_EGG: 'island:crystal_hollows' };
 const NPC_WHERE = { BEA: 'Bea в Pet Care (Hub)', ANGLER_MARVIN: 'Angler Marvin в Fishing Outpost (Hub)' };
 // питомцы без рецепта в NEU — по вики: откуда берутся
 const WIKI_PET = {
-  ARMADILLO: { from: 'ms:mining-hollows', kind: 'wiki_drop', how: 'яйцо Prehistoric Egg из сундуков Crystal Hollows и Crystal Nucleus, вылупляется за шаги' },
+  ARMADILLO: { from: 'island:crystal_hollows', kind: 'wiki_drop', how: 'яйцо Prehistoric Egg из сундуков Crystal Hollows и Crystal Nucleus, вылупляется за шаги' },
   BLAZE: { coll: { id: 'BLAZE_ROD', tier: 6 }, how: 'крафт после Blaze Rod VI' },
-  ORCHID_MANTIS: { from: 'ms:farming-garden', kind: 'wiki_drop', how: 'Floral Gelatin с Wild Rose в Garden' },
+  ORCHID_MANTIS: { from: 'island:garden', kind: 'wiki_drop', how: 'Floral Gelatin с Wild Rose в Garden' },
   JELLYFISH: { from: 'ms:dark-auction', kind: 'auction', how: 'Dark Auction' },
   TURTLE: { from: 'ms:dark-auction', kind: 'auction', how: 'Dark Auction' },
   KUUDRA: { from: 'kuudra:basic', kind: 'wiki_drop', how: 'коллекция Kuudra I' },
@@ -43,7 +43,7 @@ export function petGoals() {
     if (p.slayer) needs.push(`slayer:${p.slayer.boss}:${p.slayer.level}`);
     if (needs.length) requires.push({ to: id, needs, src: NEU, checked: PETS.generated });
     let parent = false;
-    if (p.hotm) { sources.push({ from: `ms:hotm-${p.hotm}`, to: id, kind: 'forge', via: type, src: `NEU, ${PETS.generated}` }); parent = true; }
+    if (p.hotm) { sources.push({ from: `hotm:${p.hotm}`, to: id, kind: 'forge', via: type, src: `NEU, ${PETS.generated}` }); parent = true; }
     if (p.floor) { sources.push({ from: p.floor, to: id, kind: 'dungeon_chest', via: type, src: `NEU, ${PETS.generated}` }); parent = true; }
     if (p.mob && MOB_GOAL[p.mob]) { sources.push({ from: MOB_GOAL[p.mob], to: id, kind: 'mob_drop', via: type, src: `NEU, ${PETS.generated}` }); parent = true; }
     if (w?.from) { sources.push({ from: w.from, to: id, kind: w.kind, via: type, src: `вики hypixelskyblock.minecraft.wiki, ${PETS.generated}` }); parent = true; }

@@ -4,7 +4,7 @@ import { statusOf } from './route.js';
 import { stateOf } from './state.js';
 import { nodeInfo } from './describe.js';
 import { goalEdges } from './tree.js';
-import { isCondition } from './roles.js';
+import { isCondition, isGoal } from './roles.js';
 import { playerStage } from './stage.js';
 
 /** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
@@ -27,10 +27,10 @@ export function weightOf(id, seen = new Set(), edges = goalEdges()) {
   return w;
 }
 
-const goalIds = () => [...new Set([...Object.keys(MILESTONES), ...REQUIRES.map(r => r.to)])].filter(id => !isCondition(id));
+const goalIds = () => [...new Set([...Object.keys(MILESTONES), ...REQUIRES.map(r => r.to)])].filter(id => isGoal(id));
 
 const stepOf = (ctx, id, st) => ({
-  id, branch: branchOf(id), have: st.have, need: st.need,
+  id, branch: branchOf(id), have: st.have, need: st.need, title: nodeInfo(id).title, wiki: nodeInfo(id).wiki,
   why: OPENS.filter(o => o.from === id).map(o => ({ to: o.to, why: o.why })),
   weight: weightOf(id),
   blockers: st.blockers.map(b => ({ id: b, ...pick(statusOf(ctx, b)) })),
@@ -65,7 +65,7 @@ export function planFor(ctx, opts = {}) {
     if (st.done || st.kind === 'untracked' || MILESTONES[id]?.event) continue; // цель без проверки по профилю в маршрут не берём
     (st.ready ? ready : blocked).push(stepOf(ctx, id, st));
     // цель мешают только условия (уровень, репутация…): игроку нужен шаг «подтяни условие», иначе он упрётся в цель без подсказки
-    const cond = st.blockers.length && st.blockers.every(isCondition) ? st.blockers[0] : null;
+    const cond = st.blockers.length && st.blockers.every(b => isCondition(b) && !MILESTONES[b]) ? st.blockers[0] : null;
     if (cond) ready.push(trainStep(ctx, cond, id));
   }
   const cmp = (a, b) => b.weight - a.weight || a.id.localeCompare(b.id);

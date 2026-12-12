@@ -2,7 +2,7 @@
 // Рёбра дерева: `opens` (решение о маршруте, есть `why` и `by`) и выведенные из `requires` связи цель→цель (факт: «нужна победа на предыдущем»).
 import { REQUIRES, OPENS, MILESTONES, SOURCES, requirementOf } from './graph.js';
 import { providerOf } from './expand.js';
-import { isCondition } from './roles.js';
+import { isCondition, isGoal as isGoalIn } from './roles.js';
 import { nodeInfo } from './describe.js';
 import { statusOf } from './route.js';
 import { playerStage } from './stage.js';
@@ -16,7 +16,7 @@ const flat = needs => needs.flatMap(n => (typeof n === 'string' ? [n] : n.any));
  * Ребро от «Старта» с пометкой optionalStart отбрасывается, если у цели есть другой предок: со «Старта» остаётся только то, что и правда доступно с нуля.
  */
 export function goalEdgesOf(g) {
-  const isGoal = id => !isCondition(id);
+  const isGoal = id => isGoalIn(id, g.milestones);
   const edges = [];
   const seen = new Set();
   const add = e => { const k = `${e.from}>${e.to}`; if (seen.has(k) || e.from === e.to) return; seen.add(k); edges.push(e); };
@@ -63,7 +63,7 @@ export function goalTree(opts = {}) {
   const edges = goalEdges();
   const ids = new Set(Object.keys(MILESTONES));
   for (const e of edges) { ids.add(e.from); ids.add(e.to); }
-  for (const r of REQUIRES) if (!isCondition(r.to)) ids.add(r.to);
+  for (const r of REQUIRES) if (isGoalIn(r.to)) ids.add(r.to);
   const nodes = {};
   for (const id of [...ids].sort()) {
     nodes[id] = { ...nodeInfo(id, { card: opts.cards?.get?.(id) }), conditions: conditionsOf(id), children: [], parents: [] };

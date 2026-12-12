@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## Не выпущено (core#231, номер поставит выпуск, предложение 0.6.0)
+- plan: цели переименованы в id справочника: hotm:N, hotf:N, garden:N, skill:*:N, slayer:*:N, catacombs:N, rep:any:N, island:* (crystal_hollows, mining_3, crimson_isle, mineshaft, combat_3, garden, fishing_1); условие с записью в графе — и условие, и своя цель (`isGoal`)
 - plan: Essence и добыча материалов берутся из справочника (структурное `where` у способов Essence, острова/этажи/Kuudra из рёбер), вики-факты Titanium/Divan/Giant Fragments/Starter Lava Rod/Midas Staff из plan убраны: они уже в справочнике
 - plan: источники вещей целей считаются по рёбрам справочника (`setCatalog`), а не из своей копии materials.json; в тестах срез `test/fixtures/plan-catalog.json` (`node scripts/plan-fixture.mjs`)
 - plan: Crimson Isle — Vanquisher, Matriarch (Heavy Pearl), ключи Kuudra; Combat 22 для острова и Dojo сверен с вики (было 24 до 0.19.5)

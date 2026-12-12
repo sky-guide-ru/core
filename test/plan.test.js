@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { makeCtx } from '../src/advisor/lib/util.js';
-import { statusOf, stateOf, playerStage, REQUIRES, OPENS, unverified, requirementOf, setCatalog } from '../src/plan/index.js';
+import { isGoal, statusOf, stateOf, playerStage, REQUIRES, OPENS, unverified, requirementOf, setCatalog } from '../src/plan/index.js';
 // справочник-срез: источники вещей целей берутся из его рёбер (в api подключается живой справочник)
 setCatalog(JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8')));
 import { PARITY, parityOf } from '../src/plan/parity.js';
@@ -16,7 +16,7 @@ test('новичок: Entrance закрыт Combat 15, Crimson Isle закрыт
   const ctx = ctxOf(newbieMember());
   assert.deepEqual(statusOf(ctx, 'floor:F0').blockers, ['skill:combat:15']);
   assert.equal(statusOf(ctx, 'floor:F0').ready, false);
-  assert.deepEqual(statusOf(ctx, 'island:crimson').blockers, ['skill:combat:22']);
+  assert.deepEqual(statusOf(ctx, 'island:crimson_isle').blockers, ['skill:combat:22']);
   assert.ok(statusOf(ctx, 'kuudra:burning').blockers.includes('skill:combat:22'));
   assert.equal(stateOf(ctx, 'skill:combat:15').have, 12);
   assert.equal(stateOf(ctx, 'skill:combat:15').need, 15);
@@ -83,7 +83,7 @@ test('несверенные факты видны в отчёте: M4–M7 (в�
   const list = unverified();
   const ids = list.map(u => u.to);
   for (const f of ['floor:M4', 'floor:M7']) assert.ok(ids.includes(f), f);
-  assert.ok(!ids.includes('floor:M1') && !ids.includes('floor:M3') && !ids.includes('floor:F7') && !ids.includes('island:crimson') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
+  assert.ok(!ids.includes('floor:M1') && !ids.includes('floor:M3') && !ids.includes('floor:F7') && !ids.includes('island:crimson_isle') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
   for (const u of list) assert.ok(u.note, u.to);
 });
 
@@ -146,7 +146,7 @@ test('planFor: у новичка то, что закрыто, уходит в ne
   const kuudra = p.next.find(s => s.id === 'kuudra:basic');
   assert.ok(kuudra && kuudra.blockers.some(b => b.id === 'skill:combat:22'));
   assert.ok(!p.now.some(s => s.id === 'kuudra:basic'));
-  assert.ok(!p.next.some(s => isCondition(s.id)), 'условия не бывают шагами маршрута');
+  assert.ok(!p.next.some(s => !isGoal(s.id)), 'условия без своей цели не бывают шагами маршрута');
 });
 
 test('branchSlice: срез ветки совпадает с шагом этой ветки на странице', () => {
@@ -240,13 +240,15 @@ test('nodeInfo: описание руками из `nodes` главнее выв
 
 import { goalTree, goalEdges, isCondition, roleOf } from '../src/plan/index.js';
 
-test('роли: уровни, деньги и доступ — условия; рёбра opens только между целями', () => {
-  assert.equal(roleOf('skill:combat:15'), 'condition');
-  assert.equal(roleOf('island:crimson'), 'condition');
+test('роли: деньги и MP — условия; уровни и острова с записью в графе — ещё и свои цели; рёбра opens только между целями', () => {
+  assert.equal(roleOf('money:1000'), 'condition');
+  assert.equal(roleOf('mp:10'), 'condition');
+  assert.equal(roleOf('skill:combat:15'), 'goal');
+  assert.equal(roleOf('island:crimson_isle'), 'goal');
   assert.equal(roleOf('floor:F0'), 'goal');
   assert.equal(roleOf('ms:first-armor'), 'goal');
-  for (const o of OPENS) assert.ok(!isCondition(o.from) && !isCondition(o.to), `${o.from}>${o.to}`);
-  const bad = [{ op: 'add', kind: 'opens', key: 'skill:combat:15>floor:F0', value: { from: 'skill:combat:15', to: 'floor:F0', why: 'x', by: 'в' }, by: 'в', at: '2026-12-12', why: 'тест' }];
+  for (const o of OPENS) assert.ok(isGoal(o.from) && isGoal(o.to), `${o.from}>${o.to}`);
+  const bad = [{ op: 'add', kind: 'opens', key: 'money:1000>floor:F0', value: { from: 'money:1000', to: 'floor:F0', why: 'x', by: 'в' }, by: 'в', at: '2026-12-12', why: 'тест' }];
   assert.ok(validateOverlay(BASE, bad).some(e => /только между целями/.test(e)));
 });
 
@@ -255,11 +257,11 @@ test('goalTree: сверху вниз, ветки расходятся, усло
   assert.deepEqual(t.roots, ['ms:start']); // одно дерево с одним входом
   assert.ok(t.nodes['ms:start'].children.includes('ms:first-armor') && t.nodes['ms:start'].children.includes('ms:first-weapon'));
   assert.ok(!t.roots.some(isCondition));
-  assert.ok(Object.keys(t.nodes).every(id => !isCondition(id)));
+  assert.ok(Object.keys(t.nodes).every(id => isGoal(id)));
   assert.ok(t.nodes['ms:first-armor'].children.includes('floor:F0'));
   assert.ok(t.nodes['floor:F0'].conditions.some(c => c.id === 'skill:combat:15'));
   // Crimson Isle раскрыт до своего условия
-  const k = t.nodes['kuudra:basic'].conditions.find(c => c.id === 'island:crimson');
+  const k = t.nodes['kuudra:basic'].conditions.find(c => c.id === 'island:crimson_isle');
   assert.ok(k.via.some(c => c.id === 'skill:combat:22'));
   // ветка расходится: M1 открывает M2, а F7 ведёт к M1
   assert.ok(t.nodes['floor:F7'].children.includes('floor:M1'));
@@ -270,10 +272,9 @@ test('goalTree: сверху вниз, ветки расходятся, усло
 test('новичок упирается в цель, но получает шаг «подтяни условие» с цифрами (Combat 12 → 15)', () => {
   const ctx = ctxOf(newbieMember());
   const p = planFor(ctx);
-  const t = p.now.find(s => s.type === 'train' && s.id === 'skill:combat:15');
+  const t = p.now.find(s => s.id === 'skill:combat:15');
   assert.ok(t, 'нет шага про Combat 15');
   assert.equal(t.have, 12); assert.equal(t.need, 15);
-  assert.equal(t.forGoal, 'floor:F0');
   assert.ok(t.title.ru.includes('Combat 15') && t.wiki);
   assert.equal(new Set(p.now.map(s => s.branch)).size, p.now.length);
 });
@@ -303,7 +304,7 @@ test('каркас дерева покрывает все ветки сайта'
 test('каждая цель-рубеж отслеживается по профилю (tracked), проверка даёт разные ответы новичку и владельцу', () => {
   const nb = goalTree({ ctx: ctxOf(newbieMember()) }), ow = goalTree({ ctx: ctxOf(ownercatMember()) });
   assert.deepEqual(Object.values(nb.nodes).filter(n => !n.tracked).map(n => n.id), []);
-  for (const id of ['ms:mining-hollows', 'ms:bestiary', 'ms:garden-plots', 'ms:alchemy-god-potion']) {
+  for (const id of ['island:crystal_hollows', 'ms:bestiary', 'ms:garden-plots', 'ms:alchemy-god-potion']) {
     assert.equal(nb.nodes[id].state.done, false, `новичок: ${id}`);
     assert.equal(ow.nodes[id].state.done, true, `владелец: ${id}`);
   }
@@ -313,20 +314,20 @@ test('дерево углублено: тиры лестниц, рубежи Hot
   const t = goalTree({ ctx: ctxOf(newbieMember()) });
   const ids = Object.keys(t.nodes);
   assert.ok(ids.length >= 150, String(ids.length));
-  assert.ok(ids.some(i => i.startsWith('ld:mining-drill:')) && ids.includes('ms:hotm-10') && ids.includes('ms:hotf-8') && ids.includes('ms:garden-lvl-15'));
+  assert.ok(ids.some(i => i.startsWith('ld:mining-drill:')) && ids.includes('hotm:10') && ids.includes('hotf:8') && ids.includes('garden:15'));
   assert.deepEqual(ids.filter(i => !t.nodes[i].tracked), []);
   assert.deepEqual(t.roots, ['ms:start']);
   assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
-  assert.equal(ctxOf(ownercatMember()) && goalTree({ ctx: ctxOf(ownercatMember()) }).nodes['ms:hotm-10'].state.done, true);
+  assert.equal(ctxOf(ownercatMember()) && goalTree({ ctx: ctxOf(ownercatMember()) }).nodes['hotm:10'].state.done, true);
 });
 
 test('у каждой ноды дерева есть иконка; у этажей DUNGEON_STONE; меню HotM, HotF и Garden — с файлом значка на вики', () => {
   const t = goalTree();
   assert.deepEqual(Object.values(t.nodes).filter(n => !n.icon).map(n => n.id), []);
   assert.equal(nodeInfo('floor:F7').icon, 'DUNGEON_STONE');
-  assert.equal(nodeInfo('ms:hotm-5').iconWiki, 'Heart of the Mountain.png');
-  assert.equal(nodeInfo('ms:hotf-3').iconWiki, 'Heart of the Forest.png');
-  assert.equal(nodeInfo('ms:garden-lvl-4').iconWiki, 'The Garden.png');
+  assert.equal(nodeInfo('hotm:5').iconWiki, 'Heart of the Mountain.png');
+  assert.equal(nodeInfo('hotf:3').iconWiki, 'Heart of the Forest.png');
+  assert.equal(nodeInfo('garden:4').iconWiki, 'The Garden.png');
 });
 
 test('со «Старта» идёт только то, что доступно с нуля; у остальных есть настоящий предок', async () => {
@@ -371,8 +372,8 @@ test('питомцы — цели графа: родитель там, отку�
   const edges = goalEdges();
   const from = (to, f) => edges.some(e => e.to === to && e.from === f);
   assert.ok(from('pet:MOOSHROOM_COW', 'col:MYCEL'), 'Mooshroom Cow — после коллекции Mycelium');
-  assert.ok(from('pet:MOLE', 'ms:hotm-4'), 'Mole — Forge с HotM 4');
-  assert.ok(from('pet:SCATHA', 'ms:mining-hollows'), 'Scatha — Crystal Hollows');
+  assert.ok(from('pet:MOLE', 'hotm:4'), 'Mole — Forge с HotM 4');
+  assert.ok(from('pet:SCATHA', 'island:crystal_hollows'), 'Scatha — Crystal Hollows');
   assert.ok(from('pet:SPIRIT', 'floor:F4'), 'Spirit — сундук F4');
   for (const id of pets) assert.ok(edges.some(e => e.to === id), `у питомца ${id} нет родителя`);
 });
@@ -395,7 +396,7 @@ test('Essence: цель на каждый магазин перков, у каж
   }
   assert.ok(linked >= 7, `источники Essence из справочника: ${linked}`);
   assert.ok(edges.some(e => e.from === 'kuudra:basic' && e.to === 'ms:essence-crimson'));
-  assert.ok(edges.some(e => e.from === 'ms:mining-glacite' && e.to === 'ms:essence-fossil'));
+  assert.ok(edges.some(e => e.from === 'island:mineshaft' && e.to === 'ms:essence-fossil'));
 });
 
 test('Rift: вход с SkyBlock Level 12, зоны по порядку, таймчармы под своими зонами, Stillgore открывает Vampire Slayer', async () => {
@@ -414,10 +415,10 @@ test('Crimson Isle: фракция → титулы репутации → ти�
   const { goalEdges } = await import('../src/plan/tree.js');
   const edges = goalEdges();
   const has = (a, b) => edges.some(e => e.from === a && e.to === b);
-  assert.ok(has('ms:crimson-isle', 'ms:crimson-faction'));
-  assert.ok(has('ms:crimson-faction', 'ms:rep-1000'));
-  assert.ok(has('ms:rep-1000', 'kuudra:hot'), 'Hot Kuudra требует 1000 репутации');
-  assert.ok(has('ms:rep-12000', 'kuudra:infernal'));
+  assert.ok(has('island:crimson_isle', 'ms:crimson-faction'));
+  assert.ok(has('ms:crimson-faction', 'rep:any:1000'));
+  assert.ok(has('rep:any:1000', 'kuudra:hot'), 'Hot Kuudra требует 1000 репутации');
+  assert.ok(has('rep:any:12000', 'kuudra:infernal'));
   assert.ok(has('ms:dojo-belt-brown', 'ms:dojo-belt-black'));
   const m = ownercatMember(); m.crimson = { ...(m.crimson || {}), dojo: { dojo_points_mob_kb: 1000, dojo_points_archer: 1200 } };
   const ctx = ctxOf(m);

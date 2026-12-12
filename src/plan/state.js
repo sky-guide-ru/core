@@ -66,7 +66,7 @@ export function stateOf(ctx, id) {
   const counter = (kind, have, need) => ({ done: have >= need, have, need, kind });
   const flag = (kind, done) => ({ done: !!done, have: null, need: null, kind });
   switch (p[0]) {
-    case 'skill': return counter('skill', num(m.skills?.[p[1]]?.level), num(p[2]));
+    case 'skill': if (MILESTONES[id]?.check && !MILESTONES[id].check.skill) return flag('milestone', checkDone(ctx, MILESTONES[id].check, id)); return counter('skill', num(m.skills?.[p[1]]?.level), num(p[2]));
     case 'catacombs': return counter('catacombs', num(m.dungeons?.catacombs?.level), num(p[1]));
     case 'floor': {
       const master = p[1][0] === 'M';
@@ -84,6 +84,8 @@ export function stateOf(ctx, id) {
     case 'mp': return counter('mp', num(m.magicalPower), num(p[1]));
     case 'money': return counter('money', num(ctx.liquid), num(p[1]));
     case 'island': {
+      const ms = MILESTONES[id];
+      if (ms?.check && !ms.check.conds) return flag('milestone', checkDone(ctx, ms.check, id)); // у острова-цели своя проверка (Garden, Dragons…)
       const req = requirementOf(id);
       return flag('island', !req || req.needs.every(n => needDone(ctx, n)));
     }
@@ -101,6 +103,8 @@ export function stateOf(ctx, id) {
       if (p[1] === 'adept') return counter('trophy', Object.keys(TROPHY_INFO).filter(sp => upper(sp, 1) > 0).length, Object.keys(TROPHY_INFO).length);
       return flag('unknown', false);
     }
+    case 'garden':
+    case 'hotf':
     case 'acc':
     case 'pet':
     case 'ld':

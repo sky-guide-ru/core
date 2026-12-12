@@ -13,16 +13,7 @@ for (const [cat, c] of Object.entries(COLL.collections)) for (const [id, v] of O
 const flat = needs => needs.flatMap(n => (typeof n === 'string' ? [n] : n.any));
 
 /** Условие → цель, которая даёт этот уровень (или null) */
-export const providerOf = (cond, milestones) => {
-  let m;
-  let id = null;
-  if ((m = /^hotm:(\d+)$/.exec(cond))) id = `ms:hotm-${m[1]}`;
-  else if ((m = /^skill:(\w+):(\d+)$/.exec(cond))) id = `ms:skill-${m[1]}-${m[2]}`;
-  else if ((m = /^slayer:(\w+):(\d+)$/.exec(cond))) id = `ms:slayer-${m[1]}-${m[2]}`;
-  else if ((m = /^catacombs:(\d+)$/.exec(cond))) id = `ms:cata-${m[1]}`;
-  else if ((m = /^rep:any:(\d+)$/.exec(cond))) id = `ms:rep-${m[1]}`;
-  return id && milestones[id] ? id : null;
-};
+export const providerOf = (cond, milestones) => (/^(hotm|skill|slayer|catacombs|rep):/.test(cond) && milestones[cond] ? cond : null);
 
 /**
  * Добавляет в граф (на месте) цели-поставщики и список `sources`.
@@ -50,17 +41,17 @@ export function expandGraph(g) {
   };
   for (const [s, set] of Object.entries(used.skill)) {
     const lv = [...set].sort((a, b) => a - b), name = s[0].toUpperCase() + s.slice(1);
-    for (const n of lv) g.milestones[`ms:skill-${s}-${n}`] ||= { title: `${name} ${n}`, titleEn: `${name} ${n}`, branch: s, stage: n < 15 ? 'early' : n < 30 ? 'mid' : n < 45 ? 'late' : 'endgame', check: { skill: [s, n] }, derived: true };
-    chain(lv, n => `ms:skill-${s}-${n}`, 'ms:start', `доступно с нуля: ${name} качается с первого действия`, n => `${name} ${n}: следующий рубеж уровня`);
+    for (const n of lv) g.milestones[`skill:${s}:${n}`] ||= { title: `${name} ${n}`, titleEn: `${name} ${n}`, branch: s, stage: n < 15 ? 'early' : n < 30 ? 'mid' : n < 45 ? 'late' : 'endgame', check: { skill: [s, n] }, derived: true };
+    chain(lv, n => `skill:${s}:${n}`, 'ms:start', `доступно с нуля: ${name} качается с первого действия`, n => `${name} ${n}: следующий рубеж уровня`);
   }
   for (const [b, set] of Object.entries(used.slayer)) {
     const lv = [...set].sort((a, b2) => a - b2);
-    for (const n of lv) g.milestones[`ms:slayer-${b}-${n}`] ||= { title: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, titleEn: `${b} Slayer ${n}`, branch: 'slayers', stage: n < 3 ? 'early' : n < 6 ? 'mid' : n < 8 ? 'late' : 'endgame', check: { slayerLevel: [b, n] }, derived: true };
-    chain(lv, n => `ms:slayer-${b}-${n}`, `slayer_boss:${b}:1`, `уровень Slayer растёт с убийств боссов ${b}`, n => `Slayer ${b} ${n}: следующий рубеж уровня`);
+    for (const n of lv) g.milestones[`slayer:${b}:${n}`] ||= { title: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, titleEn: `${b} Slayer ${n}`, branch: 'slayers', stage: n < 3 ? 'early' : n < 6 ? 'mid' : n < 8 ? 'late' : 'endgame', check: { slayerLevel: [b, n] }, derived: true };
+    chain(lv, n => `slayer:${b}:${n}`, `slayer_boss:${b}:1`, `уровень Slayer растёт с убийств боссов ${b}`, n => `Slayer ${b} ${n}: следующий рубеж уровня`);
   }
   const cl = [...used.cata].sort((a, b) => a - b);
-  for (const n of cl) g.milestones[`ms:cata-${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame', check: { cata: n }, derived: true };
-  chain(cl, n => `ms:cata-${n}`, 'floor:F0', 'опыт Catacombs идёт с первого захода в Entrance', n => `Catacombs ${n}: следующий рубеж уровня`);
+  for (const n of cl) g.milestones[`catacombs:${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame', check: { cata: n }, derived: true };
+  chain(cl, n => `catacombs:${n}`, 'floor:F0', 'опыт Catacombs идёт с первого захода в Entrance', n => `Catacombs ${n}: следующий рубеж уровня`);
 
   // 2. откуда берутся вещи цели
   const sources = [...(g.extraSources || [])];

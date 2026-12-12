@@ -16,11 +16,11 @@ for (const [cat, c] of Object.entries(COLL.collections)) for (const id of Object
 
 const BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_PACKMASTER: 'wolf', VOIDGLOOM_SERAPH: 'enderman', INFERNO_DEMONLORD: 'blaze', RIFTSTALKER_BLOODFIEND: 'vampire' };
 // моб справочника → цель маршрута, где его встречают (решение о маршруте, не факт о вещи)
-const MOB_GOAL = { THUNDER_SC: 'ms:fishing-thunder', LORD_JAWBUS_SC: 'ms:fishing-jawbus', GHOST_MONSTER: 'ms:mining-dwarven', SUPERIOR_ENDER_DRAGON_BOSS: 'ms:dragons-superior', SUPERIOR_LOST_ADVENTURER_MINIBOSS: 'ms:dragons-superior',
+const MOB_GOAL = { THUNDER_SC: 'ms:fishing-thunder', LORD_JAWBUS_SC: 'ms:fishing-jawbus', GHOST_MONSTER: 'island:mining_3', SUPERIOR_ENDER_DRAGON_BOSS: 'ms:dragons-superior', SUPERIOR_LOST_ADVENTURER_MINIBOSS: 'ms:dragons-superior',
   SCARED_SKELETON_MONSTER: 'floor:F0', MAGMA_SLUG_SC: 'ms:fishing-lava-rod', MOOGMA_SC: 'ms:fishing-lava-rod', LAVA_FLAME_SC: 'ms:fishing-lava-rod', TAURUS_SC: 'ms:fishing-lava-rod',
   LAVA_BLAZE_SC: 'ms:fishing-lava-rod', LAVA_PIGMAN_SC: 'ms:fishing-lava-rod' };
 // остров справочника → цель маршрута, которая его открывает (пока цели — вехи графа; в куске C цель станет самим island:*)
-const ISLAND_GOAL = { mining_3: 'ms:mining-dwarven', crystal_hollows: 'ms:mining-hollows', mineshaft: 'ms:mining-glacite', crimson_isle: 'ms:crimson-isle', fishing_1: 'ms:backwater-bayou', combat_3: 'ms:dragons-end', dungeon: 'floor:F0', garden: 'ms:farming-garden', galatea: 'ms:hunting-galatea' };
+const ISLAND_GOAL = { mining_3: 'island:mining_3', crystal_hollows: 'island:crystal_hollows', mineshaft: 'island:mineshaft', crimson_isle: 'island:crimson_isle', fishing_1: 'island:fishing_1', combat_3: 'island:combat_3', dungeon: 'floor:F0', garden: 'island:garden', galatea: 'ms:hunting-galatea' };
 const EVENT_GOAL = { 'event:dark_auction': 'ms:dark-auction' };
 const LEGACY = new Set(['AUGER_ROD']);
 
@@ -53,7 +53,7 @@ function trace(id, depth, seen, out, via) {
       for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
     } else if (s.kind === 'craft' || s.kind === 'forge') {
       const h = s.kind === 'forge' && /HotM (\d+)/.exec(s.req || '');
-      if (h) out.push({ from: `ms:hotm-${h[1]}`, kind: 'forge', via: via || id });
+      if (h) out.push({ from: `hotm:${h[1]}`, kind: 'forge', via: via || id });
       for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
     }
   }
