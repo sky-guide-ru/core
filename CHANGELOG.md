@@ -8,6 +8,10 @@
 - Справочник: `catalog/data/slayer-facts.json` (цены квестов Maddox), `catalog/data/mob-facts.json` (Special Zealot 1/420 на убийство Zealot), слоты платного сундука Kuudra (`kuudra_chest.slots`: слот, шанс, количество) и диапазоны количества дропа вики («Drop Count: x16-32»); `drop-facts.json`: Scythe Blade T4, Toxic Arrow Poison T5, краски слееров по тирам (сверено с вики 12.12.2026).
 - Цифры «Заработка» меняются: старая таблица расходилась с вики (Zealot, Ghost, Automaton, редкие дропы слееров, Kuudra без «гарантированных» Essence и Teeth, которых вики не подтверждает). Подробный список расхождений — в PR.
 
+## 0.5.36
+
+- Rift: условия входа в зоны сверены с вики и вынесены в справочник (`catalog/data/rift-facts.json`, узлы `rift_zone:*`, рёбра requires от таймчармов). Dreadfarm требует только Supreme Timecharm, Mountaintop — Vampiric Timecharm и 9:00 Rift Time; минимум Rift Time на входе: West Village 3:00, Village Plaza 8:00, Living Cave 5:00, Colosseum 15:00, Barrier Street 10:00. Гайд берёт текст условий из справочника.
+
 ## 0.5.35
 
 - Сверка с вики (11.12): чары в `calc/damage.js` (Sharpness VII +50%, Smite/Bane/Ender Slayer, Cubism, Impaling; лучник считается по Power), HP и урон Spider/Enderman в `slayer-bosses.js`, шансы Ender Dragon Pet и Magic Find Bestiary «Dragon» (3 × Tier), фьюжны и время Huntrap в Hunting, токены HotF (17) и сборки, Reforge Anvil убран из текстов (Anvil или The Hex), цена Blacksmith, Forge с HotM 2, Epic Griffin Upgrade Stone 16 Enchanted Gold Block, Magma Boss ключи Kuudra 12%/8%, Enrager убран из лута, зоны Sea Creatures в Hub, Scatha и Bal Pet после 0.28.
