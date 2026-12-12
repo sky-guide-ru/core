@@ -1,8 +1,8 @@
 {
  "milestones": {
-  "ms:start": {
-   "title": "Старт",
-   "titleEn": "Start",
+  "island:hub": {
+   "title": "Hub (старт)",
+   "titleEn": "Hub (start)",
    "branch": "combat",
    "stage": "novice",
    "check": {
@@ -620,19 +620,19 @@
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "item:HARDENED_DIAMOND_HELMET",
    "why": "доступно с нуля: с брони начинается путь, в ней проще качать Combat",
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "item:ASPECT_OF_THE_END",
    "why": "доступно с нуля: первый сильный меч нужен для первых боссов Slayers",
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "island:mining_3",
    "why": "Mining начинается с Dwarven Mines",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -692,7 +692,7 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "item:FIG_AXE",
    "why": "Foraging начинается с Fig Hew и Canopy",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -716,7 +716,7 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:kat_rare",
    "why": "Taming начинается с Kat",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -728,13 +728,13 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:experimentation_table",
    "why": "Enchanting начинается со стола и Superpairs",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:god_potion",
    "why": "Alchemy ведёт к долгим зельям, God Potion на 24 ч с Alchemy 50",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -752,7 +752,7 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "island:crimson_isle",
    "why": "Crimson Isle открывается с Combat 22: новая зона и Kuudra",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -764,7 +764,7 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "island:garden",
    "why": "доступно с нуля: Garden открывается с SkyBlock Level 5, его даёт любая игра",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -776,19 +776,19 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:galatea",
    "why": "Hunting начинается на Galatea",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:museum",
    "why": "доступно с нуля: Museum открыт всем, пожертвования копят SkyBlock XP",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:bestiary",
    "why": "доступно с нуля: Bestiary открывает Bramass в Spiders Den",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -998,19 +998,19 @@
    "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:dark_auction",
    "why": "доступно с нуля: вход с 400K монет в кошельке, уровней нет",
    "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:traveling_zoo",
    "why": "доступно с нуля: Oringo приезжает в Hub, уровней нет",
    "by": "Claude, 12.12.2026 (NPC и события питомцев; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:accessory_bag",
    "why": "доступно с нуля: Accessory Bag есть с начала игры",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
@@ -1070,7 +1070,7 @@
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "island:hub",
    "to": "feature:rift",
    "why": "доступно с нуля: нужен SkyBlock Level 12, его даёт любая игра",
    "by": "Claude, 12.12.2026 (Rift; на согласование)"
@@ -1293,7 +1293,7 @@
   "item:AXE_OF_THE_SHREDDED": {
    "icon": "AXE_OF_THE_SHREDDED"
   },
-  "ms:start": {
+  "island:hub": {
    "icon": "SKYBLOCK_MENU"
   },
   "island:crimson_isle": {

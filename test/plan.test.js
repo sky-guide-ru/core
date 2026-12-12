@@ -254,9 +254,9 @@ test('роли: деньги и MP — условия; уровни и остр�
 
 test('goalTree: сверху вниз, ветки расходятся, условия лежат на целях, а не нодами', () => {
   const t = goalTree();
-  assert.deepEqual(t.roots, ['ms:start']); // одно дерево с одним входом
-  assert.ok(t.nodes['ms:start'].children.includes('item:HARDENED_DIAMOND_HELMET') && t.nodes['ms:start'].children.includes('item:ASPECT_OF_THE_END'));
-  assert.ok(!t.roots.some(isCondition));
+  assert.deepEqual(t.roots, ['island:hub']); // одно дерево с одним входом
+  assert.ok(t.nodes['island:hub'].children.includes('item:HARDENED_DIAMOND_HELMET') && t.nodes['island:hub'].children.includes('item:ASPECT_OF_THE_END'));
+  assert.ok(!t.roots.some(r => isCondition(r) && r !== 'island:hub'));
   assert.ok(Object.keys(t.nodes).every(id => isGoal(id)));
   assert.ok(t.nodes['item:HARDENED_DIAMOND_HELMET'].children.includes('floor:F0'));
   assert.ok(t.nodes['floor:F0'].conditions.some(c => c.id === 'skill:combat:15'));
@@ -283,14 +283,14 @@ test('goalTree с профилем: у нод есть state, у дерева э
   const ctx = ctxOf(newbieMember());
   const t = goalTree({ ctx });
   assert.equal(t.stage, 'novice');
-  assert.equal(t.nodes['ms:start'].state.done, true);
+  assert.equal(t.nodes['island:hub'].state.done, true);
   assert.equal(t.nodes['floor:F0'].state.ready, false);
   assert.deepEqual(t.nodes['floor:F0'].state.blockers, ['skill:combat:15']);
 });
 
 test('цепочки тиров слееров ведут от «Старта» без обрывов: у каждой цели есть путь из корня', () => {
   const t = goalTree();
-  const reach = new Set(['ms:start']); const q = ['ms:start'];
+  const reach = new Set(['island:hub']); const q = ['island:hub'];
   while (q.length) for (const c of t.nodes[q.shift()].children) if (!reach.has(c)) { reach.add(c); q.push(c); }
   assert.deepEqual(Object.keys(t.nodes).filter(id => !reach.has(id)), []);
 });
@@ -316,7 +316,7 @@ test('дерево углублено: тиры лестниц, рубежи Hot
   assert.ok(ids.length >= 150, String(ids.length));
   assert.ok(ids.includes('item:DIVAN_DRILL') && ids.includes('hotm:10') && ids.includes('hotf:8') && ids.includes('garden:15'));
   assert.deepEqual(ids.filter(i => !t.nodes[i].tracked), []);
-  assert.deepEqual(t.roots, ['ms:start']);
+  assert.deepEqual(t.roots, ['island:hub']);
   assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
   assert.equal(ctxOf(ownercatMember()) && goalTree({ ctx: ctxOf(ownercatMember()) }).nodes['hotm:10'].state.done, true);
 });
@@ -333,7 +333,7 @@ test('у каждой ноды дерева есть иконка; у этаже
 test('со «Старта» идёт только то, что доступно с нуля; у остальных есть настоящий предок', async () => {
   const { goalEdges } = await import('../src/plan/tree.js');
   const edges = goalEdges();
-  const fromStart = edges.filter(e => e.from === 'ms:start');
+  const fromStart = edges.filter(e => e.from === 'island:hub');
   assert.ok(fromStart.length <= 30, `со «Старта» слишком много рёбер: ${fromStart.length}`);
   for (const e of fromStart) assert.match(e.why || '', /^доступно с нуля/, `ребро Старт → ${e.to} без причины «доступно с нуля»`);
 });
@@ -344,7 +344,7 @@ test('вещь из чужой ветки: у цели есть ребро-ис�
   const edges = goalEdges();
   const cross = edges.filter(e => e.kind === 'source' && MILESTONES[e.from] && MILESTONES[e.to] && MILESTONES[e.from].branch !== MILESTONES[e.to].branch);
   assert.ok(cross.length >= 20, `межветочных источников мало: ${cross.length}`);
-  const into = id => edges.some(e => e.to === id && e.from !== 'ms:start' && MILESTONES[e.from] && MILESTONES[e.from].branch !== MILESTONES[id].branch);
+  const into = id => edges.some(e => e.to === id && e.from !== 'island:hub' && MILESTONES[e.from] && MILESTONES[e.from].branch !== MILESTONES[id].branch);
   const some = Object.keys(MILESTONES).filter(id => MILESTONES[id].ladder && /dungeon|kuudra|slayer|mining/.test(MILESTONES[id].ladder) && into(id));
   assert.ok(some.length >= 8, `лестниц с чужим источником мало: ${some.length}`);
 });

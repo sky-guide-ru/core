@@ -54,7 +54,7 @@ export function ladderGoals() {
       }
       opens.push(prev
         ? { from: prev, to: id, why: `следующий тир: ${t.name}`.slice(0, 100), by: BY }
-        : { from: 'ms:start', to: id, why: `доступно с нуля: лестница «${l.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
+        : { from: 'island:hub', to: id, why: `доступно с нуля: лестница «${l.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
       prev = id;
     });
   }

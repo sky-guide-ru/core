@@ -11,7 +11,7 @@ const ANCHOR = { mining: 'island:mining_3', farming: 'island:garden', foraging: 
 const MOB_GOAL = { BAL_BOSS: 'island:crystal_hollows', SCATHA_MONSTER: 'island:crystal_hollows', YOUNG_ENDER_DRAGON_BOSS: 'island:combat_3' };
 // NPC → цель доступа к нему (вики hypixelskyblock.minecraft.wiki, 12.12.2026): Oringo — событие Traveling Zoo в Hub; Bea и Angler Marvin в Hub с нуля;
 // Agatha (Murkwater Loch) и Miria (Torrhus Canyon) — Galatea; Pesthunter Phillip — с Garden 5; Junker Joel — Backwater Bayou (Fishing 5 + Captain Baha); Golden Dragon Egg — Dragon's Lair в Crystal Hollows
-const NPC_GOAL = { ORINGO: 'feature:traveling_zoo', BEA: 'ms:start', ANGLER_MARVIN: 'ms:start', AGATHA: 'feature:galatea', MIRIA: 'feature:galatea', PESTHUNTER_PHILLIP: 'garden:5', JUNKER_JOEL: 'island:fishing_1', GOLDEN_DRAGON_EGG: 'island:crystal_hollows' };
+const NPC_GOAL = { ORINGO: 'feature:traveling_zoo', BEA: 'island:hub', ANGLER_MARVIN: 'island:hub', AGATHA: 'feature:galatea', MIRIA: 'feature:galatea', PESTHUNTER_PHILLIP: 'garden:5', JUNKER_JOEL: 'island:fishing_1', GOLDEN_DRAGON_EGG: 'island:crystal_hollows' };
 const NPC_WHERE = { BEA: 'Bea в Pet Care (Hub)', ANGLER_MARVIN: 'Angler Marvin в Fishing Outpost (Hub)' };
 // питомцы без рецепта в NEU — по вики: откуда берутся
 const WIKI_PET = {
@@ -48,7 +48,7 @@ export function petGoals() {
     if (p.mob && MOB_GOAL[p.mob]) { sources.push({ from: MOB_GOAL[p.mob], to: id, kind: 'mob_drop', via: type, src: `NEU, ${PETS.generated}` }); parent = true; }
     if (w?.from) { sources.push({ from: w.from, to: id, kind: w.kind, via: type, src: `вики hypixelskyblock.minecraft.wiki, ${PETS.generated}` }); parent = true; }
     if (p.npc && NPC_GOAL[p.npc]) {
-      if (NPC_GOAL[p.npc] === 'ms:start') opens.push({ from: 'ms:start', to: id, why: `доступно с нуля: ${NPC_WHERE[p.npc]}`.slice(0, 100), by: BY });
+      if (NPC_GOAL[p.npc] === 'island:hub') opens.push({ from: 'island:hub', to: id, why: `доступно с нуля: ${NPC_WHERE[p.npc]}`.slice(0, 100), by: BY });
       else sources.push({ from: NPC_GOAL[p.npc], to: id, kind: 'npc_shop', via: p.npc, src: `NEU + вики, ${PETS.generated}` });
       parent = true;
     }

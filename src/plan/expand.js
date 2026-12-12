@@ -20,7 +20,7 @@ export const providerOf = (cond, milestones) => (/^(hotm|skill|slayer|catacombs|
  * @param {{ milestones: object, requires: Map<string, object>, opens: Map<string, object> }} g
  */
 export function expandGraph(g) {
-  const open = (from, to, why) => { const k = `${from}>${to}`; if (!g.opens.has(k)) g.opens.set(k, { from, to, why: why.slice(0, 100), by: BY, ...(from === 'ms:start' ? { fromStart: true } : {}) }); };
+  const open = (from, to, why) => { const k = `${from}>${to}`; if (!g.opens.has(k)) g.opens.set(k, { from, to, why: why.slice(0, 100), by: BY, ...(from === 'island:hub' ? { fromStart: true } : {}) }); };
   const conds = new Set();
   for (const r of g.requires.values()) for (const n of flat(r.needs)) conds.add(n);
 
@@ -42,7 +42,7 @@ export function expandGraph(g) {
   for (const [s, set] of Object.entries(used.skill)) {
     const lv = [...set].sort((a, b) => a - b), name = s[0].toUpperCase() + s.slice(1);
     for (const n of lv) g.milestones[`skill:${s}:${n}`] ||= { title: `${name} ${n}`, titleEn: `${name} ${n}`, branch: s, stage: n < 15 ? 'early' : n < 30 ? 'mid' : n < 45 ? 'late' : 'endgame', check: { skill: [s, n] }, derived: true };
-    chain(lv, n => `skill:${s}:${n}`, 'ms:start', `доступно с нуля: ${name} качается с первого действия`, n => `${name} ${n}: следующий рубеж уровня`);
+    chain(lv, n => `skill:${s}:${n}`, 'island:hub', `доступно с нуля: ${name} качается с первого действия`, n => `${name} ${n}: следующий рубеж уровня`);
   }
   for (const [b, set] of Object.entries(used.slayer)) {
     const lv = [...set].sort((a, b2) => a - b2);
@@ -77,7 +77,7 @@ export function expandGraph(g) {
     if (!info) continue;
     const hub = `ms:coll-${info.cat.toLowerCase()}`;
     if (!g.milestones[hub]) g.milestones[hub] = { title: `Коллекции ${CAT_RU[info.cat]}`, titleEn: `${CAT_RU[info.cat]} collections`, branch: CAT_BRANCH[info.cat], stage: 'novice', check: { always: true }, derived: true };
-    if (!hubs.has(hub)) { hubs.add(hub); open('ms:start', hub, `доступно с нуля: коллекции ${CAT_RU[info.cat]} копятся с первого предмета`); }
+    if (!hubs.has(hub)) { hubs.add(hub); open('island:hub', hub, `доступно с нуля: коллекции ${CAT_RU[info.cat]} копятся с первого предмета`); }
     g.milestones[s.from] ||= { title: `Коллекция: ${info.name}`, titleEn: `${info.name} collection`, branch: CAT_BRANCH[info.cat], stage: 'early', check: { col: s.from.slice(4) }, derived: true };
     open(hub, s.from, `${info.name}: материал для вещей, которые крафтятся из него`);
   }

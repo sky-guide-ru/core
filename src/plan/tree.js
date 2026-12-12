@@ -20,7 +20,7 @@ export function goalEdgesOf(g) {
   const edges = [];
   const seen = new Set();
   const add = e => { const k = `${e.from}>${e.to}`; if (seen.has(k) || e.from === e.to) return; seen.add(k); edges.push(e); };
-  for (const o of g.opens) if (isGoal(o.from) && isGoal(o.to)) add({ from: o.from, to: o.to, kind: 'opens', why: o.why, by: o.by, optionalStart: !!o.optionalStart || !!o.optional || (o.from === 'ms:start' && !/^доступно с нуля/.test(o.why || '')) });
+  for (const o of g.opens) if (isGoal(o.from) && isGoal(o.to)) add({ from: o.from, to: o.to, kind: 'opens', why: o.why, by: o.by, optionalStart: !!o.optionalStart || !!o.optional || (o.from === 'island:hub' && !/^доступно с нуля/.test(o.why || '')) });
   const reqBy = new Map(g.requires.map(r => [r.to, r]));
   // условие → цели-поставщики; условие со своими требованиями (остров) раскрывается до их поставщиков
   const providers = (c, depth = 0) => {
