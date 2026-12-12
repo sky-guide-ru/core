@@ -25,6 +25,16 @@ export function readSkyhanniZip(file) {
   return { constants, islandGraphs };
 }
 
+/** Из распакованной папки репо (git clone), см. loadNeuDir */
+export function readSkyhanniDir(dir) {
+  const constants = {}, islandGraphs = {};
+  const rd = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+  const jsons = d => (fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.json')) : []);
+  for (const f of jsons(path.join(dir, 'constants'))) try { constants[f.slice(0, -5)] = rd(path.join(dir, 'constants', f)); } catch {}
+  for (const f of jsons(path.join(dir, 'constants', 'island_graphs'))) try { islandGraphs[f.slice(0, -5)] = rd(path.join(dir, 'constants', 'island_graphs', f)); } catch {}
+  return { constants, islandGraphs };
+}
+
 export async function loadSkyhanni({ force = false, fetcher = globalThis.fetch } = {}) {
   fs.mkdirSync(config.dataDir, { recursive: true });
   const zipPath = path.join(config.dataDir, 'skyhanni-repo.zip');

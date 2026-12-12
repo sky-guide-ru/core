@@ -26,7 +26,9 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "i18n": "node scripts/i18n.mjs"
+    "i18n": "node scripts/i18n.mjs",
+    "fact": "node scripts/fact.mjs",
+    "catalog-snapshot": "node scripts/catalog-snapshot.mjs"
   },
   "dependencies": {
     "pngjs": "^7.0.0",

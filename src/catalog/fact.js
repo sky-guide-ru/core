@@ -1,0 +1,195 @@
+// Карточка факта из справочника для тредов и людей: `npm run fact -- <запрос>` (scripts/fact.mjs). Только чтение справочника,
+// своих данных нет: названия — nodeLabel/title узлов, способы — sourcesFor, этап — labels.stage/path (stage.js), поиск — items-ru.
+import { sourcesFor } from './modes.js';
+import { nodeLabel } from './labels.js';
+import { searchItems } from '../items-ru/index.js';
+
+const strip = s => String(s ?? '').replace(/§./g, '');
+const pct = c => (c == null ? '' : `${+(c * 100).toFixed(c < 0.001 ? 4 : 2)}%`);
+const norm = s => strip(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+
+/** Понятное имя узла или вещи: «Summoning Eye», «Combat 15», «Crystal Hollows» */
+export function nameOf(cat, id) {
+  if (id == null) return '';
+  if (id.startsWith('item:')) { const c = cat.items[id.slice(5)]; return c ? strip(c.name) : id.slice(5); }
+  if (cat.items[id] && !cat.nodes[id]) return strip(cat.items[id].name);
+  const n = cat.nodes[id];
+  if (n) return strip(n.title || n.name || id);
+  const p = id.split(':');
+  if (p[0] === 'skill' && p.length === 3) return `${p[1][0].toUpperCase()}${p[1].slice(1)} ${p[2]}`;
+  return id;
+}
+const tag = (cat, id) => { const n = nameOf(cat, id); return n && n !== id ? `${n} [${id.replace(/^item:/, '')}]` : id; };
+
+/** Найти кандидатов по запросу: точный id вещи или узла → «вид:id» → русские/английские названия вещей (items-ru) → названия узлов. [{id, why}] */
+export function resolve(cat, query, { limit = 8 } = {}) {
+  const q = String(query).trim();
+  if (!q) return [];
+  const out = []; const seen = new Set();
+  const add = (id, why) => { if (!seen.has(id) && out.length < limit) { seen.add(id); out.push({ id, why }); } };
+  const up = q.toUpperCase().replace(/\s+/g, '_');
+  if (cat.items[q]) add(q, 'id');
+  if (cat.items[up]) add(up, 'id');
+  if (cat.nodes[q]) add(q, 'узел');
+  if (/^item:/i.test(q) && cat.items[q.slice(5).toUpperCase()]) add(q.slice(5).toUpperCase(), 'id');
+  const lq = q.toLowerCase();
+  for (const id of Object.keys(cat.nodes)) if (id.toLowerCase() === lq) add(id, 'узел');
+  // «island:crystal_hollows» набрали как «crystal hollows» или «crystal_hollows»: суффикс id узла
+  const nid = lq.replace(/\s+/g, '_');
+  const nq = norm(q);
+  const nodeHits = [];
+  for (const [id, n] of Object.entries(cat.nodes)) {
+    const tail = id.slice(id.indexOf(':') + 1).toLowerCase();
+    const title = norm(n.title || n.name);
+    if (tail === nid || tail === `${nid}_npc` || title === nq || title === `${nq} (npc)`) nodeHits.push([0, id]);
+    else if (!id.startsWith('poi:') && (title.startsWith(`${nq} `) || tail.startsWith(`${nid}_`))) nodeHits.push([0.5, id]);
+    else if (title && (title.includes(nq) || (tail.length > 3 && tail.includes(nid)))) nodeHits.push([1, id]);
+  }
+  // несколько слов: «entrance catacombs», «fairy souls hub» — узел подходит, если в его id и названии есть все слова (иначе — больше половины)
+  const words = nq.split(/[\s_:]+/).filter(w => w.length > 2);
+  if (words.length > 1) {
+    const scored = [];
+    for (const [id, n] of Object.entries(cat.nodes)) {
+      const hay = `${norm(n.title || n.name)} ${id.toLowerCase().replace(/[_:]/g, ' ')} ${n.kind || ''} ${n.floor ? 'catacombs dungeon floor' : ''}`;
+      const hit = words.filter(w => hay.includes(w)).length;
+      if (hit === words.length) scored.push([2, id, hit]); else if (hit * 2 > words.length) scored.push([3, id, hit]);
+    }
+    scored.sort((a, b) => a[0] - b[0] || b[2] - a[2] || a[1].length - b[1].length);
+    for (const [r, id] of scored.slice(0, 6)) nodeHits.push([r, id]);
+  }
+  const poiLast = id => (id.startsWith('poi:') ? 1 : 0); // точки на карте (poi:) — после настоящих узлов
+  nodeHits.sort((a, b) => Math.floor(a[0]) - Math.floor(b[0]) || poiLast(a[1]) - poiLast(b[1]) || a[0] - b[0] || a[1].length - b[1].length);
+  for (const [r, id] of nodeHits) if (r < 1) add(id, r ? 'название (начало)' : 'название');
+  // названия вещей: точное английское, затем поиск items-ru (русские названия, транслит, жаргон)
+  for (const [r, id] of nodeHits) if (r === 2 && !id.startsWith('poi:')) add(id, 'все слова');
+  const byName = Object.values(cat.items).filter(c => norm(c.name) === nq);
+  for (const c of byName) add(c.id, 'название');
+  let hits = [];
+  try { hits = searchItems(q, { limit: 6 }) || []; } catch { /* база items-ru недоступна */ }
+  for (const h of hits) { const id = h.id || h.item?.id; if (id && cat.items[id]) add(id, 'поиск'); }
+  for (const [r, id] of nodeHits) if (r >= 1) add(id, r === 1 ? 'название (часть)' : 'все слова');
+  return out;
+}
+
+const REQ_KEYS = ['req', 'condition', 'where', 'zone', 'note', 'method', 'need', 'chest', 'surface'];
+/** Одна строка способа получения */
+export function sourceLine(cat, s) {
+  const by = s.by ? nameOf(cat, `mob:${s.by}`) !== `mob:${s.by}` ? nameOf(cat, `mob:${s.by}`) : nameOf(cat, `npc:${s.by}`) : '';
+  const inputs = (s.inputs || []).map(i => `${i.count && i.count !== 1 ? `${i.count}× ` : ''}${nameOf(cat, `item:${i.id}`)}`).join(' + ');
+  const bits = [
+    by && `с ${by}`, inputs && `из ${inputs}`, s.coins != null && `${s.coins.toLocaleString('en')} coins`,
+    s.chance != null && `шанс ${s.chanceText || pct(s.chance)}`, s.count > 1 && `×${s.count}`,
+    s.essence?.length && `essence: ${s.essence.map(e => `${e.amount} ${e.type}`).join(', ')}`,
+    s.text && strip(s.text), ...REQ_KEYS.filter(k => s[k] != null && typeof s[k] !== 'object').map(k => `${k}: ${strip(s[k])}`),
+  ].filter(Boolean);
+  return `${s.kind}${bits.length ? ' — ' + bits.join(' · ') : ''}  (${s.from || '?'})`;
+}
+
+/** Откуда берётся вещь: способы (без дублей по виду+описанию, лишние повторы схлопнуты) */
+function sourceLines(cat, id, gameMode, cap = 14) {
+  const r = sourcesFor(id, cat, gameMode);
+  const seen = new Map();
+  for (const s of r.sources) { const l = sourceLine(cat, s); seen.set(l, (seen.get(l) || 0) + 1); }
+  const lines = [...seen].map(([l, n]) => (n > 1 ? `${l} ×${n}` : l));
+  return { lines: lines.slice(0, cap), more: Math.max(0, lines.length - cap), r };
+}
+
+const group = (arr, f) => { const m = new Map(); for (const x of arr) { const k = f(x); (m.get(k) || m.set(k, []).get(k)).push(x); } return m; };
+const edgeExtras = e => Object.entries(e).filter(([k, v]) => !['from', 'to', 'type', 'via'].includes(k) && v != null && typeof v !== 'object' && v !== false).map(([k, v]) => `${k}=${k === 'chance' ? pct(v) : v}`).concat(Object.entries(e).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `${k}=${v.map(x => nameOf(cat0, x)).join(',')}`));
+let cat0 = null; // для edgeExtras внутри factCard (одна карточка за вызов)
+
+/** Карточка вещи или узла справочника — текст для терминала */
+export function factCard(cat, id, { gameMode, edgeCap = 12 } = {}) {
+  cat0 = cat;
+  const L = [];
+  const card = cat.items[id];
+  if (card) {
+    const c = card, lb = c.labels || {};
+    L.push(`# ${strip(c.name)}  [${c.id}]  ${c.rarity || ''} · ${c.kind || ''}${c.category ? ` · ${c.category}` : ''}`);
+    const st = lb.stage ? `${lb.stage.from || '—'}${lb.stage.to ? ` → ${lb.stage.to}` : ''}` : '—';
+    L.push(`Этап: ${st} · ветка: ${(lb.branch || []).join(', ') || '—'}${lb.role?.length ? ` · роль: ${lb.role.join(', ')}` : ''}${lb.keep ? ` · keep: ${lb.keep}` : ''}`);
+    if (lb.path) L.push(`Путь добычи: ${lb.path.how} → ${lb.path.gate}${lb.path.hours ? `, ~${lb.path.hours} ч` : ''}${lb.path.why?.length ? ` (${lb.path.why.join('; ')})` : ''}${lb.prov?.stage ? ` · prov: ${lb.prov.stage}, conf ${lb.conf}` : ''}`);
+    if (c.noSource) L.push(`Нет способа получения: ${c.noSource}`);
+    if (c.requires?.length) L.push(`Требования: ${c.requires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);
+    if (Object.keys(c.stats || {}).length) L.push(`Статы: ${Object.entries(c.stats).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    if (c.effects?.length) L.push(`Описание: ${c.effects.map(strip).join(' ').slice(0, 400)}`);
+    if (c.npcSell != null) L.push(`NPC скупает: ${Number(c.npcSell).toLocaleString('en')} coins`);
+    if (c.flags && Object.keys(c.flags).length) L.push(`Флаги: ${Object.entries(c.flags).filter(([, v]) => v).map(([k]) => k).join(', ')}`);
+    const { lines, more, r } = sourceLines(cat, id, gameMode);
+    L.push(`Откуда${gameMode ? ` (режим ${r.mode})` : ''}: ${lines.length ? '' : 'в справочнике нет'}`);
+    for (const l of lines) L.push(`  - ${l}`);
+    if (more) L.push(`  … ещё ${more} (--all)`);
+    const used = cat.edges.filter(e => e.from === `item:${id}` && e.type === 'ingredient_of');
+    if (used.length) L.push(`Идёт в крафт: ${used.slice(0, 8).map(e => nameOf(cat, e.to)).join(', ')}${used.length > 8 ? ` … +${used.length - 8}` : ''}`);
+    const un = (lb.unlocks || []).slice(0, 6);
+    if (un.length && !used.length) L.push(`Открывает: ${un.map(u => nameOf(cat, u)).join(', ')}`);
+    if (c.wiki) L.push(`Вики: ${c.wiki}`);
+    L.push(`Откуда факты: ${Object.entries(c.from || {}).map(([k, v]) => `${k}:${v}`).slice(0, 8).join(' ')}`);
+    return L.join('\n');
+  }
+  const n = cat.nodes[id];
+  if (!n) return `Нет в справочнике: ${id}`;
+  L.push(`# ${nameOf(cat, id)}  [${id}]  (${n.kind})`);
+  const extra = Object.entries(n).filter(([k, v]) => !['id', 'kind', 'title', 'extra', 'panorama'].includes(k) && v != null && typeof v !== 'object').map(([k, v]) => `${k}=${v}`);
+  if (extra.length) L.push(extra.join(' · '));
+  const nl = nodeLabel(id, cat.nodes);
+  if (nl.stage || nl.branch) L.push(`Этап узла: ${nl.stage || '—'} · ветка: ${nl.branch || '—'}`);
+  if (n.stub) L.push('Заглушка: ссылка есть, данных нет');
+  const names = { requires: 'Нужно для (требует это)', located_in: 'Находится здесь / расположен в', drops: 'Дроп', sells: 'Продаёт', travel: 'Путь', gathers: 'Добыча', catches: 'Улов', loot: 'Награды', next: 'Следующий', spawns: 'Спавнит', unlocks: 'Открывает', collect: 'Сбор', rewards: 'Награды', applies: 'Применяется', is: 'Есть', part_of: 'Часть' };
+  const own = [id, ...(id.startsWith('item:') ? [] : [])];
+  const incoming = cat.edges.filter(e => e.to === id), outgoing = cat.edges.filter(e => e.from === id);
+  const needs = incoming.filter(e => e.type === 'requires');
+  const reqSelf = needs.length ? needs : [];
+  // «нужно для X» (мы — требование) и «чтобы попасть сюда нужно» (мы — цель) — разные направления
+  const asReq = outgoing.filter(e => e.type === 'requires');
+  if (reqSelf.length) L.push(`Чтобы получить доступ, нужно: ${reqSelf.map(e => `${tag(cat, e.from)}${e.hard === false ? ' (мягко)' : ''}`).join('; ')}`);
+  if (asReq.length) L.push(`Требуется для: ${asReq.slice(0, edgeCap).map(e => nameOf(cat, e.to)).join(', ')}${asReq.length > edgeCap ? ` … +${asReq.length - edgeCap}` : ''}`);
+  for (const [dir, list] of [['→', outgoing.filter(e => e.type !== 'requires')], ['←', incoming.filter(e => e.type !== 'requires')]]) {
+    for (const [t, es] of group(list, e => e.type)) {
+      L.push(`${dir} ${names[t] || t} (${es.length}):`);
+      for (const e of es.slice(0, edgeCap)) { const x = edgeExtras(e); L.push(`  - ${nameOf(cat, dir === '→' ? e.to : e.from)}${x.length ? `  ${x.join(' ')}` : ''}`); }
+      if (es.length > edgeCap) L.push(`  … ещё ${es.length - edgeCap} (--all)`);
+    }
+  }
+  void own;
+  if (n.kind === 'armor_set') {
+    const piece = incoming.filter(e => e.type === 'part_of').map(e => e.from.replace(/^item:/, '')).find(x => cat.items[x]);
+    if (piece) L.push('', `Первая деталь сета — карточка:`, factCard(cat, piece, { gameMode, edgeCap }));
+  }
+  return L.join('\n');
+}
+
+/** Цепочка требований до дна: что нужно, чтобы получить вещь или попасть в узел. Лучший способ — по labels.path.via (stage.js), остальные — в карточке. */
+export function why(cat, id, { gameMode, depth = 7 } = {}) {
+  const out = []; const seen = new Set();
+  const stageOf = (nid, card) => card?.labels?.stage?.from || nodeLabel(nid, cat.nodes).stage;
+  const walk = (nid, d, ind, count) => {
+    const key = nid.startsWith('item:') ? nid.slice(5) : nid;
+    const card = cat.items[key];
+    const st = stageOf(nid, card);
+    const head = `${ind}${count > 1 ? `${count}× ` : ''}${tag(cat, nid)}${st ? `  [${st}]` : ''}`;
+    if (seen.has(nid)) { out.push(`${head} (уже выше)`); return; }
+    seen.add(nid);
+    out.push(head);
+    if (d >= depth) return;
+    const sub = `${ind}  `;
+    if (card) {
+      for (const r of card.requires || []) { out.push(`${sub}требует:`); walk(r.node, d + 1, `${sub}  `, 1); }
+      const srcs = sourcesFor(key, cat, gameMode).sources;
+      const best = (card.labels?.path?.via && cat.sources[card.labels.path.via]) || srcs[0];
+      if (!best) { if (!card.requires?.length) out.push(`${sub}способа в справочнике нет${card.noSource ? ` (${card.noSource})` : ''}`); return; }
+      const bits = [best.kind, best.coins != null && `${best.coins.toLocaleString('en')} coins`, best.chanceText || (best.chance != null && pct(best.chance)), best.where && !cat.nodes[best.where] && best.where, best.req && strip(best.req)].filter(Boolean);
+      out.push(`${sub}способ: ${bits.join(' · ')}`);
+      const by = best.by && [`mob:${best.by}`, `npc:${best.by}`].find(x => cat.nodes[x]);
+      if (by) { out.push(`${sub}  с ${nameOf(cat, by)}`); const isl = cat.edges.find(e => e.from === by && e.type === 'located_in'); if (isl) out.push(`${sub}  где: ${nameOf(cat, isl.to)}`); }
+      if (best.where && cat.nodes[best.where]) walk(best.where, d + 1, `${sub}  `, 1);
+      for (const i of best.inputs || []) walk(`item:${i.id}`, d + 1, `${sub}  `, i.count || 1);
+    } else {
+      for (const e of cat.edges) if (e.to === nid && e.type === 'requires') { out.push(`${sub}требует:`); walk(e.from, d + 1, `${sub}  `, 1); }
+      const loc = cat.edges.find(e => e.from === nid && e.type === 'located_in');
+      if (loc) out.push(`${sub}находится: ${nameOf(cat, loc.to)}`);
+    }
+  };
+  walk(cat.items[id] ? `item:${id}` : id, 0, '', 1);
+  return out.join('\n');
+}

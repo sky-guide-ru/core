@@ -69,3 +69,9 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 - `gear.js` + `data/gear-ladders.json`, `data/equipment-ladders.json`: ступени брони, оружия, инструментов и Equipment с требованиями (`GEAR_LADDERS`, `EQUIPMENT_LADDERS`).
 
 Читают advisor («Что делать»), гайды (Dungeons, Combat, Kuudra, Equipment) и «Заработок». Решения (какой шаг предложить, какая роль у игрока, порядок при равенстве) остаются в `advisor/` и `guides/`. Новый сет, класс или ступень — сюда, сверив с вики; в `advisor/` и `guides/` факты не вписывать.
+
+## Достать факт из справочника (`npm run fact`)
+
+`npm run fact -- <запрос>` печатает карточку вещи или узла: этап и путь добычи, требования, способы получения с шансами (`sourcesFor`), цена NPC, вики, а у узла (остров, моб, NPC, этаж, зона Рифта) — требования и связи графа. `--why <запрос>` — цепочка требований и ингредиентов до дна, `--all` без обрезки, `--json` сырая карточка, `--mode ironman|island|bingo`, `--list` только кандидаты. Запрос: id (`HYPERION`, `island:crystal_hollows`), английское или русское название, транслит, жаргон (поиск `items-ru`).
+Код: `src/catalog/fact.js` (только чтение справочника, своих данных нет), `scripts/fact.mjs`. Снимок: `scripts/catalog-snapshot.mjs` собирает `buildCatalog()` без сети к серверу (NEU и SkyHanni через `git clone`, таблицы вики через api.php, Hypixel — api.hypixel.net, а если он закрыт, дамп `catalog-snapshot/hypixel/*.json`) в `/mnt/project-files/catalog-snapshot/` (вне облака — `~/.cache/sky-guide-catalog`, папку меняет `CATALOG_SNAPSHOT_DIR`). Сборка около 20 с, снимок моложе суток не пересобирается, `npm run fact -- --refresh` собирает принудительно. Если Hypixel закрыт, часть полей из Hypixel стареет вместе с дампом (дата видна в первой строке вывода).
+Нет факта в выводе: это дыра справочника. Проверь по вики, добавь в `data/*-facts.json` со ссылкой.

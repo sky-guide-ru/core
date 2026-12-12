@@ -1,0 +1,56 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { resolve, factCard, why, nameOf } from '../src/catalog/fact.js';
+
+// Мини-справочник в форме buildCatalog(): вещь с дропом, остров с требованиями, этаж
+const cat = {
+  items: {
+    SUMMONING_EYE: { id: 'SUMMONING_EYE', name: 'Summoning Eye', rarity: 'EPIC', kind: 'material', sources: ['drop:EYE'], labels: { stage: { from: 'mid' }, branch: ['slayer'], path: { how: 'drop', via: 'drop:EYE', gate: 'mid', hours: 0, why: [] } }, wiki: 'https://example/wiki', from: { name: 'hypixel' } },
+    HYPERION: { id: 'HYPERION', name: 'Hyperion', rarity: 'LEGENDARY', kind: 'weapon', requires: [{ type: 'floor', node: 'floor:F7', text: 'Catacombs Floor VII' }], sources: ['craft:H'], labels: { stage: { from: 'endgame' }, branch: ['dungeons'] }, from: {} },
+    SCROLL: { id: 'SCROLL', name: 'Necron Scroll', rarity: 'EPIC', kind: 'material', sources: [], noSource: 'limited', labels: {}, from: {} },
+  },
+  sources: {
+    'drop:EYE': { kind: 'drop', output: 'SUMMONING_EYE', count: 1, by: 'ZEALOT_MONSTER', chance: 0.0005, chanceText: '0.05%', from: 'neu', id: 'drop:EYE' },
+    'craft:H': { kind: 'craft', output: 'HYPERION', count: 1, inputs: [{ id: 'SUMMONING_EYE', count: 8 }, { id: 'SCROLL', count: 1 }], from: 'neu', id: 'craft:H' },
+  },
+  nodes: {
+    'mob:ZEALOT_MONSTER': { id: 'mob:ZEALOT_MONSTER', kind: 'mob', title: 'Zealot' },
+    'island:the_end': { id: 'island:the_end', kind: 'island', title: 'The End' },
+    'floor:F7': { id: 'floor:F7', kind: 'floor', title: 'Floor VII' },
+    'skill:combat:15': { id: 'skill:combat:15', kind: 'skill_level', title: 'Combat 15' },
+  },
+  edges: [
+    { from: 'skill:combat:15', to: 'floor:F7', type: 'requires', hard: true },
+    { from: 'mob:ZEALOT_MONSTER', to: 'island:the_end', type: 'located_in' },
+    { from: 'mob:ZEALOT_MONSTER', to: 'item:SUMMONING_EYE', type: 'drops', via: 'drop:EYE', chance: 0.0005 },
+  ],
+};
+
+test('resolve: id, название, узел, несколько слов', () => {
+  assert.equal(resolve(cat, 'summoning_eye')[0].id, 'SUMMONING_EYE');
+  assert.equal(resolve(cat, 'Summoning Eye')[0].id, 'SUMMONING_EYE');
+  assert.equal(resolve(cat, 'island:the_end')[0].id, 'island:the_end');
+  assert.equal(resolve(cat, 'the end')[0].id, 'island:the_end');
+  assert.equal(resolve(cat, 'floor vii')[0].id, 'floor:F7');
+  assert.deepEqual(resolve(cat, 'такого нет xyz'), []);
+});
+
+test('factCard: вещь — этап, шанс, вики; узел — требования и дроп', () => {
+  const c = factCard(cat, 'SUMMONING_EYE');
+  assert.match(c, /Этап: mid/); assert.match(c, /с Zealot · шанс 0\.05%/); assert.match(c, /example\/wiki/);
+  assert.match(factCard(cat, 'HYPERION'), /Требования: Catacombs Floor VII \[floor:F7\]/);
+  assert.match(factCard(cat, 'SCROLL'), /Нет способа получения: limited/);
+  const f = factCard(cat, 'floor:F7');
+  assert.match(f, /нужно: Combat 15/);
+  assert.match(factCard(cat, 'mob:ZEALOT_MONSTER'), /Summoning Eye {2}chance=0\.05%/);
+  assert.match(factCard(cat, 'nope'), /Нет в справочнике/);
+});
+
+test('why: цепочка требований и ингредиентов до дна, с количеством', () => {
+  const w = why(cat, 'HYPERION');
+  assert.match(w, /требует:\n\s+Catacombs Floor VII|требует:\n\s+Floor VII/);
+  assert.match(w, /Combat 15/);
+  assert.match(w, /8× Summoning Eye/);
+  assert.match(w, /способа в справочнике нет \(limited\)/);
+  assert.equal(nameOf(cat, 'skill:combat:15'), 'Combat 15');
+});
