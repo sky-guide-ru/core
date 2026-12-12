@@ -656,6 +656,106 @@
     "conds": true
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: Fishing 5 и разговор с Captain Baha в Fishing Outpost (разговор по профилю не виден)"
+  },
+  "ms:accessory-bag": {
+   "title": "Accessory Bag: 18 слотов",
+   "titleEn": "Accessory Bag: 18 slots",
+   "branch": "accessories",
+   "stage": "novice",
+   "check": {
+    "always": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; число слотов в API не видно"
+  },
+  "ms:acc-redstone-2": {
+   "title": "Accessory Bag: +6 слотов (Redstone II)",
+   "titleEn": "Accessory Bag: +6 slots (Redstone 2)",
+   "branch": "accessories",
+   "stage": "early",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-redstone-3": {
+   "title": "Accessory Bag: +12 слотов (Redstone III)",
+   "titleEn": "Accessory Bag: +12 slots (Redstone 3)",
+   "branch": "accessories",
+   "stage": "early",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-redstone-4": {
+   "title": "Accessory Bag: +18 слотов (Redstone IV)",
+   "titleEn": "Accessory Bag: +18 slots (Redstone 4)",
+   "branch": "accessories",
+   "stage": "early",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-redstone-5": {
+   "title": "Accessory Bag: +24 слотов (Redstone V)",
+   "titleEn": "Accessory Bag: +24 slots (Redstone 5)",
+   "branch": "accessories",
+   "stage": "mid",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-redstone-6": {
+   "title": "Accessory Bag: +30 слотов (Redstone VI)",
+   "titleEn": "Accessory Bag: +30 slots (Redstone 6)",
+   "branch": "accessories",
+   "stage": "mid",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-redstone-7": {
+   "title": "Accessory Bag: +36 слотов (Redstone VII)",
+   "titleEn": "Accessory Bag: +36 slots (Redstone 7)",
+   "branch": "accessories",
+   "stage": "late",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-redstone-8": {
+   "title": "Accessory Bag: +42 слотов (Redstone VIII)",
+   "titleEn": "Accessory Bag: +42 slots (Redstone 8)",
+   "branch": "accessories",
+   "stage": "late",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-redstone-9": {
+   "title": "Accessory Bag: +48 слотов (Redstone IX)",
+   "titleEn": "Accessory Bag: +48 slots (Redstone 9)",
+   "branch": "accessories",
+   "stage": "endgame",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
+  },
+  "ms:acc-tuning": {
+   "title": "Tuning Points (Accessory Power 10)",
+   "titleEn": "Tuning Points (Accessory Power 10)",
+   "branch": "accessories",
+   "stage": "early",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: каждые 10 Accessory Power дают 1 Tuning Point у Maxwell"
   }
  },
  "requires": [
@@ -1316,6 +1416,78 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: открывается с Fishing 5",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-2",
+   "needs": [
+    "coll:REDSTONE:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-3",
+   "needs": [
+    "coll:REDSTONE:3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-4",
+   "needs": [
+    "coll:REDSTONE:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-5",
+   "needs": [
+    "coll:REDSTONE:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-6",
+   "needs": [
+    "coll:REDSTONE:6"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-7",
+   "needs": [
+    "coll:REDSTONE:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-8",
+   "needs": [
+    "coll:REDSTONE:8"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-redstone-9",
+   "needs": [
+    "coll:REDSTONE:9"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:acc-tuning",
+   "needs": [
+    "mp:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Magical Power: 1 Tuning Point за каждые 10 Accessory Power",
+   "checked": "2026-12-12"
   }
  ],
  "opens": [
@@ -1756,6 +1928,66 @@
    "to": "ms:traveling-zoo",
    "why": "доступно с нуля: Oringo приезжает в Hub, уровней нет",
    "by": "Claude, 12.12.2026 (NPC и события питомцев; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:accessory-bag",
+   "why": "доступно с нуля: Accessory Bag есть с начала игры",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:accessory-bag",
+   "to": "ms:acc-redstone-2",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:acc-redstone-2",
+   "to": "ms:acc-redstone-3",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:acc-redstone-3",
+   "to": "ms:acc-redstone-4",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:acc-redstone-4",
+   "to": "ms:acc-redstone-5",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:acc-redstone-5",
+   "to": "ms:acc-redstone-6",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:acc-redstone-6",
+   "to": "ms:acc-redstone-7",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:acc-redstone-7",
+   "to": "ms:acc-redstone-8",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:acc-redstone-8",
+   "to": "ms:acc-redstone-9",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:accessory-bag",
+   "to": "ms:acc-tuning",
+   "why": "аксессуары из сумки дают Accessory Power, а с ним Tuning Points",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   }
  ],
  "nodes": {
@@ -2145,6 +2377,36 @@
   },
   "ms:backwater-bayou": {
    "icon": "FISHING_ROD"
+  },
+  "ms:acc-redstone-2": {
+   "icon": "REDSTONE"
+  },
+  "ms:acc-redstone-3": {
+   "icon": "REDSTONE"
+  },
+  "ms:acc-redstone-4": {
+   "icon": "REDSTONE"
+  },
+  "ms:acc-redstone-5": {
+   "icon": "REDSTONE"
+  },
+  "ms:acc-redstone-6": {
+   "icon": "REDSTONE"
+  },
+  "ms:acc-redstone-7": {
+   "icon": "REDSTONE"
+  },
+  "ms:acc-redstone-8": {
+   "icon": "REDSTONE"
+  },
+  "ms:acc-redstone-9": {
+   "icon": "REDSTONE"
+  },
+  "ms:accessory-bag": {
+   "icon": "JACOBUS_REGISTER"
+  },
+  "ms:acc-tuning": {
+   "icon": "ACCESSORY_ENRICHMENT"
   }
  }
 }

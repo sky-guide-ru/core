@@ -72,6 +72,11 @@ export function expandGraph(g) {
       sources.push({ from: s.from, to: id, kind: s.kind, via: s.via || it, src: `NEU, ${MAT.generated}` });
     }
   }
+  // условие «коллекция N» → источник: цель коллекции под своим хабом (чтобы у цели был предок-коллекция)
+  for (const r of g.requires.values()) for (const n of flat(r.needs)) {
+    const m = /^coll:([\w-]+):\d+$/.exec(n);
+    if (m && COLL_BY_ID.has(m[1])) sources.push({ from: `col:${m[1]}`, to: r.to, kind: 'collection', via: m[1], src: `условие ${n}` });
+  }
   // 3. коллекции: цель на каждую нужную коллекцию под «хабом» её категории
   const hubs = new Set();
   for (const s of sources) {
