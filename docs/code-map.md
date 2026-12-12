@@ -1,0 +1,99 @@
+# Карта кода Sky Guide: что где уже есть
+
+Сверено с main 12.12.2026 (core 0.5.35). Читай **до** первой строки кода. Не нашёл файл: `grep` по имени функции и поправь эту карту в том же PR.
+Копия для людей и ботов лежит в файлах проекта: `docs/site-map.md`. Правила — в `AGENTS.md` каждого репо.
+
+## 0. Порядок сверки перед кодом
+
+1. Открой `AGENTS.md` репо и эту карту. Найди модуль, который уже решает похожую задачу (`grep -rn` по core/src, api/src, web/src).
+2. Игровой факт (предмет, моб, NPC, остров, дроп, рецепт, требование, этап, цена NPC) **сначала ищи в справочнике** `core/src/catalog` (`buildCatalog()`, `docs/catalog.md`): карточка `items[id]`, `sources[id]`, `nodes[id]`, `edges[]`. Читай через `sourcesFor`, `nodeLabel`, `priceCard`, `catalog-kit.js` (`guides/`).
+3. Нет в справочнике: добавь **в справочник** (`catalog/data/*-facts.json`, `catalog/sources/*.js`, `catalog/nodes/*.js`), а не в свой модуль. Проверь по вики Hypixel SkyBlock, не по памяти.
+4. Есть старый дубль (см. §6): не копируй и не расширяй, а напиши о нём в PR («нашёл дубль: …»).
+5. В PR напиши: что **переиспользовал** и что **добавил в справочник**.
+
+## 1. Один граф
+
+Единственный граф игры = справочник `core/src/catalog`: узлы (`item:`, `mob:`, `npc:`, `island:`, `skill:`, `collection:`, `slayer:`, `catacombs:`, `floor:`, `hotm:`, `hotf:`, `garden:`, `kuudra:`, `pet:`, `minion:` …)
+и рёбра (`ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns`).
+Вики, гайды, «Что делать», редактор нод, Заработок и мод только **читают** его. Своих графов, копий рецептов, дропа, источников, требований, этапов и цен NPC вне `src/catalog` не заводить.
+`plan/`, `guides/`, `advisor/`, `wiki/`, `market/`, `stash/` хранят **решения и вид**: порядок, маршрут, этап игрока, проверки профиля, тексты. Факты игры там не лежат.
+Это проверяет `core/test/graph-guard.test.js`.
+
+## 2. core (`core/src`)
+
+| Папка / файл | Что делает | Главное |
+|---|---|---|
+| `catalog/` | **Справочник и граф.** Hypixel + NEU + SkyHanni + факты вики → карточки, узлы, рёбра, ярлыки, этапы, цены | `build.js` buildCatalog; `modes.js` sourcesFor (режимы Ironman/Stranded/Bingo); `labels.js` ярлыки (ветка, роль, этап), nodeLabel, rolesFromStats, ROLES, STAGES; `stage.js` solveStages (этап вещи по пути добычи); `price.js` priceCard; `coverage.js` отчёт; `ids.js` id-соответствия; `research.js` modResearch; `sources/{hypixel,neu,skyhanni,wiki,essence,vanilla}.js`; `nodes/{progress,world,upgrades,time}.js`; данные `data/*-facts.json`, `labels-manual.json`, `id-aliases.json` |
+| `wiki/` | Страницы вики на справочнике (предмет, моб, NPC, остров), «путь по этапам», личный слой | `item.js` itemPage; `ways.js` waysFor (как получить); `world.js` mobPage/npcPage/islandPage/islandRoute; `lists.js` wikiHome; `upgrades.js`; `player.js` wikiMe; `watch.js` проверка вики |
+| `items-ru/` | Русская база названий для поиска (~9000) | `index.js`, `build-worker.js` |
+| `guides/` | 30 гайдов: `GUIDES`, `GROUPS` в `index.js`; файл `<id>.js` + `<id>-view.js`/`-data.js` | `catalog-kit.js` — **читать справочник из гайда**; `howto.js` «как это делать — пошагово» (общий); `after.js` finalize; `sources.js` ссылки на вики; `refs.js`, `glossary.js` (механики), `terms.js` (автотермины); `branch-view.js` срез ветки; `README.md` формат гайда |
+| `advisor/`, `analysis/roadmap.js` | «Что делать» (действующий движок): правила и карта | `advisor/index.js`; `lib/rules/*` правила (`kuudra-upgrade.js` — старый дубль); `lib/map.js`, `lib/hotm.js`, `lib/loadouts.js` (сеты игрока из гардероба, семейства Wither читает из `catalog/armor.js`); лестницы читает из `catalog/gear.js` |
+| `roadmap/` | Корзина покупок, ферма, скрытые шаги | `cart.js`, `farm.js`, `hidden.js` |
+| `parse/` | Разбор профиля Hypixel | `profile.js`, `gear.js` (analyzeGear, analyzeAccessories), `leveling.js`, `extras-view.js`, `acc-meta.js`, `upgrades.js` |
+| `calc/` | Формулы без данных профиля | `stats.js`, `damage.js`, `kit.js`, `gems.js`, `magic-find.js`, `power.js` (Accessory Power), `slayer-ready.js`, `item-access.js` |
+| `analysis/` | Обзор, прогресс, деньги, вики-«где взять» | `money.js` Заработок; `bank.js`, `bits.js`, `maxwell.js`; `pet-score.js`; `returning.js`, `dailies.js`, `daily-npcs.js`; `item-upgrades.js`; `armor-set.js`; `obtain.js` (старый дубль «где взять») |
+| `market/` | Цены и деньги: Bazaar, AH, свечи, флипы, способы заработка | `bazaar.js`, `auctions.js`, `candles.js`, `flips.js`, `resale.js`, `methods*.js` + `methods/`, `method-details*.js`, `my-auctions.js`; `data/combat-loot.json` (старый дубль дропа) |
+| `stash/` | Запасы: Essence, Sacks, «Что продать» | `index.js` analyzeEssence, `sell.js`, `craft.js`, `essence-info.js` (старый дубль) |
+| `accessories/` | Механика сумки аксессуаров (слоты, Jacobus) | `mechanics.js` |
+| `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js`, `profit.js`, `view.js` |
+| `museum/` | Музей | `catalog.js` + `data/museum-neu.json` (старый дубль) |
+| `collections/`, `minions/`, `collectibles/`, `rift/` | Коллекции, миньоны, души/коллекции, Rift | `index.js` в каждой |
+| `calendar/` | Мэры, события, Jacob, шахта | `index.js`, `election*.js` |
+| `news/` | Новости сайта | `entries.js` (NEWS), `links.js`; `hypixel-news/` — вкладка «Новости Hypixel» |
+| `hero/`, `survey/`, `live-advisor/`, `compare.js`, `rank.js`, `guild.js`, `history.js` | Фон героя, опрос, ИИ-советчик владельца, сравнение, рейтинг, гильдия | — |
+| Корень: `state.js`, `hypixel.js`, `neu.js`, `skyhanni.js`, `prices.js`, `players.js`, `config.js`, `names.js`, `icons.js` | Сборка разбора профиля, загрузка и кэш данных. `state.js` собирает всё; куски — `lib/state-parts.js` (PARTS) | `neu.js` — сырой NEU (17 импортёров; в новом коде читай справочник) |
+| `lib/` | Мелкие общие функции | `item-props.js`, `npc-shop.js`, `pet-lore.js`, `owned.js`, `profile-mode.js`, `state-parts.js` |
+| `../i18n/` | Переводы `en/*.json`, тег `ru`, `msg.js`, `vite.js` | `node scripts/i18n.mjs todo` → `put` |
+| `../docs/` | `architecture.md`, `catalog.md` (схема справочника), `wiki.md`, `guide-template.md`, `progress-engine.md`, `money-catalog.md` | — |
+
+Новый модуль «Что делать» (`plan/`) строится на справочнике: в нём только решения маршрута, этап игрока и проверки профиля (см. §1). Если ветка с ним ещё не слита, смотри открытые PR в core.
+
+## 3. api (`api/src`)
+
+- `index.js` — большой вход: состояние, большая часть `/api/*` (адреса заморожены). Подключает `routes/` (prices, charts, skin, obtain, wealth, item-upgrades) и `mount/` (accessories, calendar, collections, collectibles-marks, greenhouse, guides, hero-bg, minions, museum, news, rift-marks, roadmap-cart, roadmap-hidden, stash).
+- `catalog.js` — сборка справочника раз в сутки (18:43) и отдача файлом; страница «Владельцу → Справочник».
+- `/v1`: `v1/{index,players,keys,docs}.js` + `openapi.yaml`. Новые адреса только тут; список маршрутов — `docs/routes.md` (`UPDATE_ROUTES=1 npm test`).
+- Вход и аккаунты: `auth.js`, `users.js`, `account-*.js`, `discord-link.js`; SEO: `seo/`; Discord-бот: `discord-bot/`, `discord-*.js`; почта `lib/mailer.js`; монитор `monitor/`; `status.js`; `feedback.js`; `survey/`; `leaderboard.js`; `hypixel-key.js`, `hypixel-news.js`.
+- Расчётов здесь нет: если пишешь формулу, ей место в core.
+
+## 4. web (`web/src`)
+
+- `App.jsx`: `LOAD` (ленивые страницы) и `PAGES`; `components/BottomNav.jsx`: `GROUPS`. Данные только по HTTP: `api.js` (запросы, `usePart`, SSE).
+- Страницы `pages/*.jsx` (Overview, Roadmap, Skills, Gear, Accessories, Pets, Museum, Stash, Collections, Minions, Guides, Events, Compare, Leaderboard, Money, Market, MarketAuction, Wiki, Greenhouse, News, HypixelNews, CatalogAdmin, Status, …).
+- Гайды: `guides/index.js` (CUSTOM — свои страницы), `guides/parts.jsx` (общий рендер), `guides/Rich.jsx` (**весь новый текст через `<Rich/>`**), `guides/globalRefs.js`.
+- Общие компоненты: `components/ui.jsx` (Card с `news`), `WikiCard`, `WikiItem`, `WikiWorld`, `ItemIcon`, `ObtainGuide`, `GlobalSearch`, `Tooltip`, `chart/*`, `Landing`, `SiteFooter`. Стили: `theme.css`, `styles.css`, `visual.css`. Макеты делать из них, не из своих цветов.
+- Редактор нод «Что делать» (если слит): отдельная страница на весь экран; он только читает граф и хранит слой правок владельца.
+
+## 5. deploy
+
+`docker-compose.yml` (api, web, caddy, updater), `Caddyfile`, `updater.sh` (раз в минуту main deploy/api/web, откат при сбое, `DEPLOY_MERGERS`), `backup.sh`, `rollback.sh`, `setup-vps.sh`, `e2e/` (Playwright, `npm run e2e`), `notes/` (заметки владельца), `packs/`. `.env` только на сервере.
+
+## 6. Известные старые дубли: НЕ копировать и НЕ расширять
+
+Источник: аудит 12.12.2026 (`audit/dubli-i-doska-1212.md`, issues core #198, #199). Задача — вынести в справочник.
+
+| Дубль | Что повторяет | Куда переезжает |
+|---|---|---|
+| `market/data/combat-loot.json` (читает `market/methods/combat.js`) | дроп слееров, сундуков данжей и Kuudra | `catalog` `drops`/`loot`, `data/drop-facts.json`, `sources/wiki.js` |
+| `analysis/obtain.js` и сырой `neu.js` рядом с `sourcesFor` | «где взять» поверх NEU | `sourcesFor`, `wiki/ways.js` |
+| `museum/data/museum-neu.json`, `museum/catalog.js` | копия NEU по музею | `museum_data` справочника |
+| `stash/essence-info.js`, `stash/data/essenceshops.json` | перки и магазины Essence | `catalog/sources/essence.js`, `data/shop-facts.json` |
+| ~~`advisor/lib/loadouts.js`, `advisor/data/ladders.json`~~ — **перенесено 12.12.2026** | роли, сеты, лестницы | `catalog/armor.js` + `data/armor-facts.json` (Wither, Kuudra, классы Dungeons, броня по роли), `catalog/gear.js` + `data/gear-ladders.json`; в `loadouts.js` остались только сеты игрока |
+| ~~`advisor/lib/rules/kuudra-upgrade.js`~~ — **перенесено** | тиры, престиж, Combat для ношения | `catalog/armor.js` (`KUUDRA_TIERS`, `KUUDRA_PRESTIGE`); в правиле остался расчёт плана улучшения |
+| `guides/combat/data.js` (слееры, этажи, `KUUDRA_LOOT`), `market/methods/combat.js` (`KUUDRA_RATE`) | дроп/опыт слееров, лут этажей и Kuudra, темп прохождения | остаются, переезжают в рамках #199 |
+| ~~`guides/equipment.js`~~ — **перенесено** | ступени Equipment по занятиям | `catalog/gear.js` + `data/equipment-ladders.json`; в `equipment.js` остались тексты гайда, выбор шага и проверка требований |
+
+Нашёл ещё один дубль: не копируй, напиши в отчёте и добавь строку сюда.
+
+## 7. Переводы (/en/)
+
+Тексты по-русски. Словари `core/i18n/en/*.json` (по файлу на исходник). `node scripts/i18n.mjs todo` → `put` (ищет в core, ../api, ../web). Серверный текст со вставками — тег ``ru`…${n}…` `` из `i18n/msg.js`. Переводы живут в **core**, не в web. Новая новость в `src/news/entries.js` требует перевод в `i18n/en/server-news-entries.json`, иначе падает `api` `seo.test`. Новые переводы для web появятся после поднятия тега core в web.
+
+## 8. Выпуск
+
+1. **core**: PR меняет `version` в `package.json` и переносит «Не выпущено» в `## X.Y.Z` в `CHANGELOG.md` (+ новость и её перевод, если видно игроку). После слияния `release.yml` сам ставит тег `vX.Y.Z`; тегов руками не пушить.
+2. Параллельные треды: перед слиянием `git fetch origin main`, слить main, взять следующую свободную версию (`git ls-remote --tags https://github.com/sky-guide-ru/core`).
+3. **api** и **web**: PR с новым пином `"@sky-guide/core": "github:sky-guide-ru/core#vX.Y.Z"` (+ lock). Без этого изменения core на сайт не попадут.
+4. Если новость ведёт на новый блок `data-news` из web: сначала web PR, потом core.
+5. Сервер сам деплоит `main` api, web, deploy (`updater.sh`).
+6. Тесты: `npm test` в каждом репо; `npm run e2e` в deploy, если меняется сайт. Версию core меняет только PR, который трогает пакет (`src/`, `i18n/`); правка `AGENTS.md`, `docs/` и `test/` версию не требует.

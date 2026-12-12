@@ -1,6 +1,6 @@
 // Цели-тиры лестниц снаряжения (`advisor/data/ladders.json`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
-import LADDERS from '../advisor/data/ladders.json' with { type: 'json' };
+import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 
 const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';

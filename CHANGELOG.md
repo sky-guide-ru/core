@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.36
+## 0.5.38
 - plan: Essence и добыча материалов берутся из справочника (структурное `where` у способов Essence, острова/этажи/Kuudra из рёбер), вики-факты Titanium/Divan/Giant Fragments/Starter Lava Rod/Midas Staff из plan убраны: они уже в справочнике
 - plan: источники вещей целей считаются по рёбрам справочника (`setCatalog`), а не из своей копии materials.json; в тестах срез `test/fixtures/plan-catalog.json` (`node scripts/plan-fixture.mjs`)
 - plan: Crimson Isle — Vanquisher, Matriarch (Heavy Pearl), ключи Kuudra; Combat 22 для острова и Dojo сверен с вики (было 24 до 0.19.5)
@@ -40,6 +40,16 @@
 
 - Каркас нового плана «Что делать» на графе (`src/plan/`, пока не подключён к сайту): узлы-состояния по профилю, факты-требования с источником и датой сверки (этажи Catacombs, цепочка Slayers, Kuudra по репутации, острова), рёбра «открывает» с «Зачем сейчас», доступность узла и этап игрока по бою. Тест паритета следит, чтобы ни один шаг старого движка не потерялся. Старый движок работает как раньше.
 - Факты сверены с вики 11.12.2026: Crimson Isle открывается с Combat 22 (не 24), Vampire Slayer открывает Sven T2 (в коде `slayer-vampire` написано T3, расхождение записано в `plan/graph.js`).
+
+## 0.5.37
+
+- Роли и сеты брони переехали в справочник (issue #198). Новое: `catalog/armor.js` (+ `data/armor-facts.json`): семейства Wither и главный сет класса, тиры Kuudra, цена престижа, сеты Kuudra и их классы, оружие и броня по классам Dungeons, броня открытого мира по роли; `catalog/gear.js` (+ `data/gear-ladders.json`, `data/equipment-ladders.json`): лестницы брони/оружия/инструментов и ступени Equipment. Прочитано оттуда: `advisor/lib/loadouts.js`, `rules/kuudra-upgrade.js`, `rules/gear.js`, `guides/combat/data.js`, `combat-guide.js`, `kuudra-view.js`, `equipment.js`, `market/methods/combat.js`, `wiki/ways.js`. `advisor/data/ladders.json` перенесён в `catalog/data/gear-ladders.json` (импорт в `src/plan/ladders.js` нужно поменять на `GEAR_LADDERS` из `catalog/gear.js`).
+- Тоже читают справочник: `parse/gear.js`, `live-advisor/lib/inventory.js`, `calc/kit-detail.js` (id частей Kuudra и Wither), `kuudra-view.js` (`TIER_FACTS`), ключи эмиссара и репутация тиров в `market/methods/combat.js`. Список старых дублей в `AGENTS.md` и `docs/code-map.md` обновлён.
+- Для игрока ничего не меняется: гайды, «Что делать» и «Заработок» на семи профилях (все классы, Terror/Aurora/Crimson/Hollow, смешанный Wither) собираются тем же текстом. Исправлено только одно: перевод бонуса Magma Lord Gauntlet на английский (в словаре был устаревший «+2 Strength» вместо «+10 Strength»), `i18n/sources.js` теперь проверяет и новые файлы данных.
+
+## 0.5.36
+
+- Rift: условия входа в зоны сверены с вики и вынесены в справочник (`catalog/data/rift-facts.json`, узлы `rift_zone:*`, рёбра requires от таймчармов). Dreadfarm требует только Supreme Timecharm, Mountaintop — Vampiric Timecharm и 9:00 Rift Time; минимум Rift Time на входе: West Village 3:00, Village Plaza 8:00, Living Cave 5:00, Colosseum 15:00, Barrier Street 10:00. Гайд берёт текст условий из справочника.
 
 ## 0.5.35
 

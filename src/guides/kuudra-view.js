@@ -8,6 +8,7 @@ import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, stageOf, noMarket, stagesView, dropUsesBy, STAGES } from './catalog-kit.js';
 import { lootPrice } from './dungeon-view.js';
 import { KUUDRA_TIERS, KUUDRA_SETS } from './combat/data.js';
+import { KUUDRA_PRESTIGE, KUUDRA_RUN_FACTS } from '../catalog/armor.js';
 import { hitGain } from '../calc/power.js';
 
 const n = v => Number(v || 0);
@@ -18,14 +19,8 @@ const coins = v => tx`${v < 0 ? '−' : ''}${fmtCoins(Math.abs(Math.round(v)))}`
 const cap = s => s[0] + s.slice(1).toLowerCase();
 export const EMISSARY = { mages: 'MAGE_EMISSARY_NPC', barbarians: 'BARBARIAN_EMISSARY_NPC' };
 
-// Тиры (вики, Kuudra): опыт SkyBlock за первую победу, секунд на волну мобов, очки Kuudra Collection, сколько фаз в бою
-export const TIER_FACTS = {
-  basic: { sbxp: 20, wave: 35, points: 1, phases: 3 },
-  hot: { sbxp: 40, wave: 30, points: 2, phases: 3 },
-  burning: { sbxp: 60, wave: 25, points: 3, phases: 4 },
-  fiery: { sbxp: 80, wave: 20, points: 4, phases: 4 },
-  infernal: { sbxp: 100, wave: 15, points: 5, phases: 5 },
-};
+// Тиры (вики, Kuudra): опыт SkyBlock за первую победу, секунд на волну, очки Kuudra Collection, сколько фаз в бою — справочник, catalog/armor.js
+export const TIER_FACTS = KUUDRA_RUN_FACTS;
 
 const memo = new WeakMap();
 /**
@@ -321,8 +316,8 @@ export function armorView(ctx, { armor = {}, mySet = null, S = null }) {
   return items.length ? { type: 'tiles', items } : null;
 }
 
-// Монеты за prestige (вики, страницы брони Kuudra): в API и NEU их нет
-const PRESTIGE_COINS = [2_000_000, 5_000_000, 10_000_000, 20_000_000];
+// Монеты за prestige (вики, страницы брони Kuudra): в API и NEU их нет — справочник, catalog/armor.js
+const PRESTIGE_COINS = KUUDRA_PRESTIGE.map(p => p.coins);
 /** Звёзды и prestige по тирам: Crimson Essence, Heavy Pearl и Kuudra Teeth на часть и на весь сет (карточки справочника) */
 export function upgradesView(ctx, { armor = {}, mySet = null, combat = 0, done = null }) {
   const cat = ctx.catalog;
