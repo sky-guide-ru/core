@@ -6,9 +6,12 @@ import { tx } from '../../i18n/msg.js';
 import { nameOf, stageOf, STAGE_RU } from './catalog-kit.js';
 import { fmt, short, hasItem } from './gathering-util.js';
 
-/** Обмены у Tia the Fairy, после которых открывается слот Backpack (вики) */
-export const TIA_BACKPACK = [1, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 44];
-export const TIA_XP = 10;
+import NPC_FACTS from '../catalog/data/npc-facts.json' with { type: 'json' };
+
+/** Обмены у Tia the Fairy, после которых открывается слот Backpack, и SkyBlock XP за обмен — из справочника (catalog/data/npc-facts.json) */
+const TIA = NPC_FACTS.TIA_THE_FAIRY_NPC.fairyExchange;
+export const TIA_BACKPACK = TIA.backpackAt;
+export const TIA_XP = TIA.skyblockXp;
 
 const npcName = (cat, id) => String(cat?.nodes?.[`npc:${id}`]?.title || '').replace(/\s*\(NPC\)$/, '');
 

@@ -16,7 +16,8 @@ export function sourcesFor(id, cat, gameMode) {
   const m = profileMode(gameMode);
   const card = cat.items[id];
   if (!card) return { mode: m.id, market: m.market, sources: [], obtainable: false };
-  const sources = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)));
+  // modes у способа — только эти режимы (дроп мобов Stranded: modes ['island'])
+  const sources = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
   // В обычном профиле вещь можно ещё и купить, если её разрешено продавать на аукционе или Bazaar
   const buyable = m.market && !card.flags?.soulbound && !card.flags?.noAuction;
   return { mode: m.id, market: m.market, sources, obtainable: sources.length > 0 || buyable };

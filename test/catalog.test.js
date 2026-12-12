@@ -512,3 +512,47 @@ test('Схема острова и маршрут: тропы SkyHanni по зо
   assert.equal(islandRoute('hub', cat, { to: [0, 0, 0] }), null);
   assert.equal(islandRoute('crimson_isle', cat, { to: [NaN, 0] }), null);
 });
+
+test('дыры из ревью «Что делать»: дроп Stranded, Kat Common → Epic и Taming, Oringo в Traveling Zoo, Fairy Souls у Tia, призыв драконов', () => {
+  const n = { items: new Map([
+    neuItem('GHOUL;0', 'Ghoul', { rarity: 'COMMON' }), neuItem('GHOUL;3', 'Ghoul', { rarity: 'EPIC' }), neuItem('GOLDEN_POWDER', 'Golden Powder'),
+    neuItem('GHOUL;4', 'Ghoul', { rarity: 'LEGENDARY', recipes: [{ type: 'katgrade', input: 'GHOUL;3', output: 'GHOUL;4', items: ['GOLDEN_POWDER:8'], coins: 500000, time: 604800 }] }),
+    neuItem('CRYPT_GHOUL_MONSTER', 'Crypt Ghoul', { recipes: [{ type: 'drops', name: '§cCrypt Ghoul', level: 30, drops: [{ id: 'GHOUL;0', chance: '0.025%' }] }] }),
+    neuItem('TIGER;3', 'Tiger', { rarity: 'EPIC' }), neuItem('ENCHANTED_RAW_CHICKEN', 'Enchanted Raw Chicken'),
+    neuItem('ORINGO_NPC', 'Oringo', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'TIGER;3', cost: ['SKYBLOCK_COIN:1000000', 'ENCHANTED_RAW_CHICKEN:256'] }] }),
+    neuItem('TIA_THE_FAIRY_NPC', 'Tia the Fairy', { island: 'hub', x: 1, y: 2, z: 3 }),
+    neuItem('SUMMONING_EYE', 'Summoning Eye', { rarity: 'EPIC' }), neuItem('REMNANT_OF_THE_EYE', 'Remnant of the Eye'),
+    neuItem('SUPERIOR_ENDER_DRAGON_BOSS', 'Superior Ender Dragon', { recipes: [{ type: 'drops', name: '§cSuperior Ender Dragon', level: 367, drops: [] }] }),
+  ]), constants: { fairy_souls: { 'Max Souls': 295, hub: ['1,2,3'] }, islands: { area_names: { hub: 'Hub', combat_3: 'The End' } } } };
+  const h = { skills: { skills: { TAMING: { levels: [1, 5, 10, 20, 25].map(level => ({ level, unlocks: [] })) } } } };
+  const wiki = { mob_drops: [{ json: JSON.stringify({ source: 'Crypt Ghoul', variant: '(Stranded)', drops: [{ name: '$e$ Ghoul Pet', chance: ['0.003%'] }] }) }] };
+  const c = buildCatalog({ hypixel: h, neu: n, wiki: { data: wiki }, now: 1 });
+  // дроп мобов Stranded — только для профиля Stranded, этап обычного игрока от него не считается
+  const st = Object.values(c.sources).find(s => s.output === 'GHOUL;3' && s.kind === 'drop');
+  assert.deepEqual(st.modes, ['island']);
+  assert.ok(!sourcesFor('GHOUL;3', c).sources.some(s => s.kind === 'drop'));
+  assert.ok(!sourcesFor('GHOUL;3', c, 'ironman').sources.some(s => s.kind === 'drop'));
+  assert.ok(sourcesFor('GHOUL;3', c, 'island').sources.some(s => s.kind === 'drop'));
+  // Kat: Common → Epic из фактов вики, Epic → Legendary из NEU; уровень Taming — замок
+  const chain = Object.values(c.sources).find(s => s.kind === 'kat' && s.output === 'GHOUL;3');
+  assert.equal(chain.inputs[0].id, 'GHOUL;0');
+  assert.deepEqual(chain.inputs[1], { id: 'GOLDEN_POWDER', count: 7 });
+  assert.equal(chain.coins, 400000);
+  assert.equal(chain.reqNode, 'skill:taming:10');
+  assert.equal(c.sources['kat:GHOUL;4'].reqNode, 'skill:taming:20');
+  assert.notEqual(c.items['GHOUL;3'].labels.path?.how, 'drop', 'путь Epic — не дроп Stranded');
+  // Oringo торгует только в Traveling Zoo
+  const zoo = Object.values(c.sources).find(s => s.kind === 'npc_shop' && s.output === 'TIGER;3');
+  assert.equal(zoo.where, 'event:traveling_zoo');
+  assert.match(zoo.condition, /Traveling Zoo/);
+  // Fairy Souls: всего 295, обмен 5 душ у Tia → 10 SkyBlock XP, слоты Backpack
+  const fs = c.nodes['fairy_souls:all'];
+  assert.equal(fs.count, 295); assert.equal(fs.exchanges, 59);
+  assert.equal(fs.exchange.skyblockXp, 10); assert.equal(fs.exchange.backpackAt.length, 17);
+  assert.ok(c.edges.some(e => e.from === 'fairy_souls:all' && e.to === 'npc:TIA_THE_FAIRY_NPC' && e.type === 'exchanged_at'));
+  assert.ok(c.edges.some(e => e.from === 'fairy_souls:hub' && e.to === 'fairy_souls:all' && e.type === 'part_of'));
+  // призыв драконов: 8 Summoning Eye на Ender Altar, Superior в 4% призывов
+  assert.equal(c.nodes['summon:ender_dragon'].eyes, 8);
+  assert.ok(c.edges.some(e => e.from === 'item:SUMMONING_EYE' && e.to === 'summon:ender_dragon' && e.type === 'requires' && e.count === 8));
+  assert.equal(c.edges.find(e => e.from === 'summon:ender_dragon' && e.to === 'mob:SUPERIOR_ENDER_DRAGON_BOSS').chance, 0.04);
+});

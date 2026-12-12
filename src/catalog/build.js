@@ -22,6 +22,9 @@ const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', 
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
+const PET_FACTS = JSON.parse(fs.readFileSync(new URL('./data/pet-facts.json', import.meta.url), 'utf8'));
+const NPC_FACTS = JSON.parse(fs.readFileSync(new URL('./data/npc-facts.json', import.meta.url), 'utf8'));
+const DRAGON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/dragon-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
 
@@ -169,6 +172,18 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const s of neuSrc) if (s.kind === 'drop') { const f = DROP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, f); }
   // Ручные поправки цен у NPC (data/shop-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
+  // Подъём питомца у Kat с Common до Epic, которого нет в NEU (data/pet-facts.json, вики)
+  for (const k of PET_FACTS.katChains) if (!neuSrc.some(s => s.kind === 'kat' && s.output === k.output && s.inputs?.[0]?.id === k.input)) {
+    neuSrc.push({ kind: 'kat', output: k.output, count: 1, inputs: [{ id: k.input, count: 1 }, ...k.items.map(i => ({ ...i }))], coins: k.coins, duration: k.duration,
+      steps: k.steps, note: k.note, ...(k.coinsUnknown ? { coinsUnknown: true } : {}), src: k.src, from: 'wiki' });
+  }
+  // Kat поднимает редкость только при нужном уровне Taming (вики «Kat»): номер редкости — в id питомца
+  for (const s of neuSrc) if (s.kind === 'kat') {
+    const lv = PET_FACTS.katTaming[String(s.output).split(';')[1]];
+    if (lv) { s.reqNode = `skill:taming:${lv}`; s.req ||= `Requires Taming ${lv}`; }
+  }
+  // NPC только на время события (data/npc-facts.json): его магазин — способ события, а не постоянный
+  for (const s of neuSrc) if (s.kind === 'npc_shop' && NPC_FACTS[s.by]?.event) Object.assign(s, { where: `event:${NPC_FACTS[s.by].event}`, condition: NPC_FACTS[s.by].condition });
   // Trophy Fish (data/trophy-facts.json): зоны, точное условие и наживка с вики; шанс вида — из SkyHanni, а где его нет — с вики
   for (const s of sh.sources) if (s.category === 'Trophy Fish') {
     const m = /^(.+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(resolve(s.output) || s.output);
@@ -281,6 +296,22 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     nodes.set(`fairy_souls:${island}`, { id: `fairy_souls:${island}`, kind: 'fairy_souls', island, count: list.length, title: `Fairy Souls: ${island}` });
     E(`fairy_souls:${island}`, `island:${island}`, 'located_in');
   }
+  // Fairy Souls всего и обмен у Tia (data/npc-facts.json): 5 душ → 10 SkyBlock XP, на некоторых обменах — слот Backpack
+  const tia = NPC_FACTS.TIA_THE_FAIRY_NPC;
+  if (tia?.fairyExchange) {
+    const x = tia.fairyExchange;
+    nodes.set('fairy_souls:all', { id: 'fairy_souls:all', kind: 'fairy_souls', count: x.totalSouls, exchanges: Math.floor(x.totalSouls / x.souls), exchange: x, title: 'Fairy Souls', src: tia.src });
+    if (nodes.has('npc:TIA_THE_FAIRY_NPC')) { Object.assign(nodes.get('npc:TIA_THE_FAIRY_NPC'), { fairyExchange: x }); E('fairy_souls:all', 'npc:TIA_THE_FAIRY_NPC', 'exchanged_at', { souls: x.souls, skyblockXp: x.skyblockXp }); }
+    for (const id of nodes.keys()) if (id.startsWith('fairy_souls:') && id !== 'fairy_souls:all') E(id, 'fairy_souls:all', 'part_of');
+  }
+  for (const [npc, f] of Object.entries(NPC_FACTS)) if (f.event && nodes.has(`npc:${npc}`)) Object.assign(nodes.get(`npc:${npc}`), { event: f.event, condition: f.condition });
+  // Призыв Ender Dragon (data/dragon-facts.json): 8 Summoning Eye на Ender Altar, вариант дракона — случайный
+  const sm = DRAGON_FACTS.summon;
+  nodes.set(sm.id, { id: sm.id, kind: 'summon', title: sm.title, island: sm.island, zone: sm.zone, altar: sm.altar, eyes: sm.eyes, superiorByRecombEyes: DRAGON_FACTS.superiorByRecombEyes, src: sm.src });
+  E(sm.id, `island:${sm.island}`, 'located_in', { zone: sm.zone });
+  if (cards.has(sm.item)) E(`item:${sm.item}`, sm.id, 'requires', { count: sm.eyes });
+  if (cards.has(sm.remnant)) E(sm.id, `item:${sm.remnant}`, 'rewards', { count: sm.eyes, text: 'глаза после призыва' });
+  for (const [k, chance] of Object.entries(DRAGON_FACTS.spawn)) if (nodes.has(`mob:${k}_ENDER_DRAGON_BOSS`)) E(sm.id, `mob:${k}_ENDER_DRAGON_BOSS`, 'summons', { chance });
   for (const g of groups) edges.push(...g.edges);
   // зоны Rift: какие таймчармы нужны для входа (data/rift-facts.json, вики)
   for (const [zone, f] of Object.entries(RIFT_FACTS.zones)) {

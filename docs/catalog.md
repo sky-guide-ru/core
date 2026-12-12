@@ -54,6 +54,12 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 способы получения без рынка игроков (крафт, кузница, NPC, дроп, Kat, рыбалка); в обычном профиле вещь ещё и можно купить, если она не soulbound.
 `priceCard(..., { gameMode })` в таком режиме не берёт цены Bazaar и аукциона.
 
+## Факты NPC, питомцев и драконов (с 0.5.50)
+- `data/pet-facts.json`: `katTaming` — уровень Taming для подъёма у Kat до редкости (номер в id: 1 Uncommon … 5 Mythic), идёт в `reqNode`/`req` каждого способа `kat`; `katChains` — подъём Common → Epic, которого нет в NEU (Ghoul, Tarantula после 0.28).
+- `data/npc-facts.json`: NPC только на время события (`event` → у его `npc_shop` `where: event:…` и `condition`; Oringo — Traveling Zoo); обмен Fairy Souls у Tia (`fairyExchange`) → узел `fairy_souls:all` (`count`, `exchanges`, `exchange`) и ребро `exchanged_at`.
+- `data/dragon-facts.json`: узел `summon:ender_dragon` (8 Summoning Eye на Ender Altar), ребро `requires` от `item:SUMMONING_EYE` (`count`), рёбра `summons` к вариантам дракона с `chance`. Гайд «Драконы» читает шансы отсюда.
+- Способ с `modes` (дроп мобов Stranded: `['island']`) доступен только этим режимам: его отдаёт `sourcesFor` только им, в путь добычи и этап он не идёт.
+
 ## Живые цены
 `priceCard(id, catalog, { info })` — `info` = `priceInfo` из `src/prices.js`. Рынок, тренд, NPC, себестоимость крафта (глубина 2), цена звёзд и слотов гемов.
 

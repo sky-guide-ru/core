@@ -2,6 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.50
+
+- Справочник: дыры из проверки «Что делать» (сверено с вики 12.12.2026).
+  - Дроп мобов Stranded (`… (Stranded)` у вики) помечен `modes: ['island']`: `sourcesFor` отдаёт его только профилю Stranded, путь добычи и этап от него не считаются. Раньше Epic/Legendary Ghoul и Tarantula выглядели как дроп 0,003% для всех.
+  - `data/pet-facts.json`: подъём у Kat с Common до Epic для Ghoul и Tarantula (с 0.28 они падают Common), уровень Taming для каждой редкости у Kat (`reqNode` у всех способов `kat`, замок в `stage.js`).
+  - `data/npc-facts.json`: Oringo торгует только в Traveling Zoo (`where: event:traveling_zoo`, условие стока); обмен Fairy Souls у Tia (5 душ → 10 SkyBlock XP, слоты Backpack на 17 обменах, всего 295 душ) — узел `fairy_souls:all` и ребро `exchanged_at`. Гайд «Души и коллекции» берёт обмены отсюда, а не из своей копии.
+  - `data/dragon-facts.json`: призыв Ender Dragon — узел `summon:ender_dragon` (8 Summoning Eye на Ender Altar, Dragon's Nest), рёбра `summons` с шансом варианта (Superior 4%), шанс Superior от Recombobulated глаз. Гайд «Драконы» берёт шансы отсюда; шанс Ender Dragon Pet за глаз в гайде — по 0.28 (0,125% Epic, 0,025% Legendary).
+  - Цены Oringo по вики: Common Lion за 64 Raw Beef, Common Monkey и Elephant за брёвна джунглей и тёмного дуба.
+
 ## 0.5.49
 
 - Свежий скачанный официальный пак Hypixel главнее одноимённого файла в `packs/`: на проде там лежал устаревший архив (1406 предметов из 1890), он перекрывал новый, и у новых предметов оставалась бумага.

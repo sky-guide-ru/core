@@ -1,0 +1,12 @@
+{
+  "$comment": "Факты NPC, которых нет в NEU: обмен у Tia, NPC только на время события. Сверено с hypixelskyblock.minecraft.wiki 2026-12-12 (Fairy Souls, Oringo, Traveling Zoo).",
+  "TIA_THE_FAIRY_NPC": {
+    "fairyExchange": { "souls": 5, "skyblockXp": 10, "backpackAt": [1, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 44], "totalSouls": 295 },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls"
+  },
+  "ORINGO_NPC": {
+    "event": "traveling_zoo",
+    "condition": "только в Traveling Zoo (Hub, Village; раз в 2 дня 14 ч, на 1 ч): 3 из 6 питомцев, один Legendary по очереди, два случайных Common–Epic",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Traveling_Zoo"
+  }
+}

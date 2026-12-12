@@ -4,15 +4,17 @@
 // «Dragon's Nest», «Remnant of the Eye», «Dragon Armor», «Draconic Altar», «Tutorial:Dragon Fights Guide», «Ender Dragon Pet».
 // Названия и id предметов — NEU-REPO. Ключи боёв в API — как у SkyCrypt (player_stats.end_island.dragon_fight, kills.<тип>_dragon).
 
-// Варианты дракона: HP, особенность, шанс появления, предмет только с этого дракона
+import DRAGON_FACTS from '../catalog/data/dragon-facts.json' with { type: 'json' };
+
+// Варианты дракона: HP, особенность, предмет только с этого дракона; шанс появления — из справочника (catalog/data/dragon-facts.json)
 export const DRAGONS = [
-  { key: 'protector', name: 'Protector', hp: 9_000_000, note: 'получает меньше урона', chance: 0.16, set: 'PROTECTOR_DRAGON', bonus: 'Defense растёт, когда мало HP' },
-  { key: 'old', name: 'Old', hp: 15_000_000, note: 'больше всех HP, самый медленный', chance: 0.16, set: 'OLD_DRAGON', bonus: 'усиливает Growth, Protection и др. чары брони' },
-  { key: 'wise', name: 'Wise', hp: 9_000_000, note: 'чаще Fireball и Lightning (+20% урона)', chance: 0.16, set: 'WISE_DRAGON', bonus: 'способности на 1/3 дешевле по мане' },
-  { key: 'unstable', name: 'Unstable', hp: 9_000_000, note: 'бьёт молнией рядом, может взорваться при смерти', chance: 0.16, set: 'UNSTABLE_DRAGON', bonus: 'иногда бьёт мобов молнией', only: 'DRAGON_NEST_TRAVEL_SCROLL' },
-  { key: 'young', name: 'Young', hp: 7_500_000, note: 'меньше всех HP, самый быстрый', chance: 0.16, set: 'YOUNG_DRAGON', bonus: '+70% Speed выше половины HP', only: 'DRAGON_SCALE' },
-  { key: 'strong', name: 'Strong', hp: 9_000_000, note: 'Rush и касание +20% урона', chance: 0.16, set: 'STRONG_DRAGON', bonus: 'усиливает Aspect of the End' },
-  { key: 'superior', name: 'Superior', hp: 12_000_000, note: 'все умения сразу, самый редкий', chance: 0.04, set: 'SUPERIOR_DRAGON', bonus: '+5% к статам и +50% урона Aspect of the Dragons', only: 'DRAGON_HORN' },
+  { key: 'protector', name: 'Protector', hp: 9_000_000, note: 'получает меньше урона', chance: DRAGON_FACTS.spawn.PROTECTOR, set: 'PROTECTOR_DRAGON', bonus: 'Defense растёт, когда мало HP' },
+  { key: 'old', name: 'Old', hp: 15_000_000, note: 'больше всех HP, самый медленный', chance: DRAGON_FACTS.spawn.OLD, set: 'OLD_DRAGON', bonus: 'усиливает Growth, Protection и др. чары брони' },
+  { key: 'wise', name: 'Wise', hp: 9_000_000, note: 'чаще Fireball и Lightning (+20% урона)', chance: DRAGON_FACTS.spawn.WISE, set: 'WISE_DRAGON', bonus: 'способности на 1/3 дешевле по мане' },
+  { key: 'unstable', name: 'Unstable', hp: 9_000_000, note: 'бьёт молнией рядом, может взорваться при смерти', chance: DRAGON_FACTS.spawn.UNSTABLE, set: 'UNSTABLE_DRAGON', bonus: 'иногда бьёт мобов молнией', only: 'DRAGON_NEST_TRAVEL_SCROLL' },
+  { key: 'young', name: 'Young', hp: 7_500_000, note: 'меньше всех HP, самый быстрый', chance: DRAGON_FACTS.spawn.YOUNG, set: 'YOUNG_DRAGON', bonus: '+70% Speed выше половины HP', only: 'DRAGON_SCALE' },
+  { key: 'strong', name: 'Strong', hp: 9_000_000, note: 'Rush и касание +20% урона', chance: DRAGON_FACTS.spawn.STRONG, set: 'STRONG_DRAGON', bonus: 'усиливает Aspect of the End' },
+  { key: 'superior', name: 'Superior', hp: 12_000_000, note: 'все умения сразу, самый редкий', chance: DRAGON_FACTS.spawn.SUPERIOR, set: 'SUPERIOR_DRAGON', bonus: '+5% к статам и +50% урона Aspect of the Dragons', only: 'DRAGON_HORN' },
 ];
 
 export const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
@@ -29,10 +31,10 @@ export const PLACE_WEIGHT = [
 // share — примерная добавка за долю урона от лидера (100 × твой урон / урон первого места) для калькулятора
 
 // Главный дроп: проверяется по порядку, от самого высокого порога. Получил одну вещь — остальные уже не выпадут,
-// а из вклада вычитается её порог. chance(eyes, type) — базовый шанс; Magic Find множит его (×(1 + MF/100)), у питомца ещё и Pet Luck.
+// а из вклада вычитается её порог. Шанс питомца — с патча 0.28 (вики Ender Dragon Pet, история). chance(eyes, type) — базовый шанс; Magic Find множит его (×(1 + MF/100)), у питомца ещё и Pet Luck.
 export const MAJOR = [
-  { id: 'ENDER_DRAGON;4', label: 'Ender Dragon (Legendary)', pet: true, req: 450, chance: e => e * 0.0002, text: '0,02% за каждый свой глаз' },
-  { id: 'ENDER_DRAGON;3', label: 'Ender Dragon (Epic)', pet: true, req: 449, chance: e => e * 0.001, text: '0,1% за каждый свой глаз' },
+  { id: 'ENDER_DRAGON;4', label: 'Ender Dragon (Legendary)', pet: true, req: 450, chance: e => e * 0.00025, text: '0,025% за каждый свой глаз' },
+  { id: 'ENDER_DRAGON;3', label: 'Ender Dragon (Epic)', pet: true, req: 449, chance: e => e * 0.00125, text: '0,125% за каждый свой глаз' },
   { id: 'DRAGON_HORN', req: 448, chance: (e, t) => (t === 'superior' ? 0.3 : 0), text: '30%, только Superior' },
   { id: 'ASPECT_OF_THE_DRAGON', req: 447, chance: (e, t) => (t === 'superior' ? 0 : e * 0.03), text: '3% за каждый свой глаз, кроме Superior' },
   { id: 'DRAGON_CLAW', req: 446, chance: e => e * 0.02, text: '2% за каждый свой глаз' },

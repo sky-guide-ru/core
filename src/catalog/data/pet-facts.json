@@ -1,0 +1,18 @@
+{
+  "$comment": "Питомцы и Kat, сверено с hypixelskyblock.minecraft.wiki 2026-12-12 (страницы Kat, Ghoul Pet, Tarantula Pet). katTaming — уровень Taming, без которого Kat не поднимает питомца до этой редкости (ключ — номер редкости в id: 1 Uncommon … 5 Mythic). katChains — подъём у Kat с Common до Epic, которого нет в NEU (там только Epic → Legendary): три шага Uncommon, Rare, Epic сложены в один способ. С патча 0.28 (01.12.2026) Ghoul и Tarantula падают Common, а не Epic/Legendary.",
+  "katTaming": { "1": 1, "2": 5, "3": 10, "4": 20, "5": 25 },
+  "katChains": [
+    {
+      "output": "GHOUL;3", "input": "GHOUL;0", "steps": ["UNCOMMON", "RARE", "EPIC"],
+      "items": [{ "id": "GOLDEN_POWDER", "count": 7 }], "coins": 400000, "duration": 111600,
+      "note": "3 шага у Kat: 50 000 + 1 Golden Powder (1 ч), 100 000 + 2 (6 ч), 250 000 + 4 (1 день)",
+      "src": "https://hypixelskyblock.minecraft.wiki/w/Ghoul_Pet#Kat_Caretaking_Costs"
+    },
+    {
+      "output": "TARANTULA;3", "input": "TARANTULA;0", "steps": ["UNCOMMON", "RARE", "EPIC"],
+      "items": [{ "id": "DARK_QUEENS_SOUL_DROP", "count": 7 }], "coins": 0, "coinsUnknown": true, "duration": 111600,
+      "note": "3 шага у Kat: 1 Dark Queen's Soul (1 ч), 2 (6 ч), 4 (1 день); монеты вики не пишет",
+      "src": "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Pet#Kat_Caretaking_Costs"
+    }
+  ]
+}
