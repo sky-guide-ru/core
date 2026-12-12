@@ -1106,11 +1106,10 @@
    "branch": "kuudra",
    "stage": "mid",
    "event": true,
-   "verified": false,
    "check": {
     "event": true
    },
-   "note": "вики hypixelskyblock.minecraft.wiki, Kuudra: платный сундук открывает ключ своего тира (Hot…Infernal); откуда ключ берут, не сверено; по профилю не проверяется"
+   "note": "вики hypixelskyblock.minecraft.wiki, Kuudra Keys: ключ продают Mage/Barbarian Emissary за монеты + Enchanted Red Sand (Barbarian) или Enchanted Mycelium (Mage) + 2 Nether Star: Basic 200k, Hot 400k, Burning 750k, Fiery 1.5m, Infernal 3m (скидка до 20% от репутации); Hot–Infernal требуют 1000/3000/7000/12000 репутации. Basic и Hot ещё падают с миниботов Kuudra. По профилю не проверяется"
   }
  },
  "requires": [
@@ -1961,9 +1960,10 @@
   {
    "to": "ms:kuudra-keys",
    "needs": [
+    "ms:crimson-faction",
     "kuudra:basic"
    ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: ключи тира для платного сундука",
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra Keys: покупка у Mage/Barbarian Emissary, тир Hot+ требует репутации",
    "checked": "2026-12-12"
   }
  ],
