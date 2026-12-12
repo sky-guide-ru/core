@@ -161,3 +161,15 @@ export function craftOf(id) {
   if (!s) return null;
   return { inputs: (s.inputs || []).map(i => ({ id: i.id, count: i.count, name: String(CAT.items?.[i.id]?.name || i.id).replace(/§./g, '') })), req: s.req || null };
 }
+
+/** Требование рецепта как нода графа: «Requires: Ender Pearl VIII» → collection:ENDER_PEARL:8; Slayer и HotM — их ноды; иначе null */
+export function craftReqNode(id) {
+  const req = craftOf(id)?.req || '';
+  let m;
+  if ((m = /Requires:? (\w+) Slayer (\d+)$/.exec(req))) return `slayer:${({ revenant: 'zombie', tarantula: 'spider', sven: 'wolf', voidgloom: 'enderman', inferno: 'blaze' })[m[1].toLowerCase()] || m[1].toLowerCase()}:${m[2]}`;
+  if ((m = /HotM (\d+)/.exec(req))) return `hotm:${m[1]}`;
+  if ((m = /Requires:? (.+) ([IVX]+)$/.exec(req))) { const cid = collByName.get(m[1].toLowerCase()); return cid && ROMAN[m[2]] ? `collection:${cid}:${ROMAN[m[2]]}` : null; }
+  return null;
+}
+/** Самый долгий срок у Kat по пути к вещи, в днях (0 — Kat не нужен) */
+export const katDays = id => Math.round(Math.max(0, ...(CAT?.items?.[id]?.sources || []).map(x => CAT.sources?.[x]).filter(x => x?.kind === 'kat').map(x => x.duration || 0)) / 86400);

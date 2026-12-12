@@ -20,6 +20,7 @@ const SLAYER_NAME = { zombie: 'zombie', revenant: 'zombie', spider: 'spider', ta
 export const BRANCH_ENTRY = { dungeons: 'floor:F0', kuudra: 'island:crimson_isle', rift: 'feature:rift', dragons: 'island:combat_3' };
 const ru = id => nodeInfo(id).title?.ru || id;
 const pct = c => `${(c * 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}%`;
+const mln = v => (v >= 1e6 ? `${Math.round(v / 1e5) / 10} млн`.replace('.', ',') : `${Math.round(v / 1e3)} тыс.`);
 const clean = n => String(n || '').replace(/§./g, '');
 const fail = (kind, text, extra = {}) => ({ ok: false, kind, reason: text, ...extra });
 const OK = { ok: true };
@@ -39,6 +40,9 @@ function sourceOk(ctx, s, o, depth, seen) {
   if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') {
     if (s.where && !reached(ctx, s.where)) return fail('source', `падает в «${ru(s.where)}», а это место ещё не пройдено`, { need: s.where });
     const ch = Math.max(0, s.chance || 0, ...(s.chests || []).map(c => c.chance || 0));
+    // сундук платный: самый дешёвый из тех, где вещь лежит, должен быть по карману
+    const fee = Math.min(...[s.coins, ...(s.chests || []).map(c => c.coins)].filter(x => x > 0));
+    if (Number.isFinite(fee) && fee > o.liquid) return fail('cost', `сундук с этой вещью стоит ${mln(fee)} монет («${ru(s.where)}»), сейчас столько нет`);
     if (ch > 0 && 1 / ch > RUNS_MAX) return fail('odds', `шанс ${pct(ch)} за забег («${ru(s.where)}»): в среднем около ${Math.round(1 / ch)} забегов`, { runs: Math.round(1 / ch) });
     return OK;
   }
@@ -48,7 +52,9 @@ function sourceOk(ctx, s, o, depth, seen) {
     // «.025% per Summoning Eye» (дроп с дракона): шанс при полном призыве из 8 глаз
     const perEye = !s.chance && /([\d.]+)% per Summoning Eye/.exec(s.chanceText || '');
     if (perEye && 100 / (+perEye[1] * 8) > RUNS_MAX) return fail('odds', `шанс ${String(+perEye[1]).replace('.', ',')}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около ${Math.round(100 / (+perEye[1] * 8))} драконов`, { runs: Math.round(100 / (+perEye[1] * 8)) });
-    if (s.chance > 0 && 1 / s.chance > RUNS_MAX * 5) return fail('odds', `шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${Math.round(1 / s.chance)} убийств`, { runs: Math.round(1 / s.chance) });
+    // кто уже фармит этого босса сотнями, тому редкий дроп с него — рабочая цель (до 500 убийств в среднем)
+    const farmed = key ? Object.values((ctx.m || ctx.member || ctx)?.slayers?.[key]?.kills || {}).reduce((a, b) => a + (Number(b) || 0), 0) >= 200 : false;
+    if (s.chance > 0 && 1 / s.chance > (farmed ? 500 : RUNS_MAX * 5)) return fail('odds', `шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${Math.round(1 / s.chance)} убийств`, { runs: Math.round(1 / s.chance) });
     return OK;
   }
   if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'kat') {

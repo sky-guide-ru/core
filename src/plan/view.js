@@ -4,7 +4,7 @@ import { planFor } from './planner.js';
 import { nodeInfo } from './describe.js';
 import { SOURCES, MILESTONES, REQUIRES } from './graph.js';
 import { goalEdges } from './tree.js';
-import { craftOf, getCatalog } from './catalog-link.js';
+import { craftOf, getCatalog, craftReqNode, katDays } from './catalog-link.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
@@ -96,9 +96,16 @@ export function planView(ctx, opts = {}) {
   // грубая оценка времени по типу цели: минуты (настройка, покупка), часы (боссы, уровни рядом), дни (дальние уровни)
   const timeOf = (s, isItem) => {
     const id = s.forGoal || s.id, gap = s.need != null && s.have != null ? s.need - s.have : null;
-    if (/^(skill|catacombs|slayer|hotm|hotf|garden):/.test(id)) return gap == null ? 'часы' : gap <= 1 ? 'часы' : gap <= 5 ? 'дни' : 'дни';
+    if (/^(skill|catacombs|slayer|hotm|hotf|garden):/.test(id)) { const lvl = s.have ?? 0; return gap == null ? 'часы' : lvl < 10 && gap <= 5 ? 'часы' : gap <= 1 && lvl < 30 ? 'часы' : 'дни'; }
     if (/^(mob|slayer_boss|floor|kuudra|dojo):|^island:combat_3$/.test(id)) return 'часы';
-    if (isItem) return s.how === 'buy' ? 'минуты' : 'часы';
+    if (isItem) {
+      const it = s.id.slice(5);
+      // покупка по карману — минуты; крафт с невзятой коллекцией/уровнем или подъём редкости у Kat — дни
+      if (mode.market && style !== 'farm' && fo.price(it) > 0 && fo.price(it) <= liquid) return 'минуты';
+      const rq = craftReqNode(it);
+      if ((rq && !statusOf(ctx, rq).done) || katDays(it) >= 1) return 'дни';
+      return 'часы';
+    }
     return 'минуты';
   };
   // «что осталось» у цели-предмета из сета брони: N/4 частей
@@ -184,8 +191,11 @@ export function planView(ctx, opts = {}) {
   const setup = all.filter(isSetupId).map(decorate);
   // событие (Traveling Zoo) по желанию не сделать: шагом не предлагаем
   const main = all.filter(s => !givesOf(s) && !isSetupId(s) && !MILESTONES[s.forGoal || s.id]?.check?.event);
+  // роль игрока по классу Dungeons: лучнику мечи, а бойцу ближнего боя луки — в конец ветки (не первым шагом)
+  const cls = String(m.dungeons?.selectedClass || '').toLowerCase();
+  const offRole = s => { if (!/^item:/.test(s.id) || !cls) return false; const cat = getCatalog()?.items?.[s.id.slice(5)]?.category; return (cls === 'archer' && /^(SWORD|LONGSWORD)$/.test(cat || '')) || (cls === 'berserk' && cat === 'BOW'); };
   const byBranch = new Map();
-  for (const s of main) (byBranch.get(s.branch) || byBranch.set(s.branch, []).get(s.branch)).push(s);
+  for (const s of [...main.filter(x => !offRole(x)), ...main.filter(offRole)]) (byBranch.get(s.branch) || byBranch.set(s.branch, []).get(s.branch)).push(s);
   // направления на выбор игрока: ветки, где есть посильный шаг. hint — куда ближе всего, но выбирает игрок
   const directions = [...byBranch.entries()].map(([id, list], i) => ({ id, icon: nodeInfo(list[0].id).icon, title: list[0].title, have: list[0].have, need: list[0].need, count: list.length, hint: i === 0 }));
   const focus = [...new Set(opts.focus || [])].filter(b => byBranch.has(b));
