@@ -2,8 +2,9 @@
 // Считает planFor по графу и дописывает к шагам способ получения, «что будет дальше» (следующие этапы с блокерами) и howto.
 import { planFor } from './planner.js';
 import { nodeInfo } from './describe.js';
-import { SOURCES, MILESTONES } from './graph.js';
+import { SOURCES, MILESTONES, REQUIRES } from './graph.js';
 import { goalEdges } from './tree.js';
+import { craftOf } from './catalog-link.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
@@ -15,7 +16,16 @@ export const STYLES = ['auto', 'buy', 'farm'];
 const NEEDS_AUCTION = new Set(['feature:dark_auction']);
 
 /** Откуда берётся цель: рёбра-источники графа (сундук этажа, дроп слеера, коллекция, Forge…) — куда идти за ней */
-const acquireOf = id => SOURCES.filter(s => s.to === id && !/^collection:/.test(s.from)).slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
+const acquireOf = id => {
+  const direct = SOURCES.filter(s => s.to === id && !/^collection:/.test(s.from));
+  // вещь с рецептом: показываем крафт и материалы, а не поставщиков материалов дальше по цепочке (Enchanted Diamond → острова добычи)
+  const cr = /^item:/.test(id) ? craftOf(id.slice(5)) : null;
+  if (cr) {
+    const line = `Крафт: ${cr.inputs.slice(0, 4).map(i => `${i.count > 1 ? i.count + ' ' : ''}${i.name}`).join(' + ')}${cr.req ? ` (${(/Slayer/.test(cr.req) ? cr.req.replace(/^Requires:?\s*/, 'нужно: ') : cr.req.replace(/^Requires:?\s*/, 'нужна коллекция '))})` : ''}`;
+    return [{ from: id, kind: 'craft', title: { ru: line, en: line } }, ...direct.filter(s => !s.via).slice(0, 3).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }))];
+  }
+  return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
+};
 
 // шаги старого плана (advisor roadmap), которые отвечают цели графа: расчёты, пошаговое «как», гайд, цена
 const LEGACY_IDS = [
@@ -54,7 +64,11 @@ export function planView(ctx, opts = {}) {
   const allowed = s => mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
-  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to)).map(e => e.to);
+  const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
+  const pIdx = Math.max(0, STAGE_ORDER.indexOf(p.stage?.id));
+  // в «Откроет» не тянем цели на два этапа и больше впереди игрока (новичку Garden не «открывает» питомца эндгейма)
+  const near = k => { const i = STAGE_ORDER.indexOf(nodeInfo(k).stage); return i < 0 || i <= pIdx + 1; };
+  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && near(e.to)).map(e => e.to);
   const sameFamily = (a, b) => a.split(':')[0] === b.split(':')[0] && /^(catacombs|skill|slayer|hotm|hotf|garden|slayer_boss|floor)/.test(a);
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
@@ -86,7 +100,11 @@ export function planView(ctx, opts = {}) {
     }).join(', ');
     const aheadTxt = () => { const r = ahead(); return r; };
     const why = own && !generic ? own : useful.length ? `Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : (generic && (aheadTxt() || lvl)) || own || null;
-    return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
+    const noteTxt = (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '');
+    // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
+    const gives = noteTxt ? noteTxt.split(/(?<=\.)\s/)[0].replace(/^[^:]+:\s*/, m => (m.length < 28 ? '' : m)).slice(0, 150) : null;
+    const why2 = why || gives;
+    return { ...s, why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
@@ -102,17 +120,19 @@ export function planView(ctx, opts = {}) {
     const lack = (t.lack || []).map(x => ({ damage: 'урона', survive: 'живучести' }[x] || x)).join(' и ');
     return { verdict: t.verdict, text: t.verdict === 'no-weapon' ? 'нужны кинжалы для этого тира' : lack ? `не хватает ${lack}` : 'пока не потянуть' };
   };
-  const ready = p.now.filter(allowed).filter(s => { const w = weakness(s.forGoal || s.id); if (w) { weak.set(s.forGoal || s.id, w); return false; } return true; });
+  const ready = p.now.filter(allowed).filter(s => !/^money:/.test(s.id) && !/^money:/.test(s.forGoal || '')).filter(s => { const w = weakness(s.forGoal || s.id); if (w) { weak.set(s.forGoal || s.id, w); return false; } return true; });
   const now = ready.slice(0, opts.max ?? 5).map(decorate);
   // остальные направления: ближайший шаг каждой ветки, что не влез в верх (кратко)
   const more = ready.slice(opts.max ?? 5, (opts.max ?? 5) + (opts.moreMax ?? 16)).map(decorate).map(({ id, title, branch, icon, have, need, why, stageRu, type }) => ({ id, title, branch, icon, have, need, why, stageRu, type }));
   // следующие этапы: цели, которым что-то мешает, сгруппированы по ближайшему блокеру («сделай X — откроется A, B»)
+  // что мешает самому блокеру (его невыполненные требования): «Master Mode M1: сначала Floor VII: победа»
+  const unmetNeeds = id => (REQUIRES.find(r => r.to === id)?.needs || []).map(n => ({ n, st: statusOf(ctx, n) })).filter(x => !x.st?.done).slice(0, 3).map(({ n, st }) => ({ id: n, title: nodeInfo(n).title, have: st?.have ?? null, need: st?.need ?? null }));
   const groups = new Map();
   const inNow = new Set([...now, ...more].map(s => s.id));
   for (const s of p.next.filter(allowed)) {
     const b = s.blockers[0];
     if (!b || inNow.has(b.id) || /^collection:/.test(s.id)) continue;
-    const g = groups.get(b.id) || groups.set(b.id, { blocker: { id: b.id, title: nodeInfo(b.id).title, have: b.have, need: b.need, branch: MILESTONES[b.id]?.branch || s.branch, icon: nodeInfo(b.id).icon }, unlocks: [] }).get(b.id);
+    const g = groups.get(b.id) || groups.set(b.id, { blocker: { id: b.id, title: nodeInfo(b.id).title, have: b.have, need: b.need, branch: MILESTONES[b.id]?.branch || s.branch, icon: nodeInfo(b.id).icon, ...(/^money:/.test(b.id) ? { link: 'money' } : {}), needs: unmetNeeds(b.id), ready: unmetNeeds(b.id).length === 0 }, unlocks: [] }).get(b.id);
     g.unlocks.push(s);
   }
   // за блокером показываем только то, что он открывает сразу (прямые дети графа), а не всю цепочку после него

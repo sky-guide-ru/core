@@ -153,3 +153,11 @@ export function petRecipe(type) {
 
 /** Этап вещи по полному пути добычи (решатель этапов справочника, labels.stage.from) или null */
 export const itemStage = id => getCatalog()?.items?.[String(id).replace(/^item:/, '')]?.labels?.stage?.from || null;
+
+/** Рецепт крафта вещи по справочнику: { inputs: [{ id, name, count }], req } или null (нет рецепта) */
+export function craftOf(id) {
+  if (!CAT) return null;
+  const s = (CAT.items?.[id]?.sources || []).map(x => CAT.sources?.[x]).find(x => x?.kind === 'craft');
+  if (!s) return null;
+  return { inputs: (s.inputs || []).map(i => ({ id: i.id, count: i.count, name: String(CAT.items?.[i.id]?.name || i.id).replace(/§./g, '') })), req: s.req || null };
+}

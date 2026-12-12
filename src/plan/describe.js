@@ -13,7 +13,7 @@ const human = s => String(s).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperC
 
 const WIKI = 'https://hypixelskyblock.minecraft.wiki/w/';
 const SKILL = { combat: 'Combat', mining: 'Mining', farming: 'Farming', foraging: 'Foraging', fishing: 'Fishing', enchanting: 'Enchanting', alchemy: 'Alchemy', taming: 'Taming', carpentry: 'Carpentry', runecrafting: 'Runecrafting', social: 'Social' };
-const SKILL_ICON = { combat: 'DIAMOND_SWORD', mining: 'DIAMOND_PICKAXE', farming: 'GOLD_HOE', foraging: 'LOG:3', fishing: 'FISHING_ROD', enchanting: 'ENCHANTMENT_TABLE', alchemy: 'BREWING_STAND_ITEM', taming: 'BONE' };
+const SKILL_ICON = { combat: 'DIAMOND_SWORD', mining: 'DIAMOND_PICKAXE', farming: 'GOLD_HOE', foraging: 'LOG:3', fishing: 'FISHING_ROD', enchanting: 'ENCHANTMENT_TABLE', alchemy: 'BREWING_STAND_ITEM', taming: 'BONE', carpentry: 'WORKBENCH', hunting: 'ABYSMAL_LASSO' };
 const SLAYER = { zombie: ['Revenant Horror', 'ROTTEN_FLESH'], spider: ['Tarantula Broodfather', 'STRING'], wolf: ['Sven Packmaster', 'BONE'], enderman: ['Voidgloom Seraph', 'ENDER_PEARL'], blaze: ['Inferno Demonlord', 'BLAZE_ROD'], vampire: ['Riftstalker Bloodfiend', 'REDSTONE'] };
 const FLOOR_WORD = { F0: 'Entrance', F1: 'Floor I', F2: 'Floor II', F3: 'Floor III', F4: 'Floor IV', F5: 'Floor V', F6: 'Floor VI', F7: 'Floor VII' };
 const KUUDRA = { basic: 'Basic', hot: 'Hot', burning: 'Burning', fiery: 'Fiery', infernal: 'Infernal' };

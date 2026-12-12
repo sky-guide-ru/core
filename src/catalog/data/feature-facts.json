@@ -295,7 +295,8 @@
    "stage": "early",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
-   "icon": "FAIRY_HELMET"
+   "icon": "FAIRY_HELMET",
+   "note": "Каждый обмен 5 Fairy Souls у Tia the Fairy (Wilderness) даёт 10 SkyBlock XP и слоты Backpack; всего 295 душ (вики Fairy Souls)."
   },
   "minion_slots": {
    "title": "Слоты миньонов",
@@ -304,7 +305,8 @@
    "stage": "early",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
-   "icon": "COBBLESTONE_GENERATOR_1"
+   "icon": "COBBLESTONE_GENERATOR_1",
+   "note": "По умолчанию 5 слотов миньонов, максимум 32: за крафт новых видов и тиров миньонов (вики Minions)."
   },
   "pet_item": {
    "title": "Предмет активному питомцу",
@@ -340,7 +342,8 @@
    "stage": "late",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
-   "icon": "PET_ITEM_TIER_BOOST"
+   "icon": "PET_ITEM_TIER_BOOST",
+   "note": "Кап уровня питомцев в Taming растёт за питомцев, отданных George; выше кап — сильнее питомцы (см. гайд Taming)."
   },
   "equipment_slots": {
    "title": "Equipment: пустые слоты",
@@ -403,7 +406,8 @@
    "stage": "mid",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
-   "icon": "ENIGMA_CLOAK"
+   "icon": "ENIGMA_CLOAK",
+   "note": "Обмен 4 Enigma Soul у Enigma в Enigma's Crib: Motes и +2 Speed, +4 Mana Regen на Enigma Cloak за обмен (вики Enigma Souls)."
   },
   "museum_api": {
    "title": "Museum API",
