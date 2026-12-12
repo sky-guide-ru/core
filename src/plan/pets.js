@@ -6,7 +6,7 @@ const BY = 'Claude, 12.12.2026 (питомцы по этапам; на согл�
 const BRANCH = { mining: 'mining', farming: 'farming', foraging: 'foraging', fishing: 'fishing', trophy: 'fishing', combat: 'combat', dungeons: 'dungeons', slayers: 'slayers', crimson: 'kuudra' };
 const STAGE = { 1: 'early', 2: 'mid', 3: 'endgame' };
 // цель, с которой начинается линейка питомцев занятия
-const ANCHOR = { mining: 'island:mining_3', farming: 'island:garden', foraging: 'skill:foraging:12', fishing: 'skill:fishing:10', trophy: 'ms:trophy-line', combat: 'skill:combat:5', dungeons: 'floor:F0', slayers: 'slayer_boss:zombie:1', crimson: 'island:crimson_isle' };
+const ANCHOR = { mining: 'island:mining_3', farming: 'island:garden', foraging: 'skill:foraging:12', fishing: 'skill:fishing:10', trophy: 'item:TROPHY_LINE', combat: 'skill:combat:5', dungeons: 'floor:F0', slayers: 'slayer_boss:zombie:1', crimson: 'island:crimson_isle' };
 // мобы NEU → цель, где их убивают (вики: Bal и Scatha — Crystal Hollows; Young Dragon — драконы The End)
 const MOB_GOAL = { BAL_BOSS: 'island:crystal_hollows', SCATHA_MONSTER: 'island:crystal_hollows', YOUNG_ENDER_DRAGON_BOSS: 'island:combat_3' };
 // NPC → цель доступа к нему (вики hypixelskyblock.minecraft.wiki, 12.12.2026): Oringo — событие Traveling Zoo в Hub; Bea и Angler Marvin в Hub с нуля;

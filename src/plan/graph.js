@@ -35,7 +35,10 @@ export function mergeGraph(base, overlay = []) {
   const pet = petGoals(); // питомцы по этапам
   const acc = accessoryGoals(); // линии аксессуаров
   const ess = essenceGoals(); // Essence и перки
-  const g = { milestones: { ...ess.milestones, ...acc.milestones, ...pet.milestones, ...lad.milestones, ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map([...pet.requires, ...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...acc.opens, ...pet.opens, ...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])), extraSources: [...pet.sources, ...ess.sources] };
+  // одна вещь может быть и ступенью лестницы, и линией аксессуара, и целью маршрута: записи складываются
+  const milestones = {};
+  for (const src of [ess.milestones, acc.milestones, pet.milestones, lad.milestones, base.milestones]) for (const [k, v] of Object.entries(src)) milestones[k] = { ...milestones[k], ...v };
+  const g = { milestones, nodes: { ...(base.nodes || {}) }, requires: new Map([...pet.requires, ...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...acc.opens, ...pet.opens, ...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])), extraSources: [...pet.sources, ...ess.sources] };
   // требования узлов-целей справочника (фракция, репутация, пояса Dojo, зоны Rift): рёбра справочника — источник правды
   for (const [to, froms] of catalogRequires()) {
     const cur = g.requires.get(to);

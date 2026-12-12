@@ -4,7 +4,7 @@ import SHOPS from '../stash/data/essenceshops.json' with { type: 'json' };
 
 const BY = 'Claude, 12.12.2026 (Essence и перки; на согласование)';
 const NAME = { UNDEAD: 'Undead', WITHER: 'Wither', SPIDER: 'Spider', ICE: 'Ice', DRAGON: 'Dragon', GOLD: 'Gold', DIAMOND: 'Diamond', CRIMSON: 'Crimson', FOREST: 'Forest', FOSSIL: 'Fossil' };
-export const essenceId = type => `ms:essence-${type.toLowerCase()}`;
+export const essenceId = type => `item:ESSENCE_${type}`;
 
 export function essenceGoals() {
   const milestones = {};

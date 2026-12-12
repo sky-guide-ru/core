@@ -83,7 +83,7 @@ test('несверенные факты видны в отчёте: M4–M7 (в�
   const list = unverified();
   const ids = list.map(u => u.to);
   for (const f of ['floor:M4', 'floor:M7']) assert.ok(ids.includes(f), f);
-  assert.ok(!ids.includes('floor:M1') && !ids.includes('floor:M3') && !ids.includes('floor:F7') && !ids.includes('island:crimson_isle') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
+  assert.ok(!ids.includes('floor:M1') && !ids.includes('floor:M3') && !ids.includes('floor:F7') && !ids.includes('island:crimson_isle') && !ids.includes('item:DIVAN_DRILL'), 'сверенное не в отчёте');
   for (const u of list) assert.ok(u.note, u.to);
 });
 
@@ -389,14 +389,14 @@ test('Essence: цель на каждый магазин перков, у каж
   for (const k of Object.keys(shops)) {
     const type = k.replace(/^ESSENCE_/, '');
     if (SKIPPED.has(type)) continue;
-    const id = `ms:essence-${type.toLowerCase()}`;
+    const id = `item:ESSENCE_${type}`;
     assert.ok(MILESTONES[id], `нет цели ${id}`);
     const has = edges.some(e => e.to === id && MILESTONES[e.from]?.branch !== 'essence');
     if (has) linked++; else assert.ok(NO_ZONE.has(type), `у ${id} нет источника в справочнике`);
   }
   assert.ok(linked >= 7, `источники Essence из справочника: ${linked}`);
-  assert.ok(edges.some(e => e.from === 'kuudra:basic' && e.to === 'ms:essence-crimson'));
-  assert.ok(edges.some(e => e.from === 'island:mineshaft' && e.to === 'ms:essence-fossil'));
+  assert.ok(edges.some(e => e.from === 'kuudra:basic' && e.to === 'item:ESSENCE_CRIMSON'));
+  assert.ok(edges.some(e => e.from === 'island:mineshaft' && e.to === 'item:ESSENCE_FOSSIL'));
 });
 
 test('Rift: вход с SkyBlock Level 12, зоны и таймчармы — узлы справочника (rift_zone:*, RIFT_TROPHY_*)', async () => {

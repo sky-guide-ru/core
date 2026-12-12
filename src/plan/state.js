@@ -115,6 +115,7 @@ export function stateOf(ctx, id) {
     case 'dojo': return flag('dojo', p[1] === 'belt'
       ? DOJO_KEYS.reduce((t, k) => t + num(m.crimson?.dojo?.[`dojo_points_${k}`]), 0) >= num(DOJO_BELT_POINTS[p[2]])
       : DOJO_KEYS.some(k => m.crimson?.dojo?.[`dojo_points_${k}`] != null));
+    case 'mob':
     case 'garden':
     case 'hotf':
     case 'acc':

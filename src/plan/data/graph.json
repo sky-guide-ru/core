@@ -52,7 +52,7 @@
     "crystals": true
    }
   },
-  "ms:mining-sorrow": {
+  "item:SORROW_HELMET": {
    "title": "Sorrow Armor",
    "titleEn": "Sorrow Armor",
    "branch": "mining",
@@ -67,7 +67,7 @@
    },
    "item": "SORROW_HELMET"
   },
-  "ms:mining-divan": {
+  "item:DIVAN_DRILL": {
    "title": "Divan's Drill",
    "titleEn": "Divan's Drill",
    "branch": "mining",
@@ -79,7 +79,7 @@
    },
    "item": "DIVAN_DRILL"
   },
-  "ms:fishing-lava-rod": {
+  "item:STARTER_LAVA_ROD": {
    "title": "Starter Lava Rod (Vanille)",
    "titleEn": "Starter Lava Rod (Vanille)",
    "branch": "fishing",
@@ -91,7 +91,7 @@
    },
    "item": "STARTER_LAVA_ROD"
   },
-  "ms:trophy-line": {
+  "item:TROPHY_LINE": {
    "title": "Trophy Line",
    "titleEn": "Trophy Line",
    "branch": "fishing",
@@ -112,7 +112,7 @@
     "conds": true
    }
   },
-  "ms:fishing-thunder": {
+  "mob:THUNDER_SC": {
    "title": "Thunder (лава Crimson Isle)",
    "titleEn": "Thunder (Crimson Isle lava)",
    "branch": "fishing",
@@ -123,7 +123,7 @@
     ]
    }
   },
-  "ms:fishing-jawbus": {
+  "mob:LORD_JAWBUS_SC": {
    "title": "Lord Jawbus (лава Crimson Isle)",
    "titleEn": "Lord Jawbus (Crimson Isle lava)",
    "branch": "fishing",
@@ -135,7 +135,7 @@
     ]
    }
   },
-  "ms:foraging-fig": {
+  "item:FIG_AXE": {
    "title": "Fig Hew и Canopy",
    "titleEn": "Fig Hew and Canopy",
    "branch": "foraging",
@@ -147,7 +147,7 @@
    },
    "item": "FIG_AXE"
   },
-  "ms:foraging-figstone": {
+  "item:FIGSTONE_AXE": {
    "title": "Figstone Splitter и броня Fig",
    "titleEn": "Figstone Splitter and Fig armor",
    "branch": "foraging",
@@ -159,7 +159,7 @@
    },
    "item": "FIGSTONE_AXE"
   },
-  "ms:foraging-helix": {
+  "item:HELIX_CHOPPER": {
    "title": "Helix Chopper и броня Helix",
    "titleEn": "Helix Chopper and Helix armor",
    "branch": "foraging",
@@ -171,7 +171,7 @@
    },
    "item": "HELIX_CHOPPER"
   },
-  "ms:foraging-endgame": {
+  "item:HONEYCOMB_NECKLACE": {
    "title": "Honeycomb Necklace и Veilshroom Bracelet",
    "titleEn": "Honeycomb Necklace and Veilshroom Bracelet",
    "branch": "foraging",
@@ -220,7 +220,7 @@
     "conds": true
    }
   },
-  "ms:rift-bloodbadge": {
+  "item:BLOODBADGE": {
    "title": "Bloodbadge и Vampiric Timecharm",
    "titleEn": "Bloodbadge and Vampiric Timecharm",
    "branch": "rift",
@@ -232,7 +232,7 @@
    },
    "item": "BLOODBADGE"
   },
-  "ms:rift-dentist": {
+  "item:VAMPIRE_DENTIST_RELIC": {
    "title": "Vampire Dentist Relic",
    "titleEn": "Vampire Dentist Relic",
    "branch": "rift",
@@ -613,7 +613,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, The End и Ender Dragon: в The End с Combat 12, дракон зовётся 8 Summoning Eyes в Dragon's Nest; глаза падают с Special Zealot"
   },
-  "ms:dragons-superior": {
+  "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
    "title": "Superior Dragon",
    "titleEn": "Superior Dragon",
    "branch": "dragons",
@@ -787,7 +787,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time"
   },
-  "ms:vanquisher": {
+  "mob:VANQUISHER_MONSTER": {
    "title": "Vanquisher: первое убийство",
    "titleEn": "Vanquisher: first kill",
    "branch": "kuudra",
@@ -800,7 +800,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Vanquisher: редкий моб Crimson Isle, шанс 1/640 с любого убитого моба (растёт после 640/960/1280 убийств), зависит от Tracking"
   },
-  "ms:matriarch": {
+  "item:HEAVY_PEARL": {
    "title": "Matriarch: Heavy Pearl",
    "titleEn": "Matriarch: Heavy Pearl",
    "branch": "kuudra",
@@ -812,7 +812,7 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, The Matriarch: 3 Heavy Pearl в сутки в Matriarch's Lair (Belly of the Beast), Matriarch's Perfume даёт до 4 раз в сутки; по профилю не проверяется"
   },
-  "ms:kuudra-keys": {
+  "item:KUUDRA_TIER_KEY": {
    "title": "Ключи Kuudra для платного сундука",
    "titleEn": "Kuudra keys for the paid chest",
    "branch": "kuudra",
@@ -1057,7 +1057,7 @@
    "checked": "2026-12-11"
   },
   {
-   "to": "ms:fishing-thunder",
+   "to": "mob:THUNDER_SC",
    "needs": [
     "skill:fishing:36",
     "trophy:novice"
@@ -1067,7 +1067,7 @@
    "note": "ловля только на Crimson Isle: условие island:crimson входит через Odger"
   },
   {
-   "to": "ms:fishing-jawbus",
+   "to": "mob:LORD_JAWBUS_SC",
    "needs": [
     "skill:fishing:45",
     "trophy:adept"
@@ -1535,7 +1535,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:vanquisher",
+   "to": "mob:VANQUISHER_MONSTER",
    "needs": [
     "island:crimson_isle"
    ],
@@ -1543,7 +1543,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:matriarch",
+   "to": "item:HEAVY_PEARL",
    "needs": [
     "island:crimson_isle"
    ],
@@ -1551,7 +1551,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:kuudra-keys",
+   "to": "item:KUUDRA_TIER_KEY",
    "needs": [
     "crimson:faction",
     "kuudra:basic"
@@ -1641,67 +1641,67 @@
   },
   {
    "from": "island:crystal_hollows",
-   "to": "ms:mining-sorrow",
+   "to": "item:SORROW_HELMET",
    "why": "Sorrow Armor — броня майнера с HotM 5",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:mining-sorrow",
-   "to": "ms:mining-divan",
+   "from": "item:SORROW_HELMET",
+   "to": "item:DIVAN_DRILL",
    "why": "Divan's Drill — лучший бур, нужен HotM 7",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "island:crimson_isle",
-   "to": "ms:fishing-lava-rod",
+   "to": "item:STARTER_LAVA_ROD",
    "why": "Starter Lava Rod бесплатно даёт Odger на Crimson Isle",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:fishing-lava-rod",
-   "to": "ms:trophy-line",
+   "from": "item:STARTER_LAVA_ROD",
+   "to": "item:TROPHY_LINE",
    "why": "Trophy Line поднимает шанс Trophy Fish",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:trophy-line",
+   "from": "item:TROPHY_LINE",
    "to": "ms:trophy-charm",
    "why": "Enchantment Charm V даёт шанс серебра, золота и алмаза",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:trophy-line",
-   "to": "ms:fishing-thunder",
+   "from": "item:TROPHY_LINE",
+   "to": "mob:THUNDER_SC",
    "why": "с Trophy Line ловят в лаве Crimson Isle, там Thunder",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:fishing-thunder",
-   "to": "ms:fishing-jawbus",
+   "from": "mob:THUNDER_SC",
+   "to": "mob:LORD_JAWBUS_SC",
    "why": "Lord Jawbus — следующий босс лавы после Thunder",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:foraging-fig",
+   "to": "item:FIG_AXE",
    "why": "Foraging начинается с Fig Hew и Canopy",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:foraging-fig",
-   "to": "ms:foraging-figstone",
+   "from": "item:FIG_AXE",
+   "to": "item:FIGSTONE_AXE",
    "why": "Figstone Splitter — следующий топор после Fig Hew",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:foraging-figstone",
-   "to": "ms:foraging-helix",
+   "from": "item:FIGSTONE_AXE",
+   "to": "item:HELIX_CHOPPER",
    "why": "Helix Chopper — следующий топор после Figstone",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:foraging-helix",
-   "to": "ms:foraging-endgame",
+   "from": "item:HELIX_CHOPPER",
+   "to": "item:HONEYCOMB_NECKLACE",
    "why": "эндгейм Foraging: аксессуары с Foraging 30",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
@@ -1731,13 +1731,13 @@
   },
   {
    "from": "slayer_boss:vampire:1",
-   "to": "ms:rift-bloodbadge",
+   "to": "item:BLOODBADGE",
    "why": "Vampire Slayer 3 открывает Bloodbadge и Vampiric Timecharm",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:rift-bloodbadge",
-   "to": "ms:rift-dentist",
+   "from": "item:BLOODBADGE",
+   "to": "item:VAMPIRE_DENTIST_RELIC",
    "why": "Vampire Slayer 5 открывает Vampire Dentist Relic",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
@@ -1934,7 +1934,7 @@
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   },
   {
-   "from": "ms:foraging-fig",
+   "from": "item:FIG_AXE",
    "to": "hotf:1",
    "why": "HotF 1: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
@@ -1983,7 +1983,7 @@
   },
   {
    "from": "island:combat_3",
-   "to": "ms:dragons-superior",
+   "to": "mob:SUPERIOR_ENDER_DRAGON_BOSS",
    "why": "Superior — один из 7 драконов того же боя в Dragon's Nest",
    "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
   },
@@ -2298,25 +2298,25 @@
   "ms:hunting-galatea": {
    "icon": "ENCHANTED_JUNGLE_LOG"
   },
-  "ms:fishing-thunder": {
+  "mob:THUNDER_SC": {
    "icon": "LAVA_BUCKET"
   },
-  "ms:fishing-jawbus": {
+  "mob:LORD_JAWBUS_SC": {
    "icon": "LORD_JAWBUS_SC"
   },
-  "ms:fishing-lava-rod": {
+  "item:STARTER_LAVA_ROD": {
    "icon": "STARTER_LAVA_ROD"
   },
-  "ms:trophy-line": {
+  "item:TROPHY_LINE": {
    "icon": "BRONZE_TROPHY_FISHING_SACK"
   },
   "ms:trophy-charm": {
    "icon": "CHARM;5"
   },
-  "ms:rift-bloodbadge": {
+  "item:BLOODBADGE": {
    "icon": "BLOODBADGE"
   },
-  "ms:rift-dentist": {
+  "item:VAMPIRE_DENTIST_RELIC": {
    "icon": "VAMPIRE_DENTIST_RELIC"
   },
   "ms:taming-rare": {
@@ -2334,22 +2334,16 @@
   "island:crystal_hollows": {
    "icon": "CRYSTAL_HOLLOWS_PORTAL"
   },
-  "ms:mining-sorrow": {
-   "icon": "SORROW_CHESTPLATE"
-  },
-  "ms:mining-divan": {
-   "icon": "DIVAN_DRILL"
-  },
-  "ms:foraging-fig": {
+  "item:FIG_AXE": {
    "icon": "FIG_AXE"
   },
-  "ms:foraging-figstone": {
+  "item:FIGSTONE_AXE": {
    "icon": "FIGSTONE_AXE"
   },
-  "ms:foraging-helix": {
+  "item:HELIX_CHOPPER": {
    "icon": "HELIX_CHOPPER"
   },
-  "ms:foraging-endgame": {
+  "item:HONEYCOMB_NECKLACE": {
    "icon": "HONEYCOMB_NECKLACE"
   },
   "island:garden": {
@@ -2502,7 +2496,7 @@
   "island:combat_3": {
    "icon": "SUMMONING_EYE"
   },
-  "ms:dragons-superior": {
+  "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
    "icon": "SUPERIOR_DRAGON_HELMET"
   },
   "ms:dark-auction": {
@@ -2586,13 +2580,13 @@
   "dojo:belt:black": {
    "icon": "DOJO_BLACK_BELT"
   },
-  "ms:vanquisher": {
+  "mob:VANQUISHER_MONSTER": {
    "icon": "VANQUISHER_MONSTER"
   },
-  "ms:matriarch": {
+  "item:HEAVY_PEARL": {
    "icon": "HEAVY_PEARL"
   },
-  "ms:kuudra-keys": {
+  "item:KUUDRA_TIER_KEY": {
    "icon": "KUUDRA_INFERNAL_TIER_KEY"
   }
  }
