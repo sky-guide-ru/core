@@ -19,6 +19,7 @@ export const NEWS = [
       'Готовность к [Tarantula Broodfather](guides/slayer-spider) и [Voidgloom Seraph](guides/slayer-enderman) считается и с луком, если он сильнее меча.',
       'Voidgloom принимает стрелы только из Juju Shortbow и Terminator, а Ferocity вне Hitshield режется вчетверо.',
       'Revenant Horror и Sven Packmaster считаются только с оружием ближнего боя: стрелы на них не действуют.',
+      'Блок «Чем бить» в гайдах слееров: какой урон проходит по боссу и чем сбивать Egg Sacs у Tarantula.',
     ],
   },
   {

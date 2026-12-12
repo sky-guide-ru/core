@@ -7,6 +7,7 @@
 - calc: `kit.js` берёт в набор луки (`kind: 'bow'`, свойства из лора: shortbow, Shot Cooldown, делитель Crit Chance, «Can damage endermen») и выбирает оружие под босса по этим фактам: Revenant и Sven — только ближний бой, Voidgloom — стрелы только из луков против Endermen, Tarantula и Inferno T1 — любое. Расчёты без поля `arrows` у цели луки не берут. У Terminator в урон идёт одна стрела за выстрел (нижняя оценка).
 - calc: Ferocity вне Hitshield у Voidgloom ×0,25 (`ferocityMult`).
 - plan: `planView` отдаёт `slayers` — готовность по тирам каждого слеера: оценка, оружие и его вид, броня, питомец, время боя, чего не хватает, правило урона босса с источником.
+- guides: в гайдах слееров блок «Чем бить» — правило урона босса из справочника (и Egg Sacs у Tarantula: Spider Shortbow ×2, Mosquito Shortbow ×3, Duplex ×2).
 - Новость `2026-12-13-slayerbows` с переводом.
 
 ## 0.5.57
