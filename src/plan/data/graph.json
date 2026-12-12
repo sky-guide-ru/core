@@ -635,6 +635,27 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Dark Auction: каждые 3 игровых дня, вход с 400K монет в кошельке; Ironman может, Stranded и Bingo нет; когда сейчас выпадает Midas Staff — вики пометила как устаревшее",
    "verified": false
+  },
+  "ms:traveling-zoo": {
+   "title": "Traveling Zoo",
+   "titleEn": "Traveling Zoo",
+   "branch": "taming",
+   "stage": "early",
+   "event": true,
+   "check": {
+    "event": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Traveling Zoo: событие в Hub, Oringo в Village три игровых дня и продаёт питомцев; в профиле не видно"
+  },
+  "ms:backwater-bayou": {
+   "title": "Backwater Bayou",
+   "titleEn": "Backwater Bayou",
+   "branch": "fishing",
+   "stage": "early",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: Fishing 5 и разговор с Captain Baha в Fishing Outpost (разговор по профилю не виден)"
   }
  },
  "requires": [
@@ -1287,6 +1308,14 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Dark Auction: вход с 400K монет в кошельке",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:backwater-bayou",
+   "needs": [
+    "skill:fishing:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: открывается с Fishing 5",
+   "checked": "2026-12-12"
   }
  ],
  "opens": [
@@ -1721,6 +1750,12 @@
    "to": "ms:dark-auction",
    "why": "доступно с нуля: вход с 400K монет в кошельке, уровней нет",
    "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:traveling-zoo",
+   "why": "доступно с нуля: Oringo приезжает в Hub, уровней нет",
+   "by": "Claude, 12.12.2026 (NPC и события питомцев; на согласование)"
   }
  ],
  "nodes": {
@@ -2104,6 +2139,12 @@
   },
   "ms:dark-auction": {
    "icon": "MIDAS_STAFF"
+  },
+  "ms:traveling-zoo": {
+   "icon": "ORINGO_NPC"
+  },
+  "ms:backwater-bayou": {
+   "icon": "FISHING_ROD"
   }
  }
 }

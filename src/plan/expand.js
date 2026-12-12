@@ -84,5 +84,5 @@ export function expandGraph(g) {
     g.milestones[s.from] ||= { title: `Коллекция: ${info.name}`, titleEn: `${info.name} collection`, branch: CAT_BRANCH[info.cat], stage: 'early', check: { col: s.from.slice(4) }, derived: true };
     open(hub, s.from, `${info.name}: материал для вещей, которые крафтятся из него`);
   }
-  g.sources = sources.filter(s => g.milestones[s.from] || /^(floor|slayer_boss):/.test(s.from));
+  g.sources = sources.filter(s => g.milestones[s.from] || /^(floor|slayer_boss|kuudra):/.test(s.from));
 }

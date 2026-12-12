@@ -81,7 +81,7 @@
    "stage": 1,
    "tier": 1,
    "icon": "DROPLET_WISP;1",
-   "name": "DROPLET_WISP"
+   "name": "Droplet Wisp"
   },
   "ELEPHANT": {
    "activity": "farming",
@@ -128,7 +128,7 @@
    "stage": 2,
    "tier": 2,
    "icon": "FROST_WISP;2",
-   "name": "FROST_WISP"
+   "name": "Frost Wisp"
   },
   "GHOUL": {
    "activity": "slayers",
@@ -143,7 +143,7 @@
    "stage": 2,
    "tier": 3,
    "icon": "GLACIAL_WISP;3",
-   "name": "GLACIAL_WISP"
+   "name": "Glacial Wisp"
   },
   "GLACITE_GOLEM": {
    "activity": "mining",

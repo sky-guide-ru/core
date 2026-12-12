@@ -47,7 +47,7 @@ export function mergeGraph(base, overlay = []) {
     else if (e.op === 'edit') { if (get(e.key)) set(e.key, { ...get(e.key), ...e.value }); }
     else if (e.op === 'add') set(e.key, OBJ_KINDS.includes(e.kind) ? e.value : { ...e.value });
   }
-  return { milestones: g.milestones, nodes: g.nodes, requires: [...g.requires.values()], opens: [...g.opens.values()], sources: (g.sources || []).filter(x => g.milestones[x.to] && (g.milestones[x.from] || /^(floor|slayer_boss):/.test(x.from))) };
+  return { milestones: g.milestones, nodes: g.nodes, requires: [...g.requires.values()], opens: [...g.opens.values()], sources: (g.sources || []).filter(x => g.milestones[x.to] && (g.milestones[x.from] || /^(floor|slayer_boss|kuudra):/.test(x.from))) };
 }
 
 export { keyOf };

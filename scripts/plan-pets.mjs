@@ -27,7 +27,8 @@ for (const [activity, list] of Object.entries(PET_LADDERS)) for (const p of list
   }
   const it = neu.items.get(`${p.type};0`) || neu.items.get(`${p.type};4`);
   rec.icon = [0, 1, 2, 3, 4].map(r => `${p.type};${r}`).find(id => neu.items.has(id)) || null;
-  rec.name = it ? String(it.name).replace(/^\[Lvl [^\]]*\]\s*/, '').replace(/§./g, '').replace(/ Pet$/, '') : p.type;
+  const nice = p.type.toLowerCase().split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+  rec.name = it ? String(it.name).replace(/^\[Lvl [^\]]*\]\s*/, '').replace(/§./g, '').replace(/ Pet$/, '') : nice;
   pets[p.type] = rec;
 }
 const sorted = Object.fromEntries(Object.entries(pets).sort(([a], [b]) => a.localeCompare(b)));
