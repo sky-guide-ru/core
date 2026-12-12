@@ -71,9 +71,14 @@ export function planFor(ctx, opts = {}) {
     const cond = st.blockers.length && st.blockers.every(b => isCondition(b) && !MILESTONES[b]) ? st.blockers[0] : null;
     if (cond) ready.push(trainStep(ctx, cond, id));
   }
-  const cmp = (a, b) => b.weight - a.weight || a.id.localeCompare(b.id);
+  // этап игрока: шаги рядом с его этапом важнее далёких (и «сильно ниже» — подтяжка, и «сильно выше» — рано)
+  const STAGE_IDX = ['novice', 'early', 'mid', 'late', 'endgame'];
+  const me = playerStage(ctx.m || ctx.member || ctx).index ?? 0;
+  const gap = s => { const i = STAGE_IDX.indexOf(MILESTONES[s.forGoal || s.id]?.stage || nodeInfo(s.forGoal || s.id).stage); return i < 0 ? 1 : Math.abs(i - me) + (i > me ? 1 : 0); };
+  const support = s => /^collection:/.test(s.id); // коллекции — материал для других целей, сами шагом не предлагаем
+  const cmp = (a, b) => gap(a) - gap(b) || b.weight - a.weight || a.id.localeCompare(b.id);
   const best = new Map();
-  for (const s of ready.sort(cmp)) if (!best.has(s.branch)) best.set(s.branch, s);
+  for (const s of ready.filter(x => !support(x)).sort(cmp)) if (!best.has(s.branch)) best.set(s.branch, s);
   const now = [...best.values()].sort(cmp).slice(0, opts.branch ? 1 : max);
   // ближайший блокер как отдельный этап уже виден среди ready; в next остаются шаги, где блокеров немного
   const next = blocked.sort((a, b) => a.blockers.length - b.blockers.length || cmp(a, b));

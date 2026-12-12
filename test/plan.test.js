@@ -269,13 +269,13 @@ test('goalTree: сверху вниз, ветки расходятся, усло
   assert.ok(goalEdges().some(e => e.kind === 'requires'));
 });
 
-test('новичок упирается в цель, но получает шаг «подтяни условие» с цифрами (Combat 12 → 15)', () => {
+test('новичок получает шаг «подтяни уровень» с цифрами (Mining 9 → 12)', () => {
   const ctx = ctxOf(newbieMember());
   const p = planFor(ctx);
-  const t = p.now.find(s => s.id === 'skill:combat:15');
-  assert.ok(t, 'нет шага про Combat 15');
-  assert.equal(t.have, 12); assert.equal(t.need, 15);
-  assert.ok(t.title.ru.includes('Combat 15') && t.wiki);
+  const t = p.now.find(s => s.id === 'skill:mining:12');
+  assert.ok(t, 'нет шага про Mining 12');
+  assert.equal(t.have, 9); assert.equal(t.need, 12);
+  assert.ok(t.title.ru.includes('Mining 12') && t.wiki);
   assert.equal(new Set(p.now.map(s => s.branch)).size, p.now.length);
 });
 
