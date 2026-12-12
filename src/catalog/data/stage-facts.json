@@ -484,22 +484,22 @@
  "KUUDRA;1": {
   "stage": "late",
   "hours": 25,
-  "how": "Kuudra Chunk ~0,5% с Hot и выше"
+  "how": "Kuudra Chunk из коллекции Kuudra II"
  },
  "KUUDRA;2": {
   "stage": "late",
   "hours": 25,
-  "how": "Kuudra Chunk ~0,5% с Burning и выше"
+  "how": "Meaty Kuudra Chunk из коллекции Kuudra III"
  },
  "KUUDRA;3": {
   "stage": "endgame",
   "hours": 25,
-  "how": "Kuudra Chunk ~0,5% с Fiery и выше"
+  "how": "Hardened Kuudra Chunk из коллекции Kuudra IV"
  },
  "KUUDRA;4": {
   "stage": "endgame",
   "hours": 25,
-  "how": "Kuudra Chunk ~0,5% с Infernal и выше"
+  "how": "Enriched Kuudra Chunk из коллекции Kuudra V"
  },
  "/^(JELLYFISH|PARROT|TURTLE);3$/": {
   "stage": "late",
@@ -657,7 +657,7 @@
    ]
   ],
   "hours": 0.5,
-  "how": "квест Romero and Juliette (The Park): шаг 4 на Crimson Isle, шаг 7 — 1 291 Intelligence, шаг 8 — Emerald Blade"
+  "how": "квест Romero and Juliette (The Park): ступень кольца за каждый шаг; шаг 1 — Yellow Rock в Savanna Woodland, с шага 4 нужен Crimson Isle, шаг 7 — 1 291 Intelligence, шаг 8 — Emerald Blade"
  },
  "ANCESTRAL_SPADE": {
   "stage": "mid",

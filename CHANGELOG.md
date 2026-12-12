@@ -9,6 +9,7 @@
 - plan: этап шага — по вещи справочника (`stageIdx`), время — с оценкой полного пути (`labels.path.hours`); вход без рынка (8 Summoning Eye у Ironman) — «дни».
 - plan: старый шаг плана цепляется к цели, только когда он целиком про её вещи и про тот же рубеж (Pet Score больше не прилипает к Lion, «Пройди F2» — к Catacombs 9, T4 — к T5).
 - plan: тиры Kuudra считаются по порядку (пройден старший — младшие тоже); Vanquisher — ветка Combat, не Kuudra.
+- catalog: Kuudra Pet выше Common — Kuudra Chunk из коллекции Kuudra II–V (вики Kuudra Chunk; прежнее «~0,5% с тира» на вики снято); у колец Romero уточнено, что шаг 1 не требует Crimson Isle (вики Romero and Juliette).
 - тесты: срез `test/fixtures/plan-catalog.json` несёт `requires`, `labels.path`, описания Hypixel и рёбра `summons` (берутся из снимка справочника).
 
 ## 0.5.55
