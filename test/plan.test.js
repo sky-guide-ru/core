@@ -494,3 +494,11 @@ test('planView: слишком сильный босс Slayer не берётс�
   assert.ok(Array.isArray(ok.more) && ok.more.length > 5, 'остальные направления в more');
   assert.ok(!ok.more.some(s => ok.now.some(n => n.id === s.id)));
 });
+
+test('branchView: срез ветки — ближайший шаг и блокеры только этой ветки', async () => {
+  const { branchView } = await import('../src/plan/index.js');
+  const v = branchView(ctxOf(newbieMember()), 'mining');
+  assert.equal(v.branch, 'mining');
+  assert.ok(v.step && v.step.branch === 'mining');
+  for (const g of v.next) assert.ok(g.blocker.branch === 'mining' || g.unlocks.some(u => u.branch === 'mining'));
+});

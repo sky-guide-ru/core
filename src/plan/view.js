@@ -128,3 +128,12 @@ export function planView(ctx, opts = {}) {
   }
   return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, more, next };
 }
+
+/**
+ * Срез маршрута по одной ветке — для блока «Что делать» в гайдах (тот же граф и те же шаги, что на странице «Маршрут»).
+ * @returns {{ stage, mode, style, branch, step: object|null, next: object[] }} step — ближайший готовый шаг ветки (полный), next — что мешает дальше в этой ветке
+ */
+export function branchView(ctx, branch, opts = {}) {
+  const v = planView(ctx, { ...opts, max: 40, moreMax: 0, nextMax: 60 });
+  return { stage: v.stage, mode: v.mode, style: v.style, branch, step: v.now.find(s => s.branch === branch) || null, next: v.next.filter(g => g.blocker.branch === branch || g.unlocks.some(u => u.branch === branch)) };
+}
