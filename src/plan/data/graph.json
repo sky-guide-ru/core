@@ -599,6 +599,42 @@
     "hotf": 8
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "ms:dragons-end": {
+   "title": "Драконы The End: первый убитый",
+   "titleEn": "The End dragons: first kill",
+   "branch": "dragons",
+   "stage": "mid",
+   "check": {
+    "bestiaryKill": [
+     "_dragon_100$",
+     "^(master_|reindrake)"
+    ]
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, The End и Ender Dragon: в The End с Combat 12, дракон зовётся 8 Summoning Eyes в Dragon's Nest; глаза падают с Special Zealot"
+  },
+  "ms:dragons-superior": {
+   "title": "Superior Dragon",
+   "titleEn": "Superior Dragon",
+   "branch": "dragons",
+   "stage": "late",
+   "check": {
+    "bestiaryKill": [
+     "^superior_dragon_100$"
+    ]
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Superior Dragon Armor: 30% с Superior Dragon при нужном Dragon Weight; носить с Combat 20"
+  },
+  "ms:dark-auction": {
+   "title": "Dark Auction",
+   "titleEn": "Dark Auction",
+   "branch": "market",
+   "stage": "mid",
+   "check": {
+    "conds": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Dark Auction: каждые 3 игровых дня, вход с 400K монет в кошельке; Ironman может, Stranded и Bingo нет; когда сейчас выпадает Midas Staff — вики пометила как устаревшее",
+   "verified": false
   }
  },
  "requires": [
@@ -1235,6 +1271,22 @@
    "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: Basic Tier открывает Crimson Isle и Combat 22",
    "checked": null,
    "note": "Claude, 12.12.2026, на согласование"
+  },
+  {
+   "to": "ms:dragons-end",
+   "needs": [
+    "skill:combat:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The End: доступ с Combat 12",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:dark-auction",
+   "needs": [
+    "money:400000"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dark Auction: вход с 400K монет в кошельке",
+   "checked": "2026-12-12"
   }
  ],
  "opens": [
@@ -1329,9 +1381,9 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
+   "from": "ms:crimson-isle",
    "to": "ms:fishing-lava-rod",
-   "why": "Fishing начинается со Starter Lava Rod",
+   "why": "Starter Lava Rod бесплатно даёт Odger на Crimson Isle",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
@@ -1657,6 +1709,18 @@
    "to": "ms:hotf-8",
    "why": "HotF 8: опыт от Tree Gifts и Agatha Contests, токены Forest",
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "ms:dragons-end",
+   "to": "ms:dragons-superior",
+   "why": "Superior — один из 7 драконов того же боя в Dragon's Nest",
+   "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:dark-auction",
+   "why": "доступно с нуля: вход с 400K монет в кошельке, уровней нет",
+   "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
   }
  ],
  "nodes": {
@@ -2031,6 +2095,15 @@
   "ms:hotm-9": {
    "icon": "MITHRIL_PICKAXE",
    "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:dragons-end": {
+   "icon": "SUMMONING_EYE"
+  },
+  "ms:dragons-superior": {
+   "icon": "SUPERIOR_DRAGON_HELMET"
+  },
+  "ms:dark-auction": {
+   "icon": "MIDAS_STAFF"
   }
  }
 }

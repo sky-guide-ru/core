@@ -39,6 +39,7 @@ export function checkDone(ctx, c, id) {
   if (c.gardenPlots != null) return num(m.garden?.unlockedPlots) >= c.gardenPlots;
   if (c.crystals) return num(m.mining?.nucleusRuns) > 0 || Object.values(m.mining?.crystals || {}).some(x => num(x.found) > 0); // заход в Crystal Hollows
   if (c.kills) { const k = m.fishing?.kills || {}; return Object.keys(k).some(n => c.kills.some(p => n.startsWith(p)) && num(k[n]) > 0); }
+  if (c.bestiaryKill) { const re = new RegExp(c.bestiaryKill[0]), ex = c.bestiaryKill[1] ? new RegExp(c.bestiaryKill[1]) : null; return Object.entries(m.bestiaryKills || {}).some(([k, v]) => re.test(k) && !(ex && ex.test(k)) && num(v) > 0); } // убийства по Bestiary (драконы)
   return false;
 }
 

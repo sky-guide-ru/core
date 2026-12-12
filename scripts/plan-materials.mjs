@@ -17,11 +17,19 @@ const colOf = new Map(); // id вещи → категория коллекци�
 for (const [cat, c] of Object.entries(COLL.collections)) for (const id of Object.keys(c.items)) colOf.set(norm(id), cat);
 
 // мобы без своих целей → ближайшая цель, где их встречают (морские существа — рыбалка, призраки — Dwarven Mines)
-const MOB_GOAL = { THUNDER_SC: 'ms:fishing-thunder', LORD_JAWBUS_SC: 'ms:fishing-jawbus', GHOST_MONSTER: 'ms:mining-dwarven',
+const MOB_GOAL = { THUNDER_SC: 'ms:fishing-thunder', LORD_JAWBUS_SC: 'ms:fishing-jawbus', GHOST_MONSTER: 'ms:mining-dwarven', SUPERIOR_ENDER_DRAGON_BOSS: 'ms:dragons-superior', SUPERIOR_LOST_ADVENTURER_MINIBOSS: 'ms:dragons-superior',
+  SCARED_SKELETON_MONSTER: 'floor:F0', // Scared Skeleton: от Entrance до Floor II (вики)
   MAGMA_SLUG_SC: 'ms:fishing-lava-rod', MOOGMA_SC: 'ms:fishing-lava-rod', LAVA_FLAME_SC: 'ms:fishing-lava-rod', TAURUS_SC: 'ms:fishing-lava-rod',
   LAVA_BLAZE_SC: 'ms:fishing-lava-rod', LAVA_PIGMAN_SC: 'ms:fishing-lava-rod' };
 // источники, которых нет в NEU, — по вики (hypixelskyblock.minecraft.wiki, проверено 12.12.2026)
 const WIKI_LEAF = { TITANIUM_ORE: 'ms:mining-dwarven', DIVAN_ALLOY: 'ms:mining-hollows', DIVAN_FRAGMENT: 'ms:mining-hollows' }; // Titanium — Mithril в Dwarven Mines; Alloy и Fragment — Crystal Nucleus
+// предметы, источника которых нет в NEU, — по вики (проверено 12.12.2026): магазин NPC, аукцион, крафт из коллекции
+const WIKI_ITEM = {
+  STARTER_LAVA_ROD: [{ from: 'ms:crimson-isle', kind: 'npc_shop' }], // Odger на вершине Blazing Volcano, бесплатно при первом разговоре
+  MIDAS_STAFF: [{ from: 'ms:dark-auction', kind: 'auction' }], // Dark Auction, от 100K монет
+  ...Object.fromEntries(['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => [`SALMON_${x}`, [{ from: 'col:RAW_FISH-1', kind: 'collection' }]])), // коллекция Raw Salmon VI + 24 Enchanted Raw Salmon
+};
+const LEGACY = new Set(['AUGER_ROD']); // убран из игры (вики: Legacy), тир лестницы закрывает Rod of the Sea
 const gaps = new Set(); // вещи, у которых NEU не знает источника
 
 function trace(id, depth, seen, out, via) {
@@ -48,7 +56,8 @@ function trace(id, depth, seen, out, via) {
 const g = mergeGraph(BASE);
 const items = {};
 for (const m of Object.values(g.milestones)) for (const id of new Set([...(m.items || []), ...(m.item ? [m.item] : [])])) {
-  const out = [];
+  const out = [...(WIKI_ITEM[id] || []).map(o => ({ ...o, via: id }))];
+  if (LEGACY.has(id)) continue;
   trace(id, 0, new Set(), out, null);
   const seenKey = new Set();
   const key = o => (o.kind === 'slayer_drop' ? o.from.replace(/:\d$/, '') : o.from); // у босса одного типа берём самый низкий тир

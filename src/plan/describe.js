@@ -29,6 +29,7 @@ function parse(id) {
   if ((m = id.match(/^kuudra:(\w+)$/)) && KUUDRA[m[1]]) return { kind: 'state', title: { ru: `Kuudra ${KUUDRA[m[1]]}: победа`, en: `Kuudra ${KUUDRA[m[1]]} cleared` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Kuudra', stage: ['mid', 'late', 'late', 'endgame', 'endgame'][Object.keys(KUUDRA).indexOf(m[1])], howto: 'kuudra' };
   if ((m = id.match(/^rep:any:(\d+)$/))) return { kind: 'state', title: { ru: `Репутация ${m[1]}`, en: `${m[1]} reputation` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Crimson_Isle', stage: 'mid' };
   if ((m = id.match(/^island:(\w+)$/))) { const n = { crimson: 'Crimson Isle', dwarven: 'Dwarven Mines', crystal: 'Crystal Hollows' }[m[1]] || m[1]; return { kind: 'access', title: { ru: `Доступ: ${n}`, en: `Access: ${n}` }, icon: 'MAP', wiki: WIKI + n.replace(/ /g, '_'), stage: m[1] === 'crimson' ? 'mid' : 'early' }; }
+  if ((m = id.match(/^money:(\d+)$/))) { const n = +m[1] >= 1e6 ? `${m[1] / 1e6}M` : `${Math.round(m[1] / 1e3)}K`; return { kind: 'state', title: { ru: `Монеты: ${n}`, en: `Coins: ${n}` }, icon: 'GOLD_INGOT', wiki: WIKI + 'Coins', stage: 'early' }; }
   if ((m = id.match(/^hotm:(\d+)$/))) return { kind: 'state', title: { ru: `HotM ${m[1]}`, en: `HotM ${m[1]}` }, icon: 'DIAMOND_PICKAXE', wiki: WIKI + 'Heart_of_the_Mountain', stage: stageOfLevel(+m[1], [3, 5, 8]) };
   return null;
 }

@@ -1225,6 +1225,11 @@
     "via": "ENCHANTED_STRING"
    },
    {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
     "from": "ms:fishing-lava-rod",
     "kind": "mob_drop",
     "via": "ENCHANTED_EYE_OF_ENDER"
@@ -1257,6 +1262,13 @@
     "from": "floor:M5",
     "kind": "dungeon_chest",
     "via": null
+   }
+  ],
+  "MACHINE_GUN_BOW": [
+   {
+    "from": "floor:F0",
+    "kind": "mob_drop",
+    "via": "MACHINE_GUN_BOW"
    }
   ],
   "MAGMA_ROD": [
@@ -1409,6 +1421,13 @@
     "from": "col:WHEAT",
     "kind": "collection",
     "via": "PUMPKIN_LEGGINGS"
+   }
+  ],
+  "MIDAS_STAFF": [
+   {
+    "from": "ms:dark-auction",
+    "kind": "auction",
+    "via": "MIDAS_STAFF"
    }
   ],
   "MINERAL_BOOTS": [
@@ -1619,6 +1638,34 @@
     "from": "col:WATER_LILY",
     "kind": "collection",
     "via": "LEGEND_ROD"
+   }
+  ],
+  "SALMON_BOOTS": [
+   {
+    "from": "col:RAW_FISH-1",
+    "kind": "collection",
+    "via": "SALMON_BOOTS"
+   }
+  ],
+  "SALMON_CHESTPLATE": [
+   {
+    "from": "col:RAW_FISH-1",
+    "kind": "collection",
+    "via": "SALMON_CHESTPLATE"
+   }
+  ],
+  "SALMON_HELMET": [
+   {
+    "from": "col:RAW_FISH-1",
+    "kind": "collection",
+    "via": "SALMON_HELMET"
+   }
+  ],
+  "SALMON_LEGGINGS": [
+   {
+    "from": "col:RAW_FISH-1",
+    "kind": "collection",
+    "via": "SALMON_LEGGINGS"
    }
   ],
   "SCYLLA": [
@@ -1879,6 +1926,41 @@
     "via": "CROPIE_LEGGINGS"
    }
   ],
+  "STARTER_LAVA_ROD": [
+   {
+    "from": "ms:crimson-isle",
+    "kind": "npc_shop",
+    "via": "STARTER_LAVA_ROD"
+   }
+  ],
+  "SUPERIOR_DRAGON_BOOTS": [
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "SUPERIOR_FRAGMENT"
+   }
+  ],
+  "SUPERIOR_DRAGON_CHESTPLATE": [
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "SUPERIOR_FRAGMENT"
+   }
+  ],
+  "SUPERIOR_DRAGON_HELMET": [
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "SUPERIOR_FRAGMENT"
+   }
+  ],
+  "SUPERIOR_DRAGON_LEGGINGS": [
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "SUPERIOR_FRAGMENT"
+   }
+  ],
   "TAURUS_HELMET": [
    {
     "from": "ms:fishing-lava-rod",
@@ -1911,6 +1993,11 @@
     "from": "col:QUARTZ",
     "kind": "collection",
     "via": "NULL_BLADE"
+   },
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "TESSELLATED_ENDER_PEARL"
    },
    {
     "from": "slayer_boss:enderman:1",
