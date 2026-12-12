@@ -826,14 +826,14 @@ function greenhouseIncome(ctx, m, o) {
   if (!data) return null;
   const st = getGreenhouseState(m?.uuid);
   const me = greenhousePersonal(m, data);
-  const known = new Set([...(st.known || []), ...Object.keys(me.inSacks)]);
+  const known = new Set([...(me.analyzed || []), ...(st.known || []), ...Object.keys(me.inSacks)]);
   const marked = known.size > 0;
   const ff = Number(o.farmingFortune ?? me.ff ?? roughFarmingFortune(m));
   const price = id => sellable(ctx, id)?.net || Number(ctx.npc?.get?.(id)) || 0;
   const rows = profitRows(data, { price, cost: id => buyPrice(ctx, id)?.price || price(id), ff, speed: me.speed, yieldLvl: me.yieldLvl })
     .filter(r => r.profit > 0 && r.spots && (marked ? known.has(r.id) : data.byId[r.id].tier === 1));
   if (!rows.length) return null;
-  const open = st.open ? st.open.length : START_CELLS;
+  const open = me.open ? me.open.length : st.open ? st.open.length : START_CELLS;
   const per = r => r.profit / r.hours * Math.max(1, Math.round(r.spots * open / 100));
   const top = rows.sort((a, b) => per(b) - per(a))[0];
   const spots = Math.max(1, Math.round(top.spots * open / 100));

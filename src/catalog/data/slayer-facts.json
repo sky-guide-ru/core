@@ -1,0 +1,10 @@
+{
+  "$comment": "Цена квеста у Maddox по тирам босса (coins). Сверено с hypixelskyblock.minecraft.wiki 2026-12-12: поле slayer_cost на страницах Revenant Horror, Tarantula Broodfather, Sven Packmaster, Voidgloom Seraph, Inferno Demonlord. Попадает в узел slayer_boss:<слеер>:<тир> как cost.",
+  "costs": {
+    "zombie": [2000, 7500, 20000, 50000, 100000],
+    "spider": [2000, 7500, 20000, 50000, 100000],
+    "wolf": [2000, 7500, 20000, 50000, 100000],
+    "enderman": [2000, 7500, 20000, 50000],
+    "blaze": [10000, 25000, 60000, 150000]
+  }
+}

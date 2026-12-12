@@ -3,11 +3,13 @@
 // Лицензия пака разрешает использование сообществом (в архиве лежит LICENSE), поэтому он лежит отдельно
 // от пользовательских паков (packs/) — в data/packs-auto/ — и текстуры из него видят все.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { config } from './config.js';
 
 export const OFFICIAL_PACK_FILE = 'Hypixel SkyBlock (official).zip';
 const LIST_URL = 'https://api.hypixel.net/v2/resources/packs';
+const PREFERRED_FORMAT = 97;
 const META_FILE = 'official.json';
 
 export const autoPacksDir = () => path.join(config.dataDir, 'packs-auto');
@@ -17,7 +19,8 @@ export function pickPackVersion(list, { id = 'SkyBlock', format } = {}) {
   const pack = (list?.packs || []).find(p => p.id === id);
   if (!pack?.versions?.length) return null;
   const versions = [...pack.versions].sort((a, b) => b.packFormat - a.packFormat);
-  const v = format ? versions.find(x => x.packFormat === format) : versions[0];
+  // Без явного формата берём 97: архив 104 на проде читался не полностью (1406 предметов из 1890, нет Glistening Scale), 97 — целиком
+  const v = versions.find(x => x.packFormat === (format || PREFERRED_FORMAT)) || (format ? null : versions[0]);
   return v ? { deployId: pack.deployId, lastUpdated: pack.lastUpdated, ...v } : null;
 }
 
@@ -37,7 +40,15 @@ export async function syncOfficialPack({ dir = autoPacksDir(), format, fetchImpl
     const v = pickPackVersion(await r.json(), { format });
     if (!v) return { updated: false, error: 'в ответе нет пака SkyBlock' };
     const file = path.join(dir, OFFICIAL_PACK_FILE);
-    if (meta.deployId === v.deployId && meta.packFormat === v.packFormat && fs.existsSync(file)) return { updated: false, deployId: v.deployId };
+    // Файл на диске должен совпадать с хэшем из списка Hypixel: раньше мог остаться устаревший или неполный архив
+    // (на проде лежал пак без 480 новых предметов при том же deployId). Перекачиваем один раз на хэш: если хэш списка
+    // считается иначе и не совпадёт и после скачивания, больше не качаем, пока он не сменится.
+    const sha1 = x => crypto.createHash('sha1').update(x).digest('hex');
+    const isSha1 = /^[0-9a-f]{40}$/i.test(v.hash || '');
+    const want = isSha1 ? v.hash.toLowerCase() : null;
+    const same = meta.deployId === v.deployId && meta.packFormat === v.packFormat && fs.existsSync(file)
+      && (!want || meta.tried === want || sha1(fs.readFileSync(file)) === want);
+    if (same) return { updated: false, deployId: v.deployId };
     const z = await fetchImpl(v.url, { headers, signal: AbortSignal.timeout(120_000) });
     if (!z.ok) return { updated: false, error: `HTTP ${z.status} ${v.url}` };
     const buf = Buffer.from(await z.arrayBuffer());
@@ -45,7 +56,7 @@ export async function syncOfficialPack({ dir = autoPacksDir(), format, fetchImpl
     const tmp = file + '.tmp';
     fs.writeFileSync(tmp, buf);
     fs.renameSync(tmp, file); // подмена целиком: читающий поток никогда не увидит половину файла
-    fs.writeFileSync(metaPath, JSON.stringify({ deployId: v.deployId, packFormat: v.packFormat, hash: v.hash, lastUpdated: v.lastUpdated, bytes: buf.length, at: new Date().toISOString() }));
+    fs.writeFileSync(metaPath, JSON.stringify({ deployId: v.deployId, packFormat: v.packFormat, hash: v.hash, tried: want, sha1: sha1(buf), lastUpdated: v.lastUpdated, bytes: buf.length, at: new Date().toISOString() }));
     return { updated: true, deployId: v.deployId, bytes: buf.length };
   } catch (e) {
     return { updated: false, error: e.message };

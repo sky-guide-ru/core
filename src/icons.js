@@ -353,7 +353,8 @@ const vanillaLayer = scope => name => {
 };
 const layerMiss = new Map(); // id → когда не удалось скачать слой: не пробуем снова 10 минут
 async function packIcon(id, model, scope, color) {
-  const opts = { vanilla: vanillaLayer(scope), color };
+  const mc = (neu.items.get(id)?.mcId || '').replace(/^minecraft:/, '') || undefined;
+  const opts = { vanilla: vanillaLayer(scope), color, mc };
   let r = packTexture(id, model, scope, opts);
   const needs = r ? r.needs : packTexture.lastNeeds;
   if (needs?.length && Date.now() - (layerMiss.get(id) || 0) > 10 * 60e3) {

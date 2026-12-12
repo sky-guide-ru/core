@@ -3,10 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseBazaar } from '../src/market/bazaar.js';
 import { dropIncome, chestValue } from '../src/market/drop-income.js';
-import { COMBAT_METHODS, COMBAT_DETAILS, LOOT, slayerTiers, slayerTierOpen, floorOpen, floorValue, kuudraValue, kuudraKeyCost, dungeonChests } from '../src/market/methods/combat.js';
+import fs from 'node:fs';
+import { COMBAT_METHODS, COMBAT_DETAILS, lootOf, slayerTiers, slayerTierOpen, floorOpen, floorValue, kuudraValue, kuudraKeyCost, dungeonChests } from '../src/market/methods/combat.js';
 import { moneyMethods } from '../src/market/methods.js';
 import { createSoldStore, recordSale } from '../src/market/auctions.js';
 
+// Срез справочника (test/fixtures/combat-catalog.json): слееры, сундуки F1/F6/F7/M1/M7, Kuudra, мобы фарма — как их отдаёт core/catalog
+const CATALOG = JSON.parse(fs.readFileSync(new URL('./fixtures/combat-catalog.json', import.meta.url), 'utf8'));
 const NOW = 1_800_000_000_000;
 const H = 3600_000;
 
@@ -23,7 +26,7 @@ function ctxWith(bz = {}, bin = {}, sales = {}) {
   for (const [id, [price, n]] of Object.entries(sales)) for (let i = 0; i < n; i++) recordSale(sold, id, price, NOW - (i + 1) * H / 2);
   return {
     bazaar: parseBazaar({ products }), bin: new Map(Object.entries(bin).map(([id, price]) => [id, { price, count: 5 }])),
-    sold, history: {}, binHistory: {}, npc: new Map(), items: new Map(), tax: 0.01125, now: NOW,
+    sold, history: {}, binHistory: {}, npc: new Map(), items: new Map(), tax: 0.01125, now: NOW, catalog: CATALOG,
   };
 }
 
@@ -37,10 +40,30 @@ test('у каждого боевого метода есть разбор, да�
     assert.ok(typeof m.compute === 'function', `${m.id}: живой расчёт`);
     assert.equal(m.range, undefined, `${m.id}: без ориентира «с потолка»`);
   }
+  const LOOT = lootOf({ catalog: CATALOG });
   for (const k of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) assert.ok(LOOT.slayers[k].drops.length >= 9, k);
+  for (const k of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) assert.ok(LOOT.slayers[k].cost.every(c => c > 0), `${k}: цена квеста из справочника`);
   for (const f of ['F1', 'F7', 'M1', 'M7']) assert.ok(LOOT.dungeons[f], f);
   assert.ok(LOOT.dungeons.M7.Bedrock.some(d => d.id === 'DARK_CLAYMORE'));
   for (const t of ['basic', 'hot', 'burning', 'fiery', 'infernal']) assert.ok(LOOT.kuudra[t].drops.length > 15, t);
+});
+
+test('дроп боевых способов берётся из справочника, без него способы не считаются', () => {
+  assert.equal(lootOf({}), null);
+  const ctx = { ...ctxWith({ REVENANT_FLESH: [8, 7, 20_000_000] }), catalog: null };
+  assert.deepEqual(slayerTiers(ctx, { slayers: { zombie: lvl(9) } }, 'zombie'), []);
+  assert.equal(kuudraValue(ctx, 'infernal').priced, 0);
+  assert.equal(floorValue(ctx, 'F7'), null);
+  const LOOT = lootOf({ catalog: CATALOG });
+  // диапазон «Drop Count: x16-32» → среднее, требование «Spider Slayer 7» → уровень 7, книга чар → id рынка
+  const flesh = LOOT.slayers.zombie.drops.find(d => d.id === 'REVENANT_FLESH');
+  assert.ok(flesh.qty[3] > 20 && flesh.chance[3] === 1);
+  assert.equal(LOOT.slayers.spider.drops.find(d => d.id === 'TARANTULA_SILK').lvl, 7);
+  assert.ok(LOOT.slayers.zombie.drops.some(d => /^ENCHANTMENT_SMITE_\d$/.test(d.id)));
+  // Special Zealot рядом с Zealot: Summoning Eye с шансом 1/420 на убийство
+  assert.ok(Math.abs(LOOT.mobs.zealot.find(d => d.id === 'SUMMONING_EYE').chance - 0.002381) < 1e-6);
+  // слоты платного сундука Kuudra: вещь из обоих слотов даёт две строки
+  assert.ok(LOOT.kuudra.burning.drops.filter(d => d.id === 'SHARD_BEZAL').length === 2);
 });
 
 test('dropIncome: шанс × количество × цена, налог Bazaar и потолок спроса', () => {
@@ -78,7 +101,7 @@ test('метод слеера выбирает лучший открытый т�
   const m = { slayers: { wolf: lvl(9), enderman: { level: 5, kills: { 1: 1, 2: 1, 3: 3, 4: 0 } } }, skills: { combat: lvl(40) } };
   const [x] = moneyMethods(m, ctx, {}).filter(r => r.id === 'slayer-enderman');
   assert.equal(x.source, 'live');
-  assert.match(x.detail, /Voidgloom Seraph T[34]/);
+  assert.match(x.detail, /Voidgloom Seraph T[2-4]/, 'лучший открытый тир (по вики Summoning Eye падает с T2 одинаково, 1%)');
   assert.ok(x.coinsPerHour > 0 && x.coinsPerHourRange[0] <= x.coinsPerHour && x.coinsPerHour <= x.coinsPerHourRange[1]);
   assert.ok(x.breakdown.some(b => b.id === 'NULL_SPHERE'));
 });

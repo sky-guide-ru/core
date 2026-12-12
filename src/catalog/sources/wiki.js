@@ -173,7 +173,9 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const ch = (d.chance || []).map(x => clean(x));
       // босс этажа Catacombs: его «дроп» — лут сундука награды, он уже есть в таблице сундуков
       // requirement — уровень, без которого вещь не падает («Zombie Slayer 7»)
-      if (!BOSS_FLOOR[mob.id]) add({ kind: 'drop', output: id, count: num((d.count || [])[0]) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: [], ...(d.requirement ? { req: clean(d.requirement) } : {}) });
+      // «16-32» — диапазон: как у NEU, в count нижняя граница, а пределы в «Drop Count: x16-32»
+      const rng = /^(\d[\d,]*)\s*-\s*(\d[\d,]*)$/.exec(clean((d.count || [])[0]));
+      if (!BOSS_FLOOR[mob.id]) add({ kind: 'drop', output: id, count: (rng ? num(rng[1]) : num((d.count || [])[0])) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: rng ? [`Drop Count: x${num(rng[1])}-${num(rng[2])}`] : [], ...(d.requirement ? { req: clean(d.requirement) } : {}) });
     }
   }
   // лут сундуков Catacombs: одна запись на вещь и этаж — сундук с лучшим шансом, остальные сундуки в chests
@@ -230,19 +232,33 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const tables = part.split(/\n\|\+\s*/);
     const sure = tables.slice(1).filter(t => /^Paid Chest Guaranteed/.test(t));
     const slots = [tables[0], ...tables.slice(1).filter(t => !/^Paid Chest Guaranteed/.test(t))].join('\n|+ ');
+    // слот платного сундука: строки до «Second Slot» — первый слот, после — второй (каждый слот выпадает отдельно)
+    let slot = 1, paid = false;
+    const bySlot = new Map();
+    // заголовки таблиц («|+ Paid Chest», «First Slot», «Second Slot») стоят после строки с предметом: читаем их после неё
+    const heads = t => {
+      if (/\|\+\s*Free Chest/.test(t)) paid = false; else if (/\|\+\s*Paid Chest/.test(t)) paid = true;
+      if (/Second Slot/.test(t)) slot = 2; else if (/First Slot/.test(t)) slot = 1;
+    };
     for (const row of slots.split(/\n\|-/)) {
-      const nm = /\{\{Item\|([^|}]+)/.exec(row) || /\{\{RD\|(?:\d+\s+)?([^%|}]+)/.exec(row);
-      if (!nm) continue;
+      const [body, ...after] = row.split(/\n\|\}/);
+      const nm = /\{\{Item\|([^|}]+)/.exec(body) || /\{\{RD\|(?:\d+\s+)?([^%|}]+)/.exec(body);
+      if (!nm) { heads(row); continue; }
       // книга: {{Item|Enchanted Book|enchant=Fatal Tempo I}} — это книга чар, а не пустая Enchanted Book; без уровня — I
-      const en = /^Enchanted Book$/i.test(nm[1].trim()) && /enchant=([^|}]+)/.exec(row);
+      const en = /^Enchanted Book$/i.test(nm[1].trim()) && /enchant=([^|}]+)/.exec(body);
       const ename = en && en[1].trim();
       const id = en ? item(`Enchanted Book (${/\s[IVX]+$/.test(ename) ? ename : `${ename} I`})`) : item(nm[1].trim());
-      if (!id) continue;
-      const ch = chanceOf((/\{\{(?:Chance|Green)\|([\d.]+%)/.exec(row) || [])[1]);
-      // количество — из строки с лучшим шансом (Kuudra Teeth ×5, Heavy Pearl ×3)
-      const am = /\|amount=(\d[\d,]*)/.exec(row);
-      if (!seen.has(id) || (ch || 0) > (seen.get(id).chance || 0)) seen.set(id, { kind: 'kuudra_chest', output: id, count: (am && num(am[1])) || 1, where: `kuudra:${tier}`, chance: ch });
+      if (id) {
+        const ch = chanceOf((/\{\{(?:Chance|Green)\|([\d.]+%)/.exec(body) || [])[1]);
+        // количество — из строки с лучшим шансом (Kuudra Teeth ×5, Heavy Pearl ×3)
+        const am = /\|amount=(\d[\d,]*)/.exec(body);
+        if (ch != null && paid) (bySlot.get(id) || bySlot.set(id, []).get(id)).push({ slot, chance: ch, count: (am && num(am[1])) || 1 });
+        if (!seen.has(id) || (ch || 0) > (seen.get(id).chance || 0)) seen.set(id, { kind: 'kuudra_chest', output: id, count: (am && num(am[1])) || 1, where: `kuudra:${tier}`, chance: ch });
+      }
+      heads(after.join('\n|}'));
     }
+    // все строки платного сундука по слотам: ожидаемое число штук за заход = Σ шанс × количество
+    for (const [id, rows] of bySlot) if (seen.get(id)?.chance != null) seen.get(id).slots = rows;
     // Гарантированное в платном сундуке (Infernal: Kuudra Teeth 3–4, Kraken Shard 1–2) и приписка под таблицей («Tentacle Dye has a 0.005% chance»)
     for (const t of sure) {
       const [body, tail = ''] = t.split(/\n\|\}/);
@@ -267,7 +283,7 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     for (const id of new Set(amounts.map(a => a.id))) {
       const free = amounts.filter(a => a.id === id && !a.paid).map(a => a.n), paid = amounts.filter(a => a.id === id && a.paid).reduce((x, a) => x + a.n, 0);
       if (!free.length) continue;
-      seen.set(id, { kind: 'kuudra_chest', output: id, count: Math.min(...free), countMax: Math.max(...free) + paid, ...(paid ? { paid } : {}), where: `kuudra:${tier}`, chance: 1, perRun: true });
+      seen.set(id, { kind: 'kuudra_chest', output: id, count: Math.min(...free), countMax: Math.max(...free) + paid, ...(paid ? { paid } : {}), where: `kuudra:${tier}`, chance: 1, perRun: true, ...(bySlot.has(id) ? { slots: bySlot.get(id) } : {}) });
     }
     for (const x of seen.values()) add(x);
   }

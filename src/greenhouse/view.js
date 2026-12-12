@@ -1,14 +1,13 @@
 // Раздел «Greenhouse» для сайта: всё, что нужно странице, одним ответом, и разбор запросов сетки.
 import { greenhouseData, plantingList } from './data.js';
 import { checkGrid, planGrid, spots, SIZE } from './grid.js';
-import { profitRows, growthCycleHours, VINE, VINE_CHANCE } from './profit.js';
+import { profitRows, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
 import { generalFarmingFortune } from '../market/crop-fortune.js';
 
 const CELLS = SIZE * SIZE;
-// Сколько клеток открыто у нового Greenhouse (вики, Ethereal Vine: остальные 90 открывают по одной штуке).
-// Какие именно клетки открыты сначала, вики не пишет: берём середину, игрок поправляет под себя.
-export const START_CELLS = 10;
-const startOpen = () => Array.from({ length: START_CELLS }, (_, k) => (4 + Math.floor(k / 5)) * SIZE + 2 + (k % 5));
+// Клетки, открытые у нового Greenhouse, — факт справочника (catalog/data/greenhouse-facts.json)
+export const START_CELLS = START.length;
+const startOpen = () => [...START];
 const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
 
 /** Числа игрока для расчётов: улучшения Greenhouse, Farming Fortune, мутации в Sacks */
@@ -20,7 +19,11 @@ export function greenhousePersonal(member, data) {
   const sacks = member?.inv?.sacks || {};
   const inSacks = {};
   if (data) for (const m of data.mutations) if (Number(sacks[m.id]) > 0) inSacks[m.id] = Number(sacks[m.id]);
-  return { guest, speed: int(up.GROWTH_SPEED ?? up.growth_speed, 9), yieldLvl: int(up.YIELD ?? up.yield, 20), ff, inSacks };
+  // из игры: изученные мутации и открытые клетки (null — Hypixel их не отдал)
+  const ids = list => (Array.isArray(list) ? list.map(x => String(x).toUpperCase()).filter(id => !data || data.byId[id]) : null);
+  const slots = member?.garden?.greenhouseSlots;
+  const open = Array.isArray(slots) ? [...new Set([...START, ...slots.filter(c => [c?.x, c?.z].every(v => Number.isInteger(v) && v >= 0 && v < SIZE)).map(c => c.z * SIZE + c.x)])].sort((a, b) => a - b) : null;
+  return { guest, speed: int(up.GROWTH_SPEED ?? up.growth_speed, 9), yieldLvl: int(up.YIELD ?? up.yield, 20), ff, inSacks, analyzed: ids(member?.garden?.analyzedMutations), discovered: ids(member?.garden?.discoveredMutations), open };
 }
 
 /**
@@ -35,11 +38,14 @@ export function greenhousePage({ catalog, member = null, state = null, price = (
   const prices = {};
   for (const id of [...data.mutations.map(m => m.id), ...data.plants.map(p => p.id), VINE]) { const v = Math.max(0, Number(price(id)) || 0); if (v) prices[id] = Math.round(v * 10) / 10; }
   // изученной считаем и ту мутацию, что уже лежит в Sacks: её точно выращивали
-  const known = [...new Set([...(state?.known || []), ...Object.keys(personal.inSacks)])].filter(id => data.byId[id]);
+  // изученные: из игры (Crop Analyzer), плюс отметки руками и то, что лежит в Sacks
+  const known = [...new Set([...(personal.analyzed || []), ...(state?.known || []), ...Object.keys(personal.inSacks)])].filter(id => data.byId[id]);
   return {
     size: SIZE, startCells: START_CELLS, mutations: data.mutations, plants: data.plants,
     personal: { ...personal, cycleHours: growthCycleHours({ speed: personal.speed }) },
-    state: { known, marked: !!state?.known, open: state?.open || startOpen(), openSaved: !!state?.open, cells: state?.cells || {} },
+    // открытые клетки игра отдаёт сама: тогда они важнее сохранённых отметок
+    state: { known, marked: !!state?.known, open: personal.open || state?.open || startOpen(), openSaved: !!state?.open, cells: state?.cells || {} },
+    fromGame: { known: !!personal.analyzed, open: !!personal.open },
     vine: { id: VINE, chance: VINE_CHANCE, price: prices[VINE] || 0 },
     prices,
   };

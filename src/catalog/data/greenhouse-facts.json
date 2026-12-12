@@ -1,0 +1,16 @@
+{
+ "note": "Факты Greenhouse, которых нет у отдельной мутации. Источники: вики (страницы Greenhouse, Ethereal Vine, Mutations) и сырой ответ Hypixel API, сверено 07.12.2026.",
+ "size": 10,
+ "startCells": {
+  "note": "Клетки, открытые у нового Greenhouse (номер = z*10 + x). Hypixel отдаёт в garden.greenhouse_slots только клетки, открытые за Ethereal Vine: у профиля с 88 такими клетками в списке нет именно этих двенадцати.",
+  "cells": [34, 35, 43, 44, 45, 46, 53, 54, 55, 56, 64, 65]
+ },
+ "vineChance": {
+  "note": "Шанс Ethereal Vine при сборе мутации по её редкости (вики, Ethereal Vine).",
+  "COMMON": 0.15, "UNCOMMON": 0.2, "RARE": 0.25, "EPIC": 0.3, "LEGENDARY": 0.4
+ },
+ "spreads": {
+  "note": "Сколько мутаций рядом выдерживает сосед до увядания (вики, Minimum Mutation Value): обычная культура и мутация без своего числа.",
+  "crop": 12, "default": 6
+ }
+}

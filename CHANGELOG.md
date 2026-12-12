@@ -42,6 +42,41 @@
 - Каркас нового плана «Что делать» на графе (`src/plan/`, пока не подключён к сайту): узлы-состояния по профилю, факты-требования с источником и датой сверки (этажи Catacombs, цепочка Slayers, Kuudra по репутации, острова), рёбра «открывает» с «Зачем сейчас», доступность узла и этап игрока по бою. Тест паритета следит, чтобы ни один шаг старого движка не потерялся. Старый движок работает как раньше.
 - Факты сверены с вики 11.12.2026: Crimson Isle открывается с Combat 22 (не 24), Vampire Slayer открывает Sven T2 (в коде `slayer-vampire` написано T3, расхождение записано в `plan/graph.js`).
 
+## 0.5.48
+
+- Официальный пак Hypixel скачивается в формате 97: архив 104 на проде читался не полностью (1406 предметов из 1890), поэтому у Glistening Scale и других новых предметов была бумага.
+
+## 0.5.47
+
+- Официальный пак Hypixel: скачанный архив сверяется с хэшем из списка Hypixel; если на диске устаревший или неполный (на проде лежал пак без 480 новых предметов), он перекачивается один раз. Из-за этого у Glistening Scale и других новых предметов оставалась бумага.
+
+## 0.5.46
+
+- `probePacks()` показывает и содержимое официального пака (число файлов, чтение ключа предмета).
+
+## 0.5.45
+
+- Разбор иконок: `probePacks()` показывает, что отдаёт каждый пак для предмета (для проверки на проде, почему у новых предметов бумага).
+
+## 0.5.44
+
+- RU: раздел «Greenhouse» берёт из игры изученные мутации (`garden_player_data.analyzed_greenhouse_crops`) и открытые клетки (`garden.greenhouse_slots` плюс 12 стартовых в середине); стартовых клеток 12, а не 10. Способ Greenhouse в «Заработке» считает по тем же данным. Факты Greenhouse (стартовые клетки, шанс Ethereal Vine, запас соседей) переехали в справочник: `catalog/data/greenhouse-facts.json`.
+- EN: the Greenhouse section reads analyzed mutations and unlocked cells from the game; a new Greenhouse starts with 12 cells. Greenhouse facts moved into the catalog data.
+
+## 0.5.43
+
+- Английский перевод страницы `/account` (роли доступа, ключи API, пароль) для api#214: `i18n/en/server-auth.json` и `server-roles.json`.
+
+## 0.5.42
+
+- Дубль №1 из issue #199: `market/data/combat-loot.json` (дроп слееров, сундуков Catacombs и Kuudra, мобов с fandom от 23.11) удалён. «Заработок» читает дроп из справочника через `market/loot-view.js` (`combatLoot(ctx.catalog)`): рёбра `drops` мобов, источники `dungeon_chest` и `kuudra_chest`, цена квеста — узел `slayer_boss.cost`. Без справочника боевые способы не считаются.
+- Справочник: `catalog/data/slayer-facts.json` (цены квестов Maddox), `catalog/data/mob-facts.json` (Special Zealot 1/420 на убийство Zealot), слоты платного сундука Kuudra (`kuudra_chest.slots`: слот, шанс, количество) и диапазоны количества дропа вики («Drop Count: x16-32»); `drop-facts.json`: Scythe Blade T4, Toxic Arrow Poison T5, краски слееров по тирам (сверено с вики 12.12.2026).
+- Цифры «Заработка» меняются: старая таблица расходилась с вики (Zealot, Ghost, Automaton, редкие дропы слееров, Kuudra без «гарантированных» Essence и Teeth, которых вики не подтверждает). Подробный список расхождений — в PR.
+
+## 0.5.41
+
+- Иконки предметов с моделью Hypixel (`hypixel_skyblock:`): если другой пак (Hypixel Plus, FurfSky) отдал вместо иконки ванильную текстуру предмета (бумагу), поиск идёт дальше и берёт настоящую текстуру из официального пака.
+
 ## 0.5.37
 
 - Роли и сеты брони переехали в справочник (issue #198). Новое: `catalog/armor.js` (+ `data/armor-facts.json`): семейства Wither и главный сет класса, тиры Kuudra, цена престижа, сеты Kuudra и их классы, оружие и броня по классам Dungeons, броня открытого мира по роли; `catalog/gear.js` (+ `data/gear-ladders.json`, `data/equipment-ladders.json`): лестницы брони/оружия/инструментов и ступени Equipment. Прочитано оттуда: `advisor/lib/loadouts.js`, `rules/kuudra-upgrade.js`, `rules/gear.js`, `guides/combat/data.js`, `combat-guide.js`, `kuudra-view.js`, `equipment.js`, `market/methods/combat.js`, `wiki/ways.js`. `advisor/data/ladders.json` перенесён в `catalog/data/gear-ladders.json` (импорт в `src/plan/ladders.js` нужно поменять на `GEAR_LADDERS` из `catalog/gear.js`).

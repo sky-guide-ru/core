@@ -1,0 +1,17 @@
+{
+ "Редактор «Что делать»": "“What to do” editor",
+ "Открывать редактор нод и сохранять правки. В истории всегда виден автор.": "Open the node editor and save edits. The author is always shown in the history.",
+ "Страница «Сервер»": "“Server” page",
+ "Смотреть нагрузку и состояние сайта, без настроек.": "See the site load and status, without settings.",
+ "Чат советчика со своим лимитом на день. Игрокам из Discord советчик не открывается.": "Advisor chat with a daily limit of its own. The advisor is not available to Discord players.",
+ "Друг": "Friend",
+ "Просмотр сервера": "Server view",
+ "Редактор графа": "Graph editor",
+ "Название роли: от 1 до 30 символов": "Role name: 1 to 30 characters",
+ "Цвет роли: вида #aabbcc": "Role colour: like #aabbcc",
+ "Неизвестное право": "Unknown permission",
+ "Роль с таким названием уже есть": "A role with this name already exists",
+ "Ролей уже слишком много": "There are too many roles already",
+ "Нет такой роли": "No such role",
+ "Готовые роли «Друг» и «Просмотр сервера» удалить нельзя, их можно только править": "The built-in roles “Friend” and “Server view” cannot be deleted, only edited"
+}

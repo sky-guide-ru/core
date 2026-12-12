@@ -1,10 +1,14 @@
 // Прибыль мутаций Greenhouse. Формулы — вики, страница Greenhouse (сверено 06.12.2026):
 // цикл роста 4 часа и его ускорение, урожай от Farming Fortune, шанс Ethereal Vine по редкости, увядание соседей.
+import fs from 'node:fs';
+
 export const VINE = 'ETHEREAL_VINE';
-// Шанс Ethereal Vine при сборе мутации (вики, Ethereal Vine)
-export const VINE_CHANCE = { COMMON: 0.15, UNCOMMON: 0.2, RARE: 0.25, EPIC: 0.3, LEGENDARY: 0.4 };
-// Сколько мутаций рядом выдерживает обычная культура до увядания (вики, Minimum Mutation Value)
-const CROP_SPREADS = 12, DEFAULT_SPREADS = 6;
+// Шанс Ethereal Vine по редкости и запас соседей до увядания — факты справочника (catalog/data/greenhouse-facts.json)
+const FACTS = JSON.parse(fs.readFileSync(new URL('../catalog/data/greenhouse-facts.json', import.meta.url), 'utf8'));
+const { note: _n, ...VINE_BY_RARITY } = FACTS.vineChance;
+export const VINE_CHANCE = VINE_BY_RARITY;
+const CROP_SPREADS = FACTS.spreads.crop, DEFAULT_SPREADS = FACTS.spreads.default;
+export const START = FACTS.startCells.cells;
 
 /** Длина цикла роста в часах: Growth Speed 5% за уровень (9-й — 50%), Unique Crops 2,5% за вид до 10 */
 export function growthCycleHours({ speed = 0, unique = 0 } = {}) {
