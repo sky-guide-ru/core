@@ -8,24 +8,18 @@
 // Цены звёзд берутся из constants/essencecosts NEU (у всех пяти семейств они одинаковые).
 import { fmtCoins } from '../util.js';
 import { armorLoadouts } from '../loadouts.js';
+import { SLOTS, KUUDRA_TIERS, KUUDRA_PRESTIGE, kuudraFamilyName } from '../../../catalog/armor.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
-export const KUUDRA_PREFIX = ['', 'HOT_', 'BURNING_', 'FIERY_', 'INFERNAL_'];
-export const KUUDRA_TIER_RU = ['Basic', 'Hot', 'Burning', 'Fiery', 'Infernal'];
-const KUUDRA_RUN = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
-export const PRESTIGE = [
-  { essence: 150, teeth: 10, coins: 2_000_000 },
-  { essence: 800, teeth: 20, coins: 5_000_000 },
-  { essence: 4500, teeth: 50, coins: 10_000_000 },
-  { essence: 25500, teeth: 80, coins: 20_000_000 },
-];
-const WEAR_COMBAT = [22, 27, 32, 37, 42];
-const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+export const KUUDRA_PREFIX = KUUDRA_TIERS.map(t => t.prefix);
+export const KUUDRA_TIER_RU = KUUDRA_TIERS.map(t => t.name);
+const KUUDRA_RUN = KUUDRA_TIERS.map(t => t.key);
+export const PRESTIGE = KUUDRA_PRESTIGE;
+const WEAR_COMBAT = KUUDRA_TIERS.map(t => t.combat);
 const SLOT_RU = { HELMET: 'шлем', CHESTPLATE: 'нагрудник', LEGGINGS: 'поножи', BOOTS: 'ботинки' };
-const FAMILY_RU = { CRIMSON: 'Crimson', AURORA: 'Aurora', TERROR: 'Terror', FERVOR: 'Fervor', HOLLOW: 'Hollow' };
 
-export const kuudraSetName = (fam, tier) => tx`${tier ? `${KUUDRA_TIER_RU[tier]} ` : ''}${FAMILY_RU[fam] || fam}`;
+export const kuudraSetName = (fam, tier) => tx`${tier ? `${KUUDRA_TIER_RU[tier]} ` : ''}${kuudraFamilyName(fam)}`;
 
 /** Семейство и тир, которых у игрока больше всего частей (лучший тир важнее) */
 export function ownKuudraSet(ctx, families) {

@@ -1,5 +1,5 @@
 // Карта прогрессии: ветки с вехами, которые сайт рисует как дерево/дорожную карту.
-import LADDERS from '../data/ladders.json' with { type: 'json' };
+import { GEAR_LADDERS as LADDERS } from '../../catalog/gear.js';
 import KEY_PETS from '../data/key-pets.json' with { type: 'json' };
 import { MASTER_REQ, KUUDRA_TIERS } from './rules/combat.js';
 import { MP_MILESTONES, MINION_SLOTS } from './rules/economy.js';

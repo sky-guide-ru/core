@@ -1,0 +1,429 @@
+{
+ "wither": {
+  "POWER_WITHER": {
+   "short": "Necron",
+   "name": "Necron's Armor",
+   "stats": "сила и крит. урон",
+   "for": [
+    "berserk",
+    "archer",
+    "healer"
+   ],
+   "main": [
+    "berserk",
+    "archer",
+    "healer"
+   ]
+  },
+  "SPEED_WITHER": {
+   "short": "Maxor",
+   "name": "Maxor's Armor",
+   "stats": "скорость и крит. урон, +5% к урону стрел за часть",
+   "for": [
+    "berserk",
+    "archer"
+   ],
+   "main": []
+  },
+  "WISE_WITHER": {
+   "short": "Storm",
+   "name": "Storm's Armor",
+   "stats": "интеллект (урон способностей)",
+   "for": [
+    "mage"
+   ],
+   "main": [
+    "mage"
+   ]
+  },
+  "TANK_WITHER": {
+   "short": "Goldor",
+   "name": "Goldor's Armor",
+   "stats": "защита и здоровье",
+   "for": [
+    "tank"
+   ],
+   "main": [
+    "tank"
+   ]
+  },
+  "WITHER": {
+   "short": "Wither",
+   "name": "Wither Armor",
+   "stats": "только здоровье и защита",
+   "for": [],
+   "main": []
+  }
+ },
+ "kuudra": {
+  "tiers": [
+   {
+    "key": "basic",
+    "name": "Basic",
+    "prefix": "",
+    "rep": 0,
+    "combat": 22,
+    "keyId": "KUUDRA_TIER_KEY",
+    "book": "I",
+    "prestige": {
+     "essence": 150,
+     "teeth": 10,
+     "coins": 2000000
+    },
+    "emissaryKey": [
+     200000,
+     2
+    ],
+    "run": {
+     "sbxp": 20,
+     "wave": 35,
+     "points": 1,
+     "phases": 3
+    }
+   },
+   {
+    "key": "hot",
+    "name": "Hot",
+    "prefix": "HOT_",
+    "rep": 1000,
+    "combat": 27,
+    "keyId": "KUUDRA_HOT_TIER_KEY",
+    "book": "II",
+    "prestige": {
+     "essence": 800,
+     "teeth": 20,
+     "coins": 5000000
+    },
+    "emissaryKey": [
+     400000,
+     6
+    ],
+    "run": {
+     "sbxp": 40,
+     "wave": 30,
+     "points": 2,
+     "phases": 3
+    }
+   },
+   {
+    "key": "burning",
+    "name": "Burning",
+    "prefix": "BURNING_",
+    "rep": 3000,
+    "combat": 32,
+    "keyId": "KUUDRA_BURNING_TIER_KEY",
+    "book": "III",
+    "prestige": {
+     "essence": 4500,
+     "teeth": 50,
+     "coins": 10000000
+    },
+    "emissaryKey": [
+     750000,
+     20
+    ],
+    "run": {
+     "sbxp": 60,
+     "wave": 25,
+     "points": 3,
+     "phases": 4
+    }
+   },
+   {
+    "key": "fiery",
+    "name": "Fiery",
+    "prefix": "FIERY_",
+    "rep": 7000,
+    "combat": 37,
+    "keyId": "KUUDRA_FIERY_TIER_KEY",
+    "book": "IV",
+    "prestige": {
+     "essence": 25500,
+     "teeth": 80,
+     "coins": 20000000
+    },
+    "emissaryKey": [
+     1500000,
+     60
+    ],
+    "run": {
+     "sbxp": 80,
+     "wave": 20,
+     "points": 4,
+     "phases": 4
+    }
+   },
+   {
+    "key": "infernal",
+    "name": "Infernal",
+    "prefix": "INFERNAL_",
+    "rep": 12000,
+    "combat": 42,
+    "keyId": "KUUDRA_INFERNAL_TIER_KEY",
+    "book": "V",
+    "prestige": null,
+    "emissaryKey": [
+     3000000,
+     120
+    ],
+    "run": {
+     "sbxp": 100,
+     "wave": 15,
+     "points": 5,
+     "phases": 5
+    }
+   }
+  ],
+  "families": [
+   {
+    "base": "CRIMSON",
+    "bonus": "Dominus",
+    "role": "ближний бой",
+    "roleShort": "ближний бой",
+    "for": [
+     "berserk"
+    ],
+    "style": "melee"
+   },
+   {
+    "base": "TERROR",
+    "bonus": "Hydra Strike",
+    "role": "лучник",
+    "roleShort": "лук",
+    "for": [
+     "archer"
+    ],
+    "style": "archer"
+   },
+   {
+    "base": "AURORA",
+    "bonus": "Arcane Energy",
+    "role": "маг",
+    "roleShort": "магия",
+    "for": [
+     "mage",
+     "healer"
+    ],
+    "style": "mage"
+   },
+   {
+    "base": "FERVOR",
+    "bonus": "Fervor",
+    "role": "танк",
+    "roleShort": "танк",
+    "for": [
+     "tank"
+    ],
+    "style": "tank"
+   },
+   {
+    "base": "HOLLOW",
+    "bonus": "Spirit",
+    "role": "поддержка",
+    "roleShort": "поддержка",
+    "for": [],
+    "style": "healer"
+   }
+  ]
+ },
+ "classes": {
+  "archer": {
+   "weapons": [
+    "TERMINATOR",
+    "JUJU_SHORTBOW",
+    "MOSQUITO_BOW",
+    "DRAGON_SHORTBOW",
+    "MACHINE_GUN_BOW"
+   ],
+   "armor": [
+    [
+     "UNSTABLE_DRAGON_CHESTPLATE",
+     "Unstable Dragon Armor",
+     "первые этажи"
+    ],
+    [
+     "SHADOW_ASSASSIN_CHESTPLATE",
+     "Shadow Assassin Armor",
+     "с F5"
+    ],
+    [
+     "POWER_WITHER_CHESTPLATE",
+     "Necron's Armor",
+     "с F7"
+    ]
+   ]
+  },
+  "berserk": {
+   "weapons": [
+    "DARK_CLAYMORE",
+    "GIANTS_SWORD",
+    "BOUQUET_OF_LIES",
+    "FLOWER_OF_TRUTH",
+    "GIANT_CLEAVER",
+    "HYPER_CLEAVER"
+   ],
+   "armor": [
+    [
+     "STRONG_DRAGON_CHESTPLATE",
+     "Strong Dragon Armor",
+     "первые этажи"
+    ],
+    [
+     "SHADOW_ASSASSIN_CHESTPLATE",
+     "Shadow Assassin Armor",
+     "с F5"
+    ],
+    [
+     "POWER_WITHER_CHESTPLATE",
+     "Necron's Armor",
+     "с F7"
+    ]
+   ]
+  },
+  "mage": {
+   "weapons": [
+    "HYPERION",
+    "MIDAS_STAFF",
+    "YETI_SWORD",
+    "BAT_WAND",
+    "BONZO_STAFF",
+    "CRYPT_DREADLORD_SWORD"
+   ],
+   "armor": [
+    [
+     "WISE_DRAGON_CHESTPLATE",
+     "Wise Dragon Armor",
+     "первые этажи"
+    ],
+    [
+     "NECROMANCER_LORD_CHESTPLATE",
+     "Necromancer Lord Armor",
+     "с F6"
+    ],
+    [
+     "WISE_WITHER_CHESTPLATE",
+     "Storm's Armor",
+     "с F7"
+    ]
+   ]
+  },
+  "tank": {
+   "weapons": [
+    "ASTRAEA",
+    "BOUQUET_OF_LIES",
+    "FLOWER_OF_TRUTH",
+    "LIVID_DAGGER",
+    "HYPER_CLEAVER"
+   ],
+   "armor": [
+    [
+     "OLD_DRAGON_CHESTPLATE",
+     "Old Dragon Armor",
+     "первые этажи"
+    ],
+    [
+     "NECROMANCER_LORD_CHESTPLATE",
+     "Necromancer Lord Armor",
+     "с F6"
+    ],
+    [
+     "TANK_WITHER_CHESTPLATE",
+     "Goldor's Armor",
+     "с F7"
+    ]
+   ]
+  },
+  "healer": {
+   "weapons": [
+    "TERMINATOR",
+    "JUJU_SHORTBOW",
+    "BOUQUET_OF_LIES",
+    "FLOWER_OF_TRUTH",
+    "SHADOW_FURY",
+    "HYPER_CLEAVER"
+   ],
+   "armor": [
+    [
+     "STRONG_DRAGON_CHESTPLATE",
+     "Strong Dragon Armor",
+     "первые этажи"
+    ],
+    [
+     "SHADOW_ASSASSIN_CHESTPLATE",
+     "Shadow Assassin Armor",
+     "с F5"
+    ],
+    [
+     "POWER_WITHER_CHESTPLATE",
+     "Necron's Armor",
+     "с F7"
+    ]
+   ]
+  }
+ },
+ "openWorld": {
+  "melee": [
+   [
+    "SHADOW_ASSASSIN_CHESTPLATE",
+    "Shadow Assassin Armor",
+    "Catacombs F5"
+   ],
+   [
+    "POWER_WITHER_CHESTPLATE",
+    "Necron's Armor",
+    "Catacombs F7"
+   ],
+   [
+    "CRIMSON_CHESTPLATE",
+    "Crimson Armor",
+    "Kuudra · Combat 22"
+   ]
+  ],
+  "archer": [
+   [
+    "SHADOW_ASSASSIN_CHESTPLATE",
+    "Shadow Assassin Armor",
+    "Catacombs F5"
+   ],
+   [
+    "POWER_WITHER_CHESTPLATE",
+    "Necron's Armor",
+    "Catacombs F7"
+   ],
+   [
+    "TERROR_CHESTPLATE",
+    "Terror Armor",
+    "Kuudra · Combat 22"
+   ]
+  ],
+  "mage": [
+   [
+    "WISE_WITHER_CHESTPLATE",
+    "Storm's Armor",
+    "Catacombs F7"
+   ],
+   [
+    "AURORA_CHESTPLATE",
+    "Aurora Armor",
+    "Kuudra · Combat 22"
+   ]
+  ],
+  "tank": [
+   [
+    "TANK_WITHER_CHESTPLATE",
+    "Goldor's Armor",
+    "Catacombs F7"
+   ],
+   [
+    "FERVOR_CHESTPLATE",
+    "Fervor Armor",
+    "Kuudra · Combat 22"
+   ],
+   [
+    "HOLLOW_CHESTPLATE",
+    "Hollow Armor",
+    "Kuudra · поддержка"
+   ]
+  ]
+ }
+}
