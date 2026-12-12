@@ -777,184 +777,6 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: вход через Wizard Tower с SkyBlock Level 12 и Dimensional Infusion (бесплатный раз в 4 часа, Rift Prism, 32 Grand Experience Bottle или 200 Bits)"
   },
-  "ms:rift-area-wyld_woods": {
-   "title": "Wyld Woods (Rift)",
-   "titleEn": "Wyld Woods (Rift)",
-   "branch": "rift",
-   "stage": "early",
-   "check": {
-    "riftArea": "wyld_woods"
-   },
-   "note": "порядок зон — по гайду Rift сайта; Стартовая зона: Enigma и его плащ, Porhtal, Argofay на деревьях, мини-квесты на Wyld-броню и Wyld Sword."
-  },
-  "ms:rift-area-black_lagoon": {
-   "title": "Black Lagoon (Rift)",
-   "titleEn": "Black Lagoon (Rift)",
-   "branch": "rift",
-   "stage": "early",
-   "check": {
-    "riftArea": "black_lagoon"
-   },
-   "note": "Вход из Wyld Woods за 4:00 Rift Time. порядок зон — по гайду Rift сайта; Лагуна с хижиной Reed, учёные и Leech Supreme, Roy продаёт душу. Все 5 душ лагуны простые."
-  },
-  "ms:rift-area-west_village": {
-   "title": "West Village (Rift)",
-   "titleEn": "West Village (Rift)",
-   "branch": "rift",
-   "stage": "early",
-   "check": {
-    "riftArea": "west_village"
-   },
-   "note": "Нужен Supreme Timecharm и минимум 3:00 Rift Time. порядок зон — по гайду Rift сайта; Mirrorverse доктора Emmett, Kat и заражённый дом, гонка Gunther, Sorcerer Okron с глифами."
-  },
-  "ms:rift-area-dreadfarm": {
-   "title": "Dreadfarm (Rift)",
-   "titleEn": "Dreadfarm (Rift)",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftArea": "dreadfarm"
-   },
-   "note": "Нужен Supreme Timecharm. порядок зон — по гайду Rift сайта; Фермерская зона Shania. Квест Shania даёт Chicken Leggs и Blowgun — он нужен для душ с шариками и кнопками."
-  },
-  "ms:rift-area-village_plaza": {
-   "title": "Village Plaza (Rift)",
-   "titleEn": "Village Plaza (Rift)",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftArea": "village_plaza"
-   },
-   "note": "Нужны Mirrorverse и Chicken N Egg Timecharm и минимум 8:00 Rift Time. порядок зон — по гайду Rift сайта; Центр Rift: Barry и протестующие, детектив Amog, аукционы Shen, Seymour и его кроссовки."
-  },
-  "ms:rift-area-living_cave": {
-   "title": "Living Cave (Rift)",
-   "titleEn": "Living Cave (Rift)",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftArea": "living_cave"
-   },
-   "note": "Вход из Village Plaza через Déjà Vu Alley, нужен Citizen Timecharm и минимум 5:00 Rift Time. порядок зон — по гайду Rift сайта; Живой металл: Self-Recursive Pickaxe, броня Living Metal, внизу Living Stillness с Frozilles."
-  },
-  "ms:rift-area-colosseum": {
-   "title": "Colosseum (Rift)",
-   "titleEn": "Colosseum (Rift)",
-   "branch": "rift",
-   "stage": "late",
-   "check": {
-    "riftArea": "colosseum"
-   },
-   "note": "Нужен Living Timecharm и минимум 15:00 Rift Time. порядок зон — по гайду Rift сайта; Групповой босс Bacte (из него Globulate Timecharm) и Mole с душой «Full Circle»."
-  },
-  "ms:rift-area-stillgore_chateau": {
-   "title": "Stillgore Château (Rift)",
-   "titleEn": "Stillgore Château (Rift)",
-   "branch": "rift",
-   "stage": "late",
-   "check": {
-    "riftArea": "stillgore_chateau"
-   },
-   "note": "Нужен Globulate Timecharm и минимум 10:00 Rift Time, паркур Photon Pathway (или 150 000 Motes у Phaser) и разговор с Deer. порядок зон — по гайду Rift сайта; Вампиры, Maddox и Vampire Slayer, Healing Melon. Монстры здесь бьют по ❤ здоровью, а не по времени."
-  },
-  "ms:rift-area-mountaintop": {
-   "title": "Mountaintop (Rift)",
-   "titleEn": "Mountaintop (Rift)",
-   "branch": "rift",
-   "stage": "late",
-   "check": {
-    "riftArea": "mountaintop"
-   },
-   "note": "Нужен Vampiric Timecharm и минимум 9:00 Rift Time. порядок зон — по гайду Rift сайта; Самая поздняя зона: Eleanor, Ubik, Sun Gecko, коллекция Timite и Celestial Timecharm."
-  },
-  "ms:rift-charm-wyldly_supreme": {
-   "title": "Supreme Timecharm",
-   "titleEn": "Supreme Timecharm",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "wyldly_supreme"
-   },
-   "icon": "RIFT_TROPHY_WYLDLY_SUPREME",
-   "note": "Крафт: 4 Bottled Odonata, 32 Lil Pad, 24 Deadgehog Spine и 4 Leech Supreme Fragment (босс Leech Supreme в лагуне)."
-  },
-  "ms:rift-charm-mirrored": {
-   "title": "mrahcemiT esrevrorriM",
-   "titleEn": "mrahcemiT esrevrorriM",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "mirrored"
-   },
-   "icon": "RIFT_TROPHY_MIRRORED",
-   "note": "Награда за прохождение Mirrorverse (подвал West Village). Если потерян — ttemme .rD продаёт за 10 000 Motes и 10 Shadow Crux."
-  },
-  "ms:rift-charm-chicken_n_egg": {
-   "title": "Chicken N Egg Timecharm",
-   "titleEn": "Chicken N Egg Timecharm",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "chicken_n_egg"
-   },
-   "icon": "RIFT_TROPHY_CHICKEN_N_EGG",
-   "note": "Крафт на Dreadfarm: Protochicken, 8 Metaphoric Egg и связки урожая (Caducous, Agaricus, Wilted Berberis)."
-  },
-  "ms:rift-charm-citizen": {
-   "title": "SkyBlock Citizen Timecharm",
-   "titleEn": "SkyBlock Citizen Timecharm",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "citizen"
-   },
-   "icon": "RIFT_TROPHY_CITIZEN",
-   "note": "Разберись с протестующими у Barry, получи Barry's Montgray Pen и обменяй его вместе с 16 Scribe Crux в Old Election Box."
-  },
-  "ms:rift-charm-lazy_living": {
-   "title": "Living Timecharm",
-   "titleEn": "Living Timecharm",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "lazy_living"
-   },
-   "icon": "RIFT_TROPHY_LAZY_LIVING",
-   "note": "Крафт: 160 Living Metal и 20 Frosty Crux (Frozilles в Living Stillness)."
-  },
-  "ms:rift-charm-slime": {
-   "title": "Globulate Timecharm",
-   "titleEn": "Globulate Timecharm",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "slime"
-   },
-   "icon": "RIFT_TROPHY_SLIME",
-   "note": "Крафт: 8 Bacte Fragment (групповой босс Bacte) и 20 Shy Crux. Открывает Vampire Slayer."
-  },
-  "ms:rift-charm-vampiric": {
-   "title": "Vampiric Timecharm",
-   "titleEn": "Vampiric Timecharm",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "vampiric"
-   },
-   "icon": "RIFT_TROPHY_VAMPIRIC",
-   "note": "Крафт из Bloodbadge и 3 Wilted Berberis Bunch; рецепт открывается на Vampire Slayer 3."
-  },
-  "ms:rift-charm-mountain": {
-   "title": "Celestial Timecharm",
-   "titleEn": "Celestial Timecharm",
-   "branch": "rift",
-   "stage": "mid",
-   "check": {
-    "riftCharm": "mountain"
-   },
-   "icon": "RIFT_TROPHY_MOUNTAIN",
-   "note": "Последний таймчарм: помоги всем Eleanor на вершине и пройди испытания Shen."
-  },
   "ms:rift-enigma-cloak": {
    "title": "Enigma Cloak",
    "titleEn": "Enigma Cloak",
@@ -964,116 +786,6 @@
     "rift": "cloak"
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time"
-  },
-  "ms:crimson-faction": {
-   "title": "Фракция Crimson Isle",
-   "titleEn": "Crimson Isle faction",
-   "branch": "kuudra",
-   "stage": "mid",
-   "check": {
-    "faction": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Factions и Crimson Isle Main Questline: фракцию (Mages или Barbarians) выбирают в начале сюжетной линии с Elle"
-  },
-  "rep:any:1000": {
-   "title": "Репутация: Friendly (1000)",
-   "titleEn": "Reputation: Friendly (1000)",
-   "branch": "kuudra",
-   "stage": "mid",
-   "check": {
-    "repMin": 1000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Friendly с 1000 репутации, +5 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
-  },
-  "rep:any:3000": {
-   "title": "Репутация: Trusted (3000)",
-   "titleEn": "Reputation: Trusted (3000)",
-   "branch": "kuudra",
-   "stage": "late",
-   "check": {
-    "repMin": 3000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Trusted с 3000 репутации, +10 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
-  },
-  "rep:any:7000": {
-   "title": "Репутация: Honored (7000)",
-   "titleEn": "Reputation: Honored (7000)",
-   "branch": "kuudra",
-   "stage": "endgame",
-   "check": {
-    "repMin": 7000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Honored с 7000 репутации, +20 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
-  },
-  "rep:any:12000": {
-   "title": "Репутация: Hero (12000)",
-   "titleEn": "Reputation: Hero (12000)",
-   "branch": "kuudra",
-   "stage": "endgame",
-   "check": {
-    "repMin": 12000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Hero с 12000 репутации, +40 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
-  },
-  "ms:dojo": {
-   "title": "Dojo: первое испытание",
-   "titleEn": "Dojo: first test",
-   "branch": "combat",
-   "stage": "mid",
-   "check": {
-    "dojoTried": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: Master Tao на Crimson Isle, сначала открыт только Test of Force; нужны пустой инвентарь и без брони"
-  },
-  "ms:dojo-belt-yellow": {
-   "title": "Dojo: Yellow Belt (1000 очков)",
-   "titleEn": "Dojo: Yellow Belt (1000 points)",
-   "branch": "combat",
-   "stage": "mid",
-   "check": {
-    "dojoPoints": 1000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Yellow за сумму очков 1000 и +80 000 Combat XP"
-  },
-  "ms:dojo-belt-green": {
-   "title": "Dojo: Green Belt (2000 очков)",
-   "titleEn": "Dojo: Green Belt (2000 points)",
-   "branch": "combat",
-   "stage": "mid",
-   "check": {
-    "dojoPoints": 2000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Green за сумму очков 2000 и +100 000 Combat XP"
-  },
-  "ms:dojo-belt-blue": {
-   "title": "Dojo: Blue Belt (4000 очков)",
-   "titleEn": "Dojo: Blue Belt (4000 points)",
-   "branch": "combat",
-   "stage": "late",
-   "check": {
-    "dojoPoints": 4000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Blue за сумму очков 4000 и +120 000 Combat XP"
-  },
-  "ms:dojo-belt-brown": {
-   "title": "Dojo: Brown Belt (6000 очков)",
-   "titleEn": "Dojo: Brown Belt (6000 points)",
-   "branch": "combat",
-   "stage": "late",
-   "check": {
-    "dojoPoints": 6000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Brown за сумму очков 6000 и +140 000 Combat XP"
-  },
-  "ms:dojo-belt-black": {
-   "title": "Dojo: Black Belt (7000 очков)",
-   "titleEn": "Dojo: Black Belt (7000 points)",
-   "branch": "combat",
-   "stage": "endgame",
-   "check": {
-    "dojoPoints": 7000
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Black за сумму очков 7000 и +160 000 Combat XP"
   },
   "ms:vanquisher": {
    "title": "Vanquisher: первое убийство",
@@ -1823,88 +1535,6 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:rift-area-black_lagoon",
-   "needs": [
-    "ms:rift-area-wyld_woods"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Black Lagoon: вход из Wyld Woods за 4:00 Rift Time",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-area-west_village",
-   "needs": [
-    "ms:rift-charm-wyldly_supreme"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, West Village: нужен Supreme Timecharm и минимум 3:00 Rift Time",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-area-dreadfarm",
-   "needs": [
-    "ms:rift-charm-wyldly_supreme"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Dreadfarm: нужен Supreme Timecharm",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-area-village_plaza",
-   "needs": [
-    "ms:rift-charm-mirrored",
-    "ms:rift-charm-chicken_n_egg"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Village Plaza: нужны Mirrored и Chicken N Egg Timecharm и минимум 8:00 Rift Time",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-area-living_cave",
-   "needs": [
-    "ms:rift-area-village_plaza",
-    "ms:rift-charm-citizen"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Living Cave: вход из Village Plaza, нужен SkyBlock Citizen Timecharm и минимум 5:00 Rift Time",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-area-colosseum",
-   "needs": [
-    "ms:rift-charm-lazy_living"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Colosseum (Rift): нужен Living Timecharm и минимум 15:00 Rift Time",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-area-stillgore_chateau",
-   "needs": [
-    "ms:rift-charm-slime"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Barrier Street, Photon Pathway и Stillgore Château: нужен Globulate Timecharm и 10:00 Rift Time, паркур Photon Pathway (или 150 000 Motes у Phaser) и разговор с Deer",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-area-mountaintop",
-   "needs": [
-    "ms:rift-charm-vampiric"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, The Mountaintop: нужен Vampiric Timecharm и минимум 9:00 Rift Time",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:crimson-faction",
-   "needs": [
-    "island:crimson_isle"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Factions: вступление после первых заданий Elle на Crimson Isle",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:dojo",
-   "needs": [
-    "island:crimson_isle"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Dojo: на Crimson Isle (Combat 22)",
-   "checked": "2026-12-12"
-  },
-  {
    "to": "ms:vanquisher",
    "needs": [
     "island:crimson_isle"
@@ -1923,7 +1553,7 @@
   {
    "to": "ms:kuudra-keys",
    "needs": [
-    "ms:crimson-faction",
+    "crimson:faction",
     "kuudra:basic"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Kuudra Keys: покупка у Mage/Barbarian Emissary, тир Hot+ требует репутации",
@@ -2437,123 +2067,63 @@
   },
   {
    "from": "ms:rift-access",
-   "to": "ms:rift-area-wyld_woods",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "to": "rift_zone:black_lagoon",
+   "why": "первая зона Rift после входа: таймчарм не нужен",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-black_lagoon",
-   "to": "ms:rift-charm-wyldly_supreme",
-   "why": "таймчарм зоны Supreme Timecharm",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_WYLDLY_SUPREME",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-west_village",
-   "to": "ms:rift-charm-mirrored",
-   "why": "таймчарм зоны mrahcemiT esrevrorriM",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_MIRRORED",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-dreadfarm",
-   "to": "ms:rift-charm-chicken_n_egg",
-   "why": "таймчарм зоны Chicken N Egg Timecharm",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_CHICKEN_N_EGG",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-village_plaza",
-   "to": "ms:rift-charm-citizen",
-   "why": "таймчарм зоны SkyBlock Citizen Timecharm",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_CITIZEN",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-living_cave",
-   "to": "ms:rift-charm-lazy_living",
-   "why": "таймчарм зоны Living Timecharm",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_LAZY_LIVING",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-colosseum",
-   "to": "ms:rift-charm-slime",
-   "why": "таймчарм зоны Globulate Timecharm",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_SLIME",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-stillgore_chateau",
-   "to": "ms:rift-charm-vampiric",
-   "why": "таймчарм зоны Vampiric Timecharm",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_VAMPIRIC",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-mountaintop",
-   "to": "ms:rift-charm-mountain",
-   "why": "таймчарм зоны Celestial Timecharm",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+   "from": "ms:rift-access",
+   "to": "item:RIFT_TROPHY_MOUNTAIN",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-area-wyld_woods",
+   "from": "ms:rift-access",
    "to": "ms:rift-enigma-cloak",
-   "why": "Enigma стоит в Wyld Woods, плащ растёт от душ",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-stillgore_chateau",
-   "to": "slayer_boss:vampire:1",
-   "why": "Stillgore Château открывает Vampire Slayer (вики)",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:crimson-faction",
-   "to": "rep:any:1000",
-   "why": "следующий титул фракции: Friendly",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "rep:any:1000",
-   "to": "rep:any:3000",
-   "why": "следующий титул фракции: Trusted",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "rep:any:3000",
-   "to": "rep:any:7000",
-   "why": "следующий титул фракции: Honored",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "rep:any:7000",
-   "to": "rep:any:12000",
-   "why": "следующий титул фракции: Hero",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "ms:dojo",
-   "to": "ms:dojo-belt-yellow",
-   "why": "следующий пояс Dojo: Yellow",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "ms:dojo-belt-yellow",
-   "to": "ms:dojo-belt-green",
-   "why": "следующий пояс Dojo: Green",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "ms:dojo-belt-green",
-   "to": "ms:dojo-belt-blue",
-   "why": "следующий пояс Dojo: Blue",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "ms:dojo-belt-blue",
-   "to": "ms:dojo-belt-brown",
-   "why": "следующий пояс Dojo: Brown",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
-  },
-  {
-   "from": "ms:dojo-belt-brown",
-   "to": "ms:dojo-belt-black",
-   "why": "следующий пояс Dojo: Black",
-   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+   "why": "Enigma продаёт плащ в Wyld Woods, первой зоне Rift",
+   "by": "Claude, 12.12.2026 (на согласование)"
   }
  ],
  "nodes": {
@@ -2977,40 +2547,13 @@
   "island:mineshaft": {
    "icon": "GLACITE"
   },
-  "ms:rift-area-wyld_woods": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-black_lagoon": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-west_village": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-dreadfarm": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-village_plaza": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-living_cave": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-colosseum": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-stillgore_chateau": {
-   "icon": "RIFT_PRISM"
-  },
-  "ms:rift-area-mountaintop": {
-   "icon": "RIFT_PRISM"
-  },
   "ms:rift-enigma-cloak": {
    "icon": "ENIGMA_CLOAK"
   },
   "ms:rift-access": {
    "icon": "RIFT_PRISM"
   },
-  "ms:crimson-faction": {
+  "crimson:faction": {
    "icon": "MAGMA_CREAM"
   },
   "rep:any:1000": {
@@ -3025,22 +2568,22 @@
   "rep:any:12000": {
    "icon": "MAGMA_CREAM"
   },
-  "ms:dojo": {
+  "dojo:start": {
    "icon": "DOJO_WHITE_BELT"
   },
-  "ms:dojo-belt-yellow": {
+  "dojo:belt:yellow": {
    "icon": "DOJO_YELLOW_BELT"
   },
-  "ms:dojo-belt-green": {
+  "dojo:belt:green": {
    "icon": "DOJO_GREEN_BELT"
   },
-  "ms:dojo-belt-blue": {
+  "dojo:belt:blue": {
    "icon": "DOJO_BLUE_BELT"
   },
-  "ms:dojo-belt-brown": {
+  "dojo:belt:brown": {
    "icon": "DOJO_BROWN_BELT"
   },
-  "ms:dojo-belt-black": {
+  "dojo:belt:black": {
    "icon": "DOJO_BLACK_BELT"
   },
   "ms:vanquisher": {

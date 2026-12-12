@@ -399,30 +399,30 @@ test('Essence: цель на каждый магазин перков, у каж
   assert.ok(edges.some(e => e.from === 'island:mineshaft' && e.to === 'ms:essence-fossil'));
 });
 
-test('Rift: вход с SkyBlock Level 12, зоны по порядку, таймчармы под своими зонами, Stillgore открывает Vampire Slayer', async () => {
+test('Rift: вход с SkyBlock Level 12, зоны и таймчармы — узлы справочника (rift_zone:*, RIFT_TROPHY_*)', async () => {
   const { goalEdges } = await import('../src/plan/tree.js');
-  const { MILESTONES, requirementOf } = await import('../src/plan/graph.js');
+  const { requirementOf } = await import('../src/plan/graph.js');
   assert.deepEqual(requirementOf('ms:rift-access').needs, ['sb:12']);
   const edges = goalEdges();
   const has = (a, b) => edges.some(e => e.from === a && e.to === b);
-  assert.ok(has('ms:rift-access', 'ms:rift-area-wyld_woods'));
-  assert.ok(has('ms:rift-area-stillgore_chateau', 'ms:rift-charm-vampiric'));
-  assert.ok(has('ms:rift-area-stillgore_chateau', 'slayer_boss:vampire:1'));
-  assert.equal(Object.keys(MILESTONES).filter(id => id.startsWith('ms:rift-charm-')).length, 8);
+  assert.ok(has('ms:rift-access', 'rift_zone:black_lagoon'));
+  assert.ok(has('item:RIFT_TROPHY_VAMPIRIC', 'rift_zone:mountaintop'));
+  assert.ok(has('item:RIFT_TROPHY_CITIZEN', 'rift_zone:living_cave'));
+  assert.equal(edges.filter(e => e.kind === 'requires' && e.from.startsWith('item:RIFT_TROPHY_')).length >= 7, true);
 });
 
 test('Crimson Isle: фракция → титулы репутации → тиры Kuudra; Dojo и пояса по очкам', async () => {
   const { goalEdges } = await import('../src/plan/tree.js');
   const edges = goalEdges();
   const has = (a, b) => edges.some(e => e.from === a && e.to === b);
-  assert.ok(has('island:crimson_isle', 'ms:crimson-faction'));
-  assert.ok(has('ms:crimson-faction', 'rep:any:1000'));
+  assert.ok(has('island:crimson_isle', 'crimson:faction'));
+  assert.ok(has('crimson:faction', 'rep:any:1000'));
   assert.ok(has('rep:any:1000', 'kuudra:hot'), 'Hot Kuudra требует 1000 репутации');
   assert.ok(has('rep:any:12000', 'kuudra:infernal'));
-  assert.ok(has('ms:dojo-belt-brown', 'ms:dojo-belt-black'));
+  assert.ok(has('dojo:belt:brown', 'dojo:belt:black'));
   const m = ownercatMember(); m.crimson = { ...(m.crimson || {}), dojo: { dojo_points_mob_kb: 1000, dojo_points_archer: 1200 } };
   const ctx = ctxOf(m);
-  assert.equal(stateOf(ctx, 'ms:dojo-belt-yellow').done, true);
-  assert.equal(stateOf(ctx, 'ms:dojo-belt-green').done, true);
-  assert.equal(stateOf(ctx, 'ms:dojo-belt-blue').done, false);
+  assert.equal(stateOf(ctx, 'dojo:belt:yellow').done, true);
+  assert.equal(stateOf(ctx, 'dojo:belt:green').done, true);
+  assert.equal(stateOf(ctx, 'dojo:belt:blue').done, false);
 });

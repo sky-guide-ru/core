@@ -5,6 +5,7 @@ import { HOWTO } from '../guides/howto.js';
 import { MILESTONES, NODES, REQUIRES, OPENS, requirementOf } from './graph.js';
 import { branchOf } from './planner.js';
 import { roleOf } from './roles.js';
+import { catalogNode } from './catalog-link.js';
 
 const WIKI = 'https://hypixelskyblock.minecraft.wiki/w/';
 const SKILL = { combat: 'Combat', mining: 'Mining', farming: 'Farming', foraging: 'Foraging', fishing: 'Fishing', enchanting: 'Enchanting', alchemy: 'Alchemy', taming: 'Taming', carpentry: 'Carpentry', runecrafting: 'Runecrafting', social: 'Social' };
@@ -44,6 +45,12 @@ function derivedIcon(id) {
   if (/^ms:essence-/.test(id)) return null;
   if ((m = /^ms:coll-(\w+)$/.exec(id))) return { farming: 'GOLD_HOE', mining: 'DIAMOND_PICKAXE', combat: 'DIAMOND_SWORD', foraging: 'LOG:3', fishing: 'FISHING_ROD', rift: 'ENDER_PEARL' }[m[1]] || null;
   if ((m = /^col:(.+)$/.exec(id))) return m[1];
+  if ((m = /^item:(.+)$/.exec(id))) return m[1]; // вещь справочника: значок — она сама
+  if (/^rep:any:/.test(id)) return 'MAGMA_CREAM';
+  if ((m = /^dojo:belt:(\w+)$/.exec(id))) return `DOJO_${m[1].toUpperCase()}_BELT`;
+  if (id === 'dojo:start') return 'DOJO_WHITE_BELT';
+  if (id === 'crimson:faction') return 'MAGMA_CREAM';
+  if (/^rift_zone:/.test(id)) return 'RIFT_PRISM';
   return null;
 }
 
@@ -56,8 +63,9 @@ export function nodeInfo(id, opts = {}) {
   const o = NODES[id] || {}; // описание руками (graph.json `nodes` или слой правок) главнее выведенного
   const p = parse(id) || {};
   const req = requirementOf(id);
-  const kind = ms ? 'milestone' : p.kind || 'unknown';
-  const base = ms ? { ru: ms.title, en: ms.titleEn || ms.title } : p.title || { ru: id, en: id };
+  const kind = ms ? 'milestone' : p.kind || (catalogNode(id) ? 'state' : id.startsWith('item:') ? 'item' : 'unknown');
+  const cn = catalogNode(id); // узел справочника: название и вид, если это не вещь и не разбирается по id
+  const base = cn && !ms && !p.title ? { ru: cn.title, en: cn.title } : ms ? { ru: ms.title, en: ms.titleEn || ms.title } : p.title || { ru: id, en: id };
   const title = { ru: o.title || base.ru, en: o.en || base.en };
   const howto = o.action || ms?.howto || p.howto || (HOWTO[id] ? id : null);
   return {

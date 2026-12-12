@@ -20,6 +20,7 @@ import { essenceSources } from './sources/essence.js';
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
+const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
@@ -287,6 +288,20 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     nodes.set(`rift_zone:${zone}`, { id: `rift_zone:${zone}`, kind: 'rift_zone', title: zone, minRiftMinutes: f.minRiftMinutes || 0 });
     for (const c of f.charms) if (cards.has(`RIFT_TROPHY_${c.toUpperCase()}`)) E(`item:RIFT_TROPHY_${c.toUpperCase()}`, `rift_zone:${zone}`, 'requires', { hard: true });
   }
+  // Crimson Isle: фракция, репутация (пороги тиров Kuudra и титулы) и пояса Dojo (data/crimson-facts.json, вики)
+  nodes.set('crimson:faction', { id: 'crimson:faction', kind: 'faction', title: 'Фракция Crimson Isle', via: CRIMSON_FACTS.faction.via });
+  E('island:crimson_isle', 'crimson:faction', 'requires');
+  CRIMSON_FACTS.reputation.forEach((r, i) => {
+    nodes.set(`rep:any:${r.points}`, { id: `rep:any:${r.points}`, kind: 'reputation', points: r.points, rankTitle: r.title, sbXp: r.sbXp, title: `Репутация: ${r.title} (${r.points})` });
+    E(i ? `rep:any:${CRIMSON_FACTS.reputation[i - 1].points}` : 'crimson:faction', `rep:any:${r.points}`, i ? 'next' : 'requires');
+  });
+  for (const [tier, pts] of Object.entries(CRIMSON_FACTS.kuudraTier)) if (nodes.has(`kuudra:${tier}`)) E(`rep:any:${pts}`, `kuudra:${tier}`, 'requires', { hard: true });
+  nodes.set('dojo:start', { id: 'dojo:start', kind: 'dojo', title: 'Dojo', npc: CRIMSON_FACTS.dojo.npc });
+  E('island:crimson_isle', 'dojo:start', 'requires');
+  CRIMSON_FACTS.dojo.belts.forEach((b, i) => {
+    nodes.set(`dojo:belt:${b.id}`, { id: `dojo:belt:${b.id}`, kind: 'dojo_belt', points: b.points, combatXp: b.combatXp, title: `Dojo: ${b.id[0].toUpperCase() + b.id.slice(1)} Belt (${b.points} очков)` });
+    E(i ? `dojo:belt:${CRIMSON_FACTS.dojo.belts[i - 1].id}` : 'dojo:start', `dojo:belt:${b.id}`, i ? 'next' : 'requires');
+  });
   // рецепты миньонов, которые открывает не коллекция (вики): Revenant — Zombie Slayer 5 и т. п.
   for (const [item, node] of Object.entries(MINION_UNLOCK)) if (cards.has(item) && nodes.has(node) && !edges.some(e => e.to === `item:${item}` && e.type === 'unlocks')) E(node, `item:${item}`, 'unlocks', { text: 'вики' });
   // рецепты вики: тир коллекции, который их открывает

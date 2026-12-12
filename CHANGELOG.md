@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## Не выпущено (core#231, номер поставит выпуск, предложение 0.6.0)
+- catalog: узлы Crimson Isle в справочнике — crimson:faction, rep:any:N (1000/3000/7000/12000, титулы и SkyBlock XP), dojo:start и dojo:belt:* (data/crimson-facts.json); репутация ведёт к тирам Kuudra. plan: свои вехи Rift (зоны, таймчармы), фракции, репутации и Dojo удалены, берутся из справочника (rift_zone:*, item:RIFT_TROPHY_*)
 - plan: цели переименованы в id справочника: hotm:N, hotf:N, garden:N, skill:*:N, slayer:*:N, catacombs:N, rep:any:N, island:* (crystal_hollows, mining_3, crimson_isle, mineshaft, combat_3, garden, fishing_1); условие с записью в графе — и условие, и своя цель (`isGoal`)
 - plan: Essence и добыча материалов берутся из справочника (структурное `where` у способов Essence, острова/этажи/Kuudra из рёбер), вики-факты Titanium/Divan/Giant Fragments/Starter Lava Rod/Midas Staff из plan убраны: они уже в справочнике
 - plan: источники вещей целей считаются по рёбрам справочника (`setCatalog`), а не из своей копии materials.json; в тестах срез `test/fixtures/plan-catalog.json` (`node scripts/plan-fixture.mjs`)

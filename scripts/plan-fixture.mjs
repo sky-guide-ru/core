@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { loadNeu, neu } from '../src/neu.js';
 import { loadWiki } from '../src/wiki.js';
 import { buildCatalog } from '../src/catalog/index.js';
+import { GOAL_KINDS } from '../src/plan/catalog-link.js';
 import { setCatalog, MILESTONES } from '../src/plan/graph.js';
 
 await loadNeu();
@@ -23,6 +24,9 @@ for (const id of want) {
 }
 const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → моб: откуда падают дропы мобов
 const nodes = {};
+const goalNodes = Object.values(cat.nodes).filter(n => GOAL_KINDS.has(n.kind)); // фракция, репутация, Dojo, зоны Rift
+for (const n of goalNodes) nodes[n.id] = n;
+const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'next') && nodes[e.to]);
 for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, island: cat.nodes[`npc:${s.by}`].island };
-fs.writeFileSync(new URL('../test/fixtures/plan-catalog.json', import.meta.url), JSON.stringify({ items, sources, nodes, edges: spawns }) + '\n');
+fs.writeFileSync(new URL('../test/fixtures/plan-catalog.json', import.meta.url), JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges] }) + '\n');
 console.log('items', want.size, 'sources', Object.keys(sources).length);

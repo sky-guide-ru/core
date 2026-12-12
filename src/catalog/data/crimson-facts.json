@@ -1,0 +1,68 @@
+{
+ "$comment": "Crimson Isle: фракции и репутация, Dojo (вики hypixelskyblock.minecraft.wiki, Factions, Reputation, Dojo; сверено 12.12.2026). Репутация — общая шкала в любой фракции (Barbarians или Mages); пороги нужны для тиров Kuudra и дают титул. Граф: узлы rep:any:<очки>, dojo:belt:<цвет>, crimson:faction, рёбра requires к Kuudra и между поясами.",
+ "faction": {
+  "via": "Elle",
+  "island": "crimson_isle",
+  "combat": 22
+ },
+ "reputation": [
+  {
+   "points": 1000,
+   "title": "Friendly",
+   "sbXp": 5
+  },
+  {
+   "points": 3000,
+   "title": "Trusted",
+   "sbXp": 10
+  },
+  {
+   "points": 7000,
+   "title": "Honored",
+   "sbXp": 20
+  },
+  {
+   "points": 12000,
+   "title": "Hero",
+   "sbXp": 40
+  }
+ ],
+ "kuudraTier": {
+  "hot": 1000,
+  "burning": 3000,
+  "fiery": 7000,
+  "infernal": 12000
+ },
+ "dojo": {
+  "npc": "Master Tao",
+  "island": "crimson_isle",
+  "combat": 22,
+  "belts": [
+   {
+    "id": "yellow",
+    "points": 1000,
+    "combatXp": 80000
+   },
+   {
+    "id": "green",
+    "points": 2000,
+    "combatXp": 100000
+   },
+   {
+    "id": "blue",
+    "points": 4000,
+    "combatXp": 120000
+   },
+   {
+    "id": "brown",
+    "points": 6000,
+    "combatXp": 140000
+   },
+   {
+    "id": "black",
+    "points": 7000,
+    "combatXp": 160000
+   }
+  ]
+ }
+}

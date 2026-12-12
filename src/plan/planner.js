@@ -9,10 +9,13 @@ import { playerStage } from './stage.js';
 
 /** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
 export function branchOf(id) {
+  if (MILESTONES[id]?.branch) return MILESTONES[id].branch;
   if (/^(floor|catacombs):/.test(id)) return 'dungeons';
   if (/^slayer/.test(id)) return 'slayers';
-  if (/^(kuudra|rep):|^island:crimson$/.test(id)) return 'kuudra';
-  if (/^island:(dwarven|crystal)|^hotm:/.test(id)) return 'mining';
+  if (/^(kuudra|rep|crimson):|^island:crimson_isle$/.test(id)) return 'kuudra';
+  if (/^dojo:/.test(id)) return 'combat';
+  if (/^rift_zone:|^item:RIFT_TROPHY_/.test(id)) return 'rift';
+  if (/^island:(mining_3|crystal_hollows|mineshaft)|^hotm:/.test(id)) return 'mining';
   return 'combat';
 }
 

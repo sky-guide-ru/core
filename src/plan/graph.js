@@ -20,7 +20,7 @@ import { petGoals } from './pets.js';
 import { accessoryGoals } from './accessories.js';
 import { essenceGoals } from './essence.js';
 import { expandGraph } from './expand.js';
-import { setCatalog as linkCatalog } from './catalog-link.js';
+import { setCatalog as linkCatalog, catalogRequires } from './catalog-link.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
 export const BASE = load('graph.json');
@@ -36,6 +36,11 @@ export function mergeGraph(base, overlay = []) {
   const acc = accessoryGoals(); // линии аксессуаров
   const ess = essenceGoals(); // Essence и перки
   const g = { milestones: { ...ess.milestones, ...acc.milestones, ...pet.milestones, ...lad.milestones, ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map([...pet.requires, ...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...acc.opens, ...pet.opens, ...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])), extraSources: [...pet.sources, ...ess.sources] };
+  // требования узлов-целей справочника (фракция, репутация, пояса Dojo, зоны Rift): рёбра справочника — источник правды
+  for (const [to, froms] of catalogRequires()) {
+    const cur = g.requires.get(to);
+    g.requires.set(to, { ...cur, to, needs: [...new Set([...(cur?.needs || []), ...froms])], src: cur?.src || 'справочник (рёбра requires/next)', checked: cur?.checked ?? '2026-12-12' });
+  }
   // цели «получить предмет»: условия берутся из данных Hypixel, если для цели нет явного факта
   for (const [id, m] of Object.entries(g.milestones)) {
     if (!m.item || g.requires.has(id)) continue;

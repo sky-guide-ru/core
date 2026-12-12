@@ -512,3 +512,14 @@ test('Схема острова и маршрут: тропы SkyHanni по зо
   assert.equal(islandRoute('hub', cat, { to: [0, 0, 0] }), null);
   assert.equal(islandRoute('crimson_isle', cat, { to: [NaN, 0] }), null);
 });
+
+test('Crimson Isle: фракция, репутация и пояса Dojo — узлы справочника, пороги ведут к тирам Kuudra', () => {
+  const c = buildCatalog({ hypixel: { items: [{ id: 'TEST_SWORD', name: 'Test Sword', category: 'SWORD', tier: 'COMMON' }] }, neu: { items: new Map() }, now: 1 });
+  const ids = new Set(c.nodes instanceof Map ? [...c.nodes.keys()] : Array.isArray(c.nodes) ? c.nodes.map(n => n.id) : Object.keys(c.nodes));
+  for (const id of ['crimson:faction', 'rep:any:1000', 'rep:any:12000', 'dojo:start', 'dojo:belt:yellow', 'dojo:belt:black']) assert.ok(ids.has(id), id);
+  const has = (from, to, type) => c.edges.some(e => e.from === from && e.to === to && e.type === type);
+  assert.ok(has('rep:any:1000', 'kuudra:hot', 'requires'));
+  assert.ok(has('rep:any:12000', 'kuudra:infernal', 'requires'));
+  assert.ok(has('rep:any:1000', 'rep:any:3000', 'next'));
+  assert.ok(has('dojo:belt:yellow', 'dojo:belt:green', 'next'));
+});

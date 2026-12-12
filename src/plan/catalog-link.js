@@ -9,6 +9,21 @@ let SPAWN = null; // моб → этаж, где он появляется (рё
 /** Подключить справочник (результат buildCatalog) и пересобрать граф плана; null — отключить. */
 export function setCatalog(cat) { CAT = cat || null; BY_OUT = null; }
 export const getCatalog = () => CAT;
+/** Узел справочника по id (или undefined) */
+export const catalogNode = id => { const n = CAT?.nodes; return n instanceof Map ? n.get(id) : n?.[id]; };
+// виды узлов справочника, которые в «Что делать» сами цели (остальные — условия на чужих целях)
+export const GOAL_KINDS = new Set(['faction', 'reputation', 'dojo', 'dojo_belt', 'rift_zone']);
+export const isCatalogGoal = id => GOAL_KINDS.has(catalogNode(id)?.kind);
+/** Требования из рёбер справочника (requires/next) к узлам-целям: { to → [from…] } */
+export function catalogRequires() {
+  const out = new Map();
+  for (const e of CAT?.edges || []) {
+    if (e.type !== 'requires' && e.type !== 'next') continue;
+    if (!isCatalogGoal(e.to)) continue;
+    (out.get(e.to) || out.set(e.to, []).get(e.to)).push(e.from);
+  }
+  return out;
+}
 
 const norm = id => String(id).replace(':', '-');
 const colOf = new Map(); // id вещи → категория коллекции

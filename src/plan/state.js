@@ -5,6 +5,7 @@
 //   island:<id> — доступ: выполнены все требования из графа (посещение по профилю не видно)
 //   ms:<id> — именованные узлы из `MILESTONES`
 import { visitedAreas } from '../rift/index.js';
+import CRIMSON from '../catalog/data/crimson-facts.json' with { type: 'json' };
 import { MILESTONES, requirementOf } from './graph.js';
 import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { hotfLevel } from '../parse/leveling.js';
@@ -12,6 +13,7 @@ import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
 import { ladderState } from '../advisor/lib/rules/gear.js';
 
+const DOJO_BELT_POINTS = Object.fromEntries(CRIMSON.dojo.belts.map(b => [b.id, b.points])); // пороги поясов — факт справочника
 const DOJO_KEYS = ['mob_kb', 'wall_jump', 'archer', 'sword_swap', 'snake', 'lock_head', 'fireball']; // ключи испытаний Dojo в API (guides/crimson-data.js)
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -103,6 +105,15 @@ export function stateOf(ctx, id) {
       if (p[1] === 'adept') return counter('trophy', Object.keys(TROPHY_INFO).filter(sp => upper(sp, 1) > 0).length, Object.keys(TROPHY_INFO).length);
       return flag('unknown', false);
     }
+    case 'item': { // вещь справочника: таймчарм Rift — по Gallery, остальное — в инвентаре/хранилищах
+      const t = /^RIFT_TROPHY_(\w+)$/.exec(p[1]);
+      return flag('item', checkDone(ctx, t ? { riftCharm: t[1].toLowerCase() } : { owned: [p[1]] }, id));
+    }
+    case 'rift_zone': return flag('rift_zone', checkDone(ctx, { riftArea: p[1] }, id)); // зона посещена
+    case 'crimson': return flag('faction', !!m.crimson?.faction); // выбрана фракция Crimson Isle
+    case 'dojo': return flag('dojo', p[1] === 'belt'
+      ? DOJO_KEYS.reduce((t, k) => t + num(m.crimson?.dojo?.[`dojo_points_${k}`]), 0) >= num(DOJO_BELT_POINTS[p[2]])
+      : DOJO_KEYS.some(k => m.crimson?.dojo?.[`dojo_points_${k}`] != null));
     case 'garden':
     case 'hotf':
     case 'acc':
