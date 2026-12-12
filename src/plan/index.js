@@ -6,3 +6,4 @@ export { stateOf, needDone } from './state.js';
 export { statusOf, opensOf } from './route.js';
 export { playerStage, combatStage } from './stage.js';
 export * from './planner.js';
+export { nodeInfo, describeNode, describeAll } from './describe.js';

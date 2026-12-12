@@ -192,3 +192,39 @@ test('setOverlay подменяет граф для расчёта и возвр
   try { assert.equal(statusOf(ctx, 'floor:F0').ready, true); } finally { setOverlay(); }
   assert.equal(statusOf(ctx, 'floor:F0').ready, false);
 });
+
+import { describeNode, describeAll } from '../src/plan/index.js';
+
+test('описание нод: название ru/en, тип, ветка, этап, ссылка на вики; статус сверки у фактов', () => {
+  const f = describeNode('floor:F7');
+  assert.equal(f.title.en, 'Floor VII: cleared');
+  assert.equal(f.branch, 'dungeons');
+  assert.ok(f.wiki.startsWith('https://hypixelskyblock.minecraft.wiki/'));
+  assert.equal(f.verified, true);
+  assert.equal(describeNode('floor:M3').verified, false); // без даты сверки
+  assert.equal(describeNode('skill:combat:15').verified, null); // лист: фактов нет
+  assert.equal(describeNode('slayer_boss:wolf:2').howto, 'slayer-wolf');
+  assert.equal(describeNode('ms:first-armor').derived, false);
+});
+
+test('describeAll: у каждой ноды графа есть название и ветка, неизвестных видов нет', () => {
+  const all = describeAll();
+  assert.ok(all.length > 30);
+  for (const n of all) { assert.ok(n.title.ru && n.title.en, n.id); assert.ok(n.branch, n.id); assert.notEqual(n.kind, 'unknown', n.id); }
+});
+
+import { nodeInfo } from '../src/plan/index.js';
+
+test('nodeInfo: описание руками из `nodes` главнее выведенного; действие без инструкции не проходит проверку', () => {
+  const who = { by: 'владелец', at: '2026-12-12', why: 'тест' };
+  const ok = [{ op: 'add', kind: 'nodes', key: 'floor:F7', value: { title: 'Седьмой этаж', en: 'F7', icon: 'NECRON_HANDLE', itemId: 'NECRON_HANDLE', wiki: 'https://hypixelskyblock.minecraft.wiki/w/Floor_VII', branch: 'dungeons', stage: 'mid', action: 'dungeons' }, ...who }];
+  assert.deepEqual(validateOverlay(BASE, ok), []);
+  setOverlay(ok);
+  try {
+    const n = nodeInfo('floor:F7');
+    assert.equal(n.title.ru, 'Седьмой этаж'); assert.equal(n.itemId, 'NECRON_HANDLE'); assert.equal(n.action, 'dungeons'); assert.equal(n.derived, false);
+  } finally { setOverlay(); }
+  assert.equal(nodeInfo('floor:F7').title.en, 'Floor VII: cleared');
+  const bad = [{ ...ok[0], value: { ...ok[0].value, action: 'нет-такого' } }];
+  assert.ok(validateOverlay(BASE, bad).some(e => /без инструкции/.test(e)));
+});

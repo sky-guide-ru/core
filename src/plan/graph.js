@@ -10,8 +10,9 @@
 //
 // Направление рёбер как в каталоге: `from` нужен для `to`.
 //
-// Слой правок — список записей { op: 'add'|'edit'|'disable', kind: 'requires'|'opens'|'milestones', key, value?, by, at, why }.
-// key: для requires — `to`, для opens — `from>to`, для milestones — id. Правка без автора, даты и причины не принимается (`validateOverlay`).
+// Раздел `nodes` (необязательный): описание ноды руками, поверх выведенного из id — { title (рус), en, icon, wiki, branch, stage, itemId, action }.
+// Слой правок — список записей { op: 'add'|'edit'|'disable', kind: 'requires'|'opens'|'milestones'|'nodes', key, value?, by, at, why }.
+// key: для requires — `to`, для opens — `from>to`, для milestones и nodes — id. Правка без автора, даты и причины не принимается (`validateOverlay`).
 import fs from 'node:fs';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
@@ -19,29 +20,30 @@ export const BASE = load('graph.json');
 const FILE_OVERLAY = load('overlay.json');
 
 const keyOf = (kind, x) => kind === 'opens' ? `${x.from}>${x.to}` : kind === 'requires' ? x.to : x.id;
+const OBJ_KINDS = ['milestones', 'nodes']; // разделы-словари: id → запись
 
 /** Автограф + правки → граф. Чистая функция: ничего не читает и не пишет. */
 export function mergeGraph(base, overlay = []) {
-  const g = { milestones: { ...base.milestones }, requires: new Map(base.requires.map(r => [r.to, { ...r }])), opens: new Map(base.opens.map(o => [`${o.from}>${o.to}`, { ...o }])) };
+  const g = { milestones: { ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map(base.requires.map(r => [r.to, { ...r }])), opens: new Map(base.opens.map(o => [`${o.from}>${o.to}`, { ...o }])) };
   for (const e of overlay) {
-    const dict = e.kind === 'milestones' ? g.milestones : g[e.kind];
+    const dict = g[e.kind];
     const get = k => dict instanceof Map ? dict.get(k) : dict[k];
     const set = (k, v) => dict instanceof Map ? dict.set(k, v) : (dict[k] = v);
     const del = k => dict instanceof Map ? dict.delete(k) : delete dict[k];
     if (e.op === 'disable') del(e.key);
     else if (e.op === 'edit') { if (get(e.key)) set(e.key, { ...get(e.key), ...e.value }); }
-    else if (e.op === 'add') set(e.key, e.kind === 'milestones' ? e.value : { ...e.value });
+    else if (e.op === 'add') set(e.key, OBJ_KINDS.includes(e.kind) ? e.value : { ...e.value });
   }
-  return { milestones: g.milestones, requires: [...g.requires.values()], opens: [...g.opens.values()] };
+  return { milestones: g.milestones, nodes: g.nodes, requires: [...g.requires.values()], opens: [...g.opens.values()] };
 }
 
 export { keyOf };
 
-export let MILESTONES, REQUIRES, OPENS;
+export let MILESTONES, NODES, REQUIRES, OPENS;
 let REQ_BY_TO;
 /** Подменить слой правок (его читает api из базы/файла данных) и пересобрать граф. Без аргумента — слой из репозитория. */
 export function setOverlay(overlay = FILE_OVERLAY) {
-  ({ milestones: MILESTONES, requires: REQUIRES, opens: OPENS } = mergeGraph(BASE, overlay));
+  ({ milestones: MILESTONES, nodes: NODES, requires: REQUIRES, opens: OPENS } = mergeGraph(BASE, overlay));
   REQ_BY_TO = new Map(REQUIRES.map(r => [r.to, r]));
 }
 setOverlay();

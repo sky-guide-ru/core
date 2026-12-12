@@ -43,6 +43,9 @@ export function validateGraph(g) {
   for (const [id, m] of Object.entries(g.milestones)) {
     if (m.action && !HOWTO_ACTIONS.has(m.action)) err.push(`milestones ${id}: действие ${m.action} без инструкции «как это делать»`);
   }
+  for (const [id, n] of Object.entries(g.nodes || {})) {
+    if (n.action && !HOWTO_ACTIONS.has(n.action)) err.push(`nodes ${id}: действие ${n.action} без инструкции «как это делать» в howto.js`);
+  }
   const c = cycle(g);
   if (c) err.push(`цикл: ${c.join(' → ')}`);
   return err;
@@ -54,7 +57,7 @@ export function validateOverlay(base, overlay) {
   overlay.forEach((e, i) => {
     const at = `правка №${i + 1}`;
     if (!['add', 'edit', 'disable'].includes(e.op)) err.push(`${at}: неизвестная операция ${e.op}`);
-    if (!['requires', 'opens', 'milestones'].includes(e.kind)) err.push(`${at}: неизвестный вид ${e.kind}`);
+    if (!['requires', 'opens', 'milestones', 'nodes'].includes(e.kind)) err.push(`${at}: неизвестный вид ${e.kind}`);
     if (!e.key) err.push(`${at}: нет ключа`);
     for (const f of ['by', 'at', 'why']) if (!e[f]) err.push(`${at}: нет поля ${f} (автор, дата и причина обязательны)`);
   });
