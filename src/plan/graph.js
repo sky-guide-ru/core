@@ -15,6 +15,7 @@
 // key: для requires — `to`, для opens — `from>to`, для milestones и nodes — id. Правка без автора, даты и причины не принимается (`validateOverlay`).
 import fs from 'node:fs';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
+import { ladderGoals } from './ladders.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
 export const BASE = load('graph.json');
@@ -25,7 +26,8 @@ const OBJ_KINDS = ['milestones', 'nodes']; // разделы-словари: id 
 
 /** Автограф + правки → граф. Чистая функция: ничего не читает и не пишет. */
 export function mergeGraph(base, overlay = []) {
-  const g = { milestones: { ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map(base.requires.map(r => [r.to, { ...r }])), opens: new Map(base.opens.map(o => [`${o.from}>${o.to}`, { ...o }])) };
+  const lad = ladderGoals(); // тиры лестниц снаряжения — цели, выведенные из данных старого движка
+  const g = { milestones: { ...lad.milestones, ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map([...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])) };
   for (const e of overlay) {
     const dict = g[e.kind];
     const get = k => dict instanceof Map ? dict.get(k) : dict[k];

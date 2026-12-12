@@ -306,3 +306,14 @@ test('каждая цель-рубеж отслеживается по проф�
     assert.equal(ow.nodes[id].state.done, true, `владелец: ${id}`);
   }
 });
+
+test('дерево углублено: тиры лестниц, рубежи HotM, HotF и Garden, всё отслеживается, всё достижимо из «Старта»', () => {
+  const t = goalTree({ ctx: ctxOf(newbieMember()) });
+  const ids = Object.keys(t.nodes);
+  assert.ok(ids.length >= 150, String(ids.length));
+  assert.ok(ids.some(i => i.startsWith('ld:mining-drill:')) && ids.includes('ms:hotm-10') && ids.includes('ms:hotf-8') && ids.includes('ms:garden-lvl-15'));
+  assert.deepEqual(ids.filter(i => !t.nodes[i].tracked), []);
+  assert.deepEqual(t.roots, ['ms:start']);
+  assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
+  assert.equal(ctxOf(ownercatMember()) && goalTree({ ctx: ctxOf(ownercatMember()) }).nodes['ms:hotm-10'].state.done, true);
+});

@@ -4,6 +4,8 @@
 
 ## 0.5.36
 
+- Дерево целей углублено: тиры лестниц снаряжения (оружие и броня Dungeons, Slayers, Kuudra, Mining, Farming, Fishing) выведены из данных старого движка, рубежи Heart of the Mountain 1–10, Heart of the Forest 1–8 и Garden 1–15. Условия тиров из лестниц без сверки с вики (`verified: false`).
+
 - Все цели плана отслеживаются по профилю: Crystal Hollows (кристаллы Nucleus), Museum (пожертвования), Bestiary (веха), Garden (опыт, участки), Thunder и Lord Jawbus (убийства), Galatea (Hunting); «открыто»-цели (Forge, Dwarven Mines, Kat, God Potion) считаются выполненными, когда выполнены условия.
 
 - Сверка каркаса плана с вики и данными игры (12.12.2026): пороги целей-предметов берутся из ресурса Hypixel (`plan/derive.js`), добавлены условия `sb:` (SkyBlock Level), `coll:` (тир коллекции), `trophy:` (звания Odger) и тиры Slayers (Combat 5/10/15/25, Slayer 7 для T5). Цели с предметом отслеживаются по профилю (`check.owned`).

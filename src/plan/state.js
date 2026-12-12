@@ -6,6 +6,8 @@
 //   ms:<id> — именованные узлы из `MILESTONES`
 import { MILESTONES, requirementOf } from './graph.js';
 import LADDERS from '../advisor/data/ladders.json' with { type: 'json' };
+import { hotfLevel } from '../parse/leveling.js';
+import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
 import { ladderState } from '../advisor/lib/rules/gear.js';
 
@@ -20,10 +22,13 @@ export function checkDone(ctx, c, id) {
   const m = ctx.m;
   if (c.always) return true;
   if (c.ladder) { const l = LADDERS.ladders.find(x => x.id === c.ladder); return !!l && ladderState(ctx, l).best >= 0; }
+  if (c.ladderTier) { const l = LADDERS.ladders.find(x => x.id === c.ladderTier[0]); return !!l && ladderState(ctx, l).best >= c.ladderTier[1]; }
   if (c.owned) return c.owned.some(i => ctx.owned?.has(i));
   if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));
   if (c.any) return c.any.some(x => checkDone(ctx, x, id));
-  if (c.hotm != null) return num(m.mining?.hotm) >= c.hotm;
+  if (c.hotf != null) return hotfLevel(num(m.hotfXp)).level >= c.hotf;
+  if (c.gardenLevel != null) return gardenLevel(num(m.garden?.experience)).level >= c.gardenLevel;
+  if (c.hotm != null) return num(m.mining?.hotm?.level) >= c.hotm;
   if (c.skill) return num(m.skills?.[c.skill[0]]?.level) >= c.skill[1];
   if (c.museum) return num(m.museum?.count) > 0;                       // Museum: есть хотя бы одно пожертвование
   if (c.bestiary != null) return num(m.bestiaryMilestone) >= c.bestiary; // Bestiary: забранная веха
@@ -80,6 +85,7 @@ export function stateOf(ctx, id) {
       if (p[1] === 'adept') return counter('trophy', Object.keys(TROPHY_INFO).filter(sp => upper(sp, 1) > 0).length, Object.keys(TROPHY_INFO).length);
       return flag('unknown', false);
     }
+    case 'ld':
     case 'ms': {
       const ms = MILESTONES[id];
       if (!ms?.check) return flag('untracked', false); // выполненность по профилю не видна
