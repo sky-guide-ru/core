@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.36
+## 0.5.38
 
 - Дубль №1 из issue #199: `market/data/combat-loot.json` (дроп слееров, сундуков Catacombs и Kuudra, мобов с fandom от 23.11) удалён. «Заработок» читает дроп из справочника через `market/loot-view.js` (`combatLoot(ctx.catalog)`): рёбра `drops` мобов, источники `dungeon_chest` и `kuudra_chest`, цена квеста — узел `slayer_boss.cost`. Без справочника боевые способы не считаются.
 - Справочник: `catalog/data/slayer-facts.json` (цены квестов Maddox), `catalog/data/mob-facts.json` (Special Zealot 1/420 на убийство Zealot), слоты платного сундука Kuudra (`kuudra_chest.slots`: слот, шанс, количество) и диапазоны количества дропа вики («Drop Count: x16-32»); `drop-facts.json`: Scythe Blade T4, Toxic Arrow Poison T5, краски слееров по тирам (сверено с вики 12.12.2026).

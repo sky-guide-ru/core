@@ -79,8 +79,9 @@ function kuudraLoot(srcs, cat) {
       if (s.where !== `kuudra:${t}` || !cat.items[s.output]) continue;
       const id = marketIdOf(cat, s.output), name = nameIn(cat, s.output);
       if (s.slots?.length) for (const r of s.slots) drops.push({ id, name, qty: r.count, chance: r.chance, slot: r.slot });
-      // гарантированное в платном сундуке: количество от и до — середина; Essence — только платная часть (бесплатный сундук идёт и без ключа)
-      if (s.perRun) { if (s.paid) drops.push({ id, name, qty: s.paid, chance: 1 }); }
+      // гарантированное в платном сундуке: количество от и до — середина
+      // Essence: бесплатный сундук есть на каждом тире (середина его вилки) плюс гарантированная платная часть Infernal
+      if (s.perRun) drops.push({ id, name, qty: ((s.count + (s.countMax ?? s.count) - (s.paid || 0)) / 2) + (s.paid || 0), chance: 1 });
       else if (!s.slots?.length && s.chance != null) drops.push({ id, name, qty: s.countMax ? (s.count + s.countMax) / 2 : s.count || 1, chance: s.chance });
     }
     if (drops.length) out[t] = { drops };
