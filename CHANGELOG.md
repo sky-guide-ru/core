@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.36
+
+- Каркас нового плана «Что делать» на графе (`src/plan/`, пока не подключён к сайту): узлы-состояния по профилю, факты-требования с источником и датой сверки (этажи Catacombs, цепочка Slayers, Kuudra по репутации, острова), рёбра «открывает» с «Зачем сейчас», доступность узла и этап игрока по бою. Тест паритета следит, чтобы ни один шаг старого движка не потерялся. Старый движок работает как раньше.
+- Факты сверены с вики 11.12.2026: Crimson Isle открывается с Combat 22 (не 24), Vampire Slayer открывает Sven T2 (в коде `slayer-vampire` написано T3, расхождение записано в `plan/graph.js`).
+
 ## 0.5.35
 
 - Сверка с вики (11.12): чары в `calc/damage.js` (Sharpness VII +50%, Smite/Bane/Ender Slayer, Cubism, Impaling; лучник считается по Power), HP и урон Spider/Enderman в `slayer-bosses.js`, шансы Ender Dragon Pet и Magic Find Bestiary «Dragon» (3 × Tier), фьюжны и время Huntrap в Hunting, токены HotF (17) и сборки, Reforge Anvil убран из текстов (Anvil или The Hex), цена Blacksmith, Forge с HotM 2, Epic Griffin Upgrade Stone 16 Enchanted Gold Block, Magma Boss ключи Kuudra 12%/8%, Enrager убран из лута, зоны Sea Creatures в Hub, Scatha и Bal Pet после 0.28.

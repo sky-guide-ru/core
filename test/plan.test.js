@@ -1,0 +1,122 @@
+// План на графе: требования по профилю, этап игрока, источники фактов и паритет со старым движком.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { makeCtx } from '../src/advisor/lib/util.js';
+import { statusOf, stateOf, playerStage, REQUIRES, OPENS, unverified, requirementOf } from '../src/plan/index.js';
+import { PARITY, parityOf } from '../src/plan/parity.js';
+import { ownercatMember } from './fixtures/ownercat.js';
+import { newbieMember } from './fixtures/newbie.js';
+
+const ctxOf = m => makeCtx(m, null, null, {});
+
+test('новичок: Entrance закрыт Combat 15, Crimson Isle закрыт Combat 22, Kuudra дальше', () => {
+  const ctx = ctxOf(newbieMember());
+  assert.deepEqual(statusOf(ctx, 'floor:F0').blockers, ['skill:combat:15']);
+  assert.equal(statusOf(ctx, 'floor:F0').ready, false);
+  assert.deepEqual(statusOf(ctx, 'island:crimson').blockers, ['skill:combat:22']);
+  assert.ok(statusOf(ctx, 'kuudra:burning').blockers.includes('skill:combat:22'));
+  assert.equal(stateOf(ctx, 'skill:combat:15').have, 12);
+  assert.equal(stateOf(ctx, 'skill:combat:15').need, 15);
+});
+
+test('Combat 15 открывает Entrance: узел становится «можно сейчас»', () => {
+  const m = newbieMember();
+  m.skills.combat.level = 15;
+  const s = statusOf(ctxOf(m), 'floor:F0');
+  assert.equal(s.ready, true);
+  assert.deepEqual(s.blockers, []);
+});
+
+test('этаж открывается победой на предыдущем, а не только уровнем Catacombs', () => {
+  const m = ownercatMember();
+  m.dungeons.floors = { 0: 1, 1: 1 };         // пройден только F1 при Catacombs 27
+  const s = statusOf(ctxOf(m), 'floor:F3');
+  assert.equal(s.ready, false);
+  assert.deepEqual(s.blockers, ['floor:F2']);
+});
+
+test('профиль владельца (фикстура): M1 доступен, Burning ждёт репутацию', () => {
+  const ctx = ctxOf(ownercatMember());
+  assert.equal(statusOf(ctx, 'floor:M1').ready, true);
+  const b = statusOf(ctx, 'kuudra:burning');
+  assert.equal(b.ready, false);
+  assert.deepEqual(b.blockers, ['rep:any:3000']);
+  assert.equal(stateOf(ctx, 'rep:any:3000').have, 2400);
+});
+
+test('цепочка слееров по вики: Vampire открывает Sven T2, Blaze — Voidgloom T3', () => {
+  const m = newbieMember();
+  const ctx = ctxOf(m);
+  assert.deepEqual(statusOf(ctx, 'slayer_boss:vampire:1').blockers, ['slayer_boss:wolf:2']);
+  const ow = ctxOf(ownercatMember());
+  assert.equal(statusOf(ow, 'slayer_boss:blaze:1').ready, true);
+});
+
+test('этап игрока: новичок и владелец', () => {
+  assert.equal(playerStage(newbieMember()).id, 'novice');
+  assert.equal(playerStage(ownercatMember()).id, 'late');
+  const early = newbieMember();
+  early.skillAverage = 18;
+  assert.equal(playerStage(early).id, 'early');
+});
+
+test('каждый факт графа имеет источник, каждое решение — автора и «зачем»', () => {
+  for (const r of REQUIRES) {
+    assert.ok(r.src && r.src.length > 10, `${r.to}: нет src`);
+    assert.ok(r.checked === null || /^\d{4}-\d{2}-\d{2}$/.test(r.checked), `${r.to}: checked не дата`);
+    assert.ok(r.needs.length, `${r.to}: пустой needs`);
+  }
+  for (const o of OPENS) {
+    assert.ok(o.by && o.why, `${o.from} → ${o.to}: нет by или why`);
+    assert.ok(o.why.length <= 100, `${o.from} → ${o.to}: «зачем» длиннее 100 знаков`);
+  }
+  assert.equal(new Set(REQUIRES.map(r => r.to)).size, REQUIRES.length, 'узел описан дважды');
+});
+
+test('несверенные факты видны в отчёте (только M1–M7 по уровню Catacombs)', () => {
+  const ids = unverified().map(u => u.to);
+  assert.deepEqual(ids, ['floor:M1', 'floor:M2', 'floor:M3', 'floor:M4', 'floor:M5', 'floor:M6', 'floor:M7']);
+});
+
+test('граф без висячих ссылок: у каждого узла needs известный разбор', () => {
+  const ctx = ctxOf(newbieMember());
+  for (const r of REQUIRES) {
+    for (const n of r.needs.flatMap(x => (typeof x === 'string' ? [x] : x.any))) {
+      assert.notEqual(stateOf(ctx, n).kind, 'unknown', `${r.to}: неизвестный узел ${n}`);
+    }
+  }
+  for (const o of OPENS) {
+    assert.notEqual(stateOf(ctx, o.from).kind, 'unknown', `opens: ${o.from}`);
+    assert.notEqual(stateOf(ctx, o.to).kind, 'unknown', `opens: ${o.to}`);
+  }
+});
+
+// ---- паритет со старым движком ----
+const RULES_DIR = new URL('../src/advisor/lib/rules/', import.meta.url);
+const legacyIds = () => {
+  const ids = new Set();
+  for (const f of fs.readdirSync(RULES_DIR)) {
+    const src = fs.readFileSync(new URL(f, RULES_DIR), 'utf8');
+    for (const m of src.matchAll(/\bid: (?:tx|ru)?([`'])([a-z0-9\-${}._]+)\1/g)) {
+      // шаблоны `skill-${key}` → префикс до `${`: проверяем по примеру
+      ids.add(m[2].replace(/\$\{[^}]*\}/g, 'x'));
+    }
+  }
+  return [...ids];
+};
+
+test('паритет: у каждого шага старого движка есть судьба в плане', () => {
+  const ids = legacyIds().filter(id => /^[a-z]+-/.test(id) || /^(hotf|hotm|kuudra|rift|cookie)$/.test(id));
+  assert.ok(ids.length > 40, `нашёл слишком мало шагов: ${ids.length}`);
+  const lost = ids.filter(id => !parityOf(id));
+  assert.deepEqual(lost, [], `шаги без судьбы в PARITY: ${lost.join(', ')}`);
+});
+
+test('паритет: число неперенесённых шагов только падает', () => {
+  const pending = PARITY.filter(p => p.status === 'pending').length;
+  // Потолок: PR 1 = все 12 групп pending. Каждый следующий PR опускает число и потолок, последний — до 0 (старый движок удаляется)
+  const MAX_PENDING = 12;
+  assert.ok(pending <= MAX_PENDING, `неперенесённых групп ${pending}, потолок ${MAX_PENDING}`);
+  assert.ok(PARITY.every(p => ['pending', 'done'].includes(p.status)));
+});
