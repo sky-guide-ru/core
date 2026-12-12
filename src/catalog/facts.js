@@ -71,7 +71,7 @@ function findCycle(edges) {
 }
 
 /** Применить слой к списку рёбер. Чистая функция. Правка, у которой нет ребра (устарела вместе со справочником), не применяется, а попадает в orphaned. */
-export function patchEdges(edges, ops = []) {
+export function patchEdges(edges, ops = [], already = new Set()) {
   let list = edges.slice();
   const orphaned = [];
   const applied = [];
@@ -79,8 +79,9 @@ export function patchEdges(edges, ops = []) {
     const meta = { by: o.by, at: o.at, why: o.why, src: o.src, checked: o.checked };
     const hit = list.some(e => edgeKey(e) === o.key); // у разных рёбер может быть один ключ (нет via): правка касается всех
     if (o.op === 'add') {
-      if (!hit) { list.push({ ...o.value, src: o.src, checked: o.checked, edited: meta }); applied.push(o.key); } else orphaned.push({ key: o.key, op: o.op, reason: 'такое ребро уже есть в справочнике' });
-    } else if (!hit) orphaned.push({ key: o.key, op: o.op, reason: 'ребра в справочнике уже нет' });
+      if (hit && already.has(o.key)) applied.push(o.key); // справочник уже собран с этой правкой
+      else if (!hit) { list.push({ ...o.value, src: o.src, checked: o.checked, edited: meta }); applied.push(o.key); } else orphaned.push({ key: o.key, op: o.op, reason: 'такое ребро уже есть в справочнике' });
+    } else if (!hit) { if (already.has(o.key)) applied.push(o.key); else orphaned.push({ key: o.key, op: o.op, reason: 'ребра в справочнике уже нет' }); }
     else {
       list = o.op === 'disable' ? list.filter(e => edgeKey(e) !== o.key) : list.map(e => (edgeKey(e) === o.key ? { ...e, ...o.value, src: o.src, checked: o.checked, edited: meta } : e));
       applied.push(o.key);
@@ -89,9 +90,10 @@ export function patchEdges(edges, ops = []) {
   return { edges: list, applied, orphaned };
 }
 
-/** Справочник с применённым слоем фактов (без новой сборки). Узлы-заглушки для новых концов ребра не создаются: validateFacts требует, чтобы узлы уже были. */
+/** Справочник с применённым слоем фактов (без новой сборки; снять правку так нельзя — это делает пересборка). Узлы-заглушки для новых концов ребра не создаются: validateFacts требует, чтобы узлы уже были. */
 export function applyFacts(catalog, ops = []) {
   if (!ops?.length) return catalog;
-  const { edges, applied, orphaned } = patchEdges(catalog.edges, ops);
+  // справочник мог быть собран уже с этим слоем (catalog.facts.applied): повторное применение ничего не ломает
+  const { edges, applied, orphaned } = patchEdges(catalog.edges, ops, new Set(catalog.facts?.applied));
   return { ...catalog, edges, facts: { applied, orphaned } };
 }

@@ -52,3 +52,17 @@ test('цикл в требованиях ловится до сохранени�
   const ops = [{ op: 'add', kind: 'facts', key: 'item:SWORD>skill:combat:15>requires', value: { from: 'item:SWORD', to: 'skill:combat:15', type: 'requires' }, ...meta }];
   assert.match(validateFacts(ops, cat()).errors.join(), /цикл/);
 });
+
+test('повторное применение к справочнику, уже собранному с этим слоем, не даёт «осиротевших»', () => {
+  const ops = [{ op: 'disable', kind: 'facts', key: K, ...meta }, { op: 'add', kind: 'facts', key: 'skill:combat:10>item:SWORD>requires', value: { from: 'skill:combat:10', to: 'item:SWORD', type: 'requires' }, ...meta }];
+  const once = applyFacts(cat(), ops);
+  const twice = applyFacts(once, ops);
+  assert.deepEqual(twice.facts.orphaned, []);
+  assert.equal(twice.edges.length, once.edges.length);
+});
+
+test('рёбра с одним ключом (без via) не склеиваются при правке соседнего ребра', () => {
+  const c = cat(); c.edges.push({ from: 'skill:combat:10', to: 'item:SWORD', type: 'requires', any: true }, { from: 'skill:combat:10', to: 'item:SWORD', type: 'requires', hard: true });
+  const r = applyFacts(c, [{ op: 'disable', kind: 'facts', key: K, ...meta }]);
+  assert.equal(r.edges.length, c.edges.length - 1);
+});
