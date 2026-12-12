@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.36
+- plan: источники вещей целей считаются по рёбрам справочника (`setCatalog`), а не из своей копии materials.json; в тестах срез `test/fixtures/plan-catalog.json` (`node scripts/plan-fixture.mjs`)
 - plan: Crimson Isle — Vanquisher, Matriarch (Heavy Pearl), ключи Kuudra; Combat 22 для острова и Dojo сверен с вики (было 24 до 0.19.5)
 - plan: Crimson Isle — фракция, титулы репутации (1000–12000) как поставщики тиров Kuudra, Dojo и пояса по очкам
 - plan: ветка Rift — вход с SkyBlock Level 12, 9 зон (вход по таймчармам, вики), 8 таймчармов, Enigma Cloak, путь к Vampire Slayer

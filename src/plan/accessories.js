@@ -13,7 +13,7 @@ export function accessoryGoals() {
       milestones[id] = {
         title: l.names[i], titleEn: l.names[i], branch: 'accessories',
         stage: ['early', 'mid', 'late', 'endgame'][Math.min(3, Math.floor((i / Math.max(2, l.chain.length)) * 4) + (i > 0 ? 1 : 0))],
-        check: { owned: l.chain.slice(i) }, item, items: [item], note: `линия ${l.names[0]} → ${l.names[l.chain.length - 1]}; ступень заменяется старшей`, icon: item,
+        check: { owned: l.chain.slice(i) }, line: l.chain, item, items: [item], note: `линия ${l.names[0]} → ${l.names[l.chain.length - 1]}; ступень заменяется старшей`, icon: item,
       };
       opens.push(i === 0
         ? { from: 'ms:accessory-bag', to: id, why: `${l.names[0]}: начало линии, кладётся в Accessory Bag`.slice(0, 100), by: BY, optional: true }

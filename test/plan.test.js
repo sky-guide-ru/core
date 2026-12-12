@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { makeCtx } from '../src/advisor/lib/util.js';
-import { statusOf, stateOf, playerStage, REQUIRES, OPENS, unverified, requirementOf } from '../src/plan/index.js';
+import { statusOf, stateOf, playerStage, REQUIRES, OPENS, unverified, requirementOf, setCatalog } from '../src/plan/index.js';
+// справочник-срез: источники вещей целей берутся из его рёбер (в api подключается живой справочник)
+setCatalog(JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8')));
 import { PARITY, parityOf } from '../src/plan/parity.js';
 import { ownercatMember } from './fixtures/ownercat.js';
 import { newbieMember } from './fixtures/newbie.js';

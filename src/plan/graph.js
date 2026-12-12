@@ -20,6 +20,7 @@ import { petGoals } from './pets.js';
 import { accessoryGoals } from './accessories.js';
 import { essenceGoals } from './essence.js';
 import { expandGraph } from './expand.js';
+import { setCatalog as linkCatalog } from './catalog-link.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
 export const BASE = load('graph.json');
@@ -59,11 +60,16 @@ export { keyOf };
 export let MILESTONES, NODES, REQUIRES, OPENS, SOURCES;
 let REQ_BY_TO;
 /** Подменить слой правок (его читает api из базы/файла данных) и пересобрать граф. Без аргумента — слой из репозитория. */
+let CUR_OVERLAY = FILE_OVERLAY;
 export function setOverlay(overlay = FILE_OVERLAY) {
+  CUR_OVERLAY = overlay;
   ({ milestones: MILESTONES, nodes: NODES, requires: REQUIRES, opens: OPENS, sources: SOURCES } = mergeGraph(BASE, overlay));
   REQ_BY_TO = new Map(REQUIRES.map(r => [r.to, r]));
 }
 setOverlay();
+
+/** Подключить справочник (его рёбра дают источники вещей целей) и пересобрать граф. api вызывает при каждой пересборке справочника. */
+export function setCatalog(cat) { linkCatalog(cat); setOverlay(CUR_OVERLAY); }
 
 /** Запись-факт для узла или undefined (у узла-листа её нет) */
 export const requirementOf = id => REQ_BY_TO.get(id);

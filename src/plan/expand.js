@@ -1,6 +1,6 @@
 // Связи между ветками, выведенные из данных: откуда берутся вещи цели (NEU: сундуки этажей, дроп слееров, рецепты → коллекции)
 // и какие цели дают уровни, нужные другим целям (скилл, Catacombs, Slayer). Вызывается при сборке графа, до слоя правок владельца.
-import MAT from './data/materials.json' with { type: 'json' };
+import { itemSources } from './catalog-link.js';
 import COLL from '../collections/data/resource.json' with { type: 'json' };
 
 const BY = 'Claude, 12.12.2026 (связи между ветками; на согласование)';
@@ -67,10 +67,10 @@ export function expandGraph(g) {
   for (const [id, m] of Object.entries(g.milestones)) {
     const items = new Set([...(m.items || []), ...(m.item ? [m.item] : [])]);
     const seen = new Set();
-    for (const it of items) for (const s of MAT.items[it] || []) {
+    for (const it of items) for (const s of itemSources(it, m.line ? m.line.filter(x => x !== it) : [])) {
       if (seen.has(s.from)) continue;
       seen.add(s.from);
-      sources.push({ from: s.from, to: id, kind: s.kind, via: s.via || it, src: `NEU, ${MAT.generated}` });
+      sources.push({ from: s.from, to: id, kind: s.kind, via: s.via || it, src: 'справочник (рёбра craft/forge/drop/dungeon_chest)' });
     }
   }
   // условие «коллекция N» → источник: цель коллекции под своим хабом (чтобы у цели был предок-коллекция)
