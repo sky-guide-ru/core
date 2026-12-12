@@ -403,3 +403,19 @@ test('Rift: вход с SkyBlock Level 12, зоны по порядку, тай�
   assert.ok(has('ms:rift-area-stillgore_chateau', 'slayer_boss:vampire:1'));
   assert.equal(Object.keys(MILESTONES).filter(id => id.startsWith('ms:rift-charm-')).length, 8);
 });
+
+test('Crimson Isle: фракция → титулы репутации → тиры Kuudra; Dojo и пояса по очкам', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const edges = goalEdges();
+  const has = (a, b) => edges.some(e => e.from === a && e.to === b);
+  assert.ok(has('ms:crimson-isle', 'ms:crimson-faction'));
+  assert.ok(has('ms:crimson-faction', 'ms:rep-1000'));
+  assert.ok(has('ms:rep-1000', 'kuudra:hot'), 'Hot Kuudra требует 1000 репутации');
+  assert.ok(has('ms:rep-12000', 'kuudra:infernal'));
+  assert.ok(has('ms:dojo-belt-brown', 'ms:dojo-belt-black'));
+  const m = ownercatMember(); m.crimson = { ...(m.crimson || {}), dojo: { dojo_points_mob_kb: 1000, dojo_points_archer: 1200 } };
+  const ctx = ctxOf(m);
+  assert.equal(stateOf(ctx, 'ms:dojo-belt-yellow').done, true);
+  assert.equal(stateOf(ctx, 'ms:dojo-belt-green').done, true);
+  assert.equal(stateOf(ctx, 'ms:dojo-belt-blue').done, false);
+});

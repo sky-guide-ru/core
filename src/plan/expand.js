@@ -20,6 +20,7 @@ export const providerOf = (cond, milestones) => {
   else if ((m = /^skill:(\w+):(\d+)$/.exec(cond))) id = `ms:skill-${m[1]}-${m[2]}`;
   else if ((m = /^slayer:(\w+):(\d+)$/.exec(cond))) id = `ms:slayer-${m[1]}-${m[2]}`;
   else if ((m = /^catacombs:(\d+)$/.exec(cond))) id = `ms:cata-${m[1]}`;
+  else if ((m = /^rep:any:(\d+)$/.exec(cond))) id = `ms:rep-${m[1]}`;
   return id && milestones[id] ? id : null;
 };
 

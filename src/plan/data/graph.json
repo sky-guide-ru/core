@@ -964,6 +964,116 @@
     "rift": "cloak"
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time"
+  },
+  "ms:crimson-faction": {
+   "title": "Фракция Crimson Isle",
+   "titleEn": "Crimson Isle faction",
+   "branch": "kuudra",
+   "stage": "mid",
+   "check": {
+    "faction": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Factions и Crimson Isle Main Questline: фракцию (Mages или Barbarians) выбирают в начале сюжетной линии с Elle"
+  },
+  "ms:rep-1000": {
+   "title": "Репутация: Friendly (1000)",
+   "titleEn": "Reputation: Friendly (1000)",
+   "branch": "kuudra",
+   "stage": "mid",
+   "check": {
+    "repMin": 1000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Friendly с 1000 репутации, +5 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
+  },
+  "ms:rep-3000": {
+   "title": "Репутация: Trusted (3000)",
+   "titleEn": "Reputation: Trusted (3000)",
+   "branch": "kuudra",
+   "stage": "late",
+   "check": {
+    "repMin": 3000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Trusted с 3000 репутации, +10 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
+  },
+  "ms:rep-7000": {
+   "title": "Репутация: Honored (7000)",
+   "titleEn": "Reputation: Honored (7000)",
+   "branch": "kuudra",
+   "stage": "endgame",
+   "check": {
+    "repMin": 7000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Honored с 7000 репутации, +20 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
+  },
+  "ms:rep-12000": {
+   "title": "Репутация: Hero (12000)",
+   "titleEn": "Reputation: Hero (12000)",
+   "branch": "kuudra",
+   "stage": "endgame",
+   "check": {
+    "repMin": 12000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Factions, Titles: титул Hero с 12000 репутации, +40 SkyBlock XP; репутация общая шкала в любой фракции для тиров Kuudra"
+  },
+  "ms:dojo": {
+   "title": "Dojo: первое испытание",
+   "titleEn": "Dojo: first test",
+   "branch": "combat",
+   "stage": "mid",
+   "check": {
+    "dojoTried": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: Master Tao на Crimson Isle, сначала открыт только Test of Force; нужны пустой инвентарь и без брони"
+  },
+  "ms:dojo-belt-yellow": {
+   "title": "Dojo: Yellow Belt (1000 очков)",
+   "titleEn": "Dojo: Yellow Belt (1000 points)",
+   "branch": "combat",
+   "stage": "mid",
+   "check": {
+    "dojoPoints": 1000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Yellow за сумму очков 1000 и +80 000 Combat XP"
+  },
+  "ms:dojo-belt-green": {
+   "title": "Dojo: Green Belt (2000 очков)",
+   "titleEn": "Dojo: Green Belt (2000 points)",
+   "branch": "combat",
+   "stage": "mid",
+   "check": {
+    "dojoPoints": 2000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Green за сумму очков 2000 и +100 000 Combat XP"
+  },
+  "ms:dojo-belt-blue": {
+   "title": "Dojo: Blue Belt (4000 очков)",
+   "titleEn": "Dojo: Blue Belt (4000 points)",
+   "branch": "combat",
+   "stage": "late",
+   "check": {
+    "dojoPoints": 4000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Blue за сумму очков 4000 и +120 000 Combat XP"
+  },
+  "ms:dojo-belt-brown": {
+   "title": "Dojo: Brown Belt (6000 очков)",
+   "titleEn": "Dojo: Brown Belt (6000 points)",
+   "branch": "combat",
+   "stage": "late",
+   "check": {
+    "dojoPoints": 6000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Brown за сумму очков 6000 и +140 000 Combat XP"
+  },
+  "ms:dojo-belt-black": {
+   "title": "Dojo: Black Belt (7000 очков)",
+   "titleEn": "Dojo: Black Belt (7000 points)",
+   "branch": "combat",
+   "stage": "endgame",
+   "check": {
+    "dojoPoints": 7000
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Black за сумму очков 7000 и +160 000 Combat XP"
   }
  },
  "requires": [
@@ -1778,6 +1888,22 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, The Mountaintop: нужен Vampiric Timecharm и минимум 9:00 Rift Time",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:crimson-faction",
+   "needs": [
+    "ms:crimson-isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Factions: вступление после первых заданий Elle на Crimson Isle",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:dojo",
+   "needs": [
+    "ms:crimson-isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dojo: на Crimson Isle (Combat 22)",
+   "checked": "2026-12-12"
   }
  ],
  "opens": [
@@ -2350,6 +2476,60 @@
    "to": "slayer_boss:vampire:1",
    "why": "Stillgore Château открывает Vampire Slayer (вики)",
    "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:crimson-faction",
+   "to": "ms:rep-1000",
+   "why": "следующий титул фракции: Friendly",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:rep-1000",
+   "to": "ms:rep-3000",
+   "why": "следующий титул фракции: Trusted",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:rep-3000",
+   "to": "ms:rep-7000",
+   "why": "следующий титул фракции: Honored",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:rep-7000",
+   "to": "ms:rep-12000",
+   "why": "следующий титул фракции: Hero",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:dojo",
+   "to": "ms:dojo-belt-yellow",
+   "why": "следующий пояс Dojo: Yellow",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:dojo-belt-yellow",
+   "to": "ms:dojo-belt-green",
+   "why": "следующий пояс Dojo: Green",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:dojo-belt-green",
+   "to": "ms:dojo-belt-blue",
+   "why": "следующий пояс Dojo: Blue",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:dojo-belt-blue",
+   "to": "ms:dojo-belt-brown",
+   "why": "следующий пояс Dojo: Brown",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
+  },
+  {
+   "from": "ms:dojo-belt-brown",
+   "to": "ms:dojo-belt-black",
+   "why": "следующий пояс Dojo: Black",
+   "by": "Claude, 12.12.2026 (Crimson Isle: фракции и Dojo; на согласование)"
   }
  ],
  "nodes": {
@@ -2805,6 +2985,39 @@
   },
   "ms:rift-access": {
    "icon": "RIFT_PRISM"
+  },
+  "ms:crimson-faction": {
+   "icon": "MAGMA_CREAM"
+  },
+  "ms:rep-1000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "ms:rep-3000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "ms:rep-7000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "ms:rep-12000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "ms:dojo": {
+   "icon": "DOJO_WHITE_BELT"
+  },
+  "ms:dojo-belt-yellow": {
+   "icon": "DOJO_YELLOW_BELT"
+  },
+  "ms:dojo-belt-green": {
+   "icon": "DOJO_GREEN_BELT"
+  },
+  "ms:dojo-belt-blue": {
+   "icon": "DOJO_BLUE_BELT"
+  },
+  "ms:dojo-belt-brown": {
+   "icon": "DOJO_BROWN_BELT"
+  },
+  "ms:dojo-belt-black": {
+   "icon": "DOJO_BLACK_BELT"
   }
  }
 }

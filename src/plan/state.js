@@ -12,6 +12,7 @@ import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
 import { ladderState } from '../advisor/lib/rules/gear.js';
 
+const DOJO_KEYS = ['mob_kb', 'wall_jump', 'archer', 'sword_swap', 'snake', 'lock_head', 'fireball']; // ключи испытаний Dojo в API (guides/crimson-data.js)
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 /**
@@ -40,6 +41,10 @@ export function checkDone(ctx, c, id) {
   if (c.gardenPlots != null) return num(m.garden?.unlockedPlots) >= c.gardenPlots;
   if (c.crystals) return num(m.mining?.nucleusRuns) > 0 || Object.values(m.mining?.crystals || {}).some(x => num(x.found) > 0); // заход в Crystal Hollows
   if (c.kills) { const k = m.fishing?.kills || {}; return Object.keys(k).some(n => c.kills.some(p => n.startsWith(p)) && num(k[n]) > 0); }
+  if (c.faction) return !!m.crimson?.faction; // выбрана фракция Crimson Isle
+  if (c.repMin != null) return Math.max(num(m.crimson?.barbarianRep), num(m.crimson?.mageRep)) >= c.repMin; // репутация в любой фракции
+  if (c.dojoPoints != null) return DOJO_KEYS.reduce((t, k) => t + num(m.crimson?.dojo?.[`dojo_points_${k}`]), 0) >= c.dojoPoints; // сумма лучших очков Dojo
+  if (c.dojoTried) return DOJO_KEYS.some(k => m.crimson?.dojo?.[`dojo_points_${k}`] != null);
   if (c.riftArea) return visitedAreas(m.rift || {}).has(c.riftArea) && (c.riftArea !== 'wyld_woods' || !!m.rift); // зона Rift посещена
   if (c.riftCharm) return (m.rift?.trophies || []).map(x => String(x).toLowerCase()).includes(c.riftCharm); // таймчарм поставлен в галерею
   if (c.rift === 'cloak') return !!m.rift?.boughtCloak;
