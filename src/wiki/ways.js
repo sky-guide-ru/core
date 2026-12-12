@@ -2,6 +2,7 @@
 // Чистые функции над готовым справочником (buildCatalog). Тексты шагов собирает сайт по полю kind.
 import { summonFor, APPEARS } from './data/spawn.js';
 import { CHEST_FALLBACK } from '../catalog/sources/neu.js';
+import { KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
 import { ru } from '../../i18n/msg.js';
 import fs from 'node:fs';
 
@@ -101,7 +102,7 @@ export function mobInfo(cat, mobId) {
   return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: isl.title } : null, floors, slayer };
 }
 
-const KUUDRA_TIERS = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
+const KUUDRA_TIERS = KUUDRA_TIER_FACTS.map(t => t.key);
 const ESSENCE_ORDER = { dungeon_chest: 2, kuudra_chest: 2, salvage: 3, drop: 5 };
 /** Кто разбирает вещи на Essence (вики, Salvaging и страницы NPC) */
 const SALVAGE_NPC = { ESSENCE_WITHER: 'Malik', ESSENCE_UNDEAD: 'Malik', ESSENCE_DRAGON: 'Tyzzo', ESSENCE_SPIDER: 'Spider Tamer', ESSENCE_ICE: 'Frozen Alex',

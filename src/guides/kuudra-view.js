@@ -8,6 +8,7 @@ import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, stageOf, noMarket, stagesView, dropUsesBy, STAGES } from './catalog-kit.js';
 import { lootPrice } from './dungeon-view.js';
 import { KUUDRA_TIERS, KUUDRA_SETS } from './combat/data.js';
+import { KUUDRA_PRESTIGE } from '../catalog/armor.js';
 import { hitGain } from '../calc/power.js';
 
 const n = v => Number(v || 0);
@@ -321,8 +322,8 @@ export function armorView(ctx, { armor = {}, mySet = null, S = null }) {
   return items.length ? { type: 'tiles', items } : null;
 }
 
-// Монеты за prestige (вики, страницы брони Kuudra): в API и NEU их нет
-const PRESTIGE_COINS = [2_000_000, 5_000_000, 10_000_000, 20_000_000];
+// Монеты за prestige (вики, страницы брони Kuudra): в API и NEU их нет — справочник, catalog/armor.js
+const PRESTIGE_COINS = KUUDRA_PRESTIGE.map(p => p.coins);
 /** Звёзды и prestige по тирам: Crimson Essence, Heavy Pearl и Kuudra Teeth на часть и на весь сет (карточки справочника) */
 export function upgradesView(ctx, { armor = {}, mySet = null, combat = 0, done = null }) {
   const cat = ctx.catalog;

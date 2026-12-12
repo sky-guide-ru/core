@@ -96,7 +96,6 @@
  "Equipment — 4 слота рядом с бронёй: Necklace, Cloak, Belt и Gloves/Bracelet. Каждый даёт статы, как часть брони.": "Equipment is 4 slots next to your armor: Necklace, Cloak, Belt and Gloves/Bracelet. Each gives stats, just like armor.",
  "+20 Mining Speed, +5 Mining Fortune, ещё +5 Mining Fortune на Mithril; полный набор: +30 Mining Speed и +5 Mining Fortune в Dwarven Mines": "+20 Mining Speed, +5 Mining Fortune, +5 more Mining Fortune on Mithril; full set: +30 Mining Speed and +5 Mining Fortune in the Dwarven Mines",
  "+30 Mining Speed, +10 Mining Fortune, ещё +10 Mining Fortune на Mithril и Titanium; полный набор: +50 Mining Speed и +40 Mining Fortune в Dwarven Mines": "+30 Mining Speed, +10 Mining Fortune, +10 more Mining Fortune on Mithril and Titanium; full set: +50 Mining Speed and +40 Mining Fortune in the Dwarven Mines",
- "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на {0}; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on {0}; full set: +25 Mining Fortune in the Crystal Hollows",
  "Слоты можно собирать из разных наборов, но бонус набора (Titanium в Dwarven Mines, Gemstone в Crystal Hollows) работает только при всех 4 частях одного набора. Pendant of Divan и Dwarven Handwarmers набора не имеют: их ставят вместо любой части, когда бонус уже не нужен.": "Slots can come from different sets, but a set bonus (Titanium in the Dwarven Mines, Gemstone in the Crystal Hollows) only works with all 4 pieces of one set. Pendant of Divan and Dwarven Handwarmers have no set: they replace any piece once you no longer need the bonus.",
  "Путь слота: Mithril → Titanium (делается из Mithril) → Gemstone (новая вещь из гемов, для Crystal Hollows) → Pendant of Divan и Dwarven Handwarmers для Glacite. Titanium сильнее всего полным набором в Dwarven Mines.": "Slot path: Mithril → Titanium (made from Mithril) → Gemstone (a new item made from gems, for the Crystal Hollows) → Pendant of Divan and Dwarven Handwarmers for Glacite. Titanium is strongest as a full set in the Dwarven Mines.",
  ", только во время Mining Fiesta": ", only during a Mining Fiesta",
@@ -134,7 +133,6 @@
  "+12 Farming Fortune; при сборе рукой ×2 Overbloom (до 500 Farming Fortune), культуры сажаются сами": "+12 Farming Fortune; when breaking crops by hand ×2 Overbloom (up to 500 Farming Fortune), crops replant themselves",
  "Lukas the Aquarist за Fishy Treats в Year of the Seal": "Lukas the Aquarist for Fishy Treats during the Year of the Seal",
  "+1,5% Sea Creature Chance, +40 Health, +30 Defense, ×1,1 урона по Magmatic-мобам": "+1.5% Sea Creature Chance, +40 Health, +30 Defense, ×1.1 damage to Magmatic mobs",
- "+2,5% Sea Creature Chance, +45 Health, +2 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы": "+2.5% Sea Creature Chance, +45 Health, +2 Strength, +2 Ferocity; Magic Find on Lava Sea Creatures, lava immunity",
  "Equipment для Trophy Fish": "Equipment for Trophy Fish",
  "Fisherman-набор — за коллекции рыбы. Каждая часть даёт +1% Trophy Chance; по Fishing Speed он слабее Gillsplash, так что надевай его только для Trophy Fish.": "The Fisherman set comes from fish collections. Each piece gives +1% Trophy Chance; it has less Fishing Speed than Gillsplash, so wear it only for Trophy Fish.",
  "Набора с бонусом нет: каждая часть Fisherman даёт свой +1% Trophy Chance, носить можно и часть.": "There is no set bonus: each Fisherman piece gives its own +1% Trophy Chance, so wearing some of them works too.",
@@ -159,5 +157,10 @@
  "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам": "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1.025 damage to Slayer bosses and minibosses",
  "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам": "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1.05 damage to Slayer bosses and minibosses",
  "уже есть: {0}": "already owned: {0}",
- "в хранилище": "in storage"
+ "в хранилище": "in storage",
+ "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Amber; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on Amber; full set: +25 Mining Fortune in the Crystal Hollows",
+ "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Sapphire; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on Sapphire; full set: +25 Mining Fortune in the Crystal Hollows",
+ "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Jade; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on Jade; full set: +25 Mining Fortune in the Crystal Hollows",
+ "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Amethyst; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on Amethyst; full set: +25 Mining Fortune in the Crystal Hollows",
+ "+2,5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы": "+2.5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find on Lava Sea Creatures, lava immunity"
 }

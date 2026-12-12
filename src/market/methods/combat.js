@@ -6,6 +6,7 @@ import { dropIncome, chestValue, unitValue, RARE_CHANCE, bestMeterTarget } from 
 import { buyPrice } from '../flips.js';
 import { nameOf } from '../util.js';
 import { tx } from '../../../i18n/msg.js';
+import { KUUDRA_FAMILIES, WITHER_SETS } from '../../catalog/armor.js';
 
 const require = createRequire(import.meta.url);
 export const LOOT = require('../data/combat-loot.json');
@@ -234,7 +235,7 @@ const KUUDRA_NAME = { basic: 'Basic', hot: 'Hot', burning: 'Burning', fiery: 'Fi
 // Ключ у эмиссара фракции: монеты + Enchanted Red Sand (или Enchanted Mycelium) + 2 Nether Star
 // (вики: это звёзды с Vanquisher, их Bazaar-ID — CORRUPTED_NETHER_STAR, а не ванильная NETHER_STAR)
 const KUUDRA_KEY = { basic: [200_000, 2], hot: [400_000, 6], burning: [750_000, 20], fiery: [1_500_000, 60], infernal: [3_000_000, 120] };
-const ARMOR_SETS = ['AURORA', 'CRIMSON', 'FERVOR', 'HOLLOW', 'TERROR'];
+const ARMOR_SETS = KUUDRA_FAMILIES.map(f => f.base).sort(); // сеты Kuudra — справочник, catalog/armor.js
 const ARMOR_PARTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 const kuudraRuns = (m, t) => Number(m?.crimson?.kuudra?.[t] || 0);
 const crimsonRep = m => Math.max(Number(m?.crimson?.barbarianRep || 0), Number(m?.crimson?.mageRep || 0));
@@ -290,7 +291,7 @@ function kuudraReq(tier) {
       reqs.push({ text: tx`Пройден Kuudra ${KUUDRA_NAME[prev]}`, ok: kuudraRuns(m, prev) > 0 || kuudraRuns(m, tier) > 0, have: kuudraRuns(m, prev) > 0 ? tx`пройден ${fmtN(kuudraRuns(m, prev))} ${raz(kuudraRuns(m, prev))}` : 'ещё не пройден' });
     }
     if (tier !== 'basic' && tier !== 'hot') {
-      const want = tier === 'burning' ? ['*AURORA_CHESTPLATE', '*TERROR_CHESTPLATE', '*CRIMSON_CHESTPLATE', '*FERVOR_CHESTPLATE', '*HOLLOW_CHESTPLATE']
+      const want = tier === 'burning' ? KUUDRA_FAMILIES.map(f => `*${f.base}_CHESTPLATE`)
         : ['FIERY_TERROR_CHESTPLATE', 'INFERNAL_TERROR_CHESTPLATE', 'FIERY_AURORA_CHESTPLATE', 'INFERNAL_AURORA_CHESTPLATE', 'FIERY_CRIMSON_CHESTPLATE', 'INFERNAL_CRIMSON_CHESTPLATE'];
       reqs.push({ text: tier === 'burning' ? 'Броня Crimson Isle (Aurora/Terror/Crimson)' : 'Броня Kuudra тира Fiery/Infernal', ok: hasAny(m, want), soft: true, buy: tier === 'burning' ? ['AURORA_CHESTPLATE', 'TERROR_CHESTPLATE'] : ['FIERY_TERROR_CHESTPLATE', 'FIERY_AURORA_CHESTPLATE'] });
     }
@@ -355,7 +356,7 @@ export const COMBAT_METHODS = [
     id: 'slayer-blaze', title: 'Inferno Demonlord (Blaze Slayer)', tag: 'Slayers', mode: 'active',
     desc: 'Блейзы на Crimson Isle. Derelict Ashe и дистилляты стабильно, Archfiend Dice, книги Duplex и Fire Aspect, High Class Archfiend Dice — редкие. Нужны кинжалы Blaze Slayer и броня Crimson Isle.',
     req: m => [...slayerReq('blaze', 2)(m),
-      { text: 'Броня Crimson Isle (Crimson/Aurora/Terror/Fervor/Hollow)', ok: hasAny(m, ['*CRIMSON_CHESTPLATE', '*AURORA_CHESTPLATE', '*TERROR_CHESTPLATE', '*FERVOR_CHESTPLATE', '*HOLLOW_CHESTPLATE']), soft: true, buy: ['CRIMSON_CHESTPLATE', 'AURORA_CHESTPLATE'] }],
+      { text: 'Броня Crimson Isle (Crimson/Aurora/Terror/Fervor/Hollow)', ok: hasAny(m, KUUDRA_FAMILIES.map(f => `*${f.base}_CHESTPLATE`)), soft: true, buy: ['CRIMSON_CHESTPLATE', 'AURORA_CHESTPLATE'] }],
     compute: slayerCompute('blaze'), drops: slayerDrops('blaze'),
   },
   {
@@ -393,7 +394,7 @@ export const COMBAT_METHODS = [
     id: 'dungeon-m7', title: 'Master Mode M7', tag: 'Dungeons', mode: 'active',
     desc: 'Самый дорогой этаж: Dark Claymore, Necron\'s Handle, Fifth Master Star, свитки и Wither-броня.',
     req: m => [need('Catacombs', cata(m), 36), { text: 'Пройден M6', ok: floorRuns(m, 'M6') > 0, have: floorRuns(m, 'M6') > 0 ? 'да' : 'ещё не пройден' },
-      { text: 'Necron/Storm/Goldor/Maxor броня', ok: hasAny(m, ['POWER_WITHER_CHESTPLATE', 'WISE_WITHER_CHESTPLATE', 'TANK_WITHER_CHESTPLATE', 'SPEED_WITHER_CHESTPLATE']), soft: true, buy: ['POWER_WITHER_CHESTPLATE'] }],
+      { text: 'Necron/Storm/Goldor/Maxor броня', ok: hasAny(m, WITHER_SETS.map(s => `${s.base}_CHESTPLATE`)), soft: true, buy: ['POWER_WITHER_CHESTPLATE'] }],
     compute: dungeonCompute(['M7']), drops: ['DARK_CLAYMORE', 'NECRON_HANDLE', 'FIFTH_MASTER_STAR', 'IMPLOSION_SCROLL'],
   },
   ...['basic', 'hot', 'burning', 'fiery', 'infernal'].map(t => ({

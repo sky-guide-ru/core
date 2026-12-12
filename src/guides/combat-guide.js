@@ -8,6 +8,7 @@ import { hitGain, powerBase } from '../calc/power.js';
 import { itemStats } from '../calc/stats.js';
 import { card, STAGES, STAGE_RU, stageOf } from './catalog-kit.js';
 import { itemAccess } from '../calc/item-access.js';
+import { ROLE_ARMOR, KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
 import { equipSection } from './equipment.js';
 import { petLadder, RARITY_NAME } from './pets.js';
 
@@ -45,19 +46,17 @@ const WEAPONS = {
 };
 // Броня вне Dungeons: только общие сеты (сеты Slayers — в гайдах Slayers, броня по классам — в гайде Dungeons).
 // Третий элемент — требование на ношение. Сеты Kuudra растут тирами: показываем тир, который есть у игрока
-const ARMOR = {
-  melee: { path: [['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'Catacombs F5'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'Catacombs F7'], ['CRIMSON_CHESTPLATE', 'Crimson Armor', 'Kuudra · Combat 22']],
-    hint: 'Crimson Armor: Dominus копится от ударов мечом. Тиры и звёзды сетов Kuudra — в гайде Kuudra.' },
-  archer: { path: [['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'Catacombs F5'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'Catacombs F7'], ['TERROR_CHESTPLATE', 'Terror Armor', 'Kuudra · Combat 22']],
-    hint: 'Terror Armor: Hydra Strike копится от попаданий стрелами. Тиры и звёзды сетов Kuudra — в гайде Kuudra.' },
-  mage: { path: [['WISE_WITHER_CHESTPLATE', "Storm's Armor", 'Catacombs F7'], ['AURORA_CHESTPLATE', 'Aurora Armor', 'Kuudra · Combat 22']],
-    hint: 'Aurora Armor усиливает способности за ману. Тиры и звёзды сетов Kuudra — в гайде Kuudra.' },
-  tank: { path: [['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'Catacombs F7'], ['FERVOR_CHESTPLATE', 'Fervor Armor', 'Kuudra · Combat 22'], ['HOLLOW_CHESTPLATE', 'Hollow Armor', 'Kuudra · поддержка']],
-    hint: 'Fervor Armor — живучесть, Hollow Armor — поддержка команды. Тиры и звёзды сетов Kuudra — в гайде Kuudra.' },
+const ARMOR_HINT = {
+  melee: 'Crimson Armor: Dominus копится от ударов мечом. Тиры и звёзды сетов Kuudra — в гайде Kuudra.',
+  archer: 'Terror Armor: Hydra Strike копится от попаданий стрелами. Тиры и звёзды сетов Kuudra — в гайде Kuudra.',
+  mage: 'Aurora Armor усиливает способности за ману. Тиры и звёзды сетов Kuudra — в гайде Kuudra.',
+  tank: 'Fervor Armor — живучесть, Hollow Armor — поддержка команды. Тиры и звёзды сетов Kuudra — в гайде Kuudra.',
 };
-const KUUDRA_TIERS = [['INFERNAL', 'Infernal'], ['FIERY', 'Fiery'], ['BURNING', 'Burning'], ['HOT', 'Hot'], ['', '']];
+const ARMOR = Object.fromEntries(Object.entries(ROLE_ARMOR).map(([k, path]) => [k, { path, hint: ARMOR_HINT[k] }]));
+// Тиры Kuudra от старшего к младшему: [префикс без «_», имя]; у базового тира оба пусты (справочник, catalog/armor.js)
+const KUUDRA_TIERS = [...KUUDRA_TIER_FACTS].reverse().map(t => t.prefix ? [t.prefix.slice(0, -1), t.name] : ['', '']);
 // Пороги уровня Combat (вики Combat/Leveling Rewards): острова и ношение тиров брони Kuudra
-const GATES = [[1, "Spider's Den"], [12, 'The End'], [22, 'Crimson Isle'], [27, 'броня Kuudra: Hot'], [32, 'броня Kuudra: Burning'], [37, 'броня Kuudra: Fiery'], [42, 'броня Kuudra: Infernal']];
+const GATES = [[1, "Spider's Den"], [12, 'The End'], [22, 'Crimson Isle'], ...KUUDRA_TIER_FACTS.slice(1).map(t => [t.combat, `броня Kuudra: ${t.name}`])];
 // Где качать Combat: обычные мобы зоны (без боссов, мини-боссов и мобов событий). Опыт за убийство — из справочника
 const ZONES = [
   { key: 'hub', name: 'Hub: Graveyard и Ruins', need: 0, icon: 'ROTTEN_FLESH', mobs: ['OLD_WOLF', 'GOLDEN_GHOUL', 'CRYPT_GHOUL', 'WOLF', 'GRAVEYARD_ZOMBIE'], also: 'Revenant Horror и Sven Packmaster' },
