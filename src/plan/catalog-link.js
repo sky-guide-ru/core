@@ -150,3 +150,6 @@ export function petRecipe(type) {
   rec.name = String(CAT.items[rec.icon].name).replace(/^\[Lvl [^\]]*\]\s*/, '').replace(/§./g, '').replace(/ Pet$/, '');
   return rec;
 }
+
+/** Этап вещи по полному пути добычи (решатель этапов справочника, labels.stage.from) или null */
+export const itemStage = id => getCatalog()?.items?.[String(id).replace(/^item:/, '')]?.labels?.stage?.from || null;

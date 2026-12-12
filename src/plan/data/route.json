@@ -5,7 +5,6 @@
    "title": "Sorrow Armor",
    "titleEn": "Sorrow Armor",
    "branch": "mining",
-   "stage": "mid",
    "check": {
     "owned": [
      "SORROW_HELMET",
@@ -20,7 +19,6 @@
    "title": "Divan's Drill",
    "titleEn": "Divan's Drill",
    "branch": "mining",
-   "stage": "late",
    "check": {
     "owned": [
      "DIVAN_DRILL"
@@ -32,7 +30,6 @@
    "title": "Starter Lava Rod (Vanille)",
    "titleEn": "Starter Lava Rod (Vanille)",
    "branch": "fishing",
-   "stage": "early",
    "check": {
     "owned": [
      "STARTER_LAVA_ROD"
@@ -44,7 +41,6 @@
    "title": "Trophy Line",
    "titleEn": "Trophy Line",
    "branch": "fishing",
-   "stage": "mid",
    "check": {
     "owned": [
      "TROPHY_LINE"
@@ -79,7 +75,6 @@
    "title": "Fig Hew и Canopy",
    "titleEn": "Fig Hew and Canopy",
    "branch": "foraging",
-   "stage": "early",
    "check": {
     "owned": [
      "FIG_AXE"
@@ -91,7 +86,6 @@
    "title": "Figstone Splitter и броня Fig",
    "titleEn": "Figstone Splitter and Fig armor",
    "branch": "foraging",
-   "stage": "mid",
    "check": {
     "owned": [
      "FIGSTONE_AXE"
@@ -103,7 +97,6 @@
    "title": "Helix Chopper и броня Helix",
    "titleEn": "Helix Chopper and Helix armor",
    "branch": "foraging",
-   "stage": "mid",
    "check": {
     "owned": [
      "HELIX_CHOPPER"
@@ -115,7 +108,6 @@
    "title": "Honeycomb Necklace и Veilshroom Bracelet",
    "titleEn": "Honeycomb Necklace and Veilshroom Bracelet",
    "branch": "foraging",
-   "stage": "endgame",
    "check": {
     "owned": [
      "HONEYCOMB_NECKLACE",
@@ -128,7 +120,6 @@
    "title": "Bloodbadge и Vampiric Timecharm",
    "titleEn": "Bloodbadge and Vampiric Timecharm",
    "branch": "rift",
-   "stage": "mid",
    "check": {
     "owned": [
      "BLOODBADGE"
@@ -140,7 +131,6 @@
    "title": "Vampire Dentist Relic",
    "titleEn": "Vampire Dentist Relic",
    "branch": "rift",
-   "stage": "late",
    "check": {
     "owned": [
      "VAMPIRE_DENTIST_RELIC"
@@ -177,7 +167,6 @@
    "title": "Matriarch: Heavy Pearl",
    "titleEn": "Matriarch: Heavy Pearl",
    "branch": "kuudra",
-   "stage": "mid",
    "event": true,
    "verified": false,
    "check": {
@@ -189,7 +178,6 @@
    "title": "Ключи Kuudra для платного сундука",
    "titleEn": "Kuudra keys for the paid chest",
    "branch": "kuudra",
-   "stage": "mid",
    "event": true,
    "check": {
     "event": true

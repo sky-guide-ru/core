@@ -25,7 +25,7 @@ const accEdges = cat.edges.filter(e => e.type === 'upgrades_to' && cat.items[e.f
 for (const e of accEdges) for (const x of [e.from, e.to]) want.add(x.slice(5)); // линии аксессуаров: сами вещи и их цепочки крафта
 for (const t of Object.values(PET_LADDERS).flat().map(p => p.type)) for (let r = 0; r <= 4; r++) walk(`${t};${r}`, 0);
 for (const id of want) {
-  items[id] = { id, name: cat.items[id].name, category: cat.items[id].category, sources: cat.items[id].sources || [] };
+  items[id] = { id, name: cat.items[id].name, category: cat.items[id].category, labels: { stage: cat.items[id].labels?.stage }, sources: cat.items[id].sources || [] };
   for (const sid of items[id].sources) sources[sid] = cat.sources[sid];
 }
 const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → моб: откуда падают дропы мобов

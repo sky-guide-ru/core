@@ -21,7 +21,7 @@ import { accessoryGoals } from './accessories.js';
 import { essenceGoals } from './essence.js';
 import { featureGoals } from './features.js';
 import { expandGraph } from './expand.js';
-import { setCatalog as linkCatalog, catalogRequires } from './catalog-link.js';
+import { setCatalog as linkCatalog, catalogRequires, itemStage } from './catalog-link.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
 export const BASE = load('route.json');
@@ -46,6 +46,8 @@ export function mergeGraph(base, overlay = []) {
     const cur = g.requires.get(to);
     g.requires.set(to, { ...cur, to, needs: [...new Set([...(cur?.needs || []), ...r.needs])], src: cur?.src || r.src || 'справочник (рёбра requires/next)', checked: cur ? cur.checked ?? r.checked ?? '2026-12-12' : (r.checked === undefined ? '2026-12-12' : r.checked), ...(r.note ? { note: r.note } : {}) });
   }
+  // этап цели-вещи без своего этапа — из справочника (по полному пути добычи, не по редкости)
+  for (const [id, m] of Object.entries(g.milestones)) if (!m.stage && id.startsWith('item:')) m.stage = itemStage(id) || 'mid';
   // цели «получить предмет»: условия берутся из данных Hypixel, если для цели нет явного факта
   for (const [id, m] of Object.entries(g.milestones)) {
     if (!m.item || g.requires.has(id)) continue;
