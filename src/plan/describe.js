@@ -19,8 +19,8 @@ const stageOfLevel = (lvl, cuts) => STAGES[cuts.filter(c => lvl >= c).length];
 function parse(id) {
   let m;
   if ((m = id.match(/^skill:(\w+):(\d+)$/))) { const s = SKILL[m[1]] || m[1]; return { kind: 'state', title: { ru: `${s} ${m[2]}`, en: `${s} ${m[2]}` }, icon: SKILL_ICON[m[1]] || null, wiki: WIKI + s, stage: stageOfLevel(+m[2], [15, 25, 40, 50]) }; }
-  if ((m = id.match(/^catacombs:(\d+)$/))) return { kind: 'state', title: { ru: `Catacombs ${m[1]}`, en: `Catacombs ${m[1]}` }, icon: 'WITHER_SKULL', wiki: WIKI + 'The_Catacombs', stage: stageOfLevel(+m[1], [5, 14, 24, 36]) };
-  if ((m = id.match(/^floor:(F\d|M\d)$/))) { const w = FLOOR_WORD[m[1]] || `Master Mode ${m[1]}`; return { kind: 'state', title: { ru: `${w}: победа`, en: `${w}: cleared` }, icon: 'WITHER_SKULL', wiki: WIKI + 'The_Catacombs', stage: m[1][0] === 'M' ? (+m[1][1] >= 5 ? 'endgame' : 'late') : (+m[1][1] >= 6 ? 'mid' : 'early') }; }
+  if ((m = id.match(/^catacombs:(\d+)$/))) return { kind: 'state', title: { ru: `Catacombs ${m[1]}`, en: `Catacombs ${m[1]}` }, icon: 'DUNGEON_STONE', wiki: WIKI + 'The_Catacombs', stage: stageOfLevel(+m[1], [5, 14, 24, 36]) };
+  if ((m = id.match(/^floor:(F\d|M\d)$/))) { const w = FLOOR_WORD[m[1]] || `Master Mode ${m[1]}`; return { kind: 'state', title: { ru: `${w}: победа`, en: `${w}: cleared` }, icon: 'DUNGEON_STONE', wiki: WIKI + 'The_Catacombs', stage: m[1][0] === 'M' ? (+m[1][1] >= 5 ? 'endgame' : 'late') : (+m[1][1] >= 6 ? 'mid' : 'early') }; }
   if ((m = id.match(/^slayer_boss:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0]} T${m[2]}: победа`, en: `${SLAYER[m[1]][0]} T${m[2]} defeated` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 4, 5]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^slayer:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0].split(' ')[0]} Slayer ${m[2]}`, en: `${SLAYER[m[1]][0].split(' ')[0]} Slayer level ${m[2]}` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 5, 7]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^sb:(\d+)$/))) return { kind: 'state', title: { ru: `SkyBlock Level ${m[1]}`, en: `SkyBlock Level ${m[1]}` }, icon: 'NETHER_STAR', wiki: WIKI + 'SkyBlock_Levels', stage: 'novice' };
@@ -53,6 +53,7 @@ export function nodeInfo(id, opts = {}) {
     icon: o.icon || opts.card?.id || ms?.icon || p.icon || null,
     itemId: o.itemId || opts.card?.id || null,
     action: o.action || null,
+    iconWiki: o.iconWiki || null, // файл значка на вики, если предмета в справочнике нет (меню HotM, HotF, Garden)
     wiki: o.wiki || ms?.wiki || p.wiki || null,
     howto: howto && HOWTO[howto] ? howto : null,
     // статус сверки: факта-требования нет (лист) → не требует; есть, но без даты → не сверено

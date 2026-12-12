@@ -1650,5 +1650,378 @@
    "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
   }
  ],
- "nodes": {}
+ "nodes": {
+  "ld:blaze-slayer-weapon:0": {
+   "icon": "FIREDUST_DAGGER"
+  },
+  "ld:blaze-slayer-weapon:1": {
+   "icon": "BURSTFIRE_DAGGER"
+  },
+  "ld:blaze-slayer-weapon:2": {
+   "icon": "HEARTFIRE_DAGGER"
+  },
+  "ld:dungeon-archer-weapon:0": {
+   "icon": "MACHINE_GUN_BOW"
+  },
+  "ld:dungeon-archer-weapon:1": {
+   "icon": "JUJU_SHORTBOW"
+  },
+  "ld:dungeon-archer-weapon:2": {
+   "icon": "TERMINATOR"
+  },
+  "ld:dungeon-armor:0": {
+   "icon": "SUPERIOR_DRAGON_CHESTPLATE"
+  },
+  "ld:dungeon-armor:1": {
+   "icon": "SHADOW_ASSASSIN_CHESTPLATE"
+  },
+  "ld:dungeon-armor:2": {
+   "icon": "POWER_WITHER_CHESTPLATE"
+  },
+  "ld:dungeon-mage-weapon:0": {
+   "icon": "BONZO_STAFF"
+  },
+  "ld:dungeon-mage-weapon:1": {
+   "icon": "MIDAS_STAFF"
+  },
+  "ld:dungeon-mage-weapon:2": {
+   "icon": "HYPERION"
+  },
+  "ld:dungeon-melee-weapon:0": {
+   "icon": "LIVID_DAGGER"
+  },
+  "ld:dungeon-melee-weapon:1": {
+   "icon": "GIANTS_SWORD"
+  },
+  "ld:dungeon-melee-weapon:2": {
+   "icon": "DARK_CLAYMORE"
+  },
+  "ld:ender-slayer-armor:0": {
+   "icon": "FINAL_DESTINATION_CHESTPLATE"
+  },
+  "ld:ender-slayer-weapon:0": {
+   "icon": "VOIDWALKER_KATANA"
+  },
+  "ld:ender-slayer-weapon:1": {
+   "icon": "VOIDEDGE_KATANA"
+  },
+  "ld:ender-slayer-weapon:2": {
+   "icon": "VORPAL_KATANA"
+  },
+  "ld:ender-slayer-weapon:3": {
+   "icon": "ATOMSPLIT_KATANA"
+  },
+  "ld:farming-armor:0": {
+   "icon": "MELON_CHESTPLATE"
+  },
+  "ld:farming-armor:1": {
+   "icon": "CROPIE_CHESTPLATE"
+  },
+  "ld:farming-armor:2": {
+   "icon": "SQUASH_CHESTPLATE"
+  },
+  "ld:farming-armor:3": {
+   "icon": "FERMENTO_CHESTPLATE"
+  },
+  "ld:farming-armor:4": {
+   "icon": "HELIANTHUS_CHESTPLATE"
+  },
+  "ld:fishing-armor:0": {
+   "icon": "ANGLER_CHESTPLATE"
+  },
+  "ld:fishing-armor:1": {
+   "icon": "SALMON_CHESTPLATE"
+  },
+  "ld:fishing-armor:2": {
+   "icon": "SPONGE_CHESTPLATE"
+  },
+  "ld:fishing-armor:3": {
+   "icon": "DIVER_CHESTPLATE"
+  },
+  "ld:fishing-armor:4": {
+   "icon": "ABYSSAL_CHESTPLATE"
+  },
+  "ld:fishing-armor:5": {
+   "icon": "MOOGMA_LEGGINGS"
+  },
+  "ld:fishing-armor:6": {
+   "icon": "THUNDER_CHESTPLATE"
+  },
+  "ld:fishing-rod:0": {
+   "icon": "AUGER_ROD"
+  },
+  "ld:fishing-rod:1": {
+   "icon": "INFERNO_ROD"
+  },
+  "ld:fishing-rod:2": {
+   "icon": "HELLFIRE_ROD"
+  },
+  "ld:kuudra-armor:0": {
+   "icon": "CRIMSON_CHESTPLATE"
+  },
+  "ld:kuudra-armor:1": {
+   "icon": "HOT_CRIMSON_CHESTPLATE"
+  },
+  "ld:kuudra-armor:2": {
+   "icon": "BURNING_CRIMSON_CHESTPLATE"
+  },
+  "ld:kuudra-armor:3": {
+   "icon": "FIERY_CRIMSON_CHESTPLATE"
+  },
+  "ld:kuudra-armor:4": {
+   "icon": "INFERNAL_CRIMSON_CHESTPLATE"
+  },
+  "ld:mining-armor:0": {
+   "icon": "MINERAL_CHESTPLATE"
+  },
+  "ld:mining-armor:1": {
+   "icon": "SORROW_CHESTPLATE"
+  },
+  "ld:mining-armor:2": {
+   "icon": "DIVAN_CHESTPLATE"
+  },
+  "ld:mining-drill:0": {
+   "icon": "MITHRIL_DRILL_1"
+  },
+  "ld:mining-drill:1": {
+   "icon": "MITHRIL_DRILL_2"
+  },
+  "ld:mining-drill:2": {
+   "icon": "GEMSTONE_DRILL_1"
+  },
+  "ld:mining-drill:3": {
+   "icon": "TITANIUM_DRILL_1"
+  },
+  "ld:mining-drill:4": {
+   "icon": "TITANIUM_DRILL_4"
+  },
+  "ld:mining-drill:5": {
+   "icon": "DIVAN_DRILL"
+  },
+  "ld:zombie-slayer-weapon:0": {
+   "icon": "REVENANT_SWORD"
+  },
+  "ld:zombie-slayer-weapon:1": {
+   "icon": "REAPER_SWORD"
+  },
+  "ld:zombie-slayer-weapon:2": {
+   "icon": "AXE_OF_THE_SHREDDED"
+  },
+  "ms:start": {
+   "icon": "SKYBLOCK_MENU"
+  },
+  "ms:bestiary": {
+   "icon": "BONE"
+  },
+  "ms:crimson-isle": {
+   "icon": "BLAZE_ROD"
+  },
+  "ms:museum": {
+   "icon": "MUSEUM_PORTAL"
+  },
+  "ms:hunting-galatea": {
+   "icon": "ENCHANTED_JUNGLE_LOG"
+  },
+  "ms:fishing-thunder": {
+   "icon": "LAVA_BUCKET"
+  },
+  "ms:fishing-jawbus": {
+   "icon": "LORD_JAWBUS_SC"
+  },
+  "ms:fishing-lava-rod": {
+   "icon": "STARTER_LAVA_ROD"
+  },
+  "ms:trophy-line": {
+   "icon": "BRONZE_TROPHY_FISHING_SACK"
+  },
+  "ms:trophy-charm": {
+   "icon": "CHARM;5"
+  },
+  "ms:rift-bloodbadge": {
+   "icon": "BLOODBADGE"
+  },
+  "ms:rift-dentist": {
+   "icon": "VAMPIRE_DENTIST_RELIC"
+  },
+  "ms:taming-rare": {
+   "icon": "KAT_FLOWER"
+  },
+  "ms:taming-epic": {
+   "icon": "PET_ITEM_TIER_BOOST"
+  },
+  "ms:mining-dwarven": {
+   "icon": "MITHRIL_PICKAXE"
+  },
+  "ms:mining-forge": {
+   "icon": "ANVIL"
+  },
+  "ms:mining-hollows": {
+   "icon": "CRYSTAL_HOLLOWS_PORTAL"
+  },
+  "ms:mining-sorrow": {
+   "icon": "SORROW_CHESTPLATE"
+  },
+  "ms:mining-divan": {
+   "icon": "DIVAN_DRILL"
+  },
+  "ms:foraging-fig": {
+   "icon": "FIG_AXE"
+  },
+  "ms:foraging-figstone": {
+   "icon": "FIGSTONE_AXE"
+  },
+  "ms:foraging-helix": {
+   "icon": "HELIX_CHOPPER"
+  },
+  "ms:foraging-endgame": {
+   "icon": "HONEYCOMB_NECKLACE"
+  },
+  "ms:farming-garden": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-plots": {
+   "icon": "GARDEN_SACK"
+  },
+  "ms:enchanting-table": {
+   "icon": "EXPERIMENTATION_TABLE"
+  },
+  "ms:alchemy-god-potion": {
+   "icon": "GOD_POTION"
+  },
+  "ms:first-armor": {
+   "icon": "DIAMOND_CHESTPLATE"
+  },
+  "ms:first-weapon": {
+   "icon": "DIAMOND_SWORD"
+  },
+  "ms:garden-lvl-10": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-11": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-12": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-13": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-14": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-15": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-2": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-3": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-4": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-5": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-6": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-7": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-8": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:garden-lvl-9": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "ms:hotf-1": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotf-2": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotf-3": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotf-4": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotf-5": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotf-6": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotf-7": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotf-8": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "ms:hotm-1": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-10": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-2": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-3": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-4": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-5": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-6": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-7": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-8": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "ms:hotm-9": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  }
+ }
 }

@@ -4,6 +4,8 @@
 
 ## 0.5.36
 
+- Ноды плана получили иконки (маппинг из редактора, id предметов NEU) и поле `iconWiki` для меню HotM, HotF и Garden, которых нет в справочнике. Сверка с вики: Master Mode M1–M3 (Catacombs 24, 26, 28), Charm (Enchanting 25), HotF до 8 уровня, 24 участка Garden; тиры лестниц сверены с данными игры. Без сверки остались M4–M7.
+
 - Дерево целей углублено: тиры лестниц снаряжения (оружие и броня Dungeons, Slayers, Kuudra, Mining, Farming, Fishing) выведены из данных старого движка, рубежи Heart of the Mountain 1–10, Heart of the Forest 1–8 и Garden 1–15. Условия тиров из лестниц без сверки с вики (`verified: false`).
 
 - Все цели плана отслеживаются по профилю: Crystal Hollows (кристаллы Nucleus), Museum (пожертвования), Bestiary (веха), Garden (опыт, участки), Thunder и Lord Jawbus (убийства), Galatea (Hunting); «открыто»-цели (Forge, Dwarven Mines, Kat, God Potion) считаются выполненными, когда выполнены условия.

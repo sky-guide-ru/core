@@ -317,3 +317,12 @@ test('дерево углублено: тиры лестниц, рубежи Hot
   assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
   assert.equal(ctxOf(ownercatMember()) && goalTree({ ctx: ctxOf(ownercatMember()) }).nodes['ms:hotm-10'].state.done, true);
 });
+
+test('у каждой ноды дерева есть иконка; у этажей DUNGEON_STONE; меню HotM, HotF и Garden — с файлом значка на вики', () => {
+  const t = goalTree();
+  assert.deepEqual(Object.values(t.nodes).filter(n => !n.icon).map(n => n.id), []);
+  assert.equal(nodeInfo('floor:F7').icon, 'DUNGEON_STONE');
+  assert.equal(nodeInfo('ms:hotm-5').iconWiki, 'Heart of the Mountain.png');
+  assert.equal(nodeInfo('ms:hotf-3').iconWiki, 'Heart of the Forest.png');
+  assert.equal(nodeInfo('ms:garden-lvl-4').iconWiki, 'The Garden.png');
+});
