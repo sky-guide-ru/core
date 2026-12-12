@@ -513,7 +513,7 @@ test('Схема острова и маршрут: тропы SkyHanni по зо
   assert.equal(islandRoute('crimson_isle', cat, { to: [NaN, 0] }), null);
 });
 
-test('дыры из ревью «Что делать»: дроп Stranded, Kat Common → Epic и Taming, Oringo в Traveling Zoo, Fairy Souls у Tia, призыв драконов', () => {
+test('дыры из ревью «Что делать»: дроп Stranded, Kat Common → Epic и Taming, Oringo в Traveling Zoo', () => {
   const n = { items: new Map([
     neuItem('GHOUL;0', 'Ghoul', { rarity: 'COMMON' }), neuItem('GHOUL;3', 'Ghoul', { rarity: 'EPIC' }), neuItem('GOLDEN_POWDER', 'Golden Powder'),
     neuItem('GHOUL;4', 'Ghoul', { rarity: 'LEGENDARY', recipes: [{ type: 'katgrade', input: 'GHOUL;3', output: 'GHOUL;4', items: ['GOLDEN_POWDER:8'], coins: 500000, time: 604800 }] }),
@@ -545,14 +545,9 @@ test('дыры из ревью «Что делать»: дроп Stranded, Kat C
   const zoo = Object.values(c.sources).find(s => s.kind === 'npc_shop' && s.output === 'TIGER;3');
   assert.equal(zoo.where, 'event:traveling_zoo');
   assert.match(zoo.condition, /Traveling Zoo/);
-  // Fairy Souls: всего 295, обмен 5 душ у Tia → 10 SkyBlock XP, слоты Backpack
-  const fs = c.nodes['fairy_souls:all'];
-  assert.equal(fs.count, 295); assert.equal(fs.exchanges, 59);
-  assert.equal(fs.exchange.skyblockXp, 10); assert.equal(fs.exchange.backpackAt.length, 17);
-  assert.ok(c.edges.some(e => e.from === 'fairy_souls:all' && e.to === 'npc:TIA_THE_FAIRY_NPC' && e.type === 'exchanged_at'));
-  assert.ok(c.edges.some(e => e.from === 'fairy_souls:hub' && e.to === 'fairy_souls:all' && e.type === 'part_of'));
-  // призыв драконов: 8 Summoning Eye на Ender Altar, Superior в 4% призывов
-  assert.equal(c.nodes['summon:ender_dragon'].eyes, 8);
-  assert.ok(c.edges.some(e => e.from === 'item:SUMMONING_EYE' && e.to === 'summon:ender_dragon' && e.type === 'requires' && e.count === 8));
-  assert.equal(c.edges.find(e => e.from === 'summon:ender_dragon' && e.to === 'mob:SUPERIOR_ENDER_DRAGON_BOSS').chance, 0.04);
+  // Tia и призыв драконов — из data/npc-facts.json и data/mob-facts.json (одни факты на справочник и гайды)
+  assert.equal(c.nodes['npc:TIA_THE_FAIRY_NPC'].fairySoulsTotal, 295);
+  assert.equal(c.nodes['npc:ORINGO_NPC'].event, 'traveling_zoo');
+  const sup = c.edges.find(e => e.from === 'item:SUMMONING_EYE' && e.to === 'mob:SUPERIOR_ENDER_DRAGON_BOSS' && e.type === 'summons');
+  assert.equal(sup.count, 8); assert.equal(sup.chance, 0.04);
 });

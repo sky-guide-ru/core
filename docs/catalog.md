@@ -18,7 +18,9 @@
 - `nodes[id]` — `item:` не хранится (это карточки), остальное: `mob:, npc:, island:, warp:, poi:, skill:<скилл>:<ур>, collection:<ID>:<тир>, slayer:, slayer_boss:,
   catacombs:, floor:, hotm:, hotf:, garden:, kuudra:, enchant:, reforge:, essence:, pet:, minion:, set:, fishing:, mayor:, bingo:, event:, fairy_souls:`.
   Узел, на который есть ссылка, но нет данных, — `stub: true` (видно в отчёте).
-- `edges[]` — `{from, to, type}`: `ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns`.
+- `edges[]` — `{from, to, type}`: `ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns, summons`.
+  `summons` — вещь призывает босса (`count`, `chance` — шанс варианта): 8 Summoning Eye → Ender Dragon (`data/mob-facts.json`: `summonItem`, `summonCount`, `summonWhere`, `spawnChance`, `spawnNote`). Это не замок пути в `stage.js`.
+  Факты NPC — `data/npc-facts.json` (простые поля узла `npc:<id>`): обмен Fairy Souls у Tia; у узлов `fairy_souls:*` поле `exchange` → этот NPC.
 - `items[id].labels` — ярлыки (`labels.js`): `branch[]`, `stage{from,to}` (novice|early|mid|late|endgame), `role[]`, `unlocks[]`, `crafts`, `upgradesTo[]`,
   `keep` (soulbound|museum), `prov{branch,stage,role}`, `conf` 0..1, `why[]`.
 - `report` — отчёт о покрытии (`coverage.js`), показывается на странице «Владельцу»; `report.labels` — сколько вещей получили каждый ярлык и что разметить вручную.
@@ -54,10 +56,9 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 способы получения без рынка игроков (крафт, кузница, NPC, дроп, Kat, рыбалка); в обычном профиле вещь ещё и можно купить, если она не soulbound.
 `priceCard(..., { gameMode })` в таком режиме не берёт цены Bazaar и аукциона.
 
-## Факты NPC, питомцев и драконов (с 0.5.50)
-- `data/pet-facts.json`: `katTaming` — уровень Taming для подъёма у Kat до редкости (номер в id: 1 Uncommon … 5 Mythic), идёт в `reqNode`/`req` каждого способа `kat`; `katChains` — подъём Common → Epic, которого нет в NEU (Ghoul, Tarantula после 0.28).
-- `data/npc-facts.json`: NPC только на время события (`event` → у его `npc_shop` `where: event:…` и `condition`; Oringo — Traveling Zoo); обмен Fairy Souls у Tia (`fairyExchange`) → узел `fairy_souls:all` (`count`, `exchanges`, `exchange`) и ребро `exchanged_at`.
-- `data/dragon-facts.json`: узел `summon:ender_dragon` (8 Summoning Eye на Ender Altar), ребро `requires` от `item:SUMMONING_EYE` (`count`), рёбра `summons` к вариантам дракона с `chance`. Гайд «Драконы» читает шансы отсюда.
+## Kat, Oringo и режимы (с 0.5.51)
+- `data/pet-facts.json`: `katTaming` — уровень Taming для подъёма у Kat до редкости (номер в id: 1 Uncommon … 5 Mythic), идёт в `reqNode`/`req` каждого способа `kat` (замок в `stage.js`); `katChains` — подъём Common → Epic, которого нет в NEU (Ghoul, Tarantula после 0.28).
+- `data/npc-facts.json`: `event` у NPC (Oringo — Traveling Zoo) → у его `npc_shop` `where: event:…` и `condition`.
 - Способ с `modes` (дроп мобов Stranded: `['island']`) доступен только этим режимам: его отдаёт `sourcesFor` только им, в путь добычи и этап он не идёт.
 
 ## Живые цены

@@ -20,11 +20,10 @@ import { essenceSources } from './sources/essence.js';
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
+const NPC_FACTS = JSON.parse(fs.readFileSync(new URL('./data/npc-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 const PET_FACTS = JSON.parse(fs.readFileSync(new URL('./data/pet-facts.json', import.meta.url), 'utf8'));
-const NPC_FACTS = JSON.parse(fs.readFileSync(new URL('./data/npc-facts.json', import.meta.url), 'utf8'));
-const DRAGON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/dragon-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
 
@@ -296,23 +295,16 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     nodes.set(`fairy_souls:${island}`, { id: `fairy_souls:${island}`, kind: 'fairy_souls', island, count: list.length, title: `Fairy Souls: ${island}` });
     E(`fairy_souls:${island}`, `island:${island}`, 'located_in');
   }
-  // Fairy Souls всего и обмен у Tia (data/npc-facts.json): 5 душ → 10 SkyBlock XP, на некоторых обменах — слот Backpack
-  const tia = NPC_FACTS.TIA_THE_FAIRY_NPC;
-  if (tia?.fairyExchange) {
-    const x = tia.fairyExchange;
-    nodes.set('fairy_souls:all', { id: 'fairy_souls:all', kind: 'fairy_souls', count: x.totalSouls, exchanges: Math.floor(x.totalSouls / x.souls), exchange: x, title: 'Fairy Souls', src: tia.src });
-    if (nodes.has('npc:TIA_THE_FAIRY_NPC')) { Object.assign(nodes.get('npc:TIA_THE_FAIRY_NPC'), { fairyExchange: x }); E('fairy_souls:all', 'npc:TIA_THE_FAIRY_NPC', 'exchanged_at', { souls: x.souls, skyblockXp: x.skyblockXp }); }
-    for (const id of nodes.keys()) if (id.startsWith('fairy_souls:') && id !== 'fairy_souls:all') E(id, 'fairy_souls:all', 'part_of');
-  }
-  for (const [npc, f] of Object.entries(NPC_FACTS)) if (f.event && nodes.has(`npc:${npc}`)) Object.assign(nodes.get(`npc:${npc}`), { event: f.event, condition: f.condition });
-  // Призыв Ender Dragon (data/dragon-facts.json): 8 Summoning Eye на Ender Altar, вариант дракона — случайный
-  const sm = DRAGON_FACTS.summon;
-  nodes.set(sm.id, { id: sm.id, kind: 'summon', title: sm.title, island: sm.island, zone: sm.zone, altar: sm.altar, eyes: sm.eyes, superiorByRecombEyes: DRAGON_FACTS.superiorByRecombEyes, src: sm.src });
-  E(sm.id, `island:${sm.island}`, 'located_in', { zone: sm.zone });
-  if (cards.has(sm.item)) E(`item:${sm.item}`, sm.id, 'requires', { count: sm.eyes });
-  if (cards.has(sm.remnant)) E(sm.id, `item:${sm.remnant}`, 'rewards', { count: sm.eyes, text: 'глаза после призыва' });
-  for (const [k, chance] of Object.entries(DRAGON_FACTS.spawn)) if (nodes.has(`mob:${k}_ENDER_DRAGON_BOSS`)) E(sm.id, `mob:${k}_ENDER_DRAGON_BOSS`, 'summons', { chance });
   for (const g of groups) edges.push(...g.edges);
+  // факты NPC (data/npc-facts.json, вики): обмен Fairy Souls у Tia и т. п.; душам острова — ссылка на NPC обмена
+  for (const [id, f] of Object.entries(NPC_FACTS)) {
+    const n = nodes.get(`npc:${id}`);
+    if (!n || id.startsWith('$')) continue;
+    Object.assign(n, f);
+    if (id === 'TIA_THE_FAIRY_NPC') for (const x of nodes.values()) if (x.kind === 'fairy_souls') x.exchange = n.id;
+  }
+  // призыв боссов (data/mob-facts.json, вики): 8 Summoning Eye → Ender Dragon. Ребро summons не замок пути: шанс варианта — в узле моба
+  for (const m of mobNodes) if (m.summonItem && cards.has(m.summonItem)) E(`item:${m.summonItem}`, m.id, 'summons', { count: m.summonCount || 1, chance: m.spawnChance ?? null });
   // зоны Rift: какие таймчармы нужны для входа (data/rift-facts.json, вики)
   for (const [zone, f] of Object.entries(RIFT_FACTS.zones)) {
     nodes.set(`rift_zone:${zone}`, { id: `rift_zone:${zone}`, kind: 'rift_zone', title: zone, minRiftMinutes: f.minRiftMinutes || 0 });

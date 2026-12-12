@@ -4,17 +4,18 @@
 // «Dragon's Nest», «Remnant of the Eye», «Dragon Armor», «Draconic Altar», «Tutorial:Dragon Fights Guide», «Ender Dragon Pet».
 // Названия и id предметов — NEU-REPO. Ключи боёв в API — как у SkyCrypt (player_stats.end_island.dragon_fight, kills.<тип>_dragon).
 
-import DRAGON_FACTS from '../catalog/data/dragon-facts.json' with { type: 'json' };
+import MOB_FACTS from '../catalog/data/mob-facts.json' with { type: 'json' };
+const spawn = key => MOB_FACTS[`${key}_ENDER_DRAGON_BOSS`].spawnChance;
 
-// Варианты дракона: HP, особенность, предмет только с этого дракона; шанс появления — из справочника (catalog/data/dragon-facts.json)
+// Варианты дракона: HP, особенность, предмет только с этого дракона; шанс появления — из справочника (catalog/data/mob-facts.json, spawnChance)
 export const DRAGONS = [
-  { key: 'protector', name: 'Protector', hp: 9_000_000, note: 'получает меньше урона', chance: DRAGON_FACTS.spawn.PROTECTOR, set: 'PROTECTOR_DRAGON', bonus: 'Defense растёт, когда мало HP' },
-  { key: 'old', name: 'Old', hp: 15_000_000, note: 'больше всех HP, самый медленный', chance: DRAGON_FACTS.spawn.OLD, set: 'OLD_DRAGON', bonus: 'усиливает Growth, Protection и др. чары брони' },
-  { key: 'wise', name: 'Wise', hp: 9_000_000, note: 'чаще Fireball и Lightning (+20% урона)', chance: DRAGON_FACTS.spawn.WISE, set: 'WISE_DRAGON', bonus: 'способности на 1/3 дешевле по мане' },
-  { key: 'unstable', name: 'Unstable', hp: 9_000_000, note: 'бьёт молнией рядом, может взорваться при смерти', chance: DRAGON_FACTS.spawn.UNSTABLE, set: 'UNSTABLE_DRAGON', bonus: 'иногда бьёт мобов молнией', only: 'DRAGON_NEST_TRAVEL_SCROLL' },
-  { key: 'young', name: 'Young', hp: 7_500_000, note: 'меньше всех HP, самый быстрый', chance: DRAGON_FACTS.spawn.YOUNG, set: 'YOUNG_DRAGON', bonus: '+70% Speed выше половины HP', only: 'DRAGON_SCALE' },
-  { key: 'strong', name: 'Strong', hp: 9_000_000, note: 'Rush и касание +20% урона', chance: DRAGON_FACTS.spawn.STRONG, set: 'STRONG_DRAGON', bonus: 'усиливает Aspect of the End' },
-  { key: 'superior', name: 'Superior', hp: 12_000_000, note: 'все умения сразу, самый редкий', chance: DRAGON_FACTS.spawn.SUPERIOR, set: 'SUPERIOR_DRAGON', bonus: '+5% к статам и +50% урона Aspect of the Dragons', only: 'DRAGON_HORN' },
+  { key: 'protector', name: 'Protector', hp: 9_000_000, note: 'получает меньше урона', chance: spawn('PROTECTOR'), set: 'PROTECTOR_DRAGON', bonus: 'Defense растёт, когда мало HP' },
+  { key: 'old', name: 'Old', hp: 15_000_000, note: 'больше всех HP, самый медленный', chance: spawn('OLD'), set: 'OLD_DRAGON', bonus: 'усиливает Growth, Protection и др. чары брони' },
+  { key: 'wise', name: 'Wise', hp: 9_000_000, note: 'чаще Fireball и Lightning (+20% урона)', chance: spawn('WISE'), set: 'WISE_DRAGON', bonus: 'способности на 1/3 дешевле по мане' },
+  { key: 'unstable', name: 'Unstable', hp: 9_000_000, note: 'бьёт молнией рядом, может взорваться при смерти', chance: spawn('UNSTABLE'), set: 'UNSTABLE_DRAGON', bonus: 'иногда бьёт мобов молнией', only: 'DRAGON_NEST_TRAVEL_SCROLL' },
+  { key: 'young', name: 'Young', hp: 7_500_000, note: 'меньше всех HP, самый быстрый', chance: spawn('YOUNG'), set: 'YOUNG_DRAGON', bonus: '+70% Speed выше половины HP', only: 'DRAGON_SCALE' },
+  { key: 'strong', name: 'Strong', hp: 9_000_000, note: 'Rush и касание +20% урона', chance: spawn('STRONG'), set: 'STRONG_DRAGON', bonus: 'усиливает Aspect of the End' },
+  { key: 'superior', name: 'Superior', hp: 12_000_000, note: 'все умения сразу, самый редкий', chance: spawn('SUPERIOR'), set: 'SUPERIOR_DRAGON', bonus: '+5% к статам и +50% урона Aspect of the Dragons', only: 'DRAGON_HORN' },
 ];
 
 export const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];

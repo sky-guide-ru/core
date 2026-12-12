@@ -9,9 +9,9 @@ import { fmt, short, hasItem } from './gathering-util.js';
 import NPC_FACTS from '../catalog/data/npc-facts.json' with { type: 'json' };
 
 /** Обмены у Tia the Fairy, после которых открывается слот Backpack, и SkyBlock XP за обмен — из справочника (catalog/data/npc-facts.json) */
-const TIA = NPC_FACTS.TIA_THE_FAIRY_NPC.fairyExchange;
-export const TIA_BACKPACK = TIA.backpackAt;
-export const TIA_XP = TIA.skyblockXp;
+const TIA = NPC_FACTS.TIA_THE_FAIRY_NPC;
+export const TIA_BACKPACK = String(TIA.backpackSlotsAtExchange).split('(')[0].split(',').map(Number).filter(Boolean);
+export const TIA_XP = TIA.skyblockXpPerExchange;
 
 const npcName = (cat, id) => String(cat?.nodes?.[`npc:${id}`]?.title || '').replace(/\s*\(NPC\)$/, '');
 
