@@ -24,6 +24,198 @@
    "check": {
     "always": true
    }
+  },
+  "ms:mining-dwarven": {
+   "title": "Dwarven Mines",
+   "titleEn": "Dwarven Mines",
+   "branch": "mining",
+   "stage": "early",
+   "check": null
+  },
+  "ms:mining-forge": {
+   "title": "The Forge",
+   "titleEn": "The Forge",
+   "branch": "mining",
+   "stage": "early",
+   "check": null
+  },
+  "ms:mining-hollows": {
+   "title": "Crystal Hollows",
+   "titleEn": "Crystal Hollows",
+   "branch": "mining",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:mining-sorrow": {
+   "title": "Sorrow Armor",
+   "titleEn": "Sorrow Armor",
+   "branch": "mining",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:mining-divan": {
+   "title": "Divan's Drill",
+   "titleEn": "Divan's Drill",
+   "branch": "mining",
+   "stage": "late",
+   "check": null
+  },
+  "ms:fishing-lava-rod": {
+   "title": "Starter Lava Rod (Vanille)",
+   "titleEn": "Starter Lava Rod (Vanille)",
+   "branch": "fishing",
+   "stage": "early",
+   "check": null
+  },
+  "ms:trophy-line": {
+   "title": "Trophy Line",
+   "titleEn": "Trophy Line",
+   "branch": "fishing",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:trophy-charm": {
+   "title": "Enchantment Charm V (Trophy)",
+   "titleEn": "Enchantment Charm V (Trophy)",
+   "branch": "fishing",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:fishing-thunder": {
+   "title": "Thunder (лава Crimson Isle)",
+   "titleEn": "Thunder (Crimson Isle lava)",
+   "branch": "fishing",
+   "stage": "late",
+   "check": null
+  },
+  "ms:fishing-jawbus": {
+   "title": "Lord Jawbus (лава Crimson Isle)",
+   "titleEn": "Lord Jawbus (Crimson Isle lava)",
+   "branch": "fishing",
+   "stage": "late",
+   "check": null
+  },
+  "ms:foraging-fig": {
+   "title": "Fig Hew и Canopy",
+   "titleEn": "Fig Hew and Canopy",
+   "branch": "foraging",
+   "stage": "early",
+   "check": null
+  },
+  "ms:foraging-figstone": {
+   "title": "Figstone Splitter и броня Fig",
+   "titleEn": "Figstone Splitter and Fig armor",
+   "branch": "foraging",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:foraging-helix": {
+   "title": "Helix Chopper и броня Helix",
+   "titleEn": "Helix Chopper and Helix armor",
+   "branch": "foraging",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:foraging-endgame": {
+   "title": "Honeycomb Necklace и Veilshroom Bracelet",
+   "titleEn": "Honeycomb Necklace and Veilshroom Bracelet",
+   "branch": "foraging",
+   "stage": "endgame",
+   "check": null
+  },
+  "ms:taming-rare": {
+   "title": "Kat: питомец до Rare",
+   "titleEn": "Kat: pet to Rare",
+   "branch": "taming",
+   "stage": "early",
+   "check": null
+  },
+  "ms:taming-epic": {
+   "title": "Kat: до Epic и тренировка у Fann",
+   "titleEn": "Kat: to Epic and Fann training",
+   "branch": "taming",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:enchanting-table": {
+   "title": "Enchanting Table: Superpairs",
+   "titleEn": "Enchanting Table: Superpairs",
+   "branch": "enchanting",
+   "stage": "early",
+   "check": null
+  },
+  "ms:alchemy-god-potion": {
+   "title": "God Potion на 24 часа",
+   "titleEn": "24-hour God Potion",
+   "branch": "alchemy",
+   "stage": "late",
+   "check": null
+  },
+  "ms:rift-bloodbadge": {
+   "title": "Bloodbadge и Vampiric Timecharm",
+   "titleEn": "Bloodbadge and Vampiric Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:rift-dentist": {
+   "title": "Vampire Dentist Relic",
+   "titleEn": "Vampire Dentist Relic",
+   "branch": "rift",
+   "stage": "late",
+   "check": null
+  },
+  "ms:crimson-isle": {
+   "title": "Crimson Isle",
+   "titleEn": "Crimson Isle",
+   "branch": "kuudra",
+   "stage": "mid",
+   "check": null
+  },
+  "ms:farming-garden": {
+   "title": "Garden",
+   "titleEn": "Garden",
+   "branch": "farming",
+   "stage": "early",
+   "check": null,
+   "verified": false,
+   "note": "порог открытия Garden не найден в гайдах"
+  },
+  "ms:garden-plots": {
+   "title": "Участки Garden",
+   "titleEn": "Garden plots",
+   "branch": "farming",
+   "stage": "mid",
+   "check": null,
+   "verified": false,
+   "note": "сколько участков и чем открываются — сверить с вики"
+  },
+  "ms:hunting-galatea": {
+   "title": "Остров Galatea (Hunting)",
+   "titleEn": "Galatea (Hunting)",
+   "branch": "hunting",
+   "stage": "mid",
+   "check": null,
+   "verified": false,
+   "note": "условия входа не найдены в гайдах"
+  },
+  "ms:museum": {
+   "title": "Museum: первые пожертвования",
+   "titleEn": "Museum: first donations",
+   "branch": "museum",
+   "stage": "early",
+   "check": null,
+   "verified": false,
+   "note": "цели Museum — отдельный разбор"
+  },
+  "ms:bestiary": {
+   "title": "Bestiary: первые вехи",
+   "titleEn": "Bestiary: first milestones",
+   "branch": "bestiary",
+   "stage": "early",
+   "check": null,
+   "verified": false,
+   "note": "цели Bestiary — отдельный разбор"
   }
  },
  "requires": [
@@ -273,6 +465,178 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: 12000 репутации, победа над предыдущим тиром",
    "checked": "2026-12-11"
+  },
+  {
+   "to": "ms:mining-dwarven",
+   "needs": [
+    "island:dwarven"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dwarven Mines (см. island:dwarven)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "ms:mining-forge",
+   "needs": [
+    "hotm:2"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md: «Forge с HotM 2 — совпадает (вики The_Forge)»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "ms:mining-hollows",
+   "needs": [
+    "island:crystal"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md: Mining 12 и HotM 4 (вики Crystal_Hollows)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "ms:mining-sorrow",
+   "needs": [
+    "hotm:5"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md: Sorrow открывается с HotM 5 (вики Sorrow_Armor)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "ms:mining-divan",
+   "needs": [
+    "hotm:7"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md, п. 16: Divan's Drill — HotM 7 (вики Divan's_Drill)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "ms:fishing-lava-rod",
+   "needs": [
+    "skill:fishing:10"
+   ],
+   "src": "core src/guides/fishing.js / trophy.js (сверка с вики не повторялась): Starter Lava Rod — Fishing 10",
+   "checked": null
+  },
+  {
+   "to": "ms:trophy-line",
+   "needs": [
+    "skill:fishing:20"
+   ],
+   "src": "core src/guides/fishing.js / trophy.js (сверка с вики не повторялась): Trophy Line — Fishing 20",
+   "checked": null
+  },
+  {
+   "to": "ms:trophy-charm",
+   "needs": [
+    "skill:enchanting:25"
+   ],
+   "src": "core src/guides/fishing.js / trophy.js (сверка с вики не повторялась): Enchantment Charm V — Enchanting 25",
+   "checked": null
+  },
+  {
+   "to": "ms:fishing-thunder",
+   "needs": [
+    "skill:fishing:36",
+    "island:crimson"
+   ],
+   "src": "core src/guides/fishing.js / trophy.js (сверка с вики не повторялась): лава Crimson Isle, Thunder — Fishing 36",
+   "checked": null,
+   "note": "какой из порогов 36/45 относится к Thunder и Jawbus — уточнить по вики"
+  },
+  {
+   "to": "ms:fishing-jawbus",
+   "needs": [
+    "skill:fishing:45",
+    "island:crimson"
+   ],
+   "src": "core src/guides/fishing.js / trophy.js (сверка с вики не повторялась): Lord Jawbus — Fishing 45",
+   "checked": null
+  },
+  {
+   "to": "ms:foraging-fig",
+   "needs": [
+    "skill:foraging:12"
+   ],
+   "src": "core src/guides/foraging.js (сверка с вики не повторялась): Foraging 12",
+   "checked": null
+  },
+  {
+   "to": "ms:foraging-figstone",
+   "needs": [
+    "skill:foraging:15"
+   ],
+   "src": "core src/guides/foraging.js (сверка с вики не повторялась): Foraging 15",
+   "checked": null
+  },
+  {
+   "to": "ms:foraging-helix",
+   "needs": [
+    "skill:foraging:20"
+   ],
+   "src": "core src/guides/foraging.js (сверка с вики не повторялась): Foraging 20–25",
+   "checked": null,
+   "note": "точный порог в диапазоне 20–25"
+  },
+  {
+   "to": "ms:foraging-endgame",
+   "needs": [
+    "skill:foraging:30"
+   ],
+   "src": "core src/guides/foraging.js (сверка с вики не повторялась): Foraging 30",
+   "checked": null
+  },
+  {
+   "to": "ms:taming-rare",
+   "needs": [
+    "skill:taming:5"
+   ],
+   "src": "core src/guides/taming.js (сверка с вики не повторялась): Taming 5",
+   "checked": null
+  },
+  {
+   "to": "ms:taming-epic",
+   "needs": [
+    "skill:taming:10"
+   ],
+   "src": "core src/guides/taming.js (сверка с вики не повторялась): Taming 10",
+   "checked": null
+  },
+  {
+   "to": "ms:enchanting-table",
+   "needs": [
+    "skill:enchanting:10"
+   ],
+   "src": "core src/guides/enchanting.js: стол открывается с Enchanting 10 (сверка с вики не повторялась)",
+   "checked": null
+  },
+  {
+   "to": "ms:alchemy-god-potion",
+   "needs": [
+    "skill:alchemy:50"
+   ],
+   "src": "core src/guides/alchemy.js: God Potion 24 ч на Alchemy 50 (сверка с вики не повторялась)",
+   "checked": null
+  },
+  {
+   "to": "ms:rift-bloodbadge",
+   "needs": [
+    "slayer:vampire:3"
+   ],
+   "src": "core src/guides/rift.js (сверка с вики не повторялась): уровень Vampire Slayer 3",
+   "checked": null
+  },
+  {
+   "to": "ms:rift-dentist",
+   "needs": [
+    "slayer:vampire:5"
+   ],
+   "src": "core src/guides/rift.js (сверка с вики не повторялась): уровень Vampire Slayer 5",
+   "checked": null
+  },
+  {
+   "to": "ms:crimson-isle",
+   "needs": [
+    "island:crimson"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Crimson Isle: Combat 22 (см. island:crimson)",
+   "checked": "2026-12-11"
   }
  ],
  "opens": [
@@ -337,12 +701,6 @@
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:start",
-   "to": "kuudra:basic",
-   "why": "параллельная ветка: Crimson Isle и Kuudra открываются с Combat 22",
-   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
-  },
-  {
    "from": "slayer_boss:spider:1",
    "to": "slayer_boss:spider:2",
    "why": "сначала T1, потом T2: T2 Tarantula открывает Sven",
@@ -365,6 +723,168 @@
    "to": "slayer_boss:enderman:3",
    "why": "T3 Voidgloom открывает Inferno Demonlord",
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:mining-dwarven",
+   "why": "Mining начинается с Dwarven Mines",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:mining-dwarven",
+   "to": "ms:mining-forge",
+   "why": "The Forge открывается с HotM 2, он появляется в Dwarven Mines",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:mining-forge",
+   "to": "ms:mining-hollows",
+   "why": "Crystal Hollows нужен HotM 4 — следующий рубеж после Forge",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:mining-hollows",
+   "to": "ms:mining-sorrow",
+   "why": "Sorrow Armor — броня майнера с HotM 5",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:mining-sorrow",
+   "to": "ms:mining-divan",
+   "why": "Divan's Drill — лучший бур, нужен HotM 7",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:fishing-lava-rod",
+   "why": "Fishing начинается со Starter Lava Rod",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:fishing-lava-rod",
+   "to": "ms:trophy-line",
+   "why": "Trophy Line поднимает шанс Trophy Fish",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:trophy-line",
+   "to": "ms:trophy-charm",
+   "why": "Enchantment Charm V даёт шанс серебра, золота и алмаза",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:trophy-line",
+   "to": "ms:fishing-thunder",
+   "why": "с Trophy Line ловят в лаве Crimson Isle, там Thunder",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:fishing-thunder",
+   "to": "ms:fishing-jawbus",
+   "why": "Lord Jawbus — следующий босс лавы после Thunder",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:foraging-fig",
+   "why": "Foraging начинается с Fig Hew и Canopy",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:foraging-fig",
+   "to": "ms:foraging-figstone",
+   "why": "Figstone Splitter — следующий топор после Fig Hew",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:foraging-figstone",
+   "to": "ms:foraging-helix",
+   "why": "Helix Chopper — следующий топор после Figstone",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:foraging-helix",
+   "to": "ms:foraging-endgame",
+   "why": "эндгейм Foraging: аксессуары с Foraging 30",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:taming-rare",
+   "why": "Taming начинается с Kat",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:taming-rare",
+   "to": "ms:taming-epic",
+   "why": "на Taming 10 Kat поднимает питомца до Epic",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:enchanting-table",
+   "why": "Enchanting начинается со стола и Superpairs",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:alchemy-god-potion",
+   "why": "Alchemy ведёт к долгим зельям, God Potion на 24 ч с Alchemy 50",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "slayer_boss:vampire:1",
+   "to": "ms:rift-bloodbadge",
+   "why": "Vampire Slayer 3 открывает Bloodbadge и Vampiric Timecharm",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:rift-bloodbadge",
+   "to": "ms:rift-dentist",
+   "why": "Vampire Slayer 5 открывает Vampire Dentist Relic",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:crimson-isle",
+   "why": "Crimson Isle открывается с Combat 22: новая зона и Kuudra",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:crimson-isle",
+   "to": "kuudra:basic",
+   "why": "Kuudra Basic — первая цель на Crimson Isle",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:farming-garden",
+   "why": "Farming начинается с Garden",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:farming-garden",
+   "to": "ms:garden-plots",
+   "why": "участки Garden — следующий шаг после открытия Garden",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:hunting-galatea",
+   "why": "Hunting начинается на Galatea",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:museum",
+   "why": "Museum копит SkyBlock XP с первых пожертвований",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:bestiary",
+   "why": "Bestiary копит бонусы за убийства мобов",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   }
  ],
  "nodes": {}

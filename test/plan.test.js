@@ -74,9 +74,12 @@ test('каждый факт графа имеет источник, каждое
   assert.equal(new Set(REQUIRES.map(r => r.to)).size, REQUIRES.length, 'узел описан дважды');
 });
 
-test('несверенные факты видны в отчёте (только M1–M7 по уровню Catacombs)', () => {
-  const ids = unverified().map(u => u.to);
-  assert.deepEqual(ids, ['floor:M1', 'floor:M2', 'floor:M3', 'floor:M4', 'floor:M5', 'floor:M6', 'floor:M7']);
+test('несверенные факты видны в отчёте: M1–M7 и каркас веток, у каждого есть пометка', () => {
+  const list = unverified();
+  const ids = list.map(u => u.to);
+  for (const f of ['floor:M1', 'floor:M7', 'ms:museum', 'ms:fishing-thunder']) assert.ok(ids.includes(f), f);
+  assert.ok(!ids.includes('floor:F7') && !ids.includes('island:crimson') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
+  for (const u of list) assert.ok(u.note, u.to);
 });
 
 test('граф без висячих ссылок: у каждого узла needs известный разбор', () => {
@@ -284,4 +287,10 @@ test('цепочки тиров слееров ведут от «Старта» 
   const reach = new Set(['ms:start']); const q = ['ms:start'];
   while (q.length) for (const c of t.nodes[q.shift()].children) if (!reach.has(c)) { reach.add(c); q.push(c); }
   assert.deepEqual(Object.keys(t.nodes).filter(id => !reach.has(id)), []);
+});
+
+test('каркас дерева покрывает все ветки сайта', () => {
+  const t = goalTree();
+  const branches = new Set(Object.values(t.nodes).map(n => n.branch));
+  for (const b of ['combat', 'dungeons', 'slayers', 'kuudra', 'mining', 'fishing', 'foraging', 'farming', 'hunting', 'rift', 'taming', 'enchanting', 'alchemy', 'museum', 'bestiary']) assert.ok(branches.has(b), `нет ветки ${b}`);
 });

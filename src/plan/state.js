@@ -49,7 +49,7 @@ export function stateOf(ctx, id) {
         const l = LADDERS.ladders.find(x => x.id === ms.check.ladder);
         return flag('milestone', l && ladderState(ctx, l).best >= 0);
       }
-      return flag('milestone', false);
+      return flag(ms?.check ? 'milestone' : 'untracked', false); // без check выполненность по профилю пока не видна
     }
     default: return flag('unknown', false);
   }

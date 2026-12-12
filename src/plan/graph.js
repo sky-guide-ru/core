@@ -52,4 +52,7 @@ setOverlay();
 export const requirementOf = id => REQ_BY_TO.get(id);
 
 /** Факты без даты сверки: их нужно проверить до того, как план на них опирается */
-export const unverified = () => REQUIRES.filter(r => !r.checked).map(r => ({ to: r.to, note: r.note || r.src }));
+export const unverified = () => [
+  ...REQUIRES.filter(r => !r.checked).map(r => ({ to: r.to, note: r.note || r.src })),
+  ...Object.entries(MILESTONES).filter(([, m]) => m.verified === false).map(([id, m]) => ({ to: id, note: m.note || 'цель без сверки' })),
+];

@@ -62,7 +62,7 @@ export function planFor(ctx, opts = {}) {
     const branch = branchOf(id);
     if (opts.branch && branch !== opts.branch) continue;
     const st = statusOf(ctx, id);
-    if (st.done) continue;
+    if (st.done || st.kind === 'untracked') continue; // цель без проверки по профилю в маршрут не берём
     (st.ready ? ready : blocked).push(stepOf(ctx, id, st));
     // цель мешают только условия (уровень, репутация…): игроку нужен шаг «подтяни условие», иначе он упрётся в цель без подсказки
     const cond = st.blockers.length && st.blockers.every(isCondition) ? st.blockers[0] : null;

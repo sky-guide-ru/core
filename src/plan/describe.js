@@ -22,6 +22,7 @@ function parse(id) {
   if ((m = id.match(/^catacombs:(\d+)$/))) return { kind: 'state', title: { ru: `Catacombs ${m[1]}`, en: `Catacombs ${m[1]}` }, icon: 'WITHER_SKULL', wiki: WIKI + 'The_Catacombs', stage: stageOfLevel(+m[1], [5, 14, 24, 36]) };
   if ((m = id.match(/^floor:(F\d|M\d)$/))) { const w = FLOOR_WORD[m[1]] || `Master Mode ${m[1]}`; return { kind: 'state', title: { ru: `${w}: победа`, en: `${w}: cleared` }, icon: 'WITHER_SKULL', wiki: WIKI + 'The_Catacombs', stage: m[1][0] === 'M' ? (+m[1][1] >= 5 ? 'endgame' : 'late') : (+m[1][1] >= 6 ? 'mid' : 'early') }; }
   if ((m = id.match(/^slayer_boss:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0]} T${m[2]}: победа`, en: `${SLAYER[m[1]][0]} T${m[2]} defeated` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 4, 5]), howto: `slayer-${m[1]}` };
+  if ((m = id.match(/^slayer:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0].split(' ')[0]} Slayer ${m[2]}`, en: `${SLAYER[m[1]][0].split(' ')[0]} Slayer level ${m[2]}` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 5, 7]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^kuudra:(\w+)$/)) && KUUDRA[m[1]]) return { kind: 'state', title: { ru: `Kuudra ${KUUDRA[m[1]]}: победа`, en: `Kuudra ${KUUDRA[m[1]]} cleared` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Kuudra', stage: ['mid', 'late', 'late', 'endgame', 'endgame'][Object.keys(KUUDRA).indexOf(m[1])], howto: 'kuudra' };
   if ((m = id.match(/^rep:any:(\d+)$/))) return { kind: 'state', title: { ru: `Репутация ${m[1]}`, en: `${m[1]} reputation` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Crimson_Isle', stage: 'mid' };
   if ((m = id.match(/^island:(\w+)$/))) { const n = { crimson: 'Crimson Isle', dwarven: 'Dwarven Mines', crystal: 'Crystal Hollows' }[m[1]] || m[1]; return { kind: 'access', title: { ru: `Доступ: ${n}`, en: `Access: ${n}` }, icon: 'MAP', wiki: WIKI + n.replace(/ /g, '_'), stage: m[1] === 'crimson' ? 'mid' : 'early' }; }
@@ -52,7 +53,9 @@ export function nodeInfo(id, opts = {}) {
     wiki: o.wiki || ms?.wiki || p.wiki || null,
     howto: howto && HOWTO[howto] ? howto : null,
     // статус сверки: факта-требования нет (лист) → не требует; есть, но без даты → не сверено
-    verified: req ? !!req.checked : null,
+    verified: ms?.verified === false ? false : req ? !!req.checked : null,
+    tracked: !!(ms ? ms.check : true),
+    note: ms?.note || req?.note || null,
     checked: req?.checked ?? null,
     src: req?.src || null,
     needs: req ? req.needs : [],

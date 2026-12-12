@@ -4,6 +4,8 @@
 
 ## 0.5.36
 
+- Каркас целей для всех веток плана: Mining/HotM (факты сверены с вики 11.12), Fishing/Trophy Fish, Foraging, Taming, Enchanting, Alchemy, Rift, Crimson Isle, Garden, Hunting, Museum, Bestiary. Пороги из гайдов без повторной сверки и цели без чисел помечены `verified: false` (видны в `unverified()`); цели без проверки по профилю (`tracked: false`) в маршрут пока не попадают.
+
 - У дерева целей один вход — рубеж «Старт» (`ms:start`), цепочки тиров Slayers заведены (решения помечены `by: Claude … на согласование`). Если цель мешают только условия, `planFor` отдаёт шаг `type: 'train'` (Combat 12 → 15 ради Entrance). `goalTree({ ctx })` добавляет нодам `state` и дереву `stage`.
 
 - Роли нод плана: `goal` (цели и рубежи) и `condition` (уровень, деньги, доступ — лежат в `needs` цели). Рёбра `opens` только между целями (проверка в `validateGraph`), `goalTree()` отдаёт дерево сверху вниз: корни, дети, условия на каждой цели; `describeAll({ role: 'goal' })` — только ноды дерева.
