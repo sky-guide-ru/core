@@ -290,7 +290,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const personal = personalRate(opts.sessions, def.id, ctx.now ?? Date.now());
     const coinsPerHour = personal?.coinsPerHour ?? (computed?.coinsPerHour ? computed.coinsPerHour * k : null) ?? (range ? (range[0] + range[1]) / 2 : null);
     const source = personal ? 'personal' : computed?.coinsPerHour ? 'live' : def.range ? 'estimate' : null;
-    const dropPrices = (def.drops || []).map(id => {
+    const dropPrices = (typeof def.drops === 'function' ? def.drops(ctx) : def.drops || []).map(id => {
       const price = marketPrice(ctx, id);
       const hist = ctx.bazaar.has(id) ? ctx.history?.[id] : ctx.binHistory?.[id];
       const t = hist ? trend(hist, price, ctx.bazaar.has(id) ? 2 : 1, ctx.now) : null;

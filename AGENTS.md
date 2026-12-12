@@ -25,7 +25,7 @@
 
 ### Известные старые дубли (не копировать и не расширять)
 
-`core/src/market/data/combat-loot.json` (дроп); `analysis/obtain.js` и `neu.js` рядом с `sourcesFor`; `museum/data/museum-neu.json`; `stash/essence-info.js` и `stash/data/essenceshops.json`;
+`analysis/obtain.js` и `neu.js` рядом с `sourcesFor`; `museum/data/museum-neu.json`; `stash/essence-info.js` и `stash/data/essenceshops.json`;
 роли и сеты в `advisor/lib/loadouts.js` и `advisor/data/ladders.json`; `advisor/lib/rules/kuudra-upgrade.js`; `guides/equipment.js`. Они переезжают в справочник (issues core #198, #199). Полный список — в карте кода §6.
 
 ### Выпуск

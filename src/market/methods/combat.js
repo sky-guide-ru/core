@@ -1,14 +1,14 @@
 // Боевые методы заработка: слееры, данжи, Kuudra, фарм мобов.
-// Доход считается по таблицам дропа с вики (data/combat-loot.json) и живым ценам: шанс × количество × цена − расходы.
+// Доход считается по дропу из справочника (core/catalog, см. market/loot-view.js) и живым ценам: шанс × количество × цена − расходы.
 // Темп (боссов, заходов, убийств в час) — оценка для уверенной экипировки, это единственное допущение в расчёте.
 import { createRequire } from 'node:module';
 import { dropIncome, chestValue, unitValue, RARE_CHANCE, bestMeterTarget } from '../drop-income.js';
 import { buyPrice } from '../flips.js';
 import { nameOf } from '../util.js';
 import { tx } from '../../../i18n/msg.js';
+import { combatLoot } from '../loot-view.js';
 
 const require = createRequire(import.meta.url);
-export const LOOT = require('../data/combat-loot.json');
 // Шкалы RNG-метра с вики (RNG Meter/UI/Slayer, RNG Meter/UI/Catacombs) по ID предмета
 export const METERS = require('../data/rng-meters.json');
 /** Slayer XP за босса по тиру (вики): шкалу метра заполняют только T3 и выше. */
@@ -16,6 +16,8 @@ export const SLAYER_XP = [0, 5, 25, 100, 500, 1500];
 /** Dungeon Score за заход S+ (вики: S+ — от 300 очков; S даёт метру только 70%). */
 export const DUNGEON_SCORE = 300;
 
+/** Дроп боевых способов из справочника (ctx.catalog); пока справочник не собран — null, и способ в расчёт не идёт */
+export const lootOf = ctx => combatLoot(ctx?.catalog);
 const M = 1_000_000;
 const lvl = o => Number(o?.level || 0);
 const skill = (m, k) => lvl(m?.skills?.[k]);
@@ -84,7 +86,8 @@ export function slayerTierOpen(m, key, t) {
 /** Доход по каждому тиру слеера при текущих ценах. Учтены только дропы, открытые уровнем игрока. */
 export function slayerTiers(ctx, m, key, o = {}) {
   const def = SLAYERS[key];
-  const data = LOOT.slayers[key];
+  const data = lootOf(ctx)?.slayers[key];
+  if (!data) return [];
   const level = slayerLvl(m, key);
   const out = [];
   for (let t = 1; t <= data.cost.length; t++) {
@@ -158,7 +161,7 @@ export function floorOpen(m, f) {
 
 /** Ценность одного захода на этаж: лучший сундук (Bedrock, иначе Obsidian) и второй — за Dungeon Chest Key. */
 export function floorValue(ctx, f) {
-  const chests = LOOT.dungeons[f];
+  const chests = lootOf(ctx)?.dungeons[f];
   if (!chests) return null;
   const main = chests.Bedrock ? 'Bedrock' : 'Obsidian';
   const a = chestValue(ctx, chests[main]);
@@ -183,9 +186,10 @@ export function dungeonChests(ctx, m) {
   const key = buyPrice(ctx, 'DUNGEON_CHEST_KEY')?.price || 0;
   const kismet = buyPrice(ctx, 'KISMET_FEATHER')?.price || 0;
   const open = FLOOR_ORDER.filter(f => floorOpen(m, f) || floorRuns(m, f) > 0);
+  const loot = lootOf(ctx);
   const floors = [];
   for (const f of open) {
-    const chests = LOOT.dungeons[f];
+    const chests = loot?.dungeons[f];
     if (!chests) continue;
     const main = chests.Bedrock ? 'Bedrock' : 'Obsidian';
     const a = chestValue(ctx, chests[main]);
@@ -234,8 +238,6 @@ const KUUDRA_NAME = { basic: 'Basic', hot: 'Hot', burning: 'Burning', fiery: 'Fi
 // Ключ у эмиссара фракции: монеты + Enchanted Red Sand (или Enchanted Mycelium) + 2 Nether Star
 // (вики: это звёзды с Vanquisher, их Bazaar-ID — CORRUPTED_NETHER_STAR, а не ванильная NETHER_STAR)
 const KUUDRA_KEY = { basic: [200_000, 2], hot: [400_000, 6], burning: [750_000, 20], fiery: [1_500_000, 60], infernal: [3_000_000, 120] };
-const ARMOR_SETS = ['AURORA', 'CRIMSON', 'FERVOR', 'HOLLOW', 'TERROR'];
-const ARMOR_PARTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 const kuudraRuns = (m, t) => Number(m?.crimson?.kuudra?.[t] || 0);
 const crimsonRep = m => Math.max(Number(m?.crimson?.barbarianRep || 0), Number(m?.crimson?.mageRep || 0));
 
@@ -248,15 +250,11 @@ export function kuudraKeyCost(ctx, tier) {
 
 /** Ценность платного сундука Kuudra за вычетом ключа. */
 export function kuudraValue(ctx, tier) {
-  const data = LOOT.kuudra[tier];
-  const drops = [];
-  for (const d of data.drops) {
-    if (d.armor) {
-      // Броня из сундука приходит без звёзд и хороших атрибутов: цены лотов высоких тиров — это прокачанные вещи.
-      // Поэтому оцениваем её по цене базовой брони (без тира), так доход не раздувается.
-      for (const s of ARMOR_SETS) for (const p of ARMOR_PARTS) drops.push({ id: tx`${s}_${p}`, name: tx`${s}_${p}`, qty: 1, chance: d.chance });
-    } else drops.push({ id: d.id, name: d.name, qty: d.qty, chance: d.chance });
-  }
+  const data = lootOf(ctx)?.kuudra[tier];
+  if (!data) return { tier, chest: 0, key: 0, net: 0, low: 0, high: 0, capped: [], rows: [], unpriced: [], priced: 0 };
+  // Броня из сундука приходит без звёзд и хороших атрибутов: цены лотов высоких тиров — это прокачанные вещи.
+  // Поэтому оцениваем её по цене базовой брони (id без тира, как в справочнике), так доход не раздувается.
+  const drops = data.drops.map(d => ({ id: d.id, name: d.name, qty: d.qty, chance: d.chance }));
   const key = kuudraKeyCost(ctx, tier);
   const [a, b] = KUUDRA_RATE[tier];
   // доход в час — с потолком спроса на каждом темпе; ключ тратится на каждый заход
@@ -311,8 +309,9 @@ function mobCompute(key, extra = '') {
     const def = MOBS[key];
     const [lo, hi] = def.rate;
     const [mfLo, mfHi] = def.mf ? mfRange(o) : [0, 0];
-    const a = dropIncome(ctx, LOOT.mobs[key], { perHour: lo, cost: -def.coins, magicFind: mfLo });
-    const b = dropIncome(ctx, LOOT.mobs[key], { perHour: hi, cost: -def.coins, magicFind: mfHi });
+    const drops = lootOf(ctx)?.mobs[key] || [];
+    const a = dropIncome(ctx, drops, { perHour: lo, cost: -def.coins, magicFind: mfLo });
+    const b = dropIncome(ctx, drops, { perHour: hi, cost: -def.coins, magicFind: mfHi });
     if (!a.rows.length) return null;
     const top = b.rows.slice(0, 5);
     return {
@@ -326,7 +325,8 @@ function mobCompute(key, extra = '') {
 
 // ---------------- каталог ----------------
 
-const slayerDrops = key => LOOT.slayers[key].drops.filter(d => d.lvl >= 5).sort((a, b) => b.lvl - a.lvl).slice(0, 5).map(d => d.id);
+// Какие дорогие дропы слеера показывать с ценой и трендом: самые высокие уровни слеера, из справочника
+const slayerDrops = key => ctx => (lootOf(ctx)?.slayers[key]?.drops || []).filter(d => d.lvl >= 5).sort((a, b) => b.lvl - a.lvl).slice(0, 5).map(d => d.id);
 
 export const COMBAT_METHODS = [
   {

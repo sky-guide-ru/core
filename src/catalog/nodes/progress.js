@@ -1,7 +1,10 @@
 // Узлы прогресса игрока: уровни скиллов, тиры коллекций, слееры, Catacombs и этажи, HOTM/HOTF, Garden, Kuudra.
 // Источники: Hypixel resources skills/collections (с наградами каждого уровня), NEU constants leveling/garden.
 // Чистые функции; возвращают { nodes: [], edges: [] }.
+import fs from 'node:fs';
 import { roman } from '../sources/hypixel.js';
+
+const SLAYER_FACTS = JSON.parse(fs.readFileSync(new URL('../data/slayer-facts.json', import.meta.url), 'utf8'));
 
 const lower = s => String(s || '').toLowerCase();
 const cap = s => lower(s).replace(/(^|_)(\w)/g, (_, a, b) => (a ? ' ' : '') + b.toUpperCase());
@@ -68,7 +71,7 @@ export function slayerNodes(leveling = {}, mobs = new Map()) {
     });
     for (let t = 1; t <= (SLAYER_TIERS[s] || 0); t++) {
       const id = `slayer_boss:${s}:${t}`;
-      nodes.push({ id, kind: 'slayer_boss', slayer: s, tier: t, title: `${cap(SLAYER_BOSS[s] || s)} ${roman(t)}` });
+      nodes.push({ id, kind: 'slayer_boss', slayer: s, tier: t, title: `${cap(SLAYER_BOSS[s] || s)} ${roman(t)}`, ...(SLAYER_FACTS.costs[s]?.[t - 1] != null ? { cost: SLAYER_FACTS.costs[s][t - 1] } : {}) });
       const mob = `${SLAYER_BOSS[s]}_${t}_BOSS`;
       if (mobs.has(mob)) edges.push({ from: id, to: `mob:${mob}`, type: 'spawns' });
       if (t > 1) edges.push({ from: `slayer_boss:${s}:${t - 1}`, to: id, type: 'next' });
