@@ -297,3 +297,12 @@ test('каркас дерева покрывает все ветки сайта'
   const branches = new Set(Object.values(t.nodes).map(n => n.branch));
   for (const b of ['combat', 'dungeons', 'slayers', 'kuudra', 'mining', 'fishing', 'foraging', 'farming', 'hunting', 'rift', 'taming', 'enchanting', 'alchemy', 'museum', 'bestiary']) assert.ok(branches.has(b), `нет ветки ${b}`);
 });
+
+test('каждая цель-рубеж отслеживается по профилю (tracked), проверка даёт разные ответы новичку и владельцу', () => {
+  const nb = goalTree({ ctx: ctxOf(newbieMember()) }), ow = goalTree({ ctx: ctxOf(ownercatMember()) });
+  assert.deepEqual(Object.values(nb.nodes).filter(n => !n.tracked).map(n => n.id), []);
+  for (const id of ['ms:mining-hollows', 'ms:bestiary', 'ms:garden-plots', 'ms:alchemy-god-potion']) {
+    assert.equal(nb.nodes[id].state.done, false, `новичок: ${id}`);
+    assert.equal(ow.nodes[id].state.done, true, `владелец: ${id}`);
+  }
+});

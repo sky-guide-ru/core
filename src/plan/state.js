@@ -12,6 +12,29 @@ import { ladderState } from '../advisor/lib/rules/gear.js';
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 /**
+ * Проверка цели-рубежа по профилю. Виды: always; ladder (лестница снаряжения); owned (есть любой из предметов);
+ * conds (цель — «открыто»: выполнены все её условия из `requires`); any (любая из вложенных проверок);
+ * hotm / skill / museum / bestiary / garden / crystals / kills — признаки из профиля (то, что API реально отдаёт).
+ */
+export function checkDone(ctx, c, id) {
+  const m = ctx.m;
+  if (c.always) return true;
+  if (c.ladder) { const l = LADDERS.ladders.find(x => x.id === c.ladder); return !!l && ladderState(ctx, l).best >= 0; }
+  if (c.owned) return c.owned.some(i => ctx.owned?.has(i));
+  if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));
+  if (c.any) return c.any.some(x => checkDone(ctx, x, id));
+  if (c.hotm != null) return num(m.mining?.hotm) >= c.hotm;
+  if (c.skill) return num(m.skills?.[c.skill[0]]?.level) >= c.skill[1];
+  if (c.museum) return num(m.museum?.count) > 0;                       // Museum: есть хотя бы одно пожертвование
+  if (c.bestiary != null) return num(m.bestiaryMilestone) >= c.bestiary; // Bestiary: забранная веха
+  if (c.garden === 'started') return num(m.garden?.experience) > 0 || num(m.garden?.unlockedPlots) > 0;
+  if (c.gardenPlots != null) return num(m.garden?.unlockedPlots) >= c.gardenPlots;
+  if (c.crystals) return num(m.mining?.nucleusRuns) > 0 || Object.values(m.mining?.crystals || {}).some(x => num(x.found) > 0); // заход в Crystal Hollows
+  if (c.kills) { const k = m.fishing?.kills || {}; return Object.keys(k).some(n => c.kills.some(p => n.startsWith(p)) && num(k[n]) > 0); }
+  return false;
+}
+
+/**
  * Состояние узла по профилю.
  * @returns {{ done: boolean, have: number|null, need: number|null, kind: string }}
  *   have/need — текущее и нужное значение для узлов-счётчиков (уровень, репутация), иначе null.
@@ -59,13 +82,8 @@ export function stateOf(ctx, id) {
     }
     case 'ms': {
       const ms = MILESTONES[id];
-      if (ms?.check?.always) return flag('milestone', true);
-      if (ms?.check?.owned) return flag('milestone', ms.check.owned.some(i => ctx.owned?.has(i)));
-      if (ms?.check?.ladder) {
-        const l = LADDERS.ladders.find(x => x.id === ms.check.ladder);
-        return flag('milestone', l && ladderState(ctx, l).best >= 0);
-      }
-      return flag(ms?.check ? 'milestone' : 'untracked', false); // без check выполненность по профилю пока не видна
+      if (!ms?.check) return flag('untracked', false); // выполненность по профилю не видна
+      return flag('milestone', checkDone(ctx, ms.check, id));
     }
     default: return flag('unknown', false);
   }

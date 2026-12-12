@@ -4,6 +4,8 @@
 
 ## 0.5.36
 
+- Все цели плана отслеживаются по профилю: Crystal Hollows (кристаллы Nucleus), Museum (пожертвования), Bestiary (веха), Garden (опыт, участки), Thunder и Lord Jawbus (убийства), Galatea (Hunting); «открыто»-цели (Forge, Dwarven Mines, Kat, God Potion) считаются выполненными, когда выполнены условия.
+
 - Сверка каркаса плана с вики и данными игры (12.12.2026): пороги целей-предметов берутся из ресурса Hypixel (`plan/derive.js`), добавлены условия `sb:` (SkyBlock Level), `coll:` (тир коллекции), `trophy:` (звания Odger) и тиры Slayers (Combat 5/10/15/25, Slayer 7 для T5). Цели с предметом отслеживаются по профилю (`check.owned`).
 
 - Каркас целей для всех веток плана: Mining/HotM (факты сверены с вики 11.12), Fishing/Trophy Fish, Foraging, Taming, Enchanting, Alchemy, Rift, Crimson Isle, Garden, Hunting, Museum, Bestiary. Пороги из гайдов без повторной сверки и цели без чисел помечены `verified: false` (видны в `unverified()`); цели без проверки по профилю (`tracked: false`) в маршрут пока не попадают.

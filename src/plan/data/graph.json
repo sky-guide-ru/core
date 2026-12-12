@@ -30,21 +30,27 @@
    "titleEn": "Dwarven Mines",
    "branch": "mining",
    "stage": "early",
-   "check": null
+   "check": {
+    "conds": true
+   }
   },
   "ms:mining-forge": {
    "title": "The Forge",
    "titleEn": "The Forge",
    "branch": "mining",
    "stage": "early",
-   "check": null
+   "check": {
+    "conds": true
+   }
   },
   "ms:mining-hollows": {
    "title": "Crystal Hollows",
    "titleEn": "Crystal Hollows",
    "branch": "mining",
    "stage": "mid",
-   "check": null
+   "check": {
+    "crystals": true
+   }
   },
   "ms:mining-sorrow": {
    "title": "Sorrow Armor",
@@ -102,21 +108,33 @@
    "titleEn": "Enchantment Charm V (Trophy)",
    "branch": "fishing",
    "stage": "mid",
-   "check": null,
+   "check": {
+    "conds": true
+   },
    "note": "Enchantment Charm V не найден ни на вики, ни в данных игры; порог Enchanting 25 взят из гайда"
   },
   "ms:fishing-thunder": {
    "title": "Thunder (лава Crimson Isle)",
    "titleEn": "Thunder (Crimson Isle lava)",
    "branch": "fishing",
-   "stage": "late"
+   "stage": "late",
+   "check": {
+    "kills": [
+     "thunder"
+    ]
+   }
   },
   "ms:fishing-jawbus": {
    "title": "Lord Jawbus (лава Crimson Isle)",
    "titleEn": "Lord Jawbus (Crimson Isle lava)",
    "branch": "fishing",
    "stage": "late",
-   "check": null
+   "check": {
+    "kills": [
+     "lord_jawbus",
+     "jawbus"
+    ]
+   }
   },
   "ms:foraging-fig": {
    "title": "Fig Hew и Canopy",
@@ -172,28 +190,36 @@
    "titleEn": "Kat: pet to Rare",
    "branch": "taming",
    "stage": "early",
-   "check": null
+   "check": {
+    "conds": true
+   }
   },
   "ms:taming-epic": {
    "title": "Kat: до Epic и тренировка у Fann",
    "titleEn": "Kat: to Epic and Fann training",
    "branch": "taming",
    "stage": "mid",
-   "check": null
+   "check": {
+    "conds": true
+   }
   },
   "ms:enchanting-table": {
    "title": "Experimentation Table",
    "titleEn": "Experimentation Table",
    "branch": "enchanting",
    "stage": "early",
-   "check": null
+   "check": {
+    "conds": true
+   }
   },
   "ms:alchemy-god-potion": {
    "title": "God Potion на 24 часа",
    "titleEn": "24-hour God Potion",
    "branch": "alchemy",
    "stage": "late",
-   "check": null
+   "check": {
+    "conds": true
+   }
   },
   "ms:rift-bloodbadge": {
    "title": "Bloodbadge и Vampiric Timecharm",
@@ -224,21 +250,27 @@
    "titleEn": "Crimson Isle",
    "branch": "kuudra",
    "stage": "mid",
-   "check": null
+   "check": {
+    "conds": true
+   }
   },
   "ms:farming-garden": {
    "title": "Garden",
    "titleEn": "Garden",
    "branch": "farming",
    "stage": "early",
-   "check": null
+   "check": {
+    "garden": "started"
+   }
   },
   "ms:garden-plots": {
    "title": "Участки Garden",
    "titleEn": "Garden plots",
    "branch": "farming",
    "stage": "mid",
-   "check": null,
+   "check": {
+    "gardenPlots": 24
+   },
    "verified": false,
    "note": "сколько участков и чем открываются — сверить с вики"
   },
@@ -247,14 +279,21 @@
    "titleEn": "Galatea (Hunting)",
    "branch": "hunting",
    "stage": "mid",
-   "check": null
+   "check": {
+    "skill": [
+     "hunting",
+     1
+    ]
+   }
   },
   "ms:museum": {
    "title": "Museum: первые пожертвования",
    "titleEn": "Museum: first donations",
    "branch": "museum",
    "stage": "early",
-   "check": null,
+   "check": {
+    "museum": true
+   },
    "note": "вики hypixelskyblock.minecraft.wiki, Museum: доступен всем, кроме Stranded и Bingo (там закрыт); пожертвования по профилю не отслеживаются"
   },
   "ms:bestiary": {
@@ -262,7 +301,9 @@
    "titleEn": "Bestiary: first milestones",
    "branch": "bestiary",
    "stage": "early",
-   "check": null,
+   "check": {
+    "bestiary": 1
+   },
    "note": "вики hypixelskyblock.minecraft.wiki, Bestiary: начать — поговорить с Bramass Beastslayer в Spiders Den (по профилю не видно)"
   }
  },
