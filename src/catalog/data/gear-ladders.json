@@ -375,27 +375,22 @@
    ],
    "tiers": [
     {
-     "prefix": "",
      "name": "Базовый тир",
      "note": "из сундуков Basic Kuudra или у торговцев фракций"
     },
     {
-     "prefix": "HOT_",
      "name": "Hot",
      "note": "улучшается из базового за Kuudra Teeth и эссенцию Crimson"
     },
     {
-     "prefix": "BURNING_",
      "name": "Burning",
      "note": "нужно для стабильных Burning и Fiery"
     },
     {
-     "prefix": "FIERY_",
      "name": "Fiery",
      "note": "для Fiery и Infernal"
     },
     {
-     "prefix": "INFERNAL_",
      "name": "Infernal",
      "note": "максимальный тир"
     }

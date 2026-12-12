@@ -2,9 +2,29 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.39
+## 0.5.43
 
 - Английский перевод страницы `/account` (роли доступа, ключи API, пароль) для api#214: `i18n/en/server-auth.json` и `server-roles.json`.
+
+## 0.5.42
+
+- Дубль №1 из issue #199: `market/data/combat-loot.json` (дроп слееров, сундуков Catacombs и Kuudra, мобов с fandom от 23.11) удалён. «Заработок» читает дроп из справочника через `market/loot-view.js` (`combatLoot(ctx.catalog)`): рёбра `drops` мобов, источники `dungeon_chest` и `kuudra_chest`, цена квеста — узел `slayer_boss.cost`. Без справочника боевые способы не считаются.
+- Справочник: `catalog/data/slayer-facts.json` (цены квестов Maddox), `catalog/data/mob-facts.json` (Special Zealot 1/420 на убийство Zealot), слоты платного сундука Kuudra (`kuudra_chest.slots`: слот, шанс, количество) и диапазоны количества дропа вики («Drop Count: x16-32»); `drop-facts.json`: Scythe Blade T4, Toxic Arrow Poison T5, краски слееров по тирам (сверено с вики 12.12.2026).
+- Цифры «Заработка» меняются: старая таблица расходилась с вики (Zealot, Ghost, Automaton, редкие дропы слееров, Kuudra без «гарантированных» Essence и Teeth, которых вики не подтверждает). Подробный список расхождений — в PR.
+
+## 0.5.41
+
+- Иконки предметов с моделью Hypixel (`hypixel_skyblock:`): если другой пак (Hypixel Plus, FurfSky) отдал вместо иконки ванильную текстуру предмета (бумагу), поиск идёт дальше и берёт настоящую текстуру из официального пака.
+
+## 0.5.37
+
+- Роли и сеты брони переехали в справочник (issue #198). Новое: `catalog/armor.js` (+ `data/armor-facts.json`): семейства Wither и главный сет класса, тиры Kuudra, цена престижа, сеты Kuudra и их классы, оружие и броня по классам Dungeons, броня открытого мира по роли; `catalog/gear.js` (+ `data/gear-ladders.json`, `data/equipment-ladders.json`): лестницы брони/оружия/инструментов и ступени Equipment. Прочитано оттуда: `advisor/lib/loadouts.js`, `rules/kuudra-upgrade.js`, `rules/gear.js`, `guides/combat/data.js`, `combat-guide.js`, `kuudra-view.js`, `equipment.js`, `market/methods/combat.js`, `wiki/ways.js`. `advisor/data/ladders.json` перенесён в `catalog/data/gear-ladders.json` (импорт в `src/plan/ladders.js` нужно поменять на `GEAR_LADDERS` из `catalog/gear.js`).
+- Тоже читают справочник: `parse/gear.js`, `live-advisor/lib/inventory.js`, `calc/kit-detail.js` (id частей Kuudra и Wither), `kuudra-view.js` (`TIER_FACTS`), ключи эмиссара и репутация тиров в `market/methods/combat.js`. Список старых дублей в `AGENTS.md` и `docs/code-map.md` обновлён.
+- Для игрока ничего не меняется: гайды, «Что делать» и «Заработок» на семи профилях (все классы, Terror/Aurora/Crimson/Hollow, смешанный Wither) собираются тем же текстом. Исправлено только одно: перевод бонуса Magma Lord Gauntlet на английский (в словаре был устаревший «+2 Strength» вместо «+10 Strength»), `i18n/sources.js` теперь проверяет и новые файлы данных.
+
+## 0.5.36
+
+- Rift: условия входа в зоны сверены с вики и вынесены в справочник (`catalog/data/rift-facts.json`, узлы `rift_zone:*`, рёбра requires от таймчармов). Dreadfarm требует только Supreme Timecharm, Mountaintop — Vampiric Timecharm и 9:00 Rift Time; минимум Rift Time на входе: West Village 3:00, Village Plaza 8:00, Living Cave 5:00, Colosseum 15:00, Barrier Street 10:00. Гайд берёт текст условий из справочника.
 
 ## 0.5.35
 

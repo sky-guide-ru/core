@@ -1,6 +1,6 @@
 // Аксессуары и Accessory Power, питомцы, миньоны, коллекции, заработок и план покупок.
 import KEY_PETS from '../../data/key-pets.json' with { type: 'json' };
-import LADDERS from '../../data/ladders.json' with { type: 'json' };
+import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
 import { tamingCapPlan, RARITIES } from '../../../analysis/pet-score.js';
 import { fmtCoins, fmtNum, plural, prettyId, petName, bestPets, petLevel, petTierIndex, PET_TIER_RU } from '../util.js';
 import { mpGainStats, hitGain, powerBase } from '../../../calc/power.js';

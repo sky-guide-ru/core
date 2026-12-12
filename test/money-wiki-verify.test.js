@@ -1,5 +1,6 @@
 // Цифры «Заработка», сверенные с вики fandom 23.11.2026: Vanquisher, Composter, редкие культуры, вредители, купоны Agatha,
 // RNG-метры слееров и данжей, сокровища рыбалки.
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/market/methods.js'; // первым: у методов циклические импорты, как в остальных тестах
@@ -11,6 +12,8 @@ import { METERS, SLAYER_XP, slayerTiers, floorValue, kuudraKeyCost } from '../sr
 import { treasureIncome } from '../src/market/methods/fishing.js';
 import { createSoldStore } from '../src/market/auctions.js';
 
+// Срез справочника с боевым дропом (слееры, сундуки данжей): тот же, что в combat-money.test.js
+const CATALOG = JSON.parse(fs.readFileSync(new URL('./fixtures/combat-catalog.json', import.meta.url), 'utf8'));
 const NOW = 1_800_000_000_000;
 
 function ctxWith(bz = {}) {
@@ -22,7 +25,7 @@ function ctxWith(bz = {}) {
       quick_status: { productId: id, buyPrice: buy, sellPrice: sell, buyMovingWeek: week, sellMovingWeek: week },
     };
   }
-  return { bazaar: parseBazaar({ products }), bin: new Map(), sold: createSoldStore(), history: {}, binHistory: {}, npc: new Map(), items: new Map(), tax: 0.01125, now: NOW };
+  return { bazaar: parseBazaar({ products }), bin: new Map(), sold: createSoldStore(), history: {}, binHistory: {}, npc: new Map(), items: new Map(), tax: 0.01125, now: NOW, catalog: CATALOG };
 }
 const armor = set => ({ inv: { armor: ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `${set}_${s}` })) } });
 
