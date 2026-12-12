@@ -32,7 +32,7 @@
 | `parse/` | Разбор профиля Hypixel | `profile.js`, `gear.js` (analyzeGear, analyzeAccessories), `leveling.js`, `extras-view.js`, `acc-meta.js`, `upgrades.js` |
 | `calc/` | Формулы без данных профиля | `stats.js`, `damage.js`, `kit.js`, `gems.js`, `magic-find.js`, `power.js` (Accessory Power), `slayer-ready.js`, `item-access.js` |
 | `analysis/` | Обзор, прогресс, деньги, вики-«где взять» | `money.js` Заработок; `bank.js`, `bits.js`, `maxwell.js`; `pet-score.js`; `returning.js`, `dailies.js`, `daily-npcs.js`; `item-upgrades.js`; `armor-set.js`; `obtain.js` (старый дубль «где взять») |
-| `market/` | Цены и деньги: Bazaar, AH, свечи, флипы, способы заработка | `bazaar.js`, `auctions.js`, `candles.js`, `flips.js`, `resale.js`, `methods*.js` + `methods/`, `method-details*.js`, `my-auctions.js`; `data/combat-loot.json` (старый дубль дропа) |
+| `market/` | Цены и деньги: Bazaar, AH, свечи, флипы, способы заработка | `bazaar.js`, `auctions.js`, `candles.js`, `flips.js`, `resale.js`, `methods*.js` + `methods/`, `method-details*.js`, `my-auctions.js`, `loot-view.js` (боевой дроп из справочника для `methods/combat.js`) |
 | `stash/` | Запасы: Essence, Sacks, «Что продать» | `index.js` analyzeEssence, `sell.js`, `craft.js`, `essence-info.js` (старый дубль) |
 | `accessories/` | Механика сумки аксессуаров (слоты, Jacobus) | `mechanics.js` |
 | `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js`, `profit.js`, `view.js` |
@@ -74,7 +74,6 @@
 
 | Дубль | Что повторяет | Куда переезжает |
 |---|---|---|
-| `market/data/combat-loot.json` (читает `market/methods/combat.js`) | дроп слееров, сундуков данжей и Kuudra | `catalog` `drops`/`loot`, `data/drop-facts.json`, `sources/wiki.js` |
 | `analysis/obtain.js` и сырой `neu.js` рядом с `sourcesFor` | «где взять» поверх NEU | `sourcesFor`, `wiki/ways.js` |
 | `museum/data/museum-neu.json`, `museum/catalog.js` | копия NEU по музею | `museum_data` справочника |
 | `stash/essence-info.js`, `stash/data/essenceshops.json` | перки и магазины Essence | `catalog/sources/essence.js`, `data/shop-facts.json` |

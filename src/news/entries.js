@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-12-combatloot', date: '2026-12-12', kind: 'fix', title: 'Заработок: дроп боёв по вики',
+    items: [
+      'Ошибка в расчёте: в [Заработке](money) шансы дропа слееров, Zealot, Ghost и Automaton были устаревшими, теперь по вики.',
+      'Сундуки Catacombs и Kuudra считаются по таблицам вики, к дропу добавлены краски и осколки слееров.',
+    ],
+  },
+  {
     id: '2026-12-11-mining', date: '2026-12-11', kind: 'better', title: 'Mining: сборки HotM и Scatha',
     items: [
       'В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.',

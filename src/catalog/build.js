@@ -19,6 +19,7 @@ import { essenceSources } from './sources/essence.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
+const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
@@ -265,7 +266,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   }
 
   // 4. Остальные узлы по группам
-  const mobNodes = [...mobs.values()].map(m => ({ ...m, id: `mob:${m.id}`, kind: m.fishing ? 'sea_creature' : 'mob', title: m.name }));
+  const mobNodes = [...mobs.values()].map(m => ({ ...m, ...(MOB_FACTS[m.id] || {}), id: `mob:${m.id}`, kind: m.fishing ? 'sea_creature' : 'mob', title: m.name }));
   const fishingWhere = [...new Set(sh.sources.map(s => s.where))].map(w => ({ id: `fishing:${w}`, kind: 'fishing_spot', title: w }));
   const groups = [
     skillNodes(hypixel.skills, names), collectionNodes(hypixel.collections, names),

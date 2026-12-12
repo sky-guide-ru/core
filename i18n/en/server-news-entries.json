@@ -1,4 +1,7 @@
 {
+ "Заработок: дроп боёв по вики": "Earnings: combat drops from the wiki",
+ "Ошибка в расчёте: в [Заработке](money) шансы дропа слееров, Zealot, Ghost и Automaton были устаревшими, теперь по вики.": "Calculation error: drop chances of Slayers, Zealots, Ghosts and Automatons in [Earnings](money) were outdated; they now follow the wiki.",
+ "Сундуки Catacombs и Kuudra считаются по таблицам вики, к дропу добавлены краски и осколки слееров.": "Catacombs and Kuudra chests are calculated from the wiki tables, and Slayer dyes and shards are added to the drops.",
  "Новогодняя тема стала наряднее": "Holiday theme got more festive",
  "Над шапкой сайта мигает гирлянда, а остров на [Обзоре](overview) стоит под снегом, с ёлкой и подарками.": "A string of lights twinkles above the site header, and the island on the [Overview](overview) is covered in snow, with a tree and gifts.",
  "Снег теперь из резных снежинок трёх размеров, его стало больше.": "Snow is now made of carved snowflakes in three sizes, and there is more of it.",

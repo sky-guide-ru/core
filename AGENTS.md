@@ -25,7 +25,7 @@
 
 ### Известные старые дубли (не копировать и не расширять)
 
-`core/src/market/data/combat-loot.json` (дроп); `analysis/obtain.js` и `neu.js` рядом с `sourcesFor`; `museum/data/museum-neu.json`; `stash/essence-info.js` и `stash/data/essenceshops.json`;
+`analysis/obtain.js` и `neu.js` рядом с `sourcesFor`; `museum/data/museum-neu.json`; `stash/essence-info.js` и `stash/data/essenceshops.json`;
 `guides/combat/data.js` (дроп и RNG слееров, этажи, `KUUDRA_LOOT`, цены квестов); `KUUDRA_RATE` (темп) в `market/methods/combat.js`. Роли, сеты и тиры брони, лестницы и Equipment уже в справочнике (`catalog/armor.js`, `catalog/gear.js`, issue core #198, PR #234): не вписывай их заново. Остальное переезжает в справочник (issue core #199). Полный список — в карте кода §6.
 
 ### Выпуск
