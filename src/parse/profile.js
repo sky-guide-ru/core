@@ -514,6 +514,7 @@ export async function parseMember(profile, uuid, extra = {}) {
       by: String(t?.initiator_name || '').replace(/§./g, '').trim(),
     })),
     cookie: (g(m, 'profile.cookie_buff_active', false)),
+    bits: (g(m, 'profile.bits_available', null)),
     // Зелья (active/paused/disabled) и торты Century Cake — блок «Зелья и баффы» и прибавка к статам на главной
     effects: parseEffects(m.player_data || {}),
     essence: Object.fromEntries(Object.entries(g(m, 'currencies.essence', {})).map(([k, v]) => [k, v.current || 0])),

@@ -61,18 +61,6 @@
    "note": "",
    "icon": "EXPERIMENTATION_TABLE"
   },
-  "god_potion": {
-   "title": "God Potion на 24 часа",
-   "titleEn": "24-hour God Potion",
-   "branch": "alchemy",
-   "stage": "late",
-   "requires": [
-    "skill:alchemy:50"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, God Potion: длительность 12 + 0,24 × уровень Alchemy ч, максимум 24 ч на Alchemy 50",
-   "note": "",
-   "icon": "GOD_POTION"
-  },
   "garden_plots": {
    "title": "Участки Garden",
    "titleEn": "Garden plots",
@@ -98,8 +86,8 @@
    "icon": "ENCHANTED_JUNGLE_LOG"
   },
   "museum": {
-   "title": "Museum: первые пожертвования",
-   "titleEn": "Museum: first donations",
+   "title": "Museum: первый дар",
+   "titleEn": "Museum: first donation",
    "branch": "museum",
    "stage": "early",
    "requires": [],
@@ -278,15 +266,6 @@
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
    "icon": "REDSTONE"
-  },
-  "cookie": {
-   "title": "Booster Cookie",
-   "titleEn": "Booster Cookie",
-   "branch": "accessories",
-   "stage": "early",
-   "requires": [],
-   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
-   "icon": "BOOSTER_COOKIE"
   },
   "fairy_souls": {
    "title": "Fairy Souls",

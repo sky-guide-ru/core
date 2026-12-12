@@ -352,12 +352,6 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "island:hub",
-   "to": "feature:god_potion",
-   "why": "Alchemy ведёт к долгим зельям, God Potion на 24 ч с Alchemy 50",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
    "from": "slayer_boss:vampire:1",
    "to": "item:BLOODBADGE",
    "why": "Vampire Slayer 3 открывает Bloodbadge и Vampiric Timecharm",
@@ -752,12 +746,6 @@
    "to": "feature:enigma_cloak",
    "why": "Enigma продаёт плащ в Wyld Woods, первой зоне Rift",
    "by": "Claude, 12.12.2026 (на согласование)"
-  },
-  {
-   "from": "island:hub",
-   "to": "feature:cookie",
-   "why": "доступно с нуля: Booster Cookie даёт бонусы ко всему и не зависит от уровня",
-   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
   },
   {
    "from": "island:hub",

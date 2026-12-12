@@ -304,7 +304,7 @@ test('каркас дерева покрывает все ветки сайта'
 test('каждая цель-рубеж отслеживается по профилю (tracked), проверка даёт разные ответы новичку и владельцу', () => {
   const nb = goalTree({ ctx: ctxOf(newbieMember()) }), ow = goalTree({ ctx: ctxOf(ownercatMember()) });
   assert.deepEqual(Object.values(nb.nodes).filter(n => !n.tracked).map(n => n.id), []);
-  for (const id of ['island:crystal_hollows', 'feature:bestiary', 'feature:garden_plots', 'feature:god_potion']) {
+  for (const id of ['island:crystal_hollows', 'feature:bestiary', 'feature:garden_plots']) {
     assert.equal(nb.nodes[id].state.done, false, `новичок: ${id}`);
     assert.equal(ow.nodes[id].state.done, true, `владелец: ${id}`);
   }
@@ -501,4 +501,20 @@ test('branchView: срез ветки — ближайший шаг и блок�
   assert.equal(v.branch, 'mining');
   assert.ok(v.step && v.step.branch === 'mining');
   for (const g of v.next) assert.ok(g.blocker.branch === 'mining' || g.unlocks.some(u => u.branch === 'mining'));
+});
+
+test('cookie и God Potion — советы «по карману», а не цели; в Dungeons совета нет', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const { adviceTips } = await import('../src/plan/view.js');
+  const m = newbieMember();
+  assert.ok(!planView(ctxOf(m)).now.some(s => /cookie|god_potion/i.test(s.id)));
+  assert.ok(!Object.keys(goalTree({ ctx: ctxOf(m) }).nodes).some(id => /cookie|god_potion/.test(id)));
+  const rich = { ...ctxOf({ ...m, purse: 100e6 }), liquid: 100e6 };
+  const legacy = [{ id: 'cookie', cost: 13e6 }];
+  const t = adviceTips(rich, { cookie: false, bits: 2000 }, legacy, 'mining');
+  assert.deepEqual(t.map(x => x.id), ['cookie']);
+  assert.deepEqual(adviceTips({ liquid: 20e6 }, { cookie: false }, legacy, 'mining'), [], 'без запаса денег совета нет');
+  assert.deepEqual(adviceTips(rich, { cookie: false }, legacy, 'dungeons'), [], 'в Dungeons не советуем');
+  assert.deepEqual(adviceTips({ liquid: 0 }, { cookie: true, bits: 2000, effects: {} }, [], 'mining').map(x => x.id), ['god_potion']);
+  assert.deepEqual(adviceTips({ liquid: 0 }, { cookie: true, bits: 900 }, [], 'mining'), []);
 });

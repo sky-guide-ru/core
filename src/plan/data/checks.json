@@ -14,9 +14,6 @@
  "feature:experimentation_table": {
   "conds": true
  },
- "feature:god_potion": {
-  "conds": true
- },
  "feature:garden_plots": {
   "gardenPlots": 24
  },
@@ -196,9 +193,6 @@
  },
  "island:mineshaft": {
   "hotm": 7
- },
- "feature:cookie": {
-  "rule": "cookie"
  },
  "feature:fairy_souls": {
   "rule": "fairy-collect"

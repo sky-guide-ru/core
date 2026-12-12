@@ -8,6 +8,7 @@ import { craftOf } from './catalog-link.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
+import { godActive, godHours } from '../guides/alchemy.js';
 import { profileMode } from '../lib/profile-mode.js';
 
 export const STAGE_RU = { novice: 'Начало игры', early: 'Ранняя игра', mid: 'Середина игры', late: 'Поздняя игра', endgame: 'Endgame' };
@@ -54,6 +55,8 @@ const title2 = t => t?.ru || t?.en || '';
  * @param {{ style?: 'auto'|'buy'|'farm', max?: number, nextMax?: number, legacy?: object[] }} [opts] legacy — шаги старого плана (analysis.roadmap): из них берутся расчёты, «как», гайд, цена
  * @returns {{ stage, mode: { id, label, market, note? }, style: string, now: object[], next: { blocker: object, unlocks: object[] }[] }}
  */
+const shortName = n => String(n).replace(/^Master Mode (M\d): победа$/, '$1').replace(/^Floor ([IVX]+|[A-Z]\d?): победа$/, 'Floor $1');
+
 export function planView(ctx, opts = {}) {
   const m = ctx.m || ctx.member || ctx;
   const mode = profileMode(m.gameMode);
@@ -96,7 +99,7 @@ export function planView(ctx, opts = {}) {
     // «Откроет X (ещё нужно Y)»: другие невыполненные условия открываемого
     const opensTxt = (from, ids) => ids.slice(0, 3).map(k => {
       const more = [...new Set(edges.filter(e => e.to === k && e.from !== from && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => nameOf(e.from)))].slice(0, 2);
-      return more.length ? `${nameOf(k)} (ещё нужно ${more.join(', ')})` : nameOf(k);
+      return more.length ? `${shortName(nameOf(k))} · нужно ${more.map(shortName).join(', ')}` : nameOf(k);
     }).join(', ');
     const aheadTxt = () => { const r = ahead(); return r; };
     const why = own && !generic ? own : useful.length ? `Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : (generic && (aheadTxt() || lvl)) || own || null;
@@ -104,7 +107,7 @@ export function planView(ctx, opts = {}) {
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = noteTxt ? noteTxt.split(/(?<=\.)\s/)[0].replace(/^[^:]+:\s*/, m => (m.length < 28 ? '' : m)).slice(0, 150) : null;
     const why2 = why || gives;
-    return { ...s, why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
+    return { ...s, why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : isItem && mode.market && typeof ctx.price === 'function' && ctx.price(s.id.slice(5)) > 0 ? Math.round(ctx.price(s.id.slice(5))) : null,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
@@ -146,7 +149,9 @@ export function planView(ctx, opts = {}) {
     const info = nodeInfo(gid);
     next.unshift({ blocker: { id: `power:${gid}`, title: { ru: `Усилить сначала: ${w.text}`, en: `Get stronger first: ${w.text}` }, have: null, need: null, branch: MILESTONES[gid]?.branch || 'slayers', icon: info.icon, power: true }, unlocks: [{ id: gid, title: info.title, branch: MILESTONES[gid]?.branch || 'slayers' }] });
   }
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, more, next };
+  // тихие советы вместо целей: расходники и баффы, только если по карману и не мешают (в Dungeons зелья на паузе)
+  const tips = adviceTips(ctx, m, legacy, now.find(s => !/^feature:museum_api$/.test(s.id))?.branch);
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, more, tips, next };
 }
 
 /**
@@ -156,4 +161,24 @@ export function planView(ctx, opts = {}) {
 export function branchView(ctx, branch, opts = {}) {
   const v = planView(ctx, { ...opts, max: 40, moreMax: 0, nextMax: 60 });
   return { stage: v.stage, mode: v.mode, style: v.style, branch, step: v.now.find(s => s.branch === branch) || null, next: v.next.filter(g => g.blocker.branch === branch || g.unlocks.some(u => u.branch === branch)) };
+}
+
+
+/**
+ * Советы «по карману»: Booster Cookie и God Potion. Это не цели маршрута: показываются тихой подсказкой, и только когда хватает с запасом.
+ * Cookie — цена с запасом ×2 от монет игрока. God Potion — 1 500 Bits (вики God Potion), нужен активный cookie (Bits копятся с него).
+ * Эффекты зелий в Catacombs на паузе (вики Potions), поэтому у шагов Dungeons совет не показываем.
+ */
+export function adviceTips(ctx, m, legacy, heroBranch) {
+  if (heroBranch === 'dungeons') return [];
+  const tips = [];
+  const cookie = (legacy || []).find(l => l.id === 'cookie');
+  const liquid = Number(ctx.liquid) || 0;
+  if (m?.cookie === false && cookie?.cost > 0 && liquid >= cookie.cost * 2) tips.push({ id: 'cookie', title: 'Booster Cookie', icon: 'BOOSTER_COOKIE', text: '+25 Wisdom ко всем скиллам, +10 Magic Find и Bits для God Potion', cost: cookie.cost });
+  const bits = Number(m?.bits);
+  if (m?.cookie && Number.isFinite(bits) && bits >= 1500 && !godActive(m?.effects)) {
+    const h = Math.round(godHours(Number(m?.skills?.alchemy?.level) || 0));
+    tips.push({ id: 'god_potion', title: 'God Potion', icon: 'GOD_POTION_2', text: `почти все баффы зелий на ${h} ч за 1 500 Bits у Elizabeth (в Catacombs на паузе)`, bits: 1500 });
+  }
+  return tips;
 }
