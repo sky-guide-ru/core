@@ -248,3 +248,25 @@ test('composite: ванильная часть без модели в паке �
   assert.deepEqual([...out.data.subarray((8 * 16 + 8) * 4, (8 * 16 + 8) * 4 + 4)], [200, 100, 0, 255]); // ванильный слой снизу
   assert.deepEqual([...out.data.subarray(0, 4)], [0, 255, 0, 255]); // кольцо сверху
 });
+
+test('ванильная бумага из чужого пака не заменяет текстуру официального пака Hypixel', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'packs3-'));
+  const paper = png(16, 16, 200);
+  const b = new AdmZip();
+  b.addFile('pack.mcmeta', Buffer.from('{"pack":{"description":"FSR"}}'));
+  b.addFile('assets/minecraft/textures/item/paper.png', paper);
+  b.addFile('assets/firmskyblock/models/item/glistening_scale.json', Buffer.from('{"textures":{"layer0":"minecraft:item/paper"}}'));
+  b.addFile('assets/firmskyblock/models/item/glistening_scale_old.json', Buffer.from('{"textures":{"layer0":"minecraft:item/paper"}}'));
+  b.writeZip(path.join(dir, 'FurfSky Reborn.zip'));
+  const c = new AdmZip();
+  c.addFile('pack.mcmeta', Buffer.from('{"pack":{"description":"Hypixel SkyBlock"}}'));
+  c.addFile('assets/hypixel_skyblock/items/item/fishing/glistening_scale.json', Buffer.from('{"model":{"type":"model","model":"hypixel_skyblock:item/fishing/glistening_scale"}}'));
+  c.addFile('assets/hypixel_skyblock/models/item/fishing/glistening_scale.json', Buffer.from('{"parent":"item/generated","textures":{"layer0":"hypixel_skyblock:item/fishing/glistening_scale"}}'));
+  c.addFile('assets/hypixel_skyblock/textures/item/fishing/glistening_scale.png', png(16, 16, 77));
+  c.writeZip(path.join(dir, 'Hypixel SkyBlock (official).zip'));
+  loadPacks(dir);
+  const model = 'hypixel_skyblock:item/fishing/glistening_scale';
+  assert.equal(packTexture('GLISTENING_SCALE', model, 'all', { mc: 'paper' }).pack, 'Hypixel SkyBlock (official)');
+  // без модели Hypixel (старый предмет) чужой пак остаётся главным
+  assert.equal(packTexture('GLISTENING_SCALE_OLD', undefined, 'all', { mc: 'paper' }).pack, 'FurfSky Reborn');
+});

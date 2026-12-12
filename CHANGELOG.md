@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.41
+
+- Иконки предметов с моделью Hypixel (`hypixel_skyblock:`): если другой пак (Hypixel Plus, FurfSky) отдал вместо иконки ванильную текстуру предмета (бумагу), поиск идёт дальше и берёт настоящую текстуру из официального пака.
+
 ## 0.5.36
 
 - Rift: условия входа в зоны сверены с вики и вынесены в справочник (`catalog/data/rift-facts.json`, узлы `rift_zone:*`, рёбра requires от таймчармов). Dreadfarm требует только Supreme Timecharm, Mountaintop — Vampiric Timecharm и 9:00 Rift Time; минимум Rift Time на входе: West Village 3:00, Village Plaza 8:00, Living Cave 5:00, Colosseum 15:00, Barrier Street 10:00. Гайд берёт текст условий из справочника.
