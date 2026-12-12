@@ -270,7 +270,7 @@
    "icon": "REDSTONE"
   },
   "fairy_souls": {
-    "gives": "Каждые 5 душ у Tia the Fairy: 10 SkyBlock XP, а на 17 обменах из 57 новый слот Backpack.",
+    "gives": "Каждые 5 душ у Tia the Fairy: 10 SkyBlock XP, а часть обменов открывает новый слот Backpack.",
    "title": "Fairy Souls",
    "titleEn": "Fairy Souls",
    "branch": "misc",
@@ -319,7 +319,7 @@
    "icon": "GOLDEN_DRAGON;4"
   },
   "taming_cap": {
-    "gives": "Каждый уровень Taming сверх обычного даёт +1 Pet Growth: +1% опыта всем питомцам.",
+    "gives": "George в Pet Care поднимает кап Taming на 1 за каждого питомца из своего списка (всего 10, с 50 до 60); каждый такой уровень даёт +1 Pet Growth: +1% опыта питомцам.",
    "title": "Кап Taming",
    "titleEn": "Taming cap",
    "branch": "taming",

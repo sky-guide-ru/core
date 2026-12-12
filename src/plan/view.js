@@ -4,7 +4,7 @@ import { planFor } from './planner.js';
 import { nodeInfo } from './describe.js';
 import { SOURCES, MILESTONES, REQUIRES } from './graph.js';
 import { goalEdges } from './tree.js';
-import { craftOf } from './catalog-link.js';
+import { craftOf, getCatalog } from './catalog-link.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
@@ -27,6 +27,9 @@ const acquireOf = id => {
     const line = `Крафт: ${cr.inputs.slice(0, 4).map(i => `${i.count > 1 ? i.count + ' ' : ''}${i.name}`).join(' + ')}${cr.req ? ` (${(/Slayer/.test(cr.req) ? cr.req.replace(/^Requires:?\s*/, 'нужно: ') : cr.req.replace(/^Requires:?\s*/, 'нужна коллекция '))})` : ''}`;
     return [{ from: id, kind: 'craft', title: { ru: line, en: line } }, ...direct.filter(s => !s.via).slice(0, 3).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }))];
   }
+  // способ получения словами из справочника (квест, испытание): «Trial of Fire (Dark Thicket)…»
+  const ob = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).find(x => x?.kind === 'obtainment' && x.text) : null;
+  if (ob) return [{ from: id, kind: 'obtainment', title: { ru: ob.text, en: ob.text } }];
   return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
 };
 
@@ -73,7 +76,14 @@ export function planView(ctx, opts = {}) {
   const pIdx = Math.max(0, STAGE_ORDER.indexOf(p.stage?.id));
   // в «Откроет» не тянем цели на два этапа и больше впереди игрока (новичку Garden не «открывает» питомца эндгейма)
   const near = k => { const i = STAGE_ORDER.indexOf(nodeInfo(k).stage); return i < 0 || i <= pIdx + 1; };
-  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && near(e.to)).map(e => e.to);
+  const liquid = Number(ctx.liquid) || 0;
+  const fo = { market: mode.market, style, price: typeof ctx.price === 'function' ? ctx.price : () => 0, liquid, me: pIdx };
+  // «откроет» называет только то, что после шага станет посильным: редкий дроп и дальние этапы туда не идут
+  const feasMemo = new Map();
+  const canDo = k => { if (!feasMemo.has(k)) { let r = true; try { r = feasibility(ctx, k, { ...fo, me: fo.me + 0 }).ok || feasibility(ctx, k, fo).kind === 'source'; } catch { r = true; } feasMemo.set(k, r); } return feasMemo.get(k); };
+  // ребро-источник считается «открывает» только когда источник даёт саму вещь цели, а не ингредиент где-то в её рецепте
+  const ownSource = e => { if (e.kind !== 'source') return true; const ms = MILESTONES[e.to] || {}; const own = new Set([...(ms.items || []), ...(ms.item ? [ms.item] : []), ...(ms.pet ? [ms.pet] : []), ...(/^item:/.test(e.to) ? [e.to.slice(5), e.to.slice(5).split(';')[0]] : [])]); return !e.via || own.has(e.via); };
+  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && near(e.to) && ownSource(e) && canDo(e.to)).map(e => e.to);
   const sameFamily = (a, b) => a.split(':')[0] === b.split(':')[0] && /^(catacombs|skill|slayer|hotm|hotf|garden|slayer_boss|floor)/.test(a);
 
   // цена: предметы цели по живым ценам (вещь цели или набор из milestone.buy, например 8 Summoning Eye)
@@ -106,8 +116,10 @@ export function planView(ctx, opts = {}) {
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
     const ruleLeg = MILESTONES[s.forGoal || s.id]?.check?.rule && leg ? leg : null; // цель-правило: название и «зачем» считает старый расчёт по профилю (конкретные числа)
     const own = ruleLeg?.why || (s.why || []).find(w => !w.to || !skippedIds.has(w.to))?.why;
-    const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
-    const generic = /следующий (тир|рубеж)|следующая ступень|^питомец /.test(own || '');
+    const hard = (a, b) => edges.some(e => e.from === a && e.to === b && e.kind !== 'opens');
+    const hardKids = new Set(edges.filter(e => e.from === (s.forGoal || s.id) && e.kind !== 'opens').map(e => e.to));
+    const useful = kids(s.forGoal || s.id).filter(k => hardKids.has(k)).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
+    const generic = /следующий (тир|рубеж|уровень)|следующая ступень|^питомец /.test(own || '');
     // ближайшее открытие дальше по той же линии уровней: «на Fishing 45 откроется Lord Jawbus»
     const ahead = () => {
       const start = s.forGoal || s.id; const seen = new Set([start]); let layer = [start];
@@ -115,7 +127,7 @@ export function planView(ctx, opts = {}) {
         const nxt = [];
         for (const id of layer) for (const k of kids(id)) {
           if (seen.has(k)) continue; seen.add(k);
-          if (!sameFamily(id, k)) return `Откроет на ${nameOf(id)}: ${opensTxt(id, kids(id).filter(x => !sameFamily(id, x)))}`;
+          if (!sameFamily(id, k)) { if (!hard(id, k)) continue; return `Откроет${id === start ? '' : ` на ${nameOf(id)}`}: ${opensTxt(id, kids(id).filter(x => !sameFamily(id, x) && hard(id, x)))}`; }
           nxt.push(k);
         }
         layer = nxt;
@@ -134,8 +146,8 @@ export function planView(ctx, opts = {}) {
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = noteTxt ? noteTxt.split(/(?<=\.)\s/)[0].replace(/^[^:]+:\s*/, m => (m.length < 28 ? '' : m)).slice(0, 150) : null;
     const why2 = why || gives;
-    return { ...s, ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: leg?.effort || timeOf(s, isItem), left: leftOf(s),
-      how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
+    return { ...s, ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
+      how: !isItem ? 'do' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
   const weak = new Map();
@@ -151,8 +163,6 @@ export function planView(ctx, opts = {}) {
     return { verdict: t.verdict, text: t.verdict === 'no-weapon' ? 'нужны кинжалы для этого тира' : lack ? `не хватает ${lack}` : 'пока не потянуть' };
   };
   // «по силам»: слабый бой (Slayer, Master Mode), этап, путь добычи и шансы по справочнику, цена входа — см. feasible.js
-  const liquid = Number(ctx.liquid) || 0;
-  const fo = { market: mode.market, style, price: typeof ctx.price === 'function' ? ctx.price : () => 0, liquid, me: pIdx };
   const skipped = [];
   const skip = (s, kind, reason) => skippedIds.add(s.forGoal || s.id) && skipped.push({ id: s.forGoal || s.id, title: nodeInfo(s.forGoal || s.id).title, branch: s.branch, icon: nodeInfo(s.forGoal || s.id).icon, kind, reason });
   const feasible = s => {
@@ -172,7 +182,8 @@ export function planView(ctx, opts = {}) {
   const isSetupId = s => s.id === 'feature:museum_api';
   const extras = all.filter(givesOf).map(s => { const info = nodeInfo(s.id); return { id: s.id, title: s.title, icon: info.icon, gives: givesOf(s), have: s.have, need: s.need, howto: s.howto || info.howto || null, branch: s.branch }; });
   const setup = all.filter(isSetupId).map(decorate);
-  const main = all.filter(s => !givesOf(s) && !isSetupId(s));
+  // событие (Traveling Zoo) по желанию не сделать: шагом не предлагаем
+  const main = all.filter(s => !givesOf(s) && !isSetupId(s) && !MILESTONES[s.forGoal || s.id]?.check?.event);
   const byBranch = new Map();
   for (const s of main) (byBranch.get(s.branch) || byBranch.set(s.branch, []).get(s.branch)).push(s);
   // направления на выбор игрока: ветки, где есть посильный шаг. hint — куда ближе всего, но выбирает игрок
@@ -211,7 +222,7 @@ export function planView(ctx, opts = {}) {
   const seenSkip = new Set();
   const KIND_ORDER = ['power', 'cost', 'odds', 'source', 'stage'];
   skipped.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
-  const skippedOut = skipped.filter(x => (opts.allSkipped || focus.includes(x.branch)) && !seenSkip.has(x.id) && seenSkip.add(x.id)).slice(0, opts.allSkipped ? 999 : 5);
+  const skippedOut = skipped.filter(x => (opts.allSkipped || (focus.includes(x.branch) && x.kind !== 'stage' && x.kind !== 'req')) && !seenSkip.has(x.id) && seenSkip.add(x.id)).slice(0, opts.allSkipped ? 999 : 5);
   return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next };
 }
 

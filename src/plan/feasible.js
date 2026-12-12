@@ -29,8 +29,8 @@ const reached = (ctx, node) => { const st = statusOf(ctx, node); return st.done 
 function reqOk(ctx, req) {
   let m;
   if (!req) return OK;
-  if ((m = /HotM (\d+)/.exec(req)) && !statusOf(ctx, `hotm:${m[1]}`).done) return fail('source', `нужен HotM ${m[1]}`, { need: `hotm:${m[1]}` });
-  if ((m = /(\w+) Slayer (\d+)/.exec(req))) { const k = SLAYER_NAME[m[1].toLowerCase()]; if (k && !statusOf(ctx, `slayer:${k}:${m[2]}`).done) return fail('source', `нужен ${m[1]} Slayer ${m[2]}`, { need: `slayer:${k}:${m[2]}` }); }
+  if ((m = /HotM (\d+)/.exec(req)) && !statusOf(ctx, `hotm:${m[1]}`).done) return fail('req', `нужен HotM ${m[1]}`, { need: `hotm:${m[1]}` });
+  if ((m = /(\w+) Slayer (\d+)/.exec(req))) { const k = SLAYER_NAME[m[1].toLowerCase()]; if (k && !statusOf(ctx, `slayer:${k}:${m[2]}`).done) return fail('req', `нужен ${m[1]} Slayer ${m[2]}`, { need: `slayer:${k}:${m[2]}` }); }
   return OK;
 }
 
@@ -45,6 +45,9 @@ function sourceOk(ctx, s, o, depth, seen) {
   if (s.kind === 'drop') {
     const b = /^(\w+?)_(\d)_BOSS$/.exec(s.by || ''); const key = b && SLAYER_BOSS[b[1]];
     if (key && !statusOf(ctx, `slayer_boss:${key}:${b[2]}`).done) return fail('source', `падает с босса «${ru(`slayer_boss:${key}:${b[2]}`)}», он ещё не побеждён`, { need: `slayer_boss:${key}:${b[2]}` });
+    // «.025% per Summoning Eye» (дроп с дракона): шанс при полном призыве из 8 глаз
+    const perEye = !s.chance && /([\d.]+)% per Summoning Eye/.exec(s.chanceText || '');
+    if (perEye && 100 / (+perEye[1] * 8) > RUNS_MAX) return fail('odds', `шанс ${String(+perEye[1]).replace('.', ',')}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около ${Math.round(100 / (+perEye[1] * 8))} драконов`, { runs: Math.round(100 / (+perEye[1] * 8)) });
     if (s.chance > 0 && 1 / s.chance > RUNS_MAX * 5) return fail('odds', `шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${Math.round(1 / s.chance)} убийств`, { runs: Math.round(1 / s.chance) });
     return OK;
   }
@@ -93,11 +96,8 @@ export function feasibility(ctx, id, o) {
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);
   if (!rung && si > o.me + 1) return fail('stage', `цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
-  // вход в ветку: вещи и возможности Dungeons, Kuudra, Rift и драконов не советуются, пока сама ветка закрыта
-  const entry0 = BRANCH_ENTRY[ms.branch];
-  if (entry0 && id !== entry0 && /^(item|feature|mob):/.test(id) && !reached(ctx, entry0)) return fail('source', `сначала «${ru(entry0)}»: без этого ветка закрыта`, { need: entry0 });
   // ступень лестницы снаряжения на два этапа ниже игрока: он её перерос, даже если носит вещь не из этой лестницы
-  if (ms.ladder && si >= 0 && si <= o.me - 2) return fail('past', 'ступень ниже твоего этапа');
+  if (ms.ladder && si >= 0 && si <= o.me - 1) return fail('past', 'ступень ниже твоего этапа');
   // редкий исход боя: нужный дракон выпадает не каждый призыв
   const dr = /^mob:(\w+)_ENDER_DRAGON_BOSS$/.exec(id);
   const dragon = dr && DRAGONS.find(d => d.key === dr[1].toLowerCase());
@@ -106,6 +106,9 @@ export function feasibility(ctx, id, o) {
     const n = Math.round(1 / dragon.chance);
     return fail('odds', `${dragon.name} появляется в ${pct(dragon.chance)} призывов: в среднем ${n} драконов${ms.buy?.SUMMONING_EYE ? `, это до ${n * ms.buy.SUMMONING_EYE} Summoning Eye` : ''}${entry > 0 ? ` (~${Math.round(entry * n / 1e6)} млн монет)` : ''}`, { runs: n });
   }
+  // вход в ветку: вещи и возможности Dungeons, Kuudra, Rift и драконов не советуются, пока сама ветка закрыта
+  const entry0 = BRANCH_ENTRY[ms.branch];
+  if (entry0 && id !== entry0 && /^(item|feature|mob):/.test(id) && !reached(ctx, entry0)) return fail('source', `сначала «${ru(entry0)}»: без этого ветка закрыта`, { need: entry0 });
   if (entry > 0 && o.market && entry > o.liquid) return fail('cost', `вход стоит ~${Math.round(entry / 1e5) / 10} млн монет, сейчас столько нет`);
   if (!/^item:/.test(id)) return OK;
   const items = ms.items || [id.slice(5)];

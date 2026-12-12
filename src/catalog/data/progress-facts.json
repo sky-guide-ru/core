@@ -171,6 +171,14 @@
    "note": "страница вики могла не обновиться после 0.28 (Mining Remastered); квест Rhys по профилю не проверяется"
   },
   {
+   "to": "hotm:2",
+   "needs": [
+    "island:mining_3"
+   ],
+   "src": "справочник: опыт HotM идёт с Commissions в Dwarven Mines (Mining 12)",
+   "checked": "2026-12-13"
+  },
+  {
    "to": "catacombs:1",
    "needs": [
     "floor:F0"
@@ -396,16 +404,6 @@
     "skill:combat:15"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "slayer_boss:enderman:5",
-   "needs": [
-    "slayer_boss:enderman:4",
-    "skill:combat:25",
-    "slayer:enderman:7"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
    "checked": "2026-12-12"
   },
   {
@@ -829,7 +827,7 @@
    "titleEn": "First Ender Dragon",
    "branch": "dragons",
    "stage": "mid",
-   "note": "вики hypixelskyblock.minecraft.wiki, The End и Ender Dragon: в The End с Combat 12, дракон зовётся 8 Summoning Eyes в Dragon's Nest; глаза падают с Special Zealot"
+   "note": "Дракона зовут 8 Summoning Eye на алтаре в Dragon's Nest (The End, Combat 12); глаза падают со Special Zealot, примерно 1 на 420 Zealot. Без своих глаз можно бить драконов, которых зовут другие: за место по урону тоже дают лут (гайд «Драконы и Zealots», вики The End и Ender Dragon)"
   },
   "island:fishing_1": {
    "title": "Backwater Bayou",

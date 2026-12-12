@@ -45,7 +45,7 @@ function trainStep(ctx, cond, forGoal) {
   return {
     id: cond, type: 'train', branch: branchOf(forGoal), have: st.have, need: st.need,
     title: info.title, wiki: info.wiki, howto: info.howto, forGoal,
-    why: [{ to: forGoal, why: nodeInfo(forGoal).title.ru }],
+    why: [{ to: forGoal, why: `Нужно для цели «${nodeInfo(forGoal).title.ru}»` }],
     weight: weightOf(forGoal), blockers: [],
   };
 }
@@ -72,6 +72,9 @@ export function planFor(ctx, opts = {}) {
     const branch = branchOf(id);
     const fam = famOf(id);
     if (fam && lowest.get(fam) !== id && !opts.keepRungs) continue;
+    // линия аксессуара: следующая ступень — только когда предыдущая уже есть
+    const line = MILESTONES[id]?.line; const li = line ? line.indexOf(MILESTONES[id].item) : -1;
+    if (li > 0 && MILESTONES[`item:${line[li - 1]}`] && !statusOf(ctx, `item:${line[li - 1]}`).done) continue;
     if (opts.branch && branch !== opts.branch) continue;
     const st = statusOf(ctx, id);
     if (MILESTONES[id]?.check?.rule && !ctx.legacy) continue; // оценщик без расчёта старых правил профиль не проверит
