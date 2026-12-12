@@ -159,7 +159,7 @@
   "mob:VANQUISHER_MONSTER": {
    "title": "Vanquisher: первое убийство",
    "titleEn": "Vanquisher: first kill",
-   "branch": "kuudra",
+   "branch": "combat",
    "stage": "late",
    "check": {
     "bestiaryKill": [

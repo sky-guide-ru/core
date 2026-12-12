@@ -9,7 +9,7 @@ import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
 import { masterReadiness } from '../calc/power.js';
-import { feasibility } from './feasible.js';
+import { feasibility, stageIdx } from './feasible.js';
 import { directionOf, directionTitle, directionOrder, branchTitle } from './directions.js';
 import { godActive, godHours } from '../guides/alchemy.js';
 import { profileMode } from '../lib/profile-mode.js';
@@ -41,13 +41,24 @@ const LEGACY_IDS = [
   [/^hotm:/, () => ['hotm', 'hotm-powder']], [/^hotf:/, () => ['hotf']], [/^(?:rep:|kuudra:|crimson:)/, () => ['crimson-rep', 'kuudra']],
   [/^(?:garden:|island:garden|feature:garden_plots)/, () => ['garden-crops', 'garden-plots']], [/^feature:rift/, () => ['rift-souls']],
 ];
+// старый шаг линии (Catacombs, этаж, тир Slayer) называет свой рубеж: к цели с другим рубежом его текст не подходит
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+function sameTarget(id, l) {
+  const text = `${l.title || ''} ${(l.how || []).join(' ')}`;
+  let m;
+  if ((m = /^slayer_boss:\w+:(\d)$/.exec(id))) { const other = [1, 2, 3, 4, 5].filter(t => t !== +m[1]).some(t => new RegExp(`\\bT${t}\\b`).test(text)); return new RegExp(`\\bT${m[1]}\\b`).test(text) || !other; }
+  if ((m = /^floor:([FM])(\d)$/.exec(id))) { const mine = new RegExp(`\\b${m[1]}${m[2]}\\b|Floor ${ROMAN[m[2]]}\\b`); const any = /\b[FM][1-7]\b/.test(text); return mine.test(text) || !any; }
+  if (/^catacombs:\d+$/.test(id)) return !/\b[FM][1-7]\b/.test(l.title || '') && !/Пройди [FM][0-7]/.test(text);
+  return true;
+}
 function legacyFor(id, legacy) {
   if (!legacy?.length) return null;
   const rule = MILESTONES[id]?.check?.rule;
   if (rule) { const hit = legacy.find(l => [].concat(rule).includes(l.id)); return hit ? pickLegacy(hit) : null; }
   const items = new Set([...(MILESTONES[id]?.items || []), ...(/^item:/.test(id) ? [id.slice(5)] : [])].map(i => i.split(';')[0]));
-  let hit = items.size ? legacy.find(l => (l.items || []).some(i => items.has(i.split(';')[0]))) : null;
-  for (const [re, f] of LEGACY_IDS) { const m = !hit && re.exec(id); if (m) hit = legacy.find(l => f(m).includes(l.id)); }
+  // старый шаг относится к цели, только когда он целиком про её вещи (шаг «Pet Score» с 22 питомцами — не про Lion)
+  let hit = items.size ? legacy.find(l => l.items?.length && l.items.every(i => items.has(i.split(';')[0]))) : null;
+  for (const [re, f] of LEGACY_IDS) { const m = !hit && re.exec(id); if (m) hit = legacy.find(l => f(m).includes(l.id) && sameTarget(id, l)); }
   if (!hit) return null;
   return pickLegacy(hit);
 }
@@ -98,6 +109,8 @@ export function planView(ctx, opts = {}) {
   const timeOf = (s, isItem) => {
     const id = s.forGoal || s.id, gap = s.need != null && s.have != null ? s.need - s.have : null;
     if (/^(skill|catacombs|slayer|hotm|hotf|garden):/.test(id)) { const lvl = s.have ?? 0; return gap == null ? 'часы' : lvl < 10 && gap <= 5 ? 'часы' : gap <= 1 && lvl < 30 ? 'часы' : 'дни'; }
+    // вход, который не купить (8 Summoning Eye без рынка), копится днями
+    if (MILESTONES[id]?.buy && !mode.market) return 'дни';
     if (/^(mob|slayer_boss|floor|kuudra|dojo):|^island:combat_3$/.test(id)) return 'часы';
     if (isItem) {
       const it = s.id.slice(5);
@@ -105,6 +118,7 @@ export function planView(ctx, opts = {}) {
       if (mode.market && style !== 'farm' && fo.price(it) > 0 && fo.price(it) <= liquid) return 'минуты';
       const rq = craftReqNode(it);
       if ((rq && !statusOf(ctx, rq).done) || katDays(it) >= 1) return 'дни';
+      if (getCatalog()?.items?.[it]?.labels?.path?.hours >= 8) return 'дни'; // оценка полного пути добычи из справочника
       return 'часы';
     }
     return 'минуты';
@@ -154,7 +168,7 @@ export function planView(ctx, opts = {}) {
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = noteTxt ? noteTxt.split(/(?<=\.)\s/)[0].replace(/^[^:]+:\s*/, m => (m.length < 28 ? '' : m)).slice(0, 150) : null;
     const why2 = why || gives;
-    return { ...s, ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
+    return { ...s, ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
       how: !isItem ? 'do' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
@@ -240,7 +254,7 @@ export function planView(ctx, opts = {}) {
   const tips = adviceTips(ctx, m, legacy, now[0]?.branch);
   // что не по силам сейчас и почему: по выбранным направлениям (opts.allSkipped — весь список, для проверки)
   const seenSkip = new Set();
-  const KIND_ORDER = ['power', 'cost', 'odds', 'source', 'stage'];
+  const KIND_ORDER = ['power', 'cost', 'odds', 'source', 'event', 'stage'];
   skipped.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
   const skippedOut = skipped.filter(x => (opts.allSkipped || (inFocus(x.branch) && x.kind !== 'stage' && x.kind !== 'req')) && !seenSkip.has(x.id) && seenSkip.add(x.id)).slice(0, opts.allSkipped ? 999 : 5);
   return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next };
