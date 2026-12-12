@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-12-fairyreward', date: '2026-12-12', kind: 'fix', title: 'Обмен Fairy Souls: верная награда',
+    items: [
+      'В [плане](roadmap) обмен у Tia обещает то, что он даёт: +10 SkyBlock XP, на части обменов слот Backpack.',
+    ],
+  },
+  {
     id: '2026-12-12-petsources', date: '2026-12-12', kind: 'fix', title: 'Вики: Ghoul и Tarantula после 0.28',
     items: [
       'В [вики](wiki): Ghoul падает Common с Crypt Ghoul и Golden Ghoul, Tarantula — с Arachne, дальше редкость поднимает Kat.',
