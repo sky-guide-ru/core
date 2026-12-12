@@ -244,7 +244,8 @@ test('роли: уровни, деньги и доступ — условия; �
 
 test('goalTree: сверху вниз, ветки расходятся, условия лежат на целях, а не нодами', () => {
   const t = goalTree();
-  assert.ok(t.roots.includes('ms:first-armor') && t.roots.includes('ms:first-weapon'));
+  assert.deepEqual(t.roots, ['ms:start']); // одно дерево с одним входом
+  assert.ok(t.nodes['ms:start'].children.includes('ms:first-armor') && t.nodes['ms:start'].children.includes('ms:first-weapon'));
   assert.ok(!t.roots.some(isCondition));
   assert.ok(Object.keys(t.nodes).every(id => !isCondition(id)));
   assert.ok(t.nodes['ms:first-armor'].children.includes('floor:F0'));
@@ -256,4 +257,31 @@ test('goalTree: сверху вниз, ветки расходятся, усло
   assert.ok(t.nodes['floor:F7'].children.includes('floor:M1'));
   for (const e of t.edges) assert.ok(t.nodes[e.from] && t.nodes[e.to], `${e.from}>${e.to}`);
   assert.ok(goalEdges().some(e => e.kind === 'requires'));
+});
+
+test('новичок упирается в цель, но получает шаг «подтяни условие» с цифрами (Combat 12 → 15)', () => {
+  const ctx = ctxOf(newbieMember());
+  const p = planFor(ctx);
+  const t = p.now.find(s => s.type === 'train' && s.id === 'skill:combat:15');
+  assert.ok(t, 'нет шага про Combat 15');
+  assert.equal(t.have, 12); assert.equal(t.need, 15);
+  assert.equal(t.forGoal, 'floor:F0');
+  assert.ok(t.title.ru.includes('Combat 15') && t.wiki);
+  assert.equal(new Set(p.now.map(s => s.branch)).size, p.now.length);
+});
+
+test('goalTree с профилем: у нод есть state, у дерева этап; «Старт» выполнен всегда', () => {
+  const ctx = ctxOf(newbieMember());
+  const t = goalTree({ ctx });
+  assert.equal(t.stage, 'novice');
+  assert.equal(t.nodes['ms:start'].state.done, true);
+  assert.equal(t.nodes['floor:F0'].state.ready, false);
+  assert.deepEqual(t.nodes['floor:F0'].state.blockers, ['skill:combat:15']);
+});
+
+test('цепочки тиров слееров ведут от «Старта» без обрывов: у каждой цели есть путь из корня', () => {
+  const t = goalTree();
+  const reach = new Set(['ms:start']); const q = ['ms:start'];
+  while (q.length) for (const c of t.nodes[q.shift()].children) if (!reach.has(c)) { reach.add(c); q.push(c); }
+  assert.deepEqual(Object.keys(t.nodes).filter(id => !reach.has(id)), []);
 });

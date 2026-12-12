@@ -15,6 +15,15 @@
    "check": {
     "ladder": "starter-weapon"
    }
+  },
+  "ms:start": {
+   "title": "Старт",
+   "titleEn": "Start",
+   "branch": "combat",
+   "stage": "novice",
+   "check": {
+    "always": true
+   }
   }
  },
  "requires": [
@@ -314,6 +323,48 @@
    "to": "kuudra:hot",
    "why": "победа на Basic открывает Hot и первую броню Kuudra",
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:first-armor",
+   "why": "с брони начинается путь: в ней проще качать Combat",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:first-weapon",
+   "why": "первый сильный меч нужен для первых боссов Slayers",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "kuudra:basic",
+   "why": "параллельная ветка: Crimson Isle и Kuudra открываются с Combat 22",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "slayer_boss:spider:1",
+   "to": "slayer_boss:spider:2",
+   "why": "сначала T1, потом T2: T2 Tarantula открывает Sven",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "slayer_boss:wolf:1",
+   "to": "slayer_boss:wolf:2",
+   "why": "сначала T1, потом T2 Sven Packmaster",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "slayer_boss:wolf:2",
+   "to": "slayer_boss:wolf:4",
+   "why": "T4 Sven открывает Voidgloom Seraph",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "slayer_boss:enderman:1",
+   "to": "slayer_boss:enderman:3",
+   "why": "T3 Voidgloom открывает Inferno Demonlord",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   }
  ],
  "nodes": {}

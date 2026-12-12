@@ -44,6 +44,7 @@ export function stateOf(ctx, id) {
     }
     case 'ms': {
       const ms = MILESTONES[id];
+      if (ms?.check?.always) return flag('milestone', true);
       if (ms?.check?.ladder) {
         const l = LADDERS.ladders.find(x => x.id === ms.check.ladder);
         return flag('milestone', l && ladderState(ctx, l).best >= 0);

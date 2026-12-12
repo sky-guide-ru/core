@@ -3,6 +3,8 @@
 import { REQUIRES, OPENS, MILESTONES, requirementOf } from './graph.js';
 import { isCondition } from './roles.js';
 import { nodeInfo } from './describe.js';
+import { statusOf } from './route.js';
+import { playerStage } from './stage.js';
 
 const flat = needs => needs.flatMap(n => (typeof n === 'string' ? [n] : n.any));
 
@@ -34,7 +36,8 @@ export function conditionsOf(id, seen = new Set()) {
 }
 
 /**
- * @returns {{ roots: string[], nodes: Record<string, object>, edges: object[] }}
+ * @param {{ ctx?: object, cards?: Map }} [opts] ctx — профиль игрока: у нод появится `state` (done/ready/blockers), у дерева `stage`
+ * @returns {{ roots: string[], nodes: Record<string, object>, edges: object[], stage?: string }}
  *   nodes[id] = nodeInfo + { conditions, children, parents }; roots — цели без входящих рёбер.
  */
 export function goalTree(opts = {}) {
@@ -45,8 +48,9 @@ export function goalTree(opts = {}) {
   const nodes = {};
   for (const id of [...ids].sort()) {
     nodes[id] = { ...nodeInfo(id, { card: opts.cards?.get?.(id) }), conditions: conditionsOf(id), children: [], parents: [] };
+    if (opts.ctx) { const st = statusOf(opts.ctx, id); nodes[id].state = { done: st.done, ready: st.ready, blockers: st.blockers }; }
   }
   for (const e of edges) { nodes[e.from].children.push(e.to); nodes[e.to].parents.push(e.from); }
   const roots = Object.keys(nodes).filter(id => !nodes[id].parents.length);
-  return { roots, nodes, edges };
+  return { roots, nodes, edges, ...(opts.ctx ? { stage: playerStage(opts.ctx.m).id } : {}) };
 }

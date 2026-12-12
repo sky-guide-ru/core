@@ -1,6 +1,8 @@
 // Маршрут по графу: что делать сейчас, что следующим этапом. Одна функция на страницу «Что делать» и на блоки в гайдах.
 import { MILESTONES, REQUIRES, OPENS } from './graph.js';
 import { statusOf } from './route.js';
+import { stateOf } from './state.js';
+import { nodeInfo } from './describe.js';
 import { goalEdges } from './tree.js';
 import { isCondition } from './roles.js';
 import { playerStage } from './stage.js';
@@ -33,6 +35,17 @@ const stepOf = (ctx, id, st) => ({
   weight: weightOf(id),
   blockers: st.blockers.map(b => ({ id: b, ...pick(statusOf(ctx, b)) })),
 });
+/** Шаг «выполни условие ради цели»: Combat 12 → 15, Catacombs, репутация. Откуда берётся (где качать) — в инструкции/вики ноды. */
+function trainStep(ctx, cond, forGoal) {
+  const st = stateOf(ctx, cond);
+  const info = nodeInfo(cond);
+  return {
+    id: cond, type: 'train', branch: branchOf(forGoal), have: st.have, need: st.need,
+    title: info.title, wiki: info.wiki, howto: info.howto, forGoal,
+    why: [{ to: forGoal, why: nodeInfo(forGoal).title.ru }],
+    weight: weightOf(forGoal), blockers: [],
+  };
+}
 const pick = ({ have, need }) => ({ have, need });
 
 /**
@@ -51,6 +64,9 @@ export function planFor(ctx, opts = {}) {
     const st = statusOf(ctx, id);
     if (st.done) continue;
     (st.ready ? ready : blocked).push(stepOf(ctx, id, st));
+    // цель мешают только условия (уровень, репутация…): игроку нужен шаг «подтяни условие», иначе он упрётся в цель без подсказки
+    const cond = st.blockers.length && st.blockers.every(isCondition) ? st.blockers[0] : null;
+    if (cond) ready.push(trainStep(ctx, cond, id));
   }
   const cmp = (a, b) => b.weight - a.weight || a.id.localeCompare(b.id);
   const best = new Map();
