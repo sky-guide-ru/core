@@ -196,5 +196,53 @@
  },
  "island:mineshaft": {
   "hotm": 7
+ },
+ "feature:cookie": {
+  "rule": "cookie"
+ },
+ "feature:fairy_souls": {
+  "rule": "fairy-collect"
+ },
+ "feature:minion_slots": {
+  "rule": "minions-slots"
+ },
+ "feature:pet_item": {
+  "rule": "pets-held-item"
+ },
+ "feature:pets_missing": {
+  "rule": "pets-missing"
+ },
+ "feature:pet_levels": {
+  "rule": "pets-level"
+ },
+ "feature:taming_cap": {
+  "rule": "pets-taming-cap"
+ },
+ "feature:equipment_slots": {
+  "rule": "gear-equipment"
+ },
+ "feature:gear_upgrades": {
+  "rule": "gear-upgrades"
+ },
+ "feature:accessory_power": {
+  "rule": [
+   "mp-power",
+   "mp-power-switch"
+  ]
+ },
+ "feature:hotm_powder": {
+  "rule": "hotm-powder"
+ },
+ "feature:garden_crops": {
+  "rule": "garden-crops"
+ },
+ "feature:dungeon_classes": {
+  "rule": "dungeon-classes"
+ },
+ "feature:enigma_souls": {
+  "rule": "rift-souls"
+ },
+ "feature:museum_api": {
+  "rule": "museum-api"
  }
 }

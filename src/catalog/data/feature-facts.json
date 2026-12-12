@@ -278,6 +278,141 @@
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
    "icon": "REDSTONE"
+  },
+  "cookie": {
+   "title": "Booster Cookie",
+   "titleEn": "Booster Cookie",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "BOOSTER_COOKIE"
+  },
+  "fairy_souls": {
+   "title": "Fairy Souls",
+   "titleEn": "Fairy Souls",
+   "branch": "misc",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "FAIRY_HELMET"
+  },
+  "minion_slots": {
+   "title": "Слоты миньонов",
+   "titleEn": "Minion slots",
+   "branch": "minions",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "COBBLESTONE_GENERATOR_1"
+  },
+  "pet_item": {
+   "title": "Предмет активному питомцу",
+   "titleEn": "Held item for the active pet",
+   "branch": "pets",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "PET_ITEM_ALL_SKILLS_BOOST_COMMON"
+  },
+  "pets_missing": {
+   "title": "Ключевые питомцы",
+   "titleEn": "Key pets",
+   "branch": "pets",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "ENDER_DRAGON;4"
+  },
+  "pet_levels": {
+   "title": "Питомцы до 100 уровня",
+   "titleEn": "Pets to level 100",
+   "branch": "pets",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "GOLDEN_DRAGON;4"
+  },
+  "taming_cap": {
+   "title": "Кап Taming",
+   "titleEn": "Taming cap",
+   "branch": "taming",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "PET_ITEM_TIER_BOOST"
+  },
+  "equipment_slots": {
+   "title": "Equipment: пустые слоты",
+   "titleEn": "Equipment slots",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MOLTEN_BELT"
+  },
+  "gear_upgrades": {
+   "title": "Улучшение основного снаряжения",
+   "titleEn": "Gear upgrades",
+   "branch": "accessories",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "RECOMBOBULATOR_3000"
+  },
+  "accessory_power": {
+   "title": "Accessory Power",
+   "titleEn": "Accessory Power",
+   "branch": "accessories",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MOLTEN_BELT"
+  },
+  "hotm_powder": {
+   "title": "Powder в перки HotM",
+   "titleEn": "HotM powder perks",
+   "branch": "mining",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MITHRIL_ORE"
+  },
+  "garden_crops": {
+   "title": "Crop Upgrades",
+   "titleEn": "Crop Upgrades",
+   "branch": "farming",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "COMPOST"
+  },
+  "dungeon_classes": {
+   "title": "Классы Dungeons",
+   "titleEn": "Dungeon classes",
+   "branch": "dungeons",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "DUNGEON_STONE"
+  },
+  "enigma_souls": {
+   "title": "Enigma Souls",
+   "titleEn": "Enigma Souls",
+   "branch": "rift",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "ENIGMA_CLOAK"
+  },
+  "museum_api": {
+   "title": "Museum API",
+   "titleEn": "Museum API",
+   "branch": "museum",
+   "stage": "novice",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MUSEUM_PORTAL"
   }
  }
 }

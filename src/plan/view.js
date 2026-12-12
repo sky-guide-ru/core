@@ -24,13 +24,15 @@ const LEGACY_IDS = [
 ];
 function legacyFor(id, legacy) {
   if (!legacy?.length) return null;
+  const rule = MILESTONES[id]?.check?.rule;
+  if (rule) { const hit = legacy.find(l => [].concat(rule).includes(l.id)); return hit ? pickLegacy(hit) : null; }
   const items = new Set([...(MILESTONES[id]?.items || []), ...(/^item:/.test(id) ? [id.slice(5)] : [])].map(i => i.split(';')[0]));
   let hit = items.size ? legacy.find(l => (l.items || []).some(i => items.has(i.split(';')[0]))) : null;
   for (const [re, f] of LEGACY_IDS) { const m = !hit && re.exec(id); if (m) hit = legacy.find(l => f(m).includes(l.id)); }
   if (!hit) return null;
-  const { id: lid, title, why, how, calc, payoff, cost, guide, items: its, itemNames, effort } = hit;
-  return { id: lid, title, why, how, calc, payoff, cost, guide, items: its, itemNames, effort };
+  return pickLegacy(hit);
 }
+const pickLegacy = ({ id, title, why, how, calc, payoff, cost, guide, items, itemNames, effort }) => ({ id, title, why, how, calc, payoff, cost, guide, items, itemNames, effort });
 /** Что откроется сразу за целью: её прямые дети в графе, которые ещё не выполнены (по порядку маршрута) */
 const nameOf = id => title2(nodeInfo(id).title);
 const title2 = t => t?.ru || t?.en || '';
@@ -45,7 +47,8 @@ export function planView(ctx, opts = {}) {
   const mode = profileMode(m.gameMode);
   // без рынка «купить» невозможно: стиль принудительно «фармить»
   const style = !mode.market ? 'farm' : STYLES.includes(opts.style) ? opts.style : 'auto';
-  const p = planFor(ctx, { max: (opts.max ?? 5) + 3 });
+  const legacy = (opts.legacy || []).filter(l => !l.done);
+  const p = planFor({ ...ctx, legacy }, { max: (opts.max ?? 5) + 3 });
   const allowed = s => mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
@@ -54,7 +57,7 @@ export function planView(ctx, opts = {}) {
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
     const acquire = acquireOf(s.id);
-    const leg = legacyFor(s.forGoal || s.id, opts.legacy);
+    const leg = legacyFor(s.forGoal || s.id, legacy);
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
     const own = s.why?.[0]?.why;
     const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k));
@@ -78,8 +81,5 @@ export function planView(ctx, opts = {}) {
     const list = g.unlocks.filter(u => direct.has(u.id));
     return { ...g, unlocks: (list.length ? list : g.unlocks.slice(0, 1)).slice(0, 4).map(u => ({ id: u.id, title: u.title, branch: u.branch })) };
   }).sort((a, b) => /^collection:/.test(a.blocker.id) - /^collection:/.test(b.blocker.id) || b.unlocks.length - a.unlocks.length || a.blocker.id.localeCompare(b.blocker.id)).slice(0, opts.nextMax ?? 6);
-  // что осталось из старого плана и не вошло в маршрут: ничего не теряем
-  const shown = new Set([...now.map(s => s.legacy?.id), ...next.flatMap(g => g.unlocks.map(u => legacyFor(u.id, opts.legacy)?.id))].filter(Boolean));
-  const extra = (opts.legacy || []).filter(l => !shown.has(l.id) && !l.done).slice(0, 12);
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, extra, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, next };
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, next };
 }

@@ -21,6 +21,13 @@ export const HOWTO = {
     step('Держи Strength и Crit Damage примерно равными', 'Они перемножаются: удар растёт быстрее, когда оба стата близки. Перекос показан в блоке «Статы: что они дают».'),
     step('Не забывай про живучесть', 'Health и Defense дают EHP. Если босс убивает за пару ударов, урон уже не важен: сначала броня.'),
   ],
+  'dragon-superior': [
+    step('Набери 8 Summoning Eye', 'Ender Dragon вызывают восемью глазами. Глаз падает с Special Zealot (Zealot и Zealot Bruiser иногда зовут его), ещё его можно получить у Draconic Altar за жертву драконьей брони.', ['SUMMONING_EYE']),
+    step('Прокачай шанс Superior рекомбобуляторами', 'Каждый Recombobulator 3000 на глазе поднимает шанс Superior Dragon: 12,5% с одним глазом, 100% с восемью.', ['RECOMBOBULATOR_3000']),
+    step('Положи глаза в Ender Altar', 'ПКМ по пустой рамке в центре Dragon\'s Nest (/warp drag). Когда положен восьмой, дракон появляется и бой начинается.'),
+    step('Бей дракона: у Superior 1650 урона', 'Superior сильнее остальных 6 видов, поэтому нужна живучесть. Сначала разбей Ender Crystal на шипах, потом стреляй.', ['DRAGON_SHORTBOW']),
+    step('Набирай Dragon Weight', 'Чем больше урона нанесено и чем лучше место, тем выше вклад: от него зависит дроп (броня Superior Dragon, Essence Dragon, Draconic Talisman).'),
+  ],
   dragons: [
     step('Доберись до Dragon\'s Nest', 'Нужен Combat 12. С острова The End иди вниз по тропе к воротам гнезда или телепортируйся: /warp drag ведёт прямо в гнездо.', ['DRAGON_NEST_TRAVEL_SCROLL']),
     step('Фарми Zealot ради Summoning Eye', 'Примерно один Zealot из 420 вызывает Special Zealot: убей его, и Summoning Eye твой.', ['SUMMONING_EYE']),

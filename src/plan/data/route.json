@@ -141,6 +141,7 @@
    "item": "VAMPIRE_DENTIST_RELIC"
   },
   "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
+   "howto": "dragon-superior",
    "title": "Superior Dragon",
    "titleEn": "Superior Dragon",
    "branch": "dragons",
@@ -751,6 +752,96 @@
    "to": "feature:enigma_cloak",
    "why": "Enigma продаёт плащ в Wyld Woods, первой зоне Rift",
    "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:cookie",
+   "why": "доступно с нуля: Booster Cookie даёт бонусы ко всему и не зависит от уровня",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:fairy_souls",
+   "why": "доступно с нуля: феи есть на каждом острове, обмен у Tia",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:minion_slots",
+   "why": "доступно с нуля: миньоны работают и пока ты играешь, и пока тебя нет",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:museum_api",
+   "why": "доступно с нуля: сайт видит музей, только если включён Museum API",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:pet_item",
+   "why": "доступно с нуля: предмет активному питомцу даёт бонус сразу",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:pet_item",
+   "to": "feature:pets_missing",
+   "why": "после предмета — добрать ключевые питомцы под свои занятия",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:pets_missing",
+   "to": "feature:pet_levels",
+   "why": "ключевые питомцы нужно докачать до 100 уровня",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:pet_levels",
+   "to": "feature:taming_cap",
+   "why": "Taming поднимает силу всех питомцев; кап растёт за питомцев у George",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:equipment_slots",
+   "why": "доступно с нуля: пустой слот Equipment — потерянные статы",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:equipment_slots",
+   "to": "feature:gear_upgrades",
+   "why": "после заполнения слотов — довести основное снаряжение улучшениями",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag",
+   "to": "feature:accessory_power",
+   "why": "Power Stone даёт стат от Magical Power; его выбирают в Accessory Bag",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "hotm:3",
+   "to": "feature:hotm_powder",
+   "why": "Powder вкладывают в перки HotM, когда они открыты",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:garden",
+   "to": "feature:garden_crops",
+   "why": "Crop Upgrades дают Farming Fortune в Garden",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "floor:F1",
+   "to": "feature:dungeon_classes",
+   "why": "классы Dungeons качаются в заходах с F1",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "feature:enigma_souls",
+   "why": "Enigma Souls собирают в Rift после входа",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
   }
  ],
  "nodes": {
@@ -1079,6 +1170,7 @@
    "icon": "SUMMONING_EYE"
   },
   "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
+   "howto": "dragon-superior",
    "icon": "SUPERIOR_DRAGON_HELMET"
   },
   "island:fishing_1": {

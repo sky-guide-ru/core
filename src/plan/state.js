@@ -27,6 +27,7 @@ export function checkDone(ctx, c, id) {
   if (c.always) return true;
   if (c.ladder) { const l = LADDERS.ladders.find(x => x.id === c.ladder); return !!l && ladderState(ctx, l).best >= 0; }
   if (c.ladderTier) { const l = LADDERS.ladders.find(x => x.id === c.ladderTier[0]); return !!l && ladderState(ctx, l).best >= c.ladderTier[1]; }
+  if (c.rule) return ctx.legacy ? !ctx.legacy.some(l => [].concat(c.rule).includes(l.id)) : false; // оценщик: цель выполнена, когда правило расчёта больше не даёт шаг
   if (c.owned) return c.owned.some(i => ctx.owned?.has(i));
   if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));
   if (c.any) return c.any.some(x => checkDone(ctx, x, id));

@@ -32,6 +32,9 @@ export function expandGraph(g) {
     else if ((m = /^slayer:(\w+):(\d+)$/.exec(c))) (used.slayer[m[1]] ||= new Set()).add(+m[2]);
     else if ((m = /^catacombs:(\d+)$/.exec(c))) used.cata.add(+m[1]);
   }
+  // рубежи скиллов каждые 5 уровней (до 50: ниже кап ни у одного скилла) и уровни Slayer 1–9: цели, которые игрок качает сам
+  for (const s of ['combat', 'mining', 'farming', 'foraging', 'fishing', 'enchanting', 'alchemy', 'taming', 'carpentry', 'hunting']) for (let n = 5; n <= 50; n += 5) (used.skill[s] ||= new Set()).add(n);
+  for (const b of ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire']) for (let n = 1; n <= 9; n++) (used.slayer[b] ||= new Set()).add(n);
   const chain = (ids, make, rootFrom, rootWhy, nodeWhy) => {
     ids.forEach((n, i) => {
       const id = make(n);
