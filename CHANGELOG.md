@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## Не выпущено (core#231, номер поставит выпуск, предложение 0.6.0)
+- catalog: возможности и меню SkyBlock — узлы feature:* (Forge, Museum, Bestiary, Accessory Bag и слоты Redstone, Kat, Experimentation Table, God Potion, Dark Auction, Rift…) с условиями открытия (data/feature-facts.json); plan читает их оттуда, свои вехи удалены
 - plan: ступени лестниц снаряжения и линии аксессуаров — вещи справочника (item:ID), порядок и тиры из catalog/gear.js; свой id остался только у семейства Kuudra (ld:kuudra-armor:N)
 - catalog: узлы Crimson Isle в справочнике — crimson:faction, rep:any:N (1000/3000/7000/12000, титулы и SkyBlock XP), dojo:start и dojo:belt:* (data/crimson-facts.json); репутация ведёт к тирам Kuudra. plan: свои вехи Rift (зоны, таймчармы), фракции, репутации и Dojo удалены, берутся из справочника (rift_zone:*, item:RIFT_TROPHY_*)
 - plan: цели переименованы в id справочника: hotm:N, hotf:N, garden:N, skill:*:N, slayer:*:N, catacombs:N, rep:any:N, island:* (crystal_hollows, mining_3, crimson_isle, mineshaft, combat_3, garden, fishing_1); условие с записью в графе — и условие, и своя цель (`isGoal`)

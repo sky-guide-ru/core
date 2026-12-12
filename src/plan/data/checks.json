@@ -1,0 +1,77 @@
+{
+ "feature:forge": {
+  "conds": true
+ },
+ "feature:trophy_charm": {
+  "conds": true
+ },
+ "feature:kat_rare": {
+  "conds": true
+ },
+ "feature:kat_epic": {
+  "conds": true
+ },
+ "feature:experimentation_table": {
+  "conds": true
+ },
+ "feature:god_potion": {
+  "conds": true
+ },
+ "feature:garden_plots": {
+  "gardenPlots": 24
+ },
+ "feature:galatea": {
+  "skill": [
+   "hunting",
+   1
+  ]
+ },
+ "feature:museum": {
+  "museum": true
+ },
+ "feature:bestiary": {
+  "bestiary": 1
+ },
+ "feature:dark_auction": {
+  "conds": true
+ },
+ "feature:traveling_zoo": {
+  "event": true
+ },
+ "feature:accessory_bag": {
+  "always": true
+ },
+ "feature:tuning": {
+  "conds": true
+ },
+ "feature:rift": {
+  "riftArea": "wyld_woods"
+ },
+ "feature:enigma_cloak": {
+  "rift": "cloak"
+ },
+ "feature:accessory_bag_redstone_2": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_3": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_4": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_5": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_6": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_7": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_8": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_9": {
+  "conds": true
+ }
+}

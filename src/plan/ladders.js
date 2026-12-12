@@ -4,7 +4,7 @@ import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 
 const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';
-const SKIP = new Set(['starter-armor', 'starter-weapon']); // они уже рубежи ms:first-armor и ms:first-weapon
+const SKIP = new Set();
 const STAGES = ['early', 'mid', 'late', 'endgame'];
 const BY = 'Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)';
 

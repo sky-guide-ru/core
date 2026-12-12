@@ -21,6 +21,7 @@ const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', 
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
+const FEATURE_FACTS = JSON.parse(fs.readFileSync(new URL('./data/feature-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
@@ -287,6 +288,11 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const [zone, f] of Object.entries(RIFT_FACTS.zones)) {
     nodes.set(`rift_zone:${zone}`, { id: `rift_zone:${zone}`, kind: 'rift_zone', title: zone, minRiftMinutes: f.minRiftMinutes || 0 });
     for (const c of f.charms) if (cards.has(`RIFT_TROPHY_${c.toUpperCase()}`)) E(`item:RIFT_TROPHY_${c.toUpperCase()}`, `rift_zone:${zone}`, 'requires', { hard: true });
+  }
+  // возможности и меню SkyBlock (data/feature-facts.json): узел на возможность, рёбра requires от условий открытия
+  for (const [id, f] of Object.entries(FEATURE_FACTS.features)) {
+    nodes.set(`feature:${id}`, { id: `feature:${id}`, kind: 'feature', title: f.title, titleEn: f.titleEn, branch: f.branch, stage: f.stage, ...(f.icon ? { icon: f.icon } : {}), ...(f.note ? { note: f.note } : {}) });
+    for (const need of f.requires) E(need, `feature:${id}`, 'requires');
   }
   // Crimson Isle: фракция, репутация (пороги тиров Kuudra и титулы) и пояса Dojo (data/crimson-facts.json, вики)
   nodes.set('crimson:faction', { id: 'crimson:faction', kind: 'faction', title: 'Фракция Crimson Isle', via: CRIMSON_FACTS.faction.via });

@@ -1,0 +1,283 @@
+{
+ "$comment": "Возможности и меню SkyBlock, которых нет в других данных справочника (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): открытие по условию. Граф: узлы feature:<id>, рёбра requires от условий. branch/stage — ветка и этап для «Что делать» и вики.",
+ "features": {
+  "forge": {
+   "title": "The Forge",
+   "titleEn": "The Forge",
+   "branch": "mining",
+   "stage": "early",
+   "requires": [
+    "hotm:2"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md: «Forge с HotM 2 — совпадает (вики The_Forge)»",
+   "note": "",
+   "icon": "ANVIL"
+  },
+  "trophy_charm": {
+   "title": "Charm (зачарование удочки)",
+   "titleEn": "Charm (rod enchantment)",
+   "branch": "fishing",
+   "stage": "mid",
+   "requires": [
+    "skill:enchanting:25"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Charm: накладывается на удочку с Enchanting 25",
+   "note": "",
+   "icon": "CHARM;5"
+  },
+  "kat_rare": {
+   "title": "Kat: питомец до Rare",
+   "titleEn": "Kat: pet to Rare",
+   "branch": "taming",
+   "stage": "early",
+   "requires": [
+    "skill:taming:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kat: Taming 1 — Uncommon, 5 — Rare, 10 — Epic, 20 — Legendary",
+   "note": "",
+   "icon": "KAT_FLOWER"
+  },
+  "kat_epic": {
+   "title": "Kat: до Epic и тренировка у Fann",
+   "titleEn": "Kat: to Epic and Fann training",
+   "branch": "taming",
+   "stage": "mid",
+   "requires": [
+    "skill:taming:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kat: Epic с Taming 10; Fann: тренировка с Taming 10",
+   "note": "",
+   "icon": "PET_ITEM_TIER_BOOST"
+  },
+  "experimentation_table": {
+   "title": "Experimentation Table",
+   "titleEn": "Experimentation Table",
+   "branch": "enchanting",
+   "stage": "early",
+   "requires": [
+    "skill:enchanting:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Experimentation Table: Enchanting 10",
+   "note": "",
+   "icon": "EXPERIMENTATION_TABLE"
+  },
+  "god_potion": {
+   "title": "God Potion на 24 часа",
+   "titleEn": "24-hour God Potion",
+   "branch": "alchemy",
+   "stage": "late",
+   "requires": [
+    "skill:alchemy:50"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, God Potion: длительность 12 + 0,24 × уровень Alchemy ч, максимум 24 ч на Alchemy 50",
+   "note": "",
+   "icon": "GOD_POTION"
+  },
+  "garden_plots": {
+   "title": "Участки Garden",
+   "titleEn": "Garden plots",
+   "branch": "farming",
+   "stage": "mid",
+   "requires": [
+    "island:garden"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Garden: 24 участка, открываются за Compost у Desk",
+   "note": "24 участка (5×5 с Barn в центре), открываются за Compost или Compost Bundle у Desk",
+   "icon": "GARDEN_SACK"
+  },
+  "galatea": {
+   "title": "Остров Galatea (Hunting)",
+   "titleEn": "Galatea (Hunting)",
+   "branch": "hunting",
+   "stage": "mid",
+   "requires": [
+    "skill:foraging:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Galatea: Foraging 12 (в инфобоксе)",
+   "note": "",
+   "icon": "ENCHANTED_JUNGLE_LOG"
+  },
+  "museum": {
+   "title": "Museum: первые пожертвования",
+   "titleEn": "Museum: first donations",
+   "branch": "museum",
+   "stage": "early",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Museum: доступен всем, кроме Stranded и Bingo (там закрыт); пожертвования по профилю не отслеживаются",
+   "note": "вики hypixelskyblock.minecraft.wiki, Museum: доступен всем, кроме Stranded и Bingo (там закрыт); пожертвования по профилю не отслеживаются",
+   "icon": "MUSEUM_PORTAL"
+  },
+  "bestiary": {
+   "title": "Bestiary: первые вехи",
+   "titleEn": "Bestiary: first milestones",
+   "branch": "bestiary",
+   "stage": "early",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Bestiary: начать — поговорить с Bramass Beastslayer в Spiders Den (по профилю не видно)",
+   "note": "вики hypixelskyblock.minecraft.wiki, Bestiary: начать — поговорить с Bramass Beastslayer в Spiders Den (по профилю не видно)",
+   "icon": "BONE"
+  },
+  "dark_auction": {
+   "title": "Dark Auction",
+   "titleEn": "Dark Auction",
+   "branch": "market",
+   "stage": "mid",
+   "requires": [
+    "money:400000"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dark Auction: вход с 400K монет в кошельке",
+   "note": "вики hypixelskyblock.minecraft.wiki, Dark Auction: каждые 3 игровых дня, вход с 400K монет в кошельке; Ironman может, Stranded и Bingo нет; когда сейчас выпадает Midas Staff — вики пометила как устаревшее",
+   "icon": "MIDAS_STAFF"
+  },
+  "traveling_zoo": {
+   "title": "Traveling Zoo",
+   "titleEn": "Traveling Zoo",
+   "branch": "taming",
+   "stage": "early",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Traveling Zoo: событие в Hub, Oringo в Village три игровых дня и продаёт питомцев; в профиле не видно",
+   "note": "вики hypixelskyblock.minecraft.wiki, Traveling Zoo: событие в Hub, Oringo в Village три игровых дня и продаёт питомцев; в профиле не видно",
+   "icon": "ORINGO_NPC"
+  },
+  "accessory_bag": {
+   "title": "Accessory Bag: 18 слотов",
+   "titleEn": "Accessory Bag: 18 slots",
+   "branch": "accessories",
+   "stage": "novice",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; ещё слоты: Redstone Dust (до +48), Jacobus за монеты (до 10M за +2) и Elizabeth в Account & Profile Upgrades — бесплатно, от",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; ещё слоты: Redstone Dust (до +48), Jacobus за монеты (до 10M за +2) и Elizabeth в Account & Profile Upgrades — бесплатно, открывается по времени (+2 слота за 4 дня и дальше дольше); число слотов в API не видно",
+   "icon": "JACOBUS_REGISTER"
+  },
+  "tuning": {
+   "title": "Tuning Points (Accessory Power 10)",
+   "titleEn": "Tuning Points (Accessory Power 10)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "mp:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Magical Power: 1 Tuning Point за каждые 10 Accessory Power",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: каждые 10 Accessory Power дают 1 Tuning Point у Maxwell",
+   "icon": "ACCESSORY_ENRICHMENT"
+  },
+  "rift": {
+   "title": "Rift: вход",
+   "titleEn": "Rift: entry",
+   "branch": "rift",
+   "stage": "early",
+   "requires": [
+    "sb:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: открывается с SkyBlock Level 12",
+   "note": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: вход через Wizard Tower с SkyBlock Level 12 и Dimensional Infusion (бесплатный раз в 4 часа, Rift Prism, 32 Grand Experience Bottle или 200 Bits)",
+   "icon": "RIFT_PRISM"
+  },
+  "enigma_cloak": {
+   "title": "Enigma Cloak",
+   "titleEn": "Enigma Cloak",
+   "branch": "rift",
+   "stage": "early",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time",
+   "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time",
+   "icon": "ENIGMA_CLOAK"
+  },
+  "accessory_bag_redstone_2": {
+   "title": "Accessory Bag: +6 слотов (Redstone II)",
+   "titleEn": "Accessory Bag: +6 slots (Redstone 2)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "coll:REDSTONE:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_3": {
+   "title": "Accessory Bag: +12 слотов (Redstone III)",
+   "titleEn": "Accessory Bag: +12 slots (Redstone 3)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "coll:REDSTONE:3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_4": {
+   "title": "Accessory Bag: +18 слотов (Redstone IV)",
+   "titleEn": "Accessory Bag: +18 slots (Redstone 4)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "coll:REDSTONE:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_5": {
+   "title": "Accessory Bag: +24 слотов (Redstone V)",
+   "titleEn": "Accessory Bag: +24 slots (Redstone 5)",
+   "branch": "accessories",
+   "stage": "mid",
+   "requires": [
+    "coll:REDSTONE:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_6": {
+   "title": "Accessory Bag: +30 слотов (Redstone VI)",
+   "titleEn": "Accessory Bag: +30 slots (Redstone 6)",
+   "branch": "accessories",
+   "stage": "mid",
+   "requires": [
+    "coll:REDSTONE:6"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_7": {
+   "title": "Accessory Bag: +36 слотов (Redstone VII)",
+   "titleEn": "Accessory Bag: +36 slots (Redstone 7)",
+   "branch": "accessories",
+   "stage": "late",
+   "requires": [
+    "coll:REDSTONE:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_8": {
+   "title": "Accessory Bag: +42 слотов (Redstone VIII)",
+   "titleEn": "Accessory Bag: +42 slots (Redstone 8)",
+   "branch": "accessories",
+   "stage": "late",
+   "requires": [
+    "coll:REDSTONE:8"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_9": {
+   "title": "Accessory Bag: +48 слотов (Redstone IX)",
+   "titleEn": "Accessory Bag: +48 slots (Redstone 9)",
+   "branch": "accessories",
+   "stage": "endgame",
+   "requires": [
+    "coll:REDSTONE:9"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  }
+ }
+}

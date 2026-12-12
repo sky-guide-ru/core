@@ -11,15 +11,15 @@ const ANCHOR = { mining: 'island:mining_3', farming: 'island:garden', foraging: 
 const MOB_GOAL = { BAL_BOSS: 'island:crystal_hollows', SCATHA_MONSTER: 'island:crystal_hollows', YOUNG_ENDER_DRAGON_BOSS: 'island:combat_3' };
 // NPC → цель доступа к нему (вики hypixelskyblock.minecraft.wiki, 12.12.2026): Oringo — событие Traveling Zoo в Hub; Bea и Angler Marvin в Hub с нуля;
 // Agatha (Murkwater Loch) и Miria (Torrhus Canyon) — Galatea; Pesthunter Phillip — с Garden 5; Junker Joel — Backwater Bayou (Fishing 5 + Captain Baha); Golden Dragon Egg — Dragon's Lair в Crystal Hollows
-const NPC_GOAL = { ORINGO: 'ms:traveling-zoo', BEA: 'ms:start', ANGLER_MARVIN: 'ms:start', AGATHA: 'ms:hunting-galatea', MIRIA: 'ms:hunting-galatea', PESTHUNTER_PHILLIP: 'garden:5', JUNKER_JOEL: 'island:fishing_1', GOLDEN_DRAGON_EGG: 'island:crystal_hollows' };
+const NPC_GOAL = { ORINGO: 'feature:traveling_zoo', BEA: 'ms:start', ANGLER_MARVIN: 'ms:start', AGATHA: 'feature:galatea', MIRIA: 'feature:galatea', PESTHUNTER_PHILLIP: 'garden:5', JUNKER_JOEL: 'island:fishing_1', GOLDEN_DRAGON_EGG: 'island:crystal_hollows' };
 const NPC_WHERE = { BEA: 'Bea в Pet Care (Hub)', ANGLER_MARVIN: 'Angler Marvin в Fishing Outpost (Hub)' };
 // питомцы без рецепта в NEU — по вики: откуда берутся
 const WIKI_PET = {
   ARMADILLO: { from: 'island:crystal_hollows', kind: 'wiki_drop', how: 'яйцо Prehistoric Egg из сундуков Crystal Hollows и Crystal Nucleus, вылупляется за шаги' },
   BLAZE: { coll: { id: 'BLAZE_ROD', tier: 6 }, how: 'крафт после Blaze Rod VI' },
   ORCHID_MANTIS: { from: 'island:garden', kind: 'wiki_drop', how: 'Floral Gelatin с Wild Rose в Garden' },
-  JELLYFISH: { from: 'ms:dark-auction', kind: 'auction', how: 'Dark Auction' },
-  TURTLE: { from: 'ms:dark-auction', kind: 'auction', how: 'Dark Auction' },
+  JELLYFISH: { from: 'feature:dark_auction', kind: 'auction', how: 'Dark Auction' },
+  TURTLE: { from: 'feature:dark_auction', kind: 'auction', how: 'Dark Auction' },
   KUUDRA: { from: 'kuudra:basic', kind: 'wiki_drop', how: 'коллекция Kuudra I' },
   DROPLET_WISP: { slayer: { boss: 'blaze', level: 1 }, how: 'крафт после Blaze Slayer 1' },
   FROST_WISP: { from: 'slayer_boss:blaze:1', kind: 'slayer_drop', how: 'улучшение Wisp Upgrade Stone из дропа Inferno Demonlord (тир босса вики не называет)', verified: false },

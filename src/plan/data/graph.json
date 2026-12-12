@@ -1,21 +1,5 @@
 {
  "milestones": {
-  "ms:first-armor": {
-   "title": "Первая боевая броня",
-   "branch": "combat",
-   "stage": "novice",
-   "check": {
-    "ladder": "starter-armor"
-   }
-  },
-  "ms:first-weapon": {
-   "title": "Первый сильный меч",
-   "branch": "combat",
-   "stage": "novice",
-   "check": {
-    "ladder": "starter-weapon"
-   }
-  },
   "ms:start": {
    "title": "Старт",
    "titleEn": "Start",
@@ -28,15 +12,6 @@
   "island:mining_3": {
    "title": "Dwarven Mines",
    "titleEn": "Dwarven Mines",
-   "branch": "mining",
-   "stage": "early",
-   "check": {
-    "conds": true
-   }
-  },
-  "ms:mining-forge": {
-   "title": "The Forge",
-   "titleEn": "The Forge",
    "branch": "mining",
    "stage": "early",
    "check": {
@@ -102,15 +77,6 @@
     ]
    },
    "item": "TROPHY_LINE"
-  },
-  "ms:trophy-charm": {
-   "title": "Charm (зачарование удочки)",
-   "titleEn": "Charm (rod enchantment)",
-   "branch": "fishing",
-   "stage": "mid",
-   "check": {
-    "conds": true
-   }
   },
   "mob:THUNDER_SC": {
    "title": "Thunder (лава Crimson Isle)",
@@ -184,42 +150,6 @@
    },
    "item": "HONEYCOMB_NECKLACE"
   },
-  "ms:taming-rare": {
-   "title": "Kat: питомец до Rare",
-   "titleEn": "Kat: pet to Rare",
-   "branch": "taming",
-   "stage": "early",
-   "check": {
-    "conds": true
-   }
-  },
-  "ms:taming-epic": {
-   "title": "Kat: до Epic и тренировка у Fann",
-   "titleEn": "Kat: to Epic and Fann training",
-   "branch": "taming",
-   "stage": "mid",
-   "check": {
-    "conds": true
-   }
-  },
-  "ms:enchanting-table": {
-   "title": "Experimentation Table",
-   "titleEn": "Experimentation Table",
-   "branch": "enchanting",
-   "stage": "early",
-   "check": {
-    "conds": true
-   }
-  },
-  "ms:alchemy-god-potion": {
-   "title": "God Potion на 24 часа",
-   "titleEn": "24-hour God Potion",
-   "branch": "alchemy",
-   "stage": "late",
-   "check": {
-    "conds": true
-   }
-  },
   "item:BLOODBADGE": {
    "title": "Bloodbadge и Vampiric Timecharm",
    "titleEn": "Bloodbadge and Vampiric Timecharm",
@@ -261,48 +191,6 @@
    "check": {
     "garden": "started"
    }
-  },
-  "ms:garden-plots": {
-   "title": "Участки Garden",
-   "titleEn": "Garden plots",
-   "branch": "farming",
-   "stage": "mid",
-   "check": {
-    "gardenPlots": 24
-   },
-   "note": "24 участка (5×5 с Barn в центре), открываются за Compost или Compost Bundle у Desk"
-  },
-  "ms:hunting-galatea": {
-   "title": "Остров Galatea (Hunting)",
-   "titleEn": "Galatea (Hunting)",
-   "branch": "hunting",
-   "stage": "mid",
-   "check": {
-    "skill": [
-     "hunting",
-     1
-    ]
-   }
-  },
-  "ms:museum": {
-   "title": "Museum: первые пожертвования",
-   "titleEn": "Museum: first donations",
-   "branch": "museum",
-   "stage": "early",
-   "check": {
-    "museum": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Museum: доступен всем, кроме Stranded и Bingo (там закрыт); пожертвования по профилю не отслеживаются"
-  },
-  "ms:bestiary": {
-   "title": "Bestiary: первые вехи",
-   "titleEn": "Bestiary: first milestones",
-   "branch": "bestiary",
-   "stage": "early",
-   "check": {
-    "bestiary": 1
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Bestiary: начать — поговорить с Bramass Beastslayer в Spiders Den (по профилю не видно)"
   },
   "hotm:1": {
    "title": "Heart of the Mountain 1",
@@ -625,28 +513,6 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Superior Dragon Armor: 30% с Superior Dragon при нужном Dragon Weight; носить с Combat 20"
   },
-  "ms:dark-auction": {
-   "title": "Dark Auction",
-   "titleEn": "Dark Auction",
-   "branch": "market",
-   "stage": "mid",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Dark Auction: каждые 3 игровых дня, вход с 400K монет в кошельке; Ironman может, Stranded и Bingo нет; когда сейчас выпадает Midas Staff — вики пометила как устаревшее",
-   "verified": false
-  },
-  "ms:traveling-zoo": {
-   "title": "Traveling Zoo",
-   "titleEn": "Traveling Zoo",
-   "branch": "taming",
-   "stage": "early",
-   "event": true,
-   "check": {
-    "event": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Traveling Zoo: событие в Hub, Oringo в Village три игровых дня и продаёт питомцев; в профиле не видно"
-  },
   "island:fishing_1": {
    "title": "Backwater Bayou",
    "titleEn": "Backwater Bayou",
@@ -657,106 +523,6 @@
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: Fishing 5 и разговор с Captain Baha в Fishing Outpost (разговор по профилю не виден)"
   },
-  "ms:accessory-bag": {
-   "title": "Accessory Bag: 18 слотов",
-   "titleEn": "Accessory Bag: 18 slots",
-   "branch": "accessories",
-   "stage": "novice",
-   "check": {
-    "always": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; ещё слоты: Redstone Dust (до +48), Jacobus за монеты (до 10M за +2) и Elizabeth в Account & Profile Upgrades — бесплатно, открывается по времени (+2 слота за 4 дня и дальше дольше); число слотов в API не видно"
-  },
-  "ms:acc-redstone-2": {
-   "title": "Accessory Bag: +6 слотов (Redstone II)",
-   "titleEn": "Accessory Bag: +6 slots (Redstone 2)",
-   "branch": "accessories",
-   "stage": "early",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-redstone-3": {
-   "title": "Accessory Bag: +12 слотов (Redstone III)",
-   "titleEn": "Accessory Bag: +12 slots (Redstone 3)",
-   "branch": "accessories",
-   "stage": "early",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-redstone-4": {
-   "title": "Accessory Bag: +18 слотов (Redstone IV)",
-   "titleEn": "Accessory Bag: +18 slots (Redstone 4)",
-   "branch": "accessories",
-   "stage": "early",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-redstone-5": {
-   "title": "Accessory Bag: +24 слотов (Redstone V)",
-   "titleEn": "Accessory Bag: +24 slots (Redstone 5)",
-   "branch": "accessories",
-   "stage": "mid",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-redstone-6": {
-   "title": "Accessory Bag: +30 слотов (Redstone VI)",
-   "titleEn": "Accessory Bag: +30 slots (Redstone 6)",
-   "branch": "accessories",
-   "stage": "mid",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-redstone-7": {
-   "title": "Accessory Bag: +36 слотов (Redstone VII)",
-   "titleEn": "Accessory Bag: +36 slots (Redstone 7)",
-   "branch": "accessories",
-   "stage": "late",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-redstone-8": {
-   "title": "Accessory Bag: +42 слотов (Redstone VIII)",
-   "titleEn": "Accessory Bag: +42 slots (Redstone 8)",
-   "branch": "accessories",
-   "stage": "late",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-redstone-9": {
-   "title": "Accessory Bag: +48 слотов (Redstone IX)",
-   "titleEn": "Accessory Bag: +48 slots (Redstone 9)",
-   "branch": "accessories",
-   "stage": "endgame",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX"
-  },
-  "ms:acc-tuning": {
-   "title": "Tuning Points (Accessory Power 10)",
-   "titleEn": "Tuning Points (Accessory Power 10)",
-   "branch": "accessories",
-   "stage": "early",
-   "check": {
-    "conds": true
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: каждые 10 Accessory Power дают 1 Tuning Point у Maxwell"
-  },
   "island:mineshaft": {
    "title": "Glacite Tunnels",
    "titleEn": "Glacite Tunnels",
@@ -766,26 +532,6 @@
     "hotm": 7
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: открываются с HotM 7 и заданием Beyond the Wall"
-  },
-  "ms:rift-access": {
-   "title": "Rift: вход",
-   "titleEn": "Rift: entry",
-   "branch": "rift",
-   "stage": "early",
-   "check": {
-    "riftArea": "wyld_woods"
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: вход через Wizard Tower с SkyBlock Level 12 и Dimensional Infusion (бесплатный раз в 4 часа, Rift Prism, 32 Grand Experience Bottle или 200 Bits)"
-  },
-  "ms:rift-enigma-cloak": {
-   "title": "Enigma Cloak",
-   "titleEn": "Enigma Cloak",
-   "branch": "rift",
-   "stage": "early",
-   "check": {
-    "rift": "cloak"
-   },
-   "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time"
   },
   "mob:VANQUISHER_MONSTER": {
    "title": "Vanquisher: первое убийство",
@@ -1049,14 +795,6 @@
    "checked": "2026-12-11"
   },
   {
-   "to": "ms:mining-forge",
-   "needs": [
-    "hotm:2"
-   ],
-   "src": "audit/mining-hotm-audit-1211.md: «Forge с HotM 2 — совпадает (вики The_Forge)»",
-   "checked": "2026-12-11"
-  },
-  {
    "to": "mob:THUNDER_SC",
    "needs": [
     "skill:fishing:36",
@@ -1076,51 +814,11 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:enchanting-table",
-   "needs": [
-    "skill:enchanting:10"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Experimentation Table: Enchanting 10",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:alchemy-god-potion",
-   "needs": [
-    "skill:alchemy:50"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, God Potion: длительность 12 + 0,24 × уровень Alchemy ч, максимум 24 ч на Alchemy 50",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:taming-rare",
-   "needs": [
-    "skill:taming:5"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Kat: Taming 1 — Uncommon, 5 — Rare, 10 — Epic, 20 — Legendary",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:taming-epic",
-   "needs": [
-    "skill:taming:10"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Kat: Epic с Taming 10; Fann: тренировка с Taming 10",
-   "checked": "2026-12-12"
-  },
-  {
    "to": "island:garden",
    "needs": [
     "sb:5"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, The Garden: доступ с SkyBlock Level 5",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:hunting-galatea",
-   "needs": [
-    "skill:foraging:12"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Galatea: Foraging 12 (в инфобоксе)",
    "checked": "2026-12-12"
   },
   {
@@ -1398,22 +1096,6 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:trophy-charm",
-   "needs": [
-    "skill:enchanting:25"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Charm: накладывается на удочку с Enchanting 25",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:garden-plots",
-   "needs": [
-    "island:garden"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, The Garden: 24 участка, открываются за Compost у Desk",
-   "checked": "2026-12-12"
-  },
-  {
    "to": "ld:kuudra-armor:0",
    "needs": [
     "kuudra:basic"
@@ -1431,14 +1113,6 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:dark-auction",
-   "needs": [
-    "money:400000"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Dark Auction: вход с 400K монет в кошельке",
-   "checked": "2026-12-12"
-  },
-  {
    "to": "island:fishing_1",
    "needs": [
     "skill:fishing:5"
@@ -1447,91 +1121,11 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ms:acc-redstone-2",
-   "needs": [
-    "coll:REDSTONE:2"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-redstone-3",
-   "needs": [
-    "coll:REDSTONE:3"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-redstone-4",
-   "needs": [
-    "coll:REDSTONE:4"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-redstone-5",
-   "needs": [
-    "coll:REDSTONE:5"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-redstone-6",
-   "needs": [
-    "coll:REDSTONE:6"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-redstone-7",
-   "needs": [
-    "coll:REDSTONE:7"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-redstone-8",
-   "needs": [
-    "coll:REDSTONE:8"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-redstone-9",
-   "needs": [
-    "coll:REDSTONE:9"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:acc-tuning",
-   "needs": [
-    "mp:10"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Magical Power: 1 Tuning Point за каждые 10 Accessory Power",
-   "checked": "2026-12-12"
-  },
-  {
    "to": "island:mineshaft",
    "needs": [
     "hotm:7"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: требуется HotM 7",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "ms:rift-access",
-   "needs": [
-    "sb:12"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: открывается с SkyBlock Level 12",
    "checked": "2026-12-12"
   },
   {
@@ -1562,7 +1156,7 @@
  ],
  "opens": [
   {
-   "from": "ms:first-armor",
+   "from": "item:HARDENED_DIAMOND_HELMET",
    "to": "floor:F0",
    "why": "в броне проще качать Combat до 15 и дойти до Entrance, первого входа в Catacombs",
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
@@ -1574,7 +1168,7 @@
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
   },
   {
-   "from": "ms:first-weapon",
+   "from": "item:ASPECT_OF_THE_END",
    "to": "slayer_boss:zombie:2",
    "why": "с Aspect of the End боссы Revenant Horror T2 идут заметно легче",
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
@@ -1611,13 +1205,13 @@
   },
   {
    "from": "ms:start",
-   "to": "ms:first-armor",
+   "to": "item:HARDENED_DIAMOND_HELMET",
    "why": "доступно с нуля: с брони начинается путь, в ней проще качать Combat",
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:first-weapon",
+   "to": "item:ASPECT_OF_THE_END",
    "why": "доступно с нуля: первый сильный меч нужен для первых боссов Slayers",
    "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
   },
@@ -1629,12 +1223,12 @@
   },
   {
    "from": "island:mining_3",
-   "to": "ms:mining-forge",
+   "to": "feature:forge",
    "why": "The Forge открывается с HotM 2, он появляется в Dwarven Mines",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:mining-forge",
+   "from": "feature:forge",
    "to": "island:crystal_hollows",
    "why": "Crystal Hollows нужен HotM 4 — следующий рубеж после Forge",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
@@ -1665,7 +1259,7 @@
   },
   {
    "from": "item:TROPHY_LINE",
-   "to": "ms:trophy-charm",
+   "to": "feature:trophy_charm",
    "why": "Enchantment Charm V даёт шанс серебра, золота и алмаза",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
@@ -1707,25 +1301,25 @@
   },
   {
    "from": "ms:start",
-   "to": "ms:taming-rare",
+   "to": "feature:kat_rare",
    "why": "Taming начинается с Kat",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:taming-rare",
-   "to": "ms:taming-epic",
+   "from": "feature:kat_rare",
+   "to": "feature:kat_epic",
    "why": "на Taming 10 Kat поднимает питомца до Epic",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:enchanting-table",
+   "to": "feature:experimentation_table",
    "why": "Enchanting начинается со стола и Superpairs",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:alchemy-god-potion",
+   "to": "feature:god_potion",
    "why": "Alchemy ведёт к долгим зельям, God Potion на 24 ч с Alchemy 50",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
@@ -1761,30 +1355,30 @@
   },
   {
    "from": "island:garden",
-   "to": "ms:garden-plots",
+   "to": "feature:garden_plots",
    "why": "участки Garden — следующий шаг после открытия Garden",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:hunting-galatea",
+   "to": "feature:galatea",
    "why": "Hunting начинается на Galatea",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:museum",
+   "to": "feature:museum",
    "why": "доступно с нуля: Museum открыт всем, пожертвования копят SkyBlock XP",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:bestiary",
+   "to": "feature:bestiary",
    "why": "доступно с нуля: Bestiary открывает Bramass в Spiders Den",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "ms:first-weapon",
+   "from": "item:ASPECT_OF_THE_END",
    "to": "slayer_boss:zombie:1",
    "why": "с первым сильным мечом начинают Revenant Horror T1",
    "by": "Claude, 12.12.2026 (на согласование)"
@@ -1989,139 +1583,139 @@
   },
   {
    "from": "ms:start",
-   "to": "ms:dark-auction",
+   "to": "feature:dark_auction",
    "why": "доступно с нуля: вход с 400K монет в кошельке, уровней нет",
    "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:traveling-zoo",
+   "to": "feature:traveling_zoo",
    "why": "доступно с нуля: Oringo приезжает в Hub, уровней нет",
    "by": "Claude, 12.12.2026 (NPC и события питомцев; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:accessory-bag",
+   "to": "feature:accessory_bag",
    "why": "доступно с нуля: Accessory Bag есть с начала игры",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:accessory-bag",
-   "to": "ms:acc-redstone-2",
+   "from": "feature:accessory_bag",
+   "to": "feature:accessory_bag_redstone_2",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:acc-redstone-2",
-   "to": "ms:acc-redstone-3",
+   "from": "feature:accessory_bag_redstone_2",
+   "to": "feature:accessory_bag_redstone_3",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:acc-redstone-3",
-   "to": "ms:acc-redstone-4",
+   "from": "feature:accessory_bag_redstone_3",
+   "to": "feature:accessory_bag_redstone_4",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:acc-redstone-4",
-   "to": "ms:acc-redstone-5",
+   "from": "feature:accessory_bag_redstone_4",
+   "to": "feature:accessory_bag_redstone_5",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:acc-redstone-5",
-   "to": "ms:acc-redstone-6",
+   "from": "feature:accessory_bag_redstone_5",
+   "to": "feature:accessory_bag_redstone_6",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:acc-redstone-6",
-   "to": "ms:acc-redstone-7",
+   "from": "feature:accessory_bag_redstone_6",
+   "to": "feature:accessory_bag_redstone_7",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:acc-redstone-7",
-   "to": "ms:acc-redstone-8",
+   "from": "feature:accessory_bag_redstone_7",
+   "to": "feature:accessory_bag_redstone_8",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:acc-redstone-8",
-   "to": "ms:acc-redstone-9",
+   "from": "feature:accessory_bag_redstone_8",
+   "to": "feature:accessory_bag_redstone_9",
    "why": "следующий рубеж Redstone: больше слотов в сумке",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
-   "from": "ms:accessory-bag",
-   "to": "ms:acc-tuning",
+   "from": "feature:accessory_bag",
+   "to": "feature:tuning",
    "why": "аксессуары из сумки дают Accessory Power, а с ним Tuning Points",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
   },
   {
    "from": "ms:start",
-   "to": "ms:rift-access",
+   "to": "feature:rift",
    "why": "доступно с нуля: нужен SkyBlock Level 12, его даёт любая игра",
    "by": "Claude, 12.12.2026 (Rift; на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "rift_zone:black_lagoon",
    "why": "первая зона Rift после входа: таймчарм не нужен",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_WYLDLY_SUPREME",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_MIRRORED",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_CHICKEN_N_EGG",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_CITIZEN",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_LAZY_LIVING",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_SLIME",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_VAMPIRIC",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
+   "from": "feature:rift",
    "to": "item:RIFT_TROPHY_MOUNTAIN",
    "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
    "by": "Claude, 12.12.2026 (на согласование)"
   },
   {
-   "from": "ms:rift-access",
-   "to": "ms:rift-enigma-cloak",
+   "from": "feature:rift",
+   "to": "feature:enigma_cloak",
    "why": "Enigma продаёт плащ в Wyld Woods, первой зоне Rift",
    "by": "Claude, 12.12.2026 (на согласование)"
   }
@@ -2286,17 +1880,8 @@
   "ms:start": {
    "icon": "SKYBLOCK_MENU"
   },
-  "ms:bestiary": {
-   "icon": "BONE"
-  },
   "island:crimson_isle": {
    "icon": "BLAZE_ROD"
-  },
-  "ms:museum": {
-   "icon": "MUSEUM_PORTAL"
-  },
-  "ms:hunting-galatea": {
-   "icon": "ENCHANTED_JUNGLE_LOG"
   },
   "mob:THUNDER_SC": {
    "icon": "LAVA_BUCKET"
@@ -2310,26 +1895,14 @@
   "item:TROPHY_LINE": {
    "icon": "BRONZE_TROPHY_FISHING_SACK"
   },
-  "ms:trophy-charm": {
-   "icon": "CHARM;5"
-  },
   "item:BLOODBADGE": {
    "icon": "BLOODBADGE"
   },
   "item:VAMPIRE_DENTIST_RELIC": {
    "icon": "VAMPIRE_DENTIST_RELIC"
   },
-  "ms:taming-rare": {
-   "icon": "KAT_FLOWER"
-  },
-  "ms:taming-epic": {
-   "icon": "PET_ITEM_TIER_BOOST"
-  },
   "island:mining_3": {
    "icon": "MITHRIL_PICKAXE"
-  },
-  "ms:mining-forge": {
-   "icon": "ANVIL"
   },
   "island:crystal_hollows": {
    "icon": "CRYSTAL_HOLLOWS_PORTAL"
@@ -2350,19 +1923,10 @@
    "icon": "WHEAT",
    "iconWiki": "The Garden.png"
   },
-  "ms:garden-plots": {
-   "icon": "GARDEN_SACK"
-  },
-  "ms:enchanting-table": {
-   "icon": "EXPERIMENTATION_TABLE"
-  },
-  "ms:alchemy-god-potion": {
-   "icon": "GOD_POTION"
-  },
-  "ms:first-armor": {
+  "item:HARDENED_DIAMOND_HELMET": {
    "icon": "DIAMOND_CHESTPLATE"
   },
-  "ms:first-weapon": {
+  "item:ASPECT_OF_THE_END": {
    "icon": "DIAMOND_SWORD"
   },
   "garden:10": {
@@ -2499,53 +2063,11 @@
   "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
    "icon": "SUPERIOR_DRAGON_HELMET"
   },
-  "ms:dark-auction": {
-   "icon": "MIDAS_STAFF"
-  },
-  "ms:traveling-zoo": {
-   "icon": "ORINGO_NPC"
-  },
   "island:fishing_1": {
    "icon": "FISHING_ROD"
   },
-  "ms:acc-redstone-2": {
-   "icon": "REDSTONE"
-  },
-  "ms:acc-redstone-3": {
-   "icon": "REDSTONE"
-  },
-  "ms:acc-redstone-4": {
-   "icon": "REDSTONE"
-  },
-  "ms:acc-redstone-5": {
-   "icon": "REDSTONE"
-  },
-  "ms:acc-redstone-6": {
-   "icon": "REDSTONE"
-  },
-  "ms:acc-redstone-7": {
-   "icon": "REDSTONE"
-  },
-  "ms:acc-redstone-8": {
-   "icon": "REDSTONE"
-  },
-  "ms:acc-redstone-9": {
-   "icon": "REDSTONE"
-  },
-  "ms:accessory-bag": {
-   "icon": "JACOBUS_REGISTER"
-  },
-  "ms:acc-tuning": {
-   "icon": "ACCESSORY_ENRICHMENT"
-  },
   "island:mineshaft": {
    "icon": "GLACITE"
-  },
-  "ms:rift-enigma-cloak": {
-   "icon": "ENIGMA_CLOAK"
-  },
-  "ms:rift-access": {
-   "icon": "RIFT_PRISM"
   },
   "crimson:faction": {
    "icon": "MAGMA_CREAM"

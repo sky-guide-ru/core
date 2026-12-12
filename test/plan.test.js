@@ -213,7 +213,7 @@ test('описание нод: название ru/en, тип, ветка, эт�
   assert.equal(describeNode('floor:M5').verified, false); assert.equal(describeNode('floor:M2').verified, true); // без даты сверки
   assert.equal(describeNode('skill:combat:15').verified, null); // лист: фактов нет
   assert.equal(describeNode('slayer_boss:wolf:2').howto, 'slayer-wolf');
-  assert.equal(describeNode('ms:first-armor').derived, false);
+  assert.equal(describeNode('item:HARDENED_DIAMOND_HELMET').derived, false);
 });
 
 test('describeAll: у каждой ноды графа есть название и ветка, неизвестных видов нет', () => {
@@ -246,7 +246,7 @@ test('роли: деньги и MP — условия; уровни и остр�
   assert.equal(roleOf('skill:combat:15'), 'goal');
   assert.equal(roleOf('island:crimson_isle'), 'goal');
   assert.equal(roleOf('floor:F0'), 'goal');
-  assert.equal(roleOf('ms:first-armor'), 'goal');
+  assert.equal(roleOf('item:HARDENED_DIAMOND_HELMET'), 'goal');
   for (const o of OPENS) assert.ok(isGoal(o.from) && isGoal(o.to), `${o.from}>${o.to}`);
   const bad = [{ op: 'add', kind: 'opens', key: 'money:1000>floor:F0', value: { from: 'money:1000', to: 'floor:F0', why: 'x', by: 'в' }, by: 'в', at: '2026-12-12', why: 'тест' }];
   assert.ok(validateOverlay(BASE, bad).some(e => /только между целями/.test(e)));
@@ -255,10 +255,10 @@ test('роли: деньги и MP — условия; уровни и остр�
 test('goalTree: сверху вниз, ветки расходятся, условия лежат на целях, а не нодами', () => {
   const t = goalTree();
   assert.deepEqual(t.roots, ['ms:start']); // одно дерево с одним входом
-  assert.ok(t.nodes['ms:start'].children.includes('ms:first-armor') && t.nodes['ms:start'].children.includes('ms:first-weapon'));
+  assert.ok(t.nodes['ms:start'].children.includes('item:HARDENED_DIAMOND_HELMET') && t.nodes['ms:start'].children.includes('item:ASPECT_OF_THE_END'));
   assert.ok(!t.roots.some(isCondition));
   assert.ok(Object.keys(t.nodes).every(id => isGoal(id)));
-  assert.ok(t.nodes['ms:first-armor'].children.includes('floor:F0'));
+  assert.ok(t.nodes['item:HARDENED_DIAMOND_HELMET'].children.includes('floor:F0'));
   assert.ok(t.nodes['floor:F0'].conditions.some(c => c.id === 'skill:combat:15'));
   // Crimson Isle раскрыт до своего условия
   const k = t.nodes['kuudra:basic'].conditions.find(c => c.id === 'island:crimson_isle');
@@ -304,7 +304,7 @@ test('каркас дерева покрывает все ветки сайта'
 test('каждая цель-рубеж отслеживается по профилю (tracked), проверка даёт разные ответы новичку и владельцу', () => {
   const nb = goalTree({ ctx: ctxOf(newbieMember()) }), ow = goalTree({ ctx: ctxOf(ownercatMember()) });
   assert.deepEqual(Object.values(nb.nodes).filter(n => !n.tracked).map(n => n.id), []);
-  for (const id of ['island:crystal_hollows', 'ms:bestiary', 'ms:garden-plots', 'ms:alchemy-god-potion']) {
+  for (const id of ['island:crystal_hollows', 'feature:bestiary', 'feature:garden_plots', 'feature:god_potion']) {
     assert.equal(nb.nodes[id].state.done, false, `новичок: ${id}`);
     assert.equal(ow.nodes[id].state.done, true, `владелец: ${id}`);
   }
@@ -402,10 +402,10 @@ test('Essence: цель на каждый магазин перков, у каж
 test('Rift: вход с SkyBlock Level 12, зоны и таймчармы — узлы справочника (rift_zone:*, RIFT_TROPHY_*)', async () => {
   const { goalEdges } = await import('../src/plan/tree.js');
   const { requirementOf } = await import('../src/plan/graph.js');
-  assert.deepEqual(requirementOf('ms:rift-access').needs, ['sb:12']);
+  assert.deepEqual(requirementOf('feature:rift').needs, ['sb:12']);
   const edges = goalEdges();
   const has = (a, b) => edges.some(e => e.from === a && e.to === b);
-  assert.ok(has('ms:rift-access', 'rift_zone:black_lagoon'));
+  assert.ok(has('feature:rift', 'rift_zone:black_lagoon'));
   assert.ok(has('item:RIFT_TROPHY_VAMPIRIC', 'rift_zone:mountaintop'));
   assert.ok(has('item:RIFT_TROPHY_CITIZEN', 'rift_zone:living_cave'));
   assert.equal(edges.filter(e => e.kind === 'requires' && e.from.startsWith('item:RIFT_TROPHY_')).length >= 7, true);

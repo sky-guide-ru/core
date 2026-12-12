@@ -16,7 +16,7 @@ export function accessoryGoals() {
         check: { owned: l.chain.slice(i) }, line: l.chain, item, items: [item], note: `линия ${l.names[0]} → ${l.names[l.chain.length - 1]}; ступень заменяется старшей`, icon: item,
       };
       opens.push(i === 0
-        ? { from: 'ms:accessory-bag', to: id, why: `${l.names[0]}: начало линии, кладётся в Accessory Bag`.slice(0, 100), by: BY, optional: true }
+        ? { from: 'feature:accessory_bag', to: id, why: `${l.names[0]}: начало линии, кладётся в Accessory Bag`.slice(0, 100), by: BY, optional: true }
         : { from: accId(l.chain[i - 1]), to: id, why: `следующая ступень: ${l.names[i]}`.slice(0, 100), by: BY });
     });
   }

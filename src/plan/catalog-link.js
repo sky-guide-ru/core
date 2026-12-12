@@ -12,7 +12,7 @@ export const getCatalog = () => CAT;
 /** Узел справочника по id (или undefined) */
 export const catalogNode = id => { const n = CAT?.nodes; return n instanceof Map ? n.get(id) : n?.[id]; };
 // виды узлов справочника, которые в «Что делать» сами цели (остальные — условия на чужих целях)
-export const GOAL_KINDS = new Set(['faction', 'reputation', 'dojo', 'dojo_belt', 'rift_zone']);
+export const GOAL_KINDS = new Set(['feature', 'faction', 'reputation', 'dojo', 'dojo_belt', 'rift_zone']);
 export const isCatalogGoal = id => GOAL_KINDS.has(catalogNode(id)?.kind);
 /** Линии аксессуаров из рёбер upgrades_to справочника: [{ root, chain: [id…], names: […] }], от младшей ступени к старшей */
 export function accessoryLines() {
@@ -35,6 +35,8 @@ export function accessoryLines() {
   return out;
 }
 
+/** Узлы справочника заданного вида */
+export const catalogNodesOfKind = kind => { const n = CAT?.nodes; return (n instanceof Map ? [...n.values()] : Object.values(n || {})).filter(x => x.kind === kind); };
 /** Требования из рёбер справочника (requires/next) к узлам-целям: { to → [from…] } */
 export function catalogRequires() {
   const out = new Map();
@@ -56,8 +58,8 @@ const MOB_GOAL = { THUNDER_SC: 'mob:THUNDER_SC', LORD_JAWBUS_SC: 'mob:LORD_JAWBU
   SCARED_SKELETON_MONSTER: 'floor:F0', MAGMA_SLUG_SC: 'item:STARTER_LAVA_ROD', MOOGMA_SC: 'item:STARTER_LAVA_ROD', LAVA_FLAME_SC: 'item:STARTER_LAVA_ROD', TAURUS_SC: 'item:STARTER_LAVA_ROD',
   LAVA_BLAZE_SC: 'item:STARTER_LAVA_ROD', LAVA_PIGMAN_SC: 'item:STARTER_LAVA_ROD' };
 // остров справочника → цель маршрута, которая его открывает (пока цели — вехи графа; в куске C цель станет самим island:*)
-const ISLAND_GOAL = { mining_3: 'island:mining_3', crystal_hollows: 'island:crystal_hollows', mineshaft: 'island:mineshaft', crimson_isle: 'island:crimson_isle', fishing_1: 'island:fishing_1', combat_3: 'island:combat_3', dungeon: 'floor:F0', garden: 'island:garden', galatea: 'ms:hunting-galatea' };
-const EVENT_GOAL = { 'event:dark_auction': 'ms:dark-auction' };
+const ISLAND_GOAL = { mining_3: 'island:mining_3', crystal_hollows: 'island:crystal_hollows', mineshaft: 'island:mineshaft', crimson_isle: 'island:crimson_isle', fishing_1: 'island:fishing_1', combat_3: 'island:combat_3', dungeon: 'floor:F0', garden: 'island:garden', galatea: 'feature:galatea' };
+const EVENT_GOAL = { 'event:dark_auction': 'feature:dark_auction' };
 const LEGACY = new Set(['AUGER_ROD']);
 
 const floorNum = f => (f.startsWith('floor:M') ? 10 : 0) + +f.slice(7);

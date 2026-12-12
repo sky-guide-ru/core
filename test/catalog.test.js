@@ -523,3 +523,12 @@ test('Crimson Isle: фракция, репутация и пояса Dojo — у
   assert.ok(has('rep:any:1000', 'rep:any:3000', 'next'));
   assert.ok(has('dojo:belt:yellow', 'dojo:belt:green', 'next'));
 });
+
+test('возможности SkyBlock: узлы feature:* с условиями открытия в справочнике', () => {
+  const c = buildCatalog({ hypixel: { items: [{ id: 'TEST_SWORD', name: 'Test Sword', category: 'SWORD', tier: 'COMMON' }] }, neu: { items: new Map() }, now: 1 });
+  const nodes = c.nodes instanceof Map ? c.nodes : new Map(Object.entries(c.nodes));
+  for (const id of ['feature:forge', 'feature:museum', 'feature:accessory_bag', 'feature:accessory_bag_redstone_9', 'feature:rift']) assert.equal(nodes.get(id)?.kind, 'feature', id);
+  assert.ok(c.edges.some(e => e.from === 'hotm:2' && e.to === 'feature:forge' && e.type === 'requires'));
+  assert.ok(c.edges.some(e => e.from === 'sb:12' && e.to === 'feature:rift' && e.type === 'requires'));
+  assert.ok(nodes.get('feature:forge').branch && nodes.get('feature:forge').stage);
+});
