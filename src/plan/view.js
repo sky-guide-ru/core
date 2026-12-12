@@ -5,6 +5,7 @@ import { nodeInfo } from './describe.js';
 import { SOURCES, MILESTONES } from './graph.js';
 import { goalEdges } from './tree.js';
 import { statusOf } from './route.js';
+import { HOWTO } from '../guides/howto.js';
 import { profileMode } from '../lib/profile-mode.js';
 
 export const STAGE_RU = { novice: 'Начало игры', early: 'Ранняя игра', mid: 'Середина игры', late: 'Поздняя игра', endgame: 'Endgame' };
@@ -62,7 +63,7 @@ export function planView(ctx, opts = {}) {
     const own = s.why?.[0]?.why;
     const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k));
     const why = own && !/следующий (тир|рубеж)|следующая ступень|^питомец /.test(own) ? own : useful.length ? `Откроет: ${useful.slice(0, 3).map(nameOf).join(', ')}` : own || null;
-    return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
+    return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
   const now = p.now.filter(allowed).slice(0, opts.max ?? 5).map(decorate);
