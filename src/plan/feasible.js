@@ -32,6 +32,14 @@ const reached = (ctx, node) => { const st = statusOf(ctx, node); return st.done 
 
 // рёбра справочника по мобу: шанс варианта при призыве (Superior — 4%) и этажи, где моб встречается
 const EDGE_IDX = new WeakMap();
+const REQ_IDX = new WeakMap();
+// требования вещи из фактов справочника (progress-facts: рёбра requires с источником)
+function factReqs(item) {
+  const cat = getCatalog(); if (!cat?.edges) return [];
+  let idx = REQ_IDX.get(cat);
+  if (!idx) { idx = new Map(); for (const e of cat.edges) if (e.type === 'requires' && e.progress && /^item:/.test(e.to)) (idx.get(e.to) || idx.set(e.to, []).get(e.to)).push(e.from); REQ_IDX.set(cat, idx); }
+  return idx.get(`item:${item}`) || [];
+}
 function mobEdges(by) {
   const cat = getCatalog(); if (!cat?.edges) return { summon: null, floors: [] };
   let idx = EDGE_IDX.get(cat);
@@ -41,7 +49,7 @@ function mobEdges(by) {
 
 /** Требования самой вещи из справочника (носить Fiery — Combat 37 и пройденный Kuudra Fiery): действуют и для купленной */
 export function requiresOk(ctx, item) {
-  for (const r of getCatalog()?.items?.[item]?.requires || []) {
+  for (const r of [...(getCatalog()?.items?.[item]?.requires || []), ...factReqs(item).map(node => ({ node }))]) {
     const alts = (r.any || [r]).filter(a => a?.node);
     if (!alts.length) continue;
     const sts = alts.map(a => statusOf(ctx, a.node));

@@ -589,6 +589,14 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Kuudra Keys: покупка у Mage/Barbarian Emissary, тир Hot+ требует репутации",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "item:WEDDING_RING_3",
+   "needs": [
+    "island:crimson_isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Romero and Juliette — шаг 4: Romero на Crimson Isle",
+   "checked": "2026-12-13"
   }
  ],
  "nodes": {

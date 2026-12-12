@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.57
+- plan: у шага-вещи поле `obtain` — «как выполнить» по шагам: `{ kind, title, steps[], place { name, island, coords, warp }, total }`. Берётся из разбора «как получить» (`analysis/obtain.js` buildObtainGuide, его передаёт api через `planView(ctx, { obtain })`: NPC, остров, ближайший варп, координаты, цена) либо из шага квеста справочника.
+- catalog: квесты с наградой за шаг — `data/quest-facts.json` и `catalog/quests.js` questStep(itemId). Первый квест — Romero and Juliette (10 шагов: где Romero, координаты, что просит, что отнести Juliette; вики). Шаг 4 требует Crimson Isle (progress-facts).
+- catalog: `catalog/obtain-text.js` obtainRu — описание Hypixel «как получить» по-русски (каркас фразы, названия как в игре); в плане сырая английская строка больше не показывается.
+- plan: «по силам» учитывает требования вещи из фактов справочника (рёбра requires из progress-facts).
+- plan: причина «босс Slayer пока не по силам» называет свои попытки на тире и оружие, с которым шёл расчёт («0 побед из 2 попыток; по расчёту не хватает урона (считал с Terminator: бой около 3 мин)»).
+- plan: шаг, который купить не по карману, но можно добыть, подписан `how: farm`, а не `farm-or-buy`.
+
 ## 0.5.56
 - plan: «по силам» (`plan/feasible.js`) проверяет требования самой вещи из справочника (`requires`: Fiery — Combat 37 и Kuudra Fiery; действуют и для купленной) и идёт по ингредиентам любого способа (крафт, Forge, Kat, престиж, магазин NPC, обмен) до 6 шагов вглубь: монеты способа, цена материалов против монет игрока, замки ингредиентов (Frost Wisp ← Kelvin Inverter ← Blaze Slayer 3).
 - plan: способ, который работает только во время события, шагом не считается (`catalog/modes.js` eventOf: место `event:*`, ссылка описания Hypixel, слова описания; Dark Auction и Jacob's Contest — расписание, не событие). Вещь с `labels.path.how = none` (Bingo Talisman) обычному профилю не советуется.
