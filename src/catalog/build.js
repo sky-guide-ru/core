@@ -16,6 +16,7 @@ import { applyLabels, EVENT_STAGE } from './labels.js';
 import { researchReasons } from './research.js';
 import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
+import { patchEdges } from './facts.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
@@ -132,7 +133,7 @@ const MINION_UNLOCK = {
 const CROP_STAGE = { MELON: 'early', CROPIE: 'mid', SQUASH: 'late', FERMENTO: 'late' };
 const specialCrops = ad => Object.entries(ad?.special_crops || {}).map(([id, v]) => [id, v.armor_type[0] + v.armor_type.slice(1).toLowerCase(), CROP_STAGE[v.armor_type] || 'mid']);
 
-export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, wiki = {}, prev = null, now = Date.now(), manual } = {}) {
+export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, wiki = {}, prev = null, now = Date.now(), manual, facts = [] } = {}) {
   const hyItems = new Map((hypixel.items || []).filter(h => h?.id).map(h => [h.id, h]));
   const neuItems = neu.items instanceof Map ? neu.items : new Map((neu.items || []).map(i => [i.id, i]));
   const constants = neu.constants || {};
@@ -296,6 +297,10 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // мобы этажей Catacombs (из вики): этаж → моб, чтобы этап и ветка дропа шли от этажа
   for (const m of mobs.values()) for (const f of m.floors || (m.floor ? [m.floor] : [])) E(`floor:${f}`, `mob:${m.id}`, 'spawns');
 
+  // 4a. Правки фактов владельцем (слой facts, data/facts-overlay.json у api): поверх рёбер, до заглушек и ярлыков
+  let factsReport = null;
+  if (facts?.length) { const r = patchEdges(edges, facts); edges.length = 0; edges.push(...r.edges); factsReport = { applied: r.applied, orphaned: r.orphaned }; }
+
   // 5. Узлы, на которые есть ссылки, но нет своих данных (репутация, Trophy Fishing…) — создаём заглушки
   const stubs = new Set();
   for (const e of edges) for (const id of [e.from, e.to]) {
@@ -320,6 +325,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     sources: Object.fromEntries(sources.map(s => [s.id, s])),
     nodes: Object.fromEntries(nodes),
     edges,
+    ...(factsReport ? { facts: factsReport } : {}),
     navigation: sh.navigation,
     maps: sh.maps || {},
     walk: sh.walk || {},
