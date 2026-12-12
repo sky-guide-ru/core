@@ -1,13 +1,13 @@
-// Линии аксессуаров как цели графа: Talisman → Ring → Artifact → … до старшей ступени (data/materials.json → accessories, собирает scripts/plan-materials.mjs из NEU).
+// Линии аксессуаров как цели графа: Talisman → Ring → Artifact → … до старшей ступени (рёбра upgrades_to справочникаs/plan-materials.mjs из NEU).
 // Источники ступеней (коллекции, этажи, слееры, HotM) идут отдельно из materials.json items — это и есть межветочные связи аксессуаров.
-import MAT from './data/materials.json' with { type: 'json' };
+import { accessoryLines } from './catalog-link.js';
 
 const BY = 'Claude, 12.12.2026 (линии аксессуаров из NEU; на согласование)';
 export const accId = id => `item:${id}`;
 
 export function accessoryGoals() {
   const milestones = {}, opens = [];
-  for (const l of MAT.accessories || []) {
+  for (const l of accessoryLines()) {
     l.chain.forEach((item, i) => {
       const id = accId(item);
       milestones[id] = {

@@ -18,8 +18,10 @@ const walk = (id, d) => {
 };
 for (const m of Object.values(MILESTONES)) for (const it of [...(m.items || []), ...(m.item ? [m.item] : []), ...(m.line || [])]) walk(it, 0);
 const items = {}, sources = {};
+const accEdges = cat.edges.filter(e => e.type === 'upgrades_to' && cat.items[e.from.slice(5)]?.category === 'ACCESSORY' && cat.items[e.to.slice(5)]?.category === 'ACCESSORY');
+for (const e of accEdges) for (const x of [e.from, e.to]) want.add(x.slice(5)); // линии аксессуаров: сами вещи и их цепочки крафта
 for (const id of want) {
-  items[id] = { id, sources: cat.items[id].sources || [] };
+  items[id] = { id, name: cat.items[id].name, category: cat.items[id].category, sources: cat.items[id].sources || [] };
   for (const sid of items[id].sources) sources[sid] = cat.sources[sid];
 }
 const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → моб: откуда падают дропы мобов
@@ -28,5 +30,5 @@ const goalNodes = Object.values(cat.nodes).filter(n => GOAL_KINDS.has(n.kind)); 
 for (const n of goalNodes) nodes[n.id] = n;
 const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'next') && nodes[e.to]);
 for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, island: cat.nodes[`npc:${s.by}`].island };
-fs.writeFileSync(new URL('../test/fixtures/plan-catalog.json', import.meta.url), JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges] }) + '\n');
+fs.writeFileSync(new URL('../test/fixtures/plan-catalog.json', import.meta.url), JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges, ...accEdges] }) + '\n');
 console.log('items', want.size, 'sources', Object.keys(sources).length);

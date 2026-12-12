@@ -14,6 +14,27 @@ export const catalogNode = id => { const n = CAT?.nodes; return n instanceof Map
 // виды узлов справочника, которые в «Что делать» сами цели (остальные — условия на чужих целях)
 export const GOAL_KINDS = new Set(['faction', 'reputation', 'dojo', 'dojo_belt', 'rift_zone']);
 export const isCatalogGoal = id => GOAL_KINDS.has(catalogNode(id)?.kind);
+/** Линии аксессуаров из рёбер upgrades_to справочника: [{ root, chain: [id…], names: […] }], от младшей ступени к старшей */
+export function accessoryLines() {
+  if (!CAT) return [];
+  const acc = id => CAT.items[id]?.category === 'ACCESSORY';
+  const next = new Map(), hasPrev = new Set();
+  for (const e of CAT.edges || []) {
+    if (e.type !== 'upgrades_to') continue;
+    const a = e.from.replace(/^item:/, ''), b = e.to.replace(/^item:/, '');
+    if (!acc(a) || !acc(b) || next.has(a)) continue;
+    next.set(a, b); hasPrev.add(b);
+  }
+  const out = [];
+  for (const root of next.keys()) {
+    if (hasPrev.has(root)) continue;
+    const chain = [root];
+    for (let n = next.get(root); n && !chain.includes(n); n = next.get(n)) chain.push(n);
+    if (chain.length >= 2) out.push({ root, chain, names: chain.map(c => String(CAT.items[c]?.name || c).replace(/§./g, '')) });
+  }
+  return out;
+}
+
 /** Требования из рёбер справочника (requires/next) к узлам-целям: { to → [from…] } */
 export function catalogRequires() {
   const out = new Map();
