@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.44
+
+- RU: раздел «Greenhouse» берёт из игры изученные мутации (`garden_player_data.analyzed_greenhouse_crops`) и открытые клетки (`garden.greenhouse_slots` плюс 12 стартовых в середине); стартовых клеток 12, а не 10. Способ Greenhouse в «Заработке» считает по тем же данным. Факты Greenhouse (стартовые клетки, шанс Ethereal Vine, запас соседей) переехали в справочник: `catalog/data/greenhouse-facts.json`.
+- EN: the Greenhouse section reads analyzed mutations and unlocked cells from the game; a new Greenhouse starts with 12 cells. Greenhouse facts moved into the catalog data.
+
 ## 0.5.43
 
 - Английский перевод страницы `/account` (роли доступа, ключи API, пароль) для api#214: `i18n/en/server-auth.json` и `server-roles.json`.

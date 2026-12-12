@@ -110,5 +110,13 @@
  "мутаций изучено": "mutations analyzed",
  "+{0}% урожая культур": "+{0}% crop yield",
  "Развитие": "Progression",
- "Сетка": "Grid"
+ "Сетка": "Grid",
+ "изученные взяты из Crop Analyzer": "analyzed ones come from the Crop Analyzer",
+ "Изучена в игре": "Analyzed in game",
+ "Изученные мутации берутся из игры сами. Остальные можно отметить руками, если уже растишь их.": "Analyzed mutations are taken from the game automatically. You can mark the others by hand if you already grow them.",
+ "Отметь мутации, которые уже изучены в Crop Analyzer. Те, что лежат в Sacks, отмечены сами.": "Mark the mutations you have already analyzed in the Crop Analyzer. Those found in your Sacks are marked automatically.",
+ "Клетку открывает 1 Ethereal Vine. {0}{1} Что посажено в клетках, игра не отдаёт: расстановку ставь сам.": "One Ethereal Vine unlocks one cell. {0}{1} The game does not share what is planted in the cells, so place the layout yourself.",
+ "Открытые клетки взяты из игры. ": "Unlocked cells are taken from the game. ",
+ "Расстановка сохраняется в профиле и видна на всех устройствах.": "The layout is saved in the profile and shows on all your devices.",
+ "Расстановка хранится в этом браузере.": "The layout is stored in this browser."
 }

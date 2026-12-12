@@ -115,8 +115,17 @@ test('страница: числа игрока, мутации из Sacks сч�
   assert.equal(p.personal.speed, 4);
   assert.equal(p.personal.cycleHours, 4 / 1.2);
   assert.deepEqual(p.state.known.sort(), ['ALPHA', 'BETA']);
-  assert.equal(p.state.open.length, 10);
+  assert.equal(p.state.open.length, 12);
+  assert.deepEqual(p.fromGame, { known: false, open: false });
   assert.deepEqual(p.prices, { ALPHA: 800 });
+  // игра отдаёт изученные мутации и клетки, открытые за Ethereal Vine: они важнее отметок, 12 стартовых клеток добавляются
+  const game = { uuid: 'u1', garden: { upgrades: {}, analyzedMutations: ['ring', 'dead_plant'], discoveredMutations: ['ring', 'big'], greenhouseSlots: [{ x: 0, z: 0 }, { x: 9, z: 1 }, { x: 4, z: 4 }, { x: 99, z: 0 }] }, inv: { sacks: {} } };
+  const gp = greenhousePage({ catalog: CAT, member: game, state: { known: ['BETA'], open: [1, 2, 3], cells: null } });
+  assert.deepEqual(gp.state.known.sort(), ['BETA', 'RING']);
+  assert.deepEqual(gp.personal.discovered, ['RING', 'BIG']);
+  assert.equal(gp.state.open.length, 14);
+  assert.ok(gp.state.open.includes(0) && gp.state.open.includes(19) && gp.state.open.includes(44));
+  assert.deepEqual(gp.fromGame, { known: true, open: true });
   const guest = greenhousePage({ catalog: CAT });
   assert.equal(guest.personal.guest, true);
   assert.deepEqual(guest.state.known, []);

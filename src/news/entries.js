@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-12-greenhouse', date: '2026-12-12', kind: 'better', title: 'Greenhouse: клетки и мутации из игры',
+    items: [
+      '[Развитие](greenhouse#path) само отмечает мутации, изученные в Crop Analyzer.',
+      '[Сетка](greenhouse#grid) показывает клетки, открытые в игре, и подбирает посадку под них.',
+    ],
+  },
+  {
     id: '2026-12-12-combatloot', date: '2026-12-12', kind: 'fix', title: 'Заработок: дроп боёв по вики',
     items: [
       'Ошибка в расчёте: в [Заработке](money) шансы дропа слееров, Zealot, Ghost и Automaton были устаревшими, теперь по вики.',

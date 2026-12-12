@@ -542,7 +542,8 @@ export async function parseMember(profile, uuid, extra = {}) {
     // collection нет у участника с выключенным Collections API — его вклад не виден.
     coop: coopShared(profile, uuid),
     perks: pd.perks || {},
-    garden: { copper: g(m, 'garden_player_data.copper', 0), ...extra.garden },
+    // Greenhouse: мутации, изученные в Crop Analyzer, и встреченные хотя бы раз (id строчными буквами, как отдаёт Hypixel)
+    garden: { copper: g(m, 'garden_player_data.copper', 0), analyzedMutations: g(m, 'garden_player_data.analyzed_greenhouse_crops', null), discoveredMutations: g(m, 'garden_player_data.discovered_greenhouse_crops', null), ...extra.garden },
     jacob: {
       medals: g(m, 'jacobs_contest.medals_inv', {}),
       perks: g(m, 'jacobs_contest.perks', {}),
@@ -612,6 +613,8 @@ export function parseGarden(resp) {
     composter: gd.composter_data?.upgrades || {},
     composterData: gd.composter_data ? { organic: gd.composter_data.organic_matter || 0, fuel: gd.composter_data.fuel_units || 0, compost: gd.composter_data.compost_items || 0 } : null,
     upgrades: gd.garden_upgrades || {},
+    // клетки Greenhouse, открытые за Ethereal Vine: [{ x, z }] на сетке 10×10; 12 стартовых клеток в середине сюда не входят
+    greenhouseSlots: Array.isArray(gd.greenhouse_slots) ? gd.greenhouse_slots : null,
     barnSkin: gd.selected_barn_skin || null,
     activeVisitors: Object.entries(gd.active_commissions || {}).map(([npc, c]) => ({ npc, status: c.status, items: (c.requirement || []).map(r => ({ id: r.item, amount: r.amount, originalId: r.original_item, originalAmount: r.original_amount })) })),
     visits: g(gd, 'commission_data.visits', {}),
