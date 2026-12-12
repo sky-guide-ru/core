@@ -6,6 +6,7 @@
 //   ms:<id> — именованные узлы из `MILESTONES`
 import { MILESTONES, requirementOf } from './graph.js';
 import LADDERS from '../advisor/data/ladders.json' with { type: 'json' };
+import { TROPHY_INFO } from '../guides/trophy-data.js';
 import { ladderState } from '../advisor/lib/rules/gear.js';
 
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -42,9 +43,24 @@ export function stateOf(ctx, id) {
       const req = requirementOf(id);
       return flag('island', !req || req.needs.every(n => needDone(ctx, n)));
     }
+    case 'sb': return counter('sb', num(m.sbLevel), num(p[1]));
+    case 'coll': { // coll:<ID>:<тир> — порог тира из opts.collectionTiers (ресурс Hypixel); без порогов не засчитываем
+      const th = ctx.opts?.collectionTiers?.[p[1]]?.[num(p[2]) - 1];
+      const have = Math.max(num(m.collections?.[p[1]]), num(m.coop?.collections?.[p[1]]));
+      return th == null ? { done: false, have, need: null, kind: 'coll' } : { done: have >= th, have, need: th, kind: 'coll' };
+    }
+    case 'trophy': { // звания Odger: Novice — 15 Trophy Fish Bronze и выше; Adept — Silver и выше каждого вида
+      const tf = m.fishing?.trophyFish || {};
+      const n = k => num(tf[k]);
+      const upper = (sp, from) => (['bronze', 'silver', 'gold', 'diamond'].slice(from)).reduce((a, t) => a + n(`${sp}_${t}`), 0);
+      if (p[1] === 'novice') return counter('trophy', Object.keys(TROPHY_INFO).reduce((a, sp) => a + upper(sp, 0), 0), 15);
+      if (p[1] === 'adept') return counter('trophy', Object.keys(TROPHY_INFO).filter(sp => upper(sp, 1) > 0).length, Object.keys(TROPHY_INFO).length);
+      return flag('unknown', false);
+    }
     case 'ms': {
       const ms = MILESTONES[id];
       if (ms?.check?.always) return flag('milestone', true);
+      if (ms?.check?.owned) return flag('milestone', ms.check.owned.some(i => ctx.owned?.has(i)));
       if (ms?.check?.ladder) {
         const l = LADDERS.ladders.find(x => x.id === ms.check.ladder);
         return flag('milestone', l && ladderState(ctx, l).best >= 0);

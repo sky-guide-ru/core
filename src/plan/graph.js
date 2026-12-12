@@ -14,6 +14,7 @@
 // Слой правок — список записей { op: 'add'|'edit'|'disable', kind: 'requires'|'opens'|'milestones'|'nodes', key, value?, by, at, why }.
 // key: для requires — `to`, для opens — `from>to`, для milestones и nodes — id. Правка без автора, даты и причины не принимается (`validateOverlay`).
 import fs from 'node:fs';
+import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
 export const BASE = load('graph.json');
@@ -33,6 +34,12 @@ export function mergeGraph(base, overlay = []) {
     if (e.op === 'disable') del(e.key);
     else if (e.op === 'edit') { if (get(e.key)) set(e.key, { ...get(e.key), ...e.value }); }
     else if (e.op === 'add') set(e.key, OBJ_KINDS.includes(e.kind) ? e.value : { ...e.value });
+  }
+  // цели «получить предмет»: условия берутся из данных Hypixel, если для цели нет явного факта
+  for (const [id, m] of Object.entries(g.milestones)) {
+    if (!m.item || g.requires.has(id)) continue;
+    const needs = needsFromItem(m.item);
+    if (needs?.length) g.requires.set(id, { to: id, needs, src: `Hypixel resources items (${m.item}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
   }
   return { milestones: g.milestones, nodes: g.nodes, requires: [...g.requires.values()], opens: [...g.opens.values()] };
 }

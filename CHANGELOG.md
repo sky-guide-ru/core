@@ -4,6 +4,8 @@
 
 ## 0.5.36
 
+- Сверка каркаса плана с вики и данными игры (12.12.2026): пороги целей-предметов берутся из ресурса Hypixel (`plan/derive.js`), добавлены условия `sb:` (SkyBlock Level), `coll:` (тир коллекции), `trophy:` (звания Odger) и тиры Slayers (Combat 5/10/15/25, Slayer 7 для T5). Цели с предметом отслеживаются по профилю (`check.owned`).
+
 - Каркас целей для всех веток плана: Mining/HotM (факты сверены с вики 11.12), Fishing/Trophy Fish, Foraging, Taming, Enchanting, Alchemy, Rift, Crimson Isle, Garden, Hunting, Museum, Bestiary. Пороги из гайдов без повторной сверки и цели без чисел помечены `verified: false` (видны в `unverified()`); цели без проверки по профилю (`tracked: false`) в маршрут пока не попадают.
 
 - У дерева целей один вход — рубеж «Старт» (`ms:start`), цепочки тиров Slayers заведены (решения помечены `by: Claude … на согласование`). Если цель мешают только условия, `planFor` отдаёт шаг `type: 'train'` (Combat 12 → 15 ради Entrance). `goalTree({ ctx })` добавляет нодам `state` и дереву `stage`.

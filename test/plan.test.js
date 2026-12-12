@@ -48,7 +48,10 @@ test('профиль владельца (фикстура): M1 доступен,
 test('цепочка слееров по вики: Vampire открывает Sven T2, Blaze — Voidgloom T3', () => {
   const m = newbieMember();
   const ctx = ctxOf(m);
-  assert.deepEqual(statusOf(ctx, 'slayer_boss:vampire:1').blockers, ['slayer_boss:wolf:2']);
+  // Vampire открывает Sven T2; у новичка путь к нему идёт через всю цепочку типов (Revenant → Tarantula → Sven)
+  const vb = statusOf(ctx, 'slayer_boss:vampire:1').blockers;
+  assert.ok(vb.includes('slayer_boss:zombie:2'), vb.join());
+  assert.ok(requirementOf('slayer_boss:vampire:1').needs.includes('slayer_boss:wolf:2'));
   const ow = ctxOf(ownercatMember());
   assert.equal(statusOf(ow, 'slayer_boss:blaze:1').ready, true);
 });
@@ -77,7 +80,7 @@ test('каждый факт графа имеет источник, каждое
 test('несверенные факты видны в отчёте: M1–M7 и каркас веток, у каждого есть пометка', () => {
   const list = unverified();
   const ids = list.map(u => u.to);
-  for (const f of ['floor:M1', 'floor:M7', 'ms:museum', 'ms:fishing-thunder']) assert.ok(ids.includes(f), f);
+  for (const f of ['floor:M1', 'floor:M7', 'ms:trophy-charm', 'ms:garden-plots']) assert.ok(ids.includes(f), f);
   assert.ok(!ids.includes('floor:F7') && !ids.includes('island:crimson') && !ids.includes('ms:mining-divan'), 'сверенное не в отчёте');
   for (const u of list) assert.ok(u.note, u.to);
 });
