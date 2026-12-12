@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.43
+
+- Английский перевод страницы `/account` (роли доступа, ключи API, пароль) для api#214: `i18n/en/server-auth.json` и `server-roles.json`.
+
 ## 0.5.42
 
 - Дубль №1 из issue #199: `market/data/combat-loot.json` (дроп слееров, сундуков Catacombs и Kuudra, мобов с fandom от 23.11) удалён. «Заработок» читает дроп из справочника через `market/loot-view.js` (`combatLoot(ctx.catalog)`): рёбра `drops` мобов, источники `dungeon_chest` и `kuudra_chest`, цена квеста — узел `slayer_boss.cost`. Без справочника боевые способы не считаются.
