@@ -22,3 +22,28 @@ export function sourcesFor(id, cat, gameMode) {
   const buyable = m.market && !card.flags?.soulbound && !card.flags?.noAuction;
   return { mode: m.id, market: m.market, sources, obtainable: sources.length > 0 || buyable };
 }
+
+// Событие у способа получения: метка места (where event:*), ссылка описания Hypixel (refs kind event) или слова описания.
+// Слова — только там, где структурной метки в данных нет (Winter Island, Mythological Ritual, Mining Fiesta)
+const EVENT_TEXT = [
+  [/Mythological Ritual/i, 'Mythological Ritual'], [/Fishing Festival/i, 'Fishing Festival'], [/Spooky Festival|Trick or Treat/i, 'Spooky Festival'],
+  [/Mining Fiesta/i, 'Mining Fiesta'], [/during December|Winter Island|Season of Jerry/i, 'Season of Jerry'], [/Grand Feast/i, 'Grand Feast'],
+  [/Traveling Zoo/i, 'Traveling Zoo'], [/Year of the|Anniversary|Hoppity'?s Hunt/i, 'событие года'],
+];
+const EVENT_ID = { traveling_zoo: 'Traveling Zoo', spooky_festival: 'Spooky Festival', spooky: 'Spooky Festival', grand_feast: 'Grand Feast', hoppity: "Hoppity's Hunt", fishing_festival: 'Fishing Festival', mining_fiesta: 'Mining Fiesta', diana: 'Mythological Ritual', jerry: 'Season of Jerry', winter: 'Season of Jerry' };
+const evName = id => EVENT_ID[id] || String(id).replace(/_/g, ' ').replace(/(^| )\w/g, c => c.toUpperCase());
+/**
+ * @param {object} s способ получения из справочника
+ * @returns {string|null} название события, вне которого способ не работает
+ */
+export function eventOf(s) {
+  if (!s) return null;
+  // Dark Auction и Jacob's Contest идут каждый час-два: это расписание, а не событие, которого ждут неделями
+  const often = id => /^(dark_auction|jacob)/.test(id);
+  if (String(s.where || '').startsWith('event:')) return often(s.where.slice(6)) ? null : evName(s.where.slice(6));
+  const ref = (s.refs || []).find(r => r.kind === 'event' && !often(String(r.id)));
+  if (ref) return evName(ref.id);
+  const t = `${s.text || ''} ${s.condition || ''}`;
+  for (const [re, name] of EVENT_TEXT) if (re.test(t)) return name;
+  return null;
+}

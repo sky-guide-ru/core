@@ -560,3 +560,63 @@ test('cookie и God Potion — советы «по карману», а не ц�
   assert.deepEqual(adviceTips({ liquid: 0 }, { cookie: true, bits: 2000, effects: {} }, [], 'mining').map(x => x.id), ['god_potion']);
   assert.deepEqual(adviceTips({ liquid: 0 }, { cookie: true, bits: 900 }, [], 'mining'), []);
 });
+
+test('«по силам»: требования вещи и её ингредиентов, события, шанс призыва, вещь только для Bingo', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const { feasibility, itemPath, requiresOk } = await import('../src/plan/feasible.js');
+  const { eventOf } = await import('../src/catalog/modes.js');
+  const o = { market: true, style: 'auto', price: () => 0, liquid: 8e6, me: 3 };
+  const m = ownercatMember();
+  m.crimson = { ...m.crimson, kuudra: { basic: 2, hot: 2, burning: 0, fiery: 0, infernal: 0 } };
+  const own = ctxOf(m);
+  // носить Fiery — Combat 37 и пройденный Kuudra Fiery (справочник, requires): купленная тоже не годится
+  for (const id of ['item:FIERY_CRIMSON_CHESTPLATE', 'item:INFERNAL_CRIMSON_CHESTPLATE']) {
+    const f = feasibility(own, id, { ...o, price: () => 1, liquid: 1e9 });
+    assert.ok(!f.ok && f.kind === 'req' && /Kuudra/.test(f.reason), `${id}: ${JSON.stringify(f)}`);
+  }
+  assert.equal(stateOf(own, 'kuudra:basic').done, true);
+  const m2 = ownercatMember(); m2.crimson = { ...m2.crimson, kuudra: { basic: 0, hot: 1 } };
+  assert.equal(stateOf(ctxOf(m2), 'kuudra:basic').done, true, 'старший тир пройден — младший тоже');
+  // Superior Dragon Armor: Catacombs 14 у самой вещи; фрагменты — с дракона, который выпадает в 4% призывов
+  const iron = newbieMember(); iron.gameMode = 'ironman';
+  const ic = ctxOf(iron);
+  assert.equal(requiresOk(ic, 'SUPERIOR_DRAGON_HELMET').ok, false);
+  const frag = itemPath(own, 'SUPERIOR_FRAGMENT', { ...o, market: false });
+  assert.ok(frag.ok || /4%/.test(frag.reason), JSON.stringify(frag));
+  // Frost Wisp: Wisp Upgrade Stone ← Kelvin Inverter с Inferno Demonlord (Blaze Slayer 3)
+  const weak = ownercatMember(); weak.slayers = { ...weak.slayers, blaze: { level: 2, kills: { 1: 5 } } };
+  const fw = itemPath(ctxOf(weak), 'FROST_WISP;2', { ...o, market: false });
+  assert.ok(!fw.ok && /Blaze Slayer 3|Inferno/.test(fw.reason), JSON.stringify(fw));
+  // Bingo Talisman обычному профилю не получить; на профиле Bingo запрета нет
+  assert.ok(/Bingo/.test(itemPath(own, 'BINGO_TALISMAN', o).reason));
+  // события: способ с меткой события шагом не считается; Dark Auction — расписание, не событие
+  assert.equal(eventOf({ where: 'event:traveling_zoo' }), 'Traveling Zoo');
+  assert.equal(eventOf({ refs: [{ kind: 'event', id: 'spooky_festival' }] }), 'Spooky Festival');
+  assert.equal(eventOf({ where: 'event:dark_auction' }), null);
+  for (const id of ['CANDY_TALISMAN', 'WHITE_GIFT_TALISMAN', 'FRESHLY_BAKED_TALISMAN', 'BEASTMASTER_CREST_COMMON', 'REFINED_MINERAL', 'TIGER;4']) {
+    const r = itemPath(own, id, o);
+    assert.ok(!r.ok && r.kind === 'event', `${id}: ${JSON.stringify(r)}`);
+  }
+  // Kat: Legendary поднимается только с Taming 20 и за монеты
+  const lion = itemPath(ic, 'LION;4', { ...o, market: false, liquid: 1e5 });
+  assert.equal(lion.ok, false);
+  const v = planView(ic, { focus: 'accessories', max: 12, allSkipped: true });
+  assert.ok(!v.now.some(s => /BINGO_TALISMAN|CANDY_TALISMAN|WHITE_GIFT/.test(s.id)));
+  // этап шага — по вещи справочника, а не по ступени лестницы питомцев
+  const all = ['combat', 'fishing', 'mining'].flatMap(f => planView(own, { focus: f, max: 12 }).now);
+  for (const s of all.filter(x => /^item:/.test(x.id))) assert.ok(s.stageRu, s.id);
+  assert.ok(!all.some(s => s.id === 'mob:VANQUISHER_MONSTER' && s.branch === 'kuudra'));
+});
+
+test('старый шаг цепляется к цели, только когда он про неё: Pet Score не про Lion, «Пройди F2» не про Catacombs 9', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const legacy = [
+    { id: 'pet-score', title: 'Pet Score 179 → 225', why: 'Magic Find', how: ['Купи 22 питомца'], cost: 10901486, items: ['LION;4', 'BLUE_WHALE;4', 'TIGER;4'] },
+    { id: 'dungeon-cata', title: 'Пройди F2', why: 'Catacombs', how: ['Пройди F2 с группой'], effort: 'часы' },
+  ];
+  const m = ownercatMember();
+  for (const f of ['combat', 'fishing', 'foraging']) for (const s of planView(makeCtx(m, null, null, {}), { focus: f, max: 12, legacy }).now) {
+    if (/^item:\w+;\d$/.test(s.id)) assert.notEqual(s.legacy?.id, 'pet-score', s.id);
+    if (/^catacombs:/.test(s.id)) assert.equal(s.legacy, null, s.id);
+  }
+});

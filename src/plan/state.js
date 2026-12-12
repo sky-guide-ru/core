@@ -81,7 +81,10 @@ export function stateOf(ctx, id) {
       return flag('slayer_boss', Object.entries(kills).some(([t, k]) => num(t) >= num(p[2]) && num(k) > 0));
     }
     case 'slayer': return counter('slayer', num(m.slayers?.[p[1]]?.level), num(p[2]));
-    case 'kuudra': return flag('kuudra', num(m.crimson?.kuudra?.[p[1]]) > 0);
+    case 'kuudra': { // тиры идут по порядку: пройденный старший тир значит, что младшие открыты и пройдены
+      const T = ['basic', 'hot', 'burning', 'fiery', 'infernal']; const i = T.indexOf(p[1]);
+      return flag('kuudra', (i < 0 ? [p[1]] : T.slice(i)).some(t => num(m.crimson?.kuudra?.[t]) > 0));
+    }
     case 'rep': return counter('rep', Math.max(num(m.crimson?.barbarianRep), num(m.crimson?.mageRep)), num(p[2]));
     case 'hotm': return counter('hotm', num(m.mining?.hotm?.level), num(p[1]));
     case 'mp': return counter('mp', num(m.magicalPower), num(p[1]));
