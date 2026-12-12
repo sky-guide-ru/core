@@ -76,6 +76,21 @@ function loadFromZip(file) {
   return { items, constants };
 }
 
+/** Та же загрузка из распакованной папки репо (git clone): для scripts/catalog-snapshot.mjs, когда архив с github недоступен */
+export function loadNeuDir(dir) {
+  const items = new Map(), constants = {};
+  const rd = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+  for (const f of fs.readdirSync(path.join(dir, 'items'))) {
+    if (!f.endsWith('.json')) continue;
+    try { const it = parseItem(rd(path.join(dir, 'items', f))); if (it.id) items.set(it.id, it); } catch {}
+  }
+  for (const f of fs.readdirSync(path.join(dir, 'constants'))) {
+    if (f.endsWith('.json')) try { constants[path.basename(f, '.json')] = rd(path.join(dir, 'constants', f)); } catch {}
+  }
+  patchTalismanUpgrades(constants.misc);
+  return { items, constants };
+}
+
 export async function loadNeu({ force = false } = {}) {
   fs.mkdirSync(config.dataDir, { recursive: true });
   const zipPath = path.join(config.dataDir, 'neu-repo.zip');
