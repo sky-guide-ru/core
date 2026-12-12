@@ -642,6 +642,21 @@ test('«как выполнить»: шаг квеста из справочни
   assert.equal(other.obtain.steps.length, 2);
 });
 
+
+test('«как выполнить»: состав крафта раскрыт, способ дороже свободных монет уступает тому, что по карману', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const nb = ctxOf(newbieMember());
+  const tree = [{ id: 'A', name: 'Enchanted Diamond', count: 8, total: 12800, via: 'bazaar', viaRu: 'Bazaar' }, { id: 'B', name: 'Stick', count: 1, total: null, via: 'none', viaRu: '' }];
+  const obtain = () => ({ methods: [
+    { kind: 'market', best: true, title: 'Купить на аукционе', total: 5e9, steps: [{ text: 'Купи.' }] },
+    { kind: 'forge', title: 'Выковать в Forge', total: null, steps: [{ text: 'Собери ингредиенты:', tree }, { text: 'Жди 7 дн..' }] },
+  ] });
+  const v = planView(nb, { focus: 'accessories', max: 60, obtain });
+  const st = v.now.find(s => s.obtain && s.obtain.kind !== 'quest');
+  assert.ok(st);
+  assert.equal(st.obtain.kind, 'forge');
+  assert.deepEqual(st.obtain.steps, ['Собери ингредиенты:', '— 8× Enchanted Diamond: Bazaar, ~13 тыс. монет', '— Stick', 'Жди 7 дн.']);
+});
 test('описание Hypixel «как получить» показывается по-русски, названия — как в игре', async () => {
   const { obtainRu } = await import('../src/catalog/obtain-text.js');
   assert.equal(obtainRu('Purchased from Anita in Garden.'), 'Купить у Anita: Garden.');

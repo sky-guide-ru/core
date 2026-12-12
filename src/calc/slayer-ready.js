@@ -101,11 +101,17 @@ export function slayerPlan(member, key, kit, bossXp) {
     }
     // Свои попытки на тире (в API попытки включают победы) уточняют шанс победы: оценка по статам весит как 3 попытки.
     // Стабильные победы поднимают тир до «посильно», а серия проигрышей не даёт обещать «легко».
+    // Долгий бой без запаса живучести — не «посильно»: без лечения держишься меньше десятой части боя (бой дольше 30 с).
+    // Свои стабильные победы на тире (ниже) это правило перекрывают.
+    const surv = t.best?.f?.survive;
+    const frail = (verdict === 'easy' || verdict === 'ok') && Number.isFinite(ttk) && ttk > 30 && Number.isFinite(surv) && surv < ttk / 10;
+    if (frail) verdict = 'hard';
     const p0 = P_WIN[verdict] ?? 0;
     const winP = verdict === 'proven' || !t.attempts ? p0 : (t.kills + p0 * 3) / (t.attempts + 3);
     if (verdict !== 'proven' && t.attempts >= 3 && t.kills / t.attempts >= 0.7 && RANK[verdict] < RANK.ok) verdict = 'ok';
     if (verdict !== 'proven' && t.attempts - t.kills >= 2 && winP < 0.6 && (verdict === 'easy' || verdict === 'ok')) verdict = 'hard';
-    const lack = ['hard', 'no'].includes(verdict) && t.best ? lackOf(t.best, ratio) : null;
+    let lack = ['hard', 'no'].includes(verdict) && t.best ? lackOf(t.best, ratio) : null;
+    if (frail && verdict === 'hard') lack = [...new Set([...(lack || []), 'survive'])];
     // Опыт слеера в час: опыт за босса × шанс победы / (время вне боя + бой). Проигранная попытка тоже съедает время.
     const rateAt = p => (ttk != null && Number.isFinite(ttk) && t.xp ? (t.xp * p * 3600) / (OVERHEAD_SEC + ttk) : null);
     return { ...t, verdict, ratio, lack, ttk, winP, xpHour: rateAt(winP), xpHourIfWin: rateAt(Math.max(winP, 0.9)) };

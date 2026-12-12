@@ -62,7 +62,7 @@
  "Найди «{0}» поиском и купи сразу (кнопка «Buy Instantly») — сейчас {1} монет за штуку.": "Search for «{0}» and buy instantly (\"Buy Instantly\" button): now {1} coins each.",
  "Дешевле — выставить заявку на покупку (кнопка «Create Buy Order»): примерно {0} за штуку, но придётся подождать, пока кто-то продаст.": "Cheaper: place a buy order (\"Create Buy Order\" button): about {0} each, but you'll have to wait until someone sells.",
  "Купить на аукционе": "Buy on the auction house",
- "Открой аукцион: команда /ah (нужен Booster Cookie) или Auction Master в Hub.": "Open the auction house: the /ah command (needs a Booster Cookie) or the Auction Master in the Hub.",
+ "Открой аукцион: Auction Master в Hub или команда /ah (она требует Booster Cookie).": "Open the auction: the Auction Master in the Hub or the /ah command (it needs a Booster Cookie).",
  "Найди «{0}» и выбери лот с пометкой BIN (Buy It Now) — самый дешёвый сейчас {1}{2}.": "Search for «{0}» and pick a lot marked BIN (Buy It Now): the cheapest now is {1}{2}.",
  ", всего лотов: {0}": ", lots in total: {0}",
  "Проверь в описании лота зачарования, Reforge и звёзды: дешёвый лот часто «голый».": "Check the lot's enchants, reforge and stars in its description: a cheap lot is often \"bare\".",

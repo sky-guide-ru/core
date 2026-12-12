@@ -138,9 +138,20 @@ export function planView(ctx, opts = {}) {
     if (q) return { kind: 'quest', title: `${q.title}: шаг ${q.step} из ${q.of}`, steps: q.lines, place: null, total: null };
     let g = null; try { g = typeof opts.obtain === 'function' ? opts.obtain(item) : null; } catch { g = null; }
     const meth = (g?.methods || []).filter(x => !(x.steps || []).every(st => st.warn));
-    const best = meth.find(x => x.best) || meth[0];
+    // способ по карману: «лучший» по цене бывает покупкой целой вещи дороже свободных монет — тогда берём способ, который по деньгам проходит (крафт из частей, добыча)
+    const fits = x => x.total == null || x.total - (x.fromStock || 0) <= liquid;
+    const top = meth.find(x => x.best) || meth[0];
+    const best = top && !fits(top) ? (meth.filter(x => x !== top && fits(x)).sort((a, b) => (a.total ?? Infinity) - (b.total ?? Infinity))[0] || top) : top;
     if (!best) return null;
-    return { kind: best.kind, title: best.title, steps: (best.steps || []).map(st => st.text).filter(Boolean), place: best.place ? { name: best.place.name, island: best.place.islandRu || best.place.island || null, coords: best.place.coords || null, warp: best.place.warp?.warp || null } : null, total: best.total ?? null };
+    // состав: у шага «собери ингредиенты» раскрываем дерево первого уровня (сколько, чего, откуда выгоднее и почём)
+    const price = n => (n >= 1e6 ? `${Math.round(n / 1e5) / 10} млн` : n >= 1e3 ? `${Math.round(n / 1e3)} тыс.` : String(Math.round(n)));
+    const steps = [];
+    for (const st of best.steps || []) {
+      if (!st.text) continue;
+      steps.push(String(st.text).replace(/\.\.(\s|$)/g, '.$1'));
+      for (const n of st.tree || []) steps.push(`— ${n.count > 1 ? `${n.count}× ` : ''}${n.name || n.id}${n.viaRu && n.via !== 'coins' ? `: ${n.viaRu}` : ''}${n.total > 0 && n.via !== 'coins' ? `, ~${price(n.total)} монет` : ''}`);
+    }
+    return { kind: best.kind, title: best.title, steps, place: best.place ? { name: best.place.name, island: best.place.islandRu || best.place.island || null, coords: best.place.coords || null, warp: best.place.warp?.warp || null } : null, total: best.total ?? null };
   };
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
@@ -200,7 +211,7 @@ export function planView(ctx, opts = {}) {
     const tried = t.attempts > 0 ? `${t.kills || 0} побед из ${t.attempts} попыток` : null;
     const wpn = t.best?.weapon?.name ? String(t.best.weapon.name).replace(/§./g, '').replace(/[✪➊➋➌➍➎⚚]/g, '').trim() : null;
     const sec = Number.isFinite(t.ttk) ? (t.ttk < 90 ? `около ${Math.max(1, Math.round(t.ttk))} с` : `около ${Math.round(t.ttk / 60)} мин`) : null;
-    const model = lack ? `по расчёту не хватает ${lack}${wpn ? ` (считал с ${wpn}${sec ? `: бой ${sec}` : ''})` : ''}` : 'по расчёту пока не потянуть';
+    const model = lack ? `по расчёту не хватает ${lack}${wpn ? ` (считал с ${wpn}${sec ? `: бой ${sec}` : ''})` : ''}` : (t.attempts - (t.kills || 0) >= 2 ? `по статам бой посильный${wpn ? ` (считал с ${wpn}${sec ? `: ${sec}` : ''})` : ''}, но попытки пока неудачные: разбери механики босса в гайде` : 'по расчёту пока не потянуть');
     return { verdict: t.verdict, text: tried ? `${tried}; ${model}` : model };
   };
   // «по силам»: слабый бой (Slayer, Master Mode), этап, путь добычи и шансы по справочнику, цена входа — см. feasible.js
@@ -283,7 +294,7 @@ export function planView(ctx, opts = {}) {
     try { plans[key] ||= (opts.slayerPlanFn || slayerPlan)(m, key, kit, ctx.data?.slayerBossXpType?.[key] || ctx.data?.slayerBossXp || []); } catch { plans[key] = null; }
     const sp = plans[key]; if (!sp) continue;
     slayers.push({ key, name: sp.name, level: sp.level, rule: sp.rule ? { arrows: sp.rule.arrows, ferocityMult: sp.rule.ferocityMult ?? null, note: sp.rule.note, src: sp.rule.wiki } : null,
-      tiers: sp.tiers.map(t => ({ tier: t.tier, open: t.open, verdict: t.verdict, kills: t.kills, attempts: t.attempts, weapon: clean(t.best?.weapon?.name), weaponKind: t.best?.weapon?.kind || (t.best ? 'melee' : null), armor: t.best?.armor?.set || null, pet: t.best?.pet?.pet ? clean(t.best.pet.label) : null, ttk: Number.isFinite(t.ttk) ? Math.round(t.ttk) : null, survive: Number.isFinite(t.best?.f?.survive) ? Math.round(t.best.f.survive) : null, lack: t.lack || null })) });
+      tiers: sp.tiers.map(t => ({ tier: t.tier, open: t.open, verdict: t.verdict, kills: t.kills, attempts: t.attempts, weapon: clean(t.best?.weapon?.name), weaponKind: t.best?.weapon?.kind || (t.best ? 'melee' : null), armor: t.best?.armor?.set || null, pet: t.best?.pet?.pet ? clean(t.best.pet.label) : null, ttk: t.verdict !== 'proven' && Number.isFinite(t.ttk) ? Math.round(t.ttk) : null, survive: Number.isFinite(t.best?.f?.survive) ? Math.round(t.best.f.survive) : null, lack: t.lack || null })) });
   }
   return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers };
 }
