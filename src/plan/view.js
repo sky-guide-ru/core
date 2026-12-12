@@ -70,7 +70,7 @@ export function planView(ctx, opts = {}) {
         const nxt = [];
         for (const id of layer) for (const k of kids(id)) {
           if (seen.has(k)) continue; seen.add(k);
-          if (!sameFamily(id, k)) return `Откроет на ${nameOf(id)}: ${[...new Set(kids(id).filter(x => !sameFamily(id, x)).slice(0, 3).map(nameOf))].join(', ')}`;
+          if (!sameFamily(id, k)) return `Откроет на ${nameOf(id)}: ${opensTxt(id, kids(id).filter(x => !sameFamily(id, x)))}`;
           nxt.push(k);
         }
         layer = nxt;
@@ -78,7 +78,13 @@ export function planView(ctx, opts = {}) {
       return null;
     };
     const lvl = /^skill:/.test(s.forGoal || s.id) ? 'Каждый уровень даёт статы и SkyBlock XP' : null;
-    const why = own && !generic ? own : useful.length ? `Откроет: ${useful.slice(0, 3).map(nameOf).join(', ')}` : (generic && (ahead() || lvl)) || own || null;
+    // «Откроет X (ещё нужно Y)»: другие невыполненные условия открываемого
+    const opensTxt = (from, ids) => ids.slice(0, 3).map(k => {
+      const more = [...new Set(edges.filter(e => e.to === k && e.from !== from && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => nameOf(e.from)))].slice(0, 2);
+      return more.length ? `${nameOf(k)} (ещё нужно ${more.join(', ')})` : nameOf(k);
+    }).join(', ');
+    const aheadTxt = () => { const r = ahead(); return r; };
+    const why = own && !generic ? own : useful.length ? `Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : (generic && (aheadTxt() || lvl)) || own || null;
     return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
