@@ -1,0 +1,63 @@
+// Маршрут по графу: что делать сейчас, что следующим этапом. Одна функция на страницу «Что делать» и на блоки в гайдах.
+import { MILESTONES, REQUIRES, OPENS } from './graph.js';
+import { statusOf } from './route.js';
+import { playerStage } from './stage.js';
+
+/** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
+export function branchOf(id) {
+  if (/^(floor|catacombs):/.test(id)) return 'dungeons';
+  if (/^slayer/.test(id)) return 'slayers';
+  if (/^(kuudra|rep):|^island:crimson$/.test(id)) return 'kuudra';
+  if (/^island:(dwarven|crystal)|^hotm:/.test(id)) return 'mining';
+  return 'combat';
+}
+
+/** Сколько узлов открывается за этим узлом по рёбрам `opens` (сам узел не считается). */
+export function weightOf(id, seen = new Set()) {
+  let w = 0;
+  for (const o of OPENS) {
+    if (o.from !== id || seen.has(o.to)) continue;
+    seen.add(o.to);
+    w += 1 + weightOf(o.to, seen);
+  }
+  return w;
+}
+
+const goalIds = () => [...new Set([...Object.keys(MILESTONES), ...REQUIRES.map(r => r.to)])];
+
+const stepOf = (ctx, id, st) => ({
+  id, branch: branchOf(id), have: st.have, need: st.need,
+  why: OPENS.filter(o => o.from === id).map(o => ({ to: o.to, why: o.why })),
+  weight: weightOf(id),
+  blockers: st.blockers.map(b => ({ id: b, ...pick(statusOf(ctx, b)) })),
+});
+const pick = ({ have, need }) => ({ have, need });
+
+/**
+ * @param {object} ctx контекст игрока (как у advisor)
+ * @param {{ branch?: string, max?: number }} [opts] branch — срез одной ветки (для гайда)
+ * @returns {{ stage: object, now: object[], next: object[] }}
+ *   now — по одному готовому шагу на ветку (больше всего открывает), не более max;
+ *   next — шаги, которым пока что-то мешает: показываем с блокерами (первый блокер = ближайший этап).
+ */
+export function planFor(ctx, opts = {}) {
+  const max = opts.max ?? 5;
+  const ready = [], blocked = [];
+  for (const id of goalIds()) {
+    const branch = branchOf(id);
+    if (opts.branch && branch !== opts.branch) continue;
+    const st = statusOf(ctx, id);
+    if (st.done) continue;
+    (st.ready ? ready : blocked).push(stepOf(ctx, id, st));
+  }
+  const cmp = (a, b) => b.weight - a.weight || a.id.localeCompare(b.id);
+  const best = new Map();
+  for (const s of ready.sort(cmp)) if (!best.has(s.branch)) best.set(s.branch, s);
+  const now = [...best.values()].sort(cmp).slice(0, opts.branch ? 1 : max);
+  // ближайший блокер как отдельный этап уже виден среди ready; в next остаются шаги, где блокеров немного
+  const next = blocked.sort((a, b) => a.blockers.length - b.blockers.length || cmp(a, b));
+  return { stage: playerStage(ctx.m || ctx.member || ctx), now, next };
+}
+
+/** Срез одной ветки: тот же расчёт, что и на странице, для блока в гайде. */
+export const branchSlice = (ctx, branch) => planFor(ctx, { branch });

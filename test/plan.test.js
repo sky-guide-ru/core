@@ -120,3 +120,39 @@ test('паритет: число неперенесённых шагов тол�
   assert.ok(pending <= MAX_PENDING, `неперенесённых групп ${pending}, потолок ${MAX_PENDING}`);
   assert.ok(PARITY.every(p => ['pending', 'done'].includes(p.status)));
 });
+
+import { planFor, branchSlice, branchOf } from '../src/plan/index.js';
+
+test('planFor: по одному шагу на ветку, не больше пяти, у каждого есть «зачем»', () => {
+  for (const m of [newbieMember(), ownercatMember()]) {
+    const p = planFor(ctxOf(m));
+    assert.ok(p.now.length <= 5);
+    const branches = p.now.map(s => s.branch);
+    assert.equal(new Set(branches).size, branches.length);
+    for (const s of p.now) assert.equal(statusOf(ctxOf(m), s.id).ready, true);
+  }
+});
+
+test('planFor: у новичка то, что закрыто, уходит в next с блокерами', () => {
+  const p = planFor(ctxOf(newbieMember()));
+  const crimson = p.next.find(s => s.id === 'island:crimson');
+  assert.ok(crimson && crimson.blockers.some(b => b.id === 'skill:combat:22'));
+  assert.ok(!p.now.some(s => s.id === 'island:crimson'));
+});
+
+test('branchSlice: срез ветки совпадает с шагом этой ветки на странице', () => {
+  for (const m of [newbieMember(), ownercatMember()]) {
+    const ctx = ctxOf(m);
+    const page = planFor(ctx);
+    for (const s of page.now) {
+      const slice = branchSlice(ctx, s.branch);
+      assert.equal(slice.now[0]?.id, s.id);
+      assert.ok(slice.next.every(x => branchOf(x.id) === s.branch));
+    }
+  }
+});
+
+test('planFor отдаёт этап игрока', () => {
+  assert.equal(planFor(ctxOf(newbieMember())).stage.id, 'novice');
+  assert.equal(planFor(ctxOf(ownercatMember())).stage.id, 'late');
+});

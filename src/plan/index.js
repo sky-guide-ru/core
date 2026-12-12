@@ -4,3 +4,4 @@ export { REQUIRES, OPENS, MILESTONES, requirementOf, unverified } from './graph.
 export { stateOf, needDone } from './state.js';
 export { statusOf, opensOf } from './route.js';
 export { playerStage, combatStage } from './stage.js';
+export * from './planner.js';
