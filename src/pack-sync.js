@@ -9,6 +9,7 @@ import { config } from './config.js';
 
 export const OFFICIAL_PACK_FILE = 'Hypixel SkyBlock (official).zip';
 const LIST_URL = 'https://api.hypixel.net/v2/resources/packs';
+const PREFERRED_FORMAT = 97;
 const META_FILE = 'official.json';
 
 export const autoPacksDir = () => path.join(config.dataDir, 'packs-auto');
@@ -18,7 +19,8 @@ export function pickPackVersion(list, { id = 'SkyBlock', format } = {}) {
   const pack = (list?.packs || []).find(p => p.id === id);
   if (!pack?.versions?.length) return null;
   const versions = [...pack.versions].sort((a, b) => b.packFormat - a.packFormat);
-  const v = format ? versions.find(x => x.packFormat === format) : versions[0];
+  // Без явного формата берём 97: архив 104 на проде читался не полностью (1406 предметов из 1890, нет Glistening Scale), 97 — целиком
+  const v = versions.find(x => x.packFormat === (format || PREFERRED_FORMAT)) || (format ? null : versions[0]);
   return v ? { deployId: pack.deployId, lastUpdated: pack.lastUpdated, ...v } : null;
 }
 
