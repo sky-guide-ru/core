@@ -80,6 +80,7 @@
 | `stash/essence-info.js`, `stash/data/essenceshops.json` | перки и магазины Essence | `catalog/sources/essence.js`, `data/shop-facts.json` |
 | ~~`advisor/lib/loadouts.js`, `advisor/data/ladders.json`~~ — **перенесено 12.12.2026** | роли, сеты, лестницы | `catalog/armor.js` + `data/armor-facts.json` (Wither, Kuudra, классы Dungeons, броня по роли), `catalog/gear.js` + `data/gear-ladders.json`; в `loadouts.js` остались только сеты игрока |
 | ~~`advisor/lib/rules/kuudra-upgrade.js`~~ — **перенесено** | тиры, престиж, Combat для ношения | `catalog/armor.js` (`KUUDRA_TIERS`, `KUUDRA_PRESTIGE`); в правиле остался расчёт плана улучшения |
+| `guides/combat/data.js` (слееры, этажи, `KUUDRA_LOOT`), `market/methods/combat.js` (`KUUDRA_RATE`) | дроп/опыт слееров, лут этажей и Kuudra, темп прохождения | остаются, переезжают в рамках #199 |
 | ~~`guides/equipment.js`~~ — **перенесено** | ступени Equipment по занятиям | `catalog/gear.js` + `data/equipment-ladders.json`; в `equipment.js` остались тексты гайда, выбор шага и проверка требований |
 
 Нашёл ещё один дубль: не копируй, напиши в отчёте и добавь строку сюда.

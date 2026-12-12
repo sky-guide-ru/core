@@ -10,6 +10,7 @@ import { canSellCopy } from '../lib/item-props.js';
 import { statOf, howOf, reqOf, tierOf, accSteps, up1 } from './acc-meta.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
+import { KUUDRA_ARMOR_RE } from '../catalog/armor.js';
 
 export const MP_BY_RARITY = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22, DIVINE: 22, SPECIAL: 3, 'VERY SPECIAL': 5 };
 const RARITY_ORDER = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY SPECIAL'];
@@ -175,7 +176,7 @@ const ENCH_MULT = { COUNTER_STRIKE: 0.2, BIG_BRAIN: 0.35, ULTIMATE_INFERNO: 0.35
 // Накопительные (Expertise, Compact…): уровень растёт сам, платится только книга I
 const STACKING = new Set(['EXPERTISE', 'COMPACT', 'ABSORB', 'CULTIVATING', 'CHAMPION', 'HECATOMB', 'TOXOPHILITE']);
 // Слоты гемов, открытые за гемы и монеты: у Divan — Gemstone Chamber (×0,9), у брони Kuudra — ×0,6
-const KUUDRA_ARMOR = /^((HOT|FIERY|BURNING|INFERNAL)_)?(AURORA|CRIMSON|TERROR|HOLLOW|FERVOR)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/;
+const KUUDRA_ARMOR = KUUDRA_ARMOR_RE; // сеты Kuudra — справочник, catalog/armor.js
 const DIVAN = /^DIVAN_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|PENDANT)$/;
 const COSMETIC_KINDS = new Set(['dye', 'skin']);
 

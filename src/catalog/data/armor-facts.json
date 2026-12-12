@@ -69,6 +69,16 @@
      "essence": 150,
      "teeth": 10,
      "coins": 2000000
+    },
+    "emissaryKey": [
+     200000,
+     2
+    ],
+    "run": {
+     "sbxp": 20,
+     "wave": 35,
+     "points": 1,
+     "phases": 3
     }
    },
    {
@@ -83,6 +93,16 @@
      "essence": 800,
      "teeth": 20,
      "coins": 5000000
+    },
+    "emissaryKey": [
+     400000,
+     6
+    ],
+    "run": {
+     "sbxp": 40,
+     "wave": 30,
+     "points": 2,
+     "phases": 3
     }
    },
    {
@@ -97,6 +117,16 @@
      "essence": 4500,
      "teeth": 50,
      "coins": 10000000
+    },
+    "emissaryKey": [
+     750000,
+     20
+    ],
+    "run": {
+     "sbxp": 60,
+     "wave": 25,
+     "points": 3,
+     "phases": 4
     }
    },
    {
@@ -111,6 +141,16 @@
      "essence": 25500,
      "teeth": 80,
      "coins": 20000000
+    },
+    "emissaryKey": [
+     1500000,
+     60
+    ],
+    "run": {
+     "sbxp": 80,
+     "wave": 20,
+     "points": 4,
+     "phases": 4
     }
    },
    {
@@ -121,7 +161,17 @@
     "combat": 42,
     "keyId": "KUUDRA_INFERNAL_TIER_KEY",
     "book": "V",
-    "prestige": null
+    "prestige": null,
+    "emissaryKey": [
+     3000000,
+     120
+    ],
+    "run": {
+     "sbxp": 100,
+     "wave": 15,
+     "points": 5,
+     "phases": 5
+    }
    }
   ],
   "families": [

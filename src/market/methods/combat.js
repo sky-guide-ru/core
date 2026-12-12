@@ -6,7 +6,7 @@ import { dropIncome, chestValue, unitValue, RARE_CHANCE, bestMeterTarget } from 
 import { buyPrice } from '../flips.js';
 import { nameOf } from '../util.js';
 import { tx } from '../../../i18n/msg.js';
-import { KUUDRA_FAMILIES, WITHER_SETS } from '../../catalog/armor.js';
+import { KUUDRA_FAMILIES, WITHER_SETS, KUUDRA_TIERS as KUUDRA_TIER_FACTS, KUUDRA_KEY_COST } from '../../catalog/armor.js';
 
 const require = createRequire(import.meta.url);
 export const LOOT = require('../data/combat-loot.json');
@@ -229,12 +229,13 @@ function dungeonCompute(floors) {
 // ---------------- Kuudra ----------------
 
 const KUUDRA_RATE = { basic: [10, 14], hot: [9, 12], burning: [7, 10], fiery: [6, 8], infernal: [4.5, 6.5] };
-const KUUDRA_REP = { basic: 0, hot: 1000, burning: 3000, fiery: 7000, infernal: 12000 };
-const KUUDRA_PREV = { hot: 'basic', burning: 'hot', fiery: 'burning', infernal: 'fiery' };
-const KUUDRA_NAME = { basic: 'Basic', hot: 'Hot', burning: 'Burning', fiery: 'Fiery', infernal: 'Infernal' };
+// Репутация, имена и порядок тиров — справочник (catalog/armor.js)
+const KUUDRA_REP = Object.fromEntries(KUUDRA_TIER_FACTS.map(t => [t.key, t.rep]));
+const KUUDRA_PREV = Object.fromEntries(KUUDRA_TIER_FACTS.slice(1).map((t, i) => [t.key, KUUDRA_TIER_FACTS[i].key]));
+const KUUDRA_NAME = Object.fromEntries(KUUDRA_TIER_FACTS.map(t => [t.key, t.name]));
 // Ключ у эмиссара фракции: монеты + Enchanted Red Sand (или Enchanted Mycelium) + 2 Nether Star
 // (вики: это звёзды с Vanquisher, их Bazaar-ID — CORRUPTED_NETHER_STAR, а не ванильная NETHER_STAR)
-const KUUDRA_KEY = { basic: [200_000, 2], hot: [400_000, 6], burning: [750_000, 20], fiery: [1_500_000, 60], infernal: [3_000_000, 120] };
+const KUUDRA_KEY = KUUDRA_KEY_COST;
 const ARMOR_SETS = KUUDRA_FAMILIES.map(f => f.base).sort(); // сеты Kuudra — справочник, catalog/armor.js
 const ARMOR_PARTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 const kuudraRuns = (m, t) => Number(m?.crimson?.kuudra?.[t] || 0);

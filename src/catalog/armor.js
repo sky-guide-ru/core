@@ -13,7 +13,19 @@ export const WITHER_FAMILIES = Object.fromEntries(Object.entries(F.wither).map((
 export const WITHER_SETS = Object.entries(F.wither).filter(([k]) => k !== 'WITHER').map(([base, f]) => ({ base, name: f.name, for: [...f.main] }));
 
 /** Тиры брони Kuudra от Basic до Infernal: ключ, имя, префикс id, репутация, Combat для ношения, ключ входа, книга */
-export const KUUDRA_TIERS = F.kuudra.tiers.map(({ prestige, ...t }) => ({ ...t }));
+export const KUUDRA_TIERS = F.kuudra.tiers.map(({ prestige, emissaryKey, run, ...t }) => ({ ...t }));
+
+/** Факты прохождения по тиру (вики, Kuudra): опыт SkyBlock за первую победу, секунд на волну, очки Kuudra Collection, фаз в бою */
+export const KUUDRA_RUN_FACTS = Object.fromEntries(F.kuudra.tiers.map(t => [t.key, { ...t.run }]));
+
+/** Ключ входа у эмиссара фракции по тиру: tier → [монеты, Enchanted Red Sand] (вики) */
+export const KUUDRA_KEY_COST = Object.fromEntries(F.kuudra.tiers.map(t => [t.key, [...t.emissaryKey]]));
+
+/** Регулярное выражение id части брони Kuudra: [тир_]СЕМЕЙСТВО_СЛОТ; группы — префикс, семейство, слот */
+export const KUUDRA_ARMOR_RE = new RegExp(`^(${F.kuudra.tiers.map(t => t.prefix).filter(Boolean).join('|')})?(${F.kuudra.families.map(f => f.base).join('|')})_(${SLOTS.join('|')})$`);
+
+/** Любой id из семейств брони (Kuudra и Wither без самой Wither) — для грубой проверки «это сет с звёздами» */
+export const ARMOR_FAMILY_WORDS = [...F.kuudra.families.map(f => f.base), ...Object.keys(F.wither).filter(k => k !== 'WITHER')];
 
 /** Цена престижа части вверх по тирам: [i] — с тира i на i+1 (Essence Crimson, Kuudra Teeth, монеты) */
 export const KUUDRA_PRESTIGE = F.kuudra.tiers.map(t => t.prestige).filter(Boolean).map(p => ({ ...p }));
