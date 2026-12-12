@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-12-petsources', date: '2026-12-12', kind: 'fix', title: 'Вики: Ghoul и Tarantula после 0.28',
+    items: [
+      'В [вики](wiki): Ghoul падает Common с Crypt Ghoul и Golden Ghoul, Tarantula — с Arachne, дальше редкость поднимает Kat.',
+      'Питомцы Oringo помечены: они продаются только в Traveling Zoo.',
+    ],
+  },
+  {
     id: '2026-12-12-greenhouse', date: '2026-12-12', kind: 'better', title: 'Greenhouse: клетки и мутации из игры',
     items: [
       '[Развитие](greenhouse#path) само отмечает мутации, изученные в Crop Analyzer.',

@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.51
+
+- Справочник: дыры из проверки «Что делать» (сверено с вики 12.12.2026).
+  - Дроп мобов Stranded (`… (Stranded)` у вики) помечен `modes: ['island']`: `sourcesFor` отдаёт его только профилю Stranded, путь добычи и этап от него не считаются. Раньше Epic/Legendary Ghoul и Tarantula выглядели как дроп 0,003% для всех.
+  - `data/pet-facts.json`: подъём у Kat с Common до Epic для Ghoul и Tarantula (с 0.28 они падают Common), уровень Taming для каждой редкости у Kat (`reqNode` у всех способов `kat`, замок в `stage.js`).
+  - `data/npc-facts.json`: Oringo торгует только в Traveling Zoo (`where: event:traveling_zoo`, условие стока). Гайд «Души и коллекции» берёт обмены Tia из `npc-facts.json`, гайд «Драконы» — шансы вариантов из `mob-facts.json` (свои копии убраны); шанс Ender Dragon Pet за глаз в гайде — по 0.28 (0,125% Epic, 0,025% Legendary).
+  - Цены Oringo по вики: Common Lion за 64 Raw Beef, Common Monkey и Elephant за брёвна джунглей и тёмного дуба.
+
 ## 0.5.50
 
 - Справочник: призыв Ender Dragon — ребро `summons` от Summoning Eye (8 штук на алтаре Dragon's Nest), шанс каждого варианта (6 × 16%, Superior 4%, с рекомбинированными глазами выше); вики, сверено 12.12.2026.
