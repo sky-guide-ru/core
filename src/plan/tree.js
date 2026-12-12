@@ -1,6 +1,6 @@
 // Дерево целей сверху вниз: корни, дети и условия на каждой цели. Его читают редактор, маршрут и срез для гайдов.
 // Рёбра дерева: `opens` (решение о маршруте, есть `why` и `by`) и выведенные из `requires` связи цель→цель (факт: «нужна победа на предыдущем»).
-import { REQUIRES, OPENS, MILESTONES, SOURCES, requirementOf } from './graph.js';
+import { REQUIRES, OPENS, MILESTONES, SOURCES, requirementOf, graphFor } from './graph.js';
 import { providerOf } from './expand.js';
 import { isCondition, isGoal as isGoalIn } from './roles.js';
 import { nodeInfo } from './describe.js';
@@ -43,12 +43,13 @@ export function goalEdgesOf(g) {
 export const goalEdges = () => goalEdgesOf({ opens: OPENS, requires: REQUIRES, sources: SOURCES, milestones: MILESTONES });
 
 /** Условия цели: все условия из `needs`, а условие со своими требованиями (остров) раскрыто до его условий. */
-export function conditionsOf(id, seen = new Set()) {
+export function conditionsOf(id, seen = new Set(), g = null) {
   const out = [];
-  for (const n of flat(requirementOf(id)?.needs || [])) {
+  const req = g ? g.requires.find(r => r.to === id) : requirementOf(id);
+  for (const n of flat(req?.needs || [])) {
     if (!isCondition(n) || seen.has(n)) continue;
     seen.add(n);
-    const sub = conditionsOf(n, seen);
+    const sub = conditionsOf(n, seen, g);
     out.push(sub.length ? { id: n, via: sub } : { id: n });
   }
   return out;
@@ -60,13 +61,14 @@ export function conditionsOf(id, seen = new Set()) {
  *   nodes[id] = nodeInfo + { conditions, children, parents }; roots — цели без входящих рёбер.
  */
 export function goalTree(opts = {}) {
-  const edges = goalEdges();
-  const ids = new Set(Object.keys(MILESTONES));
+  const g = graphFor(opts.overlay); // opts.overlay — слой правок для предпросмотра (чистый вызов, текущий граф не меняется)
+  const edges = goalEdgesOf(g);
+  const ids = new Set(Object.keys(g.milestones));
   for (const e of edges) { ids.add(e.from); ids.add(e.to); }
-  for (const r of REQUIRES) if (isGoalIn(r.to)) ids.add(r.to);
+  for (const r of g.requires) if (isGoalIn(r.to, g.milestones)) ids.add(r.to);
   const nodes = {};
   for (const id of [...ids].sort()) {
-    nodes[id] = { ...nodeInfo(id, { card: opts.cards?.get?.(id) }), conditions: conditionsOf(id), children: [], parents: [] };
+    nodes[id] = { ...nodeInfo(id, { card: opts.cards?.get?.(id), overlay: opts.overlay }), conditions: conditionsOf(id, new Set(), g), children: [], parents: [] };
     if (opts.ctx) { const st = statusOf(opts.ctx, id); nodes[id].state = { done: st.done, ready: st.ready, blockers: st.blockers }; }
   }
   for (const e of edges) { nodes[e.from].children.push(e.to); nodes[e.to].parents.push(e.from); }

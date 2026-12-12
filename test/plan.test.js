@@ -451,3 +451,17 @@ test('файл решений маршрута: только id справочн
   for (const id of Object.keys(route.milestones)) if (/^item:/.test(id)) assert.ok(cat.items[id.slice(5)], `${id}: вещи нет в справочнике`);
   for (const o of route.opens) { assert.ok(o.why && o.why.length <= 100, `opens ${o.from}>${o.to}: «зачем» пусто или длиннее 100`); assert.ok(o.by, `opens ${o.from}>${o.to}: нет автора`); }
 });
+
+test('редактор: goalTree, describeAll, nodeInfo и validateOverlay чистые — слой правок не меняет текущий граф', async () => {
+  const { goalTree, describeAll, nodeInfo, validateOverlay: vo, OPENS: _o } = await import('../src/plan/index.js');
+  const before = JSON.stringify((await import('../src/plan/graph.js')).OPENS);
+  const ov = [{ op: 'add', kind: 'opens', key: 'item:SORROW_HELMET>feature:bestiary', value: { from: 'item:SORROW_HELMET', to: 'feature:bestiary', why: 'проба слоя правок', by: 'тест' }, by: 'тест', at: '2026-12-12', why: 'проверка' }];
+  const t0 = goalTree(), t1 = goalTree({ overlay: ov });
+  assert.ok(t1.edges.some(e => e.from === 'item:SORROW_HELMET' && e.to === 'feature:bestiary' && e.why === 'проба слоя правок'), 'правка видна в дереве с слоем');
+  assert.ok(!t0.edges.some(e => e.why === 'проба слоя правок'), 'текущее дерево без слоя не изменилось');
+  assert.ok(nodeInfo('item:SORROW_HELMET', { overlay: ov }).opens.some(o => o.to === 'feature:bestiary'));
+  assert.ok(describeAll({ overlay: ov }).length > 0);
+  assert.equal(JSON.stringify((await import('../src/plan/graph.js')).OPENS), before);
+  assert.deepEqual(vo(ov).errors, []);
+  assert.ok(vo([{ ...ov[0], kind: 'requires' }]).errors.some(e => /только opens и nodes/.test(e)));
+});

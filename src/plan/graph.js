@@ -79,7 +79,18 @@ export function setOverlay(overlay = FILE_OVERLAY) {
 setOverlay();
 
 /** Подключить справочник (его рёбра дают источники вещей целей) и пересобрать граф. api вызывает при каждой пересборке справочника. */
-export function setCatalog(cat) { linkCatalog(cat); setOverlay(CUR_OVERLAY); }
+export function setCatalog(cat) { linkCatalog(cat); resetCache(); setOverlay(CUR_OVERLAY); }
+
+/** Граф с заданным слоем правок, ничего не меняя в текущем (для редактора: предпросмотр до сохранения). Без слоя — текущий. */
+const CACHE = new Map();
+export function graphFor(overlay) {
+  if (!overlay || overlay === CUR_OVERLAY) return { milestones: MILESTONES, nodes: NODES, requires: REQUIRES, opens: OPENS, sources: SOURCES };
+  const key = JSON.stringify(overlay);
+  if (!CACHE.has(key)) { if (CACHE.size > 20) CACHE.delete(CACHE.keys().next().value); CACHE.set(key, mergeGraph(BASE, overlay)); }
+  return CACHE.get(key);
+}
+// кэш графов с чужими слоями правок сбрасывается при смене справочника или основного слоя
+const resetCache = () => CACHE.clear();
 
 /** Запись-факт для узла или undefined (у узла-листа её нет) */
 export const requirementOf = id => REQ_BY_TO.get(id);

@@ -2,7 +2,7 @@
 // Всё, что можно вывести из id и графа, выводится здесь; руками правится только то, что лежит в слое правок (`overlay.json`, поле `meta`).
 // Справочник (`catalog`) необязателен: если карточка предмета передана, из неё берутся иконка и английское имя.
 import { HOWTO } from '../guides/howto.js';
-import { MILESTONES, NODES, REQUIRES, OPENS, requirementOf } from './graph.js';
+import { graphFor } from './graph.js';
 import { branchOf } from './planner.js';
 import { roleOf } from './roles.js';
 import { catalogNode } from './catalog-link.js';
@@ -58,6 +58,9 @@ function derivedIcon(id) {
  * @param {{ card?: object }} [opts] card — карточка предмета из справочника (иконка и английское имя берутся из неё)
  */
 export function nodeInfo(id, opts = {}) {
+  const G = graphFor(opts.overlay); // opts.overlay — слой правок для предпросмотра
+  const { milestones: MILESTONES, nodes: NODES, opens: OPENS } = G;
+  const requirementOf = x => G.requires.find(r => r.to === x);
   const ms = MILESTONES[id];
   const o = NODES[id] || {}; // описание руками (route.json `nodes` или слой правок) главнее выведенного
   const p = parse(id) || {};
@@ -68,7 +71,7 @@ export function nodeInfo(id, opts = {}) {
   const title = { ru: o.title || base.ru, en: o.en || base.en };
   const howto = o.action || ms?.howto || p.howto || (HOWTO[id] ? id : null);
   return {
-    id, kind, role: roleOf(id), title,
+    id, kind, role: roleOf(id, MILESTONES), title,
     branch: o.branch || ms?.branch || branchOf(id),
     stage: o.stage || ms?.stage || p.stage || null,
     icon: o.icon || opts.card?.id || ms?.icon || p.icon || derivedIcon(id),
@@ -91,10 +94,11 @@ export function nodeInfo(id, opts = {}) {
 
 /** Все ноды графа с описаниями (для редактора). */
 export function describeAll(opts = {}) {
+  const { milestones: MILESTONES, requires: REQUIRES, opens: OPENS } = graphFor(opts.overlay);
   const ids = new Set(Object.keys(MILESTONES));
   for (const r of REQUIRES) { ids.add(r.to); r.needs.forEach(n => (typeof n === 'string' ? [n] : n.any).forEach(x => ids.add(x))); }
   for (const o of OPENS) { ids.add(o.from); ids.add(o.to); }
-  return [...ids].sort().filter(id => !opts.role || roleOf(id) === opts.role).map(id => nodeInfo(id, { card: opts.cards?.get?.(id) }));
+  return [...ids].sort().filter(id => !opts.role || roleOf(id, MILESTONES) === opts.role).map(id => nodeInfo(id, { card: opts.cards?.get?.(id), overlay: opts.overlay }));
 }
 
 export const describeNode = nodeInfo;

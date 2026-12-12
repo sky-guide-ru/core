@@ -1,5 +1,5 @@
 // Проверка графа: её вызывает редактор нод перед сохранением и тесты. Возвращает список ошибок (пусто = граф годен).
-import { mergeGraph } from './graph.js';
+import { mergeGraph, BASE } from './graph.js';
 import { HOWTO_ACTIONS } from './actions.js';
 import { isGoal } from './roles.js';
 
@@ -60,6 +60,14 @@ export function validateGraph(g, opts = {}) {
 
 /** Правки владельца: у каждой автор, дата, причина, допустимая операция; потом проверка итогового графа. */
 export function validateOverlay(base, overlay) {
+  // одна форма вызова — для редактора: validateOverlay(ops) → { errors: [] }; править можно только opens и описание нод
+  if (overlay === undefined) {
+    const ops = base || [];
+    const errors = [];
+    ops.forEach((e, i) => { if (!['opens', 'nodes'].includes(e.kind)) errors.push(`правка №${i + 1}: редактор правит только opens и nodes, не ${e.kind}`); });
+    if (errors.length) return { errors };
+    return { errors: validateOverlay(BASE, ops) };
+  }
   const err = [];
   overlay.forEach((e, i) => {
     const at = `правка №${i + 1}`;
