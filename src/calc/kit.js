@@ -18,6 +18,28 @@ export function itemType(it) {
 }
 export const MELEE = new Set(['SWORD', 'LONGSWORD', 'DAGGER']);
 
+/**
+ * Свойства лука из его лора (текст игры): shortbow, время между выстрелами, делитель Crit Chance, бьёт ли Endermen.
+ * «Shoots 3 arrows at once» в урон не берём: считаем одну стрелу за выстрел (нижняя оценка по одной цели).
+ */
+export function bowProps(lore = []) {
+  const text = lore.map(strip).join('\n');
+  const cd = text.match(/Shot Cooldown: (\d+(?:\.\d+)?)s/);
+  const div = text.match(/Divides your .{0,12}Crit Chance by (\d+)/);
+  return { short: /Shortbow: Instantly shoots/i.test(text), cooldown: cd ? Number(cd[1]) : 0.5, critDiv: div ? Number(div[1]) : 1, ender: /Can damage endermen/i.test(text) };
+}
+/**
+ * Выстрелов в секунду. Shortbow: пауза ceil(тики паузы / (1 + Attack Speed/100)) тиков (вики, Bonus Attack Speed — работает на стрелы вне Dungeons).
+ * Обычный лук: полный урон только с полного натяжения, около 1 выстрела в секунду.
+ */
+export function bowShotsPerSecond(bow, attackSpeed) {
+  if (!bow?.short) return 1;
+  const as = Math.min(Math.max(attackSpeed || 0, 0), 100);
+  return 20 / Math.max(1, Math.ceil((bow.cooldown * 20) / (1 + as / 100)));
+}
+/** Можно ли этим оружием бить цель: луки — только если цель принимает стрелы (target.arrows: 'all' или 'ender' для луков против Endermen) */
+export const weaponAllowed = (w, target) => w.kind !== 'bow' || target.arrows === 'all' || (target.arrows === 'ender' && !!w.bow?.ender);
+
 // Слова из лора «Deal +300% damage to Endermen» → тип моба
 const MOB_WORD = { endermen: 'ender', ender: 'ender', undead: 'undead', zombies: 'undead', arthropod: 'arthropod', arthropods: 'arthropod', spiders: 'arthropod', infernal: 'infernal', blazes: 'infernal', wither: 'wither', animal: 'animal', wolves: 'animal' };
 
@@ -143,14 +165,15 @@ export function buildKit(member, neu = {}) {
   const weapons = [];
   const seenW = new Set();
   for (const it of pool) {
-    if (!it?.id || seenW.has(it.uuid || it.id) || !MELEE.has(itemType(it))) continue;
+    const type = itemType(it);
+    if (!it?.id || seenW.has(it.uuid || it.id) || !(MELEE.has(type) || type === 'BOW')) continue;
     if (!usable(it)) continue;
     seenW.add(it.uuid || it.id);
     const st = { ...itemStats(it.lore).world };
     const damage = st.damage || 0;
     if (!damage) continue;
     delete st.damage;
-    weapons.push({ id: it.id, name: strip(it.name).trim(), type: itemType(it), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), item: it });
+    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(type === 'BOW' ? { bow: bowProps(it.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), item: it });
   }
   return { member, base: base.total, armors, equips, pets, weapons, saved, blocked, combatLevel: member?.skills?.combat?.level || 0 };
 }
@@ -170,12 +193,15 @@ export function comboStats(kit, armor, equip, pet, weapon) {
 export function fight(kit, stats, weapon, target, armorBonus = 0) {
   const types = target.types || [];
   const weaponBonus = types.reduce((s, t) => s + (weapon.vs?.[t] || 0), 0);
-  const hit = meleeHit({ weaponDamage: weapon.damage, strength: stats.strength, critDamage: stats.crit_damage, combatLevel: kit.combatLevel, enchants: enchantBonus(weapon.enchants, { types }), weaponBonus, armorBonus });
-  const avg = expectedHit(hit, stats.crit_chance);
-  const hps = meleeHitsPerSecond(stats.attack_speed);
-  const fero = target.dagger ? 0 : Math.max(0, stats.ferocity || 0) / 100;
+  const bow = weapon.kind === 'bow' ? weapon.bow : null;
+  const hit = meleeHit({ weaponDamage: weapon.damage, strength: stats.strength, critDamage: stats.crit_damage, combatLevel: kit.combatLevel, enchants: enchantBonus(weapon.enchants, { types }, bow ? 'bow' : 'melee'), weaponBonus, armorBonus });
+  const avg = expectedHit(hit, bow ? stats.crit_chance / (bow.critDiv || 1) : stats.crit_chance);
+  const hps = bow ? bowShotsPerSecond(bow, stats.attack_speed) : meleeHitsPerSecond(stats.attack_speed);
+  // Ferocity работает и со стрелами (вики, Ferocity); у части боссов вне щита она режется (target.ferocityMult)
+  const feroFull = target.dagger ? 0 : Math.max(0, stats.ferocity || 0) / 100;
+  const fero = feroFull * (target.ferocityMult ?? 1);
   const dps = avg * hps * (1 + fero);
-  const shieldSec = target.shieldHits ? (target.shieldHits * 3) / (hps * (1 + fero)) : 0;
+  const shieldSec = target.shieldHits ? (target.shieldHits * 3) / (hps * (1 + feroFull)) : 0;
   const ttk = dps > 0 ? target.hp / dps + shieldSec : Infinity;
   const health = stats.health || 0;
   const taken = (target.dps || 0) * (1 - damageReduction(stats.defense))
@@ -214,7 +240,7 @@ function better(a, b) {
  */
 export function bestKit(kit, target, o = {}) {
   // Кинжалы Blaze в лоре подписаны «LEGENDARY SLAYER SWORD», не DAGGER: узнаём их только по id
-  const weapons = kit.weapons.filter(w => (target.dagger ? !!o.daggerIds?.has(w.id) : true) && (!o.weaponFilter || o.weaponFilter(w)));
+  const weapons = kit.weapons.filter(w => (target.dagger ? !!o.daggerIds?.has(w.id) : weaponAllowed(w, target)) && (!o.weaponFilter || o.weaponFilter(w)));
   if (!weapons.length) return { best: null, saved: [], weaponless: true };
   const KEYS = ['strength', 'crit_damage', 'crit_chance', 'attack_speed', 'ferocity', 'health', 'defense', 'true_defense'];
   const types = target.types || [];

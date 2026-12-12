@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.59
+- catalog: `data/slayer-facts.json`, раздел `damage` — какой урон принимает босс слеера (стрелы: none / ender / all, Ferocity вне Hitshield, с какого тира только кинжалы), со ссылкой на страницу вики и датой сверки.
+- calc: `kit.js` берёт в набор луки (`kind: 'bow'`, свойства из лора: shortbow, Shot Cooldown, делитель Crit Chance, «Can damage endermen») и выбирает оружие под босса по этим фактам: Revenant и Sven — только ближний бой, Voidgloom — стрелы только из луков против Endermen, Tarantula и Inferno T1 — любое. Расчёты без поля `arrows` у цели луки не берут. У Terminator в урон идёт одна стрела за выстрел (нижняя оценка).
+- calc: Ferocity вне Hitshield у Voidgloom ×0,25 (`ferocityMult`).
+- plan: `planView` отдаёт `slayers` — готовность по тирам каждого слеера: оценка, оружие и его вид, броня, питомец, время боя, чего не хватает, правило урона босса с источником.
+- guides: в гайдах слееров блок «Чем бить» — правило урона босса из справочника (и Egg Sacs у Tarantula: Spider Shortbow ×2, Mosquito Shortbow ×3, Duplex ×2).
+- Новость `2026-12-13-slayerbows` с переводом.
 ## 0.5.58
 - hypixel-news: `touchedBy(post, cat, { guides })` и `nameIndex(cat)` — «что затронуто» постом Hypixel: вещи и узлы справочника из текста поста, новые имена («Added X»), которых в справочнике нет, затронутые гайды.
 - catalog: `watch.js` — `watchDiff(prev, cat)` разносит правки полей вещей по источнику (`c.from`): из Hypixel входят сразу, остальные (`holdUnreviewed`) держатся на прошлом значении до «Принять»; `changeId`/`fingerprint` — ключ правки.

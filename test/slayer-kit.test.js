@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { weaponTypeBonus, armorVs, setName, buildKit, bestKit, kitText } from '../src/calc/kit.js';
+import { weaponTypeBonus, armorVs, setName, buildKit, bestKit, kitText, bowProps, bowShotsPerSecond, fight } from '../src/calc/kit.js';
 import { slayerPlan } from '../src/calc/slayer-ready.js';
-import { SLAYER_BOSSES } from '../src/calc/slayer-bosses.js';
+import { SLAYER_BOSSES, slayerDamageRule } from '../src/calc/slayer-bosses.js';
 import { combatKitView } from '../src/calc/power.js';
 import { slayerRules } from '../src/advisor/lib/rules/combat.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
@@ -189,4 +189,62 @@ test('Revenant 7: T5 по опыту в час, свои попытки уточ
   assert.match(won.step.title, /T5$/);
   const p = slayerPlan(won.m, 'zombie', buildKit(won.m, {}), [5, 25, 100, 500, 1500]);
   assert.ok(p.tiers[4].xpHour > p.tiers[3].xpHour * 0.9, 'T5 по опыту в час не хуже T4');
+});
+
+// Луки: сильный Terminator рядом со слабым мечом — выбор оружия зависит от того, принимает ли босс стрелы (справочник, slayer-facts.json damage)
+const TERMINATOR = { id: 'TEST_ENDER_SHORTBOW', uuid: 'term', name: 'Terminator', enchants: { power: 7 }, lore: ['§7Damage: §c+900', '§7Strength: §c+200', '§7Shot Cooldown: §a0.5s', '', '§6Shortbow: Instantly shoots!', '§7Shoots §b3 §7arrows at once.', '§7Can damage endermen.', '§cDivides your §9☣ Crit Chance §cby 4!', '§d§lMYTHIC DUNGEON BOW'] };
+const PLAIN_BOW = { id: 'BIG_BOW', uuid: 'run', name: 'Big Bow', enchants: {}, lore: ['§7Damage: §c+2000', '§7Strength: §c+300', '§6§lLEGENDARY BOW'] };
+function archer(extra = []) {
+  const m = member();
+  m.inv.inventory = [sword('WEAK_SWORD', 50), TERMINATOR, ...extra];
+  return m;
+}
+
+test('лук: свойства из лора и темп стрельбы', () => {
+  assert.deepEqual(bowProps(TERMINATOR.lore), { short: true, cooldown: 0.5, critDiv: 4, ender: true });
+  assert.deepEqual(bowProps(PLAIN_BOW.lore), { short: false, cooldown: 0.5, critDiv: 1, ender: false });
+  assert.equal(bowShotsPerSecond({ short: true, cooldown: 0.5 }, 0), 2);
+  assert.equal(bowShotsPerSecond({ short: true, cooldown: 0.5 }, 100), 4);
+  assert.equal(bowShotsPerSecond({ short: false }, 100), 1);
+});
+
+test('факты урона боссов лежат в справочнике со ссылкой на вики', () => {
+  for (const key of Object.keys(SLAYER_BOSSES)) {
+    const r = slayerDamageRule(key);
+    assert.ok(['none', 'ender', 'all'].includes(r.arrows), key);
+    assert.match(r.wiki, /^https:\/\/hypixelskyblock\.minecraft\.wiki\/w\//);
+    assert.match(r.checked, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  assert.equal(slayerDamageRule('zombie').arrows, 'none');
+  assert.equal(slayerDamageRule('wolf').arrows, 'none');
+  assert.equal(slayerDamageRule('enderman').arrows, 'ender');
+  assert.equal(slayerDamageRule('enderman').ferocityMult, 0.25);
+});
+
+test('оружие под босса: Revenant и Sven — только ближний бой, Tarantula — лук, Voidgloom — только лук против Endermen', () => {
+  const all = { zombie: { level: 7, kills: { 1: 1, 2: 1, 3: 1 } }, spider: { level: 7, kills: { 1: 1, 2: 1, 3: 1 } }, wolf: { level: 7, kills: { 1: 1, 2: 1, 3: 1, 4: 1 } }, enderman: { level: 3, kills: { 1: 1 } } };
+  const m = archer([PLAIN_BOW]); m.slayers = all;
+  const kit = buildKit(m);
+  assert.deepEqual(kit.weapons.map(w => w.kind).sort(), ['bow', 'bow', 'melee']);
+  const pick = key => slayerPlan(m, key, kit, []).tiers[1].best.weapon;
+  assert.equal(pick('zombie').id, 'WEAK_SWORD');
+  assert.equal(pick('wolf').id, 'WEAK_SWORD');
+  assert.equal(pick('spider').kind, 'bow');
+  // обычный лук сильнее по цифрам, но Endermen не бьёт
+  assert.equal(pick('enderman').id, 'TEST_ENDER_SHORTBOW');
+  assert.equal(slayerPlan(m, 'zombie', kit, []).rule.arrows, 'none');
+  // без поля arrows (остальные расчёты) луки не участвуют
+  assert.equal(bestKit(kit, { hp: 1000, dps: 1, types: [] }).best.weapon.id, 'WEAK_SWORD');
+});
+
+test('Ferocity вне Hitshield у Voidgloom делится на 4, Crit Chance у Terminator — на 4', () => {
+  const kit = { combatLevel: 50 };
+  const st = { strength: 100, crit_damage: 100, crit_chance: 100, attack_speed: 0, ferocity: 100, health: 1000, defense: 0 };
+  const w = { damage: 100, kind: 'melee', enchants: {} };
+  const full = fight(kit, st, w, { hp: 1e6, dps: 1 });
+  const cut = fight(kit, st, w, { hp: 1e6, dps: 1, ferocityMult: 0.25 });
+  near(cut.dps / full.dps, 1.25 / 2, 0.01);
+  const bow = fight(kit, st, { damage: 100, kind: 'bow', bow: { short: true, cooldown: 0.5, critDiv: 4 }, enchants: {} }, { hp: 1e6, dps: 1 });
+  // крит только в четверти выстрелов: средний удар = 0.75 × обычный + 0.25 × крит (×2) = 1.25 обычного, у меча — 2
+  near(bow.avg / full.avg, 1.25 / 2, 0.01);
 });

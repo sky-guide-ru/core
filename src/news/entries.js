@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-13-slayerbows', date: '2026-12-13', kind: 'better', title: 'Slayer: оружие под каждого босса',
+    items: [
+      'Готовность к [Tarantula Broodfather](guides/slayer-spider) и [Voidgloom Seraph](guides/slayer-enderman) считается и с луком, если он сильнее меча.',
+      'Voidgloom принимает стрелы только из Juju Shortbow и Terminator, а Ferocity вне Hitshield режется вчетверо.',
+      'Revenant Horror и Sven Packmaster считаются только с оружием ближнего боя: стрелы на них не действуют.',
+      'Блок «Чем бить» в гайдах слееров: какой урон проходит по боссу и чем сбивать Egg Sacs у Tarantula.',
+    ],
+  },
+  {
     id: '2026-12-12-fairyreward', date: '2026-12-12', kind: 'fix', title: 'Обмен Fairy Souls: верная награда',
     items: [
       'В [плане](roadmap) обмен у Tia обещает то, что он даёт: +10 SkyBlock XP, на части обменов слот Backpack.',
