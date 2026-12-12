@@ -21,6 +21,7 @@ const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', 
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
+const PROGRESS_FACTS = JSON.parse(fs.readFileSync(new URL('./data/progress-facts.json', import.meta.url), 'utf8'));
 const FEATURE_FACTS = JSON.parse(fs.readFileSync(new URL('./data/feature-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
@@ -294,6 +295,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     nodes.set(`feature:${id}`, { id: `feature:${id}`, kind: 'feature', title: f.title, titleEn: f.titleEn, branch: f.branch, stage: f.stage, ...(f.icon ? { icon: f.icon } : {}), ...(f.note ? { note: f.note } : {}) });
     for (const need of f.requires) E(need, `feature:${id}`, 'requires');
   }
+  // требования этажей, слееров, островов, Kuudra, мобов и вещей (data/progress-facts.json, вики): рёбра requires с источником
+  for (const r of PROGRESS_FACTS.requires) for (const need of r.needs) E(need, r.to, 'requires', { src: r.src, checked: r.checked, ...(r.note ? { note: r.note } : {}), progress: true });
   // Crimson Isle: фракция, репутация (пороги тиров Kuudra и титулы) и пояса Dojo (data/crimson-facts.json, вики)
   nodes.set('crimson:faction', { id: 'crimson:faction', kind: 'faction', title: 'Фракция Crimson Isle', via: CRIMSON_FACTS.faction.via });
   E('island:crimson_isle', 'crimson:faction', 'requires');

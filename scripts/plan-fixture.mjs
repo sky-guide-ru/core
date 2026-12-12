@@ -28,7 +28,7 @@ const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → мо�
 const nodes = {};
 const goalNodes = Object.values(cat.nodes).filter(n => GOAL_KINDS.has(n.kind)); // фракция, репутация, Dojo, зоны Rift
 for (const n of goalNodes) nodes[n.id] = n;
-const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'next') && nodes[e.to]);
+const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'next') && (nodes[e.to] || e.progress));
 for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, island: cat.nodes[`npc:${s.by}`].island };
 fs.writeFileSync(new URL('../test/fixtures/plan-catalog.json', import.meta.url), JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges, ...accEdges] }) + '\n');
 console.log('items', want.size, 'sources', Object.keys(sources).length);

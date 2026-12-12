@@ -1,0 +1,587 @@
+{
+ "$comment": "Факты игры «что нужно, чтобы получить узел» для этажей, слееров, островов, Kuudra, мобов и вещей (вики hypixelskyblock.minecraft.wiki). Рёбра requires с src/checked; их читают вики, гайды и «Что делать».",
+ "requires": [
+  {
+   "to": "floor:F0",
+   "needs": [
+    "skill:combat:15"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: история 2021/03/30 «Entrance now requires Combat XV»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F1",
+   "needs": [
+    "catacombs:1",
+    "floor:F0"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: «Floor I now requires The Catacombs I»; этаж открывает победа на предыдущем",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F2",
+   "needs": [
+    "catacombs:3",
+    "floor:F1"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor II — The Catacombs III",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F3",
+   "needs": [
+    "catacombs:5",
+    "floor:F2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor III — The Catacombs V",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F4",
+   "needs": [
+    "catacombs:9",
+    "floor:F3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor IV — The Catacombs IX",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F5",
+   "needs": [
+    "catacombs:14",
+    "floor:F4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor V — The Catacombs XIV",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F6",
+   "needs": [
+    "catacombs:19",
+    "floor:F5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor VI — The Catacombs XIX",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:F7",
+   "needs": [
+    "catacombs:24",
+    "floor:F6"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs: Floor VII — The Catacombs XXIV",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "floor:M4",
+   "needs": [
+    "floor:M3",
+    "catacombs:30"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null,
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+  },
+  {
+   "to": "floor:M5",
+   "needs": [
+    "floor:M4",
+    "catacombs:32"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null,
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+  },
+  {
+   "to": "floor:M6",
+   "needs": [
+    "floor:M5",
+    "catacombs:34"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null,
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+  },
+  {
+   "to": "floor:M7",
+   "needs": [
+    "floor:M6",
+    "catacombs:36"
+   ],
+   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "checked": null,
+   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+  },
+  {
+   "to": "slayer_boss:spider:1",
+   "needs": [
+    "slayer_boss:zombie:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 2 Revenant Horror»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:wolf:1",
+   "needs": [
+    "slayer_boss:spider:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 2 Tarantula Broodfather»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:enderman:1",
+   "needs": [
+    "slayer_boss:wolf:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 4 Sven Packmaster»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:blaze:1",
+   "needs": [
+    "slayer_boss:enderman:3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 3 Voidgloom Seraph»",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "slayer_boss:vampire:1",
+   "needs": [
+    "slayer_boss:wolf:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer: «Slay a Tier 2 Sven Packmaster»",
+   "checked": "2026-12-11",
+   "note": "расходится с кодом: vampireStart пишет «Sven T3»; сверить в игре до переноса. Доступ в Stillgore Château (Rift) — отдельный узел, добавится вместе с Rift"
+  },
+  {
+   "to": "island:crimson_isle",
+   "needs": [
+    "skill:combat:22"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Crimson Isle: «Lowered Combat entry requirement from 24 to 22» (0.19.5)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "island:mining_3",
+   "needs": [
+    "skill:mining:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dwarven Mines: Mining 12 и квест Rhys",
+   "checked": "2026-12-11",
+   "note": "страница вики могла не обновиться после 0.28 (Mining Remastered); квест Rhys по профилю не проверяется"
+  },
+  {
+   "to": "island:crystal_hollows",
+   "needs": [
+    "skill:mining:12",
+    "hotm:4"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md: Crystal Hollows — Mining 12 и HotM 4 (вики, 0.20.6)",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:basic",
+   "needs": [
+    "island:crimson_isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:hot",
+   "needs": [
+    "rep:any:1000",
+    "kuudra:basic"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: «Complete the main quest», 1000 репутации в любой фракции, победа над предыдущим тиром",
+   "checked": "2026-12-11",
+   "note": "основной квест по профилю не проверяется"
+  },
+  {
+   "to": "kuudra:burning",
+   "needs": [
+    "rep:any:3000",
+    "kuudra:hot"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: 3000 репутации в любой фракции, победа над предыдущим тиром",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:fiery",
+   "needs": [
+    "rep:any:7000",
+    "kuudra:burning"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: 7000 репутации, победа над предыдущим тиром",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "kuudra:infernal",
+   "needs": [
+    "rep:any:12000",
+    "kuudra:fiery"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: 12000 репутации, победа над предыдущим тиром",
+   "checked": "2026-12-11"
+  },
+  {
+   "to": "mob:THUNDER_SC",
+   "needs": [
+    "skill:fishing:36",
+    "trophy:novice"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Thunder: Fishing 36 и звание Novice Trophy Fisher у Odger (15 Trophy Fish Bronze и выше); ловится в лаве Crimson Isle",
+   "checked": "2026-12-12",
+   "note": "ловля только на Crimson Isle: условие island:crimson входит через Odger"
+  },
+  {
+   "to": "mob:LORD_JAWBUS_SC",
+   "needs": [
+    "skill:fishing:45",
+    "trophy:adept"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Lord Jawbus: Fishing 45 и звание Adept Trophy Fisher (Silver и выше каждого Trophy Fish)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "island:garden",
+   "needs": [
+    "sb:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Garden: доступ с SkyBlock Level 5",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:zombie:2",
+   "needs": [
+    "slayer_boss:zombie:1",
+    "skill:combat:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 5 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:zombie:3",
+   "needs": [
+    "slayer_boss:zombie:2",
+    "skill:combat:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 10 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:zombie:4",
+   "needs": [
+    "slayer_boss:zombie:3",
+    "skill:combat:15"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:zombie:5",
+   "needs": [
+    "slayer_boss:zombie:4",
+    "skill:combat:25",
+    "slayer:zombie:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:spider:2",
+   "needs": [
+    "slayer_boss:spider:1",
+    "skill:combat:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 5 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:spider:3",
+   "needs": [
+    "slayer_boss:spider:2",
+    "skill:combat:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 10 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:spider:4",
+   "needs": [
+    "slayer_boss:spider:3",
+    "skill:combat:15"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:spider:5",
+   "needs": [
+    "slayer_boss:spider:4",
+    "skill:combat:25",
+    "slayer:spider:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:wolf:2",
+   "needs": [
+    "slayer_boss:wolf:1",
+    "skill:combat:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 5 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:wolf:3",
+   "needs": [
+    "slayer_boss:wolf:2",
+    "skill:combat:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 10 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:wolf:4",
+   "needs": [
+    "slayer_boss:wolf:3",
+    "skill:combat:15"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:wolf:5",
+   "needs": [
+    "slayer_boss:wolf:4",
+    "skill:combat:25",
+    "slayer:wolf:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:enderman:2",
+   "needs": [
+    "slayer_boss:enderman:1",
+    "skill:combat:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 5 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:enderman:3",
+   "needs": [
+    "slayer_boss:enderman:2",
+    "skill:combat:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 10 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:enderman:4",
+   "needs": [
+    "slayer_boss:enderman:3",
+    "skill:combat:15"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:enderman:5",
+   "needs": [
+    "slayer_boss:enderman:4",
+    "skill:combat:25",
+    "slayer:enderman:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:blaze:2",
+   "needs": [
+    "slayer_boss:blaze:1",
+    "skill:combat:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 5 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:blaze:3",
+   "needs": [
+    "slayer_boss:blaze:2",
+    "skill:combat:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 10 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:blaze:4",
+   "needs": [
+    "slayer_boss:blaze:3",
+    "skill:combat:15"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:vampire:2",
+   "needs": [
+    "slayer_boss:vampire:1"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 5 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:vampire:3",
+   "needs": [
+    "slayer_boss:vampire:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 10 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:vampire:4",
+   "needs": [
+    "slayer_boss:vampire:3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "slayer_boss:vampire:5",
+   "needs": [
+    "slayer_boss:vampire:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "floor:M1",
+   "needs": [
+    "floor:F7",
+    "catacombs:24"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs - Floor I: Master Mode reqs2 = Catacombs 24; открывает победа над Necron",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "floor:M2",
+   "needs": [
+    "floor:M1",
+    "catacombs:26"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs - Floor II: Master Mode reqs2 = Catacombs 26",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "floor:M3",
+   "needs": [
+    "floor:M2",
+    "catacombs:28"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Catacombs - Floor III: Master Mode reqs2 = Catacombs 28",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "item:LIVID_DAGGER",
+   "needs": [
+    "floor:F5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Livid Dagger / Shadow Fury — The Catacombs Floor V: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "item:GIANTS_SWORD",
+   "needs": [
+    "floor:F6"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Giant's Sword — Floor VI: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "item:DARK_CLAYMORE",
+   "needs": [
+    "floor:M7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dark Claymore — Master Mode Floor VII: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "item:SHADOW_ASSASSIN_HELMET",
+   "needs": [
+    "floor:F5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Shadow Assassin Armor — Floor V: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "item:POWER_WITHER_HELMET",
+   "needs": [
+    "floor:F7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Necron's Armor — Floor VII: dungeon_floor_clearing_requirement",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ld:kuudra-armor:0",
+   "needs": [
+    "kuudra:basic"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: Basic Tier открывает Crimson Isle и Combat 22",
+   "checked": null,
+   "note": "Claude, 12.12.2026, на согласование"
+  },
+  {
+   "to": "island:combat_3",
+   "needs": [
+    "skill:combat:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The End: доступ с Combat 12",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "island:fishing_1",
+   "needs": [
+    "skill:fishing:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: открывается с Fishing 5",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "island:mineshaft",
+   "needs": [
+    "hotm:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: требуется HotM 7",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "mob:VANQUISHER_MONSTER",
+   "needs": [
+    "island:crimson_isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Vanquisher: спавнится на Crimson Isle",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "item:HEAVY_PEARL",
+   "needs": [
+    "island:crimson_isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Matriarch: Matriarch's Lair на Crimson Isle",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "item:KUUDRA_TIER_KEY",
+   "needs": [
+    "crimson:faction",
+    "kuudra:basic"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra Keys: покупка у Mage/Barbarian Emissary, тир Hot+ требует репутации",
+   "checked": "2026-12-12"
+  }
+ ]
+}

@@ -40,11 +40,11 @@ export function mergeGraph(base, overlay = []) {
   // одна вещь может быть и ступенью лестницы, и линией аксессуара, и целью маршрута: записи складываются
   const milestones = {};
   for (const src of [feat.milestones, ess.milestones, acc.milestones, pet.milestones, lad.milestones, base.milestones]) for (const [k, v] of Object.entries(src)) milestones[k] = { ...milestones[k], ...v };
-  const g = { milestones, nodes: { ...(base.nodes || {}) }, requires: new Map([...pet.requires, ...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...acc.opens, ...pet.opens, ...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])), extraSources: [...pet.sources, ...ess.sources] };
+  const g = { milestones, nodes: { ...(base.nodes || {}) }, requires: new Map([...pet.requires, ...lad.requires, ...(base.requires || [])].map(r => [r.to, { ...r }])), opens: new Map([...acc.opens, ...pet.opens, ...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])), extraSources: [...pet.sources, ...ess.sources] };
   // требования узлов-целей справочника (фракция, репутация, пояса Dojo, зоны Rift): рёбра справочника — источник правды
-  for (const [to, froms] of catalogRequires()) {
+  for (const [to, r] of catalogRequires()) {
     const cur = g.requires.get(to);
-    g.requires.set(to, { ...cur, to, needs: [...new Set([...(cur?.needs || []), ...froms])], src: cur?.src || 'справочник (рёбра requires/next)', checked: cur?.checked ?? '2026-12-12' });
+    g.requires.set(to, { ...cur, to, needs: [...new Set([...(cur?.needs || []), ...r.needs])], src: cur?.src || r.src || 'справочник (рёбра requires/next)', checked: cur ? cur.checked ?? r.checked ?? '2026-12-12' : (r.checked === undefined ? '2026-12-12' : r.checked), ...(r.note ? { note: r.note } : {}) });
   }
   // цели «получить предмет»: условия берутся из данных Hypixel, если для цели нет явного факта
   for (const [id, m] of Object.entries(g.milestones)) {

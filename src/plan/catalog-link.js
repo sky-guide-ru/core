@@ -42,8 +42,10 @@ export function catalogRequires() {
   const out = new Map();
   for (const e of CAT?.edges || []) {
     if (e.type !== 'requires' && e.type !== 'next') continue;
-    if (!isCatalogGoal(e.to)) continue;
-    (out.get(e.to) || out.set(e.to, []).get(e.to)).push(e.from);
+    if (!e.progress && !isCatalogGoal(e.to)) continue;
+    const cur = out.get(e.to) || out.set(e.to, { needs: [] }).get(e.to);
+    cur.needs.push(e.from);
+    if (e.src && !cur.src) Object.assign(cur, { src: e.src, checked: e.checked, ...(e.note ? { note: e.note } : {}) });
   }
   return out;
 }
