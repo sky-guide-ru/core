@@ -92,10 +92,10 @@ export function stateOf(ctx, id) {
       return flag('island', !req || req.needs.every(n => needDone(ctx, n)));
     }
     case 'sb': return counter('sb', num(m.sbLevel), num(p[1]));
-    case 'coll': { // coll:<ID>:<тир> — порог тира из opts.collectionTiers (ресурс Hypixel); без порогов не засчитываем
+    case 'collection': { // collection:<ID>:<тир> — порог тира из opts.collectionTiers (ресурс Hypixel); без порогов не засчитываем
       const th = ctx.opts?.collectionTiers?.[p[1]]?.[num(p[2]) - 1];
       const have = Math.max(num(m.collections?.[p[1]]), num(m.coop?.collections?.[p[1]]));
-      return th == null ? { done: false, have, need: null, kind: 'coll' } : { done: have >= th, have, need: th, kind: 'coll' };
+      return th == null ? { done: false, have, need: null, kind: 'collection' } : { done: have >= th, have, need: th, kind: 'collection' };
     }
     case 'trophy': { // звания Odger: Novice — 15 Trophy Fish Bronze и выше; Adept — Silver и выше каждого вида
       const tf = m.fishing?.trophyFish || {};

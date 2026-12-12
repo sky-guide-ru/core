@@ -10,7 +10,7 @@ const conds = r => {
     case 'SKILL': return [`skill:${String(r.skill).toLowerCase()}:${r.level}`];
     case 'HEART_OF_THE_MOUNTAIN': return [`hotm:${r.tier}`];
     case 'SLAYER': return [`slayer:${r.slayer_boss_type}:${r.level}`];
-    case 'COLLECTION': return [`coll:${r.collection}:${r.tier}`];
+    case 'COLLECTION': return [`collection:${r.collection}:${r.tier}`];
     case 'ONE_OF': // вариант по типу профиля (остров) к обычному профилю не относится: берём остальные условия
     case 'ALL_OF': return (r.requirements || []).flatMap(conds);
     default: return []; // PROFILE_TYPE и прочее по профилю не видно

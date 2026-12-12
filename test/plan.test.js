@@ -371,7 +371,7 @@ test('питомцы — цели графа: родитель там, отку�
   assert.ok(pets.length >= 50, `питомцев в графе: ${pets.length}`);
   const edges = goalEdges();
   const from = (to, f) => edges.some(e => e.to === to && e.from === f);
-  assert.ok(from('pet:MOOSHROOM_COW', 'col:MYCEL'), 'Mooshroom Cow — после коллекции Mycelium');
+  assert.ok(from('pet:MOOSHROOM_COW', 'collection:MYCEL:1'), 'Mooshroom Cow — после коллекции Mycelium');
   assert.ok(from('pet:MOLE', 'hotm:4'), 'Mole — Forge с HotM 4');
   assert.ok(from('pet:SCATHA', 'island:crystal_hollows'), 'Scatha — Crystal Hollows');
   assert.ok(from('pet:SPIRIT', 'floor:F4'), 'Spirit — сундук F4');

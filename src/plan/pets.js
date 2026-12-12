@@ -30,7 +30,7 @@ export function petGoals() {
     const how = p.coll ? `крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? `крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? `сундук ${p.floor}` : p.mob ? `дроп: ${p.mob}` : p.npc ? `магазин NPC ${p.npc}` : w?.how || null;
     milestones[id] = { title: p.name, titleEn: p.name, branch: BRANCH[p.activity] || 'taming', stage: STAGE[p.stage] || 'mid', check: { pet: type }, ...(p.icon ? { icon: p.icon } : {}), ...(w?.verified === false ? { verified: false } : {}), note: how ? `${how}; цель редкости — через Kat` : 'питомец; редкость поднимает Kat', pet: type };
     const needs = [];
-    if (p.coll) needs.push(`coll:${p.coll.id}:${p.coll.tier}`);
+    if (p.coll) needs.push(`collection:${p.coll.id}:${p.coll.tier}`);
     if (p.slayer) needs.push(`slayer:${p.slayer.boss}:${p.slayer.level}`);
     if (needs.length) requires.push({ to: id, needs, src: NEU, checked: GENERATED });
     let parent = false;
@@ -43,7 +43,7 @@ export function petGoals() {
       else sources.push({ from: NPC_GOAL[p.npc], to: id, kind: 'npc_shop', via: p.npc, src: `NEU + вики, ${GENERATED}` });
       parent = true;
     }
-    if (p.coll) sources.push({ from: `col:${p.coll.id}`, to: id, kind: 'collection', via: type, src: `NEU, ${GENERATED}` });
+    if (p.coll) sources.push({ from: `collection:${p.coll.id}:1`, to: id, kind: 'collection', via: type, src: `NEU, ${GENERATED}` });
     if (p.coll || p.slayer) parent = true;
     if (w?.coll || w?.slayer) parent = true;
     if (!parent && ANCHOR[p.activity]) opens.push({ from: ANCHOR[p.activity], to: id, why: `питомец ${p.name}: ${p.stage === 1 ? 'старт' : p.stage === 2 ? 'средний этап' : 'эндгейм'} линейки`.slice(0, 100), by: BY });

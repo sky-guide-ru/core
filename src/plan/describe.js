@@ -25,7 +25,7 @@ function parse(id) {
   if ((m = id.match(/^slayer_boss:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0]} T${m[2]}: победа`, en: `${SLAYER[m[1]][0]} T${m[2]} defeated` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 4, 5]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^slayer:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0].split(' ')[0]} Slayer ${m[2]}`, en: `${SLAYER[m[1]][0].split(' ')[0]} Slayer level ${m[2]}` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 5, 7]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^sb:(\d+)$/))) return { kind: 'state', title: { ru: `SkyBlock Level ${m[1]}`, en: `SkyBlock Level ${m[1]}` }, icon: 'NETHER_STAR', wiki: WIKI + 'SkyBlock_Levels', stage: 'novice' };
-  if ((m = id.match(/^coll:([\w-]+):(\d+)$/))) return { kind: 'state', title: { ru: `Коллекция ${m[1]} ${m[2]}`, en: `${m[1]} collection tier ${m[2]}` }, icon: m[1], wiki: WIKI + 'Collections', stage: stageOfLevel(+m[2], [3, 6, 8]) };
+  if ((m = id.match(/^collection:([\w-]+):(\d+)$/))) return { kind: 'state', title: { ru: `Коллекция ${m[1]} ${m[2]}`, en: `${m[1]} collection tier ${m[2]}` }, icon: m[1], wiki: WIKI + 'Collections', stage: stageOfLevel(+m[2], [3, 6, 8]) };
   if ((m = id.match(/^trophy:(novice|adept)$/))) return { kind: 'state', title: { ru: `Звание ${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher`, en: `${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher` }, icon: m[1] === 'novice' ? 'GOLDEN_FISH_BRONZE' : 'GOLDEN_FISH_SILVER', wiki: WIKI + 'Odger', stage: m[1] === 'novice' ? 'mid' : 'late' };
   if ((m = id.match(/^kuudra:(\w+)$/)) && KUUDRA[m[1]]) return { kind: 'state', title: { ru: `Kuudra ${KUUDRA[m[1]]}: победа`, en: `Kuudra ${KUUDRA[m[1]]} cleared` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Kuudra', stage: ['mid', 'late', 'late', 'endgame', 'endgame'][Object.keys(KUUDRA).indexOf(m[1])], howto: 'kuudra' };
   if ((m = id.match(/^rep:any:(\d+)$/))) return { kind: 'state', title: { ru: `Репутация ${m[1]}`, en: `${m[1]} reputation` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Crimson_Isle', stage: 'mid' };
@@ -43,8 +43,7 @@ function derivedIcon(id) {
   if ((m = /^slayer:(\w+):\d+$/.exec(id))) return SLAYER[m[1]]?.[1] || null;
   if (/^catacombs:\d+$/.test(id)) return 'DUNGEON_STONE';
   if (/^item:ESSENCE_/.test(id)) return id.slice(5);
-  if ((m = /^ms:coll-(\w+)$/.exec(id))) return { farming: 'GOLD_HOE', mining: 'DIAMOND_PICKAXE', combat: 'DIAMOND_SWORD', foraging: 'LOG:3', fishing: 'FISHING_ROD', rift: 'ENDER_PEARL' }[m[1]] || null;
-  if ((m = /^col:(.+)$/.exec(id))) return m[1];
+  if ((m = /^collection:([\w-]+):\d+$/.exec(id))) return m[1];
   if ((m = /^item:(.+)$/.exec(id))) return m[1]; // вещь справочника: значок — она сама
   if (/^rep:any:/.test(id)) return 'MAGMA_CREAM';
   if ((m = /^dojo:belt:(\w+)$/.exec(id))) return `DOJO_${m[1].toUpperCase()}_BELT`;

@@ -40,7 +40,7 @@ export function ladderGoals() {
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);
-      const data = items.map(needsFromItem).filter(Boolean).map(n => n.filter(c => !c.startsWith('coll:')));
+      const data = items.map(needsFromItem).filter(Boolean).map(n => n.filter(c => !c.startsWith('collection:')));
       const dataSet = new Set(data.flat());
       const mine = needsOf(t.req);
       const flat = mine.flatMap(n => (typeof n === 'string' ? [n] : n.any));

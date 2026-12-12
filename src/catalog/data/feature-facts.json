@@ -189,7 +189,7 @@
    "branch": "accessories",
    "stage": "early",
    "requires": [
-    "coll:REDSTONE:2"
+    "collection:REDSTONE:2"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
@@ -201,7 +201,7 @@
    "branch": "accessories",
    "stage": "early",
    "requires": [
-    "coll:REDSTONE:3"
+    "collection:REDSTONE:3"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
@@ -213,7 +213,7 @@
    "branch": "accessories",
    "stage": "early",
    "requires": [
-    "coll:REDSTONE:4"
+    "collection:REDSTONE:4"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
@@ -225,7 +225,7 @@
    "branch": "accessories",
    "stage": "mid",
    "requires": [
-    "coll:REDSTONE:5"
+    "collection:REDSTONE:5"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
@@ -237,7 +237,7 @@
    "branch": "accessories",
    "stage": "mid",
    "requires": [
-    "coll:REDSTONE:6"
+    "collection:REDSTONE:6"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
@@ -249,7 +249,7 @@
    "branch": "accessories",
    "stage": "late",
    "requires": [
-    "coll:REDSTONE:7"
+    "collection:REDSTONE:7"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
@@ -261,7 +261,7 @@
    "branch": "accessories",
    "stage": "late",
    "requires": [
-    "coll:REDSTONE:8"
+    "collection:REDSTONE:8"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
@@ -273,7 +273,7 @@
    "branch": "accessories",
    "stage": "endgame",
    "requires": [
-    "coll:REDSTONE:9"
+    "collection:REDSTONE:9"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",

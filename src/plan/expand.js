@@ -64,22 +64,20 @@ export function expandGraph(g) {
       sources.push({ from: s.from, to: id, kind: s.kind, via: s.via || it, src: 'справочник (рёбра craft/forge/drop/dungeon_chest)' });
     }
   }
-  // условие «коллекция N» → источник: цель коллекции под своим хабом (чтобы у цели был предок-коллекция)
+  // условие «коллекция N» → источник: цель коллекции (первый тир), чтобы у цели был предок-коллекция
   for (const r of g.requires.values()) for (const n of flat(r.needs)) {
-    const m = /^coll:([\w-]+):\d+$/.exec(n);
-    if (m && COLL_BY_ID.has(m[1])) sources.push({ from: `col:${m[1]}`, to: r.to, kind: 'collection', via: m[1], src: `условие ${n}` });
+    const m = /^collection:([\w-]+):\d+$/.exec(n);
+    if (m && COLL_BY_ID.has(m[1])) sources.push({ from: `collection:${m[1]}:1`, to: r.to, kind: 'collection', via: m[1], src: `условие ${n}` });
   }
-  // 3. коллекции: цель на каждую нужную коллекцию под «хабом» её категории
-  const hubs = new Set();
+  // 3. коллекции: цель на каждую нужную коллекцию, доступна с нуля
   for (const s of sources) {
-    if (!s.from.startsWith('col:')) continue;
-    const info = COLL_BY_ID.get(s.from.slice(4));
-    if (!info) continue;
-    const hub = `ms:coll-${info.cat.toLowerCase()}`;
-    if (!g.milestones[hub]) g.milestones[hub] = { title: `Коллекции ${CAT_RU[info.cat]}`, titleEn: `${CAT_RU[info.cat]} collections`, branch: CAT_BRANCH[info.cat], stage: 'novice', check: { always: true }, derived: true };
-    if (!hubs.has(hub)) { hubs.add(hub); open('island:hub', hub, `доступно с нуля: коллекции ${CAT_RU[info.cat]} копятся с первого предмета`); }
-    g.milestones[s.from] ||= { title: `Коллекция: ${info.name}`, titleEn: `${info.name} collection`, branch: CAT_BRANCH[info.cat], stage: 'early', check: { col: s.from.slice(4) }, derived: true };
-    open(hub, s.from, `${info.name}: материал для вещей, которые крафтятся из него`);
+    const m = /^collection:([\w-]+):1$/.exec(s.from);
+    const info = m && COLL_BY_ID.get(m[1]);
+    if (!info || g.milestones[s.from]) continue;
+    g.milestones[s.from] = { title: `Коллекция: ${info.name}`, titleEn: `${info.name} collection`, branch: CAT_BRANCH[info.cat], stage: 'early', check: { col: m[1] }, derived: true };
+    const skill = Object.keys(g.milestones).filter(k => k.startsWith(`skill:${info.cat.toLowerCase()}:`)).sort((a, b) => +a.split(':')[2] - +b.split(':')[2])[0];
+    if (skill) open(skill, s.from, `${info.name}: материал для вещей, которые крафтятся из него`);
+    else open('island:hub', s.from, `доступно с нуля: коллекция ${info.name} копится с первого предмета`);
   }
   g.sources = sources.filter(s => g.milestones[s.from] || /^(floor|slayer_boss|kuudra):/.test(s.from));
 }

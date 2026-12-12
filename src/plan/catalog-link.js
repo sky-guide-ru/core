@@ -97,7 +97,7 @@ function trace(id, depth, seen, out, via) {
       for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
     }
   }
-  if (colOf.has(norm(id)) && depth > 0) out.push({ from: `col:${norm(id)}`, kind: 'collection', via });
+  if (colOf.has(norm(id)) && depth > 0) out.push({ from: `collection:${norm(id)}:1`, kind: 'collection', via });
 }
 
 /**
