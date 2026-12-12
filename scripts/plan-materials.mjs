@@ -16,17 +16,32 @@ const BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_
 const colOf = new Map(); // id вещи → категория коллекции
 for (const [cat, c] of Object.entries(COLL.collections)) for (const id of Object.keys(c.items)) colOf.set(norm(id), cat);
 
+// мобы без своих целей → ближайшая цель, где их встречают (морские существа — рыбалка, призраки — Dwarven Mines)
+const MOB_GOAL = { THUNDER_SC: 'ms:fishing-thunder', LORD_JAWBUS_SC: 'ms:fishing-jawbus', GHOST_MONSTER: 'ms:mining-dwarven',
+  MAGMA_SLUG_SC: 'ms:fishing-lava-rod', MOOGMA_SC: 'ms:fishing-lava-rod', LAVA_FLAME_SC: 'ms:fishing-lava-rod', TAURUS_SC: 'ms:fishing-lava-rod',
+  LAVA_BLAZE_SC: 'ms:fishing-lava-rod', LAVA_PIGMAN_SC: 'ms:fishing-lava-rod' };
+// источники, которых нет в NEU, — по вики (hypixelskyblock.minecraft.wiki, проверено 12.12.2026)
+const WIKI_LEAF = { TITANIUM_ORE: 'ms:mining-dwarven', DIVAN_ALLOY: 'ms:mining-hollows', DIVAN_FRAGMENT: 'ms:mining-hollows' }; // Titanium — Mithril в Dwarven Mines; Alloy и Fragment — Crystal Nucleus
+const gaps = new Set(); // вещи, у которых NEU не знает источника
+
 function trace(id, depth, seen, out, via) {
   if (seen.has(id) || depth > 5) return;
   seen.add(id);
   const list = byOut.get(id) || [];
   for (const s of list) {
-    if (s.kind === 'dungeon_chest' && /^floor:F\d$/.test(s.where || '')) out.push({ from: s.where, kind: 'dungeon_chest', via });
+    if (s.kind === 'dungeon_chest' && /^floor:[FM]\d$/.test(s.where || '')) out.push({ from: s.where, kind: 'dungeon_chest', via });
     else if (s.kind === 'drop') {
       const m = /^([A-Z_]+?)_(\d)_BOSS$/.exec(s.by || '');
       if (m && BOSS[m[1]]) out.push({ from: `slayer_boss:${BOSS[m[1]]}:${m[2]}`, kind: 'slayer_drop', via });
-    } else if (s.kind === 'craft' || s.kind === 'forge') for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
+      else if (MOB_GOAL[s.by]) out.push({ from: MOB_GOAL[s.by], kind: 'mob_drop', via: via || id });
+    } else if (s.kind === 'craft' || s.kind === 'forge') {
+      const h = s.kind === 'forge' && /HotM (\d+)/.exec(s.req || '');
+      if (h) out.push({ from: `ms:hotm-${h[1]}`, kind: 'forge', via: via || id });
+      for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
+    }
   }
+  if (WIKI_LEAF[id] && depth > 0) out.push({ from: WIKI_LEAF[id], kind: 'wiki_drop', via: via || id });
+  else if (!list.length && depth > 0 && !colOf.has(norm(id))) gaps.add(id);
   if (colOf.has(norm(id)) && depth > 0) out.push({ from: `col:${norm(id)}`, kind: 'collection', via });
 }
 
@@ -36,11 +51,15 @@ for (const m of Object.values(g.milestones)) for (const id of new Set([...(m.ite
   const out = [];
   trace(id, 0, new Set(), out, null);
   const seenKey = new Set();
-  const uniq = out.filter(o => { const k = `${o.from}`; if (seenKey.has(k)) return false; seenKey.add(k); return true; }).sort((a, b) => a.from.localeCompare(b.from));
+  const key = o => (o.kind === 'slayer_drop' ? o.from.replace(/:\d$/, '') : o.from); // у босса одного типа берём самый низкий тир
+  const uniq = out.sort((a, b) => a.from.localeCompare(b.from)).filter(o => { const k = key(o); if (seenKey.has(k)) return false; seenKey.add(k); return true; });
+  const hot = uniq.filter(o => o.kind === 'forge'); // нужен только самый высокий HotM: нижние идут по цепочке HotM
+  const top = hot.sort((a, b) => +b.from.slice(8) - +a.from.slice(8))[0];
+  for (const o of hot) if (o !== top) uniq.splice(uniq.indexOf(o), 1);
   if (uniq.length) items[id] = uniq;
 }
 const sorted = Object.fromEntries(Object.entries(items).sort(([a], [b]) => a.localeCompare(b)));
-fs.writeFileSync(new URL('../src/plan/data/materials.json', import.meta.url), JSON.stringify({ source: 'NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js', generated: new Date().toISOString().slice(0, 10), items: sorted }, null, 1) + '\n');
+fs.writeFileSync(new URL('../src/plan/data/materials.json', import.meta.url), JSON.stringify({ source: 'NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js', generated: new Date().toISOString().slice(0, 10), gaps: [...gaps].sort(), items: sorted }, null, 1) + '\n');
 console.log('предметов с источниками:', Object.keys(sorted).length);
 const cats = {};
 for (const l of Object.values(sorted)) for (const o of l) cats[o.kind] = (cats[o.kind] || 0) + 1;

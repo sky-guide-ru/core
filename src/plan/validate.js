@@ -30,8 +30,13 @@ function cycle(g) {
 }
 
 /** @returns {string[]} ошибки графа */
-export function validateGraph(g) {
+export function validateGraph(g, opts = {}) {
   const err = [];
+  // значок должен быть в справочнике или в файле иконок, иначе на сайте рисуется барьер (opts.hasIcon: id → bool)
+  if (opts.hasIcon) {
+    for (const [id, m] of Object.entries(g.milestones)) if (m.icon && !m.iconWiki && !opts.hasIcon(m.icon)) err.push(`milestones ${id}: значка ${m.icon} нет в справочнике`);
+    for (const [id, n] of Object.entries(g.nodes || {})) if (n.icon && !n.iconWiki && !opts.hasIcon(n.icon)) err.push(`nodes ${id}: значка ${n.icon} нет в справочнике`);
+  }
   for (const r of g.requires) {
     if (!r.src) err.push(`requires ${r.to}: нет источника (src)`);
     if (r.checked === undefined) err.push(`requires ${r.to}: нет поля checked (дата сверки или null)`);

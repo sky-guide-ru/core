@@ -345,3 +345,18 @@ test('вещь из чужой ветки: у цели есть ребро-ис�
   const some = Object.keys(MILESTONES).filter(id => id.startsWith('ld:') && /dungeon|kuudra|slayer|mining/.test(id) && !id.endsWith(':0') && into(id));
   assert.ok(some.length >= 8, `лестниц с чужим источником мало: ${some.length}`);
 });
+
+test('значки целей есть в справочнике NEU (иначе на сайте барьер)', async (t) => {
+  const { loadNeu, neu } = await import('../src/neu.js');
+  const { neuIconId } = await import('../src/icons.js');
+  const { describeAll } = await import('../src/plan/describe.js');
+  const { validateGraph } = await import('../src/plan/validate.js');
+  const { BASE, mergeGraph } = await import('../src/plan/graph.js');
+  try { await loadNeu(); } catch { return t.skip('NEU не загрузилась'); }
+  if (!neu.items.size) return t.skip('NEU пуста');
+  const has = id => neu.items.has(neuIconId(id));
+  const g = mergeGraph(BASE);
+  assert.deepEqual(validateGraph(g, { hasIcon: has }).filter(e => /значка/.test(e)), []);
+  const bad = describeAll({}).filter(n => n.icon && !n.iconWiki && !has(n.icon)).map(n => `${n.id}: ${n.icon}`);
+  assert.deepEqual(bad, []);
+});

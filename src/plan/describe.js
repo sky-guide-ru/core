@@ -8,7 +8,7 @@ import { roleOf } from './roles.js';
 
 const WIKI = 'https://hypixelskyblock.minecraft.wiki/w/';
 const SKILL = { combat: 'Combat', mining: 'Mining', farming: 'Farming', foraging: 'Foraging', fishing: 'Fishing', enchanting: 'Enchanting', alchemy: 'Alchemy', taming: 'Taming', carpentry: 'Carpentry', runecrafting: 'Runecrafting', social: 'Social' };
-const SKILL_ICON = { combat: 'DIAMOND_SWORD', mining: 'DIAMOND_PICKAXE', farming: 'GOLDEN_HOE', foraging: 'JUNGLE_LOG', fishing: 'FISHING_ROD', enchanting: 'ENCHANTING_TABLE', alchemy: 'BREWING_STAND', taming: 'BONE' };
+const SKILL_ICON = { combat: 'DIAMOND_SWORD', mining: 'DIAMOND_PICKAXE', farming: 'GOLD_HOE', foraging: 'LOG:3', fishing: 'FISHING_ROD', enchanting: 'ENCHANTMENT_TABLE', alchemy: 'BREWING_STAND_ITEM', taming: 'BONE' };
 const SLAYER = { zombie: ['Revenant Horror', 'ROTTEN_FLESH'], spider: ['Tarantula Broodfather', 'STRING'], wolf: ['Sven Packmaster', 'BONE'], enderman: ['Voidgloom Seraph', 'ENDER_PEARL'], blaze: ['Inferno Demonlord', 'BLAZE_ROD'], vampire: ['Riftstalker Bloodfiend', 'REDSTONE'] };
 const FLOOR_WORD = { F0: 'Entrance', F1: 'Floor I', F2: 'Floor II', F3: 'Floor III', F4: 'Floor IV', F5: 'Floor V', F6: 'Floor VI', F7: 'Floor VII' };
 const KUUDRA = { basic: 'Basic', hot: 'Hot', burning: 'Burning', fiery: 'Fiery', infernal: 'Infernal' };
@@ -25,7 +25,7 @@ function parse(id) {
   if ((m = id.match(/^slayer:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0].split(' ')[0]} Slayer ${m[2]}`, en: `${SLAYER[m[1]][0].split(' ')[0]} Slayer level ${m[2]}` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 5, 7]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^sb:(\d+)$/))) return { kind: 'state', title: { ru: `SkyBlock Level ${m[1]}`, en: `SkyBlock Level ${m[1]}` }, icon: 'NETHER_STAR', wiki: WIKI + 'SkyBlock_Levels', stage: 'novice' };
   if ((m = id.match(/^coll:(\w+):(\d+)$/))) return { kind: 'state', title: { ru: `Коллекция ${m[1]} ${m[2]}`, en: `${m[1]} collection tier ${m[2]}` }, icon: m[1], wiki: WIKI + 'Collections', stage: stageOfLevel(+m[2], [3, 6, 8]) };
-  if ((m = id.match(/^trophy:(novice|adept)$/))) return { kind: 'state', title: { ru: `Звание ${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher`, en: `${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher` }, icon: 'GOLDEN_FISH', wiki: WIKI + 'Odger', stage: m[1] === 'novice' ? 'mid' : 'late' };
+  if ((m = id.match(/^trophy:(novice|adept)$/))) return { kind: 'state', title: { ru: `Звание ${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher`, en: `${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher` }, icon: m[1] === 'novice' ? 'GOLDEN_FISH_BRONZE' : 'GOLDEN_FISH_SILVER', wiki: WIKI + 'Odger', stage: m[1] === 'novice' ? 'mid' : 'late' };
   if ((m = id.match(/^kuudra:(\w+)$/)) && KUUDRA[m[1]]) return { kind: 'state', title: { ru: `Kuudra ${KUUDRA[m[1]]}: победа`, en: `Kuudra ${KUUDRA[m[1]]} cleared` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Kuudra', stage: ['mid', 'late', 'late', 'endgame', 'endgame'][Object.keys(KUUDRA).indexOf(m[1])], howto: 'kuudra' };
   if ((m = id.match(/^rep:any:(\d+)$/))) return { kind: 'state', title: { ru: `Репутация ${m[1]}`, en: `${m[1]} reputation` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Crimson_Isle', stage: 'mid' };
   if ((m = id.match(/^island:(\w+)$/))) { const n = { crimson: 'Crimson Isle', dwarven: 'Dwarven Mines', crystal: 'Crystal Hollows' }[m[1]] || m[1]; return { kind: 'access', title: { ru: `Доступ: ${n}`, en: `Access: ${n}` }, icon: 'MAP', wiki: WIKI + n.replace(/ /g, '_'), stage: m[1] === 'crimson' ? 'mid' : 'early' }; }
@@ -39,7 +39,7 @@ function derivedIcon(id) {
   if ((m = /^ms:skill-(\w+)-\d+$/.exec(id))) return SKILL_ICON[m[1]] || 'DIAMOND_SWORD';
   if ((m = /^ms:slayer-(\w+)-\d+$/.exec(id))) return SLAYER[m[1]]?.[1] || null;
   if (/^ms:cata-\d+$/.test(id)) return 'DUNGEON_STONE';
-  if ((m = /^ms:coll-(\w+)$/.exec(id))) return { farming: 'GOLDEN_HOE', mining: 'DIAMOND_PICKAXE', combat: 'DIAMOND_SWORD', foraging: 'JUNGLE_LOG', fishing: 'FISHING_ROD', rift: 'ENDER_PEARL' }[m[1]] || null;
+  if ((m = /^ms:coll-(\w+)$/.exec(id))) return { farming: 'GOLD_HOE', mining: 'DIAMOND_PICKAXE', combat: 'DIAMOND_SWORD', foraging: 'LOG:3', fishing: 'FISHING_ROD', rift: 'ENDER_PEARL' }[m[1]] || null;
   if ((m = /^col:(.+)$/.exec(id))) return m[1];
   return null;
 }

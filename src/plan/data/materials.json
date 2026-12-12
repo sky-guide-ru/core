@@ -1,6 +1,22 @@
 {
  "source": "NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js",
  "generated": "2026-12-12",
+ "gaps": [
+  "CROPIE",
+  "FERMENTO",
+  "FLEXBONE",
+  "GIANT_FRAGMENT_BIGFOOT",
+  "GIANT_FRAGMENT_BOULDER",
+  "GIANT_FRAGMENT_DIAMOND",
+  "GIANT_FRAGMENT_LASER",
+  "GRIFFIN_FEATHER",
+  "HELIANTHUS",
+  "HYPERGOLIC_IONIZED_CERAMICS",
+  "INK_SACK-2",
+  "REFINED_MINERAL",
+  "ROUGH_RUBY_GEM",
+  "SQUASH"
+ ],
  "items": {
   "ABYSSAL_BOOTS": [
    {
@@ -35,6 +51,11 @@
     "from": "floor:F7",
     "kind": "dungeon_chest",
     "via": "NECRON_BLADE"
+   },
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
    }
   ],
   "ATOMSPLIT_KATANA": [
@@ -54,22 +75,12 @@
     "via": "NULL_BLADE"
    },
    {
+    "from": "ms:hotm-2",
+    "kind": "forge",
+    "via": "VORPAL_KATANA"
+   },
+   {
     "from": "slayer_boss:enderman:1",
-    "kind": "slayer_drop",
-    "via": "NULL_BLADE"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_BLADE"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_BLADE"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
     "kind": "slayer_drop",
     "via": "NULL_BLADE"
    }
@@ -94,26 +105,6 @@
     "from": "slayer_boss:zombie:1",
     "kind": "slayer_drop",
     "via": "REVENANT_VISCERA"
-   },
-   {
-    "from": "slayer_boss:zombie:2",
-    "kind": "slayer_drop",
-    "via": "REVENANT_VISCERA"
-   },
-   {
-    "from": "slayer_boss:zombie:3",
-    "kind": "slayer_drop",
-    "via": "REVENANT_VISCERA"
-   },
-   {
-    "from": "slayer_boss:zombie:4",
-    "kind": "slayer_drop",
-    "via": "REVENANT_VISCERA"
-   },
-   {
-    "from": "slayer_boss:zombie:5",
-    "kind": "slayer_drop",
-    "via": "REVENANT_VISCERA"
    }
   ],
   "BAT_WAND": [
@@ -126,6 +117,11 @@
     "from": "floor:F4",
     "kind": "dungeon_chest",
     "via": "SPIRIT_WING"
+   },
+   {
+    "from": "floor:M4",
+    "kind": "dungeon_chest",
+    "via": "SPIRIT_WING"
    }
   ],
   "BLOODBADGE": [
@@ -133,31 +129,16 @@
     "from": "slayer_boss:vampire:1",
     "kind": "slayer_drop",
     "via": "COVEN_SEAL"
-   },
-   {
-    "from": "slayer_boss:vampire:2",
-    "kind": "slayer_drop",
-    "via": "COVEN_SEAL"
-   },
-   {
-    "from": "slayer_boss:vampire:3",
-    "kind": "slayer_drop",
-    "via": "COVEN_SEAL"
-   },
-   {
-    "from": "slayer_boss:vampire:4",
-    "kind": "slayer_drop",
-    "via": "COVEN_SEAL"
-   },
-   {
-    "from": "slayer_boss:vampire:5",
-    "kind": "slayer_drop",
-    "via": "COVEN_SEAL"
    }
   ],
   "BONZO_STAFF": [
    {
     "from": "floor:F1",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M1",
     "kind": "dungeon_chest",
     "via": null
    }
@@ -209,22 +190,22 @@
     "via": "MOLTEN_POWDER"
    },
    {
+    "from": "ms:fishing-jawbus",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
     "from": "slayer_boss:blaze:1",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:2",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:3",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:4",
     "kind": "slayer_drop",
     "via": "MOLTEN_POWDER"
    }
@@ -276,22 +257,12 @@
     "via": "ENCHANTED_SULPHUR_CUBE"
    },
    {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
     "from": "slayer_boss:blaze:1",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:2",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:3",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:4",
     "kind": "slayer_drop",
     "via": "MOLTEN_POWDER"
    }
@@ -379,6 +350,37 @@
     "via": "ENCHANTED_HAY_BALE"
    }
   ],
+  "DARK_CLAYMORE": [
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "DIVAN_BOOTS": [
+   {
+    "from": "ms:hotm-6",
+    "kind": "forge",
+    "via": "DIVAN_BOOTS"
+   },
+   {
+    "from": "ms:mining-hollows",
+    "kind": "wiki_drop",
+    "via": "DIVAN_FRAGMENT"
+   }
+  ],
+  "DIVAN_CHESTPLATE": [
+   {
+    "from": "ms:hotm-6",
+    "kind": "forge",
+    "via": "DIVAN_CHESTPLATE"
+   },
+   {
+    "from": "ms:mining-hollows",
+    "kind": "wiki_drop",
+    "via": "DIVAN_FRAGMENT"
+   }
+  ],
   "DIVAN_DRILL": [
    {
     "from": "col:IRON_INGOT",
@@ -389,6 +391,45 @@
     "from": "col:MITHRIL_ORE",
     "kind": "collection",
     "via": "TITANIUM_DRILL_4"
+   },
+   {
+    "from": "ms:hotm-7",
+    "kind": "forge",
+    "via": "DIVAN_DRILL"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "TITANIUM_DRILL_4"
+   },
+   {
+    "from": "ms:mining-hollows",
+    "kind": "wiki_drop",
+    "via": "DIVAN_ALLOY"
+   }
+  ],
+  "DIVAN_HELMET": [
+   {
+    "from": "ms:hotm-6",
+    "kind": "forge",
+    "via": "DIVAN_HELMET"
+   },
+   {
+    "from": "ms:mining-hollows",
+    "kind": "wiki_drop",
+    "via": "DIVAN_FRAGMENT"
+   }
+  ],
+  "DIVAN_LEGGINGS": [
+   {
+    "from": "ms:hotm-6",
+    "kind": "forge",
+    "via": "DIVAN_LEGGINGS"
+   },
+   {
+    "from": "ms:mining-hollows",
+    "kind": "wiki_drop",
+    "via": "DIVAN_FRAGMENT"
    }
   ],
   "DIVER_BOOTS": [
@@ -586,21 +627,6 @@
     "from": "slayer_boss:enderman:1",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
    }
   ],
   "FINAL_DESTINATION_CHESTPLATE": [
@@ -616,21 +642,6 @@
    },
    {
     "from": "slayer_boss:enderman:1",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
    }
@@ -650,21 +661,6 @@
     "from": "slayer_boss:enderman:1",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
    }
   ],
   "FINAL_DESTINATION_LEGGINGS": [
@@ -680,21 +676,6 @@
    },
    {
     "from": "slayer_boss:enderman:1",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
    }
@@ -746,24 +727,31 @@
     "via": "MOLTEN_POWDER"
    },
    {
+    "from": "ms:fishing-jawbus",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_SILVER"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_SILVER"
+   },
+   {
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_SILVER"
+   },
+   {
     "from": "slayer_boss:blaze:1",
     "kind": "slayer_drop",
     "via": "MOLTEN_POWDER"
-   },
+   }
+  ],
+  "FLAMING_CHESTPLATE": [
    {
-    "from": "slayer_boss:blaze:2",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:3",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:4",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "FLAMING_CHESTPLATE"
    }
   ],
   "GEMSTONE_DRILL_1": [
@@ -786,6 +774,11 @@
     "from": "col:REDSTONE",
     "kind": "collection",
     "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "ms:hotm-4",
+    "kind": "forge",
+    "via": "GEMSTONE_DRILL_1"
    }
   ],
   "GEMSTONE_DRILL_2": [
@@ -803,11 +796,45 @@
     "from": "col:REDSTONE",
     "kind": "collection",
     "via": "GEMSTONE_DRILL_1"
+   },
+   {
+    "from": "ms:hotm-4",
+    "kind": "forge",
+    "via": "GEMSTONE_DRILL_2"
+   }
+  ],
+  "GEMSTONE_DRILL_3": [
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "FLAWLESS_TOPAZ_GEM"
+   },
+   {
+    "from": "ms:hotm-5",
+    "kind": "forge",
+    "via": "GEMSTONE_DRILL_3"
+   }
+  ],
+  "GEMSTONE_DRILL_4": [
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "GEMSTONE_DRILL_3"
+   },
+   {
+    "from": "ms:hotm-6",
+    "kind": "forge",
+    "via": "GEMSTONE_DRILL_4"
    }
   ],
   "GIANTS_SWORD": [
    {
     "from": "floor:F6",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M6",
     "kind": "dungeon_chest",
     "via": null
    }
@@ -859,22 +886,22 @@
     "via": "MOLTEN_POWDER"
    },
    {
+    "from": "ms:fishing-jawbus",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
     "from": "slayer_boss:blaze:1",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:2",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:3",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:4",
     "kind": "slayer_drop",
     "via": "MOLTEN_POWDER"
    }
@@ -926,22 +953,12 @@
     "via": "ENCHANTED_SULPHUR_CUBE"
    },
    {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
     "from": "slayer_boss:blaze:1",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:2",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:3",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:4",
     "kind": "slayer_drop",
     "via": "MOLTEN_POWDER"
    }
@@ -1101,6 +1118,21 @@
     "from": "col:MAGMA_FISH",
     "kind": "collection",
     "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-jawbus",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
    }
   ],
   "HONEYCOMB_NECKLACE": [
@@ -1120,6 +1152,11 @@
     "from": "floor:F7",
     "kind": "dungeon_chest",
     "via": "NECRON_BLADE"
+   },
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
    }
   ],
   "INFERNO_ROD": [
@@ -1132,11 +1169,31 @@
     "from": "col:MAGMA_FISH",
     "kind": "collection",
     "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-jawbus",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
+   },
+   {
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_GOLD"
    }
   ],
   "ITEM_SPIRIT_BOW": [
    {
     "from": "floor:F4",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M4",
     "kind": "dungeon_chest",
     "via": null
    }
@@ -1168,22 +1225,12 @@
     "via": "ENCHANTED_STRING"
    },
    {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
     "from": "slayer_boss:enderman:1",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
    }
@@ -1193,11 +1240,21 @@
     "from": "floor:F5",
     "kind": "dungeon_chest",
     "via": null
+   },
+   {
+    "from": "floor:M5",
+    "kind": "dungeon_chest",
+    "via": null
    }
   ],
   "LIVID_DAGGER": [
    {
     "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M5",
     "kind": "dungeon_chest",
     "via": null
    }
@@ -1211,6 +1268,21 @@
    {
     "from": "col:MAGMA_FISH",
     "kind": "collection",
+    "via": "MAGMA_FISH_SILVER"
+   },
+   {
+    "from": "ms:fishing-jawbus",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_SILVER"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MAGMA_FISH_SILVER"
+   },
+   {
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
     "via": "MAGMA_FISH_SILVER"
    }
   ],
@@ -1261,22 +1333,12 @@
     "via": "ENCHANTED_SULPHUR"
    },
    {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MOLTEN_POWDER"
+   },
+   {
     "from": "slayer_boss:blaze:1",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:2",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:3",
-    "kind": "slayer_drop",
-    "via": "MOLTEN_POWDER"
-   },
-   {
-    "from": "slayer_boss:blaze:4",
     "kind": "slayer_drop",
     "via": "MOLTEN_POWDER"
    }
@@ -1402,6 +1464,11 @@
     "from": "col:REDSTONE",
     "kind": "collection",
     "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "ms:hotm-3",
+    "kind": "forge",
+    "via": "DRILL_ENGINE"
    }
   ],
   "MITHRIL_DRILL_2": [
@@ -1434,11 +1501,33 @@
     "from": "col:REDSTONE",
     "kind": "collection",
     "via": "MITHRIL_DRILL_1"
+   },
+   {
+    "from": "ms:hotm-3",
+    "kind": "forge",
+    "via": "MITHRIL_DRILL_2"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "MITHRIL_PLATE"
+   }
+  ],
+  "MOOGMA_LEGGINGS": [
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "MOOGMA_LEGGINGS"
    }
   ],
   "NECRON_BLADE": [
    {
     "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_CATALYST"
+   },
+   {
+    "from": "floor:M7",
     "kind": "dungeon_chest",
     "via": "WITHER_CATALYST"
    }
@@ -1448,11 +1537,21 @@
     "from": "floor:F7",
     "kind": "dungeon_chest",
     "via": "WITHER_BOOTS"
+   },
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_BOOTS"
    }
   ],
   "POWER_WITHER_CHESTPLATE": [
    {
     "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_CHESTPLATE"
+   },
+   {
+    "from": "floor:M7",
     "kind": "dungeon_chest",
     "via": "WITHER_CHESTPLATE"
    }
@@ -1462,11 +1561,21 @@
     "from": "floor:F7",
     "kind": "dungeon_chest",
     "via": "WITHER_HELMET"
+   },
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_HELMET"
    }
   ],
   "POWER_WITHER_LEGGINGS": [
    {
     "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_LEGGINGS"
+   },
+   {
+    "from": "floor:M7",
     "kind": "dungeon_chest",
     "via": "WITHER_LEGGINGS"
    }
@@ -1486,21 +1595,6 @@
     "from": "slayer_boss:zombie:2",
     "kind": "slayer_drop",
     "via": "REVENANT_CATALYST"
-   },
-   {
-    "from": "slayer_boss:zombie:3",
-    "kind": "slayer_drop",
-    "via": "REVENANT_CATALYST"
-   },
-   {
-    "from": "slayer_boss:zombie:4",
-    "kind": "slayer_drop",
-    "via": "REVENANT_CATALYST"
-   },
-   {
-    "from": "slayer_boss:zombie:5",
-    "kind": "slayer_drop",
-    "via": "REVENANT_CATALYST"
    }
   ],
   "REVENANT_SWORD": [
@@ -1518,21 +1612,6 @@
     "from": "slayer_boss:zombie:2",
     "kind": "slayer_drop",
     "via": "UNDEAD_CATALYST"
-   },
-   {
-    "from": "slayer_boss:zombie:3",
-    "kind": "slayer_drop",
-    "via": "UNDEAD_CATALYST"
-   },
-   {
-    "from": "slayer_boss:zombie:4",
-    "kind": "slayer_drop",
-    "via": "UNDEAD_CATALYST"
-   },
-   {
-    "from": "slayer_boss:zombie:5",
-    "kind": "slayer_drop",
-    "via": "UNDEAD_CATALYST"
    }
   ],
   "ROD_OF_THE_SEA": [
@@ -1547,11 +1626,21 @@
     "from": "floor:F7",
     "kind": "dungeon_chest",
     "via": "NECRON_BLADE"
+   },
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
    }
   ],
   "SHADOW_ASSASSIN_BOOTS": [
    {
     "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M5",
     "kind": "dungeon_chest",
     "via": null
    }
@@ -1561,11 +1650,21 @@
     "from": "floor:F5",
     "kind": "dungeon_chest",
     "via": null
+   },
+   {
+    "from": "floor:M5",
+    "kind": "dungeon_chest",
+    "via": null
    }
   ],
   "SHADOW_ASSASSIN_HELMET": [
    {
     "from": "floor:F5",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M5",
     "kind": "dungeon_chest",
     "via": null
    }
@@ -1575,6 +1674,11 @@
     "from": "floor:F5",
     "kind": "dungeon_chest",
     "via": null
+   },
+   {
+    "from": "floor:M5",
+    "kind": "dungeon_chest",
+    "via": null
    }
   ],
   "SHADOW_FURY": [
@@ -1582,6 +1686,46 @@
     "from": "floor:F5",
     "kind": "dungeon_chest",
     "via": null
+   },
+   {
+    "from": "floor:M5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "SLUG_BOOTS": [
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "SLUG_BOOTS"
+   }
+  ],
+  "SORROW_BOOTS": [
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "SORROW"
+   }
+  ],
+  "SORROW_CHESTPLATE": [
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "SORROW"
+   }
+  ],
+  "SORROW_HELMET": [
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "SORROW"
+   }
+  ],
+  "SORROW_LEGGINGS": [
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "SORROW"
    }
   ],
   "SPONGE_BOOTS": [
@@ -1735,6 +1879,13 @@
     "via": "CROPIE_LEGGINGS"
    }
   ],
+  "TAURUS_HELMET": [
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "TAURUS_HELMET"
+   }
+  ],
   "TERMINATOR": [
    {
     "from": "col:ENDER_PEARL",
@@ -1767,44 +1918,37 @@
     "via": "NULL_BLADE"
    },
    {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_BLADE"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_BLADE"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
-    "kind": "slayer_drop",
-    "via": "NULL_BLADE"
-   },
-   {
     "from": "slayer_boss:spider:1",
     "kind": "slayer_drop",
     "via": "TARANTULA_SILK"
-   },
+   }
+  ],
+  "THUNDER_BOOTS": [
    {
-    "from": "slayer_boss:spider:2",
-    "kind": "slayer_drop",
-    "via": "TARANTULA_SILK"
-   },
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "THUNDER_SHARDS"
+   }
+  ],
+  "THUNDER_CHESTPLATE": [
    {
-    "from": "slayer_boss:spider:3",
-    "kind": "slayer_drop",
-    "via": "TARANTULA_SILK"
-   },
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "THUNDER_SHARDS"
+   }
+  ],
+  "THUNDER_HELMET": [
    {
-    "from": "slayer_boss:spider:4",
-    "kind": "slayer_drop",
-    "via": "TARANTULA_SILK"
-   },
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "THUNDER_SHARDS"
+   }
+  ],
+  "THUNDER_LEGGINGS": [
    {
-    "from": "slayer_boss:spider:5",
-    "kind": "slayer_drop",
-    "via": "TARANTULA_SILK"
+    "from": "ms:fishing-thunder",
+    "kind": "mob_drop",
+    "via": "THUNDER_SHARDS"
    }
   ],
   "TITANIUM_DRILL_1": [
@@ -1832,6 +1976,16 @@
     "from": "col:REDSTONE",
     "kind": "collection",
     "via": "DRILL_ENGINE"
+   },
+   {
+    "from": "ms:hotm-5",
+    "kind": "forge",
+    "via": "TITANIUM_DRILL_1"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "REFINED_TITANIUM"
    }
   ],
   "TITANIUM_DRILL_2": [
@@ -1859,6 +2013,16 @@
     "from": "col:REDSTONE",
     "kind": "collection",
     "via": "TITANIUM_DRILL_1"
+   },
+   {
+    "from": "ms:hotm-5",
+    "kind": "forge",
+    "via": "TITANIUM_DRILL_2"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "MITHRIL_PLATE"
    }
   ],
   "TITANIUM_DRILL_3": [
@@ -1876,6 +2040,16 @@
     "from": "col:MITHRIL_ORE",
     "kind": "collection",
     "via": "TITANIUM_DRILL_2"
+   },
+   {
+    "from": "ms:hotm-5",
+    "kind": "forge",
+    "via": "TITANIUM_DRILL_3"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "PLASMA"
    }
   ],
   "TITANIUM_DRILL_4": [
@@ -1893,6 +2067,16 @@
     "from": "col:MITHRIL_ORE",
     "kind": "collection",
     "via": "MITHRIL_PLATE"
+   },
+   {
+    "from": "ms:hotm-6",
+    "kind": "forge",
+    "via": "TITANIUM_DRILL_4"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "MITHRIL_PLATE"
    }
   ],
   "TROPHY_LINE": [
@@ -1907,31 +2091,16 @@
     "from": "floor:F7",
     "kind": "dungeon_chest",
     "via": "NECRON_BLADE"
+   },
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": "NECRON_BLADE"
    }
   ],
   "VAMPIRE_DENTIST_RELIC": [
    {
     "from": "slayer_boss:vampire:1",
-    "kind": "slayer_drop",
-    "via": "BLOODBADGE"
-   },
-   {
-    "from": "slayer_boss:vampire:2",
-    "kind": "slayer_drop",
-    "via": "BLOODBADGE"
-   },
-   {
-    "from": "slayer_boss:vampire:3",
-    "kind": "slayer_drop",
-    "via": "BLOODBADGE"
-   },
-   {
-    "from": "slayer_boss:vampire:4",
-    "kind": "slayer_drop",
-    "via": "BLOODBADGE"
-   },
-   {
-    "from": "slayer_boss:vampire:5",
     "kind": "slayer_drop",
     "via": "BLOODBADGE"
    }
@@ -1953,22 +2122,12 @@
     "via": "NULL_OVOID"
    },
    {
+    "from": "ms:hotm-2",
+    "kind": "forge",
+    "via": "REFINED_MITHRIL"
+   },
+   {
     "from": "slayer_boss:enderman:1",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
    }
@@ -1981,21 +2140,6 @@
    },
    {
     "from": "slayer_boss:enderman:1",
-    "kind": "slayer_drop",
-    "via": "NULL_SPHERE"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_SPHERE"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_SPHERE"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
     "kind": "slayer_drop",
     "via": "NULL_SPHERE"
    }
@@ -2017,24 +2161,14 @@
     "via": "NULL_OVOID"
    },
    {
+    "from": "ms:hotm-2",
+    "kind": "forge",
+    "via": "REFINED_MITHRIL"
+   },
+   {
     "from": "slayer_boss:enderman:1",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:2",
-    "kind": "slayer_drop",
-    "via": "NULL_OVOID"
-   },
-   {
-    "from": "slayer_boss:enderman:3",
-    "kind": "slayer_drop",
-    "via": "NULL_EDGE"
-   },
-   {
-    "from": "slayer_boss:enderman:4",
-    "kind": "slayer_drop",
-    "via": "NULL_EDGE"
    }
   ]
  }
