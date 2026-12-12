@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.36
+- plan: линии аксессуаров из справочника (45 линий, ~150 ступеней) с источниками: Slayers, Dungeons, Mining, коллекции
 - plan: ветка аксессуаров — слоты Accessory Bag по Redstone II–IX, Tuning Points с Accessory Power 10
 - plan: питомцы без рецепта и покупки у NPC привязаны к доступу (Traveling Zoo, Galatea, Garden 5, Backwater Bayou, Dark Auction, Crystal Hollows)
 - plan: питомцы по этапам (53 цели из лестниц Taming-гайда): Forge по HotM, крафт после коллекции, этажи, боссы и дальше по линейке занятия

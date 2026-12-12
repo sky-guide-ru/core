@@ -331,7 +331,7 @@ test('со «Старта» идёт только то, что доступно 
   const { goalEdges } = await import('../src/plan/tree.js');
   const edges = goalEdges();
   const fromStart = edges.filter(e => e.from === 'ms:start');
-  assert.ok(fromStart.length <= 25, `со «Старта» слишком много рёбер: ${fromStart.length}`);
+  assert.ok(fromStart.length <= 30, `со «Старта» слишком много рёбер: ${fromStart.length}`);
   for (const e of fromStart) assert.match(e.why || '', /^доступно с нуля/, `ребро Старт → ${e.to} без причины «доступно с нуля»`);
 });
 

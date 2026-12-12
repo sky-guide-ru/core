@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { loadNeu, neu } from '../src/neu.js';
 import { neuSources } from '../src/catalog/sources/neu.js';
 import { mergeGraph, BASE } from '../src/plan/graph.js';
+import { buildUpgrades, nextUpgrade, patchTalismanUpgrades } from '../src/lib/acc-upgrades.js';
 import COLL from '../src/collections/data/resource.json' with { type: 'json' };
 
 await loadNeu();
@@ -60,23 +61,39 @@ function trace(id, depth, seen, out, via) {
   if (colOf.has(norm(id)) && depth > 0) out.push({ from: `col:${norm(id)}`, kind: 'collection', via });
 }
 
+// линии аксессуаров: Talisman → Ring → Artifact → ... (misc.talisman_upgrades в NEU + достройка дыр), от младшего к старшему
+const miscT = patchTalismanUpgrades(neu.constants?.misc || {}).talisman_upgrades || {};
+const accUp = buildUpgrades(miscT);
+const accHigh = new Set(Object.values(miscT).flat());
+const accLines = [];
+for (const root of Object.keys(miscT).filter(k => !accHigh.has(k))) {
+  const chain = [root];
+  for (let n = nextUpgrade(root, accUp); n && !chain.includes(n); n = nextUpgrade(n, accUp)) chain.push(n);
+  if (chain.length >= 2) accLines.push({ root, chain });
+}
 const g = mergeGraph(BASE);
 const items = {};
-for (const m of Object.values(g.milestones)) for (const id of new Set([...(m.items || []), ...(m.item ? [m.item] : [])])) {
+const milestoneItems = new Set(Object.values(g.milestones).flatMap(m => [...(m.items || []), ...(m.item ? [m.item] : [])]));
+const traced = new Set([...milestoneItems, ...accLines.flatMap(l => l.chain)]);
+for (const id of traced) {
   const out = [...(WIKI_ITEM[id] || []).map(o => ({ ...o, via: id }))];
   if (LEGACY.has(id)) continue;
-  trace(id, 0, new Set(), out, null);
+  const own = accLines.find(l => l.chain.includes(id)); // у аксессуара не заходим в его же линию: низшие ступени закрывает ребро линии
+  trace(id, 0, new Set(own ? own.chain.filter(x => x !== id) : []), out, null);
   const seenKey = new Set();
   const key = o => (o.kind === 'slayer_drop' ? o.from.replace(/:\d$/, '') : o.from); // у босса одного типа берём самый низкий тир
   const uniq = out.sort((a, b) => a.from.localeCompare(b.from)).filter(o => { const k = key(o); if (seenKey.has(k)) return false; seenKey.add(k); return true; });
   const hot = uniq.filter(o => o.kind === 'forge'); // нужен только самый высокий HotM: нижние идут по цепочке HotM
   const top = hot.sort((a, b) => +b.from.slice(8) - +a.from.slice(8))[0];
   for (const o of hot) if (o !== top) uniq.splice(uniq.indexOf(o), 1);
-  if (uniq.length) items[id] = uniq;
+  if (uniq.length) items[id] = own && !milestoneItems.has(id) ? uniq.slice(0, 6) : uniq;
 }
 const sorted = Object.fromEntries(Object.entries(items).sort(([a], [b]) => a.localeCompare(b)));
-fs.writeFileSync(new URL('../src/plan/data/materials.json', import.meta.url), JSON.stringify({ source: 'NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js', generated: new Date().toISOString().slice(0, 10), gaps: [...gaps].sort(), gapNotes: Object.fromEntries([...gaps].sort().filter(g => GAP_NOTES[g]).map(g => [g, GAP_NOTES[g]])), items: sorted }, null, 1) + '\n');
+fs.writeFileSync(new URL('../src/plan/data/materials.json', import.meta.url), JSON.stringify({ source: 'NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js', generated: new Date().toISOString().slice(0, 10), accessories: accLines.filter(l => l.chain.some(c => items[c])).map(l => ({ root: l.root, chain: l.chain, names: l.chain.map(c => String(neu.items.get(c)?.name || c).replace(/§./g, '')) })), gaps: [...gaps].sort(), gapNotes: Object.fromEntries([...gaps].sort().filter(g => GAP_NOTES[g]).map(g => [g, GAP_NOTES[g]])), items: sorted }, null, 1) + '\n');
+console.log('линий аксессуаров:', accLines.length, 'с источниками хотя бы у одной ступени:', accLines.filter(l => l.chain.some(c => items[c])).length);
+globalThis.__acc = accLines;
 console.log('предметов с источниками:', Object.keys(sorted).length);
 const cats = {};
 for (const l of Object.values(sorted)) for (const o of l) cats[o.kind] = (cats[o.kind] || 0) + 1;
 console.log(cats);
+if (process.env.ACC_DUMP) for (const l of accLines.filter(l => l.chain.some(c => items[c]))) console.log(l.root, l.chain.length, l.chain.map(c => (items[c] || []).map(o => o.kind[0] + ':' + o.from.replace(/^(col:|ms:|slayer_boss:|floor:)/, '')).join('+') || '-').join(' > '));

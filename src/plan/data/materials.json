@@ -1,17 +1,622 @@
 {
  "source": "NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js",
  "generated": "2026-12-12",
+ "accessories": [
+  {
+   "root": "BLOOD_GOD_CREST",
+   "chain": [
+    "BLOOD_GOD_CREST",
+    "BLOOD_GOD_SIGIL"
+   ],
+   "names": [
+    "Blood God Crest",
+    "Blood God Sigil"
+   ]
+  },
+  {
+   "root": "POTATO_TALISMAN",
+   "chain": [
+    "POTATO_TALISMAN",
+    "POTATO_RING"
+   ],
+   "names": [
+    "Potato Talisman",
+    "Potato Ring"
+   ]
+  },
+  {
+   "root": "TARANTULA_TALISMAN",
+   "chain": [
+    "TARANTULA_TALISMAN",
+    "TARANTULA_RING"
+   ],
+   "names": [
+    "Tarantula Talisman",
+    "Tarantula Ring"
+   ]
+  },
+  {
+   "root": "WOLF_TALISMAN",
+   "chain": [
+    "WOLF_TALISMAN",
+    "WOLF_RING",
+    "WOLF_ARTIFACT"
+   ],
+   "names": [
+    "Wolf Talisman",
+    "Wolf Ring",
+    "Wolf Artifact"
+   ]
+  },
+  {
+   "root": "POTION_AFFINITY_TALISMAN",
+   "chain": [
+    "POTION_AFFINITY_TALISMAN",
+    "RING_POTION_AFFINITY",
+    "ARTIFACT_POTION_AFFINITY"
+   ],
+   "names": [
+    "Potion Affinity Talisman",
+    "Potion Affinity Ring",
+    "Potion Affinity Artifact"
+   ]
+  },
+  {
+   "root": "FEATHER_TALISMAN",
+   "chain": [
+    "FEATHER_TALISMAN",
+    "FEATHER_RING",
+    "FEATHER_ARTIFACT"
+   ],
+   "names": [
+    "Feather Talisman",
+    "Feather Ring",
+    "Feather Artifact"
+   ]
+  },
+  {
+   "root": "SEA_CREATURE_TALISMAN",
+   "chain": [
+    "SEA_CREATURE_TALISMAN",
+    "SEA_CREATURE_RING",
+    "SEA_CREATURE_ARTIFACT"
+   ],
+   "names": [
+    "Sea Creature Talisman",
+    "Sea Creature Ring",
+    "Sea Creature Artifact"
+   ]
+  },
+  {
+   "root": "HEALING_TALISMAN",
+   "chain": [
+    "HEALING_TALISMAN",
+    "HEALING_RING"
+   ],
+   "names": [
+    "Healing Talisman",
+    "Healing Ring"
+   ]
+  },
+  {
+   "root": "SPIDER_TALISMAN",
+   "chain": [
+    "SPIDER_TALISMAN",
+    "SPIDER_RING",
+    "SPIDER_ARTIFACT"
+   ],
+   "names": [
+    "Spider Talisman",
+    "Spider Ring",
+    "Spider Artifact"
+   ]
+  },
+  {
+   "root": "RED_CLAW_TALISMAN",
+   "chain": [
+    "RED_CLAW_TALISMAN",
+    "RED_CLAW_RING",
+    "RED_CLAW_ARTIFACT"
+   ],
+   "names": [
+    "Red Claw Talisman",
+    "Red Claw Ring",
+    "Red Claw Artifact"
+   ]
+  },
+  {
+   "root": "HUNTER_TALISMAN",
+   "chain": [
+    "HUNTER_TALISMAN",
+    "HUNTER_RING",
+    "ETHOLOGIST_ARTIFACT"
+   ],
+   "names": [
+    "Ethologist Talisman",
+    "Ethologist Ring",
+    "Ethologist Artifact"
+   ]
+  },
+  {
+   "root": "ZOMBIE_TALISMAN",
+   "chain": [
+    "ZOMBIE_TALISMAN",
+    "ZOMBIE_RING",
+    "ZOMBIE_ARTIFACT"
+   ],
+   "names": [
+    "Zombie Talisman",
+    "Zombie Ring",
+    "Zombie Artifact"
+   ]
+  },
+  {
+   "root": "BROKEN_PIGGY_BANK",
+   "chain": [
+    "BROKEN_PIGGY_BANK",
+    "CRACKED_PIGGY_BANK",
+    "PIGGY_BANK"
+   ],
+   "names": [
+    "Broken Piggy Bank",
+    "Cracked Piggy Bank",
+    "Piggy Bank"
+   ]
+  },
+  {
+   "root": "SPEED_TALISMAN",
+   "chain": [
+    "SPEED_TALISMAN",
+    "SPEED_RING",
+    "SPEED_ARTIFACT",
+    "SPEED_RELIC"
+   ],
+   "names": [
+    "Speed Talisman",
+    "Speed Ring",
+    "Speed Artifact",
+    "Speed Relic"
+   ]
+  },
+  {
+   "root": "SCARF_STUDIES",
+   "chain": [
+    "SCARF_STUDIES",
+    "SCARF_THESIS",
+    "SCARF_GRIMOIRE"
+   ],
+   "names": [
+    "Scarf's Studies",
+    "Scarf's Thesis",
+    "Scarf's Grimoire"
+   ]
+  },
+  {
+   "root": "WITHER_ARTIFACT",
+   "chain": [
+    "WITHER_ARTIFACT",
+    "WITHER_RELIC"
+   ],
+   "names": [
+    "Wither Artifact",
+    "Wither Relic"
+   ]
+  },
+  {
+   "root": "TITANIUM_TALISMAN",
+   "chain": [
+    "TITANIUM_TALISMAN",
+    "TITANIUM_RING",
+    "TITANIUM_ARTIFACT",
+    "TITANIUM_RELIC"
+   ],
+   "names": [
+    "Titanium Talisman",
+    "Titanium Ring",
+    "Titanium Artifact",
+    "Titanium Relic"
+   ]
+  },
+  {
+   "root": "PERSONAL_DELETOR_4000",
+   "chain": [
+    "PERSONAL_DELETOR_4000",
+    "PERSONAL_DELETOR_5000",
+    "PERSONAL_DELETOR_6000",
+    "PERSONAL_DELETOR_7000"
+   ],
+   "names": [
+    "Personal Deletor 4000",
+    "Personal Deletor 5000",
+    "Personal Deletor 6000",
+    "Personal Deletor 7000"
+   ]
+  },
+  {
+   "root": "MASTER_SKULL_TIER_1",
+   "chain": [
+    "MASTER_SKULL_TIER_1",
+    "MASTER_SKULL_TIER_2",
+    "MASTER_SKULL_TIER_3",
+    "MASTER_SKULL_TIER_4",
+    "MASTER_SKULL_TIER_5",
+    "MASTER_SKULL_TIER_6",
+    "MASTER_SKULL_TIER_7"
+   ],
+   "names": [
+    "Master Skull - Tier 1",
+    "Master Skull - Tier 2",
+    "Master Skull - Tier 3",
+    "Master Skull - Tier 4",
+    "Master Skull - Tier 5",
+    "Master Skull - Tier 6",
+    "Master Skull - Tier 7"
+   ]
+  },
+  {
+   "root": "SOULFLOW_PILE",
+   "chain": [
+    "SOULFLOW_PILE",
+    "SOULFLOW_BATTERY",
+    "SOULFLOW_SUPERCELL"
+   ],
+   "names": [
+    "Soulflow Pile",
+    "Soulflow Battery",
+    "Soulflow Supercell"
+   ]
+  },
+  {
+   "root": "ENDER_ARTIFACT",
+   "chain": [
+    "ENDER_ARTIFACT",
+    "ENDER_RELIC"
+   ],
+   "names": [
+    "Ender Artifact",
+    "Ender Relic"
+   ]
+  },
+  {
+   "root": "POWER_TALISMAN",
+   "chain": [
+    "POWER_TALISMAN",
+    "POWER_RING",
+    "POWER_ARTIFACT",
+    "POWER_RELIC"
+   ],
+   "names": [
+    "Talisman of Power",
+    "Ring of Power",
+    "Artifact of Power",
+    "Relic of Power"
+   ]
+  },
+  {
+   "root": "BURSTSTOPPER_TALISMAN",
+   "chain": [
+    "BURSTSTOPPER_TALISMAN",
+    "BURSTSTOPPER_ARTIFACT"
+   ],
+   "names": [
+    "Burststopper Talisman",
+    "Burststopper Artifact"
+   ]
+  },
+  {
+   "root": "DRACONIC_TALISMAN",
+   "chain": [
+    "DRACONIC_TALISMAN",
+    "DRACONIC_RING",
+    "DRACONIC_ARTIFACT"
+   ],
+   "names": [
+    "Draconic Talisman",
+    "Draconic Ring",
+    "Draconic Artifact"
+   ]
+  },
+  {
+   "root": "GLACIAL_TALISMAN",
+   "chain": [
+    "GLACIAL_TALISMAN",
+    "GLACIAL_RING",
+    "GLACIAL_ARTIFACT"
+   ],
+   "names": [
+    "Glacial Talisman",
+    "Glacial Ring",
+    "Glacial Artifact"
+   ]
+  },
+  {
+   "root": "BLOOD_DONOR_TALISMAN",
+   "chain": [
+    "BLOOD_DONOR_TALISMAN",
+    "BLOOD_DONOR_RING",
+    "BLOOD_DONOR_ARTIFACT"
+   ],
+   "names": [
+    "Blood Donor Talisman",
+    "Blood Donor Ring",
+    "Blood Donor Artifact"
+   ]
+  },
+  {
+   "root": "COIN_TALISMAN",
+   "chain": [
+    "COIN_TALISMAN",
+    "RING_OF_COINS",
+    "ARTIFACT_OF_COINS",
+    "RELIC_OF_COINS"
+   ],
+   "names": [
+    "Talisman of Coins",
+    "Ring of Coins",
+    "Artifact of Coins",
+    "Relic of Coins"
+   ]
+  },
+  {
+   "root": "EMERALD_TALISMAN",
+   "chain": [
+    "EMERALD_TALISMAN",
+    "EMERALD_RING",
+    "EMERALD_ARTIFACT"
+   ],
+   "names": [
+    "Emerald Talisman",
+    "Emerald Ring",
+    "Emerald Artifact"
+   ]
+  },
+  {
+   "root": "SCAVENGER_TALISMAN",
+   "chain": [
+    "SCAVENGER_TALISMAN",
+    "SCAVENGER_RING",
+    "SCAVENGER_ARTIFACT"
+   ],
+   "names": [
+    "Scavenger Talisman",
+    "Scavenger Ring",
+    "Scavenger Artifact"
+   ]
+  },
+  {
+   "root": "BLUETOOTH_RING",
+   "chain": [
+    "BLUETOOTH_RING",
+    "BLUERTOOTH_RING"
+   ],
+   "names": [
+    "Bluetooth Ring",
+    "Bluertooth Ring"
+   ]
+  },
+  {
+   "root": "FROZEN_CHICKEN",
+   "chain": [
+    "FROZEN_CHICKEN",
+    "FRIED_FROZEN_CHICKEN"
+   ],
+   "names": [
+    "Frozen Chicken",
+    "Fried Frozen Chicken"
+   ]
+  },
+  {
+   "root": "SMALL_FISH_BOWL",
+   "chain": [
+    "SMALL_FISH_BOWL",
+    "MEDIUM_FISH_BOWL",
+    "LARGE_FISH_BOWL"
+   ],
+   "names": [
+    "Small Fish Bowl",
+    "Medium Fish Bowl",
+    "Large Fish Bowl"
+   ]
+  },
+  {
+   "root": "PRESSURE_TALISMAN",
+   "chain": [
+    "PRESSURE_TALISMAN",
+    "PRESSURE_RING",
+    "PRESSURE_ARTIFACT"
+   ],
+   "names": [
+    "Pressure Talisman",
+    "Pressure Ring",
+    "Pressure Artifact"
+   ]
+  },
+  {
+   "root": "LUMBERJACK_TALISMAN",
+   "chain": [
+    "LUMBERJACK_TALISMAN",
+    "LUMBERJACK_RING",
+    "LUMBERJACK_ARTIFACT"
+   ],
+   "names": [
+    "Lumberjack Talisman",
+    "Lumberjack Ring",
+    "Lumberjack Artifact"
+   ]
+  },
+  {
+   "root": "ANGUISH_TALISMAN",
+   "chain": [
+    "ANGUISH_TALISMAN",
+    "ANGUISH_RING",
+    "ANGUISH_ARTIFACT"
+   ],
+   "names": [
+    "Anguish Talisman",
+    "Anguish Ring",
+    "Anguish Artifact"
+   ]
+  },
+  {
+   "root": "NIGHT_CRYSTAL",
+   "chain": [
+    "NIGHT_CRYSTAL",
+    "MOONLIGHT_CRYSTAL"
+   ],
+   "names": [
+    "Night Crystal",
+    "Moonlight Crystal"
+   ]
+  },
+  {
+   "root": "DAY_CRYSTAL",
+   "chain": [
+    "DAY_CRYSTAL",
+    "SUNSHINE_CRYSTAL"
+   ],
+   "names": [
+    "Day Crystal",
+    "Sunshine Crystal"
+   ]
+  },
+  {
+   "root": "HOTSPOT_TALISMAN",
+   "chain": [
+    "HOTSPOT_TALISMAN",
+    "HOTSPOT_RING",
+    "HOTSPOT_ARTIFACT"
+   ],
+   "names": [
+    "Hotspot Talisman",
+    "Hotspot Ring",
+    "Hotspot Artifact"
+   ]
+  },
+  {
+   "root": "POWDER_OF_ONE",
+   "chain": [
+    "POWDER_OF_ONE",
+    "POWDER_OF_THE_PEOPLE",
+    "POWDER_OF_THE_FEW",
+    "POWDER_OF_THE_MANY"
+   ],
+   "names": [
+    "Powder of One",
+    "Powder of the People",
+    "Powder of the Few",
+    "Powder of the Many"
+   ]
+  },
+  {
+   "root": "SPIKED_TALISMAN",
+   "chain": [
+    "SPIKED_TALISMAN",
+    "SPIKED_RING",
+    "SPIKED_ATROCITY"
+   ],
+   "names": [
+    "Spiked Talisman",
+    "Spiked Ring",
+    "Spiked Atrocity"
+   ]
+  },
+  {
+   "root": "BAIT_TALISMAN",
+   "chain": [
+    "BAIT_TALISMAN",
+    "BAIT_RING",
+    "BAIT_ARTIFACT"
+   ],
+   "names": [
+    "Bait Talisman",
+    "Bait Ring",
+    "Bait Artifact"
+   ]
+  },
+  {
+   "root": "EXPERIENCE_RING",
+   "chain": [
+    "EXPERIENCE_RING",
+    "EXPERIENCE_ARTIFACT"
+   ],
+   "names": [
+    "Experience Ring",
+    "Experience Artifact"
+   ]
+  },
+  {
+   "root": "POCKET_LIGHTNING_ROD",
+   "chain": [
+    "POCKET_LIGHTNING_ROD",
+    "EXPOSED_POCKET_LIGHTNING_ROD",
+    "WEATHERED_POCKET_LIGHTNING_ROD",
+    "OXIDIZED_POCKET_LIGHTNING_ROD"
+   ],
+   "names": [
+    "Pocket Lightning Rod",
+    "Exposed Pocket Lightning Rod",
+    "Weathered Pocket Lightning Rod",
+    "Oxidized Pocket Lightning Rod"
+   ]
+  },
+  {
+   "root": "HASTE_TALISMAN",
+   "chain": [
+    "HASTE_TALISMAN",
+    "HASTE_RING",
+    "HASTE_ARTIFACT"
+   ],
+   "names": [
+    "Haste Talisman",
+    "Haste Ring",
+    "Haste Artifact"
+   ]
+  },
+  {
+   "root": "FISH_AFFINITY_TALISMAN",
+   "chain": [
+    "FISH_AFFINITY_TALISMAN",
+    "FISH_AFFINITY_RING",
+    "FISH_AFFINITY_ARTIFACT",
+    "FISH_AFFINITY_RELIC",
+    "FISH_AFFINITY_HEIRLOOM"
+   ],
+   "names": [
+    "Fish Affinity Talisman",
+    "Fish Affinity Ring",
+    "Fish Affinity Artifact",
+    "Fish Affinity Relic",
+    "Fish Affinity Heirloom"
+   ]
+  }
+ ],
  "gaps": [
+  "BUSTED_BELT_BUCKLE",
+  "CANE_KNOT",
   "CROPIE",
   "FERMENTO",
   "FLEXBONE",
+  "GLACIAL_FRAGMENT",
+  "GLOSSY_GEMSTONE",
   "GRIFFIN_FEATHER",
   "HELIANTHUS",
   "HYPERGOLIC_IONIZED_CERAMICS",
   "INK_SACK-2",
+  "KUUDRA_TENTACLE",
+  "LAVA_BUCKET",
+  "LUSH_BERBERIS",
+  "MILK_BUCKET",
   "REFINED_MINERAL",
+  "RITUAL_RESIDUE",
+  "ROUGH_AQUAMARINE_GEM",
+  "ROUGH_CITRINE_GEM",
+  "ROUGH_ONYX_GEM",
+  "ROUGH_PERIDOT_GEM",
   "ROUGH_RUBY_GEM",
-  "SQUASH"
+  "RUSTY_COIN",
+  "SQUASH",
+  "TOKEN_OF_THE_CENTURY",
+  "VISITORS_GRATITUDE"
  ],
  "gapNotes": {
   "CROPIE": "падает при 2 частях Tater Armor; цепочка Squash → Fermento → Helianthus закрыта рёбрами тиров лестницы фермерской брони (каждый падает в броне предыдущего), уровней Garden вики не называет",
@@ -50,6 +655,34 @@
     "from": "col:SEA_LUMIES",
     "kind": "collection",
     "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "ANGUISH_ARTIFACT": [
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "SORROW"
+   }
+  ],
+  "ANGUISH_RING": [
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "SORROW"
+   }
+  ],
+  "ANGUISH_TALISMAN": [
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "mob_drop",
+    "via": "SORROW"
+   }
+  ],
+  "ARTIFACT_POTION_AFFINITY": [
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "ENCHANTED_NETHER_STALK"
    }
   ],
   "ASTRAEA": [
@@ -113,6 +746,27 @@
     "via": "REVENANT_VISCERA"
    }
   ],
+  "BAIT_ARTIFACT": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_COOKED_FISH"
+   }
+  ],
+  "BAIT_RING": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   }
+  ],
+  "BAIT_TALISMAN": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   }
+  ],
   "BAT_WAND": [
    {
     "from": "col:INK_SACK-4",
@@ -130,11 +784,51 @@
     "via": "SPIRIT_WING"
    }
   ],
+  "BLOOD_DONOR_ARTIFACT": [
+   {
+    "from": "col:HEMOVIBE",
+    "kind": "collection",
+    "via": "HEMOBOMB"
+   }
+  ],
+  "BLOOD_DONOR_RING": [
+   {
+    "from": "col:HEMOVIBE",
+    "kind": "collection",
+    "via": "HEMOGLASS"
+   }
+  ],
+  "BLOOD_DONOR_TALISMAN": [
+   {
+    "from": "col:HEMOVIBE",
+    "kind": "collection",
+    "via": "HEMOVIBE"
+   }
+  ],
+  "BLOOD_GOD_SIGIL": [
+   {
+    "from": "col:PORK",
+    "kind": "collection",
+    "via": "ENCHANTED_GRILLED_PORK"
+   },
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "ENCHANTED_BAKED_POTATO"
+   }
+  ],
   "BLOODBADGE": [
    {
     "from": "slayer_boss:vampire:1",
     "kind": "slayer_drop",
     "via": "COVEN_SEAL"
+   }
+  ],
+  "BLUETOOTH_RING": [
+   {
+    "from": "col:METAL_HEART",
+    "kind": "collection",
+    "via": "METAL_HEART"
    }
   ],
   "BONZO_STAFF": [
@@ -273,6 +967,77 @@
     "via": "MOLTEN_POWDER"
    }
   ],
+  "BURSTSTOPPER_ARTIFACT": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "BURSTSTOPPER_TALISMAN": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "WHIPPED_MAGMA_CREAM"
+   },
+   {
+    "from": "col:GLOWSTONE_DUST",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:MAGMA_CREAM",
+    "kind": "collection",
+    "via": "WHIPPED_MAGMA_CREAM"
+   },
+   {
+    "from": "col:MYCEL",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   },
+   {
+    "from": "col:SAND-1",
+    "kind": "collection",
+    "via": "MOLTEN_POWDER"
+   }
+  ],
+  "COIN_TALISMAN": [
+   {
+    "from": "col:EMERALD",
+    "kind": "collection",
+    "via": "EMERALD"
+   }
+  ],
   "CROPIE_BOOTS": [
    {
     "from": "col:CARROT_ITEM",
@@ -361,6 +1126,13 @@
     "from": "floor:M7",
     "kind": "dungeon_chest",
     "via": null
+   }
+  ],
+  "DAY_CRYSTAL": [
+   {
+    "from": "col:QUARTZ",
+    "kind": "collection",
+    "via": "ENCHANTED_QUARTZ"
    }
   ],
   "DIVAN_BOOTS": [
@@ -464,6 +1236,159 @@
     "from": "col:SEA_LUMIES",
     "kind": "collection",
     "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "DRACONIC_ARTIFACT": [
+   {
+    "from": "col:ENDER_PEARL",
+    "kind": "collection",
+    "via": "TESSELLATED_ENDER_PEARL"
+   },
+   {
+    "from": "col:INK_SACK-4",
+    "kind": "collection",
+    "via": "TESSELLATED_ENDER_PEARL"
+   },
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "TESSELLATED_ENDER_PEARL"
+   }
+  ],
+  "DRACONIC_RING": [
+   {
+    "from": "col:ENDER_PEARL",
+    "kind": "collection",
+    "via": "TESSELLATED_ENDER_PEARL"
+   },
+   {
+    "from": "col:INK_SACK-4",
+    "kind": "collection",
+    "via": "TESSELLATED_ENDER_PEARL"
+   },
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "TESSELLATED_ENDER_PEARL"
+   }
+  ],
+  "DRACONIC_TALISMAN": [
+   {
+    "from": "col:ENDER_PEARL",
+    "kind": "collection",
+    "via": "ABSOLUTE_ENDER_PEARL"
+   },
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "ABSOLUTE_ENDER_PEARL"
+   }
+  ],
+  "EMERALD_ARTIFACT": [
+   {
+    "from": "col:EMERALD",
+    "kind": "collection",
+    "via": "ENCHANTED_EMERALD_BLOCK"
+   }
+  ],
+  "EMERALD_RING": [
+   {
+    "from": "col:EMERALD",
+    "kind": "collection",
+    "via": "ENCHANTED_EMERALD"
+   }
+  ],
+  "EMERALD_TALISMAN": [
+   {
+    "from": "col:EMERALD",
+    "kind": "collection",
+    "via": "ENCHANTED_EMERALD"
+   }
+  ],
+  "ENDER_RELIC": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
+    "from": "col:ENDER_PEARL",
+    "kind": "collection",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "ENCHANTED_OBSIDIAN"
+   },
+   {
+    "from": "ms:dragons-superior",
+    "kind": "mob_drop",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "ENCHANTED_EYE_OF_ENDER"
+   },
+   {
+    "from": "slayer_boss:enderman:4",
+    "kind": "slayer_drop",
+    "via": "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER"
+   }
+  ],
+  "ETHOLOGIST_ARTIFACT": [
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "GOLDEN_TOOTH"
+   },
+   {
+    "from": "slayer_boss:wolf:1",
+    "kind": "slayer_drop",
+    "via": "GOLDEN_TOOTH"
+   }
+  ],
+  "EXPERIENCE_ARTIFACT": [
+   {
+    "from": "col:INK_SACK-4",
+    "kind": "collection",
+    "via": "ENCHANTED_LAPIS_LAZULI_BLOCK"
+   }
+  ],
+  "EXPERIENCE_RING": [
+   {
+    "from": "col:INK_SACK-4",
+    "kind": "collection",
+    "via": "ENCHANTED_LAPIS_LAZULI"
+   }
+  ],
+  "EXPOSED_POCKET_LIGHTNING_ROD": [
+   {
+    "from": "col:COPPER_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_COPPER_BLOCK"
+   }
+  ],
+  "FEATHER_ARTIFACT": [
+   {
+    "from": "col:FEATHER",
+    "kind": "collection",
+    "via": "ENCHANTED_FEATHER"
+   }
+  ],
+  "FEATHER_RING": [
+   {
+    "from": "col:FEATHER",
+    "kind": "collection",
+    "via": "ENCHANTED_FEATHER"
+   }
+  ],
+  "FEATHER_TALISMAN": [
+   {
+    "from": "col:FEATHER",
+    "kind": "collection",
+    "via": "FEATHER"
    }
   ],
   "FERMENTO_BOOTS": [
@@ -753,11 +1678,68 @@
     "via": "MOLTEN_POWDER"
    }
   ],
+  "FISH_AFFINITY_ARTIFACT": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   }
+  ],
+  "FISH_AFFINITY_HEIRLOOM": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   }
+  ],
+  "FISH_AFFINITY_RELIC": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   }
+  ],
+  "FISH_AFFINITY_RING": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   }
+  ],
+  "FISH_AFFINITY_TALISMAN": [
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   }
+  ],
   "FLAMING_CHESTPLATE": [
    {
     "from": "ms:fishing-lava-rod",
     "kind": "mob_drop",
     "via": "FLAMING_CHESTPLATE"
+   }
+  ],
+  "FRIED_FROZEN_CHICKEN": [
+   {
+    "from": "col:BLAZE_ROD",
+    "kind": "collection",
+    "via": "ENCHANTED_BLAZE_POWDER"
+   },
+   {
+    "from": "col:GLACITE",
+    "kind": "collection",
+    "via": "ENCHANTED_GLACITE"
+   },
+   {
+    "from": "ms:fishing-lava-rod",
+    "kind": "mob_drop",
+    "via": "ENCHANTED_BLAZE_POWDER"
+   },
+   {
+    "from": "slayer_boss:blaze:2",
+    "kind": "slayer_drop",
+    "via": "ENCHANTED_BLAZE_POWDER"
    }
   ],
   "GEMSTONE_DRILL_1": [
@@ -843,6 +1825,65 @@
     "from": "floor:M6",
     "kind": "dungeon_chest",
     "via": null
+   }
+  ],
+  "GLACIAL_ARTIFACT": [
+   {
+    "from": "col:ICE",
+    "kind": "collection",
+    "via": "ENCHANTED_PACKED_ICE"
+   }
+  ],
+  "GLACIAL_RING": [
+   {
+    "from": "col:ICE",
+    "kind": "collection",
+    "via": "ENCHANTED_ICE"
+   }
+  ],
+  "HASTE_ARTIFACT": [
+   {
+    "from": "col:COBBLESTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_COBBLESTONE"
+   }
+  ],
+  "HASTE_RING": [
+   {
+    "from": "col:COBBLESTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_COBBLESTONE"
+   }
+  ],
+  "HASTE_TALISMAN": [
+   {
+    "from": "col:COBBLESTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_COBBLESTONE"
+   }
+  ],
+  "HEALING_RING": [
+   {
+    "from": "col:STRING",
+    "kind": "collection",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:1",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
+   }
+  ],
+  "HEALING_TALISMAN": [
+   {
+    "from": "col:STRING",
+    "kind": "collection",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:1",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
    }
   ],
   "HEARTFIRE_DAGGER": [
@@ -1153,6 +2194,81 @@
     "via": "MANGROVE_LOCKET"
    }
   ],
+  "HOTSPOT_ARTIFACT": [
+   {
+    "from": "col:CLAY_BALL",
+    "kind": "collection",
+    "via": "HOTSPOT_WATER_ORB"
+   },
+   {
+    "from": "col:PRISMARINE_CRYSTALS",
+    "kind": "collection",
+    "via": "HOTSPOT_WATER_ORB"
+   },
+   {
+    "from": "col:PRISMARINE_SHARD",
+    "kind": "collection",
+    "via": "HOTSPOT_WATER_ORB"
+   },
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "HOTSPOT_WATER_ORB"
+   },
+   {
+    "from": "col:RAW_FISH-1",
+    "kind": "collection",
+    "via": "HOTSPOT_WATER_ORB"
+   },
+   {
+    "from": "col:RAW_FISH-2",
+    "kind": "collection",
+    "via": "HOTSPOT_WATER_ORB"
+   }
+  ],
+  "HOTSPOT_RING": [
+   {
+    "from": "col:CLAY_BALL",
+    "kind": "collection",
+    "via": "ENCHANTED_CLAY_BALL"
+   }
+  ],
+  "HOTSPOT_TALISMAN": [
+   {
+    "from": "col:CLAY_BALL",
+    "kind": "collection",
+    "via": "ENCHANTED_CLAY_BALL"
+   }
+  ],
+  "HUNTER_RING": [
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "GOLDEN_TOOTH"
+   },
+   {
+    "from": "slayer_boss:wolf:1",
+    "kind": "slayer_drop",
+    "via": "GOLDEN_TOOTH"
+   }
+  ],
+  "HUNTER_TALISMAN": [
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "GOLDEN_TOOTH"
+   },
+   {
+    "from": "col:ROTTEN_FLESH",
+    "kind": "collection",
+    "via": "ENCHANTED_ROTTEN_FLESH"
+   },
+   {
+    "from": "slayer_boss:wolf:1",
+    "kind": "slayer_drop",
+    "via": "GOLDEN_TOOTH"
+   }
+  ],
   "HYPERION": [
    {
     "from": "floor:F7",
@@ -1246,6 +2362,18 @@
     "via": "NULL_OVOID"
    }
   ],
+  "LARGE_FISH_BOWL": [
+   {
+    "from": "col:FIG_LOG",
+    "kind": "collection",
+    "via": "FIGSTONE"
+   },
+   {
+    "from": "col:TENDER_WOOD",
+    "kind": "collection",
+    "via": "ENCHANTED_TENDER_WOOD"
+   }
+  ],
   "LAST_BREATH": [
    {
     "from": "floor:F5",
@@ -1268,6 +2396,20 @@
     "from": "floor:M5",
     "kind": "dungeon_chest",
     "via": null
+   }
+  ],
+  "LUMBERJACK_ARTIFACT": [
+   {
+    "from": "col:VINESAP",
+    "kind": "collection",
+    "via": "VINESAP"
+   }
+  ],
+  "LUMBERJACK_RING": [
+   {
+    "from": "col:TENDER_WOOD",
+    "kind": "collection",
+    "via": "TENDER_WOOD"
    }
   ],
   "MACHINE_GUN_BOW": [
@@ -1302,6 +2444,56 @@
     "from": "ms:fishing-thunder",
     "kind": "mob_drop",
     "via": "MAGMA_FISH_SILVER"
+   }
+  ],
+  "MASTER_SKULL_TIER_1": [
+   {
+    "from": "floor:M1",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "MASTER_SKULL_TIER_2": [
+   {
+    "from": "floor:M2",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "MASTER_SKULL_TIER_3": [
+   {
+    "from": "floor:M3",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M4",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M5",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "MASTER_SKULL_TIER_4": [
+   {
+    "from": "floor:M5",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M6",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "MASTER_SKULL_TIER_5": [
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": null
    }
   ],
   "MAWDUST_DAGGER": [
@@ -1359,6 +2551,18 @@
     "from": "slayer_boss:blaze:1",
     "kind": "slayer_drop",
     "via": "MOLTEN_POWDER"
+   }
+  ],
+  "MEDIUM_FISH_BOWL": [
+   {
+    "from": "col:FIG_LOG",
+    "kind": "collection",
+    "via": "FIGSTONE"
+   },
+   {
+    "from": "col:TENDER_WOOD",
+    "kind": "collection",
+    "via": "TENDER_WOOD"
    }
   ],
   "MELON_BOOTS": [
@@ -1545,6 +2749,13 @@
     "via": "MOOGMA_LEGGINGS"
    }
   ],
+  "MOONLIGHT_CRYSTAL": [
+   {
+    "from": "col:MOONFLOWER",
+    "kind": "collection",
+    "via": "COMPACTED_MOONFLOWER"
+   }
+  ],
   "NECRON_BLADE": [
    {
     "from": "floor:F7",
@@ -1555,6 +2766,168 @@
     "from": "floor:M7",
     "kind": "dungeon_chest",
     "via": "WITHER_CATALYST"
+   }
+  ],
+  "NIGHT_CRYSTAL": [
+   {
+    "from": "col:QUARTZ",
+    "kind": "collection",
+    "via": "ENCHANTED_QUARTZ"
+   }
+  ],
+  "OXIDIZED_POCKET_LIGHTNING_ROD": [
+   {
+    "from": "col:COPPER_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_COPPER_BLOCK"
+   }
+  ],
+  "PERSONAL_DELETOR_4000": [
+   {
+    "from": "col:COBBLESTONE",
+    "kind": "collection",
+    "via": "ENCHANTED_COBBLESTONE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_IRON"
+   }
+  ],
+  "PERSONAL_DELETOR_5000": [
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_IRON"
+   }
+  ],
+  "PERSONAL_DELETOR_6000": [
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_IRON"
+   }
+  ],
+  "PERSONAL_DELETOR_7000": [
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_IRON"
+   }
+  ],
+  "PIGGY_BANK": [
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "CHEST"
+   },
+   {
+    "from": "col:PORK",
+    "kind": "collection",
+    "via": "ENCHANTED_PORK"
+   }
+  ],
+  "POCKET_LIGHTNING_ROD": [
+   {
+    "from": "col:COPPER_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_COPPER_INGOT"
+   }
+  ],
+  "POTATO_RING": [
+   {
+    "from": "col:POTATO_ITEM",
+    "kind": "collection",
+    "via": "ENCHANTED_BAKED_POTATO"
+   }
+  ],
+  "POTION_AFFINITY_TALISMAN": [
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "NETHER_STALK"
+   }
+  ],
+  "POWDER_OF_ONE": [
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "REFINED_MITHRIL"
+   },
+   {
+    "from": "ms:hotm-2",
+    "kind": "forge",
+    "via": "POWDER_OF_ONE"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "REFINED_TITANIUM"
+   }
+  ],
+  "POWDER_OF_THE_FEW": [
+   {
+    "from": "ms:hotm-5",
+    "kind": "forge",
+    "via": "POWDER_OF_THE_FEW"
+   }
+  ],
+  "POWDER_OF_THE_MANY": [
+   {
+    "from": "col:GLACITE",
+    "kind": "collection",
+    "via": "GLACITE_AMALGAMATION"
+   },
+   {
+    "from": "ms:hotm-8",
+    "kind": "forge",
+    "via": "POWDER_OF_THE_MANY"
+   }
+  ],
+  "POWER_ARTIFACT": [
+   {
+    "from": "ms:hotm-4",
+    "kind": "forge",
+    "via": "GEMSTONE_MIXTURE"
+   }
+  ],
+  "POWER_RELIC": [
+   {
+    "from": "col:GLACITE",
+    "kind": "collection",
+    "via": "PERFECT_PLATE"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "PERFECT_PLATE"
+   },
+   {
+    "from": "col:MITHRIL_ORE",
+    "kind": "collection",
+    "via": "PERFECT_PLATE"
+   },
+   {
+    "from": "col:TUNGSTEN",
+    "kind": "collection",
+    "via": "PERFECT_PLATE"
+   },
+   {
+    "from": "col:UMBER",
+    "kind": "collection",
+    "via": "PERFECT_PLATE"
+   },
+   {
+    "from": "ms:hotm-10",
+    "kind": "forge",
+    "via": "POWER_RELIC"
+   }
+  ],
+  "POWER_RING": [
+   {
+    "from": "ms:hotm-4",
+    "kind": "forge",
+    "via": "GEMSTONE_MIXTURE"
    }
   ],
   "POWER_WITHER_BOOTS": [
@@ -1605,6 +2978,27 @@
     "via": "WITHER_LEGGINGS"
    }
   ],
+  "PRESSURE_ARTIFACT": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "PRESSURE_RING": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
+  "PRESSURE_TALISMAN": [
+   {
+    "from": "col:SEA_LUMIES",
+    "kind": "collection",
+    "via": "ENCHANTED_SEA_LUMIES"
+   }
+  ],
   "REAPER_SWORD": [
    {
     "from": "col:DIAMOND",
@@ -1622,6 +3016,52 @@
     "via": "REVENANT_CATALYST"
    }
   ],
+  "RED_CLAW_ARTIFACT": [
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "GOLDEN_TOOTH"
+   },
+   {
+    "from": "col:LEATHER",
+    "kind": "collection",
+    "via": "ENCHANTED_LEATHER"
+   },
+   {
+    "from": "slayer_boss:wolf:1",
+    "kind": "slayer_drop",
+    "via": "GOLDEN_TOOTH"
+   }
+  ],
+  "RED_CLAW_RING": [
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "GOLDEN_TOOTH"
+   },
+   {
+    "from": "col:LEATHER",
+    "kind": "collection",
+    "via": "ENCHANTED_LEATHER"
+   },
+   {
+    "from": "slayer_boss:wolf:1",
+    "kind": "slayer_drop",
+    "via": "GOLDEN_TOOTH"
+   }
+  ],
+  "RED_CLAW_TALISMAN": [
+   {
+    "from": "col:BONE",
+    "kind": "collection",
+    "via": "ENCHANTED_BONE"
+   },
+   {
+    "from": "slayer_boss:wolf:1",
+    "kind": "slayer_drop",
+    "via": "WOLF_TOOTH"
+   }
+  ],
   "REVENANT_SWORD": [
    {
     "from": "col:DIAMOND",
@@ -1637,6 +3077,13 @@
     "from": "slayer_boss:zombie:2",
     "kind": "slayer_drop",
     "via": "UNDEAD_CATALYST"
+   }
+  ],
+  "RING_POTION_AFFINITY": [
+   {
+    "from": "col:NETHER_STALK",
+    "kind": "collection",
+    "via": "ENCHANTED_NETHER_STALK"
    }
   ],
   "ROD_OF_THE_SEA": [
@@ -1674,6 +3121,44 @@
     "via": "SALMON_LEGGINGS"
    }
   ],
+  "SCARF_STUDIES": [
+   {
+    "from": "floor:F2",
+    "kind": "dungeon_chest",
+    "via": null
+   },
+   {
+    "from": "floor:M2",
+    "kind": "dungeon_chest",
+    "via": null
+   }
+  ],
+  "SCAVENGER_ARTIFACT": [
+   {
+    "from": "col:HEMOVIBE",
+    "kind": "collection",
+    "via": "BLOOD_SOAKED_COINS"
+   }
+  ],
+  "SCAVENGER_RING": [
+   {
+    "from": "col:HEMOVIBE",
+    "kind": "collection",
+    "via": "BLOOD_STAINED_COINS"
+   }
+  ],
+  "SCAVENGER_TALISMAN": [
+   {
+    "from": "col:GOLD_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_GOLD"
+   },
+   {
+    "from": "col:LOG",
+    "kind": "collection",
+    "via": "GOLD_SWORD"
+   }
+  ],
   "SCYLLA": [
    {
     "from": "floor:F7",
@@ -1684,6 +3169,27 @@
     "from": "floor:M7",
     "kind": "dungeon_chest",
     "via": "NECRON_BLADE"
+   }
+  ],
+  "SEA_CREATURE_ARTIFACT": [
+   {
+    "from": "col:SPONGE",
+    "kind": "collection",
+    "via": "ENCHANTED_SPONGE"
+   }
+  ],
+  "SEA_CREATURE_RING": [
+   {
+    "from": "col:SPONGE",
+    "kind": "collection",
+    "via": "SPONGE"
+   }
+  ],
+  "SEA_CREATURE_TALISMAN": [
+   {
+    "from": "col:SPONGE",
+    "kind": "collection",
+    "via": "SPONGE"
    }
   ],
   "SHADOW_ASSASSIN_BOOTS": [
@@ -1753,6 +3259,23 @@
     "via": "SLUG_BOOTS"
    }
   ],
+  "SMALL_FISH_BOWL": [
+   {
+    "from": "col:FIG_LOG",
+    "kind": "collection",
+    "via": "ENCHANTED_FIG_LOG"
+   },
+   {
+    "from": "col:RAW_FISH",
+    "kind": "collection",
+    "via": "ENCHANTED_RAW_FISH"
+   },
+   {
+    "from": "col:TENDER_WOOD",
+    "kind": "collection",
+    "via": "TENDER_WOOD"
+   }
+  ],
   "SORROW_BOOTS": [
    {
     "from": "ms:mining-dwarven",
@@ -1779,6 +3302,105 @@
     "from": "ms:mining-dwarven",
     "kind": "mob_drop",
     "via": "SORROW"
+   }
+  ],
+  "SOULFLOW_BATTERY": [
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "SOULFLOW_PILE": [
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_SPHERE"
+   }
+  ],
+  "SOULFLOW_SUPERCELL": [
+   {
+    "from": "col:OBSIDIAN",
+    "kind": "collection",
+    "via": "NULL_OVOID"
+   },
+   {
+    "from": "slayer_boss:enderman:1",
+    "kind": "slayer_drop",
+    "via": "NULL_OVOID"
+   }
+  ],
+  "SPEED_ARTIFACT": [
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "ENCHANTED_SUGAR_CANE"
+   }
+  ],
+  "SPEED_RELIC": [
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "ENCHANTED_SUGAR_CANE"
+   }
+  ],
+  "SPEED_RING": [
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "ENCHANTED_SUGAR"
+   }
+  ],
+  "SPEED_TALISMAN": [
+   {
+    "from": "col:SUGAR_CANE",
+    "kind": "collection",
+    "via": "SUGAR_CANE"
+   }
+  ],
+  "SPIDER_ARTIFACT": [
+   {
+    "from": "col:EMERALD",
+    "kind": "collection",
+    "via": "ENCHANTED_EMERALD"
+   },
+   {
+    "from": "slayer_boss:spider:1",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_SILK"
+   }
+  ],
+  "SPIDER_RING": [
+   {
+    "from": "slayer_boss:spider:1",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_WEB"
+   }
+  ],
+  "SPIKED_ATROCITY": [
+   {
+    "from": "col:RAW_FISH-3",
+    "kind": "collection",
+    "via": "ENCHANTED_COOKED_PUFFERFISH"
+   }
+  ],
+  "SPIKED_RING": [
+   {
+    "from": "col:RAW_FISH-3",
+    "kind": "collection",
+    "via": "ENCHANTED_PUFFERFISH"
+   }
+  ],
+  "SPIKED_TALISMAN": [
+   {
+    "from": "col:RAW_FISH-3",
+    "kind": "collection",
+    "via": "ENCHANTED_PUFFERFISH"
    }
   ],
   "SPONGE_BOOTS": [
@@ -1939,6 +3561,13 @@
     "via": "STARTER_LAVA_ROD"
    }
   ],
+  "SUNSHINE_CRYSTAL": [
+   {
+    "from": "col:DOUBLE_PLANT",
+    "kind": "collection",
+    "via": "COMPACTED_SUNFLOWER"
+   }
+  ],
   "SUPERIOR_DRAGON_BOOTS": [
    {
     "from": "ms:dragons-superior",
@@ -1965,6 +3594,20 @@
     "from": "ms:dragons-superior",
     "kind": "mob_drop",
     "via": "SUPERIOR_FRAGMENT"
+   }
+  ],
+  "TARANTULA_RING": [
+   {
+    "from": "slayer_boss:spider:1",
+    "kind": "slayer_drop",
+    "via": "TARANTULA_SILK"
+   }
+  ],
+  "TARANTULA_TALISMAN": [
+   {
+    "from": "slayer_boss:spider:3",
+    "kind": "slayer_drop",
+    "via": null
    }
   ],
   "TAURUS_HELMET": [
@@ -2042,6 +3685,18 @@
     "from": "ms:fishing-thunder",
     "kind": "mob_drop",
     "via": "THUNDER_SHARDS"
+   }
+  ],
+  "TITANIUM_ARTIFACT": [
+   {
+    "from": "ms:hotm-4",
+    "kind": "forge",
+    "via": "TITANIUM_ARTIFACT"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "REFINED_TITANIUM"
    }
   ],
   "TITANIUM_DRILL_1": [
@@ -2172,6 +3827,42 @@
     "via": "MITHRIL_PLATE"
    }
   ],
+  "TITANIUM_RELIC": [
+   {
+    "from": "ms:hotm-5",
+    "kind": "forge",
+    "via": "TITANIUM_RELIC"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "REFINED_TITANIUM"
+   }
+  ],
+  "TITANIUM_RING": [
+   {
+    "from": "ms:hotm-3",
+    "kind": "forge",
+    "via": "TITANIUM_RING"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "REFINED_TITANIUM"
+   }
+  ],
+  "TITANIUM_TALISMAN": [
+   {
+    "from": "ms:hotm-2",
+    "kind": "forge",
+    "via": "TITANIUM_TALISMAN"
+   },
+   {
+    "from": "ms:mining-dwarven",
+    "kind": "wiki_drop",
+    "via": "REFINED_TITANIUM"
+   }
+  ],
   "TROPHY_LINE": [
    {
     "from": "col:LOTUS",
@@ -2262,6 +3953,73 @@
     "from": "slayer_boss:enderman:1",
     "kind": "slayer_drop",
     "via": "NULL_OVOID"
+   }
+  ],
+  "WEATHERED_POCKET_LIGHTNING_ROD": [
+   {
+    "from": "col:COPPER_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_COPPER_BLOCK"
+   }
+  ],
+  "WITHER_RELIC": [
+   {
+    "from": "floor:F7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_CATALYST"
+   },
+   {
+    "from": "floor:M7",
+    "kind": "dungeon_chest",
+    "via": "WITHER_CATALYST"
+   }
+  ],
+  "WOLF_ARTIFACT": [
+   {
+    "from": "col:BONE",
+    "kind": "collection",
+    "via": "ENCHANTED_BONE_BLOCK"
+   },
+   {
+    "from": "col:MANGROVE_LOG",
+    "kind": "collection",
+    "via": "MANGCORE"
+   }
+  ],
+  "WOLF_RING": [
+   {
+    "from": "col:BONE",
+    "kind": "collection",
+    "via": "ENCHANTED_BONE"
+   }
+  ],
+  "ZOMBIE_ARTIFACT": [
+   {
+    "from": "col:DIAMOND",
+    "kind": "collection",
+    "via": "ENCHANTED_DIAMOND"
+   },
+   {
+    "from": "col:IRON_INGOT",
+    "kind": "collection",
+    "via": "ENCHANTED_IRON"
+   },
+   {
+    "from": "col:STRING",
+    "kind": "collection",
+    "via": "REVENANT_VISCERA"
+   },
+   {
+    "from": "slayer_boss:zombie:1",
+    "kind": "slayer_drop",
+    "via": "REVENANT_VISCERA"
+   }
+  ],
+  "ZOMBIE_RING": [
+   {
+    "from": "slayer_boss:zombie:1",
+    "kind": "slayer_drop",
+    "via": "REVENANT_FLESH"
    }
   ]
  }

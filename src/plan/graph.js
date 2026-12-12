@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { ladderGoals } from './ladders.js';
 import { petGoals } from './pets.js';
+import { accessoryGoals } from './accessories.js';
 import { expandGraph } from './expand.js';
 
 const load = f => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
@@ -30,7 +31,8 @@ const OBJ_KINDS = ['milestones', 'nodes']; // разделы-словари: id 
 export function mergeGraph(base, overlay = []) {
   const lad = ladderGoals(); // тиры лестниц снаряжения — цели, выведенные из данных старого движка
   const pet = petGoals(); // питомцы по этапам
-  const g = { milestones: { ...pet.milestones, ...lad.milestones, ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map([...pet.requires, ...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...pet.opens, ...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])), extraSources: pet.sources };
+  const acc = accessoryGoals(); // линии аксессуаров
+  const g = { milestones: { ...acc.milestones, ...pet.milestones, ...lad.milestones, ...base.milestones }, nodes: { ...(base.nodes || {}) }, requires: new Map([...pet.requires, ...lad.requires, ...base.requires].map(r => [r.to, { ...r }])), opens: new Map([...acc.opens, ...pet.opens, ...lad.opens, ...base.opens].map(o => [`${o.from}>${o.to}`, { ...o }])), extraSources: pet.sources };
   // цели «получить предмет»: условия берутся из данных Hypixel, если для цели нет явного факта
   for (const [id, m] of Object.entries(g.milestones)) {
     if (!m.item || g.requires.has(id)) continue;

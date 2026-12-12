@@ -91,6 +91,7 @@ export function stateOf(ctx, id) {
       if (p[1] === 'adept') return counter('trophy', Object.keys(TROPHY_INFO).filter(sp => upper(sp, 1) > 0).length, Object.keys(TROPHY_INFO).length);
       return flag('unknown', false);
     }
+    case 'acc':
     case 'pet':
     case 'ld':
     case 'col':

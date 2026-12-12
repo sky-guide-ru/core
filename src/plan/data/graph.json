@@ -665,7 +665,7 @@
    "check": {
     "always": true
    },
-   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; число слотов в API не видно"
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; ещё слоты: Redstone Dust (до +48), Jacobus за монеты (до 10M за +2) и Elizabeth в Account & Profile Upgrades — бесплатно, открывается по времени (+2 слота за 4 дня и дальше дольше); число слотов в API не видно"
   },
   "ms:acc-redstone-2": {
    "title": "Accessory Bag: +6 слотов (Redstone II)",
