@@ -49,7 +49,7 @@ export function planView(ctx, opts = {}) {
   // без рынка «купить» невозможно: стиль принудительно «фармить»
   const style = !mode.market ? 'farm' : STYLES.includes(opts.style) ? opts.style : 'auto';
   const legacy = (opts.legacy || []).filter(l => !l.done);
-  const p = planFor({ ...ctx, legacy }, { max: (opts.max ?? 5) + 3 });
+  const p = planFor({ ...ctx, legacy }, { max: 40 });
   const allowed = s => mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
@@ -88,10 +88,13 @@ export function planView(ctx, opts = {}) {
     return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
-  const now = p.now.filter(allowed).slice(0, opts.max ?? 5).map(decorate);
+  const ready = p.now.filter(allowed);
+  const now = ready.slice(0, opts.max ?? 5).map(decorate);
+  // остальные направления: ближайший шаг каждой ветки, что не влез в верх (кратко)
+  const more = ready.slice(opts.max ?? 5, (opts.max ?? 5) + (opts.moreMax ?? 16)).map(decorate).map(({ id, title, branch, icon, have, need, why, stageRu, type }) => ({ id, title, branch, icon, have, need, why, stageRu, type }));
   // следующие этапы: цели, которым что-то мешает, сгруппированы по ближайшему блокеру («сделай X — откроется A, B»)
   const groups = new Map();
-  const inNow = new Set(now.map(s => s.id));
+  const inNow = new Set([...now, ...more].map(s => s.id));
   for (const s of p.next.filter(allowed)) {
     const b = s.blockers[0];
     if (!b || inNow.has(b.id) || /^collection:/.test(s.id)) continue;
@@ -104,5 +107,5 @@ export function planView(ctx, opts = {}) {
     const list = g.unlocks.filter(u => direct.has(u.id));
     return { ...g, unlocks: (list.length ? list : g.unlocks.slice(0, 1)).slice(0, 4).map(u => ({ id: u.id, title: u.title, branch: u.branch })) };
   }).sort((a, b) => /^collection:/.test(a.blocker.id) - /^collection:/.test(b.blocker.id) || b.unlocks.length - a.unlocks.length || a.blocker.id.localeCompare(b.blocker.id)).slice(0, opts.nextMax ?? 6);
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, next };
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, more, next };
 }
