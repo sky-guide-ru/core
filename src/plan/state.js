@@ -105,7 +105,8 @@ export function stateOf(ctx, id) {
       if (p[1] === 'adept') return counter('trophy', Object.keys(TROPHY_INFO).filter(sp => upper(sp, 1) > 0).length, Object.keys(TROPHY_INFO).length);
       return flag('unknown', false);
     }
-    case 'item': { // вещь справочника: таймчарм Rift — по Gallery, остальное — в инвентаре/хранилищах
+    case 'item': { // вещь справочника: у цели (ступень лестницы, линия аксессуара) своя проверка; таймчарм Rift — по Gallery, остальное — в инвентаре/хранилищах
+      if (MILESTONES[id]?.check) return flag('milestone', checkDone(ctx, MILESTONES[id].check, id));
       const t = /^RIFT_TROPHY_(\w+)$/.exec(p[1]);
       return flag('item', checkDone(ctx, t ? { riftCharm: t[1].toLowerCase() } : { owned: [p[1]] }, id));
     }

@@ -314,7 +314,7 @@ test('дерево углублено: тиры лестниц, рубежи Hot
   const t = goalTree({ ctx: ctxOf(newbieMember()) });
   const ids = Object.keys(t.nodes);
   assert.ok(ids.length >= 150, String(ids.length));
-  assert.ok(ids.some(i => i.startsWith('ld:mining-drill:')) && ids.includes('hotm:10') && ids.includes('hotf:8') && ids.includes('garden:15'));
+  assert.ok(ids.includes('item:DIVAN_DRILL') && ids.includes('hotm:10') && ids.includes('hotf:8') && ids.includes('garden:15'));
   assert.deepEqual(ids.filter(i => !t.nodes[i].tracked), []);
   assert.deepEqual(t.roots, ['ms:start']);
   assert.deepEqual(validateGraph(mergeGraph(BASE)), []);
@@ -345,7 +345,7 @@ test('вещь из чужой ветки: у цели есть ребро-ис�
   const cross = edges.filter(e => e.kind === 'source' && MILESTONES[e.from] && MILESTONES[e.to] && MILESTONES[e.from].branch !== MILESTONES[e.to].branch);
   assert.ok(cross.length >= 20, `межветочных источников мало: ${cross.length}`);
   const into = id => edges.some(e => e.to === id && e.from !== 'ms:start' && MILESTONES[e.from] && MILESTONES[e.from].branch !== MILESTONES[id].branch);
-  const some = Object.keys(MILESTONES).filter(id => id.startsWith('ld:') && /dungeon|kuudra|slayer|mining/.test(id) && !id.endsWith(':0') && into(id));
+  const some = Object.keys(MILESTONES).filter(id => MILESTONES[id].ladder && /dungeon|kuudra|slayer|mining/.test(MILESTONES[id].ladder) && into(id));
   assert.ok(some.length >= 8, `лестниц с чужим источником мало: ${some.length}`);
 });
 
@@ -425,4 +425,13 @@ test('Crimson Isle: фракция → титулы репутации → ти�
   assert.equal(stateOf(ctx, 'dojo:belt:yellow').done, true);
   assert.equal(stateOf(ctx, 'dojo:belt:green').done, true);
   assert.equal(stateOf(ctx, 'dojo:belt:blue').done, false);
+});
+
+test('ступени лестниц и аксессуаров — вещи справочника (item:ID), проверка по своей цели', async () => {
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  assert.ok(MILESTONES['item:DIVAN_DRILL'] && MILESTONES['item:DIVAN_DRILL'].ladder === 'mining-drill');
+  assert.ok(Object.keys(MILESTONES).filter(id => id.startsWith('item:')).length >= 150);
+  assert.ok(!Object.keys(MILESTONES).some(id => id.startsWith('acc:')));
+  const st = stateOf(ctxOf(ownercatMember()), 'item:DIVAN_DRILL');
+  assert.notEqual(st.kind, 'item'); // это проверка цели (лестница), а не «вещь лежит в инвентаре»
 });

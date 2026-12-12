@@ -3,7 +3,7 @@
 import MAT from './data/materials.json' with { type: 'json' };
 
 const BY = 'Claude, 12.12.2026 (линии аксессуаров из NEU; на согласование)';
-export const accId = id => `acc:${id}`;
+export const accId = id => `item:${id}`;
 
 export function accessoryGoals() {
   const milestones = {}, opens = [];

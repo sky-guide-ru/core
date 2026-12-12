@@ -29,7 +29,8 @@ export function ladderGoals() {
     if (SKIP.has(l.id)) continue;
     let prev = null;
     l.tiers.forEach((t, i) => {
-      const id = `ld:${l.id}:${i}`;
+      const first = (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : null);
+      const id = first ? `item:${first}` : `ld:${l.id}:${i}`; // ступень = вещь справочника; у семейства Kuudra по префиксу вещи нет
       milestones[id] = {
         title: t.name, titleEn: t.name, branch: BRANCH(l.id),
         stage: STAGES[Math.min(STAGES.length - 1, Math.floor((i / Math.max(1, l.tiers.length)) * STAGES.length))],

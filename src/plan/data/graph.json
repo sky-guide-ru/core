@@ -1358,7 +1358,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ld:dungeon-melee-weapon:0",
+   "to": "item:LIVID_DAGGER",
    "needs": [
     "floor:F5"
    ],
@@ -1366,7 +1366,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ld:dungeon-melee-weapon:1",
+   "to": "item:GIANTS_SWORD",
    "needs": [
     "floor:F6"
    ],
@@ -1374,7 +1374,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ld:dungeon-melee-weapon:2",
+   "to": "item:DARK_CLAYMORE",
    "needs": [
     "floor:M7"
    ],
@@ -1382,7 +1382,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ld:dungeon-armor:1",
+   "to": "item:SHADOW_ASSASSIN_HELMET",
    "needs": [
     "floor:F5"
    ],
@@ -1390,7 +1390,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ld:dungeon-armor:2",
+   "to": "item:POWER_WITHER_HELMET",
    "needs": [
     "floor:F7"
    ],
@@ -2127,109 +2127,109 @@
   }
  ],
  "nodes": {
-  "ld:blaze-slayer-weapon:0": {
+  "item:FIREDUST_DAGGER": {
    "icon": "FIREDUST_DAGGER"
   },
-  "ld:blaze-slayer-weapon:1": {
+  "item:BURSTFIRE_DAGGER": {
    "icon": "BURSTFIRE_DAGGER"
   },
-  "ld:blaze-slayer-weapon:2": {
+  "item:HEARTFIRE_DAGGER": {
    "icon": "HEARTFIRE_DAGGER"
   },
-  "ld:dungeon-archer-weapon:0": {
+  "item:MACHINE_GUN_BOW": {
    "icon": "MACHINE_GUN_BOW"
   },
-  "ld:dungeon-archer-weapon:1": {
+  "item:JUJU_SHORTBOW": {
    "icon": "JUJU_SHORTBOW"
   },
-  "ld:dungeon-archer-weapon:2": {
+  "item:TERMINATOR": {
    "icon": "TERMINATOR"
   },
-  "ld:dungeon-armor:0": {
+  "item:SUPERIOR_DRAGON_HELMET": {
    "icon": "SUPERIOR_DRAGON_CHESTPLATE"
   },
-  "ld:dungeon-armor:1": {
+  "item:SHADOW_ASSASSIN_HELMET": {
    "icon": "SHADOW_ASSASSIN_CHESTPLATE"
   },
-  "ld:dungeon-armor:2": {
+  "item:POWER_WITHER_HELMET": {
    "icon": "POWER_WITHER_CHESTPLATE"
   },
-  "ld:dungeon-mage-weapon:0": {
+  "item:BONZO_STAFF": {
    "icon": "BONZO_STAFF"
   },
-  "ld:dungeon-mage-weapon:1": {
+  "item:MIDAS_STAFF": {
    "icon": "MIDAS_STAFF"
   },
-  "ld:dungeon-mage-weapon:2": {
+  "item:HYPERION": {
    "icon": "HYPERION"
   },
-  "ld:dungeon-melee-weapon:0": {
+  "item:LIVID_DAGGER": {
    "icon": "LIVID_DAGGER"
   },
-  "ld:dungeon-melee-weapon:1": {
+  "item:GIANTS_SWORD": {
    "icon": "GIANTS_SWORD"
   },
-  "ld:dungeon-melee-weapon:2": {
+  "item:DARK_CLAYMORE": {
    "icon": "DARK_CLAYMORE"
   },
-  "ld:ender-slayer-armor:0": {
+  "item:FINAL_DESTINATION_HELMET": {
    "icon": "FINAL_DESTINATION_CHESTPLATE"
   },
-  "ld:ender-slayer-weapon:0": {
+  "item:VOIDWALKER_KATANA": {
    "icon": "VOIDWALKER_KATANA"
   },
-  "ld:ender-slayer-weapon:1": {
+  "item:VOIDEDGE_KATANA": {
    "icon": "VOIDEDGE_KATANA"
   },
-  "ld:ender-slayer-weapon:2": {
+  "item:VORPAL_KATANA": {
    "icon": "VORPAL_KATANA"
   },
-  "ld:ender-slayer-weapon:3": {
+  "item:ATOMSPLIT_KATANA": {
    "icon": "ATOMSPLIT_KATANA"
   },
-  "ld:farming-armor:0": {
+  "item:MELON_HELMET": {
    "icon": "MELON_CHESTPLATE"
   },
-  "ld:farming-armor:1": {
+  "item:CROPIE_HELMET": {
    "icon": "CROPIE_CHESTPLATE"
   },
-  "ld:farming-armor:2": {
+  "item:SQUASH_HELMET": {
    "icon": "SQUASH_CHESTPLATE"
   },
-  "ld:farming-armor:3": {
+  "item:FERMENTO_HELMET": {
    "icon": "FERMENTO_CHESTPLATE"
   },
-  "ld:farming-armor:4": {
+  "item:HELIANTHUS_HELMET": {
    "icon": "HELIANTHUS_CHESTPLATE"
   },
-  "ld:fishing-armor:0": {
+  "item:ANGLER_HELMET": {
    "icon": "ANGLER_CHESTPLATE"
   },
-  "ld:fishing-armor:1": {
+  "item:SALMON_HELMET": {
    "icon": "SALMON_CHESTPLATE"
   },
-  "ld:fishing-armor:2": {
+  "item:SPONGE_HELMET": {
    "icon": "SPONGE_CHESTPLATE"
   },
-  "ld:fishing-armor:3": {
+  "item:DIVER_HELMET": {
    "icon": "DIVER_CHESTPLATE"
   },
-  "ld:fishing-armor:4": {
+  "item:ABYSSAL_HELMET": {
    "icon": "ABYSSAL_CHESTPLATE"
   },
-  "ld:fishing-armor:5": {
+  "item:SLUG_BOOTS": {
    "icon": "MOOGMA_LEGGINGS"
   },
-  "ld:fishing-armor:6": {
+  "item:THUNDER_HELMET": {
    "icon": "THUNDER_CHESTPLATE"
   },
-  "ld:fishing-rod:0": {
+  "item:ROD_OF_THE_SEA": {
    "icon": "AUGER_ROD"
   },
-  "ld:fishing-rod:1": {
+  "item:MAGMA_ROD": {
    "icon": "INFERNO_ROD"
   },
-  "ld:fishing-rod:2": {
+  "item:HELLFIRE_ROD": {
    "icon": "HELLFIRE_ROD"
   },
   "ld:kuudra-armor:0": {
@@ -2247,40 +2247,40 @@
   "ld:kuudra-armor:4": {
    "icon": "INFERNAL_CRIMSON_CHESTPLATE"
   },
-  "ld:mining-armor:0": {
+  "item:MINERAL_HELMET": {
    "icon": "MINERAL_CHESTPLATE"
   },
-  "ld:mining-armor:1": {
+  "item:SORROW_HELMET": {
    "icon": "SORROW_CHESTPLATE"
   },
-  "ld:mining-armor:2": {
+  "item:DIVAN_HELMET": {
    "icon": "DIVAN_CHESTPLATE"
   },
-  "ld:mining-drill:0": {
+  "item:MITHRIL_DRILL_1": {
    "icon": "MITHRIL_DRILL_1"
   },
-  "ld:mining-drill:1": {
+  "item:MITHRIL_DRILL_2": {
    "icon": "MITHRIL_DRILL_2"
   },
-  "ld:mining-drill:2": {
+  "item:GEMSTONE_DRILL_1": {
    "icon": "GEMSTONE_DRILL_1"
   },
-  "ld:mining-drill:3": {
+  "item:GEMSTONE_DRILL_3": {
    "icon": "TITANIUM_DRILL_1"
   },
-  "ld:mining-drill:4": {
+  "item:GEMSTONE_DRILL_4": {
    "icon": "TITANIUM_DRILL_4"
   },
-  "ld:mining-drill:5": {
+  "item:DIVAN_DRILL": {
    "icon": "DIVAN_DRILL"
   },
-  "ld:zombie-slayer-weapon:0": {
+  "item:REVENANT_SWORD": {
    "icon": "REVENANT_SWORD"
   },
-  "ld:zombie-slayer-weapon:1": {
+  "item:REAPER_SWORD": {
    "icon": "REAPER_SWORD"
   },
-  "ld:zombie-slayer-weapon:2": {
+  "item:AXE_OF_THE_SHREDDED": {
    "icon": "AXE_OF_THE_SHREDDED"
   },
   "ms:start": {
