@@ -278,14 +278,14 @@ export const CORPSES = {
 /** Трупов в обычной шахте: 2 всегда, третий с шансом 50% (лишний от перков не считаем). */
 export const CORPSES_PER_SHAFT = 2.5;
 
-/** Черви в Crystal Hollows: 80% Stoneworm (NEU), 20% Scatha (skykings.net). */
+/** Черви в Crystal Hollows: 80% Stoneworm (NEU), 20% Scatha. Таблица Scatha и питомец — вики на 11.12.2026 (патч 8.12: питомец только Common, 0,75%). */
 export const WORM_LOOT = [
   { id: 'WORM_MEMBRANE', p: 0.8 },
   ...['AMETHYST', 'JADE', 'AMBER', 'SAPPHIRE', 'TOPAZ'].map(g => ({ id: tx`ROUGH_${g}_GEM`, n: 8, p: 0.8 })),
   { id: 'WORM_MEMBRANE', n: 4, p: 0.2 },
-  { id: 'FINE_TOPAZ_GEM', p: 0.2 }, { id: 'FINE_AMETHYST_GEM', p: 0.2 * 0.4 }, { id: 'FINE_JADE_GEM', p: 0.2 * 0.2 },
-  { id: 'FINE_AMBER_GEM', p: 0.2 * 0.1 }, { id: 'FINE_SAPPHIRE_GEM', p: 0.2 * 0.1 }, { id: 'DWARVEN_OS_BLOCK_BRAN', p: 0.2 * 0.1 },
-  { id: 'SCATHA;2', p: 0.2 * pct(0.144) }, { id: 'SCATHA;3', p: 0.2 * pct(0.072) }, { id: 'SCATHA;4', p: 0.2 * pct(0.024) },
+  ...['AMETHYST', 'JADE', 'AMBER', 'SAPPHIRE', 'TOPAZ'].map(g => ({ id: tx`FLAWED_${g}_GEM`, n: 32, p: 0.2 })),
+  { id: 'DWARVEN_OS_BLOCK_BRAN', p: 0.2 * 0.1 },
+  { id: 'SCATHA;0', p: 0.2 * pct(0.75) },
 ];
 
 /** Гоблины в Goblin Holdout (NEU, средняя таблица Flamethrower / Murderlover / Creeperlobber). */
@@ -314,7 +314,7 @@ const rateText = (r, unit) => tx`${fmtN(r[0])}–${fmtN(r[1])} ${unit} в час
 export const MINING_METHODS = [
   {
     id: 'mining-mithril', title: 'Mithril и Titanium', tag: 'Mining', mode: 'active',
-    desc: 'Первый денежный майнинг: копаешь Mithril в Dwarven Mines, попутно падает Titanium. Мало денег, зато заодно идут коммишны, Powder Mithril и опыт HotM.',
+    desc: 'Копаешь Mithril в Dwarven Mines, попутно падает Titanium. Денег немного: метод окупается в основном с баффом Sky Mall ×5 Titanium, зато заодно идут коммишны, Powder Mithril и опыт HotM.',
     req: m => [minesReq(m), need('HotM', hotm(m), 1)],
     compute: (ctx) => {
       const loot = [{ id: 'MITHRIL_ORE', n: 1 }, { id: 'TITANIUM_ORE', n: RATES.titanium[1] / RATES.mithril[1] }];
@@ -458,14 +458,14 @@ export const MINING_METHODS = [
   },
   {
     id: 'scatha', title: 'Черви и Scatha', tag: 'Mining', mode: 'active',
-    desc: 'Копаешь Hard Stone в Crystal Hollows: с шансом 1 на 600 за блок вылезает червь (80% Stoneworm, 20% Scatha), потом 30 секунд перерыв. Scatha даёт Worm Membrane, Fine гемы и редкого питомца Scatha.',
+    desc: 'Копаешь Hard Stone в Crystal Hollows: с шансом 1 на 600 за блок вылезает червь (80% Stoneworm, 20% Scatha), потом 30 секунд перерыв. Scatha даёт Worm Membrane, по 32 Flawed гема каждого вида и питомца Scatha (Common, 0,75%).',
     req: m => [hollowsReq(m)],
     compute: (ctx) => {
       const r = twoRates(ctx, WORM_LOOT, RATES.worms);
       return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha выпадает с 0,24% Scatha (Rare/Epic/Legendary вместе), поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.`,
         { breakdown: breakdownOf(ctx, [{ loot: WORM_LOOT }], RATES.worms[1]), breakdownUnit: 'червя' });
     },
-    drops: ['WORM_MEMBRANE', 'SCATHA;2', 'SCATHA;3', 'SCATHA;4', 'DWARVEN_OS_BLOCK_BRAN'],
+    drops: ['WORM_MEMBRANE', 'SCATHA;0', 'DWARVEN_OS_BLOCK_BRAN'],
   },
   {
     id: 'goblins', title: 'Яйца гоблинов в Goblin Holdout', tag: 'Mining', mode: 'active',
@@ -581,7 +581,7 @@ export const MINING_DETAILS = {
       'Worm Membrane и гемы продавай на Bazaar, питомца Scatha — на аукционе.',
     ],
     risks: [
-      'Почти весь доход — ожидаемая цена питомца Scatha (0,24% с одной Scatha): без него выходит мало.',
+      'Питомец Scatha падает только Common (0,75% с одной Scatha): основной доход — Worm Membrane и Flawed гемы.',
       'Scatha больно бьёт: без брони майнера легко умереть и потерять время.',
     ],
   },

@@ -45,9 +45,9 @@ export const PET_LADDERS = {
     { type: 'GOBLIN', tier: 4, stage: 2, use: 'руды', why: 'Ore Fortune и скорость по рудам, Mining Spread в Mines of Divan', how: 'Forge: Flawless Amber + Ugly Fossil, 7 дней (после сдачи Ugly Fossil Dr. Stone), HotM 7' },
     { type: 'SNAIL', tier: 4, stage: 2, use: 'блоки', why: 'Mining Spread по блокам и Block Fortune за Speed выше 100', how: 'крафт после Red Sand III: Super Enchanted Egg, редкость у Kat' },
     { type: 'GLACITE_GOLEM', tier: 4, stage: 2, use: 'Glacite и Mineshafts', why: 'больше Glacite Powder, Fortune и Pristine в Glacite Mineshafts', how: 'крафт после Glacite IV, Legendary у Kat за Glacite Amalgamation' },
-    { type: 'MAMMOTH', tier: 4, stage: 2, use: 'Frozen Corpse', why: 'лишний Glacite Powder с каждого Frozen Corpse, статы в Mineshaft', how: 'Forge: Flawless Onyx + Tusk Fossil, 7 дней (после сдачи Tusk Fossil Dr. Stone)' },
-    { type: 'SCATHA', tier: 4, stage: 3, use: 'гемы в Crystal Hollows', why: 'Gemstone Fortune на бурах и больше Gemstone Powder', how: 'только дроп со Scatha в туннелях Crystal Hollows; Epic → Legendary у Kat за 256 Enchanted Hard Stone',
-      odds: 'Scatha — 1 из ~3000 блоков туннеля; питомец любой редкости падает с 1 из 250 Scatha, Legendary — с 1 из 2500' },
+    { type: 'MAMMOTH', tier: 4, stage: 2, use: 'Frozen Corpse', why: 'лишний Glacite Powder с каждого Frozen Corpse, статы в Mineshaft', how: 'Forge: Flawless Onyx + Tusk Fossil, 7 дней (после сдачи Tusk Fossil Dr. Stone), нужен HotM 7' },
+    { type: 'SCATHA', tier: 4, stage: 3, use: 'гемы в Crystal Hollows', why: 'Gemstone Fortune на бурах и больше Gemstone Powder', how: 'только дроп со Scatha в туннелях Crystal Hollows (с 8.12.2026 всегда Common); до Legendary у Kat: 60 Gemstone Mixture и 900 тыс., около 8 суток',
+      odds: 'Scatha — 1 из ~3000 блоков туннеля; питомец падает только Common, с шансом 0,75% (1 из ~133 Scatha)' },
   ],
   farming: [
     { type: 'MOOSHROOM_COW', tier: 4, stage: 1, use: 'Fortune по культурам', why: 'Farming Fortune от Strength и грибы при фарме: основной питомец для Garden', how: 'крафт после Mycelium III: Super Enchanted Egg, редкость у Kat' },

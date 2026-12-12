@@ -108,5 +108,6 @@
  "{0} {1} → {2}: откроет {3}": "{0} {1} → {2}: unlocks {3}",
  "До {0} — {1} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас {2}.{3}{4}": "{1} XP to {0}. Every level gives stats and SkyBlock XP; Skill Average is {2}.{3}{4}",
  " На {0} открывается {1}.": " Level {0} unlocks {1}.",
- "Golemforge и Deep Caverns: обычная руда и Lapis": "Golemforge and Deep Caverns: regular ore and Lapis"
+ "Golemforge и Deep Caverns: обычная руда и Lapis": "Golemforge and Deep Caverns: regular ore and Lapis",
+ "HotM открывает перки скорости и Mining Fortune и Core of the Mountain — основа дохода с гемов и Glacite.": "HotM unlocks speed and Mining Fortune perks and the Core of the Mountain, the base of gem and Glacite income."
 }

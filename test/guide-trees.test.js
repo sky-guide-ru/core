@@ -7,7 +7,7 @@ import { BUILDS } from '../src/guides/trees/builds.js';
 // Дерево HotM профиля Zucchini по снимку API 2026-11-23
 const ZUCCHINI_NODES = { core_of_the_mountain: 10, blockhead: 20, eager_adventurer: 55, efficient_miner: 100, fortunate_mineman: 21, gem_lover: 20, great_explorer: 20, keep_it_cool: 50, lonesome_miner: 37, mining_fortune: 50, mining_speed: 48, mole: 200, old_school: 20, powder_buff: 50, professional: 140, quick_forge: 20, seasoned_mineman: 1, sheer_force: 1, sky_mall: 1, speedy_mineman: 50, subterranean_fisher: 40, surveyor: 11, vanguard_seeker: 1, dead_mans_chest: 1, mining_master: 3 };
 const zucchini = () => ({
-  mining: { hotm: { level: 10 }, nodes: ZUCCHINI_NODES, potm: 10, tokensSpent: 24, ability: 'sheer_force', powder: { mithrilAvail: 8_749_860, gemstoneAvail: 27_946_599, glaciteAvail: 680_743 } },
+  mining: { hotm: { level: 10 }, nodes: ZUCCHINI_NODES, potm: 10, tokensSpent: 25, ability: 'sheer_force', powder: { mithrilAvail: 8_749_860, gemstoneAvail: 27_946_599, glaciteAvail: 680_743 } },
   hotfXp: 28_080, hotfNodes: {}, gather: { tokensForest: 0, whispers: { forest: { total: 250_122, available: null } } },
 });
 
@@ -39,9 +39,11 @@ test('деревья: сборки ссылаются только на суще
 });
 
 test('HotM: токены за уровни и Core of the Mountain', () => {
-  assert.equal(hotmTokens(10, 10), 24);
+  assert.equal(hotmTokens(10, 10), 25);
   assert.equal(hotmTokens(1, 0), 1);
-  assert.equal(hotmTokens(7, 7), 16);
+  assert.equal(hotmTokens(4, 0), 7);
+  assert.equal(hotmTokens(4, 1), 8);
+  assert.equal(hotmTokens(7, 7), 17);
 });
 
 test('HotM: дерево Zucchini — уровни, состояния и план вложения Powder', () => {
@@ -56,7 +58,7 @@ test('HotM: дерево Zucchini — уровни, состояния и пла
 
   const s = hotmTreeSection(zucchini(), {});
   assert.equal(s.kind, 'tree');
-  assert.deepEqual(s.tokens, { total: 24, spent: 24, free: 0 });
+  assert.deepEqual(s.tokens, { total: 25, spent: 25, free: 0 });
   assert.equal(s.recommended, 'gems');
   const plan = Object.fromEntries(s.plan.map(x => [x.id, x]));
   assert.equal(plan.mining_speed.to, 50);
@@ -65,7 +67,7 @@ test('HotM: дерево Zucchini — уровни, состояния и пла
   assert.equal(new Set(s.plan.map(x => x.id)).size, s.plan.length, 'перки в плане не повторяются');
   for (const k of ['MITHRIL', 'GEMSTONE', 'GLACITE']) assert.ok(s.leftover[k] >= 0);
   const gems = s.builds.find(b => b.id === 'gems');
-  assert.ok(gems.missing.includes('front_loaded'));
+  assert.ok(gems.missing.includes('daily_grind'));
   assert.ok(gems.extra.includes('dead_mans_chest'));
 });
 
@@ -86,9 +88,10 @@ test('HotF: уровень по поуровневой таблице, Whispers 
 });
 
 test('HotM: Core of the Mountain через смену Powder — отдельные шаги со своей ценой', () => {
-  const t = buildTree('hotm', { core_of_the_mountain: 3 }, { level: 10, potm: 3 });
+  const t = buildTree('hotm', { core_of_the_mountain: 2 }, { level: 10, potm: 2 });
   const { plan } = spendPlan(t, ['core_of_the_mountain'], { MITHRIL: 1e6, GEMSTONE: 2e6, GLACITE: 0 });
-  assert.deepEqual(plan.map(x => [x.from, x.to, x.powder, x.cost]), [[3, 4, 'MITHRIL', 200000], [4, 7, 'GEMSTONE', 1300000]]);
+  // вики: уровни 2–3 за Mithril Powder, 4–7 за Gemstone Powder (уровень 7 — 500 000), 8–10 за Glacite Powder
+  assert.deepEqual(plan.map(x => [x.from, x.to, x.powder, x.cost]), [[2, 3, 'MITHRIL', 100000], [3, 7, 'GEMSTONE', 1400000]]);
 });
 
 test('сборки: короткий план шагов и цель по каждому перку', () => {
@@ -104,19 +107,20 @@ test('сборки: короткий план шагов и цель по каж
   assert.ok(connected(s, owned.filter(id => !swap.remove.includes(id)).concat(swap.add)));
   for (const x of gems.steps.filter(x => x.kind === 'up')) assert.ok(gems.perks.includes(x.id), `докачивать только перки сборки: ${x.id}`);
   assert.deepEqual(gems.targets.mining_speed, { target: 50, status: 'up' });
-  // Mole в основе любой сборки, цель ~70 (SkyKings 2026); у Zucchini 200 — готово
-  assert.deepEqual(gems.targets.mole, { target: 70, status: 'done' });
+  // Mole в сборке гемов — по желанию (руководство берёт его мостиком), цель ~70 (SkyKings 2026)
+  assert.equal(gems.targets.mole.status, 'opt');
   assert.equal(gems.targets.subterranean_fisher.status, 'opt');
-  // Sheer Force — способность для гемов, её не снимаем; цепочка до неё — «оставить для прохода»
-  assert.equal(gems.targets.sheer_force.status, 'done');
-  assert.equal(gems.targets.vanguard_seeker.status, 'bridge');
+  // способность гемов в Magma Field — Mining Speed Boost (руководство); Sheer Force у Zucchini уступает ей место
+  assert.equal(gems.targets.mining_speed_boost.status, 'add');
+  assert.equal(gems.targets.sheer_force.status, 'remove');
   for (const id of swap.remove) assert.equal(gems.targets[id].status, 'remove', `шаг плана и цель совпадают: ${id}`);
-  assert.deepEqual(swap.add.sort(), ['daily_powder', 'front_loaded']);
-  // в сборке Glacite основа не снимается
+  assert.deepEqual(swap.add.sort(), ['daily_grind', 'mining_speed_boost', 'precision_mining', 'warm_heart']);
+  // в сборке Mineshaft основа не снимается
   const gl = s.builds.find(b => b.id === 'glacite');
-  for (const id of ['professional', 'mole', 'great_explorer']) assert.equal(gl.targets[id].status, 'done', id);
-  assert.equal(gl.targets.strong_arm.target, 1, 'уровни Strong Arm источники не дают — только взять');
-  assert.equal(gems.targets.front_loaded.status, 'add');
+  for (const id of ['professional', 'mole', 'efficient_miner']) assert.equal(gl.targets[id].status, 'done', id);
+  const gc = s.builds.find(b => b.id === 'gcomm');
+  assert.equal(gc.targets.strong_arm.target, 1, 'уровни Strong Arm источники не дают — только взять');
+  assert.equal(gems.targets.daily_grind.status, 'add');
   assert.equal(gems.targets.speedy_mineman.status, 'done');
 
   const f = hotfTreeSection(zucchini(), {}).builds.find(b => b.id === 'logs');
@@ -145,15 +149,15 @@ test('порядок покупки учитывает связи перков, 
 test('перестановка подбирает замену, если выбранный к снятию перк нужен как проход', () => {
   const t = buildTree('hotm', {}, { level: 10 });
   const com = BUILDS.hotm.find(b => b.id === 'commissions');
-  const owned = purchaseOrder(t, [...com.perks.filter(id => id !== 'speedy_mineman'), 'no_stone_unturned', 'mining_speed_boost'], []);
+  const owned = purchaseOrder(t, [...com.perks.filter(id => id !== 'pickobulus'), 'no_stone_unturned', 'mining_speed_boost'], []);
   assert.ok(connected(t, owned));
   const nodes = Object.fromEntries(owned.map(id => [id, 1]));
-  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes, tokensSpent: owned.length, powder: {} } }, {});
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes, tokensSpent: 25, powder: {} } }, {});
   const b = s.builds.find(x => x.id === 'commissions');
-  assert.deepEqual(b.missing, ['speedy_mineman']);
+  assert.deepEqual(b.missing, ['pickobulus']);
   const swap = b.steps.find(x => x.kind === 'swap');
   assert.ok(swap, 'есть лишний перк — перестановка должна найтись');
-  assert.deepEqual(swap.add, ['speedy_mineman']);
+  assert.deepEqual(swap.add, ['pickobulus']);
   assert.ok(connected(s, owned.filter(id => !swap.remove.includes(id)).concat(swap.add)));
 });
 
@@ -161,20 +165,17 @@ test('сборка Mithril и Titanium: металлы сверху дерева
   const s = hotmTreeSection(zucchini(), {});
   const b = s.builds.find(x => x.id === 'mithril');
   assert.ok(b, 'есть вкладка Mithril и Titanium');
-  // Mithril и Titanium — Dwarven Metals: Strong Arm и Metal Head в сборке, Titanium Insanium — шанс Titanium
-  for (const id of ['titanium_insanium', 'strong_arm', 'metal_head']) assert.equal(b.targets[id].status, 'add', id);
+  // Mithril и Titanium — Dwarven Metals: Titanium Insanium — шанс Titanium, способность — Maniac Miner (руководство, HotM 7)
+  for (const id of ['titanium_insanium', 'maniac_miner']) assert.equal(b.targets[id].status, 'add', id);
   assert.equal(b.targets.titanium_insanium.target, 50);
   const swap = b.steps.find(x => x.kind === 'swap');
-  assert.ok(swap && swap.add.includes('titanium_insanium') && swap.add.includes('metal_head'));
-  assert.ok(swap.bridge.includes('no_stone_unturned'), 'Metal Head достаётся через No Stone Unturned');
+  assert.ok(swap && swap.add.includes('titanium_insanium') && swap.add.includes('maniac_miner'));
   // Sky Mall в сборке (бафф ×5 Titanium на день, вики) — не снимается
   assert.ok(!swap.remove.includes('sky_mall'), swap.remove.join());
   assert.equal(b.targets.sky_mall.status, 'done');
-  assert.equal(b.targets.old_school.status, 'bridge', 'Old School — проход к Sky Mall');
   assert.ok(connected(s, s.perks.filter(p => p.level > 0).map(p => p.id).filter(id => !swap.remove.includes(id)).concat(swap.add)));
-  // гемовые перки на Mithril не работают, но держат дерево — «оставить для прохода», а не «сделано»
-  assert.equal(b.targets.professional.status, 'bridge');
-  assert.equal(b.targets.mole.status, 'bridge');
+  // Strong Arm и Metal Head — в конце очереди: сначала основа, потом усиления металлов
+  assert.ok(b.order.indexOf('metal_head') > b.order.indexOf('maniac_miner'));
 });
 
 test('HotF: цены Whispers по вики, токены и сборки, которые можно собрать по цепочке', async () => {
@@ -215,13 +216,13 @@ test('HotM после сброса: перки шагами по ~6, цель и
   const takes = b.steps.filter(x => x.kind === 'take');
   assert.ok(takes.length >= 3, 'не одна стена из 24 перков');
   for (const t of takes) assert.ok(t.add.length <= 8, t.add.join());
-  assert.equal(takes.flatMap(t => t.add).length, 24, 'все 24 токена расписаны');
+  assert.equal(takes.flatMap(t => t.add).length, 25, 'все 25 токенов расписаны');
   const g = Object.assign({}, ...takes.map(t => t.goals));
   assert.equal(g.mining_speed.target, 50);
   assert.equal(g.mining_speed.now, 50, '9 млн Mithril хватает на Mining Speed до максимума');
   assert.ok(g.professional.now > 1 && g.professional.now < 140, 'Gemstone хватает только на часть');
-  assert.equal(g.seasoned_mineman.target, 1, 'мостик — 1 уровень');
-  assert.equal(b.targets.seasoned_mineman.status, 'bridge', 'мостик к Front Loaded — нужен, а не «по желанию»');
+  assert.equal(g.surveyor.target, 1, 'мостик — 1 уровень');
+  assert.equal(b.targets.surveyor.status, 'bridge', 'мостик к Strong Arm и Metal Head — нужен, а не «по желанию»');
   assert.ok(b.powder.need.GEMSTONE > 0 && b.powder.left.MITHRIL < 9e6);
 });
 
@@ -229,11 +230,12 @@ test('HotM: «взять» и мостики вместе не больше то
   const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: {} } }, {});
   for (const b of s.builds) {
     const n = Object.values(b.targets).filter(t => ['add', 'bridge'].includes(t.status)).length;
-    assert.ok(n <= 24, `${b.id}: ${n} перков на 24 токена`);
+    assert.ok(n <= 25, `${b.id}: ${n} перков на 25 токенов`);
   }
-  const g = s.builds.find(b => b.id === 'glacite');
+  // на HotM 7 токенов меньше, чем перков в сборке Mineshaft: лишнее — отдельной группой «не хватает токенов»
+  const low = hotmTreeSection({ mining: { hotm: { level: 7 }, nodes: { core_of_the_mountain: 7 }, tokensSpent: 0, powder: {} } }, {});
+  const g = low.builds.find(b => b.id === 'glacite');
   assert.ok(g.notoken.length > 0 && g.notoken.every(id => g.targets[id].status === 'notoken'));
-  assert.notEqual(g.targets.sheer_force.status, 'notoken', 'способность важнее лёгких перков трупов');
 });
 
 test('HotM и HotF на любом уровне: «взять» + мостики не больше свободных токенов во всех сборках', () => {
@@ -249,15 +251,15 @@ test('HotM и HotF на любом уровне: «взять» + мостики
   });
 });
 
-test('HotM: лишний токен Hypixel (retroactive_tier2_token) — 25 токенов на HotM 10', () => {
-  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+test('HotM: 25 токенов на HotM 10 и Core 10 (вики: Core даёт +1/+1/+1/+2)', () => {
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: {} } }, {});
   assert.deepEqual(s.tokens, { total: 25, spent: 0, free: 25 });
   const g = s.builds.find(b => b.id === 'glacite');
   assert.ok(g.steps.filter(x => x.kind === 'take').flatMap(x => x.add).length <= 25);
 });
 
 test('HotM: токен не тратится на мостик, за которым не хватает токена на сам перк', () => {
-  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, tokenBonus: 1, powder: {} } }, {});
+  const s = hotmTreeSection({ mining: { hotm: { level: 10 }, nodes: { core_of_the_mountain: 10 }, tokensSpent: 0, powder: {} } }, {});
   const g = s.builds.find(b => b.id === 'glacite');
   const takes = g.steps.filter(x => x.kind === 'take');
   const last = takes.at(-1).add.at(-1);
