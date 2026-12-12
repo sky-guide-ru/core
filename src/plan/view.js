@@ -182,7 +182,7 @@ export function planView(ctx, opts = {}) {
     // «как выполнить» по шагам: шаг квеста из справочника или готовый разбор «как получить» (NPC, место, варп, цена) от того, кто его считает
     const obtain = isItem ? obtainOf(s.id.slice(5)) : null;
     return { ...s, ...(obtain ? { obtain } : {}), ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
-      how: !isItem ? 'do' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
+      how: !isItem ? 'do' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return 'farm'; /* купить не по карману: шаг прошёл проверку как добыча, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
   const weak = new Map();
@@ -195,7 +195,13 @@ export function planView(ctx, opts = {}) {
     const t = plans[key]?.tiers?.[+T - 1];
     if (!t || !(t.verdict === 'hard' || t.verdict === 'no' || (t.verdict === 'no-weapon' && t.dagger))) return null;
     const lack = (t.lack || []).map(x => ({ damage: 'урона', survive: 'живучести' }[x] || x)).join(' и ');
-    return { verdict: t.verdict, text: t.verdict === 'no-weapon' ? 'нужны кинжалы для этого тира' : lack ? `не хватает ${lack}` : 'пока не потянуть' };
+    if (t.verdict === 'no-weapon') return { verdict: t.verdict, text: 'нужны кинжалы для этого тира' };
+    // причина с опорой на факты: свои попытки на тире и то, с каким оружием шёл расчёт (лучшее под этого босса из своих вещей)
+    const tried = t.attempts > 0 ? `${t.kills || 0} побед из ${t.attempts} попыток` : null;
+    const wpn = t.best?.weapon?.name ? String(t.best.weapon.name).replace(/§./g, '').replace(/[✪➊➋➌➍➎⚚]/g, '').trim() : null;
+    const sec = Number.isFinite(t.ttk) ? (t.ttk < 90 ? `около ${Math.max(1, Math.round(t.ttk))} с` : `около ${Math.round(t.ttk / 60)} мин`) : null;
+    const model = lack ? `по расчёту не хватает ${lack}${wpn ? ` (считал с ${wpn}${sec ? `: бой ${sec}` : ''})` : ''}` : 'по расчёту пока не потянуть';
+    return { verdict: t.verdict, text: tried ? `${tried}; ${model}` : model };
   };
   // «по силам»: слабый бой (Slayer, Master Mode), этап, путь добычи и шансы по справочнику, цена входа — см. feasible.js
   const skipped = [];
