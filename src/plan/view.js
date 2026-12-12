@@ -59,7 +59,7 @@ export function planView(ctx, opts = {}) {
     const own = s.why?.[0]?.why;
     const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k));
     const why = own && !/следующий (тир|рубеж)|следующая ступень|^питомец /.test(own) ? own : useful.length ? `Откроет: ${useful.slice(0, 3).map(nameOf).join(', ')}` : own || null;
-    return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, note: info.note, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
+    return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
   const now = p.now.filter(allowed).slice(0, opts.max ?? 5).map(decorate);
@@ -77,7 +77,7 @@ export function planView(ctx, opts = {}) {
     const direct = new Set(edges.filter(e => e.from === g.blocker.id).map(e => e.to));
     const list = g.unlocks.filter(u => direct.has(u.id));
     return { ...g, unlocks: (list.length ? list : g.unlocks.slice(0, 1)).slice(0, 4).map(u => ({ id: u.id, title: u.title, branch: u.branch })) };
-  }).sort((a, b) => b.unlocks.length - a.unlocks.length || a.blocker.id.localeCompare(b.blocker.id)).slice(0, opts.nextMax ?? 6);
+  }).sort((a, b) => /^collection:/.test(a.blocker.id) - /^collection:/.test(b.blocker.id) || b.unlocks.length - a.unlocks.length || a.blocker.id.localeCompare(b.blocker.id)).slice(0, opts.nextMax ?? 6);
   // что осталось из старого плана и не вошло в маршрут: ничего не теряем
   const shown = new Set([...now.map(s => s.legacy?.id), ...next.flatMap(g => g.unlocks.map(u => legacyFor(u.id, opts.legacy)?.id))].filter(Boolean));
   const extra = (opts.legacy || []).filter(l => !shown.has(l.id) && !l.done).slice(0, 12);
