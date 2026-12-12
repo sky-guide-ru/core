@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { loadNeu, neu } from '../src/neu.js';
 import { loadWiki } from '../src/wiki.js';
 import { buildCatalog } from '../src/catalog/index.js';
+import { PET_LADDERS } from '../src/guides/pets.js';
 import { GOAL_KINDS } from '../src/plan/catalog-link.js';
 import { setCatalog, MILESTONES } from '../src/plan/graph.js';
 
@@ -20,6 +21,7 @@ for (const m of Object.values(MILESTONES)) for (const it of [...(m.items || []),
 const items = {}, sources = {};
 const accEdges = cat.edges.filter(e => e.type === 'upgrades_to' && cat.items[e.from.slice(5)]?.category === 'ACCESSORY' && cat.items[e.to.slice(5)]?.category === 'ACCESSORY');
 for (const e of accEdges) for (const x of [e.from, e.to]) want.add(x.slice(5)); // линии аксессуаров: сами вещи и их цепочки крафта
+for (const t of Object.values(PET_LADDERS).flat().map(p => p.type)) for (let r = 0; r <= 4; r++) walk(`${t};${r}`, 0);
 for (const id of want) {
   items[id] = { id, name: cat.items[id].name, category: cat.items[id].category, sources: cat.items[id].sources || [] };
   for (const sid of items[id].sources) sources[sid] = cat.sources[sid];

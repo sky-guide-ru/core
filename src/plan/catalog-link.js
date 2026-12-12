@@ -122,3 +122,29 @@ export function itemSources(id, skip = []) {
   for (const o of hot) if (o !== top) uniq.splice(uniq.indexOf(o), 1);
   return skip.length ? uniq.slice(0, 6) : uniq;
 }
+
+const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12 };
+const collByName = new Map();
+for (const co of Object.values(COLL.collections)) for (const [id, v] of Object.entries(co.items)) collByName.set(v.name.toLowerCase(), id.replace(':', '-'));
+/** Откуда берётся питомец (рецепты NEU в справочнике на всех редкостях): { coll, slayer, floor, npc, mob, hotm, icon, name } или null, если питомца нет в справочнике */
+export function petRecipe(type) {
+  if (!CAT) return null;
+  const rec = {};
+  for (let r = 0; r <= 4; r++) {
+    const id = `${type};${r}`;
+    if (!CAT.items?.[id]) continue;
+    rec.icon ||= id;
+    for (const s of sourcesOf(id)) {
+      let m;
+      if (s.kind === 'craft' && (m = /Requires:? (\w+) Slayer (\d+)$/.exec(s.req || ''))) rec.slayer = { boss: m[1].toLowerCase(), level: +m[2] };
+      else if (s.kind === 'craft' && (m = /Requires:? (.+) ([IVX]+)$/.exec(s.req || ''))) { const cid = collByName.get(m[1].toLowerCase()); if (cid && ROMAN[m[2]]) rec.coll = { id: cid, tier: ROMAN[m[2]], req: s.req }; }
+      else if (s.kind === 'dungeon_chest' && /^floor:[FM]\d$/.test(s.where || '')) rec.floor ||= s.where;
+      else if (s.kind === 'npc_shop' && s.by) rec.npc = s.by.replace(/_NPC$/, '');
+      else if (s.kind === 'forge') { const h = /HotM (\d+)/.exec(s.req || ''); if (h) rec.hotm = +h[1]; }
+      else if (s.kind === 'drop' && s.by) rec.mob = s.by;
+    }
+  }
+  if (!rec.icon) return null;
+  rec.name = String(CAT.items[rec.icon].name).replace(/^\[Lvl [^\]]*\]\s*/, '').replace(/§./g, '').replace(/ Pet$/, '');
+  return rec;
+}

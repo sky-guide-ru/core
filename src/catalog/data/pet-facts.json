@@ -1,0 +1,81 @@
+{
+ "$comment": "Питомцы: факты, которых нет в рецептах NEU (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): откуда берётся питомец без рецепта, какой цели отвечает NPC-продавец и моб-источник. Ключи целей — id справочника.",
+ "wiki": {
+  "ARMADILLO": {
+   "from": "island:crystal_hollows",
+   "kind": "wiki_drop",
+   "how": "яйцо Prehistoric Egg из сундуков Crystal Hollows и Crystal Nucleus, вылупляется за шаги"
+  },
+  "BLAZE": {
+   "coll": {
+    "id": "BLAZE_ROD",
+    "tier": 6
+   },
+   "how": "крафт после Blaze Rod VI"
+  },
+  "ORCHID_MANTIS": {
+   "from": "island:garden",
+   "kind": "wiki_drop",
+   "how": "Floral Gelatin с Wild Rose в Garden"
+  },
+  "JELLYFISH": {
+   "from": "feature:dark_auction",
+   "kind": "auction",
+   "how": "Dark Auction"
+  },
+  "TURTLE": {
+   "from": "feature:dark_auction",
+   "kind": "auction",
+   "how": "Dark Auction"
+  },
+  "KUUDRA": {
+   "from": "kuudra:basic",
+   "kind": "wiki_drop",
+   "how": "коллекция Kuudra I"
+  },
+  "DROPLET_WISP": {
+   "slayer": {
+    "boss": "blaze",
+    "level": 1
+   },
+   "how": "крафт после Blaze Slayer 1"
+  },
+  "FROST_WISP": {
+   "from": "slayer_boss:blaze:1",
+   "kind": "slayer_drop",
+   "how": "улучшение Wisp Upgrade Stone из дропа Inferno Demonlord (тир босса вики не называет)",
+   "verified": false
+  },
+  "GLACIAL_WISP": {
+   "from": "slayer_boss:blaze:1",
+   "kind": "slayer_drop",
+   "how": "улучшение Wisp Upgrade Stone из дропа Inferno Demonlord (тир босса вики не называет)",
+   "verified": false
+  },
+  "SUBZERO_WISP": {
+   "from": "slayer_boss:blaze:1",
+   "kind": "slayer_drop",
+   "how": "улучшение Wisp Upgrade Stone из дропа Inferno Demonlord (тир босса вики не называет)",
+   "verified": false
+  }
+ },
+ "mobGoal": {
+  "BAL_BOSS": "island:crystal_hollows",
+  "SCATHA_MONSTER": "island:crystal_hollows",
+  "YOUNG_ENDER_DRAGON_BOSS": "island:combat_3"
+ },
+ "npcGoal": {
+  "ORINGO": "feature:traveling_zoo",
+  "BEA": "island:hub",
+  "ANGLER_MARVIN": "island:hub",
+  "AGATHA": "feature:galatea",
+  "MIRIA": "feature:galatea",
+  "PESTHUNTER_PHILLIP": "garden:5",
+  "JUNKER_JOEL": "island:fishing_1",
+  "GOLDEN_DRAGON_EGG": "island:crystal_hollows"
+ },
+ "npcWhere": {
+  "BEA": "Bea в Pet Care (Hub)",
+  "ANGLER_MARVIN": "Angler Marvin в Fishing Outpost (Hub)"
+ }
+}
