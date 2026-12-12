@@ -1,0 +1,407 @@
+{
+ "$comment": "Возможности и меню SkyBlock, которых нет в других данных справочника (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): открытие по условию. Граф: узлы feature:<id>, рёбра requires от условий. branch/stage — ветка и этап для «Что делать» и вики.",
+ "features": {
+  "forge": {
+   "title": "The Forge",
+   "titleEn": "The Forge",
+   "branch": "mining",
+   "stage": "early",
+   "requires": [
+    "hotm:2"
+   ],
+   "src": "audit/mining-hotm-audit-1211.md: «Forge с HotM 2 — совпадает (вики The_Forge)»",
+   "note": "",
+   "icon": "ANVIL"
+  },
+  "trophy_charm": {
+   "title": "Charm (зачарование удочки)",
+   "titleEn": "Charm (rod enchantment)",
+   "branch": "fishing",
+   "stage": "mid",
+   "requires": [
+    "skill:enchanting:25"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Charm: накладывается на удочку с Enchanting 25",
+   "note": "",
+   "icon": "CHARM;5"
+  },
+  "kat_rare": {
+   "title": "Kat: питомец до Rare",
+   "titleEn": "Kat: pet to Rare",
+   "branch": "taming",
+   "stage": "early",
+   "requires": [
+    "skill:taming:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kat: Taming 1 — Uncommon, 5 — Rare, 10 — Epic, 20 — Legendary",
+   "note": "",
+   "icon": "KAT_FLOWER"
+  },
+  "kat_epic": {
+   "title": "Kat: до Epic и тренировка у Fann",
+   "titleEn": "Kat: to Epic and Fann training",
+   "branch": "taming",
+   "stage": "mid",
+   "requires": [
+    "skill:taming:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kat: Epic с Taming 10; Fann: тренировка с Taming 10",
+   "note": "",
+   "icon": "PET_ITEM_TIER_BOOST"
+  },
+  "experimentation_table": {
+   "title": "Experimentation Table",
+   "titleEn": "Experimentation Table",
+   "branch": "enchanting",
+   "stage": "early",
+   "requires": [
+    "skill:enchanting:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Experimentation Table: Enchanting 10",
+   "note": "",
+   "icon": "EXPERIMENTATION_TABLE"
+  },
+  "garden_plots": {
+   "title": "Участки Garden",
+   "titleEn": "Garden plots",
+   "branch": "farming",
+   "stage": "mid",
+   "requires": [
+    "island:garden"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Garden: 24 участка, открываются за Compost у Desk",
+   "note": "24 участка (5×5 с Barn в центре), открываются за Compost или Compost Bundle у Desk",
+   "icon": "GARDEN_SACK"
+  },
+  "galatea": {
+   "title": "Остров Galatea (Hunting)",
+   "titleEn": "Galatea (Hunting)",
+   "branch": "hunting",
+   "stage": "mid",
+   "requires": [
+    "skill:foraging:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Galatea: Foraging 12 (в инфобоксе)",
+   "note": "",
+   "icon": "ENCHANTED_JUNGLE_LOG"
+  },
+  "museum": {
+    "gives": "Каждый сданный предмет даёт SkyBlock XP, каждая веха музея: +1% Bits Multiplier и +2% Bank Interest.",
+   "title": "Museum: первый дар",
+   "titleEn": "Museum: first donation",
+   "branch": "museum",
+   "stage": "early",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Museum: доступен всем, кроме Stranded и Bingo (там закрыт); пожертвования по профилю не отслеживаются",
+   "note": "вики hypixelskyblock.minecraft.wiki, Museum: доступен всем, кроме Stranded и Bingo (там закрыт); пожертвования по профилю не отслеживаются",
+   "icon": "MUSEUM_PORTAL"
+  },
+  "bestiary": {
+    "gives": "Каждая веха: +1 Health навсегда, каждая 5-я ещё Combat XP, каждая 10-я +10 SkyBlock XP.",
+   "title": "Bestiary: первые вехи",
+   "titleEn": "Bestiary: first milestones",
+   "branch": "bestiary",
+   "stage": "early",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Bestiary: начать — поговорить с Bramass Beastslayer в Spiders Den (по профилю не видно)",
+   "note": "вики hypixelskyblock.minecraft.wiki, Bestiary: начать — поговорить с Bramass Beastslayer в Spiders Den (по профилю не видно)",
+   "icon": "BONE"
+  },
+  "dark_auction": {
+   "title": "Dark Auction",
+   "titleEn": "Dark Auction",
+   "branch": "market",
+   "stage": "mid",
+   "requires": [
+    "money:400000"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dark Auction: вход с 400K монет в кошельке",
+   "note": "вики hypixelskyblock.minecraft.wiki, Dark Auction: каждые 3 игровых дня, вход с 400K монет в кошельке; Ironman может, Stranded и Bingo нет; когда сейчас выпадает Midas Staff — вики пометила как устаревшее",
+   "icon": "MIDAS_STAFF"
+  },
+  "traveling_zoo": {
+   "title": "Traveling Zoo",
+   "titleEn": "Traveling Zoo",
+   "branch": "taming",
+   "stage": "early",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Traveling Zoo: событие в Hub, Oringo в Village три игровых дня и продаёт питомцев; в профиле не видно",
+   "note": "вики hypixelskyblock.minecraft.wiki, Traveling Zoo: событие в Hub, Oringo в Village три игровых дня и продаёт питомцев; в профиле не видно",
+   "icon": "ORINGO_NPC"
+  },
+  "accessory_bag": {
+   "title": "Accessory Bag: 18 слотов",
+   "titleEn": "Accessory Bag: 18 slots",
+   "branch": "accessories",
+   "stage": "novice",
+   "requires": [],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; ещё слоты: Redstone Dust (до +48), Jacobus за монеты (до 10M за +2) и Elizabeth в Account & Profile Upgrades — бесплатно, от",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: по умолчанию 18 слотов; ещё слоты: Redstone Dust (до +48), Jacobus за монеты (до 10M за +2) и Elizabeth в Account & Profile Upgrades — бесплатно, открывается по времени (+2 слота за 4 дня и дальше дольше); число слотов в API не видно",
+   "icon": "JACOBUS_REGISTER"
+  },
+  "tuning": {
+   "title": "Tuning Points (Accessory Power 10)",
+   "titleEn": "Tuning Points (Accessory Power 10)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "mp:10"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Magical Power: 1 Tuning Point за каждые 10 Accessory Power",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: каждые 10 Accessory Power дают 1 Tuning Point у Maxwell",
+   "icon": "ACCESSORY_ENRICHMENT"
+  },
+  "rift": {
+   "title": "Rift: вход",
+   "titleEn": "Rift: entry",
+   "branch": "rift",
+   "stage": "early",
+   "requires": [
+    "sb:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: открывается с SkyBlock Level 12",
+   "note": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: вход через Wizard Tower с SkyBlock Level 12 и Dimensional Infusion (бесплатный раз в 4 часа, Rift Prism, 32 Grand Experience Bottle или 200 Bits)",
+   "icon": "RIFT_PRISM"
+  },
+  "enigma_cloak": {
+   "title": "Enigma Cloak",
+   "titleEn": "Enigma Cloak",
+   "branch": "rift",
+   "stage": "early",
+   "requires": ["feature:rift"],
+   "src": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time",
+   "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time",
+   "icon": "ENIGMA_CLOAK"
+  },
+  "accessory_bag_redstone_2": {
+   "title": "Accessory Bag: +6 слотов (Redstone II)",
+   "titleEn": "Accessory Bag: +6 slots (Redstone 2)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "collection:REDSTONE:2"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_3": {
+   "title": "Accessory Bag: +12 слотов (Redstone III)",
+   "titleEn": "Accessory Bag: +12 slots (Redstone 3)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "collection:REDSTONE:3"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_4": {
+   "title": "Accessory Bag: +18 слотов (Redstone IV)",
+   "titleEn": "Accessory Bag: +18 slots (Redstone 4)",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [
+    "collection:REDSTONE:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_5": {
+   "title": "Accessory Bag: +24 слотов (Redstone V)",
+   "titleEn": "Accessory Bag: +24 slots (Redstone 5)",
+   "branch": "accessories",
+   "stage": "mid",
+   "requires": [
+    "collection:REDSTONE:5"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_6": {
+   "title": "Accessory Bag: +30 слотов (Redstone VI)",
+   "titleEn": "Accessory Bag: +30 slots (Redstone 6)",
+   "branch": "accessories",
+   "stage": "mid",
+   "requires": [
+    "collection:REDSTONE:6"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_7": {
+   "title": "Accessory Bag: +36 слотов (Redstone VII)",
+   "titleEn": "Accessory Bag: +36 slots (Redstone 7)",
+   "branch": "accessories",
+   "stage": "late",
+   "requires": [
+    "collection:REDSTONE:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_8": {
+   "title": "Accessory Bag: +42 слотов (Redstone VIII)",
+   "titleEn": "Accessory Bag: +42 slots (Redstone 8)",
+   "branch": "accessories",
+   "stage": "late",
+   "requires": [
+    "collection:REDSTONE:8"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "accessory_bag_redstone_9": {
+   "title": "Accessory Bag: +48 слотов (Redstone IX)",
+   "titleEn": "Accessory Bag: +48 slots (Redstone 9)",
+   "branch": "accessories",
+   "stage": "endgame",
+   "requires": [
+    "collection:REDSTONE:9"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust",
+   "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: слоты от коллекции Redstone Dust, до +48 на Redstone IX",
+   "icon": "REDSTONE"
+  },
+  "fairy_souls": {
+    "gives": "Каждые 5 душ у Tia the Fairy: 10 SkyBlock XP, а часть обменов открывает новый слот Backpack.",
+   "title": "Fairy Souls",
+   "titleEn": "Fairy Souls",
+   "branch": "misc",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "FAIRY_HELMET",
+   "note": "Каждый обмен 5 Fairy Souls у Tia the Fairy (Wilderness) даёт 10 SkyBlock XP и слоты Backpack; всего 295 душ (вики Fairy Souls)."
+  },
+  "minion_slots": {
+    "gives": "Больше миньонов работает одновременно: слоты растут с 5 до 32 за крафт новых миньонов и их тиров.",
+   "title": "Слоты миньонов",
+   "titleEn": "Minion slots",
+   "branch": "minions",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "COBBLESTONE_GENERATOR_1",
+   "note": "По умолчанию 5 слотов миньонов, максимум 32: за крафт новых видов и тиров миньонов (вики Minions)."
+  },
+  "pet_item": {
+   "title": "Предмет активному питомцу",
+   "titleEn": "Held item for the active pet",
+   "branch": "pets",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "PET_ITEM_ALL_SKILLS_BOOST_COMMON"
+  },
+  "pets_missing": {
+   "title": "Ключевые питомцы",
+   "titleEn": "Key pets",
+   "branch": "pets",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "ENDER_DRAGON;4"
+  },
+  "pet_levels": {
+   "title": "Питомцы до 100 уровня",
+   "titleEn": "Pets to level 100",
+   "branch": "pets",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "GOLDEN_DRAGON;4"
+  },
+  "taming_cap": {
+    "gives": "George в Pet Care поднимает кап Taming на 1 за каждого питомца из своего списка (всего 10, с 50 до 60); каждый такой уровень даёт +1 Pet Growth: +1% опыта питомцам.",
+   "title": "Кап Taming",
+   "titleEn": "Taming cap",
+   "branch": "taming",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "PET_ITEM_TIER_BOOST",
+   "note": "Кап уровня питомцев в Taming растёт за питомцев, отданных George; выше кап — сильнее питомцы (см. гайд Taming)."
+  },
+  "equipment_slots": {
+   "title": "Equipment: пустые слоты",
+   "titleEn": "Equipment slots",
+   "branch": "accessories",
+   "stage": "early",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MOLTEN_BELT"
+  },
+  "gear_upgrades": {
+   "title": "Улучшение основного снаряжения",
+   "titleEn": "Gear upgrades",
+   "branch": "accessories",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "RECOMBOBULATOR_3000"
+  },
+  "accessory_power": {
+   "title": "Accessory Power",
+   "titleEn": "Accessory Power",
+   "branch": "accessories",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MOLTEN_BELT"
+  },
+  "hotm_powder": {
+   "title": "Powder в перки HotM",
+   "titleEn": "HotM powder perks",
+   "branch": "mining",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MITHRIL_ORE"
+  },
+  "garden_crops": {
+   "title": "Crop Upgrades",
+   "titleEn": "Crop Upgrades",
+   "branch": "farming",
+   "stage": "mid",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "COMPOST"
+  },
+  "dungeon_classes": {
+   "title": "Классы Dungeons",
+   "titleEn": "Dungeon classes",
+   "branch": "dungeons",
+   "stage": "late",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "DUNGEON_STONE"
+  },
+  "enigma_souls": {
+    "gives": "Обмен 4 душ у Enigma: Motes и +2 Speed, +4 Mana Regen на Enigma Cloak; каждая душа +20 Rift Time.",
+   "title": "Enigma Souls",
+   "titleEn": "Enigma Souls",
+   "branch": "rift",
+   "stage": "mid",
+   "requires": ["feature:enigma_cloak"],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "ENIGMA_CLOAK",
+   "note": "Обмен 4 Enigma Soul у Enigma в Enigma's Crib: Motes и +2 Speed, +4 Mana Regen на Enigma Cloak за обмен (вики Enigma Souls)."
+  },
+  "museum_api": {
+   "title": "Museum API",
+   "titleEn": "Museum API",
+   "branch": "museum",
+   "stage": "novice",
+   "requires": [],
+   "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
+   "icon": "MUSEUM_PORTAL"
+  }
+ }
+}

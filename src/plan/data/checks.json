@@ -1,0 +1,242 @@
+{
+ "feature:forge": {
+  "conds": true
+ },
+ "feature:trophy_charm": {
+  "conds": true
+ },
+ "feature:kat_rare": {
+  "conds": true
+ },
+ "feature:kat_epic": {
+  "conds": true
+ },
+ "feature:experimentation_table": {
+  "conds": true
+ },
+ "feature:garden_plots": {
+  "gardenPlots": 24
+ },
+ "feature:galatea": {
+  "skill": [
+   "hunting",
+   1
+  ]
+ },
+ "feature:museum": {
+  "museum": true
+ },
+ "feature:bestiary": {
+  "bestiary": 1
+ },
+ "feature:dark_auction": {
+  "conds": true
+ },
+ "feature:traveling_zoo": {
+  "event": true
+ },
+ "feature:accessory_bag": {
+  "always": true
+ },
+ "feature:tuning": {
+  "conds": true
+ },
+ "feature:rift": {
+  "riftArea": "wyld_woods"
+ },
+ "feature:enigma_cloak": {
+  "rift": "cloak"
+ },
+ "feature:accessory_bag_redstone_2": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_3": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_4": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_5": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_6": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_7": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_8": {
+  "conds": true
+ },
+ "feature:accessory_bag_redstone_9": {
+  "conds": true
+ },
+ "island:hub": {
+  "always": true
+ },
+ "island:mining_3": {
+  "conds": true
+ },
+ "island:crystal_hollows": {
+  "crystals": true
+ },
+ "island:crimson_isle": {
+  "conds": true
+ },
+ "island:garden": {
+  "garden": "started"
+ },
+ "hotm:1": {
+  "hotm": 1
+ },
+ "hotm:2": {
+  "hotm": 2
+ },
+ "hotm:3": {
+  "hotm": 3
+ },
+ "hotm:4": {
+  "hotm": 4
+ },
+ "hotm:5": {
+  "hotm": 5
+ },
+ "hotm:6": {
+  "hotm": 6
+ },
+ "hotm:7": {
+  "hotm": 7
+ },
+ "hotm:8": {
+  "hotm": 8
+ },
+ "hotm:9": {
+  "hotm": 9
+ },
+ "hotm:10": {
+  "hotm": 10
+ },
+ "garden:2": {
+  "gardenLevel": 2
+ },
+ "garden:3": {
+  "gardenLevel": 3
+ },
+ "garden:4": {
+  "gardenLevel": 4
+ },
+ "garden:5": {
+  "gardenLevel": 5
+ },
+ "garden:6": {
+  "gardenLevel": 6
+ },
+ "garden:7": {
+  "gardenLevel": 7
+ },
+ "garden:8": {
+  "gardenLevel": 8
+ },
+ "garden:9": {
+  "gardenLevel": 9
+ },
+ "garden:10": {
+  "gardenLevel": 10
+ },
+ "garden:11": {
+  "gardenLevel": 11
+ },
+ "garden:12": {
+  "gardenLevel": 12
+ },
+ "garden:13": {
+  "gardenLevel": 13
+ },
+ "garden:14": {
+  "gardenLevel": 14
+ },
+ "garden:15": {
+  "gardenLevel": 15
+ },
+ "hotf:1": {
+  "hotf": 1
+ },
+ "hotf:2": {
+  "hotf": 2
+ },
+ "hotf:3": {
+  "hotf": 3
+ },
+ "hotf:4": {
+  "hotf": 4
+ },
+ "hotf:5": {
+  "hotf": 5
+ },
+ "hotf:6": {
+  "hotf": 6
+ },
+ "hotf:7": {
+  "hotf": 7
+ },
+ "hotf:8": {
+  "hotf": 8
+ },
+ "island:combat_3": {
+  "bestiaryKill": [
+   "_dragon_100$",
+   "^(master_|reindrake)"
+  ]
+ },
+ "island:fishing_1": {
+  "conds": true
+ },
+ "island:mineshaft": {
+  "hotm": 7
+ },
+ "feature:fairy_souls": {
+  "rule": "fairy-collect"
+ },
+ "feature:minion_slots": {
+  "rule": "minions-slots"
+ },
+ "feature:pet_item": {
+  "rule": "pets-held-item"
+ },
+ "feature:pets_missing": {
+  "rule": "pets-missing"
+ },
+ "feature:pet_levels": {
+  "rule": "pets-level"
+ },
+ "feature:taming_cap": {
+  "rule": "pets-taming-cap"
+ },
+ "feature:equipment_slots": {
+  "rule": "gear-equipment"
+ },
+ "feature:gear_upgrades": {
+  "rule": "gear-upgrades"
+ },
+ "feature:accessory_power": {
+  "rule": [
+   "mp-power",
+   "mp-power-switch"
+  ]
+ },
+ "feature:hotm_powder": {
+  "rule": "hotm-powder"
+ },
+ "feature:garden_crops": {
+  "rule": "garden-crops"
+ },
+ "feature:dungeon_classes": {
+  "rule": "dungeon-classes"
+ },
+ "feature:enigma_souls": {
+  "rule": "rift-souls"
+ },
+ "feature:museum_api": {
+  "rule": "museum-api"
+ }
+}

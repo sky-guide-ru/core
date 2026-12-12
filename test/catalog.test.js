@@ -513,6 +513,26 @@ test('Схема острова и маршрут: тропы SkyHanni по зо
   assert.equal(islandRoute('crimson_isle', cat, { to: [NaN, 0] }), null);
 });
 
+test('Crimson Isle: фракция, репутация и пояса Dojo — узлы справочника, пороги ведут к тирам Kuudra', () => {
+  const c = buildCatalog({ hypixel: { items: [{ id: 'TEST_SWORD', name: 'Test Sword', category: 'SWORD', tier: 'COMMON' }] }, neu: { items: new Map() }, now: 1 });
+  const ids = new Set(c.nodes instanceof Map ? [...c.nodes.keys()] : Array.isArray(c.nodes) ? c.nodes.map(n => n.id) : Object.keys(c.nodes));
+  for (const id of ['crimson:faction', 'rep:any:1000', 'rep:any:12000', 'dojo:start', 'dojo:belt:yellow', 'dojo:belt:black']) assert.ok(ids.has(id), id);
+  const has = (from, to, type) => c.edges.some(e => e.from === from && e.to === to && e.type === type);
+  assert.ok(has('rep:any:1000', 'kuudra:hot', 'requires'));
+  assert.ok(has('rep:any:12000', 'kuudra:infernal', 'requires'));
+  assert.ok(has('rep:any:1000', 'rep:any:3000', 'next'));
+  assert.ok(has('dojo:belt:yellow', 'dojo:belt:green', 'next'));
+});
+
+test('возможности SkyBlock: узлы feature:* с условиями открытия в справочнике', () => {
+  const c = buildCatalog({ hypixel: { items: [{ id: 'TEST_SWORD', name: 'Test Sword', category: 'SWORD', tier: 'COMMON' }] }, neu: { items: new Map() }, now: 1 });
+  const nodes = c.nodes instanceof Map ? c.nodes : new Map(Object.entries(c.nodes));
+  for (const id of ['feature:forge', 'feature:museum', 'feature:accessory_bag', 'feature:accessory_bag_redstone_9', 'feature:rift']) assert.equal(nodes.get(id)?.kind, 'feature', id);
+  assert.ok(c.edges.some(e => e.from === 'hotm:2' && e.to === 'feature:forge' && e.type === 'requires'));
+  assert.ok(c.edges.some(e => e.from === 'sb:12' && e.to === 'feature:rift' && e.type === 'requires'));
+  assert.ok(nodes.get('feature:forge').branch && nodes.get('feature:forge').stage);
+});
+
 test('дыры из ревью «Что делать»: дроп Stranded, Kat Common → Epic и Taming, Oringo в Traveling Zoo', () => {
   const n = { items: new Map([
     neuItem('GHOUL;0', 'Ghoul', { rarity: 'COMMON' }), neuItem('GHOUL;3', 'Ghoul', { rarity: 'EPIC' }), neuItem('GOLDEN_POWDER', 'Golden Powder'),
