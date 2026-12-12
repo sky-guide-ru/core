@@ -795,7 +795,7 @@
    "check": {
     "riftArea": "black_lagoon"
    },
-   "note": "порядок зон — по гайду Rift сайта; Лагуна с хижиной Reed, учёные и Leech Supreme, Roy продаёт душу. Все 5 душ лагуны простые."
+   "note": "Вход из Wyld Woods за 4:00 Rift Time. порядок зон — по гайду Rift сайта; Лагуна с хижиной Reed, учёные и Leech Supreme, Roy продаёт душу. Все 5 душ лагуны простые."
   },
   "ms:rift-area-west_village": {
    "title": "West Village (Rift)",
@@ -805,7 +805,7 @@
    "check": {
     "riftArea": "west_village"
    },
-   "note": "порядок зон — по гайду Rift сайта; Mirrorverse доктора Emmett, Kat и заражённый дом, гонка Gunther, Sorcerer Okron с глифами."
+   "note": "Нужен Supreme Timecharm и минимум 3:00 Rift Time. порядок зон — по гайду Rift сайта; Mirrorverse доктора Emmett, Kat и заражённый дом, гонка Gunther, Sorcerer Okron с глифами."
   },
   "ms:rift-area-dreadfarm": {
    "title": "Dreadfarm (Rift)",
@@ -815,7 +815,7 @@
    "check": {
     "riftArea": "dreadfarm"
    },
-   "note": "порядок зон — по гайду Rift сайта; Фермерская зона Shania. Квест Shania даёт Chicken Leggs и Blowgun — он нужен для душ с шариками и кнопками."
+   "note": "Нужен Supreme Timecharm. порядок зон — по гайду Rift сайта; Фермерская зона Shania. Квест Shania даёт Chicken Leggs и Blowgun — он нужен для душ с шариками и кнопками."
   },
   "ms:rift-area-village_plaza": {
    "title": "Village Plaza (Rift)",
@@ -825,7 +825,7 @@
    "check": {
     "riftArea": "village_plaza"
    },
-   "note": "порядок зон — по гайду Rift сайта; Центр Rift: Barry и протестующие, детектив Amog, аукционы Shen, Seymour и его кроссовки."
+   "note": "Нужны Mirrorverse и Chicken N Egg Timecharm и минимум 8:00 Rift Time. порядок зон — по гайду Rift сайта; Центр Rift: Barry и протестующие, детектив Amog, аукционы Shen, Seymour и его кроссовки."
   },
   "ms:rift-area-living_cave": {
    "title": "Living Cave (Rift)",
@@ -835,7 +835,7 @@
    "check": {
     "riftArea": "living_cave"
    },
-   "note": "порядок зон — по гайду Rift сайта; Живой металл: Self-Recursive Pickaxe, броня Living Metal, внизу Living Stillness с Frozilles."
+   "note": "Вход из Village Plaza через Déjà Vu Alley, нужен Citizen Timecharm и минимум 5:00 Rift Time. порядок зон — по гайду Rift сайта; Живой металл: Self-Recursive Pickaxe, броня Living Metal, внизу Living Stillness с Frozilles."
   },
   "ms:rift-area-colosseum": {
    "title": "Colosseum (Rift)",
@@ -845,7 +845,7 @@
    "check": {
     "riftArea": "colosseum"
    },
-   "note": "порядок зон — по гайду Rift сайта; Групповой босс Bacte (из него Globulate Timecharm) и Mole с душой «Full Circle»."
+   "note": "Нужен Living Timecharm и минимум 15:00 Rift Time. порядок зон — по гайду Rift сайта; Групповой босс Bacte (из него Globulate Timecharm) и Mole с душой «Full Circle»."
   },
   "ms:rift-area-stillgore_chateau": {
    "title": "Stillgore Château (Rift)",
@@ -855,7 +855,7 @@
    "check": {
     "riftArea": "stillgore_chateau"
    },
-   "note": "порядок зон — по гайду Rift сайта; Вампиры, Maddox и Vampire Slayer, Healing Melon. Монстры здесь бьют по ❤ здоровью, а не по времени."
+   "note": "Нужен Globulate Timecharm и минимум 10:00 Rift Time, паркур Photon Pathway (или 150 000 Motes у Phaser) и разговор с Deer. порядок зон — по гайду Rift сайта; Вампиры, Maddox и Vampire Slayer, Healing Melon. Монстры здесь бьют по ❤ здоровью, а не по времени."
   },
   "ms:rift-area-mountaintop": {
    "title": "Mountaintop (Rift)",
@@ -865,7 +865,7 @@
    "check": {
     "riftArea": "mountaintop"
    },
-   "note": "порядок зон — по гайду Rift сайта; Самая поздняя зона: Eleanor, Ubik, Sun Gecko, коллекция Timite и Celestial Timecharm."
+   "note": "Нужен Vampiric Timecharm и минимум 9:00 Rift Time. порядок зон — по гайду Rift сайта; Самая поздняя зона: Eleanor, Ubik, Sun Gecko, коллекция Timite и Celestial Timecharm."
   },
   "ms:rift-charm-wyldly_supreme": {
    "title": "Supreme Timecharm",
@@ -1712,6 +1712,72 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: открывается с SkyBlock Level 12",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-black_lagoon",
+   "needs": [
+    "ms:rift-area-wyld_woods"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Black Lagoon: вход из Wyld Woods за 4:00 Rift Time",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-west_village",
+   "needs": [
+    "ms:rift-charm-wyldly_supreme"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, West Village: нужен Supreme Timecharm и минимум 3:00 Rift Time",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-dreadfarm",
+   "needs": [
+    "ms:rift-charm-wyldly_supreme"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Dreadfarm: нужен Supreme Timecharm",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-village_plaza",
+   "needs": [
+    "ms:rift-charm-mirrored",
+    "ms:rift-charm-chicken_n_egg"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Village Plaza: нужны Mirrored и Chicken N Egg Timecharm и минимум 8:00 Rift Time",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-living_cave",
+   "needs": [
+    "ms:rift-area-village_plaza",
+    "ms:rift-charm-citizen"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Living Cave: вход из Village Plaza, нужен SkyBlock Citizen Timecharm и минимум 5:00 Rift Time",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-colosseum",
+   "needs": [
+    "ms:rift-charm-lazy_living"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Colosseum (Rift): нужен Living Timecharm и минимум 15:00 Rift Time",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-stillgore_chateau",
+   "needs": [
+    "ms:rift-charm-slime"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Barrier Street, Photon Pathway и Stillgore Château: нужен Globulate Timecharm и 10:00 Rift Time, паркур Photon Pathway (или 150 000 Motes у Phaser) и разговор с Deer",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-area-mountaintop",
+   "needs": [
+    "ms:rift-charm-vampiric"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Mountaintop: нужен Vampiric Timecharm и минимум 9:00 Rift Time",
+   "checked": "2026-12-12"
   }
  ],
  "opens": [
@@ -2222,54 +2288,6 @@
   {
    "from": "ms:rift-access",
    "to": "ms:rift-area-wyld_woods",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-wyld_woods",
-   "to": "ms:rift-area-black_lagoon",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-black_lagoon",
-   "to": "ms:rift-area-west_village",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-west_village",
-   "to": "ms:rift-area-dreadfarm",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-dreadfarm",
-   "to": "ms:rift-area-village_plaza",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-village_plaza",
-   "to": "ms:rift-area-living_cave",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-living_cave",
-   "to": "ms:rift-area-colosseum",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-colosseum",
-   "to": "ms:rift-area-stillgore_chateau",
-   "why": "следующая зона Rift по порядку гайда",
-   "by": "Claude, 12.12.2026 (Rift; на согласование)"
-  },
-  {
-   "from": "ms:rift-area-stillgore_chateau",
-   "to": "ms:rift-area-mountaintop",
    "why": "следующая зона Rift по порядку гайда",
    "by": "Claude, 12.12.2026 (Rift; на согласование)"
   },
