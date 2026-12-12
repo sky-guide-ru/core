@@ -459,6 +459,23 @@ function isVanillaPlaceholder(buf, mc, scope) {
   for (const p of packsFor(scope)) { if (same(readVanilla(p, mc))) return true; }
   return false;
 }
+// Разбор «почему у предмета такая иконка»: что даёт каждый пак по отдельности (для /api/packs/probe/:id)
+export function probePacks(id, itemModel) {
+  const low = id.toLowerCase().replace(/[;:]/g, '_');
+  const size = b => { const f = b && firstFrame(b); const png = f && pngOf(f); return png ? `${png.width}x${png.height}${isEmptyPng(png) ? ' пустая' : ''}` : null; };
+  const t = fn => { try { return size(fn()); } catch (e) { return 'ошибка: ' + e.message; } };
+  return {
+    id, itemModel: itemModel || null,
+    packs: packs.list.map(p => ({
+      name: p.name, public: isPublicPack(p), hasHypixel: p.hasHypixel, hasFirm: p.hasFirm,
+      component: p.components?.has(id) ? t(() => textureFromModel(p, p.components.get(id), {})) : null,
+      firm: p.hasFirm ? t(() => textureFromModel(p, `firmskyblock:item/${low}`, {})) : null,
+      cit: p.cit.length && p.cit.find(r => r.match(id)) ? 'правило есть' : null,
+      hypixel: p.hasHypixel && itemModel?.startsWith('hypixel_skyblock:') ? t(() => itemDefTexture(p, 'hypixel_skyblock', itemModel.split(':')[1], {})) : null,
+      itemDef: p.hasHypixel && itemModel?.startsWith('hypixel_skyblock:') ? !!p.readJson(`assets/hypixel_skyblock/items/${itemModel.split(':')[1]}.json`) : null,
+    })),
+  };
+}
 export const forgetPackTexture = (id, scope = 'all') => packs.byId.delete(`${scope}|${id}`);
 
 // ---------- Ванильные текстуры (иконки меню, статов) без интернета ----------
