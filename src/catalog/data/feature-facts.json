@@ -86,6 +86,7 @@
    "icon": "ENCHANTED_JUNGLE_LOG"
   },
   "museum": {
+    "gives": "Каждый сданный предмет даёт SkyBlock XP, каждая веха музея: +1% Bits Multiplier и +2% Bank Interest.",
    "title": "Museum: первый дар",
    "titleEn": "Museum: first donation",
    "branch": "museum",
@@ -96,6 +97,7 @@
    "icon": "MUSEUM_PORTAL"
   },
   "bestiary": {
+    "gives": "Каждая веха: +1 Health навсегда, каждая 5-я ещё Combat XP, каждая 10-я +10 SkyBlock XP.",
    "title": "Bestiary: первые вехи",
    "titleEn": "Bestiary: first milestones",
    "branch": "bestiary",
@@ -166,7 +168,7 @@
    "titleEn": "Enigma Cloak",
    "branch": "rift",
    "stage": "early",
-   "requires": [],
+   "requires": ["feature:rift"],
    "src": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time",
    "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time",
    "icon": "ENIGMA_CLOAK"
@@ -268,6 +270,7 @@
    "icon": "REDSTONE"
   },
   "fairy_souls": {
+    "gives": "Каждые 5 душ у Tia the Fairy: 10 SkyBlock XP, а на 17 обменах из 57 новый слот Backpack.",
    "title": "Fairy Souls",
    "titleEn": "Fairy Souls",
    "branch": "misc",
@@ -278,6 +281,7 @@
    "note": "Каждый обмен 5 Fairy Souls у Tia the Fairy (Wilderness) даёт 10 SkyBlock XP и слоты Backpack; всего 295 душ (вики Fairy Souls)."
   },
   "minion_slots": {
+    "gives": "Больше миньонов работает одновременно: слоты растут с 5 до 32 за крафт новых миньонов и их тиров.",
    "title": "Слоты миньонов",
    "titleEn": "Minion slots",
    "branch": "minions",
@@ -315,6 +319,7 @@
    "icon": "GOLDEN_DRAGON;4"
   },
   "taming_cap": {
+    "gives": "Каждый уровень Taming сверх обычного даёт +1 Pet Growth: +1% опыта всем питомцам.",
    "title": "Кап Taming",
    "titleEn": "Taming cap",
    "branch": "taming",
@@ -379,11 +384,12 @@
    "icon": "DUNGEON_STONE"
   },
   "enigma_souls": {
+    "gives": "Обмен 4 душ у Enigma: Motes и +2 Speed, +4 Mana Regen на Enigma Cloak; каждая душа +20 Rift Time.",
    "title": "Enigma Souls",
    "titleEn": "Enigma Souls",
    "branch": "rift",
    "stage": "mid",
-   "requires": [],
+   "requires": ["feature:enigma_cloak"],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
    "icon": "ENIGMA_CLOAK",
    "note": "Обмен 4 Enigma Soul у Enigma в Enigma's Crib: Motes и +2 Speed, +4 Mana Regen на Enigma Cloak за обмен (вики Enigma Souls)."

@@ -16,6 +16,8 @@ export const RUNS_MAX = 40;
 export const ATTEMPTS_MAX = 5;
 const SLAYER_BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_PACKMASTER: 'wolf', VOIDGLOOM_SERAPH: 'enderman', INFERNO_DEMONLORD: 'blaze', RIFTSTALKER_BLOODFIEND: 'vampire' };
 const SLAYER_NAME = { zombie: 'zombie', revenant: 'zombie', spider: 'spider', tarantula: 'spider', wolf: 'wolf', sven: 'wolf', enderman: 'enderman', voidgloom: 'enderman', blaze: 'blaze', inferno: 'blaze', vampire: 'vampire' };
+/** Вход в ветку: узел справочника, без которого её вещи недоступны */
+export const BRANCH_ENTRY = { dungeons: 'floor:F0', kuudra: 'island:crimson_isle', rift: 'feature:rift', dragons: 'island:combat_3' };
 const ru = id => nodeInfo(id).title?.ru || id;
 const pct = c => `${(c * 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}%`;
 const clean = n => String(n || '').replace(/§./g, '');
@@ -46,12 +48,12 @@ function sourceOk(ctx, s, o, depth, seen) {
     if (s.chance > 0 && 1 / s.chance > RUNS_MAX * 5) return fail('odds', `шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${Math.round(1 / s.chance)} убийств`, { runs: Math.round(1 / s.chance) });
     return OK;
   }
-  if (s.kind === 'craft' || s.kind === 'forge') {
+  if (s.kind === 'craft' || s.kind === 'forge' || s.kind === 'kat') {
     if (depth >= 2) return OK;
     for (const i of s.inputs || []) {
       if (o.market && o.price(i.id) > 0) continue; // материал есть на рынке; общая цена проверяется у самой вещи
       const r2 = itemPath(ctx, i.id, o, depth + 1, seen);
-      if (!r2.ok) return fail(r2.kind, `нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id)}: ${r2.reason}`, { need: r2.need, runs: r2.runs });
+      if (!r2.ok) return /^нужен /.test(r2.reason) ? r2 : fail(r2.kind, `нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id).replace(/^\[Lvl [^\]]*\]\s*/, '')}: ${r2.reason}`, { need: r2.need, runs: r2.runs });
     }
     return OK;
   }
@@ -66,7 +68,7 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
   const srcs = (it.sources || []).map(x => getCatalog().sources?.[x]).filter(Boolean);
   if (!srcs.length) return OK;
   let worst = null;
-  for (const s of srcs) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'source' && worst.kind !== 'source')) worst = r; }
+  for (const s of srcs) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && worst.kind !== 'odds')) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
   return worst;
 }
 
@@ -88,7 +90,14 @@ const stageIdx = id => {
 export function feasibility(ctx, id, o) {
   const ms = MILESTONES[id] || {};
   const si = stageIdx(id);
-  if (si > o.me + 1) return fail('stage', `цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
+  // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
+  const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);
+  if (!rung && si > o.me + 1) return fail('stage', `цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
+  // вход в ветку: вещи и возможности Dungeons, Kuudra, Rift и драконов не советуются, пока сама ветка закрыта
+  const entry0 = BRANCH_ENTRY[ms.branch];
+  if (entry0 && id !== entry0 && /^(item|feature|mob):/.test(id) && !reached(ctx, entry0)) return fail('source', `сначала «${ru(entry0)}»: без этого ветка закрыта`, { need: entry0 });
+  // ступень лестницы снаряжения на два этапа ниже игрока: он её перерос, даже если носит вещь не из этой лестницы
+  if (ms.ladder && si >= 0 && si <= o.me - 2) return fail('past', 'ступень ниже твоего этапа');
   // редкий исход боя: нужный дракон выпадает не каждый призыв
   const dr = /^mob:(\w+)_ENDER_DRAGON_BOSS$/.exec(id);
   const dragon = dr && DRAGONS.find(d => d.key === dr[1].toLowerCase());
@@ -106,6 +115,7 @@ export function feasibility(ctx, id, o) {
   if (canBuy) return { ok: true, buy: Math.min(...prices) };
   let worst = null;
   for (const it of items) { const r = itemPath(ctx, it, o); if (r.ok) return OK; worst ||= r; }
+  if (!worst) return OK;
   if (o.market && o.style !== 'farm' && prices.length) return fail('cost', `${worst.reason}; купить — ~${Math.round(Math.min(...prices) / 1e5) / 10} млн монет, сейчас столько нет`, { need: worst.need });
   return worst;
 }

@@ -61,8 +61,17 @@ const pick = ({ have, need }) => ({ have, need });
 export function planFor(ctx, opts = {}) {
   const max = opts.max ?? 5;
   const ready = [], blocked = [];
-  for (const id of goalIds()) {
+  // линии уровней (скилл, Slayer, Catacombs, Garden, HotM, HotF): шагом бывает только ближайший невзятый рубеж линии;
+  // если он закрыт, дальние рубежи не «готовы» (иначе при Blaze Slayer 0 советовался «Blaze Slayer 6»)
+  const famOf = id => (/^(skill|slayer):\w+:\d+$/.test(id) ? id.replace(/:\d+$/, '') : /^(catacombs|garden|hotm|hotf):\d+$/.test(id) ? id.split(':')[0] : null);
+  const rungNo = id => +id.split(':').pop();
+  const lowest = new Map();
+  const ids = goalIds();
+  for (const id of ids) { const f = famOf(id); if (!f || statusOf(ctx, id).done) continue; if (!lowest.has(f) || rungNo(id) < rungNo(lowest.get(f))) lowest.set(f, id); }
+  for (const id of ids) {
     const branch = branchOf(id);
+    const fam = famOf(id);
+    if (fam && lowest.get(fam) !== id && !opts.keepRungs) continue;
     if (opts.branch && branch !== opts.branch) continue;
     const st = statusOf(ctx, id);
     if (MILESTONES[id]?.check?.rule && !ctx.legacy) continue; // оценщик без расчёта старых правил профиль не проверит

@@ -55,8 +55,15 @@ export function expandGraph(g) {
   const cl = [...used.cata].sort((a, b) => a - b);
   for (const n of cl) g.milestones[`catacombs:${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame', check: { cata: n }, derived: true };
   chain(cl, n => `catacombs:${n}`, 'floor:F0', 'опыт Catacombs идёт с первого захода в Entrance', n => `Catacombs ${n}: следующий рубеж уровня`);
-  // уровни Catacombs берутся по порядку: следующий рубеж недоступен, пока не взят предыдущий (а первый — после Entrance)
-  cl.forEach((n, i) => { if (i === 0) return; const id = `catacombs:${n}`, prev = `catacombs:${cl[i - 1]}`, ex = g.requires.get(id); g.requires.set(id, { ...(ex || { src: 'порядок прокачки уровней Catacombs (вики The Catacombs)', checked: '2026-12-12' }), to: id, needs: [...new Set([...(ex?.needs || []), prev])] }); });
+  // рубежи одной линии берутся по порядку: следующий недоступен, пока не взят предыдущий (иначе игроку с Blaze Slayer 0 предлагался «Blaze Slayer 6»)
+  const inOrder = (ids, src, first) => ids.forEach((id, i) => {
+    const prev = i === 0 ? first : ids[i - 1]; if (!prev) return;
+    const ex = g.requires.get(id);
+    g.requires.set(id, { ...(ex || { src, checked: '2026-12-13' }), to: id, needs: [...new Set([...(ex?.needs || []), prev])] });
+  });
+  inOrder(cl.map(n => `catacombs:${n}`), 'порядок прокачки уровней Catacombs (справочник: опыт Catacombs копится по уровням)');
+  // уровень Slayer 1 берётся только после первой победы над боссом; дальше рубежи отбирает маршрут (planFor: ближайший невзятый в линии)
+  for (const b of Object.keys(used.slayer)) inOrder([`slayer:${b}:1`], 'опыт Slayer идёт с побед над боссом', `slayer_boss:${b}:1`);
 
   // 2. откуда берутся вещи цели
   const sources = [...(g.extraSources || [])];

@@ -8,6 +8,8 @@ import { craftOf } from './catalog-link.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
+import { masterReadiness } from '../calc/power.js';
+import { feasibility } from './feasible.js';
 import { godActive, godHours } from '../guides/alchemy.js';
 import { profileMode } from '../lib/profile-mode.js';
 
@@ -85,7 +87,7 @@ export function planView(ctx, opts = {}) {
   const timeOf = (s, isItem) => {
     const id = s.forGoal || s.id, gap = s.need != null && s.have != null ? s.need - s.have : null;
     if (/^(skill|catacombs|slayer|hotm|hotf|garden):/.test(id)) return gap == null ? 'часы' : gap <= 1 ? 'часы' : gap <= 5 ? 'дни' : 'дни';
-    if (/^(mob|slayer_boss|floor|kuudra|dojo):/.test(id)) return 'часы';
+    if (/^(mob|slayer_boss|floor|kuudra|dojo):|^island:combat_3$/.test(id)) return 'часы';
     if (isItem) return s.how === 'buy' ? 'минуты' : 'часы';
     return 'минуты';
   };
@@ -96,13 +98,15 @@ export function planView(ctx, opts = {}) {
     const have = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${m[1]}_${x}`)).length;
     return `${have}/4 части`;
   };
+  const skippedIds = new Set();
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
     const acquire = acquireOf(s.id);
     const leg = legacyFor(s.forGoal || s.id, legacy);
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
-    const own = s.why?.[0]?.why;
-    const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k));
+    const ruleLeg = MILESTONES[s.forGoal || s.id]?.check?.rule && leg ? leg : null; // цель-правило: название и «зачем» считает старый расчёт по профилю (конкретные числа)
+    const own = ruleLeg?.why || (s.why || []).find(w => !w.to || !skippedIds.has(w.to))?.why;
+    const useful = kids(s.forGoal || s.id).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
     const generic = /следующий (тир|рубеж)|следующая ступень|^питомец /.test(own || '');
     // ближайшее открытие дальше по той же линии уровней: «на Fishing 45 откроется Lord Jawbus»
     const ahead = () => {
@@ -130,7 +134,7 @@ export function planView(ctx, opts = {}) {
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = noteTxt ? noteTxt.split(/(?<=\.)\s/)[0].replace(/^[^:]+:\s*/, m => (m.length < 28 ? '' : m)).slice(0, 150) : null;
     const why2 = why || gives;
-    return { ...s, why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: leg?.effort || timeOf(s, isItem), left: leftOf(s),
+    return { ...s, ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: leg?.effort || timeOf(s, isItem), left: leftOf(s),
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
@@ -146,10 +150,39 @@ export function planView(ctx, opts = {}) {
     const lack = (t.lack || []).map(x => ({ damage: 'урона', survive: 'живучести' }[x] || x)).join(' и ');
     return { verdict: t.verdict, text: t.verdict === 'no-weapon' ? 'нужны кинжалы для этого тира' : lack ? `не хватает ${lack}` : 'пока не потянуть' };
   };
-  const ready = p.now.filter(allowed).filter(s => !/^money:/.test(s.id) && !/^money:/.test(s.forGoal || '')).filter(s => { const w = weakness(s.forGoal || s.id); if (w) { weak.set(s.forGoal || s.id, w); return false; } return true; });
-  const now = ready.slice(0, opts.max ?? 5).map(decorate);
-  // остальные направления: ближайший шаг каждой ветки, что не влез в верх (кратко)
-  const more = ready.slice(opts.max ?? 5, (opts.max ?? 5) + (opts.moreMax ?? 16)).map(decorate).map(({ id, title, branch, icon, have, need, why, stageRu, type, left }) => ({ id, title, branch, icon, have, need, why, stageRu, type, left }));
+  // «по силам»: слабый бой (Slayer, Master Mode), этап, путь добычи и шансы по справочнику, цена входа — см. feasible.js
+  const liquid = Number(ctx.liquid) || 0;
+  const fo = { market: mode.market, style, price: typeof ctx.price === 'function' ? ctx.price : () => 0, liquid, me: pIdx };
+  const skipped = [];
+  const skip = (s, kind, reason) => skippedIds.add(s.forGoal || s.id) && skipped.push({ id: s.forGoal || s.id, title: nodeInfo(s.forGoal || s.id).title, branch: s.branch, icon: nodeInfo(s.forGoal || s.id).icon, kind, reason });
+  const feasible = s => {
+    const gid = s.forGoal || s.id;
+    const w = weakness(gid);
+    if (w) { weak.set(gid, w); skip(s, 'power', w.text); return false; }
+    const mm = /^floor:M(\d)$/.exec(gid);
+    if (mm) { let r = null; try { r = masterReadiness(m, +mm[1]); } catch { r = null; } if (r?.verdict === 'early') { skip(s, 'power', r.checks.find(c => !c.ok)?.text || 'пока рано'); return false; } }
+    const f = feasibility(ctx, gid, fo);
+    if (!f.ok) { if (f.kind !== 'past') skip(s, f.kind, f.reason); return false; }
+    return true;
+  };
+  const seenId = new Set();
+  const all = (p.all || p.now).filter(allowed).filter(s => !/^money:/.test(s.id) && !/^money:/.test(s.forGoal || '')).filter(s => !seenId.has(s.id) && seenId.add(s.id)).filter(feasible);
+  // нейтральные занятия (полезны любому игроку и не зависят от пути): отдельный блок со строкой «что даёт» из справочника
+  const givesOf = s => MILESTONES[s.forGoal || s.id]?.gives || null;
+  const isSetupId = s => s.id === 'feature:museum_api';
+  const extras = all.filter(givesOf).map(s => { const info = nodeInfo(s.id); return { id: s.id, title: s.title, icon: info.icon, gives: givesOf(s), have: s.have, need: s.need, howto: s.howto || info.howto || null, branch: s.branch }; });
+  const setup = all.filter(isSetupId).map(decorate);
+  const main = all.filter(s => !givesOf(s) && !isSetupId(s));
+  const byBranch = new Map();
+  for (const s of main) (byBranch.get(s.branch) || byBranch.set(s.branch, []).get(s.branch)).push(s);
+  // направления на выбор игрока: ветки, где есть посильный шаг. hint — куда ближе всего, но выбирает игрок
+  const directions = [...byBranch.entries()].map(([id, list], i) => ({ id, icon: nodeInfo(list[0].id).icon, title: list[0].title, have: list[0].have, need: list[0].need, count: list.length, hint: i === 0 }));
+  const focus = [...new Set(opts.focus || [])].filter(b => byBranch.has(b));
+  // шаги только по выбранным направлениям: сначала ближайший шаг каждого, потом следующие
+  const picked = [];
+  for (let i = 0; picked.length < (opts.max ?? 4) && focus.some(b => byBranch.get(b)[i]); i++) for (const b of focus) { const s = byBranch.get(b)[i]; if (s && picked.length < (opts.max ?? 4)) picked.push(s); }
+  const now = picked.map(decorate);
+  const more = [];
   // следующие этапы: цели, которым что-то мешает, сгруппированы по ближайшему блокеру («сделай X — откроется A, B»)
   // что мешает самому блокеру (его невыполненные требования): «Master Mode M1: сначала Floor VII: победа»
   const unmetNeeds = id => (REQUIRES.find(r => r.to === id)?.needs || []).map(n => ({ n, st: statusOf(ctx, n) })).filter(x => !x.st?.done).slice(0, 3).map(({ n, st }) => ({ id: n, title: nodeInfo(n).title, have: st?.have ?? null, need: st?.need ?? null }));
@@ -173,8 +206,13 @@ export function planView(ctx, opts = {}) {
     next.unshift({ blocker: { id: `power:${gid}`, title: { ru: `Усилить сначала: ${w.text}`, en: `Get stronger first: ${w.text}` }, have: null, need: null, branch: MILESTONES[gid]?.branch || 'slayers', icon: info.icon, power: true }, unlocks: [{ id: gid, title: info.title, branch: MILESTONES[gid]?.branch || 'slayers' }] });
   }
   // тихие советы вместо целей: расходники и баффы, только если по карману и не мешают (в Dungeons зелья на паузе)
-  const tips = adviceTips(ctx, m, legacy, now.find(s => !/^feature:museum_api$/.test(s.id))?.branch);
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, more, tips, next };
+  const tips = adviceTips(ctx, m, legacy, now[0]?.branch);
+  // что не по силам сейчас и почему: по выбранным направлениям (opts.allSkipped — весь список, для проверки)
+  const seenSkip = new Set();
+  const KIND_ORDER = ['power', 'cost', 'odds', 'source', 'stage'];
+  skipped.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+  const skippedOut = skipped.filter(x => (opts.allSkipped || focus.includes(x.branch)) && !seenSkip.has(x.id) && seenSkip.add(x.id)).slice(0, opts.allSkipped ? 999 : 5);
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next };
 }
 
 /**
@@ -182,8 +220,8 @@ export function planView(ctx, opts = {}) {
  * @returns {{ stage, mode, style, branch, step: object|null, next: object[] }} step — ближайший готовый шаг ветки (полный), next — что мешает дальше в этой ветке
  */
 export function branchView(ctx, branch, opts = {}) {
-  const v = planView(ctx, { ...opts, max: 40, moreMax: 0, nextMax: 60 });
-  return { stage: v.stage, mode: v.mode, style: v.style, branch, step: v.now.find(s => s.branch === branch) || null, next: v.next.filter(g => g.blocker.branch === branch || g.unlocks.some(u => u.branch === branch)) };
+  const v = planView(ctx, { ...opts, focus: [branch], max: 1, nextMax: 60 });
+  return { stage: v.stage, mode: v.mode, style: v.style, branch, step: v.now[0] || null, skipped: v.skipped, next: v.next.filter(g => g.blocker.branch === branch || g.unlocks.some(u => u.branch === branch)) };
 }
 
 

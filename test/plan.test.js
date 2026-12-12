@@ -466,33 +466,70 @@ test('редактор: goalTree, describeAll, nodeInfo и validateOverlay чи�
   assert.ok(vo([{ ...ov[0], kind: 'requires' }]).errors.some(e => /только opens и nodes/.test(e)));
 });
 
-test('planView: режим профиля и стиль; следующие этапы с блокером, которого нет среди шагов «сейчас»', async () => {
+test('planView: режим профиля и стиль; шаги только по выбранным направлениям', async () => {
   const { planView } = await import('../src/plan/index.js');
   const base = newbieMember();
   const a = planView(ctxOf(base));
   assert.equal(a.mode.id, 'normal'); assert.equal(a.style, 'auto');
-  assert.ok(a.now.length >= 4 && a.next.length >= 3);
-  const nowIds = new Set(a.now.map(s => s.id));
-  for (const g of a.next) assert.ok(!nowIds.has(g.blocker.id) && g.unlocks.length, `блокер ${g.blocker.id} уже шаг «сейчас» или ничего не открывает`);
-  const iron = planView(ctxOf({ ...base, gameMode: 'ironman' }), { style: 'buy' });
+  assert.equal(a.now.length, 0, 'без выбора направления сайт шаги не навязывает');
+  assert.ok(a.directions.length >= 6 && a.directions.filter(d => d.hint).length === 1, 'направления на выбор, одна пометка «ближе всего»');
+  const b = planView(ctxOf(base), { focus: ['mining', 'slayers', 'нет-такой'] });
+  assert.deepEqual(b.focus, ['mining', 'slayers']);
+  assert.ok(b.now.length >= 2 && b.now.every(s => ['mining', 'slayers'].includes(s.branch)));
+  assert.equal(b.now[0].branch, 'mining'); assert.equal(b.now[1].branch, 'slayers');
+  assert.ok(!('more' in b), 'блока «другие направления» больше нет');
+  const iron = planView(ctxOf({ ...base, gameMode: 'ironman' }), { style: 'buy', focus: ['combat', 'mining'] });
   assert.equal(iron.style, 'farm', 'без рынка стиль «покупать» невозможен');
   assert.ok(!iron.now.some(s => s.how === 'buy' || s.how === 'farm-or-buy'));
   const stranded = planView(ctxOf({ ...base, gameMode: 'island' }));
   assert.equal(stranded.mode.id, 'island');
-  assert.ok(![...stranded.now, ...stranded.next.flatMap(g => g.unlocks)].some(s => s.id === 'feature:dark_auction'));
+  assert.ok(!stranded.directions.some(d => d.id === 'market'));
 });
 
-test('planView: слишком сильный босс Slayer не берётся в «сейчас», вместо него «Усилить сначала»; есть блок more', async () => {
+test('planView: слишком сильный босс Slayer не берётся в шаги, причина — в skipped и в «Усилить сначала»', async () => {
   const { planView } = await import('../src/plan/index.js');
   const m = newbieMember();
-  const ok = planView(ctxOf(m));
+  const ok = planView(ctxOf(m), { focus: ['slayers'] });
   assert.ok(ok.now.some(s => s.id === 'slayer_boss:zombie:2'));
-  const weak = planView(ctxOf(m), { slayerPlanFn: () => ({ tiers: [{ verdict: 'proven' }, { verdict: 'hard', lack: ['damage'] }] }) });
+  const weak = planView(ctxOf(m), { focus: ['slayers'], slayerPlanFn: () => ({ tiers: [{ verdict: 'proven' }, { verdict: 'hard', lack: ['damage'] }] }) });
   assert.ok(!weak.now.some(s => s.id === 'slayer_boss:zombie:2'));
+  assert.ok(weak.skipped.some(x => x.id === 'slayer_boss:zombie:2' && x.kind === 'power'));
   const g = weak.next.find(x => x.blocker.id === 'power:slayer_boss:zombie:2');
-  assert.ok(g && g.blocker.power && /Усилить сначала/.test(g.blocker.title.ru) && g.unlocks[0].id === 'slayer_boss:zombie:2');
-  assert.ok(Array.isArray(ok.more) && ok.more.length > 5, 'остальные направления в more');
-  assert.ok(!ok.more.some(s => ok.now.some(n => n.id === s.id)));
+  assert.ok(g && g.blocker.power && /Усилить сначала/.test(g.blocker.title.ru));
+});
+
+test('«по силам»: редкий дракон, закрытый источник, этап и вход в ветку отсекают цель с причиной', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const { feasibility, itemPath } = await import('../src/plan/feasible.js');
+  const price = id => ({ SUMMONING_EYE: 900000 }[id] || 0);
+  const own = makeCtx(ownercatMember(), null, null, { price });
+  const o = { market: true, style: 'auto', price, liquid: 75e6, me: 3 };
+  const sup = feasibility(own, 'mob:SUPERIOR_ENDER_DRAGON_BOSS', o);
+  assert.ok(!sup.ok && /4%/.test(sup.reason + '') || sup.kind === 'source', 'Superior: 4% призывов или сначала первый дракон');
+  const v = planView(own, { focus: ['dragons', 'dungeons'], allSkipped: true });
+  assert.ok(!v.now.some(s => s.id === 'mob:SUPERIOR_ENDER_DRAGON_BOSS'), 'Superior Dragon не шаг «сейчас»');
+  assert.ok(v.skipped.some(x => x.id === 'mob:SUPERIOR_ENDER_DRAGON_BOSS' && x.reason));
+  assert.ok(v.skipped.some(x => x.id === 'item:GIANTS_SWORD' && /M6|Floor VI|забег/.test(x.reason)), 'Giant\'s Sword: место не пройдено или шанс мал');
+  const nb = ctxOf(newbieMember());
+  const n = planView(nb, { focus: ['dungeons', 'dragons', 'slayers', 'combat'], allSkipped: true });
+  assert.ok(!n.directions.some(d => d.id === 'dungeons' || d.id === 'dragons'), 'новичку Dungeons и драконы не предлагаются');
+  assert.ok(n.skipped.some(x => x.id === 'item:BONZO_STAFF' && /Entrance/.test(x.reason)));
+  assert.ok(n.skipped.some(x => x.id === 'island:combat_3' && x.kind === 'stage'));
+  assert.ok(!n.now.some(s => /^slayer:(blaze|enderman|wolf):/.test(s.id)), 'уровни Slayer без победы над боссом не советуются');
+  assert.equal(itemPath(nb, 'ASPECT_OF_THE_END', { ...o, market: false, liquid: 0 }).ok, true, 'крафт из коллекции доступен');
+  for (const s of [...v.now, ...n.now]) assert.ok(s.title && s.branch);
+});
+
+test('«Дополнительные занятия»: нейтральные цели отдельным списком со строкой пользы из справочника', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const { buildRoadmap } = await import('../src/advisor/index.js');
+  const v = planView(ctxOf(newbieMember()), { focus: ['mining'], legacy: buildRoadmap(newbieMember(), {}, {}, {}) });
+  const fs = v.extras.find(x => x.id === 'feature:fairy_souls');
+  assert.ok(fs && /Backpack/.test(fs.gives) && /SkyBlock XP/.test(fs.gives));
+  assert.ok(v.extras.some(x => x.id === 'feature:minion_slots'));
+  assert.ok(v.extras.every(x => x.gives && x.gives.length > 20));
+  assert.ok(!v.directions.some(d => ['misc', 'minions', 'museum', 'bestiary'].includes(d.id)), 'занятия не направления');
+  assert.ok(Array.isArray(v.setup) && !v.now.some(s => s.id === 'feature:museum_api'));
 });
 
 test('branchView: срез ветки — ближайший шаг и блокеры только этой ветки', async () => {

@@ -292,7 +292,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   }
   // возможности и меню SkyBlock (data/feature-facts.json): узел на возможность, рёбра requires от условий открытия
   for (const [id, f] of Object.entries(FEATURE_FACTS.features)) {
-    nodes.set(`feature:${id}`, { id: `feature:${id}`, kind: 'feature', title: f.title, titleEn: f.titleEn, branch: f.branch, stage: f.stage, ...(f.icon ? { icon: f.icon } : {}), ...(f.note ? { note: f.note } : {}) });
+    nodes.set(`feature:${id}`, { id: `feature:${id}`, kind: 'feature', title: f.title, titleEn: f.titleEn, branch: f.branch, stage: f.stage, ...(f.icon ? { icon: f.icon } : {}), ...(f.note ? { note: f.note } : {}), ...(f.gives ? { gives: f.gives } : {}) });
     for (const need of f.requires) E(need, `feature:${id}`, 'requires');
   }
   // требования этажей, слееров, островов, Kuudra, мобов и вещей (data/progress-facts.json, вики): рёбра requires с источником
