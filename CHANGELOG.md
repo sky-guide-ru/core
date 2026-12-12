@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## Не выпущено (core#231, номер поставит выпуск, предложение 0.6.0)
+- plan: `planView` и страница «Маршрут» (api `/api/plan-view`, web `RoutePlan`): шаги по графу с «зачем / откуда / как», стили Авто/Покупать/Фармить, режимы Ironman/Stranded/Bingo, «Следующие этапы»; правила старого плана стали целями (`feature:*`, ступени навыков и Slayer), старый движок остался оценщиком условий (`check.rule`); howto Superior Dragon по вики
 - catalog: возможности и меню SkyBlock — узлы feature:* (Forge, Museum, Bestiary, Accessory Bag и слоты Redstone, Kat, Experimentation Table, God Potion, Dark Auction, Rift…) с условиями открытия (data/feature-facts.json); plan читает их оттуда, свои вехи удалены
 - plan: ступени лестниц снаряжения и линии аксессуаров — вещи справочника (item:ID), порядок и тиры из catalog/gear.js; свой id остался только у семейства Kuudra (ld:kuudra-armor:N)
 - catalog: узлы Crimson Isle в справочнике — crimson:faction, rep:any:N (1000/3000/7000/12000, титулы и SkyBlock XP), dojo:start и dojo:belt:* (data/crimson-facts.json); репутация ведёт к тирам Kuudra. plan: свои вехи Rift (зоны, таймчармы), фракции, репутации и Dojo удалены, берутся из справочника (rift_zone:*, item:RIFT_TROPHY_*)
