@@ -99,8 +99,8 @@ export function planView(ctx, opts = {}) {
     try { plans[key] ||= (opts.slayerPlanFn || slayerPlan)(m, key, kit, ctx.data?.slayerBossXpType?.[key] || ctx.data?.slayerBossXp || []); } catch { plans[key] = null; }
     const t = plans[key]?.tiers?.[+T - 1];
     if (!t || !(t.verdict === 'hard' || t.verdict === 'no' || (t.verdict === 'no-weapon' && t.dagger))) return null;
-    const lack = (t.lack || []).map(x => LACK_RU[x]?.replace(/^не хватает /, '') || x).join('; ');
-    return { verdict: t.verdict, text: t.verdict === 'no-weapon' ? 'нужны кинжалы для этого тира' : lack || 'пока не потянуть' };
+    const lack = (t.lack || []).map(x => ({ damage: 'урона', survive: 'живучести' }[x] || x)).join(' и ');
+    return { verdict: t.verdict, text: t.verdict === 'no-weapon' ? 'нужны кинжалы для этого тира' : lack ? `не хватает ${lack}` : 'пока не потянуть' };
   };
   const ready = p.now.filter(allowed).filter(s => { const w = weakness(s.forGoal || s.id); if (w) { weak.set(s.forGoal || s.id, w); return false; } return true; });
   const now = ready.slice(0, opts.max ?? 5).map(decorate);
