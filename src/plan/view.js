@@ -6,6 +6,7 @@ import { SOURCES, MILESTONES } from './graph.js';
 import { goalEdges } from './tree.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
+import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
 import { profileMode } from '../lib/profile-mode.js';
 
 export const STAGE_RU = { novice: 'Начало игры', early: 'Ранняя игра', mid: 'Середина игры', late: 'Поздняя игра', endgame: 'Endgame' };
@@ -88,7 +89,20 @@ export function planView(ctx, opts = {}) {
     return { ...s, why: why ? [{ to: null, why }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[info.stage] || null, legacy: leg, acquire,
       how: !isItem ? 'do' : !mode.market ? 'farm' : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy' };
   };
-  const ready = p.now.filter(allowed);
+  // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
+  const weak = new Map();
+  let kit = null; try { kit = typeof ctx.kit === 'function' ? ctx.kit() : null; } catch { kit = null; }
+  const plans = {};
+  const weakness = id => {
+    const mm = /^slayer_boss:(\w+):(\d)$/.exec(id); if (!mm || (!kit && !opts.slayerPlanFn) || mm[1] === 'vampire') return null;
+    const [, key, T] = mm;
+    try { plans[key] ||= (opts.slayerPlanFn || slayerPlan)(m, key, kit, ctx.data?.slayerBossXpType?.[key] || ctx.data?.slayerBossXp || []); } catch { plans[key] = null; }
+    const t = plans[key]?.tiers?.[+T - 1];
+    if (!t || !(t.verdict === 'hard' || t.verdict === 'no' || (t.verdict === 'no-weapon' && t.dagger))) return null;
+    const lack = (t.lack || []).map(x => LACK_RU[x]?.replace(/^не хватает /, '') || x).join('; ');
+    return { verdict: t.verdict, text: t.verdict === 'no-weapon' ? 'нужны кинжалы для этого тира' : lack || 'пока не потянуть' };
+  };
+  const ready = p.now.filter(allowed).filter(s => { const w = weakness(s.forGoal || s.id); if (w) { weak.set(s.forGoal || s.id, w); return false; } return true; });
   const now = ready.slice(0, opts.max ?? 5).map(decorate);
   // остальные направления: ближайший шаг каждой ветки, что не влез в верх (кратко)
   const more = ready.slice(opts.max ?? 5, (opts.max ?? 5) + (opts.moreMax ?? 16)).map(decorate).map(({ id, title, branch, icon, have, need, why, stageRu, type }) => ({ id, title, branch, icon, have, need, why, stageRu, type }));
@@ -107,5 +121,10 @@ export function planView(ctx, opts = {}) {
     const list = g.unlocks.filter(u => direct.has(u.id));
     return { ...g, unlocks: (list.length ? list : g.unlocks.slice(0, 1)).slice(0, 4).map(u => ({ id: u.id, title: u.title, branch: u.branch })) };
   }).sort((a, b) => /^collection:/.test(a.blocker.id) - /^collection:/.test(b.blocker.id) || b.unlocks.length - a.unlocks.length || a.blocker.id.localeCompare(b.blocker.id)).slice(0, opts.nextMax ?? 6);
+  // заблокированные силой боссы: блокер «Усилить сначала» с причиной
+  for (const [gid, w] of weak) {
+    const info = nodeInfo(gid);
+    next.unshift({ blocker: { id: `power:${gid}`, title: { ru: `Усилить сначала: ${w.text}`, en: `Get stronger first: ${w.text}` }, have: null, need: null, branch: MILESTONES[gid]?.branch || 'slayers', icon: info.icon, power: true }, unlocks: [{ id: gid, title: info.title, branch: MILESTONES[gid]?.branch || 'slayers' }] });
+  }
   return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, now, more, next };
 }

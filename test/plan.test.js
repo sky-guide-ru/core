@@ -481,3 +481,16 @@ test('planView: режим профиля и стиль; следующие эт
   assert.equal(stranded.mode.id, 'island');
   assert.ok(![...stranded.now, ...stranded.next.flatMap(g => g.unlocks)].some(s => s.id === 'feature:dark_auction'));
 });
+
+test('planView: слишком сильный босс Slayer не берётся в «сейчас», вместо него «Усилить сначала»; есть блок more', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const m = newbieMember();
+  const ok = planView(ctxOf(m));
+  assert.ok(ok.now.some(s => s.id === 'slayer_boss:zombie:2'));
+  const weak = planView(ctxOf(m), { slayerPlanFn: () => ({ tiers: [{ verdict: 'proven' }, { verdict: 'hard', lack: ['damage'] }] }) });
+  assert.ok(!weak.now.some(s => s.id === 'slayer_boss:zombie:2'));
+  const g = weak.next.find(x => x.blocker.id === 'power:slayer_boss:zombie:2');
+  assert.ok(g && g.blocker.power && /Усилить сначала/.test(g.blocker.title.ru) && g.unlocks[0].id === 'slayer_boss:zombie:2');
+  assert.ok(Array.isArray(ok.more) && ok.more.length > 5, 'остальные направления в more');
+  assert.ok(!ok.more.some(s => ok.now.some(n => n.id === s.id)));
+});
