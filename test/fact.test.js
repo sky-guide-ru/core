@@ -54,3 +54,21 @@ test('why: цепочка требований и ингредиентов до 
   assert.match(w, /способа в справочнике нет \(limited\)/);
   assert.equal(nameOf(cat, 'skill:combat:15'), 'Combat 15');
 });
+
+test('factCard: вещь призывает босса (ребро summons) — сколько штук и шанс варианта', () => {
+  const c2 = { ...cat, nodes: { ...cat.nodes, 'mob:SUPERIOR_ENDER_DRAGON_BOSS': { id: 'mob:SUPERIOR_ENDER_DRAGON_BOSS', kind: 'mob', title: 'Superior Ender Dragon', summonCount: 8, spawnChance: 0.04 } },
+    edges: [...cat.edges, { from: 'item:SUMMONING_EYE', to: 'mob:SUPERIOR_ENDER_DRAGON_BOSS', type: 'summons', count: 8, chance: 0.04 }] };
+  assert.match(factCard(c2, 'SUMMONING_EYE'), /Призывает: Superior Ender Dragon \(8×, шанс варианта 4%\)/);
+  assert.match(factCard(c2, 'mob:SUPERIOR_ENDER_DRAGON_BOSS'), /← Призывает \(1\):\n  - Summoning Eye/);
+});
+
+test('why: дроп с босса, которого призывают, ведёт к вещи призыва', () => {
+  const c2 = { ...cat, items: { ...cat.items, FRAG: { id: 'FRAG', name: 'Superior Dragon Fragment', kind: 'material', sources: ['drop:F'], labels: { path: { via: 'drop:F' } }, from: {} } },
+    sources: { ...cat.sources, 'drop:F': { kind: 'drop', output: 'FRAG', by: 'SUPERIOR_ENDER_DRAGON_BOSS', chance: 1, from: 'neu', id: 'drop:F' } },
+    nodes: { ...cat.nodes, 'mob:SUPERIOR_ENDER_DRAGON_BOSS': { id: 'mob:SUPERIOR_ENDER_DRAGON_BOSS', kind: 'mob', title: 'Superior Ender Dragon', spawnNote: 'рекомб-глаза поднимают шанс' } },
+    edges: [...cat.edges, { from: 'item:SUMMONING_EYE', to: 'mob:SUPERIOR_ENDER_DRAGON_BOSS', type: 'summons', count: 8, chance: 0.04 }] };
+  const w = why(c2, 'FRAG');
+  assert.match(w, /призыв: 8× Summoning Eye, шанс этого варианта 4% \(рекомб-глаза поднимают шанс\)/);
+  assert.match(w, /8× Summoning Eye \[SUMMONING_EYE\]/);
+  assert.match(w, /с Zealot/);
+});

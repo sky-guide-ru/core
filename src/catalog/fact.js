@@ -121,6 +121,8 @@ export function factCard(cat, id, { gameMode, edgeCap = 12 } = {}) {
     if (more) L.push(`  … ещё ${more} (--all)`);
     const used = cat.edges.filter(e => e.from === `item:${id}` && e.type === 'ingredient_of');
     if (used.length) L.push(`Идёт в крафт: ${used.slice(0, 8).map(e => nameOf(cat, e.to)).join(', ')}${used.length > 8 ? ` … +${used.length - 8}` : ''}`);
+    const sum = cat.edges.filter(e => e.from === `item:${id}` && e.type === 'summons');
+    if (sum.length) L.push(`Призывает: ${sum.map(e => `${nameOf(cat, e.to)} (${e.count}×${e.chance != null ? `, шанс варианта ${pct(e.chance)}` : ''})`).join(', ')}`);
     const un = (lb.unlocks || []).slice(0, 6);
     if (un.length && !used.length) L.push(`Открывает: ${un.map(u => nameOf(cat, u)).join(', ')}`);
     if (c.wiki) L.push(`Вики: ${c.wiki}`);
@@ -135,7 +137,7 @@ export function factCard(cat, id, { gameMode, edgeCap = 12 } = {}) {
   const nl = nodeLabel(id, cat.nodes);
   if (nl.stage || nl.branch) L.push(`Этап узла: ${nl.stage || '—'} · ветка: ${nl.branch || '—'}`);
   if (n.stub) L.push('Заглушка: ссылка есть, данных нет');
-  const names = { requires: 'Нужно для (требует это)', located_in: 'Находится здесь / расположен в', drops: 'Дроп', sells: 'Продаёт', travel: 'Путь', gathers: 'Добыча', catches: 'Улов', loot: 'Награды', next: 'Следующий', spawns: 'Спавнит', unlocks: 'Открывает', collect: 'Сбор', rewards: 'Награды', applies: 'Применяется', is: 'Есть', part_of: 'Часть' };
+  const names = { requires: 'Нужно для (требует это)', located_in: 'Находится здесь / расположен в', drops: 'Дроп', sells: 'Продаёт', travel: 'Путь', gathers: 'Добыча', catches: 'Улов', loot: 'Награды', next: 'Следующий', spawns: 'Спавнит', summons: 'Призывает', unlocks: 'Открывает', collect: 'Сбор', rewards: 'Награды', applies: 'Применяется', is: 'Есть', part_of: 'Часть' };
   const own = [id, ...(id.startsWith('item:') ? [] : [])];
   const incoming = cat.edges.filter(e => e.to === id), outgoing = cat.edges.filter(e => e.from === id);
   const needs = incoming.filter(e => e.type === 'requires');
@@ -181,7 +183,12 @@ export function why(cat, id, { gameMode, depth = 7 } = {}) {
       const bits = [best.kind, best.coins != null && `${best.coins.toLocaleString('en')} coins`, best.chanceText || (best.chance != null && pct(best.chance)), best.where && !cat.nodes[best.where] && best.where, best.req && strip(best.req)].filter(Boolean);
       out.push(`${sub}способ: ${bits.join(' · ')}`);
       const by = best.by && [`mob:${best.by}`, `npc:${best.by}`].find(x => cat.nodes[x]);
-      if (by) { out.push(`${sub}  с ${nameOf(cat, by)}`); const isl = cat.edges.find(e => e.from === by && e.type === 'located_in'); if (isl) out.push(`${sub}  где: ${nameOf(cat, isl.to)}`); }
+      if (by) {
+        out.push(`${sub}  с ${nameOf(cat, by)}`); const isl = cat.edges.find(e => e.from === by && e.type === 'located_in'); if (isl) out.push(`${sub}  где: ${nameOf(cat, isl.to)}`);
+        // босс, которого призывают вещью (Ender Dragon — 8 Summoning Eye): призыв — тоже звено цепочки
+        const sm = cat.edges.find(e => e.to === by && e.type === 'summons');
+        if (sm) { out.push(`${sub}  призыв: ${sm.count || 1}× ${nameOf(cat, sm.from)}${sm.chance != null ? `, шанс этого варианта ${pct(sm.chance)}` : ''}${cat.nodes[by]?.spawnNote ? ` (${strip(cat.nodes[by].spawnNote)})` : ''}`); walk(sm.from, d + 1, `${sub}    `, sm.count || 1); }
+      }
       if (best.where && cat.nodes[best.where]) walk(best.where, d + 1, `${sub}  `, 1);
       for (const i of best.inputs || []) walk(`item:${i.id}`, d + 1, `${sub}  `, i.count || 1);
     } else {

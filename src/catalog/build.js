@@ -20,6 +20,7 @@ import { essenceSources } from './sources/essence.js';
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
+const NPC_FACTS = JSON.parse(fs.readFileSync(new URL('./data/npc-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
@@ -282,6 +283,15 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     E(`fairy_souls:${island}`, `island:${island}`, 'located_in');
   }
   for (const g of groups) edges.push(...g.edges);
+  // факты NPC (data/npc-facts.json, вики): обмен Fairy Souls у Tia и т. п.; душам острова — ссылка на NPC обмена
+  for (const [id, f] of Object.entries(NPC_FACTS)) {
+    const n = nodes.get(`npc:${id}`);
+    if (!n || id.startsWith('$')) continue;
+    Object.assign(n, f);
+    if (id === 'TIA_THE_FAIRY_NPC') for (const x of nodes.values()) if (x.kind === 'fairy_souls') x.exchange = n.id;
+  }
+  // призыв боссов (data/mob-facts.json, вики): 8 Summoning Eye → Ender Dragon. Ребро summons не замок пути: шанс варианта — в узле моба
+  for (const m of mobNodes) if (m.summonItem && cards.has(m.summonItem)) E(`item:${m.summonItem}`, m.id, 'summons', { count: m.summonCount || 1, chance: m.spawnChance ?? null });
   // зоны Rift: какие таймчармы нужны для входа (data/rift-facts.json, вики)
   for (const [zone, f] of Object.entries(RIFT_FACTS.zones)) {
     nodes.set(`rift_zone:${zone}`, { id: `rift_zone:${zone}`, kind: 'rift_zone', title: zone, minRiftMinutes: f.minRiftMinutes || 0 });
