@@ -2,7 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## Не выпущено (core#231, номер поставит выпуск, предложение 0.6.0)
+## 0.5.54
+- plan: новый расчёт «Что делать» на графе справочника (`plan/view.js` planView). Выпущен без страницы: сайт показывает прежний план, расчёт отдаёт только api (`/v1/players/…/route`)
+- plan: направление выбирается одно за раз; направления — группы гайдов (`plan/directions.js`): Combat ⊃ Slayers, Dungeons, Kuudra, Dragons, Bestiary; Mining; Farming; Fishing; Foraging; Hunting; Rift; Навыки ⊃ Enchanting, Alchemy, Taming, питомцы
+- plan: проверка «по силам» (`plan/feasible.js`): этап цели, вход в ветку, путь добычи по способам справочника под режим профиля (`sourcesFor`), шанс, цена сундука и входа, замок Kat по Taming; «Дополнительные занятия» со строкой пользы (`gives` в feature-facts.json)
 - plan: `planView` и страница «Маршрут» (api `/api/plan-view`, web `RoutePlan`): шаги по графу с «зачем / откуда / как», стили Авто/Покупать/Фармить, режимы Ironman/Stranded/Bingo, «Следующие этапы»; правила старого плана стали целями (`feature:*`, ступени навыков и Slayer), старый движок остался оценщиком условий (`check.rule`); howto Superior Dragon по вики
 - catalog: возможности и меню SkyBlock — узлы feature:* (Forge, Museum, Bestiary, Accessory Bag и слоты Redstone, Kat, Experimentation Table, God Potion, Dark Auction, Rift…) с условиями открытия (data/feature-facts.json); plan читает их оттуда, свои вехи удалены
 - plan: ступени лестниц снаряжения и линии аксессуаров — вещи справочника (item:ID), порядок и тиры из catalog/gear.js; свой id остался только у семейства Kuudra (ld:kuudra-armor:N)

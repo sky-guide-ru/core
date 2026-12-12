@@ -472,13 +472,18 @@ test('planView: режим профиля и стиль; шаги только �
   const a = planView(ctxOf(base));
   assert.equal(a.mode.id, 'normal'); assert.equal(a.style, 'auto');
   assert.equal(a.now.length, 0, 'без выбора направления сайт шаги не навязывает');
-  assert.ok(a.directions.length >= 6 && a.directions.filter(d => d.hint).length === 1, 'направления на выбор, одна пометка «ближе всего»');
-  const b = planView(ctxOf(base), { focus: ['mining', 'slayers', 'нет-такой'] });
-  assert.deepEqual(b.focus, ['mining', 'slayers']);
-  assert.ok(b.now.length >= 2 && b.now.every(s => ['mining', 'slayers'].includes(s.branch)));
-  assert.equal(b.now[0].branch, 'mining'); assert.equal(b.now[1].branch, 'slayers');
+  assert.ok(a.directions.length >= 5 && a.directions.filter(d => d.hint).length === 1, 'направления на выбор, одна пометка «ближе всего»');
+  assert.ok(!a.directions.some(d => ['slayers', 'dungeons', 'kuudra', 'dragons'].includes(d.id)), 'Slayers и Dungeons — не отдельные направления');
+  assert.ok(a.directions.find(d => d.id === 'combat').branches.some(x => x.id === 'slayers'), 'Slayers внутри Combat, как в группах гайдов');
+  const b = planView(ctxOf(base), { focus: 'combat' });
+  assert.equal(b.focus, 'combat', 'направление одно');
+  assert.ok(b.now.length >= 2 && b.now.every(s => ['combat', 'slayers', 'bestiary', 'dungeons', 'kuudra', 'dragons'].includes(s.branch) && s.branchTitle));
+  assert.ok(new Set(b.now.map(s => s.branch)).size >= 2, 'по шагу из каждой ветки направления');
+  assert.equal(planView(ctxOf(base), { focus: ['mining', 'combat'] }).focus, 'mining', 'из списка берётся первое');
+  assert.equal(planView(ctxOf(base), { focus: 'нет-такого' }).focus, null);
+  assert.ok(planView(ctxOf(base), { focus: 'mining' }).now.every(s => s.branch === 'mining'));
   assert.ok(!('more' in b), 'блока «другие направления» больше нет');
-  const iron = planView(ctxOf({ ...base, gameMode: 'ironman' }), { style: 'buy', focus: ['combat', 'mining'] });
+  const iron = planView(ctxOf({ ...base, gameMode: 'ironman' }), { style: 'buy', focus: 'combat' });
   assert.equal(iron.style, 'farm', 'без рынка стиль «покупать» невозможен');
   assert.ok(!iron.now.some(s => s.how === 'buy' || s.how === 'farm-or-buy'));
   const stranded = planView(ctxOf({ ...base, gameMode: 'island' }));
@@ -489,9 +494,9 @@ test('planView: режим профиля и стиль; шаги только �
 test('planView: слишком сильный босс Slayer не берётся в шаги, причина — в skipped и в «Усилить сначала»', async () => {
   const { planView } = await import('../src/plan/index.js');
   const m = newbieMember();
-  const ok = planView(ctxOf(m), { focus: ['slayers'] });
+  const ok = planView(ctxOf(m), { branch: 'slayers', max: 6 });
   assert.ok(ok.now.some(s => s.id === 'slayer_boss:zombie:2'));
-  const weak = planView(ctxOf(m), { focus: ['slayers'], slayerPlanFn: () => ({ tiers: [{ verdict: 'proven' }, { verdict: 'hard', lack: ['damage'] }] }) });
+  const weak = planView(ctxOf(m), { branch: 'slayers', max: 6, slayerPlanFn: () => ({ tiers: [{ verdict: 'proven' }, { verdict: 'hard', lack: ['damage'] }] }) });
   assert.ok(!weak.now.some(s => s.id === 'slayer_boss:zombie:2'));
   assert.ok(weak.skipped.some(x => x.id === 'slayer_boss:zombie:2' && x.kind === 'power'));
   const g = weak.next.find(x => x.blocker.id === 'power:slayer_boss:zombie:2');
@@ -506,13 +511,13 @@ test('«по силам»: редкий дракон, закрытый исто�
   const o = { market: true, style: 'auto', price, liquid: 75e6, me: 3 };
   const sup = feasibility(own, 'mob:SUPERIOR_ENDER_DRAGON_BOSS', o);
   assert.ok(!sup.ok && /4%/.test(sup.reason + '') || sup.kind === 'source', 'Superior: 4% призывов или сначала первый дракон');
-  const v = planView(own, { focus: ['dragons', 'dungeons'], allSkipped: true });
+  const v = planView(own, { focus: 'combat', allSkipped: true });
   assert.ok(!v.now.some(s => s.id === 'mob:SUPERIOR_ENDER_DRAGON_BOSS'), 'Superior Dragon не шаг «сейчас»');
   assert.ok(v.skipped.some(x => x.id === 'mob:SUPERIOR_ENDER_DRAGON_BOSS' && x.reason));
   assert.ok(v.skipped.some(x => x.id === 'item:GIANTS_SWORD' && /M6|Floor VI|забег/.test(x.reason)), 'Giant\'s Sword: место не пройдено или шанс мал');
   const nb = ctxOf(newbieMember());
-  const n = planView(nb, { focus: ['dungeons', 'dragons', 'slayers', 'combat'], allSkipped: true });
-  assert.ok(!n.directions.some(d => d.id === 'dungeons' || d.id === 'dragons'), 'новичку Dungeons и драконы не предлагаются');
+  const n = planView(nb, { focus: 'combat', allSkipped: true });
+  assert.ok(!n.directions.find(d => d.id === 'combat').branches.some(x => x.id === 'dungeons' || x.id === 'dragons'), 'новичку Dungeons и драконы не предлагаются');
   assert.ok(n.skipped.some(x => x.id === 'item:BONZO_STAFF' && /Entrance/.test(x.reason)));
   assert.ok(n.skipped.some(x => x.id === 'island:combat_3' && x.kind === 'stage'));
   assert.ok(!n.now.some(s => /^slayer:(blaze|enderman|wolf):/.test(s.id)), 'уровни Slayer без победы над боссом не советуются');
@@ -523,7 +528,7 @@ test('«по силам»: редкий дракон, закрытый исто�
 test('«Дополнительные занятия»: нейтральные цели отдельным списком со строкой пользы из справочника', async () => {
   const { planView } = await import('../src/plan/index.js');
   const { buildRoadmap } = await import('../src/advisor/index.js');
-  const v = planView(ctxOf(newbieMember()), { focus: ['mining'], legacy: buildRoadmap(newbieMember(), {}, {}, {}) });
+  const v = planView(ctxOf(newbieMember()), { focus: 'mining', legacy: buildRoadmap(newbieMember(), {}, {}, {}) });
   const fs = v.extras.find(x => x.id === 'feature:fairy_souls');
   assert.ok(fs && /Backpack/.test(fs.gives) && /SkyBlock XP/.test(fs.gives));
   assert.ok(v.extras.some(x => x.id === 'feature:minion_slots'));

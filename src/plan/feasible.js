@@ -2,6 +2,7 @@
 // здесь — то, чего в требованиях нет: этап цели против этапа игрока, реальный путь добычи вещи по справочнику
 // (где падает, с каким шансом, пройдено ли это место), цена входа и редкий исход (Superior — 4% призывов).
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
+import { sourcesFor } from '../catalog/modes.js';
 import { MILESTONES } from './graph.js';
 import { getCatalog } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
@@ -37,6 +38,8 @@ function reqOk(ctx, req) {
 
 function sourceOk(ctx, s, o, depth, seen) {
   const r = reqOk(ctx, s.req); if (!r.ok) return r;
+  // замок способа — узел справочника (Kat поднимает редкость только с нужным Taming)
+  if (s.reqNode && /^(skill|hotm|slayer|catacombs):/.test(s.reqNode) && !statusOf(ctx, s.reqNode).done) return fail('req', `нужен ${ru(s.reqNode)}`, { need: s.reqNode });
   if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') {
     if (s.where && !reached(ctx, s.where)) return fail('source', `падает в «${ru(s.where)}», а это место ещё не пройдено`, { need: s.where });
     const ch = Math.max(0, s.chance || 0, ...(s.chests || []).map(c => c.chance || 0));
@@ -74,10 +77,11 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
   const it = getCatalog()?.items?.[item];
   if (!it || seen.has(item)) return OK;
   seen.add(item);
-  const srcs = (it.sources || []).map(x => getCatalog().sources?.[x]).filter(Boolean);
+  // способы под режим профиля: дроп мобов Stranded обычному игроку не считается (catalog/modes.js)
+  const srcs = sourcesFor(item, getCatalog(), (ctx.m || ctx.member || ctx)?.gameMode).sources;
   if (!srcs.length) return OK;
   let worst = null;
-  for (const s of srcs) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && worst.kind !== 'odds')) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
+  for (const s of srcs) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
   return worst;
 }
 

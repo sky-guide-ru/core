@@ -10,6 +10,7 @@ import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
 import { masterReadiness } from '../calc/power.js';
 import { feasibility } from './feasible.js';
+import { directionOf, directionTitle, directionOrder, branchTitle } from './directions.js';
 import { godActive, godHours } from '../guides/alchemy.js';
 import { profileMode } from '../lib/profile-mode.js';
 
@@ -196,13 +197,22 @@ export function planView(ctx, opts = {}) {
   const offRole = s => { if (!/^item:/.test(s.id) || !cls) return false; const cat = getCatalog()?.items?.[s.id.slice(5)]?.category; return (cls === 'archer' && /^(SWORD|LONGSWORD)$/.test(cat || '')) || (cls === 'berserk' && cat === 'BOW'); };
   const byBranch = new Map();
   for (const s of [...main.filter(x => !offRole(x)), ...main.filter(offRole)]) (byBranch.get(s.branch) || byBranch.set(s.branch, []).get(s.branch)).push(s);
-  // направления на выбор игрока: ветки, где есть посильный шаг. hint — куда ближе всего, но выбирает игрок
-  const directions = [...byBranch.entries()].map(([id, list], i) => ({ id, icon: nodeInfo(list[0].id).icon, title: list[0].title, have: list[0].have, need: list[0].need, count: list.length, hint: i === 0 }));
-  const focus = [...new Set(opts.focus || [])].filter(b => byBranch.has(b));
-  // шаги только по выбранным направлениям: сначала ближайший шаг каждого, потом следующие
+  // направления на выбор игрока — группы гайдов сайта (Combat ⊃ Slayers, Dungeons…); выбирается ОДНО. hint — куда ближе всего, но выбирает игрок
+  const dirs = new Map();
+  for (const [b, list] of byBranch) { const id = directionOf(b); (dirs.get(id) || dirs.set(id, []).get(id)).push({ id: b, title: branchTitle(b), count: list.length, icon: nodeInfo(list[0].id).icon, first: list[0] }); }
+  const hintDir = byBranch.size ? directionOf([...byBranch.keys()][0]) : null;
+  const directions = [...dirs.entries()].sort((x, y) => directionOrder(x[0]) - directionOrder(y[0])).map(([id, bs]) => ({ id, title: directionTitle(id), icon: bs[0].icon, count: bs.reduce((n, x) => n + x.count, 0), hint: id === hintDir,
+    step: { title: bs[0].first.title, have: bs[0].first.have, need: bs[0].first.need }, branches: bs.map(({ first, ...x }) => x) }));
+  // выбор: одно направление (или одна ветка — для среза в гайде); старый список берём по первому значению
+  const want = opts.branch ? null : [].concat(opts.focus || [])[0] || null;
+  const focus = dirs.has(want) ? want : null;
+  const focusBranches = opts.branch ? (byBranch.has(opts.branch) ? [opts.branch] : []) : focus ? dirs.get(focus).map(x => x.id) : [];
+  const inFocus = b => (opts.branch ? b === opts.branch : !!focus && directionOf(b) === focus);
+  // шаги только по выбранному направлению: сначала ближайший шаг каждой его ветки, потом следующие
+  const max = opts.max ?? (focusBranches.length > 1 ? 6 : 4);
   const picked = [];
-  for (let i = 0; picked.length < (opts.max ?? 4) && focus.some(b => byBranch.get(b)[i]); i++) for (const b of focus) { const s = byBranch.get(b)[i]; if (s && picked.length < (opts.max ?? 4)) picked.push(s); }
-  const now = picked.map(decorate);
+  for (let i = 0; picked.length < max && focusBranches.some(b => byBranch.get(b)[i]); i++) for (const b of focusBranches) { const st = byBranch.get(b)[i]; if (st && picked.length < max) picked.push(st); }
+  const now = picked.map(decorate).map(x => ({ ...x, branchTitle: branchTitle(x.branch) }));
   const more = [];
   // следующие этапы: цели, которым что-то мешает, сгруппированы по ближайшему блокеру («сделай X — откроется A, B»)
   // что мешает самому блокеру (его невыполненные требования): «Master Mode M1: сначала Floor VII: победа»
@@ -232,7 +242,7 @@ export function planView(ctx, opts = {}) {
   const seenSkip = new Set();
   const KIND_ORDER = ['power', 'cost', 'odds', 'source', 'stage'];
   skipped.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
-  const skippedOut = skipped.filter(x => (opts.allSkipped || (focus.includes(x.branch) && x.kind !== 'stage' && x.kind !== 'req')) && !seenSkip.has(x.id) && seenSkip.add(x.id)).slice(0, opts.allSkipped ? 999 : 5);
+  const skippedOut = skipped.filter(x => (opts.allSkipped || (inFocus(x.branch) && x.kind !== 'stage' && x.kind !== 'req')) && !seenSkip.has(x.id) && seenSkip.add(x.id)).slice(0, opts.allSkipped ? 999 : 5);
   return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next };
 }
 
@@ -241,7 +251,7 @@ export function planView(ctx, opts = {}) {
  * @returns {{ stage, mode, style, branch, step: object|null, next: object[] }} step — ближайший готовый шаг ветки (полный), next — что мешает дальше в этой ветке
  */
 export function branchView(ctx, branch, opts = {}) {
-  const v = planView(ctx, { ...opts, focus: [branch], max: 1, nextMax: 60 });
+  const v = planView(ctx, { ...opts, branch, max: 1, nextMax: 60 });
   return { stage: v.stage, mode: v.mode, style: v.style, branch, step: v.now[0] || null, skipped: v.skipped, next: v.next.filter(g => g.blocker.branch === branch || g.unlocks.some(u => u.branch === branch)) };
 }
 
