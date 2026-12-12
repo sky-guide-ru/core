@@ -22,7 +22,8 @@ const MOB_GOAL = { THUNDER_SC: 'ms:fishing-thunder', LORD_JAWBUS_SC: 'ms:fishing
   MAGMA_SLUG_SC: 'ms:fishing-lava-rod', MOOGMA_SC: 'ms:fishing-lava-rod', LAVA_FLAME_SC: 'ms:fishing-lava-rod', TAURUS_SC: 'ms:fishing-lava-rod',
   LAVA_BLAZE_SC: 'ms:fishing-lava-rod', LAVA_PIGMAN_SC: 'ms:fishing-lava-rod' };
 // источники, которых нет в NEU, — по вики (hypixelskyblock.minecraft.wiki, проверено 12.12.2026)
-const WIKI_LEAF = { TITANIUM_ORE: 'ms:mining-dwarven', DIVAN_ALLOY: 'ms:mining-hollows', DIVAN_FRAGMENT: 'ms:mining-hollows' }; // Titanium — Mithril в Dwarven Mines; Alloy и Fragment — Crystal Nucleus
+const WIKI_LEAF = { TITANIUM_ORE: 'ms:mining-dwarven', DIVAN_ALLOY: 'ms:mining-hollows', DIVAN_FRAGMENT: 'ms:mining-hollows',
+  GIANT_FRAGMENT_BIGFOOT: 'floor:F7', GIANT_FRAGMENT_BOULDER: 'floor:F7', GIANT_FRAGMENT_DIAMOND: 'floor:F7', GIANT_FRAGMENT_LASER: 'floor:F7' }; // Giant Fragments (Precursor Relics): гиганты Watcher на Floor VII, шанс 35% (вики, страницы предметов и мобов) // Titanium — Mithril в Dwarven Mines; Alloy и Fragment — Crystal Nucleus
 // предметы, источника которых нет в NEU, — по вики (проверено 12.12.2026): магазин NPC, аукцион, крафт из коллекции
 const WIKI_ITEM = {
   STARTER_LAVA_ROD: [{ from: 'ms:crimson-isle', kind: 'npc_shop' }], // Odger на вершине Blazing Volcano, бесплатно при первом разговоре
@@ -30,6 +31,12 @@ const WIKI_ITEM = {
   ...Object.fromEntries(['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => [`SALMON_${x}`, [{ from: 'col:RAW_FISH-1', kind: 'collection' }]])), // коллекция Raw Salmon VI + 24 Enchanted Raw Salmon
 };
 const LEGACY = new Set(['AUGER_ROD']); // убран из игры (вики: Legacy), тир лестницы закрывает Rod of the Sea
+// пробелы, которые закрывают другие рёбра графа (причина записана в materials.json → gapNotes)
+const GAP_NOTES = {
+  CROPIE: 'падает при 2 частях Tater Armor; цепочка Squash → Fermento → Helianthus закрыта рёбрами тиров лестницы фермерской брони (каждый падает в броне предыдущего), уровней Garden вики не называет',
+  SQUASH: 'падает в броне Cropie/Fermento/Helianthus, ребро тира уже есть', FERMENTO: 'падает в броне Squash/Fermento/Helianthus, ребро тира уже есть', HELIANTHUS: 'падает в броне Fermento/Helianthus, ребро тира уже есть',
+  HYPERGOLIC_IONIZED_CERAMICS: 'выпадает из Inferno Minion при топливе Hypergolic — закроется целью Minions', GRIFFIN_FEATHER: 'Diana, Mythological Ritual — цель события позже', FLEXBONE: 'рыбалка в Tomb Floodway — позже', REFINED_MINERAL: 'Mining Fiesta — событие, цель позже',
+};
 const gaps = new Set(); // вещи, у которых NEU не знает источника
 
 function trace(id, depth, seen, out, via) {
@@ -68,7 +75,7 @@ for (const m of Object.values(g.milestones)) for (const id of new Set([...(m.ite
   if (uniq.length) items[id] = uniq;
 }
 const sorted = Object.fromEntries(Object.entries(items).sort(([a], [b]) => a.localeCompare(b)));
-fs.writeFileSync(new URL('../src/plan/data/materials.json', import.meta.url), JSON.stringify({ source: 'NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js', generated: new Date().toISOString().slice(0, 10), gaps: [...gaps].sort(), items: sorted }, null, 1) + '\n');
+fs.writeFileSync(new URL('../src/plan/data/materials.json', import.meta.url), JSON.stringify({ source: 'NEU (рецепты, кузница, сундуки этажей, дроп слееров) через catalog/sources/neu.js', generated: new Date().toISOString().slice(0, 10), gaps: [...gaps].sort(), gapNotes: Object.fromEntries([...gaps].sort().filter(g => GAP_NOTES[g]).map(g => [g, GAP_NOTES[g]])), items: sorted }, null, 1) + '\n');
 console.log('предметов с источниками:', Object.keys(sorted).length);
 const cats = {};
 for (const l of Object.values(sorted)) for (const o of l) cats[o.kind] = (cats[o.kind] || 0) + 1;

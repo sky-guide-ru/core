@@ -5,10 +5,6 @@
   "CROPIE",
   "FERMENTO",
   "FLEXBONE",
-  "GIANT_FRAGMENT_BIGFOOT",
-  "GIANT_FRAGMENT_BOULDER",
-  "GIANT_FRAGMENT_DIAMOND",
-  "GIANT_FRAGMENT_LASER",
   "GRIFFIN_FEATHER",
   "HELIANTHUS",
   "HYPERGOLIC_IONIZED_CERAMICS",
@@ -17,6 +13,16 @@
   "ROUGH_RUBY_GEM",
   "SQUASH"
  ],
+ "gapNotes": {
+  "CROPIE": "падает при 2 частях Tater Armor; цепочка Squash → Fermento → Helianthus закрыта рёбрами тиров лестницы фермерской брони (каждый падает в броне предыдущего), уровней Garden вики не называет",
+  "FERMENTO": "падает в броне Squash/Fermento/Helianthus, ребро тира уже есть",
+  "FLEXBONE": "рыбалка в Tomb Floodway — позже",
+  "GRIFFIN_FEATHER": "Diana, Mythological Ritual — цель события позже",
+  "HELIANTHUS": "падает в броне Fermento/Helianthus, ребро тира уже есть",
+  "HYPERGOLIC_IONIZED_CERAMICS": "выпадает из Inferno Minion при топливе Hypergolic — закроется целью Minions",
+  "REFINED_MINERAL": "Mining Fiesta — событие, цель позже",
+  "SQUASH": "падает в броне Cropie/Fermento/Helianthus, ребро тира уже есть"
+ },
  "items": {
   "ABYSSAL_BOOTS": [
    {
@@ -49,8 +55,8 @@
   "ASTRAEA": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "NECRON_BLADE"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_BOULDER"
    },
    {
     "from": "floor:M7",
@@ -1150,8 +1156,8 @@
   "HYPERION": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "NECRON_BLADE"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_LASER"
    },
    {
     "from": "floor:M7",
@@ -1554,8 +1560,8 @@
   "POWER_WITHER_BOOTS": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "WITHER_BOOTS"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_DIAMOND"
    },
    {
     "from": "floor:M7",
@@ -1566,8 +1572,8 @@
   "POWER_WITHER_CHESTPLATE": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "WITHER_CHESTPLATE"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_DIAMOND"
    },
    {
     "from": "floor:M7",
@@ -1578,8 +1584,8 @@
   "POWER_WITHER_HELMET": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "WITHER_HELMET"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_DIAMOND"
    },
    {
     "from": "floor:M7",
@@ -1590,8 +1596,8 @@
   "POWER_WITHER_LEGGINGS": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "WITHER_LEGGINGS"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_DIAMOND"
    },
    {
     "from": "floor:M7",
@@ -1671,8 +1677,8 @@
   "SCYLLA": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "NECRON_BLADE"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_BIGFOOT"
    },
    {
     "from": "floor:M7",
@@ -2176,8 +2182,8 @@
   "VALKYRIE": [
    {
     "from": "floor:F7",
-    "kind": "dungeon_chest",
-    "via": "NECRON_BLADE"
+    "kind": "wiki_drop",
+    "via": "GIANT_FRAGMENT_DIAMOND"
    },
    {
     "from": "floor:M7",

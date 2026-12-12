@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.36
+- plan: Giant Fragments (Hyperion, Scylla, Astraea, Necron) привязаны к Floor VII по вики
 - plan: цели Dragons (The End, Superior Dragon) и Dark Auction; источники Midas Staff, Superior Dragon Armor, Machine Gun Bow, Salmon Armor, Starter Lava Rod закрыты по вики
 - plan: источники вещей целей из NEU и вики — 114 предметов вместо 95 (Forge по HotM, Titanium и Crystal Nucleus, морские существа, этажи Master Mode); значки сверяются со справочником, исправлены 5 ванильных id
 - plan: межветочные связи — цели с вещами из чужой ветки получают рёбра-источники (коллекции, сундуки данжей, дропы слееров по рецептам NEU), со «Старта» остаётся только доступное с нуля (19 рёбер вместо 27), тесты на оба правила
