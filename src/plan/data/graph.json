@@ -1074,6 +1074,43 @@
     "dojoPoints": 7000
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Dojo: пояс Black за сумму очков 7000 и +160 000 Combat XP"
+  },
+  "ms:vanquisher": {
+   "title": "Vanquisher: первое убийство",
+   "titleEn": "Vanquisher: first kill",
+   "branch": "kuudra",
+   "stage": "late",
+   "check": {
+    "bestiaryKill": [
+     "^vanquisher",
+     "^$^"
+    ]
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Vanquisher: редкий моб Crimson Isle, шанс 1/640 с любого убитого моба (растёт после 640/960/1280 убийств), зависит от Tracking"
+  },
+  "ms:matriarch": {
+   "title": "Matriarch: Heavy Pearl",
+   "titleEn": "Matriarch: Heavy Pearl",
+   "branch": "kuudra",
+   "stage": "mid",
+   "event": true,
+   "verified": false,
+   "check": {
+    "event": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, The Matriarch: 3 Heavy Pearl в сутки в Matriarch's Lair (Belly of the Beast), Matriarch's Perfume даёт до 4 раз в сутки; по профилю не проверяется"
+  },
+  "ms:kuudra-keys": {
+   "title": "Ключи Kuudra для платного сундука",
+   "titleEn": "Kuudra keys for the paid chest",
+   "branch": "kuudra",
+   "stage": "mid",
+   "event": true,
+   "verified": false,
+   "check": {
+    "event": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Kuudra: платный сундук открывает ключ своего тира (Hot…Infernal); откуда ключ берут, не сверено; по профилю не проверяется"
   }
  },
  "requires": [
@@ -1903,6 +1940,30 @@
     "ms:crimson-isle"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Dojo: на Crimson Isle (Combat 22)",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:vanquisher",
+   "needs": [
+    "ms:crimson-isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Vanquisher: спавнится на Crimson Isle",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:matriarch",
+   "needs": [
+    "ms:crimson-isle"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, The Matriarch: Matriarch's Lair на Crimson Isle",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:kuudra-keys",
+   "needs": [
+    "kuudra:basic"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Kuudra: ключи тира для платного сундука",
    "checked": "2026-12-12"
   }
  ],
@@ -3018,6 +3079,15 @@
   },
   "ms:dojo-belt-black": {
    "icon": "DOJO_BLACK_BELT"
+  },
+  "ms:vanquisher": {
+   "icon": "VANQUISHER_MONSTER"
+  },
+  "ms:matriarch": {
+   "icon": "HEAVY_PEARL"
+  },
+  "ms:kuudra-keys": {
+   "icon": "KUUDRA_INFERNAL_TIER_KEY"
   }
  }
 }

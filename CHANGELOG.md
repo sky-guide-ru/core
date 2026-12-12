@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.36
+- plan: Crimson Isle — Vanquisher, Matriarch (Heavy Pearl), ключи Kuudra; Combat 22 для острова и Dojo сверен с вики (было 24 до 0.19.5)
 - plan: Crimson Isle — фракция, титулы репутации (1000–12000) как поставщики тиров Kuudra, Dojo и пояса по очкам
 - plan: ветка Rift — вход с SkyBlock Level 12, 9 зон (вход по таймчармам, вики), 8 таймчармов, Enigma Cloak, путь к Vampire Slayer
 - plan: Essence и перки — цели по типам (Undead, Wither, Spider, Ice, Dragon, Gold, Diamond, Crimson, Forest, Fossil) с источниками и магазинами; Glacite Tunnels
