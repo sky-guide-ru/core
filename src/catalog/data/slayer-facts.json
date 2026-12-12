@@ -49,9 +49,24 @@
       "arrows": "all",
       "ability": "none",
       "abilityFromTier": 5,
-      "note": "Запрета на стрелы нет; Aspect of the Dragons и Ice Spray Wand не действуют, у T5 иммунитет к урону способностей. Egg Sacs сбивают луком.",
+      "note": "Стрелы действуют (запрета на вики нет, владелец подтвердил по игре 13.12.2026), основной урон обычно ближний бой. Aspect of the Dragons и Ice Spray Wand не действуют, у T5 иммунитет к урону способностей.",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Broodfather",
-      "checked": "2026-12-13"
+      "checked": "2026-12-13",
+      "eggSacs": {
+        "note": "Egg Sacs в фазе Web of Lies сбивают стрелами: Spider Shortbow ×2, Mosquito Shortbow ×3 (способность лука), чара Duplex удваивает урон по Egg Sacs.",
+        "bows": {
+          "SPIDER_SHORTBOW": 2,
+          "MOSQUITO_BOW": 3
+        },
+        "enchant": {
+          "ultimate_reiterate": 2
+        },
+        "wiki": [
+          "https://hypixelskyblock.minecraft.wiki/w/Spider_Shortbow",
+          "https://hypixelskyblock.minecraft.wiki/w/Mosquito_Shortbow",
+          "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Broodfather"
+        ]
+      }
     },
     "wolf": {
       "arrows": "none",
