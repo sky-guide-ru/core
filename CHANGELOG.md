@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.58
+- hypixel-news: `touchedBy(post, cat, { guides })` и `nameIndex(cat)` — «что затронуто» постом Hypixel: вещи и узлы справочника из текста поста, новые имена («Added X»), которых в справочнике нет, затронутые гайды.
+- catalog: `watch.js` — `watchDiff(prev, cat)` разносит правки полей вещей по источнику (`c.from`): из Hypixel входят сразу, остальные (`holdUnreviewed`) держатся на прошлом значении до «Принять»; `changeId`/`fingerprint` — ключ правки.
+
 ## 0.5.57
 - plan: у шага-вещи поле `obtain` — «как выполнить» по шагам: `{ kind, title, steps[], place { name, island, coords, warp }, total }`. Берётся из разбора «как получить» (`analysis/obtain.js` buildObtainGuide, его передаёт api через `planView(ctx, { obtain })`: NPC, остров, ближайший варп, координаты, цена) либо из шага квеста справочника.
 - catalog: квесты с наградой за шаг — `data/quest-facts.json` и `catalog/quests.js` questStep(itemId). Первый квест — Romero and Juliette (10 шагов: где Romero, координаты, что просит, что отнести Juliette; вики). Шаг 4 требует Crimson Isle (progress-facts).
