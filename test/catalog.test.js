@@ -512,3 +512,14 @@ test('Схема острова и маршрут: тропы SkyHanni по зо
   assert.equal(islandRoute('hub', cat, { to: [0, 0, 0] }), null);
   assert.equal(islandRoute('crimson_isle', cat, { to: [NaN, 0] }), null);
 });
+
+test('слой фактов владельца применяется при сборке: ребро убрано, отчёт сохранён, остальное не тронуто', () => {
+  const e = cat.edges.find(x => x.type === 'ingredient_of');
+  const key = `${e.from}>${e.to}>${e.type}${e.via ? '>' + e.via : ''}`;
+  const facts = [{ op: 'disable', kind: 'facts', key, by: 'владелец', at: '2026-12-12T10:00:00Z', why: 'проверка', src: 'вики', checked: '2026-12-12' }, { op: 'disable', kind: 'facts', key: 'nope>nope>requires', by: 'в', at: 'x', why: 'п', src: 'в', checked: '2026-12-12' }];
+  const c2 = buildCatalog({ hypixel, neu, skyhanni, now: Date.UTC(2026, 11, 3), facts });
+  assert.equal(c2.edges.length, cat.edges.length - 1);
+  assert.deepEqual(c2.facts.applied, [key]);
+  assert.equal(c2.facts.orphaned.length, 1);
+  assert.equal(cat.facts, undefined);
+});
