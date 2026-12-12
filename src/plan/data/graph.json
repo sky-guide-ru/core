@@ -1242,21 +1242,6 @@
   "item:HELLFIRE_ROD": {
    "icon": "HELLFIRE_ROD"
   },
-  "ld:kuudra-armor:0": {
-   "icon": "CRIMSON_CHESTPLATE"
-  },
-  "ld:kuudra-armor:1": {
-   "icon": "HOT_CRIMSON_CHESTPLATE"
-  },
-  "ld:kuudra-armor:2": {
-   "icon": "BURNING_CRIMSON_CHESTPLATE"
-  },
-  "ld:kuudra-armor:3": {
-   "icon": "FIERY_CRIMSON_CHESTPLATE"
-  },
-  "ld:kuudra-armor:4": {
-   "icon": "INFERNAL_CRIMSON_CHESTPLATE"
-  },
   "item:MINERAL_HELMET": {
    "icon": "MINERAL_CHESTPLATE"
   },

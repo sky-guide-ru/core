@@ -526,7 +526,7 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "ld:kuudra-armor:0",
+   "to": "item:CRIMSON_CHESTPLATE",
    "needs": [
     "kuudra:basic"
    ],

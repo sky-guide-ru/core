@@ -19,14 +19,14 @@ const { wiki: WIKI_PET, mobGoal: MOB_GOAL, npcGoal: NPC_GOAL, npcWhere: NPC_WHER
 const GENERATED = '2026-12-12';
 const ladderPets = () => { const out = {}; for (const [activity, list] of Object.entries(PET_LADDERS)) for (const p of list) { if (p.event) continue; if (out[p.type] && out[p.type].stage <= p.stage) continue; const r = petRecipe(p.type); if (r) out[p.type] = { activity, stage: p.stage, tier: p.tier, ...r }; } return out; };
 
-export const petId = type => `pet:${type}`;
+export const petId = (type, tier) => `item:${type};${tier}`; // питомец справочника: вещь «ТИП;редкость»
 
 export function petGoals() {
   const milestones = {}, requires = [], opens = [], sources = [];
   for (const [type, p0] of Object.entries(ladderPets())) {
     const w = WIKI_PET[type];
     const p = { ...p0, ...(w?.coll ? { coll: w.coll && { ...w.coll, req: `${w.how}` } } : {}), ...(w?.slayer ? { slayer: w.slayer } : {}) };
-    const id = petId(type);
+    const id = petId(type, p.tier);
     const how = p.coll ? `крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? `крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? `сундук ${p.floor}` : p.mob ? `дроп: ${p.mob}` : p.npc ? `магазин NPC ${p.npc}` : w?.how || null;
     milestones[id] = { title: p.name, titleEn: p.name, branch: BRANCH[p.activity] || 'taming', stage: STAGE[p.stage] || 'mid', check: { pet: type }, ...(p.icon ? { icon: p.icon } : {}), ...(w?.verified === false ? { verified: false } : {}), note: how ? `${how}; цель редкости — через Kat` : 'питомец; редкость поднимает Kat', pet: type };
     const needs = [];

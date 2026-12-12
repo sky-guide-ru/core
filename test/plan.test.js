@@ -367,14 +367,15 @@ test('значки целей есть в справочнике NEU (иначе
 test('питомцы — цели графа: родитель там, откуда питомец получается', async () => {
   const { goalEdges } = await import('../src/plan/tree.js');
   const { MILESTONES } = await import('../src/plan/graph.js');
-  const pets = Object.keys(MILESTONES).filter(id => id.startsWith('pet:'));
+  const petGoal = t => pets.find(id => MILESTONES[id].pet === t);
+  const pets = Object.keys(MILESTONES).filter(id => MILESTONES[id].pet);
   assert.ok(pets.length >= 50, `питомцев в графе: ${pets.length}`);
   const edges = goalEdges();
   const from = (to, f) => edges.some(e => e.to === to && e.from === f);
-  assert.ok(from('pet:MOOSHROOM_COW', 'collection:MYCEL:1'), 'Mooshroom Cow — после коллекции Mycelium');
-  assert.ok(from('pet:MOLE', 'hotm:4'), 'Mole — Forge с HotM 4');
-  assert.ok(from('pet:SCATHA', 'island:crystal_hollows'), 'Scatha — Crystal Hollows');
-  assert.ok(from('pet:SPIRIT', 'floor:F4'), 'Spirit — сундук F4');
+  assert.ok(from(petGoal('MOOSHROOM_COW'), 'collection:MYCEL:1'), 'Mooshroom Cow — после коллекции Mycelium');
+  assert.ok(from(petGoal('MOLE'), 'hotm:4'), 'Mole — Forge с HotM 4');
+  assert.ok(from(petGoal('SCATHA'), 'island:crystal_hollows'), 'Scatha — Crystal Hollows');
+  assert.ok(from(petGoal('SPIRIT'), 'floor:F4'), 'Spirit — сундук F4');
   for (const id of pets) assert.ok(edges.some(e => e.to === id), `у питомца ${id} нет родителя`);
 });
 

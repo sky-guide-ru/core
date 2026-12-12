@@ -29,13 +29,13 @@ export function ladderGoals() {
     if (SKIP.has(l.id)) continue;
     let prev = null;
     l.tiers.forEach((t, i) => {
-      const first = (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : null);
-      const id = first ? `item:${first}` : `ld:${l.id}:${i}`; // ступень = вещь справочника; у семейства Kuudra по префиксу вещи нет
+      const first = (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : null) || (l.kind === 'kuudra-armor' ? `${t.prefix}${l.families[0]}_CHESTPLATE` : null);
+      const id = `item:${first}`; // ступень = вещь справочника (у Kuudra — часть первого семейства с префиксом тира)
       milestones[id] = {
         title: t.name, titleEn: t.name, branch: BRANCH(l.id),
         stage: STAGES[Math.min(STAGES.length - 1, Math.floor((i / Math.max(1, l.tiers.length)) * STAGES.length))],
         check: { ladderTier: [l.id, i] }, note: t.note, ladder: l.id,
-        item: (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : undefined),
+        item: first || undefined,
         items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
