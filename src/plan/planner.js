@@ -83,7 +83,8 @@ export function planFor(ctx, opts = {}) {
   const now = [...best.values()].sort(cmp).slice(0, opts.branch ? 1 : max);
   // ближайший блокер как отдельный этап уже виден среди ready; в next остаются шаги, где блокеров немного
   const next = blocked.sort((a, b) => a.blockers.length - b.blockers.length || cmp(a, b));
-  return { stage: playerStage(ctx.m || ctx.member || ctx), now, next };
+  // all — все готовые шаги по порядку важности (страница сама выбирает по направлениям игрока и проверяет «по силам»)
+  return { stage: playerStage(ctx.m || ctx.member || ctx), now, next, all: ready.filter(x => !support(x)).sort(cmp) };
 }
 
 /** Срез одной ветки: тот же расчёт, что и на странице, для блока в гайде. */
