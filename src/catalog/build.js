@@ -297,6 +297,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   }
   // требования этажей, слееров, островов, Kuudra, мобов и вещей (data/progress-facts.json, вики): рёбра requires с источником
   for (const r of PROGRESS_FACTS.requires) for (const need of r.needs) E(need, r.to, 'requires', { src: r.src, checked: r.checked, ...(r.note ? { note: r.note } : {}), progress: true });
+  // ветка, этап и название узлов прогресса (HotM, HotF, Garden, острова) — data/progress-facts.json
+  for (const [id, f] of Object.entries(PROGRESS_FACTS.nodes || {})) if (nodes.has(id)) Object.assign(nodes.get(id), { ...f, ...(f.title ? { planTitle: f.title } : {}) });
   // Crimson Isle: фракция, репутация (пороги тиров Kuudra и титулы) и пояса Dojo (data/crimson-facts.json, вики)
   nodes.set('crimson:faction', { id: 'crimson:faction', kind: 'faction', title: 'Фракция Crimson Isle', via: CRIMSON_FACTS.faction.via });
   E('island:crimson_isle', 'crimson:faction', 'requires');

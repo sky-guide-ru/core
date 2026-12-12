@@ -13,6 +13,8 @@ export const getCatalog = () => CAT;
 export const catalogNode = id => { const n = CAT?.nodes; return n instanceof Map ? n.get(id) : n?.[id]; };
 // виды узлов справочника, которые в «Что делать» сами цели (остальные — условия на чужих целях)
 export const GOAL_KINDS = new Set(['feature', 'faction', 'reputation', 'dojo', 'dojo_belt', 'rift_zone']);
+// узлы прогресса: цели маршрута, у которых ветка, этап и название лежат в справочнике (data/progress-facts.json)
+export const META_KINDS = ['hotm_level', 'hotf_level', 'garden_level', 'island'];
 export const isCatalogGoal = id => GOAL_KINDS.has(catalogNode(id)?.kind);
 /** Линии аксессуаров из рёбер upgrades_to справочника: [{ root, chain: [id…], names: […] }], от младшей ступени к старшей */
 export function accessoryLines() {

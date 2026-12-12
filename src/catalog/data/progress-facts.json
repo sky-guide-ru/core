@@ -583,5 +583,258 @@
    "src": "вики hypixelskyblock.minecraft.wiki, Kuudra Keys: покупка у Mage/Barbarian Emissary, тир Hot+ требует репутации",
    "checked": "2026-12-12"
   }
- ]
+ ],
+ "nodes": {
+  "island:hub": {
+   "title": "Hub (старт)",
+   "titleEn": "Hub (start)",
+   "branch": "combat",
+   "stage": "novice"
+  },
+  "island:mining_3": {
+   "title": "Dwarven Mines",
+   "titleEn": "Dwarven Mines",
+   "branch": "mining",
+   "stage": "early"
+  },
+  "island:crystal_hollows": {
+   "title": "Crystal Hollows",
+   "titleEn": "Crystal Hollows",
+   "branch": "mining",
+   "stage": "mid"
+  },
+  "island:crimson_isle": {
+   "title": "Crimson Isle",
+   "titleEn": "Crimson Isle",
+   "branch": "kuudra",
+   "stage": "mid"
+  },
+  "island:garden": {
+   "title": "Garden",
+   "titleEn": "Garden",
+   "branch": "farming",
+   "stage": "early"
+  },
+  "hotm:1": {
+   "title": "Heart of the Mountain 1",
+   "titleEn": "Heart of the Mountain 1",
+   "branch": "mining",
+   "stage": "early"
+  },
+  "hotm:2": {
+   "title": "Heart of the Mountain 2",
+   "titleEn": "Heart of the Mountain 2",
+   "branch": "mining",
+   "stage": "early"
+  },
+  "hotm:3": {
+   "title": "Heart of the Mountain 3",
+   "titleEn": "Heart of the Mountain 3",
+   "branch": "mining",
+   "stage": "early"
+  },
+  "hotm:4": {
+   "title": "Heart of the Mountain 4",
+   "titleEn": "Heart of the Mountain 4",
+   "branch": "mining",
+   "stage": "mid"
+  },
+  "hotm:5": {
+   "title": "Heart of the Mountain 5",
+   "titleEn": "Heart of the Mountain 5",
+   "branch": "mining",
+   "stage": "mid"
+  },
+  "hotm:6": {
+   "title": "Heart of the Mountain 6",
+   "titleEn": "Heart of the Mountain 6",
+   "branch": "mining",
+   "stage": "mid"
+  },
+  "hotm:7": {
+   "title": "Heart of the Mountain 7",
+   "titleEn": "Heart of the Mountain 7",
+   "branch": "mining",
+   "stage": "late"
+  },
+  "hotm:8": {
+   "title": "Heart of the Mountain 8",
+   "titleEn": "Heart of the Mountain 8",
+   "branch": "mining",
+   "stage": "late"
+  },
+  "hotm:9": {
+   "title": "Heart of the Mountain 9",
+   "titleEn": "Heart of the Mountain 9",
+   "branch": "mining",
+   "stage": "endgame"
+  },
+  "hotm:10": {
+   "title": "Heart of the Mountain 10",
+   "titleEn": "Heart of the Mountain 10",
+   "branch": "mining",
+   "stage": "endgame"
+  },
+  "garden:2": {
+   "title": "Garden 2",
+   "titleEn": "Garden Level 2",
+   "branch": "farming",
+   "stage": "early"
+  },
+  "garden:3": {
+   "title": "Garden 3",
+   "titleEn": "Garden Level 3",
+   "branch": "farming",
+   "stage": "early"
+  },
+  "garden:4": {
+   "title": "Garden 4",
+   "titleEn": "Garden Level 4",
+   "branch": "farming",
+   "stage": "early"
+  },
+  "garden:5": {
+   "title": "Garden 5",
+   "titleEn": "Garden Level 5",
+   "branch": "farming",
+   "stage": "mid"
+  },
+  "garden:6": {
+   "title": "Garden 6",
+   "titleEn": "Garden Level 6",
+   "branch": "farming",
+   "stage": "mid"
+  },
+  "garden:7": {
+   "title": "Garden 7",
+   "titleEn": "Garden Level 7",
+   "branch": "farming",
+   "stage": "mid"
+  },
+  "garden:8": {
+   "title": "Garden 8",
+   "titleEn": "Garden Level 8",
+   "branch": "farming",
+   "stage": "mid"
+  },
+  "garden:9": {
+   "title": "Garden 9",
+   "titleEn": "Garden Level 9",
+   "branch": "farming",
+   "stage": "late"
+  },
+  "garden:10": {
+   "title": "Garden 10",
+   "titleEn": "Garden Level 10",
+   "branch": "farming",
+   "stage": "late"
+  },
+  "garden:11": {
+   "title": "Garden 11",
+   "titleEn": "Garden Level 11",
+   "branch": "farming",
+   "stage": "late"
+  },
+  "garden:12": {
+   "title": "Garden 12",
+   "titleEn": "Garden Level 12",
+   "branch": "farming",
+   "stage": "late"
+  },
+  "garden:13": {
+   "title": "Garden 13",
+   "titleEn": "Garden Level 13",
+   "branch": "farming",
+   "stage": "endgame"
+  },
+  "garden:14": {
+   "title": "Garden 14",
+   "titleEn": "Garden Level 14",
+   "branch": "farming",
+   "stage": "endgame"
+  },
+  "garden:15": {
+   "title": "Garden 15",
+   "titleEn": "Garden Level 15",
+   "branch": "farming",
+   "stage": "endgame"
+  },
+  "hotf:1": {
+   "title": "Heart of the Forest 1",
+   "titleEn": "Heart of the Forest 1",
+   "branch": "foraging",
+   "stage": "early",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "hotf:2": {
+   "title": "Heart of the Forest 2",
+   "titleEn": "Heart of the Forest 2",
+   "branch": "foraging",
+   "stage": "early",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "hotf:3": {
+   "title": "Heart of the Forest 3",
+   "titleEn": "Heart of the Forest 3",
+   "branch": "foraging",
+   "stage": "mid",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "hotf:4": {
+   "title": "Heart of the Forest 4",
+   "titleEn": "Heart of the Forest 4",
+   "branch": "foraging",
+   "stage": "mid",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "hotf:5": {
+   "title": "Heart of the Forest 5",
+   "titleEn": "Heart of the Forest 5",
+   "branch": "foraging",
+   "stage": "mid",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "hotf:6": {
+   "title": "Heart of the Forest 6",
+   "titleEn": "Heart of the Forest 6",
+   "branch": "foraging",
+   "stage": "late",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "hotf:7": {
+   "title": "Heart of the Forest 7",
+   "titleEn": "Heart of the Forest 7",
+   "branch": "foraging",
+   "stage": "late",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "hotf:8": {
+   "title": "Heart of the Forest 8",
+   "titleEn": "Heart of the Forest 8",
+   "branch": "foraging",
+   "stage": "endgame",
+   "note": "вики hypixelskyblock.minecraft.wiki, Heart of the Forest: Tier 8 добавлен в 0.27 (историю правок смотри на странице)"
+  },
+  "island:combat_3": {
+   "title": "Драконы The End: первый убитый",
+   "titleEn": "The End dragons: first kill",
+   "branch": "dragons",
+   "stage": "mid",
+   "note": "вики hypixelskyblock.minecraft.wiki, The End и Ender Dragon: в The End с Combat 12, дракон зовётся 8 Summoning Eyes в Dragon's Nest; глаза падают с Special Zealot"
+  },
+  "island:fishing_1": {
+   "title": "Backwater Bayou",
+   "titleEn": "Backwater Bayou",
+   "branch": "fishing",
+   "stage": "early",
+   "note": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: Fishing 5 и разговор с Captain Baha в Fishing Outpost (разговор по профилю не виден)"
+  },
+  "island:mineshaft": {
+   "title": "Glacite Tunnels",
+   "titleEn": "Glacite Tunnels",
+   "branch": "mining",
+   "stage": "late",
+   "note": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: открываются с HotM 7 и заданием Beyond the Wall"
+  }
+ }
 }

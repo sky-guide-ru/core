@@ -73,5 +73,128 @@
  },
  "feature:accessory_bag_redstone_9": {
   "conds": true
+ },
+ "island:hub": {
+  "always": true
+ },
+ "island:mining_3": {
+  "conds": true
+ },
+ "island:crystal_hollows": {
+  "crystals": true
+ },
+ "island:crimson_isle": {
+  "conds": true
+ },
+ "island:garden": {
+  "garden": "started"
+ },
+ "hotm:1": {
+  "hotm": 1
+ },
+ "hotm:2": {
+  "hotm": 2
+ },
+ "hotm:3": {
+  "hotm": 3
+ },
+ "hotm:4": {
+  "hotm": 4
+ },
+ "hotm:5": {
+  "hotm": 5
+ },
+ "hotm:6": {
+  "hotm": 6
+ },
+ "hotm:7": {
+  "hotm": 7
+ },
+ "hotm:8": {
+  "hotm": 8
+ },
+ "hotm:9": {
+  "hotm": 9
+ },
+ "hotm:10": {
+  "hotm": 10
+ },
+ "garden:2": {
+  "gardenLevel": 2
+ },
+ "garden:3": {
+  "gardenLevel": 3
+ },
+ "garden:4": {
+  "gardenLevel": 4
+ },
+ "garden:5": {
+  "gardenLevel": 5
+ },
+ "garden:6": {
+  "gardenLevel": 6
+ },
+ "garden:7": {
+  "gardenLevel": 7
+ },
+ "garden:8": {
+  "gardenLevel": 8
+ },
+ "garden:9": {
+  "gardenLevel": 9
+ },
+ "garden:10": {
+  "gardenLevel": 10
+ },
+ "garden:11": {
+  "gardenLevel": 11
+ },
+ "garden:12": {
+  "gardenLevel": 12
+ },
+ "garden:13": {
+  "gardenLevel": 13
+ },
+ "garden:14": {
+  "gardenLevel": 14
+ },
+ "garden:15": {
+  "gardenLevel": 15
+ },
+ "hotf:1": {
+  "hotf": 1
+ },
+ "hotf:2": {
+  "hotf": 2
+ },
+ "hotf:3": {
+  "hotf": 3
+ },
+ "hotf:4": {
+  "hotf": 4
+ },
+ "hotf:5": {
+  "hotf": 5
+ },
+ "hotf:6": {
+  "hotf": 6
+ },
+ "hotf:7": {
+  "hotf": 7
+ },
+ "hotf:8": {
+  "hotf": 8
+ },
+ "island:combat_3": {
+  "bestiaryKill": [
+   "_dragon_100$",
+   "^(master_|reindrake)"
+  ]
+ },
+ "island:fishing_1": {
+  "conds": true
+ },
+ "island:mineshaft": {
+  "hotm": 7
  }
 }

@@ -5,7 +5,7 @@ import { loadNeu, neu } from '../src/neu.js';
 import { loadWiki } from '../src/wiki.js';
 import { buildCatalog } from '../src/catalog/index.js';
 import { PET_LADDERS } from '../src/guides/pets.js';
-import { GOAL_KINDS } from '../src/plan/catalog-link.js';
+import { GOAL_KINDS, META_KINDS } from '../src/plan/catalog-link.js';
 import { setCatalog, MILESTONES } from '../src/plan/graph.js';
 
 await loadNeu();
@@ -28,7 +28,7 @@ for (const id of want) {
 }
 const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → моб: откуда падают дропы мобов
 const nodes = {};
-const goalNodes = Object.values(cat.nodes).filter(n => GOAL_KINDS.has(n.kind)); // фракция, репутация, Dojo, зоны Rift
+const goalNodes = Object.values(cat.nodes).filter(n => GOAL_KINDS.has(n.kind) || (META_KINDS.includes(n.kind) && n.branch)); // фракция, репутация, Dojo, зоны Rift
 for (const n of goalNodes) nodes[n.id] = n;
 const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'next') && (nodes[e.to] || e.progress));
 for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, island: cat.nodes[`npc:${s.by}`].island };
