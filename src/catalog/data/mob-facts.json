@@ -1,4 +1,58 @@
 {
-  "$comment": "Факты мобов, которых нет в NEU и вики-таблицах дропа. alsoKills — другой моб, который появляется рядом при убийстве этого, и шанс на одно убийство (поле mob.alsoKills). Сверено с вики 2026-12-12.",
-  "ZEALOT_MONSTER": { "alsoKills": { "ZEALOT_SPECIAL_MONSTER": 0.002381 } }
+  "$comment": "Факты мобов, которых нет в NEU и вики-таблицах дропа. alsoKills — другой моб, который появляется рядом при убийстве этого, и шанс на одно убийство (поле mob.alsoKills). summonItem/summonCount/summonWhere — чем и где призывают босса (ребро summons от вещи к мобу), spawnChance — шанс, что выпадет этот вариант, spawnNote — уточнение. Ender Dragon: вики hypixelskyblock.minecraft.wiki/w/Ender_Dragon, сверено 2026-12-12 (8 Summoning Eye на алтаре Dragon's Nest; 6 вариантов по 16%, Superior 4%).",
+  "ZEALOT_MONSTER": {
+    "alsoKills": {
+      "ZEALOT_SPECIAL_MONSTER": 0.002381
+    }
+  },
+  "PROTECTOR_ENDER_DRAGON_BOSS": {
+    "summonItem": "SUMMONING_EYE",
+    "summonCount": 8,
+    "summonWhere": "Dragon's Nest (The End), алтарь в центре",
+    "spawnChance": 0.16,
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  },
+  "OLD_ENDER_DRAGON_BOSS": {
+    "summonItem": "SUMMONING_EYE",
+    "summonCount": 8,
+    "summonWhere": "Dragon's Nest (The End), алтарь в центре",
+    "spawnChance": 0.16,
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  },
+  "WISE_ENDER_DRAGON_BOSS": {
+    "summonItem": "SUMMONING_EYE",
+    "summonCount": 8,
+    "summonWhere": "Dragon's Nest (The End), алтарь в центре",
+    "spawnChance": 0.16,
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  },
+  "UNSTABLE_ENDER_DRAGON_BOSS": {
+    "summonItem": "SUMMONING_EYE",
+    "summonCount": 8,
+    "summonWhere": "Dragon's Nest (The End), алтарь в центре",
+    "spawnChance": 0.16,
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  },
+  "YOUNG_ENDER_DRAGON_BOSS": {
+    "summonItem": "SUMMONING_EYE",
+    "summonCount": 8,
+    "summonWhere": "Dragon's Nest (The End), алтарь в центре",
+    "spawnChance": 0.16,
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  },
+  "STRONG_ENDER_DRAGON_BOSS": {
+    "summonItem": "SUMMONING_EYE",
+    "summonCount": 8,
+    "summonWhere": "Dragon's Nest (The End), алтарь в центре",
+    "spawnChance": 0.16,
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  },
+  "SUPERIOR_ENDER_DRAGON_BOSS": {
+    "summonItem": "SUMMONING_EYE",
+    "summonCount": 8,
+    "summonWhere": "Dragon's Nest (The End), алтарь в центре",
+    "spawnChance": 0.04,
+    "spawnNote": "каждый Summoning Eye с Recombobulator 3000 поднимает шанс: 1 глаз — 12.5%, все 8 — 100%",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  }
 }

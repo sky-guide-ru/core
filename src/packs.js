@@ -391,7 +391,11 @@ export function loadPacks(dir = config.packsDir) {
   // Скачанный сам официальный пак лежит в data/packs-auto/ (папка packs/ в Docker только для чтения)
   const auto = autoPacksDir();
   const official = path.join(auto, OFFICIAL_PACK_FILE);
-  if (dir === config.packsDir && fs.existsSync(official) && !entries.some(e => path.basename(e) === OFFICIAL_PACK_FILE)) entries.push(official);
+  // Свежий скачанный пак главнее одноимённого файла в packs/: там мог остаться устаревший ручной архив (на проде 1406 предметов вместо 1890)
+  if (dir === config.packsDir && fs.existsSync(official)) {
+    for (let i = entries.length - 1; i >= 0; i--) if (path.basename(entries[i]) === OFFICIAL_PACK_FILE) entries.splice(i, 1);
+    entries.push(official);
+  }
   const rank = n => { const l = path.basename(n).toLowerCase(); const i = order.findIndex(o => l.includes(o)); return i < 0 ? 99 : i; };
   entries.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   for (const old of packs.list) old.close?.(); // перезагрузка паков: закрыть старые архивы

@@ -156,6 +156,9 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       mob = { id: `WIKI_${squash(full)}`, name: full, level: num(j.level) || null, coins: num(j.coins), combatXp: num(j.combat_xp), from: 'wiki' };
       mobs.set(mob.id, mob); neuByName.set(full.toLowerCase(), mob);
     }
+    // «Crypt Ghoul (Stranded)», «Magma Cube Stranded» — мобы режима Stranded: их дроп только для профиля Stranded (game_mode island)
+    const stranded = /(?:\(Stranded\)|\sStranded)$/.test(full);
+    if (stranded) mob.modes = ['island'];
     if (w && !mob.island) { mob.island = w.island; mob.zones = w.zones; if (w.condition) mob.condition = w.condition; }
     // этаж Catacombs: «The Catacombs - Floor VI» (Master Mode — тоже)
     // «Floor III-VII» — все этажи диапазона
@@ -175,7 +178,7 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       // requirement — уровень, без которого вещь не падает («Zombie Slayer 7»)
       // «16-32» — диапазон: как у NEU, в count нижняя граница, а пределы в «Drop Count: x16-32»
       const rng = /^(\d[\d,]*)\s*-\s*(\d[\d,]*)$/.exec(clean((d.count || [])[0]));
-      if (!BOSS_FLOOR[mob.id]) add({ kind: 'drop', output: id, count: (rng ? num(rng[1]) : num((d.count || [])[0])) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: rng ? [`Drop Count: x${num(rng[1])}-${num(rng[2])}`] : [], ...(d.requirement ? { req: clean(d.requirement) } : {}) });
+      if (!BOSS_FLOOR[mob.id]) add({ ...(stranded ? { modes: ['island'] } : {}), kind: 'drop', output: id, count: (rng ? num(rng[1]) : num((d.count || [])[0])) || 1, by: mob.id, chance: chanceOf(ch[0]), chanceText: ch[0] || null, extra: rng ? [`Drop Count: x${num(rng[1])}-${num(rng[2])}`] : [], ...(d.requirement ? { req: clean(d.requirement) } : {}) });
     }
   }
   // лут сундуков Catacombs: одна запись на вещь и этаж — сундук с лучшим шансом, остальные сундуки в chests
