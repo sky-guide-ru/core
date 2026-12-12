@@ -41,6 +41,7 @@ function derivedIcon(id) {
   if ((m = /^ms:skill-(\w+)-\d+$/.exec(id))) return SKILL_ICON[m[1]] || 'DIAMOND_SWORD';
   if ((m = /^ms:slayer-(\w+)-\d+$/.exec(id))) return SLAYER[m[1]]?.[1] || null;
   if (/^ms:cata-\d+$/.test(id)) return 'DUNGEON_STONE';
+  if (/^ms:essence-/.test(id)) return null;
   if ((m = /^ms:coll-(\w+)$/.exec(id))) return { farming: 'GOLD_HOE', mining: 'DIAMOND_PICKAXE', combat: 'DIAMOND_SWORD', foraging: 'LOG:3', fishing: 'FISHING_ROD', rift: 'ENDER_PEARL' }[m[1]] || null;
   if ((m = /^col:(.+)$/.exec(id))) return m[1];
   return null;

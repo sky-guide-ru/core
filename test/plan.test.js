@@ -374,3 +374,20 @@ test('питомцы — цели графа: родитель там, отку�
   assert.ok(from('pet:SPIRIT', 'floor:F4'), 'Spirit — сундук F4');
   for (const id of pets) assert.ok(edges.some(e => e.to === id), `у питомца ${id} нет родителя`);
 });
+
+test('Essence: цель на каждый магазин перков, у каждой есть источник в другой ветке', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  const shops = JSON.parse(fs.readFileSync(new URL('../src/stash/data/essenceshops.json', import.meta.url)));
+  const SKIPPED = new Set(['SAFARI']); // магазин Critter Safari (июль 2026): источники на вики пока не описаны
+  const edges = goalEdges();
+  for (const k of Object.keys(shops)) {
+    const type = k.replace(/^ESSENCE_/, '');
+    if (SKIPPED.has(type)) continue;
+    const id = `ms:essence-${type.toLowerCase()}`;
+    assert.ok(MILESTONES[id], `нет цели ${id}`);
+    assert.ok(edges.some(e => e.to === id && MILESTONES[e.from]?.branch !== 'essence'), `у ${id} нет источника`);
+  }
+  assert.ok(edges.some(e => e.from === 'kuudra:basic' && e.to === 'ms:essence-crimson'));
+  assert.ok(edges.some(e => e.from === 'ms:mining-glacite' && e.to === 'ms:essence-fossil'));
+});

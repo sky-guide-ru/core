@@ -756,6 +756,16 @@
     "conds": true
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Accessory Bag: каждые 10 Accessory Power дают 1 Tuning Point у Maxwell"
+  },
+  "ms:mining-glacite": {
+   "title": "Glacite Tunnels",
+   "titleEn": "Glacite Tunnels",
+   "branch": "mining",
+   "stage": "late",
+   "check": {
+    "hotm": 7
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: открываются с HotM 7 и заданием Beyond the Wall"
   }
  },
  "requires": [
@@ -1487,6 +1497,14 @@
     "mp:10"
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Magical Power: 1 Tuning Point за каждые 10 Accessory Power",
+   "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:mining-glacite",
+   "needs": [
+    "hotm:7"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: требуется HotM 7",
    "checked": "2026-12-12"
   }
  ],
@@ -2407,6 +2425,9 @@
   },
   "ms:acc-tuning": {
    "icon": "ACCESSORY_ENRICHMENT"
+  },
+  "ms:mining-glacite": {
+   "icon": "GLACITE"
   }
  }
 }
