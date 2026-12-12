@@ -620,3 +620,34 @@ test('старый шаг цепляется к цели, только когд�
     if (/^catacombs:/.test(s.id)) assert.equal(s.legacy, null, s.id);
   }
 });
+
+test('«как выполнить»: шаг квеста из справочника и разбор «как получить» вместо сырой английской строки', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const { questStep } = await import('../src/catalog/quests.js');
+  const { requiresOk } = await import('../src/plan/feasible.js');
+  const q = questStep('WEDDING_RING_0');
+  assert.equal(q.step, 1);
+  assert.ok(/Juliette/.test(q.lines[0]) && /-456/.test(q.lines[1]) && /Yellow Rock/.test(q.lines[2]));
+  assert.equal(questStep('WEDDING_RING_9').of, 10);
+  assert.equal(questStep('ASPECT_OF_THE_END'), null);
+  const nb = ctxOf(newbieMember());
+  assert.equal(requiresOk(nb, 'WEDDING_RING_3').ok, false, 'шаг 4 квеста — на Crimson Isle');
+  const obtain = id => ({ methods: [{ kind: 'trade', title: 'Stranded', steps: [{ text: 'x', warn: true }] }, { kind: 'npc', best: true, title: `Купить у NPC (${id})`, total: 10000, place: { name: 'Combat Merchant', islandRu: 'Hub', coords: [-50, 69, -67], warp: { warp: 'stonks' } }, steps: [{ text: 'Отправляйся: Hub' }, { text: 'Купи' }] }] });
+  const v = planView(nb, { focus: 'accessories', max: 60, obtain });
+  const ring = v.now.find(s => s.id === 'item:WEDDING_RING_0');
+  if (ring) { assert.equal(ring.obtain.kind, 'quest'); assert.ok(ring.obtain.steps.length >= 4); }
+  const other = v.now.find(s => /^item:/.test(s.id) && s.id !== 'item:WEDDING_RING_0');
+  assert.equal(other.obtain.kind, 'npc');
+  assert.deepEqual(other.obtain.place, { name: 'Combat Merchant', island: 'Hub', coords: [-50, 69, -67], warp: 'stonks' });
+  assert.equal(other.obtain.steps.length, 2);
+});
+
+test('описание Hypixel «как получить» показывается по-русски, названия — как в игре', async () => {
+  const { obtainRu } = await import('../src/catalog/obtain-text.js');
+  assert.equal(obtainRu('Purchased from Anita in Garden.'), 'Купить у Anita: Garden.');
+  assert.equal(obtainRu('Earned upon completing Trial of Fire I.'), 'Награда за Trial of Fire I.');
+  assert.equal(obtainRu('Dropped rarely from Kuudra - Burning Tier or higher.'), 'Редкий дроп: Kuudra - Burning Tier и выше.');
+  assert.equal(obtainRu('Purchased at the Dark Auction.'), 'Купить на Dark Auction.');
+  assert.equal(obtainRu('Something unknown.'), 'Something unknown.');
+  assert.equal(obtainRu('Mining Fiesta: редкий дроп с руд'), 'Mining Fiesta: редкий дроп с руд');
+});

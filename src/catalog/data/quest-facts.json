@@ -1,0 +1,155 @@
+{
+ "$comment": "Квесты с пошаговыми наградами: кто, где (координаты), что просит и что отдаёт. Читает «Что делать» (catalog/quests.js). Только сверенное с вики, со ссылкой.",
+ "romero_juliette": {
+  "title": "Romero and Juliette",
+  "start": {
+   "npc": "Juliette",
+   "island": "The Park",
+   "place": "Jungle Island, отдельный островок на самом верху джунглей",
+   "coords": [
+    -415,
+    130,
+    -121
+   ]
+  },
+  "giver": "Romero",
+  "note": "Для завершения всего квеста нужен Combat 22. Предметы забираются, кроме Tuxedo и вещей для Intelligence на шаге 7.",
+  "src": "вики hypixelskyblock.minecraft.wiki, Romero and Juliette (таблица шагов и Further Details), Juliette (координаты)",
+  "checked": "2026-12-13",
+  "steps": [
+   {
+    "n": 1,
+    "reward": "WEDDING_RING_0",
+    "island": "The Park",
+    "place": "пещера под Savanna Woodland, ниже NPC Master Tactician Funk",
+    "coords": [
+     -456,
+     100,
+     30
+    ],
+    "ask": "1 Yellow Rock",
+    "hint": "добывается из золотой руды в пещерах Savanna Woodland, кирка без Silk Touch",
+    "gift": "Poorly Wrapped Rock"
+   },
+   {
+    "n": 2,
+    "reward": "WEDDING_RING_1",
+    "island": "Hub",
+    "place": "Village, у хижины NPC Marco",
+    "coords": [
+     106,
+     72,
+     50
+    ],
+    "ask": "15 Poppy",
+    "hint": "в описании шага на вики названо 16, возьми с запасом",
+    "gift": "Rose Bouquet"
+   },
+   {
+    "n": 3,
+    "reward": "WEDDING_RING_2",
+    "island": "Hub",
+    "place": "Graveyard, у Emerald Altar",
+    "coords": [
+     -118,
+     74,
+     -171
+    ],
+    "ask": "64 Emerald",
+    "gift": "Fake Emerald Altar"
+   },
+   {
+    "n": 4,
+    "reward": "WEDDING_RING_3",
+    "island": "Crimson Isle",
+    "place": "у входа на остров, подземная ферма Nether Wart",
+    "coords": [
+     -389,
+     94,
+     -479
+    ],
+    "ask": "1 Enchanted Red Mushroom Block",
+    "hint": "это 25 600 Red Mushroom",
+    "gift": "Mushroom & Warts Stew"
+   },
+   {
+    "n": 5,
+    "reward": "WEDDING_RING_4",
+    "island": "Hub",
+    "place": "Mountain, деревянная площадка со стороны Ruins",
+    "coords": [
+     -54,
+     169,
+     73
+    ],
+    "ask": "Rabbit VI Potion на основе Coffee",
+    "hint": "Coffee продаёт Bartender; в зелье идут Enchanted Rabbit Foot и Enchanted Glowstone, Splash не подходит",
+    "gift": "Chunk of the Moon"
+   },
+   {
+    "n": 6,
+    "reward": "WEDDING_RING_5",
+    "island": "Gold Mine",
+    "place": "Golemforge, рядом с NPC Golemsmith Gertrude",
+    "coords": [
+     15,
+     70,
+     -293
+    ],
+    "ask": "1 Enchanted Lava Bucket",
+    "gift": "Secret Gift for Juliette"
+   },
+   {
+    "n": 7,
+    "reward": "WEDDING_RING_6",
+    "island": "Hub",
+    "place": "Wilderness, дом на дереве с красно-белой крышей рядом с Tia the Fairy",
+    "coords": [
+     145,
+     112,
+     114
+    ],
+    "ask": "1 291 Intelligence (это 1 391 Mana)",
+    "hint": "предмет не забирает: нужен сам стат в момент разговора",
+    "gift": "Solved Rubix Prism"
+   },
+   {
+    "n": 8,
+    "reward": "WEDDING_RING_7",
+    "island": "Hub",
+    "place": "Colosseum, справа от входа у малого бассейна",
+    "coords": [
+     176,
+     66,
+     129
+    ],
+    "ask": "1 Emerald Blade",
+    "hint": "годится и клинок, сданный в Museum",
+    "gift": "Poem of True Love"
+   },
+   {
+    "n": 9,
+    "reward": "WEDDING_RING_8",
+    "island": "Mushroom Desert",
+    "place": "маленький дом",
+    "coords": [
+     297,
+     87,
+     -562
+    ],
+    "ask": "1 Flower Minion",
+    "hint": "продаётся на Dark Auction; обычно самая дорогая часть квеста",
+    "gift": "Flower Maelstrom"
+   },
+   {
+    "n": 10,
+    "reward": "WEDDING_RING_9",
+    "island": "The Park",
+    "place": "рядом с Juliette",
+    "ask": "Tuxedo от Seymour",
+    "hint": "годится самый дешёвый, 3 млн монет; костюм остаётся у тебя",
+    "gift": "Very Official Yellow Rock of Love!"
+   }
+  ]
+ }
+}

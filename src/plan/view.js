@@ -12,6 +12,8 @@ import { masterReadiness } from '../calc/power.js';
 import { feasibility, stageIdx } from './feasible.js';
 import { directionOf, directionTitle, directionOrder, branchTitle } from './directions.js';
 import { godActive, godHours } from '../guides/alchemy.js';
+import { questStep } from '../catalog/quests.js';
+import { obtainRu } from '../catalog/obtain-text.js';
 import { profileMode } from '../lib/profile-mode.js';
 
 export const STAGE_RU = { novice: 'Начало игры', early: 'Ранняя игра', mid: 'Середина игры', late: 'Поздняя игра', endgame: 'Endgame' };
@@ -30,7 +32,7 @@ const acquireOf = id => {
   }
   // способ получения словами из справочника (квест, испытание): «Trial of Fire (Dark Thicket)…»
   const ob = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).find(x => x?.kind === 'obtainment' && x.text) : null;
-  if (ob) return [{ from: id, kind: 'obtainment', title: { ru: ob.text, en: ob.text } }];
+  if (ob) return [{ from: id, kind: 'obtainment', title: { ru: obtainRu(ob.text), en: ob.text } }];
   return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
 };
 
@@ -69,7 +71,7 @@ const title2 = t => t?.ru || t?.en || '';
 
 /**
  * @param {object} ctx контекст игрока (как у advisor)
- * @param {{ style?: 'auto'|'buy'|'farm', max?: number, nextMax?: number, legacy?: object[] }} [opts] legacy — шаги старого плана (analysis.roadmap): из них берутся расчёты, «как», гайд, цена
+ * @param {{ style?: 'auto'|'buy'|'farm', max?: number, nextMax?: number, legacy?: object[], obtain?: (itemId: string) => object|null }} [opts] obtain — разбор «как получить» вещи (analysis/obtain.js buildObtainGuide), его даёт api; legacy — шаги старого плана (analysis.roadmap): из них берутся расчёты, «как», гайд, цена
  * @returns {{ stage, mode: { id, label, market, note? }, style: string, now: object[], next: { blocker: object, unlocks: object[] }[] }}
  */
 const shortName = n => String(n).replace(/^Master Mode (M\d): победа$/, '$1').replace(/^Floor ([IVX]+|[A-Z]\d?): победа$/, 'Floor $1');
@@ -131,6 +133,15 @@ export function planView(ctx, opts = {}) {
     return `${have}/4 части`;
   };
   const skippedIds = new Set();
+  const obtainOf = item => {
+    const q = questStep(item);
+    if (q) return { kind: 'quest', title: `${q.title}: шаг ${q.step} из ${q.of}`, steps: q.lines, place: null, total: null };
+    let g = null; try { g = typeof opts.obtain === 'function' ? opts.obtain(item) : null; } catch { g = null; }
+    const meth = (g?.methods || []).filter(x => !(x.steps || []).every(st => st.warn));
+    const best = meth.find(x => x.best) || meth[0];
+    if (!best) return null;
+    return { kind: best.kind, title: best.title, steps: (best.steps || []).map(st => st.text).filter(Boolean), place: best.place ? { name: best.place.name, island: best.place.islandRu || best.place.island || null, coords: best.place.coords || null, warp: best.place.warp?.warp || null } : null, total: best.total ?? null };
+  };
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
     const acquire = acquireOf(s.id);
@@ -168,7 +179,9 @@ export function planView(ctx, opts = {}) {
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = noteTxt ? noteTxt.split(/(?<=\.)\s/)[0].replace(/^[^:]+:\s*/, m => (m.length < 28 ? '' : m)).slice(0, 150) : null;
     const why2 = why || gives;
-    return { ...s, ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
+    // «как выполнить» по шагам: шаг квеста из справочника или готовый разбор «как получить» (NPC, место, варп, цена) от того, кто его считает
+    const obtain = isItem ? obtainOf(s.id.slice(5)) : null;
+    return { ...s, ...(obtain ? { obtain } : {}), ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: (s.howto || info.howto) && (MILESTONES[s.forGoal || s.id]?.howto) ? (HOWTO[MILESTONES[s.forGoal || s.id].howto] || null) : null, note: (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '') || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
       how: !isItem ? 'do' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
