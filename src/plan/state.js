@@ -4,6 +4,7 @@
 //   kuudra:<тир> (пройден хоть раз)   rep:any:<N> (в любой фракции)   hotm:<ур>   mp:<N>   money:<N> (на руках и в банке)
 //   island:<id> — доступ: выполнены все требования из графа (посещение по профилю не видно)
 //   ms:<id> — именованные узлы из `MILESTONES`
+import { visitedAreas } from '../rift/index.js';
 import { MILESTONES, requirementOf } from './graph.js';
 import LADDERS from '../advisor/data/ladders.json' with { type: 'json' };
 import { hotfLevel } from '../parse/leveling.js';
@@ -39,6 +40,9 @@ export function checkDone(ctx, c, id) {
   if (c.gardenPlots != null) return num(m.garden?.unlockedPlots) >= c.gardenPlots;
   if (c.crystals) return num(m.mining?.nucleusRuns) > 0 || Object.values(m.mining?.crystals || {}).some(x => num(x.found) > 0); // заход в Crystal Hollows
   if (c.kills) { const k = m.fishing?.kills || {}; return Object.keys(k).some(n => c.kills.some(p => n.startsWith(p)) && num(k[n]) > 0); }
+  if (c.riftArea) return visitedAreas(m.rift || {}).has(c.riftArea) && (c.riftArea !== 'wyld_woods' || !!m.rift); // зона Rift посещена
+  if (c.riftCharm) return (m.rift?.trophies || []).map(x => String(x).toLowerCase()).includes(c.riftCharm); // таймчарм поставлен в галерею
+  if (c.rift === 'cloak') return !!m.rift?.boughtCloak;
   if (c.essencePerks) return c.essencePerks.some(k => num(m.perks?.[k]) > 0); // куплен хотя бы один перк магазина
   if (c.event) return false; // событие по профилю не видно: цель-источник, в маршрут не берётся
   if (c.pet) return (m.pets || []).some(p => p?.type === c.pet); // питомец этого вида есть, любой редкости

@@ -391,3 +391,15 @@ test('Essence: цель на каждый магазин перков, у каж
   assert.ok(edges.some(e => e.from === 'kuudra:basic' && e.to === 'ms:essence-crimson'));
   assert.ok(edges.some(e => e.from === 'ms:mining-glacite' && e.to === 'ms:essence-fossil'));
 });
+
+test('Rift: вход с SkyBlock Level 12, зоны по порядку, таймчармы под своими зонами, Stillgore открывает Vampire Slayer', async () => {
+  const { goalEdges } = await import('../src/plan/tree.js');
+  const { MILESTONES, requirementOf } = await import('../src/plan/graph.js');
+  assert.deepEqual(requirementOf('ms:rift-access').needs, ['sb:12']);
+  const edges = goalEdges();
+  const has = (a, b) => edges.some(e => e.from === a && e.to === b);
+  assert.ok(has('ms:rift-access', 'ms:rift-area-wyld_woods'));
+  assert.ok(has('ms:rift-area-stillgore_chateau', 'ms:rift-charm-vampiric'));
+  assert.ok(has('ms:rift-area-stillgore_chateau', 'slayer_boss:vampire:1'));
+  assert.equal(Object.keys(MILESTONES).filter(id => id.startsWith('ms:rift-charm-')).length, 8);
+});

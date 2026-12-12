@@ -3,6 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.36
+- plan: ветка Rift — вход с SkyBlock Level 12, 9 зон, 8 таймчармов, Enigma Cloak, путь к Vampire Slayer
 - plan: Essence и перки — цели по типам (Undead, Wither, Spider, Ice, Dragon, Gold, Diamond, Crimson, Forest, Fossil) с источниками и магазинами; Glacite Tunnels
 - plan: линии аксессуаров из справочника (45 линий, ~150 ступеней) с источниками: Slayers, Dungeons, Mining, коллекции
 - plan: ветка аксессуаров — слоты Accessory Bag по Redstone II–IX, Tuning Points с Accessory Power 10

@@ -766,6 +766,204 @@
     "hotm": 7
    },
    "note": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: открываются с HotM 7 и заданием Beyond the Wall"
+  },
+  "ms:rift-access": {
+   "title": "Rift: вход",
+   "titleEn": "Rift: entry",
+   "branch": "rift",
+   "stage": "early",
+   "check": {
+    "riftArea": "wyld_woods"
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: вход через Wizard Tower с SkyBlock Level 12 и Dimensional Infusion (бесплатный раз в 4 часа, Rift Prism, 32 Grand Experience Bottle или 200 Bits)"
+  },
+  "ms:rift-area-wyld_woods": {
+   "title": "Wyld Woods (Rift)",
+   "titleEn": "Wyld Woods (Rift)",
+   "branch": "rift",
+   "stage": "early",
+   "check": {
+    "riftArea": "wyld_woods"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Стартовая зона: Enigma и его плащ, Porhtal, Argofay на деревьях, мини-квесты на Wyld-броню и Wyld Sword."
+  },
+  "ms:rift-area-black_lagoon": {
+   "title": "Black Lagoon (Rift)",
+   "titleEn": "Black Lagoon (Rift)",
+   "branch": "rift",
+   "stage": "early",
+   "check": {
+    "riftArea": "black_lagoon"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Лагуна с хижиной Reed, учёные и Leech Supreme, Roy продаёт душу. Все 5 душ лагуны простые."
+  },
+  "ms:rift-area-west_village": {
+   "title": "West Village (Rift)",
+   "titleEn": "West Village (Rift)",
+   "branch": "rift",
+   "stage": "early",
+   "check": {
+    "riftArea": "west_village"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Mirrorverse доктора Emmett, Kat и заражённый дом, гонка Gunther, Sorcerer Okron с глифами."
+  },
+  "ms:rift-area-dreadfarm": {
+   "title": "Dreadfarm (Rift)",
+   "titleEn": "Dreadfarm (Rift)",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftArea": "dreadfarm"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Фермерская зона Shania. Квест Shania даёт Chicken Leggs и Blowgun — он нужен для душ с шариками и кнопками."
+  },
+  "ms:rift-area-village_plaza": {
+   "title": "Village Plaza (Rift)",
+   "titleEn": "Village Plaza (Rift)",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftArea": "village_plaza"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Центр Rift: Barry и протестующие, детектив Amog, аукционы Shen, Seymour и его кроссовки."
+  },
+  "ms:rift-area-living_cave": {
+   "title": "Living Cave (Rift)",
+   "titleEn": "Living Cave (Rift)",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftArea": "living_cave"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Живой металл: Self-Recursive Pickaxe, броня Living Metal, внизу Living Stillness с Frozilles."
+  },
+  "ms:rift-area-colosseum": {
+   "title": "Colosseum (Rift)",
+   "titleEn": "Colosseum (Rift)",
+   "branch": "rift",
+   "stage": "late",
+   "check": {
+    "riftArea": "colosseum"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Групповой босс Bacte (из него Globulate Timecharm) и Mole с душой «Full Circle»."
+  },
+  "ms:rift-area-stillgore_chateau": {
+   "title": "Stillgore Château (Rift)",
+   "titleEn": "Stillgore Château (Rift)",
+   "branch": "rift",
+   "stage": "late",
+   "check": {
+    "riftArea": "stillgore_chateau"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Вампиры, Maddox и Vampire Slayer, Healing Melon. Монстры здесь бьют по ❤ здоровью, а не по времени."
+  },
+  "ms:rift-area-mountaintop": {
+   "title": "Mountaintop (Rift)",
+   "titleEn": "Mountaintop (Rift)",
+   "branch": "rift",
+   "stage": "late",
+   "check": {
+    "riftArea": "mountaintop"
+   },
+   "note": "порядок зон — по гайду Rift сайта; Самая поздняя зона: Eleanor, Ubik, Sun Gecko, коллекция Timite и Celestial Timecharm."
+  },
+  "ms:rift-charm-wyldly_supreme": {
+   "title": "Supreme Timecharm",
+   "titleEn": "Supreme Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "wyldly_supreme"
+   },
+   "icon": "RIFT_TROPHY_WYLDLY_SUPREME",
+   "note": "Крафт: 4 Bottled Odonata, 32 Lil Pad, 24 Deadgehog Spine и 4 Leech Supreme Fragment (босс Leech Supreme в лагуне)."
+  },
+  "ms:rift-charm-mirrored": {
+   "title": "mrahcemiT esrevrorriM",
+   "titleEn": "mrahcemiT esrevrorriM",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "mirrored"
+   },
+   "icon": "RIFT_TROPHY_MIRRORED",
+   "note": "Награда за прохождение Mirrorverse (подвал West Village). Если потерян — ttemme .rD продаёт за 10 000 Motes и 10 Shadow Crux."
+  },
+  "ms:rift-charm-chicken_n_egg": {
+   "title": "Chicken N Egg Timecharm",
+   "titleEn": "Chicken N Egg Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "chicken_n_egg"
+   },
+   "icon": "RIFT_TROPHY_CHICKEN_N_EGG",
+   "note": "Крафт на Dreadfarm: Protochicken, 8 Metaphoric Egg и связки урожая (Caducous, Agaricus, Wilted Berberis)."
+  },
+  "ms:rift-charm-citizen": {
+   "title": "SkyBlock Citizen Timecharm",
+   "titleEn": "SkyBlock Citizen Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "citizen"
+   },
+   "icon": "RIFT_TROPHY_CITIZEN",
+   "note": "Разберись с протестующими у Barry, получи Barry's Montgray Pen и обменяй его вместе с 16 Scribe Crux в Old Election Box."
+  },
+  "ms:rift-charm-lazy_living": {
+   "title": "Living Timecharm",
+   "titleEn": "Living Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "lazy_living"
+   },
+   "icon": "RIFT_TROPHY_LAZY_LIVING",
+   "note": "Крафт: 160 Living Metal и 20 Frosty Crux (Frozilles в Living Stillness)."
+  },
+  "ms:rift-charm-slime": {
+   "title": "Globulate Timecharm",
+   "titleEn": "Globulate Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "slime"
+   },
+   "icon": "RIFT_TROPHY_SLIME",
+   "note": "Крафт: 8 Bacte Fragment (групповой босс Bacte) и 20 Shy Crux. Открывает Vampire Slayer."
+  },
+  "ms:rift-charm-vampiric": {
+   "title": "Vampiric Timecharm",
+   "titleEn": "Vampiric Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "vampiric"
+   },
+   "icon": "RIFT_TROPHY_VAMPIRIC",
+   "note": "Крафт из Bloodbadge и 3 Wilted Berberis Bunch; рецепт открывается на Vampire Slayer 3."
+  },
+  "ms:rift-charm-mountain": {
+   "title": "Celestial Timecharm",
+   "titleEn": "Celestial Timecharm",
+   "branch": "rift",
+   "stage": "mid",
+   "check": {
+    "riftCharm": "mountain"
+   },
+   "icon": "RIFT_TROPHY_MOUNTAIN",
+   "note": "Последний таймчарм: помоги всем Eleanor на вершине и пройди испытания Shen."
+  },
+  "ms:rift-enigma-cloak": {
+   "title": "Enigma Cloak",
+   "titleEn": "Enigma Cloak",
+   "branch": "rift",
+   "stage": "early",
+   "check": {
+    "rift": "cloak"
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Enigma Cloak: у Enigma за 100 Motes, каждая найденная Enigma Soul даёт +20 Rift Time"
   }
  },
  "requires": [
@@ -1506,6 +1704,14 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: требуется HotM 7",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "ms:rift-access",
+   "needs": [
+    "sb:12"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Rift Dimension: открывается с SkyBlock Level 12",
+   "checked": "2026-12-12"
   }
  ],
  "opens": [
@@ -2006,6 +2212,126 @@
    "to": "ms:acc-tuning",
    "why": "аксессуары из сумки дают Accessory Power, а с ним Tuning Points",
    "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "ms:start",
+   "to": "ms:rift-access",
+   "why": "доступно с нуля: нужен SkyBlock Level 12, его даёт любая игра",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-access",
+   "to": "ms:rift-area-wyld_woods",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-wyld_woods",
+   "to": "ms:rift-area-black_lagoon",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-black_lagoon",
+   "to": "ms:rift-area-west_village",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-west_village",
+   "to": "ms:rift-area-dreadfarm",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-dreadfarm",
+   "to": "ms:rift-area-village_plaza",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-village_plaza",
+   "to": "ms:rift-area-living_cave",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-living_cave",
+   "to": "ms:rift-area-colosseum",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-colosseum",
+   "to": "ms:rift-area-stillgore_chateau",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-stillgore_chateau",
+   "to": "ms:rift-area-mountaintop",
+   "why": "следующая зона Rift по порядку гайда",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-black_lagoon",
+   "to": "ms:rift-charm-wyldly_supreme",
+   "why": "таймчарм зоны Supreme Timecharm",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-west_village",
+   "to": "ms:rift-charm-mirrored",
+   "why": "таймчарм зоны mrahcemiT esrevrorriM",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-dreadfarm",
+   "to": "ms:rift-charm-chicken_n_egg",
+   "why": "таймчарм зоны Chicken N Egg Timecharm",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-village_plaza",
+   "to": "ms:rift-charm-citizen",
+   "why": "таймчарм зоны SkyBlock Citizen Timecharm",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-living_cave",
+   "to": "ms:rift-charm-lazy_living",
+   "why": "таймчарм зоны Living Timecharm",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-colosseum",
+   "to": "ms:rift-charm-slime",
+   "why": "таймчарм зоны Globulate Timecharm",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-stillgore_chateau",
+   "to": "ms:rift-charm-vampiric",
+   "why": "таймчарм зоны Vampiric Timecharm",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-mountaintop",
+   "to": "ms:rift-charm-mountain",
+   "why": "таймчарм зоны Celestial Timecharm",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-wyld_woods",
+   "to": "ms:rift-enigma-cloak",
+   "why": "Enigma стоит в Wyld Woods, плащ растёт от душ",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "ms:rift-area-stillgore_chateau",
+   "to": "slayer_boss:vampire:1",
+   "why": "Stillgore Château открывает Vampire Slayer (вики)",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
   }
  ],
  "nodes": {
@@ -2428,6 +2754,39 @@
   },
   "ms:mining-glacite": {
    "icon": "GLACITE"
+  },
+  "ms:rift-area-wyld_woods": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-black_lagoon": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-west_village": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-dreadfarm": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-village_plaza": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-living_cave": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-colosseum": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-stillgore_chateau": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-area-mountaintop": {
+   "icon": "RIFT_PRISM"
+  },
+  "ms:rift-enigma-cloak": {
+   "icon": "ENIGMA_CLOAK"
+  },
+  "ms:rift-access": {
+   "icon": "RIFT_PRISM"
   }
  }
 }
