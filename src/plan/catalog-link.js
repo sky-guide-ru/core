@@ -5,6 +5,7 @@ import COLL from '../collections/data/resource.json' with { type: 'json' };
 
 let CAT = null;
 let BY_OUT = null;
+let SPAWN = null; // моб → этаж, где он появляется (рёбра spawns справочника)
 /** Подключить справочник (результат buildCatalog) и пересобрать граф плана; null — отключить. */
 export function setCatalog(cat) { CAT = cat || null; BY_OUT = null; }
 export const getCatalog = () => CAT;
@@ -18,19 +19,15 @@ const BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_
 const MOB_GOAL = { THUNDER_SC: 'ms:fishing-thunder', LORD_JAWBUS_SC: 'ms:fishing-jawbus', GHOST_MONSTER: 'ms:mining-dwarven', SUPERIOR_ENDER_DRAGON_BOSS: 'ms:dragons-superior', SUPERIOR_LOST_ADVENTURER_MINIBOSS: 'ms:dragons-superior',
   SCARED_SKELETON_MONSTER: 'floor:F0', MAGMA_SLUG_SC: 'ms:fishing-lava-rod', MOOGMA_SC: 'ms:fishing-lava-rod', LAVA_FLAME_SC: 'ms:fishing-lava-rod', TAURUS_SC: 'ms:fishing-lava-rod',
   LAVA_BLAZE_SC: 'ms:fishing-lava-rod', LAVA_PIGMAN_SC: 'ms:fishing-lava-rod' };
-// ВРЕМЕННО (кусок B): факты вики о добыче, которых нет в справочнике; переезжают в catalog/data/drop-facts.json
-const WIKI_LEAF = { TITANIUM_ORE: 'ms:mining-dwarven', DIVAN_ALLOY: 'ms:mining-hollows', DIVAN_FRAGMENT: 'ms:mining-hollows',
-  GIANT_FRAGMENT_BIGFOOT: 'floor:F7', GIANT_FRAGMENT_BOULDER: 'floor:F7', GIANT_FRAGMENT_DIAMOND: 'floor:F7', GIANT_FRAGMENT_LASER: 'floor:F7' };
-const WIKI_ITEM = {
-  STARTER_LAVA_ROD: [{ from: 'ms:crimson-isle', kind: 'npc_shop' }],
-  MIDAS_STAFF: [{ from: 'ms:dark-auction', kind: 'auction' }],
-  ...Object.fromEntries(['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => [`SALMON_${x}`, [{ from: 'col:RAW_FISH-1', kind: 'collection' }]])),
-};
+// остров справочника → цель маршрута, которая его открывает (пока цели — вехи графа; в куске C цель станет самим island:*)
+const ISLAND_GOAL = { mining_3: 'ms:mining-dwarven', crystal_hollows: 'ms:mining-hollows', mineshaft: 'ms:mining-glacite', crimson_isle: 'ms:crimson-isle', fishing_1: 'ms:backwater-bayou', combat_3: 'ms:dragons-end', dungeon: 'floor:F0', garden: 'ms:farming-garden', galatea: 'ms:hunting-galatea' };
+const EVENT_GOAL = { 'event:dark_auction': 'ms:dark-auction' };
 const LEGACY = new Set(['AUGER_ROD']);
 
+const floorNum = f => (f.startsWith('floor:M') ? 10 : 0) + +f.slice(7);
 const sourcesOf = id => {
   if (!CAT) return [];
-  if (!BY_OUT) BY_OUT = new Map();
+  if (!BY_OUT) { BY_OUT = new Map(); SPAWN = new Map(); for (const e of CAT.edges || []) if (e.type === 'spawns') { const m = e.to.replace(/^mob:/, ''); if (!SPAWN.has(m) || floorNum(e.from) < floorNum(SPAWN.get(m))) SPAWN.set(m, e.from); } }
   if (!BY_OUT.has(id)) BY_OUT.set(id, (CAT.items[id]?.sources || []).map(s => CAT.sources[s]).filter(Boolean));
   return BY_OUT.get(id);
 };
@@ -45,13 +42,21 @@ function trace(id, depth, seen, out, via) {
       const m = /^([A-Z_]+?)_(\d)_BOSS$/.exec(s.by || '');
       if (m && BOSS[m[1]]) out.push({ from: `slayer_boss:${BOSS[m[1]]}:${m[2]}`, kind: 'slayer_drop', via });
       else if (MOB_GOAL[s.by]) out.push({ from: MOB_GOAL[s.by], kind: 'mob_drop', via: via || id });
+      else if (SPAWN.get(s.by)) out.push({ from: SPAWN.get(s.by), kind: 'mob_drop', via: via || id });
+    } else if (s.kind === 'found' && ISLAND_GOAL[s.where]) out.push({ from: ISLAND_GOAL[s.where], kind: 'found', via: via || id });
+    else if (s.kind === 'obtainment' && ISLAND_GOAL[s.where]) out.push({ from: ISLAND_GOAL[s.where], kind: 'found', via: via || id });
+    else if (s.kind === 'kuudra_chest' && /^kuudra:\w+$/.test(s.where || s.by || '')) out.push({ from: s.where || s.by, kind: 'kuudra_chest', via: via || id });
+    else if (s.kind === 'event' && EVENT_GOAL[s.where]) out.push({ from: EVENT_GOAL[s.where], kind: 'event', via: via || id });
+    else if (s.kind === 'npc_shop') {
+      const g = ISLAND_GOAL[CAT.nodes?.[`npc:${s.by}`]?.island];
+      if (g) out.push({ from: g, kind: 'npc_shop', via: via || id });
+      for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
     } else if (s.kind === 'craft' || s.kind === 'forge') {
       const h = s.kind === 'forge' && /HotM (\d+)/.exec(s.req || '');
       if (h) out.push({ from: `ms:hotm-${h[1]}`, kind: 'forge', via: via || id });
       for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
     }
   }
-  if (WIKI_LEAF[id] && depth > 0) out.push({ from: WIKI_LEAF[id], kind: 'wiki_drop', via: via || id });
   if (colOf.has(norm(id)) && depth > 0) out.push({ from: `col:${norm(id)}`, kind: 'collection', via });
 }
 
@@ -62,11 +67,16 @@ function trace(id, depth, seen, out, via) {
  */
 export function itemSources(id, skip = []) {
   if (!CAT || LEGACY.has(id)) return [];
-  const out = [...(WIKI_ITEM[id] || []).map(o => ({ ...o, via: id }))];
+  const out = [];
   trace(id, 0, new Set(skip), out, null);
   const seenKey = new Set();
-  const key = o => (o.kind === 'slayer_drop' ? o.from.replace(/:\d$/, '') : o.from); // у босса одного типа — самый низкий тир
+  const key = o => (o.kind === 'slayer_drop' ? o.from.replace(/:\d$/, '') : o.kind === 'kuudra_chest' ? 'kuudra' : o.from); // у босса одного типа и у Kuudra — самый низкий тир
   const uniq = out.sort((a, b) => a.from.localeCompare(b.from)).filter(o => { const k = key(o); if (seenKey.has(k)) return false; seenKey.add(k); return true; });
+  // этаж: самый ранний из тех, где вещь падает (в более поздних она есть и так)
+  const floorKey = o => (/^floor:/.test(o.from) && (o.kind === 'dungeon_chest' || o.kind === 'mob_drop') ? `fl:${o.kind}` : null);
+  const lowF = new Map();
+  for (const o of uniq) { const k = floorKey(o); if (k && (!lowF.has(k) || floorNum(o.from) < floorNum(lowF.get(k).from))) lowF.set(k, o); }
+  for (let i = uniq.length - 1; i >= 0; i--) { const k = floorKey(uniq[i]); if (k && lowF.get(k) !== uniq[i]) uniq.splice(i, 1); }
   const hot = uniq.filter(o => o.kind === 'forge'); // нужен только самый высокий HotM: нижние идут по цепочке HotM
   const top = hot.sort((a, b) => +b.from.slice(8) - +a.from.slice(8))[0];
   for (const o of hot) if (o !== top) uniq.splice(uniq.indexOf(o), 1);

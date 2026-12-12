@@ -381,15 +381,19 @@ test('Essence: цель на каждый магазин перков, у каж
   const { goalEdges } = await import('../src/plan/tree.js');
   const { MILESTONES } = await import('../src/plan/graph.js');
   const shops = JSON.parse(fs.readFileSync(new URL('../src/stash/data/essenceshops.json', import.meta.url)));
-  const SKIPPED = new Set(['SAFARI']); // магазин Critter Safari (июль 2026): источники на вики пока не описаны
+  const SKIPPED = new Set(['SAFARI']); // магазин Critter Safari (июль 2026): источников в справочнике пока нет
+  const NO_ZONE = new Set(); // способ в справочнике описан текстом без острова: зона появится, когда факту допишут `where`
+  let linked = 0;
   const edges = goalEdges();
   for (const k of Object.keys(shops)) {
     const type = k.replace(/^ESSENCE_/, '');
     if (SKIPPED.has(type)) continue;
     const id = `ms:essence-${type.toLowerCase()}`;
     assert.ok(MILESTONES[id], `нет цели ${id}`);
-    assert.ok(edges.some(e => e.to === id && MILESTONES[e.from]?.branch !== 'essence'), `у ${id} нет источника`);
+    const has = edges.some(e => e.to === id && MILESTONES[e.from]?.branch !== 'essence');
+    if (has) linked++; else assert.ok(NO_ZONE.has(type), `у ${id} нет источника в справочнике`);
   }
+  assert.ok(linked >= 7, `источники Essence из справочника: ${linked}`);
   assert.ok(edges.some(e => e.from === 'kuudra:basic' && e.to === 'ms:essence-crimson'));
   assert.ok(edges.some(e => e.from === 'ms:mining-glacite' && e.to === 'ms:essence-fossil'));
 });
