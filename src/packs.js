@@ -472,6 +472,13 @@ export function probePacks(id, itemModel) {
       firm: p.hasFirm ? t(() => textureFromModel(p, `firmskyblock:item/${low}`, {})) : null,
       cit: p.cit.length && p.cit.find(r => r.match(id)) ? 'правило есть' : null,
       hypixel: p.hasHypixel && itemModel?.startsWith('hypixel_skyblock:') ? t(() => itemDefTexture(p, 'hypixel_skyblock', itemModel.split(':')[1], {})) : null,
+      files: p.hasHypixel ? (() => {
+        const key = itemModel?.startsWith('hypixel_skyblock:') ? `assets/hypixel_skyblock/items/${itemModel.split(':')[1]}.json` : null;
+        let raw = null, err = null;
+        if (key) { try { const b = p.read(key); raw = b ? b.length : null; if (b) JSON.parse(b.toString('utf8').replace(/^\uFEFF/, '')); } catch (e) { err = e.message; } }
+        return { items: p.list('assets/hypixel_skyblock/items/').length, models: p.list('assets/hypixel_skyblock/models/').length, textures: p.list('assets/hypixel_skyblock/textures/').length, key, inIndex: key ? p.files.has(key) : null, raw, err,
+          near: p.list('assets/hypixel_skyblock/items/').filter(k => /glisten/i.test(k)).slice(0, 5), sample: p.list('assets/hypixel_skyblock/items/item/fishing/').slice(0, 5) };
+      })() : null,
       itemDef: p.hasHypixel && itemModel?.startsWith('hypixel_skyblock:') ? !!p.readJson(`assets/hypixel_skyblock/items/${itemModel.split(':')[1]}.json`) : null,
     })),
   };
