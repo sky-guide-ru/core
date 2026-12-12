@@ -1,5 +1,5 @@
 // Dungeons, слееры, Crimson Isle и Kuudra.
-import LADDERS from '../../data/ladders.json' with { type: 'json' };
+import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
 import { fmtCoins, fmtNum, plural } from '../util.js';
 import { dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';

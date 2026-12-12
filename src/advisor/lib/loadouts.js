@@ -1,23 +1,18 @@
 import { ru } from '../../../i18n/msg.js';
 import { tx } from '../../../i18n/msg.js';
+import { SLOTS, WITHER_FAMILIES, WITHER_SETS } from '../../catalog/armor.js';
 // Реальные сеты игрока: надетая броня и слоты гардероба (система наборов, member.inv.wardrobeSets).
 // Главное — броня Wither: у Necron/Storm/Goldor/Maxor и обычной Wither один и тот же бонус сета
 // «Witherborn (x/4)», и он считается по любым частям Wither вперемешку. Поэтому смешанный сет
 // (например, шлем Necron + нагрудник Maxor) — полноценный сет, а не «две неполные брони».
 
-export const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+export { SLOTS };
 export const SLOT_RU = { HELMET: 'шлем', CHESTPLATE: 'нагрудник', LEGGINGS: 'поножи', BOOTS: 'ботинки' };
 
-// Семейства брони Wither (id части = <PREFIX>_<SLOT>)
-export const WITHER_FAMILIES = {
-  POWER_WITHER: { short: 'Necron', name: "Necron's Armor", stats: 'сила и крит. урон', for: ['berserk', 'archer', 'healer'] },
-  // Maxor не «лучший сет лучника»: вики (Tutorial:Archer Guide) советует 3/4 Necron и Maxor's Boots ради Speed, поэтому первым в for стоит не archer
-  SPEED_WITHER: { short: 'Maxor', name: "Maxor's Armor", stats: 'скорость и крит. урон, +5% к урону стрел за часть', for: ['berserk', 'archer'] },
-  WISE_WITHER: { short: 'Storm', name: "Storm's Armor", stats: 'интеллект (урон способностей)', for: ['mage'] },
-  TANK_WITHER: { short: 'Goldor', name: "Goldor's Armor", stats: 'защита и здоровье', for: ['tank'] },
-  WITHER: { short: 'Wither', name: 'Wither Armor', stats: 'только здоровье и защита', for: [] },
-};
-const WITHER_RE = /^(POWER_WITHER|SPEED_WITHER|WISE_WITHER|TANK_WITHER|WITHER)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/;
+// Семейства брони Wither (id части = <PREFIX>_<SLOT>) — факты в справочнике (catalog/armor.js, data/armor-facts.json).
+// Maxor не «лучший сет лучника»: вики (Tutorial:Archer Guide) советует 3/4 Necron и Maxor's Boots ради Speed, поэтому первым в for у него стоит не archer.
+export { WITHER_FAMILIES };
+const WITHER_RE = new RegExp(`^(${Object.keys(WITHER_FAMILIES).join('|')})_(${SLOTS.join('|')})$`);
 
 /** Семейство Wither по id части (POWER_WITHER, …) или null. WITHER_GOGGLES/WITHER_CLOAK не части сета. */
 export function witherFamily(id) {
@@ -103,8 +98,7 @@ export function offClassPieces(lo, cls) {
   return (lo?.pieces || []).filter(p => p.family && !WITHER_FAMILIES[p.family].for.includes(cls));
 }
 
-/** Лучшее семейство Wither для класса. */
+/** Лучшее семейство Wither для класса: главный сет по справочнику (Necron — Berserk, Archer, Healer; Storm — Mage; Goldor — Tank), иначе Necron. */
 export function bestFamilyFor(cls) {
-  return Object.keys(WITHER_FAMILIES).find(f => WITHER_FAMILIES[f].for[0] === cls)
-    || Object.keys(WITHER_FAMILIES).find(f => WITHER_FAMILIES[f].for.includes(cls)) || 'POWER_WITHER';
+  return WITHER_SETS.find(s => s.for.includes(cls))?.base || 'POWER_WITHER';
 }

@@ -1,0 +1,1745 @@
+{
+ "mining": {
+  "reforge": {
+   "name": "Blazing",
+   "stone": "BLAZEN_SPHERE",
+   "why": "больше всего Mining Fortune"
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "MITHRIL_NECKLACE",
+     "why": "+20 Mining Speed, +5 Mining Fortune, ещё +5 Mining Fortune на Mithril; полный набор: +30 Mining Speed и +5 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 2
+     },
+     "zone": "Dwarven Mines"
+    },
+    {
+     "id": "TITANIUM_NECKLACE",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +10 Mining Fortune на Mithril и Titanium; полный набор: +50 Mining Speed и +40 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 3
+     },
+     "zone": "Dwarven Mines",
+     "how": "The Forge, только во время Mining Fiesta"
+    },
+    {
+     "id": "AMBER_NECKLACE",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Amber; полный набор: +25 Mining Fortune в Crystal Hollows",
+     "req": {
+      "hotm": 5
+     },
+     "zone": "Crystal Hollows",
+     "how": "The Forge, только во время Mining Fiesta"
+    },
+    {
+     "id": "DIVAN_PENDANT",
+     "why": "+100 Mining Speed, +25 Mining Fortune, +10 Cold Resistance; в Glacite Mineshafts ещё Pristine",
+     "req": {
+      "hotm": 10
+     },
+     "zone": "Glacite Tunnels",
+     "ups": [
+      {
+       "id": "DIVAN_POWDER_COATING",
+       "label": "Divan's Powder Coating",
+       "text": "+10 Mining Fortune. Наносится один раз, как на Divan Armor и буры."
+      }
+     ]
+    }
+   ],
+   "cloak": [
+    {
+     "id": "MITHRIL_CLOAK",
+     "why": "+20 Mining Speed, +5 Mining Fortune, ещё +5 Mining Fortune на Mithril; полный набор: +30 Mining Speed и +5 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 2
+     },
+     "zone": "Dwarven Mines"
+    },
+    {
+     "id": "TITANIUM_CLOAK",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +10 Mining Fortune на Mithril и Titanium; полный набор: +50 Mining Speed и +40 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 3
+     },
+     "zone": "Dwarven Mines",
+     "how": "The Forge, только во время Mining Fiesta"
+    },
+    {
+     "id": "SAPPHIRE_CLOAK",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Sapphire; полный набор: +25 Mining Fortune в Crystal Hollows",
+     "req": {
+      "hotm": 5
+     },
+     "zone": "Crystal Hollows",
+     "how": "The Forge, только во время Mining Fiesta"
+    }
+   ],
+   "belt": [
+    {
+     "id": "MITHRIL_BELT",
+     "why": "+20 Mining Speed, +5 Mining Fortune, ещё +5 Mining Fortune на Mithril; полный набор: +30 Mining Speed и +5 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 2
+     },
+     "zone": "Dwarven Mines"
+    },
+    {
+     "id": "TITANIUM_BELT",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +10 Mining Fortune на Mithril и Titanium; полный набор: +50 Mining Speed и +40 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 3
+     },
+     "zone": "Dwarven Mines",
+     "how": "The Forge, только во время Mining Fiesta"
+    },
+    {
+     "id": "JADE_BELT",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Jade; полный набор: +25 Mining Fortune в Crystal Hollows",
+     "req": {
+      "hotm": 5
+     },
+     "zone": "Crystal Hollows",
+     "how": "The Forge, только во время Mining Fiesta"
+    }
+   ],
+   "gloves": [
+    {
+     "id": "MITHRIL_GAUNTLET",
+     "why": "+20 Mining Speed, +5 Mining Fortune, ещё +5 Mining Fortune на Mithril; полный набор: +30 Mining Speed и +5 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 2
+     },
+     "zone": "Dwarven Mines"
+    },
+    {
+     "id": "TITANIUM_GAUNTLET",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +10 Mining Fortune на Mithril и Titanium; полный набор: +50 Mining Speed и +40 Mining Fortune в Dwarven Mines",
+     "req": {
+      "hotm": 3
+     },
+     "zone": "Dwarven Mines",
+     "how": "The Forge, только во время Mining Fiesta"
+    },
+    {
+     "id": "AMETHYST_GAUNTLET",
+     "why": "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Amethyst; полный набор: +25 Mining Fortune в Crystal Hollows",
+     "req": {
+      "hotm": 5
+     },
+     "zone": "Crystal Hollows",
+     "how": "The Forge, только во время Mining Fiesta"
+    },
+    {
+     "id": "DWARVEN_HANDWARMERS",
+     "why": "+45 Mining Speed, +30 Mining Fortune, +5 Cold Resistance — лучше вне Dwarven Mines",
+     "req": {
+      "hotm": 8
+     },
+     "zone": "Glacite Tunnels"
+    }
+   ]
+  }
+ },
+ "farming": {
+  "reforge": {
+   "name": "Rooted",
+   "stone": "BURROWING_SPORES",
+   "why": "больше всего Farming Fortune"
+  },
+  "enchant": {
+   "name": "Green Thumb",
+   "key": "green_thumb",
+   "why": "Farming Fortune за каждого нового Visitor",
+   "how": "SkyMart, 1 500 Brass; нужен Enchanting 24"
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "LOTUS_NECKLACE",
+     "why": "+5 Farming Fortune, +10 Health",
+     "req": {
+      "garden": 4,
+      "skill": "farming",
+      "lvl": 10
+     }
+    },
+    {
+     "id": "BLOSSOM_NECKLACE",
+     "why": "+7 Farming Fortune, +15 Health",
+     "req": {
+      "garden": 8,
+      "skill": "farming",
+      "lvl": 20
+     }
+    }
+   ],
+   "cloak": [
+    {
+     "id": "LOTUS_CLOAK",
+     "why": "+5 Farming Fortune, +10 Health",
+     "req": {
+      "garden": 5,
+      "skill": "farming",
+      "lvl": 10
+     }
+    },
+    {
+     "id": "BLOSSOM_CLOAK",
+     "why": "+7 Farming Fortune, +15 Health",
+     "req": {
+      "garden": 9,
+      "skill": "farming",
+      "lvl": 20
+     }
+    },
+    {
+     "id": "ZORROS_CAPE",
+     "why": "+10 Farming Fortune, вдвое больше на Jacob's Contest",
+     "req": null,
+     "event": true,
+     "how": "Chocolate Factory, нужен Zorro в коллекции Hoppity"
+    }
+   ],
+   "belt": [
+    {
+     "id": "LOTUS_BELT",
+     "why": "+5 Farming Fortune, +10 Health",
+     "req": {
+      "garden": 3,
+      "skill": "farming",
+      "lvl": 10
+     }
+    },
+    {
+     "id": "BLOSSOM_BELT",
+     "why": "+7 Farming Fortune, +15 Health",
+     "req": {
+      "garden": 7,
+      "skill": "farming",
+      "lvl": 20
+     }
+    }
+   ],
+   "gloves": [
+    {
+     "id": "LOTUS_BRACELET",
+     "why": "+5 Farming Fortune, +10 Health",
+     "req": {
+      "garden": 2,
+      "skill": "farming",
+      "lvl": 10
+     }
+    },
+    {
+     "id": "BLOSSOM_BRACELET",
+     "why": "+7 Farming Fortune, +15 Health",
+     "req": {
+      "garden": 6,
+      "skill": "farming",
+      "lvl": 20
+     }
+    },
+    {
+     "id": "SUNS_GRASP",
+     "why": "+12 Farming Fortune; при сборе рукой ×2 Overbloom (до 500 Farming Fortune), культуры сажаются сами",
+     "req": null
+    }
+   ]
+  }
+ },
+ "pests": {
+  "reforge": {
+   "name": "Squeaky",
+   "stone": "SQUEAKY_TOY",
+   "why": "Bonus Pest Chance и Pests появляются быстрее"
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "PESTHUNTERS_NECKLACE",
+     "why": "+5 Bonus Pest Chance, Pests появляются на 10% быстрее",
+     "req": {
+      "garden": 5
+     }
+    }
+   ],
+   "cloak": [
+    {
+     "id": "PESTHUNTERS_CLOAK",
+     "why": "+5 Bonus Pest Chance, Pests появляются на 10% быстрее",
+     "req": {
+      "garden": 5
+     }
+    },
+    {
+     "id": "PEST_VEST",
+     "why": "+10% Bonus Pest Chance, Pests появляются на 15% быстрее",
+     "req": null,
+     "how": "Talbot в Trapper's Den, 250 Pelts"
+    }
+   ],
+   "belt": [
+    {
+     "id": "PESTHUNTERS_BELT",
+     "why": "+5 Bonus Pest Chance, Pests появляются на 10% быстрее",
+     "req": {
+      "garden": 5
+     }
+    }
+   ],
+   "gloves": [
+    {
+     "id": "PESTHUNTERS_GLOVES",
+     "why": "+5 Bonus Pest Chance, Pests появляются на 10% быстрее",
+     "req": {
+      "garden": 5
+     }
+    }
+   ]
+  }
+ },
+ "foraging": {
+  "reforge": {
+   "name": "Marshy",
+   "stone": "MARSHROOM",
+   "why": "Foraging Fortune и +1% Forest Whispers"
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "MANGROVE_LOCKET",
+     "why": "+5 Foraging Fortune, +1 Sweep",
+     "req": {
+      "skill": "foraging",
+      "lvl": 12
+     }
+    },
+    {
+     "id": "HONEYCOMB_NECKLACE",
+     "why": "+25 Foraging Fortune, +2 Sweep",
+     "req": {
+      "skill": "foraging",
+      "lvl": 30
+     }
+    }
+   ],
+   "cloak": [
+    {
+     "id": "DAVIDS_CLOAK",
+     "why": "растёт до Mythic с вехами Hunting: Foraging Fortune, Sweep, Strength",
+     "req": null,
+     "how": "David Hunterborough, Fusion House на Moonglade Marsh"
+    }
+   ],
+   "belt": [
+    {
+     "id": "MANGROVE_VINE",
+     "why": "+5 Foraging Fortune, +1 Sweep, +5% очков Starlyn",
+     "req": {
+      "skill": "foraging",
+      "lvl": 12
+     }
+    },
+    {
+     "id": "TORRHUS_BELT",
+     "why": "+10 Foraging Fortune, +2 Sweep, +10% очков Starlyn",
+     "req": {
+      "skill": "foraging",
+      "lvl": 24
+     }
+    }
+   ],
+   "gloves": [
+    {
+     "id": "MANGROVE_GRIPPERS",
+     "why": "+5 Foraging Fortune, +1 Sweep",
+     "req": {
+      "skill": "foraging",
+      "lvl": 12
+     }
+    },
+    {
+     "id": "VEILSHROOM_BRACELET",
+     "why": "+25 Foraging Fortune, +2 Sweep",
+     "req": {
+      "skill": "foraging",
+      "lvl": 30
+     }
+    }
+   ]
+  }
+ },
+ "fishing": {
+  "reforge": {
+   "name": "Snowy",
+   "stone": "TERRY_SNOWGLOBE",
+   "why": "Fishing Speed и Sea Creature Chance"
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "ANGLER_NECKLACE",
+     "why": "+1 Fishing Speed, +0,5% Sea Creature Chance",
+     "req": null
+    },
+    {
+     "id": "BACKWATER_NECKLACE",
+     "why": "+2 Fishing Speed, +1% Sea Creature Chance",
+     "req": {
+      "skill": "fishing",
+      "lvl": 5
+     }
+    },
+    {
+     "id": "FROZEN_AMULET",
+     "why": "+3 Fishing Speed, +1% Sea Creature Chance, +0,5% Treasure Chance",
+     "req": null,
+     "event": true,
+     "how": "Lukas the Aquarist за Fishy Treats в Year of the Seal"
+    },
+    {
+     "id": "THUNDERBOLT_NECKLACE",
+     "why": "+1,5% Sea Creature Chance, +40 Health, +30 Defense, ×1,1 урона по Magmatic-мобам",
+     "req": {
+      "skill": "fishing",
+      "lvl": 36
+     }
+    },
+    {
+     "id": "MAGMA_LORD_GAUNTLET",
+     "why": "+2,5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы",
+     "req": {
+      "skill": "fishing",
+      "lvl": 45
+     }
+    }
+   ],
+   "cloak": [
+    {
+     "id": "ANGLER_CLOAK",
+     "why": "+1 Fishing Speed, +0,5% Sea Creature Chance",
+     "req": null
+    },
+    {
+     "id": "BACKWATER_CLOAK",
+     "why": "+2 Fishing Speed, +1% Sea Creature Chance",
+     "req": {
+      "skill": "fishing",
+      "lvl": 5
+     }
+    },
+    {
+     "id": "ICHTHYIC_CLOAK",
+     "why": "+6 Fishing Speed, +10 Health",
+     "req": null
+    },
+    {
+     "id": "FINWAVE_CLOAK",
+     "why": "+10 Fishing Speed, +15 Health, +1 Health Regen",
+     "req": null
+    },
+    {
+     "id": "GILLSPLASH_CLOAK",
+     "why": "+14 Fishing Speed, +25 Health, +2 Health Regen",
+     "req": null
+    }
+   ],
+   "belt": [
+    {
+     "id": "ANGLER_BELT",
+     "why": "+1 Fishing Speed, +0,5% Sea Creature Chance",
+     "req": null
+    },
+    {
+     "id": "BACKWATER_BELT",
+     "why": "+2 Fishing Speed, +1% Sea Creature Chance",
+     "req": {
+      "skill": "fishing",
+      "lvl": 5
+     }
+    },
+    {
+     "id": "ICHTHYIC_BELT",
+     "why": "+6 Fishing Speed, +12 Health",
+     "req": null
+    },
+    {
+     "id": "FINWAVE_BELT",
+     "why": "+10 Fishing Speed, +18 Health, +1 Health Regen",
+     "req": null
+    },
+    {
+     "id": "GILLSPLASH_BELT",
+     "why": "+14 Fishing Speed, +30 Health, +2 Health Regen",
+     "req": null
+    }
+   ],
+   "gloves": [
+    {
+     "id": "ANGLER_BRACELET",
+     "why": "+1 Fishing Speed, +0,5% Sea Creature Chance",
+     "req": null
+    },
+    {
+     "id": "BACKWATER_GLOVES",
+     "why": "+2 Fishing Speed, +1% Sea Creature Chance",
+     "req": {
+      "skill": "fishing",
+      "lvl": 5
+     }
+    },
+    {
+     "id": "ICHTHYIC_GLOVES",
+     "why": "+6 Fishing Speed, +8 Health",
+     "req": null
+    },
+    {
+     "id": "FINWAVE_GLOVES",
+     "why": "+10 Fishing Speed, +12 Health, +1 Health Regen",
+     "req": null
+    },
+    {
+     "id": "GILLSPLASH_GLOVES",
+     "why": "+14 Fishing Speed, +20 Health, +2 Health Regen",
+     "req": null
+    }
+   ]
+  }
+ },
+ "trophy": {
+  "keepFrom": "fishing",
+  "reforge": {
+   "name": "Snowy",
+   "stone": "TERRY_SNOWGLOBE",
+   "why": "Fishing Speed и Sea Creature Chance"
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "PRISMARINE_NECKLACE",
+     "why": "+2 Fishing Speed, +1% Trophy Chance",
+     "req": null,
+     "how": "коллекция Prismarine Shard VII"
+    }
+   ],
+   "cloak": [
+    {
+     "id": "CLOWNFISH_CLOAK",
+     "why": "+2 Fishing Speed, +1% Trophy Chance",
+     "req": null,
+     "how": "коллекция Tropical Fish VII"
+    }
+   ],
+   "belt": [
+    {
+     "id": "SPONGE_BELT",
+     "why": "+2 Fishing Speed, +1% Trophy Chance",
+     "req": null,
+     "how": "коллекция Sponge V"
+    }
+   ],
+   "gloves": [
+    {
+     "id": "CLAY_BRACELET",
+     "why": "+2 Fishing Speed, +1% Trophy Chance",
+     "req": null,
+     "how": "коллекция Clay V"
+    }
+   ]
+  }
+ },
+ "dragons": {
+  "enchant": {
+   "name": "Cayenne",
+   "key": "cayenne",
+   "why": "Health и True Defense от Accessory Power",
+   "how": "крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper"
+  },
+  "roles": {
+   "dmg": {
+    "label": "Лук / ближний бой",
+    "why": "Strength и Crit Damage: Terminator и другие луки",
+    "reforge": {
+     "name": "Strengthened",
+     "stone": "SEARING_STONE",
+     "why": "Strength и Crit Damage"
+    },
+    "slots": {
+     "necklace": [
+      {
+       "id": "ENDER_NECKLACE",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "MOLTEN_NECKLACE",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "RIFT_NECKLACE_OUTSIDE",
+       "why": "при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее",
+       "req": null,
+       "how": "Elise в Rift; статы растут с числом Timecharms, максимум на 8"
+      }
+     ],
+     "cloak": [
+      {
+       "id": "ENDER_CLOAK",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "MOLTEN_CLOAK",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "DRAGONFADE_CLOAK",
+       "why": "+5 Strength, +30 Health, +5 Defense; на End Island втрое больше, урон по драконам ×1,01",
+       "req": {
+        "skill": "combat",
+        "lvl": 15
+       }
+      },
+      {
+       "id": "STARRED_SHADOW_ASSASSIN_CLOAK",
+       "why": "+25 Strength, +5 Speed",
+       "req": {
+        "floor": 5
+       },
+       "alt": true
+      },
+      {
+       "id": "DESTRUCTION_CLOAK",
+       "why": "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 5
+       }
+      },
+      {
+       "id": "ANNIHILATION_CLOAK",
+       "why": "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 7
+       }
+      }
+     ],
+     "belt": [
+      {
+       "id": "ENDER_BELT",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "ADAPTIVE_BELT",
+       "why": "+5 Strength, +10 Health, +5 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "MOLTEN_BELT",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "STARRED_ADAPTIVE_BELT",
+       "why": "+10 Strength, +15 Health, +10 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "THE_PRIMORDIAL",
+       "why": "+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз",
+       "req": {
+        "slayer": "spider",
+        "lvl": 8
+       }
+      }
+     ],
+     "gloves": [
+      {
+       "id": "ENDER_GAUNTLET",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "MOLTEN_BRACELET",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "SOULWEAVER_GLOVES",
+       "why": "+10 Strength, +10% Crit Damage",
+       "req": {
+        "floor": 6
+       },
+       "alt": true
+      },
+      {
+       "id": "GAUNTLET_OF_CONTAGION",
+       "why": "+15 Strength, +20 Health, +10 Defense; убитый моб взрывается и задевает соседей",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "коллекция Mycelium X"
+      },
+      {
+       "id": "SHRIVELED_BRACELET",
+       "why": "+10 Strength, +15% Crit Damage",
+       "req": {
+        "slayer": "spider",
+        "lvl": 7
+       }
+      },
+      {
+       "id": "MANTICORE_CLAW",
+       "why": "+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца",
+       "req": null
+      }
+     ]
+    }
+   },
+   "mage": {
+    "label": "Mage",
+    "why": "Intelligence: Hyperion и другие мечи со способностью",
+    "reforge": {
+     "name": "Glistening",
+     "stone": "SHINY_PRISM",
+     "why": "Intelligence"
+    },
+    "slots": {
+     "necklace": [
+      {
+       "id": "ENDER_NECKLACE",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "MOLTEN_NECKLACE",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "LAVA_SHELL_NECKLACE",
+       "why": "+100 Health, +30 Defense, +50 Intelligence; Health Regen падает до 0",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "RIFT_NECKLACE_OUTSIDE",
+       "why": "при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее",
+       "req": null,
+       "how": "Elise в Rift; статы растут с числом Timecharms, максимум на 8"
+      }
+     ],
+     "cloak": [
+      {
+       "id": "ENDER_CLOAK",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "MOLTEN_CLOAK",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "DRAGONFADE_CLOAK",
+       "why": "+5 Strength, +30 Health, +5 Defense; на End Island втрое больше, урон по драконам ×1,01",
+       "req": {
+        "skill": "combat",
+        "lvl": 15
+       }
+      }
+     ],
+     "belt": [
+      {
+       "id": "ENDER_BELT",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "MOLTEN_BELT",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      }
+     ],
+     "gloves": [
+      {
+       "id": "ENDER_GAUNTLET",
+       "why": "+15 Health, +10 Defense; на End Island вдвое больше",
+       "req": {
+        "skill": "combat",
+        "lvl": 12
+       }
+      },
+      {
+       "id": "GLOWSTONE_GAUNTLET",
+       "why": "+10 Intelligence, +5 Mining Fortune",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "MOLTEN_BRACELET",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "VANQUISHED_GLOWSTONE_GAUNTLET",
+       "why": "+15 Intelligence; Intelligence копится за добытый Glowstone",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "коллекция Glowstone VII"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "kuudra": {
+  "reforge": {
+   "name": "Strengthened",
+   "stone": "SEARING_STONE",
+   "why": "Strength и Defense; танку — Fortified"
+  },
+  "enchant": {
+   "name": "Cayenne",
+   "key": "cayenne",
+   "why": "Health и True Defense от Accessory Power",
+   "how": "крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper"
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "MAGMA_NECKLACE",
+     "why": "+15 Health, больше Magma Cream",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     }
+    },
+    {
+     "id": "MOLTEN_NECKLACE",
+     "why": "+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     },
+     "how": "сундуки Kuudra (любой тир)"
+    }
+   ],
+   "cloak": [
+    {
+     "id": "GHAST_CLOAK",
+     "why": "+7 Health, +7 Defense, лечит 5 Health в секунду",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     }
+    },
+    {
+     "id": "MOLTEN_CLOAK",
+     "why": "+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     },
+     "how": "сундуки Kuudra (любой тир)"
+    }
+   ],
+   "belt": [
+    {
+     "id": "BLAZE_BELT",
+     "why": "+7 Strength, +7 Defense, отражает огненные шары",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     }
+    },
+    {
+     "id": "MOLTEN_BELT",
+     "why": "+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     },
+     "how": "сундуки Kuudra (любой тир)"
+    }
+   ],
+   "gloves": [
+    {
+     "id": "GLOWSTONE_GAUNTLET",
+     "why": "+10 Intelligence, +5 Mining Fortune",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     }
+    },
+    {
+     "id": "MOLTEN_BRACELET",
+     "why": "+20 Strength, +30 Health, +20 Defense, −5% урона в Kuudra",
+     "req": {
+      "skill": "combat",
+      "lvl": 22
+     },
+     "how": "сундуки Kuudra (любой тир)"
+    }
+   ]
+  }
+ },
+ "combat": {
+  "enchant": {
+   "name": "Cayenne",
+   "key": "cayenne",
+   "why": "Health и True Defense от Accessory Power",
+   "how": "крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper"
+  },
+  "roles": {
+   "dmg": {
+    "label": "Урон",
+    "why": "Strength и Crit Damage",
+    "reforge": {
+     "name": "Strengthened",
+     "stone": "SEARING_STONE",
+     "why": "Strength и Crit Damage"
+    },
+    "slots": {
+     "necklace": [
+      {
+       "id": "BONE_NECKLACE",
+       "why": "+35 Defense, +3% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "STARRED_BONE_NECKLACE",
+       "why": "+45 Defense, +5% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "MOLTEN_NECKLACE",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "RIFT_NECKLACE_OUTSIDE",
+       "why": "при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее",
+       "req": null,
+       "how": "Elise в Rift; статы растут с числом Timecharms, максимум на 8"
+      }
+     ],
+     "cloak": [
+      {
+       "id": "SHADOW_ASSASSIN_CLOAK",
+       "why": "+20 Strength, +3 Speed",
+       "req": {
+        "floor": 5
+       },
+       "alt": true
+      },
+      {
+       "id": "MOLTEN_CLOAK",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "STARRED_SHADOW_ASSASSIN_CLOAK",
+       "why": "+25 Strength, +5 Speed",
+       "req": {
+        "floor": 5
+       },
+       "alt": true
+      },
+      {
+       "id": "DESTRUCTION_CLOAK",
+       "why": "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 5
+       }
+      },
+      {
+       "id": "ANNIHILATION_CLOAK",
+       "why": "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 7
+       }
+      }
+     ],
+     "belt": [
+      {
+       "id": "ADAPTIVE_BELT",
+       "why": "+5 Strength, +10 Health, +5 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "MOLTEN_BELT",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "STARRED_ADAPTIVE_BELT",
+       "why": "+10 Strength, +15 Health, +10 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "THE_PRIMORDIAL",
+       "why": "+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз",
+       "req": {
+        "slayer": "spider",
+        "lvl": 8
+       }
+      }
+     ],
+     "gloves": [
+      {
+       "id": "MOLTEN_BRACELET",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "SOULWEAVER_GLOVES",
+       "why": "+10 Strength, +10% Crit Damage",
+       "req": {
+        "floor": 6
+       },
+       "alt": true
+      },
+      {
+       "id": "GAUNTLET_OF_CONTAGION",
+       "why": "+15 Strength, +20 Health, +10 Defense; убитый моб взрывается и задевает соседей",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "коллекция Mycelium X"
+      },
+      {
+       "id": "SHRIVELED_BRACELET",
+       "why": "+10 Strength, +15% Crit Damage",
+       "req": {
+        "slayer": "spider",
+        "lvl": 7
+       }
+      },
+      {
+       "id": "MANTICORE_CLAW",
+       "why": "+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца",
+       "req": null
+      }
+     ]
+    }
+   },
+   "surv": {
+    "label": "Выживаемость",
+    "why": "Health, Defense и True Defense",
+    "reforge": {
+     "name": "Fortified",
+     "stone": "METEOR_SHARD",
+     "why": "больше всего Defense"
+    },
+    "slots": {
+     "necklace": [
+      {
+       "id": "MOLTEN_NECKLACE",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "BONE_NECKLACE",
+       "why": "+35 Defense, +3% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "STARRED_BONE_NECKLACE",
+       "why": "+45 Defense, +5% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "TERA_SHELL_NECKLACE",
+       "why": "+80 Health, +30 Defense, +20 Intelligence; с ним не ловятся Trophy Fish",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "RIFT_NECKLACE_OUTSIDE",
+       "why": "при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее",
+       "req": null,
+       "how": "Elise в Rift; статы растут с числом Timecharms, максимум на 8"
+      }
+     ],
+     "cloak": [
+      {
+       "id": "GHAST_CLOAK",
+       "why": "+7 Health, +7 Defense, лечит 5 Health в секунду",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "MOLTEN_CLOAK",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      }
+     ],
+     "belt": [
+      {
+       "id": "DOJO_BLACK_BELT",
+       "why": "+35 Health, +25 Defense, −6% получаемого урона",
+       "req": null,
+       "how": "Dojo на Crimson Isle: 7 000 очков всех испытаний"
+      },
+      {
+       "id": "MOLTEN_BELT",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "STARRED_ADAPTIVE_BELT",
+       "why": "+10 Strength, +15 Health, +10 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "IMPLOSION_BELT",
+       "why": "+70 Defense, +25% урона от взрывов",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "коллекция Sulphur IX"
+      }
+     ],
+     "gloves": [
+      {
+       "id": "MOLTEN_BRACELET",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "DEMONLORD_GAUNTLET",
+       "why": "+25% Crit Damage, +40 Health, +20 Defense, +20 True Defense, ×1,15 урона по Infernal-мобам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 4
+       }
+      }
+     ]
+    }
+   },
+   "mage": {
+    "label": "Mage",
+    "why": "Intelligence для урона способностями",
+    "reforge": {
+     "name": "Glistening",
+     "stone": "SHINY_PRISM",
+     "why": "Intelligence"
+    },
+    "slots": {
+     "necklace": [
+      {
+       "id": "MOLTEN_NECKLACE",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "LAVA_SHELL_NECKLACE",
+       "why": "+100 Health, +30 Defense, +50 Intelligence; Health Regen падает до 0",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "RIFT_NECKLACE_OUTSIDE",
+       "why": "при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее",
+       "req": null,
+       "how": "Elise в Rift; статы растут с числом Timecharms, максимум на 8"
+      }
+     ],
+     "cloak": [
+      {
+       "id": "MOLTEN_CLOAK",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      }
+     ],
+     "belt": [
+      {
+       "id": "MOLTEN_BELT",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      }
+     ],
+     "gloves": [
+      {
+       "id": "GLOWSTONE_GAUNTLET",
+       "why": "+10 Intelligence, +5 Mining Fortune",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "MOLTEN_BRACELET",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "VANQUISHED_GLOWSTONE_GAUNTLET",
+       "why": "+15 Intelligence; Intelligence копится за добытый Glowstone",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "коллекция Glowstone VII"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "slayers": {
+  "enchant": {
+   "name": "Cayenne",
+   "key": "cayenne",
+   "why": "Health и True Defense от Accessory Power",
+   "how": "крафт: Wood Singularity, Enchanted Iron Block, Chili Pepper"
+  },
+  "roles": {
+   "dmg": {
+    "label": "Урон",
+    "why": "Strength и Crit Damage",
+    "reforge": {
+     "name": "Strengthened",
+     "stone": "SEARING_STONE",
+     "why": "Strength; на Belt — Bloodshot (Shriveled Cornea)"
+    },
+    "slots": {
+     "necklace": [
+      {
+       "id": "BONE_NECKLACE",
+       "why": "+35 Defense, +3% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "STARRED_BONE_NECKLACE",
+       "why": "+45 Defense, +5% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "MOLTEN_NECKLACE",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "RIFT_NECKLACE_OUTSIDE",
+       "why": "при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее",
+       "req": null,
+       "how": "Elise в Rift; статы растут с числом Timecharms, максимум на 8"
+      }
+     ],
+     "cloak": [
+      {
+       "id": "SHADOW_ASSASSIN_CLOAK",
+       "why": "+20 Strength, +3 Speed",
+       "req": {
+        "floor": 5
+       },
+       "alt": true
+      },
+      {
+       "id": "MOLTEN_CLOAK",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "STARRED_SHADOW_ASSASSIN_CLOAK",
+       "why": "+25 Strength, +5 Speed",
+       "req": {
+        "floor": 5
+       },
+       "alt": true
+      },
+      {
+       "id": "DESTRUCTION_CLOAK",
+       "why": "+20 Strength, +20 Crit Damage, +60 Health, +15 Defense, +2 Combat Wisdom; ×1,025 урона по слеерским боссам и минибоссам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 5
+       }
+      },
+      {
+       "id": "ANNIHILATION_CLOAK",
+       "why": "+25 Strength, +25 Crit Damage, +80 Health, +20 Defense, +4 Combat Wisdom; ×1,05 урона по слеерским боссам и минибоссам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 7
+       }
+      }
+     ],
+     "belt": [
+      {
+       "id": "ADAPTIVE_BELT",
+       "why": "+5 Strength, +10 Health, +5 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "MOLTEN_BELT",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "STARRED_ADAPTIVE_BELT",
+       "why": "+10 Strength, +15 Health, +10 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "THE_PRIMORDIAL",
+       "why": "+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз",
+       "req": {
+        "slayer": "spider",
+        "lvl": 8
+       }
+      }
+     ],
+     "gloves": [
+      {
+       "id": "MOLTEN_BRACELET",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "SOULWEAVER_GLOVES",
+       "why": "+10 Strength, +10% Crit Damage",
+       "req": {
+        "floor": 6
+       },
+       "alt": true
+      },
+      {
+       "id": "SHRIVELED_BRACELET",
+       "why": "+10 Strength, +15% Crit Damage; +5 Magic Find на Tarantula и Arachne",
+       "req": {
+        "slayer": "spider",
+        "lvl": 7
+       }
+      },
+      {
+       "id": "DEMONLORD_GAUNTLET",
+       "why": "+25% Crit Damage, +40 Health, +20 Defense, +20 True Defense, ×1,15 урона по Infernal-мобам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 4
+       },
+       "boss": "blaze"
+      },
+      {
+       "id": "MANTICORE_CLAW",
+       "why": "+20 Strength, +10% Crit Damage, +4 Ferocity, +2.5% Attack Speed; ещё 10% боевых статов питомца",
+       "req": null
+      }
+     ]
+    }
+   },
+   "surv": {
+    "label": "Выживаемость",
+    "why": "Health, Defense и True Defense",
+    "reforge": {
+     "name": "Fortified",
+     "stone": "METEOR_SHARD",
+     "why": "больше всего Defense"
+    },
+    "slots": {
+     "necklace": [
+      {
+       "id": "MOLTEN_NECKLACE",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "BONE_NECKLACE",
+       "why": "+35 Defense, +3% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "STARRED_BONE_NECKLACE",
+       "why": "+45 Defense, +5% Crit Chance, до +30 Defense от врагов рядом",
+       "req": {
+        "floor": 4
+       },
+       "alt": true
+      },
+      {
+       "id": "TERA_SHELL_NECKLACE",
+       "why": "+80 Health, +30 Defense, +20 Intelligence; с ним не ловятся Trophy Fish",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "RIFT_NECKLACE_OUTSIDE",
+       "why": "при 8 Timecharms: +25 Strength, +150 Health, +30 Defense, +85 Intelligence; с каждым Timecharm сильнее",
+       "req": null,
+       "how": "Elise в Rift; статы растут с числом Timecharms, максимум на 8"
+      }
+     ],
+     "cloak": [
+      {
+       "id": "GHAST_CLOAK",
+       "why": "+7 Health, +7 Defense, лечит 5 Health в секунду",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       }
+      },
+      {
+       "id": "MOLTEN_CLOAK",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      }
+     ],
+     "belt": [
+      {
+       "id": "DOJO_BLACK_BELT",
+       "why": "+35 Health, +25 Defense, −6% получаемого урона",
+       "req": null,
+       "how": "Dojo на Crimson Isle: 7 000 очков всех испытаний"
+      },
+      {
+       "id": "MOLTEN_BELT",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "STARRED_ADAPTIVE_BELT",
+       "why": "+10 Strength, +15 Health, +10 Defense и бонус класса (Berserk: +10 Strength)",
+       "req": {
+        "floor": 2
+       },
+       "alt": true
+      },
+      {
+       "id": "IMPLOSION_BELT",
+       "why": "+70 Defense, +25% урона от взрывов",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "коллекция Sulphur IX"
+      }
+     ],
+     "gloves": [
+      {
+       "id": "MOLTEN_BRACELET",
+       "why": "+20 Strength, +30 Health, +20 Defense; в Kuudra ещё −5% урона за каждую часть",
+       "req": {
+        "skill": "combat",
+        "lvl": 22
+       },
+       "how": "сундуки Kuudra (любой тир)"
+      },
+      {
+       "id": "DEMONLORD_GAUNTLET",
+       "why": "+25% Crit Damage, +40 Health, +20 Defense, +20 True Defense, ×1,15 урона по Infernal-мобам",
+       "req": {
+        "slayer": "blaze",
+        "lvl": 4
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "dungeons": {
+  "reforge": {
+   "name": "Strengthened",
+   "stone": "SEARING_STONE",
+   "why": "Strength и Crit Damage"
+  },
+  "roles": {
+   "dmg": {
+    "label": "Berserk / Archer",
+    "why": "Strength и Crit Damage",
+    "reforge": {
+     "name": "Strengthened",
+     "stone": "SEARING_STONE",
+     "why": "Strength и Crit Damage"
+    }
+   },
+   "surv": {
+    "label": "Tank / Healer",
+    "why": "Defense и Health; Bone Necklace у Tank сильнее",
+    "reforge": {
+     "name": "Fortified",
+     "stone": "METEOR_SHARD",
+     "why": "больше всего Defense"
+    }
+   },
+   "mage": {
+    "label": "Mage",
+    "why": "Intelligence; Adaptive Belt даёт бонус Mage",
+    "reforge": {
+     "name": "Glistening",
+     "stone": "SHINY_PRISM",
+     "why": "Intelligence"
+    }
+   }
+  },
+  "slots": {
+   "necklace": [
+    {
+     "id": "BALLOON_SNAKE",
+     "why": "+10 Health, +10 Intelligence, Jump Boost II",
+     "req": {
+      "floor": 1
+     }
+    },
+    {
+     "id": "BONE_NECKLACE",
+     "why": "+35 Defense, +3% Crit Chance, Defense за врагов рядом",
+     "req": {
+      "floor": 4
+     }
+    },
+    {
+     "id": "STARRED_BONE_NECKLACE",
+     "why": "звёзды за фрагменты босса: больше статов",
+     "req": {
+      "floor": 4
+     },
+     "how": "улучшить Bone Necklace фрагментами Thorn"
+    }
+   ],
+   "cloak": [
+    {
+     "id": "SHADOW_ASSASSIN_CLOAK",
+     "why": "+20 Strength, +3 Speed, после телепорта удар на 10% сильнее",
+     "req": {
+      "floor": 5
+     }
+    },
+    {
+     "id": "STARRED_SHADOW_ASSASSIN_CLOAK",
+     "why": "звёзды за фрагменты босса: больше статов",
+     "req": {
+      "floor": 5
+     },
+     "how": "улучшить фрагментами Livid"
+    }
+   ],
+   "belt": [
+    {
+     "id": "ADAPTIVE_BELT",
+     "why": "+5 Strength, +10 Health, бонус по классу",
+     "req": {
+      "floor": 2
+     }
+    },
+    {
+     "id": "STARRED_ADAPTIVE_BELT",
+     "why": "звёзды за фрагменты босса: больше статов",
+     "req": {
+      "floor": 2
+     },
+     "how": "улучшить фрагментами Scarf"
+    }
+   ],
+   "gloves": [
+    {
+     "id": "SOULWEAVER_GLOVES",
+     "why": "+10 Strength, +10 Crit Damage, черепа оглушают мобов в Catacombs",
+     "req": {
+      "floor": 6
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,6 +1,7 @@
 // Снаряжение: лестницы брони/оружия/инструментов под этап и доводка надетого (рекомб, книги, звёзды).
 import { itemAccess } from '../../../calc/item-access.js';
-import LADDERS from '../../data/ladders.json' with { type: 'json' };
+import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
+import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass } from '../../../catalog/armor.js';
 import { fmtCoins, setPieces, plural } from '../util.js';
 import { planItemUpgrades, classify } from '../../../analysis/item-upgrades.js';
 import { gemPlan, gemCandidates } from '../../../calc/gems.js';
@@ -12,9 +13,8 @@ import { tx } from '../../../../i18n/msg.js';
 // Первая буква заглавная — одной вставкой, чтобы английская версия нашла заметку в словаре целиком
 const capFirst = s => s[0].toUpperCase() + s.slice(1);
 
-const KUUDRA_REP = [0, 1000, 3000, 7000, 12000];
-const KUUDRA_RUN = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
-const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+const KUUDRA_REP = KUUDRA_TIERS.map(t => t.rep);
+const KUUDRA_RUN = KUUDRA_TIERS.map(t => t.key);
 // Сеты для сбора ресурсов: их не качают книгами Hot Potato (дают только здоровье и защиту)
 const GATHERING_ARMOR = /^(FERMENTO|HELIANTHUS|SQUASH|CROPIE|MELON|FARM_SUIT|FARM_ARMOR|RANCHERS|PUMPKIN|MINERAL|GLACITE|DIVAN|SORROW|LAPIS_ARMOR|MINER_OUTFIT|ARMOR_OF_YOG|HARDENED_DIAMOND|SPONGE|ANGLER|SHARK_SCALE|DIVER|THUNDER|MAGMA_LORD|BIOHAZARD|SALMON|LUMBERJACK|FIG|ARMOR_OF_THE_RESISTANCE)/;
 const MASTER_STARS = ['FIRST_MASTER_STAR', 'SECOND_MASTER_STAR', 'THIRD_MASTER_STAR', 'FOURTH_MASTER_STAR', 'FIFTH_MASTER_STAR'];
@@ -93,10 +93,9 @@ export function reqMet(ctx, req) {
   return { ok: true };
 }
 
-const KUUDRA_RU = { '': '', HOT_: 'Hot ', BURNING_: 'Burning ', FIERY_: 'Fiery ', INFERNAL_: 'Infernal ' };
+const KUUDRA_RU = Object.fromEntries(KUUDRA_TIERS.map(t => [t.prefix, t.prefix ? `${t.name} ` : '']));
 // Кому какой сет Kuudra: стаки бонуса копятся от своего вида урона (вики, страницы сетов)
-const KUUDRA_FAMILY_RU = { CRIMSON: 'ближний бой', TERROR: 'лук', AURORA: 'магия', FERVOR: 'танк', HOLLOW: 'поддержка' };
-const KUUDRA_FAMILY_NAME = { CRIMSON: 'Crimson', TERROR: 'Terror', AURORA: 'Aurora', FERVOR: 'Fervor', HOLLOW: 'Hollow' };
+const KUUDRA_FAMILY_RU = Object.fromEntries(KUUDRA_FAMILIES.map(f => [f.base, f.roleShort]));
 /**
  * Семейство брони Kuudra под игрока: то, из которого уже есть части (больше всего и старшим тиром);
  * иначе — под стиль: сильный лук или класс Archer → Terror, Mage/Healer → Aurora, Tank → Fervor, остальным Crimson.
@@ -113,8 +112,9 @@ export function kuudraFamilyFor(ctx, families) {
   }
   if (best) return best.fam;
   const cls = ctx.m?.dungeons?.selectedClass;
-  const want = cls === 'archer' || (cls !== 'mage' && cls !== 'healer' && cls !== 'tank' && ownedBow(ctx)?.top) ? 'TERROR'
-    : cls === 'mage' || cls === 'healer' ? 'AURORA' : cls === 'tank' ? 'FERVOR' : 'CRIMSON';
+  // Сет класса — по справочнику (catalog/armor.js). Ближнему бою и неизвестному классу с сильным луком нужен лучницкий сет
+  const byClass = kuudraFamilyForClass(cls);
+  const want = byClass === 'TERROR' || ((!byClass || byClass === 'CRIMSON') && ownedBow(ctx)?.top) ? 'TERROR' : byClass || 'CRIMSON';
   return families.includes(want) ? want : families[0];
 }
 
@@ -122,7 +122,7 @@ export function kuudraFamilyFor(ctx, families) {
 export function tierLabel(l, i, fam = null) {
   const t = l.tiers[i];
   if (l.kind !== 'kuudra-armor') return t;
-  if (fam) return { ...t, name: ru`${KUUDRA_RU[t.prefix]}${KUUDRA_FAMILY_NAME[fam] || fam} Armor (${KUUDRA_FAMILY_RU[fam] || 'броня Kuudra'})` };
+  if (fam) return { ...t, name: ru`${KUUDRA_RU[t.prefix]}${kuudraFamilyName(fam)} Armor (${KUUDRA_FAMILY_RU[fam] || 'броня Kuudra'})` };
   return { ...t, name: ru`${t.prefix ? KUUDRA_RU[t.prefix].trim() : 'Базовый тир'} брони Kuudra` };
 }
 

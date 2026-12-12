@@ -4,6 +4,8 @@
 // Сверено 2026-11-23. Если в игре что-то поменяется — правится здесь, логика гайдов не трогается.
 // 2026-12-04: HP, механики тиров и требования открытия сверены заново с hypixelskyblock.minecraft.wiki (Tarantula, Sven, Voidgloom, Inferno, Riftstalker).
 
+import { WITHER_SETS, KUUDRA_TIERS, KUUDRA_FAMILIES, CLASS_GEAR_FACTS } from '../../catalog/armor.js';
+
 // ---------- Slayers ----------
 // Стоимость квеста по тирам. Блейз дороже остальных, вампир платится Motes.
 export const SLAYER_COST = {
@@ -169,35 +171,34 @@ export const FLOORS = [
   { f: 6, boss: 'Sadan', loot: ['GIANTS_SWORD', 'PRECURSOR_EYE', 'NECROMANCER_LORD_CHESTPLATE', 'SUMMONING_RING'], mloot: ['FOURTH_MASTER_STAR'] },
   { f: 7, boss: 'Necron (Maxor, Storm, Goldor, Necron)', loot: ['NECRON_HANDLE', 'IMPLOSION_SCROLL', 'SHADOW_WARP_SCROLL', 'WITHER_SHIELD_SCROLL', 'WITHER_CHESTPLATE'], mloot: ['FIFTH_MASTER_STAR', 'DARK_CLAYMORE', 'MASTER_SKULL_TIER_5'] },
 ];
-// Броня Wither по классам (POWER — Necron, WISE — Storm, TANK — Goldor, SPEED — Maxor)
-export const WITHER_SETS = [
-  { base: 'POWER_WITHER', name: "Necron's Armor", for: ['berserk', 'archer', 'healer'] },
-  { base: 'WISE_WITHER', name: "Storm's Armor", for: ['mage'] },
-  { base: 'TANK_WITHER', name: "Goldor's Armor", for: ['tank'] },
-  { base: 'SPEED_WITHER', name: "Maxor's Armor", for: [] },
-];
-// Снаряжение классов Catacombs по вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, сверено 06.12.2026).
-// weapons — от лучшего к первому; armor — от первого к лучшему, третий элемент — с какого этажа падает сет
-const ARMOR_DMG = lead => [[lead, lead === 'UNSTABLE_DRAGON_CHESTPLATE' ? 'Unstable Dragon Armor' : 'Strong Dragon Armor', 'первые этажи'], ['SHADOW_ASSASSIN_CHESTPLATE', 'Shadow Assassin Armor', 'с F5'], ['POWER_WITHER_CHESTPLATE', "Necron's Armor", 'с F7']];
-export const CLASS_GEAR = {
-  archer: { weapons: ['TERMINATOR', 'JUJU_SHORTBOW', 'MOSQUITO_BOW', 'DRAGON_SHORTBOW', 'MACHINE_GUN_BOW'], armor: ARMOR_DMG('UNSTABLE_DRAGON_CHESTPLATE'),
+// Броня Wither по классам (POWER — Necron, WISE — Storm, TANK — Goldor, SPEED — Maxor): главный сет класса — факт справочника (catalog/armor.js)
+export { WITHER_SETS };
+// Снаряжение классов Catacombs по вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, сверено 06.12.2026): оружие и броня — факты справочника
+// (catalog/armor.js, CLASS_GEAR_FACTS: weapons — от лучшего к первому; armor — от первого к лучшему, третий элемент — с какого этажа падает сет).
+// Здесь остались подсказки гайду: что взять к сету и короткое описание класса.
+const CLASS_TEXT = {
+  archer: {
     armorHint: "К трём частям Necron's Armor лучники берут Maxor's Boots ради Speed. Strong и Superior Dragon Armor лучнику не нужны.",
-    note: 'Archer стреляет только из шортбоу: луки с натяжением в Catacombs почти бесполезны. Главный лук — Terminator, до него Juju Shortbow.' },
-  berserk: { weapons: ['DARK_CLAYMORE', 'GIANTS_SWORD', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'GIANT_CLEAVER', 'HYPER_CLEAVER'], armor: ARMOR_DMG('STRONG_DRAGON_CHESTPLATE'),
+    note: 'Archer стреляет только из шортбоу: луки с натяжением в Catacombs почти бесполезны. Главный лук — Terminator, до него Juju Shortbow.',
+  },
+  berserk: {
     armorHint: "Шлем к Necron's Armor — Golden или Diamond Necron Head.",
-    note: "Berserk — ближний урон. Flower of Truth и Giant's Sword падают с F6, Dark Claymore — с M7." },
-  mage: { weapons: ['HYPERION', 'MIDAS_STAFF', 'YETI_SWORD', 'BAT_WAND', 'BONZO_STAFF', 'CRYPT_DREADLORD_SWORD'],
-    armor: [['WISE_DRAGON_CHESTPLATE', 'Wise Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['WISE_WITHER_CHESTPLATE', "Storm's Armor", 'с F7']],
+    note: "Berserk — ближний урон. Flower of Truth и Giant's Sword падают с F6, Dark Claymore — с M7.",
+  },
+  mage: {
     armorHint: "Вместо шлема Storm's маги носят Wither Goggles.",
-    note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).' },
-  tank: { weapons: ['ASTRAEA', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'LIVID_DAGGER', 'HYPER_CLEAVER'],
-    armor: [['OLD_DRAGON_CHESTPLATE', 'Old Dragon Armor', 'первые этажи'], ['NECROMANCER_LORD_CHESTPLATE', 'Necromancer Lord Armor', 'с F6'], ['TANK_WITHER_CHESTPLATE', "Goldor's Armor", 'с F7']],
+    note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).',
+  },
+  tank: {
     armorHint: 'Шлем танка — линия Mender (Mender Crown с F6). Reaper Mask потерял двойной Vitality и Mending в июне 2026 и устарел.',
-    note: 'Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.' },
-  healer: { weapons: ['TERMINATOR', 'JUJU_SHORTBOW', 'BOUQUET_OF_LIES', 'FLOWER_OF_TRUTH', 'SHADOW_FURY', 'HYPER_CLEAVER'], armor: ARMOR_DMG('STRONG_DRAGON_CHESTPLATE'),
+    note: 'Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.',
+  },
+  healer: {
     armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6).',
-    note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.' },
+    note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.',
+  },
 };
+export const CLASS_GEAR = Object.fromEntries(Object.entries(CLASS_GEAR_FACTS).map(([k, f]) => [k, { ...f, ...CLASS_TEXT[k] }]));
 // Какие отдельные части советует вики по классам (Tutorial: <класс> Guide) — выбор редакторский; что они дают (бонус стрелам,
 // ×2 статов, Ability Damage, лечение), берётся из лора NEU: card.labels.piece и card.stats. Golden/Diamond Head — из справочника целиком.
 export const CLASS_PARTS = {
@@ -218,19 +219,7 @@ export const DUNGEON_ESSENTIALS = [
 ];
 
 // ---------- Kuudra ----------
-export const KUUDRA_TIERS = [
-  { key: 'basic', name: 'Basic', rep: 0, combat: 22, keyId: 'KUUDRA_TIER_KEY', prefix: '', book: 'I' },
-  { key: 'hot', name: 'Hot', rep: 1000, combat: 27, keyId: 'KUUDRA_HOT_TIER_KEY', prefix: 'HOT_', book: 'II' },
-  { key: 'burning', name: 'Burning', rep: 3000, combat: 32, keyId: 'KUUDRA_BURNING_TIER_KEY', prefix: 'BURNING_', book: 'III' },
-  { key: 'fiery', name: 'Fiery', rep: 7000, combat: 37, keyId: 'KUUDRA_FIERY_TIER_KEY', prefix: 'FIERY_', book: 'IV' },
-  { key: 'infernal', name: 'Infernal', rep: 12000, combat: 42, keyId: 'KUUDRA_INFERNAL_TIER_KEY', prefix: 'INFERNAL_', book: 'V' },
-];
-// Сеты брони Kuudra (бонус сета из лора NEU; роль — по тому, от чего копятся стаки бонуса: вики, страницы сетов)
-export const KUUDRA_SETS = [
-  { base: 'CRIMSON', bonus: 'Dominus', role: 'ближний бой', for: ['berserk'], style: 'melee' },
-  { base: 'TERROR', bonus: 'Hydra Strike', role: 'лучник', for: ['archer'], style: 'archer' },
-  { base: 'AURORA', bonus: 'Arcane Energy', role: 'маг', for: ['mage', 'healer'], style: 'mage' },
-  { base: 'FERVOR', bonus: 'Fervor', role: 'танк', for: ['tank'], style: 'tank' },
-  { base: 'HOLLOW', bonus: 'Spirit', role: 'поддержка', for: [], style: 'healer' },
-];
+// Тиры брони Kuudra и сеты (бонус сета из лора NEU; роль — по тому, от чего копятся стаки бонуса: вики, страницы сетов) — справочник, catalog/armor.js
+export { KUUDRA_TIERS };
+export const KUUDRA_SETS = KUUDRA_FAMILIES;
 export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];

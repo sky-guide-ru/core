@@ -440,12 +440,24 @@ export function packTexture(id, itemModel, scope = 'all', opts = {}) {
       const name = itemModel.split(':')[1];
       buf = usable(itemDefTexture(p, 'hypixel_skyblock', name, o)) || usable(textureFromModel(p, itemModel, o));
     }
+    // Предмет с моделью Hypixel, а чужой пак отдал ванильную картинку (бумага, палка…): это заглушка, а не иконка.
+    // Идём дальше — настоящая текстура лежит в официальном паке (иначе у новых предметов «белая бумага»)
+    if (buf && itemModel?.startsWith('hypixel_skyblock:') && !p.hasHypixel && isVanillaPlaceholder(buf, opts.mc, scope)) buf = null;
     if (buf) { found = { pack: p.name, buf }; break; }
   }
   packTexture.lastNeeds = [...needs];
   if (needs.size) { if (found) found.needs = [...needs]; else return null; } // не кэшируем: после скачивания слоя спросим снова
   packs.byId.set(key, found);
   return found;
+}
+// Картинка совпадает с ванильной текстурой предмета (mc — id вроде «paper») в любом из паков
+function isVanillaPlaceholder(buf, mc, scope) {
+  if (!mc) return false;
+  const png = pngOf(firstFrame(buf));
+  if (!png) return false;
+  const same = o => { const q = o && pngOf(firstFrame(o)); return q && q.width === png.width && q.height === png.height && q.data.equals(png.data); };
+  for (const p of packsFor(scope)) { if (same(readVanilla(p, mc))) return true; }
+  return false;
 }
 export const forgetPackTexture = (id, scope = 'all') => packs.byId.delete(`${scope}|${id}`);
 
