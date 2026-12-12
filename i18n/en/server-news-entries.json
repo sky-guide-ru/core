@@ -707,5 +707,10 @@
  "Расчёт урона: Sharpness, Smite и Ender Slayer по актуальным значениям, HP и урон боссов Spider и Enderman обновлены.": "Damage calculation uses current Sharpness, Smite and Ender Slayer values; Spider and Enderman boss HP and damage updated.",
  "Ender Dragon Pet: шансы 0,02% и 0,1% за глаз; Bestiary «Dragon» даёт +3 Magic Find за уровень.": "Ender Dragon Pet chances are 0.02% and 0.1% per eye; the Dragon Bestiary gives +3 Magic Find per level.",
  "Scatha и Bal Pet после 0.28 падают Common, редкость поднимает Kat; число токенов HotF — 17.": "Scatha and Bal Pets drop as Common after 0.28 and Kat raises the rarity; HotF gives 17 tokens.",
- "Taming, Alchemy, Rift: цены Zog, уровни Fann, Exp Share до 47%, Pet Growth вместо Pet Luck, награды глаз Porhtal.": "Taming, Alchemy, Rift: Zog prices, Fann levels, Exp Share up to 47%, Pet Growth instead of Pet Luck, Porhtal eye rewards."
+ "Taming, Alchemy, Rift: цены Zog, уровни Fann, Exp Share до 47%, Pet Growth вместо Pet Luck, награды глаз Porhtal.": "Taming, Alchemy, Rift: Zog prices, Fann levels, Exp Share up to 47%, Pet Growth instead of Pet Luck, Porhtal eye rewards.",
+ "Mining: сборки HotM и Scatha": "Mining: HotM builds and Scatha",
+ "В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.": "In the [Mining guide](guides/mining) the HotM tree is split by activity: Mineshafts, Glacite commissions, Mithril, ores and blocks, Scatha, Nucleus.",
+ "Scatha после патча 0.28: питомец падает только Common с шансом 0,75%, доход пересчитан.": "Scatha after patch 0.28: the pet drops only as Common at 0.75%, income recalculated.",
+ "Токены HotM: Core of the Mountain даёт +1 уже с 1 уровня, всего 25.": "HotM tokens: Core of the Mountain gives +1 from level 1, 25 in total.",
+ "Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.": "Fossil Muncher: one fossil a day for 25,000 Glacite Powder and 100 Fossil Essence."
 }

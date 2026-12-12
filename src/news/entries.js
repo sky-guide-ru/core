@@ -14,11 +14,20 @@
 
 export const NEWS = [
   {
+    id: '2026-12-11-mining', date: '2026-12-11', kind: 'better', title: 'Mining: сборки HotM и Scatha',
+    items: [
+      'В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.',
+      'Scatha после патча 0.28: питомец падает только Common с шансом 0,75%, доход пересчитан.',
+      'Токены HotM: Core of the Mountain даёт +1 уже с 1 уровня, всего 25.',
+      'Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.',
+    ],
+  },
+  {
     id: '2026-12-11-guidefacts', date: '2026-12-11', kind: 'fix', title: 'Гайды: цифры сверены с вики',
     items: [
       'Расчёт урона: Sharpness, Smite и Ender Slayer по актуальным значениям, HP и урон боссов Spider и Enderman обновлены.',
       'Ender Dragon Pet: шансы 0,02% и 0,1% за глаз; Bestiary «Dragon» даёт +3 Magic Find за уровень.',
-      'Scatha и Bal Pet после 0.28 падают Common, редкость поднимает Kat; число токенов HotF — 17.',
+      'Bal Pet после 0.28 падает Common, редкость поднимает Kat; токенов Heart of the Forest — 17.',
       'Taming, Alchemy, Rift: цены Zog, уровни Fann, Exp Share до 47%, Pet Growth вместо Pet Luck, награды глаз Porhtal.',
     ],
   },

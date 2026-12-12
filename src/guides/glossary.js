@@ -497,7 +497,7 @@ export const GLOSSARY = {
   crystal_hollows: { names: ['Crystal Hollows'], kind: 'place', title: 'Crystal Hollows', warp: 'crystals', text: 'Огромная пещера гемов под Dwarven Mines. Нужен пропуск (Crystal Hollows Pass) у Gwendolyn. Зоны: Mines of Divan, Goblin Holdout, Jungle, Precursor Remnants, Magma Fields.' },
   dwarven_mines: { names: ['Dwarven Mines'], kind: 'place', title: 'Dwarven Mines', warp: 'mines', text: 'Шахты гномов: Mithril, Titanium, задания, кузница (The Forge).' },
   glacite_tunnels: { names: ['Glacite Tunnels', 'Dwarven Base Camp'], kind: 'place', title: 'Glacite Tunnels', warp: 'basecamp', text: 'Ледяные туннели под Dwarven Base Camp: Umber, Tungsten, Glacite и новые гемы, вход в Mineshafts.' },
-  mines_of_divan: { names: ['Mines of Divan'], kind: 'place', title: 'Mines of Divan', text: 'Зона Crystal Hollows: сундуки с Divan Fragment, кристалл Jade.' },
+  mines_of_divan: { names: ['Mines of Divan'], kind: 'place', title: 'Mines of Divan', text: 'Зона Crystal Hollows: кристалл Jade.' },
   goblin_holdout: { names: ['Goblin Holdout'], kind: 'place', title: 'Goblin Holdout', text: 'Зона гоблинов в Crystal Hollows: Goblin Queen и кристалл Amber.' },
   precursor_remnants: { names: ['Precursor Remnants', 'Lost Precursor City'], kind: 'place', title: 'Precursor Remnants', text: 'Руины в Crystal Hollows: Professor Robot и кристалл Sapphire.' },
   magma_fields: { names: ['Magma Fields', 'Khazad-dûm'], kind: 'place', title: 'Magma Fields', text: 'Нижняя зона Crystal Hollows: жарко, босс Bal и кристалл Topaz.' },

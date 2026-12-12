@@ -136,7 +136,7 @@ export default {
     const armorRows = ARMOR.map(a => ({ ...a, n: pieces(ctx, a) }));
     const divan = armorRows.find(a => a.base === 'DIVAN');
     if (divan.n < 4 && lvl >= 6) {
-      next.push({ title: tx`Броня Divan: ${divan.n}/4`, priority: 50, why: 'Лучший сет для гемов. Части делаются в Forge из Divan Fragment (сундуки Crystal Nucleus и Mines of Divan), Gemstone Mixture и Flawless Ruby.' });
+      next.push({ title: tx`Броня Divan: ${divan.n}/4`, priority: 50, why: 'Лучший сет для гемов. Части делаются в Forge из Divan Fragment (падает только из наград Crystal Nucleus, шанс 1,96%), Gemstone Mixture и Flawless Ruby.' });
     }
     const eqStep = lvl >= 2 ? equipNextStep(ctx, 'mining', 44) : null;
     if (eqStep) next.push(eqStep);
