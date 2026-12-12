@@ -27,7 +27,7 @@
 | `wiki/` | Страницы вики на справочнике (предмет, моб, NPC, остров), «путь по этапам», личный слой | `item.js` itemPage; `ways.js` waysFor (как получить); `world.js` mobPage/npcPage/islandPage/islandRoute; `lists.js` wikiHome; `upgrades.js`; `player.js` wikiMe; `watch.js` проверка вики |
 | `items-ru/` | Русская база названий для поиска (~9000) | `index.js`, `build-worker.js` |
 | `guides/` | 30 гайдов: `GUIDES`, `GROUPS` в `index.js`; файл `<id>.js` + `<id>-view.js`/`-data.js` | `catalog-kit.js` — **читать справочник из гайда**; `howto.js` «как это делать — пошагово» (общий); `after.js` finalize; `sources.js` ссылки на вики; `refs.js`, `glossary.js` (механики), `terms.js` (автотермины); `branch-view.js` срез ветки; `README.md` формат гайда |
-| `advisor/`, `analysis/roadmap.js` | «Что делать» (действующий движок): правила и карта | `advisor/index.js`; `lib/rules/*` правила (`kuudra-upgrade.js` — старый дубль); `lib/map.js`, `lib/hotm.js`, `lib/loadouts.js` (старый дубль ролей); `data/ladders.json` (старый дубль) |
+| `advisor/`, `analysis/roadmap.js` | «Что делать» (действующий движок): правила и карта | `advisor/index.js`; `lib/rules/*` правила (`kuudra-upgrade.js` — старый дубль); `lib/map.js`, `lib/hotm.js`, `lib/loadouts.js` (сеты игрока из гардероба, семейства Wither читает из `catalog/armor.js`); лестницы читает из `catalog/gear.js` |
 | `roadmap/` | Корзина покупок, ферма, скрытые шаги | `cart.js`, `farm.js`, `hidden.js` |
 | `parse/` | Разбор профиля Hypixel | `profile.js`, `gear.js` (analyzeGear, analyzeAccessories), `leveling.js`, `extras-view.js`, `acc-meta.js`, `upgrades.js` |
 | `calc/` | Формулы без данных профиля | `stats.js`, `damage.js`, `kit.js`, `gems.js`, `magic-find.js`, `power.js` (Accessory Power), `slayer-ready.js`, `item-access.js` |
@@ -77,9 +77,10 @@
 | `analysis/obtain.js` и сырой `neu.js` рядом с `sourcesFor` | «где взять» поверх NEU | `sourcesFor`, `wiki/ways.js` |
 | `museum/data/museum-neu.json`, `museum/catalog.js` | копия NEU по музею | `museum_data` справочника |
 | `stash/essence-info.js`, `stash/data/essenceshops.json` | перки и магазины Essence | `catalog/sources/essence.js`, `data/shop-facts.json` |
-| `advisor/lib/loadouts.js`, `advisor/data/ladders.json` (роли/сеты/оружие) | роли и сеты | `catalog/labels.js` (ROLES, rolesFromStats), рёбра `upgrades_to` |
-| `advisor/lib/rules/kuudra-upgrade.js` | лестница Kuudra | рёбра `upgrades_to`, `prestige` |
-| `guides/equipment.js` (667 строк) | снаряжение по ролям | `catalog/labels.js`, `catalog-kit.js` |
+| ~~`advisor/lib/loadouts.js`, `advisor/data/ladders.json`~~ — **перенесено 12.12.2026** | роли, сеты, лестницы | `catalog/armor.js` + `data/armor-facts.json` (Wither, Kuudra, классы Dungeons, броня по роли), `catalog/gear.js` + `data/gear-ladders.json`; в `loadouts.js` остались только сеты игрока |
+| ~~`advisor/lib/rules/kuudra-upgrade.js`~~ — **перенесено** | тиры, престиж, Combat для ношения | `catalog/armor.js` (`KUUDRA_TIERS`, `KUUDRA_PRESTIGE`); в правиле остался расчёт плана улучшения |
+| `guides/combat/data.js` (слееры, этажи, `KUUDRA_LOOT`), `market/methods/combat.js` (`KUUDRA_RATE`) | дроп/опыт слееров, лут этажей и Kuudra, темп прохождения | остаются, переезжают в рамках #199 |
+| ~~`guides/equipment.js`~~ — **перенесено** | ступени Equipment по занятиям | `catalog/gear.js` + `data/equipment-ladders.json`; в `equipment.js` остались тексты гайда, выбор шага и проверка требований |
 
 Нашёл ещё один дубль: не копируй, напиши в отчёте и добавь строку сюда.
 

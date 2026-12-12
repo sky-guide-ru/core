@@ -60,3 +60,12 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 ## Ручные правки
 Соответствия id — `src/catalog/data/id-aliases.json` (через PR, когда отчёт показывает «не найдено по id»).
 Ярлыки — `src/catalog/data/labels-manual.json` (см. «Ярлыки»).
+
+## Броня, роли и лестницы снаряжения (с 0.5.37)
+
+Роль самой вещи (`labels.role`) считает `labels.js` по статам и тексту бонуса (лук → `archer`). **Какой сет советует вики какому классу** — отдельные факты, их нет в карточках:
+
+- `armor.js` + `data/armor-facts.json`: семейства Wither (`WITHER_FAMILIES`: кому подходят; `WITHER_SETS`: главный сет класса), тиры Kuudra (`KUUDRA_TIERS`: префикс, репутация, Combat для ношения), цена престижа (`KUUDRA_PRESTIGE`), сеты Kuudra (`KUUDRA_FAMILIES`: бонус, роль, классы), оружие и броня по классам Dungeons (`CLASS_GEAR_FACTS`), броня открытого мира по боевой роли (`ROLE_ARMOR`).
+- `gear.js` + `data/gear-ladders.json`, `data/equipment-ladders.json`: ступени брони, оружия, инструментов и Equipment с требованиями (`GEAR_LADDERS`, `EQUIPMENT_LADDERS`).
+
+Читают advisor («Что делать»), гайды (Dungeons, Combat, Kuudra, Equipment) и «Заработок». Решения (какой шаг предложить, какая роль у игрока, порядок при равенстве) остаются в `advisor/` и `guides/`. Новый сет, класс или ступень — сюда, сверив с вики; в `advisor/` и `guides/` факты не вписывать.

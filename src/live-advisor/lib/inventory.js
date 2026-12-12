@@ -4,6 +4,7 @@
 import { fmtCoins } from './util.js';
 import { isGuiItem } from '../../lib/gui-items.js';
 import { tx } from '../../../i18n/msg.js';
+import { KUUDRA_ARMOR_RE } from '../../catalog/armor.js';
 
 const COLOR = /§[0-9a-fk-or]/gi;
 const strip = s => String(s || '').replace(COLOR, '');
@@ -73,7 +74,7 @@ export function allItems(member) {
 
 const shortEnch = ench => Object.entries(ench || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k.replace(/^ultimate_/, 'ult ')} ${v}`).join(', ');
 
-const KUUDRA_ARMOR = /^(HOT_|BURNING_|FIERY_|INFERNAL_)?(CRIMSON|AURORA|TERROR|HOLLOW|FERVOR)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/;
+const KUUDRA_ARMOR = KUUDRA_ARMOR_RE; // сеты Kuudra — справочник, catalog/armor.js
 
 /**
  * Компактное описание предмета для модели.
