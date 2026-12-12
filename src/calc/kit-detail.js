@@ -1,4 +1,5 @@
 import { tx } from '../../i18n/msg.js';
+import { ARMOR_FAMILY_WORDS } from '../catalog/armor.js';
 // Подробности набора «что надеть»: каждая часть брони и оружие — звёзды, reforge, Recombobulator, Hot Potato Books,
 // главные чары — и что в наборе улучшить дешевле всего. Данные — из NBT предметов (server/nbt.js).
 const strip = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '');
@@ -23,7 +24,9 @@ export function enchantText(ench = {}, order = []) {
 }
 
 const slotOf = it => (String(it?.id || '').match(/(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/) || [])[1] || null;
-const starable = it => (it?.lore || []).some(l => /Gear Score|✪/.test(strip(l))) || /CRIMSON|AURORA|TERROR|FERVOR|HOLLOW|WITHER|NECRON|STORM|GOLDOR|MAXOR|SHADOW_ASSASSIN/.test(it?.id || '');
+// Сеты со звёздами: Kuudra и Wither — из справочника (catalog/armor.js), плюс Necron/Storm/Goldor/Maxor по имени и Shadow Assassin
+const STARABLE_ID = new RegExp([...ARMOR_FAMILY_WORDS, 'WITHER', 'NECRON', 'STORM', 'GOLDOR', 'MAXOR', 'SHADOW_ASSASSIN'].join('|'));
+const starable = it => (it?.lore || []).some(l => /Gear Score|✪/.test(strip(l))) || STARABLE_ID.test(it?.id || '');
 
 /** Одна вещь: имя и строка подробностей «5 звёзд · Reforge Ancient · Recombobulated · 10 Hot Potato Books · Protection VI» */
 export function pieceDetail(it, kind = 'armor') {
