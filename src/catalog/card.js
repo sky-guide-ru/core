@@ -1,5 +1,7 @@
 // Карточка вещи: склейка Hypixel + NEU в одну запись. По каждому полю запоминаем, откуда оно (card.from).
 import { fromHypixel } from './sources/hypixel.js';
+import fs from 'node:fs';
+const STAT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/stat-facts.json', import.meta.url), 'utf8'));
 import { fromNeu } from './sources/neu.js';
 
 const SLOT = {
@@ -62,6 +64,8 @@ export function makeCard(id, h, n) {
     const extra = Object.entries(N.stats).filter(([k]) => card.stats[k] == null);
     if (extra.length) { card.stats = { ...card.stats, ...Object.fromEntries(extra) }; from.stats = 'hypixel+neu'; }
   }
+  // Поправки статов по вики (data/stat-facts.json)
+  if (STAT_FACTS[id] && card.stats) { card.stats = { ...card.stats, ...STAT_FACTS[id] }; from.stats = (from.stats || '') + '+wiki'; }
   for (const k of ['tieredStats', 'requires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',
     'itemSpecific', 'obtainment', 'riftObtainment', 'museum', 'gameStage', 'flags', 'npcSell', 'motesSell', 'material']) pick(k, ['hypixel', H]);
   for (const k of ['abilities', 'effects', 'setBonus', 'wiki', 'craftReqText', 'slayerReq']) pick(k, ['neu', N]);

@@ -189,5 +189,8 @@
  "Nothing-in-a-Bottle, применённая на Scatha": "Nothing-in-a-Bottle used on a Scatha",
  "эффекты Weather сильнее на 10%": "Weather effects are 10% stronger",
  "+3 Magic Find, +5 Tracking, +3 Wisdom, по +15 Farming, Foraging и Mining Fortune": "+3 Magic Find, +5 Tracking, +3 Wisdom, +15 each of Farming, Foraging and Mining Fortune",
- "12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя {0}{1}. Можно пить подряд, время складывается до 192 ч. На Private Island время не идёт": "12 h at Alchemy 0, 24 h at Alchemy 50. Yours: {0}{1}. Can be stacked, time adds up to 192 h. Time does not run on your Private Island"
+ "12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя {0}{1}. Можно пить подряд, время складывается до 192 ч. На Private Island время не идёт": "12 h at Alchemy 0, 24 h at Alchemy 50. Yours: {0}{1}. Can be stacked, time adds up to 192 h. Time does not run on your Private Island",
+ "+10 Pet Growth (+10% опыта питомцам)": "+10 Pet Growth (+10% pet XP)",
+ "Pet Growth IV: +10 Pet Growth, то есть +10% опыта всем питомцам.": "Pet Growth IV: +10 Pet Growth, which is +10% XP for all pets.",
+ "+1 Magic Find, +5 Tracking, +3 Wisdom, по +15 Farming, Foraging и Mining Fortune": "+1 Magic Find, +5 Tracking, +3 Wisdom, +15 each Farming, Foraging and Mining Fortune"
 }

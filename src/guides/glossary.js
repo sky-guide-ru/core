@@ -328,7 +328,7 @@ export const GLOSSARY = {
   },
   hotf: {
     names: ['Heart of the Forest', 'HotF'], kind: 'mech', title: 'Heart of the Forest',
-    text: 'Дерево перков Foraging на Galatea (уровни 1–8). Опыт — задания Hina и рубка деревьев, перки качаются Whispers.',
+    text: 'Дерево перков Foraging на Galatea (уровни 1–8). Опыт — Tree Gifts и Starlyn Contests, перки качаются Whispers.',
   },
   whispers: {
     names: ['Whispers', 'Forest Whispers', 'Desert Whispers'], kind: 'cur', title: 'Whispers',
@@ -431,7 +431,7 @@ export const GLOSSARY = {
   },
   reforge: {
     names: ['Reforge', 'Reforges'], kind: 'mech', title: 'Reforge',
-    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем Reforge Stone на наковальне Reforge Anvil.',
+    text: 'Приставка к предмету с бонусом статов. Делается у Blacksmith в Hub за монеты или камнем Reforge Stone у Anvil или The Hex.',
   },
 
   // ---------- Навыки (заголовки таблиц) ----------

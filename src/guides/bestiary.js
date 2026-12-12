@@ -50,7 +50,7 @@ function build(m, ctx) {
     note: tx`Веха — каждые ${TIERS_PER_MILESTONE} уровней семейств, сумма по всем мобам.`,
     items: [
       { text: tx`Bestiary Milestone ${s.milestone} из ${s.maxMilestone}`, done: s.milestone >= s.maxMilestone,
-        hint: tx`До вехи ${s.nextMs}: ещё ${s.toNext} ${plural(s.toNext, 'уровень', 'уровня', 'уровней')} любых семейств.` },
+        hint: tx`До вехи №${s.nextMs}: ещё ${s.toNext} ${plural(s.toNext, 'уровень', 'уровня', 'уровней')} любых семейств.` },
       { text: tx`Награды забраны за ${s.claimed} ${plural(s.claimed, 'веху', 'вехи', 'вех')}: +${s.claimed} Health`, done: s.unclaimed === 0,
         hint: s.unclaimed ? tx`Ещё ${s.unclaimed} ждут в меню Bestiary → Milestones.` : undefined },
       { text: tx`Уровней семейств: ${fmt(s.tiers)} из ${fmt(s.maxTiers)}`, done: s.tiers >= s.maxTiers },
@@ -62,12 +62,12 @@ function build(m, ctx) {
   if (s.plan.length) {
     const first = s.plan[0];
     next.push({
-      title: tx`До вехи ${s.nextMs}: ${s.toNext} ${plural(s.toNext, 'уровень', 'уровня', 'уровней')} Bestiary`,
+      title: tx`До вехи №${s.nextMs}: ${s.toNext} ${plural(s.toNext, 'уровень', 'уровня', 'уровней')} Bestiary`,
       why: tx`Быстрее всего: ${s.plan.slice(0, 3).map(r => tx`${r.f.name} (${fmt(r.kills)})`).join(', ')}. Начни с ${first.f.name}: ${spotOf(first.f).where}.`,
       priority: 55, bx: true, // на своей странице это карточка «Быстрее всего»
     });
     sections.push({
-      bx: true, kind: 'table', title: tx`До вехи ${s.nextMs}: самое быстрое`, news: 'plan',
+      bx: true, kind: 'table', title: tx`До вехи №${s.nextMs}: самое быстрое`, news: 'plan',
       note: tx`Нужно ${s.toNext} ${plural(s.toNext, 'уровень', 'уровня', 'уровней')}. Оценка по числу убийств, Health моба и дороге; события не учтены.${s.nextXp ? tx` Веха ${s.nextXpAt} даст ещё ${short(s.nextXp)} Combat XP.` : ''}`,
       columns: ['Моб', 'Где', 'Убить', 'Уровень', 'Бонус на нём'],
       rows: s.plan.map(r => [

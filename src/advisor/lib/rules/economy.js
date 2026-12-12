@@ -166,7 +166,7 @@ export function accessoryRules(ctx, add) {
       title: ru`Рекомбобулируй аксессуары: ${acc.notRecombCount} шт., до +${acc.recombGain} AP`,
       why: !ctx.market ? ru`Recombobulator 3000 поднимает редкость на ступень. В ${ctx.mode.label} его не купить${recombHint ? ru`: ${recombHint.text}` : ''}. Сначала добывай новые аксессуары, рекомб — когда они закончатся.`
         : ru`Recombobulator 3000 поднимает редкость на ступень. Сейчас ~${fmtCoins(acc.recombPrice)} за штуку${perMp ? ru`, в среднем ~${fmtCoins(perMp)} за 1 AP` : ''}. Делай это, когда дешёвые новые аксессуары закончатся (сравни с ценой за AP в шаге выше).`,
-      how: ['Начинай с Legendary-аксессуаров: Legendary → Mythic даёт +6 AP', 'Применяется на Reforge Anvil'],
+      how: ['Начинай с Legendary-аксессуаров: Legendary → Mythic даёт +6 AP', 'Применяется у Anvil или The Hex'],
       items: ['RECOMBOBULATOR_3000'],
     });
   }

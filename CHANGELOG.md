@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.35
+
+- Сверка с вики (11.12): чары в `calc/damage.js` (Sharpness VII +50%, Smite/Bane/Ender Slayer, Cubism, Impaling; лучник считается по Power), HP и урон Spider/Enderman в `slayer-bosses.js`, шансы Ender Dragon Pet и Magic Find Bestiary «Dragon» (3 × Tier), фьюжны и время Huntrap в Hunting, токены HotF (17) и сборки, Reforge Anvil убран из текстов (Anvil или The Hex), цена Blacksmith, Forge с HotM 2, Epic Griffin Upgrade Stone 16 Enchanted Gold Block, Magma Boss ключи Kuudra 12%/8%, Enrager убран из лута, зоны Sea Creatures в Hub, Scatha и Bal Pet после 0.28.
+- Сверка вторая (11.12): Brass вместо Copper в лоре и Garden, вехи Spook без выдуманных цифр, опыт HotF (Tree Gifts и Starlyn Contests), «веха №» в Bestiary; граф: `catalog/data/stat-facts.json` (Destruction/Annihilation Cloak), шансы Kuudra Key; Taming (`FANN` с уровнями Taming, Exp Share до 47%, ×1,5 только у Fishing, цены и шансы Zog и Diana, Pet Growth Potion, Saddle, Lucky Clover, Four-Eyed Fish), Alchemy (Pet Growth IV, Celestial Mason Jar +1 Magic Find, Speed на Sugar), Rift (награды глаз +10…+70, Healing Melon, девять зон, Cake House, XP мобов замка), Minions (слот Elizabeth бесплатный, по времени). Dragons: Pet Luck убран (0.28), шанс питомца Ender Dragon считается по Magic Find.
+
 ## 0.5.34
 
 - Mining/HotM по сверке с вики и руководством Mining Cult (отчёт 11.12.2026). Токены: Core of the Mountain даёт +1 с 1 уровня (`hotmTokens`), флаг `retroactive_tier2_token` больше не считается (`parse/profile.js`). Формулы дерева по вики: Quick Forge ^3,2, Mole ^2,17883, Subterranean Fisher ^3,07, Core 7 = 500k и смена Powder (Mithril до 3 уровня, Gemstone 4–7, Glacite 8–10). Буры: `advisor/data/ladders.json` по HotM из вики, Divan's Drill HotM 7.

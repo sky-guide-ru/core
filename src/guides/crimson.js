@@ -146,7 +146,7 @@ export function build(m, ctx) {
     next: sortNext(next),
     sections: [
       ...(v1 ? [{ kind: 'table', title: 'Crimson Isle в цифрах', columns: ['', ''], rows: V.stats.tiles.map(t => [t.label, String(t.text ?? t.value)]), view: V.stats }] : []),
-      view({ kind: 'table', news: 'rep', title: v1 ? 'Репутация и титулы' : 'Репутация и тиры Kuudra', note: tx`${f ? tx`Фракция ${f.name} (${f.ru}), город ${f.town}. ` : ''}Тиры открывает репутация любой фракции.${otherRep ? tx` У второй фракции ${num(otherRep)} реп.` : ''} Сменить фракцию можно у Elle, но вся текущая репутация сгорит.`,
+      view({ kind: 'table', news: 'rep', title: v1 ? 'Репутация и титулы' : 'Репутация и тиры Kuudra', note: tx`${f ? tx`Фракция ${f.name} (${f.ru}), город ${f.town}. ` : ''}Тиры открывает репутация любой фракции.${otherRep ? tx` У второй фракции ${num(otherRep)} реп.` : ''} Фракцию можно сменить у Elle; репутация у каждой фракции своя.`,
         columns: ['Что откроет', 'Титул фракции', 'Репутация', 'У тебя'], rows: repRows, current: nextTier ? KUUDRA_TIERS.indexOf(nextTier) : undefined },
         V.rep && { ...V.rep, note: tx`${f ? tx`Твоя фракция — ${f.name}, город ${f.town}. ` : ''}Тиры Kuudra открывает репутация любой фракции.${otherRep ? tx` У второй фракции ${num(otherRep)}.` : ''} За убийство Barbarian или Fire Mage своей стороны снимают 5 репутации.` }),
       ...(v1 ? [

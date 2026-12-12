@@ -132,5 +132,8 @@
  "Без своих глаз": "Without your own eyes",
  "Фрагменты": "Fragments",
  "Лишняя броня": "Spare armor",
- "Твои Zealot": "Your Zealots"
+ "Твои Zealot": "Your Zealots",
+ "Вещи проверяются сверху вниз. Выпала одна — остальные главные уже не выпадут, а порог вычитается из вклада. Остаток вклада идёт в фрагменты (22 за штуку, до 32), затем в Enchanted Ender Pearl. Magic Find повышает шансы.": "Items are checked top to bottom. Once one drops, the other main items will not drop and its threshold is subtracted from your contribution. What is left goes to fragments (22 each, up to 32), then to Enchanted Ender Pearl. Magic Find raises the chances.",
+ "Вещи проверяются сверху вниз: выпала одна, и остальные главные в этом бою уже не выпадут. «У тебя при 4 глазах» посчитано с твоим Magic Find, с шансами вариантов дракона и порядком проверки.": "Items are checked top to bottom: once one drops, the other main items will not drop in this fight. \"You at 4 eyes\" is calculated with your Magic Find, the dragon variant chances and the check order.",
+ "Шансы дропа множатся на (1 + Magic Find / 100). Калькулятор вклада уже считает с твоими цифрами.": "Drop chances are multiplied by (1 + Magic Find / 100). The contribution calculator already uses your numbers."
 }

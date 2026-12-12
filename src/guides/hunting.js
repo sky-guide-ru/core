@@ -207,7 +207,7 @@ function build(m, ctx) {
       why: tx`${p.why[0].toUpperCase()}${p.why.slice(1)}.`, how: p.sh.source || 'фьюжн или особый способ, подробности в меню атрибута в игре', item: p.sh.id });
   });
   if (!hunts.trap) {
-    next.push({ priority: 40, title: 'Поставь ловушки (Huntrap)', why: 'Ловушка сама ловит осколок за 24 часа, пока ты занят другим. Первая — за коллекцию Tender Wood I, ставь в Galatea или под воду в Murkwater Depths.', item: 'RETIA_BASICA' });
+    next.push({ priority: 40, title: 'Поставь ловушки (Huntrap)', why: 'Ловушка сама ловит осколок за 8–24 часа (чем реже осколок, тем дольше), пока ты занят другим. Первая — за коллекцию Tender Wood I, ставь в Galatea или под воду в Murkwater Depths.', item: 'RETIA_BASICA' });
   }
 
   const guest = !!m.guest;
@@ -256,7 +256,7 @@ function build(m, ctx) {
       [cell('Combat', { item: 'VENATOR_GENESIS' }), 'Huntaxe + Black Hole', 'Бей моба Huntaxe (он не добивает), ниже 10% здоровья ставь Black Hole. Huntaxe берёт до 25% статов вставленного оружия.', fmt(hunts.combat)],
       [cell('Вода', { item: 'BASIC_FISHING_NET' }), 'Fishing Net', 'Лови сетью водных существ. Часть ловится сразу, у части есть здоровье — урон зависит от Pull.', fmt(hunts.fishing)],
       [cell('Foraging', { item: 'ABYSMAL_LASSO' }), 'Lasso', 'Брось лассо, смотри на моба, пока не кончится выносливость, жми ПКМ на REEL. У некоторых несколько полосок.', fmt(hunts.forest)],
-      [cell('Ловушка', { item: 'RETIA_BASICA' }), 'Huntrap', 'Поставь там, где водятся мобы с осколками: через ~24 часа в ней будет осколок.', fmt(hunts.trap)],
+      [cell('Ловушка', { item: 'RETIA_BASICA' }), 'Huntrap', 'Поставь там, где водятся мобы с осколками: через 8–24 часа (зависит от редкости осколка) в ней будет осколок.', fmt(hunts.trap)],
       [cell('Соль', { item: 'LUSHLILAC' }), 'Lushlilac и др.', 'Съешь соль (ЛКМ) и убивай мобов как обычно: маленький шанс получить их осколок. Время соли не идёт оффлайн.', fmt(hunts.salt)],
     ],
   }, v1 && methodsView(ctx, { hunts, guest })));

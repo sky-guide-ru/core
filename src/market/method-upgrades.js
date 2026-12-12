@@ -285,7 +285,7 @@ function reforgeSteps(ctx, sh, st) {
   return [...groups.values()].map(gr => ({
     title: gr.kind === 'tool' ? tx`Reforge ${gr.name} на ${ctx.name?.(gr.items[0].id) || gr.items[0].id}` : tx`Reforge ${gr.name} на броню: ${gr.items.length} шт.`,
     why: gemWhy(gr.d),
-    need: gr.stone ? tx`${ctx.name?.(gr.stone) || gr.stone} у Reforge Anvil` : 'у Blacksmith (Hub), случайный бросок',
+    need: gr.stone ? tx`${ctx.name?.(gr.stone) || gr.stone} у Anvil или The Hex` : 'у Blacksmith (Hub), случайный бросок',
     item: gr.stone || null, cost: gr.unpriced ? null : Math.round(gr.cost),
     guide: { path: 'guides/mining', text: 'Гайд Mining → Equipment' },
     patch: { gemExtra: gr.d },

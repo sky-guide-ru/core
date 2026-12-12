@@ -59,7 +59,7 @@ export const SLAYER_INFO = {
       { hp: '500 тыс.', mech: 'Maul с 10 True Damage; Ferocious Charge — рывок с истинным уроном; на 50% HP 2 Alpha Pup' },
       { hp: '2,5 млн', mech: 'Добавляется Howl: 3 с урона по площади; Bloodfrenzy копится от попаданий и убийств щенков; на 50% HP 3 Alpha Pup' },
       { hp: '10 млн', mech: 'То же, True Damage в Maul 200; на 50% HP 4 Alpha Pup, среди них Explosive Wolf со взрывом в 5 блоков' },
-      { hp: '60 млн', mech: 'Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них. Цифры по вики (раздел Alpha), на релизе не перепроверены' },
+      { hp: '60 млн', mech: 'Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них' },
     ],
     gear: [
       'Нужна истинная защита (True Defense) и запас здоровья: Maul и рывок бьют мимо Defense',
@@ -78,7 +78,7 @@ export const SLAYER_INFO = {
       { hp: '210 млн', mech: 'Лучи Broken Heart Radiation (8 с неуязвимости), щит 100 ударов' },
     ],
     gear: [
-      'Броня: Final Destination (4 уровень) — сильнее с каждым убитым эндерменом',
+      'Броня: Final Destination (3 уровень) — сильнее с каждым убитым эндерменом',
       'Оружие: Voidedge → Vorpal → Atomsplit Katana; на T4 многие бьют Hyperion или Terminator',
       'Щит ломается количеством ударов, а не уроном: Terminator и Atomsplit сбивают его быстрее всего',
       'Питомец: Ender Dragon или Golden Dragon',
@@ -233,4 +233,4 @@ export const KUUDRA_SETS = [
   { base: 'FERVOR', bonus: 'Fervor', role: 'танк', for: ['tank'], style: 'tank' },
   { base: 'HOLLOW', bonus: 'Spirit', role: 'поддержка', for: [], style: 'healer' },
 ];
-export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'ENRAGER', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];
+export const KUUDRA_LOOT = ['KUUDRA_TEETH', 'ESSENCE_CRIMSON', 'HEAVY_PEARL', 'WHEEL_OF_FATE', 'HELLSTORM_STAFF', 'BURNING_KUUDRA_CORE', 'TENTACLE_DYE'];

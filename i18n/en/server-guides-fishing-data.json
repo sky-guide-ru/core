@@ -22,7 +22,7 @@
  "крафт из 8 Enchanted Wet Sponge на нагрудник (коллекция Sponge IX)": "crafted from 8 Enchanted Wet Sponge for the chestplate (Sponge IX collection)",
  "крафт: часть Snorkeling Armor + Gill Membrane + Enchanted Sea Lumies": "craft: a Snorkeling Armor piece + Gill Membrane + Enchanted Sea Lumies",
  "крафт: часть Diver's Armor + Gill Membrane + Enchanted Sea Lumies + Emperor's Skull": "craft: a Diver's Armor piece + Gill Membrane + Enchanted Sea Lumies + Emperor's Skull",
- "из чешуи Great White Shark (Fishing Festival)": "from Great White Shark scales (Fishing Festival)",
+ "апгрейд Sponge Armor: Enchanted Shark Fin (Fishing Festival)": "Sponge Armor upgrade: Enchanted Shark Fin (Fishing Festival)",
  "по частям с Magma Slug (27), Moogma (28), Lava Flame (33), Taurus (35)": "piece by piece from Magma Slug (27), Moogma (28), Lava Flame (33), Taurus (35)",
  "крафт из Thunder Shards (с Thunder)": "crafted from Thunder Shards (from Thunder)",
  "крафт из Magma Lord Fragment (с Lord Jawbus)": "crafted from Magma Lord Fragments (from Lord Jawbus)",
@@ -97,5 +97,6 @@
  "книга, нужен Enchanting 25": "book, needs Enchanting 25",
  "×3 урона по Sea Creatures, удар по дуге, лечит за каждое задетое существо": "×3 damage to Sea Creatures, hits in an arc, heals for each creature hit",
  "крафт из Soul Whip и материалов с существ воды и лавы": "crafted from a Soul Whip and drops from water and lava sea creatures",
- "только Shen's Auction: предмет получают 10 самых высоких ставок": "Shen's Auction only: the 10 highest bidders get it"
+ "только Shen's Auction: предмет получают 10 самых высоких ставок": "Shen's Auction only: the 10 highest bidders get it",
+ "вода в Hub": "water in the Hub"
 }

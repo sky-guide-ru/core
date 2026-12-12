@@ -292,7 +292,7 @@ export function buildTerms(constants = {}) {
     const st = r.reforgeStats?.LEGENDARY || r.reforgeStats?.EPIC || null;
     const stats = st ? Object.entries(st).filter(([k, v]) => STAT_KEY[k] && v).map(([k, v]) => tx`${v > 0 ? '+' : ''}${v} ${STAT_KEY[k]}`).join(', ') : '';
     const types = String(r.itemTypes || '').split(/[,\s/]+/).map(t => TYPE_RU[t]).filter(Boolean);
-    const text = tx`Reforge${types.length ? tx` для ${types.join(', ')}` : ''}${stone ? ' (камень у Reforge Anvil)' : ' (у Blacksmith)'}.${stats ? tx` На Legendary: ${stats}.` : ''}`;
+    const text = tx`Reforge${types.length ? tx` для ${types.join(', ')}` : ''}${stone ? ' (камень у Anvil или The Hex)' : ' (у Blacksmith)'}.${stats ? tx` На Legendary: ${stats}.` : ''}`;
     add(tx`reforge.${name}`, { names: [name], kind: 'reforge', title: tx`Reforge ${name}`, text, items: stone && r.internalName ? [r.internalName] : undefined });
   };
   for (const r of Object.values(constants.reforges || {})) reforgeEntry(r, false);

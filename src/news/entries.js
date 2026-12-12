@@ -23,6 +23,15 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-11-guidefacts', date: '2026-12-11', kind: 'fix', title: 'Гайды: цифры сверены с вики',
+    items: [
+      'Расчёт урона: Sharpness, Smite и Ender Slayer по актуальным значениям, HP и урон боссов Spider и Enderman обновлены.',
+      'Ender Dragon Pet: шансы 0,02% и 0,1% за глаз; Bestiary «Dragon» даёт +3 Magic Find за уровень.',
+      'Bal Pet после 0.28 падает Common, редкость поднимает Kat; токенов Heart of the Forest — 17.',
+      'Taming, Alchemy, Rift: цены Zog, уровни Fann, Exp Share до 47%, Pet Growth вместо Pet Luck, награды глаз Porhtal.',
+    ],
+  },
+  {
     id: '2026-12-10-blazegear', date: '2026-12-10', kind: 'fix', title: 'Блок Equipment видит надетое',
     items: [
       'В гайде [Inferno Demonlord](guides/slayer-blaze) и других гайдах слот Equipment показывает то, что надето, а лучшую вещь из рюкзака предлагает надеть.',

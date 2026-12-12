@@ -69,7 +69,7 @@ const ZONES = [
 
 // Чем поднимают боевые статы: связи с другими гайдами и разделами сайта
 const SOURCES = [
-  { key: 'reforge', name: 'Reforges', icon: 'REFORGE_ANVIL', text: 'Меняют статы вещи у Blacksmith или камнем в Reforge Anvil. Оружию — на урон, броне — под роль. Аксессуары не перековывают: их статы задаёт Accessory Power.' },
+  { key: 'reforge', name: 'Reforges', icon: 'REFORGE_ANVIL', text: 'Меняют статы вещи у Blacksmith или камнем у Anvil или The Hex. Оружию — на урон, броне — под роль. Аксессуары не перековывают: их статы задаёт Accessory Power.' },
   { key: 'ench', name: 'Enchanting', icon: 'ENCHANTED_BOOK', text: 'Sharpness, Critical, Giant Killer и чары против вида мобов (Smite, Bane of Arthropods, Ender Slayer) — множители удара.', link: { guide: 'enchanting', label: 'Гайд Enchanting' } },
   { key: 'acc', mine: /^Power |Tuning|ксессуар/i, name: 'Аксессуары и Accessory Power', icon: 'POWER_ARTIFACT', text: 'Каждый аксессуар добавляет Magical Power, а выбранный Power превращает её в статы. Главный источник Strength и Crit Damage в середине игры.', link: { href: '#/accessories', label: 'Раздел «Аксессуары»' } },
   { key: 'pet', mine: /итом/i, name: 'Питомцы', icon: 'ENDER_DRAGON;4', text: 'Боевой питомец даёт статы и перки. Уровень 100 и редкость Legendary сильно меняют урон.', link: { guide: 'taming', label: 'Гайд Taming' } },
@@ -119,7 +119,7 @@ export function mainWeapon(m, cat, world, combatLevel) {
     const str = (world?.strength || 0) + (st.strength || 0), cd = (world?.crit_damage || 0) + (st.crit_damage || 0);
     const ccRaw = (world?.crit_chance || 0) + (st.crit_chance || 0);
     const ccEff = it.id === 'TERMINATOR' ? ccRaw / 4 : ccRaw;
-    const hit = role === 'mage' ? null : meleeHit({ weaponDamage: st.damage, strength: str, critDamage: cd, combatLevel, enchants: enchantBonus(it.enchants || {}) });
+    const hit = role === 'mage' ? null : meleeHit({ weaponDamage: st.damage, strength: str, critDamage: cd, combatLevel, enchants: enchantBonus(it.enchants || {}, {}, role === 'archer' ? 'bow' : 'melee') });
     out.push({ item: it, damage: st.damage || 0, enchants: it.enchants || {}, id: it.id, name: strip(it.name), role, hit, avg: hit ? Math.round(expectedHit(hit, Math.min(100, ccEff))) : 0, str, cd, ccRaw, ccEff, stage: STAGES.indexOf(c.labels?.stage?.from) });
   }
   return out.sort((x, y) => y.stage - x.stage || y.avg - x.avg)[0] || null;

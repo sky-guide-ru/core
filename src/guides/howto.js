@@ -81,7 +81,7 @@ export const HOWTO = {
     step('Glacite Tunnels и Mineshafts', 'Из Dwarven Base Camp (/warp basecamp) иди в Glacite Tunnels: Umber, Tungsten, гемы. Если откроется Mineshaft — залутай Frozen Corpse, а награды за вехи забирай у Grandpa Wolf (/corpsemilestones).'),
   ],
   forge: [
-    step('Открой Forge', 'Телепорт /warp forge. Forge открывается с HotM 1, новые слоты дают уровни HotM.'),
+    step('Открой Forge', 'Телепорт /warp forge. Forge открывается с HotM 2, новые слоты дают уровни HotM.'),
     step('Забери готовое', 'Готовый предмет лежит в слоте, пока его не заберут: слот всё это время простаивает.'),
     step('Положи выгодный рецепт', 'Что ковать под твой HotM и ритм заходов — в блоке «Выгодно ковать». Материалы покупай на Bazaar или бери из Sacks.'),
     step('Собирай детали бура', 'Двигатель, топливный бак и модуль ставит и снимает Jotraeline Greatforge в той же кузнице. Цепочки рецептов — в блоке «Улучшить бур».', ['MITHRIL_DRILL_ENGINE', 'MITHRIL_FUEL_TANK']),
