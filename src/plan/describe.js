@@ -5,7 +5,11 @@ import { HOWTO } from '../guides/howto.js';
 import { graphFor } from './graph.js';
 import { branchOf } from './planner.js';
 import { roleOf } from './roles.js';
-import { catalogNode } from './catalog-link.js';
+import { catalogNode, getCatalog } from './catalog-link.js';
+import COLL from '../collections/data/resource.json' with { type: 'json' };
+const COLL_NAME = new Map(); for (const c of Object.values(COLL.collections)) for (const [k, v] of Object.entries(c.items)) COLL_NAME.set(k.replace(':', '-'), v.name);
+const clean = s => String(s || '').replace(/§./g, '');
+const human = s => String(s).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
 const WIKI = 'https://hypixelskyblock.minecraft.wiki/w/';
 const SKILL = { combat: 'Combat', mining: 'Mining', farming: 'Farming', foraging: 'Foraging', fishing: 'Fishing', enchanting: 'Enchanting', alchemy: 'Alchemy', taming: 'Taming', carpentry: 'Carpentry', runecrafting: 'Runecrafting', social: 'Social' };
@@ -25,7 +29,7 @@ function parse(id) {
   if ((m = id.match(/^slayer_boss:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0]} T${m[2]}: победа`, en: `${SLAYER[m[1]][0]} T${m[2]} defeated` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 4, 5]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^slayer:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0].split(' ')[0]} Slayer ${m[2]}`, en: `${SLAYER[m[1]][0].split(' ')[0]} Slayer level ${m[2]}` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 5, 7]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^sb:(\d+)$/))) return { kind: 'state', title: { ru: `SkyBlock Level ${m[1]}`, en: `SkyBlock Level ${m[1]}` }, icon: 'NETHER_STAR', wiki: WIKI + 'SkyBlock_Levels', stage: 'novice' };
-  if ((m = id.match(/^collection:([\w-]+):(\d+)$/))) return { kind: 'state', title: { ru: `Коллекция ${m[1]} ${m[2]}`, en: `${m[1]} collection tier ${m[2]}` }, icon: m[1], wiki: WIKI + 'Collections', stage: stageOfLevel(+m[2], [3, 6, 8]) };
+  if ((m = id.match(/^collection:([\w-]+):(\d+)$/))) { const n = COLL_NAME.get(m[1]) || human(m[1]); return { kind: 'state', title: { ru: `Коллекция ${n} ${m[2]}`, en: `${n} collection tier ${m[2]}` }, icon: m[1], wiki: WIKI + 'Collections', stage: stageOfLevel(+m[2], [3, 6, 8]) }; }
   if ((m = id.match(/^trophy:(novice|adept)$/))) return { kind: 'state', title: { ru: `Звание ${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher`, en: `${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher` }, icon: m[1] === 'novice' ? 'GOLDEN_FISH_BRONZE' : 'GOLDEN_FISH_SILVER', wiki: WIKI + 'Odger', stage: m[1] === 'novice' ? 'mid' : 'late' };
   if ((m = id.match(/^kuudra:(\w+)$/)) && KUUDRA[m[1]]) return { kind: 'state', title: { ru: `Kuudra ${KUUDRA[m[1]]}: победа`, en: `Kuudra ${KUUDRA[m[1]]} cleared` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Kuudra', stage: ['mid', 'late', 'late', 'endgame', 'endgame'][Object.keys(KUUDRA).indexOf(m[1])], howto: 'kuudra' };
   if ((m = id.match(/^rep:any:(\d+)$/))) return { kind: 'state', title: { ru: `Репутация ${m[1]}`, en: `${m[1]} reputation` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Crimson_Isle', stage: 'mid' };
@@ -67,7 +71,8 @@ export function nodeInfo(id, opts = {}) {
   const req = requirementOf(id);
   const kind = ms ? 'milestone' : p.kind || (catalogNode(id) ? 'state' : id.startsWith('item:') ? 'item' : 'unknown');
   const cn = catalogNode(id); // узел справочника: название и вид, если это не вещь и не разбирается по id
-  const base = cn && !ms && !p.title ? { ru: cn.title, en: cn.title } : ms ? { ru: ms.title, en: ms.titleEn || ms.title } : p.title || { ru: id, en: id };
+  const itemName = !ms && !p.title && id.startsWith('item:') ? clean(getCatalog()?.items?.[id.slice(5)]?.name).replace(/^\[Lvl [^\]]*\]\s*/, '') : '';
+  const base = itemName ? { ru: itemName, en: itemName } : cn?.kind === 'rift_zone' && !ms ? { ru: human(cn.title), en: human(cn.title) } : cn && !ms && !p.title ? { ru: cn.title, en: cn.title } : ms ? { ru: ms.title, en: ms.titleEn || ms.title } : p.title || { ru: id, en: id };
   const title = { ru: o.title || base.ru, en: o.en || base.en };
   const howto = o.action || ms?.howto || p.howto || (HOWTO[id] ? id : null);
   return {
