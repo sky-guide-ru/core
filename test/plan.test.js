@@ -697,3 +697,28 @@ test('справочник — истина для целей-вещей: каж
   }
   assert.deepEqual(bad, []);
 });
+
+test('«как получить»: фразы Hypixel про ступени и рецепты аксессуаров по-русски', async () => {
+  const { obtainRu } = await import('../src/catalog/obtain-text.js');
+  assert.equal(obtainRu('Upgrade earned upon reaching Mutation Milestone IV.'), 'Следующая ступень. Награда за Mutation Milestone IV.');
+  assert.equal(obtainRu('Upgraded by reaching higher tiers of the Trial of Fire.'), 'Улучшается за следующие ступени испытания Trial of Fire.');
+  assert.equal(obtainRu('Recipe unlocked from Speed Talisman.'), 'Рецепт открывает Speed Talisman.');
+  assert.equal(obtainRu('Upgrade purchased from Fear Mongerer during Spooky Festivals.'), 'Следующая ступень. Купить у Fear Mongerer, когда идёт Spooky Festivals.');
+  assert.match(obtainRu('Upgraded using Plasma and Sorrow dropped from Ghosts in the Deeper Caverns.'), /^Улучшается с помощью: Plasma и Sorrow, источник: Ghosts/);
+});
+
+test('стиль «покупать»: вещь дороже свободных монет не шаг; иначе цена покупки отдельно от цены шага', async () => {
+  const { planView } = await import('../src/plan/view.js');
+  const m = ownercatMember();
+  // цель берём из самого плана: первый шаг-вещь направления без цены
+  const base = planView(makeCtx(m, null, null, {}), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => /^item:/.test(s.id));
+  assert.ok(base, 'в Accessories есть шаг-вещь');
+  const price = id => (`item:${id}` === base.id ? 19e6 : 0);
+  const ctx = liquid => ({ ...makeCtx(m, null, null, {}), liquid, price });
+  const buy = planView(ctx(8e6), { focus: 'accessories', style: 'buy', max: 60 });
+  assert.ok(!buy.now.some(s => s.id === base.id), 'при «покупать» дорогой вещи в шагах нет');
+  assert.equal(buy.skipped.find(s => s.id === base.id)?.kind, 'cost');
+  const st = planView(ctx(8e6), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => s.id === base.id);
+  assert.ok(st, 'при «фармить» шаг остаётся');
+  assert.equal(st.cost, null); assert.equal(st.buyPrice, 19e6);
+});
