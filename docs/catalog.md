@@ -18,7 +18,9 @@
 - `nodes[id]` — `item:` не хранится (это карточки), остальное: `mob:, npc:, island:, warp:, poi:, skill:<скилл>:<ур>, collection:<ID>:<тир>, slayer:, slayer_boss:,
   catacombs:, floor:, hotm:, hotf:, garden:, kuudra:, enchant:, reforge:, essence:, pet:, minion:, set:, fishing:, mayor:, bingo:, event:, fairy_souls:`.
   Узел, на который есть ссылка, но нет данных, — `stub: true` (видно в отчёте).
-- `edges[]` — `{from, to, type}`: `ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns`.
+- `edges[]` — `{from, to, type}`: `ingredient_of, sells, drops, catches, upgrades_to, unlocks, requires, collect, next, part_of, located_in, travel, applies, is, salvages_to, spawns, summons`.
+  `summons` — вещь призывает босса (`count`, `chance` — шанс варианта): 8 Summoning Eye → Ender Dragon (`data/mob-facts.json`: `summonItem`, `summonCount`, `summonWhere`, `spawnChance`, `spawnNote`). Это не замок пути в `stage.js`.
+  Факты NPC — `data/npc-facts.json` (простые поля узла `npc:<id>`): обмен Fairy Souls у Tia; у узлов `fairy_souls:*` поле `exchange` → этот NPC.
 - `items[id].labels` — ярлыки (`labels.js`): `branch[]`, `stage{from,to}` (novice|early|mid|late|endgame), `role[]`, `unlocks[]`, `crafts`, `upgradesTo[]`,
   `keep` (soulbound|museum), `prov{branch,stage,role}`, `conf` 0..1, `why[]`.
 - `report` — отчёт о покрытии (`coverage.js`), показывается на странице «Владельцу»; `report.labels` — сколько вещей получили каждый ярлык и что разметить вручную.
@@ -54,6 +56,11 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 способы получения без рынка игроков (крафт, кузница, NPC, дроп, Kat, рыбалка); в обычном профиле вещь ещё и можно купить, если она не soulbound.
 `priceCard(..., { gameMode })` в таком режиме не берёт цены Bazaar и аукциона.
 
+## Kat, Oringo и режимы (с 0.5.51)
+- `data/pet-facts.json`: `katTaming` — уровень Taming для подъёма у Kat до редкости (номер в id: 1 Uncommon … 5 Mythic), идёт в `reqNode`/`req` каждого способа `kat` (замок в `stage.js`); `katChains` — подъём Common → Epic, которого нет в NEU (Ghoul, Tarantula после 0.28).
+- `data/npc-facts.json`: `event` у NPC (Oringo — Traveling Zoo) → у его `npc_shop` `where: event:…` и `condition`.
+- Способ с `modes` (дроп мобов Stranded: `['island']`) доступен только этим режимам: его отдаёт `sourcesFor` только им, в путь добычи и этап он не идёт.
+
 ## Живые цены
 `priceCard(id, catalog, { info })` — `info` = `priceInfo` из `src/prices.js`. Рынок, тренд, NPC, себестоимость крафта (глубина 2), цена звёзд и слотов гемов.
 
@@ -61,7 +68,7 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 Соответствия id — `src/catalog/data/id-aliases.json` (через PR, когда отчёт показывает «не найдено по id»).
 Ярлыки — `src/catalog/data/labels-manual.json` (см. «Ярлыки»).
 
-## Правки фактов владельца (с 0.5.50)
+## Правки фактов владельца (с 0.5.69)
 
 `catalog/facts.js`: слой `{ op: add|edit|disable, kind: 'facts', key: 'from>to>type[>via]', value?, by, at, why, src, checked }` поверх рёбер справочника. `validateFacts(ops, catalog)` требует причину, источник и дату сверки, проверяет узлы и цикл в requires/next. `buildCatalog({ facts })` применяет слой до заглушек и ярлыков; `applyFacts(catalog, ops)` — сразу после сохранения, без пересборки (этап и ветку пересчитает ночная сборка). Правка, чьё ребро исчезло из справочника, не применяется и попадает в `catalog.facts.orphaned`. Слой хранит api (`data/facts-overlay.json`).
 
@@ -73,3 +80,9 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 - `gear.js` + `data/gear-ladders.json`, `data/equipment-ladders.json`: ступени брони, оружия, инструментов и Equipment с требованиями (`GEAR_LADDERS`, `EQUIPMENT_LADDERS`).
 
 Читают advisor («Что делать»), гайды (Dungeons, Combat, Kuudra, Equipment) и «Заработок». Решения (какой шаг предложить, какая роль у игрока, порядок при равенстве) остаются в `advisor/` и `guides/`. Новый сет, класс или ступень — сюда, сверив с вики; в `advisor/` и `guides/` факты не вписывать.
+
+## Достать факт из справочника (`npm run fact`)
+
+`npm run fact -- <запрос>` печатает карточку вещи или узла: этап и путь добычи, требования, способы получения с шансами (`sourcesFor`), цена NPC, вики, а у узла (остров, моб, NPC, этаж, зона Рифта) — требования и связи графа. `--why <запрос>` — цепочка требований и ингредиентов до дна, `--all` без обрезки, `--json` сырая карточка, `--mode ironman|island|bingo`, `--list` только кандидаты. Запрос: id (`HYPERION`, `island:crystal_hollows`), английское или русское название, транслит, жаргон (поиск `items-ru`).
+Код: `src/catalog/fact.js` (только чтение справочника, своих данных нет), `scripts/fact.mjs`. Снимок: `scripts/catalog-snapshot.mjs` собирает `buildCatalog()` без сети к серверу (NEU и SkyHanni через `git clone`, таблицы вики через api.php, Hypixel — api.hypixel.net, а если он закрыт, дамп `catalog-snapshot/hypixel/*.json`) в `/mnt/project-files/catalog-snapshot/` (вне облака — `~/.cache/sky-guide-catalog`, папку меняет `CATALOG_SNAPSHOT_DIR`). Сборка около 20 с, снимок моложе суток не пересобирается, `npm run fact -- --refresh` собирает принудительно. Если Hypixel закрыт, часть полей из Hypixel стареет вместе с дампом (дата видна в первой строке вывода).
+Нет факта в выводе: это дыра справочника. Проверь по вики, добавь в `data/*-facts.json` со ссылкой.

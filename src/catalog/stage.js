@@ -91,7 +91,7 @@ const SKILL = lv => by(lv, [[5, N], [15, E], [28, M], [40, L], [Infinity, X]]);
 
 // ---------- События ----------
 /** Событие → этап, с которого оно доступно и посильно */
-export const EVENT = { jerry: E, spooky: E, spooky_festival: E, great_spook: M, jacob: E, witch: E, fishing_festival: M, diana: M, dark_auction: L, hoppity: E, mythological_ritual: M, carnival: E, feast: N };
+export const EVENT = { traveling_zoo: E, jerry: E, spooky: E, spooky_festival: E, great_spook: M, jacob: E, witch: E, fishing_festival: M, diana: M, dark_auction: L, hoppity: E, mythological_ritual: M, carnival: E, feast: N };
 /** Часы на один «шаг» события, если в данных нет шанса (одна награда события) */
 const EVENT_HOURS = 1 / 4;
 
@@ -346,6 +346,8 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
     if (s.where && String(s.where).startsWith('event:')) g = max(g, EVENT[s.where.slice(6)] ?? E);
     const cg = coinGate(s.coins || 0); if (cg != null) { g = max(g, cg); why.push(`${Math.round(s.coins / 1e6)}M coins`); }
     if (s.unlock) { const x = nodeStage(s.unlock, nodes); if (x != null) g = max(g, x); }
+    // Kat поднимает редкость только при нужном уровне Taming (data/pet-facts.json): это замок способа
+    if (s.kind === 'kat' && s.reqNode) { const x = nodeStage(s.reqNode, nodes); if (x != null) { g = max(g, x); why.push(s.reqNode); } }
     return { g, why, ug, uwhy, hg };
   }
 
@@ -437,7 +439,8 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
   }
 
   const srcOf = new Map();
-  for (const c of cards.values()) srcOf.set(c.id, (c.sources || []).map(id => sources[id]).filter(Boolean));
+  // этап — для обычного профиля: способы только для Stranded и т. п. (modes) в путь не идут
+  for (const c of cards.values()) srcOf.set(c.id, (c.sources || []).map(id => sources[id]).filter(s => s && !s.modes));
   for (const id of Object.keys(CURRENCY)) if (cards.has(id)) val.set(id, fromCurrency(id));
 
   for (let pass = 0; pass < 40; pass++) {

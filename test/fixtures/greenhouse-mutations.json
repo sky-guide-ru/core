@@ -1,0 +1,1039 @@
+{
+ "note": "Снимок правил мутаций из справочника (вики Mutations, 06.12.2026): соседи в клетках, размер, блок под растением. Для проверки схем посадки.",
+ "items": {
+  "ASHWREATH": {
+   "id": "ASHWREATH",
+   "name": "Ashwreath",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "NETHER_STALK": {
+   "id": "NETHER_STALK",
+   "name": "Nether Wart",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "CHOCONUT": {
+   "id": "CHOCONUT",
+   "name": "Choconut",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "INK_SACK:3": {
+   "id": "INK_SACK:3",
+   "name": "Cocoa Beans",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "DUSTGRAIN": {
+   "id": "DUSTGRAIN",
+   "name": "Dustgrain",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "WHEAT": {
+   "id": "WHEAT",
+   "name": "Wheat",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "GLOOMGOURD": {
+   "id": "GLOOMGOURD",
+   "name": "Gloomgourd",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "PUMPKIN": {
+   "id": "PUMPKIN",
+   "name": "Pumpkin",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "MELON": {
+   "id": "MELON",
+   "name": "Melon Slice",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "LONELILY": {
+   "id": "LONELILY",
+   "name": "Lonelily",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "SCOURROOT": {
+   "id": "SCOURROOT",
+   "name": "Scourroot",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "POTATO_ITEM": {
+   "id": "POTATO_ITEM",
+   "name": "Potato",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "CARROT_ITEM": {
+   "id": "CARROT_ITEM",
+   "name": "Carrot",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "SHADEVINE": {
+   "id": "SHADEVINE",
+   "name": "Shadevine",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "CACTUS": {
+   "id": "CACTUS",
+   "name": "Cactus",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "SUGAR_CANE": {
+   "id": "SUGAR_CANE",
+   "name": "Sugar Cane",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "VEILSHROOM": {
+   "id": "VEILSHROOM",
+   "name": "Veilshroom",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "RED_MUSHROOM": {
+   "id": "RED_MUSHROOM",
+   "name": "Red Mushroom",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "BROWN_MUSHROOM": {
+   "id": "BROWN_MUSHROOM",
+   "name": "Brown Mushroom",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "WITHERBLOOM": {
+   "id": "WITHERBLOOM",
+   "name": "Witherbloom",
+   "kind": "mutation",
+   "rarity": "COMMON"
+  },
+  "DEAD_PLANT": {
+   "id": "DEAD_PLANT",
+   "name": "Dead Plant",
+   "kind": "material",
+   "rarity": "UNCOMMON"
+  },
+  "CHOCOBERRY": {
+   "id": "CHOCOBERRY",
+   "name": "Chocoberry",
+   "kind": "mutation",
+   "rarity": "UNCOMMON"
+  },
+  "CINDERSHADE": {
+   "id": "CINDERSHADE",
+   "name": "Cindershade",
+   "kind": "mutation",
+   "rarity": "UNCOMMON"
+  },
+  "COALROOT": {
+   "id": "COALROOT",
+   "name": "Coalroot",
+   "kind": "mutation",
+   "rarity": "UNCOMMON"
+  },
+  "CREAMBLOOM": {
+   "id": "CREAMBLOOM",
+   "name": "Creambloom",
+   "kind": "mutation",
+   "rarity": "UNCOMMON"
+  },
+  "DUSKBLOOM": {
+   "id": "DUSKBLOOM",
+   "name": "Duskbloom",
+   "kind": "mutation",
+   "rarity": "UNCOMMON"
+  },
+  "MOONFLOWER": {
+   "id": "MOONFLOWER",
+   "name": "Moonflower",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "DOUBLE_PLANT": {
+   "id": "DOUBLE_PLANT",
+   "name": "Sunflower",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "THORNSHADE": {
+   "id": "THORNSHADE",
+   "name": "Thornshade",
+   "kind": "mutation",
+   "rarity": "UNCOMMON"
+  },
+  "WILD_ROSE": {
+   "id": "WILD_ROSE",
+   "name": "Wild Rose",
+   "kind": "material",
+   "rarity": "COMMON"
+  },
+  "BLASTBERRY": {
+   "id": "BLASTBERRY",
+   "name": "Blastberry",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "CHEESEBITE": {
+   "id": "CHEESEBITE",
+   "name": "Cheesebite",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "FERMENTO": {
+   "id": "FERMENTO",
+   "name": "Fermento",
+   "kind": "material",
+   "rarity": "EPIC"
+  },
+  "CHLORONITE": {
+   "id": "CHLORONITE",
+   "name": "Chloronite",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "DO_NOT_EAT_SHROOM": {
+   "id": "DO_NOT_EAT_SHROOM",
+   "name": "Do-not-eat-shroom",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "FLESHTRAP": {
+   "id": "FLESHTRAP",
+   "name": "Fleshtrap",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "MAGIC_JELLYBEAN": {
+   "id": "MAGIC_JELLYBEAN",
+   "name": "Magic Jellybean",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "NOCTILUME": {
+   "id": "NOCTILUME",
+   "name": "Noctilume",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "SNOOZLING": {
+   "id": "SNOOZLING",
+   "name": "Snoozling",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "SOGGYBUD": {
+   "id": "SOGGYBUD",
+   "name": "Soggybud",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "TURTLELLINI": {
+   "id": "TURTLELLINI",
+   "name": "Turtlellini",
+   "kind": "mutation",
+   "rarity": "RARE"
+  },
+  "CHORUS_FRUIT": {
+   "id": "CHORUS_FRUIT",
+   "name": "Chorus Fruit",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "PLANTBOY_ADVANCE": {
+   "id": "PLANTBOY_ADVANCE",
+   "name": "PlantBoy Advance",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "THUNDERLING": {
+   "id": "THUNDERLING",
+   "name": "Thunderling",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "PUFFERCLOUD": {
+   "id": "PUFFERCLOUD",
+   "name": "Puffercloud",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "SHELLFRUIT": {
+   "id": "SHELLFRUIT",
+   "name": "Shellfruit",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "STARTLEVINE": {
+   "id": "STARTLEVINE",
+   "name": "Startlevine",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "STOPLIGHT_PETAL": {
+   "id": "STOPLIGHT_PETAL",
+   "name": "Stoplight Petal",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "ZOMBUD": {
+   "id": "ZOMBUD",
+   "name": "Zombud",
+   "kind": "mutation",
+   "rarity": "EPIC"
+  },
+  "ALL_IN_ALOE": {
+   "id": "ALL_IN_ALOE",
+   "name": "All-in Aloe",
+   "kind": "mutation",
+   "rarity": "LEGENDARY"
+  },
+  "DEVOURER": {
+   "id": "DEVOURER",
+   "name": "Devourer",
+   "kind": "mutation",
+   "rarity": "LEGENDARY"
+  },
+  "GLASSCORN": {
+   "id": "GLASSCORN",
+   "name": "Glasscorn",
+   "kind": "mutation",
+   "rarity": "LEGENDARY"
+  },
+  "GODSEED": {
+   "id": "GODSEED",
+   "name": "Godseed",
+   "kind": "mutation",
+   "rarity": "LEGENDARY"
+  },
+  "JERRYFLOWER": {
+   "id": "JERRYFLOWER",
+   "name": "Jerryflower",
+   "kind": "mutation",
+   "rarity": "LEGENDARY"
+  },
+  "PHANTOMLEAF": {
+   "id": "PHANTOMLEAF",
+   "name": "Phantomleaf",
+   "kind": "mutation",
+   "rarity": "LEGENDARY"
+  },
+  "TIMESTALK": {
+   "id": "TIMESTALK",
+   "name": "Timestalk",
+   "kind": "mutation",
+   "rarity": "LEGENDARY"
+  }
+ },
+ "sources": {
+  "mutation:ASHWREATH": {
+   "kind": "mutation",
+   "output": "ASHWREATH",
+   "inputs": [
+    {
+     "id": "NETHER_STALK",
+     "count": 2
+    }
+   ],
+   "surface": "Soul Sand",
+   "stages": 0,
+   "chance": 15,
+   "spreads": 10
+  },
+  "mutation:CHOCONUT": {
+   "kind": "mutation",
+   "output": "CHOCONUT",
+   "inputs": [
+    {
+     "id": "INK_SACK:3",
+     "count": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 0,
+   "chance": 30,
+   "spreads": 10
+  },
+  "mutation:DUSTGRAIN": {
+   "kind": "mutation",
+   "output": "DUSTGRAIN",
+   "inputs": [
+    {
+     "id": "WHEAT",
+     "count": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 0,
+   "chance": 30,
+   "spreads": 10
+  },
+  "mutation:GLOOMGOURD": {
+   "kind": "mutation",
+   "output": "GLOOMGOURD",
+   "inputs": [
+    {
+     "id": "PUMPKIN",
+     "count": 1
+    },
+    {
+     "id": "MELON",
+     "count": 1
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 0,
+   "chance": 30,
+   "spreads": 10
+  },
+  "mutation:LONELILY": {
+   "kind": "mutation",
+   "output": "LONELILY",
+   "inputs": [],
+   "surface": "Farmland",
+   "stages": 0,
+   "chance": 6,
+   "spreads": 10,
+   "condition": "0 adjacent crops"
+  },
+  "mutation:SCOURROOT": {
+   "kind": "mutation",
+   "output": "SCOURROOT",
+   "inputs": [
+    {
+     "id": "POTATO_ITEM",
+     "count": 1
+    },
+    {
+     "id": "CARROT_ITEM",
+     "count": 1
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 0,
+   "chance": 30,
+   "spreads": 10
+  },
+  "mutation:SHADEVINE": {
+   "kind": "mutation",
+   "output": "SHADEVINE",
+   "inputs": [
+    {
+     "id": "CACTUS",
+     "count": 1
+    },
+    {
+     "id": "SUGAR_CANE",
+     "count": 1
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 0,
+   "chance": 30,
+   "spreads": 10
+  },
+  "mutation:VEILSHROOM": {
+   "kind": "mutation",
+   "output": "VEILSHROOM",
+   "inputs": [
+    {
+     "id": "RED_MUSHROOM",
+     "count": 1
+    },
+    {
+     "id": "BROWN_MUSHROOM",
+     "count": 1
+    }
+   ],
+   "surface": "Mycelium",
+   "stages": 0,
+   "chance": 30,
+   "spreads": 10
+  },
+  "mutation:WITHERBLOOM": {
+   "kind": "mutation",
+   "output": "WITHERBLOOM",
+   "inputs": [
+    {
+     "id": "DEAD_PLANT",
+     "count": 4
+    }
+   ],
+   "surface": "Soul Sand",
+   "stages": 0,
+   "chance": 30,
+   "spreads": 10
+  },
+  "mutation:CHOCOBERRY": {
+   "kind": "mutation",
+   "output": "CHOCOBERRY",
+   "inputs": [
+    {
+     "id": "CHOCONUT",
+     "count": 6
+    },
+    {
+     "id": "GLOOMGOURD",
+     "count": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 6,
+   "chance": 25,
+   "spreads": 10
+  },
+  "mutation:CINDERSHADE": {
+   "kind": "mutation",
+   "output": "CINDERSHADE",
+   "inputs": [
+    {
+     "id": "ASHWREATH",
+     "count": 4
+    },
+    {
+     "id": "WITHERBLOOM",
+     "count": 4
+    }
+   ],
+   "surface": "Soul Sand",
+   "stages": 8,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:COALROOT": {
+   "kind": "mutation",
+   "output": "COALROOT",
+   "inputs": [
+    {
+     "id": "ASHWREATH",
+     "count": 5
+    },
+    {
+     "id": "SCOURROOT",
+     "count": 3
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 8,
+   "chance": 25,
+   "spreads": 10
+  },
+  "mutation:CREAMBLOOM": {
+   "kind": "mutation",
+   "output": "CREAMBLOOM",
+   "inputs": [
+    {
+     "id": "CHOCONUT",
+     "count": 8
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 6,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:DUSKBLOOM": {
+   "kind": "mutation",
+   "output": "DUSKBLOOM",
+   "inputs": [
+    {
+     "id": "MOONFLOWER",
+     "count": 2
+    },
+    {
+     "id": "SHADEVINE",
+     "count": 2
+    },
+    {
+     "id": "DOUBLE_PLANT",
+     "count": 2
+    },
+    {
+     "id": "DUSTGRAIN",
+     "count": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 8,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:THORNSHADE": {
+   "kind": "mutation",
+   "output": "THORNSHADE",
+   "inputs": [
+    {
+     "id": "WILD_ROSE",
+     "count": 4
+    },
+    {
+     "id": "VEILSHROOM",
+     "count": 4
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 8,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:BLASTBERRY": {
+   "kind": "mutation",
+   "output": "BLASTBERRY",
+   "inputs": [
+    {
+     "id": "CHOCOBERRY",
+     "count": 5
+    },
+    {
+     "id": "ASHWREATH",
+     "count": 3
+    }
+   ],
+   "surface": "Sand",
+   "stages": 6,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:CHEESEBITE": {
+   "kind": "mutation",
+   "output": "CHEESEBITE",
+   "inputs": [
+    {
+     "id": "CREAMBLOOM",
+     "count": 4
+    },
+    {
+     "id": "FERMENTO",
+     "count": 4
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 10,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:CHLORONITE": {
+   "kind": "mutation",
+   "output": "CHLORONITE",
+   "inputs": [
+    {
+     "id": "COALROOT",
+     "count": 6
+    },
+    {
+     "id": "THORNSHADE",
+     "count": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 10,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:DO_NOT_EAT_SHROOM": {
+   "kind": "mutation",
+   "output": "DO_NOT_EAT_SHROOM",
+   "inputs": [
+    {
+     "id": "VEILSHROOM",
+     "count": 4
+    },
+    {
+     "id": "SCOURROOT",
+     "count": 4
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 8,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:FLESHTRAP": {
+   "kind": "mutation",
+   "output": "FLESHTRAP",
+   "inputs": [
+    {
+     "id": "CINDERSHADE",
+     "count": 4
+    },
+    {
+     "id": "LONELILY",
+     "count": 4
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 14,
+   "chance": 25,
+   "spreads": 6
+  },
+  "mutation:MAGIC_JELLYBEAN": {
+   "kind": "mutation",
+   "output": "MAGIC_JELLYBEAN",
+   "inputs": [
+    {
+     "id": "SUGAR_CANE",
+     "count": 5
+    },
+    {
+     "id": "DUSKBLOOM",
+     "count": 3
+    }
+   ],
+   "surface": "Sand",
+   "chance": 25,
+   "stages": 120,
+   "spreads": 1000000
+  },
+  "mutation:NOCTILUME": {
+   "kind": "mutation",
+   "output": "NOCTILUME",
+   "inputs": [
+    {
+     "id": "DUSKBLOOM",
+     "count": 6
+    },
+    {
+     "id": "LONELILY",
+     "count": 6
+    }
+   ],
+   "surface": "Farmland",
+   "size": 2,
+   "stages": 4,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:SNOOZLING": {
+   "kind": "mutation",
+   "output": "SNOOZLING",
+   "inputs": [
+    {
+     "id": "CREAMBLOOM",
+     "count": 4
+    },
+    {
+     "id": "DUSTGRAIN",
+     "count": 3
+    },
+    {
+     "id": "WITHERBLOOM",
+     "count": 3
+    },
+    {
+     "id": "DUSKBLOOM",
+     "count": 3
+    },
+    {
+     "id": "THORNSHADE",
+     "count": 3
+    }
+   ],
+   "surface": "Farmland",
+   "size": 3,
+   "stages": 20,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:SOGGYBUD": {
+   "kind": "mutation",
+   "output": "SOGGYBUD",
+   "inputs": [
+    {
+     "id": "MELON",
+     "count": 2
+    },
+    {
+     "id": "GLOOMGOURD",
+     "count": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 10,
+   "chance": 25,
+   "spreads": 8
+  },
+  "mutation:TURTLELLINI": {
+   "kind": "mutation",
+   "output": "TURTLELLINI",
+   "inputs": [
+    {
+     "id": "SOGGYBUD",
+     "count": 4
+    },
+    {
+     "id": "CHOCONUT",
+     "count": 4
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 0,
+   "chance": 25
+  },
+  "mutation:CHORUS_FRUIT": {
+   "kind": "mutation",
+   "output": "CHORUS_FRUIT",
+   "inputs": [
+    {
+     "id": "CHLORONITE",
+     "count": 5
+    },
+    {
+     "id": "MAGIC_JELLYBEAN",
+     "count": 3
+    }
+   ],
+   "surface": "End Stone",
+   "stages": 12,
+   "chance": 25,
+   "spreads": 6
+  },
+  "mutation:PLANTBOY_ADVANCE": {
+   "kind": "mutation",
+   "output": "PLANTBOY_ADVANCE",
+   "inputs": [
+    {
+     "id": "SNOOZLING",
+     "count": 6,
+     "plants": 2
+    },
+    {
+     "id": "THUNDERLING",
+     "count": 6
+    }
+   ],
+   "surface": "Farmland",
+   "size": 2,
+   "stages": 12,
+   "chance": 25,
+   "spreads": 6
+  },
+  "mutation:PUFFERCLOUD": {
+   "kind": "mutation",
+   "output": "PUFFERCLOUD",
+   "inputs": [
+    {
+     "id": "SNOOZLING",
+     "count": 2,
+     "plants": 1
+    },
+    {
+     "id": "DO_NOT_EAT_SHROOM",
+     "count": 6
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 14,
+   "chance": 25,
+   "spreads": 6
+  },
+  "mutation:SHELLFRUIT": {
+   "kind": "mutation",
+   "output": "SHELLFRUIT",
+   "inputs": [],
+   "surface": "Farmland",
+   "stages": 0,
+   "spreads": 6,
+   "condition": "Explode a Turtlellini with a Blastberry."
+  },
+  "mutation:STARTLEVINE": {
+   "kind": "mutation",
+   "output": "STARTLEVINE",
+   "inputs": [
+    {
+     "id": "BLASTBERRY",
+     "count": 4
+    },
+    {
+     "id": "CHEESEBITE",
+     "count": 4
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 12,
+   "chance": 25,
+   "spreads": 6
+  },
+  "mutation:STOPLIGHT_PETAL": {
+   "kind": "mutation",
+   "output": "STOPLIGHT_PETAL",
+   "inputs": [
+    {
+     "id": "SNOOZLING",
+     "count": 4,
+     "plants": 2
+    },
+    {
+     "id": "NOCTILUME",
+     "count": 4,
+     "plants": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 12,
+   "chance": 25
+  },
+  "mutation:THUNDERLING": {
+   "kind": "mutation",
+   "output": "THUNDERLING",
+   "inputs": [
+    {
+     "id": "SOGGYBUD",
+     "count": 5
+    },
+    {
+     "id": "NOCTILUME",
+     "count": 3,
+     "plants": 2
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 16,
+   "chance": 25,
+   "spreads": 6
+  },
+  "mutation:ZOMBUD": {
+   "kind": "mutation",
+   "output": "ZOMBUD",
+   "inputs": [
+    {
+     "id": "DEAD_PLANT",
+     "count": 4
+    },
+    {
+     "id": "CINDERSHADE",
+     "count": 2
+    },
+    {
+     "id": "FLESHTRAP",
+     "count": 2
+    }
+   ],
+   "surface": "Soul Sand",
+   "stages": 16,
+   "chance": 25,
+   "spreads": 6
+  },
+  "mutation:ALL_IN_ALOE": {
+   "kind": "mutation",
+   "output": "ALL_IN_ALOE",
+   "inputs": [
+    {
+     "id": "MAGIC_JELLYBEAN",
+     "count": 6
+    },
+    {
+     "id": "PLANTBOY_ADVANCE",
+     "count": 2,
+     "plants": 1
+    }
+   ],
+   "surface": "Sand",
+   "stages": 27,
+   "chance": 25
+  },
+  "mutation:DEVOURER": {
+   "kind": "mutation",
+   "output": "DEVOURER",
+   "inputs": [
+    {
+     "id": "PUFFERCLOUD",
+     "count": 4
+    },
+    {
+     "id": "ZOMBUD",
+     "count": 4
+    }
+   ],
+   "surface": "Farmland",
+   "stages": 16,
+   "chance": 20
+  },
+  "mutation:GLASSCORN": {
+   "kind": "mutation",
+   "output": "GLASSCORN",
+   "inputs": [
+    {
+     "id": "STARTLEVINE",
+     "count": 6
+    },
+    {
+     "id": "CHLORONITE",
+     "count": 6
+    }
+   ],
+   "surface": "Sand",
+   "size": 2,
+   "stages": 9,
+   "chance": 20
+  },
+  "mutation:GODSEED": {
+   "kind": "mutation",
+   "output": "GODSEED",
+   "inputs": [],
+   "surface": "Farmland",
+   "size": 3,
+   "stages": 40,
+   "chance": 5,
+   "condition": "All positive crop effects"
+  },
+  "mutation:JERRYFLOWER": {
+   "kind": "mutation",
+   "output": "JERRYFLOWER",
+   "inputs": [],
+   "surface": "Farmland",
+   "stages": 10,
+   "condition": "Grow the Jerryseed"
+  },
+  "mutation:PHANTOMLEAF": {
+   "kind": "mutation",
+   "output": "PHANTOMLEAF",
+   "inputs": [
+    {
+     "id": "CHORUS_FRUIT",
+     "count": 4
+    },
+    {
+     "id": "SHELLFRUIT",
+     "count": 4
+    }
+   ],
+   "surface": "Soul Sand",
+   "stages": 15,
+   "chance": 20
+  },
+  "mutation:TIMESTALK": {
+   "kind": "mutation",
+   "output": "TIMESTALK",
+   "inputs": [
+    {
+     "id": "STOPLIGHT_PETAL",
+     "count": 4
+    },
+    {
+     "id": "CHORUS_FRUIT",
+     "count": 2
+    },
+    {
+     "id": "SHELLFRUIT",
+     "count": 2
+    }
+   ],
+   "surface": "End Stone",
+   "stages": 14,
+   "chance": 20
+  }
+ }
+}

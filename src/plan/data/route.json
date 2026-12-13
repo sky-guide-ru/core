@@ -1,0 +1,1216 @@
+{
+ "$comment": "Решения маршрута «Что делать»: цели-вещи и мобы (ветка, этап, заметка), порядок opens («зачем», до 100 знаков) и значки. Только id справочника; факты игры — в src/catalog (data/progress-facts.json, feature-facts.json, crimson-facts.json…), проверки по профилю — plan/data/checks.json.",
+ "milestones": {
+  "item:SORROW_HELMET": {
+   "title": "Sorrow Armor",
+   "titleEn": "Sorrow Armor",
+   "branch": "mining",
+   "check": {
+    "owned": [
+     "SORROW_HELMET",
+     "SORROW_CHESTPLATE",
+     "SORROW_LEGGINGS",
+     "SORROW_BOOTS"
+    ]
+   },
+   "item": "SORROW_HELMET"
+  },
+  "item:DIVAN_DRILL": {
+   "title": "Divan's Drill",
+   "titleEn": "Divan's Drill",
+   "branch": "mining",
+   "check": {
+    "owned": [
+     "DIVAN_DRILL"
+    ]
+   },
+   "item": "DIVAN_DRILL"
+  },
+  "item:STARTER_LAVA_ROD": {
+   "title": "Starter Lava Rod (Vanille)",
+   "titleEn": "Starter Lava Rod (Vanille)",
+   "branch": "fishing",
+   "check": {
+    "owned": [
+     "STARTER_LAVA_ROD"
+    ]
+   },
+   "item": "STARTER_LAVA_ROD"
+  },
+  "item:TROPHY_LINE": {
+   "title": "Trophy Line",
+   "titleEn": "Trophy Line",
+   "branch": "fishing",
+   "check": {
+    "owned": [
+     "TROPHY_LINE"
+    ]
+   },
+   "item": "TROPHY_LINE"
+  },
+  "mob:THUNDER_SC": {
+   "title": "Thunder",
+   "titleEn": "Thunder",
+   "note": "Морское существо лавы Crimson Isle: Fishing 36 и звание Novice Trophy Fisher",
+   "branch": "fishing",
+   "stage": "late",
+   "check": {
+    "kills": [
+     "thunder"
+    ]
+   }
+  },
+  "mob:LORD_JAWBUS_SC": {
+   "title": "Lord Jawbus",
+   "titleEn": "Lord Jawbus",
+   "note": "Морское существо лавы Crimson Isle: Fishing 45 и звание Adept Trophy Fisher",
+   "branch": "fishing",
+   "stage": "late",
+   "check": {
+    "kills": [
+     "lord_jawbus",
+     "jawbus"
+    ]
+   }
+  },
+  "item:FIG_AXE": {
+   "title": "Fig Hew и Canopy",
+   "titleEn": "Fig Hew and Canopy",
+   "branch": "foraging",
+   "check": {
+    "owned": [
+     "FIG_AXE"
+    ]
+   },
+   "item": "FIG_AXE"
+  },
+  "item:FIGSTONE_AXE": {
+   "title": "Figstone Splitter и броня Fig",
+   "titleEn": "Figstone Splitter and Fig armor",
+   "branch": "foraging",
+   "check": {
+    "owned": [
+     "FIGSTONE_AXE"
+    ]
+   },
+   "item": "FIGSTONE_AXE"
+  },
+  "item:HELIX_CHOPPER": {
+   "title": "Helix Chopper и броня Helix",
+   "titleEn": "Helix Chopper and Helix armor",
+   "branch": "foraging",
+   "check": {
+    "owned": [
+     "HELIX_CHOPPER"
+    ]
+   },
+   "item": "HELIX_CHOPPER"
+  },
+  "item:HONEYCOMB_NECKLACE": {
+   "title": "Honeycomb Necklace и Veilshroom Bracelet",
+   "titleEn": "Honeycomb Necklace and Veilshroom Bracelet",
+   "branch": "foraging",
+   "check": {
+    "owned": [
+     "HONEYCOMB_NECKLACE",
+     "VEILSHROOM_BRACELET"
+    ]
+   },
+   "item": "HONEYCOMB_NECKLACE"
+  },
+  "item:BLOODBADGE": {
+   "title": "Bloodbadge и Vampiric Timecharm",
+   "titleEn": "Bloodbadge and Vampiric Timecharm",
+   "branch": "rift",
+   "check": {
+    "owned": [
+     "BLOODBADGE"
+    ]
+   },
+   "item": "BLOODBADGE"
+  },
+  "item:VAMPIRE_DENTIST_RELIC": {
+   "title": "Vampire Dentist Relic",
+   "titleEn": "Vampire Dentist Relic",
+   "branch": "rift",
+   "check": {
+    "owned": [
+     "VAMPIRE_DENTIST_RELIC"
+    ]
+   },
+   "item": "VAMPIRE_DENTIST_RELIC"
+  },
+  "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
+   "howto": "dragon-superior",
+   "buy": {
+    "SUMMONING_EYE": 8
+   },
+   "title": "Superior Dragon",
+   "titleEn": "Superior Dragon",
+   "branch": "dragons",
+   "stage": "late",
+   "check": {
+    "bestiaryKill": [
+     "^superior_dragon_100$"
+    ]
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Superior Dragon Armor: 30% с Superior Dragon при нужном Dragon Weight; носить с Combat 20"
+  },
+  "mob:VANQUISHER_MONSTER": {
+   "title": "Vanquisher: первое убийство",
+   "titleEn": "Vanquisher: first kill",
+   "branch": "combat",
+   "stage": "late",
+   "check": {
+    "bestiaryKill": [
+     "^vanquisher",
+     "^$^"
+    ]
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Vanquisher: редкий моб Crimson Isle, шанс 1/640 с любого убитого моба (растёт после 640/960/1280 убийств), зависит от Tracking"
+  },
+  "item:HEAVY_PEARL": {
+   "title": "Matriarch: Heavy Pearl",
+   "titleEn": "Matriarch: Heavy Pearl",
+   "branch": "kuudra",
+   "event": true,
+   "verified": false,
+   "check": {
+    "event": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, The Matriarch: 3 Heavy Pearl в сутки в Matriarch's Lair (Belly of the Beast), Matriarch's Perfume даёт до 4 раз в сутки; по профилю не проверяется"
+  },
+  "item:KUUDRA_TIER_KEY": {
+   "title": "Ключи Kuudra для платного сундука",
+   "titleEn": "Kuudra keys for the paid chest",
+   "branch": "kuudra",
+   "event": true,
+   "check": {
+    "event": true
+   },
+   "note": "вики hypixelskyblock.minecraft.wiki, Kuudra Keys: ключ продают Mage/Barbarian Emissary за монеты + Enchanted Red Sand (Barbarian) или Enchanted Mycelium (Mage) + 2 Nether Star: Basic 200k, Hot 400k, Burning 750k, Fiery 1.5m, Infernal 3m (скидка до 20% от репутации); Hot–Infernal требуют 1000/3000/7000/12000 репутации. Basic и Hot ещё падают с миниботов Kuudra. По профилю не проверяется"
+  }
+ },
+ "opens": [
+  {
+   "from": "item:HARDENED_DIAMOND_HELMET",
+   "to": "floor:F0",
+   "why": "в броне проще качать Combat до 15 и дойти до Entrance, первого входа в Catacombs",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "floor:F0",
+   "to": "floor:F1",
+   "why": "победа на Entrance открывает F1",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "item:ASPECT_OF_THE_END",
+   "to": "slayer_boss:zombie:2",
+   "why": "с Aspect of the End боссы Revenant Horror T2 идут заметно легче",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "slayer_boss:zombie:2",
+   "to": "slayer_boss:spider:1",
+   "why": "T2 Revenant Horror открывает Tarantula Broodfather",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "floor:F7",
+   "to": "floor:M1",
+   "why": "победа над Necron открывает Master Mode",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "floor:M1",
+   "to": "floor:M2",
+   "why": "M2 открывается победой на M1",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "kuudra:hot",
+   "to": "kuudra:burning",
+   "why": "победа на Hot открывает Burning",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "kuudra:basic",
+   "to": "kuudra:hot",
+   "why": "победа на Basic открывает Hot и первую броню Kuudra",
+   "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
+  },
+  {
+   "from": "island:hub",
+   "to": "item:HARDENED_DIAMOND_HELMET",
+   "why": "доступно с нуля: с брони начинается путь, в ней проще качать Combat",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "item:ASPECT_OF_THE_END",
+   "why": "доступно с нуля: первый сильный меч нужен для первых боссов Slayers",
+   "by": "Claude, 12.12.2026 (общий корень дерева по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "island:mining_3",
+   "why": "Mining начинается с Dwarven Mines",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:mining_3",
+   "to": "feature:forge",
+   "why": "The Forge открывается с HotM 2, он появляется в Dwarven Mines",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "feature:forge",
+   "to": "island:crystal_hollows",
+   "why": "Crystal Hollows нужен HotM 4 — следующий рубеж после Forge",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:crystal_hollows",
+   "to": "item:SORROW_HELMET",
+   "why": "Sorrow Armor — броня майнера с HotM 5",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:SORROW_HELMET",
+   "to": "item:DIVAN_DRILL",
+   "why": "Divan's Drill — лучший бур, нужен HotM 7",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:crimson_isle",
+   "to": "item:STARTER_LAVA_ROD",
+   "why": "Starter Lava Rod бесплатно даёт Odger на Crimson Isle",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:STARTER_LAVA_ROD",
+   "to": "item:TROPHY_LINE",
+   "why": "Trophy Line поднимает шанс Trophy Fish",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:TROPHY_LINE",
+   "to": "feature:trophy_charm",
+   "why": "Enchantment Charm V даёт шанс серебра, золота и алмаза",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:TROPHY_LINE",
+   "to": "mob:THUNDER_SC",
+   "why": "с Trophy Line ловят в лаве Crimson Isle, там Thunder",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "mob:THUNDER_SC",
+   "to": "mob:LORD_JAWBUS_SC",
+   "why": "Lord Jawbus — следующий босс лавы после Thunder",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "item:FIG_AXE",
+   "why": "Foraging начинается с Fig Hew и Canopy",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:FIG_AXE",
+   "to": "item:FIGSTONE_AXE",
+   "why": "Figstone Splitter — следующий топор после Fig Hew",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:FIGSTONE_AXE",
+   "to": "item:HELIX_CHOPPER",
+   "why": "Helix Chopper — следующий топор после Figstone",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:HELIX_CHOPPER",
+   "to": "item:HONEYCOMB_NECKLACE",
+   "why": "эндгейм Foraging: аксессуары с Foraging 30",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:kat_rare",
+   "why": "Taming начинается с Kat",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "feature:kat_rare",
+   "to": "feature:kat_epic",
+   "why": "на Taming 10 Kat поднимает питомца до Epic",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:experimentation_table",
+   "why": "Enchanting начинается со стола и Superpairs",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "slayer_boss:vampire:1",
+   "to": "item:BLOODBADGE",
+   "why": "Vampire Slayer 3 открывает Bloodbadge и Vampiric Timecharm",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:BLOODBADGE",
+   "to": "item:VAMPIRE_DENTIST_RELIC",
+   "why": "Vampire Slayer 5 открывает Vampire Dentist Relic",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "island:crimson_isle",
+   "why": "Crimson Isle открывается с Combat 22: новая зона и Kuudra",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:crimson_isle",
+   "to": "kuudra:basic",
+   "why": "Kuudra Basic — первая цель на Crimson Isle",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "island:garden",
+   "why": "доступно с нуля: Garden открывается с SkyBlock Level 5, его даёт любая игра",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:garden",
+   "to": "feature:garden_plots",
+   "why": "участки Garden — следующий шаг после открытия Garden",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:galatea",
+   "why": "Hunting начинается на Galatea",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:museum",
+   "why": "доступно с нуля: Museum открыт всем, пожертвования копят SkyBlock XP",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:bestiary",
+   "why": "доступно с нуля: Bestiary открывает Bramass в Spiders Den",
+   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+  },
+  {
+   "from": "item:ASPECT_OF_THE_END",
+   "to": "slayer_boss:zombie:1",
+   "why": "с первым сильным мечом начинают Revenant Horror T1",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "island:mining_3",
+   "to": "hotm:1",
+   "why": "HotM 1 — первый опыт в шахтах",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:1",
+   "to": "hotm:2",
+   "why": "HotM 2 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:2",
+   "to": "hotm:3",
+   "why": "HotM 3 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:3",
+   "to": "hotm:4",
+   "why": "HotM 4 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:4",
+   "to": "hotm:5",
+   "why": "HotM 5 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:5",
+   "to": "hotm:6",
+   "why": "HotM 6 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:6",
+   "to": "hotm:7",
+   "why": "HotM 7 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:7",
+   "to": "hotm:8",
+   "why": "HotM 8 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:8",
+   "to": "hotm:9",
+   "why": "HotM 9 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "hotm:9",
+   "to": "hotm:10",
+   "why": "HotM 10 — следующий уровень дерева перков",
+   "by": "Claude, 12.12.2026 (рубежи HotM; на согласование)"
+  },
+  {
+   "from": "island:garden",
+   "to": "garden:2",
+   "why": "Garden 2: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:2",
+   "to": "garden:3",
+   "why": "Garden 3: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:3",
+   "to": "garden:4",
+   "why": "Garden 4: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:4",
+   "to": "garden:5",
+   "why": "Garden 5: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:5",
+   "to": "garden:6",
+   "why": "Garden 6: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:6",
+   "to": "garden:7",
+   "why": "Garden 7: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:7",
+   "to": "garden:8",
+   "why": "Garden 8: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:8",
+   "to": "garden:9",
+   "why": "Garden 9: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:9",
+   "to": "garden:10",
+   "why": "Garden 10: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:10",
+   "to": "garden:11",
+   "why": "Garden 11: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:11",
+   "to": "garden:12",
+   "why": "Garden 12: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:12",
+   "to": "garden:13",
+   "why": "Garden 13: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:13",
+   "to": "garden:14",
+   "why": "Garden 14: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "garden:14",
+   "to": "garden:15",
+   "why": "Garden 15: опыт от Milestones и посетителей, новые культуры и апгрейды",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "item:FIG_AXE",
+   "to": "hotf:1",
+   "why": "HotF 1: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "hotf:1",
+   "to": "hotf:2",
+   "why": "HotF 2: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "hotf:2",
+   "to": "hotf:3",
+   "why": "HotF 3: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "hotf:3",
+   "to": "hotf:4",
+   "why": "HotF 4: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "hotf:4",
+   "to": "hotf:5",
+   "why": "HotF 5: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "hotf:5",
+   "to": "hotf:6",
+   "why": "HotF 6: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "hotf:6",
+   "to": "hotf:7",
+   "why": "HotF 7: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "hotf:7",
+   "to": "hotf:8",
+   "why": "HotF 8: опыт от Tree Gifts и Agatha Contests, токены Forest",
+   "by": "Claude, 12.12.2026 (рубежи Garden и HotF; на согласование)"
+  },
+  {
+   "from": "island:combat_3",
+   "to": "mob:SUPERIOR_ENDER_DRAGON_BOSS",
+   "why": "Superior — один из 7 драконов того же боя в Dragon's Nest",
+   "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:dark_auction",
+   "why": "доступно с нуля: вход с 400K монет в кошельке, уровней нет",
+   "by": "Claude, 12.12.2026 (закрытие дыр источников; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:traveling_zoo",
+   "why": "доступно с нуля: Oringo приезжает в Hub, уровней нет",
+   "by": "Claude, 12.12.2026 (NPC и события питомцев; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:accessory_bag",
+   "why": "доступно с нуля: Accessory Bag есть с начала игры",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag",
+   "to": "feature:accessory_bag_redstone_2",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag_redstone_2",
+   "to": "feature:accessory_bag_redstone_3",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag_redstone_3",
+   "to": "feature:accessory_bag_redstone_4",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag_redstone_4",
+   "to": "feature:accessory_bag_redstone_5",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag_redstone_5",
+   "to": "feature:accessory_bag_redstone_6",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag_redstone_6",
+   "to": "feature:accessory_bag_redstone_7",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag_redstone_7",
+   "to": "feature:accessory_bag_redstone_8",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag_redstone_8",
+   "to": "feature:accessory_bag_redstone_9",
+   "why": "следующий рубеж Redstone: больше слотов в сумке",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag",
+   "to": "feature:tuning",
+   "why": "аксессуары из сумки дают Accessory Power, а с ним Tuning Points",
+   "by": "Claude, 12.12.2026 (аксессуары; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:rift",
+   "why": "доступно с нуля: нужен SkyBlock Level 12, его даёт любая игра",
+   "by": "Claude, 12.12.2026 (Rift; на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "rift_zone:black_lagoon",
+   "why": "первая зона Rift после входа: таймчарм не нужен",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_WYLDLY_SUPREME",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_MIRRORED",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_CHICKEN_N_EGG",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_CITIZEN",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_LAZY_LIVING",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_SLIME",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_VAMPIRIC",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "item:RIFT_TROPHY_MOUNTAIN",
+   "why": "таймчарм добывается в Rift после входа и ставится в Rift Gallery",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "feature:enigma_cloak",
+   "why": "Enigma продаёт плащ в Wyld Woods, первой зоне Rift",
+   "by": "Claude, 12.12.2026 (на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:fairy_souls",
+   "why": "доступно с нуля: феи есть на каждом острове, обмен у Tia",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:minion_slots",
+   "why": "доступно с нуля: миньоны работают и пока ты играешь, и пока тебя нет",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:museum_api",
+   "why": "доступно с нуля: сайт видит музей, только если включён Museum API",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:pet_item",
+   "why": "доступно с нуля: предмет активному питомцу даёт бонус сразу",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:pet_item",
+   "to": "feature:pets_missing",
+   "why": "после предмета — добрать ключевые питомцы под свои занятия",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:pets_missing",
+   "to": "feature:pet_levels",
+   "why": "ключевые питомцы нужно докачать до 100 уровня",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:pet_levels",
+   "to": "feature:taming_cap",
+   "why": "Taming поднимает силу всех питомцев; кап растёт за питомцев у George",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:hub",
+   "to": "feature:equipment_slots",
+   "why": "доступно с нуля: пустой слот Equipment — потерянные статы",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:equipment_slots",
+   "to": "feature:gear_upgrades",
+   "why": "после заполнения слотов — довести основное снаряжение улучшениями",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:accessory_bag",
+   "to": "feature:accessory_power",
+   "why": "Power Stone даёт стат от Magical Power; его выбирают в Accessory Bag",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "hotm:3",
+   "to": "feature:hotm_powder",
+   "why": "Powder вкладывают в перки HotM, когда они открыты",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "island:garden",
+   "to": "feature:garden_crops",
+   "why": "Crop Upgrades дают Farming Fortune в Garden",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "floor:F1",
+   "to": "feature:dungeon_classes",
+   "why": "классы Dungeons качаются в заходах с F1",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  },
+  {
+   "from": "feature:rift",
+   "to": "feature:enigma_souls",
+   "why": "Enigma Souls собирают в Rift после входа",
+   "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
+  }
+ ],
+ "nodes": {
+  "item:FIREDUST_DAGGER": {
+   "icon": "FIREDUST_DAGGER"
+  },
+  "item:BURSTFIRE_DAGGER": {
+   "icon": "BURSTFIRE_DAGGER"
+  },
+  "item:HEARTFIRE_DAGGER": {
+   "icon": "HEARTFIRE_DAGGER"
+  },
+  "item:MACHINE_GUN_BOW": {
+   "icon": "MACHINE_GUN_BOW"
+  },
+  "item:JUJU_SHORTBOW": {
+   "icon": "JUJU_SHORTBOW"
+  },
+  "item:TERMINATOR": {
+   "icon": "TERMINATOR"
+  },
+  "item:SUPERIOR_DRAGON_HELMET": {
+   "icon": "SUPERIOR_DRAGON_CHESTPLATE"
+  },
+  "item:SHADOW_ASSASSIN_HELMET": {
+   "icon": "SHADOW_ASSASSIN_CHESTPLATE"
+  },
+  "item:POWER_WITHER_HELMET": {
+   "icon": "POWER_WITHER_CHESTPLATE"
+  },
+  "item:BONZO_STAFF": {
+   "icon": "BONZO_STAFF"
+  },
+  "item:MIDAS_STAFF": {
+   "icon": "MIDAS_STAFF"
+  },
+  "item:HYPERION": {
+   "icon": "HYPERION"
+  },
+  "item:LIVID_DAGGER": {
+   "icon": "LIVID_DAGGER"
+  },
+  "item:GIANTS_SWORD": {
+   "icon": "GIANTS_SWORD"
+  },
+  "item:DARK_CLAYMORE": {
+   "icon": "DARK_CLAYMORE"
+  },
+  "item:FINAL_DESTINATION_HELMET": {
+   "icon": "FINAL_DESTINATION_CHESTPLATE"
+  },
+  "item:VOIDWALKER_KATANA": {
+   "icon": "VOIDWALKER_KATANA"
+  },
+  "item:VOIDEDGE_KATANA": {
+   "icon": "VOIDEDGE_KATANA"
+  },
+  "item:VORPAL_KATANA": {
+   "icon": "VORPAL_KATANA"
+  },
+  "item:ATOMSPLIT_KATANA": {
+   "icon": "ATOMSPLIT_KATANA"
+  },
+  "item:MELON_HELMET": {
+   "icon": "MELON_CHESTPLATE"
+  },
+  "item:CROPIE_HELMET": {
+   "icon": "CROPIE_CHESTPLATE"
+  },
+  "item:SQUASH_HELMET": {
+   "icon": "SQUASH_CHESTPLATE"
+  },
+  "item:FERMENTO_HELMET": {
+   "icon": "FERMENTO_CHESTPLATE"
+  },
+  "item:HELIANTHUS_HELMET": {
+   "icon": "HELIANTHUS_CHESTPLATE"
+  },
+  "item:ANGLER_HELMET": {
+   "icon": "ANGLER_CHESTPLATE"
+  },
+  "item:SALMON_HELMET": {
+   "icon": "SALMON_CHESTPLATE"
+  },
+  "item:SPONGE_HELMET": {
+   "icon": "SPONGE_CHESTPLATE"
+  },
+  "item:DIVER_HELMET": {
+   "icon": "DIVER_CHESTPLATE"
+  },
+  "item:ABYSSAL_HELMET": {
+   "icon": "ABYSSAL_CHESTPLATE"
+  },
+  "item:SLUG_BOOTS": {
+   "icon": "MOOGMA_LEGGINGS"
+  },
+  "item:THUNDER_HELMET": {
+   "icon": "THUNDER_CHESTPLATE"
+  },
+  "item:ROD_OF_THE_SEA": {
+   "icon": "AUGER_ROD"
+  },
+  "item:MAGMA_ROD": {
+   "icon": "INFERNO_ROD"
+  },
+  "item:HELLFIRE_ROD": {
+   "icon": "HELLFIRE_ROD"
+  },
+  "item:MINERAL_HELMET": {
+   "icon": "MINERAL_CHESTPLATE"
+  },
+  "item:SORROW_HELMET": {
+   "icon": "SORROW_CHESTPLATE"
+  },
+  "item:DIVAN_HELMET": {
+   "icon": "DIVAN_CHESTPLATE"
+  },
+  "item:MITHRIL_DRILL_1": {
+   "icon": "MITHRIL_DRILL_1"
+  },
+  "item:MITHRIL_DRILL_2": {
+   "icon": "MITHRIL_DRILL_2"
+  },
+  "item:GEMSTONE_DRILL_1": {
+   "icon": "GEMSTONE_DRILL_1"
+  },
+  "item:GEMSTONE_DRILL_3": {
+   "icon": "TITANIUM_DRILL_1"
+  },
+  "item:GEMSTONE_DRILL_4": {
+   "icon": "TITANIUM_DRILL_4"
+  },
+  "item:DIVAN_DRILL": {
+   "icon": "DIVAN_DRILL"
+  },
+  "item:REVENANT_SWORD": {
+   "icon": "REVENANT_SWORD"
+  },
+  "item:REAPER_SWORD": {
+   "icon": "REAPER_SWORD"
+  },
+  "item:AXE_OF_THE_SHREDDED": {
+   "icon": "AXE_OF_THE_SHREDDED"
+  },
+  "island:hub": {
+   "icon": "SKYBLOCK_MENU"
+  },
+  "island:crimson_isle": {
+   "icon": "BLAZE_ROD"
+  },
+  "mob:THUNDER_SC": {
+   "icon": "LAVA_BUCKET"
+  },
+  "mob:LORD_JAWBUS_SC": {
+   "icon": "LORD_JAWBUS_SC"
+  },
+  "item:STARTER_LAVA_ROD": {
+   "icon": "STARTER_LAVA_ROD"
+  },
+  "item:TROPHY_LINE": {
+   "icon": "BRONZE_TROPHY_FISHING_SACK"
+  },
+  "item:BLOODBADGE": {
+   "icon": "BLOODBADGE"
+  },
+  "item:VAMPIRE_DENTIST_RELIC": {
+   "icon": "VAMPIRE_DENTIST_RELIC"
+  },
+  "island:mining_3": {
+   "icon": "MITHRIL_PICKAXE"
+  },
+  "island:crystal_hollows": {
+   "icon": "CRYSTAL_HOLLOWS_PORTAL"
+  },
+  "item:FIG_AXE": {
+   "icon": "FIG_AXE"
+  },
+  "item:FIGSTONE_AXE": {
+   "icon": "FIGSTONE_AXE"
+  },
+  "item:HELIX_CHOPPER": {
+   "icon": "HELIX_CHOPPER"
+  },
+  "item:HONEYCOMB_NECKLACE": {
+   "icon": "HONEYCOMB_NECKLACE"
+  },
+  "island:garden": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "item:HARDENED_DIAMOND_HELMET": {
+   "icon": "DIAMOND_CHESTPLATE"
+  },
+  "item:ASPECT_OF_THE_END": {
+   "icon": "DIAMOND_SWORD"
+  },
+  "garden:10": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:11": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:12": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:13": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:14": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:15": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:2": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:3": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:4": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:5": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:6": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:7": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:8": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "garden:9": {
+   "icon": "WHEAT",
+   "iconWiki": "The Garden.png"
+  },
+  "hotf:1": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotf:2": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotf:3": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotf:4": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotf:5": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotf:6": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotf:7": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotf:8": {
+   "icon": "FIG_AXE",
+   "iconWiki": "Heart of the Forest.png"
+  },
+  "hotm:1": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:10": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:2": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:3": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:4": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:5": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:6": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:7": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:8": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "hotm:9": {
+   "icon": "MITHRIL_PICKAXE",
+   "iconWiki": "Heart of the Mountain.png"
+  },
+  "island:combat_3": {
+   "icon": "SUMMONING_EYE"
+  },
+  "mob:SUPERIOR_ENDER_DRAGON_BOSS": {
+   "howto": "dragon-superior",
+   "icon": "SUPERIOR_DRAGON_HELMET"
+  },
+  "island:fishing_1": {
+   "icon": "FISHING_ROD"
+  },
+  "island:mineshaft": {
+   "icon": "GLACITE"
+  },
+  "crimson:faction": {
+   "icon": "MAGMA_CREAM"
+  },
+  "rep:any:1000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "rep:any:3000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "rep:any:7000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "rep:any:12000": {
+   "icon": "MAGMA_CREAM"
+  },
+  "dojo:start": {
+   "icon": "DOJO_WHITE_BELT"
+  },
+  "dojo:belt:yellow": {
+   "icon": "DOJO_YELLOW_BELT"
+  },
+  "dojo:belt:green": {
+   "icon": "DOJO_GREEN_BELT"
+  },
+  "dojo:belt:blue": {
+   "icon": "DOJO_BLUE_BELT"
+  },
+  "dojo:belt:brown": {
+   "icon": "DOJO_BROWN_BELT"
+  },
+  "dojo:belt:black": {
+   "icon": "DOJO_BLACK_BELT"
+  },
+  "mob:VANQUISHER_MONSTER": {
+   "icon": "VANQUISHER_MONSTER"
+  },
+  "item:HEAVY_PEARL": {
+   "icon": "HEAVY_PEARL"
+  },
+  "item:KUUDRA_TIER_KEY": {
+   "icon": "KUUDRA_INFERNAL_TIER_KEY"
+  }
+ }
+}

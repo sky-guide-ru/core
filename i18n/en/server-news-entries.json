@@ -1,4 +1,14 @@
 {
+ "Блок «Чем бить» в гайдах слееров: какой урон проходит по боссу и чем сбивать Egg Sacs у Tarantula.": "A “What to hit it with” block in the slayer guides: which damage gets through and how to break Tarantula Egg Sacs.",
+ "Slayer: оружие под каждого босса": "Slayer: a weapon for each boss",
+ "Готовность к [Tarantula Broodfather](guides/slayer-spider) и [Voidgloom Seraph](guides/slayer-enderman) считается и с луком, если он сильнее меча.": "Readiness for [Tarantula Broodfather](guides/slayer-spider) and [Voidgloom Seraph](guides/slayer-enderman) now also considers a bow when it beats the sword.",
+ "Voidgloom принимает стрелы только из Juju Shortbow и Terminator, а Ferocity вне Hitshield режется вчетверо.": "Voidgloom only takes arrows from Juju Shortbow and Terminator, and Ferocity is quartered outside the Hitshield.",
+ "Revenant Horror и Sven Packmaster считаются только с оружием ближнего боя: стрелы на них не действуют.": "Revenant Horror and Sven Packmaster are calculated with melee weapons only: arrows do not affect them.",
+ "Обмен Fairy Souls: верная награда": "Fairy Soul exchange: correct reward",
+ "В [плане](roadmap) обмен у Tia обещает то, что он даёт: +10 SkyBlock XP, на части обменов слот Backpack.": "In the [plan](roadmap) the exchange with Tia promises what it gives: +10 SkyBlock XP, plus a Backpack slot on some exchanges.",
+ "Вики: Ghoul и Tarantula после 0.28": "Wiki: Ghoul and Tarantula after 0.28",
+ "В [вики](wiki): Ghoul падает Common с Crypt Ghoul и Golden Ghoul, Tarantula — с Arachne, дальше редкость поднимает Kat.": "In the [wiki](wiki): Ghoul drops as Common from Crypt Ghoul and Golden Ghoul, Tarantula from Arachne, and Kat raises the rarity further.",
+ "Питомцы Oringo помечены: они продаются только в Traveling Zoo.": "Oringo's pets are marked: they are sold only during the Traveling Zoo.",
  "Greenhouse: клетки и мутации из игры": "Greenhouse: cells and mutations from the game",
  "[Развитие](greenhouse#path) само отмечает мутации, изученные в Crop Analyzer.": "[Progression](greenhouse#path) marks the mutations analyzed in the Crop Analyzer on its own.",
  "[Сетка](greenhouse#grid) показывает клетки, открытые в игре, и подбирает посадку под них.": "[Grid](greenhouse#grid) shows the cells unlocked in game and fits a planting to them.",
@@ -718,5 +728,15 @@
  "В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.": "In the [Mining guide](guides/mining) the HotM tree is split by activity: Mineshafts, Glacite commissions, Mithril, ores and blocks, Scatha, Nucleus.",
  "Scatha после патча 0.28: питомец падает только Common с шансом 0,75%, доход пересчитан.": "Scatha after patch 0.28: the pet drops only as Common at 0.75%, income recalculated.",
  "Токены HotM: Core of the Mountain даёт +1 уже с 1 уровня, всего 25.": "HotM tokens: Core of the Mountain gives +1 from level 1, 25 in total.",
- "Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.": "Fossil Muncher: one fossil a day for 25,000 Glacite Powder and 100 Fossil Essence."
+ "Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.": "Fossil Muncher: one fossil a day for 25,000 Glacite Powder and 100 Fossil Essence.",
+ "Greenhouse: путь до цели по этапам": "Greenhouse: staged path to the goal",
+ "[Цель и сетка](greenhouse#grid) раскладывает путь до мутации на этапы: что и сколько посадить на каждом.": "[Goal and grid](greenhouse#grid) splits the path to a mutation into stages: what to plant and how many at each.",
+ "Растения 2×2 и 3×3 стоят на сетке одним блоком, у мутаций подписан блок под ними; есть «Очистить всё».": "2×2 and 3×3 plants sit on the grid as one block, mutations show the block under them, and there is a “Clear all” button.",
+ "Питомец в «Заработке» открывается": "The pet in Money opens",
+ "Исправлена ошибка: питомец в блоке «Посчитано с твоими вещами» в [Заработке](money) не открывал карточку.": "Fixed: the pet in the “Calculated with your items” block in [Money](money) did not open its card.",
+ "«Что делать»: вкладка «Путь»": "“What to do”: the Path tab",
+ "В [«Что делать»](roadmap/route) выбирается одно направление, шаги идут дорожками: Dungeons, Slayers, Kuudra и другие.": "[What to do](roadmap/route) starts with one direction; steps run as lanes: Dungeons, Slayers, Kuudra and others.",
+ "Закрытые цели стоят на той же дорожке с причиной: не хватает силы, монет, уровня или идёт не то событие.": "Locked goals sit on the same lane with the reason: not enough power, coins or levels, or the wrong event.",
+ "Переключатель «покупать / фармить» меняет шаги: при «покупать» вещи дороже свободных монет уходят в закрытые.": "The “buy / farm” switch changes the steps: with “buy”, items above free coins move to the locked ones.",
+ "Прежний план остался на вкладке «Шаги».": "The previous plan stays on the Steps tab."
 }

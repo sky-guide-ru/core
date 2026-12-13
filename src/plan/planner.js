@@ -1,0 +1,103 @@
+// Маршрут по графу: что делать сейчас, что следующим этапом. Одна функция на страницу «Что делать» и на блоки в гайдах.
+import { MILESTONES, REQUIRES, OPENS } from './graph.js';
+import { statusOf } from './route.js';
+import { stateOf } from './state.js';
+import { nodeInfo } from './describe.js';
+import { goalEdges } from './tree.js';
+import { isCondition, isGoal } from './roles.js';
+import { playerStage } from './stage.js';
+
+/** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
+export function branchOf(id) {
+  if (MILESTONES[id]?.branch) return MILESTONES[id].branch;
+  if (/^(floor|catacombs):/.test(id)) return 'dungeons';
+  if (/^slayer/.test(id)) return 'slayers';
+  if (/^(kuudra|rep|crimson):|^island:crimson_isle$/.test(id)) return 'kuudra';
+  if (/^dojo:/.test(id)) return 'combat';
+  if (/^rift_zone:|^item:RIFT_TROPHY_/.test(id)) return 'rift';
+  if (/^island:(mining_3|crystal_hollows|mineshaft)|^hotm:/.test(id)) return 'mining';
+  return 'combat';
+}
+
+/** Сколько узлов открывается за этим узлом по рёбрам `opens` (сам узел не считается). */
+export function weightOf(id, seen = new Set(), edges = goalEdges()) {
+  let w = 0;
+  for (const o of edges) {
+    if (o.from !== id || seen.has(o.to)) continue;
+    seen.add(o.to);
+    w += 1 + weightOf(o.to, seen, edges);
+  }
+  return w;
+}
+
+const goalIds = () => [...new Set([...Object.keys(MILESTONES), ...REQUIRES.map(r => r.to)])].filter(id => isGoal(id));
+
+const stepOf = (ctx, id, st) => ({
+  id, branch: branchOf(id), have: st.have, need: st.need, title: nodeInfo(id).title, wiki: nodeInfo(id).wiki,
+  why: OPENS.filter(o => o.from === id).map(o => ({ to: o.to, why: o.why })),
+  weight: weightOf(id),
+  blockers: st.blockers.map(b => ({ id: b, ...pick(statusOf(ctx, b)) })),
+});
+/** Шаг «выполни условие ради цели»: Combat 12 → 15, Catacombs, репутация. Откуда берётся (где качать) — в инструкции/вики ноды. */
+function trainStep(ctx, cond, forGoal) {
+  const st = stateOf(ctx, cond);
+  const info = nodeInfo(cond);
+  return {
+    id: cond, type: 'train', branch: branchOf(forGoal), have: st.have, need: st.need,
+    title: info.title, wiki: info.wiki, howto: info.howto, forGoal,
+    why: [{ to: forGoal, why: `Нужно для цели «${nodeInfo(forGoal).title.ru}»` }],
+    weight: weightOf(forGoal), blockers: [],
+  };
+}
+const pick = ({ have, need }) => ({ have, need });
+
+/**
+ * @param {object} ctx контекст игрока (как у advisor)
+ * @param {{ branch?: string, max?: number }} [opts] branch — срез одной ветки (для гайда)
+ * @returns {{ stage: object, now: object[], next: object[] }}
+ *   now — по одному готовому шагу на ветку (больше всего открывает), не более max;
+ *   next — шаги, которым пока что-то мешает: показываем с блокерами (первый блокер = ближайший этап).
+ */
+export function planFor(ctx, opts = {}) {
+  const max = opts.max ?? 5;
+  const ready = [], blocked = [];
+  // линии уровней (скилл, Slayer, Catacombs, Garden, HotM, HotF): шагом бывает только ближайший невзятый рубеж линии;
+  // если он закрыт, дальние рубежи не «готовы» (иначе при Blaze Slayer 0 советовался «Blaze Slayer 6»)
+  const famOf = id => (/^(skill|slayer):\w+:\d+$/.test(id) ? id.replace(/:\d+$/, '') : /^(catacombs|garden|hotm|hotf):\d+$/.test(id) ? id.split(':')[0] : null);
+  const rungNo = id => +id.split(':').pop();
+  const lowest = new Map();
+  const ids = goalIds();
+  for (const id of ids) { const f = famOf(id); if (!f || statusOf(ctx, id).done) continue; if (!lowest.has(f) || rungNo(id) < rungNo(lowest.get(f))) lowest.set(f, id); }
+  for (const id of ids) {
+    const branch = branchOf(id);
+    const fam = famOf(id);
+    if (fam && lowest.get(fam) !== id && !opts.keepRungs) continue;
+    // линия аксессуара: следующая ступень — только когда предыдущая уже есть
+    const line = MILESTONES[id]?.line; const li = line ? line.indexOf(MILESTONES[id].item) : -1;
+    if (li > 0 && MILESTONES[`item:${line[li - 1]}`] && !statusOf(ctx, `item:${line[li - 1]}`).done) continue;
+    if (opts.branch && branch !== opts.branch) continue;
+    const st = statusOf(ctx, id);
+    if (MILESTONES[id]?.check?.rule && !ctx.legacy) continue; // оценщик без расчёта старых правил профиль не проверит
+    if (st.done || st.kind === 'untracked' || MILESTONES[id]?.event) continue; // цель без проверки по профилю в маршрут не берём
+    (st.ready ? ready : blocked).push(stepOf(ctx, id, st));
+    // цель мешают только условия (уровень, репутация…): игроку нужен шаг «подтяни условие», иначе он упрётся в цель без подсказки
+    const cond = st.blockers.length && st.blockers.every(b => isCondition(b) && !MILESTONES[b]) ? st.blockers[0] : null;
+    if (cond) ready.push(trainStep(ctx, cond, id));
+  }
+  // этап игрока: шаги рядом с его этапом важнее далёких (и «сильно ниже» — подтяжка, и «сильно выше» — рано)
+  const STAGE_IDX = ['novice', 'early', 'mid', 'late', 'endgame'];
+  const me = playerStage(ctx.m || ctx.member || ctx).index ?? 0;
+  const gap = s => { const i = STAGE_IDX.indexOf(MILESTONES[s.forGoal || s.id]?.stage || nodeInfo(s.forGoal || s.id).stage); return i < 0 ? 1 : Math.abs(i - me) + (i > me ? 1 : 0); };
+  const support = s => /^collection:/.test(s.id); // коллекции — материал для других целей, сами шагом не предлагаем
+  const cmp = (a, b) => gap(a) - gap(b) || b.weight - a.weight || a.id.localeCompare(b.id);
+  const best = new Map();
+  for (const s of ready.filter(x => !support(x)).sort(cmp)) if (!best.has(s.branch)) best.set(s.branch, s);
+  const now = [...best.values()].sort(cmp).slice(0, opts.branch ? 1 : max);
+  // ближайший блокер как отдельный этап уже виден среди ready; в next остаются шаги, где блокеров немного
+  const next = blocked.sort((a, b) => a.blockers.length - b.blockers.length || cmp(a, b));
+  // all — все готовые шаги по порядку важности (страница сама выбирает по направлениям игрока и проверяет «по силам»)
+  return { stage: playerStage(ctx.m || ctx.member || ctx), now, next, all: ready.filter(x => !support(x)).sort(cmp) };
+}
+
+/** Срез одной ветки: тот же расчёт, что и на странице, для блока в гайде. */
+export const branchSlice = (ctx, branch) => planFor(ctx, { branch });

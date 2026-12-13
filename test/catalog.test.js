@@ -513,6 +513,65 @@ test('Схема острова и маршрут: тропы SkyHanni по зо
   assert.equal(islandRoute('crimson_isle', cat, { to: [NaN, 0] }), null);
 });
 
+test('Crimson Isle: фракция, репутация и пояса Dojo — узлы справочника, пороги ведут к тирам Kuudra', () => {
+  const c = buildCatalog({ hypixel: { items: [{ id: 'TEST_SWORD', name: 'Test Sword', category: 'SWORD', tier: 'COMMON' }] }, neu: { items: new Map() }, now: 1 });
+  const ids = new Set(c.nodes instanceof Map ? [...c.nodes.keys()] : Array.isArray(c.nodes) ? c.nodes.map(n => n.id) : Object.keys(c.nodes));
+  for (const id of ['crimson:faction', 'rep:any:1000', 'rep:any:12000', 'dojo:start', 'dojo:belt:yellow', 'dojo:belt:black']) assert.ok(ids.has(id), id);
+  const has = (from, to, type) => c.edges.some(e => e.from === from && e.to === to && e.type === type);
+  assert.ok(has('rep:any:1000', 'kuudra:hot', 'requires'));
+  assert.ok(has('rep:any:12000', 'kuudra:infernal', 'requires'));
+  assert.ok(has('rep:any:1000', 'rep:any:3000', 'next'));
+  assert.ok(has('dojo:belt:yellow', 'dojo:belt:green', 'next'));
+});
+
+test('возможности SkyBlock: узлы feature:* с условиями открытия в справочнике', () => {
+  const c = buildCatalog({ hypixel: { items: [{ id: 'TEST_SWORD', name: 'Test Sword', category: 'SWORD', tier: 'COMMON' }] }, neu: { items: new Map() }, now: 1 });
+  const nodes = c.nodes instanceof Map ? c.nodes : new Map(Object.entries(c.nodes));
+  for (const id of ['feature:forge', 'feature:museum', 'feature:accessory_bag', 'feature:accessory_bag_redstone_9', 'feature:rift']) assert.equal(nodes.get(id)?.kind, 'feature', id);
+  assert.ok(c.edges.some(e => e.from === 'hotm:2' && e.to === 'feature:forge' && e.type === 'requires'));
+  assert.ok(c.edges.some(e => e.from === 'sb:12' && e.to === 'feature:rift' && e.type === 'requires'));
+  assert.ok(nodes.get('feature:forge').branch && nodes.get('feature:forge').stage);
+});
+
+test('дыры из ревью «Что делать»: дроп Stranded, Kat Common → Epic и Taming, Oringo в Traveling Zoo', () => {
+  const n = { items: new Map([
+    neuItem('GHOUL;0', 'Ghoul', { rarity: 'COMMON' }), neuItem('GHOUL;3', 'Ghoul', { rarity: 'EPIC' }), neuItem('GOLDEN_POWDER', 'Golden Powder'),
+    neuItem('GHOUL;4', 'Ghoul', { rarity: 'LEGENDARY', recipes: [{ type: 'katgrade', input: 'GHOUL;3', output: 'GHOUL;4', items: ['GOLDEN_POWDER:8'], coins: 500000, time: 604800 }] }),
+    neuItem('CRYPT_GHOUL_MONSTER', 'Crypt Ghoul', { recipes: [{ type: 'drops', name: '§cCrypt Ghoul', level: 30, drops: [{ id: 'GHOUL;0', chance: '0.025%' }] }] }),
+    neuItem('TIGER;3', 'Tiger', { rarity: 'EPIC' }), neuItem('ENCHANTED_RAW_CHICKEN', 'Enchanted Raw Chicken'),
+    neuItem('ORINGO_NPC', 'Oringo', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'TIGER;3', cost: ['SKYBLOCK_COIN:1000000', 'ENCHANTED_RAW_CHICKEN:256'] }] }),
+    neuItem('TIA_THE_FAIRY_NPC', 'Tia the Fairy', { island: 'hub', x: 1, y: 2, z: 3 }),
+    neuItem('SUMMONING_EYE', 'Summoning Eye', { rarity: 'EPIC' }), neuItem('REMNANT_OF_THE_EYE', 'Remnant of the Eye'),
+    neuItem('SUPERIOR_ENDER_DRAGON_BOSS', 'Superior Ender Dragon', { recipes: [{ type: 'drops', name: '§cSuperior Ender Dragon', level: 367, drops: [] }] }),
+  ]), constants: { fairy_souls: { 'Max Souls': 295, hub: ['1,2,3'] }, islands: { area_names: { hub: 'Hub', combat_3: 'The End' } } } };
+  const h = { skills: { skills: { TAMING: { levels: [1, 5, 10, 20, 25].map(level => ({ level, unlocks: [] })) } } } };
+  const wiki = { mob_drops: [{ json: JSON.stringify({ source: 'Crypt Ghoul', variant: '(Stranded)', drops: [{ name: '$e$ Ghoul Pet', chance: ['0.003%'] }] }) }] };
+  const c = buildCatalog({ hypixel: h, neu: n, wiki: { data: wiki }, now: 1 });
+  // дроп мобов Stranded — только для профиля Stranded, этап обычного игрока от него не считается
+  const st = Object.values(c.sources).find(s => s.output === 'GHOUL;3' && s.kind === 'drop');
+  assert.deepEqual(st.modes, ['island']);
+  assert.ok(!sourcesFor('GHOUL;3', c).sources.some(s => s.kind === 'drop'));
+  assert.ok(!sourcesFor('GHOUL;3', c, 'ironman').sources.some(s => s.kind === 'drop'));
+  assert.ok(sourcesFor('GHOUL;3', c, 'island').sources.some(s => s.kind === 'drop'));
+  // Kat: Common → Epic из фактов вики, Epic → Legendary из NEU; уровень Taming — замок
+  const chain = Object.values(c.sources).find(s => s.kind === 'kat' && s.output === 'GHOUL;3');
+  assert.equal(chain.inputs[0].id, 'GHOUL;0');
+  assert.deepEqual(chain.inputs[1], { id: 'GOLDEN_POWDER', count: 7 });
+  assert.equal(chain.coins, 400000);
+  assert.equal(chain.reqNode, 'skill:taming:10');
+  assert.equal(c.sources['kat:GHOUL;4'].reqNode, 'skill:taming:20');
+  assert.notEqual(c.items['GHOUL;3'].labels.path?.how, 'drop', 'путь Epic — не дроп Stranded');
+  // Oringo торгует только в Traveling Zoo
+  const zoo = Object.values(c.sources).find(s => s.kind === 'npc_shop' && s.output === 'TIGER;3');
+  assert.equal(zoo.where, 'event:traveling_zoo');
+  assert.match(zoo.condition, /Traveling Zoo/);
+  // Tia и призыв драконов — из data/npc-facts.json и data/mob-facts.json (одни факты на справочник и гайды)
+  assert.equal(c.nodes['npc:TIA_THE_FAIRY_NPC'].fairySoulsTotal, 295);
+  assert.equal(c.nodes['npc:ORINGO_NPC'].event, 'traveling_zoo');
+  const sup = c.edges.find(e => e.from === 'item:SUMMONING_EYE' && e.to === 'mob:SUPERIOR_ENDER_DRAGON_BOSS' && e.type === 'summons');
+  assert.equal(sup.count, 8); assert.equal(sup.chance, 0.04);
+});
+
 test('слой фактов владельца применяется при сборке: ребро убрано, отчёт сохранён, остальное не тронуто', () => {
   const e = buildCatalog({ hypixel, neu, skyhanni, now: Date.UTC(2026, 11, 3) }).edges.find(x => x.type === 'ingredient_of');
   const key = `${e.from}>${e.to}>${e.type}${e.via ? '>' + e.via : ''}`;

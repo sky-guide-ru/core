@@ -6,6 +6,12 @@
 // shieldHits — удары по Hitshield у Voidgloom (по ~3 щита за бой, урон в это время не идёт).
 // dagger — урон проходит только кинжалами Blaze-слеера с нужной Attunement (Hellion Shield −99%), Ferocity не работает.
 
+import SLAYER_FACTS from '../catalog/data/slayer-facts.json' with { type: 'json' };
+// Какой урон принимает босс (стрелы, Ferocity вне щита) — факты справочника: catalog/data/slayer-facts.json, раздел damage
+const DAMAGE_FACTS = SLAYER_FACTS.damage || {};
+/** Правила урона по боссу из справочника: { arrows: 'none'|'ender'|'all', ferocityMult?, note, wiki } */
+export const slayerDamageRule = key => DAMAGE_FACTS[key] || null;
+
 export const SLAYER_BOSSES = {
   zombie: {
     name: 'Revenant Horror', types: ['undead'],

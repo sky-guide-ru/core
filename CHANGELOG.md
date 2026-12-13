@@ -2,9 +2,149 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.50
+## 0.5.69
 
 - Слой «правок фактов» владельца над справочником (`catalog/facts.js`): `validateFacts`, `applyFacts` и параметр `buildCatalog({ facts })`. Правка ребра (requires, unlocks, drops…) обязана иметь причину, источник и дату сверки; видна вики, гайдам, «Что делать» и редактору нод.
+
+## 0.5.68
+- i18n: перевод вкладки «Путь» страницы «Что делать» (`client-pages-RoutePlan.json`).
+
+## 0.5.67
+- news: «Что делать»: вкладка «Путь» (RU и EN).
+- plan: при стиле «покупать» вещь остаётся шагом, если её рецепт из купленных частей по карману (Treasure Ring из 8 Treasure Talisman).
+
+## 0.5.66
+- market: в «Посчитано с твоими вещами» (добыча гемов) питомец ведёт на карточку справочника `ТИП;редкость` (раньше `PET_ТИП`: «Такого предмета нет в базе»).
+
+## 0.5.65
+- plan: «как получить» у ступеней и рецептов аксессуаров по-русски (`obtainRu`: Upgrade purchased/earned/unlocked, Upgraded using, Crafted using, Recipe unlocked from и др.).
+- plan: стиль «покупать» не ставит в шаги вещь дороже свободных монет (уходит в пропущенные с ценой); при других стилях у такой вещи `cost` пуст, цена покупки — в новом поле `buyPrice`.
+
+## 0.5.64
+- greenhouse: `greenhouseStages` — путь до цели по этапам (у каждого своя посадка на открытых клетках, урожай идёт соседями дальше; запас из Sacks пропускает этап).
+- greenhouse: у этапа поле `rivals` — другие мутации, которым подходят те же места (Witherbloom в местах Zombud).
+- greenhouse: `prune` убирает из посадок растения без пользы (готовые лучшие, подбор, этапы); `verifyLayout` — независимая проверка схемы, тест гоняет ею все схемы сайта на снимке правил мутаций.
+- greenhouse: `simulate`/`simulateMany` (`sim.js`) — прогон посадки по циклам (рост, появление по шансу, сбор, увядание) для проверки схем в тестах; на сайте песочницы нет.
+- catalog: `greenhouse-facts.json` — стадии роста культур, сроки жизни и таймеры увядания, правила появления, пометка про блок под культурами (вики Greenhouse и Mutations, 13.12.2026); парсер вики читает «∞» (Magic Jellybean: 120 стадий, не увядает).
+- catalog: у мутации второй допустимый блок под растением — `surfaceAlt` (вики, «Growth Surface»: у Lonelily Farmland или Dirt).
+
+## 0.5.63
+- plan: аксессуары-цели берутся по пометкам справочника: вещи вне игры (legacy, как Personal Compactor 4000–7000) целями не становятся, одиночные аксессуары с известным путём добычи (шесть Personal … Compactor 4000 и др.) становятся.
+- plan: справочник — истина для целей-вещей: цель с вещью «вне игры» (legacy, разовое событие, не вышла) убирается из графа, из списков «любая из» такая вещь вычёркивается (Auger Rod); тест сторожит, что каждая цель-вещь есть в справочнике.
+- plan: порядок шагов учитывает и рёбра «открывает» (M1 раньше Catacombs 28, которому для M3 нужен M2); цена шага — по частям рецепта, если целая вещь не по карману (Frost Wisp); у уровня Slayer цена квестов названа за бой и всего.
+
+## 0.5.62
+- hypixel: пауза после 429 (в том числе суточный лимит) запоминает, на каком ключе получена; новый ключ — пауза снимается, как бы его ни сменили.
+
+## 0.5.61
+- plan: `obtain` не предлагает способ дороже свободных монет, если другого по карману нет — остаётся путь из справочника (`acquire`; Frost Wisp: части, а не целый питомец).
+- plan: без рынка (Ironman) источник ингредиента в `obtain` берётся из справочника с учётом режима (Mithril Plate: Forge, а не дроп из Glacite); у вещей из Forge `acquire` показывает состав и требование из справочника (HotM 3 у SX-R326), а не узел открытия Forge.
+- plan: шаг уровня Slayer называет остаток опыта, число боссов на тире, который игрок фармит, и цену квестов (`cost`), время — по числу боссов.
+- plan: шаг, чьё открытие ждёт другого условия, идёт после шагов к этому условию (Catacombs 28 → M3 после M1); пустое «зачем» у уровней навыка и старших тиров Slayer заполнено.
+
+## 0.5.60
+- calc: бой дольше 30 с, в котором без лечения держишься меньше десятой части боя, — «тяжело», а не «посильно» (Sven T5, Inferno T2 у слабого набора); в `lack` добавляется живучесть. Свои стабильные победы на тире правило перекрывают.
+- plan: в `obtain` раскрыт состав крафта и Forge (сколько, чего, откуда выгоднее, цена); способ дороже свободных монет уступает способу по карману (Frost Wisp: части вместо целого питомца); двойные точки убраны.
+- plan: `slayers[].tiers[].ttk` у тиров с победами — null (время там не считалось, стояла верхняя граница 15 с); причина «тяжело» без нехватки статов называет неудачные попытки.
+- plan/analysis: «Zombie Slayer 4» с заглавной; шаг аукциона первым называет Auction Master в Hub.
+
+## 0.5.59
+- catalog: `data/slayer-facts.json`, раздел `damage` — какой урон принимает босс слеера (стрелы: none / ender / all, Ferocity вне Hitshield, с какого тира только кинжалы), со ссылкой на страницу вики и датой сверки.
+- calc: `kit.js` берёт в набор луки (`kind: 'bow'`, свойства из лора: shortbow, Shot Cooldown, делитель Crit Chance, «Can damage endermen») и выбирает оружие под босса по этим фактам: Revenant и Sven — только ближний бой, Voidgloom — стрелы только из луков против Endermen, Tarantula и Inferno T1 — любое. Расчёты без поля `arrows` у цели луки не берут. У Terminator в урон идёт одна стрела за выстрел (нижняя оценка).
+- calc: Ferocity вне Hitshield у Voidgloom ×0,25 (`ferocityMult`).
+- plan: `planView` отдаёт `slayers` — готовность по тирам каждого слеера: оценка, оружие и его вид, броня, питомец, время боя, чего не хватает, правило урона босса с источником.
+- guides: в гайдах слееров блок «Чем бить» — правило урона босса из справочника (и Egg Sacs у Tarantula: Spider Shortbow ×2, Mosquito Shortbow ×3, Duplex ×2).
+- Новость `2026-12-13-slayerbows` с переводом.
+## 0.5.58
+- hypixel-news: `touchedBy(post, cat, { guides })` и `nameIndex(cat)` — «что затронуто» постом Hypixel: вещи и узлы справочника из текста поста, новые имена («Added X»), которых в справочнике нет, затронутые гайды.
+- catalog: `watch.js` — `watchDiff(prev, cat)` разносит правки полей вещей по источнику (`c.from`): из Hypixel входят сразу, остальные (`holdUnreviewed`) держатся на прошлом значении до «Принять»; `changeId`/`fingerprint` — ключ правки.
+
+## 0.5.57
+- plan: у шага-вещи поле `obtain` — «как выполнить» по шагам: `{ kind, title, steps[], place { name, island, coords, warp }, total }`. Берётся из разбора «как получить» (`analysis/obtain.js` buildObtainGuide, его передаёт api через `planView(ctx, { obtain })`: NPC, остров, ближайший варп, координаты, цена) либо из шага квеста справочника.
+- catalog: квесты с наградой за шаг — `data/quest-facts.json` и `catalog/quests.js` questStep(itemId). Первый квест — Romero and Juliette (10 шагов: где Romero, координаты, что просит, что отнести Juliette; вики). Шаг 4 требует Crimson Isle (progress-facts).
+- catalog: `catalog/obtain-text.js` obtainRu — описание Hypixel «как получить» по-русски (каркас фразы, названия как в игре); в плане сырая английская строка больше не показывается.
+- plan: «по силам» учитывает требования вещи из фактов справочника (рёбра requires из progress-facts).
+- plan: причина «босс Slayer пока не по силам» называет свои попытки на тире и оружие, с которым шёл расчёт («0 побед из 2 попыток; по расчёту не хватает урона (считал с Terminator: бой около 3 мин)»).
+- plan: шаг, который купить не по карману, но можно добыть, подписан `how: farm`, а не `farm-or-buy`.
+
+## 0.5.56
+- plan: «по силам» (`plan/feasible.js`) проверяет требования самой вещи из справочника (`requires`: Fiery — Combat 37 и Kuudra Fiery; действуют и для купленной) и идёт по ингредиентам любого способа (крафт, Forge, Kat, престиж, магазин NPC, обмен) до 6 шагов вглубь: монеты способа, цена материалов против монет игрока, замки ингредиентов (Frost Wisp ← Kelvin Inverter ← Blaze Slayer 3).
+- plan: способ, который работает только во время события, шагом не считается (`catalog/modes.js` eventOf: место `event:*`, ссылка описания Hypixel, слова описания; Dark Auction и Jacob's Contest — расписание, не событие). Вещь с `labels.path.how = none` (Bingo Talisman) обычному профилю не советуется.
+- plan: дроп с босса по призыву учитывает шанс варианта (ребро `summons`: Superior Dragon — 4%), моб с этажа Dungeons — пройден ли этаж.
+- plan: этап шага — по вещи справочника (`stageIdx`), время — с оценкой полного пути (`labels.path.hours`); вход без рынка (8 Summoning Eye у Ironman) — «дни».
+- plan: старый шаг плана цепляется к цели, только когда он целиком про её вещи и про тот же рубеж (Pet Score больше не прилипает к Lion, «Пройди F2» — к Catacombs 9, T4 — к T5).
+- plan: тиры Kuudra считаются по порядку (пройден старший — младшие тоже); Vanquisher — ветка Combat, не Kuudra.
+- catalog: Kuudra Pet выше Common — Kuudra Chunk из коллекции Kuudra II–V (вики Kuudra Chunk; прежнее «~0,5% с тира» на вики снято); у колец Romero уточнено, что шаг 1 не требует Crimson Isle (вики Romero and Juliette).
+- тесты: срез `test/fixtures/plan-catalog.json` несёт `requires`, `labels.path`, описания Hypixel и рёбра `summons` (берутся из снимка справочника).
+
+## 0.5.55
+
+- Перевод: «Этот опрос сейчас закрыт.» — ответ сайта, когда владелец выключил опрос (api: выключатели опросов на странице «Опросы»).
+
+## 0.5.54
+- plan: новый расчёт «Что делать» на графе справочника (`plan/view.js` planView). Выпущен без страницы: сайт показывает прежний план, расчёт отдаёт только api (`/v1/players/…/route`)
+- plan: направление выбирается одно за раз; направления — группы гайдов (`plan/directions.js`): Combat ⊃ Slayers, Dungeons, Kuudra, Dragons, Bestiary; Mining; Farming; Fishing; Foraging; Hunting; Rift; Навыки ⊃ Enchanting, Alchemy, Taming, питомцы
+- plan: проверка «по силам» (`plan/feasible.js`): этап цели, вход в ветку, путь добычи по способам справочника под режим профиля (`sourcesFor`), шанс, цена сундука и входа, замок Kat по Taming; «Дополнительные занятия» со строкой пользы (`gives` в feature-facts.json)
+- plan: `planView` и страница «Маршрут» (api `/api/plan-view`, web `RoutePlan`): шаги по графу с «зачем / откуда / как», стили Авто/Покупать/Фармить, режимы Ironman/Stranded/Bingo, «Следующие этапы»; правила старого плана стали целями (`feature:*`, ступени навыков и Slayer), старый движок остался оценщиком условий (`check.rule`); howto Superior Dragon по вики
+- catalog: возможности и меню SkyBlock — узлы feature:* (Forge, Museum, Bestiary, Accessory Bag и слоты Redstone, Kat, Experimentation Table, God Potion, Dark Auction, Rift…) с условиями открытия (data/feature-facts.json); plan читает их оттуда, свои вехи удалены
+- plan: ступени лестниц снаряжения и линии аксессуаров — вещи справочника (item:ID), порядок и тиры из catalog/gear.js; свой id остался только у семейства Kuudra (ld:kuudra-armor:N)
+- catalog: узлы Crimson Isle в справочнике — crimson:faction, rep:any:N (1000/3000/7000/12000, титулы и SkyBlock XP), dojo:start и dojo:belt:* (data/crimson-facts.json); репутация ведёт к тирам Kuudra. plan: свои вехи Rift (зоны, таймчармы), фракции, репутации и Dojo удалены, берутся из справочника (rift_zone:*, item:RIFT_TROPHY_*)
+- plan: цели переименованы в id справочника: hotm:N, hotf:N, garden:N, skill:*:N, slayer:*:N, catacombs:N, rep:any:N, island:* (crystal_hollows, mining_3, crimson_isle, mineshaft, combat_3, garden, fishing_1); условие с записью в графе — и условие, и своя цель (`isGoal`)
+- plan: Essence и добыча материалов берутся из справочника (структурное `where` у способов Essence, острова/этажи/Kuudra из рёбер), вики-факты Titanium/Divan/Giant Fragments/Starter Lava Rod/Midas Staff из plan убраны: они уже в справочнике
+- plan: источники вещей целей считаются по рёбрам справочника (`setCatalog`), а не из своей копии materials.json; в тестах срез `test/fixtures/plan-catalog.json` (`node scripts/plan-fixture.mjs`)
+- plan: Crimson Isle — Vanquisher, Matriarch (Heavy Pearl), ключи Kuudra; Combat 22 для острова и Dojo сверен с вики (было 24 до 0.19.5)
+- plan: Crimson Isle — фракция, титулы репутации (1000–12000) как поставщики тиров Kuudra, Dojo и пояса по очкам
+- plan: ветка Rift — вход с SkyBlock Level 12, 9 зон (вход по таймчармам, вики), 8 таймчармов, Enigma Cloak, путь к Vampire Slayer
+- plan: Essence и перки — цели по типам (Undead, Wither, Spider, Ice, Dragon, Gold, Diamond, Crimson, Forest, Fossil) с источниками и магазинами; Glacite Tunnels
+- plan: линии аксессуаров из справочника (45 линий, ~150 ступеней) с источниками: Slayers, Dungeons, Mining, коллекции
+- plan: ветка аксессуаров — слоты Accessory Bag по Redstone II–IX, Tuning Points с Accessory Power 10
+- plan: питомцы без рецепта и покупки у NPC привязаны к доступу (Traveling Zoo, Galatea, Garden 5, Backwater Bayou, Dark Auction, Crystal Hollows)
+- plan: питомцы по этапам (53 цели из лестниц Taming-гайда): Forge по HotM, крафт после коллекции, этажи, боссы и дальше по линейке занятия
+- plan: Giant Fragments (Hyperion, Scylla, Astraea, Necron) привязаны к Floor VII по вики
+- plan: цели Dragons (The End, Superior Dragon) и Dark Auction; источники Midas Staff, Superior Dragon Armor, Machine Gun Bow, Salmon Armor, Starter Lava Rod закрыты по вики
+- plan: источники вещей целей из NEU и вики — 114 предметов вместо 95 (Forge по HotM, Titanium и Crystal Nucleus, морские существа, этажи Master Mode); значки сверяются со справочником, исправлены 5 ванильных id
+- plan: межветочные связи — цели с вещами из чужой ветки получают рёбра-источники (коллекции, сундуки данжей, дропы слееров по рецептам NEU), со «Старта» остаётся только доступное с нуля (19 рёбер вместо 27), тесты на оба правила
+
+- Ноды плана получили иконки (маппинг из редактора, id предметов NEU) и поле `iconWiki` для меню HotM, HotF и Garden, которых нет в справочнике. Сверка с вики: Master Mode M1–M3 (Catacombs 24, 26, 28), Charm (Enchanting 25), HotF до 8 уровня, 24 участка Garden; тиры лестниц сверены с данными игры. Без сверки остались M4–M7.
+
+- Дерево целей углублено: тиры лестниц снаряжения (оружие и броня Dungeons, Slayers, Kuudra, Mining, Farming, Fishing) выведены из данных старого движка, рубежи Heart of the Mountain 1–10, Heart of the Forest 1–8 и Garden 1–15. Условия тиров из лестниц без сверки с вики (`verified: false`).
+
+- Все цели плана отслеживаются по профилю: Crystal Hollows (кристаллы Nucleus), Museum (пожертвования), Bestiary (веха), Garden (опыт, участки), Thunder и Lord Jawbus (убийства), Galatea (Hunting); «открыто»-цели (Forge, Dwarven Mines, Kat, God Potion) считаются выполненными, когда выполнены условия.
+
+- Сверка каркаса плана с вики и данными игры (12.12.2026): пороги целей-предметов берутся из ресурса Hypixel (`plan/derive.js`), добавлены условия `sb:` (SkyBlock Level), `coll:` (тир коллекции), `trophy:` (звания Odger) и тиры Slayers (Combat 5/10/15/25, Slayer 7 для T5). Цели с предметом отслеживаются по профилю (`check.owned`).
+
+- Каркас целей для всех веток плана: Mining/HotM (факты сверены с вики 11.12), Fishing/Trophy Fish, Foraging, Taming, Enchanting, Alchemy, Rift, Crimson Isle, Garden, Hunting, Museum, Bestiary. Пороги из гайдов без повторной сверки и цели без чисел помечены `verified: false` (видны в `unverified()`); цели без проверки по профилю (`tracked: false`) в маршрут пока не попадают.
+
+- У дерева целей один вход — рубеж «Старт» (`ms:start`), цепочки тиров Slayers заведены (решения помечены `by: Claude … на согласование`). Если цель мешают только условия, `planFor` отдаёт шаг `type: 'train'` (Combat 12 → 15 ради Entrance). `goalTree({ ctx })` добавляет нодам `state` и дереву `stage`.
+
+- Роли нод плана: `goal` (цели и рубежи) и `condition` (уровень, деньги, доступ — лежат в `needs` цели). Рёбра `opens` только между целями (проверка в `validateGraph`), `goalTree()` отдаёт дерево сверху вниз: корни, дети, условия на каждой цели; `describeAll({ role: 'goal' })` — только ноды дерева.
+
+- `nodeInfo(id)` (`plan/describe.js`): одно описание ноды для редактора и маршрута — название ru/en, тип, ветка, этап, иконка, `itemId`, действие, ссылка на вики, статус сверки. Выводится из id; руками — в необязательном разделе `nodes` (`graph.json` или слой правок). `validateGraph` проверяет, что у действия есть инструкция в `howto.js`.
+
+- Граф плана лежит в данных (`plan/data/graph.json`), правки владельца — отдельным слоем `overlay.json` (добавить, изменить, выключить; автор, дата, причина обязательны) и не затираются пересборкой справочника. `validateGraph` / `validateOverlay` ловят циклы, факты без источника, решения без автора и действия без инструкции — их вызовет редактор нод перед сохранением.
+
+- `plan/planner.js`: `planFor(ctx)` (шаги «сейчас» по одному на ветку и «следующие этапы» с блокерами) и `branchSlice(ctx, ветка)` — один расчёт для страницы и для блоков в гайдах.
+
+- Каркас нового плана «Что делать» на графе (`src/plan/`, пока не подключён к сайту): узлы-состояния по профилю, факты-требования с источником и датой сверки (этажи Catacombs, цепочка Slayers, Kuudra по репутации, острова), рёбра «открывает» с «Зачем сейчас», доступность узла и этап игрока по бою. Тест паритета следит, чтобы ни один шаг старого движка не потерялся. Старый движок работает как раньше.
+- Факты сверены с вики 11.12.2026: Crimson Isle открывается с Combat 22 (не 24), Vampire Slayer открывает Sven T2 (в коде `slayer-vampire` написано T3, расхождение записано в `plan/graph.js`).
+## 0.5.52
+
+- «Что делать»: шаг обмена Fairy Souls у Tia обещал «статы». Награда теперь из справочника (`data/npc-facts.json`): +10 SkyBlock XP за обмен и слот Backpack, если обмен его открывает; место Tia — координаты узла `npc:TIA_THE_FAIRY_NPC`. То же исправлено в шаге «Собери оставшиеся феи» и в гайде «Что делать» (howto).
+
+## 0.5.51
+
+- Справочник: дыры из проверки «Что делать» (сверено с вики 12.12.2026).
+  - Дроп мобов Stranded (`… (Stranded)` у вики) помечен `modes: ['island']`: `sourcesFor` отдаёт его только профилю Stranded, путь добычи и этап от него не считаются. Раньше Epic/Legendary Ghoul и Tarantula выглядели как дроп 0,003% для всех.
+  - `data/pet-facts.json`: подъём у Kat с Common до Epic для Ghoul и Tarantula (с 0.28 они падают Common), уровень Taming для каждой редкости у Kat (`reqNode` у всех способов `kat`, замок в `stage.js`).
+  - `data/npc-facts.json`: Oringo торгует только в Traveling Zoo (`where: event:traveling_zoo`, условие стока). Гайд «Души и коллекции» берёт обмены Tia из `npc-facts.json`, гайд «Драконы» — шансы вариантов из `mob-facts.json` (свои копии убраны); шанс Ender Dragon Pet за глаз в гайде — по 0.28 (0,125% Epic, 0,025% Legendary).
+  - Цены Oringo по вики: Common Lion за 64 Raw Beef, Common Monkey и Elephant за брёвна джунглей и тёмного дуба.
+
+## 0.5.50
+
+- Справочник: призыв Ender Dragon — ребро `summons` от Summoning Eye (8 штук на алтаре Dragon's Nest), шанс каждого варианта (6 × 16%, Superior 4%, с рекомбинированными глазами выше); вики, сверено 12.12.2026.
+- Справочник: обмен Fairy Souls у Tia (по 5 душ, +10 SkyBlock XP, слоты Backpack на обменах 1, 2, 4 … 44) — `data/npc-facts.json`, у узлов `fairy_souls:*` поле `exchange`.
+- `fact.js`: карточка вещи показывает «Призывает», цепочка `why` идёт от дропа босса к вещи призыва. Этим пользуется коннектор Claude в api (/mcp).
+- Переводы страницы «Аккаунт»: подключения Claude, журнал и лимит ключа API, право «Claude: профили игроков».
 
 ## 0.5.49
 

@@ -1,6 +1,6 @@
 // Раздел «Greenhouse» для сайта: всё, что нужно странице, одним ответом, и разбор запросов сетки.
 import { greenhouseData, plantingList } from './data.js';
-import { checkGrid, planGrid, spots, SIZE } from './grid.js';
+import { checkGrid, planGrid, prune, spots, SIZE } from './grid.js';
 import { profitRows, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
 import { generalFarmingFortune } from '../market/crop-fortune.js';
 
@@ -75,13 +75,13 @@ function readCells(data, raw) {
   else if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw).slice(0, CELLS)) put(Number(k), v);
   return cells;
 }
-function readOpen(raw) {
+export function readOpen(raw) {
   if (!Array.isArray(raw)) return null;
   const open = new Uint8Array(CELLS);
   for (const v of raw.slice(0, CELLS)) { const i = Number(v); if (Number.isInteger(i) && i >= 0 && i < CELLS) open[i] = 1; }
   return open;
 }
-const asMap = cells => { const o = {}; cells.forEach((v, i) => { if (v) o[i] = v; }); return o; };
+export const asMap = cells => { const o = {}; cells.forEach((v, i) => { if (v) o[i] = v; }); return o; };
 const uniqueOf = cells => Math.min(10, new Set(cells.filter(Boolean)).size);
 
 /** Проверка расстановки: где что может вырасти, чего не хватает цели, сколько разных растений */
@@ -94,7 +94,7 @@ export function greenhouseCheck({ catalog, cells, open, target }) {
 }
 
 // Сколько клеток не хватает открыть, чтобы мутация поместилась хотя бы раз: её место и нужное число клеток вокруг
-function cellsShort(m, open) {
+export function cellsShort(m, open) {
   if (!open) return 0;
   const s = m.size || 1, need = m.inputs.reduce((a, q) => a + q.cells, 0);
   let best = Infinity;
@@ -129,6 +129,8 @@ export function greenhousePlan({ catalog, targets, open, iters }) {
     const best = Object.fromEntries(ids.map(id => [id, data.byId[id].best?.cells]).filter(x => x[1]));
     cells = planGrid(ids, data.byId, { open: op, best, ...(iters ? { iters: Math.max(500, Math.min(20000, Number(iters) || 0)) } : {}) }).cells;
   }
+  // растения, которые ни одному месту не помогают, убираем: на схеме остаётся только нужное
+  cells = prune(cells, ids, data.byId, { open: op });
   const out = ids.map(id => {
     const m = data.byId[id];
     const sp = spots(cells, m, { open: op });

@@ -3,5 +3,6 @@
  "Обновлено": "Updated",
  "{0} — свой вариант": "{0} — own answer",
  "Слишком много новых анкет с этого адреса, попробуй завтра": "Too many new surveys from this address, try tomorrow",
- "Язык": "Language"
+ "Язык": "Language",
+ "Этот опрос сейчас закрыт.": "This survey is closed for now."
 }

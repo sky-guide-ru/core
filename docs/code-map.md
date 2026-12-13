@@ -6,8 +6,8 @@
 ## 0. Порядок сверки перед кодом
 
 1. Открой `AGENTS.md` репо и эту карту. Найди модуль, который уже решает похожую задачу (`grep -rn` по core/src, api/src, web/src).
-2. Игровой факт (предмет, моб, NPC, остров, дроп, рецепт, требование, этап, цена NPC) **сначала ищи в справочнике** `core/src/catalog` (`buildCatalog()`, `docs/catalog.md`): карточка `items[id]`, `sources[id]`, `nodes[id]`, `edges[]`. Читай через `sourcesFor`, `nodeLabel`, `priceCard`, `catalog-kit.js` (`guides/`).
-3. Нет в справочнике: добавь **в справочник** (`catalog/data/*-facts.json`, `catalog/sources/*.js`, `catalog/nodes/*.js`), а не в свой модуль. Проверь по вики Hypixel SkyBlock, не по памяти.
+2. Игровой факт (предмет, моб, NPC, остров, дроп, рецепт, требование, этап, цена NPC) **сначала достань командой** `npm run fact -- <запрос>` в клоне core (`--why <запрос>` — цепочка требований до дна). Запрос: id, английское или русское название, транслит. Читает снимок справочника `catalog-snapshot/` в файлах проекта (сам пересобирается, когда старше суток: `scripts/catalog-snapshot.mjs`). Код читает справочник `core/src/catalog` (`buildCatalog()`, `docs/catalog.md`): карточка `items[id]`, `sources[id]`, `nodes[id]`, `edges[]`, через `sourcesFor`, `nodeLabel`, `priceCard`, `catalog-kit.js` (`guides/`).
+3. Внешнюю вики Hypixel открывай, **только если** `fact` ничего не нашёл, факт устарел после патча или справочник противоречит игре. Найденное сразу добавь **в справочник** (`catalog/data/*-facts.json`, `catalog/sources/*.js`, `catalog/nodes/*.js`) со ссылкой на вики, а не в свой модуль. Не по памяти.
 4. Есть старый дубль (см. §6): не копируй и не расширяй, а напиши о нём в PR («нашёл дубль: …»).
 5. В PR напиши: что **переиспользовал** и что **добавил в справочник**.
 
@@ -35,7 +35,7 @@
 | `market/` | Цены и деньги: Bazaar, AH, свечи, флипы, способы заработка | `bazaar.js`, `auctions.js`, `candles.js`, `flips.js`, `resale.js`, `methods*.js` + `methods/`, `method-details*.js`, `my-auctions.js`, `loot-view.js` (боевой дроп из справочника для `methods/combat.js`) |
 | `stash/` | Запасы: Essence, Sacks, «Что продать» | `index.js` analyzeEssence, `sell.js`, `craft.js`, `essence-info.js` (старый дубль) |
 | `accessories/` | Механика сумки аксессуаров (слоты, Jacobus) | `mechanics.js` |
-| `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js`, `profit.js`, `view.js` |
+| `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js` (подбор, `prune`), `stages.js` (путь по этапам), `verify.js` (проверка схем), `sim.js` (прогон по циклам для проверки схем, не для сайта), `profit.js`, `view.js` |
 | `museum/` | Музей | `catalog.js` + `data/museum-neu.json` (старый дубль) |
 | `collections/`, `minions/`, `collectibles/`, `rift/` | Коллекции, миньоны, души/коллекции, Rift | `index.js` в каждой |
 | `calendar/` | Мэры, события, Jacob, шахта | `index.js`, `election*.js` |

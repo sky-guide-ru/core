@@ -13,5 +13,7 @@
  "Роль с таким названием уже есть": "A role with this name already exists",
  "Ролей уже слишком много": "There are too many roles already",
  "Нет такой роли": "No such role",
- "Готовые роли «Друг» и «Просмотр сервера» удалить нельзя, их можно только править": "The built-in roles “Friend” and “Server view” cannot be deleted, only edited"
+ "Готовые роли «Друг» и «Просмотр сервера» удалить нельзя, их можно только править": "The built-in roles “Friend” and “Server view” cannot be deleted, only edited",
+ "Claude: профили игроков": "Claude: player profiles",
+ "Через коннектор Sky Guide в Claude смотреть профили игроков по нику (как на сайте). Справочник, рынок и гайды коннектор даёт всем аккаунтам.": "View player profiles by name through the Sky Guide connector in Claude (as on the site). The catalog, market and guides are available to every account."
 }

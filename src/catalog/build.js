@@ -21,8 +21,13 @@ import { patchEdges } from './facts.js';
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
+const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
+const PROGRESS_FACTS = JSON.parse(fs.readFileSync(new URL('./data/progress-facts.json', import.meta.url), 'utf8'));
+const FEATURE_FACTS = JSON.parse(fs.readFileSync(new URL('./data/feature-facts.json', import.meta.url), 'utf8'));
+const NPC_FACTS = JSON.parse(fs.readFileSync(new URL('./data/npc-facts.json', import.meta.url), 'utf8'));
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
+const PET_FACTS = JSON.parse(fs.readFileSync(new URL('./data/pet-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
 
@@ -170,6 +175,18 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const s of neuSrc) if (s.kind === 'drop') { const f = DROP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, f); }
   // Ручные поправки цен у NPC (data/shop-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
+  // Подъём питомца у Kat с Common до Epic, которого нет в NEU (data/pet-facts.json, вики)
+  for (const k of PET_FACTS.katChains) if (!neuSrc.some(s => s.kind === 'kat' && s.output === k.output && s.inputs?.[0]?.id === k.input)) {
+    neuSrc.push({ kind: 'kat', output: k.output, count: 1, inputs: [{ id: k.input, count: 1 }, ...k.items.map(i => ({ ...i }))], coins: k.coins, duration: k.duration,
+      steps: k.steps, note: k.note, ...(k.coinsUnknown ? { coinsUnknown: true } : {}), src: k.src, from: 'wiki' });
+  }
+  // Kat поднимает редкость только при нужном уровне Taming (вики «Kat»): номер редкости — в id питомца
+  for (const s of neuSrc) if (s.kind === 'kat') {
+    const lv = PET_FACTS.katTaming[String(s.output).split(';')[1]];
+    if (lv) { s.reqNode = `skill:taming:${lv}`; s.req ||= `Requires Taming ${lv}`; }
+  }
+  // NPC только на время события (data/npc-facts.json): его магазин — способ события, а не постоянный
+  for (const s of neuSrc) if (s.kind === 'npc_shop' && NPC_FACTS[s.by]?.event) Object.assign(s, { where: `event:${NPC_FACTS[s.by].event}`, condition: NPC_FACTS[s.by].condition });
   // Trophy Fish (data/trophy-facts.json): зоны, точное условие и наживка с вики; шанс вида — из SkyHanni, а где его нет — с вики
   for (const s of sh.sources) if (s.category === 'Trophy Fish') {
     const m = /^(.+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(resolve(s.output) || s.output);
@@ -283,11 +300,43 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     E(`fairy_souls:${island}`, `island:${island}`, 'located_in');
   }
   for (const g of groups) edges.push(...g.edges);
+  // факты NPC (data/npc-facts.json, вики): обмен Fairy Souls у Tia и т. п.; душам острова — ссылка на NPC обмена
+  for (const [id, f] of Object.entries(NPC_FACTS)) {
+    const n = nodes.get(`npc:${id}`);
+    if (!n || id.startsWith('$')) continue;
+    Object.assign(n, f);
+    if (id === 'TIA_THE_FAIRY_NPC') for (const x of nodes.values()) if (x.kind === 'fairy_souls') x.exchange = n.id;
+  }
+  // призыв боссов (data/mob-facts.json, вики): 8 Summoning Eye → Ender Dragon. Ребро summons не замок пути: шанс варианта — в узле моба
+  for (const m of mobNodes) if (m.summonItem && cards.has(m.summonItem)) E(`item:${m.summonItem}`, m.id, 'summons', { count: m.summonCount || 1, chance: m.spawnChance ?? null });
   // зоны Rift: какие таймчармы нужны для входа (data/rift-facts.json, вики)
   for (const [zone, f] of Object.entries(RIFT_FACTS.zones)) {
     nodes.set(`rift_zone:${zone}`, { id: `rift_zone:${zone}`, kind: 'rift_zone', title: zone, minRiftMinutes: f.minRiftMinutes || 0 });
     for (const c of f.charms) if (cards.has(`RIFT_TROPHY_${c.toUpperCase()}`)) E(`item:RIFT_TROPHY_${c.toUpperCase()}`, `rift_zone:${zone}`, 'requires', { hard: true });
   }
+  // возможности и меню SkyBlock (data/feature-facts.json): узел на возможность, рёбра requires от условий открытия
+  for (const [id, f] of Object.entries(FEATURE_FACTS.features)) {
+    nodes.set(`feature:${id}`, { id: `feature:${id}`, kind: 'feature', title: f.title, titleEn: f.titleEn, branch: f.branch, stage: f.stage, ...(f.icon ? { icon: f.icon } : {}), ...(f.note ? { note: f.note } : {}), ...(f.gives ? { gives: f.gives } : {}) });
+    for (const need of f.requires) E(need, `feature:${id}`, 'requires');
+  }
+  // требования этажей, слееров, островов, Kuudra, мобов и вещей (data/progress-facts.json, вики): рёбра requires с источником
+  for (const r of PROGRESS_FACTS.requires) for (const need of r.needs) E(need, r.to, 'requires', { src: r.src, checked: r.checked, ...(r.note ? { note: r.note } : {}), progress: true });
+  // ветка, этап и название узлов прогресса (HotM, HotF, Garden, острова) — data/progress-facts.json
+  for (const [id, f] of Object.entries(PROGRESS_FACTS.nodes || {})) if (nodes.has(id)) Object.assign(nodes.get(id), { ...f, ...(f.title ? { planTitle: f.title } : {}) });
+  // Crimson Isle: фракция, репутация (пороги тиров Kuudra и титулы) и пояса Dojo (data/crimson-facts.json, вики)
+  nodes.set('crimson:faction', { id: 'crimson:faction', kind: 'faction', title: 'Фракция Crimson Isle', via: CRIMSON_FACTS.faction.via });
+  E('island:crimson_isle', 'crimson:faction', 'requires');
+  CRIMSON_FACTS.reputation.forEach((r, i) => {
+    nodes.set(`rep:any:${r.points}`, { id: `rep:any:${r.points}`, kind: 'reputation', points: r.points, rankTitle: r.title, sbXp: r.sbXp, title: `Репутация: ${r.title} (${r.points})` });
+    E(i ? `rep:any:${CRIMSON_FACTS.reputation[i - 1].points}` : 'crimson:faction', `rep:any:${r.points}`, i ? 'next' : 'requires');
+  });
+  for (const [tier, pts] of Object.entries(CRIMSON_FACTS.kuudraTier)) if (nodes.has(`kuudra:${tier}`)) E(`rep:any:${pts}`, `kuudra:${tier}`, 'requires', { hard: true });
+  nodes.set('dojo:start', { id: 'dojo:start', kind: 'dojo', title: 'Dojo', npc: CRIMSON_FACTS.dojo.npc });
+  E('island:crimson_isle', 'dojo:start', 'requires');
+  CRIMSON_FACTS.dojo.belts.forEach((b, i) => {
+    nodes.set(`dojo:belt:${b.id}`, { id: `dojo:belt:${b.id}`, kind: 'dojo_belt', points: b.points, combatXp: b.combatXp, title: `Dojo: ${b.id[0].toUpperCase() + b.id.slice(1)} Belt (${b.points} очков)` });
+    E(i ? `dojo:belt:${CRIMSON_FACTS.dojo.belts[i - 1].id}` : 'dojo:start', `dojo:belt:${b.id}`, i ? 'next' : 'requires');
+  });
   // рецепты миньонов, которые открывает не коллекция (вики): Revenant — Zombie Slayer 5 и т. п.
   for (const [item, node] of Object.entries(MINION_UNLOCK)) if (cards.has(item) && nodes.has(node) && !edges.some(e => e.to === `item:${item}` && e.type === 'unlocks')) E(node, `item:${item}`, 'unlocks', { text: 'вики' });
   // рецепты вики: тир коллекции, который их открывает

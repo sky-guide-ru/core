@@ -15,7 +15,7 @@ const plural = (n, a, b, c) => { const t = n % 10, h = n % 100; return t === 1 &
 export const FAIRY_TIPS = [
   'Hypixel отдаёт общее число собранных Fairy Souls. На сайте можно отметить и точки на островах, и души из других источников. В игре прогресс можно сверить в Quest Log → Fairy Souls.',
   'Координаты x y z удобно вставлять в мод с вэйпоинтами (SkyHanni, Skytils, NEU): кнопка 📍 копирует их. Список внутри острова идёт маршрутом — от варпа к ближайшей следующей душе.',
-  'Каждые 5 Fairy Souls меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на 10 SkyBlock XP. На 17 обменах из 57 открывается слот Backpack: список ниже. Постоянные боевые статы за души больше не выдаются.',
+  'Каждые 5 Fairy Souls меняются у Tia the Fairy (Hub, Fairy Pond в Wilderness) на 10 SkyBlock XP. На 17 обменах открывается слот Backpack: список ниже. Постоянные боевые статы за души больше не выдаются.',
   'Высокие души берутся с Aspect of the End / Aspect of the Void и Grappling Hook, подводные — с зельем Water Breathing или шлемом с Respiration.',
 ];
 

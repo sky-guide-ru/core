@@ -1,5 +1,5 @@
 {
-  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Сверено с hypixelskyblock.minecraft.wiki (Kuudra Keys) 2026-12-05: NEU записал цены ключей со скидкой за репутацию.",
+  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Сверено с hypixelskyblock.minecraft.wiki (Kuudra Keys) 2026-12-05: NEU записал цены ключей со скидкой за репутацию. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб).",
   "KUUDRA_TIER_KEY|MAGE_EMISSARY_NPC": {
     "coins": 200000,
     "inputs": [
@@ -127,6 +127,33 @@
       {
         "id": "CORRUPTED_NETHER_STAR",
         "count": 2
+      }
+    ]
+  },
+  "LION;0|ORINGO_NPC": {
+    "coins": 10000,
+    "inputs": [
+      {
+        "id": "RAW_BEEF",
+        "count": 64
+      }
+    ]
+  },
+  "MONKEY;0|ORINGO_NPC": {
+    "coins": 10000,
+    "inputs": [
+      {
+        "id": "LOG:3",
+        "count": 64
+      }
+    ]
+  },
+  "ELEPHANT;0|ORINGO_NPC": {
+    "coins": 10000,
+    "inputs": [
+      {
+        "id": "LOG_2:1",
+        "count": 64
       }
     ]
   }
