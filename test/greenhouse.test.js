@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { config } from '../src/config.js';
-import { greenhouseData, plantingList, greenhouseStages, verifyLayout, prune, simulate, greenhouseSim, checkGrid, planGrid, spots, profitRows, growthCycleHours, greenhousePage, greenhouseCheck, greenhousePlan, greenhouseProfit, greenhouseList, getGreenhouseState, setGreenhouseState, cleanGreenhouseState } from '../src/greenhouse/index.js';
+import { greenhouseData, plantingList, greenhouseStages, verifyLayout, prune, simulate, checkGrid, planGrid, spots, profitRows, growthCycleHours, greenhousePage, greenhouseCheck, greenhousePlan, greenhouseProfit, greenhouseList, getGreenhouseState, setGreenhouseState, cleanGreenhouseState } from '../src/greenhouse/index.js';
 import { _resetGreenhouseState } from '../src/greenhouse/state.js';
 
 const item = (id, name, rarity = 'COMMON', kind = 'mutation') => ({ id, name, kind, rarity });
@@ -227,8 +227,16 @@ test('песочница: сосед считается только взрос�
   // Wheat увядает: запас 12, срок 3 дня — на долгом прогоне появляется Dead Plant
   const long = simulate(d, { cells, cycles: 240, seed: 5 });
   assert.ok(long.frames.some(f => f.events.some(e => e.t === 'decay' && e.id === 'WHEAT')));
-  const page = greenhouseSim({ catalog: REAL, cells: { 44: 'WHEAT', 46: 'WHEAT' }, cycles: 40, runs: 5 });
-  assert.equal(page.frames.length, 41);
-  assert.ok(page.average.some(a => a.id === 'DUSTGRAIN' && a.share > 0));
-  assert.equal(greenhouseSim({ catalog: REAL, cells: {} }), null);
+});
+
+test('песочница на всех готовых посадках: цель появляется на каждой', () => {
+  const REAL = JSON.parse(fs.readFileSync(new URL('./fixtures/greenhouse-mutations.json', import.meta.url), 'utf8'));
+  const d = greenhouseData(REAL);
+  const never = [];
+  for (const m of d.mutations.filter(x => x.best)) {
+    const grow = Math.max(0, ...[...new Set(m.best.cells.filter(Boolean))].map(t => (d.byId[t] ? d.byId[t].stages || 0 : 15)));
+    const r = simulate(d, { cells: m.best.cells, cycles: Math.min(240, grow + 40), seed: 11, frames: false });
+    if (!r.spawned[m.id]) never.push(m.id);
+  }
+  assert.deepEqual(never, []);
 });

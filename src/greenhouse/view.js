@@ -2,7 +2,6 @@
 import { greenhouseData, plantingList } from './data.js';
 import { checkGrid, planGrid, prune, spots, SIZE } from './grid.js';
 import { profitRows, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
-import { simulate, simulateMany } from './sim.js';
 import { generalFarmingFortune } from '../market/crop-fortune.js';
 
 const CELLS = SIZE * SIZE;
@@ -141,18 +140,4 @@ export function greenhousePlan({ catalog, targets, open, iters }) {
   });
   if (out.every(t => !t.spots.length)) cells = new Array(CELLS).fill(null); // ничего не поместилось: пустая сетка лучше бесполезной посадки
   return { cells: asMap(cells), targets: out, open: openCount, unique: uniqueOf(cells), used: cells.filter(Boolean).length, ready };
-}
-
-/**
- * Песочница: прогон расстановки по циклам роста. Кадры одного прогона и среднее по нескольким.
- * @param {{ catalog, cells, open, cycles?: number, harvest?: boolean, speed?: number, seed?: number, runs?: number }} o
- */
-export function greenhouseSim({ catalog, cells, open, cycles = 60, harvest = true, speed = 0, seed = 7, runs = 20 }) {
-  const data = greenhouseData(catalog);
-  if (!data) return null;
-  const c = readCells(data, cells);
-  if (!c.some(Boolean)) return null;
-  const o = { cells: c, open: readOpen(open), cycles: int(cycles, 240) || 60, harvest: harvest !== false, speed: int(speed, 9), unique: uniqueOf(c), seed: int(seed, 1e6) || 7 };
-  const one = simulate(data, o);
-  return { cycleHours: one.cycleHours, cycles: one.cycles, harvest: o.harvest, frames: one.frames, average: simulateMany(data, o, Math.max(1, Math.min(40, runs))), runs };
 }
