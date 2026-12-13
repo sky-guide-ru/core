@@ -1,16 +1,123 @@
 {
- "note": "Факты Greenhouse, которых нет у отдельной мутации. Источники: вики (страницы Greenhouse, Ethereal Vine, Mutations) и сырой ответ Hypixel API, сверено 07.12.2026.",
+ "note": "Факты Greenhouse, которых нет у отдельной мутации. Источники: вики (страницы Greenhouse, Ethereal Vine, Mutations) и сырой ответ Hypixel API, сверено 07.12.2026; рост и увядание — 13.12.2026.",
  "size": 10,
  "startCells": {
   "note": "Клетки, открытые у нового Greenhouse (номер = z*10 + x). Hypixel отдаёт в garden.greenhouse_slots только клетки, открытые за Ethereal Vine: у профиля с 88 такими клетками в списке нет именно этих двенадцати.",
-  "cells": [34, 35, 43, 44, 45, 46, 53, 54, 55, 56, 64, 65]
+  "cells": [
+   34,
+   35,
+   43,
+   44,
+   45,
+   46,
+   53,
+   54,
+   55,
+   56,
+   64,
+   65
+  ]
  },
  "vineChance": {
   "note": "Шанс Ethereal Vine при сборе мутации по её редкости (вики, Ethereal Vine).",
-  "COMMON": 0.15, "UNCOMMON": 0.2, "RARE": 0.25, "EPIC": 0.3, "LEGENDARY": 0.4
+  "COMMON": 0.15,
+  "UNCOMMON": 0.2,
+  "RARE": 0.25,
+  "EPIC": 0.3,
+  "LEGENDARY": 0.4
  },
  "spreads": {
   "note": "Сколько мутаций рядом выдерживает сосед до увядания (вики, Minimum Mutation Value): обычная культура и мутация без своего числа.",
-  "crop": 12, "default": 6
+  "crop": 12,
+  "default": 6
+ },
+ "growth": {
+  "note": "Стадии роста обычных культур в Greenhouse (вики, Greenhouse → Crops). Для Dead Plant, Fermento и Fire вики стадий не даёт: в расчётах они готовы сразу (допущение).",
+  "stages": {
+   "WHEAT": 8,
+   "CARROT_ITEM": 8,
+   "POTATO_ITEM": 8,
+   "PUMPKIN": 11,
+   "SUGAR_CANE": 8,
+   "MELON": 11,
+   "CACTUS": 8,
+   "INK_SACK:3": 6,
+   "RED_MUSHROOM": 6,
+   "BROWN_MUSHROOM": 6,
+   "NETHER_STALK": 8,
+   "DOUBLE_PLANT": 15,
+   "MOONFLOWER": 15,
+   "WILD_ROSE": 15
+  }
+ },
+ "decay": {
+  "note": "Увядание (вики, Greenhouse → Decay): растение может увянуть, когда его запас мутаций дошёл до 0 и вышел таймер. Таймер сначала идёт от срока жизни (дни, null — не увядает), потом по кругу от timerHours. У одинаковых растений запас общий. Увядшее становится Dead Plant, тот исчезает по своему таймеру. Запас у обычных культур — spreads.crop, у мутаций — в источнике мутации (где вики числа не даёт — spreads.default).",
+  "timerHours": 24,
+  "deadPlantTimerHours": 72,
+  "lifespanDays": {
+   "WHEAT": 3,
+   "CARROT_ITEM": 3,
+   "POTATO_ITEM": 3,
+   "INK_SACK:3": 3,
+   "MELON": 3,
+   "PUMPKIN": 3,
+   "SUGAR_CANE": 3,
+   "CACTUS": 3,
+   "NETHER_STALK": 3,
+   "DOUBLE_PLANT": 3,
+   "MOONFLOWER": 3,
+   "WILD_ROSE": 3,
+   "DUSTGRAIN": 3,
+   "SCOURROOT": 3,
+   "GLOOMGOURD": 3,
+   "SHADEVINE": 3,
+   "CHOCONUT": 3,
+   "VEILSHROOM": 3,
+   "ASHWREATH": 3,
+   "WITHERBLOOM": 3,
+   "LONELILY": 3,
+   "COALROOT": 3,
+   "CHOCOBERRY": 3,
+   "CREAMBLOOM": 3,
+   "DUSKBLOOM": 3,
+   "THORNSHADE": 3,
+   "CINDERSHADE": 3,
+   "CHLORONITE": 3,
+   "CHEESEBITE": 3,
+   "SOGGYBUD": 3,
+   "BLASTBERRY": 3,
+   "MAGIC_JELLYBEAN": null,
+   "NOCTILUME": 6,
+   "DO_NOT_EAT_SHROOM": 3,
+   "SNOOZLING": 6,
+   "FLESHTRAP": null,
+   "CHORUS_FRUIT": 5,
+   "THUNDERLING": 6,
+   "TURTLELLINI": 3,
+   "SHELLFRUIT": 3,
+   "PLANTBOY_ADVANCE": 5,
+   "STARTLEVINE": 5,
+   "PUFFERCLOUD": 5,
+   "ZOMBUD": 5,
+   "PHANTOMLEAF": 5,
+   "STOPLIGHT_PETAL": 5,
+   "ALL_IN_ALOE": null,
+   "GODSEED": 10,
+   "GLASSCORN": 3,
+   "JERRYFLOWER": 10,
+   "DEVOURER": 5,
+   "TIMESTALK": 5,
+   "DEAD_PLANT": 3,
+   "FERMENTO": null,
+   "RED_MUSHROOM": 3,
+   "BROWN_MUSHROOM": 3
+  }
+ },
+ "soil": {
+  "note": "Блок под растением вики называет только у мутаций (Mutations, «Growth Surface»; хранится в источнике мутации: surface, surfaceAlt). Для обычных культур, Dead Plant и Fermento в Greenhouse вики блок не указывает (сверено 13.12.2026) — не проверено, на сайте не показываем."
+ },
+ "spawn": {
+  "note": "Появление мутации (вики, Mutations, ответы разработчиков в сносках): шанс в таблице — за цикл на пустое место, где сошлись соседи, если на это место не претендует другая мутация. При нескольких подходящих игра выбирает по весам (вес = шанс); точный порядок вики не описывает — в песочнице выбор по весу, затем бросок шанса (допущение). Fire не культура: у Ashwreath шанс 15% при весе 30.",
+  "lonelily": "Lonelily: 6% на пустое место без единого растения рядом; Dead Plant и Fermento считаются растениями."
  }
 }

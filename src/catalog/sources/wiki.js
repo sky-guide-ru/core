@@ -364,6 +364,8 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const pl = /achieved using \{\{Item\|[^|}]+\|amount=(\d+)/.exec(part);
       if (id) inputs.push({ id, count: cells, ...(pl && +pl[1] !== cells ? { plants: +pl[1] } : {}) });
     }
+    // «∞» в таблице вики (Magic Jellybean не увядает): число, которое в расчётах ведёт себя как бесконечность
+    const FOREVER = 1e6;
     const surface = /Growth Surface:'''\s*\{\{Item\|([^|}]+)/.exec(row);
     // у части мутаций подходят два блока («Farmland, Dirt»): первый — основной, остальные — в surfaceAlt
     const surfLine = /Growth Surface:'''([^\n]*)/.exec(row);
@@ -371,7 +373,7 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const size = /Size:'''\s*(\d)x\d/.exec(row);
     // после редкости идут: вес (и шанс за цикл), запас мутаций до увядания, число стадий роста
     const tail = row.slice(row.search(/\{\{(?:Common|Uncommon|Rare|Epic|Legendary)\}\}/));
-    const nums = [...tail.slice(0, tail.indexOf('Size:')).matchAll(/^\|(?: class="ct" \|)? *(\d+|\{\{bc\}\}) *$/gm)].map(x => (x[1] === '{{bc}}' ? null : +x[1]));
+    const nums = [...tail.slice(0, tail.indexOf('Size:')).matchAll(/^\|(?: class="ct" \|)? *(\d+|∞|\{\{bc\}\}) *$/gm)].map(x => (x[1] === '{{bc}}' ? null : x[1] === '∞' ? FOREVER : +x[1]));
     const chance = /\{\{Chance\|([\d.]+)%/.exec(tail);
     const s = { kind: 'mutation', output, count: 1, where: 'garden', inputs, surface: surface ? surface[1].trim() : null, ...(surfAlt.length ? { surfaceAlt: surfAlt } : {}),
       ...(size && +size[1] > 1 ? { size: +size[1] } : {}), ...(nums.length >= 3 && nums[2] != null ? { stages: nums[2] } : {}),

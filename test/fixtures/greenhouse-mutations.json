@@ -693,7 +693,9 @@
     }
    ],
    "surface": "Sand",
-   "chance": 25
+   "chance": 25,
+   "stages": 120,
+   "spreads": 1000000
   },
   "mutation:NOCTILUME": {
    "kind": "mutation",

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { config } from '../src/config.js';
-import { greenhouseData, plantingList, greenhouseStages, verifyLayout, prune, checkGrid, planGrid, spots, profitRows, growthCycleHours, greenhousePage, greenhouseCheck, greenhousePlan, greenhouseProfit, greenhouseList, getGreenhouseState, setGreenhouseState, cleanGreenhouseState } from '../src/greenhouse/index.js';
+import { greenhouseData, plantingList, greenhouseStages, verifyLayout, prune, simulate, greenhouseSim, checkGrid, planGrid, spots, profitRows, growthCycleHours, greenhousePage, greenhouseCheck, greenhousePlan, greenhouseProfit, greenhouseList, getGreenhouseState, setGreenhouseState, cleanGreenhouseState } from '../src/greenhouse/index.js';
 import { _resetGreenhouseState } from '../src/greenhouse/state.js';
 
 const item = (id, name, rarity = 'COMMON', kind = 'mutation') => ({ id, name, kind, rarity });
@@ -206,4 +206,29 @@ test('убрать лишнее: растение без пользы уходи
   assert.equal(spots(out, data.byId.ALPHA).length, spots(cells, data.byId.ALPHA).length);
   assert.deepEqual(verifyLayout(out, ['ALPHA'], data.byId), []);
   assert.ok(verifyLayout(cells, ['ALPHA'], data.byId).some(e => e.startsWith('junk')));
+});
+
+test('песочница: сосед считается только взрослым, мутация появляется и собирается, запас соседей убывает', () => {
+  const REAL = JSON.parse(fs.readFileSync(new URL('./fixtures/greenhouse-mutations.json', import.meta.url), 'utf8'));
+  const d = greenhouseData(REAL);
+  // Dustgrain: 2 клетки Wheat рядом; Wheat растёт 8 стадий — до 8-го цикла мутации быть не может
+  const cells = new Array(100).fill(null); cells[44] = 'WHEAT'; cells[46] = 'WHEAT';
+  const r = simulate(d, { cells, cycles: 80, seed: 3 });
+  assert.ok(r.first.DUSTGRAIN >= 8, `первое появление на цикле ${r.first.DUSTGRAIN}`);
+  assert.ok(r.harvested.DUSTGRAIN >= 1);
+  assert.equal(r.frames.length, 81);
+  assert.deepEqual(r.frames[0].young[44], [0, 8]);
+  assert.ok(r.frames.every(f => f.events.every(e => e.t !== 'spawn' || e.id === 'DUSTGRAIN' || e.id === 'LONELILY')));
+  // одинаковое зерно — одинаковый прогон
+  assert.deepEqual(simulate(d, { cells, cycles: 80, seed: 3 }).harvested, r.harvested);
+  // закрытые клетки: мутация на них не появляется
+  const open = new Uint8Array(100); open[44] = open[46] = 1;
+  assert.deepEqual(simulate(d, { cells, open, cycles: 60 }).spawned, {});
+  // Wheat увядает: запас 12, срок 3 дня — на долгом прогоне появляется Dead Plant
+  const long = simulate(d, { cells, cycles: 240, seed: 5 });
+  assert.ok(long.frames.some(f => f.events.some(e => e.t === 'decay' && e.id === 'WHEAT')));
+  const page = greenhouseSim({ catalog: REAL, cells: { 44: 'WHEAT', 46: 'WHEAT' }, cycles: 40, runs: 5 });
+  assert.equal(page.frames.length, 41);
+  assert.ok(page.average.some(a => a.id === 'DUSTGRAIN' && a.share > 0));
+  assert.equal(greenhouseSim({ catalog: REAL, cells: {} }), null);
 });
