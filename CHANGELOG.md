@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.65
+- plan: «как получить» у ступеней и рецептов аксессуаров по-русски (`obtainRu`: Upgrade purchased/earned/unlocked, Upgraded using, Crafted using, Recipe unlocked from и др.).
+- plan: стиль «покупать» не ставит в шаги вещь дороже свободных монет (уходит в пропущенные с ценой); при других стилях у такой вещи `cost` пуст, цена покупки — в новом поле `buyPrice`.
+
 ## 0.5.64
 - greenhouse: `greenhouseStages` — путь до цели по этапам (у каждого своя посадка на открытых клетках, урожай идёт соседями дальше; запас из Sacks пропускает этап).
 - greenhouse: у этапа поле `rivals` — другие мутации, которым подходят те же места (Witherbloom в местах Zombud).
