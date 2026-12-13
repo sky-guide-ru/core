@@ -35,7 +35,7 @@
 | `market/` | Цены и деньги: Bazaar, AH, свечи, флипы, способы заработка | `bazaar.js`, `auctions.js`, `candles.js`, `flips.js`, `resale.js`, `methods*.js` + `methods/`, `method-details*.js`, `my-auctions.js`, `loot-view.js` (боевой дроп из справочника для `methods/combat.js`) |
 | `stash/` | Запасы: Essence, Sacks, «Что продать» | `index.js` analyzeEssence, `sell.js`, `craft.js`, `essence-info.js` (старый дубль) |
 | `accessories/` | Механика сумки аксессуаров (слоты, Jacobus) | `mechanics.js` |
-| `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js`, `profit.js`, `view.js` |
+| `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js` (подбор, `prune`), `stages.js` (путь по этапам), `verify.js` (проверка схем), `sim.js` (прогон по циклам для проверки схем, не для сайта), `profit.js`, `view.js` |
 | `museum/` | Музей | `catalog.js` + `data/museum-neu.json` (старый дубль) |
 | `collections/`, `minions/`, `collectibles/`, `rift/` | Коллекции, миньоны, души/коллекции, Rift | `index.js` в каждой |
 | `calendar/` | Мэры, события, Jacob, шахта | `index.js`, `election*.js` |
