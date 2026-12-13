@@ -2,9 +2,18 @@
 import { config } from './config.js';
 import fs from 'node:fs';
 import path from 'node:path';
+import { scryptSync } from 'node:crypto';
 import { getJson } from './http.js';
 import { createKeyUsage } from './lib/key-usage.js';
 import { tx } from '../i18n/msg.js';
+
+// Отпечаток ключа: пауза 429 принадлежит ключу, на котором её получили (сам ключ в файл не пишем)
+let fpMemo = { k: null, v: '' };
+const keyFp = k => {
+  if (!k) return '';
+  if (fpMemo.k !== k) fpMemo = { k, v: scryptSync(String(k), 'sky-guide-key-fp', 12).toString('hex') }; // медленный хэш, считается один раз на ключ
+  return fpMemo.v;
+};
 
 const BASE = 'https://api.hypixel.net/v2';
 
@@ -29,7 +38,12 @@ export function createKeyed({ fetcher = getJson, usage = null, clock = () => Dat
     while (log.length && now - log[0] > windowMs) log.shift();
     return log.length;
   }
-  const paused = () => (pause && pause.until > clock() ? { ...pause } : null);
+  const paused = () => {
+    if (!pause || pause.until <= clock()) return null;
+    // Ключ сменили (на странице, в .env или после перезапуска): пауза была у старого — снимаем
+    if (pause.fp && pause.fp !== keyFp(apiKey())) { resetPause(); return null; }
+    return { ...pause };
+  };
   function rateError(p) {
     const left = Math.max(1, Math.round((p.until - clock()) / 60_000));
     const when = left >= 90 ? tx`примерно через ${Math.round(left / 60)} ч` : tx`через ${left} мин`;
@@ -62,7 +76,7 @@ export function createKeyed({ fetcher = getJson, usage = null, clock = () => Dat
           const daily = /daily/i.test(e.cause429 || e.message || '');
           // Срок из ответа Hypixel; без него — 5 минут (окно лимита), суточный — не дольше суток
           const sec = Math.min(24 * 3600, Math.max(60, Number(e.retryAfterSec) || (daily ? 3600 : 300)));
-          pause = { until: clock() + sec * 1000, daily, cause: e.cause429 || null, at: clock() };
+          pause = { until: clock() + sec * 1000, daily, cause: e.cause429 || null, at: clock(), fp: keyFp(key) };
           if (pauseFile) { try { fs.mkdirSync(path.dirname(pauseFile), { recursive: true }); fs.writeFileSync(pauseFile, JSON.stringify(pause)); } catch { /* не критично */ } }
           console.warn(`[hypixel] 429${daily ? ' (суточный лимит ключа)' : ''}: пауза запросов с ключом на ${Math.round(sec / 60)} мин`);
           throw rateError(pause);
