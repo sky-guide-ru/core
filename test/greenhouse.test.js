@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { config } from '../src/config.js';
-import { greenhouseData, plantingList, checkGrid, planGrid, spots, profitRows, growthCycleHours, greenhousePage, greenhouseCheck, greenhousePlan, greenhouseProfit, greenhouseList, getGreenhouseState, setGreenhouseState, cleanGreenhouseState } from '../src/greenhouse/index.js';
+import { greenhouseData, plantingList, greenhouseStages, verifyLayout, prune, simulate, checkGrid, planGrid, spots, profitRows, growthCycleHours, greenhousePage, greenhouseCheck, greenhousePlan, greenhouseProfit, greenhouseList, getGreenhouseState, setGreenhouseState, cleanGreenhouseState } from '../src/greenhouse/index.js';
 import { _resetGreenhouseState } from '../src/greenhouse/state.js';
 
 const item = (id, name, rarity = 'COMMON', kind = 'mutation') => ({ id, name, kind, rarity });
@@ -156,4 +156,89 @@ test('готовые лучшие посадки: каждая читается 
     assert.equal(l.grid.length, 100, id);
     assert.ok([...l.grid].every(ch => ch === '.' || parseInt(ch, 36) < l.legend.length), id);
   }
+});
+
+// Все схемы, которые сайт предлагает игроку, на настоящих правилах мутаций: готовые лучшие, подбор под одну и под три цели,
+// каждый этап пути до цели — на всех клетках, на 12 стартовых и на части сетки. Проверяет независимый счёт соседей (verify.js).
+test('схемы посадки: каждая честная — соседи, блоки 2×2 и 3×3, открытые клетки, без лишних растений', () => {
+  const REAL = JSON.parse(fs.readFileSync(new URL('./fixtures/greenhouse-mutations.json', import.meta.url), 'utf8'));
+  const d = greenhouseData(REAL);
+  const arr = map => { const c = new Array(100).fill(null); for (const [k, v] of Object.entries(map || {})) c[+k] = v; return c; };
+  const opens = { all: undefined, start: [34, 35, 43, 44, 45, 46, 53, 54, 55, 56, 64, 65], part: [...Array(100).keys()].filter(i => i % 10 < 7 && i < 70) };
+  const muts = d.mutations.filter(m => m.inputs.length);
+  assert.ok(muts.length >= 30);
+  const bad = [];
+  const check = (what, cells, ids, open, claimed) => { const e = verifyLayout(cells, ids, d.byId, { open, claimed }); if (e.length) bad.push(`${what}: ${e.slice(0, 2).join('; ')}`); };
+  for (const m of muts) {
+    if (m.best) check(`лучшая ${m.id}`, m.best.cells, [m.id], undefined, { [m.id]: m.best.spots });
+    for (const [on, open] of Object.entries(opens)) {
+      const r = greenhousePlan({ catalog: REAL, targets: [m.id], open, iters: 600 });
+      check(`подбор ${m.id} (${on})`, arr(r.cells), [m.id], open, { [m.id]: r.targets[0].spots.length });
+      const path = greenhouseStages({ catalog: REAL, target: m.id, open });
+      assert.equal(path.stages.at(-1).id, m.id);
+      // подпись о сопернике: на снимке правил он один — Witherbloom в местах Zombud (те же 4 Dead Plant)
+      if (on === 'all') assert.deepEqual((path.stages.at(-1).rivals || []).map(x => x.id), m.id === 'ZOMBUD' ? ['WITHERBLOOM'] : [], `соперники ${m.id}`);
+      for (const s of path.stages) if (s.cells) check(`этап ${s.id} пути к ${m.id} (${on})`, arr(s.cells), [s.id], open, { [s.id]: s.spots });
+    }
+  }
+  for (let i = 0; i < muts.length; i += 5) {
+    const ids = [muts[i].id, muts[(i + 7) % muts.length].id, muts[(i + 13) % muts.length].id];
+    const r = greenhousePlan({ catalog: REAL, targets: ids, open: opens.part, iters: 600 });
+    check(`подбор ${ids.join('+')}`, arr(r.cells), r.targets.map(t => t.id), opens.part, Object.fromEntries(r.targets.map(t => [t.id, t.spots.length])));
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('путь по этапам: соседи-мутации выращиваются раньше, запас из Sacks пропускает этап', () => {
+  const p = greenhouseStages({ catalog: CAT, target: 'NEAR' });
+  const order = p.stages.map(s => s.id);
+  assert.equal(order.at(-1), 'NEAR');
+  for (const s of p.stages) for (const pl of s.plants || []) if (pl.mutation) assert.ok(order.indexOf(pl.id) < order.indexOf(s.id), `${pl.id} до ${s.id}`);
+  // каждому этапу хватает урожая прошлых: нужно не меньше, чем сажает любой следующий этап
+  for (const s of p.stages) for (const pl of s.plants || []) if (pl.mutation) assert.ok(p.stages.find(x => x.id === pl.id).need >= pl.count);
+  const rich = greenhouseStages({ catalog: CAT, target: 'NEAR', stock: { BIG: 99, RING: 99 } });
+  assert.deepEqual(rich.stages.filter(s => !s.skip).map(s => s.id), ['NEAR']);
+  assert.equal(greenhouseStages({ catalog: CAT, target: 'NOPE' }), null);
+});
+
+test('убрать лишнее: растение без пользы уходит, число мест не падает', () => {
+  const cells = grid(['ww........', '..........', '.......w..']);
+  const out = prune(cells, ['ALPHA'], data.byId);
+  assert.equal(out[27], null);
+  assert.equal(spots(out, data.byId.ALPHA).length, spots(cells, data.byId.ALPHA).length);
+  assert.deepEqual(verifyLayout(out, ['ALPHA'], data.byId), []);
+  assert.ok(verifyLayout(cells, ['ALPHA'], data.byId).some(e => e.startsWith('junk')));
+});
+
+test('песочница: сосед считается только взрослым, мутация появляется и собирается, запас соседей убывает', () => {
+  const REAL = JSON.parse(fs.readFileSync(new URL('./fixtures/greenhouse-mutations.json', import.meta.url), 'utf8'));
+  const d = greenhouseData(REAL);
+  // Dustgrain: 2 клетки Wheat рядом; Wheat растёт 8 стадий — до 8-го цикла мутации быть не может
+  const cells = new Array(100).fill(null); cells[44] = 'WHEAT'; cells[46] = 'WHEAT';
+  const r = simulate(d, { cells, cycles: 80, seed: 3 });
+  assert.ok(r.first.DUSTGRAIN >= 8, `первое появление на цикле ${r.first.DUSTGRAIN}`);
+  assert.ok(r.harvested.DUSTGRAIN >= 1);
+  assert.equal(r.frames.length, 81);
+  assert.deepEqual(r.frames[0].young[44], [0, 8]);
+  assert.ok(r.frames.every(f => f.events.every(e => e.t !== 'spawn' || e.id === 'DUSTGRAIN' || e.id === 'LONELILY')));
+  // одинаковое зерно — одинаковый прогон
+  assert.deepEqual(simulate(d, { cells, cycles: 80, seed: 3 }).harvested, r.harvested);
+  // закрытые клетки: мутация на них не появляется
+  const open = new Uint8Array(100); open[44] = open[46] = 1;
+  assert.deepEqual(simulate(d, { cells, open, cycles: 60 }).spawned, {});
+  // Wheat увядает: запас 12, срок 3 дня — на долгом прогоне появляется Dead Plant
+  const long = simulate(d, { cells, cycles: 240, seed: 5 });
+  assert.ok(long.frames.some(f => f.events.some(e => e.t === 'decay' && e.id === 'WHEAT')));
+});
+
+test('песочница на всех готовых посадках: цель появляется на каждой', () => {
+  const REAL = JSON.parse(fs.readFileSync(new URL('./fixtures/greenhouse-mutations.json', import.meta.url), 'utf8'));
+  const d = greenhouseData(REAL);
+  const never = [];
+  for (const m of d.mutations.filter(x => x.best)) {
+    const grow = Math.max(0, ...[...new Set(m.best.cells.filter(Boolean))].map(t => (d.byId[t] ? d.byId[t].stages || 0 : 15)));
+    const r = simulate(d, { cells: m.best.cells, cycles: Math.min(240, grow + 40), seed: 11, frames: false });
+    if (!r.spawned[m.id]) never.push(m.id);
+  }
+  assert.deepEqual(never, []);
 });

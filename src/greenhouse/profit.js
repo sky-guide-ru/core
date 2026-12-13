@@ -9,6 +9,8 @@ const { note: _n, ...VINE_BY_RARITY } = FACTS.vineChance;
 export const VINE_CHANCE = VINE_BY_RARITY;
 const CROP_SPREADS = FACTS.spreads.crop, DEFAULT_SPREADS = FACTS.spreads.default;
 export const START = FACTS.startCells.cells;
+// рост, увядание и правила появления для песочницы (sim.js)
+export const GROWTH = FACTS.growth.stages, DECAY = FACTS.decay, SPREADS = { crop: CROP_SPREADS, fallback: DEFAULT_SPREADS };
 
 /** Длина цикла роста в часах: Growth Speed 5% за уровень (9-й — 50%), Unique Crops 2,5% за вид до 10 */
 export function growthCycleHours({ speed = 0, unique = 0 } = {}) {

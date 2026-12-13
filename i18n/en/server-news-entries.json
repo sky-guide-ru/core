@@ -728,5 +728,8 @@
  "В [гайде Mining](guides/mining) дерево HotM разобрано по занятиям: Mineshafts, Glacite-задания, Mithril, руды и блоки, Scatha, Nucleus.": "In the [Mining guide](guides/mining) the HotM tree is split by activity: Mineshafts, Glacite commissions, Mithril, ores and blocks, Scatha, Nucleus.",
  "Scatha после патча 0.28: питомец падает только Common с шансом 0,75%, доход пересчитан.": "Scatha after patch 0.28: the pet drops only as Common at 0.75%, income recalculated.",
  "Токены HotM: Core of the Mountain даёт +1 уже с 1 уровня, всего 25.": "HotM tokens: Core of the Mountain gives +1 from level 1, 25 in total.",
- "Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.": "Fossil Muncher: one fossil a day for 25,000 Glacite Powder and 100 Fossil Essence."
+ "Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.": "Fossil Muncher: one fossil a day for 25,000 Glacite Powder and 100 Fossil Essence.",
+ "Greenhouse: путь до цели по этапам": "Greenhouse: staged path to the goal",
+ "[Цель и сетка](greenhouse#grid) раскладывает путь до мутации на этапы: что и сколько посадить на каждом.": "[Goal and grid](greenhouse#grid) splits the path to a mutation into stages: what to plant and how many at each.",
+ "Растения 2×2 и 3×3 стоят на сетке одним блоком, у мутаций подписан блок под ними; есть «Очистить всё».": "2×2 and 3×3 plants sit on the grid as one block, mutations show the block under them, and there is a “Clear all” button."
 }
