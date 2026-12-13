@@ -4,7 +4,7 @@
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
 import { sourcesFor, eventOf } from '../catalog/modes.js';
 import { MILESTONES } from './graph.js';
-import { getCatalog } from './catalog-link.js';
+import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
 import { statusOf } from './route.js';
 import { DRAGONS } from '../guides/dragons-data.js';
@@ -179,6 +179,10 @@ export function feasibility(ctx, id, o) {
   const canBuy = o.market && o.style !== 'farm' && prices.length > 0 && Math.min(...prices) <= o.liquid;
   if (canBuy) return { ok: true, buy: Math.min(...prices) };
   // стиль «покупать»: вещь с рынка дороже свободных монет — не шаг «сейчас», даже если её можно добыть самому
+  if (o.market && o.style === 'buy' && prices.length) {
+    // целая вещь не по карману, но её рецепт из купленных частей по карману (Treasure Ring из 8 Treasure Talisman) — это шаг
+    for (const it of items) { const parts = (craftOf(it)?.inputs || []).map(i => o.price(i.id) * (i.count || 1)); if (parts.length && parts.every(x => x > 0) && parts.reduce((x, y) => x + y, 0) <= o.liquid && itemPath(ctx, it, o).ok) return OK; }
+  }
   if (o.market && o.style === 'buy' && prices.length) return fail('cost', `купить — ~${Math.round(Math.min(...prices) / 1e5) / 10} млн монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)`);
   let worst = null;
   for (const it of items) { const r = itemPath(ctx, it, o); if (r.ok) return OK; worst ||= r; }
