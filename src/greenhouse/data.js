@@ -3,7 +3,7 @@
 // кроме двух особых случаев ниже.
 import fs from 'node:fs';
 import { card, nameOf } from '../guides/catalog-kit.js';
-import { spots, SIZE } from './grid.js';
+import { spots, prune, SIZE } from './grid.js';
 
 const read = f => JSON.parse(fs.readFileSync(new URL(`../catalog/data/${f}`, import.meta.url), 'utf8'));
 const LAYOUTS = read('mutation-layouts.json');
@@ -44,7 +44,7 @@ export function greenhouseData(cat) {
     const inputs = (s.inputs || []).map(i => ({ id: i.id, name: label(i.id), cells: i.count, plants: i.plants || i.count }));
     if (s.output === 'ASHWREATH' && !inputs.some(i => i.id === FIRE)) inputs.push({ id: FIRE, name: 'Fire', cells: 2, plants: 2 });
     byId[s.output] = {
-      id: s.output, name: label(s.output), rarity: c.rarity, inputs, surface: s.surface || null, size: s.size || 1,
+      id: s.output, name: label(s.output), rarity: c.rarity, inputs, surface: s.surface || null, surfaceAlt: s.surfaceAlt || [], size: s.size || 1,
       stages: s.stages ?? null, chance: s.chance ?? null, spreads: s.spreads ?? null,
       condition: inputs.length ? null : CONDITION[s.condition] || s.condition || null,
       madeFrom: MADE_FROM[s.output] || null,
@@ -65,8 +65,9 @@ export function greenhouseData(cat) {
   for (const m of Object.values(byId)) {
     const row = BEST.layouts[m.id];
     if (row && row.grid.length === SIZE * SIZE) {
-      const cells = Array.from(row.grid, ch => (ch === '.' ? null : row.legend[parseInt(ch, 36)]));
-      if (cells.every(x => !x || ids.has(x) || x === FIRE || card(cat, x))) {
+      const raw = Array.from(row.grid, ch => (ch === '.' ? null : row.legend[parseInt(ch, 36)]));
+      if (raw.every(x => !x || ids.has(x) || x === FIRE || card(cat, x))) {
+        const cells = prune(raw, [m.id], byId); // без растений, которые ни одному месту не помогают
         const plants = {}; const seen = new Set();
         // большие растения в строке стоят блоком: считаем по левому верхнему углу
         cells.forEach((t, i) => { if (!t || seen.has(i)) return; const sz = byId[t]?.size || 1; for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) seen.add(i + dy * SIZE + dx); plants[t] = (plants[t] || 0) + 1; });

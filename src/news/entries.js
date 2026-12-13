@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-13-greenhouse', date: '2026-12-13', kind: 'better', title: 'Greenhouse: путь до цели по этапам',
+    items: [
+      '[Цель и сетка](greenhouse#grid) раскладывает путь до мутации на этапы: что и сколько посадить на каждом.',
+      'Растения 2×2 и 3×3 стоят на сетке одним блоком, у мутаций подписан блок под ними.',
+      'Кнопка «Очистить всё» убирает все посадки разом.',
+    ],
+  },
+  {
     id: '2026-12-13-slayerbows', date: '2026-12-13', kind: 'better', title: 'Slayer: оружие под каждого босса',
     items: [
       'Готовность к [Tarantula Broodfather](guides/slayer-spider) и [Voidgloom Seraph](guides/slayer-enderman) считается и с луком, если он сильнее меча.',

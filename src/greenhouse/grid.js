@@ -74,7 +74,8 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
 /**
  * Подбор посадки под одну мутацию: отжиг по клеткам, которые можно менять.
  * @param {object} m мутация-цель; muts — все мутации (размеры соседей)
- * @param {{ n?, cells?: (string|null)[], free?: Uint8Array, open?: Uint8Array, iters?: number, seed?: number, start?: (string|null)[] }} o
+ * @param {{ n?, cells?: (string|null)[], free?: Uint8Array, open?: Uint8Array, iters?: number, seed?: number, start?: (string|null)[], maxSpots?: number }} o
+ *   maxSpots — набрать не больше стольких мест (с iters: 0 — самая экономная посадка под нужное число)
  *   cells — уже стоящие растения (не трогаются), free — клетки, которые можно занимать, open — открытые клетки
  * @returns {(string|null)[]} клетки с новой посадкой
  */
@@ -117,8 +118,9 @@ export function planOne(m, muts, o = {}) {
   // (соседи прошлых мест идут в счёт). Отжиг дальше только улучшает найденное. Соседи 2×2 и 3×3 так не ставятся.
   if (!o.start && types.every(t => sizeOf(muts, t) === 1)) {
     const taken = new Uint8Array(N2); // клетки набранных мест: соседей сюда не ставим
-    let used = 0;
+    let used = 0, got = 0;
     for (;;) {
+      if (o.maxSpots != null && got >= o.maxSpots) break; // нужно только столько мест
       sync();
       let pick = null;
       for (let y = 0; y + s <= n; y++) for (let x = 0; x + s <= n; x++) {
@@ -141,10 +143,11 @@ export function planOne(m, muts, o = {}) {
       if (!pick) break;
       for (const [id, k] of pick.lack) for (let q = 0; q < k; q++) { const i = pick.room.shift(); place(id, i % n, (i - (i % n)) / n); used++; }
       for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) taken[(pick.y + dy) * n + pick.x + dx] = 1;
+      got++;
     }
   }
   let cur = score(), best = cur, bestGrid = Int32Array.from(grid), bestPlants = plants.map(p => p && [...p]);
-  const iters = o.iters || 4000;
+  const iters = o.iters ?? 4000;
   for (let it = 0; it < iters; it++) {
     if (plants.length > 3000) compact();
     const T = 500 * (1 - it / iters) + 1;
@@ -194,4 +197,33 @@ export function planGrid(targetIds, muts, { n = SIZE, open = null, best = {}, it
     for (const [x, y] of spots(cells, m, { n, open })) for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) reserved[(y + dy) * n + x + dx] = 1;
   });
   return { cells, targets: ids.map(id => ({ id, spots: spots(cells, muts[id], { n, open }) })) };
+}
+
+/**
+ * Убрать из посадки лишнее: растения, без которых мест у целей не меньше, чем нужно.
+ * @param {(string|null)[]} cells
+ * @param {string[]} targetIds цели посадки
+ * @param {{ n?, open?: Uint8Array, want?: number }} o want — сколько мест нужно первой цели (по умолчанию — сколько есть)
+ * @returns {(string|null)[]} новая посадка
+ */
+export function prune(cells, targetIds, muts, { n = SIZE, open = null, want = null } = {}) {
+  const c = [...cells];
+  const ms = targetIds.map(id => muts[id]).filter(m => m?.inputs?.length);
+  const count = m => spots(c, m, { n, open }).length;
+  const floor = ms.map((m, k) => (k === 0 && want != null ? Math.min(want, count(m)) : count(m)));
+  // несколько проходов: убранное растение может открыть новое место и сделать ненужным ещё одно
+  for (let pass = 0, changed = true; changed && pass < 6; pass++) {
+    changed = false;
+    const done = new Uint8Array(n * n);
+    for (let i = n * n - 1; i >= 0; i--) {
+      const t = c[i];
+      if (!t || done[i]) continue;
+      // блок большого растения: идём с конца, поэтому i — его правый нижний угол
+      const sz = sizeOf(muts, t), x = i % n, y = (i - x) / n, idx = [];
+      for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) { const k = (y - dy) * n + x - dx; if (x - dx >= 0 && y - dy >= 0 && c[k] === t && !done[k]) idx.push(k); }
+      for (const k of idx) { c[k] = null; done[k] = 1; }
+      if (ms.some((m, k) => count(m) < floor[k])) for (const k of idx) c[k] = t; else changed = true;
+    }
+  }
+  return c;
 }
