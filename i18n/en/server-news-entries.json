@@ -731,5 +731,7 @@
  "Fossil Muncher: окаменелость раз в день за 25 000 Glacite Powder и 100 Fossil Essence.": "Fossil Muncher: one fossil a day for 25,000 Glacite Powder and 100 Fossil Essence.",
  "Greenhouse: путь до цели по этапам": "Greenhouse: staged path to the goal",
  "[Цель и сетка](greenhouse#grid) раскладывает путь до мутации на этапы: что и сколько посадить на каждом.": "[Goal and grid](greenhouse#grid) splits the path to a mutation into stages: what to plant and how many at each.",
- "Растения 2×2 и 3×3 стоят на сетке одним блоком, у мутаций подписан блок под ними; есть «Очистить всё».": "2×2 and 3×3 plants sit on the grid as one block, mutations show the block under them, and there is a “Clear all” button."
+ "Растения 2×2 и 3×3 стоят на сетке одним блоком, у мутаций подписан блок под ними; есть «Очистить всё».": "2×2 and 3×3 plants sit on the grid as one block, mutations show the block under them, and there is a “Clear all” button.",
+ "Питомец в «Заработке» открывается": "The pet in Money opens",
+ "Исправлена ошибка: питомец в блоке «Посчитано с твоими вещами» в [Заработке](money) не открывал карточку.": "Fixed: the pet in the “Calculated with your items” block in [Money](money) did not open its card."
 }

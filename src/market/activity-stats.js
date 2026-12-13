@@ -8,6 +8,7 @@ import { neuForCalc } from '../calc/power.js';
 import { TREES } from '../guides/trees/data.js';
 import { calc } from '../guides/trees/index.js';
 import { tx } from '../../i18n/msg.js';
+import { PET_TIERS } from '../nbt.js';
 
 const strip = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '').trim();
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
@@ -70,7 +71,7 @@ export function gemMiningStats(m, constants = {}) {
   const basis = [
     { text: toolName, item: tool.it.id },
     armor?.set ? { text: armor.set } : null,
-    pet?.pet ? { text: pet.label, item: tx`PET_${pet.pet.type}` } : null,
+    pet?.pet ? { text: pet.label, item: `${pet.pet.type};${PET_TIERS.indexOf(pet.pet.tier)}` } : null,
     { text: tx`Mining Speed ${fmt(speed)}` },
     { text: tx`Fortune ${fmt(fortune)}` },
     pristine ? { text: tx`Pristine ${pristine.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}` } : null,
