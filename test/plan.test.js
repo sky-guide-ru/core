@@ -334,7 +334,7 @@ test('со «Старта» идёт только то, что доступно 
   const { goalEdges } = await import('../src/plan/tree.js');
   const edges = goalEdges();
   const fromStart = edges.filter(e => e.from === 'island:hub');
-  assert.ok(fromStart.length <= 30, `со «Старта» слишком много рёбер: ${fromStart.length}`);
+  assert.ok(fromStart.length <= 32, `со «Старта» слишком много рёбер: ${fromStart.length}`);
   for (const e of fromStart) assert.match(e.why || '', /^доступно с нуля/, `ребро Старт → ${e.to} без причины «доступно с нуля»`);
 });
 
@@ -678,3 +678,11 @@ test('описание Hypixel «как получить» показывает�
   assert.equal(obtainRu('Something unknown.'), 'Something unknown.');
   assert.equal(obtainRu('Mining Fiesta: редкий дроп с руд'), 'Mining Fiesta: редкий дроп с руд');
 });
+
+test('аксессуары-цели: вещей вне игры нет, одиночные с путём добычи есть (по пометкам справочника)', () => {
+  const ids = new Set(accessoryLines().flatMap(l => l.chain));
+  for (const t of [4, 5, 6, 7]) assert.ok(!ids.has(`PERSONAL_COMPACTOR_${t}000`), `legacy Personal Compactor ${t}000 не цель`);
+  for (const k of ['MINING', 'FARMING', 'FISHING', 'COMBAT', 'FORAGING', 'HUSBANDRY']) assert.ok(ids.has(`PERSONAL_COMPACTOR_${k}_4000`), k);
+  assert.ok(ids.has('PERSONAL_DELETOR_4000'), 'Personal Deletor в игре остался');
+});
+import { accessoryLines } from '../src/plan/catalog-link.js';

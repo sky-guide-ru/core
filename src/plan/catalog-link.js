@@ -16,10 +16,13 @@ export const GOAL_KINDS = new Set(['feature', 'faction', 'reputation', 'dojo', '
 // узлы прогресса: цели маршрута, у которых ветка, этап и название лежат в справочнике (data/progress-facts.json)
 export const META_KINDS = ['hotm_level', 'hotf_level', 'garden_level', 'island'];
 export const isCatalogGoal = id => GOAL_KINDS.has(catalogNode(id)?.kind);
-/** Линии аксессуаров из рёбер upgrades_to справочника: [{ root, chain: [id…], names: […] }], от младшей ступени к старшей */
+/** Аксессуары-цели: линии из рёбер upgrades_to справочника и одиночные вещи с известным путём добычи: [{ root, chain: [id…], names: […] }], от младшей ступени к старшей */
 export function accessoryLines() {
   if (!CAT) return [];
-  const acc = id => CAT.items[id]?.category === 'ACCESSORY';
+  // вещи вне игры (legacy: старые Personal Compactor 4000–7000 и т. п.) целью не бывают: справочник помечает их path.none
+  const GONE = new Set(['legacy', 'limited', 'unreleased', 'admin', 'not_in_api']);
+  const gone = id => { const p = CAT.items[id]?.labels?.path; return p?.how === 'none' && GONE.has(p.none); };
+  const acc = id => CAT.items[id]?.category === 'ACCESSORY' && !gone(id);
   const next = new Map(), hasPrev = new Set();
   for (const e of CAT.edges || []) {
     if (e.type !== 'upgrades_to') continue;
@@ -33,6 +36,13 @@ export function accessoryLines() {
     const chain = [root];
     for (let n = next.get(root); n && !chain.includes(n); n = next.get(n)) chain.push(n);
     if (chain.length >= 2) out.push({ root, chain, names: chain.map(c => String(CAT.items[c]?.name || c).replace(/§./g, '')) });
+  }
+  // одиночные аксессуары (без ступеней, напр. Personal Mining Compactor 4000): тоже цель, если справочник знает путь добычи
+  for (const [id, it] of Object.entries(CAT.items)) {
+    if (!acc(id) || next.has(id) || hasPrev.has(id)) continue;
+    const p = it.labels?.path;
+    if (!p?.how || p.how === 'none') continue;
+    out.push({ root: id, chain: [id], names: [String(it.name || id).replace(/§./g, '')] });
   }
   return out;
 }
