@@ -176,6 +176,8 @@ test('схемы посадки: каждая честная — соседи, �
       check(`подбор ${m.id} (${on})`, arr(r.cells), [m.id], open, { [m.id]: r.targets[0].spots.length });
       const path = greenhouseStages({ catalog: REAL, target: m.id, open });
       assert.equal(path.stages.at(-1).id, m.id);
+      // подпись о сопернике: на снимке правил он один — Witherbloom в местах Zombud (те же 4 Dead Plant)
+      if (on === 'all') assert.deepEqual((path.stages.at(-1).rivals || []).map(x => x.id), m.id === 'ZOMBUD' ? ['WITHERBLOOM'] : [], `соперники ${m.id}`);
       for (const s of path.stages) if (s.cells) check(`этап ${s.id} пути к ${m.id} (${on})`, arr(s.cells), [s.id], open, { [s.id]: s.spots });
     }
   }

@@ -154,5 +154,6 @@
  "Мест, где она появится: {0}. Шанс {1}% за цикл на место, блок под ней: {2}{3}.": "Spots where it appears: {0}. {1}% chance per cycle per spot, block under it: {2}{3}.",
  "Мутации: что растить дальше, путь до цели по этапам и сколько это приносит.": "Mutations: what to grow next, a staged path to the goal, and what it earns.",
  "Цель и сетка": "Goal and grid",
- "Считаю…": "Calculating…"
+ "Считаю…": "Calculating…",
+ "В этих же местах может вырасти {0}: соседи подходят и ему. Часть мест уйдёт ему, {1} появится не с первого раза.": "{0} can also grow in these spots: the same neighbours fit it. It will take some of the spots, so {1} will not appear on the first try."
 }

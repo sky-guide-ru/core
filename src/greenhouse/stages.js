@@ -68,8 +68,12 @@ export function greenhouseStages({ catalog, target, open, stock = {}, full = fal
     const sp = spots(cells, m, { open: op }).length;
     const cnt = plantsIn(cells, data.byId);
     for (const [id, c] of Object.entries(cnt)) if (data.byId[id]) need[id] = Math.max(need[id] || 0, c);
+    // кто ещё может появиться в местах цели: тем же соседям подходит другая мутация, и часть мест достанется ей
+    const mine = spots(cells, m, { open: op });
+    const rivals = m.size > 1 ? [] : Object.values(data.byId).filter(o => o.id !== m.id && o.size === 1 && o.inputs.length
+      && spots(cells, o, { open: op }).some(p => mine.some(q => q[0] === p[0] && q[1] === p[1]))).map(o => ({ id: o.id, name: o.name }));
     stages.push({
-      ...base, cells: asMap(cells), spots: sp, used: cells.filter(Boolean).length,
+      ...base, cells: asMap(cells), spots: sp, used: cells.filter(Boolean).length, rivals,
       plants: Object.entries(cnt).map(([id, count]) => ({ id, name: name(id), count, mutation: !!data.byId[id] })).sort((a, b) => b.mutation - a.mutation || b.count - a.count),
       // в среднем: ожидание появления нужного числа + рост
       cycles: sp ? Math.ceil(left / (sp * chance)) + (m.stages || 0) : null,
