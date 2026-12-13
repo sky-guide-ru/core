@@ -2,13 +2,18 @@
 import { config } from './config.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { scryptSync } from 'node:crypto';
 import { getJson } from './http.js';
 import { createKeyUsage } from './lib/key-usage.js';
 import { tx } from '../i18n/msg.js';
 
 // Отпечаток ключа: пауза 429 принадлежит ключу, на котором её получили (сам ключ в файл не пишем)
-const keyFp = k => (k ? createHash('sha256').update(String(k)).digest('hex').slice(0, 12) : '');
+let fpMemo = { k: null, v: '' };
+const keyFp = k => {
+  if (!k) return '';
+  if (fpMemo.k !== k) fpMemo = { k, v: scryptSync(String(k), 'sky-guide-key-fp', 12).toString('hex') }; // медленный хэш, считается один раз на ключ
+  return fpMemo.v;
+};
 
 const BASE = 'https://api.hypixel.net/v2';
 
