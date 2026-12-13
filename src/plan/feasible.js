@@ -178,6 +178,8 @@ export function feasibility(ctx, id, o) {
   const prices = items.map(x => o.price(x)).filter(x => x > 0);
   const canBuy = o.market && o.style !== 'farm' && prices.length > 0 && Math.min(...prices) <= o.liquid;
   if (canBuy) return { ok: true, buy: Math.min(...prices) };
+  // стиль «покупать»: вещь с рынка дороже свободных монет — не шаг «сейчас», даже если её можно добыть самому
+  if (o.market && o.style === 'buy' && prices.length) return fail('cost', `купить — ~${Math.round(Math.min(...prices) / 1e5) / 10} млн монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)`);
   let worst = null;
   for (const it of items) { const r = itemPath(ctx, it, o); if (r.ok) return OK; worst ||= r; }
   if (!worst) return OK;
