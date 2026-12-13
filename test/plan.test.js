@@ -657,6 +657,18 @@ test('«как выполнить»: состав крафта раскрыт, �
   assert.equal(st.obtain.kind, 'forge');
   assert.deepEqual(st.obtain.steps, ['Собери ингредиенты:', '— 8× Enchanted Diamond: Bazaar, ~13 тыс. монет', '— Stick', 'Жди 7 дн.']);
 });
+
+test('«как выполнить»: без рынка источник ингредиента берётся из справочника, способ не по карману не показывается', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const im = newbieMember(); im.gameMode = 'ironman';
+  const tree = [{ id: 'TITANIUM_TALISMAN', name: 'Titanium Talisman', count: 1, total: null, via: 'none', viaRu: 'выпадает с кого-то' }];
+  const v = planView(ctxOf(im), { focus: 'accessories', max: 60, obtain: () => ({ methods: [{ kind: 'forge', best: true, title: 'Выковать в Forge', total: null, steps: [{ text: 'Собери ингредиенты:', tree }] }] }) });
+  const st = v.now.find(s => s.obtain && s.obtain.kind === 'forge');
+  assert.ok(st);
+  assert.equal(st.obtain.steps[1], '— Titanium Talisman: Forge из 2× Refined Titanium (нужно: HotM 2)');
+  const poor = planView(ctxOf(newbieMember()), { focus: 'accessories', max: 60, obtain: () => ({ methods: [{ kind: 'market', best: true, title: 'Купить на аукционе', total: 5e9, steps: [{ text: 'Купи.' }] }] }) });
+  assert.ok(poor.now.every(s => !s.obtain || s.obtain.kind === 'quest'));
+});
 test('описание Hypixel «как получить» показывается по-русски, названия — как в игре', async () => {
   const { obtainRu } = await import('../src/catalog/obtain-text.js');
   assert.equal(obtainRu('Purchased from Anita in Garden.'), 'Купить у Anita: Garden.');
