@@ -733,5 +733,10 @@
  "[Цель и сетка](greenhouse#grid) раскладывает путь до мутации на этапы: что и сколько посадить на каждом.": "[Goal and grid](greenhouse#grid) splits the path to a mutation into stages: what to plant and how many at each.",
  "Растения 2×2 и 3×3 стоят на сетке одним блоком, у мутаций подписан блок под ними; есть «Очистить всё».": "2×2 and 3×3 plants sit on the grid as one block, mutations show the block under them, and there is a “Clear all” button.",
  "Питомец в «Заработке» открывается": "The pet in Money opens",
- "Исправлена ошибка: питомец в блоке «Посчитано с твоими вещами» в [Заработке](money) не открывал карточку.": "Fixed: the pet in the “Calculated with your items” block in [Money](money) did not open its card."
+ "Исправлена ошибка: питомец в блоке «Посчитано с твоими вещами» в [Заработке](money) не открывал карточку.": "Fixed: the pet in the “Calculated with your items” block in [Money](money) did not open its card.",
+ "«Что делать»: вкладка «Путь»": "“What to do”: the Path tab",
+ "В [«Что делать»](roadmap/route) выбирается одно направление, шаги идут дорожками: Dungeons, Slayers, Kuudra и другие.": "[What to do](roadmap/route) starts with one direction; steps run as lanes: Dungeons, Slayers, Kuudra and others.",
+ "Закрытые цели стоят на той же дорожке с причиной: не хватает силы, монет, уровня или идёт не то событие.": "Locked goals sit on the same lane with the reason: not enough power, coins or levels, or the wrong event.",
+ "Переключатель «покупать / фармить» меняет шаги: при «покупать» вещи дороже свободных монет уходят в закрытые.": "The “buy / farm” switch changes the steps: with “buy”, items above free coins move to the locked ones.",
+ "Прежний план остался на вкладке «Шаги».": "The previous plan stays on the Steps tab."
 }
