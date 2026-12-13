@@ -109,7 +109,11 @@ export function planView(ctx, opts = {}) {
     if (!mode.market || typeof ctx.price !== 'function') return null;
     const buy = MILESTONES[s.forGoal || s.id]?.buy;
     if (buy) { const parts = Object.entries(buy).map(([id, n]) => ctx.price(id) * n); return parts.every(x => x > 0) ? Math.round(parts.reduce((a, b) => a + b, 0)) : null; }
-    return isItem && ctx.price(s.id.slice(5)) > 0 ? Math.round(ctx.price(s.id.slice(5))) : null;
+    if (!isItem) return null;
+    const whole = ctx.price(s.id.slice(5)) > 0 ? Math.round(ctx.price(s.id.slice(5))) : null;
+    // целая вещь не по карману, а её рецепт из справочника дешевле: цена шага — цена частей (Frost Wisp: Droplet Wisp + Wisp Upgrade Stone)
+    if (whole > liquid) { const parts = (craftOf(s.id.slice(5))?.inputs || []).map(i => ctx.price(i.id) * (i.count || 1)); const sum = parts.length && parts.every(x => x > 0) ? Math.round(parts.reduce((a, b) => a + b, 0)) : null; if (sum && sum < whole) return sum; }
+    return whole;
   };
   // грубая оценка времени по типу цели: минуты (настройка, покупка), часы (боссы, уровни рядом), дни (дальние уровни)
   const timeOf = (s, isItem) => {
@@ -218,7 +222,7 @@ export function planView(ctx, opts = {}) {
       const sl = m.slayers?.[slv[1]], f = planOf(slv[1])?.farm, left = (sl?.xpForNext || 0) - (sl?.xp || 0);
       if (f?.xp > 0 && left > 0 && +slv[2] === (sl?.level || 0) + 1) { const n = Math.ceil(left / f.xp); grind = { n, tier: f.tier, left, cost: n * ((QUEST_COST[slv[1]] || QUEST_COST.default)[f.tier - 1] || 0) }; }
     }
-    const grindTxt = grind ? `Осталось ${grind.left.toLocaleString('ru-RU')} опыта: около ${grind.n} боссов T${grind.tier}, квесты у Maddox ~${grind.cost.toLocaleString('ru-RU')} монет` : null;
+    const grindTxt = grind ? `Осталось ${grind.left.toLocaleString('ru-RU')} опыта: около ${grind.n} боссов T${grind.tier}, квесты у Maddox по ~${Math.round(grind.cost / grind.n).toLocaleString('ru-RU')} монет за бой (всего ~${grind.cost.toLocaleString('ru-RU')}, платятся по одному)` : null;
     const why2 = (generic || !why) && grindTxt ? grindTxt : why || gives;
     // что ещё мешает открываемому: шаг ставим после шагов, которые ведут к этим условиям (Catacombs 28 → M3 после M1)
     const after = !own || generic ? [...new Set(useful.flatMap(k => edges.filter(e => e.to === k && e.from !== (s.forGoal || s.id) && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => e.from)))] : [];
@@ -289,7 +293,7 @@ export function planView(ctx, opts = {}) {
   for (let i = 0; picked.length < max && focusBranches.some(b => byBranch.get(b)[i]); i++) for (const b of focusBranches) { const st = byBranch.get(b)[i]; if (st && picked.length < max) picked.push(st); }
   const now = picked.map(decorate).map(x => ({ ...x, branchTitle: branchTitle(x.branch) }));
   {
-    const leadsTo = (from, to, d = 0) => from === to || (d < 4 && edges.some(e => e.to === to && e.kind === 'requires' && leadsTo(from, e.from, d + 1)));
+    const leadsTo = (from, to, d = 0) => from === to || (d < 4 && edges.some(e => e.to === to && (e.kind === 'requires' || e.kind === 'opens') && leadsTo(from, e.from, d + 1)));
     for (let i = 0; i < now.length; i++) {
       const st = now[i]; if (!st._after) continue;
       let j = -1;

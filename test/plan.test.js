@@ -686,3 +686,14 @@ test('аксессуары-цели: вещей вне игры нет, один
   assert.ok(ids.has('PERSONAL_DELETOR_4000'), 'Personal Deletor в игре остался');
 });
 import { accessoryLines } from '../src/plan/catalog-link.js';
+
+test('справочник — истина для целей-вещей: каждая есть в справочнике и не помечена «вне игры»', async () => {
+  const { MILESTONES } = await import('../src/plan/graph.js');
+  const { getCatalog, goneFromGame } = await import('../src/plan/catalog-link.js');
+  const items = getCatalog().items, bad = [];
+  for (const [id, m] of Object.entries(MILESTONES)) for (const i of new Set([...(m.items || []), ...(m.item ? [m.item] : [])])) {
+    if (!items[i]) bad.push(`${id}: ${i} нет в справочнике`);
+    else if (goneFromGame(i)) bad.push(`${id}: ${i} вне игры (${items[i].labels.path.none})`);
+  }
+  assert.deepEqual(bad, []);
+});

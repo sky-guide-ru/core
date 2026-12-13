@@ -16,12 +16,16 @@ export const GOAL_KINDS = new Set(['feature', 'faction', 'reputation', 'dojo', '
 // узлы прогресса: цели маршрута, у которых ветка, этап и название лежат в справочнике (data/progress-facts.json)
 export const META_KINDS = ['hotm_level', 'hotf_level', 'garden_level', 'island'];
 export const isCatalogGoal = id => GOAL_KINDS.has(catalogNode(id)?.kind);
+// Справочник — истина: вещь, которую он пометил «вне игры» (рецепт убран, разовое событие, не вышла, админская), целью плана не бывает.
+// Bingo/Stranded сюда не входят: это режим профиля, его проверяет feasible.js.
+const GONE = new Set(['legacy', 'limited', 'unreleased', 'admin']);
+/** Вещи нет в обычной игре по справочнику (labels.path.none) */
+export const goneFromGame = id => { const p = CAT?.items?.[id]?.labels?.path; return p?.how === 'none' && GONE.has(p.none); };
 /** Аксессуары-цели: линии из рёбер upgrades_to справочника и одиночные вещи с известным путём добычи: [{ root, chain: [id…], names: […] }], от младшей ступени к старшей */
 export function accessoryLines() {
   if (!CAT) return [];
   // вещи вне игры (legacy: старые Personal Compactor 4000–7000 и т. п.) целью не бывают: справочник помечает их path.none
-  const GONE = new Set(['legacy', 'limited', 'unreleased', 'admin', 'not_in_api']);
-  const gone = id => { const p = CAT.items[id]?.labels?.path; return p?.how === 'none' && GONE.has(p.none); };
+  const gone = goneFromGame;
   const acc = id => CAT.items[id]?.category === 'ACCESSORY' && !gone(id);
   const next = new Map(), hasPrev = new Set();
   for (const e of CAT.edges || []) {
