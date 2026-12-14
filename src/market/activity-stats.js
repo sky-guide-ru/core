@@ -22,6 +22,8 @@ const fmt1 = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 }
 /** Инструменты, которыми копают гемы (Mithril-буры и Pickonimbus Ruby не берут). */
 export const GEM_TOOL = /^(DIVAN_DRILL|GEMSTONE_DRILL_\d|TITANIUM_DRILL_\d|GEMSTONE_GAUNTLET|TITANIUM_DRILL_DR_X\d+)$/;
 export const isDrill = id => /DRILL/.test(String(id || ''));
+/** Gemstone Infusion работает на дрелях и на Gemstone Gauntlet (вики, HotM Tier 10 Gemstone Infusion). */
+export const infusable = id => isDrill(id) || id === 'GEMSTONE_GAUNTLET';
 
 /** Все предметы игрока с лором и местом: инвентарь (с собой) или хранение (эндер-сундук, рюкзаки, хранилище). */
 function poolItems(m) {
@@ -46,6 +48,8 @@ export function hotmGemStats(m) {
   const selected = m?.mining?.ability ? String(m.mining.ability).toLowerCase() : null;
   return {
     mining_speed: val('mining_speed') + val('speedy_mineman') + val('professional'),
+    // Professional действует только на гемах и не входит в /stats: Mining Speed Boost его не умножает (вики MSB)
+    gemOnlySpeed: val('professional'),
     mining_fortune: val('mining_fortune') + val('fortunate_mineman'),
     gemstone_fortune: val('gem_lover'),
     pristine: val('mining_master'),
@@ -54,8 +58,8 @@ export function hotmGemStats(m) {
     infusionSec: Number(calc(infDef.statDuration, env('gemstone_infusion'))) || FACTS.abilities.gemstone_infusion.duration,
     ability: {
       selected,
-      // Mining Speed Boost — первая способность дерева: если узел в профиле не записан, считаем открытой с HotM 1
-      unlocked: { mining_speed_boost: unlocked('mining_speed_boost') || hotmLvl >= 1, gemstone_infusion: unlocked('gemstone_infusion'), sheer_force: unlocked('sheer_force') },
+      // Mining Speed Boost — HotM Tier 2 (1 Token of the Mountain): если узел в профиле не записан, считаем открытой с HotM 2 (допущение)
+      unlocked: { mining_speed_boost: unlocked('mining_speed_boost') || hotmLvl >= 2, gemstone_infusion: unlocked('gemstone_infusion'), sheer_force: unlocked('sheer_force') },
     },
     frontLoaded: unlocked('front_loaded'),
     professional: Number(nodes.professional || 0),
@@ -94,7 +98,9 @@ function lapidary(it) {
 /** Перки питомца с условием (вне статов NEU): [{ stat, value, zone?, drill?, label }]. */
 export function petPerks(pet) {
   const f = pet?.type && FACTS.petPerks[pet.type];
-  const per = f?.perLevel?.[pet.tier];
+  // Tier Boost поднимает редкость, как в petStats (calc/stats.js)
+  const tier = pet?.heldItem === 'PET_ITEM_TIER_BOOST' ? PET_TIERS[Math.min(PET_TIERS.indexOf(pet.tier) + 1, PET_TIERS.length - 1)] : pet?.tier;
+  const per = f?.perLevel?.[tier];
   if (!per) return [];
   const value = Math.round(per * (pet.level || 1) * 100) / 100;
   return [{ stat: f.stat, value, zone: f.zone || null, drill: !!f.drill, label: tx`${f.perk} (${pet.type === 'SCATHA' ? 'Scatha' : pet.type === 'BAL' ? 'Bal' : pet.type})` }];
@@ -117,8 +123,10 @@ function selection(m, tool, armor, equip, pet, base, h) {
     speed: s.mining_speed || 0, mf: s.mining_fortune || 0, gf: s.gemstone_fortune || 0,
     fortune: (s.mining_fortune || 0) + (s.gemstone_fortune || 0), pristine: s.pristine || 0,
     perks: pet?.pet ? petPerks(pet.pet) : [], sources: rows,
-    tool: { id: tool.it.id, name: strip(tool.it.name) || tool.it.id, where: tool.where, drill: isDrill(tool.it.id) },
-    toolItem: tool.it, drillGems: isDrill(tool.it.id) ? drillGemStats(tool.it) : pick4({}),
+    // скорость только на гемах (Lapidary, Professional): Mining Speed Boost её не умножает
+    gemOnlySpeed: (lap?.mining_speed || 0) + (h.gemOnlySpeed || 0),
+    tool: { id: tool.it.id, name: strip(tool.it.name) || tool.it.id, where: tool.where, drill: isDrill(tool.it.id), infusion: infusable(tool.it.id) },
+    toolItem: tool.it, drillGems: infusable(tool.it.id) ? drillGemStats(tool.it) : pick4({}),
     armorItems: armor?.items || [], armor: armor?.set || null, armorEquipped: !!armor?.equipped,
     equip: equip?.key !== 'none' ? equip?.label || null : null,
     pet: pet?.pet ? pet.label : null, petType: pet?.pet?.type || null, petStats: pet?.stats || {}, petObj: pet?.pet || null, petActive: !!pet?.pet?.active,
@@ -129,8 +137,18 @@ function selection(m, tool, armor, equip, pet, base, h) {
  * Статы добычи гемов: лучшее из имеющегося (по нему считается доход) и сейчас надетое (для сравнения).
  * @returns {null | object} speed, fortune (Mining + Gemstone), pristine, perks, sources, ability, tool, worn…
  */
+const statsMemo = new WeakMap();
 export function gemMiningStats(m, constants = {}) {
   if (!m?.inv || m.inv.apiDisabled) return null;
+  // «Как поднять доход» пересчитывает способ много раз на одном профиле: статы считаем один раз
+  const byC = statsMemo.get(m) || statsMemo.set(m, new WeakMap()).get(m);
+  const key = constants && typeof constants === 'object' ? constants : statsMemo;
+  if (byC.has(key)) return byC.get(key);
+  const out = gemMiningStatsRaw(m, constants);
+  byC.set(key, out);
+  return out;
+}
+function gemMiningStatsRaw(m, constants) {
   const tools = poolItems(m).filter(x => GEM_TOOL.test(x.it.id)).map(x => ({ ...x, st: itemStats(x.it.lore).world || {} }));
   if (!tools.length) return null;
   const byScore = arr => arr.slice().sort((a, b) => gemScore(b.st) - gemScore(a.st));
@@ -149,7 +167,8 @@ export function gemMiningStats(m, constants = {}) {
   const same = worn && worn.tool.id === best.tool.id && worn.armor === best.armor && worn.petType === best.petType && worn.equip === best.equip;
   const a = h.ability;
   // Способность для расчёта: выбранная в профиле; не выбрана или неизвестна — Mining Speed Boost, если открыт (допущение, подписываем)
-  const abilityUsed = a.selected && FACTS.abilities[a.selected] ? a.selected : a.unlocked.mining_speed_boost ? 'mining_speed_boost' : null;
+  // Выбрана способность, которую расчёт не знает или которая на гемы не считается, — в расчёт не берём, не подменяем MSB
+  const abilityUsed = a.selected ? (FACTS.abilities[a.selected]?.gems ? a.selected : null) : a.unlocked.mining_speed_boost ? 'mining_speed_boost' : null;
   const abilityAssumed = !a.selected;
   const basis = [
     { text: best.tool.name, item: best.tool.id },
@@ -160,6 +179,7 @@ export function gemMiningStats(m, constants = {}) {
     best.pristine ? { text: tx`Pristine ${fmt1(best.pristine)}` } : null,
     !same ? { text: 'лучшее из твоих вещей, не обязательно надетое', typical: true } : null,
     abilityAssumed ? { text: abilityUsed ? 'способность кирки не видна в профиле: считаем Mining Speed Boost' : 'без способности кирки', typical: true } : null,
+    a.selected && !abilityUsed ? { text: 'выбранная способность кирки в расчёт не входит', typical: true } : null,
   ].filter(Boolean);
   return {
     ...best, boost: h.boost, boostSec: h.boostSec, infusionSec: h.infusionSec,
@@ -201,8 +221,9 @@ export function gemRoughPerHour(st, strength = 2500, extra = {}, route = {}) {
   let avg = rough(speed, fortune, pristine);
   if (ability === 'mining_speed_boost' && st.boost) {
     const dur = st.boostSec || 0;
-    avg = (dur * rough(speed * (1 + st.boost / 100), fortune, pristine) + (120 - dur) * avg) / 120;
-  } else if (ability === 'gemstone_infusion' && st.tool?.drill) {
+    const only = Math.min(speed, st.gemOnlySpeed || 0);
+    avg = (dur * rough((speed - only) * (1 + st.boost / 100) + only, fortune, pristine) + (120 - dur) * avg) / 120;
+  } else if (ability === 'gemstone_infusion' && (st.tool?.infusion ?? st.tool?.drill)) {
     const g = st.drillGems || {};
     const dur = st.infusionSec || FACTS.abilities.gemstone_infusion.duration;
     const on = rough(speed + (g.mining_speed || 0), fortune + (g.mining_fortune || 0) + (g.gemstone_fortune || 0), pristine + (g.pristine || 0));

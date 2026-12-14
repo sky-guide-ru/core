@@ -50,5 +50,6 @@
  "Копаю {0}% времени": "I mine {0}% of the time",
  "своя оценка темпа вместо допущения сайта": "your own pace estimate instead of the site's assumption",
  "Сколько времени копаешь": "How much of the time you mine",
- " (допущение)": " (assumption)"
+ " (допущение)": " (assumption)",
+ "Forge ≈{0} (твой бур уходит в рецепт)": "Forge ≈{0} (your drill goes into the recipe)"
 }

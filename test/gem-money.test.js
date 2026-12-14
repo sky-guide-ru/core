@@ -84,3 +84,23 @@ test('без рынка (только NPC): всё по цене NPC', () => {
   assert.equal(Math.round(v.perHour), 4000);
   assert.equal(v.market, 'NPC');
 });
+
+test('Mining Speed Boost не умножает скорость только для гемов (Professional, Lapidary)', () => {
+  const a = gemRoughPerHour(st(3000, { gemOnlySpeed: 0 }), 3000);
+  const b = gemRoughPerHour(st(3000, { gemOnlySpeed: 1500 }), 3000);
+  assert.ok(b < a);
+});
+
+test('Gemstone Infusion работает и на Gemstone Gauntlet', () => {
+  const g = { mining_speed: 0, mining_fortune: 0, gemstone_fortune: 0, pristine: 6 };
+  const ab = { ability: { used: 'gemstone_infusion' }, infusionSec: 20, drillGems: g };
+  const gauntlet = gemRoughPerHour(st(7267, { ...ab, tool: { drill: false, infusion: true } }), 3000);
+  const none = gemRoughPerHour(st(7267, { ability: { used: null } }), 3000);
+  assert.ok(gauntlet > none);
+});
+
+test('без рынка: продажа одним каналом NPC без «упрётся в спрос»', () => {
+  const v = valueOf({ ...ctx(), npcOnly: true }, 'ROUGH_AMBER_GEM', 50_000);
+  assert.equal(v.channels.length, 1);
+  assert.equal(v.capped, false);
+});

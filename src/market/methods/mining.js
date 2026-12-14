@@ -67,7 +67,7 @@ export function valueOf(ctx, id, count, { shareK = 1, priceK = 1 } = {}) {
   const opts = [];
   for (const f of forms) {
     const s = sellValue(ctx, f.id, 'offer');
-    if (!s?.net) continue;
+    if (!s?.net || s.market === 'NPC') continue; // NPC (и режим без рынка) — ниже одним каналом без предела
     const share = s.market === 'Bazaar' ? GATHER_SHARE : DEMAND_SHARE.auction;
     // аукцион без статистики продаж: верим одной штуке в сутки, не больше
     const perDay = s.market === 'Bazaar' ? s.volumeDay : (s.sold24h ?? 1);
@@ -378,9 +378,10 @@ export const MINING_METHODS = [
       const speedNoAbility = st ? st.speed + (extra.speed || 0) + pk.mining_speed : 0;
       const tick = st ? nextTick(speedNoAbility, GEM_STRENGTH[b.g]) : null;
       const ab = st?.ability;
-      const abText = !st ? '' : ab?.used === 'gemstone_infusion' ? ' Способность: Gemstone Infusion (камни дрели вдвое на 25 с из 120).'
+      const abText = !st ? '' : ab?.used === 'gemstone_infusion' ? tx` Способность: Gemstone Infusion (камни инструмента вдвое на ${st.infusionSec} с из 120).`
         : ab?.used === 'mining_speed_boost' ? tx` Способность: Mining Speed Boost (+${st.boost}% Mining Speed на ${st.boostSec} с из 120)${ab.assumed ? ', в профиле не видна — допущение' : ''}.`
-        : ab?.selected ? tx` Выбранная способность (${ab.selected}) на гемы не действует.` : '';
+        : ab?.selected === 'sheer_force' ? ' Sheer Force на гемы не действует, в расчёте без способности.'
+        : ab?.selected ? tx` Выбранная способность (${ab.selected}) в расчёт не входит.` : '';
       const pace = st
         ? tx`С твоими вещами (${st.tool.name}, Mining Speed ${fmtN(Math.round(st.speed))}, Fortune ${fmtN(Math.round(st.fortune))}, Pristine ${fmtN(st.pristine)}) выходит ≈${fmtK(b.rough)} Rough в час на ${GEM_RU[b.g]}${b.zone ? tx` (${b.zone})` : ''}, Flawed от Pristine пересчитаны в Rough.${abText} Копаешь ${Math.round(uptime * 100)}% часа${uptimeSet ? '' : ' (допущение сайта: переходы между жилами и их восстановление)'}.`
         : tx`Считаем ${fmtK(RATES.gemRough[0])}–${fmtK(RATES.gemRough[1])} Rough (вместе с Flawed от Pristine, пересчитанных в Rough) в час на Ruby: гемового инструмента в профиле не видно.`;
@@ -534,8 +535,8 @@ function gemSteps(m, st, best) {
   steps.push(st ? tx`Бери ${st.tool.name}: с ним и посчитано.` : 'Возьми гемовую дрель с Breaking Power 6–9: Mining Speed, Gemstone Fortune и Pristine поднимают доход.');
   // Способность кирки одна: Mining Speed Boost или (на дрели с камнями) Gemstone Infusion. Sheer Force на гемы не действует
   const used = st?.ability?.used;
-  if (st && !st.boost && !(nodes.gemstone_infusion > 0)) steps.push('Открой в HotM Mining Speed Boost и включай его на каждой жиле.');
-  else if (used === 'gemstone_infusion') steps.push('Включай Gemstone Infusion на каждой жиле: камни в дрели действуют вдвое 25 с из 120.');
+  if (st && !st.ability?.unlocked?.mining_speed_boost && !(nodes.gemstone_infusion > 0)) steps.push('Открой в HotM Mining Speed Boost и включай его на каждой жиле.');
+  else if (used === 'gemstone_infusion') steps.push(tx`Включай Gemstone Infusion на каждой жиле: камни в инструменте действуют вдвое ${st.infusionSec} с из 120.`);
   else if (used === 'mining_speed_boost') steps.push('Включай Mining Speed Boost на каждой жиле.');
   if (st?.ability?.selected === 'sheer_force') steps.push('Sheer Force на гемы не действует: на время добычи гемов выбери в HotM Mining Speed Boost.');
   steps.push('Складывай в Gemstone Sack и продавай ордером на Bazaar в форме из списка; что рынок не берёт — в следующей форме.');

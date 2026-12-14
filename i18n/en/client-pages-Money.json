@@ -371,5 +371,6 @@
  "Сейчас {0}% от дохода со всем набором ниже. ": "Now {0}% of the income with the whole set below. ",
  " · у части шагов нет цены, срок не считаем": " · some steps have no price, payback not calculated",
  "{0}: есть {1}, не хватает {2}": "{0}: have {1}, missing {2}",
- " Подсказка — по всем способам профиля, фильтры её не меняют.": " The hint covers all methods of the profile; filters don't change it."
+ " Подсказка — по всем способам профиля, фильтры её не меняют.": " The hint covers all methods of the profile; filters don't change it.",
+ "Блок ломается за {0} тиков; до {1} не хватает {2} Mining Speed. Вне способности меньшая прибавка скорости доход не поднимает.": "A block breaks in {0} ticks; {2} Mining Speed short of {1}. Outside the ability a smaller speed gain doesn't raise income."
 }

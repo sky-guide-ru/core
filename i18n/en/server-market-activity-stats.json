@@ -4,5 +4,6 @@
  "аксессуары, Power, Tuning и прочее": "accessories, Power, Tuning and more",
  "лучшее из твоих вещей, не обязательно надетое": "your best items, not necessarily worn",
  "способность кирки не видна в профиле: считаем Mining Speed Boost": "pickaxe ability not visible in the profile: assuming Mining Speed Boost",
- "без способности кирки": "no pickaxe ability"
+ "без способности кирки": "no pickaxe ability",
+ "выбранная способность кирки в расчёт не входит": "the selected pickaxe ability is not part of the calculation"
 }

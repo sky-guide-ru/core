@@ -162,7 +162,7 @@ const gemWhy = d => Object.entries(d).filter(([, v]) => v).map(([k, v]) => tx`${
 // Два пути: купить на Auction House и продать старый бур или Forge (рецепт NEU: старый бур уходит в рецепт, продавать нечего).
 // cost — чистая цена замены (меньшая из двух), cash — сколько монет нужно на руках; новые слоты камней — отдельные шаги.
 const DRILLS = ['DIVAN_DRILL'];
-function drillPaths(ctx, sh, id, oldId) {
+function drillPaths(ctx, sh, id, oldId, hotmLvl = 0) {
   const price = sh.guideCtx().price;
   const paths = [];
   const buy = price(id);
@@ -181,7 +181,9 @@ function drillPaths(ctx, sh, id, oldId) {
       if (!p) unpriced = true; else cash += p * n;
     }
     // Forge возможен только из своего бура той ступени, что в рецепте
-    if (usesOld && !unpriced) paths.push({ how: 'forge', cash: Math.round(cash), net: Math.round(cash), sell: 0, hours: Math.round(forge.duration / 360) / 10 });
+    // duration в NEU — секунды (Divan's Drill — 30 с); Forge рецепта требует HotM из crafttext (Divan's Drill — HotM 7)
+    const need = Number((/HotM (\d+)/i.exec(ctx.items?.get?.(id)?.crafttext || '') || [])[1] || 0);
+    if (usesOld && !unpriced && hotmLvl >= need) paths.push({ how: 'forge', cash: Math.round(cash), net: Math.round(cash), sell: 0, sec: forge.duration || 0 });
   }
   return paths.sort((a, b) => a.net - b.net);
 }
@@ -195,10 +197,10 @@ function drillStep(ctx, sh, st) {
     if (!Object.keys(d).length || gemWeight(d) <= 0) continue;
     const slots = x => (String((ctx.items?.get?.(x)?.lore || []).find(l => /Gemstones:/.test(l)) || '').match(/\[/g) || []).length;
     const more = slots(id) - slots(it.id);
-    const paths = drillPaths(ctx, sh, id, it.id);
+    const paths = drillPaths(ctx, sh, id, it.id, st.hotmLvl || 0);
     const best = paths[0] || null;
     const pathText = p => (p.how === 'forge'
-      ? tx`Forge ≈${fmtNum(p.cash)} (твой бур уходит в рецепт, ≈${fmtNum(p.hours)} ч)`
+      ? tx`Forge ≈${fmtNum(p.cash)} (твой бур уходит в рецепт)`
       : p.sell ? tx`Auction House ${fmtNum(p.cash)}, старый бур продать ≈${fmtNum(p.sell)}` : tx`Auction House ${fmtNum(p.cash)}`);
     return {
       title: tx`${ctx.name?.(id) || id} вместо ${ctx.name?.(it.id) || it.id}`,
@@ -248,9 +250,10 @@ const gemPet = st => ({
   delta: (nxt, now, type) => {
     const d = gemDelta(nxt, now);
     const perks = petPerks({ type, tier: 'LEGENDARY', level: 100 });
-    const on = perks.filter(p => !p.zone && (!p.drill || st.tool?.drill));
+    // перк зоны (Bal — Magma Fields) тоже в весе: расчёт маршрутов сам выберет зону, где он действует
+    const on = perks.filter(p => !p.drill || st.tool?.drill);
     const pw = on.reduce((a, p) => a + gemWeight({ [GEM_KEYS[p.stat]]: p.value }), 0);
-    const cur = (st.perks || []).filter(p => !p.zone && (!p.drill || st.tool?.drill)).reduce((a, p) => a + gemWeight({ [GEM_KEYS[p.stat]]: p.value }), 0);
+    const cur = (st.perks || []).filter(p => !p.drill || st.tool?.drill).reduce((a, p) => a + gemWeight({ [GEM_KEYS[p.stat]]: p.value }), 0);
     const w = gemWeight(d) + pw - cur;
     if (!(Object.keys(d).length || perks.length || (st.perks || []).length) || w <= 0) return null;
     const why = [gemWhy(d), ...on.map(p => tx`+${fmtNum(p.value)} ${GEM_STAT_EN[GEM_KEYS[p.stat]]} (${p.label})`)].filter(Boolean).join(', ');
@@ -492,15 +495,11 @@ function upgradeSet(evals, opts, base, run, now) {
       picked = withExtra; gain = g2;
     }
   }
-  // Повторная покупка одной и той же вещи на разные места — цену считаем один раз
-  const seen = new Set();
+  // По одному шагу на место (slot), поэтому повторной покупки нет: одинаковые камни в разных слотах — разные покупки
   let cost = 0, unpriced = false;
   for (const e of picked) {
     const c = e.c;
     if (c.cost == null && !c.free) { unpriced = true; continue; }
-    const key = c.item && c.cost > 0 ? tx`${c.item}:${c.slot?.id || ''}` : null;
-    if (key && seen.has(key)) continue;
-    if (key) seen.add(key);
     cost += c.cost || 0;
   }
   return { gainPerHour: Math.max(0, Math.round(gain)), cost: Math.round(cost), unpriced, steps: picked.map(e => e.c.title) };

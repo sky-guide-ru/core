@@ -139,5 +139,9 @@
  "Включай Gemstone Infusion на каждой жиле: камни в дрели действуют вдвое 25 с из 120.": "Use Gemstone Infusion on every vein: drill gemstones count double for 25 s out of 120.",
  "Sheer Force на гемы не действует: на время добычи гемов выбери в HotM Mining Speed Boost.": "Sheer Force doesn't work on gemstones: pick Mining Speed Boost in HotM while mining gemstones.",
  "Складывай в Gemstone Sack и продавай ордером на Bazaar в форме из списка; что рынок не берёт — в следующей форме.": "Keep gems in the Gemstone Sack and sell with Bazaar orders in the listed form; what the market won't take goes in the next form.",
- "Способность кирки одна: Mining Speed Boost ускоряет копание, Gemstone Infusion удваивает камни в дрели. Sheer Force на гемы не действует.": "There is one pickaxe ability: Mining Speed Boost speeds up mining, Gemstone Infusion doubles drill gemstones. Sheer Force doesn't work on gemstones."
+ "Способность кирки одна: Mining Speed Boost ускоряет копание, Gemstone Infusion удваивает камни в дрели. Sheer Force на гемы не действует.": "There is one pickaxe ability: Mining Speed Boost speeds up mining, Gemstone Infusion doubles drill gemstones. Sheer Force doesn't work on gemstones.",
+ " Способность: Gemstone Infusion (камни инструмента вдвое на {0} с из 120).": " Ability: Gemstone Infusion (tool gemstones doubled for {0} s out of 120).",
+ " Sheer Force на гемы не действует, в расчёте без способности.": " Sheer Force doesn't work on gemstones; calculated without an ability.",
+ " Выбранная способность ({0}) в расчёт не входит.": " The selected ability ({0}) is not part of the calculation.",
+ "Включай Gemstone Infusion на каждой жиле: камни в инструменте действуют вдвое {0} с из 120.": "Use Gemstone Infusion on every vein: tool gemstones count double for {0} s out of 120."
 }
