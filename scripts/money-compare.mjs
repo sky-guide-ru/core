@@ -31,7 +31,10 @@ let member;
 if (arg('member')) member = readJson(arg('member'));
 else member = (await import(pathToFileURL(path.join(root, 'test/fixtures/newbie.js')).href)).newbieMember();
 
-const r = await moneyMethods(member, ctx, {});
+// Magic Find игрока — как на сервере (analysis/money.js memberMf)
+let magicFindV;
+try { const { magicFind } = await mod('src/calc/magic-find.js'); const t = magicFind(member, { constants: neu.constants })?.total; magicFindV = Number.isFinite(t) && t > 0 ? Math.round(t) : undefined; } catch { magicFindV = undefined; }
+const r = await moneyMethods(member, ctx, { magicFind: magicFindV });
 const list = r.methods || r;
 const rows = list.map(x => ({
   id: x.id, title: x.title, fit: x.fit ?? null, source: x.source ?? null, available: x.available !== false, ready: x.ready !== false,
