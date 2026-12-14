@@ -28,7 +28,8 @@ test('ориентир сообщества не вытесняет посчит
   const plan = moneyPlan(null, null, { list: [est, live] });
   assert.equal(plan.now[0].id, 'y');
   const only = moneyPlan(null, null, { list: [est] });
-  assert.match(only.summary, /общий ориентир/);
+  assert.match(only.summary, /общие ориентиры/);
+  assert.doesNotMatch(only.summary, /выгоднее всего/, 'ориентир не становится главной рекомендацией');
 });
 
 test('moneyMethods → moneyPlan: rankPerHour у каждого способа, сортировка по той же метрике', () => {
@@ -147,9 +148,10 @@ test('«Лучшее для тебя»: готовый личный расчёт
   assert.equal(plan.now[0].id, 'mine');
   assert.deepEqual(plan.groups.personal.map(x => x.id), ['mine']);
   assert.deepEqual(plan.groups.potential.map(x => x.id).sort(), ['est', 'market']);
-  // готовый, но темп типичный — ниже личного
+  // уверенность — метка, а не ступень: готовый способ с типичным темпом и бóльшим доходом выше
   const plan2 = moneyPlan(null, null, { list: [mk1('typ', 'profile', 25, true, { paceTypical: true }), mk1('mine', 'profile', 18, true)] });
-  assert.equal(plan2.now[0].id, 'mine');
+  assert.equal(plan2.now[0].id, 'typ');
+  assert.deepEqual(plan2.groups.personal.map(x => x.id), ['mine']);
   assert.match(moneyPlan(null, null, { list: [mk1('typ', 'market', 25, true, { paceTypical: true })] }).summary, /Темп в расчёте типичный/);
 });
 
@@ -159,4 +161,16 @@ test('fit по входам формулы: свой Farming Fortune — profile
   assert.equal(f.paceTypical, true);
   const g = moneyMethods(memberOwnerCat(), ctxFrom(), {}).find(x => x.id === 'farming');
   assert.equal(g.fit, 'market', 'Farming Fortune по броне — оценка, а не число игрока');
+});
+
+test('свой темп не поднимает способ выше в 30 раз более выгодного (ревью 14.12: Diana 60 нор/ч против гемов)', () => {
+  const gems = { id: 'gemstones', title: 'Добыча гемов', mode: 'active', available: true, ready: true, source: 'live', fit: 'profile', paceTypical: true, coinsPerHour: 23_390_000, coinsPerHourRange: null, missing: [], sourceText: 'расчёт' };
+  const diana = { id: 'diana', title: 'Diana', mode: 'active', available: true, ready: true, source: 'live', fit: 'profile', paceTypical: false, coinsPerHour: 782_000, coinsPerHourRange: [600_000, 782_000], missing: [], sourceText: 'расчёт' };
+  const plan = moneyPlan(null, null, { list: [diana, gems] });
+  assert.equal(plan.now[0].id, 'gemstones');
+  assert.match(plan.summary, /Добыча гемов/);
+  // Diana без своего темпа — ориентир: в главную рекомендацию не попадает, даже если других вариантов нет
+  const dEst = { ...diana, fit: 'estimate', source: 'estimate', paceTypical: false };
+  assert.doesNotMatch(moneyPlan(null, null, { list: [dEst] }).summary, /выгоднее всего/);
+  assert.equal(moneyPlan(null, null, { list: [dEst, gems] }).now[0].id, 'gemstones');
 });

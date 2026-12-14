@@ -1,5 +1,7 @@
 // Сравнение «Заработка» на одном снимке без деплоя:
-//   node scripts/money-compare.mjs --prices <prices.json.gz> --neu <папка NEU-REPO> [--member <member.json>] [--catalog <catalog.json.gz>] [--out <файл.json>]
+//   node scripts/money-compare.mjs --prices <prices.json.gz> --neu <папка NEU-REPO> [--member <member.json>] [--catalog <catalog.json.gz>]
+//     [--mayor «Marina (министр Diana)»] [--perks «Mythological Ritual,…»] [--burrows N] [--out <файл.json>]
+// Мэр и перки — как на сервере (analysis/money.js refreshMayor/activePerks); можно взять из снимка цен (поля mayor, perks).
 // prices — { bazaar: { id: строка parseBazaar }, npc: { id: цена }, bin?: { id: { price, count } } }; member — разобранный профиль
 // (parse/profile.js), обезличенный. Без --member берётся тестовый профиль новичка. Запуск на двух версиях core
 // (git worktree старого коммита) на одних и тех же файлах даёт честное «до/после».
@@ -34,7 +36,11 @@ else member = (await import(pathToFileURL(path.join(root, 'test/fixtures/newbie.
 // Magic Find игрока — как на сервере (analysis/money.js memberMf)
 let magicFindV;
 try { const { magicFind } = await mod('src/calc/magic-find.js'); const t = magicFind(member, { constants: neu.constants })?.total; magicFindV = Number.isFinite(t) && t > 0 ? Math.round(t) : undefined; } catch { magicFindV = undefined; }
-const r = await moneyMethods(member, ctx, { magicFind: magicFindV });
+const mayor = arg('mayor') ?? P.mayor ?? undefined;
+const perksArg = arg('perks') ?? (Array.isArray(P.perks) ? P.perks.join(',') : null);
+const perks = perksArg != null ? perksArg.split(',').map(x => x.trim()).filter(Boolean) : undefined;
+const burrows = Number(arg('burrows')) || undefined;
+const r = await moneyMethods(member, ctx, { magicFind: magicFindV, mayor, perks, dianaBurrows: burrows });
 const list = r.methods || r;
 const rows = list.map(x => ({
   id: x.id, title: x.title, fit: x.fit ?? null, source: x.source ?? null, available: x.available !== false, ready: x.ready !== false,
@@ -43,6 +49,6 @@ const rows = list.map(x => ({
 const cat = x => (!x.available ? 'недоступен' : x.fit === 'sessions' ? 'свои сессии' : x.fit === 'profile' ? (x.paceTypical ? 'по профилю, темп типичный' : 'по профилю') : x.fit === 'market' ? 'рынок, темп типичный' : x.fit === 'estimate' ? 'ориентир' : 'нет данных');
 const stats = {};
 for (const x of rows) stats[cat(x)] = (stats[cat(x)] || 0) + 1;
-const out = { core: JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version, total: rows.length, stats, rows };
+const out = { mayor: mayor || null, perks: perks || null, burrows: burrows || null, core: JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version, total: rows.length, stats, rows };
 if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(out, null, 1));
-console.log(JSON.stringify({ core: out.core, total: out.total, stats }, null, 1));
+console.log(JSON.stringify({ core: out.core, mayor: out.mayor, perks: out.perks, burrows: out.burrows, total: out.total, stats }, null, 1));
