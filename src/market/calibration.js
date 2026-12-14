@@ -31,12 +31,15 @@ const METHOD_ID = /^[a-z0-9-]{1,40}$/;
 export function parseSessionsQuery(str, now = Date.now()) {
   if (typeof str !== 'string' || !str) return [];
   const out = [];
-  for (const part of str.slice(0, 4000).split(',')) {
+  if (str.length > 4000) return [];
+  for (const part of str.split(',')) {
     const [method, m, c] = part.split(':');
+    if (!/^\d+(\.\d+)?$/.test(m || '') || !/^-?\d+(\.\d+)?$/.test(c || '')) continue;
     const minutes = Number(m), coins = Number(c);
     if (!METHOD_ID.test(method || '') || !(minutes > 0 && minutes <= 30 * 24 * 60) || !Number.isFinite(coins) || Math.abs(coins) > 1e11) continue;
     if (out.some(s => s.method === method)) continue;
-    out.push({ method, minutes, coins, ts: now });
+    // метка времени — начало часа: одинаковый запрос в течение часа даёт тот же ключ кэша расчёта
+    out.push({ method, minutes, coins, ts: Math.floor(now / 3600_000) * 3600_000 });
     if (out.length >= 100) break;
   }
   return out;
@@ -47,5 +50,5 @@ export function sessionsQueryError(str) {
   if (str == null || str === '') return null;
   const parts = String(str).split(',');
   if (parts.length > 100 || String(str).length > 4000) return 'sessions — не больше 100 способов';
-  return parseSessionsQuery(String(str)).length === parts.length ? null : 'sessions — список «id:минуты:монеты» через запятую (минуты 1–43200)';
+  return new Set(parts.map(p => p.split(':')[0])).size === parts.length && parseSessionsQuery(String(str)).length === parts.length ? null : 'sessions — список «id:минуты:монеты» через запятую (минуты 1–43200)';
 }

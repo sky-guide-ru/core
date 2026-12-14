@@ -326,7 +326,13 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const range0 = def.range && !computed?.coinsPerHour ? def.range.map(x => x * M)
       : computed?.range && computed.coinsPerHour ? [Math.min(computed.range[0], computed.coinsPerHour), Math.max(computed.range[1], computed.coinsPerHour)] : null;
     const range = range0 && k !== 1 ? range0.map(x => x * k) : range0;
-    const personal = personalRate(opts.sessions, def.id, ctx.now ?? Date.now());
+    // Свои сессии: способ на удаче требует больше минут — одна удачная сессия (питомец Scatha) не должна стать «твоим темпом»
+    const bd0 = computed?.breakdown?.rows || (Array.isArray(computed?.breakdown) ? computed.breakdown : null);
+    const tot0 = bd0?.length ? bd0.reduce((a, r) => a + Math.max(0, r.perHour || 0), 0) : 0;
+    const luck0 = tot0 > 0 ? bd0.filter(r => r.rare).reduce((a, r) => a + Math.max(0, r.perHour || 0), 0) / tot0 : computed?.luckShare ?? 0;
+    const sessionsNeed = sessionsMinutesNeeded(luck0);
+    const personal0 = personalRate(opts.sessions, def.id, ctx.now ?? Date.now());
+    const personal = personal0 && personal0.minutes >= sessionsNeed ? personal0 : null;
     const coinsPerHour = personal?.coinsPerHour ?? (computed?.coinsPerHour ? computed.coinsPerHour * k : null) ?? (range ? (range[0] + range[1]) / 2 : null);
     const source = personal ? 'personal' : computed?.coinsPerHour ? 'live' : def.range ? 'estimate' : null;
     const dropPrices = (typeof def.drops === 'function' ? def.drops(ctx) : def.drops || []).map(id => {
@@ -420,7 +426,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       // startKnown: false — вложения не известны полностью (нет цены, закрыт инвентарь, требование не видно); «без вложений» тогда не пишем
       startKnown: startUnknown.length === 0, startUnknown,
       paybackHours: buyCost && coinsPerHour ? Math.round(buyCost / coinsPerHour * 10) / 10 : null,
-      basis, luckShare,
+      basis, luckShare, sessionsNeed,
       upgrades: ups ? ups.list.map(u => ({ ...u, gainPerHour: Math.round(u.gainPerHour * k) })) : null,
       // future — весь совместимый набор (а не только показанные 8 шагов), firstStep — эффект первого шага списка
       future: ups ? Math.round(ups.future * k) : null,
@@ -443,6 +449,9 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
   // Порядок карточек — тот же, что у плана (methodTier): готовые с расчётом, потом с докупкой, потом ориентиры, потом закрытые
   return out.sort((a, b) => methodTier(a) - methodTier(b) || (b.mode === 'active') - (a.mode === 'active') || expectedPerHour(b) - expectedPerHour(a));
 }
+
+/** Сколько минут своих сессий за 30 дней нужно, чтобы считать способ по ним: чем больше дохода от удачи, тем дольше. */
+export const sessionsMinutesNeeded = luck => (luck >= 0.5 ? 180 : luck >= 0.2 ? 60 : 30);
 
 const isEstimate = x => x.fit === 'estimate' || x.source === 'estimate';
 /**

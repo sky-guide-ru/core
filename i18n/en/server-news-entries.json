@@ -746,5 +746,7 @@
  "Окупаемость в часах игры; дни — по выбранным часам в день.": "Payback in hours of play; days use the chosen hours per day.",
  "«Заработок» по своим сессиям": "«Money» from your own sessions",
  "В окне способа в [Заработке](money) записываются свои сессии: сколько минут играл и сколько монет вышло.": "In the method window in [Money](money) you can log your sessions: minutes played and coins earned.",
- "Набралось 30 минут за месяц — доход способа считается по этим записям, с меткой «по твоим сессиям».": "Once 30 minutes are logged in a month, the method's income is calculated from these records, marked «from your sessions»."
+ "Набралось 30 минут за месяц — доход способа считается по этим записям, с меткой «по твоим сессиям».": "Once 30 minutes are logged in a month, the method's income is calculated from these records, marked «from your sessions».",
+ "В окне способа в [Заработке](money) записываются свои сессии: время игры и заработанные монеты.": "In the method window in [Money](money) you can log sessions: playtime and coins earned.",
+ "Набралось 30 минут за месяц — доход способа считается по этим записям; для способов на удаче нужно до 3 часов.": "After 30 minutes in a month, the method's income is calculated from these records; luck-heavy methods need up to 3 hours."
 }
