@@ -2,6 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.69
+- market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.
+- market: «С улучшениями» — один совместимый набор (`upgradeSet`, `rankUpgrades`): по вещи на место, пороги тиков вместе, без цены не как бесплатно.
+- market, гемы: статы по источникам, «сейчас надето», способность кирки из профиля, зоны и перки (Scatha, Bal), Lapidary, темп 70% как допущение (`gemUptime`), порог тиков, смешанная продажа по формам (`valueOf` → `channels`), чувствительность к цене и спросу; Divan's Drill — Auction House с продажей старого или Forge.
+- market, Diana: доход с норы по `guides/diana-view.js` (`dianaMoney`), своё число нор в час (`dianaBurrows`); Magic Find по правилу 0.27.3.
+- catalog: `catalog/data/mining-facts.json` (зоны гемов, перки питомцев, способности, Lapidary, Front Loaded).
+- guides: Mining Master — Flawed, Gemstone Infusion — 120 с.
+- news: «Заработок»: точнее гемы и Diana (RU и EN).
+
 ## 0.5.68
 - i18n: перевод вкладки «Путь» страницы «Что делать» (`client-pages-RoutePlan.json`).
 

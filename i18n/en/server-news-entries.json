@@ -738,5 +738,10 @@
  "В [«Что делать»](roadmap/route) выбирается одно направление, шаги идут дорожками: Dungeons, Slayers, Kuudra и другие.": "[What to do](roadmap/route) starts with one direction; steps run as lanes: Dungeons, Slayers, Kuudra and others.",
  "Закрытые цели стоят на той же дорожке с причиной: не хватает силы, монет, уровня или идёт не то событие.": "Locked goals sit on the same lane with the reason: not enough power, coins or levels, or the wrong event.",
  "Переключатель «покупать / фармить» меняет шаги: при «покупать» вещи дороже свободных монет уходят в закрытые.": "The “buy / farm” switch changes the steps: with “buy”, items above free coins move to the locked ones.",
- "Прежний план остался на вкладке «Шаги».": "The previous plan stays on the Steps tab."
+ "Прежний план остался на вкладке «Шаги».": "The previous plan stays on the Steps tab.",
+ "«Заработок»: точнее гемы и Diana": "Money: more accurate gemstones and Diana",
+ "Ошибка в расчёте: добыча гемов в [Заработке](money) не учитывала Scatha на дрели и выбранную способность кирки.": "Calculation error: gemstone mining in [Money](money) ignored Scatha on a drill and the selected pickaxe ability.",
+ "В окне гемов видны статы по источникам, порог тиков, продажа по формам и что надето сейчас.": "The gemstone window shows stats by source, the tick threshold, selling by form and what is worn now.",
+ "Для Diana можно вписать своё число нор в час: доход считается по Griffin, лопате и Magic Find.": "Diana accepts your own burrows per hour: income is based on your Griffin, spade and Magic Find.",
+ "Окупаемость в часах игры; дни — по выбранным часам в день.": "Payback in hours of play; days use the chosen hours per day."
 }

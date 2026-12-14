@@ -37,5 +37,16 @@
  "Идёт Mythological Ritual (перк Diana)": "Mythological Ritual is on (Diana's perk)",
  "сейчас мэр {0}, у министра перка нет": "the mayor now is {0}, the minister doesn't have the perk",
  "темп — типичная оценка": "pace is a typical estimate",
- "ориентир сообщества": "community estimate"
+ "ориентир сообщества": "community estimate",
+ "Griffin Common (своего нет: без Griffin мобы из нор не выходят)": "Griffin Common (you have none: without Griffin no mobs come out of burrows)",
+ "{0} {1}% мобов": "{0} {1}% of mobs",
+ "Одна нора при {0}, {1} и Magic Find {2}: ≈{3}, из них редкие дропы (шанс 5% и ниже) ≈{4} — это в среднем за долгий срок. 75% нор — моб ({5}), 25% — сокровище ≈{6}. Magic Find с 0.27.3 умножает весь дроп мобов, сокровища — нет.{7}": "One burrow with {0}, {1} and Magic Find {2}: ≈{3}, of which rare drops (5% chance or lower) ≈{4} — that's a long-run average. 75% of burrows are mobs ({5}), 25% are treasure ≈{6}. Since 0.27.3 Magic Find multiplies all mob drops, not treasure.{7}",
+ "Ancestral Spade (в профиле лопаты нет)": "Ancestral Spade (no spade in the profile)",
+ " При {0} норах в час: ≈{1}/ч, без редких ≈{2}/ч.": " At {0} burrows per hour: ≈{1}/h, without rare drops ≈{2}/h.",
+ " Сколько нор в час — впиши своё число: без него показываем общий ориентир.": " Enter your burrows per hour: without it a general estimate is shown.",
+ "{0} нор в час — твоё число": "{0} burrows per hour — your number",
+ "{0}: цены нет": "{0}: no price",
+ "инвентарь закрыт в API: не видно, что уже есть": "inventory API is closed: can't see what you already own",
+ "{0}: не видно в профиле": "{0}: not visible in the profile",
+ " Это общий ориентир, а не расчёт по твоему профилю.": " This is a general estimate, not a calculation for your profile."
 }
