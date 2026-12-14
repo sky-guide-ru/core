@@ -743,5 +743,8 @@
  "Ошибка в расчёте: добыча гемов в [Заработке](money) не учитывала Scatha на дрели и выбранную способность кирки.": "Calculation error: gemstone mining in [Money](money) ignored Scatha on a drill and the selected pickaxe ability.",
  "В окне гемов видны статы по источникам, порог тиков, продажа по формам и что надето сейчас.": "The gemstone window shows stats by source, the tick threshold, selling by form and what is worn now.",
  "Для Diana можно вписать своё число нор в час: доход считается по Griffin, лопате и Magic Find.": "Diana accepts your own burrows per hour: income is based on your Griffin, spade and Magic Find.",
- "Окупаемость в часах игры; дни — по выбранным часам в день.": "Payback in hours of play; days use the chosen hours per day."
+ "Окупаемость в часах игры; дни — по выбранным часам в день.": "Payback in hours of play; days use the chosen hours per day.",
+ "«Заработок» по своим сессиям": "«Money» from your own sessions",
+ "В окне способа в [Заработке](money) записываются свои сессии: сколько минут играл и сколько монет вышло.": "In the method window in [Money](money) you can log your sessions: minutes played and coins earned.",
+ "Набралось 30 минут за месяц — доход способа считается по этим записям, с меткой «по твоим сессиям».": "Once 30 minutes are logged in a month, the method's income is calculated from these records, marked «from your sessions»."
 }

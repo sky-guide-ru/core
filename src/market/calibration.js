@@ -21,3 +21,31 @@ export function personalRate(sessions, method, now = Date.now()) {
   const coins = list.reduce((s, x) => s + x.coins, 0);
   return { coinsPerHour: coins / (minutes / 60), sessions: list.length, minutes };
 }
+
+const METHOD_ID = /^[a-z0-9-]{1,40}$/;
+/**
+ * Свои сессии игрока из строки запроса: «id:минуты:монеты,…» — суммы по способу за 30 дней, которые хранит браузер
+ * игрока (на сервере ничего не сохраняем). Неверные куски молча отбрасываются; не больше 100 способов.
+ * @returns {Session[]}
+ */
+export function parseSessionsQuery(str, now = Date.now()) {
+  if (typeof str !== 'string' || !str) return [];
+  const out = [];
+  for (const part of str.slice(0, 4000).split(',')) {
+    const [method, m, c] = part.split(':');
+    const minutes = Number(m), coins = Number(c);
+    if (!METHOD_ID.test(method || '') || !(minutes > 0 && minutes <= 30 * 24 * 60) || !Number.isFinite(coins) || Math.abs(coins) > 1e11) continue;
+    if (out.some(s => s.method === method)) continue;
+    out.push({ method, minutes, coins, ts: now });
+    if (out.length >= 100) break;
+  }
+  return out;
+}
+
+/** Проверка строки ?sessions= для /v1: null — всё в порядке, иначе текст ошибки. */
+export function sessionsQueryError(str) {
+  if (str == null || str === '') return null;
+  const parts = String(str).split(',');
+  if (parts.length > 100 || String(str).length > 4000) return 'sessions — не больше 100 способов';
+  return parseSessionsQuery(String(str)).length === parts.length ? null : 'sessions — список «id:минуты:монеты» через запятую (минуты 1–43200)';
+}

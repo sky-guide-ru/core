@@ -5,6 +5,7 @@ import path from 'node:path';
 import { config } from '../config.js';
 import { prices } from '../prices.js';
 import { neu, itemName } from '../neu.js';
+export { parseSessionsQuery, sessionsQueryError } from '../market/calibration.js';
 import { magicFind } from '../calc/magic-find.js';
 import { getElection, getFireSales, getBingoResource } from '../hypixel.js';
 import { setElection, setFireSales, setBingo, activePerks } from '../calendar/index.js';
@@ -127,7 +128,9 @@ function methodOpts(extra = {}, member = null) {
     forgeSlots: mine ? s.forgeSlots ?? undefined : undefined, quickForge: mine ? s.quickForge ?? undefined : undefined,
     mayor: s.mayor || s.mayorAuto || undefined,
     // перки мэра и министра для множителей дохода; если мэра задали вручную, живые перки не подставляем
-    perks: s.mayor ? [] : activePerks(), sessions: mine ? moneyState.sessions : [], collections: craftCollections || undefined, ...extra,
+    perks: s.mayor ? [] : activePerks(), collections: craftCollections || undefined, ...extra,
+    // свои сессии: у владельца — записанные на сервере, у любого игрока — присланные его браузером (?sessions=)
+    sessions: [...(mine ? moneyState.sessions : []), ...(Array.isArray(extra.sessions) ? extra.sessions : [])],
   };
 }
 

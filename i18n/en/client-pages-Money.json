@@ -377,5 +377,15 @@
  "по ценам, темп типичный": "market prices, typical pace",
  "общий ориентир": "general estimate",
  "по профилю, темп типичный": "profile-based, typical pace",
- "Насколько расчёт учитывает твой профиль": "How much the calculation uses your profile"
+ "Насколько расчёт учитывает твой профиль": "How much the calculation uses your profile",
+ "Мои сессии": "My sessions",
+ "Сколько минут играл этим способом и сколько монет вышло (вместе с проданным дропом). Когда за 30 дней наберётся 30 минут, доход считается по твоим сессиям. Записи хранятся в этом браузере.": "How many minutes you played this method and how many coins it made (including sold drops). Once you log 30 minutes within 30 days, income is calculated from your sessions. Records are kept in this browser.",
+ "Минут {0}": "Minutes {0}",
+ "Заработал {0}": "Earned {0}",
+ "напр. 12.5m": "e.g. 12.5m",
+ "Записать": "Save",
+ "Удалить запись": "Delete record",
+ "В час по твоим сессиям": "Per hour from your sessions",
+ "Ещё {0} мин до своего расчёта": "{0} more min until your own rate",
+ "С докупкой": "Needs purchases"
 }
