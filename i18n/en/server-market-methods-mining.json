@@ -38,7 +38,6 @@
  ", с Mole": ", with Mole",
  "Черви и Scatha": "Worms and Scatha",
  "Копаешь Hard Stone в Crystal Hollows: с шансом 1 на 600 за блок вылезает червь (80% Stoneworm, 20% Scatha), потом 30 секунд перерыв. Scatha даёт Worm Membrane, Fine гемы и редкого питомца Scatha.": "You mine Hard Stone in the Crystal Hollows: with a 1 in 600 chance per block a worm comes out (80% Stoneworm, 20% Scatha), then a 30-second cooldown. Scatha gives Worm Membrane, Fine gems and the rare Scatha pet.",
- "Считаем {0} (кулдаун 30 с не даёт больше 120). Больше всего дают: {1}. Питомец Scatha выпадает с 0,24% Scatha (Rare/Epic/Legendary вместе), поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.": "We count {0} (the 30 s cooldown allows no more than 120). Most value comes from: {1}. The Scatha pet drops from 0.24% of Scathas (Rare/Epic/Legendary combined), so most of the income is its expected price: a short session may not see it.",
  "червей": "worms",
  "червя": "worms",
  "Яйца гоблинов в Goblin Holdout": "Goblin eggs in the Goblin Holdout",
@@ -143,5 +142,6 @@
  " Способность: Gemstone Infusion (камни инструмента вдвое на {0} с из 120).": " Ability: Gemstone Infusion (tool gemstones doubled for {0} s out of 120).",
  " Sheer Force на гемы не действует, в расчёте без способности.": " Sheer Force doesn't work on gemstones; calculated without an ability.",
  " Выбранная способность ({0}) в расчёт не входит.": " The selected ability ({0}) is not part of the calculation.",
- "Включай Gemstone Infusion на каждой жиле: камни в инструменте действуют вдвое {0} с из 120.": "Use Gemstone Infusion on every vein: tool gemstones count double for {0} s out of 120."
+ "Включай Gemstone Infusion на каждой жиле: камни в инструменте действуют вдвое {0} с из 120.": "Use Gemstone Infusion on every vein: tool gemstones count double for {0} s out of 120.",
+ "Считаем {0} (кулдаун 30 с не даёт больше 120). Больше всего дают: {1}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.": "We count {0} (the 30 s cooldown allows no more than 120). Most value comes from: {1}. The Scatha pet (Common only since 01.12.2026) drops from 0.75% of Scathas, so most of the income is its expected price: a short session may not see it."
 }

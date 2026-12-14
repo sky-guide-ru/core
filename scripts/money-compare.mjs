@@ -2,7 +2,8 @@
 //   node scripts/money-compare.mjs --prices <prices.json.gz> --neu <папка NEU-REPO> [--member <member.json>] [--catalog <catalog.json.gz>]
 //     [--mayor «Marina (министр Diana)»] [--perks «Mythological Ritual,…»] [--burrows N] [--out <файл.json>]
 // Мэр и перки — как на сервере (analysis/money.js refreshMayor/activePerks); можно взять из снимка цен (поля mayor, perks).
-// prices — { bazaar: { id: строка parseBazaar }, npc: { id: цена }, bin?: { id: { price, count } } }; member — разобранный профиль
+// prices — { bazaar: { id: строка parseBazaar }, npc: { id: цена }, bin?: { id: { price, count, median?, sold24?, sold7? } } }
+// (bin — из /v1/auctions; median/sold24/sold7 превращаются в хранилище продаж, как у сервера); member — разобранный профиль
 // (parse/profile.js), обезличенный. Без --member берётся тестовый профиль новичка. Запуск на двух версиях core
 // (git worktree старого коммита) на одних и тех же файлах даёт честное «до/после».
 import fs from 'node:fs';
@@ -21,12 +22,24 @@ const { moneyMethods } = await mod('src/market/methods.js');
 const { loadNeuDir } = await mod('src/neu.js');
 
 const P = readJson(arg('prices'));
+// Продажи аукциона из снимка /v1/auctions: число за 24 ч / 7 дней и медиана → то же хранилище, что ведёт сервер (market/auctions.js)
+function soldFrom(bin = {}) {
+  const t = Date.parse(P.takenAtAh || P.takenAt) || Date.now();
+  const store = { samples: {}, hourly: {} };
+  for (const [k, b] of Object.entries(bin)) {
+    if (!(b?.median > 0) || !(b.sold24 > 0 || b.sold7 > 0)) continue;
+    const d24 = b.sold24 || 0, rest = Math.max(0, (b.sold7 || 0) - d24);
+    store.hourly[k] = [...(rest ? [[t - 3 * 86400e3, rest, rest * b.median]] : []), ...(d24 ? [[t - 3600e3, d24, d24 * b.median]] : [])];
+    store.samples[k] = [[t - 3600e3, b.median], [t - 3600e3, b.median], [t - 3600e3, b.median]];
+  }
+  return store;
+}
 const neu = loadNeuDir(arg('neu'));
 const now = Date.parse(P.takenAt) || Date.now();
 const catalog = arg('catalog') ? readJson(arg('catalog')) : null;
 const ctx = {
   bazaar: new Map(Object.entries(P.bazaar || {})), bin: new Map(Object.entries(P.bin || {})), binVar: new Map(),
-  history: {}, binHistory: {}, sold: new Map(), constants: neu.constants, items: neu.items, catalog,
+  history: {}, binHistory: {}, sold: soldFrom(P.bin), constants: neu.constants, items: neu.items, catalog,
   npc: new Map(Object.entries(P.npc || {})), name: id => neu.items.get(id)?.name || id, kind: () => null, tax: 0.01125, now,
 };
 let member;

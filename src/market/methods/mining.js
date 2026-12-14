@@ -512,7 +512,7 @@ export const MINING_METHODS = [
     req: m => [hollowsReq(m)],
     compute: (ctx) => {
       const r = twoRates(ctx, WORM_LOOT, RATES.worms);
-      return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha выпадает с 0,24% Scatha (Rare/Epic/Legendary вместе), поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.`,
+      return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.`,
         { breakdown: breakdownOf(ctx, [{ loot: WORM_LOOT }], RATES.worms[1]), breakdownUnit: 'червя' });
     },
     drops: ['WORM_MEMBRANE', 'SCATHA;0', 'DWARVEN_OS_BLOCK_BRAN'],
