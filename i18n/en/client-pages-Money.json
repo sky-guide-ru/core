@@ -431,5 +431,15 @@
  "Что выбрать сейчас": "What to pick now",
  "развернуть": "expand",
  "Пока нечего показать.": "Nothing to show yet.",
- "Сколько минут играл этим способом и сколько монет вышло (вместе с проданным дропом). Когда за 30 дней наберётся {0} игры, доход считается по твоим сессиям{1}.{2} Записи хранятся в этом браузере.": "How many minutes you played this method and how many coins it made (including sold drops). Once {0} of play are logged within 30 days, income is calculated from your sessions{1}.{2} Records are kept in this browser."
+ "Сколько минут играл этим способом и сколько монет вышло (вместе с проданным дропом). Когда за 30 дней наберётся {0} игры, доход считается по твоим сессиям{1}.{2} Записи хранятся в этом браузере.": "How many minutes you played this method and how many coins it made (including sold drops). Once {0} of play are logged within 30 days, income is calculated from your sessions{1}.{2} Records are kept in this browser.",
+ "Сколько минут играл этим способом и сколько монет вышло (вместе с проданным дропом). {0}{1} Записи хранятся в этом браузере.": "How many minutes you played this method and how many coins it made (including sold drops). {0}{1} Records are kept in this browser.",
+ "По одним монетам свой расчёт у этого способа не делаем: главный редкий дроп выпадает так редко, что даже за 100 часов результат — скорее везение.": "This method is not calculated from coins alone: the main rare drop is so rare that even 100 hours of results are mostly luck.",
+ "Когда за 30 дней наберётся {0} игры, доход считается по твоим сессиям{1}.": "Once {0} of play are logged within 30 days, income is calculated from your sessions{1}.",
+ " (у способа много удачи: главный редкий дроп выпадает в среднем раз в {0} ч, нужно хотя бы три таких срока)": " (this method is luck-heavy: the main rare drop falls on average once per {0} h, at least three such periods are needed)",
+ "Вышло у тебя за {0} мин, в час": "You made in {0} min, per hour",
+ "Твой темп: {0} {1} в час — доход в шапке по нему, редкие дропы по шансам": "Your pace: {0} {1} per hour — the headline income uses it, rare drops by their chances",
+ "Свой расчёт — только по числу действий": "Own calculation — only by the number of actions",
+ "Доход в шапке — по твоим сессиям": "Headline income — from your sessions",
+ " (кошелёк {0} + банк {1}{2})": " (purse {0} + bank {1}{2})",
+ " + личный банк {0}": " + personal bank {0}"
 }

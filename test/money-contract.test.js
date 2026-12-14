@@ -280,7 +280,7 @@ test('подборки: «Надёжное» только с известной 
   assert.deepEqual(p.reliable.map(x => x.id), ['calm'], 'неизвестная удача не «надёжная», 70% удачи тоже');
   assert.equal(p.reliable[0].stablePerHour, Math.round(8 * M * 0.9));
   assert.deepEqual(p.unknownLuck.map(x => x.id), ['unk']);
-  assert.deepEqual(p.budget, { purse: 5 * M, bank: 20 * M, total: 25 * M });
+  assert.deepEqual(p.budget, { purse: 5 * M, bank: 20 * M, personalBank: 0, total: 25 * M });
   const up = p.perspective.find(x => x.id === 'calm');
   assert.equal(up.kind, 'upgrades');
   assert.equal(up.coins, 30 * M);

@@ -338,7 +338,7 @@ function mobCompute(key, extra = '') {
     const top = b.rows.slice(0, 5);
     return {
       coinsPerHour: Math.round((a.perHour + b.perHour) / 2), range: [Math.round(a.perHour), Math.round(b.perHour)], actionRate: def.rate, actionLabel: 'убийств',
-      detail: tx`С одного моба в среднем ${fmtC(a.perKill + def.coins)}: частые дропы ${fmtC(a.steadyPerKill + def.coins)}, редкие ${fmtC(a.rarePerKill)}${def.mf ? tx`–${fmtC(b.rarePerKill)} (Magic Find ${mfLo}–${mfHi})` : ''}. Темп ${fmtN(lo)}–${fmtN(hi)} убийств в час. Самое ценное: ${top.map(r => tx`${r.name} (${pct(r.chance)}, ${fmtC(r.unit)})`).join(', ')}.${b.capped.length ? tx` Рынок не заберёт всё сразу: ${b.capped.join(', ')}, продавай частями.` : ''} ${extra}`.trim(),
+      detail: tx`С одного моба в среднем ${fmtC(a.perKill + def.coins)}: частые дропы ${fmtC(a.steadyPerKill + def.coins)}${b.rarePerKill > 0 ? tx`, редкие ${fmtC(a.rarePerKill)}${def.mf ? tx`–${fmtC(b.rarePerKill)} (Magic Find ${mfLo}–${mfHi})` : ''}` : ', редких дропов нет'}. Темп ${fmtN(lo)}–${fmtN(hi)} убийств в час. Самое ценное: ${top.map(r => tx`${r.name} (${pct(r.chance)}, ${fmtC(r.unit)})`).join(', ')}.${b.capped.length ? tx` Рынок не заберёт всё сразу: ${b.capped.join(', ')}, продавай частями.` : ''} ${extra}`.trim(),
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: b.rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.qty, unit: r.unit, perKill: Math.round(r.perKill), perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.rare })),
     };

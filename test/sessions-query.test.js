@@ -45,3 +45,9 @@ test('по монетам способ на удаче ждёт трёх сро�
   assert.equal(sessionsMinutesNeeded(0.1, 500), 30);
 });
 
+
+test('порог своих сессий больше 100 часов — по одним монетам не считаем', async () => {
+  const { sessionsMinutesNeeded } = await import('../src/market/methods.js');
+  assert.equal(sessionsMinutesNeeded(0.9, 400), null);
+  assert.equal(sessionsMinutesNeeded(0.9, 30), 5400);
+});

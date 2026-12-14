@@ -346,9 +346,12 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const personal0 = personalRate(opts.sessions, def.id, ctx.now ?? Date.now());
     const byPace = personal0?.actionsPerHour > 0 && rate && (modelMid ?? raw) > 0;
     const personal = byPace ? { ...personal0, byPace: true, coinsPerHour: (modelMid ?? raw) * personal0.actionsPerHour / Math.sqrt(rate[0] * rate[1]) }
-      : personal0 && personal0.minutes >= sessionsNeed ? personal0 : null;
+      : personal0 && sessionsNeed != null && personal0.minutes >= sessionsNeed ? personal0 : null;
     const mid = !personal ? modelMid : null;
-    const norm = mid && raw > 0 ? mid / raw : 1;
+    // По своему темпу части дохода (разбор, улучшения) пересчитываются к нему же: шапка и строки «откуда деньги» сходятся
+    const norm = personal?.byPace && raw > 0 ? personal.coinsPerHour / raw : mid && raw > 0 ? mid / raw : 1;
+    // Строки разбора посчитаны на верхнем темпе модели (rate[1]): при своём темпе меняется и «раз в N ч»
+    const paceF = personal?.byPace ? personal0.actionsPerHour / rate[1] : 1;
     const kn = k * norm;
     const coinsPerHour = personal?.coinsPerHour ?? mid ?? raw ?? (range ? (range[0] + range[1]) / 2 : null);
     const source = personal ? 'personal' : computed?.coinsPerHour ? 'live' : def.range ? 'estimate' : null;
@@ -429,7 +432,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       rankPerHour: Math.round(expectedPerHour({ coinsPerHour, coinsPerHourRange: personal ? null : range })),
       sourceText: (computed?.sourceText && source !== 'personal' ? computed.sourceText : source === 'personal' ? (personal.byPace ? tx`по твоему темпу (${fmtN(Math.round(personal.actionsPerHour))} ${computed?.actionLabel || 'действий'} в час, сессий ${personal.sessions}), редкие дропы — по шансам` : tx`по твоим сессиям (${personal.sessions} шт.)`) : source === 'live' ? (range ? 'расчёт по текущим ценам и спросу: от осторожного до хорошего' : 'расчёт по текущим ценам') : source === 'estimate' ? 'ориентир сообщества для хорошей экипировки, до патча 0.27.3' : 'зависит от дня')
         + (!mode.market && source !== 'personal' ? tx`; в ${mode.label} продаёшь только NPC, поэтому реальный доход ниже` : ''),
-      detail: computed?.detail || null, top: scaleRows(computed?.top, norm), breakdown: scaleRows(computed?.breakdown, norm), breakdownUnit: computed?.breakdownUnit || null, meter: computed?.meter || null,
+      detail: computed?.detail || null, top: scaleRows(computed?.top, norm, paceF), breakdown: scaleRows(computed?.breakdown, norm, paceF), breakdownUnit: computed?.breakdownUnit || null, meter: computed?.meter || null,
       mayorNote: mayorNoteText(boost), mayorFactor: boost && boost.factor !== 1 ? boost.factor : null,
       dropPrices,
       marketNote: moving.length ? moving.map(d => tx`${d.name} ${d.d7 > 0 ? 'подорожал' : 'подешевел'} на ${Math.abs(d.d7).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}% за неделю`).join('; ') : null,
@@ -471,17 +474,19 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
 }
 
 // Строки «откуда деньги» и «что выгоднее» в той же шкале, что основная цифра (см. norm)
-const scaleRows = (rows, f) => (Array.isArray(rows) ? (f === 1 ? rows : rows.map(x => (x.perHour != null ? { ...x, perHour: Math.round(x.perHour * f) } : x))) : rows || null);
+const scaleRows = (rows, f, paceF = 1) => (Array.isArray(rows) ? (f === 1 && paceF === 1 ? rows : rows.map(x => (x.perHour != null ? { ...x, perHour: Math.round(x.perHour * f), ...(x.everyHours > 0 && paceF > 0 ? { everyHours: x.everyHours / paceF } : {}) } : x))) : rows || null);
 
 /** Способы без редких дропов по устройству (руда, урожай, крафт, перепродажа, проценты): доля удачи 0, а не «неизвестно». */
 const NO_DROP_LUCK = new Set(['gemstones', 'glacite-metals', 'mining-mithril', 'forge', 'farming', 'greenhouse', 'composter', 'craft-flip', 'npc-flip',
   'bazaar-flip', 'ah-snipe', 'book-combine', 'kat-flip', 'galatea-coupons', 'minions', 'bits-shop', 'bank-interest', 'crimson-sulphur']);
 
+export const SESSIONS_MAX_MIN = 6000;
 /** Сколько минут своих сессий за 30 дней нужно, чтобы считать способ по ним: чем больше дохода от удачи, тем дольше. */
 export const sessionsMinutesNeeded = (luck, rareEveryHours = null) => {
   if (!(luck >= 0.2)) return 30;
   // три средних срока до главного редкого дропа: для питомца Scatha (раз в ~12 ч) это ~36 ч, Divan's Alloy — сотни часов
-  if (rareEveryHours > 0) return Math.max(60, Math.ceil(rareEveryHours * 3 * 60));
+  // больше 100 часов за месяц — по одним монетам свой расчёт не делаем (null): только по числу действий или по модели
+  if (rareEveryHours > 0) { const m = Math.max(60, Math.ceil(rareEveryHours * 3 * 60)); return m > SESSIONS_MAX_MIN ? null : m; }
   return luck >= 0.5 ? 180 : 60;
 };
 
@@ -538,7 +543,8 @@ const perHourText = x => {
   const [lo, hi] = x.coinsPerHourRange || [];
   const n = v => (v / M).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
   // Главная цифра везде одна — coinsPerHour (середина диапазона); разброс — отдельно, после неё
-  return lo > 0 && hi > lo * 1.05 ? tx`${fmtM(x.coinsPerHour)} в час, разброс ${n(lo)}–${n(hi)} млн` : tx`${fmtM(x.coinsPerHour)} в час`;
+  const m2 = v => tx`${(v / M).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} млн`; // как на карточке
+  return lo > 0 && hi > lo * 1.05 ? tx`${m2(x.coinsPerHour)} в час, разброс ${n(lo)}–${n(hi)} млн` : tx`${m2(x.coinsPerHour)} в час`;
 };
 
 /**
@@ -606,7 +612,9 @@ export function pickCategories(member, ready, active, next, list) {
   const purse = Number(member?.purse ?? member?.currencies?.coin_purse) || 0;
   const bankRaw = member?.bank;
   const bank = Number.isFinite(Number(bankRaw)) && bankRaw != null ? Number(bankRaw) : null;
-  const budget = { purse: Math.round(purse), bank: bank == null ? null : Math.round(bank), total: Math.round(purse + (bank || 0)) };
+  const personalBank = Number(member?.personalBank) || 0;
+  // как liquid(): кошелёк, Bank и личный Bank
+  const budget = { purse: Math.round(purse), bank: bank == null ? null : Math.round(bank), personalBank: Math.round(personalBank), total: Math.round(purse + (bank || 0) + personalBank) };
   const lo = x => (x.coinsPerHourRange ? x.coinsPerHourRange[0] : x.coinsPerHour) || 0;
   const best = ready.slice(0, 3).map(x => ({ id: x.id, title: x.title, coinsPerHour: x.coinsPerHour, range: x.coinsPerHourRange || null, luckShare: x.luckShare, fit: x.fit, paceTypical: !!x.paceTypical }));
   const known = ready.filter(x => x.luckShare != null);
@@ -651,7 +659,8 @@ export function pickCategories(member, ready, active, next, list) {
   }
   for (const p of persp) p.affordable = p.coins <= budget.total;
   persp.sort((a, b) => b.gainPerHour - a.gainPerHour);
-  return { best, reliable, unknownLuck, perspective: persp.slice(0, 8), budget, reliableLuck: RELIABLE_LUCK };
+  // весь список: сайт сам сортирует по приросту или окупаемости и фильтрует по бюджету
+  return { best, reliable, unknownLuck, perspective: persp.slice(0, 30), budget, reliableLuck: RELIABLE_LUCK };
 }
 
 export { buyPrice };

@@ -160,7 +160,13 @@ export const CRIMSON_METHODS = [
       const KPH = [8, 14];
       const all = Object.values(MINIBOSS_LOOT);
       // Боссы чередуются: берём среднее по четырём на одно убийство
-      const avg = all.flatMap(b => b.drops.map(x => ({ ...x, q: x.q / all.length })));
+      // шанс на одно убийство = шанс у своего босса / 4 (Lumino Fiber — только с Ashfang, 25%); общий дроп (Magma Urchin) складывается
+      const merged = new Map();
+      for (const x of all.flatMap(b => b.drops)) {
+        const k = `${x.id}|${x.q}`, m = merged.get(k);
+        if (m) m.c += x.c / all.length; else merged.set(k, { ...x, c: x.c / all.length });
+      }
+      const avg = [...merged.values()];
       const { lo, hi } = band(ctx, avg, KPH);
       if (!hi.perHour) return null;
       const per = all.map(b => ({ b, v: dropIncome(ctx, b.drops, 1, 'offer').perKill })).sort((a, b) => b.v - a.v);
