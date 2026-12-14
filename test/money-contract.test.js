@@ -228,11 +228,63 @@ test('план: убыточный способ не рекомендуется 
   const unk = moneyPlan(null, null, { list: [mk1('r', { coinsPerHour: 2 * M }), mk1('unk', { ready: false, unknownReq: true, coinsPerHour: 9 * M, missing: [] })] });
   assert.deepEqual(unk.next, []);
   assert.deepEqual(unk.groups.potential, []);
-  // «Следующая цель» показывает тот же разброс, по которому её выбрали
+  // «Следующая цель» показывает ту же главную цифру, что карточка, и разброс отдельно
   const rng = moneyPlan(null, null, { list: [
     mk1('top', { coinsPerHour: 10 * M, coinsPerHourRange: [8 * M, 12 * M] }),
     mk1('nx', { ready: false, coinsPerHour: 9 * M, coinsPerHourRange: [9 * M, 13 * M], missing: ['вещь'] }),
   ] });
   assert.equal(rng.next[0]?.id, 'nx');
-  assert.match(rng.summary, /Следующая цель: nx \(около 9–13 млн в час\)/);
+  assert.match(rng.summary, /Следующая цель: nx \(около 9 млн в час, разброс 9–13 млн\)/);
+  assert.match(rng.summary, /top — около 10 млн в час, разброс 8–12 млн \(/);
+});
+
+test('свой темп у способа на удаче: монеты = ожидание модели × свой темп / темп модели, без везения сессии', () => {
+  const ctx = ctxFrom();
+  const base = moneyMethods(memberOwnerCat(), ctx);
+  const rng = base.find(x => x.action && x.coinsPerHour > 0 && x.luckShare > 0);
+  if (!rng) return; // на тестовых ценах способа с действием нет — проверка не применима
+  const [lo, hi] = rng.action.rate;
+  const fast = Math.round(Math.sqrt(lo * hi) * 2);
+  // 60 минут, 2 сессии, монет 0 (редкий дроп не выпал), действий вдвое больше типичного темпа
+  const list = moneyMethods(memberOwnerCat(), ctx, { sessions: [{ method: rng.id, minutes: 60, coins: 0, count: 2, actions: fast, ts: ctx.now ?? Date.now() }] });
+  const x = list.find(y => y.id === rng.id);
+  assert.equal(x.fit, 'sessions');
+  assert.ok(Math.abs(x.coinsPerHour / rng.coinsPerHour - fast / Math.sqrt(lo * hi)) < 0.02, 'доход растёт с темпом, а не равен 0 монет сессии');
+  assert.match(x.sourceText, /по твоему темпу/);
+  assert.match(x.sourceText, /сессий 2/);
+});
+
+test('неизвестная доля удачи — null, а не 0; у руды и урожая — 0', () => {
+  const list = moneyMethods(memberOwnerCat(), ctxFrom());
+  for (const x of list.filter(y => y.coinsPerHour > 0)) {
+    if (x.breakdown?.length) assert.ok(x.luckShare != null, x.id);
+  }
+  const g = list.find(x => x.id === 'farming');
+  if (g?.coinsPerHour) assert.equal(g.luckShare, 0);
+});
+
+test('подборки: «Надёжное» только с известной долей удачи, «Перспективное» делит монеты и Powder, бюджет из кошелька и банка', () => {
+  const M = 1e6;
+  const base = { mode: 'active', available: true, ready: true, fit: 'market', reqs: [], missing: [], missingHard: 0 };
+  const list = [
+    { ...base, id: 'lucky', title: 'lucky', coinsPerHour: 20 * M, coinsPerHourRange: [10 * M, 40 * M], luckShare: 0.7 },
+    { ...base, id: 'unk', title: 'unk', coinsPerHour: 15 * M, coinsPerHourRange: [12 * M, 18 * M], luckShare: null },
+    { ...base, id: 'calm', title: 'calm', coinsPerHour: 8 * M, coinsPerHourRange: [6 * M, 10 * M], luckShare: 0.1, risk: 'low',
+      future: 12 * M, upgradeSet: { cost: 30 * M, gainPerHour: 4 * M },
+      upgrades: [{ title: 'Ступень HotM', gainPerHour: 1 * M, cost: 0, resource: { name: 'Gemstone Powder', need: 500000, have: 200000, left: 300000 } },
+        { title: 'Бур', gainPerHour: 3 * M, cost: 30 * M, item: 'DIVAN_DRILL' }] },
+  ];
+  const plan = moneyPlan({ purse: 5 * M, bank: 20 * M }, null, { list });
+  const p = plan.picks;
+  assert.deepEqual(p.best.map(x => x.id), ['lucky', 'unk', 'calm']);
+  assert.deepEqual(p.reliable.map(x => x.id), ['calm'], 'неизвестная удача не «надёжная», 70% удачи тоже');
+  assert.equal(p.reliable[0].stablePerHour, Math.round(8 * M * 0.9));
+  assert.deepEqual(p.unknownLuck.map(x => x.id), ['unk']);
+  assert.deepEqual(p.budget, { purse: 5 * M, bank: 20 * M, total: 25 * M });
+  const up = p.perspective.find(x => x.id === 'calm');
+  assert.equal(up.kind, 'upgrades');
+  assert.equal(up.coins, 30 * M);
+  assert.deepEqual(up.resources, [{ name: 'Gemstone Powder', need: 500000, have: 200000, left: 300000 }]);
+  assert.equal(up.affordable, false, '30 млн при бюджете 25 млн');
+  assert.equal(up.first.title, 'Ступень HotM', 'первый шаг — самый дешёвый');
 });

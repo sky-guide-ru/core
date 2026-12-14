@@ -455,7 +455,7 @@ export const MINING_METHODS = [
       const keyText = k => k == null ? 'ключа нет в продаже — не открываем' : fmtK(k);
       return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(RATES.mineshafts, 'шахт')} трупы дают ${fmtK(Math.max(0, hi.perHour))}/ч. Гемы: половину времени копаешь жилы туннелей, лучший сейчас ${GEM_RU[gems.g]} — ${fmtK(gems.hi)}/ч. В шахте в среднем 2,5 трупа: половина Lapis (4–5 предметов), по четверти Umber и Tungsten (5–6 предметов). Glacite Powder и опыт HotM сверху.`,
         { top: [{ id: tx`FLAWLESS_${gems.g}_GEM`, name: tx`${GEM_RU[gems.g]} (жилы в шахте)`, perHour: gems.hi }, ...topOf(ctx, hi.rows, 4)],
-          breakdown: breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * L.rolls }, { loot: METAL_CORPSE, k: metalShare * U.rolls }], RATES.mineshafts[1]),
+          breakdown: breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * L.rolls }, { loot: METAL_CORPSE, k: metalShare * U.rolls }], RATES.mineshafts[1]), actionRate: RATES.mineshafts, actionLabel: 'шахт',
           breakdownUnit: 'шахту' });
     },
     drops: ['SUSPICIOUS_SCRAP', 'UMBER_PLATE', 'FROZEN_SCUTE', 'CAGED_WISP', 'DWARVEN_OS_METALLIC_MINIS'],
@@ -501,7 +501,7 @@ export const MINING_METHODS = [
       const meterText = best ? tx` RNG-метр Nucleus (+1000 очков за ран) на ${best.name}: шкала ${fmtN(best.xp)} очков — это ${fmtN(best.xp / NUCLEUS_XP_PER_RUN)} ранов${best.known ? '' : ' (оценка по редкости)'}, шанс растёт по мере заполнения, на полной шкале предмет гарантирован. С ним он выходит в среднем за ${fmtN(best.avgRuns)} вместо ${fmtN(Math.round(1 / best.natural))} ранов и добавляет ≈${fmtK(lift)} за ран (уже в доходе).` : '';
       return result(ctx, r, tx`Один ран приносит ≈${fmtK(run)} (${rolls} бросков${rolls > 17 ? ', с Mole' : ''}; гарантированные Fine гемы ≈${fmtK(fixed.perHour)}), минус 6 деталей Automaton для Sapphire (${fmtK(parts)}) и Jungle Key для Amethyst (${fmtK(key)}): чистыми ≈${fmtK(net)}; считаем ${fmtN(RATES.nucleus[0])}–${fmtN(RATES.nucleus[1])} рана в час, если детали и ключ покупать; если выбиваешь сам — ранов меньше, зато без расходов. Больше всего дают: ${stash.rows.slice(0, 3).map(x => nameOf(ctx, x.form)).join(', ')}.${meterText}`,
         { top: topOf(ctx, stash.rows, 5),
-          breakdown: breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1]), breakdownUnit: 'ран',
+          breakdown: breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1]), breakdownUnit: 'ран', actionRate: RATES.nucleus, actionLabel: 'ранов',
           meter: best ? { xpPerRun: NUCLEUS_XP_PER_RUN, rolls, runsPerHour: RATES.nucleus, best: best.id, progress, targets } : null });
     },
     drops: ['DIVAN_FRAGMENT', 'PICKONIMBUS', 'PREHISTORIC_EGG', 'JADERALD', 'GEMSTONE_MIXTURE'],
@@ -513,7 +513,7 @@ export const MINING_METHODS = [
     compute: (ctx) => {
       const r = twoRates(ctx, WORM_LOOT, RATES.worms);
       return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.`,
-        { breakdown: breakdownOf(ctx, [{ loot: WORM_LOOT }], RATES.worms[1]), breakdownUnit: 'червя' });
+        { breakdown: breakdownOf(ctx, [{ loot: WORM_LOOT }], RATES.worms[1]), breakdownUnit: 'червя', actionRate: RATES.worms, actionLabel: 'червей' });
     },
     drops: ['WORM_MEMBRANE', 'SCATHA;0', 'DWARVEN_OS_BLOCK_BRAN'],
   },
@@ -524,7 +524,7 @@ export const MINING_METHODS = [
     compute: (ctx) => {
       const r = twoRates(ctx, GOBLIN_LOOT, RATES.goblins);
       return result(ctx, r, tx`Считаем ${rateText(RATES.goblins, 'убийств')} сильных гоблинов (Flamethrower, Murderlover, Creeperlobber). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}.`,
-        { breakdown: breakdownOf(ctx, [{ loot: GOBLIN_LOOT }], RATES.goblins[1]), breakdownUnit: 'убийство' });
+        { breakdown: breakdownOf(ctx, [{ loot: GOBLIN_LOOT }], RATES.goblins[1]), breakdownUnit: 'убийство', actionRate: RATES.goblins, actionLabel: 'гоблинов' });
     },
     drops: ['GOBLIN_EGG', 'GOBLIN_EGG_BLUE', 'GOBLIN_EGG_GREEN', 'GOBLIN_EGG_RED'],
   },

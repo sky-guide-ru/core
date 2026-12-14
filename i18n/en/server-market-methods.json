@@ -58,5 +58,12 @@
  "инвентарь закрыт в API": "inventory API is off",
  " Темп в расчёте типичный, а не твой.": " The pace in the calculation is typical, not yours.",
  " Чтобы начать, не хватает: {0}.": " Missing to start: {0}.",
- "Готового к старту способа с расчётом нет: ниже — что открыть и общие ориентиры.": "No ready-to-start method with a calculation: below are what to unlock and general benchmarks."
+ "Готового к старту способа с расчётом нет: ниже — что открыть и общие ориентиры.": "No ready-to-start method with a calculation: below are what to unlock and general benchmarks.",
+ "Пройти T{0} хотя бы 5 раз (сейчас побед {1})": "Clear T{0} at least 5 times (wins so far: {1})",
+ "по твоему темпу ({0} {1} в час, сессий {2}), редкие дропы — по шансам": "by your pace ({0} {1} per hour, {2} sessions), rare drops by their chances",
+ "действий": "actions",
+ "{0} в час, разброс {1}–{2} млн": "{0} per hour, range {1}–{2}M",
+ "{0} в час": "{0} per hour",
+ "Сейчас выгоднее всего: {0} — около {1} ({2}).": "Best right now: {0} — about {1} ({2}).",
+ " Следующая цель: {0} (около {1}), не хватает: {2}.": " Next goal: {0} (about {1}), missing: {2}."
 }

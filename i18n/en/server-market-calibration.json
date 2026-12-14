@@ -1,5 +1,6 @@
 {
  "Не указан метод заработка": "Money-making method not specified",
  "Длительность должна быть от 1 минуты до 24 часов": "Duration must be from 1 minute to 24 hours",
- "Заработок должен быть числом": "Earnings must be a number"
+ "Заработок должен быть числом": "Earnings must be a number",
+ "sessions — список «id:минуты:монеты[:сессий[:действий]]» через запятую (минуты 1–43200)": "sessions — a comma-separated list of «id:minutes:coins[:sessions[:actions]]» (minutes 1–43200)"
 }
