@@ -750,10 +750,10 @@
  "В окне способа в [Заработке](money) записываются свои сессии: время игры и заработанные монеты.": "In the method window in [Money](money) you can log sessions: playtime and coins earned.",
  "Набралось 30 минут за месяц — доход способа считается по этим записям; для способов на удаче нужно до 3 часов.": "After 30 minutes in a month, the method's income is calculated from these records; luck-heavy methods need up to 3 hours.",
  "«Заработок»: что выбрать сейчас": "«Money»: what to pick now",
- "Над способами в [Заработке](money#picks) три подборки: выгодное, надёжное и перспективное.": "Above the methods in [Money](money#picks) there are three picks: profitable, reliable and promising.",
  "Перспективное учитывает бюджет кошелька и банка, сортируется по окупаемости или приросту, Powder — отдельно от монет.": "Promising accounts for the purse and bank budget, sorts by payback or gain, and shows Powder apart from coins.",
  "Slayer в «Заработке» по своим победам": "Slayer in «Money» by your own wins",
  "Доход Slayer считается по тиру, пройденному хотя бы 5 раз, а следующий тир — с оценкой, по силам ли он.": "Slayer income uses the tier cleared at least 5 times, and the next tier comes with an estimate of whether it is within reach.",
  "Набралось 30 минут за месяц — доход способа считается по этим записям; у способов на удаче нужно дольше.": "After 30 minutes logged in a month, the method's income uses these records; luck-heavy methods need longer.",
- "Для Scatha, Crystal Nucleus и Slayer можно записать число червей, ранов или боссов — тогда хватит 30 минут.": "For Scatha, Crystal Nucleus and Slayer you can log the number of worms, runs or bosses — then 30 minutes are enough."
+ "Для Scatha, Crystal Nucleus и Slayer можно записать число червей, ранов или боссов — тогда хватит 30 минут.": "For Scatha, Crystal Nucleus and Slayer you can log the number of worms, runs or bosses — then 30 minutes are enough.",
+ "Над способами в [Заработке](money) три подборки: выгодное, надёжное и перспективное.": "Above the methods in [Money](money) there are three picks: profitable, reliable and promising."
 }
