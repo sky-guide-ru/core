@@ -81,3 +81,14 @@ test('набор улучшений: больше восьми шагов, не�
   assert.equal(r.set.cost, 10 * M + 50 * M + 10 * M);
   assert.equal(r.future, 12.7 * M, 'future — весь набор, а не только показанные 8');
 });
+
+test('Diana: без своего числа нор — ориентир вне личного топа; с числом — расчёт по профилю', () => {
+  const ctx = ctxFrom();
+  const m = memberOwnerCat();
+  const est = moneyMethods(m, ctx, { perks: ['Mythological Ritual'] }).find(x => x.id === 'diana');
+  assert.equal(est.fit, 'estimate');
+  if (!ctx.catalog) return; // в фикстуре без справочника модель нор не считается
+  const own = moneyMethods(m, ctx, { perks: ['Mythological Ritual'], dianaBurrows: 60 }).find(x => x.id === 'diana');
+  assert.equal(own.fit, 'profile');
+  assert.ok(own.coinsPerHourRange[0] <= own.coinsPerHourRange[1]);
+});

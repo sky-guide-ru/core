@@ -3,7 +3,10 @@ import { profileMode } from '../lib/profile-mode.js';
 import { bazaarFlips, craftFlips, forgeFlips, planForge, buyPrice } from './flips.js';
 import { cropProfits } from './crops.js';
 import { trend } from './history.js';
-import { nameOf } from './util.js';
+import { nameOf, marketId } from './util.js';
+import { unitValue } from './drop-income.js';
+import { dianaMoney, SPADES as DIANA_SPADES } from '../guides/diana-view.js';
+import { fmtCoins as fmtC } from '../guides/combat/util.js';
 import { forgeSlots, quickForgeOf } from './forge.js';
 import { personalRate } from './calibration.js';
 import { checkCrafttext, collectionsFromNeu } from './requirements.js';
@@ -89,6 +92,30 @@ export function spendBudget(m, o = {}) {
  * Каталог методов. range — ориентир в монетах/час для уверенной экипировки (оценка сообщества, 2025–2026);
  * compute — точный расчёт по живым ценам. mode: active — нужна игра, passive — идёт само, daily — раз в день.
  */
+// Diana: доход с одной норы — модель гайда (guides/diana-view.js dianaMoney: веса мобов и сокровища нор по вики,
+// дроп мобов из справочника) при твоём Griffin, лопате и Magic Find. Сколько нор в час — знает только игрок:
+// без его числа способ остаётся ориентиром (вне личного топа), но в разборе видно, сколько приносит одна нора.
+const GRIFFIN_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
+function dianaCompute(ctx, m, o = {}) {
+  if (!ctx.catalog) return null;
+  const g = Math.max(-1, ...(m?.pets || []).filter(p => p?.type === 'GRIFFIN').map(p => GRIFFIN_TIERS.indexOf(p.tier)));
+  const spade = [...DIANA_SPADES].reverse().find(s => hasAny(m, [s.id])) || null;
+  const price = id => unitValue(ctx, marketId(id, ctx.items))?.unit || 0;
+  const mf = Math.max(0, Number(o.magicFind) || 0);
+  const dm = dianaMoney({ catalog: ctx.catalog, price }, { g: Math.max(g, 0), spade, mf });
+  const row = dm?.rows?.[Math.max(g, 0)];
+  if (!row || !(row.per100 > 0)) return null;
+  const per = row.per100 / 100, rare = row.rare100 / 100;
+  const bph = Number(o.dianaBurrows) > 0 ? Math.min(400, Number(o.dianaBurrows)) : null;
+  const who = g >= 0 ? tx`Griffin ${GRIFFIN_TIERS[g][0] + GRIFFIN_TIERS[g].slice(1).toLowerCase()}` : 'Griffin Common (своего нет: без Griffin мобы из нор не выходят)';
+  const top = row.parts.slice(0, 3).map(x => tx`${x.mob.name} ${Math.round(x.share * 100)}% мобов`).join(', ');
+  const detail = tx`Одна нора при ${who}, ${spade ? nameOf(ctx, spade.id) : 'Ancestral Spade (в профиле лопаты нет)'} и Magic Find ${mf}: ≈${fmtC(per)}, из них редкие дропы (шанс 5% и ниже) ≈${fmtC(rare)} — это в среднем за долгий срок. 75% нор — моб (${top}), 25% — сокровище ≈${fmtC(dm.treasure)}. Magic Find с 0.27.3 умножает весь дроп мобов, сокровища — нет.${bph ? tx` При ${bph} норах в час: ≈${fmtC(per * bph)}/ч, без редких ≈${fmtC((per - rare) * bph)}/ч.` : ' Сколько нор в час — впиши своё число: без него показываем общий ориентир.'}`;
+  const out = { detail, diana: { perBurrow: Math.round(per), rarePerBurrow: Math.round(rare), treasure: Math.round(dm.treasure), griffin: g, spade: spade?.id || null, mf, burrowsPerHour: bph } };
+  if (!bph) return out;
+  return { ...out, coinsPerHour: Math.round(per * bph), range: [Math.round((per - rare) * bph), Math.round(per * bph)],
+    basis: [{ text: tx`${bph} нор в час — твоё число` }, { text: who }, { text: tx`Magic Find ${mf}` }] };
+}
+
 export const METHODS = [
   {
     id: 'farming', title: 'Фарм культур в Garden', tag: 'Farming', mode: 'active',
@@ -172,6 +199,7 @@ export const METHODS = [
   {
     id: 'diana', title: 'Mythological Ritual (Diana)', tag: 'Ивенты', mode: 'active', range: [10, 30],
     desc: 'Копаешь Griffin Burrows: Chimera, Minos Relic, Daedalus Stick. Только когда у мэра или министра Diana перк Mythological Ritual.',
+    compute: dianaCompute,
     req: (m, o) => [
       // Ивент даёт перк Mythological Ritual — у мэра или у министра Diana (как Fishing Festival у Marina)
       (() => {
@@ -284,7 +312,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     // Перки мэра и министра (Aatrox, Paul, Derpy…) меняют доход: множитель к расчёту и ориентиру, личные сессии не трогаем
     const boost = mayorBoost(def, opts.perks);
     const k = boost?.factor || 1;
-    const range0 = def.range ? def.range.map(x => x * M)
+    const range0 = def.range && !computed?.coinsPerHour ? def.range.map(x => x * M)
       : computed?.range && computed.coinsPerHour ? [Math.min(computed.range[0], computed.coinsPerHour), Math.max(computed.range[1], computed.coinsPerHour)] : null;
     const range = range0 && k !== 1 ? range0.map(x => x * k) : range0;
     const personal = personalRate(opts.sessions, def.id, ctx.now ?? Date.now());
@@ -378,6 +406,15 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       // В окне способа есть вкладка «Подобрать вещи» (methodLoadout)
       tryable: !!ups,
       // Окупаемость всего набора — по цене того же набора; если у части шагов цены нет, точный срок не обещаем
+      // Гемы: зона, темп, порог тиков, продажа по каналам, чувствительность к цене и спросу, «сейчас надето», статы по источникам
+      gem: computed?.gemStats ? {
+        zone: computed.gemZone || null, uptime: computed.gemUptime, uptimeAssumed: !!computed.gemUptimeAssumed, tick: computed.gemTick || null,
+        channels: (computed.gemChannels || []).map(c => ({ id: c.id, name: nameOf(ctx, c.id), units: Math.round(c.units * 10) / 10, perHour: Math.round(c.perHour * k), market: c.market })),
+        sensitivity: computed.gemSensitivity ? Object.fromEntries(Object.entries(computed.gemSensitivity).map(([kk, v]) => [kk, v == null || kk === 'priceChange' ? v : Math.round(v * k)])) : null,
+        worn: computed.gemWorn ? { ...computed.gemWorn, perHour: Math.round(computed.gemWorn.perHour * k) } : null,
+        sources: computed.gemStats.sources || [],
+        ability: computed.gemStats.ability ? { selected: computed.gemStats.ability.selected, used: computed.gemStats.ability.used, assumed: computed.gemStats.ability.assumed } : null,
+      } : null,
       futurePayback: ups && ups.set.cost > 0 && ups.set.gainPerHour > 0 && !ups.set.unpriced ? Math.round(ups.set.cost / (ups.set.gainPerHour * k)) : null,
     });
   }
