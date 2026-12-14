@@ -15,6 +15,10 @@
 | `i18n/` | словари английской версии и сборщик текста |
 | `test/` | `npm test`, фикстуры в `test/fixtures/` |
 
+## Sky Guide Companion
+
+[Внешний вид игры](docs/companion/appearance/) — паспорт стиля Sky Guide Reforged и шаблоны буров ASTER для Blockbench.
+
 ## Как подключить
 
 ```
