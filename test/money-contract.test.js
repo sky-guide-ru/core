@@ -212,3 +212,27 @@ test('карточки moneyMethods идут по methodTier (на тестов�
   const firstReady = list.find(x => x.mode === 'active' && methodTier(x) === 0 && x.coinsPerHour);
   assert.equal(plan.now[0]?.id, firstReady?.id, 'главная рекомендация — первая готовая активная карточка');
 });
+
+test('план: убыточный способ не рекомендуется и не цель; неизвестное требование не «перспективное»; число цели = её разброс', async () => {
+  const { methodTier } = await import('../src/market/methods.js');
+  const mk1 = (id, extra) => ({ id, title: id, mode: 'active', available: true, ready: true, source: 'personal', fit: 'sessions', coinsPerHour: M, coinsPerHourRange: null, missing: [], missingHard: 0, sourceText: 'расчёт', ...extra });
+  // свои сессии бывают в минус (makeSession принимает отрицательные монеты)
+  const lossy = moneyPlan(null, null, { list: [mk1('lossy', { coinsPerHour: -5 * M }), mk1('worse', { ready: false, coinsPerHour: -M, missing: ['x'] })] });
+  assert.equal(lossy.now.length, 0);
+  assert.equal(lossy.next.length, 0);
+  assert.doesNotMatch(lossy.summary, /выгоднее всего|Следующая цель/);
+  assert.equal(methodTier(mk1('lossy', { coinsPerHour: -5 * M })), 1);
+  // готовый без числа («зависит от дня») не встаёт над посчитанными
+  assert.equal(methodTier(mk1('daily-ish', { coinsPerHour: null })), 1);
+  // Diana с неизвестным мэром: не цель и не «перспективное»
+  const unk = moneyPlan(null, null, { list: [mk1('r', { coinsPerHour: 2 * M }), mk1('unk', { ready: false, unknownReq: true, coinsPerHour: 9 * M, missing: [] })] });
+  assert.deepEqual(unk.next, []);
+  assert.deepEqual(unk.groups.potential, []);
+  // «Следующая цель» показывает тот же разброс, по которому её выбрали
+  const rng = moneyPlan(null, null, { list: [
+    mk1('top', { coinsPerHour: 10 * M, coinsPerHourRange: [8 * M, 12 * M] }),
+    mk1('nx', { ready: false, coinsPerHour: 9 * M, coinsPerHourRange: [9 * M, 13 * M], missing: ['вещь'] }),
+  ] });
+  assert.equal(rng.next[0]?.id, 'nx');
+  assert.match(rng.summary, /Следующая цель: nx \(около 9–13 млн в час\)/);
+});

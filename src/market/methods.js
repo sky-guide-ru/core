@@ -453,7 +453,8 @@ const isEstimate = x => x.fit === 'estimate' || x.source === 'estimate';
 export function methodTier(x) {
   if (!x.available) return 3;
   if (isEstimate(x)) return 2;
-  return x.ready ? 0 : 1;
+  // «посчитано» = есть положительный доход в час: убыточный или «зависит от дня» не встаёт над готовыми с расчётом
+  return x.ready && expectedPerHour(x) > 0 ? 0 : 1;
 }
 
 /**
@@ -506,18 +507,18 @@ export function moneyPlan(member, ctx, opts = {}) {
   // Сравниваем всех по одной метрике — expectedPerHour (и «сейчас», и «следующую цель»).
   const conf = x => (x.fit === 'sessions' || (x.fit === 'profile' && !x.paceTypical) ? 0 : 1);
   const tier = methodTier;
-  const active = list.filter(x => x.mode === 'active' && x.available && x.coinsPerHour)
+  const active = list.filter(x => x.mode === 'active' && x.available && expectedPerHour(x) > 0)
     .sort((a, b) => tier(a) - tier(b) || expectedPerHour(b) - expectedPerHour(a));
   const ready = active.filter(x => tier(x) === 0);
   const bestNow = ready[0] ? expectedPerHour(ready[0]) : 0;
   const next = list
     // цель — только посчитанный способ, который ещё не готов и даст больше лучшего готового; ориентиры и событийный
     // контент с неизвестным мэром (Diana) — не цели
-    .filter(x => x.mode === 'active' && !x.ready && !x.unknownReq && !isEstimate(x) && x.coinsPerHour && expectedPerHour(x) > bestNow)
+    .filter(x => x.mode === 'active' && methodTier(x) !== 0 && !x.unknownReq && !isEstimate(x) && x.coinsPerHour > 0 && expectedPerHour(x) > bestNow)
     .map(x => {
       const gain = expectedPerHour(x) - bestNow;
       const paybackHours = x.upgradeCost && gain > 0 ? Math.round(x.upgradeCost / gain * 10) / 10 : null;
-      return { id: x.id, title: x.title, coinsPerHour: x.coinsPerHour, gainPerHour: gain, missing: x.missing, missingHard: x.missingHard, upgrade: x.upgrade, upgradeCost: x.upgradeCost, paybackHours };
+      return { id: x.id, title: x.title, coinsPerHour: x.coinsPerHour, coinsPerHourRange: x.coinsPerHourRange, gainPerHour: gain, missing: x.missing, missingHard: x.missingHard, upgrade: x.upgrade, upgradeCost: x.upgradeCost, paybackHours };
     })
     // ближайшие цели первыми: меньше жёстких требований не выполнено, затем больше прибавка
     .sort((a, b) => a.missingHard - b.missingHard || b.gainPerHour - a.gainPerHour)
@@ -526,7 +527,7 @@ export function moneyPlan(member, ctx, opts = {}) {
   const summary = top
     ? tx`Сейчас выгоднее всего: ${top.title} — около ${perHourText(top)} в час (${top.sourceText}).` +
       (conf(top) === 1 ? ' Темп в расчёте типичный, а не твой.' : '') +
-      (next[0] ? tx` Следующая цель: ${next[0].title} (около ${fmtM(next[0].coinsPerHour)} в час), не хватает: ${next[0].missing.join(', ') || 'опыта'}.` : '')
+      (next[0] ? tx` Следующая цель: ${next[0].title} (около ${perHourText(next[0])} в час), не хватает: ${next[0].missing.join(', ') || 'опыта'}.` : '')
     : active.length ? 'Готового к старту способа с расчётом нет: ниже — что открыть и общие ориентиры.' : 'Нет данных о ценах — дождись первого обновления Bazaar.';
   return {
     // «Сейчас» — то, что можно начать сразу, в том же порядке, что карточки; без готовых — пусто (сводка объясняет)
@@ -535,7 +536,7 @@ export function moneyPlan(member, ctx, opts = {}) {
     groups: {
       personal: ready.filter(x => conf(x) === 0).slice(0, 5),
       typical: ready.filter(x => conf(x) === 1).slice(0, 5),
-      potential: active.filter(x => tier(x) === 1 && expectedPerHour(x) > bestNow).slice(0, 5),
+      potential: active.filter(x => tier(x) === 1 && !x.unknownReq && expectedPerHour(x) > bestNow).slice(0, 5),
     },
     passive: list.filter(x => x.mode === 'passive' && x.available),
     daily: list.filter(x => x.mode === 'daily' && x.available),
