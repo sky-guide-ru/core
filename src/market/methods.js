@@ -7,6 +7,7 @@ import { nameOf, marketId } from './util.js';
 import { unitValue } from './drop-income.js';
 import { dianaMoney, SPADES as DIANA_SPADES, TREASURE as TREASURE_SHARE } from '../guides/diana-view.js';
 import { fmtCoins as fmtC } from '../guides/combat/util.js';
+import STAGE_FACTS from '../catalog/data/stage-facts.json' with { type: 'json' };
 import { forgeSlots, quickForgeOf } from './forge.js';
 import { personalRate } from './calibration.js';
 import { checkCrafttext, collectionsFromNeu } from './requirements.js';
@@ -95,6 +96,7 @@ export function spendBudget(m, o = {}) {
 // Diana: доход с одной норы — модель гайда (guides/diana-view.js dianaMoney: веса мобов и сокровища нор по вики,
 // дроп мобов из справочника) при твоём Griffin, лопате и Magic Find. Сколько нор в час — знает только игрок:
 // без его числа способ остаётся ориентиром (вне личного топа), но в разборе видно, сколько приносит одна нора.
+const SPADE_COST = { id: 'ANCESTRAL_SPADE', ...STAGE_FACTS.ANCESTRAL_SPADE.cost };
 const GRIFFIN_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 function dianaCompute(ctx, m, o = {}) {
   if (!ctx.catalog) return null;
@@ -211,6 +213,13 @@ export const METHODS = [
           have: !perks && !o.mayor ? 'мэр пока неизвестен' : on ? 'перк действует сейчас' : tx`сейчас мэр ${o.mayor || 'другой'}, у министра перка нет` };
       })(),
       { text: 'Питомец Griffin', ok: (m?.pets || []).some(p => p?.type === 'GRIFFIN'), soft: true, buy: ['GRIFFIN;4'] },
+      // Без лопаты норы не найти. Цена у Diana — из справочника (stage-facts: ANCESTRAL_SPADE.cost); инвентарь закрыт — не знаем
+      (() => {
+        const closed = !m?.inv || !!m.inv.apiDisabled;
+        const has = !closed && hasAny(m, DIANA_SPADES.map(s => s.id));
+        return { text: 'Лопата Ancestral Spade (у Diana в Hub)', ok: has, soft: true, unknown: closed, npcCost: SPADE_COST,
+          have: closed ? 'инвентарь закрыт в API' : has ? 'есть' : 'нет' };
+      })(),
     ],
     drops: ['ENCHANTMENT_ULTIMATE_CHIMERA_1', 'MINOS_RELIC', 'DAEDALUS_STICK', 'GRIFFIN_FEATHER'],
   },
@@ -320,9 +329,6 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const personal = personalRate(opts.sessions, def.id, ctx.now ?? Date.now());
     const coinsPerHour = personal?.coinsPerHour ?? (computed?.coinsPerHour ? computed.coinsPerHour * k : null) ?? (range ? (range[0] + range[1]) / 2 : null);
     const source = personal ? 'personal' : computed?.coinsPerHour ? 'live' : def.range ? 'estimate' : null;
-    // Насколько расчёт личный: sessions — по сессиям игрока; profile — темп из его вещей и статов;
-    // market — живые цены, но темп типичный (живые цены сами по себе расчёт личным не делают); estimate — ориентир сообщества
-    const fit = personal ? 'sessions' : source === 'live' ? (computed?.basis?.some(b => !b.typical) ? 'profile' : 'market') : source === 'estimate' ? 'estimate' : null;
     const dropPrices = (typeof def.drops === 'function' ? def.drops(ctx) : def.drops || []).map(id => {
       const price = marketPrice(ctx, id);
       const hist = ctx.bazaar.has(id) ? ctx.history?.[id] : ctx.binHistory?.[id];
@@ -331,7 +337,13 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     }).filter(d => d.price);
     const moving = dropPrices.filter(d => d.d7 != null && Math.abs(d.d7) >= 10);
     const missing = reqs.filter(r => !r.ok && !r.unknown);
-    const upgrade = missing.filter(r => r.buy).map(r => {
+    const upgrade = missing.filter(r => r.buy || r.npcCost).map(r => {
+      if (r.npcCost) {
+        // покупка у NPC: монеты + вещи по цене рынка; без цены вещи — цена неизвестна
+        const parts = (r.npcCost.items || []).map(i => (marketPrice(ctx, i.id) || 0) * i.count);
+        const price = parts.every(Boolean) ? Math.round(r.npcCost.coins + parts.reduce((a, b) => a + b, 0)) : null;
+        return { text: r.text, cheapest: price ? { id: r.npcCost.id, name: nameOf(ctx, r.npcCost.id), price } : null };
+      }
       const opts2 = r.buy.map(id => ({ id, name: nameOf(ctx, id), price: marketPrice(ctx, id) })).filter(x => x.price).sort((a, b) => a.price - b.price);
       return { text: r.text, cheapest: opts2[0] || null };
     });
@@ -360,12 +372,19 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     // «Посчитано с»: свои вещи и статы, а что взято типичной оценкой — отдельной серой меткой
     const basis = computed?.basis ? [...computed.basis] : [];
     if (!computed?.basis) {
-      if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) basis.push({ text: tx`Magic Find ${opts.magicFind}` });
-      if (def.id === 'farming') basis.push({ text: tx`Farming Fortune ${Math.round(opts.farmingFortune ?? ffBase.farmingFortune)}`, typical: opts.farmingFortune == null });
+      // input — число игрока, которое входит в формулу; вещи из набора (kit) — только пометка «есть»
+      if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) basis.push({ text: tx`Magic Find ${opts.magicFind}`, input: true });
+      if (def.id === 'farming') basis.push({ text: tx`Farming Fortune ${Math.round(opts.farmingFortune ?? ffBase.farmingFortune)}`, typical: opts.farmingFortune == null, input: true });
       for (const k of kit) if (k.owned) basis.push({ text: k.text });
-      if (source === 'live' && def.mode === 'active' && !/flip|snipe|resale|npc-to-market|book-combine|kismet/.test(def.id)) basis.push({ text: 'темп — типичная оценка', typical: true });
+      if (source === 'live' && def.mode === 'active' && !/flip|snipe|resale|npc-to-market|book-combine|kismet/.test(def.id)) basis.push({ text: 'темп — типичная оценка', typical: true, pace: true });
       if (source === 'estimate') basis.push({ text: 'ориентир сообщества', typical: true });
     }
+    // Насколько расчёт личный — по тому, что реально вошло в формулу:
+    // sessions — по сессиям игрока; profile — в формуле его числа (статы, Magic Find, Farming Fortune, нор в час);
+    // market — живые цены, а остальное типичное; estimate — ориентир сообщества. paceTypical — темп (действий в час) типичный.
+    const inputs = computed?.basis ? basis.some(b => !b.typical && !b.pace) : basis.some(b => b.input && !b.typical);
+    const fit = personal ? 'sessions' : source === 'live' ? (inputs ? 'profile' : 'market') : source === 'estimate' ? 'estimate' : null;
+    const paceTypical = !personal && basis.some(b => b.pace && b.typical);
     // Стабильно и удача: доля дохода от редких дропов (шанс < 5%) в разборе «откуда деньги»
     const bd = computed?.breakdown?.rows || (Array.isArray(computed?.breakdown) ? computed.breakdown : null);
     let luckShare = null;
@@ -377,12 +396,12 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     else if (computed?.coinsPerHour) luckShare = 0;
     out.push({
       id: def.id, title: def.title, tag: def.tag, mode: def.mode, desc: def.desc,
-      available, ready: available && missing.length === 0,
+      available, ready: available && missing.length === 0 && !reqs.some(r => r.unknown),
       reqText: reqs.map(r => tx`${r.unknown ? '❔' : r.ok ? '✅' : r.soft ? '⚠️' : '❌'} ${r.text}`),
       missing: missing.map(r => r.text),
       missingHard: missing.filter(r => !r.soft).length,
       unknownReq: reqs.some(r => r.unknown),
-      coinsPerHour, coinsPerHourRange: personal ? null : range, source, fit,
+      coinsPerHour, coinsPerHourRange: personal ? null : range, source, fit, paceTypical,
       rankPerHour: Math.round(expectedPerHour({ coinsPerHour, coinsPerHourRange: personal ? null : range })),
       sourceText: (computed?.sourceText && source !== 'personal' ? computed.sourceText : source === 'personal' ? tx`по твоим сессиям (${personal.sessions} шт.)` : source === 'live' ? (range ? 'расчёт по текущим ценам и спросу: от осторожного до хорошего' : 'расчёт по текущим ценам') : source === 'estimate' ? 'ориентир сообщества для хорошей экипировки, до патча 0.27.3' : 'зависит от дня')
         + (!mode.market && source !== 'personal' ? tx`; в ${mode.label} продаёшь только NPC, поэтому реальный доход ниже` : ''),
@@ -474,8 +493,11 @@ export function moneyPlan(member, ctx, opts = {}) {
   // Ориентир сообщества не вытесняет расчёт по профилю: сначала личные и посчитанные по рынку способы, ориентиры — после.
   // Сравниваем всех по одной метрике — expectedPerHour (и «сейчас», и «следующую цель»).
   const est = x => (x.fit === 'estimate' || x.source === 'estimate' ? 1 : 0);
+  // Ступени: 0 — готов и посчитан по твоим числам (сессии или профиль, темп не типичный); 1 — готов, но темп или всё,
+  // кроме цен, типичное; 2 — чего-то не хватает (лопаты, питомца…); 3 — ориентир сообщества. Внутри ступени — по доходу.
+  const tier = x => (est(x) ? 3 : !x.ready ? 2 : x.fit === 'sessions' || (x.fit === 'profile' && !x.paceTypical) ? 0 : 1);
   const active = list.filter(x => x.mode === 'active' && x.available && x.coinsPerHour)
-    .sort((a, b) => est(a) - est(b) || expectedPerHour(b) - expectedPerHour(a));
+    .sort((a, b) => tier(a) - tier(b) || expectedPerHour(b) - expectedPerHour(a));
   const bestNow = active[0] ? expectedPerHour(active[0]) : 0;
   const next = list
     // событийный контент с неизвестным мэром (Diana) — не цель, а «когда будет ивент»
@@ -491,11 +513,17 @@ export function moneyPlan(member, ctx, opts = {}) {
   const top = active[0];
   const summary = top
     ? tx`Сейчас выгоднее всего: ${top.title} — около ${perHourText(top)} в час (${top.sourceText}).` +
-      (est(top) ? ' Это общий ориентир, а не расчёт по твоему профилю.' : '') +
+      (est(top) ? ' Это общий ориентир, а не расчёт по твоему профилю.' : tier(top) === 1 ? ' Темп в расчёте типичный, а не твой.' : tier(top) === 2 ? tx` Чтобы начать, не хватает: ${top.missing.join(', ')}.` : '') +
       (next[0] ? tx` Следующая цель: ${next[0].title} (около ${fmtM(next[0].coinsPerHour)} в час), не хватает: ${next[0].missing.join(', ') || 'опыта'}.` : '')
     : 'Нет данных о ценах — дождись первого обновления Bazaar.';
   return {
     now: active.slice(0, 5),
+    // То же по группам: личные и готовые; готовые с типичным темпом; что выгоднее, но не готово или только ориентир
+    groups: {
+      personal: active.filter(x => tier(x) === 0).slice(0, 5),
+      typical: active.filter(x => tier(x) === 1).slice(0, 5),
+      potential: active.filter(x => tier(x) >= 2 && expectedPerHour(x) > bestNow).slice(0, 5),
+    },
     passive: list.filter(x => x.mode === 'passive' && x.available),
     daily: list.filter(x => x.mode === 'daily' && x.available),
     next, summary,

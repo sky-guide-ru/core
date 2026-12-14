@@ -372,5 +372,10 @@
  " · у части шагов нет цены, срок не считаем": " · some steps have no price, payback not calculated",
  "{0}: есть {1}, не хватает {2}": "{0}: have {1}, missing {2}",
  " Подсказка — по всем способам профиля, фильтры её не меняют.": " The hint covers all methods of the profile; filters don't change it.",
- "Блок ломается за {0} тиков; до {1} не хватает {2} Mining Speed. Вне способности меньшая прибавка скорости доход не поднимает.": "A block breaks in {0} ticks; {2} Mining Speed short of {1}. Outside the ability a smaller speed gain doesn't raise income."
+ "Блок ломается за {0} тиков; до {1} не хватает {2} Mining Speed. Вне способности меньшая прибавка скорости доход не поднимает.": "A block breaks in {0} ticks; {2} Mining Speed short of {1}. Outside the ability a smaller speed gain doesn't raise income.",
+ "по профилю": "profile-based",
+ "по ценам, темп типичный": "market prices, typical pace",
+ "общий ориентир": "general estimate",
+ "по профилю, темп типичный": "profile-based, typical pace",
+ "Насколько расчёт учитывает твой профиль": "How much the calculation uses your profile"
 }

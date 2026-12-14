@@ -5,5 +5,6 @@
  "лучшее из твоих вещей, не обязательно надетое": "your best items, not necessarily worn",
  "способность кирки не видна в профиле: считаем Mining Speed Boost": "pickaxe ability not visible in the profile: assuming Mining Speed Boost",
  "без способности кирки": "no pickaxe ability",
- "выбранная способность кирки в расчёт не входит": "the selected pickaxe ability is not part of the calculation"
+ "выбранная способность кирки в расчёт не входит": "the selected pickaxe ability is not part of the calculation",
+ "{0} (с Lapidary {1})": "{0} (with Lapidary {1})"
 }

@@ -18,11 +18,11 @@
       "src": "https://hypixelskyblock.minecraft.wiki/w/Pristine (Conditional: Bal Pet Furnace); Rare 0.02 — NEU petnums BAL RARE otherNums; Common/Uncommon не проверено" }
   },
   "enchants": {
-    "lapidary": { "perLevel": { "gemstone_fortune": 10, "mining_speed": 20 }, "when": "только при добыче гемов", "src": "https://hypixelskyblock.minecraft.wiki/w/Lapidary" }
+    "lapidary": { "perLevel": { "gemstone_fortune": 10, "mining_speed": 20 }, "when": "только при добыче гемов", "inLore": true, "inLoreSrc": "живые вещи 14.12.2026: Titanium Drill DR-X655 и Gemstone Gauntlet (своего Gemstone Fortune нет) с Lapidary V показывают Gemstone Fortune +50", "src": "https://hypixelskyblock.minecraft.wiki/w/Lapidary" }
   },
   "abilities": {
-    "mining_speed_boost": { "gems": "speed", "note": "умножает только Mining Speed из /stats; уровень 3 (300% на 20 с, Blue Cheese Goblin Omelette) в расчёт не входит", "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
-    "gemstone_infusion": { "gems": "drill_gems", "factor": 2, "duration": 25, "cooldown": 120, "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
+    "mining_speed_boost": { "gems": "speed", "note": "умножает только Mining Speed из /stats", "levels": { "1": { "boost": 200, "sec": 10 }, "2": { "boost": 250, "sec": 15 }, "3": { "boost": 300, "sec": 20 } }, "levelsSrc": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/List/Tier_2/Mining_Speed_Boost (уровень 2 — Core of the Mountain 2, уровень 3 — Blue Cheese Goblin Omelette)", "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
+    "gemstone_infusion": { "gems": "drill_gems", "factor": 2, "duration": 25, "cooldown": 120, "levels": { "1": { "sec": 20 }, "2": { "sec": 25 }, "3": { "sec": 30 } }, "levelsSrc": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/List/Tier_10/Gemstone_Infusion (работает и на Gemstone Gauntlet)", "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
     "sheer_force": { "gems": null, "why": "даёт Mining Spread, а он действует на блоки, руду и Dwarven Metals, не на гемы", "src": "https://hypixelskyblock.minecraft.wiki/w/Mining_Spread" },
     "pickobulus": { "gems": null, "why": "ломает и гемы в радиусе 3 блоков (кд 60/50/40 с), в расчёт пока не входит", "src": "https://hypixelskyblock.minecraft.wiki/w/Pickobulus" },
     "maniac_miner": { "gems": null, "why": "+1 Breaking Power и стак Mining Fortune за блок (до 500), в расчёт пока не входит", "src": "https://hypixelskyblock.minecraft.wiki/w/Maniac_Miner" },

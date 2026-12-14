@@ -345,24 +345,26 @@ export const MINING_METHODS = [
     compute: (ctx, m, o = {}) => {
       const gems = [...HOLLOWS_GEMS, ...(hotm(m) >= 7 ? TUNNEL_GEMS : [])];
       // Свои статы (лучшее из имеющегося: инструмент, броня, снаряжение, питомец, HotM) или, если их не видно, типичный темп
+      // Вещи подбираются под каждый маршрут (гем × зона) по реальной добыче; st0 — общий вид (Ruby без зоны) для «нет инструмента»
       const st0 = gemMiningStats(m, ctx.constants);
-      const st = st0 && o.gemPerks ? { ...st0, perks: o.gemPerks } : st0;
+      const statsFor = (g, zone) => { const x = gemMiningStats(m, ctx.constants, { strength: GEM_STRENGTH[g], zone }); return x && o.gemPerks ? { ...x, perks: o.gemPerks } : x; };
       const uptimeSet = o.gemUptime != null && o.gemUptime > 0 && o.gemUptime <= 1;
       const extra = { ...(o.gemExtra || {}), ...(uptimeSet ? { uptime: o.gemUptime } : {}) };
       const uptime = extra.uptime ?? MINING_FACTS.uptime.default;
       // Маршрут = гем × зона: перки с условием (Bal — Magma Fields) меняют доход только в своей зоне
-      const route = (g, stats) => (MINING_FACTS.gemZones[g] || ['Crystal Hollows'])
-        .map(zone => ({ zone, rough: gemRoughPerHour(stats, GEM_STRENGTH[g], extra, { zone }) }))
+      const route = g => (MINING_FACTS.gemZones[g] || ['Crystal Hollows'])
+        .map(zone => { const stats = statsFor(g, zone); return { zone, stats, rough: gemRoughPerHour(stats, GEM_STRENGTH[g], extra, { zone }) }; })
         .sort((a, b) => b.rough - a.rough)[0];
       const per = gems.map(g => {
-        const r = st ? route(g, st) : { zone: null, rough: RATES.gemRough[1] * 2500 / GEM_STRENGTH[g] };
-        const rl = st ? r.rough * 0.85 : RATES.gemRough[0] * 2500 / GEM_STRENGTH[g];
+        const r = st0 ? route(g) : { zone: null, stats: null, rough: RATES.gemRough[1] * 2500 / GEM_STRENGTH[g] };
+        const rl = st0 ? r.rough * 0.85 : RATES.gemRough[0] * 2500 / GEM_STRENGTH[g];
         const lo = valueOf(ctx, tx`ROUGH_${g}_GEM`, rl);
         const hi = valueOf(ctx, tx`ROUGH_${g}_GEM`, r.rough);
-        return hi ? { g, zone: r.zone, lo: lo?.perHour || 0, hi: hi.perHour, form: hi.form, capped: hi.capped, market: hi.market, channels: hi.channels, rough: r.rough } : null;
+        return hi ? { g, zone: r.zone, st: r.stats, lo: lo?.perHour || 0, hi: hi.perHour, form: hi.form, capped: hi.capped, market: hi.market, channels: hi.channels, rough: r.rough } : null;
       }).filter(Boolean).sort((a, b) => b.hi - a.hi);
       if (!per.length || per[0].hi <= 0) return null;
       const b = per[0];
+      const st = b.st || null;
       const locked = hotm(m) >= 7 ? '' : ' Гемы Glacite Tunnels (Onyx, Aquamarine, Citrine, Peridot) откроются с HotM 7.';
       // Чувствительность: цена на уровне обычной за неделю и вдвое меньший спрос — отдельно от случайности дропа
       const h = ctx.history?.[b.form];
@@ -389,10 +391,10 @@ export const MINING_METHODS = [
       const sale = (b.channels || []).length > 1 ? tx` Продажа: ${b.channels.map(c => tx`${nameOf(ctx, c.id)} ${fmtK(c.perHour)}/ч`).join(', ')}.` : '';
       // Сейчас надето — для сравнения с «лучшим из имеющегося»
       let worn = null;
-      if (st0?.worn) {
-        const ws = { ...st0.worn, ability: st0.ability, boost: st0.boost, boostSec: st0.boostSec, infusionSec: st0.infusionSec };
+      if (st?.worn) {
+        const ws = { ...st.worn, ability: st.ability };
         const wr = gemRoughPerHour(ws, GEM_STRENGTH[b.g], extra, { zone: b.zone });
-        worn = { tool: st0.worn.tool.name, armor: st0.worn.armor, pet: st0.worn.pet, rough: Math.round(wr), perHour: Math.round(valueOf(ctx, roughId, wr).perHour) };
+        worn = { tool: st.worn.tool.name, armor: st.worn.armor, pet: st.worn.pet, rough: Math.round(wr), perHour: Math.round(valueOf(ctx, roughId, wr).perHour) };
       }
       return {
         coinsPerHour: Math.round(b.hi), range: [Math.round(b.lo), Math.round(b.hi)],

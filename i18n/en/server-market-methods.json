@@ -53,5 +53,9 @@
  "Одна нора при {0}, {1} и Magic Find {2}: ≈{3}, из них редкие дропы (шанс 5% и ниже) ≈{4} — это в среднем за долгий срок. {5} Magic Find с 0.27.3 умножает весь дроп мобов, сокровища — нет.{6}": "One burrow with {0}, {1} and Magic Find {2}: ≈{3}, of which rare drops (5% chance or lower) ≈{4} — that's a long-run average. {5} Since 0.27.3 Magic Find multiplies all mob drops, not treasure.{6}",
  "Ancestral Spade (инвентарь закрыт, лопату не видно)": "Ancestral Spade (inventory closed, spade not visible)",
  "75% нор — моб ({0}), 25% — сокровище ≈{1}.": "75% of burrows are mobs ({0}), 25% are treasure ≈{1}.",
- "Сокровище ≈{0}, оно в 25% нор.": "Treasure ≈{0}, found in 25% of burrows."
+ "Сокровище ≈{0}, оно в 25% нор.": "Treasure ≈{0}, found in 25% of burrows.",
+ "Лопата Ancestral Spade (у Diana в Hub)": "Ancestral Spade (from Diana in the Hub)",
+ "инвентарь закрыт в API": "inventory API is off",
+ " Темп в расчёте типичный, а не твой.": " The pace in the calculation is typical, not yours.",
+ " Чтобы начать, не хватает: {0}.": " Missing to start: {0}."
 }

@@ -104,3 +104,40 @@ test('без рынка: продажа одним каналом NPC без «�
   assert.equal(v.channels.length, 1);
   assert.equal(v.capped, false);
 });
+
+test('вещи под маршрут выбираются по добыче: в Magma Fields Bal (Pristine), в Jungle — питомец с Fortune', async () => {
+  const { gemMiningStats } = await import('../src/market/activity-stats.js');
+  const constants = { petnums: {
+    BAL: { LEGENDARY: { 1: { statNums: {}, otherNums: [] }, 100: { statNums: { magic_find: 100 }, otherNums: [] } } },
+    SILVERFISH: { LEGENDARY: { 1: { statNums: {}, otherNums: [] }, 100: { statNums: { mining_fortune: 60 }, otherNums: [] } } },
+  } };
+  const m = { inv: { inventory: [{ id: 'GEMSTONE_DRILL_4', name: 'Drill', lore: ['§7Mining Speed: §a+1,500', '§7Mining Fortune: §a+100'], rarity: 'EPIC' }], armor: [], enderChest: [], backpacks: {} },
+    pets: [{ type: 'BAL', tier: 'LEGENDARY', level: 100, exp: 1e9 }, { type: 'SILVERFISH', tier: 'LEGENDARY', level: 100, exp: 1e9, active: true }], mining: { nodes: {}, hotm: { level: 5 } } };
+  assert.equal(gemMiningStats(m, constants, { strength: 2500, zone: 'Magma Fields' }).petType, 'BAL');
+  assert.equal(gemMiningStats(m, constants, { strength: 2500, zone: 'Jungle' }).petType, 'SILVERFISH');
+});
+
+test('Scatha вместо Bal целиком (контроль ревью): +100 Speed, +25 Fortune, +100 Gemstone Fortune на дрели — 3 526 110 Rough/ч', () => {
+  const perks = petPerks({ type: 'SCATHA', tier: 'LEGENDARY', level: 100 });
+  assert.equal(Math.round(gemRoughPerHour(st(7267, { perks }), 3000, { speed: 100, fortune: 25 }, { zone: 'Goblin Holdout' })), 3_526_110);
+});
+
+test('Blue Cheese Goblin Omelette: +1 уровень HotM и способность уровня 3 (MSB 300% на 20 с, Infusion 30 с)', async () => {
+  const { hotmGemStats } = await import('../src/market/activity-stats.js');
+  const m = { mining: { nodes: { mining_speed_boost: 1, gemstone_infusion: 1 }, potm: 2, hotm: { level: 10 } } };
+  const a = hotmGemStats(m), b = hotmGemStats(m, 1);
+  assert.deepEqual([a.boost, a.boostSec, a.infusionSec], [250, 15, 25]);
+  assert.deepEqual([b.boost, b.boostSec, b.infusionSec], [300, 20, 30]);
+  const c = hotmGemStats({ mining: { nodes: {}, potm: 0, hotm: { level: 1 } } });
+  assert.equal(c.ability.unlocked.mining_speed_boost, false, 'MSB — HotM 2');
+});
+
+test('Lapidary уже в лоре инструмента: не прибавляется второй раз, но MSB его скорость не умножает', async () => {
+  const { gemMiningStats } = await import('../src/market/activity-stats.js');
+  const tool = { id: 'TITANIUM_DRILL_4', name: 'Drill', rarity: 'MYTHIC', enchants: { lapidary: 5 },
+    lore: ['§7Mining Speed: §6+1,960', '§7Mining Fortune: §6+215', '§7Gemstone Fortune: §6+50'] };
+  const m = { inv: { inventory: [tool], armor: [], enderChest: [], backpacks: {} }, pets: [], mining: { nodes: {}, hotm: { level: 5 } } };
+  const s = gemMiningStats(m, {}, { strength: 2500, zone: null });
+  assert.equal(s.gf, 50, 'Gemstone Fortune из лора, без второго +50');
+  assert.ok(s.gemOnlySpeed >= 100, '+100 Mining Speed Lapidary V — вне Mining Speed Boost');
+});

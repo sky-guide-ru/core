@@ -662,7 +662,8 @@
  "ANCESTRAL_SPADE": {
   "stage": "mid",
   "hours": 0,
-  "how": "Diana (мэр или министр): 5k coins + 32 Gold Ingot"
+  "how": "Diana (мэр или министр): 5k coins + 32 Gold Ingot",
+  "cost": { "coins": 5000, "items": [{ "id": "GOLD_INGOT", "count": 32 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Ancestral_Spade" }
  },
  "CRYSTAL_FRAGMENT": {
   "stage": "mid",

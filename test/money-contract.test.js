@@ -82,13 +82,81 @@ test('набор улучшений: больше восьми шагов, не�
   assert.equal(r.future, 12.7 * M, 'future — весь набор, а не только показанные 8');
 });
 
-test('Diana: без своего числа нор — ориентир вне личного топа; с числом — расчёт по профилю', () => {
+// Мини-справочник для Diana: мобы нор и их дроп (форма как в core/src/catalog: nodes + sources kind 'drop')
+function dianaCatalog() {
+  const mob = (key, name) => ({ id: `mob:${key}_MONSTER`, kind: 'mob', name, level: 100 });
+  const keys = [['MINOS_HUNTER', 'Minos Hunter'], ['SIAMESE_LYNXES', 'Siamese Lynxes'], ['MINOTAUR', 'Minotaur'], ['MINOS_CHAMPION', 'Minos Champion'], ['MINOS_INQUISITOR', 'Minos Inquisitor']];
+  const nodes = Object.fromEntries(keys.map(([k, n]) => [`mob:${k}_MONSTER`, mob(k, n)]));
+  const drop = (by, output, chance, count = 1) => ({ kind: 'drop', by: `${by}_MONSTER`, output, chance, count });
+  const sources = {
+    a: drop('MINOS_HUNTER', 'ANCIENT_CLAW', 1, 2), b: drop('SIAMESE_LYNXES', 'ANCIENT_CLAW', 1, 2),
+    c: drop('MINOTAUR', 'ANCIENT_CLAW', 1, 3), d: drop('MINOTAUR', 'DAEDALUS_STICK', 0.02),
+    e: drop('MINOS_CHAMPION', 'ANCIENT_CLAW', 1, 3), f: drop('MINOS_INQUISITOR', 'ANCIENT_CLAW', 1, 5),
+  };
+  return { items: { ANCIENT_CLAW: {}, DAEDALUS_STICK: {} }, nodes, sources, edges: [] };
+}
+function dianaCtx() {
   const ctx = ctxFrom();
+  ctx.catalog = dianaCatalog();
+  const bz = (buy, sell) => ({ buy, sell, buyVol: 1e5, sellVol: 1e5, buyWeek: 7e6, sellWeek: 7e6, buyOrders: 10, sellOrders: 10, buyAvg: buy, sellAvg: sell });
+  ctx.bazaar.set('ANCIENT_CLAW', bz(1000, 900));
+  ctx.bazaar.set('DAEDALUS_STICK', bz(5_000_000, 4_800_000));
+  ctx.bazaar.set('GRIFFIN_FEATHER', bz(3000, 2800));
+  ctx.bazaar.set('GOLD_INGOT', bz(5, 4));
+  return ctx;
+}
+const dianaMember = (spade = true) => {
   const m = memberOwnerCat();
+  return { ...m, pets: [{ type: 'GRIFFIN', tier: 'LEGENDARY', level: 100 }], inv: { ...m.inv, inventory: [...(m.inv.inventory || []), ...(spade ? [{ id: 'ANCESTRAL_SPADE' }] : [])] } };
+};
+
+test('Diana: Legendary Griffin без лопаты — не готов, лопата в стартовых вложениях', () => {
+  const d = moneyMethods(dianaMember(false), dianaCtx(), { perks: ['Mythological Ritual'], dianaBurrows: 60 }).find(x => x.id === 'diana');
+  assert.equal(d.ready, false);
+  assert.ok(d.missing.some(t => /Spade/.test(t)));
+  assert.ok(d.startCost >= 5000 && d.startCost < 6000, `лопата: 5 000 монет + 32 Gold Ingot, получили ${d.startCost}`);
+});
+
+test('Diana: закрытый инвентарь — лопату не видно, «готов» не пишем', () => {
+  const m = { ...dianaMember(true), inv: { apiDisabled: true } };
+  const d = moneyMethods(m, dianaCtx(), { perks: ['Mythological Ritual'] }).find(x => x.id === 'diana');
+  assert.equal(d.ready, false);
+  assert.equal(d.startKnown, false);
+});
+
+test('Diana: без своего числа нор — ориентир; с числом — расчёт по профилю, доход пропорционален норам', () => {
+  const ctx = dianaCtx();
+  const m = dianaMember(true);
   const est = moneyMethods(m, ctx, { perks: ['Mythological Ritual'] }).find(x => x.id === 'diana');
   assert.equal(est.fit, 'estimate');
-  if (!ctx.catalog) return; // в фикстуре без справочника модель нор не считается
-  const own = moneyMethods(m, ctx, { perks: ['Mythological Ritual'], dianaBurrows: 60 }).find(x => x.id === 'diana');
-  assert.equal(own.fit, 'profile');
-  assert.ok(own.coinsPerHourRange[0] <= own.coinsPerHourRange[1]);
+  assert.ok(/Одна нора/.test(est.detail), 'доход с норы показан и без числа');
+  const a = moneyMethods(m, ctx, { perks: ['Mythological Ritual'], dianaBurrows: 60 }).find(x => x.id === 'diana');
+  const b = moneyMethods(m, ctx, { perks: ['Mythological Ritual'], dianaBurrows: 120 }).find(x => x.id === 'diana');
+  assert.equal(a.fit, 'profile');
+  assert.equal(a.ready, true);
+  assert.ok(a.coinsPerHour > 0);
+  assert.ok(Math.abs(b.coinsPerHour / a.coinsPerHour - 2) < 0.01, 'вдвое больше нор — вдвое больше дохода');
+  assert.ok(a.coinsPerHourRange[0] < a.coinsPerHourRange[1], 'без редких дропов меньше');
+  assert.ok(a.luckShare > 0 && a.luckShare < 1);
+});
+
+test('«Лучшее для тебя»: готовый личный расчёт выше рыночного неготового и ориентира (пример ревью)', () => {
+  const mk1 = (id, fit, mln, ready, extra = {}) => ({ id, title: id, mode: 'active', available: true, ready, source: fit === 'estimate' ? 'estimate' : 'live', fit, coinsPerHour: mln * M, coinsPerHourRange: null, missing: ready ? [] : ['вещь'], missingHard: 0, ...extra });
+  const list = [mk1('market', 'market', 21, false, { paceTypical: true }), mk1('mine', 'profile', 18, true), mk1('est', 'estimate', 28, true, { coinsPerHourRange: [20 * M, 36 * M] })];
+  const plan = moneyPlan(null, null, { list });
+  assert.equal(plan.now[0].id, 'mine');
+  assert.deepEqual(plan.groups.personal.map(x => x.id), ['mine']);
+  assert.deepEqual(plan.groups.potential.map(x => x.id).sort(), ['est', 'market']);
+  // готовый, но темп типичный — ниже личного
+  const plan2 = moneyPlan(null, null, { list: [mk1('typ', 'profile', 25, true, { paceTypical: true }), mk1('mine', 'profile', 18, true)] });
+  assert.equal(plan2.now[0].id, 'mine');
+  assert.match(moneyPlan(null, null, { list: [mk1('typ', 'market', 25, true, { paceTypical: true })] }).summary, /Темп в расчёте типичный/);
+});
+
+test('fit по входам формулы: свой Farming Fortune — profile, темп типичный помечен', () => {
+  const f = moneyMethods(memberOwnerCat(), ctxFrom(), { farmingFortune: 1600 }).find(x => x.id === 'farming');
+  assert.equal(f.fit, 'profile');
+  assert.equal(f.paceTypical, true);
+  const g = moneyMethods(memberOwnerCat(), ctxFrom(), {}).find(x => x.id === 'farming');
+  assert.equal(g.fit, 'market', 'Farming Fortune по броне — оценка, а не число игрока');
 });
