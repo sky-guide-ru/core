@@ -440,8 +440,20 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       futurePayback: ups && ups.set.cost > 0 && ups.set.gainPerHour > 0 && !ups.set.unpriced ? Math.round(ups.set.cost / (ups.set.gainPerHour * k)) : null,
     });
   }
-  const rank = x => (x.available ? 2 : 0) + (x.ready ? 1 : 0);
-  return out.sort((a, b) => rank(b) - rank(a) || (b.mode === 'active') - (a.mode === 'active') || expectedPerHour(b) - expectedPerHour(a));
+  // Порядок карточек — тот же, что у плана (methodTier): готовые с расчётом, потом с докупкой, потом ориентиры, потом закрытые
+  return out.sort((a, b) => methodTier(a) - methodTier(b) || (b.mode === 'active') - (a.mode === 'active') || expectedPerHour(b) - expectedPerHour(a));
+}
+
+const isEstimate = x => x.fit === 'estimate' || x.source === 'estimate';
+/**
+ * Одна ступень для карточек, плана и групп: 0 — можно начать сейчас и посчитано; 1 — доступно, но чего-то не хватает
+ * (лопаты, питомца…); 2 — только ориентир сообщества; 3 — пока закрыто. Уверенность (свои сессии, профиль, типичный темп)
+ * — метка, а не ступень: иначе способ со своим темпом обгонял в 30 раз более выгодный (ревью 14.12).
+ */
+export function methodTier(x) {
+  if (!x.available) return 3;
+  if (isEstimate(x)) return 2;
+  return x.ready ? 0 : 1;
 }
 
 /**
@@ -490,20 +502,18 @@ const perHourText = x => {
 export function moneyPlan(member, ctx, opts = {}) {
   // список уже посчитан (маршрут «Заработка» отдаёт его рядом с планом) — второй раз не считаем
   const list = opts.list || moneyMethods(member, ctx, opts);
-  // Ориентир сообщества не вытесняет расчёт по профилю: сначала личные и посчитанные по рынку способы, ориентиры — после.
+  // Ориентир сообщества не вытесняет расчёт: ступени methodTier, внутри — по доходу.
   // Сравниваем всех по одной метрике — expectedPerHour (и «сейчас», и «следующую цель»).
-  const est = x => (x.fit === 'estimate' || x.source === 'estimate' ? 1 : 0);
-  // Уверенность (свои сессии, профиль, типичный темп) — метка на карточке, а не ступень сортировки: иначе способ со своим
-  // темпом обгонял готовый способ, который приносит в 30 раз больше (ревью 14.12). Ступени: 0 — готов к старту, 1 — чего-то
-  // не хватает (лопаты, питомца…), 2 — ориентир сообщества (без своих чисел в главную рекомендацию не попадает). Внутри — по доходу.
   const conf = x => (x.fit === 'sessions' || (x.fit === 'profile' && !x.paceTypical) ? 0 : 1);
-  const tier = x => (est(x) ? 2 : !x.ready ? 1 : 0);
+  const tier = methodTier;
   const active = list.filter(x => x.mode === 'active' && x.available && x.coinsPerHour)
     .sort((a, b) => tier(a) - tier(b) || expectedPerHour(b) - expectedPerHour(a));
-  const bestNow = active.find(x => tier(x) === 0) ? expectedPerHour(active.find(x => tier(x) === 0)) : 0;
+  const ready = active.filter(x => tier(x) === 0);
+  const bestNow = ready[0] ? expectedPerHour(ready[0]) : 0;
   const next = list
-    // событийный контент с неизвестным мэром (Diana) — не цель, а «когда будет ивент»
-    .filter(x => x.mode === 'active' && (!x.ready) && !x.unknownReq && x.id !== active[0]?.id && expectedPerHour(x) > bestNow * 0.8)
+    // цель — только посчитанный способ, который ещё не готов и даст больше лучшего готового; ориентиры и событийный
+    // контент с неизвестным мэром (Diana) — не цели
+    .filter(x => x.mode === 'active' && !x.ready && !x.unknownReq && !isEstimate(x) && x.coinsPerHour && expectedPerHour(x) > bestNow)
     .map(x => {
       const gain = expectedPerHour(x) - bestNow;
       const paybackHours = x.upgradeCost && gain > 0 ? Math.round(x.upgradeCost / gain * 10) / 10 : null;
@@ -512,20 +522,20 @@ export function moneyPlan(member, ctx, opts = {}) {
     // ближайшие цели первыми: меньше жёстких требований не выполнено, затем больше прибавка
     .sort((a, b) => a.missingHard - b.missingHard || b.gainPerHour - a.gainPerHour)
     .slice(0, 5);
-  // Главная рекомендация — только то, что можно начать сейчас и что посчитано, а не ориентир
-  const top = active.find(x => tier(x) === 0) || null;
+  const top = ready[0] || null;
   const summary = top
     ? tx`Сейчас выгоднее всего: ${top.title} — около ${perHourText(top)} в час (${top.sourceText}).` +
       (conf(top) === 1 ? ' Темп в расчёте типичный, а не твой.' : '') +
       (next[0] ? tx` Следующая цель: ${next[0].title} (около ${fmtM(next[0].coinsPerHour)} в час), не хватает: ${next[0].missing.join(', ') || 'опыта'}.` : '')
     : active.length ? 'Готового к старту способа с расчётом нет: ниже — что открыть и общие ориентиры.' : 'Нет данных о ценах — дождись первого обновления Bazaar.';
   return {
-    now: active.slice(0, 5),
-    // То же по группам: личные и готовые; готовые с типичным темпом; что выгоднее, но не готово или только ориентир
+    // «Сейчас» — то, что можно начать сразу, в том же порядке, что карточки; без готовых — пусто (сводка объясняет)
+    now: ready.slice(0, 5),
+    // То же по группам: готовые по твоим числам; готовые с типичным темпом; посчитанные, выгоднее лучшего готового, но чего-то не хватает
     groups: {
-      personal: active.filter(x => tier(x) === 0 && conf(x) === 0).slice(0, 5),
-      typical: active.filter(x => tier(x) === 0 && conf(x) === 1).slice(0, 5),
-      potential: active.filter(x => tier(x) >= 1 && expectedPerHour(x) > bestNow).slice(0, 5),
+      personal: ready.filter(x => conf(x) === 0).slice(0, 5),
+      typical: ready.filter(x => conf(x) === 1).slice(0, 5),
+      potential: active.filter(x => tier(x) === 1 && expectedPerHour(x) > bestNow).slice(0, 5),
     },
     passive: list.filter(x => x.mode === 'passive' && x.available),
     daily: list.filter(x => x.mode === 'daily' && x.available),

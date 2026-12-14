@@ -147,7 +147,7 @@ test('«Лучшее для тебя»: готовый личный расчёт
   const plan = moneyPlan(null, null, { list });
   assert.equal(plan.now[0].id, 'mine');
   assert.deepEqual(plan.groups.personal.map(x => x.id), ['mine']);
-  assert.deepEqual(plan.groups.potential.map(x => x.id).sort(), ['est', 'market']);
+  assert.deepEqual(plan.groups.potential.map(x => x.id), ['market'], 'ориентир без расчёта — не «перспективное»');
   // уверенность — метка, а не ступень: готовый способ с типичным темпом и бóльшим доходом выше
   const plan2 = moneyPlan(null, null, { list: [mk1('typ', 'profile', 25, true, { paceTypical: true }), mk1('mine', 'profile', 18, true)] });
   assert.equal(plan2.now[0].id, 'typ');
@@ -173,4 +173,42 @@ test('свой темп не поднимает способ выше в 30 ра
   const dEst = { ...diana, fit: 'estimate', source: 'estimate', paceTypical: false };
   assert.doesNotMatch(moneyPlan(null, null, { list: [dEst] }).summary, /выгоднее всего/);
   assert.equal(moneyPlan(null, null, { list: [dEst, gems] }).now[0].id, 'gemstones');
+});
+
+test('план и карточки согласованы: next без нулевого прироста и ориентиров, now/groups/сводка/порядок — одна ступень', async () => {
+  const { methodTier } = await import('../src/market/methods.js');
+  const mk1 = (id, extra) => ({ id, title: id, mode: 'active', available: true, ready: true, source: 'live', fit: 'market', paceTypical: true, coinsPerHour: M, coinsPerHourRange: null, missing: [], missingHard: 0, sourceText: 'расчёт', ...extra });
+  const list = [
+    mk1('ready-top', { coinsPerHour: 20 * M }),
+    mk1('ready-mine', { coinsPerHour: 5 * M, fit: 'profile', paceTypical: false }),
+    mk1('soft-low', { ready: false, coinsPerHour: 10 * M, missing: ['лопата'] }), // не готов и меньше лучшего — не цель
+    mk1('soft-equal', { ready: false, coinsPerHour: 20 * M, missing: ['вещь'] }), // прирост 0 — не цель
+    mk1('soft-high', { ready: false, coinsPerHour: 30 * M, missing: ['вещь'] }),
+    mk1('locked-high', { available: false, ready: false, coinsPerHour: 40 * M, missing: ['Combat 30'], missingHard: 1 }),
+    mk1('est-high', { source: 'estimate', fit: 'estimate', coinsPerHour: 90 * M, coinsPerHourRange: [60 * M, 120 * M] }),
+    mk1('est-locked', { source: 'estimate', fit: 'estimate', available: false, ready: false, coinsPerHour: 99 * M, missing: ['x'], missingHard: 1 }),
+  ];
+  const plan = moneyPlan(null, null, { list });
+  assert.deepEqual(plan.next.map(x => x.id).sort(), ['locked-high', 'soft-high']);
+  assert.ok(plan.next.every(x => x.gainPerHour > 0));
+  assert.deepEqual(plan.now.map(x => x.id), ['ready-top', 'ready-mine']);
+  assert.match(plan.summary, /выгоднее всего: ready-top/);
+  assert.deepEqual(plan.groups.personal.map(x => x.id), ['ready-mine']);
+  assert.deepEqual(plan.groups.typical.map(x => x.id), ['ready-top']);
+  assert.deepEqual(plan.groups.potential.map(x => x.id), ['soft-high']);
+  // порядок карточек moneyMethods — те же ступени: готовые → с докупкой → ориентиры → закрытые
+  const order = [...list].sort((a, b) => methodTier(a) - methodTier(b) || b.coinsPerHour - a.coinsPerHour).map(x => x.id);
+  assert.deepEqual(order.slice(0, 2), plan.now.map(x => x.id));
+  assert.equal(methodTier(list.find(x => x.id === 'est-high')), 2);
+  assert.equal(methodTier(list.find(x => x.id === 'est-locked')), 3);
+});
+
+test('карточки moneyMethods идут по methodTier (на тестовом профиле)', async () => {
+  const { methodTier } = await import('../src/market/methods.js');
+  const list = moneyMethods(memberOwnerCat(), ctxFrom());
+  const tiers = list.map(methodTier);
+  assert.deepEqual(tiers, [...tiers].sort((a, b) => a - b));
+  const plan = moneyPlan(memberOwnerCat(), ctxFrom(), { list });
+  const firstReady = list.find(x => x.mode === 'active' && methodTier(x) === 0 && x.coinsPerHour);
+  assert.equal(plan.now[0]?.id, firstReady?.id, 'главная рекомендация — первая готовая активная карточка');
 });

@@ -57,5 +57,6 @@
  "Лопата Ancestral Spade (у Diana в Hub)": "Ancestral Spade (from Diana in the Hub)",
  "инвентарь закрыт в API": "inventory API is off",
  " Темп в расчёте типичный, а не твой.": " The pace in the calculation is typical, not yours.",
- " Чтобы начать, не хватает: {0}.": " Missing to start: {0}."
+ " Чтобы начать, не хватает: {0}.": " Missing to start: {0}.",
+ "Готового к старту способа с расчётом нет: ниже — что открыть и общие ориентиры.": "No ready-to-start method with a calculation: below are what to unlock and general benchmarks."
 }
