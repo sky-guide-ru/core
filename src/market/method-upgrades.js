@@ -67,11 +67,15 @@ function hotmSteps(st) {
     let powder = 0;
     for (let l = Math.max(1, cur); l < def.max; l++) powder += Number(calc(def.cost, { level: l, potm: st.potm || 0 })) || 0;
     const pw = POWDER[def.powder] || 'Powder';
+    // Powder — отдельный ресурс, не монеты: показываем, сколько нужно и сколько уже есть (в монеты не переводим)
+    const have = Number(st.powder?.[tx`${String(def.powder || '').toLowerCase()}Avail`] ?? NaN);
+    const left = Number.isFinite(have) ? Math.max(0, powder - have) : null;
     out.push({
       title: tx`${def.name} в HotM: ${cur} → ${def.max}`,
       why: tx`+${fmtNum(add)} ${n.stat}`,
-      need: powder > 0 ? tx`≈${fmtBig(powder)} ${pw}` : pw,
+      need: powder > 0 ? (left == null ? tx`≈${fmtBig(powder)} ${pw}` : left > 0 ? tx`≈${fmtBig(powder)} ${pw}, не хватает ≈${fmtBig(left)}` : tx`≈${fmtBig(powder)} ${pw}, хватает`) : pw,
       cost: 0, free: pw,
+      resource: powder > 0 ? { name: pw, need: Math.round(powder), have: Number.isFinite(have) ? have : null, left } : null,
       guide: { path: 'guides/mining', text: 'Гайд Mining → HotM' },
       patch: { gemExtra: { [n.key]: add } },
       short: tx`Ур. ${def.max}`,
@@ -371,28 +375,72 @@ export const mergePatch = (opts, patches, base) => {
 };
 
 /**
- * Улучшения способа с прибавкой и окупаемостью, лучшие (прибавка на монету) первыми, до 8 штук; потолок — со всеми шагами.
- * @returns {{ list: object[], future: number|null } | null}
+ * Улучшения способа с прибавкой и окупаемостью, до 8 штук в списке; набор «если улучшить всё» — один совместимый
+ * набор по всем кандидатам (до обрезки списка): по одной вещи на место (slot), без повторной покупки, с шагами,
+ * которые поодиночке дают 0, а вместе переходят порог (например, тики Mining Speed).
+ * Порядок списка: бесплатные (ресурсы вроде Powder) → с ценой по «цена за прибавку» → без известной цены (не как бесплатные).
+ * @returns {{ list: object[], future: number|null, set: { gainPerHour, cost, unpriced, steps: string[] } } | null}
  */
 export function methodUpgrades(def, member, ctx, opts, computed, sh, base = {}) {
   if (!computed?.coinsPerHour || !def.compute) return null;
-  const cands = methodCandidates(def, member, ctx, opts, computed, sh, base);
-  if (!cands.length) return null;
+  return rankUpgrades(def, member, ctx, opts, computed, methodCandidates(def, member, ctx, opts, computed, sh, base), base);
+}
+
+/** То же по готовому списку кандидатов (для проверок): прибавка каждого, порядок, совместимый набор. */
+export function rankUpgrades(def, member, ctx, opts, computed, cands, base = {}) {
+  if (!computed?.coinsPerHour || !def.compute || !cands?.length) return null;
   const run = o => { try { return def.compute(ctx, member, o)?.coinsPerHour || 0; } catch { return 0; } };
   const now = computed.coinsPerHour;
+  const evals = cands.map(c => ({ c, gain: Math.round(run(mergePatch(opts, [c.patch], base)) - now) }));
   const list = [];
-  for (const c of cands) {
-    const gain = Math.round(run(mergePatch(opts, [c.patch], base)) - now);
+  for (const { c, gain } of evals) {
     if (gain <= 0) continue;
     const { patch, ...rest } = c;
-    list.push({ ...rest, gainPerHour: gain, paybackHours: c.cost ? Math.round(c.cost / gain) : null });
+    const unpriced = c.cost == null && !c.free;
+    list.push({ ...rest, unpriced, gainPerHour: gain, paybackHours: c.cost ? Math.round(c.cost / gain) : null });
   }
-  if (!list.length) return null;
-  list.sort((a, b) => (a.cost ? a.cost / a.gainPerHour : 0) - (b.cost ? b.cost / b.gainPerHour : 0) || b.gainPerHour - a.gainPerHour);
+  if (!list.length && !evals.length) return null;
+  const kind = x => (x.cost > 0 ? 1 : x.unpriced ? 2 : 0);
+  list.sort((a, b) => kind(a) - kind(b) || (kind(a) === 1 ? a.cost / a.gainPerHour - b.cost / b.gainPerHour : 0) || b.gainPerHour - a.gainPerHour);
+  const set = upgradeSet(evals, opts, base, run, now);
+  if (!list.length && !(set.gainPerHour > 0)) return null;
   const top = list.slice(0, 8);
-  // Потолок «если улучшить всё»: все шаги с прибавкой, а не только показанные
-  const kept = new Set(list.map(x => x.title));
-  const all = run(mergePatch(opts, cands.filter(c => kept.has(c.title)).map(c => c.patch), base));
-  const future = Math.max(now + Math.max(...top.map(x => x.gainPerHour)), Math.round(all));
-  return { list: top, future };
+  const future = Math.max(now + (top.length ? Math.max(...top.map(x => x.gainPerHour)) : 0), Math.round(now + set.gainPerHour));
+  return { list: top, future, set };
+}
+
+const slotOf = c => c.slot?.id || c.item || c.title;
+/** Один совместимый набор: лучший шаг на каждое место, затем шаги с нулём по одному, если вместе они что-то дают. */
+function upgradeSet(evals, opts, base, run, now) {
+  const bySlot = new Map();
+  for (const e of evals) if (e.gain > 0 && (!bySlot.has(slotOf(e.c)) || e.gain > bySlot.get(slotOf(e.c)).gain)) bySlot.set(slotOf(e.c), e);
+  let picked = [...bySlot.values()];
+  const total = arr => run(mergePatch(opts, arr.map(e => e.c.patch), base)) - now;
+  let gain = picked.length ? total(picked) : 0;
+  // Шаги с нулевой прибавкой поодиночке: пробуем добавить на свободные места, оставляем, если набор растёт
+  const zero = evals.filter(e => e.gain <= 0 && !bySlot.has(slotOf(e.c)));
+  const free = new Map();
+  for (const e of zero) { const k = slotOf(e.c); if (!free.has(k)) free.set(k, []); free.get(k).push(e); }
+  if (free.size) {
+    const extra = [...free.values()].map(arr => arr.reduce((best, e) => (total([...picked, e]) > total([...picked, best]) ? e : best)));
+    let withExtra = [...picked, ...extra];
+    let g2 = total(withExtra);
+    if (g2 > gain + 1) {
+      // убираем лишние: шаг, без которого прибавка не падает, в набор не входит
+      for (const e of extra) { const w = withExtra.filter(x => x !== e); const g = total(w); if (g >= g2 - 1) { withExtra = w; g2 = g; } }
+      picked = withExtra; gain = g2;
+    }
+  }
+  // Повторная покупка одной и той же вещи на разные места — цену считаем один раз
+  const seen = new Set();
+  let cost = 0, unpriced = false;
+  for (const e of picked) {
+    const c = e.c;
+    if (c.cost == null && !c.free) { unpriced = true; continue; }
+    const key = c.item && c.cost > 0 ? tx`${c.item}:${c.slot?.id || ''}` : null;
+    if (key && seen.has(key)) continue;
+    if (key) seen.add(key);
+    cost += c.cost || 0;
+  }
+  return { gainPerHour: Math.max(0, Math.round(gain)), cost: Math.round(cost), unpriced, steps: picked.map(e => e.c.title) };
 }

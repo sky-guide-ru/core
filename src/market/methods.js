@@ -290,6 +290,9 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const personal = personalRate(opts.sessions, def.id, ctx.now ?? Date.now());
     const coinsPerHour = personal?.coinsPerHour ?? (computed?.coinsPerHour ? computed.coinsPerHour * k : null) ?? (range ? (range[0] + range[1]) / 2 : null);
     const source = personal ? 'personal' : computed?.coinsPerHour ? 'live' : def.range ? 'estimate' : null;
+    // Насколько расчёт личный: sessions — по сессиям игрока; profile — темп из его вещей и статов;
+    // market — живые цены, но темп типичный (живые цены сами по себе расчёт личным не делают); estimate — ориентир сообщества
+    const fit = personal ? 'sessions' : source === 'live' ? (computed?.basis?.some(b => !b.typical) ? 'profile' : 'market') : source === 'estimate' ? 'estimate' : null;
     const dropPrices = (typeof def.drops === 'function' ? def.drops(ctx) : def.drops || []).map(id => {
       const price = marketPrice(ctx, id);
       const hist = ctx.bazaar.has(id) ? ctx.history?.[id] : ctx.binHistory?.[id];
@@ -303,13 +306,21 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       return { text: r.text, cheapest: opts2[0] || null };
     });
     const upgradeCost = upgrade.reduce((s, u) => s + (u.cheapest?.price || 0), 0);
+    // Чего не знаем о стартовых вложениях: вещь нужна, но цены нет; инвентарь закрыт — не видно, есть ли вещь
+    const invClosed = !member?.inv || !!member.inv.apiDisabled;
     const det = METHOD_DETAILS[def.id] || def.details || {};
     // Стартовый набор: что уже есть, что докупить и по какой цене. Требования с buy уже в upgrade — их не дублируем.
     const kit = (det.kit || []).map(k => {
       const owned = k.own ? hasAny(member, k.own) : null;
       const offers = (k.buy || []).map(id => ({ id, name: nameOf(ctx, id), price: marketPrice(ctx, id) })).filter(x => x.price).sort((a, b) => a.price - b.price);
-      return { text: k.text, owned, capital: k.capital || null, cheapest: owned ? null : offers[0] || null, note: k.note || null };
+      return { text: k.text, owned: k.own && invClosed ? null : owned, capital: k.capital || null, cheapest: owned ? null : offers[0] || null, note: k.note || null };
     });
+    const startUnknown = [
+      ...upgrade.filter(u => !u.cheapest).map(u => tx`${u.text}: цены нет`),
+      ...kit.filter(k => k.owned === false && !k.cheapest && (det.kit || []).find(d => d.text === k.text)?.buy?.length).map(k => tx`${k.text}: цены нет`),
+      ...(invClosed && (kit.some(k => k.owned === null && (det.kit || []).find(d => d.text === k.text)?.own) || reqs.some(r => r.buy)) ? ['инвентарь закрыт в API: не видно, что уже есть'] : []),
+      ...reqs.filter(r => r.unknown).map(r => tx`${r.text}: не видно в профиле`),
+    ];
     // Покупки окупаются доходом, а капитал в обороте возвращается — поэтому окупаемость считаем только по покупкам
     const buyCost = upgradeCost + kit.reduce((s, k) => s + (k.owned === false && k.cheapest ? k.cheapest.price : 0), 0);
     const capital = kit.reduce((s, k) => s + (k.capital || 0), 0);
@@ -340,7 +351,8 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       missing: missing.map(r => r.text),
       missingHard: missing.filter(r => !r.soft).length,
       unknownReq: reqs.some(r => r.unknown),
-      coinsPerHour, coinsPerHourRange: personal ? null : range, source,
+      coinsPerHour, coinsPerHourRange: personal ? null : range, source, fit,
+      rankPerHour: Math.round(expectedPerHour({ coinsPerHour, coinsPerHourRange: personal ? null : range })),
       sourceText: (computed?.sourceText && source !== 'personal' ? computed.sourceText : source === 'personal' ? tx`по твоим сессиям (${personal.sessions} шт.)` : source === 'live' ? (range ? 'расчёт по текущим ценам и спросу: от осторожного до хорошего' : 'расчёт по текущим ценам') : source === 'estimate' ? 'ориентир сообщества для хорошей экипировки, до патча 0.27.3' : 'зависит от дня')
         + (!mode.market && source !== 'personal' ? tx`; в ${mode.label} продаёшь только NPC, поэтому реальный доход ниже` : ''),
       detail: computed?.detail || null, top: computed?.top || null, breakdown: computed?.breakdown || null, breakdownUnit: computed?.breakdownUnit || null, meter: computed?.meter || null,
@@ -355,13 +367,18 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       risk: det.risk || null, riskText: RISK[det.risk] || null,
       xp: det.xp || null, steps: computed?.steps || det.steps || [], risks: det.risks || [],
       kit, startCost, buyCost, capital,
+      // startKnown: false — вложения не известны полностью (нет цены, закрыт инвентарь, требование не видно); «без вложений» тогда не пишем
+      startKnown: startUnknown.length === 0, startUnknown,
       paybackHours: buyCost && coinsPerHour ? Math.round(buyCost / coinsPerHour * 10) / 10 : null,
       basis, luckShare,
       upgrades: ups ? ups.list.map(u => ({ ...u, gainPerHour: Math.round(u.gainPerHour * k) })) : null,
+      // future — весь совместимый набор (а не только показанные 8 шагов), firstStep — эффект первого шага списка
       future: ups ? Math.round(ups.future * k) : null,
+      upgradeSet: ups ? { ...ups.set, gainPerHour: Math.round(ups.set.gainPerHour * k) } : null,
       // В окне способа есть вкладка «Подобрать вещи» (methodLoadout)
       tryable: !!ups,
-      futurePayback: ups ? (() => { const c = ups.list.reduce((a, u) => a + (u.cost || 0), 0); const g = (ups.future - computed.coinsPerHour) * k; return c && g > 0 ? Math.round(c / g) : null; })() : null,
+      // Окупаемость всего набора — по цене того же набора; если у части шагов цены нет, точный срок не обещаем
+      futurePayback: ups && ups.set.cost > 0 && ups.set.gainPerHour > 0 && !ups.set.unpriced ? Math.round(ups.set.cost / (ups.set.gainPerHour * k)) : null,
     });
   }
   const rank = x => (x.available ? 2 : 0) + (x.ready ? 1 : 0);
@@ -392,15 +409,17 @@ export function methodLoadout(member, ctx0, opts = {}, id, picks = '') {
 /**
  * Доход в час для сравнения методов. У перепродаж разброс огромный (1,8–18 млн: «три лучшие сделки, если все пройдут»),
  * и по верху диапазона они всегда обгоняли стабильные методы. Поэтому при диапазоне берём среднее геометрическое его краёв.
+ * Это эвристика для порядка в рейтинге, а не математическое ожидание дохода: на карточке остаётся coinsPerHour.
  */
 export function expectedPerHour(x) {
-  const [lo, hi] = x.range || [];
+  // Выход moneyMethods хранит разброс в coinsPerHourRange (у личных сессий его нет — берём их результат), описание способа — в range
+  const [lo, hi] = x.coinsPerHourRange || (x.source === 'personal' ? null : x.range) || [];
   return lo > 0 && hi > 0 ? Math.sqrt(lo * hi) : x.coinsPerHour || 0;
 }
 
 // «около 5–8,4 млн в час», если у метода есть разброс, иначе одно число
 const perHourText = x => {
-  const [lo, hi] = x.range || [];
+  const [lo, hi] = x.coinsPerHourRange || [];
   const n = v => (v / M).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
   return lo > 0 && hi > lo * 1.05 ? tx`${n(lo)}–${n(hi)} млн` : fmtM(x.coinsPerHour);
 };
@@ -412,13 +431,17 @@ const perHourText = x => {
 export function moneyPlan(member, ctx, opts = {}) {
   // список уже посчитан (маршрут «Заработка» отдаёт его рядом с планом) — второй раз не считаем
   const list = opts.list || moneyMethods(member, ctx, opts);
-  const active = list.filter(x => x.mode === 'active' && x.available && x.coinsPerHour).sort((a, b) => expectedPerHour(b) - expectedPerHour(a));
+  // Ориентир сообщества не вытесняет расчёт по профилю: сначала личные и посчитанные по рынку способы, ориентиры — после.
+  // Сравниваем всех по одной метрике — expectedPerHour (и «сейчас», и «следующую цель»).
+  const est = x => (x.fit === 'estimate' || x.source === 'estimate' ? 1 : 0);
+  const active = list.filter(x => x.mode === 'active' && x.available && x.coinsPerHour)
+    .sort((a, b) => est(a) - est(b) || expectedPerHour(b) - expectedPerHour(a));
   const bestNow = active[0] ? expectedPerHour(active[0]) : 0;
   const next = list
     // событийный контент с неизвестным мэром (Diana) — не цель, а «когда будет ивент»
-    .filter(x => x.mode === 'active' && (!x.ready) && !x.unknownReq && x.id !== active[0]?.id && (x.coinsPerHour || 0) > bestNow * 0.8)
+    .filter(x => x.mode === 'active' && (!x.ready) && !x.unknownReq && x.id !== active[0]?.id && expectedPerHour(x) > bestNow * 0.8)
     .map(x => {
-      const gain = (x.coinsPerHour || 0) - bestNow;
+      const gain = expectedPerHour(x) - bestNow;
       const paybackHours = x.upgradeCost && gain > 0 ? Math.round(x.upgradeCost / gain * 10) / 10 : null;
       return { id: x.id, title: x.title, coinsPerHour: x.coinsPerHour, gainPerHour: gain, missing: x.missing, missingHard: x.missingHard, upgrade: x.upgrade, upgradeCost: x.upgradeCost, paybackHours };
     })
@@ -428,6 +451,7 @@ export function moneyPlan(member, ctx, opts = {}) {
   const top = active[0];
   const summary = top
     ? tx`Сейчас выгоднее всего: ${top.title} — около ${perHourText(top)} в час (${top.sourceText}).` +
+      (est(top) ? ' Это общий ориентир, а не расчёт по твоему профилю.' : '') +
       (next[0] ? tx` Следующая цель: ${next[0].title} (около ${fmtM(next[0].coinsPerHour)} в час), не хватает: ${next[0].missing.join(', ') || 'опыта'}.` : '')
     : 'Нет данных о ценах — дождись первого обновления Bazaar.';
   return {
