@@ -5,7 +5,7 @@
 import { methodCandidates, mergePatch } from './method-upgrades.js';
 import { GEM_STRENGTH } from './methods/mining.js';
 
-const GROUP_ORDER = ['Инструмент', 'Броня', 'Камни', 'Equipment', 'Питомец', 'HotM', 'Magic Find'];
+const GROUP_ORDER = ['Темп', 'Инструмент', 'Броня', 'Камни', 'Equipment', 'Питомец', 'HotM', 'Magic Find'];
 
 /**
  * Слоты набора: в каждом нулевой вариант — нынешняя вещь, дальше замены.
@@ -18,7 +18,7 @@ export function loadoutSlots(def, member, ctx, opts, computed, sh, base = {}) {
     if (!c.slot) continue;
     let s = slots.get(c.slot.id);
     if (!s) {
-      s = { id: c.slot.id, group: c.slot.group, label: c.slot.label, cur: c.slot.cur, curItem: c.slot.curItem || null, options: [] };
+      s = { id: c.slot.id, group: c.slot.group, label: c.slot.label, cur: c.slot.cur, curItem: c.slot.curItem || null, pace: !!c.slot.pace, options: [] };
       slots.set(c.slot.id, s);
     }
     if (s.options.some(o => o.title === c.title)) continue;
@@ -50,7 +50,7 @@ export function loadoutQuote(def, member, ctx, opts, computed, slots, picks = {}
   const patchesOf = ch => slots.map(s => (ch[s.id] ? s.options[ch[s.id] - 1].patch : null)).filter(Boolean);
   const run = ch => {
     const o = mergePatch(opts, patchesOf(ch), base);
-    const key = JSON.stringify([o.gemExtra || null, o.magicFind ?? null, o.farmingFortune ?? null]);
+    const key = JSON.stringify([o.gemExtra || null, o.magicFind ?? null, o.farmingFortune ?? null, o.gemUptime ?? null, o.gemPerks || null]);
     if (!memo.has(key)) {
       let v = 0;
       try { v = (def.compute(ctx, member, o)?.coinsPerHour || 0) * k; } catch { v = 0; }
@@ -66,6 +66,7 @@ export function loadoutQuote(def, member, ctx, opts, computed, slots, picks = {}
   const best = {};
   for (let pass = 0; pass < 2; pass++) {
     for (const s of slots) {
+      if (s.pace) continue; // темп — оценка игрока, не покупка
       let bi = best[s.id] || 0; let bv = run({ ...best, [s.id]: 0 });
       s.options.forEach((_, i) => { const v = run({ ...best, [s.id]: i + 1 }); if (v > bv * 1.001) { bv = v; bi = i + 1; } });
       if (bi) best[s.id] = bi; else delete best[s.id];
@@ -77,7 +78,7 @@ export function loadoutQuote(def, member, ctx, opts, computed, slots, picks = {}
     if (run(without) * 1.001 >= run(best)) delete best[id];
   }
   const view = slots.map(s => ({
-    id: s.id, group: s.group, label: s.label, cur: s.cur, curItem: s.curItem, pick: picks[s.id] || 0,
+    id: s.id, group: s.group, label: s.label, cur: s.cur, curItem: s.curItem, pace: s.pace, pick: picks[s.id] || 0,
     // gain — доход с этим вариантом в слоте минус доход набора (остальные слоты как выбраны)
     options: s.options.map((o, i) => {
       const { patch, ...rest } = o;

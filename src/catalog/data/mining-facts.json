@@ -1,0 +1,32 @@
+{
+  "$comment": "Факты добычи гемов для расчёта «Заработка» (сверено с hypixelskyblock.minecraft.wiki 14.12.2026). gemZones — где копают гем (Crystal_Hollows: зоны и их гемы; Ruby — по всему Crystal Hollows; гемы туннелей — Glacite Tunnels). petPerks — перки питомцев, которых нет в статах NEU: стат за уровень по редкости и условие (zone — только в этой зоне, drill — только на дрели). abilities — что способность кирки даёт на гемах. spread — Mining Spread на гемы не действует, у гемов свой Gemstone Spread.",
+  "gemZones": {
+    "RUBY": ["Magma Fields", "Jungle", "Mithril Deposits", "Precursor Remnants", "Goblin Holdout"],
+    "AMBER": ["Goblin Holdout"],
+    "SAPPHIRE": ["Precursor Remnants"],
+    "JADE": ["Mithril Deposits"],
+    "AMETHYST": ["Jungle"],
+    "TOPAZ": ["Magma Fields"],
+    "JASPER": ["Fairy Grotto"],
+    "ONYX": ["Glacite Tunnels"], "AQUAMARINE": ["Glacite Tunnels"], "CITRINE": ["Glacite Tunnels"], "PERIDOT": ["Glacite Tunnels"],
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Crystal_Hollows"
+  },
+  "petPerks": {
+    "SCATHA": { "perk": "Drill Infusion", "stat": "gemstone_fortune", "perLevel": { "RARE": 0.75, "EPIC": 1, "LEGENDARY": 1, "MYTHIC": 1 }, "drill": true,
+      "src": "https://hypixelskyblock.minecraft.wiki/w/Module:Pet/Data (Scatha, правка 14.12.2026); история Scatha_Pet 08.12.2026: +100 вместо +125" },
+    "BAL": { "perk": "Furnace", "stat": "pristine", "perLevel": { "EPIC": 0.02, "LEGENDARY": 0.03, "MYTHIC": 0.03 }, "zone": "Magma Fields",
+      "src": "https://hypixelskyblock.minecraft.wiki/w/Pristine (Conditional: Bal Pet Furnace)" }
+  },
+  "enchants": {
+    "lapidary": { "perLevel": { "gemstone_fortune": 10, "mining_speed": 20 }, "when": "только при добыче гемов", "src": "https://hypixelskyblock.minecraft.wiki/w/Lapidary" }
+  },
+  "abilities": {
+    "mining_speed_boost": { "gems": "speed", "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
+    "gemstone_infusion": { "gems": "drill_gems", "factor": 2, "duration": 25, "cooldown": 120, "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
+    "sheer_force": { "gems": null, "why": "даёт Mining Spread, а он действует на блоки, руду и Dwarven Metals, не на гемы", "src": "https://hypixelskyblock.minecraft.wiki/w/Mining_Spread" },
+    "pickobulus": { "gems": null, "why": "на гемах не проверено" },
+    "maniac_miner": { "gems": null, "why": "на гемах не проверено" }
+  },
+  "frontLoaded": { "gems": 2500, "gemstone_fortune": 150, "mining_speed": 250, "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
+  "uptime": { "default": 0.7, "why": "допущение сайта: доля часа, когда реально ломаешь блоки (переходы между жилами, восстановление жил 5 мин, другие игроки); источника нет, можно поменять в «Подобрать вещи» или откалибровать сессией" }
+}

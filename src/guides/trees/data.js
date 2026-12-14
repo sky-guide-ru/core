@@ -552,7 +552,7 @@ export const TREES = {
     "statDuration": "(if (lt potm 2) \"20\" \"25\")"
    },
    "short": "Способность кирки",
-   "ru": "Способность кирки Gemstone Infusion: гемы в слотах кирки работают на 100% сильнее {statDuration} с. Перезарядка 140 с.",
+   "ru": "Способность кирки Gemstone Infusion: гемы в слотах кирки работают на 100% сильнее {statDuration} с. Перезарядка 120 с.",
    "ability": true
   },
   "crystalline": {
@@ -594,7 +594,7 @@ export const TREES = {
     "stat": "(* level 0.1)"
    },
    "short": "Мастер",
-   "ru": "+{stat} Pristine (чаще Flawless-гемы).",
+   "ru": "+{stat} Pristine (чаще сразу Flawed-гемы).",
    "ability": false
   },
   "dead_mans_chest": {
