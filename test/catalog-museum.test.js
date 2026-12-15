@@ -14,6 +14,12 @@ test('музей из справочника: записи, XP, сеты бро�
   assert.ok(d.items.special.includes('BEDROCK'));
   // вещь из двух сетов (Monster Hunter / Monster Raider) входит в обе записи
   assert.ok(d.sets_to_items.MONSTER_HUNTER.includes('CREEPER_LEGGINGS') && d.sets_to_items.MONSTER_RAIDER.includes('CREEPER_LEGGINGS'));
+  // сеты, где museum_data путает состав: берутся из museum-facts.json (вики)
+  assert.deepEqual(d.sets_to_items.BLAZE, ['BLAZE_BOOTS', 'BLAZE_CHESTPLATE', 'BLAZE_HELMET', 'BLAZE_LEGGINGS']);
+  assert.ok(d.sets_to_items.CRIMSON_HUNTER.includes('BLAZE_BELT') && d.itemToXp.CRIMSON_HUNTER === 5);
+  assert.ok(d.sets_to_items.END.includes('ENDER_NECKLACE') && !d.items.special.includes('ENDER_NECKLACE'));
+  assert.deepEqual(d.sets_to_items.MONSTER_RAIDER.filter(x => /BOOTS/.test(x)), ['TARANTULA_BOOTS']);
+  assert.ok(d.items.special.includes('HUB_FISHING_CHALLENGE_FLYER'));
   assert.equal(museumData(CAT), d, 'считается один раз на справочник');
   assert.equal(museumData(null), null);
 });
