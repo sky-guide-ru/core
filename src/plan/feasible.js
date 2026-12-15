@@ -2,6 +2,7 @@
 // здесь — то, чего в требованиях нет: этап цели против этапа игрока, реальный путь добычи вещи по справочнику
 // (где падает, с каким шансом, пройдено ли это место), цена входа и редкий исход (Superior — 4% призывов).
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
+import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
 import { sourcesFor, eventOf } from '../catalog/modes.js';
 import { MILESTONES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
@@ -17,7 +18,7 @@ export const RUNS_MAX = 40;
 export const ATTEMPTS_MAX = 5;
 /** Глубина разбора цепочки ингредиентов */
 const DEPTH_MAX = 6;
-const SLAYER_BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_PACKMASTER: 'wolf', VOIDGLOOM_SERAPH: 'enderman', INFERNO_DEMONLORD: 'blaze', RIFTSTALKER_BLOODFIEND: 'vampire' };
+const SLAYER_BOSS = SLAYER_KEY_BY_BOSS;
 const SLAYER_NAME = { zombie: 'zombie', revenant: 'zombie', spider: 'spider', tarantula: 'spider', wolf: 'wolf', sven: 'wolf', enderman: 'enderman', voidgloom: 'enderman', blaze: 'blaze', inferno: 'blaze', vampire: 'vampire' };
 /** Вход в ветку: узел справочника, без которого её вещи недоступны */
 export const BRANCH_ENTRY = { dungeons: 'floor:F0', kuudra: 'island:crimson_isle', rift: 'feature:rift', dragons: 'island:combat_3' };

@@ -1,6 +1,7 @@
 // Узлы прогресса игрока: уровни скиллов, тиры коллекций, слееры, Catacombs и этажи, HOTM/HOTF, Garden, Kuudra.
 // Источники: Hypixel resources skills/collections (с наградами каждого уровня), NEU constants leveling/garden.
 // Чистые функции; возвращают { nodes: [], edges: [] }.
+import { SLAYER_BOSS_BY_KEY } from '../bosses.js';
 import fs from 'node:fs';
 import { roman } from '../sources/hypixel.js';
 
@@ -55,7 +56,7 @@ export function collectionNodes(collections = {}, names) {
   return { nodes, edges };
 }
 
-const SLAYER_BOSS = { zombie: 'REVENANT_HORROR', spider: 'TARANTULA_BROODFATHER', wolf: 'SVEN_PACKMASTER', enderman: 'VOIDGLOOM_SERAPH', blaze: 'INFERNO_DEMONLORD', vampire: 'RIFTSTALKER_BLOODFIEND' };
+const SLAYER_BOSS = SLAYER_BOSS_BY_KEY;
 const SLAYER_TIERS = { zombie: 5, spider: 5, wolf: 4, enderman: 4, blaze: 4, vampire: 5 };
 
 /** Слееры: уровни (опыт из NEU leveling.slayer_xp) и тиры боссов → мобы NEU «*_N_BOSS» */

@@ -2,6 +2,9 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.76
+- catalog: `catalog/bosses.js` — одна таблица боссов Slayer (ключ ↔ префикс босса, гайд); четыре копии (`nodes/progress.js`, `plan/catalog-link.js`, `plan/feasible.js`, `analysis/obtain.js`) заменены ссылкой; `DUNGEON_BOSS` в `obtain.js` — это `BOSS_FLOOR` справочника.
+
 ## 0.5.75
 - obtain: индекс «Как получить» берётся из справочника (`catalog/obtain-index.js`, `indexFromCatalog`), а не из сырой базы NEU; без подключённого справочника остаётся `indexNeu` (мини-наборы в тестах). На 8184 вещах и 5 сценариях (без цен, с ценами, с профилем, Ironman, Dark Auction) результат совпал у 8045; различия — сундуки боссов Catacombs по вики (115), правки магазинов NPC (7), `drop-facts` (17).
 - catalog: источники NEU хранят `slots`, `slayerReq`, `coinsAt`, `level`, `mobName`, `amount`; повторы одного моба по уровням собираются в `levels` (раньше терялись).

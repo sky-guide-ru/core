@@ -26,6 +26,7 @@ import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent } from '../lib/npc-fixes.js';
 import { buildArmorSet } from './armor-set.js';
 import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
+import { SLAYER_KEY_BY_BOSS, SLAYER_GUIDE_BY_KEY } from '../catalog/bosses.js';
 import { indexFromCatalog } from '../catalog/obtain-index.js';
 import { getCatalog } from '../plan/catalog-link.js';
 import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
@@ -141,9 +142,9 @@ const ISLAND_NOTE = {
 };
 
 // ---------- контекст источника дропа: этаж данжа, тир слеера, Sea Creature, ивент ----------
-const DUNGEON_BOSS = { BONZO_BOSS: 1, SCARF_BOSS: 2, PROFESSOR_BOSS: 3, THORN_BOSS: 4, LIVID_BOSS: 5, SADAN_BOSS: 6, NECRON_BOSS: 7 };
-const SLAYER_BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_PACKMASTER: 'wolf', VOIDGLOOM_SERAPH: 'enderman', INFERNO_DEMONLORD: 'blaze', RIFTSTALKER_BLOODFIEND: 'vampire' };
-const SLAYER_GUIDE = { zombie: 'slayer-zombie', spider: 'slayer-spider', wolf: 'slayer-wolf', enderman: 'slayer-enderman', blaze: 'slayer-blaze', vampire: 'slayer-vampire' };
+const DUNGEON_BOSS = BOSS_FLOOR; // босс этажа Catacombs → этаж (справочник)
+const SLAYER_BOSS = SLAYER_KEY_BY_BOSS;
+const SLAYER_GUIDE = SLAYER_GUIDE_BY_KEY;
 const DIANA = /^(MINOS_|MINOTAUR_|GAIA_CONSTRUCT_|SIAMESE_LYNXES_|HARPY_|SPHINX_|STRANDED_NYMPH_|CRETAN_BULL_|MANTICORE_|KING_MINOS_)/;
 const SPOOKY = /^(HEADLESS_HORSEMAN|TRICK_OR_TREATER|WITHER_GOURD|PHANTOM_SPIRIT|SCARY_JERRY|CRAZY_WITCH|WRAITH)_/;
 const SPOOKY_SC = /^(SCARECROW|NIGHTMARE|WEREWOLF|PHANTOM_FISHER|GRIM_REAPER)_SC$/;
