@@ -315,6 +315,14 @@ test('защита считает пропавшие ключи, а не сал�
   const p = { items, sources: {}, edges: e(100), nodes: {} };
   const swapped = { ...p, edges: [...e(100).slice(50), ...[...Array(50)].map((_, i) => ({ from: `z${i}`, to: 'b', type: 't' }))] };
   assert.match(watchGuard(p, swapped).reasons.join(' '), /пропало связей графа: 50 из 100/);
+  // то же число связей, другое содержимое: мелкая замена не блокирует, но видна; крупная — блок
+  const few = { ...p, edges: [...e(100).slice(3), ...[...Array(3)].map((_, i) => ({ from: `z${i}`, to: 'b', type: 't' }))] };
+  const gf = watchGuard(p, few);
+  assert.equal(few.edges.length, 100);
+  assert.equal(gf.block, false);
+  assert.deepEqual([gf.lost.edges, gf.added.edges], [3, 3]);
+  const retyped = { ...p, edges: e(100).map((x, i) => i < 10 ? { ...x, type: 'other' } : x) };
+  assert.equal(watchGuard(p, retyped).block, true, 'сменился тип у 10% связей при том же числе');
   const slow = { ...p, edges: e(96) };
   assert.equal(watchGuard(p, slow).block, false);
   assert.equal(watchGuard(p, slow, undefined, { edges: 200 }).block, true);
