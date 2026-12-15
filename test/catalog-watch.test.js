@@ -207,3 +207,72 @@ test('пустое → пустое и разница только в §-код�
   const ops = diffValue(['§aGreen text'], ['§bGreen text'], { field: 'effects' });
   assert.ok(ops.length === 0 || ops.every(o => o.op === 'format'));
 });
+
+// ── Ревью Codex 15.12: исчезновение вещей и графа, новая версия core ──
+import { watchGuard, ITEM } from '../src/catalog/index.js';
+
+const many = (n, f) => { const items = {}; for (let i = 0; i < n; i++) items[`I${i}`] = f(i); return items; };
+
+test('600 вещей пропали: не ноль правок, а держатся на сайте и сборка отклоняется защитой', () => {
+  const p = { items: many(600, i => ({ name: `Item ${i}`, rarity: 'RARE', sources: ['x'], from: { name: 'hypixel' } })), sources: { x: {} }, edges: [1, 2], nodes: { a: 1 } };
+  const n = { items: {}, sources: {}, edges: [], nodes: {} };
+  const d = watchDiff(p, n);
+  assert.equal(d.other.length, 600);
+  assert.ok(d.other.every(c => c.field === ITEM && c.category === 'suspicious'));
+  holdUnreviewed(n, p, d.other, {});
+  assert.equal(Object.keys(n.items).length, 600, 'пропавшие вещи остаются до решения');
+  const g = watchGuard(p, { items: {}, sources: {}, edges: [], nodes: {} });
+  assert.equal(g.block, true);
+  assert.match(g.reasons.join(' '), /пропало вещей: 600 из 600/);
+});
+
+test('одна пропавшая вещь — на проверке, после «принять» уходит', () => {
+  const p = { items: { A: { name: 'A' }, B: { name: 'B' } } };
+  const n = { items: { A: { name: 'A' } } };
+  const d = watchDiff(p, n);
+  assert.deepEqual(d.other.map(c => [c.id, c.field, c.category]), [['B', ITEM, 'critical']]);
+  const held = { items: { A: { name: 'A' } } };
+  holdUnreviewed(held, p, d.other, {});
+  assert.ok(held.items.B);
+  const gone = { items: { A: { name: 'A' } } };
+  holdUnreviewed(gone, p, d.other, { [d.other[0].key]: 'accepted' });
+  assert.equal(gone.items.B, undefined);
+  assert.equal(watchGuard(p, n).block, false);
+});
+
+test('защита: пропали рецепты или связи графа — сборка отклоняется', () => {
+  const items = many(100, () => ({ name: 'x', sources: ['s'] }));
+  const p = { items, sources: Object.fromEntries([...Array(100)].map((_, i) => [`s${i}`, {}])), edges: [...Array(100)].map((_, i) => i), nodes: {} };
+  assert.equal(watchGuard(p, { ...p, edges: p.edges.slice(0, 90) }).block, true);
+  assert.equal(watchGuard(p, { ...p, sources: Object.fromEntries(Object.entries(p.sources).slice(0, 90)) }).block, true);
+  assert.equal(watchGuard(p, { ...p, edges: p.edges.slice(0, 98) }).block, false);
+  const bare = { ...p, items: many(100, () => ({ name: 'x', sources: [] })) };
+  assert.match(watchGuard(p, bare).reasons.join(' '), /потеряли все способы получения: 100/);
+});
+
+test('600 изменённых вещей — 600 правок на проверке (массовая правка видна целиком)', () => {
+  const p = { items: many(600, i => ({ effects: [`Deals +${i}% damage.`], from: { effects: 'neu' } })) };
+  const n = { items: many(600, i => ({ effects: [`Deals +${i + 1}% damage.`], from: { effects: 'neu' } })) };
+  assert.equal(watchDiff(p, n).other.length, 600);
+});
+
+test('новая версия core: правки из неизменившегося NEU — от кода; обновившийся источник и вики — на проверке', () => {
+  const p = { inputs: { neu: 'aaa', skyhanni: 'k1', hypixel: 1 }, items: {
+    A: { effects: ['Deals +1 damage.'], from: { effects: 'neu' } }, B: { setBonus: 'Old', from: { setBonus: 'skyhanni' } }, C: { obtainment: 'x', from: { obtainment: 'wiki' } },
+    D: { stats: { a: 1, b: 2, c: 3, d: 4 }, from: { stats: 'neu' } } } };
+  const n = { inputs: { neu: 'aaa', skyhanni: 'k2', hypixel: 1 }, items: {
+    A: { effects: ['Deals +2 damage.'], from: { effects: 'neu' } }, B: { setBonus: 'New', from: { setBonus: 'skyhanni' } }, C: { obtainment: 'y', from: { obtainment: 'wiki' } },
+    D: { stats: { a: 1 }, from: { stats: 'neu' } } } };
+  const d = watchDiff(p, n, { coreChanged: true });
+  assert.deepEqual(d.code.map(c => c.id), ['A']);
+  assert.deepEqual(d.other.map(c => c.id).sort(), ['B', 'C', 'D'], 'SkyHanni обновился, вики без отпечатка, подозрительное держится всегда');
+  const same = watchDiff(p, n);
+  assert.equal(same.code.length, 0, 'без смены core всё на проверке');
+});
+
+test('числа и смысл — никогда не косметика', () => {
+  for (const [a, b] of [[['Grants +10 Strength'], ['Grants +15 Strength']], [['Right-click to equip!', 'Heals 5 HP.'], ['Heals 6 HP.']], [['Applies the Slippery reforge.'], ['Applies the Tangled reforge.']]]) {
+    assert.notEqual(classify({ field: 'effects', before: a, after: b }).category, 'cosmetic', `${a} → ${b}`);
+  }
+  assert.equal(classify({ field: 'effects', before: ['Heals 5 HP.', 'Right-click to equip!'], after: ['Heals 5 HP'] }).category, 'cosmetic');
+});

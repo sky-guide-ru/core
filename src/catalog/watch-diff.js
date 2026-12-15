@@ -16,7 +16,7 @@ export const sameValue = (a, b) => canonical(a ?? null) === canonical(b ?? null)
 export const FIELD_LABEL = {
   name: 'название', rarity: 'редкость', category: 'тип', stats: 'статы', tieredStats: 'статы по уровням', requires: 'требования', gemSlots: 'слоты камней',
   stars: 'звёзды', abilities: 'способности', setBonus: 'бонус сета', npcSell: 'цена у NPC', museum: 'музей', obtainment: 'как получить', slayerReq: 'требование Slayer',
-  gameStage: 'этап игры', effects: 'описание',
+  gameStage: 'этап игры', effects: 'описание', '*item': 'вещь целиком',
 };
 const KEY_LABEL = {
   desc: 'описание', name: 'название', trigger: 'кнопка', button: 'кнопка', kind: 'вид', manaCost: 'Mana Cost', manaPct: 'Mana Cost, %', cooldown: 'Cooldown',
@@ -145,7 +145,7 @@ export const CATEGORIES = {
   critical: 'критическая', significant: 'значимая', cosmetic: 'косметическая', suspicious: 'подозрительная',
 };
 // цифры игры: статы, способности, рецепты, требования, шансы, цены
-const CRITICAL_FIELDS = new Set(['stats', 'tieredStats', 'requires', 'abilities', 'setBonus', 'gemSlots', 'stars', 'slayerReq', 'rarity', 'npcSell']);
+const CRITICAL_FIELDS = new Set(['*item', 'stats', 'tieredStats', 'requires', 'abilities', 'setBonus', 'gemSlots', 'stars', 'slayerReq', 'rarity', 'npcSell']);
 // поля, исчезновение которых целиком — потеря данных, а не правка
 const LOSS_FIELDS = new Set(['stats', 'tieredStats', 'requires', 'abilities', 'setBonus', 'gemSlots', 'museum', 'obtainment', 'effects']);
 /** Служебные подсказки лора («Right-click to equip!», «This item can be reforged!») — не факты игры */
@@ -204,6 +204,7 @@ export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.fi
     return { category: 'cosmetic', reasons: [why] };
   }
   const nb = numbers(strings(before).join(' ')), na = numbers(strings(after).join(' '));
+  if (field === '*item') return { category: 'critical', reasons: ['вещь пропала из источника целиком'] };
   if (CRITICAL_FIELDS.has(field)) {
     const removed = ops.filter(o => o.op === 'removed').map(o => o.path.at(-1));
     return { category: 'critical', reasons: removed.length ? [`убрано: ${removed.slice(0, 3).join(', ')}`] : [`${FIELD_LABEL[field] || field}: значения изменились`] };
@@ -240,7 +241,7 @@ export function annotate(list) {
     if (l.length < MASS) continue;
     const what = k.slice(k.indexOf('|') + 1);
     for (const c of l) {
-      const why = `сразу у ${l.length} вещей пропало: ${what}`;
+      const why = k.startsWith('*item|') ? `пропало сразу ${l.length} вещей` : `сразу у ${l.length} вещей пропало: ${what}`;
       // «пропало целиком» у каждой вещи — то же самое, что общая причина
       c.reasons = c.category === 'suspicious' ? c.reasons.filter(r => !/пропало целиком$/.test(r)) : [];
       c.category = 'suspicious';
