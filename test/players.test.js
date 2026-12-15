@@ -278,3 +278,54 @@ test('Mojang ответил 429: посетитель сразу получае�
   await assert.rejects(players.get({ player: 'Busy', profile: '' }), e => e.code === 'RATE');
   assert.equal(asked, 2);
 });
+
+// Всплеск 15.12 на подменённом Mojang: отвечает за 40 мс, после 60 вопросов — 429 (как настоящий лимит)
+function burst() {
+  let asked = 0;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const players = createPlayers({
+    owner: () => ({ player: OWNER }), maxViews: 1000,
+    api: {
+      resolveUuid: async n => {
+        asked++;
+        const nth = asked;
+        await sleep(40);
+        if (nth > 60) { const e = new Error('HTTP 429'); e.status = 429; e.retryAfterSec = 10; throw e; }
+        return { uuid: n.toLowerCase().padEnd(32, '0').slice(0, 32).replace(/[^0-9a-f]/g, 'f'), name: n };
+      },
+      getProfiles: async uuid => { await sleep(30); return { profiles: [prof('z1', 'Zucchini', [uuid])] }; },
+      getGarden: async () => ({}), getMuseum: async () => ({ members: {} }), keyedCallsRecent: () => 0,
+    },
+    parse: { parseMember: async (p, uuid) => ({ uuid, profileId: p.profile_id }), parseGarden: () => ({}), pickProfile: (list) => list[0] },
+    analyze: async m => { await sleep(20); return { roadmap: [] }; },
+  });
+  return { players, asked: () => asked };
+}
+
+test('250 запросов одного ника разом: один вопрос Mojang, все отвечены быстро, этапы ожидания разложены', async () => {
+  const { players, asked } = burst();
+  const t0 = Date.now();
+  const timings = Array.from({ length: 250 }, () => ({}));
+  const r = await Promise.allSettled(timings.map(timing => players.get({ player: 'SameNick', profile: '' }, { timing })));
+  const ms = Date.now() - t0;
+  assert.equal(asked(), 1);
+  assert.ok(ms < 1500, `всплеск занял ${ms} мс`);
+  // у каждого запроса есть ожидание Mojang; кто ждал загрузку профиля — видит Hypixel и анализ отдельно
+  assert.ok(timings.every(t => t.mojang > 0));
+  assert.ok(timings.some(t => t.hypixel > 0 && t.analyze > 0));
+  assert.equal(r.filter(x => x.status === 'fulfilled').length, 250);
+});
+
+test('250 разных ников разом: после лимита Mojang остальные сразу получают RATE, никто не висит', async () => {
+  const { players, asked } = burst();
+  const t0 = Date.now();
+  const r = await Promise.allSettled(Array.from({ length: 250 }, (_, i) => players.get({ player: `nick${i}`, profile: '' })));
+  const ms = Date.now() - t0;
+  assert.equal(asked(), 250); // разные ники склеить нельзя; от перебора защищает лимит разных игроков на IP в api
+  assert.ok(ms < 1500, `всплеск занял ${ms} мс`);
+  const rate = r.filter(x => x.status === 'rejected' && x.reason.code === 'RATE').length;
+  assert.equal(rate, 190);
+  // повтор тех же ников в течение минуты — без новых вопросов к Mojang
+  await Promise.allSettled(Array.from({ length: 250 }, (_, i) => players.get({ player: `nick${i}`, profile: '' })));
+  assert.equal(asked(), 250);
+});

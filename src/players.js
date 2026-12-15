@@ -49,6 +49,9 @@ export function createPlayers(o) {
   const parse = { pickProfile, parseMember, parseGarden, ...(o.parse || {}) };
   const analyze = o.analyze || analyzeMemberAsync;
   const clock = o.clock || (() => Date.now());
+  // Замер этапов загрузки (Mojang, Hypixel, разбор, анализ) — по настоящим часам, не по clock (в тестах он стоит)
+  const perfNow = o.perfNow || (() => performance.now());
+  const overlap = (a0, a1, b0, b1) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
   // Чужой профиль обновляется не чаще раза в 10 минут: у ключа разработчика Hypixel есть и суточный лимит,
   // а за один заход посетитель редко ждёт изменений чаще. Свой профиль друга — раз в 3 минуты (ttlMs из index.js)
   const ttl = o.ttlMs ?? 10 * MIN;
@@ -185,7 +188,11 @@ export function createPlayers(o) {
     for (const [k] of old.slice(0, views.size - maxViews)) views.delete(k);
   }
 
-  async function build(v, { force = false, ttlMs = ttl } = {}) {
+  async function build(v, { force = false, ttlMs = ttl } = {}, phases = []) {
+    // Этапы этой загрузки: { name: 'hypixel'|'parse'|'analyze', start, end }. Запросы, которые ждут её же
+    // (v.loading), берут из них ту часть, что пришлась на их ожидание
+    let t = perfNow();
+    const mark = name => { const e = perfNow(); phases.push({ name, start: t, end: e }); t = e; };
     // Гильдия — параллельно с профилем; новый запрос только пока лимит ключа не на исходе (как у ранга)
     const guildP = o.guildFor ? o.guildFor(v.player.uuid, { allowFetch: budgetLeft() > 10 }).catch(() => null) : null;
     // Онлайн и остров (/status, кэш 2 минуты) — тоже лишний запрос: только пока лимит не на исходе
@@ -194,6 +201,7 @@ export function createPlayers(o) {
     // и первое открытие нового игрока ждало их сумму (до 2–3 с)
     const rankP = o.rankFor && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
     const { resp, at } = await profilesOf(v.player.uuid, { force, ttlMs });
+    mark('hypixel');
     const list = resp?.profiles || [];
     v.profiles = list.filter(p => p.members?.[v.player.uuid]).map(p => ({ id: p.profile_id, name: p.cute_name, selected: !!p.selected, mode: p.game_mode || 'normal', members: Math.max(1, coopRoster(p).length) }));
     const want = v.wantProfile;
@@ -204,8 +212,11 @@ export function createPlayers(o) {
     v.missingProfile = w && w !== String(profile.cute_name || '').toLowerCase() && w !== profile.profile_id ? want : null;
     // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов); параллельно с Garden и музеем
     const bingoP = o.bingoFor && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10 ? o.bingoFor(v.player.uuid).catch(() => null) : null;
+    t = perfNow();
     const extra = await extrasOf(profile.profile_id, v.player.uuid);
+    mark('hypixel');
     const member = await parse.parseMember(profile, v.player.uuid, extra);
+    mark('parse');
     // ранг — лишний запрос: только пока лимит ключа не на исходе
     if (rankP) member.rank = await rankP;
     member.hypixel = (o.hypixelInfo || hypixelInfo)(v.player.uuid); // из того же ответа /player, без запроса
@@ -217,7 +228,9 @@ export function createPlayers(o) {
       member.bingo = (o.bingoOf || bingoOf)(raw, o.bingoEvent?.() || null);
       if (member.gameMode === 'bingo') member.bingoGoals = bingoGoalsLeft(raw, o.bingoEvent?.() || null);
     }
+    mark('hypixel'); // ранг, гильдия, онлайн, Bingo — их запросы шли параллельно, здесь ждём остаток
     const analysis = await analyze(member);
+    mark('analyze');
     const snap = (() => { try { return (o.snapshot || snapshot)(member, analysis.gear); } catch { return null; } })();
     if (snap && v.lastSnap) {
       const ev = diffFeed(v.lastSnap, snap);
@@ -241,7 +254,8 @@ export function createPlayers(o) {
 
   function refreshInBackground(v, opts) {
     if (v.loading) return v.loading;
-    v.loading = build(v, opts)
+    v.loadPhases = [];
+    v.loading = build(v, opts, v.loadPhases)
       .catch(e => { v.status = v.member ? 'ok' : (e.code === 'NO_KEY' ? 'no_key' : 'error'); v.error = e.message; v.errorCode = e.code || null; if (!v.member) throw e; return v; })
       .finally(() => { v.loading = null; });
     return v.loading;
@@ -266,13 +280,22 @@ export function createPlayers(o) {
      * peek — второстепенный блок (план покупок): только то, что уже в памяти. Профиля нет — сразу ошибка NOT_LOADED,
      * без ожидания Hypixel: его загрузит основной запрос страницы (/api/state), а блок спросит ещё раз.
      */
-    async get(req, { force = false, ttlMs = ttl, passive = false, peek = false } = {}) {
+    async get(req, { force = false, ttlMs = ttl, passive = false, peek = false, timing = null } = {}) {
       const typed = String(req.player || '').trim();
       req = { ...req, player: fixNick(typed) };
       const badName = () => { const e = new Error(/[а-яё]/i.test(typed) ? tx`«${typed}» — не ник Minecraft: ники пишутся только латиницей, цифрами и _` : 'Такого ника не бывает: только латиница, цифры и _, до 16 символов'); e.code = 'BAD_NAME'; return e; };
       if (!validName(req.player)) throw badName();
       // Русская раскладка: «щцтуксфе» ищем как ownercat; если такого игрока нет — понятная ошибка про кириллицу, а не «rjnbr не найден»
-      const player = await uuidOf(req.player).catch(e => { throw req.player !== typed && e.code === 'NOT_FOUND' ? badName() : e; });
+      const tm = perfNow();
+      const player = await uuidOf(req.player).catch(e => { throw req.player !== typed && e.code === 'NOT_FOUND' ? badName() : e; })
+        .finally(() => { if (timing) timing.mojang = (timing.mojang || 0) + (perfNow() - tm); });
+      // Сколько этот запрос ждал каждого этапа загрузки профиля (для учёта скорости на «Сервере»)
+      const waitLoad = async p => {
+        const ph = v.loadPhases, a = perfNow();
+        try { return await p; } finally {
+          if (timing && ph) { const b = perfNow(); for (const x of ph) timing[x.name] = (timing[x.name] || 0) + overlap(a, b, x.start, x.end); }
+        }
+      };
       const key = `${player.uuid}:${(req.profile || '').toLowerCase()}`;
       let v = views.get(key);
       if (peek && !v?.member) { const e = new Error('Профиль ещё загружается'); e.code = 'NOT_LOADED'; throw e; }
@@ -290,9 +313,9 @@ export function createPlayers(o) {
         const e = new Error('Профиль загрузится, когда вкладку откроют'); e.code = 'PASSIVE'; throw e;
       }
       if (!v.member) {
-        try { await refreshInBackground(v, { force, ttlMs }); } catch (e) { views.delete(key); throw e; }
+        try { await waitLoad(refreshInBackground(v, { force, ttlMs })); } catch (e) { views.delete(key); throw e; }
       } else if (force) {
-        await refreshInBackground(v, { force: true }).catch(() => {});
+        await waitLoad(refreshInBackground(v, { force: true })).catch(() => {});
       } else if (!passive && clock() - v.updatedAt > ttlMs) {
         refreshInBackground(v, { ttlMs }).catch(() => {});
       }
