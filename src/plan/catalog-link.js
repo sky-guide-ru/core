@@ -78,7 +78,6 @@ const MOB_GOAL = { THUNDER_SC: 'mob:THUNDER_SC', LORD_JAWBUS_SC: 'mob:LORD_JAWBU
 // остров справочника → цель маршрута, которая его открывает (пока цели — вехи графа; в куске C цель станет самим island:*)
 const ISLAND_GOAL = { mining_3: 'island:mining_3', crystal_hollows: 'island:crystal_hollows', mineshaft: 'island:mineshaft', crimson_isle: 'island:crimson_isle', fishing_1: 'island:fishing_1', combat_3: 'island:combat_3', dungeon: 'floor:F0', garden: 'island:garden', galatea: 'feature:galatea' };
 const EVENT_GOAL = { 'event:dark_auction': 'feature:dark_auction' };
-const LEGACY = new Set(['AUGER_ROD']);
 
 const floorNum = f => (f.startsWith('floor:M') ? 10 : 0) + +f.slice(7);
 const sourcesOf = id => {
@@ -122,7 +121,8 @@ function trace(id, depth, seen, out, via) {
  * @param {string[]} [skip] вещи, в которые не заходим (своя линия аксессуаров)
  */
 export function itemSources(id, skip = []) {
-  if (!CAT || LEGACY.has(id)) return [];
+  // вещь убрана из игры, не вышла или только у администрации (карточка справочника, noSource) — цель из неё не строим
+  if (!CAT || /^(legacy|unreleased|admin)$/.test(CAT.items[id]?.noSource || '')) return [];
   const out = [];
   trace(id, 0, new Set(skip), out, null);
   const seenKey = new Set();

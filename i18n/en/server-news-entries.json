@@ -755,5 +755,8 @@
  "Доход Slayer считается по тиру, пройденному хотя бы 5 раз, а следующий тир — с оценкой, по силам ли он.": "Slayer income uses the tier cleared at least 5 times, and the next tier comes with an estimate of whether it is within reach.",
  "Набралось 30 минут за месяц — доход способа считается по этим записям; у способов на удаче нужно дольше.": "After 30 minutes logged in a month, the method's income uses these records; luck-heavy methods need longer.",
  "Для Scatha, Crystal Nucleus и Slayer можно записать число червей, ранов или боссов — тогда хватит 30 минут.": "For Scatha, Crystal Nucleus and Slayer you can log the number of worms, runs or bosses — then 30 minutes are enough.",
- "Над способами в [Заработке](money) три подборки: выгодное, надёжное и перспективное.": "Above the methods in [Money](money) there are three picks: profitable, reliable and promising."
+ "Над способами в [Заработке](money) три подборки: выгодное, надёжное и перспективное.": "Above the methods in [Money](money) there are three picks: profitable, reliable and promising.",
+ "Vanquisher и удочки: точнее советы": "Vanquisher and fishing rods: more accurate advice",
+ "«Охота на Vanquisher» в [Заработке](money) считает 2 Nether Star с босса, а не 3.": "“Vanquisher hunting” in [Money](money) counts 2 Nether Stars per boss, not 3.",
+ "План больше не советует Auger Rod: её не получить в игре, первая ступень удочки — Rod of the Sea.": "The plan no longer suggests the Auger Rod: it can no longer be obtained, the first rod tier is the Rod of the Sea."
 }

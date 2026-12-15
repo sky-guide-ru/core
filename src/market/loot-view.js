@@ -6,8 +6,8 @@ import { catIndex, spawnedMobs } from '../guides/catalog-kit.js';
 
 const memo = new WeakMap();
 const SLAYERS = ['zombie', 'spider', 'wolf', 'enderman', 'blaze'];
-/** Какой моб справочника считает метод «Фарм мобов» (ключ метода → id моба NEU) */
-const FARM_MOBS = { zealot: 'ZEALOT_MONSTER', ghost: 'GHOST_MONSTER', automaton: 'AUTOMATON_MONSTER' };
+/** Какой моб справочника считает метод «Фарм мобов» и «Охота на Vanquisher» (ключ метода → id моба NEU) */
+const FARM_MOBS = { zealot: 'ZEALOT_MONSTER', ghost: 'GHOST_MONSTER', automaton: 'AUTOMATON_MONSTER', vanquisher: 'VANQUISHER_MONSTER' };
 const FLOORS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'];
 const KUUDRA = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
 

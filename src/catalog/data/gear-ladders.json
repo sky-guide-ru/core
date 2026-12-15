@@ -614,10 +614,12 @@
    "tiers": [
     {
      "ids": [
-      "ROD_OF_THE_SEA",
+      "ROD_OF_THE_SEA"
+     ],
+     "altIds": [
       "AUGER_ROD"
      ],
-     "name": "Rod of the Sea / Auger Rod",
+     "name": "Rod of the Sea",
      "note": "обычная вода",
      "req": {
       "skill": "fishing",
