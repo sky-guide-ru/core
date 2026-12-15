@@ -1,8 +1,8 @@
 // Каталог музея: какие предметы и сеты брони принимает музей, сколько SkyBlock XP даёт каждый,
 // какой высший тир засчитывает низший (Aspect of the Void засчитывает Aspect of the End) и т. п.
 //
-// Источник — constants/museum.json из репозитория NEU (его собирает скрипт из Hypixel items API,
-// поле museum_data). Если NEU не загрузился, берётся копия из data/museum-neu.json.
+// Источник — справочник (core/catalog/museum.js, museum_data из Hypixel items API). Справочник приходит аргументом
+// или из plan/catalog-link (его подключает api); без него музей пуст. Копия NEU constants/museum.json удалена.
 //
 // Устройство музея (проверено по записи меню Hypixel, октябрь 2026, и по items API):
 // - 7 категорий навыков (Combat, Farming, Mining, Fishing, Foraging, Dungeoneering, Hunting) + Special Items.
@@ -10,7 +10,8 @@
 // - Пожертвованный высший тир засчитывает все низшие (children в NEU: ключ засчитывает значение).
 // - Каждая запись даёт SkyBlock XP (itemToXp); вехи музея — каждые 100 XP, всего 40.
 // - Special Items не дают XP и не входят в проценты, их можно жертвовать сколько угодно.
-import FALLBACK from './data/museum-neu.json' with { type: 'json' };
+import { museumData } from '../catalog/museum.js';
+import { getCatalog } from '../plan/catalog-link.js';
 
 export const CATEGORIES = [
   { id: 'combat', name: 'Combat', ru: 'Combat', icon: 'ASPECT_OF_THE_END' },
@@ -48,12 +49,12 @@ export const SPECIAL_LIMIT = 48;
 let cache = { src: null, cat: null };
 
 /**
- * @param {Object} [constants]  neu.constants (берётся constants.museum)
+ * @param {Object} [catalog]  справочник (buildCatalog); без него — подключённый через plan/catalog-link
  * @returns {{ entries: Map<string, Entry>, byItem: Map<string, string[]>, special: Set<string>, total: number, xpMax: number, byCat: Object<string, Entry[]> }}
  *   Entry = { id, cat, xp, set: string[]|null, parents: string[], children: string[] }
  */
-export function museumCatalog(constants) {
-  const src = constants?.museum?.items ? constants.museum : FALLBACK;
+export function museumCatalog(catalog) {
+  const src = museumData(catalog || getCatalog()) || {};
   if (cache.src === src) return cache.cat;
   const entries = new Map();
   const byItem = new Map();

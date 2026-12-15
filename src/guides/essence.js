@@ -1,13 +1,13 @@
 // Гайд по эссенциям: что это за валюта, где брать каждую, на что тратить (звёзды и перки Essence Shop)
 // и что из этого можно купить прямо сейчас. Расчёт — server/stash/index.js (analyzeEssence).
 import { analyzeEssence } from '../stash/index.js';
-import { fmt, short, plural, constants, cell, topNext } from './gathering-util.js';
+import { fmt, short, plural, cell, topNext } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 import { essenceStatsView, essenceTypesView, essenceInfoView, perksView, starsView, floorEssenceView, essenceWays } from './essence-view.js';
 import { linesView } from './dungeon-view.js';
 
 export function build(m, ctx) {
-  const e = analyzeEssence(m, { constants: constants(ctx), price: ctx.price, name: ctx.name, owned: ctx.owned });
+  const e = analyzeEssence(m, { catalog: ctx.catalog, price: ctx.price, name: ctx.name, owned: ctx.owned });
   // Шаблон v1: карточки; способы «где взять» — из справочника. rows/text остаются для SEO и старых клиентов
   const v1 = !!ctx.catalog;
   const view = (sec, v) => (v1 && v ? { ...sec, view: v } : sec);
