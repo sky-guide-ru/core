@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.72
+
+- Дубль из issue #199: Essence читает справочник. `stash/data/essenceshops.json` (копия NEU) удалён; перки магазинов и цены читает `catalog/essence.js` (`essenceShops`, узлы `essence:*`), звёзды вещей — из `card.stars` (upgrade_costs Hypixel), а не из NEU `essencecosts`. `plan/essence.js` берёт перки оттуда же. Факты о магазинах (NPC, текст «где магазин», зона) переехали из `stash/essence-info.js` в `catalog/data/essence-facts.json`; в `essence-info.js` остались только тексты «что / где взять / на что тратить».
+- Сверка с вики: у перка Axed (Forest Essence) цена 5 000, а не 10 000: копия NEU была старой (вики, History 0.28). Остальные 10 магазинов и звёзды 529 вещей совпали со старыми данными.
+
 ## 0.5.69
 - market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.
 - market: «С улучшениями» — один совместимый набор (`upgradeSet`, `rankUpgrades`): по вещи на место, пороги тиков вместе, без цены не как бесплатно.
