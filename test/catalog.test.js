@@ -571,3 +571,15 @@ test('дыры из ревью «Что делать»: дроп Stranded, Kat C
   const sup = c.edges.find(e => e.from === 'item:SUMMONING_EYE' && e.to === 'mob:SUPERIOR_ENDER_DRAGON_BOSS' && e.type === 'summons');
   assert.equal(sup.count, 8); assert.equal(sup.chance, 0.04);
 });
+
+test('слой фактов владельца применяется при сборке: ребро убрано, отчёт сохранён, остальное не тронуто', () => {
+  const e = buildCatalog({ hypixel, neu, skyhanni, now: Date.UTC(2026, 11, 3) }).edges.find(x => x.type === 'ingredient_of');
+  const key = `${e.from}>${e.to}>${e.type}${e.via ? '>' + e.via : ''}`;
+  const facts = [{ op: 'disable', kind: 'facts', key, by: 'владелец', at: '2026-12-12T10:00:00Z', why: 'проверка', src: 'вики', checked: '2026-12-12' }, { op: 'disable', kind: 'facts', key: 'nope>nope>requires', by: 'в', at: 'x', why: 'п', src: 'в', checked: '2026-12-12' }];
+  const plain = buildCatalog({ hypixel, neu, skyhanni, now: Date.UTC(2026, 11, 3) });
+  const c2 = buildCatalog({ hypixel, neu, skyhanni, now: Date.UTC(2026, 11, 3), facts });
+  assert.equal(c2.edges.length, plain.edges.length - 1);
+  assert.deepEqual(c2.facts.applied, [key]);
+  assert.equal(c2.facts.orphaned.length, 1);
+  assert.equal(plain.facts, undefined);
+});
