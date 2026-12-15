@@ -4,9 +4,11 @@
 // Сверено 2026-11-23. Если в игре что-то поменяется — правится здесь, логика гайдов не трогается.
 // 2026-12-04: HP, механики тиров и требования открытия сверены заново с hypixelskyblock.minecraft.wiki (Tarantula, Sven, Voidgloom, Inferno, Riftstalker).
 
+import fs from 'node:fs';
 import { WITHER_SETS, KUUDRA_TIERS, KUUDRA_FAMILIES, CLASS_GEAR_FACTS } from '../../catalog/armor.js';
 
 // ---------- Slayers ----------
+const SLAYER_FACTS = JSON.parse(fs.readFileSync(new URL('../../catalog/data/slayer-facts.json', import.meta.url), 'utf8'));
 // Стоимость квеста по тирам. Блейз дороже остальных, вампир платится Motes.
 export const SLAYER_COST = {
   default: [2000, 7500, 20000, 50000, 100000],
@@ -15,7 +17,7 @@ export const SLAYER_COST = {
 };
 // Опыт слеера за босса по тирам (NEU leveling.slayer_boss_xp / slayer_boss_xp_type)
 export const SLAYER_BOSS_XP = { default: [5, 25, 100, 500, 1500], vampire: [10, 25, 60, 120, 150] };
-export const SLAYER_MAX_TIER = { zombie: 5, spider: 5, wolf: 5, enderman: 4, blaze: 4, vampire: 5 };
+export const SLAYER_MAX_TIER = SLAYER_FACTS.tiers; // один источник с catalog/nodes/progress.js
 
 export const SLAYER_INFO = {
   zombie: {
