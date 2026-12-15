@@ -74,7 +74,7 @@
 
 | Дубль | Что повторяет | Куда переезжает |
 |---|---|---|
-| `analysis/obtain.js` и сырой `neu.js` рядом с `sourcesFor` | «где взять» поверх NEU | `sourcesFor`, `wiki/ways.js` |
+| `analysis/obtain.js` и сырой `neu.js` рядом с `sourcesFor` | «где взять» поверх NEU (этап 1 выпущен в 0.5.75: индекс способов уже из справочника, `catalog/obtain-index.js`; игровые таблицы и разбор NEU в `obtain.js` ещё остались) | `sourcesFor`, `wiki/ways.js` |
 | `museum/data/museum-neu.json`, `museum/catalog.js` | копия NEU по музею | `museum_data` справочника |
 | `stash/essence-info.js`, `stash/data/essenceshops.json` | перки и магазины Essence | `catalog/sources/essence.js`, `data/shop-facts.json` |
 | ~~`advisor/lib/loadouts.js`, `advisor/data/ladders.json`~~ — **перенесено 12.12.2026** | роли, сеты, лестницы | `catalog/armor.js` + `data/armor-facts.json` (Wither, Kuudra, классы Dungeons, броня по роли), `catalog/gear.js` + `data/gear-ladders.json`; в `loadouts.js` остались только сеты игрока |

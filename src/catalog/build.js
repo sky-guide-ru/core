@@ -209,13 +209,19 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
   const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output));
   // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
-  const seenSrc = new Set();
-  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort(), s.text]);
+  const seenSrc = new Map();
+  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort(), s.text, s.amount, s.extra, s.mobName]);
   for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards), ...loreEventSources(neuItems), ...prestigeSources(cards), ...mechanicSources(cards, neuFor), ...obtainmentSources(cards), ...essenceSources(cards)]) {
     if (!fishingOk(s)) { skipped.fishing++; continue; }
     const sk = sameKey(s);
-    if (seenSrc.has(sk)) { skipped.duplicate++; continue; }
-    seenSrc.add(sk);
+    if (seenSrc.has(sk)) {
+      skipped.duplicate++;
+      // один моб с разными уровнями (NEU пишет по рецепту на уровень): запись одна, уровни собраны в levels
+      const first = seenSrc.get(sk);
+      if (first.kind === 'drop' && s.level) first.levels = [...new Set([...(first.levels || [first.level].filter(Boolean)), s.level])].sort((a, b) => a - b);
+      continue;
+    }
+    seenSrc.set(sk, s);
     const out = resolve(s.output);
     if (!out) { orphanSources.push(s); continue; }
     s.output = out;

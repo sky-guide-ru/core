@@ -26,6 +26,10 @@ import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent } from '../lib/npc-fixes.js';
 import { buildArmorSet } from './armor-set.js';
 import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
+import { indexFromCatalog } from '../catalog/obtain-index.js';
+import { getCatalog } from '../plan/catalog-link.js';
+import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
+export { wikiDropAmount, dropAmount }; // количество по вики лежит в справочнике (catalog/drop-counts.js)
 
 // «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
 // редкость питомца по номеру после «;» в ID NEU (BEE;3 → Epic)
@@ -60,6 +64,8 @@ const currencyOf = id => CURRENCY[id] || (/^SKYBLOCK_/.test(id) ? { ru: id.repla
 
 // ---------- индексы по базе NEU (строятся один раз на загрузку базы) ----------
 const cache = new WeakMap();
+/** Индекс способов получения: из справочника, если он подключён (setCatalog), иначе из сырой базы NEU (тесты на мини-наборах) */
+export const obtainIndex = items => indexFromCatalog(getCatalog()) || indexNeu(items);
 export function indexNeu(items) {
   if (cache.has(items)) return cache.get(items);
   const idx = { craft: new Map(), forge: new Map(), npc: new Map(), drops: new Map(), kat: new Map(), trade: new Map() };
@@ -207,36 +213,6 @@ export function mobContext(mobId, name, member) {
   return { how: '' };
 }
 
-/**
- * Сколько штук падает за раз: из подписи NEU «Drop Count: x20-35» или из id ("ESSENCE_CRIMSON:25").
- * @returns {{ min: number, max: number }|null}  null — в базе не указано (обычно 1 шт.)
- */
-export function dropAmount(d) {
-  for (const e of d?.extra || []) {
-    const m = /Drop Count:\s*x?\s*([\d.,]+)(?:\s*[-–]\s*([\d.,]+))?/i.exec(strip(e));
-    if (m) {
-      const a = Number(m[1].replace(',', '.')), b = Number((m[2] || m[1]).replace(',', '.'));
-      if (Number.isFinite(a) && Number.isFinite(b)) return { min: Math.min(a, b), max: Math.max(a, b) };
-    }
-  }
-  const m = /:(\d+(?:\.\d+)?)$/.exec(String(d?.id || ''));
-  if (m && Number(m[1]) > 0) return { min: Number(m[1]), max: Number(m[1]) };
-  return null;
-}
-// Запасной источник количества — вики (fandom), когда в NEU его нет: data/wiki-drop-counts.json
-const WIKI_COUNTS = JSON.parse(fs.readFileSync(new URL('./data/wiki-drop-counts.json', import.meta.url), 'utf8'));
-/** Количество по странице моба на вики: страница из NEU info (…/w/Title), с учётом перенаправлений */
-export function wikiDropAmount(mob, itemName) {
-  const url = (mob?.info || []).find(u => /\/w\//.test(u));
-  if (!url || !itemName) return null;
-  let title = decodeURIComponent(url.split('/w/')[1] || '').replace(/_/g, ' ').replace(/#.*$/, '');
-  title = WIKI_COUNTS.redirects[title] || title;
-  const name = strip(itemName);
-  const m = WIKI_COUNTS.multi[title]?.[name];
-  if (m) return { min: m[0], max: m[1], src: 'wiki' };
-  if (WIKI_COUNTS.ones[title]?.includes(name)) return { min: 1, max: 1, src: 'wiki' };
-  return null;
-}
 const fmtNum = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
 /** «×25», «×20–35» */
 export const amountRu = a => a ? tx`×${a.min === a.max ? fmtNum(a.min) : tx`${fmtNum(a.min)}–${fmtNum(a.max)}`}` : '';
@@ -259,7 +235,7 @@ const chanceNum = c => {
  */
 export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = { n: 0 }) {
   const { items } = ctx;
-  const idx = indexNeu(items);
+  const idx = obtainIndex(items);
   const name = englishName(id, items);
   const node = { id, name, count, unit: null, total: null, via: 'none', viaRu: '' };
   budget.n++;
@@ -470,7 +446,7 @@ export function buildObtainGuide(id, ctx) {
   // Покупку на рынке убираем и из способов, и из дерева ингредиентов: что NPC не продаёт, добывается самому
   if (ctx.noMarket) ctx = { ...ctx, buy: () => null };
   const { items } = ctx;
-  const idx = indexNeu(items);
+  const idx = obtainIndex(items);
   const it = items.get(id);
   const name = englishName(id, items);
   const methods = [];
@@ -549,7 +525,8 @@ export function buildObtainGuide(id, ctx) {
 
   // 4. Forge
   for (const r of (idx.forge.get(id) || []).slice(0, 2)) {
-    const tree = r.inputs.map(c => costTree(c.id, c.count, { ...ctx, stock: stockPool(ctx.member) }, 1, new Set([id])));
+    const fctx = { ...ctx, stock: stockPool(ctx.member) }; // запас один на всё дерево, как у обычного крафта
+    const tree = r.inputs.map(c => costTree(c.id, c.count, fctx, 1, new Set([id])));
     const req = reqStatus(r.crafttext, null, ctx);
     const steps = [];
     if (req) steps.push({ text: tx`Нужно: ${req.text}.`, req });

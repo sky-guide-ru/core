@@ -1,6 +1,7 @@
 // Разбор базы NEU (уже загруженной ядром, src/neu.js) в поля карточек, источники и служебные узлы (мобы, NPC).
 // Чистые функции: на входе Map id → предмет NEU в том виде, как его разбирает src/neu.js (parseItem).
 import { itemStats } from '../../calc/stats.js';
+import { wikiDropAmount, dropAmount } from '../drop-counts.js';
 
 const SLOTS = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'];
 const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -185,12 +186,12 @@ export function neuSources(items) {
       if (r.type === 'crafting') crafts.push(r);
       else if (r.type === 'forge') {
         const all = (r.inputs || []).map(parseCount);
-        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, duration: r.duration || 0, req: it.crafttext ? strip(it.crafttext) : undefined });
+        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, coinsAt: all.findIndex(x => x.id === 'SKYBLOCK_COIN'), duration: r.duration || 0, req: it.crafttext ? strip(it.crafttext) : undefined });
       }
       else if (r.type === 'npc_shop') {
         const res = parseCount(r.result);
         const cost = (r.cost || []).map(parseCount);
-        add({ kind: 'npc_shop', output: res.id, count: res.count || 1, by: it.id, inputs: cost.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: cost.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0 });
+        add({ kind: 'npc_shop', output: res.id, count: res.count || 1, by: it.id, inputs: cost.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: cost.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, coinsAt: cost.findIndex(x => x.id === 'SKYBLOCK_COIN') });
       } else if (r.type === 'trade') {
         const res = parseCount(r.result);
         add({ kind: 'trade', output: res.id, count: res.count || 1, by: isNpc(it) ? it.id : undefined, inputs: [parseCount(r.cost)] });
@@ -213,7 +214,7 @@ export function neuSources(items) {
           const p = parseCount(d.id);
           const ch = chests[i];
           if (ch) add({ kind: 'dungeon_chest', output: p.id, count: p.count || 1, by: it.id, where: `floor:${/Master Mode/i.test(strip(r.name)) ? 'M' : 'F'}${floor}`, chest: ch.chest || usual || CHEST_FALLBACK[floor], coins: ch.cost, chance: chanceOf(d.chance), chanceText: d.chance || null, from: 'neu' });
-          else add({ kind: 'drop', output: p.id, count: p.count || 1, by: it.id, chance: chanceOf(d.chance), chanceText: d.chance || null, extra: (d.extra || []).map(strip) });
+          else add({ kind: 'drop', output: p.id, count: p.count || 1, by: it.id, chance: chanceOf(d.chance), chanceText: d.chance || null, extra: (d.extra || []).map(strip), level: r.level || null, mobName: rn || null, amount: dropAmount(d) || wikiDropAmount(it, items.get(p.id)?.name) });
         });
       }
     }
@@ -223,7 +224,9 @@ export function neuSources(items) {
       const key = out + JSON.stringify(inputs);
       if (!inputs.length || seen.has(key)) continue;
       seen.add(key);
-      add({ kind: 'craft', output: out, count: r.count || 1, inputs, req: out === it.id && it.crafttext ? strip(it.crafttext) : undefined });
+      // slots — положение ингредиентов в сетке 3×3 (по нему рисуется верстак), slayerReq — слеер, нужный для рецепта
+      const slots = Object.fromEntries(SLOTS.filter(k => k in r).map(k => [k, r[k]]));
+      add({ kind: 'craft', output: out, count: r.count || 1, inputs, slots, req: out === it.id && it.crafttext ? strip(it.crafttext) : undefined, ...(out === it.id && it.slayer_req ? { slayerReq: it.slayer_req } : {}) });
     }
   }
   sources.push(...bookSources(items));

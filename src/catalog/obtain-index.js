@@ -1,0 +1,57 @@
+// Индекс «как получить» из справочника: те же записи, что раньше строил indexNeu(items) из сырой базы NEU
+// (analysis/obtain.js): craft, forge, npc (магазины), drops, kat, trade. Источники, мобы и NPC — источники и узлы
+// справочника (sources/neu.js), а не вторая разборка рецептов NEU. Поля записей прежние, чтобы «Как получить» не менялось.
+
+const strip = s => String(s || '').replace(/§./g, '').trim();
+// NEU пишет вещи с разновидностью через «-» (WOOL-9), справочник — через «:» (WOOL:9)
+const neuId = id => String(id || '').replace(/:(\d+)$/, '-$1');
+const part = x => ({ id: neuId(x.id), count: x.count });
+const chanceRu = c => (c ? String(c).replace(/(^|[^\d])\.(\d)/g, '$10.$2').replace(/\s+per\s+(.+)$/i, ' за каждый $1') : null);
+const memo = new WeakMap();
+// монеты в списке цены стоят там, где их записал NEU (coinsAt): порядок строк в дереве прежний
+const withCoins = (inputs, coins, at) => {
+  const list = inputs.map(part);
+  if (coins) list.splice(at >= 0 && at <= list.length ? at : 0, 0, { id: 'SKYBLOCK_COIN', count: coins });
+  return list;
+};
+
+/** @returns {{ craft: Map, forge: Map, npc: Map, drops: Map, kat: Map, trade: Map }} */
+export function indexFromCatalog(cat) {
+  if (!cat?.sources) return null;
+  if (memo.has(cat)) return memo.get(cat);
+  const idx = { craft: new Map(), forge: new Map(), npc: new Map(), drops: new Map(), kat: new Map(), trade: new Map() };
+  const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  const node = id => cat.nodes instanceof Map ? cat.nodes.get(`mob:${id}`) : cat.nodes?.[`mob:${id}`];
+  for (const s of Object.values(cat.sources)) {
+    // Источники вики и ручные факты в индекс пока не идут, кроме сундуков этажей: справочник заменил ими
+    // сырой дроп босса NEU (шанс по каждому сундуку), без них у боссов Catacombs пропал бы раздел «Где падает»
+    if (s.from !== 'neu' && !(s.kind === 'dungeon_chest' && s.from === 'wiki')) continue;
+    const out = neuId(s.output);
+    if (s.kind === 'craft') {
+      push(idx.craft, out, { inputs: s.inputs.map(part), count: s.count || 1, grid: { ...s.slots, type: 'crafting' }, crafttext: s.req || '', slayerReq: s.slayerReq || null });
+    } else if (s.kind === 'forge') {
+      push(idx.forge, out, { inputs: withCoins(s.inputs, s.coins, s.coinsAt), duration: s.duration || 0, count: s.count || 1, crafttext: s.req || '' });
+    } else if (s.kind === 'npc_shop') {
+      push(idx.npc, out, { npc: s.by, count: s.count || 1, cost: withCoins(s.inputs, s.coins, s.coinsAt) });
+    } else if (s.kind === 'kat') {
+      const [input, ...items] = s.inputs;
+      push(idx.kat, out, { input: neuId(input.id), coins: s.coins || 0, time: s.duration || 0, items: items.map(part) });
+    } else if (s.kind === 'trade') {
+      push(idx.trade, out, { npc: s.by || null, cost: s.inputs.map(part), count: s.count || 1 });
+    } else if (s.kind === 'drop' || s.kind === 'dungeon_chest') {
+      const m = node(s.by);
+      if (!m) continue;
+      const amount = s.amount || null;
+      // имя варианта моба из рецепта NEU («Livid (Master Mode)», «Bayou Sludgling»); у сундука вики Master Mode — по этажу M
+      const rn = strip(s.mobName);
+      let name = rn && !/^[a-z]/.test(rn) ? rn : m.name;
+      if (s.kind === 'dungeon_chest' && /^floor:M/.test(s.where || '') && !/Master Mode/i.test(name)) name += ' (Master Mode)';
+      const chance = s.chanceText ? chanceRu(s.chanceText) : s.chance != null ? `${+(s.chance * 100).toFixed(3)}%` : null;
+      for (const level of s.levels?.length ? s.levels : [s.level ?? m.level ?? null]) {
+        push(idx.drops, out, { mob: s.by, name, level: level || null, chance, panorama: m.panorama || null, coins: m.coins || 0, amount, chest: s.kind === 'dungeon_chest' ? s.chest || null : null });
+      }
+    }
+  }
+  memo.set(cat, idx);
+  return idx;
+}

@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.75
+- obtain: индекс «Как получить» берётся из справочника (`catalog/obtain-index.js`, `indexFromCatalog`), а не из сырой базы NEU; без подключённого справочника остаётся `indexNeu` (мини-наборы в тестах). На 8184 вещах и 5 сценариях (без цен, с ценами, с профилем, Ironman, Dark Auction) результат совпал у 8045; различия — сундуки боссов Catacombs по вики (115), правки магазинов NPC (7), `drop-facts` (17).
+- catalog: источники NEU хранят `slots`, `slayerReq`, `coinsAt`, `level`, `mobName`, `amount`; повторы одного моба по уровням собираются в `levels` (раньше терялись).
+- catalog: `wiki-drop-counts.json` переехал в `catalog/data/drop-counts.json`, поиск и `dropAmount` — `catalog/drop-counts.js` (из `analysis/obtain.js` реэкспорт).
+- obtain: Forge считает запасы игрока одним пулом на всё дерево, как обычный крафт (раньше общий материал двух ингредиентов засчитывался дважды).
+- news: «Forge: запасы считаются один раз» (RU и EN).
+
 ## 0.5.69
 - market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.
 - market: «С улучшениями» — один совместимый набор (`upgradeSet`, `rankUpgrades`): по вещи на место, пороги тиков вместе, без цены не как бесплатно.
