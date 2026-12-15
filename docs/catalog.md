@@ -23,6 +23,7 @@
   Факты NPC — `data/npc-facts.json` (простые поля узла `npc:<id>`): обмен Fairy Souls у Tia; у узлов `fairy_souls:*` поле `exchange` → этот NPC.
 - `items[id].labels` — ярлыки (`labels.js`): `branch[]`, `stage{from,to}` (novice|early|mid|late|endgame), `role[]`, `unlocks[]`, `crafts`, `upgradesTo[]`,
   `keep` (soulbound|museum), `prov{branch,stage,role}`, `conf` 0..1, `why[]`.
+- Споры и основания (`disputes.js`, с 0.5.75): `items[id].alt` — что NEU пишет иначе, чем Hypixel (`{ rarity: { neu }, stats: { neu: {стат: значение} } }`; после решения владельца там же сохраняется значение Hypixel). `why.noSource` — `fact` | `rule`; `decided` и `why[поле]` — решение владельца по спору и его обоснование. Решения хранит api, сборка применяет их `applyDisputeDecisions`. Показатели достоверности — `healthReport`, списки вещей к ним — `healthItems`.
 - `report` — отчёт о покрытии (`coverage.js`), показывается на странице «Владельцу»; `report.labels` — сколько вещей получили каждый ярлык и что разметить вручную.
 
 ## Ярлыки
