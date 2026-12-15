@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.75
+## 0.5.78
 - catalog: споры источников — если Hypixel и NEU по-разному пишут редкость или стат вещи, проигравшее значение сохраняется в `card.alt` (разное написание одной редкости — VERY SPECIAL, SUPREME/DIVINE, UNOBTAINABLE/ADMIN — не спор, `rarityKey`).
 - neu: `neu.fetchedAt` — когда скачан архив NEU-REPO.
 - catalog: `disputes.js` — `listDisputes` (спор с ключом, текущим значением, ссылкой на вики и влиянием на граф), `applyDisputeDecisions` (взять NEU, своё значение с обоснованием, оставить Hypixel, отложить; `card.decided`), `validateDecision`.
