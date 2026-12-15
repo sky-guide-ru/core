@@ -138,3 +138,72 @@ test('NEU: служебные строки не попадают в описан
   assert.deepEqual(loreBlocks(['§7Use at §bKat §7to upgrade §eRat Pets §7to', '§d§lMYTHIC §7rarity.', '', '§d§lMYTHIC']).effects, ['Use at Kat to upgrade Rat Pets to MYTHIC rarity.']);
   assert.deepEqual(loreBlocks(['§7Some text.', '', '§6§lLEGENDARY DUNGEON SWORD']).effects, ['Some text.']);
 });
+
+// ── После независимой проверки ──
+import { doubledPhrase, SERVICE_LINE, truncated } from '../src/catalog/watch-diff.js';
+
+test('массовое удаление служебных строк — косметика, а не «пропало у N вещей»', () => {
+  const p = { items: {} }, n = { items: {} };
+  for (let i = 0; i < 20; i++) { p.items[`E${i}`] = { effects: ['Wear it.', 'Right-click to equip!'], from: { effects: 'neu' } }; n.items[`E${i}`] = { effects: ['Wear it.'], from: { effects: 'neu' } }; }
+  const d = watchDiff(p, n);
+  assert.equal(d.other.length, 0);
+  assert.equal(d.cosmetic.length, 20);
+});
+
+test('всё, что ждёт проверки, придерживается целиком, даже сверх max', () => {
+  const p = { items: {} }, n = { items: {} };
+  for (let i = 0; i < 8; i++) { p.items[`R${i}`] = { effects: [`Deals +${i}% damage.`], from: { effects: 'neu' } }; n.items[`R${i}`] = { effects: [`Deals +${i + 10}% damage.`], from: { effects: 'neu' } }; }
+  const d = watchDiff(p, n, { max: 2 });
+  assert.equal(d.other.length, 8);
+  holdUnreviewed(n, p, d.other, {});
+  assert.deepEqual(n.items.R7.effects, ['Deals +7% damage.']);
+});
+
+test('отклонённая владельцем косметика не входит сама', () => {
+  const p = { items: { X: { effects: ['A.', 'Right-click to equip!'], from: { effects: 'neu' } } } };
+  const n = { items: { X: { effects: ['A.'], from: { effects: 'neu' } } } };
+  const key = changeId('X', 'effects', ['A.']);
+  const d = watchDiff(p, n, { decisions: { [key]: 'rejected' } });
+  assert.equal(d.other.length, 1);
+  assert.equal(d.cosmetic.length, 0);
+});
+
+test('служебные строки — только точный список; описание с «Right-click to consume and gain…» остаётся', () => {
+  assert.ok(SERVICE_LINE.test('Right-click to equip!'));
+  assert.ok(SERVICE_LINE.test('Right-click to send to Hunting Box! Shift Right-click to move all!'));
+  assert.ok(!SERVICE_LINE.test('Right-click to consume and gain the Jerry Effect (20:00): +100 Health +20 Strength'));
+  assert.ok(!SERVICE_LINE.test('Right-click to consume! (Requires active Booster Cookie)'));
+  assert.deepEqual(loreBlocks(['§eRight-click to consume and gain the Jerry Effect (20:00): +20 Strength']).effects, ['Right-click to consume and gain the Jerry Effect (20:00): +20 Strength']);
+  const c = classify({ field: 'effects', before: ['Right-click to consume and gain +20 Strength'], after: ['Right-click to consume and gain +30 Strength'] });
+  assert.equal(c.category, 'critical');
+});
+
+test('звёзды (массив массивов) и способности 2→2: изменение, а не потеря', () => {
+  const p = { items: {} }, n = { items: {} };
+  for (let i = 0; i < 6; i++) { p.items[`S${i}`] = { stars: [[{ essence: 'WITHER', amount: 20 }]], from: { stars: 'hypixel' } }; n.items[`S${i}`] = { stars: [[{ essence: 'WITHER', amount: 25 }]], from: { stars: 'hypixel' } }; }
+  const d = watchDiff(p, n);
+  assert.equal(d.hypixel.length, 6);
+  assert.equal(d.other.length, 0);
+  const ops = diffValue([ab('A', 'a'), ab('B', 'b')], [ab('C', 'c'), ab('D', 'd')], { field: 'abilities' });
+  assert.deepEqual(ops.map(o => o.op), ['changed', 'changed']);
+  assert.equal(classify({ field: 'abilities', before: [ab('A', 'a'), ab('B', 'b')], after: [ab('B', 'b'), ab('A', 'a')] }).category, 'cosmetic');
+});
+
+test('повтор фразы: две разные вещи и названия мест не считаются повтором', () => {
+  assert.equal(doubledPhrase('applied to Reaper Mask and Reaper Mask.'), 'Reaper Mask and Reaper Mask');
+  assert.equal(doubledPhrase('applied to Reaper Mask, Reaper Mask.'), 'Reaper Mask, Reaper Mask');
+  assert.equal(doubledPhrase('applied to Rekindled Ember Helmet and Ember Helmet.'), null);
+  assert.equal(doubledPhrase('Found in West Village and Village Plaza.'), null);
+  assert.equal(doubledPhrase('Use Ice and Ice Spray Wand.'), null);
+});
+
+test('обрезка: только если старое кончалось точкой, а новое оборвано', () => {
+  assert.ok(truncated('Use at Kat to upgrade Rat Pets to Mythic rarity.', 'Use at Kat to upgrade Rat Pets to'));
+  assert.ok(!truncated('First sentence. Second sentence.', 'First sentence.'));
+});
+
+test('пустое → пустое и разница только в §-кодах', () => {
+  assert.deepEqual(diffValue([], null), []);
+  const ops = diffValue(['§aGreen text'], ['§bGreen text'], { field: 'effects' });
+  assert.ok(ops.length === 0 || ops.every(o => o.op === 'format'));
+});

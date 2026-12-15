@@ -23,11 +23,12 @@ const fromHypixel = f => f === 'hypixel';
 /**
  * Изменения полей вещей между сборками.
  * Правка Hypixel входит сразу, кроме подозрительной (обрезанный или битый текст, массовое исчезновение): та ждёт проверки, как остальные.
- * Косметическая правка любого источника входит сразу и идёт отдельным списком.
+ * Косметическая правка любого источника входит сразу и идёт отдельным списком (кроме отклонённой владельцем: decisions).
+ * other не обрезается: всё, что ждёт проверки, придерживается целиком; max режет только списки «уже на сайте».
  * @returns {{ hypixel: Change[], other: Change[], cosmetic: Change[] }}
  *  Change = { id, name, field, from, before, after, key, legacyKey?, diff, category, reasons, summary } (watch-diff.js annotate)
  */
-export function watchDiff(prev, cat, { fields = WATCH_FIELDS, max = 500 } = {}) {
+export function watchDiff(prev, cat, { fields = WATCH_FIELDS, max = 500, decisions = {} } = {}) {
   const out = { hypixel: [], other: [], cosmetic: [] }, all = [];
   if (!prev?.items || !cat?.items) return out;
   for (const [id, b] of Object.entries(cat.items)) {
@@ -43,10 +44,10 @@ export function watchDiff(prev, cat, { fields = WATCH_FIELDS, max = 500 } = {}) 
     }
   }
   annotate(all);
-  // косметика (служебные строки лора, пробелы, регистр, порядок) смысла не меняет: входит сразу и не занимает очередь
+  // косметика (служебные строки лора, пробелы, регистр, порядок) смысла не меняет: входит сразу и не занимает очередь,
+  // кроме правки, которую владелец уже отклонил. max — только для показа: всё, что ждёт проверки, придерживается целиком
   for (const c of all) {
-    const list = c.category === 'cosmetic' ? out.cosmetic : fromHypixel(c.from) && c.category !== 'suspicious' ? out.hypixel : out.other;
-    if (list.length < max) list.push(c);
+    if (c.category === 'cosmetic' && decisionOf(c, decisions) !== 'rejected') { if (out.cosmetic.length < max) out.cosmetic.push(c); } else if (fromHypixel(c.from) && c.category !== 'suspicious') { if (out.hypixel.length < max) out.hypixel.push(c); } else out.other.push(c);
   }
   return out;
 }
