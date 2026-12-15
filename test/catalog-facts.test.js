@@ -113,3 +113,8 @@ test('справочник, уже собранный со слоем, не да
   assert.equal(twice.facts.drifted.length, 0);
   assert.equal(twice.facts.orphaned.length, 0);
 });
+
+test('add с нестроковыми from/to отклоняется ошибкой, а не исключением', () => {
+  const r = validateFacts([{ op: 'add', kind: 'facts', key: '1>2>requires', value: { from: 1, to: 2, type: 'requires' }, ...meta }], cat());
+  assert.ok(r.errors.length);
+});

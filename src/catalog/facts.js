@@ -33,7 +33,7 @@ export function validateFacts(ops, catalog = null) {
     seen.add(`${e.op}|${e.key}`);
     if (e.op === 'add') {
       const v = e.value || {};
-      if (!v.from || !v.to || !v.type) errors.push(`${at}: у нового ребра нужны from, to и type`);
+      if (typeof v.from !== 'string' || typeof v.to !== 'string' || typeof v.type !== 'string' || !v.from || !v.to || !v.type) errors.push(`${at}: у нового ребра нужны from, to и type`);
       else {
         if (e.key !== edgeKey(v)) errors.push(`${at}: ключ не совпадает с ребром ${edgeKey(v)}`);
         if (v.from === v.to) errors.push(`${at}: ребро не может вести в себя`);
