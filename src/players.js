@@ -49,6 +49,9 @@ export function createPlayers(o) {
   const parse = { pickProfile, parseMember, parseGarden, ...(o.parse || {}) };
   const analyze = o.analyze || analyzeMemberAsync;
   const clock = o.clock || (() => Date.now());
+  // Замер этапов загрузки (Mojang, Hypixel, разбор, анализ) — по настоящим часам, не по clock (в тестах он стоит)
+  const perfNow = o.perfNow || (() => performance.now());
+  const overlap = (a0, a1, b0, b1) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
   // Чужой профиль обновляется не чаще раза в 10 минут: у ключа разработчика Hypixel есть и суточный лимит,
   // а за один заход посетитель редко ждёт изменений чаще. Свой профиль друга — раз в 3 минуты (ttlMs из index.js)
   const ttl = o.ttlMs ?? 10 * MIN;
@@ -71,27 +74,63 @@ export function createPlayers(o) {
     return e;
   }
 
+  // Поиск ника у Mojang: одинаковые вопросы, пришедшие разом, ждут один ответ, а отказ помнится недолго.
+  // 15.12.2026 250 запросов /api/state с одним ником пришли за 0,06 с, каждый спросил Mojang сам, Mojang ответил 429,
+  // и все 250 висели по 33 с. Теперь к Mojang уходит один вопрос, а «нет такого» и «слишком часто» сразу идут посетителю.
+  const pendingNames = new Map(); // ник в нижнем регистре → обещание ответа Mojang
+  const missedNames = new Map();  // ник в нижнем регистре → { err, until }
+  const MISS_MS = { NOT_FOUND: 10 * MIN, RATE: MIN, NETWORK: 30_000 };
+  // Mojang ответил 429 — лимит у всего сервера (по IP), а не у ника: новые ники до конца паузы не спрашиваем,
+  // сразу RATE. Иначе каждый новый ник ещё раз бьёт в закрытый лимит и продлевает его. Известные ники — из кэша, как раньше
+  let mojangPausedUntil = 0;
+  const MOJANG_PAUSE_MAX = MIN;
+
   async function uuidOf(name) {
     const own = o.owner().player;
     if (own && (own.name?.toLowerCase() === name.toLowerCase() || own.uuid === name.replace(/-/g, '').toLowerCase())) return own;
     const k = name.toLowerCase();
     const c = names.get(k);
     if (c && clock() - c.at < 24 * 60 * MIN) return c;
+    const miss = missedNames.get(k);
+    if (miss && clock() < miss.until && !c) throw miss.err;
+    let p = pendingNames.get(k);
+    if (!p && !c && clock() < mojangPausedUntil) {
+      const err = new Error(tx`Не удалось найти игрока ${name}: Mojang просит подождать`);
+      err.code = 'RATE';
+      throw err;
+    }
+    if (!p) {
+      p = lookupName(name, c).finally(() => pendingNames.delete(k));
+      pendingNames.set(k, p);
+    }
+    return p;
+  }
+
+  async function lookupName(name, c) {
+    const k = name.toLowerCase();
     let r;
     // По uuid (так открываются кооп-соседи) ник спрашиваем у сервера сессий Mojang
     const asUuid = /^[0-9a-f]{32}$/i.test(name.replace(/-/g, '')) ? name.replace(/-/g, '').toLowerCase() : null;
-    try { r = asUuid ? await api.resolveName(asUuid) : await api.resolveUuid(name); } catch (e) {
+    try { r = asUuid ? await api.resolveName(asUuid, hypixel.NAME_LOOKUP) : await api.resolveUuid(name, hypixel.NAME_LOOKUP); } catch (e) {
       if (c) return c; // Mojang недоступен — старый ответ лучше, чем ничего
       const missing = e.status === 404 || e.status === 204;
       const err = new Error(missing ? tx`Игрок ${name} не найден` : tx`Не удалось найти игрока ${name}: ${e.message}`);
       // Mojang не ответил (сеть, сбой, лимит) — это не «нет такого игрока»: иначе друг читал «опечатка в нике»
       err.code = missing ? 'NOT_FOUND' : e.status === 429 ? 'RATE' : 'NETWORK';
+      if (err.code === 'RATE') mojangPausedUntil = Math.max(mojangPausedUntil, clock() + Math.min(MOJANG_PAUSE_MAX, Math.max(10_000, (e.retryAfterSec || 0) * 1000)));
+      remember(k, err, err.code === 'RATE' ? Math.min(5 * MIN, Math.max(MISS_MS.RATE, (e.retryAfterSec || 0) * 1000)) : MISS_MS[err.code]);
       throw err;
     }
-    if (!r?.uuid) { const err = new Error(tx`Игрок ${name} не найден`); err.code = 'NOT_FOUND'; throw err; }
+    if (!r?.uuid) { const err = new Error(tx`Игрок ${name} не найден`); err.code = 'NOT_FOUND'; remember(k, err, MISS_MS.NOT_FOUND); throw err; }
     const v = { uuid: r.uuid, name: r.name || name, at: clock() };
     names.set(k, v); names.set(v.name.toLowerCase(), v); names.set(v.uuid, v);
+    missedNames.delete(k);
     return v;
+  }
+
+  function remember(k, err, ms) {
+    missedNames.set(k, { err, until: clock() + ms });
+    if (missedNames.size > 2000) for (const [key, m] of missedNames) { if (clock() >= m.until || missedNames.size > 2000) missedNames.delete(key); }
   }
 
   /** Список профилей игрока. Свой — из ответа основного обновления, без запросов. */
@@ -159,7 +198,11 @@ export function createPlayers(o) {
     for (const [k] of old.slice(0, views.size - maxViews)) views.delete(k);
   }
 
-  async function build(v, { force = false, ttlMs = ttl } = {}) {
+  async function build(v, { force = false, ttlMs = ttl } = {}, phases = []) {
+    // Этапы этой загрузки: { name: 'hypixel'|'parse'|'analyze', start, end }. Запросы, которые ждут её же
+    // (v.loading), берут из них ту часть, что пришлась на их ожидание
+    // Этап пишется и при ошибке, тайм-ауте и отказе (finally): иначе время ожидания упавшего Hypixel терялось
+    const timed = async (name, fn) => { const start = perfNow(); try { return await fn(); } finally { phases.push({ name, start, end: perfNow() }); } };
     // Гильдия — параллельно с профилем; новый запрос только пока лимит ключа не на исходе (как у ранга)
     const guildP = o.guildFor ? o.guildFor(v.player.uuid, { allowFetch: budgetLeft() > 10 }).catch(() => null) : null;
     // Онлайн и остров (/status, кэш 2 минуты) — тоже лишний запрос: только пока лимит не на исходе
@@ -167,7 +210,7 @@ export function createPlayers(o) {
     // Ранг (/player) — тоже параллельно с профилем, а не после разбора: раньше запросы шли друг за другом,
     // и первое открытие нового игрока ждало их сумму (до 2–3 с)
     const rankP = o.rankFor && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
-    const { resp, at } = await profilesOf(v.player.uuid, { force, ttlMs });
+    const { resp, at } = await timed('hypixel', () => profilesOf(v.player.uuid, { force, ttlMs }));
     const list = resp?.profiles || [];
     v.profiles = list.filter(p => p.members?.[v.player.uuid]).map(p => ({ id: p.profile_id, name: p.cute_name, selected: !!p.selected, mode: p.game_mode || 'normal', members: Math.max(1, coopRoster(p).length) }));
     const want = v.wantProfile;
@@ -178,20 +221,23 @@ export function createPlayers(o) {
     v.missingProfile = w && w !== String(profile.cute_name || '').toLowerCase() && w !== profile.profile_id ? want : null;
     // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов); параллельно с Garden и музеем
     const bingoP = o.bingoFor && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10 ? o.bingoFor(v.player.uuid).catch(() => null) : null;
-    const extra = await extrasOf(profile.profile_id, v.player.uuid);
-    const member = await parse.parseMember(profile, v.player.uuid, extra);
-    // ранг — лишний запрос: только пока лимит ключа не на исходе
-    if (rankP) member.rank = await rankP;
-    member.hypixel = (o.hypixelInfo || hypixelInfo)(v.player.uuid); // из того же ответа /player, без запроса
-    if (guildP) member.guild = await guildP;
-    if (statusP) member.online = await statusP;
-    // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов)
-    if (bingoP) {
-      const raw = await bingoP;
-      member.bingo = (o.bingoOf || bingoOf)(raw, o.bingoEvent?.() || null);
-      if (member.gameMode === 'bingo') member.bingoGoals = bingoGoalsLeft(raw, o.bingoEvent?.() || null);
-    }
-    const analysis = await analyze(member);
+    const extra = await timed('hypixel', () => extrasOf(profile.profile_id, v.player.uuid));
+    const member = await timed('parse', () => parse.parseMember(profile, v.player.uuid, extra));
+    // ранг, гильдия, онлайн, Bingo — их запросы шли параллельно с профилем, здесь ждём остаток
+    await timed('hypixel', async () => {
+      // ранг — лишний запрос: только пока лимит ключа не на исходе
+      if (rankP) member.rank = await rankP;
+      member.hypixel = (o.hypixelInfo || hypixelInfo)(v.player.uuid); // из того же ответа /player, без запроса
+      if (guildP) member.guild = await guildP;
+      if (statusP) member.online = await statusP;
+      // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов)
+      if (bingoP) {
+        const raw = await bingoP;
+        member.bingo = (o.bingoOf || bingoOf)(raw, o.bingoEvent?.() || null);
+        if (member.gameMode === 'bingo') member.bingoGoals = bingoGoalsLeft(raw, o.bingoEvent?.() || null);
+      }
+    });
+    const analysis = await timed('analyze', () => analyze(member));
     const snap = (() => { try { return (o.snapshot || snapshot)(member, analysis.gear); } catch { return null; } })();
     if (snap && v.lastSnap) {
       const ev = diffFeed(v.lastSnap, snap);
@@ -215,7 +261,8 @@ export function createPlayers(o) {
 
   function refreshInBackground(v, opts) {
     if (v.loading) return v.loading;
-    v.loading = build(v, opts)
+    v.loadPhases = [];
+    v.loading = build(v, opts, v.loadPhases)
       .catch(e => { v.status = v.member ? 'ok' : (e.code === 'NO_KEY' ? 'no_key' : 'error'); v.error = e.message; v.errorCode = e.code || null; if (!v.member) throw e; return v; })
       .finally(() => { v.loading = null; });
     return v.loading;
@@ -240,13 +287,22 @@ export function createPlayers(o) {
      * peek — второстепенный блок (план покупок): только то, что уже в памяти. Профиля нет — сразу ошибка NOT_LOADED,
      * без ожидания Hypixel: его загрузит основной запрос страницы (/api/state), а блок спросит ещё раз.
      */
-    async get(req, { force = false, ttlMs = ttl, passive = false, peek = false } = {}) {
+    async get(req, { force = false, ttlMs = ttl, passive = false, peek = false, timing = null } = {}) {
       const typed = String(req.player || '').trim();
       req = { ...req, player: fixNick(typed) };
       const badName = () => { const e = new Error(/[а-яё]/i.test(typed) ? tx`«${typed}» — не ник Minecraft: ники пишутся только латиницей, цифрами и _` : 'Такого ника не бывает: только латиница, цифры и _, до 16 символов'); e.code = 'BAD_NAME'; return e; };
       if (!validName(req.player)) throw badName();
       // Русская раскладка: «щцтуксфе» ищем как ownercat; если такого игрока нет — понятная ошибка про кириллицу, а не «rjnbr не найден»
-      const player = await uuidOf(req.player).catch(e => { throw req.player !== typed && e.code === 'NOT_FOUND' ? badName() : e; });
+      const tm = perfNow();
+      const player = await uuidOf(req.player).catch(e => { throw req.player !== typed && e.code === 'NOT_FOUND' ? badName() : e; })
+        .finally(() => { if (timing) timing.mojang = (timing.mojang || 0) + (perfNow() - tm); });
+      // Сколько этот запрос ждал каждого этапа загрузки профиля (для учёта скорости на «Сервере»)
+      const waitLoad = async p => {
+        const ph = v.loadPhases, a = perfNow();
+        try { return await p; } finally {
+          if (timing && ph) { const b = perfNow(); for (const x of ph) timing[x.name] = (timing[x.name] || 0) + overlap(a, b, x.start, x.end); }
+        }
+      };
       const key = `${player.uuid}:${(req.profile || '').toLowerCase()}`;
       let v = views.get(key);
       if (peek && !v?.member) { const e = new Error('Профиль ещё загружается'); e.code = 'NOT_LOADED'; throw e; }
@@ -264,9 +320,9 @@ export function createPlayers(o) {
         const e = new Error('Профиль загрузится, когда вкладку откроют'); e.code = 'PASSIVE'; throw e;
       }
       if (!v.member) {
-        try { await refreshInBackground(v, { force, ttlMs }); } catch (e) { views.delete(key); throw e; }
+        try { await waitLoad(refreshInBackground(v, { force, ttlMs })); } catch (e) { views.delete(key); throw e; }
       } else if (force) {
-        await refreshInBackground(v, { force: true }).catch(() => {});
+        await waitLoad(refreshInBackground(v, { force: true })).catch(() => {});
       } else if (!passive && clock() - v.updatedAt > ttlMs) {
         refreshInBackground(v, { ttlMs }).catch(() => {});
       }

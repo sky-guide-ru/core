@@ -131,21 +131,26 @@ export async function checkKey(key, { fetcher = globalThis.fetch, timeout = 10_0
 }
 const keyed = path => gate.call(path);
 
-export async function resolveUuid(name) {
+/** Поиск ника для страницы, которую ждёт посетитель (players.js uuidOf): на «слишком часто» (429) Mojang не спим
+ *  по Retry-After (раньше это держало запросы /api/state до 33 с), а сразу пробуем запасной адрес или отвечаем ошибкой. */
+export const NAME_LOOKUP = { timeout: 8000, retries: 1, maxWaitMs: 0 };
+export async function resolveUuid(name, opts = undefined) {
   try {
-    const d = await getJson(`https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(name)}`);
+    const d = await getJson(`https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(name)}`, opts);
     return { uuid: d.id, name: d.name };
-  } catch {
+  } catch (e) {
+    // «Нет такого ника»: запасной адрес ответит то же самое, а лимит потратится
+    if (e.status === 404 || e.status === 204) throw e;
     // запасной вариант
-    const d = await getJson(`https://api.minecraftservices.com/minecraft/profile/lookup/name/${encodeURIComponent(name)}`);
+    const d = await getJson(`https://api.minecraftservices.com/minecraft/profile/lookup/name/${encodeURIComponent(name)}`, opts);
     return { uuid: d.id, name: d.name };
   }
 }
 
 /** Ник по uuid (кооп-соседи в ответе Hypixel записаны только uuid) */
-export async function resolveName(uuid) {
+export async function resolveName(uuid, opts = { timeout: 8000, retries: 1 }) {
   const id = String(uuid).replace(/-/g, '');
-  const d = await getJson(`https://sessionserver.mojang.com/session/minecraft/profile/${id}`, { timeout: 8000, retries: 1 });
+  const d = await getJson(`https://sessionserver.mojang.com/session/minecraft/profile/${id}`, opts);
   return { uuid: d.id || id, name: d.name };
 }
 

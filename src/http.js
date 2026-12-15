@@ -26,6 +26,8 @@ export async function getJson(url, { headers = {}, timeout = 30_000, retries = 2
         await new Promise(r => setTimeout(r, wait * 1000));
         continue;
       }
+      // 204 без тела: Mojang так отвечает «нет такого uuid/ника». Раньше это был SyntaxError без status и «сбой сети»
+      if (res.status === 204) { const err = new Error(tx`HTTP 204 для ${url.replace(/key=[^&]+/, 'key=***')}: пустой ответ`); err.status = 204; throw err; }
       if (!res.ok) {
         const body = await res.text().catch(() => '');
         const err = new Error(tx`HTTP ${res.status} для ${url.replace(/key=[^&]+/, 'key=***')}: ${body.slice(0, 200)}`);
