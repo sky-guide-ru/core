@@ -37,7 +37,7 @@ const KEY_PERKS = {
   strong_arm: 'Скорость по Dwarven Metals (Mithril, Titanium, Umber и др.)',
   metal_head: 'Dwarven Metal Fortune',
   steady_hand: 'Gemstone Spread в Mineshafts',
-  mining_master: 'Pristine: чаще выпадают Flawless-гемы',
+  mining_master: 'Pristine: чаще сразу выпадают Flawed-гемы',
   gifts_from_the_departed: 'Шанс на лишний предмет с Frozen Corpse',
   dead_mans_chest: 'Шанс на лишний Frozen Corpse в Mineshaft',
   surveyor: 'Mineshaft попадается чаще',

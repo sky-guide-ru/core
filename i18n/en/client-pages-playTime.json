@@ -1,0 +1,8 @@
+{
+ "меньше часа игры": "less than an hour of play",
+ "≈{0} ч игры": "≈{0} h of play",
+ "{0} (≈{1} дн. по {2} ч)": "{0} (≈{1} days at {2} h)",
+ "Играю в день:{0}{1}": "I play per day:{0}{1}",
+ "не считать дни": "don't count days",
+ "Нор в час (своё число):{0}{1}": "Burrows per hour (your number):{0}{1}"
+}

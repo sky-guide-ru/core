@@ -17,7 +17,8 @@ import { sellValue, buyPrice, DEMAND_SHARE } from '../flips.js';
 import { nameOf } from '../util.js';
 import { RARE_CHANCE, RARE_PER_HOUR, meterPerRun } from '../drop-income.js';
 import { tx } from '../../../i18n/msg.js';
-import { gemMiningStats, gemRoughPerHour } from '../activity-stats.js';
+import { gemMiningStats, gemRoughPerHour, nextTick, perksOn, MINING_FACTS } from '../activity-stats.js';
+import { trend } from '../history.js';
 
 const M = 1_000_000;
 /** Доля дневного оборота Bazaar, которую один игрок может продать добытым. */
@@ -53,30 +54,43 @@ for (const g of [...HOLLOWS_GEMS, ...TUNNEL_GEMS, 'JASPER', 'OPAL']) {
 const npcOf = (ctx, id) => Number(ctx.npc?.get(id) || 0);
 
 /**
- * Сколько чистыми принесут `count` штук предмета в час: выбираем выгодную форму, продаём не больше спроса,
- * остаток — NPC. Возвращает null, если цены нет совсем.
+ * Сколько чистыми принесут `count` штук предмета в час. Продаём смешанно: сначала в самой выгодной форме
+ * (на одну базовую штуку, после налога), пока её берёт рынок (доля дневного оборота — оценка), остаток — в следующей
+ * форме, последнее — NPC. Числа — средние за час: крупная форма (Flawless = 512 000 Rough) копится за несколько часов.
+ * @returns {null | { perHour, unit, form, capped, market, channels: Array<{ id, base, units, perHour, market }> }}
+ *   form/market — главный канал; capped — часть ушла дешевле из-за спроса; channels — объём и выручка по каналам.
  */
-export function valueOf(ctx, id, count) {
-  if (!count) return { perHour: 0, unit: 0, form: id, capped: false, market: null };
+export function valueOf(ctx, id, count, { shareK = 1, priceK = 1 } = {}) {
+  if (!count) return { perHour: 0, unit: 0, form: id, capped: false, market: null, channels: [] };
   const forms = FORMS[id] || [{ id, per: 1 }];
-  const npcUnit = Math.max(0, ...forms.map(f => npcOf(ctx, f.id) / f.per));
-  let best = null;
+  const npcBest = forms.map(f => ({ f, unit: npcOf(ctx, f.id) / f.per })).sort((a, b) => b.unit - a.unit)[0];
+  const opts = [];
   for (const f of forms) {
     const s = sellValue(ctx, f.id, 'offer');
-    if (!s?.net) continue;
-    const unit = s.net / f.per;
+    if (!s?.net || s.market === 'NPC') continue; // NPC (и режим без рынка) — ниже одним каналом без предела
     const share = s.market === 'Bazaar' ? GATHER_SHARE : DEMAND_SHARE.auction;
     // аукцион без статистики продаж: верим одной штуке в сутки, не больше
     const perDay = s.market === 'Bazaar' ? s.volumeDay : (s.sold24h ?? 1);
     // дроп реже раза в сутки рынок всегда купит: лимит спроса только для того, что идёт потоком
-    const capH = count <= RARE_PER_HOUR ? Infinity : Math.max(perDay * share / 24, s.market === 'Bazaar' ? 0 : 1 / 24) * f.per;
-    const sold = Math.min(count, capH);
-    const perHour = sold * unit + (count - sold) * npcUnit;
-    if (!best || perHour > best.perHour) best = { perHour, unit, form: f.id, capped: count > capH * 1.001, market: s.market };
+    const cap = count <= RARE_PER_HOUR ? Infinity : Math.max(perDay * share / 24, s.market === 'Bazaar' ? 0 : 1 / 24) * f.per;
+    opts.push({ id: f.id, per: f.per, unit: s.net / f.per * priceK, cap: cap * shareK, market: s.market });
   }
-  if (!best && npcUnit) best = { perHour: count * npcUnit, unit: npcUnit, form: id, capped: false, market: 'NPC' };
-  if (best && npcUnit * count > best.perHour) best = { perHour: npcUnit * count, unit: npcUnit, form: id, capped: false, market: 'NPC' };
-  return best;
+  if (npcBest?.unit > 0) opts.push({ id: npcBest.f.id, per: npcBest.f.per, unit: npcBest.unit, cap: Infinity, market: 'NPC' });
+  if (!opts.length) return null;
+  opts.sort((a, b) => b.unit - a.unit);
+  let left = count, perHour = 0;
+  const channels = [];
+  for (const o of opts) {
+    if (left <= 0) break;
+    const n = Math.min(left, o.cap);
+    if (n <= 0) continue;
+    channels.push({ id: o.id, base: n, units: n / o.per, perHour: n * o.unit, market: o.market });
+    perHour += n * o.unit;
+    left -= n;
+  }
+  const main = channels.slice().sort((a, b) => b.perHour - a.perHour)[0] || { id, market: null };
+  const top = opts[0];
+  return { perHour, unit: perHour / count, form: main.id, capped: channels.length > 1 || (channels[0] && channels[0].id !== top.id), market: main.market, channels };
 }
 
 /**
@@ -330,29 +344,65 @@ export const MINING_METHODS = [
       { text: 'Гемовая дрель (Divan, Gemstone/Titanium Drill, Gemstone Gauntlet)', ok: hasAny(m, DRILLS.filter(d => !/MITHRIL|PICKONIMBUS|JUNGLE/.test(d))), soft: true, buy: ['GEMSTONE_DRILL_2', 'GEMSTONE_GAUNTLET', 'DIVAN_DRILL'] }],
     compute: (ctx, m, o = {}) => {
       const gems = [...HOLLOWS_GEMS, ...(hotm(m) >= 7 ? TUNNEL_GEMS : [])];
-      // Свои статы (лучший гемовый инструмент, броня, снаряжение, питомец, HotM) или, если их не видно, типичный темп
-      const st = gemMiningStats(m, ctx.constants);
-      const rough = g => st
-        ? [0.85, 1].map(k => gemRoughPerHour(st, GEM_STRENGTH[g], o.gemExtra) * k)
-        : RATES.gemRough.map(x => x * 2500 / GEM_STRENGTH[g]);
+      // Свои статы (лучшее из имеющегося: инструмент, броня, снаряжение, питомец, HotM) или, если их не видно, типичный темп
+      // Вещи подбираются под каждый маршрут (гем × зона) по реальной добыче; st0 — общий вид (Ruby без зоны) для «нет инструмента»
+      const st0 = gemMiningStats(m, ctx.constants);
+      const statsFor = (g, zone) => { const x = gemMiningStats(m, ctx.constants, { strength: GEM_STRENGTH[g], zone }); return x && o.gemPerks ? { ...x, perks: o.gemPerks } : x; };
+      const uptimeSet = o.gemUptime != null && o.gemUptime > 0 && o.gemUptime <= 1;
+      const extra = { ...(o.gemExtra || {}), ...(uptimeSet ? { uptime: o.gemUptime } : {}) };
+      const uptime = extra.uptime ?? MINING_FACTS.uptime.default;
+      // Маршрут = гем × зона: перки с условием (Bal — Magma Fields) меняют доход только в своей зоне
+      const route = g => (MINING_FACTS.gemZones[g] || ['Crystal Hollows'])
+        .map(zone => { const stats = statsFor(g, zone); return { zone, stats, rough: gemRoughPerHour(stats, GEM_STRENGTH[g], extra, { zone }) }; })
+        .sort((a, b) => b.rough - a.rough)[0];
       const per = gems.map(g => {
-        const [rl, rh] = rough(g);
+        const r = st0 ? route(g) : { zone: null, stats: null, rough: RATES.gemRough[1] * 2500 / GEM_STRENGTH[g] };
+        const rl = st0 ? r.rough * 0.85 : RATES.gemRough[0] * 2500 / GEM_STRENGTH[g];
         const lo = valueOf(ctx, tx`ROUGH_${g}_GEM`, rl);
-        const hi = valueOf(ctx, tx`ROUGH_${g}_GEM`, rh);
-        return hi ? { g, lo: lo?.perHour || 0, hi: hi.perHour, form: hi.form, capped: hi.capped, market: hi.market, rough: rh } : null;
+        const hi = valueOf(ctx, tx`ROUGH_${g}_GEM`, r.rough);
+        return hi ? { g, zone: r.zone, st: r.stats, lo: lo?.perHour || 0, hi: hi.perHour, form: hi.form, capped: hi.capped, market: hi.market, channels: hi.channels, rough: r.rough } : null;
       }).filter(Boolean).sort((a, b) => b.hi - a.hi);
       if (!per.length || per[0].hi <= 0) return null;
       const b = per[0];
+      const st = b.st || null;
       const locked = hotm(m) >= 7 ? '' : ' Гемы Glacite Tunnels (Onyx, Aquamarine, Citrine, Peridot) откроются с HotM 7.';
+      // Чувствительность: цена на уровне обычной за неделю и вдвое меньший спрос — отдельно от случайности дропа
+      const h = ctx.history?.[b.form];
+      const cur = sellValue(ctx, b.form, 'offer')?.gross || 0;
+      const med = h && h.length >= 24 && cur ? trend(h, cur, 1, ctx.now).median7 : null;
+      const roughId = tx`ROUGH_${b.g}_GEM`;
+      const sens = {
+        normalPrice: med && cur ? Math.round(valueOf(ctx, roughId, b.rough, { priceK: med / cur }).perHour) : null,
+        halfDemand: Math.round(valueOf(ctx, roughId, b.rough, { shareK: 0.5 }).perHour),
+        priceChange: med && cur ? Math.round((cur / med - 1) * 100) : null,
+      };
+      const pk = st ? perksOn(st, { zone: b.zone }) : null;
+      const speedNoAbility = st ? st.speed + (extra.speed || 0) + pk.mining_speed : 0;
+      const tick = st ? nextTick(speedNoAbility, GEM_STRENGTH[b.g]) : null;
+      const ab = st?.ability;
+      const abText = !st ? '' : ab?.used === 'gemstone_infusion' ? tx` Способность: Gemstone Infusion (камни инструмента вдвое на ${st.infusionSec} с из 120).`
+        : ab?.used === 'mining_speed_boost' ? tx` Способность: Mining Speed Boost (+${st.boost}% Mining Speed на ${st.boostSec} с из 120)${ab.assumed ? ', в профиле не видна — допущение' : ''}.`
+        : ab?.selected === 'sheer_force' ? ' Sheer Force на гемы не действует, в расчёте без способности.'
+        : ab?.selected ? tx` Выбранная способность (${ab.selected}) в расчёт не входит.` : '';
       const pace = st
-        ? tx`С твоими вещами (${st.tool.name}, Mining Speed ${fmtN(Math.round(st.speed))}, Fortune ${fmtN(Math.round(st.fortune))}, Pristine ${fmtN(st.pristine)}) выходит ≈${fmtK(b.rough)} Rough в час на ${GEM_RU[b.g]} (Flawed от Pristine пересчитаны в Rough), с переходами между жилами.`
+        ? tx`С твоими вещами (${st.tool.name}, Mining Speed ${fmtN(Math.round(st.speed))}, Fortune ${fmtN(Math.round(st.fortune))}, Pristine ${fmtN(st.pristine)}) выходит ≈${fmtK(b.rough)} Rough в час на ${GEM_RU[b.g]}${b.zone ? tx` (${b.zone})` : ''}, Flawed от Pristine пересчитаны в Rough.${abText} Копаешь ${Math.round(uptime * 100)}% часа${uptimeSet ? '' : ' (допущение сайта: переходы между жилами и их восстановление)'}.`
         : tx`Считаем ${fmtK(RATES.gemRough[0])}–${fmtK(RATES.gemRough[1])} Rough (вместе с Flawed от Pristine, пересчитанных в Rough) в час на Ruby: гемового инструмента в профиле не видно.`;
+      const tickText = tick ? tx` Блок ${GEM_RU[b.g]} ломается за ${tick.ticks} тиков, до ${tick.next} не хватает ${fmtN(tick.missing)} Mining Speed.` : '';
+      const sale = (b.channels || []).length > 1 ? tx` Продажа: ${b.channels.map(c => tx`${nameOf(ctx, c.id)} ${fmtK(c.perHour)}/ч`).join(', ')}.` : '';
+      // Сейчас надето — для сравнения с «лучшим из имеющегося»
+      let worn = null;
+      if (st?.worn) {
+        const ws = { ...st.worn, ability: st.ability };
+        const wr = gemRoughPerHour(ws, GEM_STRENGTH[b.g], extra, { zone: b.zone });
+        worn = { tool: st.worn.tool.name, armor: st.worn.armor, pet: st.worn.pet, rough: Math.round(wr), perHour: Math.round(valueOf(ctx, roughId, wr).perHour) };
+      }
       return {
         coinsPerHour: Math.round(b.hi), range: [Math.round(b.lo), Math.round(b.hi)],
-        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace} Гемы прочнее копаются медленнее.${locked}`,
+        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace}${tickText}${sale}${locked}`,
         top: per.map(x => ({ id: x.form, name: tx`${GEM_RU[x.g]} (${nameOf(ctx, x.form)})`, perHour: x.hi })),
-        basis: st ? st.basis : [{ text: 'темп — типичная оценка', typical: true }],
-        gemStats: st || null, bestGem: b.g,
+        basis: st ? [...st.basis, uptimeSet ? { text: tx`копаю ${Math.round(uptime * 100)}% часа` } : { text: tx`${Math.round(uptime * 100)}% часа копаешь — допущение`, typical: true, pace: true }] : [{ text: 'темп — типичная оценка', typical: true, pace: true }],
+        gemStats: st || null, bestGem: b.g, gemZone: b.zone, gemUptime: uptime, gemUptimeAssumed: !uptimeSet,
+        gemTick: tick, gemChannels: b.channels || [], gemSensitivity: sens, gemWorn: worn,
         steps: gemSteps(m, st, b),
       };
     },
@@ -405,7 +455,7 @@ export const MINING_METHODS = [
       const keyText = k => k == null ? 'ключа нет в продаже — не открываем' : fmtK(k);
       return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(RATES.mineshafts, 'шахт')} трупы дают ${fmtK(Math.max(0, hi.perHour))}/ч. Гемы: половину времени копаешь жилы туннелей, лучший сейчас ${GEM_RU[gems.g]} — ${fmtK(gems.hi)}/ч. В шахте в среднем 2,5 трупа: половина Lapis (4–5 предметов), по четверти Umber и Tungsten (5–6 предметов). Glacite Powder и опыт HotM сверху.`,
         { top: [{ id: tx`FLAWLESS_${gems.g}_GEM`, name: tx`${GEM_RU[gems.g]} (жилы в шахте)`, perHour: gems.hi }, ...topOf(ctx, hi.rows, 4)],
-          breakdown: breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * L.rolls }, { loot: METAL_CORPSE, k: metalShare * U.rolls }], RATES.mineshafts[1]),
+          breakdown: breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * L.rolls }, { loot: METAL_CORPSE, k: metalShare * U.rolls }], RATES.mineshafts[1]), actionRate: RATES.mineshafts, actionLabel: 'шахт',
           breakdownUnit: 'шахту' });
     },
     drops: ['SUSPICIOUS_SCRAP', 'UMBER_PLATE', 'FROZEN_SCUTE', 'CAGED_WISP', 'DWARVEN_OS_METALLIC_MINIS'],
@@ -451,7 +501,7 @@ export const MINING_METHODS = [
       const meterText = best ? tx` RNG-метр Nucleus (+1000 очков за ран) на ${best.name}: шкала ${fmtN(best.xp)} очков — это ${fmtN(best.xp / NUCLEUS_XP_PER_RUN)} ранов${best.known ? '' : ' (оценка по редкости)'}, шанс растёт по мере заполнения, на полной шкале предмет гарантирован. С ним он выходит в среднем за ${fmtN(best.avgRuns)} вместо ${fmtN(Math.round(1 / best.natural))} ранов и добавляет ≈${fmtK(lift)} за ран (уже в доходе).` : '';
       return result(ctx, r, tx`Один ран приносит ≈${fmtK(run)} (${rolls} бросков${rolls > 17 ? ', с Mole' : ''}; гарантированные Fine гемы ≈${fmtK(fixed.perHour)}), минус 6 деталей Automaton для Sapphire (${fmtK(parts)}) и Jungle Key для Amethyst (${fmtK(key)}): чистыми ≈${fmtK(net)}; считаем ${fmtN(RATES.nucleus[0])}–${fmtN(RATES.nucleus[1])} рана в час, если детали и ключ покупать; если выбиваешь сам — ранов меньше, зато без расходов. Больше всего дают: ${stash.rows.slice(0, 3).map(x => nameOf(ctx, x.form)).join(', ')}.${meterText}`,
         { top: topOf(ctx, stash.rows, 5),
-          breakdown: breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1]), breakdownUnit: 'ран',
+          breakdown: breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1]), breakdownUnit: 'ран', actionRate: RATES.nucleus, actionLabel: 'ранов',
           meter: best ? { xpPerRun: NUCLEUS_XP_PER_RUN, rolls, runsPerHour: RATES.nucleus, best: best.id, progress, targets } : null });
     },
     drops: ['DIVAN_FRAGMENT', 'PICKONIMBUS', 'PREHISTORIC_EGG', 'JADERALD', 'GEMSTONE_MIXTURE'],
@@ -462,8 +512,8 @@ export const MINING_METHODS = [
     req: m => [hollowsReq(m)],
     compute: (ctx) => {
       const r = twoRates(ctx, WORM_LOOT, RATES.worms);
-      return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha выпадает с 0,24% Scatha (Rare/Epic/Legendary вместе), поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.`,
-        { breakdown: breakdownOf(ctx, [{ loot: WORM_LOOT }], RATES.worms[1]), breakdownUnit: 'червя' });
+      return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.`,
+        { breakdown: breakdownOf(ctx, [{ loot: WORM_LOOT }], RATES.worms[1]), breakdownUnit: 'червя', actionRate: RATES.worms, actionLabel: 'червей' });
     },
     drops: ['WORM_MEMBRANE', 'SCATHA;0', 'DWARVEN_OS_BLOCK_BRAN'],
   },
@@ -474,7 +524,7 @@ export const MINING_METHODS = [
     compute: (ctx) => {
       const r = twoRates(ctx, GOBLIN_LOOT, RATES.goblins);
       return result(ctx, r, tx`Считаем ${rateText(RATES.goblins, 'убийств')} сильных гоблинов (Flamethrower, Murderlover, Creeperlobber). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}.`,
-        { breakdown: breakdownOf(ctx, [{ loot: GOBLIN_LOOT }], RATES.goblins[1]), breakdownUnit: 'убийство' });
+        { breakdown: breakdownOf(ctx, [{ loot: GOBLIN_LOOT }], RATES.goblins[1]), breakdownUnit: 'убийство', actionRate: RATES.goblins, actionLabel: 'гоблинов' });
     },
     drops: ['GOBLIN_EGG', 'GOBLIN_EGG_BLUE', 'GOBLIN_EGG_GREEN', 'GOBLIN_EGG_RED'],
   },
@@ -483,12 +533,15 @@ export const MINING_METHODS = [
 /** Шаги гемов под игрока: что уже есть (дрель, Mining Speed Boost, перк HotM 10), не советуем. */
 function gemSteps(m, st, best) {
   const nodes = st?.nodes || {};
-  const steps = [tx`Копай ${GEM_RU[best.g]}: сейчас он выгоднее всех (список выше).`];
+  const steps = [tx`Копай ${GEM_RU[best.g]}${best.zone ? tx` в ${best.zone}` : ''}: сейчас он выгоднее всех (список выше).`];
   steps.push(st ? tx`Бери ${st.tool.name}: с ним и посчитано.` : 'Возьми гемовую дрель с Breaking Power 6–9: Mining Speed, Gemstone Fortune и Pristine поднимают доход.');
-  if (st && !st.boost) steps.push('Открой в HotM Mining Speed Boost и включай его на каждой жиле.');
-  else if (st) steps.push('Включай Mining Speed Boost на каждой жиле.');
-  if (hotm(m) >= 10 && !(nodes.gemstone_infusion > 0) && !(nodes.sheer_force > 0)) steps.push('На HotM 10 возьми Gemstone Infusion или Sheer Force.');
-  steps.push('Складывай в Gemstone Sack и продавай ордером на Bazaar в форме из списка.');
+  // Способность кирки одна: Mining Speed Boost или (на дрели с камнями) Gemstone Infusion. Sheer Force на гемы не действует
+  const used = st?.ability?.used;
+  if (st && !st.ability?.unlocked?.mining_speed_boost && !(nodes.gemstone_infusion > 0)) steps.push('Открой в HotM Mining Speed Boost и включай его на каждой жиле.');
+  else if (used === 'gemstone_infusion') steps.push(tx`Включай Gemstone Infusion на каждой жиле: камни в инструменте действуют вдвое ${st.infusionSec} с из 120.`);
+  else if (used === 'mining_speed_boost') steps.push('Включай Mining Speed Boost на каждой жиле.');
+  if (st?.ability?.selected === 'sheer_force') steps.push('Sheer Force на гемы не действует: на время добычи гемов выбери в HotM Mining Speed Boost.');
+  steps.push('Складывай в Gemstone Sack и продавай ордером на Bazaar в форме из списка; что рынок не берёт — в следующей форме.');
   return steps;
 }
 
@@ -513,7 +566,7 @@ export const MINING_DETAILS = {
     steps: [
       'Выбери гем: сверху «Разбора» лучший по текущим ценам. Ruby есть по всей Crystal Hollows, Jade — Mithril Deposits, Amber — Goblin Holdout, Sapphire — Precursor Remnants, Amethyst — Jungle, Topaz — Magma Fields.',
       'Возьми гемовую дрель: нужна Breaking Power 6–9 и как можно больше Mining Speed, Gemstone Fortune и Pristine (каждый пункт Pristine — +1% шанс сразу получить Flawed, это 80 Rough).',
-      'В HotM возьми Mining Speed Boost, а на HotM 10 — Gemstone Infusion или Sheer Force.',
+      'Способность кирки одна: Mining Speed Boost ускоряет копание, Gemstone Infusion удваивает камни в дрели. Sheer Force на гемы не действует.',
       'Складывай в Gemstone Sack, сжимай до Fine или Flawless и продавай ордером на Bazaar в той форме, которую советует сайт.',
     ],
     risks: [

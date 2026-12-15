@@ -8,7 +8,7 @@ import { tx } from '../../i18n/msg.js';
 // Vampire Slayer прошлых слееров не требует: его открывает Globulate Timecharm в Rift (см. rift/)
 export const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3] };
 // Сколько побед на тире считаем доказательством, что тир проходится
-const PROVEN_KILLS = 5;
+export const PROVEN_KILLS = 5;
 // Время на босса вне боя: квест, набить Combat XP для спавна, дорога. Почти не растёт с тиром,
 // поэтому на старших тирах опыт в час растёт почти как опыт за босса (Revenant: спавн T4 4 800, T5 6 000 Combat XP).
 const OVERHEAD_SEC = 60;

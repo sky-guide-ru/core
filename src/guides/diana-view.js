@@ -84,9 +84,18 @@ export function mythIndex(cat) {
 
 const dropPrice = (ctx, id) => Number(ctx.price(id)) || 0;
 /** Средняя выручка с одного моба на ступени (Σ шанс × штук × цена), mf — Magic Find множит редкий дроп */
-function mobValue(ctx, tier, mf = 0) {
-  return tier.drops.reduce((s, d) => s + dropPrice(ctx, d.id) * d.count * Math.min(1, d.chance * (d.chance < 1 ? 1 + mf / 100 : 1)), 0);
+// Magic Find с патча 0.27.3 работает как Fortune: шанс × (1 + MF/100), перебор сверх 100% — лишняя копия, у дропа со 100% —
+// шанс лишнего набора (вики Magic_Find, история 0.27.3). Поэтому ожидание любого дропа моба — × (1 + MF/100). Сокровищ нор MF не касается.
+// «Редкий» дроп — базовый шанс 5% и ниже (порог сообщения RARE DROP, та же вики).
+function mobParts(ctx, tier, mf = 0) {
+  let steady = 0, rare = 0;
+  for (const d of tier.drops) {
+    const v = dropPrice(ctx, d.id) * d.count * d.chance * (1 + mf / 100);
+    if (d.chance <= 0.05) rare += v; else steady += v;
+  }
+  return { steady, rare };
 }
+
 
 /** «Diana в цифрах»: кольцо — редкость Griffin, плитки — ивент, норы, мобы, лопата */
 export function dianaStatsView(ctx, { g, ritualOn, when, stats, spade, guest }) {
@@ -277,9 +286,12 @@ export function dianaMoney(ctx, { g, spade, mf = 0 }) {
   const rows = RARITY.map((r, gi) => {
     const open = MYTH_MOBS.filter(x => x.from <= gi && ix.get(x.key));
     const total = open.reduce((s, x) => s + x.weight, 0) || 1;
-    const parts = open.map(x => ({ mob: x, share: x.weight / total, value: mobValue(ctx, ix.get(x.key).tiers[gi - x.from], mf) })).map(x => ({ ...x, ev: x.share * x.value }));
+    const parts = open.map(x => { const pp = mobParts(ctx, ix.get(x.key).tiers[gi - x.from], mf); return { mob: x, share: x.weight / total, value: pp.steady + pp.rare, rare: pp.rare }; })
+      .map(x => ({ ...x, ev: x.share * x.value, evRare: x.share * x.rare }));
     const mobEv = parts.reduce((s, x) => s + x.ev, 0);
-    return { gi, name: r, mobEv, per100: 100 * ((1 - TREASURE) * mobEv + TREASURE * treasure), parts: parts.sort((a, b) => b.ev - a.ev) };
+    const mobRare = parts.reduce((s, x) => s + x.evRare, 0);
+    // rare100 — часть дохода со 100 нор от редких дропов (шанс ≤ 5%): в среднем за долгий срок, не каждый час
+    return { gi, name: r, mobEv, per100: 100 * ((1 - TREASURE) * mobEv + TREASURE * treasure), rare100: 100 * (1 - TREASURE) * mobRare, parts: parts.sort((a, b) => b.ev - a.ev) };
   });
   return { rows, treasure, spade: sp, mine: g >= 0 ? rows[g] : null };
 }

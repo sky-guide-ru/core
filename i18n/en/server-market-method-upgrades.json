@@ -39,5 +39,17 @@
  "Комплект": "Set",
  "другая броня": "other armor",
  "Reforge бура": "Drill reforge",
- "Reforge брони": "Armor reforge"
+ "Reforge брони": "Armor reforge",
+ "≈{0} {1}, не хватает ≈{2}": "≈{0} {1}, missing ≈{2}",
+ "≈{0} {1}, хватает": "≈{0} {1}, enough",
+ "Forge ≈{0} (твой бур уходит в рецепт, ≈{1} ч)": "Forge ≈{0} (your drill goes into the recipe, ≈{1} h)",
+ "Auction House {0}, старый бур продать ≈{1}": "Auction House {0}, sell the old drill ≈{1}",
+ "{0}, слотов для камней +{1} (открыть и заполнить — отдельно)": "{0}, gemstone slots +{1} (unlocking and filling are separate)",
+ "; или ": "; or ",
+ ". Двигатель и камни переставить.": ". Move the engine and gemstones over.",
+ "Копаю {0}% времени": "I mine {0}% of the time",
+ "своя оценка темпа вместо допущения сайта": "your own pace estimate instead of the site's assumption",
+ "Сколько времени копаешь": "How much of the time you mine",
+ " (допущение)": " (assumption)",
+ "Forge ≈{0} (твой бур уходит в рецепт)": "Forge ≈{0} (your drill goes into the recipe)"
 }

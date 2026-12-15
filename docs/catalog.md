@@ -68,7 +68,7 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 Соответствия id — `src/catalog/data/id-aliases.json` (через PR, когда отчёт показывает «не найдено по id»).
 Ярлыки — `src/catalog/data/labels-manual.json` (см. «Ярлыки»).
 
-## Правки фактов владельца (с 0.5.69)
+## Правки фактов владельца (с 0.5.70)
 
 `catalog/facts.js`: слой `{ op: add|edit|disable, kind: 'facts', key: 'from>to>type[>via]', value?, by, at, why, src, checked }` поверх рёбер справочника. `validateFacts(ops, catalog)` требует причину, источник и дату сверки, проверяет узлы и цикл в requires/next. `buildCatalog({ facts })` применяет слой до заглушек и ярлыков; `applyFacts(catalog, ops)` — сразу после сохранения, без пересборки (этап и ветку пересчитает ночная сборка). Правка, чьё ребро исчезло из справочника, не применяется и попадает в `catalog.facts.orphaned`. Слой хранит api (`data/facts-overlay.json`).
 

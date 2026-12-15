@@ -738,5 +738,22 @@
  "В [«Что делать»](roadmap/route) выбирается одно направление, шаги идут дорожками: Dungeons, Slayers, Kuudra и другие.": "[What to do](roadmap/route) starts with one direction; steps run as lanes: Dungeons, Slayers, Kuudra and others.",
  "Закрытые цели стоят на той же дорожке с причиной: не хватает силы, монет, уровня или идёт не то событие.": "Locked goals sit on the same lane with the reason: not enough power, coins or levels, or the wrong event.",
  "Переключатель «покупать / фармить» меняет шаги: при «покупать» вещи дороже свободных монет уходят в закрытые.": "The “buy / farm” switch changes the steps: with “buy”, items above free coins move to the locked ones.",
- "Прежний план остался на вкладке «Шаги».": "The previous plan stays on the Steps tab."
+ "Прежний план остался на вкладке «Шаги».": "The previous plan stays on the Steps tab.",
+ "«Заработок»: точнее гемы и Diana": "Money: more accurate gemstones and Diana",
+ "Ошибка в расчёте: добыча гемов в [Заработке](money) не учитывала Scatha на дрели и выбранную способность кирки.": "Calculation error: gemstone mining in [Money](money) ignored Scatha on a drill and the selected pickaxe ability.",
+ "В окне гемов видны статы по источникам, порог тиков, продажа по формам и что надето сейчас.": "The gemstone window shows stats by source, the tick threshold, selling by form and what is worn now.",
+ "Для Diana можно вписать своё число нор в час: доход считается по Griffin, лопате и Magic Find.": "Diana accepts your own burrows per hour: income is based on your Griffin, spade and Magic Find.",
+ "Окупаемость в часах игры; дни — по выбранным часам в день.": "Payback in hours of play; days use the chosen hours per day.",
+ "«Заработок» по своим сессиям": "«Money» from your own sessions",
+ "В окне способа в [Заработке](money) записываются свои сессии: сколько минут играл и сколько монет вышло.": "In the method window in [Money](money) you can log your sessions: minutes played and coins earned.",
+ "Набралось 30 минут за месяц — доход способа считается по этим записям, с меткой «по твоим сессиям».": "Once 30 minutes are logged in a month, the method's income is calculated from these records, marked «from your sessions».",
+ "В окне способа в [Заработке](money) записываются свои сессии: время игры и заработанные монеты.": "In the method window in [Money](money) you can log sessions: playtime and coins earned.",
+ "Набралось 30 минут за месяц — доход способа считается по этим записям; для способов на удаче нужно до 3 часов.": "After 30 minutes in a month, the method's income is calculated from these records; luck-heavy methods need up to 3 hours.",
+ "«Заработок»: что выбрать сейчас": "«Money»: what to pick now",
+ "Перспективное учитывает бюджет кошелька и банка, сортируется по окупаемости или приросту, Powder — отдельно от монет.": "Promising accounts for the purse and bank budget, sorts by payback or gain, and shows Powder apart from coins.",
+ "Slayer в «Заработке» по своим победам": "Slayer in «Money» by your own wins",
+ "Доход Slayer считается по тиру, пройденному хотя бы 5 раз, а следующий тир — с оценкой, по силам ли он.": "Slayer income uses the tier cleared at least 5 times, and the next tier comes with an estimate of whether it is within reach.",
+ "Набралось 30 минут за месяц — доход способа считается по этим записям; у способов на удаче нужно дольше.": "After 30 minutes logged in a month, the method's income uses these records; luck-heavy methods need longer.",
+ "Для Scatha, Crystal Nucleus и Slayer можно записать число червей, ранов или боссов — тогда хватит 30 минут.": "For Scatha, Crystal Nucleus and Slayer you can log the number of worms, runs or bosses — then 30 minutes are enough.",
+ "Над способами в [Заработке](money) три подборки: выгодное, надёжное и перспективное.": "Above the methods in [Money](money) there are three picks: profitable, reliable and promising."
 }
