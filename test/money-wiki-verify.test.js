@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import '../src/market/methods.js'; // первым: у методов циклические импорты, как в остальных тестах
 import { parseBazaar } from '../src/market/bazaar.js';
 import { meterPerRun, bestMeterTarget } from '../src/market/drop-income.js';
-import { killsPerVanquisher, keyCost } from '../src/market/methods-crimson.js';
+import { killsPerVanquisher, keyCost, CRIMSON_METHODS } from '../src/market/methods-crimson.js';
 import { combatLoot } from '../src/market/loot-view.js';
 import { composterProfit, rareCropIncome, pestValue, RARE_CROPS, PESTS, MISC_METHODS } from '../src/market/methods/misc.js';
 import { METERS, SLAYER_XP, slayerTiers, floorValue, kuudraKeyCost } from '../src/market/methods/combat.js';
@@ -36,6 +36,15 @@ test('Vanquisher: 1/640 с защитой от невезения — в сре�
   assert.ok(killsPerVanquisher(1.2) < k, 'питомец Kuudra сокращает');
   const stars = combatLoot(CATALOG).mobs.vanquisher.filter(d => /NETHER_STAR/.test(d.id));
   assert.deepEqual(stars.map(d => [d.id, d.qty, d.chance]), [['CORRUPTED_NETHER_STAR', 2, 1]], 'NETHER_STAR (другая вещь с тем же названием) не считается, двойного счёта нет');
+});
+
+test('«Охота на Vanquisher» считается по дропу справочника (2 Nether Star), без справочника — не считается', () => {
+  const m = CRIMSON_METHODS.find(x => x.id === 'crimson-vanquisher');
+  const ctx = ctxWith({ CORRUPTED_NETHER_STAR: [300_000, 290_000, 1e5] });
+  const r = m.compute(ctx);
+  assert.ok(r && r.coinsPerHour > 0, 'способ посчитан');
+  assert.match(r.detail, /\(2 Nether Star\)/);
+  assert.equal(m.compute({ ...ctx, catalog: null }), null);
 });
 
 test('ключ Kuudra: 2 Nether Star считаются по цене CORRUPTED_NETHER_STAR', () => {

@@ -121,8 +121,8 @@ function trace(id, depth, seen, out, via) {
  * @param {string[]} [skip] вещи, в которые не заходим (своя линия аксессуаров)
  */
 export function itemSources(id, skip = []) {
-  // вещь убрана из игры, не вышла или только у администрации (карточка справочника, noSource) — цель из неё не строим
-  if (!CAT || /^(legacy|unreleased|admin)$/.test(CAT.items[id]?.noSource || '')) return [];
+  // вещь вне игры по справочнику (legacy, разовое событие, не вышла, админская) — цель из неё не строим
+  if (!CAT || goneFromGame(id)) return [];
   const out = [];
   trace(id, 0, new Set(skip), out, null);
   const seenKey = new Set();

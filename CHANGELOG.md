@@ -3,8 +3,8 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.80
-- catalog/gear: у тира лестницы есть `altIds` — старые вещи того же уровня, которых в игре больше не получить. Есть у игрока — тир засчитан (`tierOwnIds`), но советом они не идут. Auger Rod (карточка `noSource: legacy`, вики {{Legacy}}) перенесена из `ids` лестницы удочек в `altIds`; первая ступень — Rod of the Sea. Тест `gear-legacy` не даёт поставить в `ids` вещь, убранную из игры.
-- plan: `catalog-link.js` не строит цель из вещи, у которой в справочнике `noSource` legacy, unreleased или admin. Это заменило ручной список `LEGACY = ['AUGER_ROD']`. Значок цели Rod of the Sea — своя удочка.
+- catalog/gear: у тира лестницы есть `altIds` — старые вещи того же уровня, которых в игре больше не получить. Есть у игрока — тир засчитан (`tierOwnIds`), но советом они не идут. Auger Rod (карточка `noSource: legacy`, вики {{Legacy}}) перенесена из `ids` лестницы удочек в `altIds`; первая ступень — Rod of the Sea. Требование ступени — Fishing 24, как у Rod of the Sea (вики; 25 было у Auger Rod). Тест `gear-legacy` не даёт поставить в `ids` вещь, убранную из игры.
+- plan: `catalog-link.js` `itemSources` не строит цель из вещи вне игры (`goneFromGame`, справочник `labels.path.none`) вместо ручного списка `LEGACY = ['AUGER_ROD']`. Значок цели Rod of the Sea — своя удочка.
 - market: дроп «Охоты на Vanquisher» берётся из справочника (`combatLoot(cat).mobs.vanquisher`): 2 CORRUPTED_NETHER_STAR, как в NEU и на вики (0.27.3: было 3, стало 2). Своей цифры `VANQUISHER_LOOT = 3` больше нет. NETHER_STAR — другая вещь с тем же названием, в расчёт не идёт.
 - news: «Vanquisher и удочки: точнее советы» (RU и EN).
 

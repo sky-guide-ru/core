@@ -17,7 +17,7 @@ export const NEWS = [
     id: '2026-12-15-vanquisher', date: '2026-12-15', kind: 'fix', title: 'Vanquisher и удочки: точнее советы',
     items: [
       '«Охота на Vanquisher» в [Заработке](money) считает 2 Nether Star с босса, а не 3.',
-      'План больше не советует Auger Rod: её не получить в игре, первая ступень удочки — Rod of the Sea.',
+      'Первая ступень удочки в плане — Rod of the Sea: Auger Rod в игре уже не получить.',
     ],
   },
   {

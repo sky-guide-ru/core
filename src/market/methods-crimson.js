@@ -3,7 +3,7 @@
 //
 // Источники (23.11.2026):
 //  - таблицы дропов: NEU-REPO items/*_MINIBOSS.json, MAGMA_CUBE_BOSS.json, VANQUISHER_MONSTER.json, *_MONSTER.json (шансы и количество);
-//  - Vanquisher (вики fandom, сверено 23.11.2026): шанс появления 1/640 за любое убийство на острове, после 640/960/1280 убийств
+//  - Vanquisher (вики hypixelskyblock.minecraft.wiki, сверено 15.12.2026): шанс появления 1/640 за любое убийство на острове, после 640/960/1280 убийств
 //    без него шанс ×2/×3/×4; дроп (Nether Star, Bazaar-ID CORRUPTED_NETHER_STAR) берётся из справочника, не отсюда;
 //  - мини-боссы и Magma Boss (вики, сверено 24.11.2026): лут каждому, кто нанёс 1 млн урона; 20 + 10 (70%) + 5 (50%) = 29,5 сырья;
 //    Ashfang возрождается через 2 минуты после смерти, Magma Boss появляется каждые 2 минуты во всех лобби, Hot Kuudra Key с него 8%;
@@ -212,12 +212,13 @@ export const CRIMSON_METHODS = [
       const VPH = KPH.map(k => k / per);
       const loot = vanquisherLoot(ctx);
       if (!loot.length) return null;
+      const stars = loot.filter(x => x.id === 'CORRUPTED_NETHER_STAR').reduce((n, x) => n + x.q * x.c, 0);
       const { lo, hi } = band(ctx, loot, VPH);
       if (!hi.perHour) return null;
       const f1 = n => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
-        detail: tx`Шанс Vanquisher — 1 из 640 за убийство, а после 640, 960 и 1280 убийств подряд без него он растёт в 2, 3 и 4 раза (вики). В среднем это один Vanquisher на ${fmtN(per)} убийств: при ${fmtN(KPH[0])}–${fmtN(KPH[1])} убийствах в час — ${f1(VPH[0])}–${f1(VPH[1])} Vanquisher. Питомец Kuudra (до ×1,2) и перк Wither Piper в Essence Shop (×1,1) сокращают это до ${fmtN(perBoost)} убийств. Один Vanquisher сейчас стоит ≈${fmtK(dropIncome(ctx, VANQUISHER_LOOT, 1, 'offer').perKill)} (3 Nether Star). Дроп самих мобов смотри в методе «Мобы Crimson Isle», он складывается с этим. ${limits(hi)}`.trim(),
+        detail: tx`Шанс Vanquisher — 1 из 640 за убийство, а после 640, 960 и 1280 убийств подряд без него он растёт в 2, 3 и 4 раза (вики). В среднем это один Vanquisher на ${fmtN(per)} убийств: при ${fmtN(KPH[0])}–${fmtN(KPH[1])} убийствах в час — ${f1(VPH[0])}–${f1(VPH[1])} Vanquisher. Питомец Kuudra (до ×1,2) и перк Wither Piper в Essence Shop (×1,1) сокращают это до ${fmtN(perBoost)} убийств. Один Vanquisher сейчас стоит ≈${fmtK(dropIncome(ctx, loot, 1, 'offer').perKill)} (${fmtN(stars)} Nether Star). Дроп самих мобов смотри в методе «Мобы Crimson Isle», он складывается с этим. ${limits(hi)}`.trim(),
         top: topRows(hi.rows),
       };
     },
