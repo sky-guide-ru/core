@@ -10,6 +10,8 @@ export const clean = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\[\[(
 /** Разметка вики → предложение: шаблоны мобов, зон, вещей, шансов оставляют своё имя */
 export const prose = s => clean(String(s ?? '').replace(/\{\{(?:MobSprite|Zone|zone|Item|item|NPCSprite|MobType|Skl|Skill|Coll|Catch)\|([^|}]+)(?:\|[^}]*)?\}\}/g, '$1')
   .replace(/\{\{Bits\|([^}]+)\}\}/g, '$1 Bits').replace(/\{\{Chance\|([^|}]+)[^}]*\}\}/g, '$1').replace(/'{2,3}/g, ''));
+/** Стоимость, если вики её указала (цифры есть, в том числе «0»); иначе null — «нет данных», а не «бесплатно» */
+export const costOf = s => (/\d/.test(String(s ?? '')) ? Number(String(s).replace(/,/g, '').match(/\d+(?:\.\d+)?/)[0]) : null);
 const num = s => Number((String(s ?? '').replace(/,/g, '').match(/\d+(?:\.\d+)?/) || [0])[0]) || 0;
 /** Названия ресурсов в карточках мест → id */
 const ORE = {
@@ -196,7 +198,7 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const k = `${id}|${floor}`;
     if (!loot.has(k)) loot.set(k, { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, ...(BOSS[n] ? { by: BOSS[n] } : {}), chests: [] });
     const g = loot.get(k);
-    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: num(j.cost), chance, chanceMax });
+    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: costOf(j.cost), chance, chanceMax });
   }
   for (const s of loot.values()) {
     s.chests.sort((a, b) => (b.chance || 0) - (a.chance || 0));

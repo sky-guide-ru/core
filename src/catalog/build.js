@@ -18,6 +18,8 @@ import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
+// Когда и чем число сверено с самой вики (не с нашим справочником); пересборка справочника сверкой не считается
+const VERIFIED = JSON.parse(fs.readFileSync(new URL('./data/verification.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
@@ -165,8 +167,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // рецепт вики — только если у NEU рецепта этой вещи нет
   const neuCraft = new Set(neuSrc.filter(s => s.kind === 'craft').map(s => resolve(s.output) || s.output));
   // лут сундуков Catacombs: вики главнее (все сундуки этажа и шанс на ран), NEU — только чего у вики нет (питомцы, книги с другим именем)
-  // происхождение числа: сайт, таблица, когда выгружено (dataAt) и когда справочник собран (checkedAt)
-  for (const s of wk.sources) if (s.kind === 'dungeon_chest') s.prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: wiki.loadedAt || null, checkedAt: now };
+  // происхождение числа: сайт, таблица, дата выгрузки (dataAt), дата фактической сверки с вики (verifiedAt, из
+  // data/verification.json) и дата сборки справочника (builtAt). Пересборка сверкой не считается: verifiedAt без записи — null.
+  for (const s of wk.sources) if (s.kind === 'dungeon_chest') s.prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: wiki.loadedAt || null, verifiedAt: VERIFIED.catacombs_loot?.verifiedAt || null, builtAt: now };
   const wikiChest = new Set(wk.sources.filter(s => s.kind === 'dungeon_chest').map(s => `${s.output}|${s.where}`));
   neuSrc = neuSrc.filter(s => !(s.kind === 'dungeon_chest' && wikiChest.has(`${resolve(s.output) || s.output}|${s.where}`)));
   // требование к дропу знает только вики («Requires Zombie Slayer 7»): переносим его на тот же дроп из NEU

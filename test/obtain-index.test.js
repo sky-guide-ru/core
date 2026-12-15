@@ -74,7 +74,7 @@ test('индекс запоминается на справочник и пус�
 });
 
 test('сундуки боссов Catacombs: все варианты, F и M отдельно, шанс без бонусов и с максимальными не смешиваются', () => {
-  const prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: 1, checkedAt: 2 };
+  const prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: 1, verifiedAt: '2026-12-15', builtAt: 2 };
   const chests = floor => [
     { chest: 'Obsidian Chest', coins: 1250000, chance: floor === 'F' ? 0.043757 : 0.06699, chanceMax: floor === 'F' ? 0.064354 : 0.09 },
     { chest: 'Emerald Chest', coins: 1100000, chance: 0.014085, chanceMax: 0.024051 },
@@ -166,4 +166,23 @@ test('босс Catacombs: все этажи и режимы остаются в 
   const drops = g.methods.filter(m => m.kind === 'drop');
   assert.equal(drops.length, 6);
   assert.deepEqual(drops.map(m => `${m.mode}${m.floor}`).sort(), ['F1', 'F2', 'F3', 'M1', 'M2', 'M3']);
+});
+
+test('цена сундука: неизвестная — null («нет данных»), подтверждённый ноль — 0; даты выгрузки, сверки и сборки раздельно', async () => {
+  const { costOf } = await import('../src/catalog/sources/wiki.js');
+  assert.equal(costOf('1,250,000'), 1250000);
+  assert.equal(costOf('0'), 0);
+  assert.equal(costOf(undefined), null);
+  assert.equal(costOf(''), null);
+  assert.equal(costOf('—'), null);
+  const { buildCatalog } = await import('../src/catalog/build.js');
+  const row = (cost, extra = {}) => ({ entry: "Bonzo's Mask", json: JSON.stringify({ chest: 'Obsidian', ...(cost == null ? {} : { cost }), floor: '1', master_mode: false, average_chance_no_bonuses: '4.3757%', average_chance_max_bonuses: '6.4354%', ...extra }) });
+  const cat = buildCatalog({ hypixel: { items: [{ id: 'BONZO_MASK', name: "Bonzo's Mask", material: 'LEATHER_HELMET', tier: 'EPIC' }] }, wiki: { loadedAt: 1000, data: { catacombs_loot: [row(undefined)] } }, now: 5000 });
+  const s = Object.values(cat.sources).find(x => x.kind === 'dungeon_chest');
+  assert.ok(s, 'источник сундука собран');
+  assert.equal(s.chests[0].coins, null);
+  assert.equal(s.prov.dataAt, 1000);
+  assert.equal(s.prov.builtAt, 5000);
+  assert.equal(s.prov.verifiedAt, '2026-12-15'); // сверка — из verification.json, а не из даты сборки
+  assert.notEqual(s.prov.verifiedAt, s.prov.builtAt);
 });
