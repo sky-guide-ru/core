@@ -1,7 +1,7 @@
 // Правки фактов справочника владельцем: слой поверх рёбер, проверка, применение без пересборки
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateFacts, applyFacts, patchEdges, edgeKey } from '../src/catalog/facts.js';
+import { validateFacts, applyFacts, patchEdges, edgeKey, edgeFingerprint } from '../src/catalog/facts.js';
 
 const cat = () => ({
   items: { SWORD: {}, GEM: {} },
@@ -72,4 +72,44 @@ test('правка несуществующего ребра отклоняет�
   assert.match(validateFacts([op], cat()).errors.join(), /нет в справочнике/);
   const ok = { op: 'disable', kind: 'facts', key: K, ...meta };
   assert.deepEqual(validateFacts([ok], applyFacts(cat(), [ok])).errors, []);
+});
+
+// ── Пересборка справочника и изменение факта источником ───────────────────────────────────────────────
+
+test('правка переживает пересборку: слой применяется к свежесобранным рёбрам, а не к старой копии', () => {
+  const op = { op: 'edit', kind: 'facts', key: K, value: { note: 'нужно 10' }, ...meta };
+  const first = applyFacts(cat(), [op]);
+  assert.equal(first.edges.find(x => edgeKey(x) === K).note, 'нужно 10');
+  const rebuilt = applyFacts(cat(), [op]); // «пересборка»: чистые рёбра из источников + тот же слой
+  assert.equal(rebuilt.edges.find(x => edgeKey(x) === K).note, 'нужно 10');
+  assert.equal(rebuilt.facts.orphaned.length, 0);
+});
+
+test('источник изменил правленое ребро: правка владельца остаётся и помечается в drifted', () => {
+  const was = edgeFingerprint(cat().edges[0]);
+  const op = { op: 'edit', kind: 'facts', key: K, value: { note: 'нужно 10' }, was, ...meta };
+  const c = cat();
+  assert.equal(applyFacts(c, [op]).facts.drifted.length, 0); // источник не менялся
+  c.edges[0] = { ...c.edges[0], note: 'нужно 20', hard: true }; // Hypixel/NEU поправили то же ребро
+  const r = applyFacts(c, [op]);
+  assert.equal(r.edges.find(x => edgeKey(x) === K).note, 'нужно 10', 'ручная правка не затирается');
+  assert.equal(r.facts.drifted.length, 1);
+  assert.equal(r.facts.drifted[0].key, K);
+});
+
+test('источник убрал правленое ребро: правка осиротела, в drifted не попадает; disable с was ведёт себя так же', () => {
+  const c = cat();
+  const op = { op: 'disable', kind: 'facts', key: K, was: edgeFingerprint(c.edges[0]), ...meta };
+  c.edges.splice(0, 1);
+  const r = applyFacts(c, [op]);
+  assert.equal(r.facts.orphaned.length, 1);
+  assert.equal(r.facts.drifted.length, 0);
+});
+
+test('справочник, уже собранный со слоем, не даёт ложного drifted (ребро с пометкой edited пропускается)', () => {
+  const op = { op: 'edit', kind: 'facts', key: K, value: { note: 'нужно 10' }, was: edgeFingerprint(cat().edges[0]), ...meta };
+  const once = applyFacts(cat(), [op]);
+  const twice = applyFacts(once, [op]);
+  assert.equal(twice.facts.drifted.length, 0);
+  assert.equal(twice.facts.orphaned.length, 0);
 });

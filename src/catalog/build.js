@@ -348,7 +348,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
 
   // 4a. Правки фактов владельцем (слой facts, data/facts-overlay.json у api): поверх рёбер, до заглушек и ярлыков
   let factsReport = null;
-  if (facts?.length) { const r = patchEdges(edges, facts); edges.length = 0; edges.push(...r.edges); factsReport = { applied: r.applied, orphaned: r.orphaned }; }
+  if (facts?.length) { const r = patchEdges(edges, facts); edges.length = 0; edges.push(...r.edges); factsReport = { applied: r.applied, orphaned: r.orphaned, drifted: r.drifted }; }
 
   // 5. Узлы, на которые есть ссылки, но нет своих данных (репутация, Trophy Fishing…) — создаём заглушки
   const stubs = new Set();

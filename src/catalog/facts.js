@@ -72,10 +72,17 @@ function findCycle(edges) {
   return null;
 }
 
+/** Отпечаток ребра справочника без пометок правки: по нему видно, что источник изменил факт, который владелец уже правил */
+export function edgeFingerprint(e) {
+  const { edited, src, checked, ...rest } = e || {};
+  return JSON.stringify(Object.fromEntries(Object.entries(rest).sort(([a], [b]) => (a < b ? -1 : 1))));
+}
+
 /** Применить слой к списку рёбер. Чистая функция. Правка, у которой нет ребра (устарела вместе со справочником), не применяется, а попадает в orphaned. */
 export function patchEdges(edges, ops = [], already = new Set()) {
   let list = edges.slice();
   const orphaned = [];
+  const drifted = [];
   const applied = [];
   for (const o of ops) {
     const meta = { by: o.by, at: o.at, why: o.why, src: o.src, checked: o.checked };
@@ -85,17 +92,20 @@ export function patchEdges(edges, ops = [], already = new Set()) {
       else if (!hit) { list.push({ ...o.value, src: o.src, checked: o.checked, edited: meta }); applied.push(o.key); } else orphaned.push({ key: o.key, op: o.op, reason: 'такое ребро уже есть в справочнике' });
     } else if (!hit) { if (already.has(o.key)) applied.push(o.key); else orphaned.push({ key: o.key, op: o.op, reason: 'ребра в справочнике уже нет' }); }
     else {
+      // отпечаток ребра при правке (was) не совпал с тем, что пришло из источников сейчас: источник изменил факт. Правка владельца остаётся, но попадает в drifted
+      const cur = list.find(e => edgeKey(e) === o.key);
+      if (o.was && cur && !cur.edited && edgeFingerprint(cur) !== o.was) drifted.push({ key: o.key, op: o.op, reason: 'источники изменили это ребро после правки владельца', was: o.was, now: edgeFingerprint(cur) });
       list = o.op === 'disable' ? list.filter(e => edgeKey(e) !== o.key) : list.map(e => (edgeKey(e) === o.key ? { ...e, ...o.value, src: o.src, checked: o.checked, edited: meta } : e));
       applied.push(o.key);
     }
   }
-  return { edges: list, applied, orphaned };
+  return { edges: list, applied, orphaned, drifted };
 }
 
 /** Справочник с применённым слоем фактов (без новой сборки; снять правку так нельзя — это делает пересборка). Узлы-заглушки для новых концов ребра не создаются: validateFacts требует, чтобы узлы уже были. */
 export function applyFacts(catalog, ops = []) {
   if (!ops?.length) return catalog;
   // справочник мог быть собран уже с этим слоем (catalog.facts.applied): повторное применение ничего не ломает
-  const { edges, applied, orphaned } = patchEdges(catalog.edges, ops, new Set(catalog.facts?.applied));
-  return { ...catalog, edges, facts: { applied, orphaned } };
+  const { edges, applied, orphaned, drifted } = patchEdges(catalog.edges, ops, new Set(catalog.facts?.applied));
+  return { ...catalog, edges, facts: { applied, orphaned, drifted: [...drifted, ...(catalog.facts?.drifted || [])] } };
 }
