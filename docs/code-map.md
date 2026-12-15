@@ -36,7 +36,7 @@
 | `stash/` | Запасы: Essence, Sacks, «Что продать» | `index.js` analyzeEssence, `sell.js`, `craft.js`, `essence-info.js` (только тексты; факты — `catalog/essence.js`) |
 | `accessories/` | Механика сумки аксессуаров (слоты, Jacobus) | `mechanics.js` |
 | `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js` (подбор, `prune`), `stages.js` (путь по этапам), `verify.js` (проверка схем), `sim.js` (прогон по циклам для проверки схем, не для сайта), `profit.js`, `view.js` |
-| `museum/` | Музей | `catalog.js` + `data/museum-neu.json` (старый дубль) |
+| `museum/` | Музей | `catalog.js` читает `catalog/museum.js` (museum_data справочника) |
 | `collections/`, `minions/`, `collectibles/`, `rift/` | Коллекции, миньоны, души/коллекции, Rift | `index.js` в каждой |
 | `calendar/` | Мэры, события, Jacob, шахта | `index.js`, `election*.js` |
 | `news/` | Новости сайта | `entries.js` (NEWS), `links.js`; `hypixel-news/` — вкладка «Новости Hypixel» |
@@ -75,7 +75,6 @@
 | Дубль | Что повторяет | Куда переезжает |
 |---|---|---|
 | `analysis/obtain.js` и сырой `neu.js` рядом с `sourcesFor` | «где взять» поверх NEU | `sourcesFor`, `wiki/ways.js` |
-| `museum/data/museum-neu.json`, `museum/catalog.js` | копия NEU по музею | `museum_data` справочника |
 | ~~`advisor/lib/loadouts.js`, `advisor/data/ladders.json`~~ — **перенесено 12.12.2026** | роли, сеты, лестницы | `catalog/armor.js` + `data/armor-facts.json` (Wither, Kuudra, классы Dungeons, броня по роли), `catalog/gear.js` + `data/gear-ladders.json`; в `loadouts.js` остались только сеты игрока |
 | ~~`advisor/lib/rules/kuudra-upgrade.js`~~ — **перенесено** | тиры, престиж, Combat для ношения | `catalog/armor.js` (`KUUDRA_TIERS`, `KUUDRA_PRESTIGE`); в правиле остался расчёт плана улучшения |
 | `guides/combat/data.js` (слееры, этажи, `KUUDRA_LOOT`), `market/methods/combat.js` (`KUUDRA_RATE`) | дроп/опыт слееров, лут этажей и Kuudra, темп прохождения | остаются, переезжают в рамках #199 |
