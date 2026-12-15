@@ -24,6 +24,7 @@
 - `items[id].labels` — ярлыки (`labels.js`): `branch[]`, `stage{from,to}` (novice|early|mid|late|endgame), `role[]`, `unlocks[]`, `crafts`, `upgradesTo[]`,
   `keep` (soulbound|museum), `prov{branch,stage,role}`, `conf` 0..1, `why[]`.
 - Споры и основания (`disputes.js`, с 0.5.75): `items[id].alt` — что NEU пишет иначе, чем Hypixel (`{ rarity: { neu }, stats: { neu: {стат: значение} } }`; после решения владельца там же сохраняется значение Hypixel). `why.noSource` — `fact` | `rule`; `decided` и `why[поле]` — решение владельца по спору и его обоснование. Решения хранит api, сборка применяет их `applyDisputeDecisions`. Показатели достоверности — `healthReport`, списки вещей к ним — `healthItems`.
+- Что меняет сборка (`impact.js`, `impact-run.js`, `control-profiles.js`, с 0.5.75): шесть закреплённых профилей без имён считаются на прошлой и новой сборке в отдельном процессе (одни часы `--now`, один снимок цен `--prices`, один архив NEU `--neu`). Сравниваются «Что делать», советы плана, снаряжение, Greenhouse, Заработок и гайды; у изменения — `because` (факт справочника у вещей рекомендации) или `maybe` (факты рядом, причина глубже). Проблемы советов — `checkProblems`. api запускает его после сборки и пишет итог в историю.
 - `report` — отчёт о покрытии (`coverage.js`), показывается на странице «Владельцу»; `report.labels` — сколько вещей получили каждый ярлык и что разметить вручную.
 
 ## Ярлыки

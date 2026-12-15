@@ -140,7 +140,7 @@ export const HEALTH = [
   { key: 'rarity_hypixel', label: 'Редкость из данных Hypixel', hint: 'у остальных редкость только из NEU, никто не сверял', group: 'source' },
   { key: 'stats_hypixel', label: 'Статы снаряжения из Hypixel', hint: 'статы брони, оружия, инструментов, Equipment и аксессуаров; остальное — только NEU', group: 'source' },
   { key: 'neu_only', label: 'Вещи только из NEU', hint: 'Hypixel о них не знает: все поля держатся на одном источнике', group: 'source' },
-  { key: 'disputes', label: 'Споры Hypixel и NEU', hint: 'редкость или статы у источников разные', group: 'source' },
+  { key: 'disputes', label: 'Вещи со спором Hypixel и NEU', hint: 'у вещи редкость или статы у источников разные; споров по полям — во вкладке «Решения»', group: 'source' },
   { key: 'holes', label: 'Подтверждённые пробелы', hint: 'нет ни способа получения, ни причины, почему его нет', group: 'gap' },
   { key: 'reason_rule', label: 'Причина подобрана правилом', hint: '«нет способа получения» поставлено по признакам вещи и не проверено', group: 'guess' },
   { key: 'reason_fact', label: 'Причина сверена с вики', hint: 'вещь вне игры или из разового события — подтверждено', group: 'fact' },

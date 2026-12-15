@@ -7,6 +7,9 @@
 - neu: `neu.fetchedAt` — когда скачан архив NEU-REPO.
 - catalog: `disputes.js` — `listDisputes` (спор с ключом, текущим значением, ссылкой на вики и влиянием на граф), `applyDisputeDecisions` (взять NEU, своё значение с обоснованием, оставить Hypixel, отложить; `card.decided`), `validateDecision`.
 - catalog: показатели достоверности `healthReport` и списки вещей к ним `healthItems`: редкость и статы из Hypixel, вещи только из NEU, споры, подтверждённые пробелы, причины по правилу и по факту, этап по редкости, неприменимые вещи отдельно; поиск `findItems` по id и названию.
+- catalog: контрольные профили `control-profiles.js` — новичок, середина, поздний, Ironman, Stranded, Bingo; без имён, закреплённые.
+- catalog: `impact.js` — что сборка меняет в «Что делать», советах плана, снаряжении, Greenhouse, Заработке и гайдах (`profileOutputs`, `diffOutputs`); объяснение фактом справочника (`factDiff`, `because`/`maybe`); проблемы советов: убрано из игры, нет способа, требование в пустоту, требования по кругу (`checkProblems`, `requireCycles`); `impactReport`. Считать отдельным процессом `impact-run.js` (одни часы, цены и NEU для обеих версий).
+- neu: `loadNeuZip` — загрузить скачанный архив без сети.
 - catalog: основание причины «нет способа получения» — `card.why.noSource`: `fact` (сверено, `stage-facts.json`) или `rule` (подобрано правилом). В `attribution` копирайт SkyHanni — как в их LICENSE.
 
 ## 0.5.74

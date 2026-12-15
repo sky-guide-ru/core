@@ -92,6 +92,13 @@ export function loadNeuDir(dir) {
   return { items, constants };
 }
 
+/** Загрузить уже скачанный архив NEU без сети (отдельный процесс пересчёта контрольных профилей, catalog/impact-run.js) */
+export function loadNeuZip(zipPath) {
+  const { items, constants } = loadFromZip(zipPath);
+  Object.assign(neu, { items, constants, loadedAt: Date.now(), fetchedAt: fs.statSync(zipPath).mtimeMs, source: 'zip' });
+  return neu;
+}
+
 export async function loadNeu({ force = false } = {}) {
   fs.mkdirSync(config.dataDir, { recursive: true });
   const zipPath = path.join(config.dataDir, 'neu-repo.zip');
