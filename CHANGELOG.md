@@ -4,6 +4,7 @@
 
 ## 0.5.75
 - catalog: споры источников — если Hypixel и NEU по-разному пишут редкость или стат вещи, проигравшее значение сохраняется в `card.alt` (разное написание одной редкости — VERY SPECIAL, SUPREME/DIVINE, UNOBTAINABLE/ADMIN — не спор, `rarityKey`).
+- neu: `neu.fetchedAt` — когда скачан архив NEU-REPO.
 - catalog: `disputes.js` — `listDisputes` (спор с ключом, текущим значением, ссылкой на вики и влиянием на граф), `applyDisputeDecisions` (взять NEU, своё значение с обоснованием, оставить Hypixel, отложить; `card.decided`), `validateDecision`.
 - catalog: показатели достоверности `healthReport` и списки вещей к ним `healthItems`: редкость и статы из Hypixel, вещи только из NEU, споры, подтверждённые пробелы, причины по правилу и по факту, этап по редкости, неприменимые вещи отдельно; поиск `findItems` по id и названию.
 - catalog: основание причины «нет способа получения» — `card.why.noSource`: `fact` (сверено, `stage-facts.json`) или `rule` (подобрано правилом). В `attribution` копирайт SkyHanni — как в их LICENSE.

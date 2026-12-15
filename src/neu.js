@@ -15,6 +15,7 @@ export const neu = {
   items: new Map(),       // id -> item
   constants: {},          // leveling, misc, pets, ...
   loadedAt: 0,
+  fetchedAt: 0,           // когда скачан архив NEU-REPO (дата данных NEU для споров источников в справочнике)
   source: 'none',
 };
 
@@ -106,7 +107,7 @@ export async function loadNeu({ force = false } = {}) {
   }
   if (fs.existsSync(zipPath)) {
     const { items, constants } = loadFromZip(zipPath);
-    Object.assign(neu, { items, constants, loadedAt: Date.now(), source: 'zip' });
+    Object.assign(neu, { items, constants, loadedAt: Date.now(), fetchedAt: fs.statSync(zipPath).mtimeMs, source: 'zip' });
     console.log(`[NEU] загружено предметов: ${items.size}`);
     return;
   }

@@ -36,10 +36,9 @@ export function listDisputes(cat, { decisions = {}, hypixelStale = false } = {})
     if (!c.alt) continue;
     const base = { id: c.id, name: c.name || c.id, wiki: c.wiki || null, stage: c.labels?.stage?.from || null, impact: use.get(c.id) || EMPTY };
     if (c.alt.rarity) {
-      // Hypixel-значение — из карточки, если его не заменило решение владельца; иначе из решения (там сохранено)
-      const key0 = c.alt.rarity.key;
+      // значение Hypixel — из карточки, а после решения владельца — из alt (там оно сохранено)
       const hy = c.alt.rarity.hypixel ?? c.rarity, neu = c.alt.rarity.neu;
-      const key = key0 || disputeKey(c.id, 'rarity', hy, neu);
+      const key = disputeKey(c.id, 'rarity', hy, neu);
       out.push({ ...base, key, field: 'rarity', hypixel: hy, neu, now: c.rarity, nowFrom: c.from?.rarity || 'hypixel', decision: decisions[key] || null, stale: hypixelStale });
     }
     for (const [stat, neu] of Object.entries(c.alt.stats?.neu || {})) {
@@ -74,32 +73,51 @@ function usage(cat) {
  */
 export function applyDisputeDecisions(cat, decisions = {}) {
   let applied = 0, own = 0;
+  // Повторный вызов с другими решениями тоже верен: значение Hypixel берётся из alt (там оно лежит после прошлого решения),
+  // «оставить Hypixel» и «отложить» возвращают его на место
   for (const c of Object.values(cat?.items || {})) {
     if (!c.alt) continue;
     if (c.alt.rarity) {
-      const hy = c.rarity, key = disputeKey(c.id, 'rarity', hy, c.alt.rarity.neu), d = decisions[key];
-      const v = d?.act === 'neu' ? c.alt.rarity.neu : d?.act === 'own' ? d.value : undefined;
+      const hy = c.alt.rarity.hypixel ?? c.rarity, key = disputeKey(c.id, 'rarity', hy, c.alt.rarity.neu), d = decisions[key];
+      const v = d?.act === 'neu' ? c.alt.rarity.neu : d?.act === 'own' ? String(d.value).trim().toUpperCase().replace(/\s+/g, '_') : undefined;
+      const { hypixel: _h, ...rest } = c.alt.rarity;
       if (v != null) {
-        c.alt.rarity = { ...c.alt.rarity, hypixel: hy, key };
+        c.alt.rarity = { ...rest, hypixel: hy };
         c.rarity = v; c.from = { ...c.from, rarity: d.act === 'own' ? 'owner' : 'neu' };
         c.decided = { ...c.decided, rarity: d.act === 'own' ? 'owner' : 'neu' };
         if (d.act === 'own') { c.why = { ...c.why, rarity: d.reason || '' }; own++; }
         applied++;
+      } else if (c.alt.rarity.hypixel != null) {
+        c.rarity = hy; c.alt.rarity = rest; c.from = { ...c.from, rarity: 'hypixel' };
+        drop(c, 'rarity');
       }
     }
     for (const [stat, neu] of Object.entries(c.alt.stats?.neu || {})) {
-      const hy = c.stats?.[stat], key = disputeKey(c.id, `stats.${stat}`, hy, neu), d = decisions[key];
+      const was = c.alt.stats.hypixel?.[stat];
+      const hy = was ?? c.stats?.[stat], key = disputeKey(c.id, `stats.${stat}`, hy, neu), d = decisions[key];
       const v = d?.act === 'neu' ? neu : d?.act === 'own' ? Number(d.value) : undefined;
-      if (v == null || Number.isNaN(v)) continue;
-      c.alt.stats.hypixel = { ...c.alt.stats.hypixel, [stat]: hy };
-      c.stats = { ...c.stats, [stat]: v };
-      // from.stats — откуда статы в целом; чьё значение у этого стата — в card.decided
-      c.decided = { ...c.decided, [`stats.${stat}`]: d.act === 'own' ? 'owner' : 'neu' };
-      if (d.act === 'own') { c.why = { ...c.why, [`stats.${stat}`]: d.reason || '' }; own++; }
-      applied++;
+      if (v != null && !Number.isNaN(v)) {
+        c.alt.stats.hypixel = { ...c.alt.stats.hypixel, [stat]: hy };
+        c.stats = { ...c.stats, [stat]: v };
+        // from.stats — откуда статы в целом; чьё значение у этого стата — в card.decided
+        c.decided = { ...c.decided, [`stats.${stat}`]: d.act === 'own' ? 'owner' : 'neu' };
+        if (d.act === 'own') { c.why = { ...c.why, [`stats.${stat}`]: d.reason || '' }; own++; }
+        applied++;
+      } else if (was != null) {
+        c.stats = { ...c.stats, [stat]: was };
+        const { [stat]: _x, ...h } = c.alt.stats.hypixel;
+        c.alt.stats.hypixel = h;
+        if (!Object.keys(h).length) delete c.alt.stats.hypixel;
+        drop(c, `stats.${stat}`);
+      }
     }
   }
   return { applied, own };
+}
+// снять отметку решения с поля карточки
+function drop(c, k) {
+  if (c.decided) { delete c.decided[k]; if (!Object.keys(c.decided).length) delete c.decided; }
+  if (c.why?.[k] != null) delete c.why[k];
 }
 
 /** Проверка решения перед сохранением: своё значение — только с обоснованием, редкость — из словаря, стат — число */

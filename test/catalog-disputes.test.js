@@ -48,6 +48,11 @@ test('решения: NEU, своё значение, отложить; спор
   assert.deepEqual(again.map(x => x.key), [r.key, s.key], 'ключи не меняются после применения');
   assert.equal(again[0].hypixel, 'RARE');
   assert.equal(again[0].now, 'EPIC');
+  // передумал: «оставить Hypixel» возвращает значения Hypixel и снимает отметки
+  applyDisputeDecisions(c, { [r.key]: { act: 'hypixel' }, [s.key]: { act: 'defer' } });
+  assert.equal(c.items.A.rarity, 'RARE'); assert.equal(c.items.A.stats.treasure_chance, 0.1);
+  assert.equal(c.items.A.decided, undefined); assert.equal(c.items.A.from.rarity, 'hypixel');
+  assert.deepEqual(listDisputes(c).map(x => x.key), [r.key, s.key]);
   const c2 = cat();
   assert.deepEqual(applyDisputeDecisions(c2, { [r.key]: { act: 'defer' }, [s.key]: { act: 'hypixel' } }), { applied: 0, own: 0 });
   assert.equal(c2.items.A.rarity, 'RARE');
