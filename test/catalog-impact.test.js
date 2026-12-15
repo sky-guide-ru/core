@@ -89,3 +89,26 @@ test('ссылки на вещи и узлы и строки текста', () =
   assert.deepEqual(refsIn({ a: 'SWORD и slayer:wolf:3, NOPE, item:OLD' }, cat()).sort(), ['OLD', 'SWORD', 'slayer:wolf:3']);
   assert.deepEqual(textLines([{ title: 'Заголовок', icon: 'SWORD', n: 5 }]), ['Заголовок', 'n: 5']);
 });
+
+test('совет про вещь, которой нет в справочнике, и покупки в режиме без рынка', () => {
+  const o = out({
+    mode: { market: false, darkAuction: false },
+    roadmap: [{ id: 'buy', title: 'Купи на Bazaar', market: true, refs: [] }, { id: 'da', title: 'Dark Auction', dark: true, refs: [] }],
+    plan: { ...out().plan, now: { combat: [{ id: 'item:GHOST', title: 'Ghost', refs: refsIn(['item:GHOST'], cat()) }] } },
+  });
+  const kinds = checkProblems(o, cat()).map(p => `${p.kind}:${p.ref}`).sort();
+  assert.ok(kinds.includes('missing:missing:GHOST'));
+  assert.ok(kinds.includes('impossible:market'));
+  assert.ok(kinds.includes('impossible:dark_auction'));
+});
+
+test('вики: изменившаяся карточка советуемой вещи — отдельной строкой; Заработок находит вещи по названию', () => {
+  const prev = cat({ BIG: { id: 'BIG', name: 'Giant Sword Of Doom', sources: ['craft:SWORD'] } });
+  const next = cat({ BIG: { id: 'BIG', name: 'Giant Sword Of Doom', sources: ['craft:SWORD'], rarity: 'EPIC' } });
+  assert.deepEqual(refsIn({ desc: 'Фарм с Giant Sword Of Doom в руке' }, prev, 10, { names: true }), ['BIG']);
+  const o = out({ money: [{ id: 'm1', title: 'Метод', available: true, perHour: 1, refs: ['BIG'] }] });
+  const rep = impactReport({ p: o }, { p: o }, [{ id: 'p', label: 'P' }], { prev, next });
+  const w = rep.profiles[0].changes.find(c => c.kind === 'wiki');
+  assert.equal(w.id, 'BIG');
+  assert.equal(w.because[0].field, 'rarity');
+});

@@ -59,7 +59,8 @@ fs.writeFileSync(outFile, JSON.stringify(result));
 if (arg('report') && arg('before') && arg('prev')) {
   const before = JSON.parse(fs.readFileSync(arg('before'), 'utf8'));
   const rep = impactReport(before.profiles, profiles, CONTROL_PROFILES, { prev: readGz(arg('prev')), next: cat });
-  // разные входные данные — сравнение нечестное: так и пишем
+  // входные данные двух прогонов: обязаны совпасть (одни часы, NEU и код расчётов); иначе сравнение нечестное — так и пишем
   const same = before.core === core && before.now === result.now && before.neuAt === result.neuAt;
-  fs.writeFileSync(arg('report'), JSON.stringify({ from: before.version, to: cat.version, core, now: NOW || null, sameInputs: same, ms: Math.round(performance.now() - t0), errors, ...rep }));
+  const errs = { ...Object.fromEntries(Object.entries(before.errors || {}).map(([k, v]) => [k, `на прошлой сборке: ${v}`])), ...errors };
+  fs.writeFileSync(arg('report'), JSON.stringify({ from: before.version, to: cat.version, core, now: NOW || null, sameInputs: same, ms: Math.round(performance.now() - t0), errors: errs, ...rep }));
 }

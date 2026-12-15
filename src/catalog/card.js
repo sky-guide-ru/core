@@ -78,7 +78,8 @@ export function makeCard(id, h, n) {
   const alt = {};
   if (H.rarity && N.rarity && rarityKey(H.rarity) !== rarityKey(N.rarity)) alt.rarity = { neu: N.rarity };
   if (H.stats && N.stats) {
-    const d = Object.fromEntries(Object.entries(H.stats).filter(([k, v]) => N.stats[k] != null && N.stats[k] !== v).map(([k]) => [k, N.stats[k]]));
+    // стат, который поправлен по вики (STAT_FACTS), не спор: значение уже сверено
+    const d = Object.fromEntries(Object.entries(H.stats).filter(([k, v]) => N.stats[k] != null && N.stats[k] !== v && STAT_FACTS[id]?.[k] == null).map(([k]) => [k, N.stats[k]]));
     if (Object.keys(d).length) alt.stats = { neu: d };
   }
   for (const k of ['tieredStats', 'requires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',

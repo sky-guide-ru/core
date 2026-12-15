@@ -104,3 +104,12 @@ test('makeCard: спор Hypixel и NEU попадает в card.alt, совпа
   assert.equal(makeCard('X', hy('X', 'RARE', { STRENGTH: 10 }), n('RARE', '§7Strength: §c+10')).alt, undefined);
   assert.equal(makeCard('X', hy('X', 'RARE', { STRENGTH: 10 }), null).alt, undefined);
 });
+
+test('своё значение: редкость из словаря, стат — число (запятая — тоже), пусто — нельзя', async () => {
+  const { validateDecision } = await import('../src/catalog/disputes.js');
+  const r = { field: 'rarity' }, st = { field: 'stats' };
+  assert.equal(validateDecision(r, { act: 'own', value: 'Legendary', reason: 'вики' }), null);
+  assert.match(validateDecision(r, { act: 'own', value: 'LEGENDAR', reason: 'вики' }), /одна из/);
+  assert.equal(validateDecision(st, { act: 'own', value: '1,5', reason: 'вики' }), null);
+  assert.match(validateDecision(st, { act: 'own', value: '', reason: 'вики' }), /числом/);
+});

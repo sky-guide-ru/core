@@ -95,7 +95,7 @@ export function applyDisputeDecisions(cat, decisions = {}) {
     for (const [stat, neu] of Object.entries(c.alt.stats?.neu || {})) {
       const was = c.alt.stats.hypixel?.[stat];
       const hy = was ?? c.stats?.[stat], key = disputeKey(c.id, `stats.${stat}`, hy, neu), d = decisions[key];
-      const v = d?.act === 'neu' ? neu : d?.act === 'own' ? Number(d.value) : undefined;
+      const v = d?.act === 'neu' ? neu : d?.act === 'own' ? Number(String(d.value).trim().replace(',', '.')) : undefined;
       if (v != null && !Number.isNaN(v)) {
         c.alt.stats.hypixel = { ...c.alt.stats.hypixel, [stat]: hy };
         c.stats = { ...c.stats, [stat]: v };
@@ -120,14 +120,16 @@ function drop(c, k) {
   if (c.why?.[k] != null) delete c.why[k];
 }
 
+const RARITY_WORDS = new Set(['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL', 'ULTIMATE', 'ADMIN']);
 /** Проверка решения перед сохранением: своё значение — только с обоснованием, редкость — из словаря, стат — число */
 export function validateDecision(dispute, d) {
   const acts = ['hypixel', 'neu', 'own', 'defer'];
   if (!d || !acts.includes(d.act)) return `решение — одно из: ${acts.join(', ')}`;
   if (d.act !== 'own') return null;
   if (!String(d.reason || '').trim()) return 'своё значение — только с обоснованием';
-  if (dispute.field === 'rarity') return /^[A-Z_ ]{3,20}$/i.test(String(d.value || '')) ? null : 'редкость — словом, например RARE';
-  return Number.isFinite(Number(d.value)) ? null : 'стат — числом';
+  if (dispute.field === 'rarity') return RARITY_WORDS.has(rarityKey(d.value)) ? null : `редкость — одна из: ${[...RARITY_WORDS].join(', ')}`;
+  const v = String(d.value ?? '').trim().replace(',', '.');
+  return v !== '' && Number.isFinite(Number(v)) ? null : 'стат — числом';
 }
 export const normRarity = rarityKey;
 
@@ -177,7 +179,7 @@ export function healthItems(cat, key, { limit = 500 } = {}) {
   let list;
   if (key === 'not_applicable') list = items.filter(c => notApplicable(c)).map(c => ({ c, detail: notApplicable(c) }));
   else {
-    const t = TESTS[key];
+    const t = Object.hasOwn(TESTS, key) ? TESTS[key] : null;
     if (!t) return null;
     const [base, hit] = t;
     list = items.filter(c => !notApplicable(c) && base(c) && hit(c)).map(c => ({ c, detail: detailOf(key, c) }));
@@ -193,13 +195,15 @@ function detailOf(key, c) {
 }
 
 /** Поиск вещи по id и названию (без регистра): точное совпадение id — первым */
-export function findItems(cat, q, { limit = 30 } = {}) {
+export function findItems(cat, q, { limit = 30, extraIds = [] } = {}) {
   const s = String(q || '').trim().toLowerCase();
   if (s.length < 2) return [];
   const hits = [];
+  // extraIds — найденное другим поиском (русские названия, транслит из items-ru): идут после точных совпадений
+  const extra = new Set(extraIds);
   for (const c of Object.values(cat?.items || {})) {
     const id = c.id.toLowerCase(), name = String(c.name || '').toLowerCase();
-    const score = id === s ? 0 : name === s ? 1 : id.startsWith(s) || name.startsWith(s) ? 2 : id.includes(s) || name.includes(s) ? 3 : -1;
+    const score = id === s ? 0 : name === s ? 1 : id.startsWith(s) || name.startsWith(s) ? 2 : extra.has(c.id) ? 2.5 : id.includes(s) || name.includes(s) ? 3 : -1;
     if (score >= 0) hits.push([score, c]);
   }
   hits.sort((a, b) => a[0] - b[0] || String(a[1].name).localeCompare(String(b[1].name)));

@@ -10,6 +10,7 @@
 - catalog: контрольные профили `control-profiles.js` — новичок, середина, поздний, Ironman, Stranded, Bingo; без имён, закреплённые.
 - catalog: `impact.js` — что сборка меняет в «Что делать», советах плана, снаряжении, Greenhouse, Заработке и гайдах (`profileOutputs`, `diffOutputs`); объяснение фактом справочника (`factDiff`, `because`/`maybe`); проблемы советов: убрано из игры, нет способа, требование в пустоту, требования по кругу (`checkProblems`, `requireCycles`); `impactReport`. Считать отдельным процессом `impact-run.js` (одни часы, цены и NEU для обеих версий).
 - neu: `loadNeuZip` — загрузить скачанный архив без сети.
+- catalog: стат, поправленный по вики (`stat-facts.json`), спором не считается; своё значение — редкость из словаря, стат — число (запятая тоже); `findItems` принимает `extraIds` (русский поиск items-ru).
 - catalog: основание причины «нет способа получения» — `card.why.noSource`: `fact` (сверено, `stage-facts.json`) или `rule` (подобрано правилом). В `attribution` копирайт SkyHanni — как в их LICENSE.
 
 ## 0.5.74
