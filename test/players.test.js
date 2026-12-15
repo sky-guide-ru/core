@@ -329,3 +329,50 @@ test('250 разных ников разом: после лимита Mojang о�
   await Promise.allSettled(Array.from({ length: 250 }, (_, i) => players.get({ player: `nick${i}`, profile: '' })));
   assert.equal(asked(), 250);
 });
+
+test('время этапа пишется и при отказе: Hypixel 120 мс → 502, анализ упал', async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const mk = ({ hypFail = false, anFail = false } = {}) => createPlayers({
+    owner: () => ({ player: OWNER }),
+    api: {
+      resolveUuid: async () => FRND,
+      getProfiles: async uuid => { await sleep(120); if (hypFail) { const e = new Error('HTTP 502'); e.status = 502; throw e; } return { profiles: [prof('p1', 'Lime', [uuid])] }; },
+      getGarden: async () => ({}), getMuseum: async () => ({ members: {} }), keyedCallsRecent: () => 0,
+    },
+    parse: { parseMember: async (p, uuid) => ({ uuid, profileId: p.profile_id }), parseGarden: () => ({}) },
+    analyze: async () => { await sleep(60); if (anFail) throw new Error('сбой анализа'); return { roadmap: [] }; },
+  });
+  const t1 = {};
+  await assert.rejects(mk({ hypFail: true }).get({ player: 'Friend4ik', profile: '' }, { timing: t1 }));
+  assert.ok(t1.hypixel >= 100, `Hypixel: ${t1.hypixel}`);
+  const t2 = {};
+  await assert.rejects(mk({ anFail: true }).get({ player: 'Friend4ik', profile: '' }, { timing: t2 }));
+  assert.ok(t2.hypixel >= 100 && t2.analyze >= 40, JSON.stringify(t2));
+  // Mojang отказал — время поиска ника тоже учтено
+  const t3 = {};
+  const p3 = createPlayers({ owner: () => ({ player: OWNER }), api: { resolveUuid: async () => { await sleep(50); const e = new Error('HTTP 503'); e.status = 503; throw e; } } });
+  await assert.rejects(p3.get({ player: 'Someone', profile: '' }, { timing: t3 }), e => e.code === 'NETWORK');
+  assert.ok(t3.mojang >= 40, JSON.stringify(t3));
+});
+
+test('после 429 от Mojang новые ники не спрашиваются до конца паузы, известные — из кэша', async () => {
+  let now = 0, asked = 0, limited = true;
+  const players = createPlayers({
+    owner: () => ({ player: OWNER }), clock: () => now,
+    api: {
+      resolveUuid: async n => { asked++; if (limited) { const e = new Error('HTTP 429'); e.status = 429; e.retryAfterSec = 20; throw e; } return { uuid: 'e'.repeat(32), name: n }; },
+      getProfiles: async uuid => ({ profiles: [prof('p1', 'Lime', [uuid])] }), getGarden: async () => ({}), getMuseum: async () => ({ members: {} }), keyedCallsRecent: () => 0,
+    },
+    parse: { parseMember: async (p, uuid) => ({ uuid, profileId: p.profile_id }), parseGarden: () => ({}) },
+    analyze: async () => ({ roadmap: [] }),
+  });
+  await assert.rejects(players.get({ player: 'First', profile: '' }), e => e.code === 'RATE');
+  assert.equal(asked, 1);
+  await assert.rejects(players.get({ player: 'Second', profile: '' }), e => e.code === 'RATE');
+  await assert.rejects(players.get({ player: 'Third', profile: '' }), e => e.code === 'RATE');
+  assert.equal(asked, 1, 'в паузе Mojang не спрашиваем');
+  now += 21_000; limited = false;
+  const v = await players.get({ player: 'Second', profile: '' });
+  assert.equal(v.player.name, 'Second');
+  assert.equal(asked, 2);
+});

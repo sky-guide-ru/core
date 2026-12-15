@@ -80,6 +80,10 @@ export function createPlayers(o) {
   const pendingNames = new Map(); // ник в нижнем регистре → обещание ответа Mojang
   const missedNames = new Map();  // ник в нижнем регистре → { err, until }
   const MISS_MS = { NOT_FOUND: 10 * MIN, RATE: MIN, NETWORK: 30_000 };
+  // Mojang ответил 429 — лимит у всего сервера (по IP), а не у ника: новые ники до конца паузы не спрашиваем,
+  // сразу RATE. Иначе каждый новый ник ещё раз бьёт в закрытый лимит и продлевает его. Известные ники — из кэша, как раньше
+  let mojangPausedUntil = 0;
+  const MOJANG_PAUSE_MAX = MIN;
 
   async function uuidOf(name) {
     const own = o.owner().player;
@@ -90,6 +94,11 @@ export function createPlayers(o) {
     const miss = missedNames.get(k);
     if (miss && clock() < miss.until && !c) throw miss.err;
     let p = pendingNames.get(k);
+    if (!p && !c && clock() < mojangPausedUntil) {
+      const err = new Error(tx`Не удалось найти игрока ${name}: Mojang просит подождать`);
+      err.code = 'RATE';
+      throw err;
+    }
     if (!p) {
       p = lookupName(name, c).finally(() => pendingNames.delete(k));
       pendingNames.set(k, p);
@@ -108,6 +117,7 @@ export function createPlayers(o) {
       const err = new Error(missing ? tx`Игрок ${name} не найден` : tx`Не удалось найти игрока ${name}: ${e.message}`);
       // Mojang не ответил (сеть, сбой, лимит) — это не «нет такого игрока»: иначе друг читал «опечатка в нике»
       err.code = missing ? 'NOT_FOUND' : e.status === 429 ? 'RATE' : 'NETWORK';
+      if (err.code === 'RATE') mojangPausedUntil = Math.max(mojangPausedUntil, clock() + Math.min(MOJANG_PAUSE_MAX, Math.max(10_000, (e.retryAfterSec || 0) * 1000)));
       remember(k, err, err.code === 'RATE' ? Math.min(5 * MIN, Math.max(MISS_MS.RATE, (e.retryAfterSec || 0) * 1000)) : MISS_MS[err.code]);
       throw err;
     }
@@ -191,8 +201,8 @@ export function createPlayers(o) {
   async function build(v, { force = false, ttlMs = ttl } = {}, phases = []) {
     // Этапы этой загрузки: { name: 'hypixel'|'parse'|'analyze', start, end }. Запросы, которые ждут её же
     // (v.loading), берут из них ту часть, что пришлась на их ожидание
-    let t = perfNow();
-    const mark = name => { const e = perfNow(); phases.push({ name, start: t, end: e }); t = e; };
+    // Этап пишется и при ошибке, тайм-ауте и отказе (finally): иначе время ожидания упавшего Hypixel терялось
+    const timed = async (name, fn) => { const start = perfNow(); try { return await fn(); } finally { phases.push({ name, start, end: perfNow() }); } };
     // Гильдия — параллельно с профилем; новый запрос только пока лимит ключа не на исходе (как у ранга)
     const guildP = o.guildFor ? o.guildFor(v.player.uuid, { allowFetch: budgetLeft() > 10 }).catch(() => null) : null;
     // Онлайн и остров (/status, кэш 2 минуты) — тоже лишний запрос: только пока лимит не на исходе
@@ -200,8 +210,7 @@ export function createPlayers(o) {
     // Ранг (/player) — тоже параллельно с профилем, а не после разбора: раньше запросы шли друг за другом,
     // и первое открытие нового игрока ждало их сумму (до 2–3 с)
     const rankP = o.rankFor && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
-    const { resp, at } = await profilesOf(v.player.uuid, { force, ttlMs });
-    mark('hypixel');
+    const { resp, at } = await timed('hypixel', () => profilesOf(v.player.uuid, { force, ttlMs }));
     const list = resp?.profiles || [];
     v.profiles = list.filter(p => p.members?.[v.player.uuid]).map(p => ({ id: p.profile_id, name: p.cute_name, selected: !!p.selected, mode: p.game_mode || 'normal', members: Math.max(1, coopRoster(p).length) }));
     const want = v.wantProfile;
@@ -212,25 +221,23 @@ export function createPlayers(o) {
     v.missingProfile = w && w !== String(profile.cute_name || '').toLowerCase() && w !== profile.profile_id ? want : null;
     // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов); параллельно с Garden и музеем
     const bingoP = o.bingoFor && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10 ? o.bingoFor(v.player.uuid).catch(() => null) : null;
-    t = perfNow();
-    const extra = await extrasOf(profile.profile_id, v.player.uuid);
-    mark('hypixel');
-    const member = await parse.parseMember(profile, v.player.uuid, extra);
-    mark('parse');
-    // ранг — лишний запрос: только пока лимит ключа не на исходе
-    if (rankP) member.rank = await rankP;
-    member.hypixel = (o.hypixelInfo || hypixelInfo)(v.player.uuid); // из того же ответа /player, без запроса
-    if (guildP) member.guild = await guildP;
-    if (statusP) member.online = await statusP;
-    // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов)
-    if (bingoP) {
-      const raw = await bingoP;
-      member.bingo = (o.bingoOf || bingoOf)(raw, o.bingoEvent?.() || null);
-      if (member.gameMode === 'bingo') member.bingoGoals = bingoGoalsLeft(raw, o.bingoEvent?.() || null);
-    }
-    mark('hypixel'); // ранг, гильдия, онлайн, Bingo — их запросы шли параллельно, здесь ждём остаток
-    const analysis = await analyze(member);
-    mark('analyze');
+    const extra = await timed('hypixel', () => extrasOf(profile.profile_id, v.player.uuid));
+    const member = await timed('parse', () => parse.parseMember(profile, v.player.uuid, extra));
+    // ранг, гильдия, онлайн, Bingo — их запросы шли параллельно с профилем, здесь ждём остаток
+    await timed('hypixel', async () => {
+      // ранг — лишний запрос: только пока лимит ключа не на исходе
+      if (rankP) member.rank = await rankP;
+      member.hypixel = (o.hypixelInfo || hypixelInfo)(v.player.uuid); // из того же ответа /player, без запроса
+      if (guildP) member.guild = await guildP;
+      if (statusP) member.online = await statusP;
+      // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов)
+      if (bingoP) {
+        const raw = await bingoP;
+        member.bingo = (o.bingoOf || bingoOf)(raw, o.bingoEvent?.() || null);
+        if (member.gameMode === 'bingo') member.bingoGoals = bingoGoalsLeft(raw, o.bingoEvent?.() || null);
+      }
+    });
+    const analysis = await timed('analyze', () => analyze(member));
     const snap = (() => { try { return (o.snapshot || snapshot)(member, analysis.gear); } catch { return null; } })();
     if (snap && v.lastSnap) {
       const ev = diffFeed(v.lastSnap, snap);
