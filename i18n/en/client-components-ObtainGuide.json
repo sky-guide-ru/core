@@ -39,5 +39,12 @@
  "{0} не открыто": "{0} locked",
  "Дешевле всего сейчас: {0} — {1} монет": "Cheapest right now: {0} — {1} coins",
  "{0} Полная страница на вики Hypixel SkyBlock →": "{0} Full page on the Hypixel SkyBlock wiki →",
- "{0} Найти на вики Hypixel SkyBlock →": "{0} Find on the Hypixel SkyBlock wiki →"
+ "{0} Найти на вики Hypixel SkyBlock →": "{0} Find on the Hypixel SkyBlock wiki →",
+ "Макс. шанс": "Max chance",
+ "Наибольший базовый шанс": "Highest base chance",
+ " лучший шанс": " best chance",
+ "Как читать таблицу": "How to read the table",
+ "Выделен сундук с наибольшим базовым шансом: чем он выше, тем реже нужно повторять забег. Цена — монеты за открытие сундука.": "The chest with the highest base chance is highlighted: the higher it is, the fewer runs you need. Price is the coins to open the chest.",
+ "«Базовый шанс» — без бонусов. «Макс. шанс» — с максимальными бонусами (S+, Treasure Talisman и другие). Числа не складываются и не смешиваются.": "“Base chance” is without bonuses. “Max chance” is with maximum bonuses (S+, Treasure Talisman and others). The numbers are never added or mixed.",
+ "Источник: {0}, таблица {1}. Данные выгружены {2}, сверены {3}.": "Source: {0}, table {1}. Data exported {2}, checked {3}."
 }

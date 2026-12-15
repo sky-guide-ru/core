@@ -155,3 +155,15 @@ test('общие ингредиенты: запас в мешках тратит
   assert.equal(craft.steps.find(s => s.tree).tree.reduce((s, n) => s + haveIron(n), 0), 4);
   setCatalog(null);
 });
+
+test('босс Catacombs: все этажи и режимы остаются в списке (раньше .slice(0, 5) резал), этаж и режим — отдельными полями', () => {
+  const bosses = ['BONZO_BOSS', 'SCARF_BOSS', 'PROFESSOR_BOSS'];
+  const its = { PRIZE: { id: 'PRIZE', name: 'Prize', recipes: [] }, ...Object.fromEntries(bosses.map(b => [b, { id: b, name: b, recipes: [
+    { type: 'drops', name: `§c${b}`, panorama: 'dungeon', drops: [{ id: 'PRIZE', chance: '2%', extra: ['§7Found in: §fObsidian Chest'] }] },
+    { type: 'drops', name: `§c${b} (Master Mode)`, panorama: 'dungeon', drops: [{ id: 'PRIZE', chance: '3%', extra: ['§7Found in: §fObsidian Chest'] }] },
+  ] }])) };
+  const g = buildObtainGuide('PRIZE', { items: new Map(Object.entries(its)), constants: {}, collections: new Map(), buy: () => null });
+  const drops = g.methods.filter(m => m.kind === 'drop');
+  assert.equal(drops.length, 6);
+  assert.deepEqual(drops.map(m => `${m.mode}${m.floor}`).sort(), ['F1', 'F2', 'F3', 'M1', 'M2', 'M3']);
+});
