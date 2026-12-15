@@ -165,6 +165,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // рецепт вики — только если у NEU рецепта этой вещи нет
   const neuCraft = new Set(neuSrc.filter(s => s.kind === 'craft').map(s => resolve(s.output) || s.output));
   // лут сундуков Catacombs: вики главнее (все сундуки этажа и шанс на ран), NEU — только чего у вики нет (питомцы, книги с другим именем)
+  // происхождение числа: сайт, таблица, когда выгружено (dataAt) и когда справочник собран (checkedAt)
+  for (const s of wk.sources) if (s.kind === 'dungeon_chest') s.prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: wiki.loadedAt || null, checkedAt: now };
   const wikiChest = new Set(wk.sources.filter(s => s.kind === 'dungeon_chest').map(s => `${s.output}|${s.where}`));
   neuSrc = neuSrc.filter(s => !(s.kind === 'dungeon_chest' && wikiChest.has(`${resolve(s.output) || s.output}|${s.where}`)));
   // требование к дропу знает только вики («Requires Zombie Slayer 7»): переносим его на тот же дроп из NEU

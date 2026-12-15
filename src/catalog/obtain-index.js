@@ -48,7 +48,7 @@ export function indexFromCatalog(cat) {
       if (s.kind === 'dungeon_chest' && /^floor:M/.test(s.where || '') && !/Master Mode/i.test(name)) name += ' (Master Mode)';
       const chance = s.chanceText ? chanceRu(s.chanceText) : s.chance != null ? `${+(s.chance * 100).toFixed(3)}%` : null;
       for (const level of s.levels?.length ? s.levels : [s.level ?? m.level ?? null]) {
-        push(idx.drops, out, { mob: s.by, name, level: level || null, chance, panorama: m.panorama || null, coins: m.coins || 0, amount, chest: s.kind === 'dungeon_chest' ? s.chest || null : null });
+        push(idx.drops, out, { mob: s.by, name, level: level || null, chance, panorama: m.panorama || null, coins: m.coins || 0, amount, chest: s.kind === 'dungeon_chest' ? s.chest || null : null, ...(s.chests ? { chests: s.chests, prov: s.prov || null } : {}) });
       }
     }
   }

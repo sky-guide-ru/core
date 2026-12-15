@@ -191,10 +191,12 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const n = num(j.floor);
     const floor = `${j.master_mode && j.master_mode !== 'false' ? 'M' : 'F'}${n}`;
     const chance = chanceOf((clean(j.average_chance_no_bonuses).match(/[\d.]+%/) || [])[0]);
+    // «с максимальными бонусами» (S+, Treasure Talisman/Accessory и т.п.) — отдельное число, с базовым не смешивается
+    const chanceMax = chanceOf((clean(j.average_chance_max_bonuses).match(/[\d.]+%/) || [])[0]);
     const k = `${id}|${floor}`;
     if (!loot.has(k)) loot.set(k, { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, ...(BOSS[n] ? { by: BOSS[n] } : {}), chests: [] });
     const g = loot.get(k);
-    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: num(j.cost), chance });
+    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: num(j.cost), chance, chanceMax });
   }
   for (const s of loot.values()) {
     s.chests.sort((a, b) => (b.chance || 0) - (a.chance || 0));

@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { indexNeu } from '../src/analysis/obtain.js';
 import { indexFromCatalog } from '../src/catalog/obtain-index.js';
 import { neuSources } from '../src/catalog/sources/neu.js';
+import { buildObtainGuide } from '../src/analysis/obtain.js';
+import { setCatalog } from '../src/plan/catalog-link.js';
 
 const items = new Map(Object.entries({
   IRON_INGOT: { id: 'IRON_INGOT', name: 'Iron Ingot', recipes: [] },
@@ -69,4 +71,87 @@ test('индекс запоминается на справочник и пус�
   const cat = miniCatalog();
   assert.equal(indexFromCatalog(cat), indexFromCatalog(cat));
   assert.equal(indexFromCatalog(null), null);
+});
+
+test('сундуки боссов Catacombs: все варианты, F и M отдельно, шанс без бонусов и с максимальными не смешиваются', () => {
+  const prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: 1, checkedAt: 2 };
+  const chests = floor => [
+    { chest: 'Obsidian Chest', coins: 1250000, chance: floor === 'F' ? 0.043757 : 0.06699, chanceMax: floor === 'F' ? 0.064354 : 0.09 },
+    { chest: 'Emerald Chest', coins: 1100000, chance: 0.014085, chanceMax: 0.024051 },
+  ];
+  const cat = {
+    nodes: { 'mob:BONZO_BOSS': { id: 'mob:BONZO_BOSS', name: 'Bonzo', level: null, coins: 0, panorama: 'dungeon' } },
+    sources: Object.fromEntries(['F', 'M'].map(f => [f, { kind: 'dungeon_chest', output: 'BONZO_MASK', count: 1, where: `floor:${f}1`, by: 'BONZO_BOSS', chests: chests(f), chest: 'Obsidian Chest', coins: 1250000, chance: chests(f)[0].chance, from: 'wiki', prov }])),
+  };
+  const list = indexFromCatalog(cat).drops.get('BONZO_MASK');
+  assert.equal(list.length, 2);
+  const [f, m] = list;
+  assert.equal(f.name, 'Bonzo'); assert.equal(m.name, 'Bonzo (Master Mode)');
+  assert.equal(f.chests.length, 2); assert.equal(m.chests.length, 2);
+  assert.equal(f.chests[0].chance, 0.043757); assert.equal(f.chests[0].chanceMax, 0.064354);
+  assert.notEqual(f.chests[0].chance, f.chests[0].chanceMax);
+  assert.equal(f.prov.table, 'catacombs_loot');
+});
+
+// ---------- сценарии: «Как получить» с индексом из справочника и без него дают одно и то же ----------
+const items2 = new Map(Object.entries({
+  ...Object.fromEntries([...items]),
+  TWO_WAYS: { id: 'TWO_WAYS', name: 'Two Ways', recipes: [
+    { type: 'crafting', A1: 'IRON_INGOT:1', A2: '', A3: '', B1: '', B2: '', B3: '', C1: '', C2: '', C3: '' },
+    { type: 'crafting', A1: 'GOLD_INGOT:1', A2: '', A3: '', B1: '', B2: '', B3: '', C1: '', C2: '', C3: '' },
+  ] },
+  SHARED_TOP: { id: 'SHARED_TOP', name: 'Shared Top', recipe: { A1: 'MID_A:1', A2: 'MID_B:1', A3: '', B1: '', B2: '', B3: '', C1: '', C2: '', C3: '' }, recipes: [] },
+  MID_A: { id: 'MID_A', name: 'Mid A', recipe: { A1: 'IRON_INGOT:3', A2: '', A3: '', B1: '', B2: '', B3: '', C1: '', C2: '', C3: '' }, recipes: [] },
+  MID_B: { id: 'MID_B', name: 'Mid B', recipe: { A1: 'IRON_INGOT:3', A2: '', A3: '', B1: '', B2: '', B3: '', C1: '', C2: '', C3: '' }, recipes: [] },
+  FROG: { id: 'FROG', name: 'Frog', recipes: [{ type: 'trade', result: 'FROG:1', cost: 'IRON_INGOT:2' }] },
+}));
+const priced = id => ({ IRON_INGOT: { price: 10, market: 'bazaar' }, GOLD_INGOT: { price: 50, market: 'bazaar' } })[id] || null;
+const modes = {
+  normal: { buy: priced, darkAuction: true },
+  ironman: { buy: priced, noMarket: true, darkAuction: true },
+  stranded: { buy: priced, noMarket: true, darkAuction: false },
+  bingo: { buy: priced, noMarket: true, darkAuction: false },
+  noPrices: { buy: () => null },
+  profile: { buy: priced, member: { inv: { sacks: { IRON_INGOT: 4 } } } },
+};
+const guide = (id, extra) => buildObtainGuide(id, { items: items2, constants: {}, collections: new Map(), ...extra });
+const miniCat2 = () => { const { sources, mobs } = neuSources(items2); const nodes = {}; for (const [id, m] of mobs) nodes[`mob:${id}`] = { id: `mob:${id}`, name: m.name, level: m.level, coins: m.coins, panorama: m.panorama }; return { sources: Object.fromEntries(sources.map((s, i) => [i, s])), nodes }; };
+
+test('режимы и сценарии: справочник и сырой NEU дают одинаковые способы', () => {
+  const ids = [...items2.keys()];
+  for (const [name, ctx] of Object.entries(modes)) {
+    setCatalog(null);
+    const old = Object.fromEntries(ids.map(i => [i, norm(guide(i, ctx).methods.map(m => [m.kind, m.title, m.total, m.chance, m.fromStock]))]));
+    setCatalog(miniCat2());
+    for (const i of ids) assert.equal(norm(guide(i, ctx).methods.map(m => [m.kind, m.title, m.total, m.chance, m.fromStock])), old[i], `${name} ${i}`);
+  }
+  setCatalog(null);
+});
+
+test('режимы: без рынка у Stranded/Bingo нет Bazaar и Dark Auction, обмен у торговца остаётся', () => {
+  setCatalog(miniCat2());
+  const kinds = ctx => guide('IRON_INGOT', ctx).methods.map(m => m.kind);
+  assert.ok(kinds(modes.normal).includes('market'));
+  for (const m of ['ironman', 'stranded', 'bingo']) assert.ok(!kinds(modes[m]).includes('market'), m);
+  assert.ok(guide('FROG', modes.stranded).methods.some(m => m.kind === 'trade'));
+  setCatalog(null);
+});
+
+test('несколько рецептов одного предмета и отсутствующие цены', () => {
+  setCatalog(miniCat2());
+  const two = guide('TWO_WAYS', modes.normal).methods.filter(m => m.kind === 'craft');
+  assert.equal(two.length, 2);
+  assert.deepEqual(two.map(m => m.total).sort((a, b) => a - b), [10, 50]);
+  const none = guide('TWO_WAYS', modes.noPrices).methods.filter(m => m.kind === 'craft');
+  assert.equal(none.length, 2);
+  assert.ok(none.every(m => m.total == null));
+  setCatalog(null);
+});
+
+test('общие ингредиенты: запас в мешках тратится один раз на всё дерево', () => {
+  setCatalog(miniCat2());
+  const craft = guide('SHARED_TOP', modes.profile).methods.find(m => m.kind === 'craft');
+  const haveIron = n => (n.id === 'IRON_INGOT' ? n.have || 0 : 0) + (n.children || []).reduce((s, c) => s + haveIron(c), 0);
+  assert.equal(craft.steps.find(s => s.tree).tree.reduce((s, n) => s + haveIron(n), 0), 4);
+  setCatalog(null);
 });
