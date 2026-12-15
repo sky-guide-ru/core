@@ -2,6 +2,9 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.73
+
+- Дубль из issue #199: цена квеста слееров в `guides/combat/data.js` (`SLAYER_COST`) читается из `catalog/data/slayer-facts.json`, второй таблицы цен больше нет. Вампир остаётся в Motes (вики, Riftstalker Bloodfiend): в справочнике цены лежат монетами. Цены совпали со старыми, на сайте ничего не меняется.
 ## 0.5.72
 
 - Дубль из issue #199: Essence читает справочник. `stash/data/essenceshops.json` (копия NEU) удалён; перки магазинов и цены читает `catalog/essence.js` (`essenceShops`, узлы `essence:*`), звёзды вещей — из `card.stars` (upgrade_costs Hypixel), а не из NEU `essencecosts`. `plan/essence.js` берёт перки оттуда же. Факты о магазинах (NPC, текст «где магазин», зона) переехали из `stash/essence-info.js` в `catalog/data/essence-facts.json`; в `essence-info.js` остались только тексты «что / где взять / на что тратить».
