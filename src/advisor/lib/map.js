@@ -180,7 +180,7 @@ export function buildMap(ctx) {
 
   // ===== Музей =====
   if (m.museum?.status === 'ok') {
-    const mu = analyzeMuseum(m, { constants: ctx.opts?.constants, price: ctx.price, name: ctx.name });
+    const mu = analyzeMuseum(m, { catalog: ctx.opts?.catalog, price: ctx.price, name: ctx.name });
     const ms = mu.milestone;
     const from = Math.max(1, Math.min(ms.max - 4, ms.n - 1));
     const muNodes = [];

@@ -1,6 +1,7 @@
-// Essence как цели графа: по одной цели на тип — «магазин перков этого типа». Перки и цены — stash/data/essenceshops.json,
+// Essence как цели графа: по одной цели на тип — «магазин перков этого типа». Перки и цены — справочник (catalog/essence.js, узлы essence:*),
 // откуда Essence берётся — рёбра справочника (источники предмета ESSENCE_<TYPE>), своих списков здесь нет.
-import SHOPS from '../stash/data/essenceshops.json' with { type: 'json' };
+import { essenceShops } from '../catalog/essence.js';
+import { getCatalog } from './catalog-link.js';
 
 const BY = 'Claude, 12.12.2026 (Essence и перки; на согласование)';
 const NAME = { UNDEAD: 'Undead', WITHER: 'Wither', SPIDER: 'Spider', ICE: 'Ice', DRAGON: 'Dragon', GOLD: 'Gold', DIAMOND: 'Diamond', CRIMSON: 'Crimson', FOREST: 'Forest', FOSSIL: 'Fossil' };
@@ -8,6 +9,7 @@ export const essenceId = type => `item:ESSENCE_${type}`;
 
 export function essenceGoals() {
   const milestones = {};
+  const SHOPS = essenceShops(getCatalog());
   for (const type of Object.keys(NAME)) {
     const perks = Object.keys(SHOPS[`ESSENCE_${type}`] || {});
     milestones[essenceId(type)] = {

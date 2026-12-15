@@ -1,5 +1,5 @@
 // Гайд Museum по «Шаблону гайда v1»: блоки плитками.
-// Список предметов музея, XP и тиры — NEU constants/museum.json (museum/catalog.js), расчёт — museum/analyze.js.
+// Список предметов музея, XP и тиры — справочник (museum/catalog.js), расчёт — museum/analyze.js.
 // Из справочника: этап вещи (по полному пути добычи) и карточка по нажатию. Цены — рынок прямо сейчас.
 // По вики (сверено 05.12.2026, hypixelskyblock.minecraft.wiki/w/Museum): награды вех, лимит Special Items.
 import { tx } from '../../i18n/msg.js';
