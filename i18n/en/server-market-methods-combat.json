@@ -123,5 +123,21 @@
  "Темп сильно зависит от оружия и того, сколько игроков фармят рядом.": "The pace depends heavily on your weapon and how many players farm nearby.",
  "{0}: {1} T{2}. С одного босса стабильно {3} (частые дропы) и ещё {4}–{5} в среднем с редких дропов, то есть удача. Квест у Maddox стоит {6}, он уже вычтен. Темп {7}–{8} боссов в час — оценка для хорошей экипировки. Шансы редких дропов с вики умножены на Magic Find {9} {10}.{11}{12}{13}": "{0}: {1} T{2}. Each boss gives a steady {3} (common drops) plus {4}–{5} on average from rare drops, which is luck. The Maddox quest costs {6} and is already subtracted. Pace {7}–{8} bosses per hour is an estimate for good gear. Wiki rare drop chances are multiplied by Magic Find {9} {10}.{11}{12}{13}",
  " (твой, по снаряжению и аксессуарам)": " (yours, from gear and accessories)",
- " (в профиле его не видно)": " (not visible in the profile)"
+ " (в профиле его не видно)": " (not visible in the profile)",
+ "проходишь": "you clear it",
+ "по силам": "within reach",
+ "по силам, но тяжело": "within reach, but hard",
+ "тяжело: не хватает силы": "hard: not enough power",
+ "пока не по силам": "not within reach yet",
+ "{0}{1} С одного босса стабильно {2} (частые дропы) и ещё {3}–{4} в среднем с редких дропов, то есть удача. Квест у Maddox стоит {5}, он уже вычтен. Темп {6}–{7} боссов в час — оценка для хорошей экипировки. Шансы редких дропов с вики умножены на Magic Find {8} {9}.{10}{11}{12}": "{0}{1} Each boss gives a steady {2} (common drops) plus {3}–{4} on average from rare drops, which is luck. The Maddox quest costs {5} and is already subtracted. Pace {6}–{7} bosses per hour is an estimate for good gear. Wiki rare drop chances are multiplied by Magic Find {8} {9}.{10}{11}{12}",
+ "Считаем по тиру, который ты проходишь: {0} T{1} (побед {2}{3}).": "Counted for the tier you clear: {0} T{1} ({2} wins{3}).",
+ ", {0}% попыток": ", {0}% of attempts",
+ "Ни один тир ещё не пройден 5 раз: считаем {0} T{1}, если начнёшь его проходить.": "No tier cleared 5 times yet: counting {0} T{1}, once you start clearing it.",
+ " Цель: T{0} ≈ {1}/ч{2}{3}.": " Goal: T{0} ≈ {1}/h{2}{3}.",
+ " (побед {0} из {1})": " ({0} wins out of {1})",
+ "нет оружия, которое пробивает этого босса": "no weapon that can damage this boss",
+ "оценка силы не готова": "power estimate not ready",
+ "С одного моба в среднем {0}: частые дропы {1}{2}. Темп {3}–{4} убийств в час. Самое ценное: {5}.{6} {7}": "One mob gives {0} on average: common drops {1}{2}. Pace {3}–{4} kills per hour. Most valuable: {5}.{6} {7}",
+ ", редкие {0}{1}": ", rare {0}{1}",
+ ", редких дропов нет": ", no rare drops"
 }

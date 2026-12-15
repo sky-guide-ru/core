@@ -17,6 +17,7 @@ import { sellValue, DEMAND_SHARE } from './flips.js';
 import { nameOf } from './util.js';
 import { KUUDRA_KEYS } from '../guides/crimson-data.js';
 import { tx } from '../../i18n/msg.js';
+import { RARE_CHANCE } from './drop-income.js';
 
 const M = 1_000_000;
 const lvl = (o) => Number(o?.level || 0);
@@ -140,6 +141,9 @@ export function keyCost(ctx, tier, faction) {
   return k.coins + (mat?.buy ? mat.buy * k.mat : 0) + (star?.buy ? star.buy * 2 : 0);
 }
 
+// Разбор «откуда деньги» по убийству: шанс и вклад каждого предмета — по нему считается доля удачи (шанс < 5%)
+const breakdownRows = (r, kph) => r.rows.filter(x => x.perHour > 0).slice(0, 12).map(x => ({ id: x.id, name: x.name, chance: Math.min(1, x.chance), unit: x.unit,
+  perKill: Math.round(x.perHour / kph), perHour: Math.round(x.perHour), everyHours: x.chance > 0 && x.chance < 1 ? 1 / (x.chance * kph) : null, rare: x.chance < RARE_CHANCE }));
 const topRows = (rows, n = 3) => rows.filter(r => r.perHour > 0).slice(0, n).map(r => ({ id: r.id, name: r.name, perHour: r.perHour }));
 const limits = (r) => [
   r.capped.length ? tx`Упёрлись в спрос: ${r.capped.slice(0, 3).join(', ')}.` : '',
@@ -156,7 +160,13 @@ export const CRIMSON_METHODS = [
       const KPH = [8, 14];
       const all = Object.values(MINIBOSS_LOOT);
       // Боссы чередуются: берём среднее по четырём на одно убийство
-      const avg = all.flatMap(b => b.drops.map(x => ({ ...x, q: x.q / all.length })));
+      // шанс на одно убийство = шанс у своего босса / 4 (Lumino Fiber — только с Ashfang, 25%); общий дроп (Magma Urchin) складывается
+      const merged = new Map();
+      for (const x of all.flatMap(b => b.drops)) {
+        const k = `${x.id}|${x.q}`, m = merged.get(k);
+        if (m) m.c += x.c / all.length; else merged.set(k, { ...x, c: x.c / all.length });
+      }
+      const avg = [...merged.values()];
       const { lo, hi } = band(ctx, avg, KPH);
       if (!hi.perHour) return null;
       const per = all.map(b => ({ b, v: dropIncome(ctx, b.drops, 1, 'offer').perKill })).sort((a, b) => b.v - a.v);
@@ -164,7 +174,7 @@ export const CRIMSON_METHODS = [
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
         detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час (боссы возрождаются по одному, их делят с другими игроками в лобби). Дороже всего сейчас ${per[0].b.name} (≈${fmtK(per[0].v)} за убийство), дешевле ${per[per.length - 1].b.name} (≈${fmtK(per[per.length - 1].v)}). Ключи Kuudra (4–6% с босса) продать нельзя, но ключ Hot у Emissary стоит ≈${fmtK(hot || 400_000)}: если ходишь в Kuudra, это бесплатная экономия. ${limits(hi)}`.trim(),
-        top: topRows(hi.rows),
+        top: topRows(hi.rows), breakdown: breakdownRows(hi, KPH[1]), breakdownUnit: 'убийство', actionRate: KPH, actionLabel: 'убийств',
       };
     },
     drops: ['ESSENCE_CRIMSON', 'MAGMA_URCHIN', 'RAGNAROCK_AXE', 'FLAMING_FIST', 'FIRE_VEIL_WAND'],
@@ -183,7 +193,7 @@ export const CRIMSON_METHODS = [
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
         detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час: босс появляется каждые 2 минуты (во всех лобби одновременно), а бой с фазами деления идёт несколько минут. Лут получает каждый, кто нанёс 1 млн урона. Сейчас одно убийство даёт ≈${fmtK(dropIncome(ctx, MAGMA_BOSS_LOOT, 1, 'offer').perKill)}. Ключи Kuudra (12% Basic, 8% Hot) экономят ещё ≈${fmtK(keysHour)} в час, если ходишь в Kuudra: в доход не включено. ${limits(hi)}`.trim(),
-        top: topRows(hi.rows),
+        top: topRows(hi.rows), breakdown: breakdownRows(hi, KPH[1]), breakdownUnit: 'убийство', actionRate: KPH, actionLabel: 'убийств',
       };
     },
     drops: ['MAGMA_CREAM', 'MAGMA_URCHIN', 'MOLTEN_CUBE', 'FIRE_FURY_STAFF', 'MAGMA_CUBE;4'],

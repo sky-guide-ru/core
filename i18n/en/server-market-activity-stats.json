@@ -1,3 +1,10 @@
 {
- "без Mining Speed Boost": "no Mining Speed Boost"
+ "без Mining Speed Boost": "no Mining Speed Boost",
+ "Lapidary {0} на инструменте (только на гемах)": "Lapidary {0} on the tool (gemstones only)",
+ "аксессуары, Power, Tuning и прочее": "accessories, Power, Tuning and more",
+ "лучшее из твоих вещей, не обязательно надетое": "your best items, not necessarily worn",
+ "способность кирки не видна в профиле: считаем Mining Speed Boost": "pickaxe ability not visible in the profile: assuming Mining Speed Boost",
+ "без способности кирки": "no pickaxe ability",
+ "выбранная способность кирки в расчёт не входит": "the selected pickaxe ability is not part of the calculation",
+ "{0} (с Lapidary {1})": "{0} (with Lapidary {1})"
 }
