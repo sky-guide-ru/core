@@ -274,7 +274,7 @@ test('Mojang ответил 429: посетитель сразу получае�
   await assert.rejects(players.get({ player: 'Busy', profile: '' }), e => e.code === 'RATE');
   await assert.rejects(players.get({ player: 'Busy', profile: '' }), e => e.code === 'RATE');
   assert.equal(asked, 1);
-  now += 21_000;
+  now += 61_000;
   await assert.rejects(players.get({ player: 'Busy', profile: '' }), e => e.code === 'RATE');
   assert.equal(asked, 2);
 });

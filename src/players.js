@@ -99,13 +99,13 @@ export function createPlayers(o) {
     let r;
     // По uuid (так открываются кооп-соседи) ник спрашиваем у сервера сессий Mojang
     const asUuid = /^[0-9a-f]{32}$/i.test(name.replace(/-/g, '')) ? name.replace(/-/g, '').toLowerCase() : null;
-    try { r = asUuid ? await api.resolveName(asUuid) : await api.resolveUuid(name); } catch (e) {
+    try { r = asUuid ? await api.resolveName(asUuid, hypixel.NAME_LOOKUP) : await api.resolveUuid(name, hypixel.NAME_LOOKUP); } catch (e) {
       if (c) return c; // Mojang недоступен — старый ответ лучше, чем ничего
       const missing = e.status === 404 || e.status === 204;
       const err = new Error(missing ? tx`Игрок ${name} не найден` : tx`Не удалось найти игрока ${name}: ${e.message}`);
       // Mojang не ответил (сеть, сбой, лимит) — это не «нет такого игрока»: иначе друг читал «опечатка в нике»
       err.code = missing ? 'NOT_FOUND' : e.status === 429 ? 'RATE' : 'NETWORK';
-      remember(k, err, err.code === 'RATE' && e.retryAfterSec ? Math.min(5 * MIN, e.retryAfterSec * 1000) : MISS_MS[err.code]);
+      remember(k, err, err.code === 'RATE' ? Math.min(5 * MIN, Math.max(MISS_MS.RATE, (e.retryAfterSec || 0) * 1000)) : MISS_MS[err.code]);
       throw err;
     }
     if (!r?.uuid) { const err = new Error(tx`Игрок ${name} не найден`); err.code = 'NOT_FOUND'; remember(k, err, MISS_MS.NOT_FOUND); throw err; }
