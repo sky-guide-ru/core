@@ -2,7 +2,7 @@
 // неполные сеты брони, одолженные и особые предметы. Расчёт — server/museum/analyze.js.
 import { analyzeMuseum, setName, setIcon } from '../museum/analyze.js';
 import { museumCatalog, MILESTONES, SPECIAL_LIMIT } from '../museum/catalog.js';
-import { fmt, short, plural, constants, topNext } from './gathering-util.js';
+import { fmt, short, plural, topNext } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 import { linesView } from './dungeon-view.js';
 import { museumStatsView, categoriesView, canDonateView, planView, missingView, partialSetsView, milestonesView, borrowedView, specialView } from './museum-view.js';
@@ -10,8 +10,8 @@ import { museumStatsView, categoriesView, canDonateView, planView, missingView, 
 const icon = (x) => (x.set ? setIcon(x.set) : x.id);
 
 export function build(m, ctx) {
-  const mu = analyzeMuseum(m, { constants: constants(ctx), price: ctx.price, name: ctx.name });
-  const cat = museumCatalog(constants(ctx));
+  const mu = analyzeMuseum(m, { catalog: ctx.catalog, price: ctx.price, name: ctx.name });
+  const cat = museumCatalog(ctx.catalog);
   const nm = id => { const e = cat.entries.get(id); return e?.set ? setName(e.set, ctx.name) : ctx.name(id); };
   const sections = [];
 
