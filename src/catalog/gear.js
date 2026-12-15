@@ -17,5 +17,11 @@ export const GEAR_LADDERS = {
   }),
 };
 
+/**
+ * Вещи, по которым тир лестницы считается полученным: ids (их и советуем) и altIds — старые вещи того же уровня,
+ * которых в игре больше не получить (у карточки noSource legacy). Есть у игрока — тир засчитан, но советом они не идут.
+ */
+export const tierOwnIds = t => [...(t.ids || []), ...(t.altIds || [])];
+
 /** Ступени Equipment по занятиям: { mining: { reforge, enchant?, slots | roles, … } } — без заголовков и пояснений (они в guides/equipment.js) */
 export const EQUIPMENT_LADDERS = EQUIP;

@@ -4,7 +4,7 @@
 //   moves — подорожало и подешевело у игрока за сутки и неделю: только живой рынок, сумма в монетах по его количеству.
 //   sacks — самое дорогое из мешков (из готового расчёта «Что продать»).
 // Чистая функция: цены и словари приходят в o, без express и без глобальных цен.
-import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../catalog/gear.js';
 import { allStoredItems, itemType } from '../parse/gear.js';
 import { isGuiItem } from '../lib/gui-items.js';
 import { canSellCopy } from '../lib/item-props.js';
@@ -35,7 +35,7 @@ function isLadderGear(id) {
   if (!ladderGear) {
     const ids = new Set(), prefixes = [];
     for (const l of LADDERS.ladders) for (const t of l.tiers) {
-      for (const x of t.ids || []) ids.add(x);
+      for (const x of tierOwnIds(t)) ids.add(x);
       for (const set of [t.set, ...(t.altSets || [])].filter(Boolean)) prefixes.push(set + '_');
       for (const f of l.families || []) prefixes.push(`${t.prefix || ''}${f}_`);
     }

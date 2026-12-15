@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-15-vanquisher', date: '2026-12-15', kind: 'fix', title: 'Vanquisher и удочки: точнее советы',
+    items: [
+      '«Охота на Vanquisher» в [Заработке](money) считает 2 Nether Star с босса, а не 3.',
+      'Первая ступень удочки в плане — Rod of the Sea: Auger Rod в игре уже не получить.',
+    ],
+  },
+  {
     id: '2026-12-15-obtain', date: '2026-12-15', kind: 'fix', title: 'Forge: запасы считаются один раз',
     items: [
       'В [Вики](wiki) способ Forge не считает один и тот же материал из хранилищ дважды.',

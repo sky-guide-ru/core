@@ -1,6 +1,6 @@
 // Снаряжение: лестницы брони/оружия/инструментов под этап и доводка надетого (рекомб, книги, звёзды).
 import { itemAccess } from '../../../calc/item-access.js';
-import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../../../catalog/gear.js';
 import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass } from '../../../catalog/armor.js';
 import { fmtCoins, setPieces, plural } from '../util.js';
 import { planItemUpgrades, classify } from '../../../analysis/item-upgrades.js';
@@ -147,7 +147,7 @@ export function ladderState(ctx, l) {
     // Броня Wither смешивается: Necron + Maxor + Storm… — это один сет с общим бонусом Witherborn
     if (t.set && witherFamily(tx`${t.set}_HELMET`)) return witherOwned(ctx.owned).slotsCovered >= 3 || (dungeonLoadout(ctx.m)?.wither || 0) >= 3;
     if (t.set) return [t.set, ...(t.altSets || [])].some(s => setPieces(ctx, s) >= 3);
-    return (t.ids || []).some(id => ctx.owned.has(id));
+    return tierOwnIds(t).some(id => ctx.owned.has(id));
   };
   const tierPrice = t => {
     if (l.kind === 'kuudra-armor') {
@@ -176,7 +176,7 @@ function ownedBow(ctx) {
   if (!l) return null;
   const { best } = ladderState(ctx, l);
   if (best < 0) return null;
-  const id = (l.tiers[best].ids || []).find(x => ctx.owned.has(x));
+  const id = tierOwnIds(l.tiers[best]).find(x => ctx.owned.has(x));
   return { idx: best, name: id ? ctx.name(id) : l.tiers[best].name, top: best >= 1 };
 }
 
@@ -295,7 +295,7 @@ export function upgradeRules(ctx, add) {
   for (const l of LADDERS.ladders.filter(x => x.kind === 'weapon' && relevant(ctx, x) && x.cat === 'Dungeons')) {
     const { best } = ladderState(ctx, l);
     if (best < 0) continue;
-    const id = l.tiers[best].ids.find(i => ctx.owned.get(i)?.some(usable));
+    const id = tierOwnIds(l.tiers[best]).find(i => ctx.owned.get(i)?.some(usable));
     const it = ctx.owned.get(id)?.find(usable);
     if (it) main.push(it);
   }

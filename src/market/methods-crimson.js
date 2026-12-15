@@ -3,8 +3,8 @@
 //
 // Источники (23.11.2026):
 //  - таблицы дропов: NEU-REPO items/*_MINIBOSS.json, MAGMA_CUBE_BOSS.json, VANQUISHER_MONSTER.json, *_MONSTER.json (шансы и количество);
-//  - Vanquisher (вики fandom, сверено 23.11.2026): шанс появления 1/640 за любое убийство на острове, после 640/960/1280 убийств
-//    без него шанс ×2/×3/×4; дроп — 3 Nether Star тому, кто его вызвал (Bazaar-ID CORRUPTED_NETHER_STAR, NEU зовёт их Corrupted);
+//  - Vanquisher (вики hypixelskyblock.minecraft.wiki, сверено 15.12.2026): шанс появления 1/640 за любое убийство на острове, после 640/960/1280 убийств
+//    без него шанс ×2/×3/×4; дроп (Nether Star, Bazaar-ID CORRUPTED_NETHER_STAR) берётся из справочника, не отсюда;
 //  - мини-боссы и Magma Boss (вики, сверено 24.11.2026): лут каждому, кто нанёс 1 млн урона; 20 + 10 (70%) + 5 (50%) = 29,5 сырья;
 //    Ashfang возрождается через 2 минуты после смерти, Magma Boss появляется каждые 2 минуты во всех лобби, Hot Kuudra Key с него 8%;
 //  - квесты фракции (вики Faction_Quests): Ⓓ–Ⓢ дают 2–20 тыс. опыта Combat, 30–125 репутации, 20–60 Bits и случайный материал;
@@ -18,6 +18,7 @@ import { nameOf } from './util.js';
 import { KUUDRA_KEYS } from '../guides/crimson-data.js';
 import { tx } from '../../i18n/msg.js';
 import { RARE_CHANCE } from './drop-income.js';
+import { combatLoot } from './loot-view.js';
 
 const M = 1_000_000;
 const lvl = (o) => Number(o?.level || 0);
@@ -53,8 +54,9 @@ export const MAGMA_BOSS_LOOT = [d('MAGMA_CREAM', 29.5), d('ENCHANTED_MAGMA_CREAM
   d('MAGMA_URCHIN', 1, 0.02), d('MOLTEN_CUBE', 1, 0.005), d('FIRE_FURY_STAFF', 1, 0.005), d('MAGMA_CUBE;3', 1, 0.015), d('MAGMA_CUBE;4', 1, 0.004),
   ...KEY_DROPS(0.12, 0.08)];
 
-// Вики: Vanquisher даёт 3 Nether Star тому, кто его вызвал (это CORRUPTED_NETHER_STAR; ванильная NETHER_STAR — другой предмет)
-export const VANQUISHER_LOOT = [d('CORRUPTED_NETHER_STAR', 3)];
+// Дроп Vanquisher — из справочника (моб VANQUISHER_MONSTER, ребро drops → CORRUPTED_NETHER_STAR; число штук менялось в 0.27.3).
+// Своей цифры здесь нет: без справочника способ не считается.
+const vanquisherLoot = ctx => (combatLoot(ctx?.catalog)?.mobs?.vanquisher || []).map(r => d(r.id, r.qty, r.chance));
 
 /** Шанс Vanquisher за убийство (вики): 1/640, после 640, 960 и 1280 убийств без него — ×2, ×3, ×4. */
 export const VANQUISHER_BASE = 1 / 640;
@@ -200,7 +202,7 @@ export const CRIMSON_METHODS = [
   },
   {
     id: 'crimson-vanquisher', title: 'Охота на Vanquisher', tag: 'Crimson Isle', mode: 'active',
-    desc: 'Vanquisher иногда появляется, когда убиваешь мобов или Sea Creatures на Crimson Isle (шанс 1 из 640). С него падают 3 Nether Star: на них покупают ключи Kuudra у эмиссара и крафтят Vanquished-аксессуары. Обычно совмещают с фармом мобов острова.',
+    desc: 'Vanquisher иногда появляется, когда убиваешь мобов или Sea Creatures на Crimson Isle (шанс 1 из 640). С него падают Nether Star: на них покупают ключи Kuudra у эмиссара и крафтят Vanquished-аксессуары. Обычно совмещают с фармом мобов острова.',
     req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Оружие по площади (Hyperion, Terminator, Midas Staff)', ok: hasAnyLocal(m, AOE_WEAPONS), soft: true, buy: ['JUJU_SHORTBOW', 'MIDAS_STAFF'] }],
     compute: (ctx) => {
@@ -208,12 +210,15 @@ export const CRIMSON_METHODS = [
       const KPH = [400, 800];
       const per = killsPerVanquisher(), perBoost = killsPerVanquisher(1.2 * 1.1);
       const VPH = KPH.map(k => k / per);
-      const { lo, hi } = band(ctx, VANQUISHER_LOOT, VPH);
+      const loot = vanquisherLoot(ctx);
+      if (!loot.length) return null;
+      const stars = loot.filter(x => x.id === 'CORRUPTED_NETHER_STAR').reduce((n, x) => n + x.q * x.c, 0);
+      const { lo, hi } = band(ctx, loot, VPH);
       if (!hi.perHour) return null;
       const f1 = n => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
-        detail: tx`Шанс Vanquisher — 1 из 640 за убийство, а после 640, 960 и 1280 убийств подряд без него он растёт в 2, 3 и 4 раза (вики). В среднем это один Vanquisher на ${fmtN(per)} убийств: при ${fmtN(KPH[0])}–${fmtN(KPH[1])} убийствах в час — ${f1(VPH[0])}–${f1(VPH[1])} Vanquisher. Питомец Kuudra (до ×1,2) и перк Wither Piper в Essence Shop (×1,1) сокращают это до ${fmtN(perBoost)} убийств. Один Vanquisher сейчас стоит ≈${fmtK(dropIncome(ctx, VANQUISHER_LOOT, 1, 'offer').perKill)} (3 Nether Star). Дроп самих мобов смотри в методе «Мобы Crimson Isle», он складывается с этим. ${limits(hi)}`.trim(),
+        detail: tx`Шанс Vanquisher — 1 из 640 за убийство, а после 640, 960 и 1280 убийств подряд без него он растёт в 2, 3 и 4 раза (вики). В среднем это один Vanquisher на ${fmtN(per)} убийств: при ${fmtN(KPH[0])}–${fmtN(KPH[1])} убийствах в час — ${f1(VPH[0])}–${f1(VPH[1])} Vanquisher. Питомец Kuudra (до ×1,2) и перк Wither Piper в Essence Shop (×1,1) сокращают это до ${fmtN(perBoost)} убийств. Один Vanquisher сейчас стоит ≈${fmtK(dropIncome(ctx, loot, 1, 'offer').perKill)} (${fmtN(stars)} Nether Star). Дроп самих мобов смотри в методе «Мобы Crimson Isle», он складывается с этим. ${limits(hi)}`.trim(),
         top: topRows(hi.rows),
       };
     },
