@@ -14,12 +14,51 @@
 - catalog: `impact.js` — у двух вещей одно название («Nether Star»: CORRUPTED_NETHER_STAR и NETHER_STAR) — по названию берётся та, у которой есть способ получения; если таких несколько, название не сопоставляется (была ложная проблема «Nether Star: нет способа получения»).
 - catalog: основание причины «нет способа получения» — `card.why.noSource`: `fact` (сверено, `stage-facts.json`) или `rule` (подобрано правилом). В `attribution` копирайт SkyHanni — как в их LICENSE.
 
+## 0.5.77
+- catalog: у Sven Packmaster пять тиров (Tier V есть на странице вики, стоимость квеста 100 000); число тиров боссов Slayer — один факт `slayer-facts.json` `tiers`, его читают узлы справочника и боевой гайд (`SLAYER_MAX_TIER`), раньше две копии расходились (4 и 5).
+
+## 0.5.76
+- catalog: `catalog/bosses.js` — одна таблица боссов Slayer (ключ ↔ префикс босса, гайд); четыре копии (`nodes/progress.js`, `plan/catalog-link.js`, `plan/feasible.js`, `analysis/obtain.js`) заменены ссылкой; `DUNGEON_BOSS` в `obtain.js` — это `BOSS_FLOOR` справочника.
+
+## 0.5.75
+- obtain: индекс «Как получить» берётся из справочника (`catalog/obtain-index.js`, `indexFromCatalog`), а не из сырой базы NEU; без подключённого справочника остаётся `indexNeu` (мини-наборы в тестах). На 8184 вещах и 5 сценариях (без цен, с ценами, с профилем, Ironman, Dark Auction) результат совпал у 8045; различия — сундуки боссов Catacombs по вики (115), правки магазинов NPC (7), `drop-facts` (17).
+- catalog: источники NEU хранят `slots`, `slayerReq`, `coinsAt`, `level`, `mobName`, `amount`; повторы одного моба по уровням собираются в `levels` (раньше терялись).
+- catalog: `wiki-drop-counts.json` переехал в `catalog/data/drop-counts.json`, поиск и `dropAmount` — `catalog/drop-counts.js` (из `analysis/obtain.js` реэкспорт).
+- obtain: Forge считает запасы игрока одним пулом на всё дерево, как обычный крафт (раньше общий материал двух ингредиентов засчитывался дважды).
+- obtain, сундуки Catacombs: в источниках вики шанс «с максимальными бонусами» (`chanceMax`) отдельно от базового, происхождение (`prov`: сайт, таблица, дата выгрузки, дата сборки); индекс и способ «Выбить» отдают все сундуки (`chests`) отдельно для F и M, карточка пока показывает лучший.
+- obtain: сундуки боссов Catacombs — все этажи и режимы остаются в списке (`.slice(0, 5)` резал), этаж и режим — полями `floor` и `mode` способа; перевод таблицы сундуков (web#242).
+- catalog: у источника сундука даты раздельно — `dataAt` (выгрузка), `verifiedAt` (фактическая сверка с вики, `catalog/data/verification.json`) и `builtAt` (пересборка; сверкой не считается); цена сундука без данных — `null`, а не 0 (`costOf`).
+- catalog: сверка с вики привязана к значениям — `verification.json` хранит хеш проверенных данных каждой записи сундука (`catalog/verify.js`, `scripts/verify-catacombs.mjs`); изменилось число — у записи нет отметки «сверено».
+- obtain: среднее число попыток до 10 показывается с сотыми (67,9178% → ~1,47 убийства, было 1).
+- tests: сценарии Stranded, Bingo, Ironman, без цен, несколько рецептов, общие ингредиенты.
+- news: «Forge: запасы считаются один раз» (RU и EN).
 ## 0.5.74
+
+- Защита сборки считает и новые ключи (`added`): замена связей при том же их числе видна.
 - catalog: слежение за правками — структурное сравнение «Было → Стало» (`watch-diff.js`: `diffValue`, `textDiff`, `summarize`): способности по имени, статы по ключу, строки описания по словам; замена способности — замена, а не «изменён порядок»; порядок ключей не считается изменением (`canonical`, отпечаток правки без учёта порядка, старые решения находятся по `legacyKey`).
 - catalog: категории правок (`classify`, `annotate`): подозрительные (обрезанный текст, повтор «X and X», битый текст, поле пропало целиком, одно и то же пропало у 5+ вещей), критические, значимые, косметические. Подозрительная правка Hypixel тоже ждёт проверки; косметическая входит сразу отдельным списком `cosmetic`.
 - catalog: защита сборки `watchGuard` — пропали вещи (≥25 или 1%), способы получения, связи или узлы графа (≥5%), вещи потеряли все способы получения: сборку не ставить, остаётся прошлая. Пропавшая вещь — правка `*item` (ITEM): до решения остаётся на сайте; «пропало сразу N вещей» — подозрительная.
 - catalog: сборка новой версией core (`watchDiff(..., { coreChanged })`): правки из источников, чьи данные не менялись (тот же коммит NEU/SkyHanni), входят как правки кода (`code`); обновившийся одновременно источник и вики держатся на проверке.
 - catalog, NEU: служебные подсказки лора («Right-click to equip!» и т.п.) не идут в описание; строка «MYTHIC rarity.» больше не обрывает текст как строка редкости.
+## 0.5.73
+
+- Дубль из issue #199: цена квеста слееров в `guides/combat/data.js` (`SLAYER_COST`) читается из `catalog/data/slayer-facts.json`, второй таблицы цен больше нет. Вампир остаётся в Motes (вики, Riftstalker Bloodfiend): в справочнике цены лежат монетами. Цены совпали со старыми, на сайте ничего не меняется.
+## 0.5.72
+
+- Дубль из issue #199: Essence читает справочник. `stash/data/essenceshops.json` (копия NEU) удалён; перки магазинов и цены читает `catalog/essence.js` (`essenceShops`, узлы `essence:*`), звёзды вещей — из `card.stars` (upgrade_costs Hypixel), а не из NEU `essencecosts`. `plan/essence.js` берёт перки оттуда же. Факты о магазинах (NPC, текст «где магазин», зона) переехали из `stash/essence-info.js` в `catalog/data/essence-facts.json`; в `essence-info.js` остались только тексты «что / где взять / на что тратить».
+- Сверка с вики: у перка Axed (Forest Essence) цена 5 000, а не 10 000: копия NEU была старой (вики, History 0.28). Остальные 10 магазинов и звёзды 529 вещей совпали со старыми данными.
+## 0.5.71
+
+- Дубль из issue #199: музей читает справочник. `museum/data/museum-neu.json` (копия NEU `constants/museum.json`) удалён; записи, XP, сеты брони, высшие тиры и синонимы строит `catalog/museum.js` (`museumData(cat)`) из `museum_data` Hypixel. `museumCatalog(catalog)` берёт справочник аргументом или из `plan/catalog-link`; без справочника музей пуст. Карточка предмета: `museum.sets` ({ сет: XP }, вещь бывает в двух сетах) и `museum.mapped` (синонимы).
+- Сверка со старым файлом: все 637 записей, XP, 141 сет, 224 высших тира, 21 синоним и состав всех сетов совпали. Данные Hypixel путают 10 сетов (Blaze, Crimson Hunter, Sponge, Fisherman, Monster Raider/Hunter, Tarantula, Party, у Ender и Snow Suit нет вещей Equipment), их состав и XP лежат в `catalog/data/museum-facts.json` по вики. Новый Special Item: Hub Fishing Challenge Flyer.
+## 0.5.70
+
+- catalog: у правки факта есть отпечаток ребра на момент правки (`was`, `edgeFingerprint`); если источник потом изменил это ребро, правка владельца остаётся, а ключ попадает в `catalog.facts.drifted`.
+- Слой «правок фактов» владельца над справочником (`catalog/facts.js`): `validateFacts`, `applyFacts` и параметр `buildCatalog({ facts })`. Правка ребра (requires, unlocks, drops…) обязана иметь причину, источник и дату сверки; видна вики, гайдам, «Что делать» и редактору нод.
+
+## 0.5.73
+
+- Дубль из issue #199: цена квеста слееров в `guides/combat/data.js` (`SLAYER_COST`) читается из `catalog/data/slayer-facts.json`, второй таблицы цен больше нет. Вампир остаётся в Motes (вики, Riftstalker Bloodfiend): в справочнике цены лежат монетами. Цены совпали со старыми, на сайте ничего не меняется.
 
 ## 0.5.69
 - market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.
@@ -85,6 +124,7 @@
 - plan: `planView` отдаёт `slayers` — готовность по тирам каждого слеера: оценка, оружие и его вид, броня, питомец, время боя, чего не хватает, правило урона босса с источником.
 - guides: в гайдах слееров блок «Чем бить» — правило урона босса из справочника (и Egg Sacs у Tarantula: Spider Shortbow ×2, Mosquito Shortbow ×3, Duplex ×2).
 - Новость `2026-12-13-slayerbows` с переводом.
+
 ## 0.5.58
 - hypixel-news: `touchedBy(post, cat, { guides })` и `nameIndex(cat)` — «что затронуто» постом Hypixel: вещи и узлы справочника из текста поста, новые имена («Added X»), которых в справочнике нет, затронутые гайды.
 - catalog: `watch.js` — `watchDiff(prev, cat)` разносит правки полей вещей по источнику (`c.from`): из Hypixel входят сразу, остальные (`holdUnreviewed`) держатся на прошлом значении до «Принять»; `changeId`/`fingerprint` — ключ правки.
@@ -157,6 +197,7 @@
 
 - Каркас нового плана «Что делать» на графе (`src/plan/`, пока не подключён к сайту): узлы-состояния по профилю, факты-требования с источником и датой сверки (этажи Catacombs, цепочка Slayers, Kuudra по репутации, острова), рёбра «открывает» с «Зачем сейчас», доступность узла и этап игрока по бою. Тест паритета следит, чтобы ни один шаг старого движка не потерялся. Старый движок работает как раньше.
 - Факты сверены с вики 11.12.2026: Crimson Isle открывается с Combat 22 (не 24), Vampire Slayer открывает Sven T2 (в коде `slayer-vampire` написано T3, расхождение записано в `plan/graph.js`).
+
 ## 0.5.52
 
 - «Что делать»: шаг обмена Fairy Souls у Tia обещал «статы». Награда теперь из справочника (`data/npc-facts.json`): +10 SkyBlock XP за обмен и слот Backpack, если обмен его открывает; место Tia — координаты узла `npc:TIA_THE_FAIRY_NPC`. То же исправлено в шаге «Собери оставшиеся феи» и в гайде «Что делать» (howto).
@@ -361,6 +402,7 @@
 
 - RU: броня по ролям сверена с вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, страницы сетов Kuudra). Dungeons: «Классы» — переключатель класса с оружием и бронёй по вики (`CLASS_GEAR` с `armor`, `classesView` отдаёт `switch`); Healer носит Necron, а не Storm (`WITHER_SETS`, `WITHER_FAMILIES`). Kuudra: у каждого сета статы по тирам и тир, с которого он обгоняет сет Wither (`kuudraOvertakes`, `vsFacts`; для Crimson — расчёт удара по статам игрока), в «Звёзды и prestige» — сколько звёзд и Essence осталось до prestige и требования на ношение следующего тира; «свой» сет — тот, что уже есть. Справочник: броня с бонусом к стрелам (Terror, Maxor) получает роль `archer`. План: броня Kuudra подбирается под стиль (`kuudraFamilyFor`), а не всегда Crimson; лучнику из Wither советуется Necron, а не Maxor. `setOwned` в `catalog-kit.js`: сет по любой части и тиру Kuudra.
 - EN: armor by role checked against the wiki. Dungeons: the Classes block is a class switch with weapons and armor; Kuudra: per-tier set stats, the tier where a set overtakes its Wither counterpart, stars and Essence left until prestige; the catalog labels arrow-bonus armor as archer; the plan picks Kuudra armor for the player's style.
+
 ## 0.5.6
 
 - RU: единые названия в текстах — Reforge вместо «реформа», «реофордж», «перековка» и Gemstones вместо «самоцветы» (план улучшений вещи, гайды Fishing, Trophy Fish, Foraging, Diana, Mining, «Заработок», подсказка Reforge). Ключи переводов в `i18n/en` переименованы вместе с текстами, английские тексты не менялись.
@@ -660,7 +702,6 @@
 
 - RU: пошаговое улучшение бура перенесено в Mining; сохранены выбор бура и отметки рецептов. Все варианты Omelette распознаются, Blue Cheese и Sunny Side показаны как варианты. Докупка компонентов отделена от полной цены рецепта; деталь другого бура автоматически не расходуется. Coating доступен для DR-X655 и других буров, исправлен счётчик Polarvoid. Процент чек-листа и условный порядок улучшений больше не названы приростом силы и окупаемостью.
 - EN: moved personal drill upgrade chains into Mining while retaining selection and recipe marks. Recognize all Omelette variants and offer Blue Cheese/Sunny Side choices. Separate missing-component purchases from full recipe cost without consuming another drill's installed parts. Include Coating for X655 and other drills; preserve Polarvoid counts. Clarify checklist progress and heuristic ordering.
-
 
 ## 0.2.124
 

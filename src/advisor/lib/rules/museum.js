@@ -14,7 +14,7 @@ const HOW_DONATE = [
 ];
 
 export function museumRules(ctx, add) {
-  const mu = analyzeMuseum(ctx.m, { constants: ctx.opts?.constants, price: ctx.price, name: ctx.name });
+  const mu = analyzeMuseum(ctx.m, { catalog: ctx.opts?.catalog, price: ctx.price, name: ctx.name });
   const nm = id => mu.names?.[id] || ctx.name(id);
   if (mu.status === 'off') {
     add({

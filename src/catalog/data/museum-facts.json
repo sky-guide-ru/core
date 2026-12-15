@@ -1,0 +1,115 @@
+{
+ "$comment": "Состав и XP сетов Museum там, где museum_data Hypixel путает сеты: у вещи в armor_set_donation_xp перечислены чужие сеты (Blaze Belt в Blaze, Blaze-броня в Crimson Hunter, Sponge-экипировка в Sponge с XP 5 вместо 6), а вещи Equipment вообще без museum_data (Ender, Snow Suit). Состав и XP — по вики hypixelskyblock.minecraft.wiki: Blaze_Armor (4 куска, XP 7), Crimson_Hunter_Set (Blaze Belt, Ghast Cloak, Magma Necklace, Glowstone Gauntlet, XP 5), Sponge_Armor (XP 6), Fisherman_Set (XP 3), Monster_Raider_Armor и Monster_Hunter_Armor (XP 4, ботинки Tarantula/Spider), Ender_Armor (XP 3, 8 вещей: Ender Necklace, Cloak, Belt, Gauntlet тоже XP 3), Snow_Suit_Armor (XP 6; Snow Necklace XP 6). Tarantula: вики пишет XP 6, API и прежний файл NEU — 7 (три куска из четырёх): оставлено 7, нужна проверка в игре. Party: шляпа 3, остальные 4 (прежний файл NEU: 4). Сверено 15.12.2026. SNOW_SUIT.alsoSpecial: четыре вещи Equipment сета в прежнем файле NEU лежали ещё и среди Special Items; оставлено как было, в игре не проверено.",
+ "sets": {
+  "BLAZE": {
+   "category": "combat",
+   "xp": 7,
+   "pieces": [
+    "BLAZE_BOOTS",
+    "BLAZE_CHESTPLATE",
+    "BLAZE_HELMET",
+    "BLAZE_LEGGINGS"
+   ]
+  },
+  "CRIMSON_HUNTER": {
+   "category": "combat",
+   "xp": 5,
+   "pieces": [
+    "BLAZE_BELT",
+    "GHAST_CLOAK",
+    "GLOWSTONE_GAUNTLET",
+    "MAGMA_NECKLACE"
+   ]
+  },
+  "SPONGE": {
+   "category": "fishing",
+   "xp": 6,
+   "pieces": [
+    "SPONGE_BOOTS",
+    "SPONGE_CHESTPLATE",
+    "SPONGE_HELMET",
+    "SPONGE_LEGGINGS"
+   ]
+  },
+  "FISHERMAN": {
+   "category": "fishing",
+   "xp": 3,
+   "pieces": [
+    "CLAY_BRACELET",
+    "CLOWNFISH_CLOAK",
+    "PRISMARINE_NECKLACE",
+    "SPONGE_BELT"
+   ]
+  },
+  "MONSTER_RAIDER": {
+   "category": "combat",
+   "xp": 4,
+   "pieces": [
+    "CREEPER_LEGGINGS",
+    "GUARDIAN_CHESTPLATE",
+    "SKELETON_HELMET",
+    "TARANTULA_BOOTS"
+   ]
+  },
+  "MONSTER_HUNTER": {
+   "category": "combat",
+   "xp": 4,
+   "pieces": [
+    "CREEPER_LEGGINGS",
+    "GUARDIAN_CHESTPLATE",
+    "SKELETON_HELMET",
+    "SPIDER_BOOTS"
+   ]
+  },
+  "END": {
+   "category": "combat",
+   "xp": 3,
+   "pieces": [
+    "ENDER_BELT",
+    "ENDER_CLOAK",
+    "ENDER_GAUNTLET",
+    "ENDER_NECKLACE",
+    "END_BOOTS",
+    "END_CHESTPLATE",
+    "END_HELMET",
+    "END_LEGGINGS"
+   ]
+  },
+  "SNOW_SUIT": {
+   "category": "combat",
+   "xp": 6,
+   "pieces": [
+    "SNOW_BELT",
+    "SNOW_CLOAK",
+    "SNOW_GLOVES",
+    "SNOW_NECKLACE",
+    "SNOW_SUIT_BOOTS",
+    "SNOW_SUIT_CHESTPLATE",
+    "SNOW_SUIT_HELMET",
+    "SNOW_SUIT_LEGGINGS"
+   ],
+   "alsoSpecial": true
+  },
+  "TARANTULA": {
+   "category": "combat",
+   "xp": 7,
+   "pieces": [
+    "TARANTULA_BOOTS",
+    "TARANTULA_CHESTPLATE",
+    "TARANTULA_HELMET",
+    "TARANTULA_LEGGINGS"
+   ]
+  },
+  "PARTY": {
+   "category": "combat",
+   "xp": 4,
+   "pieces": [
+    "PARTY_BELT",
+    "PARTY_CLOAK",
+    "PARTY_GLOVES",
+    "PARTY_HAT",
+    "PARTY_NECKLACE"
+   ]
+  }
+ }
+}

@@ -70,6 +70,10 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 Соответствия id — `src/catalog/data/id-aliases.json` (через PR, когда отчёт показывает «не найдено по id»).
 Ярлыки — `src/catalog/data/labels-manual.json` (см. «Ярлыки»).
 
+## Правки фактов владельца (с 0.5.70)
+
+`catalog/facts.js`: слой `{ op: add|edit|disable, kind: 'facts', key: 'from>to>type[>via]', value?, by, at, why, src, checked }` поверх рёбер справочника. `validateFacts(ops, catalog)` требует причину, источник и дату сверки, проверяет узлы и цикл в requires/next. `buildCatalog({ facts })` применяет слой до заглушек и ярлыков; `applyFacts(catalog, ops)` — сразу после сохранения, без пересборки (этап и ветку пересчитает ночная сборка). Правка, чьё ребро исчезло из справочника, не применяется и попадает в `catalog.facts.orphaned`. Слой хранит api (`data/facts-overlay.json`).
+
 ## Броня, роли и лестницы снаряжения (с 0.5.37)
 
 Роль самой вещи (`labels.role`) считает `labels.js` по статам и тексту бонуса (лук → `archer`). **Какой сет советует вики какому классу** — отдельные факты, их нет в карточках:
@@ -84,3 +88,5 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 `npm run fact -- <запрос>` печатает карточку вещи или узла: этап и путь добычи, требования, способы получения с шансами (`sourcesFor`), цена NPC, вики, а у узла (остров, моб, NPC, этаж, зона Рифта) — требования и связи графа. `--why <запрос>` — цепочка требований и ингредиентов до дна, `--all` без обрезки, `--json` сырая карточка, `--mode ironman|island|bingo`, `--list` только кандидаты. Запрос: id (`HYPERION`, `island:crystal_hollows`), английское или русское название, транслит, жаргон (поиск `items-ru`).
 Код: `src/catalog/fact.js` (только чтение справочника, своих данных нет), `scripts/fact.mjs`. Снимок: `scripts/catalog-snapshot.mjs` собирает `buildCatalog()` без сети к серверу (NEU и SkyHanni через `git clone`, таблицы вики через api.php, Hypixel — api.hypixel.net, а если он закрыт, дамп `catalog-snapshot/hypixel/*.json`) в `/mnt/project-files/catalog-snapshot/` (вне облака — `~/.cache/sky-guide-catalog`, папку меняет `CATALOG_SNAPSHOT_DIR`). Сборка около 20 с, снимок моложе суток не пересобирается, `npm run fact -- --refresh` собирает принудительно. Если Hypixel закрыт, часть полей из Hypixel стареет вместе с дампом (дата видна в первой строке вывода).
 Нет факта в выводе: это дыра справочника. Проверь по вики, добавь в `data/*-facts.json` со ссылкой.
+
+**Источник изменил правленый факт.** У правки `edit`/`disable` есть `was` — отпечаток ребра в источниках на момент правки (`edgeFingerprint`). Если после пересборки отпечаток другой, правка владельца остаётся в силе, а ключ попадает в `catalog.facts.drifted` (владелец увидит и решит: оставить или снять). Если ребра в источниках больше нет — `catalog.facts.orphaned`.

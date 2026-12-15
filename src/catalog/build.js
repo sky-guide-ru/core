@@ -5,6 +5,7 @@ import { makeCard, armorSets } from './card.js';
 import { neuSources, isPseudo, loreEventSources } from './sources/neu.js';
 import { skyhanniData } from './sources/skyhanni.js';
 import { wikiSources } from './sources/wiki.js';
+import { verifiedAtFor } from './verify.js';
 import { createResolver, nameIndex } from './ids.js';
 import { vanillaSources } from './sources/vanilla.js';
 import { skillNodes, collectionNodes, slayerNodes, dungeonNodes, treeNodes } from './nodes/progress.js';
@@ -16,8 +17,11 @@ import { applyLabels, EVENT_STAGE } from './labels.js';
 import { researchReasons } from './research.js';
 import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
+import { patchEdges } from './facts.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
+// Когда и чем число сверено с самой вики (не с нашим справочником); пересборка справочника сверкой не считается
+const VERIFIED = JSON.parse(fs.readFileSync(new URL('./data/verification.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
@@ -137,7 +141,7 @@ const MINION_UNLOCK = {
 const CROP_STAGE = { MELON: 'early', CROPIE: 'mid', SQUASH: 'late', FERMENTO: 'late' };
 const specialCrops = ad => Object.entries(ad?.special_crops || {}).map(([id, v]) => [id, v.armor_type[0] + v.armor_type.slice(1).toLowerCase(), CROP_STAGE[v.armor_type] || 'mid']);
 
-export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, wiki = {}, prev = null, now = Date.now(), manual } = {}) {
+export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, wiki = {}, prev = null, now = Date.now(), manual, facts = [] } = {}) {
   const hyItems = new Map((hypixel.items || []).filter(h => h?.id).map(h => [h.id, h]));
   const neuItems = neu.items instanceof Map ? neu.items : new Map((neu.items || []).map(i => [i.id, i]));
   const constants = neu.constants || {};
@@ -165,6 +169,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // рецепт вики — только если у NEU рецепта этой вещи нет
   const neuCraft = new Set(neuSrc.filter(s => s.kind === 'craft').map(s => resolve(s.output) || s.output));
   // лут сундуков Catacombs: вики главнее (все сундуки этажа и шанс на ран), NEU — только чего у вики нет (питомцы, книги с другим именем)
+  // происхождение числа: сайт, таблица, дата выгрузки (dataAt), дата фактической сверки с вики (verifiedAt, из
+  // data/verification.json: только для записей, у которых значения совпадают с проверенными по хешу) и дата сборки справочника (builtAt). Пересборка сверкой не считается: verifiedAt без записи — null.
+  for (const s of wk.sources) if (s.kind === 'dungeon_chest') s.prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: wiki.loadedAt || null, verifiedAt: verifiedAtFor(VERIFIED.catacombs_loot, s), builtAt: now };
   const wikiChest = new Set(wk.sources.filter(s => s.kind === 'dungeon_chest').map(s => `${s.output}|${s.where}`));
   neuSrc = neuSrc.filter(s => !(s.kind === 'dungeon_chest' && wikiChest.has(`${resolve(s.output) || s.output}|${s.where}`)));
   // требование к дропу знает только вики («Requires Zombie Slayer 7»): переносим его на тот же дроп из NEU
@@ -209,13 +216,19 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
   const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output));
   // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
-  const seenSrc = new Set();
-  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort(), s.text]);
+  const seenSrc = new Map();
+  const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort(), s.text, s.amount, s.extra, s.mobName]);
   for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards), ...loreEventSources(neuItems), ...prestigeSources(cards), ...mechanicSources(cards, neuFor), ...obtainmentSources(cards), ...essenceSources(cards)]) {
     if (!fishingOk(s)) { skipped.fishing++; continue; }
     const sk = sameKey(s);
-    if (seenSrc.has(sk)) { skipped.duplicate++; continue; }
-    seenSrc.add(sk);
+    if (seenSrc.has(sk)) {
+      skipped.duplicate++;
+      // один моб с разными уровнями (NEU пишет по рецепту на уровень): запись одна, уровни собраны в levels
+      const first = seenSrc.get(sk);
+      if (first.kind === 'drop' && s.level) first.levels = [...new Set([...(first.levels || [first.level].filter(Boolean)), s.level])].sort((a, b) => a - b);
+      continue;
+    }
+    seenSrc.set(sk, s);
     const out = resolve(s.output);
     if (!out) { orphanSources.push(s); continue; }
     s.output = out;
@@ -346,6 +359,10 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // мобы этажей Catacombs (из вики): этаж → моб, чтобы этап и ветка дропа шли от этажа
   for (const m of mobs.values()) for (const f of m.floors || (m.floor ? [m.floor] : [])) E(`floor:${f}`, `mob:${m.id}`, 'spawns');
 
+  // 4a. Правки фактов владельцем (слой facts, data/facts-overlay.json у api): поверх рёбер, до заглушек и ярлыков
+  let factsReport = null;
+  if (facts?.length) { const r = patchEdges(edges, facts); edges.length = 0; edges.push(...r.edges); factsReport = { applied: r.applied, orphaned: r.orphaned, drifted: r.drifted }; }
+
   // 5. Узлы, на которые есть ссылки, но нет своих данных (репутация, Trophy Fishing…) — создаём заглушки
   const stubs = new Set();
   for (const e of edges) for (const id of [e.from, e.to]) {
@@ -370,6 +387,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     sources: Object.fromEntries(sources.map(s => [s.id, s])),
     nodes: Object.fromEntries(nodes),
     edges,
+    ...(factsReport ? { facts: factsReport } : {}),
     navigation: sh.navigation,
     maps: sh.maps || {},
     walk: sh.walk || {},

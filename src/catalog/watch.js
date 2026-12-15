@@ -92,22 +92,26 @@ const keysOf = (v, k) => (k === 'edges' ? new Set((v || []).map(edgeKey)) : new 
  * Защита от повреждения справочника: пропали вещи, способы получения (рецепты, дроп, NPC), связи или узлы графа.
  * Считаются пропавшие ключи (а не разница размеров: минус 3000 и плюс 3000 новых — это 3000 пропавших).
  * peak (необязательно): наибольшие размеры за последние дни { items, sources, edges } — медленная потеря по 4% за сборку тоже ловится.
- * @returns {{ block: boolean, reasons: string[], lost: object }}  block — новую сборку не ставить, оставить прошлую.
+ * @returns {{ block: boolean, reasons: string[], lost: object, added: object }}  block — новую сборку не ставить, оставить прошлую.
+ *   added — новые ключи: замена связей при том же их числе видна как lost + added, а не как «ничего не изменилось».
  */
 export function watchGuard(prev, cat, g = GUARD, peak = null) {
   const size = v => (Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0);
   const lost = { items: 0, sources: 0, edges: 0, nodes: 0, itemSources: 0 };
+  const added = { items: 0, sources: 0, edges: 0, nodes: 0 };
   const reasons = [];
-  if (!prev?.items) return { block: false, reasons, lost };
+  if (!prev?.items) return { block: false, reasons, lost, added };
   for (const k of ['items', 'sources', 'edges', 'nodes']) if (prev[k] && !cat?.[k]) reasons.push(`в сборке нет раздела ${k}`);
-  if (reasons.length) return { block: true, reasons, lost };
+  if (reasons.length) return { block: true, reasons, lost, added };
   const nItems = size(prev.items);
   lost.items = Object.keys(prev.items).filter(id => !cat.items[id]).length;
+  added.items = Object.keys(cat.items).filter(id => !prev.items[id]).length;
   if (lost.items >= Math.max(g.items.min, nItems * g.items.share)) reasons.push(`пропало вещей: ${lost.items} из ${nItems}`);
   const NAME = { sources: 'способов получения', edges: 'связей графа', nodes: 'узлов графа' };
   for (const k of ['sources', 'edges', 'nodes']) {
     const was = keysOf(prev[k], k), now = keysOf(cat[k], k);
     lost[k] = [...was].filter(x => !now.has(x)).length;
+    added[k] = [...now].filter(x => !was.has(x)).length;
     if (was.size && lost[k] / was.size >= g[k]) reasons.push(`пропало ${NAME[k]}: ${lost[k]} из ${was.size}`);
   }
   // рецепты по вещам: у вещи был способ получения, а теперь нет ни одного
@@ -119,7 +123,7 @@ export function watchGuard(prev, cat, g = GUARD, peak = null) {
     const top = peak[k], now = cat.report?.totals?.[k] ?? size(cat[k]);
     if (top && top - now >= g.items.min && (top - now) / top >= g.peak) reasons.push(`${k === 'items' ? 'вещей' : NAME[k]} меньше пика за неделю на ${Math.round((top - now) / top * 100)}%: ${now} из ${top}`);
   }
-  return { block: reasons.length > 0, reasons, lost };
+  return { block: reasons.length > 0, reasons, lost, added };
 }
 
 /** Решение владельца по правке: по ключу или по ключу прошлых версий */

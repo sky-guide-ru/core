@@ -10,6 +10,9 @@ import { buildRoadmap } from '../src/advisor/index.js';
 import { buildGuide } from '../src/guides/index.js';
 import { summarizeForCompare } from '../src/compare.js';
 import { ownercatMember } from './fixtures/ownercat.js';
+import { setCatalog as setMuseumCatalog } from '../src/plan/catalog-link.js';
+import MUSEUM_CATALOG from './fixtures/museum-catalog.json' with { type: 'json' };
+setMuseumCatalog(MUSEUM_CATALOG);
 
 const PRICES = { FANCY_SWORD: 100, ROGUE_SWORD: 500, END_SWORD: 1000, SPEED_WITHER_HELMET: 1e6, SPEED_WITHER_CHESTPLATE: 2e6, SPEED_WITHER_LEGGINGS: 1e6, ASPECT_OF_THE_END: 50_000 };
 const price = id => PRICES[id] || 0;
