@@ -17,7 +17,7 @@ export const SLAYER_COST = {
 };
 // Опыт слеера за босса по тирам (NEU leveling.slayer_boss_xp / slayer_boss_xp_type)
 export const SLAYER_BOSS_XP = { default: [5, 25, 100, 500, 1500], vampire: [10, 25, 60, 120, 150] };
-export const SLAYER_MAX_TIER = { zombie: 5, spider: 5, wolf: 5, enderman: 4, blaze: 4, vampire: 5 };
+export const SLAYER_MAX_TIER = SLAYER_FACTS.tiers; // один источник с catalog/nodes/progress.js
 
 export const SLAYER_INFO = {
   zombie: {

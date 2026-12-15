@@ -57,7 +57,7 @@ export function collectionNodes(collections = {}, names) {
 }
 
 const SLAYER_BOSS = SLAYER_BOSS_BY_KEY;
-const SLAYER_TIERS = { zombie: 5, spider: 5, wolf: 4, enderman: 4, blaze: 4, vampire: 5 };
+const SLAYER_TIERS = SLAYER_FACTS.tiers; // число тиров босса — catalog/data/slayer-facts.json (сверено с вики)
 
 /** Слееры: уровни (опыт из NEU leveling.slayer_xp) и тиры боссов → мобы NEU «*_N_BOSS» */
 export function slayerNodes(leveling = {}, mobs = new Map()) {

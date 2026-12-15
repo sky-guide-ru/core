@@ -2,6 +2,9 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.77
+- catalog: у Sven Packmaster пять тиров (Tier V есть на странице вики, стоимость квеста 100 000); число тиров боссов Slayer — один факт `slayer-facts.json` `tiers`, его читают узлы справочника и боевой гайд (`SLAYER_MAX_TIER`), раньше две копии расходились (4 и 5).
+
 ## 0.5.76
 - catalog: `catalog/bosses.js` — одна таблица боссов Slayer (ключ ↔ префикс босса, гайд); четыре копии (`nodes/progress.js`, `plan/catalog-link.js`, `plan/feasible.js`, `analysis/obtain.js`) заменены ссылкой; `DUNGEON_BOSS` в `obtain.js` — это `BOSS_FLOOR` справочника.
 
@@ -40,6 +43,10 @@
 
 - catalog: у правки факта есть отпечаток ребра на момент правки (`was`, `edgeFingerprint`); если источник потом изменил это ребро, правка владельца остаётся, а ключ попадает в `catalog.facts.drifted`.
 - Слой «правок фактов» владельца над справочником (`catalog/facts.js`): `validateFacts`, `applyFacts` и параметр `buildCatalog({ facts })`. Правка ребра (requires, unlocks, drops…) обязана иметь причину, источник и дату сверки; видна вики, гайдам, «Что делать» и редактору нод.
+
+## 0.5.73
+
+- Дубль из issue #199: цена квеста слееров в `guides/combat/data.js` (`SLAYER_COST`) читается из `catalog/data/slayer-facts.json`, второй таблицы цен больше нет. Вампир остаётся в Motes (вики, Riftstalker Bloodfiend): в справочнике цены лежат монетами. Цены совпали со старыми, на сайте ничего не меняется.
 
 ## 0.5.69
 - market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.
@@ -105,6 +112,7 @@
 - plan: `planView` отдаёт `slayers` — готовность по тирам каждого слеера: оценка, оружие и его вид, броня, питомец, время боя, чего не хватает, правило урона босса с источником.
 - guides: в гайдах слееров блок «Чем бить» — правило урона босса из справочника (и Egg Sacs у Tarantula: Spider Shortbow ×2, Mosquito Shortbow ×3, Duplex ×2).
 - Новость `2026-12-13-slayerbows` с переводом.
+
 ## 0.5.58
 - hypixel-news: `touchedBy(post, cat, { guides })` и `nameIndex(cat)` — «что затронуто» постом Hypixel: вещи и узлы справочника из текста поста, новые имена («Added X»), которых в справочнике нет, затронутые гайды.
 - catalog: `watch.js` — `watchDiff(prev, cat)` разносит правки полей вещей по источнику (`c.from`): из Hypixel входят сразу, остальные (`holdUnreviewed`) держатся на прошлом значении до «Принять»; `changeId`/`fingerprint` — ключ правки.
@@ -177,6 +185,7 @@
 
 - Каркас нового плана «Что делать» на графе (`src/plan/`, пока не подключён к сайту): узлы-состояния по профилю, факты-требования с источником и датой сверки (этажи Catacombs, цепочка Slayers, Kuudra по репутации, острова), рёбра «открывает» с «Зачем сейчас», доступность узла и этап игрока по бою. Тест паритета следит, чтобы ни один шаг старого движка не потерялся. Старый движок работает как раньше.
 - Факты сверены с вики 11.12.2026: Crimson Isle открывается с Combat 22 (не 24), Vampire Slayer открывает Sven T2 (в коде `slayer-vampire` написано T3, расхождение записано в `plan/graph.js`).
+
 ## 0.5.52
 
 - «Что делать»: шаг обмена Fairy Souls у Tia обещал «статы». Награда теперь из справочника (`data/npc-facts.json`): +10 SkyBlock XP за обмен и слот Backpack, если обмен его открывает; место Tia — координаты узла `npc:TIA_THE_FAIRY_NPC`. То же исправлено в шаге «Собери оставшиеся феи» и в гайде «Что делать» (howto).
@@ -381,6 +390,7 @@
 
 - RU: броня по ролям сверена с вики (Tutorial:Archer / Berserk / Right-Click Mage / Tank / Healer Guide, страницы сетов Kuudra). Dungeons: «Классы» — переключатель класса с оружием и бронёй по вики (`CLASS_GEAR` с `armor`, `classesView` отдаёт `switch`); Healer носит Necron, а не Storm (`WITHER_SETS`, `WITHER_FAMILIES`). Kuudra: у каждого сета статы по тирам и тир, с которого он обгоняет сет Wither (`kuudraOvertakes`, `vsFacts`; для Crimson — расчёт удара по статам игрока), в «Звёзды и prestige» — сколько звёзд и Essence осталось до prestige и требования на ношение следующего тира; «свой» сет — тот, что уже есть. Справочник: броня с бонусом к стрелам (Terror, Maxor) получает роль `archer`. План: броня Kuudra подбирается под стиль (`kuudraFamilyFor`), а не всегда Crimson; лучнику из Wither советуется Necron, а не Maxor. `setOwned` в `catalog-kit.js`: сет по любой части и тиру Kuudra.
 - EN: armor by role checked against the wiki. Dungeons: the Classes block is a class switch with weapons and armor; Kuudra: per-tier set stats, the tier where a set overtakes its Wither counterpart, stars and Essence left until prestige; the catalog labels arrow-bonus armor as archer; the plan picks Kuudra armor for the player's style.
+
 ## 0.5.6
 
 - RU: единые названия в текстах — Reforge вместо «реформа», «реофордж», «перековка» и Gemstones вместо «самоцветы» (план улучшений вещи, гайды Fishing, Trophy Fish, Foraging, Diana, Mining, «Заработок», подсказка Reforge). Ключи переводов в `i18n/en` переименованы вместе с текстами, английские тексты не менялись.
@@ -680,7 +690,6 @@
 
 - RU: пошаговое улучшение бура перенесено в Mining; сохранены выбор бура и отметки рецептов. Все варианты Omelette распознаются, Blue Cheese и Sunny Side показаны как варианты. Докупка компонентов отделена от полной цены рецепта; деталь другого бура автоматически не расходуется. Coating доступен для DR-X655 и других буров, исправлен счётчик Polarvoid. Процент чек-листа и условный порядок улучшений больше не названы приростом силы и окупаемостью.
 - EN: moved personal drill upgrade chains into Mining while retaining selection and recipe marks. Recognize all Omelette variants and offer Blue Cheese/Sunny Side choices. Separate missing-component purchases from full recipe cost without consuming another drill's installed parts. Include Coating for X655 and other drills; preserve Polarvoid counts. Clarify checklist progress and heuristic ordering.
-
 
 ## 0.2.124
 

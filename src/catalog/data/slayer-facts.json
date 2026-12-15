@@ -1,5 +1,14 @@
 {
   "$comment": "Цена квеста у Maddox по тирам босса (coins). Сверено с hypixelskyblock.minecraft.wiki 2026-12-12: поле slayer_cost на страницах Revenant Horror, Tarantula Broodfather, Sven Packmaster, Voidgloom Seraph, Inferno Demonlord. Попадает в узел slayer_boss:<слеер>:<тир> как cost.",
+  "tiers": {
+    "zombie": 5,
+    "spider": 5,
+    "wolf": 5,
+    "enderman": 4,
+    "blaze": 4,
+    "vampire": 5
+  },
+  "tiersSource": "Число тиров босса по страницам вики (hypixelskyblock.minecraft.wiki: Revenant_Horror, Tarantula_Broodfather, Sven_Packmaster, Voidgloom_Seraph, Inferno_Demonlord, Riftstalker_Bloodfiend), сверено 15.12.2026. У Sven Tier V есть на странице вики (слот tab5 и slayer_cost5 = 100 000); раньше в справочнике было 4.",
   "costs": {
     "zombie": [
       2000,
