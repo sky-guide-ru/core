@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.73
+
+- Дубль из issue #199: цена квеста слееров в `guides/combat/data.js` (`SLAYER_COST`) читается из `catalog/data/slayer-facts.json`, второй таблицы цен больше нет. Вампир остаётся в Motes (вики, Riftstalker Bloodfiend): в справочнике цены лежат монетами. Цены совпали со старыми, на сайте ничего не меняется.
+
 ## 0.5.69
 - market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.
 - market: «С улучшениями» — один совместимый набор (`upgradeSet`, `rankUpgrades`): по вещи на место, пороги тиков вместе, без цены не как бесплатно.
