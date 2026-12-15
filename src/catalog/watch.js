@@ -6,23 +6,29 @@
 export const WATCH_FIELDS = ['name', 'rarity', 'category', 'stats', 'tieredStats', 'requires', 'gemSlots', 'stars', 'abilities', 'setBonus',
   'npcSell', 'museum', 'obtainment', 'slayerReq', 'gameStage', 'effects'];
 
-const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-/** Короткий отпечаток значения: решение по правке привязано к нему, новое значение — новая проверка */
-export function fingerprint(v) {
-  const s = JSON.stringify(v ?? null);
+import { canonical, sameValue as same, annotate } from './watch-diff.js';
+
+const hash = s => {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(36);
-}
+};
+/** Короткий отпечаток значения: решение по правке привязано к нему, новое значение — новая проверка. Порядок ключей не важен. */
+export const fingerprint = v => hash(canonical(v ?? null));
 export const changeId = (id, field, after) => `${id}|${field}|${fingerprint(after)}`;
+// ключ до 0.5.70 (порядок ключей влиял на отпечаток): старые решения владельца находятся и по нему
+const legacyId = (id, field, after) => `${id}|${field}|${hash(JSON.stringify(after ?? null))}`;
 const fromHypixel = f => f === 'hypixel';
 
 /**
  * Изменения полей вещей между сборками.
- * @returns {{ hypixel: Change[], other: Change[] }}  Change = { id, name, field, from, before, after, key }
+ * Правка Hypixel входит сразу, кроме подозрительной (обрезанный или битый текст, массовое исчезновение): та ждёт проверки, как остальные.
+ * Косметическая правка любого источника входит сразу и идёт отдельным списком.
+ * @returns {{ hypixel: Change[], other: Change[], cosmetic: Change[] }}
+ *  Change = { id, name, field, from, before, after, key, legacyKey?, diff, category, reasons, summary } (watch-diff.js annotate)
  */
 export function watchDiff(prev, cat, { fields = WATCH_FIELDS, max = 500 } = {}) {
-  const out = { hypixel: [], other: [] };
+  const out = { hypixel: [], other: [], cosmetic: [] }, all = [];
   if (!prev?.items || !cat?.items) return out;
   for (const [id, b] of Object.entries(cat.items)) {
     const a = prev.items[id];
@@ -31,12 +37,22 @@ export function watchDiff(prev, cat, { fields = WATCH_FIELDS, max = 500 } = {}) 
       if (same(a[f], b[f])) continue;
       const from = b.from?.[f] || (b[f] == null ? a.from?.[f] || 'removed' : 'derived');
       const ch = { id, name: b.name || id, field: f, from, before: a[f] ?? null, after: b[f] ?? null, key: changeId(id, f, b[f]) };
-      const list = fromHypixel(from) ? out.hypixel : out.other;
-      if (list.length < max) list.push(ch);
+      const old = legacyId(id, f, b[f]);
+      if (old !== ch.key) ch.legacyKey = old;
+      all.push(ch);
     }
+  }
+  annotate(all);
+  // косметика (служебные строки лора, пробелы, регистр, порядок) смысла не меняет: входит сразу и не занимает очередь
+  for (const c of all) {
+    const list = c.category === 'cosmetic' ? out.cosmetic : fromHypixel(c.from) && c.category !== 'suspicious' ? out.hypixel : out.other;
+    if (list.length < max) list.push(c);
   }
   return out;
 }
+
+/** Решение владельца по правке: по ключу или по ключу прошлых версий */
+export const decisionOf = (ch, decisions = {}) => decisions[ch.key] || (ch.legacyKey && decisions[ch.legacyKey]) || null;
 
 /**
  * Придержать непроверенные правки: в cat поле возвращается к прошлому значению, пока решение не «принять».
@@ -46,7 +62,7 @@ export function watchDiff(prev, cat, { fields = WATCH_FIELDS, max = 500 } = {}) 
 export function holdUnreviewed(cat, prev, other, decisions = {}) {
   const out = [];
   for (const ch of other) {
-    const st = decisions[ch.key] || 'wait';
+    const st = decisionOf(ch, decisions) || 'wait';
     if (st !== 'accepted' && cat.items[ch.id] && prev?.items?.[ch.id]) {
       const c = cat.items[ch.id], p = prev.items[ch.id];
       if (p[ch.field] === undefined) delete c[ch.field]; else c[ch.field] = p[ch.field];

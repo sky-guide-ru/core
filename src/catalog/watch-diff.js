@@ -1,0 +1,253 @@
+// Слежение справочника: структурное сравнение «Было → Стало» и категория правки (критическая, значимая, косметическая, подозрительная).
+// Нужно странице «Владельцу → Справочник» и очереди проверки: показать, что именно поменялось (способность, стат, строка описания),
+// не засорять очередь служебными строками лора и не пропускать на сайт битые данные источника.
+// Чистые функции, без хранения и HTTP. Хранение решений — api src/catalog.js.
+
+/** Строка JSON с ключами по алфавиту: порядок ключей не считается изменением */
+export function canonical(v) {
+  if (v === undefined) return 'null';
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  return `{${Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;
+}
+export const sameValue = (a, b) => canonical(a ?? null) === canonical(b ?? null);
+
+/** Поля карточки по-русски (страница «Справочник» и очередь Claude) */
+export const FIELD_LABEL = {
+  name: 'название', rarity: 'редкость', category: 'тип', stats: 'статы', tieredStats: 'статы по уровням', requires: 'требования', gemSlots: 'слоты камней',
+  stars: 'звёзды', abilities: 'способности', setBonus: 'бонус сета', npcSell: 'цена у NPC', museum: 'музей', obtainment: 'как получить', slayerReq: 'требование Slayer',
+  gameStage: 'этап игры', effects: 'описание',
+};
+const KEY_LABEL = {
+  desc: 'описание', name: 'название', trigger: 'кнопка', button: 'кнопка', kind: 'вид', manaCost: 'Mana Cost', manaPct: 'Mana Cost, %', cooldown: 'Cooldown',
+  soulflow: 'Soulflow Cost', damage: 'урон', text: 'текст', node: 'узел', type: 'тип', amount: 'количество', category: 'категория', stage: 'этап',
+};
+const KIND_LABEL = { ability: 'способность', full_set: 'бонус сета', piece: 'бонус вещи', tiered: 'Tiered Bonus', passive: 'пассивка', spirit: 'Spirit Ability', shortbow: 'Shortbow', extra: 'доп. бонус' };
+const statName = k => String(k).split('_').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+const keyLabel = (field, k) => KEY_LABEL[k] || (/stats/i.test(field) || /_/.test(k) ? statName(k) : k);
+const isObj = v => v != null && typeof v === 'object' && !Array.isArray(v);
+const clean = s => String(s).replace(/§./g, '').replace(/\s+/g, ' ').trim();
+
+/** Значение для показа: строка как есть, объект — «ключ: значение» через «; » */
+export function show(v) {
+  if (v == null) return '—';
+  if (typeof v === 'string') return clean(v);
+  if (typeof v !== 'object') return String(v);
+  if (Array.isArray(v)) return v.map(show).join(' · ');
+  if (v.kind && v.name) return `${v.name}${v.desc ? `: ${clean(v.desc)}` : ''}`;
+  return Object.entries(v).filter(([, x]) => x != null).map(([k, x]) => `${k}: ${show(x)}`).join('; ');
+}
+
+// Имя элемента списка: способность по имени, требование по узлу; без имени — по месту в списке
+const ident = x => (isObj(x) ? (x.kind && x.name ? `${x.kind}:${x.name}` : x.name ?? x.id ?? x.node ?? x.key ?? (x.type && x.text ? `${x.type}:${x.text}` : null)) : null);
+const itemLabel = x => (isObj(x) ? (x.kind && x.name ? `${KIND_LABEL[x.kind] || x.kind} «${x.name}»` : `«${x.name ?? x.id ?? x.text ?? x.node ?? x.key ?? x.type}»`) : `«${show(x)}»`);
+
+/** Разница слов: [{ t: 'same'|'del'|'add', s }] (LCS по словам; длинный текст — целиком «было/стало») */
+export function textDiff(a, b) {
+  const A = String(a ?? '').split(/(\s+)/).filter(Boolean), B = String(b ?? '').split(/(\s+)/).filter(Boolean);
+  if (A.length * B.length > 160_000) return [...(A.length ? [{ t: 'del', s: A.join('') }] : []), ...(B.length ? [{ t: 'add', s: B.join('') }] : [])];
+  const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = [];
+  const push = (t, s) => { const last = out[out.length - 1]; if (last && last.t === t) last.s += s; else out.push({ t, s }); };
+  let i = 0, j = 0;
+  while (i < A.length && j < B.length) {
+    if (A[i] === B[j]) { push('same', A[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) push('del', A[i++]); else push('add', B[j++]);
+  }
+  while (i < A.length) push('del', A[i++]);
+  while (j < B.length) push('add', B[j++]);
+  return out;
+}
+
+// похожесть строк по общим словам (0…1): «Grants +10 Pet Growth» ~ «Grants +15 Pet Growth» — одна строка, изменённая
+function similar(a, b) {
+  const wa = clean(a).toLowerCase().split(' '), wb = new Set(clean(b).toLowerCase().split(' '));
+  const common = wa.filter(w => wb.has(w)).length;
+  return common / Math.max(wa.length, wb.size, 1);
+}
+
+/**
+ * Структурное сравнение двух значений поля.
+ * @returns {Op[]} Op = { op: 'added'|'removed'|'changed'|'moved', path: string[], before?, after?, words? }
+ *  path — подписи по-русски («способность «Wither Impact»», «описание»); before/after — для показа; words — разница слов у текста.
+ */
+export function diffValue(a, b, { field = '', path = [] } = {}) {
+  if (sameValue(a, b)) return [];
+  const none = v => v == null || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
+  if (none(a)) return [{ op: 'added', path, after: show(b), value: b }];
+  if (none(b)) return [{ op: 'removed', path, before: show(a), value: a }];
+  if (typeof a === 'string' && typeof b === 'string') return [{ op: 'changed', path, before: clean(a), after: clean(b), words: textDiff(clean(a), clean(b)) }];
+  if (Array.isArray(a) && Array.isArray(b)) return diffList(a, b, field, path);
+  if (isObj(a) && isObj(b)) {
+    const out = [];
+    for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])]) out.push(...diffValue(a[k], b[k], { field, path: [...path, keyLabel(field, k)] }));
+    return out;
+  }
+  return [{ op: 'changed', path, before: show(a), after: show(b), ...(typeof a === 'string' || typeof b === 'string' ? { words: textDiff(show(a), show(b)) } : {}) }];
+}
+
+function diffList(a, b, field, path) {
+  const out = [];
+  const objs = [...a, ...b].every(isObj) && [...a, ...b].every(x => ident(x) != null);
+  const idA = a.map(x => (objs ? ident(x) : canonical(typeof x === 'string' ? clean(x) : x)));
+  const idB = b.map(x => (objs ? ident(x) : canonical(typeof x === 'string' ? clean(x) : x)));
+  const uniq = l => new Set(l).size === l.length;
+  if (!uniq(idA) || !uniq(idB)) {
+    // повторы в списке: сравнение по месту
+    const n = Math.max(a.length, b.length);
+    for (let i = 0; i < n; i++) out.push(...diffValue(a[i], b[i], { field, path: [...path, `${i + 1}-я строка`] }));
+    return out;
+  }
+  const gone = [], fresh = [];
+  idA.forEach((id, i) => { const j = idB.indexOf(id); if (j < 0) gone.push(i); else if (objs) out.push(...diffValue(a[i], b[j], { field, path: [...path, itemLabel(a[i])] })); });
+  idB.forEach((id, j) => { if (!idA.includes(id)) fresh.push(j); });
+  // строки, похожие друг на друга, — одна изменённая строка, а не «убрали + добавили»
+  if (!objs) {
+    for (const i of [...gone]) {
+      if (typeof a[i] !== 'string') continue;
+      let best = -1, score = 0.5;
+      for (const j of fresh) { if (typeof b[j] !== 'string') continue; const s = similar(a[i], b[j]); if (s > score) { score = s; best = j; } }
+      if (best >= 0) {
+        out.push({ op: 'changed', path: [...path, `строка ${i + 1}`], before: clean(a[i]), after: clean(b[best]), words: textDiff(clean(a[i]), clean(b[best])) });
+        gone.splice(gone.indexOf(i), 1); fresh.splice(fresh.indexOf(best), 1);
+      }
+    }
+  }
+  // замена одного элемента другим с тем же местом (способность A → способность B) — так и показываем
+  if (objs && gone.length === 1 && fresh.length === 1) {
+    const [x, y] = [a[gone[0]], b[fresh[0]]];
+    out.push({ op: 'changed', path: [...path, `${itemLabel(x)} → ${itemLabel(y)}`], before: show(x), after: show(y), words: textDiff(show(x), show(y)), replaced: true });
+    gone.length = 0; fresh.length = 0;
+  }
+  for (const i of gone) out.push({ op: 'removed', path: [...path, itemLabel(a[i])], before: show(a[i]), value: a[i] });
+  for (const j of fresh) out.push({ op: 'added', path: [...path, itemLabel(b[j])], after: show(b[j]), value: b[j] });
+  // всё совпало по составу, но значения не равны: только порядок
+  if (!out.length) {
+    const sorted = l => l.map(canonical).sort().join('|');
+    if (sorted(a.map(x => (typeof x === 'string' ? clean(x) : x))) === sorted(b.map(x => (typeof x === 'string' ? clean(x) : x)))) {
+      const moved = a.map(x => clean(show(x))).join('') === b.map(x => clean(show(x))).join('') ? null : { op: 'moved', path, before: a.map(show).join(' · '), after: b.map(show).join(' · ') };
+      if (moved) out.push(moved);
+    }
+  }
+  return out;
+}
+
+// ── Категории ─────────────────────────────────────────────────────────────────────────────
+
+/** Категории правки: что пропускать, что смотреть первым */
+export const CATEGORIES = {
+  critical: 'критическая', significant: 'значимая', cosmetic: 'косметическая', suspicious: 'подозрительная',
+};
+// цифры игры: статы, способности, рецепты, требования, шансы, цены
+const CRITICAL_FIELDS = new Set(['stats', 'tieredStats', 'requires', 'abilities', 'setBonus', 'gemSlots', 'stars', 'slayerReq', 'rarity', 'npcSell']);
+// поля, исчезновение которых целиком — потеря данных, а не правка
+const LOSS_FIELDS = new Set(['stats', 'tieredStats', 'requires', 'abilities', 'setBonus', 'gemSlots', 'museum', 'obtainment', 'effects']);
+/** Служебные подсказки лора («Right-click to equip!», «This item can be reforged!») — не факты игры */
+export const SERVICE_LINE = /^(?:(?:Right|Left|Middle|Shift|Shift[- ]Right|Shift[- ]Left)[- ]?[Cc]lick|Click)\b[^.]*!?(?: \([^)]*\))?$/;
+const numbers = s => (clean(s).match(/[+-]?\d[\d,]*(?:\.\d+)?%?/g) || []).join(' ');
+const strings = v => (v == null ? [] : typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : isObj(v) ? Object.values(v).flatMap(strings) : []);
+// без служебных строк, регистра, пробелов, точки в конце и порядка строк
+const norm = v => {
+  if (v == null || (Array.isArray(v) && !v.length)) return null;
+  if (typeof v === 'string') return clean(v).toLowerCase().replace(/[.!]+$/, '');
+  if (Array.isArray(v)) { const l = v.filter(x => !(typeof x === 'string' && SERVICE_LINE.test(clean(x)))).map(norm); return !l.length ? null : l.every(x => typeof x === 'string') ? l.sort() : l; }
+  if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, norm(x)]));
+  return v;
+};
+const q = s => `«${s.length > 70 ? `${s.slice(0, 67)}…` : s}»`;
+
+/** Повтор вида «Reaper Mask and Reaper Mask», «Primordial Helmet and Primordial Helmet» */
+export function doubledPhrase(s) {
+  const m = /\b([A-Z][\w']*(?: [A-Z][\w']*){0,4}) (?:and|or|,) \1\b/.exec(clean(s));
+  return m ? m[0] : null;
+}
+/** Обрезанный текст: новое — начало старого («…upgrade Rat Pets to» вместо «…to Mythic rarity.») */
+export function truncated(before, after) {
+  const a = clean(before), b = clean(after);
+  return b.length >= 3 && a.length - b.length >= 4 && a.startsWith(b);
+}
+const GARBAGE = /\{[A-Z_]{2,}\}|\[object Object\]|\bundefined\b|\bNaN\b|\bLevel 00\b|�/;
+
+/**
+ * Категория одной правки и почему.
+ * @param {{ field, before, after, from? }} ch
+ * @param {Op[]} [ops] diffValue(before, after)
+ * @returns {{ category: keyof CATEGORIES, reasons: string[] }}
+ */
+export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.field })) {
+  const { field, before, after } = ch;
+  const sus = [];
+  for (const o of ops) {
+    if (o.op === 'changed' && typeof o.before === 'string' && typeof o.after === 'string' && truncated(o.before, o.after)) sus.push(`текст обрезан: ${q(o.after)}`);
+  }
+  const was = new Set(strings(before).map(doubledPhrase).filter(Boolean));
+  for (const s of strings(after)) { const d = doubledPhrase(s); if (d && !was.has(d)) sus.push(`повтор в тексте: ${q(d)}`); }
+  for (const s of strings(after)) if (GARBAGE.test(s) && !strings(before).some(x => x === s)) sus.push(`битый текст: ${q(clean(s))}`);
+  const empty = v => v == null || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
+  if (LOSS_FIELDS.has(field) && !empty(before) && empty(after)) sus.push(`поле «${FIELD_LABEL[field] || field}» пропало целиком`);
+  else if (isObj(before) && isObj(after) && Object.keys(before).length >= 3 && Object.keys(after).length <= Object.keys(before).length / 2) sus.push(`поле «${FIELD_LABEL[field] || field}»: пропала половина и больше`);
+  if (sus.length) return { category: 'suspicious', reasons: sus };
+
+  // косметика: то же самое без служебных строк, регистра, пробелов и порядка
+  if (sameValue(norm(before), norm(after))) {
+    const svc = [...strings(after), ...strings(before)].map(clean).filter(s => SERVICE_LINE.test(s));
+    const why = svc.length ? `только служебная строка ${q(svc[0])}` : ops.every(o => o.op === 'moved') ? 'только порядок' : 'только оформление (пробелы, регистр, точка)';
+    return { category: 'cosmetic', reasons: [why] };
+  }
+  const nb = numbers(strings(before).join(' ')), na = numbers(strings(after).join(' '));
+  if (CRITICAL_FIELDS.has(field)) {
+    const removed = ops.filter(o => o.op === 'removed').map(o => o.path.at(-1));
+    return { category: 'critical', reasons: removed.length ? [`убрано: ${removed.slice(0, 3).join(', ')}`] : [`${FIELD_LABEL[field] || field}: значения изменились`] };
+  }
+  if (nb !== na) return { category: 'critical', reasons: [`числа в тексте: ${nb || '—'} → ${na || '—'}`] };
+  return { category: 'significant', reasons: [`${FIELD_LABEL[field] || field}: текст изменился`] };
+}
+
+/** Сколько вещей должно потерять одно и то же в одной сборке, чтобы это считалось массовым исчезновением */
+export const MASS = 5;
+
+/**
+ * Дописать к правкам diff (ops), category, reasons и summary. Массовое исчезновение одного и того же поля
+ * (≥ MASS вещей за сборку) — подозрительно, даже если по одной вещи выглядит правдоподобно.
+ * Меняет список на месте и возвращает его.
+ */
+export function annotate(list) {
+  const lost = new Map();
+  for (const c of list) {
+    c.diff = diffValue(c.before, c.after, { field: c.field });
+    Object.assign(c, classify(c, c.diff));
+    // что именно пропало: имя способности, стат; иначе само поле
+    for (const o of c.diff.filter(x => x.op === 'removed')) {
+      const what = o.path.length ? o.path.at(-1) : Array.isArray(o.value) ? o.value.map(itemLabel).join(', ') : FIELD_LABEL[c.field] || c.field;
+      const k = `${c.field}|${what}`;
+      lost.set(k, [...(lost.get(k) || []), c]);
+    }
+  }
+  for (const [k, l] of lost) {
+    if (l.length < MASS) continue;
+    const what = k.slice(k.indexOf('|') + 1);
+    for (const c of l) {
+      const why = `сразу у ${l.length} вещей пропало: ${what}`;
+      // «пропало целиком» у каждой вещи — то же самое, что общая причина
+      c.reasons = c.category === 'suspicious' ? c.reasons.filter(r => !/пропало целиком$/.test(r)) : [];
+      c.category = 'suspicious';
+      if (!c.reasons.includes(why)) c.reasons.unshift(why);
+    }
+  }
+  for (const c of list) c.summary = summarize(c.diff);
+  return list;
+}
+
+/** Коротко одной строкой: «Tiered Bonus «Deepness Within»: убрано; описание: «…» → «…»» */
+export function summarize(ops, max = 3) {
+  const part = o => {
+    const at = o.path.length ? `${o.path.join(' · ')}: ` : '';
+    const cut = s => (String(s).length > 60 ? `${String(s).slice(0, 57)}…` : s);
+    if (o.op === 'added') return `${at}добавлено «${cut(o.after)}»`;
+    if (o.op === 'removed') return `${at}убрано «${cut(o.before)}»`;
+    if (o.op === 'moved') return `${at}другой порядок`;
+    return `${at}${cut(o.before)} → ${cut(o.after)}`;
+  };
+  if (!ops.length) return 'без изменений';
+  return ops.slice(0, max).map(part).join('; ') + (ops.length > max ? ` и ещё ${ops.length - max}` : '');
+}
