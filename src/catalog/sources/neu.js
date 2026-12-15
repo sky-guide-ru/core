@@ -2,6 +2,10 @@
 // Чистые функции: на входе Map id → предмет NEU в том виде, как его разбирает src/neu.js (parseItem).
 import { itemStats } from '../../calc/stats.js';
 import { wikiDropAmount, dropAmount } from '../drop-counts.js';
+import { SERVICE_LINE } from '../watch-diff.js';
+
+// строка редкости внизу лора: «MYTHIC», «LEGENDARY DUNGEON SWORD» — вся строка заглавными; «MYTHIC rarity.» — это текст описания
+const RARITY_FOOTER = /^(?:VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|ULTIMATE|SPECIAL|ADMIN)(?: [A-Z][A-Z0-9 _-]*)?$/;
 
 const SLOTS = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'];
 const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -87,7 +91,7 @@ export function abilitiesFromLore(lore = []) {
     if ((m = /^Mana Cost: ([\d,.]+)(%)?/.exec(l))) { if (m[2]) a.manaPct = Number(m[1]); else a.manaCost = Number(m[1].replace(/,/g, '')); }
     else if ((m = /^Cooldown: ([\d.]+)s/.exec(l))) a.cooldown = Number(m[1]);
     else if ((m = /^Soulflow Cost: ([\d,]+)/.exec(l))) a.soulflow = Number(m[1].replace(/,/g, ''));
-    else if (/^(This item can be reforged|Gemstones?:|❣|Requires )/.test(l) || /^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)\b/.test(l)) a = null;
+    else if (/^(This item can be reforged|Gemstones?:|❣|Requires )/.test(l) || RARITY_FOOTER.test(l)) a = null;
     else a.text.push(l);
   }
   for (const x of out) {
@@ -109,11 +113,11 @@ const STAT_SKIP = /^(Gear Score|Gemstones?|Teleport|Island|Mob Types|Specialty|F
 export function loreBlocks(lore = []) {
   const stats = {}, effects = [];
   let para = [];
-  const flush = () => { if (para.length) { const t = tidy(para.join(' ')); if (t && !NOT_EFFECT.test(t)) effects.push(t); } para = []; };
+  const flush = () => { if (para.length) { const t = tidy(para.join(' ')); if (t && !NOT_EFFECT(t)) effects.push(t); } para = []; };
   for (const raw of lore) {
     const l = strip(raw).trim();
     if (!l) { flush(); continue; }
-    if (/^((?:Item )?Ability|Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus):|^(This item can be reforged|❣|☠|Requires |Right-click to use your class ability)|^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)\b/.test(l)) {
+    if (/^((?:Item )?Ability|Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus):|^(This item can be reforged|❣|☠|Requires |Right-click to use your class ability)/.test(l) || RARITY_FOOTER.test(l)) {
       if (effects.length || para.length || Object.keys(stats).length) break; else continue;
     }
     const m = /^([A-Z][A-Za-z' ]{1,30}): ([+-]?[\d,]+(?:\.\d+)?)(%|s)?(?:\s|$)/.exec(l);
@@ -125,7 +129,8 @@ export function loreBlocks(lore = []) {
   return { stats, effects };
 }
 const STAT_ALIAS = { speed: 'walk_speed', crit_chance: 'critical_chance', crit_damage: 'critical_damage', health_regen: 'health_regeneration', trophy_chance: 'trophy_fish_chance', ability_damage: 'ability_damage_percent', bonus_attack_speed: 'attack_speed' };
-const NOT_EFFECT = /^(Collection Item|Brewing Ingredient|Right-click to view recipes!|Click to view recipes!)$/;
+// не описание: служебные подсказки лора («Right-click to equip!», «Click to view recipes!») и пометки
+const NOT_EFFECT = t => /^(Collection Item|Brewing Ingredient)$/.test(t) || SERVICE_LINE.test(t);
 // значки статов в лоре — символы из личной области Unicode (U+E000…): убираем, иначе «from  Animal mobs»
 const tidy = t => t.replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').replace(/\s+([.,!?%])/g, '$1').trim();
 

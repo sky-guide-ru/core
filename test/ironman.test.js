@@ -1,5 +1,6 @@
 // Ironman, Stranded, Bingo: свои варианты плана и «Заработка», обычный профиль — без изменений.
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { buildRoadmap } from '../src/advisor/index.js';
 import { npcCoinOffer, obtainHint } from '../src/lib/npc-shop.js';
@@ -170,6 +171,9 @@ import { tamingCapPlan } from '../src/analysis/pet-score.js';
 import { analyzeMinions } from '../src/minions/index.js';
 import { analyzeEssence } from '../src/stash/index.js';
 import { rawValue } from '../src/market/crops.js';
+import { setCatalog as setMuseumCatalog } from '../src/plan/catalog-link.js';
+import MUSEUM_CATALOG from './fixtures/museum-catalog.json' with { type: 'json' };
+setMuseumCatalog(MUSEUM_CATALOG);
 
 test('Dark Auction: у Ironman есть, у Stranded и Bingo нет (вики)', () => {
   assert.equal(profileMode('ironman').darkAuction, true);
@@ -197,7 +201,7 @@ test('Миньоны без рынка: доход дропа по цене NPC,
 });
 
 test('Essence без рынка: без цены Bazaar и без строки «Bazaar — покупка…»', () => {
-  const o = { constants: {}, price: id => (id === 'ESSENCE_SPIDER' ? 1000 : 0) };
+  const o = { catalog: JSON.parse(readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8')), price: id => (id === 'ESSENCE_SPIDER' ? 1000 : 0) };
   const spider = r => r.types.find(t => t.type === 'SPIDER');
   const normal = spider(analyzeEssence({ essence: { SPIDER: 10 } }, o));
   assert.equal(normal.price, 1000);
