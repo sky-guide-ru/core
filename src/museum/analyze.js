@@ -30,10 +30,10 @@ export function milestoneOf(xp) {
 
 /**
  * @param {Object} m  member (server/parse/profile.js): m.museum = { status, keys, borrowing, special, value, appraisal }
- * @param {Object} [o]  { constants, price(id) → монеты, name(id) → имя, owned: Map id → [{ ...item, where }], full: true — список всех записей }
+ * @param {Object} [o]  { catalog, price(id) → монеты, name(id) → имя, owned: Map id → [{ ...item, where }], full: true — список всех записей }
  */
 export function analyzeMuseum(m, o = {}) {
-  const cat = museumCatalog(o.constants);
+  const cat = museumCatalog(o.catalog);
   const price = id => { try { const v = Number(o.price?.(id)); return Number.isFinite(v) && v > 0 ? v : 0; } catch { return 0; } };
   const name = id => o.name?.(id) || String(id).toLowerCase().split('_').map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
   const mu = m?.museum;
@@ -196,7 +196,7 @@ function specialOwned(cat, owned, inMuseum) {
  * @returns {null | { entry, cat, catRu, xp, status: 'donated'|'borrowed'|'counted'|'missing'|'special'|'special-donated'|'unknown', via?, set?, gain? }}
  */
 export function museumItemStatus(m, itemId, o = {}) {
-  const cat = museumCatalog(o.constants);
+  const cat = museumCatalog(o.catalog);
   const ids = cat.byItem.get(itemId) || [];
   const mu = m?.museum;
   if (!ids.length) {

@@ -756,6 +756,9 @@
  "Набралось 30 минут за месяц — доход способа считается по этим записям; у способов на удаче нужно дольше.": "After 30 minutes logged in a month, the method's income uses these records; luck-heavy methods need longer.",
  "Для Scatha, Crystal Nucleus и Slayer можно записать число червей, ранов или боссов — тогда хватит 30 минут.": "For Scatha, Crystal Nucleus and Slayer you can log the number of worms, runs or bosses — then 30 minutes are enough.",
  "Над способами в [Заработке](money) три подборки: выгодное, надёжное и перспективное.": "Above the methods in [Money](money) there are three picks: profitable, reliable and promising.",
+ "Forge: запасы считаются один раз": "Forge: stock counted once",
+ "В [Вики](wiki) способ Forge не считает один и тот же материал из хранилищ дважды.": "In the [Wiki](wiki), the Forge method no longer counts the same stored material twice.",
+ "Шанс лута боссов Catacombs указан по каждому сундуку, как на вики игры.": "Catacombs boss loot chances are listed per chest, as on the game wiki.",
  "Vanquisher и удочки: точнее советы": "Vanquisher and fishing rods: more accurate advice",
  "«Охота на Vanquisher» в [Заработке](money) считает 2 Nether Star с босса, а не 3.": "“Vanquisher hunting” in [Money](money) counts 2 Nether Stars per boss, not 3.",
  "Первая ступень удочки в плане — Rod of the Sea: Auger Rod в игре уже не получить.": "The first rod tier in the plan is the Rod of the Sea: the Auger Rod can no longer be obtained in the game."

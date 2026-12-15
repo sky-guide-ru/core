@@ -7,6 +7,8 @@ import { isGoal, statusOf, stateOf, playerStage, REQUIRES, OPENS, unverified, re
 // справочник-срез: источники вещей целей берутся из его рёбер (в api подключается живой справочник)
 setCatalog(JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8')));
 import { PARITY, parityOf } from '../src/plan/parity.js';
+import { essenceShops } from '../src/catalog/essence.js';
+import { getCatalog } from '../src/plan/catalog-link.js';
 import { ownercatMember } from './fixtures/ownercat.js';
 import { newbieMember } from './fixtures/newbie.js';
 
@@ -382,7 +384,7 @@ test('питомцы — цели графа: родитель там, отку�
 test('Essence: цель на каждый магазин перков, у каждой есть источник в другой ветке', async () => {
   const { goalEdges } = await import('../src/plan/tree.js');
   const { MILESTONES } = await import('../src/plan/graph.js');
-  const shops = JSON.parse(fs.readFileSync(new URL('../src/stash/data/essenceshops.json', import.meta.url)));
+  const shops = essenceShops(getCatalog());
   const SKIPPED = new Set(['SAFARI']); // магазин Critter Safari (июль 2026): источников в справочнике пока нет
   const NO_ZONE = new Set(); // способ в справочнике описан текстом без острова: зона появится, когда факту допишут `where`
   let linked = 0;

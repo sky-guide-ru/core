@@ -199,7 +199,7 @@ export function build(m, ctx) {
   // «ты здесь»: этап вещей с лучшего пройденного этажа (F1–F3 ранние, F4–F6 середина, F7 и Master Mode поздние)
   const here = guest || highestF == null ? null : topM === 7 ? 'endgame' : topM || highestF >= 7 ? 'late' : hereByLevel(highestF, [0, 3, 6]);
   let ess = null;
-  if (v1) { try { ess = analyzeEssence(m, { constants: constants(ctx), price: ctx.price, name: ctx.name, owned: ctx.owned }); } catch { ess = null; } }
+  if (v1) { try { ess = analyzeEssence(m, { catalog: ctx.catalog, price: ctx.price, name: ctx.name, owned: ctx.owned }); } catch { ess = null; } }
   const V = v1 ? {
     stats: cataStatsView({ d, cata, cataL, cls, clsName, clsLvl, topLabel, runs }),
     floors: floorsView(ctx, { d, cata, bosses: FLOORS.map(x => x.boss), icons: FLOORS.map(x => x.loot?.[0]), isOpen: fOpen, nextFloor: nextF, tips: FLOOR_TIPS }),

@@ -1,6 +1,7 @@
 // Связь графа плана со справочником (`catalog/`): откуда берётся вещь, считается по рёбрам справочника, а не по своей копии.
 // Справочник подключает тот, у кого он есть (api — живой, тесты — срез `test/fixtures/plan-catalog.json`): `setCatalog(cat)`.
 // Без справочника источников у целей нет (план по уровням и этажам работает), но и межветочных рёбер от вещей тоже.
+import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
 import COLL from '../collections/data/resource.json' with { type: 'json' };
 
 let CAT = null;
@@ -70,7 +71,7 @@ const norm = id => String(id).replace(':', '-');
 const colOf = new Map(); // id вещи → категория коллекции
 for (const [cat, c] of Object.entries(COLL.collections)) for (const id of Object.keys(c.items)) colOf.set(norm(id), cat);
 
-const BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_PACKMASTER: 'wolf', VOIDGLOOM_SERAPH: 'enderman', INFERNO_DEMONLORD: 'blaze', RIFTSTALKER_BLOODFIEND: 'vampire' };
+const BOSS = SLAYER_KEY_BY_BOSS;
 // моб справочника → цель маршрута, где его встречают (решение о маршруте, не факт о вещи)
 const MOB_GOAL = { THUNDER_SC: 'mob:THUNDER_SC', LORD_JAWBUS_SC: 'mob:LORD_JAWBUS_SC', GHOST_MONSTER: 'island:mining_3', SUPERIOR_ENDER_DRAGON_BOSS: 'mob:SUPERIOR_ENDER_DRAGON_BOSS', SUPERIOR_LOST_ADVENTURER_MINIBOSS: 'mob:SUPERIOR_ENDER_DRAGON_BOSS',
   SCARED_SKELETON_MONSTER: 'floor:F0', MAGMA_SLUG_SC: 'item:STARTER_LAVA_ROD', MOOGMA_SC: 'item:STARTER_LAVA_ROD', LAVA_FLAME_SC: 'item:STARTER_LAVA_ROD', TAURUS_SC: 'item:STARTER_LAVA_ROD',

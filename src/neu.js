@@ -15,6 +15,7 @@ export const neu = {
   items: new Map(),       // id -> item
   constants: {},          // leveling, misc, pets, ...
   loadedAt: 0,
+  fetchedAt: 0,           // когда скачан архив NEU-REPO (дата данных NEU для споров источников в справочнике)
   source: 'none',
 };
 
@@ -91,6 +92,13 @@ export function loadNeuDir(dir) {
   return { items, constants };
 }
 
+/** Загрузить уже скачанный архив NEU без сети (отдельный процесс пересчёта контрольных профилей, catalog/impact-run.js) */
+export function loadNeuZip(zipPath) {
+  const { items, constants } = loadFromZip(zipPath);
+  Object.assign(neu, { items, constants, loadedAt: Date.now(), fetchedAt: fs.statSync(zipPath).mtimeMs, source: 'zip' });
+  return neu;
+}
+
 export async function loadNeu({ force = false } = {}) {
   fs.mkdirSync(config.dataDir, { recursive: true });
   const zipPath = path.join(config.dataDir, 'neu-repo.zip');
@@ -106,7 +114,7 @@ export async function loadNeu({ force = false } = {}) {
   }
   if (fs.existsSync(zipPath)) {
     const { items, constants } = loadFromZip(zipPath);
-    Object.assign(neu, { items, constants, loadedAt: Date.now(), source: 'zip' });
+    Object.assign(neu, { items, constants, loadedAt: Date.now(), fetchedAt: fs.statSync(zipPath).mtimeMs, source: 'zip' });
     console.log(`[NEU] загружено предметов: ${items.size}`);
     return;
   }

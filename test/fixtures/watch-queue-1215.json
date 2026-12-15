@@ -1,0 +1,257 @@
+{
+ "_note": "Очередь «на проверке» с sky-guide.ru 15.12.2026 (поле hypixel убрано). Для test/catalog-watch.test.js.",
+ "changes": [
+  {
+   "id": "ANGLER_BELT",
+   "name": "Angler Belt",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 0"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_BELT",
+   "name": "Angler Belt",
+   "field": "effects",
+   "from": "neu",
+   "before": null,
+   "after": [
+    "Right-click to equip!"
+   ]
+  },
+  {
+   "id": "ANGLER_CLOAK",
+   "name": "Angler Cloak",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 0"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_CLOAK",
+   "name": "Angler Cloak",
+   "field": "effects",
+   "from": "neu",
+   "before": null,
+   "after": [
+    "Right-click to equip!"
+   ]
+  },
+  {
+   "id": "ANGLER_HELMET",
+   "name": "Angler Helmet",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 00"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_LEGGINGS",
+   "name": "Angler Leggings",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 00"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_BOOTS",
+   "name": "Angler Boots",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 00"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_CHESTPLATE",
+   "name": "Angler Chestplate",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 00"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_BRACELET",
+   "name": "Angler Bracelet",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 0"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_BRACELET",
+   "name": "Angler Bracelet",
+   "field": "effects",
+   "from": "neu",
+   "before": null,
+   "after": [
+    "Right-click to equip!"
+   ]
+  },
+  {
+   "id": "ANGLER_NECKLACE",
+   "name": "Angler Necklace",
+   "field": "abilities",
+   "from": "neu",
+   "before": [
+    {
+     "kind": "tiered",
+     "name": "Deepness Within",
+     "trigger": null,
+     "button": "passive",
+     "desc": "Gain 6❤ per Fishing level. Fishing: Level 0"
+    }
+   ],
+   "after": null
+  },
+  {
+   "id": "ANGLER_NECKLACE",
+   "name": "Angler Necklace",
+   "field": "effects",
+   "from": "neu",
+   "before": null,
+   "after": [
+    "Right-click to equip!"
+   ]
+  },
+  {
+   "id": "PET_ITEM_COMBAT_SKILL_BOOST_COMMON",
+   "name": "Common Combat Growth Boost",
+   "field": "effects",
+   "from": "neu",
+   "before": [
+    "Consumed on use",
+    "Pet Items can boost pets in many powerful ways! A pet can only hold one Pet Item, but you can swap it at any time! The pet must be visible to apply the item!",
+    "Grants +10 Pet Growth from Combat.",
+    "Right-click on your summoned pet to give it this item!"
+   ],
+   "after": [
+    "Consumed on use",
+    "Pet Items can boost pets in many powerful ways! A pet can only hold one Pet Item, but you can swap it at any time! The pet must be visible to apply the item!",
+    "Grants +15 Pet Growth from Combat.",
+    "Right-click on your summoned pet to give it this item!"
+   ]
+  },
+  {
+   "id": "RAT_JETPACK",
+   "name": "Rat Jetpack",
+   "field": "effects",
+   "from": "neu",
+   "before": [
+    "Use at Kat to upgrade Rat Pets to Mythic rarity."
+   ],
+   "after": [
+    "Use at Kat to upgrade Rat Pets to"
+   ]
+  },
+  {
+   "id": "BLADE_OIL",
+   "name": "Blade Oil",
+   "field": "effects",
+   "from": "neu",
+   "before": [
+    "Reforge Stone Combinable in Anvil",
+    "Applies the Slippery reforge when combined with a Melee Weapon.",
+    "Grants the following stats that scale with the item's rarity: Speed ☯ Combat Wisdom",
+    "Slippery Curse Combat XP gained while using this weapon doesn't count toward Slayer Quests.",
+    "Right-click to view rarity scaling!"
+   ],
+   "after": [
+    "Reforge Stone Combinable in Anvil",
+    "Applies the Slippery reforge when combined with a Melee Weapon.",
+    "Grants the following stats that scale with the item's rarity: Speed ☯ Combat Wisdom",
+    "Slippery Bonus Grants +1% ☯ Combat Wisdom but Combat XP gained while using this doesn't count towards Slayer Quests.",
+    "Right-click to view rarity scaling!"
+   ]
+  },
+  {
+   "id": "REAPER_ONI_MASK",
+   "name": "Oni Reaper Mask Skin",
+   "field": "effects",
+   "from": "neu",
+   "before": [
+    "Combinable in Anvil",
+    "Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil.",
+    "This skin can be applied to Reaper Mask.",
+    "This skin is animated!"
+   ],
+   "after": [
+    "Combinable in Anvil",
+    "Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil.",
+    "This skin can be applied to Reaper Mask and Reaper Mask.",
+    "This skin is animated!"
+   ]
+  },
+  {
+   "id": "PRIMORDIAL_HUNTER",
+   "name": "Hunter Skin",
+   "field": "effects",
+   "from": "neu",
+   "before": [
+    "Combinable in Anvil",
+    "Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil.",
+    "This skin can be applied to Primordial Helmet."
+   ],
+   "after": [
+    "Combinable in Anvil",
+    "Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil.",
+    "This skin can be applied to Primordial Helmet and Primordial Helmet."
+   ]
+  }
+ ]
+}

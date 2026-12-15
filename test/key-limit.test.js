@@ -167,3 +167,19 @@ test('ownerRefreshDue: на паузе ключа — только чтобы п
     assert.equal(ownerRefreshDue(10 * 3600_000, { every: 60_000, paused }), false, 'профиль есть — ждём сброса');
   } finally { Object.assign(state, saved); }
 });
+
+test('Mojang «нет такого»: 204 без тела — ошибка со status 204, без повтора; 429 с maxWaitMs 0 — сразу', async () => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  try {
+    globalThis.fetch = async () => { calls++; return new Response(null, { status: 204 }); };
+    await assert.rejects(getJson('https://sessionserver.mojang.com/x', { retries: 1 }), e => e.status === 204);
+    assert.equal(calls, 1);
+    calls = 0;
+    globalThis.fetch = async () => { calls++; return new Response('{}', { status: 429, headers: { 'retry-after': '10' } }); };
+    const t = Date.now();
+    await assert.rejects(getJson('https://api.mojang.com/x', { retries: 1, maxWaitMs: 0 }), e => e.status === 429 && e.retryAfterSec === 10);
+    assert.equal(calls, 1);
+    assert.ok(Date.now() - t < 500);
+  } finally { globalThis.fetch = real; }
+});
