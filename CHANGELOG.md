@@ -10,6 +10,21 @@
 - catalog: защита сборки `watchGuard` — пропали вещи (≥25 или 1%), способы получения, связи или узлы графа (≥5%), вещи потеряли все способы получения: сборку не ставить, остаётся прошлая. Пропавшая вещь — правка `*item` (ITEM): до решения остаётся на сайте; «пропало сразу N вещей» — подозрительная.
 - catalog: сборка новой версией core (`watchDiff(..., { coreChanged })`): правки из источников, чьи данные не менялись (тот же коммит NEU/SkyHanni), входят как правки кода (`code`); обновившийся одновременно источник и вики держатся на проверке.
 - catalog, NEU: служебные подсказки лора («Right-click to equip!» и т.п.) не идут в описание; строка «MYTHIC rarity.» больше не обрывает текст как строка редкости.
+## 0.5.73
+
+- Дубль из issue #199: цена квеста слееров в `guides/combat/data.js` (`SLAYER_COST`) читается из `catalog/data/slayer-facts.json`, второй таблицы цен больше нет. Вампир остаётся в Motes (вики, Riftstalker Bloodfiend): в справочнике цены лежат монетами. Цены совпали со старыми, на сайте ничего не меняется.
+## 0.5.72
+
+- Дубль из issue #199: Essence читает справочник. `stash/data/essenceshops.json` (копия NEU) удалён; перки магазинов и цены читает `catalog/essence.js` (`essenceShops`, узлы `essence:*`), звёзды вещей — из `card.stars` (upgrade_costs Hypixel), а не из NEU `essencecosts`. `plan/essence.js` берёт перки оттуда же. Факты о магазинах (NPC, текст «где магазин», зона) переехали из `stash/essence-info.js` в `catalog/data/essence-facts.json`; в `essence-info.js` остались только тексты «что / где взять / на что тратить».
+- Сверка с вики: у перка Axed (Forest Essence) цена 5 000, а не 10 000: копия NEU была старой (вики, History 0.28). Остальные 10 магазинов и звёзды 529 вещей совпали со старыми данными.
+## 0.5.71
+
+- Дубль из issue #199: музей читает справочник. `museum/data/museum-neu.json` (копия NEU `constants/museum.json`) удалён; записи, XP, сеты брони, высшие тиры и синонимы строит `catalog/museum.js` (`museumData(cat)`) из `museum_data` Hypixel. `museumCatalog(catalog)` берёт справочник аргументом или из `plan/catalog-link`; без справочника музей пуст. Карточка предмета: `museum.sets` ({ сет: XP }, вещь бывает в двух сетах) и `museum.mapped` (синонимы).
+- Сверка со старым файлом: все 637 записей, XP, 141 сет, 224 высших тира, 21 синоним и состав всех сетов совпали. Данные Hypixel путают 10 сетов (Blaze, Crimson Hunter, Sponge, Fisherman, Monster Raider/Hunter, Tarantula, Party, у Ender и Snow Suit нет вещей Equipment), их состав и XP лежат в `catalog/data/museum-facts.json` по вики. Новый Special Item: Hub Fishing Challenge Flyer.
+## 0.5.70
+
+- catalog: у правки факта есть отпечаток ребра на момент правки (`was`, `edgeFingerprint`); если источник потом изменил это ребро, правка владельца остаётся, а ключ попадает в `catalog.facts.drifted`.
+- Слой «правок фактов» владельца над справочником (`catalog/facts.js`): `validateFacts`, `applyFacts` и параметр `buildCatalog({ facts })`. Правка ребра (requires, unlocks, drops…) обязана иметь причину, источник и дату сверки; видна вики, гайдам, «Что делать» и редактору нод.
 
 ## 0.5.69
 - market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.

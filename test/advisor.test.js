@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildRoadmap, buildProgressMap, advise, diffRoadmaps, collectionTiersFromResources } from '../src/advisor/index.js';
 import { ownercatMember, PRICES } from './fixtures/ownercat.js';
+import { setCatalog as setMuseumCatalog } from '../src/plan/catalog-link.js';
+import MUSEUM_CATALOG from './fixtures/museum-catalog.json' with { type: 'json' };
+setMuseumCatalog(MUSEUM_CATALOG);
 
 const price = id => PRICES[id] || 0;
 const ACC = { highestMp: 1009, cheapestNext: [{ id: 'X_RING', name: 'X Ring', gain: 8, price: 400_000, perMp: 50_000 }], notRecombCount: 3, recombPrice: 6.5e6, recombGain: 15 };
