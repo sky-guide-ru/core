@@ -10,6 +10,12 @@
 - catalog: `catalog/data/mining-facts.json` (зоны гемов, перки питомцев, способности, Lapidary, Front Loaded).
 - guides: Mining Master — Flawed, Gemstone Infusion — 120 с.
 - news: «Заработок»: точнее гемы и Diana (RU и EN).
+- market: главная цифра `coinsPerHour` = середина диапазона (среднее геометрическое) везде; части дохода приводятся к ней (`norm`); сводка плана с разбросом отдельно.
+- market: `luckShare` = null без разбора (0 только у способов без дропа, `NO_DROP_LUCK`); мини-боссы и Magma Boss Crimson Isle — разбор по дропу с шансом на убийство.
+- market: свои сессии `?sessions=id:минуты:монеты[:сессий[:действий]]` (`parseSessionsQuery`, `sessionsQueryError`, `personalRate`); свой темп (`action`, `actionRate`) × ожидание модели; порог минут по частоте редкого дропа (`sessionsMinutesNeeded`, `sessionsNeed`, не больше 100 ч).
+- market: Slayer — тир по 5+ победам (`PROVEN_KILLS`), доля побед, оценка следующего тира по `slayerPlan`.
+- market: `moneyPlan.next` без убыточных и ориентиров, `methodTier`; подборки `moneyPlan.picks` (выгодное, надёжное, перспективное; бюджет, монеты и Powder раздельно).
+- news: «Заработок» по своим сессиям, «Что выбрать сейчас», Slayer по своим победам (RU и EN).
 
 ## 0.5.68
 - i18n: перевод вкладки «Путь» страницы «Что делать» (`client-pages-RoutePlan.json`).
