@@ -2,6 +2,18 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.78
+- catalog: споры источников — если Hypixel и NEU по-разному пишут редкость или стат вещи, проигравшее значение сохраняется в `card.alt` (разное написание одной редкости — VERY SPECIAL, SUPREME/DIVINE, UNOBTAINABLE/ADMIN — не спор, `rarityKey`).
+- neu: `neu.fetchedAt` — когда скачан архив NEU-REPO.
+- catalog: `disputes.js` — `listDisputes` (спор с ключом, текущим значением, ссылкой на вики и влиянием на граф), `applyDisputeDecisions` (взять NEU, своё значение с обоснованием, оставить Hypixel, отложить; `card.decided`), `validateDecision`.
+- catalog: показатели достоверности `healthReport` и списки вещей к ним `healthItems`: редкость и статы из Hypixel, вещи только из NEU, споры, подтверждённые пробелы, причины по правилу и по факту, этап по редкости, неприменимые вещи отдельно; поиск `findItems` по id и названию.
+- catalog: контрольные профили `control-profiles.js` — новичок, середина, поздний, Ironman, Stranded, Bingo; без имён, закреплённые.
+- catalog: `impact.js` — что сборка меняет в «Что делать», советах плана, снаряжении, Greenhouse, Заработке и гайдах (`profileOutputs`, `diffOutputs`); объяснение фактом справочника (`factDiff`, `because`/`maybe`); проблемы советов: убрано из игры, нет способа, требование в пустоту, требования по кругу (`checkProblems`, `requireCycles`); `impactReport`. Считать отдельным процессом `impact-run.js` (одни часы, цены и NEU для обеих версий).
+- neu: `loadNeuZip` — загрузить скачанный архив без сети.
+- catalog: стат, поправленный по вики (`stat-facts.json`), спором не считается; своё значение — редкость из словаря, стат — число (запятая тоже); `findItems` принимает `extraIds` (русский поиск items-ru).
+- catalog: `impact.js` — у двух вещей одно название («Nether Star»: CORRUPTED_NETHER_STAR и NETHER_STAR) — по названию берётся та, у которой есть способ получения; если таких несколько, название не сопоставляется (была ложная проблема «Nether Star: нет способа получения»).
+- catalog: основание причины «нет способа получения» — `card.why.noSource`: `fact` (сверено, `stage-facts.json`) или `rule` (подобрано правилом). В `attribution` копирайт SkyHanni — как в их LICENSE.
+
 ## 0.5.77
 - catalog: у Sven Packmaster пять тиров (Tier V есть на странице вики, стоимость квеста 100 000); число тиров боссов Slayer — один факт `slayer-facts.json` `tiers`, его читают узлы справочника и боевой гайд (`SLAYER_MAX_TIER`), раньше две копии расходились (4 и 5).
 

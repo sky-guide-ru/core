@@ -8,3 +8,4 @@ export { createResolver } from './ids.js';
 export { applyLabels, labelsReport, nodeLabel, rolesFromStats, STAGES, BRANCHES, ROLES, GAME_STAGE } from './labels.js';
 export { watchDiff, watchGuard, holdUnreviewed, changeId, fingerprint, decisionOf, WATCH_FIELDS, ITEM, GUARD } from './watch.js';
 export { annotate, classify, diffValue, textDiff, summarize, canonical, CATEGORIES, FIELD_LABEL, SERVICE_LINE } from './watch-diff.js';
+export { listDisputes, applyDisputeDecisions, validateDecision, disputeKey, healthReport, healthItems, findItems, notApplicable, HEALTH } from './disputes.js';

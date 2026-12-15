@@ -247,13 +247,14 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const c of cards.values()) {
     if (c.sources.length) continue;
     const f = factOf(c.id);
-    if (f?.none) { c.noSource = f.none; continue; }
+    if (f?.none) { c.noSource = f.none; c.why = { ...c.why, noSource: 'fact' }; continue; }
     if (!f?.how || (f.stage == null && !f.agree)) continue;
     const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, id: `obtainment:${c.id}` };
     sources.push(s); c.sources.push(s.id);
   }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра
-  for (const c of cards.values()) if (!c.sources.length && !c.noSource) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) c.noSource = r; }
+  // основание причины: fact — сверено с вики (stage-facts.json), rule — подобрано правилом noSourceReason по признакам вещи, никем не проверено
+  for (const c of cards.values()) if (!c.sources.length && !c.noSource) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) { c.noSource = r; c.why = { ...c.why, noSource: 'rule' }; } }
   // что Hypixel API не показывает — исследовать модом
   const srcById = new Map(sources.map(x => [x.id, x]));
   for (const c of cards.values()) { const r = researchReasons(c, id => srcById.get(id)); if (r.length) c.modResearch = r; }
@@ -381,7 +382,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     version: new Date(now).toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(now).slice(-6),
     builtAt: now,
     inputs: { hypixel: hypixel.lastUpdated || null, neu: neu.commit || null, skyhanni: skyhanni.commit || null, wiki: wiki.loadedAt || ((wiki.data || wiki).mob_drops ? 1 : null), neuItems: neuItems.size, hypixelItems: hyItems.size },
-    attribution: ['NotEnoughUpdates-REPO (MIT, © Moulberry)', 'SkyHanni-REPO (MIT, © SkyHanni contributors)', 'Hypixel Public API resources', 'Hypixel SkyBlock Wiki — только факты: дроп, лут, места мобов (CC BY-NC-SA 3.0)'],
+    attribution: ['NotEnoughUpdates-REPO (MIT, © Moulberry)', 'SkyHanni-REPO (MIT, © 2022 hannibal2)', 'Hypixel Public API resources', 'Hypixel SkyBlock Wiki — только факты: дроп, лут, места мобов (CC BY-NC-SA 3.0)'],
     items: Object.fromEntries(cards),
     sources: Object.fromEntries(sources.map(s => [s.id, s])),
     nodes: Object.fromEntries(nodes),
