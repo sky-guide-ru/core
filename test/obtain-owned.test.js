@@ -42,3 +42,22 @@ test('whereOwned: все хранилища, мешки и питомцы; за�
   assert.deepEqual(takeOwned(pool, 'X', 20), { have: 13, where: [['эндер-сундук', 2], ['рюкзак 3', 1], ['мешки', 10]] });
   assert.deepEqual(takeOwned(pool, 'X', 1), { have: 0, where: [] });
 });
+
+// Один запас тратится один раз и на дереве Forge: одинаковый материал в двух ингредиентах не считается дважды
+// (раньше у Forge на каждый ингредиент заводился свой запас, у обычного крафта — общий на всё дерево).
+test('Forge: общий материал двух ингредиентов берётся из запасов один раз', () => {
+  const rec = (a, b) => ({ type: 'crafting', A1: `${a}:5`, A2: `${b}:5`, A3: '', B1: '', B2: '', B3: '', C1: '', C2: '', C3: '' });
+  const items2 = new Map(Object.entries({
+    TOP_FORGE: { id: 'TOP_FORGE', name: 'Top Forge', recipes: [{ type: 'forge', inputs: ['PART_A:1', 'PART_B:1'], duration: 60 }] },
+    TOP_CRAFT: { id: 'TOP_CRAFT', name: 'Top Craft', recipes: [{ type: 'crafting', A1: 'PART_A:1', A2: 'PART_B:1', A3: '', B1: '', B2: '', B3: '', C1: '', C2: '', C3: '' }] },
+    PART_A: { id: 'PART_A', name: 'Part A', recipes: [rec('RAW', 'RAW')] },
+    PART_B: { id: 'PART_B', name: 'Part B', recipes: [rec('RAW', 'RAW')] },
+    RAW: { id: 'RAW', name: 'Raw', recipes: [] },
+  }));
+  const buy2 = id => id === 'RAW' ? { price: 10, market: 'bazaar' } : null;
+  const member = { inv: { sacks: { RAW: 10 } } }; // нужно 10 + 10, есть 10
+  const haveRaw = tree => { let n = 0; const walk = x => { if (x.id === 'RAW') n += x.have || 0; (x.children || []).forEach(walk); }; tree.forEach(walk); return n; };
+  const tree = (id, kind) => buildObtainGuide(id, { items: items2, constants: {}, buy: buy2, member }).methods.find(m => m.kind === kind).steps.find(s => s.tree).tree;
+  assert.equal(haveRaw(tree('TOP_CRAFT', 'craft')), 10, 'крафт: запас один на всё дерево');
+  assert.equal(haveRaw(tree('TOP_FORGE', 'forge')), 10, 'Forge: тот же запас не должен считаться дважды');
+});
