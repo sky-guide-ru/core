@@ -153,11 +153,18 @@ export const SERVICE_LINE = /^(?:(?:Right|Left)[- ]?[Cc]lick (?:to (?:equip|open
 const numbers = s => (clean(s).match(/[+-]?\d[\d,]*(?:\.\d+)?%?/g) || []).join(' ');
 const strings = v => (v == null ? [] : typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : isObj(v) ? Object.values(v).flatMap(strings) : []);
 // без служебных строк, регистра, пробелов, точки в конце и порядка строк
-const norm = v => {
+// Порядок строк лора, чисел, звёзд значим («Tier I: +5», «Tier II: +10») — не сортируем. Без порядка сравниваются только
+// именованные способности и бонусы (их порядок в лоре смысла не несёт). Регистр не важен только в тексте (TEXT_FIELDS), не в id.
+const TEXT_FIELDS = new Set(['name', 'effects', 'obtainment', 'setBonus', 'abilities']);
+const norm = (v, text) => {
   if (v == null || (Array.isArray(v) && !v.length)) return null;
-  if (typeof v === 'string') return clean(v).toLowerCase().replace(/[.!]+$/, '');
-  if (Array.isArray(v)) { const l = v.filter(x => !(typeof x === 'string' && SERVICE_LINE.test(clean(x)))).map(norm); return !l.length ? null : l.every(x => typeof x === 'string') ? l.sort() : l.sort((x, y) => (canonical(x) < canonical(y) ? -1 : 1)); }
-  if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, norm(x)]));
+  if (typeof v === 'string') { const t = clean(v).replace(/[.!]+$/, ''); return text ? t.toLowerCase() : t; }
+  if (Array.isArray(v)) {
+    const l = v.filter(x => !(typeof x === 'string' && SERVICE_LINE.test(clean(x)))).map(x => norm(x, text));
+    if (!l.length) return null;
+    return l.every(x => isObj(x) && x.kind && x.name) ? l.sort((x, y) => (canonical(x) < canonical(y) ? -1 : 1)) : l;
+  }
+  if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'node' || k === 'id' ? x : norm(x, text)]));
   return v;
 };
 const q = s => `«${s.length > 70 ? `${s.slice(0, 67)}…` : s}»`;
@@ -190,7 +197,7 @@ export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.fi
   const was = new Set(strings(before).map(doubledPhrase).filter(Boolean));
   for (const s of strings(after)) { const d = doubledPhrase(s); if (d && !was.has(d)) sus.push(`повтор в тексте: ${q(d)}`); }
   for (const s of strings(after)) if (GARBAGE.test(s) && !strings(before).some(x => x === s)) sus.push(`битый текст: ${q(clean(s))}`);
-  const cosmetic = sameValue(norm(before), norm(after));
+  const cosmetic = sameValue(norm(before, TEXT_FIELDS.has(field)), norm(after, TEXT_FIELDS.has(field)));
   const empty = v => v == null || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
   // поле пропало целиком — потеря данных, если в нём было что-то кроме служебных строк
   if (!cosmetic && LOSS_FIELDS.has(field) && !empty(before) && empty(after)) sus.push(`поле «${FIELD_LABEL[field] || field}» пропало целиком`);

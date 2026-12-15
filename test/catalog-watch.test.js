@@ -66,7 +66,7 @@ test('порядок ключей объекта — не изменение; п
   assert.equal(fingerprint({ b: 1, a: 2 }), fingerprint({ a: 2, b: 1 }));
   const ops = diffValue(['one line', 'two line'], ['two line', 'one line'], { field: 'effects' });
   assert.deepEqual(ops.map(o => o.op), ['moved']);
-  assert.equal(classify({ field: 'effects', before: ['one line', 'two line'], after: ['two line', 'one line'] }).category, 'cosmetic');
+  assert.notEqual(classify({ field: 'effects', before: ['one line', 'two line'], after: ['two line', 'one line'] }).category, 'cosmetic', 'порядок строк лора значим');
 });
 
 test('статы: изменение по имени стата', () => {
@@ -116,9 +116,9 @@ test('косметика входит сразу отдельным списко
   const p = { items: {} }, n = { items: {} };
   for (let i = 0; i < 4; i++) { p.items[`C${i}`] = { effects: ['Use it.', 'Right-click to equip!'], from: { effects: 'neu' } }; n.items[`C${i}`] = { effects: ['Use it.'], from: { effects: 'neu' } }; }
   p.items.R = { effects: ['Deals +10% damage.'], from: { effects: 'neu' } }; n.items.R = { effects: ['Deals +20% damage.'], from: { effects: 'neu' } };
-  const d = watchDiff(p, n, { max: 2 });
+  const d = watchDiff(p, n);
   assert.deepEqual(d.other.map(c => c.id), ['R']);
-  assert.equal(d.cosmetic.length, 2);
+  assert.equal(d.cosmetic.length, 4, 'все в списке — для истории');
   holdUnreviewed(n, p, d.other, {});
   assert.deepEqual(n.items.C0.effects, ['Use it.']);
 });
@@ -153,7 +153,7 @@ test('массовое удаление служебных строк — кос
 test('всё, что ждёт проверки, придерживается целиком, даже сверх max', () => {
   const p = { items: {} }, n = { items: {} };
   for (let i = 0; i < 8; i++) { p.items[`R${i}`] = { effects: [`Deals +${i}% damage.`], from: { effects: 'neu' } }; n.items[`R${i}`] = { effects: [`Deals +${i + 10}% damage.`], from: { effects: 'neu' } }; }
-  const d = watchDiff(p, n, { max: 2 });
+  const d = watchDiff(p, n);
   assert.equal(d.other.length, 8);
   holdUnreviewed(n, p, d.other, {});
   assert.deepEqual(n.items.R7.effects, ['Deals +7% damage.']);
@@ -275,4 +275,56 @@ test('числа и смысл — никогда не косметика', () =
     assert.notEqual(classify({ field: 'effects', before: a, after: b }).category, 'cosmetic', `${a} → ${b}`);
   }
   assert.equal(classify({ field: 'effects', before: ['Heals 5 HP.', 'Right-click to equip!'], after: ['Heals 5 HP'] }).category, 'cosmetic');
+});
+
+// ── Вторая независимая проверка 15.12 ──
+test('правка, ждущая решения, не уходит «от кода» при следующем обновлении core', () => {
+  const p = { inputs: { neu: 'b' }, items: { X: { abilities: [ab('A', 'Deals 100.')], from: { abilities: 'neu' } } } };
+  const n = { inputs: { neu: 'b' }, items: { X: { abilities: [ab('A', 'Deals 900.')], from: { abilities: 'neu' } } } };
+  const first = watchDiff({ ...p, inputs: { neu: 'a' } }, n);
+  const held = new Set(first.other.map(c => c.key));
+  const d = watchDiff(p, n, { coreChanged: true, held });
+  assert.equal(d.code.length, 0);
+  assert.equal(d.other.length, 1);
+});
+
+test('отклонённая владельцем правка Hypixel (и косметика) не входит снова', () => {
+  const p = { items: { X: { name: 'Aspect of the End', from: { name: 'hypixel' } } } };
+  const n = { items: { X: { name: 'Aspect Of The End', from: { name: 'hypixel' } } } };
+  const key = watchDiff(p, n).cosmetic[0].key;
+  const d = watchDiff(p, n, { decisions: { [key]: 'rejected' } });
+  assert.equal(d.other.length, 1);
+  assert.equal(d.hypixel.length + d.cosmetic.length, 0);
+});
+
+test('ключ удаления зависит от прошлого значения: «принять» не действует на будущие удаления', () => {
+  assert.notEqual(changeId('X', '*item', null, { name: 'A' }), changeId('X', '*item', null, { name: 'B' }));
+  assert.notEqual(changeId('X', 'stats', null, { a: 1 }), changeId('X', 'stats', null, { a: 2 }));
+});
+
+test('порядок чисел, звёзд и регистр id — не косметика', () => {
+  assert.notEqual(classify({ field: 'effects', before: ['Tier I:', '+5 Strength', 'Tier II:', '+10 Strength'], after: ['Tier I:', '+10 Strength', 'Tier II:', '+5 Strength'] }).category, 'cosmetic');
+  assert.notEqual(classify({ field: 'tieredStats', before: { defense: [70, 80] }, after: { defense: [80, 70] } }).category, 'cosmetic');
+  assert.notEqual(classify({ field: 'stars', before: [[{ essence: 'WITHER', amount: 15 }], [{ essence: 'WITHER', amount: 65 }]], after: [[{ essence: 'WITHER', amount: 65 }], [{ essence: 'WITHER', amount: 15 }]] }).category, 'cosmetic');
+  assert.notEqual(classify({ field: 'requires', before: [{ type: 'skill', node: 'skill:combat:5' }], after: [{ type: 'skill', node: 'SKILL:COMBAT:5' }] }).category, 'cosmetic');
+});
+
+test('защита считает пропавшие ключи, а не сальдо; ловит медленную потерю от пика; без раздела — блок', () => {
+  const e = n => [...Array(n)].map((_, i) => ({ from: `a${i}`, to: 'b', type: 't' }));
+  const items = many(100, () => ({ name: 'x' }));
+  const p = { items, sources: {}, edges: e(100), nodes: {} };
+  const swapped = { ...p, edges: [...e(100).slice(50), ...[...Array(50)].map((_, i) => ({ from: `z${i}`, to: 'b', type: 't' }))] };
+  assert.match(watchGuard(p, swapped).reasons.join(' '), /пропало связей графа: 50 из 100/);
+  const slow = { ...p, edges: e(96) };
+  assert.equal(watchGuard(p, slow).block, false);
+  assert.equal(watchGuard(p, slow, undefined, { edges: 200 }).block, true);
+  assert.equal(watchGuard(p, { edges: [], sources: {}, nodes: {} }).block, true);
+});
+
+test('защита не срабатывает на настоящем справочнике сама на себя', async () => {
+  const zlib = await import('node:zlib');
+  const f = '/mnt/project-files/catalog-snapshot/catalog.json.gz';
+  if (!fs.existsSync(f)) return;
+  const c = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));
+  assert.equal(watchGuard(c, structuredClone(c)).block, false);
 });
