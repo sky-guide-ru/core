@@ -40,14 +40,14 @@
  "Дешевле всего сейчас: {0} — {1} монет": "Cheapest right now: {0} — {1} coins",
  "{0} Полная страница на вики Hypixel SkyBlock →": "{0} Full page on the Hypixel SkyBlock wiki →",
  "{0} Найти на вики Hypixel SkyBlock →": "{0} Find on the Hypixel SkyBlock wiki →",
- "Макс. шанс": "Max chance",
  "Наибольший базовый шанс": "Highest base chance",
  " лучший шанс": " best chance",
  "Как читать таблицу": "How to read the table",
  "Выделен сундук с наибольшим базовым шансом: чем он выше, тем реже нужно повторять забег. Цена — монеты за открытие сундука.": "The chest with the highest base chance is highlighted: the higher it is, the fewer runs you need. Price is the coins to open the chest.",
- "«Базовый шанс» — без бонусов. «Макс. шанс» — с максимальными бонусами (S+, Treasure Talisman и другие). Числа не складываются и не смешиваются.": "“Base chance” is without bonuses. “Max chance” is with maximum bonuses (S+, Treasure Talisman and others). The numbers are never added or mixed.",
  "Источник: {0}, таблица {1}. Данные выгружены {2}. {3}": "Source: {0}, table {1}. Data exported {2}. {3}",
  "Сверены с вики {0}.": "Checked against the wiki {0}.",
- "Сверка с вики не проводилась.": "Not checked against the wiki yet.",
- "Справочник собран {0}; пересборка не означает сверку.": "Catalog built {0}; a rebuild is not a check."
+ "Справочник собран {0}; пересборка не означает сверку.": "Catalog built {0}; a rebuild is not a check.",
+ "С макс. бонусами": "With max bonuses",
+ "«Базовый шанс» — без бонусов. «С макс. бонусами» — с максимальными бонусами (S+, Treasure Talisman и другие); он бывает и ниже базового — так указано на вики. Числа не складываются и не смешиваются.": "“Base chance” is without bonuses. “With max bonuses” is with maximum bonuses (S+, Treasure Talisman and others); it can be lower than the base chance, as listed on the wiki. The numbers are never added or mixed.",
+ "Эти значения с вики не сверены.": "These values have not been checked against the wiki."
 }

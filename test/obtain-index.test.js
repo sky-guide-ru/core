@@ -183,6 +183,30 @@ test('цена сундука: неизвестная — null («нет дан�
   assert.equal(s.chests[0].coins, null);
   assert.equal(s.prov.dataAt, 1000);
   assert.equal(s.prov.builtAt, 5000);
-  assert.equal(s.prov.verifiedAt, '2026-12-15'); // сверка — из verification.json, а не из даты сборки
+  assert.equal(s.prov.verifiedAt, null); // этой записи в verification.json нет — сверкой не считается, пересборка тоже
   assert.notEqual(s.prov.verifiedAt, s.prov.builtAt);
+});
+
+test('сверка привязана к значениям: изменилось число — отметка «сверено» у записи пропадает', async () => {
+  const { chestRowKey, chestRowHash, verifiedAtFor } = await import('../src/catalog/verify.js');
+  const src = { output: 'BONZO_MASK', where: 'floor:F1', chests: [{ chest: 'Obsidian Chest', coins: 1250000, chance: 0.043757, chanceMax: 0.064354 }, { chest: 'Emerald Chest', coins: 1100000, chance: 0.014085, chanceMax: 0.024051 }] };
+  const V = { verifiedAt: '2026-12-15', rows: { [chestRowKey(src)]: chestRowHash(src) } };
+  assert.equal(verifiedAtFor(V, src), '2026-12-15');
+  // порядок сундуков не важен
+  assert.equal(verifiedAtFor(V, { ...src, chests: [...src.chests].reverse() }), '2026-12-15');
+  // вики поменяла шанс, цену, максимум или добавила сундук — запись больше не считается сверенной
+  for (const edit of [c => { c[0].chance = 0.05; }, c => { c[0].coins = 1; }, c => { c[1].chanceMax = 0.03; }, c => c.push({ chest: 'Gold Chest', coins: 1, chance: 0.1, chanceMax: 0.1 })]) {
+    const chests = JSON.parse(JSON.stringify(src.chests)); edit(chests);
+    assert.equal(verifiedAtFor(V, { ...src, chests }), null);
+  }
+  assert.equal(verifiedAtFor(V, { ...src, where: 'floor:M1' }), null); // другой этаж не проверялся
+  assert.equal(verifiedAtFor(null, src), null);
+});
+
+test('среднее число попыток: при 67,9178% — 1,47, а не 1; от десяти — целое', () => {
+  const its = { PRIZE: { id: 'PRIZE', name: 'Prize', recipes: [] }, MOB_MONSTER: { id: 'MOB_MONSTER', name: 'Mob', recipes: [{ type: 'drops', name: '§aMob', level: 1, panorama: 'hub', drops: [{ id: 'PRIZE', chance: '67.9178%' }] }] },
+    RARE: { id: 'RARE', name: 'Rare', recipes: [] }, RARE_MONSTER: { id: 'RARE_MONSTER', name: 'Mob2', recipes: [{ type: 'drops', name: '§aMob2', level: 1, panorama: 'hub', drops: [{ id: 'RARE', chance: '6.699%' }] }] } };
+  const text = id => buildObtainGuide(id, { items: new Map(Object.entries(its)), constants: {}, collections: new Map(), buy: () => null }).methods.find(m => m.kind === 'drop').steps.map(s => s.text).join(' ');
+  assert.match(text('PRIZE'), /~1,47 убийства/);
+  assert.match(text('RARE'), /~15 убийств/);
 });

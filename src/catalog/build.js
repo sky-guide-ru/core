@@ -5,6 +5,7 @@ import { makeCard, armorSets } from './card.js';
 import { neuSources, isPseudo, loreEventSources } from './sources/neu.js';
 import { skyhanniData } from './sources/skyhanni.js';
 import { wikiSources } from './sources/wiki.js';
+import { verifiedAtFor } from './verify.js';
 import { createResolver, nameIndex } from './ids.js';
 import { vanillaSources } from './sources/vanilla.js';
 import { skillNodes, collectionNodes, slayerNodes, dungeonNodes, treeNodes } from './nodes/progress.js';
@@ -168,8 +169,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const neuCraft = new Set(neuSrc.filter(s => s.kind === 'craft').map(s => resolve(s.output) || s.output));
   // лут сундуков Catacombs: вики главнее (все сундуки этажа и шанс на ран), NEU — только чего у вики нет (питомцы, книги с другим именем)
   // происхождение числа: сайт, таблица, дата выгрузки (dataAt), дата фактической сверки с вики (verifiedAt, из
-  // data/verification.json) и дата сборки справочника (builtAt). Пересборка сверкой не считается: verifiedAt без записи — null.
-  for (const s of wk.sources) if (s.kind === 'dungeon_chest') s.prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: wiki.loadedAt || null, verifiedAt: VERIFIED.catacombs_loot?.verifiedAt || null, builtAt: now };
+  // data/verification.json: только для записей, у которых значения совпадают с проверенными по хешу) и дата сборки справочника (builtAt). Пересборка сверкой не считается: verifiedAt без записи — null.
+  for (const s of wk.sources) if (s.kind === 'dungeon_chest') s.prov = { site: 'hypixelskyblock.minecraft.wiki', table: 'catacombs_loot', dataAt: wiki.loadedAt || null, verifiedAt: verifiedAtFor(VERIFIED.catacombs_loot, s), builtAt: now };
   const wikiChest = new Set(wk.sources.filter(s => s.kind === 'dungeon_chest').map(s => `${s.output}|${s.where}`));
   neuSrc = neuSrc.filter(s => !(s.kind === 'dungeon_chest' && wikiChest.has(`${resolve(s.output) || s.output}|${s.where}`)));
   // требование к дропу знает только вики («Requires Zombie Slayer 7»): переносим его на тот же дроп из NEU

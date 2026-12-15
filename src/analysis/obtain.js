@@ -582,14 +582,17 @@ export function buildObtainGuide(id, ctx) {
     else if (c.have) steps.push({ text: c.have[0].toUpperCase() + c.have.slice(1) + '.' });
     if (c.event) steps.push({ text: c.event, warn: true });
     const lv = d.levels.sort((a, b) => a - b);
-    const tries = pct && pct < 100 ? Math.max(1, Math.round(100 / pct)) : null;
+    // среднее число попыток: до 10 — с сотыми (67,9% → 1,47, а не 1), дальше целым
+    const tries0 = pct && pct < 100 ? 100 / pct : null;
+    const tries = tries0 == null ? null : tries0 < 10 ? Math.max(1, Math.round(tries0 * 100) / 100) : Math.round(tries0);
+    const pl = (n, a, b, c) => (Number.isInteger(n) ? plural(n, a, b, c) : b); // дробное число — родительный единственного: «1,47 рана»
     const boss = !!DUNGEON_BOSS[d.mob];
     // босс этажа: вещь не «выбивается», а лежит в сундуке награды после боя (F7 и M7 — разные шансы)
     const bf = boss ? `${/Master Mode/i.test(d.name) ? 'M' : 'F'}${DUNGEON_BOSS[d.mob]}` : null;
     const amt = d.amount ? tx` по ${amountRu(d.amount).slice(1)} шт.` : '';
     steps.push({ text: boss
-      ? tx`Проходи ${bf} и открывай ${d.chest || tx`сундуки награды`}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${plural(tries, 'ран', 'рана', 'ранов')} на один дроп` : ''}.`
-      : tx`${slayer ? 'Побеждай' : 'Убивай'} ${d.name}${lv.length && !slayer ? tx` (ур. ${lv.join('/')})` : ''}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${slayer ? plural(tries, 'босс', 'босса', 'боссов') : plural(tries, 'убийство', 'убийства', 'убийств')} на один дроп` : ''}.` });
+      ? tx`Проходи ${bf} и открывай ${d.chest || tx`сундуки награды`}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${pl(tries, 'ран', 'рана', 'ранов')} на один дроп` : ''}.`
+      : tx`${slayer ? 'Побеждай' : 'Убивай'} ${d.name}${lv.length && !slayer ? tx` (ур. ${lv.join('/')})` : ''}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${slayer ? pl(tries, 'босс', 'босса', 'боссов') : pl(tries, 'убийство', 'убийства', 'убийств')} на один дроп` : ''}.` });
     // сколько в среднем приносит один заход по цене рынка — чтобы сравнить с покупкой
     // без известного количества оценку не показываем: подставленная «1 шт.» врёт для дропа пачками (Revenant Flesh и т.п.)
     const per = pct != null && d.amount ? (d.amount.min + d.amount.max) / 2 * pct / 100 : null;
