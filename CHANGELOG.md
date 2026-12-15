@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.71
+
+- Дубль из issue #199: музей читает справочник. `museum/data/museum-neu.json` (копия NEU `constants/museum.json`) удалён; записи, XP, сеты брони, высшие тиры и синонимы строит `catalog/museum.js` (`museumData(cat)`) из `museum_data` Hypixel. `museumCatalog(catalog)` берёт справочник аргументом или из `plan/catalog-link`; без справочника музей пуст. Карточка предмета: `museum.sets` ({ сет: XP }, вещь бывает в двух сетах) и `museum.mapped` (синонимы).
+- Сверка со старым файлом: все 637 записей, XP, 141 сет, 224 высших тира и 21 синоним совпали. Расходятся состав 6 сетов (Blaze, Crimson Hunter, End, Monster Raider, Snow Suit, Sponge) и один Special Item (Hub Fishing Challenge Flyer): в данных Hypixel и в NEU они разные. Список — в PR.
+
 ## 0.5.69
 - market: одна метрика сравнения (`rankPerHour`, `coinsPerHourRange`), метка `fit`, ориентир не обгоняет посчитанные; `startKnown`/`startUnknown` вместо «без вложений» при неизвестном.
 - market: «С улучшениями» — один совместимый набор (`upgradeSet`, `rankUpgrades`): по вещи на место, пороги тиков вместе, без цены не как бесплатно.
