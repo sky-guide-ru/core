@@ -71,12 +71,31 @@ export function createPlayers(o) {
     return e;
   }
 
+  // Поиск ника у Mojang: одинаковые вопросы, пришедшие разом, ждут один ответ, а отказ помнится недолго.
+  // 15.12.2026 250 запросов /api/state с одним ником пришли за 0,06 с, каждый спросил Mojang сам, Mojang ответил 429,
+  // и все 250 висели по 33 с. Теперь к Mojang уходит один вопрос, а «нет такого» и «слишком часто» сразу идут посетителю.
+  const pendingNames = new Map(); // ник в нижнем регистре → обещание ответа Mojang
+  const missedNames = new Map();  // ник в нижнем регистре → { err, until }
+  const MISS_MS = { NOT_FOUND: 10 * MIN, RATE: MIN, NETWORK: 30_000 };
+
   async function uuidOf(name) {
     const own = o.owner().player;
     if (own && (own.name?.toLowerCase() === name.toLowerCase() || own.uuid === name.replace(/-/g, '').toLowerCase())) return own;
     const k = name.toLowerCase();
     const c = names.get(k);
     if (c && clock() - c.at < 24 * 60 * MIN) return c;
+    const miss = missedNames.get(k);
+    if (miss && clock() < miss.until && !c) throw miss.err;
+    let p = pendingNames.get(k);
+    if (!p) {
+      p = lookupName(name, c).finally(() => pendingNames.delete(k));
+      pendingNames.set(k, p);
+    }
+    return p;
+  }
+
+  async function lookupName(name, c) {
+    const k = name.toLowerCase();
     let r;
     // По uuid (так открываются кооп-соседи) ник спрашиваем у сервера сессий Mojang
     const asUuid = /^[0-9a-f]{32}$/i.test(name.replace(/-/g, '')) ? name.replace(/-/g, '').toLowerCase() : null;
@@ -86,12 +105,19 @@ export function createPlayers(o) {
       const err = new Error(missing ? tx`Игрок ${name} не найден` : tx`Не удалось найти игрока ${name}: ${e.message}`);
       // Mojang не ответил (сеть, сбой, лимит) — это не «нет такого игрока»: иначе друг читал «опечатка в нике»
       err.code = missing ? 'NOT_FOUND' : e.status === 429 ? 'RATE' : 'NETWORK';
+      remember(k, err, err.code === 'RATE' && e.retryAfterSec ? Math.min(5 * MIN, e.retryAfterSec * 1000) : MISS_MS[err.code]);
       throw err;
     }
-    if (!r?.uuid) { const err = new Error(tx`Игрок ${name} не найден`); err.code = 'NOT_FOUND'; throw err; }
+    if (!r?.uuid) { const err = new Error(tx`Игрок ${name} не найден`); err.code = 'NOT_FOUND'; remember(k, err, MISS_MS.NOT_FOUND); throw err; }
     const v = { uuid: r.uuid, name: r.name || name, at: clock() };
     names.set(k, v); names.set(v.name.toLowerCase(), v); names.set(v.uuid, v);
+    missedNames.delete(k);
     return v;
+  }
+
+  function remember(k, err, ms) {
+    missedNames.set(k, { err, until: clock() + ms });
+    if (missedNames.size > 2000) for (const [key, m] of missedNames) { if (clock() >= m.until || missedNames.size > 2000) missedNames.delete(key); }
   }
 
   /** Список профилей игрока. Свой — из ответа основного обновления, без запросов. */

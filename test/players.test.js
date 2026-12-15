@@ -162,7 +162,7 @@ test('невидимые символы из Discord в нике и несуще
 });
 
 test('кооп-соседи: ники по uuid у Mojang, кэш на сутки, без запросов к Hypixel', async () => {
-  const { players, calls } = setup();
+  const { players, calls, tick } = setup();
   const member = { uuid: OWNER.uuid, profileName: 'Zucchini', profileId: 'm1', coopRoster: [{ uuid: OWNER.uuid, share: 0.7 }, { uuid: NIGHTO.uuid, share: 0.3 }, { uuid: 'd'.repeat(32), share: 0 }] };
   const r = await players.coopOf(member);
   assert.equal(r.profile, 'Zucchini');
@@ -171,7 +171,10 @@ test('кооп-соседи: ники по uuid у Mojang, кэш на сутк�
   assert.equal(calls.profiles.length, 0);
   const before = calls.session;
   await players.coopOf(member);
-  assert.equal(calls.session, before + 1, 'Nightowl из кэша, повторно спрашиваем только неизвестного');
+  assert.equal(calls.session, before, 'Nightowl из кэша, «нет такого» у неизвестного помнится 10 минут');
+  tick(11 * 60_000);
+  await players.coopOf(member);
+  assert.equal(calls.session, before + 1, 'через 10 минут неизвестного спрашиваем снова, Nightowl — по-прежнему из кэша');
 });
 
 test('кооп-соседа можно открыть по uuid', async () => {
@@ -243,4 +246,35 @@ test('peek (план покупок): профиля нет в памяти — 
   const v = await players.get({ player: 'Friend4ik', profile: '' }, { peek: true, ttlMs: 0 });
   assert.ok(v.member);
   assert.equal(calls.profiles.length, n, 'peek не обновляет профиль');
+});
+
+test('один ник разом от многих запросов: к Mojang один вопрос, отказ помнится недолго (всплеск 15.12)', async () => {
+  const { players, calls, tick } = setup();
+  const many = await Promise.allSettled(Array.from({ length: 50 }, () => players.get({ player: 'NoSuchGuy', profile: '' })));
+  assert.equal(calls.mojang, 1);
+  assert.ok(many.every(r => r.status === 'rejected' && r.reason.code === 'NOT_FOUND'));
+  // «нет такого» сразу, без нового вопроса
+  await assert.rejects(players.get({ player: 'nosuchguy', profile: '' }), e => e.code === 'NOT_FOUND');
+  assert.equal(calls.mojang, 1);
+  tick(11 * 60_000);
+  await assert.rejects(players.get({ player: 'NoSuchGuy', profile: '' }), e => e.code === 'NOT_FOUND');
+  assert.equal(calls.mojang, 2);
+  // существующий ник — тоже один вопрос на всех
+  const ok = await Promise.all(Array.from({ length: 20 }, () => players.get({ player: 'Friend4ik', profile: '' })));
+  assert.equal(calls.mojang, 3);
+  assert.ok(ok.every(v => v.player.uuid === FRND.uuid));
+});
+
+test('Mojang ответил 429: посетитель сразу получает RATE, повтор не раньше срока', async () => {
+  let now = 0, asked = 0;
+  const players = createPlayers({
+    owner: () => ({ player: OWNER }), clock: () => now,
+    api: { resolveUuid: async () => { asked++; const e = new Error('HTTP 429'); e.status = 429; e.retryAfterSec = 20; throw e; } },
+  });
+  await assert.rejects(players.get({ player: 'Busy', profile: '' }), e => e.code === 'RATE');
+  await assert.rejects(players.get({ player: 'Busy', profile: '' }), e => e.code === 'RATE');
+  assert.equal(asked, 1);
+  now += 21_000;
+  await assert.rejects(players.get({ player: 'Busy', profile: '' }), e => e.code === 'RATE');
+  assert.equal(asked, 2);
 });
