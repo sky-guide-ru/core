@@ -1,5 +1,6 @@
 // Ironman, Stranded, Bingo: свои варианты плана и «Заработка», обычный профиль — без изменений.
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { buildRoadmap } from '../src/advisor/index.js';
 import { npcCoinOffer, obtainHint } from '../src/lib/npc-shop.js';
@@ -200,7 +201,7 @@ test('Миньоны без рынка: доход дропа по цене NPC,
 });
 
 test('Essence без рынка: без цены Bazaar и без строки «Bazaar — покупка…»', () => {
-  const o = { constants: {}, price: id => (id === 'ESSENCE_SPIDER' ? 1000 : 0) };
+  const o = { catalog: JSON.parse(readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8')), price: id => (id === 'ESSENCE_SPIDER' ? 1000 : 0) };
   const spider = r => r.types.find(t => t.type === 'SPIDER');
   const normal = spider(analyzeEssence({ essence: { SPIDER: 10 } }, o));
   assert.equal(normal.price, 1000);

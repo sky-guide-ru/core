@@ -1,18 +1,19 @@
 // Запасы игрока: мешки (Sacks) с ценами и эссенции с перками магазина эссенций.
 //   GET /api/sacks    — содержимое мешков по видам мешков, цена Bazaar / NPC, что продать
 //   GET /api/essence  — эссенции, перки Essence Shop (куплено / осталось), звёзды на своих предметах
-// Данные о мешках и перках — NEU constants (sacks.json, essenceshops.json), копия лежит в ./data на случай,
-// если сервер ещё не скачал репозиторий NEU.
+// Данные о мешках — NEU constants (sacks.json), копия лежит в ./data на случай, если сервер ещё не скачал NEU.
+// Перки магазинов Essence, звёзды и магазин — справочник (catalog/essence.js), ей же пользуется plan/essence.js.
 import { readFileSync } from 'node:fs';
 import { islandRu, nearestWarp } from '../analysis/obtain.js';
+import { essenceShops, essenceNode, essenceStarCosts, essenceItemCount } from '../catalog/essence.js';
+import { getCatalog } from '../plan/catalog-link.js';
 import { ESSENCE_INFO, PERK_RU, PERK_NAME_RU, ESSENCE_ORDER } from './essence-info.js';
 import { tx } from '../../i18n/msg.js';
 import { profileMode } from '../lib/profile-mode.js';
 
 const local = f => { try { return JSON.parse(readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8')); } catch { return null; } };
-let LOCAL_SACKS, LOCAL_SHOPS;
+let LOCAL_SACKS;
 const sacksConst = c => c?.sacks?.sacks ? c.sacks : (LOCAL_SACKS ??= local('sacks.json'));
-const shopsConst = c => (c?.essenceshops && Object.keys(c.essenceshops).length ? c.essenceshops : (LOCAL_SHOPS ??= local('essenceshops.json')));
 
 // В профиле «INK_SACK:3», в NEU — «INK_SACK-3»
 export const neuId = id => String(id).replace(/:(\d+)$/, '-$1');
@@ -198,13 +199,13 @@ const essencePrice = (o, type) => o.price?.(tx`ESSENCE_${type}`) || 0;
 /**
  * Разбор эссенций: запас, стоимость, перки магазина и звёзды на своих предметах.
  * @param {Object} member  state.member (essence: { WITHER: n }, perks: { id: lvl })
- * @param {Object} o  { constants, price(id), name(id), owned: Map id → [item] }
+ * @param {Object} o  { catalog, price(id), name(id), owned: Map id → [item] }; без catalog — справочник из plan/catalog-link
  */
 export function analyzeEssence(member, o = {}) {
   const have = member?.essence || {};
   const perksOwned = member?.perks || {};
-  const shops = shopsConst(o.constants) || {};
-  const costs = o.constants?.essencecosts || {};
+  const cat = o.catalog || getCatalog();
+  const shops = essenceShops(cat);
   // Ironman, Stranded, Bingo: эссенции на Bazaar не купить — без цены и без строки «Bazaar — покупка…» в «где взять»
   const noMarket = profileMode(member?.gameMode).market === false;
   const types = [];
@@ -212,6 +213,7 @@ export function analyzeEssence(member, o = {}) {
   for (const type of [...ESSENCE_ORDER.filter(t => known.has(t)), ...[...known].filter(t => !ESSENCE_ORDER.includes(t))]) {
     const amount = have[type] || 0;
     const price = noMarket ? null : essencePrice(o, type);
+    const node = essenceNode(cat, type);
     const info = ESSENCE_INFO[type] || { ru: type, what: '', get: [], use: [], shop: null };
     const perks = Object.entries(shops[tx`ESSENCE_${type}`] || {}).map(([key, p]) => {
       const c = p.costs || [];
@@ -234,7 +236,7 @@ export function analyzeEssence(member, o = {}) {
     const stars = [];
     const seenItem = new Set();
     for (const [id, list] of o.owned || []) {
-      const ec = costs[id];
+      const ec = essenceStarCosts(cat, id);
       if (!ec || String(ec.type).toUpperCase() !== type) continue;
       const max = Math.max(...Object.keys(ec).filter(k => /^\d+$/.test(k)).map(Number));
       for (const it of list) {
@@ -258,11 +260,11 @@ export function analyzeEssence(member, o = {}) {
             : price > 0 ? 'Если копишь на перк или звезду — держи, лишнее можно продать.' : '';
     types.push({
       sellNote,
-      type, id: tx`ESSENCE_${type}`, ru: info.ru, color: info.color || null, area: info.area || null, amount, price, value: amount * price,
+      type, id: tx`ESSENCE_${type}`, ru: info.ru, color: info.color || null, area: node?.area || null, amount, price, value: amount * price,
       perks, perkLeft, perkDone: perks.filter(p => p.level >= p.max).length, buyable,
-      itemsUsing: Object.values(costs).filter(c => String(c.type).toUpperCase() === type).length,
+      itemsUsing: essenceItemCount(cat, type),
       stars: stars.slice(0, 20), starsCount: stars.length,
-      info: { what: info.what, get: noMarket ? info.get.filter(g => !/^Bazaar\b/.test(g)) : info.get, use: info.use, shop: info.shop, shopPlace: shopPlace(info.npc, o) },
+      info: { what: info.what, get: noMarket ? info.get.filter(g => !/^Bazaar\b/.test(g)) : info.get, use: info.use, shop: node?.shopText || null, shopPlace: shopPlace(node?.shopNpc, o) },
     });
   }
   const total = types.reduce((s, t) => s + t.value, 0);
