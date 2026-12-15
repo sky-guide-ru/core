@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { analyzeSacks, analyzeEssence, neuId, marketId } from '../src/stash/index.js';
 import { buildGuide } from '../src/guides/index.js';
+import { setCatalog } from '../src/plan/catalog-link.js';
 import { ownercatMember, PRICES } from './fixtures/ownercat.js';
 
 const BZ = {
@@ -10,6 +12,11 @@ const BZ = {
   WOLF_TOOTH: { buy: 6, sell: 5, sellWeek: 700 },
 };
 const NPC = { 'INK_SACK-3': 3, WOLF_TOOTH: 10, STONE: 1 };
+
+// справочник-срез: перки магазинов Essence (узлы essence:*) и звёзды вещей (card.stars)
+const CATALOG = JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8'));
+CATALOG.items.SHADOW_ASSASSIN_CHESTPLATE = { id: 'SHADOW_ASSASSIN_CHESTPLATE', stars: [30, 60, 120, 240, 400].map(amount => [{ essence: 'UNDEAD', amount }]) };
+setCatalog(CATALOG); // гайды берут справочник из plan/catalog-link, как в api
 
 test('мешки: id профиля ↔ NEU, цены Bazaar и NPC, группы по видам мешков', () => {
   assert.equal(neuId('INK_SACK:3'), 'INK_SACK-3');
@@ -43,8 +50,7 @@ test('эссенции: перки магазина из NEU, следующий
     inv: {},
   };
   const owned = new Map([['SHADOW_ASSASSIN_CHESTPLATE', [{ id: 'SHADOW_ASSASSIN_CHESTPLATE', stars: 3, where: 'Гардероб' }]]]);
-  const constants = { essencecosts: { SHADOW_ASSASSIN_CHESTPLATE: { type: 'Undead', 1: 30, 2: 60, 3: 120, 4: 240, 5: 400 } } };
-  const r = analyzeEssence(m, { constants, price: id => ({ ESSENCE_WITHER: 3000, ESSENCE_CRIMSON: 1000 })[id] || 0, name: id => id, owned });
+  const r = analyzeEssence(m, { catalog: CATALOG, price: id => ({ ESSENCE_WITHER: 3000, ESSENCE_CRIMSON: 1000 })[id] || 0, name: id => id, owned });
   const w = r.types.find(t => t.type === 'WITHER');
   assert.equal(w.value, 600 * 3000);
   const fh = w.perks.find(p => p.key === 'permanent_health');
@@ -150,7 +156,7 @@ test('мешки: Events Sack объединяет Winter и Spooky — они �
 test('эссенции: где стоит NPC магазина — остров, координаты, ближайший варп', () => {
   const items = new Map([['TYZZO_NPC', { displayname: '§9Tyzzo (NPC)', island: 'combat_3', x: -597, y: 6, z: -272 }], ['FROZEN_ALEX_NPC', { displayname: 'Frozen Alex (NPC)', island: 'winter', x: -43, y: 84, z: -1 }]]);
   const constants = { islands: { island_warps: [{ mode: 'combat_3', warp: 'drag', x: -590, z: -265 }, { mode: 'combat_3', warp: 'end', x: -500, z: -300 }, { mode: 'winter', warp: 'winter', x: 0, z: 100 }] } };
-  const r = analyzeEssence({ essence: {}, perks: {}, inv: {} }, { constants, items, price: () => 0 });
+  const r = analyzeEssence({ essence: {}, perks: {}, inv: {} }, { catalog: CATALOG, constants, items, price: () => 0 });
   const d = r.types.find(t => t.type === 'DRAGON').info.shopPlace;
   assert.equal(d.npc, 'Tyzzo');
   assert.deepEqual(d.coords, [-597, 6, -272]);

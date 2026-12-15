@@ -16,6 +16,13 @@ const KIND = {
   gloves: 'equipment', accessory: 'accessory', pet: 'pet', weapon: 'weapon', tool: 'tool',
 };
 
+/** Одна редкость в разном написании: «VERY SPECIAL» = VERY_SPECIAL, SUPREME — старое имя DIVINE, UNOBTAINABLE у Hypixel = ADMIN у NEU */
+const RARITY_SAME = { SUPREME: 'DIVINE', UNOBTAINABLE: 'ADMIN' };
+export function rarityKey(r) {
+  const k = String(r || '').trim().toUpperCase().replace(/\s+/g, '_');
+  return RARITY_SAME[k] || k;
+}
+
 /** Вид вещи по категории/типу и id */
 export function kindOf(id, category) {
   const cat = String(category || '').toUpperCase().replace(/^DUNGEON\s+/, '').replace(/\s+/g, '_');
@@ -66,6 +73,15 @@ export function makeCard(id, h, n) {
   }
   // Поправки статов по вики (data/stat-facts.json)
   if (STAT_FACTS[id] && card.stats) { card.stats = { ...card.stats, ...STAT_FACTS[id] }; from.stats = (from.stats || '') + '+wiki'; }
+  // Спор источников: что NEU говорит иначе, чем Hypixel (редкость, статы). Победившее значение — в карточке, проигравшее — в card.alt,
+  // чтобы владелец видел спор и мог решить сам (catalog/disputes.js). Разное написание одной редкости спором не считается.
+  const alt = {};
+  if (H.rarity && N.rarity && rarityKey(H.rarity) !== rarityKey(N.rarity)) alt.rarity = { neu: N.rarity };
+  if (H.stats && N.stats) {
+    // стат, который поправлен по вики (STAT_FACTS), не спор: значение уже сверено
+    const d = Object.fromEntries(Object.entries(H.stats).filter(([k, v]) => N.stats[k] != null && N.stats[k] !== v && STAT_FACTS[id]?.[k] == null).map(([k]) => [k, N.stats[k]]));
+    if (Object.keys(d).length) alt.stats = { neu: d };
+  }
   for (const k of ['tieredStats', 'requires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',
     'itemSpecific', 'obtainment', 'riftObtainment', 'museum', 'gameStage', 'flags', 'npcSell', 'motesSell', 'material']) pick(k, ['hypixel', H]);
   for (const k of ['abilities', 'effects', 'setBonus', 'wiki', 'craftReqText', 'slayerReq']) pick(k, ['neu', N]);
@@ -79,6 +95,7 @@ export function makeCard(id, h, n) {
   if (N.isPet && card.kind === 'enchant_book') { card.kind = 'pet'; card.slot = 'pet'; }  // «[Lvl {LVL}] Bingo» — питомец без типа в лоре
   card.in = [h && 'hypixel', n && 'neu'].filter(Boolean);
   card.from = from;
+  if (Object.keys(alt).length) card.alt = alt;
   card.sources = [];
   return card;
 }

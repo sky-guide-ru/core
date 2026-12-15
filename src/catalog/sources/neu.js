@@ -1,6 +1,11 @@
 // Разбор базы NEU (уже загруженной ядром, src/neu.js) в поля карточек, источники и служебные узлы (мобы, NPC).
 // Чистые функции: на входе Map id → предмет NEU в том виде, как его разбирает src/neu.js (parseItem).
 import { itemStats } from '../../calc/stats.js';
+import { wikiDropAmount, dropAmount } from '../drop-counts.js';
+import { SERVICE_LINE } from '../watch-diff.js';
+
+// строка редкости внизу лора: «MYTHIC», «LEGENDARY DUNGEON SWORD» — вся строка заглавными; «MYTHIC rarity.» — это текст описания
+const RARITY_FOOTER = /^(?:VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|ULTIMATE|SPECIAL|ADMIN)(?: [A-Z][A-Z0-9 _-]*)?$/;
 
 const SLOTS = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'];
 const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -86,7 +91,7 @@ export function abilitiesFromLore(lore = []) {
     if ((m = /^Mana Cost: ([\d,.]+)(%)?/.exec(l))) { if (m[2]) a.manaPct = Number(m[1]); else a.manaCost = Number(m[1].replace(/,/g, '')); }
     else if ((m = /^Cooldown: ([\d.]+)s/.exec(l))) a.cooldown = Number(m[1]);
     else if ((m = /^Soulflow Cost: ([\d,]+)/.exec(l))) a.soulflow = Number(m[1].replace(/,/g, ''));
-    else if (/^(This item can be reforged|Gemstones?:|❣|Requires )/.test(l) || /^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)\b/.test(l)) a = null;
+    else if (/^(This item can be reforged|Gemstones?:|❣|Requires )/.test(l) || RARITY_FOOTER.test(l)) a = null;
     else a.text.push(l);
   }
   for (const x of out) {
@@ -108,11 +113,11 @@ const STAT_SKIP = /^(Gear Score|Gemstones?|Teleport|Island|Mob Types|Specialty|F
 export function loreBlocks(lore = []) {
   const stats = {}, effects = [];
   let para = [];
-  const flush = () => { if (para.length) { const t = tidy(para.join(' ')); if (t && !NOT_EFFECT.test(t)) effects.push(t); } para = []; };
+  const flush = () => { if (para.length) { const t = tidy(para.join(' ')); if (t && !NOT_EFFECT(t)) effects.push(t); } para = []; };
   for (const raw of lore) {
     const l = strip(raw).trim();
     if (!l) { flush(); continue; }
-    if (/^((?:Item )?Ability|Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus):|^(This item can be reforged|❣|☠|Requires |Right-click to use your class ability)|^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)\b/.test(l)) {
+    if (/^((?:Item )?Ability|Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus):|^(This item can be reforged|❣|☠|Requires |Right-click to use your class ability)/.test(l) || RARITY_FOOTER.test(l)) {
       if (effects.length || para.length || Object.keys(stats).length) break; else continue;
     }
     const m = /^([A-Z][A-Za-z' ]{1,30}): ([+-]?[\d,]+(?:\.\d+)?)(%|s)?(?:\s|$)/.exec(l);
@@ -124,7 +129,8 @@ export function loreBlocks(lore = []) {
   return { stats, effects };
 }
 const STAT_ALIAS = { speed: 'walk_speed', crit_chance: 'critical_chance', crit_damage: 'critical_damage', health_regen: 'health_regeneration', trophy_chance: 'trophy_fish_chance', ability_damage: 'ability_damage_percent', bonus_attack_speed: 'attack_speed' };
-const NOT_EFFECT = /^(Collection Item|Brewing Ingredient|Right-click to view recipes!|Click to view recipes!)$/;
+// не описание: служебные подсказки лора («Right-click to equip!», «Click to view recipes!») и пометки
+const NOT_EFFECT = t => /^(Collection Item|Brewing Ingredient)$/.test(t) || SERVICE_LINE.test(t);
 // значки статов в лоре — символы из личной области Unicode (U+E000…): убираем, иначе «from  Animal mobs»
 const tidy = t => t.replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').replace(/\s+([.,!?%])/g, '$1').trim();
 
@@ -185,12 +191,12 @@ export function neuSources(items) {
       if (r.type === 'crafting') crafts.push(r);
       else if (r.type === 'forge') {
         const all = (r.inputs || []).map(parseCount);
-        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, duration: r.duration || 0, req: it.crafttext ? strip(it.crafttext) : undefined });
+        add({ kind: 'forge', output: r.overrideOutputId || it.id, count: r.count || 1, inputs: all.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: all.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, coinsAt: all.findIndex(x => x.id === 'SKYBLOCK_COIN'), duration: r.duration || 0, req: it.crafttext ? strip(it.crafttext) : undefined });
       }
       else if (r.type === 'npc_shop') {
         const res = parseCount(r.result);
         const cost = (r.cost || []).map(parseCount);
-        add({ kind: 'npc_shop', output: res.id, count: res.count || 1, by: it.id, inputs: cost.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: cost.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0 });
+        add({ kind: 'npc_shop', output: res.id, count: res.count || 1, by: it.id, inputs: cost.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: cost.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, coinsAt: cost.findIndex(x => x.id === 'SKYBLOCK_COIN') });
       } else if (r.type === 'trade') {
         const res = parseCount(r.result);
         add({ kind: 'trade', output: res.id, count: res.count || 1, by: isNpc(it) ? it.id : undefined, inputs: [parseCount(r.cost)] });
@@ -213,7 +219,7 @@ export function neuSources(items) {
           const p = parseCount(d.id);
           const ch = chests[i];
           if (ch) add({ kind: 'dungeon_chest', output: p.id, count: p.count || 1, by: it.id, where: `floor:${/Master Mode/i.test(strip(r.name)) ? 'M' : 'F'}${floor}`, chest: ch.chest || usual || CHEST_FALLBACK[floor], coins: ch.cost, chance: chanceOf(d.chance), chanceText: d.chance || null, from: 'neu' });
-          else add({ kind: 'drop', output: p.id, count: p.count || 1, by: it.id, chance: chanceOf(d.chance), chanceText: d.chance || null, extra: (d.extra || []).map(strip) });
+          else add({ kind: 'drop', output: p.id, count: p.count || 1, by: it.id, chance: chanceOf(d.chance), chanceText: d.chance || null, extra: (d.extra || []).map(strip), level: r.level || null, mobName: rn || null, amount: dropAmount(d) || wikiDropAmount(it, items.get(p.id)?.name) });
         });
       }
     }
@@ -223,7 +229,9 @@ export function neuSources(items) {
       const key = out + JSON.stringify(inputs);
       if (!inputs.length || seen.has(key)) continue;
       seen.add(key);
-      add({ kind: 'craft', output: out, count: r.count || 1, inputs, req: out === it.id && it.crafttext ? strip(it.crafttext) : undefined });
+      // slots — положение ингредиентов в сетке 3×3 (по нему рисуется верстак), slayerReq — слеер, нужный для рецепта
+      const slots = Object.fromEntries(SLOTS.filter(k => k in r).map(k => [k, r[k]]));
+      add({ kind: 'craft', output: out, count: r.count || 1, inputs, slots, req: out === it.id && it.crafttext ? strip(it.crafttext) : undefined, ...(out === it.id && it.slayer_req ? { slayerReq: it.slayer_req } : {}) });
     }
   }
   sources.push(...bookSources(items));

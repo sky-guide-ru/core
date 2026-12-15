@@ -26,6 +26,11 @@ import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent } from '../lib/npc-fixes.js';
 import { buildArmorSet } from './armor-set.js';
 import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
+import { SLAYER_KEY_BY_BOSS, SLAYER_GUIDE_BY_KEY } from '../catalog/bosses.js';
+import { indexFromCatalog } from '../catalog/obtain-index.js';
+import { getCatalog } from '../plan/catalog-link.js';
+import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
+export { wikiDropAmount, dropAmount }; // количество по вики лежит в справочнике (catalog/drop-counts.js)
 
 // «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
 // редкость питомца по номеру после «;» в ID NEU (BEE;3 → Epic)
@@ -60,6 +65,8 @@ const currencyOf = id => CURRENCY[id] || (/^SKYBLOCK_/.test(id) ? { ru: id.repla
 
 // ---------- индексы по базе NEU (строятся один раз на загрузку базы) ----------
 const cache = new WeakMap();
+/** Индекс способов получения: из справочника, если он подключён (setCatalog), иначе из сырой базы NEU (тесты на мини-наборах) */
+export const obtainIndex = items => indexFromCatalog(getCatalog()) || indexNeu(items);
 export function indexNeu(items) {
   if (cache.has(items)) return cache.get(items);
   const idx = { craft: new Map(), forge: new Map(), npc: new Map(), drops: new Map(), kat: new Map(), trade: new Map() };
@@ -135,9 +142,9 @@ const ISLAND_NOTE = {
 };
 
 // ---------- контекст источника дропа: этаж данжа, тир слеера, Sea Creature, ивент ----------
-const DUNGEON_BOSS = { BONZO_BOSS: 1, SCARF_BOSS: 2, PROFESSOR_BOSS: 3, THORN_BOSS: 4, LIVID_BOSS: 5, SADAN_BOSS: 6, NECRON_BOSS: 7 };
-const SLAYER_BOSS = { REVENANT_HORROR: 'zombie', TARANTULA_BROODFATHER: 'spider', SVEN_PACKMASTER: 'wolf', VOIDGLOOM_SERAPH: 'enderman', INFERNO_DEMONLORD: 'blaze', RIFTSTALKER_BLOODFIEND: 'vampire' };
-const SLAYER_GUIDE = { zombie: 'slayer-zombie', spider: 'slayer-spider', wolf: 'slayer-wolf', enderman: 'slayer-enderman', blaze: 'slayer-blaze', vampire: 'slayer-vampire' };
+const DUNGEON_BOSS = BOSS_FLOOR; // босс этажа Catacombs → этаж (справочник)
+const SLAYER_BOSS = SLAYER_KEY_BY_BOSS;
+const SLAYER_GUIDE = SLAYER_GUIDE_BY_KEY;
 const DIANA = /^(MINOS_|MINOTAUR_|GAIA_CONSTRUCT_|SIAMESE_LYNXES_|HARPY_|SPHINX_|STRANDED_NYMPH_|CRETAN_BULL_|MANTICORE_|KING_MINOS_)/;
 const SPOOKY = /^(HEADLESS_HORSEMAN|TRICK_OR_TREATER|WITHER_GOURD|PHANTOM_SPIRIT|SCARY_JERRY|CRAZY_WITCH|WRAITH)_/;
 const SPOOKY_SC = /^(SCARECROW|NIGHTMARE|WEREWOLF|PHANTOM_FISHER|GRIM_REAPER)_SC$/;
@@ -207,36 +214,6 @@ export function mobContext(mobId, name, member) {
   return { how: '' };
 }
 
-/**
- * Сколько штук падает за раз: из подписи NEU «Drop Count: x20-35» или из id ("ESSENCE_CRIMSON:25").
- * @returns {{ min: number, max: number }|null}  null — в базе не указано (обычно 1 шт.)
- */
-export function dropAmount(d) {
-  for (const e of d?.extra || []) {
-    const m = /Drop Count:\s*x?\s*([\d.,]+)(?:\s*[-–]\s*([\d.,]+))?/i.exec(strip(e));
-    if (m) {
-      const a = Number(m[1].replace(',', '.')), b = Number((m[2] || m[1]).replace(',', '.'));
-      if (Number.isFinite(a) && Number.isFinite(b)) return { min: Math.min(a, b), max: Math.max(a, b) };
-    }
-  }
-  const m = /:(\d+(?:\.\d+)?)$/.exec(String(d?.id || ''));
-  if (m && Number(m[1]) > 0) return { min: Number(m[1]), max: Number(m[1]) };
-  return null;
-}
-// Запасной источник количества — вики (fandom), когда в NEU его нет: data/wiki-drop-counts.json
-const WIKI_COUNTS = JSON.parse(fs.readFileSync(new URL('./data/wiki-drop-counts.json', import.meta.url), 'utf8'));
-/** Количество по странице моба на вики: страница из NEU info (…/w/Title), с учётом перенаправлений */
-export function wikiDropAmount(mob, itemName) {
-  const url = (mob?.info || []).find(u => /\/w\//.test(u));
-  if (!url || !itemName) return null;
-  let title = decodeURIComponent(url.split('/w/')[1] || '').replace(/_/g, ' ').replace(/#.*$/, '');
-  title = WIKI_COUNTS.redirects[title] || title;
-  const name = strip(itemName);
-  const m = WIKI_COUNTS.multi[title]?.[name];
-  if (m) return { min: m[0], max: m[1], src: 'wiki' };
-  if (WIKI_COUNTS.ones[title]?.includes(name)) return { min: 1, max: 1, src: 'wiki' };
-  return null;
-}
 const fmtNum = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
 /** «×25», «×20–35» */
 export const amountRu = a => a ? tx`×${a.min === a.max ? fmtNum(a.min) : tx`${fmtNum(a.min)}–${fmtNum(a.max)}`}` : '';
@@ -259,7 +236,7 @@ const chanceNum = c => {
  */
 export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = { n: 0 }) {
   const { items } = ctx;
-  const idx = indexNeu(items);
+  const idx = obtainIndex(items);
   const name = englishName(id, items);
   const node = { id, name, count, unit: null, total: null, via: 'none', viaRu: '' };
   budget.n++;
@@ -470,7 +447,7 @@ export function buildObtainGuide(id, ctx) {
   // Покупку на рынке убираем и из способов, и из дерева ингредиентов: что NPC не продаёт, добывается самому
   if (ctx.noMarket) ctx = { ...ctx, buy: () => null };
   const { items } = ctx;
-  const idx = indexNeu(items);
+  const idx = obtainIndex(items);
   const it = items.get(id);
   const name = englishName(id, items);
   const methods = [];
@@ -549,7 +526,8 @@ export function buildObtainGuide(id, ctx) {
 
   // 4. Forge
   for (const r of (idx.forge.get(id) || []).slice(0, 2)) {
-    const tree = r.inputs.map(c => costTree(c.id, c.count, { ...ctx, stock: stockPool(ctx.member) }, 1, new Set([id])));
+    const fctx = { ...ctx, stock: stockPool(ctx.member) }; // запас один на всё дерево, как у обычного крафта
+    const tree = r.inputs.map(c => costTree(c.id, c.count, fctx, 1, new Set([id])));
     const req = reqStatus(r.crafttext, null, ctx);
     const steps = [];
     if (req) steps.push({ text: tx`Нужно: ${req.text}.`, req });
@@ -589,7 +567,9 @@ export function buildObtainGuide(id, ctx) {
     if (!prev) byMob.set(k, { ...d, levels: d.level ? [d.level] : [] });
     else if (d.level && !prev.levels.includes(d.level)) prev.levels.push(d.level);
   }
-  const mobs = [...byMob.values()].sort((a, b) => (chanceNum(b.chance) ?? -1) - (chanceNum(a.chance) ?? -1)).slice(0, 5);
+  const byChance = [...byMob.values()].sort((a, b) => (chanceNum(b.chance) ?? -1) - (chanceNum(a.chance) ?? -1));
+  // сундуки боссов Catacombs — этаж и режим (F/M) показываем все; обрезаем только обычных мобов
+  const mobs = [...byChance.filter(d => DUNGEON_BOSS[d.mob]), ...byChance.filter(d => !DUNGEON_BOSS[d.mob]).slice(0, 5)];
   for (const d of mobs) {
     const c = mobContext(d.mob, d.name, ctx.member);
     const pct = chanceNum(d.chance);
@@ -603,14 +583,17 @@ export function buildObtainGuide(id, ctx) {
     else if (c.have) steps.push({ text: c.have[0].toUpperCase() + c.have.slice(1) + '.' });
     if (c.event) steps.push({ text: c.event, warn: true });
     const lv = d.levels.sort((a, b) => a - b);
-    const tries = pct && pct < 100 ? Math.max(1, Math.round(100 / pct)) : null;
+    // среднее число попыток: до 10 — с сотыми (67,9% → 1,47, а не 1), дальше целым
+    const tries0 = pct && pct < 100 ? 100 / pct : null;
+    const tries = tries0 == null ? null : tries0 < 10 ? Math.max(1, Math.round(tries0 * 100) / 100) : Math.round(tries0);
+    const pl = (n, a, b, c) => (Number.isInteger(n) ? plural(n, a, b, c) : b); // дробное число — родительный единственного: «1,47 рана»
     const boss = !!DUNGEON_BOSS[d.mob];
     // босс этажа: вещь не «выбивается», а лежит в сундуке награды после боя (F7 и M7 — разные шансы)
     const bf = boss ? `${/Master Mode/i.test(d.name) ? 'M' : 'F'}${DUNGEON_BOSS[d.mob]}` : null;
     const amt = d.amount ? tx` по ${amountRu(d.amount).slice(1)} шт.` : '';
     steps.push({ text: boss
-      ? tx`Проходи ${bf} и открывай ${d.chest || tx`сундуки награды`}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${plural(tries, 'ран', 'рана', 'ранов')} на один дроп` : ''}.`
-      : tx`${slayer ? 'Побеждай' : 'Убивай'} ${d.name}${lv.length && !slayer ? tx` (ур. ${lv.join('/')})` : ''}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${slayer ? plural(tries, 'босс', 'босса', 'боссов') : plural(tries, 'убийство', 'убийства', 'убийств')} на один дроп` : ''}.` });
+      ? tx`Проходи ${bf} и открывай ${d.chest || tx`сундуки награды`}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${pl(tries, 'ран', 'рана', 'ранов')} на один дроп` : ''}.`
+      : tx`${slayer ? 'Побеждай' : 'Убивай'} ${d.name}${lv.length && !slayer ? tx` (ур. ${lv.join('/')})` : ''}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${slayer ? pl(tries, 'босс', 'босса', 'боссов') : pl(tries, 'убийство', 'убийства', 'убийств')} на один дроп` : ''}.` });
     // сколько в среднем приносит один заход по цене рынка — чтобы сравнить с покупкой
     // без известного количества оценку не показываем: подставленная «1 шт.» врёт для дропа пачками (Revenant Flesh и т.п.)
     const per = pct != null && d.amount ? (d.amount.min + d.amount.max) / 2 * pct / 100 : null;
@@ -619,7 +602,7 @@ export function buildObtainGuide(id, ctx) {
       steps.push({ text: tx`В среднем ${what} даёт ~${fmtNum(per >= 10 ? Math.round(per) : Math.round(per * 100) / 100)} шт. — это ~${fmtCoins(per * mk.price)} монет по цене ${mk.market === 'bazaar' ? 'Bazaar' : 'аукциона'}.${per < 1 ? (mk.noLots ? tx` На аукционе 1 шт. уходит в среднем за ${fmtCoins(mk.price)}.` : tx` Купить 1 шт. сейчас стоит ${fmtCoins(mk.price)}.`) : ''}` });
     }
     if (pct != null && pct < 5 && !DUNGEON_BOSS[d.mob]) steps.push({ text: 'Редкий дроп: Magic Find (питомцы, броня, зелья) повышает шанс.' });
-    methods.push({ kind: 'drop', title: bf ? tx`Сундук после босса ${bf}${d.chest ? tx` (${d.chest})` : ''}` : tx`Выбить с ${d.name}`, chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, steps });
+    methods.push({ kind: 'drop', title: bf ? tx`Сундук после босса ${bf}${d.chest ? tx` (${d.chest})` : ''}` : tx`Выбить с ${d.name}`, chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, ...(boss ? { floor: DUNGEON_BOSS[d.mob], mode: bf[0] } : {}), ...(d.chests ? { chests: d.chests, chestsProv: d.prov } : {}), steps });
   }
 
   // 6б. Предмет коллекции Рифта: на рынке его нет, добывается только руками

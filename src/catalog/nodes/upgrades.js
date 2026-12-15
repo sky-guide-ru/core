@@ -1,5 +1,6 @@
 // Что надевается на вещь и что её улучшает: чары, рефоржи (и камни), эссенции и их магазины, питомцы, миньоны, семьи аксессуаров.
 // Источники: NEU constants (enchants, reforges, reforgestones, essenceshops, pets, parents), карточки справочника. Чистые функции.
+import ESSENCE_FACTS from '../data/essence-facts.json' with { type: 'json' };
 
 const lower = s => String(s || '').toLowerCase();
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL'];
@@ -44,7 +45,8 @@ export function upgradeNodes(constants = {}, cards = new Map()) {
   }
   // Эссенции и что за них покупается
   for (const [ess, shop] of Object.entries(constants.essenceshops || {})) {
-    nodes.push({ id: `essence:${ess.replace(/^ESSENCE_/, '')}`, kind: 'essence', item: ess, title: ess.replace(/^ESSENCE_/, '') + ' Essence', shop: Object.entries(shop).map(([k, v]) => ({ id: k, name: v.name, costs: v.costs })) });
+    const type = ess.replace(/^ESSENCE_/, '');
+    nodes.push({ id: `essence:${type}`, kind: 'essence', item: ess, title: type + ' Essence', ...(ESSENCE_FACTS[type] || {}), shop: Object.entries(shop).map(([k, v]) => ({ id: k, name: v.name, costs: v.costs })) });
     if (cards.has(ess)) edges.push({ from: `item:${ess}`, to: `essence:${ess.replace(/^ESSENCE_/, '')}`, type: 'is' });
   }
   // Питомцы: вид → предметы питомца по редкости (NEU id «ВИД;редкость»)
