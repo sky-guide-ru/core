@@ -112,3 +112,14 @@ test('вики: изменившаяся карточка советуемой �
   assert.equal(w.id, 'BIG');
   assert.equal(w.because[0].field, 'rarity');
 });
+
+test('одно название у двух вещей: берётся та, у которой есть способ получения', () => {
+  const cat = { items: {
+    NETHER_STAR: { name: 'Nether Star', sources: [] },
+    CORRUPTED_NETHER_STAR: { name: 'Nether Star', sources: ['drop:CORRUPTED_NETHER_STAR'] },
+    TWIN_A: { name: 'Twin Thing', sources: ['a'] }, TWIN_B: { name: 'Twin Thing', sources: ['b'] },
+  } };
+  const refs = refsIn({ text: 'С Vanquisher падают Nether Star; Twin Thing' }, cat, 300, { names: true });
+  assert.ok(refs.includes('CORRUPTED_NETHER_STAR'), refs.join(','));
+  assert.ok(!refs.includes('NETHER_STAR') && !refs.includes('TWIN_A') && !refs.includes('TWIN_B'), refs.join(','));
+});

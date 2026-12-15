@@ -15,11 +15,19 @@ const hash = v => crypto.createHash('sha1').update(JSON.stringify(v ?? null)).di
 const NAMES = new WeakMap();
 function nameIndex(cat) {
   if (NAMES.has(cat)) return NAMES.get(cat);
-  const m = new Map();
+  const all = new Map();
   for (const [id, c] of Object.entries(cat.items || {})) {
     const n = String(c.name || '').replace(/§./g, '').trim();
     // служебные и убранные вещи по названию не ищем: «SkyBlock Menu» в тексте — это меню, а не вещь
-    if (n.length > 7 && n.includes(' ') && !c.noSource?.match?.(/^(admin|legacy|unreleased)$/) && !m.has(n.toLowerCase())) m.set(n.toLowerCase(), id);
+    if (n.length > 7 && n.includes(' ') && !c.noSource?.match?.(/^(admin|legacy|unreleased)$/)) (all.get(n.toLowerCase()) || all.set(n.toLowerCase(), []).get(n.toLowerCase())).push(id);
+  }
+  // одно название у двух вещей («Nether Star»: CORRUPTED_NETHER_STAR с Vanquisher и NETHER_STAR без источников) —
+  // берём ту, у которой есть способ получения; если таких несколько или ни одной, название не сопоставляем
+  const m = new Map();
+  for (const [n, ids] of all) {
+    if (ids.length === 1) { m.set(n, ids[0]); continue; }
+    const real = ids.filter(id => cat.items[id].sources?.length);
+    if (real.length === 1) m.set(n, real[0]);
   }
   const re = m.size ? new RegExp(`\\b(${[...m.keys()].sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'gi') : null;
   const v = { m, re };
