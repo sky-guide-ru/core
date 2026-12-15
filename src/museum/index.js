@@ -28,7 +28,7 @@ const npcOnlyOpts = (m, o) => (o?.items && profileMode(m?.gameMode).market === f
 export function museumPage(m, o) {
   o = npcOnlyOpts(m, o);
   const a = analyzeMuseum(m, { ...o, full: true });
-  const cat = museumCatalog(o.constants);
+  const cat = museumCatalog(o.catalog);
   const name = id => o.name?.(id) || id;
   // Иконки и имена записей каталога (сеты — по нагруднику)
   const entryInfo = {};

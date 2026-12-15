@@ -81,7 +81,9 @@ export function fromHypixel(h) {
   put('obtainment', obtainmentOf(h.obtainment));
   put('riftObtainment', obtainmentOf(h.rift_obtainment));
   const md = h.museum_data;
-  if (md) put('museum', { category: md.category, stage: md.game_stage, donationXp: md.donation_xp ?? md.armor_set_donation_xp ?? null, parent: md.parent && Object.keys(md.parent).length ? md.parent : null });
+  // sets — записи-сеты брони, в которые входит вещь ({ SET: xp }; вещь бывает в двух сетах), mapped — синонимы (STARRED_X → X)
+  const sets = md?.armor_set_donation_xp && Object.keys(md.armor_set_donation_xp).length ? md.armor_set_donation_xp : null;
+  if (md) put('museum', { category: md.category, stage: md.game_stage, donationXp: md.donation_xp ?? null, parent: md.parent && Object.keys(md.parent).length ? md.parent : null, sets, mapped: md.mapped_item_ids?.length ? md.mapped_item_ids : null });
   else if (h.museum) put('museum', { category: null });
   put('gameStage', md?.game_stage || h.game_stage);
   const flags = {};

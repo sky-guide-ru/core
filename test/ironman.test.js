@@ -170,6 +170,9 @@ import { tamingCapPlan } from '../src/analysis/pet-score.js';
 import { analyzeMinions } from '../src/minions/index.js';
 import { analyzeEssence } from '../src/stash/index.js';
 import { rawValue } from '../src/market/crops.js';
+import { setCatalog as setMuseumCatalog } from '../src/plan/catalog-link.js';
+import MUSEUM_CATALOG from './fixtures/museum-catalog.json' with { type: 'json' };
+setMuseumCatalog(MUSEUM_CATALOG);
 
 test('Dark Auction: у Ironman есть, у Stranded и Bingo нет (вики)', () => {
   assert.equal(profileMode('ironman').darkAuction, true);
