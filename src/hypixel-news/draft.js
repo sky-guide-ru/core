@@ -7,6 +7,22 @@ import { postSource } from './wiki.js';
 export const STAGES = ['live', 'alpha', 'shop', 'info'];
 export const STAGE_RU = { live: 'В игре', alpha: 'Тест на Alpha', shop: 'Магазин и акции', info: 'Анонс' };
 export const DRAFT_MODEL = 'claude-sonnet-5-5';
+
+/**
+ * Ярлык поста по оригиналу: метка вики и заголовок поста главнее ответа модели (suggested).
+ * Упоминание прошлой Alpha в тексте релиза пост в тесты не переводит: смотрим только заголовок.
+ * Ярлык, выбранный владельцем вручную (stageEdited), не трогаем.
+ */
+export function postStage(p, suggested) {
+  if (p.stageEdited) return p.stage;
+  const title = p.srcTitle || '';
+  if (p.alpha || /\b(?:alpha (?:network|test(?:ing)?|update|patch)|on (?:the )?alpha)\b|^\[?alpha\b/i.test(title)) return 'alpha';
+  if (/\b(?:fire sale|sale|bundles?|store|discounts?)\b/i.test(title)) return 'shop';
+  if (/\b(?:preview|teaser|upcoming|maintenance|announc(?:ing|ement))\b/i.test(title)) return 'info';
+  if (/\b(?:skyblock v?\d+\.\d+|patch notes|hotfix(?:es)?|now live)\b/i.test(title)) return 'live';
+  if (p.announcement && suggested !== 'shop') return 'info';
+  return STAGES.includes(suggested) ? suggested : 'info';
+}
 const MAX_SOURCE = 60_000;
 
 const BODY = {

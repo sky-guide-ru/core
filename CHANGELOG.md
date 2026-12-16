@@ -2,6 +2,9 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.81
+- hypixel-news: `postStage(post, suggested)` — ярлык поста (live/alpha/shop/info) по метке вики и заголовку оригинала, сильнее ответа модели; ручной выбор владельца (`stageEdited`) не меняется. Упоминание прошлой Alpha в тексте релиза пост в тесты не переводит. Раньше api решал это сам при сборе (`alpha ? alpha : announcement ? shop : live`).
+- news: «Патчноуты SkyBlock по категориям» (RU и EN); переводы новых надписей раздела «Новости и патчи».
 ## 0.5.80
 - catalog/gear: у тира лестницы есть `altIds` — старые вещи того же уровня, которых в игре больше не получить. Есть у игрока — тир засчитан (`tierOwnIds`), но советом они не идут. Auger Rod (карточка `noSource: legacy`, вики {{Legacy}}) перенесена из `ids` лестницы удочек в `altIds`; первая ступень — Rod of the Sea. Требование ступени — Fishing 24, как у Rod of the Sea (вики; 25 было у Auger Rod). Тест `gear-legacy` не даёт поставить в `ids` вещь, убранную из игры.
 - plan: `catalog-link.js` `itemSources` не строит цель из вещи вне игры (`goneFromGame`, справочник `labels.path.none`) вместо ручного списка `LEGACY = ['AUGER_ROD']`. Значок цели Rod of the Sea — своя удочка.
