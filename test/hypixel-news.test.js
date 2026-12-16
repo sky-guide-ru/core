@@ -117,3 +117,16 @@ test('ссылка «оригинал» ведёт на тему форума: /
   assert.equal(postSource({ id: 'x-1', source: 'https://hypixel.net/threads/5/' }), 'https://hypixel.net/threads/5/');
   assert.equal(publicPosts([{ ...post, source: 'https://hypixel.net/posts/123456/', status: 'published', ru: { title: 'T', lead: '', top: [], sections: [] } }])[0].source, 'https://hypixel.net/threads/123456/');
 });
+
+test('postStage: тесты, анонсы, магазин и релизы по оригиналу, выбор владельца сохраняется', async () => {
+  const { postStage } = await import('../src/hypixel-news/index.js');
+  for (const [srcTitle, expected] of [['Mining Remastered: Alpha Testing #3', 'alpha'],
+    ['SkyBlock v0.28', 'live'], ['SkyBlock Patch Notes', 'live'], ['Holiday Sale', 'shop'], ['Upcoming Changes', 'info']]) {
+    assert.equal(postStage({ srcTitle, text: 'Previously on Alpha' }), expected);
+  }
+  assert.equal(postStage({ announcement: true }), 'info');
+  assert.equal(postStage({ announcement: true }, 'shop'), 'shop');
+  assert.equal(postStage({ alpha: true, srcTitle: 'SkyBlock Patch Notes' }, 'live'), 'alpha');
+  assert.equal(postStage({ srcTitle: 'Some post' }, 'nonsense'), 'info');
+  assert.equal(postStage({ alpha: true, stage: 'live', stageEdited: true }), 'live');
+});
