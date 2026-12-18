@@ -111,6 +111,7 @@ export function factCard(cat, id, { gameMode, edgeCap = 12 } = {}) {
     if (lb.path) L.push(`Путь добычи: ${lb.path.how} → ${lb.path.gate}${lb.path.hours ? `, ~${lb.path.hours} ч` : ''}${lb.path.why?.length ? ` (${lb.path.why.join('; ')})` : ''}${lb.prov?.stage ? ` · prov: ${lb.prov.stage}, conf ${lb.conf}` : ''}`);
     if (c.noSource) L.push(`Нет способа получения: ${c.noSource}`);
     if (c.requires?.length) L.push(`Требования: ${c.requires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);
+    if (c.dungeonRequires?.length) L.push(`Только в Dungeons: ${c.dungeonRequires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);
     if (Object.keys(c.stats || {}).length) L.push(`Статы: ${Object.entries(c.stats).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     if (c.effects?.length) L.push(`Описание: ${c.effects.map(strip).join(' ').slice(0, 400)}`);
     if (c.npcSell != null) L.push(`NPC скупает: ${Number(c.npcSell).toLocaleString('en')} coins`);

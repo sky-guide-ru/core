@@ -3,7 +3,7 @@
 // Слои по порядку (каждый следующий перекрывает предыдущий): auto (данные Hypixel/NEU) → rule (правила ниже) → manual (data/labels-manual.json).
 // У каждого ярлыка есть prov (откуда он) и у вещи conf 0..1; conf < 0.6 и пустые ярлыки у снаряжения идут в отчёт «разметить вручную».
 import fs from 'node:fs';
-import { solveStages, STAGES as PATH_STAGES } from './stage.js';
+import { solveStages, nodeStage, STAGES as PATH_STAGES } from './stage.js';
 import { pieceBonus, bossCollection } from './piece-bonus.js';
 
 const MANUAL = JSON.parse(fs.readFileSync(new URL('./data/labels-manual.json', import.meta.url), 'utf8'));
@@ -55,7 +55,8 @@ export function nodeLabel(id, nodes = {}, colCat = null) {
     case 'boss_collection': return { stage: FLOOR_STAGE(String(p[1] || '').toUpperCase()) || 'mid', branch: 'dungeons' };
     // Blaze и Riftstalker: слеер на Crimson Isle (Combat 22) и в Rift — не раньше mid
     case 'slayer': return { stage: maxStage(by(n, [[3, 'early'], [5, 'mid'], [7, 'late'], [Infinity, 'endgame']]), p[1] === 'blaze' || p[1] === 'vampire' ? 'mid' : null), branch: 'slayer' };
-    case 'slayer_boss': return { stage: by(n, [[2, 'early'], [4, 'mid'], [Infinity, 'late']]), branch: 'slayer' };
+    // тир босса — по лестнице своего слеера в stage.js (Voidgloom I ждёт Sven IV), одна таблица на граф
+    case 'slayer_boss': return { stage: PATH_STAGES[nodeStage(id, nodes)] ?? 'mid', branch: 'slayer' };
     case 'hotm': return { stage: by(n, [[3, 'early'], [6, 'mid'], [Infinity, 'late']]), branch: 'mining' };
     case 'hotf': return { stage: by(n, [[3, 'mid'], [Infinity, 'late']]), branch: 'foraging' };
     case 'sblevel': return { stage: by(n, [[10, 'novice'], [50, 'early'], [150, 'mid'], [250, 'late'], [Infinity, 'endgame']]), branch: null };
