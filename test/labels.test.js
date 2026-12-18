@@ -144,3 +144,9 @@ test('тир слеера — по своей лестнице: Voidgloom I жд
   assert.equal(nodeLabel('slayer_boss:wolf:5').stage, 'late');      // Combat 25 + Wolf Slayer 7 (вики Sven_Packmaster)
   assert.equal(nodeLabel('slayer_boss:zombie:1').stage, 'early');
 });
+
+test('Blaze Slayer не раньше late: Inferno Demonlord I ждёт Voidgloom III', () => {
+  assert.equal(nodeLabel('slayer_boss:blaze:1').stage, 'late');
+  assert.equal(nodeLabel('slayer:blaze:1').stage, 'late');
+  assert.equal(nodeLabel('slayer_boss:enderman:3').stage, 'late');
+});
