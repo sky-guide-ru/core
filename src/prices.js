@@ -11,6 +11,7 @@ import { normalizeItem } from './nbt.js';
 import { parseBazaar } from './market/bazaar.js';
 import { auctionKey, createBinBuilder, createSoldStore, recordSale, pruneSold, soldStats } from './market/auctions.js';
 import { pushHourly, trend, trendLabel } from './market/history.js';
+import { median } from './market/util.js';
 import { variantKey } from './market/resale.js';
 import { makeQuote, buyOf } from './market/quote.js';
 import { createBidIndex } from './market/my-auctions.js';
@@ -293,13 +294,37 @@ export async function refreshEndedAuctions() {
 }
 
 // ---------- оценки ----------
-// Оценка стоимости предмета: Bazaar (мгновенная продажа), иначе lowest BIN, иначе медиана продаж
+/**
+ * У вещи с парой лотов самый дешёвый BIN скачет: купили дешёвый лот — «ценой» становится следующий,
+ * часто в сотни раз дороже (Lore Paper «The Study»: обычно ~3 тыс., 18.12 — 3 млн за штуку). Для оценки
+ * («Состояние», мешки, музей) такой выброс срезаем до обычного уровня: медиана почасовых BIN за неделю
+ * или медиана продаж (от 3 сделок), что выше. Истории меньше суток — не трогаем.
+ */
+const BIN_SPIKE = 3;
+let binRefAt = 0;
+const binRef = new Map(); // id -> обычный уровень цены (считается один раз на скан аукциона)
+export function binReference(id) {
+  if (binRefAt !== prices.binAt) { binRef.clear(); binRefAt = prices.binAt; }
+  if (binRef.has(id)) return binRef.get(id);
+  const week = (prices.binHistory[id] || []).filter(p => p[0] >= Date.now() - 7 * 24 * 3600_000).map(p => p[1]).filter(v => v > 0);
+  const sold = soldStats(prices.sold, id);
+  const ref = Math.max(week.length >= 24 ? median(week) : 0, sold && sold.count7d >= 3 ? sold.median : 0);
+  binRef.set(id, ref);
+  return ref;
+}
+/** Самый дешёвый BIN без разового выброса (см. binReference) */
+export function steadyBin(id, price) {
+  const ref = binReference(id);
+  return ref > 0 && price > ref * BIN_SPIKE ? ref : price;
+}
+
+// Оценка стоимости предмета: Bazaar (мгновенная продажа), иначе lowest BIN (без разового выброса), иначе медиана продаж
 export function priceOf(id) {
   if (!id) return 0;
   const bz = prices.bazaar.get(id);
   if (bz) return bz.sell || bz.buy || 0;
   const b = prices.bin.get(id);
-  if (b) return b.price;
+  if (b) return steadyBin(id, b.price);
   return soldStats(prices.sold, id)?.median || 0;
 }
 
