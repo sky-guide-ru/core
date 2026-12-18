@@ -50,7 +50,7 @@ export const ISLAND = {
 export const SLAYER = {
   zombie: { boss: [E, E, E, M, L], level: [[3, E], [6, M], [8, L], [Infinity, X]] },
   spider: { boss: [E, E, E, M, L], level: [[3, E], [6, M], [8, L], [Infinity, X]] },
-  wolf: { boss: [E, E, M, M], level: [[3, E], [6, M], [8, L], [Infinity, X]] },
+  wolf: { boss: [E, E, M, M, L], level: [[3, E], [6, M], [8, L], [Infinity, X]] },
   enderman: { boss: [M, M, L, L], level: [[2, M], [5, M], [7, L], [Infinity, X]] },
   blaze: { boss: [M, L, L, X], level: [[4, M], [6, L], [Infinity, X]] },
   vampire: { boss: [M, M, M, L, L], level: [[2, M], [4, M], [Infinity, L]] },

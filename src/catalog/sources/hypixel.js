@@ -67,7 +67,10 @@ export function fromHypixel(h) {
   if (h.tiered_stats) put('tieredStats', Object.fromEntries(Object.entries(h.tiered_stats).map(([k, v]) => [lower(k), v])));
   const reqs = (h.requirements || []).map(reqOf).filter(Boolean);
   const cata = (h.catacombs_requirements || []).map(reqOf).filter(Boolean);
-  put('requires', [...reqs, ...cata.filter(x => !reqs.some(r => r.node === x.node))]);
+  put('requires', reqs);
+  // catacombs_requirements действуют только внутри Dungeons (вне данжей Superior Dragon носят и без Catacombs 14 — вики
+  // Superior_Dragon_Armor; так же считает calc/item-access.js), поэтому отдельно от requires: не замок вещи и не её этап
+  put('dungeonRequires', cata.filter(x => !reqs.some(r => r.node === x.node)));
   put('gemSlots', (h.gemstone_slots || []).map(s => ({ type: s.slot_type, unlock: (s.costs || []).map(costOf), requires: s.requirements || undefined })));
   put('stars', (h.upgrade_costs || []).map(step => step.map(costOf)));
   if (h.dungeon_item) put('dungeon', { item: true, conversion: h.dungeon_item_conversion_cost ? { essence: h.dungeon_item_conversion_cost.essence_type, amount: h.dungeon_item_conversion_cost.amount } : undefined });
