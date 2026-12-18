@@ -4,7 +4,7 @@
 
 ## 0.5.83
 - catalog: `catacombs_requirements` Hypixel идут в новое поле карточки `dungeonRequires`, а не в `requires`: они действуют только внутри Dungeons (вики Superior_Dragon_Armor; так же считает `calc/item-access.js`). Не дают рёбер requires и этапа вещи. В вики вещи такие требования видны с пометкой «— только в Dungeons», `npm run fact` пишет «Только в Dungeons». Этап меняется у 52 кусков Perfect Armor, Revenant Sword, Void Sword, Yeti Sword и др.
-- catalog/labels: `nodeLabel` для `slayer` и `slayer_boss` берёт этап из `stage.js` (`nodeStage`, таблица по каждому слееру) вместо своей общей таблицы: Voidgloom Seraph I — mid (ждёт Sven Packmaster IV), Blaze — не раньше mid. В `SLAYER.wolf.boss` добавлен тир V (late: Combat 25 + Wolf Slayer 7, вики Sven_Packmaster) — дроп Sven T5 (Plasma Nucleus, Ever-Regenerating Heart, Soul of the Omega) теперь late, а не mid.
+- catalog/labels: `nodeLabel` для `slayer_boss` берёт этап из `stage.js` (`nodeStage`, лестница каждого слеера) вместо общей таблицы по номеру тира: Voidgloom Seraph I — mid (ждёт Sven Packmaster IV). В `SLAYER.wolf.boss` добавлен тир V (late: Combat 25 + Wolf Slayer 7, вики Sven_Packmaster) — дроп Sven T5 (Plasma Nucleus, Ever-Regenerating Heart, Soul of the Omega) теперь late, а не mid. Этап уровней слеера (`slayer:*`) не менялся.
 - survey/progress: в вариантах профилей B и C уровень Slayer больше не путается с тиром босса («Фармить Revenant T4 до LVL 7 (откроет T5)», «Пройти Sven T4 и начать Voidgloom Seraph», строки «Slayer LVL: …»). id вариантов прежние.
 - news: «Требования Catacombs у вещей уточнены» (RU и EN).
 ## 0.5.82

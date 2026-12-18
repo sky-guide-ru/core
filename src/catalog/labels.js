@@ -53,8 +53,10 @@ export function nodeLabel(id, nodes = {}, colCat = null) {
     case 'catacombs': return { stage: by(n, [[5, 'early'], [20, 'mid'], [30, 'late'], [Infinity, 'endgame']]), branch: 'dungeons' };
     case 'floor': return { stage: FLOOR_STAGE(p[1]), branch: 'dungeons' };
     case 'boss_collection': return { stage: FLOOR_STAGE(String(p[1] || '').toUpperCase()) || 'mid', branch: 'dungeons' };
-    // уровни и тиры слееров — по таблице своего слеера в stage.js (Voidgloom I ждёт Sven IV, Blaze — Crimson Isle), одна таблица на граф
-    case 'slayer': case 'slayer_boss': return { stage: PATH_STAGES[nodeStage(id, nodes)] ?? 'mid', branch: 'slayer' };
+    // Blaze и Riftstalker: слеер на Crimson Isle (Combat 22) и в Rift — не раньше mid
+    case 'slayer': return { stage: maxStage(by(n, [[3, 'early'], [5, 'mid'], [7, 'late'], [Infinity, 'endgame']]), p[1] === 'blaze' || p[1] === 'vampire' ? 'mid' : null), branch: 'slayer' };
+    // тир босса — по лестнице своего слеера в stage.js (Voidgloom I ждёт Sven IV), одна таблица на граф
+    case 'slayer_boss': return { stage: PATH_STAGES[nodeStage(id, nodes)] ?? 'mid', branch: 'slayer' };
     case 'hotm': return { stage: by(n, [[3, 'early'], [6, 'mid'], [Infinity, 'late']]), branch: 'mining' };
     case 'hotf': return { stage: by(n, [[3, 'mid'], [Infinity, 'late']]), branch: 'foraging' };
     case 'sblevel': return { stage: by(n, [[10, 'novice'], [50, 'early'], [150, 'mid'], [250, 'late'], [Infinity, 'endgame']]), branch: null };

@@ -143,5 +143,4 @@ test('тир слеера — по своей лестнице: Voidgloom I жд
   assert.equal(nodeLabel('slayer_boss:enderman:1').stage, 'mid');   // требует Sven Packmaster IV (mid)
   assert.equal(nodeLabel('slayer_boss:wolf:5').stage, 'late');      // Combat 25 + Wolf Slayer 7 (вики Sven_Packmaster)
   assert.equal(nodeLabel('slayer_boss:zombie:1').stage, 'early');
-  assert.equal(nodeLabel('slayer:blaze:1').stage, 'mid');           // Blaze — только на Crimson Isle
 });

@@ -16,8 +16,7 @@ export const NEWS = [
   {
     id: '2026-12-18-dungeonreq', date: '2026-12-18', kind: 'fix', title: 'Требования Catacombs у вещей уточнены',
     items: [
-      'Catacombs у Superior Dragon, Perfect Armor и Revenant Sword в [вики](wiki) помечен «только в Dungeons».',
-      'Voidgloom Seraph стоит на среднем этапе: сначала нужен Sven Packmaster IV.',
+      'Catacombs у Superior Dragon Armor, Perfect Armor и Revenant Falchion нужен только в Dungeons — так и помечено в [вики](wiki).',
     ],
   },
   {
