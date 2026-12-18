@@ -1,5 +1,9 @@
 {
-  "$comment": "Ручные поправки дропа, где NEU расходится с вики или вики называет вещь иначе и требование не переносится само. Ключ — «вещь|моб». Сверено с hypixelskyblock.minecraft.wiki 2026-12-04. Слееры (12.12): шансы Scythe Blade T4 и краски по тирам, количество Toxic Arrow Poison на T5 — по wiki, у NEU они расходятся.",
+  "$comment": "Ручные поправки дропа, где NEU расходится с вики или вики называет вещь иначе и требование не переносится само. Ключ — «вещь|моб». Сверено с hypixelskyblock.minecraft.wiki 2026-12-04. Miner Skeleton и Miner Zombie (18.12): Enchanted Diamond, Enchanted Bone, Enchanted Rotten Flesh — 1% (страницы Miner_Skeleton, Miner_Zombie), NEU даёт 100%. Слееры (12.12): шансы Scythe Blade T4 и краски по тирам, количество Toxic Arrow Poison на T5 — по wiki, у NEU они расходятся.",
+  "ENCHANTED_DIAMOND|MINER_SKELETON_MONSTER": {"chance": 0.01, "chanceText": "1%"},
+  "ENCHANTED_BONE|MINER_SKELETON_MONSTER": {"chance": 0.01, "chanceText": "1%"},
+  "ENCHANTED_DIAMOND|MINER_ZOMBIE_MONSTER": {"chance": 0.01, "chanceText": "1%"},
+  "ENCHANTED_ROTTEN_FLESH|MINER_ZOMBIE_MONSTER": {"chance": 0.01, "chanceText": "1%"},
   "KUUDRA_HOT_TIER_KEY|MAGMA_CUBE_BOSS": {"chance": 0.08, "chanceText": "8%"},
   "KUUDRA_TIER_KEY|MAGMA_CUBE_BOSS": {"chance": 0.12, "chanceText": "12%"},
   "TARANTULA_WEB|TARANTULA_BROODFATHER_5_BOSS": {"extra": ["Drop Count: x32-64"]},

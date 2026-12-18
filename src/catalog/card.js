@@ -82,7 +82,7 @@ export function makeCard(id, h, n) {
     const d = Object.fromEntries(Object.entries(H.stats).filter(([k, v]) => N.stats[k] != null && N.stats[k] !== v && STAT_FACTS[id]?.[k] == null).map(([k]) => [k, N.stats[k]]));
     if (Object.keys(d).length) alt.stats = { neu: d };
   }
-  for (const k of ['tieredStats', 'requires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',
+  for (const k of ['tieredStats', 'requires', 'dungeonRequires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',
     'itemSpecific', 'obtainment', 'riftObtainment', 'museum', 'gameStage', 'flags', 'npcSell', 'motesSell', 'material']) pick(k, ['hypixel', H]);
   for (const k of ['abilities', 'effects', 'setBonus', 'wiki', 'craftReqText', 'slayerReq']) pick(k, ['neu', N]);
   // урон способности растёт от Intelligence: урон × (1 + Intelligence / 100 × scaling); scaling — из Hypixel, иначе 1

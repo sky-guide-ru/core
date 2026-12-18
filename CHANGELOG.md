@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.84
+- catalog/stage: Inferno Demonlord I требует Voidgloom III (вики Inferno_Demonlord), а Voidgloom III — late, поэтому `SLAYER.blaze` boss T1 — late, уровни Blaze Slayer — не раньше late; в `labels.js nodeLabel('slayer:blaze:*')` нижняя граница late вместо mid. Этап mid → late у 16 вещей (Inferno Minion I–VIII, Firedust и Mawdust Dagger, Molten Powder, Derelict Ashe, Demonlord Gauntlet и др.).
+- catalog/data/drop-facts: Miner Skeleton и Miner Zombie роняют Enchanted Diamond, Enchanted Bone и Enchanted Rotten Flesh с шансом 1% (вики Miner_Skeleton, Miner_Zombie), а не 100% как в NEU. Путь добычи Enchanted Diamond теперь крафт из Diamond.
+## 0.5.83
+- catalog: `catacombs_requirements` Hypixel идут в новое поле карточки `dungeonRequires`, а не в `requires`: они действуют только внутри Dungeons (вики Superior_Dragon_Armor; так же считает `calc/item-access.js`). Не дают рёбер requires и этапа вещи. В вики вещи такие требования видны с пометкой «— только в Dungeons», `npm run fact` пишет «Только в Dungeons». Этап меняется у 52 кусков Perfect Armor, Revenant Sword, Void Sword, Yeti Sword и др.
+- catalog/labels: `nodeLabel` для `slayer_boss` берёт этап из `stage.js` (`nodeStage`, лестница каждого слеера) вместо общей таблицы по номеру тира: Voidgloom Seraph I — mid (ждёт Sven Packmaster IV). В `SLAYER.wolf.boss` добавлен тир V (late: Combat 25 + Wolf Slayer 7, вики Sven_Packmaster) — дроп Sven T5 (Plasma Nucleus, Ever-Regenerating Heart, Soul of the Omega) теперь late, а не mid. Этап уровней слеера (`slayer:*`) не менялся.
+- survey/progress: в вариантах профилей B и C уровень Slayer больше не путается с тиром босса («Фармить Revenant T4 до LVL 7 (откроет T5)», «Пройти Sven T4 и начать Voidgloom Seraph», строки «Slayer LVL: …»). id вариантов прежние.
+- news: «Требования Catacombs у вещей уточнены» (RU и EN).
 ## 0.5.82
 - news: «Гайды на телефоне открываются быстрее» (RU и EN) — к правкам web: разделы гайда ниже экрана не раскладываются заранее, длинные таблицы дорисовываются частями, плитки Mining не раздвигают страницу.
 ## 0.5.81

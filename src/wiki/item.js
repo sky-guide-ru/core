@@ -1,6 +1,7 @@
 // Страница предмета вики из справочника (catalog): что это, статы и способности, требования, как получить, улучшения.
 // Чистая функция: справочник, живая цена (priceCard) и при желании игрок (для «у тебя»). Тексты — на сайте.
 import { waysFor } from './ways.js';
+import { ru } from '../../i18n/msg.js';
 import { STAT_KEYS } from '../items-ru/lib/glossary.js';
 
 // Статы в порядке игровой подсказки
@@ -90,7 +91,8 @@ export function itemPage(id, cat, opt = {}) {
     ironman, wiki: c.wiki || null,
     stats: statList(c.stats, { keepAbilityDamage: !(c.abilities || []).some(a => a.damage) }), gems: (c.gemSlots || []).map(g => ({ type: g.type, unlock: g.unlock || [] })),
     abilities, effects: c.effects || [], setBonus: c.setBonus || null,
-    requires: (c.requires || []).map(r => checkReq(r, player)),
+    // требования только для Dungeons (Catacombs у Superior Dragon и т. п.) — с пометкой: вне данжей вещь носят и без них
+    requires: [...(c.requires || []).map(r => checkReq(r, player)), ...(c.dungeonRequires || []).map(r => ({ ...checkReq(r, player), text: ru`${r.text || r.node} — только в Dungeons`, dungeon: true }))],
     ways: waysFor(id, cat).filter(w => !ironman || !['auction', 'bazaar'].includes(w.kind)),
     stars: starsOf(c.stars),
     upgradesTo: up.filter(e => e.from === `item:${id}`).map(e => ref(e.to.replace(/^item:/, ''))),

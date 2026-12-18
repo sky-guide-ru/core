@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-18-dungeonreq', date: '2026-12-18', kind: 'fix', title: 'Требования Catacombs у вещей уточнены',
+    items: [
+      'Catacombs у Superior Dragon Armor, Perfect Armor и Revenant Falchion нужен только в Dungeons — так и помечено в [вики](wiki).',
+    ],
+  },
+  {
     id: '2026-12-18-phone', date: '2026-12-18', kind: 'better', title: 'Гайды на телефоне открываются быстрее',
     items: [
       'Длинные [гайды](guides) — Hunting, Fishing, Mining — открываются и листаются без подвисаний.',
