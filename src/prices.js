@@ -227,13 +227,22 @@ export async function refreshAuctions() {
     await handle(first.auctions);
     // Страницы по одной (следующая качается, пока разбирается текущая): раньше 6 страниц по ~1 МБ JSON
     // приходили разом и разбирались подряд, а между страницами сайт получает ход
-    let next = pages > 1 ? getAuctionPage(1).catch(() => ({ auctions: [] })) : null;
+    // Страница, которая не пришла, — это пропавшие дешёвые лоты: самый дешёвый BIN по оставшимся страницам
+    // выходит выше настоящего (у редких вещей — в разы), и «Состояние» игроков скачет. Такие страницы
+    // запрашиваем ещё раз, а если не пришли и со второго раза — оставляем прошлый скан целиком.
+    const failed = [];
+    const fetchPage = p => getAuctionPage(p).catch(e => { if (e?.status !== 404) failed.push(p); return { auctions: [] }; }); // 404 — страниц стало меньше за время скана
+    let next = pages > 1 ? fetchPage(1) : null;
     for (let p = 1; p < pages; p++) {
       const page = await next;
-      next = p + 1 < pages ? getAuctionPage(p + 1).catch(() => ({ auctions: [] })) : null;
+      next = p + 1 < pages ? fetchPage(p + 1) : null;
       await handle(page.auctions);
       await yieldNow();
     }
+    for (const p of failed.splice(0)) {
+      try { await handle((await getAuctionPage(p)).auctions); } catch (e) { if (e?.status !== 404) failed.push(p); }
+    }
+    if (failed.length) throw new Error(`Аукцион: не пришли страницы ${failed.length} из ${pages}, цены оставлены с прошлого скана`);
     for (const uuid of keyCache.keys()) if (!seen.has(uuid)) keyCache.delete(uuid);
     const lowest = builder.result();
     if (!lowest.size) throw new Error('Аукцион вернул пустой список');
