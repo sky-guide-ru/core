@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-18-networth', date: '2026-12-18', kind: 'fix', title: '«Состояние» без случайных скачков',
+    items: [
+      'Исправлена ошибка в расчёте: [оценка состояния](gear#networth) иногда резко вырастала без причины.',
+      'Вещь, у которой на аукционе остался один дорогой лот, считается по обычной цене за неделю.',
+    ],
+  },
+  {
     id: '2026-12-18-dungeonreq', date: '2026-12-18', kind: 'fix', title: 'Требования Catacombs у вещей уточнены',
     items: [
       'Catacombs у Superior Dragon Armor, Perfect Armor и Revenant Falchion нужен только в Dungeons — так и помечено в [вики](wiki).',

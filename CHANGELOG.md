@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.85
+- prices: `priceOf` срезает разовый выброс самого дешёвого BIN (выше обычного в 3+ раза) до обычного уровня — медиана почасовых BIN за неделю (от 24 точек) или медиана продаж (от 3 сделок), что выше (`binReference`, `steadyBin`). Пример 18.12: Lore Paper «The Study» обычно ~3 тыс., BIN 3 млн — «Состояние» игрока прыгало на сотни миллионов.
+- prices: `refreshAuctions` запрашивает не пришедшие страницы аукциона ещё раз; если и со второго раза нет — цены прошлого скана остаются (`binError`). Раньше пропавшая страница считалась пустой, и самый дешёвый BIN выходил выше настоящего. 404 (страниц стало меньше за скан) сбоем не считается.
+- news: «„Состояние“ без случайных скачков» (RU и EN).
 ## 0.5.84
 - catalog/stage: Inferno Demonlord I требует Voidgloom III (вики Inferno_Demonlord), а Voidgloom III — late, поэтому `SLAYER.blaze` boss T1 — late, уровни Blaze Slayer — не раньше late; в `labels.js nodeLabel('slayer:blaze:*')` нижняя граница late вместо mid. Этап mid → late у 16 вещей (Inferno Minion I–VIII, Firedust и Mawdust Dagger, Molten Powder, Derelict Ashe, Demonlord Gauntlet и др.).
 - catalog/data/drop-facts: Miner Skeleton и Miner Zombie роняют Enchanted Diamond, Enchanted Bone и Enchanted Rotten Flesh с шансом 1% (вики Miner_Skeleton, Miner_Zombie), а не 100% как в NEU. Путь добычи Enchanted Diamond теперь крафт из Diamond.
