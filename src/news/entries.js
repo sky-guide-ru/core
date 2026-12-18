@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-18-phone', date: '2026-12-18', kind: 'better', title: 'Гайды на телефоне открываются быстрее',
+    items: [
+      'Длинные [гайды](guides) — Hunting, Fishing, Mining — открываются и листаются без подвисаний.',
+      'Плитки Powder в гайде Mining умещаются на экране телефона.',
+    ],
+  },
+  {
     id: '2026-12-16-patches', date: '2026-12-16', kind: 'better', title: 'Патчноуты SkyBlock по категориям',
     items: [
       '[Патчноуты SkyBlock](news/hypixel) открываются первыми: обновления игры, тесты Alpha, акции и анонсы.',
