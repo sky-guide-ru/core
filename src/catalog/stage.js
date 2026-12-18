@@ -52,7 +52,8 @@ export const SLAYER = {
   spider: { boss: [E, E, E, M, L], level: [[3, E], [6, M], [8, L], [Infinity, X]] },
   wolf: { boss: [E, E, M, M, L], level: [[3, E], [6, M], [8, L], [Infinity, X]] },
   enderman: { boss: [M, M, L, L], level: [[2, M], [5, M], [7, L], [Infinity, X]] },
-  blaze: { boss: [M, L, L, X], level: [[4, M], [6, L], [Infinity, X]] },
+  // Inferno Demonlord I ждёт Voidgloom III (L, вики Inferno_Demonlord) — и тир, и любой уровень Blaze Slayer не раньше late
+  blaze: { boss: [L, L, L, X], level: [[6, L], [Infinity, X]] },
   vampire: { boss: [M, M, M, L, L], level: [[2, M], [4, M], [Infinity, L]] },
 };
 const BOSS_HOURS = [1 / 40, 1 / 30, 1 / 20, 1 / 12, 1 / 8];
