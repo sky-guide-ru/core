@@ -28,12 +28,12 @@ export const ARCHETYPES = {
   },
   B: {
     title: 'Профиль B — средний этап',
-    lines: ['SkyBlock Level 150', 'Combat 26 · Catacombs 12 (пройден F4)', 'Revenant 5 · Tarantula 3 · Sven 3', 'Mining 25 · HOTM 4', 'Strong Dragon + Aspect of the Dragons', '40 млн монет · Accessory Power 300'],
-    rows: [['b1', 'Catacombs до 14 и пройти F5'], ['b2', 'Купить Superior Dragon'], ['b3', 'Начать Voidgloom Seraph'], ['b4', 'Довести Revenant до T4–T5'], ['b5', 'Accessories до Accessory Power 500'], ['b6', 'HOTM 5–7 и гемы в Crystal Hollows'], ['b7', 'Kuudra (Basic) на Crimson Isle'], ['b8', 'Копить на Hyperion'], ['b9', 'Поднять Garden']],
+    lines: ['SkyBlock Level 150', 'Combat 26 · Catacombs 12 (пройден F4)', 'Slayer LVL: Revenant 5 · Tarantula 3 · Sven 3', 'Mining 25 · HOTM 4', 'Strong Dragon + Aspect of the Dragons', '40 млн монет · Accessory Power 300'],
+    rows: [['b1', 'Catacombs до 14 и пройти F5'], ['b2', 'Купить Superior Dragon'], ['b3', 'Пройти Sven T4 и начать Voidgloom Seraph'], ['b4', 'Фармить Revenant T4 до LVL 7 (откроет T5)'], ['b5', 'Accessories до Accessory Power 500'], ['b6', 'HOTM 5–7 и гемы в Crystal Hollows'], ['b7', 'Kuudra (Basic) на Crimson Isle'], ['b8', 'Копить на Hyperion'], ['b9', 'Поднять Garden']],
   },
   C: {
     title: 'Профиль C — поздний этап',
-    lines: ['SkyBlock Level 260', 'Catacombs 26 (пройден F7)', 'Voidgloom 3 · HOTM 7 · Garden 9', 'Shadow Assassin + Livid Dagger', '400 млн монет · Accessory Power 800'],
+    lines: ['SkyBlock Level 260', 'Catacombs 26 (пройден F7)', 'Voidgloom LVL 3 · HOTM 7 · Garden 9', 'Shadow Assassin + Livid Dagger', '400 млн монет · Accessory Power 800'],
     rows: [['c1', 'Master Mode M1–M3'], ['c2', 'Броня Necron, Storm или Goldor'], ['c3', 'Terminator или Hyperion'], ['c4', 'Accessory Power 1 000+'], ['c5', 'Voidgloom T4'], ['c6', 'Kuudra Hot и выше'], ['c7', 'Garden 12+ и Farming Fortune'], ['c8', 'HOTM 9–10 и Glacite'], ['c9', 'Начать Inferno Demonlord']],
   },
 };
