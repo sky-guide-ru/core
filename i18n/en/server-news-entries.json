@@ -774,7 +774,7 @@
  "«Состояние» без случайных скачков": "Networth without random jumps",
  "Исправлена ошибка в расчёте: [оценка состояния](gear#networth) иногда резко вырастала без причины.": "Fixed a calculation error: the [networth estimate](gear#networth) sometimes jumped up for no reason.",
  "Вещь, у которой на аукционе остался один дорогой лот, считается по обычной цене за неделю.": "An item with only one overpriced auction listing left is valued at its usual price for the week.",
- "Музей снова видит сданные сеты": "Museum sees donated sets again",
- "Исправлена ошибка в расчёте: [Музей](museum) не засчитывал сданные сеты брони и показывал их части с 0 SkyBlock XP.": "Fixed a calculation error: the [Museum](museum) did not count donated armor sets and listed their pieces at 0 SkyBlock XP.",
- "Сеты брони и Equipment в советах, что сдать, идут целиком и с XP всего сета.": "Armor and Equipment sets in donation advice come as a whole, with the XP of the full set."
+ "Музей засчитывает сданные сеты": "Museum counts donated sets",
+ "Исправлена ошибка в расчёте: [Музей](museum) не засчитывал сданные сеты и давал их частям 0 SkyBlock XP.": "Fixed a calculation error: the [Museum](museum) did not count donated sets and gave their pieces 0 SkyBlock XP.",
+ "Сеты брони и Equipment советуются к сдаче только целиком.": "Armor and Equipment sets are suggested for donation only as a whole."
 }
