@@ -56,6 +56,12 @@ const costOf = c => c.type === 'ESSENCE' ? { essence: c.essence_type, amount: c.
   : c.type === 'COINS' ? { coins: c.coins } : c.type === 'ITEM' ? { item: c.item_id, amount: c.amount || 1 } : { raw: c };
 
 /** Поля карточки из записи Hypixel. Возвращает только то, что заполнено. */
+/** Сеты музея у вещи: { SET: xp } из armor_set_donation_xp (до 18.12.2026) или из donation_xp объектом (после) */
+export function museumSets(md) {
+  const v = md?.armor_set_donation_xp ?? (md?.donation_xp && typeof md.donation_xp === 'object' ? md.donation_xp : null);
+  return v && typeof v === 'object' && Object.keys(v).length ? v : null;
+}
+
 export function fromHypixel(h) {
   const c = {};
   const put = (k, v) => { if (v !== undefined && v !== null && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) c[k] = v; };
@@ -84,9 +90,10 @@ export function fromHypixel(h) {
   put('obtainment', obtainmentOf(h.obtainment));
   put('riftObtainment', obtainmentOf(h.rift_obtainment));
   const md = h.museum_data;
-  // sets — записи-сеты брони, в которые входит вещь ({ SET: xp }; вещь бывает в двух сетах), mapped — синонимы (STARRED_X → X)
-  const sets = md?.armor_set_donation_xp && Object.keys(md.armor_set_donation_xp).length ? md.armor_set_donation_xp : null;
-  if (md) put('museum', { category: md.category, stage: md.game_stage, donationXp: md.donation_xp ?? null, parent: md.parent && Object.keys(md.parent).length ? md.parent : null, sets, mapped: md.mapped_item_ids?.length ? md.mapped_item_ids : null });
+  // sets — записи-сеты брони, в которые входит вещь ({ SET: xp }; вещь бывает в двух сетах), mapped — синонимы (STARRED_X → X).
+  // С выгрузки 18.12.2026 Hypixel пишет сеты не в armor_set_donation_xp, а в donation_xp объектом { SET: xp }: читаем оба вида
+  const sets = museumSets(md);
+  if (md) put('museum', { category: md.category, stage: md.game_stage, donationXp: typeof md.donation_xp === 'number' ? md.donation_xp : null, parent: md.parent && Object.keys(md.parent).length ? md.parent : null, sets, mapped: md.mapped_item_ids?.length ? md.mapped_item_ids : null });
   else if (h.museum) put('museum', { category: null });
   put('gameStage', md?.game_stage || h.game_stage);
   const flags = {};
