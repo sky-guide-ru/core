@@ -12,6 +12,8 @@ import { summarizeForCompare } from '../src/compare.js';
 import { ownercatMember } from './fixtures/ownercat.js';
 import { setCatalog as setMuseumCatalog } from '../src/plan/catalog-link.js';
 import MUSEUM_CATALOG from './fixtures/museum-catalog.json' with { type: 'json' };
+import { fromHypixel } from '../src/catalog/sources/hypixel.js';
+import { museumData } from '../src/catalog/museum.js';
 setMuseumCatalog(MUSEUM_CATALOG);
 
 const PRICES = { FANCY_SWORD: 100, ROGUE_SWORD: 500, END_SWORD: 1000, SPEED_WITHER_HELMET: 1e6, SPEED_WITHER_CHESTPLATE: 2e6, SPEED_WITHER_LEGGINGS: 1e6, ASPECT_OF_THE_END: 50_000 };
@@ -121,4 +123,25 @@ test('«Что делать», гайд, страница и «Сравнени�
   const cmp = summarizeForCompare({ player: { name: 'X' }, member: m, analysis: { museum: museumSummary(m, { price }) } });
   assert.equal(cmp.museum.status, 'ok');
   assert.equal(cmp.museum.donated, 1);
+});
+
+// Выгрузка Hypixel 18.12.2026: сеты брони пришли в donation_xp объектом вместо armor_set_donation_xp.
+// Без этого куски сетов становились отдельными записями с 0 XP, а сданные сеты не засчитывались.
+test('новый вид museum_data: сет из donation_xp объектом, кусок не отдельная запись', () => {
+  const md = sets => ({ category: 'FISHING', game_stage: 'PROFESSIONAL', parent: {}, ...sets });
+  const pieces = ['THUNDER_HELMET', 'THUNDER_CHESTPLATE', 'THUNDER_LEGGINGS', 'THUNDER_BOOTS'];
+  for (const fmt of [{ armor_set_donation_xp: { THUNDER: 15 } }, { donation_xp: { THUNDER: 15 } }]) {
+    const items = Object.fromEntries(pieces.map(id => [id, { id, ...fromHypixel({ id, name: id, museum_data: md(fmt) }) }]));
+    for (const c of Object.values(items)) { assert.deepEqual(c.museum.sets, { THUNDER: 15 }); assert.equal(c.museum.donationXp, null); }
+    const d = museumData({ items });
+    assert.ok(d.items.fishing.includes('THUNDER') && !pieces.some(p => d.items.fishing.includes(p)));
+    assert.equal(d.itemToXp.THUNDER, 15);
+    assert.deepEqual(d.sets_to_items.THUNDER, [...pieces].sort());
+  }
+  // справочник, уже собранный старым кодом из новой выгрузки (donationXp объектом), читается так же
+  const old = Object.fromEntries(pieces.map(id => [id, { id, museum: { category: 'FISHING', donationXp: { THUNDER: 15 }, parent: null } }]));
+  const d = museumData({ items: old });
+  assert.ok(d.items.fishing.includes('THUNDER') && !d.items.fishing.includes('THUNDER_HELMET') && d.itemToXp.THUNDER === 15);
+  // обычная вещь с числом XP не меняется
+  assert.equal(fromHypixel({ id: 'FIREDUST_DAGGER', museum_data: { category: 'COMBAT', donation_xp: 6 } }).museum.donationXp, 6);
 });

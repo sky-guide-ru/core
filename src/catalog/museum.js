@@ -24,9 +24,11 @@ export function museumData(cat) {
     const key = CAT_KEY[m.category];
     if (!key) { items.special.push(c.id); continue; }
     // вещь — запись сама или кусок одного-двух сетов брони (каждый сет — своя запись со своим XP)
-    for (const [id, xp] of Object.entries(m.sets || { [c.id]: m.donationXp })) {
+    // справочник, собранный до правки чтения (core ≤0.5.85) из выгрузки Hypixel после 18.12.2026: сеты лежат в donationXp объектом
+    const setsOf = m.sets || (m.donationXp && typeof m.donationXp === 'object' ? m.donationXp : null);
+    for (const [id, xp] of Object.entries(setsOf || { [c.id]: m.donationXp })) {
       if (FACTS.sets[id]) continue; // сет с ручным составом (museum-facts.json): museum_data у него путает сеты
-      if (m.sets) (sets[id] ||= []).push(c.id);
+      if (setsOf) (sets[id] ||= []).push(c.id);
       if (!seen.has(id)) { seen.add(id); items[key].push(id); }
       if (xp != null) itemToXp[id] = xp;
     }

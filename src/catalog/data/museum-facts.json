@@ -1,5 +1,12 @@
 {
  "$comment": "Состав и XP сетов Museum там, где museum_data Hypixel путает сеты: у вещи в armor_set_donation_xp перечислены чужие сеты (Blaze Belt в Blaze, Blaze-броня в Crimson Hunter, Sponge-экипировка в Sponge с XP 5 вместо 6), а вещи Equipment вообще без museum_data (Ender, Snow Suit). Состав и XP — по вики hypixelskyblock.minecraft.wiki: Blaze_Armor (4 куска, XP 7), Crimson_Hunter_Set (Blaze Belt, Ghast Cloak, Magma Necklace, Glowstone Gauntlet, XP 5), Sponge_Armor (XP 6), Fisherman_Set (XP 3), Monster_Raider_Armor и Monster_Hunter_Armor (XP 4, ботинки Tarantula/Spider), Ender_Armor (XP 3, 8 вещей: Ender Necklace, Cloak, Belt, Gauntlet тоже XP 3), Snow_Suit_Armor (XP 6; Snow Necklace XP 6). Tarantula: вики пишет XP 6, API и прежний файл NEU — 7 (три куска из четырёх): оставлено 7, нужна проверка в игре. Party: шляпа 3, остальные 4 (прежний файл NEU: 4). Сверено 15.12.2026. SNOW_SUIT.alsoSpecial: четыре вещи Equipment сета в прежнем файле NEU лежали ещё и среди Special Items; оставлено как было, в игре не проверено.",
+ "rules": {
+  "wholeSet": {
+   "text": "Сеты брони и Equipment сдаются в Museum только целиком: отдельный кусок сдать нельзя, XP даёт весь сет.",
+   "source": "https://hypixelskyblock.minecraft.wiki/w/Museum",
+   "checked": "2026-12-19"
+  }
+ },
  "sets": {
   "BLAZE": {
    "category": "combat",

@@ -773,5 +773,8 @@
  "Первая ступень удочки в плане — Rod of the Sea: Auger Rod в игре уже не получить.": "The first rod tier in the plan is the Rod of the Sea: the Auger Rod can no longer be obtained in the game.",
  "«Состояние» без случайных скачков": "Networth without random jumps",
  "Исправлена ошибка в расчёте: [оценка состояния](gear#networth) иногда резко вырастала без причины.": "Fixed a calculation error: the [networth estimate](gear#networth) sometimes jumped up for no reason.",
- "Вещь, у которой на аукционе остался один дорогой лот, считается по обычной цене за неделю.": "An item with only one overpriced auction listing left is valued at its usual price for the week."
+ "Вещь, у которой на аукционе остался один дорогой лот, считается по обычной цене за неделю.": "An item with only one overpriced auction listing left is valued at its usual price for the week.",
+ "Музей засчитывает сданные сеты": "Museum counts donated sets",
+ "Исправлена ошибка в расчёте: [Музей](museum) не засчитывал сданные сеты и давал их частям 0 SkyBlock XP.": "Fixed a calculation error: the [Museum](museum) did not count donated sets and gave their pieces 0 SkyBlock XP.",
+ "Сеты брони и Equipment советуются к сдаче только целиком.": "Armor and Equipment sets are suggested for donation only as a whole."
 }
