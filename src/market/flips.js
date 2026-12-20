@@ -364,25 +364,6 @@ export function planForge(list, slots) {
 }
 
 
-/**
- * Недооценённые лоты аукциона (снимок последнего скана, лоты быстро выкупают).
- * Сравнивает самый дешёвый лот со вторым по цене и с медианой реальных продаж.
- */
-export function binSnipes(ctx, { limit = 30, minProfit = 500_000, maxPrice = Infinity, minSoldDay = 3 } = {}) {
-  const out = [];
-  for (const [id, b] of ctx.bin) {
-    if (!b.second || b.price > maxPrice || /;\d$/.test(id)) continue; // питомцы зависят от уровня — пропускаем
-    if (VARIABLE_VALUE.has(id)) continue;
-    const st = ctx.sold ? soldStats(ctx.sold, id, ctx.now) : null;
-    if (!st || st.count24h < minSoldDay) continue;
-    const fair = Math.min(b.second, st.median);
-    const profit = ahNet(fair) - b.price;
-    if (profit < minProfit || b.price > fair * 0.9) continue;
-    out.push({ id, name: nameOf(ctx, id), category: categoryOf(id, ctx), price: b.price, second: b.second, median: st.median, sold24h: st.count24h, profit, pct: profit / b.price * 100, auction: b.auction, command: b.auction ? tx`/viewauction ${b.auction}` : null });
-  }
-  return out.sort((a, b) => b.profit - a.profit).slice(0, limit);
-}
-
 function fmt(n) {
   return n >= 1000 ? Math.round(n).toLocaleString('ru-RU') : (Math.round(n * 10) / 10).toLocaleString('ru-RU');
 }

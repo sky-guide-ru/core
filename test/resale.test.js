@@ -1,4 +1,4 @@
-// «Перепродажа»: сборка книг, улучшение предметов (звёзды, Master Stars, Recombobulator), снайп и Kismet
+// «Перепродажа»: сборка книг, улучшение предметов (звёзды, Master Stars, Recombobulator) и Kismet
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bookCombos, combineCap, starCost, upgradeFlips, variantKey } from '../src/market/resale.js';
@@ -118,7 +118,9 @@ test('методы «Перепродажа» в списке, с разборо
   ctx.bazaar.set('ENCHANTMENT_ULTIMATE_CHIMERA_5', bz(430_000_000, 420_000_000, 1_400));
   ctx.bazaar.set('KISMET_FEATHER', bz(4_000_000, 3_800_000));
   const list = moneyMethods(member(1_000_000_000), ctx);
-  for (const id of ['ah-snipe', 'book-combine', 'upgrade-flip', 'kismet']) {
+  // Снайп аукциона убран 20.12.2026 (правило Hypixel о нечестном преимуществе): такой карточки нет
+  assert.ok(!list.some(m => m.id === 'ah-snipe'));
+  for (const id of ['book-combine', 'upgrade-flip', 'kismet']) {
     const x = list.find(m => m.id === id);
     assert.ok(x, id);
     assert.equal(x.tag, 'Перепродажа');
@@ -131,5 +133,5 @@ test('методы «Перепродажа» в списке, с разборо
   assert.ok(books.coinsPerHour > 0 && books.detail.includes('Chimera'));
   assert.ok(list.find(m => m.id === 'kismet').detail.includes('Kismet Feather'));
   const iron = moneyMethods(member(1_000_000_000, { gameMode: 'ironman' }), ctx).map(m => m.id);
-  assert.ok(!iron.includes('book-combine') && !iron.includes('upgrade-flip') && !iron.includes('ah-snipe'));
+  assert.ok(!iron.includes('book-combine') && !iron.includes('upgrade-flip'));
 });
