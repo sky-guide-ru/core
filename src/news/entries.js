@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-20-tool-enchants', date: '2026-12-20', kind: 'fix', title: 'Чары инструментов — под культуру',
+    items: [
+      'Мотыге для Wheat советуется Turbo-Wheat, Melon Dicer — Turbo-Melon; чужая Turbo помечается к замене.',
+      'Полный набор для Farming Tools, кирок, топоров и удочек: Harvesting VI, Dedication IV, Absorb, Flash.',
+      'Уровни выше книги тоже в списке: Turbo Gourd, Silex, Severed Pincer и другие Endcap.',
+    ],
+  },
+  {
     id: '2026-12-20-refresh', date: '2026-12-20', kind: 'better', title: 'Профиль обновляется кнопкой «Обновить»',
     items: [
       'Свежий профиль из Hypixel приходит по кнопке «Обновить» справа вверху.',

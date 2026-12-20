@@ -12,6 +12,7 @@
 // Что считается «максимумом» — мета-сборка, а не абсолютно всё возможное: например, на меч не советуем
 // Knockback, а из взаимоисключающих чар (Sharpness / Smite / Bane) берём ту, что уже стоит, иначе основную.
 
+import { toolEnchant, toolEnchantSet, toolCrop, isTurbo } from '../catalog/tool-enchants.js';
 import { buildUpgrades, nextUpgrade } from '../lib/acc-upgrades.js';
 import { SLOT_GEMS as GEM_SLOTS_ALLOWED, ROLE_GEMS, GEM_STAT, gemStat, statText } from '../calc/gems.js';
 import { tx } from '../../i18n/msg.js';
@@ -190,10 +191,7 @@ const ENCH_SETS = {
     want: ['protection', 'growth', 'rejuvenate', 'big_brain', 'respiration', 'aqua_affinity', 'true_protection', 'counter_strike', 'smarty_pants', 'feather_falling', 'depth_strider', 'sugar_rush', 'hecatomb'],
     ult: 'ultimate_legion', core: ['protection', 'growth'],
   },
-  mining: { want: ['efficiency', 'experience', 'fortune', 'pristine', 'compact', 'lapidary', 'paleontologist'], ult: 'ultimate_flowstate', core: ['fortune', 'pristine', 'efficiency'] },
-  farming: { want: ['harvesting', 'cultivating', 'dedication', 'replenish', 'turbo_*'], ult: null, core: ['harvesting', 'dedication', 'cultivating'] },
-  fishing: { want: ['angler', 'blessing', 'caster', 'expertise', 'frail', 'luck_of_the_sea', 'lure', 'magnet', 'spiked_hook', 'impaling', 'charm', 'corruption', 'piscary', 'quick_bite'], ult: 'ultimate_flash', core: ['lure', 'angler', 'spiked_hook', 'blessing'] },
-  foraging: { want: ['efficiency'], ult: null, core: [] },
+  // Инструменты (Farming Tools, кирки и дрели, топоры, удочки) — из справочника: catalog/data/tool-enchant-facts.json, см. toolEnchantSteps
 };
 // Прокачиваются использованием (книга даёт I уровень, дальше — убийствами / добычей)
 const LEVELED = { champion: 10, expertise: 10, compact: 10, cultivating: 10, hecatomb: 10, toxophilite: 10 };
@@ -205,17 +203,109 @@ function maxLevel(name, xp) {
   return xp[name]?.length || xp[name.replace(/^ultimate_/, '')]?.length || null;
 }
 
-/** Цена книги уровня lvl: сама книга или 2^k книг уровнем ниже (книги одного уровня объединяются) */
-function bookCost(name, lvl, priceOf) {
+/**
+ * Цена книги уровня lvl: сама книга или 2^k книг уровнем ниже (книги одного уровня объединяются).
+ * combineMax — до какого уровня книги объединяются на Anvil (выше — только готовая книга: Harvesting VI, Dedication IV).
+ */
+function bookCost(name, lvl, priceOf, combineMax = Infinity) {
   const id = l => tx`ENCHANTMENT_${name.toUpperCase()}_${l}`;
   for (let k = lvl, mult = 1; k >= 1 && mult <= 64; k--, mult *= 2) {
+    if (k < lvl && lvl > combineMax) break;
     const p = priceOf(id(k));
     if (p) return { cost: p * mult, parts: [{ id: id(k), count: mult, price: p }], approx: mult > 1 };
   }
   return { cost: null, parts: [], approx: false };
 }
 
+// Инструменты: чары по назначению и культуре — из справочника (catalog/tool-enchants.js)
+function toolSetKey(cls) {
+  if (cls.kind !== 'tool') return null;
+  const T = cls.type;
+  if (/FISHING ROD/.test(T)) return 'fishing';
+  if (/HOE|FARMING/.test(T) || cls.role === 'farming') return 'farming';
+  if (/PICKAXE|DRILL/.test(T)) return 'mining';
+  if (/SHOVEL/.test(T)) return 'shovel';
+  if (/\bAXE\b/.test(T)) return 'foraging';
+  return null;   // Chisel, Vacuum, Lasso, Shears — чар-советов нет
+}
+
+function toolEnchantSteps(it, cls, ctx) {
+  const set = toolEnchantSet(toolSetKey(cls));
+  if (!set) return null;
+  const have = Object.fromEntries(Object.entries(it.enchants || {}).map(([k, v]) => [k.toLowerCase(), v]));
+  const crop = cls.role === 'farming' ? toolCrop(it.id) : null;
+  const steps = [];
+  const add = (key, kind, why2 = null, extra = {}) => {
+    const e = toolEnchant(key);
+    if (!e) return;
+    const cur = have[key] || 0;
+    const label = e.name;
+    const impact = kind === 'ult' ? 7 : kind === 'core' ? 5 : 1.5;
+    const why = why2 ? tx`${e.what}; ${why2}` : e.what;
+    const from = e.from ? tx`Книга: ${e.from}` : null;
+    const book = from && e.medals ? tx`${from}. ${e.medals}` : from || e.medals || null;
+    let cost = 0, parts = [], approx = false, note = book || null;
+    if (cur < e.max) {
+      if (e.stacking) {
+        if (!cur) ({ cost, parts } = bookCost(key, 1, ctx.priceOf));
+        note = book || 'уровни выше I набираются использованием предмета';
+      } else ({ cost, parts, approx } = bookCost(key, e.max, ctx.priceOf, e.combineMax));
+    }
+    steps.push({
+      key: tx`ench:${key}`, group: 'enchant', title: tx`${e.ultimate ? 'Ultimate ' : ''}${label} ${roman(e.max)}`,
+      current: cur ? tx`${label} ${roman(cur)}` : 'нет', target: roman(e.max), done: cur >= e.max,
+      cost: cur >= e.max ? 0 : cost, parts, approx, note, impact, why, ...extra,
+    });
+    // Выше книги — Endcap Upgrade (Silex, Turbo Gourd…): отдельный шаг, после книжного максимума
+    let prev = e.max;
+    for (const c of e.endcaps || []) {
+      const count = c.each ? Math.max(0, c.level - Math.max(cur, prev)) : 1;
+      const p = ctx.priceOf(c.item) || null;
+      const done = cur >= c.level;
+      steps.push({
+        key: tx`ench:${key}:${c.level}`, group: 'enchant', title: tx`${label} ${roman(c.level)}`,
+        current: cur ? tx`${label} ${roman(cur)}` : 'нет', target: roman(c.level), done,
+        cost: done ? 0 : p ? p * count : null, parts: [{ id: c.item, count: count || 1, price: p }],
+        impact: impact / 3, why: tx`${c.itemName}${count > 1 ? ` ×${count}` : ''} на Anvil поднимает ${label} до ${roman(c.level)}`,
+        locked: cur < prev ? tx`сначала ${label} ${roman(prev)}` : null,
+      });
+      prev = c.level;
+    }
+  };
+  for (const key of set.core) {
+    if (key !== 'turbo') { add(key, 'core'); continue; }
+    // Turbo-Crop: только чара своей культуры (ставится одна)
+    const haveTurbo = Object.keys(have).find(isTurbo);
+    if (crop) {
+      const [main, ...alt] = crop.turbo;
+      const ok = haveTurbo && crop.turbo.includes(haveTurbo);
+      const pick = ok ? haveTurbo : main;
+      const altNote = alt.length ? tx`вместо неё можно ${alt.map(a => toolEnchant(a).name).join(', ')} — ставится только одна Turbo` : null;
+      add(pick, 'core', tx`работает только на ${crop.name}`);
+      if (haveTurbo && !ok) {
+        const s = steps.find(x => x.key === tx`ench:${pick}`);
+        s.current = tx`${toolEnchant(haveTurbo).name}: не та культура`;
+        const swap = tx`${toolEnchant(haveTurbo).name} не даёт Crop Fortune этой культуре, а Turbo ставится одна — замени`;
+        s.note = s.note ? tx`${swap}. ${s.note}` : swap;
+      } else if (altNote) {
+        const s = steps.find(x => x.key === tx`ench:${pick}`);
+        s.note = s.note ? tx`${altNote}. ${s.note}` : altNote;
+      }
+    } else if (haveTurbo) add(haveTurbo, 'core', 'Crop Fortune только своей культуре');
+  }
+  for (const x of set.extra || []) {
+    if (x.crops && crop && !x.crops.includes(crop.crop)) continue;
+    add(x.key, 'extra', x.when);
+  }
+  const haveUlt = Object.keys(have).find(k => k.startsWith('ultimate_'));
+  const ult = haveUlt && toolEnchant(haveUlt) ? haveUlt : set.ult;
+  if (ult) add(ult, 'ult', set.ultAlt?.length && !haveUlt ? tx`или ${set.ultAlt.map(a => toolEnchant(a).name).join(', ')}: ${set.ultAlt.map(a => toolEnchant(a).what).join('; ')}` : null);
+  return steps;
+}
+
 function enchantSteps(it, cls, ctx) {
+  const tool = toolEnchantSteps(it, cls, ctx);
+  if (tool) return tool;
   const set = cls.kind === 'armor' ? ENCH_SETS.armor : ENCH_SETS[cls.role];
   const E = ctx.constants?.enchants;
   if (!set || !E) return [];

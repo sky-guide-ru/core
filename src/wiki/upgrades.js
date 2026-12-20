@@ -12,6 +12,7 @@ import { planItemUpgrades, classify, reforgeFits } from '../analysis/item-upgrad
 import { gemStat, GEM_STAT } from '../calc/gems.js';
 import { UPGRADES as MINION_UPGRADES, FUELS as MINION_FUELS } from '../minions/index.js';
 import EFFECTS from './data/enchant-effects.json' with { type: 'json' };
+import { toolEnchant, fullMax, notOnTools } from '../catalog/tool-enchants.js';
 
 const BLACKSMITH = { COMMON: 250, UNCOMMON: 500, RARE: 1000, EPIC: 2500, LEGENDARY: 5000, MYTHIC: 10000, DIVINE: 15000 };
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'];
@@ -178,7 +179,7 @@ function stepText(s, delta, g, metric) {
     return [delta && Object.keys(delta).length ? fmtStats(delta) : '', ...extra, hotm ? ru`нужен HotM ${hotm}` : ''].filter(Boolean).join(' · ');
   }
   if (s.key === 'drill:module') return 'Blue Cheese: +1 уровень всем открытым перкам HotM. Другой вариант — Sunny Side: +50 Mining Fortune, топливо ×4';
-  if (s.key.startsWith('ench:') && !delta) return WHEN[s.key.slice(5)] ? ru`по ситуации: ${WHEN[s.key.slice(5)]}` : 'особый эффект, на статы не влияет';
+  if (s.key.startsWith('ench:') && !delta) return WHEN[s.key.slice(5)] ? ru`по ситуации: ${WHEN[s.key.slice(5)]}` : s.why || 'особый эффект, на статы не влияет';
   if (delta && delta.add) return ru`+${delta.add}% к урону оружия`;
   if (delta && Object.keys(delta).length) return fmtStats(delta);
   return s.why || s.note || '';
@@ -308,15 +309,19 @@ function enchList(it, cls, plan, ctx, metric, base) {
   const pools = (E.enchant_pools || []).map(p => p.map(s => s.toLowerCase()));
   const meta = new Map(plan.todo.filter(s => s.group === 'enchant').map(s => [s.key.slice(5), s]));
   const LEVELED = { champion: 10, expertise: 10, compact: 10, cultivating: 10, hecatomb: 10, toxophilite: 10 };
-  return (E.enchants?.[typeKey] || []).map(s => s.toLowerCase()).map(e => {
-    const max = LEVELED[e] || meta.get(e) && Number(ROMAN.indexOf(meta.get(e).target)) || xp[e]?.length || xp[e.replace(/^ultimate_/, '')]?.length || 1;
+  // Чары из плана (у инструментов — из справочника: Turbo своей культуры, Harvesting VI) — даже если NEU не числит их за этим типом
+  const names = [...new Set([...(E.enchants?.[typeKey] || []).map(s => s.toLowerCase()), ...[...meta.keys()].filter(k => !k.includes(':'))])]
+    .filter(e => cls.kind !== 'tool' || !notOnTools(e));
+  return names.map(e => {
+    const tf = cls.kind === 'tool' ? toolEnchant(e) : null;
+    const max = (tf && fullMax(tf)) || LEVELED[e] || meta.get(e) && Number(ROMAN.indexOf(meta.get(e).target)) || xp[e]?.length || xp[e.replace(/^ultimate_/, '')]?.length || 1;
     const conf = [...new Set(pools.filter(p => p.includes(e) && !(p.length === 2 && p.includes('ultimate_one_for_all') && e !== 'ultimate_one_for_all')).flat().filter(o => o !== e && !o.startsWith('ultimate_')))];
     const step = meta.get(e);
     const cost = step?.cost ?? (ctx.priceOf(`ENCHANTMENT_${e.toUpperCase()}_${max}`) || null);
     const delta = stepDelta({ key: `ench:${e}`, title: `x ${ROMAN[max] || ''}` }, ctx, it, cls, null);
     const g = delta ? gainPct(metric, base, delta) : null;
     return {
-      id: e, name: `${e.startsWith('ultimate_') ? 'Ultimate ' : ''}${title(e)}`, max: ROMAN[max] || String(max), ultimate: e.startsWith('ultimate_'), conflicts: conf.map(title),
+      id: e, name: `${e.startsWith('ultimate_') ? 'Ultimate ' : ''}${tf?.name || title(e)}`, max: ROMAN[max] || String(max), ultimate: e.startsWith('ultimate_'), conflicts: conf.map(title),
       common: !!step, cost, gain: g && g.score > 0 ? g : null, situational: !(g && g.score > 0) && !!WHEN[e], text: delta?.add ? ru`+${delta.add}% к урону оружия` : delta ? fmtStats(delta) : WHEN[e] ? ru`по ситуации: ${WHEN[e]}` : '',
     };
   }).sort((a, b) => Number(b.common) - Number(a.common) || Number(b.ultimate) - Number(a.ultimate) || (b.gain?.score || 0) - (a.gain?.score || 0));

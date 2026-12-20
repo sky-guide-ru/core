@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.91
+- catalog: справочник чар инструментов `data/tool-enchant-facts.json` + `tool-enchants.js` (вики, 20.12.2026): уровень книги и Endcap (Turbo Gourd, Silex, Severed Pincer…), до какого уровня книги объединяются, откуда книга, что даёт; наборы по назначению (Farming Tools, кирки и дрели, топоры, лопаты, удочки); культура и Turbo-Crop каждого специального Farming Tool.
+- analysis/item-upgrades: чары инструментов берутся из справочника (`toolEnchantSteps`) вместо `ENCH_SETS`. Мотыге культуры советуется Turbo своей культуры (раньше Turbo не советовалась вовсе, а у Melon Dicer, Pumpkin Dicer и Cocoa Chopper её отсекал список NEU для «FARMING TOOL»), чужая Turbo — к замене; Harvesting VI, Dedication IV, Fortune IV, Experience V (раньше максимум брался из таблицы опыта NEU и был на уровень ниже); Prismatic вместо Pristine; Absorb, Karma, Petalfall и First Impression на топорах; Endcap отдельными шагами после книги; `bookCost` не собирает Harvesting VI и Dedication IV из книг ниже.
+- wiki/upgrades: список чар инструмента — с Turbo своей культуры и полным максимумом, без Sunset (чара брони).
+- i18n/en: тексты справочника чар (`i18n/sources.js` DATA), шагов и новости.
+- news: «Чары инструментов — под культуру» (RU и EN).
 ## 0.5.90
 - market: снайп аукциона убран полностью — `binSnipes` (flips.js, market/index.js, analysis/money.js) и способ `ah-snipe` в «Заработке» (methods/resale.js, NO_DROP_LUCK). Причина: правило Hypixel «Projects should not create an unfair advantage» (developer.hypixel.net/policies), заявка на Production-ключ отклонена. Полный скан аукциона раз в 3 минуты остаётся: на нём цены Lowest BIN всего сайта.
 - i18n/en: убраны переводы вкладки «Дешёвые лоты AH», способа «Снайп аукциона» и кнопки «Скопировать /viewauction самого дешёвого лота» («Рынок» → Auction House).

@@ -79,6 +79,7 @@
 | ~~`advisor/lib/rules/kuudra-upgrade.js`~~ — **перенесено** | тиры, престиж, Combat для ношения | `catalog/armor.js` (`KUUDRA_TIERS`, `KUUDRA_PRESTIGE`); в правиле остался расчёт плана улучшения |
 | `guides/combat/data.js` (слееры, этажи, `KUUDRA_LOOT`), `market/methods/combat.js` (`KUUDRA_RATE`) | дроп/опыт слееров, лут этажей и Kuudra, темп прохождения | остаются, переезжают в рамках #199 |
 | ~~`guides/equipment.js`~~ — **перенесено** | ступени Equipment по занятиям | `catalog/gear.js` + `data/equipment-ladders.json`; в `equipment.js` остались тексты гайда, выбор шага и проверка требований |
+| `analysis/item-upgrades.js` `ENCH_SETS` (оружие, броня), `wiki/upgrades.js` `LEVELED`, `parse/upgrades.js` `ENCH_UPGRADES` (Endcap), `guides/farming-view.js` `CROPS[].tools`, список чар в `guides/enchanting.js` | какие чары брать, стекающиеся чары, Endcap, инструмент культуры | инструменты **перенесены 20.12.2026** в `catalog/tool-enchants.js` + `data/tool-enchant-facts.json`; оружие, броня, Endcap для оценки и список культур гайда Farming пока остались |
 
 Нашёл ещё один дубль: не копируй, напиши в отчёте и добавь строку сюда.
 
