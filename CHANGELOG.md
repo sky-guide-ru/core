@@ -4,7 +4,7 @@
 
 ## 0.5.89
 - market: снайп аукциона убран полностью — `binSnipes` (flips.js, market/index.js, analysis/money.js) и способ `ah-snipe` в «Заработке» (methods/resale.js, NO_DROP_LUCK). Причина: правило Hypixel «Projects should not create an unfair advantage» (developer.hypixel.net/policies), заявка на Production-ключ отклонена. Полный скан аукциона раз в 3 минуты остаётся: на нём цены Lowest BIN всего сайта.
-- i18n/en: убраны переводы вкладки «Дешёвые лоты AH» и способа «Снайп аукциона».
+- i18n/en: убраны переводы вкладки «Дешёвые лоты AH», способа «Снайп аукциона» и кнопки «Скопировать /viewauction самого дешёвого лота» («Рынок» → Auction House).
 - docs/money-catalog: снайп помечен как убранный.
 ## 0.5.88
 - state, players: автоопрос профилей Hypixel выключается (`setAutoPoll`, `autoPollOn`; по умолчанию выключен). Правила Hypixel (developer.hypixel.net/policies) запрещают постоянно опрашивать данные игроков ради истории. Выключен — фоновый цикл в Hypixel не ходит (`ownerRefreshDue` → false); свой профиль после запуска поднимается с диска любой давности без запросов (`ownerBackgroundTick`, `refreshProfile({ diskOnly })`, без точки истории); его нет на диске — первая загрузка при открытии (`ownerFirstLoad`). Чужие профили: устаревший кэш не обновляется сам (`createPlayers({ autoRefresh })`), с диска — любой давности; новые данные — только `force` (кнопка «Обновить»). Включён — всё как раньше.
