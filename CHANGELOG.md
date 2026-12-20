@@ -10,6 +10,7 @@
 - Поправка «по карману» для шагов гайдов: правило советчика вынесено в `budgetStep` (advisor/lib/util.js) и применяется к `next` каждого гайда в `guides/index.js`; цену шага (`cost`) отдают Fishing (Hellfire Rod, удочки, Flaming Flay), Alchemy (God Potion; хватает Bits — бесплатно), Slayers (один квест; «Уже открыто» дороже трёх запасов монет не показывается), Dungeons (Terminator), Kuudra (сет под класс), Diana (Griffin и улучшение у Kat).
 - guides/essence: перки магазина по классу Dungeons и занятиям игрока (`PERK_FOR`), чужой класс не советуется; Forbidden-перки — с Catacombs 20.
 - guides/garden: «Подними Garden» называет, что откроет уровень (из блока «Что открывают уровни Garden»).
+- guides: цена шага берётся у NPC, если справочник знает его дешевле рынка (`coinCostOf` в catalog-kit.js: Challenging Rod за Rusty Coin, Common Griffin у Diana 25 000); Crop Upgrades и Composter в Garden и Farming — только с нужного уровня Garden (вики The_Garden/Leveling_Rewards); слеер без монет на квест своего тира — тир ниже.
 - guides/slayers: время до уровня по расчёту тиров (опыт в час), цена одного квеста.
 - news: «Шаги гайдов называют перки дерева», «Шаги гайдов по карману и классу» (RU и EN).
 ## 0.5.91
