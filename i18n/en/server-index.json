@@ -25,8 +25,5 @@
  "вики": "wiki",
  "Как получить (по данным Hypixel): {0}": "How to get (according to Hypixel): {0}",
  "[Sky Guide] Проверка почты": "[Sky Guide] Mail check",
- "Ключу API «{0}» закрыты данные игроков": "Player data closed for API key «{0}»",
- "За сутки ключ «{0}»{1} заставил сайт сходить в Hypixel {2} раз при лимите {3}. Данные игроков ему закрыты автоматически, общие данные работают. Открыть снова — /account → «Ключи API».": "In a day, key «{0}»{1} made the site call Hypixel {2} times with a limit of {3}. Its player data was closed automatically; general data still works. Reopen it at /account → «API keys».",
- "Claude (владелец)": "Claude (owner)",
- "Claude (профили игроков)": "Claude (player profiles)"
+ "Claude (владелец)": "Claude (owner)"
 }
