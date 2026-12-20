@@ -204,10 +204,14 @@ export function build(key, m, ctx) {
   if (left > 0 && (unlocked || lvl > 0) && !(lvl === 0 && top === 0)) {
     // время по расчёту тиров (calc/slayer-ready: опыт в час на нынешнем снаряжении); цена шага — один квест: без неё не начать
     const xph = plan?.tiers?.[farm - 1]?.xpHour;
+    // на квест своего тира монет нет, а на тир ниже есть — шаг не «копить», а «бей тир ниже»
+    const liquid = Number(ctx.adv?.liquid);
+    const alt = !vamp && liquid >= 0 && costs[farm - 1] > liquid ? [...Array(farm - 1).keys()].map(i => farm - 1 - i).find(t => costs[t - 1] <= liquid) || null : null;
     const hrs = xph > 0 ? left / xph : null;
     next.push({ priority: 75, title: tx`${info.ru} ${lvl} → ${lvl + 1}: ~${num(bosses)} ${plural(bosses, 'босс', 'босса', 'боссов')} T${farm}`,
-      why: tx`Осталось ${num(left)} опыта слеера (T${farm} даёт ${bossXp[farm - 1]}).${hrs ? tx` На нынешнем снаряжении это ~${hrs < 10 ? hrs.toFixed(1).replace('.', ',') : num(Math.round(hrs))} ч (~${num(Math.round(xph))} опыта в час).` : ''}${nextUnlocks.length ? tx` Откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''} Один квест — ${vamp ? num(costs[farm - 1]) + ' Motes' : fmtCoins(costs[farm - 1])}, все — ~${vamp ? num(questCost) + ' Motes' : fmtCoins(questCost)}`.replace(/\.?$/, '.'),
-      ...(vamp ? {} : { cost: costs[farm - 1] }) });
+      why: tx`Осталось ${num(left)} опыта слеера (T${farm} даёт ${bossXp[farm - 1]}).${hrs ? tx` На нынешнем снаряжении это ~${hrs < 10 ? hrs.toFixed(1).replace('.', ',') : num(Math.round(hrs))} ч (~${num(Math.round(xph))} опыта в час).` : ''}${nextUnlocks.length ? tx` Откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''} ${bosses > 1 ? tx`Один квест — ${vamp ? num(costs[farm - 1]) + ' Motes' : fmtCoins(costs[farm - 1])}, все — ~${vamp ? num(questCost) + ' Motes' : fmtCoins(questCost)}` : tx`Квест — ${vamp ? num(costs[farm - 1]) + ' Motes' : fmtCoins(costs[farm - 1])}`}`.replace(/\.?$/, '.')
+        + (alt ? tx` На T${farm} монет пока нет — бей T${alt}: квест ${fmtCoins(costs[alt - 1])}, ${bossXp[alt - 1]} опыта за босса.` : ''),
+      ...(vamp ? {} : { cost: costs[(alt || farm) - 1] }) });
   }
   const nx = plan?.tiers?.[tryNext - 1];
   if (tryNext && nx && (nx.verdict === 'hard' || nx.verdict === 'no')) {

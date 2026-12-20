@@ -9,7 +9,7 @@ import { petsView } from './slayer-view.js';
 import { tx } from '../../i18n/msg.js';
 import {
   farmState, farmStatsView, ffSourcesView, cropsView, armorView, armorNext, farmLevelsView, farmStages, jacobView, cropMoneyView, cropMoneyRows,
-  FARMING_CAP, ANITA_FF_MAX,
+  FARMING_CAP, ANITA_FF_MAX, CROP_UPG_GARDEN,
 } from './farming-view.js';
 
 export default {
@@ -45,7 +45,8 @@ export default {
     if (eqStep) next.push(eqStep);
     const petStep = petNextStep(ctx, 'farming');
     if (petStep) next.push(petStep);
-    if (!guest && st.notMax.length) next.push({ title: tx`Crop Upgrades: ${st.notMax.length} ${plural(st.notMax.length, 'культура', 'культуры', 'культур')} не на максимуме`, priority: 50, why: tx`Каждый уровень даёт +5 Fortune своей культуре. Уровни, цены в Brass и остальное про Garden — в гайде Garden.` });
+    // только то, что уже можно купить на нынешнем уровне Garden (как в гайде Garden)
+    if (!guest && st.notMax.some(r => CROP_UPG_GARDEN[r.upg] <= (st.gl?.level || 0))) next.push({ title: tx`Crop Upgrades: ${st.notMax.length} ${plural(st.notMax.length, 'культура', 'культуры', 'культур')} не на максимуме`, priority: 50, why: tx`Каждый уровень даёт +5 Fortune своей культуре. Уровни, цены в Brass и остальное про Garden — в гайде Garden.` });
 
     // ================= Секции =================
     const stv = farmStatsView(ctx, st);

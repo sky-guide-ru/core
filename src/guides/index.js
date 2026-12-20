@@ -3,6 +3,7 @@
 //   { id, title, icon, group, build(member, ctx) }
 // и одна строка в массиве GUIDES ниже. Формат результата build() описан в README.md рядом.
 import { makeCtx, budgetStep } from '../advisor/lib/util.js';
+import { coinCostOf } from './catalog-kit.js';
 import { enrichGuide } from './refs.js';
 import { sendNoMember, loadMember } from '../lib/view-error.js';
 import { howtoSection } from './howto.js';
@@ -134,7 +135,9 @@ function safeBuild(g, member, ctx) {
     linkTiles(out.sections, ctx.catalog);
     // Шаг с ценой (cost), на которую надо копить, — ниже того, что делается уже сегодня (то же правило, что в советчике)
     if (out.next?.some(s => s?.cost > 0)) {
-      out.next = out.next.map(s => (s?.cost > 0 ? budgetStep({ ...s }, ctx.adv?.liquid, ctx.m?.coopMembers || 1) : s))
+      // у NPC вещь дешевле рынка (Challenging Rod — за Rusty Coin, без монет): считаем по справочнику
+      const npc = s => { const c = s.item ? coinCostOf(ctx, s.item) : null; return c && c.coins < s.cost ? { ...s, cost: c.coins } : s; };
+      out.next = out.next.map(s => (s?.cost > 0 ? budgetStep(npc({ ...s }), ctx.adv?.liquid, ctx.m?.coopMembers || 1) : s))
         .sort((a, b) => b.priority - a.priority);
     }
     return finalizeGuide(out); // «почти готово» и «что дальше» для пройденного (after.js)

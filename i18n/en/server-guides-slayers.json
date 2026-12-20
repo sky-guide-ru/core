@@ -129,5 +129,9 @@
  "Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия; луки берутся только там, где босс принимает стрелы. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».": "Picked from your Wardrobe sets, equipment sets, pets and weapons; bows are used only where the boss takes arrows. If your saved set is almost as good, it's shown instead. The estimate is rough: no potions, healing or most set bonuses, so a tier where you already have wins counts as \"already clearing\".",
  "Осталось {0} опыта слеера (T{1} даёт {2}).{3}{4} Один квест — {5}, все — ~{6}": "{0} slayer XP left (T{1} gives {2}).{3}{4} One quest costs {5}, all of them ~{6}",
  " На нынешнем снаряжении это ~{0} ч (~{1} опыта в час).": " With your current gear that's ~{0} h (~{1} XP per hour).",
- "Цена на рынке: {0}": "Market price: {0}"
+ "Цена на рынке: {0}": "Market price: {0}",
+ "Осталось {0} опыта слеера (T{1} даёт {2}).{3}{4} {5}": "{0} slayer XP left (T{1} gives {2}).{3}{4} {5}",
+ "Один квест — {0}, все — ~{1}": "One quest costs {0}, all of them ~{1}",
+ "Квест — {0}": "Quest: {0}",
+ " На T{0} монет пока нет — бей T{1}: квест {2}, {3} опыта за босса.": " Not enough coins for T{0} yet — do T{1}: quest {2}, {3} XP per boss."
 }

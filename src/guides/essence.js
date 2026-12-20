@@ -132,7 +132,7 @@ export function build(m, ctx) {
       next.push({
         title: tx`${t.ru} Essence: возьми ${top.map(p => tx`${p.name} ${p.level + 1}`).join(', ')}`,
         priority: (t.type === 'WITHER' ? 70 : 45) + (use(top[0].key) >= 3 ? 5 : 0),
-        why: tx`${top.map(p => tx`${p.name} — ${low(String(p.ru || '').replace(/\.$/, ''))} (${fmt(p.next)})`).join('; ')}. Есть ${fmt(t.amount)}${can.length > top.length ? tx`, хватит ещё на ${can.length - top.length}` : ''}.`,
+        why: tx`${top.map(p => tx`${p.name} — ${low(String(p.ru || '').replace(/\.$/, ''))} (${fmt(p.next)})`).join('; ')}. Есть ${fmt(t.amount)}${can.length > top.length ? tx`; по карману ещё ${can.length - top.length} ${plural(can.length - top.length, 'перк', 'перка', 'перков')}` : ''}.`,
         item: t.id,
       });
     }

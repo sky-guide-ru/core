@@ -8,7 +8,8 @@ import { tx } from '../../i18n/msg.js';
 
 import { checklistTiles } from './gathering-util.js';
 import { linesView } from './dungeon-view.js';
-import { nameOf } from './catalog-kit.js';
+import { nameOf, coinCostOf, noMarket as marketClosed } from './catalog-kit.js';
+import { obtainRu } from '../catalog/obtain-text.js';
 import { MYTH_MOBS, SPADES as SPADE_DATA, RARITY as RARITY_RU, PREFIX as PREFIXES, mythIndex, dianaStatsView, griffinView, mobsView, spadesView, gearView, petItemsView, trackingView, dianaUsesView, dianaStages, moneyView, dianaMoney } from './diana-view.js';
 
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
@@ -70,14 +71,17 @@ export function build(m, ctx) {
       why: 'Если победит или станет второй с перком «Мифологический ритуал», ивент начнётся при смене мэра. Подготовь Griffin и лопату заранее.' });
   }
   if (g < 0) {
+    const gNpc = coinCostOf(ctx, 'GRIFFIN;0'), nm = marketClosed(ctx);
+    let gCost;
     next.push({ priority: ritualOn ? 92 : 50, title: 'Купи Griffin (лучше Legendary)',
-      why: tx`Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.${p('GRIFFIN;0') ? tx` Common на аукционе ~${fmtCoins(p('GRIFFIN;0'))}` : ''}${p('GRIFFIN;4') ? tx`${p('GRIFFIN;0') ? ',' : ''} Legendary ~${fmtCoins(p('GRIFFIN;4'))}` : ''}${p('GRIFFIN;0') || p('GRIFFIN;4') ? '.' : ''}`,
-      ...(m.mode?.market === false || !p('GRIFFIN;0') ? {} : { cost: p('GRIFFIN;0') }) });
+      why: tx`Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.${gNpc ? tx` Где взять: ${obtainRu(gNpc.text)}.` : ''}${!nm && p('GRIFFIN;4') ? tx` Legendary на аукционе ~${fmtCoins(p('GRIFFIN;4'))}.` : ''}`,
+      // цена — самый дешёвый Common: у Diana (справочник GRIFFIN;0) или на аукционе
+      ...((gCost = Math.min(...[gNpc?.coins, nm ? 0 : p('GRIFFIN;0')].filter(x => x > 0))) && Number.isFinite(gCost) ? { cost: gCost } : {}) });
   } else if (g < 4) {
     const u = UPGRADES[g];
     next.push({ priority: ritualOn ? 70 : 45, title: tx`Улучши Griffin: ${RARITY_RU[g]} → ${RARITY_RU[g + 1]}`,
       why: tx`Откроет мобов: ${MYTH_MOBS.filter(x => x.from === g + 1).map(x => x.name).join(', ')}. Нужен ${ctx.name(u.stone)} и ${fmtCoins(u.coins)} у Kat.${g + 1 < 4 ? ' Цель — Legendary: с ним появляется Minos Inquisitor с Chimera.' : ''}`,
-      cost: u.coins + (m.mode?.market === false ? 0 : p(u.stone) || 0) });
+      cost: u.coins + (marketClosed(ctx) ? 0 : p(u.stone) || 0) });
   }
   if (g === 4) {
     next.push({ priority: ritualOn ? 48 : 28, title: 'Griffin Legendary → Mythic: откроет Manticore и King Minos',

@@ -10,6 +10,7 @@ import { PET_ITEMS } from './taming.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
 import { lc } from './gathering-util.js';
+import { coinCostOf } from './catalog-kit.js';
 import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock, seaDropsView } from './fishing-view.js';
 import { unlockLevelsView, branchStagesView } from './branch-view.js';
 import { analyzeCollections } from '../collections/index.js';
@@ -176,7 +177,7 @@ export default {
     // Лучшая удочка для воды, доступная по уровню: не предлагаем стартовую тому, кто уже перерос её
     const waterGoal = [...RODS].reverse().find(r => r.kind === 'water' && r.lvl <= lvl && r.lvl > (bestWater?.lvl ?? -1) && !ctx.has(r.id));
     if (waterGoal && lvl >= waterGoal.lvl) {
-      next.push({ title: tx`Возьми ${name(waterGoal.id)}`, why: tx`Требует Fishing ${waterGoal.lvl}, у тебя ${lvl}. ${waterGoal.note}.${price(waterGoal.id) ? tx` Цена сейчас около ${fmtCoins(price(waterGoal.id))}.` : ''}`, track: 'water', priority: 82, item: waterGoal.id, cost: cost(waterGoal.id) });
+      next.push({ title: tx`Возьми ${name(waterGoal.id)}`, why: tx`Требует Fishing ${waterGoal.lvl}, у тебя ${lvl}. ${waterGoal.note}.${price(waterGoal.id) && !coinCostOf(ctx, waterGoal.id) ? tx` Цена сейчас около ${fmtCoins(price(waterGoal.id))}.` : ''}`, track: 'water', priority: 82, item: waterGoal.id, cost: cost(waterGoal.id) });
     }
     if (nextWaterArmor && lvl >= nextWaterArmor.lvl) {
       next.push({ title: tx`Собери ${nextWaterArmor.name} (${nextWaterArmor.owned}/4)`, why: nextWaterArmor.note || '', track: 'water', priority: 78 });

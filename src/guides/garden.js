@@ -20,8 +20,9 @@ export default {
 
     // ---- что дальше ----
     const can = st.notMax.filter(r => CROP_UPG_GARDEN[r.upg] <= gl.level);
-    if (st.notMax.length) {
-      const cheap = [...(can.length ? can : st.notMax)].sort((a, b) => a.nextCopper - b.nextCopper).slice(0, 5);
+    // уровень Crop Upgrades ограничен уровнем Garden (вики The_Garden/Leveling_Rewards, Max Crop Upgrade): нечего купить — нет шага
+    if (can.length) {
+      const cheap = [...can].sort((a, b) => a.nextCopper - b.nextCopper).slice(0, 5);
       next.push({
         title: tx`Crop Upgrades: ${st.notMax.length} ${plural(st.notMax.length, 'культура', 'культуры', 'культур')} не на максимуме`, priority: 72,
         why: tx`Каждый уровень даёт +5 Farming Fortune своей культуре. Brass ${fmt(st.copper)}, на всё нужно ${fmt(st.copperAll)}. Дешевле всего: ${cheap.map(r => tx`${r.name} ${r.upg}/${st.maxUpg} (${fmt(r.nextCopper)} Brass)`).join(', ')}.`,
@@ -35,10 +36,11 @@ export default {
         why: tx`Каждый участок даёт +3 Farming Fortune и место под культуры.${nc ? tx` Следующий стоит ${nc.amount}× ${ctx.name(nc.item)}${ctx.price(nc.item) ? tx` (~${short(ctx.price(nc.item) * nc.amount)} монет)` : ''}.` : ''} Desk → Configure Plots.`,
       });
     }
-    if (st.compLow.length) {
+    // Composter: Speed с Garden 2, Multi Drop с Garden 4 (garden-view LEVEL_EXTRA, вики The Garden)
+    if (st.compLow.length && gl.level >= 2) {
       const sp = st.comp.find(r => r.k === 'speed'), md = st.comp.find(r => r.k === 'multi_drop');
       next.push({
-        title: tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}, Multi Drop ${md.lvl}/${md.max}`, priority: sp.lvl < 10 ? 58 : 36,
+        title: gl.level >= 4 ? tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}, Multi Drop ${md.lvl}/${md.max}` : tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}`, priority: sp.lvl < 10 ? 58 : 36,
         why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Brass + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
       });
     }
