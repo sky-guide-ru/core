@@ -162,7 +162,7 @@ export default {
       next.push({ title: 'Проверь награды Trophy Fisher у Odger', why: tx`Для Novice хватает (${novice.have} видов на бронзу+), а API не показал, забрана ли награда. Без неё не ловится Thunder.`, track: 'trophy', priority: 70 });
     }
     if (lvl >= 35 && !ctx.has('HELLFIRE_ROD')) {
-      next.push({ title: 'Улучши удочку до Hellfire Rod', why: tx`Fishing ${lvl} ≥ 35. Hellfire Rod: +20% Sea Creature Chance и +25 Trophy Chance против +15%/+20 у Inferno Rod.${price('HELLFIRE_ROD') ? tx` Цена сейчас около ${fmtCoins(price('HELLFIRE_ROD'))}.` : ''}`, track: 'lava', priority: 85, item: 'HELLFIRE_ROD', cost: Math.max(0, cost('HELLFIRE_ROD') - (ctx.has('INFERNO_ROD') ? cost('INFERNO_ROD') : 0)) });
+      next.push({ title: 'Улучши удочку до Hellfire Rod', why: tx`Fishing ${lvl} ≥ 35. Hellfire Rod: +20% Sea Creature Chance и +25 Trophy Chance против +15%/+20 у Inferno Rod.${price('HELLFIRE_ROD') ? tx` Цена сейчас около ${fmtCoins(price('HELLFIRE_ROD'))}.` : ''}`, track: 'lava', priority: 85 }); // крафт из Inferno Rod и 80× Gold Magmafish (справочник HELLFIRE_ROD): ловится самому, без цены «копить»
     } else if (nextLava && lvl >= nextLava.lvl) {
       next.push({ title: tx`Возьми ${name(nextLava.id)} для лавы`, why: tx`Требует Fishing ${nextLava.lvl}, у тебя ${lvl}. ${nextLava.note}.`, track: 'lava', priority: 80 });
     }
