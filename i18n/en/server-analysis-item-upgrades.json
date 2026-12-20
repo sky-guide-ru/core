@@ -77,5 +77,11 @@
  "или {0}: {1}": "or {0}: {1}",
  "{0}: замени": "{0}: replace it",
  "{0} и {1} не ставятся вместе — сними {2}": "{0} and {1} cannot go together — remove {2}",
- "Ultimate ставится один: вместо {0}": "Only one Ultimate fits: instead of {0}"
+ "Ultimate ставится один: вместо {0}": "Only one Ultimate fits: instead of {0}",
+ "{0}. Уровни выше I набираются использованием предмета": "{0}. Levels above I are gained by using the item",
+ "каждая звезда: +10% к статам в Catacombs (+2% вне Dungeons)": "each star: +10% stats in Catacombs (+2% outside Dungeons)",
+ "каждая звезда: +2% к статам": "each star: +2% stats",
+ "красная звезда: ещё +5% к статам в Master Mode": "red star: another +5% stats in Master Mode",
+ "больше Accessory Power; старая версия в Museum или Soulbound, её не продать": "more Accessory Power; the old version is in the Museum or Soulbound and can't be sold",
+ "у Blacksmith: случайный ролл по {0} монет, в среднем нужно несколько попыток": "at the Blacksmith: a random roll for {0} coins, usually takes several tries"
 }

@@ -1,6 +1,7 @@
-// Чары инструментов: сколько даёт книга, чем добивать выше (Endcap Upgrade), что даёт и для какой культуры.
+// Чары инструментов (и ниже — оружия, брони, снаряжения): сколько даёт книга, чем добивать выше (Endcap Upgrade), что даёт и для какой культуры.
 // Данные — data/tool-enchant-facts.json (вики, сверено 20.12.2026). Здесь только чтение; как советовать — analysis/item-upgrades.js.
 import RAW from './data/tool-enchant-facts.json' with { type: 'json' };
+import GEAR from './data/gear-enchant-facts.json' with { type: 'json' };
 
 const TURBO_KEYS = new Set(Object.keys(RAW.turboNames));
 
@@ -33,3 +34,36 @@ export const fullMax = e => Math.max(e.max, ...(e.endcaps || []).map(c => c.leve
 
 /** Чары, которые NEU ошибочно числит за инструментом (по вики — другой слот) */
 export const notOnTools = key => RAW.notOnTools.includes(String(key || '').toLowerCase());
+
+// ---------- Оружие, броня, снаряжение: data/gear-enchant-facts.json ----------
+
+const titleKey = k => String(k).replace(/^ultimate_/, '').split('_').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+
+/** Факт о чаре оружия/брони/снаряжения: { name, max, combineMax, endcaps, stacking, ultimate, what, from, wiki } или null */
+export function gearEnchant(key) {
+  const k = String(key || '').toLowerCase();
+  const e = GEAR.enchants[k];
+  return e ? { ...e, key: k } : null;
+}
+
+/** Набор чар по роли: melee | mage | archer | armor | armor_mining | armor_fishing | armor_farming | armor_foraging | equipment_farming | equipment_combat */
+export const gearEnchantSet = name => GEAR.sets[name] || null;
+
+/** Чара убрана или заменена: { name, now, why, wiki } или null (Looting (Legacy), Chance, Divine Gift…) */
+export function legacyEnchant(key) {
+  const k = String(key || '').toLowerCase();
+  return GEAR.legacy[k] ? { ...GEAR.legacy[k], key: k } : null;
+}
+
+/** Название чары, как сейчас в игре (id в API бывает старым: syphon → Drain, dragon_hunter → Gravity) */
+export function enchantName(key) {
+  const k = String(key || '').toLowerCase();
+  return GEAR.enchants[k]?.name || RAW.enchants[k]?.name || RAW.turboNames[k] || GEAR.names[k] || GEAR.legacy[k]?.name || titleKey(k);
+}
+
+/** Типы предметов, куда чара ставится, хотя NEU их не знает (новая Looting на мечи и луки) */
+export const gearAppliesKeys = Object.keys(GEAR.applies);
+export const gearApplies = key => GEAR.applies[String(key || '').toLowerCase()] || [];
+
+/** Пара не взаимоисключающая, хотя NEU ещё держит её в одном пуле (Drain и Life Steal с 14.12.2026) */
+export const notExclusive = (a, b) => GEAR.notExclusive.some(p => p.includes(a) && p.includes(b));

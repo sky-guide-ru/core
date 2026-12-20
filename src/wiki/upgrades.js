@@ -8,13 +8,12 @@
 // Чистые функции: цены и данные NEU приходят в ctx.
 
 import { ru } from '../../i18n/msg.js';
-import { planItemUpgrades, classify, reforgeFits, toolSetKey } from '../analysis/item-upgrades.js';
+import { planItemUpgrades, classify, reforgeFits, toolSetKey, enchAllowed, BLACKSMITH_ROLL } from '../analysis/item-upgrades.js';
 import { gemStat, GEM_STAT } from '../calc/gems.js';
 import { UPGRADES as MINION_UPGRADES, FUELS as MINION_FUELS } from '../minions/index.js';
 import EFFECTS from './data/enchant-effects.json' with { type: 'json' };
-import { toolEnchant, fullMax, notOnTools } from '../catalog/tool-enchants.js';
+import { toolEnchant, fullMax, notOnTools, gearEnchant, enchantName, legacyEnchant, notExclusive } from '../catalog/tool-enchants.js';
 
-const BLACKSMITH = { COMMON: 250, UNCOMMON: 500, RARE: 1000, EPIC: 2500, LEGENDARY: 5000, MYTHIC: 10000, DIVINE: 15000 };
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const title = s => String(s).replace(/^ultimate_/, '').split('_').map(w => w[0]?.toUpperCase() + w.slice(1)).join(' ');
@@ -34,7 +33,7 @@ const STAGE_RU = { novice: 'начала игры', early: 'ранней игр�
 // Чары, которые всегда добавляют стат (последний уровень таблицы вики = максимальный уровень книгой)
 const STAT_ENCH = {
   critical: 'crit_damage', protection: 'defense', growth: 'health', big_brain: 'intelligence', smarty_pants: 'intelligence', vicious: 'ferocity',
-  efficiency: 'mining_speed', fortune: 'mining_fortune', harvesting: 'farming_fortune', angler: 'sea_creature_chance', piscary: 'fishing_speed', sugar_rush: 'speed', true_protection: 'true_defense',
+  efficiency: 'mining_speed', fortune: 'mining_fortune', harvesting: 'farming_fortune', pesterminator: 'farming_fortune', angler: 'sea_creature_chance', piscary: 'fishing_speed', sugar_rush: 'speed', true_protection: 'true_defense',
 };
 // Чары, которые всегда прибавляют урон оружия в процентах (аддитивный бонус к урону)
 const DMG_ENCH = { sharpness: 'melee', power: 'archer' };
@@ -42,18 +41,18 @@ const DMG_ENCH = { sharpness: 'melee', power: 'archer' };
 const WHEN = {
   first_strike: 'урон по первому удару', triple_strike: 'урон по первым трём ударам', giant_killer: 'урон по мобам, у которых здоровья больше, чем у тебя', titan_killer: 'урон по мобам с большой Defense',
   ender_slayer: 'урон по Ender-мобам', execute: 'урон по мобам с малым запасом здоровья', prosecute: 'урон по мобам с большим запасом здоровья', cubism: 'урон по Creeper, Slime и Magma Cube', smite: 'урон по нежити',
-  bane_of_arthropods: 'урон по пауковым', dragon_hunter: 'урон по драконам', thunderlord: 'молния каждым 3-м ударом', thunderbolt: 'молния по соседним мобам', impaling: 'урон по водным мобам',
-  smoldering: 'урон по Blaze', tabasco: 'урон по мобам Crimson Isle', looting: 'больше дропа', scavenger: 'монеты за убийства', experience: 'больше опыта', vampirism: 'лечение за убийства',
-  syphon: 'лечение за удар', life_steal: 'лечение за удар', mana_steal: 'Mana за удар', venomous: 'замедляет цель', cleave: 'урон по мобам рядом', lethality: 'снижает Defense цели', fire_aspect: 'поджигает цель',
-  divine_gift: 'Magic Find', champion: 'опыт Combat и монеты', knockback: 'отбрасывает цель', rejuvenate: 'восстановление здоровья', respite: 'восстановление здоровья вне боя', counter_strike: 'Defense после удара по тебе',
+  bane_of_arthropods: 'урон по пауковым', dragon_hunter: 'урон по летающим мобам', thunderlord: 'молния каждым 3-м ударом', thunderbolt: 'молния по соседним мобам', impaling: 'урон по водным мобам',
+  smoldering: 'урон по Infernal-мобам', tabasco: 'урон оружия без питомца-дракона', looting_new: 'Magic Find', scavenger: 'монеты за убийства', experience: 'больше опыта', vampirism: 'лечение за убийства',
+  syphon: 'Vitality за удар', life_steal: 'лечение за удар', mana_steal: 'Mana за удар', venomous: 'замедляет цель', cleave: 'урон по мобам рядом', lethality: 'снижает Defense цели', fire_aspect: 'поджигает цель',
+  champion: 'опыт Combat и монеты', knockback: 'отбрасывает цель', rejuvenate: 'восстановление здоровья', respite: 'восстановление здоровья вне боя', counter_strike: 'Defense после удара по тебе',
   thorns: 'возвращает урон', reflection: 'Intelligence и отражение', feather_falling: 'меньше урона от падения', depth_strider: 'быстрее в воде', respiration: 'дольше под водой', aqua_affinity: 'быстрее копать под водой',
   hecatomb: 'статы в Dungeons', transylvanian: 'лечение в Rift', pristine: 'шанс на камни лучшего качества', compact: 'Mining Wisdom и книги из руды', lapidary: 'Gemstone Fortune', paleontologist: 'находки в Glacite',
-  silk_touch: 'добывает блок целиком', smelting_touch: 'плавит руду сразу', chance: 'больше дропа с лука', aiming: 'стрелы ищут цель', infinite_quiver: 'экономит стрелы', piercing: 'стрела пробивает мобов',
+  silk_touch: 'добывает блок целиком', smelting_touch: 'плавит руду сразу', aiming: 'стрелы наводятся на драконов', infinite_quiver: 'экономит стрелы', piercing: 'стрела пробивает мобов',
   snipe: 'урон на дальней дистанции', overload: 'Crit Chance и мощные криты', flame: 'поджигает цель', toxophilite: 'Crit Chance и опыт Combat',
   ultimate_soul_eater: 'урон следующего удара от убитого моба', ultimate_legion: 'статы за каждого игрока рядом', ultimate_wise: 'меньше расход Mana', ultimate_one_for_all: 'сильно больше урона, но снимает все остальные чары',
-  ultimate_chimera: 'часть статов активного питомца', ultimate_combo: 'Strength за серию убийств', ultimate_swarm: 'урон за мобов рядом', ultimate_last_stand: 'Defense при малом здоровье', ultimate_no_pain_no_gain: 'опыт за полученный урон',
-  ultimate_wisdom: 'Intelligence от опыта', ultimate_bank: 'меньше потерь монет при смерти', ultimate_flowstate: 'Mining Speed за серию блоков', ultimate_duplex: 'вторая стрела', ultimate_fatal_tempo: 'Ferocity за серию ударов',
-  ultimate_inferno: 'урон огнём каждым 4-м ударом', ultimate_rend: 'урон стрелами в цели', ultimate_reiterate: 'вторая стрела', ultimate_flash: 'быстрее клюёт', ultimate_habanero_tactics: 'урон в Crimson Isle',
+  ultimate_chimera: 'часть статов активного питомца', ultimate_combo: 'урон за каждое убийство подряд', ultimate_swarm: 'урон за мобов рядом', ultimate_last_stand: 'Defense при малом здоровье', ultimate_no_pain_no_gain: 'опыт за полученный урон',
+  ultimate_wisdom: 'Intelligence от опыта', ultimate_bank: 'меньше потерь монет при смерти', ultimate_flowstate: 'Mining Speed за серию блоков', ultimate_fatal_tempo: 'Ferocity за серию ударов',
+  ultimate_inferno: 'каждый 10-й удар ловит моба в ловушку с уроном', ultimate_rend: 'урон стрелами в цели', ultimate_reiterate: 'вторая стрела и урон огнём по цели', ultimate_flash: 'быстрее клюёт', ultimate_habanero_tactics: 'урон по боссам Slayer оружием Slayer, лечение волшебными палочками',
 };
 
 // ---------- Метрики: сила вещи для роли ----------
@@ -121,12 +120,12 @@ function reforgeStats(it, cls, ctx, rarity, metric, base) {
     const sp = ctx.priceOf(stone) || 0, apply = r.reforgeCosts?.[rarity] || 0;
     if (g && (!best || g.score > best.g.score)) best = { stone, name: r.reforgeName, stats: st, g, cost: sp ? sp + apply : null, how: ru`${strip(ctx.getItem(stone)?.name || stone)} + ${apply.toLocaleString('ru-RU')} монет у Anvil или The Hex` };
   }
-  // реформы кузнеца (случайный ролл): в среднем несколько попыток
-  for (const r of Object.values(ctx.constants?.reforges || {})) {
-    if (!reforgeFits(r, it, cls)) continue;
+  // реформы кузнеца (случайный ролл по 500 монет, все подходящие равновероятны — вики «Reforging»): в среднем столько попыток, сколько их всего
+  const basic = Object.values(ctx.constants?.reforges || {}).filter(r => reforgeFits(r, it, cls));
+  for (const r of basic) {
     const st = r.reforgeStats?.[rarity]; if (!st) continue;
     const g = gainPct(metric, base, st);
-    if (g && (!best || g.score > best.g.score)) best = { stone: null, name: r.reforgeName, stats: st, g, cost: (BLACKSMITH[rarity] || 5000) * 5, how: 'у Blacksmith, случайный ролл: обычно нужно несколько попыток' };
+    if (g && (!best || g.score > best.g.score)) best = { stone: null, name: r.reforgeName, stats: st, g, cost: BLACKSMITH_ROLL * basic.length, how: ru`у Blacksmith, случайный ролл по ${BLACKSMITH_ROLL} монет: в среднем ${basic.length} попыток` };
   }
   return best;
 }
@@ -168,9 +167,9 @@ const scale = (o, k) => Object.fromEntries(Object.entries(o).map(([a, v]) => [a,
 const dungeonItem = it => /DUNGEON/.test(strip((it.lore || [])[(it.lore || []).length - 1] || ''));
 
 /** Пояснение шага по-русски: что даёт (статы и проценты) или когда работает */
-function stepText(s, delta, g, metric) {
+function stepText(s, delta, g, metric, it) {
   if (s.key.startsWith('scroll:')) return s.key === 'scroll:IMPLOSION_SCROLL' ? 'основной урон способности Wither Impact' : 'нужен для способности Wither Impact';
-  if (s.key === 'stars') return delta ? ru`${fmtStats(delta)} в Dungeons` : 'больше статов';
+  if (s.key === 'stars') return delta ? (it && dungeonItem(it) ? ru`${fmtStats(delta)} в Dungeons` : fmtStats(delta)) : 'больше статов';
   if (s.key.startsWith('mstar:')) return delta ? ru`${fmtStats(delta)} в Master Mode` : 'больше статов в Master Mode';
   if (/^drill:(engine|tank)$/.test(s.key)) {
     const lore = (s.lore || []).map(strip);
@@ -228,7 +227,7 @@ export function wikiUpgrades(page, ctx) {
   const roleClass = { melee: 'berserk', archer: 'archer', mage: 'mage', tank: 'tank', healer: 'healer' }[(page.role || [])[0]] || 'berserk';
   const member = { dungeons: { catacombs: { level: 0 }, selectedClass: roleClass } };
   const cls = classify(it, neu, member);
-  if (!['weapon', 'armor', 'equipment', 'tool', 'accessory'].includes(cls.kind)) return null;
+  if (!['weapon', 'armor', 'equipment', 'tool', 'accessory', 'deployable'].includes(cls.kind)) return null;
   const plan = planItemUpgrades(it, { ...ctx, member, sellOf: ctx.priceOf, petPriceOf: () => 0 });
   const metric = metricFor(cls);
   const stage = BASE[page.stage] ? page.stage : 'mid';
@@ -248,8 +247,8 @@ export function wikiUpgrades(page, ctx) {
     const nx = nameOf(s);
     return {
       key: s.key, group: groupOf(s), title: s.title, name: nx.name, x: nx.x, count: nx.count, itemId: s.parts?.[0]?.id || null, cost: s.cost ?? null, locked: s.locked || null,
-      gain, stats: delta && !delta.add ? delta : null, text: stepText(s, delta, g, metric),
-      essential: /^scroll:|^drill:(engine|tank)$/.test(s.key), situational: !gain && /^по ситуации/.test(stepText(s, delta, g, metric)),
+      gain, stats: delta && !delta.add ? delta : null, text: stepText(s, delta, g, metric, it),
+      essential: /^scroll:|^drill:(engine|tank)$/.test(s.key), situational: !gain && /^по ситуации/.test(stepText(s, delta, g, metric, it)),
       how: s.key === 'reforge' ? s.why : null,
     };
   });
@@ -304,24 +303,24 @@ function basisText(stage, metric, base, cls) {
 /** Все чары, что можно поставить: максимальный уровень, с чем не ставится, цена, прибавка */
 function enchList(it, cls, plan, ctx, metric, base) {
   const E = ctx.constants?.enchants; if (!E) return [];
-  const typeKey = /FISHING WEAPON/.test(cls.type) ? 'FISHING WEAPON' : Object.keys(E.enchants || {}).find(k => cls.type === k) || Object.keys(E.enchants || {}).find(k => cls.type.includes(k));
   const xp = Object.fromEntries(Object.entries(E.enchants_xp_cost || {}).map(([k, v]) => [k.toLowerCase(), v]));
   const pools = (E.enchant_pools || []).map(p => p.map(s => s.toLowerCase()));
   const meta = new Map(plan.todo.filter(s => s.group === 'enchant').map(s => [s.key.slice(5), s]));
   const LEVELED = { champion: 10, expertise: 10, compact: 10, cultivating: 10, hecatomb: 10, toxophilite: 10 };
   // Чары из плана (у инструментов — из справочника: Turbo своей культуры, Harvesting VI) — даже если NEU не числит их за этим типом
-  const names = [...new Set([...(E.enchants?.[typeKey] || []).map(s => s.toLowerCase()), ...[...meta.keys()].filter(k => !k.includes(':'))])]
-    .filter(e => cls.kind !== 'tool' || !notOnTools(e));
+  // Убранные из игры (Divine Gift, Chance, Looting (Legacy)) не показываем: справочник, gear-enchant-facts.json → legacy
+  const names = [...new Set([...enchAllowed(cls, E), ...[...meta.keys()].filter(k => !k.includes(':'))])]
+    .filter(e => (cls.kind !== 'tool' || !notOnTools(e)) && !legacyEnchant(e));
   return names.map(e => {
-    const tf = cls.kind === 'tool' ? toolEnchant(e, toolSetKey(cls)) : null;
+    const tf = cls.kind === 'tool' ? toolEnchant(e, toolSetKey(cls)) : gearEnchant(e);
     const max = (tf && fullMax(tf)) || LEVELED[e] || meta.get(e) && Number(ROMAN.indexOf(meta.get(e).target)) || xp[e]?.length || xp[e.replace(/^ultimate_/, '')]?.length || 1;
-    const conf = [...new Set(pools.filter(p => p.includes(e) && !(p.length === 2 && p.includes('ultimate_one_for_all') && e !== 'ultimate_one_for_all')).flat().filter(o => o !== e && !o.startsWith('ultimate_')))];
+    const conf = [...new Set(pools.filter(p => p.includes(e) && !(p.length === 2 && p.includes('ultimate_one_for_all') && e !== 'ultimate_one_for_all')).flat().filter(o => o !== e && !o.startsWith('ultimate_') && !notExclusive(e, o) && !legacyEnchant(o)))];
     const step = meta.get(e);
     const cost = step?.cost ?? (ctx.priceOf(`ENCHANTMENT_${e.toUpperCase()}_${max}`) || null);
     const delta = stepDelta({ key: `ench:${e}`, title: `x ${ROMAN[max] || ''}` }, ctx, it, cls, null);
     const g = delta ? gainPct(metric, base, delta) : null;
     return {
-      id: e, name: `${e.startsWith('ultimate_') ? 'Ultimate ' : ''}${tf?.name || title(e)}`, max: ROMAN[max] || String(max), ultimate: e.startsWith('ultimate_'), conflicts: conf.map(title),
+      id: e, name: `${e.startsWith('ultimate_') ? 'Ultimate ' : ''}${enchantName(e)}`, max: ROMAN[max] || String(max), ultimate: e.startsWith('ultimate_'), conflicts: conf.map(enchantName),
       common: !!step, cost, gain: g && g.score > 0 ? g : null, situational: !(g && g.score > 0) && !!WHEN[e], text: delta?.add ? ru`+${delta.add}% к урону оружия` : delta ? fmtStats(delta) : WHEN[e] ? ru`по ситуации: ${WHEN[e]}` : '',
     };
   }).sort((a, b) => Number(b.common) - Number(a.common) || Number(b.ultimate) - Number(a.ultimate) || (b.gain?.score || 0) - (a.gain?.score || 0));
