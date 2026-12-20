@@ -11,7 +11,6 @@
  "ограничение Hypixel": "a Hypixel limit",
  "Запросы к Hypixel на сегодня закончились": "Hypixel requests for today have run out",
  "Hypixel ограничивает, сколько профилей сайт может спросить за сутки. Сайт исправен: уже открытые профили видны по последним данным, новые загрузятся после сброса лимита.": "Hypixel limits how many profiles the site can request per day. The site is fine: already opened profiles show the last data, new ones will load after the limit resets.",
- "Загляни через несколько часов: сайт сам продолжит обновлять профили.": "Come back in a few hours: the site will keep updating profiles by itself.",
  "Hypixel ограничивает, как часто можно спрашивать профили. Сайт исправен, просто сейчас запросов слишком много.": "Hypixel limits how often profiles can be requested. The site is fine, there are just too many requests right now.",
  "Подожди минуту: сайт сам попробует снова.": "Wait a minute: the site will try again by itself.",
  "серверы Hypixel / Mojang": "Hypixel / Mojang servers",
@@ -31,5 +30,6 @@
  "Игроку нужно хотя бы раз зайти в SkyBlock. Новый профиль появляется в Hypixel через 1–2 минуты.": "The player needs to join SkyBlock at least once. A new profile appears on Hypixel in 1–2 minutes.",
  "Hypixel не отдал профиль {0}": "Hypixel didn't return the profile of {0}",
  "Неизвестная ошибка при запросе к Hypixel.": "Unknown error while requesting Hypixel.",
- "Нажми «Попробовать ещё раз» через минуту.": "Press \"Try again\" in a minute."
+ "Нажми «Попробовать ещё раз» через минуту.": "Press \"Try again\" in a minute.",
+ "Загляни через несколько часов и нажми «Обновить»: лимит к тому времени сбросится.": "Come back in a few hours and press «Refresh»: the limit resets by then."
 }
