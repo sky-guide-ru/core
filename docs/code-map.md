@@ -52,7 +52,7 @@
 
 - `index.js` — большой вход: состояние, большая часть `/api/*` (адреса заморожены). Подключает `routes/` (prices, charts, skin, obtain, wealth, item-upgrades) и `mount/` (accessories, calendar, collections, collectibles-marks, greenhouse, guides, hero-bg, minions, museum, news, rift-marks, roadmap-cart, roadmap-hidden, stash).
 - `catalog.js` — сборка справочника раз в сутки (18:43) и отдача файлом; страница «Владельцу → Справочник».
-- `/v1`: `v1/{index,players,keys,docs}.js` + `openapi.yaml`. Новые адреса только тут; список маршрутов — `docs/routes.md` (`UPDATE_ROUTES=1 npm test`).
+- `/v1`: `v1/{index,players}.js` + `openapi.yaml` (внутреннее описание, не публичный API: ключей сторонним, Swagger и `/api-terms` нет с 20.12.2026). Новые адреса только тут; список маршрутов — `docs/routes.md` (`UPDATE_ROUTES=1 npm test`).
 - Вход и аккаунты: `auth.js`, `users.js`, `account-*.js`, `discord-link.js`; SEO: `seo/`; Discord-бот: `discord-bot/`, `discord-*.js`; почта `lib/mailer.js`; монитор `monitor/`; `status.js`; `feedback.js`; `survey/`; `leaderboard.js`; `hypixel-key.js`, `hypixel-news.js`.
 - Расчётов здесь нет: если пишешь формулу, ей место в core.
 

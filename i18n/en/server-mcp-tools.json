@@ -1,0 +1,5 @@
+{
+ "Профили игроков через коннектор открыты только владельцу сайта. Справочник, рынок и гайды работают.": "Player profiles through the connector are open only to the site owner. The catalog, market and guides work.",
+ "Любой адрес /v1 сайта (чтение)": "Any /v1 site address (read-only)",
+ "Запасной инструмент: GET к любой ручке /v1 сайта Sky Guide (описание адресов — openapi.yaml в репо api), если для неё нет отдельного инструмента. path начинается с /v1/, параметры — в query.": "Fallback tool: GET any Sky Guide site /v1 address (address list: openapi.yaml in the api repo) when there is no dedicated tool for it. path starts with /v1/, parameters go in query."
+}

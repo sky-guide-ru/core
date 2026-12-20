@@ -6,5 +6,8 @@
  "Остров не найден": "Island not found",
  "Схемы этого острова нет": "No scheme for this island",
  "Точки задаются как x,y,z или x,z": "Points are given as x,y,z or x,z",
- "Маршрута нет": "No route"
+ "Маршрута нет": "No route",
+ "Неверный ключ": "Invalid key",
+ "Сайт закрыт для просмотра без входа": "The site is closed to viewing without signing in",
+ "Данные игроков здесь не выдаются: смотри профиль на сайте": "Player data is not served here: see the profile on the site"
 }
