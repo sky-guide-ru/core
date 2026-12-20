@@ -51,14 +51,15 @@ export const waysOf = (ctx, id) => (ctx?.catalog ? sourcesFor(id, ctx.catalog, c
 
 /**
  * Сколько монет стоит вещь без рынка игроков — по способам получения справочника: магазин NPC (coins за штуку,
- * другие входы вроде Rusty Coin — не монеты) или факт «N coins» (Diana: 25 000 coins …). null — монетами без рынка не купить.
+ * другие входы вроде Rusty Coin — не монеты; за Bits, Copper и т. п. — не считаем) или факт «N coins» (Diana: 25 000 coins …). null — монетами без рынка не купить.
  * @returns {{ coins: number, text: string } | null}
  */
 export function coinCostOf(ctx, id) {
   let best = null;
   for (const s of waysOf(ctx, id)) {
     let c = null;
-    if (s.kind === 'npc_shop') c = (s.coins || 0) / (s.count || 1);
+    // валюта вместо монет (Bits, Copper, Motes: SKYBLOCK_*) — это не «дешевле», а другая цена: такой способ не считаем
+    if (s.kind === 'npc_shop' && !(s.inputs || []).some(x => /^SKYBLOCK_/.test(x.id))) c = (s.coins || 0) / (s.count || 1);
     else if (s.kind === 'obtainment') { const m = /([\d\s\u00a0,]+)\s*coins/i.exec(s.text || ''); if (m) c = Number(m[1].replace(/[^\d]/g, '')); }
     if (c != null && Number.isFinite(c) && (!best || c < best.coins)) best = { coins: c, text: s.text || '' };
   }
