@@ -239,7 +239,7 @@ export const METHODS = [
   ...MISC_METHODS,
   ...CRIMSON_METHODS,
   ...PASSIVE_METHODS,
-  // Перепродажа и улучшение (снайп, книги, звёзды, Kismet) — отдельный файл, разбор в def.details
+  // Перепродажа и улучшение (книги, звёзды, Kismet) — отдельный файл, разбор в def.details
   ...RESALE_METHODS,
 ];
 for (const p of MISC_PATCHES) Object.assign(METHODS.find(x => x.id === p.id) || {}, p);
@@ -402,7 +402,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) basis.push({ text: tx`Magic Find ${opts.magicFind}`, input: true });
       if (def.id === 'farming') basis.push({ text: tx`Farming Fortune ${Math.round(opts.farmingFortune ?? ffBase.farmingFortune)}`, typical: opts.farmingFortune == null, input: true });
       for (const k of kit) if (k.owned) basis.push({ text: k.text });
-      if (source === 'live' && def.mode === 'active' && !/flip|snipe|resale|npc-to-market|book-combine|kismet/.test(def.id)) basis.push({ text: 'темп — типичная оценка', typical: true, pace: true });
+      if (source === 'live' && def.mode === 'active' && !/flip|resale|npc-to-market|book-combine|kismet/.test(def.id)) basis.push({ text: 'темп — типичная оценка', typical: true, pace: true });
       if (source === 'estimate') basis.push({ text: 'ориентир сообщества', typical: true });
     }
     // Насколько расчёт личный — по тому, что реально вошло в формулу:
@@ -478,7 +478,7 @@ const scaleRows = (rows, f, paceF = 1) => (Array.isArray(rows) ? (f === 1 && pac
 
 /** Способы без редких дропов по устройству (руда, урожай, крафт, перепродажа, проценты): доля удачи 0, а не «неизвестно». */
 const NO_DROP_LUCK = new Set(['gemstones', 'glacite-metals', 'mining-mithril', 'forge', 'farming', 'greenhouse', 'composter', 'craft-flip', 'npc-flip',
-  'bazaar-flip', 'ah-snipe', 'book-combine', 'kat-flip', 'galatea-coupons', 'minions', 'bits-shop', 'bank-interest', 'crimson-sulphur']);
+  'bazaar-flip', 'book-combine', 'kat-flip', 'galatea-coupons', 'minions', 'bits-shop', 'bank-interest', 'crimson-sulphur']);
 
 export const SESSIONS_MAX_MIN = 6000;
 /** Сколько минут своих сессий за 30 дней нужно, чтобы считать способ по ним: чем больше дохода от удачи, тем дольше. */

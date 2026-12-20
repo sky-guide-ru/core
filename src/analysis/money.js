@@ -141,7 +141,6 @@ export const BAZAAR_ORDERS = mk.BAZAAR_ORDERS;
 export const npcFlips = (opts = {}) => memo('npc', opts, () => mk.npcFlips(marketCtx(), opts));
 export const craftFlips = (opts = {}) => memo('craft', opts, () => mk.craftFlips(marketCtx(), opts));
 export const forgeFlips = (opts = {}) => memo('forge', opts, () => mk.forgeFlips(marketCtx(), opts));
-export const binSnipes = (opts = {}) => memo('snipe', opts, () => mk.binSnipes(marketCtx(), opts));
 export const topMovers = (opts = {}) => memo('movers', opts, () => mk.topMovers(marketCtx(), opts));
 /** Farming Fortune, по которой считают «Методы»: ползунок владельца или оценка по снаряжению профиля. */
 export function farmingFortuneFor(member) {

@@ -112,15 +112,6 @@ test('forgeFlips: Refined Mithril, доход в час на слот', () => {
   assert.ok(Math.abs(r.perHour - expected / 6) < 1e-6);
 });
 
-test('binSnipes: лот сильно дешевле второго и медианы продаж', () => {
-  const ctx = ctxFrom();
-  ctx.sold = mk.createSoldStore();
-  for (let i = 0; i < 5; i++) mk.recordSale(ctx.sold, 'CHEAP_SWORD', 3_000_000, NOW - 1000 * i);
-  const s = mk.binSnipes(ctx);
-  assert.equal(s[0].id, 'CHEAP_SWORD');
-  assert.ok(s[0].profit > 1_900_000);
-});
-
 test('cropProfits: выбирает лучший способ продажи и сортирует', () => {
   const ctx = ctxFrom();
   const list = mk.cropProfits(ctx, 1500, { bps: 20, uptime: 1 });

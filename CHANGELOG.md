@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.90
+- market: снайп аукциона убран полностью — `binSnipes` (flips.js, market/index.js, analysis/money.js) и способ `ah-snipe` в «Заработке» (methods/resale.js, NO_DROP_LUCK). Причина: правило Hypixel «Projects should not create an unfair advantage» (developer.hypixel.net/policies), заявка на Production-ключ отклонена. Полный скан аукциона раз в 3 минуты остаётся: на нём цены Lowest BIN всего сайта.
+- i18n/en: убраны переводы вкладки «Дешёвые лоты AH», способа «Снайп аукциона» и кнопки «Скопировать /viewauction самого дешёвого лота» («Рынок» → Auction House).
+- docs/money-catalog: снайп помечен как убранный.
 ## 0.5.89
 - i18n/en: значок вверху сайта «Обновлено N назад» вместо «Живые данные» (профиль сам не обновляется), подсказки и тексты «Что делать», «Рейтинга» и ошибки лимита Hypixel — про кнопку «Обновить», а не «обновляется сам».
 - news: пункт про «когда профиль обновлялся» в записи 20.12 (RU и EN).

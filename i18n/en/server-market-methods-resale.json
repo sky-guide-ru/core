@@ -1,18 +1,6 @@
 {
  "Капитал от {0}": "Capital from {0}",
- "Снайп аукциона": "Auction sniping",
  "Перепродажа": "Flipping",
- "Ловишь лоты, выставленные заметно дешевле рынка, и перепродаёшь по обычной цене. Сайт сканирует весь аукцион раз в 3 минуты и сверяет цену с реальными продажами.": "You catch lots listed well below market and resell at the normal price. The site scans the whole auction house every 3 minutes and compares prices with real sales.",
- "Открой вкладку «Дешёвые лоты AH» на сайте: там лоты дешевле второго по цене и медианы продаж за сутки, с командой /viewauction.": "Open the \"Cheap AH lots\" tab on the site: lots cheaper than the second-lowest price and the daily sales median, with a /viewauction command.",
- "Скопируй команду и введи в чат игры. Если лот ещё висит, купи его.": "Copy the command and enter it in game chat. If the lot is still up, buy it.",
- "Проверь предмет: звёзды, чары, Reforge и Recombobulator. Сайт сравнивает только по названию.": "Check the item: stars, enchants, reforge and Recombobulator. The site compares by name only.",
- "Выставь купленное с мгновенной покупкой (BIN) чуть дешевле самого дешёвого лота, но не ниже медианы продаж.": "List what you bought as BIN slightly below the cheapest lot, but not below the sales median.",
- "Держи в обороте не больше половины свободных монет: часть покупок будет продаваться днями.": "Keep no more than half your free coins in rotation: some buys will take days to sell.",
- "Хорошие лоты за секунды забирают игроки с модами-снайперами. Большую часть списка ты не успеешь купить.": "Good lots are taken within seconds by players with sniper mods. You won't catch most of the list.",
- "Дешёвый лот бывает дешёвым не просто так: без звёзд, чар или с худшим Reforge. Смотри предмет перед покупкой.": "A cheap lot can be cheap for a reason: no stars, no enchants or a worse reforge. Check the item before buying.",
- "Аукцион берёт 1–2,5% за выставление и 1% при получении монет. Это уже вычтено из прибыли.": "The auction house takes 1–2.5% for listing and 1% when collecting coins. This is already subtracted from profit.",
- "Цена может упасть, пока предмет висит на продаже: тогда продаёшь в ноль или ждёшь.": "The price can drop while the item is listed: then you sell at break-even or wait.",
- "Свободные монеты на покупку лотов": "Free coins to buy lots",
  "Сборка книг на наковальне": "Combining books on the anvil",
  "Покупаешь дешёвые книги низкого уровня на Bazaar, собираешь из двух одинаковых книгу на уровень выше и продаёшь. Собирать книги бесплатно; выше максимума стола зачарования обычные чары не собираются.": "You buy cheap low-level books on the Bazaar, combine two of the same into a book one level higher and sell it. Combining books is free; normal enchants can't be combined above the enchanting table maximum.",
  "Лучшее сейчас: {0} × {1} → {2}, +{3} за книгу ({4} сбор{5} на наковальне). Продать реально около {6} шт. в день: берём 3% дневного оборота книги, остальное забирают другие. Доход — три лучшие сборки вместе.": "Best now: {0} × {1} → {2}, +{3} per book ({4} anvil combine{5}). Realistically about {6} sell per day: we take 3% of the book's daily volume, the rest goes to others. Income is the top three combos together.",
@@ -50,6 +38,5 @@
  "Если сундук пустой по ценности, а этаж высокий, перебрось его пером и посмотри снова.": "If the chest is worthless and the floor is high, reroll it with a feather and look again.",
  "На F1–F6 и M1–M3 перья лучше продавать: шанс окупить их там маленький.": "On F1–F6 and M1–M3 feathers are better sold: the chance to make them back there is small.",
  "Переброс случайный: новый сундук может оказаться хуже старого.": "The reroll is random: the new chest can be worse than the old one.",
- "Перо одноразовое, и цена открытия сундука не меняется.": "The feather is single-use, and the chest opening price doesn't change.",
- "Сейчас в снимке {0} лот(ов) до {1}, обычная прибыль с одного около {2}. Лучший: {3} за {4} при обычной цене {5}. Такие лоты за секунды выкупают игроки с модами, поэтому считаем одну удачную покупку в 1–4 часа, а не все из списка.": "The snapshot now has {0} lot(s) up to {1}, typical profit per lot about {2}. Best: {3} for {4} at a normal price of {5}. Players with mods buy such lots within seconds, so we count one successful buy every 1–4 hours, not the whole list."
+ "Перо одноразовое, и цена открытия сундука не меняется.": "The feather is single-use, and the chest opening price doesn't change."
 }

@@ -178,7 +178,7 @@ Hunting появился в 2025 вместе с островом Galatea: ша�
 | Крафт-флипы | Bazaar/AH | коллекции | дешёвые ингредиенты → готовый предмет | 🟡 | ✅ `craft-flip` | рынок |
 | NPC → Bazaar (купить у NPC, продать на Bazaar) | NPC-магазины (1088 товаров в NEU) | — | Builder, Farm Merchant, Adventurer и т.д. | 🟢 | 🌀 (NPC-флипы) | NEU |
 | Bazaar → NPC (продать NPC дороже) | любой NPC | — | когда цена на Bazaar ниже NPC-цены | 🟢 | 🌀 | NEU |
-| Флипы аукциона (снайп ниже Lowest BIN) | Auction House | капитал | покупать дешевле рынка, перепродавать | 🟡–🟠 | ✅ `ah-snipe` | — |
+| Флипы аукциона (снайп ниже Lowest BIN) | Auction House | капитал | покупать дешевле рынка, перепродавать | 🟡–🟠 | ❌ убран 20.12.2026 (правило Hypixel «Projects should not create an unfair advantage») | — |
 | Комбинирование книг (I+I → V/VI/VII) | Anvil | — | например Ultimate Chimera I (28,5 млн) → V (383 млн), Looting/Critical/Power VII; считать по живым ценам | 🟡 | ✅ `book-combine` | рынок |
 | Улучшение и перепродажа предметов (звёзды Essence, Master Stars, Recombobulator, Hot/Fuming Potato Book, Art of War) | Anvil, Essence Shop | эссенции | покупаем «голый» предмет, улучшаем, продаём дороже суммы | 🟡 | ✅ `upgrade-flip` (звёзды, Master Stars, Recombobulator) | рынок |
 | Камни перековки (Reforge Stones) | Hub/Forge | — | крафт или покупка и перепродажа | 🟢 | частично ✅ `craft-flip` | рынок |
@@ -252,7 +252,7 @@ Hunting появился в 2025 вместе с островом Galatea: ша�
 
 ### Q1. Перепродажа и улучшение предметов (рынок, без гринда)
 > Сделано (тред «Добавить заработок на перепродаже и улучшении», 23.11.2026): пункты 1–4 и 9 — методы `ah-snipe`, `book-combine`, `upgrade-flip`, `kismet` (server/market/methods/resale.js, расчёты в resale.js). Скан аукциона теперь копит цены и продажи по вариантам «ID@звёзды[r]» (0/5/10 звёзд, r — Recombobulator), отсюда цены улучшенных предметов. Крафт-флипы уже ловят улучшение гемов и Exp Bottles (рецепты есть в NEU). Hot/Fuming Potato Book и Art of War отдельно не считаем: аукцион их не различает. Не сделано: 5 (Shen), 6 (разборка), 7 (миньоны — частично ловит `craft-flip`), 8 — нет надёжных данных.
-1. Флипы аукциона: снайп ниже Lowest BIN (по полному скану AH, который сайт уже делает раз в 3 мин).
+1. Флипы аукциона: снайп ниже Lowest BIN (по полному скану AH, который сайт уже делает раз в 3 мин). — убран 20.12.2026 вместе с вкладкой «Дешёвые лоты AH»: не делать снова (правило Hypixel о нечестном преимуществе).
 2. Комбинирование книг (I→V/VI/VII) по живым ценам Bazaar: Chimera, Legion, Looting, Critical, Power, Sharpness, Growth и т.д.
 3. Улучшение и перепродажа: звёзды за Essence, Master Stars, Recombobulator, Hot/Fuming Potato Books, Art of War/Peace.
 4. Kismet Feather и ключи Croesus: когда выгодно рероллить сундук.
