@@ -1,0 +1,562 @@
+{
+  "_about": "Чары инструментов (Farming Tools, кирки и дрели, топоры, удочки): какой уровень даёт книга, чем добивать выше (Endcap Upgrade), что даёт чара и на какой культуре работает. Сверено с hypixelskyblock.minecraft.wiki 20.12.2026 (страницы <Чара> Enchantment, Turbo-Crop, Farming Tools). Ключ — id чары в API (ENCHANTMENT_<KEY>).",
+  "checked": "2026-12-20",
+  "enchants": {
+    "harvesting": {
+      "name": "Harvesting",
+      "max": 6,
+      "combineMax": 5,
+      "what": "+12,5 Farming Fortune за уровень, VI — +75",
+      "from": "I–V со стола, VI — дроп Shiny Pig",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Harvesting_Enchantment"
+    },
+    "cultivating": {
+      "name": "Cultivating",
+      "max": 10,
+      "stacking": true,
+      "what": "Farming Fortune (до +20) и Farming Wisdom, растёт от собранных культур",
+      "from": "I у Elizabeth за 4 000 Bits или от Visitor Librarian, дальше уровень растёт от сбора культур",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cultivating_Enchantment"
+    },
+    "dedication": {
+      "name": "Dedication",
+      "max": 4,
+      "combineMax": 3,
+      "what": "Crop Fortune по Crop Milestone своей культуры: IV — +2 за ступень, до +92",
+      "from": "I — SkyMart (250 Brass), IV — Visitor Librarian (0,5%) или Ravenous Rhino",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Dedication_Enchantment"
+    },
+    "replenish": {
+      "name": "Replenish",
+      "max": 1,
+      "what": "сам пересаживает культуру из инвентаря",
+      "from": "рецепт с коллекции Cocoa Beans VIII или Visitor Librarian",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Replenish_Enchantment"
+    },
+    "delicate": {
+      "name": "Delicate",
+      "max": 5,
+      "what": "не ломает стебли и недозревшие культуры",
+      "from": "Anita или Visitor Librarian",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Delicate_Enchantment"
+    },
+    "feast": {
+      "name": "Feast",
+      "max": 5,
+      "what": "+2 Bloom за уровень",
+      "from": "I у Feast Baker Scott за Kernels, дальше объединять на Anvil",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Feast_Enchantment"
+    },
+    "turbo": {
+      "name": "Turbo-Crop",
+      "max": 5,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 6,
+          "item": "TURBO_GOURD",
+          "itemName": "Turbo Gourd"
+        },
+        {
+          "level": 7,
+          "item": "ENCHANTED_TURBO_GOURD",
+          "itemName": "Enchanted Turbo Gourd"
+        }
+      ],
+      "what": "+5 Crop Fortune за уровень, только своей культуре",
+      "medals": "IV работает с бронзовой медалью Jacob's Contest по этой культуре, V–VII — с серебряной; без медали бонус урезается (VII с бронзой даёт +20)",
+      "from": "Jacob's Contest или Visitor Librarian, объединять до V",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Turbo-Crop"
+    },
+    "efficiency": {
+      "name": "Efficiency",
+      "max": 5,
+      "what": "быстрее ломает блоки на Private Island, Garden, Park, Hub и Farming Islands; на кирках в шахтах — Mining Speed",
+      "from": "I–V со стола; на кирках и дрелях VI–X — Silex по одному за уровень",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Efficiency_Enchantment"
+    },
+    "fortune": {
+      "name": "Fortune",
+      "max": 4,
+      "combineMax": 3,
+      "what": "Mining Fortune",
+      "from": "I–III со стола, IV — Crystal Nucleus",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fortune_Enchantment"
+    },
+    "pristine": {
+      "name": "Prismatic",
+      "max": 5,
+      "what": "+0,5 Pristine за уровень: шанс сразу получить Gemstone лучше",
+      "from": "рецепт с коллекции Gemstone VIII или Bazaar",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Prismatic_Enchantment"
+    },
+    "compact": {
+      "name": "Compact",
+      "max": 10,
+      "stacking": true,
+      "what": "Mining Wisdom и шанс сразу получить Enchanted-руду, растёт от добычи",
+      "from": "I у торговца, дальше уровень растёт от добычи",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Compact_Enchantment"
+    },
+    "lapidary": {
+      "name": "Lapidary",
+      "max": 5,
+      "what": "Gemstone Fortune и Mining Speed на Gemstones",
+      "from": "Crystal Nucleus",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Lapidary_Enchantment"
+    },
+    "paleontologist": {
+      "name": "Paleontologist",
+      "max": 5,
+      "what": "чаще Suspicious Scrap в Glacite Mineshafts",
+      "from": "Fossil Excavator",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Paleontologist_Enchantment"
+    },
+    "experience": {
+      "name": "Experience",
+      "max": 5,
+      "what": "шанс двойного Experience с руды (опыт для чар, не опыт скилла)",
+      "from": "I–III со стола, IV — Joyful Viking (400 тыс. монет), V — Frozen Alex (15 000 Ice Essence)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Experience_(Enchantment)",
+      "combineMax": 3
+    },
+    "ultimate_flowstate": {
+      "name": "Flowstate",
+      "max": 3,
+      "ultimate": true,
+      "what": "Mining Speed за блоки подряд, до 200 блоков",
+      "from": "Mining Events в Dwarven Mines или Bazaar, объединять до III",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Flowstate"
+    },
+    "absorb": {
+      "name": "Absorb",
+      "max": 10,
+      "stacking": true,
+      "what": "Foraging Fortune и Foraging Wisdom, растёт от срубленных брёвен",
+      "from": "I у торговца, дальше уровень растёт от рубки",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Absorb_Enchantment"
+    },
+    "karma": {
+      "name": "Karma",
+      "max": 5,
+      "endcaps": [
+        {
+          "level": 6,
+          "item": "FORESTS_FAVOR",
+          "itemName": "Forest's Favor"
+        }
+      ],
+      "what": "шанс двойной награды из Tree Gifts",
+      "from": "Helix Tree Gifts",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Karma_Enchantment"
+    },
+    "petalfall": {
+      "name": "Petalfall",
+      "max": 5,
+      "what": "+0,2% за уровень к шансу срубить всё дерево сразу",
+      "from": "I у Miria",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Petalfall_Enchantment"
+    },
+    "ultimate_first_impression": {
+      "name": "First Impression",
+      "max": 5,
+      "ultimate": true,
+      "what": "Sweep при рубке и больше на первом ударе по дереву",
+      "from": "Tree Gifts (Fig, Mangrove)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/First_Impression"
+    },
+    "ultimate_missile": {
+      "name": "Missile",
+      "max": 5,
+      "ultimate": true,
+      "what": "меньше штраф Sweep при броске топора",
+      "from": "Bazaar",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Missile"
+    },
+    "angler": {
+      "name": "Angler",
+      "max": 5,
+      "what": "Sea Creature Chance; VI больше не добыть",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Angler_Enchantment",
+      "from": "со стола",
+      "combineMax": 5
+    },
+    "blessing": {
+      "name": "Blessing",
+      "max": 6,
+      "what": "чаще Great и Outstanding Treasure",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Blessing_(Enchantment)",
+      "from": "I–V со стола, VI — дроп книгой",
+      "combineMax": 5
+    },
+    "caster": {
+      "name": "Caster",
+      "max": 6,
+      "what": "шанс не тратить Fishing Bait",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Caster_Enchantment",
+      "from": "I–V со стола, VI — дроп книгой",
+      "combineMax": 5
+    },
+    "charm": {
+      "name": "Charm",
+      "max": 5,
+      "endcaps": [
+        {
+          "level": 6,
+          "item": "CHAIN_END_TIMES",
+          "itemName": "Chain of the End Times"
+        }
+      ],
+      "what": "чаще Trophy Fish лучшего тира",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Charm_Enchantment",
+      "from": "I — дроп книгой"
+    },
+    "corruption": {
+      "name": "Corruption",
+      "max": 5,
+      "what": "шанс поймать Corrupted Sea Creature",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Corruption_Enchantment",
+      "from": "I — рецепт из 64 Corrupted Fragment"
+    },
+    "expertise": {
+      "name": "Expertise",
+      "max": 10,
+      "stacking": true,
+      "what": "Sea Creature Chance и Fishing Wisdom, растёт от убитых Sea Creatures",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Expertise_Enchantment",
+      "from": "I у торговца, дальше уровень растёт от убийств Sea Creatures"
+    },
+    "frail": {
+      "name": "Frail",
+      "max": 6,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "SEVERED_PINCER",
+          "itemName": "Severed Pincer"
+        }
+      ],
+      "what": "меньше здоровья у пойманных Sea Creatures",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Frail_Enchantment",
+      "from": "I–V со стола, VI — дроп книгой",
+      "combineMax": 5
+    },
+    "luck_of_the_sea": {
+      "name": "Luck of the Sea",
+      "max": 6,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "GOLD_BOTTLE_CAP",
+          "itemName": "Gold Bottle Cap"
+        }
+      ],
+      "what": "Treasure Chance",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Luck_of_the_Sea_Enchantment",
+      "from": "I–V со стола, VI — у торговца",
+      "combineMax": 5
+    },
+    "lure": {
+      "name": "Lure",
+      "max": 5,
+      "what": "быстрее клюёт; VI больше не добыть",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Lure_Enchantment",
+      "from": "со стола",
+      "combineMax": 5
+    },
+    "magnet": {
+      "name": "Magnet",
+      "max": 6,
+      "what": "больше Experience с рыбалки (опыт для чар, не опыт скилла)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Magnet_Enchantment",
+      "from": "I–V со стола, VI — дроп книгой",
+      "combineMax": 5
+    },
+    "piscary": {
+      "name": "Piscary",
+      "max": 6,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "TROUBLED_BUBBLE",
+          "itemName": "Troubled Bubble"
+        }
+      ],
+      "what": "Fishing Speed",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Piscary_Enchantment",
+      "from": "I–V со стола, VI — дроп книгой",
+      "combineMax": 5
+    },
+    "spiked_hook": {
+      "name": "Spiked Hook",
+      "max": 6,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "OCTOPUS_TENDRIL",
+          "itemName": "Octopus Tendril"
+        }
+      ],
+      "what": "больше урона удочкой",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Spiked_Hook_Enchantment",
+      "from": "I–V со стола, VI — рецепт с коллекции Pufferfish V",
+      "combineMax": 5
+    },
+    "quick_bite": {
+      "name": "Quick Bite",
+      "max": 5,
+      "what": "рыба быстрее плывёт к поплавку",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Quick_Bite_Enchantment"
+    },
+    "ultimate_flash": {
+      "name": "Flash",
+      "max": 5,
+      "ultimate": true,
+      "what": "шанс, что рыба клюнет сразу",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Flash",
+      "from": "редкий дроп с Thunder"
+    }
+  },
+  "_sets": "Что советовать по назначению инструмента. core — главные чары, extra — полезные в своём случае (when), ult — ультимейт по умолчанию и другие на выбор. Порядок — решение сайта по описаниям вики, а не факт игры. endcaps — Endcap только для этого назначения (Silex — только кирки и дрели, вики «Silex»).",
+  "sets": {
+    "farming": {
+      "core": [
+        "harvesting",
+        "cultivating",
+        "dedication",
+        "turbo"
+      ],
+      "extra": [
+        {
+          "key": "replenish",
+          "when": "для культур, которые надо пересаживать",
+          "crops": [
+            "wheat",
+            "carrot",
+            "potato",
+            "nether_wart",
+            "cocoa"
+          ]
+        },
+        {
+          "key": "delicate"
+        },
+        {
+          "key": "feast"
+        }
+      ]
+    },
+    "mining": {
+      "core": [
+        "efficiency",
+        "fortune",
+        "compact"
+      ],
+      "extra": [
+        {
+          "key": "pristine",
+          "when": "для добычи Gemstones"
+        },
+        {
+          "key": "lapidary",
+          "when": "для добычи Gemstones"
+        },
+        {
+          "key": "paleontologist",
+          "when": "для Glacite Mineshafts"
+        },
+        {
+          "key": "experience"
+        }
+      ],
+      "ult": "ultimate_flowstate",
+      "endcaps": {
+        "efficiency": [
+          {
+            "level": 10,
+            "item": "SIL_EX",
+            "itemName": "Silex",
+            "each": true
+          }
+        ]
+      }
+    },
+    "foraging": {
+      "core": [
+        "absorb"
+      ],
+      "extra": [
+        {
+          "key": "efficiency",
+          "when": "только для рубки на Private Island, Hub, Park и Farming Islands"
+        },
+        {
+          "key": "karma"
+        },
+        {
+          "key": "petalfall"
+        }
+      ],
+      "ult": "ultimate_first_impression",
+      "ultAlt": [
+        "ultimate_missile"
+      ]
+    },
+    "shovel": {
+      "core": [
+        "efficiency"
+      ],
+      "extra": []
+    },
+    "fishing": {
+      "core": [
+        "lure",
+        "angler",
+        "spiked_hook",
+        "blessing",
+        "expertise",
+        "frail",
+        "luck_of_the_sea",
+        "piscary"
+      ],
+      "extra": [
+        {
+          "key": "caster"
+        },
+        {
+          "key": "magnet"
+        },
+        {
+          "key": "quick_bite"
+        },
+        {
+          "key": "charm",
+          "when": "для Trophy Fish"
+        },
+        {
+          "key": "corruption"
+        }
+      ],
+      "ult": "ultimate_flash"
+    }
+  },
+  "_crops": "Специальные Farming Tools и их культуры: вики «Farming Tools», раздел Specialized Farming Tools. prefix — начало id предмета (Mk. I–III). turbo — чары Turbo-Crop своей культуры (взаимоисключающие, ставится одна).",
+  "cropTools": [
+    {
+      "prefix": "THEORETICAL_HOE_WHEAT",
+      "crop": "wheat",
+      "name": "Wheat",
+      "turbo": [
+        "turbo_wheat"
+      ]
+    },
+    {
+      "prefix": "THEORETICAL_HOE_CARROT",
+      "crop": "carrot",
+      "name": "Carrot",
+      "turbo": [
+        "turbo_carrot"
+      ]
+    },
+    {
+      "prefix": "THEORETICAL_HOE_POTATO",
+      "crop": "potato",
+      "name": "Potato",
+      "turbo": [
+        "turbo_potato"
+      ]
+    },
+    {
+      "prefix": "PUMPKIN_DICER",
+      "crop": "pumpkin",
+      "name": "Pumpkin",
+      "turbo": [
+        "turbo_pumpkin"
+      ]
+    },
+    {
+      "prefix": "THEORETICAL_HOE_CANE",
+      "crop": "sugar_cane",
+      "name": "Sugar Cane",
+      "turbo": [
+        "turbo_cane"
+      ]
+    },
+    {
+      "prefix": "MELON_DICER",
+      "crop": "melon",
+      "name": "Melon",
+      "turbo": [
+        "turbo_melon"
+      ]
+    },
+    {
+      "prefix": "CACTUS_KNIFE",
+      "crop": "cactus",
+      "name": "Cactus",
+      "turbo": [
+        "turbo_cactus"
+      ]
+    },
+    {
+      "prefix": "COCO_CHOPPER",
+      "crop": "cocoa",
+      "name": "Cocoa Beans",
+      "turbo": [
+        "turbo_coco"
+      ]
+    },
+    {
+      "prefix": "FUNGI_CUTTER",
+      "crop": "mushroom",
+      "name": "Mushroom",
+      "turbo": [
+        "turbo_mushrooms"
+      ]
+    },
+    {
+      "prefix": "THEORETICAL_HOE_WARTS",
+      "crop": "nether_wart",
+      "name": "Nether Wart",
+      "turbo": [
+        "turbo_warts"
+      ]
+    },
+    {
+      "prefix": "THEORETICAL_HOE_SUNFLOWER",
+      "crop": "sunflower",
+      "name": "Sunflower и Moonflower",
+      "turbo": [
+        "turbo_sunflower",
+        "turbo_moonflower"
+      ]
+    },
+    {
+      "prefix": "THEORETICAL_HOE_WILD_ROSE",
+      "crop": "wild_rose",
+      "name": "Wild Rose",
+      "turbo": [
+        "turbo_rose"
+      ]
+    }
+  ],
+  "_notOnTools": "NEU числит за Farming Tool, но по вики это чара брони: Sunset — «It can be applied to Armor» (https://hypixelskyblock.minecraft.wiki/w/Sunset).",
+  "notOnTools": [
+    "ultimate_sunset"
+  ],
+  "turboNames": {
+    "turbo_wheat": "Turbo-Wheat",
+    "turbo_carrot": "Turbo-Carrot",
+    "turbo_potato": "Turbo-Potato",
+    "turbo_pumpkin": "Turbo-Pumpkin",
+    "turbo_melon": "Turbo-Melon",
+    "turbo_mushrooms": "Turbo-Mushrooms",
+    "turbo_cactus": "Turbo-Cacti",
+    "turbo_cane": "Turbo-Cane",
+    "turbo_warts": "Turbo-Warts",
+    "turbo_coco": "Turbo-Cocoa",
+    "turbo_sunflower": "Turbo-Sunflower",
+    "turbo_moonflower": "Turbo-Moonflower",
+    "turbo_rose": "Turbo-Rose"
+  }
+}

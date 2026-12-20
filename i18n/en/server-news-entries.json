@@ -779,5 +779,9 @@
  "Вещь, у которой на аукционе остался один дорогой лот, считается по обычной цене за неделю.": "An item with only one overpriced auction listing left is valued at its usual price for the week.",
  "Музей засчитывает сданные сеты": "Museum counts donated sets",
  "Исправлена ошибка в расчёте: [Музей](museum) не засчитывал сданные сеты и давал их частям 0 SkyBlock XP.": "Fixed a calculation error: the [Museum](museum) did not count donated sets and gave their pieces 0 SkyBlock XP.",
- "Сеты брони и Equipment советуются к сдаче только целиком.": "Armor and Equipment sets are suggested for donation only as a whole."
+ "Сеты брони и Equipment советуются к сдаче только целиком.": "Armor and Equipment sets are suggested for donation only as a whole.",
+ "Чары инструментов — под культуру": "Tool enchants now match the crop",
+ "Мотыге для Wheat советуется Turbo-Wheat, Melon Dicer — Turbo-Melon; чужая Turbo помечается к замене.": "A Wheat hoe gets Turbo-Wheat, a Melon Dicer gets Turbo-Melon; a wrong Turbo is flagged for replacement.",
+ "Полный набор для Farming Tools, кирок, топоров и удочек: Harvesting VI, Dedication IV, Absorb, Flash.": "Full sets for Farming Tools, pickaxes, axes and rods: Harvesting VI, Dedication IV, Absorb, Flash.",
+ "Уровни выше книги тоже в списке: Turbo Gourd, Silex, Severed Pincer и другие Endcap.": "Levels above the book are listed too: Turbo Gourd, Silex, Severed Pincer and other Endcaps."
 }
