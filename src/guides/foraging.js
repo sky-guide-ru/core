@@ -125,7 +125,7 @@ export default {
     if (hl.level < hl.max) {
       const opens = hotfSec ? trees.treeOpens(hotfSec) : [];
       next.push({
-        title: opens.length ? tx`Подними Heart of the Forest до ${hl.level + 1}: откроет ${opens.slice(0, 3).join(', ')}` : tx`Подними Heart of the Forest: ${hl.level} → ${hl.max}`, priority: 70,
+        title: opens.length ? tx`Подними Heart of the Forest до ${hl.level + 1}: откроет ${opens.slice(0, 3).join(', ')}${opens.length > 3 ? ' и др.' : ''}` : tx`Подними Heart of the Forest: ${hl.level} → ${hl.max}`, priority: 70,
         why: tx`${opens.length ? tx`Это перки сборки «${recB.title}» на следующем ряду, плюс 2 токена. ` : ''}До следующего уровня ${fmt(hl.toNext)} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria).`,
       });
     }

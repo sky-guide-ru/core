@@ -260,7 +260,8 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
   if (free == null) take = buyNow.slice(0, 4);
   else if (free > 0) take = fit(buyNow, free);
   // мостик в конце без перка за ним — пустая трата токена
-  while (take.length && bridgeOf([take[take.length - 1]]).length && !b.perks.includes(take[take.length - 1])) take.pop();
+  // (мостик из списка bridges сборки тоже: сам по себе ей ничего не даёт, перк за ним возьмётся вместе с ним позже)
+  while (take.length && bridgeOf([take[take.length - 1]]).length) take.pop();
   const spareTok = free == null ? 0 : Math.max(0, free - take.filter(id => !NO_TOKEN.has(id)).length);
   // на лишний токен — перк «по желанию», который стоит прямо рядом со взятыми
   const spareFor = [];
@@ -296,6 +297,8 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
       route = purchaseOrder(tree, wanted, base.filter(id => !remove.includes(id)), seq);
     }
     route = route.slice(0, remove.length);
+    // мостик в конце без перка за ним — не повод снимать то, что уже стоит
+    while (route.length && bridgeOf([route[route.length - 1]]).length) route.pop();
     if (route.length) steps.push({ kind: 'swap', add: route, bridge: bridgeOf(route), remove: remove.slice(0, route.length) });
   }
   let powder = null;
@@ -479,7 +482,7 @@ export function treeNext(sec) {
         why: [
           tx`${build}${st.free ? tx`, свободных токенов: ${st.free}` : ''}, брать по порядку: ${st.add.filter(id => !br.includes(id)).map(what).join('; ')}.`,
           br.length ? tx`${br.map(nm).join(', ')} — только для прохода к следующим перкам.` : '',
-          later ? tx`Потом ещё ${later} ${plural(later, 'перк', 'перка', 'перков')} — в плане блока «Дерево ${T}».` : '',
+          later ? tx`Следом ещё ${later} ${plural(later, 'перк', 'перка', 'перков')} на эти же токены — в плане блока «Дерево ${T}».` : '',
         ].filter(Boolean).join(' '),
       });
     } else if (st.kind === 'swap') {
@@ -487,7 +490,7 @@ export function treeNext(sec) {
       out.push({
         tree: true, priority: 72,
         title: tx`Переставь токены ${T}: ${st.remove.map(nm).join(', ')} → ${st.add.map(nm).join(', ')}`,
-        why: tx`${build}: ${st.remove.map(nm).join(', ')} ей не ${st.remove.length === 1 ? 'нужен' : 'нужны'}, а на ${st.add.map(what).join('; ')} токенов не хватает. Сброс дерева в меню ${T} бесплатный и возвращает все токены и ${T === 'HotF' ? 'Whispers' : 'Powder'}, потом возьми перки заново по плану в блоке «Дерево».`,
+        why: tx`${build}: ${st.remove.map(nm).join(', ')} ей не ${st.remove.length === 1 ? 'нужен' : 'нужны'}, а на ${st.add.map(what).join('; ')} токенов не хватает. Сброс дерева в меню ${T} бесплатный и возвращает токены и ${T === 'HotF' ? 'Whispers' : 'Powder'} (кроме вложенного в ${T === 'HotF' ? 'Center of the Forest' : 'Core of the Mountain'}), потом возьми перки заново по плану в блоке «Дерево».`,
       });
     }
   }
@@ -520,5 +523,5 @@ export function treeNext(sec) {
 export function treeOpens(sec) {
   if (!sec?.builds?.length || sec.level >= sec.maxLevel) return [];
   const b = sec.builds.find(x => x.id === sec.recommended) || sec.builds[0];
-  return sec.perks.filter(p => p.tier === sec.level + 1 && b.perks.includes(p.id) && !p.level).map(p => p.name);
+  return sec.perks.filter(p => p.tier === sec.level + 1 && b.perks.includes(p.id) && !b.bridges?.includes(p.id) && !p.level).map(p => p.name);
 }

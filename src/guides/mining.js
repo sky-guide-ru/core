@@ -91,7 +91,7 @@ export default {
     const opens = treeOpens(tree);
     if (lvl < 10) {
       next.push({
-        title: opens.length ? tx`Подними Heart of the Mountain до ${lvl + 1}: откроет ${opens.slice(0, 3).join(', ')}` : tx`Подними Heart of the Mountain: ${lvl} → 10`, priority: 80,
+        title: opens.length ? tx`Подними Heart of the Mountain до ${lvl + 1}: откроет ${opens.slice(0, 3).join(', ')}${opens.length > 3 ? ' и др.' : ''}` : tx`Подними Heart of the Mountain: ${lvl} → 10`, priority: 80,
         why: tx`${opens.length ? tx`Это перки сборки «${recB.title}» на следующем ряду, плюс ${hotmTokens(lvl + 1, 0) - hotmTokens(lvl, 0)} ${plural(hotmTokens(lvl + 1, 0) - hotmTokens(lvl, 0), 'токен', 'токена', 'токенов')}. ` : 'Каждый уровень открывает новый ряд перков и токены. '}Опыт HotM дают задания (commissions) в Dwarven Mines, Crystal Hollows и Glacite Tunnels. ${cm.hotmHow || 'Первые 4 задания за день дают больше.'} Подробнее — блок «Commission Milestones» ниже.`,
       });
     }
@@ -101,12 +101,20 @@ export default {
     for (const [k, n] of Object.entries(POWDER)) {
       if (tn.some(x => x.title.includes(tx`${n} Powder`))) continue;
       const opt = new Set(recB?.optional || []);
-      const what = unfinished.filter(p => p.powder === k && p.tier <= lvl && (!recB || opt.has(p.id))).sort((a, b) => a.left - b.left).slice(0, 4);
-      const canSpend = Math.min(avail[k], what.reduce((x, p) => x + p.left, 0));
-      if (canSpend > 50_000 && what.length) {
+      const rank = id => { const i = recB?.optional?.indexOf(id) ?? -1; return i < 0 ? 99 : i; };
+      // по порядку «по желанию» сборки (полезнее первыми), а не по цене
+      const what = unfinished.filter(p => p.powder === k && p.tier <= lvl && (!recB || opt.has(p.id))).sort((a, b) => rank(a.id) - rank(b.id)).slice(0, 4);
+      // перки «по желанию» на свободные токены (шаг выше), которые качаются этим же Powder, — первыми
+      const fresh = (recB?.spareFor || []).map(id => perks.find(p => p.id === id)).filter(p => p && p.powder === k);
+      const canSpend = Math.min(avail[k], [...fresh, ...what].reduce((x, p) => x + p.left, 0));
+      if (canSpend > 50_000 && (what.length || fresh.length)) {
         next.push({
           title: tx`Лишний ${n} Powder: ${short(avail[k])}`, priority: 60,
-          why: tx`${recB ? tx`Сборке «${recB.title}» он больше не нужен. ` : ''}Можно вложить в уже взятые перки по желанию: ${what.map(p => tx`${p.name} ${p.level}/${p.max}`).join(', ')}.`,
+          why: [
+            recB ? tx`Сборке «${recB.title}» он больше не нужен.` : '',
+            fresh.length ? tx`Сначала — ${fresh.map(p => p.name).join(', ')}: ${fresh.length > 1 ? 'взять на свободные токены' : 'взять на свободный токен'} и качать.` : '',
+            what.length ? tx`${fresh.length ? 'Потом' : 'Можно вложить'} в уже взятые перки по желанию: ${what.map(p => tx`${p.name} ${p.level}/${p.max}`).join(', ')}.` : '',
+          ].filter(Boolean).join(' '),
         });
       }
     }

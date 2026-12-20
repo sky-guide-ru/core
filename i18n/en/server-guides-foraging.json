@@ -176,5 +176,6 @@
  "Перки сборки «{0}», которые ещё не докачаны: ": "Perks of the “{0}” build that are not maxed yet: ",
  "Подними Heart of the Forest до {0}: откроет {1}": "Raise Heart of the Forest to {0}: unlocks {1}",
  "{0}До следующего уровня {1} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria).": "{0}{1} HotF XP to the next level. HotF XP comes from Tree Gifts on Galatea and Starlyn Contests (Agatha and Miria).",
- "Это перки сборки «{0}» на следующем ряду, плюс 2 токена. ": "These are perks of the “{0}” build on the next tier, plus 2 tokens. "
+ "Это перки сборки «{0}» на следующем ряду, плюс 2 токена. ": "These are perks of the “{0}” build on the next tier, plus 2 tokens. ",
+ "Подними Heart of the Forest до {0}: откроет {1}{2}": "Raise Heart of the Forest to {0}: unlocks {1}{2}"
 }

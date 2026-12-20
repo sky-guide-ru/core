@@ -148,5 +148,13 @@
  "Каждый уровень открывает новый ряд перков и токены. ": "Each level unlocks a new tier of perks and tokens. ",
  "Лишний {0} Powder: {1}": "Spare {0} Powder: {1}",
  "{0}Можно вложить в уже взятые перки по желанию: {1}.": "{0}You can put it into optional perks you already have: {1}.",
- "Сборке «{0}» он больше не нужен. ": "The “{0}” build no longer needs it. "
+ "Сборке «{0}» он больше не нужен. ": "The “{0}” build no longer needs it. ",
+ "Подними Heart of the Mountain до {0}: откроет {1}{2}": "Raise Heart of the Mountain to {0}: unlocks {1}{2}",
+ "Сборке «{0}» он больше не нужен.": "The “{0}” build no longer needs it.",
+ "Сначала — {0}: {1} и качать.": "First — {0}: {1} and level it.",
+ "взять на свободные токены": "take them with free tokens",
+ "взять на свободный токен": "take it with a free token",
+ "{0} в уже взятые перки по желанию: {1}.": "{0} into optional perks you already have: {1}.",
+ "Потом": "Then",
+ "Можно вложить": "You can put it"
 }
