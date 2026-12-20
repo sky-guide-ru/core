@@ -5,7 +5,7 @@ import { GUIDE_PAGES, WIKI_URL } from '../wiki/watch.js';
 
 /** Общие источники данных: подпись по-русски, ссылка, что оттуда берём. */
 export const DATA = {
-  api: { title: 'Hypixel API', url: 'https://api.hypixel.net/', what: 'твой профиль, Bazaar и аукцион — обновляется само' },
+  api: { title: 'Hypixel API', url: 'https://api.hypixel.net/', what: 'твой профиль (кнопкой «Обновить»), Bazaar и аукцион' },
   neu: { title: 'NEU-REPO', url: 'https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO', what: 'предметы, рецепты, требования и лор (база мода NotEnoughUpdates)' },
   skyhanni: { title: 'SkyHanni-REPO', url: 'https://github.com/hannibal002/SkyHanni-REPO', what: 'шансы и разделка Trophy Fish (база мода SkyHanni)' },
   skycrypt: { title: 'SkyCrypt', url: 'https://sky.shiiyu.moe/', what: 'сверить свой профиль на другом сайте' },

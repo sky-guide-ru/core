@@ -9,7 +9,7 @@ const NIGHTO = { uuid: 'c'.repeat(32), name: 'Nightowl' };
 const prof = (id, name, members, selected = false) => ({ profile_id: id, cute_name: name, selected, members: Object.fromEntries(members.map(u => [u, { profile: { last_save: 1 } }])) });
 const ZUCCHINI = prof('m1', 'Zucchini', [OWNER.uuid, NIGHTO.uuid], true);
 
-function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor } = {}) {
+function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, autoRefresh } = {}) {
   let now = 1_000_000;
   const calls = { profiles: [], garden: 0, museum: 0, mojang: 0, session: 0 };
   const owner = { player: OWNER, member: { profileName: 'Zucchini', profileId: 'm1' }, raw: { resp: { profiles: [ZUCCHINI, prof('o2', 'Kiwi', [OWNER.uuid])] }, at: now, profileId: 'm1', garden: { level: 15 }, museum: { members: { [OWNER.uuid]: { value: 1 }, [NIGHTO.uuid]: { value: 2 } } } } };
@@ -18,6 +18,7 @@ function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor }
     clock: () => now,
     ttlMs,
     guildFor,
+    autoRefresh,
     api: {
       resolveUuid: async n => { calls.mojang++; const p = [FRND, NIGHTO].find(x => x.name.toLowerCase() === n.toLowerCase()); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
       resolveName: async uuid => { calls.session++; const p = [OWNER, FRND, NIGHTO].find(x => x.uuid === uuid); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
@@ -375,4 +376,22 @@ test('после 429 от Mojang новые ники не спрашиваютс
   const v = await players.get({ player: 'Second', profile: '' });
   assert.equal(v.player.name, 'Second');
   assert.equal(asked, 2);
+});
+
+test('автоопрос выключен: устаревший профиль не обновляется сам, только кнопкой «Обновить»', async () => {
+  let auto = false;
+  const { players, calls, tick } = setup({ autoRefresh: () => auto });
+  await players.get({ player: 'Friend4ik', profile: '' });
+  assert.equal(calls.profiles.length, 1, 'первое открытие — один запрос');
+  tick(60 * 60_000);
+  await players.get({ player: 'Friend4ik', profile: '' });
+  await new Promise(r => setImmediate(r));
+  assert.equal(calls.profiles.length, 1, 'час спустя — кэш, без запроса');
+  await players.get({ player: 'Friend4ik', profile: '' }, { force: true });
+  assert.equal(calls.profiles.length, 2, 'кнопка «Обновить» спрашивает Hypixel');
+  auto = true;
+  tick(60 * 60_000);
+  await players.get({ player: 'Friend4ik', profile: '' });
+  await new Promise(r => setImmediate(r));
+  assert.equal(calls.profiles.length, 3, 'автоопрос включён — устаревший профиль обновляется в фоне');
 });

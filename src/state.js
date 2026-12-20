@@ -361,8 +361,19 @@ let watchedAt = 0, attemptAt = 0;
 const ownerDisk = createDiskCache({ dir: process.env.NODE_TEST_CONTEXT ? null : path.join(config.dataDir, 'hypixel-cache') });
 /** Профиль владельца открыт в видимой вкладке (вызывается из /api на каждый такой запрос) */
 export function markOwnerWatched(t = Date.now()) { watchedAt = t; }
-/** Пора ли фоновому циклу обновлять свой профиль */
-export function ownerRefreshDue(now = Date.now(), { every = config.profileRefresh, paused = keyedPause() } = {}) {
+// Автоопрос профилей Hypixel (переключатель «Ключ Hypixel» → «Автоопрос», data/hypixel-poll.json в api). По умолчанию
+// выключен: правила Hypixel (developer.hypixel.net/policies) запрещают постоянно опрашивать данные игроков ради истории.
+// Выключен — в Hypixel за профилем ходим только по действию игрока: кнопка «Обновить» (POST /api/refresh)
+// или первое открытие профиля, которого нет ни в памяти, ни на диске. Свой профиль после перезапуска — с диска.
+let autoPoll = false;
+/** Включить или выключить автоопрос профилей (api: страница «Ключ Hypixel») */
+export function setAutoPoll(on) { autoPoll = !!on; }
+/** Включён ли автоопрос профилей */
+export function autoPollOn() { return autoPoll; }
+
+/** Пора ли фоновому циклу обновлять свой профиль (только при включённом автоопросе) */
+export function ownerRefreshDue(now = Date.now(), { every = config.profileRefresh, paused = keyedPause(), auto = autoPoll } = {}) {
+  if (!auto) return false;
   if (now - attemptAt < every - 2000) return false; // и после неудачи — не чаще раза в минуту
   // Ключ на паузе: в Hypixel не ходим, но если профиля в памяти нет (перезапуск), обновление поднимет его с диска
   if (paused) return !state.member;
@@ -374,13 +385,39 @@ export function ownerRefreshDue(now = Date.now(), { every = config.profileRefres
 // Одно обновление за раз: двойной клик «Обновить», несколько вкладок и фоновый цикл не шлют
 // параллельные запросы в Hypixel (каждое обновление — 3 запроса, лимит ключа легко выбить)
 let inFlight = null;
-export function refreshProfile() {
+/**
+ * Обновить свой профиль. diskOnly — без запросов в Hypixel: поднять последний сохранённый ответ любой давности
+ * (после перезапуска при выключенном автоопросе). Нет его на диске — профиль загрузится по первому действию игрока.
+ */
+export function refreshProfile({ diskOnly = false } = {}) {
   if (!inFlight) attemptAt = Date.now();
-  if (!inFlight) inFlight = doRefreshProfile().finally(() => { inFlight = null; });
+  if (!inFlight) inFlight = doRefreshProfile({ diskOnly }).finally(() => { inFlight = null; });
   return inFlight;
 }
 
-async function doRefreshProfile() {
+let bootTried = false;
+/**
+ * Шаг фонового цикла своего профиля (api, раз в 20 с). Автоопрос включён — обновление по расписанию (ownerRefreshDue).
+ * Выключен — один раз после запуска профиль поднимается с диска, без Hypixel; дальше только кнопка «Обновить».
+ */
+export async function ownerBackgroundTick(now = Date.now()) {
+  if (autoPoll) { if (ownerRefreshDue(now)) await refreshProfile(); return; }
+  if (state.member || bootTried) return;
+  bootTried = true;
+  await refreshProfile({ diskOnly: true });
+}
+
+/**
+ * Профиль владельца открыли, а его нет ни в памяти, ни на диске (новый сайт, автоопрос выключен):
+ * первая загрузка по действию игрока. Не чаще раза в минуту, если Hypixel не ответил.
+ */
+export function ownerFirstLoad(now = Date.now()) {
+  if (autoPoll || state.member || inFlight || keyedPause()) return null;
+  if (now - attemptAt < 60_000) return null;
+  return refreshProfile().catch(() => {});
+}
+
+async function doRefreshProfile({ diskOnly = false } = {}) {
   try {
     let resp;
     const useFixture = !config.apiKey && fs.existsSync(FIXTURE());
@@ -392,14 +429,18 @@ async function doRefreshProfile() {
     if (!state.player) state.player = await resolveUuid(config.player);
     const uuid = state.player.uuid;
     // Гильдия — параллельно с профилем: из кэша (час) сразу, иначе один запрос, который не задерживает профиль
-    const guildP = state.demo ? Promise.resolve(null) : guildFor(uuid).catch(() => null);
+    // diskOnly — ни одного запроса в Hypixel: гильдия, онлайн, Bingo и ранг не спрашиваются
+    const quiet = state.demo || diskOnly;
+    const guildP = quiet ? Promise.resolve(null) : guildFor(uuid).catch(() => null);
     // Онлайн и остров (/status) — только пока профиль смотрят, Bingo — раз в 6 часов (live.js)
-    const statusP = state.demo || Date.now() - watchedAt >= WATCH_MS ? Promise.resolve(null) : statusFor(uuid).catch(() => null);
-    const bingoP = state.demo ? Promise.resolve(null) : bingoRawFor(uuid).catch(() => null);
+    const statusP = quiet || Date.now() - watchedAt >= WATCH_MS ? Promise.resolve(null) : statusFor(uuid).catch(() => null);
+    const bingoP = quiet ? Promise.resolve(null) : bingoRawFor(uuid).catch(() => null);
     setMoneyOwner(uuid); // личные настройки «Заработка» (Fortune, Forge, сессии) — только для своего профиля
-    // Первый запуск после перезапуска сайта: свежий (до 10 минут) ответ с диска вместо запросов в Hypixel
-    let disk = !useFixture && !state.raw ? ownerDisk.get('owner', 10 * 60_000) : null, staleErr = null;
+    // Первый запуск после перезапуска сайта: свежий (до 10 минут) ответ с диска вместо запросов в Hypixel.
+    // diskOnly — ответ любой давности; его нет — профиль ждёт первого действия игрока
+    let disk = !useFixture && !state.raw ? ownerDisk.get('owner', diskOnly ? undefined : 10 * 60_000) : null, staleErr = null;
     if (disk && disk.data?.uuid !== uuid) disk.data = null;
+    if (diskOnly && !useFixture && !disk?.data) return state.status;
     if (disk?.data) resp = disk.data.resp;
     else if (!useFixture) {
       try { resp = await getProfiles(uuid); } catch (e) {
@@ -423,18 +464,18 @@ async function doRefreshProfile() {
     } else {
       setKeyOwner(uuid, profile.profile_id);
       const now = Date.now(), same = prevRaw?.profileId === profile.profile_id;
-      // Garden и музей — из прошлого обновления, пока не устарели
-      if (same && prevRaw.garden && now - (prevRaw.gardenAt || 0) < GARDEN_MS) Object.assign(state.raw, { garden: prevRaw.garden, gardenAt: prevRaw.gardenAt });
-      else { try { state.raw.garden = parseGarden(await getGarden(profile.profile_id)); state.raw.gardenAt = now; } catch { if (same) Object.assign(state.raw, { garden: prevRaw.garden, gardenAt: prevRaw.gardenAt }); } }
-      if (same && prevRaw.museum && now - (prevRaw.museumAt || 0) < MUSEUM_MS) Object.assign(state.raw, { museum: prevRaw.museum, museumAt: prevRaw.museumAt });
-      else { try { state.raw.museum = await getMuseum(profile.profile_id); state.raw.museumAt = now; } catch { if (same) Object.assign(state.raw, { museum: prevRaw.museum, museumAt: prevRaw.museumAt }); } }
+      // Garden и музей — из прошлого обновления, пока не устарели (diskOnly — какие есть, без запросов)
+      if (same && prevRaw.garden && (diskOnly || now - (prevRaw.gardenAt || 0) < GARDEN_MS)) Object.assign(state.raw, { garden: prevRaw.garden, gardenAt: prevRaw.gardenAt });
+      else if (!diskOnly) { try { state.raw.garden = parseGarden(await getGarden(profile.profile_id)); state.raw.gardenAt = now; } catch { if (same) Object.assign(state.raw, { garden: prevRaw.garden, gardenAt: prevRaw.gardenAt }); } }
+      if (same && prevRaw.museum && (diskOnly || now - (prevRaw.museumAt || 0) < MUSEUM_MS)) Object.assign(state.raw, { museum: prevRaw.museum, museumAt: prevRaw.museumAt });
+      else if (!diskOnly) { try { state.raw.museum = await getMuseum(profile.profile_id); state.raw.museumAt = now; } catch { if (same) Object.assign(state.raw, { museum: prevRaw.museum, museumAt: prevRaw.museumAt }); } }
       extra.garden = state.raw.garden || undefined;
       if (!disk?.data) ownerDisk.set('owner', { uuid, resp, profileId: profile.profile_id, garden: state.raw.garden, gardenAt: state.raw.gardenAt, museum: state.raw.museum, museumAt: state.raw.museumAt }, fetchedAt);
       if (state.raw.museum) { extra.museum = state.raw.museum.members?.[uuid] || null; extra.museumFetched = true; }
     }
     const prevRoadmap = state.analysis?.roadmap;
     state.member = await parseMember(profile, uuid, extra);
-    if (!state.demo) { state.member.rank = await rankFor(uuid).catch(() => null); state.member.hypixel = hypixelInfo(uuid); }
+    if (!state.demo) { state.member.rank = diskOnly ? null : await rankFor(uuid).catch(() => null); state.member.hypixel = hypixelInfo(uuid); }
     else { try { const pl = JSON.parse(fs.readFileSync(path.join(config.dataDir, 'fixture-player.json'), 'utf8')).player; state.member.rank = rankOf(pl); state.member.hypixel = hypixelInfoOf(pl); } catch { /* в демо /player может не быть */ } }
     state.member.guild = await guildP;
     const demoFile = f => { try { return JSON.parse(fs.readFileSync(path.join(config.dataDir, f), 'utf8')); } catch { return null; } };
@@ -454,7 +495,8 @@ async function doRefreshProfile() {
     // Пока цены не загрузились (сразу после перезапуска/автообновления), оценка = одни монеты: такую точку
     // в историю не пишем, иначе на графике «Состояние» провал после каждого обновления сайта
     // Раз в час; старые точки прореживаются до дневных (после 30 дней) и недельных (после года) — server/history.js
-    if (pricesReady()) state.history = pushSnapshot(state.history, snap).history;
+    // Профиль с диска (diskOnly) — не новые данные: точку истории с ними не пишем
+    if (pricesReady() && !diskOnly) state.history = pushSnapshot(state.history, snap).history;
     fs.mkdirSync(config.dataDir, { recursive: true });
     fs.writeFileSync(HIST(), JSON.stringify({ history: state.history, feed: state.feed, lastSnap }));
     state.status = 'ok';

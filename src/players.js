@@ -42,6 +42,8 @@ export function fixNick(n) {
  *   keepHistory?: (name: string) => boolean,          // хранить историю игрока на диске (друзья с аккаунтом на сайте)
  *   historyFiles?: { load(key), save(key, history) },  // server/history.js createHistoryFiles
  *   onUpdate?: (view) => void,                         // профиль обновился — сводка в рейтинг
+ *   autoRefresh?: () => boolean,                       // автоопрос (state.js autoPollOn): выключен — устаревший профиль
+ *                                                      // не обновляется сам, только кнопкой «Обновить» (force)
  * }} o
  */
 export function createPlayers(o) {
@@ -59,6 +61,7 @@ export function createPlayers(o) {
   const maxViews = o.maxViews ?? 12;
   const maxRaw = o.maxRaw ?? 16;          // сырые ответы Hypixel (по несколько МБ каждый) — не больше стольких игроков
   const rawTtl = o.rawTtlMs ?? 60 * MIN;  // и не дольше часа: на публичном сайте Visitors смотрят сотни разных ников
+  const autoOn = () => (o.autoRefresh ? !!o.autoRefresh() : true);
 
   const names = new Map();     // ник в нижнем регистре → { uuid, name, at }
   const rawProfiles = new Map(); // uuid → { resp, at, promise }
@@ -139,12 +142,14 @@ export function createPlayers(o) {
     if (own.player?.uuid === uuid && own.raw?.resp) return { resp: own.raw.resp, at: own.raw.at };
     let c = rawProfiles.get(uuid);
     // После перезапуска сайта — последний ответ с диска (если не старше часа), а не новый запрос в Hypixel
-    if (!c && o.diskCache) {
-      const d = o.diskCache.get(`p_${uuid}`, rawTtl);
+    // Автоопрос выключен — последний ответ с диска любой давности: открытие профиля показывает его, а не спрашивает Hypixel
+    if (!c && o.diskCache && !force) {
+      const d = o.diskCache.get(`p_${uuid}`, autoOn() ? rawTtl : undefined);
       if (d?.data) { c = { resp: d.data, at: d.at }; rawProfiles.set(uuid, c); }
     }
     if (c?.promise) return c.promise;
     if (c?.at && clock() - c.at < (force ? 30_000 : ttlMs)) return c; // «Обновить» — не чаще раза в 30 секунд
+    if (c?.at && !force && !autoOn()) return c; // автоопрос выключен: новые данные — только по кнопке «Обновить»
     // Кооп-сосед владельца: общий остров уже лежит в свежем ответе по своему профилю. Берём его,
     // если свой запрос не удался или лимит на исходе (остальные профили соседа тогда не видны)
     const ownCoop = () => (own.raw?.resp?.profiles || []).some(p => p.members?.[uuid]) ? { resp: { profiles: own.raw.resp.profiles.filter(p => p.members?.[uuid]) }, at: own.raw.at } : null;
@@ -283,7 +288,8 @@ export function createPlayers(o) {
 
     /**
      * Профиль игрока для страниц сайта. Первый раз ждёт загрузки, дальше отдаёт кэш сразу
-     * и обновляет его в фоне, если кэш старше ttl. passive — вкладка в фоне: только кэш, без обновления.
+     * и обновляет его в фоне, если кэш старше ttl (только при включённом автоопросе; выключен — только force).
+     * passive — вкладка в фоне: только кэш, без обновления.
      * peek — второстепенный блок (план покупок): только то, что уже в памяти. Профиля нет — сразу ошибка NOT_LOADED,
      * без ожидания Hypixel: его загрузит основной запрос страницы (/api/state), а блок спросит ещё раз.
      */
@@ -323,7 +329,7 @@ export function createPlayers(o) {
         try { await waitLoad(refreshInBackground(v, { force, ttlMs })); } catch (e) { views.delete(key); throw e; }
       } else if (force) {
         await waitLoad(refreshInBackground(v, { force: true })).catch(() => {});
-      } else if (!passive && clock() - v.updatedAt > ttlMs) {
+      } else if (!passive && autoOn() && clock() - v.updatedAt > ttlMs) {
         refreshInBackground(v, { ttlMs }).catch(() => {});
       }
       return v;
