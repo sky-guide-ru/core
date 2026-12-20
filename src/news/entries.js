@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-21-tree-steps', date: '2026-12-21', kind: 'better', title: 'Шаги гайдов называют перки дерева',
+    items: [
+      'В «Что делать дальше» у [Mining](guides/mining) — какие перки HotM взять, переставить или докачать по сборке.',
+      'У [Foraging](guides/foraging) — то же для Heart of the Forest: перки по плану и что откроет следующий уровень.',
+      'Crit Chance для Terminator: сколько Tuning Points вложить, чтобы добрать до 400%.',
+    ],
+  },
+  {
     id: '2026-12-20-tool-enchants', date: '2026-12-20', kind: 'fix', title: 'Чары инструментов — под культуру',
     items: [
       'Мотыге для Wheat советуется Turbo-Wheat, Melon Dicer — Turbo-Melon; чужая Turbo помечается к замене.',

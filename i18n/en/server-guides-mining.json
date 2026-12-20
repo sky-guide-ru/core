@@ -141,5 +141,12 @@
  "Цены NPC": "NPC prices",
  "Alpha: Iron Ingot 3, Emerald 6, Lapis Lazuli 0,5 монеты": "Alpha: Iron Ingot 3, Emerald 6, Lapis Lazuli 0.5 coins",
  "Ванильные кирки: Wooden +25, Stone +50, Iron +80, Gold +150, Diamond +100. Prospector Armor получил Mining Fortune +5 и Mining Speed +5; Reforge Stones требуют Mining V": "Vanilla pickaxes: Wooden +25, Stone +50, Iron +80, Gold +150, Diamond +100. Prospector Armor gets Mining Fortune +5 and Mining Speed +5; Reforge Stones require Mining V",
- "Лучший сет для гемов. Части делаются в Forge из Divan Fragment (падает только из наград Crystal Nucleus, шанс 1,96%), Gemstone Mixture и Flawless Ruby.": "The best gem set. Pieces are forged from Divan Fragment (only dropped from Crystal Nucleus rewards, 1.96% chance), Gemstone Mixture and Flawless Ruby."
+ "Лучший сет для гемов. Части делаются в Forge из Divan Fragment (падает только из наград Crystal Nucleus, шанс 1,96%), Gemstone Mixture и Flawless Ruby.": "The best gem set. Pieces are forged from Divan Fragment (only dropped from Crystal Nucleus rewards, 1.96% chance), Gemstone Mixture and Flawless Ruby.",
+ "Подними Heart of the Mountain до {0}: откроет {1}": "Raise Heart of the Mountain to {0}: unlocks {1}",
+ "{0}Опыт HotM дают задания (commissions) в Dwarven Mines, Crystal Hollows и Glacite Tunnels. {1} Подробнее — блок «Commission Milestones» ниже.": "{0}HotM XP comes from commissions in the Dwarven Mines, Crystal Hollows and Glacite Tunnels. {1} More in the “Commission Milestones” block below.",
+ "Это перки сборки «{0}» на следующем ряду, плюс {1} {2}. ": "These are perks of the “{0}” build on the next tier, plus {1} {2}. ",
+ "Каждый уровень открывает новый ряд перков и токены. ": "Each level unlocks a new tier of perks and tokens. ",
+ "Лишний {0} Powder: {1}": "Spare {0} Powder: {1}",
+ "{0}Можно вложить в уже взятые перки по желанию: {1}.": "{0}You can put it into optional perks you already have: {1}.",
+ "Сборке «{0}» он больше не нужен. ": "The “{0}” build no longer needs it. "
 }

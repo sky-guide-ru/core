@@ -5,6 +5,7 @@ import { TREES } from './data.js';
 import { BUILDS } from './builds.js';
 import { tr, isEn } from '../../../i18n/lang.js';
 import { tx } from '../../../i18n/msg.js';
+import { short, plural, lc } from '../gathering-util.js';
 
 // ---------- маленький интерпретатор формул NEU (lisp) ----------
 const tokenize = s => String(s).replace(/\(/g, ' ( ').replace(/\)/g, ' ) ').trim().split(/\s+/).filter(Boolean);
@@ -335,7 +336,7 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
     const spare = owned.filter(id => b.extra?.includes(id) || b.optional?.includes(id)).length;
     notoken = buyNow.slice(fit(buyNow, free + spare).length).filter(id => b.perks.includes(id));
   }
-  return { steps, powder, notoken };
+  return { steps, powder, notoken, spare: spareTok, spareFor };
 }
 
 function buildsFor(kind, tree, o = {}) {
@@ -350,6 +351,8 @@ function buildsFor(kind, tree, o = {}) {
     r.steps = sp.steps;
     r.powder = sp.powder;
     r.notoken = sp.notoken;
+    r.spare = sp.spare;
+    r.spareFor = sp.spareFor;
     // Цель по каждому перку: до какого уровня качать (max — до максимума), брать ли вообще
     r.targets = {};
     const caps = capsOf(tree, b);
@@ -373,6 +376,9 @@ function buildsFor(kind, tree, o = {}) {
   });
 }
 
+// Сколько токенов ушло на взятые перки: перк = 1 токен, Core of the Mountain и Center of the Forest — без токена
+const spentByPerks = tree => tree.perks.filter(p => p.level > 0 && !['core_of_the_mountain', 'center_of_the_forest'].includes(p.id)).length;
+
 /** Секция-дерево HotM для гайда по добыче. */
 export function hotmTreeSection(m, ctx = {}) {
   const mi = m?.mining || {};
@@ -382,7 +388,8 @@ export function hotmTreeSection(m, ctx = {}) {
   const tree = buildTree('hotm', nodes, { level, potm: core, layout: ctx.adv?.opts?.constants?.hotmlayout?.hotm });
   const avail = { MITHRIL: mi.powder?.mithrilAvail || 0, GEMSTONE: mi.powder?.gemstoneAvail || 0, GLACITE: mi.powder?.glaciteAvail || 0 };
   const total = hotmTokens(level, core);
-  const spent = mi.tokensSpent ?? null;
+  // API не отдаёт tokens_spent (новое дерево, синтетический профиль): считаем по взятым перкам (каждый перк, кроме Core of the Mountain, стоит 1 токен)
+  const spent = mi.tokensSpent ?? spentByPerks(tree);
   const free = spent != null ? Math.max(0, total - spent) : null;
   const builds = buildsFor('hotm', tree, { free: free ?? 0, avail });
   const rec = level < 5 ? 'commissions' : 'gems';
@@ -421,7 +428,7 @@ export function hotfTreeSection(m, ctx = {}) {
   for (const need of table) { if (xp >= acc + need) { acc += need; level++; } else break; }
   const nodes = m?.hotfNodes || {};
   const tree = buildTree('hotf', nodes, { level, layout: ctx.adv?.opts?.constants?.hotflayout?.hotf });
-  const spent = m?.gather?.tokensForest ?? null;
+  const spent = m?.gather?.tokensForest ?? spentByPerks(tree);
   const center = Number(nodes.center_of_the_forest || 0);
   const total = hotfTokens(level, center);
   const free = spent != null ? Math.max(0, total - spent) : null;
@@ -443,4 +450,75 @@ export function hotfTreeSection(m, ctx = {}) {
     plan: [],
     leftover: null,
   };
+}
+
+/**
+ * Шаги для блока «Что делать дальше» из плана дерева: что взять, переставить и докачать по рекомендуемой сборке.
+ * Те же шаги, что в блоке дерева (сборка выбирается там же), только первые и короткими строками.
+ * @param {object} sec  секция hotmTreeSection / hotfTreeSection
+ * @returns {Array<{ title, why, priority, tree: true }>}
+ */
+export function treeNext(sec) {
+  if (!sec?.builds?.length) return [];
+  const b = sec.builds.find(x => x.id === sec.recommended) || sec.builds[0];
+  const by = Object.fromEntries(sec.perks.map(p => [p.id, p]));
+  const T = sec.tree === 'hotf' ? 'HotF' : 'HotM';
+  const nm = id => by[id]?.name || id;
+  const what = id => (by[id]?.short && by[id].short.toLowerCase() !== nm(id).toLowerCase() ? tx`${nm(id)} (${lc(by[id].short)})` : nm(id));
+  const build = tx`Сборка «${b.title}»`;
+  const out = [];
+  const takes = (b.steps || []).filter(st => st.kind === 'take');
+  const later = takes.slice(1).reduce((n, st) => n + st.add.length, 0);
+  for (const st of b.steps || []) {
+    if (st.kind === 'take') {
+      if (st.part) continue;   // дальше по плану — одной строкой ниже, полный список в блоке дерева
+      const br = (st.bridge || []).filter(id => !b.perks.includes(id));
+      out.push({
+        tree: true, priority: 85,
+        title: tx`Возьми перки ${T}: ${st.add.map(nm).join(', ')}`,
+        why: [
+          tx`${build}${st.free ? tx`, свободных токенов: ${st.free}` : ''}, брать по порядку: ${st.add.filter(id => !br.includes(id)).map(what).join('; ')}.`,
+          br.length ? tx`${br.map(nm).join(', ')} — только для прохода к следующим перкам.` : '',
+          later ? tx`Потом ещё ${later} ${plural(later, 'перк', 'перка', 'перков')} — в плане блока «Дерево ${T}».` : '',
+        ].filter(Boolean).join(' '),
+      });
+    } else if (st.kind === 'swap') {
+      // Сброс дерева бесплатный с 03.07.2025 и возвращает токены и ресурс: вики Heart_of_the_Mountain, Heart_of_the_Forest (History)
+      out.push({
+        tree: true, priority: 72,
+        title: tx`Переставь токены ${T}: ${st.remove.map(nm).join(', ')} → ${st.add.map(nm).join(', ')}`,
+        why: tx`${build}: ${st.remove.map(nm).join(', ')} ей не ${st.remove.length === 1 ? 'нужен' : 'нужны'}, а на ${st.add.map(what).join('; ')} токенов не хватает. Сброс дерева в меню ${T} бесплатный и возвращает все токены и ${T === 'HotF' ? 'Whispers' : 'Powder'}, потом возьми перки заново по плану в блоке «Дерево».`,
+      });
+    }
+  }
+  // Докачка: по виду Powder одной строкой (до чего хватает того, что уже есть)
+  const ups = (b.steps || []).filter(s => s.kind === 'up');
+  for (const pw of [...new Set(ups.map(s => s.powder))]) {
+    const list = ups.filter(s => s.powder === pw);
+    const need = b.powder?.need?.[pw];
+    out.push({
+      tree: true, priority: 76,
+      title: tx`Вложи ${RES[pw] || pw}: ${list.map(s => tx`${nm(s.id)} ${s.from} → ${s.to}`).join(', ')}`,
+      why: [
+        tx`На это хватает того, что уже есть${b.powder?.avail?.[pw] != null ? tx` (${short(b.powder.avail[pw])})` : ''}.`,
+        tx`Цель сборки: ${list.map(s => tx`${nm(s.id)} ${s.target}`).join(', ')}${need ? tx`, на неё нужно ещё ${short(need)}` : ''}.`,
+      ].join(' '),
+    });
+  }
+  // Лишние токены, когда всё нужное взято: перки «по желанию» рядом с уже взятыми
+  if (b.spare > 0 && !(b.steps || []).some(s => s.kind === 'take') && b.spareFor?.length) {
+    out.push({
+      tree: true, priority: 71,
+      title: tx`Свободно ${b.spare} ${plural(b.spare, 'токен', 'токена', 'токенов')} ${T}: возьми по желанию ${b.spareFor.map(nm).join(', ')}`,
+      why: tx`${build}: всё нужное уже взято. Эти перки стоят рядом с твоими: ${b.spareFor.map(what).join('; ')}.`,
+    });
+  }
+  return out;
+}
+
+/** Перки рекомендуемой сборки, которые откроет следующий уровень дерева (для шага «Подними HotM/HotF»). */
+export function treeOpens(sec) {
+  if (!sec?.builds?.length || sec.level >= sec.maxLevel) return [];
+  const b = sec.builds.find(x => x.id === sec.recommended) || sec.builds[0];
+  return sec.perks.filter(p => p.tier === sec.level + 1 && b.perks.includes(p.id) && !p.level).map(p => p.name);
 }

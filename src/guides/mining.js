@@ -1,7 +1,7 @@
 // Гайд по добыче: Heart of the Mountain, Powder, Crystal Hollows, Glacite Tunnels и Mineshafts, снаряжение, заработок.
 import { drillGuideData } from './drill-upgrades.js';
 import { treePerks } from '../advisor/lib/hotm.js';
-import { hotmTreeSection } from './trees/index.js';
+import { hotmTreeSection, treeNext, treeOpens, hotmTokens } from './trees/index.js';
 import { petLadderSection, petNextStep } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { fmt, short, plural, hasItem, ladderPos, howText, constants, cell, tone, topNext, lc } from './gathering-util.js';
@@ -85,28 +85,30 @@ export default {
     const locked = perks.filter(p => p.level === 0 && p.tier <= lvl);
     const unfinished = perks.filter(p => p.level > 0 && p.level < p.max && p.left > 0);
 
+    // План дерева HotM (рекомендуемая сборка): верхний блок берёт из него конкретные перки — что взять, переставить, докачать
+    const tree = hotmTreeSection(m, ctx);
+    const recB = tree?.builds?.find(b => b.id === tree.recommended);
+    const opens = treeOpens(tree);
     if (lvl < 10) {
       next.push({
-        title: tx`Подними Heart of the Mountain: ${lvl} → 10`, priority: 80,
-        why: tx`Каждый уровень открывает новый ряд перков и токен. Опыт HotM дают задания (commissions) в Dwarven Mines, Crystal Hollows и Glacite Tunnels. ${cm.hotmHow || 'Первые 4 задания за день дают больше.'} Подробнее — блок «Commission Milestones» ниже.`,
+        title: opens.length ? tx`Подними Heart of the Mountain до ${lvl + 1}: откроет ${opens.slice(0, 3).join(', ')}` : tx`Подними Heart of the Mountain: ${lvl} → 10`, priority: 80,
+        why: tx`${opens.length ? tx`Это перки сборки «${recB.title}» на следующем ряду, плюс ${hotmTokens(lvl + 1, 0) - hotmTokens(lvl, 0)} ${plural(hotmTokens(lvl + 1, 0) - hotmTokens(lvl, 0), 'токен', 'токена', 'токенов')}. ` : 'Каждый уровень открывает новый ряд перков и токены. '}Опыт HotM дают задания (commissions) в Dwarven Mines, Crystal Hollows и Glacite Tunnels. ${cm.hotmHow || 'Первые 4 задания за день дают больше.'} Подробнее — блок «Commission Milestones» ниже.`,
       });
     }
+    const tn = treeNext(tree);
+    next.push(...tn);
+    // Powder, который сборке уже не нужен: в перки «по желанию», что уже взяты
     for (const [k, n] of Object.entries(POWDER)) {
-      const canSpend = Math.min(avail[k], leftOpen[k]);
-      if (canSpend > 50_000) {
-        const what = unfinished.filter(p => p.powder === k && p.tier <= lvl).sort((a, b) => (KEY_PERKS[b.id] ? 1 : 0) - (KEY_PERKS[a.id] ? 1 : 0) || a.left - b.left).slice(0, 4);
+      if (tn.some(x => x.title.includes(tx`${n} Powder`))) continue;
+      const opt = new Set(recB?.optional || []);
+      const what = unfinished.filter(p => p.powder === k && p.tier <= lvl && (!recB || opt.has(p.id))).sort((a, b) => a.left - b.left).slice(0, 4);
+      const canSpend = Math.min(avail[k], what.reduce((x, p) => x + p.left, 0));
+      if (canSpend > 50_000 && what.length) {
         next.push({
-          title: tx`Вложи ${n} Powder: ${short(canSpend)} лежит без дела`, priority: 70 + Math.min(15, Math.round(canSpend / 2_000_000)),
-          why: tx`Есть ${short(avail[k])}, а докачать открытые перки стоит ${short(leftOpen[k])}. Начни с: ${what.map(p => tx`${p.name} ${p.level}/${p.max}`).join(', ') || 'перков этого вида'}.`,
+          title: tx`Лишний ${n} Powder: ${short(avail[k])}`, priority: 60,
+          why: tx`${recB ? tx`Сборке «${recB.title}» он больше не нужен. ` : ''}Можно вложить в уже взятые перки по желанию: ${what.map(p => tx`${p.name} ${p.level}/${p.max}`).join(', ')}.`,
         });
       }
-    }
-    if (locked.length) {
-      const keyLocked = locked.filter(p => KEY_PERKS[p.id]);
-      next.push({
-        title: tx`Не взято перков HotM: ${locked.length}`, priority: keyLocked.length ? 66 : 40,
-        why: tx`${(keyLocked.length ? keyLocked : locked).slice(0, 6).map(p => tx`${p.name}${KEY_PERKS[p.id] ? tx` (${lc(KEY_PERKS[p.id])})` : ''}`).join('; ')}. Если свободных токенов нет, перераспредели дерево под свой способ добычи: сброс в меню HotM.`,
-      });
     }
     next.push(...cm.next);
     if (layout && potm < 10) {
@@ -165,7 +167,6 @@ export default {
     });
 
     // Порядок блоков: цифры → путь → дерево HotM → задания → Fetchur/Puzzler → снаряжение и питомцы → кристаллы → трупы → ивенты → Fossil → заработок
-    const tree = hotmTreeSection(m, ctx);
     if (tree) sections.push({ ...tree, news: 'hotm' });   // ссылка из новостей: guides/mining#hotm
 
     sections.push(...cm.sections);

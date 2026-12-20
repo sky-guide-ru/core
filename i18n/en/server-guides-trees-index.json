@@ -9,5 +9,21 @@
  "Цифры на клетках — шаги плана. Нажми на перк, чтобы увидеть, что он даёт. Цену в Whispers смотри в игре: в базе NEU её нет.": "Numbers on the cells are plan steps. Click a perk to see what it gives. Check the Whispers price in the game: it's not in the NEU database.",
  "Рубка — основа Foraging: больше брёвен и Whispers, быстрее растёт скилл.": "Chopping is the base of Foraging: more logs and Whispers, faster skill growth.",
  "SkyKings Heart of the Forest (октябрь 2026), форум hypixel.net (июль 2026), вики Hypixel SkyBlock (ноябрь 2026)": "SkyKings Heart of the Forest (October 2026), hypixel.net forums (July 2026), Hypixel SkyBlock Wiki (November 2026)",
- "Цифры на клетках — шаги плана. Перк открывается, только если соседняя клетка уже взята. Нажми на перк, чтобы увидеть, что он даёт и сколько стоит.": "Numbers on cells are plan steps. A perk can be unlocked only if an adjacent cell is already taken. Click a perk to see what it gives and what it costs."
+ "Цифры на клетках — шаги плана. Перк открывается, только если соседняя клетка уже взята. Нажми на перк, чтобы увидеть, что он даёт и сколько стоит.": "Numbers on cells are plan steps. A perk can be unlocked only if an adjacent cell is already taken. Click a perk to see what it gives and what it costs.",
+ "Сборка «{0}»": "Build “{0}”",
+ "Возьми перки {0}: {1}": "Take {0} perks: {1}",
+ "{0}{1}, брать по порядку: {2}.": "{0}{1}, take them in order: {2}.",
+ ", свободных токенов: {0}": ", free tokens: {0}",
+ "{0} — только для прохода к следующим перкам.": "{0} — only to reach the next perks.",
+ "Потом ещё {0} {1} — в плане блока «Дерево {2}».": "Then {0} more {1} — in the plan of the “{2} tree” block.",
+ "Переставь токены {0}: {1} → {2}": "Move {0} tokens: {1} → {2}",
+ "{0}: {1} ей не {2}, а на {3} токенов не хватает. Сброс дерева в меню {4} бесплатный и возвращает все токены и {5}, потом возьми перки заново по плану в блоке «Дерево».": "{0}: {1} not {2}, and there are not enough tokens for {3}. Resetting the tree in the {4} menu is free and refunds all tokens and {5}; then take the perks again following the plan in the “Tree” block.",
+ "нужен": "needed",
+ "нужны": "needed",
+ "Вложи {0}: {1}": "Spend {0}: {1}",
+ "На это хватает того, что уже есть{0}.": "What you already have is enough for this{0}.",
+ "Цель сборки: {0}{1}.": "Build target: {0}{1}.",
+ ", на неё нужно ещё {0}": "; it needs {0} more",
+ "Свободно {0} {1} {2}: возьми по желанию {3}": "{0} free {2} {1}: optionally take {3}",
+ "{0}: всё нужное уже взято. Эти перки стоят рядом с твоими: {1}.": "{0}: everything it needs is taken. These perks sit next to yours: {1}."
 }

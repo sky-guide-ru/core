@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.92
+- guides/trees: `treeNext` — шаги для «Что делать дальше» из плана дерева рекомендуемой сборки (взять, переставить, докачать по виду Powder, лишние токены — перки «по желанию»), `treeOpens` — перки сборки на следующем ряду; `stepsFor` отдаёт `spare`/`spareFor` и без шага «взять». Без `tokens_spent` в API потраченные токены считаются по взятым перкам (раньше свободных было 0 и план был пуст).
+- guides/mining: вместо «Не взято перков HotM: N» (N больше, чем токенов) и «Вложи Powder» по самым дешёвым перкам — шаги из плана дерева; «Подними HotM» называет перки следующего ряда; Powder, который сборке не нужен, — в уже взятые перки «по желанию».
+- guides/foraging: то же для HotF (вместо зашитых «начни с Sweep…» и «Не взято перков HotF: N»); Whispers — только в перки сборки. Сброс дерева бесплатный (вики Heart_of_the_Mountain, Heart_of_the_Forest, 03.07.2025).
+- guides/combat-guide: Crit Chance для Terminator — сколько свободных Tuning Points вложить (0,2% за очко, `TUNING_PER_POINT`).
+- news: «Шаги гайдов называют перки дерева» (RU и EN).
 ## 0.5.91
 - catalog: справочник чар инструментов `data/tool-enchant-facts.json` + `tool-enchants.js` (вики, 20.12.2026): уровень книги и Endcap (Turbo Gourd, Silex, Severed Pincer…), до какого уровня книги объединяются, откуда книга, что даёт; наборы по назначению (Farming Tools, кирки и дрели, топоры, лопаты, удочки); культура и Turbo-Crop каждого специального Farming Tool.
 - analysis/item-upgrades: чары инструментов берутся из справочника (`toolEnchantSteps`) вместо `ENCH_SETS`. Мотыге культуры советуется Turbo своей культуры (раньше Turbo не советовалась вовсе, а у Melon Dicer, Pumpkin Dicer и Cocoa Chopper её отсекал список NEU для «FARMING TOOL»), чужая Turbo — к замене; Harvesting VI, Dedication IV, Fortune IV, Experience V (раньше максимум брался из таблицы опыта NEU и был на уровень ниже); Prismatic вместо Pristine; Absorb, Karma, Petalfall и First Impression на топорах; Endcap отдельными шагами после книги; `bookCost` не собирает Harvesting VI и Dedication IV из книг ниже.

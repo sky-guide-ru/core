@@ -102,20 +102,32 @@ export default {
     for (const e of eq) if (e.pos.have) { gearSweep += stat(e.pos.have, 'Sweep'); gearFortune += stat(e.pos.have, 'Foraging Fortune'); }
 
     // ================= Что делать =================
-    if (hl.level > 0 && !taken.length) {
+    // План дерева HotF (рекомендуемая сборка): какие перки взять или переставить — те же шаги, что в блоке дерева
+    let hotfSec = null;
+    if (hasTree) { try { hotfSec = trees.hotfTreeSection(m, ctx); } catch (e) { console.warn('[foraging] дерево HotF:', e.message); } }
+    const recB = hotfSec?.builds?.find(x => x.id === hotfSec.recommended);
+    const tn = hotfSec ? trees.treeNext(hotfSec) : [];
+    if (tn.length) next.push(...tn);
+    else if (!hotfSec && hl.level > 0 && !taken.length) {
       next.push({
         title: 'Открой дерево Heart of the Forest: ни одного перка не взято', priority: 88,
-        why: tx`У тебя HotF ${hl.level}, а токены ещё не потрачены. Начни с ${notTaken.filter(p => KEY_PERKS[p.id]).slice(0, 4).map(p => p.name).join(', ') || 'перков нижнего ряда'}: это сразу больше брёвен и Tree Gifts. Forest Whispers уже накоплено ${short(wh.forest?.total || 0)} за всё время — их хватит на первые уровни.`,
+        why: tx`У тебя HotF ${hl.level}, а токены ещё не потрачены. Начни с ${notTaken.filter(p => KEY_PERKS[p.id]).slice(0, 4).map(p => p.name).join(', ') || 'перков нижнего ряда'}: это сразу больше брёвен и Tree Gifts.`,
       });
-    } else if (notTaken.length) {
+    } else if (!hotfSec && notTaken.length) {
       next.push({ title: tx`Не взято перков HotF: ${notTaken.length}`, priority: 60, why: notTaken.slice(0, 6).map(p => tx`${p.name}${KEY_PERKS[p.id] ? tx` (${lc(KEY_PERKS[p.id])})` : ''}`).join('; ') + '.' });
     }
-    const unfinished = taken.filter(p => p.level < p.max);
+    // Whispers: докачка перков сборки (сколько Whispers есть, API не отдаёт — поэтому без «хватит до»)
+    const unfinished = taken.filter(p => p.level < p.max && (!recB || recB.perks.includes(p.id)));
     if (unfinished.length) {
-      next.push({ title: tx`Вкладывай Whispers в перки HotF: ${unfinished.length} не на максимуме`, priority: 62, why: tx`${unfinished.slice(0, 5).map(p => tx`${p.name} ${p.level}/${p.max}`).join(', ')}. Forest Whispers — с Fig и Mangrove, Desert Whispers — с Helix.` });
+      const tg = id => recB?.targets?.[id]?.target;
+      next.push({ title: tx`Вкладывай Whispers: ${unfinished.slice(0, 3).map(p => p.name).join(', ')}`, priority: 62, why: tx`${recB ? tx`Перки сборки «${recB.title}», которые ещё не докачаны: ` : ''}${unfinished.slice(0, 5).map(p => tx`${p.name} ${p.level}/${tg(p.id) || p.max}`).join(', ')}. Forest Whispers — с Fig и Mangrove, Desert Whispers — с Helix.` });
     }
     if (hl.level < hl.max) {
-      next.push({ title: tx`Подними Heart of the Forest: ${hl.level} → ${hl.max}`, priority: 70, why: tx`До следующего уровня ${fmt(hl.toNext)} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria); каждый уровень — новый ряд перков и токены.` });
+      const opens = hotfSec ? trees.treeOpens(hotfSec) : [];
+      next.push({
+        title: opens.length ? tx`Подними Heart of the Forest до ${hl.level + 1}: откроет ${opens.slice(0, 3).join(', ')}` : tx`Подними Heart of the Forest: ${hl.level} → ${hl.max}`, priority: 70,
+        why: tx`${opens.length ? tx`Это перки сборки «${recB.title}» на следующем ряду, плюс 2 токена. ` : ''}До следующего уровня ${fmt(hl.toNext)} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria).`,
+      });
     }
 
     // Топор
@@ -231,7 +243,7 @@ export default {
     }, v1 && treesView(ctx, st));
 
     if (hasTree) {
-      try { const t = trees.hotfTreeSection(m, ctx); if (t) sections.push(t); } catch (e) { console.warn('[foraging] дерево HotF:', e.message); }
+      if (hotfSec) sections.push(hotfSec);
     } else if (perks.length) {
       sections.push({
         kind: 'table', title: 'Дерево Heart of the Forest',
