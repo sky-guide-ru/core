@@ -21,7 +21,6 @@
  "{0} {1} в таблице": "{0} {1} in the table",
  "игрок": "player",
  "игроков": "players",
- "Hypixel не даёт общего списка всех игроков, поэтому здесь только профили, которые кто-то открывал на этом сайте. Цифры обновляются, когда профиль открывают снова. Открой свой профиль через поиск ника, и он появится в рейтинге.": "Hypixel doesn't provide a list of all players, so this only includes profiles someone has opened on this site. Numbers update when a profile is opened again. Open your profile by searching your name, and it will appear on the leaderboard.",
  "Найти себя: ник": "Find yourself: name",
  "Найти игрока в рейтинге": "Find a player on the leaderboard",
  "Найти": "Find",
@@ -33,5 +32,6 @@
  "Игрок": "Player",
  "Стоимость считается по ценам Bazaar и аукциона: предметы, питомцы, мешки, эссенции, монеты и музей. Профили с закрытым API инвентаря в эту таблицу не попадают, их стоимость не узнать.": "Value is calculated from Bazaar and auction prices: items, pets, sacks, essence, coins and the museum. Profiles with a closed inventory API aren't included, their value can't be known.",
  "Убрать ник из рейтинга": "Remove a name from the leaderboard",
- "В игре": "In game"
+ "В игре": "In game",
+ "Hypixel не даёт общего списка всех игроков, поэтому здесь только профили, которые кто-то открывал на этом сайте. Цифры обновляются, когда профиль обновляют кнопкой «Обновить». Открой свой профиль через поиск ника, и он появится в рейтинге.": "Hypixel gives no list of all players, so only profiles someone has opened on this site are here. Numbers change when a profile is refreshed with the «Refresh» button. Open your profile via nickname search and it will show up in the leaderboard."
 }

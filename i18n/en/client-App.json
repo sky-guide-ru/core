@@ -16,15 +16,10 @@
  "Отзывы": "Feedback",
  "Наверх": "Back to top",
  "Сервер трекера не отвечает — показаны последние полученные данные": "The tracker server is not responding — showing the last data received",
- "Сайт израсходовал лимит запросов к Hypixel. Профиль обновится сам примерно в {0}": "The site has used up its Hypixel request limit. The profile will update by itself at about {0}",
- "Профиль давно не обновлялся. Нажми «Обновить» или проверь сервер": "The profile hasn't updated for a while. Press \"Refresh\" or check the server",
- "Профиль обновляется автоматически": "The profile updates automatically",
  "Нет связи с сервером{0}": "No connection to the server{0}",
  " · данные {0}": " · data {0}",
  "Подключаюсь… · данные {0}": "Connecting… · data {0}",
  "Лимит Hypixel": "Hypixel limit",
- "Давно не обновлялось": "Not updated for a while",
- "Живые данные": "Live data",
  "Нет API-ключа": "No API key",
  "Ошибка обновления": "Update failed",
  "Загрузка…": "Loading…",
@@ -64,5 +59,9 @@
  "Discord-бот": "Discord bot",
  "Опросы": "Surveys",
  "Новости Hypixel": "Hypixel news",
- "Новости и патчи": "News & patches"
+ "Новости и патчи": "News & patches",
+ "Сайт израсходовал лимит запросов к Hypixel. Кнопка «Обновить» снова заработает примерно в {0}": "Hypixel request limit used up. The «Refresh» button will work again at about {0}",
+ "Свежие данные из Hypixel — кнопкой «Обновить» справа вверху": "Fresh data from Hypixel comes with the «Refresh» button in the top right",
+ "Лимит Hypixel · {0}": "Hypixel limit · {0}",
+ "Обновлено ": "Updated "
 }

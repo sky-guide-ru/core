@@ -19,7 +19,6 @@
  " · быстрых побед: {0}": " · quick wins: {0}",
  "{0}Загружаю карту…": "{0}Loading the map…",
  "Все ({0})": "All ({0})",
- "Шаги уходят из плана сами, когда по данным игры видно, что они сделаны (профиль обновляется раз в несколько минут).{0}{1}{2}{3}": "Steps leave the plan by themselves once game data shows they're done (the profile updates every few minutes).{0}{1}{2}{3}",
  "Шаг, который тебе сейчас не нужен, можно скрыть: это сохраняется в твоём аккаунте и видно на всех твоих устройствах.": "A step you don't need right now can be hidden: this is saved in your account and visible on all your devices.",
  "Шаг, который тебе сейчас не нужен, можно скрыть: это видно только в этом браузере, сам игрок и другие люди план не теряют.": "A step you don't need right now can be hidden: this is visible only in this browser; the player and other people don't lose the plan.",
  "Это чужой план: скрывать в нём шаги может только сам игрок, когда войдёт на сайт.": "This is someone else's plan: only the player can hide steps in it after logging in to the site.",
@@ -106,5 +105,6 @@
  "План добычи": "Farming plan",
  "{0}Нравится / Не хочу{1}{2}{3}": "{0}Like / Don't want{1}{2}{3}",
  "Нравится": "Like",
- "Не хочу": "Don't want"
+ "Не хочу": "Don't want",
+ "Шаги уходят из плана сами, когда по данным игры видно, что они сделаны (данные профиля — по кнопке «Обновить» справа вверху).{0}{1}{2}{3}": "Steps leave the plan on their own once game data shows they are done (profile data comes with the «Refresh» button in the top right).{0}{1}{2}{3}"
 }
