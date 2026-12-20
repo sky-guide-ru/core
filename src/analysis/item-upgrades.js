@@ -218,7 +218,7 @@ function bookCost(name, lvl, priceOf, combineMax = Infinity) {
 }
 
 // Инструменты: чары по назначению и культуре — из справочника (catalog/tool-enchants.js)
-function toolSetKey(cls) {
+export function toolSetKey(cls) {
   if (cls.kind !== 'tool') return null;
   const T = cls.type;
   if (/FISHING ROD/.test(T)) return 'fishing';
@@ -230,15 +230,20 @@ function toolSetKey(cls) {
 }
 
 function toolEnchantSteps(it, cls, ctx) {
-  const set = toolEnchantSet(toolSetKey(cls));
+  const setKey = toolSetKey(cls);
+  const set = toolEnchantSet(setKey);
   if (!set) return null;
   const have = Object.fromEntries(Object.entries(it.enchants || {}).map(([k, v]) => [k.toLowerCase(), v]));
+  // Взаимоисключающие чары (Silk Touch и Fortune): по пулам NEU, без пула ультимейтов (его разбираем ниже)
+  const pools = (ctx.constants?.enchants?.enchant_pools || []).map(p => p.map(x => x.toLowerCase())).filter(p => !p.every(x => x.startsWith('ultimate_')));
+  const rival = key => pools.find(p => p.includes(key))?.find(o => o !== key && have[o] && !isTurbo(o));
   const crop = cls.role === 'farming' ? toolCrop(it.id) : null;
   const steps = [];
   const add = (key, kind, why2 = null, extra = {}) => {
-    const e = toolEnchant(key);
+    const e = toolEnchant(key, setKey);
     if (!e) return;
     const cur = have[key] || 0;
+    const other = !cur && rival(key);
     const label = e.name;
     const impact = kind === 'ult' ? 7 : kind === 'core' ? 5 : 1.5;
     const why = why2 ? tx`${e.what}; ${why2}` : e.what;
@@ -256,6 +261,12 @@ function toolEnchantSteps(it, cls, ctx) {
       current: cur ? tx`${label} ${roman(cur)}` : 'нет', target: roman(e.max), done: cur >= e.max,
       cost: cur >= e.max ? 0 : cost, parts, approx, note, impact, why, ...extra,
     });
+    if (other) {
+      const s = steps[steps.length - 1], on = toolEnchant(other)?.name || title(other);
+      s.current = tx`${on}: замени`;
+      const swap = tx`${on} и ${label} не ставятся вместе — сними ${on}`;
+      s.note = s.note ? tx`${swap}. ${s.note}` : swap;
+    }
     // Выше книги — Endcap Upgrade (Silex, Turbo Gourd…): отдельный шаг, после книжного максимума
     let prev = e.max;
     for (const c of e.endcaps || []) {
@@ -297,9 +308,19 @@ function toolEnchantSteps(it, cls, ctx) {
     if (x.crops && crop && !x.crops.includes(crop.crop)) continue;
     add(x.key, 'extra', x.when);
   }
+  // Ультимейт ставится один: уже стоящий из набора — докачать; чужой (Fatal Tempo на удочке) — сказать, что его придётся снять
   const haveUlt = Object.keys(have).find(k => k.startsWith('ultimate_'));
-  const ult = haveUlt && toolEnchant(haveUlt) ? haveUlt : set.ult;
-  if (ult) add(ult, 'ult', set.ultAlt?.length && !haveUlt ? tx`или ${set.ultAlt.map(a => toolEnchant(a).name).join(', ')}: ${set.ultAlt.map(a => toolEnchant(a).what).join('; ')}` : null);
+  const ours = [set.ult, ...(set.ultAlt || [])].filter(Boolean);
+  const ult = haveUlt && ours.includes(haveUlt) ? haveUlt : set.ult;
+  if (ult) {
+    add(ult, 'ult', set.ultAlt?.length && !haveUlt ? tx`или ${set.ultAlt.map(a => toolEnchant(a).name).join(', ')}: ${set.ultAlt.map(a => toolEnchant(a).what).join('; ')}` : null);
+    if (haveUlt && haveUlt !== ult) {
+      const s = steps.find(x => x.key === tx`ench:${ult}`), on = toolEnchant(haveUlt)?.name || title(haveUlt);
+      s.current = tx`${on}: замени`;
+      const swap = tx`Ultimate ставится один: вместо ${on}`;
+      s.note = s.note ? tx`${swap}. ${s.note}` : swap;
+    }
+  }
   return steps;
 }
 

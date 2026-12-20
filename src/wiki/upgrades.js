@@ -8,7 +8,7 @@
 // Чистые функции: цены и данные NEU приходят в ctx.
 
 import { ru } from '../../i18n/msg.js';
-import { planItemUpgrades, classify, reforgeFits } from '../analysis/item-upgrades.js';
+import { planItemUpgrades, classify, reforgeFits, toolSetKey } from '../analysis/item-upgrades.js';
 import { gemStat, GEM_STAT } from '../calc/gems.js';
 import { UPGRADES as MINION_UPGRADES, FUELS as MINION_FUELS } from '../minions/index.js';
 import EFFECTS from './data/enchant-effects.json' with { type: 'json' };
@@ -313,7 +313,7 @@ function enchList(it, cls, plan, ctx, metric, base) {
   const names = [...new Set([...(E.enchants?.[typeKey] || []).map(s => s.toLowerCase()), ...[...meta.keys()].filter(k => !k.includes(':'))])]
     .filter(e => cls.kind !== 'tool' || !notOnTools(e));
   return names.map(e => {
-    const tf = cls.kind === 'tool' ? toolEnchant(e) : null;
+    const tf = cls.kind === 'tool' ? toolEnchant(e, toolSetKey(cls)) : null;
     const max = (tf && fullMax(tf)) || LEVELED[e] || meta.get(e) && Number(ROMAN.indexOf(meta.get(e).target)) || xp[e]?.length || xp[e.replace(/^ultimate_/, '')]?.length || 1;
     const conf = [...new Set(pools.filter(p => p.includes(e) && !(p.length === 2 && p.includes('ultimate_one_for_all') && e !== 'ultimate_one_for_all')).flat().filter(o => o !== e && !o.startsWith('ultimate_')))];
     const step = meta.get(e);

@@ -4,12 +4,17 @@ import RAW from './data/tool-enchant-facts.json' with { type: 'json' };
 
 const TURBO_KEYS = new Set(Object.keys(RAW.turboNames));
 
-/** Факт о чаре по ключу API (turbo_wheat → общий факт Turbo-Crop с именем «Turbo-Wheat») */
-export function toolEnchant(key) {
+/**
+ * Факт о чаре по ключу API (turbo_wheat → общий факт Turbo-Crop с именем «Turbo-Wheat»).
+ * setKey — назначение инструмента: Endcap, который подходит только ему (Silex — кирки и дрели), добавляется к факту.
+ */
+export function toolEnchant(key, setKey = null) {
   const k = String(key || '').toLowerCase();
   if (TURBO_KEYS.has(k)) return { ...RAW.enchants.turbo, key: k, name: RAW.turboNames[k] };
   const e = RAW.enchants[k];
-  return e ? { ...e, key: k } : null;
+  if (!e) return null;
+  const caps = RAW.sets[setKey]?.endcaps?.[k];
+  return caps ? { ...e, key: k, endcaps: caps } : { ...e, key: k };
 }
 
 export const isTurbo = key => TURBO_KEYS.has(String(key || '').toLowerCase());

@@ -54,6 +54,7 @@ test('Кирка, топор, удочка: свои наборы и Endcap', ()
   assert.equal(byKey(d, 'pristine').title, 'Prismatic V');
   const a = plan('TREECAPITATOR_AXE', 'EPIC AXE');
   assert.ok(byKey(a, 'absorb') && byKey(a, 'ultimate_first_impression'));
+  assert.ok(!byKey(a, 'efficiency:10'), 'Silex — только кирки и дрели');
   const r = plan('ROD_OF_THE_SEA', 'LEGENDARY FISHING ROD', {}, ['Fishing Speed: +50']);
   assert.ok(byKey(r, 'ultimate_flash') && byKey(r, 'piscary:7'));
 });
@@ -68,4 +69,14 @@ test('Справочник: у каждого инструмента культ�
   assert.equal(toolCrop('FUNGI_CUTTER').crop, 'mushroom');
   assert.equal(toolCrop('THEORETICAL_HOE_WARTS_3').crop, 'nether_wart');
   assert.equal(toolCrop('ROOKIE_HOE'), null);
+});
+
+test('Взаимоисключающие: Silk Touch вместо Fortune, чужой Ultimate, Angler VI не добыть', () => {
+  const c2 = { ...ctx, constants: { enchants: { ...constants.enchants, enchant_pools: [['silk_touch', 'fortune'], ['ultimate_flash', 'ultimate_fatal_tempo', 'ultimate_flowstate']] } } };
+  const d = planItemUpgrades({ id: 'DIVAN_DRILL', lore: ['§d§lMYTHIC DRILL'], enchants: { silk_touch: 1 } }, c2);
+  assert.match(byKey(d, 'fortune').current, /Silk Touch: замени/);
+  const r = planItemUpgrades({ id: 'ROD_OF_THE_SEA', lore: ['§6§lLEGENDARY FISHING ROD'], enchants: { ultimate_fatal_tempo: 3, angler: 6 } }, c2);
+  assert.match(byKey(r, 'ultimate_flash').current, /Fatal Tempo: замени/);
+  assert.equal(byKey(r, 'angler').title, 'Angler V');
+  assert.ok(byKey(r, 'angler').done);
 });
