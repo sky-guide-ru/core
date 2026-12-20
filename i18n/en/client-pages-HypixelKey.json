@@ -1,0 +1,8 @@
+{
+ "Автоопрос профилей": "Profile auto-polling",
+ "Сайт сам обновляет профили по расписанию: свой — раз в 1–15 минут, открытые чужие — раз в 3–10 минут. Правила Hypixel запрещают такой постоянный опрос.": "The site refreshes profiles on a schedule: yours every 1–15 minutes, open profiles of others every 3–10 minutes. Hypixel rules forbid such constant polling.",
+ "Профили обновляются только кнопкой «Обновить» справа вверху. Открытый профиль показывает последние сохранённые данные; новый игрок загружается при первом открытии. История и лента пополняются при каждом обновлении.": "Profiles refresh only with the «Refresh» button in the top right. An open profile shows the last saved data; a new player loads on first open. History and the feed grow with every refresh.",
+ "Выключить автоопрос": "Turn auto-polling off",
+ "Включить автоопрос": "Turn auto-polling on",
+ "изменено {0}": "changed {0}"
+}

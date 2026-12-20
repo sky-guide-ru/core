@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createKeyed } from '../src/hypixel.js';
 import { createKeyUsage } from '../src/lib/key-usage.js';
 import { getJson } from '../src/http.js';
-import { state, ownerRefreshDue, markOwnerWatched, OWNER_IDLE_MS } from '../src/state.js';
+import { state, ownerRefreshDue, markOwnerWatched, OWNER_IDLE_MS, autoPollOn, setAutoPoll } from '../src/state.js';
 
 const err429 = (cause, sec) => Object.assign(new Error(`HTTP 429: ${cause}`), { status: 429, retryAfterSec: sec, cause429: cause });
 
@@ -79,21 +79,37 @@ test('getJson: 429 с долгим Retry-After не ждёт часами, а с
   } finally { globalThis.fetch = real; }
 });
 
-test('ownerRefreshDue: раз в минуту при зрителях, раз в 15 минут без них', () => {
+test('ownerRefreshDue: раз в минуту при зрителях, раз в 15 минут без них (автоопрос включён)', () => {
   const saved = { status: state.status, updatedAt: state.updatedAt };
   try {
     const now = 10 * 3600_000;
+    const on = { every: 60_000, auto: true };
     Object.assign(state, { status: 'ok', updatedAt: now - 70_000 });
     markOwnerWatched(0);
-    assert.equal(ownerRefreshDue(now, { every: 60_000 }), false, 'никто не смотрит — минуты мало');
+    assert.equal(ownerRefreshDue(now, on), false, 'никто не смотрит — минуты мало');
     markOwnerWatched(now - 10_000);
-    assert.equal(ownerRefreshDue(now, { every: 60_000 }), true, 'вкладка открыта — раз в минуту');
+    assert.equal(ownerRefreshDue(now, on), true, 'вкладка открыта — раз в минуту');
     markOwnerWatched(0);
     state.updatedAt = now - OWNER_IDLE_MS - 1;
-    assert.equal(ownerRefreshDue(now, { every: 60_000 }), true, 'без зрителей — раз в 15 минут');
+    assert.equal(ownerRefreshDue(now, on), true, 'без зрителей — раз в 15 минут');
     state.status = 'error'; state.updatedAt = now;
-    assert.equal(ownerRefreshDue(now, { every: 60_000 }), true, 'прошлое обновление не удалось — пробуем');
+    assert.equal(ownerRefreshDue(now, on), true, 'прошлое обновление не удалось — пробуем');
   } finally { Object.assign(state, saved); }
+});
+
+test('ownerRefreshDue: автоопрос выключен (по умолчанию) — фоновый цикл в Hypixel не ходит', () => {
+  const saved = { status: state.status, updatedAt: state.updatedAt };
+  try {
+    const now = 10 * 3600_000;
+    assert.equal(autoPollOn(), false, 'по умолчанию выключен');
+    Object.assign(state, { status: 'ok', updatedAt: now - OWNER_IDLE_MS - 1 });
+    markOwnerWatched(now - 10_000);
+    assert.equal(ownerRefreshDue(now, { every: 60_000 }), false, 'профиль смотрят и он устарел — всё равно не опрашиваем');
+    state.status = 'error';
+    assert.equal(ownerRefreshDue(now, { every: 60_000 }), false, 'и после ошибки не опрашиваем');
+    setAutoPoll(true);
+    assert.equal(ownerRefreshDue(now, { every: 60_000 }), true, 'включили — опрос по расписанию');
+  } finally { setAutoPoll(false); Object.assign(state, saved); markOwnerWatched(0); }
 });
 
 test('createDiskCache: ответ переживает перезапуск, старый не отдаётся', async () => {
@@ -157,14 +173,14 @@ test('players: Hypixel не отдал профиль — берём с диск
   assert.equal(v.member.profileName, 'Fig');
 });
 
-test('ownerRefreshDue: на паузе ключа — только чтобы поднять профиль с диска после перезапуска', () => {
+test('ownerRefreshDue: на паузе ключа — только чтобы поднять профиль с диска после перезапуска (автоопрос включён)', () => {
   const saved = { status: state.status, updatedAt: state.updatedAt, member: state.member };
   const paused = { until: Infinity, daily: true };
   try {
     Object.assign(state, { status: 'error', updatedAt: 0, member: null });
-    assert.equal(ownerRefreshDue(10 * 3600_000, { every: 60_000, paused }), true, 'профиля нет — поднять с диска');
+    assert.equal(ownerRefreshDue(10 * 3600_000, { every: 60_000, paused, auto: true }), true, 'профиля нет — поднять с диска');
     Object.assign(state, { status: 'ok', updatedAt: 0, member: {} });
-    assert.equal(ownerRefreshDue(10 * 3600_000, { every: 60_000, paused }), false, 'профиль есть — ждём сброса');
+    assert.equal(ownerRefreshDue(10 * 3600_000, { every: 60_000, paused, auto: true }), false, 'профиль есть — ждём сброса');
   } finally { Object.assign(state, saved); }
 });
 
