@@ -69,9 +69,10 @@ export function upgradeHints(c, o = {}) {
     if (miss.length) out.push(tx`${title(e)} V на ${list(miss.map(ru))}: дешёвая книга, больше ${gain}`);
   }
   const typeEnch = (o.types || []).map(t => TYPE_ENCH[t]).find(Boolean);
-  // Smite и Bane of Arthropods не ставятся вместе с Sharpness, Ender Slayer — ставится
+  // Smite, Bane of Arthropods и Ender Slayer ставятся вместе с Sharpness: в вики у них нет «mutually exclusive»
+  // (есть у Execute/Prosecute, Protection и др.), в enchant_pools NEU они конфликтуют только с One For All
   const swordEnch = ['sharpness', 'smite', 'bane_of_arthropods'].some(e => w?.enchants?.[e]);
-  if (w && typeEnch && (typeEnch === 'ender_slayer' || !swordEnch) && !(w.enchants?.[typeEnch] >= 6)) out.push(tx`${title(typeEnch)} VI на оружие${cost(tx`ENCHANTMENT_${typeEnch.toUpperCase()}_6`)}: урон против этого босса`);
+  if (w && typeEnch && !(w.enchants?.[typeEnch] >= 6)) out.push(tx`${title(typeEnch)} VI на оружие${cost(tx`ENCHANTMENT_${typeEnch.toUpperCase()}_6`)}: урон против этого босса`);
   if (w && !swordEnch && !typeEnch) out.push('Sharpness VI на оружие: книга с Bazaar');
   const lowStars = armor.filter(i => starable(i) && (Number(i.stars) || 0) < 5);
   if (lowStars.length) out.push(tx`Звёзды за Essence на ${list(lowStars.map(ru))}: больше статов за недорогую Essence`);
