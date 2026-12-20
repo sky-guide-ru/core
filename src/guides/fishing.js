@@ -124,6 +124,8 @@ export default {
     const tf = trophyState(f.trophyFish || m.crimson?.trophyFish || {});
     const now = ctx.now || Date.now();
     const price = id => ctx.price(id);
+    // цена шага для поправки «по карману» (guides/index.js → budgetStep); Ironman покупает не за монеты — без цены
+    const cost = id => (m.mode?.market === false ? 0 : price(id) || 0);
     const name = id => ctx.name(id);
 
     // Удочки
@@ -159,7 +161,7 @@ export default {
       next.push({ title: 'Проверь награды Trophy Fisher у Odger', why: tx`Для Novice хватает (${novice.have} видов на бронзу+), а API не показал, забрана ли награда. Без неё не ловится Thunder.`, track: 'trophy', priority: 70 });
     }
     if (lvl >= 35 && !ctx.has('HELLFIRE_ROD')) {
-      next.push({ title: 'Улучши удочку до Hellfire Rod', why: tx`Fishing ${lvl} ≥ 35. Hellfire Rod: +20% Sea Creature Chance и +25 Trophy Chance против +15%/+20 у Inferno Rod.${price('HELLFIRE_ROD') ? tx` Цена сейчас около ${fmtCoins(price('HELLFIRE_ROD'))}.` : ''}`, track: 'lava', priority: 85 });
+      next.push({ title: 'Улучши удочку до Hellfire Rod', why: tx`Fishing ${lvl} ≥ 35. Hellfire Rod: +20% Sea Creature Chance и +25 Trophy Chance против +15%/+20 у Inferno Rod.${price('HELLFIRE_ROD') ? tx` Цена сейчас около ${fmtCoins(price('HELLFIRE_ROD'))}.` : ''}`, track: 'lava', priority: 85, item: 'HELLFIRE_ROD', cost: Math.max(0, cost('HELLFIRE_ROD') - (ctx.has('INFERNO_ROD') ? cost('INFERNO_ROD') : 0)) });
     } else if (nextLava && lvl >= nextLava.lvl) {
       next.push({ title: tx`Возьми ${name(nextLava.id)} для лавы`, why: tx`Требует Fishing ${nextLava.lvl}, у тебя ${lvl}. ${nextLava.note}.`, track: 'lava', priority: 80 });
     }
@@ -174,7 +176,7 @@ export default {
     // Лучшая удочка для воды, доступная по уровню: не предлагаем стартовую тому, кто уже перерос её
     const waterGoal = [...RODS].reverse().find(r => r.kind === 'water' && r.lvl <= lvl && r.lvl > (bestWater?.lvl ?? -1) && !ctx.has(r.id));
     if (waterGoal && lvl >= waterGoal.lvl) {
-      next.push({ title: tx`Возьми ${name(waterGoal.id)}`, why: tx`Требует Fishing ${waterGoal.lvl}, у тебя ${lvl}. ${waterGoal.note}.${price(waterGoal.id) ? tx` Цена сейчас около ${fmtCoins(price(waterGoal.id))}.` : ''}`, track: 'water', priority: 82, item: waterGoal.id });
+      next.push({ title: tx`Возьми ${name(waterGoal.id)}`, why: tx`Требует Fishing ${waterGoal.lvl}, у тебя ${lvl}. ${waterGoal.note}.${price(waterGoal.id) ? tx` Цена сейчас около ${fmtCoins(price(waterGoal.id))}.` : ''}`, track: 'water', priority: 82, item: waterGoal.id, cost: cost(waterGoal.id) });
     }
     if (nextWaterArmor && lvl >= nextWaterArmor.lvl) {
       next.push({ title: tx`Собери ${nextWaterArmor.name} (${nextWaterArmor.owned}/4)`, why: nextWaterArmor.note || '', track: 'water', priority: 78 });
@@ -214,7 +216,7 @@ export default {
       next.push({ title: tx`Дай питомцу ${name(tx`${pet.type};4`) || pet.type} Washed-up Souvenir`, why: tx`${souv.what}. ${souv.how}.`, priority: 35, item: 'WASHED_UP_SOUVENIR' });
     }
     if (lvl >= SC_WEAPON.lvl && !ctx.has(SC_WEAPON.id)) {
-      next.push({ title: 'Возьми Flaming Flay против Sea Creatures', why: tx`Fishing ${lvl} ≥ ${SC_WEAPON.lvl}. ${SC_WEAPON.what[0].toUpperCase()}${SC_WEAPON.what.slice(1)}: ${SC_WEAPON.how}.${price(SC_WEAPON.id) ? tx` Цена сейчас около ${fmtCoins(price(SC_WEAPON.id))}.` : ''}`, track: 'lava', priority: 38, item: SC_WEAPON.id });
+      next.push({ title: 'Возьми Flaming Flay против Sea Creatures', why: tx`Fishing ${lvl} ≥ ${SC_WEAPON.lvl}. ${SC_WEAPON.what[0].toUpperCase()}${SC_WEAPON.what.slice(1)}: ${SC_WEAPON.how}.${price(SC_WEAPON.id) ? tx` Цена сейчас около ${fmtCoins(price(SC_WEAPON.id))}.` : ''}`, track: 'lava', priority: 38, item: SC_WEAPON.id, cost: cost(SC_WEAPON.id) });
     }
     const petStep = petNextStep(ctx, 'fishing', FISHING_PETS.some(t => m.pets?.some(p => p.type === t)) ? 30 : 55);
     if (petStep) next.push(petStep);

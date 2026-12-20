@@ -51,7 +51,13 @@ export default {
     }
     const vac = ladderPos(ctx, VACUUMS);
     if (gl.level >= 5 && vac.best < 3) next.push({ title: tx`Пылесос для Pests: ${vac.next ? ctx.name(vac.next) : '—'}`, priority: 38, item: vac.next || undefined, why: tx`Pests появляются при фарме и режут Farming Fortune, когда их 4 и больше. Пылесос засасывает их и даёт Pest-дропы. ${vac.next ? howText(ctx, vac.next) : ''}` });
-    if (gl.level < gl.max) next.push({ title: tx`Подними Garden до ${gl.level + 1}`, priority: 54, why: tx`Осталось ${fmt(gl.toNext)} Garden XP: его дают Visitors и вехи культур. Что откроет уровень — в блоке «Что открывают уровни Garden».` });
+    if (gl.level < gl.max) {
+      // что откроет следующий уровень — из того же блока «Что открывают уровни Garden» (справочник), вещи там же
+      const up = (gardenLevelsView(ctx, st).items.find(x => x.key === `g${gl.level + 1}`)?.list || [])
+        .filter(t => !/^Вещи:/.test(t)).slice(0, 3); // строки уже переведены (garden-view): не переделываем
+      next.push({ title: tx`Подними Garden до ${gl.level + 1}`, priority: 54,
+        why: tx`${up.length ? tx`Откроет: ${up.join('; ')}. ` : ''}Осталось ${fmt(gl.toNext)} Garden XP: его дают Visitors и вехи культур. Вещи с требованием уровня — в блоке «Что открывают уровни Garden».` });
+    }
 
     // ================= Секции =================
     const stv = gardenStatsView(ctx, st);
