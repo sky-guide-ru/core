@@ -407,6 +407,28 @@ export async function ownerBackgroundTick(now = Date.now()) {
   await refreshProfile({ diskOnly: true });
 }
 
+/** Автоопрос выключен: свой профиль, открытый человеком, обновляется, если данным больше 10 минут (как чужие, players.js) */
+export const OWNER_OPEN_MS = 10 * 60_000;
+/** «Обновить» своего профиля — не чаще раза в минуту */
+export const OWNER_REFRESH_MIN_MS = 60_000;
+/**
+ * Человек сам открыл свой профиль (заход на сайт, перезагрузка, возврат на вкладку; не тихое перечитывание):
+ * при выключенном автоопросе — свежие данные, если сохранённым больше OWNER_OPEN_MS. Промис обновления или null.
+ */
+export function ownerOpened(now = Date.now()) {
+  if (autoPoll || keyedPause()) return null;
+  if (inFlight) return inFlight;
+  if (state.member && now - (state.updatedAt || 0) < OWNER_OPEN_MS) return null;
+  if (now - attemptAt < 60_000) return null; // Hypixel не ответил недавно — не долбим
+  return refreshProfile().catch(() => {});
+}
+/** «Обновить» своего профиля: не чаще раза в минуту (свежим данным меньше минуты — уже свежие) */
+export function ownerManualRefresh(now = Date.now()) {
+  if (inFlight) return inFlight;
+  if (state.member && now - (state.updatedAt || 0) < OWNER_REFRESH_MIN_MS) return Promise.resolve();
+  return refreshProfile();
+}
+
 /**
  * Профиль владельца открыли, а его нет ни в памяти, ни на диске (новый сайт, автоопрос выключен):
  * первая загрузка по действию игрока. Не чаще раза в минуту, если Hypixel не ответил.
