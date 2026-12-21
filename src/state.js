@@ -349,11 +349,7 @@ export async function reanalyzeForPrices(freshMs = 30_000) {
   return true;
 }
 
-// Как часто тратить лимит ключа на свой профиль. Раньше — каждую минуту круглые сутки и сразу три запроса
-// (профиль, Garden, музей): ~4300 запросов в день, хотя суточный лимит ключа разработчика намного меньше.
-// Теперь раз в минуту — только пока профиль кто-то смотрит (видимая вкладка), без зрителей — раз в 15 минут;
-// Garden — не чаще раза в 5 минут, музей — раза в 30 (меняются редко). После 429 ключ на паузе: не спрашиваем вовсе.
-export const OWNER_IDLE_MS = 15 * 60_000;
+// Garden своего профиля — не чаще раза в 5 минут, музей — раза в 30 (меняются редко). После 429 ключ на паузе: не спрашиваем вовсе.
 export const GARDEN_MS = 5 * 60_000;
 export const MUSEUM_MS = 30 * 60_000;
 const WATCH_MS = 3 * 60_000;
@@ -361,26 +357,10 @@ let watchedAt = 0, attemptAt = 0;
 const ownerDisk = createDiskCache({ dir: process.env.NODE_TEST_CONTEXT ? null : path.join(config.dataDir, 'hypixel-cache') });
 /** Профиль владельца открыт в видимой вкладке (вызывается из /api на каждый такой запрос) */
 export function markOwnerWatched(t = Date.now()) { watchedAt = t; }
-// Автоопрос профилей Hypixel (переключатель «Ключ Hypixel» → «Автоопрос», data/hypixel-poll.json в api). По умолчанию
-// выключен: правила Hypixel (developer.hypixel.net/policies) запрещают постоянно опрашивать данные игроков ради истории.
-// Выключен — в Hypixel за профилем ходим только по действию игрока: кнопка «Обновить» (POST /api/refresh)
-// или первое открытие профиля, которого нет ни в памяти, ни на диске. Свой профиль после перезапуска — с диска.
-let autoPoll = false;
-/** Включить или выключить автоопрос профилей (api: страница «Ключ Hypixel») */
-export function setAutoPoll(on) { autoPoll = !!on; }
-/** Включён ли автоопрос профилей */
-export function autoPollOn() { return autoPoll; }
-
-/** Пора ли фоновому циклу обновлять свой профиль (только при включённом автоопросе) */
-export function ownerRefreshDue(now = Date.now(), { every = config.profileRefresh, paused = keyedPause(), auto = autoPoll } = {}) {
-  if (!auto) return false;
-  if (now - attemptAt < every - 2000) return false; // и после неудачи — не чаще раза в минуту
-  // Ключ на паузе: в Hypixel не ходим, но если профиля в памяти нет (перезапуск), обновление поднимет его с диска
-  if (paused) return !state.member;
-  const age = now - (state.updatedAt || 0);
-  if (state.status !== 'ok') return true; // первый запуск или прошлое обновление не удалось
-  return age >= (now - watchedAt < WATCH_MS ? every - 2000 : OWNER_IDLE_MS);
-}
+// Правила Hypixel (developer.hypixel.net/policies) запрещают постоянно опрашивать данные игроков ради истории.
+// Поэтому за своим профилем сайт ходит в Hypixel только по действию человека: открыл сайт (ownerOpened, сохранённым
+// больше 10 минут) или нажал «Обновить» (ownerManualRefresh). Таймеров и фонового опроса нет; после перезапуска
+// профиль поднимается с диска без запросов (ownerBackgroundTick).
 
 // Одно обновление за раз: двойной клик «Обновить», несколько вкладок и фоновый цикл не шлют
 // параллельные запросы в Hypixel (каждое обновление — 3 запроса, лимит ключа легко выбить)
@@ -397,26 +377,25 @@ export function refreshProfile({ diskOnly = false } = {}) {
 
 let bootTried = false;
 /**
- * Шаг фонового цикла своего профиля (api, раз в 20 с). Автоопрос включён — обновление по расписанию (ownerRefreshDue).
- * Выключен — один раз после запуска профиль поднимается с диска, без Hypixel; дальше только кнопка «Обновить».
+ * Шаг фонового цикла своего профиля (api, раз в 20 с): один раз после запуска профиль поднимается с диска,
+ * без Hypixel; дальше — только открытие сайта человеком и кнопка «Обновить».
  */
-export async function ownerBackgroundTick(now = Date.now()) {
-  if (autoPoll) { if (ownerRefreshDue(now)) await refreshProfile(); return; }
+export async function ownerBackgroundTick() {
   if (state.member || bootTried) return;
   bootTried = true;
   await refreshProfile({ diskOnly: true });
 }
 
-/** Автоопрос выключен: свой профиль, открытый человеком, обновляется, если данным больше 10 минут (как чужие, players.js) */
+/** Свой профиль, открытый человеком, обновляется, если данным больше 10 минут (как чужие, players.js) */
 export const OWNER_OPEN_MS = 10 * 60_000;
 /** «Обновить» своего профиля — не чаще раза в минуту */
 export const OWNER_REFRESH_MIN_MS = 60_000;
 /**
  * Человек сам открыл свой профиль (заход на сайт, перезагрузка, возврат на вкладку; не тихое перечитывание):
- * при выключенном автоопросе — свежие данные, если сохранённым больше OWNER_OPEN_MS. Промис обновления или null.
+ * свежие данные, если сохранённым больше OWNER_OPEN_MS. Промис обновления или null.
  */
 export function ownerOpened(now = Date.now()) {
-  if (autoPoll || keyedPause()) return null;
+  if (keyedPause()) return null;
   if (inFlight) return inFlight;
   if (state.member && now - (state.updatedAt || 0) < OWNER_OPEN_MS) return null;
   if (now - attemptAt < 60_000) return null; // Hypixel не ответил недавно — не долбим
@@ -427,16 +406,6 @@ export function ownerManualRefresh(now = Date.now()) {
   if (inFlight) return inFlight;
   if (state.member && now - (state.updatedAt || 0) < OWNER_REFRESH_MIN_MS) return Promise.resolve();
   return refreshProfile();
-}
-
-/**
- * Профиль владельца открыли, а его нет ни в памяти, ни на диске (новый сайт, автоопрос выключен):
- * первая загрузка по действию игрока. Не чаще раза в минуту, если Hypixel не ответил.
- */
-export function ownerFirstLoad(now = Date.now()) {
-  if (autoPoll || state.member || inFlight || keyedPause()) return null;
-  if (now - attemptAt < 60_000) return null;
-  return refreshProfile().catch(() => {});
 }
 
 async function doRefreshProfile({ diskOnly = false } = {}) {
@@ -517,8 +486,9 @@ async function doRefreshProfile({ diskOnly = false } = {}) {
     // Пока цены не загрузились (сразу после перезапуска/автообновления), оценка = одни монеты: такую точку
     // в историю не пишем, иначе на графике «Состояние» провал после каждого обновления сайта
     // Раз в час; старые точки прореживаются до дневных (после 30 дней) и недельных (после года) — server/history.js
-    // Профиль с диска (diskOnly) — не новые данные: точку истории с ними не пишем
-    if (pricesReady() && !diskOnly) state.history = pushSnapshot(state.history, snap).history;
+    // Профиль с диска (после перезапуска) — не новые данные: точку истории пишем только по свежему ответу Hypixel,
+    // со временем этого ответа
+    if (pricesReady() && !diskOnly && !disk?.data) state.history = pushSnapshot(state.history, { ...snap, t: fetchedAt }).history;
     fs.mkdirSync(config.dataDir, { recursive: true });
     fs.writeFileSync(HIST(), JSON.stringify({ history: state.history, feed: state.feed, lastSnap }));
     state.status = 'ok';

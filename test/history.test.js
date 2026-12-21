@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { compactHistory, pushSnapshot, sliceRange, estimateBytes, createHistoryFiles, HOURLY_FOR } from '../src/history.js';
-import { createPlayers } from '../src/players.js';
+import { createPlayers as createPlayersRaw } from '../src/players.js';
+// По умолчанию в тестах человек сам открыл профиль (open); тихие запросы страниц передают open: false
+const createPlayers = o => { const p = createPlayersRaw(o); return { ...p, get: (r, opts = {}) => p.get(r, { open: true, ...opts }) }; };
 import { snapshot } from '../src/state.js';
 
 const H = 3600_000, D = 24 * H;
