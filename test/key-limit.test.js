@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createKeyed } from '../src/hypixel.js';
 import { createKeyUsage } from '../src/lib/key-usage.js';
 import { getJson } from '../src/http.js';
-import { state, ownerRefreshDue, markOwnerWatched, OWNER_IDLE_MS, autoPollOn, setAutoPoll } from '../src/state.js';
+import { state } from '../src/state.js';
 
 const err429 = (cause, sec) => Object.assign(new Error(`HTTP 429: ${cause}`), { status: 429, retryAfterSec: sec, cause429: cause });
 
@@ -79,39 +79,6 @@ test('getJson: 429 с долгим Retry-After не ждёт часами, а с
   } finally { globalThis.fetch = real; }
 });
 
-test('ownerRefreshDue: раз в минуту при зрителях, раз в 15 минут без них (автоопрос включён)', () => {
-  const saved = { status: state.status, updatedAt: state.updatedAt };
-  try {
-    const now = 10 * 3600_000;
-    const on = { every: 60_000, auto: true };
-    Object.assign(state, { status: 'ok', updatedAt: now - 70_000 });
-    markOwnerWatched(0);
-    assert.equal(ownerRefreshDue(now, on), false, 'никто не смотрит — минуты мало');
-    markOwnerWatched(now - 10_000);
-    assert.equal(ownerRefreshDue(now, on), true, 'вкладка открыта — раз в минуту');
-    markOwnerWatched(0);
-    state.updatedAt = now - OWNER_IDLE_MS - 1;
-    assert.equal(ownerRefreshDue(now, on), true, 'без зрителей — раз в 15 минут');
-    state.status = 'error'; state.updatedAt = now;
-    assert.equal(ownerRefreshDue(now, on), true, 'прошлое обновление не удалось — пробуем');
-  } finally { Object.assign(state, saved); }
-});
-
-test('ownerRefreshDue: автоопрос выключен (по умолчанию) — фоновый цикл в Hypixel не ходит', () => {
-  const saved = { status: state.status, updatedAt: state.updatedAt };
-  try {
-    const now = 10 * 3600_000;
-    assert.equal(autoPollOn(), false, 'по умолчанию выключен');
-    Object.assign(state, { status: 'ok', updatedAt: now - OWNER_IDLE_MS - 1 });
-    markOwnerWatched(now - 10_000);
-    assert.equal(ownerRefreshDue(now, { every: 60_000 }), false, 'профиль смотрят и он устарел — всё равно не опрашиваем');
-    state.status = 'error';
-    assert.equal(ownerRefreshDue(now, { every: 60_000 }), false, 'и после ошибки не опрашиваем');
-    setAutoPoll(true);
-    assert.equal(ownerRefreshDue(now, { every: 60_000 }), true, 'включили — опрос по расписанию');
-  } finally { setAutoPoll(false); Object.assign(state, saved); markOwnerWatched(0); }
-});
-
 test('createDiskCache: ответ переживает перезапуск, старый не отдаётся', async () => {
   const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
   const { createDiskCache } = await import('../src/lib/disk-cache.js');
@@ -138,9 +105,44 @@ test('players: после перезапуска профиль с диска, �
     parse: { parseMember: async (p, uuid) => ({ profileName: p.cute_name, uuid }), parseGarden: () => ({}) },
     analyze: () => ({}),
   });
-  const v = await players.get({ player: 'Steve', profile: '' });
+  await assert.rejects(players.get({ player: 'Steve', profile: '' }), e => e.code === 'NOT_OPENED', 'тихий запрос страницы — профиль не поднимается');
+  const v = await players.get({ player: 'Steve', profile: '' }, { open: true });
   assert.equal(v.member.profileName, 'Fig');
   assert.equal(calls, 0);
+});
+
+test('players: чужой ответ на диске старше суток не используется, тихий запрос в Hypixel не идёт', async () => {
+  const { createPlayers, DISK_TTL_MS } = await import('../src/players.js');
+  const U = 'f'.repeat(32);
+  const now = 5 * DISK_TTL_MS;
+  const store = new Map([[`p_${U}`, { at: now - DISK_TTL_MS - 1, data: { profiles: [{ profile_id: 'x1', cute_name: 'Fig', selected: true, members: { [U]: {} } }] } }]]);
+  let calls = 0;
+  const players = createPlayers({
+    owner: () => ({}), clock: () => now,
+    diskCache: { get: (k, maxAge = Infinity) => { const d = store.get(k); return d && now - d.at <= maxAge ? d : null; }, set: () => {} },
+    api: { resolveUuid: async () => ({ uuid: U, name: 'Steve' }), getProfiles: async () => { calls++; return { profiles: [{ profile_id: 'x2', cute_name: 'Kiwi', selected: true, members: { [U]: {} } }] }; }, getGarden: async () => ({}), getMuseum: async () => ({ members: {} }), keyedCallsRecent: () => 0 },
+    parse: { parseMember: async (p, uuid) => ({ profileName: p.cute_name, uuid }), parseGarden: () => ({}) },
+    analyze: () => ({}),
+  });
+  await assert.rejects(players.get({ player: 'Steve', profile: '' }), e => e.code === 'NOT_OPENED');
+  assert.equal(calls, 0);
+  const v = await players.get({ player: 'Steve', profile: '' }, { open: true });
+  assert.equal(v.member.profileName, 'Kiwi', 'открыли — свежий ответ Hypixel, а не суточной давности');
+  assert.equal(calls, 1);
+});
+
+test('createDiskCache: файлы чужих игроков старше суток удаляются, свой профиль остаётся', async () => {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const { createDiskCache } = await import('../src/lib/disk-cache.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-disk-ttl-'));
+  let now = Date.now();
+  const a = createDiskCache({ dir, clock: () => now });
+  await a.set('p_old', { profiles: [] });
+  await a.set('owner', { me: 1 });
+  const old = new Date(now - 25 * 3600_000);
+  for (const f of ['p_old.json.gz', 'owner.json.gz']) fs.utimesSync(path.join(dir, f), old, old);
+  createDiskCache({ dir, clock: () => now, expire: { prefix: 'p_', ms: 24 * 3600_000 } }); // «перезапуск сайта»
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['owner.json.gz'], 'чужой ответ старше суток удалён, свой — нет');
 });
 
 test('createKeyed: пауза после 429 переживает перезапуск сайта', async () => {
@@ -158,7 +160,7 @@ test('createKeyed: пауза после 429 переживает перезап
   assert.equal(calls, 1);
 });
 
-test('players: Hypixel не отдал профиль — берём с диска ответ любой давности', async () => {
+test('players: Hypixel не отдал профиль — берём с диска ответ не старше суток', async () => {
   const { createPlayers } = await import('../src/players.js');
   const U = 'e'.repeat(32);
   const store = new Map([[`p_${U}`, { at: 1, data: { profiles: [{ profile_id: 'x1', cute_name: 'Fig', selected: true, members: { [U]: {} } }] } }]]);
@@ -169,19 +171,8 @@ test('players: Hypixel не отдал профиль — берём с диск
     parse: { parseMember: async (p, uuid) => ({ profileName: p.cute_name, uuid }), parseGarden: () => ({}) },
     analyze: () => ({}),
   });
-  const v = await players.get({ player: 'Steve', profile: '' });
+  const v = await players.get({ player: 'Steve', profile: '' }, { open: true });
   assert.equal(v.member.profileName, 'Fig');
-});
-
-test('ownerRefreshDue: на паузе ключа — только чтобы поднять профиль с диска после перезапуска (автоопрос включён)', () => {
-  const saved = { status: state.status, updatedAt: state.updatedAt, member: state.member };
-  const paused = { until: Infinity, daily: true };
-  try {
-    Object.assign(state, { status: 'error', updatedAt: 0, member: null });
-    assert.equal(ownerRefreshDue(10 * 3600_000, { every: 60_000, paused, auto: true }), true, 'профиля нет — поднять с диска');
-    Object.assign(state, { status: 'ok', updatedAt: 0, member: {} });
-    assert.equal(ownerRefreshDue(10 * 3600_000, { every: 60_000, paused, auto: true }), false, 'профиль есть — ждём сброса');
-  } finally { Object.assign(state, saved); }
 });
 
 test('Mojang «нет такого»: 204 без тела — ошибка со status 204, без повтора; 429 с maxWaitMs 0 — сразу', async () => {
@@ -200,15 +191,20 @@ test('Mojang «нет такого»: 204 без тела — ошибка со 
   } finally { globalThis.fetch = real; }
 });
 
-test('ownerOpened: свежему (меньше 10 минут) профилю запрос не нужен; включённый автоопрос — не его дело', async () => {
+test('ownerOpened: свежему (меньше 10 минут) профилю запрос не нужен', async () => {
   const { ownerOpened, OWNER_OPEN_MS } = await import('../src/state.js');
   const saved = { status: state.status, updatedAt: state.updatedAt, member: state.member };
   try {
     const now = 10 * 3600_000;
     Object.assign(state, { status: 'ok', member: {}, updatedAt: now - OWNER_OPEN_MS + 60_000 });
     assert.equal(ownerOpened(now), null, '9 минут — кэш');
-    setAutoPoll(true);
-    Object.assign(state, { updatedAt: now - OWNER_OPEN_MS - 1 });
-    assert.equal(ownerOpened(now), null, 'автоопрос включён — обновляет фоновый цикл');
-  } finally { setAutoPoll(false); Object.assign(state, saved); }
+  } finally { Object.assign(state, saved); }
+});
+
+test('state: автоопроса своего профиля нет — ни переключателя, ни расписания', async () => {
+  const st = await import('../src/state.js');
+  for (const name of ['setAutoPoll', 'autoPollOn', 'ownerRefreshDue', 'ownerFirstLoad']) assert.equal(st[name], undefined, `${name} убран`);
+  // Фоновый цикл после перезапуска только поднимает профиль с диска (в тестах диска нет — запросов тоже)
+  const saved = { member: state.member };
+  try { state.member = {}; await st.ownerBackgroundTick(); } finally { Object.assign(state, saved); }
 });

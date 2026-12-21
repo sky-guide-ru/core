@@ -795,5 +795,9 @@
  "Удочкам — Impaling и новая Looting: урон и Magic Find по Sea Creatures.": "Fishing rods get Impaling and the new Looting: damage and Magic Find against Sea Creatures.",
  "Профиль обновляется при открытии": "The profile refreshes when opened",
  "Открытый ник, перезагрузка страницы или вход на сайт подтягивают свежий профиль, если он старше 10 минут.": "Opening a nickname, reloading the page or signing in pulls a fresh profile if it is older than 10 minutes.",
- "Кнопка «Обновить» справа вверху обновляет профиль сразу, не чаще раза в минуту.": "The «Refresh» button in the top right refreshes the profile right away, at most once a minute."
+ "Кнопка «Обновить» справа вверху обновляет профиль сразу, не чаще раза в минуту.": "The «Refresh» button in the top right refreshes the profile right away, at most once a minute.",
+ "«Заработок» по своим замерам": "«Money» from your own measurements",
+ "В окне способа в [Заработке](money) можно вручную вписать свои замеры: время игры и заработанные монеты.": "In the method window in [Money](money) you can enter your own measurements by hand: playtime and coins earned.",
+ "Bal Pet после 0.28 падает Common, редкость поднимает Kat; токенов Heart of the Forest — 17.": "After 0.28 the Bal Pet drops as Common and Kat raises its rarity; Heart of the Forest has 17 tokens.",
+ "Kat считается по спросу и реальной скорости сделок; снайп аукциона позже удалён с сайта.": "Kat is counted by demand and a realistic deal pace; auction sniping was later removed from the site."
 }

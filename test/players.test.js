@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlayers, readViewRequest } from '../src/players.js';
+import { createPlayers as createPlayersRaw, readViewRequest } from '../src/players.js';
+// По умолчанию в тестах человек сам открыл профиль (open); тихие запросы страниц передают open: false
+const createPlayers = o => { const p = createPlayersRaw(o); return { ...p, get: (r, opts = {}) => p.get(r, { open: true, ...opts }) }; };
 import { createLiveAdvisor, createMockClient } from '../src/live-advisor/index.js';
 
 const OWNER = { uuid: 'a'.repeat(32), name: 'OwnerCat' };
@@ -9,7 +11,7 @@ const NIGHTO = { uuid: 'c'.repeat(32), name: 'Nightowl' };
 const prof = (id, name, members, selected = false) => ({ profile_id: id, cute_name: name, selected, members: Object.fromEntries(members.map(u => [u, { profile: { last_save: 1 } }])) });
 const ZUCCHINI = prof('m1', 'Zucchini', [OWNER.uuid, NIGHTO.uuid], true);
 
-function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, autoRefresh } = {}) {
+function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, snapshot } = {}) {
   let now = 1_000_000;
   const calls = { profiles: [], garden: 0, museum: 0, mojang: 0, session: 0 };
   const owner = { player: OWNER, member: { profileName: 'Zucchini', profileId: 'm1' }, raw: { resp: { profiles: [ZUCCHINI, prof('o2', 'Kiwi', [OWNER.uuid])] }, at: now, profileId: 'm1', garden: { level: 15 }, museum: { members: { [OWNER.uuid]: { value: 1 }, [NIGHTO.uuid]: { value: 2 } } } } };
@@ -18,7 +20,7 @@ function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, 
     clock: () => now,
     ttlMs,
     guildFor,
-    autoRefresh,
+    snapshot,
     api: {
       resolveUuid: async n => { calls.mojang++; const p = [FRND, NIGHTO].find(x => x.name.toLowerCase() === n.toLowerCase()); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
       resolveName: async uuid => { calls.session++; const p = [OWNER, FRND, NIGHTO].find(x => x.uuid === uuid); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
@@ -90,19 +92,17 @@ test('свой другой профиль (Kiwi) — из сырого отве
   assert.equal(calls.mojang, 0);
 });
 
-test('кэш: пока свежо — без запросов; устарело — отдаёт старое сразу и обновляет в фоне', async () => {
+test('кэш: открытие свежего (до 10 минут) профиля — без запросов; устаревшего — свежие данные', async () => {
   const { players, calls, tick } = setup();
   await players.get({ player: 'Friend4ik', profile: 'Pomegranate' });
   tick(60_000);
   await players.get({ player: 'Friend4ik', profile: 'Pomegranate' });
   assert.equal(calls.profiles.length, 1);
-  tick(200_000);
+  tick(10 * 60_000);
   const v = await players.get({ player: 'Friend4ik', profile: 'Pomegranate' });
-  assert.ok(v.member, 'старые данные отданы сразу');
-  await v.loading;
-  assert.equal(calls.profiles.length, 2);
+  assert.ok(v.member);
+  assert.equal(calls.profiles.length, 2, 'открыли через 11 минут — свежие данные');
 });
-
 test('лимит API: при исчерпанном запасе новый игрок не грузится, а уже открытый отдаётся из кэша', async () => {
   const s = setup();
   await s.players.get({ player: 'Friend4ik', profile: 'Pomegranate' });
@@ -214,19 +214,17 @@ test('кэш сырых ответов Hypixel не растёт с каждым
   assert.equal(players.stats().rawProfiles, 1, 'старше часа — выкинуты');
 });
 
-test('вкладка в фоне (passive): кэш без обновления, видимая — обновляет устаревший', async () => {
+test('вкладка в фоне (passive): только кэш, даже устаревший и даже с пометкой «открыли»', async () => {
   const { players, calls, tick } = setup();
   await players.get({ player: 'Friend4ik', profile: '' });
   assert.equal(calls.profiles.length, 1);
-  tick(200_000);
+  tick(60 * 60_000);
   await players.get({ player: 'Friend4ik', profile: '' }, { passive: true });
   await new Promise(r => setImmediate(r));
   assert.equal(calls.profiles.length, 1, 'фоновая вкладка лимит не тратит');
   await players.get({ player: 'Friend4ik', profile: '' });
-  await new Promise(r => setImmediate(r));
-  assert.equal(calls.profiles.length, 2);
+  assert.equal(calls.profiles.length, 2, 'видимая вкладка, человек открыл — обновляет');
 });
-
 test('вкладка в фоне и профиля нет в памяти: без запросов в Hypixel, ошибка PASSIVE', async () => {
   const { players, calls } = setup();
   await assert.rejects(players.get({ player: 'Friend4ik', profile: '' }, { passive: true }), e => e.code === 'PASSIVE');
@@ -378,26 +376,76 @@ test('после 429 от Mojang новые ники не спрашиваютс
   assert.equal(asked, 2);
 });
 
-test('автоопрос выключен: устаревший профиль не обновляется сам, только кнопкой «Обновить»', async () => {
-  let auto = false;
-  const { players, calls, tick } = setup({ autoRefresh: () => auto });
+test('тихие запросы страниц (таймер, сравнение) — только кэш: устаревший профиль не обновляется, «Обновить» — да', async () => {
+  const { players, calls, tick } = setup();
+  const quiet = { open: false };
   await players.get({ player: 'Friend4ik', profile: '' });
   assert.equal(calls.profiles.length, 1, 'первое открытие — один запрос');
-  tick(60 * 60_000);
-  await players.get({ player: 'Friend4ik', profile: '' });
+  for (let i = 0; i < 60; i++) { tick(60_000); await players.get({ player: 'Friend4ik', profile: '' }, quiet); }
   await new Promise(r => setImmediate(r));
-  assert.equal(calls.profiles.length, 1, 'час спустя — кэш, без запроса');
+  assert.equal(calls.profiles.length, 1, 'час тихих перечитываний раз в минуту — ни одного запроса');
   await players.get({ player: 'Friend4ik', profile: '' }, { force: true });
   assert.equal(calls.profiles.length, 2, 'кнопка «Обновить» спрашивает Hypixel');
-  auto = true;
-  tick(60 * 60_000);
-  await players.get({ player: 'Friend4ik', profile: '' });
-  await new Promise(r => setImmediate(r));
-  assert.equal(calls.profiles.length, 3, 'автоопрос включён — устаревший профиль обновляется в фоне');
 });
 
-test('автоопрос выключен: открытие профиля человеком берёт свежие данные, если сохранённым больше 10 минут', async () => {
-  const { players, calls, tick } = setup({ autoRefresh: () => false });
+test('тихий запрос после вытеснения из памяти: ни одного запроса в Hypixel, ошибка NOT_OPENED', async () => {
+  let now = 1_000_000;
+  const calls = { profiles: 0, garden: 0, museum: 0, status: 0, rank: 0, guild: 0 };
+  const players = createPlayers({
+    owner: () => ({ player: OWNER, member: null, raw: null }),
+    clock: () => now, maxViews: 60,
+    statusFor: async () => { calls.status++; return null; },
+    rankFor: async () => { calls.rank++; return null; },
+    guildFor: async () => { calls.guild++; return null; },
+    api: {
+      resolveUuid: async n => ({ uuid: n.toLowerCase().padEnd(32, 'x'), name: n }),
+      resolveName: async uuid => ({ uuid, name: 'x' }),
+      getProfiles: async uuid => { calls.profiles++; return { profiles: [prof('p' + uuid, 'Apple', [uuid], true)] }; },
+      getGarden: async () => { calls.garden++; return {}; }, getMuseum: async () => { calls.museum++; return { members: {} }; }, keyedCallsRecent: () => 0,
+    },
+    parse: { parseMember: async (p, uuid) => ({ profileId: p.profile_id, profileName: p.cute_name, uuid }), parseGarden: () => ({}) },
+    analyze: () => ({ roadmap: [] }),
+  });
+  await players.get({ player: 'First', profile: '' });
+  for (let i = 0; i < 60; i++) { now += 1000; await players.get({ player: `Other${i}`, profile: '' }); }
+  now += 11 * 60_000;
+  const before = { ...calls };
+  await assert.rejects(players.get({ player: 'First', profile: '' }, { open: false }), e => e.code === 'NOT_OPENED');
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(calls, before, 'ни профиля, ни Garden/музея/статуса/ранга/гильдии');
+  await players.get({ player: 'First', profile: '' });
+  assert.equal(calls.profiles, before.profiles + 1, 'человек открыл снова — загрузка');
+});
+
+test('после перезапуска (пустая память) тихий запрос не грузит профиль, открытие — грузит', async () => {
+  const { players, calls } = setup();
+  await assert.rejects(players.get({ player: 'Friend4ik', profile: '' }, { open: false }), e => e.code === 'NOT_OPENED');
+  assert.equal(calls.profiles.length + calls.garden + calls.museum, 0);
+  assert.equal(players._views.size, 0);
+  const v = await players.get({ player: 'Friend4ik', profile: '' });
+  assert.ok(v.member);
+});
+
+test('точка графика — только при новых данных Hypixel и со временем этих данных', async () => {
+  const { players, calls, tick } = setup({ snapshot: m => ({ t: 0, profile: m.profileName, skills: {}, slayers: {}, mp: 0, sb: 1, cata: 0, coins: 0 }) });
+  const P = { player: 'Friend4ik', profile: '' };
+  const v = await players.get(P);
+  assert.equal(v.history.length, 1, 'первые данные — точка');
+  const t0 = v.history[0].t;
+  tick(5 * 60_000);
+  await players.get(P, { open: false });
+  await players.get(P);
+  assert.equal(v.history.length, 1, 'кэш — без новых точек');
+  tick(2 * 3600_000);
+  await players.get(P, { open: false });
+  assert.equal(v.history.length, 1, 'два часа тихих перечитываний — без новых точек');
+  await players.get(P);
+  assert.equal(calls.profiles.length, 2);
+  assert.equal(v.history.length, 2, 'открыли — новые данные, новая точка');
+  assert.equal(v.history[1].t - t0, 5 * 60_000 + 2 * 3600_000, 'время точки — время ответа Hypixel');
+});
+test('открытие профиля человеком берёт свежие данные, если сохранённым больше 10 минут', async () => {
+  const { players, calls, tick } = setup();
   const P = { player: 'Friend4ik', profile: '' };
   await players.get(P, { open: true });
   assert.equal(calls.profiles.length, 1, 'первое открытие — один запрос');
@@ -405,7 +453,7 @@ test('автоопрос выключен: открытие профиля че�
   await players.get(P, { open: true });
   assert.equal(calls.profiles.length, 1, '5 минут — кэш');
   tick(6 * 60_000);
-  await players.get(P);
+  await players.get(P, { open: false });
   assert.equal(calls.profiles.length, 1, 'тихое перечитывание (без open) — кэш, даже устаревший');
   await players.get(P, { open: true, passive: true });
   assert.equal(calls.profiles.length, 1, 'фоновая вкладка — кэш');

@@ -17,7 +17,6 @@ export const config = {
   player: (process.env.PLAYER || 'Steve').trim(),
   profileName: (process.env.PROFILE || '').trim(),
   port: Number(process.env.PORT || 3000),
-  profileRefresh: Math.max(30, Number(process.env.PROFILE_REFRESH || 60)) * 1000,
   bazaarRefresh: 60_000,
   // Как часто брать цены Bazaar для свечей «Рынка» (Hypixel обновляет их примерно раз в 20 с). Пересчёт советов — по-прежнему раз в минуту
   bazaarTick: Math.max(10, Number(process.env.BAZAAR_TICK || 20)) * 1000,
