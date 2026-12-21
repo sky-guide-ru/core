@@ -578,7 +578,7 @@
       "max": 5,
       "combineMax": 5,
       "ultimate": true,
-      "what": "статы за каждого игрока рядом",
+      "what": "Combat-статы за каждого игрока рядом (до 20)",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Legion"
     },
     "green_thumb": {
@@ -596,6 +596,15 @@
       "what": "Health и True Defense по цифрам Accessory Power",
       "from": "IV — рецепт с коллекции Chili Pepper V, V — две книги IV",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cayenne"
+    },
+    "ultimate_bobbin_time": {
+      "name": "Bobbin' Time",
+      "max": 5,
+      "combineMax": 5,
+      "ultimate": true,
+      "what": "Fishing Stats, Tracking и Magic Find по Sea Creatures за каждый поплавок рядом (до 5)",
+      "from": "III — рецепт из Bobbin' Scriptures и 6 Water Orb, дальше объединять до V",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Bobbin%27_Time"
     }
   },
   "_names": "Название в игре для id, которые переименованы, но в наборы не входят (для списка «все чары» на странице вики).",
@@ -784,7 +793,7 @@
         "feather_falling",
         "sugar_rush"
       ],
-      "ult": "ultimate_legion"
+      "ult": null
     },
     "armor_fishing": {
       "core": [
@@ -802,7 +811,7 @@
         "depth_strider",
         "sugar_rush"
       ],
-      "ult": "ultimate_legion"
+      "ult": "ultimate_bobbin_time"
     },
     "armor_farming": {
       "core": [

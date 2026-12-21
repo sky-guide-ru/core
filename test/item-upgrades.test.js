@@ -245,3 +245,14 @@ test('Equipment: Green Thumb и на перчатки (вики: «all Equipment
   const plan = planItemUpgrades({ id: 'TEST_GLOVES', rarity: 'LEGENDARY', enchants: {}, upgrades: [], lore: ['§7Farming Fortune: §a+5', '', '§6§lLEGENDARY GLOVES'] }, c);
   assert.ok(step(plan, 'ench:green_thumb'));
 });
+
+test('Ульта брони: Mining — без Legion (только Combat-статы), Fishing — Bobbin\' Time (вики Ultimate Enchantments)', () => {
+  const c = { ...GEAR_CTX, constants: { ...GEAR_CTX.constants, enchants: { ...GEAR_CTX.constants.enchants, enchants: { HELMET: ['protection', 'growth', 'ultimate_legion', 'ultimate_bobbin_time'] } } } };
+  const mk = lore => planItemUpgrades({ id: 'TEST_HELMET', rarity: 'LEGENDARY', enchants: {}, upgrades: [], lore }, c);
+  const mining = mk(['§7Mining Fortune: §a+30', '', '§6§lLEGENDARY HELMET']);
+  assert.ok(!step(mining, 'ench:ultimate_legion'));
+  const fishing = mk(['§7Sea Creature Chance: §a+3', '', '§6§lLEGENDARY HELMET']);
+  assert.ok(step(fishing, 'ench:ultimate_bobbin_time'));
+  assert.ok(!step(fishing, 'ench:ultimate_legion'));
+  assert.ok(step(mk(['§7Strength: §c+30', '', '§6§lLEGENDARY HELMET']), 'ench:ultimate_legion'), 'боевая броня — Legion');
+});
