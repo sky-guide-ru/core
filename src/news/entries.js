@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-20-gear-enchants', date: '2026-12-20', kind: 'fix', title: 'Советы по улучшению оружия и брони',
+    items: [
+      'Убранные из игры Chance, Divine Gift и старая Looting не советуются; новая Looting — до VII.',
+      'Названия как в игре: Drain, Gravity, Dragon Tracer, Duplex; Endcap Pointy Eye, Severed Hand и другие.',
+      'Броня Farming — Pesterminator, Foraging — Forest Pledge; Equipment — Green Thumb или Cayenne.',
+      'Master Star — только на вещи Dungeons; Recombobulator на Divine, Power Orb и Flare не советуется.',
+    ],
+  },
+  {
     id: '2026-12-20-tool-enchants', date: '2026-12-20', kind: 'fix', title: 'Чары инструментов — под культуру',
     items: [
       'Мотыге для Wheat советуется Turbo-Wheat, Melon Dicer — Turbo-Melon; чужая Turbo помечается к замене.',

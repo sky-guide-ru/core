@@ -6,7 +6,7 @@ import { planItemUpgrades, classify, bestReforge } from '../src/analysis/item-up
 const constants = {
   enchants: {
     enchants: {
-      BOW: ['power', 'cubism', 'overload', 'punch', 'ultimate_soul_eater', 'ultimate_duplex', 'toxophilite'],
+      BOW: ['power', 'cubism', 'overload', 'punch', 'ultimate_soul_eater', 'ultimate_duplex', 'ultimate_reiterate', 'toxophilite', 'chance', 'divine_gift', 'aiming'],
       SWORD: ['sharpness', 'smite', 'critical', 'knockback', 'ultimate_wise', 'ultimate_soul_eater', 'experience', 'champion'],
       CHESTPLATE: ['protection', 'blast_protection', 'growth', 'ultimate_legion', 'ultimate_wisdom'],
     },
@@ -61,8 +61,8 @@ test('Terminator: звёзды, мастер-звёзды, книги, чары 
   assert.equal(plan.kind, 'weapon');
   assert.equal(plan.role, 'archer');
   assert.equal(step(plan, 'stars').done, true);
-  assert.equal(step(plan, 'mstar:1').cost, 10e6);
-  assert.equal(step(plan, 'mstar:2').locked, 'сначала предыдущие');
+  // Terminator не Dungeon-вещь: Master Star на него не ставится (вики «First Master Star»: only Dungeon items)
+  assert.ok(!step(plan, 'mstar:1'));
   assert.equal(step(plan, 'hpb').done, true);
   assert.equal(step(plan, 'fpb').cost, 5 * 1.2e6);
   assert.equal(step(plan, 'recomb').cost, 8e6);
@@ -78,13 +78,14 @@ test('Terminator: звёзды, мастер-звёзды, книги, чары 
   assert.equal(step(plan, 'reforge').done, true);
   // Порядок: заблокированные шаги в конце, номера идут подряд
   assert.deepEqual(plan.todo.map(s => s.order), plan.todo.map((_, i) => i + 1));
-  assert.ok(plan.todo.findIndex(s => s.locked) > plan.todo.findIndex(s => s.key === 'mstar:1'));
   assert.ok(plan.missingCost > 0 && plan.score > 0 && plan.score < 100);
 });
 
 test('Terminator без ультимейт-чары: советуется Duplex; без реформы — лучшая по статам', () => {
   const plan = planItemUpgrades({ id: 'TERMINATOR', rarity: 'LEGENDARY', stars: 2, enchants: {}, upgrades: [], lore: NEU.TERMINATOR.lore }, ctx);
-  assert.ok(step(plan, 'ench:ultimate_duplex'));
+  // У Duplex в API id ULTIMATE_REITERATE (вики «Duplex»), ULTIMATE_DUPLEX в игре нет
+  assert.equal(step(plan, 'ench:ultimate_reiterate')?.title, 'Ultimate Duplex V');
+  assert.ok(!step(plan, 'ench:ultimate_duplex'));
   const r = step(plan, 'reforge');
   assert.equal(r.target, 'Spiritual');
   assert.equal(r.cost, 2e6 + 250000);
@@ -116,6 +117,10 @@ test('Броня: реформа с бонусом за Catacombs, самоцв�
   assert.equal(step(plan, 'reforge').done, true);
   assert.equal(step(plan, 'mstar:2').done, true);
   assert.equal(step(plan, 'mstar:3').done, false);
+  assert.equal(step(plan, 'mstar:3').cost, 40e6);
+  assert.equal(step(plan, 'mstar:4').locked, 'сначала предыдущие');
+  assert.ok(plan.todo.findIndex(s => s.locked) > plan.todo.findIndex(s => s.key === 'mstar:3'));
+  assert.match(step(plan, 'stars').why, /\+10% к статам в Catacombs/);
   assert.ok(!step(plan, 'ench:protection'), 'уже стоит Blast Protection — Protection не советуем');
   assert.ok(step(plan, 'ench:blast_protection'));
   // Flawless → Perfect: доплата = Perfect − цена старого камня
@@ -166,4 +171,88 @@ test('Питомец: уровень, редкость (Tier Boost), предм�
   const maxed = planItemUpgrades({ isPet: true, id: 'ENDER_DRAGON;4', type: 'ENDER_DRAGON', tier: 'LEGENDARY', exp: 1, level: 100, maxLevel: 100, heldItem: 'MINOS_RELIC' }, ctx);
   assert.equal(maxed.score, 100);
   assert.equal(maxed.todo.length, 0);
+});
+
+// ── Чары оружия/брони/снаряжения из справочника (catalog/data/gear-enchant-facts.json, сверено с вики 20.12.2026) ──
+const GEAR_CTX = {
+  ...ctx,
+  constants: {
+    ...constants,
+    enchants: {
+      enchants: {
+        SWORD: ['sharpness', 'critical', 'ender_slayer', 'looting', 'chance', 'syphon', 'divine_gift', 'dragon_hunter', 'experience', 'ultimate_soul_eater'],
+        BOOTS: ['protection', 'growth', 'pesterminator', 'sugar_rush'],
+        BELT: ['green_thumb', 'cayenne'], DEPLOYABLE: [],
+      },
+      enchant_pools: [],
+      enchants_xp_cost: { sharpness: [1, 2, 3, 4, 5, 6, 7], critical: [1, 2, 3, 4, 5, 6, 7], ender_slayer: [1, 2, 3, 4, 5, 6, 7], looting: [1, 2, 3, 4, 5], experience: [1, 2, 3, 4] },
+    },
+  },
+};
+const plain = (id, lore, enchants = {}) => planItemUpgrades({ id, rarity: 'LEGENDARY', enchants, upgrades: [], lore }, GEAR_CTX);
+
+test('Меч: снятые из игры чары не советуются, Looting (Legacy) → замена на новую Looting', () => {
+  const plan = plain('TEST_SWORD', ['§7Damage: §c+100', '', '§6§lLEGENDARY SWORD'], { looting: 4, critical: 6, ender_slayer: 6 });
+  for (const k of ['chance', 'divine_gift', 'luck']) assert.ok(!step(plan, `ench:${k}`), `${k} убрана из игры`);
+  const loot = step(plan, 'ench:looting_new');
+  assert.ok(loot, 'вместо старой Looting — новая (Magic Find)');
+  assert.match(loot.current, /Looting.*замени/i);
+  // Drain (бывш. Syphon) и Gravity (бывш. Dragon Hunter) — новыми именами
+  assert.match(step(plan, 'ench:syphon').title, /^Drain/);
+  assert.match(step(plan, 'ench:dragon_hunter').title, /^Gravity/);
+  // Critical VI → Critical VII через Pointy Eye; Ender Slayer VII через End Stone Idol
+  assert.ok([...plan.todo, ...plan.done].some(s => /Pointy Eye/.test(`${s.title} ${s.note || ''} ${s.how || ''}`)));
+  assert.ok([...plan.todo, ...plan.done].some(s => /End Stone Idol/.test(`${s.title} ${s.note || ''} ${s.how || ''}`)));
+});
+
+test('Броня Farming: Pesterminator, а не боевые Protection/Growth', () => {
+  const plan = plain('TEST_FARM_BOOTS', ['§7Farming Fortune: §a+30', '', '§6§lLEGENDARY BOOTS']);
+  assert.ok(step(plan, 'ench:pesterminator'));
+  assert.ok(!step(plan, 'ench:protection') && !step(plan, 'ench:growth'));
+});
+
+test('Equipment: Green Thumb для Farming, Cayenne для боя', () => {
+  assert.ok(step(plain('TEST_FARM_BELT', ['§7Farming Fortune: §a+5', '', '§6§lLEGENDARY BELT']), 'ench:green_thumb'));
+  assert.ok(step(plain('TEST_BELT', ['§7Strength: §c+5', '', '§6§lLEGENDARY BELT']), 'ench:cayenne'));
+});
+
+test('Deployable (Power Orb, Flare): без Hot Potato, Art of War и чар', () => {
+  const plan = plain('TEST_ORB', ['§7Strength: §c+5', '', '§6§lLEGENDARY DEPLOYABLE']);
+  assert.equal(plan.kind, 'deployable');
+  for (const k of ['hpb', 'fpb', 'aow', 'stats_book', 'recomb']) assert.ok(!step(plan, k), `${k} на Deployable не ставится`);
+});
+
+test('Recombobulator не советуется на Divine; Blacksmith — 500 монет за случайный ролл', () => {
+  const div = planItemUpgrades({ id: 'TERMINATOR', rarity: 'DIVINE', enchants: {}, upgrades: [], lore: NEU.TERMINATOR.lore }, ctx);
+  assert.ok(!step(div, 'recomb'), 'Divine → Special только через Centauri');
+  const it = { id: 'HYPERION', rarity: 'LEGENDARY', enchants: {}, upgrades: [], lore: NEU.HYPERION.lore };
+  const r = bestReforge(it, classify(it, ctx.getItem(it.id), ctx.member), ctx);
+  // Heroic — реформа Blacksmith (без камня): в фикстуре она одна на SWORD → 1 ролл × 500
+  const heroic = [r.best, ...r.alternatives].find(o => o.name === 'Heroic');
+  assert.equal(heroic.stone, null);
+  assert.equal(heroic.cost, 500);
+});
+
+test('Меч: Smite и Bane of Arthropods советуются вместе с Sharpness, VII — через Severed Hand / Ensnared Snail', () => {
+  const c = { ...GEAR_CTX, constants: { ...GEAR_CTX.constants, enchants: { ...GEAR_CTX.constants.enchants, enchants: { SWORD: ['sharpness', 'smite', 'bane_of_arthropods'] } } } };
+  const plan = planItemUpgrades({ id: 'TEST_SWORD', rarity: 'LEGENDARY', enchants: { sharpness: 7, smite: 6 }, upgrades: [], lore: ['§7Damage: §c+100', '', '§6§lLEGENDARY SWORD'] }, c);
+  assert.ok(step(plan, 'ench:bane_of_arthropods'));
+  assert.ok([...plan.todo, ...plan.done].some(s => /Severed Hand/.test(`${s.title} ${s.note || ''} ${s.how || ''}`)));
+});
+
+test('Equipment: Green Thumb и на перчатки (вики: «all Equipment»)', () => {
+  const c = { ...GEAR_CTX, constants: { ...GEAR_CTX.constants, enchants: { ...GEAR_CTX.constants.enchants, enchants: { GLOVES: ['cayenne', 'prosperity'] } } } };
+  const plan = planItemUpgrades({ id: 'TEST_GLOVES', rarity: 'LEGENDARY', enchants: {}, upgrades: [], lore: ['§7Farming Fortune: §a+5', '', '§6§lLEGENDARY GLOVES'] }, c);
+  assert.ok(step(plan, 'ench:green_thumb'));
+});
+
+test('Ульта брони: Mining — без Legion (только Combat-статы), Fishing — Bobbin\' Time (вики Ultimate Enchantments)', () => {
+  const c = { ...GEAR_CTX, constants: { ...GEAR_CTX.constants, enchants: { ...GEAR_CTX.constants.enchants, enchants: { HELMET: ['protection', 'growth', 'ultimate_legion', 'ultimate_bobbin_time'] } } } };
+  const mk = lore => planItemUpgrades({ id: 'TEST_HELMET', rarity: 'LEGENDARY', enchants: {}, upgrades: [], lore }, c);
+  const mining = mk(['§7Mining Fortune: §a+30', '', '§6§lLEGENDARY HELMET']);
+  assert.ok(!step(mining, 'ench:ultimate_legion'));
+  const fishing = mk(['§7Sea Creature Chance: §a+3', '', '§6§lLEGENDARY HELMET']);
+  assert.ok(step(fishing, 'ench:ultimate_bobbin_time'));
+  assert.ok(!step(fishing, 'ench:ultimate_legion'));
+  assert.ok(step(mk(['§7Strength: §c+30', '', '§6§lLEGENDARY HELMET']), 'ench:ultimate_legion'), 'боевая броня — Legion');
 });

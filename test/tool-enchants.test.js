@@ -40,6 +40,9 @@ test('Полный набор Farming Tool: Harvesting VI, Dedication IV, Cultiv
   assert.match(gourd.locked, /Turbo-Wheat V/);
   assert.ok(!ench(p).some(s => /sunset/.test(s.key)), 'Sunset — чара брони');
   assert.ok(!byKey(plan('MELON_DICER_3', 'EPIC FARMING TOOL'), 'replenish'), 'Melon не пересаживают');
+  // вики Basket of Seeds: Sunflower, Moonflower и Wild Rose сажаются на Farmland из своего предмета — Replenish нужен
+  assert.ok(byKey(plan('THEORETICAL_HOE_SUNFLOWER_3', 'EPIC FARMING TOOL'), 'replenish'), 'Sunflower пересаживается');
+  assert.ok(byKey(plan('THEORETICAL_HOE_WILD_ROSE_3', 'EPIC FARMING TOOL'), 'replenish'), 'Wild Rose пересаживается');
 });
 
 test('Eclipse Sickle: Turbo-Sunflower или Turbo-Moonflower, одна', () => {

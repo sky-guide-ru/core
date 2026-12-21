@@ -248,3 +248,9 @@ test('Ferocity вне Hitshield у Voidgloom делится на 4, Crit Chance 
   // крит только в четверти выстрелов: средний удар = 0.75 × обычный + 0.25 × крит (×2) = 1.25 обычного, у меча — 2
   near(bow.avg / full.avg, 1.25 / 2, 0.01);
 });
+
+test('Smite под Undead-босса советуется и при Sharpness на мече (вики: не взаимоисключающие)', () => {
+  const w = { id: 'TEST_SWORD', name: 'Sword', reforge: 'fabled', hpb: 10, enchants: { sharpness: 7 } };
+  const hints = upgradeHints({ weapon: { item: w } }, { types: ['undead'] });
+  assert.ok(hints.some(h => /^Smite VI/.test(h)), hints.join(' | '));
+});

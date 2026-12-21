@@ -1,0 +1,847 @@
+{
+  "_about": "Чары оружия, брони и снаряжения: как чара называется в игре сейчас, какой уровень даёт книга, чем добивать выше (Endcap), что даёт, какие чары убраны из игры. Ключ — id чары в API (ENCHANTMENT_<KEY>): после переименований id остался старым (syphon = Drain, dragon_hunter = Gravity, aiming = Dragon Tracer, ultimate_reiterate = Duplex). Сверено с hypixelskyblock.minecraft.wiki 20.12.2026: страницы Enchantments/Sword, Enchantments/Bow, Enchantments/Armor, Enchantments/Equipment, Endcaps и страницы чар (ссылка wiki у каждой). Уровни сверены с книгами NEU (<KEY>;<уровень>). Чары инструментов — в tool-enchant-facts.json.",
+  "checked": "2026-12-20",
+  "enchants": {
+    "sharpness": {
+      "name": "Sharpness",
+      "max": 7,
+      "combineMax": 5,
+      "what": "больше урона в ближнем бою",
+      "from": "VI — Experiments или Tomioka; VII — Experiments или Inferno Demonlord IV (0,05%)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sharpness"
+    },
+    "smite": {
+      "name": "Smite",
+      "max": 6,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "SEVERED_HAND",
+          "itemName": "Severed Hand"
+        }
+      ],
+      "what": "урон по Undead, Wither и Skeletal мобам (почти все мобы Catacombs)",
+      "from": "VI — дроп с Revenant Horror III–V; VII — Severed Hand с Revenant Horror V",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Smite"
+    },
+    "bane_of_arthropods": {
+      "name": "Bane of Arthropods",
+      "max": 6,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "ENSNARED_SNAIL",
+          "itemName": "Ensnared Snail"
+        }
+      ],
+      "what": "урон по Arthropod мобам (пауки, Tarantula)",
+      "from": "VI — дроп с Tarantula Broodfather III–V; VII — Ensnared Snail с Tarantula Broodfather V",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Bane_of_Arthropods"
+    },
+    "critical": {
+      "name": "Critical",
+      "max": 6,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "POINTY_EYE",
+          "itemName": "Pointy Eye"
+        }
+      ],
+      "what": "больше Crit Damage",
+      "from": "VI — редкий дроп с Sven Packmaster III–V (0,25%); VII — Pointy Eye с Sven Packmaster V (с 0.28 вместо книги)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Critical"
+    },
+    "cubism": {
+      "name": "Cubism",
+      "max": 6,
+      "combineMax": 5,
+      "what": "урон по Creeper, Slime и Magma Cube",
+      "from": "VI — Experiments",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cubism"
+    },
+    "ender_slayer": {
+      "name": "Ender Slayer",
+      "max": 6,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "ENDSTONE_IDOL",
+          "itemName": "End Stone Idol"
+        }
+      ],
+      "what": "урон по Ender-мобам",
+      "from": "VI — Pearl Dealer; VII — End Stone Idol с Voidgloom Seraph IV",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Slayer"
+    },
+    "execute": {
+      "name": "Execute",
+      "max": 6,
+      "combineMax": 5,
+      "what": "урон по мобам с малым запасом здоровья",
+      "from": "VI — Experiments или Dark Auction",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Execute"
+    },
+    "prosecute": {
+      "name": "Prosecute",
+      "max": 6,
+      "combineMax": 5,
+      "what": "урон по мобам с большим запасом здоровья",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Prosecute"
+    },
+    "experience": {
+      "name": "Experience",
+      "max": 5,
+      "combineMax": 3,
+      "what": "шанс получить двойной опыт с мобов",
+      "from": "IV — Joyful Viking, V — Frozen Alex",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Experience_(Enchantment)"
+    },
+    "fire_aspect": {
+      "name": "Fire Aspect",
+      "max": 3,
+      "combineMax": 2,
+      "what": "поджигает цель, урон огнём каждую секунду",
+      "from": "III — Millennia-Aged Blaze (0,1%)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fire_Aspect"
+    },
+    "first_strike": {
+      "name": "First Strike",
+      "max": 5,
+      "combineMax": 4,
+      "what": "урон по первому удару",
+      "from": "V — Experiments",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/First_Strike"
+    },
+    "triple_strike": {
+      "name": "Triple-Strike",
+      "max": 5,
+      "combineMax": 4,
+      "what": "урон по первым трём ударам",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Triple-Strike"
+    },
+    "giant_killer": {
+      "name": "Giant Killer",
+      "max": 7,
+      "combineMax": 5,
+      "what": "урон по мобам, у которых здоровья больше, чем у игрока",
+      "from": "VI — Experiments или Dark Auction; VII — Experiments или сундуки Master Mode F6",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Giant_Killer"
+    },
+    "titan_killer": {
+      "name": "Titan Killer",
+      "max": 7,
+      "combineMax": 5,
+      "what": "урон по мобам с большой Defense",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Titan_Killer"
+    },
+    "impaling": {
+      "name": "Impaling",
+      "max": 5,
+      "combineMax": 5,
+      "what": "урон по водным мобам",
+      "from": "Enchantment Table",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Impaling"
+    },
+    "lethality": {
+      "name": "Lethality",
+      "max": 6,
+      "combineMax": 5,
+      "what": "снижает Defense цели",
+      "from": "VI — сундуки Catacombs F5",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Lethality"
+    },
+    "looting_new": {
+      "name": "Looting",
+      "max": 7,
+      "combineMax": 5,
+      "what": "Magic Find",
+      "from": "VI — Einary, VII — Sphinx",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Looting"
+    },
+    "scavenger": {
+      "name": "Scavenger",
+      "max": 5,
+      "combineMax": 3,
+      "endcaps": [
+        {
+          "level": 6,
+          "item": "GOLDEN_BOUNTY",
+          "itemName": "Golden Bounty"
+        }
+      ],
+      "what": "монеты за убийство",
+      "from": "IV — Einary, V — Experiments или Tomioka; VI — Golden Bounty у Liz",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Scavenger"
+    },
+    "syphon": {
+      "name": "Drain",
+      "max": 5,
+      "combineMax": 3,
+      "what": "Vitality за каждый удар",
+      "from": "IV–V — Experiments; V ещё у Vargul the Unearthed",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Drain"
+    },
+    "life_steal": {
+      "name": "Life Steal",
+      "max": 5,
+      "combineMax": 3,
+      "what": "лечение за каждый удар",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Life_Steal"
+    },
+    "mana_steal": {
+      "name": "Mana Steal",
+      "max": 3,
+      "what": "возвращает часть Mana за удар",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Mana_Steal"
+    },
+    "thunderlord": {
+      "name": "Thunderlord",
+      "max": 7,
+      "combineMax": 5,
+      "what": "молния каждым третьим ударом",
+      "from": "VI — Undead (Watcher) с модификатором Stormy в Catacombs; VII — Experiments или Master Mode F7",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Thunderlord"
+    },
+    "thunderbolt": {
+      "name": "Thunderbolt",
+      "max": 7,
+      "combineMax": 5,
+      "what": "молния каждым третьим ударом по мобам рядом",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Thunderbolt"
+    },
+    "vampirism": {
+      "name": "Vampirism",
+      "max": 6,
+      "combineMax": 5,
+      "what": "лечение за убийство",
+      "from": "VI — Spooky Festival",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Vampirism"
+    },
+    "venomous": {
+      "name": "Venomous",
+      "max": 6,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 7,
+          "item": "FATEFUL_STINGER",
+          "itemName": "Fateful Stinger"
+        }
+      ],
+      "what": "замедляет цель и наносит урон ядом",
+      "from": "VI — Experiments; VII — Fateful Stinger",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Venomous"
+    },
+    "cleave": {
+      "name": "Cleave",
+      "max": 6,
+      "combineMax": 5,
+      "what": "часть урона по мобам рядом с целью",
+      "from": "VI — Experiments",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cleave"
+    },
+    "dragon_hunter": {
+      "name": "Gravity",
+      "max": 6,
+      "combineMax": 5,
+      "what": "урон по летающим мобам",
+      "from": "VI — Pearl Dealer",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Gravity"
+    },
+    "smoldering": {
+      "name": "Smoldering",
+      "max": 6,
+      "combineMax": 5,
+      "what": "урон по Infernal-мобам",
+      "from": "I–V — Enchantment Table, VI — дроп с Inferno Demonlord",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Smoldering"
+    },
+    "tabasco": {
+      "name": "Tabasco",
+      "max": 3,
+      "combineMax": 3,
+      "what": "урон оружия, если не надет питомец-дракон",
+      "from": "II — рецепт с коллекции Chili Pepper IX, III — две книги II",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Tabasco"
+    },
+    "vicious": {
+      "name": "Vicious",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Ferocity",
+      "from": "III — Barbarian Duke X (2%), V — Dark Auction; объединяется до V",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Vicious"
+    },
+    "champion": {
+      "name": "Champion",
+      "max": 10,
+      "stacking": true,
+      "what": "опыт Combat и монеты, растёт от опыта Combat",
+      "from": "I — Community Center за 4 000 Bits",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Champion"
+    },
+    "ultimate_soul_eater": {
+      "name": "Soul Eater",
+      "max": 5,
+      "combineMax": 5,
+      "ultimate": true,
+      "what": "следующий удар сильнее за счёт убитого моба",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Soul_Eater"
+    },
+    "ultimate_wise": {
+      "name": "Wise",
+      "max": 5,
+      "combineMax": 5,
+      "ultimate": true,
+      "what": "меньше расход Mana на способности",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ultimate_Wise"
+    },
+    "ultimate_one_for_all": {
+      "name": "One For All",
+      "max": 1,
+      "ultimate": true,
+      "what": "много урона, но снимает остальные боевые чары",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/One_For_All"
+    },
+    "power": {
+      "name": "Power",
+      "max": 7,
+      "combineMax": 5,
+      "what": "больше урона луком",
+      "from": "VI — Experiments или Dark Auction, VII — Superior Dragon",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Power"
+    },
+    "overload": {
+      "name": "Overload",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Crit Chance и Crit Damage, при Crit Chance выше 100% — мега-криты",
+      "from": "I — сундуки Catacombs F5, дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Overload"
+    },
+    "aiming": {
+      "name": "Dragon Tracer",
+      "max": 5,
+      "combineMax": 5,
+      "what": "стрелы наводятся только на драконов",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Dragon_Tracer"
+    },
+    "flame": {
+      "name": "Flame",
+      "max": 2,
+      "what": "стрела поджигает цель",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Flame"
+    },
+    "infinite_quiver": {
+      "name": "Infinite Quiver",
+      "max": 10,
+      "combineMax": 10,
+      "what": "экономит стрелы",
+      "from": "VI–VII — сундуки Catacombs F1–F7, дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Infinite_Quiver"
+    },
+    "piercing": {
+      "name": "Piercing",
+      "max": 1,
+      "what": "стрела пробивает мобов",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Piercing"
+    },
+    "snipe": {
+      "name": "Snipe",
+      "max": 4,
+      "combineMax": 3,
+      "what": "больше урона на дальней дистанции",
+      "from": "IV — Experiments",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Snipe"
+    },
+    "toxophilite": {
+      "name": "Toxophilite",
+      "max": 10,
+      "stacking": true,
+      "what": "опыт Combat и Crit Chance, растёт от опыта Combat",
+      "from": "I — Community Center за 4 000 Bits",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Toxophilite"
+    },
+    "ultimate_reiterate": {
+      "name": "Duplex",
+      "max": 5,
+      "combineMax": 5,
+      "ultimate": true,
+      "what": "вторая стрела и больше урона огнём по цели",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Duplex"
+    },
+    "protection": {
+      "name": "Protection",
+      "max": 7,
+      "combineMax": 5,
+      "what": "Defense",
+      "from": "VI — Experiments или Tomioka; VII — Experiments или End Stone Protector (1%)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Protection"
+    },
+    "blast_protection": {
+      "name": "Blast Protection",
+      "max": 7,
+      "combineMax": 5,
+      "what": "Defense против взрывов",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Blast_Protection"
+    },
+    "fire_protection": {
+      "name": "Fire Protection",
+      "max": 7,
+      "combineMax": 5,
+      "what": "True Defense против огня и лавы",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fire_Protection"
+    },
+    "projectile_protection": {
+      "name": "Projectile Protection",
+      "max": 7,
+      "combineMax": 5,
+      "what": "Defense против снарядов",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Projectile_Protection"
+    },
+    "growth": {
+      "name": "Growth",
+      "max": 7,
+      "combineMax": 5,
+      "what": "Health",
+      "from": "VI — Experiments или Dark Auction; VII — Experiments или магазин Archie",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Growth"
+    },
+    "rejuvenate": {
+      "name": "Rejuvenate",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Health Regen",
+      "from": "сундуки Dungeons",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Rejuvenate"
+    },
+    "respite": {
+      "name": "Respite",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Health Regen вне боя",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Respite"
+    },
+    "big_brain": {
+      "name": "Big Brain",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Intelligence",
+      "from": "III — Voidgloom Seraph III–IV (0,25%), дальше объединять до V",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Big_Brain"
+    },
+    "small_brain": {
+      "name": "Small Brain",
+      "max": 5,
+      "what": "меньше Intelligence, больше True Defense",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Small_Brain"
+    },
+    "respiration": {
+      "name": "Respiration",
+      "max": 4,
+      "combineMax": 3,
+      "what": "дольше под водой",
+      "from": "IV — Nemo",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Respiration_(Enchantment)"
+    },
+    "aqua_affinity": {
+      "name": "Aqua Affinity",
+      "max": 1,
+      "what": "обычная скорость копания под водой",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Aqua_Affinity"
+    },
+    "true_protection": {
+      "name": "True Protection",
+      "max": 1,
+      "what": "True Defense",
+      "from": "Old Shaman Nyko",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/True_Protection"
+    },
+    "counter_strike": {
+      "name": "Counter-Strike",
+      "max": 5,
+      "what": "Defense после первого удара по игроку",
+      "from": "V — дроп с Mage Outlaw",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Counter-Strike"
+    },
+    "smarty_pants": {
+      "name": "Smarty Pants",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Intelligence",
+      "from": "I — Voidgloom Seraph IV (2%), дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Smarty_Pants"
+    },
+    "feather_falling": {
+      "name": "Feather Falling",
+      "max": 10,
+      "combineMax": 10,
+      "what": "меньше урона от падения",
+      "from": "VI–VII — сундуки Dungeons (VII — F7), дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Feather_Falling"
+    },
+    "depth_strider": {
+      "name": "Depth Strider",
+      "max": 3,
+      "what": "быстрее в воде",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Depth_Strider"
+    },
+    "sugar_rush": {
+      "name": "Sugar Rush",
+      "max": 3,
+      "combineMax": 3,
+      "what": "Speed",
+      "from": "I — Fear Mongerer, дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sugar_Rush"
+    },
+    "hecatomb": {
+      "name": "Hecatomb",
+      "max": 10,
+      "stacking": true,
+      "what": "опыт Catacombs и класса, Health за уровни Catacombs; растёт за S-забеги",
+      "from": "I — Community Center за 6 000 Bits",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Hecatomb"
+    },
+    "thorns": {
+      "name": "Thorns",
+      "max": 3,
+      "endcaps": [
+        {
+          "level": 4,
+          "item": "PRICKLY_CREEPER",
+          "itemName": "Prickly Creeper"
+        }
+      ],
+      "what": "возвращает часть урона атакующему",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Thorns"
+    },
+    "reflection": {
+      "name": "Reflection",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Intelligence и True Defense",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Reflection"
+    },
+    "pesterminator": {
+      "name": "Pesterminator",
+      "max": 5,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 6,
+          "item": "PESTHUNTING_GUIDE",
+          "itemName": "A Beginner's Guide to Pesthunting"
+        }
+      ],
+      "what": "Farming Fortune и Bonus Pest Chance",
+      "from": "I — Beetle в The Garden (7%), дальше объединять; VI — A Beginner's Guide to Pesthunting у Pesthunter Phillip",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Pesterminator"
+    },
+    "forest_pledge": {
+      "name": "Forest Pledge",
+      "max": 5,
+      "combineMax": 5,
+      "endcaps": [
+        {
+          "level": 6,
+          "item": "WATER_HYACINTH",
+          "itemName": "Water Hyacinth"
+        }
+      ],
+      "what": "Foraging Fortune",
+      "from": "III — Agatha, IV–V — объединять; VI — Water Hyacinth",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Forest_Pledge"
+    },
+    "ice_cold": {
+      "name": "Ice Cold",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Cold Resistance для Glacite Tunnels",
+      "from": "I — Frozen Corpses, дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ice_Cold"
+    },
+    "tidal": {
+      "name": "Tidal",
+      "max": 3,
+      "combineMax": 3,
+      "what": "больше Defense против Sea Creatures",
+      "from": "I — Lukas the Aquarist, дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Tidal"
+    },
+    "ultimate_legion": {
+      "name": "Legion",
+      "max": 5,
+      "combineMax": 5,
+      "ultimate": true,
+      "what": "Combat-статы за каждого игрока рядом (до 20)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Legion"
+    },
+    "green_thumb": {
+      "name": "Green Thumb",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Farming Fortune за каждого обслуженного Visitor",
+      "from": "I — SkyMart, дальше объединять",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Green_Thumb"
+    },
+    "cayenne": {
+      "name": "Cayenne",
+      "max": 5,
+      "combineMax": 5,
+      "what": "Health и True Defense по цифрам Accessory Power",
+      "from": "IV — рецепт с коллекции Chili Pepper V, V — две книги IV",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cayenne"
+    },
+    "ultimate_bobbin_time": {
+      "name": "Bobbin' Time",
+      "max": 5,
+      "combineMax": 5,
+      "ultimate": true,
+      "what": "Fishing Stats, Tracking и Magic Find по Sea Creatures за каждый поплавок рядом (до 5)",
+      "from": "III — рецепт из Bobbin' Scriptures и 6 Water Orb, дальше объединять до V",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Bobbin%27_Time"
+    }
+  },
+  "_names": "Название в игре для id, которые переименованы, но в наборы не входят (для списка «все чары» на странице вики).",
+  "names": {
+    "magmarizer": "Pyroclasm",
+    "hardened_mana": "Hardened Vitality",
+    "strong_mana": "Strong Vitality",
+    "mana_vampire": "Vampiric Vitality",
+    "ferocious_mana": "Vivacious Vitality",
+    "bane_of_arthropods": "Bane of Arthropods"
+  },
+  "_legacy": "Чары, которых больше нет в игре или которые заменены: не советовать; если стоит на вещи — сказать, чем заменить (now). Источник — история страницы чары.",
+  "legacy": {
+    "looting": {
+      "name": "Looting (Legacy)",
+      "now": "looting_new",
+      "why": "заменена новой Looting с Magic Find (0.27.3)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Looting_(Legacy)"
+    },
+    "chance": {
+      "name": "Chance",
+      "now": "looting_new",
+      "why": "больше не добыть, слита с Looting (0.27.3)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Chance"
+    },
+    "luck": {
+      "name": "Luck",
+      "now": "looting_new",
+      "why": "больше не добыть, слита с Looting (0.27.3)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Luck"
+    },
+    "divine_gift": {
+      "name": "Divine Gift",
+      "now": null,
+      "why": "чары больше нет: с 0.27.3 Divine Gift — расходник из Regalia Room",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Divine_Gift_(Enchantment)"
+    },
+    "frost_walker": {
+      "name": "Frost Walker",
+      "now": null,
+      "why": "убрана из игры 12.03.2025",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Enchantments"
+    },
+    "ultimate_duplex": {
+      "name": "Duplex",
+      "now": "ultimate_reiterate",
+      "why": "у Duplex в API id ULTIMATE_REITERATE",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Duplex"
+    }
+  },
+  "_applies": "Куда ставится чара, если NEU (constants/enchants.json) не знает этот тип: тип предмета из лора → список.",
+  "applies": {
+    "looting_new": [
+      "SWORD",
+      "LONGSWORD",
+      "BOW",
+      "GAUNTLET",
+      "FISHING WEAPON",
+      "FISHING ROD",
+      "PICKAXE",
+      "DRILL",
+      "AXE"
+    ],
+    "forest_pledge": [
+      "HELMET",
+      "CHESTPLATE",
+      "LEGGINGS",
+      "BOOTS"
+    ],
+    "green_thumb": [
+      "BELT",
+      "NECKLACE",
+      "BRACELET",
+      "CLOAK",
+      "GLOVES"
+    ]
+  },
+  "_notExclusive": "Пары, которые NEU ещё считает взаимоисключающими, а в игре уже нет.",
+  "notExclusive": [
+    [
+      "syphon",
+      "life_steal"
+    ]
+  ],
+  "_sets": "Что советовать на оружие, броню и снаряжение по роли. core — главные чары, extra — полезные в своём случае, ult — ультимейт по умолчанию (ultById — для отдельной вещи). Порядок и выбор — решение сайта по описаниям вики, а не факт игры. Из взаимоисключающих советуется первая в наборе, если на вещи не стоит другая.",
+  "sets": {
+    "melee": {
+      "core": [
+        "sharpness",
+        "critical",
+        "giant_killer",
+        "first_strike",
+        "execute",
+        "ender_slayer",
+        "cubism"
+      ],
+      "extra": [
+        "bane_of_arthropods",
+        "smite",
+        "experience",
+        "fire_aspect",
+        "impaling",
+        "lethality",
+        "looting_new",
+        "scavenger",
+        "syphon",
+        "thunderlord",
+        "vampirism",
+        "venomous",
+        "cleave",
+        "dragon_hunter",
+        "smoldering",
+        "tabasco",
+        "vicious",
+        "champion"
+      ],
+      "ult": "ultimate_soul_eater"
+    },
+    "mage": {
+      "core": [],
+      "extra": [
+        "experience",
+        "looting_new",
+        "scavenger",
+        "syphon",
+        "vampirism",
+        "champion"
+      ],
+      "ult": "ultimate_wise"
+    },
+    "archer": {
+      "core": [
+        "power",
+        "overload",
+        "cubism"
+      ],
+      "extra": [
+        "dragon_hunter",
+        "flame",
+        "impaling",
+        "infinite_quiver",
+        "looting_new",
+        "piercing",
+        "snipe",
+        "smoldering",
+        "tabasco",
+        "vicious",
+        "toxophilite"
+      ],
+      "ult": "ultimate_soul_eater",
+      "ultById": {
+        "TERMINATOR": "ultimate_reiterate"
+      }
+    },
+    "armor": {
+      "core": [
+        "protection",
+        "growth"
+      ],
+      "extra": [
+        "rejuvenate",
+        "big_brain",
+        "respiration",
+        "aqua_affinity",
+        "true_protection",
+        "counter_strike",
+        "smarty_pants",
+        "feather_falling",
+        "depth_strider",
+        "sugar_rush",
+        "hecatomb"
+      ],
+      "ult": "ultimate_legion"
+    },
+    "armor_mining": {
+      "core": [
+        "protection",
+        "growth"
+      ],
+      "extra": [
+        "ice_cold",
+        "rejuvenate",
+        "respiration",
+        "aqua_affinity",
+        "true_protection",
+        "feather_falling",
+        "sugar_rush"
+      ],
+      "ult": null
+    },
+    "armor_fishing": {
+      "core": [
+        "protection",
+        "growth"
+      ],
+      "extra": [
+        "tidal",
+        "rejuvenate",
+        "respiration",
+        "aqua_affinity",
+        "true_protection",
+        "counter_strike",
+        "feather_falling",
+        "depth_strider",
+        "sugar_rush"
+      ],
+      "ult": "ultimate_bobbin_time"
+    },
+    "armor_farming": {
+      "core": [
+        "pesterminator"
+      ],
+      "extra": [
+        "sugar_rush"
+      ]
+    },
+    "armor_foraging": {
+      "core": [
+        "forest_pledge"
+      ],
+      "extra": [
+        "protection",
+        "growth",
+        "sugar_rush"
+      ]
+    },
+    "equipment_farming": {
+      "core": [
+        "green_thumb"
+      ],
+      "extra": []
+    },
+    "equipment_combat": {
+      "core": [],
+      "extra": [
+        "cayenne"
+      ]
+    }
+  }
+}

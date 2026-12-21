@@ -12,7 +12,7 @@
 // Что считается «максимумом» — мета-сборка, а не абсолютно всё возможное: например, на меч не советуем
 // Knockback, а из взаимоисключающих чар (Sharpness / Smite / Bane) берём ту, что уже стоит, иначе основную.
 
-import { toolEnchant, toolEnchantSet, toolCrop, isTurbo } from '../catalog/tool-enchants.js';
+import { toolEnchant, toolEnchantSet, toolCrop, isTurbo, gearEnchant, gearEnchantSet, legacyEnchant, enchantName, gearApplies, gearAppliesKeys as GEAR_APPLIES, notExclusive } from '../catalog/tool-enchants.js';
 import { buildUpgrades, nextUpgrade } from '../lib/acc-upgrades.js';
 import { SLOT_GEMS as GEM_SLOTS_ALLOWED, ROLE_GEMS, GEM_STAT, gemStat, statText } from '../calc/gems.js';
 import { tx } from '../../i18n/msg.js';
@@ -30,7 +30,9 @@ const title = s => String(s).toLowerCase().replace(/^ultimate_/, '').split('_').
 
 // ---------- Что это за предмет ----------
 
-const WEAPON = /SWORD|LONGSWORD|BOW|WAND|STAFF|GAUNTLET|FISHING WEAPON|DEPLOYABLE/;
+const WEAPON = /SWORD|LONGSWORD|BOW|WAND|STAFF|GAUNTLET|FISHING WEAPON/;
+// Power Orb, Flare, Lantern, Black Hole: Hot Potato, Art of War и чары на них не ставятся (вики «Hot Potato Book»: мечи и броня)
+const DEPLOYABLE = /DEPLOYABLE/;
 const ARMOR = /HELMET|CHESTPLATE|LEGGINGS|BOOTS|CARNIVAL MASK/;
 const EQUIP = /NECKLACE|CLOAK|BELT|GLOVES|BRACELET/;
 const TOOL = /PICKAXE|DRILL|AXE|HOE|SHOVEL|FISHING ROD|FARMING TOOL|CHISEL|SHEARS|VACUUM|LASSO/;
@@ -55,7 +57,7 @@ const hasLore = (lore, re) => (lore || []).some(l => re.test(strip(l)));
 
 /**
  * Категория и «роль» предмета.
- * kind: weapon | armor | equipment | accessory | tool | pet | other
+ * kind: weapon | armor | equipment | accessory | tool | deployable | pet | other
  * role: melee | archer | mage | tank | mining | farming | fishing | foraging
  */
 export function classify(it, neuItem, member) {
@@ -79,6 +81,7 @@ export function classify(it, neuItem, member) {
   let kind = 'other', role = domain === 'combat' ? classRole : domain;
   // У аксессуара «роли» нет: реформ больше нет, а статы (у Magic 8 Ball — меняются каждый сезон) не делают его фермерским
   if (/ACCESSORY|HATCESSORY/.test(T)) { kind = 'accessory'; role = null; }
+  else if (DEPLOYABLE.test(T)) { kind = 'deployable'; role = null; }
   else if (WEAPON.test(T) && !/FISHING ROD/.test(T)) { kind = 'weapon'; role = /BOW/.test(T) ? 'archer' : isMage || /WAND|STAFF/.test(T) ? 'mage' : 'melee'; }
   else if (ARMOR.test(T)) kind = 'armor';
   else if (EQUIP.test(T)) kind = 'equipment';
@@ -101,8 +104,8 @@ const WEIGHTS = {
 };
 const ROLE_RU = { melee: 'ближний бой', archer: 'лучник', mage: 'маг', tank: 'танк', mining: 'добыча', farming: 'Farming', fishing: 'рыбалка', foraging: 'Foraging' };
 
-// Цена одного ролла у кузнеца (случайная реформа) — по редкости
-const BLACKSMITH_COST = { COMMON: 250, UNCOMMON: 500, RARE: 1000, EPIC: 2500, LEGENDARY: 5000, MYTHIC: 10000, DIVINE: 15000, SPECIAL: 25000, 'VERY SPECIAL': 50000 };
+// Ролл у Blacksmith (случайная реформа): 500 монет за попытку, от редкости вещи не зависит с 0.27.2 (вики «Reforging»)
+export const BLACKSMITH_ROLL = 500;
 
 /** Подходит ли реформа к предмету: itemTypes из NEU бывает строкой «SWORD/ROD» или { internalName: [...] } */
 export function reforgeFits(r, it, cls) {
@@ -156,12 +159,14 @@ export function bestReforge(it, cls, ctx) {
     if (!reforgeFits(r, it, cls)) continue;
     const stats = r.reforgeStats?.[rarity];
     if (!stats) continue;
-    list.push({ name: r.reforgeName, key: modKey(r.reforgeName), alt: modKey(r.reforgeName), stone: null, applyCost: BLACKSMITH_COST[rarity] || 5000, score: reforgeScore(stats, {}, weights) });
+    list.push({ name: r.reforgeName, key: modKey(r.reforgeName), alt: modKey(r.reforgeName), stone: null, applyCost: BLACKSMITH_ROLL, score: reforgeScore(stats, {}, weights) });
   }
   if (!list.length) return null;
+  // У кузнеца реформа случайная, все подходящие равновероятны (вики «Reforging»): нужная выпадает в среднем за столько роллов, сколько их всего
+  const rolls = Math.max(1, list.filter(r => !r.stone).length);
   for (const r of list) {
     const sp = r.stone ? ctx.priceOf(r.stone) : 0;
-    r.cost = r.stone ? (sp ? sp + r.applyCost : null) : r.applyCost * 5; // у кузнеца — в среднем несколько роллов
+    r.cost = r.stone ? (sp ? sp + r.applyCost : null) : r.applyCost * rolls;
   }
   list.sort((a, b) => b.score - a.score || (a.cost ?? Infinity) - (b.cost ?? Infinity));
   const best = list[0];
@@ -172,40 +177,12 @@ export function bestReforge(it, cls, ctx) {
 
 // ---------- Зачарования ----------
 
-/** Мета-набор чар по типу предмета: какие брать, какие из взаимоисключающих предпочесть, какую ультимейт-чару */
-const ENCH_SETS = {
-  melee: {
-    want: ['sharpness', 'critical', 'cubism', 'ender_slayer', 'execute', 'experience', 'fire_aspect', 'first_strike', 'giant_killer', 'impaling', 'lethality', 'looting', 'scavenger', 'syphon', 'thunderlord', 'vampirism', 'venomous', 'cleave', 'dragon_hunter', 'smoldering', 'divine_gift', 'tabasco', 'vicious', 'champion'],
-    ult: 'ultimate_soul_eater', core: ['sharpness', 'critical', 'giant_killer', 'ender_slayer', 'first_strike', 'cubism', 'execute', 'dragon_hunter'],
-  },
-  // Урон магического оружия идёт от интеллекта: боевые чары почти не важны, главное — Ultimate Wise
-  mage: {
-    want: ['experience', 'looting', 'scavenger', 'syphon', 'vampirism', 'divine_gift', 'champion'],
-    ult: 'ultimate_wise', core: ['ultimate_wise'],
-  },
-  archer: {
-    want: ['power', 'aiming', 'chance', 'cubism', 'dragon_hunter', 'flame', 'impaling', 'infinite_quiver', 'piercing', 'overload', 'snipe', 'smoldering', 'divine_gift', 'tabasco', 'vicious', 'toxophilite'],
-    ult: 'ultimate_soul_eater', ultById: { TERMINATOR: 'ultimate_duplex' }, core: ['power', 'overload', 'dragon_hunter', 'cubism'],
-  },
-  armor: {
-    want: ['protection', 'growth', 'rejuvenate', 'big_brain', 'respiration', 'aqua_affinity', 'true_protection', 'counter_strike', 'smarty_pants', 'feather_falling', 'depth_strider', 'sugar_rush', 'hecatomb'],
-    ult: 'ultimate_legion', core: ['protection', 'growth'],
-  },
-  // Инструменты (Farming Tools, кирки и дрели, топоры, удочки) — из справочника: catalog/data/tool-enchant-facts.json, см. toolEnchantSteps
-};
-// Прокачиваются использованием (книга даёт I уровень, дальше — убийствами / добычей)
-const LEVELED = { champion: 10, expertise: 10, compact: 10, cultivating: 10, hecatomb: 10, toxophilite: 10 };
-// Предпочтение внутри групп взаимоисключающих чар
-const PREFER = ['sharpness', 'protection', 'rejuvenate', 'thunderlord', 'syphon', 'execute', 'depth_strider', 'first_strike', 'giant_killer', 'fortune', 'mana_vampire', 'big_brain'];
-
-function maxLevel(name, xp) {
-  if (LEVELED[name]) return LEVELED[name];
-  return xp[name]?.length || xp[name.replace(/^ultimate_/, '')]?.length || null;
-}
+// Наборы чар и факты о чарах (уровень книги, Endcap, что даёт, что убрано из игры) — из справочника:
+// инструменты — catalog/data/tool-enchant-facts.json, оружие, броня и снаряжение — catalog/data/gear-enchant-facts.json.
 
 /**
  * Цена книги уровня lvl: сама книга или 2^k книг уровнем ниже (книги одного уровня объединяются).
- * combineMax — до какого уровня книги объединяются на Anvil (выше — только готовая книга: Harvesting VI, Dedication IV).
+ * combineMax — до какого уровня книги объединяются на Anvil (выше — только готовая книга: Harvesting VI, Sharpness VI).
  */
 function bookCost(name, lvl, priceOf, combineMax = Infinity) {
   const id = l => tx`ENCHANTMENT_${name.toUpperCase()}_${l}`;
@@ -268,20 +245,7 @@ function toolEnchantSteps(it, cls, ctx) {
       s.note = s.note ? tx`${swap}. ${s.note}` : swap;
     }
     // Выше книги — Endcap Upgrade (Silex, Turbo Gourd…): отдельный шаг, после книжного максимума
-    let prev = e.max;
-    for (const c of e.endcaps || []) {
-      const count = c.each ? Math.max(0, c.level - Math.max(cur, prev)) : 1;
-      const p = ctx.priceOf(c.item) || null;
-      const done = cur >= c.level;
-      steps.push({
-        key: tx`ench:${key}:${c.level}`, group: 'enchant', title: tx`${label} ${roman(c.level)}`,
-        current: cur ? tx`${label} ${roman(cur)}` : 'нет', target: roman(c.level), done,
-        cost: done ? 0 : p ? p * count : null, parts: [{ id: c.item, count: count || 1, price: p }],
-        impact: impact / 3, why: tx`${c.itemName}${count > 1 ? ` ×${count}` : ''} на Anvil поднимает ${label} до ${roman(c.level)}`,
-        locked: cur < prev ? tx`сначала ${label} ${roman(prev)}` : null,
-      });
-      prev = c.level;
-    }
+    steps.push(...endcapSteps({ ...e, key }, label, cur, impact, ctx));
   };
   for (const key of set.core) {
     if (key !== 'turbo') { add(key, 'core'); continue; }
@@ -324,73 +288,109 @@ function toolEnchantSteps(it, cls, ctx) {
   return steps;
 }
 
-function enchantSteps(it, cls, ctx) {
-  const tool = toolEnchantSteps(it, cls, ctx);
-  if (tool) return tool;
-  const set = cls.kind === 'armor' ? ENCH_SETS.armor : ENCH_SETS[cls.role];
+/** Шаги Endcap Upgrade выше книжного максимума (Silex, Pointy Eye, Turbo Gourd…): после книги, по одному на уровень */
+function endcapSteps(e, label, cur, impact, ctx) {
+  const out = [];
+  let prev = e.max;
+  for (const c of e.endcaps || []) {
+    const count = c.each ? Math.max(0, c.level - Math.max(cur, prev)) : 1;
+    const p = ctx.priceOf(c.item) || null;
+    const done = cur >= c.level;
+    out.push({
+      key: tx`ench:${e.key}:${c.level}`, group: 'enchant', title: tx`${label} ${roman(c.level)}`,
+      current: cur ? tx`${label} ${roman(cur)}` : 'нет', target: roman(c.level), done,
+      cost: done ? 0 : p ? p * count : null, parts: [{ id: c.item, count: count || 1, price: p }],
+      impact: impact / 3, why: tx`${c.itemName}${count > 1 ? ` ×${count}` : ''} на Anvil поднимает ${label} до ${roman(c.level)}`,
+      locked: cur < prev ? tx`сначала ${label} ${roman(prev)}` : null,
+    });
+    prev = c.level;
+  }
+  return out;
+}
+
+/** Набор чар для оружия, брони и снаряжения по роли (catalog/data/gear-enchant-facts.json → sets) */
+export function gearSetKey(cls) {
+  if (cls.kind === 'weapon') return cls.role === 'mage' ? 'mage' : cls.role === 'archer' ? 'archer' : 'melee';
+  if (cls.kind === 'armor') return { mining: 'armor_mining', fishing: 'armor_fishing', farming: 'armor_farming', foraging: 'armor_foraging' }[cls.role] || 'armor';
+  if (cls.kind === 'equipment') return cls.role === 'farming' ? 'equipment_farming' : ['melee', 'archer', 'mage', 'tank'].includes(cls.role) ? 'equipment_combat' : null;
+  return null;
+}
+
+/** Тип предмета в таблице NEU constants/enchants.json (куда какие чары ставятся) */
+export function enchTypeKey(cls, E) {
+  if (/FISHING WEAPON/.test(cls.type)) return 'FISHING WEAPON';
+  return Object.keys(E?.enchants || {}).find(k => cls.type === k) || Object.keys(E?.enchants || {}).find(k => cls.type.includes(k)) || null;
+}
+
+/** Какие чары ставятся на этот тип: NEU + то, что NEU ещё не знает (справочник: новая Looting на мечи и луки) */
+export function enchAllowed(cls, E) {
+  const typeKey = enchTypeKey(cls, E);
+  const set = new Set((E?.enchants?.[typeKey] || []).map(s => s.toLowerCase()));
+  for (const k of GEAR_APPLIES) if (typeKey && gearApplies(k).includes(typeKey)) set.add(k);
+  return set;
+}
+
+function gearEnchantSteps(it, cls, ctx) {
+  const setKey = gearSetKey(cls);
+  const set = gearEnchantSet(setKey);
   const E = ctx.constants?.enchants;
   if (!set || !E) return [];
-  const xp = Object.fromEntries(Object.entries(E.enchants_xp_cost || {}).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v : []]));
-  const typeKey = /FISHING WEAPON/.test(cls.type) ? 'FISHING WEAPON' : Object.keys(E.enchants || {}).find(k => cls.type === k) || Object.keys(E.enchants || {}).find(k => cls.type.includes(k));
-  const allowed = new Set((E.enchants?.[typeKey] || []).map(s => s.toLowerCase()));
+  const allowed = enchAllowed(cls, E);
   if (!allowed.size) return [];
-  const have = Object.fromEntries(Object.entries(it.enchants || {}).map(([k, v]) => [k.toLowerCase(), v]));
-  const pools = (E.enchant_pools || []).map(p => p.map(s => s.toLowerCase()));
-  const blocked = name => pools.some(p => p.includes(name) && p.some(o => o !== name && have[o] && !(o === 'ultimate_one_for_all' && name.startsWith('ultimate_'))));
-
-  const targets = new Set();
-  for (const w of set.want) {
-    if (w.endsWith('*')) { for (const h of Object.keys(have)) if (h.startsWith(w.slice(0, -1))) targets.add(h); continue; }
-    if (allowed.has(w)) targets.add(w);
+  const xp = Object.fromEntries(Object.entries(E.enchants_xp_cost || {}).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v.length : 0]));
+  // Факт о чаре: справочник, а для того, чего там нет (чужая ультимейт-чара на вещи), — уровень по NEU
+  const fact = k => gearEnchant(k) || (xp[k] || xp[k.replace(/^ultimate_/, '')] ? { key: k, name: enchantName(k), max: xp[k] || xp[k.replace(/^ultimate_/, '')], combineMax: 5, ultimate: k.startsWith('ultimate_') } : null);
+  const have = {};
+  for (const [k, v] of Object.entries(it.enchants || {})) {
+    const key = k.toLowerCase(), lg = legacyEnchant(key);
+    if (lg?.now && lg.now.startsWith('ultimate_')) have[lg.now] = v; else have[key] = v;
   }
-  // Ультимейт: та, что уже стоит, иначе рекомендованная
+  const pools = (E.enchant_pools || []).map(p => p.map(x => x.toLowerCase()));
+  const rivals = (a, b) => a !== b && !notExclusive(a, b) && pools.some(p => p.includes(a) && p.includes(b) && !(p.length === 2 && p.includes('ultimate_one_for_all')));
+  const ofa = !!have.ultimate_one_for_all;
+  const ofaBlocks = k => pools.some(p => p.length === 2 && p.includes('ultimate_one_for_all') && p.includes(k));
+
+  const steps = [], seen = new Set();
+  const add = (key, kind) => {
+    let k = key;
+    // На вещи уже стоит взаимоисключающая (Blast Protection вместо Protection, Prosecute вместо Execute) — докачиваем её
+    const other = !have[k] && Object.keys(have).find(o => !o.startsWith('ultimate_') && allowed.has(o) && rivals(k, o) && fact(o));
+    if (other) k = other;
+    if (seen.has(k) || (ofa && ofaBlocks(k))) return;
+    const e = fact(k);
+    if (!e) return;
+    seen.add(k);
+    const cur = have[k] || 0;
+    const label = tx`${e.ultimate ? 'Ultimate ' : ''}${e.name}`;
+    const impact = kind === 'ult' ? 7 : kind === 'core' ? 5 : 1.5;
+    let cost = 0, parts = [], approx = false, note = e.from ? tx`Книга: ${e.from}` : null;
+    if (cur < e.max) {
+      if (e.stacking) {
+        if (!cur) ({ cost, parts } = bookCost(k, 1, ctx.priceOf));
+        note = e.from ? tx`${note}. Уровни выше I набираются использованием предмета` : 'уровни выше I набираются использованием предмета';
+      } else ({ cost, parts, approx } = bookCost(k, e.max, ctx.priceOf, e.combineMax ?? 5));
+    }
+    // Старая версия чары на вещи (Looting (Legacy), Chance) — заменить новой
+    const old = !cur && Object.keys(have).map(legacyEnchant).find(lg => lg?.now === k);
+    steps.push({
+      key: tx`ench:${k}`, group: 'enchant', title: tx`${label} ${roman(e.max)}`,
+      current: cur ? tx`${label} ${roman(cur)}` : old ? tx`${old.name}: замени` : 'нет', target: roman(e.max), done: cur >= e.max,
+      cost: cur >= e.max ? 0 : cost, parts, approx, impact, why: e.what || null,
+      note: old ? [old.why, note].filter(Boolean).join('. ') : note,
+    });
+    steps.push(...endcapSteps(e, label, cur, impact, ctx));
+  };
+  for (const k of set.core || []) if (allowed.has(k)) add(k, 'core');
+  for (const k of set.extra || []) if (allowed.has(k)) add(k, 'extra');
+  // Ультимейт ставится один: та, что уже стоит (Wisdom на броне мага, One For All), иначе рекомендованная
   const haveUlt = Object.keys(have).find(k => k.startsWith('ultimate_'));
   const ult = haveUlt || set.ultById?.[it.id] || set.ult;
-  if (ult && (allowed.has(ult) || haveUlt)) targets.add(ult);
-  // Из взаимоисключающих — уже стоящую или предпочтительную
-  for (const t of [...targets]) {
-    if (have[t]) continue;
-    if (blocked(t)) {
-      // вместо неё уже стоит взаимоисключающая (Blast Protection вместо Protection) — докачиваем ту, что стоит
-      targets.delete(t);
-      const other = pools.find(p => p.includes(t) && !p.includes('ultimate_one_for_all'))?.find(o => have[o] && allowed.has(o));
-      if (other) targets.add(other);
-      continue;
-    }
-    const pool = pools.find(p => p.includes(t) && !p.includes('ultimate_one_for_all'));
-    if (pool) {
-      const pick = pool.find(x => have[x]) || PREFER.find(x => pool.includes(x) && targets.has(x));
-      if (pick && pick !== t) targets.delete(t);
-    }
-  }
-  // Ultimate One For All снимает почти все боевые чары — в этом случае не советуем их докупать
-  if (have.ultimate_one_for_all) for (const t of [...targets]) if (t !== 'ultimate_one_for_all' && pools.some(p => p.includes('ultimate_one_for_all') && p.includes(t))) targets.delete(t);
-
-  const steps = [];
-  for (const name of targets) {
-    const max = maxLevel(name, xp);
-    if (!max) continue;
-    const cur = have[name] || 0;
-    const isUlt = name.startsWith('ultimate_');
-    const leveled = !!LEVELED[name];
-    const core = set.core.includes(name) || isUlt;
-    const label = tx`${isUlt ? 'Ultimate ' : ''}${title(name)}`;
-    let cost = 0, parts = [], approx = false, note = null;
-    if (cur < max) {
-      if (leveled) {
-        if (!cur) ({ cost, parts } = bookCost(name, 1, ctx.priceOf));
-        else cost = 0;
-        note = 'уровни выше I набираются использованием предмета';
-      } else ({ cost, parts, approx } = bookCost(name, max, ctx.priceOf));
-    }
-    steps.push({
-      key: tx`ench:${name}`, group: 'enchant', title: tx`${label} ${roman(max)}`,
-      current: cur ? tx`${label} ${roman(cur)}` : 'нет', target: roman(max), done: cur >= max,
-      cost: cur >= max ? 0 : cost, parts, approx, note,
-      impact: isUlt ? 7 : core ? 5 : 1.5, why: isUlt ? 'ультимейт-чара' : core ? 'основная чара на урон/статы' : null,
-    });
-  }
+  if (ult && (haveUlt || allowed.has(ult))) add(ult, 'ult');
   return steps;
+}
+
+function enchantSteps(it, cls, ctx) {
+  return toolEnchantSteps(it, cls, ctx) || gearEnchantSteps(it, cls, ctx);
 }
 
 // ---------- Звёзды ----------
@@ -415,6 +415,8 @@ function starSteps(it, cls, ctx) {
   const stars = Number(it.stars || 0);
   const steps = [];
   const essId = tx`ESSENCE_${String(ess.type).toUpperCase()}`;
+  // вики Stars: +2% за звезду; у Dungeon-вещей в Catacombs +10%
+  const starWhy = cls.dungeon ? 'каждая звезда: +10% к статам в Catacombs (+2% вне Dungeons)' : 'каждая звезда: +2% к статам';
   if (stars < maxNormal) {
     let n = 0, extra = 0; const parts = [];
     for (let i = stars + 1; i <= maxNormal; i++) {
@@ -426,18 +428,19 @@ function starSteps(it, cls, ctx) {
     steps.push({
       key: 'stars', group: 'stars', title: tx`Звёзды ${'✪'.repeat(maxNormal)} (${maxNormal})`, current: tx`${stars} из ${maxNormal}`, target: String(maxNormal), done: false,
       cost: ep ? n * ep + extra : null, parts: [{ id: essId, count: n, price: ep }, ...parts], impact: 1.2 * (maxNormal - stars),
-      note: tx`${n.toLocaleString('ru-RU')} эссенции ${ess.type}`, why: 'каждая звезда даёт ~+2% к статам (в данже)',
+      note: tx`${n.toLocaleString('ru-RU')} эссенции ${ess.type}`, why: starWhy,
     });
-  } else steps.push({ key: 'stars', group: 'stars', title: tx`Звёзды ${'✪'.repeat(maxNormal)} (${maxNormal})`, current: tx`${stars} из ${maxNormal}`, target: String(maxNormal), done: true, cost: 0, parts: [], impact: 3 });
-  // Мастер-звёзды (красные ➊–➎): только у предметов с 5 обычными звёздами (у Crimson/Kuudra звёзды 6–10 — обычные, за эссенцию)
-  if (maxNormal === 5) {
+  } else steps.push({ key: 'stars', group: 'stars', title: tx`Звёзды ${'✪'.repeat(maxNormal)} (${maxNormal})`, current: tx`${stars} из ${maxNormal}`, target: String(maxNormal), done: true, cost: 0, parts: [], impact: 3, why: starWhy });
+  // Мастер-звёзды (красные ➊–➎): только у Dungeon-вещей с 5 обычными звёздами (вики «First Master Star»: «used with Dungeon items»);
+  // у Crimson/Kuudra звёзды 6–10 — обычные, за эссенцию
+  if (maxNormal === 5 && cls.dungeon) {
     const ms = Math.max(0, stars - 5);
     for (let i = 0; i < 5; i++) {
       const p = ctx.priceOf(MASTER_STARS[i]);
       steps.push({
         key: tx`mstar:${i + 1}`, group: 'stars', title: tx`Мастер-звезда ${'➊➋➌➍➎'[i]}`, current: i < ms ? 'есть' : 'нет', target: 'есть', done: i < ms,
         cost: i < ms ? 0 : p || null, parts: [{ id: MASTER_STARS[i], count: 1, price: p }], impact: 3.5,
-        why: 'красная звезда: ещё ~+5% к статам в данже', locked: i > ms ? 'сначала предыдущие' : null,
+        why: 'красная звезда: ещё +5% к статам в Master Mode', locked: i > ms ? 'сначала предыдущие' : null,
       });
     }
   }
@@ -523,7 +526,9 @@ function extraSteps(it, cls, ctx) {
   const s = [];
   const T = cls.type;
   const rarityIdx = RARITIES.indexOf(it.rarity);
-  if (cls.kind !== 'pet' && it.rarity && rarityIdx >= 0 && rarityIdx < 7) {
+  // Divine поднимается только у Centauri на Alpha-сервере; Deployable не рекомбуются (вики «Recombobulator 3000»:
+  // только Armor, Weapons, Tools, Accessories)
+  if (cls.kind !== 'pet' && cls.kind !== 'deployable' && it.rarity && rarityIdx >= 0 && rarityIdx < 6) {
     const accGain = cls.kind === 'accessory' && !it.recomb ? (MP_BY_RARITY[RARITIES[Math.min(rarityIdx + 1, 5)]] || 0) - (MP_BY_RARITY[it.rarity] || 0) : 0;
     s.push(simple('recomb', 'core', 'Recombobulator 3000 (+1 редкость)', it.recomb ? 1 : 0, 1, 'RECOMBOBULATOR_3000', ctx, cls.kind === 'accessory' ? 4 : 7,
       { why: cls.kind === 'accessory' ? 'больше Accessory Power' : 'выше редкость — сильнее Reforge и Gemstones', ...mpGain(accGain) }));
@@ -553,6 +558,10 @@ function extraSteps(it, cls, ctx) {
     }
     s.push(simple('polarvoid', 'books', 'Polarvoid Book ×5', partCount(it, 'POLARVOID_BOOK'), 5, 'POLARVOID_BOOK', ctx, 2));
     s.push(simple('divan_coating', 'core', 'Divan Powder Coating', partCount(it, 'DIVAN_POWDER_COATING'), 1, 'DIVAN_POWDER_COATING', ctx, 4));
+  }
+  // На Armor of Divan и Pendant of Divan покрытие даёт +10 Mining Fortune (вики «Divan's Powder Coating»)
+  if (/^DIVAN_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|PENDANT)$/.test(it.id || '')) {
+    s.push({ ...simple('divan_coating', 'core', 'Divan Powder Coating', partCount(it, 'DIVAN_POWDER_COATING'), 1, 'DIVAN_POWDER_COATING', ctx, 3), why: '+10 Mining Fortune' });
   }
   if (/HOE|FARMING/.test(T) || (cls.role === 'farming' && cls.kind === 'tool')) s.push({ ...simple('ffd', 'books', 'Farming for Dummies ×5', partCount(it, 'FARMING_FOR_DUMMIES'), 5, 'FARMING_FOR_DUMMIES', ctx, 3), why: '+1 Farming Fortune за книгу' });
   if (cls.kind === 'accessory') {
@@ -596,7 +605,7 @@ function reforgeStep(it, cls, ctx) {
   return {
     key: 'reforge', group: 'core', title: tx`Reforge ${r.best.name}`, current: r.currentName || 'нет', target: r.best.name, done,
     cost: done ? 0 : r.best.cost, parts, impact: 2 + 7 * gainPct,
-    note: [r.best.stone ? tx`камень ${title(r.best.stone)} + ${r.best.applyCost.toLocaleString('ru-RU')} монет у кузнеца` : 'у кузнеца (случайный ролл, может понадобиться несколько попыток)',
+    note: [r.best.stone ? tx`камень ${title(r.best.stone)} + ${r.best.applyCost.toLocaleString('ru-RU')} монет у кузнеца` : tx`у Blacksmith: случайный ролл по ${BLACKSMITH_ROLL} монет, в среднем нужно несколько попыток`,
       r.alternatives[0] && tx`альтернатива: ${r.alternatives[0].name}`].filter(Boolean).join('; '),
     why: tx`лучшая по статам для роли «${ROLE_RU[cls.role] || cls.role}»`,
   };
