@@ -12,7 +12,8 @@ const TURBO_KEYS = new Set(Object.keys(RAW.turboNames));
 export function toolEnchant(key, setKey = null) {
   const k = String(key || '').toLowerCase();
   if (TURBO_KEYS.has(k)) return { ...RAW.enchants.turbo, key: k, name: RAW.turboNames[k] };
-  const e = RAW.enchants[k];
+  // Чары оружия на инструменте (Impaling, Looting на удочке) — из справочника чар оружия
+  const e = RAW.enchants[k] || GEAR.enchants[k];
   if (!e) return null;
   const caps = RAW.sets[setKey]?.endcaps?.[k];
   return caps ? { ...e, key: k, endcaps: caps } : { ...e, key: k };

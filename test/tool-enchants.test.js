@@ -68,7 +68,7 @@ test('Справочник: у каждого инструмента культ�
     assert.match(e.wiki, /^https:\/\/hypixelskyblock\.minecraft\.wiki\//, k);
     assert.ok(fullMax(e) >= e.max, k);
   }
-  for (const set of Object.values(FACTS.sets)) for (const k of [...set.core, ...(set.extra || []).map(x => x.key), set.ult].filter(Boolean)) assert.ok(FACTS.enchants[k], k);
+  for (const set of Object.values(FACTS.sets)) for (const k of [...set.core, ...(set.extra || []).map(x => x.key), set.ult].filter(Boolean)) assert.ok(toolEnchant(k), k); // факт — в справочнике инструментов или оружия (Impaling на удочке)
   assert.equal(toolCrop('FUNGI_CUTTER').crop, 'mushroom');
   assert.equal(toolCrop('THEORETICAL_HOE_WARTS_3').crop, 'nether_wart');
   assert.equal(toolCrop('ROOKIE_HOE'), null);
@@ -82,4 +82,12 @@ test('Взаимоисключающие: Silk Touch вместо Fortune, чу�
   assert.match(byKey(r, 'ultimate_flash').current, /Fatal Tempo: замени/);
   assert.equal(byKey(r, 'angler').title, 'Angler V');
   assert.ok(byKey(r, 'angler').done);
+});
+
+test('Удочка: урон по Sea Creatures — Spiked Hook и Impaling, Magic Find — новая Looting; старая Looting — замени (вики Impaling, Looting)', () => {
+  const p = plan('ROD_OF_THE_SEA', 'LEGENDARY FISHING ROD', { looting: 4 });
+  assert.ok(byKey(p, 'spiked_hook'));
+  assert.ok(byKey(p, 'impaling'));
+  const loot = byKey(p, 'looting_new');
+  assert.match(loot.current, /Looting \(Legacy\): замени/);
 });

@@ -438,6 +438,14 @@
         },
         {
           "key": "corruption"
+        },
+        {
+          "key": "impaling",
+          "when": "урон по Sea Creatures (Aquatic-мобы), вики Impaling: ставится и на Fishing Rods"
+        },
+        {
+          "key": "looting_new",
+          "when": "Magic Find с Sea Creatures, вики Looting: ставится и на Fishing Rods"
         }
       ],
       "ult": "ultimate_flash"

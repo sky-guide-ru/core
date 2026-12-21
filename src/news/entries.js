@@ -14,10 +14,11 @@
 
 export const NEWS = [
   {
-    id: '2026-12-21-mage-enchants', date: '2026-12-21', kind: 'fix', title: 'Новые советы чар для мага',
+    id: '2026-12-21-mage-enchants', date: '2026-12-21', kind: 'fix', title: 'Советы чар: маг, AOTE и удочки',
     items: [
       'Оружию мага советуются Giant Killer и Cubism: они усиливают урон способностей.',
       'Aspect of the End, Aspect of the Void и Rogue Sword — Ultimate Wise, способность дешевле по Mana.',
+      'Удочкам — Impaling и новая Looting: урон и Magic Find по Sea Creatures.',
     ],
   },
   {

@@ -233,10 +233,12 @@ function toolEnchantSteps(it, cls, ctx) {
         note = book || 'уровни выше I набираются использованием предмета';
       } else ({ cost, parts, approx } = bookCost(key, e.max, ctx.priceOf, e.combineMax));
     }
+    // Убранная из игры чара на вещи (Looting (Legacy) на удочке) — заменить новой
+    const old = !cur && Object.keys(have).map(legacyEnchant).find(l => l?.now === key);
     steps.push({
       key: tx`ench:${key}`, group: 'enchant', title: tx`${e.ultimate ? 'Ultimate ' : ''}${label} ${roman(e.max)}`,
-      current: cur ? tx`${label} ${roman(cur)}` : 'нет', target: roman(e.max), done: cur >= e.max,
-      cost: cur >= e.max ? 0 : cost, parts, approx, note, impact, why, ...extra,
+      current: cur ? tx`${label} ${roman(cur)}` : old ? tx`${old.name}: замени` : 'нет', target: roman(e.max), done: cur >= e.max,
+      cost: cur >= e.max ? 0 : cost, parts, approx, note: old ? (note ? tx`${old.why}. ${note}` : old.why) : note, impact, why, ...extra,
     });
     if (other) {
       const s = steps[steps.length - 1], on = toolEnchant(other)?.name || title(other);
