@@ -689,7 +689,7 @@
       "life_steal"
     ]
   ],
-  "_sets": "Что советовать на оружие, броню и снаряжение по роли. core — главные чары, extra — полезные в своём случае, ult — ультимейт по умолчанию (ultById — для отдельной вещи). Порядок и выбор — решение сайта по описаниям вики, а не факт игры. Из взаимоисключающих советуется первая в наборе, если на вещи не стоит другая.",
+  "_sets": "Что советовать на оружие, броню и снаряжение по роли. core — главные чары, extra — полезные в своём случае, ult — ультимейт по умолчанию (ultById — для отдельной вещи). Порядок и выбор — решение сайта по описаниям вики, а не факт игры. Из взаимоисключающих советуется первая в наборе, если на вещи не стоит другая. Источники выбора: мечи-телепорты и Rogue Sword — Ultimate Wise (вики Aspect of the Void: «with Ultimate Wise V… mana cost 25/23»); маг — Giant Killer и Cubism (вики Damage Calculation: «Many Enchantments such as Giant Killer can affect ability damage… Cubism»); ульта боевой брони Legion, Mining без ульты, Fishing — Bobbin' Time (вики Ultimate Enchantments).",
   "sets": {
     "melee": {
       "core": [
@@ -721,11 +721,19 @@
         "vicious",
         "champion"
       ],
-      "ult": "ultimate_soul_eater"
+      "ult": "ultimate_soul_eater",
+      "ultById": {
+        "ASPECT_OF_THE_END": "ultimate_wise",
+        "ASPECT_OF_THE_VOID": "ultimate_wise",
+        "ROGUE_SWORD": "ultimate_wise"
+      }
     },
     "mage": {
-      "core": [],
+      "core": [
+        "giant_killer"
+      ],
       "extra": [
+        "cubism",
         "experience",
         "looting_new",
         "scavenger",

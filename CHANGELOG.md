@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.93
+- catalog/gear-enchant-facts: набор чар мага — Giant Killer (основная) и Cubism (вики Damage Calculation: «Many Enchantments such as Giant Killer can affect ability damage… Cubism»); Aspect of the End, Aspect of the Void и Rogue Sword — Ultimate Wise вместо Soul Eater (вики Aspect of the Void: Ultimate Wise V снижает цену способности до 25/23 Mana). Soul Eater на оружии Slayer оставлен: в вики нет оснований менять.
+- catalog/tool-enchants: удочкам в доп. чары — Impaling (вики Impaling: урон по Aquatic-мобам, ставится на Fishing Rods) и новая Looting (вики Looting: Magic Find, ставится на Fishing Rods); `toolEnchant` берёт факт и из справочника чар оружия; старая Looting на инструменте помечается «замени».
+- news: «Советы чар: маг, AOTE и удочки» (RU и EN).
 ## 0.5.92
 - catalog: справочник чар оружия, брони и снаряжения `data/gear-enchant-facts.json` (вики, 20.12.2026) и функции в `tool-enchants.js` (`gearEnchant`, `gearEnchantSet`, `legacyEnchant`, `enchantName`, `gearApplies`, `notExclusive`): имена после переименований (Syphon → Drain, Dragon Hunter → Gravity, Aiming → Dragon Tracer, ULTIMATE_REITERATE = Duplex), уровень книги и Endcap (Pointy Eye, End Stone Idol, Fateful Stinger, Golden Bounty, Severed Hand, Ensnared Snail, Pesthunting Guide, Water Hyacinth, Prickly Creeper), откуда книга (Darker Auction убран 07.12.2026), убранные чары (Looting (Legacy), Chance, Luck → новая Looting; Divine Gift, Frost Walker), куда ставятся (новая Looting, Green Thumb на всё Equipment), наборы по роли.
 - analysis/item-upgrades: чары оружия, брони и снаряжения из справочника вместо `ENCH_SETS`; броня Farming — Pesterminator, Foraging — Forest Pledge, Mining — Ice Cold, Fishing — Tidal; Equipment — Green Thumb (Farming) и Cayenne (бой); Smite и Bane of Arthropods на мечах; старая Looting помечается «замени»; Drain и Life Steal больше не взаимоисключающие.
