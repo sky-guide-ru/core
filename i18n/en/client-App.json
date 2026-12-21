@@ -61,7 +61,7 @@
  "Новости Hypixel": "Hypixel news",
  "Новости и патчи": "News & patches",
  "Сайт израсходовал лимит запросов к Hypixel. Кнопка «Обновить» снова заработает примерно в {0}": "Hypixel request limit used up. The «Refresh» button will work again at about {0}",
- "Свежие данные из Hypixel — кнопкой «Обновить» справа вверху": "Fresh data from Hypixel comes with the «Refresh» button in the top right",
  "Лимит Hypixel · {0}": "Hypixel limit · {0}",
- "Обновлено ": "Updated "
+ "Обновлено ": "Updated ",
+ "Профиль обновляется, когда его открывают (если данным больше 10 минут), или кнопкой «Обновить» справа вверху": "The profile refreshes when someone opens it (if the data is older than 10 minutes) or with the «Refresh» button in the top right"
 }

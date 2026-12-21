@@ -792,5 +792,8 @@
  "Оружию мага советуются Giant Killer и Cubism: они усиливают урон способностей.": "Mage weapons get Giant Killer and Cubism: they boost ability damage.",
  "Aspect of the End, Aspect of the Void и Rogue Sword — Ultimate Wise, способность дешевле по Mana.": "Aspect of the End, Aspect of the Void and Rogue Sword get Ultimate Wise for cheaper abilities.",
  "Советы чар: маг, AOTE и удочки": "Enchant advice: mages, AOTE and rods",
- "Удочкам — Impaling и новая Looting: урон и Magic Find по Sea Creatures.": "Fishing rods get Impaling and the new Looting: damage and Magic Find against Sea Creatures."
+ "Удочкам — Impaling и новая Looting: урон и Magic Find по Sea Creatures.": "Fishing rods get Impaling and the new Looting: damage and Magic Find against Sea Creatures.",
+ "Профиль обновляется при открытии": "The profile refreshes when opened",
+ "Открытый ник, перезагрузка страницы или вход на сайт подтягивают свежий профиль, если он старше 10 минут.": "Opening a nickname, reloading the page or signing in pulls a fresh profile if it is older than 10 minutes.",
+ "Кнопка «Обновить» справа вверху обновляет профиль сразу, не чаще раза в минуту.": "The «Refresh» button in the top right refreshes the profile right away, at most once a minute."
 }

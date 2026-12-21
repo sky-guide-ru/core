@@ -395,3 +395,27 @@ test('автоопрос выключен: устаревший профиль �
   await new Promise(r => setImmediate(r));
   assert.equal(calls.profiles.length, 3, 'автоопрос включён — устаревший профиль обновляется в фоне');
 });
+
+test('автоопрос выключен: открытие профиля человеком берёт свежие данные, если сохранённым больше 10 минут', async () => {
+  const { players, calls, tick } = setup({ autoRefresh: () => false });
+  const P = { player: 'Friend4ik', profile: '' };
+  await players.get(P, { open: true });
+  assert.equal(calls.profiles.length, 1, 'первое открытие — один запрос');
+  tick(5 * 60_000);
+  await players.get(P, { open: true });
+  assert.equal(calls.profiles.length, 1, '5 минут — кэш');
+  tick(6 * 60_000);
+  await players.get(P);
+  assert.equal(calls.profiles.length, 1, 'тихое перечитывание (без open) — кэш, даже устаревший');
+  await players.get(P, { open: true, passive: true });
+  assert.equal(calls.profiles.length, 1, 'фоновая вкладка — кэш');
+  const v = await players.get(P, { open: true });
+  assert.equal(calls.profiles.length, 2, '11 минут и человек открыл профиль — свежие данные');
+  assert.equal(v.status, 'ok');
+  tick(30_000);
+  await players.get(P, { force: true });
+  assert.equal(calls.profiles.length, 2, '«Обновить» через 30 с после свежих данных — не чаще раза в минуту');
+  tick(31_000);
+  await players.get(P, { force: true });
+  assert.equal(calls.profiles.length, 3, '«Обновить» через минуту — запрос');
+});

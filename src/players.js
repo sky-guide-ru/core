@@ -12,6 +12,10 @@ import { hypixelInfo } from './rank.js';
 import { bingoOf, bingoGoalsLeft } from './lib/live-status.js';
 
 const MIN = 60_000;
+/** Автоопрос выключен: открытие профиля берёт свежие данные у Hypixel, только если сохранённым больше 10 минут */
+export const OPEN_TTL_MS = 10 * MIN;
+/** «Обновить» — не чаще раза в минуту на игрока */
+export const REFRESH_MIN_MS = MIN;
 
 /** Ключ вида «игрок/профиль» из заголовков или query; пусто — свой основной профиль */
 export function readViewRequest(req) {
@@ -62,6 +66,7 @@ export function createPlayers(o) {
   const maxRaw = o.maxRaw ?? 16;          // сырые ответы Hypixel (по несколько МБ каждый) — не больше стольких игроков
   const rawTtl = o.rawTtlMs ?? 60 * MIN;  // и не дольше часа: на публичном сайте Visitors смотрят сотни разных ников
   const autoOn = () => (o.autoRefresh ? !!o.autoRefresh() : true);
+  // Автоопрос выключен: человек открыл профиль (open) — свежие данные, только если сохранённым больше OPEN_TTL_MS
 
   const names = new Map();     // ник в нижнем регистре → { uuid, name, at }
   const rawProfiles = new Map(); // uuid → { resp, at, promise }
@@ -137,7 +142,7 @@ export function createPlayers(o) {
   }
 
   /** Список профилей игрока. Свой — из ответа основного обновления, без запросов. */
-  async function profilesOf(uuid, { force = false, ttlMs = ttl } = {}) {
+  async function profilesOf(uuid, { force = false, ttlMs = ttl, open = false } = {}) {
     const own = o.owner();
     if (own.player?.uuid === uuid && own.raw?.resp) return { resp: own.raw.resp, at: own.raw.at };
     let c = rawProfiles.get(uuid);
@@ -148,8 +153,9 @@ export function createPlayers(o) {
       if (d?.data) { c = { resp: d.data, at: d.at }; rawProfiles.set(uuid, c); }
     }
     if (c?.promise) return c.promise;
-    if (c?.at && clock() - c.at < (force ? 30_000 : ttlMs)) return c; // «Обновить» — не чаще раза в 30 секунд
-    if (c?.at && !force && !autoOn()) return c; // автоопрос выключен: новые данные — только по кнопке «Обновить»
+    if (c?.at && clock() - c.at < (force ? REFRESH_MIN_MS : open ? OPEN_TTL_MS : ttlMs)) return c; // «Обновить» — не чаще раза в минуту
+    // Автоопрос выключен: новые данные — только когда профиль открыли (open, кэш старше 10 минут) или кнопкой «Обновить»
+    if (c?.at && !force && !open && !autoOn()) return c;
     // Кооп-сосед владельца: общий остров уже лежит в свежем ответе по своему профилю. Берём его,
     // если свой запрос не удался или лимит на исходе (остальные профили соседа тогда не видны)
     const ownCoop = () => (own.raw?.resp?.profiles || []).some(p => p.members?.[uuid]) ? { resp: { profiles: own.raw.resp.profiles.filter(p => p.members?.[uuid]) }, at: own.raw.at } : null;
@@ -203,7 +209,7 @@ export function createPlayers(o) {
     for (const [k] of old.slice(0, views.size - maxViews)) views.delete(k);
   }
 
-  async function build(v, { force = false, ttlMs = ttl } = {}, phases = []) {
+  async function build(v, { force = false, ttlMs = ttl, open = false } = {}, phases = []) {
     // Этапы этой загрузки: { name: 'hypixel'|'parse'|'analyze', start, end }. Запросы, которые ждут её же
     // (v.loading), берут из них ту часть, что пришлась на их ожидание
     // Этап пишется и при ошибке, тайм-ауте и отказе (finally): иначе время ожидания упавшего Hypixel терялось
@@ -215,7 +221,7 @@ export function createPlayers(o) {
     // Ранг (/player) — тоже параллельно с профилем, а не после разбора: раньше запросы шли друг за другом,
     // и первое открытие нового игрока ждало их сумму (до 2–3 с)
     const rankP = o.rankFor && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
-    const { resp, at } = await timed('hypixel', () => profilesOf(v.player.uuid, { force, ttlMs }));
+    const { resp, at } = await timed('hypixel', () => profilesOf(v.player.uuid, { force, ttlMs, open }));
     const list = resp?.profiles || [];
     v.profiles = list.filter(p => p.members?.[v.player.uuid]).map(p => ({ id: p.profile_id, name: p.cute_name, selected: !!p.selected, mode: p.game_mode || 'normal', members: Math.max(1, coopRoster(p).length) }));
     const want = v.wantProfile;
@@ -289,11 +295,12 @@ export function createPlayers(o) {
     /**
      * Профиль игрока для страниц сайта. Первый раз ждёт загрузки, дальше отдаёт кэш сразу
      * и обновляет его в фоне, если кэш старше ttl (только при включённом автоопросе; выключен — только force).
-     * passive — вкладка в фоне: только кэш, без обновления.
+     * passive — вкладка в фоне: только кэш, без обновления. open — человек сам открыл профиль (заход, перезагрузка,
+     * выбор ника): при выключенном автоопросе ждёт свежие данные, если сохранённым больше OPEN_TTL_MS.
      * peek — второстепенный блок (план покупок): только то, что уже в памяти. Профиля нет — сразу ошибка NOT_LOADED,
      * без ожидания Hypixel: его загрузит основной запрос страницы (/api/state), а блок спросит ещё раз.
      */
-    async get(req, { force = false, ttlMs = ttl, passive = false, peek = false, timing = null } = {}) {
+    async get(req, { force = false, ttlMs = ttl, passive = false, peek = false, open = false, timing = null } = {}) {
       const typed = String(req.player || '').trim();
       req = { ...req, player: fixNick(typed) };
       const badName = () => { const e = new Error(/[а-яё]/i.test(typed) ? tx`«${typed}» — не ник Minecraft: ники пишутся только латиницей, цифрами и _` : 'Такого ника не бывает: только латиница, цифры и _, до 16 символов'); e.code = 'BAD_NAME'; return e; };
@@ -325,10 +332,13 @@ export function createPlayers(o) {
         views.delete(key);
         const e = new Error('Профиль загрузится, когда вкладку откроют'); e.code = 'PASSIVE'; throw e;
       }
+      const opened = open && !passive && !autoOn();
       if (!v.member) {
-        try { await waitLoad(refreshInBackground(v, { force, ttlMs })); } catch (e) { views.delete(key); throw e; }
+        try { await waitLoad(refreshInBackground(v, { force, ttlMs, open: opened })); } catch (e) { views.delete(key); throw e; }
       } else if (force) {
         await waitLoad(refreshInBackground(v, { force: true })).catch(() => {});
+      } else if (opened && clock() - v.updatedAt >= OPEN_TTL_MS) {
+        await waitLoad(refreshInBackground(v, { open: true })).catch(() => {});
       } else if (!passive && autoOn() && clock() - v.updatedAt > ttlMs) {
         refreshInBackground(v, { ttlMs }).catch(() => {});
       }

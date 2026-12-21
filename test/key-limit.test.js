@@ -199,3 +199,16 @@ test('Mojang «нет такого»: 204 без тела — ошибка со 
     assert.ok(Date.now() - t < 500);
   } finally { globalThis.fetch = real; }
 });
+
+test('ownerOpened: свежему (меньше 10 минут) профилю запрос не нужен; включённый автоопрос — не его дело', async () => {
+  const { ownerOpened, OWNER_OPEN_MS } = await import('../src/state.js');
+  const saved = { status: state.status, updatedAt: state.updatedAt, member: state.member };
+  try {
+    const now = 10 * 3600_000;
+    Object.assign(state, { status: 'ok', member: {}, updatedAt: now - OWNER_OPEN_MS + 60_000 });
+    assert.equal(ownerOpened(now), null, '9 минут — кэш');
+    setAutoPoll(true);
+    Object.assign(state, { updatedAt: now - OWNER_OPEN_MS - 1 });
+    assert.equal(ownerOpened(now), null, 'автоопрос включён — обновляет фоновый цикл');
+  } finally { setAutoPoll(false); Object.assign(state, saved); }
+});

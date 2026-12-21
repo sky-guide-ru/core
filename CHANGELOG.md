@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.94
+- players, state: при выключенном автоопросе профиль обновляется по действию человека. Открыл ник, перезагрузил страницу, вошёл, вернулся на вкладку (`get({ open })`, `ownerOpened`) — свежие данные у Hypixel, если сохранённым больше 10 минут (`OPEN_TTL_MS`, `OWNER_OPEN_MS`). Фоновая вкладка и тихие перечитывания — только кэш. «Обновить» — не чаще раза в минуту на игрока (`REFRESH_MIN_MS`, `ownerManualRefresh`; было 30 с у чужих, 20 с у своего). Таймеров к Hypixel за игроками нет.
+- guides/sources, news «Профиль обновляется при открытии», переводы web (значок, «Ключ Hypixel», «Рейтинг», «Что делать»).
+
 ## 0.5.93
 - catalog/gear-enchant-facts: набор чар мага — Giant Killer (основная) и Cubism (вики Damage Calculation: «Many Enchantments such as Giant Killer can affect ability damage… Cubism»); Aspect of the End, Aspect of the Void и Rogue Sword — Ultimate Wise вместо Soul Eater (вики Aspect of the Void: Ultimate Wise V снижает цену способности до 25/23 Mana). Soul Eater на оружии Slayer оставлен: в вики нет оснований менять.
 - catalog/tool-enchants: удочкам в доп. чары — Impaling (вики Impaling: урон по Aquatic-мобам, ставится на Fishing Rods) и новая Looting (вики Looting: Magic Find, ставится на Fishing Rods); `toolEnchant` берёт факт и из справочника чар оружия; старая Looting на инструменте помечается «замени».
