@@ -256,3 +256,12 @@ test('Ульта брони: Mining — без Legion (только Combat-ст�
   assert.ok(!step(fishing, 'ench:ultimate_legion'));
   assert.ok(step(mk(['§7Strength: §c+30', '', '§6§lLEGENDARY HELMET']), 'ench:ultimate_legion'), 'боевая броня — Legion');
 });
+
+test('AOTE/AOTV — Ultimate Wise (вики Aspect of the Void), маг — Giant Killer и Cubism (вики Damage Calculation)', () => {
+  const c = { ...GEAR_CTX, constants: { ...GEAR_CTX.constants, enchants: { ...GEAR_CTX.constants.enchants, enchants: { SWORD: ['sharpness', 'giant_killer', 'cubism', 'ultimate_wise', 'ultimate_soul_eater'] } } } };
+  const aote = planItemUpgrades({ id: 'ASPECT_OF_THE_END', rarity: 'RARE', enchants: {}, upgrades: [], lore: ['§7Damage: §c+100', '§7Strength: §c+100', '', '§9§lRARE SWORD'] }, c);
+  assert.ok(step(aote, 'ench:ultimate_wise') && !step(aote, 'ench:ultimate_soul_eater'));
+  const mage = planItemUpgrades({ id: 'TEST_WAND', rarity: 'LEGENDARY', enchants: {}, upgrades: [], lore: ['§7Damage: §c+100', '§7Intelligence: §a+350', '', '§6§lLEGENDARY SWORD'] }, c);
+  assert.ok(step(mage, 'ench:giant_killer') && step(mage, 'ench:cubism'));
+  assert.ok(!step(mage, 'ench:sharpness'), 'Sharpness — урон ближнего боя (вики Additive Sources: «melee damage»)');
+});
