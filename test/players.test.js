@@ -396,7 +396,7 @@ test('тихий запрос после вытеснения из памяти:
     clock: () => now, maxViews: 60,
     statusFor: async () => { calls.status++; return null; },
     rankFor: async () => { calls.rank++; return null; },
-    guildFor: async () => { calls.guild++; return null; },
+    guildFor: async (u, { allowFetch = true } = {}) => { if (allowFetch) calls.guild++; return null; },
     api: {
       resolveUuid: async n => ({ uuid: n.toLowerCase().padEnd(32, 'x'), name: n }),
       resolveName: async uuid => ({ uuid, name: 'x' }),
@@ -417,7 +417,31 @@ test('тихий запрос после вытеснения из памяти:
   assert.equal(calls.profiles, before.profiles + 1, 'человек открыл снова — загрузка');
 });
 
-test('после перезапуска (пустая память) тихий запрос не грузит профиль, открытие — грузит', async () => {
+test('тихий запрос из кэша на диске: профиль собирается без Garden, музея, статуса, ранга и гильдии', async () => {
+  const U = 'q'.repeat(32);
+  const store = new Map([[`p_${U}`, { at: 900_000, data: { profiles: [prof('z1', 'Fig', [U], true)] } }]]);
+  const calls = { profiles: 0, garden: 0, museum: 0, status: 0, rank: 0, guild: 0, bingo: 0 };
+  const players = createPlayers({
+    owner: () => ({ player: OWNER, member: null, raw: null }), clock: () => 1_000_000,
+    diskCache: { get: (k, maxAge = Infinity) => { const d = store.get(k); return d && 1_000_000 - d.at <= maxAge ? d : null; }, set: () => {} },
+    statusFor: async () => { calls.status++; return null; },
+    rankFor: async () => { calls.rank++; return null; },
+    guildFor: async (u, { allowFetch = true } = {}) => { if (allowFetch) calls.guild++; return null; },
+    bingoFor: async () => { calls.bingo++; return null; },
+    api: {
+      resolveUuid: async () => ({ uuid: U, name: 'Quiet' }),
+      getProfiles: async () => { calls.profiles++; return { profiles: [] }; },
+      getGarden: async () => { calls.garden++; return {}; }, getMuseum: async () => { calls.museum++; return { members: {} }; }, keyedCallsRecent: () => 0,
+    },
+    parse: { parseMember: async (p, uuid) => ({ profileId: p.profile_id, profileName: p.cute_name, uuid }), parseGarden: () => ({}) },
+    analyze: () => ({ roadmap: [] }),
+  });
+  const v = await players.get({ player: 'Quiet', profile: '' }, { open: false });
+  assert.equal(v.member.profileName, 'Fig');
+  assert.deepEqual(calls, { profiles: 0, garden: 0, museum: 0, status: 0, rank: 0, guild: 0, bingo: 0 });
+});
+
+test('после перезапуска (пустая память, кэша нет) тихий запрос не грузит профиль, открытие — грузит', async () => {
   const { players, calls } = setup();
   await assert.rejects(players.get({ player: 'Friend4ik', profile: '' }, { open: false }), e => e.code === 'NOT_OPENED');
   assert.equal(calls.profiles.length + calls.garden + calls.museum, 0);

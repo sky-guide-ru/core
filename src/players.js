@@ -79,6 +79,12 @@ export function createPlayers(o) {
   const ownerName = () => o.owner().player?.name?.toLowerCase();
   const budgetLeft = () => friendBudget - Math.max(0, (api.keyedCallsRecent?.() ?? 0) - 20);
 
+  function notOpened(passive = false) {
+    const e = new Error(passive ? 'Профиль загрузится, когда вкладку откроют' : 'Профиль загрузится, когда его откроют');
+    e.code = passive ? 'PASSIVE' : 'NOT_OPENED';
+    return e;
+  }
+
   function rateError() {
     const e = new Error('Hypixel ограничил частоту запросов: чужие профили обновятся чуть позже');
     e.code = 'RATE';
@@ -145,7 +151,7 @@ export function createPlayers(o) {
   }
 
   /** Список профилей игрока. Свой — из ответа основного обновления, без запросов. */
-  async function profilesOf(uuid, { force = false, ttlMs = ttl, open = false } = {}) {
+  async function profilesOf(uuid, { force = false, ttlMs = ttl, open = false, quiet = false } = {}) {
     const own = o.owner();
     if (own.player?.uuid === uuid && own.raw?.resp) return { resp: own.raw.resp, at: own.raw.at };
     let c = rawProfiles.get(uuid);
@@ -155,6 +161,7 @@ export function createPlayers(o) {
       if (d?.data) { c = { resp: d.data, at: d.at }; rawProfiles.set(uuid, c); }
     }
     if (c?.promise) return c.promise;
+    if (quiet) { if (c?.at) return c; throw notOpened(); } // только кэш: ответа нет ни в памяти, ни на диске (до суток)
     if (c?.at && clock() - c.at < (force ? REFRESH_MIN_MS : open ? OPEN_TTL_MS : ttlMs)) return c; // «Обновить» — не чаще раза в минуту
     // Новые данные — только когда профиль открыли (open, кэш старше 10 минут) или кнопкой «Обновить»
     if (c?.at && !force && !open) return c;
@@ -179,13 +186,13 @@ export function createPlayers(o) {
   }
 
   /** Garden (общий для острова) и музей (у каждого свой, но один ответ на весь остров) */
-  async function extrasOf(profileId, uuid) {
+  async function extrasOf(profileId, uuid, { quiet = false } = {}) {
     const own = o.owner();
     if (own.raw?.profileId === profileId && own.raw.at && (own.raw.garden || own.raw.museum)) {
       return { garden: own.raw.garden, museum: own.raw.museum?.members?.[uuid] || null, museumFetched: !!own.raw.museum };
     }
     let c = extras.get(profileId);
-    if (!c || clock() - c.at > 10 * MIN) {
+    if (!quiet && (!c || clock() - c.at > 10 * MIN)) {
       if (budgetLeft() >= 2) {
         const [g, mu] = await Promise.allSettled([api.getGarden(profileId), api.getMuseum(profileId)]);
         c = { garden: g.status === 'fulfilled' ? parse.parseGarden(g.value) : c?.garden || null, museum: mu.status === 'fulfilled' ? mu.value : c?.museum || null, at: clock() };
@@ -211,19 +218,20 @@ export function createPlayers(o) {
     for (const [k] of old.slice(0, views.size - maxViews)) views.delete(k);
   }
 
-  async function build(v, { force = false, ttlMs = ttl, open = false } = {}, phases = []) {
+  async function build(v, { force = false, ttlMs = ttl, open = false, quiet = false } = {}, phases = []) {
     // Этапы этой загрузки: { name: 'hypixel'|'parse'|'analyze', start, end }. Запросы, которые ждут её же
     // (v.loading), берут из них ту часть, что пришлась на их ожидание
     // Этап пишется и при ошибке, тайм-ауте и отказе (finally): иначе время ожидания упавшего Hypixel терялось
     const timed = async (name, fn) => { const start = perfNow(); try { return await fn(); } finally { phases.push({ name, start, end: perfNow() }); } };
     // Гильдия — параллельно с профилем; новый запрос только пока лимит ключа не на исходе (как у ранга)
-    const guildP = o.guildFor ? o.guildFor(v.player.uuid, { allowFetch: budgetLeft() > 10 }).catch(() => null) : null;
+    // quiet — сборка только из кэша (тихий запрос страницы): ни одного запроса в Hypixel, гильдия — из кэша, онлайна и ранга нет
+    const guildP = o.guildFor ? o.guildFor(v.player.uuid, { allowFetch: !quiet && budgetLeft() > 10 }).catch(() => null) : null;
     // Онлайн и остров (/status, кэш 2 минуты) — тоже лишний запрос: только пока лимит не на исходе
-    const statusP = o.statusFor && budgetLeft() > 10 ? o.statusFor(v.player.uuid).catch(() => null) : null;
+    const statusP = o.statusFor && !quiet && budgetLeft() > 10 ? o.statusFor(v.player.uuid).catch(() => null) : null;
     // Ранг (/player) — тоже параллельно с профилем, а не после разбора: раньше запросы шли друг за другом,
     // и первое открытие нового игрока ждало их сумму (до 2–3 с)
-    const rankP = o.rankFor && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
-    const { resp, at } = await timed('hypixel', () => profilesOf(v.player.uuid, { force, ttlMs, open }));
+    const rankP = o.rankFor && !quiet && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
+    const { resp, at } = await timed('hypixel', () => profilesOf(v.player.uuid, { force, ttlMs, open, quiet }));
     const list = resp?.profiles || [];
     v.profiles = list.filter(p => p.members?.[v.player.uuid]).map(p => ({ id: p.profile_id, name: p.cute_name, selected: !!p.selected, mode: p.game_mode || 'normal', members: Math.max(1, coopRoster(p).length) }));
     const want = v.wantProfile;
@@ -233,8 +241,8 @@ export function createPlayers(o) {
     const w = (want || '').toLowerCase().replace(/-/g, '');
     v.missingProfile = w && w !== String(profile.cute_name || '').toLowerCase() && w !== profile.profile_id ? want : null;
     // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов); параллельно с Garden и музеем
-    const bingoP = o.bingoFor && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10 ? o.bingoFor(v.player.uuid).catch(() => null) : null;
-    const extra = await timed('hypixel', () => extrasOf(profile.profile_id, v.player.uuid));
+    const bingoP = o.bingoFor && !quiet && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10 ? o.bingoFor(v.player.uuid).catch(() => null) : null;
+    const extra = await timed('hypixel', () => extrasOf(profile.profile_id, v.player.uuid, { quiet }));
     const member = await timed('parse', () => parse.parseMember(profile, v.player.uuid, extra));
     // ранг, гильдия, онлайн, Bingo — их запросы шли параллельно с профилем, здесь ждём остаток
     await timed('hypixel', async () => {
@@ -265,7 +273,7 @@ export function createPlayers(o) {
       if (keep && v.historyKey !== hk) { v.history = o.historyFiles.load(hk); v.historyKey = hk; }
       // Точка графика — только когда от Hypixel пришли новые данные, и со временем этих данных
       // (сборка из кэша после перезапуска или вытеснения из памяти новых точек не добавляет)
-      const fresh = !!at && at !== v.dataAt && clock() - at < OPEN_TTL_MS;
+      const fresh = !quiet && !!at && at !== v.dataAt && clock() - at < OPEN_TTL_MS;
       if (fresh) {
         const r = pushSnapshot(v.history, { ...snap, t: at });
         v.history = r.history;
@@ -339,10 +347,13 @@ export function createPlayers(o) {
       const opened = open && !passive;
       if (!v.member && !force && !opened) {
         if (v.loading) { await waitLoad(v.loading); return v; } // профиль уже грузится по чьему-то открытию — ждём его
+        // Фоновая вкладка — не грузим вовсе. Тихий запрос (переход по разделам, таймер) — собираем только из кэша
+        // (сырой ответ в памяти или на диске до суток), без единого запроса в Hypixel; кэша нет — ждём открытия
+        if (!passive) {
+          try { await waitLoad(refreshInBackground(v, { quiet: true })); return v; } catch { /* кэша нет */ }
+        }
         views.delete(key);
-        const e = new Error(passive ? 'Профиль загрузится, когда вкладку откроют' : 'Профиль загрузится, когда его откроют');
-        e.code = passive ? 'PASSIVE' : 'NOT_OPENED';
-        throw e;
+        throw notOpened(passive);
       }
       if (!v.member) {
         try { await waitLoad(refreshInBackground(v, { force, ttlMs, open: opened })); } catch (e) { views.delete(key); throw e; }

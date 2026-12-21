@@ -105,9 +105,12 @@ test('players: после перезапуска профиль с диска, �
     parse: { parseMember: async (p, uuid) => ({ profileName: p.cute_name, uuid }), parseGarden: () => ({}) },
     analyze: () => ({}),
   });
-  await assert.rejects(players.get({ player: 'Steve', profile: '' }), e => e.code === 'NOT_OPENED', 'тихий запрос страницы — профиль не поднимается');
-  const v = await players.get({ player: 'Steve', profile: '' }, { open: true });
+  // Тихий запрос страницы (переход по разделам) — профиль собирается из ответа на диске, без Hypixel
+  const v = await players.get({ player: 'Steve', profile: '' });
   assert.equal(v.member.profileName, 'Fig');
+  assert.equal(calls, 0);
+  const again = await players.get({ player: 'Steve', profile: '' }, { open: true });
+  assert.equal(again.member.profileName, 'Fig', 'открыли через минуту после данных — кэш');
   assert.equal(calls, 0);
 });
 
