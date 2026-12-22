@@ -24,7 +24,9 @@ export function ru(strings, ...vals) {
     const key = keys.get(strings) || keys.set(strings, keyOf(strings)).get(strings); // массив кусков один на место в коде
     // Та же строка уже собрана по ключу с русским текстом — не заменяем её шаблоном без текста («{0} {1}»)
     if (!/[А-Яа-яЁё]/.test(key) && sink.has(out)) return out;
-    if (sink === registry && registry.size >= MAX) registry.delete(registry.keys().next().value);
+    // Свежая строка — в конец очереди: собранная только что не должна вытесняться как старая (иначе перевод в этом же ответе её не найдёт)
+    if (sink === registry && registry.has(out)) registry.delete(out);
+    else if (sink === registry && registry.size >= MAX) registry.delete(registry.keys().next().value);
     sink.set(out, { key, vals });
     if (strings.some(x => x.includes('<'))) htmlNodes(strings, vals);
   }

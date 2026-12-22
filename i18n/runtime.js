@@ -95,7 +95,8 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
       if (d !== undefined) return d;
       if (trMemo.size > 50_000 || Date.now() - trMemoAt > 600_000) { trMemo = new Map(); trMemoAt = Date.now(); }
       const m = trMemo.get(s);
-      if (m !== undefined) return m;
+      // запомненный промах не мешает строке, ключ которой появился позже (её собрали заново)
+      if (m !== undefined && (!CYR.test(m) || !msgOf(s))) return m;
       const r = trRaw(s);
       if (r !== s && !CYR.test(r)) {
         if (trDone.size > 100_000) trDone = new Map();
@@ -109,7 +110,7 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
   const EDGES = [['', ' '], [' ', ''], [' ', ' '], ['', '  ']];
   function trRaw(s, depth = 0) {
     let out = look(s);
-    if (out == null && depth < 4) {
+    if (out == null && depth < 6) {
       // tx`…${''}`.trim(): собранная строка с пробелом на краю, а отдаётся без него — ключ ищем и у неё
       let msg = msgOf(s), trimmed = false;
       if (!msg && /^\S[\s\S]*\S$/.test(s)) for (const [a, b] of EDGES) if ((msg = msgOf(a + s + b))) { trimmed = true; break; }
@@ -117,7 +118,7 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
       const en = msg && (byKey.get(msg.key) ?? (CYR.test(msg.key) ? null : msg.key));
       if (en != null) { out = fill(en, msg.vals.map(v => (typeof v === 'string' ? tr(v, depth + 1) : v))); if (trimmed) out = out.trim(); }
     }
-    if (out == null && depth < 4) { // отступы вокруг (текст между тегами HTML): собранная строка без них
+    if (out == null && depth < 6) { // отступы вокруг (текст между тегами HTML): собранная строка без них
       const w = /^(\s+)?([\s\S]*?)(\s+)?$/.exec(s);
       if (w[1] || w[3]) { const r = tr(w[2], depth + 1); if (r !== w[2]) out = (w[1] || '') + r + (w[3] || ''); }
     }
