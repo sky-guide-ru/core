@@ -71,5 +71,6 @@
  "{0}: ~{1} в час": "{0}: ~{1} per hour",
  "~{0} в час": "~{0} per hour",
  "Продавать как": "Sell as",
- "объём мал, цена может просесть": "low volume, the price may drop"
+ "объём мал, цена может просесть": "low volume, the price may drop",
+ "в Toolkit, Fortune без реформы": "in the Toolkit, Fortune without the reforge"
 }

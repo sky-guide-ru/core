@@ -270,6 +270,7 @@ export function allStoredItems(inv) {
   const groups = [
     ['Инвентарь', inv.inventory], ['Броня', inv.armor], ['Экипировка', inv.equipment], ['Wardrobe', inv.wardrobe], ['Wardrobe (Equipment)', inv.wardrobeEquipment], ['Backpacks', inv.backpackItems],
     ['Ender Chest', inv.enderChest], ['Personal Vault', inv.vault], ['Accessory Bag', inv.talismans], ['Quiver', inv.quiver], ['Potion Bag', inv.potions], ['Sack of Sacks', inv.sacksBag],
+    ['Farming Toolkit', (inv.toolkit || []).filter(i => i?.toolkit !== 'hunting')], ['Hunting Toolkit', (inv.toolkit || []).filter(i => i?.toolkit === 'hunting')],
     ['Rift: инвентарь', inv.rift?.inventory], ['Rift: броня', inv.rift?.armor], ['Rift: экипировка', inv.rift?.equipment], ['Rift: Ender Chest', inv.rift?.enderChest],
     ...Object.entries(inv.backpacks || {}).map(([k, v]) => [tx`Backpack ${Number(k) + 1}`, v]),
   ];

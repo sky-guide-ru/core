@@ -3,6 +3,9 @@
 // Чистые функции: профиль и цены приходят аргументами.
 import { allStoredItems, itemType } from '../parse/gear.js';
 import { ru } from '../../i18n/msg.js';
+import { toolCrop } from '../catalog/tool-enchants.js';
+import { slotContent, gemStat } from '../calc/gems.js';
+import EFFECTS from '../wiki/data/enchant-effects.json' with { type: 'json' };
 
 /** Строка «… Fortune» в описании инструмента → id культуры из CROP_DATA */
 const LORE_CROP = {
@@ -67,6 +70,45 @@ export function loreCropFortunes(it) {
   return out;
 }
 
+// Инструмент из Farming Toolkit приходит без описания (в API только ExtraAttributes), поэтому строк «… Fortune: +N» нет.
+// Считаем то, что видно в данных, по вики:
+//  - уровень Farming Tool: +4 Crop Fortune за уровень (вики, таблица Farming Tool Upgrades: 4 на 1-м … 200 на 50-м);
+//  - Turbo-Crop: +5 за уровень, одна таблица на все 13 Turbo (вики «Turbo-Crop»; без проверки медалей Jacob — это потолок);
+//  - Harvesting и Cultivating: Farming Fortune по таблицам вики (wiki/data/enchant-effects.json);
+//  - Dedication: Crop Fortune за каждую Crop Milestone своей культуры (справочник tool-enchant-facts.json, вики «Dedication»),
+//    если вехи известны (milestones);
+//  - Farming for Dummies: +1 Farming Fortune за штуку; Peridot в слотах — по таблице камней (calc/gems.js).
+// Реформа сюда не входит — поэтому это оценка (approx). Сходится с описанием настоящего Eclipse Sickle Mk. III: уровень 50 (200)
+// + Turbo-Sunflower IV (20) + Dedication IV (92) = 312 Sunflower Fortune, с Turbo-Moonflower V (25) — 317 Moonflower Fortune.
+const LORE_CROP_BY_NAME = { Sunflower: 'DOUBLE_PLANT', Moonflower: 'MOONFLOWER' };
+const TOOL_LEVEL_CROP_FF = 4;
+const effect = (key, lvl) => {
+  const v = (EFFECTS[key] || (/^turbo_/.test(key) ? EFFECTS.turbo_wheat : null))?.values;
+  return v && lvl > 0 ? Number(v[Math.min(lvl, v.length) - 1]) || 0 : 0;
+};
+/** @param {Record<string, number>} [milestones] id культуры (как в CROP_DATA) → номер Crop Milestone */
+export function estimateToolFortunes(it, milestones = {}) {
+  const tc = toolCrop(it?.id);
+  if (!tc) return null;
+  const ench = Object.fromEntries(Object.entries(it.enchants || {}).map(([k, v]) => [k.toLowerCase(), Number(v) || 0]));
+  const level = Number(it.toolLevel) || 0;
+  let toolFF = effect('harvesting', ench.harvesting) + effect('cultivating', ench.cultivating) + (Number((it.upgrades || []).find(u => u.id === 'FARMING_FOR_DUMMIES')?.count) || 0);
+  for (const slot of Object.keys(it.gems || {})) {
+    const c = slot === 'unlocked_slots' || slot.endsWith('_gem') ? null : slotContent(it.gems, slot);
+    if (c?.gem === 'PERIDOT') toolFF += Number(gemStat('PERIDOT', c.quality, it.rarity, it.id)) || 0;
+  }
+  // У инструмента Sunflower две культуры (Sunflower и Moonflower), у остальных — одна
+  const names = tc.name.split(' и ');
+  const out = {};
+  names.forEach((name, i) => {
+    const crop = LORE_CROP[name] || LORE_CROP_BY_NAME[name];
+    if (!crop) return;
+    const turbo = tc.turbo[i] || tc.turbo[0];
+    out[crop] = level * TOOL_LEVEL_CROP_FF + effect(turbo, ench[turbo]) + effect('dedication', ench.dedication) * (Number(milestones[crop]) || 0);
+  });
+  return { crops: out, toolFF, level };
+}
+
 const tierOf = id => { const m = /_(\d)$/.exec(id || ''); return m ? Number(m[1]) : 1; };
 
 /**
@@ -103,7 +145,8 @@ export function generalFarmingFortune(member, typeOf = itemType) {
  * Fortune по культурам.
  * @param {object} member
  * @param {string[]} cropIds id из CROP_DATA
- * @param {{ general?: number, typeOf?: Function }} [o] general — общий Fortune вместо расчёта по снаряжению
+ * @param {{ general?: number, typeOf?: Function, milestones?: Record<string, number> }} [o] general — общий Fortune вместо расчёта по снаряжению;
+ *   milestones — Crop Milestone по культурам (для Dedication у инструментов из Toolkit, где нет описания)
  * @returns {{ general: object, crops: Record<string, { total, general, tool, toolFF, toolId, toolName, toolTier, upgrade, upgradeLvl }> }}
  */
 export function cropFortunes(member, cropIds, o = {}) {
@@ -111,13 +154,19 @@ export function cropFortunes(member, cropIds, o = {}) {
   const general = o.general != null && Number.isFinite(Number(o.general)) ? Number(o.general) : g.total;
   const tools = {};
   for (const it of allStoredItems(member?.inv || {})) {
-    const cf = loreCropFortunes(it);
+    let cf = loreCropFortunes(it), toolFF = loreFarmingFortune(it), approx = false;
+    // без описания (Farming Toolkit) — оценка по уровню инструмента и чарам
+    if (!Object.keys(cf).length && !(it.lore || []).length) {
+      const est = estimateToolFortunes(it, o.milestones);
+      if (est) { cf = est.crops; toolFF = est.toolFF; approx = true; }
+    }
     const keys = Object.keys(cf);
     if (!keys.length) continue;
-    const toolFF = loreFarmingFortune(it);
     for (const id of keys) {
       const sum = cf[id] + toolFF;
-      if (!tools[id] || sum > tools[id].crop + tools[id].toolFF) tools[id] = { crop: cf[id], toolFF, id: it.id, name: stripName(it.name) };
+      if (!tools[id] || sum > tools[id].crop + tools[id].toolFF) {
+        tools[id] = { crop: cf[id], toolFF, id: it.id, name: stripName(it.name), approx, where: it.where };
+      }
     }
   }
   const cu = member?.garden?.cropUpgrades || {};
@@ -130,6 +179,7 @@ export function cropFortunes(member, cropIds, o = {}) {
     crops[id] = {
       total: Math.round(general + tool + toolFF + lvl * UPG_FF), general: Math.round(general), tool, toolFF,
       toolId: t?.id || null, toolName: t?.name || null, toolTier: t ? tierOf(t.id) : 0, upgrade: lvl * UPG_FF, upgradeLvl: lvl,
+      ...(t?.approx ? { toolApprox: true } : {}),
     };
   }
   return { general: { ...g, used: Math.round(general), custom: general !== g.total }, crops };

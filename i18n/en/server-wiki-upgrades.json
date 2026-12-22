@@ -107,5 +107,8 @@
  "урон оружия без питомца-дракона": "weapon damage without a dragon pet",
  "урон за каждое убийство подряд": "damage for each kill in a row",
  "каждый 10-й удар ловит моба в ловушку с уроном": "every 10th hit traps the mob and deals damage",
- "урон по боссам Slayer оружием Slayer, лечение волшебными палочками": "damage to Slayer bosses with Slayer weapons, healing from wands"
+ "урон по боссам Slayer оружием Slayer, лечение волшебными палочками": "damage to Slayer bosses with Slayer weapons, healing from wands",
+ "{0} · у твоей {1} свой бонус, в процентах он не учтён": "{0} · your {1} has its own bonus, not counted in the percentages",
+ "Проценты — к твоему {0}: около {1}.": "Percentages are relative to your {0}: about {1}.",
+ "Проценты — к твоим статам.": "Percentages are relative to your stats."
 }

@@ -47,7 +47,7 @@ function ownedIds(m) {
     if (Array.isArray(v)) { for (const x of v) walk(x); return; }
     if (typeof v === 'object') { if (typeof v.id === 'string') { set.add(v.id); return; } for (const x of Object.values(v)) walk(x); }
   };
-  for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks']) walk(m?.inv?.[k]);
+  for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'toolkit']) walk(m?.inv?.[k]);
   return set;
 }
 const hasAny = (m, ids) => { const s = ownedIds(m); return ids.some(p => (p.startsWith('*') ? [...s].some(x => x.endsWith(p.slice(1))) : s.has(p))); };

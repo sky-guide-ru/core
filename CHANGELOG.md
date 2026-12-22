@@ -2,16 +2,27 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.99
+## 0.5.100
 - catalog/data/gear-ladders: Midas Staff убран из лестницы оружия мага (был склеен с Necron's Blade с подписью «основа для Hyperion»; Midas Staff — только Dark Auction, в крафт Hyperion не входит). Necron's Blade (Unrefined) — своя ступень с воротами Floor 7. «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). «Bonzo's Staff / Spirit Sceptre» (Floor 1, ранний этап / Floor 4, середина) → две ступени. Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
 - plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`, число → имя этапа), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).
-- plan/ladders: этап ступени лестницы — по справочнику (`labels.stage.from` вещей ступени), а не по месту; ступени Kuudra-брони не раньше этапа своего тира Kuudra; в лестницах Dungeons условие Catacombs вещи (`dungeonRequires`), кроме вещей, которые есть и в лестницах вне данжей (Superior Dragon Armor).
+- plan/ladders: этап ступени лестницы — по справочнику (`labels.stage.from` вещей ступени), а не по месту; ступени Kuudra-брони не раньше этапа своего тира Kuudra.
 - plan/expand: этапы «скилл N», «Slayer N», «Catacombs N» — по правилам справочника (Combat 15 — ранний этап, Zombie Slayer 6 — середина); старые пороги — запасные.
-- plan/view: ступень лестницы не показывается, если более поздняя ступень той же лестницы тоже по силам и не дороже (Ruby Drill вместо Mithril Drill, Diver's Armor вместо Sponge Armor).
 - catalog/stage: факты этапов подключаются импортом JSON, без `node:fs` (публичный вход остаётся браузерным).
-- advisor/rules/gear `ladderState`: ступень, общая с другой лестницей (Superior Dragon Armor), закрыта, если там игрок уже выше; стартовые лестницы (`starter-*`) закрыты, если у игрока есть боевая вещь той же категории позже по этапу справочника и не слабее по статам (меч — Damage + Strength, нагрудник — Health + Defense; рыбацкая броня и вещи Rift не в счёт). `{ own: true }` — только реально взятые ступени: так считает карта «Снаряжение».
+- advisor/rules/gear `ladderState`: ступень, общая с другой лестницей (Superior Dragon Armor), закрыта, если там игрок уже выше; стартовые лестницы (`starter-*`) закрыты, если у игрока есть боевая вещь той же категории позже по этапу справочника и не слабее по статам (меч ближнего боя — не меньше Damage и Strength вершины; броня — сетом из 3+ частей, Health + Defense нагрудника; рыбацкая броня и вещи Rift не в счёт). `{ own: true }` — только реально взятые ступени: так считает карта «Снаряжение».
 - test/plan: шаг «Mining 9 → 10» ищется в первых 10 шагах (Alchemy 5 и Carpentry 5 по справочнику — этап новичка).
 - news: «Точнее шаги в «Что делать»» (RU и EN); i18n/en: подписи новых ступеней.
+
+## 0.5.99
+- analysis/obtain: исправление «тыс..» → «тыс.» в шагах «как получить» переносит ключ перевода на исправленную строку (`remember`) — на английской версии шаг «Продать сразу (Sell Instantly)…» в «Что делать» → Path больше не остаётся русским.
+
+## 0.5.98
+- parse/profile: Farming Toolkit (`garden_player_data.farming_toolkit`) и Hunting Toolkit (`foraging.hunting_toolkit`) → `inv.toolkit`; инструмент в руке (`IN_USE`) не дублируется. nbt: `decodeBareItem` (ячейка — голый ExtraAttributes), `toolLevel` из `levelable_lvl`.
+- Toolkit во всех списках вещей: lib/owned, parse/gear `allStoredItems`, advisor `STORAGE`, market (methods, crimson, combat, misc), live-advisor, control-profiles.
+- market/crop-fortune: `estimateToolFortunes` для инструмента без описания (уровень ×4, Turbo, Dedication по вехам, Harvesting, Cultivating, Farming for Dummies, Peridot); `toolApprox`, «≈» в гайде Farming.
+- wiki/upgrades: `wikiUpgrades(page, ctx, { own, member })` — советы для своего экземпляра (стоящие чары «стоит», Reforge от текущей, проценты к своему Fortune); api отдаёт их в `copies[].wiki`.
+- catalog/gear-enchant-facts: Turbo-Sunflower и Turbo-Moonflower не исключают друг друга (лор Eclipse Sickle Mk. III из API, 22.12.2026); item-upgrades советует обе.
+- icons: Copper Hoe — из minecraft-assets 1.21.11.
+- news: «Инструменты из Farming Toolkit учитываются» (RU и EN).
 
 ## 0.5.97
 - i18n/msg: строка, собранная заново, переходит в конец очереди реестра (вытесняются давно не собиравшиеся, а не только что собранные) — у шагов «как получить» в Path («Продать сразу…») ключ больше не теряется.

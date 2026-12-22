@@ -178,9 +178,11 @@ export function ladderState(ctx, l, opts = {}) {
 
 const COMBAT_ROLES = new Set(['melee', 'tank', 'mage', 'archer', 'healer']);
 const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
+// меч сильнее вершины, если не слабее ни по Damage, ни по Strength (Aspect of the Dragons 225/100 против Aspect of the End 100/100)
+const strongerWeapon = (st, tops) => tops.every(t => (st?.damage || 0) >= (t?.damage || 0) && (st?.strength || 0) >= (t?.strength || 0));
 // сила вещи по статам справочника: оружие — Damage + Strength, броня — Health + Defense (у нагрудника)
 const power = (st, weapon) => (weapon ? (st?.damage || 0) + (st?.strength || 0) : (st?.health || 0) + (st?.defense || 0));
-/** У игрока есть боевая вещь того же вида, что вершина стартовой лестницы, позже по этапу справочника и не слабее по статам (Aspect of the Dragons у игрока — Aspect of the End уже не «следующий шаг»).
+/** У игрока есть боевая вещь того же вида, что вершина стартовой лестницы, позже по этапу справочника и не слабее по статам; меч — боевой (melee), броня — сетом (Aspect of the Dragons у игрока — Aspect of the End уже не «следующий шаг»).
  * Рыбацкая броня (Sea Creature Chance) и вещи Rift (свои статы) не в счёт. */
 function strongerOwned(ctx, l) {
   const items = getCatalog()?.items;
@@ -194,9 +196,13 @@ function strongerOwned(ctx, l) {
   const cat = weapon ? (l.style === 'bow' ? 'BOW' : 'SWORD') : 'CHESTPLATE';
   for (const id of ctx.owned.keys()) {
     const it = items[id];
-    if (it?.category !== cat || !(it.labels?.role || []).some(r => COMBAT_ROLES.has(r))) continue;
+    if (it?.category !== cat || !(it.labels?.role || []).some(r => (weapon ? r === 'melee' || r === 'archer' : COMBAT_ROLES.has(r)))) continue;
     if (it.stats?.sea_creature_chance || Object.keys(it.stats || {}).some(k => /^rift_/.test(k))) continue;
-    if (STAGE_ORDER.indexOf(it.labels?.stage?.from) > topStage && power(it.stats, weapon) >= topPower) return true;
+    if (STAGE_ORDER.indexOf(it.labels?.stage?.from) <= topStage) continue;
+    if (weapon ? !strongerWeapon(it.stats, topIds.map(x => items[x].stats)) : power(it.stats, false) < topPower) continue;
+    // броня — сетом: нагрудник и ещё хотя бы две части того же сета (одна часть в сундуке не заменяет первую броню)
+    if (!weapon) { const pre = id.replace(/_CHESTPLATE$/, ''); if (['HELMET', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${pre}_${x}`)).length < 2) continue; }
+    return true;
   }
   return false;
 }

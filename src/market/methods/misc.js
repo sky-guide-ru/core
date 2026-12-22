@@ -42,7 +42,7 @@ function ownedSet(m) {
     if (typeof v === 'object') { if (typeof v.id === 'string') { set.add(v.id); return; } for (const x of Object.values(v)) walk(x); }
   };
   const inv = m?.inv || {};
-  for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'backpackItems', 'talismans']) walk(inv[k]);
+  for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'backpackItems', 'talismans', 'toolkit']) walk(inv[k]);
   return set;
 }
 const owns = (m, prefix) => { for (const id of ownedSet(m)) if (id.startsWith(prefix)) return true; return false; };
