@@ -373,7 +373,9 @@ function enchList(it, cls, plan, ctx, metric, base, mine = false) {
     const conf = [...new Set(pools.filter(p => p.includes(e) && !(p.length === 2 && p.includes('ultimate_one_for_all') && e !== 'ultimate_one_for_all')).flat().filter(o => o !== e && !o.startsWith('ultimate_') && !notExclusive(e, o) && !legacyEnchant(o)))];
     const step = meta.get(e);
     const cur = have[e] || 0, done = cur >= max;
-    const cost = done ? 0 : step?.cost ?? (ctx.priceOf(`ENCHANTMENT_${e.toUpperCase()}_${max}`) || null);
+    // Книга уже на максимуме, выше — Endcap Upgrade (Turbo Gourd…): цена — сумма оставшихся шагов, без цены хоть одного — «нет цены»
+    const caps = [...meta.entries()].filter(([k]) => k.startsWith(`${e}:`) && Number(k.split(':')[1]) > cur).map(([, s]) => s.cost);
+    const cost = done ? 0 : step?.done && caps.length ? (caps.every(c => c > 0) ? caps.reduce((a, b) => a + b, 0) : null) : step?.cost ?? (ctx.priceOf(`ENCHANTMENT_${e.toUpperCase()}_${max}`) || null);
     const full = stepDelta({ key: `ench:${e}`, title: `x ${ROMAN[max] || ''}` }, ctx, it, cls, null);
     // уже стоит ниже максимума — прибавка только до максимума
     const now = cur ? stepDelta({ key: `ench:${e}`, title: `x ${ROMAN[cur] || ''}` }, ctx, it, cls, null) : null;

@@ -11,6 +11,7 @@ import { collectOwned } from '../src/advisor/lib/util.js';
 import { ownedIds } from '../src/market/methods.js';
 import { cropFortunes, estimateToolFortunes } from '../src/market/crop-fortune.js';
 import { wikiUpgrades } from '../src/wiki/upgrades.js';
+import { planItemUpgrades } from '../src/analysis/item-upgrades.js';
 
 const S = v => ({ type: 'string', value: v }), I = v => ({ type: 'int', value: v }), B = v => ({ type: 'byte', value: v }), SH = v => ({ type: 'short', value: v });
 const compound = value => ({ type: 'compound', value });
@@ -114,4 +115,27 @@ test('Своя вещь: стоящие чары не советуются, Turb
   assert.ok(!row('turbo_sunflower').conflicts.includes('Turbo-Moonflower'), 'Sunflower и Moonflower ставятся вместе');
   assert.ok(row('turbo_sunflower').conflicts.length > 0, 'с остальными Turbo — по-прежнему нет');
   assert.equal(mine.own, true);
+});
+
+// Серп точно по лору игрока (скриншот 22.12.2026): ни одна чара на максимуме не попадает в советы — ни в плане, ни в карточке
+const ECLIPSE_LORE = { ultimate_crop_fever: 5, cultivating: 10, dedication: 4, delicate: 5, efficiency: 5, harvesting: 6, replenish: 1, turbo_moonflower: 5, turbo_sunflower: 4 };
+test('Eclipse Sickle по лору: стоящие на максимуме чары не советуются', () => {
+  const p = planItemUpgrades({ id: 'THEORETICAL_HOE_SUNFLOWER_3', lore: ['§6§lLEGENDARY FARMING TOOL'], enchants: ECLIPSE_LORE }, { ...ctx, petPriceOf: () => 0 });
+  const todo = p.todo.filter(s => s.group === 'enchant').map(s => s.key);
+  for (const k of ['harvesting', 'cultivating', 'dedication', 'delicate', 'efficiency', 'replenish']) assert.ok(!todo.includes(`ench:${k}`), `план: ${k}`);
+  assert.ok(todo.includes('ench:turbo_sunflower'), 'Turbo-Sunflower IV → V советуется');
+  const mine = wikiUpgrades(page, ctx, { own: { id: page.id, rarity: 'LEGENDARY', lore: ITEMS[page.id].lore, enchants: ECLIPSE_LORE, upgrades: [] } });
+  const open = mine.ench.filter(e => !e.done).map(e => e.id);
+  for (const k of ['harvesting', 'cultivating', 'dedication', 'delicate', 'replenish']) assert.ok(!open.includes(k), `карточка: ${k}`);
+  assert.ok(!mine.steps.some(s => /^ench:(harvesting|cultivating|dedication|delicate|replenish)$/.test(s.key)), 'карточка: в «Выгодном» нет стоящих чар');
+});
+
+test('Turbo выше книги (V → VII): у строки цена Turbo Gourd, а не пусто', () => {
+  const pc = { ...ctx, priceOf: id => ({ TURBO_GOURD: 8e7, ENCHANTED_TURBO_GOURD: 9e8 })[id] || PRICES[id] || 0 };
+  const own = { id: page.id, rarity: 'LEGENDARY', lore: ITEMS[page.id].lore, enchants: ECLIPSE_LORE, upgrades: [] };
+  const row = wikiUpgrades(page, pc, { own }).ench.find(e => e.id === 'turbo_moonflower');
+  assert.equal(row.have, 'V');
+  assert.equal(row.cost, 8e7 + 9e8);
+  const none = wikiUpgrades(page, ctx, { own }).ench.find(e => e.id === 'turbo_moonflower');
+  assert.equal(none.cost, null, 'без цены Gourd — «нет цены», а не пусто');
 });
