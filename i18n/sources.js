@@ -15,14 +15,23 @@ export const groupOf = file => file.replace(/^\.\.\/web\/src\//, 'client/').repl
 
 // Данные в JSON, которые сайт показывает как есть: русские строки из них тоже идут в словарь (поля _comment — нет)
 export const DATA = ['src/catalog/data/gear-ladders.json', 'src/catalog/data/equipment-ladders.json', 'src/catalog/data/armor-facts.json', 'src/advisor/data/key-pets.json', 'src/catalog/data/stage-facts.json', 'src/catalog/data/trophy-facts.json', 'src/catalog/data/tool-enchant-facts.json', 'src/catalog/data/gear-enchant-facts.json'];
-/** Русские строки JSON-данных */
-export function dataStrings(json) {
+// Данные, из которых сайт показывает только часть полей (остальное — источники и заметки для сверки): файл → поля
+export const DATA_FIELDS = {
+  'src/plan/data/route.json': ['title', 'why', 'note'], // «Что делать»: название цели, «зачем», первое предложение заметки
+  'src/catalog/data/feature-facts.json': ['title', 'gives'], // «Что делать»: направления и дополнительные занятия
+  'src/catalog/data/pet-facts.json': ['how', 'npcWhere'], // «Что делать»: откуда питомец
+  'src/catalog/data/rift-facts.json': ['extra'], // гайд Rift: условия входа в зону
+};
+/** Русские строки JSON-данных; fields — только строки под этими ключами (на любой глубине) */
+export function dataStrings(json, fields = null) {
   const out = [];
-  const walk = (v, k) => {
-    if (typeof v === 'string') { if (/[А-Яа-яЁё]/.test(v) && !/^[_$]/.test(k || '')) out.push(v); }
-    else if (Array.isArray(v)) for (const x of v) walk(x, k);
-    else if (v && typeof v === 'object') for (const kk in v) walk(v[kk], kk);
+  const walk = (v, k, on) => {
+    if (typeof v === 'string') { if (on && /[А-Яа-яЁё]/.test(v) && !/^[_$]/.test(k || '')) out.push(v); }
+    else if (Array.isArray(v)) for (const x of v) walk(x, k, on);
+    else if (v && typeof v === 'object') for (const kk in v) walk(v[kk], kk, on || !!fields?.includes(kk));
   };
-  walk(json, null);
+  walk(json, null, !fields);
   return out;
 }
+/** Все файлы данных со своими полями: [путь, поля или null] */
+export const dataFiles = () => [...DATA.map(f => [f, null]), ...Object.entries(DATA_FIELDS)];

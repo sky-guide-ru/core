@@ -204,7 +204,7 @@ function build(m, ctx) {
   todo.slice(0, 3).forEach((p, i) => {
     const L = attrLevel(mine(p.sh.id), p.sh.rarity);
     next.push({ priority: 66 - i * 3, title: tx`Качай ${p.sh.name} (${p.sh.shard}): ур. ${L.level}/10, ещё ${L.left} ${plural(L.left, 'осколок', 'осколка', 'осколков')}`,
-      why: tx`${p.why[0].toUpperCase()}${p.why.slice(1)}.`, how: p.sh.source || 'фьюжн или особый способ, подробности в меню атрибута в игре', item: p.sh.id });
+      why: tx`${p.why[0].toUpperCase() + p.why.slice(1)}.`, how: p.sh.source || 'фьюжн или особый способ, подробности в меню атрибута в игре', item: p.sh.id });
   });
   if (!hunts.trap) {
     next.push({ priority: 40, title: 'Поставь ловушки (Huntrap)', why: 'Ловушка сама ловит осколок за 8–24 часа (чем реже осколок, тем дольше), пока ты занят другим. Первая — за коллекцию Tender Wood I, ставь в Galatea или под воду в Murkwater Depths.', item: 'RETIA_BASICA' });

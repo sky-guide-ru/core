@@ -243,7 +243,7 @@ export function petNextStep(ctx, key, priority = 30, opts = {}) {
   const cost = L.market && r.price ? tx` На аукционе от ${fmtCoins(r.price)}`.replace(/\.?$/, '.') : '';
   return {
     title: upgrade ? tx`Подними ${name} до ${tierName(r.tier)}` : tx`Питомец ${name}${r.own ? tx` ${tierName(r.tier)}` : ''}: ${r.use}`,
-    why: tx`${r.why[0].toUpperCase()}${r.why.slice(1)}. Где взять: ${r.how}.${r.odds ? tx` Шанс: ${r.odds}.` : ''}${cost}`,
+    why: tx`${r.why[0].toUpperCase() + r.why.slice(1)}. Где взять: ${r.how}.${r.odds ? tx` Шанс: ${r.odds}.` : ''}${cost}`,
     priority, item: tx`${r.type};${r.tier}`,
   };
 }

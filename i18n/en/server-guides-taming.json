@@ -267,5 +267,6 @@
  "Fann в Pet Care (Hub) тренирует питомца, пока ты играешь. Тип тренировки открывается по уровню Taming (первый — с 10{0}). Owl рядом даёт до +10% опыта и до −5% цены. Слоты 2 и 3 открываются за 5 Great и 1 Ultimate Carrot Candy для Hootie. Цены и опыт — по вики, точные цифры видны в меню Fann.": "Fann in Pet Care (Hub) trains a pet while you play. The training type unlocks with your Taming level (the first needs 10{0}). Owl nearby gives up to +10% XP and up to −5% price. Slots 2 and 3 unlock for 5 Great and 1 Ultimate Carrot Candy for Hootie. Prices and XP are from the wiki; exact numbers are in the Fann menu.",
  ", у тебя {0}": ", you have {0}",
  "Нужен Taming": "Taming needed",
- "Бесплатная тренировка даёт до 50 тыс. опыта в день; Light откроется с Taming 20. До максимума осталось {0} опыта.": "Free training gives up to 50k XP a day; Light unlocks at Taming 20. {0} XP left to max."
+ "Бесплатная тренировка даёт до 50 тыс. опыта в день; Light откроется с Taming 20. До максимума осталось {0} опыта.": "Free training gives up to 50k XP a day; Light unlocks at Taming 20. {0} XP left to max.",
+ "{0}. Где взять: {1}.": "{0}. Where to get: {1}."
 }

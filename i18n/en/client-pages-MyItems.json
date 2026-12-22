@@ -28,5 +28,6 @@
  "Всё, что можно продать, — «Запасы» → «Что продать»": "Everything you can sell — “Stash” → “What to sell”",
  "Надетое снаряжение, Wardrobe, Accessory Bag и рабочие наборы сюда не попадают. Общий рынок:{0}{1} и {2}.": "Worn gear, Wardrobe, Accessory Bag and working sets aren't included. General market:{0}{1} and {2}.",
  "движение цен": "price moves",
- " · продаж в сутки: {0}": " · sales per day: {0}"
+ " · продаж в сутки: {0}": " · sales per day: {0}",
+ "Надетое снаряжение, Wardrobe, Accessory Bag и рабочие наборы сюда не попадают. Общий рынок:{0}{1}.": "Equipped gear, Wardrobe, Accessory Bag and working sets don't count here. General market:{0}{1}."
 }

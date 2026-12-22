@@ -103,5 +103,6 @@
  "Описание как в игре": "In-game tooltip",
  "Понимает транслит, жаргон и падежи. Искать можно с любой страницы: Ctrl+K.": "Understands slang, abbreviations and Russian. Search from any page: Ctrl+K.",
  "Найди предмет по-русски или по-английски: гиперион, терма, аоте, меч, питомец дракон…": "Find an item in English or Russian: hyperion, terminator, aote, sword, dragon pet…",
- "Не продаётся на Bazaar и аукционе": "Not sold on the Bazaar or Auction House"
+ "Не продаётся на Bazaar и аукционе": "Not sold on the Bazaar or Auction House",
+ "Карточку этого предмета не удалось показать. Закрой окно или открой другой предмет.": "This item's card couldn't be shown. Close the window or open another item."
 }

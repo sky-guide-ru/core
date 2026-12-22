@@ -4,6 +4,7 @@
 import { PET_LADDERS } from '../guides/pets.js';
 import { petRecipe } from './catalog-link.js';
 import FACTS from '../catalog/data/pet-facts.json' with { type: 'json' };
+import { tx } from '../../i18n/msg.js';
 
 const BY = 'Claude, 12.12.2026 (питомцы по этапам; на согласование)';
 const BRANCH = { mining: 'mining', farming: 'farming', foraging: 'foraging', fishing: 'fishing', trophy: 'fishing', combat: 'combat', dungeons: 'dungeons', slayers: 'slayers', crimson: 'kuudra' };
@@ -27,8 +28,8 @@ export function petGoals() {
     const w = WIKI_PET[type];
     const p = { ...p0, ...(w?.coll ? { coll: w.coll && { ...w.coll, req: `${w.how}` } } : {}), ...(w?.slayer ? { slayer: w.slayer } : {}) };
     const id = petId(type, p.tier);
-    const how = p.coll ? `крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? `крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? `сундук ${p.floor}` : p.mob && !/^WIKI_/.test(p.mob) ? `дроп с ${p.mob.replace(/_(MONSTER|BOSS|MINIBOSS|SC)$/, '').toLowerCase().replace(/(^|_)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase())}` : p.npc ? `магазин NPC ${p.npc}` : w?.how || null;
-    milestones[id] = { title: `${p.name} Pet`, titleEn: `${p.name} Pet`, branch: BRANCH[p.activity] || 'taming', stage: STAGE[p.stage] || 'mid', check: { pet: type }, ...(p.icon ? { icon: p.icon } : {}), ...(w?.verified === false ? { verified: false } : {}), note: `${p.petWhy ? `${p.petWhy[0].toUpperCase()}${p.petWhy.slice(1)}. ` : ''}${how ? `Как получить: ${how}; редкость поднимает Kat` : 'Редкость поднимает Kat'}`, pet: type };
+    const how = p.coll ? tx`крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? tx`крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? tx`сундук ${p.floor}` : p.mob && !/^WIKI_/.test(p.mob) ? tx`дроп с ${p.mob.replace(/_(MONSTER|BOSS|MINIBOSS|SC)$/, '').toLowerCase().replace(/(^|_)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase())}` : p.npc ? tx`магазин NPC ${p.npc}` : w?.how || null;
+    milestones[id] = { title: `${p.name} Pet`, titleEn: `${p.name} Pet`, branch: BRANCH[p.activity] || 'taming', stage: STAGE[p.stage] || 'mid', check: { pet: type }, ...(p.icon ? { icon: p.icon } : {}), ...(w?.verified === false ? { verified: false } : {}), note: tx`${p.petWhy ? tx`${p.petWhy[0].toUpperCase() + p.petWhy.slice(1)}. ` : ''}${how ? tx`Как получить: ${how}; редкость поднимает Kat` : 'Редкость поднимает Kat'}`, pet: type };
     const needs = [];
     if (p.coll) needs.push(`collection:${p.coll.id}:${p.coll.tier}`);
     if (p.slayer) needs.push(`slayer:${p.slayer.boss}:${p.slayer.level}`);
@@ -39,14 +40,14 @@ export function petGoals() {
     if (p.mob && MOB_GOAL[p.mob]) { sources.push({ from: MOB_GOAL[p.mob], to: id, kind: 'mob_drop', via: type, src: `NEU, ${GENERATED}` }); parent = true; }
     if (w?.from) { sources.push({ from: w.from, to: id, kind: w.kind, via: type, src: `вики hypixelskyblock.minecraft.wiki, ${GENERATED}` }); parent = true; }
     if (p.npc && NPC_GOAL[p.npc]) {
-      if (NPC_GOAL[p.npc] === 'island:hub') opens.push({ from: 'island:hub', to: id, why: `доступно с нуля: ${NPC_WHERE[p.npc]}`.slice(0, 100), by: BY });
+      if (NPC_GOAL[p.npc] === 'island:hub') opens.push({ from: 'island:hub', to: id, why: tx`доступно с нуля: ${NPC_WHERE[p.npc]}`.slice(0, 100), by: BY });
       else sources.push({ from: NPC_GOAL[p.npc], to: id, kind: 'npc_shop', via: p.npc, src: `NEU + вики, ${GENERATED}` });
       parent = true;
     }
     if (p.coll) sources.push({ from: `collection:${p.coll.id}:1`, to: id, kind: 'collection', via: type, src: `NEU, ${GENERATED}` });
     if (p.coll || p.slayer) parent = true;
     if (w?.coll || w?.slayer) parent = true;
-    if (!parent && ANCHOR[p.activity]) opens.push({ from: ANCHOR[p.activity], to: id, why: `питомец ${p.name}: ${p.stage === 1 ? 'старт' : p.stage === 2 ? 'средний этап' : 'эндгейм'} линейки`.slice(0, 100), by: BY });
+    if (!parent && ANCHOR[p.activity]) opens.push({ from: ANCHOR[p.activity], to: id, why: tx`питомец ${p.name}: ${p.stage === 1 ? 'старт' : p.stage === 2 ? 'средний этап' : 'эндгейм'} линейки`.slice(0, 100), by: BY });
   }
   return { milestones, requires, opens, sources };
 }

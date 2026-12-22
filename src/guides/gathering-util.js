@@ -104,7 +104,13 @@ export const topNext = (list, n = 8) => list.filter(Boolean)
   .sort((a, b) => b.priority - a.priority).slice(0, n);
 
 /** Первая буква строчная, если строка начинается с русского слова (для «Имя: описание» внутри фразы). */
-export const lc = s => (/^[А-ЯЁ][а-яё]/.test(String(s)) ? s[0].toLowerCase() + s.slice(1) : String(s));
+// строка со строчной буквы сохраняет ключ перевода (tx`Возьми ${x}` → «возьми …» на /en/ переводится по тому же ключу)
+export const lc = s => {
+  if (!/^[А-ЯЁ][а-яё]/.test(String(s))) return String(s);
+  const out = s[0].toLowerCase() + s.slice(1), m = messageOf(s);
+  if (m) remember(out, m);
+  return out;
+};
 
 /** Чек-лист секции (items[{ text, done, item, hint }]) → плитки «Шаблона гайда v1» (view.type 'tiles'). */
 export function checklistTiles(items, { yes = 'есть', no = 'нет', size } = {}) {

@@ -125,5 +125,11 @@
  "Сила в Rift — помогает с боссами и слеером.": "Strength in the Rift: helps with bosses and the slayer.",
  "Кирка, которая работает в Rift.": "A pickaxe that works in the Rift.",
  "Первый этаж Cake House.": "First floor of the Cake House.",
- "Второй этаж Cake House.": "Second floor of the Cake House."
+ "Второй этаж Cake House.": "Second floor of the Cake House.",
+ "Нужны": "Needed",
+ "Вход через {0}.": "Entry through {0}.",
+ "Ещё: {0}.": "Also: {0}.",
+ "На входе должно оставаться минимум {0} Rift Time.": "At entry you must have at least {0} Rift Time left.",
+ "Нужны в галерее Elise: {0}.": "Needed in Elise's gallery: {0}.",
+ "Нужен в галерее Elise: {0}.": "Needed in Elise's gallery: {0}."
 }

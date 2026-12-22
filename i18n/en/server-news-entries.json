@@ -143,7 +143,7 @@
  "Опрос временный: после 100 участников помощник откроется как пилотная часть сайта.": "The survey is temporary: after 100 participants the assistant opens as a pilot part of the site.",
  "Профили открываются и при лимите Hypixel": "Profiles open even at the Hypixel limit",
  "Когда Hypixel ограничивает запросы, профиль показан по последним данным, а не грузится бесконечно.": "When Hypixel limits requests, the profile is shown from the latest data instead of loading forever.",
- "Профили других игроков обновляются раз в 10 минут.": "Other players' profiles refresh every 10 minutes.",
+ "Профиль игрока обновляется не чаще раза в 10 минут.": "A player's profile refreshes at most once every 10 minutes.",
  "Вверху сайта появляется предупреждение, когда профили временно не обновляются, и время, когда обновятся.": "A warning appears at the top of the site when profiles temporarily aren't refreshing, with the time they will.",
  "Точнее советы плана": "More accurate plan advice",
  "Шаг про Master Mode в [плане](roadmap) не обещает Master Stars на M1–M2: они падают с M3.": "The Master Mode step in the [plan](roadmap) doesn't promise Master Stars on M1–M2: they drop from M3.",
@@ -233,7 +233,7 @@
  "Исправлено больше десятка мелочей на маленьких экранах.": "Fixed more than a dozen small issues on small screens.",
  "[Прогресс](skills) стал нагляднее: иконки, полоски и графики истории.": "[Progress](skills) is more visual: icons, bars and history charts.",
  "Запуск сайта": "Site launch",
- "Профиль игрока обновляется сам, почти в реальном времени.": "The player profile refreshes by itself, almost in real time.",
+ "Профиль любого игрока по нику: скиллы, снаряжение, аксессуары и питомцы.": "Any player's profile by nickname: skills, gear, accessories and pets.",
  "[Что делать](roadmap) подсказывает следующие шаги: скиллы, оружие, броню, аксессуары и питомцев.": "[What to do](roadmap) suggests next steps: skills, weapons, armor, accessories and pets.",
  "Цены Bazaar и Auction House и идеи заработка из того, что уже есть.": "Bazaar and Auction House prices and money-making ideas from what you already have.",
  "База всех предметов с поиском по русским названиям и жаргону.": "A database of all items with search by Russian names and slang.",
@@ -799,5 +799,9 @@
  "«Заработок» по своим замерам": "«Money» from your own measurements",
  "В окне способа в [Заработке](money) можно вручную вписать свои замеры: время игры и заработанные монеты.": "In the method window in [Money](money) you can enter your own measurements by hand: playtime and coins earned.",
  "Bal Pet после 0.28 падает Common, редкость поднимает Kat; токенов Heart of the Forest — 17.": "After 0.28 the Bal Pet drops as Common and Kat raises its rarity; Heart of the Forest has 17 tokens.",
- "Kat считается по спросу и реальной скорости сделок; снайп аукциона позже удалён с сайта.": "Kat is counted by demand and a realistic deal pace; auction sniping was later removed from the site."
+ "Kat считается по спросу и реальной скорости сделок; снайп аукциона позже удалён с сайта.": "Kat is counted by demand and a realistic deal pace; auction sniping was later removed from the site.",
+ "Английская версия без русского текста": "English version without Russian text",
+ "В [«Что делать»](roadmap/route) на английском переведены вкладка Path, направления и занятия.": "In [«What to do»](roadmap/route), the Path tab, directions and activities are now in English.",
+ "Гайды Fishing, Mining, Rift, Slayer и Chocolate Factory на английском тоже без русских строк.": "The Fishing, Mining, Rift, Slayer and Chocolate Factory guides have no Russian lines in English either.",
+ "Подпись к заданиям на день в «Обзоре» объясняет, когда обновляется профиль.": "The note under today's tasks in Overview explains when the profile refreshes."
 }

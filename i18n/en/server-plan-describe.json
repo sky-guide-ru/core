@@ -1,0 +1,10 @@
+{
+ "{0}: победа": "{0}: cleared",
+ "{0} T{1}: победа": "{0} T{1} defeated",
+ "Коллекция {0} {1}": "{0} collection tier {1}",
+ "Звание {0} Trophy Fisher": "{0} Trophy Fisher rank",
+ "Kuudra {0}: победа": "Kuudra {0} cleared",
+ "Репутация {0}": "{0} reputation",
+ "Доступ: {0}": "Access: {0}",
+ "Монеты: {0}": "Coins: {0}"
+}

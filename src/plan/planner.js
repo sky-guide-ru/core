@@ -6,6 +6,7 @@ import { nodeInfo } from './describe.js';
 import { goalEdges } from './tree.js';
 import { isCondition, isGoal } from './roles.js';
 import { playerStage } from './stage.js';
+import { tx, both } from '../../i18n/msg.js';
 
 /** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
 export function branchOf(id) {
@@ -45,7 +46,7 @@ function trainStep(ctx, cond, forGoal) {
   return {
     id: cond, type: 'train', branch: branchOf(forGoal), have: st.have, need: st.need,
     title: info.title, wiki: info.wiki, howto: info.howto, forGoal,
-    why: [{ to: forGoal, why: `Нужно для цели «${nodeInfo(forGoal).title.ru}»` }],
+    why: [{ to: forGoal, why: tx`Нужно для цели «${both(nodeInfo(forGoal).title.ru, nodeInfo(forGoal).title.en)}»` }],
     weight: weightOf(forGoal), blockers: [],
   };
 }
