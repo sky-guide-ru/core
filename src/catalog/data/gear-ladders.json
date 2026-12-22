@@ -109,25 +109,24 @@
    "tiers": [
     {
      "ids": [
-      "BONZO_STAFF",
-      "BAT_WAND"
+      "BONZO_STAFF"
      ],
-     "name": "Bonzo's Staff / Spirit Sceptre",
+     "name": "Bonzo's Staff",
      "note": "ранний маг"
     },
     {
      "ids": [
-      "MIDAS_STAFF"
+      "BAT_WAND"
      ],
-     "name": "Midas Staff",
-     "note": "только с Dark Auction; в Dungeons после перевода в dungeon item нужен Catacombs 25"
+     "name": "Spirit Sceptre",
+     "note": "крафт из 3 Spirit Wing после Floor 4"
     },
     {
      "ids": [
       "NECRON_BLADE"
      ],
      "name": "Necron's Blade (Unrefined)",
-     "note": "основа для Hyperion: крафт с 8 L.A.S.R.'s Eye",
+     "note": "основа для Hyperion; сам клинок — Necron's Handle (F7) и 24 Wither Catalyst",
      "req": {
       "floor": 7
      }
@@ -640,7 +639,7 @@
       "MAGMA_ROD"
      ],
      "name": "Magma Rod",
-     "note": "первая удочка для лавовой рыбалки",
+     "note": "лавовая удочка сильнее Starter Lava Rod",
      "req": {
       "skill": "fishing",
       "level": 27

@@ -10,6 +10,8 @@ const SKIP = new Set();
 const STAGES = ['early', 'mid', 'late', 'endgame'];
 const KUUDRA_TIER = { '': 'basic', HOT_: 'hot', BURNING_: 'burning', FIERY_: 'fiery', INFERNAL_: 'infernal' };
 const tierItems = (l, t) => t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : l.kind === 'kuudra-armor' ? l.families.map(f => `${t.prefix || ''}${f}_CHESTPLATE`) : []);
+// вещи, которые есть и в лестницах вне Dungeons (Superior Dragon Armor — вершина первой брони): условие Catacombs у них только для данжей, шаг его не требует
+const OUTSIDE_DUNGEONS = new Set(LADDERS.ladders.filter(l => BRANCH(l.id) !== 'dungeons').flatMap(l => l.tiers.flatMap(t => tierItems(l, t))));
 const BY = 'Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)';
 
 const needsOf = req => {
@@ -44,7 +46,7 @@ export function ladderGoals() {
       const id = `item:${first}`; // ступень = вещь справочника (у Kuudra — часть первого семейства с префиксом тира)
       milestones[id] = {
         title: t.name, titleEn: t.name, branch: BRANCH(l.id),
-        stage: stageOf(l, t, i),
+        stage: stageOf(),
         check: { ladderTier: [l.id, i] }, note: t.note, ladder: l.id,
         item: first || undefined,
         items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
@@ -52,8 +54,9 @@ export function ladderGoals() {
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);
       const data = items.map(needsFromItem).filter(Boolean).map(n => n.filter(c => !c.startsWith('collection:')));
-      // оружие и броня для Dungeons: условие Catacombs из справочника (dungeonRequires действует только в данжах — для лестницы данжей это и есть условие)
-      if (BRANCH(l.id) === 'dungeons') for (const x of items) for (const r of getCatalog()?.items?.[x]?.dungeonRequires || []) if (/^catacombs:\d+$/.test(r.node)) data.push([r.node]);
+      // оружие и броня для Dungeons: условие Catacombs из справочника (dungeonRequires действует только в данжах — для лестницы данжей это и есть условие;
+      // кроме вещей, которые носят и вне данжей)
+      if (BRANCH(l.id) === 'dungeons') for (const x of items.filter(x => !OUTSIDE_DUNGEONS.has(x))) for (const r of getCatalog()?.items?.[x]?.dungeonRequires || []) if (/^catacombs:\d+$/.test(r.node)) data.push([r.node]);
       const dataSet = new Set(data.flat());
       const mine = needsOf(t.req);
       const flat = mine.flatMap(n => (typeof n === 'string' ? [n] : n.any));

@@ -278,7 +278,15 @@ export function planView(ctx, opts = {}) {
     return true;
   };
   const seenId = new Set();
-  const all = (p.all || p.now).filter(allowed).filter(s => !/^money:/.test(s.id) && !/^money:/.test(s.forGoal || '')).filter(s => !seenId.has(s.id) && seenId.add(s.id)).filter(feasible);
+  const all0 = (p.all || p.now).filter(allowed).filter(s => !/^money:/.test(s.id) && !/^money:/.test(s.forGoal || '')).filter(s => !seenId.has(s.id) && seenId.add(s.id)).filter(feasible);
+  // ступень лестницы, которую обгоняет более поздняя ступень той же лестницы — тоже по силам сейчас и не дороже
+  // (Ruby Drill дешевле Mithril Drill и сильнее): шаг сразу на позднюю
+  const rungOf = s => (/^item:/.test(s.id) ? MILESTONES[s.id]?.check?.ladderTier : null);
+  const priced = new Map(all0.filter(rungOf).map(s => [s.id, costOf(s, true)]));
+  const all = all0.filter(s => {
+    const r = rungOf(s), c = priced.get(s.id);
+    return !(r && c > 0 && all0.some(o => { const q = rungOf(o); return q && q[0] === r[0] && q[1] > r[1] && priced.get(o.id) > 0 && priced.get(o.id) <= c; }));
+  });
   // нейтральные занятия (полезны любому игроку и не зависят от пути): отдельный блок со строкой «что даёт» из справочника
   const givesOf = s => MILESTONES[s.forGoal || s.id]?.gives || null;
   const isSetupId = s => s.id === 'feature:museum_api';

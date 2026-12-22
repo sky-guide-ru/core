@@ -32,7 +32,7 @@ function relevant(ctx, l) {
     case 'starter-weapon': {
       if (cata >= 15) return false;
       const others = LADDERS.ladders.filter(x => x.kind === l.kind && !x.id.startsWith('starter-') && x.cat !== 'Mining' && x.cat !== 'Garden' && x.cat !== 'Fishing');
-      return !others.some(x => ladderState(ctx, x).best >= 0);
+      return !others.some(x => ladderState(ctx, x, { own: true }).best >= 0);
     }
     case 'dungeon-archer-weapon':
     case 'dungeon-mage-weapon':
@@ -171,30 +171,36 @@ export function ladderState(ctx, l, opts = {}) {
   // лестницы продолжают друг друга через общую ступень (Superior Dragon — последняя в starter-armor и первая в dungeon-armor):
   // взятая ступень выше общей в другой лестнице закрывает эту лестницу до общей ступени (в Shadow Assassin не советуем Strong Dragon)
   if (!opts.own) for (const [mine, other, j] of linksOf(l)) if (mine > best && ladderState(ctx, other, { own: true }).best > j) best = mine;
-  // первая броня и меч (starter-*): у игрока уже есть боевая вещь того же вида позже по этапу справочника, чем вершина лестницы
-  // (Aspect of the Dragons у игрока — Aspect of the End уже не «следующий шаг»)
+  // первая броня и меч (starter-*): у игрока уже есть боевая вещь того же вида сильнее вершины лестницы (strongerOwned)
   if (!opts.own && /^starter-/.test(l.id) && best < l.tiers.length - 1 && strongerOwned(ctx, l)) best = l.tiers.length - 1;
   return { best, tierPrice, tierOwned };
 }
 
-/** Общие ступени лестницы с другими лестницами того же вида: [индекс здесь, другая лестница, индекс там] */
 const COMBAT_ROLES = new Set(['melee', 'tank', 'mage', 'archer', 'healer']);
 const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
+// сила вещи по статам справочника: оружие — Damage + Strength, броня — Health + Defense (у нагрудника)
+const power = (st, weapon) => (weapon ? (st?.damage || 0) + (st?.strength || 0) : (st?.health || 0) + (st?.defense || 0));
+/** У игрока есть боевая вещь того же вида, что вершина стартовой лестницы, позже по этапу справочника и не слабее по статам (Aspect of the Dragons у игрока — Aspect of the End уже не «следующий шаг»).
+ * Рыбацкая броня (Sea Creature Chance) и вещи Rift (свои статы) не в счёт. */
 function strongerOwned(ctx, l) {
   const items = getCatalog()?.items;
   if (!items) return false;
+  const weapon = l.kind === 'weapon';
   const top = l.tiers[l.tiers.length - 1];
-  const topIds = top.ids || (top.set ? [`${top.set}_CHESTPLATE`] : []);
-  const topStage = Math.min(...topIds.map(x => STAGE_ORDER.indexOf(items[x]?.labels?.stage?.from)).filter(x => x >= 0));
-  if (!Number.isFinite(topStage)) return false;
-  const cat = l.kind === 'weapon' ? (l.style === 'bow' ? 'BOW' : 'SWORD') : 'CHESTPLATE';
+  const topIds = (top.ids || (top.set ? [`${top.set}_CHESTPLATE`] : [])).filter(x => items[x]);
+  const topStage = Math.min(...topIds.map(x => STAGE_ORDER.indexOf(items[x].labels?.stage?.from)).filter(x => x >= 0));
+  const topPower = Math.max(0, ...topIds.map(x => power(items[x].stats, weapon)));
+  if (!Number.isFinite(topStage) || !(topPower > 0)) return false;
+  const cat = weapon ? (l.style === 'bow' ? 'BOW' : 'SWORD') : 'CHESTPLATE';
   for (const id of ctx.owned.keys()) {
     const it = items[id];
     if (it?.category !== cat || !(it.labels?.role || []).some(r => COMBAT_ROLES.has(r))) continue;
-    if (STAGE_ORDER.indexOf(it.labels?.stage?.from) > topStage) return true;
+    if (it.stats?.sea_creature_chance || Object.keys(it.stats || {}).some(k => /^rift_/.test(k))) continue;
+    if (STAGE_ORDER.indexOf(it.labels?.stage?.from) > topStage && power(it.stats, weapon) >= topPower) return true;
   }
   return false;
 }
+/** Общие ступени лестницы с другими лестницами того же вида: [индекс здесь, другая лестница, индекс там] */
 const LINKS = new Map();
 const tierKeys = t => [...tierOwnIds(t), ...[t.set, ...(t.altSets || [])].filter(Boolean).map(x => `set:${x}`)];
 function linksOf(l) {

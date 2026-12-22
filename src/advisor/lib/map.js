@@ -110,7 +110,7 @@ export function buildMap(ctx) {
   // ===== Снаряжение =====
   const gearNodes = [];
   for (const l of LADDERS.ladders) {
-    const { best } = ladderState(ctx, l);
+    const { best } = ladderState(ctx, l, { own: true }); // на карте — только то, что у игрока на самом деле есть
     // показываем только ветки, где что-то есть, или ключевые для этапа
     if (best < 0 && !['dungeon-archer-weapon', 'dungeon-armor', 'kuudra-armor', 'blaze-slayer-weapon'].includes(l.id)) continue;
     if (l.id === 'dungeon-archer-weapon' && m.dungeons?.selectedClass && !l.classes.includes(m.dungeons.selectedClass)) continue;
