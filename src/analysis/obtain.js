@@ -19,7 +19,7 @@ import { checkCrafttext, fixCrafttext, roman } from '../market/requirements.js';
 import { RIFT_COLLECTIONS, riftCollectionByName } from '../rift/collections.js';
 import { englishName } from '../names.js';
 import { SLAYER_COST, SLAYER_INFO, MASTER_REQ } from '../guides/combat/data.js';
-import { tx } from '../../i18n/msg.js';
+import { tx, messageOf, remember } from '../../i18n/msg.js';
 import { darkAuctionOf } from './dark-auction.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
@@ -653,7 +653,8 @@ export function buildObtainGuide(id, ctx) {
   if (cheapest) cheapest.best = true;
 
   // «~594 тыс..» — сокращение суммы уже кончается точкой
-  for (const m of methods) for (const st of m.steps || []) if (typeof st.text === 'string') st.text = st.text.replace(/(тыс|млн|млрд|трлн)\.\./g, '$1.');
+  // «1,1 тыс..» → «1,1 тыс.»; ключ перевода переносим на исправленную строку, иначе английская версия её не найдёт
+  for (const m of methods) for (const st of m.steps || []) if (typeof st.text === 'string') { const fixed = st.text.replace(/(тыс|млн|млрд|трлн)\.\./g, '$1.'); if (fixed !== st.text) { const k = messageOf(st.text); if (k) remember(fixed, k); st.text = fixed; } }
   // кусок брони: весь сет — остальные куски, цены, что нужно надеть, крафт каждого (analysis/armor-set.js)
   const set = ctx.noSet ? null : buildArmorSet(id, ctx, pid => (pid === id ? { methods } : buildObtainGuide(pid, { ...ctx, noSet: true })), idx);
   return { id, name, wiki: wikiLinks(it, name), methods, cheapest: cheapest ? { kind: cheapest.kind, title: cheapest.title, total: cheapest.total } : null, ...(set ? { set } : {}) };
