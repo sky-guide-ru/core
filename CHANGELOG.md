@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.97
+## 0.5.98
 - parse/profile: Farming Toolkit (`garden_player_data.farming_toolkit`) и Hunting Toolkit (`foraging.hunting_toolkit`) → `inv.toolkit`; инструмент в руке (`IN_USE`) не дублируется. nbt: `decodeBareItem` (ячейка — голый ExtraAttributes), `toolLevel` из `levelable_lvl`.
 - Toolkit во всех списках вещей: lib/owned, parse/gear `allStoredItems`, advisor `STORAGE`, market (methods, crimson, combat, misc), live-advisor, control-profiles.
 - market/crop-fortune: `estimateToolFortunes` для инструмента без описания (уровень ×4, Turbo, Dedication по вехам, Harvesting, Cultivating, Farming for Dummies, Peridot); `toolApprox`, «≈» в гайде Farming.
@@ -10,6 +10,12 @@
 - catalog/gear-enchant-facts: Turbo-Sunflower и Turbo-Moonflower не исключают друг друга (лор Eclipse Sickle Mk. III из API, 22.12.2026); item-upgrades советует обе.
 - icons: Copper Hoe — из minecraft-assets 1.21.11.
 - news: «Инструменты из Farming Toolkit учитываются» (RU и EN).
+
+## 0.5.97
+- i18n/msg: строка, собранная заново, переходит в конец очереди реестра (вытесняются давно не собиравшиеся, а не только что собранные) — у шагов «как получить» в Path («Продать сразу…») ключ больше не теряется.
+- i18n/runtime: запомненный промах не мешает строке, ключ которой появился позже; вложенные ключи переводятся до 6 уровней (подсказка «Сначала стань сильнее…: бой около N мин»).
+- plan/view: причина слабости к слееру — «X и Y» и «попытки; расчёт» с ключом.
+- i18n/sources: в `DATA_FIELDS` у feature-facts — ещё `note` (заметка про участки Garden в Path), переводы заметок; web «Ветки» → Branches.
 
 ## 0.5.96
 - i18n: английская версия без русских строк в «Что делать» → Path, гайдах и подписях. В `plan/` (view, feasible, describe, expand, pets, accessories, ladders, essence, planner) шаблоны с вставками — `tx`, названия нод — `both(ru, en)`, правки после `tx` (`.replace('..')`, заглавная буква, списки «и ещё N») идут одной вставкой или через `remember`; `guides/gathering-util` `lc` сохраняет ключ; `rift/data` `zoneGate` — по отдельным ключам.
