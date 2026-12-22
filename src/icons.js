@@ -12,6 +12,8 @@ import { getJson } from './http.js';
 const ASSET_HOSTS = [
   'https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.21.4/',
   'https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.4/',
+  // вещи новее 1.21.4 (Copper Hoe и другие медные инструменты — 1.21.9): в наборе 1.21.4 их нет, иконка была пустой
+  'https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.21.11/',
 ];
 const cacheDir = () => path.join(config.dataDir, 'icons');
 

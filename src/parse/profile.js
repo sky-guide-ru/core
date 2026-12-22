@@ -3,7 +3,9 @@ import { bossKills, bossKillKeys } from './boss-kills.js';
 import { profileMode, CAP_RAISE } from '../lib/profile-mode.js';
 import { skillLevel, cataLevel, hotmLevel, slayerLevel, petLevel, round2, overflowLevel } from './leveling.js';
 import { PET_TIERS } from '../nbt.js';
-import { decodeItems } from '../nbt.js';
+import { decodeItems, decodeBareItem } from '../nbt.js';
+import { displayName } from '../names.js';
+import { getNames } from '../items-ru/index.js';
 import { SKILLS, SLAYERS, CLASSES } from '../../i18n/ru.js';
 import { parseFishing } from './fishing.js';
 import * as xv from './extras-view.js';
@@ -156,6 +158,36 @@ function savedLoadouts(lo) {
     .sort((a, b) => a.id - b.id);
 }
 
+// Farming Toolkit (garden_player_data.farming_toolkit) и Hunting Toolkit (foraging.hunting_toolkit).
+// Вид: { IS_UNLOCKED, IN_USE: { <раздел>: { <ячейка>: true } }, <раздел>: { <ячейка>: { type, data } } }.
+// Ячейка с IN_USE — инструмент сейчас вынут в инвентарь: он уже есть в inv_contents, второй раз не считаем.
+// Так же читают SkyHelper-Networth (helper/toolkits.js) и SkyCrypt (garden_player_data.farming_toolkit, foraging.hunting_toolkit).
+const RARITY_UP = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'];
+export async function toolkitItems(tk, where) {
+  if (!tk || typeof tk !== 'object' || Array.isArray(tk) || tk.IS_UNLOCKED === false) return [];
+  const inUse = tk.IN_USE && typeof tk.IN_USE === 'object' ? tk.IN_USE : {};
+  const out = [];
+  for (const [cat, slots] of Object.entries(tk)) {
+    if (cat === 'IN_USE' || cat === 'IS_UNLOCKED' || !slots || typeof slots !== 'object') continue;
+    for (const [i, slot] of Object.entries(slots)) {
+      if (inUse[cat]?.[i] === true || typeof slot?.data !== 'string') continue;
+      const it = await decodeBareItem(slot.data);
+      if (!it?.id) continue;
+      // В ячейке нет названия и описания: название — из базы предметов, редкость — базовая (+1 за Recombobulator)
+      if (!it.name) it.name = displayName(it.id);
+      if (!it.rarity) {
+        let base = null;
+        try { base = getNames(it.id)?.rarity || null; } catch { /* база ещё не готова */ }
+        const k = RARITY_UP.indexOf(base);
+        it.rarity = k >= 0 && it.recomb ? RARITY_UP[Math.min(k + 1, RARITY_UP.length - 1)] : base;
+      }
+      it.toolkit = where;
+      out.push(it);
+    }
+  }
+  return out;
+}
+
 async function inventories(m) {
   const inv = m.inventory || {};
   const dec = d => decodeItems(d?.data);
@@ -181,6 +213,8 @@ async function inventories(m) {
     sacksBag: bags.sacks_bag || [],
     sacks: inv.sacks_counts || {},
     rift: await riftInv(m.rift?.inventory),
+    // Инструменты в Farming и Hunting Toolkit (кроме того, что сейчас в руке — он уже в инвентаре)
+    toolkit: [...await toolkitItems(m.garden_player_data?.farming_toolkit, 'farming'), ...await toolkitItems(m.foraging?.hunting_toolkit, 'hunting')],
     // Inventory API выключен: Hypixel всё равно присылает inventory, но только с Sack of Sacks
     // (bag_contents.sacks_bag), без инвентаря, брони, эндерсундука и Accessory Bag
     apiDisabled: !m.inventory || !(inv.inv_contents || inv.inv_armor || inv.ender_chest_contents || inv.bag_contents?.talisman_bag),

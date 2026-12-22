@@ -253,7 +253,10 @@ function toolEnchantSteps(it, cls, ctx) {
     if (key !== 'turbo') { add(key, 'core'); continue; }
     // Turbo-Crop: только чара своей культуры (ставится одна)
     const haveTurbo = Object.keys(have).find(isTurbo);
-    if (crop) {
+    // Turbo культур, которые ставятся вместе (Sunflower и Moonflower на одном инструменте): советуем каждую
+    if (crop && crop.turbo.length > 1 && crop.turbo.every((a, i) => crop.turbo.every((b, j) => i === j || notExclusive(a, b)))) {
+      for (const t of crop.turbo) add(t, 'core', tx`работает только на ${toolEnchant(t).name.replace(/^Turbo-/, '')}`);
+    } else if (crop) {
       const [main, ...alt] = crop.turbo;
       const ok = haveTurbo && crop.turbo.includes(haveTurbo);
       const pick = ok ? haveTurbo : main;

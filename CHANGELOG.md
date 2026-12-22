@@ -2,6 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.97
+- parse/profile: Farming Toolkit (`garden_player_data.farming_toolkit`) и Hunting Toolkit (`foraging.hunting_toolkit`) → `inv.toolkit`; инструмент в руке (`IN_USE`) не дублируется. nbt: `decodeBareItem` (ячейка — голый ExtraAttributes), `toolLevel` из `levelable_lvl`.
+- Toolkit во всех списках вещей: lib/owned, parse/gear `allStoredItems`, advisor `STORAGE`, market (methods, crimson, combat, misc), live-advisor, control-profiles.
+- market/crop-fortune: `estimateToolFortunes` для инструмента без описания (уровень ×4, Turbo, Dedication по вехам, Harvesting, Cultivating, Farming for Dummies, Peridot); `toolApprox`, «≈» в гайде Farming.
+- wiki/upgrades: `wikiUpgrades(page, ctx, { own, member })` — советы для своего экземпляра (стоящие чары «стоит», Reforge от текущей, проценты к своему Fortune); api отдаёт их в `copies[].wiki`.
+- catalog/gear-enchant-facts: Turbo-Sunflower и Turbo-Moonflower не исключают друг друга (лор Eclipse Sickle Mk. III из API, 22.12.2026); item-upgrades советует обе.
+- icons: Copper Hoe — из minecraft-assets 1.21.11.
+- news: «Инструменты из Farming Toolkit учитываются» (RU и EN).
+
 ## 0.5.96
 - i18n: английская версия без русских строк в «Что делать» → Path, гайдах и подписях. В `plan/` (view, feasible, describe, expand, pets, accessories, ladders, essence, planner) шаблоны с вставками — `tx`, названия нод — `both(ru, en)`, правки после `tx` (`.replace('..')`, заглавная буква, списки «и ещё N») идут одной вставкой или через `remember`; `guides/gathering-util` `lc` сохраняет ключ; `rift/data` `zoneGate` — по отдельным ключам.
 - i18n/sources: `DATA_FIELDS` — какие поля JSON-данных идут в словарь (plan/data/route.json, catalog/data feature-, pet-, rift-facts); `dataFiles()` для `scripts/i18n.mjs` и теста словаря.

@@ -45,9 +45,11 @@ test('Полный набор Farming Tool: Harvesting VI, Dedication IV, Cultiv
   assert.ok(byKey(plan('THEORETICAL_HOE_WILD_ROSE_3', 'EPIC FARMING TOOL'), 'replenish'), 'Wild Rose пересаживается');
 });
 
-test('Eclipse Sickle: Turbo-Sunflower или Turbo-Moonflower, одна', () => {
-  const s = byKey(plan('THEORETICAL_HOE_SUNFLOWER_3', 'EPIC FARMING TOOL'), 'turbo_sunflower');
-  assert.match(s.note, /Turbo-Moonflower/);
+// 22.12.2026: на настоящем Eclipse Sickle Mk. III игрока стоят обе (Turbo-Moonflower V и Turbo-Sunflower IV) — справочник, notExclusive
+test('Eclipse Sickle: Turbo-Sunflower и Turbo-Moonflower ставятся вместе — советуются обе', () => {
+  const p = plan('THEORETICAL_HOE_SUNFLOWER_3', 'EPIC FARMING TOOL');
+  assert.ok(byKey(p, 'turbo_sunflower') && byKey(p, 'turbo_moonflower'));
+  assert.doesNotMatch(byKey(p, 'turbo_sunflower').note || '', /ставится только одна/);
 });
 
 test('Кирка, топор, удочка: свои наборы и Endcap', () => {

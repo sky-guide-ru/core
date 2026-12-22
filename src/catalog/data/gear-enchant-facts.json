@@ -682,11 +682,15 @@
       "GLOVES"
     ]
   },
-  "_notExclusive": "Пары, которые NEU ещё считает взаимоисключающими, а в игре уже нет.",
+  "_notExclusive": "Пары, которые NEU ещё считает взаимоисключающими, а в игре уже нет. Turbo-Sunflower и Turbo-Moonflower: обе стоят вместе на настоящем Eclipse Sickle Mk. III из профиля игрока (лор из Hypixel API, 22.12.2026); остальные Turbo-Crop по-прежнему ставятся по одной.",
   "notExclusive": [
     [
       "syphon",
       "life_steal"
+    ],
+    [
+      "turbo_sunflower",
+      "turbo_moonflower"
     ]
   ],
   "_sets": "Что советовать на оружие, броню и снаряжение по роли. core — главные чары, extra — полезные в своём случае, ult — ультимейт по умолчанию (ultById — для отдельной вещи). Порядок и выбор — решение сайта по описаниям вики, а не факт игры. Из взаимоисключающих советуется первая в наборе, если на вещи не стоит другая. Источники выбора: мечи-телепорты и Rogue Sword — Ultimate Wise (вики Aspect of the Void: «with Ultimate Wise V… mana cost 25/23»); маг — Giant Killer и Cubism (вики Damage Calculation: «Many Enchantments such as Giant Killer can affect ability damage… Cubism»); ульта боевой брони Legion, Mining без ульты, Fishing — Bobbin' Time (вики Ultimate Enchantments).",

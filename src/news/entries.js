@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-22-toolkit', date: '2026-12-22', kind: 'fix', title: 'Инструменты из Farming Toolkit учитываются',
+    items: [
+      'Инструменты в Farming Toolkit видны в [гайде Farming](guides/farming), [Снаряжении](gear) и советах.',
+      'Советы улучшений в карточке инструмента не предлагают чары, Reforge и Gemstone, которые уже стоят.',
+      'Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.',
+    ],
+  },
+  {
     id: '2026-12-22-english', date: '2026-12-22', kind: 'fix', title: 'Английская версия без русского текста',
     items: [
       'В [«Что делать»](roadmap/route) на английском переведены вкладка Path, направления и занятия.',

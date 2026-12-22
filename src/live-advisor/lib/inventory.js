@@ -55,7 +55,7 @@ export function loreStats(lore = []) {
 const LOC = {
   inventory: 'инвентарь', armor: 'надето', equipment: 'экипировка (надето)', wardrobe: 'гардероб', enderChest: 'эндер-сундук',
   vault: 'личное хранилище', talismans: 'Accessory Bag', quiver: 'колчан', potions: 'Potion Bag', fishingBag: 'Fishing Bag',
-  sacksBag: 'сумка мешков', wardrobeEquipment: 'наборы экипировки', backpackItems: 'рюкзаки (сами)',
+  sacksBag: 'сумка мешков', wardrobeEquipment: 'наборы экипировки', backpackItems: 'рюкзаки (сами)', toolkit: 'Toolkit',
 };
 
 /** Все предметы игрока с пометкой, где лежат */

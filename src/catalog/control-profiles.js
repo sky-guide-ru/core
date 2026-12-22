@@ -7,7 +7,7 @@ import { newbieMember } from '../../test/fixtures/newbie.js';
 import { ownercatMember } from '../../test/fixtures/ownercat.js';
 import { profileMode } from '../lib/profile-mode.js';
 
-const INV = { inventory: [], armor: [], equipment: [], wardrobe: [], wardrobeSets: [], equipmentSets: [], wardrobeEquipment: [], loadouts: [], backpackItems: [], enderChest: [], vault: [], talismans: [], quiver: [], potions: [], fishingBag: [], sacksBag: [], sacks: {}, rift: [], apiDisabled: false };
+const INV = { inventory: [], armor: [], equipment: [], wardrobe: [], wardrobeSets: [], equipmentSets: [], wardrobeEquipment: [], loadouts: [], backpackItems: [], enderChest: [], vault: [], talismans: [], quiver: [], potions: [], fishingBag: [], sacksBag: [], toolkit: [], sacks: {}, rift: [], apiDisabled: false };
 const anon = m => ({ ...m, mode: profileMode(m.gameMode), uuid: '00000000000000000000000000000000', profileId: '00000000000000000000000000000000', profileName: 'Control', coopMembers: 1, inv: { ...INV, ...(m.inv || {}) } });
 const lvl = (level, maxLevel) => ({ level, maxLevel, xp: 0, xpCurrent: 0, xpForNext: level >= maxLevel ? 0 : 100_000, progress: level >= maxLevel ? 1 : 0.3, apiMissing: false });
 
