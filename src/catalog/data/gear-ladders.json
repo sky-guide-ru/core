@@ -109,19 +109,27 @@
    "tiers": [
     {
      "ids": [
-      "BONZO_STAFF",
-      "BAT_WAND"
+      "BONZO_STAFF"
      ],
-     "name": "Bonzo's Staff / Spirit Sceptre",
+     "name": "Bonzo's Staff",
      "note": "ранний маг"
     },
     {
      "ids": [
-      "MIDAS_STAFF",
+      "BAT_WAND"
+     ],
+     "name": "Spirit Sceptre",
+     "note": "после Floor 4: крафт из 3 Spirit Wing и 6 Enchanted Lapis Lazuli Block"
+    },
+    {
+     "ids": [
       "NECRON_BLADE"
      ],
-     "name": "Midas Staff / Necron's Blade",
-     "note": "основа для Hyperion"
+     "name": "Necron's Blade (Unrefined)",
+     "note": "основа для Hyperion; сам клинок — Necron's Handle (F7) и 24 Wither Catalyst",
+     "req": {
+      "floor": 7
+     }
     },
     {
      "ids": [
@@ -375,23 +383,23 @@
    ],
    "tiers": [
     {
-     "name": "Базовый тир",
+     "name": "Броня Kuudra (Crimson, Aurora, Terror, Fervor, Hollow)",
      "note": "из сундуков Basic Kuudra или у торговцев фракций"
     },
     {
-     "name": "Hot",
+     "name": "Hot-броня Kuudra",
      "note": "улучшается из базового за Kuudra Teeth и эссенцию Crimson"
     },
     {
-     "name": "Burning",
+     "name": "Burning-броня Kuudra",
      "note": "нужно для стабильных Burning и Fiery"
     },
     {
-     "name": "Fiery",
+     "name": "Fiery-броня Kuudra",
      "note": "для Fiery и Infernal"
     },
     {
-     "name": "Infernal",
+     "name": "Infernal-броня Kuudra",
      "note": "максимальный тир"
     }
    ]
@@ -628,11 +636,21 @@
     },
     {
      "ids": [
-      "MAGMA_ROD",
+      "MAGMA_ROD"
+     ],
+     "name": "Magma Rod",
+     "note": "лавовая удочка сильнее Starter Lava Rod",
+     "req": {
+      "skill": "fishing",
+      "level": 27
+     }
+    },
+    {
+     "ids": [
       "INFERNO_ROD"
      ],
-     "name": "Magma / Inferno Rod",
-     "note": "лавовая рыбалка",
+     "name": "Inferno Rod",
+     "note": "крафт из Magma Rod и 16 Gold Magmafish",
      "req": {
       "skill": "fishing",
       "level": 30

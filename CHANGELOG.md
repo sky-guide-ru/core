@@ -2,6 +2,20 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.100
+- catalog/data/gear-ladders: Midas Staff убран из лестницы оружия мага (был склеен с Necron's Blade с подписью «основа для Hyperion»; Midas Staff — только Dark Auction, в крафт Hyperion не входит). Necron's Blade (Unrefined) — своя ступень с воротами Floor 7. «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). «Bonzo's Staff / Spirit Sceptre» (Floor 1, ранний этап / Floor 4, середина) → две ступени. Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
+- plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`, число → имя этапа), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).
+- plan/ladders: этап ступени лестницы — по справочнику (`labels.stage.from` вещей ступени), а не по месту; ступени Kuudra-брони не раньше этапа своего тира Kuudra.
+- plan/expand: этапы «скилл N», «Slayer N», «Catacombs N» — по правилам справочника (Combat 15 — ранний этап, Zombie Slayer 6 — середина); старые пороги — запасные.
+- catalog/stage: факты этапов подключаются импортом JSON, без `node:fs` (публичный вход остаётся браузерным).
+- advisor/rules/gear `ladderState`: ступень, общая с другой лестницей (Superior Dragon Armor), закрыта, если там игрок уже выше; стартовые лестницы (`starter-*`) закрыты, если у игрока есть боевая вещь той же категории позже по этапу справочника и не слабее по статам (меч ближнего боя — не меньше Damage и Strength вершины; броня — сетом из 3+ частей, Health + Defense нагрудника; рыбацкая броня и вещи Rift не в счёт). `{ own: true }` — только реально взятые ступени: так считает карта «Снаряжение».
+- plan/ladders: ступень-сет брони помечена `set` (set в данных или ids из 3+ частей разных слотов). plan/feasible `setCost`: цена такого шага — сумма частей, которых у игрока нет; по ней и проверка «по карману» (Superior Dragon Armor ~6,4 млн, а не 1,2 млн за шлем). Нет цены у части — как раньше.
+- plan/view: вещь с условием Catacombs только внутри Dungeons (`dungeonRequires`), если у игрока уровень ниже: на карточке «в Dungeons нужен Catacombs N», шаг идёт после рубежа «Catacombs N», если он в списке.
+- catalog/data/gear-ladders: ступени брони Kuudra названы понятно — «Броня Kuudra (Crimson, Aurora, Terror, Fervor, Hollow)», «Hot-броня Kuudra» … «Infernal-броня Kuudra» (было «Базовый тир», «Hot»…); advisor `tierLabel` без семейства берёт это название. i18n/en.
+- test/plan-sets: цена сета и карточка Superior Dragon Armor при Catacombs 12.
+- test/plan: шаг «Mining 9 → 10» ищется в первых 10 шагах (Alchemy 5 и Carpentry 5 по справочнику — этап новичка).
+- news: «Точнее шаги в «Что делать»» (RU и EN); i18n/en: подписи новых ступеней.
+
 ## 0.5.99
 - analysis/obtain: исправление «тыс..» → «тыс.» в шагах «как получить» переносит ключ перевода на исправленную строку (`remember`) — на английской версии шаг «Продать сразу (Sell Instantly)…» в «Что делать» → Path больше не остаётся русским.
 

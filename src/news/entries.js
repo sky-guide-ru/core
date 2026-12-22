@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-22-steps', date: '2026-12-22', kind: 'fix', title: 'Точнее шаги в «Что делать»',
+    items: [
+      "Necron's Blade в [Пути](roadmap/route) — отдельный шаг после Floor 7, без Midas Staff в паре.",
+      'Шаги идут по сложности: Combat 15 — в начале игры, Zombie Slayer 6 — в середине.',
+      'Strong Dragon Armor и Aspect of the End не советуются, если уже есть броня или меч сильнее.',
+    ],
+  },
+  {
     id: '2026-12-22-toolkit', date: '2026-12-22', kind: 'fix', title: 'Инструменты из Farming Toolkit учитываются',
     items: [
       'Инструменты в Farming Toolkit видны в [гайде Farming](guides/farming), [Снаряжении](gear) и советах.',

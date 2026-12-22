@@ -2,6 +2,7 @@
 // Справочник подключает тот, у кого он есть (api — живой, тесты — срез `test/fixtures/plan-catalog.json`): `setCatalog(cat)`.
 // Без справочника источников у целей нет (план по уровням и этажам работает), но и межветочных рёбер от вещей тоже.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
+import { nodeStage, STAGES as CATALOG_STAGES } from '../catalog/stage.js';
 import COLL from '../collections/data/resource.json' with { type: 'json' };
 
 let CAT = null;
@@ -168,6 +169,17 @@ export function petRecipe(type) {
 
 /** Этап вещи по полному пути добычи (решатель этапов справочника, labels.stage.from) или null */
 export const itemStage = id => getCatalog()?.items?.[String(id).replace(/^item:/, '')]?.labels?.stage?.from || null;
+/** Этап узла-условия (уровень скилла, Slayer, Catacombs, этаж, HotM, Kuudra…) по правилам справочника (catalog/stage.js nodeStage) или null */
+export const conditionStage = id => { const n = nodeStage(id); return n == null ? null : CATALOG_STAGES[n] || null; };
+const STAGE_RANK = id => CATALOG_STAGES.indexOf(id);
+/** Поздний из двух этапов (null не считается) */
+export const laterStage = (a, b) => (!a ? b || null : !b ? a : STAGE_RANK(b) > STAGE_RANK(a) ? b : a);
+/** Этап ступени линии (лестница снаряжения, линия аксессуара): по справочнику — самая ранняя из вещей ступени,
+ * без данных — запасной по месту в линии; ступень не раньше предыдущей (старшая вещь не бывает «раньше» младшей) */
+export const stepStage = (items, prev, fallback) => {
+  const own = (items || []).map(itemStage).filter(Boolean).sort((a, b) => STAGE_RANK(a) - STAGE_RANK(b))[0] || fallback || null;
+  return laterStage(prev, own);
+};
 
 /** Рецепт крафта вещи по справочнику: { inputs: [{ id, name, count }], req } или null (нет рецепта) */
 export function craftOf(id) {

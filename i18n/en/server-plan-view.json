@@ -21,5 +21,6 @@
  "по расчёту пока не потянуть": "not doable yet by the calculation",
  "Усилить сначала: {0}": "Get stronger first: {0}",
  "+25 Wisdom ко всем скиллам, +10 Magic Find и Bits для God Potion": "+25 Wisdom to all skills, +10 Magic Find and Bits for the God Potion",
- "почти все баффы зелий на {0} ч за 1 500 Bits у Elizabeth (в Catacombs на паузе)": "almost all potion buffs for {0} h for 1,500 Bits at Elizabeth (paused in Catacombs)"
+ "почти все баффы зелий на {0} ч за 1 500 Bits у Elizabeth (в Catacombs на паузе)": "almost all potion buffs for {0} h for 1,500 Bits at Elizabeth (paused in Catacombs)",
+ "в Dungeons нужен Catacombs {0}": "Dungeons need Catacombs {0}"
 }

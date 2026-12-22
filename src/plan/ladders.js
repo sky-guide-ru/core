@@ -3,10 +3,16 @@
 import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { tx } from '../../i18n/msg.js';
+import { stepStage, conditionStage, laterStage, getCatalog } from './catalog-link.js';
 
 const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';
 const SKIP = new Set();
 const STAGES = ['early', 'mid', 'late', 'endgame'];
+const KUUDRA_TIER = { '': 'basic', HOT_: 'hot', BURNING_: 'burning', FIERY_: 'fiery', INFERNAL_: 'infernal' };
+const tierItems = (l, t) => t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : l.kind === 'kuudra-armor' ? l.families.map(f => `${t.prefix || ''}${f}_CHESTPLATE`) : []);
+const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+// ступень — сет брони (нужны все части): set в данных или ids из 3+ частей брони разных слотов (лавовая броня из частей разных мобов)
+const isSet = t => !!t.set || ((ids => ids.length >= 3 && ids.every(c => SLOTS.includes(c)) && new Set(ids).size === ids.length)((t.ids || []).map(x => getCatalog()?.items?.[x]?.category)));
 const BY = 'Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)';
 
 const needsOf = req => {
@@ -28,16 +34,24 @@ export function ladderGoals() {
   const milestones = {}, requires = [], opens = [];
   for (const l of LADDERS.ladders) {
     if (SKIP.has(l.id)) continue;
-    let prev = null;
+    let prev = null, prevStage = null;
     l.tiers.forEach((t, i) => {
       const first = (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : null) || (l.kind === 'kuudra-armor' ? `${t.prefix}${l.families[0]}_CHESTPLATE` : null);
+      // этап — из справочника (путь добычи вещей ступени; у брони Kuudra — не раньше этапа тира Kuudra), а не по месту ступени в лестнице;
+      // без данных справочника — по месту; ступень не раньше предыдущей
+      const stageOf = () => {
+        let st = stepStage(tierItems(l, t), prevStage, STAGES[Math.min(STAGES.length - 1, Math.floor((i / Math.max(1, l.tiers.length)) * STAGES.length))]);
+        if (l.kind === 'kuudra-armor') st = laterStage(st, conditionStage(`kuudra:${KUUDRA_TIER[t.prefix || '']}`));
+        return (prevStage = st);
+      };
       const id = `item:${first}`; // ступень = вещь справочника (у Kuudra — часть первого семейства с префиксом тира)
       milestones[id] = {
         title: t.name, titleEn: t.name, branch: BRANCH(l.id),
-        stage: STAGES[Math.min(STAGES.length - 1, Math.floor((i / Math.max(1, l.tiers.length)) * STAGES.length))],
+        stage: stageOf(),
         check: { ladderTier: [l.id, i] }, note: t.note, ladder: l.id,
         item: first || undefined,
         items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
+        ...(isSet(t) ? { set: true } : {}),
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);

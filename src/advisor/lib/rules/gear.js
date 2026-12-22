@@ -9,6 +9,7 @@ import { ownKuudraSet, kuudraUpgradePlan, kuudraSetName } from './kuudra-upgrade
 import { witherFamily, witherOwned, dungeonLoadout } from '../loadouts.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
+import { getCatalog } from '../../../plan/catalog-link.js';
 
 // Первая буква заглавная — одной вставкой, чтобы английская версия нашла заметку в словаре целиком
 const capFirst = s => s[0].toUpperCase() + s.slice(1);
@@ -31,7 +32,7 @@ function relevant(ctx, l) {
     case 'starter-weapon': {
       if (cata >= 15) return false;
       const others = LADDERS.ladders.filter(x => x.kind === l.kind && !x.id.startsWith('starter-') && x.cat !== 'Mining' && x.cat !== 'Garden' && x.cat !== 'Fishing');
-      return !others.some(x => ladderState(ctx, x).best >= 0);
+      return !others.some(x => ladderState(ctx, x, { own: true }).best >= 0);
     }
     case 'dungeon-archer-weapon':
     case 'dungeon-mage-weapon':
@@ -123,7 +124,7 @@ export function tierLabel(l, i, fam = null) {
   const t = l.tiers[i];
   if (l.kind !== 'kuudra-armor') return t;
   if (fam) return { ...t, name: ru`${KUUDRA_RU[t.prefix]}${kuudraFamilyName(fam)} Armor (${KUUDRA_FAMILY_RU[fam] || 'броня Kuudra'})` };
-  return { ...t, name: ru`${t.prefix ? KUUDRA_RU[t.prefix].trim() : 'Базовый тир'} брони Kuudra` };
+  return t; // название тира без семейства — в справочнике (gear-ladders.json)
 }
 
 function tierAccess(ctx, ladder, tier) {
@@ -140,7 +141,7 @@ function tierAccess(ctx, ladder, tier) {
 }
 
 /** Индекс лучшего полученного тира (−1 если ничего) и цена тира. */
-export function ladderState(ctx, l) {
+export function ladderState(ctx, l, opts = {}) {
   const tierOwned = t => {
     if (!tierAccess(ctx, l, t).ok) return false;
     if (l.kind === 'kuudra-armor') return l.families.some(f => setPieces(ctx, tx`${t.prefix}${f}`) >= 3);
@@ -167,7 +168,60 @@ export function ladderState(ctx, l) {
   };
   let best = -1;
   l.tiers.forEach((t, i) => { if (tierOwned(t)) best = i; });
+  // лестницы продолжают друг друга через общую ступень (Superior Dragon — последняя в starter-armor и первая в dungeon-armor):
+  // взятая ступень выше общей в другой лестнице закрывает эту лестницу до общей ступени (в Shadow Assassin не советуем Strong Dragon)
+  if (!opts.own) for (const [mine, other, j] of linksOf(l)) if (mine > best && ladderState(ctx, other, { own: true }).best > j) best = mine;
+  // первая броня и меч (starter-*): у игрока уже есть боевая вещь того же вида сильнее вершины лестницы (strongerOwned)
+  if (!opts.own && /^starter-/.test(l.id) && best < l.tiers.length - 1 && strongerOwned(ctx, l)) best = l.tiers.length - 1;
   return { best, tierPrice, tierOwned };
+}
+
+const COMBAT_ROLES = new Set(['melee', 'tank', 'mage', 'archer', 'healer']);
+const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
+// меч сильнее вершины, если не слабее ни по Damage, ни по Strength (Aspect of the Dragons 225/100 против Aspect of the End 100/100)
+const strongerWeapon = (st, tops) => tops.every(t => (st?.damage || 0) >= (t?.damage || 0) && (st?.strength || 0) >= (t?.strength || 0));
+// сила вещи по статам справочника: оружие — Damage + Strength, броня — Health + Defense (у нагрудника)
+const power = (st, weapon) => (weapon ? (st?.damage || 0) + (st?.strength || 0) : (st?.health || 0) + (st?.defense || 0));
+/** У игрока есть боевая вещь того же вида, что вершина стартовой лестницы, позже по этапу справочника и не слабее по статам; меч — боевой (melee), броня — сетом (Aspect of the Dragons у игрока — Aspect of the End уже не «следующий шаг»).
+ * Рыбацкая броня (Sea Creature Chance) и вещи Rift (свои статы) не в счёт. */
+function strongerOwned(ctx, l) {
+  const items = getCatalog()?.items;
+  if (!items) return false;
+  const weapon = l.kind === 'weapon';
+  const top = l.tiers[l.tiers.length - 1];
+  const topIds = (top.ids || (top.set ? [`${top.set}_CHESTPLATE`] : [])).filter(x => items[x]);
+  const topStage = Math.min(...topIds.map(x => STAGE_ORDER.indexOf(items[x].labels?.stage?.from)).filter(x => x >= 0));
+  const topPower = Math.max(0, ...topIds.map(x => power(items[x].stats, weapon)));
+  if (!Number.isFinite(topStage) || !(topPower > 0)) return false;
+  const cat = weapon ? (l.style === 'bow' ? 'BOW' : 'SWORD') : 'CHESTPLATE';
+  for (const id of ctx.owned.keys()) {
+    const it = items[id];
+    if (it?.category !== cat || !(it.labels?.role || []).some(r => (weapon ? r === 'melee' || r === 'archer' : COMBAT_ROLES.has(r)))) continue;
+    if (it.stats?.sea_creature_chance || Object.keys(it.stats || {}).some(k => /^rift_/.test(k))) continue;
+    if (STAGE_ORDER.indexOf(it.labels?.stage?.from) <= topStage) continue;
+    if (weapon ? !strongerWeapon(it.stats, topIds.map(x => items[x].stats)) : power(it.stats, false) < topPower) continue;
+    // броня — сетом: нагрудник и ещё хотя бы две части того же сета (одна часть в сундуке не заменяет первую броню)
+    if (!weapon) { const pre = id.replace(/_CHESTPLATE$/, ''); if (['HELMET', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${pre}_${x}`)).length < 2) continue; }
+    return true;
+  }
+  return false;
+}
+/** Общие ступени лестницы с другими лестницами того же вида: [индекс здесь, другая лестница, индекс там] */
+const LINKS = new Map();
+const tierKeys = t => [...tierOwnIds(t), ...[t.set, ...(t.altSets || [])].filter(Boolean).map(x => `set:${x}`)];
+function linksOf(l) {
+  if (!LINKS.has(l.id)) {
+    const out = [];
+    l.tiers.forEach((t, i) => {
+      const ids = new Set(tierKeys(t));
+      for (const o of LADDERS.ladders) {
+        if (o.id === l.id || o.kind !== l.kind) continue;
+        o.tiers.forEach((u, j) => { if (tierKeys(u).some(x => ids.has(x))) out.push([i, o, j]); });
+      }
+    });
+    LINKS.set(l.id, out);
+  }
+  return LINKS.get(l.id);
 }
 
 /** Лучший лук игрока из лестницы лучника: { idx, name } или null. Лук — отдельный стиль игры, не замена мечу */

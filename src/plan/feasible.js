@@ -50,6 +50,13 @@ function mobEdges(by) {
 }
 
 /** Требования самой вещи из справочника (носить Fiery — Combat 37 и пройденный Kuudra Fiery): действуют и для купленной */
+/** Цена цели-сета брони: сумма частей, которых у игрока нет (null — у части нет цены или цель не сет) */
+export function setCost(ctx, ms, price) {
+  if (!ms?.set || !ms.items?.length) return null;
+  const ps = ms.items.filter(x => !ctx.owned?.has?.(x)).map(x => price(x));
+  return ps.every(x => x > 0) ? Math.round(ps.reduce((a, b) => a + b, 0)) : null;
+}
+
 export function requiresOk(ctx, item) {
   for (const r of [...(getCatalog()?.items?.[item]?.requires || []), ...factReqs(item).map(node => ({ node }))]) {
     const alts = (r.any || [r]).filter(a => a?.node);
@@ -177,7 +184,10 @@ export function feasibility(ctx, id, o) {
   // требования вещи действуют и для купленной: без них её не надеть и не использовать
   const rq = items.map(x => requiresOk(ctx, x)); if (rq.length && rq.every(x => !x.ok)) return rq[0];
   // покупка: любая из вещей цели по карману
-  const prices = items.map(x => o.price(x)).filter(x => x > 0);
+  // сет брони — сумма недостающих частей, иначе — любая из вещей цели
+  // (у части нет цены на рынке — как раньше, по любой из вещей)
+  const sc = ms.set ? setCost(ctx, ms, o.price) : null;
+  const prices = sc > 0 ? [sc] : items.map(x => o.price(x)).filter(x => x > 0);
   const canBuy = o.market && o.style !== 'farm' && prices.length > 0 && Math.min(...prices) <= o.liquid;
   if (canBuy) return { ok: true, buy: Math.min(...prices) };
   // стиль «покупать»: вещь с рынка дороже свободных монет — не шаг «сейчас», даже если её можно добыть самому
