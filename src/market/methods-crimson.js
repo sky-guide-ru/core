@@ -298,7 +298,7 @@ function hasAnyLocal(m, patterns) {
     if (typeof v === 'object') { if (typeof v.id === 'string') { ids.add(v.id); return; } for (const x of Object.values(v)) walk(x); }
   };
   if (m?._ownedIds) for (const id of m._ownedIds) ids.add(id);
-  else for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'quiver', 'fishingBag']) walk(m?.inv?.[k]);
+  else for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'quiver', 'fishingBag', 'toolkit']) walk(m?.inv?.[k]);
   return patterns.some(p => {
     if (p.startsWith('*')) { const s = p.slice(1); for (const id of ids) if (id.endsWith(s)) return true; return false; }
     if (p.endsWith('*')) { const s = p.slice(0, -1); for (const id of ids) if (id.startsWith(s)) return true; return false; }

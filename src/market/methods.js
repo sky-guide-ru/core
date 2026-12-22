@@ -55,7 +55,7 @@ export function ownedIds(m) {
       for (const x of Object.values(v)) walk(x);
     }
   };
-  for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'quiver', 'fishingBag']) walk(inv[k]);
+  for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'quiver', 'fishingBag', 'toolkit']) walk(inv[k]);
   for (const p of m?.pets || []) if (p?.type) set.add(tx`PET_${p.type}`);
   try { Object.defineProperty(m, '_ownedIds', { value: set, enumerable: false }); } catch {}
   return set;
