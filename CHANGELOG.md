@@ -2,6 +2,9 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.99
+- analysis/obtain: исправление «тыс..» → «тыс.» в шагах «как получить» переносит ключ перевода на исправленную строку (`remember`) — на английской версии шаг «Продать сразу (Sell Instantly)…» в «Что делать» → Path больше не остаётся русским.
+
 ## 0.5.98
 - parse/profile: Farming Toolkit (`garden_player_data.farming_toolkit`) и Hunting Toolkit (`foraging.hunting_toolkit`) → `inv.toolkit`; инструмент в руке (`IN_USE`) не дублируется. nbt: `decodeBareItem` (ячейка — голый ExtraAttributes), `toolLevel` из `levelable_lvl`.
 - Toolkit во всех списках вещей: lib/owned, parse/gear `allStoredItems`, advisor `STORAGE`, market (methods, crimson, combat, misc), live-advisor, control-profiles.
