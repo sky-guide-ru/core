@@ -117,11 +117,20 @@
     },
     {
      "ids": [
-      "MIDAS_STAFF",
+      "MIDAS_STAFF"
+     ],
+     "name": "Midas Staff",
+     "note": "только с Dark Auction; в Dungeons после перевода в dungeon item нужен Catacombs 25"
+    },
+    {
+     "ids": [
       "NECRON_BLADE"
      ],
-     "name": "Midas Staff / Necron's Blade",
-     "note": "основа для Hyperion"
+     "name": "Necron's Blade (Unrefined)",
+     "note": "основа для Hyperion: крафт с 8 L.A.S.R.'s Eye",
+     "req": {
+      "floor": 7
+     }
     },
     {
      "ids": [
@@ -628,11 +637,21 @@
     },
     {
      "ids": [
-      "MAGMA_ROD",
+      "MAGMA_ROD"
+     ],
+     "name": "Magma Rod",
+     "note": "первая удочка для лавовой рыбалки",
+     "req": {
+      "skill": "fishing",
+      "level": 27
+     }
+    },
+    {
+     "ids": [
       "INFERNO_ROD"
      ],
-     "name": "Magma / Inferno Rod",
-     "note": "лавовая рыбалка",
+     "name": "Inferno Rod",
+     "note": "крафт из Magma Rod и 16 Gold Magmafish",
      "req": {
       "skill": "fishing",
       "level": 30

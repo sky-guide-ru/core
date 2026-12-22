@@ -1,6 +1,6 @@
 // Связи между ветками, выведенные из данных: откуда берутся вещи цели (NEU: сундуки этажей, дроп слееров, рецепты → коллекции)
 // и какие цели дают уровни, нужные другим целям (скилл, Catacombs, Slayer). Вызывается при сборке графа, до слоя правок владельца.
-import { itemSources } from './catalog-link.js';
+import { itemSources, conditionStage } from './catalog-link.js';
 import COLL from '../collections/data/resource.json' with { type: 'json' };
 import { tx } from '../../i18n/msg.js';
 
@@ -33,6 +33,7 @@ export function expandGraph(g) {
     else if ((m = /^slayer:(\w+):(\d+)$/.exec(c))) (used.slayer[m[1]] ||= new Set()).add(+m[2]);
     else if ((m = /^catacombs:(\d+)$/.exec(c))) used.cata.add(+m[1]);
   }
+  // этапы рубежей — по правилам справочника (catalog/stage.js nodeStage): Combat 15 — ранний, Zombie Slayer 6 — средний
   // рубежи скиллов каждые 5 уровней (до 50: ниже кап ни у одного скилла) и уровни Slayer 1–9: цели, которые игрок качает сам
   for (const s of ['combat', 'mining', 'farming', 'foraging', 'fishing', 'enchanting', 'alchemy', 'taming', 'carpentry', 'hunting']) for (let n = 5; n <= 50; n += 5) (used.skill[s] ||= new Set()).add(n);
   for (const b of ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire']) for (let n = 1; n <= 9; n++) (used.slayer[b] ||= new Set()).add(n);
@@ -45,16 +46,16 @@ export function expandGraph(g) {
   };
   for (const [s, set] of Object.entries(used.skill)) {
     const lv = [...set].sort((a, b) => a - b), name = s[0].toUpperCase() + s.slice(1);
-    for (const n of lv) g.milestones[`skill:${s}:${n}`] ||= { title: `${name} ${n}`, titleEn: `${name} ${n}`, branch: s, stage: n < 15 ? 'early' : n < 30 ? 'mid' : n < 45 ? 'late' : 'endgame', check: { skill: [s, n] }, derived: true };
+    for (const n of lv) g.milestones[`skill:${s}:${n}`] ||= { title: `${name} ${n}`, titleEn: `${name} ${n}`, branch: s, stage: conditionStage(`skill:${s}:${n}`) || (n < 15 ? 'early' : n < 30 ? 'mid' : n < 45 ? 'late' : 'endgame'), check: { skill: [s, n] }, derived: true };
     chain(lv, n => `skill:${s}:${n}`, 'island:hub', tx`доступно с нуля: ${name} качается с первого действия`, n => tx`${name} ${n}: следующий рубеж уровня`);
   }
   for (const [b, set] of Object.entries(used.slayer)) {
     const lv = [...set].sort((a, b2) => a - b2);
-    for (const n of lv) g.milestones[`slayer:${b}:${n}`] ||= { title: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, titleEn: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, branch: 'slayers', stage: n < 3 ? 'early' : n < 6 ? 'mid' : n < 8 ? 'late' : 'endgame', check: { slayerLevel: [b, n] }, derived: true };
+    for (const n of lv) g.milestones[`slayer:${b}:${n}`] ||= { title: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, titleEn: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, branch: 'slayers', stage: conditionStage(`slayer:${b}:${n}`) || (n < 3 ? 'early' : n < 6 ? 'mid' : n < 8 ? 'late' : 'endgame'), check: { slayerLevel: [b, n] }, derived: true };
     chain(lv, n => `slayer:${b}:${n}`, `slayer_boss:${b}:1`, tx`уровень Slayer растёт с убийств боссов ${b}`, n => tx`${b[0].toUpperCase() + b.slice(1)} Slayer ${n}: следующий рубеж уровня`);
   }
   const cl = [...used.cata].sort((a, b) => a - b);
-  for (const n of cl) g.milestones[`catacombs:${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame', check: { cata: n }, derived: true };
+  for (const n of cl) g.milestones[`catacombs:${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: conditionStage(`catacombs:${n}`) || (n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame'), check: { cata: n }, derived: true };
   chain(cl, n => `catacombs:${n}`, 'floor:F0', 'опыт Catacombs идёт с первого захода в Entrance', n => tx`Catacombs ${n}: следующий рубеж уровня`);
   // рубежи одной линии берутся по порядку: следующий недоступен, пока не взят предыдущий (иначе игроку с Blaze Slayer 0 предлагался «Blaze Slayer 6»)
   const inOrder = (ids, src, first) => ids.forEach((id, i) => {

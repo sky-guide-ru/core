@@ -5,7 +5,6 @@
  "лучшее оружие лучника для F7 и всего Master Mode": "the best archer weapon for F7 and all of Master Mode",
  "Оружие мага для данжей": "Mage weapon for Dungeons",
  "ранний маг": "early mage",
- "основа для Hyperion": "base for Hyperion",
  "Hyperion (или другой меч из Necron's Blade со свитками)": "Hyperion (or another Necron's Blade sword with scrolls)",
  "топ для мага и зачистки мобов": "top for mage and mob clearing",
  "Броня для данжей": "Armor for Dungeons",
@@ -66,5 +65,9 @@
  "крафт: часть Snorkeling Armor, Gill Membrane и Enchanted Sea Lumies": "crafted from a Snorkeling Armor piece, Gill Membrane and Enchanted Sea Lumies",
  "Legendary для обычной воды: Abyssal — улучшение Diver’s Armor, Shark Scale — с Great White Shark на Fishing Festival": "Legendary for regular water: Abyssal is an upgrade of Diver’s Armor, Shark Scale drops from the Great White Shark at the Fishing Festival",
  "лавовая рыбалка в Crimson Isle: части с Magma Slug, Moogma, Lava Flame и Taurus": "lava fishing on the Crimson Isle: pieces from Magma Slug, Moogma, Lava Flame and Taurus",
- "первые гемы": "first gems"
+ "первые гемы": "first gems",
+ "только с Dark Auction; в Dungeons после перевода в dungeon item нужен Catacombs 25": "Dark Auction only; once converted to a dungeon item it needs Catacombs 25 in Dungeons",
+ "основа для Hyperion: крафт с 8 L.A.S.R.'s Eye": "base for Hyperion: craft with 8 L.A.S.R.'s Eye",
+ "первая удочка для лавовой рыбалки": "first rod for lava fishing",
+ "крафт из Magma Rod и 16 Gold Magmafish": "crafted from a Magma Rod and 16 Gold Magmafish"
 }

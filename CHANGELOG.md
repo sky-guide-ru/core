@@ -2,6 +2,16 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.99
+- catalog/data/gear-ladders: ступень «Midas Staff / Necron's Blade» разделена на две — Midas Staff (только Dark Auction; в Dungeons как dungeon item нужен Catacombs 25) и Necron's Blade (Unrefined) (основа Hyperion: крафт с 8 L.A.S.R.'s Eye, ворота Floor 7). Так же «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
+- plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).
+- plan/ladders: этап ступени лестницы — по справочнику (`labels.stage.from` вещей ступени), а не по месту в лестнице; ступени Kuudra-брони не раньше этапа своего тира Kuudra; для лестниц Dungeons в требования ступени идёт `dungeonRequires` вещи (Catacombs N).
+- plan/expand: этапы целей «скилл N», «Slayer N», «Catacombs N» — по правилам справочника (Combat 15 — ранний этап, Zombie Slayer 6 — середина); старые пороги — запасные.
+- catalog/stage: факты этапов подключаются импортом JSON, без `node:fs` (публичный вход остаётся браузерным).
+- advisor/rules/gear `ladderState`: ступень, общая с другой лестницей (Superior Dragon Armor), закрыта, если по той лестнице игрок уже выше; стартовые лестницы (`starter-*`) закрыты, если у игрока есть боевая вещь той же категории с более поздним этапом в справочнике (Shadow Assassin Armor закрывает Strong Dragon Armor, Aspect of the Dragons — Aspect of the End).
+- test/plan: шаг «Mining 9 → 10» ищется в первых 10 шагах (Alchemy 5 и Carpentry 5 по справочнику — этап новичка).
+- news: «Точнее шаги в «Что делать»» (RU и EN); i18n/en: подписи новых ступеней.
+
 ## 0.5.97
 - i18n/msg: строка, собранная заново, переходит в конец очереди реестра (вытесняются давно не собиравшиеся, а не только что собранные) — у шагов «как получить» в Path («Продать сразу…») ключ больше не теряется.
 - i18n/runtime: запомненный промах не мешает строке, ключ которой появился позже; вложенные ключи переводятся до 6 уровней (подсказка «Сначала стань сильнее…: бой около N мин»).

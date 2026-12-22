@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-22-steps', date: '2026-12-22', kind: 'fix', title: 'Точнее шаги в «Что делать»',
+    items: [
+      "Midas Staff и Necron's Blade в [Пути](roadmap/route) — отдельные шаги, у каждого свои требования.",
+      'Шаги идут по реальной сложности: Combat 15 — в начале игры, Zombie Slayer 6 — в середине.',
+      'Броня или меч сильнее стартовых закрывают шаги про Strong Dragon Armor и Aspect of the End.',
+    ],
+  },
+  {
     id: '2026-12-22-english', date: '2026-12-22', kind: 'fix', title: 'Английская версия без русского текста',
     items: [
       'В [«Что делать»](roadmap/route) на английском переведены вкладка Path, направления и занятия.',
