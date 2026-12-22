@@ -447,7 +447,7 @@ export function build(m, ctx) {
     const pick = petItemFor(active, activeType, { garden })[0];
     const it = ITEM_BY_ID.get(pick);
     // предмет на опыт питомцу на максимуме не нужен: у бустов опыта нет поля what
-    if (it?.what) next.push({ priority: 50, item: pick, title: tx`Дай ${petLabel(ctx, active)} ${ctx.name(pick)}`, why: tx`${it.what[0].toUpperCase()}${it.what.slice(1)}. Где взять: ${it.how}.` });
+    if (it?.what) next.push({ priority: 50, item: pick, title: tx`Дай ${petLabel(ctx, active)} ${ctx.name(pick)}`, why: tx`${it.what[0].toUpperCase() + it.what.slice(1)}. Где взять: ${it.how}.` });
   }
   if (active && activeType && activeType !== 'ALL' && !isMax(active)) {
     next.push({ priority: 30, item: tx`${active.type};${Math.max(0, tierOf(active))}`, title: tx`${petLabel(ctx, active)} растёт быстрее всего от ${SKILL_NAME[activeType] || activeType}`,

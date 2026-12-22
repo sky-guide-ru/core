@@ -34,7 +34,7 @@ export function howText(cat, id) {
     return tx`Лавка ${npcName(shop.by)}: ${[motes ? tx`${num(motes)} Motes` : '', ...rest].filter(Boolean).join(' + ')}`;
   }
   const craft = srcs.find(s => s.kind === 'craft');
-  if (craft) return tx`Крафт: ${(craft.inputs || []).map(part).join(' + ')}${craft.req ? tx` (${craft.req.replace(/^Requires: /, 'нужен ')})` : ''}`;
+  if (craft) return tx`Крафт: ${(craft.inputs || []).map(part).join(' + ')}${craft.req ? (/^Requires: /.test(craft.req) ? tx` (нужен ${craft.req.slice(10)})` : tx` (${craft.req})`) : ''}`;
   const fact = srcs.find(s => s.text && s.from === 'facts');
   const t = fact ? fact.text.replace(/^Rift: /, '') : '';
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';

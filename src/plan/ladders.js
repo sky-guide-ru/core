@@ -2,6 +2,7 @@
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
 import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
+import { tx } from '../../i18n/msg.js';
 
 const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';
 const SKIP = new Set();
@@ -44,17 +45,17 @@ export function ladderGoals() {
       const dataSet = new Set(data.flat());
       const mine = needsOf(t.req);
       const flat = mine.flatMap(n => (typeof n === 'string' ? [n] : n.any));
-      const src = `core catalog/gear.js (GEAR_LADDERS), лестница ${l.id}, тир ${i + 1}`;
+      const src = tx`core catalog/gear.js (GEAR_LADDERS), лестница ${l.id}, тир ${i + 1}`;
       if (!mine.length && dataSet.size) {
         requires.push({ to: id, needs: [...dataSet], src: `Hypixel resources items (${items[0]}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
       } else if (mine.length && flat.every(c => dataSet.has(c))) {
         requires.push({ to: id, needs: mine, src: `${src}; совпадает с Hypixel resources items, снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED });
       } else if (mine.length) {
-        requires.push({ to: id, needs: mine, src, checked: null, note: `условие из лестницы старого движка${dataSet.size ? `; данные игры дают: ${[...dataSet].join(', ')}` : '; в данных игры у вещи условия нет (вещь падает из этажа/босса — сверить с вики)'}` });
+        requires.push({ to: id, needs: mine, src, checked: null, note: tx`условие из лестницы старого движка${dataSet.size ? tx`; данные игры дают: ${[...dataSet].join(', ')}` : '; в данных игры у вещи условия нет (вещь падает из этажа/босса — сверить с вики)'}` });
       }
       opens.push(prev
-        ? { from: prev, to: id, why: `следующий тир: ${t.name}`.slice(0, 100), by: BY }
-        : { from: 'island:hub', to: id, why: `доступно с нуля: лестница «${l.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
+        ? { from: prev, to: id, why: tx`следующий тир: ${t.name}`.slice(0, 100), by: BY }
+        : { from: 'island:hub', to: id, why: tx`доступно с нуля: лестница «${l.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
       prev = id;
     });
   }

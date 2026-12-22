@@ -194,5 +194,6 @@
  "Постоянное Health и бонусы против семейств мобов.": "Permanent Health and bonuses against mob families.",
  "Combat {0}: лучник, средний выстрел ~{1}, EHP {2}.": "Combat {0}: archer, average shot ~{1}, EHP {2}.",
  "Combat {0}: ближний бой, средний удар ~{1}, EHP {2}.": "Combat {0}: melee, average hit ~{1}, EHP {2}.",
- "Combat {0}: маг, EHP {1}.": "Combat {0}: mage, EHP {1}."
+ "Combat {0}: маг, EHP {1}.": "Combat {0}: mage, EHP {1}.",
+ "броня Kuudra: {0}": "Kuudra armor: {0}"
 }

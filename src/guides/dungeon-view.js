@@ -250,7 +250,7 @@ export function cataLevelsView(ctx, { cata }) {
     return {
       key: `c${L}`, name: tx`Catacombs ${L}`, state: got ? 'done' : !guest && L === [...by.keys()].filter(x => x > cata).sort((a, b) => a - b)[0] ? 'next' : undefined,
       chip: got ? { text: '✓', tone: 'good' } : null,
-      facts: [...(row.floors.length ? [[tx`Этаж`, row.floors.join(', ')]] : []), ...(names.length ? [[tx`Носить`, names.slice(0, 5).join(', ') + (names.length > 5 ? tx` и ещё ${names.length - 5}` : '')]] : [])],
+      facts: [...(row.floors.length ? [[tx`Этаж`, row.floors.join(', ')]] : []), ...(names.length ? [[tx`Носить`, tx`${names.slice(0, 5).join(', ')}${names.length > 5 ? tx` и ещё ${names.length - 5}` : ''}`]] : [])],
       items: rep.slice(0, 8),
     };
   }).filter(Boolean);

@@ -5,15 +5,15 @@ import fs from 'node:fs';
 import { createTranslator } from '../i18n/runtime.js';
 import { loadDict } from '../i18n/dict.js';
 import { messageOf, pairOf } from '../i18n/msg.js';
-import { dataStrings, DATA } from '../i18n/sources.js';
+import { dataStrings, dataFiles } from '../i18n/sources.js';
 import { sourceText, SOURCES } from '../src/guides/hunting-data.js';
 import { reqRu } from '../src/analysis/obtain.js';
 
 const t = createTranslator(loadDict(), { messageOf, pairOf });
 const CYR = /[А-Яа-яЁё]/;
 
-test('данные советов (лестницы снаряжения, питомцы) целиком есть в словаре', () => {
-  const miss = DATA.flatMap(f => dataStrings(JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')))).filter(s => CYR.test(t.tr(s)));
+test('данные советов (лестницы снаряжения, питомцы, цели «Что делать») целиком есть в словаре', () => {
+  const miss = dataFiles().flatMap(([f, fields]) => dataStrings(JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')), fields)).filter(s => CYR.test(t.tr(s)));
   assert.deepEqual(miss.slice(0, 10), [], `без перевода: ${miss.length}`);
 });
 

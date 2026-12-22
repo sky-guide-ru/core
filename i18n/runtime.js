@@ -106,13 +106,16 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
     }
     return trRaw(s, depth);
   }
+  const EDGES = [['', ' '], [' ', ''], [' ', ' '], ['', '  ']];
   function trRaw(s, depth = 0) {
     let out = look(s);
     if (out == null && depth < 4) {
-      const msg = msgOf(s);
+      // tx`…${''}`.trim(): собранная строка с пробелом на краю, а отдаётся без него — ключ ищем и у неё
+      let msg = msgOf(s), trimmed = false;
+      if (!msg && /^\S[\s\S]*\S$/.test(s)) for (const [a, b] of EDGES) if ((msg = msgOf(a + s + b))) { trimmed = true; break; }
       // Шаблон без русского в тексте (`${name} ${lvl} → ${next}`) переводить не нужно: подставляем в него переведённые значения
       const en = msg && (byKey.get(msg.key) ?? (CYR.test(msg.key) ? null : msg.key));
-      if (en != null) out = fill(en, msg.vals.map(v => (typeof v === 'string' ? tr(v, depth + 1) : v)));
+      if (en != null) { out = fill(en, msg.vals.map(v => (typeof v === 'string' ? tr(v, depth + 1) : v))); if (trimmed) out = out.trim(); }
     }
     if (out == null && depth < 4) { // отступы вокруг (текст между тегами HTML): собранная строка без них
       const w = /^(\s+)?([\s\S]*?)(\s+)?$/.exec(s);

@@ -298,7 +298,7 @@ export function farmLevelsView(ctx, st) {
       return {
         key: `l${L}`, name: tx`Farming ${L}`, sub: tx`+${L * 4} Farming Fortune от уровня`,
         ...(st.guest ? {} : { chip: ok ? { text: tx`открыто`, tone: 'good' } : { text: tx`ещё ${L - st.level} ур.`, tone: 'muted' }, state: ok ? 'done' : undefined }),
-        list: [ids.slice(0, 4).map(id => nm(ctx, id)).join(', ') + (un[L].length > 4 ? tx` и ещё ${un[L].length - 4}` : '')],
+        list: [tx`${ids.slice(0, 4).map(id => nm(ctx, id)).join(', ')}${un[L].length > 4 ? tx` и ещё ${un[L].length - 4}` : ''}`],
         items: ids,
       };
     }),

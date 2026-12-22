@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { scan, keysOf } from '../i18n/scan.js';
 import { loadDict } from '../i18n/dict.js';
-import { SOURCES, EXCLUDE, DATA, dataStrings, groupOf } from '../i18n/sources.js';
+import { SOURCES, EXCLUDE, dataFiles, dataStrings, groupOf } from '../i18n/sources.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? (['test', 'node_modules', 'data'].includes(e.name) ? [] : walk(path.join(d, e.name))) : /\.(m?js|jsx)$/.test(e.name) ? [path.join(d, e.name)] : []));
@@ -19,7 +19,7 @@ export function collect() {
     if (EXCLUDE.some(x => rel.startsWith(x))) continue;
     for (const k of keysOf(scan(fs.readFileSync(f, 'utf8'), f).sites)) if (!keys.has(k.key)) keys.set(k.key, { file: rel, kind: k.kind });
   }
-  for (const rel of DATA) for (const s of dataStrings(JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')))) if (!keys.has(s)) keys.set(s, { file: rel.replace(/\.json$/, '.js'), kind: 'str' });
+  for (const [rel, fields] of dataFiles()) for (const s of dataStrings(JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')), fields)) if (!keys.has(s)) keys.set(s, { file: rel.replace(/\.json$/, '.js'), kind: 'str' });
   return keys;
 }
 

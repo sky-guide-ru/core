@@ -98,5 +98,6 @@
  "Тир {0}": "Tier {0}",
  "кролики фракции до {0}": "faction rabbits up to {0}",
  "Тиры фракции": "Faction tiers",
- "Фракция {0}": "{0} faction"
+ "Фракция {0}": "{0} faction",
+ "+{0} в секунду и +{1}× к множителю": "+{0} per second and +{1}× to the multiplier"
 }
