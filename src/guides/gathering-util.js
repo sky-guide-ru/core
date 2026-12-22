@@ -1,6 +1,7 @@
 // Общие помощники гайдов по добыче, Garden, Foraging и миньонам.
 import { getItemRu } from '../items-ru/index.js';
-import { tx, messageOf, remember } from '../../i18n/msg.js';
+import { tx, both, messageOf, remember } from '../../i18n/msg.js';
+import { getTranslator } from '../../i18n/lang.js';
 import { unitIndex } from '../lib/num-units.js';
 
 const SHORT_UNITS = [[1e3, 'тыс.', 1, 1e4], [1e6, 'млн', 1], [1e9, 'млрд', 2]];
@@ -82,7 +83,13 @@ export function howText(ctx, id) {
   const price = h.market || h.craftCost;
   if (price) parts.push(tx`${h.market ? 'На рынке' : 'Ингредиенты'} ~${short(price)} монет`);
   // части уже могут кончаться точкой («…DR-X655.»), поэтому склеиваем без двойных точек
-  return parts.map(p => String(p).trim().replace(/[.。]+$/, '')).filter(Boolean).join('. ') || 'Подробности в карточке предмета.';
+  const glue = list => list.map(p => String(p).trim().replace(/[.。]+$/, '')).filter(Boolean).join('. ');
+  const ru = glue(parts);
+  if (!ru) return 'Подробности в карточке предмета.';
+  // склейка и срезанная точка теряют ключи частей: английский собираем из переведённых частей и отдаём парой
+  const { tr } = getTranslator();
+  const en = glue(parts.map(p => tr(String(p).trim())));
+  return en !== ru ? both(ru, en) : ru;
 }
 
 /** Константы NEU (hotmlayout, hotflayout, garden, misc), если ядро их передало. */

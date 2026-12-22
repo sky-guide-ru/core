@@ -211,7 +211,7 @@ export function pestsView(ctx, st) {
     items: [
       ...PEST_RULES.map(([name, text], i) => ({ key: `r${i}`, name, text })),
       {
-        key: 'vac', icon: vac.have || VACUUMS[0], name: tx`Пылесосы`, text: tx`Чем старше пылесос, тем больше урон по Pests и дальше достаёт. Первый продаёт SkyMart.${!st.guest && vac.next ? ' ' + tx`Следующий: ${howText(ctx, vac.next)}.` : ''}`,
+        key: 'vac', icon: vac.have || VACUUMS[0], name: tx`Пылесосы`, text: tx`Чем старше пылесос, тем больше урон по Pests и дальше достаёт. Первый продаёт SkyMart.${!st.guest && vac.next ? tx` Следующий: ${howText(ctx, vac.next)}.` : ''}`,
         path: VACUUMS.map((id, i) => ({ id, name: nm(ctx, id), tag: card(cat, id)?.stats?.damage ? tx`урон ${num(card(cat, id).stats.damage)}` : '', own: !st.guest && vac.best >= i ? true : undefined })),
       },
     ],
