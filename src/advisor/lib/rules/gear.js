@@ -124,7 +124,7 @@ export function tierLabel(l, i, fam = null) {
   const t = l.tiers[i];
   if (l.kind !== 'kuudra-armor') return t;
   if (fam) return { ...t, name: ru`${KUUDRA_RU[t.prefix]}${kuudraFamilyName(fam)} Armor (${KUUDRA_FAMILY_RU[fam] || 'броня Kuudra'})` };
-  return { ...t, name: ru`${t.prefix ? KUUDRA_RU[t.prefix].trim() : 'Базовый тир'} брони Kuudra` };
+  return t; // название тира без семейства — в справочнике (gear-ladders.json)
 }
 
 function tierAccess(ctx, ladder, tier) {

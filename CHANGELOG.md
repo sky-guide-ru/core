@@ -11,6 +11,7 @@
 - advisor/rules/gear `ladderState`: ступень, общая с другой лестницей (Superior Dragon Armor), закрыта, если там игрок уже выше; стартовые лестницы (`starter-*`) закрыты, если у игрока есть боевая вещь той же категории позже по этапу справочника и не слабее по статам (меч ближнего боя — не меньше Damage и Strength вершины; броня — сетом из 3+ частей, Health + Defense нагрудника; рыбацкая броня и вещи Rift не в счёт). `{ own: true }` — только реально взятые ступени: так считает карта «Снаряжение».
 - plan/ladders: ступень-сет брони помечена `set` (set в данных или ids из 3+ частей разных слотов). plan/feasible `setCost`: цена такого шага — сумма частей, которых у игрока нет; по ней и проверка «по карману» (Superior Dragon Armor ~6,4 млн, а не 1,2 млн за шлем). Нет цены у части — как раньше.
 - plan/view: вещь с условием Catacombs только внутри Dungeons (`dungeonRequires`), если у игрока уровень ниже: на карточке «в Dungeons нужен Catacombs N», шаг идёт после рубежа «Catacombs N», если он в списке.
+- catalog/data/gear-ladders: ступени брони Kuudra названы понятно — «Броня Kuudra (Crimson, Aurora, Terror, Fervor, Hollow)», «Hot-броня Kuudra» … «Infernal-броня Kuudra» (было «Базовый тир», «Hot»…); advisor `tierLabel` без семейства берёт это название. i18n/en.
 - test/plan-sets: цена сета и карточка Superior Dragon Armor при Catacombs 12.
 - test/plan: шаг «Mining 9 → 10» ищется в первых 10 шагах (Alchemy 5 и Carpentry 5 по справочнику — этап новичка).
 - news: «Точнее шаги в «Что делать»» (RU и EN); i18n/en: подписи новых ступеней.
