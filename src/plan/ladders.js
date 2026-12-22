@@ -3,13 +3,16 @@
 import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { tx } from '../../i18n/msg.js';
-import { stepStage, conditionStage, laterStage } from './catalog-link.js';
+import { stepStage, conditionStage, laterStage, getCatalog } from './catalog-link.js';
 
 const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';
 const SKIP = new Set();
 const STAGES = ['early', 'mid', 'late', 'endgame'];
 const KUUDRA_TIER = { '': 'basic', HOT_: 'hot', BURNING_: 'burning', FIERY_: 'fiery', INFERNAL_: 'infernal' };
 const tierItems = (l, t) => t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : l.kind === 'kuudra-armor' ? l.families.map(f => `${t.prefix || ''}${f}_CHESTPLATE`) : []);
+const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+// ступень — сет брони (нужны все части): set в данных или ids из 3+ частей брони разных слотов (лавовая броня из частей разных мобов)
+const isSet = t => !!t.set || ((ids => ids.length >= 3 && ids.every(c => SLOTS.includes(c)) && new Set(ids).size === ids.length)((t.ids || []).map(x => getCatalog()?.items?.[x]?.category)));
 const BY = 'Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)';
 
 const needsOf = req => {
@@ -48,6 +51,7 @@ export function ladderGoals() {
         check: { ladderTier: [l.id, i] }, note: t.note, ladder: l.id,
         item: first || undefined,
         items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
+        ...(isSet(t) ? { set: true } : {}),
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);
