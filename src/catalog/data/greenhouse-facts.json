@@ -27,9 +27,10 @@
   "LEGENDARY": 0.4
  },
  "spreads": {
-  "note": "Сколько мутаций рядом выдерживает сосед до увядания (вики, Minimum Mutation Value): обычная культура и мутация без своего числа.",
+  "note": "Сколько мутаций рядом выдерживает сосед до увядания (вики, Minimum Mutation Value): обычная культура и мутация без своего числа. Dead Plant — 10 (вики, Decay → Minimum Mutation Value, сверено 23.12.2026).",
   "crop": 12,
-  "default": 6
+  "default": 6,
+  "DEAD_PLANT": 10
  },
  "growth": {
   "note": "Стадии роста обычных культур в Greenhouse (вики, Greenhouse → Crops). Для Dead Plant, Fermento и Fire вики стадий не даёт: в расчётах они готовы сразу (допущение).",
@@ -51,7 +52,7 @@
   }
  },
  "decay": {
-  "note": "Увядание (вики, Greenhouse → Decay): растение может увянуть, когда его запас мутаций дошёл до 0 и вышел таймер. Таймер сначала идёт от срока жизни (дни, null — не увядает), потом по кругу от timerHours. У одинаковых растений запас общий. Увядшее становится Dead Plant, тот исчезает по своему таймеру. Запас у обычных культур — spreads.crop, у мутаций — в источнике мутации (где вики числа не даёт — spreads.default).",
+  "note": "Увядание (вики, Greenhouse → Decay): растение может увянуть, когда его запас мутаций дошёл до 0 и вышел таймер. Таймер сначала идёт от срока жизни (дни, null — не увядает), потом по кругу от timerHours. У одинаковых растений запас общий. Увядшее становится Dead Plant, тот исчезает по своему таймеру. Запас у обычных культур — spreads.crop, у мутаций — в источнике мутации (где вики числа не даёт — spreads.default). Запас тратится только у растений, которые помогли появиться мутации (вики, Minimum Mutation Value); не увядает раньше срока жизни.",
   "timerHours": 24,
   "deadPlantTimerHours": 72,
   "lifespanDays": {
@@ -117,7 +118,112 @@
   "note": "Блок под растением вики называет только у мутаций (Mutations, «Growth Surface»; хранится в источнике мутации: surface, surfaceAlt). Для обычных культур, Dead Plant и Fermento в Greenhouse вики блок не указывает (сверено 13.12.2026) — не проверено, на сайте не показываем."
  },
  "spawn": {
-  "note": "Появление мутации (вики, Mutations, ответы разработчиков в сносках): шанс в таблице — за цикл на пустое место, где сошлись соседи, если на это место не претендует другая мутация. При нескольких подходящих игра выбирает по весам (вес = шанс); точный порядок вики не описывает — в песочнице выбор по весу, затем бросок шанса (допущение). Fire не культура: у Ashwreath шанс 15% при весе 30.",
-  "lonelily": "Lonelily: 6% на пустое место без единого растения рядом; Dead Plant и Fermento считаются растениями."
+  "note": "Появление мутации (вики, Mutations, ответы разработчиков в сносках): шанс в таблице — за цикл на пустое место, где сошлись соседи, если на это место не претендует другая мутация. При нескольких подходящих игра выбирает по весам (вес = шанс); точный порядок вики не описывает — в песочнице выбор по весу, затем бросок шанса (допущение). Fire не культура: у Ashwreath шанс 15% при весе 30. Вес, если он не равен шансу, — в weights.",
+  "lonelily": "Lonelily: 6% на пустое место без единого растения рядом; Dead Plant и Fermento считаются растениями.",
+  "weights": {
+   "ASHWREATH": 30
+  }
+ },
+ "cycle": {
+  "note": "Цикл роста (вики, Greenhouse → Growth Cycles, сверено 23.12.2026): T = 14 400 с / (1 + 0,025·u + 0,0025·g + 0,001·a + d), не меньше 1 ч 45 мин 1 с. u — Unique Crops плюс уровень атрибута Unique Bonus (Flora Shard), вместе до 10; g — стат Crop Growth; a — уровень атрибута Greenhouse Speed (Timestalk Clone Shard); d — улучшение Growth Speed: 5% за уровень, 9-й — 50%. Unique Crops — виды обычных культур (вики: «Crop» — 14 культур раздела Crops, список — effects.crops без Dead Plant), мутации не в счёт.",
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Greenhouse#Growth_Cycles",
+  "checked": "2026-12-23",
+  "baseSeconds": 14400,
+  "minSeconds": 6301,
+  "unique": 0.025,
+  "uniqueMax": 10,
+  "cropGrowth": 0.0025,
+  "attr": 0.001,
+  "attrMax": 10,
+  "speedPerLevel": 0.05,
+  "speedMaxLevel": 9,
+  "speedMax": 0.5
+ },
+ "yield": {
+  "note": "Урожай (вики, Greenhouse → Yield, сверено 23.12.2026): база × (1 + Farming Fortune/100 + Crop Fortune/100) × (1 + y) × (1 + b). y складывается: Unique Crops и Unique Bonus по 2,5% (до 25%), Plant Yield по 2% за уровень (до 20%), эффекты Harvest Boost +20% / Improved Harvest Boost +30% (второй заменяет первый), Harvest Loss −20%. b — Evergreen (Evergreen Chip). С 13.10.2026 Plant Yield не действует на сам предмет-мутацию и Ethereal Vine.",
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Greenhouse#Yield",
+  "checked": "2026-12-23",
+  "unique": 0.025,
+  "plantYieldPerLevel": 0.02,
+  "plantYieldMaxLevel": 10
+ },
+ "effects": {
+  "note": "Эффекты растений (вики, Greenhouse → Effects, сверено 23.12.2026): действуют на соседей по сторонам (не по диагонали), не на себя; фиксируются, когда растение созрело. Immunity — защита от плохих эффектов. Effect Spread передаёт эффекты дальше — в расчёте не учитывается. Эффекты мутаций — в источнике мутации (effects).",
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Greenhouse#Effects",
+  "checked": "2026-12-23",
+  "yield": {
+   "Harvest Boost": 0.2,
+   "Improved Harvest Boost": 0.3,
+   "Harvest Loss": -0.2
+  },
+  "replaces": {
+   "Improved Harvest Boost": "Harvest Boost"
+  },
+  "immunity": "Immunity",
+  "bonus": "Bonus Drops",
+  "crops": {
+   "WHEAT": [
+    "Harvest Boost"
+   ],
+   "CARROT_ITEM": [
+    "XP Boost"
+   ],
+   "POTATO_ITEM": [
+    "Immunity"
+   ],
+   "PUMPKIN": [
+    "Bonus Drops"
+   ],
+   "SUGAR_CANE": [
+    "Improved XP Boost",
+    "Harvest Loss"
+   ],
+   "MELON": [
+    "Water Retain"
+   ],
+   "CACTUS": [
+    "Improved Water Retain",
+    "Harvest Loss"
+   ],
+   "INK_SACK:3": [
+    "Immunity"
+   ],
+   "RED_MUSHROOM": [
+    "Improved Harvest Boost",
+    "Water Drain"
+   ],
+   "BROWN_MUSHROOM": [
+    "Improved Harvest Boost",
+    "Water Drain"
+   ],
+   "NETHER_STALK": [
+    "Improved Harvest Boost",
+    "XP Loss"
+   ],
+   "DOUBLE_PLANT": [
+    "Bonus Drops"
+   ],
+   "MOONFLOWER": [
+    "Bonus Drops"
+   ],
+   "WILD_ROSE": [
+    "Effect Spread"
+   ],
+   "DEAD_PLANT": []
+  }
+ },
+ "bounty": {
+  "note": "Harvest Bounty (вики, Greenhouse → Bonus Drops; ответ разработчика 07.07.2026): сбор растения под эффектом Bonus Drops бросает эти шансы.",
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Greenhouse#Bonus_Drops",
+  "checked": "2026-12-23",
+  "drops": {
+   "ETHEREAL_VINE": 0.05,
+   "EVERGREEN_GARDEN_CHIP": 0.03,
+   "SYNTHESIS_GARDEN_CHIP": 0.03,
+   "BURROWING_SPORES": 0.002,
+   "IRIDIUM": 0.002,
+   "OVERGROWN_GRASS": 0.001,
+   "OVERCLOCKER_3000": 0.0005
+  }
  }
 }

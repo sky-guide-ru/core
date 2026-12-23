@@ -16,7 +16,8 @@ import { SOURCES as SHARD_SOURCES } from '../../guides/hunting-data.js';
 import { tx } from '../../../i18n/msg.js';
 import { greenhouseData } from '../../greenhouse/data.js';
 import { profitRows } from '../../greenhouse/profit.js';
-import { greenhousePersonal, START_CELLS } from '../../greenhouse/view.js';
+import { greenhousePersonal, greenhousePlan, greenhouseLayoutProfit } from '../../greenhouse/view.js';
+import { START } from '../../greenhouse/profit.js';
 import { getGreenhouseState } from '../../greenhouse/state.js';
 
 const M = 1_000_000;
@@ -819,8 +820,16 @@ const shardLine = (ctx, rows, n = 6) => rows.slice(0, n).map(r => tx`${nameOf(ct
 
 /**
  * Доход Greenhouse по расчёту раздела «Greenhouse»: самая выгодная мутация из изученных (без отметок — из тех, что растут
- * от обычных культур) на открытых клетках игрока. Мест под мутацию — доля от лучшей посадки на 100 клеток.
+ * от обычных культур). Посадка подбирается на открытых клетках игрока, доход — с этой настоящей сетки (места, эффекты
+ * соседей, общий запас соседей до увядания), а не долей от посадки на 100 клеток.
  */
+const ghPlans = new WeakMap(); // подбор посадки небыстрый: по справочнику и набору открытых клеток
+function ghPlan(catalog, id, open) {
+  if (!ghPlans.has(catalog)) ghPlans.set(catalog, new Map());
+  const memo = ghPlans.get(catalog), key = id + '|' + open.join(',');
+  if (!memo.has(key)) { if (memo.size > 500) memo.clear(); memo.set(key, greenhousePlan({ catalog, targets: [id], open })); }
+  return memo.get(key);
+}
 function greenhouseIncome(ctx, m, o) {
   const data = greenhouseData(ctx.catalog);
   if (!data) return null;
@@ -830,16 +839,29 @@ function greenhouseIncome(ctx, m, o) {
   const marked = known.size > 0;
   const ff = Number(o.farmingFortune ?? me.ff ?? roughFarmingFortune(m));
   const price = id => sellable(ctx, id)?.net || Number(ctx.npc?.get?.(id)) || 0;
-  const rows = profitRows(data, { price, cost: id => buyPrice(ctx, id)?.price || price(id), ff, speed: me.speed, yieldLvl: me.yieldLvl })
-    .filter(r => r.profit > 0 && r.spots && (marked ? known.has(r.id) : data.byId[r.id].tier === 1));
-  if (!rows.length) return null;
-  const open = me.open ? me.open.length : st.open ? st.open.length : START_CELLS;
-  const per = r => r.profit / r.hours * Math.max(1, Math.round(r.spots * open / 100));
-  const top = rows.sort((a, b) => per(b) - per(a))[0];
-  const spots = Math.max(1, Math.round(top.spots * open / 100));
+  const cost = id => buyPrice(ctx, id)?.price || price(id);
+  const nums = { price, cost, ff, speed: me.speed, yieldLvl: me.yieldLvl, flora: me.flora, attr: me.attr };
+  const pick = profitRows(data, { ...nums, unique: me.flora })
+    .filter(r => r.profit > 0 && r.spots && (marked ? known.has(r.id) : data.byId[r.id].tier === 1)).slice(0, 5);
+  if (!pick.length) return null;
+  const open = me.open || st.open || [...START];
+  const tries = pick.map(r => {
+    const plan = ghPlan(ctx.catalog, r.id, open);
+    if (!plan?.targets[0]?.spots.length) return null;
+    const calc = greenhouseLayoutProfit({ catalog: ctx.catalog, cells: plan.cells, open, ...nums, perDay: id => sellable(ctx, id)?.perDay || 0 });
+    const row = calc?.rows.find(x => x.id === r.id);
+    // Dead Plant берутся только от увядания: такой доход без своего запаса не посчитать честно
+    return row && !row.needsDead && calc.perHour.net > 0 ? { r, calc, row } : null;
+  }).filter(Boolean);
+  if (!tries.length) return null;
+  const top = tries.sort((a, b) => b.calc.perHour.net - a.calc.perHour.net)[0];
+  const { calc, row } = top;
+  const warn = [calc.unpriced?.length ? tx`Без цены на рынке, в расчёт не вошли: ${calc.unpriced.map(id => nameOf(ctx, id)).join(', ')}.` : '',
+    row.thin ? tx`Рынок ${row.name} мал: столько за сутки не заберёт.` : ''].filter(Boolean);
+  const rivals = calc.rows.filter(x => x.id !== row.id).map(x => x.name);
   return {
-    coinsPerHour: per(top), sourceText: 'расчёт раздела «Greenhouse» по живым ценам',
-    detail: tx`Выгоднее всего ${marked ? 'из изученных мутаций' : 'из мутаций от обычных культур'} — ${top.name}: около ${spots} мест на ${open} открытых клетках, от пустой клетки до сбора ${fmtN(top.hours)} ч. С одного сбора: культуры ${fmtC(top.crops)}, сама мутация ${fmtC(top.self)}, Ethereal Vine в среднем ${fmtC(top.vine)}, износ соседей ${fmtC(top.wear)}. На всех 100 клетках — ${top.spots} мест и ${fmtC(top.profit / top.hours * top.spots)} в час. Расстановку и свои клетки отмечай в разделе «Greenhouse».`,
+    coinsPerHour: calc.perHour.net, sourceText: 'расчёт раздела «Greenhouse» по живым ценам',
+    detail: tx`Выгоднее всего ${marked ? 'из изученных мутаций' : 'из мутаций от обычных культур'} — ${row.name}, мест на ${open.length} открытых клетках: ${fmtN(row.spots)}, сбор примерно раз в ${fmtN(row.spots / row.harvestsPerHour)} ч с места.${rivals.length ? tx` На тех же местах растёт и ${rivals.join(', ')} — в счёт вошли все.` : ''} В час: доход ${fmtC(calc.perHour.income)}, увядание соседей ${fmtC(calc.perHour.wear)}, уничтоженные соседи ${fmtC(calc.perHour.destroyed)}. Посадка один раз — ${fmtC(calc.invest)}.${warn.length ? ' ' + warn.join(' ') : ''} Расстановку и свои клетки отмечай в разделе «Greenhouse».`,
   };
 }
 

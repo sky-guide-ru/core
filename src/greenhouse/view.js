@@ -1,7 +1,8 @@
 // Раздел «Greenhouse» для сайта: всё, что нужно странице, одним ответом, и разбор запросов сетки.
 import { greenhouseData, plantingList } from './data.js';
 import { checkGrid, planGrid, prune, spots, SIZE } from './grid.js';
-import { profitRows, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
+import { profitRows, layoutProfit, uniqueCrops, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
+import { attrLevel } from '../guides/hunting-data.js';
 import { generalFarmingFortune } from '../market/crop-fortune.js';
 
 const CELLS = SIZE * SIZE;
@@ -23,7 +24,10 @@ export function greenhousePersonal(member, data) {
   const ids = list => (Array.isArray(list) ? list.map(x => String(x).toUpperCase()).filter(id => !data || data.byId[id]) : null);
   const slots = member?.garden?.greenhouseSlots;
   const open = Array.isArray(slots) ? [...new Set([...START, ...slots.filter(c => [c?.x, c?.z].every(v => Number.isInteger(v) && v >= 0 && v < SIZE)).map(c => c.z * SIZE + c.x)])].sort((a, b) => a - b) : null;
-  return { guest, speed: int(up.GROWTH_SPEED ?? up.growth_speed, 9), yieldLvl: int(up.YIELD ?? up.yield, 20), ff, inSacks, analyzed: ids(member?.garden?.analyzedMutations), discovered: ids(member?.garden?.discoveredMutations), open };
+  // атрибуты Unique Bonus (Flora Shard) и Greenhouse Speed (Timestalk Clone Shard), оба Legendary; ключи в attributes.stacks
+  // по образцу magic_find — не проверены на сыром ответе Hypixel
+  const attr = key => { const n = (member?.extras?.attributes || []).find(a => a.id === key)?.n || 0; return n ? attrLevel(n, 'LEGENDARY').level : 0; };
+  return { guest, speed: int(up.GROWTH_SPEED ?? up.growth_speed, 9), yieldLvl: int(up.YIELD ?? up.yield, 10), flora: attr('unique_bonus'), attr: attr('greenhouse_speed'), ff, inSacks, analyzed: ids(member?.garden?.analyzedMutations), discovered: ids(member?.garden?.discoveredMutations), open };
 }
 
 /**
@@ -62,8 +66,19 @@ export function greenhouseList({ catalog, target, have = [] }) {
 export function greenhouseProfit({ catalog, price, cost, ff, speed, yieldLvl, unique }) {
   const data = greenhouseData(catalog);
   if (!data) return null;
-  const o = { price, cost, ff: int(ff, 5000), speed: int(speed, 9), yieldLvl: int(yieldLvl, 20), unique: int(unique, 10) };
+  const o = { price, cost, ff: int(ff, 5000), speed: int(speed, 9), yieldLvl: int(yieldLvl, 10), unique: int(unique, 10) };
   return { ...o, price: undefined, cost: undefined, cycleHours: growthCycleHours(o), rows: profitRows(data, o) };
+}
+
+/**
+ * Прибыль настоящей посадки: клетки игрока (или подобранные), его числа и живые цены.
+ * @param {{ catalog, cells, open?, price, cost?, perDay?, ff?, mf?, speed?, yieldLvl?, flora?, attr?, cropGrowth?, evergreen?, cropFortune? }} o
+ */
+export function greenhouseLayoutProfit({ catalog, cells, open, ...o }) {
+  const data = greenhouseData(catalog);
+  if (!data) return null;
+  const nums = { ff: int(o.ff, 5000), speed: int(o.speed, 9), yieldLvl: int(o.yieldLvl, 10), flora: int(o.flora, 10), attr: int(o.attr, 10), cropGrowth: int(o.cropGrowth, 1000), evergreen: int(o.evergreen, 100), ...(o.mf != null ? { mf: int(o.mf, 5000) } : {}) };
+  return layoutProfit(data, readCells(data, cells), { ...nums, price: o.price, cost: o.cost, perDay: o.perDay, cropFortune: o.cropFortune, open: readOpen(open) });
 }
 
 // Клетки из запроса: { '12': 'WHEAT' } или массив из 100 значений → массив; чужие id отбрасываются
@@ -82,7 +97,7 @@ export function readOpen(raw) {
   return open;
 }
 export const asMap = cells => { const o = {}; cells.forEach((v, i) => { if (v) o[i] = v; }); return o; };
-const uniqueOf = cells => Math.min(10, new Set(cells.filter(Boolean)).size);
+const uniqueOf = cells => Math.min(10, uniqueCrops(cells)); // Unique Crops: виды обычных культур (вики), мутации не в счёт
 
 /** Проверка расстановки: где что может вырасти, чего не хватает цели, сколько разных растений */
 export function greenhouseCheck({ catalog, cells, open, target }) {

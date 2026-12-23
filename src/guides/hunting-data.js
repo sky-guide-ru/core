@@ -12,6 +12,15 @@ export const LEVEL_SHARDS = {
   EPIC: [1, 1, 2, 2, 3, 3, 4, 4, 5, 7],
   LEGENDARY: [1, 1, 1, 2, 2, 2, 3, 3, 4, 5],
 };
+/** Уровень атрибута по числу извлечённых осколков. */
+export function attrLevel(n, rarity) {
+  const steps = LEVEL_SHARDS[rarity] || LEVEL_SHARDS.COMMON;
+  let lvl = 0, acc = 0;
+  for (const s of steps) { if (n >= acc + s) { acc += s; lvl++; } else break; }
+  const max = steps.reduce((a, b) => a + b, 0);
+  return { level: lvl, max, left: Math.max(0, max - n), toNext: lvl < 10 ? acc + steps[lvl] - n : 0 };
+}
+
 // Уровень Hunting, с которого осколок этой редкости можно извлечь (Syphon)
 export const SYPHON_LEVEL = { COMMON: 0, UNCOMMON: 5, RARE: 10, EPIC: 15, LEGENDARY: 20 };
 // Опыт Hunting за пойманный осколок
