@@ -9,11 +9,15 @@
 // (4 000 органики и 2 000 топлива на 1 Compost раз в 10 минут), органика и топливо, Pests, шансы редких культур, купоны.
 import { sellValue, buyPrice, npcFlips, DEMAND_SHARE } from '../flips.js';
 import { nameOf } from '../util.js';
-import { generalFarmingFortune } from '../crop-fortune.js';
+import { cropFortunes, generalFarmingFortune, pestGear } from '../crop-fortune.js';
+import { combatLoot } from '../loot-view.js';
+import FARMING from '../../catalog/data/farming-facts.json' with { type: 'json' };
 import { nowAndNext } from '../../calendar/index.js';
 import { BITS_SHOP, COOKIE_BITS } from '../../analysis/wealth-data.js';
 import { actionTime, DROPS as MINION_DROPS, minionSlots, typeName, COMMUNITY_SLOTS_MAX } from '../../minions/index.js';
 import { SOURCES as SHARD_SOURCES } from '../../guides/hunting-data.js';
+import { RARE_EVENTS } from '../../catalog/buffs.js';
+import { sbDate, sbStart, YEAR } from '../../calendar/time.js';
 import { tx } from '../../../i18n/msg.js';
 import { greenhouseData } from '../../greenhouse/data.js';
 import { profitRows } from '../../greenhouse/profit.js';
@@ -147,6 +151,17 @@ function eventReq(o, ids, label) {
   // Ивент нельзя «открыть» прокачкой: unknown убирает метод из целей плана, но показывает, когда он начнётся
   return { text: label, ok: false, unknown: true, have: next ? tx`начнётся через ${hm(next.start - now)}` : 'не скоро' };
 }
+/** Ингредиенты Year of the Witch и питомец за них (вики Year_of_the_Witch). */
+const WITCH_ITEMS = ['PIXIE_DUST', 'FESTERING_FLY', 'VOID_OOZE', 'SPIDER_EGG', 'NEVER_MELT_ICE', 'RUFFLED_FEATHER', 'SHIELD_DUST', 'WITCH;4', 'WITCH_TALISMAN'];
+/** Year of the Witch: идёт весь год SkyBlock, раз в 12 лет. */
+function witchReq(o) {
+  const now = o?.now ?? Date.now(), { anchorYear, everyYears } = RARE_EVENTS.YEAR_OF_THE_WITCH;
+  const year = sbDate(now).year;
+  const wait = (((anchorYear - year) % everyYears) + everyYears) % everyYears;
+  const text = 'Идёт Year of the Witch';
+  if (!wait) return { text, ok: true, have: tx`идёт ещё ${hm(sbStart(year, 0, 1) + YEAR - now)}` };
+  return { text, ok: false, unknown: true, have: tx`начнётся через ${hm(sbStart(year + wait, 0, 1) - now)}` };
+}
 function hm(ms) {
   const min = Math.max(1, Math.round(ms / 60_000));
   if (min < 60) return tx`${min} мин`;
@@ -278,49 +293,56 @@ export function minionIncome(ctx, m) {
   return { slots, rows, best: rows[0] || null };
 }
 
-// ---------- Pests Garden (вики «Pest», сверено 23.11.2026) ----------
-// crop: [ID сжатой культуры, базовое число, +1 за столько Farming Fortune]; rare: [ID, штук, шанс] — шанс ниже 5% растёт с FF: × (1 + FF/600).
-export const PESTS = [
-  { name: 'Fly', lvl: 5, crop: ['ENCHANTED_WHEAT', 1, 35], rare: [['BEADY_EYES', 1, 0.015], ['ENCHANTED_HAY_BALE', 3, 0.005]] },
-  { name: 'Cricket', lvl: 5, crop: ['ENCHANTED_CARROT', 3, 10.5], rare: [['ENCHANTED_GOLDEN_CARROT', 10, 0.005], ['CHIRPING_STEREO', 1, 0.005]] },
-  { name: 'Locust', lvl: 5, crop: ['ENCHANTED_POTATO', 3, 10.5], rare: [['ENCHANTED_BAKED_POTATO', 10, 0.005], ['ENCHANTMENT_SUNDER_6', 1, 0.005]] },
-  { name: 'Rat', lvl: 5, crop: ['ENCHANTED_PUMPKIN', 1, 35], rare: [['POLISHED_PUMPKIN', 3, 0.005]] },
-  { name: 'Mosquito', lvl: 5, crop: ['ENCHANTED_SUGAR', 2, 17.5], rare: [['ENCHANTED_SUGAR_CANE', 6, 0.005], ['CLIPPED_WINGS', 1, 0.01]] },
-  { name: 'Earthworm', lvl: 6, crop: ['ENCHANTED_MELON', 5, 7], rare: [['BOOKWORM_BOOK', 1, 0.02], ['ENCHANTED_MELON_BLOCK', 15, 0.005]] },
-  { name: 'Mite', lvl: 7, crop: ['ENCHANTED_CACTUS_GREEN', 2, 17.5], rare: [['ENCHANTED_CACTUS', 6, 0.005], ['ATMOSPHERIC_FILTER', 1, 0.0025]] },
-  { name: 'Moth', lvl: 8, crop: ['ENCHANTED_COCOA', 3, 12], rare: [['ENCHANTED_COOKIE', 9, 0.005], ['WRIGGLING_LARVA', 1, 0.005]] },
-  { name: 'Slug', lvl: 9, crop: ['ENCHANTED_RED_MUSHROOM', 1, 35], rare: [['ENCHANTED_HUGE_MUSHROOM_2', 3, 0.0025], ['ENCHANTED_HUGE_MUSHROOM_1', 3, 0.0025]] },
-  { name: 'Beetle', lvl: 10, crop: ['ENCHANTED_NETHER_STALK', 3, 12], rare: [['ENCHANTMENT_PESTERMINATOR_1', 1, 0.035], ['MUTANT_NETHER_STALK', 9, 0.005]] },
-  { name: 'Dragonfly', lvl: 11, crop: ['ENCHANTED_SUNFLOWER', 2, 17.5], rare: [['VERMIN_VAPORIZER_GARDEN_CHIP', 1, 0.01], ['COMPACTED_SUNFLOWER', 6, 0.005]] },
-  { name: 'Firefly', lvl: 11, crop: ['ENCHANTED_MOONFLOWER', 2, 17.5], rare: [['FIRE_IN_A_BOTTLE', 1, 0.01], ['COMPACTED_MOONFLOWER', 6, 0.005]] },
-  { name: 'Praying Mantis', lvl: 12, crop: ['ENCHANTED_WILD_ROSE', 2, 17.5], rare: [['MANTID_CLAW', 1, 0.01], ['COMPACTED_WILD_ROSE', 6, 0.005]] },
-];
-/** С каждого Pest один из шести предметов, по 10% на каждый (вики). */
-const PEST_COMMON = ['COMPOST', 'HONEY_JAR', 'DUNG', 'PLANT_MATTER', 'TASTY_CHEESE', 'JELLY'];
-/** Pests в час [осторожно, с уменьшенной паузой]: базовая пауза 5 минут, снаряжение Pesthunter сокращает её. */
-export const PESTS_PER_HOUR = [12, 20];
+// ---------- Pests Garden ----------
+// Дроп — из справочника (мобы *_CREATURE, combatLoot), правила и рост от Farming Fortune — farming-facts.json → pests.
+const PEST = FARMING.pests;
+/** С каждого Pest один из шести предметов, по 10% на каждый */
+const PEST_COMMON = new Set(['COMPOST', 'HONEY_JAR', 'DUNG', 'PLANT_MATTER', 'CHEESE_FUEL', 'JELLY']);
+/** Краски и другой дроп реже 0,01% на доход в час не влияют */
+const PEST_MIN_CHANCE = 1e-4;
+export const PEST_KINDS = PEST.kinds.filter(p => p.fortunePer);
 
-/** Средняя ценность одного Pest при уровне Garden lvl и Farming Fortune ff. */
+/**
+ * Pests в час при непрерывном фарме: перерыв после появления (короче с частями Pesthunter) плюс ожидание по шансу за культуру.
+ * Каждые 100 Bonus Pest Chance — ещё один Pest за раз, остаток — шанс на ещё одного.
+ * @param {string[]} gear части Equipment, которые сокращают перерыв
+ */
+export function pestRate(gear = [], bonus = 0, bps = 19.5) {
+  const cooldown = Math.max(PEST.cooldown.min, PEST.cooldown.base * (1 - gear.reduce((s, id) => s + (PEST.cooldown.gear[id] || 0), 0)));
+  return { perHour: 3600 / (cooldown + 1 / (PEST.spawnChance * bps)) * (1 + bonus / 100), cooldown };
+}
+
+/**
+ * Средняя ценность одного Pest при уровне Garden lvl. ff — Farming Fortune: число или функция (id культуры) → число.
+ * null — справочника нет, дроп считать не по чему.
+ */
 export function pestValue(ctx, lvl, ff) {
+  const mobs = combatLoot(ctx?.catalog)?.mobs;
+  if (!mobs) return null;
   const unit = id => { const s = sellable(ctx, id); const npc = Number(ctx.npc?.get(id) || 0); return Math.max(s?.net || 0, npc); };
-  const list = PESTS.filter(p => p.lvl <= Math.max(5, lvl));
-  let crops = 0, rare = 0;
+  const list = PEST_KINDS.filter(p => p.garden <= Math.max(5, lvl) && mobs[`pest:${p.name}`]);
+  if (!list.length) return null;
+  const ffOf = typeof ff === 'function' ? ff : () => ff;
+  let crops = 0, common = 0, rare = 0;
   const tops = new Map();
   for (const p of list) {
-    const [id, base, per] = p.crop;
-    crops += (base + Math.floor(ff / per)) * unit(id) / list.length;
-    for (const [rid, qty, ch] of p.rare) {
-      const u = unit(rid);
+    const seen = new Set();
+    for (const d of mobs[`pest:${p.name}`]) {
+      // вики и NEU называют Enchanted Hay Bale разными id: одна вещь — один раз; Feast-дроп падает только в сезон
+      if (d.chance < PEST_MIN_CHANCE || PEST.feast.includes(d.id) || seen.has(d.name)) continue;
+      seen.add(d.name);
+      const u = unit(d.id);
       if (!u) continue;
-      const v = qty * Math.min(1, ch * (1 + ff / 600)) * u / list.length;
+      if (d.chance >= 0.5) { crops += (d.qty + Math.floor(ffOf(p.cropId) / p.fortunePer)) * d.chance * u / list.length; continue; }
+      const v = d.qty * d.chance * u / list.length;
+      if (PEST_COMMON.has(d.id)) { common += v; continue; }
       rare += v;
-      const t = tops.get(rid) || { id: rid, name: nameOf(ctx, rid), unit: u * qty, perPest: 0 };
-      t.perPest += v; tops.set(rid, t);
+      const t = tops.get(d.id) || { id: d.id, name: nameOf(ctx, d.id), unit: u * d.qty, perPest: 0 };
+      t.perPest += v; tops.set(d.id, t);
     }
   }
-  const common = PEST_COMMON.reduce((s, id) => s + 0.1 * unit(id), 0);
   const top = [...tops.values()].sort((a, b) => b.perPest - a.perPest).slice(0, 4);
-  return { perPest: 1000 + crops + common + rare, crops, common, rare, top, count: list.length };
+  return { perPest: PEST.coins + crops + common + rare, crops, common, rare, top, count: list.length };
 }
 
 // ---------- каталог ----------
@@ -344,22 +366,27 @@ export const MISC_METHODS = [
   },
   {
     id: 'pests', title: 'Охота на Pests в Garden', tag: 'Farming', mode: 'active',
-    desc: 'Пока фармишь, на участках появляются Pests (pests). С каждого — 1 000 монет, сжатые культуры, часто Compost, Dung, Honey Jar, Plant Matter, Tasty Cheese или Jelly, а иногда Atmospheric Filter, Pesterminator, Chirping Stereo. Это доход сверху к урожаю.',
+    desc: 'Пока фармишь, на участках появляются Pests. С каждого — сжатые культуры, часто Compost, Dung, Honey Jar, Plant Matter, Tasty Cheese или Jelly, а иногда Atmospheric Filter, Pesterminator, Chirping Stereo. Это доход сверху к урожаю.',
     req: m => { const l = gardenLevel(Number(m?.garden?.experience || 0)); return [{ text: 'Garden 5+ (Pests появляются)', ok: l >= 5, have: tx`у тебя ${l}`, soft: !m?.garden?.experience }, need('Farming', skill(m, 'farming'), 30, { soft: true })]; },
     compute: (ctx, m, o = {}) => {
       const lvl = gardenLevel(Number(m?.garden?.experience || 0)) || 12;
-      const ff = Number(o.farmingFortune ?? generalFarmingFortune(m).total);
-      const r = pestValue(ctx, lvl, ff);
-      if (!r.perPest) return null;
-      const range = PESTS_PER_HOUR.map(n => n * r.perPest);
+      // в руке пылесос, а не мотыга: общий Farming Fortune и Crop Upgrade культуры, без инструмента
+      const f = cropFortunes(m, PEST_KINDS.map(p => p.cropId), { general: o.farmingFortune });
+      const r = pestValue(ctx, lvl, id => f.crops[id].general + f.crops[id].upgrade);
+      if (!r) return null;
+      // снизу — только броня для фарма и аксессуар, сверху — ещё и Equipment для Pests
+      const g = pestGear(m), bonus = g.farm + g.equip;
+      const base = pestRate([], g.farm), own = pestRate(g.gear, bonus);
+      const range = [base.perHour * r.perPest, own.perHour * r.perPest];
+      const ff = f.crops[PEST_KINDS[0].cropId].general;
       return {
-        coinsPerHour: range[1], range,
-        sourceText: 'правила и дропы Pests с вики, цены живые; доход сверху к урожаю',
-        detail: tx`Pest появляется с шансом 0,2% за сломанную культуру, но не чаще раза в 5 минут; снаряжение Pesthunter, Pest Vest и мэр Finnegan сокращают паузу (до 2 мин 15 с без мэра). Считаем ${PESTS_PER_HOUR[0]}–${PESTS_PER_HOUR[1]} Pests в час. Один Pest в среднем приносит ${fmtC(r.perPest)}: 1 000 монет, культуры ${fmtC(r.crops)} (их больше с Farming Fortune ${fmtN(ff)}${o.farmingFortune == null ? ', грубая оценка' : ''}), ${fmtC(r.common)} с частых дропов (10% на один из шести) и ${fmtC(r.rare)} с редких. Дороже всего из редкого: ${r.top.map(x => tx`${x.name} (${fmtC(x.unit)})`).join(', ') || 'нет цен'}. Pests ${r.count} видов, каждый появляется с равным шансом.`,
-        top: r.top.slice(0, 3).map(x => ({ id: x.id, name: x.name, perHour: x.perPest * PESTS_PER_HOUR[1] })),
+        coinsPerHour: range[1], range, luckShare: Math.round(r.rare / r.perPest * 100) / 100,
+        sourceText: 'правила Pests с вики, дроп из справочника, цены живые; доход сверху к урожаю',
+        detail: tx`Pest появляется с шансом 0,2% за сломанную культуру, потом перерыв 5 минут. ${g.gear.length ? tx`Твои вещи Pesthunter сокращают его до ${fmtN(own.cooldown)} с.` : 'Вещи Pesthunter и Pest Vest сокращают перерыв до 165 с.'} ${bonus ? tx`Bonus Pest Chance твоих вещей ${fmtN(bonus)}: в среднем ${(1 + bonus / 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} Pest за раз.` : 'Без Bonus Pest Chance появляется по одному Pest.'} Выходит ${fmtN(base.perHour)}${own.perHour > base.perHour ? tx`–${fmtN(own.perHour)}` : ''} Pests в час, если фармить без остановки. Один Pest в среднем приносит ${fmtC(r.perPest)}: культуры ${fmtC(r.crops)} (общий Farming Fortune ${fmtN(ff)} и Crop Upgrades), ${fmtC(r.common)} с частых дропов (10% на один из шести) и ${fmtC(r.rare)} с редких. Дороже всего из редкого: ${r.top.map(x => tx`${x.name} (${fmtC(x.unit)})`).join(', ') || 'нет цен'}. Pests ${r.count} видов, каждый появляется с равным шансом. Не учтены сезонный дроп Harvest Feast, Overbloom, Sprayonator, Garden Chips, питомцы для Pests, Farming Fortune пылесоса и Eradicator, мэр Finnegan: с ними больше.`,
+        top: r.top.slice(0, 3).map(x => ({ id: x.id, name: x.name, perHour: x.perPest * own.perHour })),
       };
     },
-    drops: ['OVERCLOCKER_3000', 'ATMOSPHERIC_FILTER', 'PESTERMINATOR;1', 'BURROWING_SPORES', 'DUNG'],
+    drops: ['ATMOSPHERIC_FILTER', 'CLIPPED_WINGS', 'PESTERMINATOR;1', 'VERMIN_VAPORIZER_GARDEN_CHIP', 'DUNG'],
   },
   {
     id: 'composter', title: 'Composter в Garden', tag: 'Farming', mode: 'passive',
@@ -440,9 +467,11 @@ export const MISC_METHODS = [
       const bitsDay = COOKIE_BITS / 4; // печенье на 4 дня, без множителя Fame
       const cookie = buyPrice(ctx, 'BOOSTER_COOKIE')?.price || 0;
       const perDay = bitsDay * best.perUnit;
+      const net = perDay - cookie / 4; // само печенье — расход: его покупают раз в 4 дня
       return {
-        coinsPerHour: perDay / DAYS,
-        detail: tx`1 Bit сейчас стоит до ${fmtC(best.perUnit)} через ${best.name}. Печенье даёт ${fmtN(COOKIE_BITS)} Bits за 4 дня (больше с рангом Fame) — около ${fmtC(perDay)} в сутки. Само печенье стоит ${fmtC(cookie)}: ${COOKIE_BITS * best.perUnit > cookie ? 'Bits окупают его' : 'Bits не окупают его целиком, но печенье берут ради бонусов'}. Другие выгодные товары: ${valueLine(rows.slice(1), 'Bit', 2)}.`,
+        coinsPerHour: cookie && net > 0 ? net / DAYS : null,
+        ...(cookie && net > 0 ? {} : { sourceText: cookie ? 'Bits не окупают печенье' : 'цены печенья сейчас нет' }),
+        detail: tx`1 Bit сейчас стоит до ${fmtC(best.perUnit)} через ${best.name}. Печенье даёт ${fmtN(COOKIE_BITS)} Bits за 4 дня (больше с рангом Fame) — около ${fmtC(perDay)} в сутки. ${!cookie ? 'Цены печенья сейчас нет, поэтому дохода не показываем.' : net > 0 ? tx`Печенье стоит ${fmtC(cookie)}, эта цена уже вычтена.` : tx`Печенье стоит ${fmtC(cookie)}: Bits его не окупают, печенье берут ради бонусов.`} Другие выгодные товары: ${valueLine(rows.slice(1), 'Bit', 2)}.`,
         top: rows.slice(0, 3).map(r => ({ id: r.id, name: r.name, perHour: null })),
       };
     },
@@ -1021,11 +1050,12 @@ MISC_METHODS.push(
   },
   {
     id: 'year-witch', title: 'Year of the Witch', tag: 'Ивенты', mode: 'active',
-    desc: 'Редкий ивент (раз в несколько лет SkyBlock): с мобов падают ингредиенты для зелий ведьмы (Singed Powder, Spell Powder и др.), у Agnes — свой магазин. Оборот ингредиентов на Bazaar большой.',
-    req: () => [],
+    desc: 'Редкий ивент (раз в 12 лет SkyBlock, это примерно раз в два месяца): с мобов падают ингредиенты — вид зависит от типа моба (Festering Fly с Undead, Void Ooze с Ender), обычно с шансом 5%. Agnes меняет их на вещи, Alcina — на Witches Stew с постоянными баффами.',
+    req: (m, o) => [witchReq(o)],
     compute: ctx => {
-      const line = priceLine(ctx, ['SINGED_POWDER', 'SPELL_POWDER', 'WITCH_BELONGINGS', 'WITCH_HAT', 'WITCH_BROOMSTICK'], 5);
-      return line ? { coinsPerHour: null, sourceText: 'цены по живым данным', detail: tx`Цены сейчас: ${line}. Когда идёт ивент, сайт пока не определяет — смотри объявления Hypixel.` } : null;
+      const line = priceLine(ctx, WITCH_ITEMS, 5);
+      return line ? { coinsPerHour: null, sourceText: 'цены по живым данным', detail: tx`Цены сейчас: ${line}.` }
+        : { coinsPerHour: null, sourceText: 'на рынке ингредиентов сейчас нет', detail: 'Ингредиенты ивента сейчас никто не продаёт: цены появятся, когда он начнётся.' };
     },
   },
   {
@@ -1136,7 +1166,7 @@ Object.assign(MISC_DETAILS, {
     risks: ['Прокачка до 100 занимает много часов.', 'Цена питомца может упасть, пока качаешь.'],
   },
   'traveling-zoo': ev('Бродячий зоопарк, 2 раза в год', 'Купи у Oringo питомца, который сайт показывает выгодным, и выставь на аукцион.'),
-  'year-witch': ev('Year of the Witch, раз в несколько лет SkyBlock', 'Ингредиенты продавай на Bazaar или вари зелья у Agnes, если так выгоднее.'),
+  'year-witch': ev('Year of the Witch, раз в 12 лет SkyBlock', 'Сначала отдай ингредиенты Alcina за Witches Stew: каждый даёт постоянный бафф один раз на профиль. Остальные меняй у Agnes.'),
   'great-spook': ev('Хэллоуин в SkyBlock', 'Руны и предметы продавай на аукционе.'),
   'new-year': { effort: 'daily', risk: 'low', xp: 'Опыта нет', steps: ['В Новый год SkyBlock забери торт у Baker в Hub.', 'Храни торты в New Year Cake Bag или продай коллекционерам.'], risks: ['Свежие торты стоят мало: дорожают с годами.'] },
   cult: { effort: 'daily', risk: 'low', xp: 'Опыта нет', steps: ['Будь в Dwarven Mines, когда начинается встреча культа.', 'Подойди к культистам и забери награду.'], risks: ['Встреча всего 5 минут реального времени.'] },

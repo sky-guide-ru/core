@@ -147,5 +147,11 @@
  "С одного моба в среднем {0}: частые дропы {1}{2}{3}. Темп {4}–{5} убийств в час. Самое ценное: {6}.{7} {8}": "One mob gives {0} on average: common drops {1}{2}{3}. Pace {4}–{5} kills per hour. Most valuable: {6}.{7} {8}",
  ", редкие {0}": ", rare {0}",
  "; дроп умножен на Magic Find {0}": "; drops are multiplied by Magic Find {0}",
- "Шанс Special Zealot около 1 из 420, на Summoning Eye с него Magic Find не действует, питомец Ender Dragon и Zealot-бонусы не учтены.": "Special Zealot chance is about 1 in 420, Magic Find doesn't affect the Summoning Eye it drops; the Ender Dragon pet and Zealot bonuses aren't counted."
+ "Шанс Special Zealot около 1 из 420, на Summoning Eye с него Magic Find не действует, питомец Ender Dragon и Zealot-бонусы не учтены.": "Special Zealot chance is about 1 in 420, Magic Find doesn't affect the Summoning Eye it drops; the Ender Dragon pet and Zealot bonuses aren't counted.",
+ "{0}{1} С одного босса стабильно {2} (частые дропы) и ещё {3} в среднем с редких дропов, то есть удача. Квест у Maddox стоит {4}, он уже вычтен. Темп {5}–{6} боссов в час — оценка для хорошей экипировки{7}. Весь дроп с вики умножен на Magic Find {8} {9}.{10}{11}{12}": "{0}{1} One boss gives a steady {2} (common drops) plus {3} on average from rare drops, which is luck. The quest at Maddox costs {4}, already subtracted. A pace of {5}–{6} bosses per hour is an estimate for good gear{7}. All wiki drops are multiplied by Magic Find {8} {9}.{10}{11}{12}",
+ "; по дропу игроков с модом SkyCofl выходит {0}, но это сильные игроки": "; drops of players with the SkyCofl mod suggest {0}, but those are strong players",
+ "— по твоим недавним заходам ({0})": "— from your recent runs ({0})",
+ "— не быстрее твоего лучшего захода ({0}:{1})": "— no faster than your best run ({0}:{1})",
+ "с быстрой группой": "with a fast party",
+ "{0}: {1}. Сундук {2} на S+ в среднем приносит {3} за заход: считаем, что ты открываешь его, только если предмет дороже цены открытия.{4} Самое ценное: {5}. Темп {6}–{7} заходов в час {8}. {9}Essence и бесплатный сундук не учтены, Kismet Feather и Boss Luck повышают доход.{10}": "{0}: {1}. The {2} chest on S+ gives {3} per run on average: we assume you open it only if the item is worth more than the opening cost.{4} Most valuable: {5}. Pace: {6}–{7} runs per hour {8}. {9}Essence and the free chest are not included; Kismet Feather and Boss Luck raise the income.{10}"
 }

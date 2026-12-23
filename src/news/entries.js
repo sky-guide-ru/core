@@ -21,6 +21,30 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-23-pace', date: '2026-12-23', kind: 'better', title: 'Доход с Dungeons по своему темпу',
+    items: [
+      'Доход с Catacombs в [Заработке](money) учитывает недавние заходы игрока и его лучшее время этажа.',
+      'Обычный темп F5, F7 и Kuudra Basic снижен: он был завышен.',
+    ],
+  },
+  {
+    id: '2026-12-23-metals', date: '2026-12-23', kind: 'fix', title: 'Добыча считается по своим вещам',
+    items: [
+      'Umber, Tungsten, Glacite и Glacite Mineshaft в [Заработке](money) учитывают дрель, броню, питомца и перки HotM.',
+      'Время в шахте ограничено холодом, а трупы и лут зависят от перков и вех Frozen Corpse.',
+      'Шанс Titanium взят по перку Titanium Insanium: без него — 0,5% блоков Mithril.',
+      'Доход с гемов, Umber и Tungsten в Glacite Tunnels учитывает холод и Cold Resistance игрока.',
+    ],
+  },
+  {
+    id: '2026-12-23-pests', date: '2026-12-23', kind: 'fix', title: 'Точнее доход с Pests и боссов',
+    items: [
+      'У Pests в [Заработке](money) обновлены шансы и количество дропа, добавлены Vinyl и питомцы Rat и Slug.',
+      'Темп охоты учитывает Bonus Pest Chance и вещи Pesthunter игрока.',
+      'Ashfang и Magma Boss приносят ещё и по 50 Crimson Essence, а порог урона для награды — 250 тыс.',
+    ],
+  },
+  {
     id: '2026-12-23-crops', date: '2026-12-23', kind: 'fix', title: 'Урожай считается по каждой культуре',
     items: [
       'Доход с Garden в [Заработке](money) учитывает инструмент и Crop Upgrade каждой культуры, участки и бонус брони.',

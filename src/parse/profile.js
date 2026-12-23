@@ -362,6 +362,10 @@ export async function parseMember(profile, uuid, extra = {}) {
     bossKills: bossKills(g(m, 'player_stats.kills', {})),
     bossKillKeys: bossKillKeys(g(m, 'player_stats.kills', {})),
     secrets: d.secrets || g(m, 'player_stats.dungeons.secrets', 0) || 0,
+    // Недавние заходы (Hypixel хранит их около трёх суток): этаж (null — не Catacombs, например Kuudra) и время окончания, без участников группы
+    recentRuns: (Array.isArray(d.treasures?.runs) ? d.treasures.runs : [])
+      .filter(r => Number(r?.completion_ts) > 0)
+      .map(r => ({ floor: Number(r.dungeon_tier) > 0 ? `${r.dungeon_type === 'master_catacombs' ? 'M' : 'F'}${r.dungeon_tier}` : null, at: Number(r.completion_ts) })),
   };
 
   const mc = m.mining_core || {};
@@ -580,6 +584,7 @@ export async function parseMember(profile, uuid, extra = {}) {
     // collection нет у участника с выключенным Collections API — его вклад не виден.
     coop: coopShared(profile, uuid),
     perks: pd.perks || {},
+    reaperPeppers: Number(pd.reaper_peppers_eaten) || 0, // до 5, по +1 Cold Resistance
     // Greenhouse: мутации, изученные в Crop Analyzer, и встреченные хотя бы раз (id строчными буквами, как отдаёт Hypixel)
     garden: { copper: g(m, 'garden_player_data.copper', 0), analyzedMutations: g(m, 'garden_player_data.analyzed_greenhouse_crops', null), discoveredMutations: g(m, 'garden_player_data.discovered_greenhouse_crops', null), ...extra.garden },
     jacob: {

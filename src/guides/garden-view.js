@@ -8,6 +8,7 @@ import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, noMarket } from './catalog-kit.js';
 import { ladderPos, howText } from './gathering-util.js';
 import { growthCycleHours } from '../greenhouse/profit.js';
+import FACTS from '../catalog/data/farming-facts.json' with { type: 'json' };
 import { CONDITION } from '../greenhouse/data.js';
 import { mechanicsNotes } from '../greenhouse/stages.js';
 
@@ -185,15 +186,9 @@ export function composterView(ctx, st) {
   };
 }
 
-// Pests: культура, уровень Garden, приманка для Sprayonator, редкий дроп (вики, Pests)
-export const PESTS = [
-  ['Fly', 'Wheat', 5, 'Dung', 'Beady Eyes'], ['Cricket', 'Carrot', 5, 'Honey Jar', 'Chirping Stereo'], ['Locust', 'Potato', 5, 'Plant Matter', 'Locust Larva'],
-  ['Rat', 'Pumpkin', 5, 'Tasty Cheese', 'Rat Pet'], ['Mosquito', 'Sugar Cane', 5, 'Compost', 'Clipped Wings'], ['Earthworm', 'Melon', 6, 'Compost', 'Bookworm\'s Favorite Book'],
-  ['Mite', 'Cactus', 7, 'Tasty Cheese', 'Atmospheric Filter'], ['Moth', 'Cocoa Beans', 8, 'Honey Jar', 'Wriggling Larva'], ['Slug', 'Mushroom', 9, 'Plant Matter', 'Slug Pet'],
-  ['Beetle', 'Nether Wart', 10, 'Dung', 'Pesterminator I'], ['Dragonfly', 'Sunflower', 11, 'Jelly', 'Vermin Vaporizer Chip'], ['Firefly', 'Moonflower', 11, 'Jelly', 'Fire in a Bottle'],
-  ['Praying Mantis', 'Wild Rose', 12, 'Jelly', 'Mantid Claw'], ['Lunar Moth', 'Sunflower, Moonflower, Wild Rose', 5, 'Moondew', 'Sunset I'], ['Field Mouse', 'любая', 5, null, 'Squeaky Toy, Squeaky Mousemat'],
-];
-const PEST_DROP_ID = { 'Rat Pet': 'RAT;4', 'Slug Pet': 'SLUG;4', 'Pesterminator I': 'PESTERMINATOR;1', 'Sunset I': 'SUNSET;1', 'Vermin Vaporizer Chip': 'VERMIN_VAPORIZER_GARDEN_CHIP' };
+// Pests: культура, уровень Garden, приманка для Sprayonator, редкий дроп (справочник, farming-facts.json → pests)
+export const PESTS = FACTS.pests.kinds.map(p => [p.name, p.crop, p.garden, p.bait, p.drop]);
+const PEST_DROP_ID = { 'Rat Pet': 'RAT;4', 'Slug Pet': 'SLUG;0', 'Pesterminator I': 'PESTERMINATOR;1', 'Sunset I': 'ULTIMATE_SUNSET;1', 'Vermin Vaporizer Chip': 'VERMIN_VAPORIZER_GARDEN_CHIP' };
 // Правила Pests (вики, Pests)
 const PEST_RULES = [
   ['Когда появляются', 'С Garden 5: шанс 0,2% за каждую сломанную культуру, затем перерыв 5 минут. Pest садится на участок, где идёт фарм, или на соседний.'],

@@ -2,9 +2,34 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.121
+## 0.5.125
 - parse/api-access (новое): `apiAccess` — какие переключатели API Settings видны сайту (Skills, Collections, Inventory, Personal Bank Vault, Museum) и Banking API: 'on' | 'off' | 'unknown'. «Нет данных» считается выключенным только с SkyBlock Level 5 (у нового профиля там пусто); музей — только 'on' или 'unknown'. В `member.apiAccess` (уходит в /api/state).
 - guides/setup (новое): гайд «Подключить профиль к сайту» — шаги по меню игры (по вики Settings, SkyBlock Menu, Commands), частые проблемы и что сайт видит у игрока. Новость и перевод.
+
+## 0.5.124
+- market/activity-stats `coldRun`, `tunnelCold`: холод Glacite Tunnels в темпе Onyx, Aquamarine, Citrine, Peridot, Umber, Tungsten и Glacite по Cold Resistance (`coldPerks`: вещи с Ice Cold, Warm Heart, Frozen Skin, Reaper Pepper, Wumpa Shard); правила и источники — `mining-facts → cold`; в тексте — чем поднять Cold Resistance.
+- parse/profile: `reaperPeppers` из уже загруженного профиля.
+- market/methods/mining: Glacite Mineshaft — время вне шахты равно времени до входа и минуте паузы счётчика; холод на осторожном крае больше не вычитается дважды.
+
+## 0.5.123
+- catalog/data/feature-facts `paces`: темп Slayer, Catacombs и Kuudra (были числами в market/methods/combat) с источниками; F5, F7, Kuudra Basic и Hot — по дропу игроков SkyCofl. `rareEvents` — Year of the Witch и извержение вулкана.
+- market/methods/combat `floorPace`: темп этажа по своим недавним заходам, иначе не быстрее своего лучшего S+.
+- parse/profile `dungeons.recentRuns`: этаж и время недавних заходов из уже загруженного профиля, без участников группы; новых запросов нет.
+- market/methods/misc: Year of the Witch закрыт, пока не идёт, и показывает начало; из дохода Bits вычтено печенье (в минус — без числа), ингредиенты Year of the Witch исправлены. Sulphur: пометка, что руда есть только после извержения.
+- market/methods/mining: Glacite Mineshaft — время в шахте и темп гемов по данным игроков SkyCofl, предел и штраф холода (`shaftCold`, `mining-facts → mineshaft`); лут трупов Umber и Tungsten — по таблице вики от 08.12 (Fine 4, 8, 16); доля удачи считается от всего дохода вместе с гемами.
+
+## 0.5.122
+- market/activity-stats: `gemMiningStats(…, { metal })`, `metalPerHour`, `metalStats` — Dwarven Metals по своим вещам (тики, Metal Head, Strong Arm, Mining Spread, Mining Speed Boost, Sheer Force); `gemBlocksPerHour`.
+- market/methods/mining: Umber, Tungsten, Glacite — по вещам вместо 15–40 тыс./ч; Mithril — не выше среднего по игрокам (129 тыс./ч), Titanium — по Titanium Insanium; Glacite Mineshaft — вход по формуле счётчика, гемы по вещам, вехи Frozen Corpse, Dead Man's Chest и Gifts from the Departed.
+- catalog/data/mining-facts.json: `metals` (прочность, штук с блока, Breaking Power инструментов, Titanium) и `mineshaft` (счётчик, вехи, время в шахте).
+- calc/stats: Dwarven Metal Fortune и Mining Spread из описаний вещей.
+
+## 0.5.121
+- market/loot-view `combatLoot`: дроп Pests, четырёх мини-боссов Crimson Isle и Magma Boss — из справочника; таблицы `PESTS`, `MINIBOSS_LOOT`, `MAGMA_BOSS_LOOT` в market удалены (в них не было Crimson Essence с Ashfang и Magma Boss, книг от 07.12 и Vinyl, Tasty Cheese стоял под чужим id). Без справочника эти способы не считаются.
+- market/methods/misc: `pestRate` и market/crop-fortune `pestGear` — Pests в час по перерыву, вещам Pesthunter и Bonus Pest Chance из описаний вместо 12–20; культуры с Pest растут от общего Farming Fortune и Crop Upgrade, редкий дроп от Farming Fortune больше не растёт (0.27.3).
+- catalog/data: `farming-facts.json → pests` (виды, рост от Fortune, перерыв; `guides/garden-view` читает отсюда), `drop-facts.json` — Vicious III 2%, грибы Slug 50/50, Compacted Wild Rose по 6.
+- guides/garden-view: цена питомца Slug и книги Sunset — по верным id.
+- Порог урона для награды мини-боссов и Magma Boss — 250 тыс. (было 1 млн).
 
 ## 0.5.120
 - market/methods «Фарм культур»: Farming Fortune у каждой культуры свой (`cropFortunes`: вещи, скилл, Anita, питомец + инструмент + Crop Upgrade), как на вкладке «Культуры»; раньше — одно число на все по названию нагрудника. Инвентарь закрыт — так и пишем. `estimateFarmingFortune` и её копия в methods/misc удалены, Pests, Greenhouse и гайд Alchemy берут `generalFarmingFortune` и `cropFortunes`.

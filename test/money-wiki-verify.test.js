@@ -8,7 +8,8 @@ import { parseBazaar } from '../src/market/bazaar.js';
 import { meterPerRun, bestMeterTarget } from '../src/market/drop-income.js';
 import { killsPerVanquisher, keyCost, CRIMSON_METHODS } from '../src/market/methods-crimson.js';
 import { combatLoot } from '../src/market/loot-view.js';
-import { composterProfit, rareCropIncome, pestValue, RARE_CROPS, PESTS, MISC_METHODS } from '../src/market/methods/misc.js';
+import { pestGear } from '../src/market/crop-fortune.js';
+import { composterProfit, rareCropIncome, pestRate, pestValue, RARE_CROPS, PEST_KINDS, MISC_METHODS } from '../src/market/methods/misc.js';
 import { METERS, SLAYER_XP, slayerTiers, floorValue, kuudraKeyCost } from '../src/market/methods/combat.js';
 import { treasureIncome } from '../src/market/methods/fishing.js';
 import { createSoldStore } from '../src/market/auctions.js';
@@ -74,16 +75,36 @@ test('редкие культуры: шанс по числу частей бр�
   assert.ok(m.coinsPerHour > 0 && !/не сверено/.test(m.detail));
 });
 
-test('вредители: 1 000 монет + культуры + частые и редкие дропы, редкие растут с Farming Fortune', () => {
-  assert.equal(PESTS.length, 13);
-  const ctx = ctxWith({ ENCHANTED_NETHER_STALK: [500, 480, 1e7], ENCHANTMENT_PESTERMINATOR_1: [2_000_000, 1_900_000, 1e4], COMPOST: [30_000, 29_000, 1e6] });
-  const low = pestValue(ctx, 12, 0), high = pestValue(ctx, 12, 1800);
-  assert.ok(low.perPest > 1000);
-  assert.ok(high.rare > low.rare * 3.9 && high.rare < low.rare * 4.1, '× (1 + 1800/600) = ×4');
-  assert.ok(high.crops > low.crops);
-  assert.equal(pestValue(ctx, 5, 0).count, 5, 'на 5 уровне Сада — 5 видов');
+test('Pests: дроп из справочника, культуры растут с Farming Fortune, редкие — нет (с 0.27.3 их поднимает Overbloom)', () => {
+  assert.equal(PEST_KINDS.length, 13);
+  const ctx = ctxWith({ ENCHANTED_NETHER_STALK: [500, 480, 1e7], ENCHANTMENT_PESTERMINATOR_1: [2_000_000, 1_900_000, 1e4], COMPOST: [30_000, 29_000, 1e6], CHEESE_FUEL: [20_000, 19_000, 1e6] });
+  const low = pestValue(ctx, 12, 0), high = pestValue(ctx, 12, 825);
+  assert.equal(high.rare, low.rare);
+  assert.ok(Math.abs(high.crops / low.crops - 103 / 3) < 1e-6, 'Beetle: 3 + 1 за каждые 8,25 Farming Fortune');
+  assert.equal(low.top[0].id, 'ENCHANTMENT_PESTERMINATOR_1');
+  assert.ok(Math.abs(low.top[0].perPest - low.top[0].unit * 0.07 / 13) < 1);
+  assert.ok(low.common > 0.1 * 29_000, 'Tasty Cheese (CHEESE_FUEL) тоже считается');
+  assert.equal(pestValue(ctx, 5, 0).count, 5, 'с Garden 5 — 5 видов');
+  assert.equal(pestValue({ ...ctx, catalog: null }, 12, 0), null);
   const meth = MISC_METHODS.find(x => x.id === 'pests').compute(ctx, { garden: { experience: 1e9 } }, { farmingFortune: 1800 });
   for (const t of meth.top) assert.ok(t.perHour <= meth.coinsPerHour, 'вклад дропа не больше дохода метода');
+  assert.ok(meth.luckShare > 0 && meth.luckShare < 1);
+});
+
+test('Pests в час: перерыв 5 минут, вещи Pesthunter и Pest Vest сокращают его', () => {
+  const none = pestRate();
+  assert.equal(none.cooldown, 300);
+  assert.ok(none.perHour > 10.9 && none.perHour < 11.2);
+  assert.ok(Math.abs(pestRate([], 150).perHour / none.perHour - 2.5) < 1e-9, '150 Bonus Pest Chance — в среднем 2,5 Pest за раз');
+  const typeOf = it => it.type;
+  const it = (id, type, bpc, ff = 0) => ({ id, type, lore: [`§7Farming Fortune: §a+${ff}`, `§7Bonus Pest Chance: §2+${bpc}%`] });
+  const inv = { armor: [it('HELIANTHUS_HELMET', 'HELMET', 20, 35)], wardrobe: [it('BIOHAZARD_HELMET', 'HELMET', 23.5)],
+    equipment: [it('PESTHUNTERS_CLOAK', 'CLOAK', 5), it('PEST_VEST', 'CLOAK', 10), it('PESTHUNTERS_BELT', 'BELT', 5), it('PESTHUNTERS_NECKLACE', 'NECKLACE', 5), it('PESTHUNTERS_GLOVES', 'GLOVES', 5)],
+    talismans: [it('PESTHUNTER_RING', 'ACCESSORY', 40), it('PESTHUNTER_RELIC', 'ACCESSORY', 80)] };
+  const g = pestGear({ inv }, typeOf);
+  assert.equal(g.equip, 25);
+  assert.equal(g.farm, 100, 'шлем с Farming Fortune, а не Biohazard, и один аксессуар ступени Pesthunter');
+  assert.ok(Math.abs(pestRate(g.gear).cooldown - 165) < 1e-9, 'плащ и Pest Vest — один слот');
 });
 
 test('купоны Agatha: 10–45 за конкурс, нужен Foraging 12', () => {

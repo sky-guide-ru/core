@@ -895,5 +895,17 @@
  "Sunflower, Moonflower и Wild Rose дают по 2 штуки с растения, а Wheat — ещё и Seeds.": "Sunflower, Moonflower and Wild Rose drop 2 per plant, and Wheat also drops Seeds.",
  "Исправлена завышенная прибавка от фермерской брони и питомца Elephant.": "Fixed the overstated bonus from farming armor and the Elephant pet.",
  "[Гайд](guides/setup#how) с роликом показывает пять переключателей в настройках SkyBlock, которые открывают профиль.": "The [guide](guides/setup#how) with a video shows the five switches in the SkyBlock settings that open your profile.",
- "Плашка на профиле называет выключенные разделы и что из-за этого не видно.": "A notice on the profile names the sections that are off and what can't be seen because of it."
+ "Плашка на профиле называет выключенные разделы и что из-за этого не видно.": "A notice on the profile names the sections that are off and what can't be seen because of it.",
+ "Ashfang и Magma Boss приносят ещё и по 50 Crimson Essence, а порог урона для награды — 250 тыс.": "Ashfang and Magma Boss also give 50 Crimson Essence each, and loot now takes 250k damage.",
+ "Точнее доход с Pests и боссов": "More accurate Pests and boss income",
+ "У Pests в [Заработке](money) обновлены шансы и количество дропа, добавлены Vinyl и питомцы Rat и Slug.": "Drop chances and amounts for Pests in [Money](money) are updated, with Vinyls and the Rat and Slug pets added.",
+ "Темп охоты учитывает Bonus Pest Chance и вещи Pesthunter игрока.": "The hunting pace uses the player's Bonus Pest Chance and Pesthunter items.",
+ "Добыча считается по своим вещам": "Mining income uses your own gear",
+ "Umber, Tungsten, Glacite и Glacite Mineshaft в [Заработке](money) учитывают дрель, броню, питомца и перки HotM.": "Umber, Tungsten, Glacite and Glacite Mineshaft in [Money](money) account for drill, armor, pet and HotM perks.",
+ "Шанс Titanium взят по перку Titanium Insanium: без него — 0,5% блоков Mithril.": "The Titanium chance follows the Titanium Insanium perk: without it, 0.5% of Mithril blocks.",
+ "Доход с Dungeons по своему темпу": "Dungeon income at your own pace",
+ "Доход с Catacombs в [Заработке](money) учитывает недавние заходы игрока и его лучшее время этажа.": "Catacombs income in [Money](money) uses the player's recent runs and best floor time.",
+ "Обычный темп F5, F7 и Kuudra Basic снижен: он был завышен.": "The usual pace for F5, F7 and Kuudra Basic is lower: it was overestimated.",
+ "Время в шахте ограничено холодом, а трупы и лут зависят от перков и вех Frozen Corpse.": "Time inside a Mineshaft is limited by Cold; corpses and loot depend on perks and Frozen Corpse milestones.",
+ "Доход с гемов, Umber и Tungsten в Glacite Tunnels учитывает холод и Cold Resistance игрока.": "Income from gems, Umber and Tungsten in the Glacite Tunnels accounts for Cold and the player's Cold Resistance."
 }

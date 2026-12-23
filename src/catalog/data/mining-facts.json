@@ -21,15 +21,77 @@
     "lapidary": { "perLevel": { "gemstone_fortune": 10, "mining_speed": 20 }, "when": "только при добыче гемов", "inLore": true, "inLoreSrc": "живые вещи 14.12.2026: Titanium Drill DR-X655 и Gemstone Gauntlet (своего Gemstone Fortune нет) с Lapidary V показывают Gemstone Fortune +50", "src": "https://hypixelskyblock.minecraft.wiki/w/Lapidary" }
   },
   "abilities": {
-    "mining_speed_boost": { "gems": "speed", "note": "умножает только Mining Speed из /stats", "levels": { "1": { "boost": 200, "sec": 10 }, "2": { "boost": 250, "sec": 15 }, "3": { "boost": 300, "sec": 20 } }, "levelsSrc": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/List/Tier_2/Mining_Speed_Boost (уровень 2 — Core of the Mountain 2, уровень 3 — Blue Cheese Goblin Omelette)", "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
+    "mining_speed_boost": { "gems": "speed", "metals": "speed", "note": "умножает только Mining Speed из /stats", "levels": { "1": { "boost": 200, "sec": 10 }, "2": { "boost": 250, "sec": 15 }, "3": { "boost": 300, "sec": 20 } }, "levelsSrc": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/List/Tier_2/Mining_Speed_Boost (уровень 2 — Core of the Mountain 2, уровень 3 — Blue Cheese Goblin Omelette)", "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
     "gemstone_infusion": { "gems": "drill_gems", "factor": 2, "duration": 25, "cooldown": 120, "levels": { "1": { "sec": 20 }, "2": { "sec": 25 }, "3": { "sec": 30 } }, "levelsSrc": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/List/Tier_10/Gemstone_Infusion (работает и на Gemstone Gauntlet)", "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
-    "sheer_force": { "gems": null, "why": "даёт Mining Spread, а он действует на блоки, руду и Dwarven Metals, не на гемы", "src": "https://hypixelskyblock.minecraft.wiki/w/Mining_Spread" },
+    "sheer_force": { "gems": null, "metals": "spread", "mining_spread": 200, "cooldown": 120, "levels": { "1": { "sec": 20 }, "2": { "sec": 25 }, "3": { "sec": 30 } }, "why": "даёт Mining Spread, а он действует на блоки, руду и Dwarven Metals, не на гемы", "src": "https://hypixelskyblock.minecraft.wiki/w/Mining_Spread" },
     "pickobulus": { "gems": null, "why": "ломает и гемы в радиусе 3 блоков (кд 60/50/40 с), в расчёт пока не входит", "src": "https://hypixelskyblock.minecraft.wiki/w/Pickobulus" },
     "maniac_miner": { "gems": null, "why": "+1 Breaking Power и стак Mining Fortune за блок (до 500), в расчёт пока не входит", "src": "https://hypixelskyblock.minecraft.wiki/w/Maniac_Miner" },
     "tunnel_vision": { "gems": null, "why": "в расчёт не входит, на гемах не проверено" }
   },
   "frontLoaded": { "gems": 2500, "gemstone_fortune": 150, "mining_speed": 250, "src": "https://hypixelskyblock.minecraft.wiki/w/Template:Heart_of_the_Mountain/UI" },
   "uptime": { "default": 0.7, "why": "допущение сайта: доля часа, когда реально ломаешь блоки (переходы между жилами, восстановление жил 5 мин, другие игроки); источника нет, можно поменять в «Подобрать вещи» или откалибровать сессией" },
+  "cold": {
+    "checked": "2026-12-23",
+    "secondsPerPoint": 5, "speedLossPerPoint": 0.005, "death": 100,
+    "shaftStep": 0.25, "shaftStepSeconds": 150, "campfire": 50, "campfires": 1,
+    "resetSeconds": 30,
+    "target": 45,
+    "targetWhy": "наш расчёт: при 45 и отдыхе у костра раз в 7 минут на гемах холод почти не отнимает темп (прочность 4000), на металлах ≈1–2%",
+    "sources": [
+      { "id": "ice_cold", "name": "Ice Cold", "max": 20, "perLevel": 1, "pieces": 4, "levels": 5, "enchanting": 30, "how": "книга на каждую вещь брони, +1 за уровень, нужен Enchanting 30", "src": "https://hypixelskyblock.minecraft.wiki/w/Ice_Cold" },
+      { "id": "warm_heart", "name": "Warm Heart", "max": 20, "perLevel": 0.4, "levels": 50, "hotm": 8, "how": "перк HotM Tier 8 за Glacite Powder", "src": "https://hypixelskyblock.minecraft.wiki/w/Cold_Resistance" },
+      { "id": "potion", "name": "Cold Resistance IV Potion", "max": 10, "temporary": true, "how": "варится из Enchanted Glacite (Glacite III), без Redstone 3 минуты, в God Potion не входит", "src": "https://hypixelskyblock.minecraft.wiki/w/Cold_Resistance_Potion" },
+      { "id": "frozen_skin", "name": "Frozen Skin", "max": 5, "perLevel": 1, "levels": 5, "essence": 12500, "how": "перк за Ice Essence у Frozen Alex в Jerry's Workshop, пока остров открыт", "src": "https://hypixelskyblock.minecraft.wiki/w/Frozen_Alex" },
+      { "id": "cold_resistance", "name": "Wumpa Shard", "max": 5, "perLevel": 0.5, "hunting": 20, "stacks": [1, 1, 1, 2, 2, 2, 3, 3, 4, 5], "how": "атрибут Cold Resistance, 24 осколка до максимума, нужен Hunting 20", "src": "https://hypixelskyblock.minecraft.wiki/w/Wumpa_Shard" },
+      { "id": "reaper_pepper", "name": "Reaper Pepper", "max": 5, "perLevel": 1, "levels": 5, "how": "съесть до 5 штук", "src": "https://hypixelskyblock.minecraft.wiki/w/Reaper_Pepper" },
+      { "id": "DIVAN_PENDANT", "name": "Pendant of Divan", "max": 10, "gear": true, "how": "Equipment", "src": "https://hypixelskyblock.minecraft.wiki/w/Pendant_of_Divan" },
+      { "id": "DWARVEN_HANDWARMERS", "name": "Dwarven Handwarmers", "max": 5, "gear": true, "how": "Equipment", "src": "https://hypixelskyblock.minecraft.wiki/w/Dwarven_Handwarmers" },
+      { "id": "WILL_O_WISP", "name": "Will-o'-wisp", "max": 10, "temporary": true, "how": "Deployable; Glacite Lantern даёт +5, вместе не складываются", "src": "https://hypixelskyblock.minecraft.wiki/w/Will-o'-wisp" }
+    ],
+    "sourcesNote": "ещё питомцы (Glacite Golem, Mammoth, Penguin, Baby Yeti), аксессуары Organ Donor и Fried Frozen Chicken, Safari Belt, Corpse-Flavored Century Cake; в шахте — Cut Loose и Mineshaft Mayhem: https://hypixelskyblock.minecraft.wiki/w/Cold_Resistance",
+    "note": "Cold в Glacite Tunnels и Mineshafts: 1 за 5 с × (1 + Cold Resistance/100); каждый пункт сверх Cold Resistance — −0,5% Mining Speed; на 100 умираешь. В шахте отсчёт с нуля и каждые 150 с на 25% быстрее. Dwarven Base Camp снимает 20 в секунду. Portable Campfire снимает 50, перезарядка 5 минут",
+    "assumed": "resetSeconds — дорога в Dwarven Base Camp и обратно, оценка: по ней выбирается, как часто греться (само время входит в 30% часа без копания); один Portable Campfire за шахту",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Cold"
+  },
+  "metals": {
+    "checked": "2026-12-23",
+    "note": "blocks: strength — Block Strength, drops — штук с блока до Fortune, breakingPower — нужная Breaking Power. Доли видов блока на вики нет. observedPerHour — среднее по игрокам с модом SkyCofl.",
+    "blocks": {
+      "MITHRIL_ORE": { "breakingPower": 4, "kinds": [{ "name": "Cyan Hardened Clay, Gray Wool", "strength": 500, "drops": 1 }, { "name": "Prismarine", "strength": 800, "drops": 2 }, { "name": "Light Blue Wool", "strength": 1500, "drops": 5 }],
+        "observedPerHour": 129000, "observedSrc": "https://sky.coflnet.com/tasks/mithril-mining (695 ч, 559 игроков: Enchanted Mithril 770 и Mithril 5,7 тыс.)", "src": "https://hypixelskyblock.minecraft.wiki/w/Mithril" },
+      "UMBER": { "breakingPower": 9, "cold": true, "kinds": [{ "name": "Hardened Clay", "strength": 5600, "drops": 1 }, { "name": "Brown Hardened Clay", "strength": 5600, "drops": 2 }, { "name": "Red Sandstone", "strength": 5600, "drops": 3 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Umber" },
+      "TUNGSTEN": { "breakingPower": 9, "cold": true, "kinds": [{ "name": "Cobblestone", "strength": 5600, "drops": 1 }, { "name": "Clay", "strength": 5600, "drops": 3 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Tungsten" },
+      "GLACITE": { "breakingPower": 9, "cold": true, "kinds": [{ "name": "Packed Ice", "strength": 6000, "drops": 1 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite (число штук с блока не указано, берём 1)" }
+    },
+    "tools": { "DIAMOND_PICKAXE": 4, "FRACTURED_MITHRIL_PICKAXE": 5, "BANDAGED_MITHRIL_PICKAXE": 5, "RUSTY_TITANIUM_PICKAXE": 5, "BINGONIMBUS_2000": 7, "MITHRIL_PICKAXE": 5, "REFINED_MITHRIL_PICKAXE": 5, "TITANIUM_PICKAXE": 6, "REFINED_TITANIUM_PICKAXE": 6, "PICKONIMBUS": 8, "GEMSTONE_GAUNTLET": 8, "MITHRIL_DRILL_1": 5, "MITHRIL_DRILL_2": 6, "GEMSTONE_DRILL_1": 7, "GEMSTONE_DRILL_2": 8, "GEMSTONE_DRILL_3": 9, "GEMSTONE_DRILL_4": 9, "TITANIUM_DRILL_1": 7, "TITANIUM_DRILL_2": 8, "TITANIUM_DRILL_3": 9, "TITANIUM_DRILL_4": 9, "DIVAN_DRILL": 10 },
+    "toolsSrc": "Breaking Power — NEU-REPO, лор предметов, 23.12.2026",
+    "titanium": { "baseChance": 0.5, "perk": "titanium_insanium", "drops": 2, "breakingPower": 5, "src": "https://hypixelskyblock.minecraft.wiki/w/Titanium (0,5% без перка, 2–7% с Titanium Insanium; страница Mithril пишет 2% — это уже с перком)" },
+    "perks": { "dwarven_expertise": { "perLevel": 2, "max": 10, "src": "https://hypixelskyblock.minecraft.wiki/w/Mining_Fortune (Researcher Beryl, до +20 Dwarven Metal Fortune)" } }
+  },
+  "mineshaft": {
+    "checked": "2026-12-23",
+    "counter": 2000,
+    "gemQuality": 10,
+    "note": "Шанс входа за блок = (1 + бонусы/100) ÷ (2000 − счётчик); каждый блок гема Glacite Tunnels двигает счётчик на 10. В среднем вход через 2000 ÷ (10 + 1 + бонусы/100) блоков (наш вывод из формулы).",
+    "bonus": { "core_of_the_mountain": { "level": 9, "percent": 10 }, "surveyor": "по дереву HotM" },
+    "corpses": { "base": 2.5, "fairyTypeShare": 0.0426, "fairyWhy": "вес 100 из 2350: последний блок — гем туннелей, его тип получает +650", "src": "https://hypixelskyblock.minecraft.wiki/w/Frozen_Corpses" },
+    "milestones": [
+      { "tier": 2, "lapis": 25, "umber": 1, "tungsten": 1, "vanguard": 0, "extraCorpse": 10 },
+      { "tier": 3, "lapis": 50, "umber": 5, "tungsten": 5, "vanguard": 0, "extraItem": 10 },
+      { "tier": 5, "lapis": 250, "umber": 25, "tungsten": 25, "vanguard": 5, "extraCorpse": 10 },
+      { "tier": 6, "lapis": 500, "umber": 50, "tungsten": 50, "vanguard": 10, "extraItem": 10 }
+    ],
+    "scrap": { "firstBlocks": 200, "note": "шанс Suspicious Scrap с блока руды, металла или гема в шахте 1/200, после каждого найденного вдвое меньше", "src": "https://hypixelskyblock.minecraft.wiki/w/Suspicious_Scrap" },
+    "insideMinutes": [7, 13],
+    "pityPauseMinutes": 1,
+    "pityPauseWhy": "после входа в шахту счётчик не растёт минуту, если остаёшься в том же лобби",
+    "paceWhy": "оценка по данным SkyCofl (656 ч, 470 игроков; сессии без добычи отбрасываются). 48,1 млн/ч в среднем при 58,0 в шахте и 28,2 в туннелях — внутри ≈67% времени. Suspicious Scrap 17 в час: ≈5–6 с трупов Umber и Tungsten, остальное с блоков и Lapis, это ≈3–6 шахт в час. Числа заходов SkyCofl не показывает, поэтому это вывод, а не замер",
+    "gemPace": [0.79, 1],
+    "gemPaceWhy": "темп гемов на шахтах против обычной добычи в туннелях. Данные SkyCofl: у задачи Peridot зона шахт даёт 23,0 млн/ч против 29,0 в туннелях (0,79 — осторожный край), у Onyx, Aquamarine и Citrine шахты не хуже туннелей; у задачи шахт Rough в час больше, чем у добычи любого из четырёх гемов, но вещи тех игроков неизвестны, поэтому выше 1 не берём",
+    "gemMix": "гемы туннелей поровну — допущение: в шахте попадаются и другие жилы (у игроков ещё Jasper и Amber)",
+    "paceSrc": "https://sky.coflnet.com/tasks/glacite-mineshafts, https://sky.coflnet.com/tasks/peridot-mining, https://sky.coflnet.com/tasks/onyx-mining, https://sky.coflnet.com/tasks/aquamarine-mining, https://sky.coflnet.com/tasks/citrine-mining",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite_Mineshafts"
+  },
   "nucleus": {
     "src": "https://hypixelskyblock.minecraft.wiki/w/Crystal_Nucleus",
     "checked": "2026-12-23",

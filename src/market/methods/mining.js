@@ -18,7 +18,7 @@ import { nameOf } from '../util.js';
 import { methodMf } from '../../calc/magic-find.js';
 import { RARE_CHANCE, RARE_PER_HOUR, meterPerRun, mfRoll } from '../drop-income.js';
 import { tx } from '../../../i18n/msg.js';
-import { gemMiningStats, gemRoughPerHour, nextTick, perksOn, MINING_FACTS } from '../activity-stats.js';
+import { gemMiningStats, gemRoughPerHour, gemBlocksPerHour, coldRun, tunnelCold, metalPerHour, metalStats, nextTick, perksOn, MINING_FACTS } from '../activity-stats.js';
 import { trend } from '../history.js';
 
 const M = 1_000_000;
@@ -191,6 +191,7 @@ const hollowsReq = m => need('HotM', hotm(m), 4, { have: tx`у тебя ${hotm(m
 const minesReq = m => need('Mining', miningLvl(m), 12);
 const tunnelsReq = m => need('HotM', hotm(m), 7, { have: tx`у тебя ${hotm(m)}` });
 const DRILLS = ['DIVAN_DRILL', 'GEMSTONE_DRILL_1', 'GEMSTONE_DRILL_2', 'GEMSTONE_DRILL_3', 'GEMSTONE_DRILL_4', 'TITANIUM_DRILL_1', 'TITANIUM_DRILL_2', 'TITANIUM_DRILL_3', 'TITANIUM_DRILL_4', 'MITHRIL_DRILL_1', 'MITHRIL_DRILL_2', 'GEMSTONE_GAUNTLET', 'PICKONIMBUS', 'JUNGLE_PICKAXE'];
+const METAL_DRILLS = Object.keys(MINING_FACTS.metals.tools).filter(id => MINING_FACTS.metals.tools[id] >= MINING_FACTS.metals.blocks.UMBER.breakingPower);
 
 // ---------- таблицы дропа ----------
 const pct = x => x / 100;
@@ -230,7 +231,7 @@ export const AUTOMATON_PARTS = ['SYNTHETIC_HEART', 'CONTROL_SWITCH', 'SUPERLITE_
  * Трупы в Glacite Mineshaft: таблицы лута из патча 0.24.2 (форум Hypixel, 18.02.2026) с поправками вики
  * (hypixelskyblock.minecraft.wiki «Frozen Corpses», 28.11.2026: веса Skeleton Key, Caged Wisp, Frozen Scute, Shattered Locket).
  * Каждый бросок выбирает одну строку по весу. Броски: Lapis 3–6, Umber/Tungsten 4–7, Vanguard 5–8 (берём середину).
- * Dead Man's Chestplate (добавлен в октябре 2026) не учтён: вес на вики неизвестен.
+ * Dead Man's Chestplate (добавлен в октябре 2026) у Vanguard не учтён: вес на вики неизвестен; у Umber и Tungsten учтён.
  */
 const fromWeights = rows => {
   const total = rows.reduce((s, r) => s + r[2], 0);
@@ -248,9 +249,10 @@ const LAPIS_LOOT = fromWeights([
   ['REFINED_UMBER', 1, 25], ['REFINED_TUNGSTEN', 1, 25], ['GLACITE_AMALGAMATION', 1, 25], ['UMBER_KEY', 1, 25], ['TUNGSTEN_KEY', 1, 25],
   ...steps('GLACITE_JEWEL', [[1, 500], [2, 250]]), ...steps('BEJEWELED_HANDLE', [[1, 100], [2, 50], [4, 25]]),
 ]);
+// Вики Template:Frozen_Corpse_Loot/Tungsten_and_Umber на 23.12.2026: веса в сумме 6640 вместе с Dead Man's Chestplate
 const METAL_CORPSE = fromWeights([
-  ...GEMS4.flatMap(g => [...steps(tx`FINE_${g}_GEM`, [[2, 800], [4, 400], [8, 200]]), [tx`FLAWLESS_${g}_GEM`, 1, 20]]),
-  ...steps('SUSPICIOUS_SCRAP', [[2, 800], [4, 400]]),
+  ...GEMS4.flatMap(g => [...steps(tx`FINE_${g}_GEM`, [[4, 700], [8, 350], [16, 175]]), [tx`FLAWLESS_${g}_GEM`, 1, 25]]),
+  ...steps('SUSPICIOUS_SCRAP', [[2, 700], [4, 350]]), ['DEAD_MANS_CHESTPLATE', 1, 100],
   ['ENCHANTMENT_ICE_COLD_1', 1, 80], ['GOBLIN_EGG_BLUE', 1, 80], ['REFINED_UMBER', 1, 20], ['REFINED_TUNGSTEN', 1, 20], ['GLACITE_AMALGAMATION', 1, 20],
   ['UMBER_PLATE', 1, 5], ['TUNGSTEN_PLATE', 1, 5], ['MITHRIL_PLATE', 1, 10], ...CRYSTALS.map(id => [id, 1, 40]),
   ['UMBER_KEY', 1, 10], ['TUNGSTEN_KEY', 1, 10], ['FROZEN_SCUTE', 1, 4], ['DWARVEN_OS_METALLIC_MINIS', 1, 20], ['SKELETON_KEY', 1, 4], ['CAGED_WISP', 1, 2],
@@ -271,7 +273,7 @@ export const CORPSES = {
   vanguard: { key: 'SKELETON_KEY', chance: 0, rolls: 6.5, loot: VANGUARD_LOOT },
 };
 /** Трупов в обычной шахте: 2 всегда, третий с шансом 50% (лишний от перков не считаем). */
-export const CORPSES_PER_SHAFT = 2.5;
+export const CORPSES_PER_SHAFT = MINING_FACTS.mineshaft.corpses.base;
 
 /** Черви в Crystal Hollows: 80% Stoneworm (NEU), 20% Scatha. Таблица Scatha и питомец — вики на 11.12.2026 (патч 8.12: питомец только Common, 0,75%). */
 export const WORM_LOOT = [
@@ -291,30 +293,110 @@ export const GOBLIN_LOOT = [
 
 // ---------- темп (оценка, [осторожно, обычно]) ----------
 export const RATES = {
-  mithril: [100_000, 250_000],          // Mithril в час (с Mining Fortune и Spread)
-  titanium: [300, 800],                // Titanium в час попутно
   // «Rough-эквивалент» в час на Ruby (прочность 2 500), с Pristine: ~3 блока/с × 11 (Fortune) × 16,8 (Pristine 20)
   // при 70% времени за копанием ≈ 1,4 млн; совпадает с замерами SkyCofl для Ruby (~7 млн/ч), ноябрь 2026
   gemRough: [600_000, 1_400_000],
-  metal: [15_000, 40_000],             // Umber / Tungsten / Glacite в час
-  mineshafts: [2, 4],                  // шахт в час (вход ~1 на 2 000 блоков + счётчик)
-  shaftGemShare: 0.5,                  // доля часа, когда копаешь гемы туннелей (в шахте и по пути к ней)
+  metal: [15_000, 40_000],             // Umber / Tungsten / Glacite в час, если вещей не видно
+  mineshafts: [2, 4],                  // шахт в час, если вещей не видно
   nucleus: [1.5, 2.5],                 // ранов Crystal Nucleus в час, если детали и ключ покупать
   worms: [30, 55],                     // червей в час (кулдаун 30 с, максимум 120)
   goblins: [200, 400],                 // убийств гоблинов в час
 };
-const rateText = (r, unit) => tx`${fmtN(r[0])}–${fmtN(r[1])} ${unit} в час`;
+const rate1 = n => (n < 10 ? n.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) : fmtN(Math.round(n)));
+const rateText = (r, unit) => tx`${rate1(r[0])}–${rate1(r[1])} ${unit} в час`;
+
+// Копать всё время не получается: обычный темп — uptime из справочника, осторожный — половина часа (допущение)
+const UPTIME_LOW = 0.5 / MINING_FACTS.uptime.default;
+// Чем игроку поднять Cold Resistance (источники — справочник cold.sources), пока её меньше target
+const COLD_NAMES = Object.fromEntries(MINING_FACTS.cold.sources.map(x => [x.id, x.name]));
+const coldPrep = st => ((st.cold || 0) >= MINING_FACTS.cold.target - 2 || !st.coldMissing?.length ? ''
+  : tx` Чем поднять Cold Resistance: ${st.coldMissing.map(id => COLD_NAMES[id]).join(', ')}. Примерно с ${MINING_FACTS.cold.target} холод в туннелях почти не мешает.`);
+// Холод туннелей словами: когда греться и сколько Mining Speed он отнимает в среднем
+const coldText = st => {
+  const cr = st.cold || 0, c = tunnelCold(cr), n = fmtN(Math.round(cr));
+  if (c.speedLoss < 0.01) return tx`Холод почти не мешает (Cold Resistance ${n}), если греться в Dwarven Base Camp раз в ${rate1(c.minutes)} мин.`;
+  return tx`Холод снижает Mining Speed в среднем на ${Math.round(c.speedLoss * 100)}%, если греться в Dwarven Base Camp раз в ${rate1(c.minutes)} мин (Cold Resistance ${n}).${coldPrep(st)}`;
+};
+const UPTIME_NOTE = () => ({ text: tx`${Math.round(MINING_FACTS.uptime.default * 100)}% часа копаешь — допущение`, typical: true, pace: true });
+
+/** Suspicious Scrap с n блоков шахты: первый — 1 из firstBlocks, каждый следующий вдвое реже. */
+export function shaftScrap(n) {
+  const p = Array.from({ length: 12 }, (_, k) => 1 / (MINING_FACTS.mineshaft.scrap.firstBlocks * 2 ** k));
+  let d = [1, ...p.slice(1).map(() => 0)];
+  for (let i = 0; i < Math.round(n); i++) d = d.map((x, k) => x * (1 - (k < 11 ? p[k] : 0)) + (k ? d[k - 1] * p[k - 1] : 0));
+  return d.reduce((a, x, k) => a + x * k, 0);
+}
+
+/**
+ * Glacite Mineshaft для этого игрока: шахт в час, трупов в шахте, бросков лута и Rough в час.
+ * Вход открывается в среднем через 2000 ÷ (10 + 1 + бонусы/100) блоков гема; время в шахте и вне её — оценка по данным игроков (справочник mineshaft), но не дольше, чем даёт холод.
+ */
+function shaftFacts(m, ctx) {
+  const F = MINING_FACTS.mineshaft;
+  const nodes = m?.mining?.nodes || {}, dead = m?.mining?.corpses || {};
+  const lvl = id => Number(nodes[id]) || 0;
+  const got = F.milestones.filter(x => ['lapis', 'umber', 'tungsten', 'vanguard'].every(k => (Number(dead[k]) || 0) >= x[k]));
+  const extra = key => got.reduce((a, x) => a + (x[key] || 0), 0);
+  const corpses = (CORPSES_PER_SHAFT + (lvl('dead_mans_chest') * 0.5 + extra('extraCorpse')) / 100) * (1 - F.corpses.fairyTypeShare);
+  const item = (lvl('gifts_from_the_departed') * 0.2 + extra('extraItem')) / 100;
+  const out = { corpses, rolls: c => c.rolls + item };
+  const zone = 'Glacite Tunnels';
+  const stats = Object.fromEntries(TUNNEL_GEMS.map(g => [g, gemMiningStats(m, ctx.constants, { strength: GEM_STRENGTH[g], zone })]));
+  const st = stats.ONYX;
+  if (!st) {
+    return { ...out, rate: RATES.mineshafts, rough: g => RATES.gemRough.map((r, i) => r * F.gemPace[i] * 2500 / GEM_STRENGTH[g]),
+      text: tx`Шахт в час и темп гемов — оценка: дрели в профиле не видно.`, basis: [{ text: 'темп — типичная оценка', typical: true, pace: true }] };
+  }
+  const bonus = lvl('surveyor') * 0.75 + (Number(m?.mining?.potm || 0) >= F.bonus.core_of_the_mountain.level ? F.bonus.core_of_the_mountain.percent : 0);
+  const blocks = F.counter / (F.gemQuality + 1 + bonus / 100);
+  // Холод: в шахте отсчёт с нуля и быстрее; вне шахты копаешь до следующего входа, а если вход долгий — греешься, как в туннелях
+  const cr = st.cold || 0, onyx = GEM_STRENGTH.ONYX;
+  const blocksH = points => gemBlocksPerHour(st, onyx, { cold: points }, { zone });
+  const once = coldRun(cr, 60 * blocks / blocksH([0]) + F.pityPauseMinutes), warm = tunnelCold(cr);
+  const walk = once.speedLoss <= warm.speedLoss ? once : warm;
+  // Вне шахты: блоки до входа и минута, пока счётчик стоит; всё это время тоже копаешь гемы
+  const find = 60 * blocks / blocksH(walk.points);
+  const outside = find + F.pityPauseMinutes;
+  const cold = F.insideMinutes.map(t => coldRun(cr, t, { shaft: true }));
+  const mins = cold.map(c => c.minutes);
+  const rate = [1, 0].map(i => 60 / (mins[i] + outside));
+  const scrap = [1, 0].map(i => shaftScrap(blocksH(cold[i].points) * mins[i] / 60));
+  // Rags to Riches и Eager Adventurer действуют только внутри шахты
+  const inside = { fortune: lvl('rags_to_riches') * 4, speed: lvl('eager_adventurer') * 4 };
+  const rough = g => [0, 1].map(i => {
+    const away = rate[i] * outside / 60;
+    const out1 = gemRoughPerHour(stats[g], GEM_STRENGTH[g], { cold: walk.points }, { zone });
+    // Осторожный край — доля от темпа в туннелях по данным игроков (холод в ней уже есть), хороший — свой темп с холодом шахты
+    const in1 = i ? gemRoughPerHour(stats[g], GEM_STRENGTH[g], { ...inside, cold: cold[0].points }, { zone }) : gemRoughPerHour(stats[g], GEM_STRENGTH[g], inside, { zone });
+    return away * out1 + (1 - away) * F.gemPace[i] * in1;
+  });
+  return { ...out, rate, rough, scrap,
+    text: tx`Вход открывается примерно раз в ${fmtN(Math.round(blocks))} блоков гемов, с твоими вещами (${st.tool.name}) это ≈${fmtN(Math.max(1, Math.round(find)))} мин. Время в шахте ≈${rate1(mins[0])}–${rate1(mins[1])} мин — оценка по данным других игроков${mins[1] < F.insideMinutes[1] - 0.1 ? tx`; дольше не даёт холод (Cold Resistance ${fmtN(Math.round(st.cold || 0))}, один Portable Campfire за шахту)` : ''}.${coldPrep(st)}`,
+    basis: [...st.basis, { text: tx`${rate1(mins[0])}–${rate1(mins[1])} мин в шахте — оценка`, typical: true, pace: true }, UPTIME_NOTE()] };
+}
 
 // ---------- методы ----------
 export const MINING_METHODS = [
   {
     id: 'mining-mithril', title: 'Mithril и Titanium', tag: 'Mining', mode: 'active',
-    desc: 'Копаешь Mithril в Dwarven Mines, попутно падает Titanium. Денег немного: метод окупается в основном с баффом Sky Mall ×5 Titanium, зато заодно идут коммишны, Powder Mithril и опыт HotM.',
+    desc: 'Копаешь Mithril в Dwarven Mines, попутно падает Titanium. Денег немного: Titanium приносит заметно больше с перком Titanium Insanium, зато заодно идут коммишны, Powder Mithril и опыт HotM.',
     req: m => [minesReq(m), need('HotM', hotm(m), 1)],
-    compute: (ctx) => {
-      const loot = [{ id: 'MITHRIL_ORE', n: 1 }, { id: 'TITANIUM_ORE', n: RATES.titanium[1] / RATES.mithril[1] }];
-      const r = twoRates(ctx, loot, RATES.mithril);
-      return result(ctx, r, tx`Считаем ${rateText(RATES.mithril, 'Mithril')} и ${rateText(RATES.titanium, 'Titanium')}. Продаём в самой выгодной форме: ${r?.rows.slice(0, 2).map(x => rowText(ctx, x)).join('; ')}. Powder и опыт HotM в деньги не входят.`);
+    compute: (ctx, m) => {
+      const F = MINING_FACTS.metals, B = F.blocks.MITHRIL_ORE;
+      const st = gemMiningStats(m, ctx.constants, { metal: 'MITHRIL_ORE' });
+      // По вещам выходит больше, чем успевают игроки на деле, поэтому выше среднего по игрокам не считаем
+      const own = st ? metalPerHour(st, 'MITHRIL_ORE') : null;
+      const hi = Math.min(own ?? Infinity, B.observedPerHour);
+      const rate = [hi * UPTIME_LOW, hi];
+      const lvl = Number(m?.mining?.nodes?.[F.titanium.perk]) || 0;
+      const chance = lvl > 0 ? 2 + 0.1 * lvl : F.titanium.baseChance;
+      const perBlock = B.kinds.reduce((a, k) => a + k.drops, 0) / B.kinds.length;
+      const ti = chance / 100 * F.titanium.drops / perBlock;
+      const r = twoRates(ctx, [{ id: 'MITHRIL_ORE', n: 1 }, { id: 'TITANIUM_ORE', n: ti }], rate);
+      const why = own == null ? tx`Это среднее по игрокам: дрели или кирки для Mithril в профиле не видно.`
+        : own > B.observedPerHour ? tx`Это среднее по игрокам: по формуле с твоими вещами вышло бы больше, но на практике это не проверено.` : tx`Это по твоим вещам (${st.tool.name}).`;
+      return result(ctx, r, tx`Считаем до ${fmtK(rate[1])} Mithril и ${fmtK(rate[1] * ti)} Titanium в час. ${why} Titanium появляется вместо ${fmtN(chance)}% блоков${lvl > 0 ? '' : ', с перком Titanium Insanium — от 2 до 7%'}. Продаём в самой выгодной форме: ${r?.rows.slice(0, 2).map(x => rowText(ctx, x)).join('; ')}. Powder и опыт HotM в деньги не входят.`,
+        { basis: own != null && own <= B.observedPerHour ? [...st.basis, UPTIME_NOTE()] : [{ text: tx`темп — среднее по игрокам (${fmtK(B.observedPerHour)} Mithril в час)`, typical: true, pace: true }] });
     },
     drops: ['ENCHANTED_MITHRIL', 'ENCHANTED_TITANIUM', 'REFINED_MITHRIL', 'REFINED_TITANIUM'],
   },
@@ -379,7 +461,7 @@ export const MINING_METHODS = [
       }
       return {
         coinsPerHour: Math.round(b.hi), range: [Math.round(b.lo), Math.round(b.hi)],
-        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace}${tickText}${sale}${locked}`,
+        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace}${tickText}${st && b.zone === 'Glacite Tunnels' ? tx` ${coldText(st)}` : ''}${sale}${locked}`,
         top: per.map(x => ({ id: x.form, name: tx`${GEM_RU[x.g]} (${nameOf(ctx, x.form)})`, perHour: x.hi })),
         basis: st ? [...st.basis, uptimeSet ? { text: tx`копаю ${Math.round(uptime * 100)}% часа` } : { text: tx`${Math.round(uptime * 100)}% часа копаешь — допущение`, typical: true, pace: true }] : [{ text: 'темп — типичная оценка', typical: true, pace: true }],
         gemStats: st || null, bestGem: b.g, gemZone: b.zone, gemUptime: uptime, gemUptimeAssumed: !uptimeSet,
@@ -392,16 +474,23 @@ export const MINING_METHODS = [
   {
     id: 'glacite-metals', title: 'Umber, Tungsten и Glacite', tag: 'Mining', mode: 'active',
     desc: 'Металлы Glacite Tunnels: идут на крафт брони и инструментов Dwarven Tunnels, поэтому спрос стабильный. Считаем лучший из трёх. Холод (Cold) режет скорость копания: выходи погреться вовремя.',
-    req: m => [tunnelsReq(m)],
-    compute: (ctx) => {
+    req: m => [tunnelsReq(m), { text: 'Кирка или дрель с Breaking Power 9', ok: hasAny(m, METAL_DRILLS), soft: true, buy: ['TITANIUM_DRILL_3', 'GEMSTONE_DRILL_3'] }],
+    compute: (ctx, m) => {
       const opts = ['UMBER', 'TUNGSTEN', 'GLACITE'].map(id => {
-        const r = twoRates(ctx, [{ id }], RATES.metal);
-        return r ? { id, ...r } : null;
+        const st = gemMiningStats(m, ctx.constants, { metal: id });
+        const n = st ? metalPerHour(st, id) : null;
+        const rate = n ? [n * UPTIME_LOW, n] : RATES.metal;
+        const r = twoRates(ctx, [{ id }], rate);
+        return r ? { id, st, rate, ...r } : null;
       }).filter(Boolean).sort((a, b) => b.hi - a.hi);
       if (!opts.length) return null;
-      const b = opts[0];
-      return result(ctx, b, tx`Лучший сейчас: ${nameOf(ctx, b.id)}, продавать как ${nameOf(ctx, b.rows[0]?.form)}${b.rows[0]?.capped ? ' (упёрлись в спрос)' : ''}. Остальные: ${opts.slice(1).map(x => tx`${nameOf(ctx, x.id)} ${fmtK(x.hi)}/ч`).join(', ')}. Считаем ${rateText(RATES.metal, 'штук')} при хорошей Mining Speed и Fortune; попутно открываются Glacite Mineshaft (см. метод ниже).`,
-        { top: opts.map(x => ({ id: x.rows[0]?.form || x.id, name: nameOf(ctx, x.id), perHour: x.hi })) });
+      const b = opts[0], ms = b.st && metalStats(b.st);
+      const pace = b.st
+        ? tx`С твоими вещами (${b.st.tool.name}, Mining Speed ${fmtN(Math.round(ms.speed))}, Fortune ${fmtN(Math.round(ms.fortune))}, Mining Spread ${fmtN(Math.round(b.st.miningSpread))}) выходит до ${fmtK(b.rate[1])} штук в час. ${coldText(b.st)} Перк Precision Mining не учтён.`
+        : tx`Считаем ${rateText(RATES.metal, 'штук')}: дрели с Breaking Power 9 в профиле не видно.`;
+      return result(ctx, b, tx`Лучший сейчас: ${nameOf(ctx, b.id)}, продавать как ${nameOf(ctx, b.rows[0]?.form)}${b.rows[0]?.capped ? ' (упёрлись в спрос)' : ''}. Остальные: ${opts.slice(1).map(x => tx`${nameOf(ctx, x.id)} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace} Попутно открываются Glacite Mineshaft (см. метод ниже).`,
+        { top: opts.map(x => ({ id: x.rows[0]?.form || x.id, name: nameOf(ctx, x.id), perHour: x.hi })),
+          basis: b.st ? [...b.st.basis, UPTIME_NOTE()] : [{ text: 'темп — типичная оценка', typical: true, pace: true }] });
     },
     drops: ['ENCHANTED_UMBER', 'ENCHANTED_TUNGSTEN', 'ENCHANTED_GLACITE', 'REFINED_UMBER', 'REFINED_TUNGSTEN'],
   },
@@ -409,34 +498,39 @@ export const MINING_METHODS = [
     id: 'glacite-mineshaft', title: 'Glacite Mineshaft и трупы', tag: 'Mining', mode: 'active',
     desc: 'Во время копания в Glacite Tunnels открывается вход в шахту. Внутри трупы: Lapis (без ключа), Umber и Tungsten (нужен ключ своего типа), а в редкой шахте Fairy — Vanguard (Skeleton Key). С трупов падают гемы, Suspicious Scrap, яйца гоблинов, ключи и редкие Plate, Frozen Scute и Caged Wisp.',
     req: m => [tunnelsReq(m), { text: 'Mineshaft уже открывал', ok: Number(m?.mining?.mineshafts || 0) > 0, soft: true, have: tx`входов: ${fmtN(m?.mining?.mineshafts || 0)}` }],
-    compute: (ctx) => {
+    compute: (ctx, m) => {
+      const S = shaftFacts(m, ctx);
       // Сначала стоимость одного трупа: решаем, окупает ли он ключ (ключ без цены — труп не открываем)
       const L = CORPSES.lapis, U = CORPSES.umber;
-      const lapis = lootIncome(ctx, L.loot, L.rolls).perHour;
-      const metal = lootIncome(ctx, METAL_CORPSE, U.rolls);
+      const lapis = lootIncome(ctx, L.loot, S.rolls(L)).perHour;
+      const metal = lootIncome(ctx, METAL_CORPSE, S.rolls(U));
       const keyU = cost(ctx, 'UMBER_KEY'), keyT = cost(ctx, 'TUNGSTEN_KEY');
       const openU = keyU != null && metal.perHour > keyU, openT = keyT != null && metal.perHour > keyT;
       // Затем весь лут за час одним списком, чтобы спрос рынка считался один раз на час, а не на каждую шахту
-      const metalShare = ((openU ? U.chance : 0) + (openT ? CORPSES.tungsten.chance : 0)) * CORPSES_PER_SHAFT;
-      const lapisShare = L.chance * CORPSES_PER_SHAFT;
-      const keysPerShaft = ((openU ? U.chance * keyU : 0) + (openT ? CORPSES.tungsten.chance * keyT : 0)) * CORPSES_PER_SHAFT;
-      const hourly = shafts => {
-        const loot = [...scaled(L.loot, lapisShare * L.rolls * shafts), ...scaled(METAL_CORPSE, metalShare * U.rolls * shafts)];
+      const metalShare = ((openU ? U.chance : 0) + (openT ? CORPSES.tungsten.chance : 0)) * S.corpses;
+      const lapisShare = L.chance * S.corpses;
+      const keysPerShaft = ((openU ? U.chance * keyU : 0) + (openT ? CORPSES.tungsten.chance * keyT : 0)) * S.corpses;
+      const hourly = (shafts, i) => {
+        const loot = [...scaled(L.loot, lapisShare * S.rolls(L) * shafts), ...scaled(METAL_CORPSE, metalShare * S.rolls(U) * shafts), { id: 'SUSPICIOUS_SCRAP', p: (S.scrap?.[i] || 0) * shafts }];
         const li = lootIncome(ctx, loot, 1);
         return { ...li, perHour: li.perHour - keysPerShaft * shafts };
       };
-      const lo = hourly(RATES.mineshafts[0]), hi = hourly(RATES.mineshafts[1]);
-      // Между трупами копаешь гемы туннелей (в каждой шахте своя жила): берём лучший из четырёх
-      const gems = TUNNEL_GEMS.map(g => {
-        const k = RATES.shaftGemShare * 2500 / GEM_STRENGTH[g];
-        return { g, lo: valueOf(ctx, tx`ROUGH_${g}_GEM`, RATES.gemRough[0] * k)?.perHour || 0, hi: valueOf(ctx, tx`ROUGH_${g}_GEM`, RATES.gemRough[1] * k)?.perHour || 0 };
-      }).sort((a, b) => b.hi - a.hi)[0];
+      const lo = hourly(S.rate[0], 0), hi = hourly(S.rate[1], 1);
+      // Пока ищешь вход и ходишь по шахте, копаешь гемы туннелей. Какая жила попадётся, заранее не выбрать: делим поровну на четыре
+      const vals = TUNNEL_GEMS.map(g => {
+        const v = i => valueOf(ctx, tx`ROUGH_${g}_GEM`, S.rough(g)[i] / TUNNEL_GEMS.length)?.perHour || 0;
+        return { g, lo: v(0), hi: v(1) };
+      }).sort((a, b) => b.hi - a.hi);
+      const gems = { g: vals[0].g, lo: vals.reduce((a, x) => a + x.lo, 0), hi: vals.reduce((a, x) => a + x.hi, 0) };
       if (hi.perHour <= 0 && !gems.hi) return null;
       const r = { lo: Math.max(0, lo.perHour) + gems.lo, hi: Math.max(0, hi.perHour) + gems.hi, rows: hi.rows };
+      const rows = breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * S.rolls(L) }, { loot: METAL_CORPSE, k: metalShare * S.rolls(U) }, ...(S.scrap ? [{ loot: [{ id: 'SUSPICIOUS_SCRAP' }], k: S.scrap[1] }] : [])], S.rate[1], Infinity);
+      // Доля удачи — от всего дохода: в разборе только лут шахты, а основные деньги дают гемы
+      const luckShare = r.hi > 0 ? Math.min(1, rows.filter(x => x.rare).reduce((a, x) => a + x.perHour, 0) / r.hi) : 0;
       const keyText = k => k == null ? 'ключа нет в продаже — не открываем' : fmtK(k);
-      return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(RATES.mineshafts, 'шахт')} трупы дают ${fmtK(Math.max(0, hi.perHour))}/ч. Гемы: половину времени копаешь жилы туннелей, лучший сейчас ${GEM_RU[gems.g]} — ${fmtK(gems.hi)}/ч. В шахте в среднем 2,5 трупа: половина Lapis (4–5 предметов), по четверти Umber и Tungsten (5–6 предметов). Glacite Powder и опыт HotM сверху.`,
-        { top: [{ id: tx`FLAWLESS_${gems.g}_GEM`, name: tx`${GEM_RU[gems.g]} (жилы в шахте)`, perHour: gems.hi }, ...topOf(ctx, hi.rows, 4)],
-          breakdown: breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * L.rolls }, { loot: METAL_CORPSE, k: metalShare * U.rolls }], RATES.mineshafts[1]), actionRate: RATES.mineshafts, actionLabel: 'шахт',
+      return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(S.rate, 'шахт')} трупы и Suspicious Scrap с блоков дают ${fmtK(Math.max(0, hi.perHour))}/ч. ${S.text} Гемы туннелей по пути и в шахте — ${fmtK(gems.lo)}–${fmtK(gems.hi)}/ч (Onyx, Aquamarine, Citrine и Peridot поровну — допущение). Темп гемов в шахте — от 79% обычного (так у игроков на Peridot) до своего с поправкой на холод. В шахте в среднем ${fmtN(Math.round(S.corpses * 10) / 10)} трупа: половина Lapis, по четверти Umber и Tungsten. Glacite Powder и опыт HotM сверху.`,
+        { top: [{ id: tx`FLAWLESS_${gems.g}_GEM`, name: 'Гемы туннелей (поровну четыре вида)', perHour: gems.hi }, ...topOf(ctx, hi.rows, 4)],
+          breakdown: rows.slice(0, 14), luckShare, actionRate: S.rate, actionLabel: 'шахт', basis: S.basis,
           breakdownUnit: 'шахту' });
     },
     drops: ['SUSPICIOUS_SCRAP', 'UMBER_PLATE', 'FROZEN_SCUTE', 'CAGED_WISP', 'DWARVEN_OS_METALLIC_MINIS'],
@@ -565,8 +659,8 @@ export const MINING_DETAILS = {
     effort: 'focus', risk: 'low', xp: 'Опыт Mining, Powder Glacite',
     steps: [
       'Пройди квест Dulin «Beyond the Wall» на HotM 7, чтобы открыть Glacite Tunnels.',
-      'Нужна Breaking Power 8+ и защита от холода: каждое очко Cold сверх твоей Cold Resistance режет Mining Speed на 0,5%, при 100 — смерть.',
-      'Копай металл, который сейчас дороже (сверху «Разбора»). Перки Dwarven Fortune и Glacite Golem помогают.',
+      'Нужна Breaking Power 9 и защита от холода: каждое очко Cold сверх твоей Cold Resistance режет Mining Speed на 0,5%, при 100 — смерть.',
+      'Копай металл, который сейчас дороже (сверху «Разбора»). Помогают перки HotM Metal Head, Strong Arm и Efficient Miner.',
       'Продавай сжатым на Bazaar. Попутно лови вход в Mineshaft: там трупы с хорошим лутом.',
     ],
     risks: [
@@ -577,7 +671,7 @@ export const MINING_DETAILS = {
   'glacite-mineshaft': {
     effort: 'focus', risk: 'mid', xp: 'Опыт HotM (труп Lapis 100, Umber и Tungsten по 1 000, Vanguard 5 000), Powder Glacite',
     steps: [
-      'Копай в Glacite Tunnels: примерно раз на 2 000 блоков открывается вход в Mineshaft (перки Surveyor и Tunnel Vision чаще).',
+      'Копай в Glacite Tunnels: вход в Mineshaft открывается примерно раз в 180 блоков гемов (с Umber и Tungsten без Mining Spread — раз в 400). Surveyor и Tunnel Vision ускоряют это всего на несколько процентов.',
       'Заранее купи Umber Key и Tungsten Key и держи по одному в инвентаре: какой труп будет в шахте, заранее неизвестно. Для шахты Fairy нужен Skeleton Key.',
       'В шахте найди трупы: Lapis открывается без ключа, остальные ключом своего типа. Каждый игрок открывает труп один раз.',
       'Копай гемы в самой шахте, выходи (+1 000 Powder Glacite за выход) и продавай Fine гемы и Suspicious Scrap на Bazaar. Открывать скрап в Fossil Excavator стоит ради окаменелостей, а не ради монет.',

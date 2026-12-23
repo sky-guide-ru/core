@@ -2,12 +2,15 @@
 // рёбра drops мобов, источники dungeon_chest и kuudra_chest, цена квеста у слеера (узел slayer_boss.cost).
 // Своей таблицы дропа здесь нет: тут только форма, которую ждут расчёты combat.js (шанс × количество × цена).
 // Шансы и количество — как у вики и в справочнике; без справочника (сервер ещё не собрал его) функция вернёт null.
+import FARMING from '../catalog/data/farming-facts.json' with { type: 'json' };
 import { catIndex, spawnedMobs } from '../guides/catalog-kit.js';
 
 const memo = new WeakMap();
 const SLAYERS = ['zombie', 'spider', 'wolf', 'enderman', 'blaze'];
-/** Какой моб справочника считает метод «Фарм мобов» и «Охота на Vanquisher» (ключ метода → id моба NEU) */
-const FARM_MOBS = { zealot: 'ZEALOT_MONSTER', ghost: 'GHOST_MONSTER', automaton: 'AUTOMATON_MONSTER', vanquisher: 'VANQUISHER_MONSTER' };
+/** Какой моб справочника считают «Фарм мобов», «Охота на Vanquisher», мини-боссы Crimson Isle и Pests (ключ метода → id моба NEU) */
+const FARM_MOBS = { zealot: 'ZEALOT_MONSTER', ghost: 'GHOST_MONSTER', automaton: 'AUTOMATON_MONSTER', vanquisher: 'VANQUISHER_MONSTER',
+  ashfang: 'ASHFANG_MINIBOSS', bladesoul: 'BLADESOUL_MINIBOSS', barbarianDuke: 'BARBARIAN_DUKE_X_MINIBOSS', mageOutlaw: 'MAGE_OUTLAW_MINIBOSS', magmaBoss: 'MAGMA_CUBE_BOSS',
+  ...Object.fromEntries(FARMING.pests.kinds.map(p => [`pest:${p.name}`, `${p.name.toUpperCase().replace(/ /g, '_')}_CREATURE`])) };
 const FLOORS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'];
 const KUUDRA = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
 
