@@ -59,10 +59,19 @@ export function profitRows(data, o) {
       const per = m.inputs.find(i => i.id === c.per);
       if (per) { count = per.plants; unsure.push(`${c.text}`); }
     } else if (c?.max) unsure.push(c.text);
-    if (h?.multItem) count *= times;
+    if (h?.multItem) { count *= times; if (h.multItemConfidence === 'inferred') unsure.push('Не проверено, множится ли сам Magic Jellybean: считаем, что да.'); }
+    // All-in Aloe (справочник, таблица вики): фрагменты по стадии сбора с учётом сбросов; стадию берём самую выгодную в час
+    let grow2 = grow, frag = 0;
+    const fragPrice = h?.table ? price(h.item) || price(m.id) / (h.craft || 9) : 0;
+    if (h?.table) {
+      const wait = 100 / m.chance;
+      let best = null;
+      for (const [, mult2, , expSt] of h.table) if (mult2 > 0) { const v = mult2 / (wait + expSt); if (!best || v > best.v) best = { mult2, expSt, v }; }
+      if (best) { frag = best.mult2; grow2 = best.expSt; count = 0; if (h.multCrops?.text) unsure.push(h.multCrops.text); }
+    }
     const crops = m.drops.reduce((s, d) => s + d.count * times * mult * price(d.id), 0);
-    const selfPrice = price(m.id);
-    const self = selfPrice * count;
+    const selfPrice = h?.table ? fragPrice : price(m.id);
+    const self = h?.table ? fragPrice * frag : selfPrice * count;
     const vine = (VINE_CHANCE[m.rarity] || 0) * price(VINE);
     // соседи с урожаем не уходят, но увядают после нескольких мутаций рядом: их цена делится на этот запас.
     // Кого сбор уничтожает (Blastberry — всех вокруг, кроме других Blastberry; Zombud — Dead Plant), тот уходит целиком
@@ -70,10 +79,10 @@ export function profitRows(data, o) {
     for (const d of mech.destroys || []) if (d.when.includes('harvest')) for (const i of m.inputs) if ((!d.only || d.only.includes(i.id)) && !(d.keeps || []).includes(i.id)) gone.add(i.id);
     for (const d of mech.destroys || []) if (!d.when.includes('harvest')) unsure.push(d.text);
     const wear = m.inputs.reduce((s, i) => { const src = data.byId[i.id]; return s + cost(i.id) * i.plants / (gone.has(i.id) ? 1 : src ? src.spreads || DEFAULT_SPREADS : CROP_SPREADS); }, 0);
-    const cycles = 100 / m.chance + grow; // от пустой клетки до сбора: ожидание появления и рост
+    const cycles = 100 / m.chance + grow2; // от пустой клетки до сбора: ожидание появления и рост
     const profit = crops + self + vine - wear;
     const hours = cycles * cycle;
-    rows.push({ id: m.id, name: m.name, rarity: m.rarity, size: m.size, stages: grow, hours, crops, self, count, vine, wear, profit, perHour: profit / hours / (m.size * m.size), spots: m.best?.spots || null,
+    rows.push({ id: m.id, name: m.name, rarity: m.rarity, size: m.size, stages: grow2, hours, crops, self, count, ...(frag ? { fragments: frag } : {}), vine, wear, profit, perHour: profit / hours / (m.size * m.size), spots: m.best?.spots || null,
       ...(gone.size ? { destroyed: [...gone] } : {}), ...(selfPrice ? {} : { noPrice: true }), ...(unsure.length ? { unsure } : {}) });
   }
   return rows.sort((a, b) => b.perHour - a.perHour);

@@ -51,7 +51,7 @@ export function greenhouseStages({ catalog, target, open, stock = {}, full = fal
     if (!m.inputs.length) {
       // без соседей: особое условие (Shellfruit и т. п.) — схемы нет, только что нужно
       // Shellfruit (справочник, madeFrom): одна Turtlellini — одна Shellfruit; взрыв Blastberry задевает до 8 Turtlellini вокруг.
-      // Сколько Blastberry нужно на взрыв, вики не решила (1 или 2) — берём меньшее и говорим об этом
+      // Сколько Blastberry нужно на взрыв, вики не решила (1 или 2) — берём 2, чтобы не обещать меньше, и говорим об этом
       const made = m.made;
       const counts = made ? Object.fromEntries(made.inputs.map(i => [i.id, i.id === made.per ? left : Math.ceil(left / (made.max || 1)) * i.count])) : {};
       for (const x of m.madeFrom || []) need[x] = Math.max(need[x] || 0, counts[x] || 1);

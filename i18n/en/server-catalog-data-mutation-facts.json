@@ -22,7 +22,6 @@
  "Собирать только под зельем Invisibility.": "Can only be harvested under an Invisibility potion.",
  "Бить, пока зелёный (5 с зелёный, 1 с жёлтый, 2 с красный); удар по красному сбрасывает прогресс без штрафа.": "Punch it while green (5 s green, 1 s yellow, 2 s red); hitting it on red resets progress with no penalty.",
  "Копит заряд 2000 за стадию; больше 16 000 — рост стоит, пока не разрядить правым кликом.": "Gains 2000 charge per stage; above 16,000 growth stops until you discharge it with right-click.",
- "Разрядка без Thunder/Storm/Hurricane in a Bottle в руке — 30% текущего HP как True Damage.": "Discharging without a Thunder/Storm/Hurricane in a Bottle in hand deals 30% of current HP as True Damage.",
  "Сбор превращает каждый Dead Plant в 1 блоке в Zombuddy, каждый убитый даёт Zombud. Сколько Zombud даёт само растение — неизвестно.": "Harvesting turns every Dead Plant within 1 block into a Zombuddy, each killed one drops a Zombud. How many Zombuds the plant itself gives is unknown.",
  "Dead Plant вокруг уходят: становятся мобами.": "The Dead Plants around are used up: they become mobs.",
  "Убить появившихся Zombuddy.": "Kill the Zombuddies that appear.",
@@ -32,5 +31,8 @@
  "После сбора прячется в случайном растении на 60 с: найти по сердцу; промах или конец времени — растение пропало. Без других растений в Greenhouse не собирается.": "After harvesting it hides in a random plant for 60 s: find it by the heart; a wrong click or running out of time destroys it. Can't be harvested without other plants in the Greenhouse.",
  "Сбор вызывает Timestalk Clone; сам Timestalk падает с него.": "Harvesting summons a Timestalk Clone; the Timestalk drops from it.",
  "Убить Timestalk Clone.": "Kill the Timestalk Clone.",
- "На 5-й стадии стоит, пока не дать 10 Move Jerry.": "Stops at stage 5 until given 10 Move Jerry."
+ "На 5-й стадии стоит, пока не дать 10 Move Jerry.": "Stops at stage 5 until given 10 Move Jerry.",
+ "Растущая Startlevine гибнет, если увянет (и взорвётся) соседняя Blastberry.": "A growing Startlevine dies if a neighbouring Blastberry decays (and explodes).",
+ "Сбор без Thunder/Storm/Hurricane in a Bottle в руке — 30% текущего HP как True Damage.": "Harvesting without a Thunder/Storm/Hurricane in a Bottle in hand deals 30% of current HP as True Damage.",
+ "Множится ли урожай культур — неизвестно, считаем ×1.": "Whether crop drops are multiplied too is unknown, counting ×1."
 }

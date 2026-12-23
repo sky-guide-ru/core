@@ -868,8 +868,8 @@
  "Точнее «Что продать» и аксессуары": "More accurate “What to sell” and accessories",
  "Зелья больше не попадают в [«Что продать»](stash/sell) под одной общей ценой.": "Potions no longer appear in [“What to sell”](stash/sell) under one shared price.",
  "Аксессуары, которых нет на аукционе, в [Аксессуарах](accessories#acc-planner) стоят отдельно и не занимают бюджет.": "In [Accessories](accessories#acc-planner), items missing from the Auction House are listed separately and don't use the budget.",
- "Greenhouse знает особые мутации": "Greenhouse knows special mutations",
- "[Прибыль мутаций](greenhouse#profit): Blastberry списывает взорванных соседей, Magic Jellybean даёт до ×10 урожая.": "[Mutation profit](greenhouse#profit): Blastberry counts the neighbours it blows up, Magic Jellybean gives up to ×10 yield.",
- "Glasscorn растёт 8 стадий, путь к Shellfruit просит по Turtlellini на каждую.": "Glasscorn grows 8 stages, the path to Shellfruit asks for one Turtlellini per Shellfruit.",
- "На плитках мутаций в гайде Garden — кого растение уничтожает, когда нужно зайти и что нужно для сбора.": "Mutation tiles in the Garden guide show what the plant destroys, when to visit and what harvesting needs."
+ "Точнее прибыль мутаций Greenhouse": "More accurate Greenhouse mutation profit",
+ "В [прибыли мутаций](greenhouse#profit) Blastberry учитывает соседей, которых уничтожает взрыв при сборе.": "In [mutation profit](greenhouse#profit) Blastberry accounts for the neighbours its explosion destroys on harvest.",
+ "Magic Jellybean даёт до ×10 урожая на 120-й стадии, Glasscorn растёт 8 стадий, а не 9.": "Magic Jellybean gives up to ×10 yield at stage 120, Glasscorn grows 8 stages, not 9.",
+ "Плитки мутаций в гайде Garden показывают, что растение уничтожает, что нужно для сбора и когда оно ждёт игрока.": "Mutation tiles in the Garden guide show what the plant destroys, what harvesting needs and when it waits for the player."
 }

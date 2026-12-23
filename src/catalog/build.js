@@ -153,7 +153,7 @@ export function applyMutationFacts(s, facts = MUTATION_FACTS) {
   if (blocks) s.blocks = blocks.map(b => ({ ...b }));
   if (madeFrom) {
     const w = madeFrom.withCount?.value;
-    s.madeFrom = { ...madeFrom, inputs: [{ id: madeFrom.per, count: 1 }, { id: madeFrom.with, count: Array.isArray(w) ? Math.min(...w) : 1 }] };
+    s.madeFrom = { ...madeFrom, inputs: [{ id: madeFrom.per, count: 1 }, { id: madeFrom.with, count: Array.isArray(w) ? Math.max(...w) : 1 }] };
   }
   if (Object.keys(rest).length) s.mechanics = rest;
   s.wiki = `${facts.wiki}${src || ''}`;

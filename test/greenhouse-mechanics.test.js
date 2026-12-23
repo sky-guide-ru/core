@@ -34,7 +34,7 @@ test('Shellfruit: одна Turtlellini на штуку, Blastberry на кажд
   const r = greenhouseStages({ catalog: REAL, target: 'PHANTOMLEAF' });
   const shell = r.stages.find(s => s.id === 'SHELLFRUIT');
   assert.equal(shell.need, 4);
-  assert.deepEqual(Object.fromEntries(shell.plants.map(p => [p.id, p.count])), { TURTLELLINI: 4, BLASTBERRY: 1 });
+  assert.deepEqual(Object.fromEntries(shell.plants.map(p => [p.id, p.count])), { TURTLELLINI: 4, BLASTBERRY: 2 });
   assert.ok(shell.unsure?.length);
   assert.ok(r.stages.find(s => s.id === 'TURTLELLINI').need >= 4);
 });
@@ -74,4 +74,11 @@ test('штук за сбор: Chloronite по Mining Fortune, Zombud по Dead P
 
 test('Glasscorn растёт 8 стадий', () => {
   assert.equal(d.byId.GLASSCORN.stages, 8);
+});
+
+test('All-in Aloe: фрагменты по таблице вики, выгоднее всего собирать на 14-й стадии', () => {
+  const row = profitRows(d, { price: id => ({ ALL_IN_ALOE_FRAGMENT: 100 }[id] || 0) }).find(x => x.id === 'ALL_IN_ALOE');
+  assert.equal(row.fragments, 60);
+  assert.equal(row.self, 6000);
+  assert.ok(row.unsure?.length);
 });
