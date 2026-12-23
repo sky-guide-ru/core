@@ -16,6 +16,7 @@
  "Цена": "Price",
  "За 1 AP": "Per 1 AP",
  "апгрейд из {0}": "upgrade from {0}",
+ "Сейчас нет лотов на аукционе, загляни позже": "No Auction House listings right now, check back later",
  "{0} Список недостающих без цен — на вкладке «Чего нет».": "{0} The list of missing ones without prices is on the \"Missing\" tab.",
  "Не удалось загрузить аукцион: {0}. Сервер попробует снова через 3 минуты.": "Couldn't load the auction: {0}. The server will try again in 3 minutes.",
  "Цены аукциона ещё загружаются (полный скан занимает 1–2 минуты).": "Auction prices are still loading (a full scan takes 1–2 minutes).",

@@ -100,7 +100,8 @@ export function accessoryRules(ctx, add) {
     const cheapLimit = Math.max(CHEAP_MP_COINS, Math.min(CHEAP_MP_COINS * 2, (ctx.liquid || 0) * 0.005));
     const cheap = [], dear = [];
     let got = 0;
-    for (const r of acc.cheapestNext) {
+    // Сначала то, что есть на аукционе: младшая версия без лотов не заслоняет старшую, которую можно купить
+    for (const r of [...acc.cheapestNext.filter(x => !x.noLots), ...acc.cheapestNext.filter(x => x.noLots)]) {
       if (got >= need && cheap.length >= 5) break;
       // две версии одного аксессуара AP не складывают — берём только первую (самую выгодную)
       if (r.family && [...cheap, ...dear].some(p => p.family?.includes(r.id) || r.family.includes(p.id))) continue;

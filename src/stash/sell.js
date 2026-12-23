@@ -33,6 +33,8 @@ const upgraded = it => it.recomb || (it.stars || 0) > 0 || (it.hpb || 0) > 0 || 
 
 // Книга с одним зачарованием торгуется на Bazaar как ENCHANTMENT_<ИМЯ>_<УРОВЕНЬ>
 function tradeId(it) {
+  // Все зелья лежат под одним id, а цена зависит от эффекта и уровня: одной ценой их не оценить
+  if (it.id === 'POTION') return null;
   if (it.id !== 'ENCHANTED_BOOK') return it.id;
   const e = Object.entries(it.enchants || {});
   return e.length === 1 ? `ENCHANTMENT_${String(e[0][0]).toUpperCase()}_${e[0][1]}` : null;

@@ -215,3 +215,10 @@ test('лента: загрузка с диска при импорте state.js 
   assert.match(out, /New tip: Give your active pet \(Golem Pet\) an item/);
   assert.match(out, /\+5 XP: Mining/);
 });
+
+test('английская версия: десятичная запятая в статах без русского текста — точка', () => {
+  assert.equal(t.tr('+404,6 Strength · +56,7 Health'), '+404.6 Strength · +56.7 Health');
+  assert.equal(t.tr('+2,5% Crit Chance'), '+2.5% Crit Chance');
+  assert.equal(t.tr('+1,060 Accessory Power'), '+1,060 Accessory Power');
+  assert.equal(t.tr('-120,64,30'), '-120,64,30');
+});

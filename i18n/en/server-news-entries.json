@@ -857,5 +857,8 @@
  "Советы в разделах совпадают": "Sections now give matching advice",
  "Powers в [Аксессуарах](accessories#maxwell) сравниваются по урону со статами игрока, как и в плане.": "Powers in [Accessories](accessories#maxwell) are compared by damage with the player's own stats, same as in the plan.",
  "Гемы в плане укладываются в тот же бюджет, что и в [Снаряжении](gear#gems).": "Gemstones in the plan fit the same budget as in [Gear](gear#gems).",
- "Шаг про Kuudra подсказывает, какой тир сейчас выгоднее ради монет.": "The Kuudra step tells which tier pays more coins right now."
+ "Шаг про Kuudra подсказывает, какой тир сейчас выгоднее ради монет.": "The Kuudra step tells which tier pays more coins right now.",
+ "Точнее «Что продать» и аксессуары": "More accurate “What to sell” and accessories",
+ "Зелья больше не попадают в [«Что продать»](stash/sell) под одной общей ценой.": "Potions no longer appear in [“What to sell”](stash/sell) under one shared price.",
+ "Аксессуары, которых нет на аукционе, в [Аксессуарах](accessories#acc-planner) стоят отдельно и не занимают бюджет.": "In [Accessories](accessories#acc-planner), items missing from the Auction House are listed separately and don't use the budget."
 }

@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.112
+- parse/acc-meta `accSteps`: шаг без лотов на аукционе помечен `noLots`; из семейства берётся версия, которую сейчас можно купить. advisor/rules/economy (план) — тот же порядок.
+- stash/sell: `POTION` не оценивается (под одним id разные зелья, цена зависит от эффекта).
+- i18n/runtime: десятичная запятая в статах без русского текста («+404,6 Strength») в английской версии — точка.
+
 ## 0.5.110
 - market/methods/fishing-data: Hub Sea Creatures (Sea Walker, Sea Archer, Sea Leech, Outpost Protector, Hub Guardian, Water Hydra) — зона `hub`, Fishing 1, веса и дроп по патчу 0.28 (Changelog/2026/December_8 и страницы существ вики): без Angler VI, Lure VI, Spiked Hook VI, Luck of the Sea VI; Outpost Protector — Wilted Rose 50%. Опыт и дроп по вики 23.12 у Werewolf (вес 250), Yeti (True Ice 5%), Tiger/Great White Shark, The Loch Emperor и всех существ Backwater Bayou (Fishing 5, Pufferfish вместо глины, Blessing VI 1%, Titanoboa Shed 0,5%). Питомцы только Common: Megalodon 2,5% с Great White Shark, Flying Fish 5% с The Loch Emperor, Baby Yeti 3,5% с Yeti.
 - market/methods/fishing: «Hub: Water Hydra и Hub Guardian» считает только пул Hub, «Backwater Bayou» — только пул Bayou (вики Sea Creatures#Pools и Backwater Bayou: пул острова заменяет обычный); тексты метода Hub — доход с Hydra Heart и Glistening Scale.

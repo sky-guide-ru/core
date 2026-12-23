@@ -83,15 +83,16 @@ export function accSteps({ list, missing, mpBy, noMarket = false }) {
   const buy = noMarket ? id => npcCoinPrice(neu.items, id) || null : id => buyPriceOf(id) || priceOf(id) || null;
   const recombPrice = buy('RECOMBOBULATOR_3000');
   const enrichPrice = buy(ENRICH_ID);
-  // недостающие: по одному на семейство — самый дешёвый за 1 AP
+  // недостающие: по одному на семейство — самый дешёвый за 1 AP из тех, что сейчас можно купить (без лотов — только если других нет)
   const fam = new Map();
   for (const r of missing) {
     if (!r.price || r.upgradeFrom) continue; // апгрейд своего — это шаг «tier»
     const key = [...(r.family || [r.id])].sort()[0];
     const cur = fam.get(key);
-    if (!cur || r.price / r.gain < cur.price / cur.gain) fam.set(key, r);
+    if (!cur || (!!r.noLots === !!cur.noLots ? r.price / r.gain < cur.price / cur.gain : !r.noLots)) fam.set(key, r);
   }
-  for (const r of fam.values()) steps.push({ kind: 'buy', id: r.id, name: r.name, rarity: r.rarity, cost: r.price, gain: r.gain, how: r.how, stat: r.stat, req: r.req || null });
+  for (const r of fam.values()) steps.push({ kind: 'buy', id: r.id, name: r.name, rarity: r.rarity, cost: r.price, gain: r.gain, how: r.how, stat: r.stat, req: r.req || null, ...(r.noLots ? { noLots: true } : {}) });
+  const noLots = new Set(missing.filter(r => r.noLots).map(r => r.id));
   for (const a of list) {
     if (!a.active) continue;
     if (a.next) {
@@ -100,7 +101,7 @@ export function accSteps({ list, missing, mpBy, noMarket = false }) {
       const full = (noMarket ? npcCoinPrice(neu.items, a.next.id) : buyPriceOf(a.next.id)) || 0;
       // младшую из Museum или Soulbound не продать — без вычета
       const cost = full ? Math.max(full - (a.sellable === false ? 0 : a.value || 0), full * 0.1) : null;
-      if (gain > 0) steps.push({ kind: 'tier', id: a.id, name: a.next.name, target: a.next.id, from: a.name, rarity: nr, cost, gain });
+      if (gain > 0) steps.push({ kind: 'tier', id: a.id, name: a.next.name, target: a.next.id, from: a.name, rarity: nr, cost, gain, ...(noLots.has(a.next.id) ? { noLots: true } : {}) });
     }
     if (a.canRecomb) steps.push({ kind: 'recomb', id: a.id, name: a.name, rarity: a.rarity, to: up1(a.rarity), cost: recombPrice, gain: ((mpBy[up1(a.rarity)] || 0) - (mpBy[a.rarity] || 0)) * (a.id === 'HEGEMONY_ARTIFACT' ? 2 : 1) });
     if (a.canEnrich && !a.enrichment) steps.push({ kind: 'enrich', id: a.id, name: a.name, rarity: a.rarity, cost: enrichPrice, gain: 0, tuning: 1 });
