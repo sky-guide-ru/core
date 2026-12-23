@@ -51,7 +51,8 @@ export function ownedIds(m) {
     if (!v) return;
     if (Array.isArray(v)) { for (const x of v) walk(x); return; }
     if (typeof v === 'object') {
-      if (typeof v.id === 'string') { set.add(v.id); return; }
+      // детали удочки (крючок, грузило, леска) стоят в самой удочке — считаем их своими (Spooky/Hotspot Hook)
+      if (typeof v.id === 'string') { set.add(v.id); for (const u of v.upgrades || []) if (u?.kind === 'rod' && u.id) set.add(u.id); return; }
       for (const x of Object.values(v)) walk(x);
     }
   };

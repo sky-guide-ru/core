@@ -21,6 +21,14 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-23-fishevents', date: '2026-12-23', kind: 'fix', title: 'События рыбалки считаются точнее',
+    items: [
+      'Spooky Festival, Fishing Festival и Хотспоты в [Заработке](money) заменяют 15% улова, а не добавляются к нему.',
+      'Spooky Hook, Shark Scale Armor, Hotspot Hook и наживки поднимают этот шанс на 15–20%.',
+      'Дроп существ Spooky Festival, акул и Хотспотов — по патчу 0.28: у Grim Reaper конфет в разы больше.',
+    ],
+  },
+  {
     id: '2026-12-23-fishmoney', date: '2026-12-23', kind: 'fix', title: 'Заработок на рыбалке по патчу 0.28',
     items: [
       'Доход с рыбалки в [Заработке](money) считается без Angler VI и Lure VI: с существ они больше не падают.',
