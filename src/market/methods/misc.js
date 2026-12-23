@@ -843,7 +843,6 @@ function greenhouseIncome(ctx, m, o) {
   };
 }
 
-const MUTATIONS = ['ALL_IN_ALOE', 'ASHWREATH', 'BLASTBERRY', 'CHEESEBITE', 'CHLORONITE', 'CHOCOBERRY', 'CINDERSHADE', 'COALROOT', 'CREAMBLOOM', 'DEVOURER', 'DO_NOT_EAT_SHROOM', 'DUSKBLOOM', 'DUSTGRAIN', 'FLESHTRAP', 'GLASSCORN', 'GLOOMGOURD', 'GODSEED', 'JERRYFLOWER', 'LONELILY', 'MAGIC_JELLYBEAN', 'NOCTILUME', 'PHANTOMLEAF', 'PUFFERCLOUD', 'SCOURROOT', 'SHADEVINE', 'SHELLFRUIT', 'SNOOZLING', 'SOGGYBUD', 'STARTLEVINE', 'STOPLIGHT_PETAL', 'THORNSHADE', 'THUNDERLING', 'TIMESTALK', 'TURTLELLINI', 'VEILSHROOM', 'WITHERBLOOM', 'ZOMBUD'];
 const CHIPS = ['RAREFINDER_GARDEN_CHIP', 'OVERDRIVE_GARDEN_CHIP', 'MECHAMIND_GARDEN_CHIP', 'CROPSHOT_GARDEN_CHIP', 'SOWLEDGE_GARDEN_CHIP', 'SYNTHESIS_GARDEN_CHIP', 'HYPERCHARGE_GARDEN_CHIP', 'QUICKDRAW_GARDEN_CHIP', 'EVERGREEN_GARDEN_CHIP', 'VERMIN_VAPORIZER_GARDEN_CHIP'];
 const LOGS = ['OAK', 'SPRUCE', 'BIRCH', 'DARK_OAK', 'ACACIA', 'JUNGLE'];
 
@@ -913,7 +912,7 @@ MISC_METHODS.push(
     desc: 'В Greenhouse Garden растут мутации культур (Glasscorn, Devourer, Timestalk и др.). Часть продаётся на Bazaar, часть нужна для Garden Chips и брони. Здесь — что из этого сейчас дороже всего.',
     req: m => { const l = gardenLevel(Number(m?.garden?.experience || 0)); return [{ text: 'Garden 7+ (Greenhouse)', ok: l >= 7, have: tx`у тебя ${l}`, soft: !m?.garden?.experience }]; },
     compute: (ctx, m, o = {}) => {
-      const mut = priceLine(ctx, MUTATIONS, 6);
+      const mut = priceLine(ctx, (greenhouseData(ctx.catalog)?.mutations || []).map(x => x.id), 6);
       const chips = priceLine(ctx, CHIPS, 4);
       const calc = greenhouseIncome(ctx, m, o);
       if (calc) return calc;

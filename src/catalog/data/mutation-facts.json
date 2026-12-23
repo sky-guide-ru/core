@@ -5,11 +5,11 @@
  "mutations": {
   "ASHWREATH": {
    "src": "Ashwreath",
-   "blocks": [{ "name": "Fire", "count": 2, "icon": "FLINT_AND_STEEL", "text": "Огонь — блок рядом, а не растение. Шанс 15%: огонь не поддерживает появление, как культура (ответ разработчика на странице Mutations)." }]
+   "blocks": [{ "name": "Fire", "count": 2, "icon": "FLINT_AND_STEEL", "text": "Огонь — блок рядом, а не растение, поэтому шанс появления ниже: 15%.", "why": "Ответ разработчика на странице Mutations: огонь не поддерживает появление, как культура." }]
   },
   "SHADEVINE": {
    "src": "Shadevine",
-   "surfaceAlt": { "value": ["Sand"], "confidence": "conflict", "text": "Страница Shadevine: Sand или Farmland; таблица Mutations — только Farmland." }
+   "surfaceAlt": { "value": ["Sand"], "confidence": "conflict", "text": "Не проверено, растёт ли и на Sand.", "why": "Страница Shadevine: Sand или Farmland; таблица Mutations — только Farmland." }
   },
   "CHOCOBERRY": { "src": "Chocoberry", "water": true },
   "CINDERSHADE": { "src": "Cindershade", "water": false },
@@ -40,21 +40,21 @@
    "src": "Chloronite", "water": true,
    "requires": [{ "kind": "stat", "stat": "breaking_power", "value": 1, "text": "Нужен Breaking Power 1." }],
    "count": { "by": "mining_fortune", "confidence": "dev", "steps": [[0, 0, 100], [100, 1, 400], [500, 2, 500], [1000, 3, 1000], [2000, 4, null]],
-    "text": "Штук за сбор зависит от Mining Fortune: ниже 100 — от 0 до 1, от 2000 — 4 (формула разработчика на странице Chloronite)." }
+    "text": "Штук за сбор зависит от Mining Fortune: ниже 100 — от 0 до 1, от 2000 — 4.", "why": "Формула разработчика на странице Chloronite." }
   },
   "FLESHTRAP": {
    "src": "Fleshtrap", "water": true,
    "visits": [{ "action": "feed", "text": "Кормить мясной едой: голодная не растёт. Enchanted-еда даёт +20% дропа, до +100%." }],
-   "count": { "max": 3, "confidence": "wiki", "text": "С кормёжкой до +100% дропа и шанс до 3 штук; точного распределения вики не даёт." }
+   "count": { "max": 3, "confidence": "wiki", "text": "С кормёжкой до +100% дропа и шанс до 3 штук; точное распределение неизвестно." }
   },
   "MAGIC_JELLYBEAN": {
    "src": "Magic_Jellybean", "water": true,
-   "harvest": { "from": 12, "every": 12, "max": 10, "multItem": true, "text": "Собирать можно с 12-й стадии; каждые 12 стадий множитель дропа +1, до ×10 на 120-й. Совет на вики (16 растений, сбор на 36-й стадии ради Milestones) значит, что множится и сам Magic Jellybean." },
+   "harvest": { "from": 12, "every": 12, "max": 10, "multItem": true, "text": "Собирать можно с 12-й стадии; каждые 12 стадий урожай растёт: ×1 на 12-й, ×10 на 120-й, вместе с самим Magic Jellybean.", "why": "Страница Magic Jellybean; что множится и сам предмет — из совета там же (16 растений со сбором на 36-й стадии ради DNA Analysis Milestones)." },
    "rules": [{ "kind": "no_decay", "text": "Не увядает." }]
   },
   "NOCTILUME": {
    "src": "Noctilume", "water": true,
-   "visits": [{ "action": "daynight", "text": "Растёт только в своё время суток (цветок меняется: солнце или луна): время роста больше, чем стадии × цикл. Насколько — вики не пишет." }]
+   "visits": [{ "action": "daynight", "text": "Растёт только в своё время суток (цветок меняется: солнце или луна): время роста больше, чем стадии × цикл, насколько — неизвестно." }]
   },
   "SNOOZLING": {
    "src": "Snoozling", "water": true,
@@ -75,7 +75,7 @@
   },
   "SHELLFRUIT": {
    "src": "Shellfruit",
-   "madeFrom": { "per": "TURTLELLINI", "with": "BLASTBERRY", "max": 8, "withCount": { "value": [1, 2], "confidence": "conflict", "text": "Страница Shellfruit: взорвать двумя Blastberry, каждой нужна 1 стадия, чтобы зарядиться; таблица Mutations: одной Blastberry." },
+   "madeFrom": { "per": "TURTLELLINI", "with": "BLASTBERRY", "max": 8, "withCount": { "value": [1, 2], "confidence": "conflict", "text": "Не проверено, одной или двумя Blastberry: каждой нужна 1 стадия, чтобы зарядиться.", "why": "Страница Shellfruit: двумя Blastberry; таблица Mutations: одной." },
     "text": "Взрыв Blastberry превращает в Shellfruit каждую Turtlellini в 8 клетках вокруг: одна Turtlellini — одна Shellfruit, до 8 за взрыв." }
   },
   "STARTLEVINE": {
@@ -93,7 +93,7 @@
   },
   "ZOMBUD": {
    "src": "Zombud", "water": false,
-   "count": { "per": "DEAD_PLANT", "via": "mob:ZOMBUDDY_MONSTER", "confidence": "wiki", "text": "Сбор превращает каждый Dead Plant в 1 блоке в Zombuddy, каждый убитый даёт Zombud. Сколько Zombud даёт само растение — вики не пишет." },
+   "count": { "per": "DEAD_PLANT", "via": "mob:ZOMBUDDY_MONSTER", "confidence": "wiki", "text": "Сбор превращает каждый Dead Plant в 1 блоке в Zombuddy, каждый убитый даёт Zombud. Сколько Zombud даёт само растение — неизвестно." },
    "destroys": [{ "when": ["harvest"], "area": "ring", "only": ["DEAD_PLANT"], "text": "Dead Plant вокруг уходят: становятся мобами." }],
    "requires": [{ "kind": "mob", "text": "Убить появившихся Zombuddy." }]
   },
@@ -101,12 +101,12 @@
    "src": "All-in_Aloe", "water": false,
    "harvest": { "any": true, "item": "ALL_IN_ALOE_FRAGMENT", "src": "All-in_Aloe/Table",
     "table": [[1, 0, 0], [2, 0, 0], [3, 0, 0], [4, 1, 3], [5, 2, 6], [6, 3, 9], [7, 4, 12], [8, 6, 15], [9, 9, 18], [10, 13, 21], [11, 20, 24], [12, 28, 27], [13, 41, 30], [14, 60, 33], [15, 86, 36], [16, 125, 39], [17, 182, 42], [18, 263, 45], [19, 382, 48], [20, 554, 51], [21, 803, 54], [22, 1164, 57], [23, 1688, 60], [24, 2448, 63], [25, 3549, 66], [26, 5146, 69], [27, 7462, 72]],
-    "text": "Собирать можно на любой стадии. Таблица: стадия, множитель дропа, шанс сброса на 1-ю стадию (%) при переходе на неё." },
+    "text": "Собирать можно на любой стадии: чем позже, тем больше All-in Aloe Fragment, но выше шанс сброса на 1-ю стадию.", "why": "Таблица All-in_Aloe/Table: стадия, множитель дропа, шанс сброса (%) при переходе на неё." },
    "rules": [{ "kind": "no_decay", "text": "Не увядает." }]
   },
   "DEVOURER": {
    "src": "Devourer", "water": true,
-   "destroys": [{ "when": ["stage"], "chance": 0.4, "area": "nearby", "confidence": "dev", "text": "На каждой новой стадии с шансом 40% пускает корни и уничтожает растения рядом (ответ разработчика); сколько клеток задевает — вики не пишет." }]
+   "destroys": [{ "when": ["stage"], "chance": 0.4, "area": "nearby", "confidence": "dev", "text": "На каждой новой стадии с шансом 40% пускает корни и уничтожает растения рядом; сколько клеток задевает — неизвестно.", "why": "Шанс 40% — ответ разработчика на странице Devourer." }]
   },
   "GLASSCORN": {
    "src": "Glasscorn", "water": true,

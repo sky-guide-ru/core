@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.114
+- catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.
+- greenhouse: копии фактов убраны (MADE_FROM, заплатка Fire); прибыль — Magic Jellybean ×10 на 120-й стадии, Blastberry и Zombud списывают уничтоженных соседей целиком, Chloronite по Mining Fortune (`mf`), Zombud по числу Dead Plant, `noPrice` и `unsure` у строки; путь до цели — Shellfruit по Turtlellini на штуку, Jellybean со сбором с 12-й стадии, `rules` у этапа.
+- guides/garden-view: на плитке мутации окно сбора и «Важно» из справочника. market/methods/misc: список мутаций из справочника (было 37 id вручную, без Choconut, Chorus Fruit, PlantBoy Advance).
+
 ## 0.5.113
 - parse/acc-meta `accSteps`: шаг без лотов на аукционе помечен `noLots`; из семейства берётся версия, которую сейчас можно купить. advisor/rules/economy (план) — тот же порядок.
 - stash/sell: `POTION` не оценивается (под одним id разные зелья, цена зависит от эффекта).

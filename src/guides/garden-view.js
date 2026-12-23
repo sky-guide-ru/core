@@ -9,6 +9,7 @@ import { card, nameOf, noMarket } from './catalog-kit.js';
 import { ladderPos, howText } from './gathering-util.js';
 import { growthCycleHours } from '../greenhouse/profit.js';
 import { CONDITION } from '../greenhouse/data.js';
+import { mechanicsNotes } from '../greenhouse/stages.js';
 
 export { growthCycleHours };
 import { CROPS, CROP_UPG_GARDEN, VACUUMS, unlockItems, notable, prettyNpc, nm } from './farming-view.js';
@@ -293,7 +294,8 @@ export function mutationsView(ctx, st) {
         facts: [
           [(s.inputs || []).length ? tx`Растения рядом` : tx`Условие`, (s.inputs || []).length ? s.inputs.map(i => (i.plants ? tx`${i.plants}× ${nameOf(cat, i.id)} (${i.count} кл.)` : tx`${i.count}× ${nameOf(cat, i.id)}`)).join(', ') : CONDITION[s.condition] || s.condition || tx`особые условия, см. карточку`],
           [tx`Почва`, s.size ? tx`${s.surface || '—'}, место ${s.size}×${s.size}` : s.surface || '—'],
-          ...(s.stages != null ? [[tx`Рост`, s.stages ? tx`${s.stages} стадий, ${growTime(s.stages, cycle)}` : tx`готова сразу`]] : []),
+          ...(s.stages != null ? [[tx`Рост`, s.stages ? (s.mechanics?.harvest?.from ? tx`${s.stages} стадий, собирать можно с ${s.mechanics.harvest.from}-й (${growTime(s.mechanics.harvest.from, cycle)})` : tx`${s.stages} стадий, ${growTime(s.stages, cycle)}`) : tx`готова сразу`]] : []),
+          ...(mechanicsNotes(s.mechanics).length ? [[tx`Важно`, mechanicsNotes(s.mechanics).join(' ')]] : []),
           ...(price ? [[tx`Цена`, tx`~${fmtCoins(Math.round(price))}`]] : []),
         ],
         ...(grid ? { grid } : fromMut.length ? { items: fromMut.map(i => i.id) } : {}),
