@@ -1,7 +1,7 @@
 // Раздел «Greenhouse» для сайта: всё, что нужно странице, одним ответом, и разбор запросов сетки.
 import { greenhouseData, plantingList } from './data.js';
 import { checkGrid, planGrid, prune, spots, SIZE } from './grid.js';
-import { profitRows, layoutProfit, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
+import { profitRows, layoutProfit, uniqueCrops, growthCycleHours, VINE, VINE_CHANCE, START } from './profit.js';
 import { attrLevel } from '../guides/hunting-data.js';
 import { generalFarmingFortune } from '../market/crop-fortune.js';
 
@@ -97,7 +97,7 @@ export function readOpen(raw) {
   return open;
 }
 export const asMap = cells => { const o = {}; cells.forEach((v, i) => { if (v) o[i] = v; }); return o; };
-const uniqueOf = cells => Math.min(10, new Set(cells.filter(Boolean)).size);
+const uniqueOf = cells => Math.min(10, uniqueCrops(cells)); // Unique Crops: виды обычных культур (вики), мутации не в счёт
 
 /** Проверка расстановки: где что может вырасти, чего не хватает цели, сколько разных растений */
 export function greenhouseCheck({ catalog, cells, open, target }) {

@@ -57,7 +57,8 @@ test('общий сосед двух мест: посадка и запас сч
   const two = layoutProfit(data, grid(['w.w.w']), { price, open: only(1, 3) });
   assert.equal(one.plants, 2); assert.equal(two.plants, 3);
   assert.equal(two.invest, 3 * price('WHEAT')); // три растения, а не 2+2
-  assert.ok(Math.abs(two.perHour.income - 2 * one.perHour.income) < 1e-9);
+  // два места почти вдвое доходнее; средняя пшеница тратит запас быстрее — простой на отрастание чуть больше
+  assert.ok(two.perHour.income <= 2 * one.perHour.income + 1e-9 && two.perHour.income > 1.8 * one.perHour.income);
   // место между пшеницей может занять и RIVAL: доли по весу шанса (25 против 10)
   const alpha = two.rows.find(r => r.id === 'ALPHA'), rival = two.rows.find(r => r.id === 'RIVAL');
   assert.ok(Math.abs(alpha.harvestsPerHour / rival.harvestsPerHour - (25 * 25) / (10 * 10)) < 1e-9);
@@ -104,4 +105,23 @@ test('настоящий справочник: лучшая посадка ка�
   const open = [34, 35, 43, 44, 45, 46, 53, 54, 55, 56, 64, 65];
   const r = greenhouseLayoutProfit({ catalog: REAL, cells: { 44: 'WHEAT', 46: 'WHEAT', 0: 'NOPE' }, open, price: () => 1 });
   assert.equal(r.plants, 2);
+});
+
+test('после проверки: Blastberry взрывает всех вокруг, место ждёт отрастания; большие и малые места не множатся', () => {
+  const CAT2 = JSON.parse(JSON.stringify(CAT));
+  CAT2.sources.b.mechanics.destroys[0].area = 'ring';
+  const d2 = greenhouseData(CAT2);
+  // p — нужен Boom, w — посторонний сосед в кольце: тоже уничтожается
+  const r = layoutProfit(d2, grid(['pw']).map((c, i) => (i === 1 ? null : c)).map((c, i) => (i === 10 ? 'WHEAT' : c)), { price, open: only(1) });
+  const b = r.rows.find(x => x.id === 'BOOM');
+  assert.ok(Math.abs(r.perHour.destroyed - b.harvestsPerHour * (price('PUMPKIN') + price('WHEAT'))) < 1e-9);
+  // кольцо пшеницы вокруг дыры 2×2: BIG и ALPHA на тех же клетках не считаются оба
+  const ring = layoutProfit(data, grid(['wwww', 'w..w', 'w..w', 'wwww']), { price, open: only(11, 12, 21, 22) });
+  assert.equal(ring.places, 1);
+  assert.deepEqual(ring.rows.map(x => x.id), ['BIG']);
+});
+
+test('Unique Crops — только виды обычных культур (вики: «Crop»), мутации не в счёт', () => {
+  const r = layoutProfit(data, grid(['w.w', '', 'pB', '.BB']).map((c, i) => (i === 31 ? 'BIG' : c)), { price });
+  assert.equal(r.unique, 2);
 });

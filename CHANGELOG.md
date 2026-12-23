@@ -7,6 +7,8 @@
 - greenhouse/profit `growthCycleHours`: Crop Growth, атрибут Greenhouse Speed и нижний предел 1 ч 45 мин 1 с (вики Growth Cycles); урожай — Crop Fortune по культурам и Evergreen (вики Yield). Факты — catalog/data/greenhouse-facts.json: `cycle`, `yield`, `effects`, `bounty`. Plant Yield до 10 уровней (было до 20).
 - greenhouse/view `greenhousePersonal`: уровни атрибутов Unique Bonus и Greenhouse Speed из attributes.stacks (ключи не проверены на сыром ответе).
 - market/methods/misc «Greenhouse»: доход с подобранной посадки на открытых клетках игрока (`greenhousePlan` + `layoutProfit`), а не долей мест от посадки на 100 клеток.
+- greenhouse: Unique Crops — только виды обычных культур (вики: «Crop» — 14 культур), мутации, Dead Plant и Fermento не в счёт (было: все растения на сетке; `greenhouseCheck`, `greenhousePlan`). Запас Dead Plant 10, вес Ashwreath 30 при шансе 15% (greenhouse-facts: `spreads.DEAD_PLANT`, `spawn.weights`).
+- greenhouse/profit `layoutProfit` после независимой проверки: Blastberry уничтожает всех в кольце, кроме Blastberry; место ждёт, пока уничтоженные и увядшие соседи вырастут заново; места 2×2/3×3 и 1×1 на одних клетках не считаются оба; Dead Plant не покупается (`needsDead`, в «Заработке» такие мутации не предлагаются); культуры и Ethereal Vine без цены — в `unpriced`.
 - guides/hunting-data `attrLevel` (перенесён из guides/hunting, чтобы Greenhouse читал его без цикла импортов).
 
 ## 0.5.115

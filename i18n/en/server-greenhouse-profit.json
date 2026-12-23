@@ -2,5 +2,8 @@
  "Штук за сбор зависит от Mining Fortune — не указан, считаем 1.": "Amount per harvest depends on Mining Fortune — not set, counting 1.",
  "Не проверено, множится ли сам Magic Jellybean: считаем, что да.": "Not verified whether Magic Jellybean itself is multiplied: assuming it is.",
  "Effect Spread (Wild Rose и др.) передаёт эффекты дальше — в расчёте не учтён.": "Effect Spread (Wild Rose and others) passes effects further — not counted.",
- "На одном месте может появиться несколько мутаций: доля каждой — по весу (допущение, вики порядок не описывает).": "Several mutations can appear in the same spot: each gets a share by weight (assumption, the wiki does not describe the order)."
+ "На одном месте может появиться несколько мутаций: доля каждой — по весу (допущение, вики порядок не описывает).": "Several mutations can appear in the same spot: each gets a share by weight (assumption, the wiki does not describe the order).",
+ "Места мутаций разного размера на одних клетках: считается большее.": "Mutation spots of different sizes on the same cells: the larger one is counted.",
+ "Простой, пока увядшие соседи растут заново, учтён приближённо.": "Downtime while decayed neighbors regrow is counted approximately.",
+ "Dead Plant появляются только от увядших растений: как часто — не считается, их берём бесплатными.": "Dead Plants only appear from decayed plants: how often is not calculated, they are treated as free."
 }

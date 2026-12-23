@@ -10,6 +10,13 @@ const FACTS = JSON.parse(fs.readFileSync(new URL('../catalog/data/greenhouse-fac
 const { note: _n, ...VINE_BY_RARITY } = FACTS.vineChance;
 export const VINE_CHANCE = VINE_BY_RARITY;
 const CROP_SPREADS = FACTS.spreads.crop, DEFAULT_SPREADS = FACTS.spreads.default;
+const DEAD = 'DEAD_PLANT';
+// запас мутаций до увядания: у мутации — свой (справочник), у Dead Plant — свой, у культур — общий для культур
+const spreadsOf = (byId, id) => (byId[id] ? byId[id].spreads || DEFAULT_SPREADS : FACTS.spreads[id] || CROP_SPREADS);
+// виды обычных культур для Unique Crops (вики: «Crop» — 14 культур, мутации не в счёт)
+const CROP_TYPES = new Set(Object.keys(FACTS.effects.crops).filter(id => id !== DEAD));
+export const uniqueCrops = cells => new Set(cells.filter(id => CROP_TYPES.has(id))).size;
+const WEIGHTS = FACTS.spawn.weights || {};
 export const START = FACTS.startCells.cells;
 // рост, увядание и правила появления для песочницы (sim.js)
 export const GROWTH = FACTS.growth.stages, DECAY = FACTS.decay, SPREADS = { crop: CROP_SPREADS, fallback: DEFAULT_SPREADS };
@@ -81,9 +88,14 @@ function harvestOf(data, m, o, price, env = {}) {
   const bounty = env.bounty ? Object.entries(BOUNTY).reduce((sum, [id, ch]) => sum + ch * price(id), 0) : 0;
   // кого сбор уничтожает (Blastberry — всех вокруг, кроме других Blastberry; Zombud — Dead Plant): уходит целиком
   const gone = new Set();
-  for (const d of mech.destroys || []) if (d.when.includes('harvest')) for (const i of m.inputs) if ((!d.only || d.only.includes(i.id)) && !(d.keeps || []).includes(i.id)) gone.add(i.id);
+  let goneAll = null; // уничтожает всё вокруг, кроме keeps (Blastberry: вики — все растения в 1 блоке, кроме других Blastberry)
+  for (const d of mech.destroys || []) if (d.when.includes('harvest')) {
+    for (const i of m.inputs) if ((!d.only || d.only.includes(i.id)) && !(d.keeps || []).includes(i.id)) gone.add(i.id);
+    if (d.area === 'ring' && !d.only) goneAll = new Set(d.keeps || []);
+  }
   for (const d of mech.destroys || []) if (!d.when.includes('harvest')) unsure.push(d.text);
-  return { times, stages: grow2, count, frag, crops, self, selfPrice, vine, bounty, gone, unsure };
+  const unpricedOut = [...m.drops.map(d => d.id), ...(VINE_CHANCE[m.rarity] ? [VINE] : [])].filter(id => !price(id));
+  return { times, stages: grow2, count, frag, crops, self, selfPrice, vine, bounty, gone, goneAll, unpricedOut, unsure };
 }
 
 /**
@@ -105,7 +117,7 @@ export function profitRows(data, o) {
     const hv = harvestOf(data, m, o, price);
     const { crops, self, vine, gone, unsure } = hv;
     // соседи с урожаем не уходят, но увядают после нескольких мутаций рядом: их цена делится на этот запас.
-    const wear = m.inputs.reduce((sum, i) => { const src = data.byId[i.id]; return sum + cost(i.id) * i.plants / (gone.has(i.id) ? 1 : src ? src.spreads || DEFAULT_SPREADS : CROP_SPREADS); }, 0);
+    const wear = m.inputs.reduce((sum, i) => sum + cost(i.id) * i.plants / (gone.has(i.id) ? 1 : spreadsOf(data.byId, i.id)), 0);
     const cycles = 100 / m.chance + hv.stages; // от пустой клетки до сбора: ожидание появления и рост
     const profit = crops + self + vine - wear;
     const hours = cycles * cycle;
@@ -164,68 +176,93 @@ export function layoutProfit(data, cells, o) {
   const price = id => Math.max(0, Number(o.price(id)) || 0);
   const costRaw = id => (o.cost ? Math.max(0, Number(o.cost(id)) || 0) : price(id));
   const unpriced = new Set();
-  const cost = id => { const v = costRaw(id); if (!v && id !== FIRE_ID) unpriced.add(id); return v; };
+  // Dead Plant не покупают: он остаётся от увядших растений; Fire — блок
+  const cost = id => { if (id === FIRE_ID || id === DEAD) return 0; const v = costRaw(id); if (!v) unpriced.add(id); return v; };
   const { list, at } = plantsOf(cells, byId, n);
-  const types = new Set(cells.filter(id => id && id !== FIRE_ID));
-  const unique = Math.min(CYCLE.uniqueMax, types.size + clamp(o.flora, CYCLE.uniqueMax));
+  const unique = Math.min(CYCLE.uniqueMax, uniqueCrops(cells) + clamp(o.flora, CYCLE.uniqueMax));
   const oo = { ...o, unique };
   const cycle = growthCycleHours(oo);
-  // места: у каждого — кто может появиться (при нескольких игра выбирает по весу = шансу, потом бросает шанс)
-  const places = new Map();
+  const unsure = new Set();
+  // места: у каждого — кто может появиться (при нескольких игра выбирает по весу, потом бросает шанс)
+  const byKey = new Map();
   for (const m of data.mutations) {
     if (!m.inputs.length || !m.chance || m.stages == null) continue;
     for (const [x, y] of spots(cells, m, { n, open: o.open || null })) {
       const k = `${x},${y},${m.size || 1}`;
-      if (!places.has(k)) places.set(k, { x, y, s: m.size || 1, muts: [] });
-      places.get(k).muts.push(m);
+      if (!byKey.has(k)) byKey.set(k, { x, y, s: m.size || 1, muts: [] });
+      byKey.get(k).muts.push(m);
     }
   }
-  const rows = {}, use = new Map(), unsure = new Set();
-  let destroyedPerHour = 0;
-  for (const pl of places.values()) {
+  // место побольше (2×2, 3×3) и место 1×1 на тех же клетках одновременно не растут: оставляем большее
+  const taken = new Uint8Array(n * n), places = [];
+  for (const pl of [...byKey.values()].sort((a, b) => b.s - a.s)) {
+    const own = [];
+    for (let dy = 0; dy < pl.s; dy++) for (let dx = 0; dx < pl.s; dx++) own.push((pl.y + dy) * n + pl.x + dx);
+    if (own.some(i => taken[i])) { unsure.add('Места мутаций разного размера на одних клетках: считается большее.'); continue; }
+    own.forEach(i => { taken[i] = 1; });
+    places.push(pl);
+  }
+  const regrow = id => (id === FIRE_ID || id === DEAD ? 0 : byId[id] ? byId[id].stages || 0 : GROWTH[id] || 0); // стадий, чтобы сосед вырос заново
+  // проход 1: сборы в час с каждого места, пока соседи всегда на месте
+  const calc = places.map(pl => {
     const { ring, side } = around(pl.x, pl.y, pl.s, n);
     const env = sideEffects([...new Set(side.map(i => cells[i]).filter(Boolean))], byId);
     if (env.spread) unsure.add('Effect Spread (Wild Rose и др.) передаёт эффекты дальше — в расчёте не учтён.');
-    const w = pl.muts.reduce((a, m) => a + m.chance, 0);
-    const p = pl.muts.map(m => (m.chance / w) * (m.chance / 100));
+    if (pl.muts.length > 1) unsure.add('На одном месте может появиться несколько мутаций: доля каждой — по весу (допущение, вики порядок не описывает).');
+    const near = [...new Set(ring.map(i => at[i]).filter(k => k >= 0))];
+    const wt = m => WEIGHTS[m.id] ?? m.chance;
+    const w = pl.muts.reduce((a, m) => a + wt(m), 0);
+    const p = pl.muts.map(m => (wt(m) / w) * (m.chance / 100));
     const P = p.reduce((a, b) => a + b, 0);
-    const hv = pl.muts.map(m => {
-      const near = [...new Set(ring.map(i => at[i]).filter(k => k >= 0))];
+    const hv = pl.muts.map((m, i) => {
       const perCount = m.mechanics?.count?.per ? near.filter(k => list[k].id === m.mechanics.count.per).length : undefined;
-      return { m, near, h: harvestOf(data, m, oo, price, { ...env, perCount }) };
-    });
-    const L = 1 / P + hv.reduce((a, x, i) => a + (p[i] / P) * x.h.stages, 0); // циклов от пустого места до сбора
-    hv.forEach(({ m, near, h }, i) => {
-      const perHour = p[i] / P / (L * cycle);
-      if (!perHour) return;
-      const destroyed = near.filter(k => h.gone.has(list[k].id));
-      const lost = destroyed.reduce((a, k) => a + cost(list[k].id), 0);
-      destroyedPerHour += lost * perHour;
-      // соседи, которые помогли появиться, тратят свой запас (кроме уничтоженных — их и так сажают заново)
+      const h = harvestOf(data, m, oo, price, { ...env, perCount });
+      const destroyed = near.filter(k => (h.goneAll ? !h.goneAll.has(list[k].id) : h.gone.has(list[k].id)));
+      // уничтоженных соседей сажают заново и ждут, пока вырастут: место простаивает
+      const wait = Math.max(0, ...destroyed.map(k => regrow(list[k].id)));
       const inputs = new Set(m.inputs.map(q => q.id));
-      for (const k of near) if (inputs.has(list[k].id) && !h.gone.has(list[k].id)) use.set(k, (use.get(k) || 0) + perHour);
-      const r = rows[m.id] ||= { id: m.id, name: m.name, rarity: m.rarity, spots: 0, harvestsPerHour: 0, perHarvest: 0, made: 0, income: 0, destroyed: 0, ...(h.selfPrice ? {} : { noPrice: true }), unsure: new Set() };
-      const value = h.crops + h.self + h.vine + h.bounty;
-      r.spots += 1 / pl.muts.length; r.harvestsPerHour += perHour; r.income += value * perHour; r.destroyed += lost * perHour;
+      const users = near.filter(k => inputs.has(list[k].id) && !destroyed.includes(k));
+      return { m, h, share: p[i] / P, destroyed, users, wait };
+    });
+    const L = 1 / P + hv.reduce((a, x) => a + x.share * (x.h.stages + x.wait), 0); // циклов от пустого места до следующего
+    return { pl, hv, L, users: [...new Set(hv.flatMap(x => x.users))] };
+  });
+  // увядание: у одинаковых растений запас общий (вики, Minimum Mutation Value); раньше срока жизни не увядают
+  const rate = (c, x) => x.share / (c.L * cycle);
+  const byType = {};
+  const use = new Map();
+  for (const c of calc) for (const x of c.hv) for (const k of x.users) use.set(k, (use.get(k) || 0) + rate(c, x));
+  for (const [k, r] of use) { const t = (byType[list[k].id] ||= { n: 0, rate: 0 }); t.n++; t.rate += r; }
+  const period = {};
+  for (const [id, t] of Object.entries(byType)) {
+    const life = DECAY.lifespanDays?.[id];
+    if (id === FIRE_ID || life === null) continue; // не увядает
+    period[id] = Math.max(t.n * spreadsOf(byId, id) / t.rate, (life ?? 0) * 24);
+  }
+  // проход 2: место простаивает, пока увядшие соседи растут заново (приближённо: доля простоя по каждому виду соседей)
+  const down = id => (period[id] ? (regrow(id) * cycle) / period[id] : 0);
+  let destroyedPerHour = 0, wear = 0;
+  const rows = {};
+  for (const c of calc) {
+    const busy = 1 / (1 + c.users.reduce((a, k) => a + down(list[k].id), 0));
+    if (busy < 0.999) unsure.add('Простой, пока увядшие соседи растут заново, учтён приближённо.');
+    for (const x of c.hv) {
+      const perHour = rate(c, x) * busy;
+      if (!perHour) continue;
+      const { m, h } = x;
+      const lost = x.destroyed.reduce((a, k) => a + cost(list[k].id), 0);
+      destroyedPerHour += lost * perHour;
+      const r = rows[m.id] ||= { id: m.id, name: m.name, rarity: m.rarity, ...(m.inputs.some(q => q.id === DEAD) ? { needsDead: true } : {}), spots: 0, harvestsPerHour: 0, perHarvest: 0, made: 0, income: 0, destroyed: 0, ...(h.selfPrice ? {} : { noPrice: true }), unsure: new Set() };
+      r.spots += 1; r.harvestsPerHour += perHour; r.income += (h.crops + h.self + h.vine + h.bounty) * perHour; r.destroyed += lost * perHour;
       r.made += (h.frag || h.count) * perHour;
       h.unsure.forEach(t => r.unsure.add(t));
       if (!h.selfPrice) unpriced.add(m.id);
-    });
-    if (pl.muts.length > 1) unsure.add('На одном месте может появиться несколько мутаций: доля каждой — по весу (допущение, вики порядок не описывает).');
+      h.unpricedOut.forEach(id => unpriced.add(id));
+      if (m.inputs.some(q => q.id === DEAD)) unsure.add('Dead Plant появляются только от увядших растений: как часто — не считается, их берём бесплатными.');
+    }
   }
-  // увядание: у одинаковых растений запас общий (вики, Minimum Mutation Value); раньше срока жизни не увядают
-  let wear = 0;
-  const byType = {};
-  for (const [k, rate] of use) { const t = (byType[list[k].id] ||= { n: 0, rate: 0 }); t.n++; t.rate += rate; }
-  for (const [id, t] of Object.entries(byType)) {
-    if (id === FIRE_ID) continue;
-    const life = DECAY.lifespanDays?.[id];
-    if (life === null) continue; // не увядает
-    const pool = t.n * (byId[id] ? byId[id].spreads || DEFAULT_SPREADS : CROP_SPREADS);
-    const period = Math.max(pool / t.rate, (life ?? 0) * 24);
-    wear += cost(id) * t.n / period;
-  }
-  const invest = list.reduce((a, pl) => a + (pl.id === FIRE_ID ? 0 : cost(pl.id)), 0);
+  for (const [id, t] of Object.entries(byType)) if (period[id]) wear += cost(id) * t.n / period[id];
+  const invest = list.reduce((a, pl) => a + cost(pl.id), 0);
   const out = Object.values(rows).map(r => {
     const thin = o.perDay && r.made * 24 > (Number(o.perDay(r.id)) || 0);
     return { ...r, perHarvest: r.income / r.harvestsPerHour, ...(thin ? { thin: true } : {}), unsure: [...r.unsure] };
@@ -233,7 +270,7 @@ export function layoutProfit(data, cells, o) {
   const income = out.reduce((a, r) => a + r.income, 0);
   const costs = wear + destroyedPerHour;
   return {
-    cycleHours: cycle, unique, plants: list.length, places: places.size, rows: out,
+    cycleHours: cycle, unique, plants: list.length, places: places.length, rows: out,
     perHour: { income, wear, destroyed: destroyedPerHour, net: income - costs },
     perDay: { income: income * 24, costs: costs * 24, net: (income - costs) * 24 },
     invest, ...(unpriced.size ? { unpriced: [...unpriced] } : {}), ...(unsure.size ? { unsure: [...unsure] } : {}),

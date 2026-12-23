@@ -850,16 +850,18 @@ function greenhouseIncome(ctx, m, o) {
     if (!plan?.targets[0]?.spots.length) return null;
     const calc = greenhouseLayoutProfit({ catalog: ctx.catalog, cells: plan.cells, open, ...nums, perDay: id => sellable(ctx, id)?.perDay || 0 });
     const row = calc?.rows.find(x => x.id === r.id);
-    return row && calc.perHour.net > 0 ? { r, calc, row } : null;
+    // Dead Plant берутся только от увядания: такой доход без своего запаса не посчитать честно
+    return row && !row.needsDead && calc.perHour.net > 0 ? { r, calc, row } : null;
   }).filter(Boolean);
   if (!tries.length) return null;
   const top = tries.sort((a, b) => b.calc.perHour.net - a.calc.perHour.net)[0];
   const { calc, row } = top;
   const warn = [calc.unpriced?.length ? tx`Без цены на рынке, в расчёт не вошли: ${calc.unpriced.map(id => nameOf(ctx, id)).join(', ')}.` : '',
     row.thin ? tx`Рынок ${row.name} мал: столько за сутки не заберёт.` : ''].filter(Boolean);
+  const rivals = calc.rows.filter(x => x.id !== row.id).map(x => x.name);
   return {
     coinsPerHour: calc.perHour.net, sourceText: 'расчёт раздела «Greenhouse» по живым ценам',
-    detail: tx`Выгоднее всего ${marked ? 'из изученных мутаций' : 'из мутаций от обычных культур'} — ${row.name}: ${fmtN(Math.round(row.spots))} мест на ${open.length} открытых клетках, сбор примерно раз в ${fmtN(1 / row.harvestsPerHour * Math.round(row.spots))} ч с места. В час: доход ${fmtC(calc.perHour.income)}, увядание соседей ${fmtC(calc.perHour.wear)}, уничтоженные соседи ${fmtC(calc.perHour.destroyed)}. Посадка один раз — ${fmtC(calc.invest)}.${warn.length ? ' ' + warn.join(' ') : ''} Расстановку и свои клетки отмечай в разделе «Greenhouse».`,
+    detail: tx`Выгоднее всего ${marked ? 'из изученных мутаций' : 'из мутаций от обычных культур'} — ${row.name}, мест на ${open.length} открытых клетках: ${fmtN(row.spots)}, сбор примерно раз в ${fmtN(row.spots / row.harvestsPerHour)} ч с места.${rivals.length ? tx` На тех же местах растёт и ${rivals.join(', ')} — в счёт вошли все.` : ''} В час: доход ${fmtC(calc.perHour.income)}, увядание соседей ${fmtC(calc.perHour.wear)}, уничтоженные соседи ${fmtC(calc.perHour.destroyed)}. Посадка один раз — ${fmtC(calc.invest)}.${warn.length ? ' ' + warn.join(' ') : ''} Расстановку и свои клетки отмечай в разделе «Greenhouse».`,
   };
 }
 

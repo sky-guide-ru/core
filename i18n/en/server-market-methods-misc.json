@@ -344,5 +344,6 @@
  "из мутаций от обычных культур": "of the mutations grown from regular crops",
  "Без цены на рынке, в расчёт не вошли: {0}.": "No market price, left out of the total: {0}.",
  "Рынок {0} мал: столько за сутки не заберёт.": "The {0} market is small: it won't take this many per day.",
- "Выгоднее всего {0} — {1}: {2} мест на {3} открытых клетках, сбор примерно раз в {4} ч с места. В час: доход {5}, увядание соседей {6}, уничтоженные соседи {7}. Посадка один раз — {8}.{9} Расстановку и свои клетки отмечай в разделе «Greenhouse».": "Most profitable {0} — {1}: {2} spots on {3} unlocked cells, about one harvest every {4} h per spot. Per hour: income {5}, neighbor decay {6}, destroyed neighbors {7}. One-time planting — {8}.{9} Mark your layout and cells in the «Greenhouse» section."
+ "Выгоднее всего {0} — {1}, мест на {2} открытых клетках: {3}, сбор примерно раз в {4} ч с места.{5} В час: доход {6}, увядание соседей {7}, уничтоженные соседи {8}. Посадка один раз — {9}.{10} Расстановку и свои клетки отмечай в разделе «Greenhouse».": "Most profitable {0} — {1}, spots on {2} unlocked cells: {3}, about one harvest every {4} h per spot.{5} Per hour: income {6}, neighbor decay {7}, destroyed neighbors {8}. One-time planting — {9}.{10} Mark your layout and cells in the «Greenhouse» section.",
+ " На тех же местах растёт и {0} — в счёт вошли все.": " {0} also grows in the same spots — all are included."
 }
