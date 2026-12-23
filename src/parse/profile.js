@@ -9,6 +9,7 @@ import { getNames } from '../items-ru/index.js';
 import { SKILLS, SLAYERS, CLASSES } from '../../i18n/ru.js';
 import { parseFishing } from './fishing.js';
 import * as xv from './extras-view.js';
+import { apiAccess } from './api-access.js';
 import { activityTimes, compactActivity } from './activity.js';
 import { tx } from '../../i18n/msg.js';
 import { parseEffects } from '../lib/effects.js';
@@ -528,6 +529,8 @@ export async function parseMember(profile, uuid, extra = {}) {
     };
   } catch (e) { extras.view = null; }
 
+  const museum = await parseMuseum(extra);
+  const sbLevel = (g(m, 'leveling.experience', 0)) / 100;
   return {
     uuid,
     profileId: profile.profile_id,
@@ -536,7 +539,7 @@ export async function parseMember(profile, uuid, extra = {}) {
     mode: profileMode(profile.game_mode),
     coopMembers: Math.max(1, coopRoster(profile).length),
     coopRoster: coopRoster(profile), // [{ uuid, share }] — и сам игрок тоже (member.coop — общие коллекции и миньоны)
-    sbLevel: (g(m, 'leveling.experience', 0)) / 100,
+    sbLevel,
     purse: g(m, 'currencies.coin_purse', 0),
     bank: g(profile, 'banking.balance', null),
     personalBank: g(m, 'profile.bank_account', 0),
@@ -617,7 +620,9 @@ export async function parseMember(profile, uuid, extra = {}) {
     bestiaryMilestone: g(m, 'bestiary.milestone.last_claimed_milestone', 0),
     // Убийства по мобам — для уровней Bestiary в блоке Magic Find. В /api/state не уходят (lightMember)
     bestiaryKills: g(m, 'bestiary.kills', {}),
-    museum: await parseMuseum(extra),
+    museum,
+    // Какие переключатели API Settings видны сайту (плашка «Сайт видит профиль не целиком», гайд setup)
+    apiAccess: apiAccess({ m, profile, inv, museum, sbLevel }),
     extras,
     inv,
     lastSave: g(m, 'profile.last_save', null) || profile.last_save || null,

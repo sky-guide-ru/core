@@ -64,5 +64,6 @@
  "Лимит Hypixel · {0}": "Hypixel limit · {0}",
  "Обновлено ": "Updated ",
  "Профиль обновляется, когда его открывают (если данным больше 10 минут), или кнопкой «Обновить» справа вверху": "The profile refreshes when someone opens it (if the data is older than 10 minutes) or with the «Refresh» button in the top right",
- "Сайт сам подключится, как только сервер вернётся.": "The site will reconnect by itself as soon as the server is back."
+ "Сайт сам подключится, как только сервер вернётся.": "The site will reconnect by itself as soon as the server is back.",
+ "Как открыть свой профиль для сайта — по шагам": "How to open your profile to the site, step by step"
 }

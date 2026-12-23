@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.121
+- parse/api-access (новое): `apiAccess` — какие переключатели API Settings видны сайту (Skills, Collections, Inventory, Personal Bank Vault, Museum) и Banking API: 'on' | 'off' | 'unknown'. «Нет данных» считается выключенным только с SkyBlock Level 5 (у нового профиля там пусто); музей — только 'on' или 'unknown'. В `member.apiAccess` (уходит в /api/state).
+- guides/setup (новое): гайд «Подключить профиль к сайту» — шаги по меню игры (по вики Settings, SkyBlock Menu, Commands), частые проблемы и что сайт видит у игрока. Новость и перевод.
+
 ## 0.5.120
 - market/methods «Фарм культур»: Farming Fortune у каждой культуры свой (`cropFortunes`: вещи, скилл, Anita, питомец + инструмент + Crop Upgrade), как на вкладке «Культуры»; раньше — одно число на все по названию нагрудника. Инвентарь закрыт — так и пишем. `estimateFarmingFortune` и её копия в methods/misc удалены, Pests, Greenhouse и гайд Alchemy берут `generalFarmingFortune` и `cropFortunes`.
 - market/crop-fortune: `cropMilestones` и `milestone` (были в guides/farming-view) — Dedication инструмента из Farming Toolkit входит и в деньги; `armorIds`.

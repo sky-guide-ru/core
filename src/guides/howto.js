@@ -199,6 +199,12 @@ export const HOWTO = {
     viaMenu(step('Подними кап у George', 'После Taming 50 George в Pet Care берёт 10 питомцев из своего списка и поднимает кап до 60.'),
       'GEORGE_NPC', need => tx`После Taming 50 George из меню Island NPCs (условие: ${need}) берёт 10 питомцев из своего списка и поднимает кап до 60.`),
   ],
+  setup: [
+    step('Открой настройки SkyBlock', 'Команда /viewsettings или SkyBlock Menu (Nether Star) → Settings. Не /settings: там настройки всего Hypixel.'),
+    step('Включи пять переключателей', 'API Settings: Skills, Collections, Inventory, Personal Bank Vault, Museum. Зелёный краситель — включено.'),
+    step('Банк — на своём острове', 'На Private Island (/is) → Island Settings → Banking API. Он общий для коопа.'),
+    step('Проверь на сайте', 'Нажми «Проверить снова» на профиле. Hypixel обновляет данные не сразу — если пусто, проверь чуть позже.'),
+  ],
   chocolate: [
     step('Открой фабрику', 'Команда /cf. Накликай 50 Chocolate и найми Rabbit Bro: дальше Chocolate копится сам.'),
     step('Качай сотрудников до капа', 'Сначала младших: при равном уровне у них +1 Chocolate/с дешевле. Кап растёт с престижем.'),

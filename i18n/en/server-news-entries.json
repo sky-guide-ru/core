@@ -893,5 +893,7 @@
  "Урожай считается по каждой культуре": "Harvest income counted per crop",
  "Доход с Garden в [Заработке](money) учитывает инструмент и Crop Upgrade каждой культуры, участки и бонус брони.": "Garden income in [Money](money) uses each crop's tool and Crop Upgrade, your plots and the armor set bonus.",
  "Sunflower, Moonflower и Wild Rose дают по 2 штуки с растения, а Wheat — ещё и Seeds.": "Sunflower, Moonflower and Wild Rose drop 2 per plant, and Wheat also drops Seeds.",
- "Исправлена завышенная прибавка от фермерской брони и питомца Elephant.": "Fixed the overstated bonus from farming armor and the Elephant pet."
+ "Исправлена завышенная прибавка от фермерской брони и питомца Elephant.": "Fixed the overstated bonus from farming armor and the Elephant pet.",
+ "[Гайд](guides/setup#how) с роликом показывает пять переключателей в настройках SkyBlock, которые открывают профиль.": "The [guide](guides/setup#how) with a video shows the five switches in the SkyBlock settings that open your profile.",
+ "Плашка на профиле называет выключенные разделы и что из-за этого не видно.": "A notice on the profile names the sections that are off and what can't be seen because of it."
 }

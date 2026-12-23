@@ -373,5 +373,12 @@
  "Fear дают в основном вещи Tyashoi Alchemist, а его в меню Island NPCs нет. Как собрать Fear на Stranded — не проверено.": "Fear comes mostly from Tyashoi Alchemist's items, and he is not in the Island NPCs menu. How to get Fear on Stranded is not verified.",
  "Galatea, о которой этот гайд": "Galatea, which this guide is about",
  "Mythological Ritual (он идёт только в Hub)": "The Mythological Ritual (it only takes place in the Hub)",
- "указано в самом меню": "shown in the menu itself"
+ "указано в самом меню": "shown in the menu itself",
+ "Команда /viewsettings или SkyBlock Menu (Nether Star) → Settings. Не /settings: там настройки всего Hypixel.": "Command /viewsettings or SkyBlock Menu (Nether Star) → Settings. Not /settings: that is the whole-Hypixel settings.",
+ "Включи пять переключателей": "Turn on the five toggles",
+ "API Settings: Skills, Collections, Inventory, Personal Bank Vault, Museum. Зелёный краситель — включено.": "API Settings: Skills, Collections, Inventory, Personal Bank Vault, Museum. Lime Dye means on.",
+ "Банк — на своём острове": "Bank — on your own island",
+ "На Private Island (/is) → Island Settings → Banking API. Он общий для коопа.": "Private Island (/is) → Island Settings → Banking API. It is shared with the co-op.",
+ "Проверь на сайте": "Check on the site",
+ "Нажми «Проверить снова» на профиле. Hypixel обновляет данные не сразу — если пусто, проверь чуть позже.": "Press “Check again” on the profile. Hypixel does not update data instantly — if it is still empty, check a bit later."
 }
