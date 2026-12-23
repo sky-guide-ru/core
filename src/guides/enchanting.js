@@ -228,7 +228,7 @@ export function build(m, ctx) {
     tile: { names: ['Что даёт Serum', 'Лишние сыворотки', 'RNG Meter'], icons: ['METAPHYSICAL_SERUM', 'GOLD_INGOT', 'EXPERIMENTATION_TABLE'] },
     text: [
       tx`Metaphysical Serum можно выпить 3 раза: каждая сокращает нужную цепочку в доп. играх на 1 и даёт +5 SkyBlock XP, после третьей Superpairs даёт +2 клика навсегда. У тебя выпито ${serums} из 3.`,
-      noMarket(ctx) ? 'Сыворотку нельзя выставить на аукцион. Выпить можно только 3 штуки.' : 'Сыворотку нельзя выставить на аукцион, но она продаётся на Bazaar: если все 3 выпиты, лишние продавай.',
+      ...(noMarket(ctx) ? [] : ['Сыворотку нельзя выставить на аукцион, но она продаётся на Bazaar: если все 3 выпиты, лишние продавай.']),
       'В RNG Meter стола можно выбрать любую награду: каждые 1 000 Enchanting XP из Superpairs дают 1 очко. Titanic Experience Bottle — 15 тыс. очков, Metaphysical Serum — 50 тыс., книги VI — 150 тыс., книги VII — 500 тыс.',
     ],
   });
@@ -282,7 +282,7 @@ export function build(m, ctx) {
     if (nextMs) next.push({ title: tx`Enchanting ${nextMs.lvl}`, priority: 35, why: tx`Откроется ${nextMs.text}.` });
     if (serums < 3 && lvl >= 25) next.push({ title: 'Выпей Metaphysical Serum', priority: 30, item: 'METAPHYSICAL_SERUM', why: tx`Выпито ${serums} из 3. Доп. игры станут короче, после третьей — +2 клика в Superpairs.` });
   }
-  if (!guardian && lvl >= 10) next.push({ title: 'Найди питомца Guardian', priority: 25, item: 'GUARDIAN;3', why: 'До 30 Enchanting Wisdom. Выпадает в Superpairs или покупается на аукционе.' });
+  if (!guardian && lvl >= 10) next.push({ title: 'Найди питомца Guardian', priority: 25, item: 'GUARDIAN;3', why: noMarket(ctx) ? 'До 30 Enchanting Wisdom. Выпадает в Superpairs.' : 'До 30 Enchanting Wisdom. Выпадает в Superpairs или покупается на аукционе.' });
 
   const status = lvl >= 50 ? 'done' : lvl >= 10 ? 'progress' : 'start';
   const summary = lvl < 10

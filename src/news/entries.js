@@ -14,10 +14,10 @@
 
 export const NEWS = [
   {
-    id: '2026-12-23-nobazaar', date: '2026-12-23', kind: 'fix', title: 'Гайды для профилей без Bazaar',
+    id: '2026-12-23-nobazaar', date: '2026-12-23', kind: 'fix', title: 'Советы гайдов для профилей без Bazaar',
     items: [
-      'На Ironman, Stranded и Bingo [гайды](guides) не советуют купить или продать что-то на Bazaar.',
-      'Mining и Fossil не сравнивают доход с продажей, а Hunting и Trophy Fishing подсказывают, как добыть самому.',
+      'Гайды [Trophy Fishing](guides/trophy), Hunting, Garden и Crimson Isle на Ironman, Stranded и Bingo — без Bazaar.',
+      'Книги Charm для лавовой удочки выпадают при рыбалке, а до V сводятся на Anvil.',
     ],
   },
   {

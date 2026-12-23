@@ -60,21 +60,21 @@ export function build(m, ctx) {
       'Звёзды ставят в меню Essence Crafting (NPC Malik). Звёзды остаются на предмете: продаёшь предмет — Essence уходит вместе с ним (и предмет со звёздами стоит дороже).',
   ];
   if (v1) { const st = essenceStatsView(ctx, e); sections.push({ kind: 'table', title: 'Essence в цифрах', columns: ['', ''], rows: st.facts, view: st }); }
-  sections.push(view({ kind: 'text', title: 'Что такое Essence', text: what }, linesView(what, ['Что это', 'Звёзды', 'Перки', 'Bazaar', 'Где ставят звёзды'])));
+  sections.push(view({ kind: 'text', title: 'Что такое Essence', text: what }, linesView(what, ['Что это', 'Звёзды', 'Перки', noMarket(ctx) ? 'Своя Essence' : 'Bazaar', 'Где ставят звёзды'])));
 
   sections.push(view({
     kind: 'table', news: 'essence', title: 'Твои Essence',
-    note: 'Цена — мгновенная продажа на Bazaar. «Перки» — сколько перков магазина прокачано до конца.',
-    columns: ['Essence', 'Есть', 'Стоит', 'Перки', 'Осталось на перки', 'Можно купить сейчас'],
+    note: noMarket(ctx) ? '«Перки» — сколько перков магазина прокачано до конца.' : 'Цена — мгновенная продажа на Bazaar. «Перки» — сколько перков магазина прокачано до конца.',
+    columns: ['Essence', 'Есть', ...(noMarket(ctx) ? [] : ['Стоит']), 'Перки', 'Осталось на перки', 'Можно купить сейчас'],
     rows: e.types.map(t => [
       cell(tx`${t.ru} Essence`, { item: t.id }),
       cell(fmt(t.amount), { tone: t.amount ? undefined : 'muted' }),
-      t.value ? short(t.value) : '—',
+      ...(noMarket(ctx) ? [] : [t.value ? short(t.value) : '—']),
       t.perks.length ? cell(tx`${t.perkDone} / ${t.perks.length}`, { tone: t.perkDone === t.perks.length ? 'good' : undefined }) : '—',
       t.perkLeft ? fmt(t.perkLeft) : cell('всё', { tone: 'good' }),
       t.buyable ? cell(tx`${t.buyable} ${plural(t.buyable, 'уровень', 'уровня', 'уровней')}`, { tone: 'good' }) : '—',
     ]),
-  }, { ...essenceTypesView(ctx, e), note: 'Цена — мгновенная продажа на Bazaar. Нажми на Essence — откроется её карточка в вики.' }));
+  }, { ...essenceTypesView(ctx, e), note: noMarket(ctx) ? 'Нажми на Essence — откроется её карточка в вики.' : 'Цена — мгновенная продажа на Bazaar. Нажми на Essence — откроется её карточка в вики.' }));
   const cataTop = [7, 6, 5, 4, 3, 2, 1].find(f => Number(m.dungeons?.masterFloors?.[f]) > 0);
   const fTop = [7, 6, 5, 4, 3, 2, 1].find(f => Number(m.dungeons?.floors?.[f]) > 0);
   const fe = v1 && floorEssenceView(ctx, { myFloor: m.guest ? null : cataTop ? `M${cataTop}` : fTop ? `F${fTop}` : null });

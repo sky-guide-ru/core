@@ -224,8 +224,8 @@
  "Hot Bait (если в инвентаре или Bait Sack)": "Hot Bait (if in inventory or Bait Sack)",
  "Наживка в инвентаре или Bait Sack, тратится по одной за улов. Крафт: Magmafish + Blaze Ashes = 16 штук.": "Bait in your inventory or Bait Sack, one is used per catch. Craft: Magmafish + Blaze Ashes = 16.",
  "Наживка в инвентаре или Bait Sack, тратится по одной за улов. Bazaar или крафт: Magmafish + Blaze Ashes = 16 штук.": "Bait in your inventory or Bait Sack, one is used per catch. Bazaar or craft: Magmafish + Blaze Ashes = 16.",
- "Книгу Charm V добываешь сам: Bazaar на этом профиле закрыт. Charm VI (+12%) — Chain of the End Times.": "You get the Charm V book yourself: the Bazaar is closed on this profile. Charm VI (+12%) comes from Chain of the End Times.",
- "Камень Pitchin' Koi (с Lava Leech) и 100 000 монет за установку у Anvil или The Hex.": "A Pitchin' Koi gemstone (with Lava Leech) and 100,000 coins to apply it at the Anvil or The Hex.",
  "Charm поднимает шанс серебра, золота и алмаза на 2% за уровень (Charm V: алмаз 0,2% → 0,22%). Charm VI — из Chain of the End Times.": "Charm raises silver, gold and diamond chance by 2% per level (Charm V: diamond 0.2% → 0.22%). Charm VI comes from Chain of the End Times.",
- "наживка в инвентаре или Bait Sack": "bait in your inventory or Bait Sack"
+ "наживка в инвентаре или Bait Sack": "bait in your inventory or Bait Sack",
+ "Книги Charm I–V выпадают при рыбалке, на Anvil две одинаковые дают уровень выше. Charm VI (+12%) — Chain of the End Times.": "Charm I–V books drop while fishing; two of the same level combine on an Anvil into the next. Charm VI (+12%) comes from Chain of the End Times.",
+ "Камень Pitchin' Koi (дроп Lava Leech) и 100 000 монет за установку у Anvil или The Hex.": "A Pitchin' Koi stone (Lava Leech drop) and 100,000 coins to apply it at the Anvil or The Hex."
 }

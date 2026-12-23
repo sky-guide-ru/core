@@ -71,7 +71,7 @@ export default {
       items: [
         { title: 'Visitors каждый день', text: 'Visitors приходят сами (до 5 в очереди). Это главный источник Brass и опыта Garden; редкие Visitors дают ценные дропы.', current: st.visitors.length > 0 },
         { title: 'Crop Upgrades и участки', text: tx`Brass → Crop Upgrades (+5 Fortune за уровень, максимум ${st.maxUpg}). Compost → новые участки.`, done: !st.notMax.length && st.plots.have >= st.plots.total },
-        { title: 'Composter', text: 'Прокачай Speed и Multi Drop: пассивный Compost на участки и на продажу.', done: !st.compLow.length },
+        { title: 'Composter', text: noMarket(ctx) ? 'Прокачай Speed и Multi Drop: пассивный Compost на участки.' : 'Прокачай Speed и Multi Drop: пассивный Compost на участки и на продажу.', done: !st.compLow.length },
         { title: 'Pests', text: 'Pests: пылесос, Sprayonator и Hedgehog. Pest-дропы продаются, а за Pests Pesthunter Phillip продаёт снаряжение Pesthunter’s.' },
         { title: 'Greenhouse', text: 'С Garden 7: растения растут и без тебя, а мутации дают Ethereal Vine и материалы для чипов и снаряжения.' },
         { title: 'Garden Chips', text: 'Постоянные бонусы к Farming: чипы включаются один раз и качаются за Sowdust.' },
@@ -105,14 +105,14 @@ export default {
     sections.push({
       kind: 'table', news: 'visitors', title: 'Visitors',
       note: guest ? 'Гости приходят в Garden с просьбами. За каждую дают Brass, Garden XP и Farming XP.'
-        : tx`Кто ждёт прямо сейчас и сколько стоит купить просьбу на Bazaar. Обслужено всего: ${fmt(g.visitorsServed || 0)}.`,
+        : noMarket(ctx) ? tx`Кто ждёт прямо сейчас. Обслужено всего: ${fmt(g.visitorsServed || 0)}.` : tx`Кто ждёт прямо сейчас и сколько стоит купить просьбу на Bazaar. Обслужено всего: ${fmt(g.visitorsServed || 0)}.`,
       columns: ['Гость', 'Просит'], rows: st.visitors.map(v => [prettyNpc(v.npc), v.wants.map(w => tx`${fmt(w.amount)}× ${ctx.name(w.id)}`).join(', ') || '—']), view: vv,
     });
 
     const cv = composterView(ctx, st);
     sections.push({
       kind: 'table', news: 'composter', title: 'Composter',
-      note: 'Composter превращает культуры и другую органику в Compost и тратит топливо, например Biofuel. Compost идёт на участки и продаётся на Bazaar.',
+      note: noMarket(ctx) ? 'Composter превращает культуры и другую органику в Compost и тратит топливо, например Biofuel. Compost идёт на новые участки.' : 'Composter превращает культуры и другую органику в Compost и тратит топливо, например Biofuel. Compost идёт на участки и продаётся на Bazaar.',
       columns: ['Улучшение', 'Уровень'], rows: st.comp.map(r => [r.k, `${r.lvl}/${r.max}`]), view: cv,
     });
 

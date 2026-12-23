@@ -249,7 +249,7 @@ export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugPet = false, vanil
   const inst = rodItem(ctx, rod.id);
   const info = LAVA_RODS[rod.id] || {};
   const base = rod.plan.totals.master;
-  const price = id => Number(ctx.price?.(id) || 0) || null;
+  const price = id => (noMarket(ctx) ? null : Number(ctx.price?.(id) || 0) || null); // без рынка цен покупки нет
   const skill = k => Number(m.skills?.[k]?.level || 0);
   // all — улучшение не привязано к удочке (наживка): ускоряет и Vanille на Starter Lava Rod
   const sim = ({ tfc = 0, speed = 0, charm = rod.tfc.charm, all = false }) => {
@@ -269,7 +269,7 @@ export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugPet = false, vanil
   const charm = rod.tfc.charm;
   if (rod.id !== 'STARTER_LAVA_ROD') add({ key: 'charm', id: 'ENCHANTED_BOOK', name: charm ? tx`Charm ${charm} → V` : 'Charm V', have: charm >= 5, haveText: charm >= 6 ? 'Charm VI' : 'Charm V', sim: { charm: 5 },
     gives: '+10% к шансу серебра, золота и алмаза', price: price('ENCHANTMENT_CHARM_5'), req: 'Enchanting 25', locked: skill('enchanting') >= 25 ? null : 'с Enchanting 25',
-    text: noMarket(ctx) ? 'Книгу Charm V добываешь сам: Bazaar на этом профиле закрыт. Charm VI (+12%) — Chain of the End Times.' : 'Книга Charm V на Bazaar. Charm VI (+12%) — Chain of the End Times.' });
+    text: noMarket(ctx) ? 'Книги Charm I–V выпадают при рыбалке, на Anvil две одинаковые дают уровень выше. Charm VI (+12%) — Chain of the End Times.' : 'Книга Charm V на Bazaar. Charm VI (+12%) — Chain of the End Times.' });
 
   const otherLine = (inst?.upgrades || []).find(u => u.kind === 'rod' && ROD_LINES.includes(u.id) && u.id !== 'TROPHY_LINE');
   add({ key: 'line', id: 'TROPHY_LINE', name: 'Trophy Line', have: rod.tfc.line, haveText: 'стоит', sim: { tfc: TFC_SOURCES.trophyLine },
@@ -280,7 +280,7 @@ export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugPet = false, vanil
   const stone = price(PITCHIN.stone);
   if (inst && pitchSpeed) add({ key: 'reforge', id: PITCHIN.stone, name: "Reforge Pitchin'", have: inst.reforge === PITCHIN.reforge, haveText: 'стоит', sim: { speed: pitchSpeed },
     gives: tx`+${pitchSpeed} Fishing Speed`, price: stone ? stone + PITCHIN.apply : null, req: tx`Mining ${PITCHIN.mining}`, locked: skill('mining') >= PITCHIN.mining ? null : tx`с Mining ${PITCHIN.mining}`,
-    text: noMarket(ctx) ? "Камень Pitchin' Koi (с Lava Leech) и 100 000 монет за установку у Anvil или The Hex." : "Камень Pitchin' Koi (Bazaar или Lava Leech) и 100 000 монет за установку у Anvil или The Hex." });
+    text: noMarket(ctx) ? "Камень Pitchin' Koi (дроп Lava Leech) и 100 000 монет за установку у Anvil или The Hex." : "Камень Pitchin' Koi (Bazaar или Lava Leech) и 100 000 монет за установку у Anvil или The Hex." });
 
   const perStar = TFC_SOURCES.rodStar[rod.id] || 0, stars = rod.tfc.stars || 0;
   if (perStar && info.stars) add({ key: 'stars', id: rod.id, name: tx`Звёзды удочки ${stars}/${info.stars}`, have: stars >= info.stars, haveText: 'все', sim: { tfc: (info.stars - stars) * perStar },
@@ -344,7 +344,7 @@ export default {
     const { steps, odds, totals } = chosen?.plan || trophyPlan(fish, tfc, { slugPet, vanille, speed: pace.speed });
     const lvl = m.skills?.fishing?.level || 0;
     const name = id => ctx.name(id);
-    const price = id => ctx.price(id);
+    const price = id => (noMarket(ctx) ? 0 : ctx.price(id));
     const rewards = Array.isArray(tf.rewards) ? tf.rewards.map(Number) : null;
     const rankHave = r => (r.need === 'diamond' ? fish.filter(x => TIERS.every(t => x.tiers[t] > 0)).length : fish.filter(x => x.atLeast[r.need]).length);
     const ranks = TROPHY_RANKS.map(r => ({ ...r, have: rankHave(r), ready: rankHave(r) >= r.count, claimed: rewards ? rewards.includes(r.n) : null }));

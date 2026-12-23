@@ -3,8 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.119
-- guides: советы Bazaar зависят от режима профиля (`noMarket`: Ironman, Stranded, Bingo). Crimson Isle — Fetch-квест без «купи на Bazaar» (`textNoMarket`), Chocolate — кролик фракции в коллекцию, Enchanting — сыворотка без продажи, Garden — Composter без продажи лишнего, Essence — без покупки на Bazaar, Hunting — новые атрибуты и лишние осколки без Bazaar (`howNoMarket`), Mining — блок дохода по ценам рынка скрыт, Fossil — без сравнения «открыть или продать», Trophy Fishing — Hot Bait, Charm V и Pitchin' Koi без Bazaar.
-- guides/foraging-data: Sweep Booster — источник только дроп Tree Gifts, без «или Bazaar» (таблица общая для всех режимов).
+- guides: советы Bazaar зависят от режима профиля (`noMarket`: Ironman, Stranded, Bingo). Crimson Isle — Fetch-квест без «купи на Bazaar» (`textNoMarket`), Chocolate — кролик фракции в коллекцию, Enchanting — сыворотка без продажи, Garden — Composter без продажи лишнего, Essence — без покупки на Bazaar, Hunting — новые атрибуты и лишние осколки без Bazaar (`howNoMarket`), Mining — блок дохода по ценам рынка скрыт, Fossil — без сравнения «открыть или продать», Trophy Fishing — Hot Bait, Charm V и Pitchin' Koi без Bazaar и без цен покупки, Charm I–V — книги с рыбалки и Anvil (вики Charm). Essence — без колонки цены, Garden — Visitors и Composter без Bazaar, Enchanting — Guardian без аукциона.
 - guides: Hot Bait и наживка — «в инвентаре или Bait Sack» (вики Hot_Bait), было «Fishing Bag».
 
 ## 0.5.117

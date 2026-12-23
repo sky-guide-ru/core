@@ -155,7 +155,7 @@ export function build(m, ctx) {
       ] : []),
       view(dailySec, v1 && stepsTiles(dailySec)),
       view({ kind: 'table', news: 'quests', title: 'Квесты фракции', note: 'До 5 в день. Тип квеста выпадает случайно; невыгодный можно не брать.',
-        columns: ['Тип', 'Что сделать'], rows: QUEST_TYPES.map(q => [q.ru === q.name ? q.name : tx`${q.name} · ${q.ru}`, q.name === 'Rescue' && f ? tx`${q.text} Тебе — ${f.rescue}.` : q.text]) },
+        columns: ['Тип', 'Что сделать'], rows: QUEST_TYPES.map(q => [q.ru === q.name ? q.name : tx`${q.name} · ${q.ru}`, q.name === 'Rescue' && f ? tx`${q.text} Тебе — ${f.rescue}.` : (noMarket(ctx) && q.textNoMarket) || q.text]) },
         V.quests && { ...V.quests, note: 'До 5 квестов в день на доске в Community Center. Ранг квеста от D до S решает награду.' }),
       view({ kind: 'table', news: 'dojo', title: 'Dojo: испытания', note: tx`Всего ${num(dojo.total)} очков. Ранги: ${DOJO_RANKS.slice(0, -1).map(([r, p]) => tx`${r} от ${p}`).join(', ')}. Вход — с пустым инвентарём и без питомца.`,
         columns: ['Испытание', 'Очки', 'Ранг', 'До следующего', 'Что делать'], rows: dojoRows, current: weakestI >= 0 ? weakestI : undefined },
