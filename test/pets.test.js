@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PET_LADDERS, petLadder, petLadderSection, petNextStep } from '../src/guides/pets.js';
+import { PET_LADDERS, petLadder, petLadderSection, petNextStep, petWay } from '../src/guides/pets.js';
 
 const pet = (type, tier, level = 100) => ({ type, tier, level, exp: 0 });
 const ctx = (pets, o = {}) => ({
@@ -72,4 +72,52 @@ test('питомцы: Ammonite — по уровню HotM, Flying Fish его н
   assert.equal(petLadder(withHotm([], 2), 'fishing').rows.find(r => r.type === 'AMMONITE').stage, 1);
   const dol = petLadder(withHotm([pet('AMMONITE', 'LEGENDARY')], 10), 'fishing').rows.find(r => r.type === 'DOLPHIN');
   assert.ok(dol.covered, 'Ammonite закрывает Dolphin');
+});
+
+// Справочник после 0.28: питомец падает Common, редкость поднимает Kat (вики Ghoul Pet, Dolphin Pet)
+const petCat = () => {
+  const src = {
+    'drop:G0': { kind: 'drop', output: 'GHOUL;0', by: 'CRYPT_GHOUL_MONSTER', chance: 0.00025, chanceText: '0.025%' },
+    'drop:G0s': { kind: 'drop', output: 'GHOUL;0', by: 'WIKI_CRYPT_GHOUL_STRANDED', chance: 0.01, chanceText: '1%', modes: ['island'] },
+    'kat:G3': { kind: 'kat', output: 'GHOUL;3', inputs: [{ id: 'GHOUL;0', count: 1 }, { id: 'GOLDEN_POWDER', count: 7 }], coins: 400000, duration: 111600, reqNode: 'skill:taming:10' },
+    'kat:G4': { kind: 'kat', output: 'GHOUL;4', inputs: [{ id: 'GHOUL;3', count: 1 }, { id: 'GOLDEN_POWDER', count: 8 }], coins: 500000, duration: 604800, reqNode: 'skill:taming:20' },
+    'drop:G4s': { kind: 'drop', output: 'GHOUL;4', by: 'WIKI_CRYPT_GHOUL_STRANDED', chance: 0.00001, chanceText: '0.001%', modes: ['island'] },
+    'npc:D0': { kind: 'npc_shop', output: 'DOLPHIN;0', by: 'ANGLER_MARVIN_NPC', inputs: [], coins: 5000 },
+    'kat:D1': { kind: 'kat', output: 'DOLPHIN;1', inputs: [{ id: 'DOLPHIN;0', count: 1 }, { id: 'SMALL_CHARM', count: 1 }], coins: 1000, duration: 60, reqNode: 'skill:taming:1' },
+    'craft:S0': { kind: 'craft', output: 'SILVERFISH;0', inputs: [] },
+    'kat:S1': { kind: 'kat', output: 'SILVERFISH;1', inputs: [{ id: 'SILVERFISH;0', count: 1 }], coins: 100, duration: 60 },
+  };
+  const items = {};
+  for (const [id, s] of Object.entries(src)) (items[s.output] ||= { id: s.output, name: s.output, sources: [] }).sources.push(id);
+  items.GOLDEN_POWDER = { id: 'GOLDEN_POWDER', name: 'Golden Powder', sources: [] };
+  return { items, sources: Object.fromEntries(Object.entries(src).map(([k, v]) => [k, { id: k, ...v }])),
+    nodes: { 'mob:CRYPT_GHOUL_MONSTER': { name: 'Crypt Ghoul' }, 'npc:ANGLER_MARVIN_NPC': { title: 'Angler Marvin (NPC)' } } };
+};
+
+test('petWay: дроп Common и шаги Kat из справочника, без мобов другого режима', () => {
+  const w = petWay({ catalog: petCat(), adv: { mode: { id: 'normal' } } }, 'GHOUL', 4);
+  assert.match(w.how, /дроп Common с Crypt Ghoul/);
+  assert.match(w.how, /до Legendary — у Kat: 900 тыс\., 15 Golden Powder/);
+  assert.match(w.how, /Taming 20/);
+  assert.equal(w.odds, '0,025% с Crypt Ghoul');
+  assert.equal(w.coins, 900000);
+});
+
+test('petWay: NPC + Kat — с ценой NPC; крафт без подробностей оставляет текст лестницы', () => {
+  const cat = petCat();
+  const d = petWay({ catalog: cat }, 'DOLPHIN', 1);
+  assert.match(d.how, /^Common у Angler Marvin за 5 тыс\.; до Uncommon — у Kat/);
+  assert.equal(d.coins, 6000);
+  assert.equal(petWay({ catalog: cat }, 'SILVERFISH', 1), null);
+  assert.equal(petWay({ catalog: null }, 'GHOUL', 4), null);
+});
+
+test('лестница берёт «где взять» из справочника, Megalodon — из текста (справочник отстаёт)', () => {
+  const ctx = { catalog: petCat(), price: () => 0, name: id => id, m: { pets: [] }, adv: { mode: { id: 'normal' }, market: true, liquid: 0 } };
+  const L = petLadder(ctx, 'slayers', { boss: 'zombie' });
+  const g = L.rows.find(r => r.type === 'GHOUL');
+  assert.match(g.how, /дроп Common с Crypt Ghoul/);
+  const meg = PET_LADDERS.fishing.find(r => r.type === 'MEGALODON');
+  assert.equal(meg.way, false);
+  assert.match(meg.odds, /2,5%/);
 });
