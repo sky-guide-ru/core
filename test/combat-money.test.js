@@ -237,3 +237,28 @@ test('слеер: свой Magic Find в «посчитано с» и Booster Co
   assert.ok(cookie && cookie.gainPerHour > 0 && cookie.paybackHours > 0, 'Cookie даёт прибавку и окупаемость');
   assert.ok(x.luckShare > 0 && x.luckShare < 1, 'доля удачи из редких дропов');
 });
+
+test('темп этажа: свои недавние заходы, потом лучшее время, потом обычный', async () => {
+  const { floorPace } = await import('../src/market/methods/combat.js');
+  const MIN = 60_000, run = (floor, ...ats) => ats.map(a => ({ floor, at: 1_800_000_000_000 + a * MIN }));
+  assert.equal(floorPace({}, 'F7').from, null);
+  // четыре захода подряд каждые 12 минут, перерыв в 3 часа в счёт не идёт
+  const own = floorPace({ dungeons: { recentRuns: [...run('F7', 0, 12, 24, 36, 216), ...run('F6', 300, 310)] } }, 'F7');
+  assert.deepEqual([own.from, own.rate[1]], ['runs', 5]);
+  // этажи по очереди каждые 10 минут: F7 — 6 заходов в час, а не 3
+  assert.equal(floorPace({ dungeons: { recentRuns: [...run('F6', 0, 20, 40, 60), ...run('F7', 10, 30, 50, 70)] } }, 'F7').rate[1], 6);
+  assert.equal(floorPace({ dungeons: { recentRuns: run('F7', 0, 12, 24) } }, 'F7').from, null, 'двух промежутков мало');
+  // лучший заход 20 минут: больше трёх в час не выйдет
+  const slow = floorPace({ dungeons: { fastestSPlus: { 7: 20 * MIN } } }, 'F7');
+  assert.deepEqual([slow.from, slow.rate[1]], ['best', 3]);
+  assert.ok(slow.rate[0] < 3);
+});
+
+test('Year of the Witch: раз в 12 лет SkyBlock, считая от 476', async () => {
+  const { MISC_METHODS } = await import('../src/market/methods/misc.js');
+  const { sbStart, YEAR } = await import('../src/calendar/time.js');
+  const req = now => MISC_METHODS.find(x => x.id === 'year-witch').req({}, { now })[0];
+  assert.equal(req(sbStart(476, 0, 1) + 1000).ok, true);
+  assert.equal(req(sbStart(488, 0, 1) + YEAR - 1000).ok, true);
+  assert.equal(req(sbStart(477, 0, 1) + 1000).ok, false);
+});

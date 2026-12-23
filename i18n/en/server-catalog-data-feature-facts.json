@@ -41,5 +41,8 @@
  "По умолчанию 5 слотов миньонов, максимум 32: за крафт новых видов и тиров миньонов (вики Minions).": "5 minion slots by default, up to 32: for crafting new minion types and tiers (wiki Minions).",
  "Кап уровня питомцев в Taming растёт за питомцев, отданных George; выше кап — сильнее питомцы (см. гайд Taming).": "The pet level cap in Taming rises for pets given to George; a higher cap means stronger pets (see the Taming guide).",
  "Обмен 4 Enigma Soul у Enigma в Enigma's Crib: Motes и +2 Speed, +4 Mana Regen на Enigma Cloak за обмен (вики Enigma Souls).": "Trading 4 Enigma Souls with Enigma in Enigma's Crib: Motes and +2 Speed, +4 Mana Regen on the Enigma Cloak per trade (wiki Enigma Souls).",
- "Нор Mythological Ritual в час": "Mythological Ritual burrows per hour"
+ "Нор Mythological Ritual в час": "Mythological Ritual burrows per hour",
+ "Боссов Slayer в час по тирам T1–T5, вместе с призывом": "Slayer bosses per hour by tier T1–T5, including summoning",
+ "Заходов в час по этажам, с ожиданием группы": "Dungeon runs per hour by floor, including waiting for a party",
+ "Заходов Kuudra в час по тирам": "Kuudra runs per hour by tier"
 }

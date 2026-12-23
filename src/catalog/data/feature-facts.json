@@ -404,7 +404,37 @@
    "icon": "MUSEUM_PORTAL"
   }
  },
+ "rareEvents": {
+  "YEAR_OF_THE_WITCH": { "anchorYear": 476, "everyYears": 12, "src": "https://hypixelskyblock.minecraft.wiki/w/Year_of_the_Witch — весь год SkyBlock, раз в 12 лет; сверено 23.12.2026" },
+  "VOLCANIC_ERUPTION": { "everyMinutes": [120, 135], "lastsMinutes": [4, 10], "src": "https://hypixelskyblock.minecraft.wiki/w/Blazing_Volcano#Volcanic_Eruption; сверено 23.12.2026" }
+ },
  "paces": {
+  "SLAYERS": {
+   "title": "Боссов Slayer в час по тирам T1–T5, вместе с призывом", "estimate": true, "checked": "2026-12-23",
+   "zombie": [[80, 120], [60, 90], [45, 70], [35, 55], [20, 35]],
+   "spider": [[70, 100], [55, 80], [40, 60], [30, 45], [15, 25]],
+   "wolf": [[70, 100], [55, 80], [40, 60], [30, 45], [15, 25]],
+   "enderman": [[60, 90], [45, 65], [30, 45], [18, 30]],
+   "blaze": [[35, 50], [20, 30], [12, 20], [8, 14]],
+   "observed": {
+    "zombie": { "tier": 5, "range": [45, 80], "src": "https://sky.coflnet.com/tasks/revenant-slayer" },
+    "spider": { "tier": 5, "range": [37, 64], "src": "https://sky.coflnet.com/tasks/tarantula-slayer" },
+    "enderman": { "tier": 4, "range": [17, 34], "src": "https://sky.coflnet.com/tasks/t4-voidglooms" },
+    "blaze": { "tier": 4, "range": [45, 65], "src": "https://sky.coflnet.com/tasks/blaze-slayer" }
+   },
+   "src": "Диапазоны — оценка сайта для уверенной экипировки. observed — добыча в час игроков SkyCofl ÷ шанс дропа: это сильные игроки, а не обычный темп"
+  },
+  "DUNGEONS": {
+   "title": "Заходов в час по этажам, с ожиданием группы", "estimate": true, "checked": "2026-12-23",
+   "F1": [8, 12], "F2": [8, 12], "F3": [7, 11], "F4": [6, 9], "F5": [5, 6], "F6": [5, 7], "F7": [4, 5.5],
+   "M1": [8, 11], "M2": [7, 10], "M3": [6, 9], "M4": [6, 9], "M5": [5, 7], "M6": [4.5, 6.5], "M7": [3.5, 5],
+   "src": "F5, F6 и F7 — по дропу игроков SkyCofl, если они открывают Bedrock и Obsidian: https://sky.coflnet.com/tasks/f5, https://sky.coflnet.com/tasks/f6, https://sky.coflnet.com/tasks/f7 (572 ч, 403 игрока). Остальные этажи — оценка без источника"
+  },
+  "KUUDRA": {
+   "title": "Заходов Kuudra в час по тирам", "estimate": true, "checked": "2026-12-23",
+   "basic": [9, 11], "hot": [8, 12], "burning": [7, 10], "fiery": [6, 8], "infernal": [4.5, 6.5],
+   "src": "Basic и Hot — по дропу игроков SkyCofl, записей мало (по 4 ч): https://sky.coflnet.com/tasks/kuudra-t1, https://sky.coflnet.com/tasks/kuudra-t2. Burning, Fiery, Infernal — оценка без источника"
+  },
   "DIANA_BURROWS": { "title": "Нор Mythological Ritual в час", "unit": "нора", "range": [300, 500], "estimate": true, "src": "https://sky.coflnet.com/tasks/diana — Griffin Feather ≈53 в час ÷ 12,5–14,1% на нору = 375–425 нор в час; дроп мобов с поправкой на Magic Find игроков (не виден, принят ×2–3) даёт 300–500. 405 ч игры, 258 игроков, снято 23.12.2026. Шансы — https://hypixelskyblock.minecraft.wiki/w/Griffin_Burrows" }
  },
  "buffs": {

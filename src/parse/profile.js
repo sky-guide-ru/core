@@ -361,6 +361,10 @@ export async function parseMember(profile, uuid, extra = {}) {
     bossKills: bossKills(g(m, 'player_stats.kills', {})),
     bossKillKeys: bossKillKeys(g(m, 'player_stats.kills', {})),
     secrets: d.secrets || g(m, 'player_stats.dungeons.secrets', 0) || 0,
+    // Недавние заходы (Hypixel хранит их около трёх суток): этаж (null — не Catacombs, например Kuudra) и время окончания, без участников группы
+    recentRuns: (Array.isArray(d.treasures?.runs) ? d.treasures.runs : [])
+      .filter(r => Number(r?.completion_ts) > 0)
+      .map(r => ({ floor: Number(r.dungeon_tier) > 0 ? `${r.dungeon_type === 'master_catacombs' ? 'M' : 'F'}${r.dungeon_tier}` : null, at: Number(r.completion_ts) })),
   };
 
   const mc = m.mining_core || {};
