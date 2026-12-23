@@ -76,13 +76,13 @@ test('проценты банка падают по ступеням', () => {
 });
 
 test('перки мэра меняют доход методов по id и по тегу', () => {
-  assert.equal(mayorBoost({ id: 'slayer-zombie', tag: 'Slayers' }, ['Pathfinder', 'SLASHED Pricing']).factor, 1.16);
+  assert.equal(mayorBoost({ id: 'slayer-zombie', tag: 'Slayers' }, ['Pathfinder', 'SLASHED Pricing']).factor, 1.05, 'Pathfinder — это Magic Find, он уже в расчёте дропа');
   assert.equal(mayorBoost({ id: 'x', tag: 'Миньоны' }, ['TURBO MINIONS!!!']).factor, 2);
   assert.equal(mayorBoost({ id: 'farming', tag: 'Farming' }, ['Pathfinder']), null);
   assert.match(mayorNoteText(mayorBoost({ id: 'forge', tag: 'Mining' }, ['Molten Forge'])), /Cole.*\+25%/);
   const base = moneyMethods(member(), market(), {}).find(x => x.id === 'slayer-zombie');
-  const aatrox = moneyMethods(member(), market(), { mayor: 'Aatrox', perks: ['Pathfinder'] }).find(x => x.id === 'slayer-zombie');
-  assert.ok(Math.abs(aatrox.coinsPerHour - base.coinsPerHour * 1.1) < 1);
+  const aatrox = moneyMethods(member(), market(), { mayor: 'Aatrox', perks: ['SLASHED Pricing'] }).find(x => x.id === 'slayer-zombie');
+  assert.ok(Math.abs(aatrox.coinsPerHour - base.coinsPerHour * 1.05) < 1);
   assert.match(aatrox.mayorNote, /Aatrox/);
   assert.equal(base.mayorNote, null);
   const derpy = moneyMethods(member({ minions: ['INFERNO_10'] }), market(), { perks: ['TURBO MINIONS!!!'] }).find(x => x.id === 'inferno-minions');

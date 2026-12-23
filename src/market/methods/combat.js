@@ -2,7 +2,7 @@
 // Доход считается по дропу из справочника (core/catalog, см. market/loot-view.js) и живым ценам: шанс × количество × цена − расходы.
 // Темп (боссов, заходов, убийств в час) — оценка для уверенной экипировки, это единственное допущение в расчёте.
 import { createRequire } from 'node:module';
-import { dropIncome, chestValue, unitValue, RARE_CHANCE, bestMeterTarget } from '../drop-income.js';
+import { dropIncome, chestValue, unitValue, RARE_CHANCE, bestMeterTarget, mfRange } from '../drop-income.js';
 import { buyPrice } from '../flips.js';
 import { nameOf } from '../util.js';
 import { tx } from '../../../i18n/msg.js';
@@ -37,6 +37,8 @@ const fmtC = n => {
   if (a >= 1000) return tx`${Math.round(n / 1000).toLocaleString('ru-RU')} тыс.`;
   return Math.round(n).toLocaleString('ru-RU');
 };
+/** «55–70 тыс.» или одно число, если края совпали (свой Magic Find) */
+const span = ([a, b]) => { const x = fmtC(a), y = fmtC(b); return x === y ? x : tx`${x}–${y}`; };
 const pct = c => tx`${(c * 100).toLocaleString('ru-RU', { maximumFractionDigits: c < 0.001 ? 3 : 2 })}%`;
 const need = (label, cur, min, extra = {}) => ({ text: tx`${label} ${min}+`, ok: cur >= min, have: tx`у тебя ${fmtN(cur)}`, ...extra });
 const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
@@ -62,15 +64,12 @@ const hasAny = (m, ids) => { const s = ownedIds(m); return ids.some(p => (p.star
 const SLAYERS = {
   zombie: { boss: 'Revenant Horror', label: 'Zombie Slayer', place: 'склепы Graveyard в Hub', rate: [null, [80, 120], [60, 90], [45, 70], [35, 55], [20, 35]], from: null, t5: 7 },
   spider: { boss: 'Tarantula Broodfather', label: 'Spider Slayer', place: 'Spider\'s Den', rate: [null, [70, 100], [55, 80], [40, 60], [30, 45], [15, 25]], from: ['zombie', 2], t5: 7 },
-  wolf: { boss: 'Sven Packmaster', label: 'Wolf Slayer', place: 'Howling Cave в The Park', rate: [null, [70, 100], [55, 80], [40, 60], [30, 45]], from: ['spider', 2] },
+  wolf: { boss: 'Sven Packmaster', label: 'Wolf Slayer', place: 'Howling Cave в The Park', rate: [null, [70, 100], [55, 80], [40, 60], [30, 45], [15, 25]], from: ['spider', 2], t5: 7 },
   enderman: { boss: 'Voidgloom Seraph', label: 'Enderman Slayer', place: 'Void Sepulture в The End', rate: [null, [60, 90], [45, 65], [30, 45], [18, 30]], from: ['wolf', 4] },
   blaze: { boss: 'Inferno Demonlord', label: 'Blaze Slayer', place: 'Smoldering Tomb на Crimson Isle', rate: [null, [35, 50], [20, 30], [12, 20], [8, 14]], from: ['enderman', 3] },
 };
 // Если в профиле нет счётчика убийств по тирам: какой уровень слеера почти наверняка значит, что тир уже убит
 const KILLED_BY_LEVEL = [0, 1, 2, 3, 4, 7];
-// Magic Find: свой (calc/magic-find.js, подставляет analysis/money.js), а если профиль не виден — типичный диапазон [осторожно, хорошо]
-export const MF_RANGE = [60, 200];
-const mfRange = o => (o?.magicFind != null ? [o.magicFind, o.magicFind] : MF_RANGE);
 
 /** Убит ли тир t (1–5) этого слеера. */
 export function slayerKilled(m, key, t) {
@@ -95,12 +94,14 @@ export function slayerTiers(ctx, m, key, o = {}) {
   if (!data) return [];
   const level = slayerLvl(m, key);
   const out = [];
+  // свой Magic Find — общий плюс уровни этого слеера: против других боссов они не действуют (вики Magic_Find)
+  const [mfLo, mfHi] = mfRange(o, `slayer-${key}`, m);
   for (let t = 1; t <= data.cost.length; t++) {
+    if (!def.rate[t]) continue; // тир есть в справочнике, а темпа для него ещё нет: не считаем, но и остальные тиры не теряем
     const drops = data.drops.filter(d => d.chance[t - 1] != null && d.qty[t - 1] != null && d.lvl <= level)
       .map(d => ({ id: d.id, name: d.name, qty: d.qty[t - 1], chance: d.chance[t - 1] }));
     const locked = data.drops.filter(d => d.chance[t - 1] != null && d.lvl > level).map(d => ({ name: d.name, id: d.id, lvl: d.lvl }));
     const [lo, hi] = def.rate[t];
-    const [mfLo, mfHi] = mfRange(o);
     const a = dropIncome(ctx, drops, { perHour: lo, cost: data.cost[t - 1], magicFind: mfLo });
     const b = dropIncome(ctx, drops, { perHour: hi, cost: data.cost[t - 1], magicFind: mfHi });
     // RNG-метр: с T3 каждый босс добавляет Slayer XP в шкалу выбранного предмета (вики). Берём самую выгодную цель.
@@ -145,7 +146,7 @@ function slayerCompute(key) {
       // проигранные попытки съедают квест и время: доход × доля побед (по своим попыткам на этом тире, от 3)
       ...(winRate != null && winRate < 1 ? { coinsPerHour: Math.round(mid(best) * winRate), range: [Math.round(best.low * winRate), Math.round(best.high * winRate)] } : {}),
       tierInfo, tierUnproven: !tierInfo.proven, actionRate: best.rate, actionLabel: 'боссов',
-      detail: tx`${tierInfo.proven ? tx`Считаем по тиру, который ты проходишь: ${def.boss} T${best.tier} (побед ${fmtN(kills(best.tier))}${winRate != null && winRate < 1 ? tx`, ${Math.round(winRate * 100)}% попыток` : ''}).` : tx`Ни один тир ещё не пройден 5 раз: считаем ${def.boss} T${best.tier}, если начнёшь его проходить.`}${goal ? tx` Цель: T${goal.tier} ≈ ${fmtC(mid(goal))}/ч${goalPlan ? tx` — ${VERDICT[goalPlan.verdict] || 'оценка силы не готова'}` : ''}${kills(goal.tier) || attempts(goal.tier) ? tx` (побед ${fmtN(kills(goal.tier))} из ${fmtN(attempts(goal.tier))})` : ''}.` : ''} С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${fmtC(best.rare[0])}–${fmtC(best.rare[1])} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки. Шансы редких дропов с вики умножены на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} ${best.mf[0] === best.mf[1] ? ' (твой, по снаряжению и аксессуарам)' : ' (в профиле его не видно)'}.${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} боссов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} боссов и добавляет ≈${fmtC(best.meter.lift[0])}–${fmtC(best.meter.lift[1])} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
+      detail: tx`${tierInfo.proven ? tx`Считаем по тиру, который ты проходишь: ${def.boss} T${best.tier} (побед ${fmtN(kills(best.tier))}${winRate != null && winRate < 1 ? tx`, ${Math.round(winRate * 100)}% попыток` : ''}).` : tx`Ни один тир ещё не пройден 5 раз: считаем ${def.boss} T${best.tier}, если начнёшь его проходить.`}${goal ? tx` Цель: T${goal.tier} ≈ ${fmtC(mid(goal))}/ч${goalPlan ? tx` — ${VERDICT[goalPlan.verdict] || 'оценка силы не готова'}` : ''}${kills(goal.tier) || attempts(goal.tier) ? tx` (побед ${fmtN(kills(goal.tier))} из ${fmtN(attempts(goal.tier))})` : ''}.` : ''} С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${span(best.rare)} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки. Весь дроп с вики умножен на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} ${best.mf[0] === best.mf[1] ? '(твой, вместе с уровнем этого Slayer)' : '(в профиле его не видно)'}.${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} боссов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} боссов и добавляет ≈${span(best.meter.lift)} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: best.rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.qty, unit: r.unit, perKill: Math.round(r.perKill), perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.rare })),
     };
@@ -320,7 +321,7 @@ function kuudraReq(tier) {
 // ---------------- фарм мобов ----------------
 
 const MOBS = {
-  zealot: { rate: [500, 900], coins: 15 },
+  zealot: { rate: [500, 900], coins: 15, mf: true },
   ghost: { rate: [300, 600], coins: 0, mf: true },
   automaton: { rate: [150, 300], coins: 10, mf: true },
 };
@@ -329,7 +330,7 @@ function mobCompute(key, extra = '') {
   return (ctx, m, o) => {
     const def = MOBS[key];
     const [lo, hi] = def.rate;
-    const [mfLo, mfHi] = def.mf ? mfRange(o) : [0, 0];
+    const [mfLo, mfHi] = def.mf ? mfRange(o, `mobs-${key}`, m) : [0, 0];
     const drops = lootOf(ctx)?.mobs[key] || [];
     const a = dropIncome(ctx, drops, { perHour: lo, cost: -def.coins, magicFind: mfLo });
     const b = dropIncome(ctx, drops, { perHour: hi, cost: -def.coins, magicFind: mfHi });
@@ -337,7 +338,7 @@ function mobCompute(key, extra = '') {
     const top = b.rows.slice(0, 5);
     return {
       coinsPerHour: Math.round((a.perHour + b.perHour) / 2), range: [Math.round(a.perHour), Math.round(b.perHour)], actionRate: def.rate, actionLabel: 'убийств',
-      detail: tx`С одного моба в среднем ${fmtC(a.perKill + def.coins)}: частые дропы ${fmtC(a.steadyPerKill + def.coins)}${b.rarePerKill > 0 ? tx`, редкие ${fmtC(a.rarePerKill)}${def.mf ? tx`–${fmtC(b.rarePerKill)} (Magic Find ${mfLo}–${mfHi})` : ''}` : ', редких дропов нет'}. Темп ${fmtN(lo)}–${fmtN(hi)} убийств в час. Самое ценное: ${top.map(r => tx`${r.name} (${pct(r.chance)}, ${fmtC(r.unit)})`).join(', ')}.${b.capped.length ? tx` Рынок не заберёт всё сразу: ${b.capped.join(', ')}, продавай частями.` : ''} ${extra}`.trim(),
+      detail: tx`С одного моба в среднем ${fmtC(a.perKill + def.coins)}: частые дропы ${fmtC(a.steadyPerKill + def.coins)}${b.rarePerKill > 0 ? tx`, редкие ${span([a.rarePerKill, b.rarePerKill])}` : ', редких дропов нет'}${def.mf ? tx`; дроп умножен на Magic Find ${mfLo === mfHi ? tx`${mfLo} (твой)` : tx`${mfLo}–${mfHi} (в профиле его не видно)`}` : ''}. Темп ${fmtN(lo)}–${fmtN(hi)} убийств в час. Самое ценное: ${top.map(r => tx`${r.name} (${pct(r.chance)}, ${fmtC(r.unit)})`).join(', ')}.${b.capped.length ? tx` Рынок не заберёт всё сразу: ${b.capped.join(', ')}, продавай частями.` : ''} ${extra}`.trim(),
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: b.rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.qty, unit: r.unit, perKill: Math.round(r.perKill), perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.rare })),
     };
@@ -434,7 +435,7 @@ export const COMBAT_METHODS = [
     desc: 'Zealot в Dragon\'s Nest: Ender Pearl с каждого, а примерно один из 420 — Special Zealot с гарантированным Summoning Eye.',
     req: m => [need('Combat', skill(m, 'combat'), 12, { text: 'Combat 12+ (вход в The End)' }),
       { text: 'Оружие по площади (Juju Shortbow, Terminator, Hyperion)', ok: hasAny(m, ['JUJU_SHORTBOW', 'TERMINATOR', 'HYPERION', 'ASTRAEA', 'VALKYRIE', 'SCYLLA']), soft: true, buy: ['JUJU_SHORTBOW'] }],
-    compute: mobCompute('zealot', 'Шанс Special Zealot около 1 из 420, питомец Ender Dragon и Zealot-бонусы не учтены.'),
+    compute: mobCompute('zealot', 'Шанс Special Zealot около 1 из 420, на Summoning Eye с него Magic Find не действует, питомец Ender Dragon и Zealot-бонусы не учтены.'),
     drops: ['SUMMONING_EYE', 'ENCHANTED_ENDER_PEARL'],
   },
   {

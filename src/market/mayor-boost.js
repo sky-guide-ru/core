@@ -7,7 +7,7 @@ import { tx } from '../../i18n/msg.js';
 
 export const MAYOR_RULES = [
   // Aatrox — слееры
-  { perk: 'Pathfinder', mayor: 'Aatrox', tags: ['Slayers'], factor: 1.1, note: 'редкие дропы с боссов выпадают на 20% чаще' },
+  { perk: 'Pathfinder', mayor: 'Aatrox', tags: ['Slayers'], ids: ['mobs-zealot', 'mobs-ghost', 'mobs-automaton', 'scatha', 'goblins', 'crimson-mobs'], factor: 1, note: '+20 Magic Find, против боссов Slayer +40 (уже в доходе)' },
   { perk: 'SLASHED Pricing', mayor: 'Aatrox', tags: ['Slayers'], factor: 1.05, note: 'квесты слееров вдвое дешевле' },
   // Paul — данжи
   { perk: 'Marauder', mayor: 'Paul', tags: ['Dungeons'], factor: 1.1, note: 'сундуки в данжах на 20% дешевле' },

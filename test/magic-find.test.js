@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { combatMf, combatNext, slayerMf, petScoreMf, cinderbatLevel, loreMf, loreMfOn, bestiaryTiers, magicFind, MF_CAP } from '../src/calc/magic-find.js';
+import { combatMf, combatNext, slayerMf, petScoreMf, cinderbatLevel, loreMf, loreMfOn, bestiaryTiers, magicFind, mfAgainstSlayer, MF_CAP } from '../src/calc/magic-find.js';
 
 test('Combat: +20 MF к 60 уровню, по брекетам', () => {
   assert.equal(combatMf(0), 0);
@@ -57,16 +57,21 @@ test('magicFind: источники, советы по цене за 1 MF, по�
   const r = magicFind(m, { price: id => P[id] });
   const by = Object.fromEntries(r.sources.map(s => [s.key, s.mf]));
   assert.equal(by.combat, 20);
-  assert.equal(by.slayers, 17);
   assert.equal(by.accessories, 1);
   assert.equal(by.looting, 20);
   assert.equal(by.cinderbat, 1.5);
-  assert.equal(r.total, 59.5);
+  // уровни Slayer — только против своего босса: в итог не входят, показаны отдельно (вики Magic_Find)
+  assert.equal(by.slayers, undefined);
+  assert.deepEqual(r.slayers, { zombie: 10, spider: 7 });
+  assert.deepEqual(r.situational.map(s => [s.label, s.mf, s.on]), [['Zombie Slayer 9', 10, 'Revenant Horror'], ['Spider Slayer 7', 7, 'Tarantula Broodfather']]);
+  assert.equal(r.total, 42.5);
+  assert.equal(mfAgainstSlayer(r.total, 'zombie', 9), 52.5);
+  assert.equal(mfAgainstSlayer(495, 'zombie', 9), MF_CAP);
   assert.equal(r.cap, MF_CAP);
-  assert.equal(r.goal, 20 + 56 + 13 + 1.5 + 25 + 5 + 15.5);
+  assert.equal(r.goal, 20 + 13 + 1.5 + 25 + 5 + 15.5);
   assert.match(r.sources.find(s => s.key === 'looting').label, /Looting VI на Terminator$/);
   // Дешевле за 1 MF — выше; бесплатные уровни — в конце
-  assert.deepEqual(r.next.map(n => n.key), ['cinderbat', 'ANGUISH_ARTIFACT', 'looting', 'slayer']);
+  assert.deepEqual(r.next.map(n => n.key), ['cinderbat', 'ANGUISH_ARTIFACT', 'looting']);
   assert.ok(r.temp.every(t => t.active));
   assert.equal(magicFind(null), null);
 });

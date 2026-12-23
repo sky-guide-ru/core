@@ -4,6 +4,7 @@
 // Доход — тот же def.compute способа: статы вариантов прибавляются к статам профиля (patch), считаем заново.
 import { methodCandidates, mergePatch } from './method-upgrades.js';
 import { GEM_STRENGTH } from './methods/mining.js';
+import { methodMf } from '../calc/magic-find.js';
 
 const GROUP_ORDER = ['Темп', 'Инструмент', 'Броня', 'Камни', 'Equipment', 'Питомец', 'HotM', 'Magic Find'];
 
@@ -91,7 +92,7 @@ export function loadoutQuote(def, member, ctx, opts, computed, slots, picks = {}
     now: Math.round(now), income: Math.round(income), cost, unpriced: unpriced(picks),
     paybackHours: cost && income > now ? Math.round(cost / (income - now)) : null,
     best, bestIncome: Math.round(run(best)), bestCost: costOf(best),
-    slots: view, stats: loadoutStats(def, computed, mergePatch(opts, patchesOf(picks), base), opts, base),
+    slots: view, stats: loadoutStats(def, computed, mergePatch(opts, patchesOf(picks), base), opts, base, member),
   };
   const tick = gemTicks(computed, mergePatch(opts, patchesOf(picks), base));
   if (tick) out.tick = tick;
@@ -99,7 +100,7 @@ export function loadoutQuote(def, member, ctx, opts, computed, slots, picks = {}
 }
 
 // Статы, которые входят в расчёт способа: сейчас и с набором
-function loadoutStats(def, computed, o, opts, base) {
+function loadoutStats(def, computed, o, opts, base, member) {
   const st = computed?.gemStats;
   if (st) {
     const g = o.gemExtra || {};
@@ -113,7 +114,7 @@ function loadoutStats(def, computed, o, opts, base) {
     const was = Number(opts.farmingFortune ?? base.farmingFortune) || 0;
     return [{ key: 'ff', label: 'Farming Fortune', now: Math.round(was), value: Math.round(Number(o.farmingFortune ?? was)) }];
   }
-  if (opts.magicFind != null) return [{ key: 'mf', label: 'Magic Find', now: Math.round(opts.magicFind), value: Math.round(o.magicFind ?? opts.magicFind) }];
+  if (opts.magicFind != null) return [{ key: 'mf', label: 'Magic Find', now: Math.round(methodMf(def.id, member, opts.magicFind, opts.perks)), value: Math.round(methodMf(def.id, member, o.magicFind ?? opts.magicFind, opts.perks)) }];
   return [];
 }
 

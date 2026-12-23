@@ -133,5 +133,6 @@
  "Осталось {0} опыта слеера (T{1} даёт {2}).{3}{4} {5}": "{0} slayer XP left (T{1} gives {2}).{3}{4} {5}",
  "Один квест — {0}, все — ~{1}": "One quest costs {0}, all of them ~{1}",
  "Квест — {0}": "Quest: {0}",
- " На T{0} монет пока нет — бей T{1}: квест {2}, {3} опыта за босса.": " Not enough coins for T{0} yet — do T{1}: quest {2}, {3} XP per boss."
+ " На T{0} монет пока нет — бей T{1}: квест {2}, {3} опыта за босса.": " Not enough coins for T{0} yet — do T{1}: quest {2}, {3} XP per boss.",
+ "Средний доход с одного босса T{0} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Твой Magic Find +{1} уже учтён: он увеличивает весь дроп с босса.": "Average income from one T{0} boss at current prices: chance × amount × price. Rare items don't drop every time, so a short run gives less and a long run evens out. Your Magic Find +{1} is already counted: it increases all drops from the boss."
 }
