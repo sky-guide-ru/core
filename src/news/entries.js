@@ -14,11 +14,10 @@
 
 export const NEWS = [
   {
-    id: '2026-12-23-stranded', date: '2026-12-23', kind: 'fix', title: 'Гайды для профиля Stranded',
+    id: '2026-12-23-stranded', date: '2026-12-23', kind: 'better', title: 'Гайды для профиля Stranded',
     items: [
-      'Шаги в [гайдах](guides) зовут нужного NPC через меню Island NPCs и пишут условие вызова.',
-      'Dungeons, Crimson Isle, Rift, Mining и другие места вне острова помечены как недоступные на Stranded.',
-      'Fairy Souls на Stranded не обмениваются: Tia в меню Island NPCs нет.',
+      'Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.',
+      'Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.',
     ],
   },
   {

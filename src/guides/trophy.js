@@ -566,9 +566,11 @@ export default {
     sections.splice(0, sections.length, ...rest.slice(0, at), ...where, ...rest.slice(at));
     // Без входа на Crimson Isle советы про лаву невыполнимы: один шаг — открыть остров
     const combat = m.skills?.combat?.level || 0;
-    // Stranded: только Private Island и Garden (вики Stranded) — Crimson Isle не открыть вовсе
+    // Stranded: Crimson Isle не открыть, но лава есть на своём острове — Odger из меню Island NPCs даёт Starter Lava Rod
+    // (вики Stranded, Lava Fishing и Trophy Fishing; условие вызова — справочник, npc:ODGER_NPC.strandedMenu)
+    const odger = ctx.catalog?.nodes?.['npc:ODGER_NPC']?.strandedMenu;
     const closed = !m.guest && m.mode?.id === 'island' && !counts.species
-      ? { title: 'На Stranded Crimson Isle недоступен', why: 'Этот профиль ходит только между Private Island и Garden, а Trophy Fish ловится в лаве Crimson Isle.', priority: 40 }
+      ? { title: 'Trophy Fish на Stranded — в лаве своего острова', why: odger ? tx`Вызови Odger через SkyBlock Menu → Island NPCs (условие: ${odger}) и возьми у него Starter Lava Rod. Условия части видов здесь свои.` : 'Вызови Odger через SkyBlock Menu → Island NPCs и возьми у него Starter Lava Rod. Условия части видов здесь свои.', priority: 40 }
       : !m.guest && combat < CRIMSON_COMBAT && !counts.species
       ? { title: tx`Открой Crimson Isle: Combat ${CRIMSON_COMBAT}`, why: tx`Trophy Fish ловится только в лаве Crimson Isle, а вход туда — с Combat ${CRIMSON_COMBAT}. Сейчас Combat ${combat}.`, priority: 80 }
       : null;

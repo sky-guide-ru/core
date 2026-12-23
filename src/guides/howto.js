@@ -18,7 +18,7 @@ const SLAYER = [
   viaMenu(step('Возьми квест', 'Поговори с Maddox the Slayer в Hub (или позвони по Maddox Batphone), выбери босса и тир, оплати квест.'),
     'MADDOX_THE_SLAYER_NPC', need => tx`Вызови Maddox the Slayer на свой остров: SkyBlock Menu → Island NPCs (условие: ${need}). Выбери босса и тир, оплати квест.`),
   island(step('Убивай мобов в зоне босса', 'Над хотбаром появится шкала: она заполняется за убийства мобов этого вида. Нужная зона указана в разделе «Где и как».'),
-    step('Убивай мобов этого вида на острове', 'Над хотбаром появится шкала: она заполняется за убийства мобов этого вида. На Stranded монстры появляются на твоём острове в темноте.')),
+    step('Убивай мобов этого вида на острове', 'Над хотбаром появится шкала: она заполняется за убийства мобов этого вида. На Stranded монстры появляются на твоём острове в темноте, волки — в Taiga Biome, Blaze — в Nether Biome (их меняет Biome Stick).')),
   step('Убей босса', 'Когда шкала заполнится, босс появится рядом с тобой. Механики тира — в таблице «Тиры босса». Если не успел или умер, квест сгорает.'),
   step('Забери опыт и дроп, бери следующий квест', 'Опыт слеера начисляется сразу. Новый квест — снова у Maddox или по Batphone.'),
   step('Поставь цель RNG-метра', 'В меню Maddox выбери редкий дроп в RNG Meter: каждый босс копит очки, и при полной шкале предмет выпадет гарантированно.'),
@@ -63,11 +63,13 @@ export const HOWTO = {
     step('Качай репутацию', 'Каждый день бери 5 квестов фракции на доске в её городе: репутация открывает следующие тиры.'),
   ],
   bestiary: [
-    step('Включи счёт', 'Поговори с Bramass Beastslayer у Grandma\'s House на холме в Spider\'s Den: до этого убийства в Bestiary не идут.'),
+    island(step('Включи счёт', 'Поговори с Bramass Beastslayer у Grandma\'s House на холме в Spider\'s Den: до этого убийства в Bestiary не идут.'),
+      step('Включи счёт', 'Bramass Beastslayer в меню Island NPCs нет. Идут ли убийства в Bestiary на Stranded — не проверено.')),
     step('Начни с новых семейств', 'Первые уровни у ещё не тронутых мобов стоят 1–20 убийств. Таблица «До вехи» ниже показывает самые быстрые.'),
     step('Бей своих основных мобов', 'Каждый уровень даёт +3 Magic Find и +3 Strength против этого семейства: на мобах для фарма и слееров это заметно.'),
     step('Забирай награды вех', 'SkyBlock Menu → Your Skills → Combat → Bestiary → Milestones: +1 Health за веху и Combat XP каждые 5 вех.'),
-    step('Не пропускай события', 'Spooky Festival, Diana и Season of Jerry: у их мобов первые уровни почти бесплатные, но только пока идёт событие.'),
+    island(step('Не пропускай события', 'Spooky Festival, Diana и Season of Jerry: у их мобов первые уровни почти бесплатные, но только пока идёт событие.'),
+      step('Не пропускай события', 'Мобы Spooky Festival появляются и на острове Stranded: их первые уровни почти бесплатные, но только пока идёт событие.')),
   ],
   crimson: [
     step('Доберись до острова', 'Нужен Combat 22. На Crimson Isle ведёт лаунчпад в глубине Spider\'s Den, дальше /warp nether.'),
@@ -92,7 +94,8 @@ export const HOWTO = {
       'ODGER_NPC', need => tx`На Stranded лава — на своём острове. Вызови Odger через Island NPCs (условие: ${need}) и возьми у него Starter Lava Rod. Условия видов здесь свои.`,
       'Возьми лавовую удочку у Odger'),
     step('Подними Trophy Chance', 'Hunter Armor и зуб Odger (бесплатно за ранги Odger), Hot Bait в Fishing Bag, Trophy Line у Roddy, питомец Kuudra. Стат умножает шанс каждого вида.', ['HOT_BAIT', 'TROPHY_LINE']),
-    step('Выполни условие вида', 'Встань в нужную зону или выполни приём (гейзер, высота 8 блоков, 20 секунд ожидания, наживка Obfuscated). Условия всех 18 видов — в таблице ниже.'),
+    island(step('Выполни условие вида', 'Встань в нужную зону или выполни приём (гейзер, высота 8 блоков, 20 секунд ожидания, наживка Obfuscated). Условия всех 18 видов — в таблице ниже.'),
+      step('Выполни условие вида', 'На Stranded у части видов свои условия, а таблица ниже — для Crimson Isle. Свои условия Stranded здесь пока не проверены.')),
     viaMenu(step('Сдавай Odger', 'Odger на вершине Blazing Volcano засчитывает виды и тиры, выдаёт награды рангов и разделывает рыбу на Magmafish.'),
       'ODGER_NPC', need => tx`Odger из меню Island NPCs (условие: ${need}) засчитывает виды и тиры и выдаёт награды рангов.`),
     step('Иди по плану', 'План ниже: сначала новые виды, потом серебро (Adept), золото (Expert) и алмаз (Master), внутри — от самых быстрых.'),
@@ -161,7 +164,8 @@ export const HOWTO = {
   essence: [
     step('Посмотри, что есть', 'Essence лежат на счёте профиля, а не в инвентаре. Сайт показывает их в разделе «Запасы» → «Essence» и в таблице ниже.'),
     step('Поставь звёзды', 'Меню Essence Crafting: положи предмет, и меню покажет цену следующей звезды. Начни с того, чем пользуешься каждый день: оружие и броня.'),
-    step('Купи перки', 'Открой магазин нужной Essence и бери перки по порядку уровней. Wither Essence в первую очередь — на Forbidden-перки: статы навсегда.'),
+    viaMenu(step('Купи перки', 'Открой магазин нужной Essence и бери перки по порядку уровней. Wither Essence в первую очередь — на Forbidden-перки: статы навсегда.'),
+      'MALIK_NPC', need => tx`Wither и Undead Essence Shop открывает Malik из меню Island NPCs (условие: ${need}). Бери перки по порядку уровней.`),
     market(step('Докупай на Bazaar', 'С Catacombs 20 недостающую Essence можно купить на Bazaar (Forest — без требования). Сравни цену звезды с разницей в цене предмета со звёздами и без.', ['ESSENCE_WITHER']), null),
   ],
   hunting: [
@@ -200,11 +204,13 @@ export const HOWTO = {
     step('Качай сотрудников до капа', 'Сначала младших: при равном уровне у них +1 Chocolate/с дешевле. Кап растёт с престижем.'),
     step('Включай Time Tower', 'С престижа 2. Заряд копится 8 часов, держи не больше трёх: включай, когда играешь.'),
     step('Делай престиж', 'Когда накопишь нужный Chocolate с прошлого престижа, подними уровень фабрики: множитель и кап вырастут. Перед этим потрать лишнее в Chocolate Shop.'),
-    step('Собирай кроликов', 'Весной — яйца Hoppity (лучше в Crystal Hollows), круглый год — резиденты на островах и бродячие кролики в окне фабрики.', ['EGGLOCATOR']),
+    viaMenu(step('Собирай кроликов', 'Весной — яйца Hoppity (лучше в Crystal Hollows), круглый год — резиденты на островах и бродячие кролики в окне фабрики.', ['EGGLOCATOR']),
+      'HOPPITY_NPC', need => tx`Hoppity вызывается через SkyBlock Menu → Island NPCs (условие: ${need}). Бродячие кролики в окне фабрики — круглый год.`),
   ],
   collectibles: [
     step('Отметь собранные феи', 'Hypixel отдаёт только число собранных Fairy Souls. Открой остров ниже и нажми «Нашёл» у собранных (или «Отметить весь остров») — останутся только недостающие.'),
-    step('Иди по маршруту', 'Души внутри острова отсортированы маршрутом от варпа. В подсказке: от какого /warp идти, сколько блоков и в какую сторону, на какой высоте. Кнопка 📍 копирует координаты для мода с вэйпоинтами.'),
+    island(step('Иди по маршруту', 'Души внутри острова отсортированы маршрутом от варпа. В подсказке: от какого /warp идти, сколько блоков и в какую сторону, на какой высоте. Кнопка 📍 копирует координаты для мода с вэйпоинтами.'),
+      step('Маршрут не для Stranded', 'Души разложены по островам, куда со Stranded не попасть: маршрут ниже — для обычных профилей.')),
     island(step('Меняй феи у Tia', 'Каждые 5 душ — обмен у Tia the Fairy в Hub: SkyBlock XP, а на некоторых обменах слот Backpack.'),
       step('Fairy Souls на Stranded', 'Обменять их нельзя: Tia в меню Island NPCs нет. Души нужны только для бонуса сета Fairy Armor.')),
     step('Собирай контакты Abiphone', 'С телефоном в инвентаре подойди к NPC и поговори. Сначала — те, что без условий, потом выполняй условия из списка.'),
@@ -237,7 +243,8 @@ HOWTO.carnival = [
 HOWTO.spook = [
   step('Дождись октября', 'The Great Spook идёт около двух недель в реальный Хэллоуин. Нужны Combat 10 и 10 часов игры на профиле.'),
   island(step('Поговори с Tyashoi Alchemist', 'Он стоит у Alchemy Shop в Hub и меняет странные предметы на вещи с Fear.'), null),
-  step('Собери Fear', 'Каждый Fear сокращает ожидание Primal Fear на 3 секунды. Сначала броня и экипировка: по 5 Fear за вещь.'),
+  island(step('Собери Fear', 'Каждый Fear сокращает ожидание Primal Fear на 3 секунды. Сначала броня и экипировка: по 5 Fear за вещь.'),
+    step('Собери Fear', 'Fear дают в основном вещи Tyashoi Alchemist, а его в меню Island NPCs нет. Как собрать Fear на Stranded — не проверено.')),
   step('Убивай Primal Fear', 'Бей любых мобов: Primal Fear появляется с шансом 10%. После него приходит воплощение со своим условием победы.'),
   island(step('Меняй Dark Candy', 'Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.', ['DARK_CANDY']), null),
 ];
@@ -254,22 +261,18 @@ HOWTO.diana = [
 /** Секция «Как это делать — пошагово» для гайда (или null). */
 // Гайды, переделанные по «Шаблону гайда v1» (docs/guide-template.md): шаги карточками в ряд
 const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy', 'combat', 'slayer-zombie', 'slayer-spider', 'slayer-wolf', 'slayer-enderman', 'slayer-blaze', 'slayer-vampire']);
-/**
- * @param {string} id  id гайда
- * @param {{ id?: string, market?: boolean }} [mode]  тип профиля (lib/profile-mode.js): без рынка шаги с Bazaar и аукционом заменяются
- */
 // Гайды о местах, куда со Stranded не попасть (только Private Island и Garden — вики Stranded; Museum закрыт —
 // feature-facts.json, Mythological Ritual и The Forge недоступны — вики Stranded, Events и Mayors): вместо шагов — одна причина
 const STRANDED_AWAY = {
   dungeons: 'Catacombs и Dungeon Hub', kuudra: 'Kuudra на Crimson Isle', crimson: 'Crimson Isle', 'slayer-vampire': 'Rift',
-  mining: 'Dwarven Mines и Crystal Hollows', forge: 'The Forge', foraging: 'Galatea', hunting: 'Galatea',
+  mining: 'Dwarven Mines и Crystal Hollows', forge: 'The Forge', foraging: 'Galatea, о которой этот гайд', hunting: 'Galatea',
   dragons: "Dragon's Nest в The End", 'dragon-superior': "Dragon's Nest в The End", rift: 'Rift', carnival: 'Carnival в Hub',
-  diana: 'Мифологический ритуал (он идёт только в Hub)', museum: 'Museum',
+  diana: 'Mythological Ritual (он идёт только в Hub)', museum: 'Museum',
 };
 
 /**
  * @param {string} id гайд
- * @param {{ id: string, market?: boolean }} [mode] режим профиля (lib/profile-mode.js)
+ * @param {{ id?: string, market?: boolean }} [mode]  тип профиля (lib/profile-mode.js): без рынка шаги с Bazaar и аукционом заменяются
  * @param {{ nodes?: object }} [cat] справочник: условия вызова NPC на Stranded
  */
 export function howtoSection(id, mode, cat) {
@@ -282,7 +285,7 @@ export function howtoSection(id, mode, cat) {
     let x = s;
     if (mode?.id === 'island' && 'island' in x) {
       x = x.island;
-      if (x?.npc) { const { npc, ...rest } = x; x = { ...rest, text: x.text(cat?.nodes?.[`npc:${npc}`]?.strandedMenu || 'смотри в самом меню') }; }
+      if (x?.npc) { const { npc, ...rest } = x; x = { ...rest, text: x.text(cat?.nodes?.[`npc:${npc}`]?.strandedMenu || 'указано в самом меню') }; }
     }
     if (mode?.id === 'bingo' && 'bingo' in x) x = x.bingo;
     if (x && mode?.market === false && 'noMarket' in x) x = x.noMarket;

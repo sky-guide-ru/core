@@ -869,7 +869,6 @@
  "Зелья больше не попадают в [«Что продать»](stash/sell) под одной общей ценой.": "Potions no longer appear in [“What to sell”](stash/sell) under one shared price.",
  "Аксессуары, которых нет на аукционе, в [Аксессуарах](accessories#acc-planner) стоят отдельно и не занимают бюджет.": "In [Accessories](accessories#acc-planner), items missing from the Auction House are listed separately and don't use the budget.",
  "Гайды для профиля Stranded": "Guides for Stranded profiles",
- "Шаги в [гайдах](guides) зовут нужного NPC через меню Island NPCs и пишут условие вызова.": "Steps in [guides](guides) summon the right NPC via the Island NPCs menu and show the requirement.",
- "Dungeons, Crimson Isle, Rift, Mining и другие места вне острова помечены как недоступные на Stranded.": "Dungeons, Crimson Isle, Rift, Mining and other places off the island are marked as unavailable on Stranded.",
- "Fairy Souls на Stranded не обмениваются: Tia в меню Island NPCs нет.": "Fairy Souls can't be exchanged on Stranded: Tia is not in the Island NPCs menu."
+ "Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.": "Steps in [guides](guides) explain how to summon the right NPC via Island NPCs and show the requirement.",
+ "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable."
 }
