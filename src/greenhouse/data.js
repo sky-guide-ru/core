@@ -1,6 +1,5 @@
 // Данные раздела «Greenhouse»: мутации справочника (рецепт, почва, рост, урожай), ступени развития,
-// схемы вики и лучшая найденная посадка. Факты — из справочника (страница вики Mutations), ничего не вписано руками,
-// кроме двух особых случаев ниже.
+// схемы вики и лучшая найденная посадка. Факты — из справочника (страница вики Mutations и data/mutation-facts.json).
 import fs from 'node:fs';
 import { card, nameOf } from '../guides/catalog-kit.js';
 import { spots, prune, SIZE } from './grid.js';
@@ -12,8 +11,6 @@ const strip = s => String(s || '').replace(/§./g, '');
 
 // Огонь — не предмет, а блок рядом: справочник его не знает, показываем значком Flint and Steel
 export const FIRE = 'FLINT_AND_STEEL';
-// Shellfruit не вырастает от соседей: Turtlellini взрывают с помощью Blastberry (вики, Mutations)
-const MADE_FROM = { SHELLFRUIT: ['TURTLELLINI', 'BLASTBERRY'] };
 // Особые условия мутаций без соседей (справочник хранит их по-английски)
 export const CONDITION = {
   '0 adjacent crops': 'рядом нет ни одного растения',
@@ -42,12 +39,14 @@ export function greenhouseData(cat) {
   for (const s of rows) {
     const c = card(cat, s.output), name = strip(c.name);
     const inputs = (s.inputs || []).map(i => ({ id: i.id, name: label(i.id), cells: i.count, plants: i.plants || i.count }));
-    if (s.output === 'ASHWREATH' && !inputs.some(i => i.id === FIRE)) inputs.push({ id: FIRE, name: 'Fire', cells: 2, plants: 2 });
+    // блоки рядом, которые не растения (Fire у Ashwreath), — из справочника (mutation-facts.json)
+    for (const b of s.blocks || []) if (b.name === 'Fire' && !inputs.some(i => i.id === FIRE)) inputs.push({ id: FIRE, name: 'Fire', cells: b.count, plants: b.count });
     byId[s.output] = {
       id: s.output, name: label(s.output), rarity: c.rarity, inputs, surface: s.surface || null, surfaceAlt: s.surfaceAlt || [], size: s.size || 1,
       stages: s.stages ?? null, chance: s.chance ?? null, spreads: s.spreads ?? null,
       condition: inputs.length ? null : CONDITION[s.condition] || s.condition || null,
-      madeFrom: MADE_FROM[s.output] || null,
+      madeFrom: s.madeFrom ? s.madeFrom.inputs.map(i => i.id) : null, made: s.madeFrom || null,
+      mechanics: s.mechanics || null, wiki: s.wiki || null, fixed: s.fixed || null,
       effects: s.effects || [], drops: (s.drops || []).map(d => ({ id: d.id, name: label(d.id), count: d.count })), xp: s.xp || 0,
       layout: (LAYOUTS[name] || []).map(r => r.map(x => (x ? cellId(x) : null))),
     };

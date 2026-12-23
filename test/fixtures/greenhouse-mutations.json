@@ -1,5 +1,5 @@
 {
- "note": "Снимок правил мутаций из справочника (вики Mutations, 06.12.2026): соседи в клетках, размер, блок под растением. Для проверки схем посадки.",
+ "note": "Снимок правил мутаций из справочника (вики Mutations, 06.12.2026): соседи в клетках, размер, блок под растением. Для проверки схем посадки. Особые правила (mechanics, fix) — из src/catalog/data/mutation-facts.json, как при сборке.",
  "items": {
   "ASHWREATH": {
    "id": "ASHWREATH",
@@ -351,7 +351,18 @@
    "surface": "Soul Sand",
    "stages": 0,
    "chance": 15,
-   "spreads": 10
+   "spreads": 10,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ashwreath",
+   "checked": "2026-12-15",
+   "blocks": [
+    {
+     "name": "Fire",
+     "count": 2,
+     "icon": "FLINT_AND_STEEL",
+     "text": "Огонь — блок рядом, а не растение, поэтому шанс появления ниже: 15%.",
+     "why": "Ответ разработчика на странице Mutations: огонь не поддерживает появление, как культура."
+    }
+   ]
   },
   "mutation:CHOCONUT": {
    "kind": "mutation",
@@ -443,7 +454,19 @@
    "surface": "Farmland",
    "stages": 0,
    "chance": 30,
-   "spreads": 10
+   "spreads": 10,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Shadevine",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "surfaceAlt": {
+     "value": [
+      "Sand"
+     ],
+     "confidence": "conflict",
+     "text": "Не проверено, растёт ли и на Sand.",
+     "why": "Страница Shadevine: Sand или Farmland; таблица Mutations — только Farmland."
+    }
+   }
   },
   "mutation:VEILSHROOM": {
    "kind": "mutation",
@@ -493,7 +516,12 @@
    "surface": "Farmland",
    "stages": 6,
    "chance": 25,
-   "spreads": 10
+   "spreads": 10,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Chocoberry",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true
+   }
   },
   "mutation:CINDERSHADE": {
    "kind": "mutation",
@@ -511,7 +539,12 @@
    "surface": "Soul Sand",
    "stages": 8,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cindershade",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false
+   }
   },
   "mutation:COALROOT": {
    "kind": "mutation",
@@ -529,7 +562,12 @@
    "surface": "Farmland",
    "stages": 8,
    "chance": 25,
-   "spreads": 10
+   "spreads": 10,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Coalroot",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true
+   }
   },
   "mutation:CREAMBLOOM": {
    "kind": "mutation",
@@ -543,7 +581,12 @@
    "surface": "Farmland",
    "stages": 6,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Creambloom",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true
+   }
   },
   "mutation:DUSKBLOOM": {
    "kind": "mutation",
@@ -569,7 +612,12 @@
    "surface": "Farmland",
    "stages": 8,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Duskbloom",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true
+   }
   },
   "mutation:THORNSHADE": {
    "kind": "mutation",
@@ -587,7 +635,18 @@
    "surface": "Farmland",
    "stages": 8,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Thornshade",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "hazards": [
+     {
+      "kind": "contact",
+      "text": "Ранит при касании, как Cactus."
+     }
+    ]
+   }
   },
   "mutation:BLASTBERRY": {
    "kind": "mutation",
@@ -605,7 +664,25 @@
    "surface": "Sand",
    "stages": 6,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Blastberry",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "destroys": [
+     {
+      "when": [
+       "harvest",
+       "decay"
+      ],
+      "area": "ring",
+      "keeps": [
+       "BLASTBERRY"
+      ],
+      "text": "При сборе и при увядании взрывается и уничтожает растения в 1 блоке вокруг; другие Blastberry не трогает."
+     }
+    ]
+   }
   },
   "mutation:CHEESEBITE": {
    "kind": "mutation",
@@ -623,7 +700,22 @@
    "surface": "Farmland",
    "stages": 10,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cheesebite",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "visits": [
+     {
+      "at": [
+       4,
+       7
+      ],
+      "action": "pest",
+      "text": "На 4-й и 7-й стадии появляется Rat и ест растение; пока Rat жив, рост стоит. Убить пылесосом (Vacuum)."
+     }
+    ]
+   }
   },
   "mutation:CHLORONITE": {
    "kind": "mutation",
@@ -641,7 +733,53 @@
    "surface": "Farmland",
    "stages": 10,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Chloronite",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "requires": [
+     {
+      "kind": "stat",
+      "stat": "breaking_power",
+      "value": 1,
+      "text": "Нужен Breaking Power 1."
+     }
+    ],
+    "count": {
+     "by": "mining_fortune",
+     "confidence": "dev",
+     "steps": [
+      [
+       0,
+       0,
+       100
+      ],
+      [
+       100,
+       1,
+       400
+      ],
+      [
+       500,
+       2,
+       500
+      ],
+      [
+       1000,
+       3,
+       1000
+      ],
+      [
+       2000,
+       4,
+       null
+      ]
+     ],
+     "text": "Штук за сбор зависит от Mining Fortune: ниже 100 — от 0 до 1, от 2000 — 4.",
+     "why": "Формула разработчика на странице Chloronite."
+    }
+   }
   },
   "mutation:DO_NOT_EAT_SHROOM": {
    "kind": "mutation",
@@ -659,7 +797,18 @@
    "surface": "Farmland",
    "stages": 8,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Do-not-eat-shroom",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "hazards": [
+     {
+      "kind": "harvest",
+      "text": "Сбор даёт Blindness III на 3 с и Nausea III на 5 с."
+     }
+    ]
+   }
   },
   "mutation:FLESHTRAP": {
    "kind": "mutation",
@@ -677,7 +826,29 @@
    "surface": "Farmland",
    "stages": 14,
    "chance": 25,
-   "spreads": 6
+   "spreads": 6,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fleshtrap",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "rules": [
+     {
+      "kind": "no_decay",
+      "text": "Не увядает."
+     }
+    ],
+    "visits": [
+     {
+      "action": "feed",
+      "text": "Кормить мясной едой: голодная не растёт. Enchanted-еда даёт +20% дропа, до +100%."
+     }
+    ],
+    "count": {
+     "max": 3,
+     "confidence": "wiki",
+     "text": "С кормёжкой до +100% дропа и шанс до 3 штук; точное распределение неизвестно."
+    }
+   }
   },
   "mutation:MAGIC_JELLYBEAN": {
    "kind": "mutation",
@@ -695,7 +866,27 @@
    "surface": "Sand",
    "chance": 25,
    "stages": 120,
-   "spreads": 1000000
+   "spreads": 1000000,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Magic_Jellybean",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "harvest": {
+     "from": 12,
+     "every": 12,
+     "max": 10,
+     "multItem": true,
+     "multItemConfidence": "inferred",
+     "text": "Собирать можно с 12-й стадии; каждые 12 стадий урожай растёт: ×1 на 12-й, ×10 на 120-й, вместе с самим Magic Jellybean.",
+     "why": "Страница Magic Jellybean; что множится и сам предмет — из совета там же (16 растений со сбором на 36-й стадии ради DNA Analysis Milestones)."
+    },
+    "rules": [
+     {
+      "kind": "no_decay",
+      "text": "Не увядает."
+     }
+    ]
+   }
   },
   "mutation:NOCTILUME": {
    "kind": "mutation",
@@ -714,7 +905,18 @@
    "size": 2,
    "stages": 4,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Noctilume",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "visits": [
+     {
+      "action": "daynight",
+      "text": "Растёт только в своё время суток (цветок меняется: солнце или луна): время роста больше, чем стадии × цикл, насколько — неизвестно."
+     }
+    ]
+   }
   },
   "mutation:SNOOZLING": {
    "kind": "mutation",
@@ -745,7 +947,23 @@
    "size": 3,
    "stages": 20,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Snoozling",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "visits": [
+     {
+      "at": [
+       5,
+       10,
+       15
+      ],
+      "action": "wake",
+      "text": "Засыпает на 5, 10 и 15-й стадии и не растёт, пока его не разбудить (правый клик)."
+     }
+    ]
+   }
   },
   "mutation:SOGGYBUD": {
    "kind": "mutation",
@@ -763,7 +981,18 @@
    "surface": "Farmland",
    "stages": 10,
    "chance": 25,
-   "spreads": 8
+   "spreads": 8,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Soggybud",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "rules": [
+     {
+      "kind": "water_from_neighbors",
+      "text": "Лейкой не поливается: забирает воду у соседних растений."
+     }
+    ]
+   }
   },
   "mutation:TURTLELLINI": {
    "kind": "mutation",
@@ -780,7 +1009,9 @@
    ],
    "surface": "Farmland",
    "stages": 0,
-   "chance": 25
+   "chance": 25,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Turtlellini",
+   "checked": "2026-12-15"
   },
   "mutation:CHORUS_FRUIT": {
    "kind": "mutation",
@@ -798,7 +1029,21 @@
    "surface": "End Stone",
    "stages": 12,
    "chance": 25,
-   "spreads": 6
+   "spreads": 6,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Chorus_Fruit",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false,
+    "destroys": [
+     {
+      "when": [
+       "stage"
+      ],
+      "area": "teleport",
+      "text": "При росте телепортируется, превращая блок в End Stone; на занятую клетку прыгает, только если больше некуда, и тогда уничтожает растение."
+     }
+    ]
+   }
   },
   "mutation:PLANTBOY_ADVANCE": {
    "kind": "mutation",
@@ -818,7 +1063,18 @@
    "size": 2,
    "stages": 12,
    "chance": 25,
-   "spreads": 6
+   "spreads": 6,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/PlantBoy_Advance",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false,
+    "requires": [
+     {
+      "kind": "minigame",
+      "text": "Для сбора собрать 8 яблок в Snake; провал без штрафа, можно сразу заново."
+     }
+    ]
+   }
   },
   "mutation:PUFFERCLOUD": {
    "kind": "mutation",
@@ -837,7 +1093,18 @@
    "surface": "Farmland",
    "stages": 14,
    "chance": 25,
-   "spreads": 6
+   "spreads": 6,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Puffercloud",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "hazards": [
+     {
+      "kind": "growing",
+      "text": "При росте выпускает споры: 5% max HP как True Damage всем в зоне 3×3×3."
+     }
+    ]
+   }
   },
   "mutation:SHELLFRUIT": {
    "kind": "mutation",
@@ -846,7 +1113,34 @@
    "surface": "Farmland",
    "stages": 0,
    "spreads": 6,
-   "condition": "Explode a Turtlellini with a Blastberry."
+   "condition": "Explode a Turtlellini with a Blastberry.",
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Shellfruit",
+   "checked": "2026-12-15",
+   "madeFrom": {
+    "per": "TURTLELLINI",
+    "with": "BLASTBERRY",
+    "max": 8,
+    "withCount": {
+     "value": [
+      1,
+      2
+     ],
+     "confidence": "conflict",
+     "text": "Не проверено, одной или двумя Blastberry: каждой нужна 1 стадия, чтобы зарядиться.",
+     "why": "Страница Shellfruit: двумя Blastberry; таблица Mutations: одной."
+    },
+    "text": "Взрыв Blastberry превращает в Shellfruit каждую Turtlellini в 8 клетках вокруг: одна Turtlellini — одна Shellfruit, до 8 за взрыв.",
+    "inputs": [
+     {
+      "id": "TURTLELLINI",
+      "count": 1
+     },
+     {
+      "id": "BLASTBERRY",
+      "count": 2
+     }
+    ]
+   }
   },
   "mutation:STARTLEVINE": {
    "kind": "mutation",
@@ -864,7 +1158,28 @@
    "surface": "Farmland",
    "stages": 12,
    "chance": 25,
-   "spreads": 6
+   "spreads": 6,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Startlevine",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "requires": [
+     {
+      "kind": "potion",
+      "potion": "invisibility",
+      "text": "Собирать только под зельем Invisibility."
+     }
+    ],
+    "destroys": [
+     {
+      "when": [
+       "neighbor_decay"
+      ],
+      "by": "BLASTBERRY",
+      "text": "Растущая Startlevine гибнет, если увянет (и взорвётся) соседняя Blastberry."
+     }
+    ]
+   }
   },
   "mutation:STOPLIGHT_PETAL": {
    "kind": "mutation",
@@ -883,7 +1198,18 @@
    ],
    "surface": "Farmland",
    "stages": 12,
-   "chance": 25
+   "chance": 25,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stoplight_Petal",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "requires": [
+     {
+      "kind": "minigame",
+      "text": "Бить, пока зелёный (5 с зелёный, 1 с жёлтый, 2 с красный); удар по красному сбрасывает прогресс без штрафа."
+     }
+    ]
+   }
   },
   "mutation:THUNDERLING": {
    "kind": "mutation",
@@ -902,7 +1228,25 @@
    "surface": "Farmland",
    "stages": 16,
    "chance": 25,
-   "spreads": 6
+   "spreads": 6,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Thunderling",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false,
+    "visits": [
+     {
+      "every": 8,
+      "action": "discharge",
+      "text": "Копит заряд 2000 за стадию; больше 16 000 — рост стоит, пока не разрядить правым кликом."
+     }
+    ],
+    "hazards": [
+     {
+      "kind": "harvest",
+      "text": "Сбор без Thunder/Storm/Hurricane in a Bottle в руке — 30% текущего HP как True Damage."
+     }
+    ]
+   }
   },
   "mutation:ZOMBUD": {
    "kind": "mutation",
@@ -924,7 +1268,36 @@
    "surface": "Soul Sand",
    "stages": 16,
    "chance": 25,
-   "spreads": 6
+   "spreads": 6,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Zombud",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false,
+    "count": {
+     "per": "DEAD_PLANT",
+     "via": "mob:ZOMBUDDY_MONSTER",
+     "confidence": "wiki",
+     "text": "Сбор превращает каждый Dead Plant в 1 блоке в Zombuddy, каждый убитый даёт Zombud. Сколько Zombud даёт само растение — неизвестно."
+    },
+    "destroys": [
+     {
+      "when": [
+       "harvest"
+      ],
+      "area": "ring",
+      "only": [
+       "DEAD_PLANT"
+      ],
+      "text": "Dead Plant вокруг уходят: становятся мобами."
+     }
+    ],
+    "requires": [
+     {
+      "kind": "mob",
+      "text": "Убить появившихся Zombuddy."
+     }
+    ]
+   }
   },
   "mutation:ALL_IN_ALOE": {
    "kind": "mutation",
@@ -942,7 +1315,195 @@
    ],
    "surface": "Sand",
    "stages": 27,
-   "chance": 25
+   "chance": 25,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/All-in_Aloe",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false,
+    "harvest": {
+     "any": true,
+     "item": "ALL_IN_ALOE_FRAGMENT",
+     "src": "All-in_Aloe/Table",
+     "table": [
+      [
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0,
+       1
+      ],
+      [
+       3,
+       0,
+       0,
+       2
+      ],
+      [
+       4,
+       1,
+       3,
+       3
+      ],
+      [
+       5,
+       2,
+       6,
+       4.12
+      ],
+      [
+       6,
+       3,
+       9,
+       5.45
+      ],
+      [
+       7,
+       4,
+       12,
+       7.09
+      ],
+      [
+       8,
+       6,
+       15,
+       9.19
+      ],
+      [
+       9,
+       9,
+       18,
+       11.99
+      ],
+      [
+       10,
+       13,
+       21,
+       15.84
+      ],
+      [
+       11,
+       20,
+       24,
+       21.32
+      ],
+      [
+       12,
+       28,
+       27,
+       29.37
+      ],
+      [
+       13,
+       41,
+       30,
+       41.6
+      ],
+      [
+       14,
+       60,
+       33,
+       60.85
+      ],
+      [
+       15,
+       86,
+       36,
+       92.32
+      ],
+      [
+       16,
+       125,
+       39,
+       145.81
+      ],
+      [
+       17,
+       182,
+       42,
+       240.68
+      ],
+      [
+       18,
+       263,
+       45,
+       416.69
+      ],
+      [
+       19,
+       382,
+       48,
+       759.43
+      ],
+      [
+       20,
+       554,
+       51,
+       1462.36
+      ],
+      [
+       21,
+       803,
+       54,
+       2986.45
+      ],
+      [
+       22,
+       1164,
+       57,
+       6494.47
+      ],
+      [
+       23,
+       1688,
+       60,
+       15105.74
+      ],
+      [
+       24,
+       2448,
+       63,
+       37766.84
+      ],
+      [
+       25,
+       3549,
+       66,
+       102075.25
+      ],
+      [
+       26,
+       5146,
+       69,
+       300224.27
+      ],
+      [
+       27,
+       7462,
+       72,
+       968468.62
+      ]
+     ],
+     "text": "Собирать можно на любой стадии: чем позже, тем больше All-in Aloe Fragment, но выше шанс сброса на 1-ю стадию.",
+     "why": "Таблица All-in_Aloe/Table: стадия, множитель дропа (фрагментов), шанс сброса (%) при переходе на неё, ожидаемое число стадий до неё с учётом сбросов. Вики: в среднем выгоднее всего собирать на 14-й стадии. 9 фрагментов — 1 All-in Aloe (рецепт верстака).",
+     "craft": 9,
+     "multCrops": {
+      "value": null,
+      "confidence": "unverified",
+      "text": "Множится ли урожай культур — неизвестно, считаем ×1."
+     }
+    },
+    "rules": [
+     {
+      "kind": "no_decay",
+      "text": "Не увядает."
+     }
+    ]
+   }
   },
   "mutation:DEVOURER": {
    "kind": "mutation",
@@ -959,7 +1520,24 @@
    ],
    "surface": "Farmland",
    "stages": 16,
-   "chance": 20
+   "chance": 20,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Devourer",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "destroys": [
+     {
+      "when": [
+       "stage"
+      ],
+      "chance": 0.4,
+      "area": "nearby",
+      "confidence": "dev",
+      "text": "На каждой новой стадии с шансом 40% пускает корни и уничтожает растения рядом; сколько клеток задевает — неизвестно.",
+      "why": "Шанс 40% — ответ разработчика на странице Devourer."
+     }
+    ]
+   }
   },
   "mutation:GLASSCORN": {
    "kind": "mutation",
@@ -976,8 +1554,23 @@
    ],
    "surface": "Sand",
    "size": 2,
-   "stages": 9,
-   "chance": 20
+   "stages": 8,
+   "chance": 20,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Glasscorn",
+   "checked": "2026-12-15",
+   "fixed": {
+    "stages": 9,
+    "why": "Таблица Mutations пишет 9 стадий, страница Glasscorn — 8 и в истории «Reduced Growth Stages from 9 to 8»."
+   },
+   "mechanics": {
+    "water": true,
+    "harvest": {
+     "from": 7,
+     "until": 8,
+     "overrun": "reset",
+     "text": "Собирать на 7-й или 8-й стадии; если пройдёт ещё стадия на 8-й, сбрасывается на 1-ю."
+    }
+   }
   },
   "mutation:GODSEED": {
    "kind": "mutation",
@@ -987,7 +1580,12 @@
    "size": 3,
    "stages": 40,
    "chance": 5,
-   "condition": "All positive crop effects"
+   "condition": "All positive crop effects",
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Godseed",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true
+   }
   },
   "mutation:JERRYFLOWER": {
    "kind": "mutation",
@@ -995,7 +1593,27 @@
    "inputs": [],
    "surface": "Farmland",
    "stages": 10,
-   "condition": "Grow the Jerryseed"
+   "condition": "Grow the Jerryseed",
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Jerryflower",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false,
+    "visits": [
+     {
+      "at": [
+       5
+      ],
+      "action": "item",
+      "cost": [
+       {
+        "id": "MOVE_JERRY",
+        "count": 10
+       }
+      ],
+      "text": "На 5-й стадии стоит, пока не дать 10 Move Jerry."
+     }
+    ]
+   }
   },
   "mutation:PHANTOMLEAF": {
    "kind": "mutation",
@@ -1012,7 +1630,18 @@
    ],
    "surface": "Soul Sand",
    "stages": 15,
-   "chance": 20
+   "chance": 20,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Phantomleaf",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": false,
+    "requires": [
+     {
+      "kind": "minigame",
+      "text": "После сбора прячется в случайном растении на 60 с: найти по сердцу; промах или конец времени — растение пропало. Без других растений в Greenhouse не собирается."
+     }
+    ]
+   }
   },
   "mutation:TIMESTALK": {
    "kind": "mutation",
@@ -1033,7 +1662,23 @@
    ],
    "surface": "End Stone",
    "stages": 14,
-   "chance": 20
+   "chance": 20,
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Timestalk",
+   "checked": "2026-12-15",
+   "mechanics": {
+    "water": true,
+    "count": {
+     "via": "mob:TIMESTALK_CLONE_MONSTER",
+     "confidence": "wiki",
+     "text": "Сбор вызывает Timestalk Clone; сам Timestalk падает с него."
+    },
+    "requires": [
+     {
+      "kind": "mob",
+      "text": "Убить Timestalk Clone."
+     }
+    ]
+   }
   }
  }
 }

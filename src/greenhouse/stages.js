@@ -50,8 +50,13 @@ export function greenhouseStages({ catalog, target, open, stock = {}, full = fal
     const left = want - got;
     if (!m.inputs.length) {
       // без соседей: особое условие (Shellfruit и т. п.) — схемы нет, только что нужно
-      for (const x of m.madeFrom || []) need[x] = Math.max(need[x] || 0, 1);
-      stages.push({ ...base, condition: CONDITION[m.condition] || m.condition || null, plants: (m.madeFrom || []).map(id => ({ id, name: name(id), count: 1, mutation: !!data.byId[id] })), cells: null, spots: 0 });
+      // Shellfruit (справочник, madeFrom): одна Turtlellini — одна Shellfruit; взрыв Blastberry задевает до 8 Turtlellini вокруг.
+      // Сколько Blastberry нужно на взрыв, вики не решила (1 или 2) — берём 2, чтобы не обещать меньше, и говорим об этом
+      const made = m.made;
+      const counts = made ? Object.fromEntries(made.inputs.map(i => [i.id, i.id === made.per ? left : Math.ceil(left / (made.max || 1)) * i.count])) : {};
+      for (const x of m.madeFrom || []) need[x] = Math.max(need[x] || 0, counts[x] || 1);
+      stages.push({ ...base, condition: CONDITION[m.condition] || m.condition || null, plants: (m.madeFrom || []).map(id => ({ id, name: name(id), count: counts[id] || 1, mutation: !!data.byId[id] })), cells: null, spots: 0,
+        ...(made?.withCount?.confidence === 'conflict' ? { unsure: [made.withCount.text] } : {}) });
       continue;
     }
     const fromCrops = m.inputs.every(q => !data.byId[q.id]);
@@ -66,6 +71,10 @@ export function greenhouseStages({ catalog, target, open, stock = {}, full = fal
     else if (small) cells = prune(planOne(m, data.byId, { open: op || undefined, free: op || undefined, iters: 0, maxSpots: wantSpots }), [m.id], data.byId, { open: op });
     else cells = prune(readCellsMap(greenhousePlan({ catalog, targets: [m.id], open, iters: 3000 }).cells), [m.id], data.byId, { open: op, want: wantSpots });
     const sp = spots(cells, m, { open: op }).length;
+    // окно сбора (справочник): Magic Jellybean собирают с 12-й стадии, каждые 12 стадий — ещё одна штука с растения
+    const h = m.mechanics?.harvest;
+    const perPlant = h?.every && sp ? Math.min(h.max || 1, Math.ceil(left / sp)) : 1;
+    const grow = h?.every ? perPlant * h.every : m.stages || 0;
     const cnt = plantsIn(cells, data.byId);
     for (const [id, c] of Object.entries(cnt)) if (data.byId[id]) need[id] = Math.max(need[id] || 0, c);
     // кто ещё может появиться в местах цели: тем же соседям подходит другая мутация, и часть мест достанется ей
@@ -76,7 +85,9 @@ export function greenhouseStages({ catalog, target, open, stock = {}, full = fal
       ...base, cells: asMap(cells), spots: sp, used: cells.filter(Boolean).length, rivals,
       plants: Object.entries(cnt).map(([id, count]) => ({ id, name: name(id), count, mutation: !!data.byId[id] })).sort((a, b) => b.mutation - a.mutation || b.count - a.count),
       // в среднем: ожидание появления нужного числа + рост
-      cycles: sp ? Math.ceil(left / (sp * chance)) + (m.stages || 0) : null,
+      cycles: sp ? Math.ceil(left / (sp * perPlant * chance)) + grow : null, growth: grow,
+      // что игроку знать на этом этапе: уничтожение соседей, заходы, требования к сбору (справочник, mechanics)
+      rules: mechanicsNotes(m.mechanics),
       vinesShort: sp ? 0 : small ? cellsShort(m, op) : null,
     });
   }
@@ -88,6 +99,12 @@ export function greenhouseStages({ catalog, target, open, stock = {}, full = fal
     stages: stages.map((s, i) => ({ n: i + 1, ...s })),
     seeds: seedTotals(stages, data, name),
   };
+}
+
+/** Тексты особых правил мутации для подсказки на этапе: уничтожение, заходы игрока, требования к сбору, опасности */
+export function mechanicsNotes(mech) {
+  if (!mech) return [];
+  return [...(mech.destroys || []), ...(mech.visits || []), ...(mech.requires || []), ...(mech.harvest?.text ? [mech.harvest] : []), ...(mech.hazards || [])].map(x => x.text).filter(Boolean);
 }
 
 function readCellsMap(map) { const c = new Array(CELLS).fill(null); for (const [k, v] of Object.entries(map || {})) c[Number(k)] = v; return c; }

@@ -1,0 +1,134 @@
+{
+ "note": "Особые правила мутаций Greenhouse, которых нет в таблице вики Mutations: окно сбора, сколько штук за сбор, кого уничтожает, когда нужен игрок, что нужно для сбора, опасности. Сборка справочника кладёт их в источник мутации (поле mechanics), поправки fix заменяют поля таблицы. Каждая запись — со страницы вики (src), checked — дата сверки. confidence: wiki — прямо написано на вики; dev — ответ разработчика в сноске вики; conflict — страницы вики расходятся; unverified — вики не говорит, в расчётах не использовать как факт.",
+ "wiki": "https://hypixelskyblock.minecraft.wiki/w/",
+ "checked": "2026-12-15",
+ "mutations": {
+  "ASHWREATH": {
+   "src": "Ashwreath",
+   "blocks": [{ "name": "Fire", "count": 2, "icon": "FLINT_AND_STEEL", "text": "Огонь — блок рядом, а не растение, поэтому шанс появления ниже: 15%.", "why": "Ответ разработчика на странице Mutations: огонь не поддерживает появление, как культура." }]
+  },
+  "SHADEVINE": {
+   "src": "Shadevine",
+   "surfaceAlt": { "value": ["Sand"], "confidence": "conflict", "text": "Не проверено, растёт ли и на Sand.", "why": "Страница Shadevine: Sand или Farmland; таблица Mutations — только Farmland." }
+  },
+  "CHOCOBERRY": { "src": "Chocoberry", "water": true },
+  "CINDERSHADE": { "src": "Cindershade", "water": false },
+  "COALROOT": { "src": "Coalroot", "water": true },
+  "CREAMBLOOM": { "src": "Creambloom", "water": true },
+  "DUSKBLOOM": { "src": "Duskbloom", "water": true },
+  "THORNSHADE": {
+   "src": "Thornshade", "water": true,
+   "hazards": [{ "kind": "contact", "text": "Ранит при касании, как Cactus." }]
+  },
+  "DO_NOT_EAT_SHROOM": {
+   "src": "Do-not-eat-shroom", "water": true,
+   "hazards": [{ "kind": "harvest", "text": "Сбор даёт Blindness III на 3 с и Nausea III на 5 с." }]
+  },
+  "SOGGYBUD": {
+   "src": "Soggybud", "water": true,
+   "rules": [{ "kind": "water_from_neighbors", "text": "Лейкой не поливается: забирает воду у соседних растений." }]
+  },
+  "BLASTBERRY": {
+   "src": "Blastberry", "water": true,
+   "destroys": [{ "when": ["harvest", "decay"], "area": "ring", "keeps": ["BLASTBERRY"], "text": "При сборе и при увядании взрывается и уничтожает растения в 1 блоке вокруг; другие Blastberry не трогает." }]
+  },
+  "CHEESEBITE": {
+   "src": "Cheesebite", "water": true,
+   "visits": [{ "at": [4, 7], "action": "pest", "text": "На 4-й и 7-й стадии появляется Rat и ест растение; пока Rat жив, рост стоит. Убить пылесосом (Vacuum)." }]
+  },
+  "CHLORONITE": {
+   "src": "Chloronite", "water": true,
+   "requires": [{ "kind": "stat", "stat": "breaking_power", "value": 1, "text": "Нужен Breaking Power 1." }],
+   "count": { "by": "mining_fortune", "confidence": "dev", "steps": [[0, 0, 100], [100, 1, 400], [500, 2, 500], [1000, 3, 1000], [2000, 4, null]],
+    "text": "Штук за сбор зависит от Mining Fortune: ниже 100 — от 0 до 1, от 2000 — 4.", "why": "Формула разработчика на странице Chloronite." }
+  },
+  "FLESHTRAP": {
+   "src": "Fleshtrap", "water": true,
+   "rules": [{ "kind": "no_decay", "text": "Не увядает." }],
+   "visits": [{ "action": "feed", "text": "Кормить мясной едой: голодная не растёт. Enchanted-еда даёт +20% дропа, до +100%." }],
+   "count": { "max": 3, "confidence": "wiki", "text": "С кормёжкой до +100% дропа и шанс до 3 штук; точное распределение неизвестно." }
+  },
+  "MAGIC_JELLYBEAN": {
+   "src": "Magic_Jellybean", "water": true,
+   "harvest": { "from": 12, "every": 12, "max": 10, "multItem": true, "multItemConfidence": "inferred", "text": "Собирать можно с 12-й стадии; каждые 12 стадий урожай растёт: ×1 на 12-й, ×10 на 120-й, вместе с самим Magic Jellybean.", "why": "Страница Magic Jellybean; что множится и сам предмет — из совета там же (16 растений со сбором на 36-й стадии ради DNA Analysis Milestones)." },
+   "rules": [{ "kind": "no_decay", "text": "Не увядает." }]
+  },
+  "NOCTILUME": {
+   "src": "Noctilume", "water": true,
+   "visits": [{ "action": "daynight", "text": "Растёт только в своё время суток (цветок меняется: солнце или луна): время роста больше, чем стадии × цикл, насколько — неизвестно." }]
+  },
+  "SNOOZLING": {
+   "src": "Snoozling", "water": true,
+   "visits": [{ "at": [5, 10, 15], "action": "wake", "text": "Засыпает на 5, 10 и 15-й стадии и не растёт, пока его не разбудить (правый клик)." }]
+  },
+  "TURTLELLINI": { "src": "Turtlellini" },
+  "CHORUS_FRUIT": {
+   "src": "Chorus_Fruit", "water": false,
+   "destroys": [{ "when": ["stage"], "area": "teleport", "text": "При росте телепортируется, превращая блок в End Stone; на занятую клетку прыгает, только если больше некуда, и тогда уничтожает растение." }]
+  },
+  "PLANTBOY_ADVANCE": {
+   "src": "PlantBoy_Advance", "water": false,
+   "requires": [{ "kind": "minigame", "text": "Для сбора собрать 8 яблок в Snake; провал без штрафа, можно сразу заново." }]
+  },
+  "PUFFERCLOUD": {
+   "src": "Puffercloud", "water": true,
+   "hazards": [{ "kind": "growing", "text": "При росте выпускает споры: 5% max HP как True Damage всем в зоне 3×3×3." }]
+  },
+  "SHELLFRUIT": {
+   "src": "Shellfruit",
+   "madeFrom": { "per": "TURTLELLINI", "with": "BLASTBERRY", "max": 8, "withCount": { "value": [1, 2], "confidence": "conflict", "text": "Не проверено, одной или двумя Blastberry: каждой нужна 1 стадия, чтобы зарядиться.", "why": "Страница Shellfruit: двумя Blastberry; таблица Mutations: одной." },
+    "text": "Взрыв Blastberry превращает в Shellfruit каждую Turtlellini в 8 клетках вокруг: одна Turtlellini — одна Shellfruit, до 8 за взрыв." }
+  },
+  "STARTLEVINE": {
+   "src": "Startlevine", "water": true,
+   "requires": [{ "kind": "potion", "potion": "invisibility", "text": "Собирать только под зельем Invisibility." }],
+   "destroys": [{ "when": ["neighbor_decay"], "by": "BLASTBERRY", "text": "Растущая Startlevine гибнет, если увянет (и взорвётся) соседняя Blastberry." }]
+  },
+  "STOPLIGHT_PETAL": {
+   "src": "Stoplight_Petal", "water": true,
+   "requires": [{ "kind": "minigame", "text": "Бить, пока зелёный (5 с зелёный, 1 с жёлтый, 2 с красный); удар по красному сбрасывает прогресс без штрафа." }]
+  },
+  "THUNDERLING": {
+   "src": "Thunderling", "water": false,
+   "visits": [{ "every": 8, "action": "discharge", "text": "Копит заряд 2000 за стадию; больше 16 000 — рост стоит, пока не разрядить правым кликом." }],
+   "hazards": [{ "kind": "harvest", "text": "Сбор без Thunder/Storm/Hurricane in a Bottle в руке — 30% текущего HP как True Damage." }]
+  },
+  "ZOMBUD": {
+   "src": "Zombud", "water": false,
+   "count": { "per": "DEAD_PLANT", "via": "mob:ZOMBUDDY_MONSTER", "confidence": "wiki", "text": "Сбор превращает каждый Dead Plant в 1 блоке в Zombuddy, каждый убитый даёт Zombud. Сколько Zombud даёт само растение — неизвестно." },
+   "destroys": [{ "when": ["harvest"], "area": "ring", "only": ["DEAD_PLANT"], "text": "Dead Plant вокруг уходят: становятся мобами." }],
+   "requires": [{ "kind": "mob", "text": "Убить появившихся Zombuddy." }]
+  },
+  "ALL_IN_ALOE": {
+   "src": "All-in_Aloe", "water": false,
+   "harvest": { "any": true, "item": "ALL_IN_ALOE_FRAGMENT", "src": "All-in_Aloe/Table",
+    "table": [[1, 0, 0, 0], [2, 0, 0, 1], [3, 0, 0, 2], [4, 1, 3, 3], [5, 2, 6, 4.12], [6, 3, 9, 5.45], [7, 4, 12, 7.09], [8, 6, 15, 9.19], [9, 9, 18, 11.99], [10, 13, 21, 15.84], [11, 20, 24, 21.32], [12, 28, 27, 29.37], [13, 41, 30, 41.6], [14, 60, 33, 60.85], [15, 86, 36, 92.32], [16, 125, 39, 145.81], [17, 182, 42, 240.68], [18, 263, 45, 416.69], [19, 382, 48, 759.43], [20, 554, 51, 1462.36], [21, 803, 54, 2986.45], [22, 1164, 57, 6494.47], [23, 1688, 60, 15105.74], [24, 2448, 63, 37766.84], [25, 3549, 66, 102075.25], [26, 5146, 69, 300224.27], [27, 7462, 72, 968468.62]],
+    "text": "Собирать можно на любой стадии: чем позже, тем больше All-in Aloe Fragment, но выше шанс сброса на 1-ю стадию.", "why": "Таблица All-in_Aloe/Table: стадия, множитель дропа (фрагментов), шанс сброса (%) при переходе на неё, ожидаемое число стадий до неё с учётом сбросов. Вики: в среднем выгоднее всего собирать на 14-й стадии. 9 фрагментов — 1 All-in Aloe (рецепт верстака).", "craft": 9, "multCrops": { "value": null, "confidence": "unverified", "text": "Множится ли урожай культур — неизвестно, считаем ×1." } },
+   "rules": [{ "kind": "no_decay", "text": "Не увядает." }]
+  },
+  "DEVOURER": {
+   "src": "Devourer", "water": true,
+   "destroys": [{ "when": ["stage"], "chance": 0.4, "area": "nearby", "confidence": "dev", "text": "На каждой новой стадии с шансом 40% пускает корни и уничтожает растения рядом; сколько клеток задевает — неизвестно.", "why": "Шанс 40% — ответ разработчика на странице Devourer." }]
+  },
+  "GLASSCORN": {
+   "src": "Glasscorn", "water": true,
+   "fix": { "stages": 8 },
+   "fixWhy": "Таблица Mutations пишет 9 стадий, страница Glasscorn — 8 и в истории «Reduced Growth Stages from 9 to 8».",
+   "harvest": { "from": 7, "until": 8, "overrun": "reset", "text": "Собирать на 7-й или 8-й стадии; если пройдёт ещё стадия на 8-й, сбрасывается на 1-ю." }
+  },
+  "PHANTOMLEAF": {
+   "src": "Phantomleaf", "water": false,
+   "requires": [{ "kind": "minigame", "text": "После сбора прячется в случайном растении на 60 с: найти по сердцу; промах или конец времени — растение пропало. Без других растений в Greenhouse не собирается." }]
+  },
+  "TIMESTALK": {
+   "src": "Timestalk", "water": true,
+   "count": { "via": "mob:TIMESTALK_CLONE_MONSTER", "confidence": "wiki", "text": "Сбор вызывает Timestalk Clone; сам Timestalk падает с него." },
+   "requires": [{ "kind": "mob", "text": "Убить Timestalk Clone." }]
+  },
+  "GODSEED": { "src": "Godseed", "water": true },
+  "JERRYFLOWER": {
+   "src": "Jerryflower", "water": false,
+   "visits": [{ "at": [5], "action": "item", "cost": [{ "id": "MOVE_JERRY", "count": 10 }], "text": "На 5-й стадии стоит, пока не дать 10 Move Jerry." }]
+  }
+ }
+}

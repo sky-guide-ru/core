@@ -32,6 +32,7 @@ const NPC_FACTS = JSON.parse(fs.readFileSync(new URL('./data/npc-facts.json', im
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 const PET_FACTS = JSON.parse(fs.readFileSync(new URL('./data/pet-facts.json', import.meta.url), 'utf8'));
+const MUTATION_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mutation-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
 
@@ -142,6 +143,23 @@ const MINION_UNLOCK = {
 // ArmorDrops SkyHanni: { CROPIE: { armor_type: 'MELON' } … } → этап по броне, в которой урожай падает
 const CROP_STAGE = { MELON: 'early', CROPIE: 'mid', SQUASH: 'late', FERMENTO: 'late' };
 const specialCrops = ad => Object.entries(ad?.special_crops || {}).map(([id, v]) => [id, v.armor_type[0] + v.armor_type.slice(1).toLowerCase(), CROP_STAGE[v.armor_type] || 'mid']);
+
+/** Особые правила мутации из data/mutation-facts.json — в её источник (поле mechanics, ссылка на вики, дата сверки) */
+export function applyMutationFacts(s, facts = MUTATION_FACTS) {
+  const f = facts.mutations?.[s.output];
+  if (!f) return s;
+  const { src, fix, fixWhy, blocks, madeFrom, ...rest } = f;
+  if (fix) { s.fixed = { ...Object.fromEntries(Object.keys(fix).map(k => [k, s[k] ?? null])), why: fixWhy || null }; Object.assign(s, fix); }
+  if (blocks) s.blocks = blocks.map(b => ({ ...b }));
+  if (madeFrom) {
+    const w = madeFrom.withCount?.value;
+    s.madeFrom = { ...madeFrom, inputs: [{ id: madeFrom.per, count: 1 }, { id: madeFrom.with, count: Array.isArray(w) ? Math.max(...w) : 1 }] };
+  }
+  if (Object.keys(rest).length) s.mechanics = rest;
+  s.wiki = `${facts.wiki}${src || ''}`;
+  s.checked = facts.checked;
+  return s;
+}
 
 export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, wiki = {}, prev = null, now = Date.now(), manual, facts = [] } = {}) {
   const hyItems = new Map((hypixel.items || []).filter(h => h?.id).map(h => [h.id, h]));
@@ -268,6 +286,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   const srcById = new Map(sources.map(x => [x.id, x]));
   for (const c of cards.values()) { const r = researchReasons(c, id => srcById.get(id)); if (r.length) c.modResearch = r; }
 
+  // Особые правила мутаций Greenhouse (data/mutation-facts.json, вики): окно сбора, штук за сбор, кого уничтожает,
+  // когда нужен игрок; fix заменяет устаревшее поле таблицы Mutations (Glasscorn: 8 стадий, а не 9)
+  for (const s of sources) if (s.kind === 'mutation') applyMutationFacts(s);
   // 3. Рёбра из источников и полей карточек
   const edges = [];
   const E = (from, to, type, extra) => edges.push({ from, to, type, ...extra });
@@ -276,6 +297,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     // мутации растут только в Greenhouse — он открывается на Garden 7
     if (s.kind === 'mutation') E('garden:7', to, 'unlocks', { via: s.id, text: 'Greenhouse' });
     if (['craft', 'forge', 'anvil', 'prestige', 'mutation', 'fusion'].includes(s.kind)) for (const i of s.inputs) E(`item:${resolve(i.id) || i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
+    // Shellfruit не растёт от соседей: её делают из Turtlellini взрывом Blastberry
+    if (s.kind === 'mutation' && s.madeFrom) for (const i of s.madeFrom.inputs) E(`item:${i.id}`, to, 'ingredient_of', { via: s.id, count: i.count });
     else if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) E(`npc:${s.by}`, to, 'sells', { via: s.id, coins: s.coins || 0, cost: s.inputs });
     else if (s.kind === 'drop') E(`mob:${s.by}`, to, 'drops', { via: s.id, chance: s.chance });
     else if (s.kind === 'kat') E(`item:${s.inputs[0]?.id}`, to, 'upgrades_to', { via: s.id });
