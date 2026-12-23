@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-crops', date: '2026-12-23', kind: 'fix', title: 'Урожай считается по каждой культуре',
+    items: [
+      'Доход с Garden в [Заработке](money) учитывает броню, инструмент и Crop Upgrade отдельно для каждой культуры.',
+      'Прибавка от Melon, Cropie, Squash и Fermento Armor больше не завышена.',
+    ],
+  },
+  {
     id: '2026-12-23-ritual', date: '2026-12-23', kind: 'fix', title: 'Точнее доход с Diana и Nucleus',
     items: [
       'Mythological Ritual в [Заработке](money) считается по Griffin, лопате и Magic Find игрока, при 300–500 норах в час.',

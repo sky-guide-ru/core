@@ -6,7 +6,7 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
 import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex } from './catalog-kit.js';
 import { ladderPos, howText, constants } from './gathering-util.js';
-import { cropFortunes, CROP_UPG_MAX } from '../market/crop-fortune.js';
+import { cropFortunes, milestone, CROP_UPG_MAX } from '../market/crop-fortune.js';
 import { cropProfits } from '../market/crops.js';
 import { npcOnlyCtx } from '../market/methods.js';
 import { gardenLevel, GARDEN_EXP_FALLBACK, GARDEN_PLOTS } from '../parse/extras-view.js';
@@ -38,12 +38,6 @@ export const COMPOSTER_KEYS = ['speed', 'multi_drop', 'fuel_cap', 'organic_matte
 export const FARMING_CAP = 60, ANITA_FF_MAX = 15, MILESTONE_MAX = 46;
 const MK = ['Mk. I', 'Mk. II', 'Mk. III'];
 const n = v => Number(v || 0);
-
-function milestone(collected, steps) {
-  let lvl = 0, acc = 0;
-  for (const need of steps || []) { if (collected >= acc + need) { acc += need; lvl++; } else break; }
-  return { level: lvl, max: (steps || []).length };
-}
 
 /** Разбор профиля для обоих гайдов: Farming, Anita, Garden, культуры, участки, Composter, Visitors */
 export function farmState(m, ctx) {

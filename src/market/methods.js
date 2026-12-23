@@ -1,11 +1,12 @@
 // Методы заработка: проверка требований по профилю, доход в час, план «что открыть дальше»
 import { profileMode } from '../lib/profile-mode.js';
 import { bazaarFlips, craftFlips, forgeFlips, planForge, buyPrice } from './flips.js';
-import { cropProfits } from './crops.js';
+import { CROP_DATA, cropProfits } from './crops.js';
 import { trend } from './history.js';
 import { nameOf, marketId } from './util.js';
 import { unitValue, usesMagicFind } from './drop-income.js';
 import { methodMf } from '../calc/magic-find.js';
+import { cropFortunes, cropMilestones, generalFarmingFortune } from './crop-fortune.js';
 import { DIANA_PACE } from '../catalog/buffs.js';
 import { dianaMoney, SPADES as DIANA_SPADES, TREASURE as TREASURE_SHARE } from '../guides/diana-view.js';
 import { fmtCoins as fmtC } from '../guides/combat/util.js';
@@ -128,16 +129,18 @@ function dianaCompute(ctx, m, o = {}) {
 export const METHODS = [
   {
     id: 'farming', title: 'Фарм культур в Garden', tag: 'Farming', mode: 'active',
-    desc: 'Сильнейшая сторона профиля. Доход посчитан по живым ценам для лучшей культуры при твоём Farming Fortune; продаём в том виде, который выгоднее (NPC, сырьё или сжатое на Bazaar).',
+    desc: 'Доход посчитан по живым ценам для лучшей культуры при твоём Farming Fortune, инструменте и Crop Upgrade; продаём в том виде, который выгоднее (NPC, сырьё или сжатое на Bazaar).',
     req: m => [need('Farming', skill(m, 'farming'), 40)],
     compute: (ctx, m, o) => {
-      const ff = o.farmingFortune ?? estimateFarmingFortune(m);
-      const list = cropProfits(ctx, ff, { bps: o.bps });
+      // Fortune у каждой культуры свой: общий (вещи, Farming, Anita, питомец) + инструмент этой культуры + её Crop Upgrade
+      const f = cropFortunes(m, CROP_DATA.map(c => c.id), { general: o.farmingFortune, milestones: cropMilestones(m, CROP_DATA, ctx.constants?.garden?.crop_milestones) });
+      const list = cropProfits(ctx, Object.fromEntries(Object.entries(f.crops).map(([id, x]) => [id, x.total])), { bps: o.bps });
       const best = list[0];
       if (!best?.perHour) return null;
+      const x = f.crops[best.id], closed = !m?.inv || !!m.inv.apiDisabled;
       return {
         coinsPerHour: best.perHour,
-        detail: tx`Лучшая культура: ${best.name}, продавать как ${best.sellAsName} (${best.market}). Farming Fortune ${Math.round(typeof ff === 'number' ? ff : best.fortune)}${o.farmingFortune == null ? ' (грубая оценка: укажи своё значение ползунком на вкладке «Культуры»)' : ''}. Посчитан только урожай: с патча 0.27.3 (ноябрь 2026) NPC платит за культуры в 1,5–2 раза меньше (арбуз 0,5, тростник и незерский нарост по 1,5). Pests, Jacob's Contest и дропы Dicer сверху; Hypixel целился в ~25–30 млн/ч для фарма Pests на максимальной экипировке.`,
+        detail: tx`Лучшая культура: ${best.name}, продавать как ${best.sellAsName} (${best.market}). Farming Fortune ${x.total}: общий ${x.general}, инструмент ${x.tool + x.toolFF}, Crop Upgrade ${x.upgrade}.${o.farmingFortune == null ? closed ? ' Инвентарь закрыт в API, поэтому брони и инструмента в расчёте нет.' : ' Бонусы комплектов и временные бонусы не учтены.' : ''} Посчитан только урожай: с патча 0.27.3 (ноябрь 2026) NPC платит за культуры в 1,5–2 раза меньше (арбуз 0,5, тростник и незерский нарост по 1,5). Pests, Jacob's Contest и дропы Dicer сверху; Hypixel целился в ~25–30 млн/ч для фарма Pests на максимальной экипировке.`,
         top: list.slice(0, 3).map(c => ({ id: c.id, name: c.name, perHour: c.perHour })),
       };
     },
@@ -249,22 +252,6 @@ export const METHODS = [
 ];
 for (const p of MISC_PATCHES) Object.assign(METHODS.find(x => x.id === p.id) || {}, p);
 
-/**
- * Приблизительный Farming Fortune по профилю, если точного значения нет.
- * Уровень Farming даёт 4 FF за уровень, апгрейды культур в Garden по 5 FF за уровень; остальное — по набору брони.
- */
-export function estimateFarmingFortune(m) {
-  let ff = skill(m, 'farming') * 4;
-  const ups = Object.values(m?.garden?.cropUpgrades || {});
-  ff += (ups.length ? Math.max(...ups) : 0) * 5;
-  if (hasAny(m, ['FERMENTO_CHESTPLATE', 'HELIANTHUS_CHESTPLATE'])) ff += 1100;
-  else if (hasAny(m, ['SQUASH_CHESTPLATE'])) ff += 850;
-  else if (hasAny(m, ['CROPIE_CHESTPLATE'])) ff += 650;
-  else if (hasAny(m, ['MELON_CHESTPLATE'])) ff += 400;
-  else ff += 200;
-  return Math.round(ff);
-}
-
 function marketPrice(ctx, id) {
   if (ctx.npcOnly) return ctx.npc?.get(id) || 0;
   const bz = ctx.bazaar.get(id);
@@ -314,7 +301,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
   const ctx = mode.market ? ctx0 : npcOnlyCtx(ctx0);
   // Улучшения «С улучшениями» — только с рынком (Ironman и др. не покупают) и по видимому профилю
   const shared = mode.market && member?.inv ? upgradeShared(member, ctx, id => marketPrice(ctx, id)) : null;
-  const ffBase = { farmingFortune: opts.farmingFortune ?? (member ? estimateFarmingFortune(member) : 0) };
+  const ffBase = { farmingFortune: opts.farmingFortune ?? (member ? generalFarmingFortune(member).total : 0) };
   for (const def of METHODS) {
     if (!mode.market && (MARKET_ONLY.has(def.id) || def.marketOnly)) continue;
     const reqs = def.req(member, opts);
@@ -405,7 +392,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     if (!computed?.basis) {
       // input — число игрока, которое входит в формулу; вещи из набора (kit) — только пометка «есть»
       if (opts.magicFind != null && usesMagicFind(def.id)) basis.push({ text: tx`Magic Find ${methodMf(def.id, member, opts.magicFind, opts.perks)}`, input: true });
-      if (def.id === 'farming') basis.push({ text: tx`Farming Fortune ${Math.round(opts.farmingFortune ?? ffBase.farmingFortune)}`, typical: opts.farmingFortune == null, input: true });
+      if (def.id === 'farming') basis.push({ text: tx`общий Farming Fortune ${Math.round(ffBase.farmingFortune)}`, typical: opts.farmingFortune == null && (!member?.inv || !!member.inv.apiDisabled), input: true });
       for (const k of kit) if (k.owned) basis.push({ text: k.text });
       if (source === 'live' && def.mode === 'active' && !/flip|resale|npc-to-market|book-combine|kismet/.test(def.id)) basis.push({ text: 'темп — типичная оценка', typical: true, pace: true });
       if (source === 'estimate') basis.push({ text: 'ориентир сообщества', typical: true });
@@ -519,7 +506,7 @@ export function methodLoadout(member, ctx0, opts = {}, id, picks = '') {
   if (!def?.compute || !mode.market || !member?.inv) return null;
   const ctx = ctx0;
   const sh = upgradeShared(member, ctx, x => marketPrice(ctx, x));
-  const base = { farmingFortune: opts.farmingFortune ?? estimateFarmingFortune(member) };
+  const base = { farmingFortune: opts.farmingFortune ?? generalFarmingFortune(member).total };
   let computed = null;
   try { computed = def.compute(ctx, member, opts); } catch { computed = null; }
   if (!computed?.coinsPerHour) return null;

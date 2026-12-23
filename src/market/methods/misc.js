@@ -9,6 +9,7 @@
 // (4 000 органики и 2 000 топлива на 1 Compost раз в 10 минут), органика и топливо, Pests, шансы редких культур, купоны.
 import { sellValue, buyPrice, npcFlips, DEMAND_SHARE } from '../flips.js';
 import { nameOf } from '../util.js';
+import { generalFarmingFortune } from '../crop-fortune.js';
 import { nowAndNext } from '../../calendar/index.js';
 import { BITS_SHOP, COOKIE_BITS } from '../../analysis/wealth-data.js';
 import { actionTime, DROPS as MINION_DROPS, minionSlots, typeName, COMMUNITY_SLOTS_MAX } from '../../minions/index.js';
@@ -299,15 +300,6 @@ const PEST_COMMON = ['COMPOST', 'HONEY_JAR', 'DUNG', 'PLANT_MATTER', 'TASTY_CHEE
 /** Pests в час [осторожно, с уменьшенной паузой]: базовая пауза 5 минут, снаряжение Pesthunter сокращает её. */
 export const PESTS_PER_HOUR = [12, 20];
 
-/** Грубый Farming Fortune по профилю, если игрок не указал своё (та же логика, что estimateFarmingFortune в methods.js). */
-function roughFarmingFortune(m) {
-  let ff = skill(m, 'farming') * 4;
-  const ups = Object.values(m?.garden?.cropUpgrades || {});
-  ff += (ups.length ? Math.max(...ups) : 0) * 5;
-  ff += owns(m, 'FERMENTO_CHESTPLATE') || owns(m, 'HELIANTHUS_CHESTPLATE') ? 1100 : owns(m, 'SQUASH_CHESTPLATE') ? 850 : owns(m, 'CROPIE_CHESTPLATE') ? 650 : owns(m, 'MELON_CHESTPLATE') ? 400 : 200;
-  return Math.round(ff);
-}
-
 /** Средняя ценность одного Pest при уровне Garden lvl и Farming Fortune ff. */
 export function pestValue(ctx, lvl, ff) {
   const unit = id => { const s = sellable(ctx, id); const npc = Number(ctx.npc?.get(id) || 0); return Math.max(s?.net || 0, npc); };
@@ -356,7 +348,7 @@ export const MISC_METHODS = [
     req: m => { const l = gardenLevel(Number(m?.garden?.experience || 0)); return [{ text: 'Garden 5+ (Pests появляются)', ok: l >= 5, have: tx`у тебя ${l}`, soft: !m?.garden?.experience }, need('Farming', skill(m, 'farming'), 30, { soft: true })]; },
     compute: (ctx, m, o = {}) => {
       const lvl = gardenLevel(Number(m?.garden?.experience || 0)) || 12;
-      const ff = Number(o.farmingFortune ?? roughFarmingFortune(m));
+      const ff = Number(o.farmingFortune ?? generalFarmingFortune(m).total);
       const r = pestValue(ctx, lvl, ff);
       if (!r.perPest) return null;
       const range = PESTS_PER_HOUR.map(n => n * r.perPest);
@@ -828,7 +820,7 @@ function greenhouseIncome(ctx, m, o) {
   const me = greenhousePersonal(m, data);
   const known = new Set([...(me.analyzed || []), ...(st.known || []), ...Object.keys(me.inSacks)]);
   const marked = known.size > 0;
-  const ff = Number(o.farmingFortune ?? me.ff ?? roughFarmingFortune(m));
+  const ff = Number(o.farmingFortune ?? me.ff ?? generalFarmingFortune(m).total);
   const price = id => sellable(ctx, id)?.net || Number(ctx.npc?.get?.(id)) || 0;
   const rows = profitRows(data, { price, cost: id => buyPrice(ctx, id)?.price || price(id), ff, speed: me.speed, yieldLvl: me.yieldLvl })
     .filter(r => r.profit > 0 && r.spots && (marked ? known.has(r.id) : data.byId[r.id].tier === 1));

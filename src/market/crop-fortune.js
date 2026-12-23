@@ -118,7 +118,7 @@ const tierOf = id => { const m = /_(\d)$/.exec(id || ''); return m ? Number(m[1]
  */
 export function generalFarmingFortune(member, typeOf = itemType) {
   const items = allStoredItems(member?.inv || {}).filter(it => !it.pet);
-  const best = {}, acc = {};
+  const best = {}, bestId = {}, acc = {};
   let armorName = null, armorBest = 0;
   for (const it of items) {
     const ff = loreFarmingFortune(it);
@@ -128,7 +128,7 @@ export function generalFarmingFortune(member, typeOf = itemType) {
     const type = String(typeOf(it) || '');
     const slot = (ARMOR_SLOT.exec(type) || EQUIP_SLOT.exec(type) || [])[1];
     if (!slot) continue;
-    if (ff > (best[slot] || 0)) best[slot] = ff;
+    if (ff > (best[slot] || 0)) { best[slot] = ff; bestId[slot] = it.id; }
     if (slot === 'CHESTPLATE' && ff > armorBest) { armorBest = ff; armorName = stripName(it.name); }
   }
   const sum = re => Object.entries(best).filter(([k]) => re.test(k)).reduce((s, [, v]) => s + v, 0);
@@ -138,7 +138,20 @@ export function generalFarmingFortune(member, typeOf = itemType) {
   const anita = anitaLvl * ANITA_FF;
   const accessories = Math.round(Object.values(acc).reduce((a, v) => a + v, 0));
   const pet = farmingPet(member);
-  return { total: Math.round(armor + equipment + accessories + level + anita + pet.ff), pet: pet.ff, petName: pet.name, armor: Math.round(armor), equipment: Math.round(equipment), accessories, level, anita, anitaLvl, armorName };
+  return { total: Math.round(armor + equipment + accessories + level + anita + pet.ff), pet: pet.ff, petName: pet.name, armor: Math.round(armor), equipment: Math.round(equipment), accessories, level, anita, anitaLvl, armorName,
+    armorIds: Object.fromEntries(Object.entries(bestId).filter(([k]) => ARMOR_SLOT.test(k))) };
+}
+
+/** Номер Crop Milestone и сколько их всего: collected — собрано, steps — шаги из NEU (garden.crop_milestones). */
+export function milestone(collected, steps) {
+  let lvl = 0, acc = 0;
+  for (const need of steps || []) { if (collected >= acc + need) { acc += need; lvl++; } else break; }
+  return { level: lvl, max: (steps || []).length };
+}
+/** Crop Milestone по культурам CROP_DATA: { id: номер }. table — garden.crop_milestones из NEU. */
+export function cropMilestones(member, crops, table) {
+  const r = member?.garden?.resources || {};
+  return Object.fromEntries(crops.map(c => [c.id, milestone(Number(r[c.id] ?? (c.id === 'RED_MUSHROOM' ? r.MUSHROOM_COLLECTION : 0)) || 0, table?.[c.key.toUpperCase()]).level]));
 }
 
 /**
