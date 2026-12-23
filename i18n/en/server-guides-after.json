@@ -32,8 +32,6 @@
  "Лишние Motes — на поздние покупки вроде Shen's Ringalia.": "Spare Motes go to late purchases like Shen's Ringalia.",
  "Все перки куплены: лишнюю эссенцию можно продать на Bazaar или пустить на звёзды новых предметов.": "All perks bought: spare essence can be sold on the Bazaar or spent on stars for new items.",
  "Мастер-звёзды (➊–➎) на данжевом оружии — следующий шаг после 5 обычных звёзд.": "Master stars (➊–➎) on dungeon weapons are the next step after 5 normal stars.",
- "Особые предметы (Special Items) и сеты брони дают дополнительные очки музея.": "Special Items and armor sets give extra museum points.",
- "Пожертвованные предметы застрахованы: проверь, что дорогие вещи сданы.": "Donated items are insured: check that expensive things are donated.",
  "Следи за обновлениями: новые острова приносят новые Fairy Souls и контакты Abiphone.": "Watch for updates: new islands bring new Fairy Souls and Abiphone contacts.",
  "Through the Campfire на Personal Harp — песня только для коллекции, без Intelligence.": "Through the Campfire on the Personal Harp is a collection-only song, no Intelligence.",
  "Mythic Griffin: King Minos (Crown of Greed, Shimmering Wool) и Manticore.": "Mythic Griffin: King Minos (Crown of Greed, Shimmering Wool) and the Manticore.",
@@ -81,5 +79,7 @@
  "Все 15 целей Chantelle закрываются раз в год: вместе это 1 200 Carnival Tokens.": "All 15 of Chantelle's goals can be finished once a year: 1,200 Carnival Tokens in total.",
  "Все перки Events Shop: бонусы к Spooky Festival, Fishing Festival и другим событиям.": "All Events Shop perks: bonuses for Spooky Festival, Fishing Festival and other events.",
  "Recombobulator 3000 и Greater Spook на каждую вещь: Primal Fear появляется раз в 15 секунд при Fear 115.": "Recombobulator 3000 and Greater Spook on every item: Primal Fear spawns every 15 seconds at Fear 115.",
- "Scare Fragment и Black Woolen Yarn у Vargul идут на продажу и на Mythic Black Cat.": "Scare Fragment and Black Woolen Yarn from Vargul go for sale and for a Mythic Black Cat."
+ "Scare Fragment и Black Woolen Yarn у Vargul идут на продажу и на Mythic Black Cat.": "Scare Fragment and Black Woolen Yarn from Vargul go for sale and for a Mythic Black Cat.",
+ "Вехи музея: каждые 100 XP — +1% Bits Multiplier и +2% Bank Interest, всего 40 вех.": "Museum milestones: every 100 XP gives +1% Bits Multiplier and +2% Bank Interest, 40 milestones in total.",
+ "Сданное можно забрать обратно: оно всё равно идёт в прогресс музея. Special Items XP не дают.": "Donated items can be taken back: they still count toward museum progress. Special Items give no XP."
 }

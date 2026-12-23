@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-dscore', date: '2026-12-23', kind: 'fix', title: 'Калькулятор счёта: Skill по комнатам',
+    items: [
+      'Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей зачищенных комнат.',
+      'Проваленная загадка отнимает 10 очков, Skill не опускается ниже 20.',
+    ],
+  },
+  {
+    id: '2026-12-23-restless', date: '2026-12-23', kind: 'better', title: 'Restless Cave для Wolf Slayer',
+    items: ['Гайд Wolf Slayer называет ещё одно место для вызова босса: Restless Cave в Moonglade Marsh.'],
     id: '2026-12-23-luck', date: '2026-12-23', kind: 'fix', title: 'Magic Find в доходе считается верно',
     items: [
       'У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.',

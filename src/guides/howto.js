@@ -246,7 +246,8 @@ HOWTO.spook = [
   island(step('Собери Fear', 'Каждый Fear сокращает ожидание Primal Fear на 3 секунды. Сначала броня и экипировка: по 5 Fear за вещь.'),
     step('Собери Fear', 'Fear дают в основном вещи Tyashoi Alchemist, а его в меню Island NPCs нет. Как собрать Fear на Stranded — не проверено.')),
   step('Убивай Primal Fear', 'Бей любых мобов: Primal Fear появляется с шансом 10%. После него приходит воплощение со своим условием победы.'),
-  island(step('Меняй Dark Candy', 'Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.', ['DARK_CANDY']), null),
+  island(step('Меняй Dark Candy', 'Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.', ['DARK_CANDY']),
+    step('Меняй Dark Candy', 'Меню Vargul the Unearthed открывает команда /openvargulmenu: там вещи за Dark Candy, а за 600 потраченных конфет — Great Spook Emblem.', ['DARK_CANDY'])),
 ];
 
 HOWTO.diana = [

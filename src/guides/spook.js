@@ -34,7 +34,7 @@ function build(m, ctx) {
       why: tx`Каждый Fear сокращает ожидание Primal Fear на 3 секунды: сейчас раз в ${Math.round(fearCooldown(pf.fear))} с вместо ${BASE_COOLDOWN}. Вещи продаёт Tyashoi Alchemist только во время ивента.` });
   }
   next.push({ title: 'Потрать Dark Candy у Vargul', priority: 45, item: 'DARK_CANDY',
-    why: 'За вехи Vargul (траты Dark Candy) дают Great Spook Emblem для SkyBlock Level; сколько конфет нужно, вики не называет. Сами конфеты падают с Primal Fear и каждого воплощения.' });
+    why: tx`Great Spook Emblem для SkyBlock Level дают за ${EMBLEM_CANDY} Dark Candy, потраченных у Vargul. Сами конфеты падают с Primal Fear и каждого воплощения.` });
   next.push({ title: 'Eerie Pet: 2 Ephemeral Gratitude', priority: 35, item: 'EERIE;0',
     why: 'Питомец сохраняет Fear с брони Great Spook из Wardrobe, даже когда она не надета, и усиливает урон по Primal Fear.' });
 

@@ -1044,10 +1044,15 @@
   "hours": 2,
   "how": "Spooky Festival: Trick or Treat Chest, 1,7%"
  },
- "/^PET_ITEM_(COMBAT|FARMING|MINING|FORAGING|FISHING)_SKILL_BOOST_UNCOMMON$/": {
+ "PET_ITEM_COMBAT_SKILL_BOOST_UNCOMMON": {
   "stage": "early",
   "hours": 0,
   "how": "Zog (Village) за 250k coins"
+ },
+ "PET_ITEM_FARMING_SKILL_BOOST_UNCOMMON": {
+  "stage": "early",
+  "hours": 2,
+  "how": "Garden: награда гостя Hungry Hiker"
  },
  "PET_ITEM_MINING_SKILL_BOOST_RARE": {
   "stage": "mid",

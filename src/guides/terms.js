@@ -110,7 +110,7 @@ function statText(name) {
 const SLAYERS = [
   { key: 'zombie', names: ['Revenant Horror', 'Revenant Slayer', 'Zombie Slayer'], boss: 'Revenant Horror', where: 'Graveyard в Hub', warp: 'crypts', drops: ['REVENANT_FLESH', 'FOUL_FLESH', 'SNAKE_RUNE', 'SCYTHE_BLADE'] },
   { key: 'spider', names: ['Tarantula Broodfather', 'Tarantula Slayer', 'Spider Slayer'], boss: 'Tarantula Broodfather', where: 'Spider\'s Den', warp: 'spider', drops: ['TARANTULA_WEB', 'TOXIC_ARROW_POISON', 'BITE_RUNE', 'DIGESTED_MOSQUITO'] },
-  { key: 'wolf', names: ['Sven Packmaster', 'Sven Slayer', 'Wolf Slayer'], boss: 'Sven Packmaster', where: 'Howling Cave в The Park', warp: 'howl', drops: ['WOLF_TOOTH', 'HAMSTER_WHEEL', 'SPIRIT_RUNE', 'RED_CLAW_EGG'] },
+  { key: 'wolf', names: ['Sven Packmaster', 'Sven Slayer', 'Wolf Slayer'], boss: 'Sven Packmaster', where: 'Howling Cave в The Park или Restless Cave в Moonglade Marsh', warp: 'howl', drops: ['WOLF_TOOTH', 'HAMSTER_WHEEL', 'SPIRIT_RUNE', 'RED_CLAW_EGG'] },
   { key: 'enderman', names: ['Voidgloom Seraph', 'Voidgloom Slayer', 'Enderman Slayer'], boss: 'Voidgloom Seraph', where: 'The End', warp: 'end', drops: ['NULL_SPHERE', 'SUMMONING_EYE', 'JUDGEMENT_CORE', 'HANDY_BLOOD_CHALICE'] },
   { key: 'blaze', names: ['Inferno Demonlord', 'Blaze Slayer', 'Inferno Slayer'], boss: 'Inferno Demonlord', where: 'Smoldering Tomb и Stronghold на Crimson Isle', warp: 'smold', drops: ['DERELICT_ASHE', 'WISP_ICE_FLAVORED_SPLASH_POTION', 'HIGH_CLASS_ARCHFIEND_DICE', 'FIRE_ASPECT;3'] },
   { key: 'vampire', names: ['Riftstalker Bloodfiend', 'Vampire Slayer', 'Bloodfiend'], boss: 'Riftstalker Bloodfiend', where: 'Stillgore Château в Rift', warp: null, drops: ['COVEN_SEAL', 'MCGRUBBER_BURGER', 'UNFANGED_VAMPIRE_PART'] },
@@ -261,7 +261,7 @@ export function buildTerms(constants = {}) {
   for (const s of SLAYERS) {
     add(tx`slayer.${s.key}`, {
       names: s.names, kind: 'mob', title: s.boss,
-      text: tx`Босс слеера. Где: ${s.where}. Квест у Maddox the Slayer в Hub: набей опыт с мобов этого вида — появится босс. Тиры I–${s.key === 'vampire' ? 'V' : s.key === 'zombie' ? 'V' : 'IV'}.`,
+      text: tx`Босс слеера. Где: ${s.where}. Квест у Maddox the Slayer в Hub: набей опыт с мобов этого вида — появится босс. Тиры I–${s.key === 'vampire' ? 'V' : s.key === 'zombie' || s.key === 'wolf' ? 'V' : 'IV'}.`,
       warp: s.warp || undefined, items: s.drops,
     });
   }

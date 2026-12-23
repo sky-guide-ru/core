@@ -8,7 +8,7 @@ import { tx } from '../../i18n/msg.js';
 import { card, nameOf } from './catalog-kit.js';
 import { fmt, short, hasItem } from './gathering-util.js';
 
-export const BASE_COOLDOWN = 360, COOLDOWN_PER_FEAR = 3, MIN_COOLDOWN = 15, SPAWN_CHANCE = 10, EMBLEM_CANDY = 600;
+export const BASE_COOLDOWN = 360, COOLDOWN_PER_FEAR = 3, MIN_COOLDOWN = 15, SPAWN_CHANCE = 10, EMBLEM_CANDY = 600; // эмблема: вики Vargul_the_Unearthed/UI («spending 600 Dark Candies»)
 export const ALCHEMIST = 'TYASHOI_ALCHEMIST_NPC', VARGUL = 'VARGUL_NPC';
 
 /** Сколько секунд между Primal Fear при таком Fear (вики) */

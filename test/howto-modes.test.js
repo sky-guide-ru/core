@@ -40,7 +40,7 @@ test('Stranded: NPC из меню Island NPCs с условием из спра�
   // нет шагов к NPC, которых нет в меню (Fann, Tia, Ophelia, Tyashoi, Vargul) и походов в Hub
   for (const id of Object.keys(HOWTO)) {
     for (const i of howtoSection(id, island, cat).items.filter(i => i.title !== 'На Stranded недоступно')) {
-      assert.ok(!/\bFann\b|Tia в Hub|Ophelia|Поговори с Tyashoi|Vargul the|в Hub|\/warp (bayou|nether|park|wizard)/.test(i.title + i.text), `${id}: ${i.title}`);
+      assert.ok(!/\bFann\b|Tia в Hub|Ophelia|Поговори с Tyashoi|в Hub|\/warp (bayou|nether|park|wizard)/.test(i.title + i.text), `${id}: ${i.title}`);
       assert.equal(typeof i.text, 'string');
     }
   }

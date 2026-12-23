@@ -46,7 +46,6 @@
  "с F{0}": "F{0}+",
  "все этажи": "all floors",
  "Загадки (Puzzle Rooms)": "Puzzles (Puzzle Rooms)",
- "В каждом данже минимум две загадки — фиолетовые комнаты на Magical Map, без повторов. Решённая даёт команде Blessing V, проваленная — −14 очков. Проваленную можно сбросить Architect's First Draft из секретных сундуков.": "Every dungeon has at least two puzzles: purple rooms on the Magical Map, no repeats. A solved one gives the team Blessing V, a failed one costs 14 points. A failed puzzle can be reset with Architect's First Draft from secret chests.",
  "можно провалить": "can fail",
  "без провала": "can't fail",
  "секрет: {0}": "secret: {0}",
@@ -54,7 +53,6 @@
  "Секреты — какая доля секретов этажа даёт полные 40 очков Explore. Время — сколько можно идти без потери очков Speed.": "Secrets: the share of a floor's secrets that gives the full 40 Explore points. Time: how long you can take without losing Speed points.",
  "Лучший счёт": "Best score",
  "Рекорд S+": "S+ record",
- "Смерть −2 (первая с Legendary Spirit — −1), проваленная загадка −14. Босс не убит — весь счёт −30%.": "Death −2 (the first with a Legendary Spirit: −1), failed puzzle −14. Boss not killed: the whole score −30%.",
  "60 — за долю зачищенных комнат (все мобы со звездой), 40 — за секреты по норме этажа.": "60 for the share of cleared rooms (all starred mobs), 40 for secrets up to the floor's quota.",
  "Полные 100, пока укладываешься в лимит этажа. Дальше по очку за каждые 12–40 секунд.": "Full 100 while within the floor's time limit. Then one point per 12–40 seconds.",
  "до 5": "up to 5",
@@ -102,5 +100,7 @@
  "тот, что есть среди вариантов: Zombie Villager, Ghast": "whichever is among the options: Zombie Villager, Ghast",
  "тот, что есть среди вариантов: Zombie, Weak, Stonk, Holy, Boomer, Booger, Older, Elder, Professor Dragon": "whichever is among the options: Zombie, Weak, Stonk, Holy, Boomer, Booger, Older, Elder, Professor Dragon",
  "Помощники для загадок": "Puzzle helpers",
- "Держи открытым на втором экране или телефоне во время захода.": "Keep it open on a second screen or phone during a run."
+ "Держи открытым на втором экране или телефоне во время захода.": "Keep it open on a second screen or phone during a run.",
+ "В каждом данже минимум две загадки — фиолетовые комнаты на Magical Map, без повторов. Решённая даёт команде Blessing V, проваленная — −10 очков. Проваленную можно сбросить Architect's First Draft из секретных сундуков.": "Every dungeon has at least two puzzles: purple rooms on the Magical Map, no repeats. A solved one gives the team Blessing V, a failed one costs 10 points. A failed puzzle can be reset with an Architect's First Draft from secret chests.",
+ "20 + 80 × доля зачищенных комнат. Смерть −2 (первая с Legendary Spirit — −1), проваленная загадка −10, минимум 20. Босс не убит — весь счёт −30%.": "20 + 80 × share of cleared rooms. Death −2 (the first with a Legendary Spirit: −1), failed puzzle −10, minimum 20. Boss not killed: the whole score −30%."
 }
