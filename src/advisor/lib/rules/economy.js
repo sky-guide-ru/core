@@ -119,6 +119,9 @@ export function accessoryRules(ctx, add) {
     }
     const sum = list => ({ gain: list.reduce((g, r) => g + r.gain, 0), cost: list.reduce((c, r) => c + (r.price || 0), 0) });
     const line = r => ru`${r.name} — +${r.gain} AP, ~${fmtCoins(r.price)} (${fmtCoins(r.perMp)} за 1 AP)${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom} (доплата за вычетом старой версии)` : ''}`;
+    // Нет лотов: цена — по прошлым продажам, купить сейчас не у кого. В счёт «по карману» не берём, называем отдельной строкой
+    const waiting = cheap.filter(r => r.noLots);
+    for (const r of waiting) cheap.splice(cheap.indexOf(r), 1);
     if (cheap.length) {
       // По карману: столько выгодных, сколько покрывают деньги на руках и в банке; остальное — строкой «на потом»
       let wallet = ctx.hasPrices && ctx.liquid >= 0 ? ctx.liquid : Infinity;
@@ -134,7 +137,8 @@ export function accessoryRules(ctx, add) {
           : ru`Выгодные аксессуары, когда появятся деньги: +${gain} AP за ~${fmtCoins(cost)}`,
         why: ru`Сейчас ${fmtNum(mp)} AP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Accessory Power усиливает все статы через Power в Accessory Bag — это самый дешёвый рост урона на твоём этапе.`,
         // Сколько слотов в Accessory Bag, Hypixel API прямо не отдаёт — не обещаем, что место есть
-        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null, bagLine(m)].filter(Boolean),
+        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null,
+          waiting.length ? ru`Сейчас нет лотов на аукционе, загляни позже: ${waiting.map(r => tx`${r.name} (~${fmtCoins(r.price)})`).join(', ')}` : null, bagLine(m)].filter(Boolean),
         items: list.map(r => r.id),
         cost: cost || undefined,
         payoff: tx`+${gain} AP`,

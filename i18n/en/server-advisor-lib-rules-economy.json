@@ -105,5 +105,6 @@
  "выгодных аксессуара": "good-value accessories",
  "выгодных аксессуаров": "good-value accessories",
  "Выгодные аксессуары, когда появятся деньги: +{0} AP за ~{1}": "Good-value accessories once you have coins: +{0} AP for ~{1}",
- "Потом, когда появятся деньги: ещё {0} шт., +{1} AP за ~{2}": "Later, once you have coins: {0} more, +{1} AP for ~{2}"
+ "Потом, когда появятся деньги: ещё {0} шт., +{1} AP за ~{2}": "Later, once you have coins: {0} more, +{1} AP for ~{2}",
+ "Сейчас нет лотов на аукционе, загляни позже: {0}": "No auctions right now, check back later: {0}"
 }

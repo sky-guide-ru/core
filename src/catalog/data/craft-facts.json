@@ -1,0 +1,29 @@
+{
+  "$comment": "Рецепты, которые в игре поменяли, а в NEU ещё старые. Ключ — вещь; slots — сетка «id:количество». Сверено с hypixelskyblock.minecraft.wiki 2026-12-23 (Sea Creature Talisman, Sea Creature Ring: история 0.28).",
+  "SEA_CREATURE_TALISMAN": {
+    "slots": {
+      "A1": "ENCHANTED_SPONGE:1",
+      "A2": "ENCHANTED_SPONGE:1",
+      "A3": "ENCHANTED_SPONGE:1",
+      "B1": "ENCHANTED_SPONGE:1",
+      "B2": "",
+      "B3": "ENCHANTED_SPONGE:1",
+      "C1": "ENCHANTED_SPONGE:1",
+      "C2": "ENCHANTED_SPONGE:1",
+      "C3": "ENCHANTED_SPONGE:1"
+    }
+  },
+  "SEA_CREATURE_RING": {
+    "slots": {
+      "A1": "ENCHANTED_SPONGE:2",
+      "A2": "ENCHANTED_SPONGE:2",
+      "A3": "ENCHANTED_SPONGE:2",
+      "B1": "ENCHANTED_SPONGE:2",
+      "B2": "SEA_CREATURE_TALISMAN:1",
+      "B3": "ENCHANTED_SPONGE:2",
+      "C1": "ENCHANTED_SPONGE:2",
+      "C2": "ENCHANTED_SPONGE:2",
+      "C3": "ENCHANTED_SPONGE:2"
+    }
+  }
+}

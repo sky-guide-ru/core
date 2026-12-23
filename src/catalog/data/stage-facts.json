@@ -2271,5 +2271,10 @@
   "stage": "mid",
   "hours": 1,
   "how": "Inferno Demonlord II+ при Blaze Slayer 3"
+ },
+ "FOUR_LEAF_CLOVER": {
+  "stage": "endgame",
+  "hours": 1,
+  "how": "Shen's Auction: выигрывают 40 самых высоких ставок (вики, Four-leaf Clover)"
  }
 }

@@ -202,7 +202,7 @@ export function nodeStage(id, nodes = {}) {
     case 'garden': return by(n, [[5, E], [10, M], [Infinity, L]]);
     case 'kuudra': return KUUDRA[p[1]] ?? L;
     case 'reputation': return n < 3000 ? M : L;
-    case 'trophy': return { bronze: M, silver: M, gold: L, diamond: X }[p[1]] ?? M;
+    case 'trophy_frog': case 'trophy': return { bronze: M, silver: M, gold: L, diamond: X }[p[1]] ?? M;
     case 'island': return ISLAND[p[1]] ?? null;
     case 'target_practice': return E;   // стрельбище Jax (Hub)
     case 'req': return { chocolate_factory: M, easter_rabbit: M, melody_hair: M, chapter_tier: M }[p[1]] ?? null;

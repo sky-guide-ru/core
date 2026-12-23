@@ -510,6 +510,7 @@ export function buildObtainGuide(id, ctx) {
       kind: 'npc', title: tx`Купить у NPC ${place.name}${place.event?.short ? tx` (${place.event.short})` : ''}`, total, fromStock: stockSaving(parts) || undefined, place,
       steps: [
         ...goSteps(place),
+        ...(o.req ? [{ text: tx`Условие покупки: ${o.req}.`, warn: true }] : []),
         { text: tx`Открой его магазин (ПКМ) и купи «${name}»${o.count > 1 ? tx` (${o.count} шт. за раз)` : ''} за ${costLine(o.cost, items)}.`, items: parts },
       ],
     });

@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-accreq', date: '2026-12-23', kind: 'fix', title: 'Точнее условия получения аксессуаров',
+    items: [
+      'Совет докупить аксессуары в [«Что делать»](roadmap) отдельно называет те, которых сейчас нет на аукционе.',
+      'Soulbound-вещи в [Аксессуарах](accessories) больше не помечены как «аукцион».',
+      'Torrhus, Moonglade, Bingo Talisman и Shady Ring показывают условие покупки у NPC.',
+    ],
+  },
+  {
     id: '2026-12-23-fishing', date: '2026-12-23', kind: 'fix', title: 'Fishing и питомцы по патчу 0.28',
     items: [
       'Существа Backwater Bayou в гайде [Fishing](guides/fishing) ловятся с Fishing 5, Challenging Rod — у Junker Joel.',

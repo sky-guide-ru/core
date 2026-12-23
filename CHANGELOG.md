@@ -2,6 +2,17 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.108
+- Условия получения аксессуаров: 467 карточек сверены с вики 23.12 (рецепты, NPC, требования, soulbound, аукцион).
+- catalog/sources/neu: обмен на изумруды без NPC — жители режима Stranded (`modes: ['island']`), в обычном профиле способом не считается (Cat/Lynx/Cheetah Talisman, Wolf Paw, Wither/Ender Artifact и др.).
+- catalog/data/shop-facts: поле `req` — условие покупки у NPC (Miria и Agatha Milestone, Bingo Rank, покупки на Dark Auction у Lucius); «Как получить» показывает его шагом (`obtain-index`, `analysis/obtain`).
+- catalog/data/craft-facts (новый): рецепты, которые в NEU ещё старые, — Sea Creature Talisman и Ring после 0.28. drop-facts `…|fishing` `removed` — Fish Affinity Talisman рыбалкой больше не ловится. stage-facts: Four-leaf Clover — Shen's Auction.
+- catalog: требование Trophy Fishing с FROG — звание Frog Collector (узлы `trophy_frog:*`), раньше ссылалось на Trophy Fisher с Crimson Isle.
+- lib/item-props `noAuction`: вещи Rift без Rift-Transferable не продаются на аукционе; его же читает catalog/sources/hypixel.
+- lib/npc-fixes: Feast Baker Scott — Grand Feast, а не Harvest Feast.
+- parse/acc-meta `howOf`: soulbound и непередаваемые вещи — «другое», а не «аукцион»; обмен — только в Stranded. parse/gear `noLots`, advisor mp-cheap: аксессуары без лотов на аукционе не входят в «по карману», а названы отдельной строкой.
+- news: «Точнее условия получения аксессуаров» (RU и EN).
+
 ## 0.5.107
 - guides/fishing-data: существа Backwater Bayou с Fishing 5 (0.28, вики Banshee/Titanoboa `sc_fishing_req`); Challenging Rod — Junker Joel (справочник npc_shop), не крафт; Guardian Defender → Hub Guardian, Deep Sea Protector → Outpost Protector (имена; ключи API прежние); Angler и Lure до V (VI с 0.28 не добыть, вики Angler/Lure); Charm до VI (вики Charm: книги до V, VI — Chain of the End Times или Experiments; в справочнике CHARM;6 ошибочно «наковальня из двух V»); Pitchin' — с Mining 18 (fishing-view проверяет).
 - guides/alchemy: Haste без коллекции Coal (0.28, вики Haste_Potion); Hot Chocolate Mixin — +0,05x Chocolate и +1 Cold Resistance (Pet Luck убран).

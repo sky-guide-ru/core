@@ -65,7 +65,7 @@ export function nodeLabel(id, nodes = {}, colCat = null) {
     case 'garden': return { stage: by(n, [[5, 'early'], [10, 'mid'], [Infinity, 'late']]), branch: 'farming' };
     case 'kuudra': return { stage: KUUDRA_STAGE[p[1]] || 'late', branch: 'combat' };
     case 'reputation': return { stage: n < 3000 ? 'mid' : 'late', branch: 'combat' };
-    case 'trophy': return { stage: TROPHY_STAGE[p[1]] || 'mid', branch: 'fishing' };
+    case 'trophy_frog': case 'trophy': return { stage: TROPHY_STAGE[p[1]] || 'mid', branch: 'fishing' };
     case 'collection': {
       // collection:ITEM:tier (требование вещи) или collection:ITEM:dmg:tier (узел тира) — ветка из категории коллекции
       const cat = nodes[id]?.category || colCat?.get(p.slice(1, -1).join(':')) || colCat?.get(p[1]);

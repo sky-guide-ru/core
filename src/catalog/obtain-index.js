@@ -32,7 +32,7 @@ export function indexFromCatalog(cat) {
     } else if (s.kind === 'forge') {
       push(idx.forge, out, { inputs: withCoins(s.inputs, s.coins, s.coinsAt), duration: s.duration || 0, count: s.count || 1, crafttext: s.req || '' });
     } else if (s.kind === 'npc_shop') {
-      push(idx.npc, out, { npc: s.by, count: s.count || 1, cost: withCoins(s.inputs, s.coins, s.coinsAt) });
+      push(idx.npc, out, { npc: s.by, count: s.count || 1, cost: withCoins(s.inputs, s.coins, s.coinsAt), ...(s.req ? { req: s.req } : {}) });
     } else if (s.kind === 'kat') {
       const [input, ...items] = s.inputs;
       push(idx.kat, out, { input: neuId(input.id), coins: s.coins || 0, time: s.duration || 0, items: items.map(part) });
