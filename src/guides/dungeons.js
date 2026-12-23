@@ -68,7 +68,7 @@ export function build(m, ctx) {
     const cc = craftCost(ctx, RECIPES.TERMINATOR);
     next.push(eman >= 7
       ? { priority: 78, title: tx`Terminator: требование Enderman 7 у тебя уже есть${p ? tx`, цена ~${fmtCoins(p)}` : ''}`,
-        why: tx`Главное оружие лучника в M-этажах.${cc.total ? tx` Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~${fmtCoins(cc.total)}.` : ''} Сейчас у тебя ${bestWeapon ? name(bestWeapon) : 'нет лука из списка'}.` }
+        why: tx`Главное оружие лучника в M-этажах.${cc.total ? tx` Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~${fmtCoins(cc.total)}.` : ''} Сейчас у тебя ${bestWeapon ? name(bestWeapon) : 'нет лука из списка'}.`, ...(m.mode?.market === false ? {} : { cost: Math.min(...[p, cc.total].filter(x => x > 0)) || 0 }) }
       : { priority: 70, title: tx`Подними Enderman Slayer до 7 для Terminator (сейчас ${eman})`, why: 'Без этого Terminator нельзя использовать.' });
   }
   // Броня Wither: смотрим не на «сколько частей Necron/Maxor по отдельности», а на сет, в котором игрок

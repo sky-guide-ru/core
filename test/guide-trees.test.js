@@ -197,12 +197,14 @@ test('HotF: цены Whispers по вики, токены и сборки, ко�
     assert.ok(b.perks.filter(id => id !== 'center_of_the_forest').length <= hotfTokens(8, 5), `сборка ${b.id} влезает в токены`);
     for (const id of [...b.order, ...(b.bridges || [])]) assert.ok(b.perks.includes(id), `${b.id}: ${id} есть в perks`);
   }
-  // пустое дерево на HotF 4: план берёт ровно 7 перков, и каждый следующий соседствует с уже взятыми
+  // пустое дерево на HotF 4: план тратит ровно 7 токенов, и каждый следующий соседствует с уже взятыми
   const s = hotfTreeSection({ hotfXp: 40_000, hotfNodes: {}, gather: { tokensForest: 0, whispers: {} } }, {});
   assert.deepEqual(s.tokens, { total: 7, spent: 0, free: 7 });
   for (const b of s.builds) {
     const take = b.steps.filter(x => x.kind === 'take').flatMap(x => x.add);
-    assert.equal(take.length, 7, b.id);
+    // токены не пропадают: мостик в конце без перка за ним не берётся, его токен — «по желанию» (spare)
+    assert.equal(take.length + b.spare, 7, b.id);
+    assert.ok(!(b.bridges || []).includes(take[take.length - 1]) || b.order?.includes(take[take.length - 1]), `${b.id}: мостик в конце`);
     for (let i = 1; i <= take.length; i++) assert.ok(connected(s, take.slice(0, i)), `${b.id}: шаг ${take[i - 1]} не соединён`);
     // «взять» — только то, до чего можно дойти по сборке на этом уровне дерева
     const add = Object.entries(b.targets).filter(([, x]) => x.status === 'add').map(([id]) => id);

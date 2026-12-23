@@ -14,6 +14,22 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-budget-steps', date: '2026-12-23', kind: 'better', title: 'Шаги гайдов по карману и классу',
+    items: [
+      'Дорогие покупки в [гайдах](guides) уходят вниз с пометкой «нужно накопить» и суммой на руках.',
+      'Перки за Essence подбираются под класс Dungeons и занятия, а не по дешевизне.',
+      'Шаг про уровень Garden и Slayer называет, что откроется и сколько стоит один квест.',
+    ],
+  },
+  {
+    id: '2026-12-23-tree-steps', date: '2026-12-23', kind: 'better', title: 'Шаги гайдов называют перки дерева',
+    items: [
+      'В «Что делать дальше» у [Mining](guides/mining) — какие перки HotM взять, переставить или докачать по сборке.',
+      'У [Foraging](guides/foraging) — то же для Heart of the Forest: перки по плану и что откроет следующий уровень.',
+      'Crit Chance для Terminator: сколько Tuning Points вложить, чтобы добрать до 400%.',
+    ],
+  },
+  {
     id: '2026-12-22-steps', date: '2026-12-22', kind: 'fix', title: 'Точнее шаги в «Что делать»',
     items: [
       "Necron's Blade в [Пути](roadmap/route) — отдельный шаг после Floor 7, без Midas Staff в паре.",

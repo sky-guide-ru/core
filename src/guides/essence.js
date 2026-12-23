@@ -6,6 +6,45 @@ import { tx } from '../../i18n/msg.js';
 import { essenceStatsView, essenceTypesView, essenceInfoView, perksView, starsView, floorEssenceView, essenceWays } from './essence-view.js';
 import { linesView } from './dungeon-view.js';
 
+// Кому полезен перк магазина Essence (решение гайда, не факт игры: описания перков — stash/essence-info.js).
+// all — всем; class:X — только своему классу Dungeons; иначе занятие, которым игрок должен заниматься.
+const PERK_FOR = {
+  permanent_health: 'all', permanent_defense: 'all', permanent_strength: 'all', permanent_speed: 'all',
+  permanent_intelligence: 'class:mage', catacombs_intelligence: 'class:mage', cold_efficiency: 'class:mage',
+  toxophilite: 'class:archer', unbridled_rage: 'class:berserk', heart_of_gold: 'class:healer', diamond_in_the_rough: 'class:tank',
+  catacombs_boss_luck: 'dungeons', catacombs_looting: 'dungeons', revive_stone: 'dungeons', catacombs_health: 'dungeons',
+  catacombs_defense: 'dungeons', catacombs_strength: 'dungeons', catacombs_crit_damage: 'dungeons', forbidden_blessing: 'dungeons', dungeonbreaker_secrets: 'dungeons',
+  strongarm_kuudra: 'kuudra', fresh_tools_kuudra: 'kuudra', headstart_kuudra: 'kuudra', master_kuudra: 'kuudra',
+  treasures_of_the_earth: 'mining', dwarven_training: 'mining', eager_miner: 'mining', rhinestone_infusion: 'mining',
+  under_pressure: 'mining', high_roller: 'mining', return_to_sender: 'mining', chilled_to_the_bone: 'mining',
+  midas_lure: 'trophy', radiant_fisher: 'trophy',
+  flat_damage_vs_ender: 'end', mana_after_ender_kill: 'end', inc_zealots_odds: 'end', combat_wisdom_in_end: 'end',
+  crimson_training: 'kuudra',
+  axed: 'foraging', lumberjack: 'foraging', forest_training: 'foraging', trapped: 'foraging',
+};
+const low = t => (/^[А-ЯЁ]/.test(t) && !/^[А-ЯЁ]{2}/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+/** key перка → 0 (не нужен), 1 (неясно), 2 (занятие игрока), 3 (всем или свой класс) */
+function perkUse(m) {
+  const cls = String(m.dungeons?.selectedClass || '').toLowerCase();
+  const cata = m.dungeons?.catacombs?.level || 0;
+  const k = m.crimson?.kuudra || m.kuudra || {};
+  const doing = {
+    dungeons: cata >= 5,
+    kuudra: Object.values(k).some(n => Number(n) > 0),
+    mining: (m.mining?.hotm?.level || 0) >= 3,
+    trophy: Object.keys(m.crimson?.trophyFish || m.trophyFish || {}).length > 0,
+    foraging: (m.hotfXp || 0) > 0,
+    end: (m.slayers?.enderman?.xp || 0) > 0, // Voidgloom: эндермены в Крае
+  };
+  return key => {
+    const f = PERK_FOR[key];
+    if (!f) return 1;
+    if (f === 'all') return 3;
+    if (f.startsWith('class:')) return cls && f === `class:${cls}` ? 3 : 0;
+    return doing[f] ? 2 : 0;
+  };
+}
+
 export function build(m, ctx) {
   const e = analyzeEssence(m, { catalog: ctx.catalog, price: ctx.price, name: ctx.name, owned: ctx.owned });
   // Шаблон v1: карточки; способы «где взять» — из справочника. rows/text остаются для SEO и старых клиентов
@@ -84,13 +123,16 @@ export function build(m, ctx) {
   }
 
   const next = [];
+  const use = perkUse(m);
   for (const t of e.types) {
-    const can = t.perks.filter(p => p.affordable).sort((a, b) => a.next - b.next);
+    // Перки по пользе для игрока (класс и занятия), а не по дешевизне; чужой класс и чужие занятия — не советуем
+    const can = t.perks.filter(p => p.affordable && use(p.key) > 0).sort((a, b) => use(b.key) - use(a.key) || a.next - b.next);
     if (can.length) {
+      const top = can.slice(0, 3);
       next.push({
-        title: tx`${t.ru} Essence: хватает на ${can.length} ${plural(can.length, 'перк', 'перка', 'перков')} в магазине`,
-        priority: t.type === 'WITHER' ? 70 : 45,
-        why: tx`${can.slice(0, 3).map(p => tx`${p.name} ${p.level + 1} за ${fmt(p.next)}`).join(', ')}. Есть ${fmt(t.amount)}.`,
+        title: tx`${t.ru} Essence: возьми ${top.map(p => tx`${p.name} ${p.level + 1}`).join(', ')}`,
+        priority: (t.type === 'WITHER' ? 70 : 45) + (use(top[0].key) >= 3 ? 5 : 0),
+        why: tx`${top.map(p => tx`${p.name} — ${low(String(p.ru || '').replace(/\.$/, ''))} (${fmt(p.next)})`).join('; ')}. Есть ${fmt(t.amount)}${can.length > top.length ? tx`; по карману ещё ${can.length - top.length} ${plural(can.length - top.length, 'перк', 'перка', 'перков')}` : ''}.`,
         item: t.id,
       });
     }
@@ -98,7 +140,8 @@ export function build(m, ctx) {
     if (sa) next.push({ title: tx`Поставь звезду на ${sa.name} (${sa.stars} → ${sa.stars + 1})`, priority: 55, why: tx`Стоит ${fmt(sa.next)} ${t.ru} Essence, у тебя ${fmt(t.amount)}. +2% к статам предмета, в данже больше.`, item: sa.id });
   }
   const forbidden = e.types.find(t => t.type === 'WITHER');
-  const fLeft = forbidden?.perks.filter(p => p.key.startsWith('permanent_') && p.level < p.max) || [];
+  // Wither Essence дают поздние этажи (с Catacombs 20 — и Bazaar, stash/essence-info.js): раньше это не шаг «сейчас»
+  const fLeft = (m.dungeons?.catacombs?.level || 0) >= 20 ? forbidden?.perks.filter(p => p.key.startsWith('permanent_') && p.level < p.max && use(p.key) > 0) || [] : [];
   if (fLeft.length && !next.some(n => n.item === 'ESSENCE_WITHER')) {
     const c = fLeft.reduce((s, p) => s + p.left, 0);
     next.push({ title: tx`Докачай Forbidden-перки: нужно ${fmt(c)} Wither Essence`, priority: 35, why: tx`Статы навсегда и везде: ${fLeft.map(p => tx`${p.name} ${p.level}/${p.max}`).join(', ')}. Wither Essence дают сундуки поздних данжей.`, item: 'ESSENCE_WITHER' });

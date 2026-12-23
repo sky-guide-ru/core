@@ -27,5 +27,8 @@
  "Уровни Garden, участки, Crop Upgrades, Visitors, Composter, Pests, Greenhouse с мутациями и Garden Chips": "Garden levels, plots, Crop Upgrades, Visitors, Composter, Pests, Greenhouse with mutations and Garden Chips",
  "Visitors ждут: {0}": "Visitors waiting: {0}",
  "Схема в плитке: в золотой клетке вырастет мутация, вокруг — что посадить. Соседей можно менять местами. Нажми на значок — откроется карточка.": "The diagram on each tile: the mutation grows in the gold cell, plant the rest around it. Neighbours can swap places. Click an icon to open its card.",
- "Кнопка «Схема посадки» в плитке показывает раскладку: в золотой клетке вырастет мутация, вокруг — что посадить. Соседей можно менять местами.": "The \"Planting diagram\" button on a tile shows the layout: the mutation grows in the gold cell, plant the rest around it. Neighbours can swap places."
+ "Кнопка «Схема посадки» в плитке показывает раскладку: в золотой клетке вырастет мутация, вокруг — что посадить. Соседей можно менять местами.": "The \"Planting diagram\" button on a tile shows the layout: the mutation grows in the gold cell, plant the rest around it. Neighbours can swap places.",
+ "{0}Осталось {1} Garden XP: его дают Visitors и вехи культур. Вещи с требованием уровня — в блоке «Что открывают уровни Garden».": "{0}{1} Garden XP to go: it comes from Visitors and crop milestones. Items that need the level are in the “What Garden levels unlock” block.",
+ "Откроет: {0}. ": "Unlocks: {0}. ",
+ "Прокачай Composter: Speed {0}/{1}": "Upgrade the Composter: Speed {0}/{1}"
 }
