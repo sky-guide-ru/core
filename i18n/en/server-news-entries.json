@@ -893,5 +893,9 @@
  "Урожай считается по каждой культуре": "Harvest income counted per crop",
  "Доход с Garden в [Заработке](money) учитывает инструмент и Crop Upgrade каждой культуры, участки и бонус брони.": "Garden income in [Money](money) uses each crop's tool and Crop Upgrade, your plots and the armor set bonus.",
  "Sunflower, Moonflower и Wild Rose дают по 2 штуки с растения, а Wheat — ещё и Seeds.": "Sunflower, Moonflower and Wild Rose drop 2 per plant, and Wheat also drops Seeds.",
- "Исправлена завышенная прибавка от фермерской брони и питомца Elephant.": "Fixed the overstated bonus from farming armor and the Elephant pet."
+ "Исправлена завышенная прибавка от фермерской брони и питомца Elephant.": "Fixed the overstated bonus from farming armor and the Elephant pet.",
+ "Ashfang и Magma Boss приносят ещё и по 50 Crimson Essence, а порог урона для награды — 250 тыс.": "Ashfang and Magma Boss also give 50 Crimson Essence each, and loot now takes 250k damage.",
+ "Точнее доход с Pests и боссов": "More accurate Pests and boss income",
+ "У Pests в [Заработке](money) обновлены шансы и количество дропа, добавлены Vinyl и питомцы Rat и Slug.": "Drop chances and amounts for Pests in [Money](money) are updated, with Vinyls and the Rat and Slug pets added.",
+ "Темп охоты учитывает Bonus Pest Chance и вещи Pesthunter игрока.": "The hunting pace uses the player's Bonus Pest Chance and Pesthunter items."
 }

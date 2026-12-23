@@ -2,11 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { moneyMethods } from '../src/market/methods.js';
-import { CRIMSON_METHODS, dropIncome, MINIBOSS_LOOT } from '../src/market/methods-crimson.js';
+import fs from 'node:fs';
+import { CRIMSON_METHODS, dropIncome, magmaBossLoot, minibossLoot } from '../src/market/methods-crimson.js';
 import { METHOD_DETAILS } from '../src/market/method-details.js';
 import { createSoldStore, recordSale } from '../src/market/auctions.js';
 
 const NOW = 1_800_000_000_000;
+// Дроп мини-боссов и Magma Boss — из среза справочника
+const CATALOG = JSON.parse(fs.readFileSync(new URL('./fixtures/combat-catalog.json', import.meta.url), 'utf8'));
+const lootOf = (ctx, key) => minibossLoot(ctx).find(b => b.key === key).drops;
 const H = 3600_000;
 const bz = (buy, sell, week = 5e6) => ({ buy, sell, buyWeek: week, sellWeek: week });
 const member = (combat = 30, extra = {}) => ({ purse: 0, bank: 50e6, skills: { combat: { level: combat } }, slayers: {}, dungeons: {}, mining: {}, inv: {}, pets: [],
@@ -24,7 +28,7 @@ function market() {
   const bin = new Map([['RAGNAROCK_AXE', { price: 30e6, count: 20 }], ['FLAMING_FIST', { price: 2e6, count: 5 }]]);
   const sold = createSoldStore();
   for (let i = 0; i < 6; i++) recordSale(sold, 'RAGNAROCK_AXE', 28e6, NOW - i * H);
-  return { bazaar, bin, sold, npc: new Map([['SULPHUR_ORE', 3]]), items: new Map(), now: NOW, tax: 0.01125 };
+  return { bazaar, bin, sold, npc: new Map([['SULPHUR_ORE', 3]]), items: new Map(), now: NOW, tax: 0.01125, catalog: CATALOG };
 }
 
 test('у каждого метода Crimson есть разбор и тег Crimson Isle', () => {
@@ -46,10 +50,10 @@ test('без Combat 22 методы острова недоступны', () => 
 
 test('ключи Kuudra не считаются доходом, аукцион без продаж — тоже', () => {
   const ctx = market();
-  const r = dropIncome(ctx, MINIBOSS_LOOT.BARBARIAN_DUKE_X.drops, 10, 'offer');
+  const r = dropIncome(ctx, lootOf(ctx, 'barbarianDuke'), 10, 'offer');
   assert.ok(!r.rows.some(x => /KUUDRA/.test(x.id)), 'ключей нет в строках дохода');
   assert.ok(r.unpriced.includes('FLAMING_FIST'), 'Flaming Fist без продаж не считаем');
-  const axe = dropIncome(ctx, MINIBOSS_LOOT.BLADESOUL.drops, 10, 'offer').rows.find(x => x.id === 'RAGNAROCK_AXE');
+  const axe = dropIncome(ctx, lootOf(ctx, 'bladesoul'), 10, 'offer').rows.find(x => x.id === 'RAGNAROCK_AXE');
   assert.ok(axe && axe.unit <= 28e6, `топор по медиане продаж: ${axe?.unit}`);
 });
 
@@ -99,4 +103,16 @@ test('покупка снаряжения в стартовых вложения
   ctx.bin.set('CRIMSON_CHESTPLATE', { price: 5e6, count: 5 });
   const mb = moneyMethods(member(), ctx, {}).find(x => x.id === 'crimson-minibosses');
   assert.equal(mb.buyCost, 5e6);
+});
+
+test('дроп мини-боссов и Magma Boss — из справочника: Essence с Ashfang и Magma Boss, новые книги 07.12', () => {
+  const ctx = market();
+  const row = (list, id) => list.find(x => x.id === id);
+  assert.equal(row(lootOf(ctx, 'ashfang'), 'ESSENCE_CRIMSON').q, 50);
+  assert.equal(row(magmaBossLoot(ctx), 'ESSENCE_CRIMSON').q, 50);
+  assert.equal(row(lootOf(ctx, 'barbarianDuke'), 'ENCHANTMENT_VICIOUS_3').c, 0.02);
+  assert.equal(row(lootOf(ctx, 'mageOutlaw'), 'ENCHANTMENT_COUNTER_STRIKE_5').c, 0.005);
+  assert.ok(!magmaBossLoot(ctx).some(x => /DYE/.test(x.id)), 'краски не считаем');
+  const off = { ...ctx, catalog: null };
+  for (const id of ['crimson-minibosses', 'crimson-magma-boss']) assert.equal(CRIMSON_METHODS.find(x => x.id === id).compute(off, member()), null, `${id}: без справочника не считается`);
 });

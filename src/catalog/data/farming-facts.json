@@ -23,5 +23,33 @@
     "petsSrc": "NEU constants/petnums.json: Trunk Efficiency Elephant, стат Farming Fortune Mooshroom Cow (Farming Strength от Strength не входит); Rose Dragon (уровни 101–200): стат 40 и +3 за уровень Farming на 200 уровне, Rosy Scales (+0,15 за Crop Milestone) и Symbiosis не входят",
     "bandana": { "item": "GREEN_BANDANA", "perGardenLevel": 4 },
     "bandanaSrc": "NEU GREEN_BANDANA: +4 Farming Fortune за уровень Garden"
+  },
+  "pests": {
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Pests",
+    "note": "Дроп видов — в справочнике (мобы *_CREATURE). fortunePer — ещё одна сжатая культура за столько Farming Fortune. feast — падает только в сезон культуры (15%).",
+    "kinds": [
+      {"name": "Fly", "crop": "Wheat", "cropId": "WHEAT", "garden": 5, "bait": "Dung", "drop": "Beady Eyes", "fortunePer": 13.5},
+      {"name": "Cricket", "crop": "Carrot", "cropId": "CARROT_ITEM", "garden": 5, "bait": "Honey Jar", "drop": "Chirping Stereo", "fortunePer": 8.25},
+      {"name": "Locust", "crop": "Potato", "cropId": "POTATO_ITEM", "garden": 5, "bait": "Plant Matter", "drop": "Locust Larva", "fortunePer": 8.25},
+      {"name": "Rat", "crop": "Pumpkin", "cropId": "PUMPKIN", "garden": 5, "bait": "Tasty Cheese", "drop": "Rat Pet", "fortunePer": 16},
+      {"name": "Mosquito", "crop": "Sugar Cane", "cropId": "SUGAR_CANE", "garden": 5, "bait": "Compost", "drop": "Clipped Wings", "fortunePer": 8.25},
+      {"name": "Earthworm", "crop": "Melon", "cropId": "MELON", "garden": 6, "bait": "Compost", "drop": "Bookworm's Favorite Book", "fortunePer": 2.75},
+      {"name": "Mite", "crop": "Cactus", "cropId": "CACTUS", "garden": 7, "bait": "Tasty Cheese", "drop": "Atmospheric Filter", "fortunePer": 8.25},
+      {"name": "Moth", "crop": "Cocoa Beans", "cropId": "INK_SACK:3", "garden": 8, "bait": "Honey Jar", "drop": "Wriggling Larva", "fortunePer": 5.5},
+      {"name": "Slug", "crop": "Mushroom", "cropId": "RED_MUSHROOM", "garden": 9, "bait": "Plant Matter", "drop": "Slug Pet", "fortunePer": 18.75},
+      {"name": "Beetle", "crop": "Nether Wart", "cropId": "NETHER_STALK", "garden": 10, "bait": "Dung", "drop": "Pesterminator I", "fortunePer": 8.25},
+      {"name": "Dragonfly", "crop": "Sunflower", "cropId": "DOUBLE_PLANT", "garden": 11, "bait": "Jelly", "drop": "Vermin Vaporizer Chip", "fortunePer": 11},
+      {"name": "Firefly", "crop": "Moonflower", "cropId": "MOONFLOWER", "garden": 11, "bait": "Jelly", "drop": "Fire in a Bottle", "fortunePer": 11},
+      {"name": "Praying Mantis", "crop": "Wild Rose", "cropId": "WILD_ROSE", "garden": 12, "bait": "Jelly", "drop": "Mantid Claw", "fortunePer": 11},
+      {"name": "Lunar Moth", "crop": "Sunflower, Moonflower, Wild Rose", "garden": 5, "bait": "Moondew", "drop": "Sunset I"},
+      {"name": "Field Mouse", "crop": "любая", "garden": 5, "bait": null, "drop": "Squeaky Toy, Squeaky Mousemat"}
+    ],
+    "feast": ["CORNUCOPIA", "CARROT_ZEST", "DEEPFRIES", "AGGOURDIAN", "CANE_KNOT", "MELON_JUICE", "CACTUS_FLOWER", "DESIGNER_COFFEE_BEANS", "FEASTFUNGUS", "BOTROOT", "SALTED_SUNFLOWER_SEEDS", "CRYSTALIZED_MOONLIGHT", "FLORAL_GELATIN"],
+    "coins": 1,
+    "spawnChance": 0.002,
+    "cooldown": {
+      "base": 300, "min": 130,
+      "gear": { "PESTHUNTERS_NECKLACE": 0.1, "PESTHUNTERS_CLOAK": 0.1, "PEST_VEST": 0.15, "PESTHUNTERS_BELT": 0.1, "PESTHUNTERS_GLOVES": 0.1 }
+    }
   }
 }

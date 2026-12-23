@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.121
+- market/loot-view `combatLoot`: дроп Pests, четырёх мини-боссов Crimson Isle и Magma Boss — из справочника; таблицы `PESTS`, `MINIBOSS_LOOT`, `MAGMA_BOSS_LOOT` в market удалены (в них не было Crimson Essence с Ashfang и Magma Boss, книг от 07.12 и Vinyl, Tasty Cheese стоял под чужим id). Без справочника эти способы не считаются.
+- market/methods/misc: `pestRate` и market/crop-fortune `pestGear` — Pests в час по перерыву, вещам Pesthunter и Bonus Pest Chance из описаний вместо 12–20; культуры с Pest растут от общего Farming Fortune и Crop Upgrade, редкий дроп от Farming Fortune больше не растёт (0.27.3).
+- catalog/data: `farming-facts.json → pests` (виды, рост от Fortune, перерыв; `guides/garden-view` читает отсюда), `drop-facts.json` — Vicious III 2%, грибы Slug 50/50, Compacted Wild Rose по 6.
+- guides/garden-view: цена питомца Slug и книги Sunset — по верным id.
+- Порог урона для награды мини-боссов и Magma Boss — 250 тыс. (было 1 млн).
+
 ## 0.5.120
 - market/methods «Фарм культур»: Farming Fortune у каждой культуры свой (`cropFortunes`: вещи, скилл, Anita, питомец + инструмент + Crop Upgrade), как на вкладке «Культуры»; раньше — одно число на все по названию нагрудника. Инвентарь закрыт — так и пишем. `estimateFarmingFortune` и её копия в methods/misc удалены, Pests, Greenhouse и гайд Alchemy берут `generalFarmingFortune` и `cropFortunes`.
 - market/crop-fortune: `cropMilestones` и `milestone` (были в guides/farming-view) — Dedication инструмента из Farming Toolkit входит и в деньги; `armorIds`.

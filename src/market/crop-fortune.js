@@ -49,6 +49,28 @@ export function farmingPet(member) {
   }
   return best;
 }
+const PEST_LORE = /^Bonus Pest Chance: \+([\d.]+)/;
+/**
+ * Вещи игрока для Pests: Bonus Pest Chance из описаний и перерыв от Pesthunter.
+ * Броня — та, в которой фармят (лучшая часть по Farming Fortune), Equipment — часть с большим Bonus Pest Chance, аксессуар — один лучший
+ * (Pesthunter Badge, Ring, Artifact и Relic — ступени одной вещи). Питомец, Garden Chip, Sprayonator, осколки и Wriggling Larva не входят.
+ * @returns {{ farm: number, equip: number, gear: string[] }} farm — броня и аксессуар, equip — Equipment, gear — части с перерывом
+ */
+export function pestGear(member, typeOf = itemType) {
+  const armor = {}, equip = {}, cut = FACTS.pests.cooldown.gear;
+  let acc = 0;
+  for (const it of allStoredItems(member?.inv || {})) {
+    if (it.pet) continue;
+    const bpc = Number((it.lore || []).map(l => PEST_LORE.exec(clean(l))?.[1]).find(Boolean)) || 0;
+    if (it.where === 'Accessory Bag') { acc = Math.max(acc, bpc); continue; }
+    const type = String(typeOf(it) || ''), a = ARMOR_SLOT.exec(type)?.[1], e = EQUIP_SLOT.exec(type)?.[1];
+    const ff = a ? loreFarmingFortune(it) : 0;
+    if (a && ff > (armor[a]?.ff || 0)) armor[a] = { ff, bpc };
+    if (e && bpc > (equip[e]?.bpc || 0)) equip[e] = { id: it.id, bpc };
+  }
+  const sum = o => Object.values(o).reduce((s, x) => s + x.bpc, 0);
+  return { farm: sum(armor) + acc, equip: sum(equip), gear: Object.values(equip).map(x => x.id).filter(id => cut[id]) };
+}
 /** Farming Fortune питомца-цели (Legendary, 100 уровень) */
 export const petFortune = (type, tier = 'LEGENDARY', level = 100) => Math.round((F.pets[type]?.perLevel[tier] || 0) * level);
 /** Бонус комплекта по частям { слот: id }: 2 части — треть, 3 — две трети, 4 — весь */

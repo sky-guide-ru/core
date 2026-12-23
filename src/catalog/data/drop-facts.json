@@ -1,5 +1,5 @@
 {
-  "$comment": "Ручные поправки дропа, где NEU расходится с вики или вики называет вещь иначе и требование не переносится само. Ключ — «вещь|моб». Сверено с hypixelskyblock.minecraft.wiki 2026-12-04. Miner Skeleton и Miner Zombie (18.12): Enchanted Diamond, Enchanted Bone, Enchanted Rotten Flesh — 1% (страницы Miner_Skeleton, Miner_Zombie), NEU даёт 100%. Слееры (12.12): шансы Scythe Blade T4 и краски по тирам, количество Toxic Arrow Poison на T5 — по wiki, у NEU они расходятся.",
+  "$comment": "Ручные поправки дропа, где NEU расходится с вики или вики называет вещь иначе и требование не переносится само. Ключ — «вещь|моб». Сверено с hypixelskyblock.minecraft.wiki 2026-12-04. Miner Skeleton и Miner Zombie (18.12): Enchanted Diamond, Enchanted Bone, Enchanted Rotten Flesh — 1% (страницы Miner_Skeleton, Miner_Zombie), NEU даёт 100%. Barbarian Duke X, Slug и Praying Mantis (23.12): Vicious III 2% (вики 07.12), грибы Slug — один из двух, Compacted Wild Rose по 6 (страницы Barbarian_Duke_X и Pests). Слееры (12.12): шансы Scythe Blade T4 и краски по тирам, количество Toxic Arrow Poison на T5 — по wiki, у NEU они расходятся.",
   "ENCHANTED_DIAMOND|MINER_SKELETON_MONSTER": {"chance": 0.01, "chanceText": "1%"},
   "ENCHANTED_BONE|MINER_SKELETON_MONSTER": {"chance": 0.01, "chanceText": "1%"},
   "ENCHANTED_DIAMOND|MINER_ZOMBIE_MONSTER": {"chance": 0.01, "chanceText": "1%"},
@@ -30,5 +30,9 @@
   "DYE_FLAME|INFERNO_DEMONLORD_1_BOSS": {"chance": 4e-07, "chanceText": "0.00004%"},
   "DYE_FLAME|INFERNO_DEMONLORD_2_BOSS": {"chance": 1e-06, "chanceText": "0.0001%"},
   "DYE_FLAME|INFERNO_DEMONLORD_3_BOSS": {"chance": 2e-06, "chanceText": "0.0002%"},
-  "FISH_AFFINITY_TALISMAN|fishing": {"removed": true, "src": "вики Fish Affinity Talisman, 0.28: теперь только крафт, с Water Hydra не падает"}
+  "FISH_AFFINITY_TALISMAN|fishing": {"removed": true, "src": "вики Fish Affinity Talisman, 0.28: теперь только крафт, с Water Hydra не падает"},
+  "VICIOUS;3|BARBARIAN_DUKE_X_MINIBOSS": {"chance": 0.02, "chanceText": "2%"},
+  "ENCHANTED_RED_MUSHROOM|SLUG_CREATURE": {"chance": 0.5, "chanceText": "50%"},
+  "ENCHANTED_BROWN_MUSHROOM|SLUG_CREATURE": {"chance": 0.5, "chanceText": "50%"},
+  "COMPACTED_WILD_ROSE|PRAYING_MANTIS_CREATURE": {"count": 6, "amount": {"min": 6, "max": 6}}
 }

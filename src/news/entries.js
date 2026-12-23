@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-pests', date: '2026-12-23', kind: 'fix', title: 'Точнее доход с Pests и боссов',
+    items: [
+      'У Pests в [Заработке](money) обновлены шансы и количество дропа, добавлены Vinyl и питомцы Rat и Slug.',
+      'Темп охоты учитывает Bonus Pest Chance и вещи Pesthunter игрока.',
+      'Ashfang и Magma Boss приносят ещё и по 50 Crimson Essence, а порог урона для награды — 250 тыс.',
+    ],
+  },
+  {
     id: '2026-12-23-crops', date: '2026-12-23', kind: 'fix', title: 'Урожай считается по каждой культуре',
     items: [
       'Доход с Garden в [Заработке](money) учитывает инструмент и Crop Upgrade каждой культуры, участки и бонус брони.',

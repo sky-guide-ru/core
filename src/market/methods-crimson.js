@@ -2,10 +2,10 @@
 // Kuudra и лавовая рыбалка живут в других файлах (бой и рыбалка), здесь их нет.
 //
 // Источники (23.11.2026):
-//  - таблицы дропов: NEU-REPO items/*_MINIBOSS.json, MAGMA_CUBE_BOSS.json, VANQUISHER_MONSTER.json, *_MONSTER.json (шансы и количество);
+//  - дроп мини-боссов, Magma Boss и Vanquisher — справочник (combatLoot); обычных мобов — NEU-REPO *_MONSTER.json (шансы и количество);
 //  - Vanquisher (вики hypixelskyblock.minecraft.wiki, сверено 15.12.2026): шанс появления 1/640 за любое убийство на острове, после 640/960/1280 убийств
 //    без него шанс ×2/×3/×4; дроп (Nether Star, Bazaar-ID CORRUPTED_NETHER_STAR) берётся из справочника, не отсюда;
-//  - мини-боссы и Magma Boss (вики, сверено 24.11.2026): лут каждому, кто нанёс 1 млн урона; 20 + 10 (70%) + 5 (50%) = 29,5 сырья;
+//  - мини-боссы и Magma Boss (вики, сверено 23.12.2026): лут каждому, кто нанёс 250 тыс. урона;
 //    Ashfang возрождается через 2 минуты после смерти, Magma Boss появляется каждые 2 минуты во всех лобби, Hot Kuudra Key с него 8%;
 //  - квесты фракции (вики Faction_Quests): Ⓓ–Ⓢ дают 2–20 тыс. опыта Combat, 30–125 репутации, 20–60 Bits и случайный материал;
 //  - Sulphur Ore: NEU-REPO mining/blocks/sulphur.json (губка, Breaking Power 8, прочность 500), рецепты Enchanted Sulphur (160) и Cube (160);
@@ -42,22 +42,19 @@ const SULPHUR_DRILLS = ['TITANIUM_DRILL_2', 'TITANIUM_DRILL_3', 'TITANIUM_DRILL_
 // ---------- таблицы дропов (NEU-REPO) ----------
 // q — сколько штук в среднем за раз, c — шанс (0..1). Предметы с шансом меньше 0,01% (краски) не учитываем: на доход в час они не влияют.
 const d = (id, q, c = 1) => ({ id, q, c });
-const KEY_DROPS = (basic, hot) => [d('KUUDRA_TIER_KEY', 1, basic), d('KUUDRA_HOT_TIER_KEY', 1, hot)];
+/** Дроп моба из справочника (combatLoot); краски и другое реже 0,01% на доход в час не влияют. Без справочника — пусто, и способ не считается. */
+const mobLoot = (ctx, key) => (combatLoot(ctx?.catalog)?.mobs?.[key] || []).filter(r => r.chance >= 1e-4).map(r => d(r.id, r.qty, r.chance));
 
-export const MINIBOSS_LOOT = {
-  ASHFANG: { name: 'Ashfang', where: 'руины за Пустошами', drops: [d('BLAZE_ROD', 29.5), d('ENCHANTED_BLAZE_POWDER', 1), d('LUMINO_FIBER', 1), d('MAGMA_URCHIN', 1, 0.02), d('FIRE_VEIL_WAND', 1, 0.005), ...KEY_DROPS(0.06, 0.04)] },
-  BLADESOUL: { name: 'Bladesoul', where: 'Stronghold', drops: [d('ESSENCE_CRIMSON', 25), d('COAL', 29.5), d('ENCHANTED_COAL', 1), d('HALLOWED_SKULL', 1), d('MAGMA_URCHIN', 1, 0.02), d('RAGNAROCK_AXE', 1, 0.005), ...KEY_DROPS(0.06, 0.04)] },
-  BARBARIAN_DUKE_X: { name: 'Barbarian Duke X', where: 'у Dragontail', drops: [d('ESSENCE_CRIMSON', 25), d('PORK', 29.5), d('ENCHANTED_PORK', 1), d('LEATHER_CLOTH', 1), d('MAGMA_URCHIN', 1, 0.02), d('FLAMING_FIST', 1, 0.005), ...KEY_DROPS(0.06, 0.04)] },
-  MAGE_OUTLAW: { name: 'Mage Outlaw', where: 'за стенами Scarleton', drops: [d('ESSENCE_CRIMSON', 25), d('GLOWSTONE_DUST', 29.5), d('ENCHANTED_GLOWSTONE_DUST', 1), d('SPELL_POWDER', 1), d('MAGMA_URCHIN', 1, 0.02), d('FIRE_FREEZE_STAFF', 1, 0.005), d('WAND_OF_STRENGTH', 1, 0.005), ...KEY_DROPS(0.06, 0.04)] },
-};
-
-export const MAGMA_BOSS_LOOT = [d('MAGMA_CREAM', 29.5), d('ENCHANTED_MAGMA_CREAM', 1), d('COMPACT_OOZE', 1), d('REKINDLED_EMBER_FRAGMENT', 1),
-  d('MAGMA_URCHIN', 1, 0.02), d('MOLTEN_CUBE', 1, 0.005), d('FIRE_FURY_STAFF', 1, 0.005), d('MAGMA_CUBE;0', 1, 0.025), // 0.28: питомцы падают Common (справочник: drop MAGMA_CUBE_BOSS 2,5%)
-  ...KEY_DROPS(0.12, 0.08)];
+export const MINIBOSSES = [
+  { key: 'ashfang', name: 'Ashfang' }, { key: 'bladesoul', name: 'Bladesoul' },
+  { key: 'barbarianDuke', name: 'Barbarian Duke X' }, { key: 'mageOutlaw', name: 'Mage Outlaw' },
+];
+export const minibossLoot = ctx => MINIBOSSES.map(b => ({ ...b, drops: mobLoot(ctx, b.key) })).filter(b => b.drops.length);
+export const magmaBossLoot = ctx => mobLoot(ctx, 'magmaBoss');
 
 // Дроп Vanquisher — из справочника (моб VANQUISHER_MONSTER, ребро drops → CORRUPTED_NETHER_STAR; число штук менялось в 0.27.3).
 // Своей цифры здесь нет: без справочника способ не считается.
-const vanquisherLoot = ctx => (combatLoot(ctx?.catalog)?.mobs?.vanquisher || []).map(r => d(r.id, r.qty, r.chance));
+const vanquisherLoot = ctx => mobLoot(ctx, 'vanquisher');
 
 /** Шанс Vanquisher за убийство (вики): 1/640, после 640, 960 и 1280 убийств без него — ×2, ×3, ×4. */
 export const VANQUISHER_BASE = 1 / 640;
@@ -160,12 +157,13 @@ const limits = (r) => [
 export const CRIMSON_METHODS = [
   {
     id: 'crimson-minibosses', title: 'Мини-боссы Crimson Isle', tag: 'Crimson Isle', mode: 'active',
-    desc: 'Обходишь по кругу Ashfang, Bladesoul, Barbarian Duke X и Mage Outlaw. С каждого — эссенция Crimson и материалы, редко Ragnarock Axe, Flaming Fist или Fire Veil Wand, плюс шанс на бесплатный ключ Kuudra.',
+    desc: 'Обходишь по кругу Ashfang, Bladesoul, Barbarian Duke X и Mage Outlaw. С каждого — эссенция Crimson и материалы, редко Magma Urchin (2%), Ragnarock или Flaming Fist, плюс шанс на бесплатный ключ Kuudra.',
     req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Броня Crimson Isle или сильнее', ok: hasAnyLocal(m, COMBAT_ARMOR), soft: true, buy: ['CRIMSON_CHESTPLATE', 'AURORA_CHESTPLATE'] }],
     compute: (ctx, m) => {
       const KPH = [8, 14];
-      const all = Object.values(MINIBOSS_LOOT);
+      const all = minibossLoot(ctx);
+      if (!all.length) return null;
       // Боссы чередуются: берём среднее по четырём на одно убийство
       // шанс на одно убийство = шанс у своего босса / 4 (Lumino Fiber — только с Ashfang, 25%); общий дроп (Magma Urchin) складывается
       const merged = new Map();
@@ -180,7 +178,7 @@ export const CRIMSON_METHODS = [
       const hot = keyCost(ctx, 'hot', m?.crimson?.faction);
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
-        detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час (боссы возрождаются по одному, их делят с другими игроками в лобби). Дороже всего сейчас ${per[0].b.name} (≈${fmtK(per[0].v)} за убийство), дешевле ${per[per.length - 1].b.name} (≈${fmtK(per[per.length - 1].v)}). Ключи Kuudra (4–6% с босса) продать нельзя, но ключ Hot у Emissary стоит ≈${fmtK(hot || 400_000)}: если ходишь в Kuudra, это бесплатная экономия. ${limits(hi)}`.trim(),
+        detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час (у каждого свой таймер возрождения, их делят с другими игроками в лобби). Дороже всего сейчас ${per[0].b.name} (≈${fmtK(per[0].v)} за убийство), дешевле ${per[per.length - 1].b.name} (≈${fmtK(per[per.length - 1].v)}). Ключи Kuudra (4–6% с босса) продать нельзя, но ключ Hot у Emissary стоит ≈${fmtK(hot || 400_000)}: если ходишь в Kuudra, это бесплатная экономия. ${limits(hi)}`.trim(),
         top: topRows(hi.rows), breakdown: breakdownRows(hi, KPH[1]), breakdownUnit: 'убийство', actionRate: KPH, actionLabel: 'убийств',
       };
     },
@@ -188,22 +186,23 @@ export const CRIMSON_METHODS = [
   },
   {
     id: 'crimson-magma-boss', title: 'Magma Boss', tag: 'Crimson Isle', mode: 'active',
-    desc: 'Огромный куб в Magma Chamber внутри вулкана. Появляется каждые 2 минуты, бьют всем лобби, награда каждому, кто нанёс 1 млн урона. Ключи Kuudra падают вдвое чаще, чем с мини-боссов; редко Fire Fury Staff, Molten Cube и питомец Magma Cube.',
+    desc: 'Огромный куб в Magma Chamber внутри вулкана. Появляется каждые 2 минуты, бьют всем лобби, награда каждому, кто нанёс 250 тыс. урона. Ключи Kuudra падают вдвое чаще, чем с мини-боссов; редко Magma Urchin (2%) и Fire Fury Staff.',
     req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Броня Crimson Isle или сильнее', ok: hasAnyLocal(m, COMBAT_ARMOR), soft: true, buy: ['CRIMSON_CHESTPLATE', 'AURORA_CHESTPLATE'] }],
     compute: (ctx, m) => {
       const KPH = [4, 8];
-      const { lo, hi } = band(ctx, MAGMA_BOSS_LOOT, KPH);
+      const loot = magmaBossLoot(ctx);
+      const { lo, hi } = band(ctx, loot, KPH);
       if (!hi.perHour) return null;
       const basic = keyCost(ctx, 'basic', m?.crimson?.faction), hot = keyCost(ctx, 'hot', m?.crimson?.faction);
       const keysHour = KPH[1] * (0.12 * (basic || 200_000) + 0.08 * (hot || 400_000));
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
-        detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час: босс появляется каждые 2 минуты (во всех лобби одновременно), а бой с фазами деления идёт несколько минут. Лут получает каждый, кто нанёс 1 млн урона. Сейчас одно убийство даёт ≈${fmtK(dropIncome(ctx, MAGMA_BOSS_LOOT, 1, 'offer').perKill)}. Ключи Kuudra (12% Basic, 8% Hot) экономят ещё ≈${fmtK(keysHour)} в час, если ходишь в Kuudra: в доход не включено. ${limits(hi)}`.trim(),
+        detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час: босс появляется каждые 2 минуты (во всех лобби одновременно), а бой с фазами деления идёт несколько минут. Лут получает каждый, кто нанёс 250 тыс. урона. Сейчас одно убийство даёт ≈${fmtK(dropIncome(ctx, loot, 1, 'offer').perKill)}. Ключи Kuudra (12% Basic, 8% Hot) экономят ещё ≈${fmtK(keysHour)} в час, если ходишь в Kuudra: в доход не включено. ${limits(hi)}`.trim(),
         top: topRows(hi.rows), breakdown: breakdownRows(hi, KPH[1]), breakdownUnit: 'убийство', actionRate: KPH, actionLabel: 'убийств',
       };
     },
-    drops: ['MAGMA_CREAM', 'MAGMA_URCHIN', 'MOLTEN_CUBE', 'FIRE_FURY_STAFF', 'MAGMA_CUBE;0'],
+    drops: ['MAGMA_CREAM', 'MAGMA_URCHIN', 'ESSENCE_CRIMSON', 'FIRE_FURY_STAFF', 'MAGMA_CUBE;0'],
   },
   {
     id: 'crimson-vanquisher', title: 'Охота на Vanquisher', tag: 'Crimson Isle', mode: 'active',
