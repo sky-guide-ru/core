@@ -29,5 +29,6 @@
   "DYE_BYZANTIUM|VOIDGLOOM_SERAPH_3_BOSS": {"chance": 2e-06, "chanceText": "0.0002%"},
   "DYE_FLAME|INFERNO_DEMONLORD_1_BOSS": {"chance": 4e-07, "chanceText": "0.00004%"},
   "DYE_FLAME|INFERNO_DEMONLORD_2_BOSS": {"chance": 1e-06, "chanceText": "0.0001%"},
-  "DYE_FLAME|INFERNO_DEMONLORD_3_BOSS": {"chance": 2e-06, "chanceText": "0.0002%"}
+  "DYE_FLAME|INFERNO_DEMONLORD_3_BOSS": {"chance": 2e-06, "chanceText": "0.0002%"},
+  "FISH_AFFINITY_TALISMAN|fishing": {"removed": true, "src": "вики Fish Affinity Talisman, 0.28: теперь только крафт, с Water Hydra не падает"}
 }

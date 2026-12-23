@@ -1,6 +1,8 @@
 // Разбор ответа Hypixel /v2/resources/skyblock/items в поля карточки справочника. Чистые функции.
 // Данные Hypixel берём как есть, только переименовываем ключи в наш стиль и переводим требования в узлы графа.
 
+import { noAuction } from '../../lib/item-props.js';
+
 const lower = s => String(s || '').toLowerCase();
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 export const roman = n => ROMAN[n] || String(n);
@@ -18,6 +20,7 @@ export const KNOWN_KEYS = new Set([
   'hide_from_viewrecipe_command', 'editioned', 'is_upgradeable_without_soulbinding', 'safari_only', 'recipes', 'rarity', 'game_stage',
 ]);
 
+const FROG_RANK = { BRONZE: 'Novice', SILVER: 'Adept', GOLD: 'Expert', DIAMOND: 'Master' };
 /** Требование Hypixel → { node, type, text } (node — id узла графа, к которому ведёт ребро «требует») */
 export function reqOf(r) {
   if (!r || !r.type) return null;
@@ -32,7 +35,9 @@ export function reqOf(r) {
     case 'CRIMSON_ISLE_REPUTATION': return { type: 'reputation', node: `reputation:${lower(r.faction)}:${r.reputation}`, text: `${cap(r.faction)} ${r.reputation}` };
     // KUUDRA_COMPLETION без тира (NONE) — первое прохождение, то есть Basic
     case 'KUUDRA_COMPLETION': { const t = !r.kuudra_tier || /^none$/i.test(r.kuudra_tier) ? 'basic' : lower(r.kuudra_tier); return { type: 'kuudra', node: `kuudra:${t}`, text: `Kuudra ${cap(t)}` }; }
-    case 'TROPHY_FISHING': return { type: 'trophy', node: `trophy:${lower(r.reward || r.trophy_type || 'any')}`, text: `Trophy Fishing ${cap(r.reward || r.trophy_type || '')}`.trim() };
+    // trophy_type FROG — звания Frog Collector у Researcher Ribery (Lotus Atoll), а не Trophy Fisher у Odger (вики Researcher Ribery)
+    case 'TROPHY_FISHING': if (r.trophy_type === 'FROG' && FROG_RANK[r.reward]) return { type: 'trophy_frog', node: `trophy_frog:${lower(r.reward)}`, text: `${FROG_RANK[r.reward]} Frog Collector` };
+      return { type: 'trophy', node: `trophy:${lower(r.reward || r.trophy_type || 'any')}`, text: `Trophy Fishing ${cap(r.reward || r.trophy_type || '')}`.trim() };
     case 'TARGET_PRACTICE': return { type: 'target_practice', node: `target_practice:${lower(r.mode)}`, text: `Target Practice ${cap(r.mode)}` };
     // tier — номер этажа (босс этажа), amount — сколько раз его убить
     case 'DUNGEON_BOSS_COLLECTION': return { type: 'boss_collection', node: `boss_collection:${r.mode === 'MASTER' ? 'm' : 'f'}${r.tier}:${r.amount || 0}`, text: `Boss Collection ${r.mode === 'MASTER' ? 'M' : 'F'}${r.tier}: ${r.amount || 0}` };
@@ -99,7 +104,8 @@ export function fromHypixel(h) {
   const flags = {};
   if (h.soulbound) flags.soulbound = h.soulbound;
   if (h.can_trade === false) flags.noTrade = true;
-  if (h.can_auction === false) flags.noAuction = true;
+  // вещь Rift без метки Rift-Transferable из Rift не вынести, а аукциона и обмена там нет (вики: auctionable = no)
+  if (noAuction(h)) flags.noAuction = true;
   if (h.can_recombobulate) flags.recomb = true;
   if (h.can_have_power_scroll) flags.powerScroll = true;
   if (h.can_have_attributes) flags.attributes = true;

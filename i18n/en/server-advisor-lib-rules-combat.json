@@ -167,8 +167,11 @@
  "Dungeon Hub → Party Finder (или вход в Catacombs) → F{0}": "Dungeon Hub → Party Finder (or the Catacombs entrance) → F{0}",
  "Опыт Catacombs и лут F{0}": "Catacombs XP and F{0} loot",
  "Сначала убей Sven Packmaster T3: без него Maddox не даст квест вампира": "Kill Sven Packmaster T3 first: Maddox won't give the vampire quest without it",
+ " T{0} откроется на Combat {1}.": " T{0} unlocks at Combat {1}.",
  "Barrier Street (нужно от 10:00 Rift Time) → паркур Photon Pathway (или 150 000 Motes у Phaser) → поговори с Deer": "Barrier Street (needs 10:00+ Rift Time) → Photon Pathway parkour (or 150,000 Motes at Phaser) → talk to Deer",
  "надень свой набор «{0}» и возьми {1}": "put on your \"{0}\" set and take {1}",
  "надень: {0}": "wear: {0}",
- "Путь: {0}": "Route: {0}"
+ "Путь: {0}": "Route: {0}",
+ "Ради монет сейчас выгоднее {0}: ~{1}/ч (раздел «Заработок»)": "For coins, {0} pays more right now: ~{1}/h (Money section)",
+ "Kuudra: всего {0} {1}, пройди {2}": "Kuudra: {0} {1} total, beat {2}"
 }

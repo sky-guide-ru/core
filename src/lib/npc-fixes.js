@@ -62,7 +62,7 @@ export const NPC_EVENTS = {
   ALIXER_NPC: bingo,
   DOUG_NPC: carnival, CARNIVAL_LEADER_NPC: carnival, CARNIVAL_COWBOY_NPC: carnival,
   CARNIVAL_FISHERMAN_NPC: carnival, CARNIVAL_PIRATEMAN_NPC: carnival, CHANTELLE_NPC: carnival,
-  FEAST_BAKER_SCOTT_NPC: { short: 'только в Harvest Feast', text: 'Стоит только во время ивента Harvest Feast.' },
+  FEAST_BAKER_SCOTT_NPC: { short: 'только в Grand Feast', text: 'Стоит только во время Grand Feast — пока у власти Finnegan с этим перком.' },
   FEAST_CHEF_TED_NPC: { text: 'Стоит только во время ивента Harvest Feast.' },
   TYASHOI_ALCHEMIST_NPC: spook,
   VARGUL_NPC: spook,

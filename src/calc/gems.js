@@ -214,7 +214,7 @@ export function gemPlan(list, o = {}) {
   // Что взять на ~20% денег: самые выгодные шаги подряд, пока хватает
   const coins = o.coins || 0;
   let left = coins * 0.2; const pick = [];
-  for (const m of moves) { if (m.cost == null || m.cost > left) continue; left -= m.cost; pick.push(m); }
+  for (const m of moves) { if (m.cost == null || m.cost > left) continue; left -= m.cost; m.inBudget = true; pick.push(m); }
   const budget = market ? { coins: Math.round(coins * 0.2), steps: pick.length, cost: pick.reduce((s, m) => s + m.cost, 0) } : null;
   return { items, summary: { ...sum, budget }, moves: moves.slice(0, 12), market };
 }

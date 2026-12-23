@@ -200,7 +200,8 @@ export function neuSources(items) {
         add({ kind: 'npc_shop', output: res.id, count: res.count || 1, by: it.id, inputs: cost.filter(x => x.id !== 'SKYBLOCK_COIN'), coins: cost.find(x => x.id === 'SKYBLOCK_COIN')?.count || 0, coinsAt: cost.findIndex(x => x.id === 'SKYBLOCK_COIN') });
       } else if (r.type === 'trade') {
         const res = parseCount(r.result);
-        add({ kind: 'trade', output: res.id, count: res.count || 1, by: isNpc(it) ? it.id : undefined, inputs: [parseCount(r.cost)] });
+        // обмен без NPC — жители (Villagers) на острове режима Stranded: в других режимах их нет (вики Stranded#Villager Trades)
+        add({ kind: 'trade', output: res.id, count: res.count || 1, by: isNpc(it) ? it.id : undefined, inputs: [parseCount(r.cost)], ...(isNpc(it) ? {} : { modes: ['island'] }) });
       } else if (r.type === 'katgrade') {
         add({ kind: 'kat', output: r.output, count: 1, inputs: [parseCount(r.input), ...(r.items || []).map(parseCount)], coins: r.coins || 0, duration: r.time || 0 });
       } else if (r.type === 'drops') {

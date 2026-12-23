@@ -2,16 +2,72 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.109
+## 0.5.111
 - market/methods/fishing: события и Хотспоты (Spooky Festival, Fishing Festival, водные и лавовые Хотспоты) не добавляют своих существ к пулу, а заменяют улов с шансом 15% (вики Sea Creatures#Pools); Spooky Bait +15%, Shark Bait / Hotspot Bait / Spooky Hook / Shark Scale Armor / Hotspot Hook +20% к этому шансу (было ×1,15–×2 к весу). Сокровища Hub и Backwater Bayou по 0.28: Good/Great/Outstanding 89/10/1% (вики Treasure) — 1–2 / 8–16 / 80–160 Enchanted Cod или Enchanted Lily Pad (Changelog/2026/December_8).
 - market/methods/fishing-data: опыт и дроп по таблицам Mob Drops вики 23.12 — Squid, Sea Witch, Rider of the Deep, Catfish, все существа Spooky Festival, Fishing Festival, водных и лавовых Хотспотов (веса и уровни совпали).
 - market/methods/fishing: события и водные Хотспоты считаются поверх лучшего пула — Hub, Backwater Bayou или обычной воды; Shark Scale Armor +10% за 2 части, +20% за 4; детали удочки (Spooky/Hotspot Hook в удочке) считаются своими (`ownedIds`).
 
-## 0.5.108
+
+## 0.5.110
 - market/methods/fishing-data: Hub Sea Creatures (Sea Walker, Sea Archer, Sea Leech, Outpost Protector, Hub Guardian, Water Hydra) — зона `hub`, Fishing 1, веса и дроп по патчу 0.28 (Changelog/2026/December_8 и страницы существ вики): без Angler VI, Lure VI, Spiked Hook VI, Luck of the Sea VI; Outpost Protector — Wilted Rose 50%. Опыт и дроп по вики 23.12 у Werewolf (вес 250), Yeti (True Ice 5%), Tiger/Great White Shark, The Loch Emperor и всех существ Backwater Bayou (Fishing 5, Pufferfish вместо глины, Blessing VI 1%, Titanoboa Shed 0,5%). Питомцы только Common: Megalodon 2,5% с Great White Shark, Flying Fish 5% с The Loch Emperor, Baby Yeti 3,5% с Yeti.
 - market/methods/fishing: «Hub: Water Hydra и Hub Guardian» считает только пул Hub, «Backwater Bayou» — только пул Bayou (вики Sea Creatures#Pools и Backwater Bayou: пул острова заменяет обычный); тексты метода Hub — доход с Hydra Heart и Glistening Scale.
 - market/methods-crimson: Magma Cube Pet с Magma Cube Boss — Common 2,5% (справочник), вместо Epic/Legendary.
 - catalog/sources/neu `bookSources`: без источника «Anvil из двух книг» уровни выше `combineMax` и уровни-Endcap из фактов справочника (tool/gear-enchant-facts) — 56 источников: Charm VI, Turbo VI–VII, Sharpness/Smite/Protection/Power… VII, Experience V и др. (вики Charm: книги объединяются до V).
+
+
+## 0.5.109
+- Разделы не спорят между собой (test/section-conflicts-1223).
+- calc/power `powerSwitch`, `starterPowers`, `POWER_SWITCH_GAIN`: одно сравнение Powers для плана и analysis/maxwell. `maxwellAnalysis(member, { constants, power })` добавляет `hitGain` у каждой Power, `now` (сменить сейчас, как в плане) и `later` (сила из камня); маг, как раньше, по сумме статов.
+- calc/gems: шаги бюджета помечены `inBudget`, шаг плана «Гемы» берёт их же.
+- advisor/rules/combat: тиры Kuudra — из catalog/armor (копия удалена); непройденный тир — «пройди», а не «фарми»; строка о самом доходном тире по «Заработку».
+- analysis/sbxp: предел Fairy Souls 590 XP (295 душ, из npc-facts), было 490.
+- stash/sell: один Abiphone остаётся у игрока.
+- advisor: Ironman, Stranded и Bingo не получают в совет аксессуары с невыполненными требованиями.
+
+## 0.5.108
+- Условия получения аксессуаров: 467 карточек сверены с вики 23.12 (рецепты, NPC, требования, soulbound, аукцион).
+- catalog/sources/neu: обмен на изумруды без NPC — жители режима Stranded (`modes: ['island']`), в обычном профиле способом не считается (Cat/Lynx/Cheetah Talisman, Wolf Paw, Wither/Ender Artifact и др.).
+- catalog/data/shop-facts: поле `req` — условие покупки у NPC (Miria и Agatha Milestone, Bingo Rank, покупки на Dark Auction у Lucius); «Как получить» показывает его шагом (`obtain-index`, `analysis/obtain`).
+- catalog/data/craft-facts (новый): рецепты, которые в NEU ещё старые, — Sea Creature Talisman и Ring после 0.28. drop-facts `…|fishing` `removed` — Fish Affinity Talisman рыбалкой больше не ловится. stage-facts: Four-leaf Clover — Shen's Auction.
+- catalog: требование Trophy Fishing с FROG — звание Frog Collector (узлы `trophy_frog:*`), раньше ссылалось на Trophy Fisher с Crimson Isle.
+- lib/item-props `noAuction`: вещи Rift без Rift-Transferable не продаются на аукционе; его же читает catalog/sources/hypixel.
+- lib/npc-fixes: Feast Baker Scott — Grand Feast, а не Harvest Feast.
+- parse/acc-meta `howOf`: soulbound и непередаваемые вещи — «другое», а не «аукцион»; обмен — только в Stranded. parse/gear `noLots`, advisor mp-cheap: аксессуары без лотов на аукционе не входят в «по карману», а названы отдельной строкой.
+- news: «Точнее условия получения аксессуаров» (RU и EN).
+
+## 0.5.107
+- guides/fishing-data: существа Backwater Bayou с Fishing 5 (0.28, вики Banshee/Titanoboa `sc_fishing_req`); Challenging Rod — Junker Joel (справочник npc_shop), не крафт; Guardian Defender → Hub Guardian, Deep Sea Protector → Outpost Protector (имена; ключи API прежние); Angler и Lure до V (VI с 0.28 не добыть, вики Angler/Lure); Charm до VI (вики Charm: книги до V, VI — Chain of the End Times или Experiments; в справочнике CHARM;6 ошибочно «наковальня из двух V»); Pitchin' — с Mining 18 (fishing-view проверяет).
+- guides/alchemy: Haste без коллекции Coal (0.28, вики Haste_Potion); Hot Chocolate Mixin — +0,05x Chocolate и +1 Cold Resistance (Pet Luck убран).
+- guides/howto (Taming): Exp Boost у Zog — 1 000 монет, +15 / +10 Pet Growth. guides/taming: Farming Exp Boost Rare — SkyMart за 100 Copper, Mining Exp Boost Uncommon — Thomas Pickson Jr. в Golemforge, 10 000 (справочник npc_shop).
+- guides/pets: Ammonite без рынка не советуется до HotM 4 (`lockBy`: из Forge только с HotM 4).
+
+## 0.5.106
+- guides/howto `howtoSection(id, mode)`: шаги с Bazaar и аукционом помечены `market(step, alt)` — без рынка (Ironman, Stranded, Bingo) заменяются или убираются (Forge, Minions, Essence, Dungeons-дроп, Diana); «Купи God Potion за Bits» — не на Bingo (`notBingo`, вики Booster_Cookie). guides/index передаёт `member.mode`.
+- guides/alchemy: на Bingo God Potion не за Bits (подсказки и таблица «Где взять»).
+- Stranded (только Private Island и Garden, вики Stranded): Trophy — шаг «Crimson Isle недоступен», Mining — без Crystal Nucleus. Alchemy на Bingo: Booster Cookie — за Security Quest (вики Booster_Cookie).
+- guides/mining: «Пройди первый Crystal Nucleus» — только с входом в Crystal Hollows (Mining 12 и HotM 4 из справочника, progress-facts `island:crystal_hollows`).
+- guides/trophy: до Combat 22 (вход на Crimson Isle из справочника) и без пойманных Trophy Fish — один шаг «Открой Crimson Isle», без советов про лаву.
+
+## 0.5.105
+- guides/diana-view `dianaMoney`: первая нора цепочки — только стрелка (вики Griffin_Burrows), доход со 100 нор × (цепочка − 1) / цепочка (`filledShare`: Ancestral 3/4, Archaic 5/6, Deific 7/8; Erudite +2 норы не учитывается). Раньше доход был завышен на 33 / 20 / 14%. market/methods (Diana) — то же, и без Griffin.
+- guides/diana-view `mobsView`: без Griffin мобы не «выходят у тебя» и без «у тебя N%», плашка «нужен Griffin <редкость>». `griffinView`: Taming для улучшения у Kat — из справочника (`kat.reqNode`), плашка «нужен Taming N», если не хватает.
+- guides/diana: на Stranded (нет выборов мэра — вики Stranded) вместо шагов один: «Mythological Ritual недоступен».
+- guides/diana: без рынка (Ironman, Stranded, Bingo) шаг «Купи Griffin у Diana», редкость — у Kat (не «лучше Legendary»); перк Diana после 0.28 — Frenzied Growth +25 Pet Growth вместо Pet XP Buff +35%.
+- guides/howto (Diana): «первая нора — стрелка, в каждой следующей сокровище или моб» вместо «в конце цепочки».
+
+## 0.5.104
+- calc/slayer-bosses: Inferno Demonlord — true damage Immolate теперь число в секунду по последней фазе боя (115 / 190 / 320 / 955, вики Inferno_Demonlord с 10.06.2026), а не 100 + доля Health; удар демонов III и IV — 12 000 и 25 000.
+- calc/kit: `truePct` убран из `fight`, время, которое надо продержаться, — 6 с для всех боссов.
+- calc/slayer-bosses `tierNeeds(key, tier)`: Combat и уровень слеера для тира — из справочника (catalog/data/progress-facts.json); `TIER_REQ` (без Wolf T5) убран. calc/slayer-ready: тир закрыт без нужного Combat (`needCombat`), советчик пишет «T3 откроется на Combat 10».
+- guides/slayers: `TIER_LEVEL` убран, тир разрешён по `tierNeeds` (Combat и уровень слеера из справочника); guides/slayer-view `tiersView`: тир без Combat закрыт, в «Нужно» — «Combat N».
+
+## 0.5.103
+- guides/pets `petWay`: «где взять» и шанс у питомцев лестниц — из справочника (дроп или NPC + шаги Kat: монеты, материалы, время, Taming), с учётом режима профиля; крафт и Forge, а также NPC без шагов Kat — текст лестницы, как раньше. После 0.28 (08.12.2026) выбиваемые питомцы падают Common, редкость поднимает Kat (вики Ghoul Pet, Tarantula Pet, Squid Pet, Flying Fish Pet, Slug Pet, Enderman Pet).
+- guides/pets: тексты-запасные по 0.28 — Ghoul, Tarantula (не с Broodmother), Squid (с Inkling), Flying Fish, Slug, Enderman (без Voidling Fanatic); Dolphin — Angler Marvin, +2,5% Sea Creature Chance и Echolocation (вики Dolphin Pet); Megalodon — Common 2,5% с Great White Shark, `way: false` (в справочнике ещё дроп Epic/Legendary с Tiger Shark из NEU); у Ammonite убрано сравнение «Dolphin +5%, Megalodon +10%».
+- catalog/data/pet-facts: Tarantula, Common → Epic у Kat — 400 000 монет (50 000 + 100 000 + 250 000, вики Tarantula Pet), вместо «монеты вики не пишет».
+- news: «Питомцы: где взять после 0.28» (RU и EN); i18n/en: новые строки питомцев.
+
+
 
 ## 0.5.102
 - Обход сайта 23.12 (test/site-audit-1223): правки того, что игрок видел неверно.

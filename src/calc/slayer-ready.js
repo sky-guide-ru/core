@@ -1,6 +1,6 @@
 // Готовность к тирам слееров по статам игрока: в чём идти, за сколько убьёшь босса, сколько продержишься,
 // какой тир выгоднее всего фармить. Основа — buildKit/bestKit (kit.js) и таблица боссов (slayer-bosses.js).
-import { SLAYER_BOSSES, BLAZE_DAGGERS, TIER_REQ, slayerDamageRule } from './slayer-bosses.js';
+import { SLAYER_BOSSES, BLAZE_DAGGERS, tierNeeds, slayerDamageRule } from './slayer-bosses.js';
 import { bestKit } from './kit.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -55,8 +55,10 @@ export function slayerPlan(member, key, kit, bossXp) {
   const rule = slayerDamageRule(key);
   const raw = boss.tiers.map((t, i) => {
     const T = i + 1;
-    const needLevel = Math.max(TIER_REQ[key]?.[T] || 0, t.dagger ? 2 : 0);
-    const open = !prereq && T <= top + 1 && level >= needLevel;
+    const need = tierNeeds(key, T);
+    const needLevel = Math.max(need.slayer, t.dagger ? 2 : 0);
+    const needCombat = need.combat;
+    const open = !prereq && T <= top + 1 && level >= needLevel && (kit.combatLevel || 0) >= needCombat;
     const target = { ...t, types: boss.types, arrows: rule?.arrows || 'none', ...(rule?.ferocityMult != null ? { ferocityMult: rule.ferocityMult } : {}) };
     const r = bestKit(kit, target, { daggerIds: DAGGER_IDS });
     const kills = sl.kills?.[T] || 0, attempts = sl.attempts?.[T] || 0;
@@ -67,7 +69,7 @@ export function slayerPlan(member, key, kit, bossXp) {
       const h = bestKit({ ...kit, weapons: [fakeDagger(pair)] }, target, { daggerIds: new Set([pair.ids[0]]) });
       if (h.best) hypo = { pair, best: h.best };
     }
-    return { tier: T, hp: t.hp, xp: bossXp?.[i] || 0, open, needLevel, dagger: !!t.dagger, kills, attempts, model: r.weaponless ? 'no-weapon' : r.best?.verdict || 'no', best: r.best, saved: r.saved, hypo };
+    return { tier: T, hp: t.hp, xp: bossXp?.[i] || 0, open, needLevel, needCombat, dagger: !!t.dagger, kills, attempts, model: r.weaponless ? 'no-weapon' : r.best?.verdict || 'no', best: r.best, saved: r.saved, hypo };
   });
   // Модель без зелий, сетовых бонусов и лечения занижает силу игрока. Поэтому тир, где уже есть победы, — «проходишь»,
   // а следующий оцениваем относительно него: во сколько раз дольше бой и во сколько раз быстрее умираешь.

@@ -112,6 +112,8 @@ export function analyzeAccessories(member) {
       // семейство (младшие и старшие версии): из одного семейства в сумке работает только один аксессуар
       family: [...new Set([acc.id, ...coveredBy(acc.id, up), ...(up[acc.id] || [])])],
       tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), how: howOf(acc.id, mode), req: reqOf(acc.id, member),
+      // цена — медиана прошлых продаж: сейчас купить не у кого
+      ...(price && !noMarket && prices.bin.size && !prices.bazaar.has(acc.id) && !prices.bin.has(acc.id) ? { noLots: true } : {}),
     });
   }
   // Убираем дубли семейств: если есть и X и его апгрейд Y в рекомендациях — оставляем оба, но сортируем по цене за AP

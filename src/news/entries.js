@@ -31,6 +31,60 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-23-agree', date: '2026-12-23', kind: 'fix', title: 'Советы в разделах совпадают',
+    items: [
+      'Powers в [Аксессуарах](accessories#maxwell) сравниваются по урону со статами игрока, как и в плане.',
+      'Гемы в плане укладываются в тот же бюджет, что и в [Снаряжении](gear#gems).',
+      'Шаг про Kuudra подсказывает, какой тир сейчас выгоднее ради монет.',
+    ],
+  },
+  {
+    id: '2026-12-23-accreq', date: '2026-12-23', kind: 'fix', title: 'Точнее условия получения аксессуаров',
+    items: [
+      'Совет докупить аксессуары в [«Что делать»](roadmap) отдельно называет те, которых сейчас нет на аукционе.',
+      'Soulbound-вещи в [Аксессуарах](accessories) больше не помечены как «аукцион».',
+      'Torrhus, Moonglade, Bingo Talisman и Shady Ring показывают условие покупки у NPC.',
+    ],
+  },
+  {
+    id: '2026-12-23-fishing', date: '2026-12-23', kind: 'fix', title: 'Fishing и питомцы по патчу 0.28',
+    items: [
+      'Существа Backwater Bayou в гайде [Fishing](guides/fishing) ловятся с Fishing 5, Challenging Rod — у Junker Joel.',
+      'Angler и Lure советуются до V: книги VI после 0.28 не добыть.',
+      'Exp Boost у Zog — 1 000 монет, Mining Exp Boost Uncommon — у Thomas Pickson Jr. в Golemforge.',
+    ],
+  },
+  {
+    id: '2026-12-23-modes', date: '2026-12-23', kind: 'fix', title: 'Гайды учитывают тип профиля',
+    items: [
+      'Ironman, Stranded и Bingo: в шагах «Как это делать» нет советов про Bazaar и аукцион.',
+      'На Bingo [Alchemy](guides/alchemy) не предлагает God Potion за Bits: там их не потратить.',
+      '[Trophy Fish](guides/trophy) до Combat 22 советует сначала открыть Crimson Isle.',
+    ],
+  },
+  {
+    id: '2026-12-23-diana', date: '2026-12-23', kind: 'fix', title: 'Diana: честный доход с нор',
+    items: [
+      'Доход с норы в гайде [Diana](guides/diana) и в [Заработке](money) учитывает пустую первую нору цепочки.',
+      'Без Griffin мобы из нор помечены как закрытые, у улучшений Griffin у Kat виден нужный Taming.',
+    ],
+  },
+  {
+    id: '2026-12-23-blaze', date: '2026-12-23', kind: 'fix', title: 'Точнее готовность к Slayer-боссам',
+    items: [
+      'Урон [Inferno Demonlord](guides/slayer-blaze) посчитан по нынешним правилам боя, без ошибки в расчёте выживания.',
+      'Следующий тир Slayer открывается с нужного уровня Combat: 5, 10, 15 и 25 для Tier V.',
+    ],
+  },
+  {
+    id: '2026-12-23-pets', date: '2026-12-23', kind: 'fix', title: 'Питомцы: где взять после 0.28',
+    items: [
+      'У [питомцев в гайдах](guides/fishing#pets) способ получения — по патчу 0.28: выбиваемые падают Common, редкость поднимает Kat.',
+      'Для подъёма у Kat видны монеты, материалы, время и нужный Taming.',
+      'Ghoul, Tarantula, Squid, Flying Fish и Slug — с новыми шансами, Dolphin продаёт Angler Marvin в Hub.',
+    ],
+  },
+  {
     id: '2026-12-23-advice', date: '2026-12-23', kind: 'fix', title: 'Точнее советы и требования',
     items: [
       '[Путь](roadmap/route) узнаёт броню и оружие со звёздами и не советует купить их снова.',
