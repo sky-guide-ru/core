@@ -5,6 +5,7 @@
 ## 0.5.105
 - guides/howto `howtoSection(id, mode)`: шаги с Bazaar и аукционом помечены `market(step, alt)` — без рынка (Ironman, Stranded, Bingo) заменяются или убираются (Forge, Minions, Essence, Dungeons-дроп, Diana); «Купи God Potion за Bits» — не на Bingo (`notBingo`, вики Booster_Cookie). guides/index передаёт `member.mode`.
 - guides/alchemy: на Bingo God Potion не за Bits (подсказки и таблица «Где взять»).
+- Stranded (только Private Island и Garden, вики Stranded): Trophy — шаг «Crimson Isle недоступен», Mining — без Crystal Nucleus. Alchemy на Bingo: Booster Cookie — за Security Quest (вики Booster_Cookie).
 - guides/mining: «Пройди первый Crystal Nucleus» — только с входом в Crystal Hollows (Mining 12 и HotM 4 из справочника, progress-facts `island:crystal_hollows`).
 - guides/trophy: до Combat 22 (вход на Crimson Isle из справочника) и без пойманных Trophy Fish — один шаг «Открой Crimson Isle», без советов про лаву.
 

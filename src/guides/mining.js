@@ -133,7 +133,8 @@ export default {
     const cr = mi.crystals || {};
     const nucleusRuns = Math.min(...NUCLEUS_CRYSTALS.map(([k]) => cr[k]?.placed || 0));
     const missing = NUCLEUS_CRYSTALS.filter(([k]) => cr[k]?.state !== 'FOUND' && cr[k]?.state !== 'PLACED');
-    const chOpen = lvl >= CH_NEEDS.hotm && (skill?.level || 0) >= CH_NEEDS.mining;
+    // Stranded не попадает в Crystal Hollows (только Private Island и Garden, вики Stranded)
+    const chOpen = m.mode?.id !== 'island' && lvl >= CH_NEEDS.hotm && (skill?.level || 0) >= CH_NEEDS.mining;
     if (nucleusRuns < 1 && chOpen) {
       next.push({ title: 'Пройди первый Crystal Nucleus', priority: 58, why: 'Собери 5 кристаллов и поставь их в Crystal Nucleus в центре Crystal Hollows: это открывает сундук с частями Divan, гемами и Powder. Где искать: в разделе «Crystal Hollows».' });
     }

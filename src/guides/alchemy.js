@@ -291,7 +291,7 @@ export function build(m, ctx) {
     rows: [
       ['Что даёт', 'Почти все зелья сразу и на максимуме: 32 эффекта, в том числе Strength VIII, Critical IV, Magic Find IV', 'Опыт всех скиллов +25%, +10 Magic Find, Bits, команды /ah и /bz из любого места, монеты не теряются при смерти'],
       ['Сколько длится', tx`12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя ${hm(hours * 3600)}${parrot ? ', Parrot добавляет до 20%' : ''}. Можно пить подряд, время складывается до 192 ч. На Private Island время не идёт`, '4 дня, идёт и когда ты не в игре. Можно съесть несколько подряд'],
-      ['Где взять', bingo ? 'На Bingo Bits у Elizabeth не тратятся: за Bits God Potion не купить' : noMarket ? '1 500 Bits у Elizabeth в Community Center' : '1 500 Bits у Elizabeth в Community Center или аукцион', '325 SkyBlock Gems у Elizabeth или Bazaar. Первый — бесплатно, раз на аккаунт'],
+      ['Где взять', bingo ? 'На Bingo Bits у Elizabeth не тратятся: за Bits God Potion не купить' : noMarket ? '1 500 Bits у Elizabeth в Community Center' : '1 500 Bits у Elizabeth в Community Center или аукцион', bingo ? 'На Bingo — за Security Quest' : '325 SkyBlock Gems у Elizabeth или Bazaar. Первый — бесплатно, раз на аккаунт'], // вики Booster_Cookie
       ...(noMarket ? [] : [['Цена сейчас', godPrice ? tx`${short(godPrice)}, это ${short(perHour)} в час игры` : '—', cookiePrice ? tx`${short(cookiePrice)}, это ${short(cookiePrice / 96)} в час` : '—']]),
     ],
   });

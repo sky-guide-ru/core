@@ -566,7 +566,10 @@ export default {
     sections.splice(0, sections.length, ...rest.slice(0, at), ...where, ...rest.slice(at));
     // Без входа на Crimson Isle советы про лаву невыполнимы: один шаг — открыть остров
     const combat = m.skills?.combat?.level || 0;
-    const closed = !m.guest && combat < CRIMSON_COMBAT && !counts.species
+    // Stranded: только Private Island и Garden (вики Stranded) — Crimson Isle не открыть вовсе
+    const closed = !m.guest && m.mode?.id === 'island' && !counts.species
+      ? { title: 'На Stranded Crimson Isle недоступен', why: 'Этот профиль ходит только между Private Island и Garden, а Trophy Fish ловится в лаве Crimson Isle.', priority: 40 }
+      : !m.guest && combat < CRIMSON_COMBAT && !counts.species
       ? { title: tx`Открой Crimson Isle: Combat ${CRIMSON_COMBAT}`, why: tx`Trophy Fish ловится только в лаве Crimson Isle, а вход туда — с Combat ${CRIMSON_COMBAT}. Сейчас Combat ${combat}.`, priority: 80 }
       : null;
     const tierLine = TIERS.map(t => tx`${TIER_RU[t]} ${counts.tiers[t].exact}/18`).join(' · ');

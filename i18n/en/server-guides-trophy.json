@@ -217,5 +217,7 @@
  "леска, ставит Roddy в Backwater Bayou": "line, applied by Roddy in Backwater Bayou",
  "Координаты: {0}.": "Coordinates: {0}.",
  "Открой Crimson Isle: Combat {0}": "Unlock Crimson Isle: Combat {0}",
- "Trophy Fish ловится только в лаве Crimson Isle, а вход туда — с Combat {0}. Сейчас Combat {1}.": "Trophy Fish are caught only in Crimson Isle lava, and entry requires Combat {0}. You have Combat {1}."
+ "Trophy Fish ловится только в лаве Crimson Isle, а вход туда — с Combat {0}. Сейчас Combat {1}.": "Trophy Fish are caught only in Crimson Isle lava, and entry requires Combat {0}. You have Combat {1}.",
+ "На Stranded Crimson Isle недоступен": "Crimson Isle is unavailable on Stranded",
+ "Этот профиль ходит только между Private Island и Garden, а Trophy Fish ловится в лаве Crimson Isle.": "This profile can only travel between the Private Island and the Garden, and Trophy Fish are caught in Crimson Isle lava."
 }
