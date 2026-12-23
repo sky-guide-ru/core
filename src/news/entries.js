@@ -21,6 +21,18 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-23-luck', date: '2026-12-23', kind: 'fix', title: 'Magic Find в доходе считается верно',
+    items: [
+      'У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.',
+      'Уровни Slayer прибавляют [Magic Find](gear#mf) только против своего босса.',
+      'Перк Pathfinder у Aatrox даёт +20 Magic Find, а против боссов Slayer — +40.',
+    ],
+  },
+  {
+    id: '2026-12-23-wolf', date: '2026-12-23', kind: 'fix', title: 'Доход с Wolf Slayer снова виден',
+    items: ['Исправлена ошибка в расчёте, из-за которой Sven Packmaster в [Заработке](money) стоял без дохода.'],
+  },
+  {
     id: '2026-12-23-greenhouse', date: '2026-12-23', kind: 'fix', title: 'Точнее прибыль мутаций Greenhouse',
     items: [
       'В [прибыли мутаций](greenhouse#profit) Blastberry учитывает соседей, которых уничтожает взрыв при сборе.',

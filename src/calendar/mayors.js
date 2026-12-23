@@ -32,7 +32,7 @@ export const PERK_RU = {
   // Aatrox
   'SLASHED Pricing': ['Скидка на слееров', 'Квесты слееров стоят вдвое дешевле.'],
   'Slayer XP Buff': ['Больше опыта слееров', '+25% опыта слееров.'],
-  'Pathfinder': ['Следопыт', 'Шанс редкого дропа с боссов слееров выше на 20%.'],
+  'Pathfinder': ['Следопыт', '+20 Magic Find, против боссов Slayer — +40.'],
   // Cole
   'Mining XP Buff': ['Больше опыта добычи', '+60 ☯ Mining Wisdom на общих островах.'],
   'Mining Fiesta': ['Фиеста добычи', 'Весь срок мэра: +25% Mining Fortune, Refined Mineral и Glossy Gemstone при добыче.'],

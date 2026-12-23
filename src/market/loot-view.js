@@ -98,15 +98,17 @@ function farmLoot(cat, ix) {
     // один и тот же дроп из NEU и из вики — одна запись; рядом с убитым мобом появляется другой (Special Zealot с вероятностью на одно убийство):
     // его дроп добавляется с этим весом к шансу той же вещи
     const take = (mobId, k = 1) => {
-      const seen = new Set();
+      const seen = new Set(), ignore = cat.nodes[`mob:${mobId}`]?.noMagicFind;
       for (const s of ix.dropsBy.get(mobId) || []) {
         if (s.chance == null || !cat.items[s.output]) continue;
         const id = marketIdOf(cat, s.output), qty = avgCount(s);
         if (seen.has(id)) continue;
         seen.add(id);
-        const r = rows.get(`${id}|${qty}`);
+        // предмет, на который Magic Find не действует (Summoning Eye с Special Zealot), складываем отдельно от обычного дропа
+        const noMf = !!ignore?.includes(s.output), at = `${id}|${qty}|${noMf}`;
+        const r = rows.get(at);
         if (r) r.chance = Math.min(1, r.chance + s.chance * k);
-        else rows.set(`${id}|${qty}`, { id, name: nameIn(cat, s.output), qty, chance: Math.min(1, s.chance * k) });
+        else rows.set(at, { id, name: nameIn(cat, s.output), qty, chance: Math.min(1, s.chance * k), ...(noMf ? { noMf } : {}) });
       }
     };
     take(mob);

@@ -30,5 +30,8 @@
  "До пяти заданий в день на доске своего города (Dragontail или Scarleton): мини-босс, принести предметы, рыбалка, спасение пленника, Dojo, Kuudra. Монет нет, но каждое задание даёт опыт Combat, 30–125 репутации, 20–60 Bits и случайный материал (Lumino Fiber, Hallowed Skull, Bezos и др.). Репутация открывает тиры Kuudra и ключи у Emissary.": "Up to five tasks per day on your town's board (Dragontail or Scarleton): miniboss, fetch items, fishing, rescue a prisoner, Dojo, Kuudra. No coins, but each task gives Combat XP, 30–125 reputation, 20–60 Bits and a random material (Lumino Fiber, Hallowed Skull, Bezos etc.). Reputation unlocks Kuudra tiers and keys at the Emissary.",
  "Выбрана фракция": "Faction chosen",
  "ещё не выбрана": "not chosen yet",
- "Репутация 12 000 (тир Infernal)": "Reputation 12,000 (Infernal tier)"
+ "Репутация 12 000 (тир Infernal)": "Reputation 12,000 (Infernal tier)",
+ "Выгоднее всего сейчас {0} ({1}): {2}–{3} убийств в час, ≈{4} за убийство. Дальше: {5}. Vanquisher, которые появятся по ходу, сверху. Дроп умножен на Magic Find {6}. {7}": "Best now is {0} ({1}): {2}–{3} kills per hour, ≈{4} per kill. Next: {5}. Vanquishers that spawn along the way come on top. Drops are multiplied by Magic Find {6}. {7}",
+ "{0} (твой)": "{0} (yours)",
+ "{0}–{1} (в профиле его не видно)": "{0}–{1} (not visible in the profile)"
 }
