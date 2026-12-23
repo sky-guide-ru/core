@@ -1,6 +1,7 @@
 // Maxwell (Accessory Bag Thaumaturgy): какая сила лучше под твой стиль игры и как распределить очки Tuning.
 import { POWER_STONES, STARTER_POWERS, TUNING_PER_POINT, TUNING_RU } from './wealth-data.js';
 import { tuningPoints } from '../calc/stats.js';
+import { combatSnapshot, powerBase, powerSwitch, starterPowers, POWER_SWITCH_GAIN } from '../calc/power.js';
 import { tx } from '../../i18n/msg.js';
 
 /**
@@ -17,7 +18,12 @@ const ROLE = {
   mage: { label: 'маг (урон способностями)', score: s => (s.Intelligence || 0) + (s['Ability Damage'] || 0) * 40 },
 };
 
-export function maxwellAnalysis(member) {
+/**
+ * @param {object} member
+ * @param {{ constants?: object, power?: object }} [o]  constants NEU или готовая боевая сводка (combatSnapshot): для урона оружием
+ *   Powers сравниваются тем же расчётом удара, что и шаг плана «Смени Power», а не суммой Strength + Crit Damage
+ */
+export function maxwellAnalysis(member, o = {}) {
   if (!member) return null;
   const mp = member.magicalPower || 0;
   const scale = powerScale(mp);
@@ -25,6 +31,10 @@ export function maxwellAnalysis(member) {
   const selected = (member.selectedPower || '').toLowerCase() || null;
   const unlocked = new Set((member.unlockedPowers || []).map(x => String(x).toLowerCase()));
   const combat = member.skills?.combat?.level || 0;
+  let base = null;
+  if (role === 'melee' && mp > 0 && !member.guest) {
+    try { base = powerBase(o.power || combatSnapshot(member, o.constants || {})); } catch { base = null; }
+  }
 
   const powers = POWER_STONES.map(p => {
     const reqLvl = Number(/Combat Skill (\d+)/.exec(p.req || '')?.[1]) || 0;
@@ -37,18 +47,33 @@ export function maxwellAnalysis(member) {
       power: p.power, stone: p.stone, stoneName: p.stoneName, rarity: p.rarity, reqCombat: reqLvl, combatOk: combat >= reqLvl,
       stats250: p.stats, statsNow: at, unique: p.unique,
       selected: key === selected, unlocked: key === selected || unlocked.has(key),
+      hitGain: base ? Math.round(powerSwitch(member, base, key).gain * 1000) / 1000 : null,
       score: Math.round(ROLE[role].score(total)), scoreMelee: Math.round(ROLE.melee.score(total)), scoreMage: Math.round(ROLE.mage.score(total)),
     };
-  }).sort((a, b) => b.score - a.score);
+  }).sort((a, b) => (base ? b.hitGain - a.hitGain : 0) || b.score - a.score);
 
   const best = powers[0];
   const cur = powers.find(p => p.selected) || null;
+  // Урон: отдельно «сменить сейчас» (открытая сила или стартовая — её же советует план) и «потом» (сила из камня, на которую хватает Combat)
+  const starters = base ? starterPowers(combat).filter(k => k !== selected)
+    .map(k => ({ power: k[0].toUpperCase() + k.slice(1), hitGain: Math.round(powerSwitch(member, base, k).gain * 1000) / 1000 })) : [];
+  const top = list => [...list].sort((a, b) => b.hitGain - a.hitGain)[0] || null;
+  const open = base ? top([...starters, ...powers.filter(p => p.unlocked && !p.selected)]) : null;
+  const now = open && open.hitGain >= POWER_SWITCH_GAIN ? { power: open.power, stone: open.stone || null, hitGain: open.hitGain } : null;
+  const stone = base ? top(powers.filter(p => !p.unlocked && p.combatOk)) : null;
+  const later = stone && stone.hitGain >= (now?.hitGain || 0) + POWER_SWITCH_GAIN ? { power: stone.power, stone: stone.stone, stoneName: stone.stoneName, hitGain: stone.hitGain } : null;
+  const pc = g => Math.round(g * 100);
+  const isStarter = !!selected && STARTER_POWERS.some(s => s.toLowerCase() === selected);
   const tips = [];
   if (!selected) tips.push('Сила не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери силу, иначе Accessory Power почти ничего не даёт.');
-  else if (cur && best && cur.power !== best.power && best.score > cur.score * 1.05) {
+  else if (base) {
+    if (now) tips.push(tx`Из открытых сильнее ${now.power}: удар мечом примерно +${pc(now.hitGain)}%. Смени её у Maxwell.`);
+    if (later) tips.push(tx`Когда соберёшь 9 × ${later.stoneName}, сильнее всего будет ${later.power}: удар мечом примерно +${pc(later.hitGain)}% к нынешней силе.`);
+    if (!now && !later && (cur || isStarter)) tips.push(tx`${cur?.power || selected[0].toUpperCase() + selected.slice(1)} — одна из лучших сил для стиля «${ROLE[role].label}». Менять не нужно.`);
+  } else if (cur && best && cur.power !== best.power && best.score > cur.score * 1.05) {
     tips.push(tx`Для стиля «${ROLE[role].label}» ${best.power} даёт больше (${best.score} против ${cur.score} очков Strength+Crit Damage${role === 'mage' ? '/Intelligence' : ''}). ${best.unlocked ? 'Она уже открыта — просто переключись у Maxwell.' : tx`Нужно 9 × ${best.stoneName} у Thaumaturgist в Hub${best.combatOk ? '' : tx` и Combat ${best.reqCombat}`}.`}`);
   } else if (cur) tips.push(tx`${cur.power} — одна из лучших сил для стиля «${ROLE[role].label}». Менять не нужно.`);
-  if (!cur && selected && STARTER_POWERS.map(s => s.toLowerCase()).includes(selected)) tips.push(tx`Сейчас стоит стартовая сила (${selected[0].toUpperCase() + selected.slice(1)}). Силы из Power Stone заметно сильнее: см. таблицу.`);
+  if (!base && !cur && isStarter) tips.push(tx`Сейчас стоит стартовая сила (${selected[0].toUpperCase() + selected.slice(1)}). Силы из Power Stone заметно сильнее: см. таблицу.`);
 
   // Tuning: 1 очко на 10 AP
   const slot = member.tuning?.slot_0 || {};
@@ -67,7 +92,7 @@ export function maxwellAnalysis(member) {
 
   return {
     mp, scale: Math.round(scale * 100) / 100, role, roleLabel: ROLE[role].label, selected, combat,
-    powers, starter: STARTER_POWERS,
+    powers, now, later, starter: STARTER_POWERS,
     tuning: { points, spent, free, dist, perPoint: Object.entries(TUNING_PER_POINT).map(([k, v]) => ({ key: k, name: TUNING_RU[k], v })), advice: tuningAdvice },
     tips,
   };

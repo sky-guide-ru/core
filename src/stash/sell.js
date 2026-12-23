@@ -26,7 +26,8 @@ export function ahNet(p) {
 // Снаряжение: продаём только лишние копии (одна остаётся у игрока)
 const GEAR = /\b(SWORD|LONGSWORD|BOW|WAND|DAGGER|STAFF|GAUNTLET|HELMET|CHESTPLATE|LEGGINGS|BOOTS|ACCESSORY|NECKLACE|CLOAK|BELT|GLOVES|BRACELET|PICKAXE|DRILL|AXE|HOE|SHOVEL|FISHING ROD|FISHING WEAPON|DEPLOYABLE|CHISEL)\b/;
 const strip = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '');
-const isGear = it => GEAR.test(strip((it.lore || []).at(-1)));
+// Abiphone — телефон с контактами, а не товар: один остаётся у игрока, как снаряжение
+const isGear = it => /^ABIPHONE_/.test(it.id) || GEAR.test(strip((it.lore || []).at(-1)));
 // Upgrades повышают цену лота, но насколько — гадать не будем: такие вещи не советуем
 const upgraded = it => it.recomb || (it.stars || 0) > 0 || (it.hpb || 0) > 0 || !!it.gems || Object.keys(it.enchants || {}).length > 0 && it.id !== 'ENCHANTED_BOOK';
 

@@ -826,5 +826,9 @@
  "Инструменты из Farming Toolkit учитываются": "Farming Toolkit tools are counted",
  "Инструменты в Farming Toolkit видны в [гайде Farming](guides/farming), [Снаряжении](gear) и советах.": "Tools in the Farming Toolkit show up in the [Farming guide](guides/farming), [Gear](gear) and advice.",
  "Советы улучшений в карточке инструмента не предлагают чары, Reforge и Gemstone, которые уже стоят.": "Upgrade advice on a tool card no longer suggests enchants, Reforges and Gemstones it already has.",
- "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both."
+ "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both.",
+ "Советы в разделах совпадают": "Sections now give matching advice",
+ "Powers в [Аксессуарах](accessories#maxwell) сравниваются по урону со статами игрока, как и в плане.": "Powers in [Accessories](accessories#maxwell) are compared by damage with the player's own stats, same as in the plan.",
+ "Гемы в плане укладываются в тот же бюджет, что и в [Снаряжении](gear#gems).": "Gemstones in the plan fit the same budget as in [Gear](gear#gems).",
+ "Шаг про Kuudra подсказывает, какой тир сейчас выгоднее ради монет.": "The Kuudra step tells which tier pays more coins right now."
 }

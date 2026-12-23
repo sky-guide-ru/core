@@ -2,6 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.103
+- Разделы не спорят между собой (test/section-conflicts-1223).
+- calc/power `powerSwitch`, `starterPowers`, `POWER_SWITCH_GAIN`: одно сравнение Powers для плана и analysis/maxwell. `maxwellAnalysis(member, { constants, power })` добавляет `hitGain` у каждой Power, `now` (сменить сейчас, как в плане) и `later` (сила из камня); маг, как раньше, по сумме статов.
+- calc/gems: шаги бюджета помечены `inBudget`, шаг плана «Гемы» берёт их же.
+- advisor/rules/combat: тиры Kuudra — из catalog/armor (копия удалена); непройденный тир — «пройди», а не «фарми»; строка о самом доходном тире по «Заработку».
+- analysis/sbxp: предел Fairy Souls 590 XP (295 душ, из npc-facts), было 490.
+- stash/sell: один Abiphone остаётся у игрока.
+- advisor: Ironman, Stranded и Bingo не получают в совет аксессуары с невыполненными требованиями.
+
 ## 0.5.102
 - Обход сайта 23.12 (test/site-audit-1223): правки того, что игрок видел неверно.
 - parse/leveling `hotfLevel(xp, t)`: единственный расчёт уровня HotF для плана и карты; копии в advisor/rules/skills и advisor/map считали таблицу накопленной и завышали уровень (185 660 опыта — 5 уровень, а не 7).
