@@ -1,4 +1,8 @@
 {
+ "Точнее условия получения аксессуаров": "More accurate ways to get accessories",
+ "Совет докупить аксессуары в [«Что делать»](roadmap) отдельно называет те, которых сейчас нет на аукционе.": "The accessory advice in [\"What to do\"](roadmap) now lists separately those with no auctions right now.",
+ "Soulbound-вещи в [Аксессуарах](accessories) больше не помечены как «аукцион».": "Soulbound items in [Accessories](accessories) are no longer marked as \"auction\".",
+ "Torrhus, Moonglade, Bingo Talisman и Shady Ring показывают условие покупки у NPC.": "Torrhus, Moonglade, Bingo Talisman and Shady Ring show the condition for buying them from the NPC.",
  "Точнее советы и требования": "More accurate advice and requirements",
  "[Путь](roadmap/route) узнаёт броню и оружие со звёздами и не советует купить их снова.": "The [Path](roadmap/route) recognises starred armor and weapons and no longer suggests buying them again.",
  "Уровень Heart of the Forest в [«Что делать»](roadmap) считался неправильно и был завышен.": "The Heart of the Forest level in [\"What to do\"](roadmap) was calculated wrong and shown too high.",

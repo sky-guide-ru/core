@@ -2,6 +2,9 @@
 // Источник — Hypixel /v2/resources/skyblock/items (поля npc_sell_price, soulbound, can_trade, can_auction, museum, museum_data)
 // и obtainment — короткая строка «откуда», если в NEU способа получения нет. Чистые функции.
 
+/** Hypixel запрещает аукцион (can_auction) или вещь Rift без Rift-Transferable: из Rift её не вынести, а аукциона там нет */
+export const noAuction = h => h.can_auction === false || (h.origin === 'RIFT' && !h.rift_transferrable);
+
 const meta = new Map(); // id → { npc, soulbound, canTrade, canAuction, museum, obtainment }
 
 /** Запомнить нужное из ответа Hypixel (вызывается ядром после getItemsResource) */
@@ -11,7 +14,7 @@ export function setItemsResource(items = []) {
     if (!it?.id) continue;
     meta.set(it.id, {
       npc: it.npc_sell_price || 0, soulbound: it.soulbound || null,
-      canTrade: it.can_trade !== false, canAuction: it.can_auction !== false,
+      canTrade: it.can_trade !== false, canAuction: !noAuction(it),
       museum: !!(it.museum_data || it.museum), obtainment: it.obtainment || null,
     });
   }

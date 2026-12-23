@@ -2,6 +2,17 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.103
+- Условия получения аксессуаров: 467 карточек сверены с вики 23.12 (рецепты, NPC, требования, soulbound, аукцион).
+- catalog/sources/neu: обмен на изумруды без NPC — жители режима Stranded (`modes: ['island']`), в обычном профиле способом не считается (Cat/Lynx/Cheetah Talisman, Wolf Paw, Wither/Ender Artifact и др.).
+- catalog/data/shop-facts: поле `req` — условие покупки у NPC (Miria и Agatha Milestone, Bingo Rank, покупки на Dark Auction у Lucius); «Как получить» показывает его шагом (`obtain-index`, `analysis/obtain`).
+- catalog/data/craft-facts (новый): рецепты, которые в NEU ещё старые, — Sea Creature Talisman и Ring после 0.28. drop-facts `…|fishing` `removed` — Fish Affinity Talisman рыбалкой больше не ловится. stage-facts: Four-leaf Clover — Shen's Auction.
+- catalog: требование Trophy Fishing с FROG — звание Frog Collector (узлы `trophy_frog:*`), раньше ссылалось на Trophy Fisher с Crimson Isle.
+- lib/item-props `noAuction`: вещи Rift без Rift-Transferable не продаются на аукционе; его же читает catalog/sources/hypixel.
+- lib/npc-fixes: Feast Baker Scott — Grand Feast, а не Harvest Feast.
+- parse/acc-meta `howOf`: soulbound и непередаваемые вещи — «другое», а не «аукцион»; обмен — только в Stranded. parse/gear `noLots`, advisor mp-cheap: аксессуары без лотов на аукционе не входят в «по карману», а названы отдельной строкой.
+- news: «Точнее условия получения аксессуаров» (RU и EN).
+
 ## 0.5.102
 - Обход сайта 23.12 (test/site-audit-1223): правки того, что игрок видел неверно.
 - parse/leveling `hotfLevel(xp, t)`: единственный расчёт уровня HotF для плана и карты; копии в advisor/rules/skills и advisor/map считали таблицу накопленной и завышали уровень (185 660 опыта — 5 уровень, а не 7).
