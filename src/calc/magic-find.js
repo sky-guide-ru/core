@@ -1,5 +1,6 @@
 import { ru } from '../../i18n/msg.js';
 import { activeAccessories } from './stats.js';
+import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { petScoreReward } from '../analysis/pet-score.js';
 import { bestiaryFamilies, familyProgress } from './bestiary.js';
 // Magic Find после реворка SkyBlock 0.27.3 (17.11.2026): откуда у игрока MF, чего не хватает и что взять дальше.
@@ -201,7 +202,7 @@ export function magicFind(member, o = {}) {
   const ef = member.effects?.active || [];
   const pot = ef.find(e => e.id === 'magic_find');
   const temp = [
-    { key: 'cookie', label: 'Booster Cookie', mf: 10, active: !!member.cookie, id: 'BOOSTER_COOKIE', icon: 'BOOSTER_COOKIE', cost: price('BOOSTER_COOKIE') },
+    { key: 'cookie', label: 'Booster Cookie', mf: COOKIE_BUFF.magicFind, active: !!member.cookie, id: 'BOOSTER_COOKIE', icon: 'BOOSTER_COOKIE', cost: price('BOOSTER_COOKIE') },
     { key: 'potion', label: pot ? ru`Зелье Magic Find ${pot.roman}` : 'Зелье Magic Find IV или God Potion', mf: pot ? 2.5 * Math.min(4, pot.level) : 10, active: !!pot, icon: 'POTION_MAGIC_FIND;4' },
   ];
 

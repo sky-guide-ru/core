@@ -193,13 +193,14 @@
  "+10 Pet Growth (+10% опыта питомцам)": "+10 Pet Growth (+10% pet XP)",
  "Pet Growth IV: +10 Pet Growth, то есть +10% опыта всем питомцам.": "Pet Growth IV: +10 Pet Growth, which is +10% XP for all pets.",
  "+1 Magic Find, +5 Tracking, +3 Wisdom, по +15 Farming, Foraging и Mining Fortune": "+1 Magic Find, +5 Tracking, +3 Wisdom, +15 each Farming, Foraging and Mining Fortune",
+ "Опыт быстрее, +{0} Magic Find и Bits, на которые покупают God Potion.{1}": "Faster XP, +{0} Magic Find and Bits, which buy God Potions.{1}",
  " Купи у Elizabeth за 1 500 Bits: у тебя {0}.": " Buy it from Elizabeth for 1,500 Bits: you have {0}.",
  " Где взять: {0}1 500 Bits у Elizabeth (Bits копятся только под Booster Cookie{1}).": " Where to get it: {0}1,500 Bits from Elizabeth (Bits only accrue while a Booster Cookie is active{1}).",
  "AH около {0} или ": "about {0} on the AH or ",
  ", его сейчас нет": ", and you don't have one now",
  "Strength VIII, Critical IV, Spirit IV, Magic Find IV и ещё 28 эффектов на {0} игры.{1}": "Strength VIII, Critical IV, Spirit IV, Magic Find IV and 28 more effects for {0} of playtime.{1}",
  "Самое важное зелье: почти все баффы сразу на {0}. На Bingo за Bits его не купить.": "The most important potion: almost every buff at once for {0}. On Bingo it can't be bought with Bits.",
- "Опыт быстрее и +10 Magic Find.": "Faster XP and +10 Magic Find.",
  "На Bingo Bits у Elizabeth не тратятся: за Bits God Potion не купить": "On Bingo, Bits can't be spent at Elizabeth: God Potion can't be bought with Bits",
- "На Bingo — за Security Quest": "On Bingo — from the Security Quest"
+ "На Bingo — за Security Quest": "On Bingo — from the Security Quest",
+ "Опыт быстрее и +{0} Magic Find.": "Faster XP and +{0} Magic Find."
 }

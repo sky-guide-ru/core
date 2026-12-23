@@ -1,5 +1,6 @@
 // Dungeons, слееры, Crimson Isle и Kuudra.
 import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
+import { FLOOR_CATA } from '../../../catalog/nodes/progress.js';
 import { fmtCoins, fmtNum, plural } from '../util.js';
 import { dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';
@@ -12,9 +13,10 @@ import { ownKuudraSet, kuudraSetName } from './kuudra-upgrade.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
-export const MASTER_REQ = { 1: 24, 2: 26, 3: 28, 4: 30, 5: 32, 6: 34, 7: 36 };
-// Обычные этажи (fandom, The Catacombs): Entrance — Combat 15, F1–F7 — уровень Catacombs; этаж открывается и победой на предыдущем
-export const FLOOR_REQ = { 1: 1, 2: 3, 3: 5, 4: 9, 5: 14, 6: 19, 7: 24 };
+const floorReq = kind => Object.fromEntries(Object.entries(FLOOR_CATA).filter(([f]) => f[0] === kind && f !== 'F0').map(([f, c]) => [Number(f.slice(1)), c]));
+export const MASTER_REQ = floorReq('M');
+// Обычные этажи (справочник, catalog/nodes/progress.js): Entrance — Combat 15, F1–F7 — уровень Catacombs; этаж открывается и победой на предыдущем
+export const FLOOR_REQ = floorReq('F');
 // Репутация фракции, нужная для тиров Kuudra
 export const KUUDRA_TIERS = [
   { key: 'basic', name: 'Basic', rep: 0 },
@@ -33,7 +35,8 @@ const SLAYER_WHERE = {
   vampire: 'Rift → Stillgore Château',
 };
 // Дорога к Stillgore Château (вики: Barrier Street, Photon Pathway, Stillgore Château)
-const CASTLE_ROUTE = 'Путь: Barrier Street (нужно от 10:00 Rift Time) → паркур Photon Pathway (или 150 000 Motes у Phaser) → поговори с Deer';
+const CASTLE_WAY = 'Barrier Street (нужно от 10:00 Rift Time) → паркур Photon Pathway (или 150 000 Motes у Phaser) → поговори с Deer';
+const CASTLE_ROUTE = ru`Путь: ${CASTLE_WAY}`;
 // Таймчармы по порядку до Globulate: он открывает Barrier Street, дорогу к замку и Vampire Slayer
 const CASTLE_CHAIN = ['wyldly_supreme', 'mirrored', 'chicken_n_egg', 'citizen', 'lazy_living', 'slime'];
 
@@ -65,7 +68,7 @@ function vampireStart(ctx, sl, add) {
     how: [
       first.inBag ? ru`${first.name} уже у тебя: поставь его в Rift Gallery у Elise` : ru`Сейчас: ${first.name} (${first.areaName}). ${first.how}`,
       'Таймчарм засчитывается, когда стоит в Rift Gallery (телепорт в Wizard Tower Rift)',
-      ru`После Globulate Timecharm: ${CASTLE_ROUTE.replace(/^Путь: /, '')}`,
+      ru`После Globulate Timecharm: ${CASTLE_WAY}`,
       ...svenLine,
     ],
     payoff: 'Доступ к Vampire Slayer, новые зоны Rift',
@@ -206,14 +209,14 @@ export function dungeonRules(ctx, add) {
 }
 
 // Как сказать, во что одеться: сохранённый набор игры, если он почти не хуже лучшего, иначе — лучший набор целиком
-function wearLine(t) {
+function wearLine(t, inner = false) { // inner — продолжение фразы «Для T2: надень…»: своим шаблоном, чтобы у текста остался ключ перевода
   if (!t?.best) return null;
   const sv = t.saved?.[0];
   const rank = { easy: 3, ok: 2, hard: 1, no: 0 };
   if (sv?.loadout?.name && rank[sv.verdict] >= rank[t.best.verdict] && sv.f.ttk <= t.best.f.ttk * 1.25) {
-    return ru`Надень свой набор «${sv.loadout.name}» и возьми ${sv.weapon.name}`;
+    return inner ? ru`надень свой набор «${sv.loadout.name}» и возьми ${sv.weapon.name}` : ru`Надень свой набор «${sv.loadout.name}» и возьми ${sv.weapon.name}`;
   }
-  return ru`Надень: ${kitText(t.best)}`;
+  return inner ? ru`надень: ${kitText(t.best)}` : ru`Надень: ${kitText(t.best)}`;
 }
 
 /** «С кинжалами T2 по твоим статам: тяжело, не хватает урона» — расчёт так, будто пара уже есть */
@@ -324,7 +327,7 @@ export function slayerRules(ctx, add) {
           if (lack.length) how.push(ru`Для T${nx.tier} не хватает: ${lack.length > 1 ? ru`${lack[0]} и ${lack[1]}` : lack[0]}`);
         }
         const w = nx.best ? wearLine(nx) : null;
-        if (w && w !== wearLine(farm)) how.push(ru`Для T${nx.tier}: ${w.replace(/^Надень/, 'надень')}`);
+        if (w && w !== wearLine(farm)) how.push(ru`Для T${nx.tier}: ${wearLine(nx, true)}`);
       }
     }
     if (key === 'zombie' && (tier === 5 || nx?.tier === 5) && sl.level >= 7) how.push('T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT');

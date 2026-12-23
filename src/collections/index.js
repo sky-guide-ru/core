@@ -61,7 +61,8 @@ export function parseUnlock(text, items) {
   if ((r = /^\+(\d+) (\w+) Level Cap$/.exec(t))) return { kind: 'perk', ru: tx`+${r[1]} к максимальному уровню ${SKILL_RU[r[2]] || r[2]}` };
   if ((r = /^(.+) Recipes?$/.exec(t))) {
     const id = nameIndex(items).get(r[1].toLowerCase()) || null;
-    return { kind: 'recipe', ru: r[1], name: r[1], item: id };
+    const name = r[1].replace(/^\[Lvl [^\]]*\]\s*/, ''); // «[Lvl 1] Bat» — заготовка уровня питомца, не имя
+    return { kind: 'recipe', ru: name, name, item: id };
   }
   return { kind: 'perk', ru: t, item: nameIndex(items).get(t.toLowerCase()) || null };
 }

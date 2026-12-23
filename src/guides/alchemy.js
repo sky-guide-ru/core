@@ -6,6 +6,7 @@ import { fmt, short, plural, cell, topNext, bestPet, autoViews } from './gatheri
 import { potionIndex, alchStatsView, potionsView, compareView, mixinList } from './alchemy-view.js';
 import { tx } from '../../i18n/msg.js';
 import { extractRecipes, marketId, ahNet } from '../market/util.js';
+import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { ownedCount } from '../lib/owned.js';
 import { estimateFarmingFortune } from '../market/methods.js';
 
@@ -233,7 +234,7 @@ export function build(m, ctx) {
       { text: god ? 'God Potion действует' : 'God Potion не действует', done: god, item: 'GOD_POTION_2',
         hint: god ? undefined : bingo ? tx`Самое важное зелье: почти все баффы сразу на ${hm(hours * 3600)}. На Bingo за Bits его не купить.` : tx`Самое важное зелье: почти все баффы сразу на ${hm(hours * 3600)}. Стоит 1 500 Bits у Elizabeth${godPrice ? tx` или ${short(godPrice)} на аукционе` : ''}.` },
       { text: cookie ? 'Booster Cookie действует' : 'Booster Cookie не действует', done: cookie, item: 'BOOSTER_COOKIE',
-        hint: cookie ? undefined : bingo ? 'Опыт быстрее и +10 Magic Find.' : tx`Опыт быстрее, +10 Magic Find и Bits, на которые покупают God Potion.${cookiePrice ? tx` Сейчас ${short(cookiePrice)} на Bazaar.` : ''}` },
+        hint: cookie ? undefined : bingo ? tx`Опыт быстрее и +${COOKIE_BUFF.magicFind} Magic Find.` : tx`Опыт быстрее, +${COOKIE_BUFF.magicFind} Magic Find и Bits, на которые покупают God Potion.${cookiePrice ? tx` Сейчас ${short(cookiePrice)} на Bazaar.` : ''}` },
       { text: tx`Alchemy ${lvl} из 50: зелья дольше на ${lvl}%, +${alchemyInt(lvl)} Intelligence`, done: lvl >= 50,
         hint: lvl < 50 && sk.xpForNext ? tx`До ${lvl + 1}: ${fmt(sk.xpForNext - (sk.xpCurrent || 0))} XP` : undefined },
       { text: bag.length ? tx`Potion Bag: ${bag.length} ${plural(bag.length, 'зелье', 'зелья', 'зелий')}` : 'Potion Bag пуст или закрыт в API', done: bag.length > 0,

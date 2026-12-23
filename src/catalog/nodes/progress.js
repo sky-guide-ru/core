@@ -82,7 +82,8 @@ export function slayerNodes(leveling = {}, mobs = new Map()) {
 }
 
 // Требования этажей сверены с вики (The Catacombs): Entrance — Combat 15; F1 1, F2 3, F3 5, F4 9, F5 14, F6 19, F7 24; M1–M7 — 24…36
-const FLOOR_CATA = { F0: 0, F1: 1, F2: 3, F3: 5, F4: 9, F5: 14, F6: 19, F7: 24, M1: 24, M2: 26, M3: 28, M4: 30, M5: 32, M6: 34, M7: 36 };
+/** Уровень Catacombs для входа на этаж — единственное место этого факта: рёбра requires этажей, «Заработок» и «Что делать» */
+export const FLOOR_CATA = { F0: 0, F1: 1, F2: 3, F3: 5, F4: 9, F5: 14, F6: 19, F7: 24, M1: 24, M2: 26, M3: 28, M4: 30, M5: 32, M6: 34, M7: 36 };
 const DUNGEON_BOSS = { 1: 'BONZO_BOSS', 2: 'SCARF_BOSS', 3: 'PROFESSOR_BOSS', 4: 'THORN_BOSS', 5: 'LIVID_BOSS', 6: 'SADAN_BOSS', 7: 'NECRON_BOSS' };
 
 /** Catacombs: уровни 1–50, этажи F0–F7 и M1–M7 с требованиями и боссами */

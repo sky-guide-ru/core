@@ -11,6 +11,7 @@ import { slayerPlan, PROVEN_KILLS } from '../../calc/slayer-ready.js';
 import { buildKit } from '../../calc/kit.js';
 import { neuForCalc } from '../../calc/power.js';
 import { KUUDRA_FAMILIES, WITHER_SETS, KUUDRA_TIERS as KUUDRA_TIER_FACTS, KUUDRA_KEY_COST } from '../../catalog/armor.js';
+import { FLOOR_CATA } from '../../catalog/nodes/progress.js';
 
 const require = createRequire(import.meta.url);
 // Шкалы RNG-метра с вики (RNG Meter/UI/Slayer, RNG Meter/UI/Catacombs) по ID предмета
@@ -50,7 +51,7 @@ function ownedIds(m) {
   for (const k of ['inventory', 'armor', 'equipment', 'wardrobe', 'enderChest', 'vault', 'backpacks', 'toolkit']) walk(m?.inv?.[k]);
   return set;
 }
-const hasAny = (m, ids) => { const s = ownedIds(m); return ids.some(p => (p.startsWith('*') ? [...s].some(x => x.endsWith(p.slice(1))) : s.has(p))); };
+const hasAny = (m, ids) => { const s = ownedIds(m); return ids.some(p => (p.startsWith('*') ? [...s].some(x => x.endsWith(p.slice(1))) : s.has(p) || s.has(`STARRED_${p}`))); };
 
 // ---------------- слееры ----------------
 
@@ -165,8 +166,6 @@ function slayerReq(key, minTier) {
 
 // ---------------- данжи ----------------
 
-// Минимальный уровень Catacombs для входа на этаж
-const FLOOR_CATA = { F1: 0, F2: 1, F3: 3, F4: 5, F5: 9, F6: 14, F7: 20, M1: 24, M2: 26, M3: 28, M4: 30, M5: 32, M6: 34, M7: 36 };
 // Заходов в час [осторожно, хорошо] с ожиданием группы
 const FLOOR_RATE = { F1: [8, 12], F2: [8, 12], F3: [7, 11], F4: [6, 9], F5: [6, 8], F6: [5, 7], F7: [4, 6], M1: [8, 11], M2: [7, 10], M3: [6, 9], M4: [6, 9], M5: [5, 7], M6: [4.5, 6.5], M7: [3.5, 5] };
 const floorRuns = (m, f) => Number((f[0] === 'M' ? m?.dungeons?.masterFloors : m?.dungeons?.floors)?.[f.slice(1)] || 0);
@@ -383,19 +382,19 @@ export const COMBAT_METHODS = [
   {
     id: 'dungeon-f1-f4', title: 'Catacombs F1–F4', tag: 'Dungeons', mode: 'active',
     desc: 'Первые этажи: Hot Potato Book, Necromancer\'s Brooch, Bonzo\'s Staff, Spirit Wing и Spirit Bow. Денег немного, зато быстро растёт Catacombs.',
-    req: m => [need('Catacombs', cata(m), 0, { text: 'Catacombs (вход на F1 открыт всем)' })], compute: dungeonCompute(['F1', 'F2', 'F3', 'F4']),
+    req: m => [need('Catacombs', cata(m), FLOOR_CATA.F1)], compute: dungeonCompute(['F1', 'F2', 'F3', 'F4']),
     drops: ['SPIRIT_WING', 'BONZO_STAFF', 'RECOMBOBULATOR_3000', 'HOT_POTATO_BOOK'],
   },
   {
     id: 'dungeon-f5-f6', title: 'Catacombs F5–F6', tag: 'Dungeons', mode: 'active',
     desc: 'Появляется сундук Bedrock: Shadow Assassin, Livid Dagger, Shadow Fury, Necromancer Lord, Giant\'s Sword, книги Ultimate Wise и Last Stand.',
-    req: m => [need('Catacombs', cata(m), 9), { text: 'Пройден F4', ok: floorRuns(m, 'F4') > 0 || floorRuns(m, 'F5') > 0 || cata(m) >= 14, have: floorRuns(m, 'F4') > 0 ? 'да' : 'не видно в профиле' }],
+    req: m => [need('Catacombs', cata(m), FLOOR_CATA.F5), { text: 'Пройден F4', ok: floorRuns(m, 'F4') > 0 || floorRuns(m, 'F5') > 0 || cata(m) >= FLOOR_CATA.F6, have: floorRuns(m, 'F4') > 0 ? 'да' : 'не видно в профиле' }],
     compute: dungeonCompute(['F5', 'F6']), drops: ['SHADOW_FURY', 'GIANTS_SWORD', 'LIVID_DAGGER', 'SHADOW_ASSASSIN_CHESTPLATE'],
   },
   {
     id: 'dungeon-f7', title: 'Catacombs F7', tag: 'Dungeons', mode: 'active',
     desc: 'Сундуки F7: Necron\'s Handle, свитки Implosion, Shadow Warp и Wither Shield, Wither-броня, Auto Recombobulator. Ступень к Master Mode.',
-    req: m => [{ text: 'F7 открыт (Catacombs 20+, пройден F6)', ok: floorOpen(m, 'F7'), have: tx`Catacombs ${cata(m)}` }, need('Catacombs', cata(m), 24, { soft: true, text: 'Catacombs 24+ (комфортно)' })],
+    req: m => [need('Catacombs', cata(m), FLOOR_CATA.F7), { text: 'Пройден F6', ok: floorRuns(m, 'F6') > 0 || floorRuns(m, 'F7') > 0, have: floorRuns(m, 'F6') > 0 || floorRuns(m, 'F7') > 0 ? 'да' : 'ещё не пройден' }],
     compute: dungeonCompute(['F7']), drops: ['NECRON_HANDLE', 'IMPLOSION_SCROLL', 'SHADOW_WARP_SCROLL', 'WITHER_SHIELD_SCROLL', 'AUTO_RECOMBOBULATOR'],
   },
   {
