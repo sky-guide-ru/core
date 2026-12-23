@@ -78,7 +78,6 @@
  "Фарми выгодную культуру": "Farm a profitable crop",
  "Какая культура сейчас выгоднее — на странице «Заработок». Во время Jacob's Contest фарми одну из трёх культур конкурса.": "Which crop pays best right now is on the \"Money making\" page. During a Jacob's Contest, farm one of the contest's three crops.",
  "Brass — в Crop Upgrades": "Brass goes into Crop Upgrades",
- "Desk → Crop Upgrades: +5 Farming Fortune культуре за уровень. Сначала дешёвые уровни.": "Desk → Crop Upgrades: +5 Farming Fortune to the crop per level. Cheap levels first.",
  "Убирай Pests": "Clear Pests",
  "Pests появляются на участках при фарме и режут рост. Засасывай их пылесосом (SkyMart Vacuum), дроп продаётся.": "Pests appear on plots while farming and cut growth. Suck them up with a vacuum (SkyMart Vacuum); the drops sell.",
  "Медали — к Anita": "Medals go to Anita",
@@ -373,5 +372,6 @@
  "Fear дают в основном вещи Tyashoi Alchemist, а его в меню Island NPCs нет. Как собрать Fear на Stranded — не проверено.": "Fear comes mostly from Tyashoi Alchemist's items, and he is not in the Island NPCs menu. How to get Fear on Stranded is not verified.",
  "Galatea, о которой этот гайд": "Galatea, which this guide is about",
  "Mythological Ritual (он идёт только в Hub)": "The Mythological Ritual (it only takes place in the Hub)",
- "указано в самом меню": "shown in the menu itself"
+ "указано в самом меню": "shown in the menu itself",
+ "Desk → Crop Upgrades: +5 Crop Fortune этой культуре за уровень. Сначала дешёвые уровни.": "Desk → Crop Upgrades: +5 Crop Fortune for that crop per level. Cheap levels first."
 }

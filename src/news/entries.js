@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-conditions', date: '2026-12-23', kind: 'fix', title: 'Точнее условия в гайдах',
+    items: [
+      'Гайд [Dungeons](guides/dungeons) сначала ведёт к Combat 15: без него Entrance закрыт.',
+      'Rift открывается с SkyBlock Level 12, Personal Harp продают после 90% в Greensleeves.',
+    ],
+  },
+  {
     id: '2026-12-23-greenhouse', date: '2026-12-23', kind: 'fix', title: 'Точнее прибыль мутаций Greenhouse',
     items: [
       'В [прибыли мутаций](greenhouse#profit) Blastberry учитывает соседей, которых уничтожает взрыв при сборе.',

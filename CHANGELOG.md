@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.121
+- guides/dungeons: до Combat 15 шаг «Подними Combat до 15» вместо «Начни данжи» (справочник progress-facts floor:F0); Terminator — в данже только с Catacombs 27 (справочник TERMINATOR).
+- guides/pets: Stranded и Bingo не получают питомцев, которых берут только на Dark Auction (Jellyfish, Turtle; profile-mode `darkAuction`); Mithril Golem — Dwarven Spirit вместо Subterranean Battler (вики, 0.28); Pig — 64 Shiny Token (справочник PIG;0), Pig и Baby Yeti — Legendary у Kat.
+- Тексты по вики и справочнику: Hyperion (крафт из Necron's Blade и 8 L.A.S.R.'s Eye), Halberd of the Shredded, Rift — SkyBlock Level 12 и до 3 Infusion, Personal Harp — 90% в Greensleeves и +1 Intelligence за обе песни, Crop Fortune у Crop Upgrades, Crow/Heron — Agatha Milestone II/IV, Huntrap — Hunting 5/10/15/20, Exp Share Core 0,01–0,02%, Taming — без отдельной плитки Zoologist (0.28).
+
 ## 0.5.117
 - catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.
 - greenhouse: копии фактов убраны (MADE_FROM, заплатка Fire); прибыль — Magic Jellybean ×10 на 120-й стадии, Blastberry и Zombud списывают уничтоженных соседей целиком, Chloronite по Mining Fortune (`mf`), Zombud по числу Dead Plant, All-in Aloe — фрагменты по таблице вики на самой выгодной стадии (`fragments`), `noPrice` и `unsure` у строки; путь до цели — Shellfruit по Turtlellini на штуку и 2 Blastberry на 8 (вики расходится: 1 или 2, помечено `unsure`), Jellybean со сбором с 12-й стадии, `rules` у этапа.

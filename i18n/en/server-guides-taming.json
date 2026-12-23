@@ -220,7 +220,6 @@
  "Питомец получает полный опыт от своего скилла. Редкости, этап игры и способ получения — из справочника. Нажми на плитку, чтобы открыть карточку питомца.": "A pet gets full XP from its own skill. Rarities, game stage and how to get it come from the item database. Click a tile to open the pet card.",
  "Все предметы питомцев": "All pet items",
  "Каждый предмет питомца из справочника с эффектом и способом получения. Что дать конкретному питомцу — в блоке выше.": "Every pet item in the item database with its effect and how to get it. What to give a specific pet is in the block above.",
- "+1 за каждый уровень Taming (перк Zoologist)": "+1 per Taming level (Zoologist perk)",
  "Growth Boost у питомца": "Growth Boost on the pet",
  "предмет питомца: All Skills +10 (Super +20), Common +15, Uncommon +30, Rare +45, Epic +60; только для своего скилла": "pet item: All Skills +10 (Super +20), Common +15, Uncommon +30, Rare +45, Epic +60; only for its own skill",
  "Cretan и Hephaestus Urn": "Cretan and Hephaestus Urn",
@@ -270,5 +269,8 @@
  "Бесплатная тренировка даёт до 50 тыс. опыта в день; Light откроется с Taming 20. До максимума осталось {0} опыта.": "Free training gives up to 50k XP a day; Light unlocks at Taming 20. {0} XP left to max.",
  "{0}. Где взять: {1}.": "{0}. Where to get: {1}.",
  "SkyMart в Garden за 100 Copper": "SkyMart in the Garden for 100 Copper",
- "Thomas Pickson Jr. в Golemforge": "Thomas Pickson Jr. in Golemforge"
+ "Thomas Pickson Jr. в Golemforge": "Thomas Pickson Jr. in Golemforge",
+ "+1 за каждый уровень Taming": "+1 for each Taming level",
+ "Каждый уровень Taming — это +1 Pet Growth, то есть +1% опыта всем питомцам, плюс доля Exp Share растёт на 0,2%. Pet Luck с 0.28 заменён на Pet Growth.": "Each Taming level is +1 Pet Growth, i.e. +1% XP to all pets, and the Exp Share portion grows by 0.2%. Pet Luck was replaced by Pet Growth in 0.28.",
+ "предмет питомца в слоте Exp Share: 72 Enchanted Gold Ingot и Exp Share Core (0,01–0,02% с мобов Deep Caverns)": "pet item in the Exp Share slot: 72 Enchanted Gold Ingot and an Exp Share Core (0.01–0.02% from Deep Caverns mobs)"
 }

@@ -44,10 +44,10 @@ export const TOOLS = {
   ] },
   trap: { title: 'Huntrap (ловушки)', items: [
     ['RETIA_BASICA', 'Small Huntrap', 'коллекция Tender Wood I'],
-    ['RETIA_MELIORA', 'Medium Huntrap', 'коллекция Tender Wood III'],
-    ['RETIA_ROBUSTA', 'Large Huntrap', 'коллекция Tender Wood V'],
-    ['RETIA_FORTA', 'Greater Huntrap', 'коллекция Tender Wood VII'],
-    ['RETIA_SUPREMA', 'Astral Huntrap', 'коллекция Tender Wood IX'],
+    ['RETIA_MELIORA', 'Medium Huntrap', 'коллекция Tender Wood III, Hunting 5'],
+    ['RETIA_ROBUSTA', 'Large Huntrap', 'коллекция Tender Wood V, Hunting 10'],
+    ['RETIA_FORTA', 'Greater Huntrap', 'коллекция Tender Wood VII, Hunting 15'],
+    ['RETIA_SUPREMA', 'Astral Huntrap', 'коллекция Tender Wood IX, Hunting 20'],
   ] },
   salt: { title: 'Соли (Salts)', items: [
     ['LUSHLILAC', 'Lushlilac', 'кусты ягод в Moonglade Marsh · 0,5% на любого моба'],

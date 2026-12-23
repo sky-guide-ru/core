@@ -20,7 +20,7 @@ const DRAGONS = new Set(['GOLDEN_DRAGON', 'JADE_DRAGON', 'ROSE_DRAGON']);
 // Что даёт Pet Growth: каждая единица = +1% опыта питомцам (вики «Pet Growth», 0.28). Складывается, не перемножается.
 // Прежние множители (Taming, Diana, Exp Boost, Beastmaster Crest, Battle Experience, Reindeer) стали частью Pet Growth.
 export const XP_FACTORS = [
-  { key: 'taming', name: 'Taming', mult: '+1–60', text: '+1 за каждый уровень Taming (перк Zoologist)' },
+  { key: 'taming', name: 'Taming', mult: '+1–60', text: '+1 за каждый уровень Taming' },
   { key: 'diana', name: 'Diana: Frenzied Growth', mult: '+25', text: 'перк мэра Diana, только пока она в должности' },
   { key: 'item', name: 'Growth Boost у питомца', mult: '+10–60', text: 'предмет питомца: All Skills +10 (Super +20), Common +15, Uncommon +30, Rare +45, Epic +60; только для своего скилла' },
   { key: 'urn', name: 'Cretan и Hephaestus Urn', mult: '+30 / +60', text: 'предмет питомца: Hephaestus Urn даёт +60 за любой скилл' },
@@ -224,7 +224,7 @@ export function build(m, ctx) {
       'Taming растёт только вместе с активным питомцем: питомец получает опыт от твоих скиллов, а Taming — свою долю от него.',
       'Больше всего дают скиллы того же типа, что и питомец: Combat-питомец в бою, Mining-питомец на шахте. С чужого скилла и питомец, и Taming получают в три раза меньше.',
       'Carpentry, Runecrafting, Social, Taming и Catacombs опыта питомцам не дают. Питомец на 100 уровне всё равно качает Taming, а лишний опыт копится и пригодится после повышения редкости у Kat.',
-      'Каждый уровень Taming — это +1 Pet Growth, то есть +1% опыта всем питомцам (перк Zoologist), плюс доля Exp Share растёт на 0,2%. Pet Luck с 0.28 заменён на Pet Growth.',
+      'Каждый уровень Taming — это +1 Pet Growth, то есть +1% опыта всем питомцам, плюс доля Exp Share растёт на 0,2%. Pet Luck с 0.28 заменён на Pet Growth.',
     ],
   });
 
@@ -310,7 +310,7 @@ export function build(m, ctx) {
     columns: ['Что даёт', 'Доля', 'Как получить', 'У тебя'],
     rows: [
       ['Taming', '+0,2% за уровень, до 12%', 'качать Taming', cell(tx`+${String(Math.round(taming * 2) / 10).replace('.', ',')}%`, { tone: taming ? 'good' : 'muted' })],
-      [cell('Exp Share', { item: 'PET_ITEM_EXP_SHARE' }), '+15%', 'предмет питомца в слоте Exp Share: 72 Enchanted Gold Ingot и Exp Share Core (1 из 10 000 с мобов Deep Caverns)', shareItem ? cell('есть', { tone: 'good' }) : cell('нет', { tone: 'muted' })],
+      [cell('Exp Share', { item: 'PET_ITEM_EXP_SHARE' }), '+15%', 'предмет питомца в слоте Exp Share: 72 Enchanted Gold Ingot и Exp Share Core (0,01–0,02% с мобов Deep Caverns)', shareItem ? cell('есть', { tone: 'good' }) : cell('нет', { tone: 'muted' })],
       ['Diana: Sharing is Caring', '+10% и ещё 2 слота', 'перк мэра Diana', sharing ? cell('сейчас действует', { tone: 'good' }) : cell('не сейчас', { tone: 'muted' })],
       ['Why Not More', '+1% за уровень, до +10%', 'атрибут Toucan Shard; вместе с остальным до 47%', cell('—', { tone: 'muted' })],
     ],

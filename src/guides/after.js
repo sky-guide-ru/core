@@ -153,7 +153,7 @@ export const AFTER = {
   collectibles: {
     goals: [
       'Следи за обновлениями: новые острова приносят новые Fairy Souls и контакты Abiphone.',
-      'Through the Campfire на Personal Harp — песня только для коллекции, без Intelligence.',
+      'Through the Campfire и Pachelbel на Personal Harp дают ещё по +1 Intelligence.',
     ],
     related: ['rift', 'museum'],
   },

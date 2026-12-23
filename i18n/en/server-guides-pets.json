@@ -43,7 +43,6 @@
  "Sugar Cane Fortune за каждого обслуженного посетителя Garden, Bonus Pest Chance": "Sugar Cane Fortune for every unique Garden visitor served, Bonus Pest Chance",
  "крафт на Spider Slayer VII: Digested Mosquito, Tarantula Silk, Super Enchanted Egg": "craft at Spider Slayer VII: Digested Mosquito, Tarantula Silk, Super Enchanted Egg",
  "Potato Fortune, сильнее в Year of the Pig": "Potato Fortune, stronger during the Year of the Pig",
- "Pig Shop в Year of the Pig: Shiny Shard + Enchanted Raw Porkchop": "Pig Shop during the Year of the Pig: Shiny Shard + Enchanted Raw Porkchop",
  "Farming Fortune за уровень Farming и каждую веху культур, Overbloom, больше Brass": "Farming Fortune per Farming level and per crop milestone, Overbloom, more Brass",
  "яйцо у Ludleth: 500 млн + редкие культуры (Condensed Helianthus и др.)": "egg from Ludleth: 500M + rare crops (Condensed Helianthus and more)",
  "опыт Foraging": "Foraging XP",
@@ -217,5 +216,8 @@
  "2,5–5% с Arachne": "2.5–5% from Arachne",
  "дроп с Enderman в The End (с 8.12.2026 всегда Common), редкость — у Kat": "drop from Endermen in The End (always Common since 8.12.2026), Kat raises the rarity",
  "дроп с Crypt Ghoul и Golden Ghoul (с 8.12.2026 всегда Common), редкость — у Kat за Golden Powder": "drop from Crypt Ghoul and Golden Ghoul (always Common since 8.12.2026), Kat raises the rarity for Golden Powder",
- "0,025% с Crypt Ghoul, 0,1% с Golden Ghoul": "0.025% from Crypt Ghoul, 0.1% from Golden Ghoul"
+ "0,025% с Crypt Ghoul, 0,1% с Golden Ghoul": "0.025% from Crypt Ghoul, 0.1% from Golden Ghoul",
+ "больше Mithril Powder, скорость по Mithril, Speed во время Mining Events": "more Mithril Powder, speed on Mithril, Speed during Mining Events",
+ "Pig Shop в Year of the Pig: 64 Shiny Token + 32 Enchanted Raw Porkchop; Legendary у Kat": "Pig Shop in the Year of the Pig: 64 Shiny Token + 32 Enchanted Raw Porkchop; Legendary from Kat",
+ "дроп с Yeti (рыбалка на Jerry's Workshop), до Legendary у Kat за Hunk of Blue Ice": "drop from Yeti (fishing on Jerry's Workshop), up to Legendary from Kat for Hunk of Blue Ice"
 }

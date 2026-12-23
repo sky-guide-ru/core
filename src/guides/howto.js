@@ -123,7 +123,7 @@ export const HOWTO = {
   ],
   garden: [
     step('Каждый день — Visitors', 'Телепорт /warp garden. Выполняй просьбы Visitors у Desk: это Brass и опыт Garden. Отказывайся, если просьба дороже награды.'),
-    step('Brass — в Crop Upgrades', 'Desk → Crop Upgrades: +5 Farming Fortune культуре за уровень. Сначала дешёвые уровни.'),
+    step('Brass — в Crop Upgrades', 'Desk → Crop Upgrades: +5 Crop Fortune этой культуре за уровень. Сначала дешёвые уровни.'),
     step('Compost — в участки', 'Composter делает Compost из органики и топлива. Им платят за новые участки: каждый даёт +3 Farming Fortune.', ['COMPOST']),
     step('Убирай Pests', 'Pests появляются на участках при фарме с Garden 5 и режут Farming Fortune. Засасывай их пылесосом, дроп продаётся.', ['SKYMART_VACUUM']),
     step('Заведи Greenhouse', 'С Garden 7 выполни просьбу Carpenter и получи Greenhouse Blueprint. Мутации растут, даже когда тебя нет в игре.'),
