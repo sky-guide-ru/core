@@ -38,7 +38,7 @@
  "Обычная": "Normal",
  "Логарифмическая": "Logarithmic",
  "В процентах": "Percent",
- "Сбросить масштаб": "Reset zoom",
+ "{0}Сбросить масштаб": "{0}Reset zoom",
  "Управление графиком": "Chart controls",
  "Период свечи": "Candle period",
  "Вид графика": "Chart type",
@@ -109,5 +109,8 @@
  "Цены, по которым предмет на самом деле купили": "Prices the item actually sold for",
  "Продажи, шт.": "Sales, pcs",
  "История этого предмета ещё копится: сайт просматривает аукцион раз в 3 минуты. Первые свечи появятся через 5 минут, на крупных периодах — через час и через день.": "History for this item is still building up: the site scans the auction house every 3 minutes. The first candles appear in 5 minutes, on larger timeframes in an hour and in a day.",
- "Продано {0} шт.": "Sold {0} pcs"
+ "Продано {0} шт.": "Sold {0} pcs",
+ "Показывать": "Show",
+ "Для опытных": "Advanced",
+ "Индикаторы и рисование": "Indicators and drawing"
 }

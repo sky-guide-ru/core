@@ -2,11 +2,17 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.114
+## 0.5.116
 - catalog/data/npc-facts: `strandedMenu` — условие вызова NPC на профиле Stranded через SkyBlock Menu → Island NPCs (29 NPC, вики Stranded/NPCs, 23.12); `strandedSrc` — ссылка.
 - guides/howto: на Stranded шаги у NPC зовут его через Island NPCs и пишут условие из справочника (`viaMenu`), шаги к NPC вне меню (Fann, Tia, Ophelia, Tyashoi, Vargul) убраны или заменены (`island`); гайды о местах вне Private Island и Garden (Dungeons, Kuudra, Crimson Isle, Mining, Forge, Galatea, End, Rift, Carnival, Diana, Museum) — одна причина вместо шагов. `howtoSection(id, mode, cat)`.
 - guides/trophy: на Stranded без видов — шаг «Odger из Island NPCs + Starter Lava Rod» вместо «Crimson Isle недоступен» (вики Stranded, Lava Fishing).
 - guides/diana: на Stranded причина — ритуал идёт только в Hub (не «нет выборов мэра»: перки мэров там действуют).
+
+## 0.5.115
+- Новость и перевод: карточка профиля рисуется, даже если один значок не загрузился.
+
+## 0.5.114
+- Новость и английский перевод: простой вид графика цен (режим «Для опытных» в меню «Ещё»), отдельная плитка «Посещено зон».
 
 ## 0.5.113
 - parse/acc-meta `accSteps`: шаг без лотов на аукционе помечен `noLots`; из семейства берётся версия, которую сейчас можно купить. advisor/rules/economy (план) — тот же порядок.
