@@ -40,3 +40,14 @@ test('Inferno Demonlord: true damage — числа по фазам (вики с
   const take = health => { const f = fight(kit, { health, defense: 0, true_defense: 0, strength: 0, crit_damage: 0, crit_chance: 0 }, weapon, { ...tiers[3], dps: 0 }); return health / f.survive; };
   assert.equal(Math.round(take(5000)), Math.round(take(30000)));
 });
+
+test('гайд Slayer: тир без нужного Combat закрыт и пишет, сколько нужно', async () => {
+  const { tiersView } = await import('../src/guides/slayer-view.js');
+  const { tierNeeds } = await import('../src/calc/slayer-bosses.js');
+  const info = { ru: 'Zombie', icon: 'x', tiers: [{}, {}, {}] };
+  const v = tiersView({ info, key: 'zombie', costs: [1, 2, 3], bossXp: [5, 25, 100], kills: { 1: 3 }, top: 1, needs: t => tierNeeds('zombie', t), combat: 3, lvl: 2, vamp: false, hpOf: () => '1' });
+  assert.equal(v.items[1].state, 'off');
+  assert.ok(v.items[1].facts.some(f => f[1] === 'Combat 5'));
+  const ok = tiersView({ info, key: 'zombie', costs: [1, 2, 3], bossXp: [5, 25, 100], kills: { 1: 3 }, top: 1, needs: t => tierNeeds('zombie', t), combat: 5, lvl: 2, vamp: false, hpOf: () => '1' });
+  assert.equal(ok.items[1].state, 'next');
+});

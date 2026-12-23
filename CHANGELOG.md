@@ -6,6 +6,7 @@
 - calc/slayer-bosses: Inferno Demonlord — true damage Immolate теперь число в секунду по последней фазе боя (115 / 190 / 320 / 955, вики Inferno_Demonlord с 10.06.2026), а не 100 + доля Health; HP тиров III и IV с демонами — 55 млн и 170 млн (босс 45 / 150 млн + 2 демона по 5 / 10 млн); удар демонов III и IV — 12 000 и 25 000.
 - calc/kit: `truePct` убран из `fight`, время, которое надо продержаться, — 6 с для всех боссов.
 - calc/slayer-bosses `tierNeeds(key, tier)`: Combat и уровень слеера для тира — из справочника (catalog/data/progress-facts.json); `TIER_REQ` (без Wolf T5) убран. calc/slayer-ready: тир закрыт без нужного Combat (`needCombat`), советчик пишет «T3 откроется на Combat 10».
+- guides/slayers: `TIER_LEVEL` убран, тир разрешён по `tierNeeds` (Combat и уровень слеера из справочника); guides/slayer-view `tiersView`: тир без Combat закрыт, в «Нужно» — «Combat N».
 
 
 ## 0.5.101
