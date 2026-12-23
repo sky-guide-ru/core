@@ -40,11 +40,16 @@ test('Полный набор Farming Tool: Harvesting VI, Dedication IV, Cultiv
   assert.match(gourd.locked, /Turbo-Wheat V/);
   assert.ok(!ench(p).some(s => /sunset/.test(s.key)), 'Sunset — чара брони');
   assert.ok(!byKey(plan('MELON_DICER_3', 'EPIC FARMING TOOL'), 'replenish'), 'Melon не пересаживают');
+  // вики Basket of Seeds: Sunflower, Moonflower и Wild Rose сажаются на Farmland из своего предмета — Replenish нужен
+  assert.ok(byKey(plan('THEORETICAL_HOE_SUNFLOWER_3', 'EPIC FARMING TOOL'), 'replenish'), 'Sunflower пересаживается');
+  assert.ok(byKey(plan('THEORETICAL_HOE_WILD_ROSE_3', 'EPIC FARMING TOOL'), 'replenish'), 'Wild Rose пересаживается');
 });
 
-test('Eclipse Sickle: Turbo-Sunflower или Turbo-Moonflower, одна', () => {
-  const s = byKey(plan('THEORETICAL_HOE_SUNFLOWER_3', 'EPIC FARMING TOOL'), 'turbo_sunflower');
-  assert.match(s.note, /Turbo-Moonflower/);
+// 22.12.2026: на настоящем Eclipse Sickle Mk. III игрока стоят обе (Turbo-Moonflower V и Turbo-Sunflower IV) — справочник, notExclusive
+test('Eclipse Sickle: Turbo-Sunflower и Turbo-Moonflower ставятся вместе — советуются обе', () => {
+  const p = plan('THEORETICAL_HOE_SUNFLOWER_3', 'EPIC FARMING TOOL');
+  assert.ok(byKey(p, 'turbo_sunflower') && byKey(p, 'turbo_moonflower'));
+  assert.doesNotMatch(byKey(p, 'turbo_sunflower').note || '', /ставится только одна/);
 });
 
 test('Кирка, топор, удочка: свои наборы и Endcap', () => {
@@ -65,7 +70,7 @@ test('Справочник: у каждого инструмента культ�
     assert.match(e.wiki, /^https:\/\/hypixelskyblock\.minecraft\.wiki\//, k);
     assert.ok(fullMax(e) >= e.max, k);
   }
-  for (const set of Object.values(FACTS.sets)) for (const k of [...set.core, ...(set.extra || []).map(x => x.key), set.ult].filter(Boolean)) assert.ok(FACTS.enchants[k], k);
+  for (const set of Object.values(FACTS.sets)) for (const k of [...set.core, ...(set.extra || []).map(x => x.key), set.ult].filter(Boolean)) assert.ok(toolEnchant(k), k); // факт — в справочнике инструментов или оружия (Impaling на удочке)
   assert.equal(toolCrop('FUNGI_CUTTER').crop, 'mushroom');
   assert.equal(toolCrop('THEORETICAL_HOE_WARTS_3').crop, 'nether_wart');
   assert.equal(toolCrop('ROOKIE_HOE'), null);
@@ -79,4 +84,12 @@ test('Взаимоисключающие: Silk Touch вместо Fortune, чу�
   assert.match(byKey(r, 'ultimate_flash').current, /Fatal Tempo: замени/);
   assert.equal(byKey(r, 'angler').title, 'Angler V');
   assert.ok(byKey(r, 'angler').done);
+});
+
+test('Удочка: урон по Sea Creatures — Spiked Hook и Impaling, Magic Find — новая Looting; старая Looting — замени (вики Impaling, Looting)', () => {
+  const p = plan('ROD_OF_THE_SEA', 'LEGENDARY FISHING ROD', { looting: 4 });
+  assert.ok(byKey(p, 'spiked_hook'));
+  assert.ok(byKey(p, 'impaling'));
+  const loot = byKey(p, 'looting_new');
+  assert.match(loot.current, /Looting \(Legacy\): замени/);
 });

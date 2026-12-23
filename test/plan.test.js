@@ -273,7 +273,8 @@ test('goalTree: сверху вниз, ветки расходятся, усло
 
 test('новичок получает шаг «подтяни уровень» с цифрами (Mining 9 → 10)', () => {
   const ctx = ctxOf(newbieMember());
-  const p = planFor(ctx);
+  // этап скилла — по справочнику (Alchemy 5, Carpentry 5 — этап «новичок»), поэтому Mining 10 не обязательно в первой пятёрке
+  const p = planFor(ctx, { max: 10 });
   const t = p.now.find(s => s.id === 'skill:mining:10');
   assert.ok(t, 'нет шага про Mining 10: ' + p.now.map(s => s.id).join());
   assert.equal(t.have, 9); assert.equal(t.need, 10);

@@ -6,7 +6,7 @@ import { tx } from '../../i18n/msg.js';
 export const OWN_PLACES = {
   inventory: 'инвентарь', armor: 'надето', equipment: 'экипировка', wardrobe: 'гардероб', enderChest: 'эндер-сундук',
   vault: 'личное хранилище', talismans: 'Accessory Bag', quiver: 'колчан', potions: 'Potion Bag', fishingBag: 'Fishing Bag',
-  backpackItems: 'рюкзаки', sacksBag: 'Sack of Sacks',
+  backpackItems: 'рюкзаки', sacksBag: 'Sack of Sacks', toolkit: 'Toolkit',
 };
 
 const countIn = (list, id) => (Array.isArray(list) ? list : []).reduce((n, it) => n + (it?.id === id ? Number(it.count) || 1 : 0), 0);

@@ -112,7 +112,7 @@ export function priceTag(ctx, id, count = 1) {
 
 const STORAGE = [
   ['inventory', 'Инвентарь'], ['armor', 'Надето'], ['equipment', 'Экипировка'], ['wardrobe', 'Wardrobe'],
-  ['enderChest', 'Ender Chest'], ['vault', 'Personal Vault'], ['quiver', 'Quiver'], ['talismans', 'Accessory Bag'],
+  ['enderChest', 'Ender Chest'], ['vault', 'Personal Vault'], ['quiver', 'Quiver'], ['talismans', 'Accessory Bag'], ['toolkit', 'Toolkit'],
 ];
 
 /**

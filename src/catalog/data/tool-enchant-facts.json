@@ -31,7 +31,8 @@
       "max": 1,
       "what": "сам пересаживает культуру из инвентаря",
       "from": "рецепт с коллекции Cocoa Beans VIII или Visitor Librarian",
-      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Replenish_Enchantment"
+      "note": "нужна культурам, которые сажаются из своего предмета: Wheat, Carrot, Potato, Nether Wart, Cocoa Beans, Sunflower, Moonflower, Wild Rose (вики Basket of Seeds)",
+      "wiki": "https://hypixelskyblock.minecraft.wiki/w/Replenish"
     },
     "delicate": {
       "name": "Delicate",
@@ -335,7 +336,9 @@
             "carrot",
             "potato",
             "nether_wart",
-            "cocoa"
+            "cocoa",
+            "sunflower",
+            "wild_rose"
           ]
         },
         {
@@ -435,6 +438,14 @@
         },
         {
           "key": "corruption"
+        },
+        {
+          "key": "impaling",
+          "when": "урон по Sea Creatures (Aquatic-мобы), вики Impaling: ставится и на Fishing Rods"
+        },
+        {
+          "key": "looting_new",
+          "when": "Magic Find с Sea Creatures, вики Looting: ставится и на Fishing Rods"
         }
       ],
       "ult": "ultimate_flash"

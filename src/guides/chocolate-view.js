@@ -211,7 +211,8 @@ export function rabbitsView(a, sp, hop) {
   if (!hop?.rarities) return null;
   const items = RARITIES.map((r, i) => {
     const R = sp.byRarity[r], W = RAR_WIKI[r];
-    const bonus = [R.chocolate ? tx`+${R.chocolate} в секунду` : '', R.multiplier ? tx`+${String(R.multiplier).replace('.', ',')}× к множителю` : ''].filter(Boolean).join(tx` и `);
+    const mul = R.multiplier ? String(R.multiplier).replace('.', ',') : null;
+    const bonus = R.chocolate && mul ? tx`+${R.chocolate} в секунду и +${mul}× к множителю` : R.chocolate ? tx`+${R.chocolate} в секунду` : mul ? tx`+${mul}× к множителю` : '';
     return {
       key: r, name: RAR_NAME[r], value: sp.known ? tx`${R.found} / ${R.total}` : tx`${R.total} кроликов`,
       ...(i === 0 ? { group: tx`По редкостям` } : {}),

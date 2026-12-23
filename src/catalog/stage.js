@@ -11,7 +11,7 @@
 // Если способа нет совсем, этап — по тексту «где взять» (PATTERNS), и только в крайнем случае — по редкости (помечается для ручной разметки).
 // Часы — оценки, они нужны только чтобы отличить «пара вечеров» от «сотни часов»; на этап влияют лишь пороги HOURS_STEP.
 
-import fs from 'node:fs';
+import FACTS_RAW from './data/stage-facts.json' with { type: 'json' };
 
 export const STAGES = ['novice', 'early', 'mid', 'late', 'endgame'];
 /**
@@ -19,7 +19,6 @@ export const STAGES = ['novice', 'early', 'mid', 'late', 'endgame'];
  * Ключ — id вещи или /регулярка/ по id; stage — этап или byNum [[до номера, этап], …] по первому числу из id;
  * hours — оценка часов; how — как добыть (для отчёта); inputs — что ещё нужно (вещи справочника, учитываются в пути).
  */
-const FACTS_RAW = JSON.parse(fs.readFileSync(new URL('./data/stage-facts.json', import.meta.url), 'utf8'));
 const N = 0, E = 1, M = 2, L = 3, X = 4;
 const ST = s => (typeof s === 'number' ? s : STAGES.indexOf(s));
 const max = (...xs) => xs.reduce((a, b) => (b == null ? a : a == null ? b : Math.max(a, b)), null);

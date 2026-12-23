@@ -1,0 +1,9 @@
+{
+ "Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)": "Claude, 12.12.2026 (gear ladder tiers; pending approval)",
+ "core catalog/gear.js (GEAR_LADDERS), лестница {0}, тир {1}": "core catalog/gear.js (GEAR_LADDERS), ladder {0}, tier {1}",
+ "условие из лестницы старого движка{0}": "condition from the old engine's ladder{0}",
+ "; данные игры дают: {0}": "; game data gives: {0}",
+ "; в данных игры у вещи условия нет (вещь падает из этажа/босса — сверить с вики)": "; the game data has no condition for this item (it drops from a floor/boss; check the wiki)",
+ "следующий тир: {0}": "next tier: {0}",
+ "доступно с нуля: лестница «{0}»": "available from the start: the \"{0}\" ladder"
+}

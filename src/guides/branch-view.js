@@ -18,7 +18,7 @@ export function unlockLevelsView(ctx, { node, label, level = 0, guest = false, s
       return {
         key: `l${L}`, name: `${label} ${L}`,
         ...(guest ? {} : { chip: ok ? { text: tx`открыто`, tone: 'good' } : { text: tx`ещё ${L - level} ур.`, tone: 'muted' }, state: ok ? 'done' : undefined }),
-        list: [ids.slice(0, 4).map(id => nm(ctx, id)).join(', ') + (un[L].length > 4 ? tx` и ещё ${un[L].length - 4}` : '')],
+        list: [tx`${ids.slice(0, 4).map(id => nm(ctx, id)).join(', ')}${un[L].length > 4 ? tx` и ещё ${un[L].length - 4}` : ''}`],
         items: ids,
       };
     }),

@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.92
+## 0.5.101
 - guides/trees: `treeNext` — шаги для «Что делать дальше» из плана дерева рекомендуемой сборки (взять, переставить, докачать по виду Powder, лишние токены — перки «по желанию»), `treeOpens` — перки сборки на следующем ряду; `stepsFor` отдаёт `spare`/`spareFor` и без шага «взять». Без `tokens_spent` в API потраченные токены считаются по взятым перкам (раньше свободных было 0 и план был пуст).
 - guides/mining: вместо «Не взято перков HotM: N» (N больше, чем токенов) и «Вложи Powder» по самым дешёвым перкам — шаги из плана дерева; «Подними HotM» называет перки следующего ряда; Powder, который сборке не нужен, — в уже взятые перки «по желанию».
 - guides/foraging: то же для HotF (вместо зашитых «начни с Sweep…» и «Не взято перков HotF: N»); Whispers — только в перки сборки. Сброс дерева бесплатный (вики Heart_of_the_Mountain, Heart_of_the_Forest, 03.07.2025).
@@ -13,6 +13,71 @@
 - guides: цена шага берётся у NPC, если справочник знает его дешевле рынка (`coinCostOf` в catalog-kit.js: Challenging Rod за Rusty Coin, Common Griffin у Diana 25 000); Crop Upgrades и Composter в Garden и Farming — только с нужного уровня Garden (вики The_Garden/Leveling_Rewards); слеер без монет на квест своего тира — тир ниже.
 - guides/slayers: время до уровня по расчёту тиров (опыт в час), цена одного квеста.
 - news: «Шаги гайдов называют перки дерева», «Шаги гайдов по карману и классу» (RU и EN).
+## 0.5.100
+- catalog/data/gear-ladders: Midas Staff убран из лестницы оружия мага (был склеен с Necron's Blade с подписью «основа для Hyperion»; Midas Staff — только Dark Auction, в крафт Hyperion не входит). Necron's Blade (Unrefined) — своя ступень с воротами Floor 7. «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). «Bonzo's Staff / Spirit Sceptre» (Floor 1, ранний этап / Floor 4, середина) → две ступени. Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
+- plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`, число → имя этапа), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).
+- plan/ladders: этап ступени лестницы — по справочнику (`labels.stage.from` вещей ступени), а не по месту; ступени Kuudra-брони не раньше этапа своего тира Kuudra.
+- plan/expand: этапы «скилл N», «Slayer N», «Catacombs N» — по правилам справочника (Combat 15 — ранний этап, Zombie Slayer 6 — середина); старые пороги — запасные.
+- catalog/stage: факты этапов подключаются импортом JSON, без `node:fs` (публичный вход остаётся браузерным).
+- advisor/rules/gear `ladderState`: ступень, общая с другой лестницей (Superior Dragon Armor), закрыта, если там игрок уже выше; стартовые лестницы (`starter-*`) закрыты, если у игрока есть боевая вещь той же категории позже по этапу справочника и не слабее по статам (меч ближнего боя — не меньше Damage и Strength вершины; броня — сетом из 3+ частей, Health + Defense нагрудника; рыбацкая броня и вещи Rift не в счёт). `{ own: true }` — только реально взятые ступени: так считает карта «Снаряжение».
+- plan/ladders: ступень-сет брони помечена `set` (set в данных или ids из 3+ частей разных слотов). plan/feasible `setCost`: цена такого шага — сумма частей, которых у игрока нет; по ней и проверка «по карману» (Superior Dragon Armor ~6,4 млн, а не 1,2 млн за шлем). Нет цены у части — как раньше.
+- plan/view: вещь с условием Catacombs только внутри Dungeons (`dungeonRequires`), если у игрока уровень ниже: на карточке «в Dungeons нужен Catacombs N», шаг идёт после рубежа «Catacombs N», если он в списке.
+- catalog/data/gear-ladders: ступени брони Kuudra названы понятно — «Броня Kuudra (Crimson, Aurora, Terror, Fervor, Hollow)», «Hot-броня Kuudra» … «Infernal-броня Kuudra» (было «Базовый тир», «Hot»…); advisor `tierLabel` без семейства берёт это название. i18n/en.
+- test/plan-sets: цена сета и карточка Superior Dragon Armor при Catacombs 12.
+- test/plan: шаг «Mining 9 → 10» ищется в первых 10 шагах (Alchemy 5 и Carpentry 5 по справочнику — этап новичка).
+- news: «Точнее шаги в «Что делать»» (RU и EN); i18n/en: подписи новых ступеней.
+
+## 0.5.99
+- analysis/obtain: исправление «тыс..» → «тыс.» в шагах «как получить» переносит ключ перевода на исправленную строку (`remember`) — на английской версии шаг «Продать сразу (Sell Instantly)…» в «Что делать» → Path больше не остаётся русским.
+
+## 0.5.98
+- parse/profile: Farming Toolkit (`garden_player_data.farming_toolkit`) и Hunting Toolkit (`foraging.hunting_toolkit`) → `inv.toolkit`; инструмент в руке (`IN_USE`) не дублируется. nbt: `decodeBareItem` (ячейка — голый ExtraAttributes), `toolLevel` из `levelable_lvl`.
+- Toolkit во всех списках вещей: lib/owned, parse/gear `allStoredItems`, advisor `STORAGE`, market (methods, crimson, combat, misc), live-advisor, control-profiles.
+- market/crop-fortune: `estimateToolFortunes` для инструмента без описания (уровень ×4, Turbo, Dedication по вехам, Harvesting, Cultivating, Farming for Dummies, Peridot); `toolApprox`, «≈» в гайде Farming.
+- wiki/upgrades: `wikiUpgrades(page, ctx, { own, member })` — советы для своего экземпляра (стоящие чары «стоит», Reforge от текущей, проценты к своему Fortune); api отдаёт их в `copies[].wiki`.
+- catalog/gear-enchant-facts: Turbo-Sunflower и Turbo-Moonflower не исключают друг друга (лор Eclipse Sickle Mk. III из API, 22.12.2026); item-upgrades советует обе.
+- icons: Copper Hoe — из minecraft-assets 1.21.11.
+- news: «Инструменты из Farming Toolkit учитываются» (RU и EN).
+
+## 0.5.97
+- i18n/msg: строка, собранная заново, переходит в конец очереди реестра (вытесняются давно не собиравшиеся, а не только что собранные) — у шагов «как получить» в Path («Продать сразу…») ключ больше не теряется.
+- i18n/runtime: запомненный промах не мешает строке, ключ которой появился позже; вложенные ключи переводятся до 6 уровней (подсказка «Сначала стань сильнее…: бой около N мин»).
+- plan/view: причина слабости к слееру — «X и Y» и «попытки; расчёт» с ключом.
+- i18n/sources: в `DATA_FIELDS` у feature-facts — ещё `note` (заметка про участки Garden в Path), переводы заметок; web «Ветки» → Branches.
+
+## 0.5.96
+- i18n: английская версия без русских строк в «Что делать» → Path, гайдах и подписях. В `plan/` (view, feasible, describe, expand, pets, accessories, ladders, essence, planner) шаблоны с вставками — `tx`, названия нод — `both(ru, en)`, правки после `tx` (`.replace('..')`, заглавная буква, списки «и ещё N») идут одной вставкой или через `remember`; `guides/gathering-util` `lc` сохраняет ключ; `rift/data` `zoneGate` — по отдельным ключам.
+- i18n/sources: `DATA_FIELDS` — какие поля JSON-данных идут в словарь (plan/data/route.json, catalog/data feature-, pet-, rift-facts); `dataFiles()` для `scripts/i18n.mjs` и теста словаря.
+- i18n/runtime: строка без ключа ищется и с пробелами по краям (`tx…`.trim()` не теряет перевод); так переводятся и детали способов «Заработка» (Vanquisher, «Лучший сейчас»).
+- guides/gathering-util `howText`: склейка частей через «. » отдаёт пару `both(ru, en)` из переведённых частей; garden-view «Следующий пылесос» — одной вставкой.
+- i18n/en: ~250 переводов (план, данные маршрута, факты питомцев и Rift, гайды, обзор).
+- news: «Английская версия без русского текста»; в старых новостях убраны обещания самообновления профиля (RU и EN). Подпись «Задания на день» — в web.
+
+## 0.5.95
+- players: в Hypixel за чужим профилем — только по действию человека: открыл (`open`, сохранённым больше 10 минут) или «Обновить» (`force`). Без них (переходы по разделам, таймеры страниц, сравнение) — только кэш: профиля нет в памяти (перезапуск, вытеснение другими посетителями) — он собирается из сырого ответа в памяти или на диске (`quiet`: без Garden, музея, статуса, ранга, гильдии и Bingo), а если кэша нет — ошибка `NOT_OPENED` без запросов в Hypixel. Опция `autoRefresh` убрана.
+- players, lib/disk-cache: сырой ответ чужого игрока на диске — не дольше суток (`DISK_TTL_MS`; `createDiskCache({ expire })` удаляет файлы `p_*` старше срока при запуске, записи и раз в час при чтении). Свой профиль (`owner`) не трогается.
+- players, state: точка графика — только по новому ответу Hypixel и со временем этого ответа (сборка из кэша новых точек не пишет).
+- state: автоопрос своего профиля убран целиком (`setAutoPoll`, `autoPollOn`, `ownerRefreshDue`, `ownerFirstLoad`, `OWNER_IDLE_MS`, `config.profileRefresh`); `ownerBackgroundTick` только поднимает профиль с диска после запуска.
+- news: «Заработок» по своим замерам — ручной ввод, а не запись сессий; в новости 28.11 — снайп аукциона удалён с сайта (RU и EN).
+
+## 0.5.94
+- players, state: при выключенном автоопросе профиль обновляется по действию человека. Открыл ник, перезагрузил страницу, вошёл, вернулся на вкладку (`get({ open })`, `ownerOpened`) — свежие данные у Hypixel, если сохранённым больше 10 минут (`OPEN_TTL_MS`, `OWNER_OPEN_MS`). Фоновая вкладка и тихие перечитывания — только кэш. «Обновить» — не чаще раза в минуту на игрока (`REFRESH_MIN_MS`, `ownerManualRefresh`; было 30 с у чужих, 20 с у своего). Таймеров к Hypixel за игроками нет.
+- guides/sources, news «Профиль обновляется при открытии», переводы web (значок, «Ключ Hypixel», «Рейтинг», «Что делать»).
+
+## 0.5.93
+- catalog/gear-enchant-facts: набор чар мага — Giant Killer (основная) и Cubism (вики Damage Calculation: «Many Enchantments such as Giant Killer can affect ability damage… Cubism»); Aspect of the End, Aspect of the Void и Rogue Sword — Ultimate Wise вместо Soul Eater (вики Aspect of the Void: Ultimate Wise V снижает цену способности до 25/23 Mana). Soul Eater на оружии Slayer оставлен: в вики нет оснований менять.
+- catalog/tool-enchants: удочкам в доп. чары — Impaling (вики Impaling: урон по Aquatic-мобам, ставится на Fishing Rods) и новая Looting (вики Looting: Magic Find, ставится на Fishing Rods); `toolEnchant` берёт факт и из справочника чар оружия; старая Looting на инструменте помечается «замени».
+- news: «Советы чар: маг, AOTE и удочки» (RU и EN).
+## 0.5.92
+- catalog: справочник чар оружия, брони и снаряжения `data/gear-enchant-facts.json` (вики, 20.12.2026) и функции в `tool-enchants.js` (`gearEnchant`, `gearEnchantSet`, `legacyEnchant`, `enchantName`, `gearApplies`, `notExclusive`): имена после переименований (Syphon → Drain, Dragon Hunter → Gravity, Aiming → Dragon Tracer, ULTIMATE_REITERATE = Duplex), уровень книги и Endcap (Pointy Eye, End Stone Idol, Fateful Stinger, Golden Bounty, Severed Hand, Ensnared Snail, Pesthunting Guide, Water Hyacinth, Prickly Creeper), откуда книга (Darker Auction убран 07.12.2026), убранные чары (Looting (Legacy), Chance, Luck → новая Looting; Divine Gift, Frost Walker), куда ставятся (новая Looting, Green Thumb на всё Equipment), наборы по роли.
+- analysis/item-upgrades: чары оружия, брони и снаряжения из справочника вместо `ENCH_SETS`; броня Farming — Pesterminator, Foraging — Forest Pledge, Mining — Ice Cold, Fishing — Tidal; Equipment — Green Thumb (Farming) и Cayenne (бой); Smite и Bane of Arthropods на мечах; старая Looting помечается «замени»; Drain и Life Steal больше не взаимоисключающие.
+- analysis/item-upgrades: Master Star только на Dungeon-вещах; текст звёзд (+2%, у Dungeon-вещей +10% в Catacombs); Recombobulator не на Divine и не на Deployable; Deployable — отдельный вид без Hot Potato, Art of War и чар; Blacksmith — 500 монет за случайный ролл (`BLACKSMITH_ROLL`); Divan's Powder Coating на броне и Pendant of Divan.
+- Ульта брони по вики Ultimate Enchantments: Mining — без ульты (Legion даёт только Combat-статы), Fishing — Bobbin' Time V вместо Legion; боевая броня — Legion.
+- catalog/tool-enchants: Replenish советуется и для Sunflower, Moonflower, Wild Rose (вики Basket of Seeds: сажаются на Farmland из своего предмета; вики Replenish: replants crops from inventory).
+- calc/kit-detail: подсказка Slayer «Smite VI / Bane of Arthropods VI под босса» больше не прячется, если на мече есть Sharpness (вики: эти чары не взаимоисключающие).
+- wiki/upgrades: список чар по `enchAllowed`, имена из справочника, без убранных чар; подписи Gravity, Smoldering, Tabasco, Combo, Inferno, Habanero Tactics, Duplex по вики; цена реформы у Blacksmith.
+- i18n/en: тексты справочника (`i18n/sources.js` DATA), шагов и новости.
+- news: «Советы по улучшению оружия и брони» (RU и EN).
 ## 0.5.91
 - catalog: справочник чар инструментов `data/tool-enchant-facts.json` + `tool-enchants.js` (вики, 20.12.2026): уровень книги и Endcap (Turbo Gourd, Silex, Severed Pincer…), до какого уровня книги объединяются, откуда книга, что даёт; наборы по назначению (Farming Tools, кирки и дрели, топоры, лопаты, удочки); культура и Turbo-Crop каждого специального Farming Tool.
 - analysis/item-upgrades: чары инструментов берутся из справочника (`toolEnchantSteps`) вместо `ENCH_SETS`. Мотыге культуры советуется Turbo своей культуры (раньше Turbo не советовалась вовсе, а у Melon Dicer, Pumpkin Dicer и Cocoa Chopper её отсекал список NEU для «FARMING TOOL»), чужая Turbo — к замене; Harvesting VI, Dedication IV, Fortune IV, Experience V (раньше максимум брался из таблицы опыта NEU и был на уровень ниже); Prismatic вместо Pristine; Absorb, Karma, Petalfall и First Impression на топорах; Endcap отдельными шагами после книги; `bookCost` не собирает Harvesting VI и Dedication IV из книг ниже.

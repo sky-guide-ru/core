@@ -8,13 +8,13 @@
 // Чистые функции: цены и данные NEU приходят в ctx.
 
 import { ru } from '../../i18n/msg.js';
-import { planItemUpgrades, classify, reforgeFits, toolSetKey } from '../analysis/item-upgrades.js';
+import { planItemUpgrades, classify, reforgeFits, toolSetKey, enchAllowed, BLACKSMITH_ROLL } from '../analysis/item-upgrades.js';
 import { gemStat, GEM_STAT } from '../calc/gems.js';
 import { UPGRADES as MINION_UPGRADES, FUELS as MINION_FUELS } from '../minions/index.js';
 import EFFECTS from './data/enchant-effects.json' with { type: 'json' };
-import { toolEnchant, fullMax, notOnTools } from '../catalog/tool-enchants.js';
+import { toolEnchant, fullMax, notOnTools, gearEnchant, enchantName, legacyEnchant, notExclusive, toolCrop } from '../catalog/tool-enchants.js';
+import { cropFortunes, estimateToolFortunes, loreCropFortunes } from '../market/crop-fortune.js';
 
-const BLACKSMITH = { COMMON: 250, UNCOMMON: 500, RARE: 1000, EPIC: 2500, LEGENDARY: 5000, MYTHIC: 10000, DIVINE: 15000 };
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const title = s => String(s).replace(/^ultimate_/, '').split('_').map(w => w[0]?.toUpperCase() + w.slice(1)).join(' ');
@@ -34,7 +34,7 @@ const STAGE_RU = { novice: 'начала игры', early: 'ранней игр�
 // Чары, которые всегда добавляют стат (последний уровень таблицы вики = максимальный уровень книгой)
 const STAT_ENCH = {
   critical: 'crit_damage', protection: 'defense', growth: 'health', big_brain: 'intelligence', smarty_pants: 'intelligence', vicious: 'ferocity',
-  efficiency: 'mining_speed', fortune: 'mining_fortune', harvesting: 'farming_fortune', angler: 'sea_creature_chance', piscary: 'fishing_speed', sugar_rush: 'speed', true_protection: 'true_defense',
+  efficiency: 'mining_speed', fortune: 'mining_fortune', harvesting: 'farming_fortune', pesterminator: 'farming_fortune', angler: 'sea_creature_chance', piscary: 'fishing_speed', sugar_rush: 'speed', true_protection: 'true_defense',
 };
 // Чары, которые всегда прибавляют урон оружия в процентах (аддитивный бонус к урону)
 const DMG_ENCH = { sharpness: 'melee', power: 'archer' };
@@ -42,18 +42,18 @@ const DMG_ENCH = { sharpness: 'melee', power: 'archer' };
 const WHEN = {
   first_strike: 'урон по первому удару', triple_strike: 'урон по первым трём ударам', giant_killer: 'урон по мобам, у которых здоровья больше, чем у тебя', titan_killer: 'урон по мобам с большой Defense',
   ender_slayer: 'урон по Ender-мобам', execute: 'урон по мобам с малым запасом здоровья', prosecute: 'урон по мобам с большим запасом здоровья', cubism: 'урон по Creeper, Slime и Magma Cube', smite: 'урон по нежити',
-  bane_of_arthropods: 'урон по пауковым', dragon_hunter: 'урон по драконам', thunderlord: 'молния каждым 3-м ударом', thunderbolt: 'молния по соседним мобам', impaling: 'урон по водным мобам',
-  smoldering: 'урон по Blaze', tabasco: 'урон по мобам Crimson Isle', looting: 'больше дропа', scavenger: 'монеты за убийства', experience: 'больше опыта', vampirism: 'лечение за убийства',
-  syphon: 'лечение за удар', life_steal: 'лечение за удар', mana_steal: 'Mana за удар', venomous: 'замедляет цель', cleave: 'урон по мобам рядом', lethality: 'снижает Defense цели', fire_aspect: 'поджигает цель',
-  divine_gift: 'Magic Find', champion: 'опыт Combat и монеты', knockback: 'отбрасывает цель', rejuvenate: 'восстановление здоровья', respite: 'восстановление здоровья вне боя', counter_strike: 'Defense после удара по тебе',
+  bane_of_arthropods: 'урон по пауковым', dragon_hunter: 'урон по летающим мобам', thunderlord: 'молния каждым 3-м ударом', thunderbolt: 'молния по соседним мобам', impaling: 'урон по водным мобам',
+  smoldering: 'урон по Infernal-мобам', tabasco: 'урон оружия без питомца-дракона', looting_new: 'Magic Find', scavenger: 'монеты за убийства', experience: 'больше опыта', vampirism: 'лечение за убийства',
+  syphon: 'Vitality за удар', life_steal: 'лечение за удар', mana_steal: 'Mana за удар', venomous: 'замедляет цель', cleave: 'урон по мобам рядом', lethality: 'снижает Defense цели', fire_aspect: 'поджигает цель',
+  champion: 'опыт Combat и монеты', knockback: 'отбрасывает цель', rejuvenate: 'восстановление здоровья', respite: 'восстановление здоровья вне боя', counter_strike: 'Defense после удара по тебе',
   thorns: 'возвращает урон', reflection: 'Intelligence и отражение', feather_falling: 'меньше урона от падения', depth_strider: 'быстрее в воде', respiration: 'дольше под водой', aqua_affinity: 'быстрее копать под водой',
   hecatomb: 'статы в Dungeons', transylvanian: 'лечение в Rift', pristine: 'шанс на камни лучшего качества', compact: 'Mining Wisdom и книги из руды', lapidary: 'Gemstone Fortune', paleontologist: 'находки в Glacite',
-  silk_touch: 'добывает блок целиком', smelting_touch: 'плавит руду сразу', chance: 'больше дропа с лука', aiming: 'стрелы ищут цель', infinite_quiver: 'экономит стрелы', piercing: 'стрела пробивает мобов',
+  silk_touch: 'добывает блок целиком', smelting_touch: 'плавит руду сразу', aiming: 'стрелы наводятся на драконов', infinite_quiver: 'экономит стрелы', piercing: 'стрела пробивает мобов',
   snipe: 'урон на дальней дистанции', overload: 'Crit Chance и мощные криты', flame: 'поджигает цель', toxophilite: 'Crit Chance и опыт Combat',
   ultimate_soul_eater: 'урон следующего удара от убитого моба', ultimate_legion: 'статы за каждого игрока рядом', ultimate_wise: 'меньше расход Mana', ultimate_one_for_all: 'сильно больше урона, но снимает все остальные чары',
-  ultimate_chimera: 'часть статов активного питомца', ultimate_combo: 'Strength за серию убийств', ultimate_swarm: 'урон за мобов рядом', ultimate_last_stand: 'Defense при малом здоровье', ultimate_no_pain_no_gain: 'опыт за полученный урон',
-  ultimate_wisdom: 'Intelligence от опыта', ultimate_bank: 'меньше потерь монет при смерти', ultimate_flowstate: 'Mining Speed за серию блоков', ultimate_duplex: 'вторая стрела', ultimate_fatal_tempo: 'Ferocity за серию ударов',
-  ultimate_inferno: 'урон огнём каждым 4-м ударом', ultimate_rend: 'урон стрелами в цели', ultimate_reiterate: 'вторая стрела', ultimate_flash: 'быстрее клюёт', ultimate_habanero_tactics: 'урон в Crimson Isle',
+  ultimate_chimera: 'часть статов активного питомца', ultimate_combo: 'урон за каждое убийство подряд', ultimate_swarm: 'урон за мобов рядом', ultimate_last_stand: 'Defense при малом здоровье', ultimate_no_pain_no_gain: 'опыт за полученный урон',
+  ultimate_wisdom: 'Intelligence от опыта', ultimate_bank: 'меньше потерь монет при смерти', ultimate_flowstate: 'Mining Speed за серию блоков', ultimate_fatal_tempo: 'Ferocity за серию ударов',
+  ultimate_inferno: 'каждый 10-й удар ловит моба в ловушку с уроном', ultimate_rend: 'урон стрелами в цели', ultimate_reiterate: 'вторая стрела и урон огнём по цели', ultimate_flash: 'быстрее клюёт', ultimate_habanero_tactics: 'урон по боссам Slayer оружием Slayer, лечение волшебными палочками',
 };
 
 // ---------- Метрики: сила вещи для роли ----------
@@ -109,7 +109,7 @@ function loreStats(lore = []) {
   }
   return out;
 }
-const fmtStats = d => Object.entries(d).filter(([k, v]) => v && (Object.values(STAT_KEY).includes(k) || k === 'magical_power')).map(([k, v]) => `+${String(Math.round(v * 10) / 10).replace('.', ',')}${k === 'crit_damage' || k === 'crit_chance' ? '%' : ''} ${(k === 'magical_power' ? 'Accessory Power' : Object.keys(STAT_KEY).find(n => STAT_KEY[n] === k) || k)}`).join(', ');
+const fmtStats = d => Object.entries(d).filter(([k, v]) => v && (Object.values(STAT_KEY).includes(k) || k === 'magical_power')).map(([k, v]) => `${v < 0 ? '−' : '+'}${String(Math.abs(Math.round(v * 10) / 10)).replace('.', ',')}${k === 'crit_damage' || k === 'crit_chance' ? '%' : ''} ${(k === 'magical_power' ? 'Accessory Power' : Object.keys(STAT_KEY).find(n => STAT_KEY[n] === k) || k)}`).join(', ');
 
 /** Лучшие статы реформы на редкости (для Recombobulator и Reforge) */
 function reforgeStats(it, cls, ctx, rarity, metric, base) {
@@ -121,12 +121,12 @@ function reforgeStats(it, cls, ctx, rarity, metric, base) {
     const sp = ctx.priceOf(stone) || 0, apply = r.reforgeCosts?.[rarity] || 0;
     if (g && (!best || g.score > best.g.score)) best = { stone, name: r.reforgeName, stats: st, g, cost: sp ? sp + apply : null, how: ru`${strip(ctx.getItem(stone)?.name || stone)} + ${apply.toLocaleString('ru-RU')} монет у Anvil или The Hex` };
   }
-  // реформы кузнеца (случайный ролл): в среднем несколько попыток
-  for (const r of Object.values(ctx.constants?.reforges || {})) {
-    if (!reforgeFits(r, it, cls)) continue;
+  // реформы кузнеца (случайный ролл по 500 монет, все подходящие равновероятны — вики «Reforging»): в среднем столько попыток, сколько их всего
+  const basic = Object.values(ctx.constants?.reforges || {}).filter(r => reforgeFits(r, it, cls));
+  for (const r of basic) {
     const st = r.reforgeStats?.[rarity]; if (!st) continue;
     const g = gainPct(metric, base, st);
-    if (g && (!best || g.score > best.g.score)) best = { stone: null, name: r.reforgeName, stats: st, g, cost: (BLACKSMITH[rarity] || 5000) * 5, how: 'у Blacksmith, случайный ролл: обычно нужно несколько попыток' };
+    if (g && (!best || g.score > best.g.score)) best = { stone: null, name: r.reforgeName, stats: st, g, cost: BLACKSMITH_ROLL * basic.length, how: ru`у Blacksmith, случайный ролл по ${BLACKSMITH_ROLL} монет: в среднем ${basic.length} попыток` };
   }
   return best;
 }
@@ -168,9 +168,9 @@ const scale = (o, k) => Object.fromEntries(Object.entries(o).map(([a, v]) => [a,
 const dungeonItem = it => /DUNGEON/.test(strip((it.lore || [])[(it.lore || []).length - 1] || ''));
 
 /** Пояснение шага по-русски: что даёт (статы и проценты) или когда работает */
-function stepText(s, delta, g, metric) {
+function stepText(s, delta, g, metric, it) {
   if (s.key.startsWith('scroll:')) return s.key === 'scroll:IMPLOSION_SCROLL' ? 'основной урон способности Wither Impact' : 'нужен для способности Wither Impact';
-  if (s.key === 'stars') return delta ? ru`${fmtStats(delta)} в Dungeons` : 'больше статов';
+  if (s.key === 'stars') return delta ? (it && dungeonItem(it) ? ru`${fmtStats(delta)} в Dungeons` : fmtStats(delta)) : 'больше статов';
   if (s.key.startsWith('mstar:')) return delta ? ru`${fmtStats(delta)} в Master Mode` : 'больше статов в Master Mode';
   if (/^drill:(engine|tank)$/.test(s.key)) {
     const lore = (s.lore || []).map(strip);
@@ -214,42 +214,56 @@ function groupOf(s) {
 
 /**
  * Улучшения вещи для вики. page — itemPage (stats, stage, rarity, role, kind), ctx — { constants, getItem, priceOf }.
- * @returns {null | { kind, role, metric, basis, steps, ench, reforges, pet?, minion? }}
+ * own — экземпляр игрока (normalizeItem): тогда шаги и чары считаются от того, что уже вложено в его вещь
+ * (стоящие чары, реформа, камни, Recombobulator, Farming for Dummies), а не от «чистого» предмета.
+ * member — профиль игрока: проценты у фермерской вещи — к его Farming Fortune (ownBase); без него — к типичному игроку этапа.
+ * @returns {null | { kind, role, metric, basis, steps, ench, reforges, own?, pet?, minion? }}
  */
-export function wikiUpgrades(page, ctx) {
+export function wikiUpgrades(page, ctx, { own = null, member: player = null } = {}) {
   if (!page?.id) return null;
   if (page.kind === 'minion') return minionUpgrades(page, ctx);
   if (page.kind === 'pet') return petUpgrades(page, ctx);
   const neu = ctx.getItem(page.id);
   const rarity = page.rarity || neu?.rarity;
   if (!neu || !RARITIES.includes(rarity)) return null;
-  const it = { id: page.id, rarity, lore: neu.lore || [], name: page.name, enchants: {}, upgrades: [] };
+  const it = own?.id === page.id
+    ? { ...own, rarity: own.rarity || rarity, enchants: own.enchants || {}, upgrades: own.upgrades || [] }
+    : { id: page.id, rarity, lore: neu.lore || [], name: page.name, enchants: {}, upgrades: [] };
+  const mine = it !== null && own?.id === page.id;
   // Роль — от самой вещи (сет Necron — ближний бой), а не от класса игрока
   const roleClass = { melee: 'berserk', archer: 'archer', mage: 'mage', tank: 'tank', healer: 'healer' }[(page.role || [])[0]] || 'berserk';
   const member = { dungeons: { catacombs: { level: 0 }, selectedClass: roleClass } };
   const cls = classify(it, neu, member);
-  if (!['weapon', 'armor', 'equipment', 'tool', 'accessory'].includes(cls.kind)) return null;
+  if (!['weapon', 'armor', 'equipment', 'tool', 'accessory', 'deployable'].includes(cls.kind)) return null;
   const plan = planItemUpgrades(it, { ...ctx, member, sellOf: ctx.priceOf, petPriceOf: () => 0 });
   const metric = metricFor(cls);
   const stage = BASE[page.stage] ? page.stage : 'mid';
-  const own = statsFromPage(page);
+  const itemStats = statsFromPage(page);
   // у оружия урон — свой, у брони — типичный для этапа; статы вещи уже в профиле игрока
-  const base = addStats(BASE[stage], own);
-  if (cls.kind === 'weapon') base.damage = own.damage || BASE[stage].damage;
+  const myBase = mine && player && metric.key === 'farming' ? ownBase(it, player) : null;
+  const base = { ...addStats(BASE[stage], itemStats), ...(myBase || {}) };
+  if (cls.kind === 'weapon') base.damage = itemStats.damage || BASE[stage].damage;
+  const rar = it.rarity || rarity;
 
-  const bestRef = reforgeStats(it, cls, ctx, rarity, metric, base);
-  const steps = plan.todo.filter(s => s.key !== 'stats_book').map(s => {
+  const bestRef = reforgeStats(it, cls, ctx, rar, metric, base);
+  // своя реформа уже даёт статы: прибавка — разница с лучшей, а если своя не хуже — шага нет
+  const curRef = mine && it.reforge ? reforgeByName(it.reforge, ctx, rar) : null;
+  const refDelta = bestRef ? (curRef ? diffStats(bestRef.stats, curRef.stats) : bestRef.stats) : null;
+  const refWorse = !!(curRef && bestRef && (gainPct(metric, base, refDelta)?.score || 0) <= 0);
+  const steps = plan.todo.filter(s => s.key !== 'stats_book' && !(s.key === 'reforge' && (refWorse || (curRef && bestRef && curRef.name === bestRef.name)))).map(s => {
+    // у своей реформы бывает особый бонус (Blessed: шанс зачарованной формы урожая) — в процентах он не считается, говорим об этом
     if (s.key === 'reforge' && bestRef) s = { ...s, title: `Reforge ${bestRef.name}`, cost: bestRef.cost, why: bestRef.how };
-    const delta = s.key === 'reforge' ? bestRef?.stats || null
-      : s.key === 'recomb' ? recombDelta(it, cls, ctx, rarity, metric, base) : stepDelta(s, ctx, it, cls, page);
+    const delta = s.key === 'reforge' ? refDelta
+      : s.key === 'recomb' ? recombDelta(it, cls, ctx, rar, metric, base) : stepDelta(s, ctx, it, cls, page);
     const g = delta ? gainPct(metric, base, delta) : null;
     const gain = g && g.score > 0 ? g : null;
     if (/^drill:/.test(s.key)) s = { ...s, lore: ctx.getItem(s.parts?.[0]?.id)?.lore || [] };
     const nx = nameOf(s);
     return {
       key: s.key, group: groupOf(s), title: s.title, name: nx.name, x: nx.x, count: nx.count, itemId: s.parts?.[0]?.id || null, cost: s.cost ?? null, locked: s.locked || null,
-      gain, stats: delta && !delta.add ? delta : null, text: stepText(s, delta, g, metric),
-      essential: /^scroll:|^drill:(engine|tank)$/.test(s.key), situational: !gain && /^по ситуации/.test(stepText(s, delta, g, metric)),
+      gain, stats: delta && !delta.add ? delta : null,
+      text: s.key === 'reforge' && curRef?.ability ? ru`${stepText(s, delta, g, metric, it)} · у твоей ${curRef.name} свой бонус, в процентах он не учтён` : stepText(s, delta, g, metric, it),
+      essential: /^scroll:|^drill:(engine|tank)$/.test(s.key), situational: !gain && /^по ситуации/.test(stepText(s, delta, g, metric, it)),
       how: s.key === 'reforge' ? s.why : null,
     };
   });
@@ -257,12 +271,13 @@ export function wikiUpgrades(page, ctx) {
   steps.sort((a, b) => Number(!!a.locked) - Number(!!b.locked) || rank(b) - rank(a));
 
   return {
-    id: page.id, kind: cls.kind, role: cls.role, type: cls.type, stage, rarity,
+    id: page.id, kind: cls.kind, role: cls.role, type: cls.type, stage, rarity: rar,
     metric: { key: metric.key, label: metric.label },
-    basis: basisText(stage, metric, base, cls),
+    basis: mine && myBase ? ownBasisText(metric, base) : basisText(stage, metric, base, cls),
     steps,
-    ench: markSteps(enchList(it, cls, plan, ctx, metric, base)),
-    reforges: cls.kind === 'accessory' ? [] : reforgeList(it, cls, ctx, rarity, metric, base),
+    ench: markSteps(enchList(it, cls, plan, ctx, metric, base, mine)),
+    reforges: cls.kind === 'accessory' ? [] : reforgeList(it, cls, ctx, rar, metric, base, mine ? curRef : null),
+    ...(mine ? { own: true } : {}),
   };
 }
 const PART_RU = { engine: 'Двигатель', tank: 'Бак', module: 'Модуль' };
@@ -294,6 +309,45 @@ function recombDelta(it, cls, ctx, rarity, metric, base) {
   return d;
 }
 
+/**
+ * Статы игрока для процентов у его вещи (пока — Farming): Fortune культуры этого инструмента
+ * (общий + инструмент + Crop Upgrade, market/crop-fortune.js), у остальных фермерских вещей — общий Farming Fortune.
+ * null — посчитать не из чего: тогда проценты от типичного игрока этапа.
+ */
+export function ownBase(it, member) {
+  if (!it?.id || !member) return null;
+  const est = estimateToolFortunes(it);
+  const crops = Object.keys(loreCropFortunes(it)).length ? Object.keys(loreCropFortunes(it)) : Object.keys(est?.crops || {});
+  if (!crops.length && !toolCrop(it.id)) {
+    const f = cropFortunes(member, []);
+    return f.general.total > 0 ? { farming_fortune: f.general.total } : null;
+  }
+  const f = cropFortunes(member, crops);
+  const best = Math.max(0, ...crops.map(c => f.crops[c]?.total || 0));
+  return best > 0 ? { farming_fortune: best } : null;
+}
+
+/** Реформа по названию на вещи (ExtraAttributes.modifier): { name, stats } на этой редкости */
+function reforgeByName(mod, ctx, rarity) {
+  const k = String(mod || '').toLowerCase().replace(/[^a-z]/g, '');
+  for (const r of [...Object.values(ctx.constants?.reforgestones || {}), ...Object.values(ctx.constants?.reforges || {})]) {
+    const names = [r.nbtModifier, r.reforgeName].map(x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''));
+    if (names.includes(k)) {
+      const ab = typeof r.reforgeAbility === 'object' ? r.reforgeAbility?.[rarity] : r.reforgeAbility;
+      return { name: r.reforgeName, stats: r.reforgeStats?.[rarity] || {}, ability: !!strip(ab || '').trim() };
+    }
+  }
+  return null;
+}
+const diffStats = (a, b) => { const d = { ...a }; for (const [k, v] of Object.entries(b || {})) d[k] = (d[k] || 0) - v; return d; };
+
+/** Пояснение процентов от статов самого игрока */
+function ownBasisText(metric, base) {
+  const keys = metric.key === 'farming' ? ['farming_fortune'] : metric.key === 'mining' ? ['mining_fortune', 'mining_speed'] : metric.key === 'foraging' ? ['foraging_fortune'] : [];
+  const txt = fmtStats(Object.fromEntries(keys.map(k => [k, Math.round(base[k] || 0)]))).replace(/\+/g, '');
+  return txt ? ru`Проценты — к твоему ${metric.label}: около ${txt}.` : ru`Проценты — к твоим статам.`;
+}
+
 function basisText(stage, metric, base, cls) {
   const pick = metric.key === 'mining' ? ['mining_fortune', 'mining_speed'] : metric.key === 'farming' ? ['farming_fortune'] : metric.key === 'fishing' ? ['sea_creature_chance', 'fishing_speed']
     : metric.key === 'mp' ? ['magical_power'] : metric.key === 'mage' ? ['intelligence'] : metric.key === 'ehp' ? ['health', 'defense'] : metric.key === 'foraging' ? ['foraging_fortune']
@@ -302,40 +356,51 @@ function basisText(stage, metric, base, cls) {
 }
 
 /** Все чары, что можно поставить: максимальный уровень, с чем не ставится, цена, прибавка */
-function enchList(it, cls, plan, ctx, metric, base) {
+function enchList(it, cls, plan, ctx, metric, base, mine = false) {
+  const have = mine ? Object.fromEntries(Object.entries(it.enchants || {}).map(([k, v]) => [k.toLowerCase(), Number(v) || 0])) : {};
   const E = ctx.constants?.enchants; if (!E) return [];
-  const typeKey = /FISHING WEAPON/.test(cls.type) ? 'FISHING WEAPON' : Object.keys(E.enchants || {}).find(k => cls.type === k) || Object.keys(E.enchants || {}).find(k => cls.type.includes(k));
   const xp = Object.fromEntries(Object.entries(E.enchants_xp_cost || {}).map(([k, v]) => [k.toLowerCase(), v]));
   const pools = (E.enchant_pools || []).map(p => p.map(s => s.toLowerCase()));
-  const meta = new Map(plan.todo.filter(s => s.group === 'enchant').map(s => [s.key.slice(5), s]));
+  const meta = new Map([...plan.todo, ...(plan.done || [])].filter(s => s.group === 'enchant').map(s => [s.key.slice(5), s]));
   const LEVELED = { champion: 10, expertise: 10, compact: 10, cultivating: 10, hecatomb: 10, toxophilite: 10 };
   // Чары из плана (у инструментов — из справочника: Turbo своей культуры, Harvesting VI) — даже если NEU не числит их за этим типом
-  const names = [...new Set([...(E.enchants?.[typeKey] || []).map(s => s.toLowerCase()), ...[...meta.keys()].filter(k => !k.includes(':'))])]
-    .filter(e => cls.kind !== 'tool' || !notOnTools(e));
+  // Убранные из игры (Divine Gift, Chance, Looting (Legacy)) не показываем: справочник, gear-enchant-facts.json → legacy
+  const names = [...new Set([...enchAllowed(cls, E), ...[...meta.keys()].filter(k => !k.includes(':')), ...Object.keys(have)])]
+    .filter(e => (cls.kind !== 'tool' || !notOnTools(e)) && !legacyEnchant(e));
   return names.map(e => {
-    const tf = cls.kind === 'tool' ? toolEnchant(e, toolSetKey(cls)) : null;
+    const tf = cls.kind === 'tool' ? toolEnchant(e, toolSetKey(cls)) : gearEnchant(e);
     const max = (tf && fullMax(tf)) || LEVELED[e] || meta.get(e) && Number(ROMAN.indexOf(meta.get(e).target)) || xp[e]?.length || xp[e.replace(/^ultimate_/, '')]?.length || 1;
-    const conf = [...new Set(pools.filter(p => p.includes(e) && !(p.length === 2 && p.includes('ultimate_one_for_all') && e !== 'ultimate_one_for_all')).flat().filter(o => o !== e && !o.startsWith('ultimate_')))];
+    const conf = [...new Set(pools.filter(p => p.includes(e) && !(p.length === 2 && p.includes('ultimate_one_for_all') && e !== 'ultimate_one_for_all')).flat().filter(o => o !== e && !o.startsWith('ultimate_') && !notExclusive(e, o) && !legacyEnchant(o)))];
     const step = meta.get(e);
-    const cost = step?.cost ?? (ctx.priceOf(`ENCHANTMENT_${e.toUpperCase()}_${max}`) || null);
-    const delta = stepDelta({ key: `ench:${e}`, title: `x ${ROMAN[max] || ''}` }, ctx, it, cls, null);
+    const cur = have[e] || 0, done = cur >= max;
+    // Книга уже на максимуме, выше — Endcap Upgrade (Turbo Gourd…): цена — сумма оставшихся шагов, без цены хоть одного — «нет цены»
+    const caps = [...meta.entries()].filter(([k]) => k.startsWith(`${e}:`) && Number(k.split(':')[1]) > cur).map(([, s]) => s.cost);
+    const cost = done ? 0 : step?.done && caps.length ? (caps.every(c => c > 0) ? caps.reduce((a, b) => a + b, 0) : null) : step?.cost ?? (ctx.priceOf(`ENCHANTMENT_${e.toUpperCase()}_${max}`) || null);
+    const full = stepDelta({ key: `ench:${e}`, title: `x ${ROMAN[max] || ''}` }, ctx, it, cls, null);
+    // уже стоит ниже максимума — прибавка только до максимума
+    const now = cur ? stepDelta({ key: `ench:${e}`, title: `x ${ROMAN[cur] || ''}` }, ctx, it, cls, null) : null;
+    const delta = done ? null : full && now && !full.add ? diffStats(full, now) : full;
     const g = delta ? gainPct(metric, base, delta) : null;
     return {
-      id: e, name: `${e.startsWith('ultimate_') ? 'Ultimate ' : ''}${tf?.name || title(e)}`, max: ROMAN[max] || String(max), ultimate: e.startsWith('ultimate_'), conflicts: conf.map(title),
-      common: !!step, cost, gain: g && g.score > 0 ? g : null, situational: !(g && g.score > 0) && !!WHEN[e], text: delta?.add ? ru`+${delta.add}% к урону оружия` : delta ? fmtStats(delta) : WHEN[e] ? ru`по ситуации: ${WHEN[e]}` : '',
+      id: e, name: `${e.startsWith('ultimate_') ? 'Ultimate ' : ''}${enchantName(e)}`, max: ROMAN[max] || String(max), ultimate: e.startsWith('ultimate_'), conflicts: conf.map(enchantName),
+      common: !!step, cost, gain: g && g.score > 0 ? g : null, situational: !done && !(g && g.score > 0) && !!WHEN[e], text: delta?.add ? ru`+${delta.add}% к урону оружия` : delta ? fmtStats(delta) : WHEN[e] ? ru`по ситуации: ${WHEN[e]}` : '',
+      ...(cur ? { have: ROMAN[cur] || String(cur) } : {}), ...(done ? { done: true } : {}),
     };
-  }).sort((a, b) => Number(b.common) - Number(a.common) || Number(b.ultimate) - Number(a.ultimate) || (b.gain?.score || 0) - (a.gain?.score || 0));
+  }).sort((a, b) => Number(!!a.done) - Number(!!b.done) || Number(b.common) - Number(a.common) || Number(b.ultimate) - Number(a.ultimate) || (b.gain?.score || 0) - (a.gain?.score || 0));
 }
 
 /** Камни реформы для этого типа: статы на этой редкости, цена камня и работы, прибавка */
-function reforgeList(it, cls, ctx, rarity, metric, base) {
+function reforgeList(it, cls, ctx, rarity, metric, base, cur = null) {
   const out = [];
   for (const [stone, r] of Object.entries(ctx.constants?.reforgestones || {})) {
     if (!reforgeFits(r, it, cls) || (r.requiredRarities && !r.requiredRarities.includes(rarity))) continue;
     const st = r.reforgeStats?.[rarity]; if (!st) continue;
     const g = gainPct(metric, base, st);
     const sp = ctx.priceOf(stone) || 0, apply = r.reforgeCosts?.[rarity] || 0;
-    out.push({ name: r.reforgeName, stone, stoneName: strip(ctx.getItem(stone)?.name || title(stone.toLowerCase())), stats: st, apply, cost: sp ? sp + apply : null, gain: g && g.score > 0 ? g : null,
+    const isCur = cur?.name === r.reforgeName;
+    // своя реформа: прибавка остальных — относительно неё
+    const gg = cur && !isCur ? gainPct(metric, base, diffStats(st, cur.stats)) : isCur ? null : g;
+    out.push({ name: r.reforgeName, stone, stoneName: strip(ctx.getItem(stone)?.name || title(stone.toLowerCase())), stats: st, apply, cost: isCur ? 0 : sp ? sp + apply : null, gain: gg && gg.score > 0 ? gg : null, ...(isCur ? { current: true } : {}),
       ability: abilityRu(strip(typeof r.reforgeAbility === 'object' ? r.reforgeAbility?.[rarity] : r.reforgeAbility || '')) });
   }
   out.sort((a, b) => (b.gain?.score || 0) - (a.gain?.score || 0));

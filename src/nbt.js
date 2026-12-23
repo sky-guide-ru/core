@@ -19,7 +19,27 @@ export async function decodeItems(b64) {
   }
 }
 
-export const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
+/**
+ * Один предмет из ячейки Farming/Hunting Toolkit. Там лежит не список предметов, как в сундуках, а голый
+ * ExtraAttributes одного предмета (id, enchantments, gems, modifier, levelable_lvl…) — без названия и описания.
+ * Так же читают Toolkit SkyHelper-Networth (helper/toolkits.js) и SkyCrypt. На случай, если Hypixel перейдёт
+ * на обычный список, сначала пробуем его.
+ */
+export async function decodeBareItem(b64) {
+  if (!b64) return null;
+  const list = await decodeItems(b64);
+  if (list.length) return list.find(i => i?.id) || null;
+  try {
+    const { parsed } = await nbt.parse(await gunzipAsync(Buffer.from(b64, 'base64')));
+    const root = nbt.simplify(parsed);
+    const ea = root?.id && typeof root.id === 'string' ? root : root?.tag?.ExtraAttributes;
+    return ea?.id ? normalizeItem({ Count: 1, tag: { ExtraAttributes: ea } }) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const PET_TIERS =['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 const COLOR = /§[0-9a-fk-or]/gi;
 export const stripColor = s => (s || '').replace(COLOR, '');
 // Значки из ресурс-пака Hypixel (Private Use Area, напр. U+E068 у Gold Gift Talisman) без пака видны как мусор.
@@ -52,6 +72,7 @@ export function normalizeItem(raw) {
     gems: ea.gems || null,
     attributes: ea.attributes || null,
     enrichment: ea.talisman_enrichment || null, // Accessory Enrichment: +1 очко Tuning
+    toolLevel: Number(ea.levelable_lvl) || null, // уровень Farming Tool (вики «Farming Tools» → Levels)
     upgrades: pet ? [] : upgradeParts(ea.new_year_cake_bag_data ? { ...ea, cakeYears: cakeYears(ea.new_year_cake_bag_data) } : ea),
     uuid: ea.uuid || null,
     museum: !!ea.donated_museum, // пожертвован в музей (Co-op Soulbound): у игрока на руках — значит одолжен из музея

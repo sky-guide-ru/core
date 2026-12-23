@@ -4,6 +4,7 @@
 // Имена собственные (зоны, NPC, предметы) оставлены английскими, как в игре.
 
 import RIFT_FACTS from '../catalog/data/rift-facts.json' with { type: 'json' };
+import { tx } from '../../i18n/msg.js';
 
 // Условия входа в зоны — факт игры, лежит в справочнике (catalog/data/rift-facts.json), здесь только текст для гайда.
 const FACTS = RIFT_FACTS.zones;
@@ -14,11 +15,12 @@ export function zoneGate(id) {
   if (!f) return null;
   if (!f.charms.length && !f.minRiftMinutes && !f.extra) return null;
   const parts = [];
-  if (f.charms.length) parts.push(`${f.charms.length > 1 ? 'Нужны' : 'Нужен'} в галерее Elise: ${f.charms.map(charmName).join(' и ')}.`);
-  if (f.via) parts.push(`Вход через ${f.via}.`);
-  if (f.extra) parts.push(`Ещё: ${f.extra}.`);
-  if (f.minRiftMinutes) parts.push(`На входе должно оставаться минимум ${riftTime(f.minRiftMinutes)} Rift Time.`);
-  return parts.join(' ');
+  const charms = f.charms.map(charmName).join(' и ');
+  if (f.charms.length) parts.push(f.charms.length > 1 ? tx`Нужны в галерее Elise: ${charms}.` : tx`Нужен в галерее Elise: ${charms}.`);
+  if (f.via) parts.push(tx`Вход через ${f.via}.`);
+  if (f.extra) parts.push(tx`Ещё: ${f.extra}.`);
+  if (f.minRiftMinutes) parts.push(tx`На входе должно оставаться минимум ${riftTime(f.minRiftMinutes)} Rift Time.`);
+  return parts.join(' '); // на /en/ склейка переводится по частям (у каждой свой ключ)
 }
 
 // Зоны в порядке прохождения

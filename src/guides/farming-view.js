@@ -55,13 +55,15 @@ export function farmState(m, ctx) {
   const maxUpg = upgCost.length;
   const cu = g.cropUpgrades || {};
   const upgOf = id => n(cu[id] ?? (UPG_ALIAS[id] || []).map(k => cu[k]).find(v => v != null));
+  const msOf = cr => milestone(n(g.resources?.[cr.id] ?? g.resources?.[cr.fid]), c.crop_milestones?.[cr.ms]);
   let fort = null;
-  if (!guest) { try { fort = cropFortunes(m, CROPS.map(cr => cr.fid || cr.id)); } catch { fort = null; } }
+  // вехи нужны расчёту Fortune: Dedication у инструментов из Farming Toolkit (у них нет описания с цифрами)
+  if (!guest) { try { fort = cropFortunes(m, CROPS.map(cr => cr.fid || cr.id), { milestones: Object.fromEntries(CROPS.map(cr => [cr.fid || cr.id, msOf(cr).level])) }); } catch { fort = null; } }
   const crops = CROPS.map(cr => {
     const lvl = Math.min(maxUpg, upgOf(cr.id));
     return {
       ...cr, upg: lvl, copperLeft: upgCost.slice(lvl).reduce((s, v) => s + v, 0), nextCopper: upgCost[lvl] || 0,
-      ms: milestone(n(g.resources?.[cr.id] ?? g.resources?.[cr.fid]), c.crop_milestones?.[cr.ms]),
+      ms: msOf(cr),
       tool: ladderPos(ctx, cr.tools), pb: n(m.jacob?.personalBests?.[cr.id]), ff: fort?.crops?.[cr.fid || cr.id] || null,
     };
   });
@@ -179,11 +181,13 @@ export function cropsView(ctx, st) {
       return {
         key: r.id, icon: r.fid || r.id, name: r.name, sub: tx`Garden ${r.garden}`,
         ...(guest ? {} : { chip: locked ? { text: tx`закрыта`, tone: 'muted' } : r.tool.best >= 2 ? { text: 'Mk. III', tone: 'good' } : { text: r.tool.best >= 0 ? MK[r.tool.best] : tx`нет инструмента`, tone: 'warn' }, state: locked ? 'off' : r.tool.best >= 2 && r.upg >= st.maxUpg ? 'done' : undefined }),
-        ...(r.ff ? { value: tx`${num(r.ff.total)} Farming Fortune` } : {}),
+        // инструмент из Farming Toolkit приходит без описания: его Fortune — оценка по уровню и чарам (без реформы)
+        ...(r.ff ? { value: r.ff.toolApprox ? tx`≈ ${num(r.ff.total)} Farming Fortune` : tx`${num(r.ff.total)} Farming Fortune` } : {}),
         facts: guest ? [[tx`Инструмент`, cat ? nameOf(cat, r.tools[2]).replace(/ Mk\. III$/, '') : ctx.name(r.tools[2])]] : [
           ['Crop Upgrade', tx`${r.upg}/${st.maxUpg}`],
           [tx`Веха`, r.ms.max ? tx`${r.ms.level}/${r.ms.max}` : '—'],
           ...(r.pb ? [[tx`Рекорд Jacob’s Contest`, num(r.pb)]] : []),
+          ...(r.ff?.toolApprox ? [[tx`Инструмент`, tx`в Toolkit, Fortune без реформы`]] : []),
         ],
         ...(!guest && nextTool ? { hint: tx`Следующий инструмент: ${howText(ctx, nextTool)}.` } : {}),
         path: r.tools.map((id, i) => ({ id, name: (cat ? nameOf(cat, id) : ctx.name(id)), tag: MK[i], own: !guest && r.tool.best >= i ? true : undefined })),
@@ -298,7 +302,7 @@ export function farmLevelsView(ctx, st) {
       return {
         key: `l${L}`, name: tx`Farming ${L}`, sub: tx`+${L * 4} Farming Fortune от уровня`,
         ...(st.guest ? {} : { chip: ok ? { text: tx`открыто`, tone: 'good' } : { text: tx`ещё ${L - st.level} ур.`, tone: 'muted' }, state: ok ? 'done' : undefined }),
-        list: [ids.slice(0, 4).map(id => nm(ctx, id)).join(', ') + (un[L].length > 4 ? tx` и ещё ${un[L].length - 4}` : '')],
+        list: [tx`${ids.slice(0, 4).map(id => nm(ctx, id)).join(', ')}${un[L].length > 4 ? tx` и ещё ${un[L].length - 4}` : ''}`],
         items: ids,
       };
     }),
