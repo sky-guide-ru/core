@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flipSet } from '../src/market/flips.js';
-import { cropFortunes, cropNextSteps, generalFarmingFortune, loreCropFortunes, loreFarmingFortune, mk3Fortune } from '../src/market/crop-fortune.js';
+import { CROP_DATA, cropProfits } from '../src/market/crops.js';
+import { cropFortunes, cropNextSteps, generalFarmingFortune, loreCropFortunes, loreFarmingFortune, mk3Fortune, setBonusOf } from '../src/market/crop-fortune.js';
 
 const it = (id, name, type, lines) => ({ id, name, count: 1, lore: [...lines, `§6§lLEGENDARY ${type}`] });
 const TYPES = { HELI_C: 'CHESTPLATE', HELI_H: 'HELMET', OLD_C: 'CHESTPLATE', NECK: 'NECKLACE', DICER: 'AXE', HOE: 'HOE', CARROT: 'HOE' };
@@ -36,7 +37,7 @@ test('общий Fortune: лучшая часть на слот из любог�
   assert.equal(g.armor, 550); // 300 надето + 250 шлем из Wardrobe; Melon Chestplate хуже
   assert.equal(g.equipment, 40);
   assert.equal(g.accessories, 43);
-  assert.equal(g.pet, 100); // Mooshroom 100 ур. лучше Elephant 20 ур. (36)
+  assert.equal(g.pet, 100); // Mooshroom 100 ур. лучше Elephant 20 ур. (30)
   assert.equal(g.total, 550 + 40 + 43 + 240 + 52 + 100);
   assert.equal(g.armorName, 'Helianthus Chestplate');
 });
@@ -84,4 +85,26 @@ test('набор флипов: по доходу на монету, в пред�
   assert.equal(s.left, 32e6);
   assert.equal(s.free, 0);
   assert.deepEqual(flipSet(flips, { capital: 62e6, orders: 14 }).ids, ['B', 'A', 'C']);
+});
+
+test('общий Fortune: участки Garden, бонус комплекта по частям и Green Bandana (справочник farming-facts)', () => {
+  assert.equal(setBonusOf({ HELMET: 'HELIANTHUS_HELMET', CHESTPLATE: 'HELIANTHUS_CHESTPLATE', LEGGINGS: 'HELIANTHUS_LEGGINGS', BOOTS: 'HELIANTHUS_BOOTS' }), 75);
+  assert.equal(setBonusOf({ HELMET: 'CROPIE_HELMET', CHESTPLATE: 'CROPIE_CHESTPLATE', BOOTS: 'FARMER_BOOTS' }), 15);
+  assert.equal(setBonusOf({ HELMET: 'CROPIE_HELMET' }), 0);
+  const g = generalFarmingFortune({ skills: {}, inv: {}, garden: { unlockedPlots: 23, level: 15 }, pets: [{ type: 'MOOSHROOM_COW', tier: 'LEGENDARY', level: 100, heldItem: 'GREEN_BANDANA' }] });
+  assert.equal(g.plots, 69);
+  assert.equal(g.pet, 160);
+  assert.equal(g.total, 229);
+  const rose = level => generalFarmingFortune({ skills: { farming: { level: 60 } }, inv: {}, pets: [{ type: 'ROSE_DRAGON', tier: 'LEGENDARY', level }] }).pet;
+  assert.equal(rose(200), 220); // 40 + 3 за уровень Farming
+  assert.equal(rose(100), 0);
+});
+
+test('база урожая из справочника: цветы по 2, пшеница вместе с семенами', () => {
+  const base = Object.fromEntries(CROP_DATA.map(c => [c.id, c.drops]));
+  assert.deepEqual([base.DOUBLE_PLANT, base.MOONFLOWER, base.WILD_ROSE, base.WHEAT], [2, 2, 2, 1]);
+  assert.ok(CROP_DATA.every(c => c.drops > 0));
+  const ctx = { bazaar: new Map(), npc: new Map([['WHEAT', 2], ['SEEDS', 1]]), items: null };
+  const w = cropProfits(ctx, 100).find(c => c.id === 'WHEAT');
+  assert.ok(Math.abs(w.perHour / w.items - 3.5) < 1e-6, 'пшеница 2 + 1,5 семени по 1');
 });

@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.120
+- market/methods «Фарм культур»: Farming Fortune у каждой культуры свой (`cropFortunes`: вещи, скилл, Anita, питомец + инструмент + Crop Upgrade), как на вкладке «Культуры»; раньше — одно число на все по названию нагрудника. Инвентарь закрыт — так и пишем. `estimateFarmingFortune` и её копия в methods/misc удалены, Pests, Greenhouse и гайд Alchemy берут `generalFarmingFortune` и `cropFortunes`.
+- market/crop-fortune: `cropMilestones` и `milestone` (были в guides/farming-view) — Dedication инструмента из Farming Toolkit входит и в деньги; `armorIds`.
+- catalog/data/farming-facts.json (новое): базовый дроп культур, семена, пара Sunflower и Moonflower, участки, бонусы комплектов, питомцы, Green Bandana — вместо чисел в market/crops, crop-fortune и guides/farming-view. Исправлено по вики: Sunflower, Moonflower и Wild Rose по 2, Wheat с Seeds, Elephant 1,5 за уровень (было 1,8). В общий Fortune вошли участки, бонус комплекта, Green Bandana и Rose Dragon.
+- market/method-upgrades: прибавка от брони фарма — по Farming Fortune вещей (NEU) с бонусом комплекта, а не по лестнице 400–1100; добавлен Helianthus, учтён уровень Farming.
+- analysis/money `cropProfits`: без `wasFortune` и `wasPerHour`.
+
 ## 0.5.119
 - catalog/data/feature-facts `paces.DIANA_BURROWS` и catalog/buffs `DIANA_PACE`: темп Mythological Ritual 300–500 нор в час (оценка по сессиям других игроков, со ссылкой).
 - market/methods: Diana считается по модели нор и без своего числа (раньше — ориентир 10–30 млн/ч), темп помечен типичным; своё число нор до 600 (`DIANA_MAX_BURROWS`); разброс — только от темпа, удачу показывает `luckShare`.

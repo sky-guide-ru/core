@@ -110,22 +110,25 @@ test('Подобрать вещи (гемы): набор с заменами —
   assert.equal(Lb.income, L0.bestIncome, 'набор «лучшее» даёт обещанный доход');
 });
 
-test('Подобрать вещи (фарм): броня по лестнице Fortune и Elephant', () => {
+test('Подобрать вещи (фарм): броня по Farming Fortune вещей и Elephant', () => {
   const crops = new Map([['WHEAT', 4], ['CARROT_ITEM', 3], ['POTATO_ITEM', 3], ['MELON', 1], ['PUMPKIN', 5], ['SUGAR_CANE', 3], ['NETHER_STALK', 3], ['INK_SACK:3', 4], ['CACTUS', 3], ['MUSHROOM_COLLECTION', 4]]);
   const m = { purse: M, skills: { farming: { level: 50 } }, slayers: {}, dungeons: {}, pets: [{ type: 'BEE', tier: 'LEGENDARY', level: 100, active: true }],
-    inv: { inventory: [], armor: [{ id: 'MELON_CHESTPLATE', lore: [] }], equipment: [], wardrobe: [], talismans: [] }, mining: {} };
+    inv: { inventory: [], armor: [{ id: 'MELON_CHESTPLATE', lore: ['§7Farming Fortune: §a+30 §9(+10)', '§5§lEPIC CHESTPLATE'] }], equipment: [], wardrobe: [], talismans: [] }, mining: {} };
   const ctx = ctxOf({ npc: crops });
+  // Farming Fortune частей — из описания NEU: у комплекта 70, 90, 110 и 130, бонус комплекта — справочник
+  ctx.items = new Map(ctx.items);
+  for (const [k, a, b] of [['MELON', 15, 20], ['CROPIE', 20, 25], ['SQUASH', 25, 30], ['FERMENTO', 30, 35]]) for (const [p, v] of [['HELMET', a], ['CHESTPLATE', b], ['LEGGINGS', b], ['BOOTS', a]]) ctx.items.set(`${k}_${p}`, { id: `${k}_${p}`, name: `${k} ${p}`, lore: [`§7Farming Fortune: §a+${v}`] });
   for (const k of ['CROPIE', 'SQUASH', 'FERMENTO']) for (const p of ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS']) ctx.bin.set(`${k}_${p}`, { price: 5 * M, count: 5 });
   const L = methodLoadout(m, ctx, {}, 'farming');
   assert.ok(L, 'калькулятор фарма есть');
   const armor = L.slots.find(s => s.id === 'armor');
   assert.ok(armor && armor.cur === 'Melon Armor', JSON.stringify(L.slots.map(s => [s.id, s.cur])));
-  assert.deepEqual(armor.options.map(o => o.title), ['Cropie Armor', 'Squash Armor', 'Fermento Armor']);
-  assert.equal(armor.options[2].cost, 20 * M, 'цена — весь комплект');
+  assert.deepEqual(armor.options.map(o => o.title), ['Melon Armor', 'Cropie Armor', 'Squash Armor', 'Fermento Armor']);
+  assert.equal(armor.options[3].cost, 20 * M, 'цена — весь комплект');
   assert.ok(armor.options.every(o => o.gainPerHour > 0));
   assert.ok(L.slots.some(s => s.id === 'pet'), 'Elephant');
-  const L2 = methodLoadout(m, ctx, {}, 'farming', 'armor:3');
-  assert.equal(L2.stats[0].value - L2.stats[0].now, 700);
+  const L2 = methodLoadout(m, ctx, {}, 'farming', 'armor:4');
+  assert.equal(L2.stats[0].value - L2.stats[0].now, 130 + 75 - 20, 'комплект Fermento с бонусом против нагрудника Melon, оба без reforge');
   assert.ok(L2.income > L2.now);
 });
 

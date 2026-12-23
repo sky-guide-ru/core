@@ -172,11 +172,10 @@ test('moneyPlan и личная калибровка', () => {
   assert.throws(() => mk.makeSession({ method: 'x', minutes: 0, coins: 1 }), /Длительность/);
 });
 
-test('estimateFarmingFortune и hasAny с шаблоном', () => {
+test('hasAny с шаблоном', () => {
   const m = memberOwnerCat();
   assert.ok(mk.hasAny(m, ['*AURORA_CHESTPLATE']));
   assert.ok(!mk.hasAny(m, ['TERMINATOR']));
-  assert.equal(mk.estimateFarmingFortune(m), 60 * 4 + 9 * 5 + 1100);
 });
 
 test('topMovers: рост и падение', () => {

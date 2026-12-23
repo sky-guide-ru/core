@@ -9,7 +9,8 @@ import { extractRecipes, marketId, ahNet } from '../market/util.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { ownedCount } from '../lib/owned.js';
 import { collTier } from '../collections/index.js';
-import { estimateFarmingFortune } from '../market/methods.js';
+import { cropFortunes, cropMilestones } from '../market/crop-fortune.js';
+import { CROP_DATA } from '../market/crops.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const R = n => ROMAN[n] || String(n);
@@ -456,7 +457,7 @@ export function build(m, ctx) {
     const potsOf = u => u * 3;
     const pots = n => tx`${fmt(n)} ${plural(n, 'зелье', 'зелья', 'зелий')}`;
     const srcRows = ING_SOURCES.map(src => ({ src, ...stockUnits(src, count), price: noMarket ? 0 : cheap(ingOf(src.id)), sellNow: noMarket ? 0 : sell(src.id) }));
-    const ff = estimateFarmingFortune(m);
+    const ff = cropFortunes(m, ['SUGAR_CANE'], { milestones: cropMilestones(m, CROP_DATA, ctx.constants?.garden?.crop_milestones) }).crops.SUGAR_CANE.total;
     const caneHour = caneFarmPerHour(ff);
     const bestStock = [...srcRows].sort((a, b) => b.units - a.units)[0];
     const text = [];

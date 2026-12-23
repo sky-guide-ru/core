@@ -5,6 +5,8 @@ import { allStoredItems, itemType } from '../parse/gear.js';
 import { ru } from '../../i18n/msg.js';
 import { toolCrop } from '../catalog/tool-enchants.js';
 import { slotContent, gemStat } from '../calc/gems.js';
+import FACTS from '../catalog/data/farming-facts.json' with { type: 'json' };
+import { GARDEN_PLOTS, memberGardenLevel } from '../parse/extras-view.js';
 import EFFECTS from '../wiki/data/enchant-effects.json' with { type: 'json' };
 
 /** Строка «… Fortune» в описании инструмента → id культуры из CROP_DATA */
@@ -29,21 +31,34 @@ export const TOP_TOOL = {
 };
 export const CROP_UPG_MAX = 9;
 const ANITA_FF = 4, LEVEL_FF = 4, UPG_FF = 5;
-/** Питомцы для фарма: Farming Fortune за уровень (вики, Legendary; ниже редкость — меньше, считаем так же грубо) */
-const PET_FF = { ELEPHANT: 1.8, MOOSHROOM_COW: 1 };
-const PET_NAME = { ELEPHANT: 'Elephant', MOOSHROOM_COW: 'Mooshroom Cow' };
+/** Питомец, участки, бонус комплекта — справочник (farming-facts.json → fortune) */
+const F = FACTS.fortune;
+export const SET_BONUS = F.setBonus;
 
-/** Лучший питомец для фарма из профиля: { ff, name } */
+/** Лучший питомец для фарма из профиля: { ff — вместе с Green Bandana, name, bandana } */
 export function farmingPet(member) {
-  let best = { ff: 0, name: null };
+  let best = { ff: 0, name: null, bandana: 0 };
   for (const p of member?.pets || []) {
-    const per = PET_FF[p?.type];
+    const per = F.pets[p?.type]?.perLevel[p.tier || 'LEGENDARY'];
     if (!per) continue;
-    const lvl = Number(p.level?.level ?? p.level) || 0;
-    const ff = Math.round(per * lvl);
-    if (ff > best.ff) best = { ff, name: PET_NAME[p.type] };
+    const bandana = p.heldItem === F.bandana.item ? F.bandana.perGardenLevel * (memberGardenLevel(member) || 0) : 0;
+    const lvl = Number(p.level?.level ?? p.level) || 0, f = F.pets[p.type];
+    if (lvl < (f.minLevel || 0)) continue; // Rose Dragon до 101 уровня — яйцо
+    const ff = Math.round(per * lvl + (f.perLevelFarming?.[p.tier || 'LEGENDARY'] || 0) * lvl * (Number(member?.skills?.farming?.level) || 0)) + bandana;
+    if (ff > best.ff) best = { ff, name: F.pets[p.type].name, bandana };
   }
   return best;
+}
+/** Farming Fortune питомца-цели (Legendary, 100 уровень) */
+export const petFortune = (type, tier = 'LEGENDARY', level = 100) => Math.round((F.pets[type]?.perLevel[tier] || 0) * level);
+/** Бонус комплекта по частям { слот: id }: 2 части — треть, 3 — две трети, 4 — весь */
+export function setBonusOf(ids) {
+  let out = 0;
+  for (const [base, full] of Object.entries(F.setBonus)) {
+    const k = Object.values(ids || {}).filter(id => String(id).startsWith(`${base}_`)).length;
+    out = Math.max(out, k > 1 ? Math.round(full * (k - 1) / 3) : 0);
+  }
+  return out;
 }
 
 const ARMOR_SLOT = /\b(HELMET|CHESTPLATE|LEGGINGS|BOOTS)\b/;
@@ -113,12 +128,13 @@ const tierOf = id => { const m = /_(\d)$/.exec(id || ''); return m ? Number(m[1]
 
 /**
  * Общий Farming Fortune по лучшему, что есть у игрока: лучшая часть брони и Equipment на каждый слот (из любого хранилища),
- * аксессуары из Accessory Bag, лучший питомец для фарма, Farming ×4 и перк Anita ×4. Бонусы сетов и временные бонусы не входят.
+ * аксессуары из Accessory Bag, лучший питомец для фарма, Farming ×4, перк Anita ×4, участки Garden и бонус комплекта. Временные бонусы,
+ * Personal Bests, Garden Chips, Garden Bestiary, Crop Analyzer и Account Upgrade не входят.
  * @returns {{ total: number, armor: number, equipment: number, level: number, anita: number, armorName: string|null }}
  */
 export function generalFarmingFortune(member, typeOf = itemType) {
   const items = allStoredItems(member?.inv || {}).filter(it => !it.pet);
-  const best = {}, acc = {};
+  const best = {}, bestId = {}, acc = {};
   let armorName = null, armorBest = 0;
   for (const it of items) {
     const ff = loreFarmingFortune(it);
@@ -128,7 +144,7 @@ export function generalFarmingFortune(member, typeOf = itemType) {
     const type = String(typeOf(it) || '');
     const slot = (ARMOR_SLOT.exec(type) || EQUIP_SLOT.exec(type) || [])[1];
     if (!slot) continue;
-    if (ff > (best[slot] || 0)) best[slot] = ff;
+    if (ff > (best[slot] || 0)) { best[slot] = ff; bestId[slot] = it.id; }
     if (slot === 'CHESTPLATE' && ff > armorBest) { armorBest = ff; armorName = stripName(it.name); }
   }
   const sum = re => Object.entries(best).filter(([k]) => re.test(k)).reduce((s, [, v]) => s + v, 0);
@@ -138,7 +154,22 @@ export function generalFarmingFortune(member, typeOf = itemType) {
   const anita = anitaLvl * ANITA_FF;
   const accessories = Math.round(Object.values(acc).reduce((a, v) => a + v, 0));
   const pet = farmingPet(member);
-  return { total: Math.round(armor + equipment + accessories + level + anita + pet.ff), pet: pet.ff, petName: pet.name, armor: Math.round(armor), equipment: Math.round(equipment), accessories, level, anita, anitaLvl, armorName };
+  const armorIds = Object.fromEntries(Object.entries(bestId).filter(([k]) => ARMOR_SLOT.test(k)));
+  const setBonus = setBonusOf(armorIds);
+  const plots = Math.min(GARDEN_PLOTS, Number(member?.garden?.unlockedPlots ?? member?.garden?.plotIds?.length) || 0) * F.plot;
+  return { total: Math.round(armor + setBonus + equipment + accessories + level + anita + plots + pet.ff), setBonus, plots, pet: pet.ff, petName: pet.name, armor: Math.round(armor), equipment: Math.round(equipment), accessories, level, anita, anitaLvl, armorName, armorIds };
+}
+
+/** Номер Crop Milestone и сколько их всего: collected — собрано, steps — шаги из NEU (garden.crop_milestones). */
+export function milestone(collected, steps) {
+  let lvl = 0, acc = 0;
+  for (const need of steps || []) { if (collected >= acc + need) { acc += need; lvl++; } else break; }
+  return { level: lvl, max: (steps || []).length };
+}
+/** Crop Milestone по культурам CROP_DATA: { id: номер }. table — garden.crop_milestones из NEU. */
+export function cropMilestones(member, crops, table) {
+  const r = member?.garden?.resources || {};
+  return Object.fromEntries(crops.map(c => [c.id, milestone(Number(r[c.id] ?? (c.id === 'RED_MUSHROOM' ? r.MUSHROOM_COLLECTION : 0)) || 0, table?.[c.key.toUpperCase()]).level]));
 }
 
 /**
@@ -218,4 +249,4 @@ export function mk3Fortune(fortunes) {
 }
 
 /** Подпись общего Fortune: из чего он сложен */
-export const generalNote = g => [g.armorName, g.equipment ? 'Equipment' : null, g.accessories ? ru`аксессуары +${g.accessories}` : null, g.petName ? ru`${g.petName} +${g.pet}` : null, g.level ? ru`Farming ${g.level / LEVEL_FF}` : null, g.anitaLvl ? ru`Anita ${g.anitaLvl}/15` : null].filter(Boolean).join(', ');
+export const generalNote = g => [g.armorName, g.equipment ? 'Equipment' : null, g.accessories ? ru`аксессуары +${g.accessories}` : null, g.petName ? ru`${g.petName} +${g.pet}` : null, g.level ? ru`Farming ${g.level / LEVEL_FF}` : null, g.anitaLvl ? ru`Anita ${g.anitaLvl}/15` : null, g.plots ? ru`участки +${g.plots}` : null].filter(Boolean).join(', ');

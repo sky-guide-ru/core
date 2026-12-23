@@ -142,17 +142,11 @@ export const npcFlips = (opts = {}) => memo('npc', opts, () => mk.npcFlips(marke
 export const craftFlips = (opts = {}) => memo('craft', opts, () => mk.craftFlips(marketCtx(), opts));
 export const forgeFlips = (opts = {}) => memo('forge', opts, () => mk.forgeFlips(marketCtx(), opts));
 export const topMovers = (opts = {}) => memo('movers', opts, () => mk.topMovers(marketCtx(), opts));
-/** Farming Fortune, по которой считают «Методы»: ползунок владельца или оценка по снаряжению профиля. */
-export function farmingFortuneFor(member) {
-  const own = methodOpts({}, member).farmingFortune;
-  if (own != null) return own;
-  return member && typeof member === 'object' ? mk.estimateFarmingFortune(member) : null;
-}
 /**
  * Доход по культурам.
  * Без профиля — одно число Fortune на все культуры (своё, настройка или 1500).
  * С профилем — Fortune каждой культуры: общий (по снаряжению или своё число fortune) + инструмент культуры + Crop Upgrade;
- * в строке ещё разбор Fortune (ff), прежний расчёт одним числом (wasFortune, wasPerHour) и что поднять дальше (next).
+ * в строке ещё разбор Fortune (ff) и что поднять дальше (next).
  */
 export function cropProfits(fortune, bps, member = null) {
   const opts = { bps: bps ?? moneyState.settings.bps ?? 19.5 };
@@ -163,16 +157,14 @@ export function cropProfits(fortune, bps, member = null) {
   }
   // Ironman, Stranded, Bingo: культуры продаются только NPC — доход по ценам NPC, как в «Методах»
   if (member.mode?.market === false) ctx = mk.npcOnlyCtx(ctx);
-  const was = farmingFortuneFor(member) ?? moneyState.settings.farmingFortune ?? 1500;
-  const f = mk.cropFortunes(member, mk.CROP_DATA.map(c => c.id), { general: fortune });
+  const f = mk.cropFortunes(member, mk.CROP_DATA.map(c => c.id), { general: fortune, milestones: mk.cropMilestones(member, mk.CROP_DATA, ctx.constants?.garden?.crop_milestones) });
   const per = Object.fromEntries(Object.entries(f.crops).map(([id, x]) => [id, x.total]));
   const rows = mk.cropProfits(ctx, per, opts);
-  const old = new Map(mk.cropProfits(ctx, was, opts).map(r => [r.id, r.perHour]));
   const mk3 = mk.mk3Fortune(f.crops);
   const price = id => ctx.bin?.get(id)?.price || ctx.bazaar?.get(id)?.buy || 0;
   const general = { ...f.general, note: mk.generalNote(f.general) };
   return rows.map(r => ({
-    ...r, ff: f.crops[r.id], general, wasFortune: was, wasPerHour: old.get(r.id) ?? null,
+    ...r, ff: f.crops[r.id], general,
     next: mk.cropNextSteps(r, f.crops[r.id], { price: member.mode?.market === false ? null : price, mk3Fortune: mk3 }),
   }));
 }

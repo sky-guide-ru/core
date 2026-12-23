@@ -14,7 +14,7 @@ import { itemGems } from '../calc/gems.js';
 import { calc } from '../guides/trees/index.js';
 import { classify, reforgeFits } from '../analysis/item-upgrades.js';
 import { petStats } from '../calc/stats.js';
-import { farmingPet } from './crop-fortune.js';
+import { farmingPet, generalFarmingFortune, loreFarmingFortune, petFortune, setBonusOf } from './crop-fortune.js';
 import { petPerks } from './activity-stats.js';
 import { extractRecipes } from './util.js';
 import { sellValue } from './flips.js';
@@ -261,10 +261,10 @@ const gemPet = st => ({
     return { w, why, patch: { gemExtra: d, gemPerks: perks } };
   },
 });
-/** Фарм: питомец по той же модели, что и общий Farming Fortune (crop-fortune.js farmingPet: Elephant 1,8 за уровень). */
+/** Фарм: питомец по той же модели, что и общий Farming Fortune (crop-fortune.js farmingPet). */
 function farmPetStep(member, sh) {
   const cur = farmingPet(member);
-  const v = Math.round(1.8 * 100) - cur.ff;
+  const v = petFortune('ELEPHANT') - (cur.ff - cur.bandana); // Green Bandana можно перенести
   if (v <= 0) return null;
   return {
     title: cur.name ? tx`Питомец Elephant вместо ${cur.name}` : 'Питомец Elephant',
@@ -277,23 +277,25 @@ function farmPetStep(member, sh) {
   };
 }
 
-// Броня фарма: та же лестница, что в оценке Farming Fortune (methods.js estimateFarmingFortune — по нагруднику), цена — весь комплект
-const FARM_ARMOR = [['MELON', 'Melon Armor', 400], ['CROPIE', 'Cropie Armor', 650], ['SQUASH', 'Squash Armor', 850], ['FERMENTO', 'Fermento Armor', 1100]];
-function farmArmorSteps(member, sh) {
-  const owned = sh.guideCtx().owned;
-  const has = id => (owned?.has ? owned.has(id) : false);
-  let curI = -1;
-  FARM_ARMOR.forEach(([k], i) => { if (has(tx`${k}_CHESTPLATE`) || (k === 'FERMENTO' && has('HELIANTHUS_CHESTPLATE'))) curI = i; });
-  const curFF = curI >= 0 ? FARM_ARMOR[curI][2] : 200;
-  const price = sh.guideCtx().price;
-  return FARM_ARMOR.slice(curI + 1).map(([k, name, ff]) => {
-    const parts = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(p => price(tx`${k}_${p}`) || 0);
+// Броня фарма: Farming Fortune частей по описанию (NEU, без reforge) вместе с бонусом комплекта против нынешних; цена — весь комплект
+const FARM_ARMOR = ['MELON', 'CROPIE', 'SQUASH', 'FERMENTO', 'HELIANTHUS'];
+const FARM_PARTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+function farmArmorSteps(member, ctx, sh) {
+  const setFF = ids => ids.reduce((a, id) => a + loreFarmingFortune(ctx.items?.get?.(id)), 0) + setBonusOf(ids);
+  const name = k => (ctx.name?.(tx`${k}_CHESTPLATE`) || k).replace(/ Chestplate$/, '') + ' Armor';
+  const reqOf = k => (ctx.catalog?.items?.[tx`${k}_CHESTPLATE`]?.requires || []).find(r => /^skill:farming:/.test(r.node))?.node.split(':')[2] || 0;
+  const now = Object.values(generalFarmingFortune(member).armorIds), curFF = setFF(now);
+  const count = k => now.filter(id => id.startsWith(tx`${k}_`)).length;
+  const cur = [...FARM_ARMOR].reverse().reduce((a, k) => (count(k) > count(a) ? k : a), FARM_ARMOR.at(-1));
+  const price = sh.guideCtx().price, lvl = Number(member?.skills?.farming?.level) || 0;
+  return FARM_ARMOR.map(k => ({ k, ids: FARM_PARTS.map(p => tx`${k}_${p}`) })).map(x => ({ ...x, ff: setFF(x.ids) })).filter(x => x.ids.every(id => loreFarmingFortune(ctx.items?.get?.(id)) > 0) && x.ff > curFF && lvl >= reqOf(x.k)).map(({ k, ids, ff }) => {
+    const parts = ids.map(id => price(id) || 0);
     return {
-      title: name, why: tx`+${fmtNum(ff - curFF)} Farming Fortune`, need: 'Auction House или крафт у Garden', item: tx`${k}_CHESTPLATE`,
+      title: name(k), why: tx`+${fmtNum(ff - curFF)} Farming Fortune с бонусом комплекта, без reforge`, need: 'Auction House или крафт у Garden', item: tx`${k}_CHESTPLATE`,
       cost: parts.every(Boolean) ? Math.round(parts.reduce((a, b) => a + b, 0)) : null,
       guide: { path: 'guides/farming', text: 'Гайд Farming → Equipment' },
       patch: { farmingFortune: ff - curFF },
-      slot: { id: 'armor', group: 'Броня', label: 'Комплект', cur: curI >= 0 ? FARM_ARMOR[curI][1] : 'другая броня' },
+      slot: { id: 'armor', group: 'Броня', label: 'Комплект', cur: count(cur) ? name(cur) : curFF ? 'другая броня' : 'без Farming Fortune' },
     };
   });
 }
@@ -411,7 +413,7 @@ export function methodCandidates(def, member, ctx, opts, computed, sh, base = {}
     }));
     const pet = opts.farmingFortune == null && typeof base.farmingFortune === 'number' ? farmPetStep(member, sh) : null;
     if (pet) out.push(pet);
-    if (all && opts.farmingFortune == null) out.push(...farmArmorSteps(member, sh));
+    if (all && opts.farmingFortune == null) out.push(...farmArmorSteps(member, ctx, sh));
   }
   return out;
 }

@@ -889,5 +889,9 @@
  "Исправлена ошибка в расчёте, из-за которой Sven Packmaster в [Заработке](money) стоял без дохода.": "Fixed a calculation error that left Sven Packmaster in [Money](money) without any income.",
  "Точнее доход с Diana и Nucleus": "More accurate Diana and Nucleus income",
  "Mythological Ritual в [Заработке](money) считается по Griffin, лопате и Magic Find игрока, при 300–500 норах в час.": "Mythological Ritual in [Money](money) uses the player's Griffin, spade and Magic Find, at 300–500 burrows per hour.",
- "У Crystal Nucleus редкая удача вроде Divan's Alloy отделена от обычного дохода.": "Crystal Nucleus now separates rare luck like Divan's Alloy from regular income."
+ "У Crystal Nucleus редкая удача вроде Divan's Alloy отделена от обычного дохода.": "Crystal Nucleus now separates rare luck like Divan's Alloy from regular income.",
+ "Урожай считается по каждой культуре": "Harvest income counted per crop",
+ "Доход с Garden в [Заработке](money) учитывает инструмент и Crop Upgrade каждой культуры, участки и бонус брони.": "Garden income in [Money](money) uses each crop's tool and Crop Upgrade, your plots and the armor set bonus.",
+ "Sunflower, Moonflower и Wild Rose дают по 2 штуки с растения, а Wheat — ещё и Seeds.": "Sunflower, Moonflower and Wild Rose drop 2 per plant, and Wheat also drops Seeds.",
+ "Исправлена завышенная прибавка от фермерской брони и питомца Elephant.": "Fixed the overstated bonus from farming armor and the Elephant pet."
 }

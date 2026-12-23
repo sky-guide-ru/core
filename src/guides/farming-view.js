@@ -6,7 +6,7 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
 import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex } from './catalog-kit.js';
 import { ladderPos, howText, constants } from './gathering-util.js';
-import { cropFortunes, CROP_UPG_MAX } from '../market/crop-fortune.js';
+import { cropFortunes, milestone, CROP_UPG_MAX, SET_BONUS } from '../market/crop-fortune.js';
 import { cropProfits } from '../market/crops.js';
 import { npcOnlyCtx } from '../market/methods.js';
 import { gardenLevel, GARDEN_EXP_FALLBACK, GARDEN_PLOTS } from '../parse/extras-view.js';
@@ -38,12 +38,6 @@ export const COMPOSTER_KEYS = ['speed', 'multi_drop', 'fuel_cap', 'organic_matte
 export const FARMING_CAP = 60, ANITA_FF_MAX = 15, MILESTONE_MAX = 46;
 const MK = ['Mk. I', 'Mk. II', 'Mk. III'];
 const n = v => Number(v || 0);
-
-function milestone(collected, steps) {
-  let lvl = 0, acc = 0;
-  for (const need of steps || []) { if (collected >= acc + need) { acc += need; lvl++; } else break; }
-  return { level: lvl, max: (steps || []).length };
-}
 
 /** Разбор профиля для обоих гайдов: Farming, Anita, Garden, культуры, участки, Composter, Visitors */
 export function farmState(m, ctx) {
@@ -156,7 +150,7 @@ export function ffSourcesView(ctx, st) {
         value: guest ? tx`до +200` : bestTool?.ff.toolId ? tx`+${num(bestTool.ff.tool + bestTool.ff.toolFF)}` : tx`нет`, ...(guest || bestTool?.ff.toolId ? {} : { state: 'off' }),
         text: tx`У каждой культуры свой инструмент: от +4 у Mk. I до +200 у Mk. III на 50 уровне. Уровень инструмента растёт от фарма.${!guest && bestTool?.ff.toolName ? tx` Лучший у тебя: ${bestTool.ff.toolName}.` : ''}`,
       },
-      own('armor', 'HELIANTHUS_CHESTPLATE', tx`Броня`, n(g.armor), tx`Лучшая часть на каждый слот из всех твоих хранилищ. Helianthus Armor даёт до +225 с бонусом комплекта.`),
+      own('armor', 'HELIANTHUS_CHESTPLATE', tx`Броня`, n(g.armor) + n(g.setBonus), tx`Лучшая часть на каждый слот из всех твоих хранилищ. Helianthus Armor даёт до +225 с бонусом комплекта.`),
       own('equip', 'BLOSSOM_NECKLACE', 'Equipment', n(g.equipment), tx`Blossom: от +7 до +29,5 за часть, максимум после 2 500 обслуженных Visitors. Zorro’s Cape +10, в Jacob’s Contest вдвое.`),
       own('acc', 'FERMENTO_ARTIFACT', tx`Аксессуары`, n(g.accessories), tx`Аксессуары с Farming Fortune работают из Accessory Bag.`),
       own('pet', 'PET_ITEM_FARMING_SKILL_BOOST_EPIC', tx`Питомец`, n(g.pet), g.petName ? tx`Считается ${g.petName}.` : tx`Elephant и Mooshroom Cow дают Farming Fortune за каждый уровень.`),
@@ -196,8 +190,6 @@ export function cropsView(ctx, st) {
   };
 }
 
-// Бонус комплекта сверх суммы частей (вики, Farming Fortune → Armor: число комплекта минус статы четырёх частей)
-const SET_BONUS = { MELON: 30, CROPIE: 45, SQUASH: 60, FERMENTO: 75, HELIANTHUS: 75 };
 const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 // Отдельные части с Farming Fortune от уровня Farming (вики)
 const ODD_ARMOR = [

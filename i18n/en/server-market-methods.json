@@ -1,9 +1,6 @@
 {
  "ещё не пройден": "not completed yet",
  "Фарм культур в Garden": "Crop farming in the Garden",
- "Сильнейшая сторона профиля. Доход посчитан по живым ценам для лучшей культуры при твоём Farming Fortune; продаём в том виде, который выгоднее (NPC, сырьё или сжатое на Bazaar).": "The strongest side of the profile. Income is calculated from live prices for the best crop at your Farming Fortune; we sell in the most profitable form (NPC, raw or compacted on the Bazaar).",
- "Лучшая культура: {0}, продавать как {1} ({2}). Farming Fortune {3}{4}. Посчитан только урожай: с патча 0.27.3 (ноябрь 2026) NPC платит за культуры в 1,5–2 раза меньше (арбуз 0,5, тростник и незерский нарост по 1,5). Pests, Jacob's Contest и дропы Dicer сверху; Hypixel целился в ~25–30 млн/ч для фарма Pests на максимальной экипировке.": "Best crop: {0}, sell as {1} ({2}). Farming Fortune {3}{4}. Only the harvest is counted: since patch 0.27.3 (November 2026) NPCs pay 1.5–2 times less for crops (melon 0.5, sugar cane and nether wart 1.5 each). Pests, Jacob's Contest and Dicer drops come on top; Hypixel aimed for ~25–30M/h for Pest farming with maxed gear.",
- " (грубая оценка: укажи своё значение ползунком на вкладке «Культуры»)": " (rough estimate: set your value with the slider on the \"Crops\" tab)",
  "Флипы на Bazaar": "Bazaar flips",
  "Ставишь ордера на покупку и продажу по самым ходовым товарам и перебиваешь конкурентов. Нужен стартовый капитал и внимание; доход — сумма трёх лучших флипов прямо сейчас.": "You place buy and sell orders on the most traded products and outbid competitors. Needs starting capital and attention; income is the sum of the three best flips right now.",
  "Капитал от 10 млн": "Capital from 10M",
@@ -66,5 +63,12 @@
  "В остальных 75% — моб ({0}), 25% — сокровище ≈{1}.": "In the rest, 75% are mobs ({0}) and 25% are treasure ≈{1}.",
  "Сокровище ≈{0}, оно в 25% остальных нор.": "Treasure ≈{0}, found in 25% of the remaining burrows.",
  " Темп {0}–{1} нор в час — оценка по сессиям других игроков, своё число можно вписать в этом же окне.": " The pace of {0}–{1} burrows per hour is an estimate from other players' sessions; you can enter your own number in this window.",
- "Magic Find неизвестен, считаем без него": "Magic Find unknown, counted without it"
+ "Magic Find неизвестен, считаем без него": "Magic Find unknown, counted without it",
+ "Доход посчитан по живым ценам для лучшей культуры при твоём Farming Fortune, инструменте и Crop Upgrade; продаём в том виде, который выгоднее (NPC, сырьё или сжатое на Bazaar).": "Income is calculated from live prices for the best crop at your Farming Fortune, tool and Crop Upgrade; we sell in the most profitable form (NPC, raw or compacted on the Bazaar).",
+ "Лучшая культура: {0}, продавать как {1} ({2}). Farming Fortune {3}: общий {4}, инструмент {5}, Crop Upgrade {6}.{7} Посчитан только урожай: с патча 0.27.3 (ноябрь 2026) NPC платит за культуры в 1,5–2 раза меньше (арбуз 0,5, тростник и незерский нарост по 1,5). Pests, Jacob's Contest и дропы Dicer сверху; Hypixel целился в ~25–30 млн/ч для фарма Pests на максимальной экипировке.": "Best crop: {0}, sell as {1} ({2}). Farming Fortune {3}: general {4}, tool {5}, Crop Upgrade {6}.{7} Only the harvest is counted: since patch 0.27.3 (November 2026) NPCs pay 1.5–2 times less for crops (melon 0.5, sugar cane and nether wart 1.5 each). Pests, Jacob's Contest and Dicer drops come on top; Hypixel aimed for ~25–30M/h for Pest farming with maxed gear.",
+ " Инвентарь закрыт в API, поэтому брони и инструмента в расчёте нет.": " The inventory is closed in the API, so armor and tool are not counted.",
+ " Бонусы комплектов и временные бонусы не учтены.": " Set bonuses and temporary bonuses are not counted.",
+ "общий Farming Fortune {0}": "general Farming Fortune {0}",
+ "Лучшая культура: {0}, продавать как {1} ({2}). Farming Fortune {3}: общий {4}, инструмент {5}, Crop Upgrade {6}.{7} Посчитан только урожай; Pests, Jacob's Contest, дропы брони и Dicer — сверху. Темп: 19,5 блока в секунду и 90% времени в фарме.": "Best crop: {0}, sell as {1} ({2}). Farming Fortune {3}: general {4}, tool {5}, Crop Upgrade {6}.{7} Harvest only; Pests, Jacob's Contest, armor and Dicer drops come on top. Pace: 19.5 blocks per second and 90% of the time farming.",
+ " Не учтены Personal Bests, Garden Chips, Garden Bestiary, Crop Analyzer, Account Upgrade и временные бонусы.": " Personal Bests, Garden Chips, Garden Bestiary, Crop Analyzer, Account Upgrade and temporary boosts are not included."
 }
