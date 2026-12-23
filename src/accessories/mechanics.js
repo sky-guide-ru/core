@@ -150,7 +150,7 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
   const m = member || { guest: true, inv: {} };
   const ctx = guideCtx(m, analysis, deps);
   const guest = hidden(ctx);
-  const mx = maxwellAnalysis(m);
+  const mx = maxwellAnalysis(m, { power: analysis?.power, constants: deps.constants });
   const sections = [];
   const add = (tab, sec, view) => { if (view) sections.push({ tab, ...sec, view }); else if (sec.rows?.length || sec.text) sections.push({ tab, ...sec }); };
 
@@ -159,7 +159,7 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
     note: tx`Power выбирают у Maxwell (Accessory Bag → Thaumaturgy). Чтобы открыть Power из камня, Maxwell нужно отдать 9 одинаковых Power Stones.${guest ? '' : tx` Порядок — по пользе для твоего стиля: ${mx?.roleLabel || ''}.`}`,
     columns: ['Power', 'Камень', 'Combat'], rows: (mx?.powers || []).map(p => [p.power, p.stoneName, String(p.reqCombat)]),
   }, powersView(ctx, mx));
-  if (mx?.starter?.length) sections.push({ tab: 'powers', kind: 'text', title: 'Стартовые Powers', text: [tx`Без камней доступны: ${mx.starter.join(', ')}. Часть открывается с Combat 15. Powers из камней заметно сильнее.`] });
+  if (mx?.starter?.length) sections.push({ tab: 'powers', kind: 'text', title: 'Стартовые Powers', text: [tx`Без камней доступны: ${mx.starter.join(', ')}. Часть открывается с Combat 15. Powers из камней обычно сильнее.`] });
 
   const tv = tuningView(ctx, mx);
   sections.push({
@@ -191,7 +191,10 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
   const tips = [];
   if (!guest && mx && !mx.selected) tips.push({ tab: 'powers', title: 'Выбери Power у Maxwell', why: 'Без выбранной Power очки Accessory Power не дают статов. Maxwell стоит в Hub, меню открывается и из Accessory Bag.' });
   const bestP = mx?.powers?.[0];
-  if (!guest && bestP && mx.selected && !bestP.selected && bestP.combatOk) {
+  if (!guest && mx?.selected && mx.now) tips.push({ tab: 'powers', title: tx`Смени Power на ${mx.now.power}`, why: tx`Из открытых она сильнее всех: удар мечом примерно +${Math.round(mx.now.hitGain * 100)}%.`, ...(mx.now.stone ? { item: mx.now.stone } : {}) });
+  if (!guest && mx?.selected && mx.later) tips.push({ tab: 'powers', title: tx`Открой Power ${mx.later.power}`, why: tx`Удар мечом примерно +${Math.round(mx.later.hitGain * 100)}% к нынешней силе. Нужно 9 ${mx.later.stoneName}.`, item: mx.later.stone });
+  // Маг: урон от Intelligence, сравнение по сумме статов
+  if (!guest && mx?.role === 'mage' && bestP && mx.selected && !bestP.selected && bestP.combatOk) {
     const cur = mx.powers.find(p => p.selected);
     if (!cur || bestP.score > cur.score * 1.05) tips.push({ tab: 'powers', title: tx`Смени Power на ${bestP.power}`, why: tx`Для твоего стиля (${mx.roleLabel}) она даёт больше${cur ? tx`, чем ${cur.power}` : ''}. ${bestP.unlocked ? 'Она уже открыта.' : tx`Нужно 9 ${bestP.stoneName}.`}`, item: bestP.stone });
   }

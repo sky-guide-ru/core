@@ -2,6 +2,15 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.109
+- Разделы не спорят между собой (test/section-conflicts-1223).
+- calc/power `powerSwitch`, `starterPowers`, `POWER_SWITCH_GAIN`: одно сравнение Powers для плана и analysis/maxwell. `maxwellAnalysis(member, { constants, power })` добавляет `hitGain` у каждой Power, `now` (сменить сейчас, как в плане) и `later` (сила из камня); маг, как раньше, по сумме статов.
+- calc/gems: шаги бюджета помечены `inBudget`, шаг плана «Гемы» берёт их же.
+- advisor/rules/combat: тиры Kuudra — из catalog/armor (копия удалена); непройденный тир — «пройди», а не «фарми»; строка о самом доходном тире по «Заработку».
+- analysis/sbxp: предел Fairy Souls 590 XP (295 душ, из npc-facts), было 490.
+- stash/sell: один Abiphone остаётся у игрока.
+- advisor: Ironman, Stranded и Bingo не получают в совет аксессуары с невыполненными требованиями.
+
 ## 0.5.108
 - Условия получения аксессуаров: 467 карточек сверены с вики 23.12 (рецепты, NPC, требования, soulbound, аукцион).
 - catalog/sources/neu: обмен на изумруды без NPC — жители режима Stranded (`modes: ['island']`), в обычном профиле способом не считается (Cat/Lynx/Cheetah Talisman, Wolf Paw, Wither/Ender Artifact и др.).
