@@ -8,10 +8,17 @@ const step = (title, text, items) => ({ title, text, ...(items ? { items } : {})
 const market = (s, alt) => ({ ...s, noMarket: alt });
 // Шаг, которого нет на Bingo (Bits у Elizabeth там не тратятся — вики Booster_Cookie)
 const notBingo = s => ({ ...s, bingo: null });
+// Stranded (game_mode 'island'): игрок живёт только на Private Island и в Garden (вики Stranded), NPC вызывает на остров
+// через SkyBlock Menu → Island NPCs. viaMenu — шаг у такого NPC: text(need) получает условие вызова из справочника
+// (npc:<id>.strandedMenu, data/npc-facts.json); island — свой текст или null (шага на Stranded нет)
+const viaMenu = (s, npc, text, title = s.title) => ({ ...s, island: { ...s, title, npc, text } });
+const island = (s, alt) => ({ ...s, island: alt });
 
 const SLAYER = [
-  step('Возьми квест', 'Поговори с Maddox the Slayer в Hub (или позвони по Maddox Batphone), выбери босса и тир, оплати квест.'),
-  step('Убивай мобов в зоне босса', 'Над хотбаром появится шкала: она заполняется за убийства мобов этого вида. Нужная зона указана в разделе «Где и как».'),
+  viaMenu(step('Возьми квест', 'Поговори с Maddox the Slayer в Hub (или позвони по Maddox Batphone), выбери босса и тир, оплати квест.'),
+    'MADDOX_THE_SLAYER_NPC', need => tx`Вызови Maddox the Slayer на свой остров: SkyBlock Menu → Island NPCs (условие: ${need}). Выбери босса и тир, оплати квест.`),
+  island(step('Убивай мобов в зоне босса', 'Над хотбаром появится шкала: она заполняется за убийства мобов этого вида. Нужная зона указана в разделе «Где и как».'),
+    step('Убивай мобов этого вида на острове', 'Над хотбаром появится шкала: она заполняется за убийства мобов этого вида. На Stranded монстры появляются на твоём острове в темноте.')),
   step('Убей босса', 'Когда шкала заполнится, босс появится рядом с тобой. Механики тира — в таблице «Тиры босса». Если не успел или умер, квест сгорает.'),
   step('Забери опыт и дроп, бери следующий квест', 'Опыт слеера начисляется сразу. Новый квест — снова у Maddox или по Batphone.'),
   step('Поставь цель RNG-метра', 'В меню Maddox выбери редкий дроп в RNG Meter: каждый босс копит очки, и при полной шкале предмет выпадет гарантированно.'),
@@ -70,18 +77,24 @@ export const HOWTO = {
     step('Обойди мини-боссов и Matriarch', 'Мини-боссы дают квестовые убийства и шанс на Kuudra Key. Matriarch в вулкане выдаёт 3 Heavy Pearl в сутки — нужны на звёзды брони Kuudra.', ['HEAVY_PEARL']),
   ],
   fishing: [
-    step('Собери удочку', 'Лучшая открытая тебе удочка — в блоке «Удочка и что в неё поставить». Детали (леска, крючок, грузило) ставит Roddy в Backwater Bayou (/warp bayou): ПКМ по нему, положи удочку и деталь.', ['TITAN_LINE', 'HOTSPOT_HOOK']),
-    step('Выбери место', 'До Fishing 27 — вода: Backwater Bayou, Moonglade Marsh на Galatea и Хотспоты. С 27 — лава Crimson Isle (/warp nether). Лавовые Хотспоты (пятна с частицами) дают свои бонусы и существ.'),
+    viaMenu(step('Собери удочку', 'Лучшая открытая тебе удочка — в блоке «Удочка и что в неё поставить». Детали (леска, крючок, грузило) ставит Roddy в Backwater Bayou (/warp bayou): ПКМ по нему, положи удочку и деталь.', ['TITAN_LINE', 'HOTSPOT_HOOK']),
+      'RODDY_NPC', need => tx`Лучшая открытая тебе удочка — в блоке «Удочка и что в неё поставить». Детали ставит Roddy из SkyBlock Menu → Island NPCs (условие: ${need}).`),
+    island(step('Выбери место', 'До Fishing 27 — вода: Backwater Bayou, Moonglade Marsh на Galatea и Хотспоты. С 27 — лава Crimson Isle (/warp nether). Лавовые Хотспоты (пятна с частицами) дают свои бонусы и существ.'),
+      step('Выбери место', 'На Stranded рыбачь на своём острове: штрафа к Sea Creature Chance там нет, клюют и существа других мест. Лава — со Starter Lava Rod от Odger из меню Island NPCs.')),
     step('Наживка и питомец', 'Положи наживку в Fishing Bag, надень питомца рыбалки (Flying Fish, Ammonite) и броню с Sea Creature Chance.'),
     step('Лови и убивай существ', 'Sea Creature надо убить — опыт и дроп даются за убийство. Thunder и Lord Jawbus сильные: зови друзей или бери хорошее оружие.'),
-    step('Сдавай трофеи Odger', 'Trophy Fish неси Odger на вершине Blazing Volcano: он засчитает виды, выдаст награды Trophy Fisher и разделает лишнее на Magmafish.'),
+    viaMenu(step('Сдавай трофеи Odger', 'Trophy Fish неси Odger на вершине Blazing Volcano: он засчитает виды, выдаст награды Trophy Fisher и разделает лишнее на Magmafish.'),
+      'ODGER_NPC', need => tx`Вызови Odger через SkyBlock Menu → Island NPCs (условие: ${need}): он засчитает Trophy Fish и выдаст награды Trophy Fisher.`),
     market(step('Продавай дроп', 'Thunder Fragment, Magma Lord Fragment и Radioactive Vial — на Bazaar или аукционе (живые цены — в блоке «Заработок: что продаётся»).', ['THUNDER_SHARDS', 'MAGMA_LORD_FRAGMENT', 'RADIOACTIVE_VIAL']), null),
   ],
   trophy: [
-    step('Возьми лавовую удочку и отправляйся на Crimson Isle', 'Телепорт /warp nether. Трофеи клюют только в лаве Crimson Isle. Charm на удочке поднимает шанс серебра, золота и алмаза.', ['INFERNO_ROD', 'HELLFIRE_ROD']),
+    viaMenu(step('Возьми лавовую удочку и отправляйся на Crimson Isle', 'Телепорт /warp nether. Трофеи клюют только в лаве Crimson Isle. Charm на удочке поднимает шанс серебра, золота и алмаза.', ['INFERNO_ROD', 'HELLFIRE_ROD']),
+      'ODGER_NPC', need => tx`На Stranded лава — на своём острове. Вызови Odger через Island NPCs (условие: ${need}) и возьми у него Starter Lava Rod. Условия видов здесь свои.`,
+      'Возьми лавовую удочку у Odger'),
     step('Подними Trophy Chance', 'Hunter Armor и зуб Odger (бесплатно за ранги Odger), Hot Bait в Fishing Bag, Trophy Line у Roddy, питомец Kuudra. Стат умножает шанс каждого вида.', ['HOT_BAIT', 'TROPHY_LINE']),
     step('Выполни условие вида', 'Встань в нужную зону или выполни приём (гейзер, высота 8 блоков, 20 секунд ожидания, наживка Obfuscated). Условия всех 18 видов — в таблице ниже.'),
-    step('Сдавай Odger', 'Odger на вершине Blazing Volcano засчитывает виды и тиры, выдаёт награды рангов и разделывает рыбу на Magmafish.'),
+    viaMenu(step('Сдавай Odger', 'Odger на вершине Blazing Volcano засчитывает виды и тиры, выдаёт награды рангов и разделывает рыбу на Magmafish.'),
+      'ODGER_NPC', need => tx`Odger из меню Island NPCs (условие: ${need}) засчитывает виды и тиры и выдаёт награды рангов.`),
     step('Иди по плану', 'План ниже: сначала новые виды, потом серебро (Adept), золото (Expert) и алмаз (Master), внутри — от самых быстрых.'),
   ],
   mining: [
@@ -139,7 +152,8 @@ export const HOWTO = {
     step('Включи Museum API', 'Чтобы сайт видел музей: SkyBlock Menu → Settings → API Settings → Museum API.'),
   ],
   reforges: [
-    step('Сначала случайная', 'Blacksmith в Hub ставит случайную reforge за монеты. Для начала игры этого хватает: перековывай, пока не выпадет подходящая.'),
+    viaMenu(step('Сначала случайная', 'Blacksmith в Hub ставит случайную reforge за монеты. Для начала игры этого хватает: перековывай, пока не выпадет подходящая.'),
+      'BLACKSMITH_NPC', need => tx`Blacksmith вызывается на остров через SkyBlock Menu → Island NPCs (условие: ${need}) и ставит случайную reforge за монеты.`),
     step('Потом камень', 'Reforge Stone кладут в Anvil справа, вещь слева. Камень даёт свою reforge и тратится. Цена применения зависит от редкости камня.'),
     step('Проверь требование', 'У многих камней для применения нужен уровень Mining. Требование написано в описании камня.'),
     step('Смотри статы в игре', 'Команда /reforges открывает Reforge Guide со всеми reforges. Правый клик по камню показывает статы на каждой редкости.'),
@@ -158,7 +172,8 @@ export const HOWTO = {
     step('Фьюжн', 'Fusion Machine в Tangleburg: два вида осколков → новый. Так делаются Hunter Fortune-атрибуты и Hideonring (слоты аксессуаров).'),
   ],
   enchanting: [
-    step('Подними Enchanting до 10', 'Зачаровывай вещи на Enchantment Table (/et с Booster Cookie) или ставь книги на наковальне. Опыт Minecraft даёт Experience Bottle: Librarian в Hub продаёт их по 30 монет.', ['EXP_BOTTLE']),
+    island(step('Подними Enchanting до 10', 'Зачаровывай вещи на Enchantment Table (/et с Booster Cookie) или ставь книги на наковальне. Опыт Minecraft даёт Experience Bottle: Librarian в Hub продаёт их по 30 монет.', ['EXP_BOTTLE']),
+      step('Подними Enchanting до 10', 'Зачаровывай вещи на Enchantment Table (/et с Booster Cookie) или ставь книги на наковальне.')),
     step('Скрафти и поставь стол', 'Experimentation Table: 8 Oak Log и Experience Bottle. Поставь на Private Island (/warp home) и нажми ПКМ.', ['EXPERIMENTATION_TABLE']),
     step('Сыграй две доп. игры', 'Chronomatron и Ultrasequencer: повтори цепочку цветов и порядок чисел. Они дают XP и лишние клики для Superpairs.'),
     step('Сыграй Superpairs', 'Открывай клетки по две: одинаковая пара забирает награду. Выбирай самую высокую открытую ставку.'),
@@ -166,16 +181,19 @@ export const HOWTO = {
   ],
   alchemy: [
     notBingo(step('Купи God Potion за Bits', 'Пока действует Booster Cookie, копятся Bits. 1 500 Bits — это God Potion: почти все зелья сразу. Длится 12 часов и растёт с Alchemy: на 50 — 24 часа.', ['GOD_POTION_2'])),
-    step('В Dungeons бери Dungeon Potion', 'В Catacombs God Potion на паузе. Ophelia в Dungeon Hub продаёт Dungeon Potion.'),
+    island(step('В Dungeons бери Dungeon Potion', 'В Catacombs God Potion на паузе. Ophelia в Dungeon Hub продаёт Dungeon Potion.'), null),
     step('Докупи то, чего нет в God Potion', 'Для Farming — Harvest Harbinger, для Fishing — Mushed Glowy Tonic.'),
-    step('Захочешь варить сам — Brewing Stand', 'Продаёт Alchemist в Hub за 30 монет. Как варить и качать Alchemy — ниже.', ['BREWING_STAND_ITEM']),
+    viaMenu(step('Захочешь варить сам — Brewing Stand', 'Продаёт Alchemist в Hub за 30 монет. Как варить и качать Alchemy — ниже.', ['BREWING_STAND_ITEM']),
+      'ALCHEMIST_NPC', need => tx`Brewing Stand продаёт Alchemist: на Stranded он вызывается через SkyBlock Menu → Island NPCs (условие: ${need}).`),
   ],
   taming: [
     step('Выбери питомца под занятие', 'Питомец растёт от опыта скилла своего типа: Combat-питомец в бою, Mining-питомец на шахте. Чужой скилл даёт втрое меньше.'),
-    step('Дай ему Exp Boost', 'Zog в Pet Care (Hub) продаёт Exp Boost за 1 000 монет: +15 Pet Growth от своего скилла или +10 от всех (All Skills).', ['PET_ITEM_ALL_SKILLS_BOOST_COMMON']),
+    viaMenu(step('Дай ему Exp Boost', 'Zog в Pet Care (Hub) продаёт Exp Boost за 1 000 монет: +15 Pet Growth от своего скилла или +10 от всех (All Skills).', ['PET_ITEM_ALL_SKILLS_BOOST_COMMON']),
+      'ZOG_NPC', need => tx`Exp Boost продаёт Zog: на Stranded он вызывается через SkyBlock Menu → Island NPCs (условие: ${need}).`),
     step('Заполни слот Exp Share', 'Меню /pets → Exp Share: питомец в слоте получает долю опыта активного, даже когда не призван.', ['PET_ITEM_EXP_SHARE']),
-    step('Отдай питомца Fann', 'С Taming 10 Fann в Pet Care тренирует питомца, пока ты играешь: бесплатно или быстрее за монеты.'),
-    step('Подними кап у George', 'После Taming 50 George в Pet Care берёт 10 питомцев из своего списка и поднимает кап до 60.'),
+    island(step('Отдай питомца Fann', 'С Taming 10 Fann в Pet Care тренирует питомца, пока ты играешь: бесплатно или быстрее за монеты.'), null),
+    viaMenu(step('Подними кап у George', 'После Taming 50 George в Pet Care берёт 10 питомцев из своего списка и поднимает кап до 60.'),
+      'GEORGE_NPC', need => tx`После Taming 50 George из меню Island NPCs (условие: ${need}) берёт 10 питомцев из своего списка и поднимает кап до 60.`),
   ],
   chocolate: [
     step('Открой фабрику', 'Команда /cf. Накликай 50 Chocolate и найми Rabbit Bro: дальше Chocolate копится сам.'),
@@ -187,9 +205,11 @@ export const HOWTO = {
   collectibles: [
     step('Отметь собранные феи', 'Hypixel отдаёт только число собранных Fairy Souls. Открой остров ниже и нажми «Нашёл» у собранных (или «Отметить весь остров») — останутся только недостающие.'),
     step('Иди по маршруту', 'Души внутри острова отсортированы маршрутом от варпа. В подсказке: от какого /warp идти, сколько блоков и в какую сторону, на какой высоте. Кнопка 📍 копирует координаты для мода с вэйпоинтами.'),
-    step('Меняй феи у Tia', 'Каждые 5 душ — обмен у Tia the Fairy в Hub: SkyBlock XP, а на некоторых обменах слот Backpack.'),
+    island(step('Меняй феи у Tia', 'Каждые 5 душ — обмен у Tia the Fairy в Hub: SkyBlock XP, а на некоторых обменах слот Backpack.'),
+      step('Fairy Souls на Stranded', 'Обменять их нельзя: Tia в меню Island NPCs нет. Души нужны только для бонуса сета Fairy Armor.')),
     step('Собирай контакты Abiphone', 'С телефоном в инвентаре подойди к NPC и поговори. Сначала — те, что без условий, потом выполняй условия из списка.'),
-    step('Играй на арфе', 'Melody в Парке (/warp park). Песни открываются по очереди, за первое прохождение каждой — постоянный Intelligence.', ['MELODY_HAIR']),
+    viaMenu(step('Играй на арфе', 'Melody в Парке (/warp park). Песни открываются по очереди, за первое прохождение каждой — постоянный Intelligence.', ['MELODY_HAIR']),
+      'MELODY_NPC', need => tx`Melody вызывается через SkyBlock Menu → Island NPCs (условие: ${need}). За первое прохождение каждой песни — постоянный Intelligence.`),
   ],
   rift: [
     step('Войди в Rift', 'В Hub иди в Wizard Tower (/warp wizard), сделай Dimensional Infusion у Wizard и войди в портал.'),
@@ -216,10 +236,10 @@ HOWTO.carnival = [
 
 HOWTO.spook = [
   step('Дождись октября', 'The Great Spook идёт около двух недель в реальный Хэллоуин. Нужны Combat 10 и 10 часов игры на профиле.'),
-  step('Поговори с Tyashoi Alchemist', 'Он стоит у Alchemy Shop в Hub и меняет странные предметы на вещи с Fear.'),
+  island(step('Поговори с Tyashoi Alchemist', 'Он стоит у Alchemy Shop в Hub и меняет странные предметы на вещи с Fear.'), null),
   step('Собери Fear', 'Каждый Fear сокращает ожидание Primal Fear на 3 секунды. Сначала броня и экипировка: по 5 Fear за вещь.'),
   step('Убивай Primal Fear', 'Бей любых мобов: Primal Fear появляется с шансом 10%. После него приходит воплощение со своим условием победы.'),
-  step('Меняй Dark Candy', 'Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.', ['DARK_CANDY']),
+  island(step('Меняй Dark Candy', 'Vargul the Unearthed в Hub продаёт вещи за Dark Candy. За 600 потраченных конфет дают Great Spook Emblem.', ['DARK_CANDY']), null),
 ];
 
 HOWTO.diana = [
@@ -238,15 +258,36 @@ const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy', 'combat', 'slayer-zo
  * @param {string} id  id гайда
  * @param {{ id?: string, market?: boolean }} [mode]  тип профиля (lib/profile-mode.js): без рынка шаги с Bazaar и аукционом заменяются
  */
-export function howtoSection(id, mode) {
+// Гайды о местах, куда со Stranded не попасть (только Private Island и Garden — вики Stranded; Museum закрыт —
+// feature-facts.json, Mythological Ritual и The Forge недоступны — вики Stranded, Events и Mayors): вместо шагов — одна причина
+const STRANDED_AWAY = {
+  dungeons: 'Catacombs и Dungeon Hub', kuudra: 'Kuudra на Crimson Isle', crimson: 'Crimson Isle', 'slayer-vampire': 'Rift',
+  mining: 'Dwarven Mines и Crystal Hollows', forge: 'The Forge', foraging: 'Galatea', hunting: 'Galatea',
+  dragons: "Dragon's Nest в The End", 'dragon-superior': "Dragon's Nest в The End", rift: 'Rift', carnival: 'Carnival в Hub',
+  diana: 'Мифологический ритуал (он идёт только в Hub)', museum: 'Museum',
+};
+
+/**
+ * @param {string} id гайд
+ * @param {{ id: string, market?: boolean }} [mode] режим профиля (lib/profile-mode.js)
+ * @param {{ nodes?: object }} [cat] справочник: условия вызова NPC на Stranded
+ */
+export function howtoSection(id, mode, cat) {
   const all = HOWTO[id];
   if (!all) return null;
+  if (mode?.id === 'island' && STRANDED_AWAY[id]) {
+    return { kind: 'steps', title: 'Как это делать — пошагово', items: [step('На Stranded недоступно', tx`${STRANDED_AWAY[id]}: профиль Stranded живёт только на Private Island и в Garden.`)], howto: true };
+  }
   const items = all.map(s => {
     let x = s;
+    if (mode?.id === 'island' && 'island' in x) {
+      x = x.island;
+      if (x?.npc) { const { npc, ...rest } = x; x = { ...rest, text: x.text(cat?.nodes?.[`npc:${npc}`]?.strandedMenu || 'смотри в самом меню') }; }
+    }
     if (mode?.id === 'bingo' && 'bingo' in x) x = x.bingo;
     if (x && mode?.market === false && 'noMarket' in x) x = x.noMarket;
     if (!x) return null;
-    const { noMarket, bingo, ...out } = x;
+    const { noMarket, bingo, island: _i, ...out } = x;
     return out;
   }).filter(Boolean);
   return { kind: 'steps', title: 'Как это делать — пошагово', note: 'Подчёркнутые слова — подсказки: наведи, чтобы прочитать, нажми на предмет, чтобы открыть его карточку.', items, howto: true, ...(HOWTO_CARDS.has(id) ? { view: { type: 'howto' } } : {}) };
