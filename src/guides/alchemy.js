@@ -198,6 +198,7 @@ export function build(m, ctx) {
   const sk = m.skills?.alchemy || {};
   const lvl = sk.level || 0;
   const noMarket = m.mode?.market === false;
+  const bingo = m.mode?.id === 'bingo'; // Bits у Elizabeth на Bingo не тратятся (вики Booster_Cookie)
   const effects = m.effects || {};
   const active = new Map((effects.active || []).map(e => [e.id, e]));
   const god = godActive(effects);
@@ -231,9 +232,9 @@ export function build(m, ctx) {
     note: 'Зелья — это временные статы. Время уходит, только пока ты в игре.',
     items: [
       { text: god ? 'God Potion действует' : 'God Potion не действует', done: god, item: 'GOD_POTION_2',
-        hint: god ? undefined : tx`Самое важное зелье: почти все баффы сразу на ${hm(hours * 3600)}. Стоит 1 500 Bits у Elizabeth${godPrice ? tx` или ${short(godPrice)} на аукционе` : ''}.` },
+        hint: god ? undefined : bingo ? tx`Самое важное зелье: почти все баффы сразу на ${hm(hours * 3600)}. На Bingo за Bits его не купить.` : tx`Самое важное зелье: почти все баффы сразу на ${hm(hours * 3600)}. Стоит 1 500 Bits у Elizabeth${godPrice ? tx` или ${short(godPrice)} на аукционе` : ''}.` },
       { text: cookie ? 'Booster Cookie действует' : 'Booster Cookie не действует', done: cookie, item: 'BOOSTER_COOKIE',
-        hint: cookie ? undefined : tx`Опыт быстрее, +${COOKIE_BUFF.magicFind} Magic Find и Bits, на которые покупают God Potion.${cookiePrice ? tx` Сейчас ${short(cookiePrice)} на Bazaar.` : ''}` },
+        hint: cookie ? undefined : bingo ? tx`Опыт быстрее и +${COOKIE_BUFF.magicFind} Magic Find.` : tx`Опыт быстрее, +${COOKIE_BUFF.magicFind} Magic Find и Bits, на которые покупают God Potion.${cookiePrice ? tx` Сейчас ${short(cookiePrice)} на Bazaar.` : ''}` },
       { text: tx`Alchemy ${lvl} из 50: зелья дольше на ${lvl}%, +${alchemyInt(lvl)} Intelligence`, done: lvl >= 50,
         hint: lvl < 50 && sk.xpForNext ? tx`До ${lvl + 1}: ${fmt(sk.xpForNext - (sk.xpCurrent || 0))} XP` : undefined },
       { text: bag.length ? tx`Potion Bag: ${bag.length} ${plural(bag.length, 'зелье', 'зелья', 'зелий')}` : 'Potion Bag пуст или закрыт в API', done: bag.length > 0,
@@ -291,7 +292,7 @@ export function build(m, ctx) {
     rows: [
       ['Что даёт', 'Почти все зелья сразу и на максимуме: 32 эффекта, в том числе Strength VIII, Critical IV, Magic Find IV', 'Опыт всех скиллов +25%, +10 Magic Find, Bits, команды /ah и /bz из любого места, монеты не теряются при смерти'],
       ['Сколько длится', tx`12 ч на Alchemy 0, 24 ч на Alchemy 50. У тебя ${hm(hours * 3600)}${parrot ? ', Parrot добавляет до 20%' : ''}. Можно пить подряд, время складывается до 192 ч. На Private Island время не идёт`, '4 дня, идёт и когда ты не в игре. Можно съесть несколько подряд'],
-      ['Где взять', noMarket ? '1 500 Bits у Elizabeth в Community Center' : '1 500 Bits у Elizabeth в Community Center или аукцион', '325 SkyBlock Gems у Elizabeth или Bazaar. Первый — бесплатно, раз на аккаунт'],
+      ['Где взять', bingo ? 'На Bingo Bits у Elizabeth не тратятся: за Bits God Potion не купить' : noMarket ? '1 500 Bits у Elizabeth в Community Center' : '1 500 Bits у Elizabeth в Community Center или аукцион', bingo ? 'На Bingo — за Security Quest' : '325 SkyBlock Gems у Elizabeth или Bazaar. Первый — бесплатно, раз на аккаунт'], // вики Booster_Cookie
       ...(noMarket ? [] : [['Цена сейчас', godPrice ? tx`${short(godPrice)}, это ${short(perHour)} в час игры` : '—', cookiePrice ? tx`${short(cookiePrice)}, это ${short(cookiePrice / 96)} в час` : '—']]),
     ],
   });

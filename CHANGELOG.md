@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.106
+- guides/howto `howtoSection(id, mode)`: шаги с Bazaar и аукционом помечены `market(step, alt)` — без рынка (Ironman, Stranded, Bingo) заменяются или убираются (Forge, Minions, Essence, Dungeons-дроп, Diana); «Купи God Potion за Bits» — не на Bingo (`notBingo`, вики Booster_Cookie). guides/index передаёт `member.mode`.
+- guides/alchemy: на Bingo God Potion не за Bits (подсказки и таблица «Где взять»).
+- Stranded (только Private Island и Garden, вики Stranded): Trophy — шаг «Crimson Isle недоступен», Mining — без Crystal Nucleus. Alchemy на Bingo: Booster Cookie — за Security Quest (вики Booster_Cookie).
+- guides/mining: «Пройди первый Crystal Nucleus» — только с входом в Crystal Hollows (Mining 12 и HotM 4 из справочника, progress-facts `island:crystal_hollows`).
+- guides/trophy: до Combat 22 (вход на Crimson Isle из справочника) и без пойманных Trophy Fish — один шаг «Открой Crimson Isle», без советов про лаву.
+
 ## 0.5.105
 - guides/diana-view `dianaMoney`: первая нора цепочки — только стрелка (вики Griffin_Burrows), доход со 100 нор × (цепочка − 1) / цепочка (`filledShare`: Ancestral 3/4, Archaic 5/6, Deific 7/8; Erudite +2 норы не учитывается). Раньше доход был завышен на 33 / 20 / 14%. market/methods (Diana) — то же, и без Griffin.
 - guides/diana-view `mobsView`: без Griffin мобы не «выходят у тебя» и без «у тебя N%», плашка «нужен Griffin <редкость>». `griffinView`: Taming для улучшения у Kat — из справочника (`kat.reqNode`), плашка «нужен Taming N», если не хватает.

@@ -4,6 +4,10 @@ import { tx } from '../../i18n/msg.js';
 // Названия предметов, NPC и мест — по-английски, как в игре: на сайте они становятся ссылками с подсказками.
 
 const step = (title, text, items) => ({ title, text, ...(items ? { items } : {}) });
+// Шаг с рынком: без Bazaar и аукциона (Ironman, Stranded, Bingo — lib/profile-mode.js) заменяется на alt, null — убирается
+const market = (s, alt) => ({ ...s, noMarket: alt });
+// Шаг, которого нет на Bingo (Bits у Elizabeth там не тратятся — вики Booster_Cookie)
+const notBingo = s => ({ ...s, bingo: null });
 
 const SLAYER = [
   step('Возьми квест', 'Поговори с Maddox the Slayer в Hub (или позвони по Maddox Batphone), выбери босса и тир, оплати квест.'),
@@ -71,7 +75,7 @@ export const HOWTO = {
     step('Наживка и питомец', 'Положи наживку в Fishing Bag, надень питомца рыбалки (Flying Fish, Ammonite) и броню с Sea Creature Chance.'),
     step('Лови и убивай существ', 'Sea Creature надо убить — опыт и дроп даются за убийство. Thunder и Lord Jawbus сильные: зови друзей или бери хорошее оружие.'),
     step('Сдавай трофеи Odger', 'Trophy Fish неси Odger на вершине Blazing Volcano: он засчитает виды, выдаст награды Trophy Fisher и разделает лишнее на Magmafish.'),
-    step('Продавай дроп', 'Thunder Fragment, Magma Lord Fragment и Radioactive Vial — на Bazaar или аукционе (живые цены — в блоке «Заработок: что продаётся»).', ['THUNDER_SHARDS', 'MAGMA_LORD_FRAGMENT', 'RADIOACTIVE_VIAL']),
+    market(step('Продавай дроп', 'Thunder Fragment, Magma Lord Fragment и Radioactive Vial — на Bazaar или аукционе (живые цены — в блоке «Заработок: что продаётся»).', ['THUNDER_SHARDS', 'MAGMA_LORD_FRAGMENT', 'RADIOACTIVE_VIAL']), null),
   ],
   trophy: [
     step('Возьми лавовую удочку и отправляйся на Crimson Isle', 'Телепорт /warp nether. Трофеи клюют только в лаве Crimson Isle. Charm на удочке поднимает шанс серебра, золота и алмаза.', ['INFERNO_ROD', 'HELLFIRE_ROD']),
@@ -90,7 +94,8 @@ export const HOWTO = {
   forge: [
     step('Открой Forge', 'Телепорт /warp forge. Forge открывается с HotM 2, новые слоты дают уровни HotM.'),
     step('Забери готовое', 'Готовый предмет лежит в слоте, пока его не заберут: слот всё это время простаивает.'),
-    step('Положи выгодный рецепт', 'Что ковать под твой HotM и ритм заходов — в блоке «Выгодно ковать». Материалы покупай на Bazaar или бери из Sacks.'),
+    market(step('Положи выгодный рецепт', 'Что ковать под твой HotM и ритм заходов — в блоке «Выгодно ковать». Материалы покупай на Bazaar или бери из Sacks.'),
+      step('Положи выгодный рецепт', 'Что ковать под твой HotM и ритм заходов — в блоке «Выгодно ковать». Материалы добывай сам и бери из Sacks.')),
     step('Собирай детали бура', 'Двигатель, топливный бак и модуль ставит и снимает Jotraeline Greatforge в той же кузнице. Цепочки рецептов — в блоке «Улучшить бур».', ['MITHRIL_DRILL_ENGINE', 'MITHRIL_FUEL_TANK']),
     step('Ускорь ковку', 'Перк Quick Forge в /hotm сокращает время ковки до 30%.'),
   ],
@@ -117,7 +122,8 @@ export const HOWTO = {
   ],
   minions: [
     step('Выбери дешёвые крафты', 'Таблица «Самые дешёвые следующие крафты» ниже: начинай сверху.'),
-    step('Купи материалы', 'На Bazaar через Buy Order дешевле, чем мгновенная покупка, но нужно подождать.'),
+    market(step('Купи материалы', 'На Bazaar через Buy Order дешевле, чем мгновенная покупка, но нужно подождать.'),
+      step('Собери материалы', 'Материалы для крафта добывай сам или бери из Sacks.')),
     step('Скрафти миньона', 'Меню крафта SkyBlock. Крафт засчитывается сразу: миньона можно поставить на остров или продать.'),
     step('Новый слот — сам', 'Как только уникальных крафтов хватает до следующего порога, слот добавляется автоматически.'),
     step('Улучши миньонов', 'Super Compactor 3000, Diamond Spreading или Flycatcher и вечное топливо (Enchanted Lava Bucket и выше).', ['SUPER_COMPACTOR_3000', 'ENCHANTED_LAVA_BUCKET']),
@@ -142,7 +148,7 @@ export const HOWTO = {
     step('Посмотри, что есть', 'Essence лежат на счёте профиля, а не в инвентаре. Сайт показывает их в разделе «Запасы» → «Essence» и в таблице ниже.'),
     step('Поставь звёзды', 'Меню Essence Crafting: положи предмет, и меню покажет цену следующей звезды. Начни с того, чем пользуешься каждый день: оружие и броня.'),
     step('Купи перки', 'Открой магазин нужной Essence и бери перки по порядку уровней. Wither Essence в первую очередь — на Forbidden-перки: статы навсегда.'),
-    step('Докупай на Bazaar', 'С Catacombs 20 недостающую Essence можно купить на Bazaar (Forest — без требования). Сравни цену звезды с разницей в цене предмета со звёздами и без.', ['ESSENCE_WITHER']),
+    market(step('Докупай на Bazaar', 'С Catacombs 20 недостающую Essence можно купить на Bazaar (Forest — без требования). Сравни цену звезды с разницей в цене предмета со звёздами и без.', ['ESSENCE_WITHER']), null),
   ],
   hunting: [
     step('Пройди обучение в Tangleburg', 'Galatea → Tangleburg: David Hunterborough, потом Alan (Huntaxe), Oden, Albert (Black Hole), Jaeger (сеть) и Auryon (лассо). В конце Kysha покажет фьюжн.', ['VENATOR_GENESIS', 'BASIC_FISHING_NET', 'ABYSMAL_LASSO']),
@@ -159,7 +165,7 @@ export const HOWTO = {
     step('Повторяй каждый день', 'У стола 3 заряда, они возвращаются через 24 часа. Ещё 3 захода в день покупаются за Bits и уровни опыта.'),
   ],
   alchemy: [
-    step('Купи God Potion за Bits', 'Пока действует Booster Cookie, копятся Bits. 1 500 Bits — это God Potion: почти все зелья сразу. Длится 12 часов и растёт с Alchemy: на 50 — 24 часа.', ['GOD_POTION_2']),
+    notBingo(step('Купи God Potion за Bits', 'Пока действует Booster Cookie, копятся Bits. 1 500 Bits — это God Potion: почти все зелья сразу. Длится 12 часов и растёт с Alchemy: на 50 — 24 часа.', ['GOD_POTION_2'])),
     step('В Dungeons бери Dungeon Potion', 'В Catacombs God Potion на паузе. Ophelia в Dungeon Hub продаёт Dungeon Potion.'),
     step('Докупи то, чего нет в God Potion', 'Для Farming — Harvest Harbinger, для Fishing — Mushed Glowy Tonic.'),
     step('Захочешь варить сам — Brewing Stand', 'Продаёт Alchemist в Hub за 30 монет. Как варить и качать Alchemy — ниже.', ['BREWING_STAND_ITEM']),
@@ -221,14 +227,27 @@ HOWTO.diana = [
   step('Возьми Griffin и лопату', 'Надень питомца Griffin (чем выше редкость, тем больше видов мобов) и возьми Ancestral Spade у Diana в Hub.', ['ANCESTRAL_SPADE']),
   step('Найди нору', 'В Hub нажми ПКМ лопатой (Echo): частицы покажут путь к ближайшей норе грифона. Копай нору лопатой.'),
   step('Иди по цепочке', 'Первая нора показывает стрелку к следующей. В каждой следующей — сокровище или мифический моб; убей его, пока не добили другие.'),
-  step('Сдавай и крафти', 'Griffin Feather, Ancient Claw и Mythos Fragment идут на камни Griffin (улучшение у Kat), лопаты и броню. Редкий дроп продавай на аукционе или Bazaar.', ['GRIFFIN_FEATHER', 'ANCIENT_CLAW']),
+  market(step('Сдавай и крафти', 'Griffin Feather, Ancient Claw и Mythos Fragment идут на камни Griffin (улучшение у Kat), лопаты и броню. Редкий дроп продавай на аукционе или Bazaar.', ['GRIFFIN_FEATHER', 'ANCIENT_CLAW']),
+    step('Сдавай и крафти', 'Griffin Feather, Ancient Claw и Mythos Fragment идут на камни Griffin (улучшение у Kat), лопаты и броню.', ['GRIFFIN_FEATHER', 'ANCIENT_CLAW'])),
 ];
 
 /** Секция «Как это делать — пошагово» для гайда (или null). */
 // Гайды, переделанные по «Шаблону гайда v1» (docs/guide-template.md): шаги карточками в ряд
 const HOWTO_CARDS = new Set(['fishing', 'mining', 'trophy', 'combat', 'slayer-zombie', 'slayer-spider', 'slayer-wolf', 'slayer-enderman', 'slayer-blaze', 'slayer-vampire']);
-export function howtoSection(id) {
-  const items = HOWTO[id];
-  if (!items) return null;
+/**
+ * @param {string} id  id гайда
+ * @param {{ id?: string, market?: boolean }} [mode]  тип профиля (lib/profile-mode.js): без рынка шаги с Bazaar и аукционом заменяются
+ */
+export function howtoSection(id, mode) {
+  const all = HOWTO[id];
+  if (!all) return null;
+  const items = all.map(s => {
+    let x = s;
+    if (mode?.id === 'bingo' && 'bingo' in x) x = x.bingo;
+    if (x && mode?.market === false && 'noMarket' in x) x = x.noMarket;
+    if (!x) return null;
+    const { noMarket, bingo, ...out } = x;
+    return out;
+  }).filter(Boolean);
   return { kind: 'steps', title: 'Как это делать — пошагово', note: 'Подчёркнутые слова — подсказки: наведи, чтобы прочитать, нажми на предмет, чтобы открыть его карточку.', items, howto: true, ...(HOWTO_CARDS.has(id) ? { view: { type: 'howto' } } : {}) };
 }

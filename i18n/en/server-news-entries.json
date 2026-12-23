@@ -836,5 +836,9 @@
  "Следующий тир Slayer открывается с нужного уровня Combat: 5, 10, 15 и 25 для Tier V.": "The next Slayer tier unlocks at the required Combat level: 5, 10, 15, and 25 for Tier V.",
  "Diana: честный доход с нор": "Diana: accurate burrow income",
  "Доход с норы в гайде [Diana](guides/diana) и в [Заработке](money) учитывает пустую первую нору цепочки.": "Burrow income in the [Diana](guides/diana) guide and in [Money](money) accounts for the empty first burrow of each chain.",
- "Без Griffin мобы из нор помечены как закрытые, у улучшений Griffin у Kat виден нужный Taming.": "Without a Griffin, burrow mobs are marked as locked, and Griffin upgrades at Kat show the required Taming."
+ "Без Griffin мобы из нор помечены как закрытые, у улучшений Griffin у Kat виден нужный Taming.": "Without a Griffin, burrow mobs are marked as locked, and Griffin upgrades at Kat show the required Taming.",
+ "Гайды учитывают тип профиля": "Guides account for the profile type",
+ "Ironman, Stranded и Bingo: в шагах «Как это делать» нет советов про Bazaar и аукцион.": "Ironman, Stranded and Bingo: the “How to do it” steps no longer suggest the Bazaar or the Auction House.",
+ "На Bingo [Alchemy](guides/alchemy) не предлагает God Potion за Bits: там их не потратить.": "On Bingo, [Alchemy](guides/alchemy) doesn't suggest God Potion for Bits: they can't be spent there.",
+ "[Trophy Fish](guides/trophy) до Combat 22 советует сначала открыть Crimson Isle.": "Below Combat 22, [Trophy Fish](guides/trophy) suggests unlocking Crimson Isle first."
 }
