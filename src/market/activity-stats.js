@@ -9,7 +9,7 @@ import { itemStats } from '../calc/stats.js';
 import { neuForCalc } from '../calc/power.js';
 import { gemStat, slotContent, GEM_STAT } from '../calc/gems.js';
 import { TREES } from '../guides/trees/data.js';
-import { calc } from '../guides/trees/index.js';
+import { calc, activeNodes, disabledNodes } from '../guides/trees/index.js';
 import { tx } from '../../i18n/msg.js';
 import { PET_TIERS } from '../nbt.js';
 import FACTS from '../catalog/data/mining-facts.json' with { type: 'json' };
@@ -38,14 +38,15 @@ const pick4 = s => ({ mining_speed: s?.mining_speed || 0, mining_fortune: s?.min
 
 /** Бонусы узлов HotM к статам добычи гемов и способности кирки: открыта, выбрана (из API). */
 export function hotmGemStats(m, bonus = 0) {
-  const nodes = m?.mining?.nodes || {};
+  const raw = m?.mining?.nodes || {}, nodes = activeNodes(raw);
   // bonus — Blue Cheese Goblin Omelette в бура: +1 уровень всем открытым перкам HotM, сверх предела (вики)
   const env = id => ({ level: Number(nodes[id] || 0) + (Number(nodes[id] || 0) > 0 ? bonus : 0), potm: Number(m?.mining?.potm || 0) });
   const val = id => (Number(nodes[id] || 0) > 0 ? Number(calc(TREES.hotm[id]?.stats?.stat, env(id))) || 0 : 0);
   const hotmLvl = Number(m?.mining?.hotm?.level ?? m?.mining?.hotm ?? 0) || 0;
   const boostDef = TREES.hotm.mining_speed_boost?.stats || {};
   const infDef = TREES.hotm.gemstone_infusion?.stats || {};
-  const unlocked = id => Number(nodes[id] || 0) > 0;
+  // Способность «открыта» по дереву: работает та, что выбрана, а не по выключателю перка
+  const unlocked = id => Number(raw[id] || 0) > 0;
   // Выбранная способность: в API selected_ability.mining (parse/profile.js → mining.ability); нет поля — не знаем
   const selected = m?.mining?.ability ? String(m.mining.ability).toLowerCase() : null;
   return {
@@ -77,9 +78,11 @@ export function hotmGemStats(m, bonus = 0) {
       // Mining Speed Boost — HotM Tier 2 (1 Token of the Mountain): если узел в профиле не записан, считаем открытой с HotM 2 (допущение)
       unlocked: { mining_speed_boost: unlocked('mining_speed_boost') || hotmLvl >= 2, gemstone_infusion: unlocked('gemstone_infusion'), sheer_force: unlocked('sheer_force') },
     },
-    frontLoaded: unlocked('front_loaded'),
+    frontLoaded: nodes.front_loaded > 0,
     professional: Number(nodes.professional || 0),
-    nodes: Object.fromEntries(Object.entries(nodes).map(([k, v]) => [k, Number(v) || 0])),
+    // Купленные уровни (для советов «докачать») и какие из них выключены
+    nodes: Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v !== 'boolean').map(([k, v]) => [k, Number(v) || 0])),
+    nodesOff: disabledNodes(raw),
     potm: Number(m?.mining?.potm || 0),
     powder: m?.mining?.powder || null,
     hotmLvl,
@@ -127,6 +130,19 @@ export function petPerks(pet) {
   return [{ stat: f.stat, value, zone: f.zone || null, drill: !!f.drill, label: tx`${f.perk} (${pet.type === 'SCATHA' ? 'Scatha' : pet.type === 'BAL' ? 'Bal' : pet.type})` }];
 }
 
+/**
+ * Бонусы вещей с условием (справочник gearBonuses): комплект из всех частей и прибавка на своём блоке — в том же виде, что petPerks.
+ * Действуют ли они на маршруте, решает perksOn по зоне и тому, что копаешь.
+ */
+export function gearPerks(items, miningLevel = 0) {
+  const G = FACTS.gearBonuses, own = new Set((items || []).map(it => it?.id).filter(Boolean));
+  const rows = (stats, x, k = 1) => Object.entries(stats).map(([stat, v]) => ({ stat, value: v * k, zone: x.zone || null, on: x.on || null, only: !!x.only, label: x.name || null }));
+  return [
+    ...G.sets.filter(s => s.ids.every(id => own.has(id))).flatMap(s => (s.perMiningLevel ? rows(s.perMiningLevel, s, miningLevel) : rows(s.stats, s))),
+    ...G.items.flatMap(x => x.ids.filter(id => own.has(id)).flatMap(() => rows(x.stats, x))),
+  ];
+}
+
 const BLUE_CHEESE = 'GOBLIN_OMELETTE_BLUE_CHEESE';
 function selection(m, tool, armor, equip, pet, base, h0) {
   // Blue Cheese Goblin Omelette работает, пока бур с ним в руке: тогда HotM на уровень выше
@@ -147,6 +163,7 @@ function selection(m, tool, armor, equip, pet, base, h0) {
     speed: s.mining_speed || 0, mf: s.mining_fortune || 0, gf: s.gemstone_fortune || 0,
     fortune: (s.mining_fortune || 0) + (s.gemstone_fortune || 0), pristine: s.pristine || 0,
     perks: pet?.pet ? petPerks(pet.pet) : [], sources: rows,
+    gear: gearPerks([tool.it, ...(armor?.items || []), ...(equip?.items || [])], Number(m?.skills?.mining?.level) || 0),
     // скорость только на гемах (Lapidary, Professional): Mining Speed Boost её не умножает
     gemOnlySpeed: (lap?.mining_speed || 0) + (h.gemOnlySpeed || 0),
     metalSpeed: h.metalSpeed || 0, dmf: s.dwarven_metal_fortune || 0, miningSpread: s.mining_spread || 0,
@@ -169,7 +186,7 @@ const statsMemo = new WeakMap();
 /**
  * Статы под маршрут (route: { strength, zone }): вещи выбираются по реальной добыче этого гема в этой зоне —
  * с порогами тиков, способностью и перками питомцев, а не по условным баллам. Без route — Ruby 2500 без зоны.
- * route.metal (MITHRIL_ORE, UMBER, TUNGSTEN, GLACITE) — то же для Dwarven Metals.
+ * route.gem (RUBY, AMBER…) — для вещей, которые действуют только на своём геме. route.metal (MITHRIL_ORE, UMBER, TUNGSTEN, GLACITE) — то же для Dwarven Metals.
  */
 export function gemMiningStats(m, constants = {}, route = null) {
   if (!m?.inv || m.inv.apiDisabled) return null;
@@ -177,7 +194,7 @@ export function gemMiningStats(m, constants = {}, route = null) {
   const byC = statsMemo.get(m) || statsMemo.set(m, new WeakMap()).get(m);
   const key = constants && typeof constants === 'object' ? constants : statsMemo;
   const byR = byC.get(key) || byC.set(key, new Map()).get(key);
-  const rk = route ? `${route.strength}|${route.zone || ''}|${route.metal || ''}` : '';
+  const rk = route ? `${route.strength}|${route.zone || ''}|${route.metal || ''}|${route.gem || ''}` : '';
   if (byR.has(rk)) return byR.get(rk);
   const out = gemMiningStatsRaw(m, constants, route || { strength: 2500, zone: null });
   byR.set(rk, out);
@@ -204,7 +221,7 @@ function gemMiningStatsRaw(m, constants, route) {
   const works = id => (metal ? FACTS.abilities[id]?.metals : FACTS.abilities[id]?.gems);
   const abilityUsed = a.selected ? (works(a.selected) ? a.selected : null) : a.unlocked.mining_speed_boost ? 'mining_speed_boost' : null;
   const full = sel => ({ ...sel, ability: { used: abilityUsed } });
-  const yieldOf = sel => metal ? metalPerHour(full(sel), route.metal) : gemRoughPerHour(full(sel), route.strength, {}, { zone: route.zone });
+  const yieldOf = sel => metal ? metalPerHour(full(sel), route.metal) : gemRoughPerHour(full(sel), route.strength, {}, { zone: route.zone, gem: route.gem });
   // Начинаем с баллов (быстрый старт), потом по очереди меняем инструмент, броню, Equipment и питомца на тот,
   // с которым больше добычи на этом маршруте; два прохода (замена одного места меняет выгоду другого)
   let pick = { tool: byScore(tools)[0], armor: pickBy(kit.armors), equip: pickBy(kit.equips), pet: pickBy(kit.pets) };
@@ -234,8 +251,8 @@ function gemMiningStatsRaw(m, constants, route) {
     { text: best.tool.name, item: best.tool.id },
     best.armor ? { text: best.armor } : null,
     best.petObj ? { text: best.pet, item: tx`${best.petObj.type};${PET_TIERS.indexOf(best.petObj.tier)}` } : null,
-    { text: tx`Mining Speed ${fmt(metal ? metalStats(best).speed : best.speed)}` },
-    { text: tx`Fortune ${fmt(metal ? metalStats(best).fortune : best.fortune)}` },
+    { text: tx`Mining Speed ${fmt(metal ? metalStats(best, route.metal).speed : best.speed)}` },
+    { text: tx`Fortune ${fmt(metal ? metalStats(best, route.metal).fortune : best.fortune)}` },
     metal && best.miningSpread ? { text: tx`Mining Spread ${fmt(best.miningSpread)}` } : null,
     best.pristine && !metal ? { text: tx`Pristine ${fmt1(best.pristine)}` } : null,
     !same ? { text: 'лучшее из твоих вещей, не обязательно надетое', typical: true } : null,
@@ -245,18 +262,22 @@ function gemMiningStatsRaw(m, constants, route) {
   return {
     ...best,
     ability: { ...a, used: abilityUsed, assumed: abilityAssumed },
-    frontLoaded: h.frontLoaded, professional: h.professional, nodes: h.nodes, potm: h.potm, powder: h.powder, hotmLvl: h.hotmLvl,
+    frontLoaded: h.frontLoaded, professional: h.professional, nodes: h.nodes, nodesOff: h.nodesOff, potm: h.potm, powder: h.powder, hotmLvl: h.hotmLvl,
     worn: same ? null : worn, wornSame: !!same, basis,
   };
 }
 
-/** Перки с условием, которые действуют на этом маршруте (зона, дрель). */
+/** Перки питомца и бонусы вещей с условием, которые действуют на этом маршруте (зона, дрель, что копаешь). only_speed — часть mining_speed, которую не умножает Mining Speed Boost. */
 export function perksOn(st, route = {}) {
-  const out = { pristine: 0, gemstone_fortune: 0, mining_fortune: 0, mining_speed: 0 };
-  for (const p of st.perks || []) {
-    if (p.zone && p.zone !== route.zone) continue;
+  const out = { pristine: 0, gemstone_fortune: 0, mining_fortune: 0, mining_speed: 0, only_speed: 0 };
+  // Зоны Crystal Hollows — все места гемов, кроме Glacite Tunnels
+  const inHollows = !!route.zone && !route.metal && route.zone !== 'Glacite Tunnels';
+  for (const p of [...(st.perks || []), ...(st.gear || [])]) {
+    if (p.zone && p.zone !== route.zone && !(p.zone === 'Crystal Hollows' && inHollows)) continue;
+    if (p.on && !p.on.includes(route.metal || route.gem) && !(p.on.includes('GEMS') && !route.metal)) continue;
     if (p.drill && !st.tool?.drill) continue;
     out[p.stat] = (out[p.stat] || 0) + p.value;
+    if (p.only && p.stat === 'mining_speed') out.only_speed += p.value;
   }
   return out;
 }
@@ -276,11 +297,11 @@ function coldMissing(m, items) {
   const max = Object.fromEntries(FACTS.cold.sources.map(x => [x.id, x]));
   const shards = (m?.extras?.attributes || []).find(a => a.id === 'cold_resistance')?.n || 0;
   const skin = Number(m?.perks?.frozen_skin?.level ?? m?.perks?.frozen_skin) || 0;
-  const lvl = id => Number(m?.skills?.[id]?.level) || 0, nodes = m?.mining?.nodes || {};
+  const lvl = id => Number(m?.skills?.[id]?.level) || 0, nodes = activeNodes(m?.mining?.nodes);
   const hotm = Number(m?.mining?.hotm?.level ?? m?.mining?.hotm ?? 0) || 0;
   return [
     lvl('enchanting') >= max.ice_cold.enchanting && iceCold(items).sum < max.ice_cold.max ? 'ice_cold' : null,
-    hotm >= max.warm_heart.hotm && ((Number(nodes.warm_heart) || 0) < max.warm_heart.levels || nodes.toggle_warm_heart === false) ? 'warm_heart' : null,
+    hotm >= max.warm_heart.hotm && (nodes.warm_heart || 0) < max.warm_heart.levels ? 'warm_heart' : null,
     skin < max.frozen_skin.levels ? 'frozen_skin' : null,
     lvl('hunting') >= max.cold_resistance.hunting && shardLevel(shards, max.cold_resistance.stacks) < max.cold_resistance.stacks.length ? 'cold_resistance' : null,
     'potion',
@@ -295,10 +316,10 @@ const shardLevel = (n, stacks) => { let l = 0; for (const k of stacks) { if ((n 
  */
 export function coldPerks(m, bonus = 0) {
   const src = Object.fromEntries(FACTS.cold.sources.map(x => [x.id, x]));
-  const nodes = m?.mining?.nodes || {}, wh = Number(nodes.warm_heart) || 0;
+  const wh = activeNodes(m?.mining?.nodes).warm_heart || 0;
   const skin = Number(m?.perks?.frozen_skin?.level ?? m?.perks?.frozen_skin) || 0;
   const shards = (m?.extras?.attributes || []).find(a => a.id === 'cold_resistance')?.n || 0;
-  return (wh > 0 && nodes.toggle_warm_heart !== false ? (wh + bonus) * src.warm_heart.perLevel : 0) + Math.min(skin, src.frozen_skin.levels) * src.frozen_skin.perLevel
+  return (wh > 0 ? (wh + bonus) * src.warm_heart.perLevel : 0) + Math.min(skin, src.frozen_skin.levels) * src.frozen_skin.perLevel
     + Math.min(Number(m?.reaperPeppers) || 0, src.reaper_pepper.levels) * src.reaper_pepper.perLevel + shardLevel(shards, src.cold_resistance.stacks) * src.cold_resistance.perLevel;
 }
 
@@ -349,7 +370,7 @@ const coldMean = (points, f) => points.reduce((a, x) => a + f(1 - x), 0) / point
  */
 export function gemRoughPerHour(st, strength = 2500, extra = {}, route = {}) {
   const pk = perksOn(st, route);
-  const speed = st.speed + (extra.speed || 0) + pk.mining_speed;
+  const speed = st.speed + (extra.speed || 0) + (extra.onlySpeed || 0) + pk.mining_speed;
   const fortune = st.fortune + (extra.fortune || 0) + pk.gemstone_fortune + pk.mining_fortune;
   const pristine = st.pristine + (extra.pristine || 0) + pk.pristine;
   const uptime = extra.uptime ?? route.uptime ?? FACTS.uptime.default;
@@ -361,7 +382,7 @@ export function gemRoughPerHour(st, strength = 2500, extra = {}, route = {}) {
   let avg = rough(speed, fortune, pristine);
   if (ability === 'mining_speed_boost' && st.boost) {
     const dur = st.boostSec || 0;
-    const only = Math.min(speed, st.gemOnlySpeed || 0);
+    const only = Math.max(0, Math.min(speed, (st.gemOnlySpeed || 0) + pk.only_speed + (extra.onlySpeed || 0)));
     avg = (dur * rough((speed - only) * (1 + st.boost / 100) + only, fortune, pristine) + (120 - dur) * avg) / 120;
   } else if (ability === 'gemstone_infusion' && (st.tool?.infusion ?? st.tool?.drill)) {
     const g = st.drillGems || {};
@@ -381,8 +402,11 @@ export function nextTick(speed, strength) {
   return { ticks, next: ticks - 1, speed: need, missing: need - speed };
 }
 
-/** Статы на Dwarven Metals: без скорости и Fortune, которые действуют только на гемах, с Metal Head и Strong Arm. */
-export const metalStats = st => ({ speed: st.speed - (st.gemOnlySpeed || 0) + (st.metalSpeed || 0), fortune: (st.mf || 0) + (st.dmf || 0) });
+/** Статы на Dwarven Metals (id): без скорости и Fortune, которые действуют только на гемах, с Metal Head, Strong Arm и бонусами вещей в зоне этого металла. */
+export function metalStats(st, id = null) {
+  const pk = id ? perksOn({ gear: st.gear }, { metal: id, zone: FACTS.metals.blocks[id].zone }) : { mining_speed: 0, mining_fortune: 0 };
+  return { speed: st.speed - (st.gemOnlySpeed || 0) + (st.metalSpeed || 0) + pk.mining_speed, fortune: (st.mf || 0) + (st.dmf || 0) + pk.mining_fortune };
+}
 
 /**
  * Dwarven Metals в час по своим вещам. Время блока — та же формула тиков, что у гемов; с блока падает drops штук × (1 + Fortune/100),
@@ -391,7 +415,7 @@ export const metalStats = st => ({ speed: st.speed - (st.gemOnlySpeed || 0) + (s
  */
 export function metalPerHour(st, id, { uptime = FACTS.uptime.default } = {}) {
   const kinds = FACTS.metals.blocks[id].kinds;
-  const { speed, fortune } = metalStats(st);
+  const { speed, fortune } = metalStats(st, id);
   const spread = st.miningSpread || 0;
   const drops = kinds.reduce((a, k) => a + k.drops, 0) * (1 + fortune / 100);
   const cold = FACTS.metals.blocks[id].cold ? tunnelCold(st.cold || 0).points : NO_COLD;
@@ -411,4 +435,4 @@ export function metalPerHour(st, id, { uptime = FACTS.uptime.default } = {}) {
 
 /** Блоков гема в час (без Fortune и Pristine): столько раз бросается шанс входа в Glacite Mineshaft. */
 export const gemBlocksPerHour = (st, strength, extra = {}, route = {}) =>
-  gemRoughPerHour({ ...st, fortune: 0, pristine: 0, drillGems: {}, perks: (st.perks || []).filter(p => p.stat === 'mining_speed') }, strength, { speed: extra.speed, uptime: extra.uptime, cold: extra.cold }, route) / 4;
+  gemRoughPerHour({ ...st, fortune: 0, pristine: 0, drillGems: {}, perks: (st.perks || []).filter(p => p.stat === 'mining_speed'), gear: (st.gear || []).filter(p => p.stat === 'mining_speed') }, strength, { speed: extra.speed, uptime: extra.uptime, cold: extra.cold }, route) / 4;

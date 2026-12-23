@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-hotm', date: '2026-12-23', kind: 'fix', title: 'Добыча учитывает выключенные перки HotM',
+    items: [
+      'Исправлена ошибка в расчёте [Заработка](money): выключенные перки HotM и Quick Forge считались включёнными.',
+      'Доход с гемов учитывает +800 Mining Speed у Gemstone Drill и бонусы гемового Equipment.',
+      'У комплектов Mithril и Titanium Equipment считается бонус в Dwarven Mines.',
+    ],
+  },
+  {
     id: '2026-12-23-setup', date: '2026-12-23', kind: 'new', title: 'Как открыть профиль для сайта',
     items: [
       '[Гайд](guides/setup#how) с роликом показывает пять переключателей в настройках SkyBlock, которые открывают профиль.',

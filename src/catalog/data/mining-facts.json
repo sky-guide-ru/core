@@ -17,6 +17,26 @@
     "BAL": { "perk": "Furnace", "stat": "pristine", "perLevel": { "RARE": 0.02, "EPIC": 0.02, "LEGENDARY": 0.03 }, "zone": "Magma Fields",
       "src": "https://hypixelskyblock.minecraft.wiki/w/Pristine (Conditional: Bal Pet Furnace); Rare 0.02 — NEU petnums BAL RARE otherNums; Common/Uncommon не проверено" }
   },
+  "gearBonuses": {
+    "checked": "2026-12-23",
+    "note": "бонусы вещей с условием: в строку статов описания они не входят. zone — остров или зона, где бонус действует; on — что копаешь (GEMS — любой гем); only — прибавка только на своём блоке, Mining Speed Boost её не умножает (https://hypixelskyblock.minecraft.wiki/w/Mining_Speed)",
+    "sets": [
+      { "name": "True Dwarf", "ids": ["TITANIUM_NECKLACE", "TITANIUM_CLOAK", "TITANIUM_BELT", "TITANIUM_GAUNTLET"], "zone": "Dwarven Mines", "stats": { "mining_speed": 50, "mining_fortune": 40 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Titanium_Equipment (в Glacite Tunnels не действует)" },
+      { "name": "Dwarf Wannabe", "ids": ["MITHRIL_NECKLACE", "MITHRIL_CLOAK", "MITHRIL_BELT", "MITHRIL_GAUNTLET"], "zone": "Dwarven Mines", "stats": { "mining_speed": 30, "mining_fortune": 5 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Mithril_Equipment (в Glacite Tunnels не действует)" },
+      { "name": "Gemstone Gatherer", "ids": ["AMBER_NECKLACE", "SAPPHIRE_CLOAK", "JADE_BELT", "AMETHYST_GAUNTLET"], "zone": "Crystal Hollows", "stats": { "mining_fortune": 25 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Amber_Necklace" },
+      { "name": "Expert Miner", "ids": ["GLACITE_HELMET", "GLACITE_CHESTPLATE", "GLACITE_LEGGINGS", "GLACITE_BOOTS"], "perMiningLevel": { "mining_speed": 2 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite_Armor" }
+    ],
+    "items": [
+      { "ids": ["TITANIUM_NECKLACE", "TITANIUM_CLOAK", "TITANIUM_BELT", "TITANIUM_GAUNTLET"], "on": ["MITHRIL_ORE", "TITANIUM_ORE"], "stats": { "mining_fortune": 10 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Titanium_Belt" },
+      { "ids": ["MITHRIL_NECKLACE", "MITHRIL_CLOAK", "MITHRIL_BELT", "MITHRIL_GAUNTLET"], "on": ["MITHRIL_ORE"], "stats": { "mining_fortune": 5 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Mithril_Belt" },
+      { "ids": ["AMBER_NECKLACE"], "on": ["AMBER"], "stats": { "mining_fortune": 30 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Amber_Necklace" },
+      { "ids": ["SAPPHIRE_CLOAK"], "on": ["SAPPHIRE"], "stats": { "mining_fortune": 30 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Sapphire_Cloak" },
+      { "ids": ["JADE_BELT"], "on": ["JADE"], "stats": { "mining_fortune": 30 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Jade_Belt" },
+      { "ids": ["AMETHYST_GAUNTLET"], "on": ["AMETHYST"], "stats": { "mining_fortune": 30 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Amethyst_Gauntlet" },
+      { "ids": ["GEMSTONE_DRILL_1", "GEMSTONE_DRILL_2", "GEMSTONE_DRILL_3", "GEMSTONE_DRILL_4"], "on": ["GEMS"], "only": true, "stats": { "mining_speed": 800 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Gemstone_Drill" }
+    ],
+    "missing": "не считаем: Absorb у Armor of Yog (зависит от числа убитых Yog), Mineralworks (Mining Spread на руду и блоки, на Dwarven Metals не проверено), Mining Fortune кирок Titanium на Titanium Ore"
+  },
   "enchants": {
     "lapidary": { "perLevel": { "gemstone_fortune": 10, "mining_speed": 20 }, "when": "только при добыче гемов", "inLore": true, "inLoreSrc": "живые вещи 14.12.2026: Titanium Drill DR-X655 и Gemstone Gauntlet (своего Gemstone Fortune нет) с Lapidary V показывают Gemstone Fortune +50", "src": "https://hypixelskyblock.minecraft.wiki/w/Lapidary" }
   },
@@ -57,11 +77,11 @@
     "checked": "2026-12-23",
     "note": "blocks: strength — Block Strength, drops — штук с блока до Fortune, breakingPower — нужная Breaking Power. Доли видов блока на вики нет. observedPerHour — среднее по игрокам с модом SkyCofl.",
     "blocks": {
-      "MITHRIL_ORE": { "breakingPower": 4, "kinds": [{ "name": "Cyan Hardened Clay, Gray Wool", "strength": 500, "drops": 1 }, { "name": "Prismarine", "strength": 800, "drops": 2 }, { "name": "Light Blue Wool", "strength": 1500, "drops": 5 }],
+      "MITHRIL_ORE": { "zone": "Dwarven Mines", "breakingPower": 4, "kinds": [{ "name": "Cyan Hardened Clay, Gray Wool", "strength": 500, "drops": 1 }, { "name": "Prismarine", "strength": 800, "drops": 2 }, { "name": "Light Blue Wool", "strength": 1500, "drops": 5 }],
         "observedPerHour": 129000, "observedSrc": "https://sky.coflnet.com/tasks/mithril-mining (695 ч, 559 игроков: Enchanted Mithril 770 и Mithril 5,7 тыс.)", "src": "https://hypixelskyblock.minecraft.wiki/w/Mithril" },
-      "UMBER": { "breakingPower": 9, "cold": true, "kinds": [{ "name": "Hardened Clay", "strength": 5600, "drops": 1 }, { "name": "Brown Hardened Clay", "strength": 5600, "drops": 2 }, { "name": "Red Sandstone", "strength": 5600, "drops": 3 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Umber" },
-      "TUNGSTEN": { "breakingPower": 9, "cold": true, "kinds": [{ "name": "Cobblestone", "strength": 5600, "drops": 1 }, { "name": "Clay", "strength": 5600, "drops": 3 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Tungsten" },
-      "GLACITE": { "breakingPower": 9, "cold": true, "kinds": [{ "name": "Packed Ice", "strength": 6000, "drops": 1 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite (число штук с блока не указано, берём 1)" }
+      "UMBER": { "zone": "Glacite Tunnels", "breakingPower": 9, "cold": true, "kinds": [{ "name": "Hardened Clay", "strength": 5600, "drops": 1 }, { "name": "Brown Hardened Clay", "strength": 5600, "drops": 2 }, { "name": "Red Sandstone", "strength": 5600, "drops": 3 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Umber" },
+      "TUNGSTEN": { "zone": "Glacite Tunnels", "breakingPower": 9, "cold": true, "kinds": [{ "name": "Cobblestone", "strength": 5600, "drops": 1 }, { "name": "Clay", "strength": 5600, "drops": 3 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Tungsten" },
+      "GLACITE": { "zone": "Glacite Tunnels", "breakingPower": 9, "cold": true, "kinds": [{ "name": "Packed Ice", "strength": 6000, "drops": 1 }], "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite (число штук с блока не указано, берём 1)" }
     },
     "tools": { "DIAMOND_PICKAXE": 4, "FRACTURED_MITHRIL_PICKAXE": 5, "BANDAGED_MITHRIL_PICKAXE": 5, "RUSTY_TITANIUM_PICKAXE": 5, "BINGONIMBUS_2000": 7, "MITHRIL_PICKAXE": 5, "REFINED_MITHRIL_PICKAXE": 5, "TITANIUM_PICKAXE": 6, "REFINED_TITANIUM_PICKAXE": 6, "PICKONIMBUS": 8, "GEMSTONE_GAUNTLET": 8, "MITHRIL_DRILL_1": 5, "MITHRIL_DRILL_2": 6, "GEMSTONE_DRILL_1": 7, "GEMSTONE_DRILL_2": 8, "GEMSTONE_DRILL_3": 9, "GEMSTONE_DRILL_4": 9, "TITANIUM_DRILL_1": 7, "TITANIUM_DRILL_2": 8, "TITANIUM_DRILL_3": 9, "TITANIUM_DRILL_4": 9, "DIVAN_DRILL": 10 },
     "toolsSrc": "Breaking Power — NEU-REPO, лор предметов, 23.12.2026",

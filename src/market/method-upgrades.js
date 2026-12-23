@@ -15,7 +15,7 @@ import { calc } from '../guides/trees/index.js';
 import { classify, reforgeFits } from '../analysis/item-upgrades.js';
 import { petStats } from '../calc/stats.js';
 import { farmingPet, generalFarmingFortune, loreFarmingFortune, petFortune, setBonusOf } from './crop-fortune.js';
-import { petPerks } from './activity-stats.js';
+import { petPerks, gearPerks } from './activity-stats.js';
 import { extractRecipes } from './util.js';
 import { sellValue } from './flips.js';
 import { tx } from '../../i18n/msg.js';
@@ -63,6 +63,16 @@ function hotmSteps(st) {
     const def = TREES.hotm[n.id];
     if (!def?.max || !def.stats?.stat) continue;
     const cur = Number(nodes[n.id] || 0);
+    // Куплен, но выключен: включить — бесплатно, докачивать до этого незачем
+    if ((st.nodesOff || []).includes(n.id)) {
+      const v = Number(calc(def.stats.stat, { level: cur, potm: st.potm || 0 })) || 0;
+      if (v > 0) out.push({
+        title: tx`Включить ${def.name} в HotM`, why: tx`+${fmtNum(v)} ${n.stat}`, need: 'перк куплен, но выключен в дереве', cost: 0,
+        guide: { path: 'guides/mining', text: 'Гайд Mining → HotM' }, patch: { gemExtra: { [n.key]: v } }, short: 'Включить',
+        slot: { id: tx`hotm-${n.id}`, group: 'HotM', label: def.name, cur: 'выключен' },
+      });
+      continue;
+    }
     // Узел ещё не открыт и HotM низкий — до него не дотянуться одной прокачкой
     if (cur >= def.max || (cur === 0 && (st.hotmLvl || 0) < 7)) continue;
     const at = level => (level > 0 ? Number(calc(def.stats.stat, { level, potm: st.potm || 0 })) || 0 : 0);
@@ -195,7 +205,10 @@ function drillStep(ctx, sh, st) {
   for (const id of DRILLS) {
     const nxt = loreStats(ctx, { id });
     const d = gemDelta(nxt, now);
-    if (!Object.keys(d).length || gemWeight(d) <= 0) continue;
+    // Gemstone Drill даёт скорость только на гемах (gearBonuses): с другим буром она пропадёт
+    const only = [id, it.id].map(x => gearPerks([{ id: x }]).filter(p => p.only && p.stat === 'mining_speed').reduce((a, p) => a + p.value, 0));
+    const lost = only[0] - only[1], full = lost ? { ...d, speed: (d.speed || 0) + lost } : d;
+    if (!Object.keys(d).length || gemWeight(full) <= 0) continue;
     const slots = x => (String((ctx.items?.get?.(x)?.lore || []).find(l => /Gemstones:/.test(l)) || '').match(/\[/g) || []).length;
     const more = slots(id) - slots(it.id);
     const paths = drillPaths(ctx, sh, id, it.id, st.hotmLvl || 0);
@@ -205,12 +218,12 @@ function drillStep(ctx, sh, st) {
       : p.sell ? tx`Auction House ${fmtNum(p.cash)}, старый бур продать ≈${fmtNum(p.sell)}` : tx`Auction House ${fmtNum(p.cash)}`);
     return {
       title: tx`${ctx.name?.(id) || id} вместо ${ctx.name?.(it.id) || it.id}`,
-      why: more > 0 ? tx`${gemWhy(d)}, слотов для камней +${more} (открыть и заполнить — отдельно)` : gemWhy(d),
+      why: more > 0 ? tx`${gemWhy(full)}, слотов для камней +${more} (открыть и заполнить — отдельно)` : gemWhy(full),
       need: paths.length ? paths.map(pathText).join('; или ') + '. Двигатель и камни переставить.' : 'Forge (Dwarven Mines) или Auction House; двигатель и камни переставить',
       item: id,
       cost: best ? best.net : null, cash: best ? best.cash : null, paths,
       guide: { path: 'guides/mining', text: 'Гайд Mining → Equipment' },
-      patch: { gemExtra: d },
+      patch: { gemExtra: lost ? { ...d, onlySpeed: lost } : d },
       short: ctx.name?.(id) || id,
       slot: { id: 'drill', group: 'Инструмент', label: 'Бур', cur: ctx.name?.(it.id) || st.tool?.name || it.id, curItem: it.id },
     };

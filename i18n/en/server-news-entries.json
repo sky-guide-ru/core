@@ -907,5 +907,9 @@
  "Доход с Catacombs в [Заработке](money) учитывает недавние заходы игрока и его лучшее время этажа.": "Catacombs income in [Money](money) uses the player's recent runs and best floor time.",
  "Обычный темп F5, F7 и Kuudra Basic снижен: он был завышен.": "The usual pace for F5, F7 and Kuudra Basic is lower: it was overestimated.",
  "Время в шахте ограничено холодом, а трупы и лут зависят от перков и вех Frozen Corpse.": "Time inside a Mineshaft is limited by Cold; corpses and loot depend on perks and Frozen Corpse milestones.",
- "Доход с гемов, Umber и Tungsten в Glacite Tunnels учитывает холод и Cold Resistance игрока.": "Income from gems, Umber and Tungsten in the Glacite Tunnels accounts for Cold and the player's Cold Resistance."
+ "Доход с гемов, Umber и Tungsten в Glacite Tunnels учитывает холод и Cold Resistance игрока.": "Income from gems, Umber and Tungsten in the Glacite Tunnels accounts for Cold and the player's Cold Resistance.",
+ "Добыча учитывает выключенные перки HotM": "Mining accounts for disabled HotM perks",
+ "Исправлена ошибка в расчёте [Заработка](money): выключенные перки HotM и Quick Forge считались включёнными.": "Fixed a calculation error in [Money](money): disabled HotM perks and Quick Forge were counted as enabled.",
+ "Доход с гемов учитывает +800 Mining Speed у Gemstone Drill и бонусы гемового Equipment.": "Gem income accounts for the Gemstone Drill's +800 Mining Speed and Gemstone Equipment bonuses.",
+ "У комплектов Mithril и Titanium Equipment считается бонус в Dwarven Mines.": "The Mithril and Titanium Equipment set bonuses now count in the Dwarven Mines."
 }

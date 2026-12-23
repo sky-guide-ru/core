@@ -4,6 +4,7 @@ import { forgeFlips, planForge } from './flips.js';
 import { extractRecipes, nameOf } from './util.js';
 import { checkCrafttext } from './requirements.js';
 import { tx } from '../../i18n/msg.js';
+import { activeNodes } from '../guides/trees/index.js';
 
 const lvl = x => Number((x && typeof x === 'object' ? x.level : x) || 0);
 export const hotmOf = m => lvl(m?.mining?.hotm);
@@ -23,7 +24,7 @@ export function forgeSlots(m, override) {
 /** Quick Forge: 10% + 0,5% за уровень перка, на 20 уровне сразу 30% (как в игре: 19 уровень даёт 19,5%). */
 export function quickForgeOf(m, override) {
   if (override != null) return override;
-  const q = Number(m?.mining?.nodes?.quick_forge || 0);
+  const q = activeNodes(m?.mining?.nodes).quick_forge || 0;
   return q >= 20 ? 0.3 : q > 0 ? Math.round((0.1 + 0.005 * q) * 1000) / 1000 : 0;
 }
 

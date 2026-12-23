@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.126
+- guides/trees `activeNodes`, `disabledNodes`: действующие перки HotM без выключенных (`toggle_<id>: false`); отсюда берут уровни доход с добычи, Glacite Mineshaft, Titanium Insanium, Miner's Blessing, Quick Forge и Warm Heart. «Как поднять доход» советует включить выключенный перк.
+- catalog/data/mining-facts `gearBonuses`, market/activity-stats `gearPerks`: бонусы вещей с условием — комплекты Titanium, Mithril, гемового Equipment и Glacite Armor, Mining Fortune на своём блоке, +800 Mining Speed у Gemstone Drill на гемах (и её потеря в совете сменить бур).
+
 ## 0.5.125
 - parse/api-access (новое): `apiAccess` — какие переключатели API Settings видны сайту (Skills, Collections, Inventory, Personal Bank Vault, Museum) и Banking API: 'on' | 'off' | 'unknown'. «Нет данных» считается выключенным только с SkyBlock Level 5 (у нового профиля там пусто); музей — только 'on' или 'unknown'. В `member.apiAccess` (уходит в /api/state).
 - guides/setup (новое): гайд «Подключить профиль к сайту» — шаги по меню игры (по вики Settings, SkyBlock Menu, Commands), частые проблемы и что сайт видит у игрока. Новость и перевод.
