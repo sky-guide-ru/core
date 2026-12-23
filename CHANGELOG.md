@@ -9,6 +9,18 @@
 - guides/diana: без рынка (Ironman, Stranded, Bingo) шаг «Купи Griffin у Diana», редкость — у Kat (не «лучше Legendary»); перк Diana после 0.28 — Frenzied Growth +25 Pet Growth вместо Pet XP Buff +35%.
 - guides/howto (Diana): «первая нора — стрелка, в каждой следующей сокровище или моб» вместо «в конце цепочки».
 
+## 0.5.104
+- calc/slayer-bosses: Inferno Demonlord — true damage Immolate теперь число в секунду по последней фазе боя (115 / 190 / 320 / 955, вики Inferno_Demonlord с 10.06.2026), а не 100 + доля Health; удар демонов III и IV — 12 000 и 25 000.
+- calc/kit: `truePct` убран из `fight`, время, которое надо продержаться, — 6 с для всех боссов.
+- calc/slayer-bosses `tierNeeds(key, tier)`: Combat и уровень слеера для тира — из справочника (catalog/data/progress-facts.json); `TIER_REQ` (без Wolf T5) убран. calc/slayer-ready: тир закрыт без нужного Combat (`needCombat`), советчик пишет «T3 откроется на Combat 10».
+- guides/slayers: `TIER_LEVEL` убран, тир разрешён по `tierNeeds` (Combat и уровень слеера из справочника); guides/slayer-view `tiersView`: тир без Combat закрыт, в «Нужно» — «Combat N».
+
+## 0.5.103
+- guides/pets `petWay`: «где взять» и шанс у питомцев лестниц — из справочника (дроп или NPC + шаги Kat: монеты, материалы, время, Taming), с учётом режима профиля; крафт и Forge, а также NPC без шагов Kat — текст лестницы, как раньше. После 0.28 (08.12.2026) выбиваемые питомцы падают Common, редкость поднимает Kat (вики Ghoul Pet, Tarantula Pet, Squid Pet, Flying Fish Pet, Slug Pet, Enderman Pet).
+- guides/pets: тексты-запасные по 0.28 — Ghoul, Tarantula (не с Broodmother), Squid (с Inkling), Flying Fish, Slug, Enderman (без Voidling Fanatic); Dolphin — Angler Marvin, +2,5% Sea Creature Chance и Echolocation (вики Dolphin Pet); Megalodon — Common 2,5% с Great White Shark, `way: false` (в справочнике ещё дроп Epic/Legendary с Tiger Shark из NEU); у Ammonite убрано сравнение «Dolphin +5%, Megalodon +10%».
+- catalog/data/pet-facts: Tarantula, Common → Epic у Kat — 400 000 монет (50 000 + 100 000 + 250 000, вики Tarantula Pet), вместо «монеты вики не пишет».
+- news: «Питомцы: где взять после 0.28» (RU и EN); i18n/en: новые строки питомцев.
+
 
 
 ## 0.5.102
