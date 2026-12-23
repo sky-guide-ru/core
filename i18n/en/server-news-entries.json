@@ -897,5 +897,9 @@
  "Ashfang и Magma Boss приносят ещё и по 50 Crimson Essence, а порог урона для награды — 250 тыс.": "Ashfang and Magma Boss also give 50 Crimson Essence each, and loot now takes 250k damage.",
  "Точнее доход с Pests и боссов": "More accurate Pests and boss income",
  "У Pests в [Заработке](money) обновлены шансы и количество дропа, добавлены Vinyl и питомцы Rat и Slug.": "Drop chances and amounts for Pests in [Money](money) are updated, with Vinyls and the Rat and Slug pets added.",
- "Темп охоты учитывает Bonus Pest Chance и вещи Pesthunter игрока.": "The hunting pace uses the player's Bonus Pest Chance and Pesthunter items."
+ "Темп охоты учитывает Bonus Pest Chance и вещи Pesthunter игрока.": "The hunting pace uses the player's Bonus Pest Chance and Pesthunter items.",
+ "Добыча считается по своим вещам": "Mining income uses your own gear",
+ "Umber, Tungsten, Glacite и Glacite Mineshaft в [Заработке](money) учитывают дрель, броню, питомца и перки HotM.": "Umber, Tungsten, Glacite and Glacite Mineshaft in [Money](money) account for drill, armor, pet and HotM perks.",
+ "Число шахт в час зависит от скорости добычи, а трупы и лут — от перков и вех Frozen Corpse.": "Mineshafts per hour depend on mining speed, while corpses and loot depend on perks and Frozen Corpse milestones.",
+ "Шанс Titanium взят по перку Titanium Insanium: без него — 0,5% блоков Mithril.": "The Titanium chance follows the Titanium Insanium perk: without it, 0.5% of Mithril blocks."
 }

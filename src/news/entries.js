@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-metals', date: '2026-12-23', kind: 'fix', title: 'Добыча считается по своим вещам',
+    items: [
+      'Umber, Tungsten, Glacite и Glacite Mineshaft в [Заработке](money) учитывают дрель, броню, питомца и перки HotM.',
+      'Число шахт в час зависит от скорости добычи, а трупы и лут — от перков и вех Frozen Corpse.',
+      'Шанс Titanium взят по перку Titanium Insanium: без него — 0,5% блоков Mithril.',
+    ],
+  },
+  {
     id: '2026-12-23-pests', date: '2026-12-23', kind: 'fix', title: 'Точнее доход с Pests и боссов',
     items: [
       'У Pests в [Заработке](money) обновлены шансы и количество дропа, добавлены Vinyl и питомцы Rat и Slug.',

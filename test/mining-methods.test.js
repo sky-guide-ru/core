@@ -316,3 +316,35 @@ test('Nucleus: броски за ран — 17 в среднем, +1 от Miner\
   assert.equal(NUCLEUS_ROLL.find(l => l.id === 'ESSENCE_GOLD').n, 10, '750 — вес, а не штуки');
   assert.ok(!NUCLEUS_FIXED.some(l => l.id === 'FINE_OPAL_GEM'), 'Opal не из Crystal Hollows');
 });
+
+test('Dwarven Metals: темп по вещам, Mining Spread и перкам HotM', async () => {
+  const { metalPerHour, metalStats } = await import('../src/market/activity-stats.js');
+  const st = x => ({ speed: 6000, gemOnlySpeed: 500, mf: 900, dmf: 100, metalSpeed: 100, miningSpread: 300, boost: 250, boostSec: 15, ability: { used: null }, ...x });
+  assert.deepEqual(metalStats(st()), { speed: 5600, fortune: 1000 });
+  // Umber: прочность 5600 → 30 тиков, в среднем 2 штуки × 11 (Fortune) × 4 (Spread) при 70% часа
+  assert.equal(Math.round(metalPerHour(st(), 'UMBER')), Math.round(3600 * 0.7 * 20 / 30 * 2 * 11 * 4));
+  assert.equal(Math.round(metalPerHour(st({ miningSpread: 0 }), 'UMBER') * 4), Math.round(metalPerHour(st(), 'UMBER')));
+  assert.ok(metalPerHour(st({ ability: { used: 'mining_speed_boost' } }), 'UMBER') > metalPerHour(st(), 'UMBER'));
+  assert.ok(metalPerHour(st({ ability: { used: 'sheer_force' }, abilityLevel: 2 }), 'UMBER') > metalPerHour(st(), 'UMBER'));
+});
+
+test('Dwarven Metals: дрель с Breaking Power меньше 9 для Umber не годится, для Mithril годится', async () => {
+  const { gemMiningStats } = await import('../src/market/activity-stats.js');
+  const withTool = lore => ({ ...member(7), inv: { inventory: [{ id: 'MITHRIL_DRILL_2', name: 'Mithril Drill', rarity: 'RARE', lore, gems: {}, enchants: {} }] } });
+  for (const lore of [['§7Mining Speed: §6+700'], ['§8Breaking Power 6', '§7Mining Speed: §6+700']]) {
+    assert.equal(gemMiningStats(withTool(lore), {}, { metal: 'UMBER' }), null);
+    assert.equal(gemMiningStats(withTool(lore), {}, { metal: 'MITHRIL_ORE' }).tool.id, 'MITHRIL_DRILL_2');
+  }
+});
+
+test('Titanium: 0,5% без Titanium Insanium и 7% на 50 уровне', () => {
+  const ti = nodes => { const m = member(7); m.mining.nodes = nodes; return by(moneyMethods(m, ctxOf()), 'mining-mithril').detail; };
+  assert.match(ti({}), /вместо 0,5% блоков/);
+  assert.match(ti({ titanium_insanium: 50 }), /вместо 7% блоков/);
+});
+
+test('Mineshaft: вехи Frozen Corpse и Dead Man\'s Chest добавляют трупы', () => {
+  const m = member(7); m.mining.corpses = { lapis: 25, umber: 1, tungsten: 1 }; m.mining.nodes = { dead_mans_chest: 50 };
+  const more = by(moneyMethods(m, ctxOf()), 'glacite-mineshaft'), base = by(moneyMethods(member(7), ctxOf()), 'glacite-mineshaft');
+  assert.ok(more.coinsPerHour > base.coinsPerHour);
+});
