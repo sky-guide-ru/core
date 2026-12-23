@@ -1,6 +1,6 @@
 // Модуль advisor: движок рекомендаций прогрессии Hypixel SkyBlock.
 // Чистые функции: профиль (Member) + анализ аксессуаров/снаряжения + цены → шаги на русском и карта прогрессии.
-import { makeCtx, clamp, fmtCoins } from './lib/util.js';
+import { makeCtx, clamp, fmtCoins, budgetStep } from './lib/util.js';
 import { dungeonRules, slayerRules, crimsonRules } from './lib/rules/combat.js';
 import { ladderRules, upgradeRules, equipmentRules, gemRules } from './lib/rules/gear.js';
 import { accessoryRules, petRules, minionRules, collectionRules, moneyRules, purchasePlan, bestPerHour } from './lib/rules/economy.js';
@@ -125,12 +125,7 @@ function run(ctx) {
   // сначала то, что делается уже сегодня (скиллы, слееры, дешёвые покупки). Половина всех денег — тоже заметно ниже.
   for (const s of steps) {
     if (s.cost > 0 && ctx.liquid >= 0) {
-      if (s.cost > ctx.liquid * 0.5 && s.cost <= ctx.liquid) s.priority -= 8;
-      if (s.cost > ctx.liquid) {
-        s.needsSaving = true;
-        s.priority -= s.cost > ctx.liquid * 3 ? 40 : 30;
-        s.why += ru` Сейчас на руках и в банке ${fmtCoins(ctx.liquid)}${(ctx.m?.coopMembers || 1) > 1 ? ' (Bank общий на кооп-острове)' : ''} — нужно накопить.`;
-      }
+      budgetStep(s, ctx.liquid, ctx.m?.coopMembers || 1);
       // «Быстрая победа» и «минуты» — это про то, что делается сразу. Покупка на половину денег и больше —
       // уже не быстрая победа, а «минуты» на шаге, где сначала надо копить, вводят в заблуждение.
       if (s.cat === QUICK && s.cost > ctx.liquid * 0.5) s.cat = 'Покупки';

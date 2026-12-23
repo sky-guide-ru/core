@@ -131,5 +131,8 @@
  "Всё снаряжение ивента: лопаты, оружие, броня Challenger и Mythos, Griffin. Этап вещи считается по полному пути добычи.": "All event gear: spades, weapons, Challenger and Mythos armor, Griffin. An item's stage is based on its full obtaining path.",
  "На каждый материал — что из него крафтят и сколько нужно.": "For each material: what is crafted from it and how many are needed.",
  "Ценные мобы": "Valuable mobs",
- "Твоя статистика": "Your stats"
+ "Твоя статистика": "Your stats",
+ "Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.{0}{1}{2}": "Without an active Griffin Pet no mobs come out of burrows, and a Common one only gets 2 kinds. Minos Inquisitor (Chimera) appears with a Legendary Griffin.{0}{1}{2}",
+ " Common на аукционе ~{0}": " Common on the AH ~{0}",
+ "Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.{0}{1}": "Without an active Griffin Pet no mobs come out of burrows, and a Common one only gets 2 kinds. Minos Inquisitor (Chimera) appears with a Legendary Griffin.{0}{1}"
 }

@@ -57,7 +57,11 @@ test('гайд по добыче: Powder без дела, не взятые пе
   assert.match(g.summary, /HotM 10\/10/);
   const titles = g.next.map(n => n.title).join('\n');
   assert.match(titles, /Gemstone Powder/);
-  assert.match(titles, /Не взято перков HotM/);
+  // Верхний блок берёт конкретные перки из плана дерева (рекомендуемая сборка), а не «не взято перков: N»
+  assert.doesNotMatch(titles, /Не взято перков HotM/);
+  assert.match(titles, /Возьми перки HotM: Precision Mining/);
+  assert.match(titles, /Переставь токены HotM: .* → Mining Speed Boost/);
+  assert.match(titles, /Вложи Glacite Powder: Surveyor \d+ → \d+/);
   const cr = g.sections.find(s => s.title.startsWith('Crystal Hollows'));
   assert.equal(cr.items.length, 5);
   assert.match(cr.note, /25 раз/);
@@ -89,7 +93,8 @@ test('гайды Garden и Farming: Crop Upgrades по меди, участок,
 test('гайд по Foraging: HotF считается по поуровневой таблице, нераспределённые токены — первый шаг', () => {
   const g = foraging.build(zucchini(), ctxOf(zucchini()));
   assert.equal(g.level.value, 3); // 28 080 опыта: 0 + 3000 + 9000 = 12 000 → 3 уровень, до 4-го нужно 25 000 сверху
-  assert.match(g.next[0].title, /Heart of the Forest/);
+  // нераспределённые токены — первый шаг, и он называет перки из плана дерева
+  assert.match(g.next[0].title, /^Возьми перки HotF: Sweep, Foraging Fortune/);
   // таблица перков или интерактивное дерево из server/guides/trees (когда оно есть)
   assert.ok(g.sections.some(s => s.kind === 'tree' || s.title === 'Дерево Heart of the Forest'));
 });
@@ -132,4 +137,14 @@ test('гайд по миньонам: слоты, самые дешёвые сл
   assert.equal(t.view.items[0].name, 'Carrot II'); // 4 × 500 дешевле, чем 8 × 1000
   assert.equal(t.view.items[1].name, 'Wheat III');
   assert.equal(t.view.items[0].open, 'CARROT_GENERATOR_2');
+});
+
+test('дерево HotM: без tokens_spent в API токены считаются по взятым перкам (Core of the Mountain без токена)', () => {
+  const m = zucchini();
+  const want = Object.entries(m.mining.nodes || {}).filter(([id, lv]) => Number(lv) > 0).length;
+  m.mining = { ...m.mining, tokensSpent: null };
+  const g = mining.build(m, ctxOf(m));
+  const tree = g.sections.find(s => s.kind === 'tree');
+  assert.ok(tree.tokens.spent > 0 && tree.tokens.spent <= want);
+  assert.ok(!g.next.some(n => /Не взято перков/.test(n.title)));
 });

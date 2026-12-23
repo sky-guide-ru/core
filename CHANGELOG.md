@@ -2,11 +2,23 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.103
+## 0.5.104
 - guides/diana-view `dianaMoney`: первая нора цепочки — только стрелка (вики Griffin_Burrows), доход со 100 нор × (цепочка − 1) / цепочка (`filledShare`: Ancestral 3/4, Archaic 5/6, Deific 7/8; Erudite +2 норы не учитывается). Раньше доход был завышен на 33 / 20 / 14%. market/methods (Diana) — то же, и без Griffin.
 - guides/diana-view `mobsView`: без Griffin мобы не «выходят у тебя» и без «у тебя N%», плашка «нужен Griffin <редкость>». `griffinView`: Taming для улучшения у Kat — из справочника (`kat.reqNode`), плашка «нужен Taming N», если не хватает.
 - guides/howto (Diana): «первая нора — стрелка, в каждой следующей сокровище или моб» вместо «в конце цепочки».
 
+
+## 0.5.101
+- guides/trees: `treeNext` — шаги для «Что делать дальше» из плана дерева рекомендуемой сборки (взять, переставить, докачать по виду Powder, лишние токены — перки «по желанию»), `treeOpens` — перки сборки на следующем ряду; `stepsFor` отдаёт `spare`/`spareFor` и без шага «взять». Без `tokens_spent` в API потраченные токены считаются по взятым перкам (раньше свободных было 0 и план был пуст).
+- guides/mining: вместо «Не взято перков HotM: N» (N больше, чем токенов) и «Вложи Powder» по самым дешёвым перкам — шаги из плана дерева; «Подними HotM» называет перки следующего ряда; Powder, который сборке не нужен, — в уже взятые перки «по желанию».
+- guides/foraging: то же для HotF (вместо зашитых «начни с Sweep…» и «Не взято перков HotF: N»); Whispers — только в перки сборки. Сброс дерева бесплатный (вики Heart_of_the_Mountain, Heart_of_the_Forest, 03.07.2025).
+- guides/combat-guide: Crit Chance для Terminator — сколько свободных Tuning Points вложить (0,2% за очко, `TUNING_PER_POINT`).
+- Поправка «по карману» для шагов гайдов: правило советчика вынесено в `budgetStep` (advisor/lib/util.js) и применяется к `next` каждого гайда в `guides/index.js`; цену шага (`cost`) отдают Fishing (Hellfire Rod, удочки, Flaming Flay), Alchemy (God Potion; хватает Bits — бесплатно), Slayers (один квест; «Уже открыто» дороже трёх запасов монет не показывается), Dungeons (Terminator), Kuudra (сет под класс), Diana (Griffin и улучшение у Kat).
+- guides/essence: перки магазина по классу Dungeons и занятиям игрока (`PERK_FOR`), чужой класс не советуется; Forbidden-перки — с Catacombs 20.
+- guides/garden: «Подними Garden» называет, что откроет уровень (из блока «Что открывают уровни Garden»).
+- guides: цена шага берётся у NPC, если справочник знает его дешевле рынка (`coinCostOf` в catalog-kit.js: Challenging Rod за Rusty Coin, Common Griffin у Diana 25 000); Crop Upgrades и Composter в Garden и Farming — только с нужного уровня Garden (вики The_Garden/Leveling_Rewards); слеер без монет на квест своего тира — тир ниже.
+- guides/slayers: время до уровня по расчёту тиров (опыт в час), цена одного квеста.
+- news: «Шаги гайдов называют перки дерева», «Шаги гайдов по карману и классу» (RU и EN).
 ## 0.5.100
 - catalog/data/gear-ladders: Midas Staff убран из лестницы оружия мага (был склеен с Necron's Blade с подписью «основа для Hyperion»; Midas Staff — только Dark Auction, в крафт Hyperion не входит). Necron's Blade (Unrefined) — своя ступень с воротами Floor 7. «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). «Bonzo's Staff / Spirit Sceptre» (Floor 1, ранний этап / Floor 4, середина) → две ступени. Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
 - plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`, число → имя этапа), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).

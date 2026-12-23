@@ -68,6 +68,10 @@ test('гайд Combat: лучник — выстрел считается по �
   assert.equal(sec(juju, 'Combat в цифрах').view.tiles[0].label, 'средний выстрел');
   const term = buildGuide('combat', member(inv(bow('TERMINATOR', 310))), {}, { catalog: CAT });
   assert.ok(term.next.some(n => /Crit Chance до 400%/.test(n.title)));
+  // Свободные Tuning Points: шаг говорит, сколько очков вложить в Crit Chance (0,2% за очко)
+  const tm = member({ ...inv(bow('TERMINATOR', 310, ['§7Crit Chance: §9+350%'])), magicalPower: 1000, tuning: {} });
+  const tstep = buildGuide('combat', tm, {}, { catalog: CAT }).next.find(n => /Crit Chance до 400%/.test(n.title));
+  assert.match(tstep.why, /\d+ очк\S* Tuning Points в Crit Chance/);
   assert.match(sec(term, 'Твой бой сейчас').view.items.find(x => x.key === 'cc').chip.text, /400%/);
 });
 

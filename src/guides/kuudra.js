@@ -49,7 +49,9 @@ export function build(m, ctx) {
   }
   if (!myArmor) {
     next.push({ priority: 60, title: tx`Купи сет ${mySet.base[0] + mySet.base.slice(1).toLowerCase()} (${mySet.role}) под свой класс`,
-      why: tx`Броня Kuudra растёт вместе с тирами: ${KUUDRA_TIERS.map(t => t.name).join(' → ')}. Для класса «${CLASSES[cls] || cls || '—'}» подходит бонус сета ${mySet.bonus}.` });
+      why: tx`Броня Kuudra растёт вместе с тирами: ${KUUDRA_TIERS.map(t => t.name).join(' → ')}. Для класса «${CLASSES[cls] || cls || '—'}» подходит бонус сета ${mySet.bonus}.`,
+      // цена — 4 части базового тира на рынке (для поправки «по карману»)
+      ...(m.mode?.market === false ? {} : { cost: ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].reduce((s, pc) => s + (ctx.price(`${mySet.base}_${pc}`) || 0), 0) }) });
   } else {
     const t = KUUDRA_TIERS[myArmor.tier];
     const nt = KUUDRA_TIERS[myArmor.tier + 1];
