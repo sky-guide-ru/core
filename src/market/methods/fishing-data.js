@@ -12,21 +12,23 @@
 // (Sea Walker, Sea Archer, Sea Leech, Outpost Protector, Hub Guardian, Water Hydra) ловятся только в Hub с Fishing 1, новые веса и дроп
 // (Angler VI, Lure VI, Spiked Hook VI с них больше не падают); Backwater Bayou — все с Fishing 5; Werewolf — вес 250;
 // питомцы падают только Common: Megalodon 2,5% с Great White Shark, Flying Fish 5% с The Loch Emperor, Baby Yeti 3,5% с Yeti.
-// zone: hub — вода в Hub (Hub Sea Creatures); water — любая вода; hotspot — водные Хотспоты (вместе с обычной водой); bayou — Backwater Bayou;
+// Опыт и дроп по таблицам Mob Drops вики 23.12.2026: базовая вода (Squid, Sea Witch, Rider of the Deep, Catfish), Werewolf, Yeti,
+// Tiger/Great White Shark, The Loch Emperor, все существа Backwater Bayou.
+// zone: hub — вода в Hub (Hub Sea Creatures); water — любая вода; hotspot — водные Хотспоты (с шансом заменяют улов обычной воды); bayou — Backwater Bayou;
 // hollows / hollowsLava — вода и лава Crystal Hollows; galatea / galateaLava — Galatea; lava — лава Crimson Isle;
-// lavaHotspot — лавовые Хотспоты Crimson Isle (вместе с обычной лавой); spooky / winter / festival — события; oasis — Oasis.
+// lavaHotspot — лавовые Хотспоты Crimson Isle (с шансом заменяют улов лавы); spooky / winter / festival — события; oasis — Oasis.
 // Патч 0.27.3 (ноябрь 2026, анонс Hypixel): Thunder Fragment и Magma Lord Fragment падают с шансом 50% вместо 100%;
 // вики ещё показывает 100%, здесь уже 0,5.
 // Уровень Thunder и Lord Jawbus, кроме Fishing, требует наград Odger (Novice и Adept Trophy Fisher).
 
 export const SEA_CREATURES = [
-  { name: "Squid", zone: 'water', lvl: 1, w: 1200, xp: 75, drops: [["WATER_LILY", 1.5, 1], ["INK_SACK", 2.5, 1], ["DYE_AQUAMARINE", 1, 2e-07]] },
+  { name: "Squid", zone: 'water', lvl: 1, w: 1200, xp: 25, drops: [["INK_SACK", 1, 1], ["RAW_FISH", 1, 1], ["DYE_AQUAMARINE", 1, 1e-07]] },
   { name: "Sea Walker", zone: 'hub', lvl: 1, w: 5000, xp: 25, drops: [["ROTTEN_FLESH", 1, 1], ["RAW_FISH", 1, 1], ["WALKER_SCUTE", 1, 0.05], ["DYE_AQUAMARINE", 1, 1e-07]] },
   { name: "Jumpin' Jack", zone: 'spooky', lvl: 6, w: 5000, xp: 250, drops: [["WATER_LILY", 1.5, 1], ["PRISMARINE_CRYSTALS", 2.5, 1], ["PRISMARINE_SHARD", 2.5, 1], ["SEA_LANTERN", 1, 0.1], ["DYE_AQUAMARINE", 1, 2e-07]] },
-  { name: "Sea Witch", zone: 'water', lvl: 7, w: 700, xp: 400, drops: [["RAW_FISH:1", 2, 1], ["WATER_LILY", 1.5, 1], ["RAW_FISH:2", 1, 0.2], ["DYE_AQUAMARINE", 1, 2e-07]] },
+  { name: "Sea Witch", zone: 'water', lvl: 7, w: 700, xp: 350, drops: [["RAW_FISH", 2, 1], ["GLOWSTONE_DUST", 2, 1], ["REDSTONE", 2, 1], ["ENCHANTED_GLOWSTONE_DUST", 1, 0.01], ["ENCHANTED_REDSTONE", 1, 0.01], ["ENCHANTED_RAW_FISH", 1, 0.01], ["DYE_AQUAMARINE", 1, 2e-07]] },
   { name: "Sea Archer", zone: 'hub', lvl: 1, w: 2875, xp: 25, drops: [["BONE", 2, 1], ["RAW_FISH", 2, 1], ["SOGGY_SKULL", 1, 0.1], ["DYE_AQUAMARINE", 1, 2e-07]] },
-  { name: "Rider of the Deep", zone: 'water', lvl: 11, w: 400, xp: 338, drops: [["DARK_BAIT", 1, 0.5], ["ENCHANTED_FEATHER", 1, 0.5], ["ENCHANTED_ROTTEN_FLESH", 1, 0.5], ["WATER_LILY", 2, 1], ["ENCHANTMENT_MAGNET_6", 1, 0.02], ["SPONGE", 1, 0.2], ["DYE_AQUAMARINE", 1, 2e-07]] },
-  { name: "Catfish", zone: 'water', lvl: 13, w: 250, xp: 405, drops: [["RAW_FISH", 20, 1], ["RAW_FISH:1", 10, 1], ["RAW_FISH:3", 5, 1], ["RAW_FISH:2", 2, 1], ["WATER_LILY", 2.5, 1], ["SPONGE", 1, 0.2], ["ENCHANTMENT_FRAIL_6", 1, 0.01], ["DYE_AQUAMARINE", 1, 4e-07]] },
+  { name: "Rider of the Deep", zone: 'water', lvl: 11, w: 400, xp: 540, drops: [["RAW_FISH", 2, 1], ["ROTTEN_FLESH", 2, 1], ["FEATHER", 2, 1], ["RAW_CHICKEN", 2, 1], ["ENCHANTED_RAW_CHICKEN", 1, 0.01], ["ENCHANTED_RAW_FISH", 1, 0.01], ["ENCHANTMENT_MAGNET_6", 1, 0.005], ["DYE_AQUAMARINE", 1, 2e-07]] },
+  { name: "Catfish", zone: 'water', lvl: 13, w: 250, xp: 737, drops: [["RAW_FISH", 8, 1], ["RAW_FISH:3", 8, 1], ["RAW_FISH:2", 8, 1], ["RAW_FISH:1", 8, 1], ["ENCHANTED_RAW_FISH", 1, 0.05], ["ENCHANTED_RAW_SALMON", 1, 0.05], ["ENCHANTED_CLOWNFISH", 1, 0.05], ["ENCHANTED_PUFFERFISH", 1, 0.05], ["ENCHANTMENT_FRAIL_6", 1, 0.005], ["DYE_AQUAMARINE", 1, 4e-07]] },
   { name: "Sea Leech", zone: 'hub', lvl: 1, w: 1500, xp: 25, drops: [["RAW_FISH", 8, 1], ["ENCHANTED_RAW_FISH", 1, 0.05], ["LEECH_SUCKER", 1, 0.25], ["DYE_AQUAMARINE", 1, 4e-07]] },
   { name: "Hub Guardian", zone: 'hub', lvl: 1, w: 100, xp: 1452, drops: [["PRISMARINE_SHARD", 32, 1], ["PRISMARINE_CRYSTALS", 32, 1], ["ENCHANTED_RAW_FISH", 8, 1], ["GLISTENING_SCALE", 1, 1], ["ENCHANTED_COOKED_FISH", 1, 0.05], ["DYE_AQUAMARINE", 1, 2e-05]] },
   { name: "Outpost Protector", zone: 'hub', lvl: 1, w: 500, xp: 30, drops: [["RAW_FISH", 32, 1], ["ENCHANTED_RAW_FISH", 1, 0.2], ["DYE_AQUAMARINE", 1, 2e-06], ["ENDSTONE_ROSE", 1, 0.5]] },

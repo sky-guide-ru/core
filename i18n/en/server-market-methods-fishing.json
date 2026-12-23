@@ -163,5 +163,15 @@
  "Встань у воды в Hub: эти существа ловятся только там.": "Stand by the water in the Hub: these creatures are caught only there.",
  "Продавай Hydra Heart, Glistening Scale и Water Hydra Head, остальное — сжатыми формами на Bazaar.": "Sell Hydra Heart, Glistening Scale and Water Hydra Head; sell the rest in compacted form on the Bazaar.",
  "Доход держится на редких Water Hydra и Hub Guardian: за час может не выпасть ни одного.": "Income depends on the rare Water Hydra and Hub Guardian: you may not get a single one in an hour.",
- "Опыта мало: около половины — с Water Hydra и Hub Guardian": "Little XP: about half of it comes from Water Hydra and Hub Guardian"
+ "Опыта мало: около половины — с Water Hydra и Hub Guardian": "Little XP: about half of it comes from Water Hydra and Hub Guardian",
+ "Хотспот — временное пятно с частицами на лаве Crimson Isle. В нём обычный улов с шансом 15% заменяют Fried Chicken, Fireproof Witch, Fiery Scuttler (с Fishing 37) и мифический Ragnarok (с Fishing 47).": "A Hotspot is a temporary particle spot on Crimson Isle lava. In it, Fried Chicken, Fireproof Witch, Fiery Scuttler (from Fishing 37) and the mythic Ragnarok (from Fishing 47) replace the normal catch with a 15% chance.",
+ "Hotspot Hook или Hotspot Bait (+20% к шансу существ Хотспота)": "Hotspot Hook or Hotspot Bait (+20% Hotspot creature chance)",
+ "Существа Хотспота заменяют улов с шансом 15%, твой Hotspot Hook добавляет 20%.": "Hotspot creatures replace the catch with a 15% chance; your Hotspot Hook adds 20%.",
+ "Существа Хотспота заменяют улов с шансом 15%, Hotspot Hook добавил бы 20%.": "Hotspot creatures replace the catch with a 15% chance; a Hotspot Hook would add 20%.",
+ "Хотспоты на воде Hub, Spider's Den и Backwater Bayou. Обычный улов с шансом 15% заменяют Frog Man, Snapping Turtle, Blue Ringed Octopus (с Fishing 35) и мифический Wiki Tiki (с Fishing 40).": "Hotspots on the water of the Hub, Spider's Den and Backwater Bayou. Frog Man, Snapping Turtle, Blue Ringed Octopus (from Fishing 35) and the mythic Wiki Tiki (from Fishing 40) replace the normal catch with a 15% chance.",
+ "Hotspot Hook (+20% к шансу существ Хотспота)": "Hotspot Hook (+20% Hotspot creature chance)",
+ "Хэллоуинские существа заменяют улов с шансом 15%, твой Spooky Hook добавляет 20%.": "Spooky creatures replace the catch with a 15% chance; your Spooky Hook adds 20%.",
+ "Хэллоуинские существа заменяют улов с шансом 15%, Spooky Hook добавил бы 20%.": "Spooky creatures replace the catch with a 15% chance; a Spooky Hook would add 20%.",
+ "Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor добавляет 20%.": "Sharks replace the catch with a 15% chance; your Shark Scale Armor adds 20%.",
+ "Акулы заменяют улов с шансом 15%, Shark Scale Armor добавила бы 20%.": "Sharks replace the catch with a 15% chance; Shark Scale Armor would add 20%."
 }

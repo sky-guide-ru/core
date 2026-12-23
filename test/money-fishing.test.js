@@ -123,3 +123,14 @@ test('ревью #182: награды Odger, вход на Crimson и перк �
   assert.equal(fest({ mayor: 'Marina', perks: ['Luck of the Sea 2.0'] }), 'unk', 'у Marina-мэра нет этого перка');
   assert.equal(fest({ mayor: 'Marina', perks: [] }), 'ok', 'мэр задан вручную, перков нет — судим по имени');
 });
+
+test('события и Хотспоты заменяют улов с шансом 15%, а не добавляются к пулу (вики Sea Creatures#Pools)', async () => {
+  const { eventPool, EVENT_SHARE, BAIT_SHARE } = await import('../src/market/methods/fishing.js');
+  const share = (pool, zone) => { const W = pool.reduce((s, c) => s + c.w, 0); return pool.filter(c => c.zone === zone).reduce((s, c) => s + c.w, 0) / W; };
+  const m = member(16, 13, 30);
+  const spooky = eventPool(creaturePool(m, ['water', 'spooky']), EVENT_SHARE);
+  assert.ok(Math.abs(share(spooky, 'spooky') - 0.15) < 1e-9);
+  const bait = eventPool(creaturePool(m, ['water', 'festival']), EVENT_SHARE + BAIT_SHARE.SHARK_BAIT);
+  assert.ok(Math.abs(share(bait, 'festival') - 0.35) < 1e-9, 'Shark Bait +20%');
+  assert.deepEqual(creaturePool(m, ['hub']).map(c => c.zone).filter(z => z !== 'hub'), [], 'в Hub только пул Hub');
+});

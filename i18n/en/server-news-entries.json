@@ -831,5 +831,9 @@
  "Доход с рыбалки в [Заработке](money) считается без Angler VI и Lure VI: с существ они больше не падают.": "Fishing income in [Money](money) no longer counts Angler VI and Lure VI: sea creatures don't drop them anymore.",
  "Water Hydra и другие существа Hub ловятся только в Hub, все существа Backwater Bayou — с Fishing 5.": "Water Hydra and other Hub creatures are caught only in the Hub; all Backwater Bayou creatures need Fishing 5.",
  "Питомцы Megalodon, Flying Fish, Baby Yeti и Magma Cube падают только Common, шансы обновлены.": "Megalodon, Flying Fish, Baby Yeti and Magma Cube pets drop only as Common, with updated chances.",
- "Главный доход рыбалки в Hub — Hydra Heart и Glistening Scale.": "The main fishing income in the Hub is Hydra Heart and Glistening Scale."
+ "Главный доход рыбалки в Hub — Hydra Heart и Glistening Scale.": "The main fishing income in the Hub is Hydra Heart and Glistening Scale.",
+ "События рыбалки считаются точнее": "Fishing events are calculated more accurately",
+ "Spooky Festival, Fishing Festival и Хотспоты в [Заработке](money) заменяют 15% улова, а не добавляются к нему.": "Spooky Festival, Fishing Festival and Hotspots in [Money](money) replace 15% of the catch instead of adding to it.",
+ "Spooky Hook, Shark Scale Armor, Hotspot Hook и наживки поднимают этот шанс на 15–20%.": "Spooky Hook, Shark Scale Armor, Hotspot Hook and baits raise that chance by 15–20%.",
+ "Squid, Sea Witch, Rider of the Deep и Catfish — с новым дропом, сокровища Hub — Enchanted Cod.": "Squid, Sea Witch, Rider of the Deep and Catfish have their new drops; Hub treasure is Enchanted Cod."
 }
