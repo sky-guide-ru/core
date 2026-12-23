@@ -307,11 +307,11 @@ const rateText = (r, unit) => tx`${rate1(r[0])}–${rate1(r[1])} ${unit} в ча
 
 // Копать всё время не получается: обычный темп — uptime из справочника, осторожный — половина часа (допущение)
 const UPTIME_LOW = 0.5 / MINING_FACTS.uptime.default;
-// Холод туннелей словами: когда греться и сколько Mining Speed он отнимает в среднем
 // Чем игроку поднять Cold Resistance (источники — справочник cold.sources), пока её меньше target
 const COLD_NAMES = Object.fromEntries(MINING_FACTS.cold.sources.map(x => [x.id, x.name]));
 const coldPrep = st => ((st.cold || 0) >= MINING_FACTS.cold.target - 2 || !st.coldMissing?.length ? ''
   : tx` Чем поднять Cold Resistance: ${st.coldMissing.map(id => COLD_NAMES[id]).join(', ')}. Примерно с ${MINING_FACTS.cold.target} холод в туннелях почти не мешает.`);
+// Холод туннелей словами: когда греться и сколько Mining Speed он отнимает в среднем
 const coldText = st => {
   const cr = st.cold || 0, c = tunnelCold(cr), n = fmtN(Math.round(cr));
   if (c.speedLoss < 0.01) return tx`Холод почти не мешает (Cold Resistance ${n}), если греться в Dwarven Base Camp раз в ${rate1(c.minutes)} мин.`;

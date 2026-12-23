@@ -38,8 +38,8 @@
     "target": 45,
     "targetWhy": "наш расчёт: при 45 и отдыхе у костра раз в 7 минут на гемах холод почти не отнимает темп (прочность 4000), на металлах ≈1–2%",
     "sources": [
-      { "id": "ice_cold", "name": "Ice Cold", "max": 20, "perLevel": 1, "pieces": 4, "levels": 5, "how": "книга на каждую вещь брони, +1 за уровень, нужен Enchanting 30", "src": "https://hypixelskyblock.minecraft.wiki/w/Ice_Cold" },
-      { "id": "warm_heart", "name": "Warm Heart", "max": 20, "perLevel": 0.4, "levels": 50, "how": "перк HotM за Glacite Powder", "src": "https://hypixelskyblock.minecraft.wiki/w/Cold_Resistance" },
+      { "id": "ice_cold", "name": "Ice Cold", "max": 20, "perLevel": 1, "pieces": 4, "levels": 5, "enchanting": 30, "how": "книга на каждую вещь брони, +1 за уровень, нужен Enchanting 30", "src": "https://hypixelskyblock.minecraft.wiki/w/Ice_Cold" },
+      { "id": "warm_heart", "name": "Warm Heart", "max": 20, "perLevel": 0.4, "levels": 50, "hotm": 8, "how": "перк HotM Tier 8 за Glacite Powder", "src": "https://hypixelskyblock.minecraft.wiki/w/Cold_Resistance" },
       { "id": "potion", "name": "Cold Resistance IV Potion", "max": 10, "temporary": true, "how": "варится из Enchanted Glacite (Glacite III), без Redstone 3 минуты, в God Potion не входит", "src": "https://hypixelskyblock.minecraft.wiki/w/Cold_Resistance_Potion" },
       { "id": "frozen_skin", "name": "Frozen Skin", "max": 5, "perLevel": 1, "levels": 5, "essence": 12500, "how": "перк за Ice Essence у Frozen Alex в Jerry's Workshop, пока остров открыт", "src": "https://hypixelskyblock.minecraft.wiki/w/Frozen_Alex" },
       { "id": "cold_resistance", "name": "Wumpa Shard", "max": 5, "perLevel": 0.5, "hunting": 20, "stacks": [1, 1, 1, 2, 2, 2, 3, 3, 4, 5], "how": "атрибут Cold Resistance, 24 осколка до максимума, нужен Hunting 20", "src": "https://hypixelskyblock.minecraft.wiki/w/Wumpa_Shard" },

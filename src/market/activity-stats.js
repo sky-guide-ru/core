@@ -271,16 +271,18 @@ function iceCold(items) {
   }
   return { sum, extra };
 }
-/** Чего из постоянных источников Cold Resistance ещё не хватает игроку (справочник cold.sources). */
+/** Чем игроку поднять Cold Resistance: чего ещё не хватает и что ему уже открыто, плюс зелье (справочник cold.sources). */
 function coldMissing(m, items) {
   const max = Object.fromEntries(FACTS.cold.sources.map(x => [x.id, x]));
   const shards = (m?.extras?.attributes || []).find(a => a.id === 'cold_resistance')?.n || 0;
   const skin = Number(m?.perks?.frozen_skin?.level ?? m?.perks?.frozen_skin) || 0;
+  const lvl = id => Number(m?.skills?.[id]?.level) || 0, nodes = m?.mining?.nodes || {};
+  const hotm = Number(m?.mining?.hotm?.level ?? m?.mining?.hotm ?? 0) || 0;
   return [
-    iceCold(items).sum < max.ice_cold.max ? 'ice_cold' : null,
-    (Number(m?.mining?.nodes?.warm_heart) || 0) < max.warm_heart.levels ? 'warm_heart' : null,
+    lvl('enchanting') >= max.ice_cold.enchanting && iceCold(items).sum < max.ice_cold.max ? 'ice_cold' : null,
+    hotm >= max.warm_heart.hotm && ((Number(nodes.warm_heart) || 0) < max.warm_heart.levels || nodes.toggle_warm_heart === false) ? 'warm_heart' : null,
     skin < max.frozen_skin.levels ? 'frozen_skin' : null,
-    (Number(m?.skills?.hunting?.level) || 0) >= max.cold_resistance.hunting && shardLevel(shards, max.cold_resistance.stacks) < max.cold_resistance.stacks.length ? 'cold_resistance' : null,
+    lvl('hunting') >= max.cold_resistance.hunting && shardLevel(shards, max.cold_resistance.stacks) < max.cold_resistance.stacks.length ? 'cold_resistance' : null,
     'potion',
   ].filter(Boolean);
 }
@@ -289,7 +291,7 @@ function coldMissing(m, items) {
 const shardLevel = (n, stacks) => { let l = 0; for (const k of stacks) { if ((n -= k) < 0) break; l++; } return l; };
 /**
  * Cold Resistance, которого нет в описаниях вещей: Warm Heart, Frozen Skin, Reaper Pepper, атрибут Wumpa Shard.
- * Ice Cold и Equipment уже в описаниях. Зелья и Deployable временные — не считаем. Источники — справочник cold.sources.
+ * Вещи и Ice Cold считаются отдельно (описания, iceCold). Зелья и Deployable временные — не считаем. Источники — справочник cold.sources.
  */
 export function coldPerks(m, bonus = 0) {
   const src = Object.fromEntries(FACTS.cold.sources.map(x => [x.id, x]));

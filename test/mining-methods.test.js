@@ -405,7 +405,11 @@ test('Cold Resistance: Ice Cold с брони, Warm Heart, Frozen Skin, Reaper P
   m.inv.armor = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `DIVAN_${s}`, name: 'Divan', rarity: 'LEGENDARY', gems: {}, enchants: { ice_cold: 5 }, lore: ['§7Mining Speed: §a+80', '§7Cold Resistance: §b+5', '', '§6§lLEGENDARY ARMOR'] }));
   const stats = x => gemMiningStats(x, {}, { strength: 4000, zone: 'Glacite Tunnels' });
   assert.equal(stats(m).cold, 20);
-  assert.ok(!stats(m).coldMissing.includes('ice_cold') && stats(m).coldMissing.includes('warm_heart'));
+  // совет — только про открытое и не прокачанное: Warm Heart с HotM 8, Ice Cold с Enchanting 30
+  const miss = (hotm, ench, nodes = {}, src = drillMember()) => { const x = structuredClone(src); x.mining.hotm = { level: hotm }; x.mining.nodes = nodes; x.skills = { ...x.skills, enchanting: { level: ench } }; return stats(x).coldMissing; };
+  assert.deepEqual([miss(7, 30).includes('warm_heart'), miss(8, 30).includes('warm_heart'), miss(8, 30, { warm_heart: 50 }).includes('warm_heart')], [false, true, false]);
+  assert.ok(miss(8, 30, { warm_heart: 50, toggle_warm_heart: false }).includes('warm_heart'), 'выключенный перк стоит включить');
+  assert.deepEqual([miss(8, 29).includes('ice_cold'), miss(8, 30).includes('ice_cold'), miss(8, 60, {}, m).includes('ice_cold')], [false, true, false]);
   assert.ok(!stats(m).coldMissing.includes('cold_resistance'), 'Wumpa Shard — только с Hunting 20');
   // строки в описании нет — берём уровень книги, дважды не считаем
   const m2 = structuredClone(m); m2.inv.armor[0].lore = ['§7Mining Speed: §a+80', '', '§6§lLEGENDARY HELMET'];
