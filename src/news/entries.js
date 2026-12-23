@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-fishmoney', date: '2026-12-23', kind: 'fix', title: 'Заработок на рыбалке по патчу 0.28',
+    items: [
+      'Доход с рыбалки в [Заработке](money) считается без Angler VI и Lure VI: с существ они больше не падают.',
+      'Water Hydra и другие существа Hub ловятся только в Hub, все существа Backwater Bayou — с Fishing 5.',
+      'Питомцы Megalodon, Flying Fish, Baby Yeti и Magma Cube падают только Common, шансы обновлены.',
+      'Главный доход рыбалки в Hub — Hydra Heart и Glistening Scale.',
+    ],
+  },
+  {
     id: '2026-12-23-agree', date: '2026-12-23', kind: 'fix', title: 'Советы в разделах совпадают',
     items: [
       'Powers в [Аксессуарах](accessories#maxwell) сравниваются по урону со статами игрока, как и в плане.',

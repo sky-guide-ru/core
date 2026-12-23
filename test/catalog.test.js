@@ -166,9 +166,9 @@ test('сверка 03.12: книги по лору и Anvil, рыбалка бе
   const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, now: 1 });
   const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
   assert.deepEqual(kinds('SHARPNESS;5'), ['lore']);
-  assert.deepEqual(kinds('SHARPNESS;7'), ['anvil', 'lore'], 'Bazaar — рынок, не источник; VII = Scorpius + две VI на Anvil');
+  // Вики Sharpness: книги объединяются на Anvil только до V (gear-enchant-facts combineMax 5), VII — готовой книгой
+  assert.deepEqual(kinds('SHARPNESS;7'), ['lore'], 'Bazaar — рынок, не источник; две VI на Anvil VII не дают');
   assert.equal(c.sources['lore:SHARPNESS;7'].where, 'Scorpius');
-  assert.deepEqual(c.sources['anvil:SHARPNESS;7'].inputs, [{ id: 'SHARPNESS;6', count: 2 }]);
   assert.deepEqual(c.items.ENCHANTED_SPONGE.sources, [], 'сжатую вещь не ловят');
   assert.deepEqual(kinds('ROTTEN_FLESH'), ['drop', 'fishing'], 'одинаковый дроп дважды — один источник');
   const up = c.edges.filter(e => e.via === 'family').map(e => `${e.from.slice(5)}>${e.to.slice(5)}`);

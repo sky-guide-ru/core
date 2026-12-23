@@ -51,7 +51,7 @@ export const MINIBOSS_LOOT = {
 };
 
 export const MAGMA_BOSS_LOOT = [d('MAGMA_CREAM', 29.5), d('ENCHANTED_MAGMA_CREAM', 1), d('COMPACT_OOZE', 1), d('REKINDLED_EMBER_FRAGMENT', 1),
-  d('MAGMA_URCHIN', 1, 0.02), d('MOLTEN_CUBE', 1, 0.005), d('FIRE_FURY_STAFF', 1, 0.005), d('MAGMA_CUBE;3', 1, 0.015), d('MAGMA_CUBE;4', 1, 0.004),
+  d('MAGMA_URCHIN', 1, 0.02), d('MOLTEN_CUBE', 1, 0.005), d('FIRE_FURY_STAFF', 1, 0.005), d('MAGMA_CUBE;0', 1, 0.025), // 0.28: питомцы падают Common (справочник: drop MAGMA_CUBE_BOSS 2,5%)
   ...KEY_DROPS(0.12, 0.08)];
 
 // Дроп Vanquisher — из справочника (моб VANQUISHER_MONSTER, ребро drops → CORRUPTED_NETHER_STAR; число штук менялось в 0.27.3).
@@ -198,7 +198,7 @@ export const CRIMSON_METHODS = [
         top: topRows(hi.rows), breakdown: breakdownRows(hi, KPH[1]), breakdownUnit: 'убийство', actionRate: KPH, actionLabel: 'убийств',
       };
     },
-    drops: ['MAGMA_CREAM', 'MAGMA_URCHIN', 'MOLTEN_CUBE', 'FIRE_FURY_STAFF', 'MAGMA_CUBE;4'],
+    drops: ['MAGMA_CREAM', 'MAGMA_URCHIN', 'MOLTEN_CUBE', 'FIRE_FURY_STAFF', 'MAGMA_CUBE;0'],
   },
   {
     id: 'crimson-vanquisher', title: 'Охота на Vanquisher', tag: 'Crimson Isle', mode: 'active',
