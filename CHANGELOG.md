@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.101
+- guides/pets `petWay`: «где взять» и шанс у питомцев лестниц — из справочника (дроп или NPC + шаги Kat: монеты, материалы, время, Taming), с учётом режима профиля; крафт и Forge, а также NPC без шагов Kat — текст лестницы, как раньше. После 0.28 (08.12.2026) выбиваемые питомцы падают Common, редкость поднимает Kat (вики Ghoul Pet, Tarantula Pet, Squid Pet, Flying Fish Pet, Slug Pet, Enderman Pet).
+- guides/pets: тексты-запасные по 0.28 — Ghoul, Tarantula (не с Broodmother), Squid (с Inkling), Flying Fish, Slug, Enderman (без Voidling Fanatic); Dolphin — Angler Marvin, +2,5% Sea Creature Chance и Echolocation (вики Dolphin Pet); Megalodon — Common 2,5% с Great White Shark, `way: false` (в справочнике ещё дроп Epic/Legendary с Tiger Shark из NEU); у Ammonite убрано сравнение «Dolphin +5%, Megalodon +10%».
+- catalog/data/pet-facts: Tarantula, Common → Epic у Kat — 400 000 монет (50 000 + 100 000 + 250 000, вики Tarantula Pet), вместо «монеты вики не пишет».
+- news: «Питомцы: где взять после 0.28» (RU и EN); i18n/en: новые строки питомцев.
+
 ## 0.5.100
 - catalog/data/gear-ladders: Midas Staff убран из лестницы оружия мага (был склеен с Necron's Blade с подписью «основа для Hyperion»; Midas Staff — только Dark Auction, в крафт Hyperion не входит). Necron's Blade (Unrefined) — своя ступень с воротами Floor 7. «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). «Bonzo's Staff / Spirit Sceptre» (Floor 1, ранний этап / Floor 4, середина) → две ступени. Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
 - plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`, число → имя этапа), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).

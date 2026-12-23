@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-pets', date: '2026-12-23', kind: 'fix', title: 'Питомцы: где взять после 0.28',
+    items: [
+      'У [питомцев в гайдах](guides/fishing#pets) способ получения — по патчу 0.28: выбиваемые падают Common, редкость поднимает Kat.',
+      'Для подъёма у Kat видны монеты, материалы, время и нужный Taming.',
+      'Ghoul, Tarantula, Squid, Flying Fish и Slug — с новыми шансами, Dolphin продаёт Angler Marvin в Hub.',
+    ],
+  },
+  {
     id: '2026-12-22-steps', date: '2026-12-22', kind: 'fix', title: 'Точнее шаги в «Что делать»',
     items: [
       "Necron's Blade в [Пути](roadmap/route) — отдельный шаг после Floor 7, без Midas Staff в паре.",
