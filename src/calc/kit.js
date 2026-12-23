@@ -188,7 +188,7 @@ export function comboStats(kit, armor, equip, pet, weapon) {
 
 /**
  * Бой с целью: урон в секунду игрока, время убийства, сколько секунд продержишься без лечения.
- * @param {Object} target  { hp, dps, trueDps, truePct, types, shieldHits, dagger }
+ * @param {Object} target  { hp, dps, trueDps, types, shieldHits, dagger }
  */
 export function fight(kit, stats, weapon, target, armorBonus = 0) {
   const types = target.types || [];
@@ -205,13 +205,13 @@ export function fight(kit, stats, weapon, target, armorBonus = 0) {
   const ttk = dps > 0 ? target.hp / dps + shieldSec : Infinity;
   const health = stats.health || 0;
   const taken = (target.dps || 0) * (1 - damageReduction(stats.defense))
-    + ((target.trueDps || 0) + (target.truePct || 0) * health) * (1 - damageReduction(stats.true_defense));
+    + (target.trueDps || 0) * (1 - damageReduction(stats.true_defense));
   const survive = taken > 0 ? health / taken : Infinity;
   return { dps: Math.round(dps), avg: Math.round(avg), ttk, survive, ehp: ehp(health, stats.defense, stats.true_defense).normal, health: Math.round(health) };
 }
 
-// Сколько секунд надо продержаться без лечения, чтобы бой считался посильным: обычно 6 с, у Blaze — по его true damage
-const needSurvive = t => Math.min(6, t.truePct ? 0.6 / t.truePct : 6);
+// Сколько секунд надо продержаться без лечения, чтобы бой считался посильным
+const needSurvive = () => 6;
 
 /** Оценка боя: easy — быстро и безопасно, ok — посильно, hard — долго или опасно, no — не пройти */
 export function verdict(f, t) {
