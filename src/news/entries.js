@@ -18,7 +18,7 @@ export const NEWS = [
     items: [
       'Существа Backwater Bayou в гайде [Fishing](guides/fishing) ловятся с Fishing 5, Challenging Rod — у Junker Joel.',
       'Angler и Lure советуются до V: книги VI после 0.28 не добыть.',
-      'Exp Boost у Zog — 1 000 монет, Mining Exp Boost Uncommon — у Thomas Pickson Jr. в Gold Mine.',
+      'Exp Boost у Zog — 1 000 монет, Mining Exp Boost Uncommon — у Thomas Pickson Jr. в Golemforge.',
     ],
   },
   {

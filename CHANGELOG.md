@@ -3,9 +3,9 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.106
-- guides/fishing-data: существа Backwater Bayou с Fishing 5 (0.28, вики Banshee/Titanoboa `sc_fishing_req`); Challenging Rod — Junker Joel (справочник npc_shop), не крафт; Guardian Defender → Hub Guardian, Deep Sea Protector → Outpost Protector (имена; ключи API прежние); Angler и Lure до V (VI с 0.28 не добыть, вики Angler/Lure); Charm до VI (справочник: две Charm V на наковальне); Pitchin' — с Mining 18 (fishing-view проверяет).
+- guides/fishing-data: существа Backwater Bayou с Fishing 5 (0.28, вики Banshee/Titanoboa `sc_fishing_req`); Challenging Rod — Junker Joel (справочник npc_shop), не крафт; Guardian Defender → Hub Guardian, Deep Sea Protector → Outpost Protector (имена; ключи API прежние); Angler и Lure до V (VI с 0.28 не добыть, вики Angler/Lure); Charm до VI (вики Charm: книги до V, VI — Chain of the End Times или Experiments; в справочнике CHARM;6 ошибочно «наковальня из двух V»); Pitchin' — с Mining 18 (fishing-view проверяет).
 - guides/alchemy: Haste без коллекции Coal (0.28, вики Haste_Potion); Hot Chocolate Mixin — +0,05x Chocolate и +1 Cold Resistance (Pet Luck убран).
-- guides/howto (Taming): Exp Boost у Zog — 1 000 монет, +15 / +10 Pet Growth. guides/taming: Farming Exp Boost Rare — SkyMart за 100 Copper, Mining Exp Boost Uncommon — Thomas Pickson Jr., 10 000 (справочник npc_shop).
+- guides/howto (Taming): Exp Boost у Zog — 1 000 монет, +15 / +10 Pet Growth. guides/taming: Farming Exp Boost Rare — SkyMart за 100 Copper, Mining Exp Boost Uncommon — Thomas Pickson Jr. в Golemforge, 10 000 (справочник npc_shop).
 - guides/pets: Ammonite без рынка не советуется до HotM 4 (`lockBy`: из Forge только с HotM 4).
 
 ## 0.5.101

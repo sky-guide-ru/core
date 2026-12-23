@@ -249,7 +249,7 @@ export const ROD_ENCHANTS = [
   { ench: 'lure', book: 'LURE;5', max: 5, what: 'рыба клюёт быстрее', how: 'стол зачарований; VI с 0.28 не добыть' },
   { ench: 'ultimate_flash', book: 'ULTIMATE_FLASH;5', max: 5, what: 'Ultimate: 1–5% шанс мгновенной поклёвки', how: 'книга с Bazaar, нужен Enchanting 30' },
   { ench: 'luck_of_the_sea', book: 'LUCK_OF_THE_SEA;6', max: 6, what: 'Treasure Chance: для ловли сокровищ', how: 'I–V — стол зачарований, VI — Junker Joel за 16 Rusty Coin', treasure: true },
-  { ench: 'charm', book: 'CHARM;6', max: 6, what: 'чаще высокие тиры Trophy Fish', how: 'книга, нужен Enchanting 25; VI — две Charm V на наковальне', trophy: true },
+  { ench: 'charm', book: 'CHARM;6', max: 6, what: 'чаще высокие тиры Trophy Fish', how: 'книги объединяются до V, нужен Enchanting 25; VI — Chain of the End Times или ultra-rare из Experiments', trophy: true }, // вики Charm
 ];
 /** Оружие против Sea Creatures (вики «Flaming Flay»; ×3 урона — из описания предмета в игре). */
 export const SC_WEAPON = { id: 'FLAMING_FLAY', lvl: 47, what: '×3 урона по Sea Creatures, удар по дуге, лечит за каждое задетое существо', how: 'крафт из Soul Whip и материалов с существ воды и лавы' };

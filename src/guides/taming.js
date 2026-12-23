@@ -40,7 +40,7 @@ export const EXP_BOOSTS = [
   { id: 'PET_ITEM_FARMING_SKILL_BOOST_RARE', skill: 'FARMING', pct: 45, how: 'SkyMart в Garden за 100 Copper' }, // справочник: npc_shop SKYMART_NPC
   { id: 'PET_ITEM_FARMING_SKILL_BOOST_EPIC', skill: 'FARMING', pct: 60, how: 'Duncan', coins: 1.5e6 },
   { id: 'PET_ITEM_MINING_SKILL_BOOST_COMMON', skill: 'MINING', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
-  { id: 'PET_ITEM_MINING_SKILL_BOOST_UNCOMMON', skill: 'MINING', pct: 30, how: 'Thomas Pickson Jr. в Gold Mine', coins: 10e3 }, // справочник: npc_shop THOMAS_PICKSON_JR_NPC
+  { id: 'PET_ITEM_MINING_SKILL_BOOST_UNCOMMON', skill: 'MINING', pct: 30, how: 'Thomas Pickson Jr. в Golemforge', coins: 10e3 }, // справочник: npc_shop THOMAS_PICKSON_JR_NPC
   { id: 'PET_ITEM_MINING_SKILL_BOOST_RARE', skill: 'MINING', pct: 45, how: 'шанс 20% за участие в Mining Event в Dwarven Mines' },
   { id: 'PET_ITEM_COMBAT_SKILL_BOOST_COMMON', skill: 'COMBAT', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
   { id: 'PET_ITEM_COMBAT_SKILL_BOOST_UNCOMMON', skill: 'COMBAT', pct: 30, how: 'Zog в Pet Care', coins: 250e3 },
