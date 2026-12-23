@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-fishing', date: '2026-12-23', kind: 'fix', title: 'Fishing и питомцы по патчу 0.28',
+    items: [
+      'Существа Backwater Bayou в гайде [Fishing](guides/fishing) ловятся с Fishing 5, Challenging Rod — у Junker Joel.',
+      'Angler и Lure советуются до V: книги VI после 0.28 не добыть.',
+      'Exp Boost у Zog — 1 000 монет, Mining Exp Boost Uncommon — у Thomas Pickson Jr. в Gold Mine.',
+    ],
+  },
+  {
     id: '2026-12-23-budget-steps', date: '2026-12-23', kind: 'better', title: 'Шаги гайдов по карману и классу',
     items: [
       'Дорогие покупки в [гайдах](guides) уходят вниз с пометкой «нужно накопить» и суммой на руках.',

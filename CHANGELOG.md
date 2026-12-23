@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.106
+- guides/fishing-data: существа Backwater Bayou с Fishing 5 (0.28, вики Banshee/Titanoboa `sc_fishing_req`); Challenging Rod — Junker Joel (справочник npc_shop), не крафт; Guardian Defender → Hub Guardian, Deep Sea Protector → Outpost Protector (имена; ключи API прежние); Angler и Lure до V (VI с 0.28 не добыть, вики Angler/Lure); Charm до VI (справочник: две Charm V на наковальне); Pitchin' — с Mining 18 (fishing-view проверяет).
+- guides/alchemy: Haste без коллекции Coal (0.28, вики Haste_Potion); Hot Chocolate Mixin — +0,05x Chocolate и +1 Cold Resistance (Pet Luck убран).
+- guides/howto (Taming): Exp Boost у Zog — 1 000 монет, +15 / +10 Pet Growth. guides/taming: Farming Exp Boost Rare — SkyMart за 100 Copper, Mining Exp Boost Uncommon — Thomas Pickson Jr., 10 000 (справочник npc_shop).
+- guides/pets: Ammonite без рынка не советуется до HotM 4 (`lockBy`: из Forge только с HotM 4).
+
 ## 0.5.101
 - guides/trees: `treeNext` — шаги для «Что делать дальше» из плана дерева рекомендуемой сборки (взять, переставить, докачать по виду Powder, лишние токены — перки «по желанию»), `treeOpens` — перки сборки на следующем ряду; `stepsFor` отдаёт `spare`/`spareFor` и без шага «взять». Без `tokens_spent` в API потраченные токены считаются по взятым перкам (раньше свободных было 0 и план был пуст).
 - guides/mining: вместо «Не взято перков HotM: N» (N больше, чем токенов) и «Вложи Powder» по самым дешёвым перкам — шаги из плана дерева; «Подними HotM» называет перки следующего ряда; Powder, который сборке не нужен, — в уже взятые перки «по желанию».

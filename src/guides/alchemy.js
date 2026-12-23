@@ -37,7 +37,7 @@ export const BREWS = [
   { effect: 'archery', name: 'Archery', ings: [['FEATHER', 1]], max: 4, gives: '+75% урона луков', unlock: ['Feather', 3] },
   { effect: 'true_resistance', name: 'True Resistance', ings: [['TRUE_ESSENCE', 1]], max: 4, gives: '+20 True Defense', unlock: 'квест Old Shaman Nyko' },
   { effect: 'adrenaline', name: 'Adrenaline', ings: [['ENCHANTED_COCOA', 3], ['ENCHANTED_COOKIE', 5]], max: 8, gives: '+300 Absorption, +40 Speed', unlock: ['Cocoa Beans', 7] },
-  { effect: 'haste', name: 'Haste', ings: [['COAL', 1]], max: 4, gives: '+200 Mining Speed', unlock: ['Coal', 3] },
+  { effect: 'haste', name: 'Haste', ings: [['COAL', 1]], max: 4, gives: '+200 Mining Speed' }, // с 0.28 без коллекции Coal (вики Haste_Potion)
   { effect: 'spelunker', name: 'Spelunker', ings: [['MITHRIL_ORE', 1]], max: 4, gives: '+20 Mining Fortune (V — только в God Potion)', unlock: ['Mithril', 2] },
   { effect: 'pet_luck', name: 'Pet Growth', ings: [['ENCHANTED_RABBIT_HIDE', 1]], max: 4, gives: '+10 Pet Growth (+10% опыта питомцам)', unlock: ['Raw Rabbit', 8] },
 ];
@@ -77,7 +77,7 @@ export const MIXINS = [
   { id: 'DEEPTERROR_MIXIN', gives: '+210 Health и +40 Defense в The End и на Crimson Isle', where: 'крафт' },
   { id: 'MUSHED_MUSHROOM_MIXIN', gives: '+30 Fishing Speed (если нет Mushed Glowy Tonic)', where: 'Moby: 64 Full Chum Bucket и 80 Glowing Mushroom' },
   { id: 'MELON_JUICE_MIXIN', gives: '+15 Farming Fortune', where: 'крафт' },
-  { id: 'HOT_CHOCOLATE_MIXIN', gives: '+15 Pet Luck и +0,05x Chocolate в секунду', where: 'Chocolate Shop, 1,5 млрд Chocolate' },
+  { id: 'HOT_CHOCOLATE_MIXIN', gives: '+0,05x Chocolate в секунду и +1 Cold Resistance', where: 'Chocolate Shop, 1,5 млрд Chocolate' },
   { id: 'HOTSPOT_TONIC_MIXIN', gives: '+10% к шансу Sea Creatures из Hotspot', where: 'крафт' },
   { id: 'BLENDED_FISH_MIXIN', gives: '+3 Fishy Treat с Bouncy Beach Ball', where: 'Agnes: 128 Waterbourne Lice, до 3 за Year of the Witch' },
   { id: 'PIG_BRAIN_MIXIN', gives: '10% на лишний предмет с Shiny Pigs', where: 'Agnes: 128 Frog Legs, до 3 за Year of the Witch' },

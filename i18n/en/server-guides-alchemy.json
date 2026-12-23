@@ -24,7 +24,6 @@
  "+210 Health и +40 Defense в The End и на Crimson Isle": "+210 Health and +40 Defense in The End and on the Crimson Isle",
  "+30 Fishing Speed (если нет Mushed Glowy Tonic)": "+30 Fishing Speed (without Mushed Glowy Tonic)",
  "Moby: 64 Full Chum Bucket и 80 Glowing Mushroom": "Moby: 64 Full Chum Bucket and 80 Glowing Mushroom",
- "+15 Pet Luck и +0,05x Chocolate в секунду": "+15 Pet Luck and +0.05x Chocolate per second",
  "Chocolate Shop, 1,5 млрд Chocolate": "Chocolate Shop, 1.5B Chocolate",
  "Твои баффы сейчас": "Your buffs now",
  "God Potion действует": "God Potion active",
@@ -197,5 +196,6 @@
  " Где взять: {0}1 500 Bits у Elizabeth (Bits копятся только под Booster Cookie{1}).": " Where to get it: {0}1,500 Bits from Elizabeth (Bits only accrue while a Booster Cookie is active{1}).",
  "AH около {0} или ": "about {0} on the AH or ",
  ", его сейчас нет": ", and you don't have one now",
- "Strength VIII, Critical IV, Spirit IV, Magic Find IV и ещё 28 эффектов на {0} игры.{1}": "Strength VIII, Critical IV, Spirit IV, Magic Find IV and 28 more effects for {0} of playtime.{1}"
+ "Strength VIII, Critical IV, Spirit IV, Magic Find IV и ещё 28 эффектов на {0} игры.{1}": "Strength VIII, Critical IV, Spirit IV, Magic Find IV and 28 more effects for {0} of playtime.{1}",
+ "+0,05x Chocolate в секунду и +1 Cold Resistance": "+0.05x Chocolate per second and +1 Cold Resistance"
 }

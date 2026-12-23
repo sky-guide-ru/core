@@ -166,7 +166,7 @@ export const HOWTO = {
   ],
   taming: [
     step('Выбери питомца под занятие', 'Питомец растёт от опыта скилла своего типа: Combat-питомец в бою, Mining-питомец на шахте. Чужой скилл даёт втрое меньше.'),
-    step('Дай ему Exp Boost', 'Zog в Pet Care (Hub) продаёт Exp Boost за 50–60 тыс.: +20% опыта от своего скилла или +10% от всех.', ['PET_ITEM_ALL_SKILLS_BOOST_COMMON']),
+    step('Дай ему Exp Boost', 'Zog в Pet Care (Hub) продаёт Exp Boost за 1 000 монет: +15 Pet Growth от своего скилла или +10 от всех (All Skills).', ['PET_ITEM_ALL_SKILLS_BOOST_COMMON']),
     step('Заполни слот Exp Share', 'Меню /pets → Exp Share: питомец в слоте получает долю опыта активного, даже когда не призван.', ['PET_ITEM_EXP_SHARE']),
     step('Отдай питомца Fann', 'С Taming 10 Fann в Pet Care тренирует питомца, пока ты играешь: бесплатно или быстрее за монеты.'),
     step('Подними кап у George', 'После Taming 50 George в Pet Care берёт 10 питомцев из своего списка и поднимает кап до 60.'),

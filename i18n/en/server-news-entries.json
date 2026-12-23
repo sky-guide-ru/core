@@ -819,5 +819,9 @@
  "Инструменты из Farming Toolkit учитываются": "Farming Toolkit tools are counted",
  "Инструменты в Farming Toolkit видны в [гайде Farming](guides/farming), [Снаряжении](gear) и советах.": "Tools in the Farming Toolkit show up in the [Farming guide](guides/farming), [Gear](gear) and advice.",
  "Советы улучшений в карточке инструмента не предлагают чары, Reforge и Gemstone, которые уже стоят.": "Upgrade advice on a tool card no longer suggests enchants, Reforges and Gemstones it already has.",
- "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both."
+ "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both.",
+ "Fishing и питомцы по патчу 0.28": "Fishing and pets updated for patch 0.28",
+ "Существа Backwater Bayou в гайде [Fishing](guides/fishing) ловятся с Fishing 5, Challenging Rod — у Junker Joel.": "Backwater Bayou creatures in the [Fishing](guides/fishing) guide are caught from Fishing 5; Challenging Rod comes from Junker Joel.",
+ "Angler и Lure советуются до V: книги VI после 0.28 не добыть.": "Angler and Lure are recommended up to V: the VI books are unobtainable after 0.28.",
+ "Exp Boost у Zog — 1 000 монет, Mining Exp Boost Uncommon — у Thomas Pickson Jr. в Gold Mine.": "Exp Boost from Zog costs 1,000 coins; Uncommon Mining Exp Boost comes from Thomas Pickson Jr. in the Gold Mine."
 }

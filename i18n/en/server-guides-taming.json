@@ -268,5 +268,7 @@
  ", у тебя {0}": ", you have {0}",
  "Нужен Taming": "Taming needed",
  "Бесплатная тренировка даёт до 50 тыс. опыта в день; Light откроется с Taming 20. До максимума осталось {0} опыта.": "Free training gives up to 50k XP a day; Light unlocks at Taming 20. {0} XP left to max.",
- "{0}. Где взять: {1}.": "{0}. Where to get: {1}."
+ "{0}. Где взять: {1}.": "{0}. Where to get: {1}.",
+ "SkyMart в Garden за 100 Copper": "SkyMart in the Garden for 100 Copper",
+ "Thomas Pickson Jr. в Gold Mine": "Thomas Pickson Jr. in the Gold Mine"
 }
