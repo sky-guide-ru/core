@@ -6,6 +6,8 @@
 - catalog/data/feature-facts `paces.DIANA_BURROWS` и catalog/buffs `DIANA_PACE`: темп Mythological Ritual 300–500 нор в час (оценка по сессиям опытных игроков, со ссылкой).
 - market/methods: Diana считается по модели нор и без своего числа (раньше — ориентир 10–30 млн/ч), темп помечен типичным; своё число нор до 600 (`DIANA_MAX_BURROWS`); разброс — только от темпа, удачу показывает `luckShare`.
 - market/methods/mining: у Crystal Nucleus в разборе шанс и доход цели RNG-метра — уже с метром; `luckShare` — от дохода за вычетом деталей и ключа. `luckShare`, посчитанный способом, важнее доли из разбора.
+- catalog/data/mining-facts `nucleus`: таблица, гарантия, броски и шкалы RNG-метра Crystal Nucleus с вики — вместо копии в market/methods/mining. Исправлено: Gold и Diamond Essence 10 штук (стоял вес 750), Fine Opal не гарантирован, добавлены Lapidary I и Dwarven O's Gemstone Grahams; броски — по Miner's Blessing, High Roller и уровню Mole (`nucleusRolls`).
+- market/methods: в доход с Diana входит перк Pathfinder; без известного Magic Find это помечено.
 
 ## 0.5.118
 - market/drop-income `mfRoll`: Magic Find с 0.27.3 множит весь дроп с мобов, сверх 100% — лишние штуки (вики Magic_Find#Mechanics); раньше — только шанс ниже 5%. Читают слееры, мобы, черви и гоблины (methods/mining, раньше без Magic Find), мобы Crimson Isle, «Деньги» в гайдах Slayer.

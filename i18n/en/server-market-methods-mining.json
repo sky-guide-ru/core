@@ -29,13 +29,8 @@
  "шахту": "shaft",
  "Раны Crystal Nucleus": "Crystal Nucleus runs",
  "Собираешь 5 кристаллов в Crystal Hollows (Jade — Mines of Divan, Amber — Goblin Queen's Den, Amethyst — Jungle Temple, Sapphire — Lost Precursor City, Topaz — Bal) и ставишь их в Crystal Nucleus. Награда: 14–20 бросков по таблице (Divan Fragment, Pickonimbus 2000, Prehistoric Egg, Jaderald, Flawed гемы) плюс по одному Fine каждого гема и 800 опыта HotM.": "You collect 5 crystals in the Crystal Hollows (Jade from the Mines of Divan, Amber from the Goblin Queen's Den, Amethyst from the Jungle Temple, Sapphire from the Lost Precursor City, Topaz from Bal) and place them in the Crystal Nucleus. Reward: 14–20 rolls on the table (Divan Fragment, Pickonimbus 2000, Prehistoric Egg, Jaderald, Flawed gems) plus one Fine of each gem and 800 HotM XP.",
- "Питомец Mole (+1 бросок)": "Mole pet (+1 roll)",
  "Раны Nucleus уже делал": "Has done Nucleus runs",
  "ранов: {0}": "runs: {0}",
- " RNG-метр Nucleus (+1000 очков за ран) на {0}: шкала {1} очков — это {2} ранов{3}, шанс растёт по мере заполнения, на полной шкале предмет гарантирован. С ним он выходит в среднем за {4} вместо {5} ранов и добавляет ≈{6} за ран (уже в доходе).": " Nucleus RNG Meter (+1000 points per run) on {0}: the bar of {1} points is {2} runs{3}; the chance grows as it fills, and at a full bar the item is guaranteed. With it the item drops on average in {4} instead of {5} runs and adds ≈{6} per run (already in income).",
- " (оценка по редкости)": " (estimate by rarity)",
- "Один ран приносит ≈{0} ({1} бросков{2}; гарантированные Fine гемы ≈{3}), минус 6 деталей Automaton для Sapphire ({4}) и Jungle Key для Amethyst ({5}): чистыми ≈{6}; считаем {7}–{8} рана в час, если детали и ключ покупать; если выбиваешь сам — ранов меньше, зато без расходов. Больше всего дают: {9}.{10}": "One run brings ≈{0} ({1} rolls{2}; guaranteed Fine gems ≈{3}), minus 6 Automaton parts for Sapphire ({4}) and a Jungle Key for Amethyst ({5}): ≈{6} net; we count {7}–{8} runs per hour if you buy the parts and key; if you farm them yourself there are fewer runs, but no costs. Most value comes from: {9}.{10}",
- ", с Mole": ", with Mole",
  "Черви и Scatha": "Worms and Scatha",
  "Копаешь Hard Stone в Crystal Hollows: с шансом 1 на 600 за блок вылезает червь (80% Stoneworm, 20% Scatha), потом 30 секунд перерыв. Scatha даёт Worm Membrane, Fine гемы и редкого питомца Scatha.": "You mine Hard Stone in the Crystal Hollows: with a 1 in 600 chance per block a worm comes out (80% Stoneworm, 20% Scatha), then a 30-second cooldown. Scatha gives Worm Membrane, Fine gems and the rare Scatha pet.",
  "червей": "worms",
@@ -89,7 +84,6 @@
  "6 деталей Automaton для Sapphire": "6 Automaton parts for Sapphire",
  "цена одной детали": "price of one part",
  "Jungle Key для Amethyst": "Jungle Key for Amethyst",
- "Питомец Mole (+1 бросок и быстрее Jade/Sapphire)": "Mole pet (+1 roll and faster Jade/Sapphire)",
  "Опыт Mining и Combat, Powder Gemstone": "Mining and Combat XP, Gemstone Powder",
  "Иди в Crystal Hollows и копай Hard Stone (лучше всего у Magma Fields) кирка с Pickobulus или дрелью.": "Go to the Crystal Hollows and mine Hard Stone (best near the Magma Fields) with a Pickobulus pickaxe or a drill.",
  "Каждый блок — шанс 1 на 600 вызвать червя, потом 30 секунд перерыв: копай без остановки.": "Each block is a 1 in 600 chance to spawn a worm, then a 30-second cooldown: mine nonstop.",
@@ -148,5 +142,10 @@
  " Дроп умножен на Magic Find {0} (твой).": " Drops are multiplied by Magic Find {0} (yours).",
  " Magic Find не учтён: в профиле его не видно.": " Magic Find isn't counted: it's not visible in the profile.",
  "Считаем {0} (кулдаун 30 с не даёт больше 120). Больше всего дают: {1}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha без Magic Find, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.{2}": "We count {0} (the 30 s cooldown allows no more than 120). Most value comes from: {1}. The Scatha pet (Common only since 01.12.2026) drops from 0.75% of Scathas before Magic Find, so most of the income is its expected price: a short session may not see it.{2}",
- "Считаем {0} сильных гоблинов (Flamethrower, Murderlover, Creeperlobber). Больше всего дают: {1}.{2}": "We count {0} strong goblins (Flamethrower, Murderlover, Creeperlobber). Most value comes from: {1}.{2}"
+ "Считаем {0} сильных гоблинов (Flamethrower, Murderlover, Creeperlobber). Больше всего дают: {1}.{2}": "We count {0} strong goblins (Flamethrower, Murderlover, Creeperlobber). Most value comes from: {1}.{2}",
+ "Питомец Mole (шанс на +1 бросок растёт с уровнем)": "Mole pet (chance of +1 roll grows with level)",
+ "Питомец Mole (шанс на +1 бросок, быстрее Jade и Sapphire)": "Mole pet (chance of +1 roll, faster Jade and Sapphire)",
+ ", с {0}": ", with {0}",
+ " RNG-метр Nucleus (+1000 очков за ран) на {0}: шкала {1} очков — это {2} ранов, шанс растёт по мере заполнения, на полной шкале предмет гарантирован. С ним он выходит в среднем за {3} вместо {4} ранов и добавляет ≈{5} за ран (уже в доходе).": " Nucleus RNG Meter (+1000 points per run) on {0}: the bar of {1} points is {2} runs; the chance grows as it fills, and at a full bar the item is guaranteed. With it the item drops on average in {3} instead of {4} runs and adds ≈{5} per run (already in income).",
+ "Один ран приносит ≈{0} (в среднем {1} бросков{2}; гарантированные Fine гемы ≈{3}), минус 6 деталей Automaton для Sapphire ({4}) и Jungle Key для Amethyst ({5}): чистыми ≈{6}; считаем {7}–{8} рана в час, если детали и ключ покупать; если выбиваешь сам — ранов меньше, зато без расходов. Больше всего дают: {9}.{10}": "One run brings ≈{0} ({1} rolls on average{2}; guaranteed Fine gems ≈{3}), minus 6 Automaton parts for Sapphire ({4}) and a Jungle Key for Amethyst ({5}): ≈{6} net; we count {7}–{8} runs per hour if you buy the parts and key; if you farm them yourself there are fewer runs, but no costs. Most value comes from: {9}.{10}"
 }

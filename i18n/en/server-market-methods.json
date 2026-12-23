@@ -65,5 +65,6 @@
  "Одна нора при {0}, {1} и Magic Find {2}: ≈{3}, из них редкие дропы (шанс 5% и ниже) ≈{4} — это в среднем за долгий срок. Первая нора цепочки — только стрелка. {5} Magic Find с 0.27.3 умножает весь дроп мобов, сокровища — нет.{6}": "One burrow with {0}, {1} and Magic Find {2}: ≈{3}, of which rare drops (5% chance or lower) ≈{4} — that's a long-run average. The first burrow of a chain only shows an arrow. {5} Since 0.27.3 Magic Find multiplies all mob drops, not treasure.{6}",
  "В остальных 75% — моб ({0}), 25% — сокровище ≈{1}.": "In the rest, 75% are mobs ({0}) and 25% are treasure ≈{1}.",
  "Сокровище ≈{0}, оно в 25% остальных нор.": "Treasure ≈{0}, found in 25% of the remaining burrows.",
- " Темп {0}–{1} нор в час — оценка по сессиям опытных игроков, своё число можно вписать в этом же окне.": " The pace of {0}–{1} burrows per hour is an estimate from experienced players' sessions; you can enter your own number in this window."
+ " Темп {0}–{1} нор в час — оценка по сессиям других игроков, своё число можно вписать в этом же окне.": " The pace of {0}–{1} burrows per hour is an estimate from other players' sessions; you can enter your own number in this window.",
+ "Magic Find неизвестен, считаем без него": "Magic Find unknown, counted without it"
 }

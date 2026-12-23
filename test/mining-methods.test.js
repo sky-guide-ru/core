@@ -80,7 +80,7 @@ test('Nucleus: таблица бросков складывается приме
   const x = by(moneyMethods(member(7), ctxOf()), 'crystal-nucleus');
   assert.match(x.detail, /Automaton/);
   assert.ok(x.coinsPerHour > 0);
-  const withMole = by(moneyMethods(member(7, { pets: [{ type: 'MOLE' }] }), ctxOf()), 'crystal-nucleus');
+  const withMole = by(moneyMethods(member(7, { pets: [{ type: 'MOLE', level: 100 }] }), ctxOf()), 'crystal-nucleus');
   assert.ok(withMole.coinsPerHour > x.coinsPerHour, 'Mole даёт лишний бросок');
 });
 
@@ -307,4 +307,12 @@ test('Фарм: Elephant в «С улучшениями», если его не�
   assert.ok(el && /\+180 Farming Fortune/.test(el.why) && el.gainPerHour > 0, JSON.stringify(f.upgrades));
   const had = by(moneyMethods(m([{ type: 'ELEPHANT', tier: 'LEGENDARY', level: 100 }]), ctx, {}), 'farming');
   assert.ok(!(had.upgrades || []).some(u => /Elephant/.test(u.title)));
+});
+
+test('Nucleus: броски за ран — 17 в среднем, +1 от Miner\'s Blessing и High Roller, Mole по уровню; факты из справочника', async () => {
+  const { nucleusRolls, NUCLEUS_FIXED } = await import('../src/market/methods/mining.js');
+  assert.equal(nucleusRolls({}).rolls, 17);
+  assert.equal(nucleusRolls({ mining: { nodes: { miners_blessing: 1 } }, perks: { high_roller: 1 }, pets: [{ type: 'MOLE', level: 40 }] }).rolls, 19.4);
+  assert.equal(NUCLEUS_ROLL.find(l => l.id === 'ESSENCE_GOLD').n, 10, '750 — вес, а не штуки');
+  assert.ok(!NUCLEUS_FIXED.some(l => l.id === 'FINE_OPAL_GEM'), 'Opal не из Crystal Hollows');
 });
