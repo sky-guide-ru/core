@@ -7,6 +7,7 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
 import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex, dropsView } from './catalog-kit.js';
 import { hasItem, howText, bestPet } from './gathering-util.js';
+import { collTier } from '../collections/index.js';
 import { unlockItems, notable, nm } from './farming-view.js';
 import { cloakProgress, catalog as shardCatalog, attrLevel } from './hunting.js';
 
@@ -109,7 +110,7 @@ export function forState(m, ctx) {
   return {
     guest, gear, level, cap: FORAGING_CAP, own, axe, mainTop, setHave, setTop, stacks,
     parts: { axe: { sweep: axe?.sweep || 0, fortune: axe?.fortune || 0 }, armor: { sweep: armorSweep, fortune: armorFortune }, equip: { sweep: eqSweep, fortune: eqFortune }, cloak },
-    sweep, fortune, col: m.collections || {}, gifts: m.gather?.treeGifts || {},
+    sweep, fortune, coll: id => collTier(m, id), gifts: m.gather?.treeGifts || {},
     pb: { agatha: n(m.gather?.starlyn?.personal_bests?.agatha), miria: n(m.gather?.starlyn?.personal_bests?.miria) },
     hunting: n(m.skills?.hunting?.level),
   };
@@ -143,7 +144,7 @@ export function treesView(ctx, st) {
       const logs = logsAt(sw, t);
       const nextNeed = t.need[logs] || null;
       const e = market ? priceOf(ctx, t.ench) : 0;
-      const col = n(st.col[t.log]);
+      const col = st.coll(t.log);
       return {
         open: t.log, key: t.key, icon: t.log, name: tx`${t.name} Tree`, sub: t.zone,
         ...(st.guest ? {} : { chip: logs ? { text: tx`${logs} ${logs === 1 ? tx`бревно` : logs < 5 ? tx`бревна` : tx`брёвен`} за удар`, tone: logs >= 5 ? 'good' : 'warn' } : { text: tx`мало Sweep`, tone: 'bad' } }),
@@ -156,7 +157,7 @@ export function treesView(ctx, st) {
           [tx`Опыт Foraging за бревно`, String(t.xp)],
           ['Tree Gift', t.whisper],
           ...(e ? [[tx`1 000 брёвен`, tx`~${fmtCoins(Math.round(e / 160 * 1000))}`]] : []),
-          ...(!st.guest && col ? [[tx`Коллекция`, num(col)]] : []),
+          ...(!st.guest && col?.seen && col.amount ? [[tx`Коллекция`, num(col.amount)]] : []),
         ],
         ...(t.branch ? { hint: tx`Ветки вдвое мягче ствола: Toughness ${t.branch}.` } : {}),
       };
@@ -448,7 +449,7 @@ export function giftDropRows(cat, tree) {
 export const giftDropsView = (ctx, tree) => { const rows = giftDropRows(ctx.catalog, tree); return rows.length ? { ...dropsView(ctx, rows), noMf: true } : null; };
 
 // Уровни 51–57 (вики, Foraging): что открывает каждый. Коллекция IX — 150 000 брёвен.
-const COLL_IX = 150000;
+const COLL_IX = 150000; // тир IX, Fig/Mangrove/Helix Log
 const CAP_STEPS = [
   ['FIG_LOG', 'Коллекция Fig Log IX.'], ['MANGROVE_LOG', 'Коллекция Mangrove Log IX.'], ['HELIX_LOG', 'Коллекция Helix Log IX.'],
   ['AGATHA_COUPON', 'Веха Agatha IV: 250 купонов и 2 Prize.'], ['AGATHA_COUPON', 'Веха Agatha V: 500 купонов и 5 Prize.'],
@@ -475,10 +476,11 @@ export function levelsView(ctx, st) {
         };
       }),
       ...CAP_STEPS.map(([icon, text], i) => {
-        const col = i < 3 && !st.guest ? n(st.col[icon]) : null;
+        const col = i < 3 && !st.guest ? st.coll(icon) : null; // null — API коллекций закрыт
+        const done = !!col && (col.tier >= 9 || col.amount >= COLL_IX);
         return {
           key: `cap${i}`, icon, name: tx`Кап +1`, sub: tx`уровни с 51 по 57`, text, ...(i === 0 ? { group: tx`Кап Foraging: с 50 до 57` } : {}),
-          ...(col == null ? {} : { value: tx`${num(Math.min(col, COLL_IX))} из ${num(COLL_IX)}`, bar: bar(col, COLL_IX), state: col >= COLL_IX ? 'done' : undefined }),
+          ...(!col || (!done && !col.seen) ? {} : { value: tx`${num(done ? COLL_IX : col.amount)} из ${num(COLL_IX)}`, bar: done ? 1 : bar(col.amount, COLL_IX), state: done ? 'done' : undefined }),
         };
       }),
     ],

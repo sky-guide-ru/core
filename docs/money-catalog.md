@@ -295,7 +295,7 @@ Dojo денег не даёт (пояса и опыт Combat) — он в гай
 ## Что проверить у запущенных тредов
 
 - ⛏️ майнинг: Mining Fiesta и Glossy Gemstone (второй по обороту рынок Bazaar), Skeleton Key для трупов, Sludge Juice и Goblin Egg.
-- ⚔️ мобы: Primordial Broodfather (07.2025), Summoning Eye с зилотов, Looting VII.
+- ⚔️ мобы: Primordial Broodfather (07.2025), Summoning Eye со Special Zealot, Looting VII.
 - 🎣 рыбалка: Backwater Bayou (Alligator Skin 30 млрд/нед, Rusty Coin), Hotspot, Jerry Island (03.2026), патч 0.27.3 (дроп Magma Lord Fragment 100%→50%).
 - 🌀 Рифт и прочее: охват очень широкий. Если тред не успевает, отнять у него Сад (Q2, п. 6) и Hunting (Q3) в отдельные треды. Внутри Рифта денег почти нет, это нормально.
 

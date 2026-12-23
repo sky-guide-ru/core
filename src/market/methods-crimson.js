@@ -17,6 +17,7 @@ import { sellValue, DEMAND_SHARE } from './flips.js';
 import { nameOf } from './util.js';
 import { KUUDRA_KEYS } from '../guides/crimson-data.js';
 import { tx } from '../../i18n/msg.js';
+import { collTier } from '../collections/index.js';
 import { RARE_CHANCE } from './drop-income.js';
 import { combatLoot } from './loot-view.js';
 
@@ -266,7 +267,7 @@ export const CRIMSON_METHODS = [
       };
       const best = pick('offer')[0];
       if (!best) return null;
-      const have = Number(m?.collections?.SULPHUR_ORE || 0);
+      const have = collTier(m, 'SULPHUR_ORE')?.amount || 0;
       const formName = best.id === 'NPC' ? 'NPC' : tx`${nameOf(ctx, best.id)} на Bazaar`;
       return {
         coinsPerHour: income(UPH[1], 'offer'), range: [income(UPH[0], 'instant'), income(UPH[1], 'offer')],

@@ -19,6 +19,7 @@ import { checkCrafttext, fixCrafttext, roman } from '../market/requirements.js';
 import { RIFT_COLLECTIONS, riftCollectionByName } from '../rift/collections.js';
 import { englishName } from '../names.js';
 import { SLAYER_COST, SLAYER_INFO, MASTER_REQ } from '../guides/combat/data.js';
+import { collTier } from '../collections/index.js';
 import { tx, messageOf, remember } from '../../i18n/msg.js';
 import { darkAuctionOf } from './dark-auction.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
@@ -387,7 +388,7 @@ function reqStatus(crafttext, slayerReq, ctx) {
   return out;
 }
 
-// «у тебя: String III (12 400 шт.)», «у тебя Zombie Slayer 5»
+// «у тебя: String II (120 из 250 шт.)», «у тебя: String III» (тир уже открыт — количество ни к чему), «у тебя: Zombie Slayer 5»
 function haveText(raw, ctx) {
   const m = ctx.member;
   const parts = [];
@@ -403,11 +404,11 @@ function haveText(raw, ctx) {
     } else if (ctx.collections) {
       const c = ctx.collections.get(name.toLowerCase());
       if (!c) continue;
-      const tiers = (m.unlockedCollTiers || []).filter(t => t.startsWith(c.id + '_')).map(t => Number(t.slice(c.id.length + 1))).filter(Number.isFinite);
-      const tier = tiers.length ? Math.max(...tiers) : 0;
-      const have = Number(m.collections?.[c.id] || 0);
-      const need = c.tiers?.[roman(mm[2]) - 1];
-      parts.push(tx`${name} ${tier ? ROMAN[tier] || tier : '0'} (${have.toLocaleString('ru-RU')}${need ? tx` из ${need.toLocaleString('ru-RU')}` : ''} шт.)`);
+      const have = collTier(m, c.id, c.tiers?.length ? c.tiers : undefined);
+      if (!have) continue; // API коллекций закрыт: «0 из 100» было бы неправдой
+      const need = roman(mm[2]), of = c.tiers?.[need - 1];
+      const level = have.tier ? tx`${name} ${ROMAN[have.tier] || have.tier}` : name;
+      parts.push(have.tier >= need || !have.seen || !of ? (have.tier ? level : tx`${name} 0`) : tx`${level} (${have.amount.toLocaleString('ru-RU')} из ${of.toLocaleString('ru-RU')} шт.)`);
     }
   }
   return parts.length ? tx`у тебя: ${parts.join(', ')}` : null;
@@ -614,7 +615,8 @@ export function buildObtainGuide(id, ctx) {
   const rc = RIFT_COLLECTIONS[id];
   if (rc) {
     const c = ctx.collections?.get(rc.name.toLowerCase());
-    const have = ctx.member ? Number(ctx.member.collections?.[c?.id || id] || 0) : null;
+    const own = ctx.member ? collTier(ctx.member, c?.id || id, c?.tiers?.length ? c.tiers : undefined) : null;
+    const have = own?.seen ? own.amount : null;
     const steps = [
       { text: 'Отправляйся в Рифт через портал в Wizard Tower в Hub (время внутри ограничено Rift Time).' },
       { text: rc.how },

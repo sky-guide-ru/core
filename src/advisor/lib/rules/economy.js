@@ -8,6 +8,7 @@ import { POWERS, tuningPoints } from '../../../calc/stats.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 import { canSellCopy } from '../../../lib/item-props.js';
+import { collTier } from '../../../collections/index.js';
 import { itemAccess } from '../../../calc/item-access.js';
 
 const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%`;
@@ -379,21 +380,22 @@ export function minionRules(ctx, add) {
 
 export function collectionRules(ctx, add) {
   const tiers = ctx.opts.collectionTiers;
-  if (!tiers) return;
+  if (!tiers || !collTier(ctx.m, 'COAL')) return; // API коллекций закрыт: «осталось» не посчитать
   const rows = [];
   for (const [id, thresholds] of Object.entries(tiers)) {
     // В коопе количество общее (как на странице «Коллекции»): своё — только доля игрока
-    const have = Math.max(ctx.m.collections?.[id] || 0, Number(ctx.m.coop?.collections?.[id] || 0));
-    const nextIdx = thresholds.findIndex(t => have < t);
-    if (nextIdx < 0) continue;
+    const { amount: have, tier, seen } = collTier(ctx.m, id, thresholds);
+    const nextIdx = tier;
+    if (nextIdx >= thresholds.length) continue;
     const need = thresholds[nextIdx] - have;
     const prev = nextIdx ? thresholds[nextIdx - 1] : 0;
     const progress = (have - prev) / (thresholds[nextIdx] - prev);
-    rows.push({ id, tier: nextIdx + 1, max: thresholds.length, need, progress, cost: ctx.price(id) * need });
+    rows.push({ id, tier: nextIdx + 1, max: thresholds.length, need, seen, progress, cost: ctx.price(id) * need });
   }
   if (!rows.length) return;
   rows.sort((a, b) => b.progress - a.progress);
-  const top = rows.slice(0, 10);
+  const top = rows.filter(r => r.seen).slice(0, 10); // без числа (см. collTier) «осталось» не посчитать
+  if (!top.length) return;
   add({
     id: 'collections-near', cat: 'Коллекции', priority: 32, effort: 'часы',
     title: ru`Коллекции, близкие к следующему тиру: ${top.length}`,

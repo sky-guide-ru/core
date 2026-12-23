@@ -4,6 +4,7 @@
 //   kuudra:<тир> (пройден хоть раз)   rep:any:<N> (в любой фракции)   hotm:<ур>   mp:<N>   money:<N> (на руках и в банке)
 //   island:<id> — доступ: выполнены все требования из графа (посещение по профилю не видно)
 //   ms:<id> — именованные узлы из `MILESTONES`
+import { collTier } from '../collections/index.js';
 import { visitedAreas } from '../rift/index.js';
 import CRIMSON from '../catalog/data/crimson-facts.json' with { type: 'json' };
 import { MILESTONES, requirementOf } from './graph.js';
@@ -34,7 +35,7 @@ export function checkDone(ctx, c, id) {
   if (c.any) return c.any.some(x => checkDone(ctx, x, id));
   if (c.slayerLevel) return num(m.slayers?.[c.slayerLevel[0]]?.level) >= c.slayerLevel[1];
   if (c.cata != null) return num(m.dungeons?.catacombs?.level) >= c.cata;
-  if (c.col) { const k = String(c.col).replace('-', ':'); return Math.max(num(m.collections?.[k]), num(m.collections?.[c.col]), num(m.coop?.collections?.[k])) > 0; }
+  if (c.col) { const k = String(c.col).replace('-', ':'); const have = collTier(m, k); return !!have && (have.amount > 0 || have.tier > 0 || num(m.collections?.[c.col]) > 0); }
   if (c.hotf != null) return hotfLevel(num(m.hotfXp)).level >= c.hotf;
   if (c.gardenLevel != null) return gardenLevel(num(m.garden?.experience)).level >= c.gardenLevel;
   if (c.hotm != null) return num(m.mining?.hotm?.level) >= c.hotm;
@@ -99,8 +100,10 @@ export function stateOf(ctx, id) {
     case 'sb': return counter('sb', num(m.sbLevel), num(p[1]));
     case 'collection': { // collection:<ID>:<тир> — порог тира из opts.collectionTiers (ресурс Hypixel); без порогов не засчитываем
       const th = ctx.opts?.collectionTiers?.[p[1]]?.[num(p[2]) - 1];
-      const have = Math.max(num(m.collections?.[p[1]]), num(m.coop?.collections?.[p[1]]));
-      return th == null ? { done: false, have, need: null, kind: 'collection' } : { done: have >= th, have, need: th, kind: 'collection' };
+      const c = collTier(m, p[1], ctx.opts?.collectionTiers?.[p[1]] || []);
+      const done = th != null && (c?.tier || 0) >= num(p[2]);
+      const have = done ? Math.max(c.amount, th) : c?.seen ? c.amount : null; // открытый тир — порог пройден, даже если числа не видно
+      return { done, have, need: th ?? null, kind: 'collection' };
     }
     case 'trophy': { // звания Odger: Novice — 15 Trophy Fish Bronze и выше; Adept — Silver и выше каждого вида
       const tf = m.fishing?.trophyFish || {};

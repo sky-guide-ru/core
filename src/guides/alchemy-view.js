@@ -85,7 +85,7 @@ export function potionsView(ctx, list, { guest = false, active = () => false, co
         ...(on ? { chip: { text: tx`действует`, tone: 'good' }, state: 'done' } : open === false ? { chip: { text: tx`рецепт закрыт`, tone: 'bad' }, state: 'off' } : {}),
         text: p.effect || null,
         facts: [
-          ...(p.brew ? [[tx`Рецепт`, p.unlock ? tx`коллекция ${p.unlock.title}${got != null && open === false ? tx` (собрано ${fmt(got.amount)} из ${fmt(p.unlock.amount)})` : ''}` : tx`открыт сразу`]] : []),
+          ...(p.brew ? [[tx`Рецепт`, p.unlock ? tx`коллекция ${p.unlock.title}${got != null && got.seen !== false && open === false ? tx` (собрано ${fmt(got.amount)} из ${fmt(p.unlock.amount)})` : ''}` : tx`открыт сразу`]] : []),
           ...(!p.brew ? [[tx`Где взять`, p.by.length ? p.by.join(', ') : p.kinds.map(k => HOW[k] || k).join(', ')]] : []),
         ],
         ...(i === 0 ? { group: g.title } : {}),

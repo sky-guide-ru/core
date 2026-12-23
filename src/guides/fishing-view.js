@@ -388,7 +388,7 @@ export function collectionsBlock(ctx, list, analyze, rows) {
     entries = list.map(([id, n]) => {
       const e = by.get(id);
       if (!e) return { id, name: n, icon: id.replace(':', '-'), amount: Number(ctx.m?.collections?.[id] || 0), tier: null, max: null };
-      return { id, name: n, icon: e.icon, amount: e.amount, tier: e.tier, max: e.max, maxed: e.maxed,
+      return { id, name: n, icon: e.icon, amount: e.seen ? e.amount : null, tier: e.tier, max: e.max, maxed: e.maxed,
         next: e.next ? { tier: e.next.tier, need: e.next.need, left: e.next.left, progress: e.next.progress, unlocks: e.next.unlocks.slice(0, 4).map(u => ({ text: u.ru, item: u.item || null })) } : null };
     });
   } catch { entries = list.map(([id, n]) => ({ id, name: n, icon: id.replace(':', '-'), amount: Number(ctx.m?.collections?.[id] || 0), tier: null, max: null })); }

@@ -138,7 +138,7 @@ export function analyzeMinions(m, o = {}) {
     }
     if (req?.kind === 'collection' && colOk && !set.size) {
       const c = colByName.get(req.name.toLowerCase());
-      if (c && c.tier < req.tier) locked = { ...req, id: c.id, have: c.amount, need: (c.tiers || []).find(t => t.tier === req.tier)?.need ?? c.next?.need ?? null };
+      if (c && c.tier < req.tier) locked = { ...req, id: c.id, have: c.seen === false ? null : c.amount, need: (c.tiers || []).find(t => t.tier === req.tier)?.need ?? c.next?.need ?? null };
     }
     const curIt = items?.get?.(`${type}_GENERATOR_${Math.max(1, top)}`);
     const nextTier = top < max ? top + 1 : null;

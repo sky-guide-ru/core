@@ -7,8 +7,9 @@ import { SLOT_STEPS, COMMUNITY_SLOTS_MAX, minionSlots, analyzeMinions, roman } f
 import { card, noMarket } from './catalog-kit.js';
 import { linesView } from './dungeon-view.js';
 import {
-  minionIndex, collTier, minionStatsView, ladderView, cheapestView, typesView, tierTwelveView, modifiersView, speedView, profitView, TIER_SBXP,
+  minionIndex, minionStatsView, ladderView, cheapestView, typesView, tierTwelveView, modifiersView, speedView, profitView, TIER_SBXP,
 } from './minions-view.js';
+import { collTier } from '../collections/index.js';
 import { tx } from '../../i18n/msg.js';
 export { SLOT_STEPS, minionSlots };
 
@@ -48,7 +49,7 @@ export default {
     if (!guest) {
       // Закрытые рецепты, до которых ближе всего по коллекции
       const near = list.filter(t => t.coll && !(a.types.find(x => x.type === t.type)?.top)).map(t => ({ t, have: collTier(m, t.coll.item) }))
-        .filter(x => x.have && x.have.tier < x.t.coll.tier && x.t.coll.amount > 0)
+        .filter(x => x.have?.seen && x.have.tier < x.t.coll.tier && x.t.coll.amount > 0)
         .map(x => ({ ...x, left: Math.max(0, x.t.coll.amount - x.have.amount) })).sort((x, y) => x.left - y.left).slice(0, 3);
       if (near.length) {
         next.push({
