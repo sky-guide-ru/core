@@ -1,5 +1,5 @@
 {
-  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Сверено с hypixelskyblock.minecraft.wiki (Kuudra Keys) 2026-12-05: NEU записал цены ключей со скидкой за репутацию. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб).",
+  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Сверено с hypixelskyblock.minecraft.wiki (Kuudra Keys) 2026-12-05: NEU записал цены ключей со скидкой за репутацию. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction.",
   "KUUDRA_TIER_KEY|MAGE_EMISSARY_NPC": {
     "coins": 200000,
     "inputs": [
@@ -156,5 +156,44 @@
         "count": 64
       }
     ]
+  },
+  "TORRHUS_TALISMAN|MIRIA_NPC": {
+    "req": "Miria Milestone I"
+  },
+  "TORRHUS_RING|MIRIA_NPC": {
+    "req": "Miria Milestone III"
+  },
+  "TORRHUS_ARTIFACT|MIRIA_NPC": {
+    "req": "Miria Milestone V"
+  },
+  "MOONGLADE_TALISMAN|AGATHA_NPC": {
+    "req": "Agatha Milestone I"
+  },
+  "MOONGLADE_RING|AGATHA_NPC": {
+    "req": "Agatha Milestone III"
+  },
+  "MOONGLADE_ARTIFACT|AGATHA_NPC": {
+    "req": "Agatha Milestone V"
+  },
+  "BINGO_TALISMAN|BINGO_NPC": {
+    "req": "Bingo Rank I"
+  },
+  "BINGO_RING|BINGO_NPC": {
+    "req": "Bingo Rank II"
+  },
+  "BINGO_ARTIFACT|BINGO_NPC": {
+    "req": "Bingo Rank III"
+  },
+  "BINGO_RELIC|BINGO_NPC": {
+    "req": "Bingo Rank IV"
+  },
+  "SHADY_RING|LUCIUS_NPC": {
+    "req": "Dark Auction purchases: 1"
+  },
+  "CROOKED_ARTIFACT|LUCIUS_NPC": {
+    "req": "Dark Auction purchases: 3"
+  },
+  "SEAL_OF_THE_FAMILY|LUCIUS_NPC": {
+    "req": "Dark Auction purchases: 7"
   }
 }

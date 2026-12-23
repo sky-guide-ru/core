@@ -28,18 +28,18 @@ export function statsView({ info, lvl, maxLvl, xp, xpNext, prevXp, top, kills, b
 }
 
 /** Тиры босса карточками: HP, механика, цена квеста, опыт, требование, твои победы */
-export function tiersView({ info, key, costs, bossXp, kills, top, tierLevel, lvl, vamp, hpOf }) {
+export function tiersView({ info, key, costs, bossXp, kills, top, needs, combat = 0, lvl, vamp, hpOf }) {
   return {
     type: 'tiles', size: 'sm',
     items: info.tiers.map((t, i) => {
-      const T = i + 1, k = kills?.[T] || 0, need = tierLevel?.[T];
-      const locked = (need && lvl < need) || T > top + 1;
+      const T = i + 1, k = kills?.[T] || 0, nd = needs ? needs(T) : { combat: 0, slayer: 0 }, need = nd.slayer;
+      const locked = (need && lvl < need) || (nd.combat && combat < nd.combat) || T > top + 1;
       return {
         key: `t${T}`, name: tx`T${T}`, icon: info.icon,
         chip: k ? { text: tx`побед ${num(k)}`, tone: 'good' } : T === top + 1 && !locked ? { text: 'следующий', tone: 'warn' } : locked ? { text: 'закрыт', tone: 'muted' } : null,
         state: k ? 'done' : T === top + 1 && !locked ? 'next' : locked ? 'off' : undefined,
         sub: t.mech,
-        facts: [[tx`HP`, hpOf(i)], [tx`Квест`, vamp ? tx`${num(costs[i])} Motes` : fmtCoins(costs[i])], [tx`Опыт`, String(bossXp[i])], ...(need ? [[tx`Нужно`, tx`${info.ru}-слеер ${need}`]] : [])],
+        facts: [[tx`HP`, hpOf(i)], [tx`Квест`, vamp ? tx`${num(costs[i])} Motes` : fmtCoins(costs[i])], [tx`Опыт`, String(bossXp[i])], ...(nd.combat || need ? [[tx`Нужно`, [nd.combat ? tx`Combat ${nd.combat}` : '', need ? tx`${info.ru}-слеер ${need}` : ''].filter(Boolean).join(', ')]] : [])],
       };
     }),
   };
