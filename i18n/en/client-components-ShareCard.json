@@ -28,5 +28,6 @@
  "Что показать на карточке": "What to show on the card",
  "выбрано {0} из {1}": "{0} of {1} picked",
  "сейчас: самые сильные стороны": "now: your strongest stats",
- "Авто": "Auto"
+ "Авто": "Auto",
+ "Карточка не нарисовалась — выбери другие плитки или обнови страницу": "The card could not be drawn — pick other tiles or reload the page"
 }
