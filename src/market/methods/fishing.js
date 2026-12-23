@@ -432,7 +432,7 @@ export const FISHING_DETAILS = {
     kit: fishKit,
   },
   'fish-water': {
-    effort: 'semi', risk: 'low', xp: 'Опыта мало: почти весь — с Water Hydra и Hub Guardian',
+    effort: 'semi', risk: 'low', xp: 'Опыта мало: около половины — с Water Hydra и Hub Guardian',
     steps: [
       'Встань у воды в Hub: эти существа ловятся только там.',
       'Возьми водную удочку, Whale Bait и сет на Sea Creature Chance.',
