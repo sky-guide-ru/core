@@ -59,12 +59,14 @@
       { "tier": 6, "lapis": 500, "umber": 50, "tungsten": 50, "vanguard": 10, "extraItem": 10 }
     ],
     "scrap": { "firstBlocks": 200, "note": "шанс Suspicious Scrap с блока руды, металла или гема в шахте 1/200, после каждого найденного вдвое меньше", "src": "https://hypixelskyblock.minecraft.wiki/w/Suspicious_Scrap" },
-    "insideMinutes": [10, 18],
-    "insideWhy": "оценка: у игроков SkyCofl 17 Suspicious Scrap в час, это около 3,3 шахты в час (≈3,3 с трупов и ≈1,8 с блоков за шахту, ≈18 минут на круг вместе с поиском входа); у сильных игроков шахт больше",
-    "gemMix": "гемы туннелей поровну — допущение: в шахте попадаются и другие жилы",
-    "gemShare": [0.5, 1],
-    "gemShareWhy": "какую долю обычной добычи гемов сохраняешь, пока ищешь вход и ходишь по шахте. Осторожно — половина (допущение без источника). Верх — у игроков SkyCofl на шахтах выходит ≈5,1 млн Rough в час, при добыче Peridot ≈3,8 млн, то есть не меньше",
-    "paceSrc": "https://sky.coflnet.com/tasks/glacite-mineshafts (656 ч, 470 игроков)",
+    "insideMinutes": [7, 13],
+    "outsideMinutes": [3.5, 6.5],
+    "paceWhy": "оценка по данным SkyCofl (656 ч, 470 игроков; сессии без добычи отбрасываются). 48,1 млн/ч в среднем при 58,0 в шахте и 28,2 в туннелях — внутри ≈67% времени. Suspicious Scrap 17 в час: ≈5–6 с трупов Umber и Tungsten, остальное с блоков и Lapis, это ≈3–6 шахт в час. Числа заходов SkyCofl не показывает, поэтому это вывод, а не замер",
+    "gemPace": [0.79, 1],
+    "gemPaceWhy": "темп гемов на шахтах против обычной добычи в туннелях. Данные SkyCofl: у задачи Peridot зона шахт даёт 23,0 млн/ч против 29,0 в туннелях (0,79 — осторожный край), у Onyx, Aquamarine и Citrine шахты не хуже туннелей; у задачи шахт Rough в час больше, чем у добычи любого из четырёх гемов, но вещи тех игроков неизвестны, поэтому выше 1 не берём",
+    "cold": { "secondsPerPoint": 5, "shaftStep": 0.25, "shaftStepSeconds": 150, "death": 100, "speedLossPerPoint": 0.005, "campfire": 50, "campfires": 1, "note": "Cold в шахте с нуля: 1 за 5 с × (1 + Cold Resistance/100), каждые 150 с на 25% быстрее; каждый пункт сверх Cold Resistance — −0,5% Mining Speed; на 100 умираешь. Portable Campfire снимает 50, перезарядка 5 минут; один за шахту — допущение", "src": "https://hypixelskyblock.minecraft.wiki/w/Cold" },
+    "gemMix": "гемы туннелей поровну — допущение: в шахте попадаются и другие жилы (у игроков ещё Jasper и Amber)",
+    "paceSrc": "https://sky.coflnet.com/tasks/glacite-mineshafts, https://sky.coflnet.com/tasks/peridot-mining, https://sky.coflnet.com/tasks/onyx-mining, https://sky.coflnet.com/tasks/aquamarine-mining, https://sky.coflnet.com/tasks/citrine-mining",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite_Mineshafts"
   },
   "nucleus": {

@@ -150,6 +150,8 @@ function selection(m, tool, armor, equip, pet, base, h0) {
     // скорость только на гемах (Lapidary, Professional): Mining Speed Boost её не умножает
     gemOnlySpeed: (lap?.mining_speed || 0) + (h.gemOnlySpeed || 0),
     metalSpeed: h.metalSpeed || 0, dmf: s.dwarven_metal_fortune || 0, miningSpread: s.mining_spread || 0,
+    // Cold Resistance: вещи и Warm Heart (0,4 за уровень) — сколько можно пробыть в Glacite Mineshaft
+    cold: [toolSt, armor?.stats, equip?.stats, pet?.stats, base].reduce((a, x) => a + (x?.cold_resistance || 0), 0) + (Number(m?.mining?.nodes?.warm_heart) || 0) * 0.4,
     boost: h.boost, boostSec: h.boostSec, infusionSec: h.infusionSec, abilityLevel: h.abilityLevel, blueCheese: cheese,
     tool: { id: tool.it.id, name: strip(tool.it.name) || tool.it.id, where: tool.where, drill: isDrill(tool.it.id), infusion: infusable(tool.it.id) },
     toolItem: tool.it, drillGems: infusable(tool.it.id) ? drillGemStats(tool.it) : pick4({}),

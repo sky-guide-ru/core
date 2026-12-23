@@ -7,12 +7,12 @@
 - market/methods/combat `floorPace`: темп этажа по своим недавним заходам, иначе не быстрее своего лучшего S+.
 - parse/profile `dungeons.recentRuns`: этаж и время недавних заходов из уже загруженного профиля, без участников группы; новых запросов нет.
 - market/methods/misc: Year of the Witch закрыт, пока не идёт, и показывает начало; из дохода Bits вычтено печенье (в минус — без числа), ингредиенты Year of the Witch исправлены. Sulphur: пометка, что руда есть только после извержения.
-- market/methods: признак `cautious` — темп держится на оценке без источника, главная цифра и порядок берут осторожный край вилки; у Glacite Mineshaft доля удачи считается от всего дохода вместе с гемами.
+- market/methods/mining: Glacite Mineshaft — время в шахте и темп гемов по данным игроков SkyCofl, предел и штраф холода (`shaftCold`, `mining-facts → mineshaft`); лут трупов Umber и Tungsten — по таблице вики от 08.12 (Fine 4, 8, 16); доля удачи считается от всего дохода вместе с гемами.
 
 ## 0.5.122
 - market/activity-stats: `gemMiningStats(…, { metal })`, `metalPerHour`, `metalStats` — Dwarven Metals по своим вещам (тики, Metal Head, Strong Arm, Mining Spread, Mining Speed Boost, Sheer Force); `gemBlocksPerHour`.
 - market/methods/mining: Umber, Tungsten, Glacite — по вещам вместо 15–40 тыс./ч; Mithril — не выше среднего по игрокам (129 тыс./ч), Titanium — по Titanium Insanium; Glacite Mineshaft — вход по формуле счётчика, гемы по вещам, вехи Frozen Corpse, Dead Man's Chest и Gifts from the Departed.
-- catalog/data/mining-facts.json: `metals` (прочность, штук с блока, Breaking Power инструментов, Titanium) и `mineshaft` (счётчик, вехи, время в шахте — оценка).
+- catalog/data/mining-facts.json: `metals` (прочность, штук с блока, Breaking Power инструментов, Titanium) и `mineshaft` (счётчик, вехи, время в шахте).
 - calc/stats: Dwarven Metal Fortune и Mining Spread из описаний вещей.
 
 ## 0.5.121

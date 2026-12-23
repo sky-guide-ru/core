@@ -330,8 +330,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     // геометрическое краёв диапазона, редкие дропы — по среднему ожиданию. Раньше у добычи в заголовке был верх диапазона,
     // у боя — середина. Части дохода (разбор, улучшения, гемы) приводим к той же цифре множителем norm.
     const raw = computed?.coinsPerHour ? computed.coinsPerHour * k : null;
-    // cautious — темп держится на оценке без источника: главная цифра — осторожный край, верх остаётся в вилке
-    const modelMid = raw && computed.cautious && range?.[0] > 0 ? range[0] : raw && range && range[0] > 0 && range[1] > 0 ? Math.sqrt(range[0] * range[1]) : null;
+    const modelMid = raw && range && range[0] > 0 && range[1] > 0 ? Math.sqrt(range[0] * range[1]) : null;
     // Свои сессии. С числом действий (червей, ранов, боссов) — свой темп × ожидание с действия: редкий дроп остаётся средним
     // ожиданием, и удачная или пустая сессия его не искажает. Только монеты — у способа на удаче нужно столько часов,
     // чтобы главный редкий дроп успел выпасть в среднем 3 раза (иначе это не темп, а везение).
@@ -429,8 +428,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
       missingHard: missing.filter(r => !r.soft).length,
       unknownReq: reqs.some(r => r.unknown),
       coinsPerHour, coinsPerHourRange: personal ? null : range, source, fit, paceTypical,
-      cautious: !personal && !!computed?.cautious,
-      rankPerHour: Math.round(expectedPerHour({ coinsPerHour, coinsPerHourRange: personal || computed?.cautious ? null : range })),
+      rankPerHour: Math.round(expectedPerHour({ coinsPerHour, coinsPerHourRange: personal ? null : range })),
       sourceText: (computed?.sourceText && source !== 'personal' ? computed.sourceText : source === 'personal' ? (personal.byPace ? tx`по твоему темпу (${fmtN(Math.round(personal.actionsPerHour))} ${computed?.actionLabel || 'действий'} в час, сессий ${personal.sessions}), редкие дропы — по шансам` : tx`по твоим сессиям (${personal.sessions} шт.)`) : source === 'live' ? (range ? 'расчёт по текущим ценам и спросу: от осторожного до хорошего' : 'расчёт по текущим ценам') : source === 'estimate' ? 'ориентир сообщества для хорошей экипировки, до патча 0.27.3' : 'зависит от дня')
         + (!mode.market && source !== 'personal' ? tx`; в ${mode.label} продаёшь только NPC, поэтому реальный доход ниже` : ''),
       detail: computed?.detail || null, top: scaleRows(computed?.top, norm, paceF), breakdown: scaleRows(computed?.breakdown, norm, paceF), breakdownUnit: computed?.breakdownUnit || null, meter: computed?.meter || null,
@@ -523,7 +521,7 @@ export function methodLoadout(member, ctx0, opts = {}, id, picks = '') {
   const k0 = mayorBoost(def, opts.perks)?.factor || 1;
   // та же основная цифра, что в карточке: середина диапазона (см. norm в moneyMethods)
   const r = computed.range && computed.coinsPerHour ? [Math.min(computed.range[0], computed.coinsPerHour), Math.max(computed.range[1], computed.coinsPerHour)] : null;
-  const k = r && r[0] > 0 && r[1] > 0 ? k0 * (computed.cautious ? r[0] : Math.sqrt(r[0] * r[1])) / computed.coinsPerHour : k0;
+  const k = r && r[0] > 0 && r[1] > 0 ? k0 * Math.sqrt(r[0] * r[1]) / computed.coinsPerHour : k0;
   const q = loadoutQuote(def, member, ctx, opts, computed, slots, parsePicks(picks, slots), { base, k });
   return { id: def.id, title: def.title, ...q };
 }
@@ -534,7 +532,6 @@ export function methodLoadout(member, ctx0, opts = {}, id, picks = '') {
  * Это эвристика для порядка в рейтинге, а не математическое ожидание дохода: на карточке остаётся coinsPerHour.
  */
 export function expectedPerHour(x) {
-  if (x.cautious && x.coinsPerHour > 0) return x.coinsPerHour;
   // Выход moneyMethods хранит разброс в coinsPerHourRange (у личных сессий его нет — берём их результат), описание способа — в range
   const [lo, hi] = x.coinsPerHourRange || (x.source === 'personal' ? null : x.range) || [];
   return lo > 0 && hi > 0 ? Math.sqrt(lo * hi) : x.coinsPerHour || 0;

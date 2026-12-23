@@ -60,4 +60,6 @@ test('лут трупов: веса складываются в 1, броски 
   // вики: Glacite Amalgamation с Lapis — 25 из 16 750
   const am = CORPSES.lapis.loot.find(l => l.id === 'GLACITE_AMALGAMATION');
   assert.ok(Math.abs(am.p - 25 / 16_750) < 1e-9);
+  // вики: Skeleton Key с Umber и Tungsten — 4 из 6640
+  assert.ok(Math.abs(CORPSES.umber.loot.find(l => l.id === 'SKELETON_KEY').p - 4 / 6640) < 1e-9);
 });

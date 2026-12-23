@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { moneyMethods } from '../src/market/methods.js';
 import { METHOD_DETAILS } from '../src/market/method-details.js';
-import { MINING_METHODS, valueOf, lootIncome, NUCLEUS_ROLL, GEM_STRENGTH } from '../src/market/methods/mining.js';
+import { MINING_METHODS, valueOf, lootIncome, NUCLEUS_ROLL, GEM_STRENGTH, shaftCold, shaftScrap } from '../src/market/methods/mining.js';
 
 const NOW = 1_800_000_000_000;
 const M = 1_000_000;
@@ -349,9 +349,14 @@ test('Mineshaft: вехи Frozen Corpse и Dead Man\'s Chest добавляют 
   assert.ok(more.coinsPerHour > base.coinsPerHour);
 });
 
-test('Mineshaft: темп — оценка, поэтому главная цифра — осторожный край вилки', () => {
+test('Mineshaft: холод ограничивает время в шахте и замедляет, Cold Resistance помогает', () => {
+  const a = shaftCold(0, 13), b = shaftCold(100, 13);
+  assert.ok(a.minutes > 8.5 && a.minutes < 10, `без Cold Resistance ${a.minutes} мин`);
+  assert.equal(b.minutes, 13);
+  assert.ok(a.speedLoss > 0.1 && b.speedLoss === 0);
+  assert.ok(Math.abs(shaftCold(0, 5).speedLoss - 0.12) < 0.05);
+  assert.ok(shaftScrap(450) > 1.35 && shaftScrap(450) < 1.55, 'среднее, а не верхняя граница');
   const x = by(moneyMethods(member(7), ctxOf()), 'glacite-mineshaft');
-  assert.equal(Math.round(x.coinsPerHour), Math.round(x.coinsPerHourRange[0]));
-  assert.ok(x.coinsPerHourRange[1] > x.coinsPerHour);
-  assert.equal(x.rankPerHour, Math.round(x.coinsPerHour), 'и в порядке способов — она же');
+  const [lo, hi] = x.action.rate;
+  assert.ok(lo >= 2 && hi <= 6.1 && lo <= hi, `шахт в час ${lo}–${hi}`);
 });
