@@ -50,8 +50,8 @@ export const BOOSTS = [
 
 // Атрибуты Hunting, полезные для Foraging (id ключа в attributes.stacks = хвост ATTRIBUTE_SHARD_<ID>;1)
 export const SHARDS = [
-  { attr: 'fig_sharpening', shard: 'Crow', what: '+5 Sweep по деревьям Fig за уровень', how: 'Agatha за 15× Agatha\'s Coupon' },
-  { attr: 'mangrove_sharpening', shard: 'Heron', what: 'Sweep по деревьям Mangrove', how: 'Agatha за 15× Agatha\'s Coupon (Hunting 5)' },
+  { attr: 'fig_sharpening', shard: 'Crow', what: '+5 Sweep по деревьям Fig за уровень', how: 'Agatha за 15× Agatha\'s Coupon (Agatha Milestone II)' },
+  { attr: 'mangrove_sharpening', shard: 'Heron', what: 'Sweep по деревьям Mangrove', how: 'Agatha за 15× Agatha\'s Coupon (Agatha Milestone IV, Hunting 5)' },
   { attr: 'helix_sharpening', shard: 'Vulture', what: 'Sweep по деревьям Helix', how: 'Miria за 25× Miria\'s Coupon (Hunting 10)' },
   { attr: 'fig_collector', shard: 'Sparrow', what: '+1 Fig Fortune за каждую цифру коллекции Fig Log', how: 'крафт: 32× Enchanted Fig Log + 16× Enchanted Feather + 16× Enchanted Egg (Hunting 5)' },
   { attr: 'mangrove_collector', shard: 'Seagull', what: 'Mangrove Fortune за цифры коллекции Mangrove Log', how: 'крафт из Enchanted Mangrove Log, Feather и Egg (Hunting 5)' },

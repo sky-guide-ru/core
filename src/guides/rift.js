@@ -11,7 +11,7 @@ const fmt = n => Math.round(n || 0).toLocaleString('ru-RU');
 const posText = p => p ? p.split(':').join(' ') : '—';
 
 export const MECHANICS = [
-  'Вход: Dimensional Infusion у Wizard в Wizard Tower (Hub), потом портал за горой. Бесплатный Infusion — раз в 4 часа, иначе 32 Grand Experience Bottle или 200 Bits. Rift Prism делает вход всегда бесплатным.',
+  'Вход: с SkyBlock Level 12, Dimensional Infusion у Wizard в Wizard Tower (Hub), потом портал за горой. Бесплатный Infusion — раз в 4 часа (копятся до 3), иначе 32 Grand Experience Bottle или 200 Bits. Rift Prism делает вход всегда бесплатным.',
   'Rift Time (ф) — главный ресурс: база 8:00, тикает 1 ф в секунду, некоторые мобы и эффекты отнимают ещё. На нуле тебя выкидывает в Wizard Tower, прогресс квестов остаётся.',
   'Что поднимает максимум: Enigma Cloak +20 с за каждую душу (до +1040 за все 52), Rift Necklace от таймчармов, уровни Vampire Slayer (+235 с суммарно), глаза Porhtal (до +280 с), Montezuma (+10 с и ещё +15 за каждую часть), пояса Leech / Vermin, линейка Crux-аксессуаров, Wyld-броня (+15 с за часть).',
   'Respiration-аксессуары (Talisman → Ring → Artifact) задерживают начало потери времени на 10 / 20 / 30 с при входе.',

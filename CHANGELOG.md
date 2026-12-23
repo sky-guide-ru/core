@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.121
+- guides/dungeons: до Combat 15 шаг «Подними Combat до 15» вместо «Начни данжи» (справочник progress-facts floor:F0); Terminator — в данже только с Catacombs 27 (справочник TERMINATOR).
+- guides/pets: Bingo не получает питомцев, которых берут только на Dark Auction (Jellyfish, Turtle; profile-mode `darkAuction`), на Stranded для них — обмен у Villager за 312 Enchanted Emerald (`howStranded`, вики Stranded/Trades/With_Emeralds; в справочнике обменов Stranded нет); Mithril Golem — Dwarven Spirit вместо Subterranean Battler (вики, 0.28); Pig — 64 Shiny Token (справочник PIG;0), Pig и Baby Yeti — Legendary у Kat.
+- Тексты по вики и справочнику: Hyperion (крафт из Necron's Blade и 8 L.A.S.R.'s Eye), Halberd of the Shredded, Rift — SkyBlock Level 12 и до 3 Infusion, Personal Harp — 90% в Greensleeves и +1 Intelligence за обе песни, Crop Fortune у Crop Upgrades, Crow/Heron — Agatha Milestone II/IV, Huntrap — Hunting 5/10/15/20, Exp Share Core 0,01–0,02%, Taming — без отдельной плитки Zoologist (0.28).
 ## 0.5.118
 - market/drop-income `mfRoll`: Magic Find с 0.27.3 множит весь дроп с мобов, сверх 100% — лишние штуки (вики Magic_Find#Mechanics); раньше — только шанс ниже 5%. Читают слееры, мобы, черви и гоблины (methods/mining, раньше без Magic Find), мобы Crimson Isle, «Деньги» в гайдах Slayer.
 - catalog/data/mob-facts `noMagicFind`: на что Magic Find не действует (вики, `ignores_magic_find`) — 32 моба: мини-боссы Crimson Isle, Magma Boss, Summoning Eye со Special Zealot, Nether Star с Vanquisher, культуры Pests, Arachne, Bal и другие. market/loot-view и wiki/world (`drops[].noMf`, сундуки Catacombs и Rift тоже).

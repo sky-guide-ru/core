@@ -108,7 +108,7 @@ export function petWay(ctx, type, tier) {
 export const PET_LADDERS = {
   mining: [
     { type: 'SILVERFISH', tier: 4, stage: 1, use: 'опыт Mining', why: 'Mining Wisdom, скорость и немного Fortune: быстрее качает скилл', how: 'крафт после Cobblestone III (яйцо), редкость у Kat' },
-    { type: 'MITHRIL_GOLEM', tier: 4, stage: 1, use: 'Mithril и коммишены', why: 'больше Mithril Powder, скорость по Mithril, боевые статы на шахтах', how: 'крафт после Mithril III: 256 Mithril + Enchanted Egg; Mythic у Kat за Pure Mithril Gem' },
+    { type: 'MITHRIL_GOLEM', tier: 4, stage: 1, use: 'Mithril и коммишены', why: 'больше Mithril Powder, скорость по Mithril, Speed во время Mining Events', how: 'крафт после Mithril III: 256 Mithril + Enchanted Egg; Mythic у Kat за Pure Mithril Gem' },
     { type: 'ARMADILLO', tier: 4, stage: 1, use: 'гемы в Crystal Hollows', why: 'сам прокладывает туннель в Crystal Hollows, раз в несколько секунд гем падает вдвое', how: 'вылупляется из Prehistoric Egg: Legendary после 100 000 шагов' },
     { type: 'MOLE', tier: 4, stage: 2, use: 'Crystal Nucleus', why: 'шанс на лишний предмет с Crystal Nucleus, больше находок в Mines of Divan', how: 'Forge: Claw Fossil + 300 тыс., 3 дня, нужен HotM 4' },
     { type: 'BAL', tier: 4, stage: 2, use: 'гемы в Magma Fields', why: 'Pristine в Magma Fields и Mining Fortune, убийства мобов снижают жару', how: 'Common-питомец с босса Bal в Khazad-dûm (Crystal Hollows), дальше у Kat; Epic → Legendary за 256 Yoggie и 500 000 монет, 7 дней', odds: 'Common Bal Pet — 0,015% за удар по Bal, редкость поднимает Kat' },
@@ -128,7 +128,7 @@ export const PET_LADDERS = {
     { type: 'SLUG', tier: 4, stage: 2, use: 'больше Pests', why: 'Bonus Pest Chance и Fortune на участке со Sprayonator', how: 'дроп с Pest Slug (с 8.12.2026 всегда Common), редкость — у Kat за Compost и Compost Bundle', odds: '2% за убитого Slug' },
     { type: 'ORCHID_MANTIS', tier: 4, stage: 2, use: 'Overbloom', why: 'Overbloom, Farming Fortune за Speed выше 100, больше опыта инструментов', how: 'крафт: 8 Floral Gelatin + Enchanted Egg; Floral Gelatin редко падает с Wild Rose на Harvest Feast, редкость у Kat за неё же' },
     { type: 'MOSQUITO', tier: 4, stage: 2, use: 'Sugar Cane', why: 'Sugar Cane Fortune за каждого обслуженного посетителя Garden, Bonus Pest Chance', how: 'крафт на Spider Slayer VII: Digested Mosquito, Tarantula Silk, Super Enchanted Egg' },
-    { type: 'PIG', tier: 4, stage: 2, event: true, use: 'Potato', why: 'Potato Fortune, сильнее в Year of the Pig', how: 'Pig Shop в Year of the Pig: Shiny Shard + Enchanted Raw Porkchop' },
+    { type: 'PIG', tier: 4, stage: 2, event: true, use: 'Potato', why: 'Potato Fortune, сильнее в Year of the Pig', how: 'Pig Shop в Year of the Pig: 64 Shiny Token + 32 Enchanted Raw Porkchop; Legendary у Kat' },
     { type: 'ROSE_DRAGON', tier: 4, stage: 3, use: 'Fortune по культурам', why: 'Farming Fortune за уровень Farming и каждую веху культур, Overbloom, больше Brass', coins: 500e6, how: 'яйцо у Ludleth: 500 млн + редкие культуры (Condensed Helianthus и др.)' },
   ],
   foraging: [
@@ -149,7 +149,7 @@ export const PET_LADDERS = {
     { type: 'HERMIT_CRAB', tier: 5, stage: 3, use: 'сокровища и Hotspot', why: 'то же, что Legendary, но сильнее: на 100 уровне +40 Fishing Speed на 30 с после сокровища', how: 'Legendary → Mythic у Kat: Scuttler Shell + 1 млн', odds: 'Scuttler Shell — 0,33% с Fiery Scuttler' },
     { type: 'FLYING_FISH', tier: 5, stage: 3, use: 'Fishing Speed и урон', why: 'то же, что Legendary, но сильнее', how: 'Legendary → Mythic у Kat: Radioactive Vial + 1 млн' },
     { type: 'MEGALODON', tier: 4, stage: 2, event: true, use: 'Fishing Festival', why: 'статы вдвое и больше акул во время Fishing Festival', way: false, how: 'дроп Common с Great White Shark (Fishing Festival), редкость — у Kat за зубы акул: 8 Great White Shark Tooth на Legendary', odds: '2,5% за Great White Shark' },
-    { type: 'BABY_YETI', tier: 4, stage: 2, event: true, use: 'Jerry\'s Workshop', why: 'боевые и рыболовные статы на Jerry\'s Workshop, Magic Find по зимним существам', how: 'дроп с Yeti (рыбалка на Jerry\'s Workshop)' },
+    { type: 'BABY_YETI', tier: 4, stage: 2, event: true, use: 'Jerry\'s Workshop', why: 'боевые и рыболовные статы на Jerry\'s Workshop, Magic Find по зимним существам', how: 'дроп с Yeti (рыбалка на Jerry\'s Workshop), до Legendary у Kat за Hunk of Blue Ice' },
     { type: 'REINDEER', kat: false, tier: 4, stage: 1, event: true, use: 'Jerry\'s Workshop', why: 'Fishing Speed и Treasure Chance на Jerry\'s Workshop, двойной опыт питомца', how: 'Einary в Einary\'s Emporium (Jerry\'s Workshop)' },
     { type: 'BAT', tier: 4, stage: 2, event: true, use: 'Spooky Festival', why: 'чаще Spooky-существа и Green Candy во время Spooky Festival', how: 'крафт после Mushroom III: 256 Mushroom + Enchanted Egg' },
     { type: 'SEAL', tier: 4, stage: 2, event: true, use: 'сокровища', why: 'Fishing Speed, SCC и Treasure Chance, сильнее в Year of the Seal', how: 'Lukas the Aquarist в Year of the Seal' },
@@ -180,9 +180,9 @@ export const PET_LADDERS = {
     { type: 'SKELETON', tier: 4, stage: 2, cls: ['archer'], use: 'Archer', why: 'урон стрел, вдвое в данжах, Strength за попадания', how: 'крафт после Bone III: 256 Bone + Enchanted Egg, редкость у Kat' },
     { type: 'SHEEP', tier: 4, stage: 1, cls: ['mage'], use: 'Mage', why: 'способности дешевле по мане, больше маны в данжах', how: 'крафт после Raw Mutton III: 256 Mutton + Enchanted Egg, редкость у Kat' },
     { type: 'CROW', tier: 4, stage: 2, cls: ['mage'], use: 'Mage', why: 'короче кулдаун способностей оружия, шанс не тратить ману', how: 'крафт после Moonflower III: Enchanted Moonflower + Enchanted Egg, редкость у Kat' },
-    { type: 'JELLYFISH', tier: 4, stage: 2, cls: ['healer'], use: 'Healer', why: 'сильнее Dungeon Potions, Wish перезаряжается быстрее от лечения', how: 'Dark Auction' },
+    { type: 'JELLYFISH', tier: 4, stage: 2, cls: ['healer'], use: 'Healer', why: 'сильнее Dungeon Potions, Wish перезаряжается быстрее от лечения', how: 'Dark Auction', howStranded: 'Villager 5-го уровня на острове: 312 Enchanted Emerald' },
     { type: 'ANKYLOSAURUS', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'часть Defense переходит в Strength, сильнее Last Stand и Lifeline', how: 'Forge: Flawless Opal + Clubbed Fossil, 7 дней' },
-    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'Defense себе и группе, нет отбрасывания', how: 'Dark Auction' },
+    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'Defense себе и группе, нет отбрасывания', how: 'Dark Auction', howStranded: 'Villager 5-го уровня на острове: 312 Enchanted Emerald' },
     { type: 'SPIRIT', tier: 4, stage: 1, use: 'все классы', why: 'помогает, пока ты призрак, меньше штраф за первую смерть', how: 'сундуки Catacombs: Epic с Floor IV за 1 млн, Legendary из Emerald и Obsidian за 5 млн', odds: 'около 1% за сундук' },
   ],
   // Открытый мир по ролям (cls — роль гайда Combat). Вики: Tutorial:Berserk / Archer / Right-Click Mage / Tank Guide
@@ -195,7 +195,7 @@ export const PET_LADDERS = {
     { type: 'ENDER_DRAGON', tier: 4, stage: 3, cls: ['melee', 'archer'], use: 'ближний бой и лук', why: 'все боевые статы +10%, Strength, Crit Chance и Crit Damage', how: 'дроп с Ender Dragon (нужно 450 очков урона, Summoning Eye повышают шанс)' },
     { type: 'GOLDEN_DRAGON', tier: 4, stage: 3, cls: ['melee', 'archer', 'mage'], use: 'урон любой роли', why: 'Strength за коллекцию Gold и Magic Find, урон за монеты в банке: действует и на магию', coins: 500e6, how: 'яйцо в Dragon\'s Lair (Crystal Hollows): 500 млн + 50 Enchanted Gold Block + 5 Perfect гемов' },
     { type: 'BLUE_WHALE', tier: 4, stage: 1, cls: ['tank'], use: 'живучесть', why: 'много Health; Legendary даёт +25% к максимуму Health', how: 'Oringo (Traveling Zoo)' },
-    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'живучесть', why: 'Defense себе и игрокам рядом, нет отбрасывания', how: 'Dark Auction' },
+    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'живучесть', why: 'Defense себе и игрокам рядом, нет отбрасывания', how: 'Dark Auction', howStranded: 'Villager 5-го уровня на острове: 312 Enchanted Emerald' },
     { type: 'ANKYLOSAURUS', tier: 4, stage: 3, cls: ['tank'], use: 'живучесть', why: 'половина Defense переходит в Strength', how: 'Forge: Flawless Opal + Clubbed Fossil, 7 дней' },
   ],
   crimson: [
@@ -232,8 +232,12 @@ export function petLadder(ctx, key, opts = {}) {
     const own = bestPet(ctx, r.type);
     const ownTier = own ? RARITY.indexOf(own.tier) : -1;
     const price = market ? ctx.price(tx`${r.type};${r.tier}`) : 0;
-    return { ...r, i, own, ownTier, price, has: ownTier >= r.tier };
-  });
+    // Stranded: Dark Auction нет, но Legendary Jellyfish/Turtle меняют Villager за Enchanted Emerald
+    // (вики Stranded/Trades/With_Emeralds; в справочнике обменов Stranded пока нет)
+    const how = src.mode?.id === 'island' && r.howStranded ? r.howStranded : r.how;
+    return { ...r, how, i, own, ownTier, price, has: ownTier >= r.tier };
+  // Bingo: Dark Auction нет — питомца, которого берут только там, не предлагаем (если он не уже есть)
+  }).filter(r => !(src.mode?.darkAuction === false && r.how === 'Dark Auction' && !r.own));
   // Этап мог смениться по профилю (stageBy): держим таблицу по порядку этапов, питомцы событий — в конце
   if (ladder.some(r => r.stageBy)) rows.sort((a, b) => Number(!!a.event) - Number(!!b.event) || a.stage - b.stage || a.i - b.i);
   // Ступень «закрыта», если для той же цели уже есть питомец ступенью выше (или тот же питомец старшей редкости)

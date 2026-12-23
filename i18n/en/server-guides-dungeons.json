@@ -15,7 +15,6 @@
  " Ещё нужна победа на M{0}.": " Also needs an M{0} win.",
  "Terminator: требование Enderman 7 у тебя уже есть{0}": "Terminator: you already meet the Enderman 7 requirement{0}",
  ", цена ~{0}": ", price ~{0}",
- "Главное оружие лучника в M-этажах.{0} Сейчас у тебя {1}.": "The main archer weapon on M floors.{0} You now have {1}.",
  " Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~{0}.": " Crafted from Judgement Core, Null Blade, Braided Griffin Feather etc., ~{0} at current prices.",
  "нет лука из списка": "no bow from the list",
  "Подними Enderman Slayer до 7 для Terminator (сейчас {0})": "Raise Enderman Slayer to 7 for the Terminator (now {0})",
@@ -128,5 +127,9 @@
  "Essence лежит в каждом сундуке награды: чем дороже сундук и выше этаж, тем её больше. Тратится на звёзды и на перки у Malik в Dungeon Hub.": "Essence is in every reward chest: the pricier the chest and the higher the floor, the more you get. It is spent on stars and on perks from Malik in the Dungeon Hub.",
  "Доход считается по сундукам награды.": "Income is calculated per reward chest.",
  "Сколько в среднем приносит один сундук на {0} по ценам прямо сейчас: шанс × цена вещей плюс Essence, минус цена открытия. Считаем, что сундук открывают, только когда он окупается. Редкие вещи падают не каждый раз: на короткой дистанции выйдет меньше.": "How much one chest on {0} brings on average at current prices: chance × item price plus Essence, minus the opening cost. A chest is assumed to be opened only when it pays off. Rare items don't drop every time: over a short stretch you'll get less.",
- "Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.": "Pick a class to see its weapons, armor and single pieces for Catacombs from the early floors to F7. ✓ means you already own it. Only the selected class gets full experience, the others get 25%."
+ "Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.": "Pick a class to see its weapons, armor and single pieces for Catacombs from the early floors to F7. ✓ means you already own it. Only the selected class gets full experience, the others get 25%.",
+ "Подними Combat до 15: с него открывается Entrance (сейчас {0})": "Raise Combat to 15: it unlocks the Entrance (now {0})",
+ "Без Combat 15 в Catacombs не пустит: Combat растёт от убийства любых мобов.": "Without Combat 15 the Catacombs won't let you in: Combat grows from killing any mobs.",
+ "Главное оружие лучника в M-этажах.{0}{1} Сейчас у тебя {2}.": "The main archer weapon on M floors.{0}{1} You now have {2}.",
+ " В данже им можно бить только с Catacombs 27 (у тебя {0}).": " In dungeons it can only be used from Catacombs 27 (you have {0})."
 }

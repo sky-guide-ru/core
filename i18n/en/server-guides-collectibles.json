@@ -36,7 +36,6 @@
  "Как устроен Abiphone": "How the Abiphone works",
  "Песни арфы: {0} из {1}": "Harp songs: {0} of {1}",
  "Песни арфы Melody": "Melody's harp songs",
- "Intelligence с арфы у Melody: +{0} из +{1}. Последние две песни есть только на Personal Harp (600 000 монет у Melody после 100% в Greensleeves) и дают ещё по +1.": "Intelligence from Melody's harp: +{0} of +{1}. The last two songs are only on the Personal Harp (600,000 coins from Melody after 100% on Greensleeves) and give +1 more each.",
  "В профиле нет данных арфы — значит, ни одна песня ещё не сыграна.": "The profile has no harp data, so no song has been played yet.",
  "Песня": "Song",
  "Сложность": "Difficulty",
@@ -67,5 +66,6 @@
  "Модели Abiphone и чехлы": "Abiphone models and cases",
  "Модель": "Model",
  "Контактов": "Contacts",
- "Лимит контактов, продавец и цена из справочника, эффект чехла текстом игры. Работает только один чехол.": "Contact limit, seller and price from the catalog, case effect in the game's own text. Only one case works at a time."
+ "Лимит контактов, продавец и цена из справочника, эффект чехла текстом игры. Работает только один чехол.": "Contact limit, seller and price from the catalog, case effect in the game's own text. Only one case works at a time.",
+ "Intelligence с арфы у Melody: +{0} из +{1}. Последние две песни есть только на Personal Harp (600 000 монет у Melody, нужно 90% в Greensleeves) и дают ещё по +1.": "Intelligence from Melody's harp: +{0} of +{1}. The last two songs are only on the Personal Harp (600,000 coins from Melody, needs 90% on Greensleeves) and give +1 more each."
 }

@@ -42,7 +42,7 @@ const WEAPONS = {
   archer: { path: [['RUNAANS_BOW', "Runaan's Bow"], ['MACHINE_GUN_BOW', 'Machine Gun Shortbow'], ['DRAGON_SHORTBOW', 'Dragon Shortbow'], ['MOSQUITO_BOW', 'Mosquito Shortbow'], ['JUJU_SHORTBOW', 'Juju Shortbow'], ['TERMINATOR', 'Terminator']],
     hint: "Runaan's Bow — дешёвый старт. Machine Gun или Dragon Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Terminator — Enderman Slayer 7." },
   mage: { path: [['CRYPT_DREADLORD_SWORD', 'Dreadlord Sword'], ['FROZEN_SCYTHE', 'Frozen Scythe'], ['BAT_WAND', 'Spirit Sceptre'], ['MIDAS_STAFF', 'Midas Staff'], ['HYPERION', 'Hyperion']],
-    hint: "Spirit Sceptre падает в Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
+    hint: "Spirit Sceptre падает в Catacombs F4, Hyperion — крафт из Necron's Blade (Unrefined) и 8 L.A.S.R.'s Eye, нужен Catacombs F7." },
   tank: { path: [['ASPECT_OF_THE_END', 'Aspect of the End'], ['LIVID_DAGGER', 'Livid Dagger'], ['GIANTS_SWORD', "Giant's Sword"]],
     hint: 'Танку оружие нужно, чтобы держать внимание мобов: урон не главное.' },
 };

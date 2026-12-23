@@ -91,7 +91,7 @@ export default {
     });
     sections.push({
       kind: 'table', title: harp.available ? tx`Песни арфы: ${harp.done} из ${harp.total}` : 'Песни арфы Melody',
-      note: harp.available ? tx`Intelligence с арфы у Melody: +${harp.intGot} из +${harp.intMax}. Последние две песни есть только на Personal Harp (600 000 монет у Melody после 100% в Greensleeves) и дают ещё по +1.` : 'В профиле нет данных арфы — значит, ни одна песня ещё не сыграна.',
+      note: harp.available ? tx`Intelligence с арфы у Melody: +${harp.intGot} из +${harp.intMax}. Последние две песни есть только на Personal Harp (600 000 монет у Melody, нужно 90% в Greensleeves) и дают ещё по +1.` : 'В профиле нет данных арфы — значит, ни одна песня ещё не сыграна.',
       columns: ['Песня', 'Сложность', 'Награда', 'Лучший результат', 'Статус'],
       rows: harp.songs.map(s => [s.name, HARP_TIER_RU[s.tier] || s.tier, [s.int ? tx`+${s.int} Intelligence` : '', s.xp ? tx`+${s.xp} SkyBlock XP` : '', s.reward || ''].filter(Boolean).join(', ') || '—', s.best ? tx`${s.best}%` : '—',
         s.perfectDone ? { text: 'идеально', tone: 'good' } : s.done ? { text: 'пройдена', tone: 'good' } : { text: 'не пройдена', tone: s === harp.next ? 'warn' : 'bad' }]),

@@ -46,7 +46,11 @@ export function build(m, ctx) {
 
   // --- Что делать дальше
   if (!f7) {
-    next.push({ priority: 90, title: highestF == null ? 'Начни данжи: Entrance и F1 через Party Finder в Dungeon Hub' : tx`Дойди до F7: сейчас лучший этаж F${highestF}`,
+    const combat = m.skills?.combat?.level || 0;
+    // Entrance открывается с Combat 15 (справочник progress-facts: floor Entrance → skill:combat:15)
+    if (highestF == null && cata === 0 && combat < 15) next.push({ priority: 90, title: tx`Подними Combat до 15: с него открывается Entrance (сейчас ${combat})`,
+      why: 'Без Combat 15 в Catacombs не пустит: Combat растёт от убийства любых мобов.' });
+    else next.push({ priority: 90, title: highestF == null ? 'Начни данжи: Entrance и F1 через Party Finder в Dungeon Hub' : tx`Дойди до F7: сейчас лучший этаж F${highestF}`,
       why: 'Master Mode открывается только после F7 и Catacombs 24.' });
   } else if (nextM && mOpen.includes(nextM) && masterReadiness(m, nextM).verdict === 'early') {
     const r = masterReadiness(m, nextM);
@@ -68,7 +72,7 @@ export function build(m, ctx) {
     const cc = craftCost(ctx, RECIPES.TERMINATOR);
     next.push(eman >= 7
       ? { priority: 78, title: tx`Terminator: требование Enderman 7 у тебя уже есть${p ? tx`, цена ~${fmtCoins(p)}` : ''}`,
-        why: tx`Главное оружие лучника в M-этажах.${cc.total ? tx` Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~${fmtCoins(cc.total)}.` : ''} Сейчас у тебя ${bestWeapon ? name(bestWeapon) : 'нет лука из списка'}.`, ...(m.mode?.market === false ? {} : { cost: Math.min(...[p, cc.total].filter(x => x > 0)) || 0 }) }
+        why: tx`Главное оружие лучника в M-этажах.${cata < 27 ? tx` В данже им можно бить только с Catacombs 27 (у тебя ${cata}).` : ''}${cc.total ? tx` Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~${fmtCoins(cc.total)}.` : ''} Сейчас у тебя ${bestWeapon ? name(bestWeapon) : 'нет лука из списка'}.`, ...(m.mode?.market === false ? {} : { cost: Math.min(...[p, cc.total].filter(x => x > 0)) || 0 }) }
       : { priority: 70, title: tx`Подними Enderman Slayer до 7 для Terminator (сейчас ${eman})`, why: 'Без этого Terminator нельзя использовать.' });
   }
   // Броня Wither: смотрим не на «сколько частей Necron/Maxor по отдельности», а на сет, в котором игрок

@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-combat15', date: '2026-12-23', kind: 'fix', title: 'Гайд Dungeons начинается с Combat 15',
+    items: [
+      'Без Combat 15 вход в Entrance закрыт, поэтому первый шаг в [Dungeons](guides/dungeons) — прокачка Combat.',
+    ],
+  },
+  {
     id: '2026-12-23-luck', date: '2026-12-23', kind: 'fix', title: 'Magic Find в доходе считается верно',
     items: [
       'У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.',

@@ -1,4 +1,6 @@
 {
+ "Гайд Dungeons начинается с Combat 15": "The Dungeons guide starts with Combat 15",
+ "Без Combat 15 вход в Entrance закрыт, поэтому первый шаг в [Dungeons](guides/dungeons) — прокачка Combat.": "The Entrance stays locked without Combat 15, so the first step in [Dungeons](guides/dungeons) is levelling Combat.",
  "Карточка профиля рисуется без зависаний": "Profile card no longer gets stuck",
  "Исправлен сбой, из-за которого [карточка профиля](overview#share) не показывала выбранные плитки и не сохранялась.": "Fixed a bug that kept the [profile card](overview#share) from showing the chosen tiles and being saved.",
  "График цен стал проще": "Simpler price chart",

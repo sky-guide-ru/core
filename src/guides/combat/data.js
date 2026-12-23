@@ -32,7 +32,7 @@ export const SLAYER_INFO = {
     ],
     gear: [
       'Броня: Reaper/Revenant на старте, дальше Warden Helmet и любая сильная мили-броня (Crimson, Necron)',
-      'Оружие: Reaper Falchion → Axe of the Shredded (Halberd) или Reaper Scythe; хорошо идёт и Hyperion/Livid Dagger',
+      'Оружие: Reaper Falchion → Halberd of the Shredded или Reaper Scythe; хорошо идёт и Hyperion/Livid Dagger',
       'Зачарование Smite VI–VII (Smite VI падает с босса) даёт большой бонус против нежити',
       'Питомец: Golden Dragon, Ender Dragon или Tiger',
     ],
