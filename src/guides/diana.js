@@ -73,8 +73,9 @@ export function build(m, ctx) {
   if (g < 0) {
     const gNpc = coinCostOf(ctx, 'GRIFFIN;0'), nm = marketClosed(ctx);
     let gCost;
-    next.push({ priority: ritualOn ? 92 : 50, title: 'Купи Griffin (лучше Legendary)',
-      why: tx`Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.${gNpc ? tx` Где взять: ${obtainRu(gNpc.text)}.` : ''}${!nm && p('GRIFFIN;4') ? tx` Legendary на аукционе ~${fmtCoins(p('GRIFFIN;4'))}.` : ''}`,
+    // Без рынка (Ironman, Stranded, Bingo) Legendary не купить: Diana продаёт Common, редкость поднимает Kat
+    next.push({ priority: ritualOn ? 92 : 50, title: nm ? 'Купи Griffin у Diana' : 'Купи Griffin (лучше Legendary)',
+      why: tx`Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.${nm ? ' Редкость потом поднимает Kat.' : ''}${gNpc ? tx` Где взять: ${obtainRu(gNpc.text)}.` : ''}${!nm && p('GRIFFIN;4') ? tx` Legendary на аукционе ~${fmtCoins(p('GRIFFIN;4'))}.` : ''}`,
       // цена — самый дешёвый Common: у Diana (справочник GRIFFIN;0) или на аукционе
       ...((gCost = Math.min(...[gNpc?.coins, nm ? 0 : p('GRIFFIN;0')].filter(x => x > 0))) && Number.isFinite(gCost) ? { cost: gCost } : {}) });
   } else if (g < 4) {
@@ -184,7 +185,7 @@ export function build(m, ctx) {
     'Цепочка: копай нору, на которую указывает Echo, и сразу следующую. Чем длиннее цепочка (лопата, Erudite), тем больше нор за раз.',
     'Minos Inquisitor и King Minos — самые ценные. Убивай их сам: бей быстро, их могут добить другие игроки.',
     'Brain Food (со Sphinx) навсегда даёт +1 Tracking, съесть можно 5 штук. Tracking поднимает шанс Sphinx, Minos Inquisitor, Manticore и King Minos.',
-    taming >= 40 ? tx`У тебя Taming ${taming}: Daedalus Blade с сильным боевым питомцем бьёт очень хорошо.` : 'Daedalus Blade сильнее с высоким Taming: качай Taming, пока Diana мэр (Pet XP Buff +35%).',
+    taming >= 40 ? tx`У тебя Taming ${taming}: Daedalus Blade с сильным боевым питомцем бьёт очень хорошо.` : 'Daedalus Blade сильнее с высоким Taming: качай Taming, пока Diana мэр (Frenzied Growth: +25 Pet Growth).',
     stats ? tx`Твоя статистика: ${num(stats.kills)} мифических мобов, ${num(stats.burrows)} нор${stats.chains ? tx`, ${num(stats.chains)} законченных цепочек` : ''}.` : 'Статистики по ивенту в профиле пока нет.',
   ];
 

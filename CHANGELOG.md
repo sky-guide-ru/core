@@ -5,6 +5,7 @@
 ## 0.5.104
 - guides/diana-view `dianaMoney`: первая нора цепочки — только стрелка (вики Griffin_Burrows), доход со 100 нор × (цепочка − 1) / цепочка (`filledShare`: Ancestral 3/4, Archaic 5/6, Deific 7/8; Erudite +2 норы не учитывается). Раньше доход был завышен на 33 / 20 / 14%. market/methods (Diana) — то же, и без Griffin.
 - guides/diana-view `mobsView`: без Griffin мобы не «выходят у тебя» и без «у тебя N%», плашка «нужен Griffin <редкость>». `griffinView`: Taming для улучшения у Kat — из справочника (`kat.reqNode`), плашка «нужен Taming N», если не хватает.
+- guides/diana: без рынка (Ironman, Stranded, Bingo) шаг «Купи Griffin у Diana», редкость — у Kat (не «лучше Legendary»); перк Diana после 0.28 — Frenzied Growth +25 Pet Growth вместо Pet XP Buff +35%.
 - guides/howto (Diana): «первая нора — стрелка, в каждой следующей сокровище или моб» вместо «в конце цепочки».
 
 
