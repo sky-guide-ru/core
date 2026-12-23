@@ -230,6 +230,11 @@ function fishCompute(ctx, m, { zones, pace, bait, weightMul, eventBonus = 0, int
 /** Есть ли у игрока удочка для лавы (без неё лаву не половишь). */
 const LAVA_RODS = ['STARTER_LAVA_ROD', 'POLISHED_TOPAZ_ROD', 'MAGMA_ROD', 'INFERNO_ROD', 'HELLFIRE_ROD'];
 const GOOD_LAVA_RODS = ['MAGMA_ROD', 'INFERNO_ROD', 'HELLFIRE_ROD'];
+const HOTSPOT_WHERE = { hub: 'Посчитано для Хотспотов в Hub: под ними пул Hub.', bayou: 'Посчитано для Хотспотов в Backwater Bayou: под ними пул Bayou.', water: 'Посчитано для Хотспотов в Spider\'s Den: под ними обычная вода.' };
+/** Самый доходный из вариантов расчёта (null — вариант не подошёл). */
+const EVENT_WHERE = { hub: 'Посчитано для воды Hub: остальной улов — существа Hub.', bayou: 'Посчитано для Backwater Bayou: остальной улов — существа Bayou.', water: 'Посчитано для обычной воды (Private Island и др.).' };
+const bestOf = list => list.filter(Boolean).sort((a, b) => b.coinsPerHour - a.coinsPerHour)[0] || null;
+const sharkScale = m => ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(p => hasAny(m, [`SHARK_SCALE_${p}`])).length;
 const WATER_RODS = ['ROD_OF_THE_SEA', 'LEGEND_ROD', 'CHAMP_ROD', 'ROD_OF_LEGENDS', 'ROD_OF_CHAMPIONS', 'GIANT_FISHING_ROD'];
 
 /** Идёт ли событие сейчас по календарю SkyBlock: Spooky Festival — 29–31 Autumn, Jerry's Workshop — весь Late Winter. */
@@ -288,10 +293,11 @@ export const FISHING_METHODS = [
     req: m => [need('Fishing', fishingLvl(m), 35),
       { text: 'Водная удочка (Rod of the Sea, Rod of Legends)', ok: hasAny(m, WATER_RODS), soft: true, buy: ['ROD_OF_THE_SEA'] },
       { text: 'Hotspot Hook (+20% к шансу существ Хотспота)', ok: hasAny(m, ['HOTSPOT_HOOK']), soft: true, buy: ['HOTSPOT_HOOK'] }],
-    // Считаем Хотспот в обычной воде (Spider's Den); в Hub и Bayou под ним свой пул острова
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'hotspot'], pace: 'hotspot', bait: 'HOTSPOT_BAIT',
+    // Под Хотспотом — пул острова (Hub, Backwater Bayou) или обычная вода (Spider's Den): берём самый доходный
+    compute: (ctx, m) => bestOf(['hub', 'bayou', 'water'].map(z => fishCompute(ctx, m, { zones: [z, 'hotspot'], pace: 'hotspot', bait: 'HOTSPOT_BAIT',
       eventBonus: hasAny(m, ['HOTSPOT_HOOK']) ? 0.2 : 0,
-      intro: 'Хотспот живёт несколько минут и переезжает: часть времени уходит на переходы (Hotspot Radar показывает ближайший).' }),
+      intro: 'Хотспот живёт несколько минут и переезжает: часть времени уходит на переходы (Hotspot Radar показывает ближайший).',
+      extra: HOTSPOT_WHERE[z] }))),
     drops: ['BLUE_RING', 'TIKI_MASK', 'TROUBLED_BUBBLE', 'OCTOPUS_TENDRIL', 'EDIBLE_SEAWEED'],
   },
   {
@@ -344,10 +350,11 @@ export const FISHING_METHODS = [
     id: 'fish-spooky', title: 'Spooky Festival: Grim Reaper и конфеты', tag: 'Fishing', mode: 'active',
     desc: 'Три дня SkyBlock (1 реальный час) в конце осени в любой воде ловятся Scarecrow, Nightmare, Werewolf, Phantom Fisher и Grim Reaper. Конфеты, Deep Sea Orb, Spooky Hook, Bobbin\' Scriptures.',
     req: (m, o) => [need('Fishing', fishingLvl(m), 9), eventReq(o, 'spooky', 'Идёт Spooky Festival')],
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'spooky'], pace: 'spooky', bait: 'SPOOKY_BAIT',
+    compute: (ctx, m) => bestOf(['hub', 'bayou', 'water'].map(z => fishCompute(ctx, m, { zones: [z, 'spooky'], pace: 'spooky', bait: 'SPOOKY_BAIT',
       // Вики Sea Creatures#Pools: Spooky Hook +20% к шансу замены улова (база 15%)
       eventBonus: hasAny(m, ['PHANTOM_HOOK']) ? 0.2 : 0,
-      intro: hasAny(m, ['PHANTOM_HOOK']) ? 'Хэллоуинские существа заменяют улов с шансом 15%, твой Spooky Hook добавляет 20%.' : 'Хэллоуинские существа заменяют улов с шансом 15%, Spooky Hook добавил бы 20%.' }),
+      intro: hasAny(m, ['PHANTOM_HOOK']) ? 'Хэллоуинские существа заменяют улов с шансом 15%, твой Spooky Hook добавляет 20%.' : 'Хэллоуинские существа заменяют улов с шансом 15%, Spooky Hook добавил бы 20%.',
+      extra: EVENT_WHERE[z] }))),
     drops: ['DEEP_SEA_ORB', 'PHANTOM_HOOK', 'PURPLE_CANDY', 'GREEN_CANDY', 'BOBBIN_SCRIPTURES'],
   },
   {
@@ -370,10 +377,11 @@ export const FISHING_METHODS = [
         return { text: 'Идёт Fishing Festival (перк Marina, дни 1–3 месяца)', ok: on, unknown: !on,
           have: !perks && !o.mayor ? 'мэр пока неизвестен' : !perk ? 'сейчас ни у мэра, ни у министра нет перка Fishing Festival' : on ? 'идёт сейчас' : 'перк Fishing Festival есть, но фестиваль только в первые 3 дня месяца' };
       })()],
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'festival'], pace: 'festival', bait: 'SHARK_BAIT',
-      // Вики Sea Creatures#Pools: Shark Scale Armor +20% к шансу замены улова (база 15%)
-      eventBonus: hasAny(m, ['SHARK_SCALE_CHESTPLATE']) ? 0.2 : 0,
-      intro: hasAny(m, ['SHARK_SCALE_CHESTPLATE']) ? 'Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor добавляет 20%.' : 'Акулы заменяют улов с шансом 15%, Shark Scale Armor добавила бы 20%.' }),
+    compute: (ctx, m) => bestOf(['hub', 'bayou', 'water'].map(z => fishCompute(ctx, m, { zones: [z, 'festival'], pace: 'festival', bait: 'SHARK_BAIT',
+      // Вики Shark Scale Armor (Festival Fisher): +10% к шансу замены улова за 2 части, +20% за 4 (база 15%)
+      eventBonus: sharkScale(m) >= 4 ? 0.2 : sharkScale(m) >= 2 ? 0.1 : 0,
+      intro: sharkScale(m) >= 2 ? tx`Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor (${sharkScale(m)} из 4) добавляет ${sharkScale(m) >= 4 ? 20 : 10}%.` : 'Акулы заменяют улов с шансом 15%, полный сет Shark Scale Armor добавил бы 20%.',
+      extra: EVENT_WHERE[z] }))),
     drops: ['GREAT_WHITE_SHARK_TOOTH', 'TIGER_SHARK_TOOTH', 'SHARK_FIN', 'MEGALODON;0'],
   },
   {

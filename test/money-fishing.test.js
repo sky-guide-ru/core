@@ -134,3 +134,10 @@ test('события и Хотспоты заменяют улов с шансо
   assert.ok(Math.abs(share(bait, 'festival') - 0.35) < 1e-9, 'Shark Bait +20%');
   assert.deepEqual(creaturePool(m, ['hub']).map(c => c.zone).filter(z => z !== 'hub'), [], 'в Hub только пул Hub');
 });
+
+test('крючок в удочке считается своим (Spooky Hook стоит в удочке, а не лежит отдельно)', async () => {
+  const { hasAny } = await import('../src/market/methods.js');
+  const m = member(16, 13, 30);
+  m.inv = { inventory: [{ id: 'ROD_OF_THE_SEA', upgrades: [{ kind: 'rod', id: 'PHANTOM_HOOK' }] }] };
+  assert.ok(hasAny(m, ['PHANTOM_HOOK']));
+});

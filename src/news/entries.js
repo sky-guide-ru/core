@@ -18,7 +18,7 @@ export const NEWS = [
     items: [
       'Spooky Festival, Fishing Festival и Хотспоты в [Заработке](money) заменяют 15% улова, а не добавляются к нему.',
       'Spooky Hook, Shark Scale Armor, Hotspot Hook и наживки поднимают этот шанс на 15–20%.',
-      'Squid, Sea Witch, Rider of the Deep и Catfish — с новым дропом, сокровища Hub — Enchanted Cod.',
+      'Дроп существ Spooky Festival, акул и Хотспотов — по патчу 0.28: у Grim Reaper конфет в разы больше.',
     ],
   },
   {

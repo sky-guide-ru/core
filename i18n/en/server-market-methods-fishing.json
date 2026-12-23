@@ -172,6 +172,12 @@
  "Hotspot Hook (+20% к шансу существ Хотспота)": "Hotspot Hook (+20% Hotspot creature chance)",
  "Хэллоуинские существа заменяют улов с шансом 15%, твой Spooky Hook добавляет 20%.": "Spooky creatures replace the catch with a 15% chance; your Spooky Hook adds 20%.",
  "Хэллоуинские существа заменяют улов с шансом 15%, Spooky Hook добавил бы 20%.": "Spooky creatures replace the catch with a 15% chance; a Spooky Hook would add 20%.",
- "Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor добавляет 20%.": "Sharks replace the catch with a 15% chance; your Shark Scale Armor adds 20%.",
- "Акулы заменяют улов с шансом 15%, Shark Scale Armor добавила бы 20%.": "Sharks replace the catch with a 15% chance; Shark Scale Armor would add 20%."
+ "Посчитано для Хотспотов в Hub: под ними пул Hub.": "Calculated for Hotspots in the Hub: the Hub pool is underneath.",
+ "Посчитано для Хотспотов в Backwater Bayou: под ними пул Bayou.": "Calculated for Hotspots in Backwater Bayou: the Bayou pool is underneath.",
+ "Посчитано для Хотспотов в Spider's Den: под ними обычная вода.": "Calculated for Hotspots in Spider's Den: regular water is underneath.",
+ "Посчитано для воды Hub: остальной улов — существа Hub.": "Calculated for Hub water: the rest of the catch is Hub creatures.",
+ "Посчитано для Backwater Bayou: остальной улов — существа Bayou.": "Calculated for Backwater Bayou: the rest of the catch is Bayou creatures.",
+ "Посчитано для обычной воды (Private Island и др.).": "Calculated for regular water (Private Island and others).",
+ "Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor ({0} из 4) добавляет {1}%.": "Sharks replace the catch with a 15% chance; your Shark Scale Armor ({0} of 4) adds {1}%.",
+ "Акулы заменяют улов с шансом 15%, полный сет Shark Scale Armor добавил бы 20%.": "Sharks replace the catch with a 15% chance; a full Shark Scale Armor set would add 20%."
 }
