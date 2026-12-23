@@ -1,6 +1,6 @@
 import { ru } from '../../i18n/msg.js';
 import { activeAccessories } from './stats.js';
-import { COOKIE_BUFF } from '../catalog/buffs.js';
+import { COOKIE_BUFF, PATHFINDER_BUFF } from '../catalog/buffs.js';
 import { petScoreReward, computePetScore } from '../analysis/pet-score.js';
 import { bestiaryFamilies, familyProgress } from './bestiary.js';
 // Magic Find после реворка SkyBlock 0.27.3 (17.11.2026): откуда у игрока MF, чего не хватает и что взять дальше.
@@ -8,13 +8,15 @@ import { bestiaryFamilies, familyProgress } from './bestiary.js';
 //
 // Источники (официальная вики закрыта с июля 2026):
 //  - патчноут 0.27.3 и ветки тестов реворка на форуме Hypixel (15.10–10.11.2026): потолок 500, Looting стал плоским MF,
-//    MF у Combat и Slayers, урезаны Booster Cookie (+10), зелье Magic Find (+2.5/5/7.5/10), Private Island Beacon (до +2.5);
+//    MF у Combat и Slayers (у Slayers — только против своего босса, вики Magic_Find), урезаны Booster Cookie (+10), зелье Magic Find (+2.5/5/7.5/10), Private Island Beacon (до +2.5);
 //    убраны MF от SkyBlock Level, Accessory Power, обычных перков питомцев, Hatcessories, сетов вроде Sorrow;
 //  - NEU-REPO (лор предметов 26.11.2026): Anguish, Pulse Ring, книги Looting I–VII, осколки Cinderbat и Fortune, Divine Gift;
 //  - NEU constants/bonuses.json (pet_rewards) — MF от Pet Score; на форуме максимум +13, порогов не публиковали.
 
 /** Значок слеера: его типичный дроп */
 const SLAYER_ICON = { zombie: 'REVENANT_FLESH', spider: 'TARANTULA_WEB', wolf: 'WOLF_TOOTH', enderman: 'NULL_SPHERE', blaze: 'DERELICT_ASHE', vampire: 'COVEN_SEAL' };
+
+const SLAYER_LABEL = { zombie: 'Zombie', spider: 'Spider', wolf: 'Wolf', enderman: 'Enderman', blaze: 'Blaze', vampire: 'Vampire' };
 
 /** Потолок стата после реворка (было 900) */
 export const MF_CAP = 500;
@@ -35,6 +37,19 @@ export function slayerMf(key, level) {
   const lv = Math.max(0, Math.floor(level || 0));
   const top = key === 'vampire' ? 5 : 9;
   return Math.min(lv, top - 1) + (lv >= top ? 2 : 0);
+}
+
+/** Magic Find против босса слеера: общий + уровни именно этого слеера (вики Magic_Find: Respective Slayer Levels — только Slayer Bosses) */
+export const mfAgainstSlayer = (total, key, level) => r1(Math.min(MF_CAP, (Number(total) || 0) + slayerMf(key, level)));
+
+/**
+ * Magic Find, с которым посчитан способ «Заработка»: общий, у слеера ещё его уровни, при мэре или министре с Pathfinder — и перк.
+ * @param {string[]} [perks] действующие перки мэра и министра
+ */
+export function methodMf(id, m, total, perks) {
+  const key = /^slayer-(\w+)$/.exec(id)?.[1];
+  const perk = perks?.includes('Pathfinder') ? (key ? PATHFINDER_BUFF.slayerMagicFind : PATHFINDER_BUFF.magicFind) : 0;
+  return r1(Math.min(MF_CAP, (key ? mfAgainstSlayer(total, key, m?.slayers?.[key]?.level) : Number(total) || 0) + perk));
 }
 
 /** MF от Pet Score по таблице NEU (порог → MF) */
@@ -143,18 +158,14 @@ export function magicFind(member, o = {}) {
   push('combat', ru`Combat ${combat}`, combatMf(combat), { icon: 'DIAMOND_SWORD' });
   if (combat < 60) next.push({ key: 'combat', icon: 'DIAMOND_SWORD', label: ru`Combat ${combat + 1}`, mf: combatNext(combat), cost: 0, how: 'уровень скилла' });
 
-  // Slayers
-  let slayer = 0;
-  const slayerNext = [];
+  // Slayers: уровни дают MF только против своего босса (вики Magic_Find), поэтому в общий итог не входят
+  const slayers = {}, slayerRows = [];
   for (const [k, s] of Object.entries(member.slayers || {})) {
-    const lv = s?.level || 0, max = k === 'vampire' ? 5 : 9;
-    slayer += slayerMf(k, lv);
-    if (lv > 0 && lv < max) slayerNext.push({ key: k, name: s.name || k, lv, mf: slayerMf(k, lv + 1) - slayerMf(k, lv) });
+    const mf = slayerMf(k, s?.level);
+    if (!mf) continue;
+    slayers[k] = mf;
+    slayerRows.push({ id: `slayer-${k}`, icon: SLAYER_ICON[k] || 'REVENANT_FLESH', label: ru`${SLAYER_LABEL[k] || k} Slayer ${s.level}`, mf, on: s.name || k });
   }
-  push('slayers', 'Slayers', slayer, { icon: 'REVENANT_FLESH', note: 'по +1 за уровень, на 9-м +2' });
-  // Ближе всего — слеер с самым высоким уровнем ниже максимума
-  slayerNext.sort((a, b) => b.lv - a.lv);
-  if (slayerNext[0]) next.push({ key: 'slayer', icon: SLAYER_ICON[slayerNext[0].key] || 'REVENANT_FLESH', label: ru`${slayerNext[0].name} ${slayerNext[0].lv + 1}`, mf: slayerNext[0].mf, cost: 0, how: 'уровень Slayer' });
 
   // Pet Score
   // Счёт по нынешним питомцам, как в «Питомцах» и плане; запись игры highest_pet_score — рекорд, а не текущее число
@@ -224,17 +235,16 @@ export function magicFind(member, o = {}) {
   const total = r1(Math.min(MF_CAP, sources.reduce((s, x) => s + x.mf, 0)));
   // Цель «как у Accessory Power»: всё, что даёт MF на любых мобах, собранное до конца (без баффов на время и бонусов на отдельных мобов)
   const petMax = Math.max(0, ...Object.values(c.bonuses?.pet_rewards || {}).map(v => Number(v?.magic_find) || 0));
-  const slayersMax = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'].reduce((s, k) => s + slayerMf(k, k === 'vampire' ? 5 : 9), 0);
   const accMax = ACC_LINES.reduce((s, l) => s + l.steps[l.steps.length - 1][1], 0);
   const hiddenMf = HIDDEN.reduce((s, h) => s + h.mf, 0);
-  const goal = r1(combatMf(60) + slayersMax + (petMax || 13) + accMax + LOOTING_MF[7] + CINDERBAT_STEPS.length * 0.5 + hiddenMf);
+  const goal = r1(combatMf(60) + (petMax || 13) + accMax + LOOTING_MF[7] + CINDERBAT_STEPS.length * 0.5 + hiddenMf);
   // Дешевле всего за единицу MF — первыми; бесплатные (уровни) — после покупок
   for (const n of next) n.perMf = n.cost && n.mf ? Math.round(n.cost / n.mf) : 0;
   next.sort((a, b) => (a.cost ? 0 : 1) - (b.cost ? 0 : 1) || a.perMf - b.perMf || b.mf - a.mf);
 
   return {
     total, cap: MF_CAP, goal, hiddenMf: r1(hiddenMf),
-    sources, next, temp, hidden, situational: situational.slice(0, 12),
+    sources, next, temp, hidden, slayers, situational: [...slayerRows, ...situational.slice(0, 12)],
     bestiary: bestiaryTiers(member.bestiaryKills, c.bestiary),
   };
 }

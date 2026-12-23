@@ -15,7 +15,8 @@
 import { hasAny } from '../methods.js';
 import { sellValue, buyPrice, DEMAND_SHARE } from '../flips.js';
 import { nameOf } from '../util.js';
-import { RARE_CHANCE, RARE_PER_HOUR, meterPerRun } from '../drop-income.js';
+import { methodMf } from '../../calc/magic-find.js';
+import { RARE_CHANCE, RARE_PER_HOUR, meterPerRun, mfRoll } from '../drop-income.js';
 import { tx } from '../../../i18n/msg.js';
 import { gemMiningStats, gemRoughPerHour, nextTick, perksOn, MINING_FACTS } from '../activity-stats.js';
 import { trend } from '../history.js';
@@ -134,6 +135,16 @@ function twoRates(ctx, loot, [lo, hi], extraCostPerAction = 0) {
   return { lo: a.perHour - extraCostPerAction * lo, hi: b.perHour - extraCostPerAction * hi, rows: b.rows };
 }
 
+/** То же для дропа с мобов: таблица умножена на Magic Find игрока (drop-income mfRoll). Профиля не видно — считаем без него: червей бьют буром, а не в сете на Magic Find. */
+function mfRates(ctx, loot, rate, o, id, m) {
+  const mf = o?.magicFind != null ? methodMf(id, m, o.magicFind, o.perks) : 0;
+  // share — доля этого моба среди всех (Scatha — 20% червей): Magic Find меняет только дроп, а не то, кто вылезет
+  const list = loot.map(({ share = 1, ...l }) => { const p = l.p ?? 1, { chance, mult } = mfRoll(p / share, mf); return { ...l, n: (l.n ?? 1) * mult, p: chance * share, rare: p < RARE_CHANCE }; });
+  const r = twoRates(ctx, list, rate);
+  return r && { ...r, loot: list, mf: o?.magicFind != null ? mf : null };
+}
+const mfText = r => (r?.mf != null ? tx` Дроп умножен на Magic Find ${r.mf} (твой).` : ' Magic Find не учтён: в профиле его не видно.');
+
 /**
  * Разбор «откуда доход» для окна метода: по каждому предмету шанс за одно действие (бросок, труп, убийство, ран),
  * среднее количество, цена, вклад за раз и за час и раз в сколько часов он выпадает. Редкие (шанс < 5%) помечены.
@@ -145,8 +156,9 @@ export function breakdownOf(ctx, parts, perHour, limit = 14) {
   for (const { loot, k = 1 } of parts) {
     for (const l of loot) {
       const p = Math.min(1, (l.p ?? 1)), n = l.n ?? 1;
-      const e = by.get(l.id) || { none: 1, exp: 0 };
+      const e = by.get(l.id) || { none: 1, exp: 0, rare: true };
       e.none *= Math.pow(1 - p, k);   // шанс, что за действие не выпало ни разу
+      e.rare &&= l.rare;              // редкий — по базовому шансу, а не с Magic Find (если таблица его знает)
       e.exp += n * p * k;             // сколько штук в среднем за действие
       by.set(l.id, e);
     }
@@ -158,7 +170,7 @@ export function breakdownOf(ctx, parts, perHour, limit = 14) {
     if (!v?.unit) continue;
     const qty = chance > 0 ? e.exp / chance : 0;
     rows.push({ id, name: nameOf(ctx, id), chance, qty, unit: Math.round(v.unit), perKill: Math.round(e.exp * v.unit), perHour: Math.round(v.perHour),
-      everyHours: chance > 0 && perHour > 0 ? 1 / (chance * perHour) : null, rare: chance < RARE_CHANCE });
+      everyHours: chance > 0 && perHour > 0 ? 1 / (chance * perHour) : null, rare: e.rare ?? chance < RARE_CHANCE });
   }
   return rows.sort((a, b) => b.perHour - a.perHour).slice(0, limit);
 }
@@ -294,12 +306,12 @@ export const CORPSES_PER_SHAFT = 2.5;
 
 /** Черви в Crystal Hollows: 80% Stoneworm (NEU), 20% Scatha. Таблица Scatha и питомец — вики на 11.12.2026 (патч 8.12: питомец только Common, 0,75%). */
 export const WORM_LOOT = [
-  { id: 'WORM_MEMBRANE', p: 0.8 },
-  ...['AMETHYST', 'JADE', 'AMBER', 'SAPPHIRE', 'TOPAZ'].map(g => ({ id: tx`ROUGH_${g}_GEM`, n: 8, p: 0.8 })),
-  { id: 'WORM_MEMBRANE', n: 4, p: 0.2 },
-  ...['AMETHYST', 'JADE', 'AMBER', 'SAPPHIRE', 'TOPAZ'].map(g => ({ id: tx`FLAWED_${g}_GEM`, n: 32, p: 0.2 })),
-  { id: 'DWARVEN_OS_BLOCK_BRAN', p: 0.2 * 0.1 },
-  { id: 'SCATHA;0', p: 0.2 * pct(0.75) },
+  { id: 'WORM_MEMBRANE', share: 0.8, p: 0.8 },
+  ...['AMETHYST', 'JADE', 'AMBER', 'SAPPHIRE', 'TOPAZ'].map(g => ({ id: tx`ROUGH_${g}_GEM`, n: 8, share: 0.8, p: 0.8 })),
+  { id: 'WORM_MEMBRANE', n: 4, share: 0.2, p: 0.2 },
+  ...['AMETHYST', 'JADE', 'AMBER', 'SAPPHIRE', 'TOPAZ'].map(g => ({ id: tx`FLAWED_${g}_GEM`, n: 32, share: 0.2, p: 0.2 })),
+  { id: 'DWARVEN_OS_BLOCK_BRAN', share: 0.2, p: 0.2 * 0.1 },
+  { id: 'SCATHA;0', share: 0.2, p: 0.2 * pct(0.75) },
 ];
 
 /** Гоблины в Goblin Holdout (NEU, средняя таблица Flamethrower / Murderlover / Creeperlobber). */
@@ -510,10 +522,10 @@ export const MINING_METHODS = [
     id: 'scatha', title: 'Черви и Scatha', tag: 'Mining', mode: 'active',
     desc: 'Копаешь Hard Stone в Crystal Hollows: с шансом 1 на 600 за блок вылезает червь (80% Stoneworm, 20% Scatha), потом 30 секунд перерыв. Scatha даёт Worm Membrane, по 32 Flawed гема каждого вида и питомца Scatha (Common, 0,75%).',
     req: m => [hollowsReq(m)],
-    compute: (ctx) => {
-      const r = twoRates(ctx, WORM_LOOT, RATES.worms);
-      return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.`,
-        { breakdown: breakdownOf(ctx, [{ loot: WORM_LOOT }], RATES.worms[1]), breakdownUnit: 'червя', actionRate: RATES.worms, actionLabel: 'червей' });
+    compute: (ctx, m, o) => {
+      const r = mfRates(ctx, WORM_LOOT, RATES.worms, o, 'scatha', m);
+      return result(ctx, r, tx`Считаем ${rateText(RATES.worms, 'червей')} (кулдаун 30 с не даёт больше 120). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha без Magic Find, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.${mfText(r)}`,
+        { breakdown: breakdownOf(ctx, [{ loot: r?.loot || [] }], RATES.worms[1]), breakdownUnit: 'червя', actionRate: RATES.worms, actionLabel: 'червей' });
     },
     drops: ['WORM_MEMBRANE', 'SCATHA;0', 'DWARVEN_OS_BLOCK_BRAN'],
   },
@@ -521,10 +533,10 @@ export const MINING_METHODS = [
     id: 'goblins', title: 'Яйца гоблинов в Goblin Holdout', tag: 'Mining', mode: 'active',
     desc: 'Гоблины в Goblin Holdout (Crystal Hollows): обычные и цветные Goblin Egg, редкое синее. Яйца нужны для кристалла Amber и питомцев, продаются на Bazaar.',
     req: m => [hollowsReq(m)],
-    compute: (ctx) => {
-      const r = twoRates(ctx, GOBLIN_LOOT, RATES.goblins);
-      return result(ctx, r, tx`Считаем ${rateText(RATES.goblins, 'убийств')} сильных гоблинов (Flamethrower, Murderlover, Creeperlobber). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}.`,
-        { breakdown: breakdownOf(ctx, [{ loot: GOBLIN_LOOT }], RATES.goblins[1]), breakdownUnit: 'убийство', actionRate: RATES.goblins, actionLabel: 'гоблинов' });
+    compute: (ctx, m, o) => {
+      const r = mfRates(ctx, GOBLIN_LOOT, RATES.goblins, o, 'goblins', m);
+      return result(ctx, r, tx`Считаем ${rateText(RATES.goblins, 'убийств')} сильных гоблинов (Flamethrower, Murderlover, Creeperlobber). Больше всего дают: ${r?.rows.slice(0, 3).map(x => rowText(ctx, x)).join('; ')}.${mfText(r)}`,
+        { breakdown: breakdownOf(ctx, [{ loot: r?.loot || [] }], RATES.goblins[1]), breakdownUnit: 'убийство', actionRate: RATES.goblins, actionLabel: 'гоблинов' });
     },
     drops: ['GOBLIN_EGG', 'GOBLIN_EGG_BLUE', 'GOBLIN_EGG_GREEN', 'GOBLIN_EGG_RED'],
   },

@@ -4,7 +4,8 @@ import { bazaarFlips, craftFlips, forgeFlips, planForge, buyPrice } from './flip
 import { cropProfits } from './crops.js';
 import { trend } from './history.js';
 import { nameOf, marketId } from './util.js';
-import { unitValue } from './drop-income.js';
+import { unitValue, usesMagicFind } from './drop-income.js';
+import { methodMf } from '../calc/magic-find.js';
 import { dianaMoney, SPADES as DIANA_SPADES, TREASURE as TREASURE_SHARE } from '../guides/diana-view.js';
 import { fmtCoins as fmtC } from '../guides/combat/util.js';
 import STAGE_FACTS from '../catalog/data/stage-facts.json' with { type: 'json' };
@@ -400,7 +401,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const basis = computed?.basis ? [...computed.basis] : [];
     if (!computed?.basis) {
       // input — число игрока, которое входит в формулу; вещи из набора (kit) — только пометка «есть»
-      if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) basis.push({ text: tx`Magic Find ${opts.magicFind}`, input: true });
+      if (opts.magicFind != null && usesMagicFind(def.id)) basis.push({ text: tx`Magic Find ${methodMf(def.id, member, opts.magicFind, opts.perks)}`, input: true });
       if (def.id === 'farming') basis.push({ text: tx`Farming Fortune ${Math.round(opts.farmingFortune ?? ffBase.farmingFortune)}`, typical: opts.farmingFortune == null, input: true });
       for (const k of kit) if (k.owned) basis.push({ text: k.text });
       if (source === 'live' && def.mode === 'active' && !/flip|resale|npc-to-market|book-combine|kismet/.test(def.id)) basis.push({ text: 'темп — типичная оценка', typical: true, pace: true });

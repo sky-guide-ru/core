@@ -8,6 +8,7 @@ import { equipPlan } from '../guides/equipment.js';
 import { collectOwned } from '../advisor/lib/util.js';
 import { itemStats } from '../calc/stats.js';
 import { magicFind } from '../calc/magic-find.js';
+import { usesMagicFind } from './drop-income.js';
 import { TREES } from '../guides/trees/data.js';
 import { itemGems } from '../calc/gems.js';
 import { calc } from '../guides/trees/index.js';
@@ -395,7 +396,7 @@ export function methodCandidates(def, member, ctx, opts, computed, sh, base = {}
     out.push(...petSteps(ctx, sh, { type: st.petType, stats: st.petStats }, gemPet(st), all));
     if (all) out.push(...paceSteps(computed));
   }
-  if (opts.magicFind != null && /^(slayer-|mobs-)/.test(def.id)) {
+  if (opts.magicFind != null && usesMagicFind(def.id)) {
     const mf = sh.mf();
     const cookie = mf?.temp?.find(t => t.key === 'cookie');
     if (cookie && !cookie.active) out.push({ title: 'Booster Cookie', why: tx`+${cookie.mf} Magic Find на 4 дня, заодно больше опыта`, need: 'купить на Bazaar и съесть', item: 'BOOSTER_COOKIE', cost: cookie.cost || null, guide: { path: 'gear', anchor: 'mf', text: 'Снаряжение → Magic Find' }, patch: { magicFind: opts.magicFind + cookie.mf }, slot: { id: 'cookie', group: 'Magic Find', label: 'Booster Cookie', cur: 'нет' } });

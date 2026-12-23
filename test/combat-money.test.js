@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseBazaar } from '../src/market/bazaar.js';
-import { dropIncome, chestValue } from '../src/market/drop-income.js';
+import { dropIncome, chestValue, mfRoll } from '../src/market/drop-income.js';
 import fs from 'node:fs';
+import { mayorBoost } from '../src/market/mayor-boost.js';
+import { methodMf } from '../src/calc/magic-find.js';
 import { COMBAT_METHODS, COMBAT_DETAILS, lootOf, slayerTiers, slayerTierOpen, floorOpen, floorValue, kuudraValue, kuudraKeyCost, dungeonChests } from '../src/market/methods/combat.js';
-import { moneyMethods } from '../src/market/methods.js';
+import { moneyMethods, METHODS } from '../src/market/methods.js';
 import { createSoldStore, recordSale } from '../src/market/auctions.js';
 
 // Срез справочника (test/fixtures/combat-catalog.json): слееры, сундуки F1/F6/F7/M1/M7, Kuudra, мобы фарма — как их отдаёт core/catalog
@@ -75,6 +77,69 @@ test('dropIncome: шанс × количество × цена, налог Bazaa
   // 700 в неделю → 3% в день ≈ 3 в сутки; мы бы продавали 0,4 в час → упираемся в спрос
   assert.ok(r.capped.length === 1, 'редкий товар с тонким рынком ограничен спросом');
   assert.ok(r.perHour < r.perKill * 40 - 40 * 50_000);
+});
+
+test('Magic Find множит весь дроп: сверх 100% — лишние штуки, предметы с noMf не меняются', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+  // примеры вики Magic_Find#Mechanics: 2,5% при 145 MF — 6,125%; 50% при 122 MF — 1 штука и ещё 11%; 100% при 145 — 2,45 набора
+  near(mfRoll(0.025, 145).chance, 0.06125);
+  near(mfRoll(0.5, 122).chance * mfRoll(0.5, 122).mult, 1.11);
+  near(mfRoll(1, 145).mult, 2.45);
+  const ctx = ctxWith({ FLESH: [10, 9, 7e9], EYE: [1e6, 9e5, 7e7] });
+  const drops = [{ id: 'FLESH', qty: 4 }, { id: 'EYE', chance: 0.002, noMf: true }];
+  const a = dropIncome(ctx, drops, { perHour: 1 }), b = dropIncome(ctx, drops, { perHour: 1, magicFind: 100 });
+  const row = (r, id) => r.rows.find(x => x.id === id);
+  near(row(b, 'FLESH').perKill, 2 * row(a, 'FLESH').perKill);
+  assert.equal(row(b, 'FLESH').chance, 1);
+  assert.equal(row(b, 'FLESH').qty, 8);
+  near(row(b, 'EYE').perKill, row(a, 'EYE').perKill);
+  assert.equal(b.rows.some(r => r.chance > 1), false);
+});
+
+test('Summoning Eye с Special Zealot: Magic Find не действует — из справочника', () => {
+  assert.equal(lootOf({ catalog: CATALOG }).mobs.zealot.find(d => d.id === 'SUMMONING_EYE').noMf, true);
+  const facts = JSON.parse(fs.readFileSync(new URL('../src/catalog/data/mob-facts.json', import.meta.url), 'utf8'));
+  assert.deepEqual(facts.ZEALOT_SPECIAL_MONSTER.noMagicFind, CATALOG.nodes['mob:ZEALOT_SPECIAL_MONSTER'].noMagicFind);
+  for (const [id, item] of [['ASHFANG_MINIBOSS', 'LUMINO_FIBER'], ['MAGMA_CUBE_BOSS', 'COMPACT_OOZE'], ['VANQUISHER_MONSTER', 'CORRUPTED_NETHER_STAR'], ['FIELD_MOUSE_CREATURE', 'ENCHANTED_WHEAT']]) assert.ok(facts[id].noMagicFind.includes(item), id);
+  for (const [id, f] of Object.entries(facts)) if (f?.noMagicFind) assert.match(f.wiki, /^https:\/\/hypixelskyblock\.minecraft\.wiki\/w\//, id);
+});
+
+test('Wolf Slayer: T5 считается, а тир без темпа не роняет остальные', () => {
+  const ctx = ctxWith({ WOLF_TOOTH: [900, 850, 30_000_000], HAMSTER_WHEEL: [20_000, 19_000, 7e6] });
+  const m = { slayers: { spider: lvl(9), wolf: { level: 7, kills: { 1: 5, 2: 5, 3: 5, 4: 200 } } } };
+  // в срезе справочника только T1–T4: добавляем T5 и тир, для которого в расчёте нет темпа
+  const cat = structuredClone(CATALOG);
+  for (const n of [5, 6]) {
+    cat.nodes[`slayer_boss:wolf:${n}`] = { ...cat.nodes['slayer_boss:wolf:4'], id: `slayer_boss:wolf:${n}`, tier: n };
+    cat.edges.push({ from: `slayer_boss:wolf:${n}`, to: 'mob:SVEN_PACKMASTER_4_BOSS', type: 'spawns' });
+  }
+  const tiers = slayerTiers({ ...ctx, catalog: cat }, m, 'wolf');
+  assert.deepEqual(tiers.map(t => t.tier), [1, 2, 3, 4, 5]);
+  assert.ok(tiers[4].rows.length && tiers[4].rate[0] > 0);
+  assert.equal(slayerTierOpen(m, 'wolf', 5), true);
+  assert.equal(slayerTierOpen({ slayers: { wolf: { ...m.slayers.wolf, level: 6 } } }, 'wolf', 5), false, 'T5 требует Wolf Slayer 7');
+});
+
+test('Pathfinder: +20 Magic Find, на боссах Slayer +40, и второй раз доход не множится', () => {
+  const m = { slayers: { wolf: lvl(7) } };
+  assert.equal(methodMf('mobs-ghost', m, 50, ['Pathfinder']), 70);
+  assert.equal(methodMf('slayer-wolf', m, 50, ['Pathfinder']), 97);
+  assert.equal(methodMf('slayer-wolf', m, 50, []), 57);
+  assert.equal(mayorBoost({ id: 'slayer-wolf', tag: 'Slayers' }, ['Pathfinder']).factor, 1);
+  const ctx = ctxWith({ WOLF_TOOTH: [900, 850, 7e9] });
+  const wm = { slayers: { spider: lvl(9), wolf: { level: 7, kills: { 1: 5, 2: 5, 3: 5, 4: 200 } } } };
+  const t4 = perks => slayerTiers(ctx, wm, 'wolf', { magicFind: 50, perks }).find(t => t.tier === 4).steady;
+  assert.ok(Math.abs(t4(['Pathfinder']) / t4([]) - 1.97 / 1.57) < 1e-9);
+});
+
+test('черви: Magic Find множит дроп, а доля Scatha среди червей остаётся 20%', () => {
+  const ctx = ctxWith({ FLAWED_JADE_GEM: [300, 290, 7e9], WORM_MEMBRANE: [30_000, 29_000, 7e7] });
+  const run = magicFind => METHODS.find(x => x.id === 'scatha').compute(ctx, {}, { magicFind });
+  const row = r => r.breakdown.find(x => x.id.includes('JADE'));
+  const a = run(0), b = run(100);
+  assert.ok(Math.abs(row(a).chance - 0.2) < 1e-9 && Math.abs(row(b).chance - 0.2) < 1e-9);
+  assert.equal(Math.round(row(b).qty), 64);
+  assert.match(METHODS.find(x => x.id === 'scatha').compute(ctx, {}, {}).detail, /Magic Find не учтён/);
 });
 
 test('chestValue: платный сундук открывают, только если предмет дороже открытия', () => {
@@ -160,8 +225,8 @@ test('слеер: свой Magic Find в «посчитано с» и Booster Co
   const ctx = ctxWith({ NULL_SPHERE: [900, 850, 30_000_000], SUMMONING_EYE: [1_500_000, 1_400_000, 20_000], BOOSTER_COOKIE: [4e6, 3.9e6, 1e6] });
   const m = { inv: { inventory: [], armor: [], equipment: [], talismans: [] }, slayers: { wolf: lvl(9), enderman: { level: 5, kills: { 1: 1, 2: 1, 3: 3, 4: 0 } } }, skills: { combat: lvl(40) }, pets: [] };
   const [x] = moneyMethods(m, ctx, { magicFind: 80 }).filter(r => r.id === 'slayer-enderman');
-  assert.ok(x.basis.some(b => b.text === 'Magic Find 80'));
-  assert.match(x.detail, /твой, по снаряжению/);
+  assert.ok(x.basis.some(b => b.text === 'Magic Find 85'), '80 общего + 5 за свой Enderman Slayer 5, Wolf Slayer 9 не считается');
+  assert.match(x.detail, /твой, вместе с уровнем этого Slayer/);
   const cookie = (x.upgrades || []).find(u => u.item === 'BOOSTER_COOKIE');
   assert.ok(cookie && cookie.gainPerHour > 0 && cookie.paybackHours > 0, 'Cookie даёт прибавку и окупаемость');
   assert.ok(x.luckShare > 0 && x.luckShare < 1, 'доля удачи из редких дропов');

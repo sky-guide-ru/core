@@ -1,4 +1,5 @@
 // Гайды по каждому слееру: тиры, что открывают уровни, снаряжение, дропы, деньги — по профилю игрока.
+import { mfAgainstSlayer } from '../calc/magic-find.js';
 import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { SLAYER_INFO, SLAYER_UNLOCKS, SLAYER_RNG, SLAYER_COST, SLAYER_BOSS_XP, SLAYER_MAX_TIER } from './combat/data.js';
@@ -279,7 +280,7 @@ export function build(key, m, ctx) {
   const topTier = bd ? bd.mobs[bd.mobs.length - 1].tier : 0;
   // Деньги считаются под тир, который игрок уже проходит; верхний тир — для сравнения. Гостю — верхний
   const myTier = top > 0 ? Math.min(top, topTier) : topTier;
-  const mfGear = Number(ctx.analysis?.gear?.mf?.total) || 0;
+  const mfGear = ctx.analysis?.gear?.mf ? mfAgainstSlayer(ctx.analysis.gear.mf.total, key, lvl) : 0;
   const moneyV = v1 && bd && !vamp ? moneyView(ctx, {
     rows: tierDropRows(ctx, bd.mobs, myTier), tier: myTier, questCost: costs[myTier - 1] || 0, mf: mfGear, mine: top > 0,
     compare: myTier < topTier ? { rows: tierDropRows(ctx, bd.mobs, topTier), tier: topTier, questCost: costs[topTier - 1] || 0 } : null,
@@ -330,7 +331,7 @@ export function build(key, m, ctx) {
       { kind: 'table', news: 'slayer-drops', title: bd ? 'Дроп босса' : 'Редкие дропы', note: 'Дропы RNG-метра, отсортированы по текущей цене. Чем выше тир, тем выше шанс.', columns: ['Предмет', 'Цена'], rows: dropRows, ...(bd ? { view: { ...bd.view, note: 'Шанс — на верхнем тире. RNG — можно выбрать целью RNG Meter у Maddox: при полной шкале вещь выпадет гарантированно.' } } : {}) },
       ...(usesV ? [{ kind: 'table', title: 'Куда идёт дроп', columns: ['Материал', 'Что из него делают'], rows: usesV.items.map(t => [{ text: t.name, item: t.key }, t.facts.map(f => tx`${f[0]} (${f[1]})`).join('; ')]), view: { ...usesV, note: 'На каждый материал босса — что из него крафтят, сколько его нужно и на каком этапе игры вещь пригодится. Нажми на значок — откроется карточка вещи в вики.' } }] : cross && !v1 ? [{ kind: 'table', title: 'Куда идёт дроп в других ветках', columns: ['Ветка', 'Вещи'], rows: cross.items.map(t => [t.name, t.text]), view: { ...cross, note: 'Снаряжение других веток, которое крафтят из материалов этого босса.' } }] : []),
       { kind: 'text', title: 'Деньги', text: [info.money, methodText(mt)].filter(Boolean), ...(motesV ? { view: { ...motesV, note: 'Средний доход с одного квеста в Motes: мобы замка для вызова босса, 1 000 за победу и дроп по цене Motes Grubber (шанс × количество × цена), минус квест. Каждый съеденный McGrubber\'s Burger добавляет 5% к продаже. Magic Find из обычного мира в Rift не действует.' } } : {}), ...(moneyV ? { view: { ...moneyV, note: mfGear > 0
-        ? tx`Средний доход с одного босса T${myTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Твой Magic Find +${num(Math.round(mfGear))} уже учтён у дропа с шансом ниже 5%.`
+        ? tx`Средний доход с одного босса T${myTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Твой Magic Find +${num(Math.round(mfGear))} уже учтён: он увеличивает весь дроп с босса.`
         : tx`Средний доход с одного босса T${myTier} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Magic Find не учтён.` } } : {}) },
     ],
   };

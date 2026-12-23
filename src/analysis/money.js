@@ -108,13 +108,13 @@ let ownerUuid = null;
 export const setMoneyOwner = uuid => { ownerUuid = uuid || null; };
 const isOwnerMember = m => !ownerUuid || !m?.uuid || m.uuid === ownerUuid;
 
-// Magic Find игрока для слееров и мобов: тем же расчётом, что карточка Magic Find (снаряжение, аксессуары, скиллы, питомец)
+// Magic Find игрока для слееров и мобов: тем же расчётом, что карточка Magic Find (снаряжение, аксессуары, скиллы, питомец), и действующие Booster Cookie и зелье
 const mfMemo = new WeakMap();
 function memberMf(member) {
   if (!member || typeof member !== 'object' || !member.inv || member.inv.apiDisabled) return undefined;
   if (mfMemo.has(member)) return mfMemo.get(member);
   let v;
-  try { const t = magicFind(member, { constants: neu.constants })?.total; v = Number.isFinite(t) && t > 0 ? Math.round(t) : undefined; } catch { v = undefined; }
+  try { const r = magicFind(member, { constants: neu.constants }), t = r && r.total + r.temp.reduce((s, x) => s + (x.active ? x.mf : 0), 0); v = Number.isFinite(t) ? Math.round(t) : undefined; } catch { v = undefined; }
   mfMemo.set(member, v);
   return v;
 }
