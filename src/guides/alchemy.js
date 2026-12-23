@@ -514,7 +514,15 @@ export function build(m, ctx) {
   sections.sort((a, b) => ORDER.indexOf(a.news) - ORDER.indexOf(b.news));
 
   // ── Что дальше
-  if (!god && m.mode?.id !== 'bingo') next.push({ title: 'Выпей God Potion', priority: 60, item: 'GOD_POTION_2', why: tx`Strength VIII, Critical IV, Spirit IV, Magic Find IV и ещё 28 эффектов на ${hm(hours * 3600)} игры.` });
+  if (!god && m.mode?.id !== 'bingo') {
+    // Откуда взять (справочник GOD_POTION_2: Elizabeth за 1 500 Bits; Bits копятся только под Booster Cookie — вики Bits).
+    // Хватает Bits — шаг бесплатный; иначе цена AH идёт в поправку «по карману» (guides/index.js → budgetStep)
+    const bits = Number(m.bits) || 0;
+    const where = bits >= 1500 ? tx` Купи у Elizabeth за 1 500 Bits: у тебя ${fmt(bits)}.`
+      : tx` Где взять: ${godPrice ? tx`AH около ${short(godPrice)} или ` : ''}1 500 Bits у Elizabeth (Bits копятся только под Booster Cookie${cookie ? '' : ', его сейчас нет'}).`;
+    next.push({ title: 'Выпей God Potion', priority: 60, item: 'GOD_POTION_2', why: tx`Strength VIII, Critical IV, Spirit IV, Magic Find IV и ещё 28 эффектов на ${hm(hours * 3600)} игры.${where}`,
+      ...(bits < 1500 && godPrice ? { cost: godPrice } : {}) });
+  }
   if (lvl < 50 && xpRows[0]) next.push({ title: tx`Качай Alchemy на ${ctx.name(xpRows[0].b.id) || xpRows[0].b.id}`, priority: lvl < 20 ? 35 : 20, item: xpRows[0].b.id, why: tx`Самая дешёвая варка сейчас: ${short(xpRows[0].c.perMillion / wf)} за 1 млн XP. Каждый уровень — +14 минут к God Potion, на 50 он длится 24 ч.` });
   if (!witch && lvl < 50) next.push({ title: 'Питомец Witch для варки', priority: 10, why: 'Варка идёт вдвое быстрее: 10 секунд вместо 20.' });
 

@@ -202,8 +202,16 @@ export function build(key, m, ctx) {
     next.push({ priority: 85, title: tx`Сначала открой босса: пройди ${SLAYER_INFO[o].title} T${t}`, why: info.unlock });
   }
   if (left > 0 && (unlocked || lvl > 0) && !(lvl === 0 && top === 0)) {
+    // время по расчёту тиров (calc/slayer-ready: опыт в час на нынешнем снаряжении); цена шага — один квест: без неё не начать
+    const xph = plan?.tiers?.[farm - 1]?.xpHour;
+    // на квест своего тира монет нет, а на тир ниже есть — шаг не «копить», а «бей тир ниже»
+    const liquid = Number(ctx.adv?.liquid);
+    const alt = !vamp && liquid >= 0 && costs[farm - 1] > liquid ? [...Array(farm - 1).keys()].map(i => farm - 1 - i).find(t => costs[t - 1] <= liquid) || null : null;
+    const hrs = xph > 0 ? left / xph : null;
     next.push({ priority: 75, title: tx`${info.ru} ${lvl} → ${lvl + 1}: ~${num(bosses)} ${plural(bosses, 'босс', 'босса', 'боссов')} T${farm}`,
-      why: tx`Осталось ${num(left)} опыта слеера (T${farm} даёт ${bossXp[farm - 1]}).${nextUnlocks.length ? tx` Откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''} Квесты: ~${vamp ? num(questCost) + ' Motes' : fmtCoins(questCost)}` });
+      why: tx`Осталось ${num(left)} опыта слеера (T${farm} даёт ${bossXp[farm - 1]}).${hrs ? tx` На нынешнем снаряжении это ~${hrs < 10 ? hrs.toFixed(1).replace('.', ',') : num(Math.round(hrs))} ч (~${num(Math.round(xph))} опыта в час).` : ''}${nextUnlocks.length ? tx` Откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''} ${bosses > 1 ? tx`Один квест — ${vamp ? num(costs[farm - 1]) + ' Motes' : fmtCoins(costs[farm - 1])}, все — ~${vamp ? num(questCost) + ' Motes' : fmtCoins(questCost)}` : tx`Квест — ${vamp ? num(costs[farm - 1]) + ' Motes' : fmtCoins(costs[farm - 1])}`}`.replace(/\.?$/, '.')
+        + (alt ? tx` На T${farm} монет пока нет — бей T${alt}: квест ${fmtCoins(costs[alt - 1])}, ${bossXp[alt - 1]} опыта за босса.` : ''),
+      ...(vamp ? {} : { cost: costs[(alt || farm) - 1] }) });
   }
   const nx = plan?.tiers?.[tryNext - 1];
   if (tryNext && nx && (nx.verdict === 'hard' || nx.verdict === 'no')) {
@@ -218,8 +226,12 @@ export function build(key, m, ctx) {
   for (const [L, ids] of Object.entries(SLAYER_UNLOCKS[key] || {})) {
     if (Number(L) > lvl) continue;
     const want = ids.filter(id => !ctx.has(id) && ctx.price(id) > 0 && /SWORD|KATANA|DAGGER|BOW|HELMET|CHESTPLATE|SCYTHE|AXE|TERMINATOR|STING|FOIL|SHORTBOW/.test(id));
+    // вещь дороже трёх нынешних запасов монет — не шаг, а мечта: не показываем (как Hellfire Rod в trophy.js)
+    const liquid = Number(ctx.adv?.liquid || 0);
+    if (liquid > 0 && m.mode?.market !== false) want.splice(0, want.length, ...want.filter(id => ctx.price(id) <= liquid * 3));
     if (want.length && Number(L) >= lvl - 2) {
-      next.push({ priority: 40 + Number(L), title: tx`Уже открыто ${L} уровнем: ${want.slice(0, 2).map(ctxName).join(', ')}`, why: tx`Цена на рынке: ${want.slice(0, 2).map(id => tx`${ctxName(id)} ${priceText(ctx, id)}`).join(', ')}.` });
+      next.push({ priority: 40 + Number(L), title: tx`Уже открыто ${L} уровнем: ${want.slice(0, 2).map(ctxName).join(', ')}`, why: tx`Цена на рынке: ${want.slice(0, 2).map(id => tx`${ctxName(id)} ${priceText(ctx, id)}`).join(', ')}`.replace(/\.?$/, '.'),
+        ...(m.mode?.market === false ? {} : { cost: Math.min(...want.slice(0, 2).map(id => ctx.price(id))) }) });
     }
   }
   if (key === 'blaze' && lvl < 2) {

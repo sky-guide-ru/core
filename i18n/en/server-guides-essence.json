@@ -53,5 +53,9 @@
  "Звёзд за эту Essence нет.": "No stars use this Essence.",
  "Перк покупается один раз и действует навсегда. Цены уровней — из данных игры.": "A perk is bought once and lasts forever. Level prices come from game data.",
  "Твои предметы, у которых звёзд меньше максимума. Подсвечены те, на следующую звезду которых Essence уже хватает.": "Your items with fewer stars than the maximum. Highlighted ones already have enough Essence for the next star.",
- "{0} {1} Essence на {2}, перков прокачано {3} из {4}": "{0} {1} of Essence worth {2}, {3} of {4} perks leveled"
+ "{0} {1} Essence на {2}, перков прокачано {3} из {4}": "{0} {1} of Essence worth {2}, {3} of {4} perks leveled",
+ "{0} Essence: возьми {1}": "{0} Essence: take {1}",
+ "{0}. Есть {1}{2}.": "{0}. You have {1}{2}.",
+ ", хватит ещё на {0}": ", enough for {0} more",
+ "; по карману ещё {0} {1}": "; {0} more {1} affordable"
 }

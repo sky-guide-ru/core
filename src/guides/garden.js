@@ -20,8 +20,9 @@ export default {
 
     // ---- что дальше ----
     const can = st.notMax.filter(r => CROP_UPG_GARDEN[r.upg] <= gl.level);
-    if (st.notMax.length) {
-      const cheap = [...(can.length ? can : st.notMax)].sort((a, b) => a.nextCopper - b.nextCopper).slice(0, 5);
+    // уровень Crop Upgrades ограничен уровнем Garden (вики The_Garden/Leveling_Rewards, Max Crop Upgrade): нечего купить — нет шага
+    if (can.length) {
+      const cheap = [...can].sort((a, b) => a.nextCopper - b.nextCopper).slice(0, 5);
       next.push({
         title: tx`Crop Upgrades: ${st.notMax.length} ${plural(st.notMax.length, 'культура', 'культуры', 'культур')} не на максимуме`, priority: 72,
         why: tx`Каждый уровень даёт +5 Farming Fortune своей культуре. Brass ${fmt(st.copper)}, на всё нужно ${fmt(st.copperAll)}. Дешевле всего: ${cheap.map(r => tx`${r.name} ${r.upg}/${st.maxUpg} (${fmt(r.nextCopper)} Brass)`).join(', ')}.`,
@@ -35,10 +36,11 @@ export default {
         why: tx`Каждый участок даёт +3 Farming Fortune и место под культуры.${nc ? tx` Следующий стоит ${nc.amount}× ${ctx.name(nc.item)}${ctx.price(nc.item) ? tx` (~${short(ctx.price(nc.item) * nc.amount)} монет)` : ''}.` : ''} Desk → Configure Plots.`,
       });
     }
-    if (st.compLow.length) {
+    // Composter: Speed с Garden 2, Multi Drop с Garden 4 (garden-view LEVEL_EXTRA, вики The Garden)
+    if (st.compLow.length && gl.level >= 2) {
       const sp = st.comp.find(r => r.k === 'speed'), md = st.comp.find(r => r.k === 'multi_drop');
       next.push({
-        title: tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}, Multi Drop ${md.lvl}/${md.max}`, priority: sp.lvl < 10 ? 58 : 36,
+        title: gl.level >= 4 ? tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}, Multi Drop ${md.lvl}/${md.max}` : tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}`, priority: sp.lvl < 10 ? 58 : 36,
         why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Brass + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
       });
     }
@@ -51,7 +53,13 @@ export default {
     }
     const vac = ladderPos(ctx, VACUUMS);
     if (gl.level >= 5 && vac.best < 3) next.push({ title: tx`Пылесос для Pests: ${vac.next ? ctx.name(vac.next) : '—'}`, priority: 38, item: vac.next || undefined, why: tx`Pests появляются при фарме и режут Farming Fortune, когда их 4 и больше. Пылесос засасывает их и даёт Pest-дропы. ${vac.next ? howText(ctx, vac.next) : ''}` });
-    if (gl.level < gl.max) next.push({ title: tx`Подними Garden до ${gl.level + 1}`, priority: 54, why: tx`Осталось ${fmt(gl.toNext)} Garden XP: его дают Visitors и вехи культур. Что откроет уровень — в блоке «Что открывают уровни Garden».` });
+    if (gl.level < gl.max) {
+      // что откроет следующий уровень — из того же блока «Что открывают уровни Garden» (справочник), вещи там же
+      const up = (gardenLevelsView(ctx, st).items.find(x => x.key === `g${gl.level + 1}`)?.list || [])
+        .filter(t => !/^Вещи:/.test(t)).slice(0, 3); // строки уже переведены (garden-view): не переделываем
+      next.push({ title: tx`Подними Garden до ${gl.level + 1}`, priority: 54,
+        why: tx`${up.length ? tx`Откроет: ${up.join('; ')}. ` : ''}Осталось ${fmt(gl.toNext)} Garden XP: его дают Visitors и вехи культур. Вещи с требованием уровня — в блоке «Что открывают уровни Garden».` });
+    }
 
     // ================= Секции =================
     const stv = gardenStatsView(ctx, st);
