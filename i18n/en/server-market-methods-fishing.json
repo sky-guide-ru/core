@@ -179,5 +179,6 @@
  "Посчитано для Backwater Bayou: остальной улов — существа Bayou.": "Calculated for Backwater Bayou: the rest of the catch is Bayou creatures.",
  "Посчитано для обычной воды (Private Island и др.).": "Calculated for regular water (Private Island and others).",
  "Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor ({0} из 4) добавляет {1}%.": "Sharks replace the catch with a 15% chance; your Shark Scale Armor ({0} of 4) adds {1}%.",
- "Акулы заменяют улов с шансом 15%, полный сет Shark Scale Armor добавил бы 20%.": "Sharks replace the catch with a 15% chance; a full Shark Scale Armor set would add 20%."
+ "Акулы заменяют улов с шансом 15%, полный сет Shark Scale Armor добавил бы 20%.": "Sharks replace the catch with a 15% chance; a full Shark Scale Armor set would add 20%.",
+ "Доход приблизительный: темп, снаряжение и Sea Creature Chance взяты типовые, а не твои.": "Approximate income: pace, gear and Sea Creature Chance are typical values, not yours."
 }

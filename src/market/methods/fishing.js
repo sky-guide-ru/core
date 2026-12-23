@@ -204,6 +204,7 @@ function fishCompute(ctx, m, { zones, pace, bait, weightMul, eventBonus = 0, int
   const rare = b.creatures.filter(x => x.share < 0.02 && x.perKill > 0).slice(0, 3)
     .map(x => tx`${x.name} примерно ${(x.perHour).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} в час, ${fmtK(x.perKill)} монет за штуку`);
   const parts = [
+    'Доход приблизительный: темп, снаряжение и Sea Creature Chance взяты типовые, а не твои.',
     intro,
     tx`Существ в час: ${lo}–${hi} (оценка темпа), одно в среднем приносит ${fmtK(b.perSc)} монет.`,
     tx`Больше всего денег: ${top.slice(0, 3).map(t => tx`${t.name} (${fmtK(t.perHour)} в час)`).join(', ')}.`,
