@@ -78,7 +78,7 @@
     "floor:M3",
     "catacombs:30"
    ],
-   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "src": "core catalog/nodes/progress.js FLOOR_CATA",
    "checked": null,
    "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },
@@ -88,7 +88,7 @@
     "floor:M4",
     "catacombs:32"
    ],
-   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "src": "core catalog/nodes/progress.js FLOOR_CATA",
    "checked": null,
    "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },
@@ -98,7 +98,7 @@
     "floor:M5",
     "catacombs:34"
    ],
-   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "src": "core catalog/nodes/progress.js FLOOR_CATA",
    "checked": null,
    "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },
@@ -108,7 +108,7 @@
     "floor:M6",
     "catacombs:36"
    ],
-   "src": "core advisor/lib/rules/combat.js MASTER_REQ",
+   "src": "core catalog/nodes/progress.js FLOOR_CATA",
    "checked": null,
    "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
   },

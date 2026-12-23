@@ -2,7 +2,7 @@
 // Каждый гайд — отдельный файл server/guides/<id>.js с default-экспортом
 //   { id, title, icon, group, build(member, ctx) }
 // и одна строка в массиве GUIDES ниже. Формат результата build() описан в README.md рядом.
-import { makeCtx } from '../advisor/lib/util.js';
+import { makeCtx, ownsItem } from '../advisor/lib/util.js';
 import { enrichGuide } from './refs.js';
 import { sendNoMember, loadMember } from '../lib/view-error.js';
 import { howtoSection } from './howto.js';
@@ -94,7 +94,7 @@ export function guideCtx(member, analysis = {}, deps = {}) {
     priceInfo: deps.priceInfo || (() => null), // id → { bazaar, bin, … } как в /api/item
     name: adv.name,                         // id → английское имя предмета
     owned: adv.owned,                       // Map id → [{ ...item, where }]
-    has: id => adv.owned.has(id),
+    has: id => ownsItem(adv.owned, id),        // версия за звёзды STARRED_X — та же вещь
     adv,                                    // полный контекст advisor (data.slayerXp и т. п.)
     constants: deps.constants || null,      // константы NEU (fairy_souls, abiphone, islands…)
     items: deps.items || null,              // Map id → предмет NEU (координаты NPC для подсказок)

@@ -152,7 +152,8 @@ test('сундуки данжей: открытые этажи, ключ и Kism
   assert.ok(f7.ev > 0 && f7.worth.some(w => w.id === 'NECRON_HANDLE'));
   assert.equal(f7.kismetWorth, f7.ev > 2e6);
   assert.ok(!r.floors.some(f => f.floor[0] === 'M'));
-  assert.equal(dungeonChests(ctx, { dungeons: { catacombs: lvl(0), floors: {}, masterFloors: {} } }).floors[0].floor, 'F1');
+  assert.equal(dungeonChests(ctx, { dungeons: { catacombs: lvl(1), floors: {}, masterFloors: {} } }).floors[0].floor, 'F1');
+  assert.equal(dungeonChests(ctx, { dungeons: { catacombs: lvl(0), floors: {}, masterFloors: {} } }), null); // F1 — с Catacombs 1 (справочник, floor:F1)
 });
 
 test('слеер: свой Magic Find в «посчитано с» и Booster Cookie в «С улучшениями», если она не активна', () => {

@@ -1,4 +1,11 @@
 {
+ "Точнее советы и требования": "More accurate advice and requirements",
+ "[Путь](roadmap/route) узнаёт броню и оружие со звёздами и не советует купить их снова.": "The [Path](roadmap/route) recognises starred armor and weapons and no longer suggests buying them again.",
+ "Уровень Heart of the Forest в [«Что делать»](roadmap) считался неправильно и был завышен.": "The Heart of the Forest level in [\"What to do\"](roadmap) was calculated wrong and shown too high.",
+ "[Заработок](money) в Dungeons учитывает настоящие требования: Floor 7 — с Catacombs 24.": "[Money](money) from Dungeons uses the real requirements: Floor 7 needs Catacombs 24.",
+ "Magic Find от Booster Cookie в [Bits](money/bits) исправлен: +10 вместо +15.": "Magic Find from the Booster Cookie in [Bits](money/bits) is fixed: +10 instead of +15.",
+ "«События» открыты без ника": "Events open without a username",
+ "Мэр, выборы и календарь в [Событиях](events) видны сразу, без ввода ника.": "The mayor, elections and calendar in [Events](events) are visible right away, no username needed.",
  "Точнее шаги в «Что делать»": "More accurate steps in \"What to do\"",
  "Necron's Blade в [Пути](roadmap/route) — отдельный шаг после Floor 7, без Midas Staff в паре.": "Necron's Blade is a separate step in the [Path](roadmap/route) after Floor 7, no longer paired with Midas Staff.",
  "Шаги идут по сложности: Combat 15 — в начале игры, Zombie Slayer 6 — в середине.": "Steps follow their difficulty: Combat 15 at the start of the game, Zombie Slayer 6 in the mid game.",

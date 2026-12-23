@@ -2,6 +2,16 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.101
+- Обход сайта 23.12 (test/site-audit-1223): правки того, что игрок видел неверно.
+- parse/leveling `hotfLevel(xp, t)`: единственный расчёт уровня HotF для плана и карты; копии в advisor/rules/skills и advisor/map считали таблицу накопленной и завышали уровень (185 660 опыта — 5 уровень, а не 7).
+- catalog/nodes/progress `FLOOR_CATA` экспортирован; market/methods/combat и advisor/rules/combat берут уровни входа F1–F7 и M1–M7 оттуда. В «Заработке» была своя старая таблица (F7 с Catacombs 20 вместо 24).
+- advisor/util `ownsItem`, `copiesOf`: вещь за звёзды `STARRED_X` заменяет X в лестницах, целях и цене сета плана.
+- guides `ctx.has` тоже знает STARRED_; guides/combat/data `MASTER_REQ` — из справочника.
+- catalog/data/feature-facts `buffs.BOOSTER_COOKIE`, catalog/buffs `COOKIE_BUFF`: +10 Magic Find (0.27.3, вики); Bits, Magic Find, советы плана и гайд Alchemy читают его. Bits показывал +15.
+- advisor: Ironman, Stranded и Bingo не видят цен рынка в доводке снаряжения и списке питомцев George; английские строки Slayer и дропа драконов сохраняют ключ перевода.
+- parse/profile: культура лучшего контеста Jacob — полный id (`INK_SACK:3`); collections: «[Lvl 1] Bat» → «Bat»; icons: `sapling`, `shield` → существующие текстуры.
+
 ## 0.5.100
 - catalog/data/gear-ladders: Midas Staff убран из лестницы оружия мага (был склеен с Necron's Blade с подписью «основа для Hyperion»; Midas Staff — только Dark Auction, в крафт Hyperion не входит). Necron's Blade (Unrefined) — своя ступень с воротами Floor 7. «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). «Bonzo's Staff / Spirit Sceptre» (Floor 1, ранний этап / Floor 4, середина) → две ступени. Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
 - plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`, число → имя этапа), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).

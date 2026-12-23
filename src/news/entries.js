@@ -14,6 +14,19 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-advice', date: '2026-12-23', kind: 'fix', title: 'Точнее советы и требования',
+    items: [
+      '[Путь](roadmap/route) узнаёт броню и оружие со звёздами и не советует купить их снова.',
+      'Уровень Heart of the Forest в [«Что делать»](roadmap) считался неправильно и был завышен.',
+      '[Заработок](money) в Dungeons учитывает настоящие требования: Floor 7 — с Catacombs 24.',
+      'Magic Find от Booster Cookie в [Bits](money/bits) исправлен: +10 вместо +15.',
+    ],
+  },
+  {
+    id: '2026-12-23-events', date: '2026-12-23', kind: 'fix', title: '«События» открыты без ника',
+    items: ['Мэр, выборы и календарь в [Событиях](events) видны сразу, без ввода ника.'],
+  },
+  {
     id: '2026-12-22-steps', date: '2026-12-22', kind: 'fix', title: 'Точнее шаги в «Что делать»',
     items: [
       "Necron's Blade в [Пути](roadmap/route) — отдельный шаг после Floor 7, без Midas Staff в паре.",

@@ -100,5 +100,6 @@
  "Bits можно продать за": "Bits can be sold for",
  "Разница": "Difference",
  "Печенье окупается одними Bits: бонусы получаются бесплатно.": "The cookie pays for itself with Bits alone: the bonuses come for free.",
- "Ради одних Bits печенье не окупается. Брать стоит ради бонусов: для Slayers и Dungeons это +15 Magic Find на 4 дня.": "Bits alone don't pay for the cookie. It's worth it for the bonuses: for Slayers and Dungeons that's +15 Magic Find for 4 days."
+ "Ради одних Bits печенье не окупается. Брать стоит ради бонусов: для Slayers и Dungeons это +15 Magic Find на 4 дня.": "Bits alone don't pay for the cookie. It's worth it for the bonuses: for Slayers and Dungeons that's +15 Magic Find for 4 days.",
+ "Ради одних Bits печенье не окупается. Брать стоит ради бонусов: для Slayers и Dungeons это {0} на 4 дня.": "Bits alone do not pay for the cookie. Get it for the bonuses: for Slayers and Dungeons that is {0} for 4 days."
 }

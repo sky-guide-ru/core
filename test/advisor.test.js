@@ -143,7 +143,7 @@ test('карта прогрессии', () => {
   assert.equal(node('kuudra:hot').status, 'done');
   assert.equal(node('kuudra:burning').status, 'locked');
   assert.equal(node('mp:1100').status, 'current');
-  assert.equal(node('hotf:4').status, 'current');
+  assert.equal(node('hotf:3').status, 'current');
   assert.ok(map.overall.progress > 0 && map.overall.progress < 1);
   // stepId на карте ссылаются на существующие шаги (там, где шаг есть)
   const ids = new Set(buildRoadmap(ownercatMember(), ACC, GEAR, { price }).map(s => s.id));

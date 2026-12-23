@@ -118,5 +118,6 @@
  " · дорога: {0}{1}": " · route: {0}{1}",
  ", дальше ~{0} блоков пешком": ", then ~{0} blocks on foot",
  ", NPC рядом": ", NPC nearby",
- "Нельзя продать на Bazaar, аукционе и NPC": "Can't be sold on the Bazaar, auction or to an NPC"
+ "Нельзя продать на Bazaar, аукционе и NPC": "Can't be sold on the Bazaar, auction or to an NPC",
+ "можно, на базаре ~{0} за штуку{1}{2}": "you can, ~{0} each on the Bazaar{1}{2}"
 }

@@ -7,6 +7,7 @@ import { sourcesFor, eventOf } from '../catalog/modes.js';
 import { MILESTONES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
+import { ownsItem } from '../advisor/lib/util.js';
 import { statusOf } from './route.js';
 import { DRAGONS } from '../guides/dragons-data.js';
 import { tx, both } from '../../i18n/msg.js';
@@ -53,7 +54,7 @@ function mobEdges(by) {
 /** Цена цели-сета брони: сумма частей, которых у игрока нет (null — у части нет цены или цель не сет) */
 export function setCost(ctx, ms, price) {
   if (!ms?.set || !ms.items?.length) return null;
-  const ps = ms.items.filter(x => !ctx.owned?.has?.(x)).map(x => price(x));
+  const ps = ms.items.filter(x => !ownsItem(ctx.owned, x)).map(x => price(x));
   return ps.every(x => x > 0) ? Math.round(ps.reduce((a, b) => a + b, 0)) : null;
 }
 
