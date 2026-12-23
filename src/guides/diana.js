@@ -193,7 +193,8 @@ export function build(m, ctx) {
     summary,
     status,
     level: g >= 0 ? { label: 'Griffin', value: g + 1, max: 6 } : undefined,
-    next: sortNext(next),
+    // Stranded: выборов мэра нет (вики Stranded, Mayor Election — no), Diana и Mythological Ritual недоступны
+    next: m.mode?.id === 'island' ? [{ title: 'На Stranded Mythological Ritual недоступен', why: 'На этом профиле нет выборов мэра, поэтому Diana и её ивент не появляются.', priority: 40 }] : sortNext(next),
     sections: [
       ...(v1 ? [{ kind: 'table', title: 'Diana в цифрах', columns: ['', ''], rows: V.stats.tiles.map(t => [t.label, String(t.text ?? t.value)]), view: V.stats }] : []),
       view({ kind: 'text', news: 'event', title: 'Что это за ивент', text: eventText }, v1 && linesView(eventText, ['Когда идёт', 'Что в норах', 'Что падает с мобов', 'Сейчас'])),
