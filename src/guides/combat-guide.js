@@ -5,7 +5,9 @@ import { tx } from '../../i18n/msg.js';
 import { num } from './combat/util.js';
 import { combatBonus, meleeHitsPerSecond, expectedHit, meleeHit, enchantBonus } from '../calc/damage.js';
 import { hitGain, powerBase } from '../calc/power.js';
-import { itemStats } from '../calc/stats.js';
+import { itemStats, tuningPoints } from '../calc/stats.js';
+import { plural } from './gathering-util.js';
+import { TUNING_PER_POINT } from '../analysis/wealth-data.js';
 import { card, STAGES, STAGE_RU, stageOf } from './catalog-kit.js';
 import { itemAccess } from '../calc/item-access.js';
 import { ROLE_ARMOR, KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
@@ -184,9 +186,15 @@ export default {
     const next = [];
     if (w?.hit) {
       const need = w.id === 'TERMINATOR' ? 400 : 100;
-      if (w.ccRaw < need) next.push({ priority: 80, title: tx`Добери Crit Chance до ${need}%: сейчас ${Math.round(w.ccRaw)}%`,
-        why: need === 400 ? tx`Terminator делит Crit Chance на 4. Без крита выстрел слабее в ${one(w.hit.crit / Math.max(1, w.hit.normal))} раза.`
-          : tx`Без крита удар слабее в ${one(w.hit.crit / Math.max(1, w.hit.normal))} раза.` });
+      if (w.ccRaw < need) {
+        // Чем добрать: свободные Tuning Points (0,2 Crit Chance за очко) — бесплатно и за минуту
+        const free = Math.max(0, tuningPoints(m) - Object.values(m?.tuning?.slot_0 || {}).reduce((x, v) => x + (typeof v === 'number' ? v : 0), 0));
+        const pts = Math.ceil((need - w.ccRaw) / TUNING_PER_POINT.critical_chance);
+        const tun = free >= pts ? tx`Быстрее всего — ${pts} ${plural(pts, 'очко', 'очка', 'очков')} Tuning Points в Crit Chance (по 0,2% за очко, свободно ~${free}): Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning.` : '';
+        next.push({ priority: 80, title: tx`Добери Crit Chance до ${need}%: сейчас ${Math.round(w.ccRaw)}%`,
+          why: [need === 400 ? tx`Terminator делит Crit Chance на 4. Без крита выстрел слабее в ${one(w.hit.crit / Math.max(1, w.hit.normal))} раза.`
+            : tx`Без крита удар слабее в ${one(w.hit.crit / Math.max(1, w.hit.normal))} раза.`, tun].filter(Boolean).join(' ') });
+      }
       const base = { strength: w.str, crit_damage: w.cd, crit_chance: w.ccEff };
       const gs = hitGain(base, { strength: 10 }), gc = hitGain(base, { crit_damage: 10 });
       if (gs > 0 && gc > 0 && Math.max(gs, gc) / Math.min(gs, gc) >= 1.3) {

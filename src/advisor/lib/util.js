@@ -170,3 +170,19 @@ export function bestPets(ctx) {
 /** Ранний этап: скиллы и Catacombs ещё низкие — сначала вещи и ближайшие рубежи, дорогие и «поздние» шаги ниже */
 export const isEarly = m => (m?.skillAverage || 0) < 15 && (m?.dungeons?.catacombs?.level || 0) < 10;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/**
+ * Поправка на доступность (общая для советчика и шагов гайдов): шаг с ценой `cost`, на которую надо копить,
+ * не может быть «главным сейчас». Половина всех денег — чуть ниже, больше, чем есть, — сильно ниже и пометка needsSaving.
+ * liquid — кошелёк + банк + личный банк (makeCtx); coop — участников кооп-острова (Bank общий).
+ */
+export function budgetStep(s, liquid, coop = 1) {
+  if (!(s?.cost > 0) || !(liquid >= 0)) return s;
+  if (s.cost > liquid * 0.5 && s.cost <= liquid) s.priority -= 8;
+  if (s.cost > liquid) {
+    s.needsSaving = true;
+    s.priority -= s.cost > liquid * 3 ? 40 : 30;
+    s.why = (s.why || '') + tx` Сейчас на руках и в банке ${fmtCoins(liquid)}${coop > 1 ? ' (Bank общий на кооп-острове)' : ''} — нужно накопить.`;
+  }
+  return s;
+}
