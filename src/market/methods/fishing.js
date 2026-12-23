@@ -124,6 +124,10 @@ export const TREASURE = {
   lava: { good: [48, [['GRAND_EXP_BOTTLE', 5], ['SILVER_MAGMAFISH', 3]]],
     great: [1230, [['ENCHANTED_COAL', 170], ['ENCHANTED_BLAZE_POWDER', 300], ['LAVA_SHELL', 150], ['ENCHANTED_MAGMA_CREAM', 400], ['ENCHANTED_NETHER_STALK', 170], ['TITANIC_EXP_BOTTLE', 40]]] },
 };
+// С патча 0.28 (Changelog/2026/December_8) в Hub и Backwater Bayou своя таблица сокровищ: Good — 1–2, Great — 8–16,
+// Outstanding — 80–160 одного предмета (Enchanted Cod / Enchanted Lily Pad); доли 89% / 10% / 1% (вики Treasure).
+TREASURE.hub = { tiers: [[0.89, 'ENCHANTED_RAW_FISH', 1.5], [0.10, 'ENCHANTED_RAW_FISH', 12], [0.01, 'ENCHANTED_RAW_FISH', 120]] };
+TREASURE.bayou = { tiers: [[0.89, 'ENCHANTED_WATER_LILY', 1.5], [0.10, 'ENCHANTED_WATER_LILY', 12], [0.01, 'ENCHANTED_WATER_LILY', 120]] };
 const LAVA_ZONES = new Set(['lava', 'lavaHotspot', 'hollowsLava', 'trophy']);
 
 /** Средняя цена одного сокровища и сокровищ в час при scPerHour существах и Treasure Chance tc (в процентах). */
@@ -131,7 +135,7 @@ export function treasureIncome(ctx, kind, scPerHour, tc) {
   const t = TREASURE[kind];
   const unit = id => { const v = sellValue(ctx, id, 'instant'); const npc = Number(ctx.npc?.get(id) || 0); return Math.max(v?.net || 0, npc); };
   const pool = ([total, items]) => items.reduce((s, [id, w]) => s + (w / total) * unit(id), 0);
-  const perTreasure = 0.9 * pool(t.good) + 0.1 * pool(t.great);
+  const perTreasure = t.tiers ? t.tiers.reduce((s, [p, id, n]) => s + p * n * unit(id), 0) : 0.9 * pool(t.good) + 0.1 * pool(t.great);
   const treasures = scPerHour * (1 - SCC) / SCC * (tc / 100);
   return { perTreasure, treasures, perHour: perTreasure * treasures };
 }
@@ -142,10 +146,23 @@ export function treasureIncome(ctx, kind, scPerHour, tc) {
  */
 export const BAIT_WEIGHT = {
   WHALE_BAIT: c => (c.w0 < 400 ? 1.25 : 1),
-  HOTSPOT_BAIT: c => (c.zone === 'hotspot' || c.zone === 'lavaHotspot' ? 1.5 : 1),
-  SPOOKY_BAIT: c => (c.zone === 'spooky' ? 1.15 : 1),
-  SHARK_BAIT: c => (c.zone === 'festival' ? 1.2 : 1),
 };
+
+/**
+ * События и Хотспоты не добавляются к пулу, а с шансом заменяют улов (вики Sea Creatures#Pools): базово 15%,
+ * наживка поднимает шанс — Spooky Bait +15%, Shark Bait +20%, Hotspot Bait +20%.
+ */
+export const EVENT_SHARE = 0.15;
+export const BAIT_SHARE = { SPOOKY_BAIT: 0.15, SHARK_BAIT: 0.2, HOTSPOT_BAIT: 0.2 };
+const EVENT_ZONES = new Set(['spooky', 'festival', 'hotspot', 'lavaHotspot']);
+
+/** Пул с заменой: существа события с общей долей share, остальные — с долей 1 − share (у каждого пула свои веса). */
+export function eventPool(pool, share) {
+  const ev = pool.filter(c => EVENT_ZONES.has(c.zone)), rest = pool.filter(c => !EVENT_ZONES.has(c.zone));
+  if (!ev.length || !rest.length) return pool;
+  const We = ev.reduce((s, c) => s + c.w, 0), Wr = rest.reduce((s, c) => s + c.w, 0);
+  return [...rest.map(c => ({ ...c, w: c.w / Wr * (1 - share) })), ...ev.map(c => ({ ...c, w: c.w / We * share }))];
+}
 
 /** Расход наживки в час: одна на заброс, забросов ≈ существ / шанс существа. */
 function baitCost(ctx, baitId, scPerHour) {
@@ -159,7 +176,7 @@ function baitCost(ctx, baitId, scPerHour) {
  * сравниваем «с наживкой» (её множитель веса минус её цена) и «без неё» и берём лучшее.
  * @returns {object|null} то, что ждёт moneyMethods от compute: coinsPerHour, range, detail, top
  */
-function fishCompute(ctx, m, { zones, pace, bait, weightMul, intro, extra }) {
+function fishCompute(ctx, m, { zones, pace, bait, weightMul, eventBonus = 0, intro, extra }) {
   const base = creaturePool(m, zones, { weightMul });
   if (!base.length) return null;
   const [lo, hi] = SC_PER_HOUR[pace];
@@ -171,11 +188,12 @@ function fishCompute(ctx, m, { zones, pace, bait, weightMul, intro, extra }) {
   });
   // Сокровища сверху: Treasure Chance только от уровня Fishing (удочку и наживку из профиля не видно)
   const tc = Math.min(5, fishingLvl(m) * 0.1);
-  const tKind = zones.some(z => LAVA_ZONES.has(z)) ? 'lava' : 'water';
-  let res = run(base, null), usedBait = null;
-  const mul = bait && BAIT_WEIGHT[bait];
-  if (mul) {
-    const withBait = run(base.map(c => ({ ...c, w: c.w * mul(c) })), bait);
+  const tKind = zones.some(z => LAVA_ZONES.has(z)) ? 'lava' : zones.includes('hub') ? 'hub' : zones.includes('bayou') ? 'bayou' : 'water';
+  const share = EVENT_SHARE + eventBonus;
+  let res = run(eventPool(base, share), null), usedBait = null;
+  const mul = bait && BAIT_WEIGHT[bait], add = bait && BAIT_SHARE[bait];
+  if (mul || add) {
+    const withBait = run(add ? eventPool(base, share + add) : base.map(c => ({ ...c, w: c.w * mul(c) })), bait);
     if (withBait[1].net > res[1].net) { res = withBait; usedBait = bait; }
   }
   for (const [i, n] of [lo, mid, hi].entries()) { const tr = treasureIncome(ctx, tKind, n, tc); res[i] = { ...res[i], treasure: tr, net: res[i].net + tr.perHour }; }
@@ -186,12 +204,13 @@ function fishCompute(ctx, m, { zones, pace, bait, weightMul, intro, extra }) {
   const rare = b.creatures.filter(x => x.share < 0.02 && x.perKill > 0).slice(0, 3)
     .map(x => tx`${x.name} примерно ${(x.perHour).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} в час, ${fmtK(x.perKill)} монет за штуку`);
   const parts = [
+    'Доход приблизительный: темп, снаряжение и Sea Creature Chance взяты типовые, а не твои.',
     intro,
     tx`Существ в час: ${lo}–${hi} (оценка темпа), одно в среднем приносит ${fmtK(b.perSc)} монет.`,
     tx`Больше всего денег: ${top.slice(0, 3).map(t => tx`${t.name} (${fmtK(t.perHour)} в час)`).join(', ')}.`,
     rare.length ? tx`Редкие: ${rare.join('; ')}.` : '',
     usedBait ? tx`С наживкой ${nameOf(ctx, usedBait)}: она стоит ${fmtK(b.cost)} в час, это уже вычтено.`
-      : mul && bait ? tx`Наживка ${nameOf(ctx, bait)} сейчас не окупается: посчитано без неё.` : '',
+      : (mul || add) && bait ? tx`Наживка ${nameOf(ctx, bait)} сейчас не окупается: посчитано без неё.` : '',
     capped.length ? tx`Рынок не берёт весь улов: ${capped.join(', ')}. Лишнее посчитано по цене NPC.` : '',
     tc > 0 ? tx`Сокровища: на уловах без существа шанс ${tc.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}% (0,1 за уровень Fishing), одно в среднем ${fmtK(b.treasure.perTreasure)} — это ≈${fmtK(b.treasure.perHour)} в час, уже в доходе. Luck of the Sea на удочке и Golden Bait поднимают шанс.` : '',
     tx`Опыт Fishing: около ${fmtN(Math.round(b.xpPerHour / 1000) * 1000)} в час без бонусов к опыту.`,
@@ -212,6 +231,11 @@ function fishCompute(ctx, m, { zones, pace, bait, weightMul, intro, extra }) {
 /** Есть ли у игрока удочка для лавы (без неё лаву не половишь). */
 const LAVA_RODS = ['STARTER_LAVA_ROD', 'POLISHED_TOPAZ_ROD', 'MAGMA_ROD', 'INFERNO_ROD', 'HELLFIRE_ROD'];
 const GOOD_LAVA_RODS = ['MAGMA_ROD', 'INFERNO_ROD', 'HELLFIRE_ROD'];
+const HOTSPOT_WHERE = { hub: 'Посчитано для Хотспотов в Hub: под ними пул Hub.', bayou: 'Посчитано для Хотспотов в Backwater Bayou: под ними пул Bayou.', water: 'Посчитано для Хотспотов в Spider\'s Den: под ними обычная вода.' };
+/** Самый доходный из вариантов расчёта (null — вариант не подошёл). */
+const EVENT_WHERE = { hub: 'Посчитано для воды Hub: остальной улов — существа Hub.', bayou: 'Посчитано для Backwater Bayou: остальной улов — существа Bayou.', water: 'Посчитано для обычной воды (Private Island и др.).' };
+const bestOf = list => list.filter(Boolean).sort((a, b) => b.coinsPerHour - a.coinsPerHour)[0] || null;
+const sharkScale = m => ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(p => hasAny(m, [`SHARK_SCALE_${p}`])).length;
 const WATER_RODS = ['ROD_OF_THE_SEA', 'LEGEND_ROD', 'CHAMP_ROD', 'ROD_OF_LEGENDS', 'ROD_OF_CHAMPIONS', 'GIANT_FISHING_ROD'];
 
 /** Идёт ли событие сейчас по календарю SkyBlock: Spooky Festival — 29–31 Autumn, Jerry's Workshop — весь Late Winter. */
@@ -254,25 +278,27 @@ export const FISHING_METHODS = [
   },
   {
     id: 'fish-lava-hotspot', title: 'Лавовые Хотспоты: Fiery Scuttler и Ragnarok', tag: 'Fishing', mode: 'active',
-    desc: 'Хотспот — временное пятно с частицами на лаве Crimson Isle. В нём к обычным лавовым существам добавляются Fried Chicken, Fireproof Witch, Fiery Scuttler (с Fishing 37) и мифический Ragnarok (с Fishing 47).',
+    desc: 'Хотспот — временное пятно с частицами на лаве Crimson Isle. В нём обычный улов с шансом 15% заменяют Fried Chicken, Fireproof Witch, Fiery Scuttler (с Fishing 37) и мифический Ragnarok (с Fishing 47).',
     req: m => [need('Fishing', fishingLvl(m), 37), crimsonAccess(m),
       { text: 'Удочка для лавы (Magma, Inferno, Hellfire Rod)', ok: hasAny(m, GOOD_LAVA_RODS), soft: true, buy: ['MAGMA_ROD', 'INFERNO_ROD'] },
-      { text: 'Hotspot Hook или Hotspot Bait (существа Хотспота в 1,5–2 раза чаще)', ok: hasAny(m, ['HOTSPOT_HOOK']), soft: true, buy: ['HOTSPOT_HOOK'] }],
-    // Hotspot Hook ×2 к весу существ Хотспота, если он есть у игрока
+      { text: 'Hotspot Hook или Hotspot Bait (+20% к шансу существ Хотспота)', ok: hasAny(m, ['HOTSPOT_HOOK']), soft: true, buy: ['HOTSPOT_HOOK'] }],
+    // Вики Sea Creatures#Pools: Hotspot Hook +20% к шансу замены улова (база 15%)
     compute: (ctx, m) => fishCompute(ctx, m, { zones: ['lava', 'lavaHotspot'], pace: 'lavaHotspot', bait: 'HOTSPOT_BAIT',
-      weightMul: { lavaHotspot: hasAny(m, ['HOTSPOT_HOOK']) ? 2 : 1 },
-      intro: hasAny(m, ['HOTSPOT_HOOK']) ? 'Посчитано с твоим Hotspot Hook: существа Хотспота вдвое чаще.' : 'Без Hotspot Hook: с ним существа Хотспота попадались бы вдвое чаще.' }),
+      eventBonus: hasAny(m, ['HOTSPOT_HOOK']) ? 0.2 : 0,
+      intro: hasAny(m, ['HOTSPOT_HOOK']) ? 'Существа Хотспота заменяют улов с шансом 15%, твой Hotspot Hook добавляет 20%.' : 'Существа Хотспота заменяют улов с шансом 15%, Hotspot Hook добавил бы 20%.' }),
     drops: ['SCORCHED_CRAB_STICK', 'BRIMSTONE_HANDLE', 'CHAIN_END_TIMES', 'BURNT_TEXTS', 'SCUTTLER_SHELL'],
   },
   {
     id: 'fish-water-hotspot', title: 'Водные Хотспоты: Blue Ringed Octopus и Wiki Tiki', tag: 'Fishing', mode: 'active',
-    desc: 'Хотспоты на воде Hub, Spider\'s Den и Backwater Bayou. К обычным водным существам добавляются Frog Man, Snapping Turtle, Blue Ringed Octopus (с Fishing 35) и мифический Wiki Tiki (с Fishing 40).',
+    desc: 'Хотспоты на воде Hub, Spider\'s Den и Backwater Bayou. Обычный улов с шансом 15% заменяют Frog Man, Snapping Turtle, Blue Ringed Octopus (с Fishing 35) и мифический Wiki Tiki (с Fishing 40).',
     req: m => [need('Fishing', fishingLvl(m), 35),
       { text: 'Водная удочка (Rod of the Sea, Rod of Legends)', ok: hasAny(m, WATER_RODS), soft: true, buy: ['ROD_OF_THE_SEA'] },
-      { text: 'Hotspot Hook (существа Хотспота вдвое чаще)', ok: hasAny(m, ['HOTSPOT_HOOK']), soft: true, buy: ['HOTSPOT_HOOK'] }],
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'hotspot'], pace: 'hotspot', bait: 'HOTSPOT_BAIT',
-      weightMul: { hotspot: hasAny(m, ['HOTSPOT_HOOK']) ? 2 : 1 },
-      intro: 'Хотспот живёт несколько минут и переезжает: часть времени уходит на переходы (Hotspot Radar показывает ближайший).' }),
+      { text: 'Hotspot Hook (+20% к шансу существ Хотспота)', ok: hasAny(m, ['HOTSPOT_HOOK']), soft: true, buy: ['HOTSPOT_HOOK'] }],
+    // Под Хотспотом — пул острова (Hub, Backwater Bayou) или обычная вода (Spider's Den): берём самый доходный
+    compute: (ctx, m) => bestOf(['hub', 'bayou', 'water'].map(z => fishCompute(ctx, m, { zones: [z, 'hotspot'], pace: 'hotspot', bait: 'HOTSPOT_BAIT',
+      eventBonus: hasAny(m, ['HOTSPOT_HOOK']) ? 0.2 : 0,
+      intro: 'Хотспот живёт несколько минут и переезжает: часть времени уходит на переходы (Hotspot Radar показывает ближайший).',
+      extra: HOTSPOT_WHERE[z] }))),
     drops: ['BLUE_RING', 'TIKI_MASK', 'TROUBLED_BUBBLE', 'OCTOPUS_TENDRIL', 'EDIBLE_SEAWEED'],
   },
   {
@@ -325,9 +351,11 @@ export const FISHING_METHODS = [
     id: 'fish-spooky', title: 'Spooky Festival: Grim Reaper и конфеты', tag: 'Fishing', mode: 'active',
     desc: 'Три дня SkyBlock (1 реальный час) в конце осени в любой воде ловятся Scarecrow, Nightmare, Werewolf, Phantom Fisher и Grim Reaper. Конфеты, Deep Sea Orb, Spooky Hook, Bobbin\' Scriptures.',
     req: (m, o) => [need('Fishing', fishingLvl(m), 9), eventReq(o, 'spooky', 'Идёт Spooky Festival')],
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'spooky'], pace: 'spooky', bait: 'SPOOKY_BAIT',
-      weightMul: { spooky: hasAny(m, ['PHANTOM_HOOK']) ? 2 : 1 },
-      intro: hasAny(m, ['PHANTOM_HOOK']) ? 'Посчитано с твоим Spooky Hook: хэллоуинские существа вдвое чаще.' : 'Без Spooky Hook: с ним хэллоуинские существа попадались бы вдвое чаще.' }),
+    compute: (ctx, m) => bestOf(['hub', 'bayou', 'water'].map(z => fishCompute(ctx, m, { zones: [z, 'spooky'], pace: 'spooky', bait: 'SPOOKY_BAIT',
+      // Вики Sea Creatures#Pools: Spooky Hook +20% к шансу замены улова (база 15%)
+      eventBonus: hasAny(m, ['PHANTOM_HOOK']) ? 0.2 : 0,
+      intro: hasAny(m, ['PHANTOM_HOOK']) ? 'Хэллоуинские существа заменяют улов с шансом 15%, твой Spooky Hook добавляет 20%.' : 'Хэллоуинские существа заменяют улов с шансом 15%, Spooky Hook добавил бы 20%.',
+      extra: EVENT_WHERE[z] }))),
     drops: ['DEEP_SEA_ORB', 'PHANTOM_HOOK', 'PURPLE_CANDY', 'GREEN_CANDY', 'BOBBIN_SCRIPTURES'],
   },
   {
@@ -350,9 +378,11 @@ export const FISHING_METHODS = [
         return { text: 'Идёт Fishing Festival (перк Marina, дни 1–3 месяца)', ok: on, unknown: !on,
           have: !perks && !o.mayor ? 'мэр пока неизвестен' : !perk ? 'сейчас ни у мэра, ни у министра нет перка Fishing Festival' : on ? 'идёт сейчас' : 'перк Fishing Festival есть, но фестиваль только в первые 3 дня месяца' };
       })()],
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'festival'], pace: 'festival', bait: 'SHARK_BAIT',
-      weightMul: { festival: hasAny(m, ['SHARK_SCALE_CHESTPLATE']) ? 1.25 : 1 },
-      intro: hasAny(m, ['SHARK_SCALE_CHESTPLATE']) ? 'Посчитано с твоей Shark Scale Armor: акулы на 25% чаще.' : 'Shark Scale Armor сделала бы акул на 25% чаще.' }),
+    compute: (ctx, m) => bestOf(['hub', 'bayou', 'water'].map(z => fishCompute(ctx, m, { zones: [z, 'festival'], pace: 'festival', bait: 'SHARK_BAIT',
+      // Вики Shark Scale Armor (Festival Fisher): +10% к шансу замены улова за 2 части, +20% за 4 (база 15%)
+      eventBonus: sharkScale(m) >= 4 ? 0.2 : sharkScale(m) >= 2 ? 0.1 : 0,
+      intro: sharkScale(m) >= 2 ? tx`Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor (${sharkScale(m)} из 4) добавляет ${sharkScale(m) >= 4 ? 20 : 10}%.` : 'Акулы заменяют улов с шансом 15%, полный сет Shark Scale Armor добавил бы 20%.',
+      extra: EVENT_WHERE[z] }))),
     drops: ['GREAT_WHITE_SHARK_TOOTH', 'TIGER_SHARK_TOOTH', 'SHARK_FIN', 'MEGALODON;0'],
   },
   {

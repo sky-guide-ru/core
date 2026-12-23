@@ -94,8 +94,8 @@ export function checkCrafttext(crafttext, member, collections) {
       if (c) {
         // надёжнее всего — открытые тиры; количество — общее с коопом
         const have = collProgress(member, c.id, c.tiers || []);
-        if (have) ok = have.tier >= need;
-        else if (c.tiers?.[need - 1] != null && member.collections) ok = false;
+        // API коллекций закрыт или нет ни порогов (карта из NEU), ни списка тиров — не знаем
+        if (have && (have.tier || c.tiers?.length || member.unlockedCollTiers?.length)) ok = have.tier >= need;
       }
     }
     if (ok === null) unknown = true;

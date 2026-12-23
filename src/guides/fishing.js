@@ -13,7 +13,7 @@ import { lc } from './gathering-util.js';
 import { coinCostOf } from './catalog-kit.js';
 import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock, seaDropsView } from './fishing-view.js';
 import { unlockLevelsView, branchStagesView } from './branch-view.js';
-import { analyzeCollections } from '../collections/index.js';
+import { analyzeCollections, collTier } from '../collections/index.js';
 
 // ---------- календарь SkyBlock ----------
 // Год 1 начался 11.06.2019 17:55 UTC; день = 20 минут, месяц = 31 день, год = 12 месяцев.
@@ -353,8 +353,7 @@ export default {
     ]));
 
     // Коллекции
-    const col = m.collections || {};
-    sections.push(collectionsBlock(ctx, COLLECTIONS, analyzeCollections, COLLECTIONS.map(([id, n]) => [{ text: n, item: id }, fmtNum(col[id] || 0)])));
+    sections.push(collectionsBlock(ctx, COLLECTIONS, analyzeCollections, COLLECTIONS.map(([id, n]) => [{ text: n, item: id }, (c => (c?.seen ? fmtNum(c.amount) : '—'))(collTier(m, id))])));
 
     const tiers = f.trophyTiers || trophyTierCounts(f.trophyFish || {});
     const summary = tx`Fishing ${lvl}/${sk.maxLevel} · трофеи: видов ${tiers.species}/18, алмаз ${tiers.tiers.diamond.exact}/18 · удочка для лавы: ${bestLava ? name(bestLava.id) : 'нет'} · чаще ловишь: ${style === 'lava' ? 'лава' : style === 'water' ? 'вода' : 'вода и лава'}`;

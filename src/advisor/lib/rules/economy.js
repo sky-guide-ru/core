@@ -380,11 +380,11 @@ export function minionRules(ctx, add) {
 
 export function collectionRules(ctx, add) {
   const tiers = ctx.opts.collectionTiers;
-  if (!tiers) return;
+  if (!tiers || !collTier(ctx.m, 'COAL')) return; // API коллекций закрыт: «осталось» не посчитать
   const rows = [];
   for (const [id, thresholds] of Object.entries(tiers)) {
     // В коопе количество общее (как на странице «Коллекции»): своё — только доля игрока
-    const { amount: have, tier, seen } = collTier(ctx.m, id, thresholds) || { amount: 0, tier: 0, seen: true };
+    const { amount: have, tier, seen } = collTier(ctx.m, id, thresholds);
     const nextIdx = tier;
     if (nextIdx >= thresholds.length) continue;
     const need = thresholds[nextIdx] - have;

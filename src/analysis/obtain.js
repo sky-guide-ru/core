@@ -404,7 +404,7 @@ function haveText(raw, ctx) {
     } else if (ctx.collections) {
       const c = ctx.collections.get(name.toLowerCase());
       if (!c) continue;
-      const have = collTier(m, c.id, c.tiers || []);
+      const have = collTier(m, c.id, c.tiers?.length ? c.tiers : undefined);
       if (!have) continue; // API коллекций закрыт: «0 из 100» было бы неправдой
       const need = roman(mm[2]), of = c.tiers?.[need - 1];
       const level = have.tier ? tx`${name} ${ROMAN[have.tier] || have.tier}` : name;
@@ -615,7 +615,7 @@ export function buildObtainGuide(id, ctx) {
   const rc = RIFT_COLLECTIONS[id];
   if (rc) {
     const c = ctx.collections?.get(rc.name.toLowerCase());
-    const own = ctx.member ? collTier(ctx.member, c?.id || id, c?.tiers) : null;
+    const own = ctx.member ? collTier(ctx.member, c?.id || id, c?.tiers?.length ? c.tiers : undefined) : null;
     const have = own?.seen ? own.amount : null;
     const steps = [
       { text: 'Отправляйся в Рифт через портал в Wizard Tower в Hub (время внутри ограничено Rift Time).' },

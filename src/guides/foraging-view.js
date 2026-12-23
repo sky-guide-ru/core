@@ -476,8 +476,8 @@ export function levelsView(ctx, st) {
         };
       }),
       ...CAP_STEPS.map(([icon, text], i) => {
-        const col = i < 3 && !st.guest ? st.coll(icon) || { tier: 0, amount: 0, seen: true } : null;
-        const done = col?.tier >= 9;
+        const col = i < 3 && !st.guest ? st.coll(icon) : null; // null — API коллекций закрыт
+        const done = !!col && (col.tier >= 9 || col.amount >= COLL_IX);
         return {
           key: `cap${i}`, icon, name: tx`Кап +1`, sub: tx`уровни с 51 по 57`, text, ...(i === 0 ? { group: tx`Кап Foraging: с 50 до 57` } : {}),
           ...(!col || (!done && !col.seen) ? {} : { value: tx`${num(done ? COLL_IX : col.amount)} из ${num(COLL_IX)}`, bar: done ? 1 : bar(col.amount, COLL_IX), state: done ? 'done' : undefined }),

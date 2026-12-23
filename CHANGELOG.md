@@ -3,9 +3,14 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.112
-- Коллекции: `collProgress` (market/requirements) и `collTier` (collections) — одно место для тира и количества; тир из открытых тиров, количество общее с коопом, `seen: false` — тир открыт, а числа не видно. Читают obtain, требования рецептов, миньоны, Alchemy, Foraging, слоты Accessory Bag, план; копии в minions-view и alchemy удалены.
+- Коллекции: `collProgress` (market/requirements) и `collTier` (collections) — одно место для тира и количества; тир из открытых тиров, количество общее с коопом, `seen: false` — тир открыт, а числа не видно. Без API коллекций — «не знаем», а не 0. Читают obtain, требования рецептов, миньоны, Alchemy, Foraging, слоты Accessory Bag, гайды Mining и Fishing, требования вещей (calc/item-access), план; копии в minions-view и alchemy удалены.
 - «Как получить»: у открытого тира коллекции нет счётчика «0 из 100».
 - Zealot и Special Zealot не переводятся (перк Zealuck, Fairy Souls, Hunting).
+
+## 0.5.111
+- market/methods/fishing: события и Хотспоты (Spooky Festival, Fishing Festival, водные и лавовые Хотспоты) не добавляют своих существ к пулу, а заменяют улов с шансом 15% (вики Sea Creatures#Pools); Spooky Bait +15%, Shark Bait / Hotspot Bait / Spooky Hook / Shark Scale Armor / Hotspot Hook +20% к этому шансу (было ×1,15–×2 к весу). Сокровища Hub и Backwater Bayou по 0.28: Good/Great/Outstanding 89/10/1% (вики Treasure) — 1–2 / 8–16 / 80–160 Enchanted Cod или Enchanted Lily Pad (Changelog/2026/December_8).
+- market/methods/fishing-data: опыт и дроп по таблицам Mob Drops вики 23.12 — Squid, Sea Witch, Rider of the Deep, Catfish, все существа Spooky Festival, Fishing Festival, водных и лавовых Хотспотов (веса и уровни совпали).
+- market/methods/fishing: события и водные Хотспоты считаются поверх лучшего пула — Hub, Backwater Bayou или обычной воды; Shark Scale Armor +10% за 2 части, +20% за 4; детали удочки (Spooky/Hotspot Hook в удочке) считаются своими (`ownedIds`).
 
 ## 0.5.110
 - market/methods/fishing-data: Hub Sea Creatures (Sea Walker, Sea Archer, Sea Leech, Outpost Protector, Hub Guardian, Water Hydra) — зона `hub`, Fishing 1, веса и дроп по патчу 0.28 (Changelog/2026/December_8 и страницы существ вики): без Angler VI, Lure VI, Spiked Hook VI, Luck of the Sea VI; Outpost Protector — Wilted Rose 50%. Опыт и дроп по вики 23.12 у Werewolf (вес 250), Yeti (True Ice 5%), Tiger/Great White Shark, The Loch Emperor и всех существ Backwater Bayou (Fishing 5, Pufferfish вместо глины, Blessing VI 1%, Titanoboa Shed 0,5%). Питомцы только Common: Megalodon 2,5% с Great White Shark, Flying Fish 5% с The Loch Emperor, Baby Yeti 3,5% с Yeti.

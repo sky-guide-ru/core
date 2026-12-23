@@ -4,11 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collTier, analyzeCollections } from '../src/collections/index.js';
+import { collTier, analyzeCollections, collectionsResource } from '../src/collections/index.js';
 import { checkCrafttext } from '../src/market/requirements.js';
 import { buildObtainGuide } from '../src/analysis/obtain.js';
 import { slotsView } from '../src/accessories/mechanics.js';
 import { collectionRules } from '../src/advisor/lib/rules/economy.js';
+import { earlyCollectionsView } from '../src/guides/mining-view.js';
+import { itemAccess } from '../src/calc/item-access.js';
 import { messageOf } from '../i18n/msg.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,6 +20,7 @@ const items = new Map([
   ['EMERALD', { id: 'EMERALD', name: 'Emerald', nameEn: 'Emerald', lore: [] }],
   ['EMERALD_RING', { id: 'EMERALD_RING', name: 'Emerald Ring', nameEn: 'Emerald Ring', lore: [], crafttext: 'Requires: Emerald II', recipe: { inputs: { EMERALD: 8 }, count: 1 } }],
 ]);
+const structuredReq = m => itemAccess({ id: 'ARMOR_OF_YOG_BOOTS' }, m).requirements.find(r => r.key === 'collection:HARD_STONE').ok;
 const haveOf = member => buildObtainGuide('EMERALD_RING', { items, constants: {}, buy: () => null, collections, member }).methods.find(m => m.kind === 'craft').req;
 
 test('collTier: тир из открытых тиров, количество общее с коопом, невидимое число помечено', () => {
@@ -57,6 +60,24 @@ test('«Коллекции», слоты сумки и план: открыты�
   collectionRules({ m, opts: { collectionTiers: { EMERALD, COAL: [50, 100] } }, price: () => 0, name: id => id }, x => out.push(x));
   assert.equal(out[0].how.length, 1);
   assert.match(String(messageOf?.(out[0].how[0])?.text || out[0].how[0]), /COAL/);
+});
+
+test('API коллекций закрыт: «не знаем», а не 0', () => {
+  const off = { collections: {}, unlockedCollTiers: [] };
+  assert.equal(checkCrafttext('Requires: Emerald II', off, collections).ok, null);
+  // карта из NEU без порогов
+  assert.equal(checkCrafttext('Requires: Emerald II', { collections: { EMERALD: 99999 } }, new Map([['emerald', { id: 'EMERALD', tiers: [] }]])).ok, null);
+  assert.equal(slotsView({ m: off, analysis: {} }).items.find(x => x.key === 'redstone').chip, undefined);
+  const out = [];
+  collectionRules({ m: off, opts: { collectionTiers: { EMERALD } }, price: () => 0, name: id => id }, x => out.push(x));
+  assert.equal(out.length, 0);
+  assert.equal(structuredReq(off), null);
+  assert.equal(structuredReq({ collections: {}, unlockedCollTiers: ['HARD_STONE_9'] }), true);
+});
+
+test('Гайд Mining: ранние коллекции считают сбор коопа', () => {
+  const v = earlyCollectionsView(collectionsResource(), { collections: { COAL: 1 }, unlockedCollTiers: [], coop: { collections: { EMERALD: 60000 } } }, false);
+  assert.equal(String(v.items.find(x => x.key === 'EMERALD').chip.text), 'тир 9 из 9');
 });
 
 test('Special Zealot и Zealot не переводятся', () => {

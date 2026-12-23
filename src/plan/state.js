@@ -102,7 +102,7 @@ export function stateOf(ctx, id) {
       const th = ctx.opts?.collectionTiers?.[p[1]]?.[num(p[2]) - 1];
       const c = collTier(m, p[1], ctx.opts?.collectionTiers?.[p[1]] || []);
       const done = th != null && (c?.tier || 0) >= num(p[2]);
-      const have = done ? Math.max(c.amount, th) : c && !c.seen ? null : c?.amount || 0; // открытый тир — порог пройден, даже если числа не видно
+      const have = done ? Math.max(c.amount, th) : c?.seen ? c.amount : null; // открытый тир — порог пройден, даже если числа не видно
       return { done, have, need: th ?? null, kind: 'collection' };
     }
     case 'trophy': { // звания Odger: Novice — 15 Trophy Fish Bronze и выше; Adept — Silver и выше каждого вида
