@@ -10,6 +10,7 @@ import { crimsonRules, KUUDRA_TIERS } from '../src/advisor/lib/rules/combat.js';
 import { KUUDRA_TIERS as CATALOG_TIERS } from '../src/catalog/armor.js';
 import { SBXP, sbxpPlan } from '../src/analysis/sbxp.js';
 import { analyzeSell } from '../src/stash/sell.js';
+import { accSteps } from '../src/parse/acc-meta.js';
 
 const sword = { id: 'LIVID_DAGGER', uuid: 'L', name: 'Livid Dagger', lore: ['§7Damage: §c+210', '§7Strength: §c+160', '§7Crit Chance: §c+100%', '§7Crit Damage: §c+50%', '§6§lLEGENDARY SWORD'], enchants: {} };
 const fighter = (selectedPower, unlockedPowers) => ({
@@ -94,4 +95,26 @@ test('Ironman: аксессуар с невыполненным требован
   const missing = ['LOCKED_TALISMAN', 'FREE_TALISMAN'].map(id => ({ id, name: id, gain: 5 }));
   accessoryRules({ m: { magicalPower: 50, slayers: { zombie: { level: 1 } }, inv: {} }, acc: { missing }, market: false, mode: { label: 'Ironman' }, opts: { items }, obtain: () => null, price: () => 0, owned: new Map() }, s => steps.push(s));
   assert.deepEqual(steps.find(s => s.id === 'mp-cheap').items, ['FREE_TALISMAN']);
+});
+
+test('Аксессуары: без лотов — отдельно, старшая версия с лотами не теряется ни в плане, ни в «Аксессуарах»', () => {
+  const row = (id, price, gain, family, extra = {}) => ({ id, name: id, rarity: 'COMMON', price, gain, perMp: price / gain, family, ...extra });
+  const missing = [row('T1', 43_000, 3, ['T1', 'T2'], { noLots: true }), row('T2', 600_000, 5, ['T1', 'T2']), row('SOLO', 40_000, 3, ['SOLO'], { noLots: true })];
+  const { steps } = accSteps({ list: [], missing, mpBy: {} });
+  const buy = Object.fromEntries(steps.map(s => [s.id, s]));
+  assert.deepEqual(Object.keys(buy).sort(), ['SOLO', 'T2']);
+  assert.equal(buy.T2.noLots, undefined);
+  assert.equal(buy.SOLO.noLots, true);
+  const out = [];
+  accessoryRules({ m: { magicalPower: 1060, inv: { talismans: [] } }, market: true, hasPrices: true, liquid: 9e6, price: () => 0, acc: { cheapestNext: missing, missing: [] } }, s => out.push(s));
+  const step = out.find(s => s.id === 'mp-cheap');
+  assert.deepEqual(step.items, ['T2']);
+  assert.match(step.how.join('\n'), /нет лотов.*SOLO/);
+});
+
+test('Что продать: зелья разных видов не складываются в одну «Water Bottle»', () => {
+  const potion = name => ({ id: 'POTION', name, count: 1, lore: ['', 'EPIC'], enchants: {} });
+  const r = analyzeSell({ mode: { market: true }, inv: { inventory: [potion('Healing VIII Splash Potion'), potion('Dungeon V Potion')], enderChest: [], backpacks: {} } },
+    { bin: () => ({ price: 100_000, count: 10 }), name: id => id });
+  assert.deepEqual(r.items, []);
 });

@@ -1,7 +1,7 @@
 import { ru } from '../../i18n/msg.js';
 import { activeAccessories } from './stats.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
-import { petScoreReward } from '../analysis/pet-score.js';
+import { petScoreReward, computePetScore } from '../analysis/pet-score.js';
 import { bestiaryFamilies, familyProgress } from './bestiary.js';
 // Magic Find после реворка SkyBlock 0.27.3 (17.11.2026): откуда у игрока MF, чего не хватает и что взять дальше.
 // Чистые функции: профиль, константы NEU и цены приходят параметрами.
@@ -157,7 +157,8 @@ export function magicFind(member, o = {}) {
   if (slayerNext[0]) next.push({ key: 'slayer', icon: SLAYER_ICON[slayerNext[0].key] || 'REVENANT_FLESH', label: ru`${slayerNext[0].name} ${slayerNext[0].lv + 1}`, mf: slayerNext[0].mf, cost: 0, how: 'уровень Slayer' });
 
   // Pet Score
-  const ps = member.extras?.leveling?.petScore || 0;
+  // Счёт по нынешним питомцам, как в «Питомцах» и плане; запись игры highest_pet_score — рекорд, а не текущее число
+  const ps = member.pets?.length ? computePetScore(member.pets).score : member.extras?.leveling?.petScore || 0;
   push('pet_score', ru`Pet Score ${ps}`, petScoreMf(ps, c.bonuses?.pet_rewards), { icon: 'BONE', sure: false });
 
   // Аксессуары с MF для всех мобов

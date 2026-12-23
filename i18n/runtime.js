@@ -49,6 +49,7 @@ export function enNumbers(s) {
     .replace(/([A-Za-z0-9)'’]) или (?=[A-Z0-9])/g, '$1 or ')
     .replace(/(\d) из (?=\d)/g, '$1 of ');
 }
+const STAT_COMMA = /([+-]\d+),(\d{1,2})(?=%| [A-Z]|$)/g;
 /**
  * Английский текст по словарю, без угадывания. Строка находится:
  *  - целиком в словаре (с отступами, значком впереди, точкой в конце, регистром первой буквы);
@@ -89,7 +90,9 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
   // и раз в 10 минут английская версия не переводила все строки заново (каждый ответ — снова до 0,4 с)
   let trMemo = new Map(), trMemoAt = Date.now(), trDone = new Map();
   function tr(s, depth = 0) {
-    if (typeof s !== 'string' || !CYR.test(s)) return s;
+    if (typeof s !== 'string') return s;
+    // Без кириллицы переводить нечего, но запятая в статах («+404,6 Strength») по-английски — точка
+    if (!CYR.test(s)) return s.length < 400 && /[+-]\d+,\d/.test(s) ? s.replace(STAT_COMMA, '$1.$2') : s;
     if (depth === 0) {
       const d = trDone.get(s);
       if (d !== undefined) return d;

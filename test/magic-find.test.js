@@ -70,3 +70,10 @@ test('magicFind: источники, советы по цене за 1 MF, по�
   assert.ok(r.temp.every(t => t.active));
   assert.equal(magicFind(null), null);
 });
+
+test('Pet Score в Magic Find — по нынешним питомцам, как в плане, а не рекорд игры', () => {
+  const pets = [{ type: 'BEE', tier: 'EPIC', level: 100, maxLevel: 100 }, { type: 'WOLF', tier: 'LEGENDARY', level: 1, maxLevel: 100 }];
+  const label = m => JSON.stringify(magicFind({ skills: {}, slayers: {}, inv: {}, ...m }));
+  assert.match(label({ pets, extras: { leveling: { petScore: 30 } } }), /Pet Score 10"/);
+  assert.match(label({ pets: [], extras: { leveling: { petScore: 30 } } }), /Pet Score 30"/);
+});

@@ -23,7 +23,7 @@
  "· {0}{1} слот": "· {0}{1} slot",
  "с открытием": "incl. unlock",
  "{0} слот{1}": "{0} slot{1}",
- "Камни подобраны под роль каждой вещи и под твои деньги: за один слот — не дороже 1% монет. Fine даёт около половины статов Perfect за малую долю цены.": "Gems are picked for each item's role and your coins: no more than 1% of your coins per slot. Fine gives about half the stats of Perfect for a small fraction of the price.",
+ "Камни подобраны под роль каждой вещи и под твои деньги: камень — не дороже 1% монет, а если таких нет — самый дешёвый. Fine даёт около половины статов Perfect за малую долю цены.": "Gems are picked for each item's role and your coins: a gem costs no more than 1% of your coins, or it's the cheapest one if none fits. Fine gives about half the stats of Perfect for a small fraction of the price.",
  "Камни подобраны под роль каждой вещи. Добываются в Crystal Hollows, 80 штук крафтятся в камень следующего качества.": "Gems are picked for each item's role. They are mined in the Crystal Hollows; 80 of them craft into the next quality.",
  "Какой камень куда": "Which gem goes where",
  "Бой: Jasper (Strength). Onyx (Crit Damage) — если Strength больше Crit Damage хотя бы на треть.": "Combat: Jasper (Strength). Onyx (Crit Damage) if your Strength is at least a third higher than Crit Damage.",
