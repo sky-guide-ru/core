@@ -56,11 +56,13 @@ export function mobPage(id, cat) {
   const base = sm?.group || strip(n.name).replace(ROMAN, '');
   const variants = I.mobs.filter(m => { const nm = strip(m.name || m.title); return nm === base || nm.replace(ROMAN, '') === base || (sm && summonFor(m.id.slice(4))?.group === sm.group); })
     .map(m => ({ id: m.id.slice(4), name: strip(m.name || m.title), level: m.level ?? null })).sort((a, b) => (a.level || 0) - (b.level || 0));
+  // дроп, на который Magic Find не действует (справочник, mob.noMagicFind), сундуки Catacombs и Rift (там почти весь Magic Find обычного мира не работает): сайт не прибавляет к нему Magic Find игрока
+  const noMf = nodeOf(cat, `mob:${id}`)?.noMagicFind, inRift = n.panorama === 'rift', ignoresMf = out => inRift || !!noMf?.includes(out);
   // лут сундука обычного этажа — раньше Master Mode: одна вещь сундука — одна строка с шансом обычного этажа
   const list = (I.dropsBy.get(id) || []).map(s => ({ s, mm: s.kind === 'dungeon_chest' && /^floor:M/.test(s.where) })).sort((a, b) => a.mm - b.mm);
   const drops = list.map(({ s }) => {
     const p = parseChance(s, cat);
-    return { item: itemRef(cat, s.output, s.count), chance: p.chance, per: p.per || null, perName: p.perName || null, text: p.chance == null && !p.per ? (s.chanceText || null) : null, group: dropGroup(p.chance, p.per), _k: s.kind === 'dungeon_chest' ? s.output : null };
+    return { item: itemRef(cat, s.output, s.count), chance: p.chance, per: p.per || null, perName: p.perName || null, text: p.chance == null && !p.per ? (s.chanceText || null) : null, group: dropGroup(p.chance, p.per), ...(s.kind === 'dungeon_chest' || ignoresMf(s.output) ? { noMf: true } : {}), _k: s.kind === 'dungeon_chest' ? s.output : null };
   });
   // одна вещь — одна строка (у NEU бывают повторы с разными #n)
   const seen = new Set();

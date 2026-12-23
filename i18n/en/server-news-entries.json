@@ -882,5 +882,11 @@
  "Плитки мутаций в гайде Garden показывают, что растение уничтожает, что нужно для сбора и когда оно ждёт игрока.": "Mutation tiles in the Garden guide show what the plant destroys, what harvesting needs and when it waits for the player.",
  "Гайды для профиля Stranded": "Guides for Stranded profiles",
  "Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.": "Steps in [guides](guides) explain how to summon the right NPC via Island NPCs and show the requirement.",
- "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable."
+ "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable.",
+ "Magic Find в доходе считается верно": "Magic Find is counted correctly in income",
+ "Уровни Slayer прибавляют [Magic Find](gear#mf) только против своего босса.": "Slayer levels add [Magic Find](gear#mf) only against their own boss.",
+ "У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.": "For Slayers, mobs, worms and goblins in [Money](money), Magic Find now increases all drops, not just rare ones.",
+ "Перк Pathfinder у Aatrox даёт +20 Magic Find, а против боссов Slayer — +40.": "Aatrox's Pathfinder perk gives +20 Magic Find, or +40 against Slayer bosses.",
+ "Доход с Wolf Slayer снова виден": "Wolf Slayer income is visible again",
+ "Исправлена ошибка в расчёте, из-за которой Sven Packmaster в [Заработке](money) стоял без дохода.": "Fixed a calculation error that left Sven Packmaster in [Money](money) without any income."
 }

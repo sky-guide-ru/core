@@ -139,5 +139,13 @@
  "С одного моба в среднем {0}: частые дропы {1}{2}. Темп {3}–{4} убийств в час. Самое ценное: {5}.{6} {7}": "One mob gives {0} on average: common drops {1}{2}. Pace {3}–{4} kills per hour. Most valuable: {5}.{6} {7}",
  ", редкие {0}{1}": ", rare {0}{1}",
  ", редких дропов нет": ", no rare drops",
- "Пройден F6": "F6 cleared"
+ "Пройден F6": "F6 cleared",
+ "{0}{1} С одного босса стабильно {2} (частые дропы) и ещё {3} в среднем с редких дропов, то есть удача. Квест у Maddox стоит {4}, он уже вычтен. Темп {5}–{6} боссов в час — оценка для хорошей экипировки. Весь дроп с вики умножен на Magic Find {7} {8}.{9}{10}{11}": "{0}{1} One boss steadily gives {2} (common drops) plus {3} on average from rare drops, which is luck. The quest at Maddox costs {4}, already subtracted. The pace of {5}–{6} bosses per hour is an estimate for good gear. All wiki drops are multiplied by Magic Find {7} {8}.{9}{10}{11}",
+ "(твой, вместе с уровнем этого Slayer)": "(yours, including this Slayer's levels)",
+ "(в профиле его не видно)": "(not visible in the profile)",
+ " RNG-метр ({0} Slayer XP за босса T{1}) выгоднее всего ставить на {2}: шкала {3} очков — это {4} боссов; с ним предмет выходит в среднем за {5} вместо {6} боссов и добавляет ≈{7} за босса (уже в доходе).": " The RNG Meter ({0} Slayer XP per T{1} boss) is best set to {2}: the bar is {3} points, or {4} bosses; with it the item comes on average in {5} instead of {6} bosses and adds ≈{7} per boss (already in the income).",
+ "С одного моба в среднем {0}: частые дропы {1}{2}{3}. Темп {4}–{5} убийств в час. Самое ценное: {6}.{7} {8}": "One mob gives {0} on average: common drops {1}{2}{3}. Pace {4}–{5} kills per hour. Most valuable: {6}.{7} {8}",
+ ", редкие {0}": ", rare {0}",
+ "; дроп умножен на Magic Find {0}": "; drops are multiplied by Magic Find {0}",
+ "Шанс Special Zealot около 1 из 420, на Summoning Eye с него Magic Find не действует, питомец Ender Dragon и Zealot-бонусы не учтены.": "Special Zealot chance is about 1 in 420, Magic Find doesn't affect the Summoning Eye it drops; the Ender Dragon pet and Zealot bonuses aren't counted."
 }

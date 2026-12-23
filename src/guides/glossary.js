@@ -114,7 +114,7 @@ export const GLOSSARY = {
   },
   magic_find: {
     names: ['Magic Find'], kind: 'stat', title: 'Magic Find',
-    text: 'Повышает шанс редких дропов с мобов (не из сундуков данжа). 100 Magic Find = редкий дроп вдвое чаще.',
+    text: 'Увеличивает почти весь дроп с мобов, но не добычу из сундуков данжа. 100 Magic Find — вдвое больше: редкий дроп падает вдвое чаще, а гарантированного выпадает вдвое больше штук.',
   },
   witherborn: {
     names: ['Witherborn'], kind: 'mech', title: 'Witherborn',
@@ -209,7 +209,7 @@ export const GLOSSARY = {
   },
   aatrox: {
     names: ['Aatrox'], kind: 'npc', title: 'Мэр Aatrox',
-    text: 'Мэр с перками для слееров: Slayer XP Buff (+25% опыта слеера), Pathfinder (шанс редких дропов) и дешёвые квесты. Когда он мэр — лучшее время качать слееры.',
+    text: 'Мэр с перками для слееров: Slayer XP Buff (+25% опыта слеера), Pathfinder (+20 Magic Find, против боссов Slayer +40) и дешёвые квесты. Когда он мэр — лучшее время качать слееры.',
     how: ['Проверить мэра: здание Election в Hub или /calendar.'],
   },
   marina: {

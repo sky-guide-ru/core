@@ -2,6 +2,7 @@
 // (catalog-kit.js), механика тиров — из combat/data.js. Без справочника — только то, что можно собрать без него.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural, nice } from './combat/util.js';
+import { mfRoll } from '../market/drop-income.js';
 import { spawnedMobs, tierDrops, dropsView, levelUnlocks, dropUses, stagesView, hereByLevel, branchesOf, nameOf, card, noMarket, dropUsesBy, stageOf, STAGES, STAGE_RU, chainsView } from './catalog-kit.js';
 
 // как называется слеер в требованиях рецептов («Requires: Zombie Slayer 5»)
@@ -80,7 +81,7 @@ export function bossDrops(ctx, key, rng, lvl = 0) {
   const reqOk = ctx.m?.guest ? null : r => { const n = Number(new RegExp(`${REQ_LABEL[key]} Slayer (\\d+)`).exec(r)?.[1]); return Number.isFinite(n) ? lvl >= n : undefined; };
   // «… Slayer 1» есть у каждого, кто вообще дошёл до T2: такое требование — шум
   for (const r of rows) if (/ Slayer 1$/.test(r.req || '')) r.req = null;
-  return { mobs, rows, view: { ...dropsView(ctx, rows, { rng, mobLink: top, reqOk }), slayer: true, ...(key === 'vampire' ? { noMf: true } : {}) } };
+  return { mobs, rows, view: { ...dropsView(ctx, rows, { rng, mobLink: top, reqOk }), slayer: key, ...(key === 'vampire' ? { noMf: true } : {}) } };
 }
 
 /** Путь по этапам: вещи этого слеера (за уровни, из дропа и из его материалов) от Начала до Endgame */
@@ -244,10 +245,8 @@ const pctText = ch => tx`${String(+(ch * 100).toFixed(2)).replace('.', ',')}%`;
  */
 /** Дроп одного тира босса (а не верхнего): для расчёта денег под тир, который игрок фармит */
 export const tierDropRows = (ctx, mobs, tier) => tierDrops(ctx.catalog, mobs.filter(x => x.tier === tier));
-// Magic Find работает только на дроп с шансом ниже 5%
-const withMf = (ch, mf) => Math.min(1, ch < 0.05 ? ch * (1 + mf / 100) : ch);
 const tierIncome = (ctx, rows, tier, mf) => rows.filter(d => d.chance != null && d.top === tier).map(d => {
-  const price = ctx.price(d.id) || 0, n = avgCount(d), chance = withMf(d.chance, mf);
+  const price = ctx.price(d.id) || 0, { chance, mult } = mfRoll(d.chance, mf), n = avgCount(d) * mult;
   return { d, price, n, chance, ev: price * n * chance };
 }).filter(x => x.ev > 0).sort((a, b) => b.ev - a.ev);
 

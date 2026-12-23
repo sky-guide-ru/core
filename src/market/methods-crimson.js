@@ -18,7 +18,7 @@ import { nameOf } from './util.js';
 import { KUUDRA_KEYS } from '../guides/crimson-data.js';
 import { tx } from '../../i18n/msg.js';
 import { collTier } from '../collections/index.js';
-import { RARE_CHANCE } from './drop-income.js';
+import { RARE_CHANCE, mfRange, mfRoll } from './drop-income.js';
 import { combatLoot } from './loot-view.js';
 
 const M = 1_000_000;
@@ -127,10 +127,14 @@ export function dropIncome(ctx, drops, killsPerHour, mode = 'offer') {
   return { perHour, perKill, rows, unpriced, capped };
 }
 
-/** Осторожная и обычная оценка: меньше убийств и мгновенная продажа против обычного темпа и ордеров. */
-function band(ctx, drops, [low, usual]) {
-  const lo = dropIncome(ctx, drops, low, 'instant');
-  const hi = dropIncome(ctx, drops, usual, 'offer');
+/**
+ * Осторожная и обычная оценка: меньше убийств и мгновенная продажа против обычного темпа и ордеров.
+ * mf — Magic Find [осторожно, обычно] для обычных мобов; у мини-боссов, Magma Boss и Nether Star с Vanquisher он не действует (справочник, mob.noMagicFind).
+ */
+function band(ctx, drops, [low, usual], [mfLo, mfHi] = [0, 0]) {
+  const withMf = mf => (mf > 0 ? drops.map(x => { const { chance, mult } = mfRoll(x.c, mf); return { ...x, q: x.q * mult, c: chance }; }) : drops);
+  const lo = dropIncome(ctx, withMf(mfLo), low, 'instant');
+  const hi = dropIncome(ctx, withMf(mfHi), usual, 'offer');
   return { lo, hi };
 }
 
@@ -230,14 +234,15 @@ export const CRIMSON_METHODS = [
     desc: 'Фарм обычных мобов острова оружием по площади: Wither Skeleton, блейзы, Magma Cube Rider, Kada Knight, Flaming Spider. Выбираем моба, с которого сейчас выгоднее всего продавать дроп; заодно появляются Vanquisher.',
     req: m => [need('Combat', skill(m, 'combat'), 22),
       { text: 'Оружие по площади (Hyperion, Terminator, Midas Staff)', ok: hasAnyLocal(m, AOE_WEAPONS), soft: true, buy: ['JUJU_SHORTBOW', 'MIDAS_STAFF'] }],
-    compute: (ctx) => {
-      const list = MOB_LOOT.map(mob => ({ mob, ...band(ctx, mob.drops, mob.kph) })).filter(x => x.hi.perHour > 0)
+    compute: (ctx, m, o) => {
+      const mf = mfRange(o, 'crimson-mobs', m);
+      const list = MOB_LOOT.map(mob => ({ mob, ...band(ctx, mob.drops, mob.kph, mf) })).filter(x => x.hi.perHour > 0)
         .sort((a, b) => b.hi.perHour - a.hi.perHour);
       if (!list.length) return null;
       const best = list[0];
       return {
         coinsPerHour: best.hi.perHour, range: [best.lo.perHour, best.hi.perHour],
-        detail: tx`Выгоднее всего сейчас ${best.mob.name} (${best.mob.where}): ${best.mob.kph[0]}–${best.mob.kph[1]} убийств в час, ≈${fmtK(best.hi.perKill)} за убийство. Дальше: ${list.slice(1, 3).map(x => tx`${x.mob.name} ≈${fmtK(x.hi.perHour)} в час`).join(', ')}. Vanquisher, которые появятся по ходу, сверху. ${limits(best.hi)}`.trim(),
+        detail: tx`Выгоднее всего сейчас ${best.mob.name} (${best.mob.where}): ${best.mob.kph[0]}–${best.mob.kph[1]} убийств в час, ≈${fmtK(best.hi.perKill)} за убийство. Дальше: ${list.slice(1, 3).map(x => tx`${x.mob.name} ≈${fmtK(x.hi.perHour)} в час`).join(', ')}. Vanquisher, которые появятся по ходу, сверху. Дроп умножен на Magic Find ${mf[0] === mf[1] ? tx`${mf[0]} (твой)` : tx`${mf[0]}–${mf[1]} (в профиле его не видно)`}. ${limits(best.hi)}`.trim(),
         top: list.slice(0, 3).map(x => ({ id: x.hi.rows[0]?.id || x.mob.id, name: x.mob.name, perHour: x.hi.perHour })),
       };
     },
