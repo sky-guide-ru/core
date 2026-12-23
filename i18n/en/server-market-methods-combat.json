@@ -38,7 +38,6 @@
  "Блейзы на Crimson Isle. Derelict Ashe и дистилляты стабильно, Archfiend Dice, книги Duplex и Fire Aspect, High Class Archfiend Dice — редкие. Нужны кинжалы Blaze Slayer и броня Crimson Isle.": "Blazes on Crimson Isle. Derelict Ashe and distillates steadily; Archfiend Dice, Duplex and Fire Aspect books, High Class Archfiend Dice are rare. Needs Blaze Slayer daggers and Crimson Isle armor.",
  "Броня Crimson Isle (Crimson/Aurora/Terror/Fervor/Hollow)": "Crimson Isle armor (Crimson/Aurora/Terror/Fervor/Hollow)",
  "Первые этажи: Hot Potato Book, Necromancer's Brooch, Bonzo's Staff, Spirit Wing и Spirit Bow. Денег немного, зато быстро растёт Catacombs.": "Early floors: Hot Potato Book, Necromancer's Brooch, Bonzo's Staff, Spirit Wing and Spirit Bow. Little money, but Catacombs grows fast.",
- "Catacombs (вход на F1 открыт всем)": "Catacombs (F1 entry is open to everyone)",
  "Появляется сундук Bedrock: Shadow Assassin, Livid Dagger, Shadow Fury, Necromancer Lord, Giant's Sword, книги Ultimate Wise и Last Stand.": "The Bedrock chest appears: Shadow Assassin, Livid Dagger, Shadow Fury, Necromancer Lord, Giant's Sword, Ultimate Wise and Last Stand books.",
  "Пройден F4": "Cleared F4",
  "не видно в профиле": "not visible in the profile",
@@ -139,5 +138,6 @@
  "оценка силы не готова": "power estimate not ready",
  "С одного моба в среднем {0}: частые дропы {1}{2}. Темп {3}–{4} убийств в час. Самое ценное: {5}.{6} {7}": "One mob gives {0} on average: common drops {1}{2}. Pace {3}–{4} kills per hour. Most valuable: {5}.{6} {7}",
  ", редкие {0}{1}": ", rare {0}{1}",
- ", редких дропов нет": ", no rare drops"
+ ", редких дропов нет": ", no rare drops",
+ "Пройден F6": "F6 cleared"
 }

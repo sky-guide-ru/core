@@ -223,7 +223,11 @@ export const dropLabel = (amount, chance) => [amountRu(amount), chance ? tx`ша
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 
 // «.01% per Summoning Eye» из NEU → «0.01% за каждый Summoning Eye»
-const chanceRu = c => (c ? String(c).replace(/(^|[^\d])\.(\d)/g, '$10.$2').replace(/\s+per\s+(.+)$/i, ' за каждый $1') : null);
+const chanceRu = c => {
+  if (!c) return null;
+  const s = String(c).replace(/(^|[^\d])\.(\d)/g, '$10.$2'), m = /^(.*?)\s+per\s+(.+)$/i.exec(s);
+  return m ? tx`${m[1]} за каждый ${m[2]}` : s;
+};
 const chanceNum = c => {
   const m = /([\d.,]+)\s*%/.exec(String(c || ''));
   return m ? parseFloat(m[1].replace(',', '.')) : null;

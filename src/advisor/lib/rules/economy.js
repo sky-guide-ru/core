@@ -288,7 +288,7 @@ export function petRules(ctx, add) {
   if ((m.tamingCap || 50) < 60) {
     const plan = tamingCapPlan({ tamingCap: m.tamingCap || 50, sacrificed: m.tamingSacrificedTypes || [], pets: m.pets || [], price: ctx.price });
     const left = plan.left;
-    const line = c => ru`${petName(prettyId(c.type))} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
+    const line = c => ru`${petName(prettyId(c.type))} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : ctx.market && c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
     add({
       // Сдать 10 питомцев — дорого; пока Taming далеко от капа, это последнее, о чём стоит думать
       id: 'pets-taming-cap', cat: 'Питомцы', priority: (m.skills?.taming?.level || 0) >= (m.tamingCap || 50) - 5 ? 66 : 15, effort: 'монеты',
