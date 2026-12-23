@@ -348,3 +348,10 @@ test('Mineshaft: вехи Frozen Corpse и Dead Man\'s Chest добавляют 
   const more = by(moneyMethods(m, ctxOf()), 'glacite-mineshaft'), base = by(moneyMethods(member(7), ctxOf()), 'glacite-mineshaft');
   assert.ok(more.coinsPerHour > base.coinsPerHour);
 });
+
+test('Mineshaft: темп — оценка, поэтому главная цифра — осторожный край вилки', () => {
+  const x = by(moneyMethods(member(7), ctxOf()), 'glacite-mineshaft');
+  assert.equal(Math.round(x.coinsPerHour), Math.round(x.coinsPerHourRange[0]));
+  assert.ok(x.coinsPerHourRange[1] > x.coinsPerHour);
+  assert.equal(x.rankPerHour, Math.round(x.coinsPerHour), 'и в порядке способов — она же');
+});

@@ -494,10 +494,13 @@ export const MINING_METHODS = [
       const gems = { g: vals[0].g, lo: vals.reduce((a, x) => a + x.lo, 0), hi: vals.reduce((a, x) => a + x.hi, 0) };
       if (hi.perHour <= 0 && !gems.hi) return null;
       const r = { lo: Math.max(0, lo.perHour) + gems.lo, hi: Math.max(0, hi.perHour) + gems.hi, rows: hi.rows };
+      const rows = breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * S.rolls(L) }, { loot: METAL_CORPSE, k: metalShare * S.rolls(U) }, ...(S.scrap ? [{ loot: [{ id: 'SUSPICIOUS_SCRAP' }], k: S.scrap[1] }] : [])], S.rate[1], Infinity);
+      // Доля удачи — от всего дохода: в разборе только лут шахты, а основные деньги дают гемы
+      const luckShare = r.hi > 0 ? Math.min(1, rows.filter(x => x.rare).reduce((a, x) => a + x.perHour, 0) / r.hi) : 0;
       const keyText = k => k == null ? 'ключа нет в продаже — не открываем' : fmtK(k);
-      return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(S.rate, 'шахт')} трупы и Suspicious Scrap с блоков дают ${fmtK(Math.max(0, hi.perHour))}/ч. ${S.text} Гемы туннелей по пути и в шахте — ${fmtK(gems.hi)}/ч (считаем Onyx, Aquamarine, Citrine и Peridot поровну — допущение). В шахте в среднем ${fmtN(Math.round(S.corpses * 10) / 10)} трупа: половина Lapis, по четверти Umber и Tungsten. Glacite Powder и опыт HotM сверху.`,
+      return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(S.rate, 'шахт')} трупы и Suspicious Scrap с блоков дают ${fmtK(Math.max(0, hi.perHour))}/ч. ${S.text} Гемы туннелей по пути и в шахте — ${fmtK(gems.lo)}–${fmtK(gems.hi)}/ч (Onyx, Aquamarine, Citrine и Peridot поровну — допущение). Главная цифра осторожная: копаешь вдвое меньше, чем при обычной добыче гемов; верх — если копать почти без перерывов. В шахте в среднем ${fmtN(Math.round(S.corpses * 10) / 10)} трупа: половина Lapis, по четверти Umber и Tungsten. Glacite Powder и опыт HotM сверху.`,
         { top: [{ id: tx`FLAWLESS_${gems.g}_GEM`, name: 'Гемы туннелей (поровну четыре вида)', perHour: gems.hi }, ...topOf(ctx, hi.rows, 4)],
-          breakdown: breakdownOf(ctx, [{ loot: L.loot, k: lapisShare * S.rolls(L) }, { loot: METAL_CORPSE, k: metalShare * S.rolls(U) }, ...(S.scrap ? [{ loot: [{ id: 'SUSPICIOUS_SCRAP' }], k: S.scrap[1] }] : [])], S.rate[1]), actionRate: S.rate, actionLabel: 'шахт', basis: S.basis,
+          breakdown: rows.slice(0, 14), cautious: true, luckShare, actionRate: S.rate, actionLabel: 'шахт', basis: S.basis,
           breakdownUnit: 'шахту' });
     },
     drops: ['SUSPICIOUS_SCRAP', 'UMBER_PLATE', 'FROZEN_SCUTE', 'CAGED_WISP', 'DWARVEN_OS_METALLIC_MINIS'],

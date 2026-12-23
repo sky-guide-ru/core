@@ -7,6 +7,7 @@
 - market/methods/combat `floorPace`: темп этажа по своим недавним заходам, иначе не быстрее своего лучшего S+.
 - parse/profile `dungeons.recentRuns`: этаж и время недавних заходов из уже загруженного профиля, без участников группы; новых запросов нет.
 - market/methods/misc: Year of the Witch закрыт, пока не идёт, и показывает начало; из дохода Bits вычтено печенье (в минус — без числа), ингредиенты Year of the Witch исправлены. Sulphur: пометка, что руда есть только после извержения.
+- market/methods: признак `cautious` — темп держится на оценке без источника, главная цифра и порядок берут осторожный край вилки; у Glacite Mineshaft доля удачи считается от всего дохода вместе с гемами.
 
 ## 0.5.122
 - market/activity-stats: `gemMiningStats(…, { metal })`, `metalPerHour`, `metalStats` — Dwarven Metals по своим вещам (тики, Metal Head, Strong Arm, Mining Spread, Mining Speed Boost, Sheer Force); `gemBlocksPerHour`.
