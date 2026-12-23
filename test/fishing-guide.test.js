@@ -111,7 +111,7 @@ test('рыбалка: «Довести сетап» — reforge, чары удо
   const inv = { ...(m.inv || {}) };
   const rod = { id: 'HELLFIRE_ROD', name: 'Hellfire Rod', reforge: 'salty', enchants: { angler: 6, expertise: 10 } };
   inv.inventory = [...(inv.inventory || []), rod];
-  const me = { ...m, inv, skills: { ...m.skills, fishing: { ...m.skills.fishing, level: 48 } },
+  const me = { ...m, inv, skills: { ...m.skills, fishing: { ...m.skills.fishing, level: 48 }, mining: { ...m.skills.mining, level: 30 } }, // Pitchin' — с Mining 18
     pets: [{ type: 'AMMONITE', tier: 'LEGENDARY', level: 100, active: true, heldItem: null }] };
   const g = buildGuide('fishing', me, {}, deps);
   assert.notEqual(g.status, 'error', g.summary);
@@ -122,7 +122,7 @@ test('рыбалка: «Довести сетап» — reforge, чары удо
   assert.ok(up.includes('PITCHIN_KOI'), 'reforge Pitchin\' в улучшениях');
   assert.ok(lava.upgrades.find(u => u.item === 'PITCHIN_KOI').text.includes('salty'));
   assert.ok(!up.includes('EXPERTISE;1'), 'Expertise 10 уже максимум');
-  assert.ok(up.includes('LURE;6') && up.includes('CHARM;5'));
+  assert.ok(up.includes('LURE;5') && up.includes('CHARM;6'), 'Lure до V (VI с 0.28 не добыть), Charm до VI');
   assert.ok(s.view.extras.some(x => x.id === 'GIANT_FISHING_ROD') && s.view.extras.some(x => x.id === 'FLAMING_FLAY'));
   const pets = g.sections.find(x => x.view?.type === 'pets');
   assert.ok(pets.view.goals.find(g => g.key === 'sc').items.some(x => x.id === 'WASHED_UP_SOUVENIR'));
@@ -175,4 +175,12 @@ test('трофеи: блоки шаблона v1 (view) и сжатые шаги
   assert.equal(fishTiles.items.length, 18);
   assert.ok(fishTiles.items[0].chip.text !== 'все тиры', 'сначала виды, где не хватает тиров');
   assert.ok(g.next.filter(n => /^Поймай/.test(n.title)).length <= 2);
+});
+
+test('рыбалка: Pitchin\' не советуется до Mining 18', () => {
+  const m = ownercatMember();
+  const inv = { ...(m.inv || {}), inventory: [...(m.inv?.inventory || []), { id: 'HELLFIRE_ROD', name: 'Hellfire Rod', reforge: 'salty', enchants: {} }] };
+  const me = { ...m, inv, skills: { ...m.skills, fishing: { ...m.skills.fishing, level: 48 }, mining: { ...m.skills.mining, level: 10 } } };
+  const lava = buildGuide('fishing', me, {}, deps).sections.find(x => x.news === 'setup').view.slots.find(x => x.key === 'lava');
+  assert.ok(!lava.upgrades.some(u => u.item === 'PITCHIN_KOI'));
 });

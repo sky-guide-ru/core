@@ -2,11 +2,11 @@
 // Источник — вики hypixelskyblock.minecraft.wiki (страницы боссов, ?action=raw); Spider и Enderman сверены 11.12.2026.
 // hp — сколько всего урона нужно нанести за бой (у Inferno Demonlord вместе с демонами Quazii и Typhoeus).
 // dps — обычный урон босса в секунду (режется Defense), trueDps — true damage в секунду (режется True Defense),
-// truePct — доля твоего максимального Health в секунду как true damage (у Blaze, среднее по фазам боя).
 // shieldHits — удары по Hitshield у Voidgloom (по ~3 щита за бой, урон в это время не идёт).
 // dagger — урон проходит только кинжалами Blaze-слеера с нужной Attunement (Hellion Shield −99%), Ferocity не работает.
 
 import SLAYER_FACTS from '../catalog/data/slayer-facts.json' with { type: 'json' };
+import PROGRESS_FACTS from '../catalog/data/progress-facts.json' with { type: 'json' };
 // Какой урон принимает босс (стрелы, Ferocity вне щита) — факты справочника: catalog/data/slayer-facts.json, раздел damage
 const DAMAGE_FACTS = SLAYER_FACTS.damage || {};
 /** Правила урона по боссу из справочника: { arrows: 'none'|'ender'|'all', ferocityMult?, note, wiki } */
@@ -59,11 +59,14 @@ export const SLAYER_BOSSES = {
   blaze: {
     name: 'Inferno Demonlord', types: ['infernal'],
     tiers: [
-      // босс 2,5M + демоны 2 × 500k; true damage 100 + 5/8/12% Health в секунду, демоны бьют по 2 500
-      { hp: 3_500_000, dps: 2500, trueDps: 100, truePct: 0.08 },
-      { hp: 13_500_000, dps: 8000, trueDps: 100, truePct: 0.10, dagger: true },
-      { hp: 65_000_000, dps: 15_000, trueDps: 100, truePct: 0.10, dagger: true },
-      { hp: 190_000_000, dps: 30_000, trueDps: 100, truePct: 0.25, dagger: true },
+      // Сверено с вики Inferno_Demonlord 23.12.2026: hp = босс + демоны (Quazii и Typhoeus; на T1–T2 один раз,
+      // на T3–T4 дважды — при 2/3 и 1/3 HP: 45M + 4 × 5M, 150M + 4 × 10M);
+      // dps — удар демонов (2 500 / 8 000 / 12 000 / 25 000); trueDps — Immolate в последней фазе (33% HP босса):
+      // по фазам 45/65/115, 65/130/190, 80/160/320, 385/575/955 в секунду (с 10.06.2026 числа, а не доля Health).
+      { hp: 3_500_000, dps: 2500, trueDps: 115 },
+      { hp: 13_500_000, dps: 8000, trueDps: 190, dagger: true },
+      { hp: 65_000_000, dps: 12_000, trueDps: 320, dagger: true },
+      { hp: 190_000_000, dps: 25_000, trueDps: 955, dagger: true },
     ],
   },
 };
@@ -74,8 +77,16 @@ export const BLAZE_DAGGERS = {
   MAWDUST_DAGGER: ['Spirit', 'Crystal'], BURSTMAW_DAGGER: ['Spirit', 'Crystal'], HEARTMAW_DAGGER: ['Spirit', 'Crystal'],
 };
 
-/** Требования тиров кроме «пройди предыдущий»: уровень этого слеера (вики, Spawning) */
-export const TIER_REQ = { zombie: { 5: 7 }, spider: { 5: 7 } };
+/**
+ * Требования тира кроме «пройди предыдущий»: уровень Combat и уровень этого слеера.
+ * Факты справочника: catalog/data/progress-facts.json (requires → slayer_boss:<key>:<tier>, источник — вики Slayer).
+ * @returns {{ combat: number, slayer: number }}
+ */
+export function tierNeeds(key, tier) {
+  const f = PROGRESS_FACTS.requires.find(r => r.to === `slayer_boss:${key}:${tier}`);
+  const lvl = re => Number((f?.needs || []).map(n => n.match(re)?.[1]).find(Boolean) || 0);
+  return { combat: lvl(/^skill:combat:(\d+)$/), slayer: lvl(new RegExp(`^slayer:${key}:(\\d+)$`)) };
+}
 
 /** Цена квеста за тир (вики): у Blaze свои цены, у остальных общие */
 export const QUEST_COST = {

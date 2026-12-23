@@ -90,7 +90,6 @@
  "Minos Inquisitor и King Minos — самые ценные. Убивай их сам: бей быстро, их могут добить другие игроки.": "Minos Inquisitor and King Minos are the most valuable. Kill them yourself and hit fast: other players can finish them off.",
  "Brain Food (с Sphinx) навсегда даёт +1 к выслеживанию нор, съесть можно 5 штук.": "Brain Food (from the Sphinx) permanently gives +1 to burrow tracking; you can eat 5.",
  "У тебя Taming {0}: Daedalus Blade с сильным боевым питомцем бьёт очень хорошо.": "You have Taming {0}: the Daedalus Blade with a strong combat pet hits very hard.",
- "Daedalus Blade сильнее с высоким Taming: качай Taming, пока Diana мэр (Pet XP Buff +35%).": "The Daedalus Blade is stronger with high Taming: level Taming while Diana is mayor (Pet XP Buff +35%).",
  "Твоя статистика: {0} мифических мобов, {1} нор{2}.": "Your stats: {0} mythological mobs, {1} burrows{2}.",
  ", {0} законченных цепочек": ", {0} finished chains",
  "Статистики по ивенту в профиле пока нет.": "No event stats in the profile yet.",
@@ -134,5 +133,10 @@
  "Твоя статистика": "Your stats",
  "Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.{0}{1}{2}": "Without an active Griffin Pet no mobs come out of burrows, and a Common one only gets 2 kinds. Minos Inquisitor (Chimera) appears with a Legendary Griffin.{0}{1}{2}",
  " Common на аукционе ~{0}": " Common on the AH ~{0}",
- "Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.{0}{1}": "Without an active Griffin Pet no mobs come out of burrows, and a Common one only gets 2 kinds. Minos Inquisitor (Chimera) appears with a Legendary Griffin.{0}{1}"
+ "Без активного Griffin Pet мобы из нор не появляются, а на Common доступны только 2 вида. Minos Inquisitor (Chimera) появляется с Legendary Griffin.{0}{1}": "Without an active Griffin Pet no mobs come out of burrows, and a Common one only gets 2 kinds. Minos Inquisitor (Chimera) appears with a Legendary Griffin.{0}{1}",
+ "Купи Griffin у Diana": "Buy a Griffin from Diana",
+ " Редкость потом поднимает Kat.": " Kat raises its rarity later.",
+ "Daedalus Blade сильнее с высоким Taming: качай Taming, пока Diana мэр (Frenzied Growth: +25 Pet Growth).": "Daedalus Blade gets stronger with high Taming: level Taming while Diana is mayor (Frenzied Growth: +25 Pet Growth).",
+ "На Stranded Mythological Ritual недоступен": "Mythological Ritual is unavailable on Stranded",
+ "На этом профиле нет выборов мэра, поэтому Diana и её ивент не появляются.": "This profile has no mayor elections, so Diana and her event never appear."
 }
