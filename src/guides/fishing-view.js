@@ -67,7 +67,7 @@ function rodSlot(ctx, kind, lvl, hotm) {
     if (lvl >= 30 && line !== 'TITAN_LINE') {
       upgrades.push({ item: 'TITAN_LINE', label: tx`Леска: ${ctx.name('TITAN_LINE')}`, price: price('TITAN_LINE'), text: tx`+2 Double Hook Chance: двойной улов существ.${line ? tx` Сейчас: ${ctx.name(line)}.` : ''}` });
     }
-    if (inst.reforge !== ROD_REFORGE.reforge && lvl >= 25) {
+    if (inst.reforge !== ROD_REFORGE.reforge && lvl >= 25 && (ctx.m?.skills?.mining?.level || 0) >= ROD_REFORGE.mining) {
       upgrades.push({ item: ROD_REFORGE.stone, label: tx`Reforge ${ROD_REFORGE.name}`, price: price(ROD_REFORGE.stone), text: tx`${ROD_REFORGE.what}. ${ROD_REFORGE.how}.${inst.reforge ? tx` Сейчас: ${inst.reforge}.` : ''}` });
     }
     for (const e of ROD_ENCHANTS) {

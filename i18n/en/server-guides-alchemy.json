@@ -24,7 +24,6 @@
  "+210 Health и +40 Defense в The End и на Crimson Isle": "+210 Health and +40 Defense in The End and on the Crimson Isle",
  "+30 Fishing Speed (если нет Mushed Glowy Tonic)": "+30 Fishing Speed (without Mushed Glowy Tonic)",
  "Moby: 64 Full Chum Bucket и 80 Glowing Mushroom": "Moby: 64 Full Chum Bucket and 80 Glowing Mushroom",
- "+15 Pet Luck и +0,05x Chocolate в секунду": "+15 Pet Luck and +0.05x Chocolate per second",
  "Chocolate Shop, 1,5 млрд Chocolate": "Chocolate Shop, 1.5B Chocolate",
  "Твои баффы сейчас": "Your buffs now",
  "God Potion действует": "God Potion active",
@@ -202,5 +201,6 @@
  "Самое важное зелье: почти все баффы сразу на {0}. На Bingo за Bits его не купить.": "The most important potion: almost every buff at once for {0}. On Bingo it can't be bought with Bits.",
  "На Bingo Bits у Elizabeth не тратятся: за Bits God Potion не купить": "On Bingo, Bits can't be spent at Elizabeth: God Potion can't be bought with Bits",
  "На Bingo — за Security Quest": "On Bingo — from the Security Quest",
- "Опыт быстрее и +{0} Magic Find.": "Faster XP and +{0} Magic Find."
+ "Опыт быстрее и +{0} Magic Find.": "Faster XP and +{0} Magic Find.",
+ "+0,05x Chocolate в секунду и +1 Cold Resistance": "+0.05x Chocolate per second and +1 Cold Resistance"
 }

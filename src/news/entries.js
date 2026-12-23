@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-fishing', date: '2026-12-23', kind: 'fix', title: 'Fishing и питомцы по патчу 0.28',
+    items: [
+      'Существа Backwater Bayou в гайде [Fishing](guides/fishing) ловятся с Fishing 5, Challenging Rod — у Junker Joel.',
+      'Angler и Lure советуются до V: книги VI после 0.28 не добыть.',
+      'Exp Boost у Zog — 1 000 монет, Mining Exp Boost Uncommon — у Thomas Pickson Jr. в Golemforge.',
+    ],
+  },
+  {
     id: '2026-12-23-modes', date: '2026-12-23', kind: 'fix', title: 'Гайды учитывают тип профиля',
     items: [
       'Ironman, Stranded и Bingo: в шагах «Как это делать» нет советов про Bazaar и аукцион.',

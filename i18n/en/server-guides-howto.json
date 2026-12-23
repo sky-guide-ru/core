@@ -223,7 +223,6 @@
  "Выбери питомца под занятие": "Pick a pet for the activity",
  "Питомец растёт от опыта скилла своего типа: Combat-питомец в бою, Mining-питомец на шахте. Чужой скилл даёт втрое меньше.": "A pet grows from XP of its own skill type: a Combat pet in combat, a Mining pet in the mines. Another skill gives three times less.",
  "Дай ему Exp Boost": "Give it an Exp Boost",
- "Zog в Pet Care (Hub) продаёт Exp Boost за 50–60 тыс.: +20% опыта от своего скилла или +10% от всех.": "Zog in Pet Care (Hub) sells Exp Boosts for 50–60k: +20% XP from its skill or +10% from all.",
  "Заполни слот Exp Share": "Fill the Exp Share slot",
  "Меню /pets → Exp Share: питомец в слоте получает долю опыта активного, даже когда не призван.": "/pets menu → Exp Share: a pet in the slot gets a share of the active pet's XP even when not summoned.",
  "Отдай питомца Fann": "Give a pet to Fann",
@@ -328,5 +327,6 @@
  "Что ковать под твой HotM и ритм заходов — в блоке «Выгодно ковать». Материалы добывай сам и бери из Sacks.": "What to forge for your HotM and visit rhythm — in «Profitable to forge». Gather materials yourself and take them from Sacks.",
  "Собери материалы": "Gather materials",
  "Материалы для крафта добывай сам или бери из Sacks.": "Gather crafting materials yourself or take them from Sacks.",
- "Griffin Feather, Ancient Claw и Mythos Fragment идут на камни Griffin (улучшение у Kat), лопаты и броню.": "Griffin Feather, Ancient Claw and Mythos Fragment go into Griffin stones (upgrades at Kat), spades and armor."
+ "Griffin Feather, Ancient Claw и Mythos Fragment идут на камни Griffin (улучшение у Kat), лопаты и броню.": "Griffin Feather, Ancient Claw and Mythos Fragment go into Griffin stones (upgrades at Kat), spades and armor.",
+ "Zog в Pet Care (Hub) продаёт Exp Boost за 1 000 монет: +15 Pet Growth от своего скилла или +10 от всех (All Skills).": "Zog in Pet Care (Hub) sells Exp Boost for 1,000 coins: +15 Pet Growth from its skill or +10 from all (All Skills)."
 }

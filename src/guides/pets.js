@@ -34,6 +34,8 @@ function ammoniteStage(ctx) {
   const h = hotmLevel(ctx);
   return h >= 7 ? 3 : h >= 4 ? 2 : 1;
 }
+// Без рынка Ammonite только из Forge, а Forge его делает с HotM 4: до этого ступень не советуем
+const ammoniteLock = ctx => ctx?.m?.mode?.market === false && hotmLevel(ctx) < 4;
 function ammoniteWhy(ctx) {
   const h = hotmLevel(ctx);
   if (!h) return null;
@@ -139,7 +141,7 @@ export const PET_LADDERS = {
   fishing: [
     { type: 'DOLPHIN', tier: 4, stage: 1, use: 'Sea Creature Chance', why: '+2,5% Sea Creature Chance и Echolocation: ещё +5 Sea Creature Chance, в Hub вдвое', how: 'Angler Marvin в Hub, редкость — у Kat за Dolphin Charm' },
     // Sea Creature Chance: 5% на 100 уровне + 1% за уровень HotM (вики «Ammonite Pet»): при HotM 10 это 15%, больше всех рыболовных питомцев
-    { type: 'AMMONITE', tier: 4, stage: 1, stageBy: ammoniteStage, whyBy: ammoniteWhy, use: 'Sea Creature Chance', why: 'Sea Creature Chance за уровни HotM, Fishing Speed за уровни Mining и Fishing', how: 'Forge: Helix Fossil + 300 тыс., 3 дня, нужен HotM 4' },
+    { type: 'AMMONITE', tier: 4, stage: 1, stageBy: ammoniteStage, whyBy: ammoniteWhy, lockBy: ammoniteLock, use: 'Sea Creature Chance', why: 'Sea Creature Chance за уровни HotM, Fishing Speed за уровни Mining и Fishing', how: 'Forge: Helix Fossil + 300 тыс., 3 дня, нужен HotM 4' },
     { type: 'SQUID', tier: 4, stage: 2, use: 'опыт Fishing', why: 'Fishing Wisdom: быстрее растёт скилл', how: 'дроп с Inkling (с 8.12.2026 всегда Common), редкость — у Kat за Enchanted Ink Sac', odds: '0,5% за Inkling' },
     { type: 'HERMIT_CRAB', tier: 4, stage: 2, use: 'сокровища и Hotspot', why: 'Treasure Chance, Fishing Speed после сокровища, чаще существа Hotspot', how: 'Junker Joel за 32 Rusty Coin, редкость у Kat' },
     { type: 'FLYING_FISH', tier: 4, stage: 2, use: 'Fishing Speed и урон', why: 'Fishing Speed, Strength и Defense у воды и лавы (Sea Creature Chance не даёт), сильнее с Magma Lord и Diver', how: 'дроп с The Loch Emperor (с 8.12.2026 всегда Common), редкость — у Kat за Enchanted Raw Cod', odds: '5% за Loch Emperor' },
@@ -244,7 +246,7 @@ export function petLadder(ctx, key, opts = {}) {
   for (const r of rows) if (!r.has && !r.covered && !r.event && top >= 2 && r.stage === 1) r.late = true;
   const cost = r => (market ? r.price : r.coins || 0);
   const affordable = r => !cost(r) || cost(r) <= liquid * 0.3;
-  const open = rows.filter(r => !r.has && !r.covered && !r.late && !r.event && !r.onlyOwned);
+  const open = rows.filter(r => !r.has && !r.covered && !r.late && !r.event && !r.onlyOwned && !r.lockBy?.(ctx));
   const next = open.find(r => r.stage < 3 && affordable(r)) || open.find(affordable) || null;
   const best = rows.filter(r => r.has).sort((a, b) => b.stage - a.stage || b.tier - a.tier)[0] || null;
   return { rows, next, best, market, liquid };
