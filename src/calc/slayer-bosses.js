@@ -59,13 +59,14 @@ export const SLAYER_BOSSES = {
   blaze: {
     name: 'Inferno Demonlord', types: ['infernal'],
     tiers: [
-      // Сверено с вики Inferno_Demonlord 23.12.2026: hp = босс + 2 демона (Quazii и Typhoeus);
+      // Сверено с вики Inferno_Demonlord 23.12.2026: hp = босс + демоны (Quazii и Typhoeus; на T1–T2 один раз,
+      // на T3–T4 дважды — при 2/3 и 1/3 HP: 45M + 4 × 5M, 150M + 4 × 10M);
       // dps — удар демонов (2 500 / 8 000 / 12 000 / 25 000); trueDps — Immolate в последней фазе (33% HP босса):
       // по фазам 45/65/115, 65/130/190, 80/160/320, 385/575/955 в секунду (с 10.06.2026 числа, а не доля Health).
       { hp: 3_500_000, dps: 2500, trueDps: 115 },
       { hp: 13_500_000, dps: 8000, trueDps: 190, dagger: true },
-      { hp: 55_000_000, dps: 12_000, trueDps: 320, dagger: true },
-      { hp: 170_000_000, dps: 25_000, trueDps: 955, dagger: true },
+      { hp: 65_000_000, dps: 12_000, trueDps: 320, dagger: true },
+      { hp: 190_000_000, dps: 25_000, trueDps: 955, dagger: true },
     ],
   },
 };
