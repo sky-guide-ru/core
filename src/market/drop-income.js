@@ -2,6 +2,7 @@
 // Общий помощник для боевых методов (слееры, мобы, сундуки данжей и Kuudra); им могут пользоваться и другие категории.
 import { sellValue, DEMAND_SHARE } from './flips.js';
 import { nameOf } from './util.js';
+import { methodMf } from '../calc/magic-find.js';
 
 /** Ниже этого шанса дроп считаем «редким» (удача), выше — «стабильным» доходом. */
 export const RARE_CHANCE = 0.05;
@@ -10,6 +11,27 @@ export const RARE_CHANCE = 0.05;
  * иначе дорогой редкий предмет (Divan's Alloy, Judgement Core) обнулялся бы дневным оборотом.
  */
 export const RARE_PER_HOUR = 1 / 24;
+
+/**
+ * Magic Find [осторожно, хорошо], если профиль игрока не виден. Верх — всё постоянное, что есть в игре (вики Magic_Find, Theoretical Maximum:
+ * 113,5 без мэра), низ — оценка. До 0.27.3 было 60–200: теперь MF множит весь дроп, и такой диапазон завышал доход вдвое.
+ */
+export const MF_RANGE = [20, 110];
+/** Magic Find для расчёта способа id: свой (analysis/money.js) или диапазон; уровни своего Slayer и перк Pathfinder — внутри methodMf */
+export const mfRange = (o, id, m) => (o?.magicFind != null ? [o.magicFind, o.magicFind] : MF_RANGE).map(v => methodMf(id, m, v, o?.perks));
+/** Способы, где дроп падает с мобов и Magic Find входит в формулу (у Diana свой разбор, у мини-боссов и Magma Boss он не действует) */
+export const usesMagicFind = id => /^(slayer-|mobs-)|^(scatha|goblins|crimson-mobs)$/.test(id);
+
+/**
+ * Бросок дропа с Magic Find. С 0.27.3 он множит весь дроп с мобов: шанс × (1 + MF/100), а всё сверх 100% — лишние штуки
+ * (вики Magic_Find#Mechanics). noMf — предмет, на который он не действует (справочник, mob.noMagicFind).
+ * @param {number} chance базовый шанс 0..1
+ * @returns {{ chance: number, mult: number }} шанс 0..1 и во сколько раз больше штук за выпадение
+ */
+export function mfRoll(chance, mf = 0, noMf = false) {
+  const x = noMf ? chance : chance * (1 + Math.max(0, Number(mf) || 0) / 100);
+  return { chance: Math.min(1, x), mult: Math.max(1, x) };
+}
 
 /**
  * Цена одной штуки при продаже: Bazaar ордером или аукцион по реальным продажам; в крайнем случае NPC.
@@ -46,9 +68,9 @@ function instantValue(ctx, id) {
 /**
  * Доход по списку дропов.
  * @param {import('./flips.js').MarketCtx} ctx
- * @param {{ id: string, qty?: number, chance?: number, name?: string }[]} drops qty — среднее число штук, chance — 0..1
+ * @param {{ id: string, qty?: number, chance?: number, name?: string, noMf?: boolean }[]} drops qty — среднее число штук, chance — 0..1
  * @param {{ perHour?: number, cost?: number, magicFind?: number }} [o] perHour — убийств (заходов) в час, cost — расход на одно убийство,
- *   magicFind — повышает шанс редких дропов (меньше 5%) в 1 + MF/100 раз, как в игре
+ *   magicFind — множит дроп в 1 + MF/100 раз (mfRoll), кроме предметов с noMf
  * @returns {{ perKill: number, steadyPerKill: number, rarePerKill: number, perHour: number, cost: number,
  *   rows: object[], unpriced: string[], capped: string[] }}
  */
@@ -59,10 +81,11 @@ export function dropIncome(ctx, drops, o = {}) {
   const rows = [], unpriced = [], capped = [];
   let perKill = 0, steady = 0, rare = 0, hourly = 0;
   for (const d of drops) {
-    const base = d.chance ?? 1, qty = d.qty ?? 1;
-    if (!(base > 0) || !(qty > 0)) continue;
+    const base = d.chance ?? 1;
+    if (!(base > 0) || !((d.qty ?? 1) > 0)) continue;
     const isRare = base < RARE_CHANCE;
-    const chance = isRare ? Math.min(1, base * (1 + mf / 100)) : base;
+    const { chance, mult } = mfRoll(base, mf, d.noMf);
+    const qty = (d.qty ?? 1) * mult;
     const v = unitValue(ctx, d.id);
     const known = nameOf(ctx, d.id);
     const name = known && known !== d.id ? known : d.name || d.id;

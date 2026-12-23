@@ -885,5 +885,11 @@
  "Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей зачищенных комнат.": "Skill in the [score calculator](guides/dungeons#calc) grows with the share of cleared rooms.",
  "Проваленная загадка отнимает 10 очков, Skill не опускается ниже 20.": "A failed puzzle takes 10 points, and Skill never drops below 20.",
  "Restless Cave для Wolf Slayer": "Restless Cave for Wolf Slayer",
- "Гайд Wolf Slayer называет ещё одно место для вызова босса: Restless Cave в Moonglade Marsh.": "The Wolf Slayer guide lists one more place to spawn the boss: Restless Cave in Moonglade Marsh."
+ "Гайд Wolf Slayer называет ещё одно место для вызова босса: Restless Cave в Moonglade Marsh.": "The Wolf Slayer guide lists one more place to spawn the boss: Restless Cave in Moonglade Marsh.",
+ "Magic Find в доходе считается верно": "Magic Find is counted correctly in income",
+ "Уровни Slayer прибавляют [Magic Find](gear#mf) только против своего босса.": "Slayer levels add [Magic Find](gear#mf) only against their own boss.",
+ "У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.": "For Slayers, mobs, worms and goblins in [Money](money), Magic Find now increases all drops, not just rare ones.",
+ "Перк Pathfinder у Aatrox даёт +20 Magic Find, а против боссов Slayer — +40.": "Aatrox's Pathfinder perk gives +20 Magic Find, or +40 against Slayer bosses.",
+ "Доход с Wolf Slayer снова виден": "Wolf Slayer income is visible again",
+ "Исправлена ошибка в расчёте, из-за которой Sven Packmaster в [Заработке](money) стоял без дохода.": "Fixed a calculation error that left Sven Packmaster in [Money](money) without any income."
 }

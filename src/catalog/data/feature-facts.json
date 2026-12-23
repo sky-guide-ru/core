@@ -411,6 +411,12 @@
    "wisdom": 25,
    "magicFind": 10,
    "src": "https://hypixelskyblock.minecraft.wiki/w/Booster_Cookie — Magic Find снижен с +15 до +10 в 0.27.3 (патчноут https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17); сверено 23.12.2026"
+  },
+  "PATHFINDER": {
+   "title": "Pathfinder (Aatrox)",
+   "magicFind": 20,
+   "slayerMagicFind": 40,
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Aatrox — с 0.27.3 +20 Magic Find, на боссах Slayer вдвое больше; сверено 23.12.2026"
   }
  }
 }

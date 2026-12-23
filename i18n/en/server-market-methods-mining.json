@@ -144,5 +144,9 @@
  " Выбранная способность ({0}) в расчёт не входит.": " The selected ability ({0}) is not part of the calculation.",
  "Включай Gemstone Infusion на каждой жиле: камни в инструменте действуют вдвое {0} с из 120.": "Use Gemstone Infusion on every vein: tool gemstones count double for {0} s out of 120.",
  "Считаем {0} (кулдаун 30 с не даёт больше 120). Больше всего дают: {1}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.": "We count {0} (the 30 s cooldown allows no more than 120). Most value comes from: {1}. The Scatha pet (Common only since 01.12.2026) drops from 0.75% of Scathas, so most of the income is its expected price: a short session may not see it.",
- "гоблинов": "goblins"
+ "гоблинов": "goblins",
+ " Дроп умножен на Magic Find {0} (твой).": " Drops are multiplied by Magic Find {0} (yours).",
+ " Magic Find не учтён: в профиле его не видно.": " Magic Find isn't counted: it's not visible in the profile.",
+ "Считаем {0} (кулдаун 30 с не даёт больше 120). Больше всего дают: {1}. Питомец Scatha (с 01.12.2026 только Common) выпадает с 0,75% Scatha без Magic Find, поэтому основная часть дохода — его ожидаемая цена: в коротком отрезке её может не быть.{2}": "We count {0} (the 30 s cooldown allows no more than 120). Most value comes from: {1}. The Scatha pet (Common only since 01.12.2026) drops from 0.75% of Scathas before Magic Find, so most of the income is its expected price: a short session may not see it.{2}",
+ "Считаем {0} сильных гоблинов (Flamethrower, Murderlover, Creeperlobber). Больше всего дают: {1}.{2}": "We count {0} strong goblins (Flamethrower, Murderlover, Creeperlobber). Most value comes from: {1}.{2}"
 }

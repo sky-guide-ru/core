@@ -97,8 +97,9 @@ export function groupName(names) {
 export function mobInfo(cat, mobId) {
   const n = nodeOf(cat, `mob:${mobId}`) || {};
   const isl = n.panorama ? nodeOf(cat, `island:${n.panorama}`) : null;
-  const floors = (cat._spawnIdx?.get(`mob:${mobId}`) || []).filter(f => f.startsWith('floor:')).map(f => f.slice(6));
-  const slayer = (cat._spawnIdx?.get(`mob:${mobId}`) || []).find(f => f.startsWith('slayer_boss:'))?.slice(12) || null;
+  const spawns = spawnIndex(cat).get(`mob:${mobId}`) || [];
+  const floors = spawns.filter(f => f.startsWith('floor:')).map(f => f.slice(6));
+  const slayer = spawns.find(f => f.startsWith('slayer_boss:'))?.slice(12) || null;
   return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: isl.title } : null, floors, slayer };
 }
 

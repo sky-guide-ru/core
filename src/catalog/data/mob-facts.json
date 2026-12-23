@@ -1,9 +1,15 @@
 {
-  "$comment": "Факты мобов, которых нет в NEU и вики-таблицах дропа. alsoKills — другой моб, который появляется рядом при убийстве этого, и шанс на одно убийство (поле mob.alsoKills). summonItem/summonCount/summonWhere — чем и где призывают босса (ребро summons от вещи к мобу), spawnChance — шанс, что выпадет этот вариант, spawnNote — уточнение. Ender Dragon: вики hypixelskyblock.minecraft.wiki/w/Ender_Dragon, сверено 2026-12-12 (8 Summoning Eye на алтаре Dragon's Nest; 6 вариантов по 16%, Superior 4%).",
+  "$comment": "noMagicFind — предметы моба, на которые Magic Find не действует (таблицы Mob Drops вики, пометка ignores_magic_find, сверено 2026-12-23; у Vanquisher — фраза «The Nether Stars from the main loot pool are not affected by Looting», Looting с 0.27.3 и есть Magic Find). Факты мобов, которых нет в NEU и вики-таблицах дропа. alsoKills — другой моб, который появляется рядом при убийстве этого, и шанс на одно убийство (поле mob.alsoKills). summonItem/summonCount/summonWhere — чем и где призывают босса (ребро summons от вещи к мобу), spawnChance — шанс, что выпадет этот вариант, spawnNote — уточнение. Ender Dragon: вики hypixelskyblock.minecraft.wiki/w/Ender_Dragon, сверено 2026-12-12 (8 Summoning Eye на алтаре Dragon's Nest; 6 вариантов по 16%, Superior 4%).",
   "ZEALOT_MONSTER": {
     "alsoKills": {
       "ZEALOT_SPECIAL_MONSTER": 0.002381
     }
+  },
+  "ZEALOT_SPECIAL_MONSTER": {
+    "noMagicFind": [
+      "SUMMONING_EYE"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Special_Zealot"
   },
   "PROTECTOR_ENDER_DRAGON_BOSS": {
     "summonItem": "SUMMONING_EYE",
@@ -54,5 +60,261 @@
     "spawnChance": 0.04,
     "spawnNote": "каждый Summoning Eye с Recombobulator 3000 поднимает шанс: 1 глаз — 12.5%, все 8 — 100%",
     "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon"
+  },
+  "BARBARIAN_DUKE_X_MINIBOSS": {
+    "noMagicFind": [
+      "ESSENCE_CRIMSON",
+      "PORK",
+      "ENCHANTED_PORK",
+      "LEATHER_CLOTH",
+      "MAGMA_URCHIN",
+      "KUUDRA_HOT_TIER_KEY",
+      "KUUDRA_TIER_KEY",
+      "FLAMING_FIST",
+      "VICIOUS;3"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Barbarian_Duke_X"
+  },
+  "MAGE_OUTLAW_MINIBOSS": {
+    "noMagicFind": [
+      "ESSENCE_CRIMSON",
+      "GLOWSTONE_DUST",
+      "ENCHANTED_GLOWSTONE_DUST",
+      "SPELL_POWDER",
+      "KUUDRA_HOT_TIER_KEY",
+      "KUUDRA_TIER_KEY",
+      "MAGMA_URCHIN",
+      "FIRE_FREEZE_STAFF",
+      "WAND_OF_STRENGTH",
+      "COUNTER_STRIKE;5"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Mage_Outlaw"
+  },
+  "LUNAR_MOTH_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_SUNFLOWER",
+      "ENCHANTED_MOONFLOWER",
+      "ENCHANTED_WILD_ROSE"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Lunar_Moth"
+  },
+  "MAGMA_CUBE_BOSS": {
+    "noMagicFind": [
+      "MAGMA_CREAM",
+      "MOLTEN_CUBE",
+      "MAGMA_CUBE;0",
+      "ENCHANTED_MAGMA_CREAM",
+      "COMPACT_OOZE",
+      "REKINDLED_EMBER_FRAGMENT",
+      "MAGMA_URCHIN",
+      "KUUDRA_HOT_TIER_KEY",
+      "KUUDRA_TIER_KEY",
+      "FIRE_FURY_STAFF",
+      "ESSENCE_CRIMSON"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Magma_Boss"
+  },
+  "ASHFANG_MINIBOSS": {
+    "noMagicFind": [
+      "BLAZE_ROD",
+      "ENCHANTED_BLAZE_POWDER",
+      "LUMINO_FIBER",
+      "KUUDRA_HOT_TIER_KEY",
+      "KUUDRA_TIER_KEY",
+      "MAGMA_URCHIN",
+      "FIRE_VEIL_WAND",
+      "ESSENCE_CRIMSON"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ashfang"
+  },
+  "BLADESOUL_MINIBOSS": {
+    "noMagicFind": [
+      "ESSENCE_CRIMSON",
+      "COAL",
+      "ENCHANTED_COAL",
+      "HALLOWED_SKULL",
+      "MAGMA_URCHIN",
+      "KUUDRA_HOT_TIER_KEY",
+      "KUUDRA_TIER_KEY",
+      "RAGNAROCK_AXE"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Bladesoul"
+  },
+  "FLIPFLOPPER_CREATURE": {
+    "noMagicFind": [
+      "ATTRIBUTE_SHARD_GOLDEN_FROG;1"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Flipflopper"
+  },
+  "RAT_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_PUMPKIN"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Rat"
+  },
+  "FIELD_MOUSE_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_WHEAT",
+      "ENCHANTED_PUMPKIN",
+      "ENCHANTED_RED_MUSHROOM",
+      "ENCHANTED_BROWN_MUSHROOM",
+      "ENCHANTED_CACTUS_GREEN",
+      "ENCHANTED_SUGAR",
+      "ENCHANTED_COCOA",
+      "ENCHANTED_NETHER_STALK",
+      "ENCHANTED_CARROT",
+      "ENCHANTED_POTATO",
+      "ENCHANTED_MELON",
+      "PLANT_MATTER",
+      "COMPOST",
+      "CHEESE_FUEL",
+      "JELLY",
+      "HONEY_JAR",
+      "DUNG"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Field_Mouse"
+  },
+  "BAL_BOSS": {
+    "noMagicFind": [
+      "FLAWED_RUBY_GEM",
+      "FLAWED_TOPAZ_GEM",
+      "YOGGIE",
+      "BAL;0"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Bal"
+  },
+  "MOTH_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_COCOA"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Moth"
+  },
+  "EARTHWORM_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_MELON"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Earthworm"
+  },
+  "FLY_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_WHEAT"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fly"
+  },
+  "MOSQUITO_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_SUGAR"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Mosquito"
+  },
+  "LOCUST_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_POTATO"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Locust"
+  },
+  "BEETLE_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_NETHER_STALK"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Beetle"
+  },
+  "SLUG_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_RED_MUSHROOM",
+      "ENCHANTED_BROWN_MUSHROOM"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Slug"
+  },
+  "MITE_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_CACTUS_GREEN"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Mite"
+  },
+  "PRAYING_MANTIS_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_WILD_ROSE"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Praying_Mantis"
+  },
+  "LEECH_SUPREME_BOSS": {
+    "noMagicFind": [
+      "LEECH_SUPREME_FRAGMENT"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Leech_Supreme"
+  },
+  "DRAGONFLY_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_SUNFLOWER"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Dragonfly"
+  },
+  "CRICKET_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_CARROT"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Cricket"
+  },
+  "BACTE_BOSS": {
+    "noMagicFind": [
+      "BACTE_FRAGMENT"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Bacte"
+  },
+  "FIREFLY_CREATURE": {
+    "noMagicFind": [
+      "ENCHANTED_MOONFLOWER"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Firefly"
+  },
+  "ARACHNE_BOSS": {
+    "noMagicFind": [
+      "ESSENCE_SPIDER",
+      "DARK_QUEENS_SOUL_DROP"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Arachne"
+  },
+  "WIKI_ARACHNE_LOWER_TIER": {
+    "noMagicFind": [
+      "ATTRIBUTE_SHARD_SPIDER_ESSENCE;1",
+      "ESSENCE_SPIDER"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Arachne"
+  },
+  "WIKI_ARACHNE_HIGHER_TIER": {
+    "noMagicFind": [
+      "DARK_QUEENS_SOUL_DROP",
+      "ATTRIBUTE_SHARD_SPIDER_ESSENCE;1",
+      "ESSENCE_SPIDER"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Arachne"
+  },
+  "WIKI_GHOSTFLY": {
+    "noMagicFind": [
+      "GHOSTFLY_SOUL"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Ghostfly"
+  },
+  "BROOD_MOTHER_MINIBOSS": {
+    "noMagicFind": [
+      "SPIDER_TALISMAN"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Broodmother"
+  },
+  "PUDDLE_JUMPER_SC": {
+    "noMagicFind": [
+      "PUDDLE_JUMPER_BRONZE",
+      "PUDDLE_JUMPER_SILVER",
+      "PUDDLE_JUMPER_GOLD",
+      "PUDDLE_JUMPER_DIAMOND"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Puddle_Jumper"
+  },
+  "VANQUISHER_MONSTER": {
+    "noMagicFind": [
+      "CORRUPTED_NETHER_STAR"
+    ],
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Vanquisher"
   }
 }

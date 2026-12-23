@@ -23,7 +23,7 @@ const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 /**
  * Личный слой вики: что у игрока есть, уровни, Magic Find и Pet Luck — одним небольшим куском (/api/part/wiki).
  * owned — id карточек справочника (питомцы как TYPE;N, N — редкость 0…5), включая Accessory Bag.
- * mf — из magicFind() («Снаряжение»): итог, источники и баффы на время (активные прибавляются к шансу).
+ * mf — из magicFind() («Снаряжение»): итог, источники и баффы на время (активные прибавляются к шансу); slayers — MF только против своего босса.
  */
 export function wikiMe(m, { mf = null, petLuck = 0 } = {}) {
   if (!m) return null;
@@ -35,7 +35,7 @@ export function wikiMe(m, { mf = null, petLuck = 0 } = {}) {
     sb: m.sbLevel != null ? Math.floor(m.sbLevel) : null,
     player: playerFromMember(m),
     owned: [...owned].sort(),
-    mf: mf ? { total: mf.total, cap: mf.cap, sources: (mf.sources || []).map(s => ({ key: s.key, label: s.label, mf: s.mf })), temp } : null,
+    mf: mf ? { total: mf.total, cap: mf.cap, sources: (mf.sources || []).map(s => ({ key: s.key, label: s.label, mf: s.mf })), temp, slayers: mf.slayers || {} } : null,
     petLuck: Math.max(0, Math.round(petLuck || 0)),
   };
 }

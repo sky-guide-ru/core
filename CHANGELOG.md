@@ -10,6 +10,12 @@
 - guides/after (museum): цели без выдумок (вехи, Borrowing).
 - catalog/data/stage-facts: Uncommon Growth Boost у Zog — только Combat (вики Zog, *_Growth_Boosts); Uncommon Farming — гость Garden Hungry Hiker.
 - guides/glossary, terms: «−14» за загадку → −10, Skill с комнатами; Sven в словаре — Restless Cave и тиры до V. warps: `/warp crystals` — свиток выдаётся сам (`auto`), `nuc`/`cn` → Nucleus, `restless_cave`.
+- market/drop-income `mfRoll`: Magic Find с 0.27.3 множит весь дроп с мобов, сверх 100% — лишние штуки (вики Magic_Find#Mechanics); раньше — только шанс ниже 5%. Читают слееры, мобы, черви и гоблины (methods/mining, раньше без Magic Find), мобы Crimson Isle, «Деньги» в гайдах Slayer.
+- catalog/data/mob-facts `noMagicFind`: на что Magic Find не действует (вики, `ignores_magic_find`) — 32 моба: мини-боссы Crimson Isle, Magma Boss, Summoning Eye со Special Zealot, Nether Star с Vanquisher, культуры Pests, Arachne, Bal и другие. market/loot-view и wiki/world (`drops[].noMf`, сундуки Catacombs и Rift тоже).
+- calc/magic-find: уровни Slayer дают Magic Find только против своего босса — в `total` и `goal` не входят, лежат в `slayers` и `situational`; `mfAgainstSlayer`, `methodMf`. wiki/player отдаёт `mf.slayers`. В доход входят действующие Booster Cookie и зелье.
+- catalog/buffs `PATHFINDER_BUFF`: перк Aatrox — +20 Magic Find, на боссах Slayer +40 (вики); раньше «Заработок» умножал доход на 1,1. Профиля не видно — Magic Find 20–110 вместо 60–200 (вики Theoretical Maximum).
+- market/methods/combat: темп Sven Packmaster T5 (оценка) — без него весь Wolf Slayer оставался без дохода; тир без темпа пропускается, а не роняет остальные.
+- wiki/ways `mobInfo`: шаг «Slayer-квест» и этаж босса на странице моба есть и до первого открытия карточки вещи (индекс призыва собирался только там).
 
 ## 0.5.117
 - catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.
