@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.118
+## 0.5.119
 - guides/dungeons-rooms `dungeonScore`: Skill = 20 + 80 × доля комнат − 10 × загадки − 2 × смерти, минимум 20 (вики Dungeon_Score; было 100 − 14 × загадки, без комнат). Тот же расчёт в web DungeonTools.
 - guides/combat/data: Wolf Slayer — ещё Restless Cave в Moonglade Marsh (0.28); advisor/rules/combat берёт «где фармить» оттуда же (копия `SLAYER_WHERE` удалена).
 - guides/warps: свитки по вики Travel_Scrolls — Howling Cave Rare с Pack Spirit, Restless Cave, Crystal Hollows (сам) и Crystal Nucleus (/warp nucleus, cn) раздельно, Museum Milestone 5, Bayou Chapter 2.
@@ -10,6 +10,8 @@
 - guides/after (museum): цели без выдумок (вехи, Borrowing).
 - catalog/data/stage-facts: Uncommon Growth Boost у Zog — только Combat (вики Zog, *_Growth_Boosts); Uncommon Farming — гость Garden Hungry Hiker.
 - guides/glossary, terms: «−14» за загадку → −10, Skill с комнатами; Sven в словаре — Restless Cave и тиры до V. warps: `/warp crystals` — свиток выдаётся сам (`auto`), `nuc`/`cn` → Nucleus, `restless_cave`.
+
+## 0.5.118
 - market/drop-income `mfRoll`: Magic Find с 0.27.3 множит весь дроп с мобов, сверх 100% — лишние штуки (вики Magic_Find#Mechanics); раньше — только шанс ниже 5%. Читают слееры, мобы, черви и гоблины (methods/mining, раньше без Magic Find), мобы Crimson Isle, «Деньги» в гайдах Slayer.
 - catalog/data/mob-facts `noMagicFind`: на что Magic Find не действует (вики, `ignores_magic_find`) — 32 моба: мини-боссы Crimson Isle, Magma Boss, Summoning Eye со Special Zealot, Nether Star с Vanquisher, культуры Pests, Arachne, Bal и другие. market/loot-view и wiki/world (`drops[].noMf`, сундуки Catacombs и Rift тоже).
 - calc/magic-find: уровни Slayer дают Magic Find только против своего босса — в `total` и `goal` не входят, лежат в `slayers` и `situational`; `mfAgainstSlayer`, `methodMf`. wiki/player отдаёт `mf.slayers`. В доход входят действующие Booster Cookie и зелье.
