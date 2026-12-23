@@ -74,8 +74,9 @@ export function hotmLevel(xp) {
   return levelFrom(xp || 0, table, table.length);
 }
 
-export function hotfLevel(xp) {
-  const table = neu.constants.leveling?.HOTF || [0, 3000, 9000, 25000, 60000, 100000, 150000, 200000];
+/** Уровень HotF. Таблица — опыт на каждый уровень, не накопленный: до 8 уровня всего 547 000. */
+export function hotfLevel(xp, t) {
+  const table = t || neu.constants.leveling?.HOTF || [0, 3000, 9000, 25000, 60000, 100000, 150000, 200000];
   return levelFrom(xp || 0, table, table.length);
 }
 
