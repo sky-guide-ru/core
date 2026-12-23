@@ -34,5 +34,15 @@
  "⚠️ {0} в настройках Hypixel выключен доступ к инвентарю через API, поэтому снаряжение, аксессуары, деньги и план здесь неполные.{1}Включить: в игре {2}, затем подождать пару минут.": "⚠️ {0} has inventory API access turned off in the Hypixel settings, so gear, accessories, money and the plan are incomplete here.{1}To enable it: in the game {2}, then wait a couple of minutes.",
  "У тебя": "You have",
  "У {0}": "{0} has",
- "{0} в настройках Hypixel выключен доступ к инвентарю через API, поэтому снаряжение, аксессуары, деньги и план здесь неполные.{1}Включить: в игре {2}, затем подождать пару минут.": "{0} has inventory API access turned off in the Hypixel settings, so gear, accessories, money and the plan are incomplete here.{1}To enable it: in the game {2}, then wait a couple of minutes."
+ "{0} в настройках Hypixel выключен доступ к инвентарю через API, поэтому снаряжение, аксессуары, деньги и план здесь неполные.{1}Включить: в игре {2}, затем подождать пару минут.": "{0} has inventory API access turned off in the Hypixel settings, so gear, accessories, money and the plan are incomplete here.{1}To enable it: in the game {2}, then wait a couple of minutes.",
+ "скиллы": "skills",
+ "снаряжение, аксессуары и вещи": "gear, accessories and items",
+ "вещи в Personal Vault": "items in the Personal Vault",
+ "Сайт видит твой профиль не целиком": "The site can't see your whole profile",
+ "Сайт видит профиль {0} не целиком": "The site can't see the whole profile of {0}",
+ "Пока нет данных: раздел выключен или в нём ещё пусто": "No data yet: the section is off or still empty",
+ "Не видно: {0}. Поэтому план и «Заработок» здесь неполные.{1}": "Not visible: {0}. So the plan and \"Money making\" are incomplete here.{1}",
+ " Это настройка самого игрока: попроси его включить.": " This is the player's own setting: ask them to turn it on.",
+ "Как включить": "How to turn on",
+ "Проверить снова": "Check again"
 }

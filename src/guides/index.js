@@ -38,6 +38,7 @@ import alchemy from './alchemy.js';
 import bestiary from './bestiary.js';
 import taming from './taming.js';
 import reforges from './reforges.js';
+import setup from './setup.js';
 import { tx } from '../../i18n/msg.js';
 
 export const GUIDES = [
@@ -70,6 +71,7 @@ export const GUIDES = [
   enchanting,
   alchemy,
   taming,
+  setup,
 ];
 
 export const GROUPS = {

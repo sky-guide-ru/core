@@ -16,5 +16,7 @@
  "Открыть профиль": "Open profile",
  "В игре должен быть включён доступ к API: SkyBlock Menu → Settings → API Settings.": "API access must be enabled in the game: SkyBlock Menu → Settings → API Settings.",
  "Вики предметов": "Item wiki",
- "Вход": "Log in"
+ "Вход": "Log in",
+ "Первый раз в SkyBlock?": "New to SkyBlock?",
+ "Чтобы сайт увидел профиль целиком, проверь в игре, что доступ для сайтов включён. Как это сделать →": "For the site to see your whole profile, check in game that access for sites is on. How to do it →"
 }

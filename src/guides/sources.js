@@ -45,6 +45,7 @@ const WIKI_EXTRA = {
   taming: ['Taming', 'Pets', 'Pet Items', 'Fann', 'Pet Food', 'Kat', 'George'],
   carnival: ['Carnival', 'Carnival Ticket', 'Foxy'],
   spook: ['Primal Fear', 'Fear', 'Great Spook Armor'],
+  setup: ['SkyBlock Menu'],
 };
 
 // Проверено 23.11.2026 через oEmbed YouTube: видео открыто, название и канал ниже — как отдаёт YouTube.

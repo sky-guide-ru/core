@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.125
+- parse/api-access (новое): `apiAccess` — какие переключатели API Settings видны сайту (Skills, Collections, Inventory, Personal Bank Vault, Museum) и Banking API: 'on' | 'off' | 'unknown'. «Нет данных» считается выключенным только с SkyBlock Level 5 (у нового профиля там пусто); музей — только 'on' или 'unknown'. В `member.apiAccess` (уходит в /api/state).
+- guides/setup (новое): гайд «Подключить профиль к сайту» — шаги по меню игры (по вики Settings, SkyBlock Menu, Commands), частые проблемы и что сайт видит у игрока. Новость и перевод.
+
 ## 0.5.124
 - market/activity-stats `coldRun`, `tunnelCold`: холод Glacite Tunnels в темпе Onyx, Aquamarine, Citrine, Peridot, Umber, Tungsten и Glacite по Cold Resistance (`coldPerks`: вещи с Ice Cold, Warm Heart, Frozen Skin, Reaper Pepper, Wumpa Shard); правила и источники — `mining-facts → cold`; в тексте — чем поднять Cold Resistance.
 - parse/profile: `reaperPeppers` из уже загруженного профиля.
