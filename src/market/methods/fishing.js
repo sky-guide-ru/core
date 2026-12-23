@@ -286,12 +286,13 @@ export const FISHING_METHODS = [
   },
   {
     id: 'fish-water', title: 'Обычная вода: Water Hydra', tag: 'Fishing', mode: 'active',
-    desc: 'Рыбалка в любой воде (обычно у Hub или на своём острове). Денег немного: главное — опыт Fishing, Sponge, книги вроде Luck of the Sea VI и голова Water Hydra.',
+    desc: 'Рыбалка в воде Hub. Денег немного: главное — опыт Fishing, Sponge, Hydra Heart и голова Water Hydra.',
     req: m => [need('Fishing', fishingLvl(m), 1),
       { text: 'Водная удочка (Rod of the Sea, Rod of Legends)', ok: hasAny(m, WATER_RODS), soft: true, buy: ['ROD_OF_THE_SEA'] }],
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water'], pace: 'water', bait: 'WHALE_BAIT',
-      intro: 'На своём острове шанс Sea Creature ниже, поэтому лови в Hub.' }),
-    drops: ['WATER_HYDRA_HEAD', 'ENCHANTMENT_LUCK_OF_THE_SEA_6', 'SPONGE', 'FISH_AFFINITY_TALISMAN'],
+    // С 0.28 Hub Sea Creatures (Water Hydra и др.) ловятся только в Hub: зона hub + обычная вода
+    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'hub'], pace: 'water', bait: 'WHALE_BAIT',
+      intro: 'Water Hydra и другие Hub Sea Creatures ловятся только в воде Hub.' }),
+    drops: ['WATER_HYDRA_HEAD', 'HYDRA_HEART', 'SPONGE', 'GLISTENING_SCALE'],
   },
   {
     id: 'fish-hollows', title: 'Crystal Hollows: черви и лава Magma Fields', tag: 'Fishing', mode: 'active',
@@ -316,7 +317,7 @@ export const FISHING_METHODS = [
       { text: 'Остров Galatea открыт', ok: false, unknown: true, have: 'по профилю не видно' }],
     compute: (ctx, m) => fishCompute(ctx, m, { zones: ['galatea'], pace: 'galatea', bait: 'WHALE_BAIT',
       intro: 'Лимит Sea Creatures на сервере Galatea ниже обычного (около 30), в людных лобби меньше поймаешь.' }),
-    drops: ['MANGCORE', 'DIVER_FRAGMENT', 'VIBRANT_CORAL', 'MOUND_OF_SEAGRASS', 'FLYING_FISH;4'],
+    drops: ['MANGCORE', 'DIVER_FRAGMENT', 'VIBRANT_CORAL', 'MOUND_OF_SEAGRASS', 'FLYING_FISH;0'],
   },
   {
     id: 'fish-spooky', title: 'Spooky Festival: Grim Reaper и конфеты', tag: 'Fishing', mode: 'active',
@@ -333,7 +334,7 @@ export const FISHING_METHODS = [
     req: (m, o) => [need('Fishing', fishingLvl(m), 1), eventReq(o, 'winter', "Открыт Jerry's Workshop")],
     compute: (ctx, m) => fishCompute(ctx, m, { zones: ['winter'], pace: 'winter', bait: null,
       intro: 'Лови в воде пещеры острова.' }),
-    drops: ['ESSENCE_ICE', 'RED_GIFT', 'BABY_YETI;3', 'HILT_OF_TRUE_ICE', 'ENCHANTMENT_PROSPERITY_1'],
+    drops: ['ESSENCE_ICE', 'RED_GIFT', 'BABY_YETI;0', 'HILT_OF_TRUE_ICE', 'ENCHANTMENT_PROSPERITY_1'],
   },
   {
     id: 'fish-festival', title: 'Fishing Festival: акулы', tag: 'Fishing', mode: 'active',
@@ -350,7 +351,7 @@ export const FISHING_METHODS = [
     compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'festival'], pace: 'festival', bait: 'SHARK_BAIT',
       weightMul: { festival: hasAny(m, ['SHARK_SCALE_CHESTPLATE']) ? 1.25 : 1 },
       intro: hasAny(m, ['SHARK_SCALE_CHESTPLATE']) ? 'Посчитано с твоей Shark Scale Armor: акулы на 25% чаще.' : 'Shark Scale Armor сделала бы акул на 25% чаще.' }),
-    drops: ['GREAT_WHITE_SHARK_TOOTH', 'TIGER_SHARK_TOOTH', 'SHARK_FIN', 'MEGALODON;4'],
+    drops: ['GREAT_WHITE_SHARK_TOOTH', 'TIGER_SHARK_TOOTH', 'SHARK_FIN', 'MEGALODON;0'],
   },
   {
     id: 'trophy', title: 'Trophy Fishing', tag: 'Fishing', mode: 'active',

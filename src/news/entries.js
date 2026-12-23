@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-fishmoney', date: '2026-12-23', kind: 'fix', title: 'Заработок на рыбалке по патчу 0.28',
+    items: [
+      'Доход с рыбалки в [Заработке](money) считается без Angler VI и Lure VI: с существ они больше не падают.',
+      'Water Hydra и другие существа Hub ловятся только в Hub, Backwater Bayou — с Fishing 5.',
+      'Megalodon, Flying Fish, Baby Yeti и Magma Cube падают только Common, шансы обновлены.',
+    ],
+  },
+  {
     id: '2026-12-23-advice', date: '2026-12-23', kind: 'fix', title: 'Точнее советы и требования',
     items: [
       '[Путь](roadmap/route) узнаёт броню и оружие со звёздами и не советует купить их снова.',
