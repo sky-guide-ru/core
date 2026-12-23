@@ -873,5 +873,8 @@
  "Слоты сумки за Redstone в [Аксессуарах](accessories) и рецепты Alchemy учитывают сбор всего коопа.": "Bag slots from Redstone in [Accessories](accessories) and Alchemy recipes count what the whole co-op collected.",
  "Точнее «Что продать» и аксессуары": "More accurate “What to sell” and accessories",
  "Зелья больше не попадают в [«Что продать»](stash/sell) под одной общей ценой.": "Potions no longer appear in [“What to sell”](stash/sell) under one shared price.",
- "Аксессуары, которых нет на аукционе, в [Аксессуарах](accessories#acc-planner) стоят отдельно и не занимают бюджет.": "In [Accessories](accessories#acc-planner), items missing from the Auction House are listed separately and don't use the budget."
+ "Аксессуары, которых нет на аукционе, в [Аксессуарах](accessories#acc-planner) стоят отдельно и не занимают бюджет.": "In [Accessories](accessories#acc-planner), items missing from the Auction House are listed separately and don't use the budget.",
+ "Гайды для профиля Stranded": "Guides for Stranded profiles",
+ "Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.": "Steps in [guides](guides) explain how to summon the right NPC via Island NPCs and show the requirement.",
+ "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable."
 }

@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-stranded', date: '2026-12-23', kind: 'better', title: 'Гайды для профиля Stranded',
+    items: [
+      'Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.',
+      'Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.',
+    ],
+  },
+  {
     id: '2026-12-23-share', date: '2026-12-23', kind: 'fix', title: 'Карточка профиля рисуется без зависаний',
     items: ['Исправлен сбой, из-за которого [карточка профиля](overview#share) не показывала выбранные плитки и не сохранялась.'],
   },
