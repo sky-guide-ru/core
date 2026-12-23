@@ -10,6 +10,12 @@ import { fossilSections } from './fossil.js';
 import { NUCLEUS_CRYSTALS, OTHER_CRYSTALS } from './crystals.js';
 import { corpseGuide } from './corpses.js';
 import { MINING_EVENTS } from '../calendar/mining.js';
+import PROGRESS_FACTS from '../catalog/data/progress-facts.json' with { type: 'json' };
+
+// Вход в Crystal Hollows — требования из справочника (progress-facts: island:crystal_hollows → Mining 12 и HotM 4)
+const CH_NEEDS = (PROGRESS_FACTS.requires.find(r => r.to === 'island:crystal_hollows')?.needs || []).reduce((o, n) => {
+  const x = /^(?:skill:mining|hotm):(\d+)$/.exec(n); if (x) o[n.startsWith('hotm') ? 'hotm' : 'mining'] = Number(x[1]); return o;
+}, { hotm: 0, mining: 0 });
 import { fetchurPuzzlerSection, liveCtx } from '../analysis/daily-npcs.js';
 import { commissionGuide } from './commissions.js';
 import { unlockLevelsView, branchStagesView } from './branch-view.js';
@@ -127,7 +133,9 @@ export default {
     const cr = mi.crystals || {};
     const nucleusRuns = Math.min(...NUCLEUS_CRYSTALS.map(([k]) => cr[k]?.placed || 0));
     const missing = NUCLEUS_CRYSTALS.filter(([k]) => cr[k]?.state !== 'FOUND' && cr[k]?.state !== 'PLACED');
-    if (nucleusRuns < 1) {
+    // Stranded не попадает в Crystal Hollows (только Private Island и Garden, вики Stranded)
+    const chOpen = m.mode?.id !== 'island' && lvl >= CH_NEEDS.hotm && (skill?.level || 0) >= CH_NEEDS.mining;
+    if (nucleusRuns < 1 && chOpen) {
       next.push({ title: 'Пройди первый Crystal Nucleus', priority: 58, why: 'Собери 5 кристаллов и поставь их в Crystal Nucleus в центре Crystal Hollows: это открывает сундук с частями Divan, гемами и Powder. Где искать: в разделе «Crystal Hollows».' });
     }
 

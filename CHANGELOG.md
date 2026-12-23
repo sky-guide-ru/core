@@ -8,6 +8,33 @@
 - guides/howto (Taming): Exp Boost у Zog — 1 000 монет, +15 / +10 Pet Growth. guides/taming: Farming Exp Boost Rare — SkyMart за 100 Copper, Mining Exp Boost Uncommon — Thomas Pickson Jr. в Golemforge, 10 000 (справочник npc_shop).
 - guides/pets: Ammonite без рынка не советуется до HotM 4 (`lockBy`: из Forge только с HotM 4).
 
+## 0.5.106
+- guides/howto `howtoSection(id, mode)`: шаги с Bazaar и аукционом помечены `market(step, alt)` — без рынка (Ironman, Stranded, Bingo) заменяются или убираются (Forge, Minions, Essence, Dungeons-дроп, Diana); «Купи God Potion за Bits» — не на Bingo (`notBingo`, вики Booster_Cookie). guides/index передаёт `member.mode`.
+- guides/alchemy: на Bingo God Potion не за Bits (подсказки и таблица «Где взять»).
+- Stranded (только Private Island и Garden, вики Stranded): Trophy — шаг «Crimson Isle недоступен», Mining — без Crystal Nucleus. Alchemy на Bingo: Booster Cookie — за Security Quest (вики Booster_Cookie).
+- guides/mining: «Пройди первый Crystal Nucleus» — только с входом в Crystal Hollows (Mining 12 и HotM 4 из справочника, progress-facts `island:crystal_hollows`).
+- guides/trophy: до Combat 22 (вход на Crimson Isle из справочника) и без пойманных Trophy Fish — один шаг «Открой Crimson Isle», без советов про лаву.
+
+## 0.5.105
+- guides/diana-view `dianaMoney`: первая нора цепочки — только стрелка (вики Griffin_Burrows), доход со 100 нор × (цепочка − 1) / цепочка (`filledShare`: Ancestral 3/4, Archaic 5/6, Deific 7/8; Erudite +2 норы не учитывается). Раньше доход был завышен на 33 / 20 / 14%. market/methods (Diana) — то же, и без Griffin.
+- guides/diana-view `mobsView`: без Griffin мобы не «выходят у тебя» и без «у тебя N%», плашка «нужен Griffin <редкость>». `griffinView`: Taming для улучшения у Kat — из справочника (`kat.reqNode`), плашка «нужен Taming N», если не хватает.
+- guides/diana: на Stranded (нет выборов мэра — вики Stranded) вместо шагов один: «Mythological Ritual недоступен».
+- guides/diana: без рынка (Ironman, Stranded, Bingo) шаг «Купи Griffin у Diana», редкость — у Kat (не «лучше Legendary»); перк Diana после 0.28 — Frenzied Growth +25 Pet Growth вместо Pet XP Buff +35%.
+- guides/howto (Diana): «первая нора — стрелка, в каждой следующей сокровище или моб» вместо «в конце цепочки».
+
+## 0.5.104
+- calc/slayer-bosses: Inferno Demonlord — true damage Immolate теперь число в секунду по последней фазе боя (115 / 190 / 320 / 955, вики Inferno_Demonlord с 10.06.2026), а не 100 + доля Health; удар демонов III и IV — 12 000 и 25 000.
+- calc/kit: `truePct` убран из `fight`, время, которое надо продержаться, — 6 с для всех боссов.
+- calc/slayer-bosses `tierNeeds(key, tier)`: Combat и уровень слеера для тира — из справочника (catalog/data/progress-facts.json); `TIER_REQ` (без Wolf T5) убран. calc/slayer-ready: тир закрыт без нужного Combat (`needCombat`), советчик пишет «T3 откроется на Combat 10».
+- guides/slayers: `TIER_LEVEL` убран, тир разрешён по `tierNeeds` (Combat и уровень слеера из справочника); guides/slayer-view `tiersView`: тир без Combat закрыт, в «Нужно» — «Combat N».
+
+## 0.5.103
+- guides/pets `petWay`: «где взять» и шанс у питомцев лестниц — из справочника (дроп или NPC + шаги Kat: монеты, материалы, время, Taming), с учётом режима профиля; крафт и Forge, а также NPC без шагов Kat — текст лестницы, как раньше. После 0.28 (08.12.2026) выбиваемые питомцы падают Common, редкость поднимает Kat (вики Ghoul Pet, Tarantula Pet, Squid Pet, Flying Fish Pet, Slug Pet, Enderman Pet).
+- guides/pets: тексты-запасные по 0.28 — Ghoul, Tarantula (не с Broodmother), Squid (с Inkling), Flying Fish, Slug, Enderman (без Voidling Fanatic); Dolphin — Angler Marvin, +2,5% Sea Creature Chance и Echolocation (вики Dolphin Pet); Megalodon — Common 2,5% с Great White Shark, `way: false` (в справочнике ещё дроп Epic/Legendary с Tiger Shark из NEU); у Ammonite убрано сравнение «Dolphin +5%, Megalodon +10%».
+- catalog/data/pet-facts: Tarantula, Common → Epic у Kat — 400 000 монет (50 000 + 100 000 + 250 000, вики Tarantula Pet), вместо «монеты вики не пишет».
+- news: «Питомцы: где взять после 0.28» (RU и EN); i18n/en: новые строки питомцев.
+
+
 
 ## 0.5.102
 - Обход сайта 23.12 (test/site-audit-1223): правки того, что игрок видел неверно.

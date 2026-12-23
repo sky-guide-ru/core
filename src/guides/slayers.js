@@ -6,7 +6,7 @@ import { fmtCoins, plural, num, priceText, method, methodText, sortNext, nice, p
 import { slayerPlan, VERDICT_RU, LACK_RU, secText, DAGGER_PAIRS } from '../calc/slayer-ready.js';
 import { pieceDetail, upgradeHints } from '../calc/kit-detail.js';
 import { kitGemHint } from '../calc/gems.js';
-import { SLAYER_BOSSES, slayerDamageRule } from '../calc/slayer-bosses.js';
+import { SLAYER_BOSSES, slayerDamageRule, tierNeeds } from '../calc/slayer-bosses.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
 import { timecharmStatus, riftItems } from '../rift/index.js';
@@ -145,8 +145,7 @@ export const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'v
 // Vampire Slayer прошлых слееров не требует: его открывает Globulate Timecharm в Rift
 const PREREQ = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3], vampire: ['wolf', 3] };
 const globulateSecured = m => timecharmStatus(m.rift || {}, riftItems(m)).some(c => c.type === 'slime' && c.secured);
-// Минимальный уровень этого слеера для тира (известные требования)
-const TIER_LEVEL = { zombie: { 5: 7 }, spider: { 5: 7 }, wolf: { 5: 7 } };
+// Требования тира (Combat, уровень этого слеера) — из справочника: calc/slayer-bosses.js tierNeeds
 
 const kills = sl => sl?.kills || {};
 const maxKilledTier = sl => Math.max(0, ...Object.entries(kills(sl)).filter(([, k]) => k > 0).map(([t]) => Number(t)));
@@ -170,7 +169,9 @@ export function build(key, m, ctx) {
   const lvl = sl.level || 0;
   const maxLvl = sl.maxLevel || 9;
   const top = maxKilledTier(sl);
-  const tierAllowed = t => (TIER_LEVEL[key]?.[t] || 0) <= lvl && t <= Math.min(maxTier, top + 1);
+  const combat = m.skills?.combat?.level || 0;
+  const needs = t => tierNeeds(key, t);
+  const tierAllowed = t => needs(t).slayer <= lvl && needs(t).combat <= combat && t <= Math.min(maxTier, top + 1);
   // Тир для фарма: самый высокий пройденный; если следующий уже разрешён и уровень позволяет — предлагаем попробовать
   const farm = Math.max(1, top);
   const tryNext = top > 0 && top < maxTier && tierAllowed(top + 1) ? top + 1 : null;
@@ -294,7 +295,7 @@ export function build(key, m, ctx) {
   const usesV = v1 && bd && dropUsesView(ctx, { rows: [...bd.rows].sort((x, y) => (x.chance ?? 1) - (y.chance ?? 1)) });
   const views = {
     stats: statsView({ info, lvl, maxLvl, xp: sl.xp || 0, xpNext: sl.xpForNext || 0, prevXp: xpTable[lvl - 1] || 0, top, kills: kills(sl), bosses, farm, cost: questCost, vamp }),
-    tiers: tiersView({ info, key, costs, bossXp, kills: kills(sl), top, tierLevel: TIER_LEVEL[key], lvl, vamp, hpOf }),
+    tiers: tiersView({ info, key, costs, bossXp, kills: kills(sl), top, needs, combat, lvl, vamp, hpOf }),
   };
 
   const dmgRule = vamp ? null : slayerDamageRule(key);

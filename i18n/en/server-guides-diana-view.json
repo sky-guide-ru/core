@@ -7,7 +7,6 @@
  "не идёт": "not active",
  "нор раскопано": "burrows dug",
  "цепочек закончено: {0}": "chains finished: {0}",
- "в норе 75% моб и 25% сокровище": "a burrow is 75% a mob and 25% a treasure",
  "мифических мобов убито": "mythological mobs killed",
  "каждый даёт Ancient Claw": "each one gives Ancient Claw",
  "лопата": "spade",
@@ -30,7 +29,6 @@
  "в среднем {0}, до {1}": "{0} on average, up to {1}",
  "продаёт Diana, пока она мэр или министр": "sold by Diana while she is mayor or minister",
  "В норе": "In a burrow",
- "75% моб, 25% сокровище": "75% mob, 25% treasure",
  "Самая длинная цепочка": "Longest chain",
  "10 нор": "10 burrows",
  "Daedalus Blade: +4 урона за уровень Taming и статы активного питомца.": "Daedalus Blade: +4 damage per Taming level plus the active pet's stats.",
@@ -51,5 +49,8 @@
  "Лопата в расчёте": "Spade used",
  "твой Griffin": "your Griffin",
  "С одного моба": "Per mob",
- "{0} мобов · {1} с моба": "{0} mobs · {1} per mob"
+ "{0} мобов · {1} с моба": "{0} mobs · {1} per mob",
+ "первая нора — стрелка, дальше 75% моб и 25% сокровище": "the first burrow is an arrow, then 75% mob and 25% treasure",
+ "нужен Griffin {0}": "needs Griffin {0}",
+ "75% моб, 25% сокровище, первая — стрелка": "75% mob, 25% treasure, the first is an arrow"
 }
