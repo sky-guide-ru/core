@@ -1,23 +1,26 @@
 // Доход от фарма культур в Garden с учётом Farming Fortune и лучшего способа продажи
 import { DEFAULT_BAZAAR_TAX, extractRecipes, marketId, nameOf } from './util.js';
 import { sellValue } from './flips.js';
+import FACTS from '../catalog/data/farming-facts.json' with { type: 'json' };
 
-/** Базовый дроп с одного сломанного блока без Farming Fortune */
+/** Культуры. drops — базовый дроп с растения без Farming Fortune, extra — что падает заодно (справочник, farming-facts.json) */
 export const CROP_DATA = [
-  { id: 'WHEAT', drops: 1, ru: 'Пшеница', key: 'wheat' },
-  { id: 'CARROT_ITEM', drops: 3, ru: 'Морковь', key: 'carrot' },
-  { id: 'POTATO_ITEM', drops: 3, ru: 'Картофель', key: 'potato' },
-  { id: 'PUMPKIN', drops: 1, ru: 'Тыква', key: 'pumpkin' },
-  { id: 'MELON', drops: 5, ru: 'Арбуз', key: 'melon' },
-  { id: 'SUGAR_CANE', drops: 2, ru: 'Сахарный тростник', key: 'sugar_cane' },
-  { id: 'CACTUS', drops: 2, ru: 'Кактус', key: 'cactus' },
-  { id: 'INK_SACK:3', drops: 3, ru: 'Какао-бобы', key: 'cocoa_beans' },
-  { id: 'NETHER_STALK', drops: 2.5, ru: 'Незерский нарост', key: 'nether_wart' },
-  { id: 'RED_MUSHROOM', drops: 1, ru: 'Грибы', key: 'mushroom' },
-  { id: 'DOUBLE_PLANT', drops: 1, ru: 'Подсолнух', key: 'sunflower' },
-  { id: 'MOONFLOWER', drops: 1, ru: 'Лунный цветок', key: 'moonflower' },
-  { id: 'WILD_ROSE', drops: 1, ru: 'Дикая роза', key: 'wild_rose' },
-];
+  { id: 'WHEAT', ru: 'Пшеница', key: 'wheat' },
+  { id: 'CARROT_ITEM', ru: 'Морковь', key: 'carrot' },
+  { id: 'POTATO_ITEM', ru: 'Картофель', key: 'potato' },
+  { id: 'PUMPKIN', ru: 'Тыква', key: 'pumpkin' },
+  { id: 'MELON', ru: 'Арбуз', key: 'melon' },
+  { id: 'SUGAR_CANE', ru: 'Сахарный тростник', key: 'sugar_cane' },
+  { id: 'CACTUS', ru: 'Кактус', key: 'cactus' },
+  { id: 'INK_SACK:3', ru: 'Какао-бобы', key: 'cocoa_beans' },
+  { id: 'NETHER_STALK', ru: 'Незерский нарост', key: 'nether_wart' },
+  { id: 'RED_MUSHROOM', ru: 'Грибы', key: 'mushroom' },
+  { id: 'DOUBLE_PLANT', ru: 'Подсолнух', key: 'sunflower' },
+  { id: 'MOONFLOWER', ru: 'Лунный цветок', key: 'moonflower' },
+  { id: 'WILD_ROSE', ru: 'Дикая роза', key: 'wild_rose' },
+].map(c => ({ ...c, drops: FACTS.crops.base[c.id], extra: FACTS.crops.extra[c.id] || null }));
+/** Sunflower и Moonflower растут на одной ферме: днём одно, ночью другое */
+export const CROP_PAIR = FACTS.crops.pair;
 
 // Запасная таблица сжатий, если база NEU ещё не загружена: форма -> сколько сырья в одной штуке
 const FALLBACK_FORMS = {
@@ -114,8 +117,11 @@ export function cropProfits(ctx, fortune = 1500, opts = {}) {
     const blocks = bps * 3600 * uptime;
     const items = blocks * c.drops * (1 + ff / 100);
     const v = rawValue(ctx, c.id, { sellMode, unitsPerHour: items });
+    // семена пшеницы: падают вместе с ней и тоже множатся Fortune
+    const n2 = c.extra ? blocks * c.extra[1] * (1 + ff / 100) : 0;
+    const extra = n2 ? n2 * rawValue(ctx, c.extra[0], { sellMode, unitsPerHour: n2 }).unit : 0;
     return {
-      id: c.id, name: c.ru, fortune: ff, items: Math.round(items), unit: v.unit, perHour: items * v.unit,
+      id: c.id, name: c.ru, fortune: ff, items: Math.round(items), unit: v.unit, perHour: items * v.unit + extra, ...(extra ? { extraPerHour: Math.round(extra), extraId: c.extra[0] } : {}),
       market: v.market, sellAs: v.sellAs, sellAsName: nameOf(ctx, v.sellAs),
       volumeWarning: v.tooBig ? 'Объём рынка мал для такого количества, цена может просесть.' : null,
     };

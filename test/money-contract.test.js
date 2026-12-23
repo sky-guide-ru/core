@@ -165,7 +165,11 @@ test('fit по входам формулы: свой Farming Fortune — profile
   assert.equal(f.fit, 'profile');
   assert.equal(f.paceTypical, true);
   const g = moneyMethods(memberOwnerCat(), ctxFrom(), {}).find(x => x.id === 'farming');
-  assert.equal(g.fit, 'market', 'Farming Fortune по броне — оценка, а не число игрока');
+  assert.equal(g.fit, 'profile', 'Farming Fortune — по вещам, скиллу и инструменту из профиля');
+  const m = memberOwnerCat();
+  const h = moneyMethods({ ...m, inv: { ...m.inv, apiDisabled: true } }, ctxFrom(), {}).find(x => x.id === 'farming');
+  assert.equal(h.fit, 'market', 'инвентарь закрыт — брони и инструмента не видно');
+  assert.match(h.detail, /Инвентарь закрыт/);
 });
 
 test('свой темп не поднимает способ выше в 30 раз более выгодного (ревью 14.12: Diana 60 нор/ч против гемов)', () => {
@@ -292,4 +296,16 @@ test('подборки: «Надёжное» только с известной 
   assert.deepEqual(up.resources, [{ name: 'Gemstone Powder', need: 500000, have: 200000, left: 300000 }]);
   assert.equal(up.affordable, false, '30 млн при бюджете 25 млн');
   assert.equal(up.first.title, 'Ступень HotM', 'первый шаг — самый дешёвый');
+});
+
+test('урожай: у каждой культуры свой Fortune — общий, её инструмент и её Crop Upgrade', () => {
+  const m = memberOwnerCat();
+  const hoe = { id: 'THEORETICAL_HOE_CANE_3', name: 'Turing Sugar Cane Hoe', lore: ['§7Farming Fortune: §a+50', '§7Sugar Cane Fortune: §a+400'] };
+  const at = extra => moneyMethods({ ...m, garden: { cropUpgrades: { SUGAR_CANE: 9 } }, inv: { ...m.inv, inventory: extra } }, ctxFrom(), { farmingFortune: 1000 }).find(x => x.id === 'farming').top;
+  const of = (top, id) => top.find(x => x.id === id)?.perHour;
+  const a = at([]), b = at([hoe]);
+  assert.ok(of(b, 'SUGAR_CANE') > 0, JSON.stringify(b));
+  if (of(a, 'SUGAR_CANE')) assert.ok(Math.abs(of(b, 'SUGAR_CANE') / of(a, 'SUGAR_CANE') - (100 + 1000 + 45 + 450) / (100 + 1000 + 45)) < 0.01, 'мотыга поднимает только свою культуру');
+  const other = a.find(x => x.id !== 'SUGAR_CANE' && of(b, x.id));
+  assert.equal(of(b, other.id), other.perHour, 'другие культуры не меняются');
 });

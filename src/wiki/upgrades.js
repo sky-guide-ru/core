@@ -13,7 +13,8 @@ import { gemStat, GEM_STAT } from '../calc/gems.js';
 import { UPGRADES as MINION_UPGRADES, FUELS as MINION_FUELS } from '../minions/index.js';
 import EFFECTS from './data/enchant-effects.json' with { type: 'json' };
 import { toolEnchant, fullMax, notOnTools, gearEnchant, enchantName, legacyEnchant, notExclusive, toolCrop } from '../catalog/tool-enchants.js';
-import { cropFortunes, estimateToolFortunes, loreCropFortunes } from '../market/crop-fortune.js';
+import { cropMilestones, cropFortunes, estimateToolFortunes, loreCropFortunes } from '../market/crop-fortune.js';
+import { CROP_DATA } from '../market/crops.js';
 
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -240,7 +241,7 @@ export function wikiUpgrades(page, ctx, { own = null, member: player = null } = 
   const stage = BASE[page.stage] ? page.stage : 'mid';
   const itemStats = statsFromPage(page);
   // у оружия урон — свой, у брони — типичный для этапа; статы вещи уже в профиле игрока
-  const myBase = mine && player && metric.key === 'farming' ? ownBase(it, player) : null;
+  const myBase = mine && player && metric.key === 'farming' ? ownBase(it, player, cropMilestones(player, CROP_DATA, ctx.constants?.garden?.crop_milestones)) : null;
   const base = { ...addStats(BASE[stage], itemStats), ...(myBase || {}) };
   if (cls.kind === 'weapon') base.damage = itemStats.damage || BASE[stage].damage;
   const rar = it.rarity || rarity;
@@ -314,15 +315,15 @@ function recombDelta(it, cls, ctx, rarity, metric, base) {
  * (общий + инструмент + Crop Upgrade, market/crop-fortune.js), у остальных фермерских вещей — общий Farming Fortune.
  * null — посчитать не из чего: тогда проценты от типичного игрока этапа.
  */
-export function ownBase(it, member) {
+export function ownBase(it, member, milestones = {}) {
   if (!it?.id || !member) return null;
-  const est = estimateToolFortunes(it);
+  const est = estimateToolFortunes(it, milestones);
   const crops = Object.keys(loreCropFortunes(it)).length ? Object.keys(loreCropFortunes(it)) : Object.keys(est?.crops || {});
   if (!crops.length && !toolCrop(it.id)) {
     const f = cropFortunes(member, []);
     return f.general.total > 0 ? { farming_fortune: f.general.total } : null;
   }
-  const f = cropFortunes(member, crops);
+  const f = cropFortunes(member, crops, { milestones });
   const best = Math.max(0, ...crops.map(c => f.crops[c]?.total || 0));
   return best > 0 ? { farming_fortune: best } : null;
 }

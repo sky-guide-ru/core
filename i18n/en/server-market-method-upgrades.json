@@ -51,5 +51,7 @@
  "своя оценка темпа вместо допущения сайта": "your own pace estimate instead of the site's assumption",
  "Сколько времени копаешь": "How much of the time you mine",
  " (допущение)": " (assumption)",
- "Forge ≈{0} (твой бур уходит в рецепт)": "Forge ≈{0} (your drill goes into the recipe)"
+ "Forge ≈{0} (твой бур уходит в рецепт)": "Forge ≈{0} (your drill goes into the recipe)",
+ "+{0} Farming Fortune без reforge и бонуса комплекта": "+{0} Farming Fortune without reforge and set bonus",
+ "+{0} Farming Fortune с бонусом комплекта, без reforge": "+{0} Farming Fortune with the set bonus, without reforge"
 }

@@ -1,0 +1,27 @@
+{
+  "$comment": "Факты урожая Garden для расчёта Farming Fortune и дохода (сверено с hypixelskyblock.minecraft.wiki и NEU 23.12.2026). crops — сколько падает с одного растения без Fortune (среднее); extra — что падает заодно и тоже множится. pair — одна ферма: днём Sunflower, ночью Moonflower.",
+  "crops": {
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Garden#Crops",
+    "note": "Carrot и Potato: вики даёт 1–4 (в среднем 2,5), SkyHanni и EliteFarmers считают 3 — берём 3.",
+    "base": {
+      "WHEAT": 1, "CARROT_ITEM": 3, "POTATO_ITEM": 3, "PUMPKIN": 1, "MELON": 5, "SUGAR_CANE": 2, "CACTUS": 2, "INK_SACK:3": 3,
+      "NETHER_STALK": 2.5, "RED_MUSHROOM": 1, "DOUBLE_PLANT": 2, "MOONFLOWER": 2, "WILD_ROSE": 2
+    },
+    "extra": { "WHEAT": ["SEEDS", 1.5] },
+    "pair": ["MOONFLOWER", "DOUBLE_PLANT"]
+  },
+  "fortune": {
+    "plot": 3,
+    "plotSrc": "https://hypixelskyblock.minecraft.wiki/w/Farming_Fortune — +3 за каждый открытый участок Garden",
+    "setBonus": { "MELON": 30, "CROPIE": 45, "SQUASH": 60, "FERMENTO": 75, "HELIANTHUS": 75 },
+    "setBonusSrc": "https://hypixelskyblock.minecraft.wiki/w/Helianthus_Armor — бонус за 4 части; за 1, 2 и 3 части — 0, треть и две трети",
+    "pets": {
+      "ELEPHANT": { "name": "Elephant", "perLevel": { "LEGENDARY": 1.5, "MYTHIC": 2 } },
+      "MOOSHROOM_COW": { "name": "Mooshroom Cow", "perLevel": { "COMMON": 1, "UNCOMMON": 1, "RARE": 1, "EPIC": 1, "LEGENDARY": 1, "MYTHIC": 1 } },
+      "ROSE_DRAGON": { "name": "Rose Dragon", "minLevel": 101, "perLevel": { "LEGENDARY": 0.2 }, "perLevelFarming": { "LEGENDARY": 0.015 } }
+    },
+    "petsSrc": "NEU constants/petnums.json: Trunk Efficiency Elephant, стат Farming Fortune Mooshroom Cow (Farming Strength от Strength не входит); Rose Dragon (уровни 101–200): стат 40 и +3 за уровень Farming на 200 уровне, Rosy Scales (+0,15 за Crop Milestone) и Symbiosis не входят",
+    "bandana": { "item": "GREEN_BANDANA", "perGardenLevel": 4 },
+    "bandanaSrc": "NEU GREEN_BANDANA: +4 Farming Fortune за уровень Garden"
+  }
+}

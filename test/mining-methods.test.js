@@ -304,7 +304,7 @@ test('Фарм: Elephant в «С улучшениями», если его не�
   const ctx = ctxOf({ npc: crops });
   const f = by(moneyMethods(m([{ type: 'BEE', tier: 'LEGENDARY', level: 100, active: true }]), ctx, {}), 'farming');
   const el = (f.upgrades || []).find(u => /^Питомец Elephant/.test(u.title));
-  assert.ok(el && /\+180 Farming Fortune/.test(el.why) && el.gainPerHour > 0, JSON.stringify(f.upgrades));
+  assert.ok(el && /\+150 Farming Fortune/.test(el.why) && el.gainPerHour > 0, JSON.stringify(f.upgrades));
   const had = by(moneyMethods(m([{ type: 'ELEPHANT', tier: 'LEGENDARY', level: 100 }]), ctx, {}), 'farming');
   assert.ok(!(had.upgrades || []).some(u => /Elephant/.test(u.title)));
 });
