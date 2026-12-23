@@ -350,5 +350,17 @@
  "Вещи Pesthunter и Pest Vest сокращают перерыв до 165 с.": "Pesthunter items and Pest Vest cut the cooldown to 165 s.",
  "Pest появляется с шансом 0,2% за сломанную культуру, потом перерыв 5 минут. {0} {1} Выходит {2}{3} Pests в час, если фармить без остановки. Один Pest в среднем приносит {4}: культуры {5} (общий Farming Fortune {6} и Crop Upgrades), {7} с частых дропов (10% на один из шести) и {8} с редких. Дороже всего из редкого: {9}. Pests {10} видов, каждый появляется с равным шансом. Не учтены сезонный дроп Harvest Feast, Overbloom, Sprayonator, Garden Chips, питомцы для Pests, Farming Fortune пылесоса и Eradicator, мэр Finnegan: с ними больше.": "A Pest has a 0.2% chance to appear per crop broken, followed by a 5-minute cooldown. {0} {1} That is {2}{3} Pests per hour if you farm without stopping. One Pest gives {4} on average: crops {5} (general Farming Fortune {6} and Crop Upgrades), {7} from common drops (10% for one of six) and {8} from rare ones. The most valuable rare drops: {9}. There are {10} kinds of Pests, each equally likely. Not included: seasonal Harvest Feast drops, Overbloom, Sprayonator, Garden Chips, Pest pets, Farming Fortune from the vacuum and Eradicator, mayor Finnegan: they add more.",
  "Bonus Pest Chance твоих вещей {0}: в среднем {1} Pest за раз.": "Your items give {0} Bonus Pest Chance: {1} Pests at a time on average.",
- "Без Bonus Pest Chance появляется по одному Pest.": "Without Bonus Pest Chance, Pests appear one at a time."
+ "Без Bonus Pest Chance появляется по одному Pest.": "Without Bonus Pest Chance, Pests appear one at a time.",
+ "Идёт Year of the Witch": "Year of the Witch is active",
+ "Bits не окупают печенье": "Bits do not cover the cookie",
+ "цены печенья сейчас нет": "no cookie price right now",
+ "1 Bit сейчас стоит до {0} через {1}. Печенье даёт {2} Bits за 4 дня (больше с рангом Fame) — около {3} в сутки. {4} Другие выгодные товары: {5}.": "1 Bit is now worth up to {0} via {1}. A cookie gives {2} Bits over 4 days (more with a Fame rank) — about {3} per day. {4} Other profitable items: {5}.",
+ "Цены печенья сейчас нет, поэтому дохода не показываем.": "There is no cookie price right now, so no income is shown.",
+ "Печенье стоит {0}, эта цена уже вычтена.": "The cookie costs {0}, already subtracted.",
+ "Печенье стоит {0}: Bits его не окупают, печенье берут ради бонусов.": "The cookie costs {0}: Bits do not cover it, people buy it for the bonuses.",
+ "Редкий ивент (раз в 12 лет SkyBlock, это примерно раз в два месяца): с мобов падают ингредиенты — вид зависит от типа моба (Festering Fly с Undead, Void Ooze с Ender), обычно с шансом 5%. Agnes меняет их на вещи, Alcina — на Witches Stew с постоянными баффами.": "A rare event (once every 12 SkyBlock years, roughly every two months): mobs drop ingredients that depend on the mob type (Festering Fly from Undead, Void Ooze from Ender), usually with a 5% chance. Agnes trades them for items, Alcina for Witches Stew with permanent buffs.",
+ "на рынке ингредиентов сейчас нет": "no ingredients on the market right now",
+ "Ингредиенты ивента сейчас никто не продаёт: цены появятся, когда он начнётся.": "Nobody is selling the event ingredients right now: prices will appear when it starts.",
+ "Year of the Witch, раз в 12 лет SkyBlock": "Year of the Witch, once every 12 SkyBlock years",
+ "Сначала отдай ингредиенты Alcina за Witches Stew: каждый даёт постоянный бафф один раз на профиль. Остальные меняй у Agnes.": "First give ingredients to Alcina for Witches Stew: each one grants a permanent buff once per profile. Trade the rest with Agnes."
 }

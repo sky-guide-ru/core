@@ -16,6 +16,7 @@
 import { sellValue, DEMAND_SHARE } from './flips.js';
 import { nameOf } from './util.js';
 import { KUUDRA_KEYS } from '../guides/crimson-data.js';
+import { RARE_EVENTS } from '../catalog/buffs.js';
 import { tx } from '../../i18n/msg.js';
 import { collTier } from '../collections/index.js';
 import { RARE_CHANCE, mfRange, mfRoll } from './drop-income.js';
@@ -36,6 +37,7 @@ const COMBAT_ARMOR = ['*CRIMSON_CHESTPLATE', '*AURORA_CHESTPLATE', '*TERROR_CHES
 /** Оружие по площади для фарма мобов (у Vanquisher и мобов острова много здоровья, а бегать от моба к мобу — медленно). */
 const AOE_WEAPONS = ['HYPERION', 'VALKYRIE', 'SCYLLA', 'ASTRAEA', 'TERMINATOR', 'JUJU_SHORTBOW', 'MIDAS_STAFF', 'SPIRIT_SCEPTRE', 'GIANTS_SWORD'];
 
+const ERUPT = RARE_EVENTS.VOLCANIC_ERUPTION;
 /** Дрели с Breaking Power 8+ (лор NEU: тир 1 Titanium/Gemstone — 7, тир 2 — 8, тиры 3–4 — 9, Divan — 10). */
 const SULPHUR_DRILLS = ['TITANIUM_DRILL_2', 'TITANIUM_DRILL_3', 'TITANIUM_DRILL_4', 'GEMSTONE_DRILL_2', 'GEMSTONE_DRILL_3', 'GEMSTONE_DRILL_4', 'DIVAN_DRILL'];
 
@@ -251,7 +253,8 @@ export const CRIMSON_METHODS = [
     id: 'crimson-sulphur', title: 'Добыча Sulphur', tag: 'Crimson Isle', mode: 'active',
     desc: 'После извержения вулкана по Crimson Isle разбросаны губки Sulphur Ore: копаешь их (нужна сила ломания 8). Ещё Sulphur падает с порченых мобов и лавовой рыбалки. Enchanted Sulphur Cube — один из крупнейших рынков Bazaar: его берут на топливо и крафты острова. Продаём в той форме, где выгоднее.',
     req: m => [need('Combat', skill(m, 'combat'), 22),
-      { text: 'Дрель с силой ломания 8+ (Titanium/Gemstone Drill тира 2 и выше, Divan)', ok: hasAnyLocal(m, SULPHUR_DRILLS), soft: true, buy: ['TITANIUM_DRILL_2', 'GEMSTONE_DRILL_2'] }],
+      { text: 'Дрель с силой ломания 8+ (Titanium/Gemstone Drill тира 2 и выше, Divan)', ok: hasAnyLocal(m, SULPHUR_DRILLS), soft: true, buy: ['TITANIUM_DRILL_2', 'GEMSTONE_DRILL_2'] },
+      { text: tx`Извержение вулкана: раз в ${ERUPT.everyMinutes[0]}–${ERUPT.everyMinutes[1]} мин на ${ERUPT.lastsMinutes[0]}–${ERUPT.lastsMinutes[1]} мин`, ok: false, unknown: true, soft: true, have: 'сайт не видит, идёт ли оно сейчас' }],
     compute: (ctx, m) => {
       const UPH = [1500, 3000]; // штук Sulphur в час с учётом Mining Fortune
       const forms = [['SULPHUR_ORE', 1], ['ENCHANTED_SULPHUR', 160], ['ENCHANTED_SULPHUR_CUBE', 25_600]];
@@ -275,7 +278,7 @@ export const CRIMSON_METHODS = [
       const formName = best.id === 'NPC' ? 'NPC' : tx`${nameOf(ctx, best.id)} на Bazaar`;
       return {
         coinsPerHour: income(UPH[1], 'offer'), range: [income(UPH[0], 'instant'), income(UPH[1], 'offer')],
-        detail: tx`Sulphur Ore (губка) рассыпается по острову после извержения вулкана, с блока падает 1 Sulphur, больше с Mining Fortune (вики). Одна штука Sulphur сейчас ≈${best.unit.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} монет (выгоднее продавать как ${formName}). Считаем ${fmtN(UPH[0])}–${fmtN(UPH[1])} штук в час: точная скорость зависит от дрели и Mining Fortune. Cube = 160 Enchanted Sulphur = 25 600 Sulphur.${have ? tx` Твоя коллекция Sulphur: ${fmtN(have)}.` : ''}`,
+        detail: tx`Sulphur Ore (губка) рассыпается по острову после извержения вулкана, с блока падает 1 Sulphur, больше с Mining Fortune (вики). Одна штука Sulphur сейчас ≈${best.unit.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} монет (выгоднее продавать как ${formName}). Считаем ${fmtN(UPH[0])}–${fmtN(UPH[1])} штук в час: это оценка и только пока руда есть, а не доход круглый час. Cube = 160 Enchanted Sulphur = 25 600 Sulphur.${have ? tx` Твоя коллекция Sulphur: ${fmtN(have)}.` : ''}`,
         top: pick('offer').filter(o => o.id !== 'NPC').slice(0, 3).map(o => ({ id: o.id, name: nameOf(ctx, o.id), perHour: Math.min(UPH[1], o.demandUnitsHour) * o.unit })),
       };
     },

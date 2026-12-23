@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.123
+- catalog/data/feature-facts `paces`: темп Slayer, Catacombs и Kuudra (были числами в market/methods/combat) с источниками; F5, F7, Kuudra Basic и Hot — по дропу игроков SkyCofl. `rareEvents` — Year of the Witch и извержение вулкана.
+- market/methods/combat `floorPace`: темп этажа по своим недавним заходам, иначе не быстрее своего лучшего S+.
+- parse/profile `dungeons.recentRuns`: этаж и время недавних заходов из уже загруженного профиля, без участников группы; новых запросов нет.
+- market/methods/misc: Year of the Witch закрыт, пока не идёт, и показывает начало; из дохода Bits вычтено печенье (в минус — без числа), ингредиенты Year of the Witch исправлены. Sulphur: пометка, что руда есть только после извержения.
+
 ## 0.5.122
 - market/activity-stats: `gemMiningStats(…, { metal })`, `metalPerHour`, `metalStats` — Dwarven Metals по своим вещам (тики, Metal Head, Strong Arm, Mining Spread, Mining Speed Boost, Sheer Force); `gemBlocksPerHour`.
 - market/methods/mining: Umber, Tungsten, Glacite — по вещам вместо 15–40 тыс./ч; Mithril — не выше среднего по игрокам (129 тыс./ч), Titanium — по Titanium Insanium; Glacite Mineshaft — вход по формуле счётчика, гемы по вещам, вехи Frozen Corpse, Dead Man's Chest и Gifts from the Departed.

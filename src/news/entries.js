@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-pace', date: '2026-12-23', kind: 'better', title: 'Доход с Dungeons по своему темпу',
+    items: [
+      'Доход с Catacombs в [Заработке](money) учитывает недавние заходы игрока и его лучшее время этажа.',
+      'Обычный темп F5, F7 и Kuudra Basic снижен: он был завышен.',
+    ],
+  },
+  {
     id: '2026-12-23-metals', date: '2026-12-23', kind: 'fix', title: 'Добыча считается по своим вещам',
     items: [
       'Umber, Tungsten, Glacite и Glacite Mineshaft в [Заработке](money) учитывают дрель, броню, питомца и перки HotM.',

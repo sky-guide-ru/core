@@ -901,5 +901,8 @@
  "Добыча считается по своим вещам": "Mining income uses your own gear",
  "Umber, Tungsten, Glacite и Glacite Mineshaft в [Заработке](money) учитывают дрель, броню, питомца и перки HotM.": "Umber, Tungsten, Glacite and Glacite Mineshaft in [Money](money) account for drill, armor, pet and HotM perks.",
  "Число шахт в час зависит от скорости добычи, а трупы и лут — от перков и вех Frozen Corpse.": "Mineshafts per hour depend on mining speed, while corpses and loot depend on perks and Frozen Corpse milestones.",
- "Шанс Titanium взят по перку Titanium Insanium: без него — 0,5% блоков Mithril.": "The Titanium chance follows the Titanium Insanium perk: without it, 0.5% of Mithril blocks."
+ "Шанс Titanium взят по перку Titanium Insanium: без него — 0,5% блоков Mithril.": "The Titanium chance follows the Titanium Insanium perk: without it, 0.5% of Mithril blocks.",
+ "Доход с Dungeons по своему темпу": "Dungeon income at your own pace",
+ "Доход с Catacombs в [Заработке](money) учитывает недавние заходы игрока и его лучшее время этажа.": "Catacombs income in [Money](money) uses the player's recent runs and best floor time.",
+ "Обычный темп F5, F7 и Kuudra Basic снижен: он был завышен.": "The usual pace for F5, F7 and Kuudra Basic is lower: it was overestimated."
 }

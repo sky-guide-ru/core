@@ -12,6 +12,7 @@ import { buildKit } from '../../calc/kit.js';
 import { neuForCalc } from '../../calc/power.js';
 import { KUUDRA_FAMILIES, WITHER_SETS, KUUDRA_TIERS as KUUDRA_TIER_FACTS, KUUDRA_KEY_COST } from '../../catalog/armor.js';
 import { FLOOR_CATA } from '../../catalog/nodes/progress.js';
+import { SLAYER_PACE, DUNGEON_PACE, KUUDRA_PACE } from '../../catalog/buffs.js';
 
 const require = createRequire(import.meta.url);
 // Шкалы RNG-метра с вики (RNG Meter/UI/Slayer, RNG Meter/UI/Catacombs) по ID предмета
@@ -62,12 +63,13 @@ const hasAny = (m, ids) => { const s = ownedIds(m); return ids.some(p => (p.star
  * from — какой слеер и тир нужно убить, чтобы открыть T1 (по вики).
  */
 const SLAYERS = {
-  zombie: { boss: 'Revenant Horror', label: 'Zombie Slayer', place: 'склепы Graveyard в Hub', rate: [null, [80, 120], [60, 90], [45, 70], [35, 55], [20, 35]], from: null, t5: 7 },
-  spider: { boss: 'Tarantula Broodfather', label: 'Spider Slayer', place: 'Spider\'s Den', rate: [null, [70, 100], [55, 80], [40, 60], [30, 45], [15, 25]], from: ['zombie', 2], t5: 7 },
-  wolf: { boss: 'Sven Packmaster', label: 'Wolf Slayer', place: 'Howling Cave в The Park', rate: [null, [70, 100], [55, 80], [40, 60], [30, 45], [15, 25]], from: ['spider', 2], t5: 7 },
-  enderman: { boss: 'Voidgloom Seraph', label: 'Enderman Slayer', place: 'Void Sepulture в The End', rate: [null, [60, 90], [45, 65], [30, 45], [18, 30]], from: ['wolf', 4] },
-  blaze: { boss: 'Inferno Demonlord', label: 'Blaze Slayer', place: 'Smoldering Tomb на Crimson Isle', rate: [null, [35, 50], [20, 30], [12, 20], [8, 14]], from: ['enderman', 3] },
+  zombie: { boss: 'Revenant Horror', label: 'Zombie Slayer', place: 'склепы Graveyard в Hub', from: null, t5: 7 },
+  spider: { boss: 'Tarantula Broodfather', label: 'Spider Slayer', place: 'Spider\'s Den', from: ['zombie', 2], t5: 7 },
+  wolf: { boss: 'Sven Packmaster', label: 'Wolf Slayer', place: 'Howling Cave в The Park', from: ['spider', 2], t5: 7 },
+  enderman: { boss: 'Voidgloom Seraph', label: 'Enderman Slayer', place: 'Void Sepulture в The End', from: ['wolf', 4] },
+  blaze: { boss: 'Inferno Demonlord', label: 'Blaze Slayer', place: 'Smoldering Tomb на Crimson Isle', from: ['enderman', 3] },
 };
+for (const [k, def] of Object.entries(SLAYERS)) def.rate = [null, ...SLAYER_PACE[k]];
 // Если в профиле нет счётчика убийств по тирам: какой уровень слеера почти наверняка значит, что тир уже убит
 const KILLED_BY_LEVEL = [0, 1, 2, 3, 4, 7];
 
@@ -146,7 +148,7 @@ function slayerCompute(key) {
       // проигранные попытки съедают квест и время: доход × доля побед (по своим попыткам на этом тире, от 3)
       ...(winRate != null && winRate < 1 ? { coinsPerHour: Math.round(mid(best) * winRate), range: [Math.round(best.low * winRate), Math.round(best.high * winRate)] } : {}),
       tierInfo, tierUnproven: !tierInfo.proven, actionRate: best.rate, actionLabel: 'боссов',
-      detail: tx`${tierInfo.proven ? tx`Считаем по тиру, который ты проходишь: ${def.boss} T${best.tier} (побед ${fmtN(kills(best.tier))}${winRate != null && winRate < 1 ? tx`, ${Math.round(winRate * 100)}% попыток` : ''}).` : tx`Ни один тир ещё не пройден 5 раз: считаем ${def.boss} T${best.tier}, если начнёшь его проходить.`}${goal ? tx` Цель: T${goal.tier} ≈ ${fmtC(mid(goal))}/ч${goalPlan ? tx` — ${VERDICT[goalPlan.verdict] || 'оценка силы не готова'}` : ''}${kills(goal.tier) || attempts(goal.tier) ? tx` (побед ${fmtN(kills(goal.tier))} из ${fmtN(attempts(goal.tier))})` : ''}.` : ''} С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${span(best.rare)} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки. Весь дроп с вики умножен на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} ${best.mf[0] === best.mf[1] ? '(твой, вместе с уровнем этого Slayer)' : '(в профиле его не видно)'}.${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} боссов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} боссов и добавляет ≈${span(best.meter.lift)} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
+      detail: tx`${tierInfo.proven ? tx`Считаем по тиру, который ты проходишь: ${def.boss} T${best.tier} (побед ${fmtN(kills(best.tier))}${winRate != null && winRate < 1 ? tx`, ${Math.round(winRate * 100)}% попыток` : ''}).` : tx`Ни один тир ещё не пройден 5 раз: считаем ${def.boss} T${best.tier}, если начнёшь его проходить.`}${goal ? tx` Цель: T${goal.tier} ≈ ${fmtC(mid(goal))}/ч${goalPlan ? tx` — ${VERDICT[goalPlan.verdict] || 'оценка силы не готова'}` : ''}${kills(goal.tier) || attempts(goal.tier) ? tx` (побед ${fmtN(kills(goal.tier))} из ${fmtN(attempts(goal.tier))})` : ''}.` : ''} С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${span(best.rare)} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки${SLAYER_PACE.observed[key]?.tier === best.tier ? tx`; по дропу игроков с модом SkyCofl выходит ${SLAYER_PACE.observed[key].range.join('–')}, но это сильные игроки` : ''}. Весь дроп с вики умножен на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} ${best.mf[0] === best.mf[1] ? '(твой, вместе с уровнем этого Slayer)' : '(в профиле его не видно)'}.${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} боссов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} боссов и добавляет ≈${span(best.meter.lift)} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: best.rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.qty, unit: r.unit, perKill: Math.round(r.perKill), perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.rare })),
     };
@@ -168,7 +170,28 @@ function slayerReq(key, minTier) {
 // ---------------- данжи ----------------
 
 // Заходов в час [осторожно, хорошо] с ожиданием группы
-const FLOOR_RATE = { F1: [8, 12], F2: [8, 12], F3: [7, 11], F4: [6, 9], F5: [6, 8], F6: [5, 7], F7: [4, 6], M1: [8, 11], M2: [7, 10], M3: [6, 9], M4: [6, 9], M5: [5, 7], M6: [4.5, 6.5], M7: [3.5, 5] };
+const FLOOR_RATE = DUNGEON_PACE;
+/**
+ * Свой темп на этаже: по недавним заходам подряд (промежуток между концами заходов не больше 30 минут, от трёх промежутков, медиана),
+ * иначе — обычный темп, но не быстрее своего лучшего S+ (или S) на этом этаже.
+ * @returns {{ rate: [number, number], from: 'runs' | 'best' | null, n?: number, best?: number }}
+ */
+export function floorPace(m, f) {
+  const base = FLOOR_RATE[f], d = m?.dungeons;
+  // промежуток относится к этажу, который закончен позже: этажи могут чередоваться
+  const runs = (d?.recentRuns || []).slice().sort((a, b) => a.at - b.at);
+  const gaps = runs.slice(1).flatMap((r, i) => (r.floor === f ? [r.at - runs[i].at] : [])).filter(x => x > 60_000 && x <= 30 * 60_000).sort((a, b) => a - b);
+  if (gaps.length >= 3) {
+    const own = 3_600_000 / gaps[Math.floor(gaps.length / 2)];
+    return { rate: [Math.round(own * 9) / 10, Math.round(own * 10) / 10], from: 'runs', n: gaps.length + 1 };
+  }
+  const n = f.slice(1);
+  const best = f[0] === 'M' ? Number(d?.masterFastestSPlus?.[n]) : Number(d?.fastestSPlus?.[n] || d?.fastestS?.[n]);
+  const cap = best > 0 ? 3_600_000 / best : Infinity;
+  if (cap >= base[1]) return { rate: base, from: null };
+  const hi = Math.round(cap * 10) / 10;
+  return { rate: [Math.min(base[0], Math.round(hi * 8) / 10), hi], from: 'best', best };
+}
 const floorRuns = (m, f) => Number((f[0] === 'M' ? m?.dungeons?.masterFloors : m?.dungeons?.floors)?.[f.slice(1)] || 0);
 
 /** Открыт ли этаж: уровень Catacombs и пройден предыдущий (для M1 — F7). */
@@ -229,9 +252,11 @@ export function dungeonChests(ctx, m) {
   return floors.some(f => f.ev > 0) ? { key: Math.round(key), kismet: Math.round(kismet), floors } : null;
 }
 
+const paceText = p => (p.from === 'runs' ? tx`— по твоим недавним заходам (${p.n})` : p.from === 'best' ? tx`— не быстрее твоего лучшего захода (${Math.floor(p.best / 60_000)}:${String(Math.floor(p.best / 1000) % 60).padStart(2, '0')})` : 'с быстрой группой');
+
 function dungeonCompute(floors) {
   return (ctx, m) => {
-    const vals = floors.map(f => ({ ...floorValue(ctx, f), open: floorOpen(m, f), rate: FLOOR_RATE[f] })).filter(v => v.main && (v.low > 0 || v.rows.length));
+    const vals = floors.map(f => ({ ...floorValue(ctx, f), open: floorOpen(m, f), pace: floorPace(m, f) })).map(v => ({ ...v, rate: v.pace.rate })).filter(v => v.main && (v.low > 0 || v.rows.length));
     if (!vals.length) return null;
     const ph = v => [v.low * v.rate[0], v.high * v.rate[1]];
     const mid = v => (ph(v)[0] + ph(v)[1]) / 2;
@@ -242,7 +267,7 @@ function dungeonCompute(floors) {
     const others = vals.filter(v => v !== best).map(v => tx`${v.floor} ≈ ${fmtC(mid(v))}/ч${v.open ? '' : ' (закрыт)'}`).join(', ');
     return {
       coinsPerHour: Math.round((lo + hi) / 2), range: [Math.round(lo), Math.round(hi)], actionRate: best.rate, actionLabel: 'заходов',
-      detail: tx`${open.includes(best) ? 'Выгоднее всего для тебя' : 'Цель'}: ${best.floor}. Сундук ${best.main} на S+ в среднем приносит ${fmtC(best.low)} за заход: считаем, что ты открываешь его, только если предмет дороже цены открытия.${best.high > best.low ? tx` Второй сундук (Obsidian) за Dungeon Chest Key (${fmtC(best.key)}) добавляет ещё до ${fmtC(best.high - best.low).replace(/\.$/, '')}.` : ''} Самое ценное: ${top.map(r => tx`${r.name} (${pct(r.chance)}, ${fmtC(r.unit)})`).join(', ') || 'нет выгодных предметов'}. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} заходов в час с быстрой группой. ${best.meter ? tx`RNG-метр (≈${fmtN(DUNGEON_SCORE)} очков Dungeon Score за S+) выгоднее всего ставить на ${best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} заходов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} заходов и добавляет ≈${fmtC(best.meter.lift)} за заход (уже в доходе). ` : ''}Essence и бесплатный сундук не учтены, Kismet Feather и Boss Luck повышают доход.${others ? tx` Другие этажи: ${others}.` : ''}`,
+      detail: tx`${open.includes(best) ? 'Выгоднее всего для тебя' : 'Цель'}: ${best.floor}. Сундук ${best.main} на S+ в среднем приносит ${fmtC(best.low)} за заход: считаем, что ты открываешь его, только если предмет дороже цены открытия.${best.high > best.low ? tx` Второй сундук (Obsidian) за Dungeon Chest Key (${fmtC(best.key)}) добавляет ещё до ${fmtC(best.high - best.low).replace(/\.$/, '')}.` : ''} Самое ценное: ${top.map(r => tx`${r.name} (${pct(r.chance)}, ${fmtC(r.unit)})`).join(', ') || 'нет выгодных предметов'}. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} заходов в час ${paceText(best.pace)}. ${best.meter ? tx`RNG-метр (≈${fmtN(DUNGEON_SCORE)} очков Dungeon Score за S+) выгоднее всего ставить на ${best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${fmtN(best.meter.runs)} заходов; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${fmtN(Math.round(1 / best.meter.natural))} заходов и добавляет ≈${fmtC(best.meter.lift)} за заход (уже в доходе). ` : ''}Essence и бесплатный сундук не учтены, Kismet Feather и Boss Luck повышают доход.${others ? tx` Другие этажи: ${others}.` : ''}`,
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perRun * best.rate[0]) })),
       breakdown: best.rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, unit: r.unit, cost: r.cost, perKill: Math.round(r.perRun),
         perHour: Math.round(r.perRun * best.rate[0]), everyHours: r.chance > 0 ? 1 / (r.chance * best.rate[0]) : null, rare: r.chance < RARE_CHANCE })),
@@ -252,7 +277,7 @@ function dungeonCompute(floors) {
 
 // ---------------- Kuudra ----------------
 
-const KUUDRA_RATE = { basic: [10, 14], hot: [9, 12], burning: [7, 10], fiery: [6, 8], infernal: [4.5, 6.5] };
+const KUUDRA_RATE = KUUDRA_PACE;
 // Репутация, имена и порядок тиров — справочник (catalog/armor.js)
 const KUUDRA_REP = Object.fromEntries(KUUDRA_TIER_FACTS.map(t => [t.key, t.rep]));
 const KUUDRA_PREV = Object.fromEntries(KUUDRA_TIER_FACTS.slice(1).map((t, i) => [t.key, KUUDRA_TIER_FACTS[i].key]));

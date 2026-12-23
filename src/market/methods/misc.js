@@ -16,6 +16,8 @@ import { nowAndNext } from '../../calendar/index.js';
 import { BITS_SHOP, COOKIE_BITS } from '../../analysis/wealth-data.js';
 import { actionTime, DROPS as MINION_DROPS, minionSlots, typeName, COMMUNITY_SLOTS_MAX } from '../../minions/index.js';
 import { SOURCES as SHARD_SOURCES } from '../../guides/hunting-data.js';
+import { RARE_EVENTS } from '../../catalog/buffs.js';
+import { sbDate, sbStart, YEAR } from '../../calendar/time.js';
 import { tx } from '../../../i18n/msg.js';
 import { greenhouseData } from '../../greenhouse/data.js';
 import { profitRows } from '../../greenhouse/profit.js';
@@ -148,6 +150,17 @@ function eventReq(o, ids, label) {
   const next = ev.upcoming.filter(e => list.includes(e.id)).sort((a, b) => a.start - b.start)[0];
   // Ивент нельзя «открыть» прокачкой: unknown убирает метод из целей плана, но показывает, когда он начнётся
   return { text: label, ok: false, unknown: true, have: next ? tx`начнётся через ${hm(next.start - now)}` : 'не скоро' };
+}
+/** Ингредиенты Year of the Witch и питомец за них (вики Year_of_the_Witch). */
+const WITCH_ITEMS = ['PIXIE_DUST', 'FESTERING_FLY', 'VOID_OOZE', 'SPIDER_EGG', 'NEVER_MELT_ICE', 'RUFFLED_FEATHER', 'SHIELD_DUST', 'WITCH;4', 'WITCH_TALISMAN'];
+/** Year of the Witch: идёт весь год SkyBlock, раз в 12 лет. */
+function witchReq(o) {
+  const now = o?.now ?? Date.now(), { anchorYear, everyYears } = RARE_EVENTS.YEAR_OF_THE_WITCH;
+  const year = sbDate(now).year;
+  const wait = (((anchorYear - year) % everyYears) + everyYears) % everyYears;
+  const text = 'Идёт Year of the Witch';
+  if (!wait) return { text, ok: true, have: tx`идёт ещё ${hm(sbStart(year, 0, 1) + YEAR - now)}` };
+  return { text, ok: false, unknown: true, have: tx`начнётся через ${hm(sbStart(year + wait, 0, 1) - now)}` };
 }
 function hm(ms) {
   const min = Math.max(1, Math.round(ms / 60_000));
@@ -454,9 +467,11 @@ export const MISC_METHODS = [
       const bitsDay = COOKIE_BITS / 4; // печенье на 4 дня, без множителя Fame
       const cookie = buyPrice(ctx, 'BOOSTER_COOKIE')?.price || 0;
       const perDay = bitsDay * best.perUnit;
+      const net = perDay - cookie / 4; // само печенье — расход: его покупают раз в 4 дня
       return {
-        coinsPerHour: perDay / DAYS,
-        detail: tx`1 Bit сейчас стоит до ${fmtC(best.perUnit)} через ${best.name}. Печенье даёт ${fmtN(COOKIE_BITS)} Bits за 4 дня (больше с рангом Fame) — около ${fmtC(perDay)} в сутки. Само печенье стоит ${fmtC(cookie)}: ${COOKIE_BITS * best.perUnit > cookie ? 'Bits окупают его' : 'Bits не окупают его целиком, но печенье берут ради бонусов'}. Другие выгодные товары: ${valueLine(rows.slice(1), 'Bit', 2)}.`,
+        coinsPerHour: cookie && net > 0 ? net / DAYS : null,
+        ...(cookie && net > 0 ? {} : { sourceText: cookie ? 'Bits не окупают печенье' : 'цены печенья сейчас нет' }),
+        detail: tx`1 Bit сейчас стоит до ${fmtC(best.perUnit)} через ${best.name}. Печенье даёт ${fmtN(COOKIE_BITS)} Bits за 4 дня (больше с рангом Fame) — около ${fmtC(perDay)} в сутки. ${!cookie ? 'Цены печенья сейчас нет, поэтому дохода не показываем.' : net > 0 ? tx`Печенье стоит ${fmtC(cookie)}, эта цена уже вычтена.` : tx`Печенье стоит ${fmtC(cookie)}: Bits его не окупают, печенье берут ради бонусов.`} Другие выгодные товары: ${valueLine(rows.slice(1), 'Bit', 2)}.`,
         top: rows.slice(0, 3).map(r => ({ id: r.id, name: r.name, perHour: null })),
       };
     },
@@ -1035,11 +1050,12 @@ MISC_METHODS.push(
   },
   {
     id: 'year-witch', title: 'Year of the Witch', tag: 'Ивенты', mode: 'active',
-    desc: 'Редкий ивент (раз в несколько лет SkyBlock): с мобов падают ингредиенты для зелий ведьмы (Singed Powder, Spell Powder и др.), у Agnes — свой магазин. Оборот ингредиентов на Bazaar большой.',
-    req: () => [],
+    desc: 'Редкий ивент (раз в 12 лет SkyBlock, это примерно раз в два месяца): с мобов падают ингредиенты — вид зависит от типа моба (Festering Fly с Undead, Void Ooze с Ender), обычно с шансом 5%. Agnes меняет их на вещи, Alcina — на Witches Stew с постоянными баффами.',
+    req: (m, o) => [witchReq(o)],
     compute: ctx => {
-      const line = priceLine(ctx, ['SINGED_POWDER', 'SPELL_POWDER', 'WITCH_BELONGINGS', 'WITCH_HAT', 'WITCH_BROOMSTICK'], 5);
-      return line ? { coinsPerHour: null, sourceText: 'цены по живым данным', detail: tx`Цены сейчас: ${line}. Когда идёт ивент, сайт пока не определяет — смотри объявления Hypixel.` } : null;
+      const line = priceLine(ctx, WITCH_ITEMS, 5);
+      return line ? { coinsPerHour: null, sourceText: 'цены по живым данным', detail: tx`Цены сейчас: ${line}.` }
+        : { coinsPerHour: null, sourceText: 'на рынке ингредиентов сейчас нет', detail: 'Ингредиенты ивента сейчас никто не продаёт: цены появятся, когда он начнётся.' };
     },
   },
   {
@@ -1150,7 +1166,7 @@ Object.assign(MISC_DETAILS, {
     risks: ['Прокачка до 100 занимает много часов.', 'Цена питомца может упасть, пока качаешь.'],
   },
   'traveling-zoo': ev('Бродячий зоопарк, 2 раза в год', 'Купи у Oringo питомца, который сайт показывает выгодным, и выставь на аукцион.'),
-  'year-witch': ev('Year of the Witch, раз в несколько лет SkyBlock', 'Ингредиенты продавай на Bazaar или вари зелья у Agnes, если так выгоднее.'),
+  'year-witch': ev('Year of the Witch, раз в 12 лет SkyBlock', 'Сначала отдай ингредиенты Alcina за Witches Stew: каждый даёт постоянный бафф один раз на профиль. Остальные меняй у Agnes.'),
   'great-spook': ev('Хэллоуин в SkyBlock', 'Руны и предметы продавай на аукционе.'),
   'new-year': { effort: 'daily', risk: 'low', xp: 'Опыта нет', steps: ['В Новый год SkyBlock забери торт у Baker в Hub.', 'Храни торты в New Year Cake Bag или продай коллекционерам.'], risks: ['Свежие торты стоят мало: дорожают с годами.'] },
   cult: { effort: 'daily', risk: 'low', xp: 'Опыта нет', steps: ['Будь в Dwarven Mines, когда начинается встреча культа.', 'Подойди к культистам и забери награду.'], risks: ['Встреча всего 5 минут реального времени.'] },
