@@ -26,6 +26,7 @@ export const NEWS = [
       'Umber, Tungsten, Glacite и Glacite Mineshaft в [Заработке](money) учитывают дрель, броню, питомца и перки HotM.',
       'Время в шахте ограничено холодом, а трупы и лут зависят от перков и вех Frozen Corpse.',
       'Шанс Titanium взят по перку Titanium Insanium: без него — 0,5% блоков Mithril.',
+      'Холод в Glacite Tunnels замедляет добычу гемов, Umber и Tungsten; Cold Resistance снижает потери.',
     ],
   },
   {

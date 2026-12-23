@@ -581,6 +581,7 @@ export async function parseMember(profile, uuid, extra = {}) {
     // collection нет у участника с выключенным Collections API — его вклад не виден.
     coop: coopShared(profile, uuid),
     perks: pd.perks || {},
+    reaperPeppers: Number(pd.reaper_peppers_eaten) || 0, // до 5, по +1 Cold Resistance
     // Greenhouse: мутации, изученные в Crop Analyzer, и встреченные хотя бы раз (id строчными буквами, как отдаёт Hypixel)
     garden: { copper: g(m, 'garden_player_data.copper', 0), analyzedMutations: g(m, 'garden_player_data.analyzed_greenhouse_crops', null), discoveredMutations: g(m, 'garden_player_data.discovered_greenhouse_crops', null), ...extra.garden },
     jacob: {

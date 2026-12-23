@@ -150,8 +150,8 @@ function selection(m, tool, armor, equip, pet, base, h0) {
     // скорость только на гемах (Lapidary, Professional): Mining Speed Boost её не умножает
     gemOnlySpeed: (lap?.mining_speed || 0) + (h.gemOnlySpeed || 0),
     metalSpeed: h.metalSpeed || 0, dmf: s.dwarven_metal_fortune || 0, miningSpread: s.mining_spread || 0,
-    // Cold Resistance: вещи и Warm Heart (0,4 за уровень) — сколько можно пробыть в Glacite Mineshaft
-    cold: [toolSt, armor?.stats, equip?.stats, pet?.stats, base].reduce((a, x) => a + (x?.cold_resistance || 0), 0) + (Number(m?.mining?.nodes?.warm_heart) || 0) * 0.4,
+    cold: [toolSt, armor?.stats, equip?.stats, pet?.stats, base].reduce((a, x) => a + (x?.cold_resistance || 0), 0) + coldPerks(m, cheese ? 1 : 0) + iceCold(armor?.items).extra,
+    coldMissing: coldMissing(m, armor?.items),
     boost: h.boost, boostSec: h.boostSec, infusionSec: h.infusionSec, abilityLevel: h.abilityLevel, blueCheese: cheese,
     tool: { id: tool.it.id, name: strip(tool.it.name) || tool.it.id, where: tool.where, drill: isDrill(tool.it.id), infusion: infusable(tool.it.id) },
     toolItem: tool.it, drillGems: infusable(tool.it.id) ? drillGemStats(tool.it) : pick4({}),
@@ -261,12 +261,88 @@ export function perksOn(st, route = {}) {
   return out;
 }
 
+/** Ice Cold на броне: сумма уровней и extra — уровни с вещей, где в описании нет строки Cold Resistance (иначе она уже посчитана). */
+function iceCold(items) {
+  let sum = 0, extra = 0;
+  for (const it of items || []) {
+    const l = Number(it?.enchants?.ice_cold) || 0;
+    sum += l;
+    if (l && !(itemStats(it.lore || []).world?.cold_resistance > 0)) extra += l;
+  }
+  return { sum, extra };
+}
+/** Чего из постоянных источников Cold Resistance ещё не хватает игроку (справочник cold.sources). */
+function coldMissing(m, items) {
+  const max = Object.fromEntries(FACTS.cold.sources.map(x => [x.id, x]));
+  const shards = (m?.extras?.attributes || []).find(a => a.id === 'cold_resistance')?.n || 0;
+  const skin = Number(m?.perks?.frozen_skin?.level ?? m?.perks?.frozen_skin) || 0;
+  return [
+    iceCold(items).sum < max.ice_cold.max ? 'ice_cold' : null,
+    (Number(m?.mining?.nodes?.warm_heart) || 0) < max.warm_heart.levels ? 'warm_heart' : null,
+    skin < max.frozen_skin.levels ? 'frozen_skin' : null,
+    (Number(m?.skills?.hunting?.level) || 0) >= max.cold_resistance.hunting && shardLevel(shards, max.cold_resistance.stacks) < max.cold_resistance.stacks.length ? 'cold_resistance' : null,
+    'potion',
+  ].filter(Boolean);
+}
+
+/** Сколько уровней атрибута дают n осколков (таблица: осколков на каждый следующий уровень). */
+const shardLevel = (n, stacks) => { let l = 0; for (const k of stacks) { if ((n -= k) < 0) break; l++; } return l; };
+/**
+ * Cold Resistance, которого нет в описаниях вещей: Warm Heart, Frozen Skin, Reaper Pepper, атрибут Wumpa Shard.
+ * Ice Cold и Equipment уже в описаниях. Зелья и Deployable временные — не считаем. Источники — справочник cold.sources.
+ */
+export function coldPerks(m, bonus = 0) {
+  const src = Object.fromEntries(FACTS.cold.sources.map(x => [x.id, x]));
+  const nodes = m?.mining?.nodes || {}, wh = Number(nodes.warm_heart) || 0;
+  const skin = Number(m?.perks?.frozen_skin?.level ?? m?.perks?.frozen_skin) || 0;
+  const shards = (m?.extras?.attributes || []).find(a => a.id === 'cold_resistance')?.n || 0;
+  return (wh > 0 && nodes.toggle_warm_heart !== false ? (wh + bonus) * src.warm_heart.perLevel : 0) + Math.min(skin, src.frozen_skin.levels) * src.frozen_skin.perLevel
+    + Math.min(Number(m?.reaperPeppers) || 0, src.reaper_pepper.levels) * src.reaper_pepper.perLevel + shardLevel(shards, src.cold_resistance.stacks) * src.cold_resistance.perLevel;
+}
+
+/** Cold за minutes минут: сколько реально выдержишь (на death умираешь), средняя потеря Mining Speed и её ход (8 точек). */
+export function coldRun(resistance, minutes, { shaft = false } = {}) {
+  const C = FACTS.cold;
+  let cold = 0, fires = shaft ? C.campfires : 0, sec = 0, sum = 0;
+  const loss = [];
+  for (; sec < minutes * 60; sec++) {
+    if (fires > 0 && cold >= C.campfire) { cold -= C.campfire; fires--; }
+    cold += (1 + (shaft ? C.shaftStep * Math.floor(sec / C.shaftStepSeconds) : 0)) / (C.secondsPerPoint * (1 + resistance / 100));
+    if (cold >= C.death) break;
+    loss.push(Math.max(0, cold - resistance) * C.speedLossPerPoint);
+    sum += loss[loss.length - 1];
+  }
+  const points = loss.length ? Array.from({ length: 8 }, (_, i) => loss[Math.floor((i + 0.5) / 8 * loss.length)]) : [0];
+  return { minutes: sec / 60, speedLoss: sec ? sum / sec : 0, points };
+}
+
+/** Как часто греться в туннелях, чтобы добыть больше всего: дорога к костру против потери Mining Speed. */
+const tunnelMemo = new Map();
+export function tunnelCold(resistance) {
+  const r = Math.round(resistance * 10) / 10;
+  if (!tunnelMemo.has(r)) {
+    let best = null;
+    for (let t = 1; t <= 30; t += 0.5) {
+      const c = coldRun(r, t);
+      if (c.minutes < t) break;
+      const y = (1 - c.speedLoss) * t / (t + FACTS.cold.resetSeconds / 60);
+      if (!best || y > best.y) best = { ...c, y };
+    }
+    if (tunnelMemo.size > 500) tunnelMemo.clear();
+    tunnelMemo.set(r, best);
+  }
+  return tunnelMemo.get(r);
+}
+const NO_COLD = [0];
+const coldMean = (points, f) => points.reduce((a, x) => a + f(1 - x), 0) / points.length;
+
 /**
  * Rough-эквивалент гемов в час (Flawed от Pristine пересчитаны в Rough).
  * Блок ломается за max(4, round(30 × прочность / Mining Speed)) тиков (20 тиков в секунду; вики Mining_Speed).
  * С блока 3–5 Rough (в среднем 4), Pristine P даёт шанс P% на Flawed (80 Rough), Fortune умножает на (1 + F/100) (вики Pristine).
  * Способность кирки — выбранная (route.ability или st.ability.used): Mining Speed Boost ускоряет на boostSec из 120 с,
  * Gemstone Infusion удваивает камни в дрели на infusionSec из 120 с, остальные на гемы не действуют.
+ * В Glacite Tunnels холод снижает Mining Speed (tunnelCold по Cold Resistance; свой ход — extra.cold).
  * uptime — доля часа, когда ломаешь блоки (допущение 0,7; можно задать своё). Gemstone Spread — доп. блоки (extra.spread).
  */
 export function gemRoughPerHour(st, strength = 2500, extra = {}, route = {}) {
@@ -277,7 +353,8 @@ export function gemRoughPerHour(st, strength = 2500, extra = {}, route = {}) {
   const uptime = extra.uptime ?? route.uptime ?? FACTS.uptime.default;
   const spread = Math.max(0, (st.spread || 0) + (extra.spread || 0));
   const ability = route.ability !== undefined ? route.ability : st.ability ? st.ability.used : (st.boost ? 'mining_speed_boost' : null);
-  const bps = sp => 20 / Math.max(4, Math.round(30 * strength / Math.max(1, sp)));
+  const cold = extra.cold || (route.zone === 'Glacite Tunnels' ? tunnelCold(st.cold || 0).points : NO_COLD);
+  const bps = sp => coldMean(cold, k => 20 / Math.max(4, Math.round(30 * strength / Math.max(1, sp * k))));
   const rough = (sp, f, p) => bps(sp) * (1 + spread / 100) * 4 * (1 + 0.79 * p) * (1 + f / 100);
   let avg = rough(speed, fortune, pristine);
   if (ability === 'mining_speed_boost' && st.boost) {
@@ -308,14 +385,15 @@ export const metalStats = st => ({ speed: st.speed - (st.gemOnlySpeed || 0) + (s
 /**
  * Dwarven Metals в час по своим вещам. Время блока — та же формула тиков, что у гемов; с блока падает drops штук × (1 + Fortune/100),
  * Mining Spread ломает ещё Spread/100 соседних блоков (вики Mining_Spread). Долю видов блока (они дают разное число штук) вики не пишет — берём поровну.
- * Способность: Mining Speed Boost ускоряет, Sheer Force добавляет Mining Spread. Cold и метку Precision Mining не считаем.
+ * Способность: Mining Speed Boost ускоряет, Sheer Force добавляет Mining Spread. Холод Glacite Tunnels — tunnelCold. Метку Precision Mining не считаем.
  */
 export function metalPerHour(st, id, { uptime = FACTS.uptime.default } = {}) {
   const kinds = FACTS.metals.blocks[id].kinds;
   const { speed, fortune } = metalStats(st);
   const spread = st.miningSpread || 0;
   const drops = kinds.reduce((a, k) => a + k.drops, 0) * (1 + fortune / 100);
-  const perSec = (sp, spr) => 20 * drops * (1 + spr / 100) / kinds.reduce((a, k) => a + Math.max(4, Math.round(30 * k.strength / Math.max(1, sp))), 0);
+  const cold = FACTS.metals.blocks[id].cold ? tunnelCold(st.cold || 0).points : NO_COLD;
+  const perSec = (sp, spr) => coldMean(cold, c => 20 * drops * (1 + spr / 100) / kinds.reduce((a, k) => a + Math.max(4, Math.round(30 * k.strength / Math.max(1, sp * c))), 0));
   let avg = perSec(speed, spread);
   const used = st.ability?.used;
   if (used === 'mining_speed_boost' && st.boost) {
@@ -331,4 +409,4 @@ export function metalPerHour(st, id, { uptime = FACTS.uptime.default } = {}) {
 
 /** Блоков гема в час (без Fortune и Pristine): столько раз бросается шанс входа в Glacite Mineshaft. */
 export const gemBlocksPerHour = (st, strength, extra = {}, route = {}) =>
-  gemRoughPerHour({ ...st, fortune: 0, pristine: 0, drillGems: {}, perks: (st.perks || []).filter(p => p.stat === 'mining_speed') }, strength, { speed: extra.speed, uptime: extra.uptime }, route) / 4;
+  gemRoughPerHour({ ...st, fortune: 0, pristine: 0, drillGems: {}, perks: (st.perks || []).filter(p => p.stat === 'mining_speed') }, strength, { speed: extra.speed, uptime: extra.uptime, cold: extra.cold }, route) / 4;

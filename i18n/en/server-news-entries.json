@@ -904,5 +904,6 @@
  "Доход с Dungeons по своему темпу": "Dungeon income at your own pace",
  "Доход с Catacombs в [Заработке](money) учитывает недавние заходы игрока и его лучшее время этажа.": "Catacombs income in [Money](money) uses the player's recent runs and best floor time.",
  "Обычный темп F5, F7 и Kuudra Basic снижен: он был завышен.": "The usual pace for F5, F7 and Kuudra Basic is lower: it was overestimated.",
- "Время в шахте ограничено холодом, а трупы и лут зависят от перков и вех Frozen Corpse.": "Time inside a Mineshaft is limited by Cold; corpses and loot depend on perks and Frozen Corpse milestones."
+ "Время в шахте ограничено холодом, а трупы и лут зависят от перков и вех Frozen Corpse.": "Time inside a Mineshaft is limited by Cold; corpses and loot depend on perks and Frozen Corpse milestones.",
+ "Холод в Glacite Tunnels замедляет добычу гемов, Umber и Tungsten; Cold Resistance снижает потери.": "Cold in the Glacite Tunnels slows down gem, Umber and Tungsten mining; Cold Resistance reduces the loss."
 }
