@@ -2,7 +2,7 @@
 // Из справочника: зачарования (узлы enchant), книги с эффектом, источниками и требованием Enchanting, что открывает каждый уровень скилла.
 // Своё: уровень Enchanting игрока, открытые ставки, Metaphysical Serum, питомец Guardian.
 import { tx } from '../../i18n/msg.js';
-import { card, nameOf } from './catalog-kit.js';
+import { card, nameOf, noMarket } from './catalog-kit.js';
 import { short } from './gathering-util.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -99,7 +99,7 @@ export function enchLevelsView(ctx, list, { lvl = 0, guest = false, milestones =
 /** Зачарования по типу вещи: максимум, эффект на максимуме, откуда берётся, цена книги максимального уровня */
 export function enchantsView(ctx, list, { lvl = 0, guest = false } = {}) {
   if (!list.length) return null;
-  const price = e => ctx.price?.(`ENCHANTMENT_${e.key}_${e.max}`) || 0;
+  const price = e => (noMarket(ctx) ? 0 : ctx.price?.(`ENCHANTMENT_${e.key}_${e.max}`) || 0);
   const items = [];
   for (const g of ENCHANT_GROUPS) {
     const es = list.filter(e => e.group === g.key).sort((a, b) => Number(a.ultimate) - Number(b.ultimate) || a.req - b.req || a.name.localeCompare(b.name));

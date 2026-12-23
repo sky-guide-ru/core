@@ -51,6 +51,7 @@ export const BUILDS = {
       id: 'mithril', title: 'Mithril и Titanium',
       desc: 'Копаешь Mithril в Dwarven Mines ради Titanium и Mithril Powder (HotM 7+).',
       pros: ['Больше Titanium и Mithril на продажу', 'Sky Mall иногда даёт ×5 Titanium на день', 'Много Mithril Powder'],
+      prosNoMarket: ['Больше Titanium и Mithril', 'Sky Mall иногда даёт ×5 Titanium на день', 'Много Mithril Powder'],
       cons: ['Без ×5 Titanium от Sky Mall деньги небольшие', 'Мало Gemstone и Glacite Powder'],
       // Руководство: Maniac Miner (HotM 7) или Sheer Force (HotM 10, без Strong Arm и Metal Head в минимуме).
       // Mithril и Titanium — Dwarven Metals (NEU: type DWARVEN METAL): Strong Arm и Metal Head усиливают их.
@@ -62,6 +63,7 @@ export const BUILDS = {
       id: 'ores', title: 'Руды и блоки',
       desc: 'Копаешь Gold, Coal, Diamond, Obsidian и блоки (Glowstone, Endstone, Cobblestone и другие) в Dwarven Mines и на островах (HotM 7).',
       pros: ['Дерево из 10–15 токенов: хватает HotM 7', 'Maniac Miner ускоряет жилы и блоки', 'Блоки на Bazaar дают заметные деньги'],
+      prosNoMarket: ['Дерево из 10–15 токенов: хватает HotM 7', 'Maniac Miner ускоряет жилы и блоки'],
       cons: ['Почти нет Powder', 'Для денег нужен хороший темп и Block Fortune'],
       // руководство: Maniac Miner для руд и блоков, Mining Speed Boost — для Gold/Obsidian после HotM 8; Blockhead — для блоков
       perks: [...HOTM_BASE, 'maniac_miner', 'sky_mall', 'old_school'],
@@ -72,6 +74,7 @@ export const BUILDS = {
       id: 'scatha', title: 'Scatha',
       desc: 'Копаешь Hard Stone в Crystal Hollows ради Worm Membrane и Flawed гемов (HotM 6).',
       pros: ['Хватает 10 токенов на HotM 6', 'Worm Membrane и гемы на Bazaar'],
+      prosNoMarket: ['Хватает 10 токенов на HotM 6'],
       cons: ['Питомец Scatha теперь только Common: деньги — материалы, а не дроп питомца'],
       // руководство Mining Cult: Efficient Miner и Mole на максимум; Mining Fortune, Professional, Gem Lover, Fortunate Mineman,
       // Mining Master слегка повышают прибыль (после HotM 7 и 10); Great Explorer включать только на 20 уровне
@@ -108,6 +111,7 @@ export const BUILDS = {
       id: 'logs', title: 'Рубка деревьев',
       desc: 'Рубишь деревья ради брёвен и Whispers.',
       pros: ['Быстрее всего растут Foraging и HotF', 'Больше брёвен на продажу и Whispers на перки'],
+      prosNoMarket: ['Быстрее всего растут Foraging и HotF', 'Больше брёвен и Whispers на перки'],
       cons: ['Почти ничего не даёт охоте и Starlyn'],
       // SkyKings (октябрь 2026): сначала Sweep и Foraging Fortune, затем Center of the Forest, затем Luck of the Forest
       // и 250 Gifts ради Tree Gifts; способность с HotF 6 — Homing Axe (форум, июль 2026).

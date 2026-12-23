@@ -111,12 +111,14 @@ export function build(m, ctx) {
   const nextMs = MILESTONES.find(s => s.lvl > lvl);
   const guardian = bestPet(ctx, 'GUARDIAN');
   const runs = runXp(lvl);
-  const p = id => ctx.price(id) || 0;
+  const nm = noMarket(ctx); // Ironman, Stranded, Bingo: продать на Bazaar и аукционе нельзя
+  const p = id => (nm ? 0 : ctx.price(id) || 0);
   const titanic = p('TITANIC_EXP_BOTTLE');
   const sections = [];
   const next = [];
   const guest = !!m.guest;
-  const enchants = enchantIndex(ctx.catalog);
+  // Ironman, Stranded, Bingo: Bazaar не источник книг
+  const enchants = enchantIndex(ctx.catalog).map(e => (noMarket(ctx) ? { ...e, sources: e.sources.filter(s => !/^Bazaar\b/.test(s)) } : e));
 
   // ── Где ты сейчас
   const daily = m.daily?.experiments || [];
@@ -205,19 +207,19 @@ export function build(m, ctx) {
     ['EXPERIMENT_THE_FISH', 'только Metaphysical'],
   ];
   sections.push({
-    kind: 'table', title: 'Что продаётся', news: 'loot', tile: { value: 2, sub: 1 },
-    note: 'Цена — мгновенная продажа сейчас. Книги VI и VII стоят от сотен тысяч до сотен миллионов монет, но выпадают редко.',
-    columns: ['Награда', 'Где', 'Цена'],
-    rows: lootRows.map(([id, where]) => [cell(ctx.name(id) || id, { item: id }), where, p(id) ? short(p(id)) : '—']),
+    kind: 'table', title: nm ? 'Редкие награды' : 'Что продаётся', news: 'loot', tile: nm ? undefined : { value: 2, sub: 1 },
+    note: nm ? 'Книги VI и VII выпадают редко.' : 'Цена — мгновенная продажа сейчас. Книги VI и VII стоят от сотен тысяч до сотен миллионов монет, но выпадают редко.',
+    columns: nm ? ['Награда', 'Где'] : ['Награда', 'Где', 'Цена'],
+    rows: lootRows.map(([id, where]) => [cell(ctx.name(id) || id, { item: id }), where, ...(nm ? [] : [p(id) ? short(p(id)) : '—'])]),
   });
   sections.push({
     kind: 'text', title: 'Сколько это даёт', news: 'gain',
-    tile: { names: ['Опыт за заход', 'Деньги', 'Редкие награды'], icons: ['EXP_BOTTLE', 'TITANIC_EXP_BOTTLE', 'ENCHANTED_BOOK'] },
+    tile: { names: ['Опыт за заход', nm ? 'Titanic Experience Bottle' : 'Деньги', 'Редкие награды'], icons: ['EXP_BOTTLE', 'TITANIC_EXP_BOTTLE', 'ENCHANTED_BOOK'] },
     text: [
       lvl >= 10
         ? tx`На твоих ставках один полный заход даёт до ${short(runs.total)} Enchanting XP без пар: Superpairs ${short(runs.superpairs)}${runs.chronomatron ? tx`, Chronomatron ${short(runs.chronomatron)}` : ''}${runs.ultrasequencer ? tx`, Ultrasequencer ${short(runs.ultrasequencer)}` : ''}.`
         : 'После Enchanting 10 один заход Beginner даёт около 50 тыс. Enchanting XP, этого хватает на несколько уровней сразу.',
-      titanic && lvl >= 20 ? tx`Titanic Experience Bottle сейчас стоит ${short(titanic)}: одна бутылка за заход окупает его с запасом, три захода в день — около ${short(titanic * 3)}.` : 'Деньги начинаются с High (Enchanting 20): там выпадает Titanic Experience Bottle.',
+      titanic && lvl >= 20 ? tx`Titanic Experience Bottle сейчас стоит ${short(titanic)}: одна бутылка за заход окупает его с запасом, три захода в день — около ${short(titanic * 3)}.` : nm ? 'С High (Enchanting 20) в наградах выпадает Titanic Experience Bottle.' : 'Деньги начинаются с High (Enchanting 20): там выпадает Titanic Experience Bottle.',
       'Ultra-Rare книги и Endcap Upgrades выпадают с Supreme и выше: базовый шанс 1% на заход на Metaphysical. Mythic Guardian добавляет 7%, Enderman Slayer 8 — 15%.',
     ],
   });

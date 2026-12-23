@@ -6,6 +6,7 @@ import { BUILDS } from './builds.js';
 import { tr, isEn } from '../../../i18n/lang.js';
 import { tx } from '../../../i18n/msg.js';
 import { short, plural, lc } from '../gathering-util.js';
+import { noMarket } from '../catalog-kit.js';
 
 // ---------- маленький интерпретатор формул NEU (lisp) ----------
 const tokenize = s => String(s).replace(/\(/g, ' ( ').replace(/\)/g, ' ) ').trim().split(/\s+/).filter(Boolean);
@@ -344,9 +345,11 @@ function stepsFor(kind, tree, b, { free = null, avail = null } = {}) {
 
 function buildsFor(kind, tree, o = {}) {
   const have = new Set(tree.perks.filter(p => p.level > 0).map(p => p.id));
-  return (BUILDS[kind] || []).map(b => {
+  return (BUILDS[kind] || []).map(({ prosNoMarket, ...b }) => {
     const r = {
       ...b,
+      // Ironman, Stranded, Bingo: плюсы без продажи на Bazaar
+      pros: o.noMarket && prosNoMarket ? prosNoMarket : b.pros,
       missing: ordered(b).filter(id => !have.has(id)),
       extra: [...have].filter(id => !b.perks.includes(id) && !b.optional?.includes(id) && !['core_of_the_mountain', 'center_of_the_forest'].includes(id)),
     };
@@ -394,7 +397,7 @@ export function hotmTreeSection(m, ctx = {}) {
   // API не отдаёт tokens_spent (новое дерево, синтетический профиль): считаем по взятым перкам (каждый перк, кроме Core of the Mountain, стоит 1 токен)
   const spent = mi.tokensSpent ?? spentByPerks(tree);
   const free = spent != null ? Math.max(0, total - spent) : null;
-  const builds = buildsFor('hotm', tree, { free: free ?? 0, avail });
+  const builds = buildsFor('hotm', tree, { free: free ?? 0, avail, noMarket: noMarket(ctx) });
   const rec = level < 5 ? 'commissions' : 'gems';
   const recB = builds.find(b => b.id === rec);
   const done = new Set();
@@ -435,7 +438,7 @@ export function hotfTreeSection(m, ctx = {}) {
   const center = Number(nodes.center_of_the_forest || 0);
   const total = hotfTokens(level, center);
   const free = spent != null ? Math.max(0, total - spent) : null;
-  const builds = buildsFor('hotf', tree, { free });
+  const builds = buildsFor('hotf', tree, { free, noMarket: noMarket(ctx) });
   const wh = m?.gather?.whispers || {};
   return {
     kind: 'tree', title: 'Дерево Heart of the Forest', tree: 'hotf',
