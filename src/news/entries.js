@@ -14,10 +14,9 @@
 
 export const NEWS = [
   {
-    id: '2026-12-23-conditions', date: '2026-12-23', kind: 'fix', title: 'Точнее условия в гайдах',
+    id: '2026-12-23-conditions', date: '2026-12-23', kind: 'fix', title: 'Гайд Dungeons начинается с Combat 15',
     items: [
-      'Гайд [Dungeons](guides/dungeons) сначала ведёт к Combat 15: без него Entrance закрыт.',
-      'Rift открывается с SkyBlock Level 12, Personal Harp продают после 90% в Greensleeves.',
+      'Без Combat 15 вход в Entrance закрыт, поэтому первый шаг в [Dungeons](guides/dungeons) — прокачка Combat.',
     ],
   },
   {

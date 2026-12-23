@@ -1,7 +1,6 @@
 {
- "Точнее условия в гайдах": "More accurate requirements in guides",
- "Гайд [Dungeons](guides/dungeons) сначала ведёт к Combat 15: без него Entrance закрыт.": "The [Dungeons](guides/dungeons) guide starts with Combat 15: the Entrance stays locked without it.",
- "Rift открывается с SkyBlock Level 12, Personal Harp продают после 90% в Greensleeves.": "The Rift opens at SkyBlock Level 12; the Personal Harp is sold after 90% on Greensleeves.",
+ "Гайд Dungeons начинается с Combat 15": "The Dungeons guide starts with Combat 15",
+ "Без Combat 15 вход в Entrance закрыт, поэтому первый шаг в [Dungeons](guides/dungeons) — прокачка Combat.": "The Entrance stays locked without Combat 15, so the first step in [Dungeons](guides/dungeons) is levelling Combat.",
  "Карточка профиля рисуется без зависаний": "Profile card no longer gets stuck",
  "Исправлен сбой, из-за которого [карточка профиля](overview#share) не показывала выбранные плитки и не сохранялась.": "Fixed a bug that kept the [profile card](overview#share) from showing the chosen tiles and being saved.",
  "График цен стал проще": "Simpler price chart",

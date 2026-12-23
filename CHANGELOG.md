@@ -4,7 +4,7 @@
 
 ## 0.5.121
 - guides/dungeons: до Combat 15 шаг «Подними Combat до 15» вместо «Начни данжи» (справочник progress-facts floor:F0); Terminator — в данже только с Catacombs 27 (справочник TERMINATOR).
-- guides/pets: Stranded и Bingo не получают питомцев, которых берут только на Dark Auction (Jellyfish, Turtle; profile-mode `darkAuction`); Mithril Golem — Dwarven Spirit вместо Subterranean Battler (вики, 0.28); Pig — 64 Shiny Token (справочник PIG;0), Pig и Baby Yeti — Legendary у Kat.
+- guides/pets: Bingo не получает питомцев, которых берут только на Dark Auction (Jellyfish, Turtle; profile-mode `darkAuction`), на Stranded для них — обмен у Villager за 312 Enchanted Emerald (`howStranded`, вики Stranded/Trades/With_Emeralds; в справочнике обменов Stranded нет); Mithril Golem — Dwarven Spirit вместо Subterranean Battler (вики, 0.28); Pig — 64 Shiny Token (справочник PIG;0), Pig и Baby Yeti — Legendary у Kat.
 - Тексты по вики и справочнику: Hyperion (крафт из Necron's Blade и 8 L.A.S.R.'s Eye), Halberd of the Shredded, Rift — SkyBlock Level 12 и до 3 Infusion, Personal Harp — 90% в Greensleeves и +1 Intelligence за обе песни, Crop Fortune у Crop Upgrades, Crow/Heron — Agatha Milestone II/IV, Huntrap — Hunting 5/10/15/20, Exp Share Core 0,01–0,02%, Taming — без отдельной плитки Zoologist (0.28).
 
 ## 0.5.117

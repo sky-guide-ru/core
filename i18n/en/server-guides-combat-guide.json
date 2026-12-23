@@ -197,5 +197,6 @@
  "Combat {0}: маг, EHP {1}.": "Combat {0}: mage, EHP {1}.",
  "Быстрее всего — {0} {1} Tuning Points в Crit Chance (по 0,2% за очко, свободно ~{2}): Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning.": "Fastest: {0} {1} of Tuning Points into Crit Chance (0.2% per point, ~{2} free): Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning.",
  "броня Kuudra: {0}": "Kuudra armor: {0}",
- "Spirit Sceptre падает в Catacombs F4, Hyperion — крафт из Necron's Blade и 8 L.A.S.R.'s Eye, нужен Catacombs F7.": "Spirit Sceptre drops in Catacombs F4; Hyperion is crafted from Necron's Blade and 8 L.A.S.R.'s Eye and needs Catacombs F7."
+ "Spirit Sceptre падает в Catacombs F4, Hyperion — крафт из Necron's Blade и 8 L.A.S.R.'s Eye, нужен Catacombs F7.": "Spirit Sceptre drops in Catacombs F4; Hyperion is crafted from Necron's Blade and 8 L.A.S.R.'s Eye and needs Catacombs F7.",
+ "Spirit Sceptre падает в Catacombs F4, Hyperion — крафт из Necron's Blade (Unrefined) и 8 L.A.S.R.'s Eye, нужен Catacombs F7.": "Spirit Sceptre drops in Catacombs F4; Hyperion is crafted from Necron's Blade (Unrefined) and 8 L.A.S.R.'s Eye and needs Catacombs F7."
 }

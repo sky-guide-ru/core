@@ -48,7 +48,7 @@ export function build(m, ctx) {
   if (!f7) {
     const combat = m.skills?.combat?.level || 0;
     // Entrance открывается с Combat 15 (справочник progress-facts: floor Entrance → skill:combat:15)
-    if (highestF == null && combat < 15) next.push({ priority: 90, title: tx`Подними Combat до 15: с него открывается Entrance (сейчас ${combat})`,
+    if (highestF == null && cata === 0 && combat < 15) next.push({ priority: 90, title: tx`Подними Combat до 15: с него открывается Entrance (сейчас ${combat})`,
       why: 'Без Combat 15 в Catacombs не пустит: Combat растёт от убийства любых мобов.' });
     else next.push({ priority: 90, title: highestF == null ? 'Начни данжи: Entrance и F1 через Party Finder в Dungeon Hub' : tx`Дойди до F7: сейчас лучший этаж F${highestF}`,
       why: 'Master Mode открывается только после F7 и Catacombs 24.' });

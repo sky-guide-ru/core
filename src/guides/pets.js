@@ -180,9 +180,9 @@ export const PET_LADDERS = {
     { type: 'SKELETON', tier: 4, stage: 2, cls: ['archer'], use: 'Archer', why: 'урон стрел, вдвое в данжах, Strength за попадания', how: 'крафт после Bone III: 256 Bone + Enchanted Egg, редкость у Kat' },
     { type: 'SHEEP', tier: 4, stage: 1, cls: ['mage'], use: 'Mage', why: 'способности дешевле по мане, больше маны в данжах', how: 'крафт после Raw Mutton III: 256 Mutton + Enchanted Egg, редкость у Kat' },
     { type: 'CROW', tier: 4, stage: 2, cls: ['mage'], use: 'Mage', why: 'короче кулдаун способностей оружия, шанс не тратить ману', how: 'крафт после Moonflower III: Enchanted Moonflower + Enchanted Egg, редкость у Kat' },
-    { type: 'JELLYFISH', tier: 4, stage: 2, cls: ['healer'], use: 'Healer', why: 'сильнее Dungeon Potions, Wish перезаряжается быстрее от лечения', how: 'Dark Auction' },
+    { type: 'JELLYFISH', tier: 4, stage: 2, cls: ['healer'], use: 'Healer', why: 'сильнее Dungeon Potions, Wish перезаряжается быстрее от лечения', how: 'Dark Auction', howStranded: 'Villager 5-го уровня на острове: 312 Enchanted Emerald' },
     { type: 'ANKYLOSAURUS', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'часть Defense переходит в Strength, сильнее Last Stand и Lifeline', how: 'Forge: Flawless Opal + Clubbed Fossil, 7 дней' },
-    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'Defense себе и группе, нет отбрасывания', how: 'Dark Auction' },
+    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'Tank', why: 'Defense себе и группе, нет отбрасывания', how: 'Dark Auction', howStranded: 'Villager 5-го уровня на острове: 312 Enchanted Emerald' },
     { type: 'SPIRIT', tier: 4, stage: 1, use: 'все классы', why: 'помогает, пока ты призрак, меньше штраф за первую смерть', how: 'сундуки Catacombs: Epic с Floor IV за 1 млн, Legendary из Emerald и Obsidian за 5 млн', odds: 'около 1% за сундук' },
   ],
   // Открытый мир по ролям (cls — роль гайда Combat). Вики: Tutorial:Berserk / Archer / Right-Click Mage / Tank Guide
@@ -195,7 +195,7 @@ export const PET_LADDERS = {
     { type: 'ENDER_DRAGON', tier: 4, stage: 3, cls: ['melee', 'archer'], use: 'ближний бой и лук', why: 'все боевые статы +10%, Strength, Crit Chance и Crit Damage', how: 'дроп с Ender Dragon (нужно 450 очков урона, Summoning Eye повышают шанс)' },
     { type: 'GOLDEN_DRAGON', tier: 4, stage: 3, cls: ['melee', 'archer', 'mage'], use: 'урон любой роли', why: 'Strength за коллекцию Gold и Magic Find, урон за монеты в банке: действует и на магию', coins: 500e6, how: 'яйцо в Dragon\'s Lair (Crystal Hollows): 500 млн + 50 Enchanted Gold Block + 5 Perfect гемов' },
     { type: 'BLUE_WHALE', tier: 4, stage: 1, cls: ['tank'], use: 'живучесть', why: 'много Health; Legendary даёт +25% к максимуму Health', how: 'Oringo (Traveling Zoo)' },
-    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'живучесть', why: 'Defense себе и игрокам рядом, нет отбрасывания', how: 'Dark Auction' },
+    { type: 'TURTLE', tier: 4, stage: 2, cls: ['tank'], use: 'живучесть', why: 'Defense себе и игрокам рядом, нет отбрасывания', how: 'Dark Auction', howStranded: 'Villager 5-го уровня на острове: 312 Enchanted Emerald' },
     { type: 'ANKYLOSAURUS', tier: 4, stage: 3, cls: ['tank'], use: 'живучесть', why: 'половина Defense переходит в Strength', how: 'Forge: Flawless Opal + Clubbed Fossil, 7 дней' },
   ],
   crimson: [
@@ -232,8 +232,11 @@ export function petLadder(ctx, key, opts = {}) {
     const own = bestPet(ctx, r.type);
     const ownTier = own ? RARITY.indexOf(own.tier) : -1;
     const price = market ? ctx.price(tx`${r.type};${r.tier}`) : 0;
-    return { ...r, i, own, ownTier, price, has: ownTier >= r.tier };
-  // Stranded и Bingo: Dark Auction нет — питомца, которого берут только там, не предлагаем (если он не уже есть)
+    // Stranded: Dark Auction нет, но Legendary Jellyfish/Turtle меняют Villager за Enchanted Emerald
+    // (вики Stranded/Trades/With_Emeralds; в справочнике обменов Stranded пока нет)
+    const how = src.mode?.id === 'island' && r.howStranded ? r.howStranded : r.how;
+    return { ...r, how, i, own, ownTier, price, has: ownTier >= r.tier };
+  // Bingo: Dark Auction нет — питомца, которого берут только там, не предлагаем (если он не уже есть)
   }).filter(r => !(src.mode?.darkAuction === false && r.how === 'Dark Auction' && !r.own));
   // Этап мог смениться по профилю (stageBy): держим таблицу по порядку этапов, питомцы событий — в конце
   if (ladder.some(r => r.stageBy)) rows.sort((a, b) => Number(!!a.event) - Number(!!b.event) || a.stage - b.stage || a.i - b.i);
