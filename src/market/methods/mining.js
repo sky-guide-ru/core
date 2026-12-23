@@ -18,8 +18,9 @@ import { nameOf } from '../util.js';
 import { methodMf } from '../../calc/magic-find.js';
 import { RARE_CHANCE, RARE_PER_HOUR, meterPerRun, mfRoll } from '../drop-income.js';
 import { tx } from '../../../i18n/msg.js';
-import { gemMiningStats, gemRoughPerHour, gemBlocksPerHour, coldRun, tunnelCold, metalPerHour, metalStats, nextTick, perksOn, MINING_FACTS } from '../activity-stats.js';
+import { gemMiningStats, gemRoughPerHour, gemBlocksPerHour, coldRun, tunnelCold, metalPerHour, metalStats, nextTick, gemStatsOn, withSwaps, MINING_FACTS } from '../activity-stats.js';
 import { trend } from '../history.js';
+import { activeNodes } from '../../guides/trees/index.js';
 
 const M = 1_000_000;
 /** Доля дневного оборота Bazaar, которую один игрок может продать добытым. */
@@ -211,7 +212,7 @@ export const NUCLEUS_XP_PER_RUN = NUCLEUS.xpPerRun;
 export function nucleusRolls(m) {
   const { hotm: perk, essencePerk, pet } = NUCLEUS.extraRolls, on = v => (Number(v?.level ?? v) > 0 ? 1 : 0);
   const mole = Math.max(0, ...(m?.pets || []).filter(p => p?.type === pet).map(p => Math.min(100, Number(p.level) || 0)));
-  const extra = { blessing: on(m?.mining?.nodes?.[perk]), roller: on(m?.perks?.[essencePerk]), mole: mole / 100 };
+  const extra = { blessing: on(activeNodes(m?.mining?.nodes)[perk]), roller: on(m?.perks?.[essencePerk]), mole: mole / 100 };
   return { rolls: (NUCLEUS.rolls[0] + NUCLEUS.rolls[1]) / 2 + extra.blessing + extra.roller + extra.mole, ...extra };
 }
 
@@ -333,15 +334,15 @@ export function shaftScrap(n) {
  */
 function shaftFacts(m, ctx) {
   const F = MINING_FACTS.mineshaft;
-  const nodes = m?.mining?.nodes || {}, dead = m?.mining?.corpses || {};
-  const lvl = id => Number(nodes[id]) || 0;
+  const nodes = activeNodes(m?.mining?.nodes), dead = m?.mining?.corpses || {};
+  const lvl = id => nodes[id] || 0;
   const got = F.milestones.filter(x => ['lapis', 'umber', 'tungsten', 'vanguard'].every(k => (Number(dead[k]) || 0) >= x[k]));
   const extra = key => got.reduce((a, x) => a + (x[key] || 0), 0);
   const corpses = (CORPSES_PER_SHAFT + (lvl('dead_mans_chest') * 0.5 + extra('extraCorpse')) / 100) * (1 - F.corpses.fairyTypeShare);
   const item = (lvl('gifts_from_the_departed') * 0.2 + extra('extraItem')) / 100;
   const out = { corpses, rolls: c => c.rolls + item };
   const zone = 'Glacite Tunnels';
-  const stats = Object.fromEntries(TUNNEL_GEMS.map(g => [g, gemMiningStats(m, ctx.constants, { strength: GEM_STRENGTH[g], zone })]));
+  const stats = Object.fromEntries(TUNNEL_GEMS.map(g => [g, gemMiningStats(m, ctx.constants, { strength: GEM_STRENGTH[g], zone, gem: g })]));
   const st = stats.ONYX;
   if (!st) {
     return { ...out, rate: RATES.mineshafts, rough: g => RATES.gemRough.map((r, i) => r * F.gemPace[i] * 2500 / GEM_STRENGTH[g]),
@@ -351,7 +352,7 @@ function shaftFacts(m, ctx) {
   const blocks = F.counter / (F.gemQuality + 1 + bonus / 100);
   // Холод: в шахте отсчёт с нуля и быстрее; вне шахты копаешь до следующего входа, а если вход долгий — греешься, как в туннелях
   const cr = st.cold || 0, onyx = GEM_STRENGTH.ONYX;
-  const blocksH = points => gemBlocksPerHour(st, onyx, { cold: points }, { zone });
+  const blocksH = points => gemBlocksPerHour(st, onyx, { cold: points }, { zone, gem: 'ONYX' });
   const once = coldRun(cr, 60 * blocks / blocksH([0]) + F.pityPauseMinutes), warm = tunnelCold(cr);
   const walk = once.speedLoss <= warm.speedLoss ? once : warm;
   // Вне шахты: блоки до входа и минута, пока счётчик стоит; всё это время тоже копаешь гемы
@@ -365,9 +366,9 @@ function shaftFacts(m, ctx) {
   const inside = { fortune: lvl('rags_to_riches') * 4, speed: lvl('eager_adventurer') * 4 };
   const rough = g => [0, 1].map(i => {
     const away = rate[i] * outside / 60;
-    const out1 = gemRoughPerHour(stats[g], GEM_STRENGTH[g], { cold: walk.points }, { zone });
+    const out1 = gemRoughPerHour(stats[g], GEM_STRENGTH[g], { cold: walk.points }, { zone, gem: g });
     // Осторожный край — доля от темпа в туннелях по данным игроков (холод в ней уже есть), хороший — свой темп с холодом шахты
-    const in1 = i ? gemRoughPerHour(stats[g], GEM_STRENGTH[g], { ...inside, cold: cold[0].points }, { zone }) : gemRoughPerHour(stats[g], GEM_STRENGTH[g], inside, { zone });
+    const in1 = i ? gemRoughPerHour(stats[g], GEM_STRENGTH[g], { ...inside, cold: cold[0].points }, { zone, gem: g }) : gemRoughPerHour(stats[g], GEM_STRENGTH[g], inside, { zone, gem: g });
     return away * out1 + (1 - away) * F.gemPace[i] * in1;
   });
   return { ...out, rate, rough, scrap,
@@ -388,7 +389,7 @@ export const MINING_METHODS = [
       const own = st ? metalPerHour(st, 'MITHRIL_ORE') : null;
       const hi = Math.min(own ?? Infinity, B.observedPerHour);
       const rate = [hi * UPTIME_LOW, hi];
-      const lvl = Number(m?.mining?.nodes?.[F.titanium.perk]) || 0;
+      const lvl = activeNodes(m?.mining?.nodes)[F.titanium.perk] || 0;
       const chance = lvl > 0 ? 2 + 0.1 * lvl : F.titanium.baseChance;
       const perBlock = B.kinds.reduce((a, k) => a + k.drops, 0) / B.kinds.length;
       const ti = chance / 100 * F.titanium.drops / perBlock;
@@ -410,13 +411,13 @@ export const MINING_METHODS = [
       // Свои статы (лучшее из имеющегося: инструмент, броня, снаряжение, питомец, HotM) или, если их не видно, типичный темп
       // Вещи подбираются под каждый маршрут (гем × зона) по реальной добыче; st0 — общий вид (Ruby без зоны) для «нет инструмента»
       const st0 = gemMiningStats(m, ctx.constants);
-      const statsFor = (g, zone) => { const x = gemMiningStats(m, ctx.constants, { strength: GEM_STRENGTH[g], zone }); return x && o.gemPerks ? { ...x, perks: o.gemPerks } : x; };
+      const statsFor = (g, zone) => { const x = gemMiningStats(m, ctx.constants, { strength: GEM_STRENGTH[g], zone, gem: g }); return withSwaps(x, o); };
       const uptimeSet = o.gemUptime != null && o.gemUptime > 0 && o.gemUptime <= 1;
       const extra = { ...(o.gemExtra || {}), ...(uptimeSet ? { uptime: o.gemUptime } : {}) };
       const uptime = extra.uptime ?? MINING_FACTS.uptime.default;
       // Маршрут = гем × зона: перки с условием (Bal — Magma Fields) меняют доход только в своей зоне
       const route = g => (MINING_FACTS.gemZones[g] || ['Crystal Hollows'])
-        .map(zone => { const stats = statsFor(g, zone); return { zone, stats, rough: gemRoughPerHour(stats, GEM_STRENGTH[g], extra, { zone }) }; })
+        .map(zone => { const stats = statsFor(g, zone); return { zone, stats, rough: gemRoughPerHour(stats, GEM_STRENGTH[g], extra, { zone, gem: g }) }; })
         .sort((a, b) => b.rough - a.rough)[0];
       const per = gems.map(g => {
         const r = st0 ? route(g) : { zone: null, stats: null, rough: RATES.gemRough[1] * 2500 / GEM_STRENGTH[g] };
@@ -439,16 +440,15 @@ export const MINING_METHODS = [
         halfDemand: Math.round(valueOf(ctx, roughId, b.rough, { shareK: 0.5 }).perHour),
         priceChange: med && cur ? Math.round((cur / med - 1) * 100) : null,
       };
-      const pk = st ? perksOn(st, { zone: b.zone }) : null;
-      const speedNoAbility = st ? st.speed + (extra.speed || 0) + pk.mining_speed : 0;
-      const tick = st ? nextTick(speedNoAbility, GEM_STRENGTH[b.g]) : null;
+      const own = st ? gemStatsOn(st, { zone: b.zone, gem: b.g }, extra) : null;
+      const tick = st ? nextTick(own.speed, GEM_STRENGTH[b.g]) : null;
       const ab = st?.ability;
       const abText = !st ? '' : ab?.used === 'gemstone_infusion' ? tx` Способность: Gemstone Infusion (камни инструмента вдвое на ${st.infusionSec} с из 120).`
         : ab?.used === 'mining_speed_boost' ? tx` Способность: Mining Speed Boost (+${st.boost}% Mining Speed на ${st.boostSec} с из 120)${ab.assumed ? ', в профиле не видна — допущение' : ''}.`
         : ab?.selected === 'sheer_force' ? ' Sheer Force на гемы не действует, в расчёте без способности.'
         : ab?.selected ? tx` Выбранная способность (${ab.selected}) в расчёт не входит.` : '';
       const pace = st
-        ? tx`С твоими вещами (${st.tool.name}, Mining Speed ${fmtN(Math.round(st.speed))}, Fortune ${fmtN(Math.round(st.fortune))}, Pristine ${fmtN(st.pristine)}) выходит ≈${fmtK(b.rough)} Rough в час на ${GEM_RU[b.g]}${b.zone ? tx` (${b.zone})` : ''}, Flawed от Pristine пересчитаны в Rough.${abText} Копаешь ${Math.round(uptime * 100)}% часа${uptimeSet ? '' : ' (допущение сайта: переходы между жилами и их восстановление)'}.`
+        ? tx`С твоими вещами (${st.tool.name}, Mining Speed ${fmtN(Math.round(own.speed))}, Fortune ${fmtN(Math.round(own.fortune))}, Pristine ${fmtN(own.pristine)}) выходит ≈${fmtK(b.rough)} Rough в час на ${GEM_RU[b.g]}${b.zone ? tx` (${b.zone})` : ''}, Flawed от Pristine пересчитаны в Rough.${abText} Копаешь ${Math.round(uptime * 100)}% часа${uptimeSet ? '' : ' (допущение сайта: переходы между жилами и их восстановление)'}.`
         : tx`Считаем ${fmtK(RATES.gemRough[0])}–${fmtK(RATES.gemRough[1])} Rough (вместе с Flawed от Pristine, пересчитанных в Rough) в час на Ruby: гемового инструмента в профиле не видно.`;
       const tickText = tick ? tx` Блок ${GEM_RU[b.g]} ломается за ${tick.ticks} тиков, до ${tick.next} не хватает ${fmtN(tick.missing)} Mining Speed.` : '';
       const sale = (b.channels || []).length > 1 ? tx` Продажа: ${b.channels.map(c => tx`${nameOf(ctx, c.id)} ${fmtK(c.perHour)}/ч`).join(', ')}.` : '';
@@ -456,7 +456,7 @@ export const MINING_METHODS = [
       let worn = null;
       if (st?.worn) {
         const ws = { ...st.worn, ability: st.ability };
-        const wr = gemRoughPerHour(ws, GEM_STRENGTH[b.g], extra, { zone: b.zone });
+        const wr = gemRoughPerHour(ws, GEM_STRENGTH[b.g], extra, { zone: b.zone, gem: b.g });
         worn = { tool: st.worn.tool.name, armor: st.worn.armor, pet: st.worn.pet, rough: Math.round(wr), perHour: Math.round(valueOf(ctx, roughId, wr).perHour) };
       }
       return {
@@ -484,7 +484,7 @@ export const MINING_METHODS = [
         return r ? { id, st, rate, ...r } : null;
       }).filter(Boolean).sort((a, b) => b.hi - a.hi);
       if (!opts.length) return null;
-      const b = opts[0], ms = b.st && metalStats(b.st);
+      const b = opts[0], ms = b.st && metalStats(b.st, b.id);
       const pace = b.st
         ? tx`С твоими вещами (${b.st.tool.name}, Mining Speed ${fmtN(Math.round(ms.speed))}, Fortune ${fmtN(Math.round(ms.fortune))}, Mining Spread ${fmtN(Math.round(b.st.miningSpread))}) выходит до ${fmtK(b.rate[1])} штук в час. ${coldText(b.st)} Перк Precision Mining не учтён.`
         : tx`Считаем ${rateText(RATES.metal, 'штук')}: дрели с Breaking Power 9 в профиле не видно.`;

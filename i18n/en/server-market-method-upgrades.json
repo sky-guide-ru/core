@@ -53,5 +53,8 @@
  " (допущение)": " (assumption)",
  "Forge ≈{0} (твой бур уходит в рецепт)": "Forge ≈{0} (your drill goes into the recipe)",
  "+{0} Farming Fortune без reforge и бонуса комплекта": "+{0} Farming Fortune without reforge and set bonus",
- "+{0} Farming Fortune с бонусом комплекта, без reforge": "+{0} Farming Fortune with the set bonus, without reforge"
+ "+{0} Farming Fortune с бонусом комплекта, без reforge": "+{0} Farming Fortune with the set bonus, without reforge",
+ "Включить {0} в HotM": "Turn on {0} in HotM",
+ "перк куплен, но выключен в дереве": "the perk is bought but turned off in the tree",
+ "Включить": "Turn on"
 }

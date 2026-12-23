@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { moneyMethods } from '../src/market/methods.js';
 import { METHOD_DETAILS } from '../src/market/method-details.js';
 import { MINING_METHODS, valueOf, lootIncome, NUCLEUS_ROLL, GEM_STRENGTH, shaftScrap, CORPSES } from '../src/market/methods/mining.js';
-import { coldRun, tunnelCold, coldPerks, gemMiningStats, MINING_FACTS, gemRoughPerHour, metalPerHour } from '../src/market/activity-stats.js';
+import { coldRun, tunnelCold, coldPerks, gemMiningStats, hotmGemStats, gearPerks, gemStatsOn, withSwaps, perksOn, metalStats, MINING_FACTS, gemRoughPerHour, metalPerHour } from '../src/market/activity-stats.js';
+import { nucleusRolls } from '../src/market/methods/mining.js';
+import { quickForgeOf } from '../src/market/forge.js';
+import { activeNodes } from '../src/guides/trees/index.js';
 
 const NOW = 1_800_000_000_000;
 const M = 1_000_000;
@@ -319,7 +322,6 @@ test('Nucleus: броски за ран — 17 в среднем, +1 от Miner\
 });
 
 test('Dwarven Metals: темп по вещам, Mining Spread и перкам HotM', async () => {
-  const { metalStats } = await import('../src/market/activity-stats.js');
   const st = x => ({ speed: 6000, gemOnlySpeed: 500, mf: 900, dmf: 100, metalSpeed: 100, miningSpread: 300, cold: 200, boost: 250, boostSec: 15, ability: { used: null }, ...x });
   assert.deepEqual(metalStats(st()), { speed: 5600, fortune: 1000 });
   // Umber: прочность 5600 → 30 тиков, в среднем 2 штуки × 11 (Fortune) × 4 (Spread) при 70% часа
@@ -416,4 +418,56 @@ test('Cold Resistance: Ice Cold с брони, Warm Heart, Frozen Skin, Reaper P
   assert.equal(stats(m2).cold, 20);
   // с подготовкой холод почти не мешает
   assert.ok(tunnelCold(MINING_FACTS.cold.target).speedLoss < 0.01);
+});
+
+test('Выключенный перк HotM не действует: добыча, Quick Forge, Titanium, Mineshaft, Miner\'s Blessing', () => {
+  assert.deepEqual(activeNodes({ mole: 5, toggle_mole: false, surveyor: 3, toggle_surveyor: true, special_0: 2 }), { surveyor: 3, special_0: 2 });
+  const nodes = { mining_speed: 50, mining_fortune: 50, professional: 140, efficient_miner: 100, front_loaded: 1 };
+  const off = (...ids) => ({ ...nodes, ...Object.fromEntries(ids.map(id => [`toggle_${id}`, false])) });
+  const h = n => hotmGemStats({ mining: { nodes: n } });
+  assert.ok(h(nodes).mining_fortune > 0 && h(off('mining_fortune')).mining_fortune === 0);
+  assert.equal(h(off('professional')).gemOnlySpeed, 0);
+  assert.equal(h(off('efficient_miner')).mining_spread, 0);
+  assert.equal(h(off('front_loaded')).frontLoaded, false);
+  // купленный уровень остаётся для советов, выключенный перк назван
+  assert.equal(h(off('mining_fortune')).nodes.mining_fortune, 50);
+  assert.deepEqual(h(off('mining_fortune')).nodesOff, ['mining_fortune']);
+  assert.equal(quickForgeOf({ mining: { nodes: { quick_forge: 20, toggle_quick_forge: false } } }), 0);
+  assert.equal(nucleusRolls({ mining: { nodes: { miners_blessing: 1, toggle_miners_blessing: false } } }).blessing, 0);
+  const run = (id, n) => by(moneyMethods(drillMember(n), ctxOf()), id);
+  assert.match(run('mining-mithril', { titanium_insanium: 50, toggle_titanium_insanium: false }).detail, /вместо 0,5% блоков/);
+  assert.match(run('mining-mithril', { titanium_insanium: 50 }).detail, /вместо 7% блоков/);
+});
+
+test('Бонусы вещей с условием: Titanium и Mithril Equipment — только Dwarven Mines, гемовое — Crystal Hollows и свой гем', () => {
+  const eq = n => ['NECKLACE', 'CLOAK', 'BELT', 'GAUNTLET'].map(s => ({ id: `${n}_${s}` }));
+  const st = { speed: 1000, mf: 100, tool: { drill: true }, perks: [] };
+  const ti = { ...st, gear: gearPerks(eq('TITANIUM')) };
+  assert.deepEqual(metalStats(ti, 'MITHRIL_ORE'), { speed: 1050, fortune: 180 });
+  assert.deepEqual(metalStats(ti, 'UMBER'), { speed: 1000, fortune: 100 }, 'в Glacite Tunnels комплект не действует');
+  assert.deepEqual(metalStats({ ...st, gear: gearPerks(eq('TITANIUM').slice(1)) }, 'MITHRIL_ORE'), { speed: 1000, fortune: 130 }, 'три части — без комплекта');
+  assert.deepEqual(metalStats({ ...st, gear: gearPerks(eq('MITHRIL')) }, 'MITHRIL_ORE'), { speed: 1030, fortune: 125 });
+  const gem = { ...st, gear: gearPerks(['AMBER_NECKLACE', 'SAPPHIRE_CLOAK', 'JADE_BELT', 'AMETHYST_GAUNTLET'].map(id => ({ id }))) };
+  const mf = route => perksOn(gem, route).mining_fortune;
+  assert.deepEqual([mf({ zone: 'Goblin Holdout', gem: 'AMBER' }), mf({ zone: 'Jungle', gem: 'RUBY' }), mf({ zone: 'Glacite Tunnels', gem: 'ONYX' }), mf({ metal: 'UMBER', zone: 'Glacite Tunnels' })], [55, 25, 0, 0]);
+  assert.equal(perksOn({ gear: gearPerks(['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `GLACITE_${s}` })), 60) }, {}).mining_speed, 120);
+});
+
+test('Gemstone Drill: +800 Mining Speed только на гемах, Mining Speed Boost их не умножает', () => {
+  const st = { speed: 2000, mf: 0, fortune: 0, pristine: 0, tool: { drill: true }, perks: [], ability: { used: null } };
+  const d = { ...st, gear: gearPerks([{ id: 'GEMSTONE_DRILL_4' }]) };
+  assert.equal(gemRoughPerHour(d, 3000), gemRoughPerHour({ ...st, speed: 2800 }, 3000));
+  assert.equal(metalStats(d, 'UMBER').speed, 2000);
+  const boost = { boost: 250, boostSec: 120, ability: { used: 'mining_speed_boost' } };
+  assert.equal(gemRoughPerHour({ ...d, ...boost }, 30000), gemRoughPerHour({ ...st, speed: 2000 * 3.5 + 800 }, 30000));
+});
+
+test('Замена вещи в советах снимает её бонус: гемовый комплект и Gemstone Drill', () => {
+  const ids = ['GEMSTONE_DRILL_4', 'AMBER_NECKLACE', 'SAPPHIRE_CLOAK', 'JADE_BELT', 'AMETHYST_GAUNTLET'];
+  const st = { speed: 2000, fortune: 100, pristine: 0, tool: { drill: true }, perks: [], gearIds: ids, miningLevel: 60, gear: gearPerks(ids.map(id => ({ id }))) };
+  const route = { zone: 'Goblin Holdout', gem: 'AMBER' };
+  assert.deepEqual(gemStatsOn(st, route), { speed: 2800, only: 800, fortune: 155, pristine: 0 });
+  assert.equal(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'AMBER_NECKLACE', in: 'DIVAN_PENDANT' }] }), route).fortune, 100);
+  assert.equal(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'AMETHYST_GAUNTLET', in: 'DWARVEN_HANDWARMERS' }] }), route).fortune, 130);
+  assert.deepEqual(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'GEMSTONE_DRILL_4', in: 'DIVAN_DRILL' }] }), route), { speed: 2000, only: 0, fortune: 155, pristine: 0 });
 });

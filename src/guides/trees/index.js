@@ -83,6 +83,16 @@ const RES = {
 };
 
 /**
+ * Перки дерева, которые сейчас действуют: { id: уровень } без выключенных. Hypixel оставляет уровень выключенного перка
+ * в том же объекте и ставит рядом toggle_<id>: false. Любой расчёт эффекта перка берёт уровни отсюда; само дерево
+ * (что куплено и сколько стоит дальше) — из исходных nodes.
+ */
+export const activeNodes = nodes => Object.fromEntries(Object.entries(nodes || {})
+  .filter(([id, v]) => typeof v !== 'boolean' && nodes[`toggle_${id}`] !== false).map(([id, v]) => [id, Number(v) || 0]));
+/** Купленные, но выключенные перки. */
+export const disabledNodes = nodes => Object.keys(nodes || {}).filter(id => Number(nodes[id]) > 0 && typeof nodes[id] !== 'boolean' && nodes[`toggle_${id}`] === false);
+
+/**
  * Собирает дерево: перки с уровнями, стоимостью и описаниями.
  * @param {'hotm'|'hotf'} kind
  * @param {Object<string, number>} nodes  уровни перков из API (skill_tree.nodes.mining / .foraging)
