@@ -29,7 +29,7 @@ export function contestStats(contests = {}) {
     const pos = Number(c.claimed_position), n = Number(c.claimed_participants);
     if (pos >= 0 && n > 0) {
       const top = (pos + 1) / n;
-      if (!best || top < best.top) best = { crop: key.split(':')[2] || null, place: pos + 1, of: n, top };
+      if (!best || top < best.top) best = { crop: key.split(':').slice(2).join(':') || null, place: pos + 1, of: n, top };
     }
   }
   return { total: list.length, claimed: list.filter(([, c]) => c.claimed_rewards).length, medals, best };

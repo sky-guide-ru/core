@@ -1,10 +1,11 @@
 // Bits: сколько монет стоит 1 Bit в каждом товаре Community Shop, что выгодно продать, что взять себе.
 import { BITS_SHOP, COOKIE_BITS, FAME_RANKS } from './wealth-data.js';
+import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { tx } from '../../i18n/msg.js';
 
-/** Booster Cookie действует 4 дня; бонусы — ради них печенье и берут */
-const COOKIE_DAYS = 4;
-const COOKIE_PERKS = ['+15 Magic Find', '+25 Wisdom', '/bazaar и /ah отовсюду', 'монеты не теряются при смерти'];
+/** Сколько действует Booster Cookie; бонусы — ради них печенье и берут */
+const COOKIE_DAYS = COOKIE_BUFF.days;
+const COOKIE_PERKS = [`+${COOKIE_BUFF.magicFind} Magic Find`, `+${COOKIE_BUFF.wisdom} Wisdom`, '/bazaar и /ah отовсюду', 'монеты не теряются при смерти'];
 
 // «EXPERTISE;1» → «Книга Expertise I» (в NEU у всех книг одно имя Enchanted Book)
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];

@@ -108,7 +108,6 @@
  "≈{0} ч": "≈{0} h",
  "≈{0} дн.": "≈{0} days",
  "Можно начинать": "Ready to start",
- "Можно, но с докупкой": "Possible, with purchases",
  "Не хватает одного": "Missing one thing",
  "Пока закрыт": "Locked for now",
  "доход в час": "income per hour",
@@ -373,7 +372,6 @@
  "Удалить запись": "Delete record",
  "В час по твоим сессиям": "Per hour from your sessions",
  "Ещё {0} мин до своего расчёта": "{0} more min until your own rate",
- "С докупкой": "Needs purchases",
  "Сколько минут играл этим способом и сколько монет вышло (вместе с проданным дропом). Когда за 30 дней наберётся {0} мин, доход считается по твоим сессиям{1}. Записи хранятся в этом браузере.": "How many minutes you played this method and how many coins it made (including sold drops). Once you log {0} min within 30 days, income is calculated from your sessions{1}. Records are kept in this browser.",
  " (у способа много удачи, поэтому нужно дольше)": " (this method relies a lot on luck, so it takes longer)",
  "доля удачи неизвестна": "luck share unknown",
@@ -427,5 +425,7 @@
  "Свой расчёт — только по числу действий": "Own calculation — only by the number of actions",
  "Доход в шапке — по твоим сессиям": "Headline income — from your sessions",
  " (кошелёк {0} + банк {1}{2})": " (purse {0} + bank {1}{2})",
- " + личный банк {0}": " + personal bank {0}"
+ " + личный банк {0}": " + personal bank {0}",
+ "Не всё готово": "Not fully ready",
+ "Можно, но не всё готово": "Possible, not fully ready"
 }

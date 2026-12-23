@@ -13,11 +13,13 @@ import { masterReadiness } from '../calc/power.js';
 import { feasibility, stageIdx, setCost } from './feasible.js';
 import { directionOf, directionTitle, directionOrder, branchTitle } from './directions.js';
 import { godActive, godHours } from '../guides/alchemy.js';
+import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { questStep } from '../catalog/quests.js';
 import { obtainRu } from '../catalog/obtain-text.js';
 import { sourcesFor } from '../catalog/modes.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
+import { ownsItem } from '../advisor/lib/util.js';
 import { getTranslator } from '../../i18n/lang.js';
 
 /** Правка строки без потери её ключа перевода (tx`…`): «… ~1,1 тыс..» → «… ~1,1 тыс.» */
@@ -150,7 +152,7 @@ export function planView(ctx, opts = {}) {
   const leftOf = s => {
     const m = /^item:(\w+)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/.exec(s.forGoal || s.id);
     if (!m || !ctx.owned) return null;
-    const have = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${m[1]}_${x}`)).length;
+    const have = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(x => ownsItem(ctx.owned, `${m[1]}_${x}`)).length;
     return tx`${have}/4 части`;
   };
   const skippedIds = new Set();
@@ -394,7 +396,7 @@ export function adviceTips(ctx, m, legacy, heroBranch) {
   const tips = [];
   const cookie = (legacy || []).find(l => l.id === 'cookie');
   const liquid = Number(ctx.liquid) || 0;
-  if (m?.cookie === false && cookie?.cost > 0 && liquid >= cookie.cost * 2) tips.push({ id: 'cookie', title: 'Booster Cookie', icon: 'BOOSTER_COOKIE', text: '+25 Wisdom ко всем скиллам, +10 Magic Find и Bits для God Potion', cost: cookie.cost });
+  if (m?.cookie === false && cookie?.cost > 0 && liquid >= cookie.cost * 2) tips.push({ id: 'cookie', title: 'Booster Cookie', icon: 'BOOSTER_COOKIE', text: tx`+${COOKIE_BUFF.wisdom} Wisdom ко всем скиллам, +${COOKIE_BUFF.magicFind} Magic Find и Bits для God Potion`, cost: cookie.cost });
   const bits = Number(m?.bits);
   if (Number.isFinite(bits) && bits >= 1500 && !godActive(m?.effects)) {
     const h = Math.round(godHours(Number(m?.skills?.alchemy?.level) || 0));

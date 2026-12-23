@@ -403,5 +403,14 @@
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
    "icon": "MUSEUM_PORTAL"
   }
+ },
+ "buffs": {
+  "BOOSTER_COOKIE": {
+   "title": "Booster Cookie",
+   "days": 4,
+   "wisdom": 25,
+   "magicFind": 10,
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Booster_Cookie — Magic Find снижен с +15 до +10 в 0.27.3 (патчноут https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17); сверено 23.12.2026"
+  }
  }
 }
