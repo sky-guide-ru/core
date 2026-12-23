@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.107
+## 0.5.108
 - market/methods/fishing-data: Hub Sea Creatures (Sea Walker, Sea Archer, Sea Leech, Outpost Protector, Hub Guardian, Water Hydra) — зона `hub`, Fishing 1, веса и дроп по патчу 0.28 (Changelog/2026/December_8 и страницы существ вики): без Angler VI, Lure VI, Spiked Hook VI, Luck of the Sea VI с Water Hydra; Backwater Bayou — все с Fishing 5; Werewolf — вес 250; питомцы только Common: Megalodon 2,5% с Great White Shark (с Tiger Shark не падает), Flying Fish 5% с The Loch Emperor, Baby Yeti 3,5% с Yeti. market/methods/fishing «Обычная вода» — зоны water + hub.
 - market/methods-crimson: Magma Cube Pet с Magma Cube Boss — Common 2,5% (справочник), вместо Epic/Legendary.
 - catalog/sources/neu `bookSources`: уровень-Endcap из фактов справочника (tool/gear-enchant-facts) не получает источник «Anvil из двух книг» — Charm VI, Turbo VI–VII, Sharpness/Smite/… VII и др. (вики Charm: книги объединяются до V).
