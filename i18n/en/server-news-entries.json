@@ -875,5 +875,6 @@
  "Точнее прибыль мутаций Greenhouse": "More accurate Greenhouse mutation profit",
  "В [прибыли мутаций](greenhouse#profit) Blastberry учитывает соседей, которых уничтожает взрыв при сборе.": "In [mutation profit](greenhouse#profit) Blastberry accounts for the neighbours its explosion destroys on harvest.",
  "Magic Jellybean даёт до ×10 урожая на 120-й стадии, Glasscorn растёт 8 стадий, а не 9.": "Magic Jellybean gives up to ×10 yield at stage 120, Glasscorn grows 8 stages, not 9.",
- "Плитки мутаций в гайде Garden показывают, что растение уничтожает, что нужно для сбора и когда оно ждёт игрока.": "Mutation tiles in the Garden guide show what the plant destroys, what harvesting needs and when it waits for the player."
+ "Плитки мутаций в гайде Garden показывают, что растение уничтожает, что нужно для сбора и когда оно ждёт игрока.": "Mutation tiles in the Garden guide show what the plant destroys, what harvesting needs and when it waits for the player.",
+ "Greenhouse в [Заработке](money) считается на открытых клетках: места, эффекты соседей и их увядание.": "Greenhouse in [Money Making](money) is calculated on unlocked cells: spots, neighbor effects and their decay."
 }

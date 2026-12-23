@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.116
+- greenhouse/profit `layoutProfit` (и `greenhouseLayoutProfit` во view): прибыль настоящей посадки — места мутаций на сетке, при нескольких на одном месте доли по весу шанса; эффекты соседей по сторонам (Harvest Boost / Improved / Harvest Loss, Immunity, Bonus Drops → Harvest Bounty); общий запас соседей до увядания по типу растения и не раньше срока жизни (общий сосед не списывается дважды); уничтоженные при сборе соседи; вложения на посадку отдельно от расхода; за сбор, час и сутки; мутации и соседи без цены — `unpriced`, а не ноль; `thin`, если рынок не заберёт суточный урожай.
+- greenhouse/profit `growthCycleHours`: Crop Growth, атрибут Greenhouse Speed и нижний предел 1 ч 45 мин 1 с (вики Growth Cycles); урожай — Crop Fortune по культурам и Evergreen (вики Yield). Факты — catalog/data/greenhouse-facts.json: `cycle`, `yield`, `effects`, `bounty`. Plant Yield до 10 уровней (было до 20).
+- greenhouse/view `greenhousePersonal`: уровни атрибутов Unique Bonus и Greenhouse Speed из attributes.stacks (ключи не проверены на сыром ответе).
+- market/methods/misc «Greenhouse»: доход с подобранной посадки на открытых клетках игрока (`greenhousePlan` + `layoutProfit`), а не долей мест от посадки на 100 клеток.
+- guides/hunting-data `attrLevel` (перенесён из guides/hunting, чтобы Greenhouse читал его без цикла импортов).
+
 ## 0.5.115
 - catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.
 - greenhouse: копии фактов убраны (MADE_FROM, заплатка Fire); прибыль — Magic Jellybean ×10 на 120-й стадии, Blastberry и Zombud списывают уничтоженных соседей целиком, Chloronite по Mining Fortune (`mf`), Zombud по числу Dead Plant, All-in Aloe — фрагменты по таблице вики на самой выгодной стадии (`fragments`), `noPrice` и `unsure` у строки; путь до цели — Shellfruit по Turtlellini на штуку и 2 Blastberry на 8 (вики расходится: 1 или 2, помечено `unsure`), Jellybean со сбором с 12-й стадии, `rules` у этапа.
