@@ -1,7 +1,4 @@
 {
- "Hub → Graveyard или Crypts": "Hub → Graveyard or Crypts",
- "Hub → Ruins или Howling Cave в Парке": "Hub → Ruins or Howling Cave in The Park",
- "Crimson Isle → Smoldering Tomb и Stronghold": "Crimson Isle → Smoldering Tomb and Stronghold",
  " EHP в данже примерно {0}.": " Dungeon EHP is about {0}.",
  "Catacombs {0}, F7 пройден {1} {2}. M{3} даёт меньше опыта Catacombs, чем F7 ({4} против 30 000), и лут слабее. Его проходят ради доступа к M3: Master Stars падают начиная с M3, и опыта там уже больше, чем на F7.": "Catacombs {0}, F7 cleared {1} {2}. M{3} gives less Catacombs XP than F7 ({4} vs 30,000), and the loot is weaker. It's done for access to M3: Master Stars drop from M3 on, and XP there is already higher than on F7.",
  "Catacombs {0}, M{1} пройден. M{2} даёт больше опыта Catacombs, чем F7, и ценный лут: {3}Recombobulator 3000, дорогие книги.": "Catacombs {0}, M{1} cleared. M{2} gives more Catacombs XP than F7 and valuable loot: {3}Recombobulator 3000, expensive books.",

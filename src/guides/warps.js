@@ -11,9 +11,9 @@
 // Сайт получает таблицу вместе с общим словарём (GET /api/refs/lexicon → warps) и сам решает, как показать /warp.
 import { WARPS_SNAPSHOT } from '../collectibles/data.js';
 
-// Свитки: warp → [место, редкость, откуда свиток]. Источники — таблица на странице Travel Scrolls.
+// Свитки: warp → [место, редкость, откуда свиток]. Источники — таблица на странице Travel Scrolls (вики, сверено 23.12.2026).
 const SCROLLS = {
-  museum: ['Museum', 'RARE', 'Крафт, рецепт открывает Museum'],
+  museum: ['Museum', 'RARE', 'Награда Museum Milestone 5 (500 XP)'],
   wizard: ['Wizard Tower', 'RARE', 'Grumblefoot, 11 111 coins'],
   rift: ['The Rift', 'RARE', 'Roger в The Rift, 5 000 Motes'],
   barn: ['The Barn', 'RARE', 'Крафт, коллекция Potato VI'],
@@ -25,17 +25,19 @@ const SCROLLS = {
   deep: ['Deep Caverns', 'RARE', 'Награда за Chapter I в Deep Caverns'],
   mines: ['Dwarven Mines', 'RARE', 'Награда Commission Milestone IV'],
   forge: ['The Forge', 'RARE', 'Куётся в The Forge'],
-  crystals: ['Crystal Nucleus', 'RARE', 'Награда Commission Milestone VI'],
+  crystals: ['Crystal Hollows', 'RARE', 'Выдаётся сам, когда открыт Crystal Hollows'],
+  nucleus: ['Crystal Nucleus', 'RARE', 'Награда Commission Milestone VI'],
   spider: ['Spider\'s Den', 'RARE', 'Крафт, коллекция Gravel VIII'],
   end: ['The End', 'RARE', 'Крафт, коллекция End Stone VIII'],
   nether: ['Crimson Isle', 'RARE', 'Крафт, коллекция Glowstone Dust IV'],
   basecamp: ['Dwarven Base Camp', 'RARE', 'Куётся в The Forge'],
-  bayou: ['Backwater Bayou', 'RARE', 'Junker Joel, нужен Fishing V'],
+  bayou: ['Backwater Bayou', 'RARE', 'Backwater Bayou Chapters, Chapter 2'],
   castle: ['Hub Castle', 'EPIC', 'Lonely Philosopher, 150 000 coins'],
   da: ['Dark Auction', 'EPIC', 'Sirius на Dark Auction, по лучшей ставке'],
   crypts: ['Hub Crypts', 'EPIC', 'Крафт, нужен Zombie Slayer IV'],
   jungle: ['Jungle Island', 'EPIC', 'Joyful Viking, 70 000 coins'],
-  howl: ['Howling Cave', 'EPIC', 'Редкий дроп с Soul of the Alpha и Howling Spirit'],
+  howl: ['Howling Cave', 'RARE', 'Дроп с Pack Spirit (1 из 4 000)'],
+  restless: ['Restless Cave', 'RARE', 'Дроп с Poochtergeist (1 из 2 000) и Restless Spirit (1 из 4 000)'],
   nest: ['Top of Nest', 'EPIC', 'Редкий дроп с Broodmother и Spider Jockey'],
   arachne: ['Arachne\'s Sanctuary', 'EPIC', 'Spider Tamer, 5 000 Spider Essence'],
   drag: ['Dragon\'s Nest', 'EPIC', 'Дроп Unstable Dragon, нужно 250+ Dragon Weight'],
@@ -88,6 +90,8 @@ export function warpTable(constants) {
   }
   // Синонимы команд (/warp crypt = /warp crypts) ведут на ту же запись
   for (const w of list) for (const a of w.aliases || []) if (out[w.warp] && !out[a]) out[a] = out[w.warp];
+  // У NEU /warp cn — псевдоним crystals, а в игре это свиток Crystal Nucleus (вики Travel_Scrolls)
+  out.cn = out.nucleus;
   return out;
 }
 

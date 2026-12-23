@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.118
+- guides/dungeons-rooms `dungeonScore`: Skill = 20 + 80 × доля комнат − 10 × загадки − 2 × смерти, минимум 20 (вики Dungeon_Score; было 100 − 14 × загадки, без комнат). Тот же расчёт в web DungeonTools.
+- guides/combat/data: Wolf Slayer — ещё Restless Cave в Moonglade Marsh (0.28); advisor/rules/combat берёт «где фармить» оттуда же (копия `SLAYER_WHERE` удалена).
+- guides/warps: свитки по вики Travel_Scrolls — Howling Cave Rare с Pack Spirit, Restless Cave, Crystal Hollows (сам) и Crystal Nucleus (/warp nucleus, cn) раздельно, Museum Milestone 5, Bayou Chapter 2.
+- guides/spook: Great Spook Emblem — 600 Dark Candy (вики Vargul_the_Unearthed/UI); на Stranded меню Vargul — /openvargulmenu.
+- guides/after (museum): цели без выдумок (вехи, Borrowing).
+- catalog/data/stage-facts: Uncommon Growth Boost у Zog — только Combat (вики Zog, Farming/Mining/Fishing_Growth_Boosts).
+
 ## 0.5.117
 - catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.
 - greenhouse: копии фактов убраны (MADE_FROM, заплатка Fire); прибыль — Magic Jellybean ×10 на 120-й стадии, Blastberry и Zombud списывают уничтоженных соседей целиком, Chloronite по Mining Fortune (`mf`), Zombud по числу Dead Plant, All-in Aloe — фрагменты по таблице вики на самой выгодной стадии (`fragments`), `noPrice` и `unsure` у строки; путь до цели — Shellfruit по Turtlellini на штуку и 2 Blastberry на 8 (вики расходится: 1 или 2, помечено `unsure`), Jellybean со сбором с 12-й стадии, `rules` у этапа.

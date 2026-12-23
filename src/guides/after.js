@@ -145,8 +145,9 @@ export const AFTER = {
   },
   museum: {
     goals: [
-      'Особые предметы (Special Items) и сеты брони дают дополнительные очки музея.',
-      'Пожертвованные предметы застрахованы: проверь, что дорогие вещи сданы.',
+      // вики Museum: вехи каждые 100 XP (всего 40), Special Items без XP; сданное можно забрать (Borrowing), XP остаётся
+      'Вехи музея: каждые 100 XP — +1% Bits Multiplier и +2% Bank Interest, всего 40 вех.',
+      'Сданное можно забрать обратно (Borrowing): XP за него останется. Special Items XP не дают.',
     ],
     related: ['dungeons', 'rift'],
   },

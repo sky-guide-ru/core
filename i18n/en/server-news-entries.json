@@ -880,5 +880,9 @@
  "Плитки мутаций в гайде Garden показывают, что растение уничтожает, что нужно для сбора и когда оно ждёт игрока.": "Mutation tiles in the Garden guide show what the plant destroys, what harvesting needs and when it waits for the player.",
  "Гайды для профиля Stranded": "Guides for Stranded profiles",
  "Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.": "Steps in [guides](guides) explain how to summon the right NPC via Island NPCs and show the requirement.",
- "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable."
+ "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable.",
+ "Поправки в гайдах Dungeons и Slayer": "Fixes in the Dungeons and Slayer guides",
+ "Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей комнат, проваленная загадка стоит −10.": "Skill in the [score calculator](guides/dungeons#calc) grows with the share of rooms; a failed puzzle costs 10.",
+ "Wolf Slayer: для вызова босса подходит и Restless Cave в Moonglade Marsh.": "Wolf Slayer: Restless Cave in Moonglade Marsh also works for spawning the boss.",
+ "Свиток в Howling Cave — Rare, с Pack Spirit; /warp crystals и /warp nucleus — разные свитки.": "The Howling Cave scroll is Rare, from Pack Spirit; /warp crystals and /warp nucleus are different scrolls."
 }

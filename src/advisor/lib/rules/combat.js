@@ -4,6 +4,7 @@ import { KUUDRA_TIERS } from '../../../catalog/armor.js';
 import { FLOOR_CATA } from '../../../catalog/nodes/progress.js';
 import { fmtCoins, fmtNum, plural } from '../util.js';
 import { dojoState } from '../../../guides/crimson-data.js';
+import { SLAYER_INFO } from '../../../guides/combat/data.js';
 import { masterReadiness } from '../../../calc/power.js';
 import { slayerPlan, VERDICT_RU, secText } from '../../../calc/slayer-ready.js';
 import { QUEST_COST, SLAYER_BOSSES } from '../../../calc/slayer-bosses.js';
@@ -20,14 +21,10 @@ export const MASTER_REQ = floorReq('M');
 export const FLOOR_REQ = floorReq('F');
 export { KUUDRA_TIERS };
 const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'];
-const SLAYER_WHERE = {
-  zombie: 'Hub → Graveyard или Crypts',
-  spider: "Spider's Den → Arachne's Burrow",
-  wolf: 'Hub → Ruins или Howling Cave в Парке',
-  enderman: 'The End → Dragon\'s Nest / Void Sepulture',
-  blaze: 'Crimson Isle → Smoldering Tomb и Stronghold',
-  vampire: 'Rift → Stillgore Château',
-};
+// Где фармить мобов слеера — одна строка на сайт: гайд Slayer (guides/combat/data.js SLAYER_INFO.where).
+// Restless Cave в Moonglade Marsh — с 0.28 (вики Changelog/2026/December_8, T5 Wolf Slayer; вики Restless_Cave)
+// (функция, а не таблица: guides/combat/data.js и этот файл импортируют друг друга через цепочку модулей)
+const slayerWhere = k => SLAYER_INFO[k]?.where;
 // Дорога к Stillgore Château (вики: Barrier Street, Photon Pathway, Stillgore Château)
 const CASTLE_WAY = 'Barrier Street (нужно от 10:00 Rift Time) → паркур Photon Pathway (или 150 000 Motes у Phaser) → поговори с Deer';
 const CASTLE_ROUTE = ru`Путь: ${CASTLE_WAY}`;
@@ -259,7 +256,7 @@ export function slayerRules(ctx, add) {
         why: ru`Blaze-слеер у тебя ${sl.level} уровня. С T2 у босса Hellion Shield: без кинжала с нужной Attunement урон режется на 99%, а кинжалы открываются на 2 уровне.${calc}`,
         how: [
           wearLine(t1),
-          ru`Квест T1 у Maddox the Slayer (${fmtCoins(costs[0])}), бой в ${SLAYER_WHERE.blaze}`,
+          ru`Квест T1 у Maddox the Slayer (${fmtCoins(costs[0])}), бой в ${slayerWhere('blaze')}`,
           !ctx.market ? ru`На 2 уровне скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement` : ru`На 2 уровне купи на Auction House или скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement${daggerCost ? ru` (сейчас ~${fmtCoins(daggerCost)} за оба)` : ''}`,
           t2Line(plan),
           'Крафт: Firedust — 30 Silver Magmafish и 1 Molten Powder, Twilight — 5 Enchanted Sulphur и 1 Molten Powder; ПКМ меняет Attunement, цвет должен совпадать со щитом',
@@ -292,7 +289,7 @@ export function slayerRules(ctx, add) {
     const tier = Math.min(maxTier, farm?.tier || Math.max(1, top));
     const bosses = Math.ceil(left / bossXp[tier - 1]);
     const questCost = bosses * (costs[tier - 1] || 0);
-    const how = [ru`Где: ${SLAYER_WHERE[key]}`];
+    const how = [ru`Где: ${slayerWhere(key)}`];
     if (farm && farm.verdict !== 'proven') { const w = wearLine(farm); if (w) how.push(w); }
     else if (farm?.saved?.[0]?.loadout?.name) how.push(ru`Из твоих наборов сюда лучше всего подходит «${farm.saved[0].loadout.name}»`);
     const nx = plan?.next;

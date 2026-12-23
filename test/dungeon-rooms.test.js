@@ -10,7 +10,10 @@ test('счёт данжа: идеальный F7 — 300 + Crypts, Mimic тол�
 
 test('счёт данжа: смерти, загадки, норма секретов и штраф за время', () => {
   assert.equal(dungeonScore({ floor: 'F7', deaths: 2, spirit: true }).skill, 97);
-  assert.equal(dungeonScore({ floor: 'F7', failed: 1 }).skill, 86);
+  assert.equal(dungeonScore({ floor: 'F7', failed: 1 }).skill, 90);
+  // Skill растёт с комнатами: 20 + 80 × доля (вики Dungeon_Score), минимум 20
+  assert.equal(dungeonScore({ floor: 'F7', rooms: 50 }).skill, 60);
+  assert.equal(dungeonScore({ floor: 'F7', rooms: 0, deaths: 10 }).skill, 20);
   assert.equal(dungeonScore({ floor: 'F1', secrets: 30 }).explore, 100); // на F1 хватает 30% секретов
   assert.equal(dungeonScore({ floor: 'F7', secrets: 50 }).explore, 80);
   assert.equal(dungeonScore({ floor: 'F7', seconds: 840 + 120 }).speed, 90); // 2 минуты сверх лимита 14 мин

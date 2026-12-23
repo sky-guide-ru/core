@@ -1,5 +1,4 @@
 {
- "Крафт, рецепт открывает Museum": "Craft, recipe unlocked by the Museum",
  "Roger в The Rift, 5 000 Motes": "Roger in The Rift, 5,000 Motes",
  "Крафт, коллекция Potato VI": "Craft, Potato VI collection",
  "Крафт, коллекция Cocoa Beans V": "Craft, Cocoa Beans V collection",
@@ -11,10 +10,8 @@
  "Крафт, коллекция Gravel VIII": "Craft, Gravel VIII collection",
  "Крафт, коллекция End Stone VIII": "Craft, End Stone VIII collection",
  "Крафт, коллекция Glowstone Dust IV": "Craft, Glowstone Dust IV collection",
- "Junker Joel, нужен Fishing V": "Junker Joel, needs Fishing V",
  "Sirius на Dark Auction, по лучшей ставке": "Sirius at the Dark Auction, highest bid",
  "Крафт, нужен Zombie Slayer IV": "Craft, needs Zombie Slayer IV",
- "Редкий дроп с Soul of the Alpha и Howling Spirit": "Rare drop from Soul of the Alpha and Howling Spirit",
  "Редкий дроп с Broodmother и Spider Jockey": "Rare drop from Broodmother and Spider Jockey",
  "Дроп Unstable Dragon, нужно 250+ Dragon Weight": "Unstable Dragon drop, needs 250+ Dragon Weight",
  "Крафт, нужен Enderman Slayer IV": "Craft, needs Enderman Slayer IV",
@@ -28,5 +25,9 @@
  "Награда за Chapter I на Golemforge": "Reward for Golemforge Chapter I",
  "Пройди Chapters на Golemforge: после них открывается Deep Caverns.": "Complete the Golemforge Chapters: they unlock the Deep Caverns.",
  "Пройди Chapter IV в Deep Caverns: он открывает Dwarven Mines.": "Complete Chapter IV in the Deep Caverns: it unlocks the Dwarven Mines.",
- "Награда за Chapter I в Deep Caverns": "Reward for Chapter I in the Deep Caverns"
+ "Награда за Chapter I в Deep Caverns": "Reward for Chapter I in the Deep Caverns",
+ "Награда Museum Milestone 5 (500 XP)": "Museum Milestone 5 reward (500 XP)",
+ "Выдаётся сам, когда открыт Crystal Hollows": "Given automatically once the Crystal Hollows are unlocked",
+ "Дроп с Pack Spirit (1 из 4 000)": "Drops from Pack Spirit (1 in 4,000)",
+ "Дроп с Poochtergeist (1 из 2 000) и Restless Spirit (1 из 4 000)": "Drops from Poochtergeist (1 in 2,000) and Restless Spirit (1 in 4,000)"
 }

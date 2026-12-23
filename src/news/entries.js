@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-guidefacts', date: '2026-12-23', kind: 'fix', title: 'Поправки в гайдах Dungeons и Slayer',
+    items: [
+      'Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей комнат, проваленная загадка стоит −10.',
+      'Wolf Slayer: для вызова босса подходит и Restless Cave в Moonglade Marsh.',
+      'Свиток в Howling Cave — Rare, с Pack Spirit; /warp crystals и /warp nucleus — разные свитки.',
+    ],
+  },
+  {
     id: '2026-12-23-greenhouse', date: '2026-12-23', kind: 'fix', title: 'Точнее прибыль мутаций Greenhouse',
     items: [
       'В [прибыли мутаций](greenhouse#profit) Blastberry учитывает соседей, которых уничтожает взрыв при сборе.',

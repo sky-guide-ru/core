@@ -26,7 +26,7 @@ export function rankOf(score) {
 }
 
 /**
- * Загадки. floor — с какого этажа встречается (0 — на всех), fail — можно ли провалить (−14 очков Skill),
+ * Загадки. floor — с какого этажа встречается (0 — на всех), fail — можно ли провалить (−10 очков Skill; вики Dungeon_Puzzle_Rooms пишет −14, Dungeon_Score — −10, берём формулу счёта),
  * secret — секрет в комнате, text — что делать, solve — решение коротко, more — подробности (раскрываются).
  */
 export const PUZZLES = [
@@ -113,7 +113,7 @@ const floorLabel = f => (f ? tx`с F${f}` : 'все этажи');
 export function puzzlesSection(top) {
   return {
     kind: 'cards', news: 'puzzles', title: 'Загадки (Puzzle Rooms)',
-    note: 'В каждом данже минимум две загадки — фиолетовые комнаты на Magical Map, без повторов. Решённая даёт команде Blessing V, проваленная — −14 очков. Проваленную можно сбросить Architect\'s First Draft из секретных сундуков.',
+    note: 'В каждом данже минимум две загадки — фиолетовые комнаты на Magical Map, без повторов. Решённая даёт команде Blessing V, проваленная — −10 очков. Проваленную можно сбросить Architect\'s First Draft из секретных сундуков.',
     items: PUZZLES.map(p => ({
       name: p.alias ? tx`${p.name} (${p.alias})` : p.name,
       tags: [
@@ -164,7 +164,7 @@ export function scoreTable(d) {
 
 /** Из чего складываются 300 очков S+. */
 export const SCORE_ROWS = [
-  ['Skill', '100', 'Смерть −2 (первая с Legendary Spirit — −1), проваленная загадка −14. Босс не убит — весь счёт −30%.'],
+  ['Skill', '100', '20 + 80 × доля зачищенных комнат. Смерть −2 (первая с Legendary Spirit — −1), проваленная загадка −10, минимум 20. Босс не убит — весь счёт −30%.'],
   ['Explore', '100', '60 — за долю зачищенных комнат (все мобы со звездой), 40 — за секреты по норме этажа.'],
   ['Speed', '100', 'Полные 100, пока укладываешься в лимит этажа. Дальше по очку за каждые 12–40 секунд.'],
   ['Bonus', 'до 5', 'Crypts: по очку за каждый взорванный склеп с Crypt Undead (Superboom TNT), максимум 5.'],
@@ -259,11 +259,11 @@ export const SCORE_FLOORS = [
   ...[1, 2, 3, 4, 5, 6, 7].map(f => ({ id: `M${f}`, secretReq: 100, offset: f === 7 ? 360 : f === 6 ? 120 : 0, mimic: f >= 6 })),
 ];
 
-/** Счёт захода по формулам вики. Тот же расчёт повторяет калькулятор на сайте (web/src/guides/DungeonTools.jsx). */
+/** Счёт захода по формулам вики (Dungeon_Score: Skill = 20 + 80 × комнаты − 10 × загадки − 2 × смерти, минимум 20). Тот же расчёт повторяет калькулятор на сайте (web/src/guides/DungeonTools.jsx). */
 export function dungeonScore({ floor = 'F7', deaths = 0, spirit = false, failed = 0, rooms = 100, secrets = 100, seconds = 0, crypts = 0, mimic = false, paul = false } = {}) {
   const fl = SCORE_FLOORS.find(x => x.id === floor) || SCORE_FLOORS[6];
   const dead = Math.max(0, deaths);
-  const skill = Math.max(0, Math.floor(100 - dead * 2 + (spirit && dead > 0 ? 1 : 0) - failed * 14));
+  const skill = Math.max(20, Math.floor(20 + 80 * Math.min(100, rooms) / 100 - dead * 2 + (spirit && dead > 0 ? 1 : 0) - failed * 10));
   const explore = Math.floor(60 * Math.min(100, rooms) / 100) + Math.floor(Math.min(40, 40 * secrets / fl.secretReq));
   const t = seconds - fl.offset;
   const speed = t < 480 ? 100 : t < 600 ? Math.ceil(140 - t / 12) : t < 840 ? Math.ceil(115 - t / 24) : t < 1140 ? Math.ceil(108 - t / 30) : t < 3940 ? Math.ceil(98.5 - t / 40) : 0;
