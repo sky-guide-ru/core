@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.102
+- calc/slayer-bosses: Inferno Demonlord — true damage Immolate теперь число в секунду по последней фазе боя (115 / 190 / 320 / 955, вики Inferno_Demonlord с 10.06.2026), а не 100 + доля Health; HP тиров III и IV с демонами — 55 млн и 170 млн (босс 45 / 150 млн + 2 демона по 5 / 10 млн); удар демонов III и IV — 12 000 и 25 000.
+- calc/kit: `truePct` убран из `fight`, время, которое надо продержаться, — 6 с для всех боссов.
+- calc/slayer-bosses `tierNeeds(key, tier)`: Combat и уровень слеера для тира — из справочника (catalog/data/progress-facts.json); `TIER_REQ` (без Wolf T5) убран. calc/slayer-ready: тир закрыт без нужного Combat (`needCombat`), советчик пишет «T3 откроется на Combat 10».
+
 ## 0.5.100
 - catalog/data/gear-ladders: Midas Staff убран из лестницы оружия мага (был склеен с Necron's Blade с подписью «основа для Hyperion»; Midas Staff — только Dark Auction, в крафт Hyperion не входит). Necron's Blade (Unrefined) — своя ступень с воротами Floor 7. «Magma / Inferno Rod» → Magma Rod (Fishing 27) и Inferno Rod (Fishing 30, крафт из Magma Rod и 16 Gold Magmafish). «Bonzo's Staff / Spirit Sceptre» (Floor 1, ранний этап / Floor 4, середина) → две ступени. Остальные ступени с несколькими id — альтернативы одного уровня, оставлены.
 - plan/catalog-link: `conditionStage` (этап условия — уровня скилла, Slayer, Catacombs, Kuudra — по `catalog/stage.js nodeStage`, число → имя этапа), `laterStage`, `stepStage` (этап ступени по справочнику, не раньше предыдущей, без данных — по месту).

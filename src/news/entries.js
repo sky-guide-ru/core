@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-blaze', date: '2026-12-23', kind: 'fix', title: 'Точнее готовность к Slayer-боссам',
+    items: [
+      'Урон [Inferno Demonlord](guides/slayer-blaze) посчитан по нынешним правилам боя, без ошибки в расчёте выживания.',
+      'Следующий тир Slayer открывается с нужного уровня Combat: 5, 10, 15 и 25 для Tier V.',
+    ],
+  },
+  {
     id: '2026-12-22-steps', date: '2026-12-22', kind: 'fix', title: 'Точнее шаги в «Что делать»',
     items: [
       "Necron's Blade в [Пути](roadmap/route) — отдельный шаг после Floor 7, без Midas Staff в паре.",

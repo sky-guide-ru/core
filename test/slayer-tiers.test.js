@@ -20,3 +20,23 @@ test('тиры гайда и справочника — одна таблица;
   assert.deepEqual(SLAYER_MAX_TIER, facts.tiers);
   for (const [k, n] of Object.entries(facts.tiers)) if (facts.costs[k]) assert.equal(facts.costs[k].length, n, k);
 });
+
+test('требования тиров слееров — из справочника: Combat 5/10/15/25, Slayer 7 для T5', async () => {
+  const { tierNeeds } = await import('../src/calc/slayer-bosses.js');
+  assert.deepEqual(tierNeeds('zombie', 1), { combat: 0, slayer: 0 });
+  assert.deepEqual(tierNeeds('blaze', 3), { combat: 10, slayer: 0 });
+  assert.deepEqual(tierNeeds('wolf', 5), { combat: 25, slayer: 7 });
+  assert.deepEqual(tierNeeds('enderman', 4), { combat: 15, slayer: 0 });
+});
+
+test('Inferno Demonlord: true damage — числа по фазам (вики с 10.06.2026), не доля Health', async () => {
+  const { SLAYER_BOSSES } = await import('../src/calc/slayer-bosses.js');
+  const { fight } = await import('../src/calc/kit.js');
+  const tiers = SLAYER_BOSSES.blaze.tiers;
+  assert.deepEqual(tiers.map(t => t.trueDps), [115, 190, 320, 955]);
+  assert.ok(tiers.every(t => t.truePct === undefined));
+  // Получаемый урон не растёт с запасом Health
+  const kit = { combatLevel: 30 }, weapon = { damage: 100, kind: 'melee' };
+  const take = health => { const f = fight(kit, { health, defense: 0, true_defense: 0, strength: 0, crit_damage: 0, crit_chance: 0 }, weapon, { ...tiers[3], dps: 0 }); return health / f.survive; };
+  assert.equal(Math.round(take(5000)), Math.round(take(30000)));
+});

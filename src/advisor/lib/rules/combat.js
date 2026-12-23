@@ -309,7 +309,9 @@ export function slayerRules(ctx, add) {
       // Опыт в час, если побеждать стабильно, и с нынешним шансом победы (с учётом своих попыток)
       const ifWin = farm?.xpHour && nx.xpHourIfWin ? nx.xpHourIfWin / farm.xpHour : null;
       const worthNow = farm?.xpHour && nx.xpHour && nx.xpHour > farm.xpHour * 1.1;
+      const cl = ctx.m.skills?.combat?.level || 0;
       if (!nx.open && nx.needLevel > sl.level) nextNote = ru` T${nx.tier} откроется на ${nx.needLevel} уровне.`;
+      else if (!nx.open && nx.needCombat > cl) nextNote = ru` T${nx.tier} откроется на Combat ${nx.needCombat}.`;
       else if (nx.verdict === 'hard' || nx.verdict === 'no') {
         const gain = ifWin && ifWin >= 1.2 ? ru`примерно в ${fmtMul(ifWin)} раза больше опыта в час` : ru`в ${multText} раза больше опыта за босса`;
         const now = nx.attempts ? ru`сейчас на T${nx.tier} ${nx.kills} ${plural(nx.kills, 'победа', 'победы', 'побед')} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}` : ru`по твоим статам пока ${nx.verdict === 'hard' ? 'тяжело' : 'рано'}`;
