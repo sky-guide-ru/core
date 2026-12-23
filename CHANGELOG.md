@@ -8,6 +8,7 @@
 - calc/magic-find: уровни Slayer дают Magic Find только против своего босса — в `total` и `goal` не входят, лежат в `slayers` и `situational`; `mfAgainstSlayer`, `methodMf`. wiki/player отдаёт `mf.slayers`. В доход входят действующие Booster Cookie и зелье.
 - catalog/buffs `PATHFINDER_BUFF`: перк Aatrox — +20 Magic Find, на боссах Slayer +40 (вики); раньше «Заработок» умножал доход на 1,1. Профиля не видно — Magic Find 20–110 вместо 60–200 (вики Theoretical Maximum).
 - market/methods/combat: темп Sven Packmaster T5 (оценка) — без него весь Wolf Slayer оставался без дохода; тир без темпа пропускается, а не роняет остальные.
+- wiki/ways `mobInfo`: шаг «Slayer-квест» и этаж босса на странице моба есть и до первого открытия карточки вещи (индекс призыва собирался только там).
 
 ## 0.5.117
 - catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.

@@ -5,6 +5,7 @@ import { parseBazaar } from '../src/market/bazaar.js';
 import { dropIncome, chestValue, mfRoll } from '../src/market/drop-income.js';
 import fs from 'node:fs';
 import { mayorBoost } from '../src/market/mayor-boost.js';
+import { mobPage } from '../src/wiki/world.js';
 import { methodMf } from '../src/calc/magic-find.js';
 import { COMBAT_METHODS, COMBAT_DETAILS, lootOf, slayerTiers, slayerTierOpen, floorOpen, floorValue, kuudraValue, kuudraKeyCost, dungeonChests } from '../src/market/methods/combat.js';
 import { moneyMethods, METHODS } from '../src/market/methods.js';
@@ -118,6 +119,11 @@ test('Wolf Slayer: T5 считается, а тир без темпа не ро�
   assert.ok(tiers[4].rows.length && tiers[4].rate[0] > 0);
   assert.equal(slayerTierOpen(m, 'wolf', 5), true);
   assert.equal(slayerTierOpen({ slayers: { wolf: { ...m.slayers.wolf, level: 6 } } }, 'wolf', 5), false, 'T5 требует Wolf Slayer 7');
+});
+
+test('страница босса Slayer знает свой слеер сразу, без открытия карточек вещей', () => {
+  const page = mobPage('SVEN_PACKMASTER_4_BOSS', structuredClone(CATALOG));
+  assert.equal(page.steps.find(s => s.kind === 'slayer')?.slayer, 'wolf');
 });
 
 test('Pathfinder: +20 Magic Find, на боссах Slayer +40, и второй раз доход не множится', () => {
