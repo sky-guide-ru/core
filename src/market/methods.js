@@ -6,6 +6,7 @@ import { trend } from './history.js';
 import { nameOf, marketId } from './util.js';
 import { unitValue, usesMagicFind } from './drop-income.js';
 import { methodMf } from '../calc/magic-find.js';
+import { DIANA_PACE } from '../catalog/buffs.js';
 import { dianaMoney, SPADES as DIANA_SPADES, TREASURE as TREASURE_SHARE } from '../guides/diana-view.js';
 import { fmtCoins as fmtC } from '../guides/combat/util.js';
 import STAGE_FACTS from '../catalog/data/stage-facts.json' with { type: 'json' };
@@ -97,29 +98,31 @@ export function spendBudget(m, o = {}) {
  */
 // Diana: доход с одной норы — модель гайда (guides/diana-view.js dianaMoney: веса мобов и сокровища нор по вики,
 // дроп мобов из справочника) при твоём Griffin, лопате и Magic Find. Сколько нор в час — знает только игрок:
-// без его числа способ остаётся ориентиром (вне личного топа), но в разборе видно, сколько приносит одна нора.
+// без его числа берём темп опытных игроков из справочника (buffs.js DIANA_PACE) и помечаем его как типичный.
 const SPADE_COST = { id: 'ANCESTRAL_SPADE', ...STAGE_FACTS.ANCESTRAL_SPADE.cost };
+export const DIANA_MAX_BURROWS = 600;
 const GRIFFIN_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 function dianaCompute(ctx, m, o = {}) {
   if (!ctx.catalog) return null;
   const g = Math.max(-1, ...(m?.pets || []).filter(p => p?.type === 'GRIFFIN').map(p => GRIFFIN_TIERS.indexOf(p.tier)));
   const spade = [...DIANA_SPADES].reverse().find(s => hasAny(m, [s.id])) || null;
   const price = id => unitValue(ctx, marketId(id, ctx.items))?.unit || 0;
-  const mf = Math.max(0, Number(o.magicFind) || 0);
+  const mf = methodMf('diana', m, o.magicFind, o.perks); // с перком Pathfinder, если он идёт
   const dm = dianaMoney({ catalog: ctx.catalog, price }, { g: Math.max(g, 0), spade, mf });
   const row = dm?.rows?.[Math.max(g, 0)];
   if (!row || !(row.per100 > 0)) return null;
   // Без Griffin мобы из нор не выходят: считаем только сокровища (25% нор с добычей; первая нора цепочки пустая)
   const per = g >= 0 ? row.per100 / 100 : dm.filled * TREASURE_SHARE * dm.treasure, rare = g >= 0 ? row.rare100 / 100 : 0;
-  const bph = Number(o.dianaBurrows) > 0 ? Math.min(400, Number(o.dianaBurrows)) : null;
+  const bph = Number(o.dianaBurrows) > 0 ? Math.min(DIANA_MAX_BURROWS, Number(o.dianaBurrows)) : null;
   const invClosed = !m?.inv || !!m.inv.apiDisabled;
   const who = g >= 0 ? tx`Griffin ${GRIFFIN_TIERS[g][0] + GRIFFIN_TIERS[g].slice(1).toLowerCase()}` : 'отсутствии Griffin (мобы из нор не выходят, считаем только сокровища)';
   const top = row.parts.slice(0, 3).map(x => tx`${x.mob.name} ${Math.round(x.share * 100)}% мобов`).join(', ');
-  const detail = tx`Одна нора при ${who}, ${spade ? nameOf(ctx, spade.id) : invClosed ? 'Ancestral Spade (инвентарь закрыт, лопату не видно)' : 'Ancestral Spade (в профиле лопаты нет)'} и Magic Find ${mf}: ≈${fmtC(per)}, из них редкие дропы (шанс 5% и ниже) ≈${fmtC(rare)} — это в среднем за долгий срок. Первая нора цепочки — только стрелка. ${g >= 0 ? tx`В остальных 75% — моб (${top}), 25% — сокровище ≈${fmtC(dm.treasure)}.` : tx`Сокровище ≈${fmtC(dm.treasure)}, оно в 25% остальных нор.`} Magic Find с 0.27.3 умножает весь дроп мобов, сокровища — нет.${bph ? tx` При ${bph} норах в час: ≈${fmtC(per * bph)}/ч, без редких ≈${fmtC((per - rare) * bph)}/ч.` : ' Сколько нор в час — впиши своё число: без него показываем общий ориентир.'}`;
+  const detail = tx`Одна нора при ${who}, ${spade ? nameOf(ctx, spade.id) : invClosed ? 'Ancestral Spade (инвентарь закрыт, лопату не видно)' : 'Ancestral Spade (в профиле лопаты нет)'} и Magic Find ${mf}: ≈${fmtC(per)}, из них редкие дропы (шанс 5% и ниже) ≈${fmtC(rare)} — это в среднем за долгий срок. Первая нора цепочки — только стрелка. ${g >= 0 ? tx`В остальных 75% — моб (${top}), 25% — сокровище ≈${fmtC(dm.treasure)}.` : tx`Сокровище ≈${fmtC(dm.treasure)}, оно в 25% остальных нор.`} Magic Find с 0.27.3 умножает весь дроп мобов, сокровища — нет.${bph ? tx` При ${bph} норах в час: ≈${fmtC(per * bph)}/ч, без редких ≈${fmtC((per - rare) * bph)}/ч.` : tx` Темп ${DIANA_PACE.range[0]}–${DIANA_PACE.range[1]} нор в час — оценка по сессиям других игроков, своё число можно вписать в этом же окне.`}`;
   const out = { detail, luckShare: per > 0 ? Math.round(rare / per * 100) / 100 : 0, diana: { perBurrow: Math.round(per), rarePerBurrow: Math.round(rare), treasure: Math.round(dm.treasure), griffin: g, spade: spade?.id || null, mf, burrowsPerHour: bph } };
-  if (!bph) return out;
-  return { ...out, coinsPerHour: Math.round(per * bph), range: [Math.round((per - rare) * bph), Math.round(per * bph)],
-    basis: [{ text: tx`${bph} нор в час — твоё число` }, { text: who }, { text: tx`Magic Find ${mf}` }] };
+  // со своим числом доход один; разброс — только у чужого темпа. Стабильное и удачу делит luckShare
+  const pace = bph ? [bph, bph] : DIANA_PACE.range;
+  return { ...out, coinsPerHour: Math.round(per * pace[1]), range: pace.map(x => Math.round(per * x)),
+    basis: [bph ? { text: tx`${bph} нор в час — твоё число` } : { text: 'темп — типичная оценка', typical: true, pace: true }, { text: who }, o.magicFind != null ? { text: tx`Magic Find ${mf}` } : { text: 'Magic Find неизвестен, считаем без него', typical: true }] };
 }
 
 export const METHODS = [
@@ -203,7 +206,7 @@ export const METHODS = [
   // слееры, данжи, Kuudra и фарм мобов — в methods/combat.js
   ...COMBAT_METHODS,
   {
-    id: 'diana', title: 'Mythological Ritual (Diana)', tag: 'Ивенты', mode: 'active', range: [10, 30],
+    id: 'diana', title: 'Mythological Ritual (Diana)', tag: 'Ивенты', mode: 'active',
     desc: 'Копаешь Griffin Burrows: Chimera, Minos Relic, Daedalus Stick. Только когда у мэра или министра Diana перк Mythological Ritual.',
     compute: dianaCompute,
     req: (m, o) => [
@@ -341,7 +344,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const bd0 = computed?.breakdown?.rows || (Array.isArray(computed?.breakdown) ? computed.breakdown : null);
     const tot0 = bd0?.length ? bd0.reduce((a, r) => a + Math.max(0, r.perHour || 0), 0) : 0;
     const rare0 = tot0 > 0 ? bd0.filter(r => r.rare && r.perHour > 0) : [];
-    const luck0 = tot0 > 0 ? rare0.reduce((a, r) => a + r.perHour, 0) / tot0 : computed?.luckShare ?? 0;
+    const luck0 = computed?.luckShare ?? (tot0 > 0 ? rare0.reduce((a, r) => a + r.perHour, 0) / tot0 : 0);
     const rareEvery = rare0.length ? [...rare0].sort((a, b) => b.perHour - a.perHour)[0].everyHours : null;
     const sessionsNeed = sessionsMinutesNeeded(luck0, rareEvery);
     const rate = computed?.actionRate?.[0] > 0 && computed.actionRate[1] > 0 ? computed.actionRate : null;
@@ -416,11 +419,12 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     // Стабильно и удача: доля дохода от редких дропов (шанс < 5%) в разборе «откуда деньги»
     const bd = computed?.breakdown?.rows || (Array.isArray(computed?.breakdown) ? computed.breakdown : null);
     let luckShare = null;
-    if (bd?.length) {
+    if (computed?.luckShare != null) luckShare = computed.luckShare; // способ посчитал долю сам: за вычетом расходов и с RNG-метром
+    else if (bd?.length) {
       const tot = bd.reduce((a, r) => a + Math.max(0, r.perHour || 0), 0);
       const rare = bd.filter(r => r.rare).reduce((a, r) => a + Math.max(0, r.perHour || 0), 0);
       if (tot > 0) luckShare = Math.round(rare / tot * 100) / 100;
-    } else if (computed?.luckShare != null) luckShare = computed.luckShare;
+    }
     // без разбора дропа долю удачи не знаем (null — «не известно»); 0 — только у способов, где редких дропов нет по устройству
     else if (computed?.coinsPerHour && NO_DROP_LUCK.has(def.id)) luckShare = 0;
     out.push({

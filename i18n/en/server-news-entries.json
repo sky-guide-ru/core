@@ -886,5 +886,8 @@
  "У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.": "For Slayers, mobs, worms and goblins in [Money](money), Magic Find now increases all drops, not just rare ones.",
  "Перк Pathfinder у Aatrox даёт +20 Magic Find, а против боссов Slayer — +40.": "Aatrox's Pathfinder perk gives +20 Magic Find, or +40 against Slayer bosses.",
  "Доход с Wolf Slayer снова виден": "Wolf Slayer income is visible again",
- "Исправлена ошибка в расчёте, из-за которой Sven Packmaster в [Заработке](money) стоял без дохода.": "Fixed a calculation error that left Sven Packmaster in [Money](money) without any income."
+ "Исправлена ошибка в расчёте, из-за которой Sven Packmaster в [Заработке](money) стоял без дохода.": "Fixed a calculation error that left Sven Packmaster in [Money](money) without any income.",
+ "Точнее доход с Diana и Nucleus": "More accurate Diana and Nucleus income",
+ "Mythological Ritual в [Заработке](money) считается по Griffin, лопате и Magic Find игрока, при 300–500 норах в час.": "Mythological Ritual in [Money](money) uses the player's Griffin, spade and Magic Find, at 300–500 burrows per hour.",
+ "У Crystal Nucleus редкая удача вроде Divan's Alloy отделена от обычного дохода.": "Crystal Nucleus now separates rare luck like Divan's Alloy from regular income."
 }

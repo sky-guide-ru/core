@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-ritual', date: '2026-12-23', kind: 'fix', title: 'Точнее доход с Diana и Nucleus',
+    items: [
+      'Mythological Ritual в [Заработке](money) считается по Griffin, лопате и Magic Find игрока, при 300–500 норах в час.',
+      'У Crystal Nucleus редкая удача вроде Divan\'s Alloy отделена от обычного дохода.',
+    ],
+  },
+  {
     id: '2026-12-23-luck', date: '2026-12-23', kind: 'fix', title: 'Magic Find в доходе считается верно',
     items: [
       'У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.',

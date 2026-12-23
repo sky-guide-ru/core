@@ -10,7 +10,7 @@
 // игрок забирает лишь часть спроса) и 15% продаж аукциона за сутки, как в крафт-флипах. Остаток — по цене NPC.
 //
 // Темп (действий в час) — оценка для хорошей, но не максимальной экипировки, два значения: [осторожно, обычно].
-// Шансы дропа: NEU-REPO (мобы), hypixel-skyblock.fandom.com (Crystal Nucleus, Jungle Loot), skykings.net
+// Шансы дропа: NEU-REPO (мобы), hypixel-skyblock.fandom.com (Jungle Loot), Crystal Nucleus — справочник, skykings.net
 // (Ghost и Scatha), трупы Mineshaft — патч 0.24.2 и вики «Frozen Corpses» (28.11.2026). Сверено 23.11.2026.
 import { hasAny } from '../methods.js';
 import { sellValue, buyPrice, DEMAND_SHARE } from '../flips.js';
@@ -195,66 +195,35 @@ const DRILLS = ['DIVAN_DRILL', 'GEMSTONE_DRILL_1', 'GEMSTONE_DRILL_2', 'GEMSTONE
 // ---------- таблицы дропа ----------
 const pct = x => x / 100;
 
-/** Crystal Nucleus: одна награда за 14–20 бросков (fandom, Crystal Nucleus, 23.11.2026); шанс — на один бросок. */
-export const NUCLEUS_ROLL = [
-  ...HOLLOWS_GEMS.flatMap(g => [
-    { id: tx`FLAWED_${g}_GEM`, n: 6, p: pct(6.5521139) }, { id: tx`FLAWED_${g}_GEM`, n: 12, p: pct(3.2760569) },
-    { id: tx`FLAWED_${g}_GEM`, n: 24, p: pct(1.6380285) }, { id: tx`FLAWED_${g}_GEM`, n: 40, p: pct(0.6552114) },
-    { id: tx`FINE_${g}_GEM`, p: pct(0.2948451) }, { id: tx`FLAWLESS_${g}_GEM`, p: pct(0.0049141) },
-  ]),
-  { id: 'FLAWED_JASPER_GEM', n: 6, p: pct(3.2760569) }, { id: 'FLAWED_JASPER_GEM', n: 12, p: pct(1.6380285) },
-  { id: 'FLAWED_JASPER_GEM', n: 24, p: pct(0.6552114) }, { id: 'FLAWED_JASPER_GEM', n: 32, p: pct(0.229324) },
-  { id: 'FINE_JASPER_GEM', p: pct(0.0655211) }, { id: 'FLAWLESS_JASPER_GEM', p: pct(0.001638) },
-  { id: 'DIVAN_FRAGMENT', p: pct(1.9656342) },
-  { id: 'PREHISTORIC_EGG', p: pct(1.6380285) },
-  { id: 'OIL_BARREL', p: pct(3.2760569) },
-  { id: 'HELIX', p: pct(1.3104228) },
-  { id: 'CLAW_FOSSIL', p: pct(0.163) },
-  { id: 'RUBY_CRYSTAL', p: pct(0.8190142) },
-  { id: 'JASPER_CRYSTAL', p: pct(0.8190142) },
-  { id: 'PICKONIMBUS', p: pct(3.2760569) },
-  { id: 'BOB_OMB', n: 16, p: pct(3.9312683) },
-  { id: 'JADERALD', p: pct(0.4750283) },
-  { id: 'WISHING_COMPASS', p: pct(0.1638028) },
-  { id: 'TREASURITE', n: 5, p: pct(0.6552114) }, { id: 'TREASURITE', n: 10, p: pct(0.0655211) },
-  { id: 'RECALL_POTION', p: pct(0.0819014) },
-  { id: 'PRECIOUS_PEARL', p: pct(0.1638028) },
-  { id: 'GEMSTONE_MIXTURE', p: pct(0.229324) },
-  { id: 'ENCHANTMENT_FORTUNE_4', p: pct(0.229324) },
-  { id: 'PET_ITEM_QUICK_CLAW', p: pct(0.0163803) },
-  { id: 'ESSENCE_GOLD', n: 750, p: pct(0.2457043) },
-  { id: 'ESSENCE_DIAMOND', n: 750, p: pct(0.2457043) },
-  // в игре (меню RNG-метра, 23.11.2026) база 0,0055%, при 3% шкалы 0,0059% — сходится с 1/18000; fandom давал 0,00588%
-  { id: 'DIVAN_ALLOY', p: 1 / 18000 },
-];
+// Crystal Nucleus: броски, таблица, гарантия и шкала RNG-метра — справочник (catalog/data/mining-facts.json → nucleus, вики)
+const NUCLEUS = MINING_FACTS.nucleus;
+const NUCLEUS_WEIGHT = NUCLEUS.loot.reduce((a, l) => a + l[2], 0);
+/** Таблица одного броска: p — шанс на бросок. */
+export const NUCLEUS_ROLL = NUCLEUS.loot.map(([id, n, w]) => ({ id, n, p: w / NUCLEUS_WEIGHT }));
 /**
- * RNG-метр Crystal Nucleus (меню Crystal Nucleus RNG Meter в игре, 23.11.2026): каждый ран даёт 1000 Nucleus XP,
- * выбранный дроп выпадает гарантированно на полной шкале, а пока шкала копится, его шанс растёт в 1 + 2 × заполнение раз
- * (в игре Divan's Alloy при 3%: 0,0055% → 0,0059%). Шкала обнуляется, когда выбранный предмет выпал.
- * Известно точно только для Divan's Alloy (1 000 000 XP); остальным целям шкалу оцениваем по редкости так же.
+ * RNG-метр Crystal Nucleus: каждый ран даёт 1000 Nucleus XP, выбранный дроп выпадает гарантированно на полной шкале,
+ * а пока шкала копится, его шанс растёт в 1 + 2 × заполнение раз. Шкала обнуляется, когда выбранный предмет выпал.
  */
-export const NUCLEUS_XP_PER_RUN = 1000;
-const METER_KNOWN = { DIVAN_ALLOY: 1_000_000 };
+export const NUCLEUS_XP_PER_RUN = NUCLEUS.xpPerRun;
+
+/** Броски за ран в среднем: 14–20 и свои +1 — Miner's Blessing, High Roller, Mole (шанс = уровень питомца). */
+export function nucleusRolls(m) {
+  const { hotm: perk, essencePerk, pet } = NUCLEUS.extraRolls, on = v => (Number(v?.level ?? v) > 0 ? 1 : 0);
+  const mole = Math.max(0, ...(m?.pets || []).filter(p => p?.type === pet).map(p => Math.min(100, Number(p.level) || 0)));
+  const extra = { blessing: on(m?.mining?.nodes?.[perk]), roller: on(m?.perks?.[essencePerk]), mole: mole / 100 };
+  return { rolls: (NUCLEUS.rolls[0] + NUCLEUS.rolls[1]) / 2 + extra.blessing + extra.roller + extra.mole, ...extra };
+}
 
 // meterPerRun живёт в drop-income.js (общая формула RNG-метра вики), здесь — реэкспорт для старых импортов
 export { meterPerRun };
 
-/** Цели RNG-метра Nucleus: редкие одиночные предметы из таблицы бросков (не гемы). */
+/** Цели RNG-метра Nucleus: { id, p — шанс на бросок, xp — полная шкала }. */
 export function nucleusMeterTargets() {
-  const alloyP = NUCLEUS_ROLL.find(l => l.id === 'DIVAN_ALLOY').p;
-  const by = new Map();
-  for (const l of NUCLEUS_ROLL) {
-    if ((l.n ?? 1) !== 1 || /_GEM$/.test(l.id) || !(l.p < 0.025)) continue;
-    by.set(l.id, (by.get(l.id) || 0) + l.p);
-  }
-  return [...by].map(([id, p]) => {
-    const xp = METER_KNOWN[id] ?? Math.max(1, Math.round(METER_KNOWN.DIVAN_ALLOY / NUCLEUS_XP_PER_RUN * alloyP / p)) * NUCLEUS_XP_PER_RUN;
-    return { id, p, xp, known: id in METER_KNOWN };
-  });
+  return Object.entries(NUCLEUS.meter).map(([id, xp]) => ({ id, xp, known: true, p: NUCLEUS_ROLL.filter(l => l.id === id).reduce((a, l) => a + l.p, 0) }));
 }
 
-/** Гарантированно с каждого Nucleus: по одному Fine каждого гема (включая Jasper и Opal). */
-export const NUCLEUS_FIXED = [...HOLLOWS_GEMS, 'JASPER', 'OPAL'].map(g => ({ id: tx`FINE_${g}_GEM` }));
+/** Гарантированно с каждого Nucleus: по одному Fine каждого гема Crystal Hollows. */
+export const NUCLEUS_FIXED = NUCLEUS.fixed.map(id => ({ id }));
 export const AUTOMATON_PARTS = ['SYNTHETIC_HEART', 'CONTROL_SWITCH', 'SUPERLITE_MOTOR', 'ROBOTRON_REFLECTOR', 'FTX_3070', 'ELECTRON_TRANSMITTER'];
 
 /**
@@ -475,10 +444,11 @@ export const MINING_METHODS = [
   {
     id: 'crystal-nucleus', title: 'Раны Crystal Nucleus', tag: 'Mining', mode: 'active',
     desc: 'Собираешь 5 кристаллов в Crystal Hollows (Jade — Mines of Divan, Amber — Goblin Queen\'s Den, Amethyst — Jungle Temple, Sapphire — Lost Precursor City, Topaz — Bal) и ставишь их в Crystal Nucleus. Награда: 14–20 бросков по таблице (Divan Fragment, Pickonimbus 2000, Prehistoric Egg, Jaderald, Flawed гемы) плюс по одному Fine каждого гема и 800 опыта HotM.',
-    req: m => [hollowsReq(m), { text: 'Питомец Mole (+1 бросок)', ok: hasAny(m, ['PET_MOLE']), soft: true },
+    req: m => [hollowsReq(m), { text: 'Питомец Mole (шанс на +1 бросок растёт с уровнем)', ok: hasAny(m, ['PET_MOLE']), soft: true },
       { text: 'Раны Nucleus уже делал', ok: Number(m?.mining?.nucleusRuns || 0) > 0, soft: true, have: tx`ранов: ${fmtN(m?.mining?.nucleusRuns || 0)}` }],
     compute: (ctx, m) => {
-      const rolls = 17 + (hasAny(m, ['PET_MOLE']) ? 1 : 0);
+      const { rolls, ...plus } = nucleusRolls(m);
+      const own = [plus.blessing && 'Miner\'s Blessing', plus.roller && 'High Roller', plus.mole && 'Mole'].filter(Boolean).join(', ');
       // Детали и ключ без цены — честный расчёт с покупкой невозможен
       const partCosts = AUTOMATON_PARTS.map(id => cost(ctx, id));
       const key = cost(ctx, 'JUNGLE_KEY');
@@ -509,11 +479,15 @@ export const MINING_METHODS = [
       const lift = best ? best.extraPerRun : 0;
       // окупаемость — уже с метром: без Alloy ран может быть в минус, а с гарантией в плюс
       if (net + lift <= 0) return null;
+      // Разбор: у цели метра — шанс уже с метром. Удача — редкие дропы от дохода за вычетом деталей и ключа, поэтому без них виден обычный доход
+      const breakdown = breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1], Infinity)
+        .map(x => (best && x.id === best.id ? { ...x, chance: best.perRun, qty: 1, perKill: Math.round(best.perRun * x.unit), perHour: x.perHour + best.extraPerHour[1], everyHours: 1 / (best.perRun * RATES.nucleus[1]) } : x))
+        .sort((a, b) => b.perHour - a.perHour);
       const r = { lo: hourly(RATES.nucleus[0]) + (best?.extraPerHour[0] || 0), hi: hourly(RATES.nucleus[1]) + (best?.extraPerHour[1] || 0), rows: stash.rows };
-      const meterText = best ? tx` RNG-метр Nucleus (+1000 очков за ран) на ${best.name}: шкала ${fmtN(best.xp)} очков — это ${fmtN(best.xp / NUCLEUS_XP_PER_RUN)} ранов${best.known ? '' : ' (оценка по редкости)'}, шанс растёт по мере заполнения, на полной шкале предмет гарантирован. С ним он выходит в среднем за ${fmtN(best.avgRuns)} вместо ${fmtN(Math.round(1 / best.natural))} ранов и добавляет ≈${fmtK(lift)} за ран (уже в доходе).` : '';
-      return result(ctx, r, tx`Один ран приносит ≈${fmtK(run)} (${rolls} бросков${rolls > 17 ? ', с Mole' : ''}; гарантированные Fine гемы ≈${fmtK(fixed.perHour)}), минус 6 деталей Automaton для Sapphire (${fmtK(parts)}) и Jungle Key для Amethyst (${fmtK(key)}): чистыми ≈${fmtK(net)}; считаем ${fmtN(RATES.nucleus[0])}–${fmtN(RATES.nucleus[1])} рана в час, если детали и ключ покупать; если выбиваешь сам — ранов меньше, зато без расходов. Больше всего дают: ${stash.rows.slice(0, 3).map(x => nameOf(ctx, x.form)).join(', ')}.${meterText}`,
+      const meterText = best ? tx` RNG-метр Nucleus (+1000 очков за ран) на ${best.name}: шкала ${fmtN(best.xp)} очков — это ${fmtN(best.xp / NUCLEUS_XP_PER_RUN)} ранов, шанс растёт по мере заполнения, на полной шкале предмет гарантирован. С ним он выходит в среднем за ${fmtN(best.avgRuns)} вместо ${fmtN(Math.round(1 / best.natural))} ранов и добавляет ≈${fmtK(lift)} за ран (уже в доходе).` : '';
+      return result(ctx, r, tx`Один ран приносит ≈${fmtK(run)} (в среднем ${fmtN(Math.round(rolls * 10) / 10)} бросков${own ? tx`, с ${own}` : ''}; гарантированные Fine гемы ≈${fmtK(fixed.perHour)}), минус 6 деталей Automaton для Sapphire (${fmtK(parts)}) и Jungle Key для Amethyst (${fmtK(key)}): чистыми ≈${fmtK(net)}; считаем ${fmtN(RATES.nucleus[0])}–${fmtN(RATES.nucleus[1])} рана в час, если детали и ключ покупать; если выбиваешь сам — ранов меньше, зато без расходов. Больше всего дают: ${stash.rows.slice(0, 3).map(x => nameOf(ctx, x.form)).join(', ')}.${meterText}`,
         { top: topOf(ctx, stash.rows, 5),
-          breakdown: breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1]), breakdownUnit: 'ран', actionRate: RATES.nucleus, actionLabel: 'ранов',
+          breakdown: breakdown.slice(0, 14), luckShare: r.hi > 0 ? Math.round(Math.min(1, breakdown.filter(x => x.rare).reduce((a, x) => a + x.perHour, 0) / r.hi) * 100) / 100 : null, breakdownUnit: 'ран', actionRate: RATES.nucleus, actionLabel: 'ранов',
           meter: best ? { xpPerRun: NUCLEUS_XP_PER_RUN, rolls, runsPerHour: RATES.nucleus, best: best.id, progress, targets } : null });
     },
     drops: ['DIVAN_FRAGMENT', 'PICKONIMBUS', 'PREHISTORIC_EGG', 'JADERALD', 'GEMSTONE_MIXTURE'],
@@ -634,7 +608,7 @@ export const MINING_DETAILS = {
     kit: [
       { text: '6 деталей Automaton для Sapphire', buy: ['SYNTHETIC_HEART'], note: 'цена одной детали' },
       { text: 'Jungle Key для Amethyst', buy: ['JUNGLE_KEY'] },
-      { text: 'Питомец Mole (+1 бросок и быстрее Jade/Sapphire)', own: ['PET_MOLE'] },
+      { text: 'Питомец Mole (шанс на +1 бросок, быстрее Jade и Sapphire)', own: ['PET_MOLE'] },
     ],
   },
   scatha: {

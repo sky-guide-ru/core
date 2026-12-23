@@ -80,7 +80,7 @@ test('Nucleus: таблица бросков складывается приме
   const x = by(moneyMethods(member(7), ctxOf()), 'crystal-nucleus');
   assert.match(x.detail, /Automaton/);
   assert.ok(x.coinsPerHour > 0);
-  const withMole = by(moneyMethods(member(7, { pets: [{ type: 'MOLE' }] }), ctxOf()), 'crystal-nucleus');
+  const withMole = by(moneyMethods(member(7, { pets: [{ type: 'MOLE', level: 100 }] }), ctxOf()), 'crystal-nucleus');
   assert.ok(withMole.coinsPerHour > x.coinsPerHour, 'Mole даёт лишний бросок');
 });
 
@@ -144,9 +144,12 @@ test('редкий дорогой дроп не режется лимитом п
   const alloy = x.breakdown.find(b => b.id === 'DIVAN_ALLOY');
   assert.ok(alloy, 'Divan\'s Alloy в разборе');
   assert.ok(alloy.rare, 'помечен редким');
-  // 17 бросков × 0,0059% ≈ 0,1% за ран; при 2,5 рана в час ≈ раз в 400 часов
-  assert.ok(alloy.chance > 0.0009 && alloy.chance < 0.0011, `шанс за ран ${alloy.chance}`);
-  assert.ok(alloy.everyHours > 300 && alloy.everyHours < 500, `раз в ${alloy.everyHours} ч`);
+  // 17 бросков × 1/18000 ≈ 0,1% за ран; с RNG-метром на нём — в среднем раз в ≈520 ранов, при 2,5 рана в час ≈ раз в 210 часов
+  assert.ok(Math.abs(alloy.chance - x.meter.targets.find(t => t.id === 'DIVAN_ALLOY').perRun) < 1e-9, `шанс за ран ${alloy.chance}`);
+  assert.ok(alloy.chance > 0.0018 && alloy.chance < 0.0021, `шанс за ран ${alloy.chance}`);
+  assert.ok(alloy.everyHours > 180 && alloy.everyHours < 230, `раз в ${alloy.everyHours} ч`);
+  // удача — доля от дохода уже без деталей и ключа, вместе с прибавкой метра
+  assert.ok(x.luckShare >= alloy.perHour / x.coinsPerHourRange[1] - 0.01 && x.luckShare <= 1, `доля удачи ${x.luckShare}`);
   // вклад в час: шанс × цена × ранов в час, без обрезки спросом (на аукционе 0 продаж за сутки, цена лота ×0,7 нет — берём sellValue)
   assert.ok(alloy.perHour > 1_500_000, `вклад ${alloy.perHour}`);
   assert.equal(x.breakdownUnit, 'ран');
@@ -304,4 +307,12 @@ test('Фарм: Elephant в «С улучшениями», если его не�
   assert.ok(el && /\+180 Farming Fortune/.test(el.why) && el.gainPerHour > 0, JSON.stringify(f.upgrades));
   const had = by(moneyMethods(m([{ type: 'ELEPHANT', tier: 'LEGENDARY', level: 100 }]), ctx, {}), 'farming');
   assert.ok(!(had.upgrades || []).some(u => /Elephant/.test(u.title)));
+});
+
+test('Nucleus: броски за ран — 17 в среднем, +1 от Miner\'s Blessing и High Roller, Mole по уровню; факты из справочника', async () => {
+  const { nucleusRolls, NUCLEUS_FIXED } = await import('../src/market/methods/mining.js');
+  assert.equal(nucleusRolls({}).rolls, 17);
+  assert.equal(nucleusRolls({ mining: { nodes: { miners_blessing: 1 } }, perks: { high_roller: 1 }, pets: [{ type: 'MOLE', level: 40 }] }).rolls, 19.4);
+  assert.equal(NUCLEUS_ROLL.find(l => l.id === 'ESSENCE_GOLD').n, 10, '750 — вес, а не штуки');
+  assert.ok(!NUCLEUS_FIXED.some(l => l.id === 'FINE_OPAL_GEM'), 'Opal не из Crystal Hollows');
 });

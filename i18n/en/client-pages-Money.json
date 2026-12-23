@@ -350,7 +350,6 @@
  " · вложить {0}{1}": " · invest {0}{1}",
  " · цена неизвестна": " · price unknown",
  "старт: {0}": "start: {0}",
- "Сколько нор раскапываешь за час. Без этого числа доход — общий ориентир и в «Лучшее для тебя» не попадает.": "How many burrows you dig per hour. Without this number income is a general estimate and stays out of «Best for you».",
  "Не знаем: {0}": "Unknown: {0}",
  "{0}Весь набор: {1}{2}": "{0}Whole set: {1}{2}",
  "Сейчас {0}% от дохода со всем набором ниже. ": "Now {0}% of the income with the whole set below. ",
@@ -427,5 +426,6 @@
  " (кошелёк {0} + банк {1}{2})": " (purse {0} + bank {1}{2})",
  " + личный банк {0}": " + personal bank {0}",
  "Не всё готово": "Not fully ready",
- "Можно, но не всё готово": "Possible, not fully ready"
+ "Можно, но не всё готово": "Possible, not fully ready",
+ "Сколько нор раскапываешь за час. Без этого числа доход — при 300–500 норах в час, это оценка по другим игрокам.": "How many burrows you dig per hour. Without this number income assumes 300–500 burrows per hour, an estimate from other players."
 }

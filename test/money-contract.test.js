@@ -1,5 +1,6 @@
 // Контракт «Заработка»: одна метрика сравнения, ориентир не вытесняет расчёт по профилю,
 // честные вложения и один совместимый набор улучшений (core/src/market/methods.js, method-upgrades.js).
+import { DIANA_PACE } from '../src/catalog/buffs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { expectedPerHour, moneyPlan, moneyMethods } from '../src/market/methods.js';
@@ -125,11 +126,14 @@ test('Diana: закрытый инвентарь — лопату не видн�
   assert.equal(d.startKnown, false);
 });
 
-test('Diana: без своего числа нор — ориентир; с числом — расчёт по профилю, доход пропорционален норам', () => {
+test('Diana: без своего числа нор — типичный темп из справочника; с числом — расчёт по профилю, доход пропорционален норам', () => {
   const ctx = dianaCtx();
   const m = dianaMember(true);
   const est = moneyMethods(m, ctx, { perks: ['Mythological Ritual'] }).find(x => x.id === 'diana');
-  assert.equal(est.fit, 'estimate');
+  assert.equal(est.source, 'live');
+  assert.equal(est.paceTypical, true, 'темп не выдаём за свой');
+  assert.ok(est.basis.some(b => b.pace && b.typical));
+  assert.ok(Math.abs(est.coinsPerHourRange[1] / est.coinsPerHourRange[0] - DIANA_PACE.range[1] / DIANA_PACE.range[0]) < 0.01);
   assert.ok(/Одна нора/.test(est.detail), 'доход с норы показан и без числа');
   const a = moneyMethods(m, ctx, { perks: ['Mythological Ritual'], dianaBurrows: 60 }).find(x => x.id === 'diana');
   const b = moneyMethods(m, ctx, { perks: ['Mythological Ritual'], dianaBurrows: 120 }).find(x => x.id === 'diana');
@@ -137,7 +141,8 @@ test('Diana: без своего числа нор — ориентир; с чи
   assert.equal(a.ready, true);
   assert.ok(a.coinsPerHour > 0);
   assert.ok(Math.abs(b.coinsPerHour / a.coinsPerHour - 2) < 0.01, 'вдвое больше нор — вдвое больше дохода');
-  assert.ok(a.coinsPerHourRange[0] < a.coinsPerHourRange[1], 'без редких дропов меньше');
+  assert.equal(a.paceTypical, false);
+  assert.ok(Math.abs(a.coinsPerHour / 60 / (est.coinsPerHourRange[0] / DIANA_PACE.range[0]) - 1) < 0.01, 'доход с норы один и тот же');
   assert.ok(a.luckShare > 0 && a.luckShare < 1);
 });
 

@@ -404,6 +404,9 @@
    "icon": "MUSEUM_PORTAL"
   }
  },
+ "paces": {
+  "DIANA_BURROWS": { "title": "Нор Mythological Ritual в час", "unit": "нора", "range": [300, 500], "estimate": true, "src": "https://sky.coflnet.com/tasks/diana — Griffin Feather ≈53 в час ÷ 12,5–14,1% на нору = 375–425 нор в час; дроп мобов с поправкой на Magic Find игроков (не виден, принят ×2–3) даёт 300–500. 405 ч игры, 258 игроков, снято 23.12.2026. Шансы — https://hypixelskyblock.minecraft.wiki/w/Griffin_Burrows" }
+ },
  "buffs": {
   "BOOSTER_COOKIE": {
    "title": "Booster Cookie",
