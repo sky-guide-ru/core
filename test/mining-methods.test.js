@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { moneyMethods } from '../src/market/methods.js';
 import { METHOD_DETAILS } from '../src/market/method-details.js';
 import { MINING_METHODS, valueOf, lootIncome, NUCLEUS_ROLL, GEM_STRENGTH, shaftScrap, CORPSES } from '../src/market/methods/mining.js';
-import { coldRun, tunnelCold, coldPerks, gemMiningStats, hotmGemStats, gearPerks, perksOn, metalStats, MINING_FACTS, gemRoughPerHour, metalPerHour } from '../src/market/activity-stats.js';
+import { coldRun, tunnelCold, coldPerks, gemMiningStats, hotmGemStats, gearPerks, gemStatsOn, withSwaps, perksOn, metalStats, MINING_FACTS, gemRoughPerHour, metalPerHour } from '../src/market/activity-stats.js';
 import { nucleusRolls } from '../src/market/methods/mining.js';
 import { quickForgeOf } from '../src/market/forge.js';
 import { activeNodes } from '../src/guides/trees/index.js';
@@ -460,4 +460,14 @@ test('Gemstone Drill: +800 Mining Speed только на гемах, Mining Spe
   assert.equal(metalStats(d, 'UMBER').speed, 2000);
   const boost = { boost: 250, boostSec: 120, ability: { used: 'mining_speed_boost' } };
   assert.equal(gemRoughPerHour({ ...d, ...boost }, 30000), gemRoughPerHour({ ...st, speed: 2000 * 3.5 + 800 }, 30000));
+});
+
+test('Замена вещи в советах снимает её бонус: гемовый комплект и Gemstone Drill', () => {
+  const ids = ['GEMSTONE_DRILL_4', 'AMBER_NECKLACE', 'SAPPHIRE_CLOAK', 'JADE_BELT', 'AMETHYST_GAUNTLET'];
+  const st = { speed: 2000, fortune: 100, pristine: 0, tool: { drill: true }, perks: [], gearIds: ids, miningLevel: 60, gear: gearPerks(ids.map(id => ({ id }))) };
+  const route = { zone: 'Goblin Holdout', gem: 'AMBER' };
+  assert.deepEqual(gemStatsOn(st, route), { speed: 2800, only: 800, fortune: 155, pristine: 0 });
+  assert.equal(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'AMBER_NECKLACE', in: 'DIVAN_PENDANT' }] }), route).fortune, 100);
+  assert.equal(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'AMETHYST_GAUNTLET', in: 'DWARVEN_HANDWARMERS' }] }), route).fortune, 130);
+  assert.deepEqual(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'GEMSTONE_DRILL_4', in: 'DIVAN_DRILL' }] }), route), { speed: 2000, only: 0, fortune: 155, pristine: 0 });
 });

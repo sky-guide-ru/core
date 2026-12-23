@@ -143,6 +143,24 @@ export function gearPerks(items, miningLevel = 0) {
   ];
 }
 
+/** Статы с заменами из «Как поднять доход»: новый питомец (gemPerks) и вещи (gemGear: [{ out, in }]) — вместе с их бонусами с условием. */
+export function withSwaps(st, o = {}) {
+  if (!st || (!o.gemPerks && !o.gemGear)) return st;
+  const ids = new Set(st.gearIds || []);
+  for (const g of o.gemGear || []) { ids.delete(g.out); ids.add(g.in); }
+  return { ...st, perks: o.gemPerks || st.perks, gear: o.gemGear ? gearPerks([...ids].map(id => ({ id })), st.miningLevel) : st.gear };
+}
+/** Статы на своём геме: из /stats, с перками и бонусами вещей маршрута. only — часть скорости, которую Mining Speed Boost не умножает. */
+export function gemStatsOn(st, route = {}, extra = {}) {
+  const pk = perksOn(st, route);
+  const speed = st.speed + (extra.speed || 0) + (extra.onlySpeed || 0) + pk.mining_speed;
+  return {
+    speed, only: Math.max(0, Math.min(speed, (st.gemOnlySpeed || 0) + pk.only_speed + (extra.onlySpeed || 0))),
+    fortune: st.fortune + (extra.fortune || 0) + pk.gemstone_fortune + pk.mining_fortune,
+    pristine: st.pristine + (extra.pristine || 0) + pk.pristine,
+  };
+}
+
 const BLUE_CHEESE = 'GOBLIN_OMELETTE_BLUE_CHEESE';
 function selection(m, tool, armor, equip, pet, base, h0) {
   // Blue Cheese Goblin Omelette работает, пока бур с ним в руке: тогда HotM на уровень выше
@@ -163,7 +181,10 @@ function selection(m, tool, armor, equip, pet, base, h0) {
     speed: s.mining_speed || 0, mf: s.mining_fortune || 0, gf: s.gemstone_fortune || 0,
     fortune: (s.mining_fortune || 0) + (s.gemstone_fortune || 0), pristine: s.pristine || 0,
     perks: pet?.pet ? petPerks(pet.pet) : [], sources: rows,
-    gear: gearPerks([tool.it, ...(armor?.items || []), ...(equip?.items || [])], Number(m?.skills?.mining?.level) || 0),
+    ...(() => {
+      const items = [tool.it, ...(armor?.items || []), ...(equip?.items || [])], miningLevel = Number(m?.skills?.mining?.level) || 0;
+      return { gear: gearPerks(items, miningLevel), gearIds: items.map(it => it?.id).filter(Boolean), miningLevel };
+    })(),
     // скорость только на гемах (Lapidary, Professional): Mining Speed Boost её не умножает
     gemOnlySpeed: (lap?.mining_speed || 0) + (h.gemOnlySpeed || 0),
     metalSpeed: h.metalSpeed || 0, dmf: s.dwarven_metal_fortune || 0, miningSpread: s.mining_spread || 0,
@@ -246,15 +267,16 @@ function gemMiningStatsRaw(m, constants, route) {
   const wornPet = kit.pets.find(p => p.pet?.active) || kit.pets[kit.pets.length - 1];
   const worn = invTool ? selection(m, invTool, wornArmor, wornEquip, wornPet, kit.base, h) : null;
   const same = worn && worn.tool.id === best.tool.id && worn.armor === best.armor && worn.petType === best.petType && worn.equip === best.equip;
+  const shown = metal ? metalStats(best, route.metal) : gemStatsOn(best, route);
   const abilityAssumed = !a.selected;
   const basis = [
     { text: best.tool.name, item: best.tool.id },
     best.armor ? { text: best.armor } : null,
     best.petObj ? { text: best.pet, item: tx`${best.petObj.type};${PET_TIERS.indexOf(best.petObj.tier)}` } : null,
-    { text: tx`Mining Speed ${fmt(metal ? metalStats(best, route.metal).speed : best.speed)}` },
-    { text: tx`Fortune ${fmt(metal ? metalStats(best, route.metal).fortune : best.fortune)}` },
+    { text: tx`Mining Speed ${fmt(shown.speed)}` },
+    { text: tx`Fortune ${fmt(shown.fortune)}` },
     metal && best.miningSpread ? { text: tx`Mining Spread ${fmt(best.miningSpread)}` } : null,
-    best.pristine && !metal ? { text: tx`Pristine ${fmt1(best.pristine)}` } : null,
+    shown.pristine ? { text: tx`Pristine ${fmt1(shown.pristine)}` } : null,
     !same ? { text: 'лучшее из твоих вещей, не обязательно надетое', typical: true } : null,
     abilityAssumed ? { text: abilityUsed ? 'способность кирки не видна в профиле: считаем Mining Speed Boost' : 'без способности кирки', typical: true } : null,
     a.selected && !abilityUsed ? { text: 'выбранная способность кирки в расчёт не входит', typical: true } : null,
@@ -369,10 +391,7 @@ const coldMean = (points, f) => points.reduce((a, x) => a + f(1 - x), 0) / point
  * uptime — доля часа, когда ломаешь блоки (допущение 0,7; можно задать своё). Gemstone Spread — доп. блоки (extra.spread).
  */
 export function gemRoughPerHour(st, strength = 2500, extra = {}, route = {}) {
-  const pk = perksOn(st, route);
-  const speed = st.speed + (extra.speed || 0) + (extra.onlySpeed || 0) + pk.mining_speed;
-  const fortune = st.fortune + (extra.fortune || 0) + pk.gemstone_fortune + pk.mining_fortune;
-  const pristine = st.pristine + (extra.pristine || 0) + pk.pristine;
+  const { speed, only, fortune, pristine } = gemStatsOn(st, route, extra);
   const uptime = extra.uptime ?? route.uptime ?? FACTS.uptime.default;
   const spread = Math.max(0, (st.spread || 0) + (extra.spread || 0));
   const ability = route.ability !== undefined ? route.ability : st.ability ? st.ability.used : (st.boost ? 'mining_speed_boost' : null);
@@ -382,7 +401,6 @@ export function gemRoughPerHour(st, strength = 2500, extra = {}, route = {}) {
   let avg = rough(speed, fortune, pristine);
   if (ability === 'mining_speed_boost' && st.boost) {
     const dur = st.boostSec || 0;
-    const only = Math.max(0, Math.min(speed, (st.gemOnlySpeed || 0) + pk.only_speed + (extra.onlySpeed || 0)));
     avg = (dur * rough((speed - only) * (1 + st.boost / 100) + only, fortune, pristine) + (120 - dur) * avg) / 120;
   } else if (ability === 'gemstone_infusion' && (st.tool?.infusion ?? st.tool?.drill)) {
     const g = st.drillGems || {};

@@ -4,6 +4,7 @@
 // Доход — тот же def.compute способа: статы вариантов прибавляются к статам профиля (patch), считаем заново.
 import { methodCandidates, mergePatch } from './method-upgrades.js';
 import { GEM_STRENGTH } from './methods/mining.js';
+import { gemStatsOn, withSwaps } from './activity-stats.js';
 import { methodMf } from '../calc/magic-find.js';
 
 const GROUP_ORDER = ['Темп', 'Инструмент', 'Броня', 'Камни', 'Equipment', 'Питомец', 'HotM', 'Magic Find'];
@@ -51,7 +52,7 @@ export function loadoutQuote(def, member, ctx, opts, computed, slots, picks = {}
   const patchesOf = ch => slots.map(s => (ch[s.id] ? s.options[ch[s.id] - 1].patch : null)).filter(Boolean);
   const run = ch => {
     const o = mergePatch(opts, patchesOf(ch), base);
-    const key = JSON.stringify([o.gemExtra || null, o.magicFind ?? null, o.farmingFortune ?? null, o.gemUptime ?? null, o.gemPerks || null]);
+    const key = JSON.stringify([o.gemExtra || null, o.magicFind ?? null, o.farmingFortune ?? null, o.gemUptime ?? null, o.gemPerks || null, o.gemGear || null]);
     if (!memo.has(key)) {
       let v = 0;
       try { v = (def.compute(ctx, member, o)?.coinsPerHour || 0) * k; } catch { v = 0; }
@@ -99,15 +100,18 @@ export function loadoutQuote(def, member, ctx, opts, computed, slots, picks = {}
   return out;
 }
 
+// Статы на лучшем геме с вещами набора и их бонусами
+const gemOn = (computed, o) => gemStatsOn(withSwaps(computed.gemStats, o), { zone: computed.gemZone, gem: computed.bestGem }, o.gemExtra);
+
 // Статы, которые входят в расчёт способа: сейчас и с набором
 function loadoutStats(def, computed, o, opts, base, member) {
   const st = computed?.gemStats;
   if (st) {
-    const g = o.gemExtra || {};
+    const [a, b] = [opts, o].map(x => gemOn(computed, x));
     return [
-      { key: 'speed', label: 'Mining Speed', now: Math.round(st.speed), value: Math.round(st.speed + (g.speed || 0)) },
-      { key: 'fortune', label: 'Mining Fortune', now: Math.round(st.fortune), value: Math.round(st.fortune + (g.fortune || 0)) },
-      { key: 'pristine', label: 'Pristine', now: Math.round(st.pristine * 10) / 10, value: Math.round((st.pristine + (g.pristine || 0)) * 10) / 10 },
+      { key: 'speed', label: 'Mining Speed', now: Math.round(a.speed), value: Math.round(b.speed) },
+      { key: 'fortune', label: 'Mining Fortune', now: Math.round(a.fortune), value: Math.round(b.fortune) },
+      { key: 'pristine', label: 'Pristine', now: Math.round(a.pristine * 10) / 10, value: Math.round(b.pristine * 10) / 10 },
     ];
   }
   if (def.id === 'farming') {
@@ -123,10 +127,10 @@ function gemTicks(computed, o) {
   const st = computed?.gemStats;
   const strength = GEM_STRENGTH[computed?.bestGem];
   if (!st || !strength) return null;
-  const speed = st.speed + (o.gemExtra?.speed || 0);
+  const { speed, only } = gemOn(computed, o);
   const t = sp => Math.max(4, Math.round(30 * strength / Math.max(1, sp)));
   const ticks = t(speed);
-  const boostTicks = st.boost ? t(speed * (1 + st.boost / 100)) : null;
+  const boostTicks = st.boost ? t((speed - only) * (1 + st.boost / 100) + only) : null;
   // round(x) ≤ ticks−1 ⇔ x < ticks−0,5 ⇔ speed > 30·strength / (ticks−0,5)
   const needSpeed = ticks > 4 ? Math.max(1, Math.floor(30 * strength / (ticks - 0.5)) + 1 - Math.round(speed)) : 0;
   return { gem: computed.bestGem, ticks, boostTicks, needSpeed };

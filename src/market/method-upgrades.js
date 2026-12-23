@@ -15,7 +15,7 @@ import { calc } from '../guides/trees/index.js';
 import { classify, reforgeFits } from '../analysis/item-upgrades.js';
 import { petStats } from '../calc/stats.js';
 import { farmingPet, generalFarmingFortune, loreFarmingFortune, petFortune, setBonusOf } from './crop-fortune.js';
-import { petPerks, gearPerks } from './activity-stats.js';
+import { petPerks, perksOn, withSwaps } from './activity-stats.js';
 import { extractRecipes } from './util.js';
 import { sellValue } from './flips.js';
 import { tx } from '../../i18n/msg.js';
@@ -44,7 +44,7 @@ export function upgradeShared(member, ctx, price) {
 
 // Узлы HotM, которые прямо входят в расчёт гемов: прибавка = стат на максимуме − стат сейчас (формулы guides/trees/data.js)
 const GEM_NODES = [
-  { id: 'professional', key: 'speed', stat: 'Mining Speed на гемах' },
+  { id: 'professional', key: 'onlySpeed', stat: 'Mining Speed на гемах' },
   { id: 'speedy_mineman', key: 'speed', stat: 'Mining Speed' },
   { id: 'mining_speed', key: 'speed', stat: 'Mining Speed' },
   { id: 'gem_lover', key: 'fortune', stat: 'Gemstone Fortune' },
@@ -165,6 +165,12 @@ const gemDelta = (nxt, now) => {
   for (const [k, to] of Object.entries(GEM_KEYS)) { const v = (nxt[k] || 0) - (now[k] || 0); if (v) d[to] = (d[to] || 0) + v; }
   return d;
 };
+/** Прибавка статов d вместе с бонусами вещей с условием (комплект, свой гем, Gemstone Drill), которые замена даёт или отнимает. */
+const gearDelta = (st, swap, route, d) => {
+  const a = perksOn({ ...st, perks: [] }, route), b = perksOn({ ...withSwaps(st, { gemGear: [swap] }), perks: [] }, route), out = { ...d };
+  for (const [k, to] of Object.entries(GEM_KEYS)) { const v = b[k] - a[k]; if (v) out[to] = (out[to] || 0) + v; }
+  return out;
+};
 const gemWeight = d => (d.speed || 0) / 30 + (d.fortune || 0) + (d.pristine || 0) * 40;
 const GEM_STAT_EN = { speed: 'Mining Speed', fortune: 'Mining Fortune', pristine: 'Pristine' };
 const gemWhy = d => Object.entries(d).filter(([, v]) => v).map(([k, v]) => tx`${v > 0 ? '+' : '−'}${fmtNum(Math.abs(v))} ${GEM_STAT_EN[k]}`).join(', ');
@@ -198,7 +204,7 @@ function drillPaths(ctx, sh, id, oldId, hotmLvl = 0) {
   }
   return paths.sort((a, b) => a.net - b.net);
 }
-function drillStep(ctx, sh, st) {
+function drillStep(ctx, sh, st, route) {
   const it = st.toolItem;
   if (!it?.id || DRILLS.includes(it.id)) return null;
   const now = loreStats(ctx, { id: it.id });
@@ -206,8 +212,7 @@ function drillStep(ctx, sh, st) {
     const nxt = loreStats(ctx, { id });
     const d = gemDelta(nxt, now);
     // Gemstone Drill даёт скорость только на гемах (gearBonuses): с другим буром она пропадёт
-    const only = [id, it.id].map(x => gearPerks([{ id: x }]).filter(p => p.only && p.stat === 'mining_speed').reduce((a, p) => a + p.value, 0));
-    const lost = only[0] - only[1], full = lost ? { ...d, speed: (d.speed || 0) + lost } : d;
+    const full = gearDelta(st, { out: it.id, in: id }, route, d);
     if (!Object.keys(d).length || gemWeight(full) <= 0) continue;
     const slots = x => (String((ctx.items?.get?.(x)?.lore || []).find(l => /Gemstones:/.test(l)) || '').match(/\[/g) || []).length;
     const more = slots(id) - slots(it.id);
@@ -223,7 +228,7 @@ function drillStep(ctx, sh, st) {
       item: id,
       cost: best ? best.net : null, cash: best ? best.cash : null, paths,
       guide: { path: 'guides/mining', text: 'Гайд Mining → Equipment' },
-      patch: { gemExtra: lost ? { ...d, onlySpeed: lost } : d },
+      patch: { gemExtra: d, gemGear: [{ out: it.id, in: id }] },
       short: ctx.name?.(id) || id,
       slot: { id: 'drill', group: 'Инструмент', label: 'Бур', cur: ctx.name?.(it.id) || st.tool?.name || it.id, curItem: it.id },
     };
@@ -378,7 +383,7 @@ function equipSteps(ctx, sh, key, pickDelta) {
     if (!s.next || !s.next.req?.ok) continue;
     const now = s.best ? loreStats(ctx, s.best.inst || { id: s.best.id }) : {};
     const nxt = loreStats(ctx, { id: s.next.id });
-    const delta = pickDelta(nxt, now);
+    const delta = pickDelta(nxt, now, { out: s.best?.id || null, in: s.next.id });
     if (!delta) continue;
     const cost = s.price || s.craftCost || null;
     out.push({
@@ -396,16 +401,16 @@ function equipSteps(ctx, sh, key, pickDelta) {
 export function methodCandidates(def, member, ctx, opts, computed, sh, base = {}, all = false) {
   const out = [];
   if (computed?.gemStats) {
-    const st = computed.gemStats;
-    out.push(...equipSteps(ctx, sh, 'mining', (nxt, now) => {
+    const st = computed.gemStats, route = { zone: computed.gemZone, gem: computed.bestGem };
+    out.push(...equipSteps(ctx, sh, 'mining', (nxt, now, swap) => {
       const d = {};
       for (const [k, to] of Object.entries(GEM_KEYS)) { const v = (nxt[k] || 0) - (now[k] || 0); if (v) d[to] = (d[to] || 0) + v; }
-      return (d.speed || 0) / 30 + (d.fortune || 0) + (d.pristine || 0) * 40 > 0 ? { gemExtra: d } : null;
+      return gemWeight(gearDelta(st, swap, route, d)) > 0 ? { gemExtra: d, gemGear: [swap] } : null;
     }));
     out.push(...hotmSteps(st));
     out.push(...gemSlotSteps(ctx, sh, st, all));
     out.push(...engineSteps(ctx, sh, st, all));
-    const drill = drillStep(ctx, sh, st);
+    const drill = drillStep(ctx, sh, st, route);
     if (drill && !out.some(c => c.item === drill.item)) out.push(drill);
     out.push(...reforgeSteps(ctx, sh, st));
     out.push(...petSteps(ctx, sh, { type: st.petType, stats: st.petStats }, gemPet(st), all));
@@ -447,6 +452,7 @@ export const mergePatch = (opts, patches, base) => {
   for (const p of patches) {
     if (p.gemUptime != null) o.gemUptime = p.gemUptime;
     if (p.gemPerks) o.gemPerks = p.gemPerks;
+    if (p.gemGear) o.gemGear = [...(o.gemGear || []), ...p.gemGear];
     if (p.gemExtra) { const g = { ...(o.gemExtra || {}) }; for (const [k, v] of Object.entries(p.gemExtra)) g[k] = (g[k] || 0) + v; o.gemExtra = g; }
     if (p.magicFind != null) o.magicFind = (o.magicFind ?? 0) + (p.magicFind - opts.magicFind);
     if (p.farmingFortune) o.farmingFortune = (o.farmingFortune ?? base.farmingFortune) + p.farmingFortune;

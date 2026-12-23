@@ -3,7 +3,7 @@
 // (HotM, перк Quick Forge, вещи). Механика (слоты, ускорение, Fred) — вики The Forge, сверено 05.12.2026.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
-import { activeNodes } from './trees/index.js';
+import { activeNodes, disabledNodes } from './trees/index.js';
 import { card, nameOf, stagesView, hereByLevel } from './catalog-kit.js';
 import { hotmOf, forgeSlots, quickForgeOf, hotmReq, FORGE_SLOTS_MAX } from '../market/forge.js';
 
@@ -66,6 +66,7 @@ export function forgeState(m, ctx) {
     guest, hotm, recipes,
     slots: guest ? 0 : hotm >= 2 ? forgeSlots(m) : 0,
     qf: guest ? 0 : quickForgeOf(m),
+    qfOff: !guest && disabledNodes(m?.mining?.nodes).includes('quick_forge'),
     qfLevel: guest ? 0 : activeNodes(m?.mining?.nodes).quick_forge || 0,
     open: recipes.filter(r => hotm >= r.hotm).length,
     own: id => !guest && !!ctx.has?.(id.split(';')[0]),
@@ -81,7 +82,7 @@ export function forgeStatsView(ctx, st) {
     facts: [], rods: [],
     tiles: [
       { key: 'slots', icon: 'FURNACE', label: tx`Слоты кузницы`, text: tx`${st.slots} из ${FORGE_SLOTS_MAX}`, sub: tx`+1 за каждый тир HotM до седьмого` },
-      { key: 'qf', icon: 'DRILL_ENGINE', label: 'Quick Forge', text: st.qf ? tx`−${pct(st.qf)}%` : tx`не взят`, sub: st.qf ? tx`уровень перка ${st.qfLevel} из 20` : tx`перк HotM, до −30% времени` },
+      { key: 'qf', icon: 'DRILL_ENGINE', label: 'Quick Forge', text: st.qf ? tx`−${pct(st.qf)}%` : st.qfOff ? tx`выключен` : tx`не взят`, sub: st.qf ? tx`уровень перка ${st.qfLevel} из 20` : tx`перк HotM, до −30% времени` },
       { key: 'open', icon: 'REFINED_MITHRIL', label: tx`Рецептов открыто`, text: tx`${st.open} из ${st.recipes.length}`, sub: tx`по уровню HotM` },
     ],
   };
