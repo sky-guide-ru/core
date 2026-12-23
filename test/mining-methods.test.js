@@ -144,9 +144,12 @@ test('редкий дорогой дроп не режется лимитом п
   const alloy = x.breakdown.find(b => b.id === 'DIVAN_ALLOY');
   assert.ok(alloy, 'Divan\'s Alloy в разборе');
   assert.ok(alloy.rare, 'помечен редким');
-  // 17 бросков × 0,0059% ≈ 0,1% за ран; при 2,5 рана в час ≈ раз в 400 часов
-  assert.ok(alloy.chance > 0.0009 && alloy.chance < 0.0011, `шанс за ран ${alloy.chance}`);
-  assert.ok(alloy.everyHours > 300 && alloy.everyHours < 500, `раз в ${alloy.everyHours} ч`);
+  // 17 бросков × 1/18000 ≈ 0,1% за ран; с RNG-метром на нём — в среднем раз в ≈520 ранов, при 2,5 рана в час ≈ раз в 210 часов
+  assert.ok(Math.abs(alloy.chance - x.meter.targets.find(t => t.id === 'DIVAN_ALLOY').perRun) < 1e-9, `шанс за ран ${alloy.chance}`);
+  assert.ok(alloy.chance > 0.0018 && alloy.chance < 0.0021, `шанс за ран ${alloy.chance}`);
+  assert.ok(alloy.everyHours > 180 && alloy.everyHours < 230, `раз в ${alloy.everyHours} ч`);
+  // удача — доля от дохода уже без деталей и ключа, вместе с прибавкой метра
+  assert.ok(x.luckShare >= alloy.perHour / x.coinsPerHourRange[1] - 0.01 && x.luckShare <= 1, `доля удачи ${x.luckShare}`);
   // вклад в час: шанс × цена × ранов в час, без обрезки спросом (на аукционе 0 продаж за сутки, цена лота ×0,7 нет — берём sellValue)
   assert.ok(alloy.perHour > 1_500_000, `вклад ${alloy.perHour}`);
   assert.equal(x.breakdownUnit, 'ран');

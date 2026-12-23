@@ -509,11 +509,15 @@ export const MINING_METHODS = [
       const lift = best ? best.extraPerRun : 0;
       // окупаемость — уже с метром: без Alloy ран может быть в минус, а с гарантией в плюс
       if (net + lift <= 0) return null;
+      // Разбор: у цели метра — шанс уже с метром. Удача — редкие дропы от дохода за вычетом деталей и ключа, поэтому без них виден обычный доход
+      const breakdown = breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1], Infinity)
+        .map(x => (best && x.id === best.id ? { ...x, chance: best.perRun, qty: 1, perKill: Math.round(best.perRun * x.unit), perHour: x.perHour + best.extraPerHour[1], everyHours: 1 / (best.perRun * RATES.nucleus[1]) } : x))
+        .sort((a, b) => b.perHour - a.perHour);
       const r = { lo: hourly(RATES.nucleus[0]) + (best?.extraPerHour[0] || 0), hi: hourly(RATES.nucleus[1]) + (best?.extraPerHour[1] || 0), rows: stash.rows };
       const meterText = best ? tx` RNG-метр Nucleus (+1000 очков за ран) на ${best.name}: шкала ${fmtN(best.xp)} очков — это ${fmtN(best.xp / NUCLEUS_XP_PER_RUN)} ранов${best.known ? '' : ' (оценка по редкости)'}, шанс растёт по мере заполнения, на полной шкале предмет гарантирован. С ним он выходит в среднем за ${fmtN(best.avgRuns)} вместо ${fmtN(Math.round(1 / best.natural))} ранов и добавляет ≈${fmtK(lift)} за ран (уже в доходе).` : '';
       return result(ctx, r, tx`Один ран приносит ≈${fmtK(run)} (${rolls} бросков${rolls > 17 ? ', с Mole' : ''}; гарантированные Fine гемы ≈${fmtK(fixed.perHour)}), минус 6 деталей Automaton для Sapphire (${fmtK(parts)}) и Jungle Key для Amethyst (${fmtK(key)}): чистыми ≈${fmtK(net)}; считаем ${fmtN(RATES.nucleus[0])}–${fmtN(RATES.nucleus[1])} рана в час, если детали и ключ покупать; если выбиваешь сам — ранов меньше, зато без расходов. Больше всего дают: ${stash.rows.slice(0, 3).map(x => nameOf(ctx, x.form)).join(', ')}.${meterText}`,
         { top: topOf(ctx, stash.rows, 5),
-          breakdown: breakdownOf(ctx, [{ loot: NUCLEUS_ROLL, k: rolls }, { loot: NUCLEUS_FIXED }], RATES.nucleus[1]), breakdownUnit: 'ран', actionRate: RATES.nucleus, actionLabel: 'ранов',
+          breakdown: breakdown.slice(0, 14), luckShare: r.hi > 0 ? Math.round(Math.min(1, breakdown.filter(x => x.rare).reduce((a, x) => a + x.perHour, 0) / r.hi) * 100) / 100 : null, breakdownUnit: 'ран', actionRate: RATES.nucleus, actionLabel: 'ранов',
           meter: best ? { xpPerRun: NUCLEUS_XP_PER_RUN, rolls, runsPerHour: RATES.nucleus, best: best.id, progress, targets } : null });
     },
     drops: ['DIVAN_FRAGMENT', 'PICKONIMBUS', 'PREHISTORIC_EGG', 'JADERALD', 'GEMSTONE_MIXTURE'],
