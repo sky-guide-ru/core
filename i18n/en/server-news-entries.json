@@ -811,5 +811,8 @@
  "Инструменты из Farming Toolkit учитываются": "Farming Toolkit tools are counted",
  "Инструменты в Farming Toolkit видны в [гайде Farming](guides/farming), [Снаряжении](gear) и советах.": "Tools in the Farming Toolkit show up in the [Farming guide](guides/farming), [Gear](gear) and advice.",
  "Советы улучшений в карточке инструмента не предлагают чары, Reforge и Gemstone, которые уже стоят.": "Upgrade advice on a tool card no longer suggests enchants, Reforges and Gemstones it already has.",
- "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both."
+ "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both.",
+ "Diana: честный доход с нор": "Diana: accurate burrow income",
+ "Доход с норы в гайде [Diana](guides/diana) и в [Заработке](money) учитывает пустую первую нору цепочки.": "Burrow income in the [Diana](guides/diana) guide and in [Money](money) accounts for the empty first burrow of each chain.",
+ "Без Griffin мобы из нор помечены как закрытые, у улучшений Griffin у Kat виден нужный Taming.": "Without a Griffin, burrow mobs are marked as locked, and Griffin upgrades at Kat show the required Taming."
 }

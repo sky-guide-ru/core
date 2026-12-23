@@ -176,7 +176,6 @@
  "Найди нору": "Find a burrow",
  "В Hub нажми ПКМ лопатой (Echo): частицы покажут путь к ближайшей норе грифона. Копай нору лопатой.": "In the Hub right-click with the spade (Echo): particles show the way to the nearest griffin burrow. Dig the burrow with the spade.",
  "Иди по цепочке": "Follow the chain",
- "После каждой норы Echo ведёт к следующей. В конце цепочки — сокровище или мифический моб; убей его, пока не добили другие.": "After each burrow Echo leads to the next. At the end of the chain is treasure or a mythological mob; kill it before others finish it.",
  "Сдавай и крафти": "Turn in and craft",
  "Griffin Feather, Ancient Claw и Mythos Fragment идут на камни Griffin (улучшение у Kat), лопаты и броню. Редкий дроп продавай на аукционе или Bazaar.": "Griffin Feathers, Ancient Claws and Mythos Fragments go into Griffin stones (upgrades at Kat), spades and armor. Sell rare drops on the auction house or Bazaar.",
  "Как это делать — пошагово": "How to do it, step by step",
@@ -324,5 +323,6 @@
  "Бей дракона: у Superior 1 650 урона (вики Ender Dragon)": "Hit the dragon: the Superior has 1,650 damage (wiki Ender Dragon)",
  "Superior сильнее остальных 6 видов, поэтому нужна живучесть. Сначала разбей Ender Crystal на шипах, потом стреляй.": "The Superior is stronger than the other 6 kinds, so you need survivability. First break the Ender Crystals on the spikes, then shoot.",
  "Набирай Dragon Weight": "Build up Dragon Weight",
- "Чем больше урона нанесено и чем лучше место, тем выше вклад: от него зависит дроп (броня Superior Dragon, Essence Dragon, Draconic Talisman).": "The more damage dealt and the better your place, the higher your weight: the drop depends on it (Superior Dragon armor, Dragon Essence, Draconic Talisman)."
+ "Чем больше урона нанесено и чем лучше место, тем выше вклад: от него зависит дроп (броня Superior Dragon, Essence Dragon, Draconic Talisman).": "The more damage dealt and the better your place, the higher your weight: the drop depends on it (Superior Dragon armor, Dragon Essence, Draconic Talisman).",
+ "Первая нора показывает стрелку к следующей. В каждой следующей — сокровище или мифический моб; убей его, пока не добили другие.": "The first burrow shows an arrow to the next one. Every following burrow holds treasure or a mythological mob; kill it before others finish it."
 }

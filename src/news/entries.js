@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-diana', date: '2026-12-23', kind: 'fix', title: 'Diana: честный доход с нор',
+    items: [
+      'Доход с норы в гайде [Diana](guides/diana) и в [Заработке](money) учитывает пустую первую нору цепочки.',
+      'Без Griffin мобы из нор помечены как закрытые, у улучшений Griffin у Kat виден нужный Taming.',
+    ],
+  },
+  {
     id: '2026-12-22-steps', date: '2026-12-22', kind: 'fix', title: 'Точнее шаги в «Что делать»',
     items: [
       "Necron's Blade в [Пути](roadmap/route) — отдельный шаг после Floor 7, без Midas Staff в паре.",
