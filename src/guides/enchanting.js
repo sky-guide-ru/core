@@ -3,6 +3,7 @@
 // Сверено 28.11.2026: hypixelskyblock.minecraft.wiki (Experiments, Experimentation_Table, Metaphysical_Serum,
 // Enchanting, Enchantment_Table, Experience_Bottle, Titanic_Experience_Bottle).
 // Bookshelf Power убран из игры в 0.26.1 (22.07.2026): стол зачарования больше не зависит от полок.
+import { noMarket } from './catalog-kit.js';
 import { fmt, short, plural, cell, topNext, bestPet, autoViews } from './gathering-util.js';
 import { enchantIndex, enchStatsView, enchLevelsView, enchantsView, stakesView, ENCHANT_GROUPS } from './enchanting-view.js';
 import { tx } from '../../i18n/msg.js';
@@ -227,7 +228,7 @@ export function build(m, ctx) {
     tile: { names: ['Что даёт Serum', 'Лишние сыворотки', 'RNG Meter'], icons: ['METAPHYSICAL_SERUM', 'GOLD_INGOT', 'EXPERIMENTATION_TABLE'] },
     text: [
       tx`Metaphysical Serum можно выпить 3 раза: каждая сокращает нужную цепочку в доп. играх на 1 и даёт +5 SkyBlock XP, после третьей Superpairs даёт +2 клика навсегда. У тебя выпито ${serums} из 3.`,
-      'Сыворотку нельзя выставить на аукцион, но она продаётся на Bazaar: если все 3 выпиты, лишние продавай.',
+      noMarket(ctx) ? 'Сыворотку нельзя выставить на аукцион. Выпить можно только 3 штуки.' : 'Сыворотку нельзя выставить на аукцион, но она продаётся на Bazaar: если все 3 выпиты, лишние продавай.',
       'В RNG Meter стола можно выбрать любую награду: каждые 1 000 Enchanting XP из Superpairs дают 1 очко. Titanic Experience Bottle — 15 тыс. очков, Metaphysical Serum — 50 тыс., книги VI — 150 тыс., книги VII — 500 тыс.',
     ],
   });

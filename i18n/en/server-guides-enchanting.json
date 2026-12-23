@@ -136,5 +136,6 @@
  "С 10 уровня": "From level 10",
  "Книжные полки": "Bookshelves",
  "Зачарования: что на какую вещь": "Enchantments: what goes on which item",
- "Все зачарования справочника по типу вещи: максимальный уровень, эффект на максимуме, откуда берётся и цена книги. Чего не хватает на твоих вещах — в разделе «Снаряжение» у каждого предмета.": "Every enchantment in the item database by item type: max level, effect at max, where it comes from and the book price. What your own items are missing is in the Gear section for each item."
+ "Все зачарования справочника по типу вещи: максимальный уровень, эффект на максимуме, откуда берётся и цена книги. Чего не хватает на твоих вещах — в разделе «Снаряжение» у каждого предмета.": "Every enchantment in the item database by item type: max level, effect at max, where it comes from and the book price. What your own items are missing is in the Gear section for each item.",
+ "Сыворотку нельзя выставить на аукцион. Выпить можно только 3 штуки.": "The serum can't be put on the auction house. You can drink only 3."
 }

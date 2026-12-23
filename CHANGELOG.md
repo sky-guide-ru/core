@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.119
+- guides: советы Bazaar зависят от режима профиля (`noMarket`: Ironman, Stranded, Bingo). Crimson Isle — Fetch-квест без «купи на Bazaar» (`textNoMarket`), Chocolate — кролик фракции в коллекцию, Enchanting — сыворотка без продажи, Garden — Composter без продажи лишнего, Essence — без покупки на Bazaar, Hunting — новые атрибуты и лишние осколки без Bazaar (`howNoMarket`), Mining — блок дохода по ценам рынка скрыт, Fossil — без сравнения «открыть или продать», Trophy Fishing — Hot Bait, Charm V и Pitchin' Koi без Bazaar.
+- guides/foraging-data: Sweep Booster — источник только дроп Tree Gifts, без «или Bazaar» (таблица общая для всех режимов).
+- guides: Hot Bait и наживка — «в инвентаре или Bait Sack» (вики Hot_Bait), было «Fishing Bag».
+
 ## 0.5.117
 - catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.
 - greenhouse: копии фактов убраны (MADE_FROM, заплатка Fire); прибыль — Magic Jellybean ×10 на 120-й стадии, Blastberry и Zombud списывают уничтоженных соседей целиком, Chloronite по Mining Fortune (`mf`), Zombud по числу Dead Plant, All-in Aloe — фрагменты по таблице вики на самой выгодной стадии (`fragments`), `noPrice` и `unsure` у строки; путь до цели — Shellfruit по Turtlellini на штуку и 2 Blastberry на 8 (вики расходится: 1 или 2, помечено `unsure`), Jellybean со сбором с 12-й стадии, `rules` у этапа.

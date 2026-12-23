@@ -1,4 +1,7 @@
 {
+ "Гайды для профилей без Bazaar": "Guides for profiles without the Bazaar",
+ "На Ironman, Stranded и Bingo [гайды](guides) не советуют купить или продать что-то на Bazaar.": "On Ironman, Stranded and Bingo the [guides](guides) don't suggest buying or selling on the Bazaar.",
+ "Mining и Fossil не сравнивают доход с продажей, а Hunting и Trophy Fishing подсказывают, как добыть самому.": "Mining and Fossil don't compare income with selling, and Hunting and Trophy Fishing show how to get things yourself.",
  "Карточка профиля рисуется без зависаний": "Profile card no longer gets stuck",
  "Исправлен сбой, из-за которого [карточка профиля](overview#share) не показывала выбранные плитки и не сохранялась.": "Fixed a bug that kept the [profile card](overview#share) from showing the chosen tiles and being saved.",
  "График цен стал проще": "Simpler price chart",

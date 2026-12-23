@@ -40,7 +40,7 @@ export const BOOSTS = [
   { what: 'Reforge Moonglade (топор)', item: 'MOONGLADE_JEWEL', fortune: 'да', sweep: '', how: 'камень Moonglade Jewel у Agatha за 50× Agatha\'s Coupon; ещё даёт Foraging Wisdom' },
   { what: 'Reforge Groovy (броня)', item: 'MANGROVE_GEM', fortune: 'да', sweep: '', how: 'камень Mangrove Gem: крафт из 144× Enchanted Mangrove Log' },
   { what: 'Бустер Foraging Fortune', item: 'FORAGING_FORTUNE_BOOSTER', fortune: 'да', sweep: '', how: 'Sawyer (Moonglade Marsh) за 50 тыс.; на топор, броню или снаряжение' },
-  { what: 'Бустер Sweep', item: 'SWEEP_BOOSTER', fortune: '', sweep: 'да', how: 'дроп из Tree Gifts (Mangrove 1%, Fig 0,5%) или Bazaar' },
+  { what: 'Бустер Sweep', item: 'SWEEP_BOOSTER', fortune: '', sweep: 'да', how: 'дроп из Tree Gifts (Mangrove 1%, Fig 0,5%)' },
   { what: 'Бустер Foraging Wisdom', item: 'FORAGING_WISDOM_BOOSTER', fortune: '', sweep: '', how: 'дроп из Tree Gifts; ускоряет опыт скилла' },
   { what: 'Улучшение бустеров', item: 'SWEEP_BOOSTER_UNCOMMON', fortune: 'больше', sweep: 'больше', how: 'Maxim (Torrhus Canyon): Figstone + Mangcore + Helixis за каждый' },
   { what: 'Winding Ivy (предмет питомца)', item: 'WINDING_IVY', fortune: '', sweep: '+10', how: 'Miria за 250× Miria\'s Coupon' },

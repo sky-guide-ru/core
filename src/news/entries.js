@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-nobazaar', date: '2026-12-23', kind: 'fix', title: 'Гайды для профилей без Bazaar',
+    items: [
+      'На Ironman, Stranded и Bingo [гайды](guides) не советуют купить или продать что-то на Bazaar.',
+      'Mining и Fossil не сравнивают доход с продажей, а Hunting и Trophy Fishing подсказывают, как добыть самому.',
+    ],
+  },
+  {
     id: '2026-12-23-greenhouse', date: '2026-12-23', kind: 'fix', title: 'Точнее прибыль мутаций Greenhouse',
     items: [
       'В [прибыли мутаций](greenhouse#profit) Blastberry учитывает соседей, которых уничтожает взрыв при сборе.',

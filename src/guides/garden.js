@@ -1,6 +1,7 @@
 // Гайд Garden: уровни и что они открывают, участки, Crop Upgrades, Visitors, Composter, Pests и пылесосы,
 // Greenhouse и мутации, Garden Chips. Про Farming Fortune, инструменты и броню — гайд Farming (farming.js).
 // Разбор профиля общий с Farming (farming-view.js → farmState), блоки — garden-view.js.
+import { noMarket } from './catalog-kit.js';
 import { equipSection } from './equipment.js';
 import { fmt, short, plural, ladderPos, howText, topNext } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
@@ -41,7 +42,7 @@ export default {
       const sp = st.comp.find(r => r.k === 'speed'), md = st.comp.find(r => r.k === 'multi_drop');
       next.push({
         title: gl.level >= 4 ? tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}, Multi Drop ${md.lvl}/${md.max}` : tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}`, priority: sp.lvl < 10 ? 58 : 36,
-        why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Brass + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
+        why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки${noMarket(ctx) ? '' : tx`, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}`}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Brass + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
       });
     }
     if (st.visitors.length) {

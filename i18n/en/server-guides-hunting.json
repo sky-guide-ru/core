@@ -103,5 +103,8 @@
  "Осколки, которые можно поймать самому, по цене Bazaar прямо сейчас. Лишние осколки атрибутов на максимуме тоже идут на продажу.": "Shards you can catch yourself, at Bazaar prices right now. Spare Shards of maxed attributes can be sold too.",
  "Инструменты охоты, ловушки и Equipment из справочника по этапам игры. ✓ стоит на том, что у тебя уже есть.": "Hunting tools, traps and Equipment from the reference by game stage. A ✓ marks what you already have.",
  "По редкости. Эффект указан для I уровня. «Где взять» собрано из справочника: охота, Huntrap, лавки, сундуки и Tree Gifts; рецепт фьюжна — из вики. Нажми на плитку, чтобы открыть карточку осколка.": "By rarity. The effect is shown for level I. \"Where to get\" is built from the reference: hunting, Huntrap, shops, chests and Tree Gifts; the Fusion recipe comes from the wiki. Click a tile to open the Shard's card.",
- "Осколки и атрибуты, способы охоты и инструменты, David's Cloak, фьюжн и где взять каждый осколок": "Shards and attributes, hunting methods and tools, David's Cloak, Fusion and where to get every Shard"
+ "Осколки и атрибуты, способы охоты и инструменты, David's Cloak, фьюжн и где взять каждый осколок": "Shards and attributes, hunting methods and tools, David's Cloak, Fusion and where to get every Shard",
+ "{0}. {1} у Fusion Machine в Tangleburg.": "{0}. {1} at the Fusion Machine in Tangleburg.",
+ "Пусти их в фьюжн": "Fuse them",
+ "Продай на Bazaar{0} или пусти в фьюжн": "Sell them on the Bazaar{0} or fuse them"
 }

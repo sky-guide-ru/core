@@ -3,6 +3,7 @@
 import { TIERS, TIER_RU } from './fishing-data.js';
 import { SPOTS, PITY, TFC_CAP, catchesPerHour } from './trophy-data.js';
 import { fmtNum } from '../advisor/lib/util.js';
+import { noMarket } from './catalog-kit.js';
 import { tx } from '../../i18n/msg.js';
 import { isEn } from '../../i18n/lang.js';
 
@@ -29,7 +30,7 @@ export function statsView(ctx, { counts, tfc, total }) {
       { key: 'caught', label: 'Trophy Fish поймано', value: total, icon: 'GOLDEN_FISH_GOLD' },
       { key: 'tfc', label: 'Trophy Chance', text: tx`~${fmtNum(tfc.total)}`, sub: tx`шанс каждого вида ×${String(+(1 + tfc.total / 100).toFixed(2)).replace('.', ',')}`, icon: 'MAGMA_FISH' },
       { key: 'species', label: 'Видов поймано', text: tx`${counts.species}/18`, icon: 'BLOBFISH_BRONZE' },
-      { key: 'charm', label: 'Charm на удочке', text: tfc.charm ? ROMAN[tfc.charm] || String(tfc.charm) : 'нет', sub: tfc.charm >= 5 ? null : 'до V: книги на Bazaar', icon: 'ENCHANTED_BOOK' },
+      { key: 'charm', label: 'Charm на удочке', text: tfc.charm ? ROMAN[tfc.charm] || String(tfc.charm) : 'нет', sub: tfc.charm >= 5 ? null : noMarket(ctx) ? 'до V: книги Charm' : 'до V: книги на Bazaar', icon: 'ENCHANTED_BOOK' },
     ],
   };
 }

@@ -1,5 +1,6 @@
 // Гайд «Crimson Isle»: фракция и репутация, ежедневные дела, Dojo по испытаниям, пояса, мини-боссы, Matriarch, ключи Kuudra.
 // Kuudra целиком — в своём гайде (kuudra.js); здесь только то, что нужно для репутации и ключей.
+import { noMarket } from './catalog-kit.js';
 import { petLadderSection } from './pets.js';
 import { KUUDRA_TIERS } from './combat/data.js';
 import { num, plural, sortNext } from './combat/util.js';
@@ -125,7 +126,7 @@ export function build(m, ctx) {
     stats: crimsonStatsView({ rep, f, dojo, belt, nextTier, combat }),
     rep: repView(ctx, { rep, faction: c.faction }),
     ways: repWaysView({ faction: c.faction }),
-    quests: questsView({ f }),
+    quests: questsView({ f, market: !noMarket(ctx) }),
     dojo: dojoView(ctx, { dojo }),
     belts: beltsView(ctx, { dojo, belt }),
     bosses: bossesView(ctx, { killed: c.lastMinibosses?.length ? killed : null }),
