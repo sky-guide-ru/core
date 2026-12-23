@@ -3,7 +3,7 @@
 import { itemStats } from '../../calc/stats.js';
 import { wikiDropAmount, dropAmount } from '../drop-counts.js';
 import { SERVICE_LINE } from '../watch-diff.js';
-import { toolEnchant, gearEnchant } from '../tool-enchants.js';
+import { toolEnchant } from '../tool-enchants.js';
 
 // строка редкости внизу лора: «MYTHIC», «LEGENDARY DUNGEON SWORD» — вся строка заглавными; «MYTHIC rarity.» — это текст описания
 const RARITY_FOOTER = /^(?:VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|ULTIMATE|SPECIAL|ADMIN)(?: [A-Z][A-Z0-9 _-]*)?$/;
@@ -297,11 +297,11 @@ export function bookSources(items) {
       }
     }
     const prev = `${m[1]};${lvl - 1}`;
-    // Уровень-Endcap из фактов справочника (tool/gear-enchant-facts: Charm VI — Chain of the End Times, Turbo VI–VII…)
-    // даёт предмет-Endcap, а не две книги на Anvil (вики Charm: книги объединяются до V)
-    const fact = toolEnchant(m[1].toLowerCase()) || gearEnchant(m[1].toLowerCase());
-    const endcap = (fact?.endcaps || []).some(e => e.level === lvl);
-    if (lvl > 1 && !endcap && items.has(prev) && (lvl <= tableMax || lvl - 1 > tableMax)) out.push({ kind: 'anvil', output: it.id, count: 1, inputs: [{ id: prev, count: 2 }], from: 'neu' });
+    // Факты справочника (tool/gear-enchant-facts): выше combineMax книги на Anvil не объединяются, а уровень-Endcap
+    // даёт свой предмет (вики Charm: книги до V, VI — Chain of the End Times; Sharpness VII — только готовой книгой)
+    const fact = toolEnchant(m[1].toLowerCase());
+    const noAnvil = (fact?.combineMax != null && lvl > fact.combineMax) || (fact?.endcaps || []).some(e => e.level === lvl);
+    if (lvl > 1 && !noAnvil && items.has(prev) && (lvl <= tableMax || lvl - 1 > tableMax)) out.push({ kind: 'anvil', output: it.id, count: 1, inputs: [{ id: prev, count: 2 }], from: 'neu' });
   }
   return out;
 }

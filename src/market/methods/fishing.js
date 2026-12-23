@@ -277,22 +277,24 @@ export const FISHING_METHODS = [
   },
   {
     id: 'fish-bayou', title: 'Backwater Bayou: Titanoboa и Alligator', tag: 'Fishing', mode: 'active',
-    desc: 'Болото Backwater Bayou (вход из Hub). Свои существа: Trash Gobbler, Dumpster Diver, Banshee, Bayou Sludge, Alligator и мифический Titanoboa с Titanoboa Shed. Плюс обычные водные существа.',
+    desc: 'Болото Backwater Bayou (вход из Hub). Свои существа: Trash Gobbler, Dumpster Diver, Banshee, Bayou Sludge, Alligator и мифический Titanoboa с Titanoboa Shed.',
     req: m => [need('Fishing', fishingLvl(m), 5),
       { text: 'Водная удочка (Rod of the Sea, Rod of Legends)', ok: hasAny(m, WATER_RODS), soft: true, buy: ['ROD_OF_THE_SEA'] }],
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'bayou'], pace: 'bayou', bait: 'WHALE_BAIT',
-      intro: 'Считаем, что в Bayou клюют и обычные водные существа.' }),
+    // Вики Backwater Bayou: кроме Hotspot и особых существ ловятся только свои существа острова
+    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['bayou'], pace: 'bayou', bait: 'WHALE_BAIT',
+      intro: 'В Bayou клюют только свои существа острова.' }),
     drops: ['TITANOBOA_SHED', 'ALLIGATOR_SKIN', 'CALCIFIED_HEART', 'OVERFLOWING_TRASH_CAN', 'POISON_SAMPLE'],
   },
   {
-    id: 'fish-water', title: 'Обычная вода: Water Hydra', tag: 'Fishing', mode: 'active',
-    desc: 'Рыбалка в воде Hub. Денег немного: главное — опыт Fishing, Sponge, Hydra Heart и голова Water Hydra.',
+    id: 'fish-water', title: 'Hub: Water Hydra и Hub Guardian', tag: 'Fishing', mode: 'active',
+    desc: 'Рыбалка в воде Hub. Основной доход — Hydra Heart и Glistening Scale с Water Hydra и Hub Guardian.',
     req: m => [need('Fishing', fishingLvl(m), 1),
       { text: 'Водная удочка (Rod of the Sea, Rod of Legends)', ok: hasAny(m, WATER_RODS), soft: true, buy: ['ROD_OF_THE_SEA'] }],
-    // С 0.28 Hub Sea Creatures (Water Hydra и др.) ловятся только в Hub: зона hub + обычная вода
-    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['water', 'hub'], pace: 'water', bait: 'WHALE_BAIT',
+    // С 0.28 Hub Sea Creatures (Water Hydra и др.) ловятся только в Hub и заменяют там обычный пул
+    // (вики Sea Creatures#Pools: «replaced with island pools on Hub…»)
+    compute: (ctx, m) => fishCompute(ctx, m, { zones: ['hub'], pace: 'water', bait: 'WHALE_BAIT',
       intro: 'Water Hydra и другие Hub Sea Creatures ловятся только в воде Hub.' }),
-    drops: ['WATER_HYDRA_HEAD', 'HYDRA_HEART', 'SPONGE', 'GLISTENING_SCALE'],
+    drops: ['HYDRA_HEART', 'GLISTENING_SCALE', 'WATER_HYDRA_HEAD', 'ENDSTONE_ROSE'],
   },
   {
     id: 'fish-hollows', title: 'Crystal Hollows: черви и лава Magma Fields', tag: 'Fishing', mode: 'active',
@@ -426,18 +428,18 @@ export const FISHING_DETAILS = {
       'Alligator даёт Alligator Skin, Banshee — Calcified Heart, мифический Titanoboa — Titanoboa Shed.',
       'Мусор вроде Overflowing Trash Can и Bronze Bowl тоже продаётся: проверяй цену на аукционе.',
     ],
-    risks: ['Titanoboa редкий (вес 10): основной доход от него — удача.', 'Дешёвые дропы (глина, рыба) почти ничего не стоят.'],
+    risks: ['Titanoboa редкий (вес 25): основной доход от него — удача.', 'Дешёвые дропы (рыба, Lily Pad) почти ничего не стоят.'],
     kit: fishKit,
   },
   'fish-water': {
-    effort: 'semi', risk: 'low', xp: 'Опыт Fishing — главный плюс метода',
+    effort: 'semi', risk: 'low', xp: 'Опыта мало: почти весь — с Water Hydra и Hub Guardian',
     steps: [
-      'Встань у воды в Hub (на своём острове шанс существа ниже).',
+      'Встань у воды в Hub: эти существа ловятся только там.',
       'Возьми водную удочку, Whale Bait и сет на Sea Creature Chance.',
       'Собирай существ пачкой и бей по площади: так выше темп.',
-      'Продавай Sponge, книги Luck of the Sea VI и Water Hydra Head, остальное — сжатыми формами на Bazaar.',
+      'Продавай Hydra Heart, Glistening Scale и Water Hydra Head, остальное — сжатыми формами на Bazaar.',
     ],
-    risks: ['Денег мало: метод больше ради опыта.', 'Лимит существ на сервере — 60, в людном лобби меньше поймаешь.'],
+    risks: ['Доход держится на редких Water Hydra и Hub Guardian: за час может не выпасть ни одного.', 'Лимит существ на сервере — 60, в людном лобби меньше поймаешь.'],
     kit: fishKit,
   },
   'fish-hollows': {

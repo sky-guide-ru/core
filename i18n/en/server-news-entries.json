@@ -829,6 +829,7 @@
  "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both.",
  "Заработок на рыбалке по патчу 0.28": "Fishing income updated for patch 0.28",
  "Доход с рыбалки в [Заработке](money) считается без Angler VI и Lure VI: с существ они больше не падают.": "Fishing income in [Money](money) no longer counts Angler VI and Lure VI: sea creatures don't drop them anymore.",
- "Water Hydra и другие существа Hub ловятся только в Hub, Backwater Bayou — с Fishing 5.": "Water Hydra and other Hub creatures are caught only in the Hub; Backwater Bayou opens at Fishing 5.",
- "Megalodon, Flying Fish, Baby Yeti и Magma Cube падают только Common, шансы обновлены.": "Megalodon, Flying Fish, Baby Yeti and Magma Cube drop only as Common, with updated chances."
+ "Water Hydra и другие существа Hub ловятся только в Hub, все существа Backwater Bayou — с Fishing 5.": "Water Hydra and other Hub creatures are caught only in the Hub; all Backwater Bayou creatures need Fishing 5.",
+ "Питомцы Megalodon, Flying Fish, Baby Yeti и Magma Cube падают только Common, шансы обновлены.": "Megalodon, Flying Fish, Baby Yeti and Magma Cube pets drop only as Common, with updated chances.",
+ "Главный доход рыбалки в Hub — Hydra Heart и Glistening Scale.": "The main fishing income in the Hub is Hydra Heart and Glistening Scale."
 }
