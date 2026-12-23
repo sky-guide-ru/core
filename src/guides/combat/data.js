@@ -162,7 +162,7 @@ export const RECIPES = {
 };
 
 // ---------- Dungeons ----------
-export const MASTER_REQ = { 1: 24, 2: 26, 3: 28, 4: 30, 5: 32, 6: 34, 7: 36 };
+export { MASTER_REQ } from '../../advisor/lib/rules/combat.js';
 export const FLOORS = [
   { f: 0, boss: 'The Watcher' },
   { f: 1, boss: 'Bonzo', loot: ['BONZO_STAFF', 'BONZO_MASK'], mloot: ['MASTER_SKULL_TIER_1'] },

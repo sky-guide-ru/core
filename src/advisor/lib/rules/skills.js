@@ -2,6 +2,7 @@
 import { hotmPowderRemaining } from '../hotm.js';
 import { commissionState, commissionsToNextHotm } from '../../../guides/commissions.js';
 import { fmtCoins, fmtNum, plural, isEarly } from '../util.js';
+import { hotfLevel } from '../../../parse/leveling.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 // Что даёт обмен у Tia — из справочника (catalog/data/npc-facts.json), а не по памяти
@@ -120,19 +121,11 @@ export function skillRules(ctx, add) {
   }
 }
 
-/** Уровень HotF по опыту. */
-function hotfLevel(ctx, xp) {
-  const t = ctx.data.hotf;
-  let lvl = 0;
-  for (let i = 0; i < t.length; i++) if (xp >= t[i]) lvl = i + 1;
-  return lvl;
-}
-
 export function foragingRules(ctx, add) {
   const m = ctx.m;
   const f = m.skills?.foraging;
   if (m.hotfXp == null && !f) return;
-  const lvl = hotfLevel(ctx, m.hotfXp || 0);
+  const lvl = hotfLevel(m.hotfXp || 0, ctx.data.hotf).level;
   const max = ctx.data.hotf.length;
   if (lvl < max) {
     add({

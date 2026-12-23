@@ -133,11 +133,14 @@ export function collectOwned(m) {
   return map;
 }
 
-export const hasItem = (ctx, id) => ctx.owned.has(id);
+/** Копии вещи у игрока вместе с версией за звёзды: STARRED_X делают из X, и в SkyBlock она заменяет X. */
+export const copiesOf = (owned, id) => [...(owned?.get?.(id) || []), ...(owned?.get?.(`STARRED_${id}`) || [])];
+export const ownsItem = (owned, id) => !!owned && (owned.has(id) || owned.has(`STARRED_${id}`));
+export const hasItem = (ctx, id) => ownsItem(ctx.owned, id);
 
 /** Сколько частей сета брони есть у игрока (максимум по каждому слоту). */
 export function setPieces(ctx, base) {
-  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ctx.owned.has(`${base}_${s}`)).length;
+  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ownsItem(ctx.owned, `${base}_${s}`)).length;
 }
 
 const PET_TIER_INDEX = { COMMON: 0, UNCOMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4, MYTHIC: 5 };
