@@ -3,11 +3,12 @@ import KEY_PETS from '../../data/key-pets.json' with { type: 'json' };
 import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../../../catalog/gear.js';
 import { tamingCapPlan, RARITIES } from '../../../analysis/pet-score.js';
 import { fmtCoins, fmtNum, plural, prettyId, petName, bestPets, petLevel, petTierIndex, PET_TIER_RU } from '../util.js';
-import { mpGainStats, hitGain, powerBase } from '../../../calc/power.js';
-import { powerStats, POWERS, tuningPoints } from '../../../calc/stats.js';
+import { mpGainStats, hitGain, powerBase, powerSwitch, starterPowers, POWER_SWITCH_GAIN } from '../../../calc/power.js';
+import { POWERS, tuningPoints } from '../../../calc/stats.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 import { canSellCopy } from '../../../lib/item-props.js';
+import { itemAccess } from '../../../calc/item-access.js';
 
 const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%`;
 const statLine = d => [['strength', 'Strength'], ['crit_damage', 'Crit Damage'], ['crit_chance', 'Crit Chance'], ['health', 'Health'], ['defense', 'Defense'], ['intelligence', 'Intelligence']]
@@ -27,21 +28,11 @@ export function mpCalc(ctx, gain, cost) {
 /** Лучшая для урона мечом сила из доступных игроку: { power, gain, stats } относительно текущей */
 export function bestPowerForMelee(m, base) {
   if (!base) return null;
-  const mp = m.magicalPower || 0;
-  const cur = powerStats(m.selectedPower, mp);
-  const curTotal = { ...(cur?.stats || {}) };
-  for (const [k, v] of Object.entries(cur?.unique || {})) curTotal[k] = (curTotal[k] || 0) + v;
-  const avail = new Set(['fortuitous', 'pretty', 'protected', 'simple', 'warrior', ...((m.skills?.combat?.level || 0) >= 15 ? ['commando', 'disciplined', 'inspired', 'ominous', 'prepared'] : []),
-    ...(m.unlockedPowers || []).map(x => String(x).toLowerCase())]);
+  const avail = new Set([...starterPowers(m.skills?.combat?.level || 0), ...(m.unlockedPowers || []).map(x => String(x).toLowerCase())]);
   let best = null;
   for (const p of avail) {
     if (!POWERS[p]) continue;
-    const ps = powerStats(p, mp);
-    const tot = { ...ps.stats };
-    for (const [k, v] of Object.entries(ps.unique)) tot[k] = (tot[k] || 0) + v;
-    const delta = {};
-    for (const k of new Set([...Object.keys(tot), ...Object.keys(curTotal)])) delta[k] = (tot[k] || 0) - (curTotal[k] || 0);
-    const g = hitGain(base, delta);
+    const { gain: g, delta } = powerSwitch(m, base, p);
     if (!best || g > best.gain) best = { power: p, gain: g, delta };
   }
   return best;
@@ -53,7 +44,9 @@ const EASE = { npc: 0, craft: 1, forge: 2, drop: 3, shop: 4, other: 5 };
 /** Аксессуары для Ironman, Stranded и Bingo: что проще всего добыть, с подсказкой где. */
 function noMarketAccessories(ctx, add, acc, mp, nextMs) {
   const need = nextMs ? nextMs - mp : 50;
-  const rows = acc.missing.map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }))
+  // Аксессуар, который игрок пока не может использовать (Slayer, Catacombs…), не советуем: сначала требование
+  const usable = r => !itemAccess({ id: r.id }, ctx.m, { items: ctx.opts?.items }).missing.some(c => c.ok === false);
+  const rows = acc.missing.filter(usable).map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }))
     .sort((a, b) => (EASE[a.hint.kind] ?? 9) - (EASE[b.hint.kind] ?? 9) || (a.hint.coins || 0) / a.gain - (b.hint.coins || 0) / b.gain || b.gain - a.gain);
   const pick = [];
   let got = 0;
@@ -119,6 +112,9 @@ export function accessoryRules(ctx, add) {
     }
     const sum = list => ({ gain: list.reduce((g, r) => g + r.gain, 0), cost: list.reduce((c, r) => c + (r.price || 0), 0) });
     const line = r => ru`${r.name} — +${r.gain} AP, ~${fmtCoins(r.price)} (${fmtCoins(r.perMp)} за 1 AP)${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom} (доплата за вычетом старой версии)` : ''}`;
+    // Нет лотов: цена — по прошлым продажам, купить сейчас не у кого. В счёт «по карману» не берём, называем отдельной строкой
+    const waiting = cheap.filter(r => r.noLots);
+    for (const r of waiting) cheap.splice(cheap.indexOf(r), 1);
     if (cheap.length) {
       // По карману: столько выгодных, сколько покрывают деньги на руках и в банке; остальное — строкой «на потом»
       let wallet = ctx.hasPrices && ctx.liquid >= 0 ? ctx.liquid : Infinity;
@@ -134,7 +130,8 @@ export function accessoryRules(ctx, add) {
           : ru`Выгодные аксессуары, когда появятся деньги: +${gain} AP за ~${fmtCoins(cost)}`,
         why: ru`Сейчас ${fmtNum(mp)} AP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Accessory Power усиливает все статы через Power в Accessory Bag — это самый дешёвый рост урона на твоём этапе.`,
         // Сколько слотов в Accessory Bag, Hypixel API прямо не отдаёт — не обещаем, что место есть
-        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null, bagLine(m)].filter(Boolean),
+        how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null,
+          waiting.length ? ru`Сейчас нет лотов на аукционе, загляни позже: ${waiting.map(r => tx`${r.name} (~${fmtCoins(r.price)})`).join(', ')}` : null, bagLine(m)].filter(Boolean),
         items: list.map(r => r.id),
         cost: cost || undefined,
         payoff: tx`+${gain} AP`,
@@ -216,7 +213,7 @@ export function accessoryRules(ctx, add) {
     });
   }
   const bp = bestPowerForMelee(m, powerBase(ctx.power));
-  if (!m.selectedPower && (mp >= 100 || (bp && bp.gain >= 0.03))) {
+  if (!m.selectedPower && (mp >= 100 || (bp && bp.gain >= POWER_SWITCH_GAIN))) {
     add({
       id: 'mp-power', cat: 'Быстрые победы', priority: mp >= 100 ? 77 : 60, effort: 'минуты',
       title: 'Выбери Power в Accessory Bag',
@@ -224,7 +221,7 @@ export function accessoryRules(ctx, add) {
       how: ['Accessory Bag → Accessory Bag Thaumaturgy → выбери Power', 'Сильные Power открываются Power Stone (через Maxwell)'],
       calc: bp && bp.gain > 0 ? ru`Для урона мечом лучше всего ${prettyId(bp.power)}: примерно ${statLine(bp.delta)}, удар +${pct(bp.gain)}` : undefined,
     });
-  } else if (m.selectedPower && bp && bp.gain >= 0.03 && m.dungeons?.selectedClass !== 'mage' && bp.power !== String(m.selectedPower).toLowerCase()) {
+  } else if (m.selectedPower && bp && bp.gain >= POWER_SWITCH_GAIN && m.dungeons?.selectedClass !== 'mage' && bp.power !== String(m.selectedPower).toLowerCase()) {
     // Мага не трогаем: его урон от Intelligence, а не от удара мечом
     add({
       id: 'mp-power-switch', cat: 'Аксессуары и Accessory Power', priority: 66, effort: 'минуты',

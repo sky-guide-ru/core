@@ -5,6 +5,7 @@ import { prices, buyPriceOf, priceOf } from '../prices.js';
 import { indexNeu, reqRu } from '../analysis/obtain.js';
 import { checkCrafttext, collectionsFromNeu } from '../market/requirements.js';
 import { darkAuctionOf } from '../analysis/dark-auction.js';
+import { itemProps } from '../lib/item-props.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
 
 const ORDER = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
@@ -40,10 +41,12 @@ export function howOf(id, mode) {
   if ((idx.npc.get(id) || []).some(o => o.cost.every(c => c.id === 'SKYBLOCK_COIN'))) return 'npc';
   if (idx.craft.has(id) || idx.forge.has(id)) return 'craft';
   if (idx.drops.has(id)) return 'drop';
-  if (idx.npc.has(id) || idx.trade.has(id)) return 'npc';
+  // обмен без NPC — жители на острове Stranded, в других режимах его нет
+  if (idx.npc.has(id) || (idx.trade.get(id) || []).some(o => o.npc || mode?.id === 'island')) return 'npc';
   if (!market) return 'other';
   if (prices.bazaar.has(id)) return 'bazaar';
-  return 'ah';
+  // Soulbound и вещи Rift без права выноса на аукционе не бывают: их дают квест, веха или событие
+  return itemProps(id)?.auctionable === false ? 'other' : 'ah';
 }
 
 let collMemo = null;

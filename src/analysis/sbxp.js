@@ -1,9 +1,13 @@
 // «Дешёвый SkyBlock XP» для «Прогресса»: SkyBlock Level по категориям и где XP дешевле всего за монету.
 // Цифры XP — NEU constants/sblevels.json (ветка prerelease) и misc.json (minionXp); 1 уровень = 100 XP.
 import { ru } from '../../i18n/msg.js';
+import NPC_FACTS from '../catalog/data/npc-facts.json' with { type: 'json' };
+
+const TIA = NPC_FACTS.TIA_THE_FAIRY_NPC;
 
 export const SBXP = {
-  fairyPerExchange: 10, fairyMax: 490,   // 10 XP за каждую сдачу 5 душ Tia
+  // Fairy Souls: XP за обмен и всего душ — справочник (npc-facts, вики Fairy Soul); в NEU sblevels старый предел 490
+  fairyPerExchange: TIA.skyblockXpPerExchange, fairyMax: Math.floor(TIA.fairySoulsTotal / TIA.soulsPerExchange) * TIA.skyblockXpPerExchange,
   perMp: 1,                               // Accessory Bag: 1 XP за 1 Accessory Power
   perPetScore: 3,                         // Pet Score: 3 XP за очко
   perCollectionTier: 4, collectionsMax: 2696,

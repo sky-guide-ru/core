@@ -23,6 +23,7 @@ const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', 
 // Когда и чем число сверено с самой вики (не с нашим справочником); пересборка справочника сверкой не считается
 const VERIFIED = JSON.parse(fs.readFileSync(new URL('./data/verification.json', import.meta.url), 'utf8'));
 const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
+const CRAFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/craft-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
 const PROGRESS_FACTS = JSON.parse(fs.readFileSync(new URL('./data/progress-facts.json', import.meta.url), 'utf8'));
@@ -102,6 +103,7 @@ function knownNode(id) {
   switch (kind) {
     case 'event': return EVENT_STAGE[a] ? { id, kind: 'event', title: { dark_auction: 'Dark Auction', witch: 'Year of the Witch', jacob: "Jacob's Farming Contest", spooky: 'Spooky Festival', diana: 'Mythological Ritual (Diana)', jerry: "Season of Jerry", fishing_festival: 'Fishing Festival', hoppity: "Hoppity's Hunt" }[a] || cap(a) } : null;
     case 'reputation': return { id, kind: 'reputation', faction: a, amount: +b, title: `${cap(a)} Reputation ${b}` };
+    case 'trophy_frog': return { id, kind: 'trophy_frog', tier: a, title: `${{ bronze: 'Novice', silver: 'Adept', gold: 'Expert', diamond: 'Master' }[a] || cap(a)} Frog Collector` };
     case 'trophy': return { id, kind: 'trophy', tier: a, title: `Trophy Fishing ${cap(a)}` };
     case 'target_practice': return { id, kind: 'target_practice', mode: a, title: `Target Practice ${a.toUpperCase()}` };
     case 'boss_collection': return /^[fm]\d$/.test(a) ? { id, kind: 'boss_collection', floor: a.toUpperCase(), amount: +b, title: `Boss Collection ${a.toUpperCase()}: ${b}` } : null;
@@ -181,6 +183,13 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const s of neuSrc) if (s.kind === 'drop') { const f = DROP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, f); }
   // Ручные поправки цен у NPC (data/shop-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
+  // Рецепты, изменённые в игре раньше, чем в NEU (data/craft-facts.json, вики)
+  for (const s of neuSrc) if (s.kind === 'craft') {
+    const f = CRAFT_FACTS[resolve(s.output) || s.output]; if (!f) continue;
+    const sum = new Map();
+    for (const v of Object.values(f.slots)) if (v) { const [i, n] = v.split(':'); sum.set(i, (sum.get(i) || 0) + Number(n)); }
+    Object.assign(s, { slots: { ...f.slots }, inputs: [...sum].map(([id, count]) => ({ id, count })) });
+  }
   // Подъём питомца у Kat с Common до Epic, которого нет в NEU (data/pet-facts.json, вики)
   for (const k of PET_FACTS.katChains) if (!neuSrc.some(s => s.kind === 'kat' && s.output === k.output && s.inputs?.[0]?.id === k.input)) {
     neuSrc.push({ kind: 'kat', output: k.output, count: 1, inputs: [{ id: k.input, count: 1 }, ...k.items.map(i => ({ ...i }))], coins: k.coins, duration: k.duration,
@@ -214,7 +223,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // Рыбалка SkyHanni — список трекера прибыли, а не улова: сжатые ENCHANTED_* поймать нельзя,
   // а дроп морских существ уже есть в NEU как drop. Оставляем только то, что ловится само.
   const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
-  const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output));
+  const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output) || DROP_FACTS[`${s.output}|fishing`]?.removed);
   // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
   const seenSrc = new Map();
   const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort(), s.text, s.amount, s.extra, s.mobName]);

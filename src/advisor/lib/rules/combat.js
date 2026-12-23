@@ -1,5 +1,6 @@
 // Dungeons, слееры, Crimson Isle и Kuudra.
 import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
+import { KUUDRA_TIERS } from '../../../catalog/armor.js';
 import { FLOOR_CATA } from '../../../catalog/nodes/progress.js';
 import { fmtCoins, fmtNum, plural } from '../util.js';
 import { dojoState } from '../../../guides/crimson-data.js';
@@ -17,14 +18,7 @@ const floorReq = kind => Object.fromEntries(Object.entries(FLOOR_CATA).filter(([
 export const MASTER_REQ = floorReq('M');
 // Обычные этажи (справочник, catalog/nodes/progress.js): Entrance — Combat 15, F1–F7 — уровень Catacombs; этаж открывается и победой на предыдущем
 export const FLOOR_REQ = floorReq('F');
-// Репутация фракции, нужная для тиров Kuudra
-export const KUUDRA_TIERS = [
-  { key: 'basic', name: 'Basic', rep: 0 },
-  { key: 'hot', name: 'Hot', rep: 1000 },
-  { key: 'burning', name: 'Burning', rep: 3000 },
-  { key: 'fiery', name: 'Fiery', rep: 7000 },
-  { key: 'infernal', name: 'Infernal', rep: 12000 },
-];
+export { KUUDRA_TIERS };
 const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'];
 const SLAYER_WHERE = {
   zombie: 'Hub → Graveyard или Crypts',
@@ -312,7 +306,9 @@ export function slayerRules(ctx, add) {
       // Опыт в час, если побеждать стабильно, и с нынешним шансом победы (с учётом своих попыток)
       const ifWin = farm?.xpHour && nx.xpHourIfWin ? nx.xpHourIfWin / farm.xpHour : null;
       const worthNow = farm?.xpHour && nx.xpHour && nx.xpHour > farm.xpHour * 1.1;
+      const cl = ctx.m.skills?.combat?.level || 0;
       if (!nx.open && nx.needLevel > sl.level) nextNote = ru` T${nx.tier} откроется на ${nx.needLevel} уровне.`;
+      else if (!nx.open && nx.needCombat > cl) nextNote = ru` T${nx.tier} откроется на Combat ${nx.needCombat}.`;
       else if (nx.verdict === 'hard' || nx.verdict === 'no') {
         const gain = ifWin && ifWin >= 1.2 ? ru`примерно в ${fmtMul(ifWin)} раза больше опыта в час` : ru`в ${multText} раза больше опыта за босса`;
         const now = nx.attempts ? ru`сейчас на T${nx.tier} ${nx.kills} ${plural(nx.kills, 'победа', 'победы', 'побед')} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}` : ru`по твоим статам пока ${nx.verdict === 'hard' ? 'тяжело' : 'рано'}`;
@@ -379,12 +375,21 @@ export function crimsonRules(ctx, add) {
       : ru`Броню ${kuudraSetName(own.fam, own.tier)} улучшать пока рано: ${kuudraSetName(own.fam, own.tier + 1)} надевается после Kuudra ${nextArmor.name}, а для неё нужно ${fmtNum(nextArmor.rep)} репутации`)
     : null;
 
+  // Тир для прогресса и тир для денег — разные вещи: доход берём из «Заработка», чтобы разделы не спорили
+  const incomeOf = t => (ctx.market && ctx.opts?.moneyMethods || []).find(x => x.id === `kuudra-${t.key}` && x.coinsPerHour > 0)?.coinsPerHour || 0;
+  const richest = KUUDRA_TIERS.filter(t => (k[t.key] || 0) > 0 && incomeOf(t)).sort((a, b) => incomeOf(b) - incomeOf(a))[0];
+  const moneyLine = richest && incomeOf(farmTier) && incomeOf(richest) > incomeOf(farmTier)
+    ? ru`Ради монет сейчас выгоднее ${richest.name}: ~${fmtCoins(incomeOf(richest))}/ч (раздел «Заработок»)` : null;
+
   add({
     id: 'kuudra', cat: 'Crimson Isle и Kuudra', priority: total < 20 ? 74 : 55, effort: 'часы',
-    title: total < 20 ? ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, фарми ${farmTier.name}` : ((k[farmTier.key] || 0) >= 10 ? ru`Kuudra: фарми ${farmTier.name}` : ru`Kuudra: переходи на ${farmTier.name}`),
+    title: total < 20
+      ? ((k[farmTier.key] || 0) > 0 ? ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, фарми ${farmTier.name}` : ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, пройди ${farmTier.name}`)
+      : ((k[farmTier.key] || 0) >= 10 ? ru`Kuudra: фарми ${farmTier.name}` : ru`Kuudra: переходи на ${farmTier.name}`),
     why: ru`Репутация фракции ${fmtNum(rep)}: открыты ${unlocked.map(t => t.name).join(', ')}.${nextLocked ? ru` Для ${nextLocked.name} нужно ${fmtNum(nextLocked.rep)} репутации.` : ''} Kuudra — стабильный заработок: броня, атрибуты, Kuudra Teeth и эссенция Crimson, а ещё основа для улучшения брони Kuudra.`,
     how: [
       'Платный сундук открывается Kuudra Key своего тира (крафт за монеты и материалы; ещё падает с мини-боссов, а за Nether Star его продаёт Emissary) — сверяй его цену с ценой лута',
+      ...(moneyLine ? [moneyLine] : []),
       ru`Прохождения по тирам: ${KUUDRA_TIERS.map(t => tx`${t.name} ${k[t.key] || 0}`).join(', ')}`,
       nextLocked ? ru`Репутацию проще всего добрать ежедневными квестами фракции (${fmtNum(nextLocked.rep - rep)} до ${nextLocked.name})` : 'Все тиры открыты — фарми максимальный тир, который проходишь стабильно',
       ...(armorWait && rep >= nextArmor.rep ? [armorWait] : []),

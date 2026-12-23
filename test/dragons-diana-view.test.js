@@ -1,7 +1,7 @@
 // Блоки гайдов Dragons и Diana на справочнике: дроп мобов по ступеням, заработок, броня драконов, источники глаз.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mythIndex, mobsView, dianaMoney, moneyView, griffinView, spadesView, MYTH_MOBS } from '../src/guides/diana-view.js';
+import { mythIndex, mobsView, dianaMoney, moneyView, griffinView, spadesView, MYTH_MOBS, SPADES, filledShare } from '../src/guides/diana-view.js';
 import { armorView, eyeSourcesView, lootView, dragonStages } from '../src/guides/dragons-view.js';
 import { MAJOR, PEARLS, RECOMB_SUPERIOR, ALTAR } from '../src/guides/dragons-data.js';
 
@@ -14,7 +14,7 @@ function catalog() {
     'drop:ANCIENT_CLAW#2': drop('drop:ANCIENT_CLAW#2', 'WIKI_EMPYREAN_MINOS_HUNTER', 1, 8),
     'drop:ULTIMATE_CHIMERA;1': drop('drop:ULTIMATE_CHIMERA;1', 'MINOS_INQUISITOR_MONSTER', 0.02),
     'drop:ULTIMATE_CHIMERA;1#2': drop('drop:ULTIMATE_CHIMERA;1#2', 'WIKI_EMPYREAN_MINOS_INQUISITOR', 0.025),
-    'kat:GRIFFIN;1': { id: 'kat:GRIFFIN;1', kind: 'kat', output: 'GRIFFIN;1', coins: 100, duration: 60, inputs: [{ id: 'GRIFFIN_UPGRADE_STONE_UNCOMMON', count: 1 }] },
+    'kat:GRIFFIN;1': { id: 'kat:GRIFFIN;1', kind: 'kat', output: 'GRIFFIN;1', coins: 100, duration: 60, reqNode: 'skill:taming:1', inputs: [{ id: 'GRIFFIN_UPGRADE_STONE_UNCOMMON', count: 1 }] },
     'craft:ARCHAIC_SPADE': { id: 'craft:ARCHAIC_SPADE', kind: 'craft', output: 'ARCHAIC_SPADE', inputs: [{ id: 'ANCESTRAL_SPADE', count: 1 }, { id: 'GRIFFIN_FEATHER', count: 32 }] },
     'drop:SUMMONING_EYE': drop('drop:SUMMONING_EYE', 'ZEALOT_SPECIAL_MONSTER', 1),
     'drop:SUMMONING_EYE#2': drop('drop:SUMMONING_EYE#2', 'VOIDLING_EXTREMIST_MONSTER', 0.0008),
@@ -96,4 +96,22 @@ test('Dragons: главный дроп плитками и факты вики �
   assert.equal(PEARLS[0][1], 30);
   assert.equal(RECOMB_SUPERIOR.at(-1)[1], 1);
   assert.ok(Math.abs(ALTAR.rolls.reduce((s, r) => s + r[1], 0) - 1) < 1e-9, 'шансы бонуса Draconic Altar в сумме 100%');
+});
+
+test('Diana: первая нора цепочки пустая — доход с норы меньше на 1/цепочку (вики Griffin_Burrows)', () => {
+  assert.deepEqual(SPADES.map(filledShare), [3 / 4, 5 / 6, 7 / 8]);
+  const anc = dianaMoney(ctx(), { g: 4, spade: SPADES[0], mf: 0 }), dei = dianaMoney(ctx(), { g: 4, spade: SPADES[2], mf: 0 });
+  assert.equal(anc.filled, 0.75);
+  const full = r => 100 * (0.75 * r.mobEv + 0.25 * anc.treasure);
+  assert.ok(Math.abs(anc.rows[4].per100 - 0.75 * full(anc.rows[4])) < 1e-6);
+  assert.ok(dei.filled > anc.filled);
+});
+
+test('Diana: без Griffin мобы не «выходят у тебя», у Kat виден нужный Taming', () => {
+  const v = mobsView(ctx(), { g: -1, guest: false, mf: 0 });
+  assert.ok(v.items.every(x => x.chip.tone === 'warn' && x.state === 'off'));
+  assert.ok(v.items.every(x => !x.facts.some(f => /у тебя/.test(f[1]))));
+  const g = griffinView({ ...ctx(), m: { skills: { taming: { level: 0 } } } }, { g: 0, guest: false });
+  assert.match(g.items[1].chip.text, /Taming 1/);
+  assert.ok(g.items[1].facts.some(f => /Taming 1/.test(f[1])));
 });

@@ -470,7 +470,7 @@ export function gemsOf(ctx) {
   if (!costs || !ctx.gear) return null;
   const buy = typeof ctx.opts?.buyPrice === 'function' ? id => Number(ctx.opts.buyPrice(id)) || ctx.price(id) : ctx.price;
   try {
-    return gemPlan(gemCandidates(ctx.gear, ctx.m, classify), { costs, price: buy, sell: ctx.price, market: ctx.market, coins: ctx.liquid, stock: ctx.m.inv?.sacks, stats: ctx.power?.world || null });
+    return gemPlan(gemCandidates(ctx.gear, ctx.m, classify, ctx.opts?.items), { costs, price: buy, sell: ctx.price, market: ctx.market, coins: ctx.liquid, stock: ctx.m.inv?.sacks, stats: ctx.power?.world || null });
   } catch { return null; }
 }
 
@@ -480,14 +480,16 @@ export function gemRules(ctx, add) {
   if (!g?.moves?.length) return;
   const s = g.summary;
   if (ctx.market) {
-    const top = g.moves.filter(m => m.cost != null).slice(0, 5);
+    // Те же шаги, что «выгодные шаги» в Снаряжении: в пределах 20% денег; не хватает ни на один — просто самые выгодные
+    const priced = g.moves.filter(m => m.cost != null), afford = priced.filter(m => m.inBudget);
+    const top = (afford.length ? afford : priced).slice(0, 5);
     if (!top.length) return;
     const cost = top.reduce((n, m) => n + m.cost, 0);
     const holes = s.empty + s.locked;
     add({
       id: 'gear-gems', cat: 'Снаряжение', priority: s.empty ? 60 : 48, effort: 'минуты, нужны монеты',
       title: holes ? ru`Гемы: ${holes} ${plural(holes, 'пустой или закрытый слот', 'пустых или закрытых слота', 'пустых или закрытых слотов')} в снаряжении` : ru`Гемы: поднять качество камней в снаряжении`,
-      why: ru`Камень в слоте даёт стат вещи навсегда. Самые выгодные ${top.length} ${plural(top.length, 'шаг', 'шага', 'шагов')} — ~${fmtCoins(cost)} на Bazaar. Качество подобрано под твои деньги.`,
+      why: ru`Камень в слоте даёт стат вещи навсегда. Самые выгодные ${top.length} ${plural(top.length, 'шаг', 'шага', 'шагов')} — ~${fmtCoins(cost)} на Bazaar.${afford.length ? ' Качество подобрано под твои деньги.' : ' Пока дороже 20% твоих денег: вернись к шагу позже.'}`,
       how: [
         ...top.map(m => tx`${m.item}, ${m.typeRu} слот: ${m.locked ? ru`открыть слот и вставить ` : m.current ? tx`${m.current} → ` : ru`вставить `}${m.name} (${m.text})${m.have ? ru` — камень уже есть` : ''}${m.cost ? tx` ~${fmtCoins(m.cost)}` : ''}`),
         'Вставить и снять камень — Gemstone Grinder у Geo в Dwarven Mines (Dwarven Village). Снять платно, камень возвращается',

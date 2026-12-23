@@ -9,7 +9,7 @@ import { tx } from '../../i18n/msg.js';
 
 /** Удочки для воды и лавы по порядку улучшения. lvl — требование Fishing из описания предмета. */
 export const RODS = [
-  { id: 'CHALLENGE_ROD', lvl: 5, kind: 'water', note: 'первая нормальная удочка, крафт' },
+  { id: 'CHALLENGE_ROD', lvl: 5, kind: 'water', note: 'первая нормальная удочка: Junker Joel в Backwater Bayou, Fishing Rod + 8 Rusty Coin' }, // справочник: npc_shop JUNKER_JOEL_NPC
   { id: 'CHAMP_ROD', lvl: 15, kind: 'water', note: '+8% Sea Creature Chance' },
   { id: 'LEGEND_ROD', lvl: 20, kind: 'water', note: '+12% Sea Creature Chance' },
   { id: 'ROD_OF_THE_SEA', lvl: 24, kind: 'water', note: '+15% Sea Creature Chance, 2 слота Gemstone' },
@@ -73,8 +73,8 @@ export const CREATURES = [
   { name: 'Catfish', zone: 'water', lvl: 13, where: 'любая вода', keys: ['catfish_23'], cap: 750 },
   { name: 'Carrot King', zone: 'water', lvl: 14, where: 'любая вода с Carrot Bait', keys: ['carrot_king_25'], cap: 250 },
   { name: 'Sea Leech', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['sea_leech_30'], cap: 750 },
-  { name: 'Guardian Defender', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['guardian_defender_45'], cap: 500 },
-  { name: 'Deep Sea Protector', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['deep_sea_protector_60'], cap: 500 },
+  { name: 'Hub Guardian', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['guardian_defender_45'], cap: 500 },
+  { name: 'Outpost Protector', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['deep_sea_protector_60'], cap: 500 },
   { name: 'Water Hydra', zone: 'water', lvl: 1, where: 'вода в Hub', keys: ['water_hydra_100'], cap: 250 },
   { name: 'Agarimoo', zone: 'water', lvl: 15, where: 'вода рядом с Chumcap Bucket', keys: ['agarimoo_35'], cap: 750 },
   { name: 'Oasis Rabbit', zone: 'water', lvl: 10, where: 'Oasis в Mushroom Desert', keys: ['oasis_rabbit_10'], cap: 300 },
@@ -113,13 +113,13 @@ export const CREATURES = [
   { name: 'Drowned Captain', zone: 'atoll', lvl: 10, where: 'Lotus Atoll', keys: ['drowned_captain_74'], cap: 500 },
   { name: 'Puddle Jumper', zone: 'atoll', lvl: 10, where: 'Lotus Atoll', keys: ['puddle_jumper_85'], cap: 250 },
   { name: 'Frog Prince', zone: 'atoll', lvl: 10, where: 'Lotus Atoll (мифическое)', keys: ['frog_prince_132'], cap: 50 },
-  // Backwater Bayou
+  // Backwater Bayou: с 0.28 все существа с Fishing 5 (вики Banshee, Titanoboa: sc_fishing_req = 5)
   { name: 'Trash Gobbler', zone: 'bayou', lvl: 5, where: 'Backwater Bayou', keys: ['trash_gobbler_8'], cap: 1000 },
   { name: 'Dumpster Diver', zone: 'bayou', lvl: 5, where: 'Backwater Bayou', keys: ['dumpster_diver_15'], cap: 1000 },
-  { name: 'Banshee', zone: 'bayou', lvl: 10, where: 'Backwater Bayou', keys: ['banshee_10'], cap: 750 },
-  { name: 'Bayou Sludge', zone: 'bayou', lvl: 15, where: 'Backwater Bayou', keys: ['bayou_sludge_25'], cap: 500 },
-  { name: 'Alligator', zone: 'bayou', lvl: 20, where: 'Backwater Bayou', keys: ['alligator_120'], cap: 250 },
-  { name: 'Titanoboa', zone: 'bayou', lvl: 30, where: 'Backwater Bayou (мифическое)', keys: ['titanoboa_240'], cap: 50 },
+  { name: 'Banshee', zone: 'bayou', lvl: 5, where: 'Backwater Bayou', keys: ['banshee_10'], cap: 750 },
+  { name: 'Bayou Sludge', zone: 'bayou', lvl: 5, where: 'Backwater Bayou', keys: ['bayou_sludge_25'], cap: 500 },
+  { name: 'Alligator', zone: 'bayou', lvl: 5, where: 'Backwater Bayou', keys: ['alligator_120'], cap: 250 },
+  { name: 'Titanoboa', zone: 'bayou', lvl: 5, where: 'Backwater Bayou (мифическое)', keys: ['titanoboa_240'], cap: 50 },
   // Лава Crimson Isle
   { name: 'Magma Slug', zone: 'lava', lvl: 27, where: 'лава Crimson Isle', keys: ['magma_slug_200'], cap: 1000 },
   { name: 'Moogma', zone: 'lava', lvl: 28, where: 'лава Crimson Isle', keys: ['moogma_210'], cap: 1000 },
@@ -241,15 +241,15 @@ export const COLLECTIONS = [
  * зачарований, Flaming Flay, Giant Fishing Rod) и NEU constants/reforgestones.json (статы reforge на Legendary).
  * ench — ключ зачарования в предмете (enchants), reforge — модификатор в предмете.
  */
-export const ROD_REFORGE = { stone: 'PITCHIN_KOI', reforge: 'pitchin', name: "Pitchin'", what: 'Sea Creature Chance и Fishing Speed: на Legendary-удочке +4% и +8', how: 'Pitchin\' Koi: Lava Leech (0,5%)' };
+export const ROD_REFORGE = { stone: 'PITCHIN_KOI', reforge: 'pitchin', name: "Pitchin'", what: 'Sea Creature Chance и Fishing Speed: на Legendary-удочке +4% и +8', how: 'Pitchin\' Koi: Lava Leech (0,5%), ставится с Mining 18', mining: 18 };
 export const ARMOR_REFORGE = { stone: 'DEEP_SEA_ORB', reforge: 'submerged', name: 'Submerged', what: 'на каждую часть: Sea Creature Chance, Fishing Speed и Crit Chance (Legendary: +0,9%, +4, +10)', how: 'Deep Sea Orb: Grim Reaper на Spooky Festival (4%)' };
 export const ROD_ENCHANTS = [
-  { ench: 'angler', book: 'ANGLER;6', max: 6, what: '+Sea Creature Chance', how: 'I–V — стол зачарований, VI — книга с Bazaar' },
+  { ench: 'angler', book: 'ANGLER;5', max: 5, what: '+Sea Creature Chance', how: 'стол зачарований; VI с 0.28 не добыть' },
   { ench: 'expertise', book: 'EXPERTISE;1', max: 10, what: 'Sea Creature Chance и Fishing Wisdom, растёт с убийствами Sea Creatures', how: 'Elizabeth за 4 000 Bits' },
-  { ench: 'lure', book: 'LURE;6', max: 6, what: 'рыба клюёт быстрее', how: 'I–V — стол зачарований, VI — книга с Bazaar' },
+  { ench: 'lure', book: 'LURE;5', max: 5, what: 'рыба клюёт быстрее', how: 'стол зачарований; VI с 0.28 не добыть' },
   { ench: 'ultimate_flash', book: 'ULTIMATE_FLASH;5', max: 5, what: 'Ultimate: 1–5% шанс мгновенной поклёвки', how: 'книга с Bazaar, нужен Enchanting 30' },
   { ench: 'luck_of_the_sea', book: 'LUCK_OF_THE_SEA;6', max: 6, what: 'Treasure Chance: для ловли сокровищ', how: 'I–V — стол зачарований, VI — Junker Joel за 16 Rusty Coin', treasure: true },
-  { ench: 'charm', book: 'CHARM;5', max: 5, what: 'чаще высокие тиры Trophy Fish', how: 'книга, нужен Enchanting 25', trophy: true },
+  { ench: 'charm', book: 'CHARM;6', max: 6, what: 'чаще высокие тиры Trophy Fish', how: 'книги объединяются до V, нужен Enchanting 25; VI — Chain of the End Times или ultra-rare из Experiments', trophy: true }, // вики Charm
 ];
 /** Оружие против Sea Creatures (вики «Flaming Flay»; ×3 урона — из описания предмета в игре). */
 export const SC_WEAPON = { id: 'FLAMING_FLAY', lvl: 47, what: '×3 урона по Sea Creatures, удар по дуге, лечит за каждое задетое существо', how: 'крафт из Soul Whip и материалов с существ воды и лавы' };

@@ -3,5 +3,9 @@
  "Как считается Accessory Power": "How Accessory Power is counted",
  " У тебя {0}{1}. {2}": " You have {0}{1}. {2}",
  ", свободно {0}": ", {0} unspent",
- "Это бесплатные статы: очки вкладывают у Maxwell в Stats Tuning.": "These are free stats: spend the points at Maxwell under Stats Tuning."
+ "Это бесплатные статы: очки вкладывают у Maxwell в Stats Tuning.": "These are free stats: spend the points at Maxwell under Stats Tuning.",
+ "Без камней доступны: {0}. Часть открывается с Combat 15. Powers из камней обычно сильнее.": "Available without stones: {0}. Some unlock at Combat 15. Powers from stones are usually stronger.",
+ "Из открытых она сильнее всех: удар мечом примерно +{0}%.": "It is the strongest of your unlocked Powers: sword hit about +{0}%.",
+ "Открой Power {0}": "Unlock Power {0}",
+ "Удар мечом примерно +{0}% к нынешней силе. Нужно 9 {1}.": "Sword hit about +{0}% over your current Power. Needs 9 {1}."
 }

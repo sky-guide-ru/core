@@ -65,6 +65,21 @@ export function powerBase(snap) {
   return { ...w, strength: snap.weapon.strength, crit_damage: snap.weapon.critDamage, crit_chance: snap.weapon.critChance };
 }
 
+/** С какой прибавки удара советовать другую Power: общий порог плана и раздела Accessories */
+export const POWER_SWITCH_GAIN = 0.03;
+
+/** Стартовые Powers без камней: первые пять сразу, остальные с Combat 15 (вики, Accessory Powers) */
+export const starterPowers = combat => ['fortuitous', 'pretty', 'protected', 'simple', 'warrior', ...(combat >= 15 ? ['commando', 'disciplined', 'inspired', 'ominous', 'prepared'] : [])];
+
+/** Что даст удару мечом смена выбранной Power на power при своём Accessory Power: { gain, delta }; base — powerBase() */
+export function powerSwitch(member, base, power) {
+  const mp = member?.magicalPower || 0;
+  const flat = p => { const s = powerStats(p, mp); const t = { ...(s?.stats || {}) }; for (const [k, v] of Object.entries(s?.unique || {})) t[k] = (t[k] || 0) + v; return t; };
+  const from = flat(member?.selectedPower), to = flat(power), delta = {};
+  for (const k of new Set([...Object.keys(to), ...Object.keys(from)])) delta[k] = (to[k] || 0) - (from[k] || 0);
+  return { gain: hitGain(base, delta), delta };
+}
+
 /** Прибавка статов от Power и Tuning, если Accessory Power вырастет на gain */
 export function mpGainStats(member, gain) {
   const mp = member?.magicalPower || 0;
