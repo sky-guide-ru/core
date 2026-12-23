@@ -132,5 +132,6 @@
  "По вики, сверено 05.12.2026. В расчёт скорости выше эти ускорения не входят, кроме аксессуара.": "Per the wiki, checked 05.12.2026. The speed estimate above leaves these boosts out, except the accessory.",
  "Chocolate Shop: хватает на {0}": "Chocolate Shop: enough for {0}",
  "Траты в Chocolate Shop идут в вехи магазина: это отдельные кролики, среди них Mythic Zeta, Mu, Sigma и Omega.": "Chocolate Shop spending counts toward shop milestones: separate rabbits, including Mythic Zeta, Mu, Sigma and Omega.",
- "Уровень фабрики {0} из {1}, множитель {2}×, кроликов {3} из {4}{5}.": "Factory level {0} of {1}, multiplier {2}×, rabbits {3} of {4}{5}."
+ "Уровень фабрики {0} из {1}, множитель {2}×, кроликов {3} из {4}{5}.": "Factory level {0} of {1}, multiplier {2}×, rabbits {3} of {4}{5}.",
+ "С уровня фабрики 5. Кролик фракции выпадает предметом: его можно добавить в коллекцию. Тиры покупаются за Chocolate, смена фракции стоит 1 млрд и обнуляет тиры.": "From factory level 5. The faction rabbit drops as an item: you can add it to your collection. Tiers cost Chocolate; switching faction costs 1B and resets tiers."
 }

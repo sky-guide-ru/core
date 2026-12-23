@@ -3,6 +3,7 @@
 // Сверено 28.11.2026: hypixelskyblock.minecraft.wiki (Experiments, Experimentation_Table, Metaphysical_Serum,
 // Enchanting, Enchantment_Table, Experience_Bottle, Titanic_Experience_Bottle).
 // Bookshelf Power убран из игры в 0.26.1 (22.07.2026): стол зачарования больше не зависит от полок.
+import { noMarket } from './catalog-kit.js';
 import { fmt, short, plural, cell, topNext, bestPet, autoViews } from './gathering-util.js';
 import { enchantIndex, enchStatsView, enchLevelsView, enchantsView, stakesView, ENCHANT_GROUPS } from './enchanting-view.js';
 import { tx } from '../../i18n/msg.js';
@@ -110,12 +111,14 @@ export function build(m, ctx) {
   const nextMs = MILESTONES.find(s => s.lvl > lvl);
   const guardian = bestPet(ctx, 'GUARDIAN');
   const runs = runXp(lvl);
-  const p = id => ctx.price(id) || 0;
+  const nm = noMarket(ctx); // Ironman, Stranded, Bingo: продать на Bazaar и аукционе нельзя
+  const p = id => (nm ? 0 : ctx.price(id) || 0);
   const titanic = p('TITANIC_EXP_BOTTLE');
   const sections = [];
   const next = [];
   const guest = !!m.guest;
-  const enchants = enchantIndex(ctx.catalog);
+  // Ironman, Stranded, Bingo: Bazaar не источник книг
+  const enchants = enchantIndex(ctx.catalog).map(e => (noMarket(ctx) ? { ...e, sources: e.sources.filter(s => !/^Bazaar\b/.test(s)) } : e));
 
   // ── Где ты сейчас
   const daily = m.daily?.experiments || [];
@@ -204,19 +207,19 @@ export function build(m, ctx) {
     ['EXPERIMENT_THE_FISH', 'только Metaphysical'],
   ];
   sections.push({
-    kind: 'table', title: 'Что продаётся', news: 'loot', tile: { value: 2, sub: 1 },
-    note: 'Цена — мгновенная продажа сейчас. Книги VI и VII стоят от сотен тысяч до сотен миллионов монет, но выпадают редко.',
-    columns: ['Награда', 'Где', 'Цена'],
-    rows: lootRows.map(([id, where]) => [cell(ctx.name(id) || id, { item: id }), where, p(id) ? short(p(id)) : '—']),
+    kind: 'table', title: nm ? 'Редкие награды' : 'Что продаётся', news: 'loot', tile: nm ? undefined : { value: 2, sub: 1 },
+    note: nm ? 'Книги VI и VII выпадают редко.' : 'Цена — мгновенная продажа сейчас. Книги VI и VII стоят от сотен тысяч до сотен миллионов монет, но выпадают редко.',
+    columns: nm ? ['Награда', 'Где'] : ['Награда', 'Где', 'Цена'],
+    rows: lootRows.map(([id, where]) => [cell(ctx.name(id) || id, { item: id }), where, ...(nm ? [] : [p(id) ? short(p(id)) : '—'])]),
   });
   sections.push({
     kind: 'text', title: 'Сколько это даёт', news: 'gain',
-    tile: { names: ['Опыт за заход', 'Деньги', 'Редкие награды'], icons: ['EXP_BOTTLE', 'TITANIC_EXP_BOTTLE', 'ENCHANTED_BOOK'] },
+    tile: { names: ['Опыт за заход', nm ? 'Titanic Experience Bottle' : 'Деньги', 'Редкие награды'], icons: ['EXP_BOTTLE', 'TITANIC_EXP_BOTTLE', 'ENCHANTED_BOOK'] },
     text: [
       lvl >= 10
         ? tx`На твоих ставках один полный заход даёт до ${short(runs.total)} Enchanting XP без пар: Superpairs ${short(runs.superpairs)}${runs.chronomatron ? tx`, Chronomatron ${short(runs.chronomatron)}` : ''}${runs.ultrasequencer ? tx`, Ultrasequencer ${short(runs.ultrasequencer)}` : ''}.`
         : 'После Enchanting 10 один заход Beginner даёт около 50 тыс. Enchanting XP, этого хватает на несколько уровней сразу.',
-      titanic && lvl >= 20 ? tx`Titanic Experience Bottle сейчас стоит ${short(titanic)}: одна бутылка за заход окупает его с запасом, три захода в день — около ${short(titanic * 3)}.` : 'Деньги начинаются с High (Enchanting 20): там выпадает Titanic Experience Bottle.',
+      titanic && lvl >= 20 ? tx`Titanic Experience Bottle сейчас стоит ${short(titanic)}: одна бутылка за заход окупает его с запасом, три захода в день — около ${short(titanic * 3)}.` : nm ? 'С High (Enchanting 20) в наградах выпадает Titanic Experience Bottle.' : 'Деньги начинаются с High (Enchanting 20): там выпадает Titanic Experience Bottle.',
       'Ultra-Rare книги и Endcap Upgrades выпадают с Supreme и выше: базовый шанс 1% на заход на Metaphysical. Mythic Guardian добавляет 7%, Enderman Slayer 8 — 15%.',
     ],
   });
@@ -227,7 +230,7 @@ export function build(m, ctx) {
     tile: { names: ['Что даёт Serum', 'Лишние сыворотки', 'RNG Meter'], icons: ['METAPHYSICAL_SERUM', 'GOLD_INGOT', 'EXPERIMENTATION_TABLE'] },
     text: [
       tx`Metaphysical Serum можно выпить 3 раза: каждая сокращает нужную цепочку в доп. играх на 1 и даёт +5 SkyBlock XP, после третьей Superpairs даёт +2 клика навсегда. У тебя выпито ${serums} из 3.`,
-      'Сыворотку нельзя выставить на аукцион, но она продаётся на Bazaar: если все 3 выпиты, лишние продавай.',
+      ...(noMarket(ctx) ? [] : ['Сыворотку нельзя выставить на аукцион, но она продаётся на Bazaar: если все 3 выпиты, лишние продавай.']),
       'В RNG Meter стола можно выбрать любую награду: каждые 1 000 Enchanting XP из Superpairs дают 1 очко. Titanic Experience Bottle — 15 тыс. очков, Metaphysical Serum — 50 тыс., книги VI — 150 тыс., книги VII — 500 тыс.',
     ],
   });
@@ -281,7 +284,7 @@ export function build(m, ctx) {
     if (nextMs) next.push({ title: tx`Enchanting ${nextMs.lvl}`, priority: 35, why: tx`Откроется ${nextMs.text}.` });
     if (serums < 3 && lvl >= 25) next.push({ title: 'Выпей Metaphysical Serum', priority: 30, item: 'METAPHYSICAL_SERUM', why: tx`Выпито ${serums} из 3. Доп. игры станут короче, после третьей — +2 клика в Superpairs.` });
   }
-  if (!guardian && lvl >= 10) next.push({ title: 'Найди питомца Guardian', priority: 25, item: 'GUARDIAN;3', why: 'До 30 Enchanting Wisdom. Выпадает в Superpairs или покупается на аукционе.' });
+  if (!guardian && lvl >= 10) next.push({ title: 'Найди питомца Guardian', priority: 25, item: 'GUARDIAN;3', why: noMarket(ctx) ? 'До 30 Enchanting Wisdom. Выпадает в Superpairs.' : 'До 30 Enchanting Wisdom. Выпадает в Superpairs или покупается на аукционе.' });
 
   const status = lvl >= 50 ? 'done' : lvl >= 10 ? 'progress' : 'start';
   const summary = lvl < 10

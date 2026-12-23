@@ -1,4 +1,7 @@
 {
+ "Советы гайдов для профилей без Bazaar": "Guide tips for profiles without the Bazaar",
+ "На Ironman, Stranded и Bingo гайды Mining, Enchanting, Garden и [Trophy Fishing](guides/trophy) — без Bazaar.": "On Ironman, Stranded and Bingo the Mining, Enchanting, Garden and [Trophy Fishing](guides/trophy) guides skip the Bazaar.",
+ "Книги Charm для лавовой удочки выпадают при рыбалке, а до V сводятся на Anvil.": "Charm books for the lava rod drop while fishing and combine on an Anvil up to V.",
  "Карточка профиля рисуется без зависаний": "Profile card no longer gets stuck",
  "Исправлен сбой, из-за которого [карточка профиля](overview#share) не показывала выбранные плитки и не сохранялась.": "Fixed a bug that kept the [profile card](overview#share) from showing the chosen tiles and being saved.",
  "График цен стал проще": "Simpler price chart",

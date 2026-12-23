@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-nobazaar', date: '2026-12-23', kind: 'fix', title: 'Советы гайдов для профилей без Bazaar',
+    items: [
+      'На Ironman, Stranded и Bingo гайды Mining, Enchanting, Garden и [Trophy Fishing](guides/trophy) — без Bazaar.',
+      'Книги Charm для лавовой удочки выпадают при рыбалке, а до V сводятся на Anvil.',
+    ],
+  },
+  {
     id: '2026-12-23-luck', date: '2026-12-23', kind: 'fix', title: 'Magic Find в доходе считается верно',
     items: [
       'У Slayers, мобов, червей и гоблинов в [Заработке](money) Magic Find увеличивает весь дроп, а не только редкий.',

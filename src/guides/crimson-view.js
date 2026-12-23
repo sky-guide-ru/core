@@ -106,12 +106,12 @@ export function repWaysView({ faction = null }) {
 
 // Награды квестов по рангу (вики, Faction Quests): репутация, опыт Combat, Bits
 const QUEST_REWARDS = [['S', 125, 20000, 60], ['A', 100, 15000, 50], ['B', 75, 10000, 40], ['C', 50, 5000, 30], ['D', 30, 2000, 20]];
-export function questsView({ f = null }) {
+export function questsView({ f = null, market = true }) {
   return {
     type: 'tiles', size: 'sm',
     head: QUEST_REWARDS.map(([r, rep]) => ({ label: tx`ранг ${r}`, value: tx`+${rep}` })),
     items: [
-      ...QUEST_TYPES.map(q => ({ key: q.name, name: q.name, text: q.name === 'Rescue' && f ? tx`${q.text} Тебе — ${f.rescue}.` : q.text })),
+      ...QUEST_TYPES.map(q => { const t = !market && q.textNoMarket ? q.textNoMarket : q.text; return { key: q.name, name: q.name, text: q.name === 'Rescue' && f ? tx`${t} Тебе — ${f.rescue}.` : t }; }),
       { key: 'rewards', name: 'Награды по рангу', facts: QUEST_REWARDS.map(([r, rep, xp, bits]) => [tx`Ранг ${r}`, tx`+${rep} репутации · ${num(xp)} опыта Combat · ${bits} Bits`]), hint: 'Сверх этого случайный предмет: Compact Ooze, Corrupted Fragment, Hallowed Skull, Leather Cloth и другие материалы острова.' },
     ],
   };

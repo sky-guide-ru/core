@@ -1,6 +1,7 @@
 // Гайд Garden: уровни и что они открывают, участки, Crop Upgrades, Visitors, Composter, Pests и пылесосы,
 // Greenhouse и мутации, Garden Chips. Про Farming Fortune, инструменты и броню — гайд Farming (farming.js).
 // Разбор профиля общий с Farming (farming-view.js → farmState), блоки — garden-view.js.
+import { noMarket } from './catalog-kit.js';
 import { equipSection } from './equipment.js';
 import { fmt, short, plural, ladderPos, howText, topNext } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
@@ -41,7 +42,7 @@ export default {
       const sp = st.comp.find(r => r.k === 'speed'), md = st.comp.find(r => r.k === 'multi_drop');
       next.push({
         title: gl.level >= 4 ? tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}, Multi Drop ${md.lvl}/${md.max}` : tx`Прокачай Composter: Speed ${sp.lvl}/${sp.max}`, priority: sp.lvl < 10 ? 58 : 36,
-        why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Brass + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
+        why: tx`Composter сам делает Compost из органики и топлива: им платишь за участки${noMarket(ctx) ? '' : tx`, а лишнее продаёшь на Bazaar${ctx.price('COMPOST') ? tx` (Compost ~${short(ctx.price('COMPOST'))})` : ''}`}. ${sp.next ? tx`Следующий Speed: ${fmt(sp.next.copper)} Brass + ${Object.entries(sp.next.items || {}).map(([i, k]) => tx`${k}× ${ctx.name(i.toUpperCase())}`).join(', ')}.` : ''}`,
       });
     }
     if (st.visitors.length) {
@@ -70,7 +71,7 @@ export default {
       items: [
         { title: 'Visitors каждый день', text: 'Visitors приходят сами (до 5 в очереди). Это главный источник Brass и опыта Garden; редкие Visitors дают ценные дропы.', current: st.visitors.length > 0 },
         { title: 'Crop Upgrades и участки', text: tx`Brass → Crop Upgrades (+5 Fortune за уровень, максимум ${st.maxUpg}). Compost → новые участки.`, done: !st.notMax.length && st.plots.have >= st.plots.total },
-        { title: 'Composter', text: 'Прокачай Speed и Multi Drop: пассивный Compost на участки и на продажу.', done: !st.compLow.length },
+        { title: 'Composter', text: noMarket(ctx) ? 'Прокачай Speed и Multi Drop: пассивный Compost на участки.' : 'Прокачай Speed и Multi Drop: пассивный Compost на участки и на продажу.', done: !st.compLow.length },
         { title: 'Pests', text: 'Pests: пылесос, Sprayonator и Hedgehog. Pest-дропы продаются, а за Pests Pesthunter Phillip продаёт снаряжение Pesthunter’s.' },
         { title: 'Greenhouse', text: 'С Garden 7: растения растут и без тебя, а мутации дают Ethereal Vine и материалы для чипов и снаряжения.' },
         { title: 'Garden Chips', text: 'Постоянные бонусы к Farming: чипы включаются один раз и качаются за Sowdust.' },
@@ -104,14 +105,14 @@ export default {
     sections.push({
       kind: 'table', news: 'visitors', title: 'Visitors',
       note: guest ? 'Гости приходят в Garden с просьбами. За каждую дают Brass, Garden XP и Farming XP.'
-        : tx`Кто ждёт прямо сейчас и сколько стоит купить просьбу на Bazaar. Обслужено всего: ${fmt(g.visitorsServed || 0)}.`,
+        : noMarket(ctx) ? tx`Кто ждёт прямо сейчас. Обслужено всего: ${fmt(g.visitorsServed || 0)}.` : tx`Кто ждёт прямо сейчас и сколько стоит купить просьбу на Bazaar. Обслужено всего: ${fmt(g.visitorsServed || 0)}.`,
       columns: ['Гость', 'Просит'], rows: st.visitors.map(v => [prettyNpc(v.npc), v.wants.map(w => tx`${fmt(w.amount)}× ${ctx.name(w.id)}`).join(', ') || '—']), view: vv,
     });
 
     const cv = composterView(ctx, st);
     sections.push({
       kind: 'table', news: 'composter', title: 'Composter',
-      note: 'Composter превращает культуры и другую органику в Compost и тратит топливо, например Biofuel. Compost идёт на участки и продаётся на Bazaar.',
+      note: noMarket(ctx) ? 'Composter превращает культуры и другую органику в Compost и тратит топливо, например Biofuel. Compost идёт на новые участки.' : 'Composter превращает культуры и другую органику в Compost и тратит топливо, например Biofuel. Compost идёт на участки и продаётся на Bazaar.',
       columns: ['Улучшение', 'Уровень'], rows: st.comp.map(r => [r.k, `${r.lvl}/${r.max}`]), view: cv,
     });
 

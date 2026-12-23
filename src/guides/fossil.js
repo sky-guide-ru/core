@@ -2,6 +2,7 @@
 // формы окаменелостей с подсказкой по проценту, выгода «открыть или продать» и Chisel игрока.
 // Сверено 28.11.2026: hypixelskyblock.minecraft.wiki (Fossil_Excavator, Fossils, Chisels, Dr._Stone, Suspicious_Scrap);
 // формы фигур — из решателя SkyHanni (FossilType.kt), процент = 1 / число клеток, как пишет игра.
+import { noMarket } from './catalog-kit.js';
 import { fmt, short, plural, hasItem, ladderPos, cell } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -144,7 +145,8 @@ export function fossilSections(m, ctx) {
   const priced = v.scrap > 0 && v.total > v.fossil;
   const gain = priced ? v.total - v.scrap : 0;
   const gemText = Object.entries(gems).filter(([, x]) => x > 0).map(([g, x]) => tx`${g[0] + g.slice(1).toLowerCase()} +${Math.round(x * 100)}%`).join(', ');
-  sections.push({
+  const nm = noMarket(ctx); // Ironman, Stranded, Bingo: Bazaar закрыт — сравнивать «продать» не с чем
+  if (!nm) sections.push({
     kind: 'table', title: 'Открыть скрап или продать?',
     note: !priced ? 'Цены Bazaar ещё не загрузились.'
       : tx`Сокровища забираются только те, до которых хватило зарядов: с ${haveChisel ? ctx.name(haveChisel.id) : 'Chisel'}${gemText ? tx` (${gemText})` : ''} в среднем ~${fmt1(v.found)} из ~${fmt1(v.onField)}. ${gain > 0
@@ -199,7 +201,10 @@ export function fossilSections(m, ctx) {
 
   // Шаги «Что делать»
   if (lvl >= 7 || (m.mining?.mineshafts || 0) > 0) {
-    if (scrapsOwned > 0 && priced) {
+    if (scrapsOwned > 0 && nm) {
+      next.push({ title: tx`Открой ${fmt(scrapsOwned)} Suspicious Scrap в Fossil Excavator`, priority: 46, item: 'SUSPICIOUS_SCRAP',
+        why: 'Fossil Research Center в Dwarven Base Camp: сокровища раскопки и шанс на окаменелость для Dr. Stone.' });
+    } else if (scrapsOwned > 0 && priced) {
       next.push(gain > 0
         ? { title: tx`Открой ${fmt(scrapsOwned)} Suspicious Scrap в Fossil Excavator`, priority: 46, item: 'SUSPICIOUS_SCRAP',
           why: tx`В среднем ${short(v.total)} с каждого против ${short(v.scrap)} при продаже. Fossil Research Center в Dwarven Base Camp.` }

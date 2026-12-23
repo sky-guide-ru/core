@@ -6,6 +6,7 @@ import { petLadderSection, petNextStep } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { fmt, short, plural, hasItem, ladderPos, howText, constants, cell, tone, topNext, lc } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
+import { noMarket } from './catalog-kit.js';
 import { fossilSections } from './fossil.js';
 import { NUCLEUS_CRYSTALS, OTHER_CRYSTALS } from './crystals.js';
 import { corpseGuide } from './corpses.js';
@@ -283,7 +284,8 @@ export default {
 
     // Заработок: методы из модуля цен с тегом «Добыча»
     const methods = (ctx.analysis?.methods || []).filter(x => x.tag === 'Mining' || /gem|forge|mining/i.test(x.id || ''));
-    sections.push({
+    // Доход считается продажей на Bazaar и аукционе: Ironman, Stranded и Bingo туда не продают — блок не показываем
+    if (!noMarket(ctx)) sections.push({
       kind: 'table', title: 'Заработок добычей',
       note: 'Доход по живым ценам Bazaar и аукциона, если модуль цен уже посчитал. Ориентиры — при хорошей экипировке.',
       columns: ['Способ', 'Монет в час', 'Как'],

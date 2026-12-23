@@ -6,6 +6,7 @@ import { isEn } from '../../i18n/lang.js';
 import { LEVEL_SHARDS, SYPHON_LEVEL, HUNT_XP, RARITY_RU, CATEGORY_RU, TOOLS, SOURCES, RENAMED, sourceText, PRIORITY, PRIORITY_FOCUS_RU, DAVID_TRACKS, CLOAK_RARITY } from './hunting-data.js';
 import { fmt, short, plural, cell, hasItem } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
+import { noMarket } from './catalog-kit.js';
 import { stepsView } from './slayer-view.js';
 import { huntStatsView, basicsView, methodsView, toolsView, myAttrsView, priorityView, levelsView, fusionView, shardListView, shardMoneyView, huntStages } from './hunting-view.js';
 
@@ -121,7 +122,7 @@ function davidCloak(ctx, hunts, stacks, mine) {
         near: r.need != null && left / Math.max(1, r.need - prev) <= 0.34,
         left: r.need == null ? 'максимум' : tx`ещё ${fmt(left)} · ${fmt(r.have)}/${fmt(r.need)}`,
         give: r.nextReward ? shortReward(r.nextReward) + (r.t.rarity?.[r.done] ? tx`, ${RARITY_EN[r.t.rarity[r.done]]}` : '') : rewardText(r.max),
-        how: r.t.how,
+        how: noMarket(ctx) && r.t.howNoMarket ? r.t.howNoMarket : r.t.how,
         // Следующие 3 вехи: сколько нужно и что дадут
         steps: r.t.need.slice(r.done, r.done + 3).map((n, k) => ({
           roman: ROMAN[r.done + k], need: fmt(n),
@@ -150,7 +151,7 @@ function davidCloak(ctx, hunts, stacks, mine) {
   if (open.length) {
     const { r, left } = open[0];
     next.push({ priority: 48, title: tx`David's Cloak: веха ${ROMAN[r.done]} «${r.t.ru}» — ещё ${fmt(left)}`,
-      why: tx`Даст ${rewardText(r.nextReward)}. ${r.t.how}`, item: 'DAVIDS_CLOAK' });
+      why: tx`Даст ${rewardText(r.nextReward)}. ${noMarket(ctx) && r.t.howNoMarket ? r.t.howNoMarket : r.t.how}`, item: 'DAVIDS_CLOAK' });
   }
   if (owned && tortoise && tLevel < 10) {
     next.push({ priority: 30, title: tx`Cloak Improvement ${tLevel}/10: до +10 True Defense плащу`, why: 'Атрибут осколка Tortoise (Legendary, водный, извлекать с Hunting 20).', item: tortoise.id });
@@ -191,7 +192,7 @@ function build(m, ctx) {
   if (spare.length) {
     const val = spare.reduce((s, b) => s + price(b.sh) * b.owned, 0);
     next.push({ priority: 45, title: tx`Лишние осколки: ${spare.reduce((s, b) => s + b.owned, 0)} шт. для атрибутов на максимуме`,
-      why: tx`${spare.slice(0, 4).map(b => tx`${b.sh.shard} ×${b.owned}`).join(', ')}. Продай на Bazaar${val ? tx` (≈${short(val)})` : ''} или пусти в фьюжн у Fusion Machine в Tangleburg.` });
+      why: tx`${spare.slice(0, 4).map(b => tx`${b.sh.shard} ×${b.owned}`).join(', ')}. ${noMarket(ctx) ? 'Пусти их в фьюжн' : tx`Продай на Bazaar${val ? tx` (≈${short(val)})` : ''} или пусти в фьюжн`} у Fusion Machine в Tangleburg.` });
   }
 
   // Что качать первым: стиль игры по числу охот и навыкам

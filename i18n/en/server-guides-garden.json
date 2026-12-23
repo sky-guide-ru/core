@@ -30,5 +30,10 @@
  "Кнопка «Схема посадки» в плитке показывает раскладку: в золотой клетке вырастет мутация, вокруг — что посадить. Соседей можно менять местами.": "The \"Planting diagram\" button on a tile shows the layout: the mutation grows in the gold cell, plant the rest around it. Neighbours can swap places.",
  "{0}Осталось {1} Garden XP: его дают Visitors и вехи культур. Вещи с требованием уровня — в блоке «Что открывают уровни Garden».": "{0}{1} Garden XP to go: it comes from Visitors and crop milestones. Items that need the level are in the “What Garden levels unlock” block.",
  "Откроет: {0}. ": "Unlocks: {0}. ",
- "Прокачай Composter: Speed {0}/{1}": "Upgrade the Composter: Speed {0}/{1}"
+ "Прокачай Composter: Speed {0}/{1}": "Upgrade the Composter: Speed {0}/{1}",
+ "Composter сам делает Compost из органики и топлива: им платишь за участки{0}. {1}": "The Composter makes Compost from organic matter and fuel: you pay for plots with it{0}. {1}",
+ ", а лишнее продаёшь на Bazaar{0}": ", and sell the surplus on the Bazaar{0}",
+ "Прокачай Speed и Multi Drop: пассивный Compost на участки.": "Upgrade Speed and Multi Drop: passive Compost for plots.",
+ "Кто ждёт прямо сейчас. Обслужено всего: {0}.": "Who is waiting right now. Served in total: {0}.",
+ "Composter превращает культуры и другую органику в Compost и тратит топливо, например Biofuel. Compost идёт на новые участки.": "The Composter turns crops and other organic matter into Compost and burns fuel such as Biofuel. Compost goes to new plots."
 }

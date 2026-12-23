@@ -57,5 +57,9 @@
  "{0} Essence: возьми {1}": "{0} Essence: take {1}",
  "{0}. Есть {1}{2}.": "{0}. You have {1}{2}.",
  ", хватит ещё на {0}": ", enough for {0} more",
- "; по карману ещё {0} {1}": "; {0} more {1} affordable"
+ "; по карману ещё {0} {1}": "; {0} more {1} affordable",
+ "Essence на этом профиле только своя: Bazaar закрыт.": "On this profile Essence is only what you earn yourself: the Bazaar is closed.",
+ "«Перки» — сколько перков магазина прокачано до конца.": "“Perks” shows how many shop perks are fully upgraded.",
+ "Нажми на Essence — откроется её карточка в вики.": "Tap an Essence to open its wiki card.",
+ "Своя Essence": "Your own Essence"
 }

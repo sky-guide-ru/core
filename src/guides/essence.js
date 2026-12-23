@@ -3,6 +3,7 @@
 import { analyzeEssence } from '../stash/index.js';
 import { fmt, short, plural, cell, topNext } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
+import { noMarket } from './catalog-kit.js';
 import { essenceStatsView, essenceTypesView, essenceInfoView, perksView, starsView, floorEssenceView, essenceWays } from './essence-view.js';
 import { linesView } from './dungeon-view.js';
 
@@ -55,25 +56,25 @@ export function build(m, ctx) {
       'Essence — валюта для улучшений. Она не занимает места в инвентаре: лежит на счёте профиля, у каждого вида — свой (максимум 2 млрд каждого).',
       'Главное применение — звёзды на предметах (✪). Каждая звезда даёт +2% к статам предмета, а данжевым предметам внутри Catacombs — +10% за звезду. Обычно звёзд 5; броня Kuudra и оружие Crimson Isle за Crimson Essence получают их до 10, а Infernal — до 15.',
       'Второе применение — магазины Essence (Essence Shop): перки, которые покупаются один раз и действуют навсегда. Самые полезные — Forbidden-перки за Wither Essence: статы везде, не только в данже.',
-      'На Bazaar Essence покупается только с Catacombs 20. Исключение — Forest Essence: её можно купить сразу.',
+      noMarket(ctx) ? 'Essence на этом профиле только своя: Bazaar закрыт.' : 'На Bazaar Essence покупается только с Catacombs 20. Исключение — Forest Essence: её можно купить сразу.',
       'Звёзды ставят в меню Essence Crafting (NPC Malik). Звёзды остаются на предмете: продаёшь предмет — Essence уходит вместе с ним (и предмет со звёздами стоит дороже).',
   ];
   if (v1) { const st = essenceStatsView(ctx, e); sections.push({ kind: 'table', title: 'Essence в цифрах', columns: ['', ''], rows: st.facts, view: st }); }
-  sections.push(view({ kind: 'text', title: 'Что такое Essence', text: what }, linesView(what, ['Что это', 'Звёзды', 'Перки', 'Bazaar', 'Где ставят звёзды'])));
+  sections.push(view({ kind: 'text', title: 'Что такое Essence', text: what }, linesView(what, ['Что это', 'Звёзды', 'Перки', noMarket(ctx) ? 'Своя Essence' : 'Bazaar', 'Где ставят звёзды'])));
 
   sections.push(view({
     kind: 'table', news: 'essence', title: 'Твои Essence',
-    note: 'Цена — мгновенная продажа на Bazaar. «Перки» — сколько перков магазина прокачано до конца.',
-    columns: ['Essence', 'Есть', 'Стоит', 'Перки', 'Осталось на перки', 'Можно купить сейчас'],
+    note: noMarket(ctx) ? '«Перки» — сколько перков магазина прокачано до конца.' : 'Цена — мгновенная продажа на Bazaar. «Перки» — сколько перков магазина прокачано до конца.',
+    columns: ['Essence', 'Есть', ...(noMarket(ctx) ? [] : ['Стоит']), 'Перки', 'Осталось на перки', 'Можно купить сейчас'],
     rows: e.types.map(t => [
       cell(tx`${t.ru} Essence`, { item: t.id }),
       cell(fmt(t.amount), { tone: t.amount ? undefined : 'muted' }),
-      t.value ? short(t.value) : '—',
+      ...(noMarket(ctx) ? [] : [t.value ? short(t.value) : '—']),
       t.perks.length ? cell(tx`${t.perkDone} / ${t.perks.length}`, { tone: t.perkDone === t.perks.length ? 'good' : undefined }) : '—',
       t.perkLeft ? fmt(t.perkLeft) : cell('всё', { tone: 'good' }),
       t.buyable ? cell(tx`${t.buyable} ${plural(t.buyable, 'уровень', 'уровня', 'уровней')}`, { tone: 'good' }) : '—',
     ]),
-  }, { ...essenceTypesView(ctx, e), note: 'Цена — мгновенная продажа на Bazaar. Нажми на Essence — откроется её карточка в вики.' }));
+  }, { ...essenceTypesView(ctx, e), note: noMarket(ctx) ? 'Нажми на Essence — откроется её карточка в вики.' : 'Цена — мгновенная продажа на Bazaar. Нажми на Essence — откроется её карточка в вики.' }));
   const cataTop = [7, 6, 5, 4, 3, 2, 1].find(f => Number(m.dungeons?.masterFloors?.[f]) > 0);
   const fTop = [7, 6, 5, 4, 3, 2, 1].find(f => Number(m.dungeons?.floors?.[f]) > 0);
   const fe = v1 && floorEssenceView(ctx, { myFloor: m.guest ? null : cataTop ? `M${cataTop}` : fTop ? `F${fTop}` : null });
