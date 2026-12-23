@@ -2,6 +2,7 @@
 // (web/src/guides/blocks/Blocks.jsx). rows/text/items секций остаются запасным видом для SEO-страниц и старых клиентов.
 import { tx } from '../../i18n/msg.js';
 import { fmt, short, plural, hasItem, howText } from './gathering-util.js';
+import { collProgress } from '../market/requirements.js';
 
 const TAG = {
   best: { text: 'лучшее', tone: 'good' },
@@ -190,25 +191,21 @@ const cleanUnlock = u => u.replace(/ Recipes?$/, '').replace(/^\+6 Accessory Bag
 
 export function earlyCollectionsView(res, m, guest) {
   const items = res?.collections?.MINING?.items || {};
-  const own = m?.collections || {};
-  const unlocked = {};
-  for (const x of m?.unlockedCollTiers || []) { const r = /^(.+)_(\d+)$/.exec(x); if (r) unlocked[r[1]] = Math.max(unlocked[r[1]] || 0, Number(r[2])); }
   const out = [];
   for (const id of EARLY_COLLECTIONS) {
     const c = items[id];
     if (!c?.tiers?.length) continue;
     const tiers = c.tiers.slice().sort((a, b) => a.tier - b.tier);
-    const amount = Number(own[id] || 0);
-    let tier = unlocked[id] || 0;
-    for (const t of tiers) if (amount >= t.amountRequired) tier = Math.max(tier, t.tier);
     const max = c.maxTiers || tiers.length;
+    const have = guest ? null : collProgress(m, id, tiers.map(t => t.amountRequired)); // null — API коллекций закрыт
+    const tier = Math.min(max, have?.tier || 0);
     const lines = tiers.map(t => {
       const names = t.unlocks.filter(u => !/SkyBlock XP/.test(u) && !/Minion Recipes?$/.test(u)).map(cleanUnlock);
       return names.length ? `${ROMAN[t.tier] || t.tier} · ${names.join(', ')}` : null;
     }).filter(Boolean);
     out.push({
       key: id, name: c.name,
-      ...(guest ? {} : { chip: { text: tx`тир ${tier} из ${max}`, tone: tier >= max ? 'good' : 'muted' }, state: tier >= max ? 'done' : undefined }),
+      ...(!have ? {} : { chip: { text: tx`тир ${tier} из ${max}`, tone: tier >= max ? 'good' : 'muted' }, state: tier >= max ? 'done' : undefined }),
       list: lines,
     });
   }

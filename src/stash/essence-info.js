@@ -168,7 +168,7 @@ export const PERK_NAME_RU = {
   flat_damage_vs_ender: 'Один удар',
   mana_after_ender_kill: 'Подзарядка',
   fero_vs_dragons: 'Рождённый яростью',
-  inc_zealots_odds: 'Удача на зилотов',
+  inc_zealots_odds: 'Удача на Zealot',
   combat_wisdom_in_end: 'Тренировка в Крае',
   edrag_cd: 'Драконья сила',
   dragon_reforges_buff: 'Двуглавый удар',

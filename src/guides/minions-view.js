@@ -9,6 +9,7 @@ import { tx } from '../../i18n/msg.js';
 import { card, nameOf } from './catalog-kit.js';
 import { fmt, short, plural, hasItem, bestPet } from './gathering-util.js';
 import { roman, SLOT_STEPS, COMMUNITY_SLOTS_MAX } from '../minions/index.js';
+import { collTier } from '../collections/index.js';
 
 const SKILLS = ['farming', 'mining', 'combat', 'foraging', 'fishing', 'other'];
 const SKILL_TITLE = { farming: 'Farming', mining: 'Mining', combat: 'Combat', foraging: 'Foraging', fishing: 'Fishing', other: 'Особые' };
@@ -94,14 +95,6 @@ export function minionIndex(cat) {
   return out.sort((a, b) => SKILLS.indexOf(a.skill) - SKILLS.indexOf(b.skill) || a.name.localeCompare(b.name));
 }
 
-/** Тир коллекции игрока: в коопе коллекция общая, поэтому смотрим открытые тиры, а не свой вклад */
-export function collTier(m, item) {
-  const tiers = (m?.unlockedCollTiers || []).filter(t => t.startsWith(`${item}_`)).map(t => Number(t.slice(item.length + 1))).filter(Number.isFinite);
-  const known = (m?.unlockedCollTiers || []).length || Object.keys(m?.collections || {}).length;
-  if (!known) return null;
-  return { tier: Math.max(0, ...tiers), amount: Math.max(Number(m?.collections?.[item] || 0), Number(m?.coop?.collections?.[item] || 0)) };
-}
-
 /** «В цифрах»: слоты, уникальные крафты, слоты у Elizabeth, типы на максимуме */
 export function minionStatsView(ctx, a) {
   const max = SLOT_STEPS[SLOT_STEPS.length - 1][1] + COMMUNITY_SLOTS_MAX;
@@ -163,7 +156,7 @@ export function typesView(ctx, list, a, { guest = false } = {}) {
     const have = t.coll && !guest ? collTier(ctx.m, t.coll.item) : null;
     const locked = !top && t.coll && have && have.tier < t.coll.tier;
     const facts = [];
-    if (t.reqText) facts.push([tx`Рецепт`, locked ? tx`${t.reqText}: ${fmt(have.amount)} из ${fmt(t.coll.amount)}` : t.reqText]);
+    if (t.reqText) facts.push([tx`Рецепт`, locked && have.seen ? tx`${t.reqText}: ${fmt(have.amount)} из ${fmt(t.coll.amount)}` : t.reqText]);
     if (own?.speed) facts.push([tx`Действие`, tx`раз в ${String(own.speed).replace('.', ',')} с`]);
     if (own?.perDay) facts.push([tx`В сутки`, tx`~${short(own.perDay)}`]);
     if (own?.missing?.length) facts.push([tx`Пропущены тиры`, own.missing.map(roman).join(', ')]);

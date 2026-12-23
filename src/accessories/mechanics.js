@@ -6,6 +6,7 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from '../guides/combat/util.js';
 import { noMarket } from '../guides/catalog-kit.js';
 import { guideCtx, linkTiles } from '../guides/index.js';
+import { collTier } from '../collections/index.js';
 import { powerScale, maxwellAnalysis } from '../analysis/maxwell.js';
 import { TUNING_PER_POINT, TUNING_RU } from '../analysis/wealth-data.js';
 
@@ -99,9 +100,10 @@ export const jacobusCost = k => (k < 1 ? 0 : k === 1 ? 100_000 : k === 2 ? 250_0
 export function slotsView(ctx) {
   const m = ctx.m || {};
   const guest = hidden(ctx);
-  const red = n(m.collections?.REDSTONE);
-  const tier = REDSTONE.filter(t => red >= t[1]).at(-1) || null;
-  const nextTier = REDSTONE.find(t => red < t[1]) || null;
+  const seenRed = guest ? null : collTier(m, 'REDSTONE'); // null — API коллекций закрыт: личных цифр нет
+  const red = seenRed || { tier: 0 };
+  const tier = REDSTONE.filter(t => red.tier >= t[0]).at(-1) || null;
+  const nextTier = REDSTONE.find(t => red.tier < t[0]) || null;
   const bought = n(m.bagUpgrades);
   const count = n(ctx.analysis?.acc?.count);
   const known = 18 + (tier ? tier[2] : 0) + bought * 2;
@@ -112,8 +114,8 @@ export function slotsView(ctx) {
       { key: 'base', name: tx`С самого начала`, value: '18' },
       {
         key: 'redstone', icon: 'REDSTONE', name: tx`Коллекция Redstone`, value: tx`до +48`,
-        ...(guest ? {} : { chip: tier ? { text: tx`+${tier[2]}`, tone: nextTier ? 'muted' : 'good' } : { text: 'нет', tone: 'muted' }, state: nextTier ? undefined : 'done', bar: (tier ? tier[2] : 0) / 48 }),
-        facts: guest || !nextTier ? [[tx`Redstone 9`, tx`250 000 Redstone`]] : [[tx`Следующие +6`, tx`Redstone ${nextTier[0]}: ${num(red)} из ${num(nextTier[1])}`]],
+        ...(!seenRed ? {} : { chip: tier ? { text: tx`+${tier[2]}`, tone: nextTier ? 'muted' : 'good' } : { text: 'нет', tone: 'muted' }, state: nextTier ? undefined : 'done', bar: (tier ? tier[2] : 0) / 48 }),
+        facts: !seenRed || !nextTier ? [[tx`Redstone 9`, tx`250 000 Redstone`]] : [[tx`Следующие +6`, red.seen ? tx`Redstone ${nextTier[0]}: ${num(red.amount)} из ${num(nextTier[1])}` : tx`Redstone ${nextTier[0]}`]],
         text: tx`По +6 слотов за уровни коллекции со 2-го по 9-й.`,
       },
       {

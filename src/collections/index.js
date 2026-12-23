@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tx } from '../../i18n/msg.js';
+import { collProgress } from '../market/requirements.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 let snapshot = null;
@@ -82,6 +83,22 @@ function minionGenFor(name, items) {
   return gen;
 }
 
+let thresholds = null, thresholdsOf = null;
+/** Пороги тиров коллекции [100, 250, …] из ресурса Hypixel (или снимка) */
+function tiersOf(id) {
+  const res = collectionsResource();
+  if (thresholdsOf !== res) {
+    thresholdsOf = res; thresholds = new Map();
+    for (const cat of Object.values(res.collections || {})) for (const [k, it] of Object.entries(cat.items || {})) {
+      thresholds.set(k, (it.tiers || []).slice().sort((a, b) => a.tier - b.tier).map(t => t.amountRequired));
+    }
+  }
+  return thresholds.get(id) || [];
+}
+
+/** Тир и количество коллекции игрока (collProgress) с порогами из ресурса Hypixel */
+export const collTier = (m, id, tiers = tiersOf(id)) => collProgress(m, id, tiers);
+
 /**
  * Разбор коллекций игрока.
  * @param m участник из parseMember (collections, unlockedCollTiers, coop)
@@ -116,7 +133,7 @@ export function analyzeCollections(m, o = {}) {
       const prevReq = tiers.find(t => t.tier === tier)?.amountRequired || 0;
       const entry = {
         id, cat: catId, name: it.name, icon: collectionItemId(id),
-        amount, mine, coopShare: coopCols && amount ? mine / amount : null,
+        amount, seen: amount >= prevReq, mine, coopShare: coopCols && amount ? mine / amount : null,
         tier, max, maxed: tier >= max,
         next: nextT ? {
           tier: nextT.tier, need: nextT.amountRequired, left: Math.max(0, nextT.amountRequired - amount),

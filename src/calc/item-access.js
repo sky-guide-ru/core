@@ -1,6 +1,7 @@
 // Usage requirements, not recipe unlocks. Snapshot: public Hypixel item resource;
 // an instance's lore takes precedence for floor-dependent dungeon drops.
 import DATA from './data/item-requirements.json' with { type: 'json' };
+import { collProgress } from '../market/requirements.js';
 import { wearReqs } from './wear-requirements.js';
 import { tx } from '../../i18n/msg.js';
 import { memberGardenLevel } from './garden-level.js';
@@ -28,8 +29,7 @@ function structured(r, m) {
     }
     case 'CRIMSON_ISLE_REPUTATION': return result(`reputation:${r.faction}`, `${title(r.faction)} ${r.reputation}`, /BARBAR/i.test(r.faction) ? m?.crimson?.barbarianRep : m?.crimson?.mageRep, r.reputation);
     case 'COLLECTION': {
-      const tiers = (m?.unlockedCollTiers || []).filter(t => t.startsWith(`${r.collection}_`)).map(t => Number(t.slice(r.collection.length + 1)));
-      return result(`collection:${r.collection}`, tx`коллекция ${title(r.collection)} ${r.tier}`, m?.unlockedCollTiers ? Math.max(0, ...tiers) : null, r.tier);
+      return result(`collection:${r.collection}`, tx`коллекция ${title(r.collection)} ${r.tier}`, collProgress(m, r.collection)?.tier, r.tier);
     }
     case 'PROFILE_TYPE': return { key: 'profile', text: title(r.profile_type), ok: r.profile_type === 'ISLAND' ? ['island', 'stranded'].includes(m?.gameMode) : String(m?.gameMode || 'normal').toUpperCase() === r.profile_type };
     case 'ANY_OF': case 'ONE_OF': {
