@@ -169,5 +169,13 @@
  "Цены Bazaar прямо сейчас. Материал — это 160 Enchanted брёвен: плитка показывает, выгодно ли перерабатывать или лучше продать Enchanted. Ещё деньги дают редкий лут Tree Gifts и осколки.": "Bazaar prices right now. The material is 160 Enchanted logs: the tile shows whether processing pays off or selling Enchanted is better. Rare Tree Gift loot and Shards also bring money.",
  "В этом режиме Bazaar закрыт: брёвна идут на своё снаряжение, а не на продажу.": "The Bazaar is closed in this mode: logs go into your own gear, not for sale.",
  "Деревья Galatea и Sweep, топоры и броня, Heart of the Forest, осколки, Starlyn Contests, Tree Gifts и деньги с брёвен": "Galatea trees and Sweep, axes and armor, Heart of the Forest, Shards, Starlyn Contests, Tree Gifts and money from logs",
- "До следующего уровня {0} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria); каждый уровень — новый ряд перков и токены.": "{0} HotF XP to the next level. XP comes from Tree Gifts on Galatea and Starlyn Contests (Agatha and Miria); each level is a new row of perks and tokens."
+ "До следующего уровня {0} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria); каждый уровень — новый ряд перков и токены.": "{0} HotF XP to the next level. XP comes from Tree Gifts on Galatea and Starlyn Contests (Agatha and Miria); each level is a new row of perks and tokens.",
+ "У тебя HotF {0}, а токены ещё не потрачены. Начни с {1}: это сразу больше брёвен и Tree Gifts.": "You have HotF {0}, but no tokens spent yet. Start with {1}: more logs and Tree Gifts right away.",
+ "Вкладывай Whispers: {0}": "Spend Whispers: {0}",
+ "{0}{1}. Forest Whispers — с Fig и Mangrove, Desert Whispers — с Helix.": "{0}{1}. Forest Whispers come from Fig and Mangrove, Desert Whispers from Helix.",
+ "Перки сборки «{0}», которые ещё не докачаны: ": "Perks of the “{0}” build that are not maxed yet: ",
+ "Подними Heart of the Forest до {0}: откроет {1}": "Raise Heart of the Forest to {0}: unlocks {1}",
+ "{0}До следующего уровня {1} опыта HotF. Опыт дают Tree Gifts на Galatea и Starlyn Contests (Agatha и Miria).": "{0}{1} HotF XP to the next level. HotF XP comes from Tree Gifts on Galatea and Starlyn Contests (Agatha and Miria).",
+ "Это перки сборки «{0}» на следующем ряду, плюс 2 токена. ": "These are perks of the “{0}” build on the next tier, plus 2 tokens. ",
+ "Подними Heart of the Forest до {0}: откроет {1}{2}": "Raise Heart of the Forest to {0}: unlocks {1}{2}"
 }
