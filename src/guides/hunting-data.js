@@ -168,7 +168,7 @@ export const PRIORITY = [
   { shard: 'Barbarian Duke X', focus: 'combat', why: 'больше урона в ближнем бою' },
   { shard: 'Power Dragon', focus: 'combat', why: 'больше урона по боссам и мини-боссам' },
   { shard: 'Zombie Soldier', focus: 'combat', why: 'урон по нежити: Revenant, данжи' },
-  { shard: 'Bruiser', focus: 'combat', why: 'урон по Эндерам: Voidgloom, зилоты' },
+  { shard: 'Bruiser', focus: 'combat', why: 'урон по Эндерам: Voidgloom, Zealot' },
   { shard: 'Flaming Spider', focus: 'combat', why: 'урон по паукам: Tarantula' },
   { shard: 'Flare', focus: 'combat', why: 'урон по огненным мобам: Inferno, Kuudra' },
   { shard: 'Inferno Demonlord', focus: 'combat', why: 'Bonus Attack Speed' },

@@ -1,7 +1,8 @@
 // Блоки гайдов Minions и Bestiary на справочнике: типы миньонов, Tier XII, улучшения, редкий дроп семейств.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { minionIndex, collTier, tierTwelveView, modifiersView, typesView, ladderView } from '../src/guides/minions-view.js';
+import { minionIndex, tierTwelveView, modifiersView, typesView, ladderView } from '../src/guides/minions-view.js';
+import { collTier } from '../src/collections/index.js';
 import { bestiaryIndex, rareDropsView, familiesView } from '../src/guides/bestiary-view.js';
 import { minionSlots, SLOT_STEPS } from '../src/minions/index.js';
 

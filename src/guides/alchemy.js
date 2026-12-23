@@ -8,6 +8,7 @@ import { tx } from '../../i18n/msg.js';
 import { extractRecipes, marketId, ahNet } from '../market/util.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { ownedCount } from '../lib/owned.js';
+import { collTier } from '../collections/index.js';
 import { estimateFarmingFortune } from '../market/methods.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -218,7 +219,8 @@ export function build(m, ctx) {
     if (typeof u === 'string') return null;
     const c = cols?.get?.(u[0].toLowerCase());
     if (!c?.tiers?.[u[1] - 1] || !m.collections) return null;
-    return Number(m.collections[c.id] || 0) >= c.tiers[u[1] - 1];
+    const have = collTier(m, c.id, c.tiers);
+    return have && have.tier >= u[1];
   };
   const hours = godHours(lvl);
   const sections = [];
@@ -495,13 +497,7 @@ export function build(m, ctx) {
   const potions = potionIndex(ctx.catalog);
   const potView = potionsView(ctx, potions, {
     guest: !!m.guest, active: id => active.has(id === 'true_defense' ? 'true_resistance' : id), god: GOD_EFFECTS.map(e => (e === 'true_resistance' ? 'true_defense' : e)),
-    coll: item => {
-      // Тир надёжнее суммы: в коопе коллекция общая, а в m.collections только свой вклад
-      const tiers = (m.unlockedCollTiers || []).filter(t => t.startsWith(`${item}_`)).map(t => Number(t.slice(item.length + 1))).filter(Number.isFinite);
-      const own = m.collections || {};
-      if (!Object.keys(own).length && !(m.unlockedCollTiers || []).length) return null;
-      return { amount: Math.max(Number(own[item] || 0), Number(m.coop?.collections?.[item] || 0)), tier: Math.max(0, ...tiers) };
-    },
+    coll: item => collTier(m, item),
   });
   if (potView) sections.push({
     kind: 'table', title: 'Все зелья: эффект и как получить', news: 'potions',

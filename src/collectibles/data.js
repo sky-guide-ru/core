@@ -39,7 +39,7 @@ export const ISLANDS = {
   mining_3: { name: 'Dwarven Mines', ru: 'Dwarven Mines',
     tip: 'Большая карта: феи у Royal Palace, Forge, в Cliffside Veins, Rampart\'s Quarry и на ледяных скалах. Ищи и под потолком.' },
   combat_3: { name: 'The End', ru: 'Энд',
-    tip: 'Феи на шипах обсидиана, у Dragon\'s Nest и в Void Sepulture. Зилоты и эндермены мешают — бери броню против Энда.' },
+    tip: 'Феи на шипах обсидиана, у Dragon\'s Nest и в Void Sepulture. Zealot и Enderman мешают — бери броню против Энда.' },
   crimson_isle: { name: 'Crimson Isle', ru: 'Crimson Isle',
     tip: 'Остров огромный и опасный: феи в Dragontail, Scarleton, Stronghold, у вулкана Blazing Volcano и в Burning Desert. Без огнестойкости в лаве не ныряй.' },
   dungeon_hub: { name: 'Dungeon Hub', ru: 'Dungeon Hub',

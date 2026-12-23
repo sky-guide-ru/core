@@ -53,6 +53,24 @@ export function collectionsFromNeu(items) {
 }
 
 /**
+ * Тир и количество коллекции игрока. В коопе тиры общие, а m.collections — только свой вклад,
+ * поэтому тир берём по открытым тирам, количество — по всему коопу.
+ * seen: false — тир открыт, а собранного видно меньше его порога (собирал вышедший из коопа или у соседа
+ * закрыт API): такое количество не показываем, иначе выходит «Emerald IX, 0 из 100».
+ * @param {object} m   участник из parseMember
+ * @param {string} id  id коллекции (EMERALD, INK_SACK:3)
+ * @param {number[]} tiers  пороги тиров
+ * @returns {{ tier: number, amount: number, seen: boolean }|null}  null — API коллекций закрыт
+ */
+export function collProgress(m, id, tiers = []) {
+  if (!(m?.unlockedCollTiers || []).length && !Object.keys(m?.collections || {}).length) return null;
+  const amount = Math.max(Number(m.collections?.[id] || 0), Number(m.coop?.collections?.[id] || 0));
+  const open = (m.unlockedCollTiers || []).filter(t => t.startsWith(`${id}_`)).map(t => Number(t.slice(id.length + 1))).filter(Number.isFinite);
+  const tier = Math.max(0, ...open, tiers.filter(n => amount >= n).length);
+  return { tier, amount, seen: amount >= (tiers[Math.min(tier, tiers.length) - 1] || 0) };
+}
+
+/**
  * @param {string} crafttext
  * @param {object} member  Member из ядра
  * @param {Map<string, { id: string, tiers: number[] }>|null} collections  результат collectionsByName
@@ -74,12 +92,10 @@ export function checkCrafttext(crafttext, member, collections) {
     else if (collections) {
       const c = collections.get(name.toLowerCase());
       if (c) {
-        // надёжнее всего — список открытых тиров из player_data.unlocked_coll_tiers
-        const unlocked = member.unlockedCollTiers || [];
-        const best = unlocked.filter(t => t.startsWith(c.id + '_')).map(t => Number(t.slice(c.id.length + 1))).filter(Number.isFinite);
-        if (best.length) ok = Math.max(...best) >= need;
-        else if (c.tiers?.[need - 1] != null && member.collections) ok = Number(member.collections[c.id] || 0) >= c.tiers[need - 1];
-        else if (unlocked.length) ok = false;
+        // надёжнее всего — открытые тиры; количество — общее с коопом
+        const have = collProgress(member, c.id, c.tiers || []);
+        if (have) ok = have.tier >= need;
+        else if (c.tiers?.[need - 1] != null && member.collections) ok = false;
       }
     }
     if (ok === null) unknown = true;

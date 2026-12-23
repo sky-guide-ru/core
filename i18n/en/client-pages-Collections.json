@@ -46,5 +46,6 @@
  " · твой вклад {0}%": " · your contribution {0}%",
  " и ещё {0}": " and {0} more",
  "только SkyBlock XP": "SkyBlock XP only",
- "Рецепт: {0}": "Recipe: {0}"
+ "Рецепт: {0}": "Recipe: {0}",
+ "для тира {0} нужно {1}": "tier {0} takes {1}"
 }
