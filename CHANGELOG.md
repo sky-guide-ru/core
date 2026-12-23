@@ -3,7 +3,7 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.119
-- catalog/data/feature-facts `paces.DIANA_BURROWS` и catalog/buffs `DIANA_PACE`: темп Mythological Ritual 300–500 нор в час (оценка по сессиям опытных игроков, со ссылкой).
+- catalog/data/feature-facts `paces.DIANA_BURROWS` и catalog/buffs `DIANA_PACE`: темп Mythological Ritual 300–500 нор в час (оценка по сессиям других игроков, со ссылкой).
 - market/methods: Diana считается по модели нор и без своего числа (раньше — ориентир 10–30 млн/ч), темп помечен типичным; своё число нор до 600 (`DIANA_MAX_BURROWS`); разброс — только от темпа, удачу показывает `luckShare`.
 - market/methods/mining: у Crystal Nucleus в разборе шанс и доход цели RNG-метра — уже с метром; `luckShare` — от дохода за вычетом деталей и ключа. `luckShare`, посчитанный способом, важнее доли из разбора.
 - catalog/data/mining-facts `nucleus`: таблица, гарантия, броски и шкалы RNG-метра Crystal Nucleus с вики — вместо копии в market/methods/mining. Исправлено: Gold и Diamond Essence 10 штук (стоял вес 750), Fine Opal не гарантирован, добавлены Lapidary I и Dwarven O's Gemstone Grahams; броски — по Miner's Blessing, High Roller и уровню Mole (`nucleusRolls`).
