@@ -1,5 +1,5 @@
 {
-  "$comment": "Факты NPC, которых нет в NEU (поля узла npc:<id>, только простые значения). Tia the Fairy: вики hypixelskyblock.minecraft.wiki/w/Fairy_Soul и /w/Tia_the_Fairy, сверено 2026-12-12. Узлы fairy_souls:* получают поле exchange → этот NPC. Oringo: вики /w/Traveling_Zoo и /w/Oringo, сверено 2026-12-12 — торгует только во время Traveling Zoo; event → у его npc_shop where: event:<id> и condition.",
+  "$comment": "Факты NPC, которых нет в NEU (поля узла npc:<id>, только простые значения). Tia the Fairy: вики hypixelskyblock.minecraft.wiki/w/Fairy_Soul и /w/Tia_the_Fairy, сверено 2026-12-12. Узлы fairy_souls:* получают поле exchange → этот NPC. Oringo: вики /w/Traveling_Zoo и /w/Oringo, сверено 2026-12-12 — торгует только во время Traveling Zoo; event → у его npc_shop where: event:<id> и condition. strandedMenu: на профиле Stranded NPC вызывается на свой остров через SkyBlock Menu → Island NPCs, значение — условие вызова; NPC без поля в этом меню нет (вики /w/Stranded/NPCs, сверено 2026-12-23). Ещё там Banker (1k в Purse) и Bazaar (SkyBlock Level 7) — без своих узлов.",
   "TIA_THE_FAIRY_NPC": {
     "exchange": "Fairy Souls по 5 штук: за каждый обмен +10 SkyBlock XP",
     "soulsPerExchange": 5,
@@ -11,6 +11,124 @@
   "ORINGO_NPC": {
     "event": "traveling_zoo",
     "condition": "только в Traveling Zoo (Hub, Village; раз в 2 дня 14 ч, на 1 ч): 3 из 6 питомцев, один Legendary по очереди, два случайных Common–Epic",
-    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Traveling_Zoo"
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Traveling_Zoo",
+    "strandedMenu": "6 разных питомцев, только в Traveling Zoo",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "ALCHEMIST_NPC": {
+    "strandedMenu": "без условий",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "AMELIA_NPC": {
+    "strandedMenu": "Social 1",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "ANITA_NPC": {
+    "strandedMenu": "Farming 10 (в Garden — без условий)",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "BAKER_NPC": {
+    "strandedMenu": "без условий, только в New Year Celebration",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "BEA_NPC": {
+    "strandedMenu": "Combat 8",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "BLACKSMITH_NPC": {
+    "strandedMenu": "Combat 5",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "BUILDER_NPC": {
+    "strandedMenu": "без условий",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "CARPENTER_NPC": {
+    "strandedMenu": "хотя бы у одного участника острова ранг VIP или выше",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "EINARY_NPC": {
+    "strandedMenu": "без условий, только в Season of Jerry",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "ELIZABETH_NPC": {
+    "strandedMenu": "Combat 8",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "FEAR_MONGERER_NPC": {
+    "strandedMenu": "Combat 5, только в Spooky Festival",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "GEORGE_NPC": {
+    "strandedMenu": "Taming 20",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "HOPPITY_NPC": {
+    "strandedMenu": "без условий, только в Hoppity's Hunt",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "JACOB_NPC": {
+    "strandedMenu": "Farming 10",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "JACOBUS_NPC": {
+    "strandedMenu": "коллекция Redstone Dust II",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "KAT_NPC": {
+    "strandedMenu": "Taming 10",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "MADDOX_THE_SLAYER_NPC": {
+    "strandedMenu": "Combat 15",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "MALIK_NPC": {
+    "strandedMenu": "без условий",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "MAXWELL_NPC": {
+    "strandedMenu": "коллекция Redstone Dust II",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "MELODY_NPC": {
+    "strandedMenu": "любой Music Disc",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "ODGER_NPC": {
+    "strandedMenu": "Fishing 20",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "PLUMBER_JOE_NPC": {
+    "strandedMenu": "Sponge",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "RODDY_NPC": {
+    "strandedMenu": "без условий",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "ROSETTA_NPC": {
+    "strandedMenu": "Combat 6",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "RUSTY_NPC": {
+    "strandedMenu": "без условий",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "SMITHMONGER_NPC": {
+    "strandedMenu": "коллекция Obsidian X",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "TERRY_NPC": {
+    "strandedMenu": "без условий",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "WEAPONSMITH_NPC": {
+    "strandedMenu": "Combat 4",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "ZOG_NPC": {
+    "strandedMenu": "Taming 15",
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   }
 }

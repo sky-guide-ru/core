@@ -1,4 +1,6 @@
 {
+ "Карточка профиля рисуется без зависаний": "Profile card no longer gets stuck",
+ "Исправлен сбой, из-за которого [карточка профиля](overview#share) не показывала выбранные плитки и не сохранялась.": "Fixed a bug that kept the [profile card](overview#share) from showing the chosen tiles and being saved.",
  "График цен стал проще": "Simpler price chart",
  "На панели графика в [Рынке](market) остались период, вид свечей, покупка и продажа, остальное — в меню «Ещё».": "The chart toolbar in the [Market](market) keeps the period, chart type, buy and sell; the rest is in the “More” menu.",
  "Индикаторы и рисование включаются там же, в блоке «Для опытных».": "Indicators and drawing are turned on there too, under “Advanced”.",
@@ -875,5 +877,8 @@
  "Точнее прибыль мутаций Greenhouse": "More accurate Greenhouse mutation profit",
  "В [прибыли мутаций](greenhouse#profit) Blastberry учитывает соседей, которых уничтожает взрыв при сборе.": "In [mutation profit](greenhouse#profit) Blastberry accounts for the neighbours its explosion destroys on harvest.",
  "Magic Jellybean даёт до ×10 урожая на 120-й стадии, Glasscorn растёт 8 стадий, а не 9.": "Magic Jellybean gives up to ×10 yield at stage 120, Glasscorn grows 8 stages, not 9.",
- "Плитки мутаций в гайде Garden показывают, что растение уничтожает, что нужно для сбора и когда оно ждёт игрока.": "Mutation tiles in the Garden guide show what the plant destroys, what harvesting needs and when it waits for the player."
+ "Плитки мутаций в гайде Garden показывают, что растение уничтожает, что нужно для сбора и когда оно ждёт игрока.": "Mutation tiles in the Garden guide show what the plant destroys, what harvesting needs and when it waits for the player.",
+ "Гайды для профиля Stranded": "Guides for Stranded profiles",
+ "Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.": "Steps in [guides](guides) explain how to summon the right NPC via Island NPCs and show the requirement.",
+ "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable."
 }
