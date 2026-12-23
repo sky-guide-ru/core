@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-diana', date: '2026-12-23', kind: 'fix', title: 'Diana: честный доход с нор',
+    items: [
+      'Доход с норы в гайде [Diana](guides/diana) и в [Заработке](money) учитывает пустую первую нору цепочки.',
+      'Без Griffin мобы из нор помечены как закрытые, у улучшений Griffin у Kat виден нужный Taming.',
+    ],
+  },
+  {
     id: '2026-12-23-blaze', date: '2026-12-23', kind: 'fix', title: 'Точнее готовность к Slayer-боссам',
     items: [
       'Урон [Inferno Demonlord](guides/slayer-blaze) посчитан по нынешним правилам боя, без ошибки в расчёте выживания.',

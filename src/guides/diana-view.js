@@ -26,13 +26,16 @@ export const MYTH_MOBS = [
   { key: 'KING_MINOS', name: 'King Minos', from: 5, weight: 15, main: ['CROWN_OF_GREED', 'SHIMMERING_WOOL'], elusive: true },
 ];
 
-// Сокровища нор: в норе 75% моб и 25% сокровище. coins — монет в среднем с одного сокровища, остальное — шанс вещи (вики, веса)
+// Сокровища нор. Первая нора цепочки — только стрелка к следующей, в остальных 75% моб и 25% сокровище
+// (вики Griffin_Burrows, сверено 23.12.2026). chain — нор в цепочке без Erudite. coins — монет в среднем с одного сокровища, остальное — шанс вещи (вики, веса)
 export const SPADES = [
   { id: 'ANCESTRAL_SPADE', chain: 4, coins: 1953, feather: 0.6667, fragment: 0, braided: 0, top: 25_000 },
   { id: 'ARCHAIC_SPADE', chain: 6, coins: 4899, feather: 0.6334, fragment: 0.0676, braided: 0, top: 250_000 },
   { id: 'DEIFIC_SPADE', chain: 8, coins: 13583, feather: 0.6271, fragment: 0.0931, braided: 0.00031, top: 1_000_000 },
 ];
 export const TREASURE = 0.25;
+/** Доля нор с добычей: первая нора цепочки пустая (стрелка), значит (chain − 1) из chain */
+export const filledShare = sp => ((sp?.chain || 4) - 1) / (sp?.chain || 4);
 
 const MATS = ['GRIFFIN_FEATHER', 'ANCIENT_CLAW', 'ENCHANTED_ANCIENT_CLAW', 'MYTHOS_FRAGMENT', 'BRAIDED_GRIFFIN_FEATHER', 'HILT_OF_REVELATIONS', 'DAEDALUS_STICK', 'MANTI_CORE', 'SHIMMERING_WOOL', 'CROWN_OF_GREED', 'AVARICIOUS_CHALICE', 'BASE_GRIFFIN_UPGRADE_STONE'];
 const SLOTS8 = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS', 'NECKLACE', 'CLOAK', 'BELT', 'BRACELET'];
@@ -105,7 +108,7 @@ export function dianaStatsView(ctx, { g, ritualOn, when, stats, spade, guest }) 
     facts: [], rods: [],
     tiles: [
       { key: 'on', label: tx`ивент`, text: ritualOn ? tx`идёт` : tx`не идёт`, sub: when },
-      { key: 'burrows', label: tx`нор раскопано`, value: stats?.burrows || 0, sub: stats?.chains ? tx`цепочек закончено: ${num(stats.chains)}` : tx`в норе 75% моб и 25% сокровище` },
+      { key: 'burrows', label: tx`нор раскопано`, value: stats?.burrows || 0, sub: stats?.chains ? tx`цепочек закончено: ${num(stats.chains)}` : tx`первая нора — стрелка, дальше 75% моб и 25% сокровище` },
       { key: 'kills', label: tx`мифических мобов убито`, value: stats?.kills || 0, sub: tx`каждый даёт Ancient Claw` },
       { key: 'spade', label: tx`лопата`, text: spade ? nameOf(ctx.catalog, spade.id) : '—', sub: spade ? tx`цепочка до ${spade.chain} нор` : tx`Ancestral Spade у Diana: 5 тыс. и 32 Gold Ingot` },
     ],
@@ -116,6 +119,9 @@ export function dianaStatsView(ctx, { g, ritualOn, when, stats, spade, guest }) 
 export function griffinView(ctx, { g, guest }) {
   const cat = ctx.catalog;
   const kat = new Map(Object.values(cat.sources || {}).filter(s => s.kind === 'kat' && /^GRIFFIN;/.test(s.output)).map(s => [Number(s.output.split(';')[1]), s]));
+  // Taming для улучшения у Kat — из справочника (источник kat: reqNode skill:taming:N)
+  const taming = k => Number(String(k?.reqNode || '').match(/^skill:taming:(\d+)$/)?.[1] || 0);
+  const myTaming = ctx.m?.skills?.taming?.level || 0;
   const dur = sec => (sec >= 86400 ? tx`${Math.round(sec / 86400)} ${plural(Math.round(sec / 86400), 'день', 'дня', 'дней')}` : sec >= 3600 ? tx`${Math.round(sec / 3600)} ч` : tx`${Math.round(sec / 60)} мин`);
   const items = RARITY.map((r, i) => {
     const k = kat.get(i);
@@ -126,11 +132,12 @@ export function griffinView(ctx, { g, guest }) {
     return {
       key: `g${i}`, icon: `GRIFFIN;${i}`, open: `GRIFFIN;${i}`, name: tx`Griffin ${r}`,
       sub: PREFIX[i] ? tx`мобы с приставкой ${PREFIX[i]}` : tx`мобы без приставки`,
-      ...(!guest && i === g ? { state: 'next', chip: { text: tx`ты здесь`, tone: 'good' } } : !guest && i < g ? { state: 'done' } : {}),
+      ...(!guest && i === g ? { state: 'next', chip: { text: tx`ты здесь`, tone: 'good' } } : !guest && i < g ? { state: 'done' }
+        : !guest && k && taming(k) > myTaming ? { chip: { text: tx`нужен Taming ${taming(k)}`, tone: 'warn' } } : {}),
       value: p > 0 ? coins(p) : i === 0 ? tx`25 тыс. у Diana` : undefined,
       facts: [
         [tx`Новые мобы`, MYTH_MOBS.filter(x => x.from === i).map(x => x.name).join(', ')],
-        ...(k ? [[tx`Поднять до неё у Kat`, [tx`${fmtCoins(k.coins)}`, dur(k.duration), stone ? nameOf(cat, stone.id) : ''].filter(Boolean).join(' · ')]] : []),
+        ...(k ? [[tx`Поднять до неё у Kat`, [tx`${fmtCoins(k.coins)}`, dur(k.duration), stone ? nameOf(cat, stone.id) : '', taming(k) ? tx`Taming ${taming(k)}` : ''].filter(Boolean).join(' · ')]] : []),
         ...(recipe ? [[tx`Камень`, recipe.inputs.filter(x => x.id !== 'BASE_GRIFFIN_UPGRADE_STONE').map(x => tx`${num(x.count)}× ${nameOf(cat, x.id)}`).join(', ') + (cost > 0 ? tx` · ${about(cost)}` : '')]] : []),
       ],
     };
@@ -144,11 +151,13 @@ export function mobsView(ctx, { g, guest, mf = 0 }) {
   const ix = mythIndex(cat);
   if (!ix) return null;
   const gi = guest || g < 0 ? 5 : g;
+  // Без Griffin мобы из нор не выходят: показываем, с какой редкости Griffin идёт моб, без «у тебя»
+  const none = !guest && g < 0;
   const total = MYTH_MOBS.filter(x => x.from <= gi).reduce((s, x) => s + x.weight, 0);
   const items = MYTH_MOBS.map((mob, n) => {
     const d = ix.get(mob.key);
     const open = mob.from <= gi;
-    const mine = d && open ? d.tiers[gi - mob.from] : null;
+    const mine = d && open && !none ? d.tiers[gi - mob.from] : null;
     const range = id => {
       const list = (d?.tiers || []).map(t => t.drops.find(x => x.id === id)?.chance).filter(Boolean);
       return list.length ? uniq([Math.min(...list), Math.max(...list)]).map(pct).join(' → ') : '';
@@ -158,8 +167,8 @@ export function mobsView(ctx, { g, guest, mf = 0 }) {
     return {
       key: mob.key, icon: mob.main[0], open: mob.main[0], name: mob.name, ...(MYTH_MOBS[n - 1]?.from !== mob.from ? { group: tx`Griffin ${RARITY[mob.from]}` } : {}),
       sub: d?.levels.length ? tx`ур. ${d.levels[0]}${d.levels.length > 1 ? `–${d.levels[d.levels.length - 1]}` : ''}` : undefined,
-      chip: guest ? { text: tx`с ${RARITY[mob.from]}`, tone: 'muted' } : open ? { text: tx`выходит у тебя`, tone: 'good' } : { text: tx`нужен ${RARITY[mob.from]}`, tone: 'warn' },
-      ...(!guest && !open ? { state: 'off' } : {}),
+      chip: guest ? { text: tx`с ${RARITY[mob.from]}`, tone: 'muted' } : none ? { text: tx`нужен Griffin ${RARITY[mob.from]}`, tone: 'warn' } : open ? { text: tx`выходит у тебя`, tone: 'good' } : { text: tx`нужен ${RARITY[mob.from]}`, tone: 'warn' },
+      ...(!guest && (!open || none) ? { state: 'off' } : {}),
       value: best > 0 ? coins(best) : undefined,
       facts: [
         ...mob.main.map(id => [nameOf(cat, id), [range(id), mine && mine.drops.find(x => x.id === id) ? tx`у тебя ${pct(Math.min(1, mine.drops.find(x => x.id === id).chance * (1 + mf / 100)))}` : ''].filter(Boolean).join(' · ')]),
@@ -194,7 +203,7 @@ export function spadesView(ctx, { guest }) {
       ],
     };
   });
-  return { type: 'tiles', items, head: [{ label: tx`В норе`, value: tx`75% моб, 25% сокровище` }, { label: tx`Самая длинная цепочка`, value: tx`10 нор` }] };
+  return { type: 'tiles', items, head: [{ label: tx`В норе`, value: tx`75% моб, 25% сокровище, первая — стрелка` }, { label: tx`Самая длинная цепочка`, value: tx`10 нор` }] };
 }
 
 /** Оружие, броня и вещи ивента цепочками от простого к лучшему */
@@ -276,12 +285,14 @@ export function dianaStages(ctx, { g, guest }) {
 
 /**
  * Заработок: в среднем со 100 нор при каждой редкости Griffin и лопате игрока.
- * 75% нор — моб (выручка по весам открытых мобов), 25% — сокровище (монеты, перья, фрагменты).
+ * Первая нора цепочки пустая (стрелка), в остальных 75% — моб (выручка по весам открытых мобов),
+ * 25% — сокровище (монеты, перья, фрагменты). Erudite (+2 норы в цепочке) не учитываем.
  */
 export function dianaMoney(ctx, { g, spade, mf = 0 }) {
   const ix = mythIndex(ctx.catalog);
   if (!ix) return null;
   const sp = spade || SPADES[0];
+  const filled = filledShare(sp);
   const treasure = sp.coins + sp.feather * dropPrice(ctx, 'GRIFFIN_FEATHER') + sp.fragment * dropPrice(ctx, 'MYTHOS_FRAGMENT') + sp.braided * dropPrice(ctx, 'BRAIDED_GRIFFIN_FEATHER');
   const rows = RARITY.map((r, gi) => {
     const open = MYTH_MOBS.filter(x => x.from <= gi && ix.get(x.key));
@@ -291,9 +302,9 @@ export function dianaMoney(ctx, { g, spade, mf = 0 }) {
     const mobEv = parts.reduce((s, x) => s + x.ev, 0);
     const mobRare = parts.reduce((s, x) => s + x.evRare, 0);
     // rare100 — часть дохода со 100 нор от редких дропов (шанс ≤ 5%): в среднем за долгий срок, не каждый час
-    return { gi, name: r, mobEv, per100: 100 * ((1 - TREASURE) * mobEv + TREASURE * treasure), rare100: 100 * (1 - TREASURE) * mobRare, parts: parts.sort((a, b) => b.ev - a.ev) };
+    return { gi, name: r, mobEv, per100: 100 * filled * ((1 - TREASURE) * mobEv + TREASURE * treasure), rare100: 100 * filled * (1 - TREASURE) * mobRare, parts: parts.sort((a, b) => b.ev - a.ev) };
   });
-  return { rows, treasure, spade: sp, mine: g >= 0 ? rows[g] : null };
+  return { rows, treasure, filled, spade: sp, mine: g >= 0 ? rows[g] : null };
 }
 
 export function moneyView(ctx, opts) {
