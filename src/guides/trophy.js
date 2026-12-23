@@ -10,6 +10,10 @@ import { coordsText } from './trophy-view.js';
 import { TROPHY_INFO, TIER_ROLL, CHARM_PER_LVL, PERK_PER_LVL, PITY, TFC_CAP, SPOTS, TFC_SOURCES, PACE, catchesPerHour, LAVA_RODS, HOT_BAIT_SPEED, PITCHIN, ROD_LINES } from './trophy-data.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
+import PROGRESS_FACTS from '../catalog/data/progress-facts.json' with { type: 'json' };
+
+// Trophy Fish ловится только на Crimson Isle; вход — Combat из справочника (progress-facts: island:crimson_isle)
+const CRIMSON_COMBAT = Number((PROGRESS_FACTS.requires.find(r => r.to === 'island:crimson_isle')?.needs || []).map(n => /^skill:combat:(\d+)$/.exec(n)?.[1]).find(Boolean) || 0);
 import { equipSection, equipNextStep } from './equipment.js';
 import { isEn } from '../../i18n/lang.js';
 import { nameOf as catName } from './catalog-kit.js';
@@ -560,12 +564,17 @@ export default {
     const rest = sections.filter(x => !where.includes(x));
     const at = rest.findIndex(x => x.news === 'odger') + 1;
     sections.splice(0, sections.length, ...rest.slice(0, at), ...where, ...rest.slice(at));
+    // Без входа на Crimson Isle советы про лаву невыполнимы: один шаг — открыть остров
+    const combat = m.skills?.combat?.level || 0;
+    const closed = !m.guest && combat < CRIMSON_COMBAT && !counts.species
+      ? { title: tx`Открой Crimson Isle: Combat ${CRIMSON_COMBAT}`, why: tx`Trophy Fish ловится только в лаве Crimson Isle, а вход туда — с Combat ${CRIMSON_COMBAT}. Сейчас Combat ${combat}.`, priority: 80 }
+      : null;
     const tierLine = TIERS.map(t => tx`${TIER_RU[t]} ${counts.tiers[t].exact}/18`).join(' · ');
     return {
       summary: tx`${tierLine} · поймано ${fmtNum(total)} · Trophy Chance ~${fmtNum(tfc.total)}`,
       status: ranks[3].ready ? 'done' : counts.species ? 'progress' : 'start',
       level: { label: 'Алмаз', value: counts.tiers.diamond.exact, max: 18 },
-      next: next.slice(0, 7),
+      next: closed ? [closed] : next.slice(0, 7),
       sections,
       extra: {
         counts,

@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-23-modes', date: '2026-12-23', kind: 'fix', title: 'Гайды учитывают тип профиля',
+    items: [
+      'Ironman, Stranded и Bingo: в шагах «Как это делать» нет советов про Bazaar и аукцион.',
+      'На Bingo [Alchemy](guides/alchemy) не предлагает God Potion за Bits: там их не потратить.',
+      '[Trophy Fish](guides/trophy) до Combat 22 советует сначала открыть Crimson Isle.',
+    ],
+  },
+  {
     id: '2026-12-23-budget-steps', date: '2026-12-23', kind: 'better', title: 'Шаги гайдов по карману и классу',
     items: [
       'Дорогие покупки в [гайдах](guides) уходят вниз с пометкой «нужно накопить» и суммой на руках.',

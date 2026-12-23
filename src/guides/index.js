@@ -127,7 +127,7 @@ function safeBuild(g, member, ctx) {
   try {
     const r = g.build(member, ctx) || {};
     const out = { id: g.id, title: g.title, icon: g.icon, group: g.group, sections: [], ...r };
-    const how = howtoSection(g.id);
+    const how = howtoSection(g.id, member?.mode);
     if (how) out.sections = [how, ...out.sections];
     const wiki = wikiNoticeSection(g.id); // страницы вики правили после сверки — честная пометка в конце
     if (wiki) out.sections = [...out.sections, wiki];

@@ -819,5 +819,9 @@
  "Инструменты из Farming Toolkit учитываются": "Farming Toolkit tools are counted",
  "Инструменты в Farming Toolkit видны в [гайде Farming](guides/farming), [Снаряжении](gear) и советах.": "Tools in the Farming Toolkit show up in the [Farming guide](guides/farming), [Gear](gear) and advice.",
  "Советы улучшений в карточке инструмента не предлагают чары, Reforge и Gemstone, которые уже стоят.": "Upgrade advice on a tool card no longer suggests enchants, Reforges and Gemstones it already has.",
- "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both."
+ "Turbo-Sunflower и Turbo-Moonflower советуются вместе: на Eclipse Sickle они ставятся обе.": "Turbo-Sunflower and Turbo-Moonflower are advised together: the Eclipse Sickle takes both.",
+ "Гайды учитывают тип профиля": "Guides account for the profile type",
+ "Ironman, Stranded и Bingo: в шагах «Как это делать» нет советов про Bazaar и аукцион.": "Ironman, Stranded and Bingo: the “How to do it” steps no longer suggest the Bazaar or the Auction House.",
+ "На Bingo [Alchemy](guides/alchemy) не предлагает God Potion за Bits: там их не потратить.": "On Bingo, [Alchemy](guides/alchemy) doesn't suggest God Potion for Bits: they can't be spent there.",
+ "[Trophy Fish](guides/trophy) до Combat 22 советует сначала открыть Crimson Isle.": "Below Combat 22, [Trophy Fish](guides/trophy) suggests unlocking Crimson Isle first."
 }
