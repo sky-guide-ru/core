@@ -56,7 +56,7 @@ export const SLAYER_INFO = {
     money: 'Tarantula Silk и Tarantula Web идут на крафты (Terminator требует 128 Silk). Дорогие редкие дропы — Shriveled Wasp, Ensnared Snail, Digested Mosquito и Primordial Eye.',
   },
   wolf: {
-    title: 'Sven Packmaster', ru: 'Волк', icon: 'MASTIFF_HELMET', where: 'Hub → Ruins, Howling Cave в Парке или Restless Cave в Moonglade Marsh (Galatea)',
+    title: 'Sven Packmaster', ru: 'Волк', icon: 'MASTIFF_HELMET', where: 'Hub → Ruins, Howling Cave в Парке или Restless Cave в Moonglade Marsh (Galatea, нужен Foraging 12)',
     unlock: 'Нужен Tarantula Broodfather T2',
     tiers: [
       { hp: '10 тыс.', mech: 'Maul бьёт по площади каждую секунду; на 50% HP зовёт 1 Alpha Pup (босс получает −25% урона, пока он жив)' },

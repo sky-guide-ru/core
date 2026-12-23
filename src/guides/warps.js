@@ -25,7 +25,7 @@ const SCROLLS = {
   deep: ['Deep Caverns', 'RARE', 'Награда за Chapter I в Deep Caverns'],
   mines: ['Dwarven Mines', 'RARE', 'Награда Commission Milestone IV'],
   forge: ['The Forge', 'RARE', 'Куётся в The Forge'],
-  crystals: ['Crystal Hollows', 'RARE', 'Выдаётся сам, когда открыт Crystal Hollows'],
+  crystals: ['Crystal Hollows', 'RARE', 'Выдаётся сам, когда открыт Crystal Hollows'], // auto: свиток не надо отмечать
   nucleus: ['Crystal Nucleus', 'RARE', 'Награда Commission Milestone VI'],
   spider: ['Spider\'s Den', 'RARE', 'Крафт, коллекция Gravel VIII'],
   end: ['The End', 'RARE', 'Крафт, коллекция End Stone VIII'],
@@ -64,7 +64,8 @@ const ROUTE = {
   nether: 'Лаунчпад в глубине Spider\'s Den ведёт на Crimson Isle.',
   deep: 'Пройди Chapters на Golemforge: после них открывается Deep Caverns.',
   mines: 'Пройди Chapter IV в Deep Caverns: он открывает Dwarven Mines.',
-  crystals: 'Войди в Crystal Hollows из Dwarven Mines (нужен Crystal Hollows Pass) и иди к центру.',
+  crystals: 'Войди в Crystal Hollows из Dwarven Mines (нужен Crystal Hollows Pass).',
+  nucleus: 'Войди в Crystal Hollows из Dwarven Mines (нужен Crystal Hollows Pass) и иди к центру.',
   rift: 'В The Rift ведёт портал в Wizard Tower в Hub.',
 };
 
@@ -78,6 +79,7 @@ export function warpTable(constants) {
   for (const [warp, [place, rarity, how]] of Object.entries(SCROLLS)) {
     const e = { warp, place, rarity, scroll: `Travel Scroll to ${place}` };
     if (how) e.how = how;
+    if (warp === 'crystals') e.auto = true; // вики Travel_Scrolls: «Applied automatically when player unlocks the island»
     const p = pos.get(warp);
     const base = p && ISLAND_BASE[p.mode];
     if (base && base !== warp) {
@@ -91,7 +93,8 @@ export function warpTable(constants) {
   // Синонимы команд (/warp crypt = /warp crypts) ведут на ту же запись
   for (const w of list) for (const a of w.aliases || []) if (out[w.warp] && !out[a]) out[a] = out[w.warp];
   // У NEU /warp cn — псевдоним crystals, а в игре это свиток Crystal Nucleus (вики Travel_Scrolls)
-  out.cn = out.nucleus;
+  out.cn = out.nucleus; out.nuc = out.nucleus;
+  out.restless_cave = out.restless;
   return out;
 }
 
@@ -105,7 +108,7 @@ export const hasMvpPlus = rankId => (rankId ? MVP_PLUS.has(rankId) : null);
  */
 export function warpStatus(entry, { rankId = null, marks = {}, bingo = false } = {}) {
   if (!entry) return 'plain';
-  if (entry.rarity === 'free' || bingo) return 'ok';
+  if (entry.rarity === 'free' || entry.auto || bingo) return 'ok';
   if (entry.rarity === 'EPIC' && hasMvpPlus(rankId) === false) return 'rank';
   return marks[entry.warp] ? 'ok' : 'scroll';
 }

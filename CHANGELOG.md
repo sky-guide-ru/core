@@ -8,7 +8,8 @@
 - guides/warps: свитки по вики Travel_Scrolls — Howling Cave Rare с Pack Spirit, Restless Cave, Crystal Hollows (сам) и Crystal Nucleus (/warp nucleus, cn) раздельно, Museum Milestone 5, Bayou Chapter 2.
 - guides/spook: Great Spook Emblem — 600 Dark Candy (вики Vargul_the_Unearthed/UI); на Stranded меню Vargul — /openvargulmenu.
 - guides/after (museum): цели без выдумок (вехи, Borrowing).
-- catalog/data/stage-facts: Uncommon Growth Boost у Zog — только Combat (вики Zog, Farming/Mining/Fishing_Growth_Boosts).
+- catalog/data/stage-facts: Uncommon Growth Boost у Zog — только Combat (вики Zog, *_Growth_Boosts); Uncommon Farming — гость Garden Hungry Hiker.
+- guides/glossary, terms: «−14» за загадку → −10, Skill с комнатами; Sven в словаре — Restless Cave и тиры до V. warps: `/warp crystals` — свиток выдаётся сам (`auto`), `nuc`/`cn` → Nucleus, `restless_cave`.
 
 ## 0.5.117
 - catalog/data/mutation-facts.json (новое): особые правила 40 мутаций Greenhouse с вики — окно сбора, штук за сбор, кого уничтожает, когда нужен игрок, требования к сбору, опасности; `fix` правит устаревшее поле таблицы Mutations (Glasscorn 8 стадий). Сборка (`applyMutationFacts`) кладёт их в источник мутации: `mechanics`, `blocks` (Fire у Ashwreath), `madeFrom` (Shellfruit, рёбра ingredient_of), `wiki`, `checked`, `fixed`.

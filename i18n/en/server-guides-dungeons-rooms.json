@@ -46,7 +46,6 @@
  "с F{0}": "F{0}+",
  "все этажи": "all floors",
  "Загадки (Puzzle Rooms)": "Puzzles (Puzzle Rooms)",
- "В каждом данже минимум две загадки — фиолетовые комнаты на Magical Map, без повторов. Решённая даёт команде Blessing V, проваленная — −14 очков. Проваленную можно сбросить Architect's First Draft из секретных сундуков.": "Every dungeon has at least two puzzles: purple rooms on the Magical Map, no repeats. A solved one gives the team Blessing V, a failed one costs 14 points. A failed puzzle can be reset with Architect's First Draft from secret chests.",
  "можно провалить": "can fail",
  "без провала": "can't fail",
  "секрет: {0}": "secret: {0}",

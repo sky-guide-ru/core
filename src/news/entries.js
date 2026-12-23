@@ -14,12 +14,15 @@
 
 export const NEWS = [
   {
-    id: '2026-12-23-guidefacts', date: '2026-12-23', kind: 'fix', title: 'Поправки в гайдах Dungeons и Slayer',
+    id: '2026-12-23-dscore', date: '2026-12-23', kind: 'fix', title: 'Калькулятор счёта: Skill по комнатам',
     items: [
-      'Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей комнат, проваленная загадка стоит −10.',
-      'Wolf Slayer: для вызова босса подходит и Restless Cave в Moonglade Marsh.',
-      'Свиток в Howling Cave — Rare, с Pack Spirit; /warp crystals и /warp nucleus — разные свитки.',
+      'Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей зачищенных комнат.',
+      'Проваленная загадка отнимает 10 очков, Skill не опускается ниже 20.',
     ],
+  },
+  {
+    id: '2026-12-23-restless', date: '2026-12-23', kind: 'better', title: 'Restless Cave для Wolf Slayer',
+    items: ['Гайд Wolf Slayer называет ещё одно место для вызова босса: Restless Cave в Moonglade Marsh.'],
   },
   {
     id: '2026-12-23-greenhouse', date: '2026-12-23', kind: 'fix', title: 'Точнее прибыль мутаций Greenhouse',

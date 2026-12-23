@@ -881,8 +881,9 @@
  "Гайды для профиля Stranded": "Guides for Stranded profiles",
  "Шаги в [гайдах](guides) объясняют, как вызвать нужного NPC через Island NPCs, и пишут условие.": "Steps in [guides](guides) explain how to summon the right NPC via Island NPCs and show the requirement.",
  "Dungeons, Crimson Isle, Rift, Mining и другие места вне Private Island и Garden помечены недоступными.": "Dungeons, Crimson Isle, Rift, Mining and other places outside the Private Island and Garden are marked unavailable.",
- "Поправки в гайдах Dungeons и Slayer": "Fixes in the Dungeons and Slayer guides",
- "Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей комнат, проваленная загадка стоит −10.": "Skill in the [score calculator](guides/dungeons#calc) grows with the share of rooms; a failed puzzle costs 10.",
- "Wolf Slayer: для вызова босса подходит и Restless Cave в Moonglade Marsh.": "Wolf Slayer: Restless Cave in Moonglade Marsh also works for spawning the boss.",
- "Свиток в Howling Cave — Rare, с Pack Spirit; /warp crystals и /warp nucleus — разные свитки.": "The Howling Cave scroll is Rare, from Pack Spirit; /warp crystals and /warp nucleus are different scrolls."
+ "Калькулятор счёта: Skill по комнатам": "Score calculator: Skill by rooms",
+ "Skill в [калькуляторе счёта](guides/dungeons#calc) растёт с долей зачищенных комнат.": "Skill in the [score calculator](guides/dungeons#calc) grows with the share of cleared rooms.",
+ "Проваленная загадка отнимает 10 очков, Skill не опускается ниже 20.": "A failed puzzle takes 10 points, and Skill never drops below 20.",
+ "Restless Cave для Wolf Slayer": "Restless Cave for Wolf Slayer",
+ "Гайд Wolf Slayer называет ещё одно место для вызова босса: Restless Cave в Moonglade Marsh.": "The Wolf Slayer guide lists one more place to spawn the boss: Restless Cave in Moonglade Marsh."
 }
