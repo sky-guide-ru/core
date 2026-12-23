@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.124
+- market/activity-stats `coldRun`, `tunnelCold`: холод Glacite Tunnels в темпе Onyx, Aquamarine, Citrine, Peridot, Umber, Tungsten и Glacite по Cold Resistance (`coldPerks`: вещи с Ice Cold, Warm Heart, Frozen Skin, Reaper Pepper, Wumpa Shard); правила и источники — `mining-facts → cold`; в тексте — чем поднять Cold Resistance.
+- parse/profile: `reaperPeppers` из уже загруженного профиля.
+- market/methods/mining: Glacite Mineshaft — время вне шахты равно времени до входа и минуте паузы счётчика; холод на осторожном крае больше не вычитается дважды.
+
 ## 0.5.123
 - catalog/data/feature-facts `paces`: темп Slayer, Catacombs и Kuudra (были числами в market/methods/combat) с источниками; F5, F7, Kuudra Basic и Hot — по дропу игроков SkyCofl. `rareEvents` — Year of the Witch и извержение вулкана.
 - market/methods/combat `floorPace`: темп этажа по своим недавним заходам, иначе не быстрее своего лучшего S+.

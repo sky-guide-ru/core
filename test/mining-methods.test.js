@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { moneyMethods } from '../src/market/methods.js';
 import { METHOD_DETAILS } from '../src/market/method-details.js';
-import { MINING_METHODS, valueOf, lootIncome, NUCLEUS_ROLL, GEM_STRENGTH, shaftCold, shaftScrap } from '../src/market/methods/mining.js';
+import { MINING_METHODS, valueOf, lootIncome, NUCLEUS_ROLL, GEM_STRENGTH, shaftScrap, CORPSES } from '../src/market/methods/mining.js';
+import { coldRun, tunnelCold, coldPerks, gemMiningStats, MINING_FACTS, gemRoughPerHour, metalPerHour } from '../src/market/activity-stats.js';
 
 const NOW = 1_800_000_000_000;
 const M = 1_000_000;
@@ -318,8 +319,8 @@ test('Nucleus: броски за ран — 17 в среднем, +1 от Miner\
 });
 
 test('Dwarven Metals: темп по вещам, Mining Spread и перкам HotM', async () => {
-  const { metalPerHour, metalStats } = await import('../src/market/activity-stats.js');
-  const st = x => ({ speed: 6000, gemOnlySpeed: 500, mf: 900, dmf: 100, metalSpeed: 100, miningSpread: 300, boost: 250, boostSec: 15, ability: { used: null }, ...x });
+  const { metalStats } = await import('../src/market/activity-stats.js');
+  const st = x => ({ speed: 6000, gemOnlySpeed: 500, mf: 900, dmf: 100, metalSpeed: 100, miningSpread: 300, cold: 200, boost: 250, boostSec: 15, ability: { used: null }, ...x });
   assert.deepEqual(metalStats(st()), { speed: 5600, fortune: 1000 });
   // Umber: прочность 5600 → 30 тиков, в среднем 2 штуки × 11 (Fortune) × 4 (Spread) при 70% часа
   assert.equal(Math.round(metalPerHour(st(), 'UMBER')), Math.round(3600 * 0.7 * 20 / 30 * 2 * 11 * 4));
@@ -349,14 +350,70 @@ test('Mineshaft: вехи Frozen Corpse и Dead Man\'s Chest добавляют 
   assert.ok(more.coinsPerHour > base.coinsPerHour);
 });
 
-test('Mineshaft: холод ограничивает время в шахте и замедляет, Cold Resistance помогает', () => {
-  const a = shaftCold(0, 13), b = shaftCold(100, 13);
-  assert.ok(a.minutes > 8.5 && a.minutes < 10, `без Cold Resistance ${a.minutes} мин`);
+test('Холод: предел времени, потеря скорости и Cold Resistance', () => {
+  const a = coldRun(0, 13, { shaft: true }), b = coldRun(100, 13, { shaft: true });
+  assert.ok(a.minutes > 9 && a.minutes < 9.6, `в шахте без Cold Resistance ${a.minutes} мин`);
   assert.equal(b.minutes, 13);
   assert.ok(a.speedLoss > 0.1 && b.speedLoss === 0);
-  assert.ok(Math.abs(shaftCold(0, 5).speedLoss - 0.12) < 0.05);
+  // в туннелях без шага +25%: 100 пунктов по 5 с
+  assert.ok(Math.abs(coldRun(0, 30).minutes - 500 / 60) < 0.05);
+  assert.ok(tunnelCold(0).speedLoss > tunnelCold(13).speedLoss && tunnelCold(100).speedLoss < 0.005);
+  assert.ok(tunnelCold(50).minutes > tunnelCold(0).minutes);
   assert.ok(shaftScrap(450) > 1.35 && shaftScrap(450) < 1.55, 'среднее, а не верхняя граница');
-  const x = by(moneyMethods(member(7), ctxOf()), 'glacite-mineshaft');
+});
+
+const drillMember = (nodes = {}) => {
+  const m = member(7);
+  m.mining.nodes = nodes;
+  m.inv = { inventory: [{ id: 'TITANIUM_DRILL_4', name: 'Titanium Drill DR-X655', rarity: 'LEGENDARY', gems: {}, enchants: {},
+    lore: ['§8Breaking Power 9', '', '§7Mining Speed: §a+7000', '§7Mining Fortune: §a+1000', '', '§6§lLEGENDARY DRILL'] }] };
+  return m;
+};
+
+test('Холод режет гемы и металлы Glacite Tunnels, но не Mithril и не Crystal Hollows', () => {
+  const st = { speed: 6000, fortune: 1000, mf: 1000, pristine: 0, ability: { used: null }, cold: 0 };
+  const T = { zone: 'Glacite Tunnels' };
+  assert.ok(gemRoughPerHour(st, 4000, {}, T) < gemRoughPerHour({ ...st, cold: 100 }, 4000, {}, T));
+  assert.equal(gemRoughPerHour({ ...st, cold: 200 }, 4000, {}, T), gemRoughPerHour(st, 4000, {}, { zone: 'Crystal Hollows' }));
+  assert.ok(metalPerHour(st, 'UMBER') < metalPerHour({ ...st, cold: 200 }, 'UMBER'));
+  assert.equal(metalPerHour(st, 'MITHRIL_ORE'), metalPerHour({ ...st, cold: 200 }, 'MITHRIL_ORE'));
+});
+
+test('Mineshaft с дрелью: края вилки, холод и Warm Heart', () => {
+  const run = nodes => by(moneyMethods(drillMember(nodes), ctxOf()), 'glacite-mineshaft');
+  const x = run({}), w = run({ warm_heart: 50 });
   const [lo, hi] = x.action.rate;
-  assert.ok(lo >= 2 && hi <= 6.1 && lo <= hi, `шахт в час ${lo}–${hi}`);
+  assert.ok(lo > 2 && lo < hi && hi < 60 / 7, `шахт в час ${lo}–${hi}`);
+  assert.ok(x.coinsPerHourRange[0] < x.coinsPerHourRange[1]);
+  // Cold Resistance 20 даёт дольше пробыть в шахте: на осторожном крае шахт меньше, а копаешь быстрее
+  assert.ok(w.action.rate[0] < lo && w.action.rate[0] > lo * 0.85, `${w.action.rate[0]} против ${lo}`);
+  assert.ok(w.coinsPerHourRange[1] > x.coinsPerHourRange[1]);
+  assert.match(x.detail, /дольше не даёт холод/);
+  // Fine с трупов Umber и Tungsten по 4, 8 и 16 штук (вики)
+  const fine = CORPSES.umber.loot.filter(l => l.id === 'FINE_ONYX_GEM').map(l => [l.n, Math.round(l.p * 6640)]);
+  assert.deepEqual(fine, [[4, 700], [8, 350], [16, 175]]);
+});
+
+test('Cold Resistance: Ice Cold с брони, Warm Heart, Frozen Skin, Reaper Pepper и Wumpa Shard', () => {
+  assert.equal(coldPerks({ mining: { nodes: { warm_heart: 50 } } }), 20);
+  assert.equal(coldPerks({ mining: { nodes: { warm_heart: 50, toggle_warm_heart: false } } }), 0);
+  assert.equal(coldPerks({ perks: { frozen_skin: 5 }, reaperPeppers: 7 }), 10);
+  const shards = n => coldPerks({ extras: { attributes: [{ id: 'cold_resistance', n }] } });
+  assert.deepEqual([0, 1, 4, 5, 24, 99].map(shards), [0, 0.5, 1.5, 2, 5, 5]);
+  // Ice Cold V на четырёх вещах виден в описаниях брони
+  const m = drillMember();
+  m.inv.armor = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `DIVAN_${s}`, name: 'Divan', rarity: 'LEGENDARY', gems: {}, enchants: { ice_cold: 5 }, lore: ['§7Mining Speed: §a+80', '§7Cold Resistance: §b+5', '', '§6§lLEGENDARY ARMOR'] }));
+  const stats = x => gemMiningStats(x, {}, { strength: 4000, zone: 'Glacite Tunnels' });
+  assert.equal(stats(m).cold, 20);
+  // совет — только про открытое и не прокачанное: Warm Heart с HotM 8, Ice Cold с Enchanting 30
+  const miss = (hotm, ench, nodes = {}, src = drillMember()) => { const x = structuredClone(src); x.mining.hotm = { level: hotm }; x.mining.nodes = nodes; x.skills = { ...x.skills, enchanting: { level: ench } }; return stats(x).coldMissing; };
+  assert.deepEqual([miss(7, 30).includes('warm_heart'), miss(8, 30).includes('warm_heart'), miss(8, 30, { warm_heart: 50 }).includes('warm_heart')], [false, true, false]);
+  assert.ok(miss(8, 30, { warm_heart: 50, toggle_warm_heart: false }).includes('warm_heart'), 'выключенный перк стоит включить');
+  assert.deepEqual([miss(8, 29).includes('ice_cold'), miss(8, 30).includes('ice_cold'), miss(8, 60, {}, m).includes('ice_cold')], [false, true, false]);
+  assert.ok(!stats(m).coldMissing.includes('cold_resistance'), 'Wumpa Shard — только с Hunting 20');
+  // строки в описании нет — берём уровень книги, дважды не считаем
+  const m2 = structuredClone(m); m2.inv.armor[0].lore = ['§7Mining Speed: §a+80', '', '§6§lLEGENDARY HELMET'];
+  assert.equal(stats(m2).cold, 20);
+  // с подготовкой холод почти не мешает
+  assert.ok(tunnelCold(MINING_FACTS.cold.target).speedLoss < 0.01);
 });

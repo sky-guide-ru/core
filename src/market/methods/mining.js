@@ -18,7 +18,7 @@ import { nameOf } from '../util.js';
 import { methodMf } from '../../calc/magic-find.js';
 import { RARE_CHANCE, RARE_PER_HOUR, meterPerRun, mfRoll } from '../drop-income.js';
 import { tx } from '../../../i18n/msg.js';
-import { gemMiningStats, gemRoughPerHour, gemBlocksPerHour, metalPerHour, metalStats, nextTick, perksOn, MINING_FACTS } from '../activity-stats.js';
+import { gemMiningStats, gemRoughPerHour, gemBlocksPerHour, coldRun, tunnelCold, metalPerHour, metalStats, nextTick, perksOn, MINING_FACTS } from '../activity-stats.js';
 import { trend } from '../history.js';
 
 const M = 1_000_000;
@@ -231,7 +231,7 @@ export const AUTOMATON_PARTS = ['SYNTHETIC_HEART', 'CONTROL_SWITCH', 'SUPERLITE_
  * Трупы в Glacite Mineshaft: таблицы лута из патча 0.24.2 (форум Hypixel, 18.02.2026) с поправками вики
  * (hypixelskyblock.minecraft.wiki «Frozen Corpses», 28.11.2026: веса Skeleton Key, Caged Wisp, Frozen Scute, Shattered Locket).
  * Каждый бросок выбирает одну строку по весу. Броски: Lapis 3–6, Umber/Tungsten 4–7, Vanguard 5–8 (берём середину).
- * Dead Man's Chestplate (добавлен в октябре 2026) не учтён: вес на вики неизвестен.
+ * Dead Man's Chestplate (добавлен в октябре 2026) у Vanguard не учтён: вес на вики неизвестен; у Umber и Tungsten учтён.
  */
 const fromWeights = rows => {
   const total = rows.reduce((s, r) => s + r[2], 0);
@@ -307,20 +307,17 @@ const rateText = (r, unit) => tx`${rate1(r[0])}–${rate1(r[1])} ${unit} в ча
 
 // Копать всё время не получается: обычный темп — uptime из справочника, осторожный — половина часа (допущение)
 const UPTIME_LOW = 0.5 / MINING_FACTS.uptime.default;
+// Чем игроку поднять Cold Resistance (источники — справочник cold.sources), пока её меньше target
+const COLD_NAMES = Object.fromEntries(MINING_FACTS.cold.sources.map(x => [x.id, x.name]));
+const coldPrep = st => ((st.cold || 0) >= MINING_FACTS.cold.target - 2 || !st.coldMissing?.length ? ''
+  : tx` Чем поднять Cold Resistance: ${st.coldMissing.map(id => COLD_NAMES[id]).join(', ')}. Примерно с ${MINING_FACTS.cold.target} холод в туннелях почти не мешает.`);
+// Холод туннелей словами: когда греться и сколько Mining Speed он отнимает в среднем
+const coldText = st => {
+  const cr = st.cold || 0, c = tunnelCold(cr), n = fmtN(Math.round(cr));
+  if (c.speedLoss < 0.01) return tx`Холод почти не мешает (Cold Resistance ${n}), если греться в Dwarven Base Camp раз в ${rate1(c.minutes)} мин.`;
+  return tx`Холод снижает Mining Speed в среднем на ${Math.round(c.speedLoss * 100)}%, если греться в Dwarven Base Camp раз в ${rate1(c.minutes)} мин (Cold Resistance ${n}).${coldPrep(st)}`;
+};
 const UPTIME_NOTE = () => ({ text: tx`${Math.round(MINING_FACTS.uptime.default * 100)}% часа копаешь — допущение`, typical: true, pace: true });
-
-/** Холод в шахте: сколько минут можно пробыть (с Portable Campfire) и средняя потеря Mining Speed за это время. */
-export function shaftCold(resistance, minutes) {
-  const C = MINING_FACTS.mineshaft.cold;
-  let cold = 0, fires = C.campfires, loss = 0, sec = 0;
-  for (; sec < minutes * 60; sec++) {
-    if (fires > 0 && cold >= C.campfire) { cold -= C.campfire; fires--; }
-    cold += (1 + C.shaftStep * Math.floor(sec / C.shaftStepSeconds)) / (C.secondsPerPoint * (1 + resistance / 100));
-    if (cold >= C.death) break;
-    loss += Math.max(0, cold - resistance) * C.speedLossPerPoint;
-  }
-  return { minutes: sec / 60, speedLoss: sec ? loss / sec : 0 };
-}
 
 /** Suspicious Scrap с n блоков шахты: первый — 1 из firstBlocks, каждый следующий вдвое реже. */
 export function shaftScrap(n) {
@@ -352,22 +349,29 @@ function shaftFacts(m, ctx) {
   }
   const bonus = lvl('surveyor') * 0.75 + (Number(m?.mining?.potm || 0) >= F.bonus.core_of_the_mountain.level ? F.bonus.core_of_the_mountain.percent : 0);
   const blocks = F.counter / (F.gemQuality + 1 + bonus / 100);
-  const find = 60 * blocks / gemBlocksPerHour(st, GEM_STRENGTH.ONYX, {}, { zone });   // минут до входа
-  // Вне шахты игроки проводят больше, чем нужно на блоки до входа (дорога, поиск жил); кто копает медленнее — столько, сколько копает
-  const outside = F.outsideMinutes.map(t => Math.max(t, find));
-  const cold = F.insideMinutes.map(t => shaftCold(st.cold || 0, t));
+  // Холод: в шахте отсчёт с нуля и быстрее; вне шахты копаешь до следующего входа, а если вход долгий — греешься, как в туннелях
+  const cr = st.cold || 0, onyx = GEM_STRENGTH.ONYX;
+  const blocksH = points => gemBlocksPerHour(st, onyx, { cold: points }, { zone });
+  const once = coldRun(cr, 60 * blocks / blocksH([0]) + F.pityPauseMinutes), warm = tunnelCold(cr);
+  const walk = once.speedLoss <= warm.speedLoss ? once : warm;
+  // Вне шахты: блоки до входа и минута, пока счётчик стоит; всё это время тоже копаешь гемы
+  const find = 60 * blocks / blocksH(walk.points);
+  const outside = find + F.pityPauseMinutes;
+  const cold = F.insideMinutes.map(t => coldRun(cr, t, { shaft: true }));
   const mins = cold.map(c => c.minutes);
-  const rate = [1, 0].map(i => 60 / (mins[i] + outside[i]));
-  const scrap = [1, 0].map(i => shaftScrap(gemBlocksPerHour(st, GEM_STRENGTH.ONYX, { speed: -st.speed * cold[i].speedLoss }, { zone }) * mins[i] / 60));
+  const rate = [1, 0].map(i => 60 / (mins[i] + outside));
+  const scrap = [1, 0].map(i => shaftScrap(blocksH(cold[i].points) * mins[i] / 60));
   // Rags to Riches и Eager Adventurer действуют только внутри шахты
   const inside = { fortune: lvl('rags_to_riches') * 4, speed: lvl('eager_adventurer') * 4 };
   const rough = g => [0, 1].map(i => {
-    const share = 1 - rate[i] * outside[1 - i] / 60;
-    const slow = { ...inside, speed: inside.speed - stats[g].speed * cold[1 - i].speedLoss };
-    return F.gemPace[i] * (share * gemRoughPerHour(stats[g], GEM_STRENGTH[g], slow, { zone }) + (1 - share) * gemRoughPerHour(stats[g], GEM_STRENGTH[g], {}, { zone }));
+    const away = rate[i] * outside / 60;
+    const out1 = gemRoughPerHour(stats[g], GEM_STRENGTH[g], { cold: walk.points }, { zone });
+    // Осторожный край — доля от темпа в туннелях по данным игроков (холод в ней уже есть), хороший — свой темп с холодом шахты
+    const in1 = i ? gemRoughPerHour(stats[g], GEM_STRENGTH[g], { ...inside, cold: cold[0].points }, { zone }) : gemRoughPerHour(stats[g], GEM_STRENGTH[g], inside, { zone });
+    return away * out1 + (1 - away) * F.gemPace[i] * in1;
   });
   return { ...out, rate, rough, scrap,
-    text: tx`Вход открывается примерно раз в ${fmtN(Math.round(blocks))} блоков гемов, с твоими вещами (${st.tool.name}) это ≈${fmtN(Math.max(1, Math.round(find)))} мин. Время в шахте ≈${rate1(mins[0])}–${rate1(mins[1])} мин — оценка по данным других игроков${mins[1] < F.insideMinutes[1] - 0.1 ? tx`; дольше не даёт холод (Cold Resistance ${fmtN(Math.round(st.cold || 0))}, один Portable Campfire за шахту)` : ''}.`,
+    text: tx`Вход открывается примерно раз в ${fmtN(Math.round(blocks))} блоков гемов, с твоими вещами (${st.tool.name}) это ≈${fmtN(Math.max(1, Math.round(find)))} мин. Время в шахте ≈${rate1(mins[0])}–${rate1(mins[1])} мин — оценка по данным других игроков${mins[1] < F.insideMinutes[1] - 0.1 ? tx`; дольше не даёт холод (Cold Resistance ${fmtN(Math.round(st.cold || 0))}, один Portable Campfire за шахту)` : ''}.${coldPrep(st)}`,
     basis: [...st.basis, { text: tx`${rate1(mins[0])}–${rate1(mins[1])} мин в шахте — оценка`, typical: true, pace: true }, UPTIME_NOTE()] };
 }
 
@@ -457,7 +461,7 @@ export const MINING_METHODS = [
       }
       return {
         coinsPerHour: Math.round(b.hi), range: [Math.round(b.lo), Math.round(b.hi)],
-        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace}${tickText}${sale}${locked}`,
+        detail: tx`Лучший сейчас: ${GEM_RU[b.g]}, продавать как ${nameOf(ctx, b.form)}${b.capped ? ' (часть упрётся в спрос)' : ''}. Дальше: ${per.slice(1, 4).map(x => tx`${GEM_RU[x.g]} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace}${tickText}${st && b.zone === 'Glacite Tunnels' ? tx` ${coldText(st)}` : ''}${sale}${locked}`,
         top: per.map(x => ({ id: x.form, name: tx`${GEM_RU[x.g]} (${nameOf(ctx, x.form)})`, perHour: x.hi })),
         basis: st ? [...st.basis, uptimeSet ? { text: tx`копаю ${Math.round(uptime * 100)}% часа` } : { text: tx`${Math.round(uptime * 100)}% часа копаешь — допущение`, typical: true, pace: true }] : [{ text: 'темп — типичная оценка', typical: true, pace: true }],
         gemStats: st || null, bestGem: b.g, gemZone: b.zone, gemUptime: uptime, gemUptimeAssumed: !uptimeSet,
@@ -482,7 +486,7 @@ export const MINING_METHODS = [
       if (!opts.length) return null;
       const b = opts[0], ms = b.st && metalStats(b.st);
       const pace = b.st
-        ? tx`С твоими вещами (${b.st.tool.name}, Mining Speed ${fmtN(Math.round(ms.speed))}, Fortune ${fmtN(Math.round(ms.fortune))}, Mining Spread ${fmtN(Math.round(b.st.miningSpread))}) выходит до ${fmtK(b.rate[1])} штук в час. Холод (Cold) и перк Precision Mining не учтены.`
+        ? tx`С твоими вещами (${b.st.tool.name}, Mining Speed ${fmtN(Math.round(ms.speed))}, Fortune ${fmtN(Math.round(ms.fortune))}, Mining Spread ${fmtN(Math.round(b.st.miningSpread))}) выходит до ${fmtK(b.rate[1])} штук в час. ${coldText(b.st)} Перк Precision Mining не учтён.`
         : tx`Считаем ${rateText(RATES.metal, 'штук')}: дрели с Breaking Power 9 в профиле не видно.`;
       return result(ctx, b, tx`Лучший сейчас: ${nameOf(ctx, b.id)}, продавать как ${nameOf(ctx, b.rows[0]?.form)}${b.rows[0]?.capped ? ' (упёрлись в спрос)' : ''}. Остальные: ${opts.slice(1).map(x => tx`${nameOf(ctx, x.id)} ${fmtK(x.hi)}/ч`).join(', ')}. ${pace} Попутно открываются Glacite Mineshaft (см. метод ниже).`,
         { top: opts.map(x => ({ id: x.rows[0]?.form || x.id, name: nameOf(ctx, x.id), perHour: x.hi })),
@@ -524,7 +528,7 @@ export const MINING_METHODS = [
       // Доля удачи — от всего дохода: в разборе только лут шахты, а основные деньги дают гемы
       const luckShare = r.hi > 0 ? Math.min(1, rows.filter(x => x.rare).reduce((a, x) => a + x.perHour, 0) / r.hi) : 0;
       const keyText = k => k == null ? 'ключа нет в продаже — не открываем' : fmtK(k);
-      return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(S.rate, 'шахт')} трупы и Suspicious Scrap с блоков дают ${fmtK(Math.max(0, hi.perHour))}/ч. ${S.text} Гемы туннелей по пути и в шахте — ${fmtK(gems.lo)}–${fmtK(gems.hi)}/ч (Onyx, Aquamarine, Citrine и Peridot поровну — допущение). Темп гемов взят как при обычной добыче с поправкой на холод в шахте — допущение. В шахте в среднем ${fmtN(Math.round(S.corpses * 10) / 10)} трупа: половина Lapis, по четверти Umber и Tungsten. Glacite Powder и опыт HotM сверху.`,
+      return result(ctx, r, tx`Трупы: Lapis ≈${fmtK(lapis)}, Umber/Tungsten ≈${fmtK(metal.perHour)} за труп; ключ Umber ${keyText(keyU)}, Tungsten ${keyText(keyT)}${!openU || !openT ? ' (труп, который не окупает ключ, не открываем)' : ''}. При ${rateText(S.rate, 'шахт')} трупы и Suspicious Scrap с блоков дают ${fmtK(Math.max(0, hi.perHour))}/ч. ${S.text} Гемы туннелей по пути и в шахте — ${fmtK(gems.lo)}–${fmtK(gems.hi)}/ч (Onyx, Aquamarine, Citrine и Peridot поровну — допущение). Темп гемов в шахте — от 79% обычного (так у игроков на Peridot) до своего с поправкой на холод. В шахте в среднем ${fmtN(Math.round(S.corpses * 10) / 10)} трупа: половина Lapis, по четверти Umber и Tungsten. Glacite Powder и опыт HotM сверху.`,
         { top: [{ id: tx`FLAWLESS_${gems.g}_GEM`, name: 'Гемы туннелей (поровну четыре вида)', perHour: gems.hi }, ...topOf(ctx, hi.rows, 4)],
           breakdown: rows.slice(0, 14), luckShare, actionRate: S.rate, actionLabel: 'шахт', basis: S.basis,
           breakdownUnit: 'шахту' });
