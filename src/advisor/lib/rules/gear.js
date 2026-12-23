@@ -2,7 +2,7 @@
 import { itemAccess } from '../../../calc/item-access.js';
 import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../../../catalog/gear.js';
 import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass } from '../../../catalog/armor.js';
-import { fmtCoins, setPieces, plural } from '../util.js';
+import { fmtCoins, setPieces, plural, copiesOf, ownsItem } from '../util.js';
 import { planItemUpgrades, classify } from '../../../analysis/item-upgrades.js';
 import { gemPlan, gemCandidates } from '../../../calc/gems.js';
 import { ownKuudraSet, kuudraUpgradePlan, kuudraSetName } from './kuudra-upgrade.js';
@@ -132,7 +132,7 @@ function tierAccess(ctx, ladder, tier) {
   if (!declared.ok) return declared;
   const ids = tier.ids || (tier.set ? SLOTS.map(s => `${tier.set}_${s}`) : []);
   const access = ids.map(id => {
-    const copies = ctx.owned.get(id) || [];
+    const copies = copiesOf(ctx.owned, id);
     const checks = (copies.length ? copies : [{ id }]).map(it => itemAccess(it, ctx.m, { items: ctx.opts?.items }));
     return checks.find(c => c.ok) || checks[0];
   });
@@ -148,7 +148,7 @@ export function ladderState(ctx, l, opts = {}) {
     // Броня Wither смешивается: Necron + Maxor + Storm… — это один сет с общим бонусом Witherborn
     if (t.set && witherFamily(tx`${t.set}_HELMET`)) return witherOwned(ctx.owned).slotsCovered >= 3 || (dungeonLoadout(ctx.m)?.wither || 0) >= 3;
     if (t.set) return [t.set, ...(t.altSets || [])].some(s => setPieces(ctx, s) >= 3);
-    return tierOwnIds(t).some(id => ctx.owned.has(id));
+    return tierOwnIds(t).some(id => ownsItem(ctx.owned, id));
   };
   const tierPrice = t => {
     if (l.kind === 'kuudra-armor') {
@@ -230,7 +230,7 @@ function ownedBow(ctx) {
   if (!l) return null;
   const { best } = ladderState(ctx, l);
   if (best < 0) return null;
-  const id = tierOwnIds(l.tiers[best]).find(x => ctx.owned.has(x));
+  const id = tierOwnIds(l.tiers[best]).find(x => ownsItem(ctx.owned, x));
   return { idx: best, name: id ? ctx.name(id) : l.tiers[best].name, top: best >= 1 };
 }
 
@@ -342,15 +342,15 @@ export function upgradeRules(ctx, add) {
     if (st.best >= 0) {
       const t = dl.tiers[st.best];
       const set = [t.set, ...(t.altSets || [])].find(x => setPieces(ctx, x) >= 3);
-      for (const slot of SLOTS) { const it = ctx.owned.get(`${set}_${slot}`)?.find(usable); if (it) main.push(it); }
+      for (const slot of SLOTS) { const it = copiesOf(ctx.owned, `${set}_${slot}`).find(usable); if (it) main.push(it); }
     }
   }
   // лучшее оружие: верхний полученный тир лестниц оружия, актуальных для профиля
   for (const l of LADDERS.ladders.filter(x => x.kind === 'weapon' && relevant(ctx, x) && x.cat === 'Dungeons')) {
     const { best } = ladderState(ctx, l);
     if (best < 0) continue;
-    const id = tierOwnIds(l.tiers[best]).find(i => ctx.owned.get(i)?.some(usable));
-    const it = ctx.owned.get(id)?.find(usable);
+    const id = tierOwnIds(l.tiers[best]).find(i => copiesOf(ctx.owned, i).some(usable));
+    const it = id && copiesOf(ctx.owned, id).find(usable);
     if (it) main.push(it);
   }
   if (!main.length) return;
@@ -370,8 +370,8 @@ export function upgradeRules(ctx, add) {
         // Гемы — отдельным шагом «Гемы в снаряжении» (качество под бюджет), здесь не повторяем
         const top = plan.todo.filter(st => st.group !== 'gems' && !st.locked && st.cost != null && st.cost > 0).slice(0, 4);
         if (!top.length) continue;
-        for (const st of top) { cost += st.cost; for (const p of st.parts || []) if (p.id && !p.id.startsWith('ESSENCE_')) items.add(p.id); }
-        lines.push(ru`${it.name || ctx.name(it.id)} (прокачано на ${plan.score}%): ${top.map(st => tx`${st.title} ~${fmtCoins(st.cost)}`).join('; ')}${plan.todo.length > top.length ? ru` · ещё ${plan.todo.length - top.length} ${plural(plan.todo.length - top.length, 'шаг', 'шага', 'шагов')} в карточке предмета` : ''}`);
+        for (const st of top) { if (ctx.market) cost += st.cost; for (const p of st.parts || []) if (p.id && !p.id.startsWith('ESSENCE_')) items.add(p.id); }
+        lines.push(ru`${it.name || ctx.name(it.id)} (прокачано на ${plan.score}%): ${top.map(st => (ctx.market ? tx`${st.title} ~${fmtCoins(st.cost)}` : st.title)).join('; ')}${plan.todo.length > top.length ? ru` · ещё ${plan.todo.length - top.length} ${plural(plan.todo.length - top.length, 'шаг', 'шага', 'шагов')} в карточке предмета` : ''}`);
         continue;
       }
     }
@@ -396,8 +396,9 @@ export function upgradeRules(ctx, add) {
     if (fixes.length) lines.push(tx`${it.name || it.id}: ${fixes.join(', ')}`);
   }
   if (!lines.length) return;
+  if (!ctx.market) cost = 0; // рынка нет: цена ничего не говорит, материалы добывают
   add({
-    id: 'gear-upgrades', cat: 'Снаряжение', priority: 64, effort: 'монеты',
+    id: 'gear-upgrades', cat: 'Снаряжение', priority: 64, effort: ctx.market ? 'монеты' : 'нужно добыть',
     title: ru`Доведи основное снаряжение до максимума (${lines.length} ${lines.length === 1 ? 'предмет' : lines.length < 5 ? 'предмета' : 'предметов'})`,
     why: ru`Улучшения уже имеющихся вещей почти всегда дешевле, чем следующий сет, а прибавка к урону и защите заметная.${cost ? ru` Всего ~${fmtCoins(cost)}.` : ''}`,
     how: lines,

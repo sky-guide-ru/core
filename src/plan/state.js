@@ -11,6 +11,7 @@ import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { hotfLevel } from '../parse/leveling.js';
 import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
+import { ownsItem } from '../advisor/lib/util.js';
 import { ladderState } from '../advisor/lib/rules/gear.js';
 
 const DOJO_BELT_POINTS = Object.fromEntries(CRIMSON.dojo.belts.map(b => [b.id, b.points])); // пороги поясов — факт справочника
@@ -28,7 +29,7 @@ export function checkDone(ctx, c, id) {
   if (c.ladder) { const l = LADDERS.ladders.find(x => x.id === c.ladder); return !!l && ladderState(ctx, l).best >= 0; }
   if (c.ladderTier) { const l = LADDERS.ladders.find(x => x.id === c.ladderTier[0]); return !!l && ladderState(ctx, l).best >= c.ladderTier[1]; }
   if (c.rule) return ctx.legacy ? !ctx.legacy.some(l => [].concat(c.rule).includes(l.id)) : false; // оценщик: цель выполнена, когда правило расчёта больше не даёт шаг
-  if (c.owned) return c.owned.some(i => ctx.owned?.has(i));
+  if (c.owned) return c.owned.some(i => ownsItem(ctx.owned, i));
   if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));
   if (c.any) return c.any.some(x => checkDone(ctx, x, id));
   if (c.slayerLevel) return num(m.slayers?.[c.slayerLevel[0]]?.level) >= c.slayerLevel[1];

@@ -5,7 +5,6 @@
  "Примерный шанс победы: по отрыву, тренду и времени до итогов": "Approximate chance to win: from the lead, the trend and the time left",
  "голосов": "votes",
  "Сильные перки обычно поднимают голоса.": "Strong perks usually pull extra votes.",
- "Если победит: {0}, {1} – {2}.": "If elected: {0}, {1} – {2}.",
  "Голосуют у Election Booth в Hub. Голоса — как в таблице у будки, обновляются раз в 5 минут. Шанс — по отрыву, тренду за последние часы и времени до итогов; второй станет министром с одним перком.": "Vote at the Election Booth in the Hub. Votes match the booth's table and refresh every 5 minutes. The chance comes from the lead, the trend over the last hours and the time left; second place becomes minister with one perk.",
  "Голосование откроется {0} (27 число позднего лета) и продлится до 27 числа поздней весны: примерно 4 дня реального времени. Здесь появятся кандидаты, голоса и шансы.": "Voting opens {0} (Late Summer 27) and lasts until Late Spring 27: about 4 real days. Candidates, votes and chances will appear here.",
  "Ближайшие мэры": "Upcoming mayors",
@@ -52,5 +51,6 @@
  "Выборы →": "Election →",
  "скорее всего {0} (идут по кругу: {1})": "most likely {0} (they rotate: {1})",
  "Новый мэр": "New mayor",
- "Идут выборы мэра": "Mayor election is on"
+ "Идут выборы мэра": "Mayor election is on",
+ "Если победит: {0}, {1} – {2}{3}": "If elected: {0}, {1} – {2}{3}"
 }

@@ -146,7 +146,8 @@ const fromAnyHost = (file, rel) => new Promise(done => {
 // Текстуру, которой нет ни у одного хоста, не ищем заново час (было 10 минут: промах снова стоил секунды)
 const TEX_MISS_MS = 3600e3;
 // Модели, у которых картинка предмета — не та, что находится по имени первой (у big_dripleaf под именем — почти пустой бок)
-const TEX_RENAME = { big_dripleaf: 'big_dripleaf_top' };
+// sapling — старое имя; щит в Minecraft рисуется моделью, плоской картинки у него нет — берём железный нагрудник
+const TEX_RENAME = { big_dripleaf: 'big_dripleaf_top', sapling: 'oak_sapling', shield: 'iron_chestplate' };
 async function findTexture(name, { scope = 'all' } = {}) {
   if (!/^[a-z0-9_]+$/.test(name)) return null;
   if (TEX_RENAME[name]) return findTexture(TEX_RENAME[name], { scope });

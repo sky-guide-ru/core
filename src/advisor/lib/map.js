@@ -6,6 +6,7 @@ import { MP_MILESTONES, MINION_SLOTS } from './rules/economy.js';
 import { ladderState, tierLabel, reqMet, lockStepId } from './rules/gear.js';
 import { analyzeMuseum } from '../../museum/analyze.js';
 import { bestPets, petTierIndex, PET_TIER_RU, fmtNum, clamp, plural, prettyId } from './util.js';
+import { hotfLevel } from '../../parse/leveling.js';
 import { ru } from '../../../i18n/msg.js';
 import { tx } from '../../../i18n/msg.js';
 
@@ -171,10 +172,7 @@ export function buildMap(ctx) {
   if (m.mining) B.push(branch('mining', 'Mining (HotM)', levelNodes('hotm', 'HotM', m.mining.hotm.level, 10, m.mining.hotm.progress, 'hotm'), tx`HotM ${m.mining.hotm.level}`));
   if (m.hotfXp != null) {
     const t = ctx.data.hotf;
-    let lvl = 0;
-    for (let i = 0; i < t.length; i++) if (m.hotfXp >= t[i]) lvl = i + 1;
-    const nextNeed = t[lvl];
-    const prog = nextNeed ? (m.hotfXp - (t[lvl - 1] || 0)) / (nextNeed - (t[lvl - 1] || 0)) : 1;
+    const { level: lvl, progress: prog } = hotfLevel(m.hotfXp, t);
     B.push(branch('foraging', 'Foraging (HotF)', levelNodes('hotf', 'HotF', lvl, t.length, prog, 'hotf'), tx`HotF ${lvl}`));
   }
 
