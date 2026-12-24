@@ -11,6 +11,8 @@ import { canSellCopy } from '../../../lib/item-props.js';
 import { collTier } from '../../../collections/index.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { methodTier, expectedPerHour } from '../../../market/methods.js';
+import { placeClosed } from '../../../catalog/modes.js';
+import { itemPath } from '../../../plan/feasible.js';
 
 const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%`;
 const statLine = d => [['strength', 'Strength'], ['crit_damage', 'Crit Damage'], ['crit_chance', 'Crit Chance'], ['health', 'Health'], ['defense', 'Defense'], ['intelligence', 'Intelligence']]
@@ -48,7 +50,10 @@ function noMarketAccessories(ctx, add, acc, mp, nextMs) {
   const need = nextMs ? nextMs - mp : 50;
   // Аксессуар, который игрок пока не может использовать (Slayer, Catacombs…), не советуем: сначала требование
   const usable = r => !itemAccess({ id: r.id }, ctx.m, { items: ctx.opts?.items }).missing.some(c => c.ok === false);
-  const rows = acc.missing.filter(usable).map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }))
+  // путь добычи по силам сейчас (план «Что делать», feasible.js): не только событие (Golden Jerry Artifact — Season of Jerry),
+  // не редкий дроп из закрытого места (Infernal Kuudra Core — 16 Burning Kuudra Core) и не место, закрытое режимом (Stranded)
+  const reachable = r => { try { return itemPath(ctx, r.id, { market: false, style: 'farm', price: () => 0, liquid: ctx.liquid || 0 }).ok; } catch { return true; } };
+  const rows = acc.missing.filter(usable).filter(reachable).map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }))
     .sort((a, b) => (EASE[a.hint.kind] ?? 9) - (EASE[b.hint.kind] ?? 9) || (a.hint.coins || 0) / a.gain - (b.hint.coins || 0) / b.gain || b.gain - a.gain);
   const pick = [];
   let got = 0;
@@ -262,7 +267,7 @@ export function petRules(ctx, add) {
   if ((ctx.liquid || 0) >= 1e9 || sk('combat') >= 45) goals.add('late');
 
   // Недостающие ключевые питомцы
-  const missing = KEY_PETS.pets.filter(p => goals.has(p.when)).filter(p => {
+  const missing = KEY_PETS.pets.filter(p => goals.has(p.when) && !placeClosed(p.place, m.gameMode)).filter(p => {
     const ok = t => { const have = best.get(t); return have && petTierIndex(have.tier) >= p.tier; };
     return ![p.type, ...(p.alt || [])].some(ok);
   });

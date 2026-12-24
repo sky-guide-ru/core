@@ -60,3 +60,27 @@ test('Заработок на Stranded: Crystal Hollows, Dwarven Mines, Galatea,
   // свой остров и Garden не закрыты
   if (byId.pests) assert.ok(!byId.pests.reqs.some(r => /Private Island и Garden/.test(r.text)));
 });
+
+test('путь вещи: obtainment-пересказ не открывает путь, моб только при мэре — событие, Kuudra на Stranded закрыта', async () => {
+  const { setCatalog } = await import('../src/plan/index.js');
+  const { itemPath } = await import('../src/plan/feasible.js');
+  const tiny = {
+    items: {
+      GOLD_T: { sources: ['c1', 'o1'] }, GREEN_T: { sources: ['o2'] }, BOX: { sources: ['d1'] },
+      CORE: { sources: ['k1', 'o3'] },
+    },
+    sources: {
+      c1: { kind: 'craft', inputs: [{ id: 'GREEN_T', count: 5 }] }, o1: { kind: 'obtainment', text: 'Upgraded using more Green.' },
+      o2: { kind: 'obtainment', text: 'Found rarely in Box.', refs: [{ kind: 'item', id: 'BOX' }] },
+      d1: { kind: 'drop', by: 'GREEN_JERRY_CREATURE', chance: 1 },
+      k1: { kind: 'kuudra_chest', where: 'kuudra:burning', chance: 0.0012 }, o3: { kind: 'obtainment', text: 'Dropped rarely from Kuudra.' },
+    },
+    nodes: { 'mob:GREEN_JERRY_CREATURE': { name: 'Green Jerry', event: 'при мэре Jerry' } }, edges: [],
+  };
+  setCatalog(tiny);
+  const o = { market: false, style: 'farm', price: () => 0, liquid: 1e6 };
+  const gold = itemPath({ m: {} }, 'GOLD_T', o);
+  assert.equal(gold.ok, false); assert.match(gold.reason, /при мэре Jerry/);
+  const core = itemPath({ m: { gameMode: 'island' } }, 'CORE', o);
+  assert.equal(core.ok, false); assert.equal(core.kind, 'mode');
+});

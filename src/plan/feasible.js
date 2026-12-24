@@ -84,6 +84,14 @@ function sourceOk(ctx, s, o, depth, seen) {
   const r = reqOk(ctx, s.req); if (!r.ok) return r;
   // замок способа — узел справочника (Kat поднимает редкость только с нужным Taming)
   if (s.reqNode && /^(skill|hotm|slayer|catacombs):/.test(s.reqNode) && !statusOf(ctx, s.reqNode).done) return fail('req', tx`нужен ${ru(s.reqNode)}`, { need: s.reqNode });
+  // «Found rarely in Jerry Box …»: путь идёт через названные вещи
+  if (s.kind === 'obtainment' && !(s.inputs || []).length) {
+    const refs = (s.refs || []).filter(x => x.kind === 'item' && x.id);
+    if (!refs.length || depth >= DEPTH_MAX) return OK;
+    let w = null;
+    for (const x of refs) { const r2 = itemPath(ctx, x.id, o, depth + 1, new Set(seen)); if (r2.ok) return OK; w = w || r2; }
+    return w;
+  }
   if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') {
     if (s.where && !reached(ctx, s.where)) return fail('source', tx`падает в «${ru(s.where)}», а это место ещё не пройдено`, { need: s.where });
     const ch = Math.max(0, s.chance || 0, ...(s.chests || []).map(c => c.chance || 0));
@@ -94,6 +102,8 @@ function sourceOk(ctx, s, o, depth, seen) {
     return OK;
   }
   if (s.kind === 'drop') {
+    // моб только при мэре или во время события (Hidden Jerry — мэр Jerry; справочник, mob-facts.json event)
+    const mob0 = getCatalog()?.nodes?.[`mob:${s.by}`]; if (mob0?.event) return fail('event', tx`${clean(mob0.name || s.by)} появляется только ${mob0.event}`);
     const b = /^(\w+?)_(\d)_BOSS$/.exec(s.by || ''); const key = b && SLAYER_BOSS[b[1]];
     if (key && !statusOf(ctx, `slayer_boss:${key}:${b[2]}`).done) return fail('source', tx`падает с босса «${ru(`slayer_boss:${key}:${b[2]}`)}», он ещё не побеждён`, { need: `slayer_boss:${key}:${b[2]}` });
     const me = mobEdges(s.by);
@@ -140,11 +150,15 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
   // все способы вещи — там, куда режим не пускает (Stranded: Forge, Dungeons, другие острова)
   if (!srcs.length && got.closed > 0) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
   if (!srcs.length) return OK;
+  if (got.closed > 0 && srcs.every(x => x.kind === 'obtainment')) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
   // описание вещи называет событие (Hypixel: «Purchased … during Spooky Festivals»): вся вещь — с события, как бы её потом ни собирали
   const evt = srcs.filter(x => x.kind === 'obtainment').map(eventOf).find(Boolean);
   if (evt) return fail('event', tx`только во время события ${evt}`);
+  // текст «как получить» (obtainment) рядом с настоящими способами только пересказывает их («Upgraded using more Fiery Kuudra Core»,
+  // «Dropped rarely from Kuudra»): по нему одному путь не считается открытым
+  const real = srcs.some(x => x.kind !== 'obtainment') ? srcs.filter(x => x.kind !== 'obtainment') : srcs;
   let worst = null;
-  for (const s of srcs) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
+  for (const s of real) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
   return worst;
 }
 
