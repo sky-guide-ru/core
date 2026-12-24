@@ -119,5 +119,6 @@
  "+{0} Pet Growth: +{1}% опыта питомцу {2}. Пустой слот — потерянный бонус.": "+{0} Pet Growth: +{1}% pet exp {2}. An empty slot is a lost bonus.",
  "от всех скиллов": "from all skills",
  "{0}. Питомец уже на максимуме, поэтому предмет не на опыт, а под занятие.": "{0}. The pet is already maxed, so the item is not for exp but for your activity.",
- "Что дать другим питомцам — в гайде Taming": "What to give your other pets — in the Taming guide"
+ "Что дать другим питомцам — в гайде Taming": "What to give your other pets — in the Taming guide",
+ "На аукционе ~{0} или у {1} за ~{2}": "On the Auction House ~{0}, or from {1} for ~{2}"
 }

@@ -38,7 +38,7 @@ export const EXP_BOOSTS = [
   { id: 'ALL_SKILLS_SUPER_BOOST', skill: 'ALL', pct: 20, how: 'крафт: All Skills Exp Boost, 18 Enchanted Gold Block и Zog Anvil' },
   { id: 'PET_ITEM_FARMING_SKILL_BOOST_COMMON', skill: 'FARMING', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
   { id: 'PET_ITEM_FARMING_SKILL_BOOST_UNCOMMON', skill: 'FARMING', pct: 30, how: 'награда посетителя Garden Hungry Hiker' },
-  { id: 'PET_ITEM_FARMING_SKILL_BOOST_RARE', skill: 'FARMING', pct: 45, how: 'SkyMart в Garden за 100 Copper' }, // справочник: npc_shop SKYMART_NPC
+  { id: 'PET_ITEM_FARMING_SKILL_BOOST_RARE', skill: 'FARMING', pct: 45, how: 'SkyMart в Garden за 100 Brass' }, // справочник: npc_shop SKYMART_NPC, 100 Brass (0.28, вики SkyMart)
   { id: 'PET_ITEM_FARMING_SKILL_BOOST_EPIC', skill: 'FARMING', pct: 60, how: 'Duncan', coins: 1.5e6 },
   { id: 'PET_ITEM_MINING_SKILL_BOOST_COMMON', skill: 'MINING', pct: 15, how: 'Zog в Pet Care', coins: 1e3 },
   { id: 'PET_ITEM_MINING_SKILL_BOOST_UNCOMMON', skill: 'MINING', pct: 30, how: 'Thomas Pickson Jr. в Golemforge', coins: 10e3 }, // справочник: npc_shop THOMAS_PICKSON_JR_NPC

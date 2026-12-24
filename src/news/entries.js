@@ -14,6 +14,20 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-stranded', date: '2026-12-25', kind: 'fix', title: 'Stranded: советы про свой остров',
+    items: [
+      'Скиллы на Stranded качаются на своём острове: генератор Obsidian, саженцы из /trades, Zealot с Combat 16.',
+      '«Где взять» на Stranded называет NPC из Island NPCs с условием вызова, а не закрытые острова.',
+      '[Кап Taming](pets) на Stranded учитывает, что Spirit, Bal и Rift Ferret там не добыть.',
+    ],
+  },
+  {
+    id: '2026-12-25-pet-item', date: '2026-12-25', kind: 'better', title: 'Питомцу — Growth Boost у Zog',
+    items: [
+      'В [плане](roadmap) активному питомцу советуется Growth Boost его скилла: у Zog в Pet Care — 1 000 монет.',
+    ],
+  },
+  {
     id: '2026-12-24-dungeons', date: '2026-12-24', kind: 'fix', title: 'Советы Dungeons учитывают этаж и класс',
     items: [
       'Гайд [Dungeons](guides/dungeons) советует самый высокий открытый этаж, а броню Wither — после победы на F7.',

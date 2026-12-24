@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { obtainHint, npcCoinOffer } from '../src/lib/npc-shop.js';
-import { sourceOpen, sourcesFor, npcMenu } from '../src/catalog/modes.js';
+import { sourceOpen, sourcesFor, npcMenu, modeSkillHowto } from '../src/catalog/modes.js';
 import { tamingCapPlan } from '../src/analysis/pet-score.js';
 import { skillTarget, skillRules } from '../src/advisor/lib/rules/skills.js';
 import { petRules } from '../src/advisor/lib/rules/economy.js';
@@ -110,6 +110,12 @@ test('кап Taming на Stranded: George через Island NPCs, питомце
   // свой Spirit Pet сдать можно и на Stranded
   const own = tamingCapPlan({ tamingCap: 50, gameMode: 'island', cat: CAT, pets: [{ type: 'SPIRIT', tier: 'EPIC' }] });
   assert.equal(own.reach, 9);
+  // редкостей выше Epic у Rift Ferret в справочнике нет — они не делают питомца «доступным»; Kat не поднимет то, чего не добыть
+  const tiny = { items: { 'RIFT_FERRET;3': { sources: ['r'] }, 'SPIRIT;3': { sources: ['d'] }, 'SPIRIT;4': { sources: ['k'] } }, nodes: {},
+    sources: { r: { kind: 'dungeon_chest' }, d: { kind: 'dungeon_chest' }, k: { kind: 'kat', inputs: [{ id: 'SPIRIT;3', count: 1 }] } } };
+  const t = tamingCapPlan({ tamingCap: 50, gameMode: 'island', cat: tiny });
+  assert.deepEqual(t.candidates.filter(c => c.closed).map(c => c.type).sort(), ['RIFT_FERRET', 'SPIRIT']);
+  assert.equal(tamingCapPlan({ tamingCap: 50, cat: tiny }).candidates.filter(c => c.closed).length, 0, 'обычный профиль: всё доступно');
   // обычный профиль — без изменений
   const normal = tamingCapPlan({ tamingCap: 50, cat: CAT });
   assert.equal(normal.reach, 10);
@@ -132,7 +138,33 @@ test('скиллы на Stranded: рубежи «откроет» только �
   assert.match(how('skill-mining'), /Obsidian/);
   assert.doesNotMatch(how('skill-foraging'), /Galatea/);
   assert.match(how('skill-foraging'), /Sapling/);
-  assert.equal(how('skill-hunting'), '', 'как качать Hunting на Stranded, вики не пишет — без советов');
+  // как качать Hunting на Stranded, вики не пишет: шага с пустым «как» нет
+  assert.ok(!steps.some(s => s.id === 'skill-hunting'), 'Hunting на Stranded без совета');
+  // строки «как» — из справочника (feature-facts.json → modeAccess.island.skillHowto), со ссылками на вики
+  assert.deepEqual(steps.find(s => s.id === 'skill-mining').how, modeSkillHowto('mining', 'island'));
+  assert.equal(modeSkillHowto('mining'), null, 'в обычном профиле — обычные советы');
+  assert.deepEqual(modeSkillHowto('hunting', 'island'), []);
+  // обычный профиль: Hunting советуется как раньше
+  const normal = [];
+  skillRules({ m: { ...m, gameMode: undefined }, market: true }, s => normal.push(s));
+  assert.ok(normal.some(s => s.id === 'skill-hunting'));
+});
+
+test('Kat без рынка: поднять редкость можно, только если в режиме добыть питомца редкостью ниже', () => {
+  const cat = {
+    items: { 'PET_X;3': { id: 'PET_X;3', sources: ['d'] }, 'PET_X;4': { id: 'PET_X;4', sources: ['k'] }, 'PET_Y;0': { id: 'PET_Y;0', sources: ['s'] }, 'PET_Y;1': { id: 'PET_Y;1', sources: ['k2'] } },
+    sources: {
+      d: { kind: 'dungeon_chest', output: 'PET_X;3' },
+      k: { kind: 'kat', output: 'PET_X;4', inputs: [{ id: 'PET_X;3', count: 1 }] },
+      s: { kind: 'craft', output: 'PET_Y;0' },
+      k2: { kind: 'kat', output: 'PET_Y;1', inputs: [{ id: 'PET_Y;0', count: 1 }] },
+    },
+    nodes: {},
+  };
+  assert.deepEqual(sourcesFor('PET_X;4', cat, 'island').sources, [], 'Epic только из Dungeons — Legendary у Kat на Stranded не получить');
+  assert.equal(sourcesFor('PET_X;4', cat, 'ironman').sources[0]?.kind, 'kat', 'Ironman: Dungeons открыты');
+  assert.equal(sourcesFor('PET_X;4', cat).sources[0]?.kind, 'kat');
+  assert.equal(sourcesFor('PET_Y;1', cat, 'island').sources[0]?.kind, 'kat', 'Common добывается на острове — Kat открыт');
 });
 
 test('предмет питомцу: конкретный Growth Boost по цене Zog, а не All Skills Exp Boost по цене аукциона', () => {
@@ -152,6 +184,11 @@ test('предмет питомцу: конкретный Growth Boost по це
   assert.match(normal.why, /\+15 Pet Growth/);
   assert.match(normal.how[0], /Zog в Pet Care за ~1 тыс\./);
   assert.doesNotMatch(normal.how.join(' '), /300/);
+  // на аукционе дешевле Zog: оба способа с ценой, шаг по-прежнему в «Быстрых победах»
+  const cheap = run(undefined, { price: id => (id === 'PET_ITEM_COMBAT_SKILL_BOOST_COMMON' ? 500 : 0), obtain: id => obtainHint(ITEMS, id) });
+  assert.match(cheap.how[0], /^На аукционе ~500 или у Zog в Pet Care за ~1 тыс\.$/, cheap.how[0]);
+  assert.equal(cheap.cat, 'Быстрые победы');
+  assert.equal(cheap.cost, 500);
   // Stranded: тот же предмет, Zog — через Island NPCs (Taming 15)
   const st = run('island', { obtain: id => obtainHint(ITEMS, id, { gameMode: 'island', cat: CAT }) });
   assert.match(st.how[0], /Island NPCs \(условие: Taming 15\)/);

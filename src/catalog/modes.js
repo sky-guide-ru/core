@@ -34,6 +34,17 @@ export function npcMenu(npc, gameMode, cat) {
   return n?.island && n.strandedMenu && placeClosed(`island:${n.island}`, gameMode) ? n.strandedMenu : null;
 }
 
+/**
+ * Как качать скилл в режиме профиля (feature-facts.json → modeAccess.<режим>.skillHowto, по вики): строки «как».
+ * [] — в этом режиме способ не проверен (Hunting на Stranded): совета нет; null — у режима своих строк нет, советы обычные.
+ * @param {string} key скилл (combat, mining…)
+ * @param {string} [gameMode]
+ */
+export function modeSkillHowto(key, gameMode) {
+  const h = ACCESS[profileMode(gameMode).id]?.skillHowto;
+  return h && Array.isArray(h[key]) ? [...h[key]] : null;
+}
+
 /** Где находится цель плана (узел справочника): сам остров или место по началу id (hotm:* — Dwarven Mines); null — не привязана к месту */
 export function placeOf(id) {
   const s = String(id || '');
@@ -86,13 +97,17 @@ export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop
  * @param {string} [gameMode] game_mode профиля: undefined/'normal', 'ironman', 'island' (Stranded), 'bingo'
  * @returns {{ mode: string, market: boolean, sources: object[], closed: number, obtainable: boolean }}
  */
-export function sourcesFor(id, cat, gameMode) {
+export function sourcesFor(id, cat, gameMode, seen = new Set()) {
   const m = profileMode(gameMode);
   const card = cat.items[id];
   if (!card) return { mode: m.id, market: m.market, sources: [], obtainable: false };
   // modes у способа — только эти режимы (дроп мобов Stranded: modes ['island'])
   const own = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
-  const sources = own.filter(s => sourceOpen(s, cat, m.id));
+  // Kat поднимает редкость питомца, который уже есть: без рынка способ открыт, только если в режиме добыть сам питомец редкостью ниже
+  // (Spirit Pet на Stranded: Epic — только из Dungeons, значит и Legendary у Kat не получить)
+  seen.add(id);
+  const katOk = s => m.market || !s.inputs?.[0]?.id || (!seen.has(s.inputs[0].id) && sourcesFor(s.inputs[0].id, cat, m.id, seen).sources.length > 0);
+  const sources = own.filter(s => sourceOpen(s, cat, m.id) && (s.kind !== 'kat' || katOk(s)));
   // В обычном профиле вещь можно ещё и купить, если её разрешено продавать на аукционе или Bazaar
   const buyable = m.market && !card.flags?.soulbound && !card.flags?.noAuction;
   // closed — сколько способов отпало из-за места (Stranded: Forge, сундуки Dungeons, NPC других островов)

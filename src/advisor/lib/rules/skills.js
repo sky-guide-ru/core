@@ -8,26 +8,17 @@ import { tx } from '../../../../i18n/msg.js';
 // Что даёт обмен у Tia — из справочника (catalog/data/npc-facts.json), а не по памяти
 import { TIA_BACKPACK, TIA_XP } from '../../../guides/collectibles-view.js';
 import { profileMode } from '../../../lib/profile-mode.js';
-import { placeClosed } from '../../../catalog/modes.js';
+import { placeClosed, modeSkillHowto } from '../../../catalog/modes.js';
 
-// Stranded: только Private Island и Garden (вики Stranded); мобы — свои варианты острова (вики Stranded/Mobs),
-// Maddox и Odger вызываются через Island NPCs (вики Stranded/NPCs). Камень и Obsidian — генераторы на своём острове,
-// брёвна — деревья из саженцев (вики Stranded/Collections, сверено 24.12.2026); вёдра и саженцы — меню /trades (вики Stranded#Trades_Menu).
-// Как качать Hunting на Stranded, вики не пишет — советов нет, чтобы не слать туда, куда режим не пускает
-const SKILL_HOWTO_STRANDED = {
-  combat: ['Мобы своего острова: появляются в темноте, у многих уровень равен твоему уровню Combat', 'Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)', 'Zealot на острове появляется сам с Combat 16'],
-  fishing: ['Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)'],
-  mining: ['Генератор булыжника из материалов сундука на острове с Jerry: камень копается без конца', 'Obsidian — генератор из лавы и воды, нужна кирка с Breaking Power 4; вёдра продаются в /trades'],
-  foraging: ['Деревья своего острова: Oak Sapling падают с листвы, остальные саженцы — обмен в /trades с Foraging 2–10', 'Stranded Treecapitator (крафт из Treecapitator) рубит много брёвен за удар'],
-  hunting: [],
-};
+// Stranded: как качать скиллы на своём острове — справочник (feature-facts.json → modeAccess.island.skillHowto, по вики);
+// где способ в режиме не проверен (Hunting), шага нет, чтобы не слать туда, куда режим не пускает
 const SKILL_HOWTO = {
   combat: ['Slayers T4–T5 и Master Mode дают больше всего опыта боя', 'Мини-боссы Crimson Isle и Kuudra', 'Зелье опыта боя и питомец с бонусом к Combat XP'],
   foraging: ['Galatea: рубка новых пород деревьев одновременно качает Foraging и Heart of the Forest', 'Топоры Galatea (Fig Axe → Figstone Splitter → Helix Chopper) и питомец Sloth', 'Foraging-зелье и Booster Cookie (+25% опыта скиллов)'],
   fishing: ['До 27 — вода (Backwater Bayou, Moonglade Marsh на Galatea, Хотспоты), с 27 — лава Crimson Isle', 'Sea Creatures во время Spooky Festival и Fishing Festival', 'Trophy Fishing параллельно даёт трофеи'],
   enchanting: ['Experimentation Table: Superpairs и Chronomatron каждый день', 'Зачарование на Enchantment Table и книги на наковальне (до 500 тыс. XP в день)'],
   alchemy: ['Варка зелий с усилителями (Enchanted Sugar Cane, Enchanted Blaze Rod)', 'Ингредиенты дешевле купить на Bazaar, чем добывать'],
-  taming: ['Опыт Taming идёт с любого опыта скиллов через активного питомца', 'Сначала подними кап до 60 (шаг в «Питомцах»)'],
+  taming: ['Опыт Taming идёт с любого опыта скиллов через активного питомца', 'Сначала подними кап Taming у George (шаг в «Питомцах»)'],
   carpentry: ['Крафт на верстаке: самый дешёвый путь — массовый крафт из Bazaar-материалов'],
   mining: ['Commissions в Dwarven Mines и Glacite Tunnels', 'Gemstone mining в Crystal Hollows'],
   farming: ['Garden: культура с максимальной Farming Fortune', 'Контесты Jacob за медали и опыт'],
@@ -111,6 +102,8 @@ export function skillRules(ctx, add) {
   for (const [key, s] of Object.entries(m.skills || {})) {
     if (key === 'social' || key === 'runecrafting' || s.apiMissing) continue;
     if (s.level >= s.maxLevel) continue;
+    const own = modeSkillHowto(key, m.gameMode);
+    if (own && !own.length) continue; // способ в этом режиме не проверен: пустой совет не даём
     const t = skillTarget(key, s.level, s.maxLevel, m.gameMode);
     const gap = t.level - s.level;
     const w = SKILL_WEIGHT[key] ?? 0.8;
@@ -122,7 +115,7 @@ export function skillRules(ctx, add) {
       id: tx`skill-${key}`, cat: 'Skills', priority: Math.round(Math.min(62, (30 + lag * 1.4) * w + (t.unlock ? 10 : 0))), effort: gap > 10 ? 'долго' : 'часы',
       title: t.unlock ? ru`${s.name} ${s.level} → ${t.level}: откроет ${t.unlock}` : tx`${s.name} ${s.level} → ${t.level}`,
       why: ru`До ${s.level + 1} — ${fmtNum(left)} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас ${(m.skillAverage || 0).toFixed(1)}.${t.unlock ? ru` На ${t.level} открывается ${t.unlock}.` : ''}${lag >= 10 ? (s.level < 20 ? ' Этот скилл сильно отстаёт от остальных: первые уровни идут быстро и стоят только времени, а не монет.' : ' Этот скилл сильно отстаёт от остальных.') : ''}`,
-      how: (profileMode(m.gameMode).id === 'island' && SKILL_HOWTO_STRANDED[key]) || (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
+      how: own || (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
       link: 'skills',
     });
   }

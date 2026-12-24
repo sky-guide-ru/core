@@ -923,5 +923,11 @@
  "Советы Dungeons учитывают этаж и класс": "Dungeons advice now fits your floor and class",
  "Гайд [Dungeons](guides/dungeons) советует самый высокий открытый этаж, а броню Wither — после победы на F7.": "The [Dungeons](guides/dungeons) guide points to your highest open floor, and to Wither armor after an F7 win.",
  "Броня для данжей в [плане](roadmap) подобрана под класс: магу — Wise Dragon до F7, танку — Necromancer Lord.": "Dungeon armor in the [plan](roadmap) follows your class: Wise Dragon until F7 for mages, Necromancer Lord for tanks.",
- "Master Star в улучшениях вещи закрыта до победы на F7: вне Master Mode она не работает.": "Master Stars in item upgrades stay locked until an F7 win: they don't work outside Master Mode."
+ "Master Star в улучшениях вещи закрыта до победы на F7: вне Master Mode она не работает.": "Master Stars in item upgrades stay locked until an F7 win: they don't work outside Master Mode.",
+ "Stranded: советы про свой остров": "Stranded: advice for your own island",
+ "Скиллы на Stranded качаются на своём острове: генератор Obsidian, саженцы из /trades, Zealot с Combat 16.": "On Stranded, skills are leveled on your own island: an Obsidian generator, saplings from /trades, Zealots from Combat 16.",
+ "«Где взять» на Stranded называет NPC из Island NPCs с условием вызова, а не закрытые острова.": "\"Where to get\" on Stranded names NPCs from Island NPCs with their summon requirement, not closed islands.",
+ "[Кап Taming](pets) на Stranded учитывает, что Spirit, Bal и Rift Ferret там не добыть.": "The [Taming cap](pets) on Stranded accounts for Spirit, Bal and Rift Ferret being unobtainable there.",
+ "Питомцу — Growth Boost у Zog": "Growth Boost for your pet from Zog",
+ "В [плане](roadmap) активному питомцу советуется Growth Boost его скилла: у Zog в Pet Care — 1 000 монет.": "The [plan](roadmap) suggests a Growth Boost for your active pet's skill: 1,000 coins from Zog in Pet Care."
 }

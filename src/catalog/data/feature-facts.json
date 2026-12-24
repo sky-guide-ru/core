@@ -474,7 +474,35 @@
     "dungeon_chest",
     "kuudra_chest"
    ],
-   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded"
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
+   "skillHowto": {
+    "$comment": "Как качать скиллы на Stranded — только то, что пишет вики (сверено 2026-12-24): уровень мобов и темнота — Stranded#Mobs; Zealot с Combat 16 — Stranded/Mobs; Maddox (Combat 15) и Odger (Fishing 20) в Island NPCs — Stranded/NPCs; генератор булыжника, Obsidian с Breaking Power 4 и вёдра — Stranded/Collections и Stranded#Trades_Menu; саженцы за Foraging 2–10 — Stranded#Trades_Menu; Stranded Treecapitator — его страница. Hunting: вики про Stranded молчит — советов нет, шаг «Hunting N → M» на Stranded не показывается (advisor/lib/rules/skills.js).",
+    "src": [
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/Mobs",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/Collections",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded_Treecapitator"
+    ],
+    "checked": "2026-12-24",
+    "combat": [
+     "Мобы своего острова: появляются в темноте, у многих уровень равен твоему уровню Combat",
+     "Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)",
+     "Zealot на острове появляется сам с Combat 16"
+    ],
+    "fishing": [
+     "Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)"
+    ],
+    "mining": [
+     "Генератор булыжника из материалов сундука на острове с Jerry: камень копается без конца",
+     "Obsidian — генератор из лавы и воды, нужна кирка с Breaking Power 4; вёдра продаются в /trades"
+    ],
+    "foraging": [
+     "Деревья своего острова: Oak Sapling падают с листвы, остальные саженцы — обмен в /trades с Foraging 2–10",
+     "Stranded Treecapitator (крафт из Treecapitator) рубит много брёвен за удар"
+    ],
+    "hunting": []
+   }
   },
   "bingo": {
    "closed": [

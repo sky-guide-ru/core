@@ -336,13 +336,16 @@ export function petRules(ctx, add) {
       const npc = hint?.kind === 'npc' ? hint : null;
       const market = ctx.market ? ctx.price(pick) : 0;
       const coins = npc && (!market || npc.coins <= market) ? npc.coins : 0;
+      // на аукционе дешевле, но и у NPC за копейки (Zog: 1 000 монет) — оба способа быстрые, называем оба с ценой
+      const alsoNpc = !coins && market > 0 && npc?.coins > 0;
       const where = coins
         ? (npc.menu ? ru`Купи у ${npc.npcName}: вызови его через SkyBlock Menu → Island NPCs (условие: ${npc.menu}), ~${fmtCoins(coins)}`
           : ru`Купи у ${info.how} за ~${fmtCoins(coins)}`)
+        : alsoNpc ? ru`На аукционе ~${fmtCoins(market)} или у ${info.how} за ~${fmtCoins(npc.coins)}`
         : market ? ru`На аукционе ~${fmtCoins(market)} или добыть самому: ${info.how}` : ru`Где взять: ${hint && hint.kind !== 'other' ? hint.text : info.how}`;
       const skill = info.skill && info.skill !== 'ALL' ? info.skill[0] + info.skill.slice(1).toLowerCase() : null;
       add({
-        id: 'pets-held-item', cat: coins ? 'Быстрые победы' : 'Питомцы', priority: 72, effort: coins ? 'минуты' : market ? 'монеты' : 'нужно добыть',
+        id: 'pets-held-item', cat: coins || alsoNpc ? 'Быстрые победы' : 'Питомцы', priority: 72, effort: coins || alsoNpc ? 'минуты' : market ? 'монеты' : 'нужно добыть',
         title: ru`Дай активному питомцу (${petName(prettyId(active.type))}) ${ctx.name(pick)}`,
         why: growing
           ? ru`+${info.pct} Pet Growth: +${info.pct}% опыта питомцу ${skill ? ru`от ${skill}` : 'от всех скиллов'}. Пустой слот — потерянный бонус.`

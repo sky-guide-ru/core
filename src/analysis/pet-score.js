@@ -152,7 +152,9 @@ export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pe
       if (cost > 0 && (!best || cost < best.cost)) best = { id: tx`${type};${i}`, tier: RARITIES[i], cost };
     }
     const own = pets.find(p => p.type === type && tierIndex(p.tier) >= min);
-    const closed = !own && RARITIES.slice(min).every((_, k) => shut(tx`${type};${min + k}`));
+    // редкости, которых у питомца нет в справочнике (Rift Ferret только Epic), не считаются: закрыт, если закрыты все, что есть
+    const known = cat?.items ? RARITIES.slice(min).map((_, k) => tx`${type};${min + k}`).filter(id => cat.items[id]) : [];
+    const closed = !own && known.length > 0 && known.every(shut);
     candidates.push({
       type, minTier: RARITIES[min],
       id: best?.id || tx`${type};${min}`, tier: best?.tier || RARITIES[min], cost: best?.cost || 0,
