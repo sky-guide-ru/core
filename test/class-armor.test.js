@@ -6,6 +6,7 @@ import { setCatalog } from '../src/plan/catalog-link.js';
 import { classLadder, classScore, armorSkips, replacedSets } from '../src/advisor/lib/rules/gear.js';
 import { GEAR_LADDERS } from '../src/catalog/gear.js';
 import { CLASS_GEAR } from '../src/guides/combat/data.js';
+import { classesView } from '../src/guides/dungeon-view.js';
 import { getTranslator } from '../i18n/lang.js';
 import { ownercatMember, PRICES } from './fixtures/ownercat.js';
 
@@ -30,12 +31,17 @@ const as = (cls, floors, cata, { noSA = false } = {}) => {
 const step = m => buildRoadmap(m, null, null, { price: id => PRICES[id] || 1000 }).find(x => x.id === 'gear-dungeon-armor');
 const ladder = cls => classLadder({ m: { dungeons: { selectedClass: cls } } }, GEAR_LADDERS.ladders.find(l => l.id === 'dungeon-armor'));
 
-test('броня класса: главный стат по справочнику — магу Intelligence, танку EHP из Health и Defense', () => {
+test('броня класса: главный стат по справочнику — магу Intelligence, танку EHP из Health и Defense с книгами и бонусом сета', () => {
   assert.equal(classScore('mage', 'WISE_DRAGON'), 350);
   assert.equal(classScore('mage', 'SHADOW_ASSASSIN'), 0);
   assert.equal(classScore('mage', 'SUPERIOR_DRAGON'), 100);
-  assert.ok(classScore('tank', 'NECROMANCER_LORD') > classScore('tank', 'SHADOW_ASSASSIN'));
-  assert.ok(classScore('tank', 'SUPERIOR_DRAGON') >= classScore('tank', 'OLD_DRAGON'));
+  // танку — с Protection V и Growth V на всех частях (вики Protection и Growth, Ability: +20 Defense и +75 Health на часть) и бонусом сета:
+  // Old Blood — +2 Defense и +10 Health за уровень чары (вики Old_Dragon_Armor, Enchantment Buffs), Superior Blood — +5% (вики Superior_Dragon_Armor).
+  // Без книг Shadow Assassin (735 × 4,3 ≈ 3 160) выходил крепче Old Dragon (450 × 6 = 2 700) — тред расчётов: в данже он ~0,8 от Old Dragon
+  assert.equal(classScore('tank', 'OLD_DRAGON'), 6840); // (450 + 4 × 125) × (1 + (500 + 4 × 30) / 100) = 950 × 7,2
+  assert.equal(classScore('tank', 'SHADOW_ASSASSIN'), 5279); // (735 + 300) × (1 + (330 + 80) / 100) = 1 035 × 5,1
+  assert.equal(classScore('tank', 'SUPERIOR_DRAGON'), 6410); // 750 × 1,05 = 787,5 Health, 680 × 1,05 = 714 Defense
+  assert.ok(classScore('tank', 'NECROMANCER_LORD') > classScore('tank', 'OLD_DRAGON'));
   assert.equal(classScore('berserk', 'SHADOW_ASSASSIN'), null);
 });
 
@@ -45,7 +51,8 @@ test('броня класса: у мага нет Necromancer Lord — Wise Drag
   assert.equal(ladder('berserk').tiers[1].name, 'Shadow Assassin Armor');
   // сеты не с пути мага и танка (Superior Dragon, Shadow Assassin…) — не «прежний сет ступени» (alt), а сравнение по главному стату класса (swaps)
   assert.ok(!ladder('mage').tiers[0].alt);
-  assert.ok(!ladder('tank').tiers[0].alt);
+  // у танка alt — только сет, который вики советует наравне с Old Dragon (Tutorial: Tank Guide — Holy Dragon); Superior Dragon сравнивается числами
+  assert.deepEqual((ladder('tank').tiers[0].alt || []).map(t => t.set), ['HOLY_DRAGON']);
   assert.ok(ladder('tank').swaps.some(s => s.set === 'SUPERIOR_DRAGON'));
   assert.ok(ladder('mage').swaps.some(s => s.set === 'SHADOW_ASSASSIN'));
   // у лучника сравнения нет: прежний сет ступени засчитан как раньше
@@ -73,7 +80,8 @@ test('«Что делать»: маг в Shadow Assassin — «Shadow Assassin �
 test('«Что делать»: танк в Shadow Assassin после F6 — Necromancer Lord ради живучести, с числами Health и Defense', () => {
   const s = step(as('tank', F6, 22));
   assert.equal(s.title, 'Броня для данжей: Shadow Assassin Armor → Necromancer Lord Armor');
-  assert.match(s.why, /Танку нужна живучесть: у Necromancer Lord Armor 930 Health и 780 Defense, у Shadow Assassin Armor — 735 и 330\./, s.why);
+  assert.match(s.why, /Танку нужна живучесть \(EHP\): с Protection V и Growth V на всех частях у Necromancer Lord Armor ~11\s808 \(1\s230 Health и 860 Defense\), у Shadow Assassin Armor ~5\s279 \(1\s035 и 410\)\./, s.why);
+  assert.match(getTranslator().tr(s.why), /A tank needs survivability \(EHP\): with Protection V and Growth V on every piece, Necromancer Lord Armor has ~11,808 \(1,230 Health and 860 Defense\), Shadow Assassin Armor has ~5,279 \(1,035 and 410\)\./, getTranslator().tr(s.why));
   // лучнику и Berserk Shadow Assassin — свой сет: дальше Necron's Armor, без сравнения
   const a = step(as('archer', F7, 30));
   assert.match(a.title, /^Броня для данжей: Shadow Assassin Armor → Necron's Armor/, a.title);
@@ -145,17 +153,39 @@ test('«Что делать»: маг в Necromancer Lord или Superior Dragon
   assert.match(sup.why, /у Superior Dragon Armor \+100\./, sup.why);
 });
 
-test('«Что делать»: танку Shadow Assassin и Superior Dragon засчитаны за Old Dragon — дальше Necromancer Lord, старый сет остаётся для зачистки', () => {
-  // EHP = Health × (1 + Defense / 100): Shadow Assassin 735 × 4,3 ≈ 3 160 и Superior Dragon 450 × 7 = 3 150 — выше, чем у Old Dragon 450 × 6 = 2 700
+test('«Что делать»: танку Superior Dragon засчитан за Old Dragon, а Shadow Assassin — нет: с книгами Old Dragon крепче, Shadow Assassin — для зачистки', () => {
+  // EHP с Protection V и Growth V: Old Dragon 6 840 (Old Blood усиливает книги), Superior Dragon 6 410 — в пределах 10%, Shadow Assassin 5 279 — слабее.
+  // Раньше танку на F5 в Shadow Assassin советовали ждать Necromancer Lord (F6): без книг Shadow Assassin выходил крепче Old Dragon
   const f5 = step(as('tank', F5, 15));
-  assert.equal(f5.title, 'Броня для данжей: Shadow Assassin Armor → Necromancer Lord Armor', 'не «→ Old Dragon»: он слабее');
-  assert.match(f5.why, /Сначала пройди F6/, f5.why);
+  assert.equal(f5.title, 'Броня для данжей: Shadow Assassin Armor → Old Dragon Armor');
+  assert.match(f5.why, /у Old Dragon Armor ~6\s840 \(950 Health и 620 Defense; Old Blood усиливает эти книги\), у Shadow Assassin Armor ~5\s279 \(1\s035 и 410\)\./, f5.why);
+  assert.doesNotMatch(f5.why, /Сначала пройди/, f5.why);
   // вики Tutorial: Tank Guide — на зачистке танк носит сет Berserk, Archer или Mage, свой — на боссе
   assert.ok(f5.how.some(h => /^Shadow Assassin Armor оставь для зачистки/.test(h)), f5.how.join(' / '));
+  assert.ok(!f5.how.some(h => /можно продать/.test(h)), f5.how.join(' / '));
+  const strong = step(wear('tank', F5, 15, 'STRONG_DRAGON'));
+  assert.equal(strong.title, 'Броня для данжей: Strong Dragon Armor → Old Dragon Armor');
+  assert.ok(strong.how.some(h => /^Strong Dragon Armor оставь для зачистки/.test(h)), strong.how.join(' / '));
   const sup = step(wear('tank', F6, 22, 'SUPERIOR_DRAGON'));
   assert.equal(sup.title, 'Броня для данжей: Superior Dragon Armor → Necromancer Lord Armor');
-  assert.match(sup.why, /у Necromancer Lord Armor 930 Health и 780 Defense, у Superior Dragon Armor — 450 и 600\./, sup.why);
+  assert.match(sup.why, /у Necromancer Lord Armor ~11\s808 \(1\s230 Health и 860 Defense\), у Superior Dragon Armor ~6\s410 \(788 и 714; Superior Blood: \+5% к статам\)\./, sup.why);
   assert.ok(!sup.how.some(h => /можно продать/.test(h)), sup.how.join(' / '));
+});
+
+test('«Что делать»: сет, который вики советует классу наравне с сетом пути, засчитан за его ступень — лекарю Necromancer Lord, танку Holy Dragon', () => {
+  // вики Tutorial: Healer Guide — путь живучести: Superior Dragon, с F6 Necromancer Lord; лекарю в нём не «начни с Shadow Assassin»
+  const h6 = step(wear('healer', F6, 22, 'NECROMANCER_LORD'));
+  assert.equal(h6.title, "Броня для данжей: Necromancer Lord Armor → Necron's Armor");
+  assert.match(h6.why, /Сначала пройди F7/, h6.why);
+  assert.equal(step(wear('healer', F7, 30, 'NECROMANCER_LORD')).title, "Броня для данжей: Necromancer Lord Armor → Necron's Armor");
+  assert.deepEqual(armorSteps('healer', { own: 'NECROMANCER_LORD' }), [], '«Путь» лекаря в Necromancer Lord не зовёт в Shadow Assassin');
+  // вики Tutorial: Tank Guide — Early Game: Old Dragon или Holy Dragon; танку в Holy Dragon не «начни с Old Dragon»
+  assert.equal(step(wear('tank', F5, 15, 'HOLY_DRAGON')).title, 'Броня для данжей: Holy Dragon Armor → Necromancer Lord Armor');
+  // гайд Dungeons «Классы» говорит то же
+  const hint = cls => classesView({ m: { guest: true } }, { d: { classes: {} }, cls, gear: CLASS_GEAR, names: { [cls]: cls } }).options[0].view.items.find(i => i.key === 'a').hint;
+  assert.match(hint('tank'), /Вместо Old Dragon Armor подходит и Holy Dragon Armor\./);
+  assert.match(hint('healer'), /Вместо Shadow Assassin Armor подходит и Necromancer Lord Armor\./);
+  assert.doesNotMatch(hint('mage'), /подходит и/);
 });
 
 test('«Что делать»: сет Wither без класса — цена Necron\'s Armor, который и советуется, а не самого дешёвого сета Wither', () => {
@@ -168,6 +198,7 @@ test('«Что делать»: сет, который класс меняет (S
   const ctxOf = m => makeCtx(m, null, null, { price: id => PRICES[id] || 1000 });
   assert.deepEqual([...replacedSets(ctxOf(as('mage', F6, 22)))], ['SHADOW_ASSASSIN']);
   assert.deepEqual([...replacedSets(ctxOf(as('tank', F6, 22)))], [], 'танк носит Shadow Assassin на зачистке');
+  assert.deepEqual([...replacedSets(ctxOf(as('tank', F5, 15)))], [], 'и когда советуют Old Dragon: Shadow Assassin остаётся для зачистки');
   for (const s of roadmap(as('mage', F6, 22)).filter(x => x.id !== 'gear-dungeon-armor'))
     assert.doesNotMatch(JSON.stringify(s), /SHADOW_ASSASSIN|Shadow Assassin/, s.id);
   // лучнику Shadow Assassin — свой сет: улучшения на него остаются

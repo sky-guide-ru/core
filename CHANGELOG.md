@@ -2,6 +2,17 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.133
+- catalog/data/gear-enchant-facts: у Growth и Protection `stat` и `perLevel` — сколько Health и Defense даёт уровень на вещь (вики Growth_Enchantment и Protection_Enchantment, раздел Ability: +15…105 Health, +4…30 Defense). Числа совпадают со старой таблицей `wiki/data/enchant-effects.json` — она записана в docs/code-map.md как старый дубль, тест следит, чтобы не разошлись.
+- catalog/data/armor-facts `setStats` + catalog/armor `SET_STATS`: бонусы сетов, которые меняют живучесть, — Old Blood у Old Dragon (+10 Health за уровень Growth, +2 Defense за уровень Protection; вики Old_Dragon_Armor, Enchantment Buffs) и Superior Blood (+5% ко всем статам; вики Superior_Dragon_Armor).
+- catalog/data/armor-facts `classes.*.armorAlt` + catalog/armor `CLASS_GEAR_FACTS[].armorAlt`: сеты, которые вики советует классу наравне с сетом пути — танку Holy Dragon вместо Old Dragon (Tank Guide), лекарю Superior Dragon вместо Strong Dragon и Necromancer Lord вместо Shadow Assassin (Healer Guide, путь Effective Health).
+- advisor gear `classScore`: живучесть танка (EHP) — статы сета с Growth V и Protection V на всех частях (книги брони из `sets.armor.core`) и бонусом сета; база игрока не прибавляется (она одна и та же при любом сете, и порядок сетов от неё не меняется). Сет пути засчитывается при 90% очков сета ступени (`COVER`): Superior Dragon у танка (≈94% Old Dragon) — наравне, Shadow Assassin (≈77%) — нет.
+- advisor gear `classWhy`: в причине — числа обоих сетов с книгами и бонусом сета («~6 840 (950 Health и 620 Defense; Old Blood усиливает эти книги)»).
+- advisor gear `classLadder`: сеты `armorAlt` засчитываются за сет своей ступени (лекарь в Necromancer Lord после F6 идёт к Necron's, а не «начни с Shadow Assassin»; танк в Holy Dragon — к Necromancer Lord).
+- advisor gear `ladderRules`, `replacedSets`: танку, который носит сет класса урона (Shadow Assassin, Strong Dragon, Wither-сеты урона), не советуется его продать — «оставь для зачистки: свой сет танк надевает на босса» (Tank Guide).
+- guides/dungeon-view: в плитке брони класса — «Вместо … подходит и …» по `armorAlt`.
+- Новость «Танку — Old Dragon на босса» с переводом.
+
 ## 0.5.131
 - lib/npc-shop `obtainHint`/`npcCoinOffer`, analysis/roadmap, state: «где взять» знает режим профиля — на Stranded NPC закрытых островов отпадают, кроме зовущихся через SkyBlock Menu → Island NPCs (условие из справочника, npc-facts `strandedMenu`, catalog/modes `npcMenu`); дроп — только с мобов своего острова, обмен — у Villager своего острова, Forge закрыт; всё закрыто — «в режиме Stranded не добыть».
 - catalog/data/feature-facts `modeAccess.island.skillHowto` + catalog/modes `modeSkillHowto`: как качать скиллы на Stranded — по вики (Stranded, Stranded/Mobs, Stranded/NPCs, Stranded/Collections, Stranded_Treecapitator): генератор булыжника, Obsidian — ведро лавы на воду даёт один блок (Breaking Power 4, вёдра в /trades), саженцы — обмен с Foraging 2–10, Zealot с Combat 16; Hunting на Stranded не проверен — шага нет. advisor skills: своя копия `SKILL_HOWTO_STRANDED` убрана; рубежи «откроет» (Catacombs, Crimson Isle, Dwarven Mines) — только если режим туда пускает; Taming — «кап у George» без «до 60».

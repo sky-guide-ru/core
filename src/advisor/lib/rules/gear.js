@@ -3,8 +3,10 @@ import { profileMode } from '../../../lib/profile-mode.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { ehp } from '../../../calc/damage.js';
 import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../../../catalog/gear.js';
-import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass, CLASS_GEAR_FACTS } from '../../../catalog/armor.js';
-import { fmtCoins, setPieces, plural, copiesOf, ownsItem } from '../util.js';
+import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass, CLASS_GEAR_FACTS, SET_STATS, WITHER_FAMILIES } from '../../../catalog/armor.js';
+import { gearEnchant, gearEnchantSet } from '../../../catalog/tool-enchants.js';
+import { roman } from '../../../catalog/sources/hypixel.js';
+import { fmtCoins, fmtNum, setPieces, plural, copiesOf, ownsItem } from '../util.js';
 import { planItemUpgrades, classify } from '../../../analysis/item-upgrades.js';
 import { gemPlan, gemCandidates } from '../../../calc/gems.js';
 import { ownKuudraSet, kuudraUpgradePlan, kuudraSetName } from './kuudra-upgrade.js';
@@ -157,16 +159,17 @@ export function ladderState(ctx, l, opts = {}) {
   };
   // ступень класса (classLadder) засчитывает и прежний сет этой ступени (alt): лучник в Superior Dragon уже на первой ступени
   const tierOwned = t => own(t) || (t.alt || []).some(own);
-  // Класс с главным статом (маг — Intelligence, танк — EHP; classLadder → swaps): сет не со своего пути, который у игрока есть, засчитан
-  // за самую высокую ступень, которую не хуже по этому стату (танку Shadow Assassin, EHP ≈3 160, — за Old Dragon, 2 700, но не за
-  // Necromancer Lord); не дотягивает и до первой — он для «X → Y» и объяснения (Shadow Assassin у мага: Intelligence 0 против 350)
+  // Класс с главным статом (маг — Intelligence, танк — EHP с книгами и бонусом сета, classScore; classLadder → swaps): сет не со своего
+  // пути, который у игрока есть, засчитан за самую высокую ступень, которую он не хуже по этому стату с запасом COVER (танку Superior
+  // Dragon, EHP ≈6 410, — за Old Dragon, 6 840; Shadow Assassin, 5 280, — нет: Old Blood усиливает Growth и Protection на Old Dragon);
+  // не дотягивает и до первой — он для «X → Y» и объяснения (Shadow Assassin у мага: Intelligence 0 против 350)
   const scores = l.cls ? l.tiers.map(t => classScore(l.cls, t.set)) : [];
   const offs = (l.swaps || []).filter(s => own(s)).map(s => ({ ...s, score: classScore(l.cls, s.set) }));
   const cover = new Map();
   for (const s of offs) {
     if (s.score == null) continue; // без справочника не засчитываем
     let c = -1;
-    scores.forEach((v, i) => { if (v != null && s.score >= v) c = i; });
+    scores.forEach((v, i) => { if (v != null && s.score >= v * COVER) c = i; });
     if (c >= 0 && !(cover.get(c)?.score >= s.score)) cover.set(c, s);
   }
   /** Какой сет ступени у игрока на самом деле: сама ступень, засчитанный прежний сет или сет не со своего пути (для «X → Y» и «старое можно продать») */
@@ -203,6 +206,12 @@ export function ladderState(ctx, l, opts = {}) {
 }
 
 const COMBAT_ROLES = new Set(['melee', 'tank', 'mage', 'archer', 'healer']);
+/** Сет класса урона (не танка): на его пути (Shadow Assassin, Wise Dragon…) или сет Wither для него (Maxor's — лучнику и Berserk) —
+ * в таком танк зачищает (вики Tutorial: Tank Guide: «Berserk, Archer, or Mage») */
+const damageClass = k => CLASS_GEAR_FACTS[k] && !CLASS_GEAR_FACTS[k].bossOnly;
+const damageSet = set => Object.entries(CLASS_GEAR_FACTS).some(([k, c]) => damageClass(k) && c.armor.some(([chest]) => chest === `${set}_CHESTPLATE`)) || (WITHER_FAMILIES[set]?.for || []).some(damageClass);
+/** Танк оставляет сет урона для зачистки, даже если сет его пути сильнее (вики Tutorial: Tank Guide): не продавать и улучшать дальше */
+const keptForClearing = (cls, set) => !!CLASS_GEAR_FACTS[cls]?.bossOnly && !!set && damageSet(set);
 const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
 // меч сильнее вершины, если не слабее ни по Damage, ни по Strength (Aspect of the Dragons 225/100 против Aspect of the End 100/100)
 const strongerWeapon = (st, tops) => tops.every(t => (st?.damage || 0) >= (t?.damage || 0) && (st?.strength || 0) >= (t?.strength || 0));
@@ -274,20 +283,49 @@ const setTotals = set => {
 };
 /** Статы сета есть в справочнике хотя бы у одной части: без них сравнивать нечем (null, а не 0 — иначе любой сет «не хуже» ступени) */
 const knownStats = set => { const items = getCatalog()?.items; return !!items && SLOTS.some(sl => items[`${set}_${sl}`]?.stats); };
-/** Главный стат класса у сета (armor-facts.json → classes.compare): магу — Intelligence, танку — EHP из Health и Defense; null — у класса сравнения нет */
+// Сет не со своего пути засчитывается за ступень, если по главному стату класса он не хуже 90% её сета: на настоящих вещах звёзды,
+// reforge, Hot Potato и камни меняют статы сильнее (танку Superior Dragon ≈ Old Dragon: в данже, с базой и множителем Catacombs — 1,01)
+const COVER = 0.9;
+/** Книги, с которыми сравниваются сеты по живучести: главные чары брони справочника (gear-enchant-facts.json → sets.armor.core —
+ * Protection и Growth) на уровне книги с Anvil (combineMax, V), у которых справочник знает стат за уровень (stat, perLevel) */
+const coreBooks = () => (gearEnchantSet('armor')?.core || []).map(k => gearEnchant(k)).filter(e => e?.stat && e.perLevel?.length && e.combineMax);
+/** Health и Defense сета для сравнения танку: статы справочника + книги coreBooks на каждой части + бонус сета (armor-facts.json → setStats:
+ * Old Blood усиливает Growth и Protection, Superior Blood +5% к статам). Базу игрока не прибавляем: в данже статы вещей множит бонус
+ * Catacombs, а базу нет, поэтому без неё сравнение ближе к данжу (проверено на модели треда расчётов: те же решения) */
+function setWithBooks(set) {
+  const items = getCatalog()?.items || {}, t = setTotals(set), sb = SET_STATS[set] || {}, books = coreBooks();
+  const pieces = SLOTS.filter(sl => items[`${set}_${sl}`]).length;
+  const s = { health: t.health || 0, defense: t.defense || 0 };
+  for (const e of books) if (e.stat in s) s[e.stat] += pieces * (e.perLevel[e.combineMax - 1] + (sb.enchantPerLevel?.[e.key] || 0) * e.combineMax);
+  if (sb.allStats) for (const k of Object.keys(s)) s[k] *= 1 + sb.allStats;
+  return { health: Math.round(s.health), defense: Math.round(s.defense), ehp: ehp(s.health, s.defense).normal, books, bonus: sb };
+}
+/** Главный стат класса у сета (armor-facts.json → classes.compare): магу — Intelligence справочника, танку — EHP из Health и Defense с
+ * книгами и бонусом сета (setWithBooks); null — у класса сравнения нет */
 export function classScore(cls, set) {
   const how = CLASS_GEAR_FACTS[cls]?.compare;
   if (!how || !set || !knownStats(set)) return null;
-  const t = setTotals(set);
-  return how === 'ehp' ? ehp(t.health, t.defense).normal : t[how] || 0;
+  return how === 'ehp' ? setWithBooks(set).ehp : setTotals(set)[how] || 0;
 }
-/** Почему сет другой роли не подходит классу — числами справочника: «Магу урон способностей даёт Intelligence: у X +350, у Y 0» */
+/** Что бонус сета прибавил к числам: «Old Blood усиливает эти книги», «Superior Blood: +5% к статам» */
+const bonusNote = b => (b.enchantPerLevel ? ru`; ${b.bonus} усиливает эти книги` : b.allStats ? ru`; ${b.bonus}: +${Math.round(b.allStats * 100)}% к статам` : '');
+/** Почему сет другой роли не подходит классу — числами справочника: «Магу урон способностей даёт Intelligence: у X +350, у Y 0»;
+ * танку — EHP с книгами: «с Protection V и Growth V на всех частях у Old Dragon Armor ~6 840 (950 Health и 620 Defense; Old Blood…)» */
 export function classWhy(cls, from, to) {
   const how = CLASS_GEAR_FACTS[cls]?.compare;
   if (!how || !knownStats(to.set) || !knownStats(from.set)) return '';
-  const a = setTotals(to.set), b = setTotals(from.set);
-  if (how === 'intelligence') return ru` Магу урон способностей даёт Intelligence: у ${to.name} +${a.intelligence || 0}, у ${from.name} ${b.intelligence ? `+${b.intelligence}` : '0'}.`;
-  if (how === 'ehp') return ru` Танку нужна живучесть: у ${to.name} ${a.health || 0} Health и ${a.defense || 0} Defense, у ${from.name} — ${b.health || 0} и ${b.defense || 0}.`;
+  if (how === 'intelligence') {
+    const a = setTotals(to.set), b = setTotals(from.set);
+    return ru` Магу урон способностей даёт Intelligence: у ${to.name} +${a.intelligence || 0}, у ${from.name} ${b.intelligence ? `+${b.intelligence}` : '0'}.`;
+  }
+  if (how === 'ehp') {
+    const a = setWithBooks(to.set), b = setWithBooks(from.set);
+    const books = a.books.map(e => tx`${e.name} ${roman(e.combineMax)}`).join(' и ');
+    const nums = (x, full) => (full ? ru`~${fmtNum(x.ehp)} (${fmtNum(x.health)} Health и ${fmtNum(x.defense)} Defense${bonusNote(x.bonus)})` : ru`~${fmtNum(x.ehp)} (${fmtNum(x.health)} и ${fmtNum(x.defense)}${bonusNote(x.bonus)})`);
+    return books
+      ? ru` Танку нужна живучесть (EHP): с ${books} на всех частях у ${to.name} ${nums(a, true)}, у ${from.name} ${nums(b, false)}.`
+      : ru` Танку нужна живучесть (EHP): у ${to.name} ${nums(a, true)}, у ${from.name} ${nums(b, false)}.`;
+  }
   return '';
 }
 /** Имя сета брони по справочнику: «Necron's Chestplate» → «Necron's Armor» (без справочника — id) */
@@ -315,10 +353,15 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
   const cache = CLASS_LADDERS.get(cat), key = `${l.id}|${cls}`;
   if (!cache.has(key)) {
     const how = cat !== NO_CATALOG && CLASS_GEAR_FACTS[cls]?.compare;
-    const mine = new Set(path.map(([chest]) => chest.replace(/_CHESTPLATE$/, '')));
+    const altPath = CLASS_GEAR_FACTS[cls]?.armorAlt || [];
+    const mine = new Set([...path, ...altPath].map(([chest]) => chest.replace(/_CHESTPLATE$/, '')));
     // сеты не со своего пути — только у класса с главным статом (ladderState сравнивает их числами)
     let swaps = how ? scoredSets().filter(s => !mine.has(s)).map(s => ({ set: s, name: setName(s), strict: true })) : null;
     const note = where => ru`Броня для твоего класса, ${where}`;
+    // сеты, которые вики советует классу наравне с сетом пути (armorAlt: танку Holy Dragon вместо Old Dragon, лекарю Necromancer Lord
+    // вместо Shadow Assassin): засчитываются за его ступень как прежний сет (alt), у любого класса
+    const altsOf = chest => altPath.filter(a => a[3] === chest).map(([ch, name, where]) => { const floor = wearFloor(ch); return { set: ch.replace(/_CHESTPLATE$/, ''), name, note: note(where), ...(floor ? { req: { floor } } : {}) }; });
+    const withAlt = (t, alt) => (alt.length ? { ...t, alt } : t);
     const tiers = [], dropped = [];
     let changed = false;
     if (l.id === 'starter-armor') {
@@ -331,11 +374,11 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
       const rest = l.tiers.slice(1).filter(t => t !== host);
       // свой сет — ступенью (берсерку и хилеру Strong Dragon как в справочнике), чужие ступени (Strong, Superior) засчитываются
       // за неё у класса без главного стата и сравниваются числами у мага и танка
-      tiers.push({ ...(host || {}), set, name, note: host?.note || note(where), buy: set, ...(host?.req ? { req: host.req } : {}), ...(!how && rest.length ? { alt: rest } : {}) });
+      tiers.push(withAlt({ ...(host || {}), set, name, note: host?.note || note(where), buy: set, ...(host?.req ? { req: host.req } : {}) }, [...(!how ? rest : []), ...altsOf(chest)]));
     } else {
       // ступень общей лестницы по этажу, с которого носят сет: последняя, чей req.floor не выше
       const tierOf = f => l.tiers.reduce((b, t, i) => ((t.req?.floor || 0) <= (f || 0) ? i : b), 0);
-      const own = new Map(path.map(([chest, name, where]) => { const floor = wearFloor(chest); return [tierOf(floor), { set: chest.replace(/_CHESTPLATE$/, ''), name, where, floor }]; }));
+      const own = new Map(path.map(([chest, name, where]) => { const floor = wearFloor(chest); return [tierOf(floor), { set: chest.replace(/_CHESTPLATE$/, ''), name, where, floor, chest }]; }));
       l.tiers.forEach((t, i) => {
         const c = own.get(i);
         if (!c) { changed = true; if (t.set) dropped.push(t); return; } // ступень без сета класса (Shadow Assassin у мага) — убирается; сам сет — в swaps
@@ -343,10 +386,10 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
         // сет Wither своего класса: Necron's лучнику, Storm's магу, Goldor's танку; цена — его, а не самого дешёвого сета Wither.
         // Классу с главным статом засчитывается только свой сет Wither (strict), смешанный Wither — у остальных классов
         if (t.set === c.set || (t.altSets || []).includes(c.set)) {
-          tiers.push({ ...t, set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(how ? { altSets: [], strict: true } : { altSets: [t.set, ...(t.altSets || [])].filter(x => x !== c.set) }) });
+          tiers.push(withAlt({ ...t, set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(how ? { altSets: [], strict: true } : { altSets: [t.set, ...(t.altSets || [])].filter(x => x !== c.set) }) }, altsOf(c.chest)));
           return;
         }
-        tiers.push({ set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(c.floor ? { req: { floor: c.floor } } : {}), ...(!how && t.set ? { alt: [t] } : {}) });
+        tiers.push(withAlt({ set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(c.floor ? { req: { floor: c.floor } } : {}) }, [...(!how && t.set ? [t] : []), ...altsOf(c.chest)]));
       });
     }
     // без справочника сравнивать нечем: прежний сет ступени засчитан (alt выше), а сет убранной ступени (Shadow Assassin у мага) — для «X → Y» без чисел
@@ -495,8 +538,9 @@ export function ladderRules(ctx, add) {
     const later = l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok && !affordableTier(ctx, l, st, i)) ?? null;
     // без рынка цель — начало цепочки крафтов (ladderTarget): открытый тир выше неё крафтится из прошлых, назвать, куда цепочка ведёт
     const chainTo = ctx.market || l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok) ?? null;
-    // танк носит свой сет на босса, а зачищает в сете урона (вики Tutorial: Tank Guide): засчитанный чужой сет не продавать
-    const keepOld = best >= 0 && st.offPath?.(best) && CLASS_GEAR_FACTS[cls]?.bossOnly;
+    // танк носит свой сет на босса, а зачищает в сете урона (вики Tutorial: Tank Guide): засчитанный чужой сет не продавать, а сет урона
+    // другого класса, который за ступень не засчитан («Shadow Assassin Armor → Old Dragon Armor»), оставить для зачистки
+    const keepOld = !CLASS_GEAR_FACTS[cls]?.bossOnly ? null : best >= 0 ? (st.offPath?.(best) ? have : null) : keptForClearing(cls, swap?.set) ? swap.name : null;
     // Самые важные ветки для текущего этапа среднего профиля — данжи и Kuudra
     const base = ({ 'Снаряжение': 64, 'Dungeons': 70, 'Crimson Isle и Kuudra': 62, 'Slayers': 46, 'Mining': 36, 'Garden': 34, 'Fishing': 30 }[l.cat] ?? 40) - (best < 0 && l.kind !== 'kuudra-armor' && l.cat !== 'Dungeons' ? 6 : 0);
     const items = next.ids || (next.set ? SLOTS.map(s => tx`${next.set}_${s}`) : l.families ? SLOTS.map(s => tx`${next.prefix}${kfam || l.families[0]}_${s}`) : []);
@@ -520,7 +564,7 @@ export function ladderRules(ctx, add) {
           : crafted ? ru`Скрафтить: ${next.name} — материалы ~${fmtCoins(crafted.cost)}${crafted.req ? ru` (${crafted.req})` : ''}; готовая на Auction House ~${fmtCoins(buyCost)}`
           : cost ? ru`Купить: ${next.name} — ~${fmtCoins(cost)} на Auction House` : ru`Получить: ${next.name}`,
         ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
-        ...(keepOld ? [ru`${have} оставь для зачистки: свой сет танк надевает на босса`]
+        ...(keepOld ? [ru`${keepOld} оставь для зачистки: свой сет танк надевает на босса`]
           : best >= 0 && !via?.eats ? [ctx.market ? ru`Старое снаряжение (${have}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${have}) можно продать NPC, когда перейдёшь на новое`] : []),
         ...(bowAlt ? [ru`У тебя есть ${bow.name}: лук — свой стиль игры. Если ходишь на этого босса с луком, меч можно не брать; он нужен для ближнего боя`] : []),
       ],
@@ -560,7 +604,8 @@ export function replacedSets(ctx) {
     const l = l0 && classLadder(ctx, l0);
     if (!l || !relevant(ctx, l)) continue;
     const st = ladderState(ctx, l);
-    const s = st.best < 0 ? st.swap : st.offPath?.(st.best) && !CLASS_GEAR_FACTS[l.cls]?.bossOnly ? st.heldTier(st.best) : null;
+    // танк зачищает в сете урона (Shadow Assassin): сет не заменён, его улучшения нужны
+    const s = st.best < 0 ? (keptForClearing(l.cls, st.swap?.set) ? null : st.swap) : st.offPath?.(st.best) && !CLASS_GEAR_FACTS[l.cls]?.bossOnly ? st.heldTier(st.best) : null;
     if (s?.set && st.best < l.tiers.length - 1) out.add(s.set);
   }
   return out;

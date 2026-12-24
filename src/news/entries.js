@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-tank-armor', date: '2026-12-25', kind: 'fix', title: 'Танку — Old Dragon на босса',
+    items: [
+      '[План](roadmap) сравнивает броню танка с Growth V и Protection V: так Old Dragon Armor крепче Shadow Assassin.',
+      'Shadow Assassin остаётся для зачистки, а Holy Dragon Armor засчитан наравне с Old Dragon.',
+      'Лекарю Necromancer Lord Armor засчитан как сет середины игры, дальше — Necron\'s Armor.',
+    ],
+  },
+  {
     id: '2026-12-25-chain', date: '2026-12-25', kind: 'fix', title: 'Без рынка — по цепочке крафтов',
     items: [
       'На Ironman, Stranded и Bingo [план](roadmap) начинает со ступени, из которой крафтят следующую.',

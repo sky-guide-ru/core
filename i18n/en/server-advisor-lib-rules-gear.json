@@ -75,7 +75,6 @@
  "На Stranded Kuudra и Dojo недоступны: экипировку бери из своих занятий": "On Stranded, Kuudra and the Dojo are unavailable: get equipment from your own activities",
  "Броня для твоего класса, {0}": "Armor for your class, {0}",
  " Магу урон способностей даёт Intelligence: у {0} +{1}, у {2} {3}.": " A mage's ability damage comes from Intelligence: {0} has +{1}, {2} has {3}.",
- " Танку нужна живучесть: у {0} {1} Health и {2} Defense, у {3} — {4} и {5}.": " A tank needs survivability: {0} has {1} Health and {2} Defense, {3} has {4} and {5}.",
  " Дальше — {0} (~{1}), когда хватит денег.": " Next: {0} (~{1}), once you have the coins.",
  "{0} оставь для зачистки: свой сет танк надевает на босса": "Keep {0} for clearing: a tank wears its own set for the boss",
  "Для боя купи Molten на Auction House: каждая часть даёт Strength, Health и Defense": "For combat buy Molten on the Auction House: each piece gives Strength, Health and Defense",
@@ -85,5 +84,11 @@
  " на каждую": " each",
  "До Combat 12 подойдёт Arachne's Equipment, требований у него нет. Arachne's Keeper в Spider's Den бей мечом: стрелы и магия на него не действуют": "Before Combat 12, use Arachne's Equipment: it has no requirements. Hit Arachne's Keeper in the Spider's Den with a sword, since arrows and magic don't hurt it",
  "С Combat 12 — Ender с мобов The End: статы как у полного набора Arachne's, а на End Island удваиваются": "From Combat 12, get Ender from mobs in The End: the same stats as a full Arachne's set, and they double on the End Island",
- " Дальше по цепочке крафтов — до {0}.": " Further along the crafting chain — up to {0}."
+ " Дальше по цепочке крафтов — до {0}.": " Further along the crafting chain — up to {0}.",
+ "; {0} усиливает эти книги": "; {0} boosts these books",
+ "; {0}: +{1}% к статам": "; {0}: +{1}% to stats",
+ "~{0} ({1} Health и {2} Defense{3})": "~{0} ({1} Health and {2} Defense{3})",
+ "~{0} ({1} и {2}{3})": "~{0} ({1} and {2}{3})",
+ " Танку нужна живучесть (EHP): с {0} на всех частях у {1} {2}, у {3} {4}.": " A tank needs survivability (EHP): with {0} on every piece, {1} has {2}, {3} has {4}.",
+ " Танку нужна живучесть (EHP): у {0} {1}, у {2} {3}.": " A tank needs survivability (EHP): {0} has {1}, {2} has {3}."
 }

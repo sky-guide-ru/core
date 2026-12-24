@@ -86,5 +86,6 @@
  "чаще всего выгоднее": "usually the best",
  "шанс {0} · цена {1} · весь сундук с ней чистыми {2}": "{0} chance · price {1} · whole chest with it nets {2}",
  "Больше всего денег даёт": "Earns the most",
- "Чаще всего выгоднее": "Best pick most often"
+ "Чаще всего выгоднее": "Best pick most often",
+ "Вместо {0} подходит и {1}.": "{1} also works instead of {0}."
 }

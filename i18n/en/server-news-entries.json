@@ -955,5 +955,9 @@
  "Для пустых слотов [план](roadmap) советует Arachne's Equipment, с Combat 12 — Ender, с Combat 22 — Molten.": "For empty slots, the [plan](roadmap) suggests Arachne's Equipment, then Ender from Combat 12 and Molten from Combat 22.",
  "Исправлена ошибка в расчёте [Заработка](money): на каждом этаже считался только один вид сундука, даже невыгодный.": "Fixed an error in [Money making](money): each floor counted only one kind of chest, even an unprofitable one.",
  "Заработок на Ironman, Stranded и Bingo": "Money making on Ironman, Stranded and Bingo",
- "В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.": "[Money making](money) for these profiles no longer lists Slayers, Dungeons and Kuudra: their loot only sells on the Bazaar and Auction House."
+ "В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.": "[Money making](money) for these profiles no longer lists Slayers, Dungeons and Kuudra: their loot only sells on the Bazaar and Auction House.",
+ "Танку — Old Dragon на босса": "Tank: Old Dragon for the boss",
+ "[План](roadmap) сравнивает броню танка с Growth V и Protection V: так Old Dragon Armor крепче Shadow Assassin.": "The [plan](roadmap) compares tank armor with Growth V and Protection V: this way Old Dragon Armor beats Shadow Assassin.",
+ "Shadow Assassin остаётся для зачистки, а Holy Dragon Armor засчитан наравне с Old Dragon.": "Shadow Assassin stays for clearing, and Holy Dragon Armor counts the same as Old Dragon.",
+ "Лекарю Necromancer Lord Armor засчитан как сет середины игры, дальше — Necron's Armor.": "For a healer, Necromancer Lord Armor counts as the mid-game set, next is Necron's Armor."
 }

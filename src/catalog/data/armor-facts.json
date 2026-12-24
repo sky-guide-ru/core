@@ -364,7 +364,16 @@
    "compare": "ehp",
    "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide",
    "bossOnly": true,
-   "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)"
+   "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)",
+   "armorAlt": [
+    [
+     "HOLY_DRAGON_CHESTPLATE",
+     "Holy Dragon Armor",
+     "первые этажи",
+     "OLD_DRAGON_CHESTPLATE"
+    ]
+   ],
+   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Recommended Armor Sets: Early Game — Old Dragon Armor or Holy Dragon Armor, «incredibly viable for Tanks due to its high EHP»), checked 2026-12-25"
   },
   "healer": {
    "weapons": [
@@ -391,7 +400,38 @@
      "Necron's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "armorAlt": [
+    [
+     "SUPERIOR_DRAGON_CHESTPLATE",
+     "Superior Dragon Armor",
+     "первые этажи",
+     "STRONG_DRAGON_CHESTPLATE"
+    ],
+    [
+     "NECROMANCER_LORD_CHESTPLATE",
+     "Necromancer Lord Armor",
+     "с F6",
+     "SHADOW_ASSASSIN_CHESTPLATE"
+    ]
+   ],
+   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Healer_Guide (Recommended Armor Sets: Effective Health Route — Early Game Superior Dragon Armor, Mid-Game Necromancer Lord Armor after Floor VI), checked 2026-12-25"
+  }
+ },
+ "_setStats": "Бонусы сета, которые меняют Health и Defense, для сравнения сетов по живучести (advisor/lib/rules/gear.js, classScore): enchantPerLevel — прибавка к чаре за каждый её уровень на каждой части сета, allStats — доля ко всем боевым статам. Вики, страницы сетов, сверено 25.12.2026.",
+ "setStats": {
+  "OLD_DRAGON": {
+   "bonus": "Old Blood",
+   "enchantPerLevel": {
+    "growth": 10,
+    "protection": 2
+   },
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Old_Dragon_Armor (Enchantment Buffs: Growth +10 Health per level, Protection +2 Defense per level)"
+  },
+  "SUPERIOR_DRAGON": {
+   "bonus": "Superior Blood",
+   "allStats": 0.05,
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Superior_Dragon_Armor (Superior Blood: Increases all Combat stats by 5%)"
   }
  },
  "openWorld": {
