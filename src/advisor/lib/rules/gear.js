@@ -10,6 +10,7 @@ import { witherFamily, witherOwned, dungeonLoadout } from '../loadouts.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
+import { priceCard } from '../../../catalog/price.js';
 
 // Первая буква заглавная — одной вставкой, чтобы английская версия нашла заметку в словаре целиком
 const capFirst = s => s[0].toUpperCase() + s.slice(1);
@@ -290,7 +291,7 @@ export function ladderRules(ctx, add) {
     // К нему ведёт свой шаг («Revenant Horror 7 → 8 … Откроет: Halberd of the Shredded»), отдельный «Купить» не показываем.
     // Первый тир ветки (best < 0) остаётся целью: с ним понятно, зачем вообще качать слеера.
     if (best >= 0 && !req.ok && lockStepId(next.req)) continue;
-    const cost = tierPrice(next);
+    const buyCost = tierPrice(next);
     const have = best >= 0 ? tierLabel(l, best, kfam).name : null;
     // Самые важные ветки для текущего этапа среднего профиля — данжи и Kuudra
     const base = ({ 'Снаряжение': 64, 'Dungeons': 70, 'Crimson Isle и Kuudra': 62, 'Slayers': 46, 'Mining': 36, 'Garden': 34, 'Fishing': 30 }[l.cat] ?? 40) - (best < 0 && l.kind !== 'kuudra-armor' && l.cat !== 'Dungeons' ? 6 : 0);
@@ -298,6 +299,11 @@ export function ladderRules(ctx, add) {
     // Меч против слеера при сильном луке (Juju, Terminator): лук и ближний бой — разные стили, меч не обязателен.
     // Кинжалы Inferno Demonlord исключение: без нужной Attunement урон по щиту босса режется на 99%
     const bowAlt = l.style === 'melee' && l.cat === 'Slayers' && l.id !== 'blaze-slayer-weapon' && bow?.top;
+    // Крафт из материалов по живым ценам (справочник, catalog/price.js) заметно дешевле готовой вещи — шаг «скрафтить»:
+    // Hardened Diamond Armor на аукционе ~1,9 млн, а из 24 Enchanted Diamond ~31 тыс.
+    const craft = ctx.market && buyCost ? craftDeal(ctx, next.ids ? [next.ids[0]] : items) : null;
+    const crafted = craft && craft.cost < buyCost * 0.8 ? craft : null;
+    const cost = crafted ? crafted.cost : buyCost;
     add({
       id: tx`gear-${l.id}`, cat: l.cat, priority: base + (req.ok ? 8 : -12) - (bowAlt ? 15 : 0), effort: cost ? 'монеты' : 'часы',
       title: best >= 0 ? tx`${l.titleRu}: ${have} → ${next.name}` : ru`${l.titleRu}: начни с ${next.name}`,
@@ -305,6 +311,7 @@ export function ladderRules(ctx, add) {
       how: [
         // Без рынка: где добыть (по первой части сета — у частей один источник), или у какого NPC купить
         !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(items[0]); return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${next.name}` : ru`Добыть: ${next.name} — ${h?.text || 'добыть самому'}`; })()
+          : crafted ? ru`Скрафтить: ${next.name} — материалы ~${fmtCoins(crafted.cost)}${crafted.req ? ru` (${crafted.req})` : ''}; готовая на Auction House ~${fmtCoins(buyCost)}`
           : cost ? ru`Купить: ${next.name} — ~${fmtCoins(cost)} на Auction House` : ru`Получить: ${next.name}`,
         ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
         ...(best >= 0 ? [ctx.market ? ru`Старое снаряжение (${tierLabel(l, best, kfam).name}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${tierLabel(l, best, kfam).name}) можно продать NPC, когда перейдёшь на новое`] : []),
@@ -317,6 +324,22 @@ export function ladderRules(ctx, add) {
       mapNode: tx`ladder:${l.id}:${targetIdx}`,
     });
   }
+}
+
+// Себестоимость крафта вещей ступени по справочнику и живым ценам: { cost, req } или null, если хоть одну не скрафтить
+function craftDeal(ctx, ids) {
+  const cat = getCatalog();
+  if (!cat || !ids.length) return null;
+  const market = { info: x => { const p = ctx.price(x); return p > 0 ? { quote: { buy: p } } : null; } };
+  let cost = 0, req = null;
+  for (const id of ids) {
+    const c = priceCard(id, cat, market, { depth: 2 })?.craft;
+    if (!c?.cost) return null;
+    cost += c.cost;
+    const r = String(cat.sources?.[c.via]?.req || '').replace(/^Requires:?\s*/, '');
+    if (r && !req) req = /[IVX]+$/.test(r) && !/Slayer|HotM/.test(r) ? ru`нужна коллекция ${r}` : ru`нужно: ${r}`;
+  }
+  return { cost, req };
 }
 
 const isDungeonItem = it => /DUNGEON/.test((it.lore?.[it.lore.length - 1] || '').replace(/§./g, ''));
