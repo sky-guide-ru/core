@@ -108,5 +108,16 @@
  "Потом, когда появятся деньги: ещё {0} шт., +{1} AP за ~{2}": "Later, once you have coins: {0} more, +{1} AP for ~{2}",
  "Сейчас нет лотов на аукционе, загляни позже: {0}": "No auctions right now, check back later: {0}",
  "Заработок: подготовься к «{0}» (~{1}/ч)": "Money: get ready for «{0}» (~{1}/h)",
- "Готового к старту способа пока нет. Ближе всего этот — не хватает: {0}.": "No method is ready to start yet. This one is closest — missing: {0}."
+ "Готового к старту способа пока нет. Ближе всего этот — не хватает: {0}.": "No method is ready to start yet. This one is closest — missing: {0}.",
+ " — в режиме {0} не добыть": " — cannot be obtained in {0} mode",
+ "George поднимает кап Taming на 1 за каждого питомца из своего списка (всего 10). Сдано {0} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.": "George raises the Taming cap by 1 for each pet from his list (10 in total). Given {0} of 10. Taming level boosts all pets and gives SkyBlock XP.",
+ "Вызови George через SkyBlock Menu → Island NPCs (условие: {0}) и отдай ему питомца из списка (продажа George), порядок любой": "Summon George via SkyBlock Menu → Island NPCs (requirement: {0}) and give him a pet from the list (sell it to George), in any order",
+ "Купи у {0}: вызови его через SkyBlock Menu → Island NPCs (условие: {1}), ~{2}": "Buy from {0}: summon him via SkyBlock Menu → Island NPCs (requirement: {1}), ~{2}",
+ "Купи у {0} за ~{1}": "Buy from {0} for ~{1}",
+ "На аукционе ~{0} или добыть самому: {1}": "On the Auction House ~{0}, or get it yourself: {1}",
+ "Дай активному питомцу ({0}) {1}": "Give your active pet ({0}) {1}",
+ "+{0} Pet Growth: +{1}% опыта питомцу {2}. Пустой слот — потерянный бонус.": "+{0} Pet Growth: +{1}% pet exp {2}. An empty slot is a lost bonus.",
+ "от всех скиллов": "from all skills",
+ "{0}. Питомец уже на максимуме, поэтому предмет не на опыт, а под занятие.": "{0}. The pet is already maxed, so the item is not for exp but for your activity.",
+ "Что дать другим питомцам — в гайде Taming": "What to give your other pets — in the Taming guide"
 }

@@ -354,9 +354,14 @@ export function planView(ctx, opts = {}) {
   const unmetNeeds = id => (REQUIRES.find(r => r.to === id)?.needs || []).map(n => ({ n, st: statusOf(ctx, n) })).filter(x => !x.st?.done).slice(0, 3).map(({ n, st }) => ({ id: n, title: nodeInfo(n).title, have: st?.have ?? null, need: st?.need ?? null }));
   const groups = new Map();
   const inNow = new Set([...now, ...more].map(s => s.id));
+  // и блокер, и цель — там, куда режим пускает (feasible.js, kind 'mode'): на Stranded нет «Heart of the Mountain 6 → Divan's Armor»
+  // и «Supreme Timecharm → зоны Rift» — Dwarven Mines и Rift ему закрыты
+  const shutMemo = new Map();
+  const modeShut = k => { if (mode.market) return false; if (!shutMemo.has(k)) { let r = false; try { r = feasibility(ctx, k, fo).kind === 'mode'; } catch { r = false; } shutMemo.set(k, r); } return shutMemo.get(k); };
   for (const s of p.next.filter(allowed)) {
     const b = s.blockers[0];
     if (!b || inNow.has(b.id) || /^collection:/.test(s.id)) continue;
+    if (!allowed({ id: b.id }) || modeShut(b.id) || modeShut(s.forGoal || s.id)) continue;
     const g = groups.get(b.id) || groups.set(b.id, { blocker: { id: b.id, title: nodeInfo(b.id).title, have: b.have, need: b.need, branch: MILESTONES[b.id]?.branch || s.branch, icon: nodeInfo(b.id).icon, ...(/^money:/.test(b.id) ? { link: 'money' } : {}), needs: unmetNeeds(b.id), ready: unmetNeeds(b.id).length === 0 }, unlocks: [] }).get(b.id);
     g.unlocks.push(s);
   }

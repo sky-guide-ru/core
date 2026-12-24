@@ -22,6 +22,18 @@ export function placeClosed(place, gameMode, cat) {
   return !!(a.islands && p.startsWith('island:') && !a.islands.includes(p.slice(7)));
 }
 
+/**
+ * Stranded: NPC с закрытого режимом острова, которого зовут на свой остров через SkyBlock Menu → Island NPCs.
+ * @param {string} npc id NPC (ZOG_NPC или npc:ZOG_NPC)
+ * @param {string} [gameMode]
+ * @param {{ nodes?: object }} [cat]
+ * @returns {string|null} условие вызова (npc-facts.json strandedMenu) или null, если NPC и так рядом или в меню его нет
+ */
+export function npcMenu(npc, gameMode, cat) {
+  const n = cat?.nodes?.[String(npc).startsWith('npc:') ? npc : `npc:${npc}`];
+  return n?.island && n.strandedMenu && placeClosed(`island:${n.island}`, gameMode) ? n.strandedMenu : null;
+}
+
 /** Где находится цель плана (узел справочника): сам остров или место по началу id (hotm:* — Dwarven Mines); null — не привязана к месту */
 export function placeOf(id) {
   const s = String(id || '');
@@ -52,6 +64,9 @@ export function sourceOpen(s, cat, gameMode) {
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
   if (s.kind === 'drop' && s.by && !s.modes) {
     const mob = cat?.nodes?.[`mob:${s.by}`], isl = mob?.island || mob?.panorama;
+    // моб события (Griffin Burrows — только в Mythological Ritual): место — само событие
+    const ev = (mob?.zones || []).map(z => ACCESS.zones?.[z]).find(Boolean);
+    if (ev && placeClosed(ev, gameMode)) return false;
     if (isl && !(mob.fishingXp > 0) && cat.nodes[`island:${isl}`]) return !placeClosed(`island:${isl}`, gameMode);
   }
   if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) {

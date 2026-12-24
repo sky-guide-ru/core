@@ -8,12 +8,18 @@ import { tx } from '../../../../i18n/msg.js';
 // Что даёт обмен у Tia — из справочника (catalog/data/npc-facts.json), а не по памяти
 import { TIA_BACKPACK, TIA_XP } from '../../../guides/collectibles-view.js';
 import { profileMode } from '../../../lib/profile-mode.js';
+import { placeClosed } from '../../../catalog/modes.js';
 
 // Stranded: только Private Island и Garden (вики Stranded); мобы — свои варианты острова (вики Stranded/Mobs),
-// Maddox и Odger вызываются через Island NPCs (вики Stranded/NPCs)
+// Maddox и Odger вызываются через Island NPCs (вики Stranded/NPCs). Камень и Obsidian — генераторы на своём острове,
+// брёвна — деревья из саженцев (вики Stranded/Collections, сверено 24.12.2026); вёдра и саженцы — меню /trades (вики Stranded#Trades_Menu).
+// Как качать Hunting на Stranded, вики не пишет — советов нет, чтобы не слать туда, куда режим не пускает
 const SKILL_HOWTO_STRANDED = {
   combat: ['Мобы своего острова: появляются в темноте, у многих уровень равен твоему уровню Combat', 'Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)', 'Zealot на острове появляется сам с Combat 16'],
   fishing: ['Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)'],
+  mining: ['Генератор булыжника из материалов сундука на острове с Jerry: камень копается без конца', 'Obsidian — генератор из лавы и воды, нужна кирка с Breaking Power 4; вёдра продаются в /trades'],
+  foraging: ['Деревья своего острова: Oak Sapling падают с листвы, остальные саженцы — обмен в /trades с Foraging 2–10', 'Stranded Treecapitator (крафт из Treecapitator) рубит много брёвен за удар'],
+  hunting: [],
 };
 const SKILL_HOWTO = {
   combat: ['Slayers T4–T5 и Master Mode дают больше всего опыта боя', 'Мини-боссы Crimson Isle и Kuudra', 'Зелье опыта боя и питомец с бонусом к Combat XP'],
@@ -86,15 +92,16 @@ export function quickRules(ctx, add) {
   }
 }
 
-// Уровни скилла, которые что-то открывают: цель шага — ближайший такой рубеж, а не максимум
+// Уровни скилла, которые что-то открывают: цель шага — ближайший такой рубеж, а не максимум.
+// Третье — место (узел справочника): если режим профиля туда не пускает (Stranded), рубеж ничего не открывает
 const SKILL_UNLOCKS = {
-  combat: [[15, 'Catacombs (Entrance)'], [22, 'Crimson Isle']],
-  mining: [[12, 'Dwarven Mines']],
+  combat: [[15, 'Catacombs (Entrance)', 'island:dungeon_hub'], [22, 'Crimson Isle', 'island:crimson_isle']],
+  mining: [[12, 'Dwarven Mines', 'island:mining_3']],
 };
 
 /** Ближайшая цель скилла: рубеж с открытием (если до него ≤ 12 уровней) или следующий круглый уровень (кратный 5). */
-export function skillTarget(key, level, maxLevel) {
-  const unlock = (SKILL_UNLOCKS[key] || []).find(([lv]) => lv > level && lv <= maxLevel);
+export function skillTarget(key, level, maxLevel, gameMode) {
+  const unlock = (SKILL_UNLOCKS[key] || []).find(([lv, , place]) => lv > level && lv <= maxLevel && !placeClosed(place, gameMode));
   if (unlock && unlock[0] - level <= 12) return { level: unlock[0], unlock: unlock[1] };
   return { level: Math.min(maxLevel, (Math.floor(level / 5) + 1) * 5), unlock: null };
 }
@@ -104,7 +111,7 @@ export function skillRules(ctx, add) {
   for (const [key, s] of Object.entries(m.skills || {})) {
     if (key === 'social' || key === 'runecrafting' || s.apiMissing) continue;
     if (s.level >= s.maxLevel) continue;
-    const t = skillTarget(key, s.level, s.maxLevel);
+    const t = skillTarget(key, s.level, s.maxLevel, m.gameMode);
     const gap = t.level - s.level;
     const w = SKILL_WEIGHT[key] ?? 0.8;
     const left = Math.max(0, (s.xpForNext || 0) - (s.xpCurrent || 0));

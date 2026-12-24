@@ -483,7 +483,7 @@
     "feature:dark_auction",
     "event:dark_auction"
    ],
-   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Museum"
+   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Museum", "https://hypixelskyblock.minecraft.wiki/w/Dark_Auction"]
   },
   "placeOf": {
    "hotm:": "island:mining_3",
@@ -516,6 +516,10 @@
    "Rift Mirrorverse": "island:rift",
    "Riftstalker Bloodfiend": "island:rift",
    "Tree Gifts": "island:foraging_2"
+  },
+  "zones": {
+   "$comment": "зона моба (поле zones узла mob:*) → место: в Griffin Burrows мобы появляются только в Mythological Ritual (перк Diana; вики Mythological_Ritual), а у Stranded мэров нет — вики Stranded",
+   "Griffin Burrows": "event:diana"
   },
   "obtainText": {
    "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero)",

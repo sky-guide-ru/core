@@ -511,13 +511,13 @@
    "tiers": [
     {
      "set": "MELON",
-     "name": "Melon Armor",
+     "name": "Tater Armor",
      "note": "первый сет из Garden"
     },
     {
      "set": "CROPIE",
      "name": "Cropie Armor",
-     "note": "улучшение Melon"
+     "note": "улучшение Tater"
     },
     {
      "set": "SQUASH",

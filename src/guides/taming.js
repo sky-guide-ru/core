@@ -9,6 +9,7 @@ import { petIndex, ownPets, tamingStatsView, petsView, katView, petItemsView, ta
 import { RARITY } from './pets.js';
 import { tamingCapPlan, TAMING_MAX_CAP } from '../analysis/pet-score.js';
 import { activePerks } from '../calendar/index.js';
+import { npcMenu } from '../catalog/modes.js';
 import { tx } from '../../i18n/msg.js';
 
 const RARITY_NAME = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
@@ -54,6 +55,8 @@ export const EXP_BOOSTS = [
   { id: 'PET_ITEM_FISHING_SKILL_BOOST_EPIC', skill: 'FISHING', pct: 60, how: 'Manta Ray (0,1%)' },
 ];
 const BOOST_BY_ID = new Map(EXP_BOOSTS.map(b => [b.id, b]));
+/** Growth Boost для прокачки питомца скилла type: Common своего скилла у Zog за монеты, иначе All Skills Exp Boost */
+export const growthBoostFor = type => EXP_BOOSTS.find(b => b.skill === type && b.coins) || EXP_BOOSTS[0];
 
 // Остальные предметы питомцев (Pet Items, 28.11.2026): что дают, где взять и кому подходят.
 // Статы в процентах (Claws, Remedies, Textbook, Relic) умножают статы самого питомца, а не игрока.
@@ -93,6 +96,8 @@ export const PET_ITEMS = [
 ];
 const PET_ONLY = new Map(PET_ITEMS.filter(i => i.pet).map(i => [i.pet, i]));
 const ITEM_BY_ID = new Map([...EXP_BOOSTS, ...PET_ITEMS].map(i => [i.id, i]));
+/** Предмет питомца из таблиц гайда: что даёт (what), где взять (how), Pet Growth (pct), цена у NPC (coins) */
+export const petItemInfo = id => ITEM_BY_ID.get(id) || null;
 const PEST_PETS = new Set(['SLUG', 'HEDGEHOG', 'MOSQUITO']);
 
 /** Что надеть питомцу: id предметов по порядку (первый — лучший), по типу питомца, уровню и уровню Garden. */
@@ -183,7 +188,7 @@ export function build(m, ctx) {
   const heldCell = p => {
     if (p.heldItem) return cell(ctx.name(p.heldItem), { item: p.heldItem, tone: ITEM_BY_ID.has(p.heldItem) || p.heldItem === 'PET_ITEM_EXP_SHARE' ? 'good' : undefined });
     const pick = petItemFor(p, types[p.type], { garden })[0];
-    const boost = !isMax(p) && (EXP_BOOSTS.find(b => b.skill === types[p.type] && b.coins) || EXP_BOOSTS[0]);
+    const boost = !isMax(p) && growthBoostFor(types[p.type]);
     if (boost && boost.id !== pick) return cell(tx`пусто → ${ctx.name(boost.id)}, после прокачки ${ctx.name(pick)}`, { item: boost.id, tone: 'warn' });
     return cell(tx`пусто → ${ctx.name(pick)}`, { item: pick, tone: 'warn' });
   };
@@ -388,13 +393,13 @@ export function build(m, ctx) {
 
   // --- George ---
   if (cap < TAMING_MAX_CAP) {
-    const plan = tamingCapPlan({ tamingCap: cap, sacrificed: m.tamingSacrificedTypes || [], pets, price: market ? ctx.price : () => 0, npcOnly: !market });
+    const plan = tamingCapPlan({ tamingCap: cap, sacrificed: m.tamingSacrificedTypes || [], pets, price: market ? ctx.price : () => 0, npcOnly: !market, gameMode: m.gameMode, cat: ctx.catalog });
     sections.push({
       kind: 'checklist', news: 'george', title: tx`Кап Taming ${cap} → ${TAMING_MAX_CAP}: питомцы для George`,
       note: tx`${plan.text.intro} ${plan.text.note}`,
       items: [...(m.tamingSacrificedTypes || []).map(t => ({ text: tx`${petLabel(ctx, { type: t, tier: 'EPIC' })}`, done: true })),
         ...plan.candidates.map(c => ({ text: tx`${petLabel(ctx, { type: c.type, tier: c.minTier })} (${RARITY_NAME[RARITY.indexOf(c.minTier)]} или выше)`, done: false, item: c.id,
-          hint: c.owned ? 'уже есть у тебя' : market && c.cost ? tx`от ${short(c.cost)}` : undefined }))],
+          hint: c.owned ? 'уже есть у тебя' : c.closed ? 'в этом режиме не добыть' : market && c.cost ? tx`от ${short(c.cost)}` : undefined }))],
     });
   }
 
@@ -439,9 +444,11 @@ export function build(m, ctx) {
   if (petBuff) next.push({ priority: 70, title: 'Diana сейчас мэр: +25 Pet Growth', why: 'Frenzied Growth (+25% опыта питомцам) действует, пока Diana в должности. Самое время качать питомцев и Taming.', item: 'GRIFFIN_FEATHER' });
   if (active && !isMax(active) && !activeBoost) {
     const t = types[active.type];
-    const pick = EXP_BOOSTS.find(b => b.skill === t && b.coins) || EXP_BOOSTS[0];
+    const pick = growthBoostFor(t);
+    // Stranded: Zog зовут на свой остров через Island NPCs (справочник, npc-facts.json strandedMenu)
+    const zog = npcMenu('ZOG_NPC', m.gameMode, ctx.catalog);
     next.push({ priority: 55, item: pick.id, title: tx`Дай ${petLabel(ctx, active)} ${ctx.name(pick.id)}`,
-      why: tx`+${pick.pct} Pet Growth: +${pick.pct}% опыта питомцу${t && pick.skill === t ? tx` от ${SKILL_NAME[t]}` : ' от всех скиллов'}. Продаёт Zog в Pet Care за ${short(pick.coins)}.` });
+      why: tx`+${pick.pct} Pet Growth: +${pick.pct}% опыта питомцу${t && pick.skill === t ? tx` от ${SKILL_NAME[t]}` : ' от всех скиллов'}. ${zog ? tx`Продаёт Zog (SkyBlock Menu → Island NPCs, условие: ${zog}) за ${short(pick.coins)}.` : tx`Продаёт Zog в Pet Care за ${short(pick.coins)}.`}` });
   }
   if (active && !active.heldItem && isMax(active)) {
     const pick = petItemFor(active, activeType, { garden })[0];

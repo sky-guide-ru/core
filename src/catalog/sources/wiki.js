@@ -344,8 +344,10 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
   for (const raw of ['GREEN_CANDY', 'PURPLE_CANDY']) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:spooky' });
   // Jacob's Farming Contest: медали и Jacob's Ticket
   for (const raw of ['JACOBS_TICKET', 'SKYBLOCK_BRONZE_MEDAL', 'SKYBLOCK_SILVER_MEDAL', 'SKYBLOCK_GOLD_MEDAL']) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:jacob' });
-  // редкие урожаи в Garden (SkyHanni ArmorDrops): Cropie — в Melon Armor, Squash — в Cropie, Fermento — в Squash
-  for (const [raw, armor, stage] of (data.specialCrops || [])) if (cards.has(raw)) add({ kind: 'found', output: raw, count: 1, where: 'garden', zone: `${armor} Armor`, req: [], stage });
+  // редкие урожаи в Garden (SkyHanni ArmorDrops): Cropie — в Tater Armor, Squash — в Cropie, Fermento — в Squash.
+  // SkyHanni зовёт сет по id (MELON), а в игре он Tater: имя — со шлема из базы (MELON_HELMET — Tater Helmet)
+  const setName = armor => clean(cards.get(`${armor.toUpperCase()}_HELMET`)?.name || '').replace(/§./g, '').replace(/ Helmet$/, '') || armor;
+  for (const [raw, armor, stage] of (data.specialCrops || [])) if (cards.has(raw)) add({ kind: 'found', output: raw, count: 1, where: 'garden', zone: `${setName(armor)} Armor`, req: [], stage });
   // мутации Greenhouse (страница Mutations): что должно расти рядом, на какой почве; вещи-соседи не тратятся
   const mt = data.pages?.Mutations;
   if (mt) for (const row of String(mt).split(/\n\|-\n/)) {

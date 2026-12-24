@@ -270,5 +270,9 @@
  "Бесплатная тренировка даёт до 50 тыс. опыта в день; Light откроется с Taming 20. До максимума осталось {0} опыта.": "Free training gives up to 50k XP a day; Light unlocks at Taming 20. {0} XP left to max.",
  "{0}. Где взять: {1}.": "{0}. Where to get: {1}.",
  "SkyMart в Garden за 100 Copper": "SkyMart in the Garden for 100 Copper",
- "Thomas Pickson Jr. в Golemforge": "Thomas Pickson Jr. in Golemforge"
+ "Thomas Pickson Jr. в Golemforge": "Thomas Pickson Jr. in Golemforge",
+ "в этом режиме не добыть": "cannot be obtained in this mode",
+ "+{0} Pet Growth: +{1}% опыта питомцу{2}. {3}": "+{0} Pet Growth: +{1}% pet exp{2}. {3}",
+ "Продаёт Zog (SkyBlock Menu → Island NPCs, условие: {0}) за {1}.": "Sold by Zog (SkyBlock Menu → Island NPCs, requirement: {0}) for {1}.",
+ "Продаёт Zog в Pet Care за {0}.": "Sold by Zog in Pet Care for {0}."
 }
