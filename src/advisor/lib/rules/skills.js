@@ -12,8 +12,8 @@ import { profileMode } from '../../../lib/profile-mode.js';
 // Stranded: только Private Island и Garden (вики Stranded); мобы — свои варианты острова (вики Stranded/Mobs),
 // Maddox и Odger вызываются через Island NPCs (вики Stranded/NPCs)
 const SKILL_HOWTO_STRANDED = {
-  combat: ['Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)', 'Мобы своего острова: Zealot появляется сам с Combat 16'],
-  fishing: ['Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)', 'Trophy Fishing параллельно даёт трофеи'],
+  combat: ['Мобы своего острова: появляются в темноте, у многих уровень равен твоему уровню Combat', 'Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)', 'Zealot на острове появляется сам с Combat 16'],
+  fishing: ['Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)'],
 };
 const SKILL_HOWTO = {
   combat: ['Slayers T4–T5 и Master Mode дают больше всего опыта боя', 'Мини-боссы Crimson Isle и Kuudra', 'Зелье опыта боя и питомец с бонусом к Combat XP'],

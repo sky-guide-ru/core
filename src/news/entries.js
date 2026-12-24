@@ -14,11 +14,10 @@
 
 export const NEWS = [
   {
-    id: '2026-12-24-kuudra', date: '2026-12-24', kind: 'fix', title: 'Kuudra и Slayer в советах точнее',
+    id: '2026-12-24-kuudra', date: '2026-12-24', kind: 'fix', title: 'Цена Kuudra Key считается верно',
     items: [
-      'Исправлена ошибка в расчёте [Заработка](money): цена Kuudra Key считается по верному числу Enchanted Red Sand.',
+      'Исправлена ошибка в расчёте [Заработка](money): у Kuudra Key было завышено число Enchanted Red Sand.',
       'Kuudra Pet в плане описан верно: редкость поднимают Kuudra Chunk из коллекции, а не Kat.',
-      'Шаг Slayer называет, сколько боссов уйдёт через уже открытый тир выше.',
     ],
   },
   {

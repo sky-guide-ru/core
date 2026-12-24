@@ -7,7 +7,7 @@
 - pet-facts KUUDRA, guides/pets, plan/pets: Kuudra Pet — Kat не поднимает (`kat: false` в note), `onlyOwned` не становится целью плана; stage-facts `KUUDRA;3/4` — часы по очкам коллекции.
 - advisor combat: Kuudra Key — как добыть по вики; Entrance в одиночку — только с Saul's Recommendation; «отстающие классы» без выбранного; Blaze — «возьми кинжалы» не советуется, если они уже есть; Slayer — открытый тир выше при «нет оружия».
 - advisor skills/gear на Stranded: как качать Combat и Fishing и пустые слоты экипировки — без Kuudra, Dojo, Crimson Isle.
-- market: Inferno-миньоны с рынком — Blaze Slayer 3 мягкое требование (вики Inferno Minion); plan route: Hot открывают победа на Basic и 1 000 репутации.
+- market: Inferno-миньоны с рынком — Blaze Slayer 3 мягкое требование (вики Inferno Minion); plan route: Hot открывают победа на Basic, основной квест Crimson Isle и 1 000 репутации (вики Kuudra).
 
 ## 0.5.127
 - catalog/modes `placeOf`, `placeClosed`, `sourceOpen` по `feature-facts → modeAccess` (вики Stranded): на Stranded только Private Island и Garden — без Forge, Dungeons, Kuudra, Dark Auction, музея, мэров; на Bingo без музея и Dark Auction. plan/feasible, plan/view, market/methods (`whereOf`), advisor (музей, питомцы, Slayer через Island NPCs) читают это.

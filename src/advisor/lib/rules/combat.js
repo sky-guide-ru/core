@@ -313,8 +313,8 @@ export function slayerRules(ctx, add) {
       const cl = ctx.m.skills?.combat?.level || 0;
       if (!nx.open && nx.needLevel > sl.level) nextNote = ru` T${nx.tier} откроется на ${nx.needLevel} уровне.`;
       else if (!nx.open && nx.needCombat > cl) nextNote = ru` T${nx.tier} откроется на Combat ${nx.needCombat}.`;
-      // T открыт, но под босса нет оружия: всё равно сказать, сколько быстрее через него
-      else if (nx.verdict === 'no-weapon') nextNote = ru` T${nx.tier} уже открыт: ${bossesText} вместо ${fmtNum(Math.ceil(left / bossXp[tier - 1]))}, но для него нужно оружие против этого босса.`;
+      // тир выше открыт, но бой на нём не оценить (оружия под босса в профиле не видно): сказать, сколько он сэкономит
+      else if (nx.verdict === 'no-weapon' && nx.tier > tier && nb < bosses) nextNote = ru` T${nx.tier} уже открыт: ${bossesText} вместо ${fmtNum(bosses)}, если потянешь его по урону.`;
       else if (nx.verdict === 'hard' || nx.verdict === 'no') {
         const gain = ifWin && ifWin >= 1.2 ? ru`примерно в ${fmtMul(ifWin)} раза больше опыта в час` : ru`в ${multText} раза больше опыта за босса`;
         const now = nx.attempts ? ru`сейчас на T${nx.tier} ${nx.kills} ${plural(nx.kills, 'победа', 'победы', 'побед')} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}` : ru`по твоим статам пока ${nx.verdict === 'hard' ? 'тяжело' : 'рано'}`;
