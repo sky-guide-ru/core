@@ -113,5 +113,6 @@
  "Свободных фей {0}: каждые 5 меняются у неё на +{1} SkyBlock XP{2}.": "Unspent fairy souls: {0}. Every 5 are exchanged with her for +{1} SkyBlock XP{2}.",
  ", а этот обмен ещё откроет {0} {1} Backpack": ", and this exchange also unlocks {0} Backpack {1}",
  "Hub → Tia the Fairy (координаты 119 65 147)": "Hub → Tia the Fairy (coordinates 119 65 147)",
- "Собрано {0} из {1}. Каждые 5 новых фей — ещё один обмен у Tia: SkyBlock XP, а на некоторых обменах слот Backpack.": "Collected {0} of {1}. Every 5 new souls is another exchange with Tia: SkyBlock XP, and some exchanges also unlock a Backpack slot."
+ "Собрано {0} из {1}. Каждые 5 новых фей — ещё один обмен у Tia: SkyBlock XP, а на некоторых обменах слот Backpack.": "Collected {0} of {1}. Every 5 new souls is another exchange with Tia: SkyBlock XP, and some exchanges also unlock a Backpack slot.",
+ " Этот скилл сильно отстаёт от остальных.": " This skill lags far behind the others."
 }

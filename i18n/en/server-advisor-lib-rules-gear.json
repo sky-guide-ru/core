@@ -70,5 +70,7 @@
  "{0} брони Kuudra": "{0} Kuudra armor",
  "Камень в слоте даёт стат вещи навсегда. Самые выгодные {0} {1} — ~{2} на Bazaar.{3}": "A gem in a slot gives the item's stat for good. The best {0} {1} cost ~{2} on the Bazaar.{3}",
  " Качество подобрано под твои деньги.": " Quality is picked to fit your coins.",
- " Пока дороже 20% твоих денег: вернись к шагу позже.": " Costs over 20% of your coins for now: come back to this step later."
+ " Пока дороже 20% твоих денег: вернись к шагу позже.": " Costs over 20% of your coins for now: come back to this step later.",
+ "Скрафтить: {0} — материалы ~{1}{2}; готовая на Auction House ~{3}": "Craft: {0} — materials ~{1}{2}; ready-made on the Auction House ~{3}",
+ "нужна коллекция {0}": "needs the {0} collection"
 }
