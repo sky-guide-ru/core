@@ -122,32 +122,39 @@ const mageAt = (floors, cata, extra = {}) => {
 const armorStep = m => buildRoadmap(m, null, null, { price: id => PRICES[id] || 1000 }).find(x => x.id === 'gear-dungeon-armor');
 const F5 = { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5 }, F6 = { ...F5, 6: 2 };
 
-test('«Что делать»: маг в Shadow Assassin — сет засчитан, план ведёт к броне Wither, карта говорит то же', () => {
+test('«Что делать»: маг в Shadow Assassin — сет не засчитан (магу урон даёт Intelligence): Shadow Assassin → Wise Dragon, после F7 → Storm\'s, карта говорит то же', () => {
   for (const [floors, cata, mode] of [[F5, 15], [F5, 15, 'ironman'], [F6, 22]]) {
     const m = mageAt(floors, cata, mode ? { gameMode: mode } : {});
     const s = armorStep(m);
     assert.ok(s, 'шаг брони для данжей есть');
-    assert.match(s.title, /^Броня для данжей: Shadow Assassin Armor → Necron's Armor/, s.title);
-    assert.doesNotMatch(s.title + s.why + s.how.join(' '), /начни с|Superior Dragon/, s.title);
-    assert.ok(s.how.some(h => /Старое снаряжение \(Shadow Assassin Armor\)/.test(h)), s.how.join(' / '));
+    assert.match(s.title, /^Броня для данжей: Shadow Assassin Armor → Wise Dragon Armor$/, s.title);
+    assert.doesNotMatch(s.title + s.why + s.how.join(' '), /начни с|Superior Dragon|Necromancer Lord|Necron/, s.title);
+    // сет другой роли не предлагаем продать: он нужен Berserk и Archer
+    assert.ok(!s.how.some(h => /Старое снаряжение/.test(h)), s.how.join(' / '));
     const map = JSON.stringify(buildProgressMap(m, null, null, { price: id => PRICES[id] || 1000 }));
-    assert.match(map, /"id":"ladder:dungeon-armor"[^}]*"detail":"Shadow Assassin Armor → Necron's Armor/);
+    assert.match(map, /"id":"ladder:dungeon-armor"[^}]*"detail":"Shadow Assassin Armor → Wise Dragon Armor/);
   }
+  // после F7 — сразу броня Wither мага, под его именем
+  const f7 = armorStep(mageAt({ ...F6, 7: 1 }, 30));
+  assert.match(f7.title, /^Броня для данжей: Shadow Assassin Armor → Storm's Armor$/, f7.title);
 });
 
-test('«Что делать»: броня для данжей по пути класса (справочник armor-facts classes): маг и танк — Necromancer Lord, лучник — нет', () => {
+test('«Что делать»: броня для данжей по пути класса (справочник armor-facts classes): магу — Wise Dragon до F7, танку — Necromancer Lord, лучнику — Shadow Assassin', () => {
+  // у мага своего сета на F5–F6 нет: Necromancer Lord даёт живучесть, но не урон (вики Right-Click Mage Guide)
   const s = armorStep(withoutSA(mageAt(F6, 22)));
-  assert.match(s.title, /начни с Necromancer Lord Armor/, s.title);
-  // заметка с заглавной: английская версия находит её по ключу шаблона
-  assert.match(getTranslator().tr(s.why), /^Armor for your class, from F6\./, getTranslator().tr(s.why));
+  assert.match(s.title, /начни с Wise Dragon Armor/, s.title);
+  assert.match(getTranslator().tr(s.why), /^Armor for your class, until F7\./, getTranslator().tr(s.why));
   const tank = withoutSA(mageAt(F6, 22)); tank.dungeons.selectedClass = 'tank';
-  assert.match(armorStep(tank).title, /Necromancer Lord Armor/);
+  assert.match(armorStep(tank).title, /начни с Necromancer Lord Armor/);
   // до F6 магу — его ранний сет (Wise Dragon), а не Superior Dragon
   assert.match(armorStep(withoutSA(mageAt(F5, 15))).title, /начни с Wise Dragon Armor/);
   const arch = withoutSA(mageAt(F6, 22)); arch.dungeons.selectedClass = 'archer';
   const s2 = armorStep(arch);
   assert.ok(s2, 'шаг брони для данжей у лучника есть');
-  assert.doesNotMatch(s2.title, /Necromancer Lord/, s2.title);
+  assert.doesNotMatch(s2.title, /Necromancer Lord|Wise Dragon/, s2.title);
+  // лучник в Shadow Assassin: это его сет с F5, дальше Necron's Armor
+  const arch2 = mageAt(F6, 22); arch2.dungeons.selectedClass = 'archer';
+  assert.match(armorStep(arch2).title, /^Броня для данжей: Shadow Assassin Armor → Necron's Armor/);
 });
 
 test('«Подтяни отстающие классы»: этажи — те, что игрок уже проходит, без F5–F7 и M1 для новичка', () => {

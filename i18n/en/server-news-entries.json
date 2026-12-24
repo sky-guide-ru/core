@@ -922,6 +922,6 @@
  "Исправлена ошибка в расчёте [Заработка](money): у Kuudra Key было завышено число Enchanted Red Sand.": "Fixed a calculation error in [Money](money): the Kuudra Key used too much Enchanted Red Sand.",
  "Советы Dungeons учитывают этаж и класс": "Dungeons advice now fits your floor and class",
  "Гайд [Dungeons](guides/dungeons) советует самый высокий открытый этаж, а броню Wither — после победы на F7.": "The [Dungeons](guides/dungeons) guide points to your highest open floor, and to Wither armor after an F7 win.",
- "Броня для данжей в [плане](roadmap) подобрана под класс: магу и танку — Necromancer Lord после F6.": "Dungeon armor in the [plan](roadmap) follows your class: Necromancer Lord after F6 for mages and tanks.",
+ "Броня для данжей в [плане](roadmap) подобрана под класс: магу — Wise Dragon до F7, танку — Necromancer Lord.": "Dungeon armor in the [plan](roadmap) follows your class: Wise Dragon until F7 for mages, Necromancer Lord for tanks.",
  "Master Star в улучшениях вещи закрыта до победы на F7: вне Master Mode она не работает.": "Master Stars in item upgrades stay locked until an F7 win: they don't work outside Master Mode."
 }

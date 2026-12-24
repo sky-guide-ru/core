@@ -51,7 +51,9 @@ test('Dungeons: «Классы» — переключатель, у каждог
   assert.equal(v.options.length, 5);
   for (const o of v.options) {
     const [w, a] = o.view.items;
-    assert.ok(w.path.length >= 4 && a.path.length === 3, o.key);
+    // у мага своего сета на F5–F6 нет (вики Right-Click Mage Guide): Wise Dragon → Storm's
+    assert.ok(w.path.length >= 4 && a.path.length === (o.key === 'mage' ? 2 : 3), o.key);
+    if (o.key === 'mage') assert.ok(a.path.every(p => !/NECROMANCER_LORD/.test(p.id)));
     assert.ok(a.path.every(p => !/CRIMSON|TERROR|AURORA|FERVOR|HOLLOW/.test(p.id)));
   }
   const by = k => v.options.find(o => o.key === k).view.items[1].path.at(-1).id;

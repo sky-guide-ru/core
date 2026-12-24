@@ -2,8 +2,9 @@
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
 import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
-import { tx } from '../../i18n/msg.js';
+import { tx, ru } from '../../i18n/msg.js';
 import { stepStage, conditionStage, laterStage, getCatalog } from './catalog-link.js';
+import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
 
 const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';
 const SKIP = new Set();
@@ -73,5 +74,40 @@ export function ladderGoals() {
       prev = id;
     });
   }
+  classGoals(milestones, requires, opens);
   return { milestones, requires, opens };
+}
+
+/** Броня для данжей по классу (справочник armor-facts.json → classes; вики Tutorial: <класс> Guide). Ступени лестниц помечены классами,
+ * которым они по пути (`classes`): Shadow Assassin и Necron's — лучнику, Berserk и Healer; Superior Dragon — ни одному (только игроку
+ * без класса). Сет класса без своей ступени — отдельная цель (`classOnly`): магу Wise Dragon и Storm's, танку Old Dragon, Necromancer Lord
+ * и Goldor's. Что показать игроку, решает plan/view.js по его классу; взят ли сет — state.js (`classSet`, путь класса из advisor classLadder) */
+function classGoals(milestones, requires, opens) {
+  const dl = LADDERS.ladders.find(l => l.id === 'dungeon-armor');
+  if (!dl) return;
+  const others = LADDERS.ladders.filter(l => l.id !== dl.id && l.kind === dl.kind).flatMap(l => l.tiers);
+  for (const [cls, c] of Object.entries(CLASS_GEAR_FACTS)) {
+    let prev = null;
+    for (const [chest, name, where] of c.armor) {
+      const set = chest.replace(/_CHESTPLATE$/, ''), id = `item:${set}_HELMET`;
+      // своя ступень у сета уже есть (основной сет) или он вариант ступени другой лестницы (Unstable Dragon — в «Strong / Unstable / Young»)
+      const alt = !milestones[id] && others.find(t => (t.altSets || []).includes(set));
+      const host = milestones[id] ? id : alt && milestones[`item:${alt.set}_HELMET`] ? `item:${alt.set}_HELMET` : null;
+      if (host) { if (!(milestones[host].classes ||= []).includes(cls)) milestones[host].classes.push(cls); prev = host; continue; }
+      const items = SLOTS.map(x => `${set}_${x}`);
+      if (getCatalog()?.items && !items.every(x => getCatalog().items[x])) continue; // цель-вещь — только из справочника
+      milestones[id] = {
+        title: name, titleEn: name, branch: BRANCH(dl.id), stage: stepStage(items, null, 'mid'),
+        check: { classSet: set }, note: ru`Броня для твоего класса, ${where}`, ladder: dl.id, item: `${set}_HELMET`, items, set: true, classes: [cls], classOnly: true,
+      };
+      const needs = [...new Set(items.map(needsFromItem).filter(Boolean).flatMap(n => n.filter(x => !x.startsWith('collection:'))))];
+      if (needs.length) requires.push({ to: id, needs, src: `Hypixel resources items (${items[0]}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
+      opens.push(prev
+        ? { from: prev, to: id, why: tx`следующий тир: ${name}`.slice(0, 100), by: BY }
+        : { from: 'island:hub', to: id, why: tx`доступно с нуля: лестница «${dl.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
+      prev = id;
+    }
+  }
+  // ступень лестницы данжей не по пути ни одного класса (Superior Dragon) — только игроку без класса
+  for (const t of dl.tiers) { const k = `item:${t.set}_HELMET`; if (t.set && milestones[k] && !milestones[k].classes) milestones[k].classes = []; }
 }

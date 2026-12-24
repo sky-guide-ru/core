@@ -74,5 +74,7 @@
  "Скрафтить: {0} — материалы ~{1}{2}; готовая на Auction House ~{3}": "Craft: {0} — materials ~{1}{2}; ready-made on the Auction House ~{3}",
  "нужна коллекция {0}": "needs the {0} collection",
  "На Stranded Kuudra и Dojo недоступны: экипировку бери из своих занятий": "On Stranded, Kuudra and the Dojo are unavailable: get equipment from your own activities",
- "Броня для твоего класса, {0}": "Armor for your class, {0}"
+ "Броня для твоего класса, {0}": "Armor for your class, {0}",
+ " Магу урон способностей даёт Intelligence: у {0} +{1}, у {2} {3}.": " A mage's ability damage comes from Intelligence: {0} has +{1}, {2} has {3}.",
+ " Танку нужна живучесть: у {0} {1} Health и {2} Defense, у {3} — {4} и {5}.": " A tank needs survivability: {0} has {1} Health and {2} Defense, {3} has {4} and {5}."
 }

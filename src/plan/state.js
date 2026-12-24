@@ -13,14 +13,14 @@ import { hotfLevel } from '../parse/leveling.js';
 import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
 import { ownsItem } from '../advisor/lib/util.js';
-import { ladderState } from '../advisor/lib/rules/gear.js';
+import { ladderState, classLadder } from '../advisor/lib/rules/gear.js';
 
 const DOJO_BELT_POINTS = Object.fromEntries(CRIMSON.dojo.belts.map(b => [b.id, b.points])); // пороги поясов — факт справочника
 const DOJO_KEYS = ['mob_kb', 'wall_jump', 'archer', 'sword_swap', 'snake', 'lock_head', 'fireball']; // ключи испытаний Dojo в API (guides/crimson-data.js)
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 /**
- * Проверка цели-рубежа по профилю. Виды: always; ladder (лестница снаряжения); owned (есть любой из предметов);
+ * Проверка цели-рубежа по профилю. Виды: always; ladder, ladderTier (лестница снаряжения); classSet (сет брони класса); owned (есть любой из предметов);
  * conds (цель — «открыто»: выполнены все её условия из `requires`); any (любая из вложенных проверок);
  * hotm / skill / museum / bestiary / garden / crystals / kills — признаки из профиля (то, что API реально отдаёт).
  */
@@ -29,6 +29,14 @@ export function checkDone(ctx, c, id) {
   if (c.always) return true;
   if (c.ladder) { const l = LADDERS.ladders.find(x => x.id === c.ladder); return !!l && ladderState(ctx, l).best >= 0; }
   if (c.ladderTier) { const l = LADDERS.ladders.find(x => x.id === c.ladderTier[0]); return !!l && ladderState(ctx, l).best >= c.ladderTier[1]; }
+  // сет брони класса (plan/ladders.js: Wise Dragon магу, Necromancer Lord танку): взята его ступень на пути класса или выше —
+  // путь игрока, если сет на нём, иначе первого класса цели
+  if (c.classSet) {
+    const l = LADDERS.ladders.find(x => x.id === 'dungeon-armor'), list = MILESTONES[id]?.classes || [], mine = m?.dungeons?.selectedClass;
+    const cl = l && classLadder(ctx, l, list.includes(mine) ? mine : list[0]);
+    const i = cl ? cl.tiers.findIndex(t => t.set === c.classSet) : -1;
+    return i >= 0 && ladderState(ctx, cl).best >= i;
+  }
   if (c.rule) return ctx.legacy ? !ctx.legacy.some(l => [].concat(c.rule).includes(l.id)) : false; // оценщик: цель выполнена, когда правило расчёта больше не даёт шаг
   if (c.owned) return c.owned.some(i => ownsItem(ctx.owned, i));
   if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));

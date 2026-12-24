@@ -123,7 +123,7 @@ export function buildMap(ctx) {
       id: tx`ladder:${l.id}`, title: l.titleRu,
       status: best >= max - 1 ? 'done' : 'current',
       progress: (best + 1) / max,
-      detail: tx`${best >= 0 ? st.heldTier(best).name : 'нет'}${best < max - 1 ? tx` → ${tierLabel(l, best + 1).name}` : ''}`,
+      detail: tx`${best >= 0 ? st.heldTier(best).name : st.swap?.name || 'нет'}${best < max - 1 ? tx` → ${tierLabel(l, best + 1).name}` : ''}`,
       // Следующий тир закрыт уровнем (слеер, скилл, HotM) — ведём к шагу, который этот уровень даёт
       stepId: (best >= 0 && best < max - 1 && !reqMet(ctx, l.tiers[best + 1].req).ok && lockStepId(l.tiers[best + 1].req)) || tx`gear-${l.id}`,
     });
