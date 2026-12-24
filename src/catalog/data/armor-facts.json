@@ -56,7 +56,38 @@
   }
  },
  "kuudra": {
-  "emissaryKeySrc": "emissaryKey — [монеты, Enchanted Red Sand] у Mage/Barbarian Emissary, плюс 2 Corrupted Nether Star: вики https://hypixelskyblock.minecraft.wiki/w/Kuudra_Keys (Shop Purchase) и NEU BARBARIAN_EMISSARY_NPC, сверено 2026-12-24; скидка до 20% за репутацию не учтена",
+  "$emissaryKey": "emissaryKey — [монеты по списку, штук вещи своей фракции] у Emissary, плюс 2 Nether Star (id CORRUPTED_NETHER_STAR). Число вещей снизили в 0.20.9: https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/November_13; сейчас 2/4/16/40/80 — вики https://hypixelskyblock.minecraft.wiki/w/Barbarian_Emissary и https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary (Shop), NEU BARBARIAN_EMISSARY_NPC и MAGE_EMISSARY_NPC; сверено 2026-12-24",
+  "emissary": {
+   "barbarians": {
+    "npc": "BARBARIAN_EMISSARY_NPC",
+    "name": "Barbarian Emissary",
+    "item": "ENCHANTED_RED_SAND"
+   },
+   "mages": {
+    "npc": "MAGE_EMISSARY_NPC",
+    "name": "Mage Emissary",
+    "item": "ENCHANTED_MYCELIUM"
+   }
+  },
+  "$emissaryDiscount": "emissaryDiscount — [репутация со своей фракцией, % скидки с монет]: вики Barbarian_Emissary и Mage_Emissary (Discounts), сверено 2026-12-24. Ключ тира продают с репутации тира у этой же фракции, поэтому по цене списка купить можно только Basic",
+  "emissaryDiscount": [
+   [
+    1000,
+    5
+   ],
+   [
+    3000,
+    10
+   ],
+   [
+    7000,
+    15
+   ],
+   [
+    12000,
+    20
+   ]
+  ],
   "tiers": [
    {
     "key": "basic",

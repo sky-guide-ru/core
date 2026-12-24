@@ -8,8 +8,10 @@ import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, stageOf, noMarket, stagesView, dropUsesBy, STAGES } from './catalog-kit.js';
 import { lootPrice } from './dungeon-view.js';
 import { KUUDRA_TIERS, KUUDRA_SETS } from './combat/data.js';
-import { KUUDRA_PRESTIGE, KUUDRA_RUN_FACTS } from '../catalog/armor.js';
+import { KUUDRA_PRESTIGE, KUUDRA_RUN_FACTS, kuudraKeyOffer } from '../catalog/armor.js';
+import { factionRep } from './crimson-data.js';
 import { hitGain } from '../calc/power.js';
+import { paidChest, mergeDrops } from '../market/drop-income.js';
 
 const n = v => Number(v || 0);
 const GEAR = new Set(['weapon', 'armor', 'accessory', 'equipment', 'pet']);
@@ -17,7 +19,6 @@ const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Сере
 const pct = ch => tx`${String(+(ch * 100).toFixed(ch < 0.01 ? 3 : 2)).replace('.', ',')}%`;
 const coins = v => tx`${v < 0 ? '−' : ''}${fmtCoins(Math.abs(Math.round(v)))}`;
 const cap = s => s[0] + s.slice(1).toLowerCase();
-export const EMISSARY = { mages: 'MAGE_EMISSARY_NPC', barbarians: 'BARBARIAN_EMISSARY_NPC' };
 
 // Тиры (вики, Kuudra): опыт SkyBlock за первую победу, секунд на волну, очки Kuudra Collection, сколько фаз в бою — справочник, catalog/armor.js
 export const TIER_FACTS = KUUDRA_RUN_FACTS;
@@ -25,7 +26,8 @@ export const TIER_FACTS = KUUDRA_RUN_FACTS;
 const memo = new WeakMap();
 /**
  * Тиры из справочника: лут платного сундука, Crimson Essence за сундук и вещи, которые можно носить после победы.
- * → Map 'basic' → { key, loot[{ id, chance, count }], essence{ min, max }, wear[id] }
+ * rolls — все выпадения вещи по слотам платного сундука [{ slot, chance, count }].
+ * → Map 'basic' → { key, loot[{ id, chance, count, rolls }], essence{ min, max, paid, rolls }, wear[id] }
  */
 export function kuudraIndex(cat) {
   if (!cat?.sources) return null;
@@ -37,8 +39,8 @@ export function kuudraIndex(cat) {
     const t = ix.get(String(s.where || '').replace(/^kuudra:/, ''));
     if (!t) continue;
     // Essence: бесплатный сундук даёт min–max, платный — ещё paid гарантированно (у источника count…countMax — сумма за забег)
-    if (s.output === 'ESSENCE_CRIMSON') t.essence = { min: n(s.count), max: n(s.countMax || s.count) - n(s.paid), paid: n(s.paid) };
-    else t.loot.push({ id: s.output, chance: n(s.chance), count: n(s.count) || 1, countMax: n(s.countMax) || n(s.count) || 1 });
+    if (s.output === 'ESSENCE_CRIMSON') t.essence = { min: n(s.count), max: n(s.countMax || s.count) - n(s.paid), paid: n(s.paid), rolls: s.slots || [] };
+    else t.loot.push({ id: s.output, chance: n(s.chance), count: n(s.count) || 1, countMax: n(s.countMax) || n(s.count) || 1, rolls: s.slots || null });
   }
   for (const e of cat.edges || []) {
     if (e.type !== 'requires' || !/^kuudra:/.test(e.from) || !/^item:/.test(e.to)) continue;
@@ -58,19 +60,15 @@ function notable(ctx, t) {
     .sort((a, b) => Number(a.filler) - Number(b.filler) || b.price - a.price || Number(b.gear) - Number(a.gear) || a.chance - b.chance);
 }
 
-/** Цена ключа тира у Emissary фракции: состав из справочника, сумма по живым ценам (null, если чего-то нет на рынке) */
+/** Цена ключа тира у Emissary фракции: монеты со скидкой за репутацию и вещи (catalog/armor.js), сумма по живым ценам (null, если чего-то нет на рынке) */
 export function keyCost(ctx, t, faction) {
-  const cat = ctx.catalog;
-  const c = card(cat, t.keyId);
-  const shops = (c?.sources || []).map(id => cat.sources[id]).filter(s => s?.kind === 'npc_shop');
-  const s = shops.find(x => x.by === EMISSARY[faction]) || shops.find(x => x.by === EMISSARY.barbarians) || shops[0];
-  if (!s) return null;
-  const inputs = (s.inputs || []).map(i => ({ id: i.id, count: n(i.count), price: noMarket(ctx) ? 0 : n(ctx.price(i.id)) }));
+  const s = kuudraKeyOffer(t.key, faction, factionRep(ctx.m?.crimson, faction));
+  const inputs = s.inputs.map(i => ({ ...i, price: noMarket(ctx) ? 0 : n(ctx.price(i.id)) }));
   const priced = inputs.every(i => i.price > 0);
   return {
-    npc: s.by, coins: n(s.coins), inputs,
-    total: priced ? n(s.coins) + inputs.reduce((a, i) => a + i.count * i.price, 0) : null,
-    text: [...inputs.map(i => tx`${num(i.count)} ${nameOf(cat, i.id)}`), tx`${fmtCoins(n(s.coins))} монет`].join(' + '),
+    npc: s.npc, coins: s.coins, pct: s.pct, inputs,
+    total: priced ? s.coins + inputs.reduce((a, i) => a + i.count * i.price, 0) : null,
+    text: [...inputs.map(i => tx`${num(i.count)} ${nameOf(ctx.catalog, i.id)}`), tx`${fmtCoins(s.coins)} монет${s.pct ? tx` (скидка ${s.pct}%)` : ''}`].join(' + '),
   };
 }
 
@@ -206,11 +204,12 @@ export function perksView() {
   return { type: 'tiles', items: ROUTES.map(([name, text, list]) => ({ key: name, name, text, list })) };
 }
 
-/** Ключи: цена у Emissary своей фракции по живым ценам, репутация, крафт из младших, шанс с мини-босса */
-export function keysView(ctx, { faction = null, rep = 0 }) {
+/** Ключи: цена у Emissary своей фракции по живым ценам, репутация (нужна именно с ней), крафт из младших, шанс с мини-босса */
+export function keysView(ctx, { faction = null }) {
   const cat = ctx.catalog;
   if (!kuudraIndex(cat)) return null;
   const guest = !!ctx.m?.guest;
+  const rep = factionRep(ctx.m?.crimson, faction);
   const items = KUUDRA_TIERS.map((t, i) => {
     const c = card(cat, t.keyId);
     if (!c) return null;
@@ -411,20 +410,30 @@ export function kuudraUsesView(ctx) {
   return items.length ? { type: 'tiles', items, show: 9 } : null;
 }
 
-/** Средний доход с платного сундука тира: Σ шанс × цена + Crimson Essence − ключ. Без рынка — null */
+/** Средний доход с захода: Crimson Essence бесплатного сундука и лут платного минус ключ, если лут дороже ключа (paidChest). Без рынка — null */
 export function kuudraMoneyView(ctx, { faction = null, myTier = null }) {
   const cat = ctx.catalog;
   const ix = kuudraIndex(cat);
   if (!ix || noMarket(ctx)) return null;
   const essPrice = n(ctx.price('ESSENCE_CRIMSON'));
   const rows = KUUDRA_TIERS.map(t => {
-    const d = ix.get(t.key);
-    const parts = d.loot.map(l => ({ id: l.id, chance: l.chance, count: (l.count + l.countMax) / 2, price: lootPrice(ctx, l.id) })).map(x => ({ ...x, ev: x.price * x.chance * x.count }));
-    // Essence бесплатного сундука достаётся и без ключа: в доход платного идёт только его гарантированная часть
-    const ess = n(d.essence?.paid);
+    const d = ix.get(t.key), ess = d.essence;
+    const rolls = (id, price, list) => list.map(r => ({ id, slot: r.slot, chance: r.chance, qty: r.count, value: price * r.count }));
+    const paid = [
+      ...d.loot.flatMap(l => rolls(l.id, lootPrice(ctx, l.id), l.rolls || [{ chance: l.chance, count: (l.count + l.countMax) / 2 }])),
+      ...rolls('ESSENCE_CRIMSON', essPrice, [...(ess?.rolls || []), ...(ess?.paid ? [{ chance: 1, count: ess.paid }] : [])]),
+    ];
     const key = keyCost(ctx, t, faction);
-    const gross = parts.reduce((a, x) => a + x.ev, 0);
-    return { t, parts: parts.filter(x => x.ev > 0).sort((a, b) => b.ev - a.ev), unknown: parts.filter(x => !x.price).length, ess, essCoins: ess * essPrice, gross, key, net: gross + ess * essPrice - n(key?.total) };
+    const { open, net, taken } = paidChest(paid, n(key?.total));
+    // шанс и число штук — сколько лежит в сундуке, ev — только с тех, что стоило открыть
+    const got = new Map(mergeDrops(paid.map((r, i) => ({ ...r, chance: taken[i] }))).map(x => [x.id, x.chance * x.qty]));
+    const parts = mergeDrops(paid).map(x => {
+      const price = x.id === 'ESSENCE_CRIMSON' ? essPrice : lootPrice(ctx, x.id);
+      return { ...x, price, ev: got.get(x.id) * price };
+    });
+    const free = essPrice * (n(ess?.min) + n(ess?.max)) / 2;
+    return { t, parts: parts.filter(x => x.ev > 0).sort((a, b) => b.ev - a.ev), unknown: parts.filter(x => !x.price).length,
+      gross: paid.reduce((a, r) => a + r.chance * r.value, 0), key, open, free, net: net + free };
   });
   if (!rows.some(r => r.gross > 0)) return null;
   const best = [...rows].sort((a, b) => b.net - a.net)[0];
@@ -438,17 +447,18 @@ export function kuudraMoneyView(ctx, { faction = null, myTier = null }) {
     ],
     items: rows.map(r => ({
       key: r.t.key, name: tx`Kuudra ${r.t.name}`, icon: r.t.keyId,
-      chip: r === mine ? { text: 'твой тир', tone: 'warn' } : r === best ? { text: 'выгоднее всего', tone: 'good' } : r.net <= 0 ? { text: 'не окупается', tone: 'muted' } : null,
+      chip: r === mine ? { text: 'твой тир', tone: 'warn' } : r === best ? { text: 'выгоднее всего', tone: 'good' } : r.open < 0.5 ? { text: 'открывай не каждый', tone: 'muted' } : null,
       state: r === mine ? 'next' : undefined,
       value: tx`~${coins(r.net)}`, bar: Math.max(0, r.net) / maxNet,
       facts: [
         [tx`Ключ`, r.key?.total ? tx`~${fmtCoins(Math.round(r.key.total))}` : tx`нет цены, не вычтен`],
-        [tx`Вещи`, tx`~${fmtCoins(Math.round(r.gross))}`],
-        ...(r.ess ? [[tx`Crimson Essence`, tx`${num(Math.round(r.ess))} · ~${fmtCoins(Math.round(r.essCoins))}`]] : []),
+        [tx`Лут платного сундука`, tx`в среднем ~${fmtCoins(Math.round(r.gross))}`],
+        [tx`Стоит открыть`, r.open >= 0.995 ? tx`почти каждый` : tx`≈${Math.round(r.open * 100)}% сундуков`],
+        ...(r.free ? [[tx`Бесплатный сундук`, tx`~${fmtCoins(Math.round(r.free))}`]] : []),
         ...(r.unknown ? [[tx`Без цены`, tx`${r.unknown} ${plural(r.unknown, 'вещь', 'вещи', 'вещей')}`]] : []),
       ],
       items: r.parts.slice(0, 6).map(p => p.id),
-      ...(r.parts.length ? { more: { label: tx`Что даёт доход`, parts: r.parts.slice(0, 8).map(p => ({ items: [p.id], title: nameOf(cat, p.id), text: tx`${p.chance >= 1 ? tx`всегда` : tx`шанс ${pct(p.chance)}`}${p.count > 1 ? tx` · ${String(p.count).replace('.', ',')} шт.` : ''} · цена ~${fmtCoins(p.price)} · в среднем ~${fmtCoins(Math.round(p.ev))} с сундука` })) } } : {}),
+      ...(r.parts.length ? { more: { label: tx`Что даёт доход`, parts: r.parts.slice(0, 8).map(p => ({ items: [p.id], title: nameOf(cat, p.id), text: tx`${p.chance >= 1 ? tx`всегда` : tx`шанс ${pct(p.chance)}`}${p.qty >= 1.05 ? tx` · ${num(+p.qty.toFixed(p.qty < 10 ? 1 : 0))} шт.` : ''} · цена ~${fmtCoins(p.price)} · в среднем ~${fmtCoins(Math.round(p.ev))} за заход` })) } } : {}),
     })),
   };
 }

@@ -917,7 +917,15 @@
  "Броня и оружие советуются в крафт, когда материалы намного дешевле готовой вещи на Auction House.": "Armor and weapons are suggested as a craft when materials cost much less than the ready item on the Auction House.",
  "[Что продать](stash/sell#sell) бережёт вещи для шагов плана и рецептов Forge.": "[What to sell](stash/sell#sell) keeps items needed for plan steps and Forge recipes.",
  "Лучший заработок на Обзоре выбирается только из способов, которые уже по силам.": "The best money method on the Overview is picked only from methods already within reach.",
- "Kuudra Pet в плане описан верно: редкость поднимают Kuudra Chunk из коллекции, а не Kat.": "The Kuudra Pet in the plan is described correctly: its rarity is raised by Kuudra Chunks from the collection, not by Kat.",
- "Цена Kuudra Key считается верно": "The Kuudra Key price is calculated correctly",
- "Исправлена ошибка в расчёте [Заработка](money): у Kuudra Key было завышено число Enchanted Red Sand.": "Fixed a calculation error in [Money](money): the Kuudra Key used too much Enchanted Red Sand."
+ "Inferno-миньоны: цена старта и топливо": "Inferno minions: starting cost and fuel",
+ "Исправлена ошибка в расчёте [Заработка](money): без своих Inferno-миньонов доход считался как на тире X.": "Fixed a calculation error in [Money](money): without your own Inferno minions the income was counted as if they were tier X.",
+ "В способе видно, сколько стоят сами миньоны и топливо на первые сутки.": "The method shows what the minions themselves and the first day of fuel cost.",
+ "Топливо подбирается по прибыли: дешёвое Rare или Legendary, на котором бывает Chili Pepper.": "Fuel is picked by profit: cheap Rare or Legendary, which can yield Chili Pepper.",
+ "Доход Kuudra считается верно": "Kuudra income is counted correctly",
+ "Исправлена ошибка в расчёте [Заработка](money): Kuudra Burning и Fiery выходили в минус.": "Fixed a calculation error in [Money](money): Kuudra Burning and Fiery showed a loss.",
+ "Kuudra Key дешевле: цена у Emissary своей фракции, скидка за репутацию — до 20%.": "Kuudra Key is cheaper: your own faction's Emissary price, with up to 20% off for reputation.",
+ "Ключ вычитается, только если лут платного сундука дороже него.": "The key is subtracted only when the paid chest's loot is worth more than it.",
+ "Attribute Shards из сундуков Kuudra и Dungeons входят в доход.": "Attribute Shards from Kuudra and Dungeons chests now count towards income.",
+ "Kuudra Pet: как поднять редкость": "Kuudra Pet: how to raise its rarity",
+ "Редкость Kuudra Pet в [плане](roadmap) поднимают Kuudra Chunk из коллекции Kuudra, а не Kat.": "In the [plan](roadmap), the Kuudra Pet's rarity is raised by Kuudra Chunks from the Kuudra collection, not by Kat."
 }

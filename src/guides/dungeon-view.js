@@ -4,6 +4,7 @@
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES } from './catalog-kit.js';
+import { shardProduct } from '../catalog/ids.js';
 import { rankOf, SECRET_REQ, SPEED_MIN, SPEED_MIN_M, SCORE_ROWS, BLESSINGS } from './dungeons-rooms.js';
 
 const n = v => Number(v || 0);
@@ -42,10 +43,12 @@ export function floorIndex(cat) {
   return ix;
 }
 
-/** Цена вещи из сундука: книги чар продаются на Bazaar как ENCHANTMENT_<ИМЯ>_<УРОВЕНЬ> */
+/** Цена вещи из сундука: книги чар продаются на Bazaar как ENCHANTMENT_<ИМЯ>_<УРОВЕНЬ>, осколки — как SHARD_<моб> */
 export function lootPrice(ctx, id) {
   const r = /^([A-Z_]+);(\d{1,2})$/.exec(id);
-  if (r && card(ctx.catalog, id)?.kind === 'enchant_book') return ctx.price(`ENCHANTMENT_${r[1]}_${r[2]}`) || ctx.price(id) || 0;
+  const c = r && card(ctx.catalog, id);
+  if (c?.kind === 'enchant_book') return ctx.price(`ENCHANTMENT_${r[1]}_${r[2]}`) || ctx.price(id) || 0;
+  if (c?.kind === 'shard') return ctx.price(shardProduct(c)) || 0;
   return ctx.price(id) || 0;
 }
 

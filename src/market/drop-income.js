@@ -66,6 +66,25 @@ function instantValue(ctx, id) {
 }
 
 /**
+ * Доход в час с want штук вещи, если рынок заберёт не всё: до потолка спроса — ордером, остаток на Bazaar — мгновенной продажей.
+ * @param {{ unit: number, market: string, volumeDay: number }} v цена вещи (unitValue)
+ * @param {number} want сколько штук в час выпадает
+ * @param {number} [cost] сколько монет стоит сама штука (цена открытия сундука)
+ * @returns {{ income: number, left: number }} left — сколько штук в час девать некуда
+ */
+export function sellPerHour(ctx, id, v, want, cost = 0) {
+  const can = want <= RARE_PER_HOUR ? Infinity : demandPerHour(v);
+  let income = Math.min(want, can) * (v.unit - cost);
+  let left = Math.max(0, want - can);
+  if (left > 0 && v.market === 'Bazaar') {
+    // остаток продаём мгновенно, дешевле, пока хватает спроса
+    const iv = instantValue(ctx, id);
+    if (iv) { const n = Math.min(left, (iv.volumeDay * DEMAND_SHARE.bazaar) / 24); income += n * Math.max(0, Math.min(iv.unit, v.unit) - cost); left -= n; }
+  }
+  return { income, left };
+}
+
+/**
  * Доход по списку дропов.
  * @param {import('./flips.js').MarketCtx} ctx
  * @param {{ id: string, qty?: number, chance?: number, name?: string, noMf?: boolean }[]} drops qty — среднее число штук, chance — 0..1
@@ -92,14 +111,7 @@ export function dropIncome(ctx, drops, o = {}) {
     if (!v) { unpriced.push(name); continue; }
     const ev = chance * qty * v.unit;
     const want = chance * qty * perHour;
-    const can = want <= RARE_PER_HOUR ? Infinity : demandPerHour(v);
-    let income = Math.min(want, can) * v.unit;
-    let left = Math.max(0, want - can);
-    if (left > 0 && v.market === 'Bazaar') {
-      // остаток продаём мгновенно, дешевле, пока хватает спроса
-      const iv = instantValue(ctx, d.id);
-      if (iv) { const n = Math.min(left, (iv.volumeDay * DEMAND_SHARE.bazaar) / 24); income += n * Math.min(iv.unit, v.unit); left -= n; }
-    }
+    const { income, left } = sellPerHour(ctx, d.id, v, want);
     if (left > want * 0.05 && left > 0) capped.push(name);
     perKill += ev;
     if (isRare) rare += ev; else steady += ev;
@@ -155,6 +167,57 @@ export function bestMeterTarget(rows, scale, xpPerAction) {
     if (lift > 0 && (!best || lift > best.lift)) best = { id: r.id, name: r.name, xp, runs: Math.round(runs), avgRuns: Math.round(mt.cycleRuns), natural: mt.natural, lift };
   }
   return best;
+}
+
+/**
+ * Платный сундук из двух слотов (Kuudra). Лут виден до оплаты, а открывать сундук не обязательно (вики Kismet_Feather#Usage, Vesuvius),
+ * поэтому ключ тратят, только если лут дороже него. В каждом слоте ровно одна вещь, слоты независимы (вики Kuudra/Loot).
+ * @param {{ value: number, chance: number, slot?: number }[]} rows value — цена выпавшего (цена × штук); без slot — лежит в сундуке всегда
+ * @param {number} key цена ключа
+ * @returns {{ open: number, net: number, taken: number[] }} open — доля сундуков, которые стоит открыть; net — чистыми за заход в среднем;
+ *   taken — шанс забрать вещь (выпала и сундук открыт), по порядку rows
+ */
+export function paidChest(rows, key) {
+  const sure = rows.reduce((s, r) => s + (r.slot ? 0 : r.chance * r.value), 0);
+  const slot = n => {
+    const list = rows.flatMap((r, i) => (r.slot === n ? [{ i, chance: r.chance, value: r.value }] : []));
+    const sum = list.reduce((s, x) => s + x.chance, 0);
+    // чего нет в таблице шансов, считаем выпавшим без цены; share — доля исхода: из-за округлений на вики шансы слота дают и 1,001
+    if (sum < 1) list.push({ i: -1, chance: 1 - sum, value: 0 });
+    return list.map(x => ({ ...x, share: x.chance / Math.max(1, sum) }));
+  };
+  const taken = rows.map(() => 0), second = slot(2);
+  let open = 0, net = 0;
+  for (const a of slot(1)) for (const b of second) {
+    const gain = a.value + b.value + sure - key;
+    if (gain <= 0) continue;
+    open += a.share * b.share;
+    net += a.share * b.share * gain;
+    if (a.i >= 0) taken[a.i] += a.chance * b.share;
+    if (b.i >= 0) taken[b.i] += a.share * b.chance;
+  }
+  open = Math.min(1, open);
+  rows.forEach((r, i) => { if (!r.slot) taken[i] = r.chance * open; });
+  return { open, net, taken };
+}
+
+/**
+ * Одна вещь из разных слотов и сундуков — одной строкой: спрос рынка у неё один, и в разбивке она нужна один раз.
+ * @param {{ id: string, name?: string, chance: number, qty: number, slot?: number }[]} rows
+ * @returns {{ id: string, name?: string, chance: number, qty: number }[]} chance — шанс, что выпадет хотя бы раз (в слоте исходы складываются,
+ *   слоты независимы), qty — сколько штук в среднем, когда выпала
+ */
+export function mergeDrops(rows) {
+  const by = new Map();
+  for (const r of rows) by.set(r.id, [...(by.get(r.id) || []), r]);
+  return [...by.values()].map(list => {
+    if (list.length === 1) return list[0];
+    const slots = {};
+    for (const r of list) slots[r.slot || 0] = (slots[r.slot || 0] || 0) + r.chance;
+    const chance = 1 - Object.values(slots).reduce((miss, p) => miss * (1 - Math.min(1, p)), 1);
+    const count = list.reduce((s, r) => s + r.chance * r.qty, 0);
+    return { id: list[0].id, name: list[0].name, chance, qty: chance > 0 ? count / chance : 0 };
+  });
 }
 
 /**

@@ -2,6 +2,7 @@
 // Kuudra целиком — в своём гайде (kuudra.js); здесь только то, что нужно для репутации и ключей.
 import { petLadderSection } from './pets.js';
 import { KUUDRA_TIERS } from './combat/data.js';
+import { kuudraKeyOffer } from '../catalog/armor.js';
 import { num, plural, sortNext } from './combat/util.js';
 import { DOJO_TESTS, DOJO_RANKS, dojoState, BELTS, FACTIONS, FACTION_TITLES, KUUDRA_KEYS, QUEST_TYPES, MINIBOSSES } from './crimson-data.js';
 import { tx } from '../../i18n/msg.js';
@@ -173,7 +174,7 @@ export function build(m, ctx) {
       ...(V.stages ? [{ kind: 'table', news: 'crimson-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение с мобов острова, пояса Dojo и то, что делают из здешнего дропа. ✓ — уже есть у тебя.' } }] : []),
       ...(V.uses ? [{ kind: 'table', news: 'uses', title: 'Куда идёт дроп', columns: ['Материал', 'Что из него делают'], rows: tileRows(V.uses), view: { ...V.uses, note: 'На каждый материал с мобов острова — что из него крафтят и на каком этапе.' } }] : []),
       ...(v1 ? [] : [{ kind: 'table', title: 'Где брать Kuudra Key', note: 'Ключи и их цены — в гайде Kuudra.', columns: ['Ключ', 'У Emissary', 'С мини-босса'],
-        rows: KUUDRA_KEYS.map(k => { const t = KUUDRA_TIERS.find(x => x.key === k.tier); return [{ text: tx`Kuudra ${t.name}`, item: t.keyId }, tx`${k.mat} Ench. Red Sand / Mycelium + 2 Nether Star + ${num(k.coins)} монет`, k.drop || '—']; }) }]),
+        rows: KUUDRA_KEYS.map(k => { const t = KUUDRA_TIERS.find(x => x.key === k.tier), o = kuudraKeyOffer(k.tier); return [{ text: tx`Kuudra ${t.name}`, item: t.keyId }, tx`${o.inputs[0].count} Ench. Red Sand / Mycelium + 2 Nether Star + ${num(o.list)} монет`, k.drop || '—']; }) }]),
     ],
   };
 }

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import '../src/market/methods.js'; // первым: у методов циклические импорты, как в остальных тестах
 import { parseBazaar } from '../src/market/bazaar.js';
 import { meterPerRun, bestMeterTarget } from '../src/market/drop-income.js';
-import { killsPerVanquisher, keyCost, CRIMSON_METHODS } from '../src/market/methods-crimson.js';
+import { killsPerVanquisher, CRIMSON_METHODS } from '../src/market/methods-crimson.js';
 import { combatLoot } from '../src/market/loot-view.js';
 import { pestGear } from '../src/market/crop-fortune.js';
 import { composterProfit, rareCropIncome, pestRate, pestValue, RARE_CROPS, PEST_KINDS, MISC_METHODS } from '../src/market/methods/misc.js';
@@ -49,10 +49,10 @@ test('«Охота на Vanquisher» считается по дропу спра
 });
 
 test('ключ Kuudra: 2 Nether Star считаются по цене CORRUPTED_NETHER_STAR', () => {
-  // Hot: 4 Enchanted Red Sand (вики Kuudra_Keys, NEU BARBARIAN_EMISSARY_NPC)
+  // Hot: 4 Enchanted Red Sand или Enchanted Mycelium (вики Barbarian_Emissary и Mage_Emissary, NEU), скидка 5% — с репутации 1000, которая для него и нужна
   const ctx = ctxWith({ CORRUPTED_NETHER_STAR: [300_000, 290_000, 1e5], ENCHANTED_RED_SAND: [1000, 900, 1e6], ENCHANTED_MYCELIUM: [1200, 1100, 1e6] });
-  assert.equal(kuudraKeyCost(ctx, 'hot'), 400_000 + 4 * 1000 + 2 * 300_000);
-  assert.ok(keyCost(ctx, 'hot', 'barbarians') >= 400_000 + 2 * 300_000);
+  assert.equal(kuudraKeyCost(ctx, 'hot'), 380_000 + 4 * 1000 + 2 * 300_000, 'фракции нет — дешевле из двух');
+  assert.equal(kuudraKeyCost(ctx, 'hot', { crimson: { faction: 'mages', mageRep: 3000, barbarianRep: 12_000 } }), 360_000 + 4 * 1200 + 2 * 300_000, 'своя фракция и её репутация');
 });
 
 test('Composter: Condensed Fermento (180 000 органики) только с Organic Matter Cap', () => {

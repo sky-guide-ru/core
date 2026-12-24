@@ -1,6 +1,6 @@
 // Dungeons, слееры, Crimson Isle и Kuudra.
 import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
-import { KUUDRA_TIERS } from '../../../catalog/armor.js';
+import { KUUDRA_TIERS, KUUDRA_EMISSARY } from '../../../catalog/armor.js';
 import { FLOOR_CATA } from '../../../catalog/nodes/progress.js';
 import { fmtCoins, fmtNum, plural, hasItem } from '../util.js';
 import { dojoState } from '../../../guides/crimson-data.js';
@@ -19,6 +19,8 @@ export const MASTER_REQ = floorReq('M');
 // Обычные этажи (справочник, catalog/nodes/progress.js): Entrance — Combat 15, F1–F7 — уровень Catacombs; этаж открывается и победой на предыдущем
 export const FLOOR_REQ = floorReq('F');
 export { KUUDRA_TIERS };
+// Полный опыт идёт выбранному классу, за классы сокомандников — по сниженной ставке (вики Dungeoneering); класс меняют в стартовой комнате (вики Catacombs)
+const CLASS_XP = 'В стартовой комнате выбери класс, который качаешь: полный опыт получает только он';
 const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'];
 const SLAYER_WHERE = {
   zombie: 'Hub → Graveyard или Crypts',
@@ -146,7 +148,7 @@ export function dungeonRules(ctx, add) {
       why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${next ? ru`, а ${next[1]} открывает новый Master-этаж` : ''}.`,
       how: [
         unlocked.filter(f => f >= 3).length ? ru`Лучший опыт сейчас: M${unlocked[unlocked.length - 1]} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
-        'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
+        CLASS_XP,
       ],
       payoff: next ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
       link: 'dungeons',
@@ -168,9 +170,11 @@ export function dungeonRules(ctx, add) {
         title: ru`Качай Catacombs до ${need}: откроет F${nextF}`,
         why: ru`Сейчас Catacombs ${cata}, осталось ${fmtNum(left)} опыта до ${cata + 1}. ${best ? ru`Пройден F${best}` : 'Этажи ещё не пройдены'}: F${nextF} пускает с Catacombs ${need}.`,
         how: [
-          best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта` : 'Начни с Entrance: вход в Dungeon Hub, группа через Party Finder (в одиночку пускают после F3: Saul\'s Recommendation отдать Mort)',
+          best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта`
+            : ctx.mode?.id === 'bingo' ? 'Начни с Entrance: вход в Dungeon Hub, группа на Bingo не нужна'
+              : 'Начни с Entrance: вход в Dungeon Hub, группа через Party Finder (в одиночку пускают после F3: Saul\'s Recommendation отдать Mort)',
           gearLine,
-          'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
+          CLASS_XP,
         ],
         payoff: ru`Доступ к F${nextF}`,
         link: 'dungeons',
@@ -183,7 +187,7 @@ export function dungeonRules(ctx, add) {
         how: [
           ru`Dungeon Hub → Party Finder (или вход в Catacombs) → F${nextF}`,
           gearLine,
-          'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
+          CLASS_XP,
         ],
         payoff: ru`Опыт Catacombs и лут F${nextF}`,
         link: 'dungeons',
@@ -365,10 +369,12 @@ export function crimsonRules(ctx, add) {
       id: 'crimson-faction', cat: 'Crimson Isle и Kuudra', priority: 60, effort: 'часы',
       title: 'Открой Crimson Isle и выбери фракцию',
       why: 'Без фракции нет квестов репутации, а без репутации не открываются тиры Kuudra.',
-      how: ['На Crimson Isle ведёт лаунчпад в глубине Spider\'s Den (нужен Combat 22)', 'Mages (Scarleton) или Barbarians (Dragontail): на тиры Kuudra засчитывается репутация любой. Сменить можно у Elle, но репутация сгорит'],
+      how: ['На Crimson Isle ведёт лаунчпад в глубине Spider\'s Den (нужен Combat 22)', 'Mages (Scarleton) или Barbarians (Dragontail): на тиры Kuudra засчитывается репутация любой. Сменить фракцию можно у Elle, репутация у каждой своя'],
     });
     return;
   }
+
+  const em = KUUDRA_EMISSARY[c.faction] || KUUDRA_EMISSARY.barbarians;
 
   // Своя броня Kuudra: следующий тир можно надеть только после прохождения Kuudra этого тира.
   // Пока тир не пройден, шаг улучшения брони не показываем — говорим здесь, что сначала нужно пройти тир
@@ -392,18 +398,19 @@ export function crimsonRules(ctx, add) {
     title: total < 20
       ? ((k[farmTier.key] || 0) > 0 ? ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, фарми ${farmTier.name}` : ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, пройди ${farmTier.name}`)
       : ((k[farmTier.key] || 0) >= 10 ? ru`Kuudra: фарми ${farmTier.name}` : ru`Kuudra: переходи на ${farmTier.name}`),
-    why: ru`Репутация фракции ${fmtNum(rep)}: открыты ${unlocked.map(t => t.name).join(', ')}.${nextLocked ? ru` Для ${nextLocked.name} нужно ${fmtNum(nextLocked.rep)} репутации.` : ''} Kuudra — стабильный заработок: броня, атрибуты, Kuudra Teeth и эссенция Crimson, а ещё основа для улучшения брони Kuudra.`,
+    why: ru`Репутация фракции ${fmtNum(rep)}: открыты ${unlocked.map(t => t.name).join(', ')}.${nextLocked ? ru` Для ${nextLocked.name} нужно ${fmtNum(nextLocked.rep)} репутации.` : ''} Из сундуков идут броня, Attribute Shards, Kuudra Teeth и Crimson Essence: ${ctx.market ? 'на продажу и на улучшение брони Kuudra' : 'на улучшение брони Kuudra'}.`,
     how: [
-      // вики Kuudra_Keys: Emissary продаёт за монеты, Enchanted Red Sand и 2 Nether Star; 4 ключа → 1 ключ тира выше;
-      // Basic и Hot падают с мини-боссов Crimson Isle; все тиры — Treasure лавовой рыбалки Crimson Isle
-      'Платный сундук открывается Kuudra Key своего тира: у Mage или Barbarian Emissary за монеты, Enchanted Red Sand и 2 Nether Star, крафтом из 4 ключей тира ниже; Basic и Hot ещё падают с мини-боссов, а все тиры — из Treasure лавовой рыбалки на Crimson Isle. Сверяй цену ключа с ценой лута',
+      // у каждой фракции свой Emissary и своя вещь (catalog/armor.js); 4 ключа → 1 ключ тира выше, Basic и Hot падают
+      // с мини-боссов Crimson Isle, все тиры — GREAT CATCH лавовой рыбалки там же (вики Kuudra_Keys)
+      ru`Платный сундук открывается Kuudra Key своего тира. Его продаёт ${em.name}: монеты (за репутацию дешевле до 20%), ${ctx.name?.(em.item) || em.item} и 2 Nether Star. Лут видно до оплаты: ${ctx.market ? 'открывай, только если он дороже ключа' : 'открывай, только если в нём есть нужное'}`,
+      'Ключ ещё крафтится из 4 ключей тира ниже; Basic и Hot падают с мини-боссов Crimson Isle, любой тир — редкий улов лавовой рыбалки там же',
       ...(moneyLine ? [moneyLine] : []),
       ru`Прохождения по тирам: ${KUUDRA_TIERS.map(t => tx`${t.name} ${k[t.key] || 0}`).join(', ')}`,
       nextLocked ? ru`Репутацию проще всего добрать ежедневными квестами фракции (${fmtNum(nextLocked.rep - rep)} до ${nextLocked.name})` : 'Все тиры открыты — фарми максимальный тир, который проходишь стабильно',
       ...(armorWait && rep >= nextArmor.rep ? [armorWait] : []),
     ],
     items: ['KUUDRA_TEETH', 'ESSENCE_CRIMSON'],
-    payoff: 'Регулярный доход и материалы для брони Kuudra',
+    payoff: ctx.market ? 'Регулярный доход и материалы для брони Kuudra' : 'Материалы для брони Kuudra',
     link: 'crimson',
   });
 

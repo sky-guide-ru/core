@@ -4,6 +4,7 @@
 // Шансы и количество — как у вики и в справочнике; без справочника (сервер ещё не собрал его) функция вернёт null.
 import FARMING from '../catalog/data/farming-facts.json' with { type: 'json' };
 import { catIndex, spawnedMobs } from '../guides/catalog-kit.js';
+import { shardProduct } from '../catalog/ids.js';
 
 const memo = new WeakMap();
 const SLAYERS = ['zombie', 'spider', 'wolf', 'enderman', 'blaze'];
@@ -24,18 +25,11 @@ const avgCount = d => {
 /** Уровень слеера, с которого падает вещь: «Spider Slayer 3» → 3 (без требования — 1) */
 const reqLevel = req => Number(/Slayer (\d+)/.exec(req || '')?.[1]) || 1;
 
-/** Осколок на Bazaar — SHARD_<моб>, а у NEU он ATTRIBUTE_SHARD_<атрибут>;1 с тем же названием: берём id рынка */
-const twins = new WeakMap();
-const shardTwin = (cat, id) => {
-  let t = twins.get(cat);
-  if (!t) { t = new Map(); for (const [k, i] of Object.entries(cat.items)) if (k.startsWith('SHARD_') && i.name) t.set(i.name, k); twins.set(cat, t); }
-  return t.get(cat.items[id]?.name) || id;
-};
-/** id справочника → id рынка: книга «SMITE;6» продаётся на Bazaar как ENCHANTMENT_SMITE_6 */
+/** id справочника → id рынка: книга «SMITE;6» продаётся на Bazaar как ENCHANTMENT_SMITE_6, осколок — как SHARD_<моб> */
 const marketIdOf = (cat, id) => {
   const m = /^([A-Z0-9_]+);(\d+)$/.exec(id);
   if (m && cat.items[id]?.kind === 'enchant_book') return `ENCHANTMENT_${m[1]}_${m[2]}`;
-  return id.startsWith('ATTRIBUTE_SHARD_') ? shardTwin(cat, id) : id;
+  return cat.items[id]?.kind === 'shard' ? shardProduct({ id, name: cat.items[id].name }) : id;
 };
 const nameIn = (cat, id) => String(cat.items[id]?.name || id).replace(/§./g, '');
 
@@ -83,9 +77,12 @@ function kuudraLoot(srcs, cat) {
       const id = marketIdOf(cat, s.output), name = nameIn(cat, s.output);
       if (s.slots?.length) for (const r of s.slots) drops.push({ id, name, qty: r.count, chance: r.chance, slot: r.slot });
       // гарантированное в платном сундуке: количество от и до — середина
-      // Essence: бесплатный сундук есть на каждом тире (середина его вилки) плюс гарантированная платная часть Infernal
-      if (s.perRun) drops.push({ id, name, qty: ((s.count + (s.countMax ?? s.count) - (s.paid || 0)) / 2) + (s.paid || 0), chance: 1 });
-      else if (!s.slots?.length && s.chance != null) drops.push({ id, name, qty: s.countMax ? (s.count + s.countMax) / 2 : s.count || 1, chance: s.chance });
+      // Essence: бесплатный сундук (free) есть на каждом тире — середина его вилки, гарантированная часть платного — только у Infernal
+      if (s.perRun) {
+        const paid = s.paid || 0;
+        drops.push({ id, name, qty: (s.count + (s.countMax ?? s.count) - paid) / 2, chance: 1, free: true });
+        if (paid) drops.push({ id, name, qty: paid, chance: 1 });
+      } else if (!s.slots?.length && s.chance != null) drops.push({ id, name, qty: s.countMax ? (s.count + s.countMax) / 2 : s.count || 1, chance: s.chance });
     }
     if (drops.length) out[t] = { drops };
   }

@@ -51,6 +51,28 @@ test('Master Mode: следующий этаж открывается побед
   assert.match(s.get('dungeon-cata').how[0], /M2/);
 });
 
+test('Dungeons с нуля: на Bingo группа не нужна (вики Catacombs), обычному профилю — Party Finder', () => {
+  const how = gameMode => {
+    const m = ownercatMember();
+    Object.assign(m, { gameMode });
+    Object.assign(m.dungeons, { floors: {}, masterFloors: {}, catacombs: { ...m.dungeons.catacombs, level: 0 } });
+    return byId(buildRoadmap(m, ACC, GEAR, { price })).get('dungeon-cata').how;
+  };
+  assert.match(how('normal')[0], /Party Finder.*Saul's Recommendation/);
+  assert.match(how('bingo')[0], /группа на Bingo не нужна/);
+  assert.ok(how('normal').some(x => /выбери класс, который качаешь/.test(x)) && how('normal').every(x => !/вики/.test(x)));
+});
+
+test('Kuudra Key в совете — у Emissary своей фракции и за её вещь', () => {
+  const how = faction => {
+    const m = ownercatMember();
+    Object.assign(m.crimson, { faction });
+    return byId(buildRoadmap(m, ACC, GEAR, { price })).get('kuudra').how.join('\n');
+  };
+  assert.match(how('barbarians'), /Barbarian Emissary.*(ENCHANTED_RED_SAND|Enchanted Red Sand)/);
+  assert.match(how('mages'), /Mage Emissary.*(ENCHANTED_MYCELIUM|Enchanted Mycelium)/);
+});
+
 test('Master Mode не советуется без F7, обмен фей — при 5+ несданных', () => {
   const m = ownercatMember();
   m.dungeons.floors['7'] = 0;

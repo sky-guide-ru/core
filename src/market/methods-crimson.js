@@ -15,7 +15,7 @@
 
 import { sellValue, DEMAND_SHARE } from './flips.js';
 import { nameOf } from './util.js';
-import { KUUDRA_KEYS } from '../guides/crimson-data.js';
+import { kuudraKeyCost } from './methods/combat.js';
 import { RARE_EVENTS } from '../catalog/buffs.js';
 import { tx } from '../../i18n/msg.js';
 import { collTier } from '../collections/index.js';
@@ -137,16 +137,6 @@ function band(ctx, drops, [low, usual], [mfLo, mfHi] = [0, 0]) {
   return { lo, hi };
 }
 
-/** Во сколько обходится ключ Kuudra у Emissary: монеты + материалы фракции + 2 Nether Star (вики). */
-export function keyCost(ctx, tier, faction) {
-  const k = KUUDRA_KEYS.find(x => x.tier === tier);
-  if (!k) return null;
-  const matId = /mage/.test(String(faction || '')) ? 'ENCHANTED_MYCELIUM' : 'ENCHANTED_RED_SAND';
-  const mat = ctx.bazaar.get(matId);
-  const star = ctx.bazaar.get('CORRUPTED_NETHER_STAR');
-  return k.coins + (mat?.buy ? mat.buy * k.mat : 0) + (star?.buy ? star.buy * 2 : 0);
-}
-
 // Разбор «откуда деньги» по убийству: шанс и вклад каждого предмета — по нему считается доля удачи (шанс < 5%)
 const breakdownRows = (r, kph) => r.rows.filter(x => x.perHour > 0).slice(0, 12).map(x => ({ id: x.id, name: x.name, chance: Math.min(1, x.chance), unit: x.unit,
   perKill: Math.round(x.perHour / kph), perHour: Math.round(x.perHour), everyHours: x.chance > 0 && x.chance < 1 ? 1 / (x.chance * kph) : null, rare: x.chance < RARE_CHANCE }));
@@ -177,10 +167,9 @@ export const CRIMSON_METHODS = [
       const { lo, hi } = band(ctx, avg, KPH);
       if (!hi.perHour) return null;
       const per = all.map(b => ({ b, v: dropIncome(ctx, b.drops, 1, 'offer').perKill })).sort((a, b) => b.v - a.v);
-      const hot = keyCost(ctx, 'hot', m?.crimson?.faction);
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
-        detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час (у каждого свой таймер возрождения, их делят с другими игроками в лобби). Дороже всего сейчас ${per[0].b.name} (≈${fmtK(per[0].v)} за убийство), дешевле ${per[per.length - 1].b.name} (≈${fmtK(per[per.length - 1].v)}). Ключи Kuudra (4–6% с босса) продать нельзя, но ключ Hot у Emissary стоит ≈${fmtK(hot || 400_000)}: если ходишь в Kuudra, это бесплатная экономия. ${limits(hi)}`.trim(),
+        detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час (у каждого свой таймер возрождения, их делят с другими игроками в лобби). Дороже всего сейчас ${per[0].b.name} (≈${fmtK(per[0].v)} за убийство), дешевле ${per[per.length - 1].b.name} (≈${fmtK(per[per.length - 1].v)}). Ключи Kuudra (4–6% с босса) продать нельзя, но ключ Hot у Emissary стоит ≈${fmtK(kuudraKeyCost(ctx, 'hot', m))}: если ходишь в Kuudra, это бесплатная экономия. ${limits(hi)}`.trim(),
         top: topRows(hi.rows), breakdown: breakdownRows(hi, KPH[1]), breakdownUnit: 'убийство', actionRate: KPH, actionLabel: 'убийств',
       };
     },
@@ -196,8 +185,7 @@ export const CRIMSON_METHODS = [
       const loot = magmaBossLoot(ctx);
       const { lo, hi } = band(ctx, loot, KPH);
       if (!hi.perHour) return null;
-      const basic = keyCost(ctx, 'basic', m?.crimson?.faction), hot = keyCost(ctx, 'hot', m?.crimson?.faction);
-      const keysHour = KPH[1] * (0.12 * (basic || 200_000) + 0.08 * (hot || 400_000));
+      const keysHour = KPH[1] * (0.12 * kuudraKeyCost(ctx, 'basic', m) + 0.08 * kuudraKeyCost(ctx, 'hot', m));
       return {
         coinsPerHour: hi.perHour, range: [lo.perHour, hi.perHour],
         detail: tx`Считаем ${KPH[0]}–${KPH[1]} убийств в час: босс появляется каждые 2 минуты (во всех лобби одновременно), а бой с фазами деления идёт несколько минут. Лут получает каждый, кто нанёс 250 тыс. урона. Сейчас одно убийство даёт ≈${fmtK(dropIncome(ctx, loot, 1, 'offer').perKill)}. Ключи Kuudra (12% Basic, 8% Hot) экономят ещё ≈${fmtK(keysHour)} в час, если ходишь в Kuudra: в доход не включено. ${limits(hi)}`.trim(),

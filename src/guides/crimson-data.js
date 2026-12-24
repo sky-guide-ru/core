@@ -57,15 +57,17 @@ export const FACTION_TITLES = [
   { name: 'Hero', ru: 'Герой', rep: 12000, sbxp: 40 },
 ];
 
-// Kuudra Key у Emissary своей фракции (fandom «Kuudra Key»): Barbarians берут Enchanted Red Sand, Mages — Enchanted Mycelium,
-// плюс 2 Nether Star и монеты. Репутация для покупки — как для тира. drop — шанс с мини-босса (Magma Boss — вдвое выше).
+// Kuudra Key: шанс с мини-босса (Magma Boss — вдвое выше), вики «Kuudra Keys». Цена у Emissary — справочник, catalog/armor.js kuudraKeyOffer
 export const KUUDRA_KEYS = [
-  { tier: 'basic', mat: 2, coins: 200_000, drop: '6% (Magma Boss 12%)' },
-  { tier: 'hot', mat: 6, coins: 400_000, drop: '4% (Magma Boss 8%)' },
-  { tier: 'burning', mat: 20, coins: 750_000, drop: null },
-  { tier: 'fiery', mat: 60, coins: 1_500_000, drop: null },
-  { tier: 'infernal', mat: 120, coins: 3_000_000, drop: null },
+  { tier: 'basic', drop: '6% (Magma Boss 12%)' },
+  { tier: 'hot', drop: '4% (Magma Boss 8%)' },
+  { tier: 'burning', drop: null },
+  { tier: 'fiery', drop: null },
+  { tier: 'infernal', drop: null },
 ];
+
+/** Репутация с этой фракцией (по умолчанию — со своей): по ней Emissary продаёт ключи и считает скидку. Тиры Kuudra открывает репутация любой */
+export const factionRep = (crimson, faction = crimson?.faction) => Number((faction === 'mages' ? crimson?.mageRep : crimson?.barbarianRep) || 0);
 
 export const FACTIONS = {
   barbarians: { name: 'Barbarians', ru: 'Варвары', town: 'Dragontail', rescue: 'Cathedral', who: 'пиглины' },

@@ -31,15 +31,76 @@ test('тир Inferno-миньона берётся из скрафченных',
   assert.equal(infernoTier({}), 0);
 });
 
-test('Inferno-миньоны: скорость из NEU, 10 миньонов, топливо вычитается', () => {
+test('Inferno-миньоны: скорость из NEU и вики, 10 миньонов, топливо вычитается', () => {
   const [best, ...rest] = infernoPlan(market(), { tier: 10 });
   assert.equal(best.fuel.grade, 'Hypergolic');
-  // 728 с / ((1 + 1.8) × 20) = 13 с на действие → сбор раз в 26 с → ≈3323 сбора в сутки
-  assert.ok(Math.abs(best.harvests - 86400 / (2 * INFERNO_SPEED[10] / 56)) < 1);
+  // топливо «20x» на деле ускоряет в 21 раз (вики Inferno Minion#Bugs): 728 с / (2,8 × 21) ≈ 12,4 с на действие → ≈3489 сборов в сутки
+  assert.ok(Math.abs(best.harvests - 86400 / (2 * INFERNO_SPEED[10] / (2.8 * 21))) < 1);
   assert.ok(best.parts.some(p => p.id === 'CHILI_PEPPER'));
   assert.equal(best.perDay, best.perMinionDay * 10);
   assert.ok(best.steadyPerDay < best.perDay, 'без Inferno Apex меньше');
   assert.ok(rest.every(r => !r.parts.some(p => p.id === 'CHILI_PEPPER')), 'обычное топливо редкого не даёт');
+});
+
+const generator = (tier, cost, storage) => [`INFERNO_GENERATOR_${tier}`, { id: `INFERNO_GENERATOR_${tier}`, name: `Inferno Minion ${tier}`, lore: [`§7Max Storage: §e${storage}`], recipe: cost }];
+const INFERNO_ITEMS = new Map([
+  generator(1, { A1: 'DERELICT_ASHE:80', B2: 'BLAZE_GENERATOR_1:1' }, 64),
+  ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(t => generator(t, { A1: 'DERELICT_ASHE:1000', B2: `INFERNO_GENERATOR_${t - 1}:1` }, 192)),
+]);
+const infernoOf = (m, over = {}) => moneyMethods(member(m), { ...market({ DERELICT_ASHE: bz(1000, 900), ...over }), items: INFERNO_ITEMS }, {}).find(x => x.id === 'inferno-minions');
+
+test('Inferno-миньонов нет: считаем тир I на свои слоты, старт — крафт и топливо на сутки', () => {
+  const mt = infernoOf({ minions: [] });
+  assert.equal(mt.available, true, 'купленный миньон работает и без Blaze Slayer 3');
+  assert.equal(mt.ready, false);
+  assert.match(mt.detail, /^5 Inferno-миньонов тира I,/, 'у новичка 5 слотов');
+  assert.match(mt.detail, /Тир X дал бы .* крафт 5 таких миньонов стоит ≈45 млн/, 'дорогой тир — с ценой, а не как свой');
+  assert.equal(mt.kit[0].cheapest.price, 5 * 80 * 1000);
+  assert.equal(mt.buyCost, 5 * 80 * 1000);
+  assert.equal(mt.capital, 5 * 3_000_000, 'топливо на первые сутки — оборот, а не покупка');
+  assert.equal(mt.startCost, mt.buyCost + mt.capital);
+  assert.equal(mt.startKnown, true);
+  assert.ok(mt.paybackHours > 0);
+});
+
+test('Inferno-миньоны без Blaze Slayer 3: крафт закрыт, цену готового не выдумываем', () => {
+  const mt = infernoOf({ minions: [], slayers: { blaze: { level: 2 } } });
+  assert.equal(mt.available, true);
+  assert.equal(mt.buyCost, 0);
+  assert.equal(mt.startKnown, false);
+  assert.match(mt.startUnknown.join(), /готовый Inferno Minion/);
+  const iron = moneyMethods(member({ minions: [], slayers: { blaze: { level: 2 } }, gameMode: 'ironman' }), market(), {}).find(x => x.id === 'inferno-minions');
+  assert.equal(iron?.available ?? false, false, 'на Ironman готового не купить');
+});
+
+test('свои Inferno-миньоны: тир профиля, в старте только топливо; у гостя — 10 миньонов', () => {
+  const mt = infernoOf({ minions: ['INFERNO_1', 'INFERNO_2'] });
+  assert.match(mt.detail, /тира II,/);
+  assert.doesNotMatch(mt.detail, /Тир X дал бы/);
+  assert.equal(mt.buyCost, 0);
+  assert.equal(mt.kit.length, 1);
+  assert.match(mt.reqs.find(r => /на острове/.test(r.text)).have, /скрафчен тир II/);
+  const guest = moneyMethods({ guest: true, inv: {} }, { ...market({ DERELICT_ASHE: bz(1000, 900) }), items: INFERNO_ITEMS }, {}).find(x => x.id === 'inferno-minions');
+  assert.match(guest.detail, /^10 Inferno-миньонов тира I,/);
+  assert.equal(guest.kit[0].cheapest.price, 10 * 80 * 1000);
+});
+
+test('Inferno-миньоны: прибыль почти та же — берём топливо дешевле', () => {
+  // без редких дропов Legendary-топливо обгоняет Rare только скоростью: прибыль 5,49 млн против 5,2 млн при расходе в 17 раз больше
+  const over = { CRUDE_GABAGOOL: bz(3048, 3000), CHILI_PEPPER: bz(1, 1), INFERNO_VERTEX: bz(1, 1), REAPER_PEPPER: bz(1, 1), INFERNO_APEX: bz(1, 1), INFERNO_HEAVY_CRUDE_GABAGOOL: bz(9e6, 9e6) };
+  const plan = infernoPlan(market({ ...over, INFERNO_HYPERGOLIC_CRUDE_GABAGOOL: bz(5_000_000, 5_000_000) }), { tier: 10 });
+  assert.equal(plan[0].fuel.grade, 'Hypergolic');
+  assert.ok(plan[1].perDay > plan[0].perDay * 0.9 && plan[1].fuelCost < plan[0].fuelCost / 10);
+  const mt = infernoOf({ minions: ['INFERNO_10'] }, { ...over, INFERNO_HYPERGOLIC_CRUDE_GABAGOOL: bz(5_000_000, 5_000_000) });
+  assert.match(mt.detail, /топливо Rare \(Fuel Gabagool\)/);
+  assert.match(mt.detail, /Топливо Legendary \(Hypergolic Gabagool\) дало бы ≈/, 'второй вариант назван');
+  assert.equal(mt.luckShare, 0);
+});
+
+test('Inferno-миньоны: рынок выкупает по верхней цене лишь долю, остальное — по мгновенной', () => {
+  const wide = infernoPlan(market({ CRUDE_GABAGOOL: { buy: 1000, sell: 500, buyWeek: 1e9, sellWeek: 1e9 } }), { tier: 10 })[0].parts[0];
+  const thin = infernoPlan(market({ CRUDE_GABAGOOL: { buy: 1000, sell: 500, buyWeek: 7e5, sellWeek: 1e9 } }), { tier: 10 })[0].parts[0];
+  assert.ok(thin.value < wide.value && thin.value > wide.value * 0.5);
 });
 
 test('если топливо дороже добычи — метод не обещает доход', () => {

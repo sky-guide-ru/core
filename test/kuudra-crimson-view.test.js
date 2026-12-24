@@ -5,6 +5,9 @@ import { guideCtx, buildGuide } from '../src/guides/index.js';
 import { kuudraIndex, keyCost, keysView, kuudraMoneyView, tiersView } from '../src/guides/kuudra-view.js';
 import { crimsonMobs, repView, bossesView, zonesView } from '../src/guides/crimson-view.js';
 import { KUUDRA_TIERS } from '../src/guides/combat/data.js';
+import { emissaryDiscount, kuudraKeyOffer, KUUDRA_EMISSARY, KUUDRA_KEY_SHOP } from '../src/catalog/armor.js';
+import '../src/market/methods.js'; // первым: у способов циклические импорты
+import { kuudraKeyCost } from '../src/market/methods/combat.js';
 import { ownercatMember } from './fixtures/ownercat.js';
 
 const it = (id, name, kind = 'material', more = {}) => ({ id, name, kind, rarity: 'RARE', sources: [], labels: { stage: { from: 'mid' }, upgradesTo: [] }, ...more });
@@ -59,30 +62,53 @@ const BASIC = KUUDRA_TIERS[0], HOT = KUUDRA_TIERS[1];
 test('Kuudra: тиры из справочника — лут, Essence за сундук, что можно носить', () => {
   const ix = kuudraIndex(CAT);
   assert.deepEqual(ix.get('basic').loot.map(l => l.id), ['WHEEL_OF_FATE', 'RUNIC_STAFF', 'KUUDRA_TEETH']);
-  assert.deepEqual(ix.get('basic').essence, { min: 100, max: 300, paid: 2000 }, 'бесплатный сундук 100–300, платный ещё 2000');
+  assert.deepEqual(ix.get('basic').essence, { min: 100, max: 300, paid: 2000, rolls: [] }, 'бесплатный сундук 100–300, платный ещё 2000');
   assert.deepEqual(ix.get('basic').wear, ['CRIMSON_HELMET']);
   assert.equal(kuudraIndex({ sources: {} }), null, 'без сундуков Kuudra блоков нет');
 });
 
 test('Kuudra: ключ считается у Emissary своей фракции по живым ценам', () => {
-  const ctx = ctxOf();
+  const rep = (barbarianRep, mageRep) => m => ({ ...m, crimson: { ...m.crimson, faction: 'barbarians', barbarianRep, mageRep } });
+  const ctx = ctxOf(PRICES, rep(0, 5000));
   assert.equal(keyCost(ctx, BASIC, 'barbarians').total, 200_000 + 2 * 10_000 + 2 * 50_000);
-  assert.equal(keyCost(ctx, BASIC, 'mages').total, 200_000 + 2 * 20_000 + 2 * 50_000);
+  assert.equal(keyCost(ctx, BASIC, 'mages').total, 180_000 + 2 * 20_000 + 2 * 50_000, 'скидка — по репутации с этой фракцией');
   assert.equal(keyCost(ctx, BASIC, 'mages').npc, 'MAGE_EMISSARY_NPC');
   assert.equal(keyCost(ctxOf({ ENCHANTED_RED_SAND: 10_000 }), BASIC, 'barbarians').total, null, 'нет цены части — суммы нет');
-  const keys = keysView(ctx, { faction: 'barbarians', rep: 0 });
+  const keys = keysView(ctx, { faction: 'barbarians' });
   const basic = keys.items.find(x => x.key === 'KUUDRA_TIER_KEY');
   assert.ok(basic.facts.some(f => /мини-босса/.test(f[0]) && /6%/.test(f[1])));
-  assert.equal(keys.items.find(x => x.key === 'KUUDRA_HOT_TIER_KEY').state, 'off', 'Hot закрыт без 1000 репутации');
+  assert.equal(keys.items.find(x => x.key === 'KUUDRA_HOT_TIER_KEY').state, 'off', 'Hot закрыт без 1000 репутации со своей фракцией');
+  assert.notEqual(keysView(ctxOf(PRICES, rep(1000, 0)), { faction: 'barbarians' }).items.find(x => x.key === 'KUUDRA_HOT_TIER_KEY').state, 'off');
 });
 
-test('Kuudra: доход с сундука — шанс × цена + Essence − ключ; без цены ключ не вычитается', () => {
+test('Kuudra Key: справочник, Заработок и гайд считают по одной таблице — все тиры, обе фракции, все ступени скидки', () => {
+  assert.deepEqual([0, 999, 1000, 3000, 6999, 7000, 12_000].map(emissaryDiscount), [0, 0, 5, 10, 10, 15, 20]);
+  const market = { bazaar: new Map(Object.entries(PRICES).map(([id, p]) => [id, { buy: p, sell: p, buyWeek: 1e6, sellWeek: 1e6 }])), bin: new Map(), items: new Map() };
+  for (const [faction, e] of Object.entries(KUUDRA_EMISSARY)) for (const t of KUUDRA_TIERS) for (const own of [0, 1000, 3000, 7000, 12_000]) {
+    const o = kuudraKeyOffer(t.key, faction, own);
+    const shop = KUUDRA_KEY_SHOP[`${t.keyId}|${e.npc}`];
+    assert.equal(o.list, shop.coins, `${t.key}: цена списка`);
+    assert.deepEqual(o.inputs, shop.inputs, `${t.key}: вещи`);
+    assert.deepEqual(o.inputs.map(i => i.id), [e.item, 'CORRUPTED_NETHER_STAR']);
+    assert.equal(o.coins, shop.coins * (100 - emissaryDiscount(Math.max(own, t.rep))) / 100, `${t.key}: скидка с репутации ${own}`);
+    const crimson = { faction, barbarianRep: 0, mageRep: 0, [faction === 'mages' ? 'mageRep' : 'barbarianRep']: own };
+    const total = o.coins + o.inputs.reduce((s, i) => s + i.count * PRICES[i.id], 0);
+    assert.equal(keyCost(ctxOf(PRICES, m => ({ ...m, crimson: { ...m.crimson, ...crimson } })), t, faction).total, total, `${t.key}: гайд`);
+    assert.equal(kuudraKeyCost(market, t.key, { crimson }), total, `${t.key}: Заработок`);
+  }
+  // без фракции и без профиля расчёт не падает и берёт дешёвого Emissary
+  for (const m of [null, undefined, {}, { crimson: {} }]) assert.equal(kuudraKeyCost(market, 'basic', m), 200_000 + 2 * 10_000 + 2 * 50_000);
+});
+
+test('Kuudra: доход с захода — лут платного сундука − ключ + Essence бесплатного; без цены ключ не вычитается', () => {
   const v = kuudraMoneyView(ctxOf(), { faction: 'barbarians', myTier: 'basic' });
   const basic = v.items.find(x => x.key === 'basic');
-  // 0,1 × 10 млн + 3,5 Kuudra Teeth × 100k + 2000 Essence платного сундука × 1000 − ключ 320k; Essence бесплатного в доход не идёт
-  assert.match(flat(basic.value), /3,03 млн/);
+  // 0,1 × 10 млн + 3,5 Kuudra Teeth × 100k + 2000 Essence платного сундука × 1000 − ключ 310k (скидка 5% с репутации 2400) + 200 Essence бесплатного
+  assert.match(flat(basic.value), /3,24 млн/);
+  assert.ok(basic.facts.some(f => /Стоит открыть/.test(f[0]) && /почти каждый/.test(f[1])));
   assert.equal(basic.state, 'next');
-  assert.deepEqual(basic.items, ['WHEEL_OF_FATE', 'KUUDRA_TEETH']);
+  assert.deepEqual(basic.items, ['ESSENCE_CRIMSON', 'WHEEL_OF_FATE', 'KUUDRA_TEETH']);
+  assert.ok(basic.facts.some(f => /Бесплатный сундук/.test(f[0]) && /200 тыс/.test(f[1])));
   assert.ok(basic.facts.some(f => /Без цены/.test(f[0])), 'Aurora Staff без цены отмечен');
   const noKey = kuudraMoneyView(ctxOf({ WHEEL_OF_FATE: 10_000_000 }), { faction: 'barbarians' });
   assert.ok(!noKey.items[0].facts.some(f => /Essence/.test(f[0])) || /~0/.test(noKey.items[0].facts.find(f => /Essence/.test(f[0]))[1]));
