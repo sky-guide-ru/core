@@ -21,6 +21,9 @@
 - advisor dungeons: опыт классов по вики, на Bingo группа не нужна; репутация у каждой фракции своя (вики Factions).
 - plan route: Hot открывают победа на Basic, основной квест Crimson Isle и 1 000 репутации (вики Kuudra).
 
+## 0.5.128
+- news: «План и гайды плавнее на телефоне» (2026-12-24-smooth) и перевод — к web: страница не перерисовывается на одни цены.
+
 ## 0.5.127
 - catalog/modes `placeOf`, `placeClosed`, `sourceOpen` по `feature-facts → modeAccess` (вики Stranded): на Stranded только Private Island и Garden — без Forge, Dungeons, Kuudra, Dark Auction, музея, мэров; на Bingo без музея и Dark Auction. plan/feasible, plan/view, market/methods (`whereOf`), advisor (музей, питомцы, Slayer через Island NPCs) читают это.
 - plan/feasible `itemPath`: источник «obtainment» не перекрывает настоящие; дроп моба только при событии (`mob-facts → event`, Hidden Jerry при мэре Jerry) — шаг не «по силам».

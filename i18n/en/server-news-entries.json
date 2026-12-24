@@ -934,5 +934,7 @@
  "Доход Dungeons: самый выгодный сундук": "Dungeons income: the most profitable chest",
  "Исправлена ошибка в расчёте [Заработка](money): на F5, M1 и M2 доход считался по невыгодному сундуку.": "Fixed a calculation error in [Money](money): on F5, M1 and M2 income was counted by a less profitable chest.",
  "Исправлена цена Kuudra Key: у Emissary своей фракции, скидка за репутацию — до 20%.": "Fixed the Kuudra Key price: at your faction's Emissary, with a reputation discount of up to 20%.",
- "Перед стартом видно цену топлива на сутки, а с Blaze Slayer 3 — и цену крафта миньонов.": "Before you start you can see a day's fuel cost and, with Blaze Slayer 3, the minions' crafting cost."
+ "Перед стартом видно цену топлива на сутки, а с Blaze Slayer 3 — и цену крафта миньонов.": "Before you start you can see a day's fuel cost and, with Blaze Slayer 3, the minions' crafting cost.",
+ "План и гайды плавнее на телефоне": "Plan and guides run smoother on phones",
+ "[Шаги плана](roadmap/steps) и большие [гайды](guides), например Hunting, не замирают во время чтения.": "[Plan steps](roadmap/steps) and big [guides](guides) such as Hunting no longer freeze while reading."
 }
