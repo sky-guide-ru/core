@@ -919,5 +919,9 @@
  "Лучший заработок на Обзоре выбирается только из способов, которые уже по силам.": "The best money method on the Overview is picked only from methods already within reach.",
  "Kuudra Pet в плане описан верно: редкость поднимают Kuudra Chunk из коллекции, а не Kat.": "The Kuudra Pet in the plan is described correctly: its rarity is raised by Kuudra Chunks from the collection, not by Kat.",
  "Цена Kuudra Key считается верно": "The Kuudra Key price is calculated correctly",
- "Исправлена ошибка в расчёте [Заработка](money): у Kuudra Key было завышено число Enchanted Red Sand.": "Fixed a calculation error in [Money](money): the Kuudra Key used too much Enchanted Red Sand."
+ "Исправлена ошибка в расчёте [Заработка](money): у Kuudra Key было завышено число Enchanted Red Sand.": "Fixed a calculation error in [Money](money): the Kuudra Key used too much Enchanted Red Sand.",
+ "Dungeons: советы по этажу и классу": "Dungeons: advice by floor and class",
+ "Гайд [Dungeons](guides/dungeons) советует качаться на открытом этаже, а броню Wither — с доступом к F7.": "The [Dungeons](guides/dungeons) guide suggests leveling on a floor you can enter, and Wither armor once F7 is open.",
+ "Магу и танку в [плане](roadmap) советуется Necromancer Lord Armor вместо Shadow Assassin.": "Mages and tanks get Necromancer Lord Armor in the [plan](roadmap) instead of Shadow Assassin.",
+ "Master Star в улучшениях вещи ждёт победы на F7: вне Master Mode она не работает.": "Master Stars in item upgrades wait for an F7 win: they don't work outside Master Mode."
 }

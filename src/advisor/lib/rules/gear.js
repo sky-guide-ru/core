@@ -2,7 +2,7 @@
 import { profileMode } from '../../../lib/profile-mode.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../../../catalog/gear.js';
-import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass } from '../../../catalog/armor.js';
+import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass, CLASS_GEAR_FACTS } from '../../../catalog/armor.js';
 import { fmtCoins, setPieces, plural, copiesOf, ownsItem } from '../util.js';
 import { planItemUpgrades, classify } from '../../../analysis/item-upgrades.js';
 import { gemPlan, gemCandidates } from '../../../calc/gems.js';
@@ -236,9 +236,22 @@ function ownedBow(ctx) {
   return { idx: best, name: id ? ctx.name(id) : l.tiers[best].name, top: best >= 1 };
 }
 
+/** Броня для данжей — по пути класса из справочника (armor-facts.json → classes): у мага и танка средняя ступень не
+ * Shadow Assassin (Strength и криты), а Necromancer Lord. Остальные лестницы — как в справочнике */
+function classLadder(ctx, l) {
+  if (l.id !== 'dungeon-armor') return l;
+  const mid = CLASS_GEAR_FACTS[ctx.m.dungeons?.selectedClass]?.armor?.[1];
+  const t = l.tiers[1];
+  if (!mid || !t?.set || mid[0] === `${t.set}_CHESTPLATE`) return l;
+  const floor = Number(/F(\d)/.exec(mid[2])?.[1]) || t.req?.floor;
+  const tier = { set: mid[0].replace(/_CHESTPLATE$/, ''), name: mid[1], note: ru`броня для твоего класса, ${mid[2]}`, ...(floor ? { req: { floor } } : {}) };
+  return { ...l, tiers: [l.tiers[0], tier, ...l.tiers.slice(2)] };
+}
+
 export function ladderRules(ctx, add) {
   const bow = ownedBow(ctx);
-  for (const l of LADDERS.ladders) {
+  for (const l0 of LADDERS.ladders) {
+    const l = classLadder(ctx, l0);
     if (!relevant(ctx, l)) continue;
     const st = ladderState(ctx, l);
     const { tierPrice } = st;

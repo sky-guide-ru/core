@@ -7,6 +7,7 @@ import { fmtCoins, plural, num, priceText, craftCost, methodText, sortNext, piec
 import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
 import { planItemUpgrades } from '../analysis/item-upgrades.js';
 import { masterReadiness } from '../calc/power.js';
+import { FLOOR_CATA } from '../catalog/nodes/progress.js';
 import { tx } from '../../i18n/msg.js';
 import { arrowSwap } from '../calc/arrow-swap.js';
 import { mainWeapon } from './combat-guide.js';
@@ -42,6 +43,8 @@ export function build(m, ctx) {
   const nextReq = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
   const xpLeft = Math.max(0, (cataL.xpForNext || 0) - (cataL.xpCurrent || 0));
   const highestF = [7, 6, 5, 4, 3, 2, 1, 0].find(f => n(floors[f]) > 0);
+  // самый высокий открытый этаж: свой уровень Catacombs (справочник, FLOOR_CATA) и победа на предыдущем
+  const topOpenF = [7, 6, 5, 4, 3, 2, 1].find(f => cata >= FLOOR_CATA[`F${f}`] && (f === 1 || n(floors[f - 1]) > 0)) || 1;
   const next = [];
 
   // --- Что делать дальше
@@ -58,7 +61,7 @@ export function build(m, ctx) {
   }
   if (nextReq && cata < 50) {
     next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет M${nextReq[0]}`,
-      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mOpen.some(f => f >= 3) ? tx`M${mOpen[mOpen.length - 1]}` : 'F7'} на S+ своим классом.` });
+      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mOpen.some(f => f >= 3) ? tx`M${mOpen[mOpen.length - 1]}` : tx`F${topOpenF}`} на S+ своим классом.` });
   }
   const cg = CLASS_GEAR[cls] || CLASS_GEAR.archer;
   const bestWeapon = cg.weapons.find(id => ctx.has(id));
@@ -101,7 +104,7 @@ export function build(m, ctx) {
       why: missing.length
         ? tx`Части можно смешивать: бонус Witherborn считается по любым 4 частям Necron/Storm/Goldor/Maxor/Wither. Для класса «${clsName}» лучше всего ${famName(best)} (${WITHER_FAMILIES[best].stats}).`
         : 'Шлем, нагрудник, поножи и ботинки Wither у тебя есть, но лежат в разных местах. Бонус Witherborn включается, только когда все 4 части надеты вместе — смешивать семейства можно.' });
-  } else if (WITHER_SETS.some(s => s.for.includes(cls))) {
+  } else if (WITHER_SETS.some(s => s.for.includes(cls)) && (f7 > 0 || (cata >= 24 && n(floors['6']) > 0))) { // части падают с F7: до F7 это не следующий шаг
     const s = WITHER_SETS.find(x => x.for.includes(cls));
     const cost = setPrice(ctx, s.base);
     next.push({ priority: 68, title: tx`Броня Wither для класса «${clsName}»: ${s.name}`,
@@ -109,14 +112,17 @@ export function build(m, ctx) {
   }
   const missEss = DUNGEON_ESSENTIALS.filter(e => !ctx.has(e.id) && !(e.alt || []).some(a => ctx.has(a)));
   if (missEss.length) {
-    next.push({ priority: 55, title: tx`Добери данж-предметы: ${missEss.slice(0, 3).map(e => name(e.id)).join(', ')}${missEss.length > 3 ? tx` и ещё ${missEss.length - 3}` : ''}`,
+    // сначала доступные: Spirit Mask за ~80 млн (M4) не первый шаг для игрока на F5; без цены — в конце, в прежнем порядке
+    const essCost = e => ctx.price(e.id) || Infinity;
+    const essNext = [...missEss].sort((a, b) => essCost(a) - essCost(b));
+    next.push({ priority: 55, title: tx`Добери данж-предметы: ${essNext.slice(0, 3).map(e => name(e.id)).join(', ')}${missEss.length > 3 ? tx` и ещё ${missEss.length - 3}` : ''}`,
       why: 'Они не дают урона, но сильно ускоряют и упрощают заходы.' });
   }
   next.push(...scoreNext(d));
   const weak = Object.entries(d.classes || {}).filter(([k, c]) => k !== cls && c.level < cata - 10);
   if (weak.length) {
     next.push({ priority: 30, title: tx`Подтяни классы: ${weak.map(([, c]) => tx`${c.name} ${c.level}`).join(', ')}`,
-      why: 'Средний уровень классов даёт SkyBlock XP и награды, а не выбранный класс получает только 25% опыта.' });
+      why: 'Средний уровень классов даёт SkyBlock XP и награды. Невыбранный класс растёт медленно: по сниженной ставке и только за классы сокомандников (вики Dungeoneering).' });
   }
 
   // --- Секции
@@ -234,8 +240,8 @@ export function build(m, ctx) {
       view({ kind: 'steps', news: 'master', title: v1 ? 'Master Mode: M1 → M7' : 'Путь M1 → M7', note: tx`Каждый Master-этаж открывается победой на предыдущем (M1 — после F7) и уровнем Catacombs: M1 — 24, M2 — 26, M3 — 28, M4 — 30, M5 — 32, M6 — 34, M7 — 36. У тебя ${cata}.`, items: mPath },
         V.master && { ...V.master, note: guest ? 'Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs.' : tx`Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs: у тебя ${cata}. «По твоим вещам» — чего не хватает для следующего этажа.` }),
       ...(V.stages ? [{ kind: 'table', news: 'dungeon-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Catacombs и то, что крафтят из их материалов. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.' } }] : []),
-      view({ kind: 'table', news: 'classes', title: 'Классы', note: 'Опыт получает в полной мере только выбранный класс, остальные — 25%.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
-        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.' }),
+      view({ kind: 'table', news: 'classes', title: 'Классы', note: 'Опыт в полной мере получает только выбранный класс, остальные — по сниженной ставке.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
+        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — по сниженной ставке.' }),
       view({ kind: 'checklist', title: v1 ? 'Вещи для заходов' : tx`Снаряжение: ${clsName}`, note: cg.note, items: gearChecks },
         v1 && { ...essentialsView(ctx, DUNGEON_ESSENTIALS), note: 'Урона эти вещи не дают, но спасают от смерти и ускоряют заход. Нажми на вещь — откроется её карточка в вики.' }),
       equipSection(ctx, 'dungeons'),

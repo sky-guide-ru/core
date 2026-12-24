@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.129
+- analysis/item-upgrades: Master Stars до победы на F7 — шаг закрыт («действует только в Master Mode»; справочник progress-facts `floor:M1`), с мастер-звездой на вещи или пройденным F7 — как раньше; шаг «Атрибут → 10 объединением» убран (вики Attributes: на вещах до 0.23, теперь осколки Hunting Box); Minos Relic — +33,3% к боевым статам (вики, 20.01.2026).
+- guides/dungeons: «быстрее всего качать Catacombs» — самый высокий открытый этаж (`FLOOR_CATA` справочника), а не F7 всем; «Броня Wither для класса» — только с доступом к F7; данж-предметы — сначала дешёвые; «25% опыта невыбранного класса» заменено на формулировку вики Dungeoneering (сниженная ставка, от сокомандников).
+- advisor combat «Подтяни отстающие классы»: этажи — те, что игрок уже проходит, а не «F5–F7 или M1» всем. advisor gear: лестница «Броня для данжей» по пути класса из справочника (armor-facts `classes`): магу и танку Necromancer Lord вместо Shadow Assassin.
+- guides/reforges: Blacksmith — 500 монет за попытку, с Mining V (вики Reforging); «первая за 10 Coal» было до 0.28.
+
 ## 0.5.128
 - catalog/data/armor-facts `kuudra.tiers[].emissaryKey`: Enchanted Red Sand 2/4/16/40/80 (вики Kuudra_Keys, NEU BARBARIAN_EMISSARY_NPC), было 2/6/20/60/120.
 - pet-facts KUUDRA, guides/pets, plan/pets: Kuudra Pet — Kat не поднимает (`kat: false` в note), `onlyOwned` не становится целью плана; stage-facts `KUUDRA;3/4` — часы по очкам коллекции.

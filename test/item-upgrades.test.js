@@ -132,6 +132,21 @@ test('Броня: реформа с бонусом за Catacombs, самоцв�
   assert.equal(step(plan, 'aop').done, true);
 });
 
+test('Мастер-звёзды до победы на F7: шаг закрыт (действуют только в Master Mode), с F7 — открыт', () => {
+  const it = { id: 'POWER_WITHER_CHESTPLATE', rarity: 'LEGENDARY', stars: 5, hpb: 10, enchants: {}, upgrades: [], lore: NEU.POWER_WITHER_CHESTPLATE.lore };
+  const noF7 = planItemUpgrades(it, { ...ctx, member: { dungeons: { floors: { 5: 12, 6: 3 }, masterFloors: {} } } });
+  assert.match(step(noF7, 'mstar:1').locked, /Master Mode: сначала победа на F7/);
+  assert.ok(noF7.todo.slice(0, noF7.todo.findIndex(s => s.locked)).every(s => !s.key.startsWith('mstar:')));
+  const f7 = planItemUpgrades(it, { ...ctx, member: { dungeons: { floors: { 7: 1 }, masterFloors: {} } } });
+  assert.equal(step(f7, 'mstar:1').locked, null);
+  assert.equal(step(f7, 'mstar:2').locked, 'сначала предыдущие');
+});
+
+test('Атрибуты на вещи (до 0.23) — не шаг: их больше нет на вещах, объединять нечего', () => {
+  const plan = planItemUpgrades({ id: 'CRIMSON_CHESTPLATE', rarity: 'LEGENDARY', stars: 10, enchants: {}, upgrades: [], attributes: { mana_pool: 3, mana_regeneration: 2 }, lore: ['', '§6§lLEGENDARY CHESTPLATE'] }, ctx);
+  assert.ok(![...plan.todo, ...plan.done].some(s => s.key.startsWith('attr:')));
+});
+
 test('Броня Crimson: звёзды до 10 за эссенцию, без мастер-звёзд', () => {
   const plan = planItemUpgrades({ id: 'CRIMSON_CHESTPLATE', rarity: 'LEGENDARY', stars: 6, enchants: {}, upgrades: [], lore: ['', '§6§lLEGENDARY CHESTPLATE'] }, ctx);
   assert.equal(step(plan, 'stars').current, '6 из 10');

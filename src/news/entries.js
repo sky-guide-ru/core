@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-24-dungeons', date: '2026-12-24', kind: 'fix', title: 'Dungeons: советы по этажу и классу',
+    items: [
+      'Гайд [Dungeons](guides/dungeons) советует качаться на открытом этаже, а броню Wither — с доступом к F7.',
+      'Магу и танку в [плане](roadmap) советуется Necromancer Lord Armor вместо Shadow Assassin.',
+      'Master Star в улучшениях вещи ждёт победы на F7: вне Master Mode она не работает.',
+    ],
+  },
+  {
     id: '2026-12-24-kuudra', date: '2026-12-24', kind: 'fix', title: 'Цена Kuudra Key считается верно',
     items: [
       'Исправлена ошибка в расчёте [Заработка](money): у Kuudra Key было завышено число Enchanted Red Sand.',

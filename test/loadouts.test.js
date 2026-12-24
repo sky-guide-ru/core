@@ -82,3 +82,40 @@ test('советчик ИИ: сводка знает про смешанный W
   assert.match(d, /НЕ советуй покупать Wither-броню с нуля/);
   assert.match(d, /Под класс archer хуже подходят: ботинки Storm/);
 });
+
+test('данжи до F7: «быстрее всего» — свой открытый этаж, броня Wither не следующий шаг, дешёвые данж-предметы первыми', () => {
+  const m = ownercatMember();
+  m.dungeons = { ...m.dungeons, selectedClass: 'mage', catacombs: { level: 15, xpCurrent: 1, xpForNext: 2 }, floors: { 1: 10, 2: 10, 3: 10, 4: 10, 5: 3 }, masterFloors: {}, classes: {} };
+  m.inv = { ...m.inv, armor: [], wardrobeSets: [], wardrobe: [] };
+  const g = buildGuide('dungeons', m, {}, { priceOf: id => ({ SPIRIT_MASK: 80e6, BONZO_MASK: 7e5, ASPECT_OF_THE_VOID: 7e6 })[id] || 0 });
+  const titles = g.next.map(n => n.title).join(' | ');
+  const cata = g.next.find(n => /^Catacombs 15/.test(n.title));
+  assert.match(cata.why, /Быстрее всего — F5 на S\+/); // F6 пускает с Catacombs 19
+  assert.doesNotMatch(titles, /Броня Wither для класса/);
+  assert.match(titles, /Добери данж-предметы: Bonzo's Mask|Добери данж-предметы: BONZO_MASK/);
+});
+
+test('«Что делать»: броня для данжей у мага — по пути класса из справочника (Necromancer Lord), не Shadow Assassin', () => {
+  const m = ownercatMember();
+  m.dungeons = { ...m.dungeons, selectedClass: 'mage', catacombs: { level: 22, xpCurrent: 1, xpForNext: 2 }, floors: { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 2 }, masterFloors: {} };
+  const steps = buildRoadmap(m, null, null, { price: id => PRICES[id] || 1000 });
+  const s = steps.find(x => x.id === 'gear-dungeon-armor');
+  assert.ok(s, 'шаг брони для данжей есть');
+  assert.match(s.title, /Necromancer Lord Armor/, s.title);
+  assert.doesNotMatch(s.title, /Shadow Assassin/, s.title);
+  const arch = ownercatMember();
+  arch.dungeons = { ...m.dungeons, selectedClass: 'archer' };
+  const s2 = buildRoadmap(arch, null, null, { price: id => PRICES[id] || 1000 }).find(x => x.id === 'gear-dungeon-armor');
+  assert.ok(s2, 'шаг брони для данжей у лучника есть');
+  assert.doesNotMatch(s2.title, /Necromancer Lord/, s2.title);
+});
+
+test('«Подтяни отстающие классы»: этажи — те, что игрок уже проходит, без F5–F7 и M1 для новичка', () => {
+  const m = ownercatMember();
+  m.dungeons = { ...m.dungeons, selectedClass: 'mage', catacombs: { level: 20, xpCurrent: 1, xpForNext: 2 }, floors: { 1: 5, 2: 5, 3: 5, 4: 2 }, masterFloors: {},
+    classes: { mage: { name: 'Mage', level: 20 }, healer: { name: 'Healer', level: 2 }, tank: { name: 'Tank', level: 3 } }, classAverage: 5 };
+  const s = buildRoadmap(m, null, null, { price: () => 1000 }).find(x => x.id === 'dungeon-classes');
+  assert.ok(s, 'шаг про классы есть');
+  assert.match(s.how[0], /до F4/);
+  assert.doesNotMatch(s.how.join(' '), /F5–F7|M1/);
+});

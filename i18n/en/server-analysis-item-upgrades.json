@@ -48,7 +48,6 @@
  "Следующая версия: {0}": "Next version: {0}",
  "больше Accessory Power; старую версию можно продать": "more Accessory Power; the old version can be sold",
  "Атрибут {0}": "Attribute {0}",
- "повышается объединением двух предметов с одинаковым атрибутом": "raised by combining two items with the same attribute",
  "Реформа аксессуара": "Accessory reforge",
  "любая боевая": "any combat one",
  "у кузнеца; какая выгоднее — зависит от Power в Maxwell": "at the Blacksmith; which is better depends on your Power at Maxwell",
@@ -61,7 +60,6 @@
  "Редкость {0}": "Rarity {0}",
  "Tier Boost (предмет) или улучшение у Kat в Hub": "Tier Boost (item) or an upgrade at Kat in the Hub",
  "Предмет питомцу": "Pet item",
- "по направлению: Minos Relic (+33% к статам питомца), Textbook, Exp Share для прокачки": "by focus: Minos Relic (+33% pet stats), Textbook, Exp Share for leveling",
  "Recombobulator 3000 (+1 редкость)": "Recombobulator 3000 (+1 rarity)",
  "+1 очко Tuning в Maxwell (Stats Tuning)": "+1 Tuning point in Maxwell (Stats Tuning)",
  "ставится на наковальне на Legendary и Mythic аксессуар; купить на AH или у Elizabeth за 5 000 Bits": "applied in an anvil to a Legendary or Mythic accessory; buy on the AH or from Elizabeth for 5,000 Bits",
@@ -83,5 +81,7 @@
  "каждая звезда: +2% к статам": "each star: +2% stats",
  "красная звезда: ещё +5% к статам в Master Mode": "red star: another +5% stats in Master Mode",
  "больше Accessory Power; старая версия в Museum или Soulbound, её не продать": "more Accessory Power; the old version is in the Museum or Soulbound and can't be sold",
- "у Blacksmith: случайный ролл по {0} монет, в среднем нужно несколько попыток": "at the Blacksmith: a random roll for {0} coins, usually takes several tries"
+ "у Blacksmith: случайный ролл по {0} монет, в среднем нужно несколько попыток": "at the Blacksmith: a random roll for {0} coins, usually takes several tries",
+ "действует только в Master Mode: сначала победа на F7": "only works in Master Mode: beat F7 first",
+ "по направлению: Minos Relic (+33,3% к боевым статам питомца), Textbook, Exp Share для прокачки": "depending on your goal: Minos Relic (+33.3% to the pet's combat stats), Textbook, Exp Share for leveling"
 }
