@@ -72,21 +72,23 @@ test('Dungeons: карточки этажей — пройденный, след
 test('Dungeons: доход захода — самый выгодный сундук, забрать можно один', () => {
   const v = chestMoneyView(ctxOf(), { floor: 'F5', mine: true });
   const by = Object.fromEntries(v.items.map(x => [x.key, x]));
-  // Gold: в среднем книга 0,2 × 300k + Essence 16k дешевле открытия (100k), но лут видно до оплаты: с книгой (20%) сундук даёт 216k
-  assert.equal(sp(by.Gold.value), '~43,2 тыс.');
+  // в плитке — доля сундука в доходе захода. Gold: в среднем книга 0,2 × 300k + Essence 16k дешевле открытия (100k), но лут видно до оплаты:
+  // с книгой сундук даёт 216k, и берут его, когда Bedrock и Obsidian пустые, — 0,99 × 0,945847 × 0,2 × 216k
+  assert.equal(sp(by.Gold.value), '~40,5 тыс.');
   assert.equal(by.Gold.chip.text, 'чаще всего выгоднее');
   assert.deepEqual(by.Gold.facts.map(x => x.map(sp)), [['Открыть', 'от 100 тыс.'], ['Выгоднее остальных', 'в 19% заходов'], ['Essence', 'Wither 2 · Undead 10 · ~16 тыс.']]);
-  // Bedrock: Shadow Assassin 0,02 × (30M + 48k − 10M), Recombobulator 0,98 × 0,005 × (9M + 48k − 6M), Livid Dagger 0,98 × 0,995 × 0,03 × (8M + 48k − 7M)
+  // Bedrock: 0,02 × 20,048M (Shadow Assassin) + 0,99 × (0,0049 × 3,048M (Recombobulator) + 0,029253 × 1,048M (Livid Dagger))
   assert.equal(by.Bedrock.chip.text, 'больше всего денег');
   assert.equal(by.Bedrock.state, 'next');
-  assert.equal(sp(by.Bedrock.value), '~446,6 тыс.');
+  assert.equal(sp(by.Bedrock.value), '~446,1 тыс.');
   assert.deepEqual(by.Bedrock.more.parts.map(p => p.title), ['Shadow Assassin Chestplate', 'Livid Dagger', 'Recombobulator 3000'], 'Ultimate Wise I дешевле сундука');
-  assert.match(sp(by.Bedrock.more.parts[1].text), /шанс 3% · цена ~8 млн · за вычетом сундука ~1,05 млн/);
-  // за заход: Bedrock 0,02 × 20,048M + 0,99 × (0,0049 × 3,048M + 0,029253 × 1,048M), Obsidian с Shadow Assassin 0,98 × 0,01 × 20M,
-  // Gold — только когда оба пустые: 0,99 × 0,945847 × 0,2 × 216k
+  assert.match(sp(by.Bedrock.more.parts[1].text), /шанс 3% · цена ~8 млн · весь сундук с ней чистыми ~1,05 млн/);
+  // за заход — сумма плиток: ещё Obsidian с Shadow Assassin, 0,98 × 0,01 × 20M
+  assert.equal(sp(by.Obsidian.value), '~196 тыс.');
   const head = Object.fromEntries(v.head.map(h => [h.label, sp(h.value)]));
   assert.equal(head['Твой этаж'], 'F5');
-  assert.equal(head['Чаще всего бери'], 'Gold Chest');
+  assert.equal(head['Больше всего денег даёт'], 'Bedrock Chest');
+  assert.equal(head['Чаще всего выгоднее'], 'Gold Chest');
   assert.equal(head['Чистыми за заход'], '~682,5 тыс.');
   assert.equal(chestMoneyView({ ...ctxOf(), price: () => 0 }, { floor: 'F5' }), null, 'без цен блока нет');
   assert.equal(chestMoneyView(ctxOf(), { floor: 'F6' }), null);

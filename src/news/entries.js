@@ -16,17 +16,21 @@ export const NEWS = [
   {
     id: '2026-12-24-equipment', date: '2026-12-24', kind: 'fix', title: 'Equipment: с чего начать',
     items: [
-      'Для пустых слотов [план](roadmap) советует Ender Equipment с Combat 12 и Molten Equipment с Combat 22.',
+      'Для пустых слотов [план](roadmap) советует Arachne\'s Equipment, с Combat 12 — Ender, с Combat 22 — Molten.',
       '[Black Belt](guides/crimson#belts) дают за 7 000 очков Dojo в сумме: S во всех испытаниях не нужен.',
     ],
   },
   {
     id: '2026-12-24-chests', date: '2026-12-24', kind: 'fix', title: 'Доход Dungeons: самый выгодный сундук',
     items: [
-      'Исправлена ошибка в расчёте [Заработка](money): на F5, M1 и M2 доход считался по невыгодному сундуку.',
+      'Исправлена ошибка в расчёте [Заработка](money): на каждом этаже считался только один вид сундука, даже невыгодный.',
       'Essence из сундука входит в доход, второй сундук — тоже, если он окупает Dungeon Chest Key.',
       'Гайд [Dungeons](guides/dungeons#money) показывает тот же доход с этажа, что и Заработок.',
     ],
+  },
+  {
+    id: '2026-12-24-no-market', date: '2026-12-24', kind: 'fix', title: 'Заработок на Ironman, Stranded и Bingo',
+    items: ['В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.'],
   },
   {
     id: '2026-12-24-inferno', date: '2026-12-24', kind: 'fix', title: 'Inferno-миньоны: цена старта и топливо',

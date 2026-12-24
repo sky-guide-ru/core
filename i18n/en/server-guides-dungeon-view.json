@@ -79,11 +79,12 @@
  "коллекция {0}: {1}{2}/{3}": "{0} collection: {1}{2}/{3}",
  "Выгоднее остальных": "Beats the others",
  "Ради чего открывать": "What to open it for",
- "Чаще всего бери": "Usually take",
  "Чистыми за заход": "Net per run",
  "больше всего денег": "most money",
  "в {0}% заходов": "in {0}% of runs",
  "почти никогда": "almost never",
  "чаще всего выгоднее": "usually the best",
- "шанс {0} · цена {1} · за вычетом сундука {2}": "chance {0} · price {1} · {2} after the chest cost"
+ "шанс {0} · цена {1} · весь сундук с ней чистыми {2}": "{0} chance · price {1} · whole chest with it nets {2}",
+ "Больше всего денег даёт": "Earns the most",
+ "Чаще всего выгоднее": "Best pick most often"
 }

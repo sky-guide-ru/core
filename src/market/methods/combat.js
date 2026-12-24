@@ -2,7 +2,7 @@
 // Доход считается по дропу из справочника (core/catalog, см. market/loot-view.js) и живым ценам: шанс × количество × цена − расходы.
 // Темп (боссов, заходов, убийств в час) — оценка для уверенной экипировки, это единственное допущение в расчёте.
 import { createRequire } from 'node:module';
-import { dropIncome, bestChest, sellHour, paidChest, mergeDrops, unitValue, RARE_CHANCE, bestMeterTarget, mfRange } from '../drop-income.js';
+import { dropIncome, bestChest, chestReasons, sellHour, paidChest, mergeDrops, unitValue, RARE_CHANCE, bestMeterTarget, mfRange } from '../drop-income.js';
 import { buyPrice } from '../flips.js';
 import { nameOf } from '../util.js';
 import { tx } from '../../../i18n/msg.js';
@@ -33,7 +33,9 @@ const slayerLvl = (m, k) => lvl(m?.slayers?.[k]);
 const cata = m => lvl(m?.dungeons?.catacombs);
 const hotm = m => lvl(m?.mining?.hotm);
 const fmtN = n => Number(n || 0).toLocaleString('ru-RU');
-const bossN = n => tx`${fmtN(n)} ${plural(n, 'босса', 'босса', 'боссов')}`;
+const bossN = n => tx`${fmtN(n)} ${plural(n, 'босс', 'босса', 'боссов')}`;
+// после «вместо» — родительный падеж: «вместо 21 босса», «вместо 752 боссов»
+const ofBosses = n => tx`${fmtN(n)} ${plural(n, 'босса', 'боссов', 'боссов')}`;
 const raz = n => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'раза' : 'раз');
 const fmtC = n => {
   const a = Math.abs(n);
@@ -158,7 +160,7 @@ function slayerCompute(key) {
       // проигранные попытки съедают квест и время: доход × доля побед (по своим попыткам на этом тире, от 3)
       ...(winRate != null && winRate < 1 ? { coinsPerHour: Math.round(mid(best) * winRate), range: [Math.round(best.low * winRate), Math.round(best.high * winRate)] } : {}),
       tierInfo, tierUnproven: !tierInfo.proven, actionRate: best.rate, actionLabel: 'боссов',
-      detail: tx`${tierInfo.proven ? tx`Считаем по тиру, который ты проходишь: ${def.boss} T${best.tier} (побед ${fmtN(kills(best.tier))}${winRate != null && winRate < 1 ? tx`, ${Math.round(winRate * 100)}% попыток` : ''}).` : tx`Ни один тир ещё не пройден 5 раз: считаем ${def.boss} T${best.tier}, если начнёшь его проходить.`}${goal ? tx` Цель: T${goal.tier} ≈ ${fmtC(mid(goal))}/ч${goalPlan ? tx` — ${VERDICT[goalPlan.verdict] || 'оценка силы не готова'}` : ''}${kills(goal.tier) || attempts(goal.tier) ? tx` (побед ${fmtN(kills(goal.tier))} из ${fmtN(attempts(goal.tier))})` : ''}.` : ''} С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${span(best.rare)} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки${SLAYER_PACE.observed[key]?.tier === best.tier ? tx`; по дропу игроков с модом SkyCofl выходит ${SLAYER_PACE.observed[key].range.join('–')}, но это сильные игроки` : ''}. Весь дроп с вики умножен на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} ${best.mf[0] === best.mf[1] ? '(твой, вместе с уровнем этого Slayer)' : '(в профиле его не видно)'}.${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${bossN(best.meter.runs)}; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${bossN(Math.round(1 / best.meter.natural))} и добавляет ≈${span(best.meter.lift)} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
+      detail: tx`${tierInfo.proven ? tx`Считаем по тиру, который ты проходишь: ${def.boss} T${best.tier} (побед ${fmtN(kills(best.tier))}${winRate != null && winRate < 1 ? tx`, ${Math.round(winRate * 100)}% попыток` : ''}).` : tx`Ни один тир ещё не пройден 5 раз: считаем ${def.boss} T${best.tier}, если начнёшь его проходить.`}${goal ? tx` Цель: T${goal.tier} ≈ ${fmtC(mid(goal))}/ч${goalPlan ? tx` — ${VERDICT[goalPlan.verdict] || 'оценка силы не готова'}` : ''}${kills(goal.tier) || attempts(goal.tier) ? tx` (побед ${fmtN(kills(goal.tier))} из ${fmtN(attempts(goal.tier))})` : ''}.` : ''} С одного босса стабильно ${fmtC(best.steady)} (частые дропы) и ещё ${span(best.rare)} в среднем с редких дропов, то есть удача. Квест у Maddox стоит ${fmtC(best.cost)}, он уже вычтен. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} боссов в час — оценка для хорошей экипировки${SLAYER_PACE.observed[key]?.tier === best.tier ? tx`; по дропу игроков с модом SkyCofl выходит ${SLAYER_PACE.observed[key].range.join('–')}, но это сильные игроки` : ''}. Весь дроп с вики умножен на Magic Find ${best.mf[0] === best.mf[1] ? best.mf[0] : tx`${best.mf[0]}–${best.mf[1]}`} ${best.mf[0] === best.mf[1] ? '(твой, вместе с уровнем этого Slayer)' : '(в профиле его не видно)'}.${best.meter ? tx` RNG-метр (${fmtN(SLAYER_XP[best.tier])} Slayer XP за босса T${best.tier}) выгоднее всего ставить на ${nameOf(ctx, best.meter.id) || best.meter.name}: шкала ${fmtN(best.meter.xp)} очков — это ${bossN(best.meter.runs)}; с ним предмет выходит в среднем за ${fmtN(best.meter.avgRuns)} вместо ${ofBosses(Math.round(1 / best.meter.natural))} и добавляет ≈${span(best.meter.lift)} за босса (уже в доходе).` : best.tier < 3 ? ' RNG-метр заполняют только боссы T3 и выше.' : ''}${lockedRich}${others ? tx` Другие тиры: ${others}.` : ''}`,
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: best.rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.qty, unit: r.unit, perKill: Math.round(r.perKill), perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.rare })),
     };
@@ -244,8 +246,8 @@ function floorHour(ctx, v, perHour) {
 const FLOOR_ORDER = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'];
 
 /**
- * «Открывать сундуки или нет» для карточки Dungeons: по каждому открытому этажу — сколько в среднем даёт лучший сундук захода на S+,
- * стоит ли второй за Dungeon Chest Key и окупается ли Kismet Feather (перебросить сундук).
+ * «Открывать сундуки или нет» для карточки Dungeons: по каждому открытому этажу — сколько в среднем даёт лучший сундук захода на S+ (ev)
+ * и какой вид сундука приносит больше всего денег (main), стоит ли второй за Dungeon Chest Key и окупается ли Kismet Feather (перебросить сундук).
  * @returns {null | { key: number, kismet: number, floors: Array<{ floor, main, ev, keyEv, keyWorth, kismetWorth, worth: Array<{id,name,gain,chance,chest}>, keyItems: Array<{id,name,gain}> }> }}
  */
 export function dungeonChests(ctx, m) {
@@ -256,14 +258,16 @@ export function dungeonChests(ctx, m) {
     const v = floorValue(ctx, f);
     if (!v) continue;
     key = v.key;
-    // ради чего платят: то, что лежит не в каждом сундуке; gain — чистыми, когда вещь выпала
-    const luck = v.taken.filter(r => r.chance < 0.5 && r.chest !== 'Wood').map(r => ({ id: r.id, name: r.name, gain: Math.round(r.gain / r.chance), chance: r.chance, chest: r.chest }));
+    // ради чего открывают сундук main; gain — чистыми весь сундук с этой вещью
+    const worth = chestReasons(v.chests[v.main]).slice(0, 4).map(d => ({ id: d.id, name: d.name, gain: Math.round(d.gain), chance: d.chance, chest: v.main }));
+    // ради чего открывают второй: вещи не из каждого сундука, с которыми он окупает и ключ
+    const luck = v.taken.filter(r => r.chance < 0.5 && r.chest !== 'Wood').map(r => ({ id: r.id, name: r.name, gain: Math.round(r.gain / r.chance) }));
     floors.push({
       floor: f, main: v.main, ev: Math.round(v.net),
-      keyEv: key ? Math.round(v.second) : null, keyWorth: v.second >= 1,
-      // Kismet перебрасывает один сундук: окупается в среднем, если сам этот сундук в среднем дороже пера
-      kismetWorth: kismet > 0 && Object.values(v.by).some(c => c.alone > kismet),
-      worth: luck.slice(0, 4), keyItems: luck.filter(r => r.gain > key).slice(0, 3).map(r => ({ id: r.id, name: r.name, gain: r.gain - Math.round(key) })),
+      keyEv: key ? Math.round(v.second) : null, keyWorth: v.second >= 1000,
+      // Kismet перебрасывает один сундук: окупается, если в среднем прибавит больше своей цены
+      kismetWorth: kismet > 0 && Object.values(v.by).some(c => c.reroll > kismet),
+      worth, keyItems: luck.filter(r => r.gain > key).slice(0, 3).map(r => ({ id: r.id, name: r.name, gain: r.gain - Math.round(key) })),
     });
   }
   // Цен ещё нет (сервер только запустился) — блок не показываем, чтобы не писать «≈0» везде
@@ -281,14 +285,20 @@ function dungeonCompute(floors) {
     const open = vals.filter(v => v.open);
     const best = (open.length ? open : vals).reduce((a, b) => (mid(b) > mid(a) ? b : a));
     const [lo, hi] = [best.slow.perHour, best.fast.perHour];
-    const rows = best.taken.map(r => ({ ...r, unit: Math.round(unitValue(ctx, r.id)?.unit || 0), perHour: best.slow.income.get(r.id) || 0, everyHours: 1 / (r.chance * best.rate[0]) })).sort((a, b) => b.perHour - a.perHour);
-    const top = rows.slice(0, 5), rich = rows.filter(r => !/^ESSENCE_/.test(r.id)).slice(0, 5), capped = best.fast.capped.map(id => rows.find(r => r.id === id)?.name).filter(Boolean);
+    const mt = best.meter, [pace] = best.rate;
+    // предмет, на который стоит RNG-метр, выпадает чаще, чем по шансу: его строка — вместе с прибавкой метра
+    const rows = best.taken.map(r => {
+      const lift = r.id === mt?.id ? mt.lift : 0;
+      return { ...r, unit: Math.round(unitValue(ctx, r.id)?.unit || 0), gain: r.gain + lift, perHour: (best.slow.income.get(r.id) || 0) + lift * pace, everyHours: (lift ? mt.avgRuns : 1 / r.chance) / pace };
+    }).sort((a, b) => b.perHour - a.perHour);
+    const total = rows.reduce((s, r) => s + r.perHour, 0);
+    const top = rows.slice(0, 5), rich = rows.filter(r => !/^ESSENCE_/.test(r.id) && r.perHour > total * 0.02).slice(0, 5), capped = best.fast.capped.map(id => rows.find(r => r.id === id)?.name).filter(Boolean);
     const often = Object.keys(best.by).sort((a, b) => best.by[b].share - best.by[a].share)[0], share = Math.round(best.by[often].share * 100);
-    const mt = best.meter, runs = n => tx`${fmtN(n)} ${plural(n, 'заход', 'захода', 'заходов')}`;
+    const runs = n => tx`${fmtN(n)} ${plural(n, 'заход', 'захода', 'заходов')}`, ofRuns = n => tx`${fmtN(n)} ${plural(n, 'захода', 'заходов', 'заходов')}`;
     const others = vals.filter(v => v !== best).map(v => tx`${v.floor} ≈ ${fmtC(mid(v))}/ч${v.open ? '' : ' (закрыт)'}`).join(', ');
     return {
       coinsPerHour: Math.round((lo + hi) / 2), range: [Math.round(lo), Math.round(hi)], actionRate: best.rate, actionLabel: 'заходов',
-      detail: tx`${open.includes(best) ? 'Выгоднее всего для тебя' : 'Цель'}: ${best.floor}. Забрать можно один сундук, поэтому считаем самый выгодный в каждом заходе на S+: в среднем ${fmtC(best.net)} чистыми вместе с Essence. ${often === best.main ? tx`Чаще всего это ${often} Chest (${share}% заходов).` : tx`Чаще всего это ${often} Chest (${share}% заходов), а больше всего денег даёт ${best.main} Chest: открывай его, когда вещь внутри дороже цены открытия.`} ${best.second >= 1000 ? tx`Второй сундук за Dungeon Chest Key (${fmtC(best.key)}) считаем, только если он окупает и ключ: это ≈${fmtC(best.second)} за заход. ` : ''}Самое ценное: ${rich.map(r => tx`${r.name} (${r.chest}, ${pct(r.chance)}, ${fmtC(r.unit)})`).join(', ') || 'нет выгодных предметов'}. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} заходов в час ${paceText(best.pace)}. ${mt ? tx`RNG-метр (≈${fmtN(DUNGEON_SCORE)} очков Dungeon Score за S+) выгоднее всего ставить на ${mt.name}: шкала ${fmtN(mt.xp)} очков — это ${runs(mt.runs)}; с ним предмет выходит в среднем за ${fmtN(mt.avgRuns)} вместо ${runs(Math.round(1 / mt.natural))} и добавляет ≈${fmtC(mt.lift)} за заход (уже в доходе). ` : ''}${luckText(rows, lo)}${capped.length ? tx`Рынок не заберёт всё сразу (${someOf(capped)}): лишнее в доход в час не входит. ` : ''}Treasure Artifact, Boss Luck и Kismet Feather повышают доход, в расчёт они не входят.${others ? tx` Другие этажи: ${others}.` : ''}`,
+      detail: tx`${open.includes(best) ? 'Выгоднее всего для тебя' : 'Цель'}: ${best.floor}. Забрать можно один сундук, поэтому считаем самый выгодный в каждом заходе на S+: в среднем ${fmtC(best.net)} чистыми вместе с Essence${mt ? tx`, а с RNG-метром ≈${fmtC(best.net + mt.lift)}` : ''}. ${often === best.main ? tx`Чаще всего это ${often} Chest (${share}% заходов).` : tx`Чаще всего это ${often} Chest (${share}% заходов), а больше всего денег даёт ${best.main} Chest: открывай его, когда вещь внутри дороже цены открытия.`} ${best.second >= 1000 ? tx`Второй сундук за Dungeon Chest Key (${fmtC(best.key)}) считаем, только если он окупает и ключ: это ≈${fmtC(best.second)} за заход. ` : ''}Больше всего приносят (цена, в какой доле заходов забираешь, чаще из какого сундука): ${rich.map(r => tx`${r.name} (${fmtC(r.unit)}, ${pct(r.chance)}, ${r.chest})`).join(', ') || 'только Essence'}. Темп ${fmtN(best.rate[0])}–${fmtN(best.rate[1])} заходов в час ${paceText(best.pace)}. ${mt ? tx`RNG-метр (≈${fmtN(DUNGEON_SCORE)} очков Dungeon Score за S+) выгоднее всего ставить на ${mt.name}: шкала ${fmtN(mt.xp)} очков — это ${runs(mt.runs)}; с ним предмет выходит в среднем за ${fmtN(mt.avgRuns)} вместо ${ofRuns(Math.round(1 / mt.natural))} и добавляет ≈${fmtC(mt.lift)} за заход. ` : ''}${luckText(rows, lo)}${capped.length ? tx`Рынок не заберёт всё сразу (${someOf(capped)}): лишнее в доход в час не входит. ` : ''}Бонусы к качеству сундука (S+, Treasure Artifact, Boss Luck) и Kismet Feather поднимают доход ещё, в расчёт они не входят.${others ? tx` Другие этажи: ${others}.` : ''}`,
       top: top.map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: rows.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.count / r.chance, unit: r.unit, perKill: Math.round(r.gain),
         perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.chance < RARE_CHANCE })),
@@ -344,7 +354,7 @@ export function kuudraValue(ctx, tier, m = null) {
     return v && d.chance > 0 ? [{ id: d.id, name: d.name, chance: d.chance, qty: d.qty, unit: Math.round(v.unit), perKill: d.chance * d.qty * v.unit,
       perHour: lo.income.get(d.id) || 0, rare: d.chance < RARE_CHANCE, everyHours: 1 / (d.chance * a) }] : [];
   });
-  return { tier, chest: one.chest, key, open: one.open, net: one.net, low: lo.perHour, high: hi.perHour, opened: [lo, hi].map(h => h.runs.reduce((s, x) => s + x.n * x.run.open, 0)),
+  return { tier, chest: one.chest, key, open: one.open, net: one.net, low: lo.perHour, high: hi.perHour,
     capped: hi.capped.map(id => rows.find(r => r.id === id)?.name).filter(Boolean), rows, unpriced: [...new Set(list.filter(d => !d.free && !d.value).map(d => d.name))], priced: rows.length };
 }
 
@@ -358,7 +368,7 @@ function kuudraCompute(tier) {
     const top = v.rows.filter(r => r.perHour > 0).sort((x, y) => y.perHour - x.perHour);
     return {
       coinsPerHour: Math.round((v.low + v.high) / 2), range: [Math.round(v.low), Math.round(v.high)], actionRate: KUUDRA_RATE[tier], actionLabel: 'заходов',
-      detail: tx`В платном сундуке Kuudra ${KUUDRA_NAME[tier]} лежит в среднем ${fmtC(v.chest)}, ключ обходится в ${fmtC(v.key)} (монеты Emissary${off ? tx` со скидкой ${off}% за репутацию` : ''} + материалы по ценам Bazaar). Лут виден до оплаты, поэтому ключ считаем только там, где лут дороже него: ${v.open >= 0.995 ? 'это почти каждый сундук' : tx`это ≈${Math.round(v.open * 100)}% сундуков`}. Вместе с Crimson Essence из бесплатного сундука — ${fmtC(v.net)} чистыми за заход. Больше всего дают: ${top.slice(0, 5).map(r => tx`${r.name} (${pct(r.chance)})`).join(', ')}. Темп ${fmtN(a)}–${fmtN(b)} заходов в час с сыгранной группой. ${v.capped.length ? tx`Рынок не заберёт всё сразу (${someOf(v.capped)}): лишнее в доход в час не входит${v.opened[1] < v.open * b * 0.9 ? tx`, и ключ окупают только ≈${fmtN(Math.round(v.opened[0] * 10) / 10)}–${fmtN(Math.round(v.opened[1] * 10) / 10)} сундука в час` : ''}. ` : ''}${luckText(v.rows, v.low)}Kismet Feather для перекрутки не учтена; броня посчитана по цене обычной брони без тира и звёзд, как она и выпадает.`,
+      detail: tx`В платном сундуке Kuudra ${KUUDRA_NAME[tier]} лежит в среднем ${fmtC(v.chest)}, ключ обходится в ${fmtC(v.key)} (монеты Emissary${off ? tx` со скидкой ${off}% за репутацию` : ''} + материалы по ценам Bazaar). Лут виден до оплаты, поэтому ключ считаем только там, где лут дороже него: ${v.open >= 0.995 ? 'это почти каждый сундук' : tx`это ≈${Math.round(v.open * 100)}% сундуков`}. Вместе с Crimson Essence из бесплатного сундука — ${fmtC(v.net)} чистыми за заход. Больше всего дают: ${top.slice(0, 5).map(r => tx`${r.name} (${pct(r.chance)})`).join(', ')}. Темп ${fmtN(a)}–${fmtN(b)} заходов в час с сыгранной группой. ${v.capped.length ? tx`Рынок не заберёт всё сразу (${someOf(v.capped)}): лишнее в доход в час не входит. ` : ''}${luckText(v.rows, v.low)}Kismet Feather для перекрутки не учтена; броня посчитана по цене обычной брони без тира и звёзд, как она и выпадает.`,
       top: top.slice(0, 5).map(r => ({ id: r.id, name: r.name, perHour: Math.round(r.perHour) })),
       breakdown: top.slice(0, 12).map(r => ({ id: r.id, name: r.name, chance: r.chance, qty: r.qty, unit: r.unit, perKill: Math.round(r.perKill), perHour: Math.round(r.perHour), everyHours: r.everyHours, rare: r.rare })),
     };
@@ -523,7 +533,8 @@ export const COMBAT_METHODS = [
     compute: mobCompute('automaton', 'Пропуск в Crystal Hollows платный, его стоимость не вычтена.'),
     drops: ['SYNTHETIC_HEART', 'CONTROL_SWITCH', 'ELECTRON_TRANSMITTER', 'FTX_3070'],
   },
-];
+// Лут боссов Slayer, сундуков Dungeons и Kuudra продают на Bazaar и аукционе: без рынка (Ironman, Stranded, Bingo) дохода с них нет, а квесты и ключи платные
+].map(d => (/^(slayer|dungeon|kuudra)-/.test(d.id) ? { ...d, marketOnly: true } : d));
 
 // ---------------- разбор методов ----------------
 

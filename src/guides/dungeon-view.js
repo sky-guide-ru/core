@@ -5,7 +5,7 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES } from './catalog-kit.js';
 import { combatLoot, marketIdOf } from '../market/loot-view.js';
-import { bestChest, unitValue } from '../market/drop-income.js';
+import { bestChest, chestReasons, unitValue } from '../market/drop-income.js';
 import { buyPrice } from '../market/flips.js';
 import { rankOf, SECRET_REQ, SPEED_MIN, SPEED_MIN_M, SCORE_ROWS, BLESSINGS } from './dungeons-rooms.js';
 
@@ -144,22 +144,18 @@ export function chestMoneyView(ctx, { floor, mine = false, compare = null }) {
   if (!(v?.net > 0)) return null;
   const other = compare ? floorChests(ctx, compare) : null;
   const coins = x => tx`~${fmtCoins(Math.round(x))}`;
-  const maxNet = Math.max(1, ...Object.values(v.by).map(x => x.alone));
+  const maxNet = Math.max(1, ...Object.values(v.by).map(x => x.net));
   const items = CHESTS.map(name => name.replace(' Chest', '')).filter(kind => v.chests[kind]).reverse().map(kind => {
-    const { cost, drops } = v.chests[kind], { share, alone } = v.by[kind];
-    const sure = drops.filter(d => d.sure).reduce((s, d) => s + d.chance * (d.value - d.extra), -cost);
+    const { cost, drops } = v.chests[kind], { share, net } = v.by[kind];
     const ess = drops.filter(d => /^ESSENCE_/.test(d.id) && d.value > 0);
-    // ради чего открывать: вещи, с которыми сундук окупается, по тому, сколько они добавляют к доходу; дешёвые книги не показываем
-    const parts = drops.filter(d => !ess.includes(d)).map(d => {
-      const gain = sure + (d.sure ? 0 : d.value - d.extra);
-      return { ...d, gain, adds: d.chance * (d.sure ? d.value : gain - Math.max(0, sure)) };
-    }).filter(d => d.gain > 0 && d.adds > Math.max(500, alone * 0.01)).sort((a, b) => b.adds - a.adds);
+    // ради чего открывать; дешёвые книги не показываем
+    const parts = chestReasons(v.chests[kind]).filter(d => d.adds > Math.max(500, net * 0.01));
     const unknown = drops.filter(d => !d.value).length;
     return {
       key: kind, name: tx`${kind} Chest`, icon: parts[0]?.item || drops[0]?.item,
-      chip: alone <= 0 ? { text: 'не окупается', tone: 'muted' } : kind === v.main ? { text: 'больше всего денег', tone: 'good' } : kind === v.often ? { text: 'чаще всего выгоднее', tone: 'warn' } : null,
+      chip: net <= 0 ? { text: 'не окупается', tone: 'muted' } : kind === v.main ? { text: 'больше всего денег', tone: 'good' } : kind === v.often ? { text: 'чаще всего выгоднее', tone: 'warn' } : null,
       state: kind === v.main ? 'next' : undefined,
-      value: coins(alone), bar: Math.max(0, alone) / maxNet,
+      value: net >= 1000 ? coins(net) : '≈0', bar: Math.max(0, net) / maxNet,
       facts: [
         [tx`Открыть`, cost ? tx`от ${fmtCoins(cost)}` : tx`бесплатно`],
         [tx`Выгоднее остальных`, share >= 0.005 ? tx`в ${Math.round(share * 100)}% заходов` : tx`почти никогда`],
@@ -167,7 +163,7 @@ export function chestMoneyView(ctx, { floor, mine = false, compare = null }) {
         ...(unknown ? [[tx`Без цены`, tx`${unknown} ${plural(unknown, 'вещь', 'вещи', 'вещей')}`]] : []),
       ],
       items: parts.slice(0, 6).map(d => d.item),
-      ...(parts.length ? { more: { label: tx`Ради чего открывать`, parts: parts.slice(0, 8).map(d => ({ items: [d.item], title: nameOf(ctx.catalog, d.item), text: tx`шанс ${pct(d.chance)} · цена ${coins(d.value)} · за вычетом сундука ${coins(d.gain)}` })) } } : {}),
+      ...(parts.length ? { more: { label: tx`Ради чего открывать`, parts: parts.slice(0, 8).map(d => ({ items: [d.item], title: nameOf(ctx.catalog, d.item), text: tx`шанс ${pct(d.chance)} · цена ${coins(d.value)} · весь сундук с ней чистыми ${coins(d.gain)}` })) } } : {}),
     };
   });
   return {
@@ -175,7 +171,8 @@ export function chestMoneyView(ctx, { floor, mine = false, compare = null }) {
     head: [
       { label: mine ? tx`Твой этаж` : tx`Этаж`, value: floor },
       { label: tx`Чистыми за заход`, value: coins(v.net), tone: 'good' },
-      { label: tx`Чаще всего бери`, value: tx`${v.often} Chest` },
+      { label: tx`Больше всего денег даёт`, value: tx`${v.main} Chest` },
+      ...(v.often !== v.main ? [{ label: tx`Чаще всего выгоднее`, value: tx`${v.often} Chest` }] : []),
       ...(other?.net > 0 ? [{ label: tx`Для сравнения: ${compare}`, value: coins(other.net), tone: other.net > v.net ? 'good' : 'muted' }] : []),
     ],
   };

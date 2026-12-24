@@ -156,8 +156,11 @@ test('What to do never recommends upgrading or wearing locked inventory equipmen
   const equipment = { ...armor, id: 'LOCKED_NECKLACE', type: 'NECKLACE', where: 'Wardrobe' };
   equipmentRules(makeCtx(m, null, { equipment: [equipment] }), step => steps.push(step));
   assert.ok(!steps.some(step => step.id === 'gear-equipment-wear'));
-  assert.deepEqual(steps.find(step => step.id === 'gear-equipment').items, []);
-  assert.match(steps.find(step => step.id === 'gear-equipment').how[0], /Combat 12/);
+  // до Combat 12 — набор без требований, Ender только упомянут
+  const start = steps.find(step => step.id === 'gear-equipment');
+  assert.deepEqual(start.items, ['ARACHNE_NECKLACE', 'ARACHNE_CLOAK', 'ARACHNE_BELT', 'ARACHNE_GLOVES']);
+  assert.ok(start.items.every(id => itemAccess({ id }, m).ok) && !itemAccess({ id: 'ENDER_NECKLACE' }, m).ok);
+  assert.ok(start.how.some(line => /С Combat 12 — Ender/.test(line)));
   m.skills.combat.level = 30;
   steps = [];
   equipmentRules(makeCtx(m, null, { equipment: [equipment] }), step => steps.push(step));

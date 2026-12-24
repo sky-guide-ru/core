@@ -351,9 +351,9 @@ test('пустые слоты Equipment: Molten — купить, Ender — до
   const { equipmentRules } = await import('../src/advisor/lib/rules/gear.js');
   const drop = (by, chance, more = {}) => ({ kind: 'drop', by, chance, ...more });
   setMuseumCatalog({
-    items: { ENDER_NECKLACE: { name: 'Ender Necklace', sources: ['n', 'ns'] }, ENDER_CLOAK: { name: 'Ender Cloak', sources: ['c'] }, ENDER_GAUNTLET: { name: 'Ender Gauntlet', sources: ['g'] } },
-    sources: { n: drop('ENDERMAN_MONSTER', 0.025), ns: drop('WIKI_ENDERMAN_STRANDED', 0.005, { modes: ['island'] }), c: drop('SEER_MONSTER', 0.025), g: { kind: 'obtainment', text: 'Ender Nodes в The End: ~3%' } },
-    nodes: { 'island:combat_3': { name: 'The End' }, 'mob:ENDERMAN_MONSTER': { name: 'Enderman', island: 'combat_3' }, 'mob:SEER_MONSTER': { name: 'Seer', island: 'combat_3' }, 'mob:WIKI_ENDERMAN_STRANDED': { name: 'Enderman (Stranded)' } }, edges: [],
+    items: { ...Object.fromEntries(['NECKLACE', 'CLOAK', 'BELT', 'GLOVES'].map(x => [`ARACHNE_${x}`, { name: `Arachne's ${x}`, sources: ['k'] }])), ENDER_NECKLACE: { name: 'Ender Necklace', sources: ['n', 'ns'] }, ENDER_CLOAK: { name: 'Ender Cloak', sources: ['c'] }, ENDER_GAUNTLET: { name: 'Ender Gauntlet', sources: ['g'] } },
+    sources: { n: drop('ENDERMAN_MONSTER', 0.025), ns: drop('WIKI_ENDERMAN_STRANDED', 0.005, { modes: ['island'] }), c: drop('SEER_MONSTER', 0.025), g: { kind: 'obtainment', text: 'Ender Nodes в The End: ~3%' }, k: drop('ARACHNES_KEEPER_MINIBOSS', 0.05) },
+    nodes: { 'island:combat_1': { name: 'Spider\'s Den' }, 'mob:ARACHNES_KEEPER_MINIBOSS': { name: 'Arachne\'s Keeper', island: 'combat_1' }, 'island:combat_3': { name: 'The End' }, 'mob:ENDERMAN_MONSTER': { name: 'Enderman', island: 'combat_3' }, 'mob:SEER_MONSTER': { name: 'Seer', island: 'combat_3' }, 'mob:WIKI_ENDERMAN_STRANDED': { name: 'Enderman (Stranded)' } }, edges: [],
   });
   try {
     const step = (gameMode, combat, dojoSlot = true) => {
@@ -362,8 +362,10 @@ test('пустые слоты Equipment: Molten — купить, Ender — до
       return steps[0];
     };
     const early = step('normal', 8);
-    assert.deepEqual([early.items, early.cost], [[], undefined]);
-    assert.match(early.how[0], /с Combat 12/);
+    assert.deepEqual([early.items, early.cost], [['ARACHNE_NECKLACE', 'ARACHNE_CLOAK', 'ARACHNE_BELT', 'ARACHNE_GLOVES'], undefined], 'до Combat 12 — набор без требований');
+    assert.match(early.how[0], /стрелы и магия на него не действуют/);
+    assert.equal(early.how[1], 'ARACHNE_NECKLACE, ARACHNE_CLOAK, ARACHNE_BELT, ARACHNE_GLOVES — Arachne\'s Keeper, 5% на каждую');
+    assert.match(early.how[2], /С Combat 12 — Ender/);
     const ender = step('normal', 15);
     assert.deepEqual(ender.items.slice(0, 2), ['ENDER_NECKLACE', 'ENDER_CLOAK']);
     assert.equal(ender.cost, undefined, 'дроп, а не покупка');

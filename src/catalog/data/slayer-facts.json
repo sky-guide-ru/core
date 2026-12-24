@@ -51,7 +51,7 @@
       "ability": "none",
       "abilityFromTier": 5,
       "note": "Иммунен к стрелам (стрелы его лечат), к Aspect of the Dragons и Ice Spray Wand; T5 Atoned Horror иммунен к любому урону способностей.",
-      "t5": "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT",
+      "t5": "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT. Когда над ним появится «Boom!», за 5 секунд отбеги дальше 7 блоков: удар убивает всех рядом",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Revenant_Horror",
       "checked": "2026-12-13"
     },

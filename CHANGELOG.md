@@ -13,13 +13,16 @@
 - pet-facts KUUDRA, guides/pets, plan/pets: Kuudra Pet — Kat не поднимает (`kat: false` в note), `onlyOwned` не становится целью плана; stage-facts `KUUDRA;3/4` — часы по очкам коллекции.
 - advisor combat: Kuudra Key — как добыть по вики; Entrance в одиночку — только с Saul's Recommendation; «отстающие классы» без выбранного; Blaze — «возьми кинжалы» не советуется, если они уже есть; Slayer — открытый тир выше при «нет оружия».
 - advisor skills на Stranded: как качать Combat и Fishing — без Kuudra, Dojo, Crimson Isle.
-- advisor gear `equipmentRules`: пустые слоты — Ender с Combat 12 (откуда и с каким шансом — из справочника), Molten с Combat 22 при рынке, на Stranded — свой Enderman; feature-facts `obtainText`: Ender Nodes — The End.
+- advisor gear `equipmentRules`: пустые слоты — Arachne's Equipment без требований, Ender с Combat 12 (откуда и с каким шансом — из справочника), Molten с Combat 22 при рынке, на Stranded — свой Enderman; feature-facts `obtainText`: Ender Nodes — The End.
 - slayer-facts `damage.*.t5`: своя подсказка к T5 у Zombie, Spider и Wolf. Dojo: пояс — за сумму очков, S во всех испытаниях не нужен (вики Dojo), «−N%» — получаемый урон. Репутация Kuudra — про деньги только с доходом из Заработка. Kuudra Basic — в конце сюжета фракции, тиры — у Crag (вики).
 - catalog/ids `shardCard`: имя осколка у переименованных мобов (SHARD_BURNINGSOUL — Inferno Demonlord Shard и ещё пять); дубль `SHARD_ALIASES` из items-ru убран.
 - i18n/msg `ru`: сокращение в конце предложения («тыс.», «шт.») — с одной точкой.
 - market: Inferno-миньоны — Blaze Slayer 3 с рынком мягкое требование; без своих миньонов считаем тир I на свои слоты (`playerMinionSlots`), в старте крафт и топливо (способ может вернуть свой `kit` и `startUnknown`); ускорение топлива 11/16/21× (вики Inferno_Minion#Bugs), спрос — через `dropIncome`, при близкой прибыли топливо дешевле; какого Minion Storage хватит на сутки — по лору предметов.
 - advisor dungeons: опыт классов по вики, на Bingo группа не нужна; репутация у каждой фракции своя (вики Factions).
 - plan route: Hot открывают победа на Basic, основной квест Crimson Isle и 1 000 репутации (вики Kuudra).
+- market: Slayer, Dungeons и Kuudra — `marketOnly` (Ironman, Stranded, Bingo): лут продают только на рынке, а по ценам NPC выходил минус; карточки сундуков (`chests` в состоянии) без рынка тоже нет.
+- market/drop-income `chestReasons` — ради чего открывать сундук, одна на карточку «Сундуки: открывать или нет» и гайд Dungeons; `bestChest`: `by.reroll` — прибавка Kismet Feather сверх обязательного лута, `by.alone` убран. `dungeonChests.worth` — вещи сундука `main`; в плитках гайда — доля сундука в доходе захода. В разбивке дохода Dungeons прибавка RNG-метра — в строке его предмета, сумма строк равна доходу в час.
+- guides/hunting-data: осколок Inferno Demonlord (Burningsoul) падает только с босса, ловушки Smoldering Tomb — Cinderbat, Matriarch's Lair — Hellwisp (вики Changelog 30.04.2026, то же в справочнике). guides/crimson: первый бой — Kuudra Basic, одной репутации тирам мало. slayer-facts: «Boom!» у Zombie T5.
 
 ## 0.5.128
 - news: «План и гайды плавнее на телефоне» (2026-12-24-smooth) и перевод — к web: страница не перерисовывается на одни цены.

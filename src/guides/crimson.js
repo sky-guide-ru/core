@@ -64,7 +64,7 @@ export function build(m, ctx) {
       why: tx`Пояс — отдельный слот экипировки: ${nb.stats}${nb.xp ? tx`, плюс ${num(nb.xp)} опыта Combat` : ''}. Black Belt — 7 000 очков в сумме, очки сверх 1 000 в одном испытании тоже считаются.` });
   }
   if (f && rep >= 1000 && !kuudraRuns) {
-    next.push({ priority: 70, title: 'Сходи на Kuudra: тир Hot уже открыт по репутации', why: 'Kuudra — главный источник эссенции Crimson и Kuudra Teeth. Подробности в гайде Kuudra.' });
+    next.push({ priority: 70, title: 'Пройди Kuudra Basic', why: 'К первому бою ведёт Elle в конце сюжета фракции. Репутации хватает уже и на Hot, но он откроется только после победы на Basic. Kuudra — главный источник Crimson Essence и Kuudra Teeth, подробности в гайде Kuudra.' });
   }
 
   // ---------- секции ----------
@@ -114,7 +114,7 @@ export function build(m, ctx) {
 
   const summary = combat < 22 ? tx`Crimson Isle закрыт: нужен Combat 22, у тебя ${combat}.`
     : !f ? 'Фракция не выбрана: начни квест у Elle.'
-    : tx`${f.name}, ${num(rep)} реп.${nextTier ? tx` До Kuudra ${nextTier.name} — ${num(nextTier.rep - rep)}.` : ' Все тиры Kuudra открыты.'} Dojo: ${num(dojo.total)} очков, S-рангов ${dojo.sRanks}/7.`;
+    : tx`${f.name}, ${num(rep)} реп.${nextTier ? tx` До Kuudra ${nextTier.name} — ${num(nextTier.rep - rep)}.` : ' Репутации хватает на все тиры Kuudra.'} Dojo: ${num(dojo.total)} очков, S-рангов ${dojo.sRanks}/7.`;
 
   const eqStep = combat >= 22 ? equipNextStep(ctx, 'combat', 36) : null;
   if (eqStep) next.push(eqStep);

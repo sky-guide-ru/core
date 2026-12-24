@@ -1,4 +1,5 @@
 {
  "T5 вселяется в одного из четырёх Alpha Chiefs: нанеси этому волку 1 млн урона, и босс 5 секунд уязвим. Убьёшь другого — получишь сильный удар": "T5 possesses one of four Alpha Chiefs: deal 1M damage to that wolf and the boss is vulnerable for 5 seconds. Kill the wrong one and you take a heavy hit",
- "T5 не получает урона от способностей, а после победы превращается в Conjoined Brood: у него вдвое больше Health и урона": "T5 takes no ability damage, and once beaten it turns into the Conjoined Brood with twice the Health and damage"
+ "T5 не получает урона от способностей, а после победы превращается в Conjoined Brood: у него вдвое больше Health и урона": "T5 takes no ability damage, and once beaten it turns into the Conjoined Brood with twice the Health and damage",
+ "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT. Когда над ним появится «Boom!», за 5 секунд отбеги дальше 7 блоков: удар убивает всех рядом": "T5 (Atoned Horror) takes no ability damage: use a melee weapon and step out of the red TNT circles. When “Boom!” appears above it, you have 5 seconds to get more than 7 blocks away: the blast kills everyone nearby"
 }

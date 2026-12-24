@@ -13,8 +13,6 @@
  "Забери {0} Belt у Master Tao: очков уже хватает": "Claim the {0} Belt from Master Tao: you already have enough points",
  "Следующий пояс: {0} — {1} очков (у тебя {2})": "Next belt: {0} — {1} points (you have {2})",
  ", плюс {0} опыта Combat": ", plus {0} Combat XP",
- "Сходи на Kuudra: тир Hot уже открыт по репутации": "Go to Kuudra: the Hot tier is already unlocked by reputation",
- "Kuudra — главный источник эссенции Crimson и Kuudra Teeth. Подробности в гайде Kuudra.": "Kuudra is the main source of Crimson essence and Kuudra Teeth. Details in the Kuudra guide.",
  "5 квестов фракции": "5 faction quests",
  "Доска в Community Center, город {0}. Типы квестов — в таблице ниже. Награда — репутация, монеты и предметы.": "Board in the Community Center, town {0}. Quest types are in the table below. Rewards: reputation, coins and items.",
  "Откроются после выбора фракции.": "Unlocked after you pick a faction.",
@@ -42,7 +40,6 @@
  "Фракция не выбрана: начни квест у Elle.": "No faction picked: start Elle's quest.",
  "{0}, {1} реп.{2} Dojo: {3} очков, S-рангов {4}/7.": "{0}, {1} rep.{2} Dojo: {3} points, S ranks {4}/7.",
  " До Kuudra {0} — {1}.": " To Kuudra {0}: {1}.",
- " Все тиры Kuudra открыты.": " All Kuudra tiers unlocked.",
  "Репутация фракции": "Faction reputation",
  "Репутация и тиры Kuudra": "Reputation and Kuudra tiers",
  "{0}Тиры открывает репутация любой фракции.{1} Фракцию можно сменить у Elle; репутация у каждой фракции своя.": "{0}Tiers are unlocked by reputation of either faction.{1} You can switch factions at Elle; each faction keeps its own reputation.",
@@ -104,5 +101,8 @@
  "{0} Ench. Red Sand / Mycelium + 2 Nether Star + {1} монет": "{0} Ench. Red Sand / Mycelium + 2 Nether Star + {1} coins",
  "Всего {0} очков. Ранги: {1}. Вход — без брони и с пустым инвентарём, питомцы отключены.": "{0} points in total. Ranks: {1}. You enter without armor and with an empty inventory; pets are disabled.",
  "Пояс — отдельный слот экипировки: {0}{1}. Black Belt — 7 000 очков в сумме, очки сверх 1 000 в одном испытании тоже считаются.": "The belt is a separate equipment slot: {0}{1}. The Black Belt takes 7,000 points in total; points above 1,000 in one trial count too.",
- "Пояса выдаёт Master Tao в Dojo за сумму лучших результатов всех семи испытаний (у тебя {0}). Белый дают сразу, чёрный — за 7 000: очки сверх 1 000 в одном испытании тоже считаются. Каждый новый пояс — ещё и опыт Combat.": "Master Tao in the Dojo gives belts for the sum of your best results in all seven trials (you have {0}). The white one comes right away, the black one takes 7,000: points above 1,000 in one trial count too. Each new belt also gives Combat XP."
+ "Пояса выдаёт Master Tao в Dojo за сумму лучших результатов всех семи испытаний (у тебя {0}). Белый дают сразу, чёрный — за 7 000: очки сверх 1 000 в одном испытании тоже считаются. Каждый новый пояс — ещё и опыт Combat.": "Master Tao in the Dojo gives belts for the sum of your best results in all seven trials (you have {0}). The white one comes right away, the black one takes 7,000: points above 1,000 in one trial count too. Each new belt also gives Combat XP.",
+ "Пройди Kuudra Basic": "Beat Kuudra Basic",
+ "К первому бою ведёт Elle в конце сюжета фракции. Репутации хватает уже и на Hot, но он откроется только после победы на Basic. Kuudra — главный источник Crimson Essence и Kuudra Teeth, подробности в гайде Kuudra.": "Elle leads you to the first fight at the end of the faction story. Your reputation is already enough for Hot, but it only opens after a win on Basic. Kuudra is the main source of Crimson Essence and Kuudra Teeth; see the Kuudra guide for details.",
+ " Репутации хватает на все тиры Kuudra.": " Your reputation is enough for every Kuudra tier."
 }

@@ -281,25 +281,29 @@ export function mergeDrops(rows) {
  *   вид → сундук: cost — его цена, extra — надбавка к ней за вещь, value — сколько дадут за всё, что выпало (штук × цена), sure — лежит в сундуке всегда
  *   (с шансом 0,5 — одна из двух вещей)
  * @param {number} [key] цена Dungeon Chest Key: если второй по выгоде сундук окупает и её, открывают и его. 0 — без ключа
- * @returns {{ net: number, second: number, cost: number, by: Record<string, { share: number, net: number, alone: number }>, taken: object[] }} net — чистыми за заход,
+ * @returns {{ net: number, second: number, cost: number, by: Record<string, { share: number, net: number, reroll: number }>, taken: object[] }} net — чистыми за заход,
  *   second — сколько из них даёт второй сундук, cost — сколько уходит на сундуки и ключи; by — по видам сундука: share — в какой доле заходов он выгоднее всех,
- *   net — сколько из общей суммы даёт он, alone — сколько дал бы он один; taken — что забирают: count — штук за заход, chance — шанс забрать, chest — чаще всего
- *   из какого сундука, gain — монет за заход, cost — плата (цена сундука поделена между его вещами по их цене)
+ *   net — сколько из общей суммы даёт он, reroll — сколько в среднем прибавит Kismet Feather, если ни в одном сундуке нет ничего сверх обязательного;
+ *   taken — что забирают: count — штук за заход, chance — шанс забрать, chest — чаще всего из какого сундука, gain — монет за заход,
+ *   cost — плата (цена сундука поделена между его вещами по их цене)
  */
 export function bestChest(chests, key = 0) {
   const kinds = Object.keys(chests), by = {}, all = [], worth = d => d.value - d.extra;
+  let base = 0; // столько заход даёт без всякой удачи
   kinds.forEach((chest, k) => {
     const { cost, drops } = chests[chest], sure = drops.filter(d => d.sure);
     const low = sure.reduce((s, d) => s + d.chance * worth(d), -cost);
-    let miss = 1, alone = 0;
+    let miss = 1;
     const add = (p, item) => {
       const gain = low + (item ? worth(item) : 0);
-      if (gain > 0) { alone += p * gain; all.push({ k, p, gain, item, sure }); }
+      if (gain > 0) all.push({ k, p, gain, item, sure });
     };
     for (const d of drops.filter(x => !x.sure).sort((a, b) => worth(b) - worth(a))) { add(miss * d.chance, d); miss *= 1 - d.chance; }
     add(miss, null);
-    by[chest] = { share: 0, net: 0, alone };
+    by[chest] = { share: 0, net: 0, reroll: 0 };
+    base = Math.max(base, low);
   });
+  for (const o of all) by[kinds[o.k]].reroll += o.p * Math.max(0, o.gain - base);
   const passed = kinds.map(() => 0), rows = new Map();
   let net = 0, cost = 0, second = 0;
   const take = (o, p, paid) => {
@@ -324,4 +328,19 @@ export function bestChest(chests, key = 0) {
   }
   const taken = [...rows.values()].map(({ from, ...r }) => ({ ...r, chance: Math.min(1, r.chance), chest: Object.keys(from).sort((a, b) => from[b] - from[a])[0] })).sort((a, b) => b.gain - a.gain);
   return { net, second, cost, by, taken };
+}
+
+/**
+ * Ради чего открывают сундук Catacombs: вещи, с которыми он окупается, — от той, что за много заходов приносит больше. Essence не показываем: она есть всегда.
+ * @param {{ cost: number, drops: object[] }} chest сундук, как в bestChest
+ * @returns {object[]} строки drops и к ним: gain — чистыми весь сундук, когда выпала эта вещь (обязательное в нём тоже есть), adds — сколько она прибавляет за заход
+ */
+export function chestReasons({ cost, drops }) {
+  const worth = d => d.value - d.extra, avg = list => list.reduce((s, d) => s + d.chance * worth(d), 0);
+  const sure = drops.filter(d => d.sure), low = avg(sure) - cost;
+  const either = avg(sure.filter(d => d.chance < 1)); // лежит одна из двух вещей (осколки M7): в low — среднее по обеим
+  return drops.filter(d => !/^ESSENCE_/.test(d.id)).map(d => {
+    const gain = low + (!d.sure ? worth(d) : d.chance < 1 ? worth(d) - either : 0);
+    return { ...d, gain, adds: d.chance * (d.sure ? d.value : gain - Math.max(0, low)) };
+  }).filter(d => d.gain > 0).sort((a, b) => b.adds - a.adds);
 }

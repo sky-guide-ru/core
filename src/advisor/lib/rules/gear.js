@@ -434,9 +434,10 @@ export function upgradeRules(ctx, add) {
   });
 }
 
-// С чего начать Equipment для боя, по слотам. Ender (Combat 12) — дроп The End, привязан к профилю: его добывают сами.
+// С чего начать Equipment для боя, по слотам. Arachne's (без требований) и Ender (Combat 12) — дроп мобов, привязаны к профилю: их добывают сами.
 // Molten (Combat 22) сильнее, но он из сундуков Kuudra (~1% на часть): его советуем купить, а без рынка остаётся Ender.
 // Требования — itemAccess, откуда падает и с каким шансом — карточка справочника
+const ARACHNE = ['ARACHNE_NECKLACE', 'ARACHNE_CLOAK', 'ARACHNE_BELT', 'ARACHNE_GLOVES'];
 const ENDER = ['ENDER_NECKLACE', 'ENDER_CLOAK', 'ENDER_BELT', 'ENDER_GAUNTLET'];
 const MOLTEN = ['MOLTEN_NECKLACE', 'MOLTEN_CLOAK', 'MOLTEN_BELT', 'MOLTEN_BRACELET'];
 const SLOT_RU = ['ожерелье', 'плащ', 'пояс', 'перчатки'];
@@ -489,19 +490,26 @@ export function equipmentRules(ctx, add) {
   const island = profileMode(ctx.m.gameMode).id === 'island';
   const can = id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).ok;
   const buy = ctx.market ? none.map(i => MOLTEN[i]).filter(can) : [];
-  // Stranded: своего Enderman остров знает, остального из The End там нет — берём только то, что справочник разрешает в этом режиме
-  const farm = buy.length ? [] : none.filter(i => can(ENDER[i])).map(i => ({ i, id: ENDER[i], from: dropText(ctx, ENDER[i]) })).filter(x => x.from !== null && (!island || x.from));
+  // Stranded: своего Enderman остров знает, остального из The End и Spider's Den там нет — берём только то, что справочник разрешает в этом режиме
+  const drops = set => none.map(i => set[i]).filter(can).map(id => ({ id, from: dropText(ctx, id) })).filter(x => x.from !== null && (!island || x.from));
+  const ender = buy.length ? [] : drops(ENDER), farm = buy.length || ender.length ? ender : drops(ARACHNE);
   const ids = buy.length ? buy : farm.map(x => x.id);
-  if (island && !ids.length) return;
-  const name = id => ctx.name?.(id) || id;
+  if (!ids.length) return;
+  // части с одного моба — одной строкой
+  const byMob = new Map();
+  for (const x of farm) byMob.set(x.from, [...(byMob.get(x.from) || []), ctx.name?.(x.id) || x.id]);
+  const ways = [...byMob].map(([from, names]) => tx`${names.join(', ')}${from ? tx` — ${from}${names.length > 1 ? ' на каждую' : ''}` : ''}`);
   add({
-    id: 'gear-equipment', cat: 'Снаряжение', priority: buy.length ? 70 : farm.length ? 52 : 30, effort: buy.length ? 'минуты, нужны монеты' : 'часы',
+    id: 'gear-equipment', cat: 'Снаряжение', priority: buy.length ? 70 : 52, effort: buy.length ? 'минуты, нужны монеты' : 'часы',
     title: ru`Заполни пустые слоты экипировки: ${none.length} из 4`,
     why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.',
     how: [
       ...(buy.length ? ['Для боя купи Molten на Auction House: каждая часть даёт Strength, Health и Defense']
-        : farm.length ? [...(island ? [] : ['Для боя начни с Ender: на End Island его статы удваиваются']), ...farm.map(x => tx`${name(x.id)}${x.from ? tx` — ${x.from}` : ''}`)]
-          : ['Equipment для боя открывается с Combat 12: это Ender с мобов The End']),
+        : island ? ways
+          : ender.length ? ['Для боя начни с Ender: на End Island его статы удваиваются', ...ways]
+            // вики Arachne's_Keeper: снаряды и магия на него не действуют; четыре части с бонусом набора дают +60 Health и +40 Defense — как четыре Ender
+            : ['До Combat 12 подойдёт Arachne\'s Equipment, требований у него нет. Arachne\'s Keeper в Spider\'s Den бей мечом: стрелы и магия на него не действуют', ...ways,
+              'С Combat 12 — Ender с мобов The End: статы как у полного набора Arachne\'s, а на End Island удваиваются']),
       // вики White Belt: первая награда Dojo, очков не требует; на Crimson Isle пускают с Combat 22
       ...(none.includes(2) && !island && (ctx.m.skills?.combat?.level || 0) >= 22 ? ['Пояс можно получить и бесплатно: White Belt — первая награда Dojo на Crimson Isle, от очков он растёт до Black Belt'] : []),
       island ? 'Под занятие — свой набор: блок Equipment в гайдах Farming, Fishing и слееров' : 'Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров',
