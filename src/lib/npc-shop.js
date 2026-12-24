@@ -3,9 +3,12 @@
 // (lib/profile-mode.js). Чистые функции над базой NEU, индекс — общий с «Как получить» (analysis/obtain.js).
 import { indexNeu } from '../analysis/obtain.js';
 import { ru, tx } from '../../i18n/msg.js';
+import { fmtCoins } from '../advisor/lib/util.js';
 
 const strip = s => String(s || '').replace(/§./g, '').trim();
 const nameOf = (items, id) => strip(items?.get(id)?.name) || id;
+// монеты в рецепте (Forge, обмен) — суммой, а не «SKYBLOCK_COIN ×300000»
+const partOf = (items, x) => (x.id === 'SKYBLOCK_COIN' ? ru`${fmtCoins(x.count)} монет` : tx`${nameOf(items, x.id)} ×${x.count}`);
 
 /**
  * Самое дешёвое предложение NPC только за монеты (без предметов и других валют).
@@ -40,12 +43,12 @@ export function obtainHint(items, id) {
   const idx = indexNeu(items);
   const craft = (idx.craft.get(id) || [])[0];
   if (craft) {
-    const parts = craft.inputs.filter(x => x.id !== id).slice(0, 3).map(x => tx`${nameOf(items, x.id)} ×${x.count}`);
+    const parts = craft.inputs.filter(x => x.id !== id).slice(0, 3).map(x => partOf(items, x));
     const req = strip(craft.crafttext).replace(/^Requires:?\s*/i, '');
     return { kind: 'craft', text: ru`скрафтить: ${parts.join(', ')}${craft.inputs.length > 3 ? '…' : ''}${req ? ru` (нужно: ${req})` : ''}` };
   }
   const forge = (idx.forge.get(id) || [])[0];
-  if (forge) return { kind: 'forge', text: ru`сделать в Forge: ${forge.inputs.slice(0, 3).map(x => tx`${nameOf(items, x.id)} ×${x.count}`).join(', ')}` };
+  if (forge) return { kind: 'forge', text: ru`сделать в Forge: ${forge.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}` };
   const drops = idx.drops.get(id) || [];
   if (drops.length) {
     const d = drops[0];

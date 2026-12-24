@@ -48,8 +48,20 @@ const acquireOf = id => {
   // способ получения словами из справочника (квест, испытание): «Trial of Fire (Dark Thicket)…»
   const fg = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).find(x => x?.kind === 'forge' && x.inputs?.length) : null;
   if (fg) { const line = tx`Forge: ${fg.inputs.slice(0, 5).map(i => `${i.count > 1 ? i.count + ' ' : ''}${getCatalog().items?.[i.id]?.name || i.id}`).join(' + ')}${fg.req ? reqNote(fg.req) : ''}`; return [{ from: id, kind: 'forge', title: { ru: line, en: line } }]; }
-  const ob = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).find(x => x?.kind === 'obtainment' && x.text) : null;
-  if (ob) return [{ from: id, kind: 'obtainment', title: { ru: obtainRu(ob.text), en: ob.text } }];
+  const srcs = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).filter(Boolean) : [];
+  const ob = srcs.find(x => x.kind === 'obtainment' && x.text);
+  // способ словами — главный, только если он главный (rank) или других способов нет: Dragon Essence падает с драконов, а не только у визитёра Tyzzo
+  const drops = srcs.filter(x => x.kind === 'drop' && x.by);
+  if (ob && (!(ob.rank > 2) || !drops.length)) return [{ from: id, kind: 'obtainment', title: { ru: obtainRu(ob.text), en: ob.text } }];
+  if (direct.length) return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
+  if (drops.length) {
+    // варианты одного моба (Old/Wise/… Ender Dragon) — одним именем
+    const full = [...new Set(drops.map(x => String(getCatalog()?.nodes?.[`mob:${x.by}`]?.name || '').replace(/§./g, '')).filter(Boolean))];
+    const base = n => n.split(' ').slice(-2).join(' ');
+    const names = [...new Set(full.map(n => (full.filter(x => base(x) === base(n)).length > 1 ? base(n) : n)))];
+    const line = tx`Дроп: ${names.slice(0, 4).join(', ')}${names.length > 4 ? tx` и ещё ${names.length - 4}` : ''}`;
+    return [{ from: id, kind: 'drop', title: { ru: line, en: line } }];
+  }
   return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
 };
 
@@ -249,7 +261,7 @@ export function planView(ctx, opts = {}) {
       if (f?.xp > 0 && left > 0 && +slv[2] === (sl?.level || 0) + 1) { const n = Math.ceil(left / f.xp); grind = { n, tier: f.tier, left, cost: n * ((QUEST_COST[slv[1]] || QUEST_COST.default)[f.tier - 1] || 0) }; }
     }
     const grindTxt = grind ? tx`Осталось ${grind.left.toLocaleString('ru-RU')} опыта: около ${grind.n} боссов T${grind.tier}, квесты у Maddox по ~${Math.round(grind.cost / grind.n).toLocaleString('ru-RU')} монет за бой (всего ~${grind.cost.toLocaleString('ru-RU')}, платятся по одному)` : null;
-    const why2 = (generic || !why) && grindTxt ? grindTxt : why || gives;
+    const why2 = (generic || !why) && grindTxt ? grindTxt : why || gives || MILESTONES[s.forGoal || s.id]?.why || null;
     // что ещё мешает открываемому: шаг ставим после шагов, которые ведут к этим условиям (Catacombs 28 → M3 после M1)
     const after = !own || generic ? [...new Set(useful.flatMap(k => edges.filter(e => e.to === k && e.from !== (s.forGoal || s.id) && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => e.from)))] : [];
     // «как выполнить» по шагам: шаг квеста из справочника или готовый разбор «как получить» (NPC, место, варп, цена) от того, кто его считает

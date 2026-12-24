@@ -18,6 +18,7 @@ export function essenceGoals() {
       check: { essencePerks: perks }, item: `ESSENCE_${type}`, icon: `ESSENCE_${type}`,
       // перки покупают у NPC магазина: режим, который к нему не пускает (Stranded), цель не получает
       place: essenceNode(getCatalog(), type)?.shopNpc ? `npc:${essenceNode(getCatalog(), type).shopNpc}` : null,
+      why: essenceNode(getCatalog(), type)?.shopText ? tx`Перки за Essence дают постоянные бонусы. Магазин: ${essenceNode(getCatalog(), type).shopText}` : 'Перки за Essence дают постоянные бонусы.',
     };
   }
   return { milestones, opens: [], sources: [], BY };
