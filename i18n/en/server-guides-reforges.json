@@ -25,5 +25,7 @@
  ", улучшить можно {0}": ", {0} can be improved",
  "Вещи с reforge": "Items with a reforge",
  "Reforges и Reforge Stones": "Reforges and Reforge Stones",
- "На этих вещах reforge нет совсем. Даже случайная у Blacksmith даёт статы за 500 монет.": "These items have no reforge at all. Even a random one from the Blacksmith gives stats for 500 coins."
+ "На этих вещах reforge нет совсем. Даже случайная у Blacksmith даёт статы за 500 монет.": "These items have no reforge at all. Even a random one from the Blacksmith gives stats for 500 coins.",
+ "Mining {0} → 5: откроет reforge у Blacksmith": "Mining {0} → 5: unlocks reforging at the Blacksmith",
+ "Blacksmith перековывает вещи и ставит Reforge Stones только с Mining V. Случайная reforge стоит 500 монет за попытку.": "The Blacksmith reforges items and applies Reforge Stones only from Mining V. A random reforge costs 500 coins per try."
 }

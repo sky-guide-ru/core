@@ -119,6 +119,9 @@ test('требования Hypixel превращаются в узлы граф
   assert.equal(reqOf({ type: 'SKILL', skill: 'COMBAT', level: 15 }).node, 'skill:combat:15');
   assert.equal(reqOf({ type: 'SLAYER', slayer_boss_type: 'zombie', level: 4 }).node, 'slayer:zombie:4');
   assert.equal(reqOf({ type: 'COLLECTION', collection: 'DIAMOND', tier: 7 }).node, 'collection:DIAMOND:7');
+  // Master Mode — в dungeon_type (Spirit Mask: MASTER_CATACOMBS 4), а не в mode
+  assert.deepEqual(reqOf({ type: 'DUNGEON_TIER', dungeon_type: 'MASTER_CATACOMBS', tier: 4 }), { type: 'floor', node: 'floor:M4', text: 'Master Mode Floor IV' });
+  assert.equal(reqOf({ type: 'DUNGEON_TIER', dungeon_type: 'CATACOMBS', tier: 6 }).node, 'floor:F6');
   assert.equal(reqOf({ type: 'ANY_OF', requirements: [{ type: 'HEART_OF_THE_MOUNTAIN', tier: 5 }] }).any[0].node, 'hotm:5');
   assert.deepEqual(obtainmentOf('Purchased from {npc:anita} in {zone:garden}.').refs, [{ kind: 'npc', id: 'anita' }, { kind: 'zone', id: 'garden' }]);
 });

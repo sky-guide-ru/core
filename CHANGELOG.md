@@ -3,10 +3,13 @@
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
 ## 0.5.129
-- analysis/item-upgrades: Master Stars до победы на F7 — шаг закрыт («действует только в Master Mode»; справочник progress-facts `floor:M1`), с мастер-звездой на вещи или пройденным F7 — как раньше; шаг «Атрибут → 10 объединением» убран (вики Attributes: на вещах до 0.23, теперь осколки Hunting Box); Minos Relic — +33,3% к боевым статам (вики, 20.01.2026).
-- guides/dungeons: «быстрее всего качать Catacombs» — самый высокий открытый этаж (`FLOOR_CATA` справочника), а не F7 всем; «Броня Wither для класса» — только с доступом к F7; данж-предметы — сначала дешёвые; «25% опыта невыбранного класса» заменено на формулировку вики Dungeoneering (сниженная ставка, от сокомандников).
-- advisor combat «Подтяни отстающие классы»: этажи — те, что игрок уже проходит, а не «F5–F7 или M1» всем. advisor gear: лестница «Броня для данжей» по пути класса из справочника (armor-facts `classes`): магу и танку Necromancer Lord вместо Shadow Assassin.
-- guides/reforges: Blacksmith — 500 монет за попытку, с Mining V (вики Reforging); «первая за 10 Coal» было до 0.28.
+- analysis/item-upgrades: Master Stars без победы на F7 закрыты («действует только в Master Mode»; вики Master Star, справочник progress-facts `floor:M1`), в том числе на вещи с уже стоящей ➊; замок — только при известных этажах игрока; на Stranded шагов Master Star нет (вики Stranded: данжей нет). Шаг «Атрибут → 10 объединением» убран (вики Attributes: на вещах до 0.23, теперь осколки Hunting Box).
+- wiki/upgrades: «Улучшить и применить» берёт этажи и режим профиля игрока — у игрока с F7/M7 мастер-звёзды не закрыты.
+- guides/dungeons: «быстрее всего качать Catacombs» — самый высокий открытый этаж (`FLOOR_CATA` и победа на предыдущем, у F1 — на Entrance; не открыто ничего — Entrance); «Броня Wither для класса» — только после победы на F7 (требование вещей `floor:F7`); «Добери данж-предметы» — сначала то, что уже можно носить (требования вещей, calc/item-access), потом дешёвое, у вещи с вариантом — дешёвый (Spirit Leap); «25% опыта невыбранного класса» заменено формулировкой вики Dungeoneering (понемногу и только от сокомандников), так же в guides/glossary.
+- guides/combat/data: подсказка Spirit Mask — носить после победы на M4 (NEU, данные Hypixel).
+- advisor gear: «Броня для данжей» — по пути класса из справочника (armor-facts `classes`, вики Tutorial: <класс> Guide): ступень с другим сетом класса советует его (магу Wise Dragon и Necromancer Lord, танку Old Dragon и Necromancer Lord, лучнику Unstable Dragon, Berserk и Healer — Strong Dragon), прежний сет ступени (Superior Dragon, Shadow Assassin) засчитывается за неё; этаж сета — из требований вещи. Карта прогрессии, «Первая броня» и доводка брони видят ту же лестницу. advisor combat «Подтяни отстающие классы»: этажи — те, что игрок уже проходит.
+- catalog/sources/hypixel `reqOf`: Master Mode из `dungeon_type: MASTER_CATACOMBS` (Spirit Mask — M4, Dark Claymore — M7), было «Floor IV»/«Floor VII». catalog/data/progress-facts: уровни M4–M7 сверены (вики Catacombs/Floors: 30/32/34/36).
+- guides/reforges: Blacksmith — 500 монет за попытку, с Mining V (вики Reforging, Blacksmith); «первая за 10 Coal» было до 0.28; при Mining ниже V шаг — сам Mining.
 
 ## 0.5.128
 - catalog/data/armor-facts `kuudra.tiers[].emissaryKey`: Enchanted Red Sand 2/4/16/40/80 (вики Kuudra_Keys, NEU BARBARIAN_EMISSARY_NPC), было 2/6/20/60/120.

@@ -210,7 +210,7 @@ export const CLASS_PARTS = {
   healer: ['MENDER_FEDORA', 'MENDER_CROWN'],
 };
 export const DUNGEON_ESSENTIALS = [
-  { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с (M4 / покупка)' },
+  { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с; носить — после победы на M4' },
   { id: 'BONZO_MASK', alt: ['STARRED_BONZO_MASK'], hint: 'ещё одна «вторая жизнь» (F1/M1)' },
   { id: 'ASPECT_OF_THE_VOID', hint: 'телепорт и Etherwarp по комнатам' },
   { id: 'INFINITE_SPIRIT_LEAP', alt: ['SPIRIT_LEAP'], hint: 'прыжок к сокоманднику' },

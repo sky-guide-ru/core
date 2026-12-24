@@ -14,11 +14,11 @@
 
 export const NEWS = [
   {
-    id: '2026-12-24-dungeons', date: '2026-12-24', kind: 'fix', title: 'Dungeons: советы по этажу и классу',
+    id: '2026-12-24-dungeons', date: '2026-12-24', kind: 'fix', title: 'Советы Dungeons учитывают этаж и класс',
     items: [
-      'Гайд [Dungeons](guides/dungeons) советует качаться на открытом этаже, а броню Wither — с доступом к F7.',
-      'Магу и танку в [плане](roadmap) советуется Necromancer Lord Armor вместо Shadow Assassin.',
-      'Master Star в улучшениях вещи ждёт победы на F7: вне Master Mode она не работает.',
+      'Гайд [Dungeons](guides/dungeons) советует самый высокий открытый этаж, а броню Wither — после победы на F7.',
+      'Броня для данжей в [плане](roadmap) подобрана под класс: магу и танку — Necromancer Lord после F6.',
+      'Master Star в улучшениях вещи закрыта до победы на F7: вне Master Mode она не работает.',
     ],
   },
   {

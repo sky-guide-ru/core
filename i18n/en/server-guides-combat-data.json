@@ -80,7 +80,6 @@
  "Berserk — ближний урон: Livid Dagger, Shadow Fury, Giant's Sword, на M7 Dark Claymore.": "Berserk is melee damage: Livid Dagger, Shadow Fury, Giant's Sword, Dark Claymore on M7.",
  "Healer держит группу живой (Wand of Atonement и т. п.) и часто стоит в Storm's Armor.": "Healer keeps the party alive (Wand of Atonement etc.) and often wears Storm's Armor.",
  "Tank держит урон и стоит в Goldor's Armor.": "Tank soaks damage and wears Goldor's Armor.",
- "спасает от смерти раз в 30 с (M4 / покупка)": "saves you from death once every 30 s (M4 / purchase)",
  "ещё одна «вторая жизнь» (F1/M1)": "one more \"second life\" (F1/M1)",
  "телепорт и Etherwarp по комнатам": "teleport and Etherwarp through rooms",
  "прыжок к сокоманднику": "jump to a teammate",
@@ -138,5 +137,6 @@
  "Демоны делятся дважды, на 2/3 и 1/3 HP. С 1/3 HP огненные ямы DDR Apocalypse (950 true damage в секунду); луч ROFLcopter у Quazii лечит его": "The demons split twice, at 2/3 and 1/3 HP. From 1/3 HP, DDR Apocalypse fire pits (950 true damage per second); Quazii's ROFLcopter beam heals it",
  "Как T3, но ямы бьют на 2 865 в секунду; у Typhoeus огненный след (1 350 true damage)": "Like T3, but the pits deal 2,865 per second; Typhoeus leaves a fire trail (1,350 true damage)",
  "Урон чар идёт сквозь щит (вики: One For All для многих — лучший выбор по DPS); Opal Gemstone в боевых слотах брони и кинжалов гасит true damage босса": "Enchantment damage goes through the shield (wiki: One For All is the best DPS pick for many); Opal Gemstone in combat slots of armor and daggers offsets the boss's true damage",
- "Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них": "Packmaster Soul: fights alongside four Alpha Chiefs and possesses one of them"
+ "Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них": "Packmaster Soul: fights alongside four Alpha Chiefs and possesses one of them",
+ "спасает от смерти раз в 30 с; носить — после победы на M4": "saves you from death once every 30 s; wearable after an M4 win"
 }

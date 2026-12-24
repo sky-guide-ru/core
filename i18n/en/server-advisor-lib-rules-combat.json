@@ -179,5 +179,5 @@
  "Платный сундук открывается Kuudra Key своего тира: у Mage или Barbarian Emissary за монеты, Enchanted Red Sand и 2 Nether Star, крафтом из 4 ключей тира ниже; Basic и Hot ещё падают с мини-боссов, а все тиры — из Treasure лавовой рыбалки на Crimson Isle. Сверяй цену ключа с ценой лута": "The paid chest opens with a Kuudra Key of its tier: from the Mage or Barbarian Emissary for coins, Enchanted Red Sand and 2 Nether Stars, or crafted from 4 keys of the tier below; Basic and Hot also drop from minibosses, and every tier comes from Crimson Isle lava fishing Treasure. Compare the key price with the loot value",
  " T{0} уже открыт: {1} вместо {2}, если потянешь его по урону.": " T{0} is already unlocked: {1} instead of {2}, if your damage can handle it.",
  "Играй отстающим классом на этажах, которые ты уже проходишь (до F{0})": "Play the lagging class on floors you already clear (up to F{0})",
- "Играй отстающим классом на первых этажах (F1–F3)": "Play the lagging class on the first floors (F1–F3)"
+ "Играй отстающим классом на этажах, которые ты уже проходишь": "Play your lagging class on floors you already clear"
 }

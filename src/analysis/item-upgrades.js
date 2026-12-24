@@ -438,11 +438,16 @@ function starSteps(it, cls, ctx) {
   } else steps.push({ key: 'stars', group: 'stars', title: tx`Звёзды ${'✪'.repeat(maxNormal)} (${maxNormal})`, current: tx`${stars} из ${maxNormal}`, target: String(maxNormal), done: true, cost: 0, parts: [], impact: 3, why: starWhy });
   // Мастер-звёзды (красные ➊–➎): только у Dungeon-вещей с 5 обычными звёздами (вики «First Master Star»: «used with Dungeon items»);
   // у Crimson/Kuudra звёзды 6–10 — обычные, за эссенцию
-  if (maxNormal === 5 && cls.dungeon) {
+  // На Stranded данжей нет (вики Stranded) — мастер-звёзды там не шаг
+  if (maxNormal === 5 && cls.dungeon && ctx.member?.gameMode !== 'island') {
     const ms = Math.max(0, stars - 5);
-    // Мастер-звёзды работают только в Master Mode, а M1 открывает победа на F7 (справочник progress-facts: floor:M1)
+    // Мастер-звёзды работают только в Master Mode (вики Master Star), а M1 открывает победа на F7 (справочник progress-facts: floor:M1).
+    // Замок — только при известных этажах игрока: без профиля (вики-страница вещи) их нет, там Master Mode объясняет why.
+    // Купленная вещь с ➊ Master Mode не открывает: без F7 следующие звёзды закрыты по той же причине
     const dg = ctx.member?.dungeons;
-    const mmClosed = !!dg && ms === 0 && !(Number(dg.floors?.['7'] || dg.floors?.[7] || 0) > 0) && !Object.values(dg.masterFloors || {}).some(v => Number(v) > 0);
+    const known = !!dg && (dg.floors != null || dg.masterFloors != null);
+    const mmOpen = Number(dg?.floors?.['7'] || dg?.floors?.[7] || 0) > 0 || Object.values(dg?.masterFloors || {}).some(v => Number(v) > 0);
+    const mmClosed = known && !mmOpen;
     for (let i = 0; i < 5; i++) {
       const p = ctx.priceOf(MASTER_STARS[i]);
       steps.push({
@@ -636,7 +641,7 @@ function petSteps(p, ctx) {
   }
   const held = p.heldItem;
   s.push({ key: 'pet:item', group: 'core', title: 'Предмет питомцу', current: held ? title(String(held).replace(/^PET_ITEM_/, '')) : 'нет', target: 'есть', done: !!held, cost: held ? 0 : null, parts: [], impact: 5,
-    note: held ? null : 'по направлению: Minos Relic (+33,3% к боевым статам питомца), Textbook, Exp Share для прокачки' });
+    note: held ? null : 'по направлению: Minos Relic (+33% к статам питомца), Textbook, Exp Share для прокачки' });
   return s;
 }
 

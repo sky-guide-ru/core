@@ -140,6 +140,16 @@ test('Мастер-звёзды до победы на F7: шаг закрыт (
   const f7 = planItemUpgrades(it, { ...ctx, member: { dungeons: { floors: { 7: 1 }, masterFloors: {} } } });
   assert.equal(step(f7, 'mstar:1').locked, null);
   assert.equal(step(f7, 'mstar:2').locked, 'сначала предыдущие');
+  // купленная вещь с ➊ Master Mode не открывает: без F7 следующая звезда закрыта той же причиной, стоящая — «есть»
+  const one = planItemUpgrades({ ...it, stars: 6 }, { ...ctx, member: { dungeons: { floors: { 6: 3 }, masterFloors: {} } } });
+  assert.equal(step(one, 'mstar:1').done, true);
+  assert.match(step(one, 'mstar:2').locked, /Master Mode: сначала победа на F7/);
+  // этажи игрока неизвестны (профиль-заглушка вики) — не закрываем: Master Mode объясняет why
+  const unknown = planItemUpgrades(it, { ...ctx, member: { dungeons: { catacombs: { level: 0 } } } });
+  assert.equal(step(unknown, 'mstar:1').locked, null);
+  // Stranded: данжей нет — шагов мастер-звёзд нет
+  const stranded = planItemUpgrades(it, { ...ctx, member: { gameMode: 'island', dungeons: { floors: { 7: 1 }, masterFloors: {} } } });
+  assert.equal(step(stranded, 'mstar:1'), undefined);
 });
 
 test('Атрибуты на вещи (до 0.23) — не шаг: их больше нет на вещах, объединять нечего', () => {

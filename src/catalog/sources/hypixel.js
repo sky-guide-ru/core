@@ -27,7 +27,11 @@ export function reqOf(r) {
   switch (r.type) {
     case 'SKILL': return { type: 'skill', node: `skill:${lower(r.skill)}:${r.level}`, text: `${cap(r.skill)} ${r.level}` };
     case 'SLAYER': return { type: 'slayer', node: `slayer:${lower(r.slayer_boss_type)}:${r.level}`, text: `${cap(r.slayer_boss_type)} Slayer ${r.level}` };
-    case 'DUNGEON_TIER': return { type: 'floor', node: `floor:${r.mode === 'MASTER' ? 'M' : 'F'}${r.tier}`, text: `${lower(r.dungeon_type) === 'catacombs' ? 'Catacombs ' : ''}Floor ${roman(r.tier)}` };
+    // Master Mode Hypixel пишет в dungeon_type (MASTER_CATACOMBS: Spirit Mask — M4, Dark Claymore — M7), а не в mode
+    case 'DUNGEON_TIER': {
+      const master = r.mode === 'MASTER' || /^master/i.test(r.dungeon_type || '');
+      return { type: 'floor', node: `floor:${master ? 'M' : 'F'}${r.tier}`, text: master ? `Master Mode Floor ${roman(r.tier)}` : `${lower(r.dungeon_type) === 'catacombs' ? 'Catacombs ' : ''}Floor ${roman(r.tier)}` };
+    }
     case 'DUNGEON_SKILL': return { type: 'catacombs', node: `catacombs:${r.level}`, text: `Catacombs ${r.level}` };
     case 'HEART_OF_THE_MOUNTAIN': return { type: 'hotm', node: `hotm:${r.tier}`, text: `HOTM ${r.tier}` };
     case 'GARDEN_LEVEL': return { type: 'garden', node: `garden:${r.level}`, text: `Garden ${r.level}` };
