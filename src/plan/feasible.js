@@ -183,7 +183,9 @@ export function feasibility(ctx, id, o) {
   const gm0 = (ctx.m || ctx.member || ctx)?.gameMode;
   const shut = [placeOf(id), ms.branch && placeOf(`branch:${ms.branch}`), ms.place].some(pl => placeClosed(pl, gm0, getCatalog()))
     // вещь берётся только в закрытых местах (Dark Auction, сундуки Crystal Hollows): все рёбра-источники графа оттуда
-    || (/^item:/.test(id) && SOURCES.some(s => s.to === id) && SOURCES.filter(s => s.to === id).every(s => placeClosed(placeOf(s.from), gm0, getCatalog())));
+    || (/^item:/.test(id) && SOURCES.some(s => s.to === id) && SOURCES.filter(s => s.to === id).every(s => placeClosed(placeOf(s.from), gm0, getCatalog()))
+      // …и справочник не знает открытого способа (Starter Lava Rod на Stranded даёт Odger через Island NPCs)
+      && !(sourcesFor(id.slice(5), getCatalog(), gm0)?.sources || []).some(s => s.kind !== 'obtainment' && s.kind !== 'kat'));
   if (shut) return fail('mode', tx`в режиме ${profileMode(gm0).label} сюда не попасть`);
   const si = stageIdx(id);
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота

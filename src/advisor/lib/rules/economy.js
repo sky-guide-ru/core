@@ -417,7 +417,7 @@ export function moneyRules(ctx, add) {
   // Готовые к старту — как «Сейчас» на странице «Заработок» (methodTier 0: все требования, включая оружие и снаряжение,
   // выполнены и доход посчитан). Раньше брали просто открытые (available): новичку без оружия выпадал Zealot за 2 млн/ч.
   // Пассивные методы (миньоны, Forge) идут фоном — «лучший заработок» выбираем среди активных
-  const methods = (ctx.opts.moneyMethods || []).filter(x => x.mode === 'active' && methodTier(x) === 0);
+  const methods = (ctx.opts.moneyMethods || []).filter(x => x.mode !== 'passive' && methodTier(x) === 0);
   if (methods.length) {
     const top = [...methods].sort((a, b) => expectedPerHour(b) - expectedPerHour(a)).slice(0, 3);
     add({
@@ -429,7 +429,7 @@ export function moneyRules(ctx, add) {
     });
   } else {
     // готового нет: ближайший открытый способ с расчётом и то, чего для него не хватает (удочка, оружие, броня)
-    const near = (ctx.opts.moneyMethods || []).filter(x => x.mode === 'active' && methodTier(x) === 1 && expectedPerHour(x) > 0 && x.missing?.length)
+    const near = (ctx.opts.moneyMethods || []).filter(x => x.mode !== 'passive' && methodTier(x) === 1 && expectedPerHour(x) > 0 && x.missing?.length)
       .sort((a, b) => a.missing.length - b.missing.length || expectedPerHour(b) - expectedPerHour(a))[0];
     if (near) add({
       id: 'money-best', cat: 'Деньги', priority: 60, effort: 'часы',

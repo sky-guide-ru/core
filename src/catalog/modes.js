@@ -43,6 +43,9 @@ export function sourceOpen(s, cat, gameMode) {
   if (a.sources?.includes(s.kind)) return false;
   const w = s.where ? String(s.where) : '';
   if (s.kind === 'lore') { const pl = ACCESS.lore?.[w]; return !pl || !placeClosed(pl, gameMode); }
+  if (s.kind === 'obtainment' && s.text) {
+    for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) if (k[0] !== '$' && s.text.includes(k) && placeClosed(pl, gameMode)) return false;
+  }
   if (w.startsWith('event:')) return !placeClosed(w, gameMode);
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
   // дроп с моба своего острова: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;

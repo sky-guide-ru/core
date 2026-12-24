@@ -1,7 +1,7 @@
 {
   "_comment": "Ключевые питомцы по направлениям. tier — минимальная рекомендуемая редкость (индекс как в NEU: 3 EPIC, 4 LEGENDARY). when — условие, при котором питомец актуален. alt — питомцы, которые его заменяют (Golden Dragon сильнее Ender Dragon в бою). place — где питомца берут или где он полезен (узел справочника): режим, который туда не пускает (Stranded), его не получает. Black Cat убран: с 10.11.2026 не даёт Magic Find и Pet Luck (вики Black_Cat_Pet, история 2026/Nov 10). Ender Dragon — с Catacombs 15: новичку он не по карману и не нужен.",
   "pets": [
-    { "type": "ENDER_DRAGON", "tier": 4, "role": "Бой и данжи", "why": "универсальный урон: бонус к силе и крит. урону, стандарт для лучника в данжах", "when": "dungeons", "alt": ["GOLDEN_DRAGON"] },
+    { "type": "ENDER_DRAGON", "tier": 4, "role": "Бой и данжи", "why": "универсальный урон: бонус к силе и крит. урону, стандарт для лучника в данжах", "when": "dungeons", "alt": ["GOLDEN_DRAGON"], "place": "island:combat_3" },
     { "type": "GOLDEN_DRAGON", "tier": 4, "role": "Бой (поздняя игра)", "why": "сильнейший боевой питомец при большом запасе монет в банке; качается до 200 уровня", "when": "late" },
     { "type": "GRIFFIN", "tier": 4, "role": "Mythological Ritual (Diana)", "why": "нужен для событий мэра Diana, один из лучших заработков во время ивента", "when": "combat", "place": "event:diana" },
     { "type": "TIGER", "tier": 4, "role": "Slayers", "why": "свирепость (Ferocity) для слееров и мобов", "when": "slayer" },

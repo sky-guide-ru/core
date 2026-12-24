@@ -180,8 +180,10 @@ export const METHODS = [
       const colls = o.collections || collectionsFromNeu(ctx.items);
       const budget = spendBudget(m, o);
       const list = craftFlips(ctx, { limit: 120, includeForge: false, maxCost: budget, budget, skipSuspicious: true })
-        .filter(f => !f.suspicious && checkCrafttext(f.crafttext, m, colls).ok !== false)
-        .sort((a, b) => b.perHour - a.perHour).slice(0, 3);
+        .map(f => ({ ...f, reqOk: checkCrafttext(f.crafttext, m, colls).ok }))
+        .filter(f => !f.suspicious && f.reqOk !== false)
+        // рецепт с требованием, которое не проверить по профилю (коллекции нет в данных), — после проверенных
+        .sort((a, b) => (b.reqOk === true) - (a.reqOk === true) || b.perHour - a.perHour).slice(0, 3);
       if (!list.length) return null;
       const f = list[0];
       return {
@@ -299,6 +301,10 @@ const WHERE = {
   'galatea-coupons': 'island:foraging_2', 'foraging-galatea': 'island:foraging_2', 'galatea-gather': 'island:foraging_2', 'fish-galatea': 'island:foraging_2',
   'foraging-park': 'island:foraging_1', trapper: 'island:farming_1', jerry: 'island:winter', carnival: 'carnival', 'rift-crafts': 'island:rift',
   matriarch: 'island:crimson_isle', kismet: 'island:dungeon_hub',
+  // темп и дроп этих способов посчитаны по их острову: Ghost в Mist (на Stranded свой Ghost только с Combat 30 — вики
+  // Stranded/Mobs, отдельно не считаем), пул существ Hub и Bayou ловится только там (вики Sea Creatures#Pools;
+  // Bayou на Stranded отключён в 0.25 — вики Stranded, History)
+  'mobs-ghost': 'island:mining_3', 'fish-water': 'island:hub', 'fish-bayou': 'island:fishing_1', 'fish-hollows': 'island:crystal_hollows',
 };
 const whereOf = id => WHERE[id] || (/^(crimson-|kuudra-)/.test(id) ? 'island:crimson_isle' : /^dungeon-/.test(id) ? 'island:dungeon_hub' : null);
 

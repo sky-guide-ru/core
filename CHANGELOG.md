@@ -11,6 +11,7 @@
 - wiki/player, state: без Pet Luck (вики, 0.28).
 - plan: Essence — «зачем» и магазин перков, дроп без вариантов моба; имена NPC у питомцев; npc-facts: Golden Dragon (Dragon's Lair); lib/npc-shop: монеты в рецептах суммой.
 - market: Absorb у Yog Armor по Bestiary (`gearBonuses.perKills`); редкие дропы культур сверх оборота рынка уходят NPC.
+- По независимой проверке: на Stranded закрыты Ghost (Dwarven Mines), пул Hub, Backwater Bayou, рыбалка Crystal Hollows (`whereOf`); `modeAccess.obtainText` — Trials of Fire, Trial of Blue Flames, квест Romero; Zodd внутри Catacombs, Golden Dragon в Crystal Hollows (npc-facts); Ender Dragon Pet с местом; Starter Lava Rod на Stranded снова в плане (Odger через Island NPCs). Booster Cookie: Ironman и Stranded — Special Bazaar, Bingo — шага нет (тест ironman поправлен по вики); Fairy Souls на Stranded не советуются. «Перепродажа NPC» — не больше штук, чем хватает денег; крафт-флипы с непроверяемым требованием — после проверенных; лучший заработок снова видит способы «daily».
 
 ## 0.5.126
 - guides/trees `activeNodes`, `disabledNodes`: действующие перки HotM без выключенных (`toggle_<id>: false`); отсюда берут уровни доход с добычи, Glacite Mineshaft, Titanium Insanium, Miner's Blessing, Quick Forge и Warm Heart. «Как поднять доход» советует включить выключенный перк.

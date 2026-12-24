@@ -60,12 +60,13 @@ test('Ironman: в плане нет покупок на рынке, вместо
   const steps = buildRoadmap(m, ACC, GEAR, { price, obtain });
   for (const s of steps) {
     const text = [s.title, s.why, ...s.how].join(' ');
-    assert.doesNotMatch(text, MARKET, `${s.id}: ${text}`);
+    // исключение — Booster Cookie: Special Bazaar продаёт Ironman только его (вики Ironman, Bazaar#Special_Bazaar)
+    if (s.id !== 'cookie') assert.doesNotMatch(text, MARKET, `${s.id}: ${text}`);
     assert.ok(!s.how.some(h => h.startsWith('Купить: ')), `${s.id}: осталось «Купить:»`);
   }
   const s = byId(steps);
   assert.ok(!s.has('money-idle'), 'продать на рынке нельзя');
-  assert.match(s.get('cookie').how[0], /Community Shop.*Gems/);
+  assert.match(s.get('cookie').how[0], /Bazaar.*только он/);
   assert.equal(s.get('cookie').cost, undefined);
   // Аксессуары: сначала то, что продаёт NPC, потом крафт, потом дроп — а не по цене AH
   const acc = s.get('mp-cheap');
