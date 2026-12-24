@@ -8,6 +8,7 @@ import { quickRules, skillRules, foragingRules, miningRules, gardenRules, riftRu
 import { museumRules } from './lib/rules/museum.js';
 import { petScoreRules, chocolateRules, bingoRules } from './lib/rules/extras.js';
 import { buildMap } from './lib/map.js';
+import { placeClosed } from '../catalog/modes.js';
 import { ru } from '../../i18n/msg.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -121,6 +122,8 @@ function run(ctx) {
   if (ctx.mode?.id === 'island') {
     for (let i = steps.length - 1; i >= 0; i--) if (STRANDED_AWAY.test(steps[i].id)) steps.splice(i, 1);
   }
+  // Museum закрыт на Stranded и Bingo (справочник, feature-facts.json → modeAccess)
+  if (placeClosed('feature:museum', ctx.m?.gameMode)) for (let i = steps.length - 1; i >= 0; i--) if (/^museum-/.test(steps[i].id)) steps.splice(i, 1);
   // Поправка на доступность: шаг, на который надо копить, не может быть «главным сейчас» —
   // сначала то, что делается уже сегодня (скиллы, слееры, дешёвые покупки). Половина всех денег — тоже заметно ниже.
   for (const s of steps) {

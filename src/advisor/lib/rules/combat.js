@@ -292,7 +292,8 @@ export function slayerRules(ctx, add) {
     const tier = Math.min(maxTier, farm?.tier || Math.max(1, top));
     const bosses = Math.ceil(left / bossXp[tier - 1]);
     const questCost = bosses * (costs[tier - 1] || 0);
-    const how = [ru`Где: ${SLAYER_WHERE[key]}`];
+    // Stranded: босса зовут на своём острове — Maddox вызывается через Island NPCs (вики Stranded/NPCs)
+    const how = [ctx.mode?.id === 'island' ? 'Где: свой остров — Maddox the Slayer вызывается через SkyBlock Menu → Island NPCs' : ru`Где: ${SLAYER_WHERE[key]}`];
     if (farm && farm.verdict !== 'proven') { const w = wearLine(farm); if (w) how.push(w); }
     else if (farm?.saved?.[0]?.loadout?.name) how.push(ru`Из твоих наборов сюда лучше всего подходит «${farm.saved[0].loadout.name}»`);
     const nx = plan?.next;

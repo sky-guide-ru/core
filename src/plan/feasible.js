@@ -3,8 +3,9 @@
 // (где падает, с каким шансом, пройдено ли это место), цена входа и редкий исход (Superior — 4% призывов).
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
-import { sourcesFor, eventOf } from '../catalog/modes.js';
-import { MILESTONES } from './graph.js';
+import { sourcesFor, eventOf, placeOf, placeClosed } from '../catalog/modes.js';
+import { profileMode } from '../lib/profile-mode.js';
+import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
 import { ownsItem } from '../advisor/lib/util.js';
@@ -135,7 +136,9 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
   const path = it.labels?.path;
   if (path?.how === 'none' && path.none !== gm) return fail('source', path.why?.[0] || 'обычным путём эту вещь не получить');
   if (depth > 0) { const rq = requiresOk(ctx, item); if (!rq.ok) return rq; }
-  const srcs = sourcesFor(item, getCatalog(), gm).sources;
+  const got = sourcesFor(item, getCatalog(), gm), srcs = got.sources;
+  // все способы вещи — там, куда режим не пускает (Stranded: Forge, Dungeons, другие острова)
+  if (!srcs.length && got.closed > 0) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
   if (!srcs.length) return OK;
   // описание вещи называет событие (Hypixel: «Purchased … during Spooky Festivals»): вся вещь — с события, как бы её потом ни собирали
   const evt = srcs.filter(x => x.kind === 'obtainment').map(eventOf).find(Boolean);
@@ -162,6 +165,12 @@ export const stageIdx = id => {
  */
 export function feasibility(ctx, id, o) {
   const ms = MILESTONES[id] || {};
+  // место цели закрыто режимом профиля (Stranded живёт только на Private Island и в Garden — справочник, modeAccess)
+  const gm0 = (ctx.m || ctx.member || ctx)?.gameMode;
+  const shut = [placeOf(id), ms.branch && placeOf(`branch:${ms.branch}`), ms.place].some(pl => placeClosed(pl, gm0, getCatalog()))
+    // вещь берётся только в закрытых местах (Dark Auction, сундуки Crystal Hollows): все рёбра-источники графа оттуда
+    || (/^item:/.test(id) && SOURCES.some(s => s.to === id) && SOURCES.filter(s => s.to === id).every(s => placeClosed(placeOf(s.from), gm0, getCatalog())));
+  if (shut) return fail('mode', tx`в режиме ${profileMode(gm0).label} сюда не попасть`);
   const si = stageIdx(id);
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);

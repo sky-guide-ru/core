@@ -451,5 +451,71 @@
    "slayerMagicFind": 40,
    "src": "https://hypixelskyblock.minecraft.wiki/w/Aatrox — с 0.27.3 +20 Magic Find, на боссах Slayer вдвое больше; сверено 23.12.2026"
   }
+ },
+ "modeAccess": {
+  "$comment": "Куда пускает режим профиля (game_mode). island = Stranded: только Private Island (island:dynamic) и Garden; NPC других островов — только те, что вызываются через Island NPCs (npc-facts.json strandedMenu); мобы Stranded спавнятся на своём острове (вики Stranded/Mobs). Нет The Forge, Dungeons, Dark Auction, Museum, мэров (Mythological Ritual только в Hub) и Carnival — вики https://hypixelskyblock.minecraft.wiki/w/Stranded, сверено 2026-12-24. bingo: Museum и Dark Auction закрыты (вики Museum, Dark Auction). placeOf — где находится цель плана по началу её id; lore — места из текста «где взять» (поле where способа lore).",
+  "island": {
+   "islands": [
+    "dynamic",
+    "garden"
+   ],
+   "closed": [
+    "feature:forge",
+    "feature:museum",
+    "feature:museum_api",
+    "feature:dark_auction",
+    "event:dark_auction",
+    "event:diana",
+    "feature:dungeon_classes",
+    "carnival"
+   ],
+   "sources": [
+    "forge",
+    "dungeon_chest",
+    "kuudra_chest"
+   ],
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded"
+  },
+  "bingo": {
+   "closed": [
+    "feature:museum",
+    "feature:museum_api",
+    "feature:dark_auction",
+    "event:dark_auction"
+   ],
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Museum"
+  },
+  "placeOf": {
+   "hotm:": "island:mining_3",
+   "feature:hotm_powder": "island:mining_3",
+   "hotf:": "island:foraging_2",
+   "feature:galatea": "island:foraging_2",
+   "catacombs:": "island:dungeon_hub",
+   "floor:": "island:dungeon_hub",
+   "kuudra:": "island:crimson_isle",
+   "crimson:": "island:crimson_isle",
+   "rep:": "island:crimson_isle",
+   "dojo:": "island:crimson_isle",
+   "mob:VANQUISHER_MONSTER": "island:crimson_isle",
+   "feature:rift": "island:rift",
+   "feature:enigma": "island:rift",
+   "slayer:vampire": "island:rift",
+   "slayer_boss:vampire": "island:rift",
+   "mob:SUPERIOR_ENDER_DRAGON_BOSS": "island:combat_3",
+   "branch:dungeons": "island:dungeon_hub",
+   "branch:kuudra": "island:crimson_isle",
+   "branch:rift": "island:rift",
+   "branch:dragons": "island:combat_3"
+  },
+  "lore": {
+   "Catacombs": "island:dungeon_hub",
+   "Kuudra": "island:crimson_isle",
+   "Dark Auction": "feature:dark_auction",
+   "Mythological Event": "event:diana",
+   "Crystal Nucleus": "island:crystal_hollows",
+   "Rift Mirrorverse": "island:rift",
+   "Riftstalker Bloodfiend": "island:rift",
+   "Tree Gifts": "island:foraging_2"
+  }
  }
 }

@@ -16,7 +16,7 @@ import { godActive, godHours } from '../guides/alchemy.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { questStep } from '../catalog/quests.js';
 import { obtainRu } from '../catalog/obtain-text.js';
-import { sourcesFor } from '../catalog/modes.js';
+import { sourcesFor, placeOf, placeClosed } from '../catalog/modes.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem } from '../advisor/lib/util.js';
@@ -101,7 +101,8 @@ export function planView(ctx, opts = {}) {
   const style = !mode.market ? 'farm' : STYLES.includes(opts.style) ? opts.style : 'auto';
   const legacy = (opts.legacy || []).filter(l => !l.done);
   const p = planFor({ ...ctx, legacy }, { max: 40 });
-  const allowed = s => mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id);
+  // место цели закрыто режимом (Stranded: только Private Island и Garden — Dungeons, Crystal Hollows, Forge, Museum): цели нет совсем
+  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode);
   const edges = goalEdges();
   const doneIds = new Set();
   const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
@@ -286,7 +287,7 @@ export function planView(ctx, opts = {}) {
     const mm = /^floor:M(\d)$/.exec(gid);
     if (mm) { let r = null; try { r = masterReadiness(m, +mm[1]); } catch { r = null; } if (r?.verdict === 'early') { skip(s, 'power', r.checks.find(c => !c.ok)?.text || 'пока рано'); return false; } }
     const f = feasibility(ctx, gid, fo);
-    if (!f.ok) { if (f.kind !== 'past') skip(s, f.kind, f.reason); return false; }
+    if (!f.ok) { if (f.kind !== 'past' && f.kind !== 'mode') skip(s, f.kind, f.reason); return false; }
     return true;
   };
   const seenId = new Set();
