@@ -17,6 +17,7 @@ import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { questStep } from '../catalog/quests.js';
 import { obtainRu } from '../catalog/obtain-text.js';
 import { sourcesFor, placeOf, placeClosed } from '../catalog/modes.js';
+import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem } from '../advisor/lib/util.js';
@@ -114,7 +115,11 @@ export function planView(ctx, opts = {}) {
   const legacy = (opts.legacy || []).filter(l => !l.done);
   const p = planFor({ ...ctx, legacy }, { max: 40 });
   // место цели закрыто режимом (Stranded: только Private Island и Garden — Dungeons, Crystal Hollows, Forge, Museum): цели нет совсем
-  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode);
+  // броня для данжей по классу Dungeons (справочник armor-facts → classes, plan/ladders.js): ступень не по пути класса — не шаг
+  // (магу и танку не Superior Dragon и Shadow Assassin), сет класса — только этому классу; без класса — общая лестница
+  const myCls = (c => (CLASS_GEAR_FACTS[c] ? c : ''))(String(m.dungeons?.selectedClass || '').toLowerCase());
+  const offClass = id => { const ms = MILESTONES[id]; return !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
+  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
   const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
@@ -128,7 +133,7 @@ export function planView(ctx, opts = {}) {
   const canDo = k => { if (!feasMemo.has(k)) { let r = true; try { r = feasibility(ctx, k, { ...fo, me: fo.me + 0 }).ok || feasibility(ctx, k, fo).kind === 'source'; } catch { r = true; } feasMemo.set(k, r); } return feasMemo.get(k); };
   // ребро-источник считается «открывает» только когда источник даёт саму вещь цели, а не ингредиент где-то в её рецепте
   const ownSource = e => { if (e.kind !== 'source') return true; const ms = MILESTONES[e.to] || {}; const own = new Set([...(ms.items || []), ...(ms.item ? [ms.item] : []), ...(ms.pet ? [ms.pet] : []), ...(/^item:/.test(e.to) ? [e.to.slice(5), e.to.slice(5).split(';')[0]] : [])]); return !e.via || own.has(e.via); };
-  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && near(e.to) && ownSource(e) && canDo(e.to)).map(e => e.to);
+  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && !offClass(e.to) && near(e.to) && ownSource(e) && canDo(e.to)).map(e => e.to);
   const sameFamily = (a, b) => a.split(':')[0] === b.split(':')[0] && /^(catacombs|skill|slayer|hotm|hotf|garden|slayer_boss|floor)/.test(a);
 
   // цена: предметы цели по живым ценам (вещь цели или набор из milestone.buy, например 8 Summoning Eye)
@@ -222,7 +227,7 @@ export function planView(ctx, opts = {}) {
     const leg = legacyFor(s.forGoal || s.id, legacy);
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
     const ruleLeg = MILESTONES[s.forGoal || s.id]?.check?.rule && leg ? leg : null; // цель-правило: название и «зачем» считает старый расчёт по профилю (конкретные числа)
-    const own = ruleLeg?.why || (s.why || []).find(w => !w.to || !skippedIds.has(w.to))?.why;
+    const own = ruleLeg?.why || (s.why || []).find(w => !w.to || (!skippedIds.has(w.to) && !offClass(w.to)))?.why;
     const hard = (a, b) => edges.some(e => e.from === a && e.to === b && e.kind !== 'opens');
     const hardKids = new Set(edges.filter(e => e.from === (s.forGoal || s.id) && e.kind !== 'opens').map(e => e.to));
     const useful = kids(s.forGoal || s.id).filter(k => hardKids.has(k)).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
