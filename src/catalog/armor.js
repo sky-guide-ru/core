@@ -18,8 +18,30 @@ export const KUUDRA_TIERS = F.kuudra.tiers.map(({ prestige, emissaryKey, run, ..
 /** Факты прохождения по тиру (вики, Kuudra): опыт SkyBlock за первую победу, секунд на волну, очки Kuudra Collection, фаз в бою */
 export const KUUDRA_RUN_FACTS = Object.fromEntries(F.kuudra.tiers.map(t => [t.key, { ...t.run }]));
 
-/** Ключ входа у эмиссара фракции по тиру: tier → [монеты, Enchanted Red Sand] (вики) */
-export const KUUDRA_KEY_COST = Object.fromEntries(F.kuudra.tiers.map(t => [t.key, [...t.emissaryKey]]));
+// Kuudra Key у Emissary — единственная таблица на весь сайт: Заработок, гайды Kuudra и Crimson Isle, советы и источники справочника (build.js)
+const KEY_STARS = { id: 'CORRUPTED_NETHER_STAR', count: 2 }; // в игре называется Nether Star
+const keyInputs = (t, e) => [{ id: e.item, count: t.emissaryKey[1] }, { ...KEY_STARS }];
+
+/** Emissary каждой фракции: { npc, name, item } — item: за какую вещь (вместе с монетами и 2 Nether Star) он продаёт ключи; продаёт только своей фракции */
+export const KUUDRA_EMISSARY = Object.fromEntries(Object.entries(F.kuudra.emissary).map(([k, e]) => [k, { ...e }]));
+
+/** Скидка Emissary с монет в процентах по репутации с его фракцией */
+export const emissaryDiscount = rep => F.kuudra.emissaryDiscount.reduce((pct, [need, p]) => (Number(rep) >= need ? p : pct), 0);
+
+/**
+ * Ключ тира у Emissary фракции: { npc, list — монеты по списку, pct — скидка, coins — монеты со скидкой, inputs }.
+ * Продают его с репутации тира у этой же фракции, поэтому скидка не меньше той, что даёт сама эта репутация.
+ */
+export function kuudraKeyOffer(tier, faction, rep = 0) {
+  const t = F.kuudra.tiers.find(x => x.key === tier);
+  if (!t) return null;
+  const e = KUUDRA_EMISSARY[faction] || KUUDRA_EMISSARY.barbarians;
+  const pct = emissaryDiscount(Math.max(Number(rep) || 0, t.rep));
+  return { npc: e.npc, list: t.emissaryKey[0], pct, coins: Math.round(t.emissaryKey[0] * (100 - pct) / 100), inputs: keyInputs(t, e) };
+}
+
+/** Те же ключи по цене списка для источников npc_shop: «вещь|NPC» → { coins, inputs } (NEU снимает цены в игре, где скидка уже вычтена) */
+export const KUUDRA_KEY_SHOP = Object.fromEntries(F.kuudra.tiers.flatMap(t => Object.values(KUUDRA_EMISSARY).map(e => [`${t.keyId}|${e.npc}`, { coins: t.emissaryKey[0], inputs: keyInputs(t, e) }])));
 
 /** Регулярное выражение id части брони Kuudra: [тир_]СЕМЕЙСТВО_СЛОТ; группы — префикс, семейство, слот */
 export const KUUDRA_ARMOR_RE = new RegExp(`^(${F.kuudra.tiers.map(t => t.prefix).filter(Boolean).join('|')})?(${F.kuudra.families.map(f => f.base).join('|')})_(${SLOTS.join('|')})$`);

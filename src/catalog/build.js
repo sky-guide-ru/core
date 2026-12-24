@@ -18,11 +18,12 @@ import { researchReasons } from './research.js';
 import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
 import { patchEdges } from './facts.js';
+import { KUUDRA_KEY_SHOP } from './armor.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 // Когда и чем число сверено с самой вики (не с нашим справочником); пересборка справочника сверкой не считается
 const VERIFIED = JSON.parse(fs.readFileSync(new URL('./data/verification.json', import.meta.url), 'utf8'));
-const SHOP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8'));
+const SHOP_FACTS = { ...JSON.parse(fs.readFileSync(new URL('./data/shop-facts.json', import.meta.url), 'utf8')), ...KUUDRA_KEY_SHOP };
 const CRAFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/craft-facts.json', import.meta.url), 'utf8'));
 const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mob-facts.json', import.meta.url), 'utf8'));
 const CRIMSON_FACTS = JSON.parse(fs.readFileSync(new URL('./data/crimson-facts.json', import.meta.url), 'utf8'));
@@ -199,7 +200,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const s of neuSrc) if (s.kind === 'drop' && !s.req) { const r = wikiReq.get(`${resolve(s.output) || s.output}|${s.by}`); if (r) s.req = r; }
   // Ручные поправки дропа (data/drop-facts.json): количество, шанс или требование, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'drop') { const f = DROP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, f); }
-  // Ручные поправки цен у NPC (data/shop-facts.json): состав и монеты, сверенные с вики
+  for (const s of wk.sources) if (s.kind === 'kuudra_chest') { const f = DROP_FACTS[`${s.output}|${s.where}`]; if (f) Object.assign(s, f); }
+  // Ручные поправки цен у NPC (data/shop-facts.json) и ключи Kuudra (armor-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
   // Рецепты, изменённые в игре раньше, чем в NEU (data/craft-facts.json, вики)
   for (const s of neuSrc) if (s.kind === 'craft') {

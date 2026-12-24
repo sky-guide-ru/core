@@ -4,7 +4,19 @@
 import fs from 'node:fs';
 
 const MANUAL = JSON.parse(fs.readFileSync(new URL('./data/id-aliases.json', import.meta.url), 'utf8'));
-delete MANUAL.$comment;
+for (const k of Object.keys(MANUAL)) if (k.startsWith('$')) delete MANUAL[k];
+
+const SHARD_PRODUCTS = new Map(Object.entries(MANUAL).filter(([raw]) => raw.startsWith('SHARD_')).map(([raw, id]) => [id, raw]));
+/**
+ * Товар Bazaar для осколка. NEU хранит осколок по атрибуту (ATTRIBUTE_SHARD_BLAZING_RESISTANCE;1), а Bazaar продаёт по мобу:
+ * «Bezal Shard» → SHARD_BEZAL. У переименованных мобов товар зовётся по-старому — data/id-aliases.json.
+ * @param {{ id: string, name: string }} card карточка справочника (kind: 'shard')
+ */
+export const shardProduct = card => SHARD_PRODUCTS.get(card.id)
+  || `SHARD_${String(card.name).replace(/§./g, '').replace(/ Shard$/, '').toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`;
+
+/** Обратно: карточка осколка по товару Bazaar, если моб в названии карточки зовётся иначе (SHARD_BURNINGSOUL — Inferno Demonlord Shard); иначе null */
+export const shardCard = product => (String(product).startsWith('SHARD_') && MANUAL[product]) || null;
 
 /** Узел графа для вещи */
 export const itemNode = id => `item:${id}`;

@@ -62,7 +62,6 @@
  "перчатки": "gloves",
  "Надень Equipment из Wardrobe: пусто {0} из 4": "Wear Equipment from your Wardrobe: {0} of 4 slots empty",
  "Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Вещи для этих слотов у тебя уже есть.": "Necklace, cloak, belt and gloves give stats just like armor. You already have items for these slots.",
- "Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle": "Cheap start for combat: Molten from Kuudra chests (needs Combat 22) or Black Belt from the Dojo on Crimson Isle",
  "Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров": "For each activity, its own set: the Equipment block in the Mining, Farming, Fishing, Dungeons and slayer guides",
  "магия": "magic",
  "поддержка": "support",
@@ -78,5 +77,12 @@
  " Магу урон способностей даёт Intelligence: у {0} +{1}, у {2} {3}.": " A mage's ability damage comes from Intelligence: {0} has +{1}, {2} has {3}.",
  " Танку нужна живучесть: у {0} {1} Health и {2} Defense, у {3} — {4} и {5}.": " A tank needs survivability: {0} has {1} Health and {2} Defense, {3} has {4} and {5}.",
  " Дальше — {0} (~{1}), когда хватит денег.": " Next: {0} (~{1}), once you have the coins.",
- "{0} оставь для зачистки: свой сет танк надевает на босса": "Keep {0} for clearing: a tank wears its own set for the boss"
+ "{0} оставь для зачистки: свой сет танк надевает на босса": "Keep {0} for clearing: a tank wears its own set for the boss",
+ "Для боя купи Molten на Auction House: каждая часть даёт Strength, Health и Defense": "For combat buy Molten on the Auction House: each piece gives Strength, Health and Defense",
+ "Для боя начни с Ender: на End Island его статы удваиваются": "For combat start with Ender: its stats are doubled on the End Island",
+ "Под занятие — свой набор: блок Equipment в гайдах Farming, Fishing и слееров": "For each activity, its own set: the Equipment block in the Farming, Fishing and slayer guides",
+ "Пояс можно получить и бесплатно: White Belt — первая награда Dojo на Crimson Isle, от очков он растёт до Black Belt": "You can also get a belt for free: the White Belt is the first Dojo reward on the Crimson Isle, and with points it grows up to the Black Belt",
+ " на каждую": " each",
+ "До Combat 12 подойдёт Arachne's Equipment, требований у него нет. Arachne's Keeper в Spider's Den бей мечом: стрелы и магия на него не действуют": "Before Combat 12, use Arachne's Equipment: it has no requirements. Hit Arachne's Keeper in the Spider's Den with a sword, since arrows and magic don't hurt it",
+ "С Combat 12 — Ender с мобов The End: статы как у полного набора Arachne's, а на End Island удваиваются": "From Combat 12, get Ender from mobs in The End: the same stats as a full Arachne's set, and they double on the End Island"
 }

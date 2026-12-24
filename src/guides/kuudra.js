@@ -99,7 +99,7 @@ export function build(m, ctx) {
   const V = v1 ? {
     stats: kuudraStatsView({ rep, faction, k, highest, nextTier: KUUDRA_TIERS.find(t => rep < t.rep) || null }),
     tiers: tiersView(ctx, { k, waves: c.kuudraWaves || {}, rep, combat, faction: c.faction, isOpen: open, nextTierI }),
-    keys: keysView(ctx, { faction: c.faction, rep }),
+    keys: keysView(ctx, { faction: c.faction }),
     armor: armorView(ctx, { armor, mySet: guest ? null : mySet, S: ctx.adv?.power ? powerBase(ctx.adv.power) : null }),
     upgrades: upgradesView(ctx, { armor, mySet, combat, done: i => done(KUUDRA_TIERS[i]) }),
     stages: kuudraStages(ctx, { here, hereLabel: here ? tx`лучший тир: ${KUUDRA_TIERS[highest].name}` : '' }),
@@ -110,8 +110,8 @@ export function build(m, ctx) {
   const view = (sec, v) => (v ? { ...sec, view: v } : sec);
   const tileRows = v => (v?.items || []).map(t => [t.name, (t.facts || []).map(f => tx`${f[0]}: ${f[1]}`).join('; ') || t.text || '']);
   const entryText = [
-    'Первый заход на Basic — по квесту Elle на Crimson Isle. Дальше вход через Kuudra Gatekeeper в Forgotten Skull или Party Finder, команда до 4 игроков.',
-    'После победы стоят два сундука: бесплатный с Crimson Essence и платный, который открывается ключом своего тира.',
+    'Первый заход на Basic — в конце сюжета фракции: Elle ведёт к Kuudra из Forgotten Skull. После победы тир выбирают у Crag в Forgotten Skull или Dungeon Hub либо в Party Finder, команда до 4 игроков.',
+    'После победы стоят два сундука: бесплатный с Crimson Essence и платный, который открывается ключом своего тира. Лут платного видно до оплаты: трать ключ, только если лут дороже. Неоткрытый сундук 72 часа хранит Vesuvius в Forgotten Skull.',
     'Каждая победа идёт в Kuudra Collection: Basic даёт 1 очко, Infernal — 5. Коллекция открывает питомца Kuudra и улучшения Kuudra Chunk.',
   ];
 
@@ -123,7 +123,7 @@ export function build(m, ctx) {
     sections: [
       ...(v1 ? [{ kind: 'table', title: 'Kuudra в цифрах', columns: ['', ''], rows: V.stats.tiles.map(t => [t.label, String(t.text ?? t.value)]), view: V.stats }] : []),
       view({ kind: 'table', news: 'tiers', title: 'Тиры Kuudra', note: 'Репутация засчитывается любой фракции (Mages или Barbarians). Каждый тир требует победы на предыдущем; Hot — ещё и основной квест Crimson Isle.', columns: ['Тир', 'Репутация', 'Combat для брони', 'Статус', 'Лучшая волна'], rows: tierRows, current: nextTierI >= 0 ? nextTierI : undefined },
-        V.tiers && { ...V.tiers, note: 'Вход, лут и Crimson Essence — из справочника, шансы сверены с вики. Нажми «Лут платного сундука», чтобы увидеть шансы и цены.' }),
+        V.tiers && { ...V.tiers, note: 'Вход, лут и Crimson Essence — из справочника. Шансы — оценка вики, официально не подтверждены. Нажми «Лут платного сундука», чтобы увидеть шансы и цены.' }),
       view({ kind: 'text', news: 'entry', title: 'Как попасть и что в конце', text: entryText }, v1 && linesView(entryText, ['Вход', 'Сундуки', 'Kuudra Collection'])),
       ...(v1 ? [
         { kind: 'table', news: 'fight', title: 'Как проходит бой', columns: ['Фаза', 'Что делать'], rows: tileRows(phasesView()), view: { ...phasesView(), note: 'Basic и Hot — три фазы. С Burning добавляется желудок Kuudra, на Infernal — пятая фаза в логове.' } },
@@ -144,7 +144,7 @@ export function build(m, ctx) {
       ...(V.stages ? [{ kind: 'table', news: 'kuudra-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Kuudra, броня тиров и то, что делают из лута. ✓ — уже есть у тебя.' } }] : []),
       ...(V.uses ? [{ kind: 'table', news: 'uses', title: 'Куда идёт лут', columns: ['Материал', 'Что из него делают'], rows: tileRows(V.uses), view: { ...V.uses, note: 'На каждый материал — на что он тратится. Нажми на плитку, чтобы открыть карточку.' } }] : [
         { kind: 'table', title: 'Ценный лут', note: 'Текущие цены.', columns: ['Предмет', 'Цена'], rows: loot.map(l => [{ text: nice(ctx, l.id), item: l.id }, l.p ? fmtCoins(l.p) : '—']) }]),
-      ...(income.length || V.money ? [{ kind: 'text', news: 'money', title: 'Заработок на Kuudra', text: income.length ? income : ['Доход считается по платному сундуку тира.'], ...(V.money ? { view: { ...V.money, note: 'Сколько в среднем приносит один платный сундук: шанс каждой вещи на её цену, плюс Crimson Essence, минус ключ. Цены живые.' } } : {}) }] : []),
+      ...(income.length || V.money ? [{ kind: 'text', news: 'money', title: 'Заработок на Kuudra', text: income.length ? income : ['Доход считается по платному сундуку тира.'], ...(V.money ? { view: { ...V.money, note: 'Сколько в среднем приносит один заход: Crimson Essence из бесплатного сундука и лут платного минус ключ, если лут дороже ключа. Цены живые.' } } : {}) }] : []),
     ],
   };
 }

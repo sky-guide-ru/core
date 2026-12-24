@@ -1,12 +1,12 @@
 // Dungeons, слееры, Crimson Isle и Kuudra.
 import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
-import { KUUDRA_TIERS } from '../../../catalog/armor.js';
+import { KUUDRA_TIERS, KUUDRA_EMISSARY } from '../../../catalog/armor.js';
 import { FLOOR_CATA } from '../../../catalog/nodes/progress.js';
 import { fmtCoins, fmtNum, plural, hasItem } from '../util.js';
-import { dojoState } from '../../../guides/crimson-data.js';
+import { BELTS, dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';
 import { slayerPlan, VERDICT_RU, secText } from '../../../calc/slayer-ready.js';
-import { QUEST_COST, SLAYER_BOSSES } from '../../../calc/slayer-bosses.js';
+import { QUEST_COST, SLAYER_BOSSES, slayerDamageRule } from '../../../calc/slayer-bosses.js';
 const SLAYER_DPS = Object.fromEntries(Object.entries(SLAYER_BOSSES).map(([k, b]) => [k, b.tiers.map(t => t.dps)]));
 import { kitText } from '../../../calc/kit.js';
 import { timecharmStatus, riftItems } from '../../../rift/index.js';
@@ -19,6 +19,8 @@ export const MASTER_REQ = floorReq('M');
 // Обычные этажи (справочник, catalog/nodes/progress.js): Entrance — Combat 15, F1–F7 — уровень Catacombs; этаж открывается и победой на предыдущем
 export const FLOOR_REQ = floorReq('F');
 export { KUUDRA_TIERS };
+// Полный опыт идёт выбранному классу, за классы сокомандников — по сниженной ставке (вики Dungeoneering); класс меняют в стартовой комнате (вики Catacombs)
+const CLASS_XP = 'В стартовой комнате выбери класс, который качаешь: полный опыт получает только он';
 const SLAYER_ORDER = ['zombie', 'spider', 'wolf', 'enderman', 'blaze', 'vampire'];
 const SLAYER_WHERE = {
   zombie: 'Hub → Graveyard или Crypts',
@@ -102,11 +104,11 @@ export function dungeonRules(ctx, add) {
     const r = masterReadiness(ctx.m, next, ctx.power);
     const gaps = r.checks.filter(c => !c.ok).map(c => c.text);
     const ehpLine = r.ehp ? ru` EHP в данже примерно ${fmtNum(r.ehp)}.` : '';
-    // M1 и M2 — ступенька: опыта меньше, чем на F7 (10k и 15k против 30k), лут как у F4 и F5.
-    // Смысл в том, что они открывают M3, где начинаются Master Stars и опыт больше, чем на F7.
+    // M1 и M2 — ступенька: опыта меньше, чем на F7 (10k и 15k против 30k). Смысл в том, что они открывают M3, где начинаются
+    // Master Stars и опыт больше, чем на F7. О деньгах не говорим: заход короче, и в час они не беднее F7 — это считает «Заработок»
     const stepping = next <= 2;
     const why = stepping
-      ? ru`Catacombs ${cata}, F7 пройден ${f7} ${plural(f7, 'раз', 'раза', 'раз')}. M${next} даёт меньше опыта Catacombs, чем F7 (${next === 1 ? '10 000' : '15 000'} против 30 000), и лут слабее. Его проходят ради доступа к M3: Master Stars падают начиная с M3, и опыта там уже больше, чем на F7.`
+      ? ru`Catacombs ${cata}, F7 пройден ${f7} ${plural(f7, 'раз', 'раза', 'раз')}. M${next} даёт меньше опыта Catacombs, чем F7 (${next === 1 ? '10 000' : '15 000'} против 30 000). Его проходят ради доступа к M3: Master Stars падают начиная с M3, и опыта там уже больше, чем на F7.`
       : ru`Catacombs ${cata}, M${next - 1} пройден. M${next} даёт больше опыта Catacombs, чем F7, и ценный лут: ${MASTER_STAR_BY_FLOOR[next] ? tx`${MASTER_STAR_BY_FLOOR[next]}, ` : ''}Recombobulator 3000, дорогие книги.`;
     if (r.verdict === 'early') {
       add({
@@ -146,7 +148,7 @@ export function dungeonRules(ctx, add) {
       why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${next ? ru`, а ${next[1]} открывает новый Master-этаж` : ''}.`,
       how: [
         unlocked.filter(f => f >= 3).length ? ru`Лучший опыт сейчас: M${unlocked[unlocked.length - 1]} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
-        'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
+        CLASS_XP,
       ],
       payoff: next ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
       link: 'dungeons',
@@ -168,9 +170,11 @@ export function dungeonRules(ctx, add) {
         title: ru`Качай Catacombs до ${need}: откроет F${nextF}`,
         why: ru`Сейчас Catacombs ${cata}, осталось ${fmtNum(left)} опыта до ${cata + 1}. ${best ? ru`Пройден F${best}` : 'Этажи ещё не пройдены'}: F${nextF} пускает с Catacombs ${need}.`,
         how: [
-          best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта` : 'Начни с Entrance: вход в Dungeon Hub, группа через Party Finder (в одиночку пускают после F3: Saul\'s Recommendation отдать Mort)',
+          best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта`
+            : ctx.mode?.id === 'bingo' ? 'Начни с Entrance: вход в Dungeon Hub, группа на Bingo не нужна'
+              : 'Начни с Entrance: вход в Dungeon Hub, группа через Party Finder (в одиночку пускают после F3: Saul\'s Recommendation отдать Mort)',
           gearLine,
-          'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
+          CLASS_XP,
         ],
         payoff: ru`Доступ к F${nextF}`,
         link: 'dungeons',
@@ -183,7 +187,7 @@ export function dungeonRules(ctx, add) {
         how: [
           ru`Dungeon Hub → Party Finder (или вход в Catacombs) → F${nextF}`,
           gearLine,
-          'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
+          CLASS_XP,
         ],
         payoff: ru`Опыт Catacombs и лут F${nextF}`,
         link: 'dungeons',
@@ -338,7 +342,8 @@ export function slayerRules(ctx, add) {
         if (w && w !== wearLine(farm)) how.push(ru`Для T${nx.tier}: ${wearLine(nx, true)}`);
       }
     }
-    if (key === 'zombie' && (tier === 5 || nx?.tier === 5) && sl.level >= 7) how.push('T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT');
+    const t5 = (tier === 5 || nx?.tier === 5) && sl.level >= 7 && slayerDamageRule(key)?.t5;
+    if (t5) how.push(t5);
     how.push(doneTiers.length ? ru`Твои победы: ${doneTiers.map(t => tx`T${t}: ${sl.kills[t]}`).join(', ')}` : 'Начни с T1–T2, потом поднимай тир');
     if (aatrox) how.push('Сейчас мэр Aatrox: перк Slayer XP Buff даёт +25% опыта слееров');
     const tierWord = farm && farm.verdict !== 'proven' && farm.tier > top ? ru` T${tier} по твоим статам ${VERDICT_RU[farm.verdict]}, а опыта за босса больше.` : '';
@@ -370,11 +375,13 @@ export function crimsonRules(ctx, add) {
     add({
       id: 'crimson-faction', cat: 'Crimson Isle и Kuudra', priority: 60, effort: 'часы',
       title: 'Открой Crimson Isle и выбери фракцию',
-      why: 'Без фракции нет квестов репутации, а без репутации не открываются тиры Kuudra.',
-      how: ['На Crimson Isle ведёт лаунчпад в глубине Spider\'s Den (нужен Combat 22)', 'Mages (Scarleton) или Barbarians (Dragontail): на тиры Kuudra засчитывается репутация любой. Сменить можно у Elle, но репутация сгорит'],
+      why: 'Фракция открывает Kuudra: Basic — по её сюжету, Hot и выше — за репутацию из её квестов.',
+      how: ['На Crimson Isle ведёт лаунчпад в глубине Spider\'s Den (нужен Combat 22)', 'Поговори с Elle и начни её сюжет: он приведёт к Mages (Scarleton) или Barbarians (Dragontail)', 'На тиры Kuudra засчитывается репутация любой фракции. Сменить её можно у Elle, репутация у каждой своя'],
     });
     return;
   }
+
+  const em = KUUDRA_EMISSARY[c.faction] || KUUDRA_EMISSARY.barbarians;
 
   // Своя броня Kuudra: следующий тир можно надеть только после прохождения Kuudra этого тира.
   // Пока тир не пройден, шаг улучшения брони не показываем — говорим здесь, что сначала нужно пройти тир
@@ -398,46 +405,50 @@ export function crimsonRules(ctx, add) {
     title: total < 20
       ? ((k[farmTier.key] || 0) > 0 ? ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, фарми ${farmTier.name}` : ru`Kuudra: всего ${total} ${plural(total, 'заход', 'захода', 'заходов')}, пройди ${farmTier.name}`)
       : ((k[farmTier.key] || 0) >= 10 ? ru`Kuudra: фарми ${farmTier.name}` : ru`Kuudra: переходи на ${farmTier.name}`),
-    why: ru`Репутация фракции ${fmtNum(rep)}: открыты ${unlocked.map(t => t.name).join(', ')}.${nextLocked ? ru` Для ${nextLocked.name} нужно ${fmtNum(nextLocked.rep)} репутации.` : ''} Kuudra — стабильный заработок: броня, атрибуты, Kuudra Teeth и эссенция Crimson, а ещё основа для улучшения брони Kuudra.`,
+    why: ru`Репутация фракции ${fmtNum(rep)}: открыты ${unlocked.map(t => t.name).join(', ')}.${nextLocked ? ru` Для ${nextLocked.name} нужно ${fmtNum(nextLocked.rep)} репутации.` : ''} Из сундуков идут броня, Attribute Shards, Kuudra Teeth и Crimson Essence: ${ctx.market ? 'на продажу и на улучшение брони Kuudra' : 'на улучшение брони Kuudra'}.`,
     how: [
-      // вики Kuudra_Keys: Emissary продаёт за монеты, Enchanted Red Sand и 2 Nether Star; 4 ключа → 1 ключ тира выше;
-      // Basic и Hot падают с мини-боссов Crimson Isle; все тиры — Treasure лавовой рыбалки Crimson Isle
-      'Платный сундук открывается Kuudra Key своего тира: у Mage или Barbarian Emissary за монеты, Enchanted Red Sand и 2 Nether Star, крафтом из 4 ключей тира ниже; Basic и Hot ещё падают с мини-боссов, а все тиры — из Treasure лавовой рыбалки на Crimson Isle. Сверяй цену ключа с ценой лута',
+      // у каждой фракции свой Emissary и своя вещь (catalog/armor.js); 4 ключа → 1 ключ тира выше, Basic и Hot падают
+      // с мини-боссов Crimson Isle, все тиры — GREAT CATCH лавовой рыбалки там же (вики Kuudra_Keys)
+      ru`Платный сундук открывается Kuudra Key своего тира. Его продаёт ${em.name}: монеты (за репутацию дешевле до 20%), ${ctx.name?.(em.item) || em.item} и 2 Nether Star. Лут видно до оплаты: ${ctx.market ? 'открывай, только если он дороже ключа' : 'открывай, только если в нём есть нужное'}`,
+      'Ключ ещё крафтится из 4 ключей тира ниже; Basic и Hot падают с мини-боссов Crimson Isle, любой тир — редкий улов лавовой рыбалки там же',
       ...(moneyLine ? [moneyLine] : []),
       ru`Прохождения по тирам: ${KUUDRA_TIERS.map(t => tx`${t.name} ${k[t.key] || 0}`).join(', ')}`,
       nextLocked ? ru`Репутацию проще всего добрать ежедневными квестами фракции (${fmtNum(nextLocked.rep - rep)} до ${nextLocked.name})` : 'Все тиры открыты — фарми максимальный тир, который проходишь стабильно',
       ...(armorWait && rep >= nextArmor.rep ? [armorWait] : []),
     ],
     items: ['KUUDRA_TEETH', 'ESSENCE_CRIMSON'],
-    payoff: 'Регулярный доход и материалы для брони Kuudra',
+    payoff: ctx.market ? 'Регулярный доход и материалы для брони Kuudra' : 'Материалы для брони Kuudra',
     link: 'crimson',
   });
 
   if (nextLocked && rep < nextLocked.rep) {
+    // Деньги — довод, только если «Заработок» считает следующий тир выгоднее всех открытых: так только у Infernal
+    const bestOpen = Math.max(0, ...unlocked.map(incomeOf)), ahead = incomeOf(nextLocked);
     add({
       id: 'crimson-rep', cat: 'Crimson Isle и Kuudra', priority: armorWait && rep < nextArmor.rep ? 60 : 46, effort: 'часы',
       title: ru`Добери репутацию до ${fmtNum(nextLocked.rep)}: откроет Kuudra ${nextLocked.name}`,
-      why: ru`Сейчас ${fmtNum(rep)} репутации (${c.faction === 'mages' ? 'Mages' : 'Barbarians'}). Высокие тиры Kuudra дают в разы более дорогой лут.`,
+      why: ru`Сейчас ${fmtNum(rep)} репутации (${c.faction === 'mages' ? 'Mages' : 'Barbarians'}). Броню Kuudra тира ${nextLocked.name} можно надеть только после победы на нём.${bestOpen && ahead > bestOpen * 1.1 ? ru` Денег он приносит больше открытых: ~${fmtCoins(ahead)}/ч против ~${fmtCoins(bestOpen)}/ч (раздел «Заработок»).` : ''}`,
       how: ['До 5 квестов фракции в день на доске в Community Center своего города', 'Типы квестов: мини-босс, принести предметы, рыбалка, спасение, Dojo, Kuudra', ...(armorWait && rep < nextArmor.rep ? [armorWait] : [])],
       link: 'crimson',
     });
   }
 
-  const dojo = dojoState(c.dojo);
+  const dojo = dojoState(c.dojo), nextBelt = BELTS.find(b => b.points > dojo.total);
   if (dojo.tried > 0 && dojo.tried < 7) {
     add({
       id: 'crimson-dojo', cat: 'Crimson Isle и Kuudra', priority: 22, effort: 'минуты',
       title: ru`Пройди все испытания Dojo (${dojo.tried}/7)`,
       why: 'Пояс Dojo — отдельный слот экипировки, а квесты фракции «Dojo» требуют минимальный ранг.',
-      how: [ru`Не пройдены: ${dojo.tests.filter(t => !t.tried).map(t => t.name).join(', ')}`, 'Вход с пустым инвентарём и без питомца'],
+      how: [ru`Не пройдены: ${dojo.tests.filter(t => !t.tried).map(t => t.name).join(', ')}`, 'Перед испытанием сними броню и убери всё из инвентаря, питомцы в Dojo отключены'],
       link: 'crimson',
     });
-  } else if (dojo.tried === 7 && dojo.sRanks < 7) {
-    const w = dojo.tests.filter(t => t.rank !== 'S').sort((a, b) => a.points - b.points)[0];
+  } else if (dojo.tried === 7 && nextBelt) {
+    // Пояс дают за сумму лучших результатов, очки сверх 1 000 тоже считаются (вики Dojo): S во всех испытаниях не нужен
+    const w = [...dojo.tests].sort((a, b) => a.points - b.points)[0];
     add({
       id: 'crimson-dojo', cat: 'Crimson Isle и Kuudra', priority: 18, effort: 'минуты',
       title: ru`Dojo: подтяни ${w.name} (${fmtNum(w.points)}, ранг ${w.rank})`,
-      why: ru`S-рангов ${dojo.sRanks}/7. Чёрный пояс — это S во всех семи испытаниях.`,
+      why: ru`В сумме ${fmtNum(dojo.total)} очков, до ${nextBelt.name} Belt ещё ${fmtNum(nextBelt.points - dojo.total)}. Он даёт ${nextBelt.stats}.`,
       how: [w.tip],
       link: 'crimson',
     });

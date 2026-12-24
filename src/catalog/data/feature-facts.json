@@ -551,6 +551,7 @@
   },
   "obtainText": {
    "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero)",
+   "Ender Nodes": "island:combat_3",
    "Trial of Fire": "island:foraging_1",
    "Trial of Blue Flames": "island:foraging_2",
    "Romero": "island:foraging_1",

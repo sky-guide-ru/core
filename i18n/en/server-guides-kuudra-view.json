@@ -110,7 +110,6 @@
  "{0} в бесплатном сундуке{1}": "{0} in the free chest{1}",
  ", ещё {0} в платном": ", plus {0} in the paid one",
  "{0}–{1} шт.": "{0}–{1} pcs",
- "{0}{1} · цена ~{2} · в среднем ~{3} с сундука": "{0}{1} · price ~{2} · ~{3} per chest on average",
  "Strength у сета нет: урон стрел поднимают стаки Hydra Strike, по статам с Necron's Armor его не сравнить.": "The set has no Strength: Hydra Strike stacks raise arrow damage, so it cannot be compared with Necron's Armor by stats.",
  "У сетов Wither нет Mending: это отдельная роль поддержки.": "Wither sets have no Mending: this is a separate support role.",
  "{0} на Basic → {1} на Infernal": "{0} at Basic → {1} at Infernal",
@@ -125,5 +124,17 @@
  "ещё {0} {1} на частях сета: {2} Crimson Essence{3}": "{0} more {1} on the set pieces: {2} Crimson Essence{3}",
  "все части на 10★, можно делать prestige": "all pieces are at 10★, ready to prestige",
  "Носить {0}": "Wearing {0}",
- "Combat {0}: {1} · победа на Kuudra {2}: {3}": "Combat {0}: {1} · Kuudra {2} win: {3}"
+ "Combat {0}: {1} · победа на Kuudra {2}: {3}": "Combat {0}: {1} · Kuudra {2} win: {3}",
+ "{0} монет{1}": "{0} coins{1}",
+ " (скидка {0}%)": " ({0}% off)",
+ "открывай не каждый": "don't open every one",
+ "Лут платного сундука": "Paid chest loot",
+ "в среднем ~{0}": "~{0} on average",
+ "Стоит открыть": "Worth opening",
+ "почти каждый": "almost every one",
+ "≈{0}% сундуков": "≈{0}% of chests",
+ "Бесплатный сундук": "Free chest",
+ "{0}{1} · цена ~{2} · в среднем ~{3} за заход": "{0}{1} · price ~{2} · ~{3} per run on average",
+ "нужна фракция": "needs a faction",
+ "только после {0}": "only after {0}"
 }

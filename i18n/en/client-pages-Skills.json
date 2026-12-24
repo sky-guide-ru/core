@@ -44,5 +44,7 @@
  "уровень {0} · до {1}: {2} XP": "level {0} · to {1}: {2} XP",
  "+{0} XP бесплатно": "+{0} XP free",
  "{0} за 1 XP": "{0} per 1 XP",
- "за время": "takes time"
+ "за время": "takes time",
+ "Главный сундук": "Main chest",
+ "«За заход» — если каждый раз на S+ открывать самый выгодный сундук: лут видно до оплаты, цена открытия вычтена. Главный сундук приносит больше всего денег. Dungeon Chest Key {0}{1}.": "“Per run” means opening the best chest every S+ run: you see the loot before paying, and the opening cost is subtracted. The main chest earns the most. Dungeon Chest Key {0}{1}."
 }

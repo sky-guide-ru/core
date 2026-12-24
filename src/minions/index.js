@@ -14,6 +14,9 @@ export function minionSlots(unique) {
   for (const [need, s] of SLOT_STEPS) { if (unique >= need) slots = s; else { nextAt = need; break; } }
   return { slots, nextAt, left: nextAt != null ? nextAt - unique : 0 };
 }
+/** Сколько всего слотов у игрока: за уникальные крафты (в кооперативе — общие) и из Community Shop. */
+export const playerMinionSlots = m => minionSlots((m?.coop?.minions || m?.minions || []).length).slots
+  + Math.min(COMMUNITY_SLOTS_MAX, Number(m?.extras?.communityUpgrades?.minion_slots || 0));
 
 const TYPE_NAME = { CAVESPIDER: 'Cave Spider', ENDER_STONE: 'End Stone', NETHER_WARTS: 'Nether Wart', LILY_PAD: 'Lily Pad', DARK_OAK: 'Dark Oak', MAGMA_CUBE: 'Magma Cube', RED_SAND: 'Red Sand', HARD_STONE: 'Hard Stone' };
 export const typeName = t => TYPE_NAME[t] || String(t).toLowerCase().split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');

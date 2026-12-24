@@ -22,8 +22,6 @@
  "Цель — оценка S+": "Aim for an S+ score",
  "S+ даёт больше опыта Catacombs и лучший лут: без смертей, с секретами и быстро.": "S+ gives more Catacombs XP and better loot: no deaths, with secrets and fast.",
  "Открой Kuudra": "Unlock Kuudra",
- "Первый заход (Basic) — по квесту у Elle в Dragontail на Crimson Isle (/warp kuudra ведёт прямо к ней).": "The first run (Basic) comes from Elle's quest in Dragontail on Crimson Isle (/warp kuudra leads straight to her).",
- "Kuudra Gatekeeper или Party Finder на Crimson Isle: 4 игрока, выбери тир, который тебе открыт.": "Kuudra Gatekeeper or the Party Finder on Crimson Isle: 4 players, pick a tier you have unlocked.",
  "Принеси припасы и построй баллисту": "Bring supplies and build the ballista",
  "Сначала команда собирает Supplies по арене и несёт их к баллисте, потом все стоят в зоне постройки, пока баллиста не достроится.": "First the team gathers Supplies around the arena and carries them to the ballista, then everyone stands in the build zone until the ballista is finished.",
  "Бей Kuudra": "Hit Kuudra",
@@ -39,7 +37,6 @@
  "Бери квесты фракции каждый день": "Take faction quests every day",
  "Доска в Community Center своего города: до 5 квестов в день. Награда — репутация, она открывает тиры Kuudra.": "The board in your town's Community Center: up to 5 quests per day. The reward is reputation, which unlocks Kuudra tiers.",
  "Пройди Dojo": "Do the Dojo",
- "Dojo — семь испытаний. Зайди с пустым инвентарём и без питомца, пройди каждое хотя бы раз, потом подтягивай слабые до ранга S ради пояса.": "The Dojo has seven tests. Enter with an empty inventory and no pet, do each at least once, then raise the weak ones to S rank for the belt.",
  "Обойди мини-боссов и Matriarch": "Visit the minibosses and the Matriarch",
  "Мини-боссы дают квестовые убийства и шанс на Kuudra Key. Matriarch в вулкане выдаёт 3 Heavy Pearl в сутки — нужны на звёзды брони Kuudra.": "Minibosses give quest kills and a chance at a Kuudra Key. The Matriarch in the volcano gives 3 Heavy Pearls a day, needed for Kuudra armor stars.",
  "Собери удочку": "Put together a rod",
@@ -380,5 +377,8 @@
  "Банк — на своём острове": "Bank — on your own island",
  "На Private Island (/is) → Island Settings → Banking API. Он общий для коопа.": "Private Island (/is) → Island Settings → Banking API. It is shared with the co-op.",
  "Проверь на сайте": "Check on the site",
- "Нажми «Проверить снова» на профиле. Hypixel обновляет данные не сразу — если пусто, проверь чуть позже.": "Press “Check again” on the profile. Hypixel does not update data instantly — if it is still empty, check a bit later."
+ "Нажми «Проверить снова» на профиле. Hypixel обновляет данные не сразу — если пусто, проверь чуть позже.": "Press “Check again” on the profile. Hypixel does not update data instantly — if it is still empty, check a bit later.",
+ "Crag в Forgotten Skull или Dungeon Hub либо Party Finder: 4 игрока, выбери тир, который тебе открыт.": "Crag in the Forgotten Skull or the Dungeon Hub, or the Party Finder: 4 players, pick a tier you have unlocked.",
+ "Dojo — семь испытаний. Перед входом сними броню и убери всё из инвентаря, питомцы там отключены. Пройди каждое хотя бы раз, потом добирай очки в слабых: пояс дают за сумму.": "The Dojo is seven trials. Before entering take off your armor and empty your inventory; pets are disabled there. Do each at least once, then add points in the weak ones: belts are given for the total.",
+ "Первый заход (Basic) — по сюжету: пройди квесты своей фракции до конца, они приведут в Forgotten Skull, и Elle отведёт к Kuudra.": "The first run (Basic) is part of the story: finish your faction's quests, they lead to the Forgotten Skull, and Elle takes you to Kuudra."
 }

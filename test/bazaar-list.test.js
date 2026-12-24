@@ -51,7 +51,9 @@ test('названия без сырых ID: книги и материалы к
   assert.match(displayName('ENCHANTMENT_SHARPNESS_5'), /^Sharpness V$/);
   assert.equal(displayName('INK_SACK:3'), 'Cocoa Beans');
   for (const [bz, en] of [['SHARD_CINDER_BAT', 'Cinderbat Shard'], ['SHARD_ENDSTONE_PROTECTOR', 'End Stone Protector Shard'],
-    ['SHARD_PACKRAT_SKULL', 'Packrat Shard'], ['SHARD_ABYSSAL_LANTERN', 'Abyssal Lanternfish Shard'], ['SHARD_SEA_EMPEROR', 'Loch Emperor Shard']]) {
+    ['SHARD_PACKRAT_SKULL', 'Packrat Shard'], ['SHARD_ABYSSAL_LANTERN', 'Abyssal Lanternfish Shard'], ['SHARD_SEA_EMPEROR', 'Loch Emperor Shard'],
+    // мобы, которых переименовали: у товара осталось старое имя (catalog/data/id-aliases.json)
+    ['SHARD_BURNINGSOUL', 'Inferno Demonlord Shard'], ['SHARD_SEA_ARCHER', 'Bogged Shard']]) {
     assert.equal(getNames(bz)?.nameEn, en, bz);
   }
   assert.equal(getNames('ENCHANTED_CARROT_ON_A_STICK')?.id, 'ENCHANTED_CARROT_STICK');
