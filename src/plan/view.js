@@ -21,6 +21,7 @@ import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem } from '../advisor/lib/util.js';
+import { armorSkips } from '../advisor/lib/rules/gear.js';
 import { getTranslator } from '../../i18n/lang.js';
 
 /** Правка строки без потери её ключа перевода (tx`…`): «… ~1,1 тыс..» → «… ~1,1 тыс.» */
@@ -119,7 +120,11 @@ export function planView(ctx, opts = {}) {
   // (магу и танку не Superior Dragon и Shadow Assassin), сет класса — только этому классу; без класса — общая лестница
   const myCls = (c => (CLASS_GEAR_FACTS[c] ? c : ''))(String(m.dungeons?.selectedClass || '').toLowerCase());
   const offClass = id => { const ms = MILESTONES[id]; return !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
-  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id);
+  // ступень первой брони или брони для данжей, которую советы перескакивают (ниже цели лестницы: танку на F6 — сразу Necromancer Lord,
+  // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
+  const armorSkip = armorSkips(ctx);
+  const skippedTier = id => { const ms = MILESTONES[id]; return !!ms?.set && /^(starter|dungeon)-armor$/.test(ms.ladder || '') && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')); };
+  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id) && !skippedTier(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
   const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
