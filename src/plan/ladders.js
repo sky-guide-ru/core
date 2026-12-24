@@ -79,20 +79,19 @@ export function ladderGoals() {
 }
 
 /** Броня для данжей по классу (справочник armor-facts.json → classes; вики Tutorial: <класс> Guide). Ступени лестниц помечены классами,
- * которым они по пути (`classes`): Shadow Assassin и Necron's — лучнику, Berserk и Healer; Superior Dragon — ни одному (только игроку
- * без класса). Сет класса без своей ступени — отдельная цель (`classOnly`): магу Wise Dragon и Storm's, танку Old Dragon, Necromancer Lord
- * и Goldor's. Что показать игроку, решает plan/view.js по его классу; взят ли сет — state.js (`classSet`, путь класса из advisor classLadder) */
+ * которым они по пути (`classes`): Shadow Assassin и Necron's — лучнику, Berserk и Healer; Strong Dragon — Berserk и Healer; Superior
+ * Dragon — ни одному (только игроку без класса). Сет класса без своей ступени — отдельная цель (`classOnly`): лучнику Unstable Dragon
+ * (а не «Strong / Unstable / Young» с ценой Strong), магу Wise Dragon и Storm's, танку Old Dragon, Necromancer Lord и Goldor's.
+ * Что показать игроку, решает plan/view.js по его классу; взят ли сет — state.js (`classSet`, путь класса из advisor classLadder) */
 function classGoals(milestones, requires, opens) {
   const dl = LADDERS.ladders.find(l => l.id === 'dungeon-armor');
   if (!dl) return;
-  const others = LADDERS.ladders.filter(l => l.id !== dl.id && l.kind === dl.kind).flatMap(l => l.tiers);
   for (const [cls, c] of Object.entries(CLASS_GEAR_FACTS)) {
     let prev = null;
     for (const [chest, name, where] of c.armor) {
       const set = chest.replace(/_CHESTPLATE$/, ''), id = `item:${set}_HELMET`;
-      // своя ступень у сета уже есть (основной сет) или он вариант ступени другой лестницы (Unstable Dragon — в «Strong / Unstable / Young»)
-      const alt = !milestones[id] && others.find(t => (t.altSets || []).includes(set));
-      const host = milestones[id] ? id : alt && milestones[`item:${alt.set}_HELMET`] ? `item:${alt.set}_HELMET` : null;
+      // у сета уже есть своя ступень (основной сет ступени) — помечаем её классом
+      const host = milestones[id] ? id : null;
       if (host) { if (!(milestones[host].classes ||= []).includes(cls)) milestones[host].classes.push(cls); prev = host; continue; }
       const items = SLOTS.map(x => `${set}_${x}`);
       if (getCatalog()?.items && !items.every(x => getCatalog().items[x])) continue; // цель-вещь — только из справочника

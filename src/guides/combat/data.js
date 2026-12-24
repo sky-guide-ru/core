@@ -188,8 +188,9 @@ const CLASS_TEXT = {
     note: "Berserk — ближний урон. Flower of Truth и Giant's Sword падают с F6, Dark Claymore — с M7.",
   },
   mage: {
-    // вики Tutorial:Right-Click_Mage_Guide (Recommended Armor Sets), Shadow_Goggles (носят после F3)
-    armorHint: "Вместо шлема Storm's маги носят Wither Goggles, а до F7 к Wise Dragon Armor — Shadow Goggles (после F3). Necromancer Lord Armor (F6) — только если не хватает живучести: Health и Defense у него больше, но Intelligence намного меньше, чем у Wise Dragon.",
+    // вики Tutorial:Right-Click_Mage_Guide (Recommended Armor Sets: Goggles вместо шлема сета — Dark → Shadow → Wither), Shadow_Goggles
+    // (после F3, +200 Intelligence), Wither_Goggles (после F6, +300 Intelligence; данные Hypixel: DUNGEON_TIER 3 и 6)
+    armorHint: "Вместо шлема сета маги носят Goggles: Shadow Goggles после F3, с F6 — Wither Goggles, и к Wise Dragon Armor, и к Storm's Armor. Necromancer Lord Armor (F6) — только если не хватает живучести: Health и Defense у него больше, но Intelligence намного меньше, чем у Wise Dragon.",
     note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).',
   },
   tank: {
