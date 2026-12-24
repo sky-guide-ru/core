@@ -14,6 +14,17 @@
 
 export const NEWS = [
   {
+    id: '2026-12-24-ways', date: '2026-12-24', kind: 'better', title: 'Вики: как добыть редкие вещи',
+    items: [
+      'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',
+      'У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.',
+    ],
+  },
+  {
+    id: '2026-12-24-fragged', date: '2026-12-24', kind: 'fix', title: 'Гайды Slayer: одна карточка на вещь',
+    items: ['В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.'],
+  },
+  {
     id: '2026-12-24-smooth', date: '2026-12-24', kind: 'better', title: 'План и гайды плавнее на телефоне',
     items: [
       '[Шаги плана](roadmap/steps) и большие [гайды](guides), например Hunting, не замирают во время чтения.',

@@ -918,5 +918,10 @@
  "[Что продать](stash/sell#sell) бережёт вещи для шагов плана и рецептов Forge.": "[What to sell](stash/sell#sell) keeps items needed for plan steps and Forge recipes.",
  "Лучший заработок на Обзоре выбирается только из способов, которые уже по силам.": "The best money method on the Overview is picked only from methods already within reach.",
  "План и гайды плавнее на телефоне": "Plan and guides run smoother on phones",
- "[Шаги плана](roadmap/steps) и большие [гайды](guides), например Hunting, не замирают во время чтения.": "[Plan steps](roadmap/steps) and big [guides](guides) such as Hunting no longer freeze while reading."
+ "[Шаги плана](roadmap/steps) и большие [гайды](guides), например Hunting, не замирают во время чтения.": "[Plan steps](roadmap/steps) and big [guides](guides) such as Hunting no longer freeze while reading.",
+ "Вики: как добыть редкие вещи": "Wiki: how to get rare items",
+ "Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.": "Item cards in the [wiki](wiki) show where to get Green Bandana, Frozen Spider, Pufferfish Hat and Bait from Bait boxes.",
+ "У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.": "Sven Fragment and other Slayer boss Fragments list the minibosses and the Fragment Extract attribute.",
+ "Гайды Slayer: одна карточка на вещь": "Slayer guides: one card per item",
+ "В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.": "In the [path by stage](guides/slayer-wolf#slayer-path), an item and its Fragged version share one card."
 }

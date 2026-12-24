@@ -4,6 +4,7 @@ import { buildGuide } from '../src/guides/index.js';
 import { levelUnlocks, tierDrops, spawnedMobs, stagesView, dropUses, dropUsesBy } from '../src/guides/catalog-kit.js';
 import { ownercatMember, PRICES } from './fixtures/ownercat.js';
 import { moneyView } from '../src/guides/slayer-view.js';
+import { ownsItem } from '../src/advisor/lib/util.js';
 
 // Маленький справочник: два тира босса, дроп с требованием уровня, рецепт за уровень, вещь Dungeons из дропа
 const st = from => ({ stage: { from }, branch: ['slayer'] });
@@ -57,6 +58,38 @@ test('catalog-kit: путь по этапам — броня одним комп
   assert.equal(mid.count, 2);
   assert.equal(mid.items.find(i => i.kind === 'armor').own, true);
   assert.equal(v.here, 'mid');
+});
+
+test('catalog-kit: путь по этапам — Fragged-версия (STARRED_X) не повторяет вещь и не делает из шлема «комплект»', () => {
+  const helm = (id, from) => ({ id, name: 'Warden Helmet', kind: 'armor', rarity: 'LEGENDARY', sources: [], labels: st(from) });
+  const boots = (id, set) => ({ ...CAT.items.REVENANT_BOOTS, id, set });
+  const C = { ...CAT, items: { ...CAT.items,
+    WARDEN_HELMET: helm('WARDEN_HELMET', 'endgame'), STARRED_WARDEN_HELMET: helm('STARRED_WARDEN_HELMET', 'late'),
+    STARRED_REVENANT_CHESTPLATE: { ...CAT.items.REVENANT_CHESTPLATE, id: 'STARRED_REVENANT_CHESTPLATE', set: 'STARRED_REVENANT' },
+    STARRED_REVENANT_BOOTS: boots('STARRED_REVENANT_BOOTS', 'STARRED_REVENANT'),
+  } };
+  // своё: у игрока только Fragged-шлем, а он считается той же вещью (guides/index.js, has → ownsItem)
+  const owned = new Set(['STARRED_WARDEN_HELMET']);
+  const ctx = { catalog: C, has: id => ownsItem(owned, id) };
+  const ids = ['REVENANT_CHESTPLATE', 'REVENANT_BOOTS', 'STARRED_REVENANT_CHESTPLATE', 'STARRED_REVENANT_BOOTS', 'WARDEN_HELMET', 'STARRED_WARDEN_HELMET'];
+  const v = stagesView(ctx, ids);
+  const all = v.stages.flatMap(s => s.items.map(i => ({ ...i, stage: s.key })));
+  assert.equal(all.filter(i => i.name === 'Revenant (комплект)').length, 1, 'комплект Fragged-брони второй раз не показан');
+  const w = all.filter(i => i.id === 'WARDEN_HELMET');
+  assert.equal(w.length, 1);
+  assert.equal(w[0].name, 'Warden Helmet', 'шлем и его Fragged-версия — не «комплект»');
+  assert.equal(w[0].more, undefined);
+  assert.equal(w[0].stage, 'endgame', 'этап — самой вещи, а не её Fragged-версии');
+  assert.equal(w[0].own, true);
+  assert.equal(v.total, 2);
+  // без X в списке Fragged-версия остаётся
+  const only = stagesView({ catalog: C }, ['STARRED_WARDEN_HELMET']);
+  assert.deepEqual(only.stages.flatMap(s => s.items.map(i => i.id)), ['STARRED_WARDEN_HELMET']);
+  // X в списке, но сам в путь не попадает (нет этапа или другой вид) — Fragged-версия остаётся
+  const C2 = { ...C, items: { ...C.items, WARDEN_HELMET: { ...C.items.WARDEN_HELMET, labels: { stage: null } } } };
+  assert.deepEqual(stagesView({ catalog: C2 }, ['WARDEN_HELMET', 'STARRED_WARDEN_HELMET']).stages.flatMap(s => s.items.map(i => i.id)), ['STARRED_WARDEN_HELMET']);
+  const C3 = { ...C, items: { ...C.items, STARRED_WARDEN_HELMET: { ...C.items.STARRED_WARDEN_HELMET, kind: 'weapon' }, WARDEN_HELMET: { ...C.items.WARDEN_HELMET, kind: 'tool' } } };
+  assert.deepEqual(stagesView({ catalog: C3 }, ['WARDEN_HELMET', 'STARRED_WARDEN_HELMET']).stages.flatMap(s => s.items.map(i => i.id)), ['STARRED_WARDEN_HELMET']);
 });
 
 test('гайд Revenant: со справочником — карточки, без него — старые секции', () => {

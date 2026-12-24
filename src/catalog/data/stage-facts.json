@@ -61,18 +61,13 @@
   "none": "limited",
   "how": "праздничная версия Crown of Avarice"
  },
- "/^MAGMA_CUBE;[0-2]$/": {
-  "none": "legacy",
-  "how": "Common–Rare сейчас не добыть (вики)"
- },
  "/^BING/": {
   "none": "bingo",
   "how": "только на профиле Bingo"
  },
  "CLOVER_HELMET": {
-  "stage": "endgame",
-  "hours": 1,
-  "how": "Shen's Auction / Shen's Special: ставка, побеждают лучшие"
+  "none": "legacy",
+  "how": "с 0.28 не выдаётся: разделён на High Class Archfiend Helmet, Four-leaf Clover и Clover Crown Skin (вики)"
  },
  "DIRT_ROD": {
   "stage": "endgame",
@@ -2276,5 +2271,1383 @@
   "stage": "endgame",
   "hours": 1,
   "how": "Shen's Auction: выигрывают 40 самых высоких ставок (вики, Four-leaf Clover)"
+ },
+ "$comment-1224": "Сверено с вики 24.12.2026: страница Admin-only (Admin Rank Items — admin, Exclusive Items — unreleased), категории Legacy items, Unobtainable items, Century Raffle items; способы — со страниц самих вещей. Вышла вещь из этого списка — убрать её факт, иначе этапа у неё не будет.",
+ "TITAN_HELMET": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "KINDRED": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "MEGA_LUCK": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "FEROCITY_SWORD_150": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "ZOOM_PICKAXE": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "STAR_SWORD_3000": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "BOSS": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "STAR_CHESTPLATE": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "TITAN_BOOTS": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "STAR_SWORD_9000": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "TITAN_LEGGINGS": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "STAR_SWORD": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "PILE_OF_CASH": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "FEROCITY_SWORD_50": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "SPEED_RACER": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "STAR_BOOTS": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "RAYGUN": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "STAR_HELMET": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "VOODOO": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "TITAN_CHESTPLATE": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "STAR_LEGGINGS": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "NOVA_SWORD": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "ANUBIS": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "SWORD_OF_THE_MULTIVERSE": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "EMPEROR_HEAD": {
+  "none": "admin",
+  "how": "только у сотрудников Hypixel (вики: Admin-only)"
+ },
+ "SWORD_OF_LIVE_RELOADING": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "HELMET_OF_LIVE_RELOADING": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BURNING_COINS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "JERRY_BOX_MEGA": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "WASTELAND_PORTAL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DRAGONTAIL_PORTAL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SCARLETON_PORTAL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_X": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MINOS_HUNTER_CHESTPLATE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SEA_WALKER_CHESTPLATE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "PORTABLE_WOOL_WEAVER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ULTIMATE_WITHER_SCROLL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DEADGEHOG_HELMET": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "LUCK_TALISMAN": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "NETHERITE_HELMET": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_0": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "TREE_HOOK": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "NEUROTOXIN_NEEDLE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CUTLASS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SMALL_POTION_BAG": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_2": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DASHING_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_10": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "TALISMAN_OF_SPACE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MITHRIL_POWDER_TIER_1": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "NETHER_ISLAND": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FAIRY_SOULS_PAMPHLET": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "PORTABLE_BUILDER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_C": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ENCHANTED_BOOK_BUNDLE_COUNTER_STRIKE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_B": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SEA_ARCHER_HELMET": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SKELETON_LORD_BOW": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GEMSTONE_POWDER_TIER_2": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DUNGEON_BOSS_KEY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_4": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "OVERCHEWED_DETRITUS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SUPER_FURNACE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GEMSTONE_POWDER_TIER_3": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "IRON_ALLOY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "WATCHER_CHESTPLATE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_5": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "RESOURCE_REGENERATOR_CRYSTAL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_D": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MINOS_HUNTER_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "RANDOM_FIREWORK": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "EMPEROR_LEGGINGS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "RING_OF_SPACE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "WAND_OF_RECALL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GHAST_CHESTPLATE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BOOSTER_COOKIE_BOX": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GIANT_THE_FISH": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "TITANIUM_ALLOY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "PERFECT_HOPPER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MITHRIL_POWDER_TIER_2": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GIANT_FLESH": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FULL_FAIRY_CONTROL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_F": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ROTTEN_APPLE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "PET_SATCHEL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FIRE_SOUL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "LARGE_POTION_BAG": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_SKULL_TIER_10": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "HYDRA1_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MINING_CORE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DUNGEON_BLUE_SUPPORT_ORB": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_S": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ENDERMAN_HAT": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_8": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "EMPTY_SODA_CAN": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "COMPASS_TALISMAN": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_9": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ARCHER_ULTIMATE_ABILITY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BROKEN_HANDLE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_2": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "PATRICE_SWORD": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SEA_WALKER_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "EMPEROR_ROBES": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MEGA_JERRY_LURE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SEISMIC_WAVE_STICK": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_A": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MINOS_HUNTER_HELMET": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "KEY_FRAGMENT": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CHEWED_GUM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_3": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SEA_WALKER_LEGGINGS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "PROMISING_HOE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BLUE_CANDY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SEA_WALKER_HELMET": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GREATER_ENCHANTED_CHEST_UPGRADE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MAGICAL_STAFF": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DIAMOND_REFINERY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_SKULL_TIER_8": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ARTIFACT_OF_SPACE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GHAST_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MINOS_HUNTER_LEGGINGS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_4": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "WATCHER_EYE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_10": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FALLEN_STAR_CHESTPLATE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "POLYMORPH_WAND": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CRYPT_SKULL_KEY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FAKE_HEALTH_POT": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FAIRY_FLUTE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "HYDRA1_CHESTPLATE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "JAR_OF_PICKLES": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "REVENGE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DIRTY_RUG": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BEACON_SKULL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MEDIUM_POTION_BAG": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MITHRIL_POWDER_TIER_3": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "HYDRA1_LEGGINGS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "EMPEROR_SHOES": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "THE_WATCHERS_HEAD": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MAGMA_BUCKET_UPGRADE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CLOWN_THE_FISH": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MOLDY_BREAD": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GRIZZLY_PAW": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FAIRY_WINGS_CHARM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_1": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DUNGEON_LORE_DIARY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ELECTRIC_WAND_ITEM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BOTTLE_OF_NIGHTMARE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FALLEN_STAR_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "VENOMOUS_SWORD": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DUNGEON_RED_SUPPORT_ORB": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "WATCHER_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "HORSEMAN_SCYTHE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BIG_SPRING_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GHOST_THROWING_AXE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GHAST_LEGGINGS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "REVIVE_STONE_ORB": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DUNGEON_HAMMER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_9": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "AIMING_BOW": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_0": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MITHRIL_TECH": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MINING_ISLAND": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_6": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DUNGEON_NORMAL_KEY": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_SKULL_TIER_9": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ENCHANTED_MUSHROOM_SOUP": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_5": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "THROWING_AXE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_7": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_3": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BIGGER_SPRING_BOOTS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FRESH_SPRING_WATER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DUNGEON_GREEN_SUPPORT_ORB": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_6": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "RANDOM_BOOK": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "WATCHER_LEGS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_7": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BARN_ISLAND": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "HARVESTING_SWORD": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "OLD_BOOT": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "HARVESTING_UPGRADE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FALLEN_STAR_LEGGINGS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "CATACOMBS_PASS_1": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FIRE_FLOWER_TOOL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GAME_FIXER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GEMSTONE_POWDER_TIER_1": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FAKE_GOLD_RING": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "MASTER_CATACOMBS_PASS_8": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "BLAZE_FARM_TRAVEL_SCROLL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "AUTOWAND_SLEEVE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DRAGONTAIL_TRAVEL_SCROLL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "WASTELAND_TRAVEL_SCROLL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "SCARLETON_TRAVEL_SCROLL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_BROWN_MUSHROOM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_WOOL": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_CARROT_ITEM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_NETHER_STALK": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_WHEAT": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_MUSHROOM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_EGG": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_SUGAR_CANE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_MILK": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_POTATO_ITEM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_CACTUS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_MELON": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_PUMPKIN": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_RED_MUSHROOM": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ORGANIC_COCOA_BEANS": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "COPPER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "FERTILIZER": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "GATEWAY_WAND": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "ARGOFAY_TRINKET": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "DRACONIC_BLADE": {
+  "none": "unreleased",
+  "how": "есть только в данных Hypixel, игрокам не выдаётся (вики: Admin-only)"
+ },
+ "VANGUARD_HELMET": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "VANGUARD_CHESTPLATE": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "VANGUARD_LEGGINGS": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "VANGUARD_BOOTS": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "LUCK_BOOSTER": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "LUCK_BOOSTER_UNCOMMON": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "PET_ITEM_COMBAT_SKILL_BOOST_LEGENDARY": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "PET_ITEM_FARMING_SKILL_BOOST_LEGENDARY": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "PET_ITEM_FISHING_SKILL_BOOST_LEGENDARY": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "PET_ITEM_FORAGING_SKILL_BOOST_LEGENDARY": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "PET_ITEM_MINING_SKILL_BOOST_LEGENDARY": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "PET_ITEM_MINING_SKILL_BOOST_EPIC": {
+  "none": "unreleased",
+  "how": "сейчас не добывается (вики)"
+ },
+ "REFORGE_ANVIL": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "ENCHANTED_BOOKSHELF": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "TIGHTLY_TIED_HAY_BALE": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "POTATO_SILVER_MEDAL": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "ENCHANTED_CARROT_ON_A_STICK": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "ETERNAL_CRYSTAL": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "BLAZETEKK_HAM": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_AQUA": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_BLACK": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_GREEN": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_LIME": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_ORANGE": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_PINK": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_PURPLE": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_RED": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAKE_HAT_2026_YELLOW": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CAMPAIGN_POSTER": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "DIFFICULT_ITEM": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "FUDGE_MINT_CORE": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "JERRY_HELMET": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "MOLDY_MUFFIN": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "NOISY_PEARL": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "NOVICE_SKULL": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "RAGNA_ROCK": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "RED_BELT": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "SNOW_UNION": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "SUSPICIOUS_RED_GIFT": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "VITAMIN_LIFE": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "WARDEN_ART": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CHAINMAIL_HELMET": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CHAINMAIL_BOOTS": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CHAINMAIL_LEGGINGS": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "CHAINMAIL_CHESTPLATE": {
+  "none": "legacy",
+  "how": "больше не добывается (вики: Legacy items)"
+ },
+ "EPOCH_CAKE_AQUA": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_HEPHAESTUS": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_GREEN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_BLACK": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_MAGENTA": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_STARBORN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_GRAY": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_PURPLE": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_PINK": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_CYAN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_EXPIRED": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_ORANGE": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_SILVER": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_RED": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_BLUE": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_YELLOW": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_WHITE": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_BROWN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_DARK_GREEN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "EPOCH_CAKE_SEVEN_SEAS": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CENTURY_MEMENTO_YELLOW": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CENTURY_MEMENTO_RED": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CENTURY_MEMENTO_PINK": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CENTURY_MEMENTO_GREEN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CENTURY_MEMENTO_BLUE": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CENTURY_PARTY_INVITATION": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "GIFTBAG_OF_THE_CENTURY": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "TOKEN_OF_THE_CENTURY": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CAKE_COUNTER": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "WITHER_SCROLL_IN_A_BOTTLE": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "RANDOM_CENTURY_CAKE_PACK": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "CENTURY_THE_FISH": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "SKELETON_KEYCHAIN": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "FULL_CENTURY_CAKE_PACK": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "SALMON_HAT_CELEBRATION": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "PUFFERFISH_HAT_CELEBRATION": {
+  "none": "limited",
+  "how": "Raffle of the Century"
+ },
+ "HUB_FISHING_CHALLENGE_FLYER": {
+  "none": "limited",
+  "how": "City Project Bits and Baits: 20 вкладов у Elizabeth, пока проект не завершён (вики)"
+ },
+ "MEDIOCRE_FISH_DRAWING": {
+  "none": "limited",
+  "how": "City Project Fishing Outpost: 20 вкладов, сбор закрыт в 2025 (вики)"
+ },
+ "SPLENDID_FISH_DRAWING": {
+  "none": "limited",
+  "how": "награда тестировщикам Alpha Hypixel Network (Backwater Bayou, 2025)"
+ },
+ "SECRET_BINGO_CARD": {
+  "none": "bingo",
+  "how": "Bingo: у Jerry после всех 20 целей карточки (вики)"
+ },
+ "EXTREME_BINGO_CARD": {
+  "none": "bingo",
+  "how": "Bingo: у Jerry после всех 20 целей карточки (вики)"
+ },
+ "SECRET_BINGO_MEMENTO": {
+  "none": "bingo",
+  "how": "Secret Bingo: первому, кто выполнит цель (вики)"
+ },
+ "ENCHANTED_BOOK": {
+  "none": "admin",
+  "how": "общая запись Hypixel API для всех книг чар, у каждой книги своя карточка"
+ },
+ "GREEN_BANDANA": {
+  "stage": "mid",
+  "hours": 20,
+  "how": "Garden: посетитель Rare и выше, 0,4% (вики)"
+ },
+ "RIFT_TROPHY_MOUNTAIN": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Rift: Shen Citrinitas после третьей последовательности в Cerebral Citadel (вики)"
+ },
+ "DEAD_MANS_CHESTPLATE": {
+  "stage": "late",
+  "hours": 3,
+  "how": "Frozen Corpses (Umber, Tungsten): 1,5% за бросок (вики)"
+ },
+ "FROZEN_SPIDER": {
+  "stage": "mid",
+  "hours": 1,
+  "how": "Great Spook: рыбалка в Spider's Den с Icy Sinker и Spooky Bait (вики)",
+  "inputs": [
+   {
+    "id": "SPOOKY_BAIT",
+    "count": 1
+   }
+  ]
+ },
+ "SIRIUS_BOOK": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Great Spook: поговорить с Sirius, имея в кошельке ровно 7 871 265 coins, они не тратятся (вики)"
+ },
+ "THE_SOUP_PAINTING": {
+  "stage": "mid",
+  "hours": 0.5,
+  "how": "Great Spook: отдать Pablo любой суп, например Mushroom Soup (вики)",
+  "inputs": [
+   {
+    "id": "MUSHROOM_SOUP",
+    "count": 1
+   }
+  ]
+ },
+ "COMMON_BAIT": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "открыть Box of Common Bait: 160 шт. (вики)",
+  "inputs": [
+   {
+    "id": "BOX_OF_FISHING_BAIT_COMMON",
+    "count": 1
+   }
+  ]
+ },
+ "UNCOMMON_BAIT": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "открыть Box of Uncommon Bait: 160 шт. (вики)",
+  "inputs": [
+   {
+    "id": "BOX_OF_FISHING_BAIT_UNCOMMON",
+    "count": 1
+   }
+  ]
+ },
+ "RARE_BAIT": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "открыть Box of Rare Bait: 160 шт. (вики)",
+  "inputs": [
+   {
+    "id": "BOX_OF_FISHING_BAIT_RARE",
+    "count": 1
+   }
+  ]
+ },
+ "DARK_BAIT": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "открыть Box of Epic Bait: 160 шт. (вики)",
+  "inputs": [
+   {
+    "id": "BOX_OF_FISHING_BAIT_EPIC",
+    "count": 1
+   }
+  ]
+ },
+ "LIGHT_BAIT": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "открыть Box of Legendary Bait: 160 шт. (вики)",
+  "inputs": [
+   {
+    "id": "BOX_OF_FISHING_BAIT_LEGENDARY",
+    "count": 1
+   }
+  ]
+ },
+ "MYTHIC_BAIT": {
+  "stage": "novice",
+  "hours": 0,
+  "how": "открыть Box of Mythic Bait: 160 шт. (вики)",
+  "inputs": [
+   {
+    "id": "BOX_OF_FISHING_BAIT_MYTHIC",
+    "count": 1
+   }
+  ]
+ },
+ "MINING_1_TRAVEL_SCROLL": {
+  "stage": "novice",
+  "hours": 0.5,
+  "how": "Golemforge: награда за первую Chapter, повторно — у Rusty за 10 000 coins (вики)"
+ },
+ "MINING_2_TRAVEL_SCROLL": {
+  "stage": "early",
+  "hours": 1,
+  "how": "Deep Caverns: награда за первые Chapters, повторно — у Rusty за 10 000 coins (вики)"
+ },
+ "PUFFERFISH_HAT": {
+  "stage": "early",
+  "hours": 0.5,
+  "how": "Carnival: Doug за 500 Carnival Tokens (вики)",
+  "inputs": [
+   {
+    "id": "SKYBLOCK_CARNIVAL_POINT",
+    "count": 500
+   }
+  ]
+ },
+ "HIGH_CLASS_ARCHFIEND_HELMET": {
+  "stage": "endgame",
+  "hours": 1,
+  "how": "Shen's Auction: побеждают 10 самых высоких ставок; ещё — Reclaiming Clover Helmet (вики)"
+ },
+ "BLOBFISH_HAT": {
+  "stage": "mid",
+  "hours": 5,
+  "how": "Garden: награда посетителя Odger (Rare), открывается разговором с Odger на Crimson Isle (вики)"
+ },
+ "INFERNO_FRAGMENT": {
+  "stage": "late",
+  "hours": 3,
+  "how": "мини-боссы Inferno Demonlord при включённом атрибуте Fragment Extract: 0,25–2,5% (вики)"
+ },
+ "VOIDGLOOM_FRAGMENT": {
+  "stage": "late",
+  "hours": 3,
+  "how": "мини-боссы Voidgloom Seraph при включённом атрибуте Fragment Extract: 0,25–2,5% (вики)"
+ },
+ "TARANTULA_FRAGMENT": {
+  "stage": "late",
+  "hours": 3,
+  "how": "мини-боссы Tarantula Broodfather при включённом атрибуте Fragment Extract: 0,25–2,5% (вики)"
+ },
+ "REVENANT_FRAGMENT": {
+  "stage": "late",
+  "hours": 3,
+  "how": "мини-боссы Revenant Horror при включённом атрибуте Fragment Extract: 0,25–2,5% (вики)"
+ },
+ "SVEN_FRAGMENT": {
+  "stage": "late",
+  "hours": 3,
+  "how": "мини-боссы Sven Packmaster при включённом атрибуте Fragment Extract: 0,25–2,5% (вики)"
+ },
+ "ATTRIBUTE_SHARD_FLORA;1": {
+  "stage": "late",
+  "hours": 5,
+  "how": "Greenhouse: 1 шт. на каждые ~3 333 Brass за анализ мутаций в Crop Analyzer (вики)"
  }
 }
