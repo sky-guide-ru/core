@@ -406,3 +406,14 @@ test('NEU 24.12: «❣ Requires…» после статов не обрывае
   assert.deepEqual(skin.effects, ['This skin can be applied to Reaper Mask and Fragged Reaper Mask.']);
   assert.equal(doubledPhrase(skin.effects[0]), null);
 });
+
+test('заготовки лора питомцев NEU, которые были и раньше, — не «битый текст»; новая заготовка — битый', () => {
+  // Megalodon 0.28 (MEGALODON;4): Magic Find ушёл из статов, перки переписаны — заготовки те же
+  const before = ['Fishing Pet', 'Strength: +{STRENGTH} Ferocity: +{FEROCITY} Magic Find: +{MAGIC_FIND} Fishing Speed: +{FISHING_SPEED}', 'Blood Scent Deal up to +{0}% Damage based on the enemy\'s missing health'];
+  const after = ['Fishing Pet', 'Strength: +{STRENGTH} Ferocity: +{FEROCITY} Fishing Speed: +{FISHING_SPEED}', 'Blood Scent Grants +{1} Magic Find on Sharks.'];
+  assert.notEqual(classify({ field: 'effects', before, after }).category, 'suspicious');
+  const broken = classify({ field: 'effects', before, after: [...after, 'Grants +{INTELLIGENCE} Intelligence.'] });
+  assert.equal(broken.category, 'suspicious');
+  assert.match(broken.reasons[0], /битый текст/);
+  assert.equal(classify({ field: 'effects', before: ['Deals +5 damage.'], after: ['Deals +undefined damage.'] }).category, 'suspicious');
+});

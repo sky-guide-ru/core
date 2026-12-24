@@ -181,6 +181,7 @@ export function truncated(before, after) {
   return b.length >= 3 && a.length - b.length >= 4 && a.startsWith(b) && /[.!?)]$/.test(a) && !/[.!?)]$/.test(b);
 }
 const GARBAGE = /\{[A-Z_]{2,}\}|\[object Object\]|\bundefined\b|\bNaN\b|\bLevel 00\b|�/;
+const GARBAGE_ALL = new RegExp(GARBAGE.source, 'g');
 
 // ── Переезд значения ─────────────────────────────────────────────────────────────────────
 // поля карточки, где переехавшее значение не ищем: откуда взято, метки, служебные списки
@@ -229,7 +230,11 @@ export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.fi
   }
   const was = new Set(strings(before).map(doubledPhrase).filter(Boolean));
   for (const s of strings(after)) { const d = doubledPhrase(s); if (d && !was.has(d)) sus.push(`повтор в тексте: ${q(d)}`); }
-  for (const s of strings(after)) if (GARBAGE.test(s) && !strings(before).some(x => x === s)) sus.push(`битый текст: ${q(clean(s))}`);
+  // битый текст — новый мусор, которого не было в прошлом значении. Заготовки в лоре питомцев NEU ({STRENGTH}, {MAGIC_FIND})
+  // были и раньше: изменённая строка с теми же заготовками не поломка (Megalodon 0.28)
+  const junk = s => clean(s).match(GARBAGE_ALL) || [];
+  const wasJunk = new Set(strings(before).flatMap(junk));
+  for (const s of strings(after)) if (GARBAGE.test(s) && !strings(before).some(x => x === s) && junk(s).some(t => !wasJunk.has(t))) sus.push(`битый текст: ${q(clean(s))}`);
   const cosmetic = sameValue(norm(before, TEXT_FIELDS.has(field)), norm(after, TEXT_FIELDS.has(field)));
   const empty = v => v == null || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
   // поле пропало целиком — потеря данных, если в нём было что-то кроме служебных строк и оно не переехало в другое поле
