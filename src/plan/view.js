@@ -16,7 +16,7 @@ import { godActive, godHours } from '../guides/alchemy.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { questStep } from '../catalog/quests.js';
 import { obtainRu } from '../catalog/obtain-text.js';
-import { sourcesFor } from '../catalog/modes.js';
+import { sourcesFor, placeOf, placeClosed } from '../catalog/modes.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem } from '../advisor/lib/util.js';
@@ -48,8 +48,20 @@ const acquireOf = id => {
   // способ получения словами из справочника (квест, испытание): «Trial of Fire (Dark Thicket)…»
   const fg = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).find(x => x?.kind === 'forge' && x.inputs?.length) : null;
   if (fg) { const line = tx`Forge: ${fg.inputs.slice(0, 5).map(i => `${i.count > 1 ? i.count + ' ' : ''}${getCatalog().items?.[i.id]?.name || i.id}`).join(' + ')}${fg.req ? reqNote(fg.req) : ''}`; return [{ from: id, kind: 'forge', title: { ru: line, en: line } }]; }
-  const ob = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).find(x => x?.kind === 'obtainment' && x.text) : null;
-  if (ob) return [{ from: id, kind: 'obtainment', title: { ru: obtainRu(ob.text), en: ob.text } }];
+  const srcs = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).filter(Boolean) : [];
+  const ob = srcs.find(x => x.kind === 'obtainment' && x.text);
+  // способ словами — главный, только если он главный (rank) или других способов нет: Dragon Essence падает с драконов, а не только у визитёра Tyzzo
+  const drops = srcs.filter(x => x.kind === 'drop' && x.by);
+  if (ob && (!(ob.rank > 2) || !drops.length)) return [{ from: id, kind: 'obtainment', title: { ru: obtainRu(ob.text), en: ob.text } }];
+  if (direct.length) return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
+  if (drops.length) {
+    // варианты одного моба (Old/Wise/… Ender Dragon) — одним именем
+    const full = [...new Set(drops.map(x => String(getCatalog()?.nodes?.[`mob:${x.by}`]?.name || '').replace(/§./g, '')).filter(Boolean))];
+    const base = n => n.split(' ').slice(-2).join(' ');
+    const names = [...new Set(full.map(n => (full.filter(x => base(x) === base(n)).length > 1 ? base(n) : n)))];
+    const line = tx`Дроп: ${names.slice(0, 4).join(', ')}${names.length > 4 ? tx` и ещё ${names.length - 4}` : ''}`;
+    return [{ from: id, kind: 'drop', title: { ru: line, en: line } }];
+  }
   return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
 };
 
@@ -101,7 +113,8 @@ export function planView(ctx, opts = {}) {
   const style = !mode.market ? 'farm' : STYLES.includes(opts.style) ? opts.style : 'auto';
   const legacy = (opts.legacy || []).filter(l => !l.done);
   const p = planFor({ ...ctx, legacy }, { max: 40 });
-  const allowed = s => mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id);
+  // место цели закрыто режимом (Stranded: только Private Island и Garden — Dungeons, Crystal Hollows, Forge, Museum): цели нет совсем
+  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode);
   const edges = goalEdges();
   const doneIds = new Set();
   const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
@@ -248,7 +261,7 @@ export function planView(ctx, opts = {}) {
       if (f?.xp > 0 && left > 0 && +slv[2] === (sl?.level || 0) + 1) { const n = Math.ceil(left / f.xp); grind = { n, tier: f.tier, left, cost: n * ((QUEST_COST[slv[1]] || QUEST_COST.default)[f.tier - 1] || 0) }; }
     }
     const grindTxt = grind ? tx`Осталось ${grind.left.toLocaleString('ru-RU')} опыта: около ${grind.n} боссов T${grind.tier}, квесты у Maddox по ~${Math.round(grind.cost / grind.n).toLocaleString('ru-RU')} монет за бой (всего ~${grind.cost.toLocaleString('ru-RU')}, платятся по одному)` : null;
-    const why2 = (generic || !why) && grindTxt ? grindTxt : why || gives;
+    const why2 = (generic || !why) && grindTxt ? grindTxt : why || gives || MILESTONES[s.forGoal || s.id]?.why || null;
     // что ещё мешает открываемому: шаг ставим после шагов, которые ведут к этим условиям (Catacombs 28 → M3 после M1)
     const after = !own || generic ? [...new Set(useful.flatMap(k => edges.filter(e => e.to === k && e.from !== (s.forGoal || s.id) && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => e.from)))] : [];
     // «как выполнить» по шагам: шаг квеста из справочника или готовый разбор «как получить» (NPC, место, варп, цена) от того, кто его считает
@@ -286,7 +299,7 @@ export function planView(ctx, opts = {}) {
     const mm = /^floor:M(\d)$/.exec(gid);
     if (mm) { let r = null; try { r = masterReadiness(m, +mm[1]); } catch { r = null; } if (r?.verdict === 'early') { skip(s, 'power', r.checks.find(c => !c.ok)?.text || 'пока рано'); return false; } }
     const f = feasibility(ctx, gid, fo);
-    if (!f.ok) { if (f.kind !== 'past') skip(s, f.kind, f.reason); return false; }
+    if (!f.ok) { if (f.kind !== 'past' && f.kind !== 'mode') skip(s, f.kind, f.reason); return false; }
     return true;
   };
   const seenId = new Set();
@@ -373,7 +386,10 @@ export function planView(ctx, opts = {}) {
     slayers.push({ key, name: sp.name, level: sp.level, rule: sp.rule ? { arrows: sp.rule.arrows, ferocityMult: sp.rule.ferocityMult ?? null, note: sp.rule.note, src: sp.rule.wiki } : null,
       tiers: sp.tiers.map(t => ({ tier: t.tier, open: t.open, verdict: t.verdict, kills: t.kills, attempts: t.attempts, weapon: clean(t.best?.weapon?.name), weaponKind: t.best?.weapon?.kind || (t.best ? 'melee' : null), armor: t.best?.armor?.set || null, pet: t.best?.pet?.pet ? clean(t.best.pet.label) : null, ttk: t.verdict !== 'proven' && Number.isFinite(t.ttk) ? Math.round(t.ttk) : null, survive: Number.isFinite(t.best?.f?.survive) ? Math.round(t.best.f.survive) : null, lack: t.lack || null })) });
   }
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers };
+  // вещи ближайших шагов каждой ветки (что план покажет в любом направлении): «Что продать» их и их материалы не продаёт
+  const goalItems = s => { const ms = MILESTONES[s.forGoal || s.id] || {}; return [...new Set([...(ms.items || []), ...(ms.item ? [ms.item] : []), ...(/^item:/.test(s.id) ? [s.id.slice(5)] : [])])].filter(x => !x.includes(';')); };
+  const needs = [...byBranch.values()].flatMap(list => list.slice(0, 3)).map(s => ({ id: s.id, title: s.title?.ru ?? s.title, items: goalItems(s) })).filter(x => x.items.length);
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers, needs };
 }
 
 /**

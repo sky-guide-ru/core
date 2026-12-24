@@ -430,8 +430,12 @@ export const MISC_METHODS = [
     id: 'npc-flip', marketOnly: true, title: 'Перепродажа NPC', tag: 'Торговля', mode: 'active',
     desc: 'Покупаешь на Bazaar ордером дешевле, чем за этот товар платит NPC, и продаёшь NPC. Почти без риска, но доход ограничен объёмом товара.',
     req: () => [],
-    compute: ctx => {
-      const list = npcFlips(ctx, { limit: 5, mode: 'order', share: 0.03 }).filter(f => f.perHour > 0);
+    compute: (ctx, m) => {
+      // своих денег хватает не на весь оборот: за час — не больше штук, чем можно купить на кошелёк и Bank
+      const cash = m ? Number(m.purse || 0) + Number(m.bank || 0) + Number(m.personalBank || 0) : Infinity;
+      const list = npcFlips(ctx, { limit: 30, mode: 'order', share: 0.03 })
+        .map(f => { const n = Math.min(f.unitsPerHour, Math.floor(cash / f.cost)); return { ...f, unitsPerHour: n, perHour: f.profit * n }; })
+        .filter(f => f.perHour > 0).sort((a, b) => b.perHour - a.perHour).slice(0, 5);
       if (!list.length) return null;
       const sum = list.slice(0, 3).reduce((s, f) => s + f.perHour, 0);
       return {
@@ -898,8 +902,9 @@ export function rareCropIncome(ctx, m) {
     const npc = Number(ctx.npc?.get(rc.id) || 0);
     const unit = Math.max(s?.net || 0, npc);
     if (!unit) return null;
+    // рынок берёт не больше своего оборота в сутки, остаток уходит NPC (а не пропадает)
     const perDayCap = s && s.net >= npc ? s.perDay : Infinity;
-    const perHour = CROP_BLOCKS_HOUR.map(b => Math.min(b * chance, perDayCap / 24) * unit);
+    const perHour = CROP_BLOCKS_HOUR.map(b => { const n = b * chance, sold = Math.min(n, perDayCap / 24); return sold * unit + (n - sold) * npc; });
     return { ...rc, set: have ? best.set : rc.sets[rc.sets.length - 1], pieces: have ? best.n : 0, have, chance, unit, perHour, everyBlocks: Math.round(1 / chance) };
   }).filter(Boolean);
 }
@@ -985,6 +990,8 @@ MISC_METHODS.push(
     desc: 'Agatha в Moonglade Marsh на Galatea каждый час проводит 20-минутный конкурс Starlyn Contest: очки за рубку деревьев, охоту, рыбалку и сбор Lushlilac. За результат дают 10–45 Agatha\'s Coupon, они продаются на Bazaar.',
     req: m => [need('Foraging', skill(m, 'foraging'), 12, { text: 'Foraging 12+ (вход в Moonglade Marsh)' })],
     compute: ctx => {
+      // без рынка купоны не продать (NPC их не берёт): дохода монетами нет
+      if (ctx.npcOnly && !Number(ctx.npc?.get('AGATHA_COUPON') || 0)) return null;
       const s = sellable(ctx, 'AGATHA_COUPON');
       if (!s) { const line = priceLine(ctx, ['MIRIA_COUPON'], 1); return line ? { coinsPerHour: null, sourceText: 'цены по живым данным', detail: tx`Цена купона сейчас: ${line}.` } : null; }
       const B = [['Common', 25, 10], ['Uncommon', 250, 15], ['Rare', 1000, 20], ['Epic', 2000, 25], ['Legendary', 3000, 30], ['Mythic', 5000, 35], ['Divine', 8000, 40], ['Supreme', 12000, 45]];

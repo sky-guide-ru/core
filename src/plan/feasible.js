@@ -3,8 +3,9 @@
 // (где падает, с каким шансом, пройдено ли это место), цена входа и редкий исход (Superior — 4% призывов).
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
-import { sourcesFor, eventOf } from '../catalog/modes.js';
-import { MILESTONES } from './graph.js';
+import { sourcesFor, eventOf, placeOf, placeClosed } from '../catalog/modes.js';
+import { profileMode } from '../lib/profile-mode.js';
+import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
 import { ownsItem } from '../advisor/lib/util.js';
@@ -83,6 +84,14 @@ function sourceOk(ctx, s, o, depth, seen) {
   const r = reqOk(ctx, s.req); if (!r.ok) return r;
   // замок способа — узел справочника (Kat поднимает редкость только с нужным Taming)
   if (s.reqNode && /^(skill|hotm|slayer|catacombs):/.test(s.reqNode) && !statusOf(ctx, s.reqNode).done) return fail('req', tx`нужен ${ru(s.reqNode)}`, { need: s.reqNode });
+  // «Found rarely in Jerry Box …»: путь идёт через названные вещи
+  if (s.kind === 'obtainment' && !(s.inputs || []).length) {
+    const refs = (s.refs || []).filter(x => x.kind === 'item' && x.id);
+    if (!refs.length || depth >= DEPTH_MAX) return OK;
+    let w = null;
+    for (const x of refs) { const r2 = itemPath(ctx, x.id, o, depth + 1, new Set(seen)); if (r2.ok) return OK; w = w || r2; }
+    return w;
+  }
   if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') {
     if (s.where && !reached(ctx, s.where)) return fail('source', tx`падает в «${ru(s.where)}», а это место ещё не пройдено`, { need: s.where });
     const ch = Math.max(0, s.chance || 0, ...(s.chests || []).map(c => c.chance || 0));
@@ -93,6 +102,8 @@ function sourceOk(ctx, s, o, depth, seen) {
     return OK;
   }
   if (s.kind === 'drop') {
+    // моб только при мэре или во время события (Hidden Jerry — мэр Jerry; справочник, mob-facts.json event)
+    const mob0 = getCatalog()?.nodes?.[`mob:${s.by}`]; if (mob0?.event) return fail('event', tx`${clean(mob0.name || s.by)} появляется только ${mob0.event}`);
     const b = /^(\w+?)_(\d)_BOSS$/.exec(s.by || ''); const key = b && SLAYER_BOSS[b[1]];
     if (key && !statusOf(ctx, `slayer_boss:${key}:${b[2]}`).done) return fail('source', tx`падает с босса «${ru(`slayer_boss:${key}:${b[2]}`)}», он ещё не побеждён`, { need: `slayer_boss:${key}:${b[2]}` });
     const me = mobEdges(s.by);
@@ -135,13 +146,19 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
   const path = it.labels?.path;
   if (path?.how === 'none' && path.none !== gm) return fail('source', path.why?.[0] || 'обычным путём эту вещь не получить');
   if (depth > 0) { const rq = requiresOk(ctx, item); if (!rq.ok) return rq; }
-  const srcs = sourcesFor(item, getCatalog(), gm).sources;
+  const got = sourcesFor(item, getCatalog(), gm), srcs = got.sources;
+  // все способы вещи — там, куда режим не пускает (Stranded: Forge, Dungeons, другие острова)
+  if (!srcs.length && got.closed > 0) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
   if (!srcs.length) return OK;
+  if (got.closed > 0 && srcs.every(x => x.kind === 'obtainment')) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
   // описание вещи называет событие (Hypixel: «Purchased … during Spooky Festivals»): вся вещь — с события, как бы её потом ни собирали
   const evt = srcs.filter(x => x.kind === 'obtainment').map(eventOf).find(Boolean);
   if (evt) return fail('event', tx`только во время события ${evt}`);
+  // текст «как получить» (obtainment) рядом с настоящими способами только пересказывает их («Upgraded using more Fiery Kuudra Core»,
+  // «Dropped rarely from Kuudra»): по нему одному путь не считается открытым
+  const real = srcs.some(x => x.kind !== 'obtainment') ? srcs.filter(x => x.kind !== 'obtainment') : srcs;
   let worst = null;
-  for (const s of srcs) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
+  for (const s of real) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
   return worst;
 }
 
@@ -162,6 +179,14 @@ export const stageIdx = id => {
  */
 export function feasibility(ctx, id, o) {
   const ms = MILESTONES[id] || {};
+  // место цели закрыто режимом профиля (Stranded живёт только на Private Island и в Garden — справочник, modeAccess)
+  const gm0 = (ctx.m || ctx.member || ctx)?.gameMode;
+  const shut = [placeOf(id), ms.branch && placeOf(`branch:${ms.branch}`), ms.place].some(pl => placeClosed(pl, gm0, getCatalog()))
+    // вещь берётся только в закрытых местах (Dark Auction, сундуки Crystal Hollows): все рёбра-источники графа оттуда
+    || (/^item:/.test(id) && SOURCES.some(s => s.to === id) && SOURCES.filter(s => s.to === id).every(s => placeClosed(placeOf(s.from), gm0, getCatalog()))
+      // …и справочник не знает открытого способа (Starter Lava Rod на Stranded даёт Odger через Island NPCs)
+      && !(sourcesFor(id.slice(5), getCatalog(), gm0)?.sources || []).some(s => s.kind !== 'obtainment' && s.kind !== 'kat'));
+  if (shut) return fail('mode', tx`в режиме ${profileMode(gm0).label} сюда не попасть`);
   const si = stageIdx(id);
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);

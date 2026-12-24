@@ -8,6 +8,7 @@ import { unitValue, usesMagicFind } from './drop-income.js';
 import { methodMf } from '../calc/magic-find.js';
 import { cropFortunes, cropMilestones, generalFarmingFortune } from './crop-fortune.js';
 import { DIANA_PACE } from '../catalog/buffs.js';
+import { placeClosed } from '../catalog/modes.js';
 import { dianaMoney, SPADES as DIANA_SPADES, TREASURE as TREASURE_SHARE } from '../guides/diana-view.js';
 import { fmtCoins as fmtC } from '../guides/combat/util.js';
 import STAGE_FACTS from '../catalog/data/stage-facts.json' with { type: 'json' };
@@ -179,8 +180,10 @@ export const METHODS = [
       const colls = o.collections || collectionsFromNeu(ctx.items);
       const budget = spendBudget(m, o);
       const list = craftFlips(ctx, { limit: 120, includeForge: false, maxCost: budget, budget, skipSuspicious: true })
-        .filter(f => !f.suspicious && checkCrafttext(f.crafttext, m, colls).ok !== false)
-        .sort((a, b) => b.perHour - a.perHour).slice(0, 3);
+        .map(f => ({ ...f, reqOk: checkCrafttext(f.crafttext, m, colls).ok }))
+        .filter(f => !f.suspicious && f.reqOk !== false)
+        // рецепт с требованием, которое не проверить по профилю (коллекции нет в данных), — после проверенных
+        .sort((a, b) => (b.reqOk === true) - (a.reqOk === true) || b.perHour - a.perHour).slice(0, 3);
       if (!list.length) return null;
       const f = list[0];
       return {
@@ -289,6 +292,22 @@ export function npcOnlyCtx(ctx) {
   return out;
 }
 
+// Где идёт способ (узел справочника). Режим, который туда не пускает (Stranded — только Private Island и Garden,
+// справочник feature-facts.json → modeAccess), получает невыполнимое требование. Мобы Stranded (Zealot, Ghost и др.) спавнятся
+// на своём острове (вики Stranded/Mobs), рыбалка там ловит существ других мест — такие способы место не закрывает.
+const WHERE = {
+  gemstones: 'island:crystal_hollows', 'mobs-automaton': 'island:crystal_hollows', 'crystal-nucleus': 'island:crystal_hollows', scatha: 'island:crystal_hollows', goblins: 'island:crystal_hollows',
+  'mining-mithril': 'island:mining_3', cult: 'island:mining_3', forge: 'feature:forge', 'glacite-metals': 'island:mineshaft', 'glacite-mineshaft': 'island:mineshaft',
+  'galatea-coupons': 'island:foraging_2', 'foraging-galatea': 'island:foraging_2', 'galatea-gather': 'island:foraging_2', 'fish-galatea': 'island:foraging_2',
+  'foraging-park': 'island:foraging_1', trapper: 'island:farming_1', jerry: 'island:winter', carnival: 'carnival', 'rift-crafts': 'island:rift',
+  matriarch: 'island:crimson_isle', kismet: 'island:dungeon_hub',
+  // темп и дроп этих способов посчитаны по их острову: Ghost в Mist (на Stranded свой Ghost только с Combat 30 — вики
+  // Stranded/Mobs, отдельно не считаем), пул существ Hub и Bayou ловится только там (вики Sea Creatures#Pools;
+  // Bayou на Stranded отключён в 0.25 — вики Stranded, History)
+  'mobs-ghost': 'island:mining_3', 'fish-water': 'island:hub', 'fish-bayou': 'island:fishing_1', 'fish-hollows': 'island:crystal_hollows',
+};
+const whereOf = id => WHERE[id] || (/^(crimson-|kuudra-)/.test(id) ? 'island:crimson_isle' : /^dungeon-/.test(id) ? 'island:dungeon_hub' : null);
+
 export function moneyMethods(member, ctx0, opts = {}) {
   const it = moneyMethodsSteps(member, ctx0, opts);
   let r = it.next();
@@ -311,6 +330,7 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
   for (const def of METHODS) {
     if (!mode.market && (MARKET_ONLY.has(def.id) || def.marketOnly)) continue;
     const reqs = def.req(member, opts);
+    if (placeClosed(whereOf(def.id), member?.gameMode)) reqs.unshift({ text: tx`Режим ${mode.label}: только Private Island и Garden`, ok: false, mode: true });
     const hard = reqs.filter(r => !r.soft);
     const available = hard.every(r => r.ok);
     let computed = null;

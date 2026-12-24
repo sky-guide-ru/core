@@ -24,7 +24,8 @@
       { "name": "True Dwarf", "ids": ["TITANIUM_NECKLACE", "TITANIUM_CLOAK", "TITANIUM_BELT", "TITANIUM_GAUNTLET"], "zone": "Dwarven Mines", "stats": { "mining_speed": 50, "mining_fortune": 40 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Titanium_Equipment (в Glacite Tunnels не действует)" },
       { "name": "Dwarf Wannabe", "ids": ["MITHRIL_NECKLACE", "MITHRIL_CLOAK", "MITHRIL_BELT", "MITHRIL_GAUNTLET"], "zone": "Dwarven Mines", "stats": { "mining_speed": 30, "mining_fortune": 5 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Mithril_Equipment (в Glacite Tunnels не действует)" },
       { "name": "Gemstone Gatherer", "ids": ["AMBER_NECKLACE", "SAPPHIRE_CLOAK", "JADE_BELT", "AMETHYST_GAUNTLET"], "zone": "Crystal Hollows", "stats": { "mining_fortune": 25 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Amber_Necklace" },
-      { "name": "Expert Miner", "ids": ["GLACITE_HELMET", "GLACITE_CHESTPLATE", "GLACITE_LEGGINGS", "GLACITE_BOOTS"], "perMiningLevel": { "mining_speed": 2 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite_Armor" }
+      { "name": "Expert Miner", "ids": ["GLACITE_HELMET", "GLACITE_CHESTPLATE", "GLACITE_LEGGINGS", "GLACITE_BOOTS"], "perMiningLevel": { "mining_speed": 2 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite_Armor" },
+      { "name": "Absorb", "ids": ["ARMOR_OF_YOG_HELMET", "ARMOR_OF_YOG_CHESTPLATE", "ARMOR_OF_YOG_LEGGINGS", "ARMOR_OF_YOG_BOOTS"], "perKills": { "mob": "yog_100", "every": 5, "max": 2500, "stats": { "mining_speed": 1 } }, "src": "https://hypixelskyblock.minecraft.wiki/w/Yog_Armor (+1 Mining Speed за каждые 5 Yog в Bestiary, до +500)" }
     ],
     "items": [
       { "ids": ["TITANIUM_NECKLACE", "TITANIUM_CLOAK", "TITANIUM_BELT", "TITANIUM_GAUNTLET"], "on": ["MITHRIL_ORE", "TITANIUM_ORE"], "stats": { "mining_fortune": 10 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Titanium_Belt" },
@@ -35,7 +36,7 @@
       { "ids": ["AMETHYST_GAUNTLET"], "on": ["AMETHYST"], "stats": { "mining_fortune": 30 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Amethyst_Gauntlet" },
       { "ids": ["GEMSTONE_DRILL_1", "GEMSTONE_DRILL_2", "GEMSTONE_DRILL_3", "GEMSTONE_DRILL_4"], "on": ["GEMS"], "only": true, "stats": { "mining_speed": 800 }, "src": "https://hypixelskyblock.minecraft.wiki/w/Gemstone_Drill" }
     ],
-    "missing": "не считаем: Absorb у Armor of Yog (зависит от числа убитых Yog), Mineralworks (Mining Spread на руду и блоки, на Dwarven Metals не проверено), Mining Fortune кирок Titanium на Titanium Ore"
+    "missing": "не считаем: Mining Fortune кирок Titanium на Titanium Ore. Mineralworks (Hardened Diamond, Mineral, Glossy Mineral Armor) даёт Mining Spread только на Blocks и Ores — ни гемы, ни Dwarven Metals, поэтому в доход «Заработка» не входит (https://hypixelskyblock.minecraft.wiki/w/Mining_Spread, таблица Conditional)"
   },
   "enchants": {
     "lapidary": { "perLevel": { "gemstone_fortune": 10, "mining_speed": 20 }, "when": "только при добыче гемов", "inLore": true, "inLoreSrc": "живые вещи 14.12.2026: Titanium Drill DR-X655 и Gemstone Gauntlet (своего Gemstone Fortune нет) с Lapidary V показывают Gemstone Fortune +50", "src": "https://hypixelskyblock.minecraft.wiki/w/Lapidary" }

@@ -471,3 +471,12 @@ test('Замена вещи в советах снимает её бонус: г
   assert.equal(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'AMETHYST_GAUNTLET', in: 'DWARVEN_HANDWARMERS' }] }), route).fortune, 130);
   assert.deepEqual(gemStatsOn(withSwaps(st, { gemGear: [{ out: 'GEMSTONE_DRILL_4', in: 'DIVAN_DRILL' }] }), route), { speed: 2000, only: 0, fortune: 155, pristine: 0 });
 });
+
+test('Absorb у Yog Armor: +1 Mining Speed за 5 Yog в Bestiary, до +500, только полный комплект', () => {
+  const yog = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `ARMOR_OF_YOG_${s}` }));
+  const ms = (items, n) => gearPerks(items, 0, { yog_100: n }).filter(r => r.label === 'Absorb').reduce((a, r) => a + r.value, 0);
+  assert.equal(ms(yog, 1203), 240);
+  assert.equal(ms(yog, 99999), 500);
+  assert.equal(ms(yog, 0), 0);
+  assert.equal(ms(yog.slice(1), 2500), 0, 'три части — без бонуса');
+});

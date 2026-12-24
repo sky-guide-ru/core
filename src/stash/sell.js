@@ -4,7 +4,7 @@
 // Чистая функция: цены и словари приходят в o, без express и без глобальных цен.
 import { isGuiItem } from '../lib/gui-items.js';
 import { canSellCopy } from '../lib/item-props.js';
-import { neuId, marketId, recipeParts } from './index.js';
+import { neuId, marketId, recipeParts, forgeParts } from './index.js';
 import { ru } from '../../i18n/msg.js';
 
 /** Налог Bazaar на продажу (без перков Community Shop) */
@@ -54,7 +54,8 @@ const KEEPERS = inv => [inv.armor, inv.equipment, inv.wardrobe, inv.wardrobeEqui
  * @param {Object} o {
  *   bazaar(id) → { buy, sell, sellWeek } | null, bin(id) → { price, count } | null, sold(id) → { median, count24h } | null,
  *   npc(id) → цена NPC, name(id), props(id) → itemProps | null, items (NEU Map, для рецептов),
- *   roadmap: шаги плана [{ id, title, done, items }], cartIds: свои вещи «Плана покупок» }
+ *   roadmap: шаги плана [{ id, title, done, items }], plan: ближайшие шаги «Что делать» [{ title, items }] (planView → needs),
+ *   cartIds: свои вещи «Плана покупок» }
  */
 export function analyzeSell(member, o = {}) {
   const inv = member?.inv || {};
@@ -63,11 +64,12 @@ export function analyzeSell(member, o = {}) {
 
   // Что нужно для плана: предметы шагов, их рецепты (один уровень) и свои вещи «Плана покупок»
   const need = new Map(); // id → причина
-  for (const s of o.roadmap || []) {
+  // шаги старого плана и ближайшие шаги «Что делать» по всем веткам (planView → needs)
+  for (const s of [...(o.roadmap || []), ...(o.plan || [])]) {
     if (s.done) continue;
     for (const id of s.items || []) {
       if (!need.has(id)) need.set(id, ru`нужно для шага плана «${s.title}»`);
-      for (const p of recipeParts(o.items?.get?.(id))) if (!need.has(p.id)) need.set(p.id, ru`идёт в крафт ${o.name?.(id) || id} из плана`);
+      for (const p of [...recipeParts(o.items?.get?.(id)), ...forgeParts(o.items?.get?.(id))]) if (!need.has(p.id)) need.set(p.id, ru`идёт в крафт ${o.name?.(id) || id} из плана`);
     }
   }
   for (const id of o.cartIds || []) if (!need.has(id)) need.set(id, ru`есть в «Плане покупок»`);

@@ -1,6 +1,65 @@
 // Режим профиля (обычный, Ironman, Stranded, Bingo) — свойство аккаунта, а не вещи.
 // Вещи хранят только свои способы получения; что из них доступно, решает фильтр по режиму профиля (game_mode из API).
 import { profileMode } from '../lib/profile-mode.js';
+import F from './data/feature-facts.json' with { type: 'json' };
+
+// Куда режим пускает игрока (data/feature-facts.json → modeAccess, вики Stranded): Stranded живёт только на Private Island и в Garden
+const ACCESS = F.modeAccess || {};
+
+/**
+ * Закрыто ли место (узел справочника: island:*, feature:*, event:*, npc:*) в режиме профиля.
+ * @param {string} place
+ * @param {string} [gameMode]
+ * @param {{ nodes?: object }} [cat] справочник — нужен только для npc:*
+ */
+export function placeClosed(place, gameMode, cat) {
+  const a = ACCESS[profileMode(gameMode).id];
+  if (!a || !place) return false;
+  const p = String(place);
+  // NPC: его остров, если режим не зовёт его к себе (Stranded — Island NPCs, npc-facts.json strandedMenu)
+  if (p.startsWith('npc:')) { const n = cat?.nodes?.[p]; return !!(n?.island && !n.strandedMenu && placeClosed(`island:${n.island}`, gameMode)); }
+  if (a.closed?.includes(p)) return true;
+  return !!(a.islands && p.startsWith('island:') && !a.islands.includes(p.slice(7)));
+}
+
+/** Где находится цель плана (узел справочника): сам остров или место по началу id (hotm:* — Dwarven Mines); null — не привязана к месту */
+export function placeOf(id) {
+  const s = String(id || '');
+  if (s.startsWith('island:') || ACCESS.island?.closed?.includes(s) || ACCESS.bingo?.closed?.includes(s)) return s;
+  for (const [pre, place] of Object.entries(ACCESS.placeOf || {})) if (s.startsWith(pre)) return place;
+  return null;
+}
+
+/**
+ * Работает ли способ получения там, куда пускает режим: Forge и сундуки Dungeons/Kuudra у Stranded закрыты,
+ * находки и охота — по своему острову, магазин NPC — если NPC стоит на открытом острове или вызывается через Island NPCs.
+ * @param {object} s способ получения
+ * @param {{ nodes?: object }} cat
+ * @param {string} [gameMode]
+ */
+export function sourceOpen(s, cat, gameMode) {
+  const a = ACCESS[profileMode(gameMode).id];
+  if (!a || !s) return true;
+  if (a.sources?.includes(s.kind)) return false;
+  const w = s.where ? String(s.where) : '';
+  if (s.kind === 'lore') { const pl = ACCESS.lore?.[w]; return !pl || !placeClosed(pl, gameMode); }
+  if (s.kind === 'obtainment' && s.text) {
+    for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) if (k[0] !== '$' && s.text.includes(k) && placeClosed(pl, gameMode)) return false;
+  }
+  if (w.startsWith('event:')) return !placeClosed(w, gameMode);
+  if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
+  // дроп с моба своего острова: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
+  // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
+  if (s.kind === 'drop' && s.by && !s.modes) {
+    const mob = cat?.nodes?.[`mob:${s.by}`], isl = mob?.island || mob?.panorama;
+    if (isl && !(mob.fishingXp > 0) && cat.nodes[`island:${isl}`]) return !placeClosed(`island:${isl}`, gameMode);
+  }
+  if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) {
+    const npc = cat?.nodes?.[`npc:${s.by}`];
+    if (npc?.island && !npc.strandedMenu) return !placeClosed(`island:${npc.island}`, gameMode);
+  }
+  return true;
+}
 
 /** Способы получения, которые не зависят от рынка игроков (Bazaar, аукцион, обмен) */
 export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing', 'lore', 'anvil', 'dungeon_chest', 'found', 'kuudra_chest', 'event', 'prestige', 'obtainment', 'mutation', 'hunt', 'fusion', 'brew', 'salvage']);
@@ -10,17 +69,19 @@ export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop
  * @param {string} id
  * @param {{ items: object, sources: object }} cat
  * @param {string} [gameMode] game_mode профиля: undefined/'normal', 'ironman', 'island' (Stranded), 'bingo'
- * @returns {{ mode: string, market: boolean, sources: object[], obtainable: boolean }}
+ * @returns {{ mode: string, market: boolean, sources: object[], closed: number, obtainable: boolean }}
  */
 export function sourcesFor(id, cat, gameMode) {
   const m = profileMode(gameMode);
   const card = cat.items[id];
   if (!card) return { mode: m.id, market: m.market, sources: [], obtainable: false };
   // modes у способа — только эти режимы (дроп мобов Stranded: modes ['island'])
-  const sources = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
+  const own = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
+  const sources = own.filter(s => sourceOpen(s, cat, m.id));
   // В обычном профиле вещь можно ещё и купить, если её разрешено продавать на аукционе или Bazaar
   const buyable = m.market && !card.flags?.soulbound && !card.flags?.noAuction;
-  return { mode: m.id, market: m.market, sources, obtainable: sources.length > 0 || buyable };
+  // closed — сколько способов отпало из-за места (Stranded: Forge, сундуки Dungeons, NPC других островов)
+  return { mode: m.id, market: m.market, sources, closed: own.length - sources.length, obtainable: sources.length > 0 || buyable };
 }
 
 // Событие у способа получения: метка места (where event:*), ссылка описания Hypixel (refs kind event) или слова описания.

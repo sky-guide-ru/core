@@ -911,5 +911,10 @@
  "Выключенные перки HotM не считаются": "Disabled HotM perks no longer count",
  "Исправлена ошибка в расчёте [Заработка](money): выключенные перки, в том числе Quick Forge, прибавляли доход.": "Fixed a calculation error in [Money](money): disabled perks, including Quick Forge, added income.",
  "Доход с гемов учитывает +800 Mining Speed у Gemstone Drill и бонусы гемового Equipment.": "Gem income accounts for the Gemstone Drill's +800 Mining Speed and Gemstone Equipment bonuses.",
- "У комплектов Mithril и Titanium Equipment считается бонус в Dwarven Mines.": "The Mithril and Titanium Equipment set bonuses now count in the Dwarven Mines."
+ "У комплектов Mithril и Titanium Equipment считается бонус в Dwarven Mines.": "The Mithril and Titanium Equipment set bonuses now count in the Dwarven Mines.",
+ "Советы точнее для каждого профиля": "Advice fits each profile better",
+ "На Stranded [план](roadmap) и [Заработок](money) предлагают только то, что есть на Private Island и в Garden.": "On Stranded, the [plan](roadmap) and [Money](money) suggest only what exists on the Private Island and in the Garden.",
+ "Броня и оружие советуются в крафт, когда материалы намного дешевле готовой вещи на Auction House.": "Armor and weapons are suggested as a craft when materials cost much less than the ready item on the Auction House.",
+ "[Что продать](stash/sell#sell) бережёт вещи для шагов плана и рецептов Forge.": "[What to sell](stash/sell#sell) keeps items needed for plan steps and Forge recipes.",
+ "Лучший заработок на Обзоре выбирается только из способов, которые уже по силам.": "The best money method on the Overview is picked only from methods already within reach."
 }

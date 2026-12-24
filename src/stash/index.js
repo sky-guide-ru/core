@@ -88,6 +88,12 @@ export function recipeParts(item) {
   return [...sum].map(([id, count]) => ({ id, count }));
 }
 
+/** Материалы рецепта Forge из базы NEU (recipes type forge, «ID:кол-во»): [{ id, count }] */
+export function forgeParts(item) {
+  const r = (item?.recipes || []).find(x => x.type === 'forge');
+  return (r?.inputs || []).map(s => { const [id, n] = String(s).split(':'); return { id, count: Number(n) || 1 }; }).filter(x => x.id && x.id !== 'SKYBLOCK_COIN');
+}
+
 const capacityOf = item => {
   for (const l of item?.lore || []) {
     const m = String(l).replace(/§./g, '').match(/Capacity:\s*([\d,]+)/);

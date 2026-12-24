@@ -10,6 +10,9 @@ import { tx } from '../../../../i18n/msg.js';
 import { canSellCopy } from '../../../lib/item-props.js';
 import { collTier } from '../../../collections/index.js';
 import { itemAccess } from '../../../calc/item-access.js';
+import { methodTier, expectedPerHour } from '../../../market/methods.js';
+import { placeClosed } from '../../../catalog/modes.js';
+import { itemPath } from '../../../plan/feasible.js';
 
 const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%`;
 const statLine = d => [['strength', 'Strength'], ['crit_damage', 'Crit Damage'], ['crit_chance', 'Crit Chance'], ['health', 'Health'], ['defense', 'Defense'], ['intelligence', 'Intelligence']]
@@ -47,7 +50,10 @@ function noMarketAccessories(ctx, add, acc, mp, nextMs) {
   const need = nextMs ? nextMs - mp : 50;
   // Аксессуар, который игрок пока не может использовать (Slayer, Catacombs…), не советуем: сначала требование
   const usable = r => !itemAccess({ id: r.id }, ctx.m, { items: ctx.opts?.items }).missing.some(c => c.ok === false);
-  const rows = acc.missing.filter(usable).map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }))
+  // путь добычи по силам сейчас (план «Что делать», feasible.js): не только событие (Golden Jerry Artifact — Season of Jerry),
+  // не редкий дроп из закрытого места (Infernal Kuudra Core — 16 Burning Kuudra Core) и не место, закрытое режимом (Stranded)
+  const reachable = r => { try { return itemPath(ctx, r.id, { market: false, style: 'farm', price: () => 0, liquid: ctx.liquid || 0 }).ok; } catch { return true; } };
+  const rows = acc.missing.filter(usable).filter(reachable).map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }))
     .sort((a, b) => (EASE[a.hint.kind] ?? 9) - (EASE[b.hint.kind] ?? 9) || (a.hint.coins || 0) / a.gain - (b.hint.coins || 0) / b.gain || b.gain - a.gain);
   const pick = [];
   let got = 0;
@@ -261,7 +267,7 @@ export function petRules(ctx, add) {
   if ((ctx.liquid || 0) >= 1e9 || sk('combat') >= 45) goals.add('late');
 
   // Недостающие ключевые питомцы
-  const missing = KEY_PETS.pets.filter(p => goals.has(p.when)).filter(p => {
+  const missing = KEY_PETS.pets.filter(p => goals.has(p.when) && !placeClosed(p.place, m.gameMode)).filter(p => {
     const ok = t => { const have = best.get(t); return have && petTierIndex(have.tier) >= p.tier; };
     return ![p.type, ...(p.alt || [])].some(ok);
   });
@@ -408,17 +414,28 @@ export function collectionRules(ctx, add) {
 
 /** Заработок: лучший доступный метод и деньги, которые лежат без дела. */
 export function moneyRules(ctx, add) {
-  const methods = (ctx.opts.moneyMethods || []).filter(x => x.available);
+  // Готовые к старту — как «Сейчас» на странице «Заработок» (methodTier 0: все требования, включая оружие и снаряжение,
+  // выполнены и доход посчитан). Раньше брали просто открытые (available): новичку без оружия выпадал Zealot за 2 млн/ч.
+  // Пассивные методы (миньоны, Forge) идут фоном — «лучший заработок» выбираем среди активных
+  const methods = (ctx.opts.moneyMethods || []).filter(x => x.mode !== 'passive' && methodTier(x) === 0);
   if (methods.length) {
-    // Пассивные методы (миньоны, Forge) идут фоном — «лучший заработок» выбираем среди активных
-    const active = methods.filter(x => x.mode !== 'passive');
-    const sorted = [...(active.length ? active : methods)].sort((a, b) => (b.coinsPerHour || 0) - (a.coinsPerHour || 0));
-    const top = sorted.slice(0, 3);
+    const top = [...methods].sort((a, b) => expectedPerHour(b) - expectedPerHour(a)).slice(0, 3);
     add({
       id: 'money-best', cat: 'Деньги', priority: 68, effort: 'часы',
       title: ru`Лучший заработок сейчас: ${top[0].title}${top[0].coinsPerHour ? ru` (~${fmtCoins(top[0].coinsPerHour)}/ч)` : ''}`,
       why: 'Подобрано по твоему профилю: все требования выполнены. Деньги нужны на шаги выше — аксессуары и снаряжение.',
       how: top.map(x => tx`${x.title}${x.coinsPerHour ? ru` — ~${fmtCoins(x.coinsPerHour)}/ч${x.sourceText ? tx` (${x.sourceText})` : ''}` : ''}: ${x.detail || x.desc || ''}`.trim()),
+      link: 'money',
+    });
+  } else {
+    // готового нет: ближайший открытый способ с расчётом и то, чего для него не хватает (удочка, оружие, броня)
+    const near = (ctx.opts.moneyMethods || []).filter(x => x.mode !== 'passive' && methodTier(x) === 1 && expectedPerHour(x) > 0 && x.missing?.length)
+      .sort((a, b) => a.missing.length - b.missing.length || expectedPerHour(b) - expectedPerHour(a))[0];
+    if (near) add({
+      id: 'money-best', cat: 'Деньги', priority: 60, effort: 'часы',
+      title: ru`Заработок: подготовься к «${near.title}» (~${fmtCoins(near.coinsPerHour)}/ч)`,
+      why: ru`Готового к старту способа пока нет. Ближе всего этот — не хватает: ${near.missing.join(', ')}.`,
+      how: [tx`${near.title}: ${near.detail || near.desc || ''}`.trim()],
       link: 'money',
     });
   }

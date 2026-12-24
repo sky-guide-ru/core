@@ -130,5 +130,15 @@
   "ZOG_NPC": {
     "strandedMenu": "Taming 15",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "ZODD_NPC": {
+    "island": "dungeon",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Zodd (внутри The Catacombs, Floor V и выше)"
+  },
+  "GOLDEN_DRAGON_EGG_NPC": {
+    "title": "Golden Dragon (Dragon's Lair)",
+    "island": "crystal_hollows",
+    "place": "Dragon's Lair в Mithril Deposits, Crystal Hollows",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Golden_Dragon_Pet"
   }
 }

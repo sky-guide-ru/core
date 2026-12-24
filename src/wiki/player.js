@@ -21,11 +21,12 @@ export function playerFromMember(m, { intelligence = null } = {}) {
 const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 
 /**
- * Личный слой вики: что у игрока есть, уровни, Magic Find и Pet Luck — одним небольшим куском (/api/part/wiki).
+ * Личный слой вики: что у игрока есть, уровни и Magic Find — одним небольшим куском (/api/part/wiki).
+ * Pet Luck в 0.28 убран из игры (вики Pet_Luck: «Historical article, update 0.28»): petLuck всегда 0, поле — для старой страницы.
  * owned — id карточек справочника (питомцы как TYPE;N, N — редкость 0…5), включая Accessory Bag.
  * mf — из magicFind() («Снаряжение»): итог, источники и баффы на время (активные прибавляются к шансу); slayers — MF только против своего босса.
  */
-export function wikiMe(m, { mf = null, petLuck = 0 } = {}) {
+export function wikiMe(m, { mf = null } = {}) {
   if (!m) return null;
   const owned = new Set([...ownedIds(m)].filter(x => !x.startsWith('PET_')));
   for (const t of m.inv?.talismans || []) if (typeof t?.id === 'string') owned.add(t.id);
@@ -36,6 +37,6 @@ export function wikiMe(m, { mf = null, petLuck = 0 } = {}) {
     player: playerFromMember(m),
     owned: [...owned].sort(),
     mf: mf ? { total: mf.total, cap: mf.cap, sources: (mf.sources || []).map(s => ({ key: s.key, label: s.label, mf: s.mf })), temp, slayers: mf.slayers || {} } : null,
-    petLuck: Math.max(0, Math.round(petLuck || 0)),
+    petLuck: 0,
   };
 }

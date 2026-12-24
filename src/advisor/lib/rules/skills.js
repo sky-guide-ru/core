@@ -7,6 +7,7 @@ import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 // Что даёт обмен у Tia — из справочника (catalog/data/npc-facts.json), а не по памяти
 import { TIA_BACKPACK, TIA_XP } from '../../../guides/collectibles-view.js';
+import { profileMode } from '../../../lib/profile-mode.js';
 
 const SKILL_HOWTO = {
   combat: ['Slayers T4–T5 и Master Mode дают больше всего опыта боя', 'Мини-боссы Crimson Isle и Kuudra', 'Зелье опыта боя и питомец с бонусом к Combat XP'],
@@ -38,7 +39,9 @@ export function quickRules(ctx, add) {
   const m = ctx.m;
   const fs = m.fairySouls || {};
   const unspent = fs.unspent ?? Math.max(0, (fs.collected || 0) - (fs.exchanges || 0) * 5);
-  if (unspent >= 5) {
+  // Stranded: собираются только рыболовные Fairy Souls, обменять их у Tia нельзя (вики Stranded, Fishing)
+  const stranded = profileMode(m.gameMode).id === 'island';
+  if (unspent >= 5 && !stranded) {
     const ex = Math.floor(unspent / 5);
     const done = fs.exchanges || 0;
     const slots = TIA_BACKPACK.filter(n => n > done && n <= done + ex).length;
@@ -51,7 +54,7 @@ export function quickRules(ctx, add) {
     });
   }
   const left = Math.max(0, ctx.data.fairySoulsMax - (fs.collected || 0));
-  if (left > 0) {
+  if (left > 0 && !stranded) {
     add({
       id: 'fairy-collect', cat: 'Быстрые победы', priority: isEarly(m) ? 30 : left >= 20 ? 62 : 35, effort: 'часы',
       title: isEarly(m) ? (() => { const n = Math.min(left, 5 - ((fs.collected || 0) % 5)); return ru`Найди ещё ${n} ${plural(n, 'фею', 'феи', 'фей')}: следующий обмен у Tia`; })() : ru`Собери оставшиеся феи: осталось ${left} из ${ctx.data.fairySoulsMax}`,
@@ -61,13 +64,16 @@ export function quickRules(ctx, add) {
       link: 'fairy-souls',
     });
   }
-  if (m.cookie === false) {
+  // Bingo: Bazaar, Gem Shop и Community Shop закрыты — купить Booster Cookie негде (вики Bingo)
+  if (m.cookie === false && profileMode(m.gameMode).id !== 'bingo') {
     add({
       id: 'cookie', cat: 'Быстрые победы', priority: isEarly(m) ? 30 : 92, effort: 'минуты',
       title: 'Активируй Booster Cookie',
       why: ctx.market ? '+25 к Wisdom всех скиллов (≈+25% опыта), +10 Magic Find, Bits для магазина Elizabeth, монеты не теряются при смерти, /ah и /bazaar откуда угодно.'
         : '+25 к Wisdom всех скиллов (≈+25% опыта), +10 Magic Find, Bits для магазина Elizabeth, монеты не теряются при смерти.',
-      how: !ctx.market ? ['Купи Booster Cookie в Community Shop у Elizabeth (Hub) за SkyBlock Gems и съешь'] : [ru`Купи Booster Cookie на Bazaar${ctx.price('BOOSTER_COOKIE') ? ru` (сейчас ~${fmtCoins(ctx.price('BOOSTER_COOKIE'))})` : ''} и съешь`],
+      // Ironman и Stranded: Special Bazaar продаёт только Booster Cookie (вики Ironman, Bazaar#Special_Bazaar);
+      // на Stranded Bazaar вызывается через Island NPCs с SkyBlock Level 7 (вики Stranded/NPCs)
+      how: !ctx.market ? [profileMode(m.gameMode).id === 'island' ? 'Купи Booster Cookie на Bazaar (SkyBlock Menu → Island NPCs, с SkyBlock Level 7: там продаётся только он) и съешь' : 'Купи Booster Cookie на Bazaar (в этом режиме там продаётся только он) и съешь'] : [ru`Купи Booster Cookie на Bazaar${ctx.price('BOOSTER_COOKIE') ? ru` (сейчас ~${fmtCoins(ctx.price('BOOSTER_COOKIE'))})` : ''} и съешь`],
       items: ['BOOSTER_COOKIE'],
       cost: ctx.price('BOOSTER_COOKIE') || undefined,
     });
@@ -102,7 +108,7 @@ export function skillRules(ctx, add) {
     add({
       id: tx`skill-${key}`, cat: 'Skills', priority: Math.round(Math.min(62, (30 + lag * 1.4) * w + (t.unlock ? 10 : 0))), effort: gap > 10 ? 'долго' : 'часы',
       title: t.unlock ? ru`${s.name} ${s.level} → ${t.level}: откроет ${t.unlock}` : tx`${s.name} ${s.level} → ${t.level}`,
-      why: ru`До ${s.level + 1} — ${fmtNum(left)} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас ${(m.skillAverage || 0).toFixed(1)}.${t.unlock ? ru` На ${t.level} открывается ${t.unlock}.` : ''}${lag >= 10 ? ' Этот скилл сильно отстаёт от остальных: первые уровни идут быстро и стоят только времени, а не монет.' : ''}`,
+      why: ru`До ${s.level + 1} — ${fmtNum(left)} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас ${(m.skillAverage || 0).toFixed(1)}.${t.unlock ? ru` На ${t.level} открывается ${t.unlock}.` : ''}${lag >= 10 ? (s.level < 20 ? ' Этот скилл сильно отстаёт от остальных: первые уровни идут быстро и стоят только времени, а не монет.' : ' Этот скилл сильно отстаёт от остальных.') : ''}`,
       how: (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
       link: 'skills',
     });

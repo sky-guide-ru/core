@@ -115,11 +115,16 @@ test('цены: дорогие шаги помечаются needsSaving и оп
 
 test('методы заработка из модуля prices и план покупок', () => {
   const r = advise(ownercatMember(), ACC, GEAR, { price, moneyMethods: [
-    { id: 'a', title: 'Фарм', available: true, coinsPerHour: 20e6, desc: 'Сад' },
-    { id: 'b', title: 'Kuudra Infernal', available: false, coinsPerHour: 90e6 },
+    { id: 'a', title: 'Фарм', mode: 'active', available: true, ready: true, coinsPerHour: 20e6, desc: 'Сад' },
+    { id: 'b', title: 'Kuudra Infernal', mode: 'active', available: false, coinsPerHour: 90e6 },
+    // открыт, но оружия нет: «лучшим сейчас» не выбирается (так же считает «Сейчас» на странице «Заработок»)
+    { id: 'c', title: 'Фарм Zealot', mode: 'active', available: true, ready: false, coinsPerHour: 40e6, missing: ['Оружие по площади'] },
   ] });
   const best = r.roadmap.find(s => s.id === 'money-best');
-  assert.match(best.title, /Фарм/);
+  assert.match(best.title, /Лучший заработок сейчас: Фарм \(/);
+  const near = advise(ownercatMember(), ACC, GEAR, { price, moneyMethods: [{ id: 'c', title: 'Фарм Zealot', mode: 'active', available: true, ready: false, coinsPerHour: 40e6, missing: ['Оружие по площади'] }] }).roadmap.find(s => s.id === 'money-best');
+  assert.match(near.title, /подготовься к «Фарм Zealot»/);
+  assert.match(near.why, /не хватает: Оружие по площади/);
   assert.ok(r.plan.length > 0);
   assert.ok(r.plan.every((p, i) => !i || p.cumulative >= r.plan[i - 1].cumulative));
   const term = r.plan.find(p => p.stepId === 'gear-dungeon-archer-weapon');

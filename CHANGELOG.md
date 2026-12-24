@@ -2,6 +2,17 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.127
+- catalog/modes `placeOf`, `placeClosed`, `sourceOpen` по `feature-facts → modeAccess` (вики Stranded): на Stranded только Private Island и Garden — без Forge, Dungeons, Kuudra, Dark Auction, музея, мэров; на Bingo без музея и Dark Auction. plan/feasible, plan/view, market/methods (`whereOf`), advisor (музей, питомцы, Slayer через Island NPCs) читают это.
+- plan/feasible `itemPath`: источник «obtainment» не перекрывает настоящие; дроп моба только при событии (`mob-facts → event`, Hidden Jerry при мэре Jerry) — шаг не «по силам».
+- stash/sell: бережёт вещи шагов нового плана (`planView().needs`, api передаёт `plan`) и части рецептов Forge (`forgeParts`).
+- advisor economy: «лучший заработок» — из готовых способов (`methodTier` 0) по доходу в час, иначе «подготовься к …»; key-pets без Black Cat (вики, 10.11.2026), с местом питомца; аксессуары без рынка — только добываемые (`itemPath`).
+- advisor gear `craftDeal`: крафт по `priceCard`, если он дешевле 0,8 цены на Auction House.
+- wiki/player, state: без Pet Luck (вики, 0.28).
+- plan: Essence — «зачем» и магазин перков, дроп без вариантов моба; имена NPC у питомцев; npc-facts: Golden Dragon (Dragon's Lair); lib/npc-shop: монеты в рецептах суммой.
+- market: Absorb у Yog Armor по Bestiary (`gearBonuses.perKills`); редкие дропы культур сверх оборота рынка уходят NPC.
+- По независимой проверке: на Stranded закрыты Ghost (Dwarven Mines), пул Hub, Backwater Bayou, рыбалка Crystal Hollows (`whereOf`); `modeAccess.obtainText` — Trials of Fire, Trial of Blue Flames, квест Romero; Zodd внутри Catacombs, Golden Dragon в Crystal Hollows (npc-facts); Ender Dragon Pet с местом; Starter Lava Rod на Stranded снова в плане (Odger через Island NPCs). Booster Cookie: Ironman и Stranded — Special Bazaar, Bingo — шага нет (тест ironman поправлен по вики); Fairy Souls на Stranded не советуются. «Перепродажа NPC» — не больше штук, чем хватает денег; крафт-флипы с непроверяемым требованием — после проверенных; лучший заработок снова видит способы «daily».
+
 ## 0.5.126
 - guides/trees `activeNodes`, `disabledNodes`: действующие перки HotM без выключенных (`toggle_<id>: false`); отсюда берут уровни доход с добычи, Glacite Mineshaft, Titanium Insanium, Miner's Blessing, Quick Forge и Warm Heart. «Как поднять доход» советует включить выключенный перк.
 - catalog/data/mining-facts `gearBonuses`, market/activity-stats `gearPerks`: бонусы вещей с условием — комплекты Titanium, Mithril, гемового Equipment и Glacite Armor, Mining Fortune на своём блоке, +800 Mining Speed у Gemstone Drill на гемах ; `withSwaps`, `gemStatsOn` — советы и «Подобрать вещи» пересчитывают эти бонусы при замене вещи.
