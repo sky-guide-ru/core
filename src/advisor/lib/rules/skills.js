@@ -9,6 +9,12 @@ import { tx } from '../../../../i18n/msg.js';
 import { TIA_BACKPACK, TIA_XP } from '../../../guides/collectibles-view.js';
 import { profileMode } from '../../../lib/profile-mode.js';
 
+// Stranded: только Private Island и Garden (вики Stranded); мобы — свои варианты острова (вики Stranded/Mobs),
+// Maddox и Odger вызываются через Island NPCs (вики Stranded/NPCs)
+const SKILL_HOWTO_STRANDED = {
+  combat: ['Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)', 'Мобы своего острова: Zealot появляется сам с Combat 16'],
+  fishing: ['Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)', 'Trophy Fishing параллельно даёт трофеи'],
+};
 const SKILL_HOWTO = {
   combat: ['Slayers T4–T5 и Master Mode дают больше всего опыта боя', 'Мини-боссы Crimson Isle и Kuudra', 'Зелье опыта боя и питомец с бонусом к Combat XP'],
   foraging: ['Galatea: рубка новых пород деревьев одновременно качает Foraging и Heart of the Forest', 'Топоры Galatea (Fig Axe → Figstone Splitter → Helix Chopper) и питомец Sloth', 'Foraging-зелье и Booster Cookie (+25% опыта скиллов)'],
@@ -109,7 +115,7 @@ export function skillRules(ctx, add) {
       id: tx`skill-${key}`, cat: 'Skills', priority: Math.round(Math.min(62, (30 + lag * 1.4) * w + (t.unlock ? 10 : 0))), effort: gap > 10 ? 'долго' : 'часы',
       title: t.unlock ? ru`${s.name} ${s.level} → ${t.level}: откроет ${t.unlock}` : tx`${s.name} ${s.level} → ${t.level}`,
       why: ru`До ${s.level + 1} — ${fmtNum(left)} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас ${(m.skillAverage || 0).toFixed(1)}.${t.unlock ? ru` На ${t.level} открывается ${t.unlock}.` : ''}${lag >= 10 ? (s.level < 20 ? ' Этот скилл сильно отстаёт от остальных: первые уровни идут быстро и стоят только времени, а не монет.' : ' Этот скилл сильно отстаёт от остальных.') : ''}`,
-      how: (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
+      how: (profileMode(m.gameMode).id === 'island' && SKILL_HOWTO_STRANDED[key]) || (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
       link: 'skills',
     });
   }

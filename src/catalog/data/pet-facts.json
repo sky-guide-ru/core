@@ -78,7 +78,8 @@
   "KUUDRA": {
    "from": "kuudra:basic",
    "kind": "wiki_drop",
-   "how": "коллекция Kuudra I"
+   "how": "Common — за коллекцию Kuudra I (10 очков), выше — Kuudra Chunk за Kuudra II–V (100/500/2 000/5 000 очков; заход Basic — 1 очко, Infernal — 5); Kat не поднимает",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Kuudra_Pet, https://hypixelskyblock.minecraft.wiki/w/Kuudra_Chunk, вики Module:Collection/Data (Kuudra), сверено 2026-12-24"
   },
   "DROPLET_WISP": {
    "slayer": {

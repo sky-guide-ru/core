@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.128
+- catalog/data/armor-facts `kuudra.tiers[].emissaryKey`: Enchanted Red Sand 2/4/16/40/80 (вики Kuudra_Keys, NEU BARBARIAN_EMISSARY_NPC), было 2/6/20/60/120.
+- pet-facts KUUDRA, guides/pets, plan/pets: Kuudra Pet — Kat не поднимает (`kat: false` в note), `onlyOwned` не становится целью плана; stage-facts `KUUDRA;3/4` — часы по очкам коллекции.
+- advisor combat: Kuudra Key — как добыть по вики; Entrance в одиночку — только с Saul's Recommendation; «отстающие классы» без выбранного; Blaze — «возьми кинжалы» не советуется, если они уже есть; Slayer — открытый тир выше при «нет оружия».
+- advisor skills/gear на Stranded: как качать Combat и Fishing и пустые слоты экипировки — без Kuudra, Dojo, Crimson Isle.
+- market: Inferno-миньоны с рынком — Blaze Slayer 3 мягкое требование (вики Inferno Minion); plan route: Hot открывают победа на Basic и 1 000 репутации.
+
 ## 0.5.127
 - catalog/modes `placeOf`, `placeClosed`, `sourceOpen` по `feature-facts → modeAccess` (вики Stranded): на Stranded только Private Island и Garden — без Forge, Dungeons, Kuudra, Dark Auction, музея, мэров; на Bingo без музея и Dark Auction. plan/feasible, plan/view, market/methods (`whereOf`), advisor (музей, питомцы, Slayer через Island NPCs) читают это.
 - plan/feasible `itemPath`: источник «obtainment» не перекрывает настоящие; дроп моба только при событии (`mob-facts → event`, Hidden Jerry при мэре Jerry) — шаг не «по силам».

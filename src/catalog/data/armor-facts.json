@@ -56,6 +56,7 @@
   }
  },
  "kuudra": {
+  "emissaryKeySrc": "emissaryKey — [монеты, Enchanted Red Sand] у Mage/Barbarian Emissary, плюс 2 Corrupted Nether Star: вики https://hypixelskyblock.minecraft.wiki/w/Kuudra_Keys (Shop Purchase) и NEU BARBARIAN_EMISSARY_NPC, сверено 2026-12-24; скидка до 20% за репутацию не учтена",
   "tiers": [
    {
     "key": "basic",
@@ -96,7 +97,7 @@
     },
     "emissaryKey": [
      400000,
-     6
+     4
     ],
     "run": {
      "sbxp": 40,
@@ -120,7 +121,7 @@
     },
     "emissaryKey": [
      750000,
-     20
+     16
     ],
     "run": {
      "sbxp": 60,
@@ -144,7 +145,7 @@
     },
     "emissaryKey": [
      1500000,
-     60
+     40
     ],
     "run": {
      "sbxp": 80,
@@ -164,7 +165,7 @@
     "prestige": null,
     "emissaryKey": [
      3000000,
-     120
+     80
     ],
     "run": {
      "sbxp": 100,

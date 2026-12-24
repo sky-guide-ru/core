@@ -2,7 +2,7 @@
 import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
 import { KUUDRA_TIERS } from '../../../catalog/armor.js';
 import { FLOOR_CATA } from '../../../catalog/nodes/progress.js';
-import { fmtCoins, fmtNum, plural } from '../util.js';
+import { fmtCoins, fmtNum, plural, hasItem } from '../util.js';
 import { dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';
 import { slayerPlan, VERDICT_RU, secText } from '../../../calc/slayer-ready.js';
@@ -146,7 +146,7 @@ export function dungeonRules(ctx, add) {
       why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${next ? ru`, а ${next[1]} открывает новый Master-этаж` : ''}.`,
       how: [
         unlocked.filter(f => f >= 3).length ? ru`Лучший опыт сейчас: M${unlocked[unlocked.length - 1]} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
-        'Играй выбранным классом: остальным идёт только 25% опыта',
+        'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
       ],
       payoff: next ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
       link: 'dungeons',
@@ -168,9 +168,9 @@ export function dungeonRules(ctx, add) {
         title: ru`Качай Catacombs до ${need}: откроет F${nextF}`,
         why: ru`Сейчас Catacombs ${cata}, осталось ${fmtNum(left)} опыта до ${cata + 1}. ${best ? ru`Пройден F${best}` : 'Этажи ещё не пройдены'}: F${nextF} пускает с Catacombs ${need}.`,
         how: [
-          best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта` : 'Начни с Entrance: вход в Dungeon Hub, Party Finder или одиночный заход',
+          best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта` : 'Начни с Entrance: вход в Dungeon Hub, группа через Party Finder (в одиночку пускают после F3: Saul\'s Recommendation отдать Mort)',
           gearLine,
-          'Играй выбранным классом: остальным идёт только 25% опыта',
+          'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
         ],
         payoff: ru`Доступ к F${nextF}`,
         link: 'dungeons',
@@ -183,7 +183,7 @@ export function dungeonRules(ctx, add) {
         how: [
           ru`Dungeon Hub → Party Finder (или вход в Catacombs) → F${nextF}`,
           gearLine,
-          'Играй выбранным классом: остальным идёт только 25% опыта',
+          'Играй выбранным классом: остальные классы получают опыт по сниженной ставке (вики Dungeoneering)',
         ],
         payoff: ru`Опыт Catacombs и лут F${nextF}`,
         link: 'dungeons',
@@ -191,7 +191,8 @@ export function dungeonRules(ctx, add) {
     }
   }
 
-  const weak = Object.entries(d.classes || {}).filter(([, c]) => c.level < cata - 8);
+  // выбранным классом игрок и так играет: «подтянуть» — про остальные
+  const weak = Object.entries(d.classes || {}).filter(([k, c]) => c.level < cata - 8 && k !== d.selectedClass);
   if (weak.length) {
     add({
       id: 'dungeon-classes', cat: 'Dungeons', priority: 34, effort: 'долго',
@@ -275,7 +276,9 @@ export function slayerRules(ctx, add) {
     if (plan?.prereq && sl.level === 0) continue; // босс ещё закрыт: его откроет шаг предыдущего слеера
 
     // Blaze 2+ без кинжалов: главное — кинжалы
-    if (key === 'blaze' && plan && plan.tiers[1]?.verdict === 'no-weapon') {
+    // кинжалы уже есть (любая ступень, в любом хранилище) — совет «возьми кинжалы» лишний
+    const daggers = [['FIREDUST', 'BURSTFIRE', 'HEARTFIRE'], ['MAWDUST', 'BURSTMAW', 'HEARTMAW']].every(l => l.some(b => hasItem(ctx, `${b}_DAGGER`)));
+    if (key === 'blaze' && plan && plan.tiers[1]?.verdict === 'no-weapon' && !daggers) {
       add({
         id: 'slayer-blaze', cat: 'Slayers', priority: 80, effort: 'минуты',
         title: 'Возьми кинжалы для Inferno Demonlord T2+',
@@ -310,6 +313,8 @@ export function slayerRules(ctx, add) {
       const cl = ctx.m.skills?.combat?.level || 0;
       if (!nx.open && nx.needLevel > sl.level) nextNote = ru` T${nx.tier} откроется на ${nx.needLevel} уровне.`;
       else if (!nx.open && nx.needCombat > cl) nextNote = ru` T${nx.tier} откроется на Combat ${nx.needCombat}.`;
+      // T открыт, но под босса нет оружия: всё равно сказать, сколько быстрее через него
+      else if (nx.verdict === 'no-weapon') nextNote = ru` T${nx.tier} уже открыт: ${bossesText} вместо ${fmtNum(Math.ceil(left / bossXp[tier - 1]))}, но для него нужно оружие против этого босса.`;
       else if (nx.verdict === 'hard' || nx.verdict === 'no') {
         const gain = ifWin && ifWin >= 1.2 ? ru`примерно в ${fmtMul(ifWin)} раза больше опыта в час` : ru`в ${multText} раза больше опыта за босса`;
         const now = nx.attempts ? ru`сейчас на T${nx.tier} ${nx.kills} ${plural(nx.kills, 'победа', 'победы', 'побед')} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}` : ru`по твоим статам пока ${nx.verdict === 'hard' ? 'тяжело' : 'рано'}`;
@@ -389,7 +394,9 @@ export function crimsonRules(ctx, add) {
       : ((k[farmTier.key] || 0) >= 10 ? ru`Kuudra: фарми ${farmTier.name}` : ru`Kuudra: переходи на ${farmTier.name}`),
     why: ru`Репутация фракции ${fmtNum(rep)}: открыты ${unlocked.map(t => t.name).join(', ')}.${nextLocked ? ru` Для ${nextLocked.name} нужно ${fmtNum(nextLocked.rep)} репутации.` : ''} Kuudra — стабильный заработок: броня, атрибуты, Kuudra Teeth и эссенция Crimson, а ещё основа для улучшения брони Kuudra.`,
     how: [
-      'Платный сундук открывается Kuudra Key своего тира (крафт за монеты и материалы; ещё падает с мини-боссов, а за Nether Star его продаёт Emissary) — сверяй его цену с ценой лута',
+      // вики Kuudra_Keys: Emissary продаёт за монеты, Enchanted Red Sand и 2 Nether Star; 4 ключа → 1 ключ тира выше;
+      // Basic и Hot падают с мини-боссов Crimson Isle; все тиры — Treasure лавовой рыбалки Crimson Isle
+      'Платный сундук открывается Kuudra Key своего тира: у Mage или Barbarian Emissary за монеты, Enchanted Red Sand и 2 Nether Star, крафтом из 4 ключей тира ниже; Basic и Hot ещё падают с мини-боссов, а все тиры — из Treasure лавовой рыбалки на Crimson Isle. Сверяй цену ключа с ценой лута',
       ...(moneyLine ? [moneyLine] : []),
       ru`Прохождения по тирам: ${KUUDRA_TIERS.map(t => tx`${t.name} ${k[t.key] || 0}`).join(', ')}`,
       nextLocked ? ru`Репутацию проще всего добрать ежедневными квестами фракции (${fmtNum(nextLocked.rep - rep)} до ${nextLocked.name})` : 'Все тиры открыты — фарми максимальный тир, который проходишь стабильно',

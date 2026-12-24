@@ -72,5 +72,6 @@
  " Качество подобрано под твои деньги.": " Quality is picked to fit your coins.",
  " Пока дороже 20% твоих денег: вернись к шагу позже.": " Costs over 20% of your coins for now: come back to this step later.",
  "Скрафтить: {0} — материалы ~{1}{2}; готовая на Auction House ~{3}": "Craft: {0} — materials ~{1}{2}; ready-made on the Auction House ~{3}",
- "нужна коллекция {0}": "needs the {0} collection"
+ "нужна коллекция {0}": "needs the {0} collection",
+ "На Stranded Kuudra и Dojo недоступны: экипировку бери из своих занятий": "On Stranded, Kuudra and the Dojo are unavailable: get equipment from your own activities"
 }

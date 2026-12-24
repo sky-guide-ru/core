@@ -49,8 +49,9 @@ test('«Охота на Vanquisher» считается по дропу спра
 });
 
 test('ключ Kuudra: 2 Nether Star считаются по цене CORRUPTED_NETHER_STAR', () => {
+  // Hot: 4 Enchanted Red Sand (вики Kuudra_Keys, NEU BARBARIAN_EMISSARY_NPC)
   const ctx = ctxWith({ CORRUPTED_NETHER_STAR: [300_000, 290_000, 1e5], ENCHANTED_RED_SAND: [1000, 900, 1e6], ENCHANTED_MYCELIUM: [1200, 1100, 1e6] });
-  assert.equal(kuudraKeyCost(ctx, 'hot'), 400_000 + 6 * 1000 + 2 * 300_000);
+  assert.equal(kuudraKeyCost(ctx, 'hot'), 400_000 + 4 * 1000 + 2 * 300_000);
   assert.ok(keyCost(ctx, 'hot', 'barbarians') >= 400_000 + 2 * 300_000);
 });
 

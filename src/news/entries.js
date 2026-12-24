@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-24-kuudra', date: '2026-12-24', kind: 'fix', title: 'Kuudra и Slayer в советах точнее',
+    items: [
+      'Исправлена ошибка в расчёте [Заработка](money): цена Kuudra Key считается по верному числу Enchanted Red Sand.',
+      'Kuudra Pet в плане описан верно: редкость поднимают Kuudra Chunk из коллекции, а не Kat.',
+      'Шаг Slayer называет, сколько боссов уйдёт через уже открытый тир выше.',
+    ],
+  },
+  {
     id: '2026-12-24-advice', date: '2026-12-24', kind: 'fix', title: 'Советы точнее для каждого профиля',
     items: [
       'На Stranded [план](roadmap) и [Заработок](money) предлагают только то, что есть на Private Island и в Garden.',

@@ -1,4 +1,5 @@
 // Снаряжение: лестницы брони/оружия/инструментов под этап и доводка надетого (рекомб, книги, звёзды).
+import { profileMode } from '../../../lib/profile-mode.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../../../catalog/gear.js';
 import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass } from '../../../catalog/armor.js';
@@ -468,7 +469,7 @@ export function equipmentRules(ctx, add) {
     });
   }
   if (!none.length) return;
-  const candidates = none.map(i => MOLTEN[i]);
+  const candidates = profileMode(ctx.m.gameMode).id === 'island' ? [] : none.map(i => MOLTEN[i]);
   const ids = candidates.filter(id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).ok);
   const missing = [...new Set(candidates.flatMap(id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).missing.map(r => r.text)))];
   add({
@@ -476,7 +477,7 @@ export function equipmentRules(ctx, add) {
     title: ru`Заполни пустые слоты экипировки: ${none.length} из 4`,
     why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.',
     how: [
-      ids.length ? 'Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle' : tx`Сначала выполни требования: ${missing.join(', ')}.`,
+      profileMode(ctx.m.gameMode).id === 'island' ? 'На Stranded Kuudra и Dojo недоступны: экипировку бери из своих занятий' : ids.length ? 'Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle' : tx`Сначала выполни требования: ${missing.join(', ')}.`,
       'Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров',
     ],
     items: ids,

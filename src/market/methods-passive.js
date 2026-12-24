@@ -5,6 +5,7 @@
 import { buyPrice, sellValue } from './flips.js';
 import { extractRecipes, marketId, nameOf } from './util.js';
 import { tx } from '../../i18n/msg.js';
+import { profileMode } from '../lib/profile-mode.js';
 
 const M = 1_000_000;
 const fmtN = n => Number(n || 0).toLocaleString('ru-RU');
@@ -156,7 +157,8 @@ export const PASSIVE_METHODS = [
     req: m => {
       const t = infernoTier(m);
       return [
-        { text: 'Blaze Slayer 3+ (рецепт Inferno Minion)', ok: lvl(m?.slayers?.blaze) >= 3 || t > 0, have: t ? tx`скрафчен тир ${t}` : tx`у тебя ${lvl(m?.slayers?.blaze)}` },
+        // купленный миньон работает и без Blaze Slayer 3, требование — только на крафт и улучшение (вики Inferno Minion)
+        { text: 'Blaze Slayer 3+ (рецепт Inferno Minion)', ok: lvl(m?.slayers?.blaze) >= 3 || t > 0, soft: profileMode(m?.gameMode).market, have: t ? tx`скрафчен тир ${t}` : tx`у тебя ${lvl(m?.slayers?.blaze)}` },
         { text: 'Свободные слоты на 10 Inferno-миньонов (максимум Rising Celsius)', ok: true, soft: true, have: 'слоты проверь в разделе «Миньоны»' },
       ];
     },

@@ -201,7 +201,7 @@ test('Kuudra: доход в час не обходит потолок спрос
 test('Kuudra: ключ из монет и материалов, броня тира по префиксу', () => {
   const ctx = ctxWith({ ENCHANTED_RED_SAND: [2000, 1900, 1e6], ENCHANTED_MYCELIUM: [1500, 1400, 1e6], KUUDRA_TEETH: [5000, 4800, 1e6], ESSENCE_CRIMSON: [1500, 1400, 1e7] },
     { INFERNAL_TERROR_CHESTPLATE: 300e6, TERROR_CHESTPLATE: 500_000 }, { INFERNAL_TERROR_CHESTPLATE: [280e6, 3], TERROR_CHESTPLATE: [450_000, 10] });
-  assert.equal(kuudraKeyCost(ctx, 'infernal'), 3_000_000 + 120 * 1500);
+  assert.equal(kuudraKeyCost(ctx, 'infernal'), 3_000_000 + 80 * 1500);
   const v = kuudraValue(ctx, 'infernal');
   assert.ok(v.rows.some(r => r.id === 'TERROR_CHESTPLATE'), 'броня из сундука — по цене обычной');
   assert.ok(!v.rows.some(r => r.id === 'INFERNAL_TERROR_CHESTPLATE'), 'прокачанные лоты высокого тира не раздувают доход');
