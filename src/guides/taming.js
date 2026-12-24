@@ -148,7 +148,8 @@ export const KAT_TAMING = [{ lvl: 1, tier: 1 }, { lvl: 5, tier: 2 }, { lvl: 10, 
 const SKILL_NAME = { MINING: 'Mining', FISHING: 'Fishing', FARMING: 'Farming', FORAGING: 'Foraging', COMBAT: 'Combat', ALCHEMY: 'Alchemy', ENCHANTING: 'Enchanting', TAMING: 'Taming', ALL: 'все скиллы' };
 const tierOf = p => RARITY.indexOf(String(p?.tier || '').toUpperCase());
 const maxXp = p => (DRAGONS.has(p.type) ? XP_TO_200 : XP_TO_100[Math.max(0, tierOf(p))] || XP_TO_100[0]);
-const isMax = p => Number(p.exp || 0) >= maxXp(p);
+/** Питомец на максимуме: опыт до 100 уровня по редкости, у Golden, Jade и Rose Dragon — до 200 */
+export const isMax = p => Number(p.exp || 0) >= maxXp(p);
 const petLabel = (ctx, p) => String(ctx.name(tx`${p.type};${Math.max(0, tierOf(p))}`) || p.type).replace(/^\[Lvl \{LVL\}\] /, '');
 
 /**

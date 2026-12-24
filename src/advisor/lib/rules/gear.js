@@ -363,15 +363,42 @@ function affordableTier(ctx, l, st, i) {
 }
 /** Части ступени: у сета — четыре слота каждого его сета, иначе ids */
 const tierPieces = t => (t.set ? [t.set, ...(t.altSets || [])].flatMap(s => SLOTS.map(sl => `${s}_${sl}`)) : tierOwnIds(t));
-/** Ступень крафтится из части прошлой (справочник, рецепты): Cropie Armor — из Tater Armor, Kindlebane Dagger — из Firedust Dagger */
-function craftedFromPrev(l, i) {
+/** Способы вещи в обычной игре по справочнику (способы одного режима — обмен у жителя Stranded — не в счёт) */
+const itemSources = (cat, id) => (cat.items[id]?.sources || []).map(sid => cat.sources?.[sid]).filter(s => s && !s.modes);
+const isMake = s => s.kind === 'craft' || s.kind === 'forge';
+/** Части нижних ступеней лестницы: из них крафтом или в Forge делают ступени выше (Cropie Armor — из Tater Armor, Shark Scale — из Sponge) */
+const piecesBelow = (l, i) => new Set(l.tiers.slice(0, i).flatMap(tierPieces));
+/** Способ годится сейчас: это не крафт и не Forge, или все нужные ему вещи нижних ступеней у игрока есть */
+const usableNow = (s, below, has) => !isMake(s) || (s.inputs || []).every(x => !below.has(x.id) || has(x.id));
+/** Вещь можно сделать сейчас: хотя бы один способ годится (способов в справочнике нет — не мешаем) */
+const reachableNow = (cat, id, below, has) => { const ss = itemSources(cat, id); return !ss.length || ss.some(s => usableNow(s, below, has)); };
+/** Варианты ступени: у сета — части каждого его сета, что есть в справочнике, с именем сета; иначе каждая вещь ступени */
+const tierVariants = (ctx, cat, t) => (t.set
+  ? [t.set, ...(t.altSets || [])].map(s => ({ ids: SLOTS.map(sl => `${s}_${sl}`).filter(id => cat.items[id]), name: setName(s) }))
+  : tierOwnIds(t).map(id => ({ ids: [id], name: ctx.name(id) }))).filter(v => v.ids.length);
+/** Ступень можно взять без рынка сразу: хотя бы один её вариант делается без вещей нижних ступеней или из своих (справочник, рецепты
+ * крафта и Forge). Divan's Drill куют из Titanium Drill DR-X655 — без него не взять; рядом с Topaz Drill KGR-12 (из Gemstone Drill LT-522)
+ * есть Titanium Drill DR-X355 с нуля — ступень берётся сразу */
+function tierReachable(ctx, l, i) {
   const cat = getCatalog();
-  if (!cat?.items || i < 1) return false;
-  const prev = new Set(tierPieces(l.tiers[i - 1]));
-  return tierPieces(l.tiers[i]).some(id => (cat.items[id]?.sources || []).some(sid => {
-    const s = cat.sources?.[sid];
-    return s?.kind === 'craft' && (s.inputs || []).some(x => prev.has(x.id));
-  }));
+  if (!cat?.items || i < 1) return true;
+  const below = piecesBelow(l, i), has = id => ownsItem(ctx.owned, id);
+  const vs = tierVariants(ctx, cat, l.tiers[i]);
+  return !vs.length || vs.some(v => v.ids.every(id => reachableNow(cat, id, below, has)));
+}
+/** Без рынка — что из ступени делать сейчас: вариант из своей вещи нижней ступени (Titanium Drill DR-X555 → DR-X655, а не Jasper Drill
+ * из Topaz Drill), а без неё — с нуля (Titanium Drill DR-X355, а не Topaz Drill KGR-12). { id: первая часть, name, eats: крафт съедает
+ * свою вещь } или null — выбирать не из чего */
+function reachableVariant(ctx, l, i) {
+  const cat = getCatalog();
+  if (!cat?.items || i < 1) return null;
+  const below = piecesBelow(l, i), has = id => ownsItem(ctx.owned, id);
+  const vs = tierVariants(ctx, cat, l.tiers[i]);
+  const ok = v => v.ids.every(id => reachableNow(cat, id, below, has));
+  const eats = v => v.ids.some(id => itemSources(cat, id).some(s => isMake(s) && (s.inputs || []).some(x => below.has(x.id) && has(x.id))));
+  // другой вариант, чем первый, — только если первый сейчас не сделать
+  const pick = vs.find(v => ok(v) && eats(v)) || (vs.length > 1 && !ok(vs[0]) ? vs.find(ok) : null);
+  return pick ? { id: pick.ids[0], name: pick.name, eats: eats(pick) } : null;
 }
 /** Цель лестницы — самый высокий тир, требования к которому уже выполнены (нет смысла советовать Voidwalker при Enderman 7) и который по
  * карману (Divan's Drill за 2 млрд при 7 млн на руках — не следующий шаг, лучше ближайший тир); следующий за взятым — всегда.
@@ -379,7 +406,7 @@ function craftedFromPrev(l, i) {
 export function ladderTarget(ctx, l, st = ladderState(ctx, l)) {
   for (let i = l.tiers.length - 1; i > st.best; i--) {
     if (!tierAccess(ctx, l, l.tiers[i]).ok || !(i === st.best + 1 || affordableTier(ctx, l, st, i))) continue;
-    if (!ctx.market && i > st.best + 1 && craftedFromPrev(l, i)) continue;
+    if (!ctx.market && i > st.best + 1 && !tierReachable(ctx, l, i)) continue;
     return i;
   }
   return st.best + 1;
@@ -481,18 +508,20 @@ export function ladderRules(ctx, add) {
     const craft = ctx.market && buyCost ? craftDeal(ctx, next.ids ? [next.ids[0]] : items) : null;
     const crafted = craft && craft.cost < buyCost * 0.8 ? craft : null;
     const cost = crafted ? crafted.cost : buyCost;
+    // без рынка — вещь ступени, которую игрок может сделать сейчас (из своей вещи прошлой ступени или с нуля)
+    const via = !ctx.market && l.kind !== 'kuudra-armor' ? reachableVariant(ctx, l, targetIdx) : null;
     add({
       id: tx`gear-${l.id}`, cat: l.cat, priority: base + (req.ok ? 8 : -12) - (bowAlt ? 15 : 0), effort: cost ? 'монеты' : 'часы',
-      title: best >= 0 ? tx`${l.titleRu}: ${have} → ${next.name}` : swap ? tx`${l.titleRu}: ${swap.name} → ${next.name}` : ru`${l.titleRu}: начни с ${next.name}`,
+      title: best >= 0 ? tx`${l.titleRu}: ${have} → ${via ? via.name : next.name}` : swap ? tx`${l.titleRu}: ${swap.name} → ${next.name}` : ru`${l.titleRu}: начни с ${via ? via.name : next.name}`,
       why: tx`${capFirst(next.note)}.${swap ? classWhy(cls, swap, next) : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}${later != null ? ru` Дальше — ${l.tiers[later].name} (~${fmtCoins(tierPrice(l.tiers[later]))}), когда хватит денег.` : ''}${chainTo != null ? ru` Дальше по цепочке крафтов — до ${l.tiers[chainTo].name}.` : ''}`,
       how: [
         // Без рынка: где добыть (по первой части сета — у частей один источник), или у какого NPC купить
-        !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(items[0]); return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${next.name}` : ru`Добыть: ${next.name} — ${h?.text || 'добыть самому'}`; })()
+        !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(via?.id || items[0]); const nm = via ? via.name : next.name; return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${nm}` : ru`Добыть: ${nm} — ${h?.text || 'добыть самому'}`; })()
           : crafted ? ru`Скрафтить: ${next.name} — материалы ~${fmtCoins(crafted.cost)}${crafted.req ? ru` (${crafted.req})` : ''}; готовая на Auction House ~${fmtCoins(buyCost)}`
           : cost ? ru`Купить: ${next.name} — ~${fmtCoins(cost)} на Auction House` : ru`Получить: ${next.name}`,
         ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
         ...(keepOld ? [ru`${have} оставь для зачистки: свой сет танк надевает на босса`]
-          : best >= 0 ? [ctx.market ? ru`Старое снаряжение (${have}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${have}) можно продать NPC, когда перейдёшь на новое`] : []),
+          : best >= 0 && !via?.eats ? [ctx.market ? ru`Старое снаряжение (${have}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${have}) можно продать NPC, когда перейдёшь на новое`] : []),
         ...(bowAlt ? [ru`У тебя есть ${bow.name}: лук — свой стиль игры. Если ходишь на этого босса с луком, меч можно не брать; он нужен для ближнего боя`] : []),
       ],
       items,

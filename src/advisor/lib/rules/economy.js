@@ -15,7 +15,7 @@ import { placeClosed, sourcesFor, npcMenu } from '../../../catalog/modes.js';
 import { itemPath } from '../../../plan/feasible.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
 // Какой предмет дать питомцу и где его взять — таблицы гайда Taming (guides/taming.js), а не своя копия
-import { growthBoostFor, petItemFor, petItemInfo } from '../../../guides/taming.js';
+import { growthBoostFor, petItemFor, petItemInfo, isMax as petAtMax } from '../../../guides/taming.js';
 
 const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%`;
 const statLine = d => [['strength', 'Strength'], ['crit_damage', 'Crit Damage'], ['crit_chance', 'Crit Chance'], ['health', 'Health'], ['defense', 'Defense'], ['intelligence', 'Intelligence']]
@@ -323,7 +323,8 @@ export function petRules(ctx, add) {
   // Цена — у NPC, если он продаёт дешевле рынка (Zog: 1 000 монет против сотен тысяч на аукционе); на Stranded — с условием Island NPCs
   if (active && !active.heldItem) {
     const type = ctx.data.petTypes?.[active.type];
-    const growing = petLevel(ctx, active) < 100;
+    // растёт, пока не набрал опыт до максимума (guides/taming.js isMax): драконы — до 200, а не до 100, как обрезает petLevel
+    const growing = !petAtMax(active);
     const gl = m.extras?.view?.gardenLevel;
     const garden = Number(typeof gl === 'object' ? gl?.level : gl) || 0;
     // предмет, который режим профиля не даёт добыть (все способы — в закрытых местах), не советуем

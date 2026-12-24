@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { setCatalog as setLinkCatalog } from '../src/plan/catalog-link.js';
-import { ladderTarget } from '../src/advisor/lib/rules/gear.js';
+import { ladderTarget, ladderRules } from '../src/advisor/lib/rules/gear.js';
+import { GEAR_LADDERS } from '../src/catalog/gear.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
 import { CONTROL_PROFILES } from '../src/catalog/control-profiles.js';
 import { profileMode } from '../src/lib/profile-mode.js';
@@ -33,6 +34,51 @@ test('без рынка ступень, которую крафтят из пр�
     // ступень, которую крафтят не из прошлой, без рынка доступна сразу
     const free = { ...ladder, tiers: [ladder.tiers[0], { set: 'CCC', name: 'C', note: 'c' }] };
     assert.equal(ladderTarget(iron, free), 1);
+  } finally { setLinkCatalog(null); }
+});
+
+test('без рынка бур — по цепочке Forge: ступень берётся сразу, только если у неё есть вариант с нуля', () => {
+  // рецепты Forge по справочнику (NEU): Divan's Drill — из Titanium Drill DR-X655, DR-X655 — из DR-X555 и т. д.; Titanium Drill DR-X355,
+  // Ruby Drill TX-15 и Mithril Drill SX-R226 — без бура; Topaz Drill KGR-12 — из Gemstone Drill LT-522
+  const F = {
+    MITHRIL_DRILL_1: ['Mithril Drill SX-R226'], MITHRIL_DRILL_2: ['Mithril Drill SX-R326', 'MITHRIL_DRILL_1'],
+    GEMSTONE_DRILL_1: ['Ruby Drill TX-15'], GEMSTONE_DRILL_2: ['Gemstone Drill LT-522', 'GEMSTONE_DRILL_1'], GEMSTONE_DRILL_3: ['Topaz Drill KGR-12', 'GEMSTONE_DRILL_2'],
+    TITANIUM_DRILL_1: ['Titanium Drill DR-X355'], TITANIUM_DRILL_2: ['Titanium Drill DR-X455', 'TITANIUM_DRILL_1'], TITANIUM_DRILL_3: ['Titanium Drill DR-X555', 'TITANIUM_DRILL_2'],
+    GEMSTONE_DRILL_4: ['Jasper Drill X', 'GEMSTONE_DRILL_3'], TITANIUM_DRILL_4: ['Titanium Drill DR-X655', 'TITANIUM_DRILL_3'], DIVAN_DRILL: ["Divan's Drill", 'TITANIUM_DRILL_4'],
+  };
+  const items = {}, sources = {};
+  for (const [id, [name, from]] of Object.entries(F)) {
+    items[id] = { name, sources: [`forge:${id}`] };
+    sources[`forge:${id}`] = { kind: 'forge', inputs: [{ id: 'REFINED_MITHRIL', count: 3 }, ...(from ? [{ id: from, count: 1 }] : [])] };
+  }
+  setLinkCatalog({ items, sources, nodes: {} });
+  try {
+    const l = GEAR_LADDERS.ladders.find(x => x.id === 'mining-drill');
+    const m = profile('mid', 'ironman');
+    m.mining = { ...m.mining, hotm: { ...m.mining.hotm, level: 7 } };
+    m.skills = { ...m.skills, mining: { ...m.skills.mining, level: 30 } }; // шаг про бур — с Mining 30 (gear.js relevant)
+    const ctx = makeCtx(m, null, null, { itemName: id => items[id]?.name });
+    assert.equal(ctx.market, false);
+    assert.ok(![...ctx.owned.keys()].some(id => /DRILL/.test(id)), 'у профиля нет бура');
+    const at = i => l.tiers[i].ids;
+    assert.ok(at(3).includes('TITANIUM_DRILL_1') && at(5).includes('DIVAN_DRILL'));
+    assert.equal(ladderTarget(ctx, l), 3, 'Divan\'s Drill и DR-X655 куют из прошлого бура — цель ступень с DR-X355');
+    const steps = [];
+    ladderRules(ctx, s => steps.push(s));
+    const st = steps.find(s => s.id === 'gear-mining-drill');
+    assert.match(st.title, /начни с Titanium Drill DR-X355$/);
+    assert.match(st.why, /Дальше по цепочке крафтов — до Divan's Drill/);
+    // свой Titanium Drill DR-X555: следующий — DR-X655 из него (а не Jasper Drill из Topaz Drill); крафт съедает старый бур — «продать» не пишем
+    const own = makeCtx(m, null, null, { itemName: id => items[id]?.name });
+    own.owned.set('TITANIUM_DRILL_3', [{ id: 'TITANIUM_DRILL_3' }]);
+    assert.equal(ladderTarget(own, l), 4);
+    const up = [];
+    ladderRules(own, s => up.push(s));
+    const st2 = up.find(s => s.id === 'gear-mining-drill');
+    assert.match(st2.title, /→ Titanium Drill DR-X655$/);
+    assert.doesNotMatch(st2.how.join(' | '), /можно продать/);
+    // с рынком Divan's Drill можно купить сразу (цены нет — по карману)
+    assert.equal(ladderTarget(makeCtx({ ...m, gameMode: 'normal', mode: profileMode('normal') }, null, null, {}), l), 5);
   } finally { setLinkCatalog(null); }
 });
 

@@ -206,6 +206,24 @@ test('предмет питомцу: конкретный Growth Boost по це
   assert.ok(!held || !held.items.includes('MINOS_RELIC'), 'Minos Relic на Stranded не добыть');
 });
 
+test('предмет питомцу: Golden Dragon после 100 уровня растёт до 200 — не «на максимуме»', () => {
+  // вики Golden Dragon Pet: уровни до 200; опыт до 200 — guides/taming.js XP_TO_200 (у остальных питомцев — до 100)
+  const run = pet => {
+    const m = { pets: [pet], skills: {}, slayers: {}, dungeons: {}, purse: 1e6 };
+    const ctx = makeCtx(m, null, null, { constants: { pets: { pet_types: { GOLDEN_DRAGON: 'COMBAT', ENDERMAN: 'COMBAT' } } }, catalog: CAT, itemName: id => ITEMS.get(id)?.name, obtain: id => obtainHint(ITEMS, id) });
+    const steps = [];
+    petRules(ctx, s => steps.push(s));
+    return steps.find(s => s.id === 'pets-held-item');
+  };
+  const dragon = run({ type: 'GOLDEN_DRAGON', tier: 'LEGENDARY', exp: 60_000_000, active: true });
+  assert.ok(dragon, 'шаг про предмет есть');
+  assert.doesNotMatch(dragon.why, /на максимуме/);
+  assert.deepEqual(dragon.items, ['PET_ITEM_COMBAT_SKILL_BOOST_COMMON'], 'растёт — Growth Boost, как в гайде Taming');
+  // обычный питомец с опытом выше 100 уровня — на максимуме, предмет под занятие
+  const maxed = run({ type: 'ENDERMAN', tier: 'LEGENDARY', exp: 30_000_000, active: true });
+  assert.ok(!maxed || /на максимуме/.test(maxed.why));
+});
+
 test('Tater Armor: фермерская броня называется как в игре', () => {
   const farm = GEAR_LADDERS.ladders.find(l => l.id === 'farming-armor');
   assert.equal(farm.tiers[0].name, 'Tater Armor');
