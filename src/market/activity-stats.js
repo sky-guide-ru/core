@@ -134,11 +134,11 @@ export function petPerks(pet) {
  * Бонусы вещей с условием (справочник gearBonuses): комплект из всех частей и прибавка на своём блоке — в том же виде, что petPerks.
  * Действуют ли они на маршруте, решает perksOn по зоне и тому, что копаешь.
  */
-export function gearPerks(items, miningLevel = 0) {
+export function gearPerks(items, miningLevel = 0, kills = {}) {
   const G = FACTS.gearBonuses, own = new Set((items || []).map(it => it?.id).filter(Boolean));
   const rows = (stats, x, k = 1) => Object.entries(stats).map(([stat, v]) => ({ stat, value: v * k, zone: x.zone || null, on: x.on || null, only: !!x.only, label: x.name || null }));
   return [
-    ...G.sets.filter(s => s.ids.every(id => own.has(id))).flatMap(s => (s.perMiningLevel ? rows(s.perMiningLevel, s, miningLevel) : rows(s.stats, s))),
+    ...G.sets.filter(s => s.ids.every(id => own.has(id))).flatMap(s => (s.perMiningLevel ? rows(s.perMiningLevel, s, miningLevel) : s.perKills ? rows(s.perKills.stats, s, Math.floor(Math.min(Number(kills?.[s.perKills.mob]) || 0, s.perKills.max) / s.perKills.every)) : rows(s.stats, s))).filter(r => r.value),
     ...G.items.flatMap(x => x.ids.filter(id => own.has(id)).flatMap(() => rows(x.stats, x))),
   ];
 }
@@ -148,7 +148,7 @@ export function withSwaps(st, o = {}) {
   if (!st || (!o.gemPerks && !o.gemGear)) return st;
   const ids = new Set(st.gearIds || []);
   for (const g of o.gemGear || []) { ids.delete(g.out); ids.add(g.in); }
-  return { ...st, perks: o.gemPerks || st.perks, gear: o.gemGear ? gearPerks([...ids].map(id => ({ id })), st.miningLevel) : st.gear };
+  return { ...st, perks: o.gemPerks || st.perks, gear: o.gemGear ? gearPerks([...ids].map(id => ({ id })), st.miningLevel, st.kills) : st.gear };
 }
 /** Статы на своём геме: из /stats, с перками и бонусами вещей маршрута. only — часть скорости, которую Mining Speed Boost не умножает. */
 export function gemStatsOn(st, route = {}, extra = {}) {
@@ -183,7 +183,9 @@ function selection(m, tool, armor, equip, pet, base, h0) {
     perks: pet?.pet ? petPerks(pet.pet) : [], sources: rows,
     ...(() => {
       const items = [tool.it, ...(armor?.items || []), ...(equip?.items || [])], miningLevel = Number(m?.skills?.mining?.level) || 0;
-      return { gear: gearPerks(items, miningLevel), gearIds: items.map(it => it?.id).filter(Boolean), miningLevel };
+      // Absorb у Yog Armor растёт от убитых Yog в Bestiary
+      const kills = { yog_100: Number(m?.bestiaryKills?.yog_100) || 0 };
+      return { gear: gearPerks(items, miningLevel, kills), gearIds: items.map(it => it?.id).filter(Boolean), miningLevel, kills };
     })(),
     // скорость только на гемах (Lapidary, Professional): Mining Speed Boost её не умножает
     gemOnlySpeed: (lap?.mining_speed || 0) + (h.gemOnlySpeed || 0),

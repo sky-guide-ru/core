@@ -898,8 +898,9 @@ export function rareCropIncome(ctx, m) {
     const npc = Number(ctx.npc?.get(rc.id) || 0);
     const unit = Math.max(s?.net || 0, npc);
     if (!unit) return null;
+    // рынок берёт не больше своего оборота в сутки, остаток уходит NPC (а не пропадает)
     const perDayCap = s && s.net >= npc ? s.perDay : Infinity;
-    const perHour = CROP_BLOCKS_HOUR.map(b => Math.min(b * chance, perDayCap / 24) * unit);
+    const perHour = CROP_BLOCKS_HOUR.map(b => { const n = b * chance, sold = Math.min(n, perDayCap / 24); return sold * unit + (n - sold) * npc; });
     return { ...rc, set: have ? best.set : rc.sets[rc.sets.length - 1], pieces: have ? best.n : 0, have, chance, unit, perHour, everyBlocks: Math.round(1 / chance) };
   }).filter(Boolean);
 }
