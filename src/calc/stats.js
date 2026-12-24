@@ -327,7 +327,7 @@ export function statSheet(member, o = {}) {
   const power = o.power || member?.selectedPower;
   const ps = powerStats(power, member?.magicalPower || 0);
   if (ps) {
-    push('power', tx`Power ${power} (×${ps.multiplier.toFixed(2)} от ${member.magicalPower} Accessory Power)`, ps.stats);
+    push('power', tx`Power ${power} (×${ps.multiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} от ${member.magicalPower} Accessory Power)`, ps.stats);
     push('power-unique', tx`Уникальный бонус ${power}`, ps.unique);
   }
   push('tuning', 'Tuning (Maxwell)', tuningStats(member?.tuning));

@@ -2,6 +2,14 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.129
+- parse/profile: `dungeons.floors`, `masterFloors` без ключа `total` — забеги (Сравнение, гайд Dungeons, снимки истории) считались дважды; history `fixRuns` делит старые точки `floors` (без `fv: 2`) пополам при загрузке.
+- wiki/ways `placeOfIsland`: имя острова из lib/live-status `ISLANDS`, а не из цели плана («Первый Ender Dragon» — The End, «Glacite Tunnels» — Glacite Mineshafts). `ISLANDS`: Torrhus Canyon, Kuudra's Hollow.
+- market/crops: названия культур по-английски (`name` вместо `ru`).
+- i18n: точка после «тыс.», «млн …» не удваивается (`joinDot`); числа без русских слов в английской версии — «0.32%», «11,111 coins».
+- Шансы NEU с запятой (`chanceRu` — одна функция в catalog/obtain-index); Skill Average, уровень классов, множители — с запятой.
+- market/methods/mining: понятный текст, когда ключа трупа нет в продаже. Переводы к правкам web (множественные числа, Сравнение, «Новый год (1 января)»).
+
 ## 0.5.128
 - news: «План и гайды плавнее на телефоне» (2026-12-24-smooth) и перевод — к web: страница не перерисовывается на одни цены.
 

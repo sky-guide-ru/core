@@ -18,6 +18,9 @@ import { parseEffects } from '../lib/effects.js';
 const hasTruthy = v => v && typeof v === 'object' ? Object.values(v).some(hasTruthy) : !!v;
 const g = (o, path, d = undefined) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o) ?? d;
 
+// Забеги по этажам: { 0…7: раз }. Hypixel кладёт рядом с этажами их сумму (`total`) — без неё «всего забегов» выходило вдвое больше
+const runsByFloor = t => Object.fromEntries(Object.entries(t || {}).filter(([k]) => /^\d+$/.test(k)));
+
 // История Jacob's Contest: ключ «год:месяц_день:КУЛЬТУРА» → { collected, claimed_medal, claimed_position, claimed_participants }.
 // Медали тут — заработанные за всё время (medals_inv — только неистраченные).
 const MEDALS = ['diamond', 'platinum', 'gold', 'silver', 'bronze'];
@@ -348,8 +351,8 @@ export async function parseMember(profile, uuid, extra = {}) {
     selectedClass: d.selected_dungeon_class || null,
     classes,
     classAverage: Object.values(classes).reduce((s, c) => s + c.level, 0) / 5,
-    floors: cata.tier_completions || {},
-    masterFloors: master.tier_completions || {},
+    floors: runsByFloor(cata.tier_completions),
+    masterFloors: runsByFloor(master.tier_completions),
     fastestS: cata.fastest_time_s || {},
     fastestSPlus: cata.fastest_time_s_plus || {},
     masterFastestSPlus: master.fastest_time_s_plus || {},

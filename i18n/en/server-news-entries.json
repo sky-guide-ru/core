@@ -918,5 +918,9 @@
  "[Что продать](stash/sell#sell) бережёт вещи для шагов плана и рецептов Forge.": "[What to sell](stash/sell#sell) keeps items needed for plan steps and Forge recipes.",
  "Лучший заработок на Обзоре выбирается только из способов, которые уже по силам.": "The best money method on the Overview is picked only from methods already within reach.",
  "План и гайды плавнее на телефоне": "Plan and guides run smoother on phones",
- "[Шаги плана](roadmap/steps) и большие [гайды](guides), например Hunting, не замирают во время чтения.": "[Plan steps](roadmap/steps) and big [guides](guides) such as Hunting no longer freeze while reading."
+ "[Шаги плана](roadmap/steps) и большие [гайды](guides), например Hunting, не замирают во время чтения.": "[Plan steps](roadmap/steps) and big [guides](guides) such as Hunting no longer freeze while reading.",
+ "Забеги Dungeons считаются правильно": "Dungeon runs are counted correctly",
+ "Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.": "Fixed a calculation error: \"Total runs\" and the floors cleared chart showed twice the real number.",
+ "The End, Galatea и Glacite Mineshafts в [вики островов](wiki/islands) названы как в игре.": "The End, Galatea and Glacite Mineshafts in the [islands wiki](wiki/islands) are named as in the game.",
+ "Числа и названия культур в английской версии записаны как в игре.": "Numbers and crop names in the English version are written as in the game."
 }

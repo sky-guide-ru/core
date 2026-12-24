@@ -8,6 +8,13 @@ import { floorOpen, COMBAT_METHODS } from '../src/market/methods/combat.js';
 import { setPieces, ownsItem, copiesOf } from '../src/advisor/lib/util.js';
 import { parseUnlock } from '../src/collections/index.js';
 import { COOKIE_BUFF } from '../src/catalog/buffs.js';
+import { chanceRu } from '../src/catalog/obtain-index.js';
+import { parseMember } from '../src/parse/profile.js';
+import { fixRuns } from '../src/history.js';
+import { islandList, islandPage, mobPage } from '../src/wiki/world.js';
+import { placeName } from '../src/wiki/ways.js';
+import { createTranslator } from '../i18n/runtime.js';
+import { ru, messageOf } from '../i18n/msg.js';
 
 test('HotF: таблица — опыт на каждый уровень, 547 000 — последний уровень', () => {
   const t = [0, 3000, 9000, 25000, 60000, 100000, 150000, 200000];
@@ -47,4 +54,47 @@ test('награда коллекции — имя питомца без «[Lvl 
 
 test('Booster Cookie: Magic Find из справочника (+10 после 0.27.3)', () => {
   assert.equal(COOKIE_BUFF.magicFind, 10);
+});
+
+// ---- обход 24.12 ----
+test('забеги Dungeons: сумма `total` рядом с этажами не прибавляется к ним ещё раз', async () => {
+  const member = { dungeons: { dungeon_types: { catacombs: { tier_completions: { 0: 2, 1: 10, 7: 5, total: 17 } }, master_catacombs: { tier_completions: { 1: 3, total: 3 } } } } };
+  const m = await parseMember({ profile_id: 'p', members: { u: member } }, 'u', {});
+  assert.deepEqual(m.dungeons.floors, { 0: 2, 1: 10, 7: 5 });
+  assert.deepEqual(m.dungeons.masterFloors, { 1: 3 });
+});
+
+test('график «Пройдено этажей»: старые удвоенные точки делятся пополам, один раз', () => {
+  const pts = [{ t: 1, floors: 15 }, { t: 2, floors: 34 }, { t: 3, floors: 40 }, { t: 4, sb: 1 }, { t: 5, floors: 21, fv: 2 }];
+  const out = fixRuns(pts);
+  assert.deepEqual(out.map(p => p.floors), [15, 17, 20, undefined, 21]);
+  assert.deepEqual(fixRuns(out).map(p => p.floors), [15, 17, 20, undefined, 21]);
+  assert.equal(pts[1].floors, 34, 'исходный массив не меняется');
+});
+
+test('остров в вики называется как в игре, а не целью плана', () => {
+  const cat = { nodes: { 'island:combat_3': { id: 'island:combat_3', kind: 'island', island: 'combat_3', title: 'Первый Ender Dragon' }, 'mob:X': { id: 'mob:X', kind: 'mob', name: 'X', panorama: 'combat_3' } }, items: {}, sources: {}, edges: [] };
+  assert.equal(islandList(cat)[0].name, 'The End');
+  assert.equal(islandPage('combat_3', cat).name, 'The End');
+  assert.equal(mobPage('X', cat).island.name, 'The End');
+  assert.equal(placeName(cat, 'island:combat_3'), 'The End');
+  assert.equal(placeName(cat, 'combat_3'), 'The End');
+});
+
+test('точка после «тыс.» не удваивается, числа без русских слов переводятся', () => {
+  assert.equal(ru`весь запас ${'70 тыс.'}.`, 'весь запас 70 тыс.');
+  assert.equal(ru`ждём ${'конец...'}.`, 'ждём конец....');
+  const t = createTranslator({ 'весь запас {0}.': 'the whole stock is {0}.' }, { messageOf });
+  assert.equal(t.tr('весь запас 70 тыс.'), 'the whole stock is 70k.');
+  assert.equal(t.tr('0,32% (+60 Magic Find)'), '0.32% (+60 Magic Find)');
+  assert.equal(t.tr('2,5×'), '2.5×');
+  assert.equal(t.tr('0,025%'), '0.025%');
+  assert.equal(t.tr('Grumblefoot, 11\u00a0111 coins'), 'Grumblefoot, 11,111 coins');
+  assert.equal(t.tr('1,250 coins'), '1,250 coins');
+});
+
+test('шанс дропа из NEU — с запятой', () => {
+  assert.equal(chanceRu('.01% per Summoning Eye'), '0,01% за каждый Summoning Eye');
+  assert.equal(chanceRu('1.205%'), '1,21%');
+  assert.equal(chanceRu('100%'), '100%');
 });
