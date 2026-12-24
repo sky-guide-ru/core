@@ -16,7 +16,7 @@ export const sameValue = (a, b) => canonical(a ?? null) === canonical(b ?? null)
 export const FIELD_LABEL = {
   name: 'название', rarity: 'редкость', category: 'тип', stats: 'статы', tieredStats: 'статы по уровням', requires: 'требования', gemSlots: 'слоты камней',
   stars: 'звёзды', abilities: 'способности', setBonus: 'бонус сета', npcSell: 'цена у NPC', museum: 'музей', obtainment: 'как получить', slayerReq: 'требование Slayer',
-  gameStage: 'этап игры', effects: 'описание', '*item': 'вещь целиком',
+  gameStage: 'этап игры', effects: 'описание', '*item': 'вещь целиком', dungeonRequires: 'требования в Dungeons',
 };
 const KEY_LABEL = {
   desc: 'описание', name: 'название', trigger: 'кнопка', button: 'кнопка', kind: 'вид', manaCost: 'Mana Cost', manaPct: 'Mana Cost, %', cooldown: 'Cooldown',
@@ -182,13 +182,46 @@ export function truncated(before, after) {
 }
 const GARBAGE = /\{[A-Z_]{2,}\}|\[object Object\]|\bundefined\b|\bNaN\b|\bLevel 00\b|�/;
 
+// ── Переезд значения ─────────────────────────────────────────────────────────────────────
+// поля карточки, где переехавшее значение не ищем: откуда взято, метки, служебные списки
+const NOT_DATA = new Set(['from', 'in', 'labels', 'sources', 'id', 'name', 'wiki']);
+const structured = v => (isObj(v) && Object.keys(v).length > 0) || (Array.isArray(v) && v.length > 0);
+
+/**
+ * Убранное, которое не пропало, а переехало: то же значение (canonical) есть в новой карточке — под другим ключом
+ * этого же поля (museum: donationXp → sets, выгрузка Hypixel 18.12) или в другом поле (requires → dungeonRequires, core 0.5.83).
+ * Только объекты и списки: совпавшее число или строка — не переезд. Поле целиком — каждый его элемент в одном другом поле.
+ * @param {{ field: string }} ch правка
+ * @param {Op[]} ops diffValue этой правки
+ * @param {object} [card] новая карточка вещи (watchDiff: cat.items[id]); без неё — только переезд внутри поля
+ * @returns {Map<Op, string>} убранная часть → куда переехала (подпись)
+ */
+export function movedOps(ch, ops, card) {
+  const out = new Map();
+  for (const o of ops) {
+    if (o.op !== 'removed' || !structured(o.value)) continue;
+    const k = canonical(o.value);
+    const same = ops.find(x => x !== o && x.op === 'added' && canonical(x.value) === k);
+    if (same) { out.set(o, same.path.join(' · ') || FIELD_LABEL[ch.field] || ch.field); continue; }
+    if (!isObj(card)) continue;
+    const need = !o.path.length && Array.isArray(o.value) ? o.value.map(canonical) : [k];
+    for (const [f, v] of Object.entries(card)) {
+      if (f === ch.field || NOT_DATA.has(f) || !structured(v)) continue;
+      const have = new Set([canonical(v), ...(Array.isArray(v) ? v : Object.values(v)).map(canonical)]);
+      if (need.every(x => have.has(x))) { out.set(o, FIELD_LABEL[f] || f); break; }
+    }
+  }
+  return out;
+}
+
 /**
  * Категория одной правки и почему.
  * @param {{ field, before, after, from? }} ch
  * @param {Op[]} [ops] diffValue(before, after)
+ * @param {Map<Op, string>} [moved] movedOps: убранное, которое переехало (не потеря)
  * @returns {{ category: keyof CATEGORIES, reasons: string[] }}
  */
-export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.field })) {
+export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.field }), moved = new Map()) {
   const { field, before, after } = ch;
   const sus = [];
   for (const o of ops) {
@@ -199,8 +232,9 @@ export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.fi
   for (const s of strings(after)) if (GARBAGE.test(s) && !strings(before).some(x => x === s)) sus.push(`битый текст: ${q(clean(s))}`);
   const cosmetic = sameValue(norm(before, TEXT_FIELDS.has(field)), norm(after, TEXT_FIELDS.has(field)));
   const empty = v => v == null || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
-  // поле пропало целиком — потеря данных, если в нём было что-то кроме служебных строк
-  if (!cosmetic && LOSS_FIELDS.has(field) && !empty(before) && empty(after)) sus.push(`поле «${FIELD_LABEL[field] || field}» пропало целиком`);
+  // поле пропало целиком — потеря данных, если в нём было что-то кроме служебных строк и оно не переехало в другое поле
+  const wholeMoved = ops.some(o => o.op === 'removed' && !o.path.length && moved.has(o));
+  if (!cosmetic && LOSS_FIELDS.has(field) && !empty(before) && empty(after) && !wholeMoved) sus.push(`поле «${FIELD_LABEL[field] || field}» пропало целиком`);
   else if (isObj(before) && isObj(after) && Object.keys(before).length >= 3 && Object.keys(after).length <= Object.keys(before).length / 2) sus.push(`поле «${FIELD_LABEL[field] || field}»: пропала половина и больше`);
   if (sus.length) return { category: 'suspicious', reasons: sus };
 
@@ -212,12 +246,14 @@ export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.fi
   }
   const nb = numbers(strings(before).join(' ')), na = numbers(strings(after).join(' '));
   if (field === '*item') return { category: 'critical', reasons: ['вещь пропала из источника целиком'] };
+  // переезд: значение то же, другое место — причина говорит, куда
+  const mv = [...moved].map(([o, to]) => `перенос: ${o.path.length ? o.path.at(-1) : FIELD_LABEL[field] || field} → ${to}`);
   if (CRITICAL_FIELDS.has(field)) {
-    const removed = ops.filter(o => o.op === 'removed').map(o => o.path.at(-1));
-    return { category: 'critical', reasons: removed.length ? [`убрано: ${removed.slice(0, 3).join(', ')}`] : [`${FIELD_LABEL[field] || field}: значения изменились`] };
+    const removed = ops.filter(o => o.op === 'removed' && !moved.has(o)).map(o => o.path.at(-1));
+    return { category: 'critical', reasons: [...mv, ...(removed.length ? [`убрано: ${removed.slice(0, 3).join(', ')}`] : mv.length ? [] : [`${FIELD_LABEL[field] || field}: значения изменились`])] };
   }
-  if (nb !== na) return { category: 'critical', reasons: [`числа в тексте: ${nb || '—'} → ${na || '—'}`] };
-  return { category: 'significant', reasons: [`${FIELD_LABEL[field] || field}: текст изменился`] };
+  if (nb !== na) return { category: 'critical', reasons: [...mv, `числа в тексте: ${nb || '—'} → ${na || '—'}`] };
+  return { category: 'significant', reasons: mv.length ? mv : [`${FIELD_LABEL[field] || field}: текст изменился`] };
 }
 
 /** Сколько вещей должно потерять одно и то же в одной сборке, чтобы это считалось массовым исчезновением */
@@ -226,17 +262,20 @@ export const MASS = 5;
 /**
  * Дописать к правкам diff (ops), category, reasons и summary. Массовое исчезновение одного и того же поля
  * (≥ MASS вещей за сборку) — подозрительно, даже если по одной вещи выглядит правдоподобно.
+ * Переехавшее (movedOps) — не исчезновение: тот же смысл в другом месте карточки.
+ * cardOf(id) — новая карточка вещи (watchDiff); без неё переезд ищется только внутри поля.
  * Меняет список на месте и возвращает его.
  */
-export function annotate(list) {
+export function annotate(list, { cardOf } = {}) {
   const lost = new Map();
   for (const c of list) {
     c.diff = diffValue(c.before, c.after, { field: c.field });
-    Object.assign(c, classify(c, c.diff));
+    const moved = movedOps(c, c.diff, cardOf?.(c.id));
+    Object.assign(c, classify(c, c.diff, moved));
     if (c.category === 'cosmetic') continue;
     // потеря данных: поле целиком, способность или требование по имени, стат по ключу. Строки описания не считаются:
     // их убирают и переписывают обычные правки
-    for (const o of c.diff.filter(x => x.op === 'removed')) {
+    for (const o of c.diff.filter(x => x.op === 'removed' && !moved.has(x))) {
       const named = !o.path.length || isObj(o.value) || (c.field.includes('tats') && o.path.length === 1);
       if (!named) continue;
       const what = o.path.length ? o.path.at(-1) : Array.isArray(o.value) && o.value.every(isObj) ? o.value.map(itemLabel).join(', ') : `поле «${FIELD_LABEL[c.field] || c.field}»`;
@@ -257,6 +296,17 @@ export function annotate(list) {
   }
   for (const c of list) c.summary = summarize(c.diff);
   return list;
+}
+
+/**
+ * Отпечаток «такой же правки» у многих вещей: поле, источник, категория, причины и что именно поменялось, без чисел
+ * («Catacombs 10» и «Catacombs 14», «ID C48» и «ID C12» — одна группа). Странице — одна строка и одно решение на группу.
+ * Нужны diff, category и reasons (annotate).
+ */
+export function groupKey(ch) {
+  const mask = s => String(s ?? '').replace(/\d[\d,.]*/g, '#');
+  const ops = (ch.diff || []).map(o => `${o.op}:${mask(o.path.join(' · '))}${o.op === 'changed' ? `:${mask(o.before)}→${mask(o.after)}` : ''}`);
+  return [ch.field, ch.from, ch.category, ...(ch.reasons || []).map(mask), ...ops].join('|');
 }
 
 /** Коротко одной строкой: «Tiered Bonus «Deepness Within»: убрано; описание: «…» → «…»» */

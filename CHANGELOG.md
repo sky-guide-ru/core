@@ -2,6 +2,11 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.128
+- catalog/watch-diff `movedOps`, `annotate(list, { cardOf })`: убранное, которое переехало — под другим ключом того же поля (museum: donationXp → sets) или в другое поле новой карточки (requires → dungeonRequires), — не пропажа: не «подозрительно» и не идёт в счёт массовой потери; причина «перенос: … → …». Только объекты и списки: совпавшее число или строка — не переезд. watch.js ищет по новой карточке. Из-за ложной «массовой пропажи» 692 правки музея и Catacombs (очередь 24.12) висели на проверке.
+- catalog/watch-diff `groupKey`: отпечаток одной и той же правки у многих вещей без учёта чисел — странице одна строка и одно решение на группу.
+- catalog/sources/neu: значок Fragged (U+E068, вики Template:Fragged) в лоре — слово «Fragged»: «Reaper Mask and Fragged Reaper Mask» вместо повтора (21 вещь NEU). Требование («❣ Requires …») сразу после статов не обрывает описание: у 5 стрел остаётся «Stats added when shot!», у 13 аксессуаров — «Works while in Accessory Bag!».
+
 ## 0.5.127
 - catalog/modes `placeOf`, `placeClosed`, `sourceOpen` по `feature-facts → modeAccess` (вики Stranded): на Stranded только Private Island и Garden — без Forge, Dungeons, Kuudra, Dark Auction, музея, мэров; на Bingo без музея и Dark Auction. plan/feasible, plan/view, market/methods (`whereOf`), advisor (музей, питомцы, Slayer через Island NPCs) читают это.
 - plan/feasible `itemPath`: источник «obtainment» не перекрывает настоящие; дроп моба только при событии (`mob-facts → event`, Hidden Jerry при мэре Jerry) — шаг не «по силам».
