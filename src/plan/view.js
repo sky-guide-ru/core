@@ -374,7 +374,10 @@ export function planView(ctx, opts = {}) {
     slayers.push({ key, name: sp.name, level: sp.level, rule: sp.rule ? { arrows: sp.rule.arrows, ferocityMult: sp.rule.ferocityMult ?? null, note: sp.rule.note, src: sp.rule.wiki } : null,
       tiers: sp.tiers.map(t => ({ tier: t.tier, open: t.open, verdict: t.verdict, kills: t.kills, attempts: t.attempts, weapon: clean(t.best?.weapon?.name), weaponKind: t.best?.weapon?.kind || (t.best ? 'melee' : null), armor: t.best?.armor?.set || null, pet: t.best?.pet?.pet ? clean(t.best.pet.label) : null, ttk: t.verdict !== 'proven' && Number.isFinite(t.ttk) ? Math.round(t.ttk) : null, survive: Number.isFinite(t.best?.f?.survive) ? Math.round(t.best.f.survive) : null, lack: t.lack || null })) });
   }
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers };
+  // вещи ближайших шагов каждой ветки (что план покажет в любом направлении): «Что продать» их и их материалы не продаёт
+  const goalItems = s => { const ms = MILESTONES[s.forGoal || s.id] || {}; return [...new Set([...(ms.items || []), ...(ms.item ? [ms.item] : []), ...(/^item:/.test(s.id) ? [s.id.slice(5)] : [])])].filter(x => !x.includes(';')); };
+  const needs = [...byBranch.values()].flatMap(list => list.slice(0, 3)).map(s => ({ id: s.id, title: s.title?.ru ?? s.title, items: goalItems(s) })).filter(x => x.items.length);
+  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers, needs };
 }
 
 /**
