@@ -10,6 +10,8 @@ import { skillTarget, skillRules } from '../src/advisor/lib/rules/skills.js';
 import { petRules } from '../src/advisor/lib/rules/economy.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
 import { GEAR_LADDERS } from '../src/catalog/gear.js';
+import { applyVillagerTrades } from '../src/catalog/build.js';
+import FF from '../src/catalog/data/feature-facts.json' with { type: 'json' };
 
 const item = (id, extra = {}) => ({ id, name: id.split('_').map(w => w[0] + w.slice(1).toLowerCase()).join(' '), recipes: [], ...extra });
 // мини-база NEU: Combat Merchant (Hub) продаёт талисман, Zog (Hub) — Growth Boost и All Skills Exp Boost, Forge — вещь
@@ -229,4 +231,62 @@ test('«Что делать» на Stranded: в блоке «Дальше» не
   // зоны Rift и Timecharm — ветка Rift: на Stranded закрыты (feasible.js по planner.js branchOf)
   assert.equal(feasibility(ctx, 'rift_zone:dreadfarm', fo).kind, 'mode');
   assert.equal(feasibility(ctx, 'item:RIFT_TROPHY_WYLDLY_SUPREME', fo).kind, 'mode');
+});
+
+test('обмены у жителей Stranded: цена и уровень жителя — с вики, обмен вне NEU добавляется, подсказка называет уровень', () => {
+  // справочник: вики Stranded/Trades/With_Emeralds — Recombobulator 3000 у жителя 5-го уровня за 10 Enchanted Emerald
+  const vt = FF.modeAccess.island.villagerTrades;
+  assert.deepEqual(vt.RECOMBOBULATOR_3000, { level: 5, inputs: [{ id: 'ENCHANTED_EMERALD', count: 10 }] });
+  assert.deepEqual(vt.levelEmeralds, { 2: 50, 3: 450, 4: 1500, 5: 3000 });
+  assert.deepEqual(vt.WITHER_ARTIFACT.inputs, [{ id: 'ENCHANTED_EMERALD', count: 375 }], 'вики, а не 312 из NEU');
+  for (const [id, f] of Object.entries(vt)) {
+    if (!/^[A-Z]/.test(id)) continue;
+    assert.ok(Number.isInteger(f.level) && f.level >= 1 && f.level <= 5, id);
+    assert.ok(f.inputs.length && f.inputs.every(i => i.id && i.count > 0), id);
+  }
+  // сборка справочника: обмен NEU получает цену и уровень вики, обмена вне NEU — добавляется, магазин NPC не трогается
+  const src = [
+    { kind: 'trade', output: 'WITHER_ARTIFACT', inputs: [{ id: 'ENCHANTED_EMERALD', count: 312 }], modes: ['island'] },
+    { kind: 'npc_shop', by: 'SOME_NPC', output: 'RECOMBOBULATOR_3000', inputs: [] },
+  ];
+  applyVillagerTrades(src, id => id, { src: 'wiki', WITHER_ARTIFACT: vt.WITHER_ARTIFACT, RECOMBOBULATOR_3000: vt.RECOMBOBULATOR_3000 });
+  assert.deepEqual(src[0].inputs, [{ id: 'ENCHANTED_EMERALD', count: 375 }]);
+  assert.equal(src[0].level, 5);
+  assert.equal(src[1].level, undefined);
+  const added = src.find(x => x.kind === 'trade' && x.output === 'RECOMBOBULATOR_3000');
+  assert.deepEqual(added.modes, ['island']);
+  assert.equal(added.level, 5);
+  // «где взять»: житель выше первого уровня назван
+  const items = new Map([...ITEMS, ['ENCHANTED_EMERALD', item('ENCHANTED_EMERALD', { name: 'Enchanted Emerald' })]]);
+  const cat = { ...CAT, items: { ...CAT.items, RECOMBOBULATOR_3000: { sources: ['trade:recomb'] } }, sources: { ...CAT.sources, 'trade:recomb': { kind: 'trade', inputs: [{ id: 'ENCHANTED_EMERALD', count: 10 }], modes: ['island'], level: 5 } } };
+  const h = obtainHint(items, 'RECOMBOBULATOR_3000', { gameMode: 'island', cat });
+  assert.match(h.text, /Enchanted Emerald ×10/);
+  assert.match(h.text, /житель 5-го уровня/);
+  assert.doesNotMatch(obtainHint(ITEMS, 'SKELETON_TALISMAN', { gameMode: 'island', cat: CAT }).text, /уровня/, 'житель первого уровня — без пометки');
+});
+
+test('Stranded: Crystal Hollows закрыт — Armadillo из Prehistoric Egg не добыть, Kat его не поднимет', () => {
+  const cat = {
+    nodes: { 'island:crystal_hollows': {}, 'island:dynamic': {}, 'island:garden': {} },
+    items: { 'ARMADILLO;0': { sources: ['ob:egg'] }, 'ARMADILLO;1': { sources: ['kat:a1'] } },
+    sources: {
+      'ob:egg': { kind: 'obtainment', text: 'Prehistoric Egg (Crystal Hollows), редкость по шагам' },
+      'kat:a1': { kind: 'kat', inputs: [{ id: 'ARMADILLO;0', count: 1 }] },
+    },
+  };
+  assert.equal(sourcesFor('ARMADILLO;0', cat, 'island').obtainable, false);
+  assert.equal(sourcesFor('ARMADILLO;1', cat, 'island').obtainable, false);
+  assert.equal(sourcesFor('ARMADILLO;1', cat, 'ironman').obtainable, true, 'Ironman в Crystal Hollows пускают');
+  assert.equal(sourcesFor('ARMADILLO;0', cat).obtainable, true);
+});
+
+test('Taming: строка про кап — только когда цель шага в него упирается, а поднять его ещё можно', () => {
+  const stepFor = taming => {
+    const steps = [];
+    skillRules({ m: { skillAverage: 20, skills: { taming: { name: 'Taming', ...taming } } }, market: true }, s => steps.push(s));
+    return steps.find(s => s.id === 'skill-taming')?.how.join(' | ') || '';
+  };
+  assert.doesNotMatch(stepFor({ level: 24, maxLevel: 50, capMax: 60 }), /кап/, 'до капа 50 далеко');
+  assert.match(stepFor({ level: 49, maxLevel: 50, capMax: 60 }), /На 50 упрёшься в кап: подними его у George/);
+  assert.doesNotMatch(stepFor({ level: 59, maxLevel: 60 }), /кап/, 'кап 60 — последний');
 });

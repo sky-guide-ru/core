@@ -14,17 +14,25 @@
 
 export const NEWS = [
   {
-    id: '2026-12-25-stranded', date: '2026-12-25', kind: 'fix', title: 'Stranded: советы про свой остров',
+    id: '2026-12-25-chain', date: '2026-12-25', kind: 'fix', title: 'Без рынка — по цепочке крафтов',
     items: [
-      'Скиллы на Stranded качаются на своём острове: генератор Obsidian, саженцы из /trades, Zealot с Combat 16.',
-      '«Где взять» на Stranded называет NPC из Island NPCs с условием вызова, а не закрытые острова.',
-      '[Кап Taming](pets) на Stranded учитывает, что Spirit, Bal и Rift Ferret там не добыть.',
+      'На Ironman, Stranded и Bingo [план](roadmap) начинает со ступени, из которой крафтят следующую.',
+      'Tater Armor идёт раньше Cropie Armor, а Voidwalker Katana — раньше Atomsplit Katana.',
     ],
   },
   {
-    id: '2026-12-25-pet-item', date: '2026-12-25', kind: 'better', title: 'Питомцу — Growth Boost у Zog',
+    id: '2026-12-25-stranded', date: '2026-12-25', kind: 'fix', title: 'Stranded: советы про свой остров',
     items: [
-      'В [плане](roadmap) активному питомцу советуется Growth Boost его скилла: у Zog в Pet Care — 1 000 монет.',
+      'Скиллы качаются на своём острове: генератор булыжника, саженцы из /trades, Zealot с Combat 16.',
+      '«Где взять» называет обмен у жителя острова с его уровнем или NPC из Island NPCs с условием вызова.',
+      '[Кап Taming](pets) и Pet Score учитывают питомцев, которых здесь не добыть: Spirit, Bal, Armadillo.',
+      'Blaze Slayer в советах: Inferno Demonlord бьют на своём острове, Maddox — через Island NPCs.',
+    ],
+  },
+  {
+    id: '2026-12-25-pet-item', date: '2026-12-25', kind: 'better', title: 'Growth Boost для активного питомца',
+    items: [
+      '[План](roadmap) называет Growth Boost скилла питомца: Common — у Zog в Pet Care за 1 000 монет.',
     ],
   },
   {

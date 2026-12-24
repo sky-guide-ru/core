@@ -270,7 +270,7 @@ export function slayerRules(ctx, add) {
         why: ru`Blaze-слеер у тебя ${sl.level} уровня. С T2 у босса Hellion Shield: без кинжала с нужной Attunement урон режется на 99%, а кинжалы открываются на 2 уровне.${calc}`,
         how: [
           wearLine(t1),
-          ru`Квест T1 у Maddox the Slayer (${fmtCoins(costs[0])}), бой в ${SLAYER_WHERE.blaze}`,
+          ctx.mode?.id === 'island' ? ru`Квест T1 у Maddox the Slayer (${fmtCoins(costs[0])}), бой на своём острове` : ru`Квест T1 у Maddox the Slayer (${fmtCoins(costs[0])}), бой в ${SLAYER_WHERE.blaze}`,
           !ctx.market ? ru`На 2 уровне скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement` : ru`На 2 уровне купи на Auction House или скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement${daggerCost ? ru` (сейчас ~${fmtCoins(daggerCost)} за оба)` : ''}`,
           t2Line(plan),
           'Крафт: Firedust — 30 Silver Magmafish и 1 Molten Powder, Twilight — 5 Enchanted Sulphur и 1 Molten Powder; ПКМ меняет Attunement, цвет должен совпадать со щитом',

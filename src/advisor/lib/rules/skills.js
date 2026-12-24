@@ -18,7 +18,7 @@ const SKILL_HOWTO = {
   fishing: ['До 27 — вода (Backwater Bayou, Moonglade Marsh на Galatea, Хотспоты), с 27 — лава Crimson Isle', 'Sea Creatures во время Spooky Festival и Fishing Festival', 'Trophy Fishing параллельно даёт трофеи'],
   enchanting: ['Experimentation Table: Superpairs и Chronomatron каждый день', 'Зачарование на Enchantment Table и книги на наковальне (до 500 тыс. XP в день)'],
   alchemy: ['Варка зелий с усилителями (Enchanted Sugar Cane, Enchanted Blaze Rod)', 'Ингредиенты дешевле купить на Bazaar, чем добывать'],
-  taming: ['Опыт Taming идёт с любого опыта скиллов через активного питомца', 'Сначала подними кап Taming у George (шаг в «Питомцах»)'],
+  taming: ['Опыт Taming идёт с любого опыта скиллов через активного питомца'],
   carpentry: ['Крафт на верстаке: самый дешёвый путь — массовый крафт из Bazaar-материалов'],
   mining: ['Commissions в Dwarven Mines и Glacite Tunnels', 'Gemstone mining в Crystal Hollows'],
   farming: ['Garden: культура с максимальной Farming Fortune', 'Контесты Jacob за медали и опыт'],
@@ -115,7 +115,9 @@ export function skillRules(ctx, add) {
       id: tx`skill-${key}`, cat: 'Skills', priority: Math.round(Math.min(62, (30 + lag * 1.4) * w + (t.unlock ? 10 : 0))), effort: gap > 10 ? 'долго' : 'часы',
       title: t.unlock ? ru`${s.name} ${s.level} → ${t.level}: откроет ${t.unlock}` : tx`${s.name} ${s.level} → ${t.level}`,
       why: ru`До ${s.level + 1} — ${fmtNum(left)} опыта. Каждый уровень даёт статы и SkyBlock XP; Skill Average сейчас ${(m.skillAverage || 0).toFixed(1)}.${t.unlock ? ru` На ${t.level} открывается ${t.unlock}.` : ''}${lag >= 10 ? (s.level < 20 ? ' Этот скилл сильно отстаёт от остальных: первые уровни идут быстро и стоят только времени, а не монет.' : ' Этот скилл сильно отстаёт от остальных.') : ''}`,
-      how: own || (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || [],
+      how: [...(own || (s.level < (SKILL_HOWTO_EARLY[key]?.[0] || 0) && SKILL_HOWTO_EARLY[key][1]) || (!ctx.market && SKILL_HOWTO_NO_MARKET[key]) || SKILL_HOWTO[key] || []),
+        // кап (Taming у George) — только когда цель шага в него упирается, а поднять его ещё можно
+        ...(key === 'taming' && s.capMax && t.level >= s.maxLevel ? [ru`На ${s.maxLevel} упрёшься в кап: подними его у George (шаг в «Питомцах»)`] : [])],
       link: 'skills',
     });
   }

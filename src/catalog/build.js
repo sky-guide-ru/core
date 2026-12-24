@@ -162,6 +162,20 @@ export function applyMutationFacts(s, facts = MUTATION_FACTS) {
   return s;
 }
 
+/**
+ * Stranded: обмены у жителей (Villager) своего острова (feature-facts.json → modeAccess.island.villagerTrades, вики
+ * Stranded/Trades/With_Emeralds): цена и уровень жителя — с вики; обмен, которого нет в NEU (Recombobulator 3000, Pocket Black Hole…), добавляется.
+ * @param {object[]} src способы получения (NEU), меняются на месте
+ * @param {(id: string) => string|null} [resolve] id вещи по имени NEU
+ */
+export function applyVillagerTrades(src, resolve = id => id, vt = FEATURE_FACTS.modeAccess?.island?.villagerTrades || {}) {
+  const of = id => (/^[A-Z]/.test(id) ? vt[id] : null);
+  for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })) }); }
+  for (const [out, f] of Object.entries(vt)) if (of(out) && !src.some(s => s.kind === 'trade' && !s.by && (resolve(s.output) || s.output) === out))
+    src.push({ kind: 'trade', output: out, count: 1, inputs: f.inputs.map(i => ({ ...i })), modes: ['island'], level: f.level, src: vt.src, from: 'wiki' });
+  return src;
+}
+
 export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhanni = {}, wiki = {}, prev = null, now = Date.now(), manual, facts = [] } = {}) {
   const hyItems = new Map((hypixel.items || []).filter(h => h?.id).map(h => [h.id, h]));
   const neuItems = neu.items instanceof Map ? neu.items : new Map((neu.items || []).map(i => [i.id, i]));
@@ -215,6 +229,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     neuSrc.push({ kind: 'kat', output: k.output, count: 1, inputs: [{ id: k.input, count: 1 }, ...k.items.map(i => ({ ...i }))], coins: k.coins, duration: k.duration,
       steps: k.steps, note: k.note, ...(k.coinsUnknown ? { coinsUnknown: true } : {}), src: k.src, from: 'wiki' });
   }
+  applyVillagerTrades(neuSrc, resolve);
   // Kat поднимает редкость только при нужном уровне Taming (вики «Kat»): номер редкости — в id питомца
   for (const s of neuSrc) if (s.kind === 'kat') {
     const lv = PET_FACTS.katTaming[String(s.output).split(';')[1]];
@@ -273,19 +288,22 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // Способ, которого нет в таблицах данных, но он сверен с вики (data/stage-facts.json): вики покажет его текстом «где взять»,
   // а факт «вне игры» (legacy, разовое событие) — причиной
   const factOf = factsFor();
+  // способ только режима (обмен у жителя Stranded — modes: ['island']) обычному профилю вещь не даёт: факт и причина «нет способа»
+  // считаются по способам обычной игры (Flower Minion: обмен на Stranded не прячет Dark Auction из stage-facts)
+  const srcById = new Map(sources.map(s => [s.id, s]));
+  const normalCount = c => c.sources.filter(id => !srcById.get(id)?.modes).length;
   for (const c of cards.values()) {
-    if (c.sources.length) continue;
+    if (normalCount(c)) continue;
     const f = factOf(c.id);
     if (f?.none) { c.noSource = f.none; c.why = { ...c.why, noSource: 'fact' }; continue; }
     if (!f?.how || (f.stage == null && !f.agree)) continue;
     const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, id: `obtainment:${c.id}` };
-    sources.push(s); c.sources.push(s.id);
+    sources.push(s); srcById.set(s.id, s); c.sources.push(s.id);
   }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра
   // основание причины: fact — сверено с вики (stage-facts.json), rule — подобрано правилом noSourceReason по признакам вещи, никем не проверено
-  for (const c of cards.values()) if (!c.sources.length && !c.noSource) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) { c.noSource = r; c.why = { ...c.why, noSource: 'rule' }; } }
+  for (const c of cards.values()) if (!normalCount(c) && !c.noSource) { const r = noSourceReason(c, neuFor.get(c.id)); if (r) { c.noSource = r; c.why = { ...c.why, noSource: 'rule' }; } }
   // что Hypixel API не показывает — исследовать модом
-  const srcById = new Map(sources.map(x => [x.id, x]));
   for (const c of cards.values()) { const r = researchReasons(c, id => srcById.get(id)); if (r.length) c.modResearch = r; }
 
   // Особые правила мутаций Greenhouse (data/mutation-facts.json, вики): окно сбора, штук за сбор, кого уничтожает,

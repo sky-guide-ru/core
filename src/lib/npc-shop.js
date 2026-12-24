@@ -75,9 +75,10 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
       const d = drops[0];
       return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${d.chanceText ? tx` (${d.chanceText})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
     }
-    // обмен у жителей (Villager) своего острова — только на Stranded (вики Stranded#Villager_Trades)
+    // обмен у жителей (Villager) своего острова — только на Stranded (вики Stranded#Villager_Trades); уровень жителя — справочник
+    // (feature-facts.json → modeAccess.island.villagerTrades): выше первого его надо прокачать обменами
     const trade = got.sources.find(s => s.kind === 'trade' && s.inputs?.length && !s.by);
-    if (trade) return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}` };
+    if (trade) return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${trade.level > 1 ? ru` (нужен житель ${trade.level}-го уровня)` : ''}` };
     const shop = (idx.npc.get(id) || []).find(o => !placeClosed(`npc:${o.npc}`, gameMode, cat));
     if (shop) {
       const menu = npcMenu(shop.npc, gameMode, cat);

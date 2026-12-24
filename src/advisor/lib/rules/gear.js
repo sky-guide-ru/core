@@ -361,10 +361,27 @@ function affordableTier(ctx, l, st, i) {
   const c = st.tierPrice(l.tiers[i]);
   return !ctx.market || !c || c <= Math.max((ctx.liquid || 0) * 3, (ctx.gear?.networth?.total || 0) * 0.15, 5_000_000);
 }
+/** Части ступени: у сета — четыре слота каждого его сета, иначе ids */
+const tierPieces = t => (t.set ? [t.set, ...(t.altSets || [])].flatMap(s => SLOTS.map(sl => `${s}_${sl}`)) : tierOwnIds(t));
+/** Ступень крафтится из части прошлой (справочник, рецепты): Cropie Armor — из Tater Armor, Kindlebane Dagger — из Firedust Dagger */
+function craftedFromPrev(l, i) {
+  const cat = getCatalog();
+  if (!cat?.items || i < 1) return false;
+  const prev = new Set(tierPieces(l.tiers[i - 1]));
+  return tierPieces(l.tiers[i]).some(id => (cat.items[id]?.sources || []).some(sid => {
+    const s = cat.sources?.[sid];
+    return s?.kind === 'craft' && (s.inputs || []).some(x => prev.has(x.id));
+  }));
+}
 /** Цель лестницы — самый высокий тир, требования к которому уже выполнены (нет смысла советовать Voidwalker при Enderman 7) и который по
- * карману (Divan's Drill за 2 млрд при 7 млн на руках — не следующий шаг, лучше ближайший тир); следующий за взятым — всегда. */
+ * карману (Divan's Drill за 2 млрд при 7 млн на руках — не следующий шаг, лучше ближайший тир); следующий за взятым — всегда.
+ * Без рынка тир, который крафтят из прошлого, не перескочить: Cropie Armor собирают из Tater Armor, а Cropie падает только в Tater Armor. */
 export function ladderTarget(ctx, l, st = ladderState(ctx, l)) {
-  for (let i = l.tiers.length - 1; i > st.best; i--) if (tierAccess(ctx, l, l.tiers[i]).ok && (i === st.best + 1 || affordableTier(ctx, l, st, i))) return i;
+  for (let i = l.tiers.length - 1; i > st.best; i--) {
+    if (!tierAccess(ctx, l, l.tiers[i]).ok || !(i === st.best + 1 || affordableTier(ctx, l, st, i))) continue;
+    if (!ctx.market && i > st.best + 1 && craftedFromPrev(l, i)) continue;
+    return i;
+  }
   return st.best + 1;
 }
 
@@ -449,6 +466,8 @@ export function ladderRules(ctx, add) {
     const swap = best < 0 ? st.swap : st.offPath?.(best) ? st.heldTier(best) : null;
     // выше цели есть тир, который уже открыт, но пока не по карману (маг после F7 копит на Storm's Armor): назвать его с ценой
     const later = l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok && !affordableTier(ctx, l, st, i)) ?? null;
+    // без рынка цель — начало цепочки крафтов (ladderTarget): открытый тир выше неё крафтится из прошлых, назвать, куда цепочка ведёт
+    const chainTo = ctx.market || l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok) ?? null;
     // танк носит свой сет на босса, а зачищает в сете урона (вики Tutorial: Tank Guide): засчитанный чужой сет не продавать
     const keepOld = best >= 0 && st.offPath?.(best) && CLASS_GEAR_FACTS[cls]?.bossOnly;
     // Самые важные ветки для текущего этапа среднего профиля — данжи и Kuudra
@@ -465,7 +484,7 @@ export function ladderRules(ctx, add) {
     add({
       id: tx`gear-${l.id}`, cat: l.cat, priority: base + (req.ok ? 8 : -12) - (bowAlt ? 15 : 0), effort: cost ? 'монеты' : 'часы',
       title: best >= 0 ? tx`${l.titleRu}: ${have} → ${next.name}` : swap ? tx`${l.titleRu}: ${swap.name} → ${next.name}` : ru`${l.titleRu}: начни с ${next.name}`,
-      why: tx`${capFirst(next.note)}.${swap ? classWhy(cls, swap, next) : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}${later != null ? ru` Дальше — ${l.tiers[later].name} (~${fmtCoins(tierPrice(l.tiers[later]))}), когда хватит денег.` : ''}`,
+      why: tx`${capFirst(next.note)}.${swap ? classWhy(cls, swap, next) : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}${later != null ? ru` Дальше — ${l.tiers[later].name} (~${fmtCoins(tierPrice(l.tiers[later]))}), когда хватит денег.` : ''}${chainTo != null ? ru` Дальше по цепочке крафтов — до ${l.tiers[chainTo].name}.` : ''}`,
       how: [
         // Без рынка: где добыть (по первой части сета — у частей один источник), или у какого NPC купить
         !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(items[0]); return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${next.name}` : ru`Добыть: ${next.name} — ${h?.text || 'добыть самому'}`; })()
