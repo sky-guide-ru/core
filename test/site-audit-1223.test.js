@@ -69,12 +69,14 @@ test('график «Пройдено этажей»: старые удвоен�
   const out = fixRuns(pts);
   assert.deepEqual(out.map(p => p.floors), [15, 17, 20, undefined, 21]);
   assert.deepEqual(fixRuns(out).map(p => p.floors), [15, 17, 20, undefined, 21]);
+  // нечётную точку убрало прореживание — оставшиеся старые второй раз не делятся
+  assert.deepEqual(fixRuns(fixRuns([{ t: 0, floors: 14 }, ...pts]).filter(p => p.t !== 1)).map(p => p.floors), [14, 17, 20, undefined, 21]);
   assert.equal(pts[1].floors, 34, 'исходный массив не меняется');
 });
 
 test('остров в вики называется как в игре, а не целью плана', () => {
-  const cat = { nodes: { 'island:combat_3': { id: 'island:combat_3', kind: 'island', island: 'combat_3', title: 'Первый Ender Dragon' }, 'mob:X': { id: 'mob:X', kind: 'mob', name: 'X', panorama: 'combat_3' } }, items: {}, sources: {}, edges: [] };
-  assert.equal(islandList(cat)[0].name, 'The End');
+  const cat = { nodes: { 'island:combat_3': { id: 'island:combat_3', kind: 'island', island: 'combat_3', title: 'Первый Ender Dragon' }, 'island:dynamic': { id: 'island:dynamic', kind: 'island', title: 'Private Island' }, 'mob:X': { id: 'mob:X', kind: 'mob', name: 'X', panorama: 'combat_3' } }, items: {}, sources: {}, edges: [] };
+  assert.deepEqual(islandList(cat).map(i => i.name), ['The End'], 'Private Island в списке не показываем: карточка вела в никуда');
   assert.equal(islandPage('combat_3', cat).name, 'The End');
   assert.equal(mobPage('X', cat).island.name, 'The End');
   assert.equal(placeName(cat, 'island:combat_3'), 'The End');

@@ -21,7 +21,7 @@ function idx(cat) {
     else if (s.kind === 'trade' && s.by) push(tradeBy, s.by, s);
   }
   const nodes = Object.values(cat.nodes || {});
-  const v = { dropsBy, shopBy, tradeBy, mobs: nodes.filter(n => n.kind === 'mob'), npcs: nodes.filter(n => n.kind === 'npc'), islands: nodes.filter(n => n.kind === 'island' && n.island !== 'dynamic'), warps: nodes.filter(n => n.kind === 'warp') };
+  const v = { dropsBy, shopBy, tradeBy, mobs: nodes.filter(n => n.kind === 'mob'), npcs: nodes.filter(n => n.kind === 'npc'), islands: nodes.filter(n => n.kind === 'island' && n.id !== 'island:dynamic'), warps: nodes.filter(n => n.kind === 'warp') };
   Object.defineProperty(cat, '_worldIdx', { value: v, enumerable: false });
   return v;
 }

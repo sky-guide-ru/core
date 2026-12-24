@@ -27,8 +27,8 @@ function manipulation(ctx, id, p) {
   if (!h || h.length < 24) return null;
   const tb = trend(h, p.buy, 1, ctx.now);
   const ts = trend(h, p.sell, 2, ctx.now);
-  if (tb.median7 && p.buy > tb.median7 * 2) return tx`цена мгновенной покупки в ${(p.buy / tb.median7).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} раза выше медианы за неделю`;
-  if (ts.median7 && p.sell > ts.median7 * 2) return tx`цена мгновенной продажи в ${(p.sell / ts.median7).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} раза выше медианы за неделю`;
+  if (tb.median7 && p.buy > tb.median7 * 2) return tx`цена мгновенной покупки в ${(p.buy / tb.median7).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} раза выше медианы за неделю`;
+  if (ts.median7 && p.sell > ts.median7 * 2) return tx`цена мгновенной продажи в ${(p.sell / ts.median7).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} раза выше медианы за неделю`;
   return null;
 }
 

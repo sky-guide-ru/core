@@ -36,7 +36,8 @@ export function fixRuns(points) {
   for (let i = out.length - 1; i >= 0; i--) {
     const p = out[i];
     if (!p || p.fv === 2 || !Number.isFinite(p.floors)) continue;
-    if (p.floors % 2) break;
+    // и помечаем: иначе после прореживания нечётная точка исчезнет, и следующая загрузка поделит остальные
+    if (p.floors % 2) { for (let k = i; k >= 0; k--) if (out[k]) out[k] = { ...out[k], fv: 2 }; break; }
     out[i] = { ...p, floors: p.floors / 2, fv: 2 };
   }
   return out;
