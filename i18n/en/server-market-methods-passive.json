@@ -39,10 +39,13 @@
  " Топливо {0} дало бы {1} в сутки при расходе {2}.": " {0} fuel would give {1} per day at a cost of {2}.",
  "минус ≈{0}": "minus ≈{0}",
  " Тир X дал бы ≈{0} в сутки, но крафт {1} таких миньонов стоит ≈{2}.": " Tier X would give ≈{0} per day, but crafting {1} such minions costs ≈{2}.",
- " Хранилище миньона ({0} шт.) заполнится за ≈{1} ч, вместе с Medium Storage — за ≈{2} ч.": " The minion's storage ({0} items) fills up in ≈{1} h, with a Medium Storage in ≈{2} h.",
  "Inferno-миньоны, {0} шт. (цена крафта)": "Inferno minions, {0} (craft price)",
  "Топливо на первые сутки, {0} шт.": "Fuel for the first day, {0}",
  "{0} {1} {2}{3}{4}{5} Шансы дропа и ускорение от топлива (11×, 16× и 21×) — вики Inferno Minion; скорость с учётом Rising Celsius (+18% за миньона) без Flycatcher и маяка{6}.": "{0} {1} {2}{3}{4}{5} Drop chances and fuel speed (11×, 16× and 21×) are from the Inferno Minion wiki page; speed accounts for Rising Celsius (+18% per minion) without a Flycatcher or beacon{6}.",
  "Inferno Minion: цены нет": "Inferno Minion: no price",
- "готовый Inferno Minion на Auction House: цены нет, а крафт открывает Blaze Slayer 3": "a finished Inferno Minion on the Auction House has no price, and crafting requires Blaze Slayer 3"
+ "готовый Inferno Minion на Auction House: цены нет, а крафт открывает Blaze Slayer 3": "a finished Inferno Minion on the Auction House has no price, and crafting requires Blaze Slayer 3",
+ " Хранилища миньона ({0} шт.) хватает на сутки.": " The minion's storage ({0} items) lasts a day.",
+ " Хранилище миньона ({0} шт.) заполнится за ≈{1} ч{2}.": " The minion's storage ({0} items) fills up in ≈{1} h{2}.",
+ ", даже с {0} — за ≈{1} ч: забирай добычу чаще": ", even with {0} in ≈{1} h: collect more often",
+ ", на сутки хватит с {0} рядом": "; with {0} next to it, it lasts a day"
 }

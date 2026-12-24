@@ -40,12 +40,12 @@ export const nextRank = p => [...DOJO_RANKS].reverse().find(([, min]) => min > (
 // Пояса Dojo (экипировка в слот пояса). Статы — из лора NEU; очки (сумма лучших результатов всех испытаний)
 // и опыт Combat за пояс — fandom «Dojo» и «Black Belt», сверено 23.11.2026. Белый дают без порога очков.
 export const BELTS = [
-  { id: 'DOJO_WHITE_BELT', name: 'White', ru: 'Белый', points: 0, xp: 0, stats: '+10 ❤, +5 ❈, −0,5% урона' },
-  { id: 'DOJO_YELLOW_BELT', name: 'Yellow', ru: 'Жёлтый', points: 1000, xp: 80_000, stats: '+15 ❤, +5 ❈, −1% урона' },
-  { id: 'DOJO_GREEN_BELT', name: 'Green', ru: 'Зелёный', points: 2000, xp: 100_000, stats: '+20 ❤, +10 ❈, −3% урона' },
-  { id: 'DOJO_BLUE_BELT', name: 'Blue', ru: 'Синий', points: 4000, xp: 120_000, stats: '+25 ❤, +15 ❈, −4% урона' },
-  { id: 'DOJO_BROWN_BELT', name: 'Brown', ru: 'Коричневый', points: 6000, xp: 140_000, stats: '+30 ❤, +20 ❈, −5% урона' },
-  { id: 'DOJO_BLACK_BELT', name: 'Black', ru: 'Чёрный', points: 7000, xp: 160_000, stats: '+35 ❤, +25 ❈, −6% урона' },
+  { id: 'DOJO_WHITE_BELT', name: 'White', ru: 'Белый', points: 0, xp: 0, stats: '+10 ❤, +5 ❈, −0,5% получаемого урона' },
+  { id: 'DOJO_YELLOW_BELT', name: 'Yellow', ru: 'Жёлтый', points: 1000, xp: 80_000, stats: '+15 ❤, +5 ❈, −1% получаемого урона' },
+  { id: 'DOJO_GREEN_BELT', name: 'Green', ru: 'Зелёный', points: 2000, xp: 100_000, stats: '+20 ❤, +10 ❈, −3% получаемого урона' },
+  { id: 'DOJO_BLUE_BELT', name: 'Blue', ru: 'Синий', points: 4000, xp: 120_000, stats: '+25 ❤, +15 ❈, −4% получаемого урона' },
+  { id: 'DOJO_BROWN_BELT', name: 'Brown', ru: 'Коричневый', points: 6000, xp: 140_000, stats: '+30 ❤, +20 ❈, −5% получаемого урона' },
+  { id: 'DOJO_BLACK_BELT', name: 'Black', ru: 'Чёрный', points: 7000, xp: 160_000, stats: '+35 ❤, +25 ❈, −6% получаемого урона' },
 ];
 
 // Титулы фракции по репутации (fandom «Faction»): совпадают с порогами тиров Kuudra. sbxp — опыт SkyBlock за титул.

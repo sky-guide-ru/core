@@ -12,6 +12,7 @@ import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
 import { priceCard } from '../../../catalog/price.js';
+import { sourcesFor } from '../../../catalog/modes.js';
 
 // Первая буква заглавная — одной вставкой, чтобы английская версия нашла заметку в словаре целиком
 const capFirst = s => s[0].toUpperCase() + s.slice(1);
@@ -433,9 +434,25 @@ export function upgradeRules(ctx, add) {
   });
 }
 
+// С чего начать Equipment для боя, по слотам. Ender (Combat 12) — дроп The End, привязан к профилю: его добывают сами.
+// Molten (Combat 22) сильнее, но он из сундуков Kuudra (~1% на часть): его советуем купить, а без рынка остаётся Ender.
+// Требования — itemAccess, откуда падает и с каким шансом — карточка справочника
+const ENDER = ['ENDER_NECKLACE', 'ENDER_CLOAK', 'ENDER_BELT', 'ENDER_GAUNTLET'];
 const MOLTEN = ['MOLTEN_NECKLACE', 'MOLTEN_CLOAK', 'MOLTEN_BELT', 'MOLTEN_BRACELET'];
 const SLOT_RU = ['ожерелье', 'плащ', 'пояс', 'перчатки'];
 const slotOfType = t => (/NECKLACE/.test(t) ? 0 : /CLOAK/.test(t) ? 1 : /BELT/.test(t) ? 2 : /GLOVES|BRACELET/.test(t) ? 3 : -1);
+
+/** Откуда вещь по карточке справочника: «Enderman, 2,5%»; null — в этом режиме её не добыть, '' — справочник не подключён */
+function dropText(ctx, id) {
+  const cat = getCatalog();
+  if (!cat?.items?.[id]) return '';
+  const { sources } = sourcesFor(id, cat, ctx.m.gameMode);
+  // моб именно этого режима (Enderman на острове Stranded) важнее общего
+  const s = sources.filter(x => x.kind === 'drop').sort((a, b) => Number(!!b.modes) - Number(!!a.modes) || (b.chance || 0) - (a.chance || 0))[0] || sources[0];
+  if (!s) return null;
+  const mob = s.kind === 'drop' && String(s.mobName || cat.nodes?.[`mob:${s.by}`]?.name || '').replace(/§.| \(Stranded\)$/g, '');
+  return mob ? tx`${mob}${s.chance ? tx`, ${String(+(s.chance * 100).toFixed(2)).replace('.', ',')}%` : ''}` : s.text || '';
+}
 
 /** Слоты Equipment, для которых у игрока уже есть вещь вне надетого (Wardrobe, хранилища): slot → вещь */
 function ownedEquipBySlot(ctx) {
@@ -469,20 +486,29 @@ export function equipmentRules(ctx, add) {
     });
   }
   if (!none.length) return;
-  const candidates = profileMode(ctx.m.gameMode).id === 'island' ? [] : none.map(i => MOLTEN[i]);
-  const ids = candidates.filter(id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).ok);
-  const missing = [...new Set(candidates.flatMap(id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).missing.map(r => r.text)))];
+  const island = profileMode(ctx.m.gameMode).id === 'island';
+  const can = id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).ok;
+  const buy = ctx.market ? none.map(i => MOLTEN[i]).filter(can) : [];
+  // Stranded: своего Enderman остров знает, остального из The End там нет — берём только то, что справочник разрешает в этом режиме
+  const farm = buy.length ? [] : none.filter(i => can(ENDER[i])).map(i => ({ i, id: ENDER[i], from: dropText(ctx, ENDER[i]) })).filter(x => x.from !== null && (!island || x.from));
+  const ids = buy.length ? buy : farm.map(x => x.id);
+  if (island && !ids.length) return;
+  const name = id => ctx.name?.(id) || id;
   add({
-    id: 'gear-equipment', cat: 'Снаряжение', priority: 70, effort: 'минуты, нужны монеты',
+    id: 'gear-equipment', cat: 'Снаряжение', priority: buy.length ? 70 : farm.length ? 52 : 30, effort: buy.length ? 'минуты, нужны монеты' : 'часы',
     title: ru`Заполни пустые слоты экипировки: ${none.length} из 4`,
     why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.',
     how: [
-      profileMode(ctx.m.gameMode).id === 'island' ? 'На Stranded Kuudra и Dojo недоступны: экипировку бери из своих занятий' : ids.length ? 'Дешёвый старт для боя — Molten из сундуков Kuudra (нужен Combat 22) или Black Belt из Dojo на Crimson Isle' : tx`Сначала выполни требования: ${missing.join(', ')}.`,
-      'Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров',
+      ...(buy.length ? ['Для боя купи Molten на Auction House: каждая часть даёт Strength, Health и Defense']
+        : farm.length ? [...(island ? [] : ['Для боя начни с Ender: на End Island его статы удваиваются']), ...farm.map(x => tx`${name(x.id)}${x.from ? tx` — ${x.from}` : ''}`)]
+          : ['Equipment для боя открывается с Combat 12: это Ender с мобов The End']),
+      // вики White Belt: первая награда Dojo, очков не требует; на Crimson Isle пускают с Combat 22
+      ...(none.includes(2) && !island && (ctx.m.skills?.combat?.level || 0) >= 22 ? ['Пояс можно получить и бесплатно: White Belt — первая награда Dojo на Crimson Isle, от очков он растёт до Black Belt'] : []),
+      island ? 'Под занятие — свой набор: блок Equipment в гайдах Farming, Fishing и слееров' : 'Под занятие — свой набор: блок Equipment в гайдах Mining, Farming, Fishing, Dungeons и слееров',
     ],
     items: ids,
-    // Цена Molten-экипировки на пустые слоты: без неё шаг выглядел бесплатным и вставал наверх даже на пустом профиле
-    cost: ids.map(id => ctx.price(id)).filter(Boolean).reduce((a, b) => a + b, 0) || undefined,
+    // Цена покупки на пустые слоты: без неё шаг выглядел бесплатным и вставал наверх даже на пустом профиле
+    cost: buy.map(id => ctx.price(id)).filter(Boolean).reduce((x, p) => x + p, 0) || undefined,
     link: 'gear',
   });
 }

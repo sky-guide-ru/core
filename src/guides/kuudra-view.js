@@ -6,7 +6,7 @@
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, stageOf, noMarket, stagesView, dropUsesBy, STAGES } from './catalog-kit.js';
-import { lootPrice } from './dungeon-view.js';
+import { lootPrice, sellValue, buyCost } from './dungeon-view.js';
 import { KUUDRA_TIERS, KUUDRA_SETS } from './combat/data.js';
 import { KUUDRA_PRESTIGE, KUUDRA_RUN_FACTS, kuudraKeyOffer } from '../catalog/armor.js';
 import { factionRep } from './crimson-data.js';
@@ -26,8 +26,9 @@ export const TIER_FACTS = KUUDRA_RUN_FACTS;
 const memo = new WeakMap();
 /**
  * Тиры из справочника: лут платного сундука, Crimson Essence за сундук и вещи, которые можно носить после победы.
- * rolls — все выпадения вещи по слотам платного сундука [{ slot, chance, count }].
- * → Map 'basic' → { key, loot[{ id, chance, count, rolls }], essence{ min, max, paid, rolls }, wear[id] }
+ * rolls — все выпадения вещи по слотам платного сундука [{ slot, chance, count, countMax? }], без slot — лежит всегда.
+ * reqItem — вещь, без которой дропа нет (Kuudra Mandible).
+ * → Map 'basic' → { key, loot[{ id, chance, count, rolls, reqItem }], essence{ min, max, paid, rolls }, wear[id] }
  */
 export function kuudraIndex(cat) {
   if (!cat?.sources) return null;
@@ -40,7 +41,7 @@ export function kuudraIndex(cat) {
     if (!t) continue;
     // Essence: бесплатный сундук даёт min–max, платный — ещё paid гарантированно (у источника count…countMax — сумма за забег)
     if (s.output === 'ESSENCE_CRIMSON') t.essence = { min: n(s.count), max: n(s.countMax || s.count) - n(s.paid), paid: n(s.paid), rolls: s.slots || [] };
-    else t.loot.push({ id: s.output, chance: n(s.chance), count: n(s.count) || 1, countMax: n(s.countMax) || n(s.count) || 1, rolls: s.slots || null });
+    else t.loot.push({ id: s.output, chance: n(s.chance), count: n(s.count) || 1, countMax: n(s.countMax) || n(s.count) || 1, rolls: s.slots || null, ...(s.reqItem ? { reqItem: s.reqItem } : {}) });
   }
   for (const e of cat.edges || []) {
     if (e.type !== 'requires' || !/^kuudra:/.test(e.from) || !/^item:/.test(e.to)) continue;
@@ -63,7 +64,7 @@ function notable(ctx, t) {
 /** Цена ключа тира у Emissary фракции: монеты со скидкой за репутацию и вещи (catalog/armor.js), сумма по живым ценам (null, если чего-то нет на рынке) */
 export function keyCost(ctx, t, faction) {
   const s = kuudraKeyOffer(t.key, faction, factionRep(ctx.m?.crimson, faction));
-  const inputs = s.inputs.map(i => ({ ...i, price: noMarket(ctx) ? 0 : n(ctx.price(i.id)) }));
+  const inputs = s.inputs.map(i => ({ ...i, price: noMarket(ctx) ? 0 : buyCost(ctx, i.id) }));
   const priced = inputs.every(i => i.price > 0);
   return {
     npc: s.npc, coins: s.coins, pct: s.pct, inputs,
@@ -143,7 +144,7 @@ export function tiersView(ctx, { k = {}, waves = {}, rep = 0, combat = 0, factio
       ],
       items: top.filter(l => !l.filler).slice(0, 7).map(l => l.id),
       ...(top.length ? { more: { label: tx`Лут платного сундука (${top.length})`, note: tx`Шанс — на один платный сундук этого тира. Бесплатный сундук даёт только Crimson Essence.`,
-        parts: top.slice(0, 16).map(l => ({ items: [l.id], title: nameOf(cat, l.id), text: [l.chance >= 1 ? tx`всегда` : tx`шанс ${pct(l.chance)}`, l.countMax > l.count ? tx`${l.count}–${l.countMax} шт.` : l.count > 1 ? tx`${l.count} шт.` : '', l.price ? tx`цена ~${fmtCoins(l.price)}` : ''].filter(Boolean).join(' · ') })) } } : {}),
+        parts: top.slice(0, 16).map(l => ({ items: [l.id], title: nameOf(cat, l.id), text: [l.chance >= 1 ? tx`всегда` : tx`шанс ${pct(l.chance)}`, l.countMax > l.count ? tx`${l.count}–${l.countMax} шт.` : l.count > 1 ? tx`${l.count} шт.` : '', l.reqItem ? tx`только после ${nameOf(cat, l.reqItem)}` : '', l.price ? tx`цена ~${fmtCoins(l.price)}` : ''].filter(Boolean).join(' · ') })) } } : {}),
     };
   });
   return { type: 'tiles', size: 'sm', items };
@@ -223,8 +224,8 @@ export function keysView(ctx, { faction = null }) {
     const locked = !guest && rep < t.rep;
     return {
       open: t.keyId, key: t.keyId, icon: t.keyId, name: nameOf(cat, t.keyId), sub: tx`для сундука Kuudra ${t.name}`,
-      chip: guest ? null : have ? { text: tx`у тебя ${num(have)}`, tone: 'good' } : locked ? { text: tx`с ${num(t.rep)} реп.`, tone: 'muted' } : { text: 'можно купить', tone: 'warn' },
-      state: guest ? undefined : locked ? 'off' : undefined,
+      chip: guest ? null : have ? { text: tx`у тебя ${num(have)}`, tone: 'good' } : !faction ? { text: 'нужна фракция', tone: 'muted' } : locked ? { text: tx`с ${num(t.rep)} реп.`, tone: 'muted' } : { text: 'можно купить', tone: 'warn' },
+      state: guest ? undefined : !faction || locked ? 'off' : undefined,
       facts: [
         ...(cost ? [[tx`У Emissary`, cost.text]] : []),
         ...(cost?.total ? [[tx`Всего по ценам`, tx`~${fmtCoins(Math.round(cost.total))}`]] : []),
@@ -415,12 +416,12 @@ export function kuudraMoneyView(ctx, { faction = null, myTier = null }) {
   const cat = ctx.catalog;
   const ix = kuudraIndex(cat);
   if (!ix || noMarket(ctx)) return null;
-  const essPrice = n(ctx.price('ESSENCE_CRIMSON'));
+  const essPrice = sellValue(ctx, 'ESSENCE_CRIMSON');
   const rows = KUUDRA_TIERS.map(t => {
     const d = ix.get(t.key), ess = d.essence;
-    const rolls = (id, price, list) => list.map(r => ({ id, slot: r.slot, chance: r.chance, qty: r.count, value: price * r.count }));
+    const rolls = (id, price, list) => list.map(r => { const qty = (r.count + (r.countMax ?? r.count)) / 2; return { id, slot: r.slot, chance: r.chance, qty, value: price * qty }; });
     const paid = [
-      ...d.loot.flatMap(l => rolls(l.id, lootPrice(ctx, l.id), l.rolls || [{ chance: l.chance, count: (l.count + l.countMax) / 2 }])),
+      ...d.loot.filter(l => !l.reqItem || ctx.owned?.has(l.reqItem)).flatMap(l => rolls(l.id, sellValue(ctx, l.id), l.rolls || [l])),
       ...rolls('ESSENCE_CRIMSON', essPrice, [...(ess?.rolls || []), ...(ess?.paid ? [{ chance: 1, count: ess.paid }] : [])]),
     ];
     const key = keyCost(ctx, t, faction);
@@ -428,7 +429,7 @@ export function kuudraMoneyView(ctx, { faction = null, myTier = null }) {
     // шанс и число штук — сколько лежит в сундуке, ev — только с тех, что стоило открыть
     const got = new Map(mergeDrops(paid.map((r, i) => ({ ...r, chance: taken[i] }))).map(x => [x.id, x.chance * x.qty]));
     const parts = mergeDrops(paid).map(x => {
-      const price = x.id === 'ESSENCE_CRIMSON' ? essPrice : lootPrice(ctx, x.id);
+      const price = x.id === 'ESSENCE_CRIMSON' ? essPrice : sellValue(ctx, x.id);
       return { ...x, price, ev: got.get(x.id) * price };
     });
     const free = essPrice * (n(ess?.min) + n(ess?.max)) / 2;

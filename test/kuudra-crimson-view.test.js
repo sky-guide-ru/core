@@ -127,6 +127,20 @@ test('Kuudra: плитки тиров собираются из справочн
   assert.ok(v.items[0].more.parts.some(x => x.title === 'Kuudra Teeth' && /всегда · 3–4 шт\./.test(x.text)));
 });
 
+test('Kuudra: ключ без фракции не продадут, а Mandible — только после Relic', () => {
+  const chip = faction => keysView(ctxOf(), { faction }).items[0];
+  assert.deepEqual([chip(null).chip.text, chip(null).state], ['нужна фракция', 'off']);
+  assert.deepEqual([chip('barbarians').chip.text, chip('barbarians').state], ['можно купить', undefined]);
+  const cat = structuredClone(CAT);
+  Object.assign(cat.items, { KUUDRA_MANDIBLE: it('KUUDRA_MANDIBLE', 'Kuudra Mandible'), KUUDRA_FOLLOWER_RELIC: it('KUUDRA_FOLLOWER_RELIC', 'Kuudra Follower Relic', 'accessory') });
+  cat.sources['k:m'] = { id: 'k:m', kind: 'kuudra_chest', output: 'KUUDRA_MANDIBLE', where: 'kuudra:basic', chance: 0.1, count: 1, reqItem: 'KUUDRA_FOLLOWER_RELIC' };
+  const at = talismans => { const m = ownercatMember(); m.inv = { ...m.inv, talismans }; return guideCtx(m, {}, { priceOf: id => ({ ...PRICES, KUUDRA_MANDIBLE: 50_000_000 })[id] || 0, catalog: cat }); };
+  const tile = tiersView(at([]), { isOpen: () => true }).items[0].more.parts.find(x => x.title === 'Kuudra Mandible');
+  assert.match(tile.text, /только после Kuudra Follower Relic/);
+  const has = talismans => kuudraMoneyView(at(talismans), { faction: 'barbarians' }).items[0].items.includes('KUUDRA_MANDIBLE');
+  assert.deepEqual([has([]), has([{ id: 'KUUDRA_FOLLOWER_RELIC', name: 'Kuudra Follower Relic', lore: [] }])], [false, true]);
+});
+
 test('Crimson: мобы острова из справочника, без Stranded и чужих островов', () => {
   const mobs = crimsonMobs(CAT);
   assert.deepEqual(mobs.map(m => m.id).sort(), ['BLADESOUL_MINIBOSS', 'BLAZE_27']);

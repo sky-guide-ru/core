@@ -45,7 +45,9 @@ export function build(m, ctx) {
     next.push({ priority: 84, title: tx`Каждый день — 5 квестов фракции: ${num(rep)} → ${num(nextTier.rep)} реп. (Kuudra ${nextTier.name})`,
       why: tx`Не хватает ${num(nextTier.rep - rep)}. Квесты берутся на доске в Community Center, город ${f.town}. Сначала те, что делаются за минуты: мини-босс, принести предметы, Dojo.` });
   }
-  const weak = dojo.tests.filter(t => t.points < 1000).sort((a, b) => a.points - b.points);
+  // Пояс дают за сумму, очки сверх 1 000 в одном испытании тоже считаются (вики Dojo): с 7 000 подтягивать уже нечего
+  const belted = dojo.total >= BELTS.at(-1).points;
+  const weak = belted ? [] : dojo.tests.filter(t => t.points < 1000).sort((a, b) => a.points - b.points);
   if (combat >= 22 && dojo.tried < DOJO_TESTS.length) {
     const missing = dojo.tests.filter(t => !t.tried).map(t => t.name);
     next.push({ priority: 58, title: tx`Пройди испытания Dojo, которых ещё не было: ${missing.join(', ')}`,
@@ -59,7 +61,7 @@ export function build(m, ctx) {
     const nb = BELTS[belt + 1];
     const ready = dojo.total >= nb.points;
     next.push({ priority: ready ? 60 : 34, title: belt < 0 ? 'Забери пояс у Master Tao в Dojo' : ready ? tx`Забери ${nb.name} Belt у Master Tao: очков уже хватает` : tx`Следующий пояс: ${nb.name} — ${num(nb.points)} очков (у тебя ${num(dojo.total)})`,
-      why: tx`Пояс — отдельный слот экипировки: ${nb.stats}${nb.xp ? tx`, плюс ${num(nb.xp)} опыта Combat` : ''}. Чёрный пояс — 7000 очков, то есть S (1000+) во всех семи испытаниях.` });
+      why: tx`Пояс — отдельный слот экипировки: ${nb.stats}${nb.xp ? tx`, плюс ${num(nb.xp)} опыта Combat` : ''}. Black Belt — 7 000 очков в сумме, очки сверх 1 000 в одном испытании тоже считаются.` });
   }
   if (f && rep >= 1000 && !kuudraRuns) {
     next.push({ priority: 70, title: 'Сходи на Kuudra: тир Hot уже открыт по репутации', why: 'Kuudra — главный источник эссенции Crimson и Kuudra Teeth. Подробности в гайде Kuudra.' });
@@ -142,7 +144,7 @@ export function build(m, ctx) {
 
   return {
     summary,
-    status: combat < 22 ? 'locked' : !f ? 'start' : (!nextTier && dojo.sRanks === 7) ? 'done' : 'progress',
+    status: combat < 22 ? 'locked' : !f ? 'start' : (!nextTier && belted) ? 'done' : 'progress',
     level: { label: 'Репутация фракции', value: rep, max: 12000 },
     next: sortNext(next),
     sections: [
@@ -157,11 +159,11 @@ export function build(m, ctx) {
       view({ kind: 'table', news: 'quests', title: 'Квесты фракции', note: 'До 5 в день. Тип квеста выпадает случайно; невыгодный можно не брать.',
         columns: ['Тип', 'Что сделать'], rows: QUEST_TYPES.map(q => [q.ru === q.name ? q.name : tx`${q.name} · ${q.ru}`, q.name === 'Rescue' && f ? tx`${q.text} Тебе — ${f.rescue}.` : q.text]) },
         V.quests && { ...V.quests, note: 'До 5 квестов в день на доске в Community Center. Ранг квеста от D до S решает награду.' }),
-      view({ kind: 'table', news: 'dojo', title: 'Dojo: испытания', note: tx`Всего ${num(dojo.total)} очков. Ранги: ${DOJO_RANKS.slice(0, -1).map(([r, p]) => tx`${r} от ${p}`).join(', ')}. Вход — с пустым инвентарём и без питомца.`,
+      view({ kind: 'table', news: 'dojo', title: 'Dojo: испытания', note: tx`Всего ${num(dojo.total)} очков. Ранги: ${DOJO_RANKS.slice(0, -1).map(([r, p]) => tx`${r} от ${p}`).join(', ')}. Вход — без брони и с пустым инвентарём, питомцы отключены.`,
         columns: ['Испытание', 'Очки', 'Ранг', 'До следующего', 'Что делать'], rows: dojoRows, current: weakestI >= 0 ? weakestI : undefined },
         V.dojo && { ...V.dojo, note: tx`Семь мини-игр у Master Tao. Ранги: ${DOJO_RANKS.slice(0, -1).map(([r, p]) => tx`${r} от ${p}`).join(', ')}. Очки сверх 1 000 тоже идут в сумму для пояса.` }),
       ...(v1 ? [] : [{ kind: 'checklist', title: 'Dojo: советы по испытаниям', items: dojo.tests.map(t => ({ text: tx`${t.name}: ${t.tip}`, done: t.rank === 'S' })) }]),
-      view({ kind: 'table', news: 'belts', title: 'Пояса Dojo', note: tx`Пояса выдаёт Master Tao в Dojo за сумму лучших результатов всех семи испытаний (у тебя ${num(dojo.total)}). Белый дают сразу, чёрный — за 7000, то есть S во всех семи. Каждый новый пояс — ещё и опыт Combat.`,
+      view({ kind: 'table', news: 'belts', title: 'Пояса Dojo', note: tx`Пояса выдаёт Master Tao в Dojo за сумму лучших результатов всех семи испытаний (у тебя ${num(dojo.total)}). Белый дают сразу, чёрный — за 7 000: очки сверх 1 000 в одном испытании тоже считаются. Каждый новый пояс — ещё и опыт Combat.`,
         columns: ['Пояс', 'Очки', 'Статы', 'Опыт Combat', 'У тебя'], rows: beltRows, current: belt < BELTS.length - 1 ? belt + 1 : undefined },
         V.belts && { ...V.belts, note: 'Пояс выдаёт Master Tao за сумму лучших результатов семи испытаний. Статы — из справочника, пояс привязан к профилю.' }),
       view({ kind: 'table', news: 'bosses', title: 'Мини-боссы', note: c.lastMinibosses?.length ? 'Последние убитые — по данным Hypixel.' : 'С каждого — материалы и шанс на Kuudra Key. Лут почти всегда Co-op Soulbound.',

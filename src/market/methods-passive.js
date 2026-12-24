@@ -8,10 +8,11 @@ import { extractRecipes, marketId, nameOf } from './util.js';
 import { craftCost, maxStorage, playerMinionSlots, roman } from '../minions/index.js';
 import { tx } from '../../i18n/msg.js';
 import { profileMode } from '../lib/profile-mode.js';
+import { stripColor } from '../nbt.js';
 
-const M = 1_000_000;
+const M = 1_000_000, B = 1_000_000_000;
 const fmtN = n => Number(n || 0).toLocaleString('ru-RU');
-const fmtM = n => tx`${(n / M).toLocaleString('ru-RU', { maximumFractionDigits: n >= 10 * M ? 0 : 1 })} млн`;
+const fmtM = n => n >= B ? tx`${(n / B).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млрд` : tx`${(n / M).toLocaleString('ru-RU', { maximumFractionDigits: n >= 10 * M ? 0 : 1 })} млн`;
 const fmtC = n => (Math.abs(n) >= M ? fmtM(n) : tx`${fmtN(Math.round(n))} монет`);
 const lvl = (o) => Number(o?.level || 0);
 const need = (label, cur, min, extra = {}) => ({ text: tx`${label} ${min}+`, ok: cur >= min, have: tx`у тебя ${fmtN(cur)}`, ...extra });
@@ -157,8 +158,9 @@ export function bankInterest(balance) {
 }
 
 const perksOf = o => o?.perks || [];
-/** Medium Storage рядом с миньоном: 9 ячеек по 64 предмета (вики Minion Storage) */
-const MEDIUM_STORAGE = 9 * 64;
+// Сундуки Minion Storage от меньшего к большему; сколько в них ячеек по 64 предмета — в лоре предмета («Storage space: 9 items»)
+const STORAGE_CHESTS = ['SMALL', 'MEDIUM', 'LARGE', 'XLARGE', 'XXLARGE'].map(s => `${s}_ENCHANTED_CHEST`);
+const chestRoom = item => 64 * Number(/Storage space:\s*(\d+)/.exec(stripColor((item?.lore || []).join('\n')))?.[1] || 0);
 /** Топливо дешевле берём, если прибыль на нём не меньше этой доли от лучшей */
 const FUEL_CLOSE = 0.9;
 
@@ -202,7 +204,13 @@ export const PASSIVE_METHODS = [
       const up = upTo?.cost ? tx` Тир X дал бы ≈${fmtC(upTo.plan.perDay)} в сутки, но крафт ${count} таких миньонов стоит ≈${fmtC(upTo.cost * count)}.` : '';
       const storage = maxStorage(ctx.items?.get?.(`INFERNO_GENERATOR_${tier}`));
       const hoursTo = n => fmtN(Math.round(n / best.harvests * 240) / 10);
-      const full = storage ? tx` Хранилище миньона (${fmtN(storage)} шт.) заполнится за ≈${hoursTo(storage)} ч, вместе с Medium Storage — за ≈${hoursTo(storage + MEDIUM_STORAGE)} ч.` : '';
+      // какого сундука хватит до следующей заправки: топливо горит сутки, а с полным хранилищем миньон стоит
+      const chests = STORAGE_CHESTS.map(id => ({ id, room: chestRoom(ctx.items?.get?.(id)) })).filter(c => c.room);
+      const day = chests.find(c => storage + c.room >= best.harvests), big = chests.at(-1);
+      const chest = !chests.length ? '' : day ? tx`, на сутки хватит с ${nameOf(ctx, day.id)} рядом`
+        : tx`, даже с ${nameOf(ctx, big.id)} — за ≈${hoursTo(storage + big.room)} ч: забирай добычу чаще`;
+      const full = !storage ? '' : storage >= best.harvests ? tx` Хранилища миньона (${fmtN(storage)} шт.) хватает на сутки.`
+        : tx` Хранилище миньона (${fmtN(storage)} шт.) заполнится за ≈${hoursTo(storage)} ч${chest}.`;
       // Вложения: топливо — оборот на сутки; сами миньоны — крафт, а без Blaze Slayer 3 только готовые, их цены на сайте нет
       const craft = own ? null : infernoCraft(ctx, 1), canCraft = lvl(m?.slayers?.blaze) >= 3 || !m?.slayers;
       const kit = [

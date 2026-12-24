@@ -21,9 +21,7 @@
  "не окупается": "not worth opening",
  "Без цены": "No price",
  "Что даёт доход": "Where the profit comes from",
- "шанс {0} · цена ~{1} · в среднем ~{2} с сундука": "chance {0} · price ~{1} · ~{2} per chest on average",
  "Твой этаж": "Your floor",
- "Лучший сундук": "Best chest",
  "Для сравнения: {0}": "For comparison: {0}",
  "шанс до {0}": "chance up to {0}",
  "выбран · {0}": "selected · {0}",
@@ -78,5 +76,14 @@
  "Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.": "Golden Head is a Boss Collection reward (100 kills of the floor boss), afterwards you can buy it from Ophelia for 1 Gold Essence. Diamond Head: a Golden Head and 8 Enchanted Diamond Block after 1,000 kills. The helmet's stats are doubled only on its own floor.",
  "можно скрафтить Diamond": "you can craft Diamond now",
  "открыт: купи у Ophelia за 1 Gold Essence": "unlocked: buy from Ophelia for 1 Gold Essence",
- "коллекция {0}: {1}{2}/{3}": "{0} collection: {1}{2}/{3}"
+ "коллекция {0}: {1}{2}/{3}": "{0} collection: {1}{2}/{3}",
+ "Выгоднее остальных": "Beats the others",
+ "Ради чего открывать": "What to open it for",
+ "Чаще всего бери": "Usually take",
+ "Чистыми за заход": "Net per run",
+ "больше всего денег": "most money",
+ "в {0}% заходов": "in {0}% of runs",
+ "почти никогда": "almost never",
+ "чаще всего выгоднее": "usually the best",
+ "шанс {0} · цена {1} · за вычетом сундука {2}": "chance {0} · price {1} · {2} after the chest cost"
 }

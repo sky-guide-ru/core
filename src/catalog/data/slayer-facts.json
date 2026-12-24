@@ -51,6 +51,7 @@
       "ability": "none",
       "abilityFromTier": 5,
       "note": "Иммунен к стрелам (стрелы его лечат), к Aspect of the Dragons и Ice Spray Wand; T5 Atoned Horror иммунен к любому урону способностей.",
+      "t5": "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Revenant_Horror",
       "checked": "2026-12-13"
     },
@@ -59,6 +60,7 @@
       "ability": "none",
       "abilityFromTier": 5,
       "note": "Стрелы действуют (запрета на вики нет, владелец подтвердил по игре 13.12.2026), основной урон обычно ближний бой. Aspect of the Dragons и Ice Spray Wand не действуют, у T5 иммунитет к урону способностей.",
+      "t5": "T5 не получает урона от способностей, а после победы превращается в Conjoined Brood: у него вдвое больше Health и урона",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Broodfather",
       "checked": "2026-12-13",
       "eggSacs": {
@@ -82,6 +84,7 @@
       "ability": "none",
       "abilityFromTier": 1,
       "note": "Все тиры иммунны к дальнему урону и к любому урону способностей.",
+      "t5": "T5 вселяется в одного из четырёх Alpha Chiefs: нанеси этому волку 1 млн урона, и босс 5 секунд уязвим. Убьёшь другого — получишь сильный удар",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sven_Packmaster",
       "checked": "2026-12-13"
     },

@@ -15,6 +15,9 @@ const SHARD_PRODUCTS = new Map(Object.entries(MANUAL).filter(([raw]) => raw.star
 export const shardProduct = card => SHARD_PRODUCTS.get(card.id)
   || `SHARD_${String(card.name).replace(/§./g, '').replace(/ Shard$/, '').toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`;
 
+/** Обратно: карточка осколка по товару Bazaar, если моб в названии карточки зовётся иначе (SHARD_BURNINGSOUL — Inferno Demonlord Shard); иначе null */
+export const shardCard = product => (String(product).startsWith('SHARD_') && MANUAL[product]) || null;
+
 /** Узел графа для вещи */
 export const itemNode = id => `item:${id}`;
 

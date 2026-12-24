@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { floorIndex, floorsView, chestMoneyView, lootPrice, dungeonStages } from '../src/guides/dungeon-view.js';
+import { floorIndex, floorsView, chestMoneyView, lootPrice, sellValue, dungeonStages } from '../src/guides/dungeon-view.js';
 import { essenceWays, floorEssenceView } from '../src/guides/essence-view.js';
 import { buildGuide } from '../src/guides/index.js';
 import { ownercatMember, PRICES } from './fixtures/ownercat.js';
@@ -69,22 +69,37 @@ test('Dungeons: карточки этажей — пройденный, след
   assert.equal(floorsView({ ...ctxOf(), catalog: null }, { d, cata: 1, isOpen: () => true }), null);
 });
 
-test('Dungeons: доход сундука — открывают, только если окупается', () => {
+test('Dungeons: доход захода — самый выгодный сундук, забрать можно один', () => {
   const v = chestMoneyView(ctxOf(), { floor: 'F5', mine: true });
   const by = Object.fromEntries(v.items.map(x => [x.key, x]));
-  // Gold: книга 0,2 × 300k + Essence 2×3000 + 10×1000 = 76k < 100k за открытие
-  assert.equal(by['Gold Chest'].chip.text, 'не окупается');
-  assert.equal(by['Gold Chest'].bar, 0);
-  // Bedrock: обычное наполнение 60k + 48k Essence < 2M, доход только с дорогих вещей
-  // SA 0,02 × (30M + 108k − 10M) + Dagger 0,03 × (8M + 108k − 7M) + Recomb 0,005 × (9M + 108k − 6M)
-  assert.equal(by['Bedrock Chest'].chip.text, 'выгоднее всего');
-  assert.equal(by['Bedrock Chest'].state, 'next');
-  assert.equal(sp(by['Bedrock Chest'].value), '~450,9 тыс.');
-  assert.equal(by['Bedrock Chest'].more.parts[0].title, 'Shadow Assassin Chestplate');
-  assert.equal(v.head[0].label, 'Твой этаж');
-  assert.equal(v.head[1].value, 'Bedrock Chest');
+  // Gold: в среднем книга 0,2 × 300k + Essence 16k дешевле открытия (100k), но лут видно до оплаты: с книгой (20%) сундук даёт 216k
+  assert.equal(sp(by.Gold.value), '~43,2 тыс.');
+  assert.equal(by.Gold.chip.text, 'чаще всего выгоднее');
+  assert.deepEqual(by.Gold.facts.map(x => x.map(sp)), [['Открыть', 'от 100 тыс.'], ['Выгоднее остальных', 'в 19% заходов'], ['Essence', 'Wither 2 · Undead 10 · ~16 тыс.']]);
+  // Bedrock: Shadow Assassin 0,02 × (30M + 48k − 10M), Recombobulator 0,98 × 0,005 × (9M + 48k − 6M), Livid Dagger 0,98 × 0,995 × 0,03 × (8M + 48k − 7M)
+  assert.equal(by.Bedrock.chip.text, 'больше всего денег');
+  assert.equal(by.Bedrock.state, 'next');
+  assert.equal(sp(by.Bedrock.value), '~446,6 тыс.');
+  assert.deepEqual(by.Bedrock.more.parts.map(p => p.title), ['Shadow Assassin Chestplate', 'Livid Dagger', 'Recombobulator 3000'], 'Ultimate Wise I дешевле сундука');
+  assert.match(sp(by.Bedrock.more.parts[1].text), /шанс 3% · цена ~8 млн · за вычетом сундука ~1,05 млн/);
+  // за заход: Bedrock 0,02 × 20,048M + 0,99 × (0,0049 × 3,048M + 0,029253 × 1,048M), Obsidian с Shadow Assassin 0,98 × 0,01 × 20M,
+  // Gold — только когда оба пустые: 0,99 × 0,945847 × 0,2 × 216k
+  const head = Object.fromEntries(v.head.map(h => [h.label, sp(h.value)]));
+  assert.equal(head['Твой этаж'], 'F5');
+  assert.equal(head['Чаще всего бери'], 'Gold Chest');
+  assert.equal(head['Чистыми за заход'], '~682,5 тыс.');
   assert.equal(chestMoneyView({ ...ctxOf(), price: () => 0 }, { floor: 'F5' }), null, 'без цен блока нет');
   assert.equal(chestMoneyView(ctxOf(), { floor: 'F6' }), null);
+});
+
+test('Dungeons: есть рынок — цены как в «Заработке»: ордер Bazaar и медиана продаж аукциона', () => {
+  const market = { catalog: CAT, tax: 0, bazaar: new Map([['ENCHANTMENT_ULTIMATE_WISE_1', { buy: 400_000, sell: 300_000, buyWeek: 1e6, sellWeek: 1e6 }], ['ESSENCE_WITHER', { buy: 3000, sell: 2000, buyWeek: 1e6, sellWeek: 1e6 }]]), bin: new Map(), sold: { prices: {} } };
+  const ctx = { ...ctxOf(), market };
+  assert.equal(Math.round(sellValue(ctx, 'ULTIMATE_WISE;1') / 1000), 400, 'продаём ордером');
+  assert.equal(lootPrice(ctx, 'ULTIMATE_WISE;1'), 300_000, 'в списке лута — обычная цена сайта');
+  const v = chestMoneyView(ctx, { floor: 'F5' });
+  assert.match(sp(v.items.find(x => x.key === 'Gold').more.parts[0].text), /цена ~400 тыс\./);
+  assert.ok(v.items.find(x => x.key === 'Bedrock').facts.some(x => x[0] === 'Без цены'), 'чего на рынке нет, то без цены');
 });
 
 test('Dungeons: путь по этапам — снаряжение из сундуков, без книг', () => {

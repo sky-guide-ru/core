@@ -26,7 +26,7 @@ const avgCount = d => {
 const reqLevel = req => Number(/Slayer (\d+)/.exec(req || '')?.[1]) || 1;
 
 /** id справочника → id рынка: книга «SMITE;6» продаётся на Bazaar как ENCHANTMENT_SMITE_6, осколок — как SHARD_<моб> */
-const marketIdOf = (cat, id) => {
+export const marketIdOf = (cat, id) => {
   const m = /^([A-Z0-9_]+);(\d+)$/.exec(id);
   if (m && cat.items[id]?.kind === 'enchant_book') return `ENCHANTMENT_${m[1]}_${m[2]}`;
   return cat.items[id]?.kind === 'shard' ? shardProduct({ id, name: cat.items[id].name }) : id;
@@ -51,6 +51,10 @@ function slayerLoot(cat, ix, key) {
   return { cost, drops: [...by.values()] };
 }
 
+/**
+ * Сундуки этажа: вид → { cost — цена самого сундука, drops — что в нём бывает }.
+ * id — id рынка, item — id карточки справочника, extra — на сколько вещь поднимает цену сундука; sure — лежит в каждом таком сундуке: Essence, осколок или одна из двух вещей (orElse)
+ */
 function dungeonLoot(srcs, cat) {
   const out = {};
   for (const f of FLOORS) {
@@ -58,10 +62,17 @@ function dungeonLoot(srcs, cat) {
     for (const s of srcs) {
       if (s.where !== `floor:${f}` || !cat.items[s.output]) continue;
       for (const c of s.chests || []) {
-        const kind = /^(Obsidian|Bedrock) Chest$/.exec(c.chest)?.[1];
-        if (!kind || c.chance == null) continue;
-        (chests[kind] ||= []).push({ id: marketIdOf(cat, s.output), name: nameIn(cat, s.output), chance: c.chance, cost: c.coins || 0 });
+        const chance = s.perRun ? 1 : c.chance;
+        if (chance == null) continue;
+        (chests[c.chest.replace(/ Chest$/, '')] ||= []).push({ id: marketIdOf(cat, s.output), item: s.output, name: nameIn(cat, s.output), qty: s.perRun ? c.count : 1, chance,
+          ...(chance >= 1 || c.orElse ? { sure: true } : {}), coins: s.perRun ? null : c.coins || 0 });
       }
+    }
+    for (const [kind, list] of Object.entries(chests)) {
+      // справочник знает цену сундука вместе с вещью; самая низкая — цена вида: книги её не поднимают (вики Dungeon_Reward_Chest)
+      const prices = list.flatMap(d => (d.coins == null ? [] : [d.coins]));
+      const cost = prices.length ? Math.min(...prices) : 0;
+      chests[kind] = { cost, drops: list.map(({ coins, ...d }) => ({ ...d, extra: coins == null ? 0 : coins - cost })) };
     }
     if (Object.keys(chests).length) out[f] = chests;
   }
@@ -74,9 +85,10 @@ function kuudraLoot(srcs, cat) {
     const drops = [];
     for (const s of srcs) {
       if (s.where !== `kuudra:${t}` || !cat.items[s.output]) continue;
-      const id = marketIdOf(cat, s.output), name = nameIn(cat, s.output);
-      if (s.slots?.length) for (const r of s.slots) drops.push({ id, name, qty: r.count, chance: r.chance, slot: r.slot });
-      // гарантированное в платном сундуке: количество от и до — середина
+      // reqItem — вещь, без которой дропа нет (Kuudra Mandible): считает её тот, кто знает игрока
+      const id = marketIdOf(cat, s.output), name = nameIn(cat, s.output), need = s.reqItem ? { reqItem: s.reqItem } : {};
+      // строка без slot — гарантированная; количество от и до — середина
+      if (s.slots?.length) for (const r of s.slots) drops.push({ id, name, qty: (r.count + (r.countMax ?? r.count)) / 2, chance: r.chance, slot: r.slot, ...need });
       // Essence: бесплатный сундук (free) есть на каждом тире — середина его вилки, гарантированная часть платного — только у Infernal
       if (s.perRun) {
         const paid = s.paid || 0;
@@ -120,7 +132,7 @@ function farmLoot(cat, ix) {
 
 /**
  * Дроп боевых способов заработка из справочника.
- * @returns {{ slayers: Record<string, {cost: (number|null)[], drops: object[]}>, dungeons: Record<string, Record<string, object[]>>,
+ * @returns {{ slayers: Record<string, {cost: (number|null)[], drops: object[]}>, dungeons: Record<string, Record<string, {cost: number, drops: object[]}>>,
  *   kuudra: Record<string, {drops: object[]}>, mobs: Record<string, object[]> } | null}
  */
 export function combatLoot(cat) {

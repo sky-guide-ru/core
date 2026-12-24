@@ -63,6 +63,17 @@ test('Inferno-миньонов нет: считаем тир I на свои с�
   assert.ok(mt.paybackHours > 0);
 });
 
+test('Inferno-миньоны: какого Minion Storage хватит на сутки — по лору сундуков', () => {
+  const chest = (size, n) => [`${size}_ENCHANTED_CHEST`, { id: `${size}_ENCHANTED_CHEST`, name: `${size[0]}${size.slice(1).toLowerCase()} Storage`, lore: [`§7Storage space: §a${n} items`] }];
+  const items = new Map([...INFERNO_ITEMS, chest('SMALL', 3), chest('MEDIUM', 9), chest('LARGE', 15), chest('XLARGE', 21), chest('XXLARGE', 27)]);
+  const at = (tier, storage) => { const it = new Map(items); it.set(`INFERNO_GENERATOR_${tier}`, { ...items.get(`INFERNO_GENERATOR_${tier}`), lore: [`§7Max Storage: §e${storage}`] });
+    return moneyMethods(member({ minions: [`INFERNO_${tier}`] }), { ...market(), items: it }, {}).find(x => x.id === 'inferno-minions').detail; };
+  // пять миньонов тира X собирают ≈2 368 шт. в сутки каждый; самый большой сундук — 27 ячеек по 64
+  assert.match(at(10, 192), /заполнится за ≈1,9 ч, даже с Xxlarge Storage — за ≈19,5 ч: забирай добычу чаще\./);
+  assert.match(at(10, 1500), /на сутки хватит с Large Storage рядом\./, '1 500 + 15 × 64 — первый, которого хватает');
+  assert.match(at(10, 2900).replace(/\s/g, ' '), /Хранилища миньона \(2 900 шт\.\) хватает на сутки\./);
+});
+
 test('Inferno-миньоны без Blaze Slayer 3: крафт закрыт, цену готового не выдумываем', () => {
   const mt = infernoOf({ minions: [], slayers: { blaze: { level: 2 } } });
   assert.equal(mt.available, true);

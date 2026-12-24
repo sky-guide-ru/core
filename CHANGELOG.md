@@ -2,18 +2,23 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.128
+## 0.5.129
 - Kuudra Key у Emissary — одна таблица вместо трёх (catalog/data/armor-facts → `kuudra`): 2/4/16/40/80 вещей (0.20.9, вики Barbarian/Mage Emissary, NEU), было 2/6/20/60/120; `emissary` — вещь фракции (Enchanted Red Sand или Enchanted Mycelium), `emissaryDiscount` — 5/10/15/20% с 1 000/3 000/7 000/12 000 репутации. Читают catalog/armor `kuudraKeyOffer`, `KUUDRA_KEY_SHOP` (источники справочника в build.js), Заработок `kuudraKeyCost(ctx, tier, m)`, гайды Kuudra и Crimson Isle, советы. Убраны `KUUDRA_KEY_COST`, methods-crimson `keyCost`, цены в crimson-data `KUUDRA_KEYS` и ключи в shop-facts.
 - guides/kuudra `keysView`: ключ открыт по репутации со своей фракцией (вики Mage_Emissary), а не с любой.
 - market/drop-income `paidChest`: лут платного сундука Kuudra виден до оплаты (вики Kismet_Feather, Vesuvius), поэтому ключ вычитается только у сундуков, где лут дороже него; `mergeDrops` — вещь из двух слотов одной строкой и с одним потолком спроса. Так считают Заработок `kuudraValue` (новое поле `open`) и гайд `kuudraMoneyView` (Essence бесплатного сундука — отдельной строкой). Раньше ключ вычитался с каждого захода, и Burning с Fiery выходили в минус.
-- market/drop-income `sellPerHour` (вынесено из `dropIncome`): потолок спроса и у сундуков данжей (`dungeonCompute`): Bonzo Shard и Scarf Shard лежат в каждом сундуке M1 и M2, а рынок у одного игрока столько не купит.
+- market/loot-view `dungeonLoot` (все виды сундуков, цена сундука, Essence), market/drop-income `bestChest`, `sellHour`, methods/combat `floorValue`: из сундуков этажа забирают один (вики Dungeon_Reward_Chest), поэтому в каждом заходе считаем самый выгодный, второй за Dungeon Chest Key — если он окупает и ключ. Раньше брался сундук одного вида, и F5, M1, M2 были занижены. Когда рынок полон, выбор решается заново: Bonzo Shard и Scarf Shard лежат в каждом Emerald и Obsidian Chest M1 и M2, а рынок у одного игрока столько не купит. Гайд Dungeons (`dungeon-view`) и гайд Kuudra берут те же функции и цены, свои формулы гайда убраны.
+- catalog/sources/wiki: `orElse` — в сундуке всегда одна из двух вещей (Apex или Power Dragon Shard на M7); Kuudra Teeth на Infernal лежат всегда и ещё выпадают во втором слоте; drop-facts действуют и на `kuudra_chest` (Kuudra Mandible — `reqItem` Kuudra Follower Relic, без неё не в доходе).
 - catalog/ids `shardProduct` и id-aliases: товар Bazaar у Attribute Shard (у 17 мобов он зовётся по-старому, вики — поле id на страницах осколков). Заработок и сундуки данжей в гайде видят цену осколков, раньше её не было ни у одного.
 - Kuudra в Заработке: Basic «готов» после первой победы (к нему приводит Elle), Hot — после основного квеста; тексты без ключа в минус за проваленный заход и без атрибутов на броне.
 - pet-facts KUUDRA, guides/pets, plan/pets: Kuudra Pet — Kat не поднимает (`kat: false` в note), `onlyOwned` не становится целью плана; stage-facts `KUUDRA;3/4` — часы по очкам коллекции.
 - advisor combat: Kuudra Key — как добыть по вики; Entrance в одиночку — только с Saul's Recommendation; «отстающие классы» без выбранного; Blaze — «возьми кинжалы» не советуется, если они уже есть; Slayer — открытый тир выше при «нет оружия».
-- advisor skills/gear на Stranded: как качать Combat и Fishing и пустые слоты экипировки — без Kuudra, Dojo, Crimson Isle.
-- market: Inferno-миньоны — Blaze Slayer 3 с рынком мягкое требование; без своих миньонов считаем тир I на свои слоты (`playerMinionSlots`), в старте крафт и топливо (способ может вернуть свой `kit` и `startUnknown`); ускорение топлива 11/16/21× (вики Inferno_Minion#Bugs), спрос — через `dropIncome`, при близкой прибыли топливо дешевле.
-- advisor dungeons: опыт классов по вики, на Bingo группа не нужна; смена фракции репутацию не сжигает (вики Factions, 0.20.9).
+- advisor skills на Stranded: как качать Combat и Fishing — без Kuudra, Dojo, Crimson Isle.
+- advisor gear `equipmentRules`: пустые слоты — Ender с Combat 12 (откуда и с каким шансом — из справочника), Molten с Combat 22 при рынке, на Stranded — свой Enderman; feature-facts `obtainText`: Ender Nodes — The End.
+- slayer-facts `damage.*.t5`: своя подсказка к T5 у Zombie, Spider и Wolf. Dojo: пояс — за сумму очков, S во всех испытаниях не нужен (вики Dojo), «−N%» — получаемый урон. Репутация Kuudra — про деньги только с доходом из Заработка. Kuudra Basic — в конце сюжета фракции, тиры — у Crag (вики).
+- catalog/ids `shardCard`: имя осколка у переименованных мобов (SHARD_BURNINGSOUL — Inferno Demonlord Shard и ещё пять); дубль `SHARD_ALIASES` из items-ru убран.
+- i18n/msg `ru`: сокращение в конце предложения («тыс.», «шт.») — с одной точкой.
+- market: Inferno-миньоны — Blaze Slayer 3 с рынком мягкое требование; без своих миньонов считаем тир I на свои слоты (`playerMinionSlots`), в старте крафт и топливо (способ может вернуть свой `kit` и `startUnknown`); ускорение топлива 11/16/21× (вики Inferno_Minion#Bugs), спрос — через `dropIncome`, при близкой прибыли топливо дешевле; какого Minion Storage хватит на сутки — по лору предметов.
+- advisor dungeons: опыт классов по вики, на Bingo группа не нужна; репутация у каждой фракции своя (вики Factions).
 - plan route: Hot открывают победа на Basic, основной квест Crimson Isle и 1 000 репутации (вики Kuudra).
 
 ## 0.5.127

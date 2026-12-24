@@ -19,7 +19,11 @@ export function keyOf(strings) {
 /** Тег шаблона: возвращает готовую русскую строку и запоминает её ключ и значения */
 export function ru(strings, ...vals) {
   let out = strings[0];
-  for (let i = 0; i < vals.length; i++) out += String(vals[i] ?? '') + strings[i + 1];
+  for (let i = 0; i < vals.length; i++) {
+    out += String(vals[i] ?? '');
+    // «за 1,5 тыс.» в конце предложения: точка сокращения уже закрыла его, вторую не ставим; многоточие не трогаем
+    out += /[^.]\.$/.test(out) && /^\.(?!\.)/.test(strings[i + 1]) ? strings[i + 1].slice(1) : strings[i + 1];
+  }
   if (vals.length && /[А-Яа-яЁё]/.test(out) && !vals.includes(out)) { // «${a}${b}» с пустым b — это просто a, у него свой ключ
     const key = keys.get(strings) || keys.set(strings, keyOf(strings)).get(strings); // массив кусков один на место в коде
     // Та же строка уже собрана по ключу с русским текстом — не заменяем её шаблоном без текста («{0} {1}»)

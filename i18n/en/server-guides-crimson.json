@@ -12,7 +12,6 @@
  "Забери пояс у Master Tao в Dojo": "Claim a belt from Master Tao in the Dojo",
  "Забери {0} Belt у Master Tao: очков уже хватает": "Claim the {0} Belt from Master Tao: you already have enough points",
  "Следующий пояс: {0} — {1} очков (у тебя {2})": "Next belt: {0} — {1} points (you have {2})",
- "Пояс — отдельный слот экипировки: {0}{1}. Чёрный пояс — 7000 очков, то есть S (1000+) во всех семи испытаниях.": "The belt is its own equipment slot: {0}{1}. The black belt is 7000 points, i.e. S (1000+) in all seven tests.",
  ", плюс {0} опыта Combat": ", plus {0} Combat XP",
  "Сходи на Kuudra: тир Hot уже открыт по репутации": "Go to Kuudra: the Hot tier is already unlocked by reputation",
  "Kuudra — главный источник эссенции Crimson и Kuudra Teeth. Подробности в гайде Kuudra.": "Kuudra is the main source of Crimson essence and Kuudra Teeth. Details in the Kuudra guide.",
@@ -58,14 +57,12 @@
  "До 5 в день. Тип квеста выпадает случайно; невыгодный можно не брать.": "Up to 5 per day. The quest type is random; you can skip an unprofitable one.",
  "{0} Тебе — {1}.": "{0} For you: {1}.",
  "Dojo: испытания": "Dojo: tests",
- "Всего {0} очков. Ранги: {1}. Вход — с пустым инвентарём и без питомца.": "{0} points total. Ranks: {1}. Enter with an empty inventory and no pet.",
  "{0} от {1}": "{0} from {1}",
  "Испытание": "Test",
  "Ранг": "Rank",
  "До следующего": "To next",
  "Dojo: советы по испытаниям": "Dojo: tips for the tests",
  "Пояса Dojo": "Dojo belts",
- "Пояса выдаёт Master Tao в Dojo за сумму лучших результатов всех семи испытаний (у тебя {0}). Белый дают сразу, чёрный — за 7000, то есть S во всех семи. Каждый новый пояс — ещё и опыт Combat.": "Master Tao in the Dojo gives belts for the sum of your best scores in all seven tests (you have {0}). White is given right away, black at 7000, i.e. S in all seven. Each new belt also gives Combat XP.",
  "Статы": "Stats",
  "Опыт Combat": "Combat XP",
  "Последние убитые — по данным Hypixel.": "Last kills, from Hypixel data.",
@@ -104,5 +101,8 @@
  "Снаряжение с мобов острова, пояса Dojo и то, что делают из здешнего дропа. ✓ — уже есть у тебя.": "Gear from the island's mobs, Dojo belts and what is made from local drops. ✓ means you already have it.",
  "На каждый материал с мобов острова — что из него крафтят и на каком этапе.": "For each material from the island's mobs, what is crafted from it and at which stage.",
  "Ключи и их цены — в гайде Kuudra.": "Keys and their prices are in the Kuudra guide.",
- "{0} Ench. Red Sand / Mycelium + 2 Nether Star + {1} монет": "{0} Ench. Red Sand / Mycelium + 2 Nether Star + {1} coins"
+ "{0} Ench. Red Sand / Mycelium + 2 Nether Star + {1} монет": "{0} Ench. Red Sand / Mycelium + 2 Nether Star + {1} coins",
+ "Всего {0} очков. Ранги: {1}. Вход — без брони и с пустым инвентарём, питомцы отключены.": "{0} points in total. Ranks: {1}. You enter without armor and with an empty inventory; pets are disabled.",
+ "Пояс — отдельный слот экипировки: {0}{1}. Black Belt — 7 000 очков в сумме, очки сверх 1 000 в одном испытании тоже считаются.": "The belt is a separate equipment slot: {0}{1}. The Black Belt takes 7,000 points in total; points above 1,000 in one trial count too.",
+ "Пояса выдаёт Master Tao в Dojo за сумму лучших результатов всех семи испытаний (у тебя {0}). Белый дают сразу, чёрный — за 7 000: очки сверх 1 000 в одном испытании тоже считаются. Каждый новый пояс — ещё и опыт Combat.": "Master Tao in the Dojo gives belts for the sum of your best results in all seven trials (you have {0}). The white one comes right away, the black one takes 7,000: points above 1,000 in one trial count too. Each new belt also gives Combat XP."
 }

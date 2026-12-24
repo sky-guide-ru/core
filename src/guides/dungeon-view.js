@@ -4,7 +4,9 @@
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES } from './catalog-kit.js';
-import { shardProduct } from '../catalog/ids.js';
+import { combatLoot, marketIdOf } from '../market/loot-view.js';
+import { bestChest, unitValue } from '../market/drop-income.js';
+import { buyPrice } from '../market/flips.js';
 import { rankOf, SECRET_REQ, SPEED_MIN, SPEED_MIN_M, SCORE_ROWS, BLESSINGS } from './dungeons-rooms.js';
 
 const n = v => Number(v || 0);
@@ -44,13 +46,10 @@ export function floorIndex(cat) {
 }
 
 /** Цена вещи из сундука: книги чар продаются на Bazaar как ENCHANTMENT_<ИМЯ>_<УРОВЕНЬ>, осколки — как SHARD_<моб> */
-export function lootPrice(ctx, id) {
-  const r = /^([A-Z_]+);(\d{1,2})$/.exec(id);
-  const c = r && card(ctx.catalog, id);
-  if (c?.kind === 'enchant_book') return ctx.price(`ENCHANTMENT_${r[1]}_${r[2]}`) || ctx.price(id) || 0;
-  if (c?.kind === 'shard') return ctx.price(shardProduct(c)) || 0;
-  return ctx.price(id) || 0;
-}
+export const lootPrice = (ctx, id) => n(ctx.price(marketIdOf(ctx.catalog, id))) || n(ctx.price(id));
+/** Для дохода с сундуков — цены «Заработка»: сколько получит продавец и почём купить ключ. Рынка в ctx нет — обычная цена гайда */
+export const sellValue = (ctx, id) => (ctx.market ? n(unitValue(ctx.market, marketIdOf(ctx.catalog, id))?.unit) : lootPrice(ctx, id));
+export const buyCost = (ctx, id) => (ctx.market ? n(buyPrice(ctx.market, id)?.price) : n(ctx.price(id)));
 
 const isBook = (cat, id) => card(cat, id)?.kind === 'enchant_book';
 /** Заметный лут этажа: снаряжение и редкие материалы, дорогое первым */
@@ -60,9 +59,9 @@ function notable(ctx, f) {
     .map(l => ({ ...l, price: noMarket(ctx) ? 0 : lootPrice(ctx, l.id), gear: GEAR.has(card(cat, l.id)?.kind) }))
     .sort((a, b) => Number(b.gear) - Number(a.gear) || b.price - a.price || a.chance - b.chance);
 }
-const bestChest = l => [...l.chests].sort((a, b) => (b.chance || 0) - (a.chance || 0))[0] || null;
+const likelyChest = l => [...l.chests].sort((a, b) => (b.chance || 0) - (a.chance || 0))[0] || null;
 const lootLine = (ctx, l) => {
-  const c = bestChest(l);
+  const c = likelyChest(l);
   const price = noMarket(ctx) ? 0 : lootPrice(ctx, l.id);
   return [c?.chest, c?.chance ? tx`шанс ${pct(c.chance)}` : '', c?.coins ? tx`открыть ${fmtCoins(c.coins)}` : '', price ? tx`цена ~${fmtCoins(price)}` : ''].filter(Boolean).join(' · ');
 };
@@ -127,64 +126,57 @@ export function floorsView(ctx, { d, cata, master = false, bosses = [], icons = 
 }
 
 /**
- * Средний доход с сундука этажа: Σ шанс × цена + Essence − цена открытия. Считается для каждого вида сундука,
- * в плитках — виды сундуков этажа от лучшего. Без рынка — null.
+ * Сундуки этажа за один заход по ценам прямо сейчас. Расчёт тот же, что в «Заработке»: забрать можно один, поэтому берут самый выгодный,
+ * второй — если он окупает и Dungeon Chest Key (market/drop-income.js bestChest). Без лута этажа в справочнике — null.
  */
-function chestEv(ctx, fl) {
-  const out = [];
-  for (const chest of CHESTS) {
-    const rows = fl.loot.map(l => ({ l, c: l.chests.find(x => x.chest === chest) })).filter(x => x.c?.chance);
-    if (!rows.length) continue;
-    const base = Math.min(...rows.map(x => n(x.c.coins)));
-    let ess = 0;
-    const essParts = [];
-    for (const t of ['WITHER', 'UNDEAD']) {
-      const cnt = fl.essence[t]?.chests.find(x => x.chest === chest)?.count || 0;
-      const p = ctx.price(`ESSENCE_${t}`) || 0;
-      if (cnt) { ess += cnt * p; essParts.push(tx`${t === 'WITHER' ? 'Wither' : 'Undead'} ${cnt}`); }
-    }
-    // обычное наполнение (книги по базовой цене сундука) лежит почти в каждом сундуке; дорогая вещь поднимает цену открытия
-    const priced = rows.map(({ l, c }) => ({ id: l.id, price: lootPrice(ctx, l.id), chance: c.chance, coins: n(c.coins) }));
-    const filler = priced.filter(x => x.coins <= base).reduce((a, x) => a + x.price * x.chance, 0) + ess;
-    const special = priced.filter(x => x.coins > base);
-    // сундук открывают, только если он окупается: с дорогой вещью — по её цене, без неё — по базовой
-    let net = Math.max(0, 1 - special.reduce((a, x) => a + x.chance, 0)) * Math.max(0, filler - base);
-    for (const x of special) net += x.chance * Math.max(0, x.price + filler - x.coins);
-    const parts = priced.filter(x => x.price > 0).map(x => ({ ...x, ev: x.price * x.chance })).sort((a, b) => b.ev - a.ev);
-    out.push({ chest, base, gross: parts.reduce((a, x) => a + x.ev, 0), ess, net, parts, essText: essParts.join(' · '), unknown: priced.filter(x => !x.price).length });
-  }
-  return out;
+function floorChests(ctx, floor) {
+  const loot = combatLoot(ctx.catalog)?.dungeons[floor];
+  if (!loot) return null;
+  const chests = Object.fromEntries(Object.entries(loot).map(([kind, c]) => [kind, { cost: c.cost, drops: c.drops.map(d => ({ ...d, value: d.qty * sellValue(ctx, d.item) })) }]));
+  const v = bestChest(chests, buyCost(ctx, 'DUNGEON_CHEST_KEY'));
+  const kinds = Object.keys(v.by);
+  return { chests, ...v, main: [...kinds].sort((a, b) => v.by[b].net - v.by[a].net)[0], often: [...kinds].sort((a, b) => v.by[b].share - v.by[a].share)[0] };
 }
 
 export function chestMoneyView(ctx, { floor, mine = false, compare = null }) {
-  const cat = ctx.catalog;
-  const ix = floorIndex(cat);
-  if (!ix || noMarket(ctx)) return null;
-  const fl = ix.get(floor);
-  if (!fl) return null;
-  const list = chestEv(ctx, fl);
-  if (!list.some(x => x.gross > 0)) return null;
-  const best = [...list].sort((a, b) => b.net - a.net)[0];
-  const coins = v => tx`${v < 0 ? '−' : ''}${fmtCoins(Math.abs(Math.round(v)))}`;
-  const other = compare && ix.get(compare) ? [...chestEv(ctx, ix.get(compare))].sort((a, b) => b.net - a.net)[0] : null;
-  const maxNet = Math.max(1, ...list.map(x => x.net));
-  const items = [...list].reverse().map(x => ({
-    key: x.chest, name: x.chest, icon: x.parts[0]?.id,
-    chip: x === best ? { text: 'выгоднее всего', tone: 'good' } : x.net <= 0 ? { text: 'не окупается', tone: 'muted' } : null,
-    state: x === best ? 'next' : undefined,
-    value: tx`~${coins(x.net)}`,
-    bar: Math.max(0, x.net) / maxNet,
-    facts: [[tx`Открыть`, x.base ? tx`от ${fmtCoins(x.base)}` : tx`бесплатно`], [tx`Вещи`, tx`~${fmtCoins(Math.round(x.gross))}`], ...(x.essText ? [[tx`Essence`, tx`${x.essText} · ~${fmtCoins(Math.round(x.ess))}`]] : []), ...(x.unknown ? [[tx`Без цены`, tx`${x.unknown} ${plural(x.unknown, 'вещь', 'вещи', 'вещей')}`]] : [])],
-    items: x.parts.slice(0, 6).map(p => p.id),
-    ...(x.parts.length ? { more: { label: tx`Что даёт доход`, parts: x.parts.slice(0, 8).map(p => ({ items: [p.id], title: nameOf(cat, p.id), text: tx`шанс ${pct(p.chance)} · цена ~${fmtCoins(p.price)} · в среднем ~${fmtCoins(Math.round(p.ev))} с сундука` })) } } : {}),
-  }));
+  if (noMarket(ctx)) return null;
+  const v = floorChests(ctx, floor);
+  if (!(v?.net > 0)) return null;
+  const other = compare ? floorChests(ctx, compare) : null;
+  const coins = x => tx`~${fmtCoins(Math.round(x))}`;
+  const maxNet = Math.max(1, ...Object.values(v.by).map(x => x.alone));
+  const items = CHESTS.map(name => name.replace(' Chest', '')).filter(kind => v.chests[kind]).reverse().map(kind => {
+    const { cost, drops } = v.chests[kind], { share, alone } = v.by[kind];
+    const sure = drops.filter(d => d.sure).reduce((s, d) => s + d.chance * (d.value - d.extra), -cost);
+    const ess = drops.filter(d => /^ESSENCE_/.test(d.id) && d.value > 0);
+    // ради чего открывать: вещи, с которыми сундук окупается, по тому, сколько они добавляют к доходу; дешёвые книги не показываем
+    const parts = drops.filter(d => !ess.includes(d)).map(d => {
+      const gain = sure + (d.sure ? 0 : d.value - d.extra);
+      return { ...d, gain, adds: d.chance * (d.sure ? d.value : gain - Math.max(0, sure)) };
+    }).filter(d => d.gain > 0 && d.adds > Math.max(500, alone * 0.01)).sort((a, b) => b.adds - a.adds);
+    const unknown = drops.filter(d => !d.value).length;
+    return {
+      key: kind, name: tx`${kind} Chest`, icon: parts[0]?.item || drops[0]?.item,
+      chip: alone <= 0 ? { text: 'не окупается', tone: 'muted' } : kind === v.main ? { text: 'больше всего денег', tone: 'good' } : kind === v.often ? { text: 'чаще всего выгоднее', tone: 'warn' } : null,
+      state: kind === v.main ? 'next' : undefined,
+      value: coins(alone), bar: Math.max(0, alone) / maxNet,
+      facts: [
+        [tx`Открыть`, cost ? tx`от ${fmtCoins(cost)}` : tx`бесплатно`],
+        [tx`Выгоднее остальных`, share >= 0.005 ? tx`в ${Math.round(share * 100)}% заходов` : tx`почти никогда`],
+        ...(ess.length ? [[tx`Essence`, tx`${ess.map(d => tx`${d.id === 'ESSENCE_WITHER' ? 'Wither' : 'Undead'} ${d.qty}`).join(' · ')} · ${coins(ess.reduce((s, d) => s + d.value, 0))}`]] : []),
+        ...(unknown ? [[tx`Без цены`, tx`${unknown} ${plural(unknown, 'вещь', 'вещи', 'вещей')}`]] : []),
+      ],
+      items: parts.slice(0, 6).map(d => d.item),
+      ...(parts.length ? { more: { label: tx`Ради чего открывать`, parts: parts.slice(0, 8).map(d => ({ items: [d.item], title: nameOf(ctx.catalog, d.item), text: tx`шанс ${pct(d.chance)} · цена ${coins(d.value)} · за вычетом сундука ${coins(d.gain)}` })) } } : {}),
+    };
+  });
   return {
     type: 'tiles', size: 'sm', items,
     head: [
       { label: mine ? tx`Твой этаж` : tx`Этаж`, value: floor },
-      { label: tx`Лучший сундук`, value: best.chest },
-      { label: tx`В среднем чистыми`, value: coins(best.net), tone: best.net >= 0 ? 'good' : 'warn' },
-      ...(other ? [{ label: tx`Для сравнения: ${compare}`, value: coins(other.net), tone: other.net > best.net ? 'good' : 'muted' }] : []),
+      { label: tx`Чистыми за заход`, value: coins(v.net), tone: 'good' },
+      { label: tx`Чаще всего бери`, value: tx`${v.often} Chest` },
+      ...(other?.net > 0 ? [{ label: tx`Для сравнения: ${compare}`, value: coins(other.net), tone: other.net > v.net ? 'good' : 'muted' }] : []),
     ],
   };
 }

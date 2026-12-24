@@ -919,13 +919,20 @@
  "Лучший заработок на Обзоре выбирается только из способов, которые уже по силам.": "The best money method on the Overview is picked only from methods already within reach.",
  "Inferno-миньоны: цена старта и топливо": "Inferno minions: starting cost and fuel",
  "Исправлена ошибка в расчёте [Заработка](money): без своих Inferno-миньонов доход считался как на тире X.": "Fixed a calculation error in [Money](money): without your own Inferno minions the income was counted as if they were tier X.",
- "В способе видно, сколько стоят сами миньоны и топливо на первые сутки.": "The method shows what the minions themselves and the first day of fuel cost.",
  "Топливо подбирается по прибыли: дешёвое Rare или Legendary, на котором бывает Chili Pepper.": "Fuel is picked by profit: cheap Rare or Legendary, which can yield Chili Pepper.",
  "Доход Kuudra считается верно": "Kuudra income is counted correctly",
  "Исправлена ошибка в расчёте [Заработка](money): Kuudra Burning и Fiery выходили в минус.": "Fixed a calculation error in [Money](money): Kuudra Burning and Fiery showed a loss.",
- "Kuudra Key дешевле: цена у Emissary своей фракции, скидка за репутацию — до 20%.": "Kuudra Key is cheaper: your own faction's Emissary price, with up to 20% off for reputation.",
  "Ключ вычитается, только если лут платного сундука дороже него.": "The key is subtracted only when the paid chest's loot is worth more than it.",
  "Attribute Shards из сундуков Kuudra и Dungeons входят в доход.": "Attribute Shards from Kuudra and Dungeons chests now count towards income.",
  "Kuudra Pet: как поднять редкость": "Kuudra Pet: how to raise its rarity",
- "Редкость Kuudra Pet в [плане](roadmap) поднимают Kuudra Chunk из коллекции Kuudra, а не Kat.": "In the [plan](roadmap), the Kuudra Pet's rarity is raised by Kuudra Chunks from the Kuudra collection, not by Kat."
+ "Редкость Kuudra Pet в [плане](roadmap) поднимают Kuudra Chunk из коллекции Kuudra, а не Kat.": "In the [plan](roadmap), the Kuudra Pet's rarity is raised by Kuudra Chunks from the Kuudra collection, not by Kat.",
+ "Equipment: с чего начать": "Equipment: where to start",
+ "Essence из сундука входит в доход, второй сундук — тоже, если он окупает Dungeon Chest Key.": "Essence from the chest counts as income, and so does a second chest if it pays for the Dungeon Chest Key.",
+ "[Black Belt](guides/crimson#belts) дают за 7 000 очков Dojo в сумме: S во всех испытаниях не нужен.": "The [Black Belt](guides/crimson#belts) takes 7,000 Dojo points in total: S in every trial isn't needed.",
+ "Гайд [Dungeons](guides/dungeons#money) показывает тот же доход с этажа, что и Заработок.": "The [Dungeons](guides/dungeons#money) guide shows the same income per floor as Money.",
+ "Для пустых слотов [план](roadmap) советует Ender Equipment с Combat 12 и Molten Equipment с Combat 22.": "For empty slots the [plan](roadmap) suggests Ender Equipment from Combat 12 and Molten Equipment from Combat 22.",
+ "Доход Dungeons: самый выгодный сундук": "Dungeons income: the most profitable chest",
+ "Исправлена ошибка в расчёте [Заработка](money): на F5, M1 и M2 доход считался по невыгодному сундуку.": "Fixed a calculation error in [Money](money): on F5, M1 and M2 income was counted by a less profitable chest.",
+ "Исправлена цена Kuudra Key: у Emissary своей фракции, скидка за репутацию — до 20%.": "Fixed the Kuudra Key price: at your faction's Emissary, with a reputation discount of up to 20%.",
+ "Перед стартом видно цену топлива на сутки, а с Blaze Slayer 3 — и цену крафта миньонов.": "Before you start you can see a day's fuel cost and, with Blaze Slayer 3, the minions' crafting cost."
 }

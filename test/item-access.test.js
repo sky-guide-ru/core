@@ -157,7 +157,7 @@ test('What to do never recommends upgrading or wearing locked inventory equipmen
   equipmentRules(makeCtx(m, null, { equipment: [equipment] }), step => steps.push(step));
   assert.ok(!steps.some(step => step.id === 'gear-equipment-wear'));
   assert.deepEqual(steps.find(step => step.id === 'gear-equipment').items, []);
-  assert.match(steps.find(step => step.id === 'gear-equipment').how[0], /Combat 22/);
+  assert.match(steps.find(step => step.id === 'gear-equipment').how[0], /Combat 12/);
   m.skills.combat.level = 30;
   steps = [];
   equipmentRules(makeCtx(m, null, { equipment: [equipment] }), step => steps.push(step));

@@ -7,7 +7,7 @@ export const PASSIVE_DETAILS = {
     steps: [
       'Blaze Slayer 3 открывает рецепт Inferno Minion I: Blaze Minion I и 80 Derelict Ashe. Готовый миньон с Auction House работает и без него.',
       'Поставь до 10 Inferno-миньонов: каждый ускоряет все на 18% (Rising Celsius, максимум +180%). Для ускорения хватает и тиров I–II, поэтому улучшай сначала одного.',
-      'Рядом с каждым поставь сундук для добычи, хотя бы Medium Storage. Super Compactor 3000 сжимает её в Very Crude Gabagool (192 к 1), но на низких тирах ему не хватает места.',
+      'Рядом с каждым поставь Minion Storage: какого размера хватит на сутки, видно в «Как посчитано». Super Compactor 3000 сжимает добычу в Very Crude Gabagool (192 к 1): сначала сравни цены на Bazaar, несжатая бывает дороже.',
       'Заправь каждого Inferno Minion Fuel с Gabagool Distillate, оно работает 24 часа. Какое топливо выгоднее сегодня — в «Как посчитано».',
       'Топливо меняй раз в сутки, добычу забирай, пока хранилище не заполнилось. Crude Gabagool, Chili Pepper, Inferno Vertex и Inferno Apex продавай на Bazaar.',
       'Перед заправкой открой этот разбор: если доход за вычетом топлива ушёл в минус, пропусти день.',

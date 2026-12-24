@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../src/market/methods.js'; // первым: у методов циклические импорты, как в остальных тестах
+import { METHODS } from '../src/market/methods.js'; // первым: у методов циклические импорты, как в остальных тестах
 import { parseBazaar } from '../src/market/bazaar.js';
 import { meterPerRun, bestMeterTarget } from '../src/market/drop-income.js';
 import { killsPerVanquisher, CRIMSON_METHODS } from '../src/market/methods-crimson.js';
@@ -143,7 +143,9 @@ test('слееры: RNG-метр прибавляет доход только с
   assert.ok(t4.meter.lift[0] > 0);
   const ctx2 = ctxWith({ NECRON_HANDLE: [500_000_000, 480_000_000, 50] });
   const f7 = floorValue(ctx2, 'F7');
-  if (f7.meter) assert.ok(f7.low >= f7.meter.lift);
+  assert.equal(f7.meter?.id, 'NECRON_HANDLE');
+  const run = METHODS.find(x => x.id === 'dungeon-f7').compute(ctx2, { dungeons: { catacombs: { level: 24 }, floors: { 6: 1 } } });
+  assert.ok(Math.abs(run.range[0] - (f7.net + f7.meter.lift) * run.actionRate[0]) < 1, 'доход в час — заход вместе с прибавкой метра');
 });
 
 test('сокровища рыбалки: 90% Good Catch, 10% Great Catch, шанс от уровня Fishing', () => {

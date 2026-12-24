@@ -110,7 +110,7 @@ export function build(m, ctx) {
   const view = (sec, v) => (v ? { ...sec, view: v } : sec);
   const tileRows = v => (v?.items || []).map(t => [t.name, (t.facts || []).map(f => tx`${f[0]}: ${f[1]}`).join('; ') || t.text || '']);
   const entryText = [
-    'Первый заход на Basic — по квесту Elle на Crimson Isle. Дальше вход через Kuudra Gatekeeper в Forgotten Skull или Party Finder, команда до 4 игроков.',
+    'Первый заход на Basic — в конце сюжета фракции: Elle ведёт к Kuudra из Forgotten Skull. После победы тир выбирают у Crag в Forgotten Skull или Dungeon Hub либо в Party Finder, команда до 4 игроков.',
     'После победы стоят два сундука: бесплатный с Crimson Essence и платный, который открывается ключом своего тира. Лут платного видно до оплаты: трать ключ, только если лут дороже. Неоткрытый сундук 72 часа хранит Vesuvius в Forgotten Skull.',
     'Каждая победа идёт в Kuudra Collection: Basic даёт 1 очко, Infernal — 5. Коллекция открывает питомца Kuudra и улучшения Kuudra Chunk.',
   ];
@@ -123,7 +123,7 @@ export function build(m, ctx) {
     sections: [
       ...(v1 ? [{ kind: 'table', title: 'Kuudra в цифрах', columns: ['', ''], rows: V.stats.tiles.map(t => [t.label, String(t.text ?? t.value)]), view: V.stats }] : []),
       view({ kind: 'table', news: 'tiers', title: 'Тиры Kuudra', note: 'Репутация засчитывается любой фракции (Mages или Barbarians). Каждый тир требует победы на предыдущем; Hot — ещё и основной квест Crimson Isle.', columns: ['Тир', 'Репутация', 'Combat для брони', 'Статус', 'Лучшая волна'], rows: tierRows, current: nextTierI >= 0 ? nextTierI : undefined },
-        V.tiers && { ...V.tiers, note: 'Вход, лут и Crimson Essence — из справочника, шансы сверены с вики. Нажми «Лут платного сундука», чтобы увидеть шансы и цены.' }),
+        V.tiers && { ...V.tiers, note: 'Вход, лут и Crimson Essence — из справочника. Шансы — оценка вики, официально не подтверждены. Нажми «Лут платного сундука», чтобы увидеть шансы и цены.' }),
       view({ kind: 'text', news: 'entry', title: 'Как попасть и что в конце', text: entryText }, v1 && linesView(entryText, ['Вход', 'Сундуки', 'Kuudra Collection'])),
       ...(v1 ? [
         { kind: 'table', news: 'fight', title: 'Как проходит бой', columns: ['Фаза', 'Что делать'], rows: tileRows(phasesView()), view: { ...phasesView(), note: 'Basic и Hot — три фазы. С Burning добавляется желудок Kuudra, на Infernal — пятая фаза в логове.' } },
