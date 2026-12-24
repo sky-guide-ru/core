@@ -1,134 +1,19 @@
 {
-  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Сверено с hypixelskyblock.minecraft.wiki (Kuudra Keys) 2026-12-05: NEU записал цены ключей со скидкой за репутацию. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction.",
-  "KUUDRA_TIER_KEY|MAGE_EMISSARY_NPC": {
-    "coins": 200000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_MYCELIUM",
-        "count": 2
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
+  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Mage Emissary (вики https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary, 2026-12-24): NEU записал монеты со скидкой 5% за репутацию, здесь цена по списку. Ключи Kuudra у обоих Emissary сюда не вписывать: их таблица одна — armor-facts.json → kuudra.tiers[].emissaryKey, в источники её подставляет build.js. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction.",
+  "SPORE_HARVESTER|MAGE_EMISSARY_NPC": {
+    "coins": 100000
   },
-  "KUUDRA_HOT_TIER_KEY|MAGE_EMISSARY_NPC": {
-    "coins": 400000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_MYCELIUM",
-        "count": 6
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
+  "GRAND_EXP_BOTTLE|MAGE_EMISSARY_NPC": {
+    "coins": 5000
   },
-  "KUUDRA_BURNING_TIER_KEY|MAGE_EMISSARY_NPC": {
-    "coins": 750000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_MYCELIUM",
-        "count": 20
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
+  "TITANIC_EXP_BOTTLE|MAGE_EMISSARY_NPC": {
+    "coins": 750000
   },
-  "KUUDRA_FIERY_TIER_KEY|MAGE_EMISSARY_NPC": {
-    "coins": 1500000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_MYCELIUM",
-        "count": 60
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
+  "ATOMINIZER|MAGE_EMISSARY_NPC": {
+    "coins": 100000
   },
-  "KUUDRA_INFERNAL_TIER_KEY|MAGE_EMISSARY_NPC": {
-    "coins": 3000000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_MYCELIUM",
-        "count": 120
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
-  },
-  "KUUDRA_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
-    "coins": 200000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_RED_SAND",
-        "count": 2
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
-  },
-  "KUUDRA_HOT_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
-    "coins": 400000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_RED_SAND",
-        "count": 6
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
-  },
-  "KUUDRA_BURNING_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
-    "coins": 750000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_RED_SAND",
-        "count": 20
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
-  },
-  "KUUDRA_FIERY_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
-    "coins": 1500000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_RED_SAND",
-        "count": 60
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
-  },
-  "KUUDRA_INFERNAL_TIER_KEY|BARBARIAN_EMISSARY_NPC": {
-    "coins": 3000000,
-    "inputs": [
-      {
-        "id": "ENCHANTED_RED_SAND",
-        "count": 120
-      },
-      {
-        "id": "CORRUPTED_NETHER_STAR",
-        "count": 2
-      }
-    ]
+  "CHARMINIZER|MAGE_EMISSARY_NPC": {
+    "coins": 100000
   },
   "LION;0|ORINGO_NPC": {
     "coins": 10000,

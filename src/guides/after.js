@@ -52,7 +52,7 @@ export const AFTER = {
   },
   crimson: {
     goals: [
-      'Ранг S во всех семи испытаниях Dojo — чёрный пояс.',
+      'Black Belt в Dojo: 7 000 очков в сумме, очки сверх 1 000 в одном испытании тоже считаются.',
       'Каждый день 5 квестов фракции и 3 Heavy Pearl у Matriarch: жемчуг уйдёт на звёзды брони Kuudra.',
       'Охоться на Vanquisher: Nether Star меняется у Emissary на Kuudra Key.',
     ],

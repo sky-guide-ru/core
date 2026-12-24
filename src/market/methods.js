@@ -396,12 +396,13 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const invClosed = !member?.inv || !!member.inv.apiDisabled;
     const det = METHOD_DETAILS[def.id] || def.details || {};
     // Стартовый набор: что уже есть, что докупить и по какой цене. Требования с buy уже в upgrade — их не дублируем.
-    const kit = (det.kit || []).map(k => {
+    const kit = computed?.kit || (det.kit || []).map(k => {
       const owned = k.own ? hasAny(member, k.own) : null;
       const offers = (k.buy || []).map(id => ({ id, name: nameOf(ctx, id), price: marketPrice(ctx, id) })).filter(x => x.price).sort((a, b) => a.price - b.price);
       return { text: k.text, owned: k.own && invClosed ? null : owned, capital: k.capital || null, cheapest: owned ? null : offers[0] || null, note: k.note || null };
     });
     const startUnknown = [
+      ...(computed?.startUnknown || []),
       ...upgrade.filter(u => !u.cheapest).map(u => tx`${u.text}: цены нет`),
       ...kit.filter(k => k.owned === false && !k.cheapest && (det.kit || []).find(d => d.text === k.text)?.buy?.length).map(k => tx`${k.text}: цены нет`),
       ...(invClosed && (kit.some(k => k.owned === null && (det.kit || []).find(d => d.text === k.text)?.own) || reqs.some(r => r.buy)) ? ['инвентарь закрыт в API: не видно, что уже есть'] : []),

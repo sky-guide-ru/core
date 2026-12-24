@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseBazaar } from '../src/market/bazaar.js';
-import { dropIncome, chestValue, mfRoll } from '../src/market/drop-income.js';
+import { dropIncome, bestChest, chestReasons, sellHour, mfRoll, paidChest, mergeDrops } from '../src/market/drop-income.js';
+import { shardProduct } from '../src/catalog/ids.js';
 import fs from 'node:fs';
 import { mayorBoost } from '../src/market/mayor-boost.js';
 import { mobPage } from '../src/wiki/world.js';
@@ -47,7 +48,15 @@ test('у каждого боевого метода есть разбор, да�
   for (const k of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) assert.ok(LOOT.slayers[k].drops.length >= 9, k);
   for (const k of ['zombie', 'spider', 'wolf', 'enderman', 'blaze']) assert.ok(LOOT.slayers[k].cost.every(c => c > 0), `${k}: цена квеста из справочника`);
   for (const f of ['F1', 'F7', 'M1', 'M7']) assert.ok(LOOT.dungeons[f], f);
-  assert.ok(LOOT.dungeons.M7.Bedrock.some(d => d.id === 'DARK_CLAYMORE'));
+  assert.ok(LOOT.dungeons.M7.Bedrock.drops.some(d => d.id === 'DARK_CLAYMORE'));
+  // сундуки Catacombs — все виды, с ценой сундука, надбавкой за вещь и Essence, которая лежит в каждом
+  assert.deepEqual(Object.keys(LOOT.dungeons.M1).sort(), ['Diamond', 'Emerald', 'Gold', 'Obsidian', 'Wood'], 'Bedrock на F1 нет');
+  assert.deepEqual([LOOT.dungeons.F7.Wood.cost, LOOT.dungeons.F7.Bedrock.cost], [0, 2_000_000]);
+  assert.equal(LOOT.dungeons.F7.Bedrock.drops.find(d => d.id === 'NECRON_HANDLE').extra, 98_000_000);
+  const undead = LOOT.dungeons.F1.Obsidian.drops.find(d => d.id === 'ESSENCE_UNDEAD');
+  assert.deepEqual([undead.qty, undead.chance, undead.sure], [15, 1, true]);
+  // вики: «50% (if not rolled, Power Dragon Shard drops instead)» — в сундуке всегда одна из двух
+  assert.deepEqual(LOOT.dungeons.M7.Emerald.drops.filter(d => d.sure && d.chance < 1).map(d => d.name).sort(), ['Apex Dragon Shard', 'Power Dragon Shard']);
   for (const t of ['basic', 'hot', 'burning', 'fiery', 'infernal']) assert.ok(LOOT.kuudra[t].drops.length > 15, t);
 });
 
@@ -65,8 +74,21 @@ test('дроп боевых способов берётся из справоч�
   assert.ok(LOOT.slayers.zombie.drops.some(d => /^ENCHANTMENT_SMITE_\d$/.test(d.id)));
   // Special Zealot рядом с Zealot: Summoning Eye с шансом 1/420 на убийство
   assert.ok(Math.abs(LOOT.mobs.zealot.find(d => d.id === 'SUMMONING_EYE').chance - 0.002381) < 1e-6);
-  // слоты платного сундука Kuudra: вещь из обоих слотов даёт две строки
+  // слоты платного сундука Kuudra: вещь из обоих слотов даёт две строки; осколок — под товаром Bazaar, а не под id атрибута
   assert.ok(LOOT.kuudra.burning.drops.filter(d => d.id === 'SHARD_BEZAL').length === 2);
+  assert.ok(!Object.values(LOOT.kuudra).some(t => t.drops.some(d => d.id.startsWith('ATTRIBUTE_SHARD_'))));
+});
+
+test('осколок справочника → товар Bazaar: по имени моба, у переименованных мобов — по прежнему имени', () => {
+  assert.equal(shardProduct({ id: 'ATTRIBUTE_SHARD_BLAZING_RESISTANCE;1', name: 'Bezal Shard' }), 'SHARD_BEZAL');
+  assert.equal(shardProduct({ id: 'ATTRIBUTE_SHARD_X;1', name: "§5Barbarian Duke X Shard" }), 'SHARD_BARBARIAN_DUKE_X');
+  // товары Bazaar, чьё имя не выводится из карточки (вики, поле id на страницах осколков)
+  assert.equal(shardProduct({ id: 'ATTRIBUTE_SHARD_ATTACK_SPEED;1', name: 'Inferno Demonlord Shard' }), 'SHARD_BURNINGSOUL');
+  assert.equal(shardProduct({ id: 'ATTRIBUTE_SHARD_BREEZE;1', name: 'Wither Spectre Shard' }), 'SHARD_WITHER_SPECTER');
+  const shards = Object.entries(CATALOG.items).filter(([, i]) => i.kind === 'shard');
+  assert.ok(shards.length > 20);
+  const ids = shards.map(([id, i]) => shardProduct({ id, name: i.name }));
+  assert.equal(new Set(ids).size, ids.length, 'у каждого осколка свой товар');
 });
 
 test('dropIncome: шанс × количество × цена, налог Bazaar и потолок спроса', () => {
@@ -148,11 +170,71 @@ test('черви: Magic Find множит дроп, а доля Scatha сред�
   assert.match(METHODS.find(x => x.id === 'scatha').compute(ctx, {}, {}).detail, /Magic Find не учтён/);
 });
 
-test('chestValue: платный сундук открывают, только если предмет дороже открытия', () => {
-  const ctx = ctxWith({ CHEAP: [100_000, 90_000, 1e6], GOOD: [20e6, 19e6, 1e5] });
-  const v = chestValue(ctx, [{ id: 'CHEAP', chance: 0.5, cost: 1_000_000 }, { id: 'GOOD', chance: 0.1, cost: 6_000_000 }]);
-  assert.equal(v.rows.length, 1);
-  assert.ok(Math.abs(v.ev - 0.1 * (19_999_999.9 * (1 - 0.01125) - 6_000_000)) < 10);
+test('сундуки данжа: забирают один, самый выгодный, второй — если он окупает и ключ', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+  const d = (id, value, chance, more = {}) => ({ id, name: id, qty: 1, value, chance, extra: 0, ...more });
+  const chests = {
+    Gold: { cost: 100, drops: [d('X', 1300, 0.1, { extra: 300 }), d('Y', 300, 0.5), d('E', 50, 1, { sure: true })] },
+    Wood: { cost: 0, drops: [d('Z', 80, 0.4)] },
+  };
+  // Gold: с X — 950, с Y (0,9 × 0,5) — 250, пустой не открываем; Wood с Z — 80, если Gold пустой (0,45)
+  const one = bestChest(chests);
+  near(one.net, 0.1 * 950 + 0.45 * 250 + 0.45 * 0.4 * 80);
+  near(one.by.Gold.share, 0.55); near(one.by.Wood.share, 0.18);
+  near(one.by.Gold.net, 0.1 * 950 + 0.45 * 250); near(one.by.Gold.net + one.by.Wood.net, one.net);
+  assert.equal(one.second, 0);
+  // ключ за 50: Wood с Z окупает его и вторым сундуком — 0,55 × 0,4 × (80 − 50)
+  const two = bestChest(chests, 50);
+  near(two.second, 0.55 * 0.4 * 30); near(two.net, one.net + two.second);
+  near(bestChest(chests, 90).second, 0);
+  // сколько забрали − сколько заплатили = доход
+  const got = two.taken.reduce((s, t) => s + t.count * { X: 1300, Y: 300, E: 50, Z: 80 }[t.id], 0);
+  near(got - two.cost, two.net); near(two.taken.reduce((s, t) => s + t.gain, 0), two.net);
+  assert.equal(two.taken.find(t => t.id === 'E').chest, 'Gold');
+  // одна из двух вещей лежит всегда: в среднем половина каждой
+  const emerald = { cost: 100, drops: [d('A', 300, 0.5, { sure: true }), d('B', 500, 0.5, { sure: true }), d('C', 1000, 0.1, { extra: 300 })] };
+  const pair = bestChest({ Emerald: emerald, Wood: { cost: 0, drops: [d('Z', 80, 0.4)] } });
+  near(pair.by.Emerald.net, 300 + 0.1 * 700);
+  // Kismet Feather прибавляет только то, что выше обязательного: 300 в сундуке есть и без него
+  near(pair.by.Emerald.reroll, 0.1 * 700); near(pair.by.Wood.reroll, 0); near(one.by.Gold.reroll, one.by.Gold.net);
+  // ради чего открывать: весь сундук чистыми, когда выпала эта вещь; то, с чем он не окупается, не советуем
+  assert.deepEqual(chestReasons(emerald).map(x => [x.id, x.gain]), [['B', 400], ['A', 200], ['C', 1000]]);
+  assert.deepEqual(chestReasons({ cost: 100, drops: [d('X', 1300, 0.1, { extra: 300 }), d('Y', 90, 0.5), d('ESSENCE_WITHER', 5, 1, { sure: true })] }).map(x => x.id), ['X']);
+});
+
+test('доход Dungeons: строки «откуда деньги» сходятся с часом, прибавка RNG-метра — в строке его предмета', () => {
+  const ctx = ctxWith({ RECOMBOBULATOR_3000: [9e6, 8.8e6, 50_000_000], ESSENCE_WITHER: [2000, 1900, 1e9] }, { NECRON_HANDLE: 400e6 }, { NECRON_HANDLE: [380e6, 6] });
+  const f7 = COMBAT_METHODS.find(x => x.id === 'dungeon-f7').compute(ctx, { dungeons: { catacombs: lvl(30), floors: { 6: 2, 7: 5 }, masterFloors: {} } });
+  const sum = f7.breakdown.reduce((s, r) => s + r.perHour, 0);
+  assert.ok(Math.abs(sum / f7.range[0] - 1) < 0.001, `${sum} ≠ ${f7.range[0]}`);
+  const handle = f7.breakdown.find(r => r.id === 'NECRON_HANDLE');
+  assert.match(f7.detail, /ставить на Necron's Handle/);
+  assert.ok(handle.everyHours < 0.6 / (handle.chance * f7.actionRate[0]), 'с метром выходит чаще, чем по шансу');
+});
+
+test('без рынка (Ironman, Stranded, Bingo) слееров, Dungeons и Kuudra в «Заработке» нет: лут продают только на Bazaar и аукционе', () => {
+  const ctx = ctxWith({ RECOMBOBULATOR_3000: [9e6, 8.8e6, 50_000], NULL_SPHERE: [900, 850, 30_000_000] });
+  const ids = gameMode => moneyMethods({ gameMode, slayers: { enderman: lvl(9) }, dungeons: { catacombs: lvl(30), floors: { 7: 5 }, masterFloors: {} }, skills: { combat: lvl(50) } }, ctx, {}).map(x => x.id).filter(x => /^(slayer|dungeon|kuudra)-/.test(x));
+  assert.equal(ids(null).length, 16);
+  for (const mode of ['ironman', 'island', 'bingo']) assert.deepEqual(ids(mode), [], mode);
+});
+
+test('доход в час: рынок полон — решаем заново, а не платим за то, что некому продать', () => {
+  // 28 000 в неделю × 3% одному игроку = 5 в час ордером, ещё 5 мгновенно
+  const ctx = ctxWith({ BOOK: [1000.1, 500, 28_000] });
+  const chest = cost => price => (price('BOOK') > cost ? { cost, taken: [{ id: 'BOOK', count: 1, cost }] } : { cost: 0, taken: [] });
+  const tax = 1 - 0.01125, order = 1000 * tax, instant = 500 * tax;
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} ≠ ${b}`);
+  // по мгновенной цене (494) сундук за 600 уже не окупается: после пяти книг больше не открываем
+  const dear = sellHour(ctx, 8, chest(600));
+  near(dear.perHour, 5 * (order - 600));
+  assert.equal(dear.runs.filter(r => r.run.cost).length, 5);
+  // сундук за 100 окупается и мгновенной продажей
+  const cheap = sellHour(ctx, 8, chest(100));
+  near(cheap.perHour, 5 * order + 3 * instant - 8 * 100);
+  assert.deepEqual([cheap.capped, sellHour(ctx, 16, chest(100)).capped], [[], ['BOOK']], 'не продать совсем — только сверх десяти');
+  // спроса хватает — одно решение на весь час
+  assert.equal(sellHour(ctxWith({ BOOK: [1000.1, 500, 28_000_000] }), 8, chest(600)).runs.length, 1);
 });
 
 test('слееры: тир открывается убийством предыдущего, редкие дропы — по уровню слеера', () => {
@@ -185,10 +267,97 @@ test('данжи: этаж открыт по Catacombs и прошлому эт�
   const ctx = ctxWith({ RECOMBOBULATOR_3000: [9e6, 8.8e6, 50_000], DUNGEON_CHEST_KEY: [600_000, 550_000, 50_000] }, { NECRON_HANDLE: 400e6 }, { NECRON_HANDLE: [380e6, 6] });
   const v = floorValue(ctx, 'F7');
   assert.equal(v.main, 'Bedrock');
-  assert.ok(v.rows.some(r => r.id === 'NECRON_HANDLE'));
-  assert.ok(v.high >= v.low);
-  // ключ платят только при выгодном втором сундуке: Recombobulator 8,7 млн > открытие 6 млн + ключ 0,36 млн
-  assert.ok(v.high > v.low, 'второй сундук с ключом даёт плюс, если предмет покрывает и ключ (ревью #176)');
+  assert.equal(v.taken.find(r => r.id === 'NECRON_HANDLE').chest, 'Bedrock');
+  // ключ платят только при выгодном втором сундуке: Recombobulator 8,9 млн > открытие 6 млн + ключ 0,6 млн
+  assert.ok(v.second > 0, 'второй сундук с ключом даёт плюс, если предмет покрывает и ключ (ревью #176)');
+  // считаем все сундуки, а не «Bedrock, иначе Obsidian»: шанс забрать Recombobulator больше, чем в одном Bedrock (4,42%)
+  assert.ok(v.taken.find(r => r.id === 'RECOMBOBULATOR_3000').chance > 0.0442);
+});
+
+test('данжи: осколок из каждого сундука M1 даёт не больше, чем купит рынок', () => {
+  // Bonzo Shard на M1 лежит в каждом Emerald (открыть — 100 000) и в каждом Obsidian (250 000): берём Emerald.
+  // С налогом Bazaar: ордером 530 000 → 524 037,5, мгновенно 420 000 → 415 275
+  const m = { dungeons: { catacombs: lvl(24), floors: { 7: 5 }, masterFloors: { 1: 5 } } };
+  const m1 = (week, sell = 420_000) => METHODS.find(x => x.id === 'dungeon-m1-m3').compute(ctxWith({ SHARD_BONZO: [530_000, sell, week] }), m);
+  const [order, instant] = [524_037.5 - 100_000, 415_275 - 100_000];
+  // цена есть только у осколка: вещь без цены иногда поднимает цену сундука, отсюда 0,2%
+  const near = (range, want) => range.forEach((x, i) => assert.ok(Math.abs(x / want[i] - 1) < 0.003, `${x} ≠ ${want[i]}`));
+  // заходов в час 8–11: рынок покупает много — весь лут ордером
+  const wide = m1(50_000_000);
+  near(wide.range, [8 * order, 11 * order]);
+  assert.match(wide.detail, /Чаще всего это Emerald Chest \(100% заходов\)/);
+  // 28 000 в неделю × 3% одному игроку = 5 в час ордером, ещё 5 мгновенно, одиннадцатый некому продать: за его сундук заплачено зря
+  const thin = m1(28_000);
+  near(thin.range, [5 * order + 3 * instant, 5 * order + 5 * instant - 100_000]);
+  assert.match(thin.detail, /Рынок не заберёт всё сразу \(Bonzo Shard\)/);
+  assert.equal(thin.breakdown[0].perHour, thin.range[0], 'в «Откуда деньги» — тот же доход, что в сумме');
+  // мгновенно дешевле открытия сундука: после пяти осколков сундук больше не открываем
+  const [stop] = m1(28_000, 90_000).range;
+  assert.ok(stop <= 5 * order && stop > 5 * order * 0.99, `${stop} ≠ ${5 * order}`);
+});
+
+test('платный сундук: ключ тратят, только если лут дороже него', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+  // слот 1: A с шансом 10%, иначе пусто; слот 2: B с шансом 50%; 50 монет лежит всегда
+  const rows = [{ value: 1000, chance: 0.1, slot: 1 }, { value: 100, chance: 0.5, slot: 2 }, { value: 50, chance: 1 }];
+  const cheap = paidChest(rows, 120); // пустой слот 1 и слот 2 — не открываем
+  near(cheap.open, 0.55);
+  near(cheap.net, 0.05 * 1030 + 0.05 * 930 + 0.45 * 30);
+  near(cheap.taken[0], 0.1); near(cheap.taken[1], 0.5); near(cheap.taken[2], 0.55);
+  const dear = paidChest(rows, 200); // открываем только ради A
+  near(dear.open, 0.1); near(dear.taken[1], 0.05);
+  near(dear.net, dear.taken.reduce((s, p, i) => s + p * rows[i].value, 0) - dear.open * 200);
+  assert.deepEqual(paidChest(rows, 5000), { open: 0, net: 0, taken: [0, 0, 0] }, 'ключ дороже любого лута — ноль, а не минус');
+  // шансы слота на вики из-за округления дают 1,001: шанс вещи остаётся табличным, доля сундуков — не больше 1
+  const round = paidChest([{ value: 10, chance: 0.501, slot: 1 }, { value: 20, chance: 0.5, slot: 1 }], 0);
+  near(round.open, 1); near(round.taken[0], 0.501);
+});
+
+test('одна вещь из двух слотов — одна строка и один спрос рынка', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+  const [a, b, c] = mergeDrops([{ id: 'A', qty: 1, chance: 0.1, slot: 1 }, { id: 'B', qty: 1, chance: 0.1, slot: 1 }, { id: 'A', qty: 1, chance: 0.2, slot: 2 },
+    { id: 'B', qty: 10, chance: 0.05, slot: 1 }, { id: 'C', qty: 3, chance: 0.4, slot: 2 }]);
+  near(a.chance, 0.28); near(a.chance * a.qty, 0.3);
+  near(b.chance, 0.15); near(b.qty, 4);
+  assert.deepEqual([c.chance, c.qty], [0.4, 3]);
+});
+
+test('Kuudra: доход не уходит в минус, осколки и Essence из бесплатного сундука в счёте', () => {
+  const base = { ENCHANTED_RED_SAND: [2000, 1900, 1e6], ENCHANTED_MYCELIUM: [1500, 1400, 1e6], CORRUPTED_NETHER_STAR: [50_000, 48_000, 1e6], ESSENCE_CRIMSON: [1000, 990, 1e8] };
+  for (const t of ['basic', 'hot', 'burning', 'fiery', 'infernal']) {
+    const v = kuudraValue(ctxWith(base), t);
+    assert.ok(v.open >= 0 && v.open < 1, `${t}: дешёвый лут ключа не стоит`);
+    assert.ok(v.low > 0 && v.high > v.low, `${t}: Essence из бесплатного сундука остаётся, ${v.low}`);
+  }
+  const rich = kuudraValue(ctxWith({ ...base, SHARD_KRAKEN: [5e6, 4.9e6, 1e6], SHARD_BEZAL: [3e6, 2.9e6, 1e6] }), 'infernal');
+  assert.equal(rich.open, 1, 'Kraken Shard лежит в каждом платном сундуке Infernal');
+  assert.deepEqual(rich.rows.filter(r => r.id === 'SHARD_KRAKEN' || r.id === 'ESSENCE_CRIMSON').map(r => r.id).sort(), ['ESSENCE_CRIMSON', 'SHARD_KRAKEN'], 'каждая вещь — одной строкой');
+  assert.ok(rich.rows.some(r => r.id === 'SHARD_BEZAL' && r.perKill > 0));
+});
+
+test('Kuudra Infernal: Kuudra Teeth лежат всегда и ещё выпадают во втором слоте, Mandible — только с Kuudra Follower Relic', () => {
+  // Teeth дороже ключа: сундук открывают всегда, и в строке видно всё, что в нём лежит
+  const ctx = ctxWith({ KUUDRA_TEETH: [1e6, 990_000, 1e9], ESSENCE_CRIMSON: [1000, 990, 1e9] }, { KUUDRA_MANDIBLE: 55e6 }, { KUUDRA_MANDIBLE: [50e6, 40] });
+  const row = (v, id) => v.rows.find(r => r.id === id);
+  const v = kuudraValue(ctx, 'infernal');
+  // 3–4 всегда + 100 × 0,05% + 25 × 0,53% + 5 × 5,33% (вики Kuudra/Loot)
+  const teeth = row(v, 'KUUDRA_TEETH');
+  assert.ok(Math.abs(teeth.chance * teeth.qty - (3.5 + 0.05 + 0.1325 + 0.2665)) < 1e-6, `${teeth.chance} × ${teeth.qty}`);
+  assert.equal(row(v, 'KUUDRA_MANDIBLE'), undefined, 'без Relic дропа нет');
+  const relic = kuudraValue(ctx, 'infernal', { inv: { talismans: [{ id: 'KUUDRA_FOLLOWER_RELIC' }] } });
+  assert.ok(Math.abs(row(relic, 'KUUDRA_MANDIBLE').chance - 0.016) < 1e-9);
+});
+
+test('Kuudra: без первой победы Basic и основного квеста способ не «готов»', () => {
+  const ctx = ctxWith({ ESSENCE_CRIMSON: [1000, 990, 1e8] });
+  const of = kuudra => Object.fromEntries(moneyMethods({ skills: { combat: lvl(30) }, crimson: { faction: 'mages', mageRep: 1500, barbarianRep: 0, kuudra } }, ctx, {}).filter(x => /^kuudra-/.test(x.id)).map(x => [x.id, x]));
+  const fresh = of({ basic: 0 }), basic = of({ basic: 3 }), hot = of({ basic: 3, hot: 1 });
+  assert.equal(fresh['kuudra-basic'].available, true);
+  assert.equal(fresh['kuudra-basic'].ready, false);
+  assert.ok(fresh['kuudra-basic'].missing.some(x => /Elle/.test(x)));
+  assert.equal(basic['kuudra-basic'].ready, true);
+  assert.deepEqual([basic['kuudra-hot'].available, basic['kuudra-hot'].ready], [true, false], 'Hot — ещё и основной квест');
+  assert.equal(hot['kuudra-hot'].ready, true);
 });
 
 test('Kuudra: доход в час не обходит потолок спроса (ревью #176)', () => {
@@ -201,7 +370,8 @@ test('Kuudra: доход в час не обходит потолок спрос
 test('Kuudra: ключ из монет и материалов, броня тира по префиксу', () => {
   const ctx = ctxWith({ ENCHANTED_RED_SAND: [2000, 1900, 1e6], ENCHANTED_MYCELIUM: [1500, 1400, 1e6], KUUDRA_TEETH: [5000, 4800, 1e6], ESSENCE_CRIMSON: [1500, 1400, 1e7] },
     { INFERNAL_TERROR_CHESTPLATE: 300e6, TERROR_CHESTPLATE: 500_000 }, { INFERNAL_TERROR_CHESTPLATE: [280e6, 3], TERROR_CHESTPLATE: [450_000, 10] });
-  assert.equal(kuudraKeyCost(ctx, 'infernal'), 3_000_000 + 80 * 1500);
+  // Infernal продают с репутации 12 000, а с неё Emissary даёт скидку 20% (вики Barbarian_Emissary#Discounts); дешевле с Mycelium
+  assert.equal(kuudraKeyCost(ctx, 'infernal'), 2_400_000 + 80 * 1500);
   const v = kuudraValue(ctx, 'infernal');
   assert.ok(v.rows.some(r => r.id === 'TERROR_CHESTPLATE'), 'броня из сундука — по цене обычной');
   assert.ok(!v.rows.some(r => r.id === 'INFERNAL_TERROR_CHESTPLATE'), 'прокачанные лоты высокого тира не раздувают доход');
@@ -221,7 +391,8 @@ test('сундуки данжей: открытые этажи, ключ и Kism
   const f7 = r.floors.find(f => f.floor === 'F7');
   assert.equal(f7.main, 'Bedrock');
   assert.ok(f7.ev > 0 && f7.worth.some(w => w.id === 'NECRON_HANDLE'));
-  assert.equal(f7.kismetWorth, f7.ev > 2e6);
+  assert.ok(r.floors.every(f => f.worth.every(w => w.chest === f.main && w.gain > 0)), '«ради чего» — вещи того сундука, что в строке, и только те, с которыми он окупается');
+  assert.equal(f7.kismetWorth, false, 'сам Bedrock в среднем дешевле пера');
   assert.ok(!r.floors.some(f => f.floor[0] === 'M'));
   assert.equal(dungeonChests(ctx, { dungeons: { catacombs: lvl(1), floors: {}, masterFloors: {} } }).floors[0].floor, 'F1');
   assert.equal(dungeonChests(ctx, { dungeons: { catacombs: lvl(0), floors: {}, masterFloors: {} } }), null); // F1 — с Catacombs 1 (справочник, floor:F1)

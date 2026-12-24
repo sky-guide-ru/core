@@ -16,7 +16,6 @@ import { pickProfile, parseMember, parseGarden } from './parse/profile.js';
 import { analyzeAccessories, analyzeGear } from './parse/gear.js';
 import { advise, diffRoadmaps } from './analysis/roadmap.js';
 import { moneyMethodsSteps, setMoneyOwner, marketCtx } from './analysis/money.js';
-import { npcOnlyCtx } from './market/methods.js';
 import { SKILLS, SLAYERS } from '../i18n/ru.js';
 import { pricesReady, priceOf, buyPriceOf, prices } from './prices.js';
 import { magicFind } from './calc/magic-find.js';
@@ -281,7 +280,7 @@ function* analyzeSteps(m) {
   // Коллекции — тем же расчётом, что раздел «Коллекции» (кооп, максимум из справочника Hypixel)
   const colls = safe('коллекции', () => analyzeCollections(m));
   const sbxp = safe('SkyBlock XP', () => sbxpPlan(m, { acc, petScore, museumBest: museum?.best || null, museumFreeXp: museum?.canDonateXp || 0, noMarket, collections: colls?.status === 'ok' ? colls : null }));
-  const chests = safe('сундуки', () => dungeonChests(noMarket ? npcOnlyCtx(marketCtx()) : marketCtx(), m));
+  const chests = safe('сундуки', () => (noMarket ? null : dungeonChests(marketCtx(), m)));
   // Вики: что есть у игрока, уровни и Magic Find (кусок «wiki», в /api/state не уходит). Pet Luck убран в 0.28 — не прибавляем
   const wiki = safe('вики', () => wikiMe(m, { mf: gear?.mf || null }));
   return { acc, gear, roadmap, map, plan, summary, power, methods, museum, petScore, chocolate, returning, dailies, sbxp, chests, wiki };
