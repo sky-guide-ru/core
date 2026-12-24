@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-24-smooth', date: '2026-12-24', kind: 'better', title: 'План и гайды плавнее на телефоне',
+    items: [
+      '[Шаги плана](roadmap/steps) и большие [гайды](guides), например Hunting, не замирают во время чтения.',
+    ],
+  },
+  {
     id: '2026-12-24-advice', date: '2026-12-24', kind: 'fix', title: 'Советы точнее для каждого профиля',
     items: [
       'На Stranded [план](roadmap) и [Заработок](money) предлагают только то, что есть на Private Island и в Garden.',
