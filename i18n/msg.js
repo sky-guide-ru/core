@@ -4,6 +4,8 @@
 // по шаблонам: быстро и точно. Значения переводятся так же (вложенные ru`…`, слова из словаря).
 // Ключ совпадает с тем, что собирает scripts/i18n.mjs, поэтому старые переводы подходят как есть.
 
+import { joinDot } from './join.js';
+
 const MAX = 100_000;
 const registry = new Map(); // русская строка → { key, vals }
 const keys = new WeakMap();  // куски шаблона → ключ
@@ -19,7 +21,7 @@ export function keyOf(strings) {
 /** Тег шаблона: возвращает готовую русскую строку и запоминает её ключ и значения */
 export function ru(strings, ...vals) {
   let out = strings[0];
-  for (let i = 0; i < vals.length; i++) out += String(vals[i] ?? '') + strings[i + 1];
+  for (let i = 0; i < vals.length; i++) out = joinDot(out + String(vals[i] ?? ''), strings[i + 1]);
   if (vals.length && /[А-Яа-яЁё]/.test(out) && !vals.includes(out)) { // «${a}${b}» с пустым b — это просто a, у него свой ключ
     const key = keys.get(strings) || keys.set(strings, keyOf(strings)).get(strings); // массив кусков один на место в коде
     // Та же строка уже собрана по ключу с русским текстом — не заменяем её шаблоном без текста («{0} {1}»)
