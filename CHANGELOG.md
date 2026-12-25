@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.130
+## 0.5.132
 - analysis/item-upgrades: Master Stars без победы на F7 закрыты («действует только в Master Mode»; вики Master Star, справочник progress-facts `floor:M1`), в том числе на вещи с уже стоящей ➊; замок — только при известных этажах игрока; на Stranded шагов Master Star нет (вики Stranded: данжей нет). Шаг «Атрибут → 10 объединением» убран (вики Attributes: на вещах до 0.23, теперь осколки Hunting Box).
 - wiki/upgrades: «Улучшить и применить» берёт этажи и режим профиля игрока — у игрока с F7/M7 мастер-звёзды не закрыты.
 - guides/dungeons: «быстрее всего качать Catacombs» — самый высокий открытый этаж (`FLOOR_CATA` и победа на предыдущем, у F1 — на Entrance; не открыто ничего — Entrance); «Броня Wither для класса» — только после победы на F7 (требование вещей `floor:F7`); «Добери данж-предметы» — сначала то, что уже можно носить (требования вещей, calc/item-access), потом дешёвое, у вещи с вариантом — дешёвый (Spirit Leap); «25% опыта невыбранного класса» заменено формулировкой вики Dungeoneering (понемногу и только от сокомандников), так же в guides/glossary.
@@ -15,7 +15,7 @@
 - plan/view: ступени первой брони и брони для данжей ниже цели советов не показываются (`armorSkips`) — танку на F6 сразу Necromancer Lord, лучнику Shadow Assassin; plan/ladders `classGoals`: класс помечает только ступень со своей вехой (лучнику — своя цель Unstable Dragon, а не «Strong / Unstable / Young» с ценой Strong).
 - guides/combat/data: подсказка мага — Shadow Goggles после F3, с F6 Wither Goggles и к Wise Dragon, и к Storm's (требования вещей Hypixel, вики Right-Click Mage Guide).
 
-## 0.5.129
+## 0.5.131
 - Kuudra Key у Emissary — одна таблица вместо трёх (catalog/data/armor-facts → `kuudra`): 2/4/16/40/80 вещей (0.20.9, вики Barbarian/Mage Emissary, NEU), было 2/6/20/60/120; `emissary` — вещь фракции (Enchanted Red Sand или Enchanted Mycelium), `emissaryDiscount` — 5/10/15/20% с 1 000/3 000/7 000/12 000 репутации. Читают catalog/armor `kuudraKeyOffer`, `KUUDRA_KEY_SHOP` (источники справочника в build.js), Заработок `kuudraKeyCost(ctx, tier, m)`, гайды Kuudra и Crimson Isle, советы. Убраны `KUUDRA_KEY_COST`, methods-crimson `keyCost`, цены в crimson-data `KUUDRA_KEYS` и ключи в shop-facts.
 - guides/kuudra `keysView`: ключ открыт по репутации со своей фракцией (вики Mage_Emissary), а не с любой.
 - market/drop-income `paidChest`: лут платного сундука Kuudra виден до оплаты (вики Kismet_Feather, Vesuvius), поэтому ключ вычитается только у сундуков, где лут дороже него; `mergeDrops` — вещь из двух слотов одной строкой и с одним потолком спроса. Так считают Заработок `kuudraValue` (новое поле `open`) и гайд `kuudraMoneyView` (Essence бесплатного сундука — отдельной строкой). Раньше ключ вычитался с каждого захода, и Burning с Fiery выходили в минус.
@@ -36,6 +36,12 @@
 - market: Slayer, Dungeons и Kuudra — `marketOnly` (Ironman, Stranded, Bingo): лут продают только на рынке, а по ценам NPC выходил минус; карточки сундуков (`chests` в состоянии) без рынка тоже нет.
 - market/drop-income `chestReasons` — ради чего открывать сундук, одна на карточку «Сундуки: открывать или нет» и гайд Dungeons; `bestChest`: `by.reroll` — прибавка Kismet Feather сверх обязательного лута, `by.alone` убран. `dungeonChests.worth` — вещи сундука `main`; в плитках гайда — доля сундука в доходе захода. В разбивке дохода Dungeons прибавка RNG-метра — в строке его предмета, сумма строк равна доходу в час.
 - guides/hunting-data: осколок Inferno Demonlord (Burningsoul) падает только с босса, ловушки Smoldering Tomb — Cinderbat, Matriarch's Lair — Hellwisp (вики Changelog 30.04.2026, то же в справочнике). guides/crimson: первый бой — Kuudra Basic, одной репутации тирам мало. slayer-facts: «Boom!» у Zombie T5.
+
+## 0.5.129
+- catalog/watch-diff `movedOps`, `annotate(list, { cardOf })`: убранное, которое переехало — под другим ключом того же поля (museum: donationXp → sets) или в другое поле новой карточки (requires → dungeonRequires), — не пропажа: не «подозрительно» и не идёт в счёт массовой потери; причина «перенос: … → …». Только объекты и списки: совпавшее число или строка — не переезд. watch.js ищет по новой карточке. Из-за ложной «массовой пропажи» 692 правки музея и Catacombs (очередь 24.12) висели на проверке.
+- catalog/watch-diff `groupKey`: отпечаток одной и той же правки у многих вещей без учёта чисел — странице одна строка и одно решение на группу.
+- catalog/watch-diff `classify`: «битый текст» — только новый мусор; заготовки лора питомцев NEU ({STRENGTH}, {MAGIC_FIND}), которые были и в прошлом значении, — не поломка (Megalodon 0.28 висел «подозрительным»).
+- catalog/sources/neu: значок Fragged (U+E068, вики Template:Fragged) в лоре — слово «Fragged»: «Reaper Mask and Fragged Reaper Mask» вместо повтора (21 вещь NEU). Требование («❣ Requires …») сразу после статов не обрывает описание: у 5 стрел остаётся «Stats added when shot!», у 13 аксессуаров — «Works while in Accessory Bag!».
 
 ## 0.5.128
 - news: «План и гайды плавнее на телефоне» (2026-12-24-smooth) и перевод — к web: страница не перерисовывается на одни цены.
