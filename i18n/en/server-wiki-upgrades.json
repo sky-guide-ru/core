@@ -110,5 +110,8 @@
  "урон по боссам Slayer оружием Slayer, лечение волшебными палочками": "damage to Slayer bosses with Slayer weapons, healing from wands",
  "{0} · у твоей {1} свой бонус, в процентах он не учтён": "{0} · your {1} has its own bonus, not counted in the percentages",
  "Проценты — к твоему {0}: около {1}.": "Percentages are relative to your {0}: about {1}.",
- "Проценты — к твоим статам.": "Percentages are relative to your stats."
+ "Проценты — к твоим статам.": "Percentages are relative to your stats.",
+ "{0} в Dungeons{1}, и звезда там даёт +{2}% вместо +{3}%": "{0} in Dungeons{1}, and each star gives +{2}% there instead of +{3}%",
+ " на Catacombs {0}": " at Catacombs {0}",
+ "у Malik": "at Malik"
 }

@@ -450,6 +450,16 @@
    "magicFind": 20,
    "slayerMagicFind": 40,
    "src": "https://hypixelskyblock.minecraft.wiki/w/Aatrox — с 0.27.3 +20 Magic Find, на боссах Slayer вдвое больше; сверено 23.12.2026"
+  },
+  "DUNGEON_ITEM": {
+   "title": "Dungeon item внутри Dungeons, % к статам самой вещи: cata — по уровню Catacombs (0–50), star — за звезду, masterStar — за Master Star (только Master Mode); проценты складываются. Обычной вещи звезда даёт starOther. Статы из noCata уровень Catacombs не усиливает, из noStars — не усиливают и звёзды (Vitality и Health Regen — с 10.06.2026)",
+   "cata": [10, 15, 20, 25, 31, 38, 46, 55, 65, 75, 85, 95, 105, 115, 125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245, 255, 265, 275, 285, 295, 305, 315, 325, 335, 345, 355, 365, 375, 385, 395, 405, 415, 425, 435, 445, 455, 465, 475, 485],
+   "star": 10,
+   "masterStar": 5,
+   "starOther": 2,
+   "noCata": ["crit_chance", "attack_speed", "ability_damage", "ferocity", "true_defense", "magic_find", "mending", "fishing_speed", "sea_creature_chance", "alchemy_wisdom", "vitality", "health_regen", "swing_range", "pet_growth"],
+   "noStars": ["vitality", "health_regen", "swing_range", "pet_growth"],
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Dungeoneering/Leveling_Rewards — столбец Dungeon Item Stats; https://hypixelskyblock.minecraft.wiki/w/Catacombs — Dungeonizing and Essence, таблица Stats affected on Dungeon items (что складывается и какие статы усиливаются); https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/June_10 — «Health Regen and Vitality stats no longer scale on dungeonized items»; https://hypixelskyblock.minecraft.wiki/w/Essence — звезда +2%, у Dungeon item в Catacombs +10%; сверено 24.12.2026"
   }
  },
  "tuning": {
@@ -461,7 +471,7 @@
   "src": "вики hypixelskyblock.minecraft.wiki: Maxwell → Stats Tuning (таблица «Stat Per Tuning Point», 1 очко за 10 Accessory Power, первый шаблон бесплатно, следующие по 10 000 Bits — история 0.19.9 и 0.26); Changelog/2026/November_17 (0.27.3): «Enrichments now simply give +1 Tuning Point rather than specific stats»"
  },
  "modeAccess": {
-  "$comment": "Куда пускает режим профиля (game_mode). island = Stranded: только Private Island (island:dynamic) и Garden; NPC других островов — только те, что вызываются через Island NPCs (npc-facts.json strandedMenu); мобы Stranded спавнятся на своём острове (вики Stranded/Mobs). Нет The Forge, Dungeons, Dark Auction, Museum, мэров (Mythological Ritual только в Hub) и Carnival — вики https://hypixelskyblock.minecraft.wiki/w/Stranded, сверено 2026-12-24. bingo: Museum и Dark Auction закрыты (вики Museum, Dark Auction). placeOf — где находится цель плана по началу её id; lore — места из текста «где взять» (поле where способа lore).",
+  "$comment": "Куда пускает режим профиля (game_mode). island = Stranded: только Private Island (island:dynamic) и Garden; NPC других островов — только те, что вызываются через Island NPCs (npc-facts.json strandedMenu); мобы Stranded спавнятся на своём острове (вики Stranded/Mobs). Нет The Forge, Dungeons, Dark Auction, Museum, мэров (Mythological Ritual только в Hub, Mining Fiesta — на общих островах) и Carnival — вики https://hypixelskyblock.minecraft.wiki/w/Stranded, сверено 2026-12-24. bingo: Museum и Dark Auction закрыты (вики Museum, Dark Auction). placeOf — где находится цель плана по началу её id; lore — места из текста «где взять» (поле where способа lore).",
   "island": {
    "islands": [
     "dynamic",
@@ -474,14 +484,122 @@
     "feature:dark_auction",
     "event:dark_auction",
     "event:diana",
+    "event:mining_fiesta",
     "feature:dungeon_classes",
     "carnival"
    ],
    "sources": [
     "forge",
     "dungeon_chest",
+    "boss_collection",
     "kuudra_chest"
    ],
+   "own": {
+    "$comment": "Материалы, которые Stranded растит, копает и рубит на своём острове и в Garden, хотя место в справочнике — другой остров (сверено 2026-12-25 по таблице вики). Cactus, Sugar Cane и Sand — Desert Island (до Cactus V — у жителя), Sand ещё и Pond Island; Cocoa Beans — деревья из Jungle Sapling; Melon — Melon Seeds у Anita; грибы — Roofed Forest Island; Seeds — грядка пшеницы у Barn в Garden и высокая трава; Cobblestone — генератор на острове с Jerry; Gravel и Flint — взорванный TNT камень; брёвна — деревья из саженцев (Oak — с листвы, остальные — обмен в /trade с Foraging 2–10).",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Stranded/Collections",
+    "ids": [
+     "CACTUS",
+     "SUGAR_CANE",
+     "SAND",
+     "INK_SACK:3",
+     "MELON",
+     "RED_MUSHROOM",
+     "BROWN_MUSHROOM",
+     "SEEDS",
+     "COBBLESTONE",
+     "GRAVEL",
+     "FLINT",
+     "LOG",
+     "LOG:1",
+     "LOG:2",
+     "LOG:3",
+     "LOG_2",
+     "LOG_2:1"
+    ]
+   },
+   "mobs": {
+    "$comment": "Мобы обычных островов, которые на Stranded появляются на своём острове (в биомах, с нужным Combat): таблица вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Mobs ссылается на их обычные страницы, а не на варианты «(Stranded)» со своим дропом (те — sources/wiki.js, modes island), сверено 2026-12-25. Дроп — с обычной страницы моба; что на Stranded он тот же, в игре не проверено. Ice Walker — это Glacite Walker (редирект вики), Magma Cube — тот, что «on the Crimson Isle and in Nether biomes on Stranded» (вики Magma_Cube). Мобы, что и так живут на Private Island (Bat, Cave Spider, Slimey Slime), сюда не входят.",
+    "ids": [
+     "MUSHROOM_COW_CREATURE",
+     "MUSHROOM_BULL_MONSTER",
+     "WEAVER_SPIDER_MONSTER",
+     "BROOD_MOTHER_MINIBOSS",
+     "FLAMING_SPIDER_MONSTER",
+     "VOIDLING_FANATIC_MONSTER",
+     "VOIDLING_EXTREMIST_MONSTER",
+     "SEER_MONSTER",
+     "OBSIDIAN_DEFENDER_MONSTER",
+     "GLACITE_WALKER_MONSTER",
+     "PACK_SPIRIT_MONSTER",
+     "HOWLING_SPIRIT_MONSTER",
+     "SOUL_OF_THE_ALPHA_MONSTER",
+     "RAIN_SLIME_MONSTER",
+     "EMERALD_SLIME_MONSTER",
+     "MAGMA_CUBE_MONSTER",
+     "KADA_KNIGHT_MONSTER",
+     "MAGMA_CUBE_RIDER_MONSTER",
+     "SMOLDERING_BLAZE_MONSTER",
+     "MILLENIA_AGED_BLAZE_MONSTER",
+     "FLARE_MONSTER",
+     "DIVE_GHAST_MONSTER",
+     "WITHER_SKELETON_MONSTER",
+     "WITHER_SPECTRE_MONSTER",
+     "GHOST_MONSTER",
+     "STAR_SENTRY_MONSTER",
+     "TREASURE_HOARDER_MONSTER",
+     "GOBLIN_MONSTER",
+     "GOLDEN_GOBLIN_CREATURE",
+     "DIAMOND_GOBLIN_CREATURE"
+    ],
+    "spawn": {
+     "$comment": "Где и с какого Combat моб появляется на Stranded — столбец Spawning Requirements той же таблицы вики Stranded/Mobs (сверено 2026-12-25). Пишется в «где взять» рядом с мобом: без биома (End Biome Stick и др.) или Combat моба не встретить. Millennia-Aged Blaze заменяет Smoldering Blaze, Voidling Extremist — Voidling Fanatic, Weaver Spider и Broodmother — Spider.",
+     "MUSHROOM_COW_CREATURE": "на Mycelium",
+     "MUSHROOM_BULL_MONSTER": "Mushroom Biome, Combat 22",
+     "WEAVER_SPIDER_MONSTER": "вместо Spider, Combat 5",
+     "BROOD_MOTHER_MINIBOSS": "вместо Spider, Combat 11",
+     "FLAMING_SPIDER_MONSTER": "Nether Biome, Combat 22",
+     "VOIDLING_FANATIC_MONSTER": "End Biome, ниже Y 40",
+     "VOIDLING_EXTREMIST_MONSTER": "End Biome, вместо Voidling Fanatic",
+     "SEER_MONSTER": "End Biome",
+     "OBSIDIAN_DEFENDER_MONSTER": "End Biome",
+     "GLACITE_WALKER_MONSTER": "Taiga Biome",
+     "PACK_SPIRIT_MONSTER": "Birch Forest Biome",
+     "HOWLING_SPIRIT_MONSTER": "Birch Forest Biome",
+     "SOUL_OF_THE_ALPHA_MONSTER": "Birch Forest Biome",
+     "RAIN_SLIME_MONSTER": "вместо Slime в дождь",
+     "EMERALD_SLIME_MONSTER": "на Block of Emerald",
+     "MAGMA_CUBE_MONSTER": "Nether Biome",
+     "KADA_KNIGHT_MONSTER": "Mushroom Biome, Combat 22",
+     "MAGMA_CUBE_RIDER_MONSTER": "Nether Biome, Combat 22",
+     "SMOLDERING_BLAZE_MONSTER": "Nether Biome, Combat 30",
+     "MILLENIA_AGED_BLAZE_MONSTER": "Nether Biome, Combat 30",
+     "FLARE_MONSTER": "Nether Biome, Combat 28",
+     "DIVE_GHAST_MONSTER": "Nether Biome, Combat 22",
+     "WITHER_SKELETON_MONSTER": "Mushroom Biome, Combat 22",
+     "WITHER_SPECTRE_MONSTER": "Mushroom Biome, Combat 22",
+     "GHOST_MONSTER": "Plains Biome, Combat 30",
+     "STAR_SENTRY_MONSTER": "Taiga Biome, на Purple Wool",
+     "TREASURE_HOARDER_MONSTER": "Taiga Biome, на Yellow Wool",
+     "GOBLIN_MONSTER": "Taiga Biome, на Green Wool",
+     "GOLDEN_GOBLIN_CREATURE": "из Goblin Egg",
+     "DIAMOND_GOBLIN_CREATURE": "из Goblin Egg"
+    }
+   },
+   "slayers": {
+    "$comment": "Боссов Slayer Stranded бьёт на своём острове, хотя место в справочнике — Hub, Spider's Den, The End и Crimson Isle: Maddox вызывается через Island NPCs (вики Stranded/NPCs), Inferno Demonlord I–IV — путь к Chili Pepper (вики Stranded/Collections), Revenant Minion и Voidling Minion (Enderman Slayer IV) — там же, Reaper, Tarantula и Final Destination Armor считают убийства (вики Stranded, History). Riftstalker Bloodfiend — только в Rift. Сверено 2026-12-25",
+    "src": [
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/Collections",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded"
+    ],
+    "bosses": [
+     "REVENANT_HORROR",
+     "TARANTULA_BROODFATHER",
+     "SVEN_PACKMASTER",
+     "VOIDGLOOM_SERAPH",
+     "INFERNO_DEMONLORD"
+    ]
+   },
    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
    "skillHowto": {
     "$comment": "Как качать скиллы на Stranded — только то, что пишет вики (сверено 2026-12-24): уровень мобов и темнота — Stranded#Mobs; Zealot с Combat 16 — Stranded/Mobs; Maddox (Combat 15) и Odger (Fishing 20) в Island NPCs — Stranded/NPCs; генератор булыжника, Obsidian с Breaking Power 4 и вёдра — Stranded/Collections и Stranded#Trades_Menu; саженцы за Foraging 2–10 — Stranded#Trades_Menu; Stranded Treecapitator — его страница. Hunting: вики про Stranded молчит — советов нет, шаг «Hunting N → M» на Stranded не показывается (advisor/lib/rules/skills.js).",

@@ -47,14 +47,8 @@
  "+15 Strength, +20% Crit Damage; босс слеера иногда возрождается ещё раз": "+15 Strength, +20% Crit Damage; a Slayer boss sometimes respawns once more",
  "+25% Crit Damage, +40 Health, +20 True Defense, ×1,15 урона по Infernal-мобам": "+25% Crit Damage, +40 Health, +20 True Defense, ×1.15 damage to Infernal mobs",
  "Equipment для Dungeons": "Equipment for Dungeons",
- "Вещи падают с боссов этажей. Starred-версия — та же вещь, улучшенная фрагментами босса.": "Items drop from floor bosses. The Starred version is the same item upgraded with boss fragments.",
  "+35 Defense, +3% Crit Chance, Defense за врагов рядом": "+35 Defense, +3% Crit Chance, Defense for nearby enemies",
- "звёзды за фрагменты босса: больше статов": "stars from boss fragments: more stats",
- "улучшить Bone Necklace фрагментами Thorn": "upgrade Bone Necklace with Thorn fragments",
  "+20 Strength, +3 Speed, после телепорта удар на 10% сильнее": "+20 Strength, +3 Speed, next hit after a teleport deals 10% more",
- "улучшить фрагментами Livid": "upgrade with Livid fragments",
- "+5 Strength, +10 Health, бонус по классу": "+5 Strength, +10 Health, a bonus based on your class",
- "улучшить фрагментами Scarf": "upgrade with Scarf fragments",
  "+10 Strength, +10 Crit Damage, черепа оглушают мобов в Catacombs": "+10 Strength, +10 Crit Damage, skulls stun mobs in the Catacombs",
  "{0} (у тебя {1})": "{0} (you have {1})",
  "пройден Floor {0}": "Floor {0} completed",
@@ -162,5 +156,7 @@
  "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Sapphire; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on Sapphire; full set: +25 Mining Fortune in the Crystal Hollows",
  "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Jade; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on Jade; full set: +25 Mining Fortune in the Crystal Hollows",
  "+30 Mining Speed, +10 Mining Fortune, ещё +30 Mining Fortune на Amethyst; полный набор: +25 Mining Fortune в Crystal Hollows": "+30 Mining Speed, +10 Mining Fortune, +30 more Mining Fortune on Amethyst; full set: +25 Mining Fortune in the Crystal Hollows",
- "+2,5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы": "+2.5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find on Lava Sea Creatures, lava immunity"
+ "+2,5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find на Lava Sea Creatures, защита от лавы": "+2.5% Sea Creature Chance, +45 Health, +10 Strength, +2 Ferocity; Magic Find on Lava Sea Creatures, lava immunity",
+ "Вещи лежат в сундуках награды этажей, а Bone Necklace крафтят. Starred-версию делают из обычной и 8 фрагментов босса: статов больше.": "The items come from floor reward chests, while the Bone Necklace is crafted. The starred version is made from the regular one and 8 boss fragments: more stats.",
+ " Это на время: дальше {0}{1}.": " This one is temporary: {0}{1} comes next."
 }

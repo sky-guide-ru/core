@@ -16,6 +16,9 @@ export function bossKills(kills = {}) {
   return out;
 }
 
+/** Победы над боссом этажа (1–7) для Boss Collection: счётчик убийств, а если его в профиле нет — пройденные этажи, обычный и Master Mode */
+export const bossWins = (d, floor) => d?.bossKills?.[floor] ?? (Number(d?.floors?.[floor]) || 0) + (Number(d?.masterFloors?.[floor]) || 0);
+
 /**
  * Все ключи player_stats.kills про боссов и их помощников — для сверки названий по живому профилю (какие ключи реально приходят,
  * например у Necron и Livid). Только счётчики убийств, ничего личного.

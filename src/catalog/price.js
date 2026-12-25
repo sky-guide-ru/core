@@ -6,10 +6,42 @@ import { profileMode } from '../lib/profile-mode.js';
 const INF = Number.POSITIVE_INFINITY;
 
 /**
+ * Вещь у NPC за монеты и предметы: самый дешёвый обмен с ценой того, что отдаёшь (Ophelia: Cleaver + 80 000 → Super Cleaver, + 800 000 →
+ * Hyper Cleaver). Предмет на обмен берётся там, где дешевле: на рынке, у NPC за монеты или таким же обменом (глубина depth); свой (own) — даром.
+ * @param {string} id
+ * @param {{ items: object, sources: object }} cat  справочник
+ * @param {{ price?: (id: string) => number, own?: (id: string) => boolean, depth?: number }} [o]  price — цена покупки на рынке, 0 — рынка нет
+ * @returns {{ cost: number, steps: { id: string, npc: string, coins: number }[], buys: { id: string, count: number, cost: number }[], own: string[] }|null}
+ *   cost — всего монет; steps — покупки у NPC по порядку (последняя — id); buys — что для обмена взять на рынке; own — свои вещи на обмен;
+ *   null — у NPC не продаётся или предмет на обмен негде купить
+ */
+export function npcTrade(id, cat, o = {}) {
+  const { price = () => 0, own = () => false, depth = 4 } = o;
+  let best = null;
+  for (const sid of cat?.items?.[id]?.sources || []) {
+    const s = cat.sources?.[sid];
+    if (s?.kind !== 'npc_shop' || !s.by || !(s.coins > 0 || s.inputs?.length)) continue;
+    let cost = s.coins || 0;
+    const steps = [], buys = [], mine = [];
+    for (const i of s.inputs || []) {
+      const count = i.count || 1;
+      if (count === 1 && own(i.id)) { mine.push(i.id); continue; }
+      const market = price(i.id) || INF, sub = depth > 0 ? npcTrade(i.id, cat, { ...o, depth: depth - 1 }) : null;
+      if (sub && sub.cost <= market) { cost += sub.cost * count; steps.push(...sub.steps); buys.push(...sub.buys); mine.push(...sub.own); }
+      else { cost += market * count; buys.push({ id: i.id, count, cost: market * count }); }
+    }
+    cost = Math.round(cost / (s.count || 1));
+    if (cost > 0 && Number.isFinite(cost) && (!best || cost < best.cost)) best = { cost, steps: [...steps, { id, npc: s.by, coins: Math.round((s.coins || 0) / (s.count || 1)) }], buys, own: mine };
+  }
+  return best;
+}
+
+/**
  * @param {string} id
  * @param {{ items: object, sources: object }} cat  справочник
  * @param {{ info: (id: string) => ({ quote?: object|null, sold?: object|null, trend?: object|null }|null) }} market
- * @param {{ depth?: number, gameMode?: string }} [opt]  gameMode профиля: без рынка (Ironman/Stranded/Bingo) цены рынка не учитываются
+ * @param {{ depth?: number, gameMode?: string, own?: (id: string) => boolean }} [opt]  gameMode профиля: без рынка (Ironman/Stranded/Bingo) цены рынка не учитываются;
+ *   own — вещи игрока: своя основа в самом рецепте вещи (Necron's Blade для Hyperion) в себестоимость не входит
  */
 export function priceCard(id, cat, market, opt = {}) {
   const card = cat.items[id];
@@ -36,6 +68,7 @@ export function priceCard(id, cat, market, opt = {}) {
       if (!s || (s.kind !== 'craft' && s.kind !== 'forge')) continue;
       let sum = s.coins || 0;
       for (const i of s.inputs || []) {
+        if (x === id && i.count === 1 && opt.own?.(i.id)) continue;
         const unit = Math.min(buyOf(i.id) || INF, npcBuy(i.id), depth > 0 ? craftCost(i.id, depth - 1).cost : INF);
         sum += unit * i.count;
         if (!Number.isFinite(sum)) break;

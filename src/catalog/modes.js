@@ -70,10 +70,16 @@ export function sourceOpen(s, cat, gameMode) {
     for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) if (k[0] !== '$' && s.text.includes(k) && placeClosed(pl, gameMode)) return false;
   }
   if (w.startsWith('event:')) return !placeClosed(w, gameMode);
+  // материалы, которые в режиме растут и копаются на своём острове: брёвна, Seeds, Cobblestone (вики Stranded/Collections)
+  if (s.kind === 'found' && a.own?.ids?.includes(s.output)) return true;
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
   // дроп с моба своего острова: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
   if (s.kind === 'drop' && s.by && !s.modes) {
+    // моб обычного острова, который в режиме живёт и на своём острове (Stranded: Ice Walker в Taiga Biome — вики Stranded/Mobs)
+    if (a.mobs?.ids?.includes(s.by)) return true;
+    // боссов Slayer бьют на своём острове: Maddox вызывается через Island NPCs
+    if (a.slayers?.bosses?.some(b => s.by.startsWith(`${b}_`))) return true;
     const mob = cat?.nodes?.[`mob:${s.by}`], isl = mob?.island || mob?.panorama;
     // моб события (Griffin Burrows — только в Mythological Ritual): место — само событие
     const ev = (mob?.zones || []).map(z => ACCESS.zones?.[z]).find(Boolean);
@@ -88,7 +94,7 @@ export function sourceOpen(s, cat, gameMode) {
 }
 
 /** Способы получения, которые не зависят от рынка игроков (Bazaar, аукцион, обмен) */
-export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing', 'lore', 'anvil', 'dungeon_chest', 'found', 'kuudra_chest', 'event', 'prestige', 'obtainment', 'mutation', 'hunt', 'fusion', 'brew', 'salvage']);
+export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing', 'lore', 'anvil', 'dungeon_chest', 'boss_collection', 'found', 'kuudra_chest', 'event', 'prestige', 'obtainment', 'mutation', 'hunt', 'fusion', 'brew', 'salvage']);
 
 /**
  * Способы получения вещи, доступные в режиме профиля.
@@ -112,6 +118,45 @@ export function sourcesFor(id, cat, gameMode, seen = new Set()) {
   const buyable = m.market && !card.flags?.soulbound && !card.flags?.noAuction;
   // closed — сколько способов отпало из-за места (Stranded: Forge, сундуки Dungeons, NPC других островов)
   return { mode: m.id, market: m.market, sources, closed: own.length - sources.length, obtainable: sources.length > 0 || buyable };
+}
+
+const SHUT = new WeakMap(); // справочник → режим → Map(вещь → из-за чего её не добыть)
+function shutMap(cat, mode) {
+  if (!SHUT.has(cat)) SHUT.set(cat, new Map());
+  const memo = SHUT.get(cat);
+  if (memo.has(mode)) return memo.get(mode);
+  const ways = new Map(), open = new Set(), out = new Map();
+  for (const id of Object.keys(cat.items)) {
+    const got = sourcesFor(id, cat, mode), real = got.sources.filter(s => s.kind !== 'obtainment');
+    // текст «как получить» рядом с закрытыми способами только пересказывает их: путь им не открыт
+    ways.set(id, real.length ? real : got.closed > 0 ? [] : got.sources);
+    if (!ways.get(id).length && !(got.closed > 0)) open.add(id); // способов справочник не знает — это не «не добыть»
+  }
+  const free = i => !i?.id || !ways.has(i.id) || open.has(i.id);
+  for (let more = true; more;) {
+    more = false;
+    for (const [id, ss] of ways) if (!open.has(id) && ss.some(s => (s.inputs || []).every(free))) { open.add(id); more = true; }
+  }
+  const root = (id, seen) => { // материал на дне цепочки: Abyssal Helmet ← Diver's Helmet ← Snorkeling Helmet
+    const next = seen.has(id) ? null : ways.get(id).flatMap(s => s.inputs || []).find(i => !free(i));
+    return next ? root(next.id, seen.add(id)) : id;
+  };
+  for (const id of ways.keys()) if (!open.has(id)) out.set(id, root(id, new Set()));
+  memo.set(mode, out);
+  return out;
+}
+/**
+ * Из-за чего вещь в режиме профиля не добыть ни с каким уровнем — до дна рецепта: сама вещь (все её способы там, куда режим не пускает) или
+ * материал, без которого её не сделать (Stranded: Snorkeling Armor продаёт только Nemo в Murkwater Shallows, поэтому нет и Diver's Armor).
+ * Навыки, боссов и деньги игрока не смотрит — это plan/feasible.js itemPath.
+ * @param {string} id
+ * @param {{ items: object, sources: object }} cat
+ * @param {string} [gameMode]
+ * @returns {string|null} id вещи на дне цепочки; null — добывается, продаётся на рынке или способов справочник не знает
+ */
+export function shutBy(id, cat, gameMode) {
+  const m = profileMode(gameMode);
+  return m.market || !ACCESS[m.id] || !cat?.items?.[id] ? null : shutMap(cat, m.id).get(id) || null;
 }
 
 // Событие у способа получения: метка места (where event:*), ссылка описания Hypixel (refs kind event) или слова описания.

@@ -18,10 +18,48 @@ export const GEAR_LADDERS = {
 };
 
 /**
- * Вещи, по которым тир лестницы считается полученным: ids (их и советуем) и altIds — старые вещи того же уровня,
- * которых в игре больше не получить (у карточки noSource legacy). Есть у игрока — тир засчитан, но советом они не идут.
+ * Вещи, по которым тир лестницы считается полученным: ids (их и советуем), also — вещи того же уровня, которые советом не идут (Livid Dagger
+ * и Shadow Fury за Giant Cleaver), и altIds — старые вещи, которых в игре больше не получить (у карточки noSource legacy).
  */
-export const tierOwnIds = t => [...(t.ids || []), ...(t.altIds || [])];
+export const tierOwnIds = t => [...(t.ids || []), ...(t.also || []), ...(t.altIds || [])];
+/** Все вещи ступени, с которыми игрок ходит: и те, что слабее неё (weaker — Dragon Shortbow под Machine Gun Shortbow) */
+export const tierGearIds = t => [...tierOwnIds(t), ...(t.weaker || [])];
+
+/** Лестница оружия классов Dungeons (gear-ladders.json → classes): игроку нужна одна из них — своего класса */
+export const isClassWeapon = l => l?.kind === 'weapon' && Array.isArray(l.classes);
+
+/** Wither Scrolls (вики Wither_Scrolls): у Necron's Blade и мечей из неё способность Wither Impact появляется только с тремя свитками вместе.
+ * { ability, scrolls: { id: имя }, blades: [id], src } */
+export const WITHER_SCROLLS = raw.witherScrolls;
+/** Свитки, без которых меч не работает (Hyperion, Astraea…): id всех трёх; [] — вещи они не нужны */
+export const scrollsFor = id => (WITHER_SCROLLS.blades.includes(id) ? Object.keys(WITHER_SCROLLS.scrolls) : []);
+
+const cataNeed = reqs => Math.max(0, ...(reqs || []).map(r => Number(/^catacombs:(\d+)$/.exec(r.node || '')?.[1] || 0)));
+/**
+ * Превращение обычной вещи в Dungeon item: Malik в Dungeon Hub, за Essence, навсегда (карточка справочника: dungeon.conversion и
+ * dungeonRequires; вики Dungeon_Items). До него внутри Dungeons у вещи нет ни бонуса уровня Catacombs, ни +10% за звезду (catalog/buffs.js).
+ * @returns {{ essence: string, amount: number, cata: number }|null} essence — тип («DRAGON»), cata — уровень Catacombs, с которого её берут
+ *   в Dungeons после превращения (0 — любой; Werewolf Armor просит его везде); null — вещь не превращают (она уже для Dungeons или Malik её не берёт)
+ */
+export function dungeonConversion(id, cat) {
+  const card = cat?.items?.[id], conv = card?.dungeon?.conversion;
+  return conv ? { ...conv, cata: Math.max(cataNeed(card.dungeonRequires), cataNeed(card.requires)) } : null;
+}
+/**
+ * То же за несколько вещей разом — части сета (Essence у них одна): amount — сумма, cata — самый высокий уровень из нужных, ids — что из списка
+ * превращают. null — ни одну (Shadow Assassin и Wither уже Dungeon item, Aspect of the End не превращают)
+ */
+export function conversionOf(ids, cat) {
+  const list = ids.map(id => [id, dungeonConversion(id, cat)]).filter(([, c]) => c);
+  return list.length ? { ids: list.map(([id]) => id), essence: list[0][1].essence, amount: list.reduce((n, [, c]) => n + c.amount, 0), cata: Math.max(...list.map(([, c]) => c.cata)) } : null;
+}
+
+/**
+ * Кому нужен Catacombs из dungeonRequires карточки: 'item' — вещь для Dungeons сразу, 'convert' — вещь, которую превратит Malik (до превращения
+ * уровень не нужен), 'old' — Revenant и Reaper Falchion, Reaper Scythe, Halberd of the Shredded: с 0.23.4 их не превращают (вики, History этих
+ * страниц; в данных Hypixel цены превращения нет), и уровень нужен только копиям, превращённым раньше
+ */
+export const dungeonReqKind = card => (card?.dungeon?.item ? 'item' : card?.dungeon?.conversion ? 'convert' : 'old');
 
 /** Ступени Equipment по занятиям: { mining: { reforge, enchant?, slots | roles, … } } — без заголовков и пояснений (они в guides/equipment.js) */
 export const EQUIPMENT_LADDERS = EQUIP;

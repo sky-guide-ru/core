@@ -88,7 +88,7 @@ test('лестницы: цель — самый высокий тир с вып�
   assert.match(s.get('gear-ender-slayer-weapon').title, /Atomsplit Katana/);
   // Лук и ближний бой — разные стили: при Juju меч против слеера не обязателен, а кинжалы Blaze — обязательны
   assert.match(s.get('gear-zombie-slayer-weapon').how.at(-1), /лук — свой стиль игры/);
-  assert.match(s.get('gear-dungeon-archer-weapon').title, /Juju Shortbow .* → Terminator/);
+  assert.match(s.get('gear-dungeon-archer-weapon').title, /Juju Shortbow → Terminator/);
   assert.match(s.get('gear-kuudra-armor').title, /(→|начни с) Hot /, 'броня Kuudra под открытый тир');
   assert.match(s.get('gear-farming-armor').title, /Fermento Armor → Helianthus Armor/, 'после Fermento — Helianthus');
   assert.ok(!s.has('gear-mining-drill'), "Divan's Drill уже есть");
@@ -347,7 +347,7 @@ test('advisor: пустые слоты Equipment при вещах в Wardrobe �
   assert.equal(buy.cost, 1e6);
 });
 
-test('пустые слоты Equipment: Molten — купить, Ender — добыть, на Stranded только свой Enderman', async () => {
+test('пустые слоты Equipment: Molten — купить, Ender — добыть, на Stranded — с мобов своего острова', async () => {
   const { equipmentRules } = await import('../src/advisor/lib/rules/gear.js');
   const drop = (by, chance, more = {}) => ({ kind: 'drop', by, chance, ...more });
   setMuseumCatalog({
@@ -375,11 +375,12 @@ test('пустые слоты Equipment: Molten — купить, Ender — до
     assert.ok(molten.how.some(x => /White Belt/.test(x)));
     assert.ok(!step('normal', 24, false).how.some(x => /White Belt/.test(x)), 'пояс уже есть');
     assert.deepEqual(step('ironman', 24).items[0], 'ENDER_NECKLACE', 'без рынка Molten не купить');
-    // Stranded: The End и Crimson Isle закрыты, Enderman — свой, со своим шансом
+    // Stranded: The End и Crimson Isle закрыты, Enderman — свой, со своим шансом; Seer появляется и на своём острове
+    // (End Biome, вики Stranded/Mobs → feature-facts modeAccess.island.mobs), Ender Nodes — только в The End
     const island = step('island', 24);
-    assert.deepEqual(island.items, ['ENDER_NECKLACE']);
-    assert.deepEqual(island.how.slice(0, 1), ['ENDER_NECKLACE — Enderman, 0,5%']);
-    assert.doesNotMatch(island.how.join(' '), /End Island|White Belt|Dungeons/);
+    assert.deepEqual(island.items, ['ENDER_NECKLACE', 'ENDER_CLOAK']);
+    assert.deepEqual(island.how.slice(0, 2), ['ENDER_NECKLACE — Enderman, 0,5%', 'ENDER_CLOAK — Seer, 2,5%']);
+    assert.doesNotMatch(island.how.join(' '), /End Island|White Belt|Dungeons|Ender Nodes/);
     assert.equal(step('island', 8), undefined, 'добыть нечего — шага нет');
   } finally { setMuseumCatalog(MUSEUM_CATALOG); }
 });

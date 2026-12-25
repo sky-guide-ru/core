@@ -88,7 +88,12 @@ export function planFor(ctx, opts = {}) {
   // этап игрока: шаги рядом с его этапом важнее далёких (и «сильно ниже» — подтяжка, и «сильно выше» — рано)
   const STAGE_IDX = ['novice', 'early', 'mid', 'late', 'endgame'];
   const me = playerStage(ctx.m || ctx.member || ctx).index ?? 0;
-  const gap = s => { const i = STAGE_IDX.indexOf(MILESTONES[s.forGoal || s.id]?.stage || nodeInfo(s.forGoal || s.id).stage); return i < 0 ? 1 : Math.abs(i - me) + (i > me ? 1 : 0); };
+  const gap = s => {
+    const ms = MILESTONES[s.forGoal || s.id];
+    if (ms?.classWeapon) return 0; // оружие класса — всегда у этапа игрока: какая ступень ему нужна, решают требования и деньги (advisor weaponSkips)
+    const i = STAGE_IDX.indexOf(ms?.stage || nodeInfo(s.forGoal || s.id).stage);
+    return i < 0 ? 1 : Math.abs(i - me) + (i > me ? 1 : 0);
+  };
   const support = s => /^collection:/.test(s.id); // коллекции — материал для других целей, сами шагом не предлагаем
   const cmp = (a, b) => gap(a) - gap(b) || b.weight - a.weight || a.id.localeCompare(b.id);
   const best = new Map();

@@ -2,7 +2,7 @@
 // Чистые функции: профиль (Member) + анализ аксессуаров/снаряжения + цены → шаги на русском и карта прогрессии.
 import { makeCtx, clamp, fmtCoins, budgetStep } from './lib/util.js';
 import { dungeonRules, slayerRules, crimsonRules } from './lib/rules/combat.js';
-import { ladderRules, upgradeRules, equipmentRules, gemRules } from './lib/rules/gear.js';
+import { ladderRules, upgradeRules, dungeonizeRules, equipmentRules, gemRules } from './lib/rules/gear.js';
 import { accessoryRules, petRules, minionRules, collectionRules, moneyRules, purchasePlan, bestPerHour } from './lib/rules/economy.js';
 import { quickRules, skillRules, foragingRules, miningRules, gardenRules, riftRules } from './lib/rules/skills.js';
 import { museumRules } from './lib/rules/museum.js';
@@ -66,12 +66,13 @@ export function guideFor(stepId) {
  * @property {string} [link]     Вкладка сайта
  * @property {number} [cost]     Оценка затрат в монетах (если есть цены)
  * @property {string} [payoff]   Ожидаемая отдача коротко
+ * @property {boolean} [npc]      Цена шага — монеты NPC (покупка с обменом своей вещи): у профиля без рынка она остаётся
  * @property {boolean} [needsSaving]  Не хватает ликвидных монет, нужно накопить
  * @property {boolean} done
  */
 
 export const RULES = [
-  quickRules, accessoryRules, equipmentRules, upgradeRules, gemRules, ladderRules,
+  quickRules, accessoryRules, equipmentRules, dungeonizeRules, upgradeRules, gemRules, ladderRules,
   dungeonRules, slayerRules, crimsonRules, petRules, skillRules, foragingRules,
   miningRules, gardenRules, riftRules, minionRules, collectionRules, moneyRules, museumRules, petScoreRules, chocolateRules, bingoRules,
 ];
@@ -110,14 +111,14 @@ function run(ctx) {
         return ru`Добудь или скрафти сам: ${label} (в ${mode.label} нет Bazaar и аукциона)`;
       });
       // «монеты», «нужны монеты» → добывать; «Всего ~65 млн» по ценам рынка — неправда для такого профиля
-      if (/монет/.test(s.effort || '') && !(s.items?.length && s.items.every(id => ctx.obtain(id)?.kind === 'npc'))) s.effort = 'нужно добыть';
+      if (/монет/.test(s.effort || '') && !s.npc && !(s.items?.length && s.items.every(id => ctx.obtain(id)?.kind === 'npc'))) s.effort = 'нужно добыть';
       if (s.why) s.why = s.why.replace(/ Всего ~[^.]*\./g, '');
       if (s.cost) {
         // Цена остаётся, только если всё из шага продаёт NPC за монеты
         const npc = (s.items || []).map(id => ctx.obtain(id));
         const npcCost = npc.length && npc.every(h => h?.kind === 'npc') ? npc.reduce((sum, h) => sum + h.coins, 0) : 0;
-        s.why = s.why.replace(/ (Цена сейчас|Выйдет) ~[^.]*\./g, '');
-        if (npcCost > 0) s.cost = npcCost; else delete s.cost;
+        if (!s.npc) s.why = s.why.replace(/ (Цена сейчас|Выйдет) ~[^.]*\./g, '');
+        if (npcCost > 0) s.cost = npcCost; else if (!s.npc) delete s.cost;
       }
     }
   }

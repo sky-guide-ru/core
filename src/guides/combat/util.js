@@ -1,5 +1,6 @@
 // Помощники боевых гайдов: форматирование, ячейки с предметами, стоимость крафта, оценки заработка.
-import { fmtCoins, plural } from '../../../i18n/ru.js';
+import { plural } from '../../../i18n/ru.js';
+import { fmtCoins } from '../../advisor/lib/util.js';
 import { tx } from '../../../i18n/msg.js';
 
 export { fmtCoins, plural };
@@ -13,18 +14,6 @@ export function itemCell(ctx, id, extra = '') {
 export function priceText(ctx, id, count = 1) {
   const p = ctx.price(id);
   return p > 0 ? fmtCoins(p * count) : '—';
-}
-
-/** Сколько стоит собрать рецепт по рыночным ценам; что уже есть у игрока, не считаем. */
-export function craftCost(ctx, recipe) {
-  let total = 0;
-  const unknown = [];
-  for (const [id, n] of Object.entries(recipe || {})) {
-    if (ctx.has(id) && n === 1) continue;
-    const p = ctx.price(id);
-    if (p > 0) total += p * n; else unknown.push(id);
-  }
-  return { total, unknown };
 }
 
 /** Метод заработка из модуля цен (analysis.methods) по id. */
@@ -44,9 +33,6 @@ export const sortNext = next => next.filter(Boolean).sort((a, b) => b.priority -
 /** Сколько частей сета (HELMET/CHESTPLATE/LEGGINGS/BOOTS) есть у игрока. */
 export function pieces(ctx, base) {
   return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ctx.has(`${base}_${s}`)).length;
-}
-export function setPrice(ctx, base) {
-  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].reduce((s, p) => s + (ctx.has(`${base}_${p}`) ? 0 : ctx.price(tx`${base}_${p}`)), 0);
 }
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];

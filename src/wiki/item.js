@@ -1,6 +1,7 @@
 // Страница предмета вики из справочника (catalog): что это, статы и способности, требования, как получить, улучшения.
 // Чистая функция: справочник, живая цена (priceCard) и при желании игрок (для «у тебя»). Тексты — на сайте.
 import { waysFor } from './ways.js';
+import { dungeonReqKind } from '../catalog/gear.js';
 import { ru } from '../../i18n/msg.js';
 import { STAT_KEYS } from '../items-ru/lib/glossary.js';
 
@@ -18,6 +19,9 @@ export function statList(stats = {}, { keepAbilityDamage = false } = {}) {
   const rank = k => { const i = STAT_ORDER.indexOf(k); return i < 0 ? 999 : i; };
   return keys.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(k => ({ key: k, name: statName(k), value: stats[k] }));
 }
+
+/** «Catacombs 15 — в Dungeons, после превращения у Malik»: кому нужен уровень Catacombs (catalog/gear.js, dungeonReqKind) */
+const dungeonReqText = (text, kind) => (kind === 'convert' ? ru`${text} — в Dungeons, после превращения у Malik` : kind === 'old' ? ru`${text} — только у старых Dungeon item: превратить больше нельзя` : ru`${text} — только в Dungeons`);
 
 /** Урон способности с учётом Intelligence: damage × (1 + Int/100 × scaling) */
 export function abilityDamage(a, intelligence) {
@@ -91,8 +95,8 @@ export function itemPage(id, cat, opt = {}) {
     ironman, wiki: c.wiki || null,
     stats: statList(c.stats, { keepAbilityDamage: !(c.abilities || []).some(a => a.damage) }), gems: (c.gemSlots || []).map(g => ({ type: g.type, unlock: g.unlock || [] })),
     abilities, effects: c.effects || [], setBonus: c.setBonus || null,
-    // требования только для Dungeons (Catacombs у Superior Dragon и т. п.) — с пометкой: вне данжей вещь носят и без них
-    requires: [...(c.requires || []).map(r => checkReq(r, player)), ...(c.dungeonRequires || []).map(r => ({ ...checkReq(r, player), text: ru`${r.text || r.node} — только в Dungeons`, dungeon: true }))],
+    // Catacombs у Superior Dragon, Juju Shortbow и т. п. нужен только превращённой вещи и только в Dungeons — с пометкой: иначе её носят и без него
+    requires: [...(c.requires || []).map(r => checkReq(r, player)), ...(c.dungeonRequires || []).map(r => ({ ...checkReq(r, player), text: dungeonReqText(r.text || r.node, dungeonReqKind(c)), dungeon: true }))],
     ways: waysFor(id, cat).filter(w => !ironman || !['auction', 'bazaar'].includes(w.kind)),
     stars: starsOf(c.stars),
     upgradesTo: up.filter(e => e.from === `item:${id}`).map(e => ref(e.to.replace(/^item:/, ''))),

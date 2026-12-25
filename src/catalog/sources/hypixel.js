@@ -88,7 +88,10 @@ export function fromHypixel(h) {
   put('dungeonRequires', cata.filter(x => !reqs.some(r => r.node === x.node)));
   put('gemSlots', (h.gemstone_slots || []).map(s => ({ type: s.slot_type, unlock: (s.costs || []).map(costOf), requires: s.requirements || undefined })));
   put('stars', (h.upgrade_costs || []).map(step => step.map(costOf)));
-  if (h.dungeon_item) put('dungeon', { item: true, conversion: h.dungeon_item_conversion_cost ? { essence: h.dungeon_item_conversion_cost.essence_type, amount: h.dungeon_item_conversion_cost.amount } : undefined });
+  // item — вещь Dungeons сразу; conversion — обычная вещь, которую Malik (Dungeon Hub) превращает в Dungeon item за Essence, необратимо:
+  // без этого в Dungeons нет множителя Catacombs, а dungeonRequires действуют только после превращения (вики Dungeon_Items). Вместе в данных не бывают
+  const conv = h.dungeon_item_conversion_cost;
+  put('dungeon', { ...(h.dungeon_item ? { item: true } : {}), ...(conv ? { conversion: { essence: conv.essence_type, amount: conv.amount } } : {}) });
   put('salvage', (h.salvages || (h.salvage ? [h.salvage] : [])).map(s => s.essence_type ? { essence: s.essence_type, amount: s.amount } : { item: s.item_id, amount: s.amount }));
   if (h.prestige) put('prestige', { to: h.prestige.item_id, costs: (h.prestige.costs || []).map(costOf) });
   if (h.generator) put('minion', { type: h.generator, tier: h.generator_tier || null });

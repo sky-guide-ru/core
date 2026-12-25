@@ -45,7 +45,8 @@ test('броня класса: у мага нет Necromancer Lord — Wise Drag
   assert.equal(ladder('berserk').tiers[1].name, 'Shadow Assassin Armor');
   // сеты не с пути мага и танка (Superior Dragon, Shadow Assassin…) — не «прежний сет ступени» (alt), а сравнение по главному стату класса (swaps)
   assert.ok(!ladder('mage').tiers[0].alt);
-  assert.ok(!ladder('tank').tiers[0].alt);
+  // танку вики называет рядом с Old Dragon ещё Holy Dragon (armorAlt), а Adaptive в Dungeons не слабее (armorSame) — только они «прежние»
+  assert.deepEqual(ladder('tank').tiers[0].alt.map(t => t.set), ['HOLY_DRAGON', 'ADAPTIVE']);
   assert.ok(ladder('tank').swaps.some(s => s.set === 'SUPERIOR_DRAGON'));
   assert.ok(ladder('mage').swaps.some(s => s.set === 'SHADOW_ASSASSIN'));
   // у лучника сравнения нет: прежний сет ступени засчитан как раньше
@@ -145,7 +146,7 @@ test('«Что делать»: маг в Necromancer Lord или Superior Dragon
   assert.match(sup.why, /у Superior Dragon Armor \+100\./, sup.why);
 });
 
-test('«Что делать»: танку Shadow Assassin и Superior Dragon засчитаны за Old Dragon — дальше Necromancer Lord, старый сет остаётся для зачистки', () => {
+test('«Что делать»: танку Shadow Assassin и Superior Dragon засчитаны за Old Dragon — дальше Necromancer Lord, Shadow Assassin остаётся для зачистки', () => {
   // EHP = Health × (1 + Defense / 100): Shadow Assassin 735 × 4,3 ≈ 3 160 и Superior Dragon 450 × 7 = 3 150 — выше, чем у Old Dragon 450 × 6 = 2 700
   const f5 = step(as('tank', F5, 15));
   assert.equal(f5.title, 'Броня для данжей: Shadow Assassin Armor → Necromancer Lord Armor', 'не «→ Old Dragon»: он слабее');
@@ -155,7 +156,9 @@ test('«Что делать»: танку Shadow Assassin и Superior Dragon з�
   const sup = step(wear('tank', F6, 22, 'SUPERIOR_DRAGON'));
   assert.equal(sup.title, 'Броня для данжей: Superior Dragon Armor → Necromancer Lord Armor');
   assert.match(sup.why, /у Necromancer Lord Armor 930 Health и 780 Defense, у Superior Dragon Armor — 450 и 600\./, sup.why);
-  assert.ok(!sup.how.some(h => /можно продать/.test(h)), sup.how.join(' / '));
+  // для зачистки — сет Berserk, Archer или Mage (armor-facts.json → clearWith); Superior Dragon ни одному из них не по пути — его можно продать
+  assert.ok(sup.how.some(h => /^Старое снаряжение \(Superior Dragon Armor\) можно продать/.test(h)), sup.how.join(' / '));
+  assert.ok(!sup.how.some(h => /оставь для зачистки/.test(h)), sup.how.join(' / '));
 });
 
 test('«Что делать»: сет Wither без класса — цена Necron\'s Armor, который и советуется, а не самого дешёвого сета Wither', () => {

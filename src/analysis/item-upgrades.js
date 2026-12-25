@@ -17,6 +17,12 @@ import { buildUpgrades, nextUpgrade } from '../lib/acc-upgrades.js';
 import { SLOT_GEMS as GEM_SLOTS_ALLOWED, ROLE_GEMS, GEM_STAT, gemStat, statText } from '../calc/gems.js';
 import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
+import { dungeonConversion, scrollsFor, WITHER_SCROLLS } from '../catalog/gear.js';
+import { cataItemBonus, DUNGEON_ITEM_BUFF } from '../catalog/buffs.js';
+import { essenceBuyCata } from '../catalog/essence.js';
+import { placeClosed } from '../catalog/modes.js';
+import { profileMode } from '../lib/profile-mode.js';
+import { getCatalog } from '../plan/catalog-link.js';
 
 let upMemo = null;
 const upgradesFor = raw => (upMemo && upMemo.raw === raw ? upMemo : (upMemo = { raw, map: buildUpgrades(raw) })).map;
@@ -412,6 +418,42 @@ function costList(list = [], priceOf) {
   return { cost, parts };
 }
 
+/**
+ * Почти любую Essence на Bazaar продают только с Catacombs 20 (справочник, essenceBuyCata): до него цену в монетах не заплатить, Essence надо добыть.
+ * null — купить можно, своей хватает на need или счёт Essence неизвестен (страница вики); без рынка (Ironman) монет в плане и так нет.
+ */
+export function essenceWall(type, need, member) {
+  if (!member?.essence || profileMode(member.gameMode).market === false) return null;
+  const T = String(type).toUpperCase(), from = essenceBuyCata(T), cata = member.dungeons?.catacombs?.level || 0, have = member.essence[T] || 0;
+  if (cata >= from || have >= need) return null;
+  return tx`${title(T)} Essence на Bazaar продают с Catacombs ${from} (сейчас ${cata}), пока её надо добыть: нужно ${need.toLocaleString('ru-RU')}, есть ${have.toLocaleString('ru-RU')}`;
+}
+
+/**
+ * Обычный меч, лук или броня → Dungeon item у Malik. Без этого уровень Catacombs внутри Dungeons вещь не усиливает, а звезда даёт там
+ * +2% вместо +10%: у Juju Shortbow на Catacombs 15 разница в статах больше чем вдвое. Цена и нужный уровень — справочник (dungeonConversion).
+ * null — вещь не превращают, её тип не виден (нет лора: «уже DUNGEON или ещё нет» неизвестно), игрок в Dungeons не ходит или режим не пускает.
+ * ctx.cata — уровень Catacombs, если в member его нет (вики: у вещи игрока member собран под роль вещи).
+ */
+function dungeonizeStep(it, cls, ctx) {
+  const conv = dungeonConversion(it.id, getCatalog());
+  if (!conv || !typeFromLore(it.lore).type || !['melee', 'archer', 'mage', 'tank'].includes(cls.role) || placeClosed('island:dungeon_hub', ctx.member?.gameMode)) return null;
+  const dg = ctx.member?.dungeons, known = !!dg && (dg.floors != null || dg.masterFloors != null), cata = ctx.cata ?? dg?.catacombs?.level ?? 0;
+  const { star, starOther, cata: byLevel } = DUNGEON_ITEM_BUFF, head = { key: 'dungeonize', group: 'stars', title: 'Превратить в Dungeon item', target: 'Dungeon item', impact: 6 };
+  const why = known ? tx`в Dungeons статы вещи станут больше на ${cataItemBonus(cata)}% (бонус Catacombs ${cata}), а звезда даст там +${star}% вместо +${starOther}%`
+    : tx`в Dungeons статы вещи растут с уровнем Catacombs (на 50-м +${byLevel[50]}%), а звезда даёт там +${star}% вместо +${starOther}%`;
+  if (cls.dungeon) return { ...head, title: 'Dungeon item', current: 'да', done: true, cost: 0, parts: [], why };
+  if (known && !cata && !Object.values({ ...dg.floors, ...dg.masterFloors }).some(n => Number(n) > 0)) return null;
+  const id = tx`ESSENCE_${conv.essence}`, price = ctx.priceOf(id);
+  return {
+    ...head, current: 'обычная вещь', done: false, why,
+    cost: price ? conv.amount * price : null, parts: [{ id, count: conv.amount, price }],
+    note: tx`${conv.amount.toLocaleString('ru-RU')} ${title(conv.essence)} Essence у Malik в Dungeon Hub; обратно не превратить${conv.cata ? tx`, и в Dungeons вещь потом требует Catacombs ${conv.cata}` : ''}`,
+    // превращённую раньше срока вещь в Dungeons не надеть и не взять в руки, а обратной дороги нет
+    locked: known && cata < conv.cata ? tx`рано: в Dungeons превращённая вещь требует Catacombs ${conv.cata} (сейчас ${cata})` : essenceWall(conv.essence, conv.amount, ctx.member),
+  };
+}
+
 function starSteps(it, cls, ctx) {
   const ess = ctx.constants?.essencecosts?.[it.id];
   if (!ess?.type) return [];
@@ -420,8 +462,10 @@ function starSteps(it, cls, ctx) {
   const stars = Number(it.stars || 0);
   const steps = [];
   const essId = tx`ESSENCE_${String(ess.type).toUpperCase()}`;
-  // вики Stars: +2% за звезду; у Dungeon-вещей в Catacombs +10%
-  const starWhy = cls.dungeon ? 'каждая звезда: +10% к статам в Catacombs (+2% вне Dungeons)' : 'каждая звезда: +2% к статам';
+  // вики Stars: +2% за звезду; у Dungeon-вещей в Catacombs +10%. Вещь, которую можно превратить у Malik, до превращения звёздами не доводят
+  const plain = !cls.dungeon && !!dungeonConversion(it.id, getCatalog());
+  const starWhy = cls.dungeon ? 'каждая звезда: +10% к статам в Catacombs (+2% вне Dungeons)'
+    : plain ? 'каждая звезда: +2% к статам, а у Dungeon item в Catacombs +10%' : 'каждая звезда: +2% к статам';
   if (stars < maxNormal) {
     let n = 0, extra = 0; const parts = [];
     for (let i = stars + 1; i <= maxNormal; i++) {
@@ -430,10 +474,12 @@ function starSteps(it, cls, ctx) {
       extra += c.cost; parts.push(...c.parts);
     }
     const ep = ctx.priceOf(essId);
+    // не хватает даже на следующую звезду — шаг закрыт; хватает на часть звёзд — только сказать
+    const locked = essenceWall(ess.type, ess[stars + 1] || 0, ctx.member), wall = locked ? null : essenceWall(ess.type, n, ctx.member);
     steps.push({
       key: 'stars', group: 'stars', title: tx`Звёзды ${'✪'.repeat(maxNormal)} (${maxNormal})`, current: tx`${stars} из ${maxNormal}`, target: String(maxNormal), done: false,
-      cost: ep ? n * ep + extra : null, parts: [{ id: essId, count: n, price: ep }, ...parts], impact: 1.2 * (maxNormal - stars),
-      note: tx`${n.toLocaleString('ru-RU')} эссенции ${ess.type}`, why: starWhy,
+      cost: ep ? n * ep + extra : null, parts: [{ id: essId, count: n, price: ep }, ...parts], impact: (plain ? 0.4 : 1.2) * (maxNormal - stars),
+      note: tx`${n.toLocaleString('ru-RU')} эссенции ${ess.type}${wall ? tx`. ${wall}` : ''}`, why: starWhy, locked,
     });
   } else steps.push({ key: 'stars', group: 'stars', title: tx`Звёзды ${'✪'.repeat(maxNormal)} (${maxNormal})`, current: tx`${stars} из ${maxNormal}`, target: String(maxNormal), done: true, cost: 0, parts: [], impact: 3, why: starWhy });
   // Мастер-звёзды (красные ➊–➎): только у Dungeon-вещей с 5 обычными звёздами (вики «First Master Star»: «used with Dungeon items»);
@@ -508,8 +554,6 @@ function gemSteps(it, cls, ctx) {
 
 // ---------- Прочие улучшения ----------
 
-const NECRON_BLADES = new Set(['HYPERION', 'VALKYRIE', 'SCYLLA', 'ASTRAEA', 'NECRON_BLADE']);
-const SCROLLS = [['IMPLOSION_SCROLL', 'Implosion'], ['SHADOW_WARP_SCROLL', 'Shadow Warp'], ['WITHER_SHIELD_SCROLL', 'Wither Shield']];
 const DRILL_MODULE_OPTIONS = ['GOBLIN_OMELETTE_BLUE_CHEESE', 'GOBLIN_OMELETTE_SUNNY_SIDE'];
 const DRILL_PARTS = [
   ['engine', /DRILL_ENGINE/, 'AMBER_POLISHED_DRILL_ENGINE', 'Двигатель бура'],
@@ -555,9 +599,7 @@ function extraSteps(it, cls, ctx) {
   if (cls.kind === 'weapon' && cls.role !== 'mage') s.push({ ...simple('aow', 'books', 'The Art of War', partCount(it, 'THE_ART_OF_WAR'), 1, 'THE_ART_OF_WAR', ctx, 3), why: '+5 силы' });
   if (cls.kind === 'armor') s.push({ ...simple('aop', 'books', 'The Art of Peace', partCount(it, 'THE_ART_OF_PEACE'), 1, 'THE_ART_OF_PEACE', ctx, 2), why: '+40 здоровья' });
   if (cls.kind === 'weapon') s.push(simple('stats_book', 'books', 'Book of Stats (счётчик убийств)', partCount(it, 'BOOK_OF_STATS'), 1, 'BOOK_OF_STATS', ctx, 0.3));
-  if (NECRON_BLADES.has(it.id)) {
-    for (const [id, name] of SCROLLS) s.push({ ...simple(tx`scroll:${id}`, 'core', tx`Свиток ${name}`, partCount(it, id), 1, id, ctx, 8), why: id === 'IMPLOSION_SCROLL' ? 'основной урон Wither Impact' : 'нужен для Wither Impact' });
-  }
+  for (const id of scrollsFor(it.id)) s.push({ ...simple(tx`scroll:${id}`, 'core', tx`Свиток ${WITHER_SCROLLS.scrolls[id]}`, partCount(it, id), 1, id, ctx, 8), why: id === 'IMPLOSION_SCROLL' ? 'основной урон Wither Impact' : 'нужен для Wither Impact' });
   if (it.id === 'ASPECT_OF_THE_VOID') {
     s.push({ ...simple('ethermerge', 'core', 'Etherwarp Conduit (телепорт по Shift+ПКМ)', partCount(it, 'ETHERWARP_CONDUIT'), 1, 'ETHERWARP_CONDUIT', ctx, 8) });
     s.push(simple('tuner', 'books', 'Transmission Tuner ×4', partCount(it, 'TRANSMISSION_TUNER'), 4, 'TRANSMISSION_TUNER', ctx, 1.5));
@@ -666,6 +708,7 @@ export function planItemUpgrades(it, ctx) {
   const cls = classify(it, neuItem, ctx.member);
   const steps = [
     reforgeStep(it, cls, ctx),
+    dungeonizeStep(it, cls, ctx),
     ...starSteps(it, cls, ctx),
     ...enchantSteps(it, cls, ctx),
     ...gemSteps(it, cls, ctx),

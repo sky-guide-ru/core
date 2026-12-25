@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { unitIndex } from '../src/lib/num-units.js';
 import { fmtCoins } from '../src/items-ru/lib/glossary.js';
 import { fmtCoins as advisorCoins } from '../src/advisor/lib/util.js';
+import { fmtCoins as guideCoins } from '../src/guides/combat/util.js';
 import { short } from '../src/guides/gathering-util.js';
 
 const nb = s => String(s).replace(/ | /g, ' ');
 
 test('единица выбирается после округления: не «1 000 тыс.», а «1 млн»', () => {
-  for (const f of [fmtCoins, advisorCoins]) {
+  for (const f of [fmtCoins, advisorCoins, guideCoins]) {
     assert.equal(nb(f(999_960)), '1 млн');
     assert.equal(nb(f(999_940)), '999,9 тыс.');
     assert.equal(nb(f(1_020_000)), '1,02 млн');

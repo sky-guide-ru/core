@@ -4,7 +4,7 @@
 //   kuudra:<тир> (пройден хоть раз)   rep:any:<N> (в любой фракции)   hotm:<ур>   mp:<N>   money:<N> (на руках и в банке)
 //   island:<id> — доступ: выполнены все требования из графа (посещение по профилю не видно)
 //   ms:<id> — именованные узлы из `MILESTONES`
-import { collTier } from '../collections/index.js';
+import { collTier, tiersOf } from '../collections/index.js';
 import { visitedAreas } from '../rift/index.js';
 import CRIMSON from '../catalog/data/crimson-facts.json' with { type: 'json' };
 import { MILESTONES, requirementOf } from './graph.js';
@@ -83,8 +83,9 @@ export function stateOf(ctx, id) {
     case 'catacombs': return counter('catacombs', num(m.dungeons?.catacombs?.level), num(p[1]));
     case 'floor': {
       const master = p[1][0] === 'M';
-      const n = p[1].slice(1);
-      return flag('floor', num((master ? m.dungeons?.masterFloors : m.dungeons?.floors)?.[n]) > 0);
+      const n = p[1].slice(1), runs = (master ? m.dungeons?.masterFloors : m.dungeons?.floors) || {};
+      // Entrance — вход в Dungeons: кто прошёл этаж выше, тому он открыт, даже если сам Entrance не пройден
+      return flag('floor', num(runs[n]) > 0 || (p[1] === 'F0' && Object.entries(runs).some(([k, v]) => /^[1-7]$/.test(k) && num(v) > 0)));
     }
     case 'slayer_boss': {
       const kills = m.slayers?.[p[1]]?.kills || {};
@@ -106,9 +107,10 @@ export function stateOf(ctx, id) {
       return flag('island', !req || req.needs.every(n => needDone(ctx, n)));
     }
     case 'sb': return counter('sb', num(m.sbLevel), num(p[1]));
-    case 'collection': { // collection:<ID>:<тир> — порог тира из opts.collectionTiers (ресурс Hypixel); без порогов не засчитываем
-      const th = ctx.opts?.collectionTiers?.[p[1]]?.[num(p[2]) - 1];
-      const c = collTier(m, p[1], ctx.opts?.collectionTiers?.[p[1]] || []);
+    case 'collection': { // collection:<ID>:<тир> (SAND-1 — это SAND:1): пороги из opts.collectionTiers (ресурс Hypixel), страница плана их не передаёт — тот же ресурс в collections
+      const cid = p[1].replace('-', ':'), tiers = ctx.opts?.collectionTiers?.[cid] || tiersOf(cid);
+      const th = tiers[num(p[2]) - 1];
+      const c = collTier(m, cid, tiers);
       const done = th != null && (c?.tier || 0) >= num(p[2]);
       const have = done ? Math.max(c.amount, th) : c?.seen ? c.amount : null; // открытый тир — порог пройден, даже если числа не видно
       return { done, have, need: th ?? null, kind: 'collection' };

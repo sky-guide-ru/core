@@ -2,8 +2,12 @@
 // своих данных нет: названия — nodeLabel/title узлов, способы — sourcesFor, этап — labels.stage/path (stage.js), поиск — items-ru.
 import { sourcesFor } from './modes.js';
 import { nodeLabel } from './labels.js';
+import { essenceBuyCata } from './essence.js';
+import { dungeonReqKind } from './gear.js';
+import { prettyId } from '../names.js';
 import { searchItems } from '../items-ru/index.js';
 
+const DUNGEON_REQ = { item: 'Только в Dungeons', convert: 'Только как Dungeon item (после превращения у Malik)', old: 'Только у старых копий Dungeon item (превратить больше нельзя)' };
 const strip = s => String(s ?? '').replace(/§./g, '');
 const pct = c => (c == null ? '' : `${+(c * 100).toFixed(c < 0.001 ? 4 : 2)}%`);
 const norm = s => strip(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
@@ -80,6 +84,7 @@ export function sourceLine(cat, s) {
     by && `с ${by}`, inputs && `из ${inputs}`, s.coins != null && `${s.coins.toLocaleString('en')} coins`,
     s.chance != null && `шанс ${s.chanceText || pct(s.chance)}`, s.count > 1 && `×${s.count}`,
     s.essence?.length && `essence: ${s.essence.map(e => `${e.amount} ${e.type}`).join(', ')}`,
+    s.kills && `${s.kills} побед над ${s.boss} (Boss Collection ${s.tier}), один раз`,
     s.text && strip(s.text), ...REQ_KEYS.filter(k => s[k] != null && typeof s[k] !== 'object').map(k => `${k}: ${strip(s[k])}`),
   ].filter(Boolean);
   return `${s.kind}${bits.length ? ' — ' + bits.join(' · ') : ''}  (${s.from || '?'})`;
@@ -111,7 +116,10 @@ export function factCard(cat, id, { gameMode, edgeCap = 12 } = {}) {
     if (lb.path) L.push(`Путь добычи: ${lb.path.how} → ${lb.path.gate}${lb.path.hours ? `, ~${lb.path.hours} ч` : ''}${lb.path.why?.length ? ` (${lb.path.why.join('; ')})` : ''}${lb.prov?.stage ? ` · prov: ${lb.prov.stage}, conf ${lb.conf}` : ''}`);
     if (c.noSource) L.push(`Нет способа получения: ${c.noSource}`);
     if (c.requires?.length) L.push(`Требования: ${c.requires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);
-    if (c.dungeonRequires?.length) L.push(`Только в Dungeons: ${c.dungeonRequires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);
+    if (c.dungeonRequires?.length) L.push(`${DUNGEON_REQ[dungeonReqKind(c)]}: ${c.dungeonRequires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);
+    if (c.dungeon?.conversion) L.push(`Dungeon item: превращает Malik (Dungeon Hub) за ${c.dungeon.conversion.amount} ${prettyId(`ESSENCE_${c.dungeon.conversion.essence}`)}, необратимо`);
+    const buyCata = /^ESSENCE_/.test(id) ? essenceBuyCata(id.slice(8)) : 0;
+    if (buyCata) L.push(`Bazaar: купить можно с Catacombs ${buyCata} (вики Essence, Trivia)`);
     if (Object.keys(c.stats || {}).length) L.push(`Статы: ${Object.entries(c.stats).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     if (c.effects?.length) L.push(`Описание: ${c.effects.map(strip).join(' ').slice(0, 400)}`);
     if (c.npcSell != null) L.push(`NPC скупает: ${Number(c.npcSell).toLocaleString('en')} coins`);
