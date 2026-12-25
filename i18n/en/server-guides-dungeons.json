@@ -13,13 +13,6 @@
  "Catacombs {0} → {1}: откроет M{2}": "Catacombs {0} → {1}: unlocks M{2}",
  "До {0} уровня осталось {1} опыта.{2} Быстрее всего — {3} на S+ своим классом.": "{1} XP left to level {0}.{2} Fastest is {3} at S+ with your class.",
  " Ещё нужна победа на M{0}.": " Also needs an M{0} win.",
- "Terminator: требование Enderman 7 у тебя уже есть{0}": "Terminator: you already meet the Enderman 7 requirement{0}",
- ", цена ~{0}": ", price ~{0}",
- "Главное оружие лучника в M-этажах.{0} Сейчас у тебя {1}.": "The main archer weapon on M floors.{0} You now have {1}.",
- " Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~{0}.": " Crafted from Judgement Core, Null Blade, Braided Griffin Feather etc., ~{0} at current prices.",
- "нет лука из списка": "no bow from the list",
- "Подними Enderman Slayer до 7 для Terminator (сейчас {0})": "Raise Enderman Slayer to 7 for the Terminator (now {0})",
- "Без этого Terminator нельзя использовать.": "You can't use the Terminator without it.",
  "Прокачай свой сет Wither — {0}{1}": "Upgrade your Wither set: {0}{1}",
  "Ты уже в полном сете: бонус Witherborn 4/4 работает при любой смеси частей Necron, Storm, Goldor, Maxor и Wither, так что собирать «недостающие части» не нужно.{0}": "You already have a full set: the Witherborn 4/4 bonus works with any mix of Necron, Storm, Goldor, Maxor and Wither pieces, so there's no need to collect \"missing pieces\".{0}",
  " Дальше: {0}.": " Next: {0}.",
@@ -130,5 +123,6 @@
  "Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.": "Pick a class: its weapons, armor and individual pieces for the Catacombs from the first floors to F7. ✓ means you already have it. Only the selected class gets full XP; the others get a little, and only if someone in the party plays that class.",
  "Средний уровень классов даёт SkyBlock XP и награды. Невыбранный класс растёт медленно: понемногу и только если им играет кто-то из группы.": "The average class level gives SkyBlock XP and rewards. An unselected class grows slowly: a little at a time, and only if someone in the party plays it.",
  "Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.": "Pick a class to see its weapons, armor and single pieces for Catacombs from the early floors to F7. ✓ means you already own it. Only the selected class gets full experience, the others get 25%.",
- "Забрать можно один сундук, поэтому «чистыми за заход» — если каждый раз на S+ брать самый выгодный: вещи и Essence по ценам прямо сейчас минус цена открытия. В плитке — сколько из этой суммы приносит сундук: его открывают, когда он выгоднее остальных. Редкие вещи падают не каждый раз: на короткой дистанции выйдет меньше.": "You can take only one chest, so “net per run” means always taking the best one on S+: items and Essence at live prices minus the opening cost. Each tile shows how much of that total the chest brings: it is opened when it beats the others. Rare items don't drop every time, so a short streak will earn less."
+ "Забрать можно один сундук, поэтому «чистыми за заход» — если каждый раз на S+ брать самый выгодный: вещи и Essence по ценам прямо сейчас минус цена открытия. В плитке — сколько из этой суммы приносит сундук: его открывают, когда он выгоднее остальных. Редкие вещи падают не каждый раз: на короткой дистанции выйдет меньше.": "You can take only one chest, so “net per run” means always taking the best one on S+: items and Essence at live prices minus the opening cost. Each tile shows how much of that total the chest brings: it is opened when it beats the others. Rare items don't drop every time, so a short streak will earn less.",
+ "Следующее оружие — {0}: {1}": "Next weapon — {0}: {1}"
 }

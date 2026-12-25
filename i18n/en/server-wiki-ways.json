@@ -16,5 +16,7 @@
  "Все 18 видов и личный шанс — в гайде Trophy Fish": "All 18 species and your own chance are in the Trophy Fish guide",
  "Гейзер каждые 10 минут переходит в одну из этих точек.": "The geyser moves to one of these points every 10 minutes.",
  "Зона не важна: клюёт в любой лаве Crimson Isle.": "Any zone works: it bites in any lava on the Crimson Isle.",
- "Координаты — ориентир: точная зона видна на табло справа.": "The coordinates are a landmark: the exact zone is shown on the sidebar."
+ "Координаты — ориентир: точная зона видна на табло справа.": "The coordinates are a landmark: the exact zone is shown on the sidebar.",
+ "{0} побед над боссом этажа, {1}–{2}. Награда Boss Collection, у каждого босса своя: забрать можно один раз.": "{0} wins over the floor boss, {1}–{2}. A Boss Collection reward, one per boss: it can be claimed once.",
+ "{0} побед над {1} ({2}). Награда Boss Collection: забрать можно один раз.": "{0} wins over {1} ({2}). A Boss Collection reward: it can be claimed once."
 }

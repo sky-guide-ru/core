@@ -83,8 +83,9 @@ export function stateOf(ctx, id) {
     case 'catacombs': return counter('catacombs', num(m.dungeons?.catacombs?.level), num(p[1]));
     case 'floor': {
       const master = p[1][0] === 'M';
-      const n = p[1].slice(1);
-      return flag('floor', num((master ? m.dungeons?.masterFloors : m.dungeons?.floors)?.[n]) > 0);
+      const n = p[1].slice(1), runs = (master ? m.dungeons?.masterFloors : m.dungeons?.floors) || {};
+      // Entrance — вход в Dungeons: кто прошёл этаж выше, тому он открыт, даже если сам Entrance не пройден
+      return flag('floor', num(runs[n]) > 0 || (p[1] === 'F0' && Object.entries(runs).some(([k, v]) => /^[1-7]$/.test(k) && num(v) > 0)));
     }
     case 'slayer_boss': {
       const kills = m.slayers?.[p[1]]?.kills || {};

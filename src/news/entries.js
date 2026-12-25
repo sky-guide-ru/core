@@ -14,6 +14,29 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-class-weapon', date: '2026-12-25', kind: 'fix', title: 'Оружие для Dungeons под класс',
+    items: [
+      '[План](roadmap) подбирает оружие по классу, пройденным этажам и деньгам: первый меч — Super Cleaver.',
+      'Путь оружия каждого класса — в гайде [Dungeons](guides/dungeons#classes).',
+      'Hyper и Giant Cleaver советуются обменом у Ophelia в Dungeon Hub: так дешевле, чем на Auction House.',
+    ],
+  },
+  {
+    id: '2026-12-25-malik', date: '2026-12-25', kind: 'new', title: 'Dungeon item: что превратить у Malik',
+    items: [
+      'Драконья броня, Juju Shortbow и ещё больше сотни вещей после превращения у Malik сильнее в Dungeons.',
+      '[План](roadmap) напоминает превратить снаряжение, называет цену в Essence и нужный уровень Catacombs.',
+      'Танку советуется Reaper Mask после превращения, хилеру — Mender Crown: Mending у него больше.',
+      'Покупка Essence на Bazaar советуется только с Catacombs 20: раньше она закрыта.',
+    ],
+  },
+  {
+    id: '2026-12-25-first-armor', date: '2026-12-25', kind: 'fix', title: 'Первая броня без долгих накоплений',
+    items: [
+      '[План](roadmap) советует новичку крафт Hardened Diamond Armor, а броню дракона — следующей целью.',
+    ],
+  },
+  {
     id: '2026-12-25-chain', date: '2026-12-25', kind: 'fix', title: 'Без рынка — по цепочке крафтов',
     items: [
       'На Ironman, Stranded и Bingo [план](roadmap) начинает со ступени, из которой крафтят следующую.',

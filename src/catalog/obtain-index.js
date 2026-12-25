@@ -9,7 +9,7 @@ const strip = s => String(s || '').replace(/§./g, '').trim();
 const neuId = id => String(id || '').replace(/:(\d+)$/, '-$1');
 const part = x => ({ id: neuId(x.id), count: x.count });
 // Шанс дропа из NEU по-русски: «.01% per Summoning Eye» → «0,01% за каждый Summoning Eye»
-const pctOf = v => v.toLocaleString('ru-RU', { maximumFractionDigits: v >= 1 ? 2 : 4 });
+const pctOf = v => v.toLocaleString('ru-RU', v > 0 && v < 0.001 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: v >= 1 ? 2 : 4 });
 export const chanceRu = c => {
   if (!c) return null;
   const s = String(c).replace(/(\d*\.\d+)(?=\s*%)/g, x => pctOf(Number(x))), m = /^(.*?)\s+per\s+(.+)$/i.exec(s);
@@ -54,9 +54,9 @@ export function indexFromCatalog(cat) {
       const rn = strip(s.mobName);
       let name = rn && !/^[a-z]/.test(rn) ? rn : m.name;
       if (s.kind === 'dungeon_chest' && /^floor:M/.test(s.where || '') && !/Master Mode/i.test(name)) name += ' (Master Mode)';
-      const chance = s.chanceText ? chanceRu(s.chanceText) : s.chance != null ? `${+(s.chance * 100).toFixed(3)}%` : null;
+      const chance = chanceRu(s.chanceText || (s.chance != null ? `${+(s.chance * 100).toFixed(3)}%` : null));
       for (const level of s.levels?.length ? s.levels : [s.level ?? m.level ?? null]) {
-        push(idx.drops, out, { mob: s.by, name, level: level || null, chance, panorama: m.panorama || null, coins: m.coins || 0, amount, chest: s.kind === 'dungeon_chest' ? s.chest || null : null, ...(s.chests ? { chests: s.chests, prov: s.prov || null } : {}) });
+        push(idx.drops, out, { mob: s.by, name, level: level || null, chance, panorama: m.panorama || null, coins: m.coins || 0, amount, chest: s.kind === 'dungeon_chest' ? s.chest || null : null, ...(s.chests ? { chests: s.chests, prov: s.prov || null, where: s.where || null } : {}) });
       }
     }
   }

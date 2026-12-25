@@ -866,17 +866,8 @@
   "item:BONZO_STAFF": {
    "icon": "BONZO_STAFF"
   },
-  "item:MIDAS_STAFF": {
-   "icon": "MIDAS_STAFF"
-  },
   "item:HYPERION": {
    "icon": "HYPERION"
-  },
-  "item:LIVID_DAGGER": {
-   "icon": "LIVID_DAGGER"
-  },
-  "item:GIANTS_SWORD": {
-   "icon": "GIANTS_SWORD"
   },
   "item:DARK_CLAYMORE": {
    "icon": "DARK_CLAYMORE"

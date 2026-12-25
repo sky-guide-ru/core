@@ -1,6 +1,5 @@
 {
  "купить у NPC {0}": "buy from NPC {0}",
- "скрафтить: {0}{1}{2}": "craft: {0}{1}{2}",
  " (нужно: {0})": " (requires: {0})",
  "сделать в Forge: {0}": "make in the Forge: {0}",
  "выпадает с {0}{1}{2}": "drops from {0}{1}{2}",
@@ -9,5 +8,15 @@
  "обменять у NPC {0} (SkyBlock Menu → Island NPCs, условие: {1})": "trade with NPC {0} (SkyBlock Menu → Island NPCs, requirement: {1})",
  "в режиме {0} не добыть: все способы — там, куда режим не пускает": "cannot be obtained in {0} mode: all ways are in places the mode does not allow",
  "обменять у жителя (Villager) своего острова: {0}{1}": "trade with a Villager on your island: {0}{1}",
- " (нужен житель {0}-го уровня)": " (needs a level {0} villager)"
+ " (нужен житель {0}-го уровня)": " (needs a level {0} villager)",
+ ", есть ещё {0} {1}": ", {0} more {1}",
+ "способ": "way",
+ "способа": "ways",
+ "способов": "ways",
+ "; наверняка — за {0} {1} над {2} (Boss Collection), один раз": "; guaranteed once for {0} {1} over {2} (Boss Collection)",
+ "победу": "win",
+ ", есть и на {0}": ", also on {0}",
+ "в сундуке {0} на {1}: шанс {2} за забег, сундук стоит {3} монет{4}{5}": "in the {0} on {1}: {2} chance per run, the chest costs {3} coins{4}{5}",
+ "в сундуках {0}: шанс части за забег от {1} до {2}, сундук стоит {3} монет{4}": "in {0} chests: {1} to {2} chance per piece each run, a chest costs {3} coins{4}",
+ "скрафтить: {0}{1}": "craft: {0}{1}"
 }

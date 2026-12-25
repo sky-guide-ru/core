@@ -1,5 +1,5 @@
 {
- "_comment": "Лестницы снаряжения: тиры от слабого к сильному. Для брони указывается set (префикс id), предмет считается полученным при 3+ частях сета; для оружия/инструментов — ids (любой из них). stage — этап, на котором ветка важна. ID проверены по репозиторию NEU.",
+ "_comment": "Лестницы снаряжения: тиры от слабого к сильному. Для брони указывается set (префикс id), предмет считается полученным при 3+ частях сета; для оружия/инструментов — ids (любой из них; советуем первый, который игрок может взять). also — вещи того же уровня, которые засчитывают ступень, но советом не идут (Livid Dagger и Shadow Fury за Giant Cleaver). weaker — оружие класса слабее ступени (Dragon Shortbow): её не засчитывает, но это то, с чем игрок ходит («X → Y»). keep — вещь прошлой ступени, которую не продают, и зачем она; pet — питомец, с которым вещь раскрывается (id;редкость); notes — заметки других вещей ступени, tip — подсказка к шагу. classes у лестницы и у ступени — классы Dungeons, которым она по пути; with — что докупить к вещи, чтобы работала её способность; src — страница вики. stage — этап, на котором ветка важна. ID проверены по репозиторию NEU.",
  "ladders": [
   {
    "id": "starter-armor",
@@ -61,26 +61,39 @@
     "archer"
    ],
    "titleRu": "Оружие лучника для данжей",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Archer_Guide",
    "tiers": [
     {
      "ids": [
-      "MACHINE_GUN_BOW",
+      "MACHINE_GUN_BOW"
+     ],
+     "weaker": [
+      "DRAGON_SHORTBOW"
+     ],
+     "name": "Machine Gun Shortbow",
+     "note": "дешёвый Shortbow до F4: Rapid Fire 8 секунд пускает по 5 стрел в секунду (70% урона, перезарядка 100 секунд)",
+     "tip": "Вики советует новичку до Juju Shortbow играть за Berserk: лучник раскрывается только с ним"
+    },
+    {
+     "ids": [
       "ITEM_SPIRIT_BOW"
      ],
-     "name": "Machine Gun Shortbow / Spirit Shortbow",
-     "note": "стартовые луки для F4–F6"
+     "also": [
+      "LAST_BREATH"
+     ],
+     "src": "https://hypixelskyblock.minecraft.wiki/w/Spirit_Shortbow",
+     "name": "Spirit Shortbow",
+     "note": "Damage 210 и Strength 100, но стреляет реже других Shortbow: раз в 0,75 секунды"
     },
     {
      "ids": [
       "JUJU_SHORTBOW",
-      "LAST_BREATH"
+      "MOSQUITO_BOW"
      ],
-     "name": "Juju Shortbow / Last Breath",
-     "note": "закрывают F7 и первые Master-этажи",
-     "req": {
-      "slayer": "enderman",
-      "level": 5,
-      "orFloor": 5
+     "name": "Juju Shortbow",
+     "note": "основной лук до Terminator: два выстрела в секунду, каждый задевает до 3 мобов",
+     "notes": {
+      "MOSQUITO_BOW": "Damage 319 и Strength 151, два выстрела в секунду"
      }
     },
     {
@@ -88,11 +101,7 @@
       "TERMINATOR"
      ],
      "name": "Terminator",
-     "note": "лучшее оружие лучника для F7 и всего Master Mode",
-     "req": {
-      "slayer": "enderman",
-      "level": 7
-     }
+     "note": "лучший лук: 3 стрелы за выстрел. Crit Chance он делит на 4 — нужно 400%"
     }
    ]
   },
@@ -102,44 +111,70 @@
    "kind": "weapon",
    "style": "mage",
    "classes": [
-    "mage",
-    "healer"
+    "mage"
    ],
    "titleRu": "Оружие мага для данжей",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide",
    "tiers": [
+    {
+     "ids": [
+      "CRYPT_DREADLORD_SWORD"
+     ],
+     "name": "Dreadlord Sword",
+     "note": "первое оружие мага за копейки: череп на 500 урона за 40 маны, хватает до F2",
+     "tip": "Вики советует до F4 играть за Berserk (первый меч — Super Cleaver): маг раскрывается со Spirit Sceptre"
+    },
     {
      "ids": [
       "BONZO_STAFF"
      ],
+     "also": [
+      "FROZEN_SCYTHE",
+      "GLACIAL_SCYTHE"
+     ],
      "name": "Bonzo's Staff",
-     "note": "ранний маг"
+     "note": "шары взрываются и бьют сразу группу мобов: до 1 000 урона за 90 маны",
+     "tip": "Вики советует до F4 играть за Berserk (первый меч — Super Cleaver): маг раскрывается со Spirit Sceptre"
     },
     {
      "ids": [
       "BAT_WAND"
      ],
      "name": "Spirit Sceptre",
-     "note": "после Floor 4: крафт из 3 Spirit Wing и 6 Enchanted Lapis Lazuli Block"
+     "note": "300 Intelligence и летучая мышь, которая взрывается по площади: главное оружие мага с F4"
     },
     {
      "ids": [
+      "YETI_SWORD"
+     ],
+     "also": [
+      "MIDAS_STAFF",
       "NECRON_BLADE"
      ],
-     "name": "Necron's Blade (Unrefined)",
-     "note": "основа для Hyperion; сам клинок — Necron's Handle (F7) и 24 Wither Catalyst",
-     "req": {
-      "floor": 7
+     "name": "Yeti Sword",
+     "note": "бросает глыбу земли: до 15 000 урона по площади. С питомцем Baby Yeti вики зовёт его дешёвой заменой Hyperion",
+     "tip": "Питомец Baby Yeti 100-го уровня даёт мечу +100 Intelligence и вдвое быстрее его перезаряжает (Epic и Legendary), Mythic — +150 и вчетверо быстрее",
+     "pet": "BABY_YETI;4",
+     "keep": {
+      "BAT_WAND": "им удобнее зачищать комнаты, а Yeti Sword сильнее по мини-боссам"
      }
     },
     {
      "ids": [
-      "HYPERION",
+      "HYPERION"
+     ],
+     "also": [
       "ASTRAEA",
       "SCYLLA",
       "VALKYRIE"
      ],
-     "name": "Hyperion (или другой меч из Necron's Blade со свитками)",
-     "note": "топ для мага и зачистки мобов"
+     "with": [
+      "IMPLOSION_SCROLL",
+      "WITHER_SHIELD_SCROLL",
+      "SHADOW_WARP_SCROLL"
+     ],
+     "name": "Hyperion",
+     "note": "лучшее оружие мага: с тремя свитками Wither Impact переносит вперёд, бьёт по площади и даёт щит"
     }
    ]
   },
@@ -149,40 +184,114 @@
    "kind": "weapon",
    "style": "melee",
    "classes": [
-    "berserk"
+    "berserk",
+    "tank",
+    "healer"
    ],
-   "titleRu": "Оружие ближнего боя для данжей",
+   "titleRu": "Оружие для данжей",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Berserk_Guide",
    "tiers": [
     {
      "ids": [
+      "SUPER_CLEAVER"
+     ],
+     "also": [
+      "ASPECT_OF_THE_DRAGON"
+     ],
+     "name": "Super Cleaver",
+     "note": "дешёвый первый меч без требований: часть урона получают все враги в 3 блоках"
+    },
+    {
+     "ids": [
+      "HYPER_CLEAVER"
+     ],
+     "also": [
+      "FLOWER_OF_TRUTH"
+     ],
+     "name": "Hyper Cleaver",
+     "note": "бьёт в 2–3 раза сильнее Super Cleaver и задевает врагов в 4 блоках"
+    },
+    {
+     "ids": [
+      "GIANT_CLEAVER"
+     ],
+     "also": [
       "LIVID_DAGGER",
       "SHADOW_FURY"
      ],
-     "name": "Livid Dagger / Shadow Fury",
-     "note": "ближний бой с F5",
-     "req": {
-      "floor": 5
-     }
+     "name": "Giant Cleaver",
+     "note": "бьёт примерно в полтора раза сильнее Hyper Cleaver, задевает врагов в 5 блоках и не уступает более дорогой Shadow Fury"
     },
     {
      "ids": [
+      "BOUQUET_OF_LIES"
+     ],
+     "also": [
+      "JUJU_SHORTBOW",
+      "MOSQUITO_BOW",
       "GIANTS_SWORD"
      ],
-     "name": "Giant's Sword",
-     "note": "основной меч Berserk для F7 и Master Mode",
-     "req": {
-      "floor": 6
+     "name": "Bouquet of Lies",
+     "note": "300 Strength, а правый клик пускает 3 розы, каждая бьёт до 5 врагов: основное оружие до F7 включительно"
+    },
+    {
+     "ids": [
+      "TERMINATOR",
+      "DARK_CLAYMORE"
+     ],
+     "also": [
+      "HYPERION",
+      "ASTRAEA",
+      "SCYLLA",
+      "VALKYRIE"
+     ],
+     "classes": [
+      "berserk"
+     ],
+     "name": "Terminator",
+     "note": "лучший лук: 3 стрелы за выстрел, в Master Mode вики ставит его выше мечей. Crit Chance он делит на 4 — нужно 400%",
+     "notes": {
+      "DARK_CLAYMORE": "сильнейший меч берсерка: Damage 500, Strength и Crit Damage по 100"
      }
     },
     {
      "ids": [
-      "DARK_CLAYMORE"
+      "ASTRAEA",
+      "TERMINATOR"
      ],
-     "name": "Dark Claymore",
-     "note": "сильнейший меч Berserk, после M7",
-     "req": {
-      "masterFloor": 7
+     "also": [
+      "DARK_CLAYMORE",
+      "HYPERION",
+      "SCYLLA",
+      "VALKYRIE"
+     ],
+     "classes": [
+      "tank"
+     ],
+     "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide",
+     "name": "Astraea",
+     "note": "меч из Necron's Blade с 250 Defense: урон и живучесть сразу",
+     "notes": {
+      "TERMINATOR": "лучший лук: 3 стрелы за выстрел, в Master Mode вики ставит его выше мечей. Crit Chance он делит на 4 — нужно 400%"
      }
+    },
+    {
+     "ids": [
+      "TERMINATOR"
+     ],
+     "also": [
+      "DARK_CLAYMORE",
+      "HYPERION",
+      "ASTRAEA",
+      "SCYLLA",
+      "VALKYRIE"
+     ],
+     "classes": [
+      "healer"
+     ],
+     "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Healer_Guide",
+     "name": "Terminator",
+     "note": "лучший лук: 3 стрелы за выстрел, в Master Mode вики ставит его выше мечей. Crit Chance он делит на 4 — нужно 400%"
     }
    ]
   },

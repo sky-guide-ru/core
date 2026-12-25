@@ -2,9 +2,11 @@
 import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { CLASSES } from '../../i18n/ru.js';
-import { MASTER_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, RECIPES, CLASS_PARTS } from './combat/data.js';
-import { fmtCoins, plural, num, priceText, craftCost, methodText, sortNext, pieces, setPrice, nice } from './combat/util.js';
+import { MASTER_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, CLASS_PARTS } from './combat/data.js';
+import { fmtCoins, plural, num, priceText, methodText, sortNext, pieces, setPrice, nice } from './combat/util.js';
 import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
+import { weaponNext } from '../advisor/lib/rules/gear.js';
+import { classWeaponPath } from '../catalog/armor.js';
 import { planItemUpgrades } from '../analysis/item-upgrades.js';
 import { masterReadiness } from '../calc/power.js';
 import { FLOOR_CATA } from '../catalog/nodes/progress.js';
@@ -65,17 +67,12 @@ export function build(m, ctx) {
     next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет M${nextReq[0]}`,
       why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mOpen.some(f => f >= 3) ? tx`M${mOpen[mOpen.length - 1]}` : topOpenF ? tx`F${topOpenF}` : 'Entrance'} на S+ своим классом.` });
   }
-  const cg = CLASS_GEAR[cls] || CLASS_GEAR.archer;
-  const bestWeapon = cg.weapons.find(id => ctx.has(id));
-  if (cls === 'archer' && !ctx.has('TERMINATOR')) {
-    const eman = m.slayers?.enderman?.level || 0;
-    const p = ctx.price('TERMINATOR');
-    const cc = craftCost(ctx, RECIPES.TERMINATOR);
-    next.push(eman >= 7
-      ? { priority: 78, title: tx`Terminator: требование Enderman 7 у тебя уже есть${p ? tx`, цена ~${fmtCoins(p)}` : ''}`,
-        why: tx`Главное оружие лучника в M-этажах.${cc.total ? tx` Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~${fmtCoins(cc.total)}.` : ''} Сейчас у тебя ${bestWeapon ? name(bestWeapon) : 'нет лука из списка'}.`, ...(m.mode?.market === false ? {} : { cost: Math.min(...[p, cc.total].filter(x => x > 0)) || 0 }) }
-      : { priority: 70, title: tx`Подними Enderman Slayer до 7 для Terminator (сейчас ${eman})`, why: 'Без этого Terminator нельзя использовать.' });
-  }
+  // без класса — Berserk: вики советует начинать с него (Tutorial:Archer Guide: лучником — с Juju Shortbow)
+  const cg = CLASS_GEAR[cls] || CLASS_GEAR.berserk;
+  // Оружие класса — тот же шаг, что в «Что делать»: по своим вещам, требованиям и деньгам. Закрыто слеером или уровнем — что его откроет
+  const weapon = ctx.adv && !m.guest ? weaponNext(ctx.adv) : null;
+  if (weapon?.step) next.push({ priority: 78, title: weapon.step.title, why: tx`${weapon.step.why}${weapon.where ? tx` ${weapon.where}.` : ''}`, cost: weapon.step.cost, item: weapon.id });
+  else if (weapon) next.push({ priority: 70, title: tx`Следующее оружие — ${weapon.name}: ${weapon.text}`, why: tx`${weapon.note}.` });
   // Броня Wither: смотрим не на «сколько частей Necron/Maxor по отдельности», а на сет, в котором игрок
   // реально ходит (надетый или слот гардероба). Бонус Witherborn общий для всех семейств Wither.
   const lo = dungeonLoadout(m);
@@ -245,7 +242,7 @@ export function build(m, ctx) {
         V.master && { ...V.master, note: guest ? 'Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs.' : tx`Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs: у тебя ${cata}. «По твоим вещам» — чего не хватает для следующего этажа.` }),
       ...(V.stages ? [{ kind: 'table', news: 'dungeon-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Catacombs и то, что крафтят из их материалов. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.' } }] : []),
       view({ kind: 'table', news: 'classes', title: 'Классы', note: 'Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
-        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.' }),
+        v1 && { ...classesView(ctx, { d, cls, gear: guest ? CLASS_GEAR : Object.fromEntries(Object.entries(CLASS_GEAR).map(([k, g]) => [k, { ...g, weapons: classWeaponPath(k, ctx.has).reverse() }])), names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.' }),
       view({ kind: 'checklist', title: v1 ? 'Вещи для заходов' : tx`Снаряжение: ${clsName}`, note: cg.note, items: gearChecks },
         v1 && { ...essentialsView(ctx, DUNGEON_ESSENTIALS), note: 'Урона эти вещи не дают, но спасают от смерти и ускоряют заход. Нажми на вещь — откроется её карточка в вики.' }),
       equipSection(ctx, 'dungeons'),

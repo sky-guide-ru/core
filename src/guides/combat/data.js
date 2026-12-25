@@ -146,23 +146,8 @@ export const SLAYER_RNG = {
   vampire: ['MCGRUBBER_BURGER', 'UNFANGED_VAMPIRE_PART', 'BUBBA_BLISTER', 'GUARDIAN_LUCKY_BLOCK', 'SOULTWIST_RUNE;1', 'CHOCOLATE_CHIP'],
 };
 
-// Ключевые крафты (NEU recipes), чтобы показать, чего не хватает
-export const RECIPES = {
-  TERMINATOR: { JUDGEMENT_CORE: 1, NULL_BLADE: 3, TESSELLATED_ENDER_PEARL: 8, BRAIDED_GRIFFIN_FEATHER: 4, TARANTULA_SILK: 128 },
-  ATOMSPLIT_KATANA: { VORPAL_KATANA: 1, NULL_BLADE: 2 },
-  VORPAL_KATANA: { VOIDEDGE_KATANA: 1, NULL_EDGE: 1, NULL_OVOID: 8, REFINED_MITHRIL: 8 },
-  FIREDUST_DAGGER: { MOLTEN_POWDER: 1, MAGMA_FISH_SILVER: 30, STICK: 1 },
-  MAWDUST_DAGGER: { MOLTEN_POWDER: 1, ENCHANTED_SULPHUR: 5, STICK: 1 },
-  BURSTFIRE_DAGGER: { FIREDUST_DAGGER: 1, MOLTEN_POWDER: 8, MAGMA_FISH_GOLD: 1 },
-  HEARTFIRE_DAGGER: { BURSTFIRE_DAGGER: 1, MOLTEN_POWDER: 64, INFERNO_VERTEX: 16, MAGMA_FISH_GOLD: 8 },
-  AXE_OF_THE_SHREDDED: { REAPER_SWORD: 1, SHARD_OF_THE_SHREDDED: 4, REVENANT_VISCERA: 256 },
-  WARDEN_HELMET: { WARDEN_HEART: 1, REVIVED_HEART: 2, ENCHANTED_IRON_BLOCK: 128 },
-  STING: { SCORPION_FOIL: 1, SHRIVELED_WASP: 4, TARANTULA_SILK: 256 },
-  POOCH_SWORD: { SHAMAN_SWORD: 1, GOLDEN_TOOTH: 48 },
-};
-
 // ---------- Dungeons ----------
-export { MASTER_REQ } from '../../advisor/lib/rules/combat.js';
+export { MASTER_REQ } from '../../catalog/nodes/progress.js';
 export const FLOORS = [
   { f: 0, boss: 'The Watcher' },
   { f: 1, boss: 'Bonzo', loot: ['BONZO_STAFF', 'BONZO_MASK'], mloot: ['MASTER_SKULL_TIER_1'] },
@@ -181,26 +166,31 @@ export { WITHER_SETS };
 const CLASS_TEXT = {
   archer: {
     armorHint: "К трём частям Necron's Armor лучники берут Maxor's Boots ради Speed. Strong и Superior Dragon Armor лучнику не нужны.",
-    note: 'Archer стреляет только из шортбоу: луки с натяжением в Catacombs почти бесполезны. Главный лук — Terminator, до него Juju Shortbow.',
+    // вики Tutorial:Archer_Guide: «much more recommended to play Berserk until one obtains a powerful bow like the Juju Shortbow, or Terminator»
+    note: 'Archer стреляет только из шортбоу: луки с натяжением в Catacombs почти бесполезны. До Juju Shortbow вики советует играть за Berserk; лучший лук — Terminator.',
   },
   berserk: {
     armorHint: "Шлем к Necron's Armor — Golden или Diamond Necron Head.",
-    note: "Berserk — ближний урон. Flower of Truth и Giant's Sword падают с F6, Dark Claymore — с M7.",
+    // вики Tutorial:Berserk_Guide: Giant's Sword «is not worth buying on the Auction House», Terminator — в Master Mode «a better alternative»
+    note: "Berserk — ближний урон. Super, Hyper и Giant Cleaver меняет Ophelia в Dungeon Hub: прошлый меч и доплата. Bouquet of Lies крафтят из Flower of Truth, Dark Claymore падает в M7. Giant's Sword вики не советует покупать на аукционе, а в Master Mode ставит Terminator выше мечей.",
   },
   mage: {
     // вики Tutorial:Right-Click_Mage_Guide (Recommended Armor Sets: Goggles вместо шлема сета — Dark → Shadow → Wither), Shadow_Goggles
     // (после F3, +200 Intelligence), Wither_Goggles (после F6, +300 Intelligence; данные Hypixel: DUNGEON_TIER 3 и 6)
     armorHint: "Вместо шлема сета маги носят Goggles: Shadow Goggles после F3, с F6 — Wither Goggles, и к Wise Dragon Armor, и к Storm's Armor. Necromancer Lord Armor (F6) — только если не хватает живучести: Health и Defense у него больше, но Intelligence намного меньше, чем у Wise Dragon.",
-    note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).',
+    note: 'Mage чистит комнаты способностями: с F4 — Spirit Sceptre, потом Yeti Sword, в конце Hyperion с тремя свитками (Implosion, Shadow Warp, Wither Shield).',
   },
   tank: {
-    // вики Reaper_Mask (10.06.2026: Vitality и Mending перенесены в обычные статы; со звёздами он всё ещё сильнее Mender Crown), Mender_Crown (после F6)
-    armorHint: 'Шлем танка — Reaper Mask (Zombie Slayer 7): с июня 2026 Vitality и Mending у него в обычных статах, и со звёздами он всё ещё сильнее Mender Crown. Без Zombie Slayer 7 — Mender Crown (после F6).',
+    // вики Tutorial:Tank_Guide: Reaper Mask «is the definitive Tank helmet … outclassing a Mender Crown», а Goldor's Helmet даёт больше EHP;
+    // его «double Vitality» там устарело — с 10.06.2026 у Reaper Mask Mending и Vitality +60. До Malik множителя Catacombs у него нет
+    armorHint: 'Шлем танка — Reaper Mask (Zombie Slayer 7), превращённый у Malik (Catacombs 24): живучести от него больше, чем от Mender Crown, а ещё он даёт Mending и Vitality. До превращения — шлем своего сета.',
     note: 'Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.',
   },
   healer: {
-    armorHint: 'Шлем лекаря — Mender Fedora (F3), Mender Crown (F6).',
-    note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.',
+    // Mending с 5 звёздами: Mender Crown 80 → 120, Reaper Mask после Malik 60 → 90 (вики Mending, Changelog 10.06.2026: Reaper Mask больше не
+    // удваивает Mending и Vitality). Tutorial:Healer_Guide ещё пишет «doubles your Mending» — это до патча
+    armorHint: 'Шлем лекаря — Mender Fedora (после F3), потом Mender Crown (после F6): Mending у них больше, чем у Reaper Mask, и растёт со звёздами.',
+    note: 'Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk, Archer или Mage.',
   },
 };
 export const CLASS_GEAR = Object.fromEntries(Object.entries(CLASS_GEAR_FACTS).map(([k, f]) => [k, { ...f, ...CLASS_TEXT[k] }]));

@@ -21,10 +21,12 @@
  ", это до {0} Summoning Eye": ", that's up to {0} Summoning Eyes",
  " (~{0} млн монет)": " (~{0}M coins)",
  "сначала «{0}»: без этого ветка закрыта": "first \"{0}\": the branch is closed without it",
- "вход стоит ~{0} млн монет, сейчас столько нет": "entry costs ~{0}M coins, you don't have that much now",
- "купить — ~{0} млн монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)": "buying costs ~{0}M coins, you don't have that much now (with the \"farm\" style this is a step: you can get the item yourself)",
- "{0}; купить — ~{1} млн монет, сейчас столько нет": "{0}; buying costs ~{1}M coins, you don't have that much now",
  "{0} появляется только {1}": "{0} only appears {1}",
  "в режиме {0} этого не добыть: все способы — там, куда режим не пускает": "can't be obtained in {0} mode: every way is somewhere the mode doesn't allow",
- "в режиме {0} сюда не попасть": "can't go here in {0} mode"
+ "в режиме {0} сюда не попасть": "can't go here in {0} mode",
+ "вход стоит ~{0} монет, сейчас столько нет": "entry costs ~{0} coins, you don't have that much now",
+ "купить — ~{0} монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)": "buying costs ~{0} coins, you don't have that much now (with the \"farm\" style this is a step: you can get the item yourself)",
+ "{0}; купить — ~{1} монет, сейчас столько нет": "{0}; buying costs ~{1} coins, you don't have that much now",
+ "награда Boss Collection за «{0}», а это место ещё не пройдено": "a Boss Collection reward for \"{0}\", and you haven't cleared that yet",
+ "Boss Collection отдаст её за {0} {1} над {2}, осталось {3}": "the Boss Collection gives it for {0} {1} over {2}, {3} to go"
 }

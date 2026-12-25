@@ -19,6 +19,7 @@ import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
 import { patchEdges } from './facts.js';
 import { KUUDRA_KEY_SHOP } from './armor.js';
+import { bossCollectionSources } from './piece-bonus.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 // Когда и чем число сверено с самой вики (не с нашим справочником); пересборка справочника сверкой не считается
@@ -262,7 +263,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
   const seenSrc = new Map();
   const sameKey = s => JSON.stringify([s.kind, s.output, s.by, s.count, s.chance, s.coins, s.where, (s.inputs || []).map(i => `${i.id}x${i.count}`).sort(), s.text, s.amount, s.extra, s.mobName]);
-  for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards), ...loreEventSources(neuItems), ...prestigeSources(cards), ...mechanicSources(cards, neuFor), ...obtainmentSources(cards), ...essenceSources(cards)]) {
+  for (const s of [...neuSrc, ...sh.sources, ...wikiSrc, ...vanillaSources(cards), ...loreEventSources(neuItems), ...prestigeSources(cards), ...mechanicSources(cards, neuFor), ...obtainmentSources(cards), ...bossCollectionSources(cards), ...essenceSources(cards)]) {
     if (!fishingOk(s)) { skipped.fishing++; continue; }
     const sk = sameKey(s);
     if (seenSrc.has(sk)) {

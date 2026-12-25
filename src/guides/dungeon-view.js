@@ -7,6 +7,10 @@ import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, bran
 import { combatLoot, marketIdOf } from '../market/loot-view.js';
 import { bestChest, chestReasons, unitValue } from '../market/drop-income.js';
 import { buyPrice } from '../market/flips.js';
+import { conversionOf } from '../catalog/gear.js';
+import { SLOTS } from '../catalog/armor.js';
+import { DUNGEON_ITEM_BUFF } from '../catalog/buffs.js';
+import { bossWins } from '../parse/boss-kills.js';
 import { rankOf, SECRET_REQ, SPEED_MIN, SPEED_MIN_M, SCORE_ROWS, BLESSINGS } from './dungeons-rooms.js';
 
 const n = v => Number(v || 0);
@@ -256,14 +260,17 @@ export function classesView(ctx, { d, cls, gear, names, parts = {}, floor = 1, s
   const order = Object.keys(names).sort((a, b) => Number(b === cls) - Number(a === cls) || n(d.classes?.[b]?.level) - n(d.classes?.[a]?.level));
   const options = order.map(k => {
     const g = gear[k] || { weapons: [], note: '' };
-    const path = [...g.weapons].reverse().filter(id => !cat || card(cat, id));
+    const path = [...g.weapons].reverse().filter(id => !cat || card(cat, id)), malik = malikItems(cat, g, parts[k]);
     const items = [
       { key: 'w', name: tx`Оружие`, path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })) },
       ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: g.armorHint, path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
       ...(partItems(cat, parts[k]).length ? [{ key: 'p', name: tx`Отдельные части`, hint: tx`Работают без полного сета: берутся к любому сету.`, path: partItems(cat, parts[k]).map(x => ({ ...x, own: (!guest && ctx.has?.(x.id)) || undefined })) }] : []),
-      ...(headItems(cat).length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.`, path: headItems(cat).map(h => { const goldOwn = !guest && !!ctx.has?.(h.gold), diaOwn = !guest && !!ctx.has?.(h.diamond); const id = diaOwn ? h.diamond : h.gold; const exact = d.bossKills?.[h.floor] != null; const wins = exact ? n(d.bossKills[h.floor]) : n(d.floors?.[h.floor]) + n(d.masterFloors?.[h.floor]); const st = guest ? '' : headStatus({ own: diaOwn ? 'diamond' : goldOwn ? 'gold' : null, goldOwn: goldOwn || diaOwn, wins, exact, h }); return { id, name: nameOf(cat, id), tag: [h.floor === floor ? tx`F${h.floor} · твой этаж` : tx`F${h.floor}`, st].filter(Boolean).join(' · '), own: (goldOwn || diaOwn) || undefined }; }) }] : []),
+      ...(malik.length ? [{ key: 'm', name: tx`Превратить у Malik`, hint: tx`Обычная вещь внутри Dungeons слабее: бонус уровня Catacombs и +${DUNGEON_ITEM_BUFF.star}% за звезду получает только Dungeon item. Malik в Dungeon Hub превращает её за Essence, навсегда. Раньше указанного уровня не превращай: в Dungeons вещь не возьмёшь.`, path: malik }] : []),
+      ...(headItems(cat).length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.`, path: headItems(cat).map(h => { const goldOwn = !guest && !!ctx.has?.(h.gold), diaOwn = !guest && !!ctx.has?.(h.diamond); const id = diaOwn ? h.diamond : h.gold; const exact = d.bossKills?.[h.floor] != null, wins = bossWins(d, h.floor); const st = guest ? '' : headStatus({ own: diaOwn ? 'diamond' : goldOwn ? 'gold' : null, goldOwn: goldOwn || diaOwn, wins, exact, h }); return { id, name: nameOf(cat, id), tag: [h.floor === floor ? tx`F${h.floor} · твой этаж` : tx`F${h.floor}`, st].filter(Boolean).join(' · '), own: (goldOwn || diaOwn) || undefined }; }) }] : []),
     ];
-    return { key: k, icon: g.weapons[0], label: names[k], ...(guest ? {} : { sub: k === cls ? tx`выбран · ${n(d.classes?.[k]?.level)}` : tx`уровень ${n(d.classes?.[k]?.level)}` }),
+    // значок класса — его лучшее оружие; лук — только у лучника (Terminator — вершина и у Berserk, и у Healer)
+    const icon = g.weapons.find(id => k === 'archer' || card(cat, id)?.category !== 'BOW') || g.weapons[0];
+    return { key: k, icon, label: names[k], ...(guest ? {} : { sub: k === cls ? tx`выбран · ${n(d.classes?.[k]?.level)}` : tx`уровень ${n(d.classes?.[k]?.level)}` }),
       view: { type: 'tiles', size: 'sm', items, note: [g.note, k === 'archer' && swap ? swapNote(swap) : null].filter(Boolean).join(' ') } };
   });
   return { type: 'switch', label: tx`Класс:`, options };
@@ -277,8 +284,28 @@ export function partTag(c) {
   if (p.noArrowCost) out.push(tx`луки не тратят стрелы`);
   if (p.arrowPct) out.push(tx`+${p.arrowPct}% урона стрелами`);
   if (st.ability_damage_percent) out.push(tx`+${st.ability_damage_percent}% Ability Damage`);
-  if (st.mending || st.vitality) out.push([st.mending && `Mending ${st.mending}`, st.vitality && `Vitality ${st.vitality}`].filter(Boolean).join(', '));
+  const heal = x => [x.mending && `Mending ${x.mending}`, x.vitality && `Vitality ${x.vitality}`].filter(Boolean).join(', ');
+  // звёзды Dungeon item растят Mending и прибавку «while in Dungeons», а Vitality — нет (справочник, noStars): Reaper Mask 60 → 90, Mender Crown 80 → 120
+  const { star, noStars } = DUNGEON_ITEM_BUFF, five = 1 + star * 5 / 100;
+  const grown = x => (c.dungeon && c.stars?.length >= 5 ? heal(Object.fromEntries(['mending', 'vitality'].filter(k => x[k] && !noStars.includes(k)).map(k => [k, Math.round(x[k] * five)]))) : '');
+  if (st.mending || st.vitality) {
+    const up = grown(st);
+    out.push(!up ? heal(st) : c.dungeon.conversion ? tx`${heal(st)}, после Malik с 5 звёздами в Dungeons ${up}` : tx`${heal(st)}, с 5 звёздами в Dungeons ${up}`);
+  }
+  if (p.inDungeons) out.push(grown(p.inDungeons) ? tx`${heal(p.inDungeons)} в Dungeons, с 5 звёздами ${grown(p.inDungeons)}` : tx`${heal(p.inDungeons)} в Dungeons`);
   return out.join(', ');
+}
+
+/**
+ * Что из снаряжения класса — обычные вещи, которые для Dungeons Malik превращает в Dungeon item (справочник, conversionOf): [{ id, name, tag }]
+ * по уровню Catacombs, с которого превращённую вещь туда берут; tag — уровень и цена в Essence, у брони — за весь сет.
+ */
+export function malikItems(cat, g, parts = []) {
+  if (!cat?.items) return [];
+  const sets = (g.armor || []).map(([id, name]) => ({ id, name, ids: SLOTS.map(s => id.replace(/_CHESTPLATE$/, `_${s}`)) }));
+  return [...sets, ...[...g.weapons, ...parts].map(id => ({ id, name: nameOf(cat, id), ids: [id] }))]
+    .map(x => ({ ...x, c: conversionOf(x.ids, cat) })).filter(x => x.c).sort((a, b) => a.c.cata - b.c.cata)
+    .map(({ id, name, c }) => ({ id, name, tag: [c.cata ? `Catacombs ${c.cata}` : '', `${num(c.amount)} ${nameOf(cat, `ESSENCE_${c.essence}`)}`].filter(Boolean).join(' · ') }));
 }
 
 /** Отдельные части класса из справочника: [{ id, name, tag }] (нет в справочнике — нет и строки) */

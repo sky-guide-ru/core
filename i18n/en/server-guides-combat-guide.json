@@ -8,7 +8,6 @@
  "Intelligence, Ability Damage, запас маны": "Intelligence, Ability Damage, mana pool",
  "Dungeons (Mage), зачистка толпы": "Dungeons (Mage), clearing crowds",
  "Живучесть вместо урона: держит удар и прикрывает команду. В одиночку нужен редко, в команде — на сложных этажах.": "Survivability instead of damage: takes the hits and covers the team. Rarely needed solo, needed in a team on hard floors.",
- "Livid Dagger и Shadow Fury падают в Catacombs F5, Giant's Sword — F6, Dark Claymore — M7.": "Livid Dagger and Shadow Fury drop in Catacombs F5, Giant's Sword in F6, Dark Claymore in M7.",
  "Лук": "Bow",
  "Juju Shortbow открывает Enderman Slayer 5, Terminator — Enderman Slayer 7.": "Juju Shortbow unlocks at Enderman Slayer 5, Terminator at Enderman Slayer 7.",
  "Магия": "Magic",
@@ -107,7 +106,6 @@
  "Combat {0}: боевое оружие не найдено.": "Combat {0}: no combat weapon found.",
  "Лучникам вместо Crimson Armor — Terror Armor. Обе падают в Kuudra и растут тирами от Basic до Infernal.": "Archers take Terror Armor instead of Crimson Armor. Both drop in Kuudra and grow in tiers from Basic to Infernal.",
  "Combat {0}: EHP {1}.": "Combat {0}: EHP {1}.",
- "Runaan's Bow — дешёвый старт. Machine Gun или Dragon Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Terminator — Enderman Slayer 7.": "Runaan's Bow is a cheap start. Machine Gun or Dragon Shortbow is the first shortbow. Juju Shortbow unlocks at Enderman Slayer 5, Terminator at Enderman Slayer 7.",
  "Танку оружие нужно, чтобы держать внимание мобов: урон не главное.": "A tank needs a weapon to hold mob aggro: damage is not the point.",
  "Crimson Armor: Dominus копится от ударов мечом. Тиры и звёзды сетов Kuudra — в гайде Kuudra.": "Crimson Armor: Dominus stacks from sword hits. Kuudra set tiers and stars are in the Kuudra guide.",
  "Terror Armor: Hydra Strike копится от попаданий стрелами. Тиры и звёзды сетов Kuudra — в гайде Kuudra.": "Terror Armor: Hydra Strike stacks from arrow hits. Kuudra set tiers and stars are in the Kuudra guide.",
@@ -196,5 +194,7 @@
  "Combat {0}: ближний бой, средний удар ~{1}, EHP {2}.": "Combat {0}: melee, average hit ~{1}, EHP {2}.",
  "Combat {0}: маг, EHP {1}.": "Combat {0}: mage, EHP {1}.",
  "Быстрее всего — {0} {1} Tuning Points в Crit Chance (по 0,2% за очко, свободно ~{2}): Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning.": "Fastest: {0} {1} of Tuning Points into Crit Chance (0.2% per point, ~{2} free): Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning.",
- "броня Kuudra: {0}": "Kuudra armor: {0}"
+ "броня Kuudra: {0}": "Kuudra armor: {0}",
+ "Super, Hyper и Giant Cleaver меняет Ophelia в Dungeon Hub, Bouquet of Lies крафтят из Flower of Truth, Dark Claymore падает в M7.": "Ophelia in the Dungeon Hub trades for Super, Hyper and Giant Cleaver, Bouquet of Lies is crafted from Flower of Truth, Dark Claymore drops in M7.",
+ "Runaan's Bow — дешёвый старт, Machine Gun Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow — Spider Slayer 7, Terminator — Enderman Slayer 7.": "Runaan's Bow is a cheap start, Machine Gun Shortbow is the first shortbow. Juju Shortbow unlocks at Enderman Slayer 5, Mosquito Shortbow at Spider Slayer 7, Terminator at Enderman Slayer 7."
 }

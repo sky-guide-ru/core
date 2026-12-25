@@ -6,7 +6,6 @@
  "ультимейт-чара": "ultimate enchant",
  "основная чара на урон/статы": "main damage/stat enchant",
  "Звёзды {0} ({1})": "Stars {0} ({1})",
- "{0} эссенции {1}": "{0} {1} essence",
  "каждая звезда даёт ~+2% к статам (в данже)": "each star gives ~+2% stats (in dungeons)",
  "Мастер-звезда {0}": "Master Star {0}",
  "красная звезда: ещё ~+5% к статам в данже": "red star: another ~+5% stats in dungeons",
@@ -83,5 +82,15 @@
  "больше Accessory Power; старая версия в Museum или Soulbound, её не продать": "more Accessory Power; the old version is in the Museum or Soulbound and can't be sold",
  "у Blacksmith: случайный ролл по {0} монет, в среднем нужно несколько попыток": "at the Blacksmith: a random roll for {0} coins, usually takes several tries",
  "действует только в Master Mode: сначала победа на F7": "only works in Master Mode: beat F7 first",
- "по направлению: Minos Relic (+33% к статам питомца), Textbook, Exp Share для прокачки": "by focus: Minos Relic (+33% pet stats), Textbook, Exp Share for leveling"
+ "по направлению: Minos Relic (+33% к статам питомца), Textbook, Exp Share для прокачки": "by focus: Minos Relic (+33% pet stats), Textbook, Exp Share for leveling",
+ "{0} Essence на Bazaar продают с Catacombs {1} (сейчас {2}), пока её надо добыть: нужно {3}, есть {4}": "The Bazaar sells {0} Essence from Catacombs {1} (now {2}); until then you have to farm it: {3} needed, you have {4}",
+ "Превратить в Dungeon item": "Convert into a Dungeon item",
+ "в Dungeons статы вещи станут больше на {0}% (бонус Catacombs {1}), а звезда даст там +{2}% вместо +{3}%": "in Dungeons the item's stats go up by {0}% (Catacombs {1} bonus), and each star gives +{2}% there instead of +{3}%",
+ "в Dungeons статы вещи растут с уровнем Catacombs (на 50-м +{0}%), а звезда даёт там +{1}% вместо +{2}%": "in Dungeons the item's stats grow with the Catacombs level (+{0}% at level 50), and each star gives +{1}% there instead of +{2}%",
+ "обычная вещь": "regular item",
+ "{0} {1} Essence у Malik в Dungeon Hub; обратно не превратить{2}": "{0} {1} Essence at Malik in the Dungeon Hub; it can't be undone{2}",
+ ", и в Dungeons вещь потом требует Catacombs {0}": ", and the item then needs Catacombs {0} in Dungeons",
+ "рано: в Dungeons превращённая вещь требует Catacombs {0} (сейчас {1})": "too early: a converted item needs Catacombs {0} in Dungeons (now {1})",
+ "каждая звезда: +2% к статам, а у Dungeon item в Catacombs +10%": "each star: +2% stats, or +10% in Catacombs for a Dungeon item",
+ "{0} эссенции {1}{2}": "{0} {1} essence{2}"
 }

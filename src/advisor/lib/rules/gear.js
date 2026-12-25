@@ -2,18 +2,24 @@
 import { profileMode } from '../../../lib/profile-mode.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { ehp } from '../../../calc/damage.js';
-import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../../../catalog/gear.js';
-import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass, CLASS_GEAR_FACTS } from '../../../catalog/armor.js';
-import { fmtCoins, setPieces, plural, copiesOf, ownsItem } from '../util.js';
-import { planItemUpgrades, classify } from '../../../analysis/item-upgrades.js';
+import { GEAR_LADDERS as LADDERS, tierOwnIds, tierGearIds, isClassWeapon, conversionOf } from '../../../catalog/gear.js';
+import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass, CLASS_GEAR_FACTS, ACCESSORY_POWER_FACTS } from '../../../catalog/armor.js';
+import { fmtCoins, fmtNum, setPieces, plural, copiesOf, ownsItem, accPower, petName } from '../util.js';
+import { planItemUpgrades, classify, typeFromLore } from '../../../analysis/item-upgrades.js';
 import { gemPlan, gemCandidates } from '../../../calc/gems.js';
 import { ownKuudraSet, kuudraUpgradePlan, kuudraSetName } from './kuudra-upgrade.js';
 import { witherFamily, witherOwned, dungeonLoadout } from '../loadouts.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
-import { priceCard } from '../../../catalog/price.js';
-import { sourcesFor } from '../../../catalog/modes.js';
+import { itemPath } from '../../../plan/feasible.js';
+import { priceCard, npcTrade } from '../../../catalog/price.js';
+import { sourcesFor, placeClosed } from '../../../catalog/modes.js';
+import { cataItemBonus, DUNGEON_ITEM_BUFF } from '../../../catalog/buffs.js';
+import { essenceBuyCata } from '../../../catalog/essence.js';
+import { ESSENCE_INFO } from '../../../stash/essence-info.js';
+import { prettyId } from '../../../names.js';
+import { RARITY } from '../../../items-ru/lib/glossary.js';
 
 // Первая буква заглавная — одной вставкой, чтобы английская версия нашла заметку в словаре целиком
 const capFirst = s => s[0].toUpperCase() + s.slice(1);
@@ -27,21 +33,20 @@ const MASTER_STARS = ['FIRST_MASTER_STAR', 'SECOND_MASTER_STAR', 'THIRD_MASTER_S
 /** Актуальна ли лестница для этого профиля. */
 function relevant(ctx, l) {
   const m = ctx.m;
-  const cls = m.dungeons?.selectedClass;
   const cata = m.dungeons?.catacombs?.level || 0;
   const sk = k => m.skills?.[k]?.level || 0;
   switch (l.id) {
-    // Ранний этап: пока нет данжевого/слеерского снаряжения своей ступени — первая броня и меч
+    // Ранний этап: пока нет данжевого/слеерского снаряжения своей ступени — первая броня и меч. Кто уже ходит в Dungeons, получает
+    // оружие класса (ниже): Aspect of the End нельзя сделать Dungeon item, внутри Dungeons у него нет множителя Catacombs
     case 'starter-armor':
     case 'starter-weapon': {
-      if (cata >= 15) return false;
+      if (cata >= 15 || (l.kind === 'weapon' && weaponRoute(ctx))) return false;
       const others = LADDERS.ladders.filter(x => x.kind === l.kind && !x.id.startsWith('starter-') && x.cat !== 'Mining' && x.cat !== 'Garden' && x.cat !== 'Fishing');
       return !others.some(x => ladderState(ctx, classLadder(ctx, x), { own: true }).best >= 0);
     }
     case 'dungeon-archer-weapon':
     case 'dungeon-mage-weapon':
-      return cata >= 15 && (!cls || l.classes.includes(cls));
-    case 'dungeon-melee-weapon': return cata >= 15 && l.classes.includes(cls);
+    case 'dungeon-melee-weapon': return weaponRoute(ctx) === l.id;
     case 'dungeon-armor': return cata >= 15;
     case 'ender-slayer-weapon': return (m.slayers?.enderman?.level || 0) >= 1;
     // Final Destination — броня для прокачки Voidgloom; на максимальном 9 уровне её уже не советуем
@@ -57,6 +62,24 @@ function relevant(ctx, l) {
     case 'fishing-rod': return sk('fishing') >= 20;
     default: return true;
   }
+}
+
+const doneFloors = f => Object.entries(f || {}).filter(([k, n]) => k !== 'total' && Number(n) > 0).map(([k]) => Number(k)).filter(Number.isFinite);
+/** Игрок уже ходит в Dungeons: пройден хоть один этаж или есть уровень Catacombs */
+const inDungeons = m => (m?.dungeons?.catacombs?.level || 0) >= 1 || doneFloors(m?.dungeons?.floors).length > 0;
+// у этих классов своё оружие (вики Tutorial: Archer, Berserk, Right-Click Mage Guide); танк и хилер ходят с любым (Tank Guide, Healer Guide)
+const OWN_WEAPON = new Set(['archer', 'mage', 'berserk']);
+/**
+ * Лестница оружия классов под игрока (gear-ladders.json → classes): лучнику — луки, магу — оружие мага, берсерку — мечи; танку, хилеру и
+ * игроку без класса — та, по которой он прошёл дальше (хилер с Yeti Sword идёт путём мага), а поровну — мечи. null — в Dungeons он ещё не ходил.
+ */
+export function weaponRoute(ctx) {
+  if (!inDungeons(ctx.m)) return null;
+  const all = LADDERS.ladders.filter(isClassWeapon), cls = ctx.m.dungeons.selectedClass;
+  const mine = all.find(l => l.classes.includes(cls)) || all.find(l => l.style === 'melee');
+  if (OWN_WEAPON.has(cls)) return mine?.id || null;
+  const part = l0 => { const l = classLadder(ctx, l0); return (ladderState(ctx, l, { own: true }).best + 1) / l.tiers.length; };
+  return all.map(l => ({ l, part: part(l) })).sort((a, b) => b.part - a.part || Number(b.l === mine) - Number(a.l === mine))[0]?.l.id || null;
 }
 
 /** Шаг плана, который открывает тир с таким требованием (уровень слеера, скилла, HotM); null — требование другого вида. */
@@ -131,7 +154,33 @@ export function tierLabel(l, i, fam = null) {
   return t; // название тира без семейства — в справочнике (gear-ladders.json)
 }
 
+/** Требование вещи словами плана: «пройди F3 (у тебя пройден F2)», «нужен Catacombs 15 (у тебя 12)» — из проверки calc/item-access */
+function needText(ctx, c) {
+  const f = /^floor:([FM])(\d)$/.exec(c.key || '');
+  if (f) return reqMet(ctx, f[1] === 'M' ? { masterFloor: Number(f[2]) } : { floor: Number(f[2]) }).text || c.text;
+  const [, name, need] = /^(.+) (\d+)$/.exec(c.text) || [], [kind, key] = String(c.key || '').split(':');
+  const have = key === 'catacombs' ? ctx.m.dungeons?.catacombs?.level : kind === 'slayer' ? ctx.m.slayers?.[key]?.level || 0 : kind === 'skill' ? ctx.m.skills?.[key]?.level : null;
+  return need && have != null ? ru`нужен ${name} ${need} (у тебя ${have})` : c.text;
+}
+/** Оружие класса из ступени, которое советуем: первое, которое игрок уже может взять в Dungeons (требования вещи Hypixel, у обычной вещи —
+ * и Catacombs после превращения в Dungeon item), иначе первое по списку. { id, name, note, ok, missing, text } */
+function weaponPick(ctx, t) {
+  const all = t.ids.map(id => ({ id, ...itemAccess({ id, dungeonized: true }, ctx.m, { items: ctx.opts?.items, where: 'dungeon' }) }));
+  const a = all.find(x => x.ok) || all[0];
+  return { id: a.id, name: a.id === t.ids[0] ? t.name : ctx.name(a.id), note: t.notes?.[a.id] || t.note, ok: a.ok, missing: a.missing, ...(a.ok ? {} : { text: a.missing.map(c => needText(ctx, c)).join(', ') }) };
+}
+
+/** Шаг плана, который открывает оружие класса этой ступени: уровень слеера или скилла, этаж и Catacombs; null — уже открыто */
+export function weaponLock(ctx, t) {
+  const c = weaponPick(ctx, t).missing[0];
+  if (!c) return null;
+  const [kind, key] = c.key.split(':');
+  if (kind === 'floor') return key[0] === 'M' ? 'dungeon-master' : 'dungeon-cata';
+  return key === 'catacombs' ? 'dungeon-cata' : kind === 'slayer' ? tx`slayer-${key}` : kind === 'skill' ? tx`skill-${key}` : null;
+}
+
 function tierAccess(ctx, ladder, tier) {
+  if (isClassWeapon(ladder)) return weaponPick(ctx, tier);
   const declared = reqMet(ctx, tier.req);
   if (!declared.ok) return declared;
   const ids = tier.ids || (tier.set ? SLOTS.map(s => `${tier.set}_${s}`) : []);
@@ -144,9 +193,78 @@ function tierAccess(ctx, ladder, tier) {
   return missing.length ? { ok: false, text: tx`нужно: ${[...new Set(missing.map(r => r.text))].join(', ')}` } : declared;
 }
 
+/** Оружие этой ступени у игрока, которое он уже может взять в руки (id), или null; «свои» — и вещи, что советом не идут (also) */
+function heldWeapon(ctx, t) {
+  return tierOwnIds(t).find(id => ownsItem(ctx.owned, id) && (copiesOf(ctx.owned, id).length ? copiesOf(ctx.owned, id) : [{ id }]).some(it => itemAccess(it, ctx.m, { items: ctx.opts?.items }).ok)) || null;
+}
+/** Крафт вместо готовой вещи: заметно дешевле (от пятой части), а когда на готовую денег не хватает — и просто дешевле (от 5%): магу с 9 млн
+ * Spirit Sceptre за 8,6 млн материалов, а не «копи на 9,9» */
+const craftWins = (ctx, craft, ah) => !!craft && (craft.cost < ah * 0.8 || (ah > (ctx.liquid || 0) && craft.cost < ah * 0.95));
+/**
+ * Как дешевле взять оружие: готовое на Auction House, крафт из материалов (craftWins) или покупка у NPC с обменом своей вещи (Ophelia:
+ * Super Cleaver + 800 тыс. → Hyper Cleaver, на аукционе ~1,5 млн). Без рынка — только NPC за монеты.
+ * { kind: 'ah'|'craft'|'npc', cost, ah, craft?, req?, trade? } или null — цены нет; craft у готовой — материалы дешевле хотя бы на 10%
+ */
+function weaponDeal(ctx, id) {
+  const cat = getCatalog(), own = x => ownsItem(ctx.owned, x);
+  const ah = ctx.market ? ctx.price(id) : 0;
+  const trade = cat?.items ? npcTrade(id, cat, { own, price: ctx.market ? ctx.buy || ctx.price : () => 0 }) : null;
+  const craft = ah ? craftDeal(ctx, [id], own) : null;
+  let best = ah ? { kind: 'ah', cost: ah, ah, ...(craft && craft.cost < ah * 0.9 ? { craft: craft.cost } : {}) } : null;
+  if (craftWins(ctx, craft, ah)) best = { kind: 'craft', cost: craft.cost, req: craft.req, own: craft.own, parts: craft.parts, ah };
+  if (trade && (!best || trade.cost < best.cost)) best = { kind: 'npc', cost: trade.cost, trade, ah };
+  return best;
+}
+/** Что к вещи докупить, без чего она не работает (Hyperion без трёх свитков не атакует), и сколько это стоит: { ids: чего у игрока нет, cost } */
+function addOns(ctx, t) {
+  const ids = (t.with || []).filter(id => !ownsItem(ctx.owned, id));
+  return { ids, cost: ctx.market ? ids.reduce((sum, id) => sum + ctx.price(id), 0) : 0 };
+}
+/** Во сколько обойдётся оружие ступени целиком: само и то, без чего оно не работает; 0 — цены нет */
+const weaponCost = (ctx, t, id = weaponPick(ctx, t).id) => { const d = weaponDeal(ctx, id); return d?.cost ? d.cost + addOns(ctx, t).cost : 0; };
+/** Accessory Power, с которым вики советует оружие (справочник, armor-facts.json → accessoryPower), а у игрока меньше: { need, ap, far } или
+ * null; far — не хватает больше десятой части: сначала аксессуары, а пока — ступень ниже */
+export function powerGap(ctx, id) {
+  const need = ACCESSORY_POWER_FACTS.weapons[id], ap = accPower(ctx);
+  return need && ap && ap < need ? { need, ap, far: ap < need * 0.9 } : null;
+}
+// Цены нет (профиль без рынка, нет лотов): оружие, путь к которому дольше (часы из справочника, labels.path), — долгая цель, а не шаг
+// «сейчас»: Terminator ~260 ч, Hyperion ~150 ч
+const LONG_FARM_HOURS = 40;
+/** Сколько часов по справочнику добывать вещь, если это долгая цель; 0 — недолгая или неизвестно */
+const longHours = id => { const h = getCatalog()?.items?.[id]?.labels?.path?.hours || 0; return h > LONG_FARM_HOURS ? Math.round(h) : 0; };
+const FARM = new WeakMap();
+/** Без рынка — добывается ли вещь сейчас: путь по справочнику (plan/feasible.js itemPath, так же решает «Путь»): { ok: true } или
+ * { ok: false, kind: 'cost'|'odds'|…, reason: «сундук с этой вещью стоит 2,25 млн монет…» } */
+function farmPath(ctx, id) {
+  if (!FARM.has(ctx)) FARM.set(ctx, new Map());
+  const memo = FARM.get(ctx);
+  if (!memo.has(id)) {
+    memo.set(id, { ok: true }); // повторный вход (itemPath → состояние плана → ladderState) не зацикливается
+    try { memo.set(id, itemPath(ctx, id, { market: false, style: 'farm', price: () => 0, liquid: ctx.liquid || 0 })); } catch { /* без справочника не мешаем */ }
+  }
+  return memo.get(id);
+}
+
+const setIds = set => SLOTS.map(sl => `${set}_${sl}`);
+/** Готовый сет на Auction House: сумма четырёх частей; 0 — цены нет */
+const setPrice = (ctx, set) => setIds(set).reduce((sum, id) => sum + ctx.price(id), 0);
+/** Какой сет ступени берём: у ступени класса — его (buy: магу Storm's), у ступени из нескольких равных сетов (Mineral / Glacite Armor, Strong /
+ * Unstable / Young Dragon) — самый дешёвый, готовый или крафтом, из тех, что игрок уже может надеть. Без рынка цены не в счёт — первый */
+function tierSet(ctx, t) {
+  if (t.buy || !t.altSets?.length || !ctx.market) return t.buy || t.set;
+  const all = [t.set, ...t.altSets].filter(set => setIds(set).every(id => ctx.price(id) > 0)).map(set => {
+    const ah = setPrice(ctx, set), craft = craftDeal(ctx, setIds(set))?.cost || ah;
+    return { set, cost: Math.min(ah, craft), ok: setIds(set).every(id => itemAccess({ id }, ctx.m, { items: ctx.opts?.items }).ok) };
+  }).sort((a, b) => Number(b.ok) - Number(a.ok) || a.cost - b.cost);
+  return all[0]?.set || t.set;
+}
+
 /** Индекс лучшего полученного тира (−1 если ничего) и цена тира. */
 export function ladderState(ctx, l, opts = {}) {
   const own = t => {
+    // оружие класса: есть любая вещь ступени (и та, что советом не идёт), которую игрок уже может взять в руки
+    if (isClassWeapon(l)) return !!heldWeapon(ctx, t);
     if (!tierAccess(ctx, l, t).ok) return false;
     if (l.kind === 'kuudra-armor') return l.families.some(f => setPieces(ctx, tx`${t.prefix}${f}`) >= 3);
     // Броня Wither смешивается: Necron + Maxor + Storm… — это один сет с общим бонусом Witherborn.
@@ -170,8 +288,16 @@ export function ladderState(ctx, l, opts = {}) {
     if (c >= 0 && !(cover.get(c)?.score >= s.score)) cover.set(c, s);
   }
   /** Какой сет ступени у игрока на самом деле: сама ступень, засчитанный прежний сет или сет не со своего пути (для «X → Y» и «старое можно продать») */
-  const heldTier = i => { const t = l.tiers[i]; return (t && !own(t) && ((t.alt || []).find(own) || cover.get(i))) || t; };
+  const heldTier = i => {
+    const t = l.tiers[i], id = t && isClassWeapon(l) && heldWeapon(ctx, t);
+    if (id) return id === t.ids[0] ? t : { ...t, name: ctx.name(id) }; // «Livid Dagger → Bouquet of Lies», а не «Giant Cleaver → …»
+    const h = (t && !own(t) && ((t.alt || []).find(own) || cover.get(i))) || t;
+    // «Young Dragon Armor → …», а не «Strong / Unstable / Young Dragon Armor → …»
+    const mine = h?.altSets?.length ? [h.set, ...h.altSets].find(x => setPieces(ctx, x) >= 3 && getCatalog()?.items?.[`${x}_CHESTPLATE`]) : null;
+    return mine ? { ...h, name: setName(mine) } : h;
+  };
   const tierPrice = t => {
+    if (isClassWeapon(l)) return weaponCost(ctx, t);
     if (l.kind === 'kuudra-armor') {
       // цена сета под игрока, а не самого дешёвого семейства: лучнику нужен Terror, а не Crimson
       const fam = kuudraFamilyFor(ctx, l.families);
@@ -180,11 +306,7 @@ export function ladderState(ctx, l, opts = {}) {
       const per = l.families.map(f => SLOTS.reduce((s, sl) => s + ctx.price(tx`${t.prefix}${f}_${sl}`), 0)).filter(Boolean);
       return per.length ? Math.min(...per) : 0;
     }
-    if (t.set) {
-      // у ступени класса цена — его сета (Storm's магу), а не самого дешёвого сета Wither
-      const per = (t.buy ? [t.buy] : [t.set, ...(t.altSets || [])]).map(s => SLOTS.reduce((sum, sl) => sum + ctx.price(tx`${s}_${sl}`), 0)).filter(Boolean);
-      return per.length ? Math.min(...per) : 0;
-    }
+    if (t.set) return setPrice(ctx, tierSet(ctx, t));
     const ps = (t.ids || []).map(id => ctx.price(id)).filter(Boolean);
     return ps.length ? Math.min(...ps) : 0;
   };
@@ -209,12 +331,11 @@ const strongerWeapon = (st, tops) => tops.every(t => (st?.damage || 0) >= (t?.da
 // сила вещи по статам справочника: оружие — Damage + Strength, броня — Health + Defense (у нагрудника)
 const power = (st, weapon) => (weapon ? (st?.damage || 0) + (st?.strength || 0) : (st?.health || 0) + (st?.defense || 0));
 /** У игрока есть боевая вещь того же вида, что вершина стартовой лестницы, позже по этапу справочника и не слабее по статам; меч — боевой (melee), броня — сетом (Aspect of the Dragons у игрока — Aspect of the End уже не «следующий шаг»).
- * Рыбацкая броня (Sea Creature Chance) и вещи Rift (свои статы) не в счёт. */
-function strongerOwned(ctx, l) {
+ * Рыбацкая броня (Sea Creature Chance) и вещи Rift (свои статы) не в счёт. top — с какой ступенью сравнить, anyStage — без сравнения по этапу. */
+function strongerOwned(ctx, l, top = l.tiers[l.tiers.length - 1], anyStage = false) {
   const items = getCatalog()?.items;
   if (!items) return false;
   const weapon = l.kind === 'weapon';
-  const top = l.tiers[l.tiers.length - 1];
   const topIds = (top.ids || (top.set ? [`${top.set}_CHESTPLATE`] : [])).filter(x => items[x]);
   const topStage = Math.min(...topIds.map(x => STAGE_ORDER.indexOf(items[x].labels?.stage?.from)).filter(x => x >= 0));
   const topPower = Math.max(0, ...topIds.map(x => power(items[x].stats, weapon)));
@@ -224,7 +345,7 @@ function strongerOwned(ctx, l) {
     const it = items[id];
     if (it?.category !== cat || !(it.labels?.role || []).some(r => (weapon ? r === 'melee' || r === 'archer' : COMBAT_ROLES.has(r)))) continue;
     if (it.stats?.sea_creature_chance || Object.keys(it.stats || {}).some(k => /^rift_/.test(k))) continue;
-    if (STAGE_ORDER.indexOf(it.labels?.stage?.from) <= topStage) continue;
+    if (!anyStage && STAGE_ORDER.indexOf(it.labels?.stage?.from) <= topStage) continue;
     if (weapon ? !strongerWeapon(it.stats, topIds.map(x => items[x].stats)) : power(it.stats, false) < topPower) continue;
     // броня — сетом: нагрудник и ещё хотя бы две части того же сета (одна часть в сундуке не заменяет первую броню)
     if (!weapon) { const pre = id.replace(/_CHESTPLATE$/, ''); if (['HELMET', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${pre}_${x}`)).length < 2) continue; }
@@ -238,10 +359,11 @@ const tierKeys = t => [...tierOwnIds(t), ...[t.set, ...(t.altSets || [])].filter
 function linksOf(l) {
   if (!LINKS.has(l)) {
     const out = [];
-    l.tiers.forEach((t, i) => {
+    // оружие классов Dungeons друг друга не закрывает: Dark Claymore у лучника — не Juju Shortbow, хотя обе вещи есть в двух лестницах
+    if (!isClassWeapon(l)) l.tiers.forEach((t, i) => {
       const ids = new Set(tierKeys(t));
       for (const o of LADDERS.ladders) {
-        if (o.id === l.id || o.kind !== l.kind) continue;
+        if (o.id === l.id || o.kind !== l.kind || isClassWeapon(o)) continue;
         o.tiers.forEach((u, j) => { if (tierKeys(u).some(x => ids.has(x))) out.push([i, o, j]); });
       }
     });
@@ -257,7 +379,7 @@ function ownedBow(ctx) {
   const { best } = ladderState(ctx, l);
   if (best < 0) return null;
   const id = tierOwnIds(l.tiers[best]).find(x => ownsItem(ctx.owned, x));
-  return { idx: best, name: id ? ctx.name(id) : l.tiers[best].name, top: best >= 1 };
+  return { idx: best, name: id ? ctx.name(id) : l.tiers[best].name, top: best >= l.tiers.length - 2 }; // top — Juju Shortbow и выше
 }
 
 // Этаж, после победы на котором сет можно надеть, — из требований вещи (данные Hypixel, calc/item-access): «Catacombs Floor VI» → 6
@@ -291,12 +413,19 @@ export function classWhy(cls, from, to) {
   return '';
 }
 /** Имя сета брони по справочнику: «Necron's Chestplate» → «Necron's Armor» (без справочника — id) */
-const setName = set => String(getCatalog()?.items?.[`${set}_CHESTPLATE`]?.name || set).replace(/§./g, '').replace(/ Chestplate$/, ' Armor');
+export const setName = set => String(getCatalog()?.items?.[`${set}_CHESTPLATE`]?.name || set).replace(/§./g, '').replace(/ Chestplate$/, ' Armor');
 /** Сеты, которые сравниваются по главному стату класса: сеты путей всех классов и ступеней первой брони и брони для данжей */
 const scoredSets = () => [...new Set([
   ...Object.values(CLASS_GEAR_FACTS).flatMap(c => c.armor.map(([chest]) => chest.replace(/_CHESTPLATE$/, ''))),
   ...LADDERS.ladders.filter(x => x.id === 'starter-armor' || x.id === 'dungeon-armor').flatMap(x => x.tiers.flatMap(t => [t.set, ...(t.altSets || [])])).filter(Boolean),
 ])];
+// ступени оружия, помеченные классами (вершина: берсерку Terminator, танку Astraea), — только этим классам; без класса их нет
+const WEAPON_LADDERS = new Map();
+function weaponLadder(l, cls) {
+  const key = `${l.id}|${cls || ''}`;
+  if (!WEAPON_LADDERS.has(key)) WEAPON_LADDERS.set(key, l.tiers.some(t => t.classes) ? { ...l, tiers: l.tiers.filter(t => !t.classes || t.classes.includes(cls)) } : l);
+  return WEAPON_LADDERS.get(key);
+}
 /** Броня по пути класса из справочника (armor-facts.json → classes; вики Tutorial: <класс> Guide) — «Броня для данжей» и «Первая боевая броня».
  * Данжи: ступень общей лестницы (до F5 / F5–F6 / F7) берёт сет класса по этажу, с которого его носят: у танка Old Dragon → Necromancer Lord →
  * Goldor's, у мага Wise Dragon → Storm's (своего сета на F5–F6 у мага нет — ступень убирается); цена ступени — сет класса (buy), а не самый
@@ -307,6 +436,7 @@ const scoredSets = () => [...new Set([
  * этому стату, а иначе шаг говорит «X → Y» с числами; Wither — только свой сет (`strict`). Карта (map.js), план (plan/state.js, цель
  * classSet; plan/view.js) видят ту же лестницу. cls — класс, если не класс игрока (цель сета другого класса в плане). Остальные лестницы — как в справочнике */
 export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
+  if (isClassWeapon(l)) return weaponLadder(l, cls);
   if (l.id !== 'dungeon-armor' && l.id !== 'starter-armor') return l;
   const path = CLASS_GEAR_FACTS[cls]?.armor;
   if (!path) return l;
@@ -336,6 +466,9 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
       // ступень общей лестницы по этажу, с которого носят сет: последняя, чей req.floor не выше
       const tierOf = f => l.tiers.reduce((b, t, i) => ((t.req?.floor || 0) <= (f || 0) ? i : b), 0);
       const own = new Map(path.map(([chest, name, where]) => { const floor = wearFloor(chest); return [tierOf(floor), { set: chest.replace(/_CHESTPLATE$/, ''), name, where, floor }]; }));
+      // драконьи сеты первой брони (Strong, Unstable, Young — одна ступень общей лестницы: Health и Defense у них одинаковы) засчитаны и за первую
+      // ступень данжей: иначе на Catacombs 14 совет превращает Young Dragon у Malik, а на 15 велит его сменить. Hardened Diamond — ещё нет
+      const dragons = how ? [] : (LADDERS.ladders.find(x => x.id === 'starter-armor')?.tiers || []).slice(1);
       l.tiers.forEach((t, i) => {
         const c = own.get(i);
         if (!c) { changed = true; if (t.set) dropped.push(t); return; } // ступень без сета класса (Shadow Assassin у мага) — убирается; сам сет — в swaps
@@ -346,7 +479,7 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
           tiers.push({ ...t, set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(how ? { altSets: [], strict: true } : { altSets: [t.set, ...(t.altSets || [])].filter(x => x !== c.set) }) });
           return;
         }
-        tiers.push({ set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(c.floor ? { req: { floor: c.floor } } : {}), ...(!how && t.set ? { alt: [t] } : {}) });
+        tiers.push({ set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(c.floor ? { req: { floor: c.floor } } : {}), ...(!how && t.set ? { alt: [t, ...(c.floor ? [] : dragons.filter(x => x.set !== t.set))] } : {}) });
       });
     }
     // без справочника сравнивать нечем: прежний сет ступени засчитан (alt выше), а сет убранной ступени (Shadow Assassin у мага) — для «X → Y» без чисел
@@ -356,8 +489,15 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
   return cache.get(key);
 }
 
-/** Тир по карману: цена не больше трёх свободных денег, 15% состояния или 5 млн (без рынка цена не в счёт) */
+/** Тир по карману: цена не больше трёх свободных денег, 15% состояния или 5 млн (без рынка цена не в счёт). Оружие класса — строже: его
+ * берут сразу, а не копят (свободные деньги или 15% состояния): пока на Bouquet of Lies не хватает, сначала Hyper или Giant Cleaver */
 function affordableTier(ctx, l, st, i) {
+  if (isClassWeapon(l)) {
+    const id = weaponPick(ctx, l.tiers[i]).id, cost = weaponCost(ctx, l.tiers[i], id);
+    if (powerGap(ctx, id)?.far) return false;
+    if (!cost) return !longHours(id) && (ctx.market || farmPath(ctx, id).ok);
+    return cost <= Math.max(ctx.liquid || 0, ctx.market ? (ctx.gear?.networth?.total || 0) * 0.15 : 0);
+  }
   const c = st.tierPrice(l.tiers[i]);
   return !ctx.market || !c || c <= Math.max((ctx.liquid || 0) * 3, (ctx.gear?.networth?.total || 0) * 0.15, 5_000_000);
 }
@@ -375,7 +515,7 @@ const reachableNow = (cat, id, below, has) => { const ss = itemSources(cat, id);
 /** Варианты ступени: у сета — части каждого его сета, что есть в справочнике, с именем сета; иначе каждая вещь ступени */
 const tierVariants = (ctx, cat, t) => (t.set
   ? [t.set, ...(t.altSets || [])].map(s => ({ ids: SLOTS.map(sl => `${s}_${sl}`).filter(id => cat.items[id]), name: setName(s) }))
-  : tierOwnIds(t).map(id => ({ ids: [id], name: ctx.name(id) }))).filter(v => v.ids.length);
+  : (t.ids || []).map(id => ({ ids: [id], name: ctx.name(id) }))).filter(v => v.ids.length);
 /** Ступень можно взять без рынка сразу: хотя бы один её вариант делается без вещей нижних ступеней или из своих (справочник, рецепты
  * крафта и Forge). Divan's Drill куют из Titanium Drill DR-X655 — без него не взять; рядом с Topaz Drill KGR-12 (из Gemstone Drill LT-522)
  * есть Titanium Drill DR-X355 с нуля — ступень берётся сразу */
@@ -403,13 +543,37 @@ function reachableVariant(ctx, l, i) {
 /** Цель лестницы — самый высокий тир, требования к которому уже выполнены (нет смысла советовать Voidwalker при Enderman 7) и который по
  * карману (Divan's Drill за 2 млрд при 7 млн на руках — не следующий шаг, лучше ближайший тир); следующий за взятым — всегда.
  * Без рынка тир, который крафтят из прошлого, не перескочить: Cropie Armor собирают из Tater Armor, а Cropie падает только в Tater Armor. */
-export function ladderTarget(ctx, l, st = ladderState(ctx, l)) {
+function ladderGoal(ctx, l, st) {
   for (let i = l.tiers.length - 1; i > st.best; i--) {
     if (!tierAccess(ctx, l, l.tiers[i]).ok || !(i === st.best + 1 || affordableTier(ctx, l, st, i))) continue;
     if (!ctx.market && i > st.best + 1 && !tierReachable(ctx, l, i)) continue;
     return i;
   }
   return st.best + 1;
+}
+/** Во сколько обойдётся ступень сейчас — та же цена, что назовёт шаг: готовая или крафт из материалов, если он выгоднее (craftWins:
+ * Hardened Diamond Armor ~31 тыс. против 457 тыс. на аукционе); 0 — цены нет */
+function tierCost(ctx, l, st, i) {
+  const t = l.tiers[i], ah = st.tierPrice(t);
+  if (isClassWeapon(l) || l.kind === 'kuudra-armor') return ah;
+  const craft = craftDeal(ctx, t.ids ? [t.ids[0]] : setIds(tierSet(ctx, t)));
+  return craft && (!ah || craftWins(ctx, craft, ah)) ? craft.cost : ah;
+}
+/** Следующий шаг лестницы: её цель (ladderGoal), а если на цель надо копить — сначала то, на что деньги уже есть: Hardened Diamond Armor за
+ * 31 тыс., а Strong Dragon за 2,7 млн — потом. Так — у кого вещи этого вида ещё нет, и у первой брони вообще (сет дракона потом продаётся:
+ * Unstable Dragon за 1,4 млн сейчас, а не «копи на Superior за 3,8»). Не хватает и на самое дешёвое — ступень до пятой части цели: на неё
+ * накопить быстрее. У остальных лестниц до цели недалеко (меньше двух свободных денег) — тоже только до пятой части: иначе покупка
+ * отодвинет саму цель. Без рынка — первая броня: Hardened Diamond делают сразу, на драконов уходят часы. Броня уже не хуже этой ступени
+ * есть (Revenant Armor) — остаётся цель */
+export function ladderTarget(ctx, l, st = ladderState(ctx, l)) {
+  const goal = ladderGoal(ctx, l, st), first = l.id === 'starter-armor';
+  if ((st.best >= 0 && !first) || goal < 1 || isClassWeapon(l) || l.kind === 'kuudra-armor') return goal;
+  const open = i => tierAccess(ctx, l, l.tiers[i]).ok && !(first && strongerOwned(ctx, l, l.tiers[i], true));
+  if (!ctx.market) return first && st.best < 0 && open(0) ? 0 : goal;
+  const free = ctx.liquid || 0, need = tierCost(ctx, l, st, goal), near = need * 0.2, cap = first || need > free * 2 ? Math.max(free, near) : near;
+  if (!(need > free)) return goal;
+  for (let i = goal - 1; i > st.best; i--) { const c = open(i) ? tierCost(ctx, l, st, i) : 0; if (c && c <= cap) return i; }
+  return goal;
 }
 
 /** Ступени первой брони и брони для данжей (по пути класса), которые советы перескакивают: ниже цели лестницы, а у ненужной уже первой брони
@@ -432,9 +596,98 @@ export function armorSkips(ctx) {
   return new Set([...skip].filter(x => !keep.has(x)));
 }
 
-export function ladderRules(ctx, add) {
+/** Оружие классов (id вещей), которое план не показывает целями: не со своего пути, ниже цели лестницы, другие вещи той же ступени (они в
+ * шаге строкой «Или …») и то, что взять уже можно, но пока не по карману (шаг называет его сам: «Дальше — Giant Cleaver»). Остаются цель
+ * (weaponPick) и вещи выше неё, закрытые этажом, слеером или Catacombs: план показывает, что их откроет. Кто в Dungeons не ходит — все. */
+export function weaponSkips(ctx) {
+  const skip = new Set(), keep = new Set(), route = weaponRoute(ctx);
+  for (const l0 of LADDERS.ladders.filter(isClassWeapon)) {
+    for (const t of l0.tiers) for (const id of t.ids) skip.add(id);
+    if (l0.id !== route) continue;
+    const l = classLadder(ctx, l0), st = ladderState(ctx, l);
+    if (st.best >= l.tiers.length - 1) continue;
+    const target = ladderTarget(ctx, l, st);
+    keep.add(weaponPick(ctx, l.tiers[target]).id);
+    for (const t of l.tiers.slice(target + 1)) for (const id of t.ids) if (!weaponPick(ctx, { ...t, ids: [id] }).ok) keep.add(id);
+  }
+  return new Set([...skip].filter(x => !keep.has(x)));
+}
+
+/** Все недостающие условия — этаж, который у игрока следующий (пройден F2 — Hyper Cleaver после F3 показать можно; пройден F1 — рано) */
+function nextFloor(ctx, missing) {
+  const top = f => Math.max(0, ...doneFloors(f));
+  const F = top(ctx.m.dungeons?.floors), M = top(ctx.m.dungeons?.masterFloors);
+  return missing.every(c => { const f = /^floor:([FM])(\d)$/.exec(c.key || ''); return f && Number(f[2]) <= (f[1] === 'M' ? (F >= 7 ? M + 1 : 0) : F + 1); });
+}
+/** «У Ophelia в Dungeon Hub: Cleaver (8 тыс.) → Super Cleaver (+80 тыс.) → …»: покупка у NPC с обменом, шаги по порядку (catalog/price.js npcTrade) */
+function tradeLine(ctx, { trade, cost, ah }) {
+  const nodes = getCatalog()?.nodes || {}, last = trade.steps[trade.steps.length - 1], npc = nodes[`npc:${last.npc}`];
+  const who = String(npc?.title || last.npc).replace(/ \(NPC\)$/, ''), island = nodes[`island:${npc?.island}`]?.title;
+  const from = [...trade.own.map(id => ru`${ctx.name(id)} (есть)`), ...trade.buys.map(b => tx`${ctx.name(b.id)} (~${fmtCoins(b.cost)})`)];
+  const path = [...from, ...trade.steps.map((x, i) => tx`${ctx.name(x.id)} (${from.length || i ? '+' : ''}${fmtCoins(x.coins)})`)].join(' → ');
+  return ru`У ${who}${island ? ru` в ${island}` : ''}: ${path}${trade.steps.length + trade.buys.length > 1 ? ru`, всего ~${fmtCoins(cost)}` : ''}${ah > cost ? ru`; готовый на Auction House ~${fmtCoins(ah)}` : ''}`;
+}
+/** Меч на первые забеги, пока оружия классов у игрока нет: Super Cleaver у Ophelia без требований (вики Ophelia, Berserk Guide); любому классу —
+ * маг и лучник на первых этажах тоже играют с мечом. '' — оружие уже есть */
+export function firstWeaponLine(ctx) {
+  const all = LADDERS.ladders.filter(isClassWeapon);
+  if (all.some(l => ladderState(ctx, classLadder(ctx, l), { own: true }).best >= 0)) return '';
+  const id = all.find(l => l.style === 'melee')?.tiers[0].ids[0], deal = id ? weaponDeal(ctx, id) : null;
+  return deal?.kind === 'npc' ? ru`Меч на первые забеги — ${ctx.name(id)}, требований у него нет. ${tradeLine(ctx, deal)}` : '';
+}
+/** Ступень, которую крафтят из оружия id (Flower of Truth → Bouquet of Lies): первая с номера i, { i, id } или null — по рецептам справочника */
+function madeFrom(l, i, id) {
+  const cat = getCatalog();
+  for (let k = i; k < l.tiers.length; k++) for (const x of l.tiers[k].ids) if (itemSources(cat || { items: {} }, x).some(s => isMake(s) && (s.inputs || []).some(y => y.id === id))) return { i: k, id: x };
+  return null;
+}
+/** Второй путь к ступени выше цели: своё оружие этой лестницы, из которого её крафтят, взять уже сейчас, а докрафтить потом. Berserk на F6 с
+ * 2,1 млн: Flower of Truth ~2 млн, потом Bouquet of Lies ещё ~10 млн — вместе дешевле, чем Giant Cleaver и готовый Bouquet */
+function twoStep(ctx, l, i) {
+  if (!ctx.market) return '';
+  for (const id of new Set(l.tiers.slice(0, i + 1).flatMap(tierGearIds))) {
+    const up = madeFrom(l, i + 1, id), p = up && weaponPick(ctx, { ...l.tiers[up.i], ids: [up.id] });
+    if (!p?.ok || ownsItem(ctx.owned, id) || !weaponPick(ctx, { ids: [id] }).ok) continue;
+    const now = weaponDeal(ctx, id)?.cost, then = craftDeal(ctx, [up.id], x => x === id)?.cost;
+    if (now && then && now <= (ctx.liquid || 0)) return ru`Другой путь: сейчас ${ctx.name(id)} (~${fmtCoins(now)}), а потом из этого оружия скрафтить ${ctx.name(up.id)} (ещё ~${fmtCoins(then)})`;
+  }
+  return '';
+}
+/** Строки к оружию класса: что взять на свободные деньги, пока копишь; другая вещь ступени, которую игрок тоже может взять; что к вещи
+ * докупить (свитки Hyperion); питомец, с которым она раскрывается; подсказка ступени */
+function weaponExtras(ctx, l, best, i, pick, cost) {
+  const out = [], t = l.tiers[i], free = ctx.liquid || 0;
+  // цель взята по состоянию (15%), а на руках меньше: Bouquet of Lies за 10 млн при 1 млн — пока копишь, Hyper Cleaver
+  if (ctx.market && pick.ok && cost > free) for (let k = i - 1; k > best; k--) {
+    const p = weaponPick(ctx, l.tiers[k]), c = p.ok ? weaponCost(ctx, l.tiers[k], p.id) : 0;
+    if (c && c <= free) { out.push(ru`Пока копишь: ${p.name} (~${fmtCoins(c)})`); break; }
+  }
+  const other = twoStep(ctx, l, i);
+  if (other) out.push(other);
+  for (const id of t.ids) {
+    if (id === pick.id || !weaponPick(ctx, { ...t, ids: [id] }).ok) continue;
+    const c = ctx.market ? weaponCost(ctx, t, id) : 0, note = t.notes?.[id] || t.note;
+    out.push(c ? ru`Или ${ctx.name(id)} (~${fmtCoins(c)}) — ${note}` : ru`Или ${ctx.name(id)} — ${note}`);
+  }
+  if (t.with?.length) {
+    const have = t.with.filter(id => ownsItem(ctx.owned, id)), ps = t.with.filter(id => !have.includes(id)).map(id => ({ id, p: ctx.market ? ctx.price(id) : 0 }));
+    if (ps.length) out.push(ru`Главная атака Wither Impact появляется только с тремя свитками вместе: ${ps.map(x => tx`${ctx.name(x.id)}${x.p ? tx` (~${fmtCoins(x.p)})` : ''}`).join(', ')}${have.length ? ru` (${have.map(ctx.name).join(', ')} уже есть)` : ''}`);
+  }
+  // Juju Shortbow и Terminator живут статами (powerGap); не хватает немного — вещь советуем, а аксессуары добирают заодно
+  const gap = powerGap(ctx, pick.id);
+  if (gap && !gap.far) out.push(ru`Вики советует ${pick.name} с Accessory Power от ${fmtNum(gap.need)}, у тебя ${fmtNum(gap.ap)}: добери аксессуары`);
+  if (t.tip) out.push(t.tip);
+  const pet = t.pet && ctx.market && !(ctx.m.pets || []).some(p => p.type === t.pet.split(';')[0]) ? ctx.price(t.pet) : 0;
+  if (pet) out.push(ru`${petName(ctx.name(t.pet))} (${RARITY[getCatalog()?.items?.[t.pet]?.rarity] || 'Legendary'}) сейчас ~${fmtCoins(pet)}`);
+  return out;
+}
+
+/** guide — шаг для гайда: цену оружия класса называет строка «где взять» (weaponNext), во второй раз её не пишем */
+export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false } = {}) {
   const bow = ownedBow(ctx);
-  for (const l0 of LADDERS.ladders) {
+  // своя Essence, которую уже обещал шаг «Преврати в Dungeon item» и покупки выше: второй раз «своей хватает» не пишем
+  const promised = { ...(malikPlan(ctx)?.need || {}) };
+  for (const l0 of ladders) {
     const l = classLadder(ctx, l0);
     if (!relevant(ctx, l)) continue;
     const st = ladderState(ctx, l);
@@ -478,80 +731,301 @@ export function ladderRules(ctx, add) {
       continue;
     }
     const kfam = l.kind === 'kuudra-armor' ? kuudraFamilyFor(ctx, l.families) : null;
-    const next = tierLabel(l, targetIdx, kfam);
+    // оружие класса: из ступени — одна вещь, которую игрок может взять (weaponPick), и самый дешёвый способ её получить (weaponDeal)
+    const weapon = isClassWeapon(l), pick = weapon ? weaponPick(ctx, l.tiers[targetIdx]) : null, deal = pick ? weaponDeal(ctx, pick.id) : null;
+    const held = weapon && best >= 0 ? heldWeapon(ctx, l.tiers[best]) : null;
+    // оружие слабее первой ступени (Dragon Shortbow): ступень не взята, но «X → Y» называет его
+    const weak = weapon && best < 0 ? l.tiers.flatMap(t => t.weaker || []).find(id => ownsItem(ctx.owned, id)) : null;
+    const next = pick ? { ...l.tiers[targetIdx], ids: [pick.id], name: pick.name, note: pick.note } : tierLabel(l, targetIdx, kfam);
     const req = tierAccess(ctx, l, next);
     // Своё оружие/броня уже есть, а следующий тир закрыт уровнем слеера, скилла или HotM — покупать его рано.
     // К нему ведёт свой шаг («Revenant Horror 7 → 8 … Откроет: Halberd of the Shredded»), отдельный «Купить» не показываем.
     // Первый тир ветки (best < 0) остаётся целью: с ним понятно, зачем вообще качать слеера.
-    if (best >= 0 && !req.ok && lockStepId(next.req)) continue;
-    const buyCost = tierPrice(next);
+    // Оружие класса — так же: ждём, пока откроет слеер, скилл или Catacombs; закрытое этажом показываем, только если этот этаж следующий.
+    if (best >= 0 && !req.ok && (weapon ? !nextFloor(ctx, req.missing) : lockStepId(next.req))) continue;
+    const buyCost = deal ? deal.ah || deal.cost : weapon ? 0 : tierPrice(next);
     // что у игрока на этой ступени на самом деле: у брони Kuudra — сет под игрока, у ступени класса — засчитанный прежний сет
-    const have = best >= 0 ? (l.kind === 'kuudra-armor' ? tierLabel(l, best, kfam) : st.heldTier(best)).name : null;
+    const have = best >= 0 ? (l.kind === 'kuudra-armor' ? tierLabel(l, best, kfam) : st.heldTier(best)).name : weak ? ctx.name(weak) : null;
     // сет другой роли у игрока есть, но классу не подходит (Shadow Assassin у мага): «X → Y» и почему — числами справочника;
     // сет не со своего пути, засчитанный за ступень (Shadow Assassin у танка вместо Old Dragon), — тоже с числами
     const cls = l.cls || null;
     const swap = best < 0 ? st.swap : st.offPath?.(best) ? st.heldTier(best) : null;
     // выше цели есть тир, который уже открыт, но пока не по карману (маг после F7 копит на Storm's Armor): назвать его с ценой
-    const later = l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok && !affordableTier(ctx, l, st, i)) ?? null;
+    // (у оружия класса — ближайший: после Hyper Cleaver копить на Giant Cleaver, а не сразу на Terminator)
+    const above = l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k);
+    // первая вещь этого вида куплена на то, что есть (ladderTarget), а копит игрок на цель лестницы: Hardened Diamond Armor → Strong Dragon Armor
+    const goal = !weapon && l.kind !== 'kuudra-armor' ? ladderGoal(ctx, l, { ...st, best }) : targetIdx, saving = goal > targetIdx ? goal : null;
+    const later = l.kind === 'kuudra-armor' || ((weapon || saving != null) && !ctx.market) ? null : saving ?? (weapon ? above : [...above].reverse()).find(i => tierAccess(ctx, l, l.tiers[i]).ok && !affordableTier(ctx, l, st, i)) ?? null;
     // без рынка цель — начало цепочки крафтов (ladderTarget): открытый тир выше неё крафтится из прошлых, назвать, куда цепочка ведёт
-    const chainTo = ctx.market || l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok) ?? null;
+    const chainTo = ctx.market || weapon || saving != null || l.kind === 'kuudra-armor' ? null : [...above].reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok) ?? null;
+    const then = ctx.market ? null : saving ?? (weapon ? above.find(i => tierAccess(ctx, l, l.tiers[i]).ok) ?? null : null);
     // танк носит свой сет на босса, а зачищает в сете урона (вики Tutorial: Tank Guide): засчитанный чужой сет не продавать
     const keepOld = best >= 0 && st.offPath?.(best) && CLASS_GEAR_FACTS[cls]?.bossOnly;
     // Самые важные ветки для текущего этапа среднего профиля — данжи и Kuudra
     const base = ({ 'Снаряжение': 64, 'Dungeons': 70, 'Crimson Isle и Kuudra': 62, 'Slayers': 46, 'Mining': 36, 'Garden': 34, 'Fishing': 30 }[l.cat] ?? 40) - (best < 0 && l.kind !== 'kuudra-armor' && l.cat !== 'Dungeons' ? 6 : 0);
-    const items = next.ids || (next.set ? SLOTS.map(s => tx`${next.set}_${s}`) : l.families ? SLOTS.map(s => tx`${next.prefix}${kfam || l.families[0]}_${s}`) : []);
+    // ступень из нескольких равных сетов: что покупать или крафтить, называем сетом, к которому относится цена (Glacite, а не «Mineral / Glacite»)
+    const set = next.set ? tierSet(ctx, next) : null, goods = ctx.market && set && !next.buy && next.altSets?.length ? setName(set) : next.name;
+    const items = next.ids || (set ? setIds(set) : l.families ? SLOTS.map(s => tx`${next.prefix}${kfam || l.families[0]}_${s}`) : []);
     // Меч против слеера при сильном луке (Juju, Terminator): лук и ближний бой — разные стили, меч не обязателен.
     // Кинжалы Inferno Demonlord исключение: без нужной Attunement урон по щиту босса режется на 99%
     const bowAlt = l.style === 'melee' && l.cat === 'Slayers' && l.id !== 'blaze-slayer-weapon' && bow?.top;
-    // Крафт из материалов по живым ценам (справочник, catalog/price.js) заметно дешевле готовой вещи — шаг «скрафтить»:
+    // Крафт из материалов по живым ценам (справочник, catalog/price.js) выгоднее готовой вещи (craftWins) — шаг «скрафтить»:
     // Hardened Diamond Armor на аукционе ~1,9 млн, а из 24 Enchanted Diamond ~31 тыс.
-    const craft = ctx.market && buyCost ? craftDeal(ctx, next.ids ? [next.ids[0]] : items) : null;
-    const crafted = craft && craft.cost < buyCost * 0.8 ? craft : null;
-    const cost = crafted ? crafted.cost : buyCost;
+    const craft = weapon ? (deal?.kind === 'craft' ? deal : null) : ctx.market && buyCost ? craftDeal(ctx, next.ids ? [next.ids[0]] : items) : null;
+    const crafted = weapon ? craft : craftWins(ctx, craft, buyCost) ? craft : null;
+    // у Hyperion цена — вместе со свитками, которых у игрока нет: без них меч не атакует
+    const plus = deal ? addOns(ctx, next) : { ids: [], cost: 0 };
+    const cost = weapon ? (deal ? deal.cost + plus.cost : 0) : crafted ? crafted.cost : buyCost;
+    const traded = deal?.kind === 'npc' ? deal : null;
     // без рынка — вещь ступени, которую игрок может сделать сейчас (из своей вещи прошлой ступени или с нуля)
-    const via = !ctx.market && l.kind !== 'kuudra-armor' ? reachableVariant(ctx, l, targetIdx) : null;
+    const via = !ctx.market && !weapon && l.kind !== 'kuudra-armor' ? reachableVariant(ctx, l, targetIdx) : null;
+    // оружие, которое добывают: сундук не по карману или шанс мал (farmPath) и долгая цель (longHours) — не шаг «сейчас»
+    const farm = weapon && req.ok && !deal ? farmPath(ctx, pick.id) : null, hours = weapon && !deal ? longHours(pick.id) : 0;
+    // Accessory Power намного меньше, чем нужно луку: сначала аксессуары
+    const gap = weapon && req.ok ? powerGap(ctx, pick.id) : null, early = gap?.far || farm?.ok === false;
+    // старая вещь уходит в новую (Super Cleaver → Hyper Cleaver у Ophelia, Flower of Truth → Bouquet of Lies): «можно продать» не пишем;
+    // нужна для ступени ещё выше или удобнее новой в своём деле (keep) — «не продавай»
+    const spent = held && ([...(traded?.trade.own || []), ...(crafted?.own || [])].includes(held) || (!deal && madeFrom({ tiers: [next] }, 0, held)));
+    const goesTo = held && !spent ? madeFrom(l, targetIdx + 1, held) : null, keep = held && next.keep?.[held];
+    const extras = weapon ? weaponExtras(ctx, l, best, targetIdx, pick, cost) : [];
+    // превращение у Malik — часть цены: Old Dragon Armor за 1,7 млн и ещё ~1 млн за Essence
+    const malik = l.cat === 'Dungeons' || l.id === 'starter-armor' ? malikDeal(ctx, items, l, targetIdx, promised) : null;
+    const both = cost && malik?.now && malik.bill.cost ? cost + malik.bill.cost : 0;
+    const name = via?.name || goods;
+    // где взять: покупка, крафт, обмен у NPC; без рынка — где добыть (у частей сета один источник)
+    const got = !ctx.market && !traded && items.length ? ctx.obtain(via?.id || (next.ids ? items[0] : items)) : null;
+    const way = !req.ok ? tx`Сначала выполни требования: ${req.text}.`
+      : traded ? tradeLine(ctx, traded)
+      : !ctx.market && items.length ? (got?.kind === 'npc' ? ru`Купить у NPC ${got.npcName}: ${via ? via.name : next.name}` : ru`Добыть: ${via ? via.name : next.name} — ${got?.text || 'добыть самому'}`)
+      : crafted ? (weapon && crafted.parts?.length
+        ? ru`Скрафтить: ${goods} — ${partsText(ctx, crafted)}, всего ~${fmtCoins(crafted.cost)}${crafted.req ? ru` (${crafted.req})` : ''}; готовая на Auction House ~${fmtCoins(buyCost)}`
+        : ru`Скрафтить: ${goods} — материалы ~${fmtCoins(crafted.cost)}${crafted.req ? ru` (${crafted.req})` : ''}; готовая на Auction House ~${fmtCoins(buyCost)}`)
+      : cost ? (deal?.craft ? ru`Купить: ${goods} — ~${fmtCoins(deal.cost)} на Auction House или скрафтить: материалы ~${fmtCoins(deal.craft)}` : ru`Купить: ${goods} — ~${fmtCoins(weapon ? deal.cost : cost)} на Auction House`)
+      : ru`Получить: ${goods}`;
+    const price = !cost || (guide && deal && deal.kind !== 'ah') ? '' : plus.cost ? ru` Цена сейчас вместе со свитками ~${fmtCoins(cost)}.`
+      : both ? ru` Цена сейчас ~${fmtCoins(cost)}, с превращением у Malik ~${fmtCoins(both)}.` : ru` Цена сейчас ~${fmtCoins(cost)}.`;
+    const next2 = later != null ? (l.tiers[later].with ? ru` Дальше — ${l.tiers[later].name} со свитками (~${fmtCoins(tierCost(ctx, l, st, later))}), когда хватит денег.` : ru` Дальше — ${l.tiers[later].name} (~${fmtCoins(tierCost(ctx, l, st, later))}), когда хватит денег.`) : '';
+    // с чего переходим: своя вещь ступени, сет не со своего пути (swap) или первая броня, в которой игрок пришёл в Dungeons
+    const worn = best < 0 && !swap && l.id === 'dungeon-armor' ? wornSet(ctx) : null, from = have || swap?.name || worn;
     add({
-      id: tx`gear-${l.id}`, cat: l.cat, priority: base + (req.ok ? 8 : -12) - (bowAlt ? 15 : 0), effort: cost ? 'монеты' : 'часы',
-      title: best >= 0 ? tx`${l.titleRu}: ${have} → ${via ? via.name : next.name}` : swap ? tx`${l.titleRu}: ${swap.name} → ${next.name}` : ru`${l.titleRu}: начни с ${via ? via.name : next.name}`,
-      why: tx`${capFirst(next.note)}.${swap ? classWhy(cls, swap, next) : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}${later != null ? ru` Дальше — ${l.tiers[later].name} (~${fmtCoins(tierPrice(l.tiers[later]))}), когда хватит денег.` : ''}${chainTo != null ? ru` Дальше по цепочке крафтов — до ${l.tiers[chainTo].name}.` : ''}`,
+      id: tx`gear-${l.id}`, cat: l.cat, priority: base + (req.ok && !early ? 8 : -12) - (hours ? 20 : 0) - (bowAlt ? 15 : 0), effort: cost ? 'монеты' : hours ? 'долго' : 'часы',
+      title: from ? tx`${l.titleRu}: ${from} → ${via ? via.name : next.name}` : ru`${l.titleRu}: начни с ${via ? via.name : next.name}`,
+      why: tx`${capFirst(next.note)}.${swap ? classWhy(cls, swap, next) : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${gap?.far ? ru` Сначала добери Accessory Power ${fmtNum(gap.need)} (у тебя ${fmtNum(gap.ap)}).` : ''}${hours ? ru` Это долгая цель: добывать около ${hours} ${plural(hours, 'часа', 'часов', 'часов')}.` : ''}${price}${next2}${chainTo != null ? ru` Дальше по цепочке крафтов — до ${l.tiers[chainTo].name}.` : ''}${then != null ? ru` Дальше — ${l.tiers[then].name}.` : ''}`,
       how: [
-        // Без рынка: где добыть (по первой части сета — у частей один источник), или у какого NPC купить
-        !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(via?.id || items[0]); const nm = via ? via.name : next.name; return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${nm}` : ru`Добыть: ${nm} — ${h?.text || 'добыть самому'}`; })()
-          : crafted ? ru`Скрафтить: ${next.name} — материалы ~${fmtCoins(crafted.cost)}${crafted.req ? ru` (${crafted.req})` : ''}; готовая на Auction House ~${fmtCoins(buyCost)}`
-          : cost ? ru`Купить: ${next.name} — ~${fmtCoins(cost)} на Auction House` : ru`Получить: ${next.name}`,
+        gap?.far && ru`Сначала Accessory Power ${fmtNum(gap.need)} (у тебя ${fmtNum(gap.ap)}): вики советует ${next.name} только с ним`,
+        way,
+        farm?.ok === false && !hours && ru`Пока рано: ${farm.reason}`,
+        ...extras,
+        ...malikLines(ctx, malik, name, l, targetIdx, both > (ctx.liquid || 0) && cost <= (ctx.liquid || 0)),
         ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
         ...(keepOld ? [ru`${have} оставь для зачистки: свой сет танк надевает на босса`]
-          : best >= 0 && !via?.eats ? [ctx.market ? ru`Старое снаряжение (${have}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${have}) можно продать NPC, когда перейдёшь на новое`] : []),
+          : goesTo ? [ru`${have} не продавай: из этого оружия крафтят ${ctx.name(goesTo.id)}`]
+          : keep ? [ru`${have} не продавай: ${keep}`]
+          : (have || worn) && !via?.eats && !spent ? [ctx.market ? (plus.ids.length ? ru`Старое снаряжение (${from}) можно продать, когда соберёшь все свитки` : ru`Старое снаряжение (${from}) можно продать, когда перейдёшь на новое`) : ru`Старое снаряжение (${from}) можно продать NPC, когда перейдёшь на новое`] : []),
         ...(bowAlt ? [ru`У тебя есть ${bow.name}: лук — свой стиль игры. Если ходишь на этого босса с луком, меч можно не брать; он нужен для ближнего боя`] : []),
-      ],
+      ].filter(Boolean),
       items,
       cost: cost || undefined,
+      ...(traded ? { npc: true } : {}), // цена — монеты NPC: у профиля без рынка её не убираем (advisor/index.js), в плане это «купить»
+      ...(guide ? { way } : {}),
       payoff: next.note,
       link: 'gear',
       mapNode: tx`ladder:${l.id}:${targetIdx}`,
     });
   }
 }
+/** «Fel Rose ×12, Flower of Truth (есть)»: из чего крафт — до пяти материалов рецепта */
+const partsText = (ctx, { parts, own }) => parts.slice(0, 5).map(x => (own?.includes(x.id) ? ru`${ctx.name(x.id)} (есть)` : tx`${ctx.name(x.id)} ×${x.count}`)).join(', ') + (parts.length > 5 ? '…' : '');
+/** Сет первой брони, в котором игрок ходит (3 части и больше): для «X → Y», когда ступень брони для данжей ещё не взята; null — такого нет */
+function wornSet(ctx) {
+  const l = classLadder(ctx, LADDERS.ladders.find(x => x.id === 'starter-armor')), st = ladderState(ctx, l), t = st.best >= 0 ? st.heldTier(st.best) : null;
+  return t && [t.set, ...(t.altSets || [])].some(x => setPieces(ctx, x) >= 3) ? t.name : null;
+}
 
-// Себестоимость крафта вещей ступени по справочнику и живым ценам: { cost, req } или null, если хоть одну не скрафтить
-function craftDeal(ctx, ids) {
+/**
+ * Следующее оружие класса — для гайда Dungeons: тот же шаг, что в «Что делать», а where — где взять, если это не просто покупка на аукционе
+ * (Ophelia, крафт, добыть самому). Ступень закрыта слеером, Catacombs или далёким этажом, и шага нет — text говорит, что её откроет.
+ * null — выше уже некуда, в Dungeons игрок ещё не ходил или режим туда не пускает.
+ * @returns {{ step: object|null, where: string, id: string, name: string, note: string, text: string }|null}
+ */
+export function weaponNext(ctx) {
+  if (placeClosed('island:dungeon_hub', ctx.m.gameMode)) return null; // Stranded: в Dungeons не попасть
+  const l0 = LADDERS.ladders.find(x => x.id === weaponRoute(ctx));
+  const l = l0 && classLadder(ctx, l0), st = l && ladderState(ctx, l);
+  if (!l || st.best >= l.tiers.length - 1) return null;
+  const pick = weaponPick(ctx, l.tiers[ladderTarget(ctx, l, st)]);
+  let step = null;
+  ladderRules(ctx, s => { step = s; }, { ladders: [l0], guide: true });
+  return { step, where: step && pick.ok && weaponDeal(ctx, pick.id)?.kind !== 'ah' ? step.way : '', id: pick.id, name: pick.name, note: capFirst(pick.note), text: pick.text || '' };
+}
+
+// Себестоимость крафта вещей ступени по справочнику и живым ценам: { cost, req, own, parts } или null, если хоть одну не скрафтить;
+// own(id) — своя основа в рецепте (Flower of Truth для Bouquet of Lies) в цену не входит, в ответе — какая именно; parts — рецепт одной вещи
+function craftDeal(ctx, ids, own = null) {
   const cat = getCatalog();
   if (!cat || !ids.length) return null;
-  const market = { info: x => { const p = ctx.price(x); return p > 0 ? { quote: { buy: p } } : null; } };
-  let cost = 0, req = null;
+  const buy = ctx.buy || ctx.price; // материалы — по цене покупки, как на странице вещи в вики
+  const market = { info: x => { const p = buy(x); return p > 0 ? { quote: { buy: p } } : null; } };
+  let cost = 0, req = null, last = null;
+  const mine = [];
   for (const id of ids) {
-    const c = priceCard(id, cat, market, { depth: 2 })?.craft;
+    const c = priceCard(id, cat, market, { depth: 2, ...(own ? { own } : {}) })?.craft;
     if (!c?.cost) return null;
-    cost += c.cost;
+    cost += c.cost; last = c.via;
+    if (own) mine.push(...(cat.sources?.[c.via]?.inputs || []).filter(x => x.count === 1 && own(x.id)).map(x => x.id));
     const r = String(cat.sources?.[c.via]?.req || '').replace(/^Requires:?\s*/, '');
     if (r && !req) req = /[IVX]+$/.test(r) && !/Slayer|HotM/.test(r) ? ru`нужна коллекция ${r}` : ru`нужно: ${r}`;
   }
-  return { cost, req };
+  return { cost, req, own: mine, ...(ids.length === 1 && last ? { parts: cat.sources?.[last]?.inputs || [] } : {}) };
 }
 
-const isDungeonItem = it => /DUNGEON/.test((it.lore?.[it.lore.length - 1] || '').replace(/§./g, ''));
+// ---------- Malik: обычная вещь → Dungeon item ----------
+
+const cataOf = ctx => ctx.m.dungeons?.catacombs?.level || 0;
+const essName = type => prettyId(`ESSENCE_${type}`);
+/** Сколько Essence не хватает игроку и как её взять: докупить на Bazaar, если рынок есть и хватает Catacombs (справочник, essenceBuyCata), иначе
+ * разобрать (Salvage, справочник) вещи, у которых 1 шт. сейчас дешевле всего; без рынка — добыть. { have, left, cost, buy, salvage }.
+ * spent — сколько своей Essence уже ушло на другую вещь.
+ * salvage: n вещей id по price; order — столько они стоят заявкой на покупку (Ender Monocle: 24 тыс. против 159 тыс. сразу); altar — вещь
+ * берёт только Draconic Altar (части драконьих сетов), остальные разбирает Malik (npc-facts.json) */
+function essenceBill(ctx, type, amount, spent = 0) {
+  const have = Math.min(amount, Math.max(0, (ctx.m.essence?.[type] || 0) - spent)), left = amount - have;
+  if (!left || !ctx.market) return { have, left, cost: 0 };
+  if (cataOf(ctx) >= essenceBuyCata(type)) return { have, left, cost: left * ctx.buy(`ESSENCE_${type}`), buy: true };
+  const cat = getCatalog(), src = cat?.sources?.[`salvage:ESSENCE_${type}`], altar = (src?.places || []).includes('Draconic Altar');
+  const best = (src?.inputs || []).map(i => ({ id: i.id, each: i.essence, price: ctx.price(i.id), altar: altar && !cat.items[i.id]?.salvage })).filter(i => i.each > 0 && i.price > 0).sort((x, y) => x.price / x.each - y.price / y.each)[0];
+  const n = best ? Math.ceil(left / best.each) : 0;
+  return { have, left, cost: n * (best?.price || 0), salvage: best ? { ...best, n, order: ctx.buy(best.id) > best.price * 1.1 } : null };
+}
+/** «205 Dragon Essence (~1,1 млн)»: цена — только если её можно докупить. Своя Essence — там же: «(докупить 145: ~787,8 тыс.)», а где её не купить —
+ * «(есть 60)» */
+function essenceText(ctx, { essence, amount }, spent = 0) {
+  const { have, left, buy, cost } = essenceBill(ctx, essence, amount, spent), what = tx`${fmtNum(amount)} ${essName(essence)}`;
+  if (!left) return ru`${what} (своей хватает)`;
+  if (buy && cost) return have ? ru`${what} (докупить ${fmtNum(left)}: ~${fmtCoins(cost)})` : tx`${what} (~${fmtCoins(cost)})`;
+  return have ? ru`${what} (есть ${fmtNum(have)})` : what;
+}
+/** «Пока дешевле всего разобрать у Malik (кнопка Salvage Items) Ender Monocle ×41: по 5 шт. за вещь, всего ~992 тыс. заявкой на Bazaar (Create Buy Order)» */
+function salvageText(ctx, { id, each, n, order, altar }, cost) {
+  const what = tx`${ctx.name(id)}${n > 1 ? ` ×${n}` : ''}`, sum = order ? ru`~${fmtCoins(cost)} заявкой на Bazaar (Create Buy Order)` : tx`~${fmtCoins(cost)}`;
+  return altar ? ru`Пока дешевле всего отдать на Draconic Altar в Void Slate ${what}: по ${each} шт. за вещь, всего ${sum}` : ru`Пока дешевле всего разобрать у Malik (кнопка Salvage Items) ${what}: по ${each} шт. за вещь, всего ${sum}`;
+}
+/** Откуда Essence, если на Bazaar её не купить: разбор вещей и способы из справки (stash/essence-info.js) */
+function essenceHow(ctx, type, { left, buy, cost, salvage: x }) {
+  if (!left || buy) return [];
+  const get = (ESSENCE_INFO[type]?.get || []).filter(g => !/^Bazaar/.test(g) && !(x && /^Salvage/.test(g))).reduce((a, g) => (a ? tx`${a} ${g}` : g), ''); // по одной: у каждой фразы свой перевод
+  return [
+    ctx.market && ru`${essName(type)} на Bazaar продают с Catacombs ${essenceBuyCata(type)} (у тебя ${cataOf(ctx)})${x ? tx`. ${salvageText(ctx, x, cost)}` : ''}`,
+    get && (x ? ru`Ещё ${essName(type)} дают: ${get}` : ru`Где взять ${essName(type)}: ${get}`),
+  ].filter(Boolean);
+}
+/** Hardened Diamond — броня на первые забеги: Essence на него не добывают, превращают, только если она уже есть */
+export const stopgapArmor = (ladder, tier) => ladder === 'starter-armor' && tier === 0;
+/** Покупку сета или оружия для Dungeons надо превратить у Malik: обычная вещь (драконы, Juju Shortbow, Terminator) внутри Dungeons не получает
+ * бонуса Catacombs (вики Dungeon Items): Old Dragon без него слабее Shadow Assassin, а с ним крепче. { …conversionOf, used, bill, now } или
+ * null; now — уровня Catacombs хватает; promised — своя Essence, уже обещанная другим вещам (дополняется) */
+function malikDeal(ctx, ids, l, i, promised) {
+  const conv = inDungeons(ctx.m) && !placeClosed('island:dungeon_hub', ctx.m.gameMode) ? conversionOf(ids, getCatalog()) : null;
+  if (!conv || (stopgapArmor(l.id, i) && essenceBill(ctx, conv.essence, conv.amount).left)) return null;
+  const used = promised[conv.essence] || 0, now = cataOf(ctx) >= conv.cata;
+  if (now) promised[conv.essence] = used + conv.amount;
+  return { ...conv, used, now, bill: essenceBill(ctx, conv.essence, conv.amount, used) };
+}
+/** Строки о превращении к шагу покупки; later — на покупку вместе с Essence денег сейчас не хватает */
+function malikLines(ctx, conv, name, l, i, later) {
+  if (!conv) return [];
+  const cata = cataOf(ctx), what = essenceText(ctx, conv, conv.used);
+  // без рынка сет ступени не выбран (Strong / Unstable / Young Dragon — какой соберётся): уровень у каждого свой
+  const levels = (ctx.market || l.tiers[i].buy ? [] : l.tiers[i].altSets || []).map(s => conversionOf(SLOTS.map(sl => `${s}_${sl}`), getCatalog())?.cata).filter(x => x != null && x < conv.cata);
+  if (!conv.now) return [ru`С Catacombs ${levels.length ? `${Math.min(...levels)}–${conv.cata}` : conv.cata} (у тебя ${cata}) преврати ${name} в Dungeon item у Malik в Dungeon Hub: ${what}. Раньше не надо: превращённую вещь в Dungeons берут только с этого уровня`];
+  const gain = ru`Тогда твой Catacombs ${cata} добавит там +${cataItemBonus(cata)}% к статам, а звезда +${DUNGEON_ITEM_BUFF.star}% вместо +${DUNGEON_ITEM_BUFF.starOther}%`;
+  return [later ? ru`Для Dungeons преврати ${name} в Dungeon item у Malik в Dungeon Hub, когда накопишь на Essence: ${what}. ${gain}` : ru`Для Dungeons сразу преврати ${name} в Dungeon item у Malik в Dungeon Hub: ${what}. ${gain}`,
+    ...essenceHow(ctx, conv.essence, conv.bill).slice(0, 1)];
+}
+
+/** Следующую ступень лестницы можно взять сейчас (открыта и по свободным деньгам): в нынешнюю вещь не вкладываемся */
+function nextNow(ctx, l, st) {
+  const i = relevant(ctx, l) ? ladderTarget(ctx, l, st) : -1, t = l.tiers[i];
+  if (!ctx.market || !t || !tierAccess(ctx, l, t).ok) return false;
+  const cost = tierCost(ctx, l, st, i);
+  return cost > 0 && cost <= (ctx.liquid || 0);
+}
+/** Свои броня и оружие для Dungeons, которые Malik ещё не превратил: сет, засчитанный лестницей брони, и оружие класса. Без лора (старый снимок)
+ * не видно, Dungeon item ли это, — пропускаем. Вещь, которую шаг «X → Y» велит сменить уже сейчас, не превращаем: Essence обратно не вернуть.
+ * { name, weapon, ids, essence, amount, cata }[] */
+function plainDungeonGear(ctx) {
+  const usable = it => itemAccess(it, ctx.m, { items: ctx.opts?.items }).ok, replaced = replacedSets(ctx), out = [];
+  const take = (name, ids, weapon = false) => {
+    const plain = ids.filter(id => {
+      const types = copiesOf(ctx.owned, id).filter(usable).map(it => typeFromLore(it.lore));
+      return types.some(t => t.type) && !types.some(t => t.dungeon);
+    });
+    const conv = conversionOf(plain, getCatalog());
+    if (conv) out.push({ ...conv, weapon, name: ids.length > 1 && conv.ids.length < ids.length ? ru`${name} (${conv.ids.length} ${plural(conv.ids.length, 'часть', 'части', 'частей')})` : name });
+  };
+  const armor = ['dungeon-armor', 'starter-armor'].map(id => { const l = classLadder(ctx, LADDERS.ladders.find(x => x.id === id)); return { l, st: ladderState(ctx, l) }; });
+  // сменить броню может велеть любая из двух лестниц: в Hardened Diamond — «Броня для данжей», в Young Dragon без класса — «Первая броня»
+  const swapNow = armor.some(({ l, st }) => nextNow(ctx, l, st));
+  for (const { l, st } of armor) {
+    const t = st.best >= 0 ? st.heldTier(st.best) : null, set = t?.set && [t.set, ...(t.altSets || [])].find(x => setPieces(ctx, x) >= 3);
+    if (!set) continue;
+    const conv = conversionOf(SLOTS.map(sl => `${set}_${sl}`), getCatalog());
+    if (!replaced.has(set) && !swapNow && !(stopgapArmor(l.id, st.best) && conv && essenceBill(ctx, conv.essence, conv.amount).left)) take(setName(set), SLOTS.map(sl => `${set}_${sl}`));
+    break;
+  }
+  const w = LADDERS.ladders.find(x => x.id === weaponRoute(ctx));
+  if (w) {
+    const l = classLadder(ctx, w), st = ladderState(ctx, l), id = st.best >= 0 ? heldWeapon(ctx, l.tiers[st.best]) : null;
+    const conv = id ? conversionOf([id], getCatalog()) : null, bill = conv ? essenceBill(ctx, conv.essence, conv.amount).cost : 0;
+    // следующее оружие стоит не дороже двух таких превращений (Aspect of the Dragons ~750 тыс. против Hyper Cleaver за 890) — копим на него
+    const i = st.best < l.tiers.length - 1 ? ladderTarget(ctx, l, st) : -1, next = bill && i > st.best && tierAccess(ctx, l, l.tiers[i]).ok ? st.tierPrice(l.tiers[i]) : 0;
+    if (id && !replaced.has(id) && !(next && next <= bill * 2)) take(ctx.name(id), [id], true);
+  }
+  return out;
+}
+/** Что из своего пора превратить у Malik (now — Catacombs хватает) и что позже: { cata, now, later, need } или null. what у вещи — сколько Essence
+ * (своя идёт на вещи по очереди), need — её всего по видам на now */
+function malikPlan(ctx) {
+  if (ctx.m.inv?.apiDisabled || !getCatalog()?.items || !inDungeons(ctx.m) || placeClosed('island:dungeon_hub', ctx.m.gameMode)) return null;
+  const cata = cataOf(ctx), all = plainDungeonGear(ctx), need = {};
+  const now = all.filter(x => cata >= x.cata).map(x => { const spent = need[x.essence] || 0; need[x.essence] = spent + x.amount; return { ...x, what: essenceText(ctx, x, spent) }; });
+  const later = all.filter(x => cata < x.cata).map(x => ({ ...x, what: essenceText(ctx, x, need[x.essence]) }));
+  return now.length ? { cata, now, later, need } : null;
+}
+/** То же одной строкой — для шага «Пройди F…»: в «Пути» шага про Malik нет, а без превращения бонус Catacombs на вещи не действует */
+export function malikFirst(ctx) {
+  const p = malikPlan(ctx);
+  return p && ru`Сначала преврати в Dungeon item у Malik в Dungeon Hub: ${p.now.map(x => tx`${x.name} — ${x.what}`).join(', ')}. На твоём Catacombs ${p.cata} это +${cataItemBonus(p.cata)}% к статам внутри Dungeons`;
+}
+/** «Преврати … в Dungeon item»: броня и оружие, с которыми игрок уже ходит в Dungeons, а бонус Catacombs на них не действует. Самое дешёвое
+ * усиление там: 205 Dragon Essence за сет дракона, а на Catacombs 15 его статы больше в 2,35 раза */
+export function dungeonizeRules(ctx, add) {
+  const plan = malikPlan(ctx);
+  if (!plan) return;
+  const { cata, now, later } = plan;
+  const bills = Object.entries(plan.need).map(([type, amount]) => ({ type, amount, ...essenceBill(ctx, type, amount) }));
+  // Essence докупить нельзя и разобрать нечего (Ironman) — её добывают: шаг ниже тех, что делаются сразу
+  const farm = bills.some(b => b.left && !b.cost), cost = farm ? 0 : bills.reduce((n, b) => n + b.cost, 0), names = now.map(x => x.name).join(' и ');
+  const { star, starOther } = DUNGEON_ITEM_BUFF, plain = now.length > 1 ? 'обычные вещи' : now[0].weapon ? 'обычное оружие' : 'обычная броня';
+  add({
+    id: 'gear-dungeonize', cat: 'Dungeons', priority: farm ? 66 : 77, effort: farm ? 'нужно добыть' : cost ? 'минуты, нужны монеты' : 'минуты',
+    title: ru`Преврати в Dungeon item: ${names}`,
+    why: ru`В Dungeons статы Dungeon item растут с уровнем Catacombs: на твоём ${cata}-м это +${cataItemBonus(cata)}%, а каждая звезда даёт +${star}% вместо +${starOther}%. ${names} — пока ${plain}, без этого бонуса.${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}`,
+    how: [
+      ...now.map(x => ru`${x.name}: ${x.what} у Malik в Dungeon Hub`),
+      ...bills.flatMap(b => essenceHow(ctx, b.type, b)),
+      'У Malik: Essence Crafting → Convert to Dungeon Items. Обратно превратить нельзя, вне Dungeons статы не меняются. Звёзды ставь после превращения',
+      ...later.map(x => ru`${x.name} — с Catacombs ${x.cata} (у тебя ${cata}): ${x.what}. Раньше не превращай: до этого уровня вещь в Dungeons не возьмёшь`),
+    ],
+    items: [...new Set([...now.flatMap(x => x.ids), ...bills.map(b => `ESSENCE_${b.type}`)])],
+    cost: cost || undefined,
+    payoff: ru`+${cataItemBonus(cata)}% к статам в Dungeons`,
+    link: 'gear',
+  });
+}
+
 const setOf = id => String(id || '').replace(/_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/, '');
-/** Сеты, которые шаг «Первая боевая броня» или «Броня для данжей» велит сменить (Shadow Assassin у мага: «X → Y» по стату класса):
+/** Сеты и оружие, которые велят сменить шаги «Первая боевая броня», «Броня для данжей» и «Оружие … для данжей» (Shadow Assassin у мага: «X → Y» по стату класса):
  * в них не вкладываемся — ни звёзд и книг, ни гемов (иначе советы спорят: «смени сет» и тут же «доведи его до максимума») */
 export function replacedSets(ctx) {
   const out = new Set();
@@ -562,6 +1036,16 @@ export function replacedSets(ctx) {
     const st = ladderState(ctx, l);
     const s = st.best < 0 ? st.swap : st.offPath?.(st.best) && !CLASS_GEAR_FACTS[l.cls]?.bossOnly ? st.heldTier(st.best) : null;
     if (s?.set && st.best < l.tiers.length - 1) out.add(s.set);
+  }
+  // оружие класса, на смену которому следующее можно взять сразу (Super Cleaver → Hyper Cleaver), — тоже: в старое не вкладываемся.
+  // На Terminator ещё копить — Juju Shortbow пока основной лук, и его доводим
+  for (const l0 of LADDERS.ladders.filter(isClassWeapon)) {
+    const l = classLadder(ctx, l0);
+    if (!relevant(ctx, l)) continue;
+    const st = ladderState(ctx, l), i = st.best < 0 || st.best >= l.tiers.length - 1 ? -1 : ladderTarget(ctx, l, st);
+    if (i < 1) continue;
+    const pick = weaponPick(ctx, l.tiers[i]), cost = weaponCost(ctx, l.tiers[i], pick.id);
+    if (pick.ok && !powerGap(ctx, pick.id)?.far && (cost ? cost <= (ctx.liquid || 0) : affordableTier(ctx, l, st, i))) out.add(heldWeapon(ctx, l.tiers[st.best]));
   }
   return out;
 }
@@ -592,12 +1076,13 @@ export function upgradeRules(ctx, add) {
       for (const slot of SLOTS) { const it = copiesOf(ctx.owned, `${set}_${slot}`).find(usable); if (it) main.push(it); }
     }
   }
-  // лучшее оружие: верхний полученный тир лестниц оружия, актуальных для профиля
-  for (const l of LADDERS.ladders.filter(x => x.kind === 'weapon' && relevant(ctx, x) && x.cat === 'Dungeons')) {
-    const { best } = ladderState(ctx, l);
-    if (best < 0) continue;
-    const id = tierOwnIds(l.tiers[best]).find(i => copiesOf(ctx.owned, i).some(usable));
-    const it = id && copiesOf(ctx.owned, id).find(usable);
+  // лучшее оружие: верхняя полученная ступень лестницы класса. До Catacombs 15 оружие меняется каждые несколько этажей, и то, на смену
+  // которому следующее уже по силам (replaced), тоже не доводим
+  for (const l0 of (m.dungeons?.catacombs?.level || 0) >= 15 ? LADDERS.ladders.filter(isClassWeapon) : []) {
+    const l = classLadder(ctx, l0);
+    if (!relevant(ctx, l)) continue;
+    const { best } = ladderState(ctx, l), id = best >= 0 ? heldWeapon(ctx, l.tiers[best]) : null;
+    const it = id && !replaced.has(id) && copiesOf(ctx.owned, id).find(usable);
     if (it) main.push(it);
   }
   if (!main.length) return;
@@ -615,7 +1100,8 @@ export function upgradeRules(ctx, add) {
       try { plan = planItemUpgrades(it, { constants, getItem: () => null, priceOf: ctx.price, petPriceOf: () => 0, member: ctx.m }); } catch { plan = null; }
       if (plan) {
         // Гемы — отдельным шагом «Гемы в снаряжении» (качество под бюджет), здесь не повторяем
-        const top = plan.todo.filter(st => st.group !== 'gems' && !st.locked && st.cost != null && st.cost > 0).slice(0, 4);
+        // (превращение у Malik — тоже своим, dungeonizeRules)
+        const top = plan.todo.filter(st => st.group !== 'gems' && st.key !== 'dungeonize' && !st.locked && st.cost != null && st.cost > 0).slice(0, 4);
         if (!top.length) continue;
         for (const st of top) { if (ctx.market) cost += st.cost; for (const p of st.parts || []) if (p.id && !p.id.startsWith('ESSENCE_')) items.add(p.id); }
         lines.push(ru`${it.name || ctx.name(it.id)} (прокачано на ${plan.score}%): ${top.map(st => (ctx.market ? tx`${st.title} ~${fmtCoins(st.cost)}` : st.title)).join('; ')}${plan.todo.length > top.length ? ru` · ещё ${plan.todo.length - top.length} ${plural(plan.todo.length - top.length, 'шаг', 'шага', 'шагов')} в карточке предмета` : ''}`);
@@ -629,7 +1115,7 @@ export function upgradeRules(ctx, add) {
     const hpb = it.hpb || 0;
     if (hpb < 10) { fixes.push(tx`Hot Potato Book ×${10 - hpb}`); cost += ctx.price('HOT_POTATO_BOOK') * (10 - hpb); items.add('HOT_POTATO_BOOK'); }
     if (hpb < 15) { const n = Math.min(5, 15 - Math.max(10, hpb)); fixes.push(tx`Fuming Potato Book ×${n}`); cost += ctx.price('FUMING_POTATO_BOOK') * n; items.add('FUMING_POTATO_BOOK'); }
-    if (isDungeonItem(it)) {
+    if (typeFromLore(it.lore).dungeon) {
       const stars = it.stars || 0;
       if (stars < 5) fixes.push(ru`звёзды ${stars}/5 за эссенцию (Wither/Undead/Dragon — смотри в меню улучшения)`);
       else if (stars < 10 && masterDone) {
@@ -748,9 +1234,8 @@ export function gemsOf(ctx) {
   if (ctx.gear?.gems) return ctx.gear.gems;
   const costs = ctx.opts?.constants?.gemstonecosts;
   if (!costs || !ctx.gear) return null;
-  const buy = typeof ctx.opts?.buyPrice === 'function' ? id => Number(ctx.opts.buyPrice(id)) || ctx.price(id) : ctx.price;
   try {
-    return gemPlan(gemCandidates(ctx.gear, ctx.m, classify, ctx.opts?.items), { costs, price: buy, sell: ctx.price, market: ctx.market, coins: ctx.liquid, stock: ctx.m.inv?.sacks, stats: ctx.power?.world || null });
+    return gemPlan(gemCandidates(ctx.gear, ctx.m, classify, ctx.opts?.items), { costs, price: ctx.buy || ctx.price, sell: ctx.price, market: ctx.market, coins: ctx.liquid, stock: ctx.m.inv?.sacks, stats: ctx.power?.world || null });
   } catch { return null; }
 }
 

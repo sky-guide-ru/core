@@ -17,7 +17,6 @@
  "Перки: статы в данже, Looting и Boss Luck — больше и лучше лут, Help of the Fairies — бесплатный Revive Stone в каждом забеге.": "Perks: dungeon stats, Looting and Boss Luck for more and better loot, Help of the Fairies for a free Revive Stone every run.",
  "Край и данжи": "The End and dungeons",
  "Essence драконьих предметов: драконья броня, Aspect of the Dragons, Juju и Dragon Shortbow.": "Essence for dragon items: dragon armor, Aspect of the Dragons, Juju and Dragon Shortbow.",
- "Ender Dragon в Крае (за вклад в бой).": "The Ender Dragon in The End (for fight contribution).",
  "Lost Adventurer в данжах.": "Lost Adventurer in dungeons.",
  "Жертвы на Draconic Altar в Void Slate.": "Sacrifices at the Draconic Altar in the Void Slate.",
  "Salvage драконьих предметов.": "Salvaging dragon items.",
@@ -212,6 +211,7 @@
  "Самая ценная Essence из Dungeons. Нужна для звёзд на поздних данжевых предметах (Necron, Storm, Goldor, Maxor, Wither-клинки) и для перков Forbidden, которые дают статы навсегда.": "The most valuable Essence from Dungeons. Needed for stars on late dungeon items (Necron, Storm, Goldor, Maxor, Wither blades) and for Forbidden perks that give permanent stats.",
  "Основная Essence ранних и средних этажей Dungeons. Звёзды на большинство данжевых предметов F1–F4 и перки, которые помогают именно в данжах.": "The main Essence of early and mid Dungeons floors. Stars on most F1–F4 dungeon items and perks that help in dungeons specifically.",
  "Перки: Cooled Forges (больше Essence при Salvage), Season of Joy (больше подарков в Gift Attack), Drake Piper (шанс Reindrake), Frozen Skin (сопротивление холоду), Cold Efficiency (опыт класса Mage).": "Perks: Cooled Forges (more Essence from Salvage), Season of Joy (more gifts in Gift Attack), Drake Piper (Reindrake chance), Frozen Skin (cold resistance), Cold Efficiency (Mage class XP).",
- "Bazaar — единственная Essence, которую можно купить без Catacombs 20.": "Bazaar: the only Essence you can buy without Catacombs 20.",
- "Больше Essence при Salvage.": "More Essence from Salvage."
+ "Больше Essence при Salvage.": "More Essence from Salvage.",
+ "Ender Dragon в The End (за вклад в бой).": "The Ender Dragon in The End (for fight contribution).",
+ "Bazaar — покупка открыта сразу, без Catacombs 20.": "Bazaar: can be bought right away, without Catacombs 20."
 }

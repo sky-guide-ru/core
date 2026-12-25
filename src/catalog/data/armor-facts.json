@@ -260,13 +260,6 @@
  },
  "classes": {
   "archer": {
-   "weapons": [
-    "TERMINATOR",
-    "JUJU_SHORTBOW",
-    "MOSQUITO_BOW",
-    "DRAGON_SHORTBOW",
-    "MACHINE_GUN_BOW"
-   ],
    "armor": [
     [
      "UNSTABLE_DRAGON_CHESTPLATE",
@@ -286,14 +279,6 @@
    ]
   },
   "berserk": {
-   "weapons": [
-    "DARK_CLAYMORE",
-    "GIANTS_SWORD",
-    "BOUQUET_OF_LIES",
-    "FLOWER_OF_TRUTH",
-    "GIANT_CLEAVER",
-    "HYPER_CLEAVER"
-   ],
    "armor": [
     [
      "STRONG_DRAGON_CHESTPLATE",
@@ -313,14 +298,6 @@
    ]
   },
   "mage": {
-   "weapons": [
-    "HYPERION",
-    "MIDAS_STAFF",
-    "YETI_SWORD",
-    "BAT_WAND",
-    "BONZO_STAFF",
-    "CRYPT_DREADLORD_SWORD"
-   ],
    "armor": [
     [
      "WISE_DRAGON_CHESTPLATE",
@@ -337,13 +314,6 @@
    "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide"
   },
   "tank": {
-   "weapons": [
-    "ASTRAEA",
-    "BOUQUET_OF_LIES",
-    "FLOWER_OF_TRUTH",
-    "LIVID_DAGGER",
-    "HYPER_CLEAVER"
-   ],
    "armor": [
     [
      "OLD_DRAGON_CHESTPLATE",
@@ -367,14 +337,6 @@
    "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)"
   },
   "healer": {
-   "weapons": [
-    "TERMINATOR",
-    "JUJU_SHORTBOW",
-    "BOUQUET_OF_LIES",
-    "FLOWER_OF_TRUTH",
-    "SHADOW_FURY",
-    "HYPER_CLEAVER"
-   ],
    "armor": [
     [
      "STRONG_DRAGON_CHESTPLATE",
@@ -458,5 +420,24 @@
     "Kuudra · поддержка"
    ]
   ]
+ },
+ "accessoryPower": {
+  "_comment": "Accessory Power, с которым вики советует идти на этаж Dungeons (floors) и брать оружие (weapons): совет гайдов, а не требование игры. Для F4, M1, M2, M4 и M6 своего числа у вики нет",
+  "floors": {
+   "F1": 300,
+   "F2": 300,
+   "F3": 300,
+   "F5": 550,
+   "F6": 550,
+   "F7": 700,
+   "M3": 950,
+   "M5": 1200,
+   "M7": 1500
+  },
+  "weapons": {
+   "JUJU_SHORTBOW": 450,
+   "TERMINATOR": 1000
+  },
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Berserk_Guide, https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide (intro: around 300 between Floors 1-3, 550 by Floors 5 and 6, 700 by Floor 7, 950 by Master Mode F3, 1200 by Master Mode F5, and at least 1500 by Master Mode F7; Berserk Guide: Terminator in Floor VII — at least 1000), https://hypixelskyblock.minecraft.wiki/w/Tutorial:Archer_Guide (Juju Shortbow should only be used if the player has +450 Magical Power), checked 2026-12-25"
  }
 }

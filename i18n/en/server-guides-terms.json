@@ -33,7 +33,6 @@
  "Шанс, что клюнут сразу два Sea Creature.": "The chance that two Sea Creatures bite at once.",
  "Шанс поймать Trophy Fish в лаве Crimson Isle.": "The chance to catch a Trophy Fish in Crimson Isle lava.",
  "Как быстро восстанавливается здоровье.": "How fast health regenerates.",
- "Усиливает лечение, которое получаешь ты.": "Boosts healing you receive.",
  "Усиливает лечение, которое ты даёшь другим.": "Boosts healing you give to others.",
  "Как быстро ломаются блоки при добыче.": "How fast blocks break when mining.",
  "Больше дропа с руды и камня: 100 Mining Fortune ≈ ×2.": "More drops from ore and stone: 100 Mining Fortune ≈ ×2.",
@@ -178,5 +177,6 @@
  "Навык приручения: растёт, когда активный питомец получает опыт. Каждый уровень — +1 Pet Growth (+1% опыта питомцам); Kat требует Taming, чтобы поднимать редкость.": "Taming skill: grows when the active pet gains XP. Each level gives +1 Pet Growth (+1% pet XP); Kat needs Taming to raise rarity.",
  "Стат с 0.28: каждая единица даёт +1% опыта питомцам. Источники складываются: Taming (+1 за уровень), предметы Growth Boost, Cretan и Hephaestus Urn, Beastmaster Crest, перк Diana и другие.": "Stat since 0.28: each point gives +1% pet XP. Sources add up: Taming (+1 per level), Growth Boost items, Cretan and Hephaestus Urn, Beastmaster Crest, Diana's perk and more.",
  "Стат до 0.28 (шанс получить питомца получше); теперь заменён на Pet Growth. Остался в названии Pet Luck Potion.": "Stat before 0.28 (chance of a better pet); now replaced by Pet Growth. It remains in the name Pet Luck Potion.",
- "Увеличивает почти весь дроп с мобов: 100 Magic Find — вдвое больше.": "Increases almost all mob drops: 100 Magic Find means twice as many."
+ "Увеличивает почти весь дроп с мобов: 100 Magic Find — вдвое больше.": "Increases almost all mob drops: 100 Magic Find means twice as many.",
+ "Запас, как мана, для лечащих вещей и чар: сам восполняется на 5% в секунду.": "A resource, like mana, for healing items and enchantments: it regenerates 5% per second on its own."
 }

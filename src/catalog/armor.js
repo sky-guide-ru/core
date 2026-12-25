@@ -3,6 +3,7 @@
 // Wither Armor; сверено 06.12.2026, престиж и тиры Kuudra — 23.11.2026). Здесь только чтение; решения («что надеть дальше») — в advisor/ и guides/.
 // Роль самой вещи по статам и тексту бонуса считает labels.js (card.labels.role); этот файл говорит, КАКОЙ СЕТ советует вики КАКОМУ КЛАССУ.
 import F from './data/armor-facts.json' with { type: 'json' };
+import LADDERS from './data/gear-ladders.json' with { type: 'json' };
 
 export const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 
@@ -55,10 +56,24 @@ export const KUUDRA_PRESTIGE = F.kuudra.tiers.map(t => t.prestige).filter(Boolea
 /** Сеты Kuudra: base, bonus (бонус сета), role (подпись), roleShort (коротко), for (классы Dungeons), style */
 export const KUUDRA_FAMILIES = F.kuudra.families.map(f => ({ ...f, for: [...f.for] }));
 
+/** Оружие класса Dungeons от первого к лучшему — ступени его лестницы (gear-ladders.json → classes у лестницы и у ступени): то, что советуем
+ * (ids; в последней ступени главное оружие стоит последним), и вещи той же ступени, что у игрока уже есть (also; has — проверка вещи) */
+export const classWeaponPath = (cls, has = () => false) => LADDERS.ladders.filter(l => l.kind === 'weapon' && l.classes?.includes(cls))
+  .flatMap(l => l.tiers.filter(t => !t.classes || t.classes.includes(cls)))
+  .flatMap((t, i, all) => [...(t.also || []).filter(id => has(id)), ...(i === all.length - 1 ? [...t.ids].reverse() : t.ids)]);
+
 /** Броня и оружие по классам Dungeons: { weapons: [id…] от лучшего, armor: [[id, имя, откуда]…] от первого к лучшему } */
 // compare — главный стат класса для сравнения сетов брони (intelligence — урон мага, ehp — живучесть танка из Health и Defense); у остальных классов нет.
 // bossOnly — сет пути класса носят на босса, а зачищают в сете урона (танк): чужой сет не продавать
-export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, { weapons: [...c.weapons], armor: c.armor.map(a => [...a]), ...(c.compare ? { compare: c.compare } : {}), ...(c.bossOnly ? { bossOnly: true } : {}) }]));
+export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, { weapons: classWeaponPath(k).reverse(), armor: c.armor.map(a => [...a]), ...(c.compare ? { compare: c.compare } : {}), ...(c.bossOnly ? { bossOnly: true } : {}) }]));
+
+/** Accessory Power, с которым вики советует идти на этаж Dungeons (floors: F1…F7, M3, M5, M7) и брать оружие (weapons: id → сколько) */
+export const ACCESSORY_POWER_FACTS = F.accessoryPower;
+/** Совет вики для обычного этажа f: { at, mp } — at: этаж, для которого названо число (у F4 своего нет, берём F3) */
+export const floorAccessoryPower = f => {
+  const at = Array.from({ length: f }, (_, i) => f - i).find(k => F.accessoryPower.floors[`F${k}`]);
+  return at ? { at, mp: F.accessoryPower.floors[`F${at}`] } : null;
+};
 
 /** Имя сета Kuudra для текстов («TERROR» → «Terror»); неизвестное семейство возвращается как есть */
 export const kuudraFamilyName = base => KUUDRA_FAMILIES.some(f => f.base === base) ? base[0] + base.slice(1).toLowerCase() : base;

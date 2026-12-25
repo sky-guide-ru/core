@@ -8,7 +8,8 @@ import { profileMode } from '../lib/profile-mode.js';
 import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
-import { ownsItem } from '../advisor/lib/util.js';
+import { ownsItem, fmtCoins, plural } from '../advisor/lib/util.js';
+import { bossWins } from '../parse/boss-kills.js';
 import { statusOf } from './route.js';
 import { branchOf } from './planner.js';
 import { DRAGONS } from '../guides/dragons-data.js';
@@ -28,7 +29,6 @@ const SLAYER_NAME = { zombie: 'zombie', revenant: 'zombie', spider: 'spider', ta
 export const BRANCH_ENTRY = { dungeons: 'floor:F0', kuudra: 'island:crimson_isle', rift: 'feature:rift', dragons: 'island:combat_3' };
 const ru = id => { const t = nodeInfo(id).title; return both(t?.ru || id, t?.en); }; // русское название с английской парой для /en/
 const pct = c => `${(c * 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}%`;
-const mln = v => (v >= 1e6 ? tx`${Math.round(v / 1e5) / 10} млн`.replace('.', ',') : tx`${Math.round(v / 1e3)} тыс.`);
 const clean = n => String(n || '').replace(/§./g, '');
 const fail = (kind, text, extra = {}) => ({ ok: false, kind, reason: text, ...extra });
 const OK = { ok: true };
@@ -52,18 +52,29 @@ function mobEdges(by) {
   return idx.get(`mob:${by}`) || { summon: null, floors: [] };
 }
 
-/** Требования самой вещи из справочника (носить Fiery — Combat 37 и пройденный Kuudra Fiery): действуют и для купленной */
-/** Цена цели-сета брони: сумма частей, которых у игрока нет (null — у части нет цены или цель не сет) */
-export function setCost(ctx, ms, price) {
+/** Какой сет цели-брони брать и почём: сумма частей, которых у игрока нет. У ступени из нескольких равных сетов (Mineral / Glacite Armor,
+ * Strong / Unstable / Young Dragon) — самый дешёвый из тех, что игрок уже может надеть, как в «Что делать»; у брони по классу (classes) при
+ * выбранном классе сет свой. { ids, cost, alt: не первый сет ступени } или null — у частей нет цены или цель не сет */
+export function setPick(ctx, ms, price) {
   if (!ms?.set || !ms.items?.length) return null;
-  const ps = ms.items.filter(x => !ownsItem(ctx.owned, x)).map(x => price(x));
-  return ps.every(x => x > 0) ? Math.round(ps.reduce((a, b) => a + b, 0)) : null;
+  const alt = ms.classes && ctx.m?.dungeons?.selectedClass ? [] : ms.altItems || [];
+  const sets = [ms.items, ...alt].map((ids, i) => {
+    const ps = ids.filter(x => !ownsItem(ctx.owned, x)).map(x => price(x));
+    return { ids, alt: i > 0, cost: ps.every(x => x > 0) ? Math.round(ps.reduce((a, b) => a + b, 0)) : null };
+  }).filter(x => x.cost != null);
+  if (sets.length < 2) return sets[0] || null;
+  const wear = new Map(sets.map(x => [x, x.ids.every(id => requiresOk(ctx, id).ok)]));
+  return sets.sort((a, b) => Number(wear.get(b)) - Number(wear.get(a)) || a.cost - b.cost)[0];
 }
+/** Цена цели-сета брони (setPick) или null */
+export const setCost = (ctx, ms, price) => setPick(ctx, ms, price)?.cost ?? null;
 
-export function requiresOk(ctx, item) {
+/** Требования самой вещи из справочника (носить Fiery — Combat 37 и пройденный Kuudra Fiery): действуют и для купленной.
+ * assume — узел, который считаем выполненным («что откроет этот шаг») */
+export function requiresOk(ctx, item, assume = null) {
   for (const r of [...(getCatalog()?.items?.[item]?.requires || []), ...factReqs(item).map(node => ({ node }))]) {
     const alts = (r.any || [r]).filter(a => a?.node);
-    if (!alts.length) continue;
+    if (!alts.length || (assume && alts.some(a => a.node === assume))) continue;
     const sts = alts.map(a => statusOf(ctx, a.node));
     if (sts.some(st => st.done || st.kind === 'untracked')) continue;
     return fail('req', tx`нужно: ${alts[0].text || ru(alts[0].node)}`, { need: alts[0].node });
@@ -71,20 +82,20 @@ export function requiresOk(ctx, item) {
   return OK;
 }
 
-function reqOk(ctx, req) {
+function reqOk(ctx, req, assume = null) {
   let m;
   if (!req) return OK;
-  if ((m = /HotM (\d+)/.exec(req)) && !statusOf(ctx, `hotm:${m[1]}`).done) return fail('req', tx`нужен HotM ${m[1]}`, { need: `hotm:${m[1]}` });
-  if ((m = /(\w+) Slayer (\d+)/.exec(req))) { const k = SLAYER_NAME[m[1].toLowerCase()]; if (k && !statusOf(ctx, `slayer:${k}:${m[2]}`).done) return fail('req', tx`нужен ${m[1]} Slayer ${m[2]}`, { need: `slayer:${k}:${m[2]}` }); }
+  if ((m = /HotM (\d+)/.exec(req)) && assume !== `hotm:${m[1]}` && !statusOf(ctx, `hotm:${m[1]}`).done) return fail('req', tx`нужен HotM ${m[1]}`, { need: `hotm:${m[1]}` });
+  if ((m = /(\w+) Slayer (\d+)/.exec(req))) { const k = SLAYER_NAME[m[1].toLowerCase()]; if (k && assume !== `slayer:${k}:${m[2]}` && !statusOf(ctx, `slayer:${k}:${m[2]}`).done) return fail('req', tx`нужен ${m[1]} Slayer ${m[2]}`, { need: `slayer:${k}:${m[2]}` }); }
   return OK;
 }
 
 function sourceOk(ctx, s, o, depth, seen) {
   // событие по желанию не сделать: способ, который работает только во время события, шагом не считается
   const ev = eventOf(s); if (ev) return fail('event', tx`только во время события ${ev}`);
-  const r = reqOk(ctx, s.req); if (!r.ok) return r;
+  const r = reqOk(ctx, s.req, o.assume); if (!r.ok) return r;
   // замок способа — узел справочника (Kat поднимает редкость только с нужным Taming)
-  if (s.reqNode && /^(skill|hotm|slayer|catacombs):/.test(s.reqNode) && !statusOf(ctx, s.reqNode).done) return fail('req', tx`нужен ${ru(s.reqNode)}`, { need: s.reqNode });
+  if (s.reqNode && s.reqNode !== o.assume && /^(skill|hotm|slayer|catacombs):/.test(s.reqNode) && !statusOf(ctx, s.reqNode).done) return fail('req', tx`нужен ${ru(s.reqNode)}`, { need: s.reqNode });
   // «Found rarely in Jerry Box …»: путь идёт через названные вещи
   if (s.kind === 'obtainment' && !(s.inputs || []).length) {
     const refs = (s.refs || []).filter(x => x.kind === 'item' && x.id);
@@ -98,9 +109,15 @@ function sourceOk(ctx, s, o, depth, seen) {
     const ch = Math.max(0, s.chance || 0, ...(s.chests || []).map(c => c.chance || 0));
     // сундук платный: самый дешёвый из тех, где вещь лежит, должен быть по карману
     const fee = Math.min(...[s.coins, ...(s.chests || []).map(c => c.coins)].filter(x => x > 0));
-    if (Number.isFinite(fee) && fee > o.liquid) return fail('cost', tx`сундук с этой вещью стоит ${mln(fee)} монет («${ru(s.where)}»), сейчас столько нет`);
+    if (Number.isFinite(fee) && fee > o.liquid) return fail('cost', tx`сундук с этой вещью стоит ${fmtCoins(fee)} монет («${ru(s.where)}»), сейчас столько нет`);
     if (ch > 0 && 1 / ch > RUNS_MAX) return fail('odds', tx`шанс ${pct(ch)} за забег («${ru(s.where)}»): в среднем около ${Math.round(1 / ch)} забегов`, { runs: Math.round(1 / ch) });
     return OK;
+  }
+  // Boss Collection: вещь отдают наверняка после стольких побед над боссом — считаем, сколько осталось
+  if (s.kind === 'boss_collection') {
+    if (!reached(ctx, s.where)) return fail('source', tx`награда Boss Collection за «${ru(s.where)}», а это место ещё не пройдено`, { need: s.where });
+    const left = s.kills - bossWins((ctx.m || ctx.member || ctx)?.dungeons, +s.where.slice(-1));
+    return left > RUNS_MAX ? fail('odds', tx`Boss Collection отдаст её за ${s.kills} ${plural(s.kills, 'победу', 'победы', 'побед')} над ${s.boss}, осталось ${left}`, { runs: left }) : OK;
   }
   if (s.kind === 'drop') {
     // моб только при мэре или во время события (Hidden Jerry — мэр Jerry; справочник, mob-facts.json event)
@@ -122,7 +139,7 @@ function sourceOk(ctx, s, o, depth, seen) {
     return OK;
   }
   // всё, что собирается из других вещей (крафт, Forge, Kat, престиж брони Kuudra, магазин NPC, обмен): монеты способа и каждый ингредиент
-  if (s.coins > o.liquid) return fail('cost', tx`этот способ стоит ${mln(s.coins)} монет, сейчас столько нет`);
+  if (s.coins > o.liquid) return fail('cost', tx`этот способ стоит ${fmtCoins(s.coins)} монет, сейчас столько нет`);
   if (depth >= DEPTH_MAX) return OK;
   const sub = i => { const r2 = itemPath(ctx, i.id, o, depth + 1, new Set(seen)); return r2.ok ? r2 : /^нужен /.test(r2.reason) ? r2 : fail(r2.kind, tx`нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id).replace(/^\[Lvl [^\]]*\]\s*/, '')}: ${r2.reason}`, { need: r2.need, runs: r2.runs }); };
   let cost = s.coins > 0 ? s.coins : 0; const priced = [];
@@ -132,7 +149,7 @@ function sourceOk(ctx, s, o, depth, seen) {
     const r2 = sub(i); if (!r2.ok) return r2;
   }
   // материалы с рынка не по карману: способ годится, только если каждый из них можно добыть самому
-  if (cost > o.liquid) for (const i of priced) { const r2 = itemPath(ctx, i.id, { ...o, market: false }, depth + 1, new Set(seen)); if (!r2.ok) return fail('cost', tx`материалы стоят ~${mln(cost)} монет, сейчас столько нет`); }
+  if (cost > o.liquid) for (const i of priced) { const r2 = itemPath(ctx, i.id, { ...o, market: false }, depth + 1, new Set(seen)); if (!r2.ok) return fail('cost', tx`материалы стоят ~${fmtCoins(cost)} монет, сейчас столько нет`); }
   return OK;
 }
 
@@ -146,7 +163,7 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
   // справочник знает, что обычным путём вещь не получить (Bingo Talisman — только на профиле Bingo)
   const path = it.labels?.path;
   if (path?.how === 'none' && path.none !== gm) return fail('source', path.why?.[0] || 'обычным путём эту вещь не получить');
-  if (depth > 0) { const rq = requiresOk(ctx, item); if (!rq.ok) return rq; }
+  if (depth > 0) { const rq = requiresOk(ctx, item, o.assume); if (!rq.ok) return rq; }
   const got = sourcesFor(item, getCatalog(), gm), srcs = got.sources;
   // все способы вещи — там, куда режим не пускает (Stranded: Forge, Dungeons, другие острова)
   if (!srcs.length && got.closed > 0) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
@@ -175,7 +192,8 @@ export const stageIdx = id => {
 /**
  * @param {object} ctx контекст игрока
  * @param {string} id цель графа
- * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, me: number }} o me — индекс этапа игрока
+ * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, me: number, assume?: string }} o me — индекс этапа
+ *   игрока; assume — узел, который считаем выполненным: «что откроет этот шаг» (Floor III — Hyper Cleaver)
  * @returns {{ ok: true, buy?: number } | { ok: false, kind: 'stage'|'source'|'odds'|'cost', reason: string, need?: string }}
  */
 export function feasibility(ctx, id, o) {
@@ -194,8 +212,9 @@ export function feasibility(ctx, id, o) {
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);
   if (!rung && si > o.me + 1) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
-  // ступень лестницы снаряжения на два этапа ниже игрока: он её перерос, даже если носит вещь не из этой лестницы
-  if (ms.ladder && si >= 0 && si <= o.me - 1) return fail('past', 'ступень ниже твоего этапа');
+  // ступень лестницы снаряжения на два этапа ниже игрока: он её перерос, даже если носит вещь не из этой лестницы. Оружие класса — нет:
+  // цель пути выбрана по требованиям и деньгам (advisor weaponSkips), на F6 с 1 млн это Hyper Cleaver
+  if (ms.ladder && !ms.classWeapon && si >= 0 && si <= o.me - 1) return fail('past', 'ступень ниже твоего этапа');
   // редкий исход боя: нужный дракон выпадает не каждый призыв
   const dr = /^mob:(\w+)_ENDER_DRAGON_BOSS$/.exec(id);
   const dragon = dr && DRAGONS.find(d => d.key === dr[1].toLowerCase());
@@ -207,11 +226,11 @@ export function feasibility(ctx, id, o) {
   // вход в ветку: вещи и возможности Dungeons, Kuudra, Rift и драконов не советуются, пока сама ветка закрыта
   const entry0 = BRANCH_ENTRY[ms.branch];
   if (entry0 && id !== entry0 && /^(item|feature|mob):/.test(id) && !reached(ctx, entry0)) return fail('source', tx`сначала «${ru(entry0)}»: без этого ветка закрыта`, { need: entry0 });
-  if (entry > 0 && o.market && entry > o.liquid) return fail('cost', tx`вход стоит ~${Math.round(entry / 1e5) / 10} млн монет, сейчас столько нет`);
+  if (entry > 0 && o.market && entry > o.liquid) return fail('cost', tx`вход стоит ~${fmtCoins(entry)} монет, сейчас столько нет`);
   if (!/^item:/.test(id)) return OK;
   const items = ms.items?.length ? ms.items : [ms.item || id.slice(5)];
   // требования вещи действуют и для купленной: без них её не надеть и не использовать
-  const rq = items.map(x => requiresOk(ctx, x)); if (rq.length && rq.every(x => !x.ok)) return rq[0];
+  const rq = items.map(x => requiresOk(ctx, x, o.assume)); if (rq.length && rq.every(x => !x.ok)) return rq[0];
   // покупка: любая из вещей цели по карману
   // сет брони — сумма недостающих частей, иначе — любая из вещей цели
   // (у части нет цены на рынке — как раньше, по любой из вещей)
@@ -224,10 +243,10 @@ export function feasibility(ctx, id, o) {
     // целая вещь не по карману, но её рецепт из купленных частей по карману (Treasure Ring из 8 Treasure Talisman) — это шаг
     for (const it of items) { const parts = (craftOf(it)?.inputs || []).map(i => o.price(i.id) * (i.count || 1)); if (parts.length && parts.every(x => x > 0) && parts.reduce((x, y) => x + y, 0) <= o.liquid && itemPath(ctx, it, o).ok) return OK; }
   }
-  if (o.market && o.style === 'buy' && prices.length) return fail('cost', tx`купить — ~${Math.round(Math.min(...prices) / 1e5) / 10} млн монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)`);
+  if (o.market && o.style === 'buy' && prices.length) return fail('cost', tx`купить — ~${fmtCoins(Math.min(...prices))} монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)`);
   let worst = null;
   for (const it of items) { const r = itemPath(ctx, it, o); if (r.ok) return OK; worst ||= r; }
   if (!worst) return OK;
-  if (o.market && o.style !== 'farm' && prices.length) return fail('cost', tx`${worst.reason}; купить — ~${Math.round(Math.min(...prices) / 1e5) / 10} млн монет, сейчас столько нет`, { need: worst.need });
+  if (o.market && o.style !== 'farm' && prices.length) return fail('cost', tx`${worst.reason}; купить — ~${fmtCoins(Math.min(...prices))} монет, сейчас столько нет`, { need: worst.need });
   return worst;
 }

@@ -20,7 +20,7 @@ export const ESSENCE_INFO = {
   DRAGON: {
     ru: 'Dragon', color: '#c084fc',
     what: 'Essence драконьих предметов: драконья броня, Aspect of the Dragons, Juju и Dragon Shortbow.',
-    get: ['Ender Dragon в Крае (за вклад в бой).', 'Lost Adventurer в данжах.', 'Жертвы на Draconic Altar в Void Slate.', 'Salvage драконьих предметов.', 'Bazaar — покупка открывается с Catacombs 20.'],
+    get: ['Ender Dragon в The End (за вклад в бой).', 'Lost Adventurer в данжах.', 'Жертвы на Draconic Altar в Void Slate.', 'Salvage драконьих предметов.', 'Bazaar — покупка открывается с Catacombs 20.'],
     use: ['Звёзды на драконьей броне и оружии.', 'Перки для Края: Zealuck (шанс Special Zealot), Ender Training (Combat Wisdom в Крае), Dragon Piper (шанс Superior Dragon), One Punch и Recharge против эндерменов.'],
   },
   SPIDER: {
@@ -56,13 +56,13 @@ export const ESSENCE_INFO = {
   FOREST: {
     ru: 'Forest', color: '#4ade80',
     what: 'Essence Foraging, появилась в обновлении Galatea (июнь 2025). Звёзды на топоры Fig/Figstone/Helix Chopper и перки для лесоруба.',
-    get: ['Tree Gifts в Galatea.', 'Рубка Fig и Mangrove.', 'Награды Agatha.', 'Bazaar — единственная Essence, которую можно купить без Catacombs 20.'],
+    get: ['Tree Gifts в Galatea.', 'Рубка Fig и Mangrove.', 'Награды Agatha.', 'Bazaar — покупка открыта сразу, без Catacombs 20.'],
     use: ['Звёзды на Fig Axe, Figstone Axe, Helix Chopper.', 'Перки: Lumberjack (Foraging Fortune), Forest Training (Foraging Wisdom), Axed (статы топоров сильнее), Trapped (ловушки быстрее), Tasty (ягоды сильнее), Extreme Pressure (сопротивление давлению).'],
   },
   FOSSIL: {
     ru: 'Fossil', color: '#d6b98c',
     what: 'Essence Glacite Tunnels. Звёзд за неё нет, только перки магазина для шахт и раскопок.',
-    get: ['Раскопки окаменелостей в Glacite Tunnels.'],
+    get: ['Раскопки окаменелостей в Glacite Tunnels.', 'Bazaar — покупка открыта сразу, без Catacombs 20.'],
     use: ['Перки: Dwarven Expertise, Prehistorian, Chilled To The Bone (холод в туннелях), Resourceful.'],
   },
   SAFARI: {

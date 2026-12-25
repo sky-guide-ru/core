@@ -10,7 +10,7 @@ import { plural } from './gathering-util.js';
 import { TUNING_PER_POINT } from '../analysis/wealth-data.js';
 import { card, STAGES, STAGE_RU, stageOf } from './catalog-kit.js';
 import { itemAccess } from '../calc/item-access.js';
-import { ROLE_ARMOR, KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
+import { ROLE_ARMOR, classWeaponPath, KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
 import { equipSection } from './equipment.js';
 import { petLadder, RARITY_NAME } from './pets.js';
 
@@ -34,16 +34,15 @@ const ROLES = [
     stats: 'Health, Defense, True Defense', good: 'Dungeons (Tank), Kuudra, Master Mode' },
 ];
 
-// Оружие роли от первого до лучшего. Третий элемент — подпись, если этап из справочника не подходит.
-// Луки — по вики (Tutorial:Archer Guide): шортбоу Dragon / Machine Gun → Mosquito → Juju → Terminator; Runaan's Bow — дешёвый старт
+// Оружие роли от первого до лучшего: старт до Dungeons и дальше ступени класса из справочника (gear-ladders.json) — те же, что советует «Что делать»
 const WEAPONS = {
-  melee: { path: [['UNDEAD_SWORD', 'Undead Sword'], ['ASPECT_OF_THE_END', 'Aspect of the End'], ['ASPECT_OF_THE_DRAGON', 'Aspect of the Dragons'], ['LIVID_DAGGER', 'Livid Dagger'], ['SHADOW_FURY', 'Shadow Fury'], ['GIANTS_SWORD', "Giant's Sword"], ['DARK_CLAYMORE', 'Dark Claymore']],
-    hint: "Livid Dagger и Shadow Fury падают в Catacombs F5, Giant's Sword — F6, Dark Claymore — M7." },
-  archer: { path: [['RUNAANS_BOW', "Runaan's Bow"], ['MACHINE_GUN_BOW', 'Machine Gun Shortbow'], ['DRAGON_SHORTBOW', 'Dragon Shortbow'], ['MOSQUITO_BOW', 'Mosquito Shortbow'], ['JUJU_SHORTBOW', 'Juju Shortbow'], ['TERMINATOR', 'Terminator']],
-    hint: "Runaan's Bow — дешёвый старт. Machine Gun или Dragon Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Terminator — Enderman Slayer 7." },
-  mage: { path: [['CRYPT_DREADLORD_SWORD', 'Dreadlord Sword'], ['FROZEN_SCYTHE', 'Frozen Scythe'], ['BAT_WAND', 'Spirit Sceptre'], ['MIDAS_STAFF', 'Midas Staff'], ['HYPERION', 'Hyperion']],
+  melee: { start: ['UNDEAD_SWORD', 'ASPECT_OF_THE_END'], cls: 'berserk',
+    hint: 'Super, Hyper и Giant Cleaver меняет Ophelia в Dungeon Hub, Bouquet of Lies крафтят из Flower of Truth, Dark Claymore падает в M7.' },
+  archer: { start: ['RUNAANS_BOW'], cls: 'archer',
+    hint: "Runaan's Bow — дешёвый старт, Machine Gun Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow — Spider Slayer 7, Terminator — Enderman Slayer 7." },
+  mage: { start: [], cls: 'mage',
     hint: "Spirit Sceptre падает в Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
-  tank: { path: [['ASPECT_OF_THE_END', 'Aspect of the End'], ['LIVID_DAGGER', 'Livid Dagger'], ['GIANTS_SWORD', "Giant's Sword"]],
+  tank: { start: ['ASPECT_OF_THE_END'], cls: 'tank',
     hint: 'Танку оружие нужно, чтобы держать внимание мобов: урон не главное.' },
 };
 // Броня вне Dungeons: только общие сеты (сеты Slayers — в гайдах Slayers, броня по классам — в гайде Dungeons).
@@ -231,12 +230,14 @@ export default {
     if (cat) {
       // 3. Роль → снаряжение роли: оружие, броня вне Dungeons, питомцы
       const kuudra = id => (guest ? null : KUUDRA_TIERS.find(([t]) => ctx.has(t ? `${t}_${id}` : id)) || null);
+      // лук (Terminator — вершина и у Berserk, и у Tank) показываем только лучнику
+      const weaponPath = key => { const w0 = WEAPONS[key]; return [...w0.start, ...classWeaponPath(w0.cls, guest ? undefined : ctx.has)].filter(id => key === 'archer' || card(cat, id)?.category !== 'BOW'); };
       const petName = type => String(ctx.name(`${type};4`) || type).replace(/^\[Lvl \{LVL\}\] /, '');
       const options = ROLES.map(r => r.key).sort((x, y) => (y === myRole) - (x === myRole)).map(key => {
         const r = ROLES.find(x => x.key === key);
         const pets = petLadder(ctx, 'combat', { cls: key }).rows;
         const items = [
-          { key: 'w', name: tx`Оружие`, hint: WEAPONS[key].hint, path: WEAPONS[key].path.map(([id, name]) => ({ id, name, tag: STAGE_RU[stageOf(cat, id)] || '', own: (!guest && ctx.has(id)) || undefined })) },
+          { key: 'w', name: tx`Оружие`, hint: WEAPONS[key].hint, path: weaponPath(key).map(id => ({ id, name: ctx.name(id), tag: STAGE_RU[stageOf(cat, id)] || '', own: (!guest && ctx.has(id)) || undefined })) },
           { key: 'a', name: tx`Броня вне Dungeons`, hint: ARMOR[key].hint, path: ARMOR[key].path.map(([id, name, req]) => { const t = kuudra(id); return { id, name: t?.[1] ? `${t[1]} ${name}` : name, tag: req, own: !!t || undefined }; }) },
           { key: 'p', name: tx`Питомцы`, hint: 'Как прокачать питомца и какой предмет ему дать — в гайде Taming.',
             path: pets.map(x => ({ id: `${x.type};${x.tier}`, name: `${petName(x.type)} (${RARITY_NAME[x.tier]})`, tag: PET_STAGE[x.stage] || '', own: (!guest && x.has) || undefined })) },

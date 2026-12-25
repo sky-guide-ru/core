@@ -15,18 +15,6 @@ export function priceText(ctx, id, count = 1) {
   return p > 0 ? fmtCoins(p * count) : '—';
 }
 
-/** Сколько стоит собрать рецепт по рыночным ценам; что уже есть у игрока, не считаем. */
-export function craftCost(ctx, recipe) {
-  let total = 0;
-  const unknown = [];
-  for (const [id, n] of Object.entries(recipe || {})) {
-    if (ctx.has(id) && n === 1) continue;
-    const p = ctx.price(id);
-    if (p > 0) total += p * n; else unknown.push(id);
-  }
-  return { total, unknown };
-}
-
 /** Метод заработка из модуля цен (analysis.methods) по id. */
 export function method(ctx, id) {
   return (ctx.analysis?.methods || []).find(x => x.id === id) || null;
