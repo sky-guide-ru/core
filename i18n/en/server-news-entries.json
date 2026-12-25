@@ -959,5 +959,10 @@
  "Забеги Dungeons считаются правильно": "Dungeon runs are counted correctly",
  "Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.": "Fixed a calculation error: \"Total runs\" and the floors cleared chart showed twice the real number.",
  "Острова в вики названы верно": "Islands in the wiki have the right names",
- "The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.": "The End, Galatea and Glacite Mineshafts in the [list of islands](wiki/islands) are named as in the game."
+ "The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.": "The End, Galatea and Glacite Mineshafts in the [list of islands](wiki/islands) are named as in the game.",
+ "Вики: как добыть редкие вещи": "Wiki: how to get rare items",
+ "Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.": "Item cards in the [wiki](wiki) show where to get Green Bandana, Frozen Spider, Pufferfish Hat and Bait from Bait boxes.",
+ "У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.": "Sven Fragment and other Slayer boss Fragments list the minibosses and the Fragment Extract attribute.",
+ "Гайды Slayer: одна карточка на вещь": "Slayer guides: one card per item",
+ "В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.": "In the [path by stage](guides/slayer-wolf#slayer-path), an item and its Fragged version share one card."
 }
