@@ -212,6 +212,42 @@ test('босс исчезает через 3–4 минуты: более дол
   assert.equal(verdict({ ttk: 88, survive: 7 }, {}), 'hard');
 });
 
+test('набор выбирают без порогов: сколько боя выдержишь, а не «3,1 с лучше 2,9»', () => {
+  // удар 200 × (1 + Strength/100) × 2, два удара в секунду; живучесть — Health ÷ 1 000 урона в секунду
+  const kit = (...armors) => ({ base: { crit_chance: 100, crit_damage: 100 }, combatLevel: 0, saved: [], equips: [{ key: 'none', stats: {}, fx: [] }], pets: [{ pet: null, stats: {}, fx: [] }],
+    armors: armors.map(([sec, dps]) => ({ key: `${sec} с`, stats: { health: sec * 1000, strength: dps / 8 - 100 }, fx: [] })), weapons: [{ id: 'W', name: 'W', kind: 'melee', damage: 195, stats: {}, enchants: {}, fx: [] }] });
+  const run = (target, ...armors) => bestKit(kit(...armors), { hp: 480_000, dps: 1000, ...target }), pick = (...a) => run(...a).best.armor.key;
+  const r = run({}, [2.9, 8000], [3.1, 4000]);
+  assert.deepEqual([r.best.armor.key, r.best.f.ttk], ['2.9 с', 60], 'вдвое быстрее и почти такой же живучий');
+  // и раз с медленным набором бой «тяжёлый», с быстрым он не «пока не потянуть»
+  assert.deepEqual([r.best.verdict, r.verdict], ['no', 'hard']);
+  assert.equal(pick({}, [3, 8000], [6, 6000]), '6 с', 'вдвое живучее и на треть медленнее — лучше');
+  assert.equal(pick({}, [9, 8000], [30, 7500]), '9 с', 'запас сверх 9 с ничего не даёт');
+  // срок босса 60 с: на 1 с дольше, но в 9 раз живучее — лучше; вдвое дольше срока — нет
+  assert.equal(pick({ timeLimit: 60 }, [1, 8100], [9, 7870]), '9 с');
+  assert.equal(pick({ timeLimit: 60 }, [2, 8100], [9, 4000]), '2 с');
+  assert.equal(pick({ hp: 1, dps: 1 }, [2, 8000], [9, 9000], [9, 4000]), '9 с', 'манекен: только урон');
+});
+
+test('новая вещь не ухудшает набор: с танковым сетом и питомцем на Health против Voidgloom остаётся Final Destination', () => {
+  const rank = { no: 0, hard: 1, ok: 2, easy: 3, proven: 4 };
+  const run = f => {
+    const m = fighter([weapon('ATOMSPLIT_KATANA', { sharpness: 6, ender_slayer: 7, giant_killer: 6, execute: 5, thunderlord: 6 })],
+      { armor: gear('FINAL_DESTINATION', ['§7Health: §a+300', '§7Defense: §a+100', '§7Intelligence: §b+100', '§7Crit Damage: §c+60']), pets: [{ type: 'ENDER_DRAGON', tier: 'LEGENDARY', level: 100, active: true, uid: 'd' }] });
+    f(m);
+    return pick(m, 'enderman', 4);
+  };
+  const was = run(() => {});
+  const tank = m => { m.inv.wardrobeSets = [{ slot: 1, names: [], equipped: true, worn: true, items: m.inv.armor }, { slot: 2, names: [], equipped: false, items: gear('TANK', ['§7Health: §a+400', '§7Defense: §a+300', '§7Crit Damage: §c+60']) }]; };
+  const whale = m => m.pets.push({ type: 'BLUE_WHALE', tier: 'LEGENDARY', level: 100, active: false, uid: 'w' });
+  assert.equal(was.best.armor.set, 'Final Destination');
+  for (const [name, f] of [['сет', tank], ['питомец', whale], ['оба', m => { tank(m); whale(m); }]]) {
+    const now = run(f);
+    assert.deepEqual([now.best.armor.set, now.best.pet.pet.type], ['Final Destination', 'ENDER_DRAGON'], name);
+    assert.ok(now.ttk <= was.ttk && rank[now.verdict] >= rank[was.verdict], `${name}: ${was.verdict} → ${now.verdict}`);
+  }
+});
+
 test('Attack Speed и лук: пауза берётся из карточки, а не из лора своей вещи', () => {
   const fast = NEU.weapons.TERMINATOR.map(l => l.replace(/0\.5s/, '0.25s')); // своя вещь при 100 Attack Speed
   const m = fighter([{ id: 'TERMINATOR', uuid: 't', name: 'Terminator', enchants: {}, lore: fast }]);

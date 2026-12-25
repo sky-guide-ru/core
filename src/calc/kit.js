@@ -274,34 +274,37 @@ export const speedVerdict = (ttk, t) => (ttk <= 30 ? 'easy' : ttk <= 90 ? 'ok' :
 /** Бой по расчёту не укладывается в срок босса: без баффов он исчезнет раньше */
 export const isLate = (ttk, t) => !!fightLimit(t) && ttk > fightLimit(t);
 
+/** Столько секунд без лечения — безопасно; запас сверх этого набору ничего не добавляет, дальше важно только время боя */
+const SAFE = 9;
 /** Оценка боя: easy — быстро и безопасно, ok — посильно, hard — долго или опасно, no — не пройти */
 export function verdict(f, t) {
   const speed = speedVerdict(f.ttk, t);
   if (speed === 'no' || f.survive < 3) return 'no';
-  if (speed === 'easy' && f.survive >= 9) return 'easy';
+  if (speed === 'easy' && f.survive >= SAFE) return 'easy';
   if (speed !== 'hard' && f.survive >= needSurvive(f.ttk)) return 'ok';
   return 'hard';
 }
 const RANK = { easy: 3, ok: 2, hard: 1, no: 0 };
 
-function better(a, b) {
-  if (!b) return true;
-  if (RANK[a.verdict] !== RANK[b.verdict]) return RANK[a.verdict] > RANK[b.verdict];
-  if (a.verdict === 'no' || a.verdict === 'hard') return worth(a) > worth(b);
-  return a.f.ttk < b.f.ttk;
-}
-const worth = c => c.f.survive * (c.late ? 0.1 : 1) / Math.max(c.f.ttk, 1);
+/**
+ * Чем лучше набор для боя: какую его часть выдержишь без лечения (survive ÷ ttk). Порогов нет: 3,0 с вместо 2,9 с не перевешивают вдвое меньший урон,
+ * поэтому новая вещь не ведёт к набору хуже. Бой дольше срока босса быстро теряет очки (в кубе — оценка сайта): на 10% дольше — четверть, вдвое — в 8 раз.
+ */
+const scoreOf = (f, t) => Math.min(f.survive, SAFE) / Math.max(f.ttk, 1) / Math.max(1, f.ttk / (fightLimit(t) || Infinity)) ** 3;
+/** При равных очках (слабая цель: и живучести с запасом, и бой короче секунды) — у кого больше урон */
+const better = (a, b) => !b || a.score > b.score || (a.score === b.score && a.f.ttk < b.f.ttk);
 
 /**
  * Лучший набор против цели и как справится каждый сохранённый набор игры.
  * @param {Object} kit  buildKit
  * @param {Object} target
  * @param {{ weaponFilter?: (w) => boolean }} [o]  оружие, где пара кинжалов — одна запись (pair: [a, b]), готовит slayer-ready.js
- * @returns {{ best, saved: Array, weaponless: boolean }}
+ * @returns {{ best, saved: Array, verdict: string, weaponless: boolean }}  verdict — лучшая оценка среди перебранных наборов: по силам ли бой вообще.
+ *   У самого best она бывает ниже: он вдвое быстрее «тяжёлого» набора, но держится 2,9 с вместо 3
  */
 export function bestKit(kit, target, o = {}) {
   const weapons = kit.weapons.filter(w => weaponAllowed(w, target) && (!o.weaponFilter || o.weaponFilter(w)));
-  if (!weapons.length) return { best: null, saved: [], weaponless: true };
+  if (!weapons.length) return { best: null, saved: [], verdict: 'no', weaponless: true };
   const duel = (a, e, p, w) => {
     const run = t => fight(kit, comboStats(kit, a, e, p, w, t), w, t), f = run(target);
     // Soulcry тратит ману весь бой, а сколько он длится, показывает сам расчёт: короткому бою запаса маны хватает на большую его часть
@@ -309,18 +312,20 @@ export function bestKit(kit, target, o = {}) {
   };
   const evalCombo = (a, e, p, w) => {
     const f = w.pair ? pairFight(w.pair.map(x => duel(a, e, p, x)), target) : duel(a, e, p, w);
-    return { armor: a, equip: e, pet: p, weapon: w, f, verdict: verdict(f, target), late: isLate(f.ttk, target) };
+    return { armor: a, equip: e, pet: p, weapon: w, f, verdict: verdict(f, target), score: scoreOf(f, target) };
   };
   // Полный перебор (сеты × снаряжение × питомцы × оружие) слишком долгий, а вклады почти независимы:
   // начинаем с надетого и с каждого сохранённого набора и по очереди подбираем оружие, броню, снаряжение и питомца, пока есть улучшение.
+  let top = 'no';
+  const seen = c => { if (RANK[c.verdict] > RANK[top]) top = c.verdict; return c; };
   const tryAll = c => {
-    let cur = c;
+    let cur = seen(c);
     for (let round = 0; round < 3; round++) {
       const start = cur;
-      for (const w of weapons) { const x = evalCombo(cur.armor, cur.equip, cur.pet, w); if (better(x, cur)) cur = x; }
-      for (const a of kit.armors) { const x = evalCombo(a, cur.equip, cur.pet, cur.weapon); if (better(x, cur)) cur = x; }
-      for (const e of kit.equips) { const x = evalCombo(cur.armor, e, cur.pet, cur.weapon); if (better(x, cur)) cur = x; }
-      for (const p of kit.pets) { const x = evalCombo(cur.armor, cur.equip, p, cur.weapon); if (better(x, cur)) cur = x; }
+      for (const w of weapons) { const x = seen(evalCombo(cur.armor, cur.equip, cur.pet, w)); if (better(x, cur)) cur = x; }
+      for (const a of kit.armors) { const x = seen(evalCombo(a, cur.equip, cur.pet, cur.weapon)); if (better(x, cur)) cur = x; }
+      for (const e of kit.equips) { const x = seen(evalCombo(cur.armor, e, cur.pet, cur.weapon)); if (better(x, cur)) cur = x; }
+      for (const p of kit.pets) { const x = seen(evalCombo(cur.armor, cur.equip, p, cur.weapon)); if (better(x, cur)) cur = x; }
       if (cur === start) break;
     }
     return cur;
@@ -343,15 +348,15 @@ export function bestKit(kit, target, o = {}) {
     if (!a) continue;
     const e = kit.equips.find(x => x.slot === l.equipmentSlot) || kit.equips.find(x => x.key === 'none') || null;
     const p = kit.pets.find(x => x.uid && x.uid === l.pet) || kit.pets[kit.pets.length - 1];
-    let top = null;
+    let own = null;
     for (const w of weapons) {
       const c = { loadout: l, ...evalCombo(a, e, p, w) };
-      if (better(c, top)) top = c;
+      if (better(c, own)) own = c;
     }
-    if (top) saved.push(top);
+    if (own) saved.push(own);
   }
-  saved.sort((x, y) => (better(x, y) ? -1 : 1));
-  return { best, saved, weaponless: false };
+  saved.sort((x, y) => (better(x, y) ? -1 : better(y, x) ? 1 : 0));
+  return { best, saved, verdict: top, weaponless: false };
 }
 
 /** Что игрок включает сам, чтобы урон был как в расчёте (use у прибавок): Soulcry, бонус Final Destination; types — типы босса */
