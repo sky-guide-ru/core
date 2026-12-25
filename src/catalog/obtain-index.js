@@ -15,6 +15,9 @@ export const chanceRu = c => {
   const s = String(c).replace(/(\d*\.\d+)(?=\s*%)/g, x => pctOf(Number(x))), m = /^(.*?)\s+per\s+(.+)$/i.exec(s);
   return m ? tx`${m[1]} за каждый ${m[2]}` : s;
 };
+/** Ранг забега, без которого сундук награды не появляется: Emerald — от 230 очков (A), Obsidian — от 270 (S), Bedrock — от 300 (S+); на F7 хватает
+ * победы, Bedrock — и там S+, а M7, пройденный до конца, даёт все (вики Dungeon_Reward_Chest, сверено 25.12.2026). '' — ранг не важен */
+export const chestRank = (chest, where) => (where === 'floor:M7' ? '' : chest === 'Bedrock Chest' ? 'S+' : /:[FM]7$/.test(where || '') ? '' : { 'Emerald Chest': 'A', 'Obsidian Chest': 'S' }[chest] || '');
 const memo = new WeakMap();
 // монеты в списке цены стоят там, где их записал NEU (coinsAt): порядок строк в дереве прежний
 const withCoins = (inputs, coins, at) => {

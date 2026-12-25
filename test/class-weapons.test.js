@@ -11,7 +11,8 @@ import { obtainHint } from '../src/lib/npc-shop.js';
 import { waysFor } from '../src/wiki/ways.js';
 import { dungeonRules } from '../src/advisor/lib/rules/combat.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
-import { GEAR_LADDERS, isClassWeapon } from '../src/catalog/gear.js';
+import { GEAR_LADDERS, isClassWeapon, scrollsFor } from '../src/catalog/gear.js';
+import { chestRank } from '../src/catalog/obtain-index.js';
 import { CLASS_GEAR_FACTS, classWeaponPath, ACCESSORY_POWER_FACTS } from '../src/catalog/armor.js';
 import { npcTrade } from '../src/catalog/price.js';
 import { ladderRules, weaponRoute, weaponLock, weaponSkips, weaponNext, replacedSets, firstWeaponLine } from '../src/advisor/lib/rules/gear.js';
@@ -44,7 +45,9 @@ test('справочник: у каждого класса свой путь о�
   }
   assert.equal(classWeaponPath('archer').at(-1), 'TERMINATOR');
   assert.equal(classWeaponPath('mage').at(-1), 'HYPERION');
-  assert.equal(classWeaponPath('tank').at(-1), 'ASTRAEA');
+  // танку Terminator вики ставит выше Astraea (Tutorial: Tank_Guide), она — на той же ступени
+  assert.equal(classWeaponPath('tank').at(-1), 'TERMINATOR');
+  assert.equal(classWeaponPath('tank').at(-2), 'ASTRAEA');
   // своя вещь ступени важнее первой по списку: лучник с Mosquito Shortbow не видит на её месте Juju
   assert.ok(classWeaponPath('archer', id => id === 'MOSQUITO_BOW').includes('MOSQUITO_BOW'));
 });
@@ -101,7 +104,7 @@ test('лучник и маг: свои ступени, требования сл
   // без трёх свитков у Hyperion нет Wither Impact: цена шага — меч и свитки, старое оружие продают после них
   assert.equal(h.cost, 984e6);
   assert.match(h.why, /вместе со свитками ~984 млн/);
-  assert.ok(h.how.some(x => /Wither Impact появляется только с тремя свитками вместе: Implosion.*Wither Shield.*Shadow Warp/.test(x)), h.how.join('\n'));
+  assert.ok(h.how.some(x => /Wither Impact появляется только с тремя свитками вместе: Implosion.*Shadow Warp.*Wither Shield/.test(x)), h.how.join('\n'));
   assert.ok(h.how.some(x => /Yeti Sword\) можно продать, когда соберёшь все свитки/.test(x)), h.how.join('\n'));
   // хватает на меч, но не на свитки — это ещё не покупка
   const half = step({ cls: 'mage', f: 7, cata: 30, own: ['YETI_SWORD'], purse: 495e6 });
@@ -133,10 +136,72 @@ test('без рынка — только то, что продаёт NPC или 
   assert.equal(weaponNext(ctxOf({ f: 3, cata: 14, mode: 'island' })), null);
 });
 
+test('своё оружие — часть следующего: Flower of Truth ведёт к Bouquet of Lies, а не к Giant Cleaver', () => {
+  Object.assign(PRICE, { FEL_ROSE: 840e3 });
+  const craft = 12 * 840e3; // Flower of Truth уже есть — платят только за Fel Rose
+  const s = step({ f: 6, cata: 24, own: ['HYPER_CLEAVER', 'FLOWER_OF_TRUTH'], purse: 6e6 });
+  assert.match(s.title, /→ Bouquet of Lies$/);
+  assert.equal(s.cost, craft);
+  assert.match(s.how[0], /^Скрафтить: Bouquet of Lies — Fel Rose ×12, Flower of Truth \(есть\)/);
+  // у кого её нет: Giant Cleaver по карману — он, а путь через Flower of Truth назван рядом
+  const g = step({ f: 6, cata: 24, own: ['HYPER_CLEAVER'], purse: 6e6 });
+  assert.match(g.title, /→ Giant Cleaver$/);
+  assert.ok(g.how.some(x => /^Другой путь: сейчас Flower of Truth \(~2,2 млн\), а потом из этого оружия скрафтить Bouquet of Lies \(ещё ~10,08 млн\)/.test(x)), g.how.join('\n'));
+  // копит на Bouquet — первой купить его часть
+  const wait = step({ f: 6, cata: 24, own: ['GIANT_CLEAVER'], purse: 3e6 });
+  assert.ok(wait.how.some(x => /^Пока копишь: Flower of Truth \(~2,2 млн\) — потом из этого оружия скрафтишь Bouquet of Lies/.test(x)), wait.how.join('\n'));
+  delete PRICE.FEL_ROSE;
+});
+
+test('Astraea и другие клинки Necron: цена — вместе с тремя свитками, свои свитки не покупают', () => {
+  assert.deepEqual([scrollsFor('ASTRAEA').length, scrollsFor('TERMINATOR').length], [3, 0]);
+  Object.assign(PRICE, { ASTRAEA: 510e6 });
+  const tank = { cls: 'tank', f: 7, cata: 30, own: ['BOUQUET_OF_LIES'], purse: 700e6 };
+  // Terminator танку закрыт (Enderman Slayer 7) — остаётся Astraea, и на неё со свитками не хватает
+  const a = step({ ...tank, slayers: { enderman: 5 } });
+  assert.match(a.title, /→ Astraea$/);
+  assert.equal(a.cost, 1001e6);
+  assert.match(a.why, /вместе со свитками ~1 млрд/);
+  assert.equal(step({ ...tank, slayers: { enderman: 5 }, own: ['BOUQUET_OF_LIES', 'IMPLOSION_SCROLL'] }).cost, 1001e6 - 164e6);
+  const t = step({ ...tank, slayers: { enderman: 7 } });
+  assert.match(t.title, /→ Terminator$/);
+  assert.ok(t.how.some(x => /^Или Astraea \(~1 млрд вместе со свитками\)/.test(x)), t.how.join('\n'));
+  delete PRICE.ASTRAEA;
+});
+
+test('что будет дальше: причина названа — деньги или Accessory Power; привязанное к аккаунту оружие не «продать»', () => {
+  const get = (ap, o) => { let s = null; ladderRules(Object.assign(ctxOf(o), { acc: { calculatedMp: ap } }), x => { s = x; }, { ladders: WEAPONS }); return s; };
+  const o = { cls: 'archer', f: 4, cata: 15, slayers: { enderman: 5 }, own: ['MACHINE_GUN_BOW'], purse: 15e6 };
+  assert.match(get(43, o).why, /Дальше — Juju Shortbow \(~13 млн\), когда наберёшь Accessory Power 450 \(у тебя 43\)/);
+  assert.match(get(43, { ...o, purse: 5e6 }).why, /Дальше — Juju Shortbow \(~13 млн\), когда хватит денег и наберёшь Accessory Power 450/);
+  // Dragon Shortbow — soulbound (справочник, noSell): строки «можно продать» нет
+  const old = { cls: 'archer', f: 4, cata: 14, own: ['DRAGON_SHORTBOW'], purse: 5e6 }, line = () => step(old).how.some(x => /^Старое снаряжение \(Dragon Shortbow\)/.test(x));
+  const card = cat.items.DRAGON_SHORTBOW = { id: 'DRAGON_SHORTBOW', name: 'Dragon Shortbow', category: 'BOW', sources: [] };
+  assert.ok(line());
+  card.noSell = 'soulbound';
+  assert.ok(!line());
+  delete cat.items.DRAGON_SHORTBOW;
+});
+
+test('платный сундук: забеги считаются на все штуки, Bedrock Chest — только на S+', () => {
+  const x = ctxOf({ cls: 'mage', mode: 'ironman', f: 4, cata: 17, purse: 3e6 });
+  const path = (item, n) => itemPath(x, item, { market: false, style: 'mix', price: () => 0, liquid: 3e6 }, 0, new Set(), n);
+  const wing = cat.items.SPIRIT_WING.sources.map(s => cat.sources[s]).find(s => s.where === 'floor:F4');
+  const one = Math.max(...[wing.chance, ...(wing.chests || []).map(c => c.chance)].filter(Boolean));
+  // Spirit Sceptre крафтят из трёх Spirit Wing: 41 забег на одно — это 123 на все
+  const r = path('BAT_WAND');
+  assert.equal(r.kind, 'odds');
+  assert.match(r.reason, new RegExp(`Spirit Wing: шанс .* за забег .*: в среднем около ${Math.round(3 / one)} забегов на 3 шт\\.`));
+  assert.deepEqual([chestRank('Bedrock Chest', 'floor:F5'), chestRank('Bedrock Chest', 'floor:F7'), chestRank('Bedrock Chest', 'floor:M7'), chestRank('Obsidian Chest', 'floor:F4'), chestRank('Obsidian Chest', 'floor:F7'), chestRank('Diamond Chest', 'floor:F3')], ['S+', 'S+', '', 'S', '', '']);
+});
+
 test('план не показывает оружие чужого класса и то, что ниже цели', () => {
   const skip = weaponSkips(ctxOf({ cls: 'mage', f: 4, cata: 17, purse: 12e6 }));
   for (const id of ['GIANT_CLEAVER', 'BOUQUET_OF_LIES', 'TERMINATOR', 'BONZO_STAFF']) assert.ok(skip.has(id), id);
   for (const id of ['BAT_WAND', 'YETI_SWORD', 'HYPERION']) assert.ok(!skip.has(id), id);
+  // первый меч — новичку; кто ходит в Dungeons, копит на оружие класса, а Aspect of the End стоил бы ему всех денег
+  assert.ok(!weaponSkips(ctxOf({ combat: 8, purse: 5e5 })).has('ASPECT_OF_THE_END'));
+  assert.ok(weaponSkips(ctxOf({ f: 1, cata: 6, purse: 4e5 })).has('ASPECT_OF_THE_END'));
 });
 
 test('гайд Dungeons: тот же шаг и «где взять»; закрытое слеером — словами, что его откроет', () => {
@@ -174,7 +239,7 @@ test('Boss Collection: вещь из сундука отдают и наверн
   c.nodes['mob:LIVID_BOSS'] = { id: 'mob:LIVID_BOSS', kind: 'mob', name: 'Livid' };
   for (const s of Object.values(c.sources)) if (s.output === 'LIVID_DAGGER' && s.kind === 'dungeon_chest') s.by = 'LIVID_BOSS';
   assert.match(obtainHint(new Map([['LIVID_DAGGER', { name: 'Livid Dagger' }]]), 'LIVID_DAGGER', { gameMode: 'ironman', cat: c }).text,
-    /на F5: шанс 1,05% за забег, сундук стоит 7 млн монет.*; наверняка — за 150 побед над Livid \(Boss Collection\), один раз$/);
+    /на F5: шанс 1,05% за забег на S\+, сундук стоит 7 млн монет.*; наверняка — за 150 побед над Livid \(Boss Collection\), один раз$/);
   assert.match(waysFor('LIVID_DAGGER', c).at(-1).text, /^150 побед над Livid \(F5\)\. Награда Boss Collection: забрать можно один раз\.$/);
   // по силам ли: считаем, сколько побед осталось
   setCatalog(c);

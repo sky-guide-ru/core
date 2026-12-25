@@ -63,7 +63,7 @@ test('гайд Combat: лучник — выстрел считается по �
   assert.match(now.find(x => x.key === 'role').name, /Лучник/);
   // (5 + 310) × (1 + 40/100) × (1 + 2.0) = 1323
   assert.equal(now.find(x => x.key === 'role').facts[0][1].replace(/\s/g, ''), '1323');
-  assert.match(now.find(x => x.key === 'as').text, /Шортбоу/);
+  assert.match(now.find(x => x.key === 'as').text, /Shortbow/);
   assert.equal(sec(juju, 'Роль и снаряжение').view.options[0].key, 'archer');
   assert.equal(sec(juju, 'Combat в цифрах').view.tiles[0].label, 'средний выстрел');
   const term = buildGuide('combat', member(inv(bow('TERMINATOR', 310))), {}, { catalog: CAT });

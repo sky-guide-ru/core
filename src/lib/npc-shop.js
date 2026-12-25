@@ -2,7 +2,7 @@
 // Ironman, Stranded и Bingo покупают только у NPC, всё остальное добывают и крафтят сами
 // (lib/profile-mode.js). Чистые функции над базой NEU, индекс — общий с «Как получить» (analysis/obtain.js).
 import { indexNeu } from '../analysis/obtain.js';
-import { indexFromCatalog, chanceRu } from '../catalog/obtain-index.js';
+import { indexFromCatalog, chanceRu, chestRank } from '../catalog/obtain-index.js';
 import { ru, tx } from '../../i18n/msg.js';
 import { fmtCoins, plural } from '../advisor/lib/util.js';
 import { placeClosed, sourcesFor, npcMenu } from '../catalog/modes.js';
@@ -63,9 +63,12 @@ function chestText(cat, dropsOf, ids) {
   const best = rows.map(r => r[0].chests.reduce((a, b) => ((b.chance || 0) > (a.chance || 0) ? b : a)));
   if (best.some(c => !(c.chance > 0) || !(c.coins > 0))) return null;
   const floor = d => String(d.where).replace('floor:', ''), also = rows[0][1] ? ru`, есть и на ${floor(rows[0][1])}` : '';
-  if (ids.length === 1) return ru`в сундуке ${best[0].chest} на ${floor(rows[0][0])}: шанс ${share(best[0].chance)} за забег, сундук стоит ${fmtCoins(best[0].coins)} монет${also}${collectionText(cat, ids[0])}`;
+  // сундук появляется не за каждый забег: Bedrock — только на S+
+  const ranks = new Set(best.map(c => chestRank(c.chest, rows[0][0].where))), rank = ranks.size === 1 ? [...ranks][0] : '';
+  const on = rank ? (rank === 'S+' ? ' на S+' : ru` на ${rank} и выше`) : '';
+  if (ids.length === 1) return ru`в сундуке ${best[0].chest} на ${floor(rows[0][0])}: шанс ${share(best[0].chance)} за забег${on}, сундук стоит ${fmtCoins(best[0].coins)} монет${also}${collectionText(cat, ids[0])}`;
   const ch = best.map(c => c.chance), fee = best.map(c => c.coins), lo = Math.min(...fee), hi = Math.max(...fee);
-  return ru`в сундуках ${floor(rows[0][0])}: шанс части за забег от ${share(Math.min(...ch))} до ${share(Math.max(...ch))}, сундук стоит ${lo === hi ? fmtCoins(lo) : ru`от ${fmtCoins(lo)} до ${fmtCoins(hi)}`} монет${also}`;
+  return ru`в сундуках ${floor(rows[0][0])}: шанс части за забег${on} от ${share(Math.min(...ch))} до ${share(Math.max(...ch))}, сундук стоит ${lo === hi ? fmtCoins(lo) : ru`от ${fmtCoins(lo)} до ${fmtCoins(hi)}`} монет${also}`;
 }
 
 /**
@@ -88,10 +91,13 @@ export function obtainHint(items, what, { gameMode, cat } = {}) {
   }
   if (!items?.size || !id) return { kind: 'other', text: 'добыть самому' };
   const idx = indexNeu(items);
-  const craft = (idx.craft.get(id) || [])[0];
-  if (craft) {
-    const req = strip(craft.crafttext).replace(/^Requires:?\s*/i, '');
-    return { kind: 'craft', text: ru`скрафтить: ${partsText(items, craft.inputs.filter(x => x.id !== id))}${req ? ru` (нужно: ${req})` : ''}` };
+  // у сета материалы — на все части: Hardened Diamond Armor — 24 Enchanted Diamond, а не 5, как на шлем
+  const crafts = ids.map(x => (idx.craft.get(x) || [])[0]);
+  if (crafts.every(Boolean)) {
+    const req = crafts.map(c => strip(c.crafttext).replace(/^Requires:?\s*/i, '')).find(Boolean), sum = new Map();
+    crafts.forEach((c, i) => { for (const x of c.inputs) if (x.id !== ids[i]) sum.set(x.id, (sum.get(x.id) || 0) + x.count); });
+    const parts = partsText(items, [...sum].map(([k, count]) => ({ id: k, count }))), need = req ? ru` (нужно: ${req})` : '';
+    return { kind: 'craft', text: ids.length > 1 ? ru`скрафтить весь сет: ${parts}${need}` : ru`скрафтить: ${parts}${need}` };
   }
   const forge = (idx.forge.get(id) || [])[0];
   if (forge && !placeClosed('feature:forge', gameMode)) return { kind: 'forge', text: ru`сделать в Forge: ${partsText(items, forge.inputs)}` };

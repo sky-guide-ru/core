@@ -106,7 +106,7 @@ function weaponGoals(l, milestones, requires, opens) {
         ? { from: prev, to: id, why: tx`следующий тир: ${name}`.slice(0, 100), by: BY }
         : { from: 'island:hub', to: id, why: tx`доступно с нуля: лестница «${l.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
     });
-    // вершины разных классов растут из одной ступени: Terminator берсерку и Astraea танку — после Bouquet of Lies, а не друг за другом
+    // вершины разных классов (Dark Claymore у берсерка, Astraea у танка) растут из одной ступени — после Bouquet of Lies, а не друг за другом
     if (!t.classes) { prev = `item:${t.ids[0]}`; prevStage = next; }
   });
 }

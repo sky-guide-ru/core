@@ -18,7 +18,7 @@ export const NEWS = [
     items: [
       '[План](roadmap) подбирает оружие по классу, пройденным этажам и деньгам: первый меч — Super Cleaver.',
       'Путь оружия каждого класса — в гайде [Dungeons](guides/dungeons#classes).',
-      'Hyper и Giant Cleaver советуются обменом у Ophelia в Dungeon Hub: так дешевле, чем на Auction House.',
+      'Hyper и Giant Cleaver выгоднее выменять у Ophelia в Dungeon Hub, чем купить на Auction House.',
     ],
   },
   {

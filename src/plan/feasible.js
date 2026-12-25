@@ -90,7 +90,8 @@ function reqOk(ctx, req, assume = null) {
   return OK;
 }
 
-function sourceOk(ctx, s, o, depth, seen) {
+/** need — сколько штук нужно: Spirit Sceptre крафтят из 3 Spirit Wing, а сундук за забег даёт одно */
+function sourceOk(ctx, s, o, depth, seen, need = 1) {
   // событие по желанию не сделать: способ, который работает только во время события, шагом не считается
   const ev = eventOf(s); if (ev) return fail('event', tx`только во время события ${ev}`);
   const r = reqOk(ctx, s.req, o.assume); if (!r.ok) return r;
@@ -101,16 +102,20 @@ function sourceOk(ctx, s, o, depth, seen) {
     const refs = (s.refs || []).filter(x => x.kind === 'item' && x.id);
     if (!refs.length || depth >= DEPTH_MAX) return OK;
     let w = null;
-    for (const x of refs) { const r2 = itemPath(ctx, x.id, o, depth + 1, new Set(seen)); if (r2.ok) return OK; w = w || r2; }
+    for (const x of refs) { const r2 = itemPath(ctx, x.id, o, depth + 1, new Set(seen), need); if (r2.ok) return OK; w = w || r2; }
     return w;
   }
+  const drops = Math.ceil(need / (s.count || 1)); // сколько раз вещь должна выпасть: за раз падает и по нескольку
   if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') {
     if (s.where && !reached(ctx, s.where)) return fail('source', tx`падает в «${ru(s.where)}», а это место ещё не пройдено`, { need: s.where });
     const ch = Math.max(0, s.chance || 0, ...(s.chests || []).map(c => c.chance || 0));
     // сундук платный: самый дешёвый из тех, где вещь лежит, должен быть по карману
     const fee = Math.min(...[s.coins, ...(s.chests || []).map(c => c.coins)].filter(x => x > 0));
     if (Number.isFinite(fee) && fee > o.liquid) return fail('cost', tx`сундук с этой вещью стоит ${fmtCoins(fee)} монет («${ru(s.where)}»), сейчас столько нет`);
-    if (ch > 0 && 1 / ch > RUNS_MAX) return fail('odds', tx`шанс ${pct(ch)} за забег («${ru(s.where)}»): в среднем около ${Math.round(1 / ch)} забегов`, { runs: Math.round(1 / ch) });
+    if (ch > 0 && drops / ch > RUNS_MAX) {
+      const runs = Math.round(drops / ch);
+      return fail('odds', tx`шанс ${pct(ch)} за забег («${ru(s.where)}»): в среднем около ${runs} ${plural(runs, 'забега', 'забегов', 'забегов')}${need > 1 ? tx` на ${need} шт.` : ''}`, { runs });
+    }
     return OK;
   }
   // Boss Collection: вещь отдают наверняка после стольких побед над боссом — считаем, сколько осталось
@@ -135,13 +140,17 @@ function sourceOk(ctx, s, o, depth, seen) {
     if (perEye && 100 / (+perEye[1] * 8) > RUNS_MAX) return fail('odds', tx`шанс ${String(+perEye[1]).replace('.', ',')}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около ${Math.round(100 / (+perEye[1] * 8))} драконов`, { runs: Math.round(100 / (+perEye[1] * 8)) });
     // кто уже фармит этого босса сотнями, тому редкий дроп с него — рабочая цель (до 500 убийств в среднем)
     const farmed = key ? Object.values((ctx.m || ctx.member || ctx)?.slayers?.[key]?.kills || {}).reduce((a, b) => a + (Number(b) || 0), 0) >= 200 : false;
-    if (s.chance > 0 && 1 / s.chance > (farmed ? 500 : RUNS_MAX * 5)) return fail('odds', tx`шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${Math.round(1 / s.chance)} убийств`, { runs: Math.round(1 / s.chance) });
+    if (s.chance > 0 && 1 / s.chance > (farmed ? 500 : RUNS_MAX * 5)) {
+      const kills = Math.round(drops / s.chance);
+      return fail('odds', tx`шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${kills} убийств${need > 1 ? tx` на ${need} шт.` : ''}`, { runs: kills });
+    }
     return OK;
   }
   // всё, что собирается из других вещей (крафт, Forge, Kat, престиж брони Kuudra, магазин NPC, обмен): монеты способа и каждый ингредиент
   if (s.coins > o.liquid) return fail('cost', tx`этот способ стоит ${fmtCoins(s.coins)} монет, сейчас столько нет`);
   if (depth >= DEPTH_MAX) return OK;
-  const sub = i => { const r2 = itemPath(ctx, i.id, o, depth + 1, new Set(seen)); return r2.ok ? r2 : /^нужен /.test(r2.reason) ? r2 : fail(r2.kind, tx`нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id).replace(/^\[Lvl [^\]]*\]\s*/, '')}: ${r2.reason}`, { need: r2.need, runs: r2.runs }); };
+  const each = i => Math.ceil(need * (i.count || 1) / (s.count || 1));
+  const sub = i => { const r2 = itemPath(ctx, i.id, o, depth + 1, new Set(seen), each(i)); return r2.ok ? r2 : /^нужен /.test(r2.reason) ? r2 : fail(r2.kind, tx`нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id).replace(/^\[Lvl [^\]]*\]\s*/, '')}: ${r2.reason}`, { need: r2.need, runs: r2.runs }); };
   let cost = s.coins > 0 ? s.coins : 0; const priced = [];
   for (const i of s.inputs || []) {
     const p = o.market ? o.price(i.id) : 0;
@@ -149,12 +158,12 @@ function sourceOk(ctx, s, o, depth, seen) {
     const r2 = sub(i); if (!r2.ok) return r2;
   }
   // материалы с рынка не по карману: способ годится, только если каждый из них можно добыть самому
-  if (cost > o.liquid) for (const i of priced) { const r2 = itemPath(ctx, i.id, { ...o, market: false }, depth + 1, new Set(seen)); if (!r2.ok) return fail('cost', tx`материалы стоят ~${fmtCoins(cost)} монет, сейчас столько нет`); }
+  if (cost > o.liquid) for (const i of priced) { const r2 = itemPath(ctx, i.id, { ...o, market: false }, depth + 1, new Set(seen), each(i)); if (!r2.ok) return fail('cost', tx`материалы стоят ~${fmtCoins(cost)} монет, сейчас столько нет`); }
   return OK;
 }
 
-/** Есть ли у вещи путь добычи, доступный игроку прямо сейчас (любой из источников справочника) */
-export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
+/** Есть ли у вещи путь добычи, доступный игроку прямо сейчас (любой из источников справочника); need — сколько её штук нужно */
+export function itemPath(ctx, item, o, depth = 0, seen = new Set(), need = 1) {
   const it = getCatalog()?.items?.[item];
   if (!it || seen.has(item)) return OK;
   seen.add(item);
@@ -176,7 +185,7 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set()) {
   // «Dropped rarely from Kuudra»): по нему одному путь не считается открытым
   const real = srcs.some(x => x.kind !== 'obtainment') ? srcs.filter(x => x.kind !== 'obtainment') : srcs;
   let worst = null;
-  for (const s of real) { const r = sourceOk(ctx, s, o, depth, seen); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
+  for (const s of real) { const r = sourceOk(ctx, s, o, depth, seen, need); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
   return worst;
 }
 

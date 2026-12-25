@@ -28,6 +28,12 @@ export const tierGearIds = t => [...tierOwnIds(t), ...(t.weaker || [])];
 /** Лестница оружия классов Dungeons (gear-ladders.json → classes): игроку нужна одна из них — своего класса */
 export const isClassWeapon = l => l?.kind === 'weapon' && Array.isArray(l.classes);
 
+/** Wither Scrolls (вики Wither_Scrolls): у Necron's Blade и мечей из неё способность Wither Impact появляется только с тремя свитками вместе.
+ * { ability, scrolls: { id: имя }, blades: [id], src } */
+export const WITHER_SCROLLS = raw.witherScrolls;
+/** Свитки, без которых меч не работает (Hyperion, Astraea…): id всех трёх; [] — вещи они не нужны */
+export const scrollsFor = id => (WITHER_SCROLLS.blades.includes(id) ? Object.keys(WITHER_SCROLLS.scrolls) : []);
+
 const cataNeed = reqs => Math.max(0, ...(reqs || []).map(r => Number(/^catacombs:(\d+)$/.exec(r.node || '')?.[1] || 0)));
 /**
  * Превращение обычной вещи в Dungeon item: Malik в Dungeon Hub, за Essence, навсегда (карточка справочника: dungeon.conversion и

@@ -167,7 +167,7 @@ const CLASS_TEXT = {
   archer: {
     armorHint: "К трём частям Necron's Armor лучники берут Maxor's Boots ради Speed. Strong и Superior Dragon Armor лучнику не нужны.",
     // вики Tutorial:Archer_Guide: «much more recommended to play Berserk until one obtains a powerful bow like the Juju Shortbow, or Terminator»
-    note: 'Archer стреляет только из шортбоу: луки с натяжением в Catacombs почти бесполезны. До Juju Shortbow вики советует играть за Berserk; лучший лук — Terminator.',
+    note: 'Archer стреляет только из Shortbow: луки с натяжением в Catacombs почти бесполезны. До Juju Shortbow вики советует играть за Berserk; лучший лук — Terminator.',
   },
   berserk: {
     armorHint: "Шлем к Necron's Armor — Golden или Diamond Necron Head.",
@@ -207,7 +207,7 @@ export const DUNGEON_ESSENTIALS = [
   { id: 'BONZO_MASK', alt: ['STARRED_BONZO_MASK'], hint: 'ещё одна «вторая жизнь» (F1/M1)' },
   { id: 'ASPECT_OF_THE_VOID', hint: 'телепорт и Etherwarp по комнатам' },
   { id: 'INFINITE_SPIRIT_LEAP', alt: ['SPIRIT_LEAP'], hint: 'прыжок к сокоманднику' },
-  { id: 'WITHER_CLOAK', hint: 'неуязвимость на боссе F7/M7' },
+  { id: 'WITHER_CLOAK', hint: 'Creeper Veil 10 секунд гасит удары за Vitality; бить самому в это время нельзя' },
   { id: 'ICE_SPRAY_WAND', hint: 'замораживает мобов, нужен на M-этажах' },
   { id: 'SPRING_BOOTS', hint: 'высокий прыжок через стены' },
   { id: 'CATACOMBS_EXPERT_RING', hint: 'аксессуар для данжей' },

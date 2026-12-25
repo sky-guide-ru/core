@@ -8,19 +8,19 @@ export const ESSENCE_INFO = {
   WITHER: {
     ru: 'Wither', color: '#7c7c9c',
     what: 'Самая ценная Essence из Dungeons. Нужна для звёзд на поздних данжевых предметах (Necron, Storm, Goldor, Maxor, Wither-клинки) и для перков Forbidden, которые дают статы навсегда.',
-    get: ['Сундуки после данжа (больше на поздних этажах F5–F7 и в Master Mode).', 'Секреты в данжах.', 'Гонки Guildford в Dungeon Hub.', 'Salvage данжевых предметов у Salvager в Dungeon Hub.', 'Bazaar — покупка открывается с Catacombs 20.'],
+    get: ['Сундуки после данжа (больше на поздних этажах F5–F7 и в Master Mode).', 'Секреты в данжах.', 'Гонки Guildford в Dungeon Hub.', 'Salvage данжевых предметов у Malik в Dungeon Hub.', 'Bazaar — покупка открывается с Catacombs 20.'],
     use: ['Звёзды на Wither-предметах.', 'Перки магазина: Forbidden Health/Defense/Strength/Intelligence/Speed — статы навсегда, не только в данже.'],
   },
   UNDEAD: {
     ru: 'Undead', color: '#8fbf6a',
-    what: 'Основная Essence ранних и средних этажей Dungeons. Звёзды на большинство данжевых предметов F1–F4 и перки, которые помогают именно в данжах.',
+    what: 'Essence вещей с мобов Dungeons: на ней звёзды Dreadlord Sword, Machine Gun Shortbow, Skeleton Master и Mender Fedora. И перки, которые помогают именно в данжах.',
     get: ['Сундуки после данжа на любом этаже.', 'Мобы Crypt Undead в данжах.', 'Salvage данжевых предметов (особенно ранних: Zombie Soldier, Skeleton Grunt и т. п.).', 'Bazaar с Catacombs 20.'],
-    use: ['Звёзды на Undead-предметах (Shadow Assassin, Livid Dagger, Bonzo и др.).', 'Перки: статы в данже, Looting и Boss Luck — больше и лучше лут, Help of the Fairies — бесплатный Revive Stone в каждом забеге.'],
+    use: ['Звёзды на Undead-предметах (Dreadlord Sword, Machine Gun Shortbow, Skeleton Master, Mender Fedora и др.). Вещам с боссов нужна Wither Essence.', 'Перки: статы в данже, Looting и Boss Luck — больше и лучше лут, Help of the Fairies — бесплатный Revive Stone в каждом забеге.'],
   },
   DRAGON: {
     ru: 'Dragon', color: '#c084fc',
     what: 'Essence драконьих предметов: драконья броня, Aspect of the Dragons, Juju и Dragon Shortbow.',
-    get: ['Ender Dragon в The End (за вклад в бой).', 'Lost Adventurer в данжах.', 'Жертвы на Draconic Altar в Void Slate.', 'Salvage драконьих предметов.', 'Bazaar — покупка открывается с Catacombs 20.'],
+    get: ['Ender Dragon в The End (за вклад в бой).', 'Lost Adventurer в данжах.', 'Draconic Altar в Void Slate: части драконьей брони и Aspect of the Dragons.', 'Salvage у Malik в Dungeon Hub: Ender Monocle, End Stone Bow, Obsidian Chestplate и другие.', 'Bazaar — покупка открывается с Catacombs 20.'],
     use: ['Звёзды на драконьей броне и оружии.', 'Перки для Края: Zealuck (шанс Special Zealot), Ender Training (Combat Wisdom в Крае), Dragon Piper (шанс Superior Dragon), One Punch и Recharge против эндерменов.'],
   },
   SPIDER: {

@@ -1,5 +1,21 @@
 {
- "_comment": "Лестницы снаряжения: тиры от слабого к сильному. Для брони указывается set (префикс id), предмет считается полученным при 3+ частях сета; для оружия/инструментов — ids (любой из них; советуем первый, который игрок может взять). also — вещи того же уровня, которые засчитывают ступень, но советом не идут (Livid Dagger и Shadow Fury за Giant Cleaver). weaker — оружие класса слабее ступени (Dragon Shortbow): её не засчитывает, но это то, с чем игрок ходит («X → Y»). keep — вещь прошлой ступени, которую не продают, и зачем она; pet — питомец, с которым вещь раскрывается (id;редкость); notes — заметки других вещей ступени, tip — подсказка к шагу. classes у лестницы и у ступени — классы Dungeons, которым она по пути; with — что докупить к вещи, чтобы работала её способность; src — страница вики. stage — этап, на котором ветка важна. ID проверены по репозиторию NEU.",
+ "_comment": "Лестницы снаряжения: тиры от слабого к сильному. Для брони указывается set (префикс id), предмет считается полученным при 3+ частях сета; для оружия/инструментов — ids (любой из них; советуем первый, который игрок может взять). also — вещи того же уровня, которые засчитывают ступень, но советом не идут (Livid Dagger и Shadow Fury за Giant Cleaver). weaker — оружие класса слабее ступени (Dragon Shortbow): её не засчитывает, но это то, с чем игрок ходит («X → Y»). keep — вещь прошлой ступени, которую не продают, и зачем она; pet — питомец, с которым вещь раскрывается (id;редкость); notes — заметки других вещей ступени, from — заметка тому, у кого сейчас другая вещь (сравнение с ней), tip — подсказка к шагу. classes у лестницы и у ступени — классы Dungeons, которым она по пути; src — страница вики. witherScrolls — свитки и мечи, у которых способность Wither Impact появляется только с тремя свитками вместе. stage — этап, на котором ветка важна. ID проверены по репозиторию NEU.",
+ "witherScrolls": {
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Wither_Scrolls",
+  "ability": "Wither Impact",
+  "scrolls": {
+   "IMPLOSION_SCROLL": "Implosion",
+   "SHADOW_WARP_SCROLL": "Shadow Warp",
+   "WITHER_SHIELD_SCROLL": "Wither Shield"
+  },
+  "blades": [
+   "NECRON_BLADE",
+   "HYPERION",
+   "ASTRAEA",
+   "VALKYRIE",
+   "SCYLLA"
+  ]
+ },
  "ladders": [
   {
    "id": "starter-armor",
@@ -72,7 +88,7 @@
      ],
      "name": "Machine Gun Shortbow",
      "note": "дешёвый Shortbow до F4: Rapid Fire 8 секунд пускает по 5 стрел в секунду (70% урона, перезарядка 100 секунд)",
-     "tip": "Вики советует новичку до Juju Shortbow играть за Berserk: лучник раскрывается только с ним"
+     "tip": "Вики советует новичку играть за Berserk, пока нет Juju Shortbow: Archer раскрывается только с этим луком"
     },
     {
      "ids": [
@@ -168,11 +184,6 @@
       "SCYLLA",
       "VALKYRIE"
      ],
-     "with": [
-      "IMPLOSION_SCROLL",
-      "WITHER_SHIELD_SCROLL",
-      "SHADOW_WARP_SCROLL"
-     ],
      "name": "Hyperion",
      "note": "лучшее оружие мага: с тремя свитками Wither Impact переносит вперёд, бьёт по площади и даёт щит"
     }
@@ -209,7 +220,10 @@
       "FLOWER_OF_TRUTH"
      ],
      "name": "Hyper Cleaver",
-     "note": "бьёт в 2–3 раза сильнее Super Cleaver и задевает врагов в 4 блоках"
+     "note": "бьёт примерно втрое сильнее Super Cleaver и задевает врагов в 4 блоках",
+     "from": {
+      "ASPECT_OF_THE_DRAGON": "бьёт сильнее Aspect of the Dragons, даже превращённого у Malik, и задевает врагов в 4 блоках"
+     }
     },
     {
      "ids": [
@@ -256,8 +270,8 @@
     },
     {
      "ids": [
-      "ASTRAEA",
-      "TERMINATOR"
+      "TERMINATOR",
+      "ASTRAEA"
      ],
      "also": [
       "DARK_CLAYMORE",
@@ -269,10 +283,10 @@
       "tank"
      ],
      "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide",
-     "name": "Astraea",
-     "note": "меч из Necron's Blade с 250 Defense: урон и живучесть сразу",
+     "name": "Terminator",
+     "note": "лучший лук: 3 стрелы за выстрел, в Master Mode вики ставит его выше мечей. Crit Chance он делит на 4 — нужно 400%",
      "notes": {
-      "TERMINATOR": "лучший лук: 3 стрелы за выстрел, в Master Mode вики ставит его выше мечей. Crit Chance он делит на 4 — нужно 400%"
+      "ASTRAEA": "меч из Necron's Blade с 250 Defense: урон и живучесть сразу. Главная атака у него — только с тремя свитками"
      }
     },
     {

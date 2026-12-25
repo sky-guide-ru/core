@@ -5,11 +5,11 @@ import { CLASSES } from '../../i18n/ru.js';
 import { MASTER_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, CLASS_PARTS } from './combat/data.js';
 import { fmtCoins, plural, num, priceText, methodText, sortNext, pieces, setPrice, nice } from './combat/util.js';
 import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
-import { weaponNext } from '../advisor/lib/rules/gear.js';
+import { weaponNext, dungeonizeRules } from '../advisor/lib/rules/gear.js';
+import { floorPower } from '../advisor/lib/rules/combat.js';
 import { classWeaponPath } from '../catalog/armor.js';
 import { planItemUpgrades } from '../analysis/item-upgrades.js';
 import { masterReadiness } from '../calc/power.js';
-import { FLOOR_CATA } from '../catalog/nodes/progress.js';
 import { itemAccess } from '../calc/item-access.js';
 import { tx } from '../../i18n/msg.js';
 import { arrowSwap } from '../calc/arrow-swap.js';
@@ -46,15 +46,16 @@ export function build(m, ctx) {
   const nextReq = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
   const xpLeft = Math.max(0, (cataL.xpForNext || 0) - (cataL.xpCurrent || 0));
   const highestF = [7, 6, 5, 4, 3, 2, 1, 0].find(f => n(floors[f]) > 0);
-  // самый высокий открытый этаж (справочник progress-facts): свой уровень Catacombs (FLOOR_CATA) и победа на предыдущем, у F1 — на Entrance;
-  // не открыт ни один — Entrance
-  const topOpenF = [7, 6, 5, 4, 3, 2, 1].find(f => cata >= FLOOR_CATA[`F${f}`] && n(floors[f - 1]) > 0) || 0;
   const next = [];
 
   // --- Что делать дальше
+  // Перед этажом — то же, что велит «Что делать»: превратить свои вещи у Malik и дотянуть Accessory Power
+  const adv = !m.guest && ctx.adv ? ctx.adv : null;
+  if (adv) dungeonizeRules(adv, s => next.push({ priority: s.priority + 22, title: s.title, why: s.why, cost: s.cost, item: s.items[0] }));
   if (!f7) {
+    const power = adv && highestF != null ? floorPower(adv, highestF + 1) : null;
     next.push({ priority: 90, title: highestF == null ? 'Начни данжи: Entrance и F1 через Party Finder в Dungeon Hub' : tx`Дойди до F7: сейчас лучший этаж F${highestF}`,
-      why: 'Master Mode открывается только после F7 и Catacombs 24.' });
+      why: tx`${power ? tx`${power}. ` : ''}${'Master Mode открывается только после F7 и Catacombs 24.'}` });
   } else if (nextM && mOpen.includes(nextM) && masterReadiness(m, nextM).verdict === 'early') {
     const r = masterReadiness(m, nextM);
     next.push({ priority: 85, title: tx`Подготовься к M${nextM}: по снаряжению пока рано`,
@@ -65,13 +66,13 @@ export function build(m, ctx) {
   }
   if (nextReq && cata < 50) {
     next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет M${nextReq[0]}`,
-      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mOpen.some(f => f >= 3) ? tx`M${mOpen[mOpen.length - 1]}` : topOpenF ? tx`F${topOpenF}` : 'Entrance'} на S+ своим классом.` });
+      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mDone.some(f => f >= 3) ? tx`M${mDone[mDone.length - 1]}` : highestF ? tx`F${highestF}` : 'Entrance'} на S+ своим классом.` });
   }
   // без класса — Berserk: вики советует начинать с него (Tutorial:Archer Guide: лучником — с Juju Shortbow)
   const cg = CLASS_GEAR[cls] || CLASS_GEAR.berserk;
   // Оружие класса — тот же шаг, что в «Что делать»: по своим вещам, требованиям и деньгам. Закрыто слеером или уровнем — что его откроет
-  const weapon = ctx.adv && !m.guest ? weaponNext(ctx.adv) : null;
-  if (weapon?.step) next.push({ priority: 78, title: weapon.step.title, why: tx`${weapon.step.why}${weapon.where ? tx` ${weapon.where}.` : ''}`, cost: weapon.step.cost, item: weapon.id });
+  const weapon = adv ? weaponNext(adv) : null;
+  if (weapon?.step) next.push({ priority: Math.min(78, weapon.step.priority), title: weapon.step.title, why: tx`${weapon.step.why}${weapon.where ? tx` ${weapon.where}.` : ''}`, cost: weapon.step.cost, item: weapon.id });
   else if (weapon) next.push({ priority: 70, title: tx`Следующее оружие — ${weapon.name}: ${weapon.text}`, why: tx`${weapon.note}.` });
   // Броня Wither: смотрим не на «сколько частей Necron/Maxor по отдельности», а на сет, в котором игрок
   // реально ходит (надетый или слот гардероба). Бонус Witherborn общий для всех семейств Wither.

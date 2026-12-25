@@ -238,8 +238,11 @@ export function cataLevelsView(ctx, { cata }) {
   }
   const guest = !!ctx.m?.guest;
   const setName = id => nameOf(cat, id).replace(/\s(Helmet|Chestplate|Leggings|Boots)\b/, ' Armor');
+  // одного уровня хватает не всегда: Spirit Mask с Catacombs 15 надевают только после победы на M4
+  const alsoFloor = id => (cat.items?.[id]?.requires || []).map(r => /^floor:(.+)$/.exec(r.node || '')?.[1]).filter(Boolean);
+  const wearName = id => { const f = alsoFloor(id); return f.length ? tx`${setName(id)} (ещё победа на ${f.join(', ')})` : setName(id); };
   const items = [...by].sort((a, b) => a[0] - b[0]).map(([L, row]) => {
-    const names = [...new Set(row.ids.map(setName))];
+    const names = [...new Set(row.ids.map(wearName))];
     const rep = [...new Map(row.ids.map(id => [setName(id), id])).values()];
     if (!row.floors.length && !names.length) return null;
     const got = !guest && cata >= L;

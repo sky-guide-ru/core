@@ -17,7 +17,7 @@ import { buildUpgrades, nextUpgrade } from '../lib/acc-upgrades.js';
 import { SLOT_GEMS as GEM_SLOTS_ALLOWED, ROLE_GEMS, GEM_STAT, gemStat, statText } from '../calc/gems.js';
 import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
-import { dungeonConversion } from '../catalog/gear.js';
+import { dungeonConversion, scrollsFor, WITHER_SCROLLS } from '../catalog/gear.js';
 import { cataItemBonus, DUNGEON_ITEM_BUFF } from '../catalog/buffs.js';
 import { essenceBuyCata } from '../catalog/essence.js';
 import { placeClosed } from '../catalog/modes.js';
@@ -554,8 +554,6 @@ function gemSteps(it, cls, ctx) {
 
 // ---------- Прочие улучшения ----------
 
-const NECRON_BLADES = new Set(['HYPERION', 'VALKYRIE', 'SCYLLA', 'ASTRAEA', 'NECRON_BLADE']);
-const SCROLLS = [['IMPLOSION_SCROLL', 'Implosion'], ['SHADOW_WARP_SCROLL', 'Shadow Warp'], ['WITHER_SHIELD_SCROLL', 'Wither Shield']];
 const DRILL_MODULE_OPTIONS = ['GOBLIN_OMELETTE_BLUE_CHEESE', 'GOBLIN_OMELETTE_SUNNY_SIDE'];
 const DRILL_PARTS = [
   ['engine', /DRILL_ENGINE/, 'AMBER_POLISHED_DRILL_ENGINE', 'Двигатель бура'],
@@ -601,9 +599,7 @@ function extraSteps(it, cls, ctx) {
   if (cls.kind === 'weapon' && cls.role !== 'mage') s.push({ ...simple('aow', 'books', 'The Art of War', partCount(it, 'THE_ART_OF_WAR'), 1, 'THE_ART_OF_WAR', ctx, 3), why: '+5 силы' });
   if (cls.kind === 'armor') s.push({ ...simple('aop', 'books', 'The Art of Peace', partCount(it, 'THE_ART_OF_PEACE'), 1, 'THE_ART_OF_PEACE', ctx, 2), why: '+40 здоровья' });
   if (cls.kind === 'weapon') s.push(simple('stats_book', 'books', 'Book of Stats (счётчик убийств)', partCount(it, 'BOOK_OF_STATS'), 1, 'BOOK_OF_STATS', ctx, 0.3));
-  if (NECRON_BLADES.has(it.id)) {
-    for (const [id, name] of SCROLLS) s.push({ ...simple(tx`scroll:${id}`, 'core', tx`Свиток ${name}`, partCount(it, id), 1, id, ctx, 8), why: id === 'IMPLOSION_SCROLL' ? 'основной урон Wither Impact' : 'нужен для Wither Impact' });
-  }
+  for (const id of scrollsFor(it.id)) s.push({ ...simple(tx`scroll:${id}`, 'core', tx`Свиток ${WITHER_SCROLLS.scrolls[id]}`, partCount(it, id), 1, id, ctx, 8), why: id === 'IMPLOSION_SCROLL' ? 'основной урон Wither Impact' : 'нужен для Wither Impact' });
   if (it.id === 'ASPECT_OF_THE_VOID') {
     s.push({ ...simple('ethermerge', 'core', 'Etherwarp Conduit (телепорт по Shift+ПКМ)', partCount(it, 'ETHERWARP_CONDUIT'), 1, 'ETHERWARP_CONDUIT', ctx, 8) });
     s.push(simple('tuner', 'books', 'Transmission Tuner ×4', partCount(it, 'TRANSMISSION_TUNER'), 4, 'TRANSMISSION_TUNER', ctx, 1.5));

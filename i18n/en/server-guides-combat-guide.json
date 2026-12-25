@@ -2,7 +2,7 @@
  "Ближний бой": "Melee",
  "Меч и удары в упор. Самый простой путь: урон растёт от Strength и Crit Damage, скорость — от Attack Speed и Ferocity.": "Sword and point-blank hits. The simplest path: damage grows with Strength and Crit Damage, speed with Attack Speed and Ferocity.",
  "Slayers, Dungeons (Berserk), обычные мобы": "Slayers, Dungeons (Berserk), regular mobs",
- "Лук и дистанция. Статы те же, что у ближнего боя. Шортбоу стреляет без натяжения и ускоряется от Attack Speed.": "Bow and distance. Same stats as melee. A shortbow fires without drawing and speeds up with Attack Speed.",
+ "Лук и дистанция. Статы те же, что у ближнего боя. Shortbow стреляет без натяжения и ускоряется от Attack Speed.": "Bow and distance. Same stats as melee. A shortbow fires without drawing and speeds up with Attack Speed.",
  "Dungeons (Archer), драконы, Voidgloom Seraph": "Dungeons (Archer), dragons, Voidgloom Seraph",
  "Способности оружия за ману. Strength и Crit Damage на них не действуют: урон растёт от Intelligence и Ability Damage.": "Weapon abilities that cost mana. Strength and Crit Damage don't affect them: damage grows with Intelligence and Ability Damage.",
  "Intelligence, Ability Damage, запас маны": "Intelligence, Ability Damage, mana pool",
@@ -124,7 +124,7 @@
  "Sorrow и монеты с Ghost. Нужен сильный удар": "Sorrow and coins from Ghosts. Needs a strong hit",
  "(5 + Damage оружия) × (1 + Strength ÷ 100). Поэтому оружие с большим Damage важнее всего остального. Лук считается так же, как меч.": "(5 + weapon Damage) × (1 + Strength ÷ 100). That is why a weapon with high Damage matters most. A bow is calculated the same way as a sword.",
  "Крит умножает удар на (1 + Crit Damage ÷ 100) и срабатывает с шансом Crit Chance. Мечу хватает 100%, Terminator делит Crit Chance на 4.": "A crit multiplies the hit by (1 + Crit Damage ÷ 100) and triggers with Crit Chance. A sword needs 100%, Terminator divides Crit Chance by 4.",
- "Attack Speed сокращает паузу между ударами: мечу полезно до 82%, шортбоу — до 100%. Ferocity добавляет повторные удары.": "Attack Speed shortens the pause between hits: useful up to 82% for a sword and up to 100% for a shortbow. Ferocity adds extra hits.",
+ "Attack Speed сокращает паузу между ударами: мечу полезно до 82%, Shortbow — до 100%. Ferocity добавляет повторные удары.": "Attack Speed shortens the pause between hits: useful up to 82% for a sword and up to 100% for a shortbow. Ferocity adds extra hits.",
  "Роль: Ближний бой": "Role: Melee",
  "Роль: Лучник": "Role: Archer",
  "Роль: Маг": "Role: Mage",
@@ -144,10 +144,10 @@
  "Этому луку хватает 100%. Terminator делит Crit Chance на 4: под него нужно 400%. Чара Overload тоже работает от Crit Chance сверх 100%.": "This bow needs 100%. Terminator divides Crit Chance by 4, so it needs 400%. The Overload enchantment also uses Crit Chance above 100%.",
  "Мечу хватает 100%. Больше нужно только с чарой Overload.": "A sword needs 100%. More only helps with the Overload enchantment.",
  "С Terminator было бы": "With Terminator it would be",
- "Шортбоу стреляет чаще с каждым процентом, до 100%. Обычному луку Attack Speed не помогает.": "A shortbow fires faster with every percent, up to 100%. Attack Speed does not help a regular bow.",
- "Выстрелов шортбоу в секунду": "Shortbow shots per second",
+ "Shortbow стреляет чаще с каждым процентом, до 100%. Обычному луку Attack Speed не помогает.": "A shortbow fires faster with every percent, up to 100%. Attack Speed does not help a regular bow.",
+ "Выстрелов Shortbow в секунду": "Shortbow shots per second",
  "При 100%": "At 100%",
- "Мечу полезно до 82%: дальше число ударов не растёт. 100% нужно только шортбоу. Ferocity добавляет повторные удары.": "Useful up to 82% for a sword: beyond that the hit rate does not grow. Only shortbows need 100%. Ferocity adds extra hits.",
+ "Мечу полезно до 82%: дальше число ударов не растёт. 100% нужно только Shortbow. Ferocity добавляет повторные удары.": "Useful up to 82% for a sword: beyond that the hit rate does not grow. Only shortbows need 100%. Ferocity adds extra hits.",
  "(5 + Damage оружия) × (1 + Strength ÷ 100) × (1 + Crit Damage ÷ 100) × (1 + бонусы ÷ 100). Лук считается так же, как меч.": "(5 + weapon Damage) × (1 + Strength ÷ 100) × (1 + Crit Damage ÷ 100) × (1 + bonuses ÷ 100). A bow is calculated the same way as a sword.",
  "Бонус Combat {0}": "Combat {0} bonus",
  "Туда же идут": "Also counted there",
@@ -196,5 +196,5 @@
  "Быстрее всего — {0} {1} Tuning Points в Crit Chance (по 0,2% за очко, свободно ~{2}): Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning.": "Fastest: {0} {1} of Tuning Points into Crit Chance (0.2% per point, ~{2} free): Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning.",
  "броня Kuudra: {0}": "Kuudra armor: {0}",
  "Super, Hyper и Giant Cleaver меняет Ophelia в Dungeon Hub, Bouquet of Lies крафтят из Flower of Truth, Dark Claymore падает в M7.": "Ophelia in the Dungeon Hub trades for Super, Hyper and Giant Cleaver, Bouquet of Lies is crafted from Flower of Truth, Dark Claymore drops in M7.",
- "Runaan's Bow — дешёвый старт, Machine Gun Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow — Spider Slayer 7, Terminator — Enderman Slayer 7.": "Runaan's Bow is a cheap start, Machine Gun Shortbow is the first shortbow. Juju Shortbow unlocks at Enderman Slayer 5, Mosquito Shortbow at Spider Slayer 7, Terminator at Enderman Slayer 7."
+ "Runaan's Bow — дешёвый старт, Machine Gun Shortbow — первый лук без натяжения. Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow — Spider Slayer 7, Terminator — Enderman Slayer 7.": "Runaan's Bow is a cheap start, Machine Gun Shortbow is the first shortbow. Juju Shortbow unlocks at Enderman Slayer 5, Mosquito Shortbow at Spider Slayer 7, Terminator at Enderman Slayer 7."
 }

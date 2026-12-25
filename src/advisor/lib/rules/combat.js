@@ -89,14 +89,13 @@ function unlocksAt(ctx, slayer, level) {
 const MASTER_STAR_IDS = { 3: 'FIRST_MASTER_STAR', 4: 'SECOND_MASTER_STAR', 5: 'THIRD_MASTER_STAR', 6: 'FOURTH_MASTER_STAR', 7: 'FIFTH_MASTER_STAR' };
 const MASTER_STAR_BY_FLOOR = { 3: 'First Master Star', 4: 'Second Master Star', 5: 'Third Master Star', 6: 'Fourth Master Star', 7: 'Fifth Master Star' };
 
-/** Чем готовиться к обычному этажу f: превращение своих вещей у Malik и Accessory Power, если он заметно ниже совета вики */
-function floorPrep(ctx, f) {
+/** Accessory Power заметно ниже того, что вики советует на обычный этаж f, — строка об этом, иначе null */
+export function floorPower(ctx, f) {
   const ap = floorAccessoryPower(f), mp = accPower(ctx);
-  return [
-    malikFirst(ctx),
-    ap && mp && mp < ap.mp * 0.9 ? ru`Accessory Power у тебя ${fmtNum(mp)}, а вики советует ${ap.at === f ? tx`на F${f}` : ru`уже на F${ap.at}`} около ${fmtNum(ap.mp)}: добери аксессуары` : null,
-  ].filter(Boolean);
+  return ap && mp && mp < ap.mp * 0.9 ? ru`Accessory Power у тебя ${fmtNum(mp)}, а вики советует ${ap.at === f ? tx`на F${f}` : ru`уже на F${ap.at}`} около ${fmtNum(ap.mp)}: добери аксессуары` : null;
 }
+/** Чем готовиться к обычному этажу f: превращение своих вещей у Malik и Accessory Power */
+const floorPrep = (ctx, f) => [malikFirst(ctx), floorPower(ctx, f)].filter(Boolean);
 
 export function dungeonRules(ctx, add) {
   const d = ctx.m.dungeons;
@@ -155,17 +154,19 @@ export function dungeonRules(ctx, add) {
   if (cata < 50 && f7 > 0) {
     const next = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
     const target = next ? next[1] : Math.min(50, cata + 1);
+    // один уровень этаж не откроет: на M4 нужна ещё победа на M3, и пока её нет, спешить с уровнем незачем
+    const winFirst = next && +next[0] > 1 && !doneM(+next[0] - 1) ? +next[0] - 1 : 0;
     const left = Math.max(0, (d.catacombs.xpForNext || 0) - (d.catacombs.xpCurrent || 0));
     add({
-      id: 'dungeon-cata', cat: 'Dungeons', priority: next ? 72 : 55, effort: 'долго',
-      title: ru`Качай Catacombs до ${target}${next ? ru`: откроет M${next[0]}` : ''}`,
-      why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${next ? ru`, а ${next[1]} открывает новый Master-этаж` : ''}.`,
+      id: 'dungeon-cata', cat: 'Dungeons', priority: next && !winFirst ? 72 : 55, effort: 'долго',
+      title: ru`Качай Catacombs до ${target}${!next ? '' : winFirst ? ru`: нужно для M${next[0]}` : ru`: откроет M${next[0]}`}`,
+      why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${!next ? '' : winFirst ? ru`, а для M${next[0]} нужны и уровень ${next[1]}, и победа на M${winFirst}` : ru`, а ${next[1]} открывает новый Master-этаж`}.`,
       how: [
         malikFirst(ctx),
         unlocked.filter(f => f >= 3).length ? ru`Лучший опыт сейчас: M${unlocked[unlocked.length - 1]} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
         CLASS_XP,
       ].filter(Boolean),
-      payoff: next ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
+      payoff: next && !winFirst ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
       link: 'dungeons',
     });
   } else if (!f7) {

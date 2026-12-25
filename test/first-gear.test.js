@@ -7,7 +7,12 @@ import { setCatalog, MILESTONES } from '../src/plan/index.js';
 import { setCost } from '../src/plan/feasible.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
 import { GEAR_LADDERS } from '../src/catalog/gear.js';
-import { ladderRules, armorSkips } from '../src/advisor/lib/rules/gear.js';
+import { ladderRules, armorSkips, replacedSets } from '../src/advisor/lib/rules/gear.js';
+import { dungeonRules } from '../src/advisor/lib/rules/combat.js';
+import { obtainHint } from '../src/lib/npc-shop.js';
+import { planView } from '../src/plan/index.js';
+import { CONTROL_PROFILES } from '../src/catalog/control-profiles.js';
+import { build as dungeonsGuide } from '../src/guides/dungeons.js';
 
 const cat = JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8'));
 setCatalog(cat);
@@ -20,7 +25,7 @@ const player = ({ cls = null, purse = 0, armor = null, mode = 'normal', skills =
   dungeons: { selectedClass: cls, catacombs: { level: cata }, classes: {}, floors: Object.fromEntries(Array.from({ length: f }, (_, i) => [i + 1, 5])), masterFloors: {} },
   inv: { inventory: [], armor: armor ? SLOTS.map(s => ({ id: `${armor}_${s}`, name: armor, count: 1, lore: [] })) : [], equipment: [], wardrobeSets: [] },
 });
-const ctxOf = o => makeCtx(player(o), null, null, { price: id => PRICE[id] || 0, itemName: id => cat.items[id]?.name });
+const ctxOf = o => makeCtx(player(o), null, null, { price: id => PRICE[id] || 0, itemName: id => cat.items[id]?.name, obtain: o?.obtain });
 const step = (id, o) => { let s = null; ladderRules(ctxOf(o), x => { s = x; }, { ladders: GEAR_LADDERS.ladders.filter(l => l.id === id) }); return s; };
 
 test('первая броня: на 200 тыс. — Hardened Diamond крафтом, дальше Strong Dragon; хватает на дракона — сразу он', () => {
@@ -76,4 +81,59 @@ test('цена ступени из нескольких сетов в плане
   Object.assign(PRICE, set('MINERAL', 1e6), set('GLACITE', 11e3));
   // броня для добычи от класса Dungeons не зависит
   assert.equal(cost('MINERAL', 'archer'), 4 * 11e3);
+});
+
+test('без рынка: материалы — на весь сет, а не на шлем', () => {
+  // рецепты подсказка читает из базы NEU
+  const grid = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${'ABC'[Math.floor(i / 3)]}${i % 3 + 1}`, 'ENCHANTED_DIAMOND:1']));
+  const neu = new Map([{ id: 'ENCHANTED_DIAMOND', name: 'Enchanted Diamond' }, ...Object.entries({ HELMET: 5, CHESTPLATE: 8, LEGGINGS: 7, BOOTS: 4 })
+    .map(([slot, n]) => ({ id: `HARDENED_DIAMOND_${slot}`, name: `Hardened Diamond ${slot}`, crafttext: 'Requires: Diamond V', recipe: grid(n) }))].map(x => [x.id, x]));
+  const obtain = ids => obtainHint(neu, ids, { gameMode: 'ironman', cat }), hint = ids => obtain(ids).text;
+  assert.match(hint(SLOTS.map(s => `HARDENED_DIAMOND_${s}`)), /^скрафтить весь сет: Enchanted Diamond ×24/);
+  assert.match(hint('HARDENED_DIAMOND_HELMET'), /^скрафтить: Enchanted Diamond ×5/);
+  assert.ok(step('starter-armor', { mode: 'ironman', obtain }).how.some(x => /скрафтить весь сет: Enchanted Diamond ×24/.test(x)));
+});
+
+test('в броню, которую вот-вот сменят, не вкладываемся: на следующую хватает или не хватает меньше пятой части', () => {
+  Object.assign(PRICE, set('SHADOW_ASSASSIN', 2.2e6));
+  const old = purse => replacedSets(ctxOf({ cls: 'berserk', f: 5, cata: 20, purse, armor: 'STRONG_DRAGON' })).has('STRONG_DRAGON');
+  assert.deepEqual([20e6, 7.5e6, 3e6].map(old), [true, true, false]);
+  for (const s of SLOTS) delete PRICE[`SHADOW_ASSASSIN_${s}`];
+});
+
+test('готовый сет по карману, но крафт дешевле: шаг называет обе цены', () => {
+  const armor = purse => step('dungeon-armor', { cls: 'berserk', f: 7, cata: 27, purse }).how[0];
+  const parts = { GIANT_FRAGMENT_DIAMOND: 100e3, WITHER_HELMET: 11.7e6, WITHER_CHESTPLATE: 11.7e6, WITHER_LEGGINGS: 11.7e6, WITHER_BOOTS: 11.7e6 };
+  Object.assign(PRICE, set('POWER_WITHER', 14e6), parts);
+  assert.match(armor(60e6), /^Купить: Necron's Armor — ~56 млн на Auction House или скрафтить: материалы ~50 млн/);
+  assert.match(armor(52e6), /^Скрафтить: Necron's Armor.*~50 млн/);
+  for (const id of [...Object.keys(parts), ...SLOTS.map(s => `POWER_WITHER_${s}`)]) delete PRICE[id];
+});
+
+test('«Качай Catacombs до 30»: M4 открывает не один уровень — нужна победа на M3', () => {
+  const cata = mf => { let s = null; const c = ctxOf({ cls: 'berserk', f: 7, cata: 28 }); c.m.dungeons.masterFloors = mf; dungeonRules(c, x => { if (x.id === 'dungeon-cata') s = x; }); return s; };
+  const early = cata({}), ready = cata({ 1: 3, 2: 3, 3: 1 });
+  assert.match(early.title, /до 30: нужно для M4$/);
+  assert.match(early.why, /для M4 нужны и уровень 30, и победа на M3/);
+  assert.match(ready.title, /до 30: откроет M4$/);
+  assert.ok(ready.priority > early.priority);
+});
+
+test('«Путь»: броня по карману — до следующего этажа, а причина — только про то, что ещё впереди', () => {
+  const route = ({ cls, f, cata, purse, combat }) => {
+    const m = CONTROL_PROFILES.find(x => x.id === 'early').member();
+    m.dungeons = { ...m.dungeons, selectedClass: cls, floors: Object.fromEntries(Array.from({ length: f + 1 }, (_, i) => [i, 5])), masterFloors: {}, catacombs: { ...m.dungeons?.catacombs, level: cata } };
+    m.skills = { ...m.skills, combat: { ...m.skills?.combat, name: 'Combat', level: combat } };
+    m.inv = { ...m.inv, inventory: [], armor: [], wardrobeSets: [] }; m.purse = purse; m.bank = 0; m.personalBank = 0; if (m.banking) m.banking.balance = 0;
+    return planView(makeCtx(m, null, null, { price: id => PRICE[id] || 0, itemName: id => cat.items[id]?.name }), { focus: 'combat', max: 60 }).now;
+  };
+  Object.assign(PRICE, set('OLD_DRAGON', 43e4), { ASPECT_OF_THE_END: 4e5 });
+  const tank = route({ cls: 'tank', f: 2, cata: 10, purse: 3e6, combat: 17 }), at = re => tank.findIndex(x => re.test(x.id));
+  assert.ok(at(/OLD_DRAGON/) >= 0 && at(/OLD_DRAGON/) < at(/^floor:F3$/), tank.map(x => x.id).join(' '));
+  assert.equal(at(/ASPECT_OF_THE_END/), -1, 'деньги — на броню и оружие класса');
+  // «дойти до Entrance» — не причина для того, кто его прошёл
+  const why = o => route(o).find(x => /HARDENED_DIAMOND/.test(x.id))?.why?.[0]?.why || '';
+  assert.match(why({ cls: 'berserk', f: -1, cata: 0, purse: 1e5, combat: 8 }), /дойти до Entrance/);
+  const later = why({ cls: 'berserk', f: 1, cata: 6, purse: 1e5, combat: 16 });
+  assert.ok(later && !/Entrance|следующий тир/.test(later), later);
 });

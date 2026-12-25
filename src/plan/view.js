@@ -121,6 +121,9 @@ const title2 = t => t?.ru || t?.en || '';
  * @param {{ style?: 'auto'|'buy'|'farm', max?: number, nextMax?: number, legacy?: object[], obtain?: (itemId: string) => object|null }} [opts] obtain — разбор «как получить» вещи (analysis/obtain.js buildObtainGuide), его даёт api; legacy — шаги старого плана (analysis.roadmap): из них берутся расчёты, «как», гайд, цена
  * @returns {{ stage, mode: { id, label, market, note? }, style: string, now: object[], next: { blocker: object, unlocks: object[] }[] }}
  */
+/** Цель — ступень «Первой боевой брони» или «Брони для данжей» (gear-ladders.json) */
+const isFightArmor = id => /^(starter|dungeon)-armor$/.test(MILESTONES[id]?.ladder || '');
+
 const shortName = n => String(n).replace(/^Master Mode (M\d): победа$/, '$1').replace(/^Floor ([IVX]+|[A-Z]\d?): победа$/, 'Floor $1');
 
 export function planView(ctx, opts = {}) {
@@ -134,13 +137,14 @@ export function planView(ctx, opts = {}) {
   // броня для данжей по классу Dungeons (справочник armor-facts → classes, plan/ladders.js): ступень не по пути класса — не шаг
   // (магу и танку не Superior Dragon и Shadow Assassin), сет класса — только этому классу; без класса — общая лестница
   const myCls = (c => (CLASS_GEAR_FACTS[c] ? c : ''))(String(m.dungeons?.selectedClass || '').toLowerCase());
-  // Оружие классов — только цель пути игрока и закрытые ступени выше неё (advisor weaponSkips): хилер с Hyperion идёт путём мага, а не по классу
+  // Оружие классов — только цель пути игрока и закрытые ступени выше неё (advisor weaponSkips): хилер с Hyperion идёт путём мага, а не по
+  // классу. Первый меч — только пока его дают советы
   const weaponSkip = weaponSkips(ctx);
-  const offClass = id => { const ms = MILESTONES[id]; return ms?.classWeapon ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
+  const offClass = id => { const ms = MILESTONES[id]; return ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
   // ступень первой брони или брони для данжей, которую советы перескакивают (ниже цели лестницы: танку на F6 — сразу Necromancer Lord,
   // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
   const armorSkip = armorSkips(ctx);
-  const skippedTier = id => { const ms = MILESTONES[id]; return !!ms?.set && /^(starter|dungeon)-armor$/.test(ms.ladder || '') && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')); };
+  const skippedTier = id => { const ms = MILESTONES[id]; return !!ms?.set && isFightArmor(id) && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')); };
   const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id) && !skippedTier(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
@@ -262,12 +266,17 @@ export function planView(ctx, opts = {}) {
     const leg = legacyFor(s.forGoal || s.id, legacy);
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
     const ruleLeg = MILESTONES[s.forGoal || s.id]?.check?.rule && leg ? leg : null; // цель-правило: название и «зачем» считает старый расчёт по профилю (конкретные числа)
-    const own = ruleLeg?.why || (s.why || []).find(w => !w.to || (!skippedIds.has(w.to) && !offClass(w.to)))?.why;
+    // причина — только про то, что ещё впереди: «в броне проще дойти до Entrance» не для того, кто его прошёл. У брони и оружия для Dungeons
+    // «следующий тир: …» — если другой причины нет
+    const fightGear = MILESTONES[s.forGoal || s.id]?.classWeapon || isFightArmor(s.forGoal || s.id);
+    const isGeneric = t => /следующий (тир|рубеж|уровень)|следующая ступень|^питомец /.test(t || '');
+    const reasons = (s.why || []).filter(w => !w.to || (!skippedIds.has(w.to) && !offClass(w.to) && !statusOf(ctx, w.to)?.done)).map(w => w.why);
+    const own = ruleLeg?.why || (fightGear && reasons.find(t => !isGeneric(t))) || reasons[0];
     const hard = (a, b) => edges.some(e => e.from === a && e.to === b && e.kind !== 'opens');
     const isGear = k => !!MILESTONES[k]?.ladder; // вещь из лестниц снаряжения (gear-ladders.json)
     const hardKids = new Set(edges.filter(e => e.from === (s.forGoal || s.id) && e.kind !== 'opens').map(e => e.to));
     const useful = kids(s.forGoal || s.id).filter(k => hardKids.has(k)).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
-    const generic = /следующий (тир|рубеж|уровень)|следующая ступень|^питомец /.test(own || '');
+    const generic = isGeneric(own);
     // ближайшее открытие дальше по той же линии уровней: «на Fishing 45 откроется Lord Jawbus»; броня и оружие важнее мелочи по пути
     // (Enderman Slayer 3 — Voidedge Katana, а не Soulflow Pile на втором уровне)
     const ahead = () => {
@@ -298,8 +307,8 @@ export function planView(ctx, opts = {}) {
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = noteTxt ? firstLine(noteTxt) : null;
     if (gives && gives !== noteTxt) { const raw = MILESTONES[s.forGoal || s.id].note, en = getTranslator().tr(raw); if (en !== raw) both(gives, firstLine(en.replace(/^wiki hypixelskyblock\.minecraft\.wiki,\s*/, ''))); } // на /en/ — та же строка из английской заметки
-    // «следующий тир: Hyper Cleaver» — не ответ на «зачем»: у оружия класса вместо него строка «что даёт»
-    const why = own && !generic ? own : useful.length ? tx`Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : (generic && (aheadTxt() || lvl || (MILESTONES[s.forGoal || s.id]?.classWeapon && gives))) || own || lvl || (/^slayer_boss:/.test(s.forGoal || s.id) ? 'Старший тир даёт больше опыта Slayer за бой и свой дроп' : null);
+    // «следующий тир: Hyper Cleaver» — не ответ на «зачем»: у брони и оружия для Dungeons вместо него строка «что даёт»
+    const why = own && !generic ? own : useful.length ? tx`Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : (generic && (aheadTxt() || lvl || (fightGear && (leg?.why || gives)))) || own || lvl || (/^slayer_boss:/.test(s.forGoal || s.id) ? 'Старший тир даёт больше опыта Slayer за бой и свой дроп' : null);
     // уровень Slayer: сколько осталось по факту — опыт, боссы на тире, который игрок уже фармит, и цена квестов
     const slv = /^slayer:(\w+):(\d+)$/.exec(s.forGoal || s.id);
     let grind = null;
@@ -364,16 +373,22 @@ export function planView(ctx, opts = {}) {
   const setup = all.filter(isSetupId).map(decorate);
   // событие (Traveling Zoo) по желанию не сделать: шагом не предлагаем
   const main = all.filter(s => !givesOf(s) && !isSetupId(s) && !MILESTONES[s.forGoal || s.id]?.check?.event);
-  // такая вещь идёт после рубежа «Catacombs N» (без него в данжах её не надеть), если этот рубеж тоже в списке
-  for (const s of main.filter(dungeonCata)) {
+  // цель, которую можно взять на свои деньги сейчас: цену даёт шаг советов, иначе рынок (у брони — весь сет); рано по Accessory Power — нет
+  const buyNow = s => {
+    const ms = MILESTONES[s.id], cost = legacyFor(s.id, legacy)?.cost || (!mode.market ? 0 : ms?.set ? setCost(ctx, ms, fo.price) : fo.price(ms?.item));
+    return cost > 0 && cost <= liquid && !powerGap(ctx, ms?.item)?.far;
+  };
+  // броня на этажи нужна сразу, даже если Malik превратит её позже: обычная всё равно лучше прежней
+  const armorNow = s => isFightArmor(s.id) && buyNow(s);
+  // вещь под превращение у Malik идёт после рубежа «Catacombs N» (без него в данжах её не надеть), если этот рубеж тоже в списке
+  for (const s of main.filter(x => dungeonCata(x) && !armorNow(x))) {
     const need = dungeonCata(s), i = main.indexOf(s);
     const j = main.findIndex(x => /^catacombs:\d+$/.test(x.id) && +x.id.split(':')[1] <= need && +x.id.split(':')[1] > cataLv);
     if (j > i) { main.splice(i, 1); main.splice(j, 0, s); }
   }
-  // оружие класса, которое можно взять сейчас, — перед этажом и уровнем Catacombs: с ним туда и идут («Нужны броня и оружие под этаж»).
-  // Не по карману или рано по Accessory Power — на своём месте
-  const buyNow = s => { const it = MILESTONES[s.id]?.item, cost = legacyFor(s.id, legacy)?.cost || (mode.market ? fo.price(it) : 0); return cost > 0 && cost <= liquid && !powerGap(ctx, it)?.far; };
-  for (const s of main.filter(x => MILESTONES[x.id]?.classWeapon && !dungeonCata(x) && buyNow(x))) {
+  // оружие класса и броня, которые можно взять сейчас, — перед этажом и уровнем Catacombs: с ними туда и идут («Нужны броня и оружие под
+  // этаж»). Не по карману или рано по Accessory Power — на своём месте
+  for (const s of main.filter(x => armorNow(x) || (MILESTONES[x.id]?.classWeapon && !dungeonCata(x) && buyNow(x)))) {
     const i = main.indexOf(s), j = main.findIndex(x => x.branch === s.branch && /^(floor|catacombs):/.test(x.forGoal || x.id));
     if (j >= 0 && j < i) { main.splice(i, 1); main.splice(j, 0, s); }
   }

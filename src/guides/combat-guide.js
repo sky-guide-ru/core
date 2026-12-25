@@ -24,7 +24,7 @@ const ROLES = [
     text: 'Меч и удары в упор. Самый простой путь: урон растёт от Strength и Crit Damage, скорость — от Attack Speed и Ferocity.',
     stats: 'Strength, Crit Damage, Crit Chance 100%, Attack Speed, Ferocity', good: 'Slayers, Dungeons (Berserk), обычные мобы' },
   { key: 'archer', name: 'Лучник', icon: 'JUJU_SHORTBOW',
-    text: 'Лук и дистанция. Статы те же, что у ближнего боя. Шортбоу стреляет без натяжения и ускоряется от Attack Speed.',
+    text: 'Лук и дистанция. Статы те же, что у ближнего боя. Shortbow стреляет без натяжения и ускоряется от Attack Speed.',
     stats: 'Strength, Crit Damage, Crit Chance 100%, Attack Speed', good: 'Dungeons (Archer), драконы, Voidgloom Seraph' },
   { key: 'mage', name: 'Маг', icon: 'HYPERION',
     text: 'Способности оружия за ману. Strength и Crit Damage на них не действуют: урон растёт от Intelligence и Ability Damage.',
@@ -39,9 +39,9 @@ const WEAPONS = {
   melee: { start: ['UNDEAD_SWORD', 'ASPECT_OF_THE_END'], cls: 'berserk',
     hint: 'Super, Hyper и Giant Cleaver меняет Ophelia в Dungeon Hub, Bouquet of Lies крафтят из Flower of Truth, Dark Claymore падает в M7.' },
   archer: { start: ['RUNAANS_BOW'], cls: 'archer',
-    hint: "Runaan's Bow — дешёвый старт, Machine Gun Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow — Spider Slayer 7, Terminator — Enderman Slayer 7." },
+    hint: "Runaan's Bow — дешёвый старт, Machine Gun Shortbow — первый лук без натяжения. Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow — Spider Slayer 7, Terminator — Enderman Slayer 7." },
   mage: { start: [], cls: 'mage',
-    hint: "Spirit Sceptre падает в Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
+    hint: "Spirit Sceptre крафтят из Spirit Wing с Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
   tank: { start: ['ASPECT_OF_THE_END'], cls: 'tank',
     hint: 'Танку оружие нужно, чтобы держать внимание мобов: урон не главное.' },
 };
@@ -88,7 +88,7 @@ function formulaTiles({ lvl, guest, ehpNow }) {
     { key: 'f2', name: tx`2. Множители`, text: 'Уровень Combat (+4% за уровень до 50, дальше +1%), Sharpness, Smite и другие чары складываются в один множитель.',
       facts: guest ? [] : [[tx`Твой Combat ${lvl}`, tx`+${pct(combatBonus(lvl), 0)} к урону`]] },
     { key: 'f3', name: tx`3. Крит`, text: 'Крит умножает удар на (1 + Crit Damage ÷ 100) и срабатывает с шансом Crit Chance. Мечу хватает 100%, Terminator делит Crit Chance на 4.' },
-    { key: 'f4', name: tx`4. Скорость`, text: 'Attack Speed сокращает паузу между ударами: мечу полезно до 82%, шортбоу — до 100%. Ferocity добавляет повторные удары.' },
+    { key: 'f4', name: tx`4. Скорость`, text: 'Attack Speed сокращает паузу между ударами: мечу полезно до 82%, Shortbow — до 100%. Ferocity добавляет повторные удары.' },
     { key: 'f5', name: tx`Магия считается иначе`, text: 'Урон способности × (1 + Intelligence ÷ 100 × множитель способности) × (1 + Ability Damage ÷ 100). Strength, Crit Damage и Ferocity на неё не действуют.' },
     { key: 'f6', name: tx`Выживаемость`, text: 'EHP = Health × (1 + Defense ÷ 100). Против True Damage вместо Defense считается True Defense.',
       facts: !guest && ehpNow ? [[tx`Твой EHP`, num(ehpNow)]] : [] },
@@ -159,9 +159,9 @@ function nowTiles({ w, world, lvl, ehpNow }) {
       facts: bow && !term ? [[tx`С Terminator было бы`, `${num(Math.round(w.ccRaw / 4))}%`]] : [] },
     bow
       ? { key: 'as', name: 'Attack Speed', value: `${num(Math.round(asv))}%`, bar: Math.min(1, Math.max(0, asv) / 100), ...(asv >= 100 ? { chip: { text: tx`максимум`, tone: 'good' } } : {}),
-        text: 'Шортбоу стреляет чаще с каждым процентом, до 100%. Обычному луку Attack Speed не помогает.', facts: [[tx`Выстрелов шортбоу в секунду`, one(20 / shotTicks)], [tx`При 100%`, '4']] }
+        text: 'Shortbow стреляет чаще с каждым процентом, до 100%. Обычному луку Attack Speed не помогает.', facts: [[tx`Выстрелов Shortbow в секунду`, one(20 / shotTicks)], [tx`При 100%`, '4']] }
       : { key: 'as', name: 'Attack Speed', value: `${num(Math.round(asv))}%`, bar: Math.min(1, Math.max(0, asv) / 82), ...(asv >= 82 ? { chip: { text: tx`максимум`, tone: 'good' } } : {}),
-        text: 'Мечу полезно до 82%: дальше число ударов не растёт. 100% нужно только шортбоу. Ferocity добавляет повторные удары.',
+        text: 'Мечу полезно до 82%: дальше число ударов не растёт. 100% нужно только Shortbow. Ferocity добавляет повторные удары.',
         facts: [[tx`Ударов в секунду`, one(meleeHitsPerSecond(asv))], ['Ferocity', num(Math.round(world.ferocity || 0))]] },
     ehpTile,
     { key: 'formula', name: tx`Как это считается`, text: '(5 + Damage оружия) × (1 + Strength ÷ 100) × (1 + Crit Damage ÷ 100) × (1 + бонусы ÷ 100). Лук считается так же, как меч.',

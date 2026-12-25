@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { EQUIP, SLOTS, equipPlan, equipSection, equipNextStep, reqCheck } from '../src/guides/equipment.js';
+import { howToGet } from '../src/guides/gathering-util.js';
 
 const ctx = (o = {}) => {
   const m = {
@@ -213,4 +215,13 @@ test('item-access: награда Odger из trophy_fish.rewards закрыва�
   assert.equal(itemAccess(it, mk([1, 2])).ok, true);
   assert.equal(itemAccess(it, mk([2])).ok, false);
   assert.equal(itemAccess(it, mk(null)).ok, false); // награды неизвестны — не подтверждено
+});
+
+test('equipment: вещь из сундука Dungeons — этаж, шанс и цена из справочника, как в таблице сундуков; шанс базы NEU — с запятой', () => {
+  const cat = JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8'));
+  cat.nodes = { ...cat.nodes, 'mob:LIVID_BOSS': { id: 'mob:LIVID_BOSS', name: 'Livid' } }; // мобов в срезе нет
+  const how = (id, o = {}) => howToGet({ ...ctx(), items: new Map([[id, { id, name: id }]]), catalog: cat, ...o }, id).ways[0];
+  assert.match(how('SHADOW_ASSASSIN_CLOAK'), /^в сундуке Bedrock Chest на F5: шанс 2% за забег на S\+, сундук стоит 2,5 млн монет, есть и на M5$/);
+  assert.match(how('SHADOW_ASSASSIN_CLOAK', { catalog: null }), /^Выпадает с Livid.*шанс 1,\d+%$/);
+  assert.match(how('ENDER_NECKLACE'), /^Выпадает с Enderman.*шанс 2,5%$/);
 });

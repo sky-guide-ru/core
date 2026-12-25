@@ -15,7 +15,8 @@ import { dungeonizeRules, ladderRules } from '../src/advisor/lib/rules/gear.js';
 import { dungeonRules } from '../src/advisor/lib/rules/combat.js';
 import { floorAccessoryPower } from '../src/catalog/armor.js';
 import { itemPage } from '../src/wiki/item.js';
-import { malikItems, partTag } from '../src/guides/dungeon-view.js';
+import { malikItems, partTag, cataLevelsView } from '../src/guides/dungeon-view.js';
+import { buildGuide } from '../src/guides/index.js';
 import { CLASS_GEAR, CLASS_PARTS } from '../src/guides/combat/data.js';
 
 const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
@@ -126,6 +127,10 @@ test('шаг этажа: сначала Malik и Accessory Power по совет
   assert.equal(how[0], 'Сначала преврати в Dungeon item у Malik в Dungeon Hub: Strong Dragon Armor — 205 Dragon Essence (докупить 145: ~783 тыс.). На твоём Catacombs 24 это +225% к статам внутри Dungeons');
   assert.equal(how[1], 'Accessory Power у тебя 150, а вики советует на F7 около 700: добери аксессуары');
   assert.doesNotMatch(floor({ cata: 24, set: 'STRONG_DRAGON', dungeon: true, floors: 6, ap: 650 }).join('\n'), /Malik|Accessory Power/, 'готов: лишних строк нет');
+  // Essence не купить и не на что: «сначала» было бы невыполнимо
+  assert.match(floor({ cata: 14, set: 'STRONG_DRAGON', floors: 3, mode: 'ironman' })[0], /^Когда хватит Essence, преврати в Dungeon item у Malik/);
+  assert.match(floor({ cata: 24, set: 'STRONG_DRAGON', floors: 6, purse: 5e5 })[0], /^Когда хватит Essence, преврати/);
+  assert.match(floor({ cata: 14, set: 'STRONG_DRAGON', essence: { DRAGON: 205 }, floors: 3, mode: 'ironman' })[0], /^Сначала преврати/);
   // у F4 своего числа нет — называем то, что вики советует на F3
   assert.match(floor({ cata: 14, set: 'STRONG_DRAGON', dungeon: true, floors: 3, ap: 150 }).join('\n'), /вики советует уже на F3 около 300/);
   // аксессуары скрыты или их нет: не гадаем
@@ -178,4 +183,21 @@ test('гайд Dungeons: что и за сколько превращать — 
   assert.ok(CLASS_PARTS.tank.includes('REAPER_MASK'));
   assert.match(CLASS_GEAR.healer.armorHint, /Mender Fedora.*Mender Crown.*больше, чем у Reaper Mask/);
   assert.deepEqual(CLASS_PARTS.healer, ['MENDER_FEDORA', 'MENDER_CROWN']);
+});
+
+test('гайд Dungeons, «Что делать дальше»: Malik раньше этажа, опыт — на самом высоком пройденном этаже', () => {
+  const guide = o => buildGuide('dungeons', player(o), { acc: { calculatedMp: o.ap || 0 } }, { catalog: cat, priceOf: id => PRICE[id] || 0, buyPriceOf: id => BUY[id] || 0, itemName: id => cat.items[id]?.name }).next;
+  const next = guide({ cata: 23, set: 'STRONG_DRAGON', floors: 6, purse: 5e6, ap: 150 });
+  assert.match(next[0].title, /^Преврати в Dungeon item: Strong Dragon Armor/);
+  const floor = next.find(x => /^Дойди до F7: сейчас лучший этаж F6/.test(x.title));
+  assert.match(floor.why, /Accessory Power у тебя 150, а вики советует на F7 около 700/);
+  // F7 открыт, но не пройден: советовать на нём S+ рано
+  assert.match(next.find(x => /^Catacombs 23 → 24/.test(x.title)).why, /Быстрее всего — F6 на S\+/);
+  assert.ok(!guide({ cata: 23, set: 'STRONG_DRAGON', dungeon: true, floors: 6 }).some(x => /Преврати/.test(x.title)));
+});
+
+test('гайд Dungeons, уровни Catacombs: у вещи с двумя условиями названы оба', () => {
+  const mini = { items: { SPIRIT_MASK: { id: 'SPIRIT_MASK', name: 'Spirit Mask', requires: [{ type: 'catacombs', node: 'catacombs:15' }, { type: 'floor', node: 'floor:M4' }] }, JUJU_SHORTBOW: { id: 'JUJU_SHORTBOW', name: 'Juju Shortbow' } },
+    edges: ['SPIRIT_MASK', 'JUJU_SHORTBOW'].map(id => ({ type: 'requires', from: 'catacombs:15', to: `item:${id}` })) };
+  assert.deepEqual(cataLevelsView({ catalog: mini, m: {} }, { cata: 10 }).items[0].facts, [['Носить', 'Spirit Mask (ещё победа на M4), Juju Shortbow']]);
 });
