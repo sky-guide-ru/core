@@ -58,7 +58,16 @@ export function checkDone(ctx, c, id) {
   const m = ctx.m;
   if (c.always) return true;
   if (c.ladder) { const l = LADDERS.ladders.find(x => x.id === c.ladder); return !!l && ladderState(ctx, l).best >= 0; }
-  if (c.ladderTier) { const l = LADDERS.ladders.find(x => x.id === c.ladderTier[0]); return !!l && ladderState(ctx, l).best >= c.ladderTier[1]; }
+  if (c.ladderTier) {
+    const l = LADDERS.ladders.find(x => x.id === c.ladderTier[0]);
+    if (!l) return false;
+    // ступень первой брони — и сет класса (Strong Dragon у берсерка и лекаря): взят ли он, решает путь класса, как в совете. По общей лестнице
+    // Old Dragon засчитан за ступень сетов дракона (у игрока без класса так и есть), а берсерку совет пишет «Old Dragon Armor → Strong Dragon Armor»
+    const mine = m?.dungeons?.selectedClass, set = MILESTONES[id]?.item?.replace(/_HELMET$/, '');
+    const cl = l.id === 'starter-armor' && mine && MILESTONES[id]?.classes?.includes(mine) ? classLadder(ctx, l, mine) : l;
+    const j = cl !== l ? cl.tiers.findIndex(t => t.set === set) : -1;
+    return j >= 0 ? ladderState(ctx, cl).best >= j : ladderState(ctx, l).best >= c.ladderTier[1];
+  }
   // сет брони класса (plan/ladders.js: Wise Dragon магу, Necromancer Lord танку): взята его ступень на пути класса или выше —
   // путь игрока, если сет на нём, иначе первого класса цели
   if (c.classSet) {

@@ -18,6 +18,7 @@ export const NEWS = [
     items: [
       'Танку вместо Old Dragon Armor [план](roadmap) советует Holy Dragon Armor: её фрагменты падают в Catacombs.',
       'Лекарю и берсерку — Unstable Dragon Armor: её фрагменты тоже падают в Catacombs.',
+      'Old, Holy, Wise и Protector Dragon Armor план засчитывает и не советует менять их на Hardened Diamond Armor.',
     ],
   },
   {

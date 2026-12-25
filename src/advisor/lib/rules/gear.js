@@ -389,6 +389,9 @@ export function ladderState(ctx, l, opts = {}) {
     const t = l.tiers[i], id = t && isClassWeapon(l) && heldWeapon(ctx, t);
     if (id) return id === t.ids[0] ? t : { ...t, name: ctx.name(id) }; // «Livid Dagger → Bouquet of Lies», а не «Giant Cleaver → …»
     if (t && i === mix) { const ids = SLOTS.map(sl => (slots[sl]?.rank < i && slots[sl].part) || slots[sl]?.id).filter(Boolean); return { ...t, set: null, altSets: null, alt: null, ids, name: mixName(ctx, ids) }; }
+    // свой сет, засчитанный за ступень первой брони по статам (byStats): «Old Dragon Armor → Superior Dragon Armor». byStats — продать его шаг не
+    // зовёт: сет не из лестницы, своё дело у него шаг не знает
+    if (t && i === byStats?.i) return { ...t, set: byStats.set, altSets: null, alt: null, name: setName(byStats.set), byStats: true };
     const h = (t && !own(t) && ((t.alt || []).find(own) || cover.get(i))) || t;
     // «Young Dragon Armor → …», а не «Strong / Unstable / Young Dragon Armor → …»
     const mine = h?.altSets?.length ? [h.set, ...h.altSets].find(x => setPieces(ctx, x) >= 3 && getCatalog()?.items?.[`${x}_CHESTPLATE`]) : null;
@@ -425,6 +428,16 @@ export function ladderState(ctx, l, opts = {}) {
   // первая броня и меч (starter-*): у игрока уже есть боевая вещь того же вида сильнее вершины лестницы (strongerOwned);
   // у класса с главным статом броню сравнивает он сам (cover выше), а не Health и Defense
   if (!opts.own && /^starter-/.test(l.id) && best < l.tiers.length - 1 && !(l.kind === 'armor' && l.swaps) && strongerOwned(ctx, l)) best = l.tiers.length - 1;
+  // первая броня: свой боевой сет, который не слабее ступени ниже вершины ни по Health, ни по Defense нагрудника (этап не сравниваем), засчитан
+  // за неё. Ironman в Old Dragon не «начинает с Hardened Diamond Armor» (Old Dragon — 450 Health и 500 Defense, Hardened Diamond — 0 и 330), а у
+  // игрока без класса в Old, Holy, Wise или Protector Dragon ступень сетов дракона уже взята. Вершину так не засчитываем — только вещью позже по
+  // этапу (выше): Holy Dragon по Health и Defense не слабее Superior Dragon, но статов для урона у него нет. У класса с главным статом сеты
+  // сравнивает он сам (cover, swap)
+  let byStats = null;
+  if (!opts.own && l.id === 'starter-armor' && !l.swaps) {
+    for (let i = l.tiers.length - 2; i > best && !byStats; i--) { const set = strongerHeld(ctx, l, l.tiers[i], true, true); if (set) byStats = { i, set }; }
+    if (byStats) best = byStats.i;
+  }
   return { best, tierPrice, tierOwned, heldTier, swap, offPath: i => !!cover.get(i) && heldTier(i) === cover.get(i) };
 }
 
@@ -542,25 +555,35 @@ const power = (st, weapon) => (weapon ? (st?.damage || 0) + (st?.strength || 0) 
 /** У игрока есть боевая вещь того же вида, что вершина стартовой лестницы, позже по этапу справочника и не слабее по статам; меч — боевой (melee), броня — сетом (Aspect of the Dragons у игрока — Aspect of the End уже не «следующий шаг»).
  * Рыбацкая броня (Sea Creature Chance) и вещи Rift (свои статы) не в счёт. top — с какой ступенью сравнить, anyStage — без сравнения по этапу. */
 function strongerOwned(ctx, l, top = l.tiers[l.tiers.length - 1], anyStage = false) {
+  return !!strongerHeld(ctx, l, top, anyStage);
+}
+/** То же, что strongerOwned, но что именно: сет брони (OLD_DRAGON; из нескольких — самый сильный нагрудник) или id меча; null — такой вещи нет.
+ * each — броня не слабее и по Health, и по Defense нагрудника по отдельности (Hardened Diamond — одна Defense: Revenant Armor с Health 180 и
+ * Defense 70 по сумме «сильнее», но заведомо не сильнее) */
+function strongerHeld(ctx, l, top = l.tiers[l.tiers.length - 1], anyStage = false, each = false) {
   const items = getCatalog()?.items;
-  if (!items) return false;
+  if (!items) return null;
   const weapon = l.kind === 'weapon';
   const topIds = (top.ids || (top.set ? [`${top.set}_CHESTPLATE`] : [])).filter(x => items[x]);
   const topStage = Math.min(...topIds.map(x => STAGE_ORDER.indexOf(items[x].labels?.stage?.from)).filter(x => x >= 0));
   const topPower = Math.max(0, ...topIds.map(x => power(items[x].stats, weapon)));
-  if (!Number.isFinite(topStage) || !(topPower > 0)) return false;
+  if (!Number.isFinite(topStage) || !(topPower > 0)) return null;
   const cat = weapon ? (l.style === 'bow' ? 'BOW' : 'SWORD') : 'CHESTPLATE';
+  let found = null, foundPower = -1;
   for (const id of ctx.owned.keys()) {
     const it = items[id];
     if (it?.category !== cat || !(it.labels?.role || []).some(r => (weapon ? r === 'melee' || r === 'archer' : COMBAT_ROLES.has(r)))) continue;
     if (it.stats?.sea_creature_chance || Object.keys(it.stats || {}).some(k => /^rift_/.test(k))) continue;
     if (!anyStage && STAGE_ORDER.indexOf(it.labels?.stage?.from) <= topStage) continue;
     if (weapon ? !strongerWeapon(it.stats, topIds.map(x => items[x].stats)) : power(it.stats, false) < topPower) continue;
+    if (each && topIds.some(x => ['health', 'defense'].some(k => (it.stats?.[k] || 0) < (items[x].stats?.[k] || 0)))) continue;
+    if (weapon) return id;
     // броня — сетом: нагрудник и ещё хотя бы две части того же сета (одна часть в сундуке не заменяет первую броню)
-    if (!weapon) { const pre = id.replace(/_CHESTPLATE$/, ''); if (['HELMET', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${pre}_${x}`)).length < 2) continue; }
-    return true;
+    const pre = id.replace(/_CHESTPLATE$/, '');
+    if (['HELMET', 'LEGGINGS', 'BOOTS'].filter(x => ctx.owned.has(`${pre}_${x}`)).length < 2) continue;
+    if (power(it.stats, false) > foundPower) { found = pre; foundPower = power(it.stats, false); }
   }
-  return false;
+  return found;
 }
 /** Общие ступени лестницы с другими лестницами того же вида: [индекс здесь, другая лестница, индекс там] */
 const LINKS = new WeakMap(); // по самой лестнице: у варианта класса (classLadder) свои ступени
@@ -657,7 +680,8 @@ export function classWhy(cls, from, to) {
   return '';
 }
 /** Имя сета брони по справочнику: «Necron's Chestplate» → «Necron's Armor» (без справочника — id) */
-export const setName = set => String(getCatalog()?.items?.[`${set}_CHESTPLATE`]?.name || set).replace(/§./g, '').replace(/ Chestplate$/, ' Armor');
+// «Golem Armor Chestplate» — Golem Armor, а не «Golem Armor Armor»
+export const setName = set => String(getCatalog()?.items?.[`${set}_CHESTPLATE`]?.name || set).replace(/§./g, '').replace(/( Armor)? Chestplate$/, ' Armor');
 /** Сеты из Dungeons, которые сразу Dungeon item (Adaptive, Zombie Soldier, обычная Wither…): целые, без версий за звёзды */
 const nativeSets = () => { const items = getCatalog()?.items || {}; return Object.keys(items).filter(id => /_CHESTPLATE$/.test(id) && !/^STARRED_/.test(id) && SLOTS.every(sl => items[`${setOf(id)}_${sl}`]?.dungeon?.item)).map(setOf); };
 /** Сеты, которые сравниваются по главному стату класса: сеты путей всех классов, ступеней первой брони и брони для данжей и вещи из Dungeons */
@@ -1256,7 +1280,7 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
         ...(keepOld ? [ru`${keepOld} оставь для зачистки: свой сет танк надевает на босса`]
           : goesTo ? [ru`${have} не продавай: из этого оружия крафтят ${ctx.name(goesTo)}`]
           : keep ? [ru`${have} не продавай: ${keep}`]
-          : (have || worn || mix) && !via?.eats && !spent && (weapon ? !off : !fill || oldIds.length) ? oldGear(ctx, oldIds, mix || (fill && was && !was.set) ? itemsText(ctx, oldIds) : from, plus.ids.length > 0) : []),
+          : (have || worn || mix) && !via?.eats && !spent && !was?.byStats && !worn?.byStats && (weapon ? !off : !fill || oldIds.length) ? oldGear(ctx, oldIds, mix || (fill && was && !was.set) ? itemsText(ctx, oldIds) : from, plus.ids.length > 0) : []),
         ...(bowAlt ? [ru`У тебя есть ${bow.name}: лук — свой стиль игры. Если ходишь на этого босса с луком, меч можно не брать; он нужен для ближнего боя`] : []),
       ].filter(Boolean),
       items,
@@ -1305,11 +1329,12 @@ function longNote(ctx, name, set, long) {
 
 /** «Fel Rose ×12, Flower of Truth (есть)»: из чего крафт — до пяти материалов рецепта */
 const partsText = (ctx, { parts, own }) => parts.slice(0, 5).map(x => (own?.includes(x.id) ? ru`${ctx.name(x.id)} (есть)` : tx`${ctx.name(x.id)} ×${x.count}`)).join(', ') + (parts.length > 5 ? '…' : '');
-/** Сет первой брони, в котором игрок ходит (3 части и больше): для «X → Y», когда ступень брони для данжей ещё не взята. { set, name } или null */
+/** Сет первой брони, в котором игрок ходит (3 части и больше): для «X → Y», когда ступень брони для данжей ещё не взята. { set, name, byStats }
+ * или null; byStats — сет не из лестницы, засчитан по статам (ladderState): продать его шаг не зовёт */
 function wornSet(ctx) {
   const l = classLadder(ctx, LADDERS.ladders.find(x => x.id === 'starter-armor')), st = ladderState(ctx, l), t = st.best >= 0 ? st.heldTier(st.best) : null;
   const set = heldSets(ctx, t)[0];
-  return set ? { set, name: t.name } : null;
+  return set ? { set, name: t.name, byStats: !!t.byStats } : null;
 }
 /** Что сделать со старой вещью (ids — она или части сета), когда игрок перейдёт на новую: продать; без рынка — разобрать на Essence (Salvage,
  * справочник: сет дракона — 120 Dragon Essence на Draconic Altar), а если она её не даёт — NPC. Soulbound (Dragon Shortbow) не продать, а NPC за

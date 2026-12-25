@@ -11,6 +11,7 @@ import { ladderRules, armorSkips, replacedSets, craftCollection } from '../src/a
 import { dungeonRules } from '../src/advisor/lib/rules/combat.js';
 import { obtainHint } from '../src/lib/npc-shop.js';
 import { planView } from '../src/plan/index.js';
+import { checkDone } from '../src/plan/state.js';
 import { CONTROL_PROFILES } from '../src/catalog/control-profiles.js';
 import { build as dungeonsGuide } from '../src/guides/dungeons.js';
 
@@ -82,6 +83,49 @@ test('без рынка: сначала сет дракона, который п
   assert.match(hd.how[0], /^Добыть: Unstable Dragon Armor — скрафтить весь сет: Unstable Dragon Fragment ×240/);
   assert.match(iron('UNSTABLE_DRAGON').title, /→ Superior Dragon Armor/);
   for (const t of ['STRONG', 'UNSTABLE', 'YOUNG', 'SUPERIOR']) delete cat.nodes[`mob:${t}_ENDER_DRAGON_BOSS`];
+});
+
+test('свой сет дракона не из лестницы (Old Dragon) засчитан по статам: не «начни с Hardened Diamond», а «Old Dragon Armor → …»', () => {
+  // статы частей — справочник (Hypixel resources items): Old Dragon — 450 Health и 500 Defense на сет, Hardened Diamond — 0 и 330 (вики
+  // Old_Dragon_Armor, Hardened_Diamond_Armor); роль и место — как в справочнике
+  const stats = {
+    HARDENED_DIAMOND: [60, 120, 95, 55].map(defense => ({ defense })),
+    STRONG_DRAGON: [[110, 70], [160, 120], [140, 100], [90, 60]].map(([defense, health]) => ({ defense, health, strength: 25 })),
+    OLD_DRAGON: [[110, 90], [160, 150], [140, 130], [90, 80]].map(([defense, health]) => ({ defense, health })),
+  };
+  // доли призывов — как в тесте выше (вики Ender Dragon): без них Ironman и без брони не начинает с Hardened Diamond
+  for (const [t, spawnChance] of [['STRONG', 0.16], ['UNSTABLE', 0.16], ['YOUNG', 0.16], ['SUPERIOR', 0.04]]) cat.nodes[`mob:${t}_ENDER_DRAGON_BOSS`] = { id: `mob:${t}_ENDER_DRAGON_BOSS`, kind: 'mob', name: t, panorama: 'combat_3', spawnChance };
+  const saved = [];
+  for (const [s, list] of Object.entries(stats)) SLOTS.forEach((sl, k) => {
+    const it = cat.items[`${s}_${sl}`];
+    saved.push([it, { category: it.category, stats: it.stats, labels: it.labels }]);
+    Object.assign(it, { category: sl, stats: list[k], labels: { ...it.labels, role: ['tank'] } });
+  });
+  try {
+    assert.match(step('starter-armor', { mode: 'ironman', f: 1, cata: 5 }).title, /начни с Hardened Diamond Armor$/); // брони нет — как было
+    // Ironman без класса на F1 (Old Dragon нет в ступени Strong / Unstable / Young, но по Health и Defense он не слабее): ступень дракона
+    // взята, дальше — Superior Dragon; Hardened Diamond (0 Health) — шаг назад
+    const iron = step('starter-armor', { mode: 'ironman', armor: 'OLD_DRAGON', f: 1, cata: 5 });
+    assert.doesNotMatch(iron?.title || '', /Hardened Diamond/);
+    assert.match(iron.title, /: Old Dragon Armor → Superior Dragon Armor$/);
+    assert.ok(armorSkips(ctxOf({ mode: 'ironman', armor: 'OLD_DRAGON', f: 1, cata: 5 })).has('HARDENED_DIAMOND'), '«Путь» не зовёт в Hardened Diamond');
+    // лучник: Old Dragon засчитан за первую ступень, дальше — сет класса; «начни с» не пишем — броня есть
+    const archer = step('starter-armor', { mode: 'ironman', cls: 'archer', armor: 'OLD_DRAGON', f: 1, cata: 5 });
+    assert.match(archer.title, /: Old Dragon Armor → Unstable Dragon Armor$/);
+    // с рынком цель та же, что была («начни с Superior Dragon Armor»), но шаг называет свой сет; продать его не зовёт — сет не из лестницы
+    const rich = step('starter-armor', { purse: 30e6, armor: 'OLD_DRAGON', f: 1, cata: 5 });
+    assert.match(rich.title, /: Old Dragon Armor → Superior Dragon Armor$/);
+    assert.ok(!rich.how.some(h => /можно продать/.test(h)), rich.how.join(' | '));
+    // берсерку дальше — сет класса, и «Путь» его не закрывает: Old Dragon засчитан у класса только за Hardened Diamond, как в совете.
+    // Без класса та же цель — ступень сетов дракона, она взята
+    const bers = { cls: 'berserk', purse: 30e6, armor: 'OLD_DRAGON', f: 1, cata: 5 }, strong = 'item:STRONG_DRAGON_HELMET';
+    assert.match(step('starter-armor', bers).title, /: Old Dragon Armor → Strong Dragon Armor$/);
+    assert.equal(checkDone(ctxOf(bers), MILESTONES[strong].check, strong), false, '«Путь»: Strong Dragon берсерку ещё не взят');
+    assert.equal(checkDone(ctxOf({ ...bers, cls: null }), MILESTONES[strong].check, strong), true, 'без класса ступень сетов дракона взята');
+  } finally {
+    for (const [it, was] of saved) Object.assign(it, was);
+    for (const t of ['STRONG', 'UNSTABLE', 'YOUNG', 'SUPERIOR']) delete cat.nodes[`mob:${t}_ENDER_DRAGON_BOSS`];
+  }
 });
 
 test('маг после F7 и рыбак: сначала то, на что хватает, а дорогая цель — «дальше»', () => {
