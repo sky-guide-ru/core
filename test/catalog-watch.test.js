@@ -396,6 +396,20 @@ test('одна группа — одна и та же правка у многи
   assert.notEqual(groupKey(list[0]), groupKey(list[2]));
 });
 
+test('группа: добавленное или убранное целиком сравнивается по тексту, числа не в счёт', () => {
+  // 25.12 на сайте: «добавлено «Stats added when shot!»» у стрел и «Works while in Accessory Bag!» у аксессуаров попали в одну группу
+  const mk = (id, before, after) => ({ id, name: id, field: 'effects', from: 'neu', before, after });
+  const list = [mk('REDSTONE_TIPPED_ARROW', null, ['Stats added when shot!']), mk('GOLD_TIPPED_ARROW', null, ['Stats added when shot!']),
+    mk('HEALING_RING', null, ['Works while in Accessory Bag!']), mk('A', null, ['Heals 5 Health per second.']), mk('B', null, ['Heals 12 Health per second.']),
+    mk('C', ['Old line.'], null), mk('D', ['Other line.'], null)];
+  annotate(list, { cardOf: () => null });
+  const [arrow1, arrow2, ring, a, b, c, d] = list.map(groupKey);
+  assert.equal(arrow1, arrow2);
+  assert.notEqual(arrow1, ring);
+  assert.equal(a, b);
+  assert.notEqual(c, d);
+});
+
 test('NEU 24.12: «❣ Requires…» после статов не обрывает описание; значок Fragged (U+E068) — слово, а не повтор', () => {
   const arrow = loreBlocks(['§7Damage: §c+40', '§7Crit Chance: §c+10%', '', '§c❣ Requires §aCombat Skill 25§c.', '§8Stats added when shot!', '§5§lEPIC ARROW']);
   assert.deepEqual(arrow.effects, ['Stats added when shot!']);

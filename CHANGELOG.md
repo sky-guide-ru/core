@@ -2,6 +2,9 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.131
+- catalog/watch-diff `groupKey`: добавленное или убранное целиком сравнивается по тексту (без чисел). На сайте 25.12 «добавлено «Stats added when shot!»» у 4 стрел и «Works while in Accessory Bag!» у 14 аксессуаров были одной группой: у поля, добавленного целиком, путь пустой, и в отпечаток попадала только операция.
+
 ## 0.5.130
 - parse/profile: `dungeons.floors`, `masterFloors` без ключа `total` — забеги (Сравнение, гайд Dungeons, снимки истории) считались дважды; history `fixRuns` делит старые точки `floors` (без `fv: 2`) пополам при загрузке.
 - wiki/ways `placeOfIsland`: имя острова из lib/live-status `ISLANDS`, а не из цели плана («Первый Ender Dragon» — The End, «Glacite Tunnels» — Glacite Mineshafts). `ISLANDS`: Torrhus Canyon, Kuudra's Hollow.

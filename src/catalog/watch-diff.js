@@ -310,7 +310,10 @@ export function annotate(list, { cardOf } = {}) {
  */
 export function groupKey(ch) {
   const mask = s => String(s ?? '').replace(/\d[\d,.]*/g, '#');
-  const ops = (ch.diff || []).map(o => `${o.op}:${mask(o.path.join(' · '))}${o.op === 'changed' ? `:${mask(o.before)}→${mask(o.after)}` : ''}`);
+  // что добавлено или убрано — часть правки: у поля, добавленного целиком, путь пустой, и без текста
+  // «Stats added when shot!» у стрел и «Works while in Accessory Bag!» у аксессуаров были одной группой
+  const what = o => (o.op === 'changed' ? `:${mask(o.before)}→${mask(o.after)}` : o.op === 'added' ? `:${mask(o.after)}` : o.op === 'removed' ? `:${mask(o.before)}` : '');
+  const ops = (ch.diff || []).map(o => `${o.op}:${mask(o.path.join(' · '))}${what(o)}`);
   return [ch.field, ch.from, ch.category, ...(ch.reasons || []).map(mask), ...ops].join('|');
 }
 
