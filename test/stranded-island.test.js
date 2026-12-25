@@ -161,6 +161,16 @@ test('Kat на Stranded: Epic под сомнением (с 0.28 падает т
   } finally { delete SOURCES.h3.unsure; }
 });
 
+test('Kat на Stranded: редкость с дропом без известного шанса не перебивает Common с известным шансом', () => {
+  // likeliest: шанса нет — нечем сравнить «в 10 раз вероятнее», поэтому берётся редкость ниже, у которой шанс известен
+  const { chance, chanceText } = SOURCES.h3;
+  delete SOURCES.h3.chance; delete SOURCES.h3.chanceText;
+  try {
+    const m = guide('HOUND;4').methods.find(x => x.kind === 'kat');
+    assert.match(m.steps[0].text, /Начни с Common: выпадает с Soul of the Alpha \(Birch Forest Biome; 0,05%\)\./);
+  } finally { Object.assign(SOURCES.h3, { chance, chanceText }); }
+});
+
 test('NPC ивента из справочника: «только во время Traveling Zoo» в шаге способа NPC', () => {
   const npc = guide('ZOO_TREAT', 'ironman').methods.find(m => m.kind === 'npc');
   assert.ok(npc, 'способ NPC есть');
