@@ -14,6 +14,18 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-fixes', date: '2026-12-25', kind: 'fix', title: 'Забеги Dungeons считаются правильно',
+    items: [
+      'Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.',
+    ],
+  },
+  {
+    id: '2026-12-25-islands', date: '2026-12-25', kind: 'fix', title: 'Острова в вики названы верно',
+    items: [
+      'The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.',
+    ],
+  },
+  {
     id: '2026-12-24-ways', date: '2026-12-24', kind: 'better', title: 'Вики: как добыть редкие вещи',
     items: [
       'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',

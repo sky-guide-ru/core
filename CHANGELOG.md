@@ -2,13 +2,21 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.130
+## 0.5.132
 - catalog/data/stage-facts: 325 фактов по вики (сверено 24.12.2026, ключ `$comment-1224`): `admin` 26 (Admin Rank Items, Emperor Head; ENCHANTED_BOOK — общая запись Hypixel для всех книг), `unreleased` 201 (Exclusive Items; Vanguard, Luck Booster, Legendary и Epic Skill Boost — не добываются), `legacy` 33 (категория Legacy items), `limited` 39 (Raffle of the Century, City Projects, награда тестировщикам Alpha), `bingo` 3; способ добычи у 23 вещей: Green Bandana, Celestial Timecharm, Dead Man's Chestplate, Frozen Spider, Sirius Book, The Soup, шесть Bait из коробок по 160 шт., свитки Golemforge и Deep Caverns (повторно у Rusty), Pufferfish Hat, High Class Archfiend Helmet, Blobfish Hat, пять Fragment боссов Slayer (Fragment Extract), Flora Shard.
 - Устаревшие факты: убран `/^MAGMA_CUBE;[0-2]$/` «legacy» (с 0.28 Magma Cube Pet падает Common с Magma Cube Boss, остальные редкости поднимает Kat); `CLOVER_HELMET` — `legacy` вместо Shen's Auction (с 0.28 выключен и разделён на High Class Archfiend Helmet, Four-leaf Clover и Clover Crown Skin). Blobfish Hat — mid: посетитель Odger открывается разговором с Odger на Crimson Isle (вики Garden Visitors/List).
 - catalog/build `PORTAL_SCROLL`: порталы Golemforge, Deep Caverns, Restless Cave, Soul Cave и Spirit Cave — тоже через Portalizer (вики Portals).
 - guides/catalog-kit `stagesView`: STARRED_X (Fragged) не второй юнит, если X в списке и сам попадает в путь (есть этап, вид подходит), — без повторов комплектов в гайдах Slayer, без ложного «(комплект)» у одиночной вещи с Fragged-версией (Warden Helmet, Reaper Mask) и без этапа по недостроенной Fragged-версии (Vengeful Monarch Necklace).
 - Сборка до/после на одних данных: пробелов 16 → 1 (NETHER_STAR), причин «по правилу» 456 → 143, «этап по редкости» 21 → 0; контрольные профили: 0 невозможных советов, 0 циклов.
 - test/catalog «вики: дроп моба…»: вымышленная вещь вместо Watcher Eye (Exclusive Item, этапа нет).
+
+## 0.5.130
+- parse/profile: `dungeons.floors`, `masterFloors` без ключа `total` — забеги (Сравнение, гайд Dungeons, снимки истории) считались дважды; history `fixRuns` делит старые точки `floors` (без `fv: 2`) пополам при загрузке.
+- wiki/ways `placeOfIsland`: имя острова из lib/live-status `ISLANDS`, а не из цели плана («Первый Ender Dragon» — The End, «Glacite Tunnels» — Glacite Mineshafts). `ISLANDS`: Torrhus Canyon, Kuudra's Hollow.
+- market/crops: названия культур по-английски (`name` вместо `ru`).
+- i18n: точка после «тыс.», «млн …» не удваивается (`joinDot`); числа без русских слов в английской версии — «0.32%», «11,111 coins».
+- Шансы NEU с запятой (`chanceRu` — одна функция в catalog/obtain-index); Skill Average, уровень классов, множители — с запятой.
+- market/methods/mining: понятный текст, когда ключа трупа нет в продаже. Переводы к правкам web (множественные числа, Сравнение, «Новый год (1 января)»).
 
 ## 0.5.129
 - catalog/watch-diff `movedOps`, `annotate(list, { cardOf })`: убранное, которое переехало — под другим ключом того же поля (museum: donationXp → sets) или в другое поле новой карточки (requires → dungeonRequires), — не пропажа: не «подозрительно» и не идёт в счёт массовой потери; причина «перенос: … → …». Только объекты и списки: совпавшее число или строка — не переезд. watch.js ищет по новой карточке. Из-за ложной «массовой пропажи» 692 правки музея и Catacombs (очередь 24.12) висели на проверке.

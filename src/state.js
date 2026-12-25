@@ -36,7 +36,7 @@ import { listByCategory } from './items-ru/index.js';
 import { neu, itemName } from './neu.js';
 import { museumSummary } from './museum/index.js';
 import { analyzeCollections } from './collections/index.js';
-import { pushSnapshot, compactHistory } from './history.js';
+import { pushSnapshot, compactHistory, fixRuns } from './history.js';
 import { createDiskCache } from './lib/disk-cache.js';
 import { tx, messageOf, remember } from '../i18n/msg.js';
 import { loadDict } from '../i18n/dict.js';
@@ -64,7 +64,7 @@ const FIXTURE = () => path.join(config.dataDir, 'fixture-profiles.json');
 // lastSnap — последний снимок (не только часовой): после перезапуска сервера (автообновление с main) лента сравнивает
 // с ним, а не с часовой точкой истории, иначе прирост с прошлого часа попадает в ленту ещё раз после каждого рестарта
 let savedSnap = null;
-try { const h = JSON.parse(fs.readFileSync(HIST(), 'utf8')); state.history = compactHistory(h.history || []); state.feed = h.feed || []; savedSnap = h.lastSnap || null; } catch {}
+try { const h = JSON.parse(fs.readFileSync(HIST(), 'utf8')); state.history = compactHistory(fixRuns(h.history || [])); state.feed = h.feed || []; savedSnap = h.lastSnap ? fixRuns([h.lastSnap])[0] : null; } catch {}
 
 const r3 = x => +(Number(x) || 0).toFixed(3);
 const lvl = l => r3((l?.level || 0) + (l && l.progress < 1 ? l.progress : 0));
@@ -91,7 +91,7 @@ export function snapshot(m, gear) {
     purse: Math.round(m.purse || 0),
     classes: m.dungeons?.classes ? Object.fromEntries(Object.entries(m.dungeons.classes).map(([k, c]) => [k, lvl(c)])) : null,
     secrets: m.dungeons?.secrets,
-    floors: sum(m.dungeons?.floors) + sum(m.dungeons?.masterFloors),
+    floors: sum(m.dungeons?.floors) + sum(m.dungeons?.masterFloors), fv: 2, // fv — см. fixRuns в history.js
     hotm: lvl(m.mining?.hotm),
     powder: m.mining?.powder ? { mithril: m.mining.powder.mithril || 0, gemstone: m.mining.powder.gemstone || 0, glacite: m.mining.powder.glacite || 0 } : null,
     hotfXp: m.hotfXp,

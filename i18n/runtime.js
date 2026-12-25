@@ -2,11 +2,13 @@
 // Словарь: русский текст → английский. Ключи с вставками пишутся как «Осталось {0} шт.»; {{ и }} — обычные скобки.
 // Нет перевода — остаётся русский текст (английская версия не ломается, просто кусок на русском).
 
+import { joinDot } from './join.js';
+
 export const CYR = /[А-Яа-яЁё]/;
 
 /** Подставить значения в {0}, {1}… (для текста; для JSX см. client/src/i18n.js) */
 export function fill(tpl, vals) {
-  return tpl.replace(/\{\{|\}\}|\{(\d+)\}/g, (m, i) => (m === '{{' ? '{' : m === '}}' ? '}' : String(vals[+i] ?? '')));
+  return pieces(tpl).reduce((out, p, k, all) => (typeof p === 'number' ? out + String(vals[p] ?? '') : typeof all[k - 1] === 'number' ? joinDot(out, p) : out + p), '');
 }
 
 /** Разбить шаблон на куски: строки и номера вставок — 'A {1} B {0}' → ['A ', 1, ' B ', 0] */
@@ -34,6 +36,7 @@ export function enNumbers(s) {
     .replace(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d+))?[ \u00a0]?(млрд|млн|тыс\.?)(?![А-Яа-яЁё])/g, (m, i, d, u) => i.replace(/[ \u00a0\u202f]/g, ',') + (d ? '.' + d : '') + UNIT[u])
     .replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g, '$1,')
     .replace(/(\d),(\d{1,2})(?![\d,])/g, '$1.$2')
+    .replace(/(?<![\d.,])0,(\d+)/g, '0.$1') // «0,025%»: три знака после нуля — не тысячи
     .replace(/([\dkMB]) монет(?:ы|а)?(?![А-Яа-яЁё])/g, '$1 coins')
     .replace(/([\dkMB%)])\/ч(?![А-Яа-яЁё])/g, '$1/h')
     .replace(/([\dkMB%)])\/день(?![А-Яа-яЁё])/g, '$1/day')
@@ -50,6 +53,13 @@ export function enNumbers(s) {
     .replace(/(\d) из (?=\d)/g, '$1 of ');
 }
 const STAT_COMMA = /([+-]\d+),(\d{1,2})(?=%| [A-Z]|$)/g;
+// Число без русских слов рядом («0,32% (+60 Magic Find)», «2,5×», «11 111 coins»): тоже по-английски
+const BARE = /\d[,\u00a0\u202f]\d/;
+const bareNumbers = s => s
+  .replace(STAT_COMMA, '$1.$2')
+  .replace(/(?<![\d.,])(0,\d+|\d+,\d{1,2})(?=[%×])/g, m => m.replace(',', '.'))
+  .replace(/(×\d+),(\d{1,2})(?![\d,])/g, '$1.$2')
+  .replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g, '$1,');
 /**
  * Английский текст по словарю, без угадывания. Строка находится:
  *  - целиком в словаре (с отступами, значком впереди, точкой в конце, регистром первой буквы);
@@ -91,8 +101,8 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
   let trMemo = new Map(), trMemoAt = Date.now(), trDone = new Map();
   function tr(s, depth = 0) {
     if (typeof s !== 'string') return s;
-    // Без кириллицы переводить нечего, но запятая в статах («+404,6 Strength») по-английски — точка
-    if (!CYR.test(s)) return s.length < 400 && /[+-]\d+,\d/.test(s) ? s.replace(STAT_COMMA, '$1.$2') : s;
+    // Без кириллицы переводить нечего, но запятая («+404,6 Strength») по-английски — точка, пробел в тысячах — запятая
+    if (!CYR.test(s)) return s.length < 400 && BARE.test(s) ? bareNumbers(s) : s;
     if (depth === 0) {
       const d = trDone.get(s);
       if (d !== undefined) return d;
@@ -119,7 +129,7 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
       if (!msg && /^\S[\s\S]*\S$/.test(s)) for (const [a, b] of EDGES) if ((msg = msgOf(a + s + b))) { trimmed = true; break; }
       // Шаблон без русского в тексте (`${name} ${lvl} → ${next}`) переводить не нужно: подставляем в него переведённые значения
       const en = msg && (byKey.get(msg.key) ?? (CYR.test(msg.key) ? null : msg.key));
-      if (en != null) { out = fill(en, msg.vals.map(v => (typeof v === 'string' ? tr(v, depth + 1) : v))); if (trimmed) out = out.trim(); }
+      if (en != null) { out = fill(en, msg.vals.map(v => (typeof v === 'string' ? enNumbers(tr(v, depth + 1)) : v))); if (trimmed) out = out.trim(); }
     }
     if (out == null && depth < 6) { // отступы вокруг (текст между тегами HTML): собранная строка без них
       const w = /^(\s+)?([\s\S]*?)(\s+)?$/.exec(s);
@@ -151,7 +161,7 @@ export function createTranslator(dict, { messageOf, pairOf } = {}) {
     asc.push(s.length);
     const fail = new Set();
     let budget = 3000;
-    const one = p => look(p) ?? (() => { const msg = msgOf(p); const en = msg && (byKey.get(msg.key) ?? (CYR.test(msg.key) ? null : msg.key)); return en != null ? fill(en, msg.vals.map(v => (typeof v === 'string' ? tr(v, 1) : v))) : null; })();
+    const one = p => look(p) ?? (() => { const msg = msgOf(p); const en = msg && (byKey.get(msg.key) ?? (CYR.test(msg.key) ? null : msg.key)); return en != null ? fill(en, msg.vals.map(v => (typeof v === 'string' ? enNumbers(tr(v, 1)) : v))) : null; })();
     const piece = p => {
       if (!CYR.test(p)) return p;
       const h = one(p);
