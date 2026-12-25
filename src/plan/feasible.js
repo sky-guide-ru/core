@@ -12,7 +12,7 @@ import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
 import { fmtCoins, plural, ownsItem } from '../advisor/lib/util.js';
-import { setNeeds } from '../advisor/lib/rules/gear.js';
+import { setNeeds, kuudraDeal } from '../advisor/lib/rules/gear.js';
 import { bossWins } from '../parse/boss-kills.js';
 import { statusOf } from './route.js';
 import { branchOf } from './planner.js';
@@ -82,11 +82,14 @@ function mobEdges(by) {
 
 /** Сеты цели-брони: у ступени из нескольких равных (Mineral / Glacite Armor, Strong / Unstable / Young Dragon) годится любой; у брони по классу
  * (classes) при выбранном классе сет свой */
-const setsOf = (ctx, ms) => [ms.items, ...(ms.classes && ctx.m?.dungeons?.selectedClass ? [] : ms.altItems || [])];
+export const setsOf = (ctx, ms) => (ms.byClass ? [kuudraOf(ctx, ms).ids] : [ms.items, ...(ms.classes && ctx.m?.dungeons?.selectedClass ? [] : ms.altItems || [])]);
+/** Броня Kuudra: сет под класс игрока и его цена — тот же ответ, что у советов (поднять свой, купить готовый или собрать) */
+export const kuudraOf = (ctx, ms) => (ms?.byClass ? kuudraDeal(ctx, ms.check.ladderTier[1]) : null);
 /** Какой сет цели-брони брать и почём: сумма частей, которых у игрока нет, — самый дешёвый из тех, что игрок уже может надеть, как в «Что
  * делать». { ids, cost, alt: не первый сет ступени } или null — у частей нет цены или цель не сет */
 export function setPick(ctx, ms, price) {
   if (!ms?.set || !ms.items?.length) return null;
+  if (ms.byClass) { const k = kuudraOf(ctx, ms); return { ids: k.ids, alt: false, cost: k.cost || null }; }
   const sets = setsOf(ctx, ms).map((ids, i) => {
     const ps = setNeeds(ctx, ids).map(x => price(x));
     return { ids, alt: i > 0, cost: ps.every(x => x > 0) ? Math.round(ps.reduce((a, b) => a + b, 0)) : null };
@@ -355,14 +358,14 @@ export function feasibility(ctx, id, o) {
   if (entry0 && id !== entry0 && /^(item|feature|mob):/.test(id) && !reached(ctx, entry0)) return fail('source', tx`сначала «${ru(entry0)}»: без этого ветка закрыта`, { need: entry0 });
   if (entry > 0 && o.market && entry > o.liquid) return fail('cost', tx`вход стоит ~${fmtCoins(entry)} монет, сейчас столько нет`);
   if (!/^item:/.test(id)) return OK;
-  const items = ms.items?.length ? ms.items : [ms.item || id.slice(5)];
+  const items = ms.byClass ? setsOf(ctx, ms)[0] : ms.items?.length ? ms.items : [ms.item || id.slice(5)];
   // требования вещи действуют и для купленной: без них её не надеть и не использовать
   const rq = items.map(x => requiresOk(ctx, x, o.assume)); if (rq.length && rq.every(x => !x.ok)) return rq[0];
   // покупка: любая из вещей цели по карману
   // сет брони — сумма недостающих частей, иначе — любая из вещей цели
   // (у части нет цены на рынке — как раньше, по любой из вещей)
   const sc = ms.set ? setCost(ctx, ms, o.price) : null;
-  const prices = sc > 0 ? [sc] : items.map(x => o.price(x)).filter(x => x > 0);
+  const prices = sc > 0 ? [sc] : ms.byClass ? [] : items.map(x => o.price(x)).filter(x => x > 0);
   const canBuy = o.market && o.style !== 'farm' && prices.length > 0 && Math.min(...prices) <= o.liquid;
   if (canBuy) return { ok: true, buy: Math.min(...prices) };
   // стиль «покупать»: вещь с рынка дороже свободных монет — не шаг «сейчас», даже если её можно добыть самому

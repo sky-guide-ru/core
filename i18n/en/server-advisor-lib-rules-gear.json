@@ -16,7 +16,6 @@
  " Цена сейчас ~{0}.": " Current price ~{0}.",
  "Купить: {0} — ~{1} (Bazaar или аукцион)": "Buy: {0} — ~{1} (Bazaar or auction)",
  "Получить: {0}": "Get: {0}",
- "Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет": "The next tier can also be reached by prestige: a piece with 10 stars is upgraded at the Blacksmith for Crimson essence, Kuudra Teeth and coins — often cheaper than buying a ready set",
  "Старое снаряжение ({0}) можно продать, когда перейдёшь на новое": "Old gear ({0}) can be sold once you switch to the new one",
  "{0} (прокачано на {1}%): {2}{3}": "{0} ({1}% upgraded): {2}{3}",
  " · ещё {0} {1} в карточке предмета": " · {0} more {1} in the item card",

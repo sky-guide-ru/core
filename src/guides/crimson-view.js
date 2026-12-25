@@ -8,6 +8,7 @@ import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, catIndex, noMarket, stagesView, dropUsesBy, stageOf, STAGES } from './catalog-kit.js';
 import { KUUDRA_TIERS } from './combat/data.js';
 import { DOJO_TESTS, BELTS, FACTION_TITLES, QUEST_TYPES, QUEST_REWARDS } from './crimson-data.js';
+import { matriarchReset } from '../catalog/buffs.js';
 
 const n = v => Number(v || 0);
 const GEAR = new Set(['weapon', 'armor', 'accessory', 'equipment', 'pet']);
@@ -238,7 +239,7 @@ export function specialView(ctx, { matriarch = null }) {
       },
       {
         key: 'matriarch', open: card(cat, 'HEAVY_PEARL') ? 'HEAVY_PEARL' : undefined, icon: 'HEAVY_PEARL', name: 'The Matriarch', sub: 'Matriarch’s Lair · 3 Heavy Pearl в сутки',
-        chip: guest || ago == null ? null : ago < 24 ? { text: tx`был ${ago} ч назад`, tone: 'good' } : { text: 'жемчуг ждёт', tone: 'warn' },
+        chip: guest || ago == null ? null : matriarch.lastAttempt >= matriarchReset() ? { text: tx`был ${ago} ч назад`, tone: 'good' } : { text: 'жемчуг ждёт', tone: 'warn' },
         text: 'Проглатывает игрока в Belly of the Beast. Внутри статы сброшены до базовых: ударь по куче жемчуга 3 раза, собери все и выбирайся по свиньям под потолком, пока кислота не поднялась.',
         facts: [
           [tx`Сброс`, tx`в полночь по UTC`],

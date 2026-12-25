@@ -7,7 +7,7 @@ import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyFor
 import { fmtCoins, fmtNum, setPieces, plural, copiesOf, ownsItem, accPower, petName } from '../util.js';
 import { planItemUpgrades, classify, typeFromLore } from '../../../analysis/item-upgrades.js';
 import { gemPlan, gemCandidates } from '../../../calc/gems.js';
-import { ownKuudraSet, kuudraUpgradePlan, kuudraSetName } from './kuudra-upgrade.js';
+import { ownKuudraSet, kuudraUpgradePlan, kuudraFreshLines, kuudraSetName, KUUDRA_PREFIX } from './kuudra-upgrade.js';
 import { witherFamily, witherOwned, dungeonLoadout } from '../loadouts.js';
 import { ru, tx, both } from '../../../../i18n/msg.js';
 import { getTranslator } from '../../../../i18n/lang.js';
@@ -155,6 +155,23 @@ export function kuudraFamilyFor(ctx, families) {
   const byClass = kuudraFamilyForClass(cls);
   const want = byClass === 'TERROR' || ((!byClass || byClass === 'CRIMSON') && ownedBow(ctx)?.top) ? 'TERROR' : byClass || 'CRIMSON';
   return families.includes(want) ? want : families[0];
+}
+
+const KUUDRA_DEAL = new WeakMap();
+/**
+ * Сет брони Kuudra тира target под игрока — один ответ для советов и «Пути»: чей сет (fam), его части (ids), имя с ролью (name) и сколько он
+ * стоит (cost; 0 — цены нет или рынка нет). Свой сет (own) поднимают; без него берут готовый или собирают из частей тиром ниже, что дешевле
+ * (kuudra-upgrade.js). Цену чужого сета вместо своего не берём: Hot Fervor на Auction House бывает не найти вовсе
+ */
+export function kuudraDeal(ctx, target, l = LADDERS.ladders.find(x => x.kind === 'kuudra-armor')) {
+  if (!KUUDRA_DEAL.has(ctx)) KUUDRA_DEAL.set(ctx, new Map());
+  const memo = KUUDRA_DEAL.get(ctx);
+  if (!memo.has(target)) {
+    const set = ownKuudraSet(ctx, l.families), own = set && set.tier < target ? set : null, fam = own?.fam || kuudraFamilyFor(ctx, l.families);
+    const plan = kuudraUpgradePlan(ctx, own || { fam, tier: -1 }, target);
+    memo.set(target, { fam, own, ids: SLOTS.map(sl => `${KUUDRA_PREFIX[target]}${fam}_${sl}`), name: tierLabel(l, target, fam).name, cost: plan.cost, plan });
+  }
+  return memo.get(target);
 }
 
 /** Тир с понятным именем: для брони Kuudra — сет под игрока (fam), без него — тир без семейства. */
@@ -341,14 +358,7 @@ export function ladderState(ctx, l, opts = {}) {
   };
   const tierPrice = t => {
     if (isClassWeapon(l)) return weaponCost(ctx, t);
-    if (l.kind === 'kuudra-armor') {
-      // цена сета под игрока, а не самого дешёвого семейства: лучнику нужен Terror, а не Crimson
-      const fam = kuudraFamilyFor(ctx, l.families);
-      const own = SLOTS.reduce((s, sl) => s + ctx.price(tx`${t.prefix}${fam}_${sl}`), 0);
-      if (own) return own;
-      const per = l.families.map(f => SLOTS.reduce((s, sl) => s + ctx.price(tx`${t.prefix}${f}_${sl}`), 0)).filter(Boolean);
-      return per.length ? Math.min(...per) : 0;
-    }
+    if (l.kind === 'kuudra-armor') return kuudraDeal(ctx, l.tiers.indexOf(t), l).cost;
     if (t.set) { const i = l.tiers.indexOf(t); return sumPrice(ctx, needIds(ctx, l, i, tierSet(ctx, l, i))); }
     const ps = (t.ids || []).map(id => ctx.price(id)).filter(Boolean);
     return ps.length ? Math.min(...ps) : 0;
@@ -1000,11 +1010,10 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
     const targetIdx = l.kind === 'kuudra-armor' ? kuudraTarget(ctx, l, best) : ladderTarget(ctx, l, { ...st, best });
     if (targetIdx < 0) continue;
     // Своя броня Kuudra: не «купи», а как улучшить именно её (престиж у кузнеца), с ценой и сравнением с покупкой
-    const own = l.kind === 'kuudra-armor' ? ownKuudraSet(ctx, l.families) : null;
+    const kuudra = l.kind === 'kuudra-armor' ? kuudraDeal(ctx, targetIdx, l) : null, own = kuudra?.own;
     if (own && own.tier === best) {
-      const plan = kuudraUpgradePlan(ctx, own, targetIdx);
+      const { plan, cost } = kuudra;
       const from = kuudraSetName(own.fam, own.tier), to = kuudraSetName(own.fam, targetIdx);
-      const cost = !ctx.market ? 0 : plan.cheaper === 'buy' ? plan.buyNet : plan.upgradeCost || plan.buyNet;
       add({
         id: tx`gear-${l.id}`, cat: l.cat, priority: 62 + 8, effort: 'монеты',
         title: plan.cheaper === 'buy' ? ru`Броня Kuudra: ${from} → ${to} (выгоднее купить готовую)` : ru`Улучши свою броню Kuudra: ${from} → ${to}`,
@@ -1018,7 +1027,7 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
       });
       continue;
     }
-    const kfam = l.kind === 'kuudra-armor' ? kuudraFamilyFor(ctx, l.families) : null;
+    const kfam = kuudra?.fam || null;
     // оружие класса: из ступени — одна вещь, которую игрок может взять (weaponPick), и самый дешёвый способ её получить (weaponDeal)
     const weapon = isClassWeapon(l), pick = weapon ? weaponPick(ctx, l.tiers[targetIdx]) : null, deal = pick ? weaponDeal(ctx, pick.id) : null;
     const held = weapon && best >= 0 ? heldWeapon(ctx, l.tiers[best]) : null;
@@ -1067,7 +1076,7 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
     const bowAlt = l.style === 'melee' && l.cat === 'Slayers' && l.id !== 'blaze-slayer-weapon' && bow?.top;
     // Крафт из материалов по живым ценам (справочник, catalog/price.js) выгоднее готовой вещи (craftWins) — шаг «скрафтить»:
     // Hardened Diamond Armor на аукционе ~1,9 млн, а из 24 Enchanted Diamond ~31 тыс.
-    const craft = weapon ? (deal?.kind === 'craft' ? deal : null) : ctx.market && buyCost ? (next.ids ? craftDeal(ctx, [next.ids[0]]) : set ? armorCraft(ctx, items) : craftDeal(ctx, items)) : null;
+    const craft = kuudra ? null : weapon ? (deal?.kind === 'craft' ? deal : null) : ctx.market && buyCost ? (next.ids ? craftDeal(ctx, [next.ids[0]]) : set ? armorCraft(ctx, items) : craftDeal(ctx, items)) : null;
     const crafted = weapon ? craft : craftWins(ctx, craft, buyCost) ? craft : null;
     // у Hyperion и Astraea цена — вместе со свитками, которых у игрока нет: без них меч не атакует
     const plus = pick ? addOns(ctx, pick.id) : { ids: [], cost: 0 };
@@ -1122,7 +1131,7 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
       why: tx`${capFirst(next.note)}.${swap ? classWhy(cls, swap, next) : ''}${stronger ? ru` В Dungeons бьёт сильнее, чем ${off.name}.` : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${gap?.far ? ru` Сначала добери Accessory Power ${fmtNum(gap.need)} (у тебя ${fmtNum(gap.ap)}).` : ''}${hours ? ru` Это долгая цель: добывать около ${hours} ${plural(hours, 'часа', 'часов', 'часов')}.` : ''}${price}${next2}${chainTo != null ? ru` Дальше по цепочке крафтов — до ${l.tiers[chainTo].name}.` : ''}${then != null ? ru` Дальше — ${l.tiers[then].name}.` : ''}`,
       how: [
         gap?.far && ru`Сначала Accessory Power ${fmtNum(gap.need)} (у тебя ${fmtNum(gap.ap)}): вики советует ${next.name} только с ним`,
-        way,
+        ...(kuudra && req.ok ? kuudraFreshLines(ctx, kuudra.plan, next.name) : [way]),
         fill?.own.length > 0 && ru`Остальное у тебя уже подходит: ${itemsText(ctx, [...fill.own, ...fill.parts])}`,
         ...(fill && !fill.own.length ? fill.parts : []).map(id => ru`${ctx.name(id)} не меняй: вики советует носить эту вещь вместо части сета`),
         ...(fill?.soon || []).map(x => ru`${ctx.name(x.id)} не продавай: с Catacombs ${x.cata} (у тебя ${cataOf(ctx)}) преврати эту вещь у Malik и носи вместо части сета`),
@@ -1131,7 +1140,6 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
         farm?.ok === false && !hours && ru`Пока рано: ${farm.reason}`,
         ...extras,
         ...malikLines(ctx, malik, malik && fill && malik.ids.length < SLOTS.length ? partsList(ctx, setIds(set).filter(id => malik.ids.includes(id))) : whole, l, targetIdx, both > (ctx.liquid || 0) && cost <= (ctx.liquid || 0)),
-        ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
         ...(keepOld ? [ru`${keepOld} оставь для зачистки: свой сет танк надевает на босса`]
           : goesTo ? [ru`${have} не продавай: из этого оружия крафтят ${ctx.name(goesTo)}`]
           : keep ? [ru`${have} не продавай: ${keep}`]

@@ -77,6 +77,14 @@ test('dailiesOf: Experiments, квесты Crimson, Matriarch, Visitors', () => 
   assert.equal(dailiesOf({}, NOW), null);
 });
 
+test('Matriarch: жемчуг обновляется в полночь по UTC, а не через 24 часа после захода', () => {
+  const base = { skills: {}, crimson: { faction: 'mages' }, garden: { experience: 1 } }, day = Date.UTC(2026, 10, 27);
+  const of = (last, now) => dailiesOf({ ...base, daily: { matriarch: last } }, now).items.find(i => i.id === 'matriarch');
+  const late = day + 22 * 3600_000; // заход в 22:00 UTC
+  assert.deepEqual([of(late, day + 23 * 3600_000).done, of(late, day + 23 * 3600_000).ready], [true, day + 24 * 3600_000]);
+  assert.equal(of(late, day + 24 * 3600_000 + 60_000).done, false, 'через два часа уже новый день');
+});
+
 test('sbxpPlan: бесплатное первым, потом по цене за XP', () => {
   assert.equal(skillLevelXp(10), 50);
   assert.equal(skillLevelXp(25), 200);

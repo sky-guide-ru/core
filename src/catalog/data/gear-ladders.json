@@ -514,23 +514,23 @@
    "tiers": [
     {
      "name": "Броня Kuudra (Crimson, Aurora, Terror, Fervor, Hollow)",
-     "note": "из сундуков Basic Kuudra или у торговцев фракций"
+     "note": "части падают в платных сундуках Kuudra любого тира"
     },
     {
      "name": "Hot-броня Kuudra",
-     "note": "улучшается из базового за Kuudra Teeth и эссенцию Crimson"
+     "note": "статы сета на четверть выше, чем у Basic"
     },
     {
      "name": "Burning-броня Kuudra",
-     "note": "нужно для стабильных Burning и Fiery"
+     "note": "статы сета на четверть выше, чем у Hot"
     },
     {
      "name": "Fiery-броня Kuudra",
-     "note": "для Fiery и Infernal"
+     "note": "статы сета на четверть выше, чем у Burning"
     },
     {
      "name": "Infernal-броня Kuudra",
-     "note": "максимальный тир"
+     "note": "последний тир: статы сета на четверть выше, чем у Fiery"
     }
    ]
   },

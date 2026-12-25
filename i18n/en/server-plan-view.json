@@ -31,5 +31,7 @@
  "+{0} Accessory Power, нужен слот в сумке (~{1})": "+{0} Accessory Power, needs a bag slot (~{1})",
  "Для чего: {0}. {1}": "Used for: {0}. {1}",
  "в Accessory Bag не хватит места: ещё {0} слота у Jacobus стоят {1} монет{2}, сейчас столько нет": "not enough room in the Accessory Bag: {0} more slots from Jacobus cost {1} coins{2}, you don't have that much now",
- ", вместе с самим аксессуаром ~{0}": ", ~{0} with the accessory itself"
+ ", вместе с самим аксессуаром ~{0}": ", ~{0} with the accessory itself",
+ "остальные части так же": "the other pieces the same way",
+ "потом остальные части": "then the other pieces"
 }

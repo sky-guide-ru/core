@@ -1,4 +1,5 @@
-// Временные баффы и измеренный темп способов. Числа — data/feature-facts.json → buffs, paces (вики, со ссылкой на патч); здесь только чтение.
+// Временные баффы, измеренный темп способов и ежедневный жемчуг The Matriarch. Числа — data/feature-facts.json → buffs, paces, matriarch (вики,
+// со ссылкой на патч); здесь только чтение.
 import F from './data/feature-facts.json' with { type: 'json' };
 
 /** Booster Cookie: { days, wisdom, magicFind, bits — сколько Bits даёт до множителя Fame } */
@@ -18,3 +19,10 @@ export const DUNGEON_PACE = F.paces.DUNGEONS;
 export const KUUDRA_PACE = F.paces.KUUDRA;
 /** Ивенты без строки в календаре: Year of the Witch (раз в everyYears лет, считая от anchorYear) и извержение вулкана Crimson Isle. */
 export const RARE_EVENTS = F.rareEvents;
+/** The Matriarch (Crimson Isle) и её Heavy Pearl: { item, perReset — штук за сброс, perfume: { id, gives, usesPerDay } } */
+export const MATRIARCH = F.matriarch;
+/** Последний сброс The Matriarch, мс: после него жемчуг снова можно забрать. Сброс раз в сутки по UTC, а не в полночь по Нью-Йорку, как почти всё в игре */
+export function matriarchReset(now = Date.now()) {
+  const day = 86400_000, at = MATRIARCH.resetUtcHour * 3600_000;
+  return Math.floor((now - at) / day) * day + at;
+}

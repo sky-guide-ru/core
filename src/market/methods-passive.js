@@ -8,6 +8,7 @@ import { extractRecipes, marketId, nameOf } from './util.js';
 import { craftCost, maxStorage, playerMinionSlots, roman } from '../minions/index.js';
 import { tx } from '../../i18n/msg.js';
 import { profileMode } from '../lib/profile-mode.js';
+import { MATRIARCH, matriarchReset } from '../catalog/buffs.js';
 import { stripColor } from '../nbt.js';
 
 const M = 1_000_000, B = 1_000_000_000;
@@ -114,34 +115,6 @@ export function infernoCraft(ctx, tier) {
   return sum;
 }
 
-// ---------- Matriarch ----------
-// Вики fandom «The Matriarch» (сверено 23.11.2026): 3 Heavy Pearl в сутки, сброс в 20:00 по Нью-Йорку (ET);
-// Matriarch's Perfume (1200 Bits) — ещё 3, до 4 раз в сутки; атрибут Matriarch Cubs — до +20% шанс лишней жемчужины.
-export const MATRIARCH_PEARLS = 3;
-const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
-/** Дата и время по Нью-Йорку для момента t: { y, m (0–11), d, h, min }. */
-function nyParts(t) {
-  const p = Object.fromEntries(NY.formatToParts(new Date(t)).map(x => [x.type, x.value]));
-  return { y: +p.year, m: +p.month - 1, d: +p.day, h: +p.hour % 24, min: +p.minute };
-}
-/** Момент UTC, когда в Нью-Йорке наступает h:00 дня (y, m, d) — по правилам America/New_York, с переходом на летнее время. */
-function nyTime(y, m, d, h) {
-  let t = Date.UTC(y, m, d, h) + 5 * 3600_000; // сначала считаем как EST
-  for (let i = 0; i < 2; i++) {
-    const p = nyParts(t);
-    t += (Date.UTC(y, m, d, h) - Date.UTC(p.y, p.m, p.d, p.h, p.min));
-  }
-  return t;
-}
-/** Ближайший сброс Matriarch: 20:00 по Нью-Йорку. */
-export function matriarchReset(now = Date.now()) {
-  const p = nyParts(now);
-  const today = nyTime(p.y, p.m, p.d, 20);
-  if (today > now) return today;
-  const next = new Date(Date.UTC(p.y, p.m, p.d + 1));
-  return nyTime(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate(), 20);
-}
-
 // ---------- Bank ----------
 // Проценты платят раз в сезон SkyBlock (≈31 час): по ступеням баланса, ставка падает с ростом суммы,
 // у каждого уровня счёта свой потолок (Starter 250 тыс. … Palatial 1,5 млн за сезон). Ступени — вики fandom «Bank», сверено 23.11.2026.
@@ -236,10 +209,9 @@ export const PASSIVE_METHODS = [
     desc: 'Раз в сутки забираешь Heavy Pearl у Matriarch в Belly of the Beast на Crimson Isle. Пять минут, без вложений.',
     req: m => {
       const mt = m?.crimson?.matriarch;
-      // забран ли жемчуг после последнего сброса (20:00 ET)
-      const last = Number(mt?.lastAttempt || 0);
+      // забран ли жемчуг после последнего сброса
       const reset = matriarchReset();
-      const leftH = last && last > reset - 86400_000 ? (reset - Date.now()) / 3600_000 : -1;
+      const leftH = Number(mt?.lastAttempt || 0) >= reset ? (reset + 86400_000 - Date.now()) / 3600_000 : -1;
       return [
         { text: 'Доступ на Crimson Isle', ok: !!m?.crimson?.faction || Number(m?.skills?.combat?.level || 0) >= 22, have: m?.crimson?.faction ? 'фракция выбрана' : 'фракция не выбрана' },
         ...(mt ? [{ text: 'Жемчуг сегодня ещё не забран', ok: leftH <= 0, soft: true, have: leftH > 0 ? tx`снова через ≈${Math.ceil(leftH)} ч` : tx`всего забрано ${fmtN(mt.pearls || 0)}` }] : []),
@@ -250,8 +222,8 @@ export const PASSIVE_METHODS = [
       if (!unit) return null;
       return {
         coinsPerHour: null,
-        detail: tx`Heavy Pearl сейчас ≈${fmtC(unit)} чистыми. ${MATRIARCH_PEARLS} шт. за заход ≈${fmtC(unit * MATRIARCH_PEARLS)} в сутки. Жемчуг нужен для улучшения брони и оружия Kuudra, поэтому спрос стабильный. Атрибут Matriarch Cubs (осколок Hellwisp) даёт шанс на лишнюю жемчужину, в среднем 3,8. Matriarch's Perfume за 1200 Bits даёт ещё 3, до 4 раз в сутки, но Bits выгоднее тратить на другое.`,
-        top: [{ id: 'HEAVY_PEARL', name: nameOf(ctx, 'HEAVY_PEARL'), perHour: unit * MATRIARCH_PEARLS / 24 }],
+        detail: tx`Heavy Pearl сейчас ≈${fmtC(unit)} чистыми. ${MATRIARCH.perReset} шт. за заход ≈${fmtC(unit * MATRIARCH.perReset)} в сутки. Жемчуг нужен для улучшения брони и оружия Kuudra, поэтому спрос стабильный. Атрибут Matriarch Cubs (осколок Hellwisp) даёт шанс на лишнюю жемчужину, в среднем 3,8. Matriarch's Perfume за 1200 Bits даёт ещё 3, до 4 раз в сутки, но Bits выгоднее тратить на другое.`,
+        top: [{ id: 'HEAVY_PEARL', name: nameOf(ctx, 'HEAVY_PEARL'), perHour: unit * MATRIARCH.perReset / 24 }],
       };
     },
     drops: ['HEAVY_PEARL'],

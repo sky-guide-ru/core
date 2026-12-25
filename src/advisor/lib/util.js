@@ -41,6 +41,7 @@ export function makeCtx(member, acc, gear, opts = {}) {
     hotf: c.leveling?.HOTF || NEU_MIN.hotf,
     minionMaxTier: c.misc?.minions || NEU_MIN.minionMaxTier,
     fairySoulsMax: c.fairy_souls?.['Max Souls'] || NEU_MIN.fairySoulsMax,
+    essenceCosts: c.essencecosts || {}, // Essence и монеты за звёзды вещей
   };
   const rawPrice = typeof opts.price === 'function' ? opts.price : null;
   const ask = (of, id) => {

@@ -3,6 +3,7 @@
 import { petLadderSection } from './pets.js';
 import { KUUDRA_TIERS } from './combat/data.js';
 import { kuudraKeyOffer } from '../catalog/armor.js';
+import { matriarchReset } from '../catalog/buffs.js';
 import { num, plural, sortNext } from './combat/util.js';
 import { DOJO_TESTS, DOJO_RANKS, dojoState, BELTS, FACTIONS, FACTION_TITLES, KUUDRA_KEYS, QUEST_TYPES, MINIBOSSES } from './crimson-data.js';
 import { tx } from '../../i18n/msg.js';
@@ -104,11 +105,12 @@ export function build(m, ctx) {
     c.lastMinibosses?.length ? (killed.has(b.id) ? { text: 'убит недавно', tone: 'good' } : { text: 'давно не убит', tone: 'warn' }) : '—',
   ]);
 
-  const matriarchText = ['Где: глубина Blazing Volcano. В сутки (реальные) — 3 Heavy Pearl, больше не выпадет.',
+  const matriarchText = ['Где: глубина Blazing Volcano. В реальные сутки — 3 Heavy Pearl, Matriarch’s Perfume (Bits Shop) даёт ещё по 3, до 4 раз в день.',
     'Heavy Pearl нужен на звёзды 8–10 брони Kuudra (2–5 штук на звезду): копи заранее, даже если броня пока на низких звёздах.'];
   if (c.matriarch?.lastAttempt) {
-    const ago = Math.max(0, Math.round((Date.now() - c.matriarch.lastAttempt) / HOUR));
-    matriarchText.push(ago < 24 ? tx`Ты был у неё ${ago} ${plural(ago, 'час', 'часа', 'часов')} назад.` : tx`Последний визит — ${Math.round(ago / 24)} ${plural(Math.round(ago / 24), 'день', 'дня', 'дней')} назад: жемчуг ждёт.`);
+    const ago = Math.max(0, Math.round((Date.now() - c.matriarch.lastAttempt) / HOUR)), days = Math.round(ago / 24);
+    const [n, unit] = ago < 24 ? [ago, plural(ago, 'час', 'часа', 'часов')] : [days, plural(days, 'день', 'дня', 'дней')];
+    matriarchText.push(c.matriarch.lastAttempt >= matriarchReset() ? tx`Ты был у неё ${n} ${unit} назад.` : tx`Последний визит — ${n} ${unit} назад: жемчуг ждёт.`);
   }
   if (c.matriarch?.pearls != null) matriarchText.push(tx`Собрано жемчуга за всё время: ${num(c.matriarch.pearls)}.`);
 

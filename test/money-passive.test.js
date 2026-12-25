@@ -171,17 +171,16 @@ test('Apex Minion: тир X и XI дают два Apex, Farming Simulator дох
   assert.equal(mayorBoost({ id: 'farming', tag: 'Farming' }, ['Farming Simulator']).factor, 1);
 });
 
-test('данные с вики: Chili 1/136, Vertex 1/5950, банк до 55 млрд, сброс Matriarch в 20:00 ET', async () => {
-  const { INFERNO_RARE, matriarchReset } = await import('../src/market/methods-passive.js');
+test('данные с вики: Chili 1/136, Vertex 1/5950, банк до 55 млрд, сброс Matriarch в полночь по UTC', async () => {
+  const { INFERNO_RARE } = await import('../src/market/methods-passive.js');
+  const { matriarchReset, MATRIARCH } = await import('../src/catalog/buffs.js');
   assert.equal(INFERNO_RARE.find(r => r.id === 'CHILI_PEPPER').chance, 1 / 136);
   assert.equal(INFERNO_RARE.find(r => r.id === 'INFERNO_VERTEX').chance, 1 / 5950);
-  assert.equal(new Date(matriarchReset(Date.UTC(2026, 10, 23, 15))).toISOString(), '2026-11-24T01:00:00.000Z');
-  assert.equal(new Date(matriarchReset(Date.UTC(2026, 10, 24, 0, 30))).toISOString(), '2026-11-24T01:00:00.000Z');
-  // переходы на летнее время (ревью #181): 8 марта и 1 ноября 2026
-  assert.equal(new Date(matriarchReset(Date.UTC(2026, 2, 2, 12))).toISOString(), '2026-03-03T01:00:00.000Z');
-  assert.equal(new Date(matriarchReset(Date.UTC(2026, 2, 9, 12))).toISOString(), '2026-03-10T00:00:00.000Z');
-  assert.equal(new Date(matriarchReset(Date.UTC(2026, 10, 1, 0, 30))).toISOString(), '2026-11-02T01:00:00.000Z');
-  assert.equal(new Date(matriarchReset(Date.UTC(2026, 6, 1, 23, 59))).toISOString(), '2026-07-02T00:00:00.000Z');
+  // hypixelskyblock.minecraft.wiki/w/The_Matriarch: сброс каждый день в 12AM UTC, а не в полночь по Нью-Йорку; летнее время ничего не меняет
+  assert.equal(MATRIARCH.perReset, 3);
+  assert.equal(new Date(matriarchReset(Date.UTC(2026, 10, 23, 15))).toISOString(), '2026-11-23T00:00:00.000Z');
+  assert.equal(new Date(matriarchReset(Date.UTC(2026, 10, 24, 0, 30))).toISOString(), '2026-11-24T00:00:00.000Z');
+  assert.equal(new Date(matriarchReset(Date.UTC(2026, 6, 1, 23, 59))).toISOString(), '2026-07-01T00:00:00.000Z');
   const off = moneyMethods(member(), market(), { mayor: 'Diaz' }).find(x => x.id === 'stonks');
   assert.equal(off.available, true, 'при Diaz аукцион Richard открыт и без данных о перках');
 });

@@ -54,3 +54,44 @@ test('Superior Dragon Armor при Catacombs ниже 14: на карточке 
   const none = plan(0, {}).flatMap(x => x.now).filter(x => x.id === 'item:SUPERIOR_DRAGON_HELMET');
   assert.ok(none.every(x => !/Malik/.test(how(x))), none.map(how).join('\n'));
 });
+
+test('броня Kuudra в «Пути»: сет класса, цена за весь сет, у чужого сета и у одной части цену не берёт', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'], set = (base, price) => Object.fromEntries(SLOTS.map(x => [`${base}_${x}`, price]));
+  const step = (cls, prices, own = []) => {
+    const m = newbieMember();
+    m.skills.combat = { ...m.skills.combat, level: 30 };
+    m.dungeons.selectedClass = cls;
+    m.crimson = { ...m.crimson, faction: 'mages', mageRep: 1500, kuudra: { none: 5, hot: 2 } };
+    m.inv = { armor: own.map(id => ({ id, name: id, count: 1 })) };
+    const ctx = { ...makeCtx(m, null, null, { price: id => prices[id] || 0, itemName: id => cat.items[id]?.name }), liquid: 500e6 };
+    return planView(ctx, { focus: 'combat', max: 200 }).now.find(x => x.id === 'item:HOT_CRIMSON_CHESTPLATE');
+  };
+  const prices = { ...set('HOT_CRIMSON', 17e6), ...set('HOT_TERROR', 10.5e6) }, bow = step('archer', prices), melee = step('berserk', prices);
+  assert.ok(bow && melee, 'шаг Hot-брони есть');
+  assert.deepEqual([bow.cost, melee.cost], [42e6, 68e6], 'сет целиком, а не один нагрудник');
+  assert.match(bow.title.ru, /^Hot Terror Armor/);
+  assert.deepEqual([bow.item, bow.icon], ['HOT_TERROR_CHESTPLATE', 'HOT_TERROR_CHESTPLATE'], 'картинка и карточка предмета — своего сета');
+  assert.equal(String(bow.left), '0/4 части');
+  assert.equal(String(step('archer', prices, ['HOT_TERROR_HELMET', 'HOT_CRIMSON_BOOTS']).left), '1/4 части', 'части чужого сета не считаем');
+  // сета лучника в продаже нет: цена чужого сета не подставляется
+  assert.ok(!(step('archer', set('HOT_CRIMSON', 17e6))?.cost > 0));
+});
+
+test('сет брони: «как получить» — про часть, которой ещё нет, и её имя в заголовке', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const goal = Object.entries(MILESTONES).find(([id, ms]) => ms.set && !ms.byClass && !ms.altItems?.length && id === 'item:SUPERIOR_DRAGON_HELMET')[0];
+  const view = own => {
+    const m = newbieMember();
+    m.skills.combat = { ...m.skills.combat, level: 26 };
+    m.dungeons.catacombs = { ...m.dungeons.catacombs, level: 20 };
+    m.dungeons.floors = { 0: 5, 1: 5, 2: 5, 3: 5, 4: 3 };
+    m.inv = { armor: own.map(id => ({ id, name: id, count: 1 })) };
+    const obtain = id => ({ methods: [{ kind: 'craft', title: 'Скрафтить', best: true, total: 1000, steps: [{ text: `рецепт ${id}` }] }] });
+    const ctx = { ...makeCtx(m, null, null, { price: id => PRICE[id] || 0, itemName: id => cat.items[id]?.name }), liquid: 50e6 };
+    return planView(ctx, { max: 200 }).directions.flatMap(d => planView(ctx, { focus: d.id, max: 200, obtain }).now).find(x => x.id === goal);
+  };
+  const none = view([]), two = view(['SUPERIOR_DRAGON_HELMET', 'SUPERIOR_DRAGON_CHESTPLATE']);
+  assert.equal(none.obtain.title, 'Скрафтить (Superior Dragon Helmet; остальные части так же)');
+  assert.equal(two.obtain.title, 'Скрафтить (Superior Dragon Leggings; остальные части так же)', 'шлем и нагрудник уже есть');
+});

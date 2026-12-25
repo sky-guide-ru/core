@@ -24,5 +24,10 @@
  "меч из Necron's Blade с 250 Defense: урон и живучесть сразу. Главная атака у него — только с тремя свитками": "a sword made from Necron's Blade with 250 Defense: damage and survivability in one. Its main attack needs all three scrolls",
  "падает с драконов в The End (Dragon's Nest), нужен Combat 16: 350 Health, 500 Defense и бонус сета": "drops from dragons in The End (Dragon's Nest), needs Combat 16: 350 Health, 500 Defense and a set bonus",
  "лавовая рыбалка: части с Magma Slug, Moogma, Lava Flame и Taurus": "lava fishing: pieces from Magma Slug, Moogma, Lava Flame and Taurus",
- "лавовая рыбалка: крафт из Thunder Fragment или Magma Lord Fragment": "lava fishing: crafted from Thunder Fragments or Magma Lord Fragments"
+ "лавовая рыбалка: крафт из Thunder Fragment или Magma Lord Fragment": "lava fishing: crafted from Thunder Fragments or Magma Lord Fragments",
+ "части падают в платных сундуках Kuudra любого тира": "pieces drop from paid Kuudra chests of any tier",
+ "статы сета на четверть выше, чем у Basic": "set stats are a quarter higher than Basic",
+ "статы сета на четверть выше, чем у Hot": "set stats are a quarter higher than Hot",
+ "статы сета на четверть выше, чем у Burning": "set stats are a quarter higher than Burning",
+ "последний тир: статы сета на четверть выше, чем у Fiery": "the last tier: set stats are a quarter higher than Fiery"
 }

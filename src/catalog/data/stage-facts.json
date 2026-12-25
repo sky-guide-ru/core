@@ -5,6 +5,13 @@
   "hours": 0.25,
   "how": "Kuudra: платный сундук, 1 шт. уже с Basic (вики)"
  },
+ "HEAVY_PEARL": {
+  "stage": "mid",
+  "hours": 0.03,
+  "how": "The Matriarch на Crimson Isle: 3 шт. в реальные сутки, Matriarch's Perfume даёт ещё по 3, до 4 раз в сутки",
+  "also": true,
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Heavy_Pearl и https://hypixelskyblock.minecraft.wiki/w/The_Matriarch (сверено 2026-12-26). Часы — один короткий заход на 3 жемчужины; сколько их выходит в сутки — feature-facts.json matriarch"
+ },
  "/^ARMOR_OF_MAGMA_/": {
   "none": "legacy",
   "how": "рецепт убран из игры (legacy, вики)"

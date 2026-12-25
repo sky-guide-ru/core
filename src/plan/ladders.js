@@ -56,6 +56,8 @@ export function ladderGoals() {
         items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
         ...(isSet(t) ? { set: true } : {}),
         ...(isSet(t) && t.altSets?.length ? { altItems: t.altSets.map(x => SLOTS.map(sl => `${x}_${sl}`)) } : {}), // другие сеты той же ступени (Unstable и Young Dragon)
+        // броня Kuudra: сет — все четыре части, а какого семейства — решает класс игрока (advisor kuudraDeal, feasible.js setsOf)
+        ...(l.kind === 'kuudra-armor' ? (([own, ...rest]) => ({ set: true, byClass: true, items: own, altItems: rest }))(l.families.map(f => SLOTS.map(sl => `${t.prefix || ''}${f}_${sl}`))) : {}),
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);

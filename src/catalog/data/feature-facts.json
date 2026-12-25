@@ -570,6 +570,12 @@
   "cake": { "id": "EPOCH_CAKE_BLACK", "mf": 1, "hours": 48 },
   "src": "вики hypixelskyblock.minecraft.wiki: Magic Find (список источников), Changelog/2026/November 17 (0.27.3: потолок 500, Combat, Slayer, Looting, Booster Cookie, Pulse Ring +0.5/1/1.5/2, Beacon +0.5 за уровень), Pet Score, Pulse Ring (заряд и бутылки), Four-leaf Clover, Beastslayer's Codex, Necron's Ladder (3 Necron's Handle из Dungeon Reward Chests), Diana's Bookshelf (6 Chimera I с Minos Inquisitor), Divine Gift (до 5, 20 млн за штуку в Regalia Room, вход с Shen's Regalia), Account & Profile Upgrades (Magic Find: 5 уровней бесплатно, 1+2+4+8+16 дней), Attributes (Magic Find старше Hunting — без требования), Century Cakes; тексты предметов NEU 24.12.2026. Bucket of Dye даёт 0: +1 было только на Alpha и убрано 22.10.2026"
  },
+ "matriarch": {
+  "$comment": "The Matriarch на Crimson Isle: Heavy Pearl раз в сутки. perReset — жемчужин за сброс, resetUtcHour — час сброса по UTC; perfume — Matriarch's Perfume сразу даёт ещё gives штук, до usesPerDay раз в сутки. Читает catalog/buffs.js",
+  "item": "HEAVY_PEARL", "perReset": 3, "resetUtcHour": 0,
+  "perfume": { "id": "MATRIARCH_PARFUM", "gives": 3, "usesPerDay": 4 },
+  "src": "https://hypixelskyblock.minecraft.wiki/w/The_Matriarch (Behavior: 3 в день; Tips: сброс в 12AM UTC, а не в полночь по Нью-Йорку) и https://hypixelskyblock.minecraft.wiki/w/Matriarch%27s_Perfume; сверено 26.12.2026"
+ },
  "auctions": {
   "$comment": "Аукционы по ставкам: вещь достаётся тому, кто поставил больше, проигравшим ставку возвращают. money — чем ставят, every — как часто (hour — раз в час, year — раз в год SkyBlock, около 5 дней), match — как место названо в способе справочника, bids — минимальная ставка, chance — доля аукционов, где лот вообще выходит (Overall Chance). Какие вещи идут на Dark Auction, знает только эта таблица: API у него нет, ни текущих лотов, ни цен",
   "dark_auction": {
