@@ -2,10 +2,12 @@
 //
 // Удар оружием:
 //   начальный = (5 + Damage оружия) × (1 + Strength/100)
-//   множитель = 1 + 0.04 × Combat (до 50 ур.; дальше +0.01 за уровень) + бонусы чар + бонус оружия (сложение)
-//   итог = начальный × множитель × (1 + бонус брони) × (1 + Crit Damage/100, если крит)
+//   сумма = 1 + 0.04 × Combat (до 50 ур.; дальше +0.01 за уровень) + чары + проценты урона от брони и питомца (Damage Calculation/Additive Sources)
+//   итог = начальный × сумма × бонус оружия по типу моба × прочие множители (Multiplicative Sources) × (1 + Crit Damage/100, если крит)
 // Способность: база × (1 + Intelligence/100 × масштаб способности) × (1 + Ability Damage/100). Ferocity к магии не применяется.
 // EHP = Health × (1 + Defense/100); от true damage — Health × (1 + True Defense/100).
+
+import { enchantDamage } from '../catalog/combat-effects.js';
 
 /** Бонус Combat к урону: +4% за уровень до 50, +1% за каждый уровень выше (NEU bonuses.json) */
 export function combatBonus(level) {
@@ -13,36 +15,38 @@ export function combatBonus(level) {
   return 0.04 * Math.min(lv, 50) + 0.01 * Math.max(0, lv - 50);
 }
 
-/** Прибавка к множителю от чар (доля, 0.5 = +50%). Только постоянные бонусы, без условий по цели */
-export const ENCHANT_BONUS = {
-  sharpness: [0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50],
-  power: [0, 0.08, 0.16, 0.24, 0.32, 0.40, 0.50, 0.65],
-};
-/** Чары против типа мобов: { чара: { против, по уровням } } */
-export const ENCHANT_VS = {
-  smite: { vs: 'undead', lv: [0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50] },
-  bane_of_arthropods: { vs: 'arthropod', lv: [0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50] },
-  ender_slayer: { vs: 'ender', lv: [0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50] },
-  cubism: { vs: 'cubic', lv: [0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40] },
-  dragon_hunter: { vs: 'dragon', lv: [0, 0.08, 0.16, 0.24, 0.32, 0.40] },
-  impaling: { vs: 'aquatic', lv: [0, 0.05, 0.10, 0.15, 0.20, 0.30] },
+const atLevel = (list, lv) => list[Math.min(lv, list.length) - 1] || 0;
+// Сколько «единиц» даёт цель чаре с процентом за единицу: на сколько % её Health больше Health игрока, сотни Defense, потерянный и оставшийся Health (в среднем за бой — по 50%)
+const UNITS = {
+  above: (t, health) => (t.hp > 0 && health > 0 ? Math.max(0, (t.hp - health) / health * 100) : 0),
+  defense: t => (t.defense || 0) / 100,
+  missing: t => (t.hp > 0 ? 50 : 0),
+  left: t => (t.hp > 0 ? 50 : 0),
 };
 
 /**
- * Прибавка к множителю от чар оружия против данной цели.
+ * Прибавка к сумме множителя от чар оружия против данной цели (доля, 0.5 = +50%). Числа чар — справочник (gear-enchant-facts.json → damage).
+ * Чары, которым нужна цель (Smite, Giant Killer, Execute…), без неё не считаются.
  * @param {Object} enchants  { sharpness: 7, smite: 7, ... }
- * @param {{ types?: string[] }} [target]  типы цели: undead, arthropod, ender, cubic, dragon, aquatic
+ * @param {{ types?: string[], hp?: number, defense?: number }} [target]  типы цели: undead, wither, skeletal, arthropod, ender, cubic, infernal, airborne, aquatic…
  * @param {'melee'|'bow'} [kind]
+ * @param {number} [health]  Health игрока (Giant Killer)
  */
-export function enchantBonus(enchants = {}, target = {}, kind = 'melee') {
-  let b = 0;
-  const base = kind === 'bow' ? ['power'] : ['sharpness'];
-  for (const k of base) b += ENCHANT_BONUS[k][enchants[k] || 0] || 0;
-  const types = new Set(target.types || []);
-  if (kind === 'melee') {
-    for (const [k, e] of Object.entries(ENCHANT_VS)) if (types.has(e.vs) && enchants[k]) b += e.lv[Math.min(enchants[k], e.lv.length - 1)] || 0;
+export function enchantBonus(enchants = {}, target = {}, kind = 'melee', health = 0) {
+  let pct = 0;
+  for (const k in enchants) {
+    const e = enchantDamage(k), lv = Number(enchants[k]) || 0;
+    if (!e || !lv || e.proc || (e.with && e.with !== kind) || (e.vs && !target.types?.some(t => e.vs.includes(t)))) continue;
+    pct += e.add ? atLevel(e.add, lv) : Math.min(atLevel(e.per, lv) * UNITS[e.by](target, health), e.max ? atLevel(e.max, lv) : Infinity);
   }
-  return b;
+  return pct / 100;
+}
+
+/** Молнии Thunderlord и Thunderbolt: раз в N ударов часть урона удара — средняя доля к каждому удару */
+export function enchantProc(enchants = {}) {
+  let share = 0;
+  for (const k in enchants) { const e = enchantDamage(k); if (e?.proc && enchants[k]) share += atLevel(e.proc, enchants[k]) / 100 / e.every; }
+  return share;
 }
 
 /**
@@ -52,16 +56,17 @@ export function enchantBonus(enchants = {}, target = {}, kind = 'melee') {
  * @param {number} p.strength
  * @param {number} p.critDamage  в процентах (304 = +304%)
  * @param {number} [p.combatLevel]
- * @param {number} [p.enchants]  доля от чар (enchantBonus)
- * @param {number} [p.weaponBonus]  доля от свойства оружия (например +50% по Wither-мобам)
- * @param {number} [p.armorBonus]  доля от брони/сетов (умножается отдельно)
+ * @param {number} [p.enchants]  доля от чар (enchantBonus) и других прибавок в общую сумму (сеты, питомцы)
+ * @param {number} [p.weaponBonus]  доля от свойства оружия по типу моба (2 = +200% по Undead) — отдельный множитель
+ * @param {number} [p.armorBonus]  доля от прочих отдельных множителей
+ * @param {number} [p.critTimes]  множитель только для крита (reforge Fabled)
  * @returns {{ normal: number, crit: number }}
  */
 export function meleeHit(p) {
   const initial = (5 + (p.weaponDamage || 0)) * (1 + (p.strength || 0) / 100);
-  const mult = 1 + combatBonus(p.combatLevel) + (p.enchants || 0) + (p.weaponBonus || 0);
-  const normal = initial * mult * (1 + (p.armorBonus || 0));
-  return { normal: Math.floor(normal), crit: Math.floor(normal * (1 + (p.critDamage || 0) / 100)) };
+  const sum = 1 + combatBonus(p.combatLevel) + (p.enchants || 0);
+  const normal = initial * sum * (1 + (p.weaponBonus || 0)) * (1 + (p.armorBonus || 0));
+  return { normal: Math.floor(normal), crit: Math.floor(normal * (1 + (p.critDamage || 0) / 100) * (p.critTimes ?? 1)) };
 }
 
 /** Средний урон удара с учётом шанса крита (Crit Chance выше 100% не помогает) */

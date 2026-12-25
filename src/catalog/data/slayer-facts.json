@@ -45,7 +45,7 @@
     ]
   },
   "damage": {
-    "$comment": "Какой урон принимает босс слеера. arrows: none — стрелы не действуют; ender — только луки со свойством «Can damage endermen» (Juju Shortbow, Terminator); all — запрета на стрелы на странице босса нет. ability: none — урон способностей не проходит (с какого тира — abilityFromTier). ferocityMult — множитель Ferocity вне Hitshield. daggerFromTier — с этого тира Hellion Shield режет 99% всего, кроме кинжалов слеера с нужной Attunement (Ferocity не работает). Источник — страницы боссов на hypixelskyblock.minecraft.wiki, сверено 2026-12-13.",
+    "$comment": "Какой урон принимает босс слеера. arrows: none — стрелы не действуют; ender — только луки со свойством «Can damage endermen» (Juju Shortbow, Terminator); all — запрета на стрелы на странице босса нет. ability: none — урон способностей не проходит (с какого тира — abilityFromTier). ferocityMult — множитель Ferocity вне Hitshield. daggerFromTier — с этого тира Hellion Shield режет 99% всего, кроме кинжалов слеера с нужной Attunement (Ferocity не работает). timeLimit — через сколько секунд босс исчезает и квест провален (у Inferno Demonlord на вики не указано). place — остров, где идёт бой. Источник — страницы боссов на hypixelskyblock.minecraft.wiki, сверено 2026-12-13.",
     "zombie": {
       "arrows": "none",
       "ability": "none",
@@ -53,7 +53,8 @@
       "note": "Иммунен к стрелам (стрелы его лечат), к Aspect of the Dragons и Ice Spray Wand; T5 Atoned Horror иммунен к любому урону способностей.",
       "t5": "T5 (Atoned Horror) не получает урона от способностей: бей оружием ближнего боя и выходи из красных кругов TNT. Когда над ним появится «Boom!», за 5 секунд отбеги дальше 7 блоков: удар убивает всех рядом",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Revenant_Horror",
-      "checked": "2026-12-13"
+      "checked": "2026-12-13",
+      "timeLimit": 180
     },
     "spider": {
       "arrows": "all",
@@ -77,7 +78,8 @@
           "https://hypixelskyblock.minecraft.wiki/w/Mosquito_Shortbow",
           "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Broodfather"
         ]
-      }
+      },
+      "timeLimit": 180
     },
     "wolf": {
       "arrows": "none",
@@ -86,21 +88,24 @@
       "note": "Все тиры иммунны к дальнему урону и к любому урону способностей.",
       "t5": "T5 вселяется в одного из четырёх Alpha Chiefs: нанеси этому волку 1 млн урона, и босс 5 секунд уязвим. Убьёшь другого — получишь сильный удар",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sven_Packmaster",
-      "checked": "2026-12-13"
+      "checked": "2026-12-13",
+      "timeLimit": 240
     },
     "enderman": {
       "arrows": "ender",
       "ferocityMult": 0.25,
       "note": "Стрелы действуют только из Juju Shortbow и Terminator; любая стрела снимает 1 удар с Hitshield. Вне щита Ferocity делится на 4. Aspect of the Dragons и Ice Spray Wand не действуют.",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Voidgloom_Seraph",
-      "checked": "2026-12-13"
+      "checked": "2026-12-13",
+      "timeLimit": 240
     },
     "blaze": {
       "arrows": "all",
       "daggerFromTier": 2,
       "note": "С T2 Hellion Shield режет 99% урона из любых источников, кроме ударов кинжалами слеера с совпавшей Attunement; Ferocity через щит не работает.",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Inferno_Demonlord",
-      "checked": "2026-12-13"
+      "checked": "2026-12-13",
+      "place": "crimson_isle"
     }
   }
 }

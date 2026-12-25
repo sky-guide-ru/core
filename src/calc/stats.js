@@ -8,13 +8,15 @@ import { tx } from '../../i18n/msg.js';
 //    книгами и Hot Potato; серое число в скобках у данжевых вещей — значение внутри данжа);
 //  - Accessory Power: базовые статы силы × множитель от Accessory Power (29.97 · ln(1 + 0.0019·AP)^1.2), плюс уникальный бонус;
 //  - Tuning у Maxwell (1 очко на 10 AP);
-//  - питомец (NEU petnums по уровню);
+//  - питомец (NEU petnums по уровню) и вещь, которую он держит;
 //  - скиллы и слееры (NEU bonuses.json);
 //  - SkyBlock Level: +5 Health за уровень, +1 Strength за каждые 5 уровней;
-//  - Bestiary (+1 Health за этап), песни Melody's Harp (Intelligence), бонусы аксессуаров из строки «Current Bonus».
+//  - Bestiary (+1 Health за этап), песни Melody's Harp (Intelligence), бонусы аксессуаров из строки «Current Bonus»;
+//  - бонусы сетов, reforge и перки питомцев, которые работают всегда (справочник, catalog/combat-effects.js).
 // Health и Intelligence сверены с меню игры Your Stats Breakdown 25.11.2026 (совпадают до десятых, кроме эффектов вроде Jerry Candy).
-// Что не видно в API и поэтому не учтено: зелья и баффы, Century Cake, сетовые бонусы брони, бонусы мэров,
-// временные эффекты. Источники с пометкой sure: false — по памяти, их подтверждает сверка с игрой.
+// Что не видно в API и поэтому не учтено: зелья и баффы, Century Cake, бонусы мэров, временные эффекты.
+// Источники с пометкой sure: false — по памяти, их подтверждает сверка с игрой.
+import { armorEffects, reforgeEffects, petEffects, petStatParts, isUndeadGear } from '../catalog/combat-effects.js';
 
 const COLOR = /§[0-9a-fk-or]/gi;
 const strip = s => String(s || '').replace(COLOR, '');
@@ -28,8 +30,11 @@ export const STATS = [
 /** Базовые статы персонажа без вещей. Intelligence без базы: в меню игры (Your Stats Breakdown) строки Base Value у неё нет */
 export const BASE = { health: 100, defense: 0, strength: 0, speed: 100, crit_chance: 30, crit_damage: 50, intelligence: 0, attack_speed: 0, ferocity: 0, true_defense: 0, ability_damage: 0, magic_find: 0, health_regen: 100, vitality: 100, mending: 100 };
 
-/** Потолки: Speed 400 (выше — с Black Cat, Young Dragon и т. п.), Attack Speed 100. Crit Chance меню игры показывает и выше 100% */
-export const CAPS = { speed: 400, attack_speed: 100 };
+/** Потолки (вики, Stats): Speed 400 (выше — с Black Cat, Young Dragon и т. п.), Attack Speed 100, Ferocity 500. Crit Chance меню игры показывает и выше 100% */
+export const CAPS = { speed: 400, attack_speed: 100, ferocity: 500 };
+
+/** Мана (вики, Mana): запас 100 + Intelligence, за секунду возвращается 2% запаса */
+const MANA = { base: 100, regen: 0.02 };
 
 // Название стата в лоре → ключ
 const LORE_KEY = {
@@ -154,33 +159,11 @@ export function sbLevelStats(level) {
   return lv > 0 ? { health: 5 * lv, strength: Math.floor(lv / 5) } : {};
 }
 
-const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
-
-/** Статы питомца из NEU petnums с линейной интерполяцией между уровнями */
-export function petStats(pet, petnums) {
-  if (!pet || !petnums) return {};
-  let tier = pet.tier;
-  // Tier Boost поднимает редкость на ступень
-  if (pet.heldItem === 'PET_ITEM_TIER_BOOST') tier = PET_TIERS[Math.min(PET_TIERS.indexOf(tier) + 1, PET_TIERS.length - 1)];
-  const table = petnums[pet.type]?.[tier];
-  if (!table) return {};
-  const lv = Object.keys(table).map(Number).filter(n => !Number.isNaN(n)).sort((a, b) => a - b);
-  if (!lv.length) return {};
-  const level = pet.level || 1;
-  let nums;
-  if (level <= lv[0]) nums = table[lv[0]].statNums || {};
-  else if (level >= lv[lv.length - 1]) nums = table[lv[lv.length - 1]].statNums || {};
-  else {
-    const hi = lv.find(n => n >= level), lo = lv[lv.indexOf(hi) - 1], t = (level - lo) / (hi - lo);
-    const a = table[lo].statNums || {}, b = table[hi].statNums || {};
-    nums = {};
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) nums[k] = (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * t;
-  }
-  const out = {};
-  for (const [k, v] of Object.entries(nums)) {
-    const key = k === 'BONUS_ATTACK_SPEED' ? 'attack_speed' : k.toLowerCase();
-    out[key] = (out[key] || 0) + v;
-  }
+/** Статы питомца на его уровне (NEU petnums, Tier Boost поднимает редкость) вместе с вещью, которую он держит; owner — игрок (Gold Collection для Golden Dragon) */
+export function petStats(pet, petnums, owner) {
+  const { own, held } = petStatParts(pet, petnums, owner);
+  const out = { ...own };
+  add(out, held);
   return out;
 }
 
@@ -204,18 +187,65 @@ export function activeAccessories(items = [], upgrades = {}) {
   return out;
 }
 
-// ---------- Перки питомцев, умножающие статы ----------
+// ---------- Бонусы сетов, reforge и перки питомцев ----------
 
-/** Какие статы растут от «большинства статов» */
-export const BOOSTED = ['health', 'defense', 'strength', 'speed', 'crit_chance', 'crit_damage', 'intelligence', 'true_defense', 'ferocity', 'attack_speed', 'magic_find', 'sea_creature_chance', 'pet_luck', 'ability_damage'];
+/** Combat Stats (вики, Stats): их растит «+N% ко всем Combat Stats» — Superior, Renowned. Speed, Magic Find и Sea Creature Chance к ним не относятся */
+export const COMBAT_STATS = ['health', 'defense', 'true_defense', 'strength', 'crit_chance', 'crit_damage', 'attack_speed', 'ferocity', 'swing_range', 'intelligence', 'ability_damage', 'health_regen', 'vitality', 'mending'];
 
-/** Доля прибавки ко всем статам от перка питомца (0.1 = +10%) */
-export function petStatBoost(pet) {
-  if (!pet) return 0;
-  let tier = pet.tier;
-  if (pet.heldItem === 'PET_ITEM_TIER_BOOST') tier = PET_TIERS[Math.min(PET_TIERS.indexOf(tier) + 1, PET_TIERS.length - 1)];
-  if (pet.type === 'ENDER_DRAGON' && (tier === 'LEGENDARY' || tier === 'MYTHIC')) return 0.001 * (pet.level || 1);
-  return 0;
+/** Действует ли прибавка. Без цели (лист статов) — только то, что работает по любому мобу и без оглядки на оружие, которого нет в руке */
+const active = (e, o) => (!e.with || e.with === o.kind) && (!e.weapon || e.weapon === o.weaponId) && (!e.place || e.place === o.target?.place)
+  && (!e.attacked || o.target?.dps > 0) && (!e.vs || !!o.target?.types?.some(t => e.vs.includes(t))) && (!e.wearing || !!o.lists[0]?.some(x => x.name === e.wearing));
+
+/**
+ * Добавить к статам s прибавки набора (catalog/combat-effects.js). Порядок: плоские статы, затем проценты (Superior, Renowned, Archimedes складываются
+ * между собой), затем «стат из стата» по порядку. Меняет s и возвращает множители боя: add — % в общую сумму с чарами, times — множитель урона,
+ * taken — множитель входящего урона, crit — множитель крита.
+ * @param {Object} s
+ * @param {Object} o
+ * @param {Array<Array>} o.lists  прибавки брони, снаряжения, питомца, оружия
+ * @param {Object} [o.target]  цель (fight); без неё — только то, что работает всегда
+ * @param {string} [o.kind]  'melee' | 'bow' — чем бьём
+ * @param {string} [o.weaponId]
+ * @param {{ type, own }} [o.pet]  вид питомца и его собственные статы (Brood)
+ * @param {Object} [o.undead]  статы частей брони с пометкой Undead (Living Dead)
+ * @param {(e, stats, i) => void} [o.log]  что прибавил каждый бонус; i — номер списка
+ */
+export function applyEffects(s, o) {
+  const mods = { add: 0, times: 1, taken: 1, crit: 1 }, pct = [], late = [];
+  const gain = (e, stats, i, k = 1) => { add(s, stats, k); o.log?.(e, k === 1 ? stats : Object.fromEntries(Object.entries(stats).map(([x, v]) => [x, v * k])), i); };
+  o.lists.forEach((list, i) => {
+    for (const e of list || []) {
+      if (!active(e, o)) { if (e.others && o.target) mods.times *= e.others; continue; }
+      // Способность за ману (Soulcry) держится, пока хватает маны: запас на весь бой и то, что восстанавливается
+      if (e.stats) gain(e, e.stats, i, e.mana ? Math.min(1, (MANA.base + (s.intelligence || 0)) * (MANA.regen + 1 / (o.target?.timeLimit || 240)) / e.mana) : 1);
+      if (e.petStats?.[o.pet?.type]) gain(e, o.pet.own, i, e.petStats[o.pet.type] / 100);
+      if (e.undeadArmor && o.undead) gain(e, o.undead, i, e.undeadArmor / 100);
+      if (e.pct || e.boost) pct.push([e, i]);
+      if (e.half || e.cap || e.derive) late.push([e, i]);
+      if (e.add) mods.add += e.add;
+      if (e.times) mods.times *= e.times;
+      if (e.taken) mods.taken *= 1 - e.taken / 100;
+      if (e.crit) mods.crit *= 1 + e.crit / 100;
+    }
+  });
+  if (pct.length) {
+    const from = { ...s };
+    for (const [e, i] of pct) {
+      const extra = {};
+      for (const k of COMBAT_STATS) { const p = (e.boost || 0) + (e.pct?.[k] || 0); if (p && from[k]) extra[k] = from[k] * p / 100; }
+      gain(e, extra, i);
+    }
+  }
+  for (const [e, i] of late) {
+    if (e.half) gain(e, { [e.half]: Math.min(s[e.half] || 0, CAPS[e.half] ?? Infinity) / 2 - (s[e.half] || 0) }, i);
+    for (const [k, v] of Object.entries(e.cap || {})) if (s[k] > v) gain(e, { [k]: v - s[k] }, i);
+    for (const d of e.derive || []) {
+      const v = Math.min(d.max ?? Infinity, (s[d.by] || 0) / d.per * d.gain);
+      if (d.to === 'damage_add') mods.add += v;
+      else gain(e, { [d.to]: d.pct ? (s[d.to] || 0) * v / 100 : v }, i);
+    }
+  }
+  return mods;
 }
 
 // ---------- Очки Tuning ----------
@@ -280,8 +310,10 @@ export function slayerTable(neuTable, key) {
 
 // ---------- Сборка листа ----------
 
-const add = (to, from, k = 1) => { for (const [s, v] of Object.entries(from || {})) if (Number.isFinite(v)) to[s] = (to[s] || 0) + v * k; };
+function add(to, from, k = 1) { for (const [s, v] of Object.entries(from || {})) if (Number.isFinite(v)) to[s] = (to[s] || 0) + v * k; return to; }
 const round = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 100) / 100]));
+/** Сумма статов из лора вещей */
+export const itemsStats = (items, where = 'world') => items.reduce((sum, it) => (it?.id ? add(sum, itemStats(it.lore)[where]) : sum), {});
 
 /** Essence-перки, которые дают статы. Значения за уровень — по памяти, sure: false */
 const PERKS_WORLD = { permanent_health: ['health', 2], permanent_defense: ['defense', 1], permanent_strength: ['strength', 1], permanent_intelligence: ['intelligence', 2], permanent_speed: ['speed', 1] };
@@ -333,7 +365,7 @@ export function statSheet(member, o = {}) {
   push('tuning', 'Tuning (Maxwell)', tuningStats(member?.tuning));
 
   const pet = o.pet !== undefined ? o.pet : (member?.pets || []).find(p => p.active) || null;
-  if (pet) push(tx`pet:${pet.type}`, tx`Питомец ${pet.type} (${pet.tier}, ур. ${pet.level})`, petStats(pet, neu.petnums));
+  if (pet) push(tx`pet:${pet.type}`, tx`Питомец ${pet.type} (${pet.tier}, ур. ${pet.level})`, petStats(pet, neu.petnums, member));
 
   const bonus = neu.bonuses?.bonus_stats || {};
   const skills = {};
@@ -357,20 +389,26 @@ export function statSheet(member, o = {}) {
 
   const raw = {};
   for (const s of sources) add(raw, s.stats);
-  // Питомцы с перком «увеличивает большинство статов на N%» (Ender Dragon Legendary: Superior, 0.1% за уровень).
-  // Проверено по меню игры 25.11.2026: оружие с +70 Crit Damage в руке даёт +77 при Ender Dragon 100 ур.
-  const boost = petStatBoost(pet);
-  if (boost) {
-    const extra = {};
-    for (const k of BOOSTED) if (raw[k]) extra[k] = raw[k] * boost;
-    push(tx`pet-boost:${pet.type}`, tx`Перк питомца ${pet.type}: +${Math.round(boost * 1000) / 10}% к статам`, extra);
-    add(raw, extra);
-  }
+  // Бонусы сетов, reforge и перки питомца, которые работают всегда. Superior у Ender Dragon проверен по меню игры 25.11.2026:
+  // оружие с +70 Crit Damage в руке даёт +77 при питомце 100 ур.
+  const equipment = o.equipment || inv.equipment || [], cata = member?.dungeons?.catacombs?.level || 0;
+  const fx = items => [...armorEffects(items), ...reforgeEffects(items, neu.reforgestones, cata)];
+  const bonuses = new Map();
+  applyEffects(raw, {
+    lists: [fx(armor), fx(equipment), petEffects(pet, neu.petnums, member), reforgeEffects([o.weapon], neu.reforgestones, cata)], weaponId: o.weapon?.id,
+    pet: pet && { type: pet.type, own: petStatParts(pet, neu.petnums, member).own }, undead: itemsStats(armor.filter(isUndeadGear), where),
+    log: (e, stats, i) => {
+      const key = i === 2 ? tx`pet-boost:${pet.type}` : tx`bonus:${e.name}`;
+      if (!bonuses.has(key)) bonuses.set(key, { label: i === 2 ? tx`Перки питомца ${pet.type}` : tx`Бонус ${e.name}`, stats: {} });
+      add(bonuses.get(key).stats, stats);
+    },
+  });
+  for (const [key, b] of bonuses) push(key, b.label, b.stats);
   const total = round(raw);
   const capped = {};
   for (const [k, cap] of Object.entries(CAPS)) if (total[k] > cap) { capped[k] = total[k]; total[k] = cap; }
 
-  const missing = ['зелья и баффы', 'Century Cake', 'сетовые бонусы брони', 'бонусы мэров', 'Booster Cookie и прочие временные эффекты'];
+  const missing = ['зелья и баффы', 'Century Cake', 'бонусы сетов и питомцев с условием', 'бонусы мэров', 'Booster Cookie и прочие временные эффекты'];
   if (where === 'dungeon') missing.push('перки Undead Essence (статы в данже)', 'двойной Accessory Power данжевых аксессуаров', 'бонусы класса');
   return { where, total, capped, sources, missing };
 }
