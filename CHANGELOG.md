@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.134
+## 0.5.135
 - analysis/obtain, способ «Kat» (`katPlan`, `katLadder`, `whereRu`): с какой редкости начать — самый дешёвый путь целиком: своя редкость (даром), рынок, NPC, крафт или дроп плюс все ступени Kat до нужной (монеты и предметы по ценам дерева). Цена способа — весь путь (`total` = старт + ступени + последняя); раньше считалась только последняя ступень и цена нужной редкости на аукционе, а без неё Kat выглядел дешевле, чем есть. Цены нет ни у одного старта (купоны, дроп) — ближайшая добываемая редкость, `total: null`. В шаге: «Начни с Common: NPC Miria за 20× Miria's Coupon (нужно: Miria Milestone I). Дальше Kat по одной редкости (~…): Uncommon — …», «Где взять» для материалов, которых нет у игрока и на рынке; отдельный шаг «Нужен Taming N» с уровнем игрока (справочник: `req` способа kat, pet-facts `katTaming`). Ступени вики одним способом (pet-facts `katChains`) — «Epic за 3 шага».
 - analysis/obtain, старт Kat без цены (`startHint`): редкость, которой нет в дереве цен, берётся с Dark Auction (analysis/dark-auction, где он открыт), на Stranded — с мобов и жителей своего острова (lib/npc-shop `obtainHint`: справочник с режимом), иначе — способом из фактов справочника (stage-facts: Griffin у Diana), если режим его не закрыл (правило plan/feasible). Ни одной редкости не добыть в режиме (`katShut`) — «В режиме Stranded этого питомца не добыть: все способы — там, куда режим не пускает.» вместо тупика «Нужен питомец …». «Где взять» материалов Kat на Stranded: дроп — по справочнику с режимом (Weak Wolf Catalyst, Summoning Eye — «не добыть»), а не дроп NEU с закрытых островов (Frosty, Vanguard Corpse).
 - lib/npc-shop `obtainHint`: шанс дропа мобов Stranded по-русски («0,001%», `chanceRu`).
@@ -12,6 +12,10 @@
 - plan/state `checkDone`: шаг `owned` засчитан, если у игрока есть улучшение вещи — вещь того же вида снаряжения, в рецепт которой она входит (рёбра справочника `ingredient_of`, по цепочке; виды — оружие, броня, экипировка, инструменты, аксессуары, ловушки, deployable из items-ru/lib/glossary): Figstone Splitter и Helix Chopper закрывают шаг Fig Hew. Материалы, самоцветы, мутации и предметы питомцев не считаются (Four-Eyed Fish из Lucky Clover — не улучшение).
 - plan/data/route: «Зачем» у Helix Chopper — про сам топор (больше Sweep и Foraging Fortune, чем у Fig Hew и Figstone Splitter), а не текст про аксессуары Foraging 30.
 - Новости «Kat: с какой редкости начать», «Stranded: «Как получить» без закрытых мест», «План засчитывает улучшенные вещи» с переводом.
+
+## 0.5.134
+- catalog/watch-diff `groupKey`: добавленное или убранное целиком сравнивается по тексту (без чисел). На сайте 25.12 «добавлено «Stats added when shot!»» у 4 стрел и «Works while in Accessory Bag!» у 14 аксессуаров были одной группой: у поля, добавленного целиком, путь пустой, и в отпечаток попадала только операция.
+- catalog/sources/neu `loreBlocks`, catalog/watch-diff `SERVICE_LINE`, `SOULBOUND_MARK`: пометка «* Soulbound *» / «* Co-op Soulbound *» — служебная строка, а не описание (флаг `soulbound` карточки не меняется). Она была в `effects` у 438 вещей, у 105 — в одном абзаце с текстом («* Soulbound * Works while in Accessory Bag!» у Survivor Cube); при сравнении сборок её удаление — косметика, и внутри абзаца, поэтому все 438 правок войдут сами.
 
 ## 0.5.133
 - lib/npc-shop `obtainHint`/`npcCoinOffer`, analysis/roadmap, state: «где взять» знает режим профиля — на Stranded NPC закрытых островов отпадают, кроме зовущихся через SkyBlock Menu → Island NPCs (условие из справочника, npc-facts `strandedMenu`, catalog/modes `npcMenu`); дроп — только с мобов своего острова, обмен — у Villager своего острова, Forge закрыт; всё закрыто — «в режиме Stranded не добыть».
