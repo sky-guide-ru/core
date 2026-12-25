@@ -74,7 +74,11 @@ const steve = {
   },
 };
 const neu = {
-  petnums: { TIGER: { LEGENDARY: { 100: { statNums: { STRENGTH: 105, CRIT_DAMAGE: 51, FEROCITY: 25 } } } } },
+  petnums: {
+    TIGER: { LEGENDARY: { 100: { statNums: { STRENGTH: 105, CRIT_DAMAGE: 51, FEROCITY: 25 } } } },
+    // числа перков (otherNums) — NEU; статы убраны, чтобы видеть одни проценты
+    ENDER_DRAGON: { LEGENDARY: { 100: { statNums: {}, otherNums: [200, 50, 30, 10] } }, EPIC: { 100: { statNums: {}, otherNums: [200, 50, 30] } } },
+  },
   bonuses: { bonus_stats: { skill_combat: { 1: { crit_chance: 0.5 } }, skill_foraging: { 1: { strength: 1 } } } },
 };
 

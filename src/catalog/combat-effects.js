@@ -35,10 +35,10 @@ export const mobTypeOf = word => MOB_WORD[String(word || '').toLowerCase()] || n
 
 // ---------- Сеты и части ----------
 
-/** Прибавка с посчитанными средними: за каждую часть (n), раз в every ударов, share времени */
+/** Прибавка с посчитанными средними: за каждую часть (n), раз в every ударов, share времени (fight — такая среднюю даёт только в бою, в лист статов не идёт) */
 function effect({ src, need, from, perPiece, set, ids, all, every = 1, share = 1, ...e }, n = 1) {
   const k = (perPiece ? n : 1) * share;
-  return { ...e, ...(e.stats ? { stats: scale(e.stats, k) } : {}), ...(e.add ? { add: e.add * k / every } : {}) };
+  return { ...e, ...(share < 1 ? { fight: true } : {}), ...(e.stats ? { stats: scale(e.stats, k) } : {}), ...(e.add ? { add: e.add * k / every } : {}) };
 }
 
 /** Стаки сета Kuudra (Dominus, Hydra Strike): полные, по младшему тиру надетых частей */
@@ -75,7 +75,8 @@ const REFORGE_TEXT = [
   [/^Every (\d+)\w* melee hit on a mob deals \+([\d.]+)%/, m => ({ with: 'melee', add: m[2] / m[1] })], // Fanged
   [/^Take -([\d.]+)% Damage from ([A-Za-z]+) mobs/, m => ({ vs: [mobTypeOf(m[2])], taken: +m[1] })], // Undead, Cubic
 ];
-const modKey = s => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[\s-]+/g, '_');
+/** Ключ reforge из её названия или из NBT вещи: «Jerry's» → jerrys */
+export const modKey = s => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[\s-]+/g, '_');
 /** Прибавка способности камня reforge: запись NEU reforgestones и уровень Catacombs → { name, stats | pct | boost | crit | add | taken } или null */
 export function reforgeEffect(stone, cata = 0) {
   const text = plainLore(stone?.reforgeAbility);

@@ -5,7 +5,7 @@ import { equipSection, equipNextStep } from './equipment.js';
 import { SLAYER_INFO, SLAYER_UNLOCKS, SLAYER_RNG, SLAYER_COST, SLAYER_BOSS_XP, SLAYER_MAX_TIER } from './combat/data.js';
 import { fmtCoins, plural, num, priceText, method, methodText, sortNext, nice, priceOfDrop } from './combat/util.js';
 import { slayerPlan, VERDICT_RU, LACK_RU, secText, DAGGER_PAIRS } from '../calc/slayer-ready.js';
-import { pieceDetail, upgradeHints } from '../calc/kit-detail.js';
+import { pieceDetail, upgradeHints, kitWeapons } from '../calc/kit-detail.js';
 import { kitGemHint } from '../calc/gems.js';
 import { SLAYER_BOSSES, slayerDamageRule, tierNeeds } from '../calc/slayer-bosses.js';
 import { activePerks } from '../calendar/index.js';
@@ -61,13 +61,13 @@ function wearRows(plan, ctx) {
     if (!c) return [tx`T${t.tier}`, { text: VERDICT_RU[t.verdict] || t.verdict, tone: TONE[t.verdict] || 'muted' }, '—', '—', '—', '—'];
     if (t.verdict === 'no-weapon' && t.hypo) {
       const h = t.hypo, p = h.pair;
-      const cost = p.ids.reduce((n, id) => n + (ctx.price(id) || 0), 0);
+      const need = p.ids.filter(id => !ctx.has(id)), cost = need.reduce((n, id) => n + (ctx.price(id) || 0), 0);
       return [tx`T${t.tier}`,
-        { text: tx`нет кинжала · с ним: ${VERDICT_RU[h.verdict] || h.verdict}`, tone: TONE[h.verdict] || 'muted' },
+        { text: tx`нет пары кинжалов · с ней: ${VERDICT_RU[h.verdict] || h.verdict}`, tone: TONE[h.verdict] || 'muted' },
         setText(c, saved, worn),
         { text: tx`${p.names} (Blaze ${p.level})`, item: p.ids[0] },
         c.pet?.pet ? c.pet.label : 'без питомца',
-        tx`сначала кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}${h.lack ? tx`, потом ${lackText(h.lack)}` : ''}`];
+        tx`${need.length === 1 ? tx`сначала ${nice(ctx, need[0])}${cost ? tx`: ~${fmtCoins(cost)}` : ''}` : tx`сначала кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}`}${h.lack ? tx`, потом ${lackText(h.lack)}` : ''}`];
     }
     const time = t.verdict === 'proven' || t.ratio ? '' : tx` · ~${secText(c.f.ttk)}`;
     const verdict = { text: tx`${VERDICT_RU[t.verdict] || t.verdict}${time}`, tone: TONE[t.verdict] || 'muted' };
@@ -80,12 +80,11 @@ function wearRows(plan, ctx) {
 function kitParts(c) {
   const items = (c.armor.items || []).map(it => pieceDetail(it, 'armor')).filter(Boolean)
     .map(d => ({ title: tx`${d.slot ? d.slot[0].toUpperCase() + d.slot.slice(1) + ': ' : ''}${d.name}`, items: [d.id], text: d.text }));
-  const w = c.weapon?.hypo ? null : pieceDetail(c.weapon?.item, 'weapon');
-  if (w) items.push({ title: tx`Оружие: ${w.name}`, items: [w.id], text: w.text });
-  else if (c.weapon?.hypo) items.push({ title: tx`Оружие: ${c.weapon.name}`, items: [c.weapon.id], text: 'пока нет: расчёт сделан так, будто пара уже есть' });
+  for (const w of kitWeapons(c).map(it => pieceDetail(it, 'weapon'))) items.push({ title: tx`Оружие: ${w.name}`, items: [w.id], text: w.text });
+  if (c.weapon?.hypo) items.push({ title: tx`Оружие: ${c.weapon.name}`, items: [c.weapon.id], text: 'пока нет: расчёт сделан так, будто пара уже есть' });
   if (c.equip && c.equip.key !== 'none') items.push({ title: tx`Снаряжение: ${c.equip.label}`, items: (c.equip.items || []).filter(i => i?.id).map(i => i.id).slice(0, 4) });
   if (c.pet?.pet) items.push({ title: tx`Питомец: ${c.pet.label}`, items: [] });
-  return { items, w };
+  return items;
 }
 
 /** Раскрытие карточек «Что надеть»: для каждого тира — его набор по частям и расчётные цифры (null, если набора нет) */
@@ -96,7 +95,7 @@ function wearMore(plan) {
     const f = c.f;
     return {
       note: tx`${saved ? tx`Твой сохранённый набор «${saved}». ` : ''}По расчёту: удар ~${num(f.avg)}, урон в секунду ~${num(f.dps)}, Health ${num(f.health)}, EHP ~${num(Math.round(f.ehp))}.`,
-      parts: kitParts(c).items,
+      parts: kitParts(c),
     };
   });
 }
@@ -107,13 +106,13 @@ function kitSections(plan, key, ctx) {
   if (!t) return [];
   const { c, saved } = pickKit(plan, t);
   if (!c?.armor) return [];
-  const { items, w } = kitParts(c);
+  const items = kitParts(c);
   const lack = t.lack || t.hypo?.lack;
   const hints = upgradeHints(c, { types: SLAYER_BOSSES[key]?.types, lack, price: id => ctx.price(id), fmt: fmtCoins });
   // Пустые и слабые слоты гемов на вещах набора — по ценам Bazaar и под деньги игрока (calc/gems.js)
   const costs = ctx.constants?.gemstonecosts;
   if (costs && ctx.adv?.market !== false && hints.length < 4) {
-    const gh = kitGemHint([...(c.armor.items || []), ...(w ? [c.weapon.item] : [])].filter(i => i?.id), { costs, price: id => ctx.price(id), sell: id => ctx.price(id), coins: ctx.adv?.liquid || 0, role: 'melee', fmt: fmtCoins });
+    const gh = kitGemHint([...(c.armor.items || []), ...kitWeapons(c)].filter(i => i?.id), { costs, price: id => ctx.price(id), sell: id => ctx.price(id), coins: ctx.adv?.liquid || 0, role: 'melee', fmt: fmtCoins });
     if (gh) hints.push(gh);
   }
   const f = c.f;
@@ -313,7 +312,7 @@ export function build(key, m, ctx) {
       ...(v1 ? [{ kind: 'table', title: tx`${info.title} в цифрах`, columns: ['', ''], rows: views.stats.facts, view: views.stats }] : []),
       { kind: 'text', title: 'Где и как', text: [tx`Где: ${info.where}.`, tx`Открытие: ${info.unlock}.`, vamp ? 'Квесты оплачиваются Motes (валюта Rift).' : 'Квест берётся у Maddox the Slayer в Hub или по Maddox Batphone (открывается Wolf Slayer 3).'], ...(v1 ? { view: whereView({ info, vamp }) } : {}) },
       { kind: 'table', title: 'Тиры босса', note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.', columns: ['Тир', 'HP', 'Механика', 'Квест', 'Опыт', 'Твои убийства'], rows: tierRows, current: farm - 1, ...(v1 ? { view: { ...views.tiers, note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.' } } : {}) },
-      ...(dmgRule ? [{ kind: 'text', title: 'Чем бить', text: [dmgRule.note, dmgRule.eggSacs?.note].filter(Boolean) }] : []),
+      ...(dmgRule ? [{ kind: 'text', title: 'Чем бить', text: [dmgRule.note, dmgRule.timeLimit ? tx`На бой ${dmgRule.timeLimit / 60} мин: не успеешь — босс исчезнет, а квест провалится.` : null, dmgRule.eggSacs?.note].filter(Boolean) }] : []),
       ...(stages ? [{ kind: 'table', news: 'slayer-path', title: 'Путь по этапам', note: 'Вещи этого слеера: за уровни, из дропа босса и из его материалов. Этап — по полному пути добычи, как в вики.', columns: ['Этап', 'Вещи'], rows: stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...stages, note: 'Вещи за уровни, из дропа босса и из его материалов. Нажми на вещь — откроется её карточка в вики.' } }] : []),
       ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key, note: SLAYER_EQ_NOTE[key] }), petCards(petLadderSection(ctx, 'slayers', { boss: key, title: 'Питомцы для слееров' }), v1)]),
       ...(riftGear ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи Rift', columns: ['Слот', 'Сейчас', 'Дальше'],
@@ -323,7 +322,7 @@ export function build(key, m, ctx) {
           : (m.guest ? 'Обычное снаряжение в Rift не действует: здесь свои вещи и свои статы. Лесенка в каждой плитке — от простой вещи к лучшей. После входа на сайт здесь будут твои вещи из Rift.' : 'Обычное снаряжение в Rift не действует: здесь свои вещи и свои статы. Лесенка в каждой плитке — от простой вещи к лучшей. Hypixel не отдал твой инвентарь Rift: включи Inventory API в настройках SkyBlock или зайди в Rift, и здесь появятся твои вещи.') } }] : []),
       ...(riftFight ? [{ kind: 'table', title: 'Бой по твоим вещам', columns: ['Тир', 'Бой'], rows: riftFight.items.map(t => [t.name, [t.sub, ...t.facts.map(f => tx`${f[0]}: ${f[1]}`)].join(' · ')]),
         view: { ...riftFight, note: 'Урон в Rift — это Rift Damage оружия за удар, а здоровье — Hearts. Число ударов и запас Hearts посчитаны по твоим вещам из Rift; лечение и уклонение от атак в расчёт не входят.' } }] : []),
-      ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия; луки берутся только там, где босс принимает стрелы. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0, wearMore(plan)), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий и лечения.' } } : {}) }, ...kitSections(plan, key, ctx).filter((x, n) => !v1 || n > 0 || !/по частям/.test(x.title))] : []),
+      ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия; луки берутся только там, где босс принимает стрелы. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и части бонусов с условием, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0, wearMore(plan)), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий и лечения.' } } : {}) }, ...kitSections(plan, key, ctx).filter((x, n) => !v1 || n > 0 || !/по частям/.test(x.title))] : []),
       ...(!vamp && ctx.adv?.kit?.()?.blocked?.some(it => it.offense) ? [{ kind: 'table', title: 'Недоступные вещи', note: 'Боевые вещи, которые не вошли в расчёт: требования не выполнены или не подтверждены.', columns: ['Предмет', 'Требования'], rows: ctx.adv.kit().blocked.filter(it => it.offense).map(it => [{ text: it.name, item: it.id }, tx`нужно: ${it.requirements.join(', ')}`]) }] : []),
       ...(key === 'blaze' ? [(d => (v1 ? { ...d, view: stepsView(d) } : d))(daggerSection(m, ctx))] : []),
       { kind: 'steps', title: 'Снаряжение', items: info.gear.map(g => ({ title: g })), ...(v1 ? { view: gearTipsView(ctx, key, info.gear) } : {}) },

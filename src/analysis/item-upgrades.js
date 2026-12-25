@@ -19,6 +19,7 @@ import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
 import { dungeonConversion, scrollsFor, WITHER_SCROLLS } from '../catalog/gear.js';
 import { cataItemBonus, DUNGEON_ITEM_BUFF } from '../catalog/buffs.js';
+import { reforgeEffect, modKey } from '../catalog/combat-effects.js';
 import { essenceBuyCata } from '../catalog/essence.js';
 import { placeClosed } from '../catalog/modes.js';
 import { profileMode } from '../lib/profile-mode.js';
@@ -133,19 +134,11 @@ export function reforgeFits(r, it, cls) {
   });
 }
 
-/** Бонус «+N к X за уровень Catacombs» из описания способности реформы (Withered, Ancient) */
-function abilityBonus(r, cataLevel) {
-  const m = /\+(\d+)\S*\s+(Strength|Crit Damage|Intelligence|Defense|Health)\s.*per\s.*Catacombs/i.exec(strip(r.reforgeAbility || ''));
-  return m ? { [m[2].toLowerCase().replace(' ', '_')]: Number(m[1]) * cataLevel } : {};
-}
-
 function reforgeScore(stats = {}, bonus = {}, weights = {}) {
   let s = 0;
   for (const [k, w] of Object.entries(weights)) s += ((stats[k] || 0) + (bonus[k] || 0)) * w;
   return s;
 }
-
-const modKey = s => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[\s-]+/g, '_');
 
 /** Лучшая реформа для предмета и оценка текущей */
 export function bestReforge(it, cls, ctx) {
@@ -158,7 +151,8 @@ export function bestReforge(it, cls, ctx) {
     if (!reforgeFits(r, it, cls) || (r.requiredRarities && !r.requiredRarities.includes(rarity))) continue;
     const stats = r.reforgeStats?.[rarity];
     if (!stats) continue;
-    const bonus = cls.kind === 'weapon' || cls.kind === 'armor' ? abilityBonus(r, cata) : {};
+    // «+N к стату за уровень Catacombs» (Withered, Ancient)
+    const bonus = (cls.kind === 'weapon' || cls.kind === 'armor') && reforgeEffect(r, cata)?.stats || {};
     list.push({ name: r.reforgeName, key: modKey(r.nbtModifier || r.reforgeName), alt: modKey(r.reforgeName), stone, applyCost: r.reforgeCosts?.[rarity] || 0, score: reforgeScore(stats, bonus, weights) });
   }
   for (const r of Object.values(ctx.constants?.reforges || {})) {

@@ -1,0 +1,514 @@
+{
+ "_about": "Тексты и числа игры из NEU-REPO (25.12.2026) для test/combat-effects.test.js",
+ "weapons": {
+  "ASPECT_OF_THE_DRAGON": [
+   "§7Damage: §c+225",
+   "§7Strength: §c+100",
+   "§7Gemstones: §8[]",
+   "",
+   "§6Ability: Dragon Rage §e§lRIGHT CLICK",
+   "§7All Monsters in front of you take §a12,000",
+   "§7damage. Hit monsters take large knockback.",
+   "§8Mana Cost: §b100",
+   "",
+   "§8This item can be reforged!",
+   "§4❣ §cRequires §aCombat Skill 18§c.",
+   "§6§lLEGENDARY SWORD"
+  ],
+  "UNDEAD_SWORD": [
+   "§7Damage: §c+30",
+   "",
+   "§7Deals §a+100% §7damage to §2 Undead",
+   "§7mobs.",
+   "",
+   "§8This item can be reforged!",
+   "§f§lCOMMON SWORD"
+  ],
+  "REAPER_SWORD": [
+   "§7Damage: §c+120",
+   "§7Strength: §c+100",
+   "§7Intelligence: §b+200",
+   "§7Gemstones: §8[]",
+   "",
+   "§7Heal §c10❤ §7per hit.",
+   "§7Deal §a+200% §7damage to §2 Undead §7mobs.",
+   "§7Gain §3+45☯ Combat Wisdom§7 against §2",
+   "§2Undead §7mobs.",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Zombie Slayer 6§c.",
+   "§5§lEPIC SLAYER SWORD"
+  ],
+  "AXE_OF_THE_SHREDDED": [
+   "§7Damage: §c+140",
+   "§7Strength: §c+115",
+   "§7Gemstones: §8[] [⚔]",
+   "",
+   "§7Heal §c25❤ §7per hit.",
+   "§7Deal §a+250% §7damage to §2 Undead §7mobs.",
+   "§7Gain §3+45☯ Combat Wisdom§7 against §2",
+   "§2Undead §7mobs.",
+   "",
+   "§6Ability: Throw §e§lRIGHT CLICK",
+   "§7Throw your Halberd, damaging all",
+   "§7enemies in its path, dealing §c10%§7 melee",
+   "§7damage. Consecutive throws cost §92x",
+   "§7more mana and deal §c2x §7more damage",
+   "§7than the previous. §8(max 16x)",
+   "§8Mana Cost: §b20",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Zombie Slayer 8§c.",
+   "§6§lLEGENDARY SLAYER SWORD"
+  ],
+  "TARANTULA_FANG": [
+   "§7Damage: §c+90",
+   "§7Strength: §c+45",
+   "§7Crit Damage: §9+20%",
+   "§7Gemstones: §8[§7⚔§8]",
+   "",
+   "§7Deal §c+200%  Damage§7 to and gain",
+   "§3+15☯ Combat Wisdom §7against §4",
+   "§4Arthropod §7mobs.",
+   "",
+   "§6Ability: Webcutter",
+   "§7This weapon can be used to clear",
+   "§7webs left by the §4Tarantula",
+   "§4Broodfather§7!",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Spider Slayer 4§c.",
+   "§9§lRARE SLAYER SWORD"
+  ],
+  "STING": [
+   "§7Damage: §c+150",
+   "§7Strength: §c+75",
+   "§7Crit Damage: §9+40%",
+   "§7Gemstones: §8[§7⚔§8] [⚔]",
+   "",
+   "§7Deal §c+300%  Damage§7 to and gain",
+   "§3+45☯ Combat Wisdom§7 against §4",
+   "§4Arthropod §7mobs!",
+   "",
+   "§6Ability: Webcutter",
+   "§7This weapon can be used to clear",
+   "§7webs left by the §4Tarantula",
+   "§4Broodfather§7!",
+   "",
+   "§6Ability: Stinger",
+   "§7Attacks from this sword will always",
+   "§7critically strike!",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Spider Slayer 8§c.",
+   "§6§lLEGENDARY SLAYER SWORD"
+  ],
+  "POOCH_SWORD": [
+   "§7Damage: §c+180",
+   "§7Strength: §c+80",
+   "§7Attack Speed: §e+5%",
+   "§7Speed: §f+10",
+   "§7Gemstones: §8[]",
+   "",
+   "§7Deal §c+150%  Damage §7to Wolves.",
+   "§7Take §c-20%  Damage §7from §a Animals§7.",
+   "§7Grants §3+45☯ Combat Wisdom §7towards",
+   "§a Animals§7.",
+   "",
+   "§6Ability: ME SMASH HEAD §e§lRIGHT CLICK",
+   "§7Bonk a §fWolf Slayer Boss§7, removing half of its",
+   "§4 Bloodfrenzy §7and interrupting its §cHowl",
+   "§7ability. Deals §c300,000 §7damage increased by §c25%",
+   "§7per §4 Bloodfrenzy §7stack removed.",
+   "§8Mana Cost: §b200",
+   "§8Cooldown: §a2s §8(per §4 Bloodfrenzy§8)",
+   "",
+   "§6Ability: Pack Mentality",
+   "§7Deal §c+150%  Damage §7against wolves",
+   "§7when wearing a full set of §9Armor of",
+   "§9the Pack§7, §5Mastiff Armor §7or §6Wolfhound",
+   "§6Armor§7.",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Wolf Slayer 6§c.",
+   "§6§lLEGENDARY SLAYER SWORD"
+  ],
+  "VORPAL_KATANA": [
+   "§7Damage: §c+190",
+   "§7Strength: §c+80",
+   "§7Crit Damage: §9+30%",
+   "§7Intelligence: §b+200",
+   "§7Gemstones: §8[] []",
+   "",
+   "§7Deal §a+250% §7damage to Endermen.",
+   "§7Receive §a9% §7less damage from",
+   "§7Endermen when held.",
+   "§7Gain §3+30☯ Combat Wisdom§7 against",
+   "§7Endermen.",
+   "",
+   "§6Ability: Soulcry §e§lRIGHT CLICK",
+   "§7Gain §c+300 Ferocity §7against Endermen for §a4s",
+   "§8Soulflow Cost: §31",
+   "§8Mana Cost: §b200",
+   "§8Cooldown: §a4s",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Enderman Slayer 5§c.",
+   "§5§lEPIC SLAYER SWORD"
+  ],
+  "ATOMSPLIT_KATANA": [
+   "§7Damage: §c+305",
+   "§7Strength: §c+100",
+   "§7Crit Damage: §9+50%",
+   "§7Intelligence: §b+300",
+   "§7Gemstones: §8[] [] []",
+   "",
+   "§7Deal §a+300% §7damage to Endermen.",
+   "§7Receive §a12% §7less damage from",
+   "§7Endermen when held.",
+   "§7Gain §3+45☯ Combat Wisdom§7 against",
+   "§7Endermen.",
+   "",
+   "§6Ability: Soulcry §e§lRIGHT CLICK",
+   "§7Gain §c+400 Ferocity §7against Endermen for §a4s",
+   "§8Soulflow Cost: §32",
+   "§8Mana Cost: §b200",
+   "§8Cooldown: §a4s",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Enderman Slayer 6§c.",
+   "§6§lLEGENDARY SLAYER SWORD"
+  ],
+  "HEARTFIRE_DAGGER": [
+   "§7Damage: §c+160",
+   "§7Strength: §c+75",
+   "§7Crit Chance: §9+10%",
+   "§7Crit Damage: §9+25%",
+   "§7Attack Speed: §e+20%",
+   "§7Gemstones: §8[⚔] []",
+   "",
+   "§7Deal §c2x §7damage to §4 Infernal §7mobs.",
+   "§7Deal §c1.5x §7damage to §8 Wither §7mobs.",
+   "§7Gain §3+45☯ Combat Wisdom§7 against §4",
+   "§4Infernal §7mobs.",
+   "",
+   "§6Ability: Attunement §e§lRIGHT CLICK",
+   "§7Swap between §8Ashen §7and §eAuric §7mode in order",
+   "§7to attack through Hellion Shields.",
+   "",
+   "§7Attuned: §8Ashen",
+   "",
+   "§6Ability: Burning Vengeance ﬗ",
+   "§7On hit, §crepeat §7the last 8 hits of dealt",
+   "§7damage after §a6s §7if the Hellion Shield",
+   "§7has switched attunement.",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Blaze Slayer 6§c.",
+   "§6§lLEGENDARY SLAYER SWORD"
+  ],
+  "HEARTMAW_DAGGER": [
+   "§7Damage: §c+160",
+   "§7Strength: §c+75",
+   "§7Crit Chance: §9+10%",
+   "§7Crit Damage: §9+25%",
+   "§7Attack Speed: §e+20%",
+   "§7Gemstones: §8[⚔] []",
+   "",
+   "§7Deal §c3.5x §7damage to §4 Infernal §7mobs.",
+   "§7Deal §c2x §7damage to §f Skeletal §7mobs.",
+   "§7Gain §3+45☯ Combat Wisdom§7 against §4",
+   "§4Infernal §7mobs.",
+   "",
+   "§6Ability: Attunement §e§lRIGHT CLICK",
+   "§7Swap between §fSpirit §7and §bCrystal §7mode in order",
+   "§7to attack through Hellion Shields.",
+   "",
+   "§7Attuned: §fSpirit",
+   "",
+   "§6Ability: Wraith Drain",
+   "§7On hit, heal for §c200 §7+ §c4%❤ §7after §a6s",
+   "§7if the Hellion Shield has switched",
+   "§7attunement.",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Blaze Slayer 6§c.",
+   "§6§lLEGENDARY SLAYER SWORD"
+  ],
+  "LIVID_DAGGER": [
+   "§7Gear Score: §d685",
+   "§7Damage: §c+210",
+   "§7Strength: §c+60",
+   "§7Crit Chance: §9+100%",
+   "§7Crit Damage: §9+50%",
+   "§7Attack Speed: §e+50%",
+   "§7Gemstones: §8[]",
+   "",
+   "§6Ability: Throw §e§lRIGHT CLICK",
+   "§7Throw your dagger at your enemies!",
+   "§8Mana Cost: §b150",
+   "§8Cooldown: §a5s",
+   "",
+   "§7Your Critical Hits deal §9100% §7more",
+   "§7damage if you are behind your",
+   "§7target.",
+   "",
+   "§8This item can be reforged!",
+   "§4❣ §cRequires The Catacombs Floor V Completion.",
+   "§6§lLEGENDARY DUNGEON SWORD"
+  ],
+  "JUJU_SHORTBOW": [
+   "§7Damage: §c+310",
+   "§7Strength: §c+40",
+   "§7Crit Chance: §9+10%",
+   "§7Crit Damage: §9+110%",
+   "§7Shot Cooldown: §a0.5s",
+   "",
+   "§7Hits §c3 §7mobs on impact.",
+   "§7Can damage endermen.",
+   "",
+   "§5Shortbow: Instantly shoots!",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Enderman Slayer 5§c.",
+   "§5§lEPIC BOW"
+  ],
+  "TERMINATOR": [
+   "§7Damage: §c+310",
+   "§7Strength: §c+50",
+   "§7Crit Damage: §9+250%",
+   "§7Attack Speed: §e+40%",
+   "§7Shot Cooldown: §a0.5s",
+   "",
+   "§7Shoots §b3 §7arrows at once.",
+   "§7Can damage endermen.",
+   "",
+   "§cDivides your §9 Crit Chance §cby 4!",
+   "",
+   "§6Ability: Salvation §e§lLEFT CLICK",
+   "§7Can be cast after landing §63 §7hits.",
+   "§7Shoot a beam, penetrating up to §e5",
+   "§7enemies.",
+   "§7The beam always crits.",
+   "§8Soulflow Cost: §31⸎",
+   "",
+   "§6Shortbow: Instantly shoots!",
+   "",
+   "§8This item can be reforged!",
+   "§4☠ §cRequires §5Enderman Slayer 7§c.",
+   "§6§lLEGENDARY BOW"
+  ]
+ },
+ "petnums": {
+  "ENDER_DRAGON": {
+   "EPIC": {
+    "1": {
+     "otherNums": [
+      2,
+      0.5,
+      0.3
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 0.1,
+      "CRIT_DAMAGE": 0.5,
+      "STRENGTH": 0.5
+     }
+    },
+    "100": {
+     "otherNums": [
+      200,
+      50,
+      30
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 10,
+      "CRIT_DAMAGE": 50,
+      "STRENGTH": 50
+     }
+    }
+   },
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      2,
+      0.5,
+      0.3,
+      0.1
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 0.1,
+      "CRIT_DAMAGE": 0.5,
+      "STRENGTH": 0.5
+     }
+    },
+    "100": {
+     "otherNums": [
+      200,
+      50,
+      30,
+      10
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 10,
+      "CRIT_DAMAGE": 50,
+      "STRENGTH": 50
+     }
+    }
+   }
+  },
+  "GOLDEN_DRAGON": {
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      5.05,
+      0.25,
+      2.5,
+      0.125,
+      126.2
+     ],
+     "statNums": {
+      "ATTACK_SPEED": 25,
+      "STRENGTH": 25
+     }
+    },
+    "100": {
+     "otherNums": [
+      10,
+      0.5,
+      5,
+      0.25,
+      250
+     ],
+     "statNums": {
+      "ATTACK_SPEED": 50,
+      "STRENGTH": 50
+     }
+    },
+    "stats_levelling_curve": "101:200:1"
+   }
+  },
+  "LION": {
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      0.2,
+      0.2,
+      1,
+      15
+     ],
+     "statNums": {
+      "SPEED": 0.25,
+      "STRENGTH": 0.5,
+      "FEROCITY": 0.05
+     }
+    },
+    "100": {
+     "otherNums": [
+      20,
+      20,
+      100,
+      150
+     ],
+     "statNums": {
+      "SPEED": 25,
+      "STRENGTH": 50,
+      "FEROCITY": 5
+     }
+    }
+   }
+  },
+  "TIGER": {
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      0.3,
+      0.6,
+      1
+     ],
+     "statNums": {
+      "FEROCITY": 0.25,
+      "CRIT_CHANCE": 0.05,
+      "CRIT_DAMAGE": 0.5,
+      "STRENGTH": 5.1
+     }
+    },
+    "100": {
+     "otherNums": [
+      30,
+      55,
+      100
+     ],
+     "statNums": {
+      "FEROCITY": 25,
+      "CRIT_CHANCE": 5,
+      "CRIT_DAMAGE": 50,
+      "STRENGTH": 15
+     }
+    }
+   }
+  },
+  "SKELETON": {
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      0.8,
+      0.2
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 0.15,
+      "CRIT_DAMAGE": 0.3
+     }
+    },
+    "100": {
+     "otherNums": [
+      75,
+      20
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 15,
+      "CRIT_DAMAGE": 30
+     }
+    }
+   }
+  }
+ },
+ "reforgestones": {
+  "DIAMOND_ATOM": {
+   "reforgeName": "Perfect",
+   "reforgeAbility": "§7Grants §a+2%  Defense§7."
+  },
+  "DRAGON_CLAW": {
+   "reforgeName": "Fabled",
+   "reforgeAbility": "§9 Crits §7have a chance to deal up to §c+15% §7more §c Damage§7."
+  },
+  "DRAGON_HORN": {
+   "reforgeName": "Renowned",
+   "reforgeAbility": "§7Increases all §cCombat §7Stats by §a+1%§7."
+  },
+  "ENTROPY_SUPPRESSOR": {
+   "reforgeName": "Coldfused",
+   "nbtModifier": "coldfusion",
+   "reforgeAbility": "§8While a Wisp Pet is active: §c+75 Strength §9+55 Crit Damage  §7Deal §c+1 Damage §7to Fire Pillars. Breaking one §7grants §f+30 True Defense §7and §c+15%  §cDamage §7for §a60s§7."
+  },
+  "FULL_JAW_FANGING_KIT": {
+   "reforgeName": "Fanged",
+   "reforgeAbility": "§7Every §c7th §7melee hit on a mob deals §c+100%  Damage§7."
+  },
+  "MOLTEN_CUBE": {
+   "reforgeName": "Cubic",
+   "reforgeAbility": "§7Take §c-2%  Damage §7from §4 Infernal §7mobs."
+  },
+  "PRECURSOR_GEAR": {
+   "reforgeName": "Ancient",
+   "reforgeAbility": "§7Grants §9+1 Crit Damage §7per §cCatacombs §7skill level you have."
+  },
+  "PREMIUM_FLESH": {
+   "reforgeName": "Undead",
+   "reforgeAbility": "§7Take §c-2%  Damage §7from §2 Undead §7mobs."
+  },
+  "WITHER_BLOOD": {
+   "reforgeName": "Withered",
+   "reforgeAbility": "§7Grants §c+1 Strength §7per §cCatacombs §7skill level you have."
+  }
+ }
+}

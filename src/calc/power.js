@@ -1,11 +1,11 @@
 // Боевая сводка игрока для плана «Что делать»: лист статов, удар основным мечом, EHP, готовность к этажам данжа
-// и «сколько процентов урона даст прибавка статов». Всё по данным API — значит примерно: без зелий, баффов и сетовых бонусов.
+// и «сколько процентов урона даст прибавка статов». Всё по данным API — значит примерно: без зелий, баффов и бонусов с условием.
 import { statSheet, itemStats, powerStats, tuningStats } from './stats.js';
 import { meleeHit, expectedHit, enchantBonus, ehp } from './damage.js';
 import { buildUpgrades } from '../lib/acc-upgrades.js';
 import { ACCESSORY_POWER_FACTS } from '../catalog/armor.js';
 
-import { itemType, MELEE, buildKit, bestKit, kitText } from './kit.js';
+import { itemType, MELEE, buildKit, bestKit, kitHit, kitText } from './kit.js';
 import { dungeonLoadout } from '../advisor/lib/loadouts.js';
 import { itemAccess } from './item-access.js';
 import { tx } from '../../i18n/msg.js';
@@ -128,6 +128,7 @@ export function neuForCalc(constants = {}) {
   return {
     petnums: constants.petnums || null,
     bonuses: constants.bonuses || null,
+    reforgestones: constants.reforgestones || null,
     upgrades: constants.misc?.talisman_upgrades ? upgradesOf(constants.misc.talisman_upgrades) : {},
   };
 }
@@ -156,7 +157,7 @@ export function combatSnapshot(member, constants = {}) {
     hasPet: !!(member.pets || []).find(p => p.active),
     tuning: tuningStats(member.tuning),
     neuReady: !!(neu.petnums && neu.bonuses),
-    combat: combatKitView(member, neu, combatLevel),
+    combat: combatKitView(member, neu),
   };
 }
 
@@ -167,14 +168,14 @@ const GENERIC_TARGET = { hp: 50_000_000, dps: 5000, types: [] };
  * Боевой набор игрока: лучший сет из Wardrobe, снаряжение, питомец и меч против обычного крепкого моба.
  * Нужен, чтобы статы на «Обзоре» и готовность к данжам не считались по фермерской или рыбацкой броне, надетой сейчас.
  */
-export function combatKitView(member, neu, combatLevel) {
+export function combatKitView(member, neu) {
   try {
     const kit = buildKit(member, neu);
     const r = bestKit(kit, GENERIC_TARGET);
     const b = r.best;
     if (!b) return null;
-    const st = b.stats;
-    const hit = meleeHit({ weaponDamage: b.weapon.damage, strength: st.strength, critDamage: st.crit_damage, combatLevel, enchants: enchantBonus(b.weapon.enchants || {}) });
+    const { mods, ...st } = b.stats;
+    const hit = kitHit(kit, b.stats, b.weapon);
     const sv = r.saved[0];
     const loadout = sv?.loadout?.name && sv.armor === b.armor && sv.f.dps >= b.f.dps * 0.85 ? sv.loadout.name : null;
     // EHP в данже: данж-сет (по частям Wither) со снаряжением и питомцем боевого набора

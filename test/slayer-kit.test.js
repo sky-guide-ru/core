@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { weaponTypeBonus, armorVs, setName, buildKit, bestKit, kitText, bowProps, bowShotsPerSecond, fight } from '../src/calc/kit.js';
+import { weaponTypeBonus, wornGear, setName, buildKit, bestKit, kitText, bowProps, bowShotsPerSecond, fight } from '../src/calc/kit.js';
 import { slayerPlan } from '../src/calc/slayer-ready.js';
 import { SLAYER_BOSSES, slayerDamageRule } from '../src/calc/slayer-bosses.js';
 import { combatKitView } from '../src/calc/power.js';
@@ -46,11 +46,11 @@ function near(a, b, eps = 1e-9) { assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${
 
 test('сетовый бонус Final Destination и Bulwark — против Endermen', () => {
   const fd = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `FINAL_DESTINATION_${s}`, lore: ['§7Piece Bonus: Enderman Bulwark', '§7Kill Endermen to accumulate defense', '§7Piece Bonus: §a+120'] }));
-  const vs = armorVs(fd);
-  assert.equal(vs.ender.mult, 1);
-  assert.equal(vs.ender.stats.ferocity, 200);
-  assert.equal(vs.ender.stats.defense, 480);
-  assert.deepEqual(armorVs(fd.slice(0, 3)).ender.stats, { defense: 360 }, 'без полного сета — только Bulwark');
+  const bulwark = n => Array(n).fill({ name: 'Enderman Bulwark', vs: ['ender'], stats: { defense: 120 } });
+  const [full, ...pieces] = wornGear(fd).fx;
+  assert.deepEqual([full.name, full.vs, full.add, full.stats.ferocity], ['Vivacious Darkness', ['ender'], 100, 200]);
+  assert.deepEqual(pieces, bulwark(4));
+  assert.deepEqual(wornGear(fd.slice(0, 3)).fx, bulwark(3), 'без полного сета — только Bulwark');
 });
 
 test('название сета по id частей, Wither вперемешку', () => {

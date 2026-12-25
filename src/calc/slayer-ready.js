@@ -1,6 +1,6 @@
 // Готовность к тирам слееров по статам игрока: в чём идти, за сколько убьёшь босса, сколько продержишься,
 // какой тир выгоднее всего фармить. Основа — buildKit/bestKit (kit.js) и таблица боссов (slayer-bosses.js).
-import { SLAYER_BOSSES, BLAZE_DAGGERS, tierNeeds, slayerDamageRule } from './slayer-bosses.js';
+import { SLAYER_BOSSES, DAGGER_LINES, tierNeeds, slayerDamageRule } from './slayer-bosses.js';
 import { bestKit } from './kit.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -12,13 +12,21 @@ export const PROVEN_KILLS = 5;
 // Время на босса вне боя: квест, набить Combat XP для спавна, дорога. Почти не растёт с тиром,
 // поэтому на старших тирах опыт в час растёт почти как опыт за босса (Revenant: спавн T4 4 800, T5 6 000 Combat XP).
 const OVERHEAD_SEC = 60;
-// Модель без зелий и сетовых бонусов завышает время боя. Тир, который игрок уже фармит, обычно падает за 10–20 с
+// Модель без зелий и бонусов с условием завышает время боя. Тир, который игрок уже фармит, обычно падает за 10–20 с
 const PROVEN_TTK_CAP = 15;
 // Шанс победы по оценке, пока своих попыток на тире нет
 const P_WIN = { proven: 0.97, easy: 0.95, ok: 0.85, hard: 0.5, no: 0.15 };
 const RANK = { no: 0, hard: 1, ok: 2, easy: 3 };
 const worse = (a, b) => (RANK[a] <= RANK[b] ? a : b);
-const DAGGER_IDS = new Set(Object.keys(BLAZE_DAGGERS));
+
+/**
+ * Пары кинжалов игрока: { …первый, pair: [Ashen и Auric, Spirit и Crystal] }. Hellion Shield каждые 8 ударов меняет Attunement по кругу
+ * Ashen → Spirit → Auric → Crystal (вики, Inferno Demonlord), поэтому удары делятся между двумя линейками поровну, а один кинжал половину боя бесполезен.
+ */
+const daggerPairs = weapons => {
+  const [first, second] = DAGGER_LINES.map(l => weapons.filter(w => l.ids.includes(String(w.id).replace(/^STARRED_/, ''))));
+  return first.flatMap(x => second.map(y => ({ ...x, name: tx`${x.name} и ${y.name}`, pair: [x, y] })));
+};
 
 // Пары кинжалов Blaze-слеера по ступеням (NEU): урон, статы, средний бонус против Infernal у пары
 // (кинжалы меняют по цвету щита, поэтому бьёшь то одним, то другим), рецепт и требование уровня.
@@ -32,7 +40,7 @@ export const DAGGER_PAIRS = [
 ];
 /** Какая пара кинжалов нужна под тир Blaze: T2 — первая, T3 — вторая, T4 — третья */
 export const daggerPairFor = tier => DAGGER_PAIRS[Math.min(DAGGER_PAIRS.length - 1, Math.max(0, tier - 2))];
-const fakeDagger = p => ({ id: p.ids[0], name: p.names, type: 'DAGGER', damage: p.damage, stats: { ...p.stats }, enchants: {}, vs: { infernal: p.vs }, hypo: true });
+const fakeDagger = p => ({ id: p.ids[0], name: p.names, type: 'DAGGER', kind: 'melee', damage: p.damage, stats: { ...p.stats }, enchants: {}, vs: { infernal: p.vs }, fx: [], hypo: true });
 
 export const maxKilledTier = sl => Math.max(0, ...Object.entries(sl?.kills || {}).filter(([, k]) => k > 0).map(([t]) => Number(t)));
 
@@ -53,25 +61,26 @@ export function slayerPlan(member, key, kit, bossXp) {
   const pre = PREREQ[key];
   const prereq = !pre || maxKilledTier(member?.slayers?.[pre[0]]) >= pre[1] ? null : { slayer: pre[0], tier: pre[1] };
   const rule = slayerDamageRule(key);
+  const armed = rule?.daggerFromTier ? { ...kit, weapons: daggerPairs(kit.weapons) } : null;
   const raw = boss.tiers.map((t, i) => {
     const T = i + 1;
     const need = tierNeeds(key, T);
     const needLevel = Math.max(need.slayer, t.dagger ? 2 : 0);
     const needCombat = need.combat;
     const open = !prereq && T <= top + 1 && level >= needLevel && (kit.combatLevel || 0) >= needCombat;
-    const target = { ...t, types: boss.types, arrows: rule?.arrows || 'none', ...(rule?.ferocityMult != null ? { ferocityMult: rule.ferocityMult } : {}) };
-    const r = bestKit(kit, target, { daggerIds: DAGGER_IDS });
+    const target = { ...t, types: [...boss.types, 'slayer'], arrows: rule?.arrows || 'none', place: rule?.place, timeLimit: rule?.timeLimit, ...(rule?.ferocityMult != null ? { ferocityMult: rule.ferocityMult } : {}) };
+    const r = bestKit(t.dagger ? armed : kit, target);
     const kills = sl.kills?.[T] || 0, attempts = sl.attempts?.[T] || 0;
-    // Нет кинжала — считаем, как пойдёт бой, когда нужная пара появится: какая броня и питомец к ней
+    // Нет пары кинжалов — считаем, как пойдёт бой, когда она появится: какая броня и питомец к ней
     let hypo = null;
     if (r.weaponless && t.dagger) {
       const pair = daggerPairFor(T);
-      const h = bestKit({ ...kit, weapons: [fakeDagger(pair)] }, target, { daggerIds: new Set([pair.ids[0]]) });
+      const h = bestKit({ ...kit, weapons: [fakeDagger(pair)] }, target);
       if (h.best) hypo = { pair, best: h.best };
     }
     return { tier: T, hp: t.hp, xp: bossXp?.[i] || 0, open, needLevel, needCombat, dagger: !!t.dagger, kills, attempts, model: r.weaponless ? 'no-weapon' : r.best?.verdict || 'no', best: r.best, saved: r.saved, hypo };
   });
-  // Модель без зелий, сетовых бонусов и лечения занижает силу игрока. Поэтому тир, где уже есть победы, — «проходишь»,
+  // Модель без зелий, лечения и бонусов с условием занижает силу игрока. Поэтому тир, где уже есть победы, — «проходишь»,
   // а следующий оцениваем относительно него: во сколько раз дольше бой и во сколько раз быстрее умираешь.
   // Победы засчитываются, даже если оружия для тира не видно (кинжалы в закрытом API, продал и т. п.):
   // тогда опорой для сравнения служит расчёт с парой кинжалов этого тира.

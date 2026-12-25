@@ -1,0 +1,195 @@
+// Бонусы боя: тексты игры (NEU, fixtures/neu-combat.json) и факты справочника → прибавки → удар и бой.
+// Ожидаемые числа посчитаны вручную по вики Damage Calculation, рядом — откуда каждое.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { armorEffects, petEffects, petStatParts, reforgeEffects, enchantVs, mobTypeOf } from '../src/catalog/combat-effects.js';
+import { applyEffects, petStats, statSheet } from '../src/calc/stats.js';
+import { enchantBonus, enchantProc } from '../src/calc/damage.js';
+import { weaponTypeBonus, weaponEffects, wornGear, comboStats, fight, bestKit, buildKit, verdict } from '../src/calc/kit.js';
+import { slayerPlan } from '../src/calc/slayer-ready.js';
+import { upgradeHints } from '../src/calc/kit-detail.js';
+
+const NEU = JSON.parse(fs.readFileSync(new URL('./fixtures/neu-combat.json', import.meta.url)));
+const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);
+const set = (id, slots = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS']) => slots.map(s => ({ id: `${id}_${s}` }));
+const names = l => l.map(e => e.name);
+
+test('бонус оружия против своего типа мобов — из текста игры', () => {
+  const vs = id => Object.fromEntries(Object.entries(weaponTypeBonus(NEU.weapons[id])).map(([k, v]) => [k, Math.round(v * 100) / 100]));
+  assert.deepEqual(vs('UNDEAD_SWORD'), { undead: 1 });
+  assert.deepEqual(vs('REAPER_SWORD'), { undead: 2 }, 'Reaper Falchion ×3');
+  assert.deepEqual(vs('AXE_OF_THE_SHREDDED'), { undead: 2.5 }, 'Halberd of the Shredded ×3,5');
+  assert.deepEqual(vs('TARANTULA_FANG'), { arthropod: 2 });
+  assert.deepEqual(vs('STING'), { arthropod: 3 });
+  assert.deepEqual(vs('ATOMSPLIT_KATANA'), { ender: 3 });
+  assert.deepEqual(vs('HEARTFIRE_DAGGER'), { infernal: 1, wither: 0.5 }, 'Pyrochaos: ×2 по Infernal, ×1,5 по Wither');
+  assert.deepEqual(vs('HEARTMAW_DAGGER'), { infernal: 2.5, skeletal: 1 }, 'Deathripper: ×3,5 и ×2');
+  assert.deepEqual(vs('LIVID_DAGGER'), {});
+  assert.deepEqual(vs('ASPECT_OF_THE_DRAGON'), {});
+});
+
+test('прочие свойства оружия: Soulcry, меньше урона от Endermen, всегда крит, Pack Mentality', () => {
+  const katana = weaponEffects(NEU.weapons.ATOMSPLIT_KATANA);
+  assert.deepEqual(katana.find(e => e.taken), { name: 'Weapon', vs: ['ender'], taken: 12 });
+  // +400 Ferocity на 4 с раз в 4 с, 200 маны — 50 маны в секунду
+  assert.deepEqual(katana.find(e => e.name === 'Soulcry'), { name: 'Soulcry', vs: ['ender'], stats: { ferocity: 400 }, mana: 50 });
+  assert.ok(weaponEffects(NEU.weapons.STING).some(e => e.stats?.crit_chance === 100));
+  const pack = weaponEffects(NEU.weapons.POOCH_SWORD).find(e => e.name === 'Pack Mentality');
+  assert.equal(pack.wearing, 'Bite Proof');
+  assert.deepEqual(weaponEffects(NEU.weapons.LIVID_DAGGER), []);
+});
+
+test('чары: по типу босса, по Health и средняя доля молний', () => {
+  assert.deepEqual(['undead', 'arthropod', 'ender', 'infernal', 'animal'].map(enchantVs), ['smite', 'bane_of_arthropods', 'ender_slayer', 'smoldering', null]);
+  near(enchantBonus({ sharpness: 6, smite: 7 }, { types: ['undead'] }), 0.9);
+  near(enchantBonus({ sharpness: 6, smite: 7 }, { types: ['ender'] }), 0.4);
+  // чара типа работает и на луке, Sharpness — только на мече
+  near(enchantBonus({ power: 7, ender_slayer: 6, sharpness: 7 }, { types: ['ender'] }, 'bow'), 1.05);
+  // Giant Killer VI: 0,9% за каждый % Health сверх твоего, не больше 45%; без цели не считается
+  near(enchantBonus({ giant_killer: 6 }, { hp: 1e6 }, 'melee', 2000), 0.45);
+  near(enchantBonus({ giant_killer: 6 }, { hp: 2200 }, 'melee', 2000), 0.09);
+  assert.equal(enchantBonus({ giant_killer: 6 }), 0);
+  // Execute V: 1% за каждый % потерянного Health — в среднем за бой 50%
+  near(enchantBonus({ execute: 5 }, { hp: 1e6 }), 0.5);
+  near(enchantProc({ thunderlord: 6 }), 0.5 / 3);
+  assert.equal(mobTypeOf('Endermen'), 'ender');
+});
+
+test('бонусы сетов: полный сет, часть сета, чужой моб, младший тир', () => {
+  assert.equal(armorEffects(set('FINAL_DESTINATION')).find(e => e.name === 'Vivacious Darkness').stats.ferocity, 200);
+  assert.deepEqual(armorEffects(set('FINAL_DESTINATION').slice(0, 3)), [], 'три части — бонуса нет');
+  assert.equal(armorEffects(set('REAPER', ['CHESTPLATE', 'LEGGINGS', 'BOOTS'])).find(e => e.others)?.others, 0.01, 'Reaper Armor: по остальным мобам 1% урона');
+  // Primordial: бонус с двух частей, за каждую часть (раз в 3 удара +50%)
+  near(armorEffects(set('PRIMORDIAL').slice(1, 3)).find(e => e.name === 'Octodexterity').add, 2 * 50 / 3, 1e-9);
+  // Terror: проценты за стак — по младшему тиру (вики Terror Armor): 3 части, Hot и Burning → Hot 5,5% × 10
+  const mixed = [{ id: 'HOT_TERROR_HELMET' }, { id: 'BURNING_TERROR_CHESTPLATE' }, { id: 'BURNING_TERROR_LEGGINGS' }];
+  assert.deepEqual(armorEffects(mixed).map(e => [e.name, e.with, e.add]), [['Hydra Strike', 'bow', 55]]);
+  assert.equal(armorEffects(set('BURNING_CRIMSON'))[0].stats.ferocity, 10);
+});
+
+test('reforge: прибавка за уровень Catacombs и проценты', () => {
+  const by = (reforge, cata) => reforgeEffects([{ id: 'X', reforge }], NEU.reforgestones, cata);
+  assert.deepEqual(by('ancient', 40), [{ name: 'Ancient', stats: { crit_damage: 40 } }]);
+  assert.deepEqual(by('withered', 24), [{ name: 'Withered', stats: { strength: 24 } }]);
+  assert.deepEqual(by('renowned', 0), [{ name: 'Renowned', boost: 1 }]);
+  assert.deepEqual(by('perfect', 0), [{ name: 'Perfect', pct: { defense: 2 } }]);
+  assert.deepEqual(by('fabled', 0), [{ name: 'Fabled', crit: 7.5 }], 'крит сильнее на 0–15%, в среднем на 7,5%');
+  assert.deepEqual(by('fierce', 40), [], 'без способности');
+  assert.deepEqual(by('coldfused', 40), [], 'только с питомцем Wisp — не считаем');
+});
+
+test('питомцы: перк по числам petnums, вещь на питомце, яйцо Golden Dragon', () => {
+  const pet = (type, level, o = {}) => ({ type, tier: 'LEGENDARY', level, ...o });
+  const dragon = petEffects(pet('ENDER_DRAGON', 100), NEU.petnums);
+  assert.deepEqual(dragon.map(e => e.name), ['End Strike', 'One With The Dragon', 'Superior']);
+  assert.equal(dragon[0].add, 200);
+  assert.deepEqual(names(petEffects(pet('ENDER_DRAGON', 100, { tier: 'EPIC' }), NEU.petnums)), ['End Strike', 'One With The Dragon'], 'у Epic нет Superior');
+  // Crochet Tiger Plushie: +35 Attack Speed игроку
+  assert.equal(petStats(pet('TIGER', 100, { heldItem: 'CROCHET_TIGER_PLUSHIE' }), NEU.petnums).attack_speed, 35);
+  // Golden Dragon: до 100 уровня — яйцо без статов; дальше уровни 101–200, +15 Strength за цифру Gold Collection, Antique Remedies ×1,8 к Strength питомца
+  assert.deepEqual(petStats(pet('GOLDEN_DRAGON', 99), NEU.petnums), {});
+  assert.deepEqual(petEffects(pet('GOLDEN_DRAGON', 99), NEU.petnums), []);
+  const rich = { collections: { GOLD_INGOT: 250_000_000 }, bank: 300_000_000 };
+  const parts = petStatParts(pet('GOLDEN_DRAGON', 200, { heldItem: 'ANTIQUE_REMEDIES' }), NEU.petnums, rich);
+  assert.deepEqual(parts.own, { attack_speed: 50, strength: 50 + 9 * 15 }, 'цифр не больше 9 (100 млн)');
+  near(parts.held.strength, 185 * 0.8);
+  near(petEffects(pet('GOLDEN_DRAGON', 200), NEU.petnums, rich).find(e => e.name === 'Legendary Treasure').add, 300 * 0.25);
+});
+
+test('порядок прибавок: статы, затем проценты вместе, затем стат из стата', () => {
+  const s = { strength: 100, crit_damage: 100, defense: 500, health: 1000, speed: 100 };
+  const m = applyEffects(s, { lists: [[{ name: 'A', stats: { strength: 20 } }, { name: 'B', boost: 5 }], [{ name: 'C', boost: 1 }], [{ name: 'D', boost: 10, vs: ['ender'] }], [{ name: 'E', times: 1.05 }, { name: 'F', add: 30 }]], target: { types: ['ender'], hp: 1 }, kind: 'melee' });
+  near(s.strength, 120 * 1.16); // проценты складываются: 5 + 1 + 10
+  assert.equal(s.speed, 100, 'Speed не входит в Combat Stats');
+  near(m.times, 1.05); assert.equal(m.add, 30);
+  // Mastiff: Defense не выше 300, каждые 2 Defense — 1 Crit Damage, каждые 20 Crit Damage — 1% Health, до 40%
+  const w = { crit_damage: 200, defense: 500, health: 1000 };
+  applyEffects(w, { lists: [armorEffects(set('MASTIFF'))], target: { types: ['undead'], hp: 1 }, kind: 'melee' });
+  assert.deepEqual([w.defense, w.crit_damage], [300, 350]); near(w.health, 1000 * 1.175);
+});
+
+test('лист статов: постоянные бонусы входят, а средние по бою и бонусы против мобов — нет', () => {
+  const lore = ['§7Strength: §c+100', '§6§lLEGENDARY BOOTS'];
+  const m = (id, extra = {}) => ({ dungeons: { catacombs: { level: 30 } }, inv: { armor: ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `${id}_${s}`, lore, ...extra })) } });
+  near(statSheet(m('SUPERIOR_DRAGON')).total.strength, 420);
+  near(statSheet(m('REAPER')).total.strength, 400, 1e-9);
+  const ancient = statSheet(m('NONE', { reforge: 'ancient' }), { neu: { reforgestones: NEU.reforgestones } });
+  near(ancient.total.crit_damage, 50 + 4 * 30);
+  assert.ok(ancient.sources.some(s => s.key === 'bonus:Ancient' && s.stats.crit_damage === 120));
+});
+
+// Игрок с оружием на каждого босса: статы вещей — как в игре
+const SL = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
+const gear = (id, rows) => SL.map(s => ({ id: `${id}_${s}`, name: `${id} ${s}`, lore: [...rows, `§6§lLEGENDARY ${s}`] }));
+const weapon = (id, enchants = {}) => ({ id, uuid: id, name: id, lore: NEU.weapons[id], enchants });
+function fighter(weapons, o = {}) {
+  return {
+    skills: { combat: { level: 50 } }, dungeons: { catacombs: { level: 40 }, floors: { 7: 1 } }, crimson: { kuudra: { infernal: 1 } },
+    slayers: Object.fromEntries(['zombie', 'spider', 'wolf', 'enderman', 'blaze'].map(k => [k, { level: 9, kills: {}, attempts: {} }])), pets: o.pets || [],
+    inv: { armor: o.armor || gear('NONE', ['§7Health: §a+300', '§7Defense: §a+200', '§7Strength: §c+50']), equipment: [], wardrobeSets: [], equipmentSets: [], loadouts: [], inventory: weapons, enderChest: [], backpacks: {} },
+  };
+}
+const neu = { petnums: NEU.petnums, reforgestones: NEU.reforgestones };
+const pick = (m, key, T) => slayerPlan(m, key, buildKit(m, neu), []).tiers[T - 1];
+
+test('у каждого босса своё оружие, а не один меч на всех', () => {
+  const E = { sharpness: 6, smite: 6, bane_of_arthropods: 6, ender_slayer: 6 };
+  const m = fighter(['ASPECT_OF_THE_DRAGON', 'AXE_OF_THE_SHREDDED', 'STING', 'POOCH_SWORD', 'ATOMSPLIT_KATANA'].map(id => weapon(id, E)));
+  assert.deepEqual(['zombie', 'spider', 'wolf', 'enderman'].map(k => pick(m, k, 4).best.weapon.id), ['AXE_OF_THE_SHREDDED', 'STING', 'POOCH_SWORD', 'ATOMSPLIT_KATANA']);
+});
+
+test('Blaze T2+: половина ударов каждым кинжалом, одного кинжала мало', () => {
+  const both = fighter([weapon('HEARTFIRE_DAGGER'), weapon('HEARTMAW_DAGGER'), weapon('ASPECT_OF_THE_DRAGON')]);
+  const t = pick(both, 'blaze', 2), c = t.best;
+  assert.deepEqual(c.weapon.pair.map(w => w.id), ['HEARTFIRE_DAGGER', 'HEARTMAW_DAGGER']);
+  // одинаковые статы, множители ×2 и ×3,5 — средний ×2,75
+  const kit = buildKit(both, neu), one = id => { const w = kit.weapons.find(x => x.id === id), tg = { hp: 1e6, dps: 1, types: ['infernal'], dagger: true }; return fight(kit, comboStats(kit, c.armor, c.equip, c.pet, w, tg), w, tg); };
+  near(c.f.avg / one('HEARTFIRE_DAGGER').avg, 2.75 / 2, 0.001);
+  assert.equal(t.hypo, null);
+  const single = pick(fighter([weapon('HEARTFIRE_DAGGER'), weapon('ASPECT_OF_THE_DRAGON')]), 'blaze', 2);
+  assert.equal(single.verdict, 'no-weapon');
+  assert.equal(single.hypo.pair.ids[1], 'MAWDUST_DAGGER');
+  // подсказка чары — по обоим кинжалам: у второго Smoldering VI нет
+  const done = (id, enchants) => ({ item: { ...weapon(id, enchants), reforge: 'fabled', hpb: 10 } });
+  const hints = second => upgradeHints({ weapon: { pair: [done('HEARTFIRE_DAGGER', { smoldering: 6 }), done('HEARTMAW_DAGGER', second)] } }, { types: ['infernal'] });
+  assert.ok(hints({}).some(h => /^Smoldering VI/.test(h)));
+  assert.ok(!hints({ smoldering: 6 }).some(h => /^Smoldering VI/.test(h)));
+});
+
+test('босс исчезает через 3–4 минуты: более долгий бой — не победа', () => {
+  const f = { ttk: 200, survive: 100 };
+  assert.equal(verdict(f, { timeLimit: 180 }), 'no');
+  assert.equal(verdict(f, { timeLimit: 240 }), 'hard');
+  assert.equal(verdict(f, {}), 'hard', 'Inferno Demonlord: срок на вики не указан');
+});
+
+test('Attack Speed и лук: пауза берётся из карточки, а не из лора своей вещи', () => {
+  const fast = NEU.weapons.TERMINATOR.map(l => l.replace(/0\.5s/, '0.25s')); // своя вещь при 100 Attack Speed
+  const m = fighter([{ id: 'TERMINATOR', uuid: 't', name: 'Terminator', enchants: {}, lore: fast }]);
+  const bow = items => buildKit(m, { ...neu, items }).weapons[0].bow;
+  assert.equal(bow(new Map([['TERMINATOR', { lore: NEU.weapons.TERMINATOR }]])).cooldown, 0.5);
+  assert.equal(bow(undefined).cooldown, 0.5, 'карточки нет — обычная пауза Shortbow');
+});
+
+test('бой с Voidgloom T4 вручную: Atomsplit Katana, Final Destination, Ender Dragon', () => {
+  const m = fighter([weapon('ATOMSPLIT_KATANA', { sharpness: 6, ender_slayer: 7, giant_killer: 6, execute: 5, thunderlord: 6 })],
+    { armor: gear('FINAL_DESTINATION', ['§7Health: §a+300', '§7Defense: §a+100', '§7Intelligence: §b+100']), pets: [{ type: 'ENDER_DRAGON', tier: 'LEGENDARY', level: 100, active: true, uid: 'd' }] });
+  const c = pick(m, 'enderman', 4).best, W = 305, up = 1.1; // Atomsplit: 305 Damage, 100 Strength, 50 Crit Damage, 300 Intelligence; Superior +10%
+  const strength = (100 + 50 + 30) * up, cd = (50 + 50 + 50) * up, cc = (30 + 10) * up / 100; // питомец +50 Strength, +50 Crit Damage, +10 Crit Chance; сет +30 Strength
+  const sum = 1 + 0.04 * 50 + 0.4 + 0.5 + 0.45 + 0.5 /* Execute */ + 1 /* Vivacious Darkness */ + 2 /* End Strike */;
+  const hit = (5 + W) * (1 + strength / 100) * sum * 4 * (1 - cc + cc * (1 + cd / 100)) * (1 + 0.5 / 3);
+  near(c.f.avg / hit, 1, 1e-4);
+  // Attack Speed 20 × 1,1 = 22 → round(10 / 1,22) = 8 тиков; Soulcry: 50 маны в секунду, а есть 2% запаса в секунду и сам запас на 240 с
+  const mana = 100 + c.stats.intelligence, soulcry = 400 * Math.min(1, mana * (0.02 + 1 / 240) / 50), ferocity = (200 + soulcry) * up;
+  near(c.f.dps / (hit * 20 / 8 * (1 + ferocity / 100 / 4)), 1, 1e-4);
+  near(c.f.ttk, 210e6 / c.f.dps + 300 / (2.5 * (1 + ferocity / 100)), 0.01);
+});
+
+test('надетое целиком: статы частей и бонусы; бонус по чужому мобу не даёт урона', () => {
+  const g = wornGear(gear('REAPER', ['§7Strength: §c+10']), neu, 0);
+  assert.equal(g.stats.strength, 40);
+  const kit = buildKit(fighter([weapon('ASPECT_OF_THE_DRAGON')], { armor: gear('REAPER', ['§7Strength: §c+10']) }), neu);
+  const dps = types => bestKit(kit, { hp: 1e6, dps: 1, types }).best.f.dps;
+  assert.ok(dps(['ender']) < dps(['undead']) * 0.01, 'Reaper Armor: не Undead — 1% урона');
+});

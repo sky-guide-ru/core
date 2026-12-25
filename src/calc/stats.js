@@ -194,7 +194,7 @@ export const COMBAT_STATS = ['health', 'defense', 'true_defense', 'strength', 'c
 
 /** Действует ли прибавка. Без цели (лист статов) — только то, что работает по любому мобу и без оглядки на оружие, которого нет в руке */
 const active = (e, o) => (!e.with || e.with === o.kind) && (!e.weapon || e.weapon === o.weaponId) && (!e.place || e.place === o.target?.place)
-  && (!e.attacked || o.target?.dps > 0) && (!e.vs || !!o.target?.types?.some(t => e.vs.includes(t))) && (!e.wearing || !!o.lists[0]?.some(x => x.name === e.wearing));
+  && (!e.fight || !!o.target) && (!e.attacked || o.target?.dps > 0) && (!e.vs || !!o.target?.types?.some(t => e.vs.includes(t))) && (!e.wearing || !!o.lists[0]?.some(x => x.name === e.wearing));
 
 /**
  * Добавить к статам s прибавки набора (catalog/combat-effects.js). Порядок: плоские статы, затем проценты (Superior, Renowned, Archimedes складываются
@@ -211,13 +211,13 @@ const active = (e, o) => (!e.with || e.with === o.kind) && (!e.weapon || e.weapo
  * @param {(e, stats, i) => void} [o.log]  что прибавил каждый бонус; i — номер списка
  */
 export function applyEffects(s, o) {
-  const mods = { add: 0, times: 1, taken: 1, crit: 1 }, pct = [], late = [];
+  const mods = { add: 0, times: 1, taken: 1, crit: 1 }, pct = [], late = [], spells = [];
   const gain = (e, stats, i, k = 1) => { add(s, stats, k); o.log?.(e, k === 1 ? stats : Object.fromEntries(Object.entries(stats).map(([x, v]) => [x, v * k])), i); };
   o.lists.forEach((list, i) => {
     for (const e of list || []) {
       if (!active(e, o)) { if (e.others && o.target) mods.times *= e.others; continue; }
-      // Способность за ману (Soulcry) держится, пока хватает маны: запас на весь бой и то, что восстанавливается
-      if (e.stats) gain(e, e.stats, i, e.mana ? Math.min(1, (MANA.base + (s.intelligence || 0)) * (MANA.regen + 1 / (o.target?.timeLimit || 240)) / e.mana) : 1);
+      if (e.mana) spells.push([e, i]);
+      else if (e.stats) gain(e, e.stats, i);
       if (e.petStats?.[o.pet?.type]) gain(e, o.pet.own, i, e.petStats[o.pet.type] / 100);
       if (e.undeadArmor && o.undead) gain(e, o.undead, i, e.undeadArmor / 100);
       if (e.pct || e.boost) pct.push([e, i]);
@@ -228,6 +228,11 @@ export function applyEffects(s, o) {
       if (e.crit) mods.crit *= 1 + e.crit / 100;
     }
   });
+  // Способность за ману (Soulcry) держится, пока хватает маны: запас на весь бой и то, что восстанавливается
+  for (const [e, i] of spells) {
+    const mana = MANA.base + (s.intelligence || 0) * (1 + pct.reduce((n, [x]) => n + (x.boost || 0) + (x.pct?.intelligence || 0), 0) / 100);
+    gain(e, e.stats, i, Math.min(1, mana * (MANA.regen + 1 / (o.target?.timeLimit || 240)) / e.mana));
+  }
   if (pct.length) {
     const from = { ...s };
     for (const [e, i] of pct) {

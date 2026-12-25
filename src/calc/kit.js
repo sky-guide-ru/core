@@ -232,6 +232,12 @@ export function fight(kit, stats, weapon, target, armorBonus = 0) {
   return { dps: Math.round(dps), avg: Math.round(avg), ttk, survive, ehp: ehp(health, stats.defense, stats.true_defense).normal, health: Math.round(health) };
 }
 
+/** Бой парой кинжалов: удары поровну, поэтому удар — средний, а пауза между ударами у каждого своя */
+function pairFight([x, y], target) {
+  const dps = (x.avg + y.avg) / (x.avg / x.dps + y.avg / y.dps);
+  return { ...(x.survive <= y.survive ? x : y), dps: Math.round(dps), avg: Math.round((x.avg + y.avg) / 2), ttk: target.hp / dps };
+}
+
 // Сколько секунд надо продержаться без лечения, чтобы бой считался посильным
 const needSurvive = () => 6;
 
@@ -261,15 +267,15 @@ const worth = c => c.f.survive * (c.late ? 0.1 : 1) / Math.max(c.f.ttk, 1);
  * Лучший набор против цели и как справится каждый сохранённый набор игры.
  * @param {Object} kit  buildKit
  * @param {Object} target
- * @param {{ weaponFilter?: (w) => boolean }} [o]
+ * @param {{ weaponFilter?: (w) => boolean }} [o]  оружие, где пара кинжалов — одна запись (pair: [a, b]), готовит slayer-ready.js
  * @returns {{ best, saved: Array, weaponless: boolean }}
  */
 export function bestKit(kit, target, o = {}) {
-  // Кинжалы Blaze в лоре подписаны «LEGENDARY SLAYER SWORD», не DAGGER: узнаём их только по id
-  const weapons = kit.weapons.filter(w => (target.dagger ? !!o.daggerIds?.has(w.id) : weaponAllowed(w, target)) && (!o.weaponFilter || o.weaponFilter(w)));
+  const weapons = kit.weapons.filter(w => weaponAllowed(w, target) && (!o.weaponFilter || o.weaponFilter(w)));
   if (!weapons.length) return { best: null, saved: [], weaponless: true };
+  const duel = (a, e, p, w) => fight(kit, comboStats(kit, a, e, p, w, target), w, target);
   const evalCombo = (a, e, p, w) => {
-    const f = fight(kit, comboStats(kit, a, e, p, w, target), w, target);
+    const f = w.pair ? pairFight(w.pair.map(x => duel(a, e, p, x)), target) : duel(a, e, p, w);
     return { armor: a, equip: e, pet: p, weapon: w, f, verdict: verdict(f, target), late: f.ttk > fightLimit(target) };
   };
   // Полный перебор (сеты × снаряжение × питомцы × оружие) слишком долгий, а вклады почти независимы:

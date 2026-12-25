@@ -9,7 +9,7 @@ import SLAYER_FACTS from '../catalog/data/slayer-facts.json' with { type: 'json'
 import PROGRESS_FACTS from '../catalog/data/progress-facts.json' with { type: 'json' };
 // Какой урон принимает босс (стрелы, Ferocity вне щита) — факты справочника: catalog/data/slayer-facts.json, раздел damage
 const DAMAGE_FACTS = SLAYER_FACTS.damage || {};
-/** Правила урона по боссу из справочника: { arrows: 'none'|'ender'|'all', ferocityMult?, note, wiki } */
+/** Правила боя с боссом из справочника: { arrows: 'none'|'ender'|'all', ferocityMult?, daggerFromTier?, timeLimit?, place?, note, wiki } */
 export const slayerDamageRule = key => DAMAGE_FACTS[key] || null;
 
 export const SLAYER_BOSSES = {
@@ -71,11 +71,11 @@ export const SLAYER_BOSSES = {
   },
 };
 
-/** Кинжалы Blaze-слеера и их Attunement (вики, страницы кинжалов) */
-export const BLAZE_DAGGERS = {
-  FIREDUST_DAGGER: ['Ashen', 'Auric'], BURSTFIRE_DAGGER: ['Ashen', 'Auric'], HEARTFIRE_DAGGER: ['Ashen', 'Auric'],
-  MAWDUST_DAGGER: ['Spirit', 'Crystal'], BURSTMAW_DAGGER: ['Spirit', 'Crystal'], HEARTMAW_DAGGER: ['Spirit', 'Crystal'],
-};
+/** Две линейки кинжалов Blaze-слеера по ступеням и их Attunement (вики, страницы кинжалов): под щит босса нужен кинжал из каждой */
+export const DAGGER_LINES = [
+  { attune: ['Ashen', 'Auric'], ids: ['FIREDUST_DAGGER', 'BURSTFIRE_DAGGER', 'HEARTFIRE_DAGGER'] },
+  { attune: ['Spirit', 'Crystal'], ids: ['MAWDUST_DAGGER', 'BURSTMAW_DAGGER', 'HEARTMAW_DAGGER'] },
+];
 
 /**
  * Требования тира кроме «пройди предыдущий»: уровень Combat и уровень этого слеера.
