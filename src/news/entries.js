@@ -22,6 +22,13 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-25-pet-held', date: '2026-12-25', kind: 'fix', title: 'Вещь на питомце входит в статы',
+    items: [
+      'Статы на [Обзоре](overview) учитывают вещь на питомце: Minos Relic, Antique Remedies, Crochet Tiger Plushie и другие.',
+      'Урон луков в [гайдах Slayer](guides/slayer-spider): исправлена ошибка, из-за которой Attack Speed засчитывался дважды.',
+    ],
+  },
+  {
     id: '2026-12-25-where', date: '2026-12-25', kind: 'better', title: '«Где взять» для редких вещей',
     items: [
       "На Ironman в [плане](roadmap) у вещей Shen's Auction, Garden и Rift указано, где их взять.",

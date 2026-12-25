@@ -5,10 +5,10 @@ import { statSheet, itemStats, petStats, petStatBoost, BOOSTED, CAPS } from './s
 import { meleeHit, expectedHit, enchantBonus, meleeHitsPerSecond, ehp, damageReduction } from './damage.js';
 import { armorLoadouts, witherFamily, WITHER_FAMILIES } from '../advisor/lib/loadouts.js';
 import { itemAccess } from './item-access.js';
+import { PET_TIERS } from '../lib/pet-lore.js';
 import { tx } from '../../i18n/msg.js';
 
 const strip = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '');
-const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 
 /** Тип предмета из последней строки лора: «LEGENDARY DUNGEON SWORD» → SWORD */
 export function itemType(it) {
@@ -21,15 +21,18 @@ export const MELEE = new Set(['SWORD', 'LONGSWORD', 'DAGGER']);
 /**
  * Свойства лука из его лора (текст игры): shortbow, время между выстрелами, делитель Crit Chance, бьёт ли Endermen.
  * «Shoots 3 arrows at once» в урон не берём: считаем одну стрелу за выстрел (нижняя оценка по одной цели).
+ * cooldown — пауза без Attack Speed: в лоре своей вещи игра показывает её уже ускоренной, поэтому берём из карточки (base — лор предмета в NEU),
+ * а без карточки — не меньше 0,5 с, обычной паузы Shortbow.
  */
-export function bowProps(lore = []) {
+export function bowProps(lore = [], base = null) {
   const text = lore.map(strip).join('\n');
-  const cd = text.match(/Shot Cooldown: (\d+(?:\.\d+)?)s/);
+  const pause = t => Number(t.match(/Shot Cooldown: (\d+(?:\.\d+)?)s/)?.[1]) || 0;
   const div = text.match(/Divides your .{0,12}Crit Chance by (\d+)/);
-  return { short: /Shortbow: Instantly shoots/i.test(text), cooldown: cd ? Number(cd[1]) : 0.5, critDiv: div ? Number(div[1]) : 1, ender: /Can damage endermen/i.test(text) };
+  return { short: /Shortbow: Instantly shoots/i.test(text), cooldown: pause((base || []).map(strip).join('\n')) || Math.max(0.5, pause(text)), critDiv: div ? Number(div[1]) : 1, ender: /Can damage endermen/i.test(text) };
 }
 /**
- * Выстрелов в секунду. Shortbow: пауза ceil(тики паузы / (1 + Attack Speed/100)) тиков (вики, Bonus Attack Speed — работает на стрелы вне Dungeons).
+ * Выстрелов в секунду. Shortbow: пауза ceil(тики паузы / (1 + Attack Speed/100)) тиков (вики, Attack Speed → Shortbows; пороги проверены в игре 30.05.2024).
+ * Таблицы Fire Rate на страницах Terminator, Juju и Artisanal Shortbow (предел с 67 Attack Speed) — август 2021, до правки стрельбы 12.09.2023: им не верить.
  * Обычный лук: полный урон только с полного натяжения, около 1 выстрела в секунду.
  */
 export function bowShotsPerSecond(bow, attackSpeed) {
@@ -114,7 +117,7 @@ function petLabel(p) {
 /**
  * Всё, из чего игрок собирает боевой набор: база без брони/снаряжения/питомца, сеты, снаряжение, питомцы, оружие, сохранённые наборы.
  * @param {Object} member
- * @param {Object} neu  { petnums, bonuses, upgrades } (neuForCalc)
+ * @param {Object} neu  { petnums, bonuses, upgrades } (neuForCalc) и items — предметы NEU (пауза лука без Attack Speed)
  */
 export function buildKit(member, neu = {}) {
   const inv = member?.inv || {};
@@ -158,7 +161,7 @@ export function buildKit(member, neu = {}) {
     .filter(p => { const k = p.uid || tx`${p.type}:${p.tier}:${p.exp}`; if (seenPet.has(k)) return false; seenPet.add(k); return true; })
     .sort((a, b) => Number(b.active) - Number(a.active) || PET_TIERS.indexOf(b.tier) - PET_TIERS.indexOf(a.tier) || (b.level || 0) - (a.level || 0))
     .slice(0, 16)
-    .map(p => ({ pet: p, uid: p.uid, label: petLabel(p), stats: petStats(p, neu.petnums), boost: petStatBoost(p) }));
+    .map(p => ({ pet: p, uid: p.uid, label: petLabel(p), stats: petStats(p, neu.petnums, member), boost: petStatBoost(p) }));
   pets.push({ pet: null, uid: null, label: 'без питомца', stats: {}, boost: 0 });
 
   const pool = [...(inv.inventory || []), ...(inv.enderChest || []), ...(inv.vault || []), ...Object.values(inv.backpacks || {}).flat()];
@@ -173,7 +176,7 @@ export function buildKit(member, neu = {}) {
     const damage = st.damage || 0;
     if (!damage) continue;
     delete st.damage;
-    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(type === 'BOW' ? { bow: bowProps(it.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), item: it });
+    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(type === 'BOW' ? { bow: bowProps(it.lore, neu.items?.get?.(it.id)?.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), item: it });
   }
   return { member, base: base.total, armors, equips, pets, weapons, saved, blocked, combatLevel: member?.skills?.combat?.level || 0 };
 }

@@ -63,6 +63,12 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 - `data/npc-facts.json`: `event` у NPC (Oringo — Traveling Zoo) → у его `npc_shop` `where: event:…` и `condition`.
 - Способ с `modes` (дроп мобов Stranded: `['island']`) доступен только этим режимам: его отдаёт `sourcesFor` только им, в путь добычи и этап он не идёт.
 
+## Статы питомца (с 0.5.137)
+- `data/pet-facts.json`: `heldItems` — вещь на питомце (`stats` игроку, `pct` к стату питомца, `all` ко всем его статам; тексты NEU), `combat` — перки, которые меняют статы питомца
+  (Shining Scales у Golden Dragon — за цифры Gold Collection, Tyrant у T-Rex — статы от вещи). Новая вещь на питомца — сюда, в `calc/` её не вписывать.
+- `combat-effects.js` `petStatParts` отдаёт свои статы питомца и прибавку вещи, складывает их `petStats` (`calc/stats.js`). Числа по уровню и редкость — `lib/pet-lore.js`: `petNumbers`
+  (Golden, Jade и Rose Dragon растут с 101 по 200 уровень, до 100-го это яйцо без статов), `petTier` (Tier Boost).
+
 ## Живые цены
 `priceCard(id, catalog, { info })` — `info` = `priceInfo` из `src/prices.js`. Рынок, тренд, NPC, себестоимость крафта (глубина 2), цена звёзд и слотов гемов.
 

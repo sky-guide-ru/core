@@ -148,5 +148,142 @@
  "npcWhere": {
   "BEA": "Bea в Pet Care (Hub)",
   "ANGLER_MARVIN": "Angler Marvin в Fishing Outpost (Hub)"
+ },
+ "$combat": "Перки питомцев, которые меняют его статы (тексты NEU, 25.12.2026). «{0}», «{1}»… — номер числа перка в NEU petnums (otherNums): само число зависит от редкости и уровня. heldStats — % к Combat Stats от вещи на питомце; collection и perDigit — за каждую цифру числа в коллекции (не больше cap).",
+ "combat": {
+  "GOLDEN_DRAGON": [
+   {
+    "perk": "Shining Scales",
+    "collection": "GOLD_INGOT",
+    "cap": 100000000,
+    "perDigit": {
+     "strength": 15
+    }
+   }
+  ],
+  "TYRANNOSAURUS": [
+   {
+    "perk": "Tyrant",
+    "heldStats": "{2}"
+   }
+  ]
+ },
+ "$heldItems": "Вещь на питомце: stats — статы игроку, pct — % к этому стату самого питомца, all — % ко всем статам питомца (тексты NEU, 25.12.2026). Tier Boost (редкость выше) — lib/pet-lore.js, petTier. Не считаем: Reaper Gem (8 Ferocity на 5 с после убийства), Unalloyed Speed (потолок Speed +50), Fortune и Mining Speed.",
+ "heldItems": {
+  "ANTIQUE_REMEDIES": {
+   "pct": {
+    "strength": 80
+   }
+  },
+  "HEPHAESTUS_REMEDIES": {
+   "pct": {
+    "strength": 100
+   }
+  },
+  "PET_ITEM_BIG_TEETH_COMMON": {
+   "stats": {
+    "crit_chance": 5
+   }
+  },
+  "BIGGER_TEETH": {
+   "stats": {
+    "crit_chance": 10
+   }
+  },
+  "CROCHET_TIGER_PLUSHIE": {
+   "stats": {
+    "attack_speed": 35
+   }
+  },
+  "HEPHAESTUS_PLUSHIE": {
+   "stats": {
+    "attack_speed": 50
+   }
+  },
+  "DWARF_TURTLE_SHELMET": {
+   "stats": {
+    "true_defense": 10
+   }
+  },
+  "HEPHAESTUS_SHELMET": {
+   "stats": {
+    "true_defense": 20
+   }
+  },
+  "PET_ITEM_IRON_CLAWS_COMMON": {
+   "pct": {
+    "crit_damage": 40,
+    "crit_chance": 40
+   }
+  },
+  "GOLD_CLAWS": {
+   "pct": {
+    "crit_damage": 50,
+    "crit_chance": 50
+   }
+  },
+  "MINOS_RELIC": {
+   "all": 33.3
+  },
+  "HEPHAESTUS_RELIC": {
+   "all": 50
+  },
+  "PET_ITEM_HARDENED_SCALES_UNCOMMON": {
+   "stats": {
+    "defense": 25
+   }
+  },
+  "REINFORCED_SCALES": {
+   "stats": {
+    "defense": 40
+   }
+  },
+  "PET_ITEM_SHARPENED_CLAWS_UNCOMMON": {
+   "stats": {
+    "crit_damage": 15
+   }
+  },
+  "SERRATED_CLAWS": {
+   "stats": {
+    "crit_damage": 25
+   }
+  },
+  "PET_ITEM_SPOOKY_CUPCAKE": {
+   "stats": {
+    "strength": 30,
+    "speed": 20
+   }
+  },
+  "PET_ITEM_TEXTBOOK": {
+   "pct": {
+    "intelligence": 100
+   }
+  },
+  "MAGIC_FOR_PETS": {
+   "stats": {
+    "speed": 20,
+    "intelligence": 50
+   }
+  },
+  "PET_ITEM_SADDLE": {
+   "stats": {
+    "speed": 30
+   }
+  },
+  "PET_ITEM_FLYING_PIG": {
+   "stats": {
+    "speed": 20
+   }
+  },
+  "WASHED_UP_SOUVENIR": {
+   "stats": {
+    "sea_creature_chance": 5
+   }
+  },
+  "HEPHAESTUS_SOUVENIR": {
+   "stats": {
+    "sea_creature_chance": 10
+   }
+  }
  }
 }

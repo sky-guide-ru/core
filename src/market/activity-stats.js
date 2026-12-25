@@ -12,6 +12,7 @@ import { TREES } from '../guides/trees/data.js';
 import { calc, activeNodes, disabledNodes } from '../guides/trees/index.js';
 import { tx } from '../../i18n/msg.js';
 import { PET_TIERS } from '../nbt.js';
+import { petTier } from '../lib/pet-lore.js';
 import FACTS from '../catalog/data/mining-facts.json' with { type: 'json' };
 
 export const MINING_FACTS = FACTS;
@@ -122,9 +123,7 @@ function lapidary(it) {
 /** Перки питомца с условием (вне статов NEU): [{ stat, value, zone?, drill?, label }]. */
 export function petPerks(pet) {
   const f = pet?.type && FACTS.petPerks[pet.type];
-  // Tier Boost поднимает редкость, как в petStats (calc/stats.js)
-  const tier = pet?.heldItem === 'PET_ITEM_TIER_BOOST' ? PET_TIERS[Math.min(PET_TIERS.indexOf(pet.tier) + 1, PET_TIERS.length - 1)] : pet?.tier;
-  const per = f?.perLevel?.[tier];
+  const per = f?.perLevel?.[petTier(pet)];
   if (!per) return [];
   const value = Math.round(per * (pet.level || 1) * 100) / 100;
   return [{ stat: f.stat, value, zone: f.zone || null, drill: !!f.drill, label: tx`${f.perk} (${pet.type === 'SCATHA' ? 'Scatha' : pet.type === 'BAL' ? 'Bal' : pet.type})` }];
