@@ -1,4 +1,6 @@
 import { tx } from '../../i18n/msg.js';
+import { sourcesFor, npcMenu } from '../catalog/modes.js';
+import { profileMode } from '../lib/profile-mode.js';
 // Pet Score и кап Taming: сколько очков сейчас, сколько до следующего порога Magic Find
 // и какие покупки дадут очки дешевле всего.
 //
@@ -136,9 +138,11 @@ export const TAMING_PETS = [
  * Кап Taming: какие питомцы из списка George ещё не сданы, какая редкость нужна и сколько стоит самый
  * дешёвый подходящий. Если такой питомец уже есть в меню питомцев — отмечаем (можно сдать своего).
  */
-export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pets = [], price = () => 0, npcOnly = false } = {}) {
+export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pets = [], price = () => 0, npcOnly = false, gameMode, cat } = {}) {
   const left = Math.max(0, TAMING_MAX_CAP - tamingCap);
   const done = new Set(sacrificed.map(t => String(t).toUpperCase()));
+  // Режим профиля (Stranded): питомец, все способы получить которого справочник держит в закрытых местах (Rift, Dungeons), не сдать
+  const shut = id => { if (!cat?.items) return false; const g = sourcesFor(id, cat, gameMode); return !g.sources.length && g.closed > 0; };
   const candidates = [];
   for (const { type, min } of TAMING_PETS) {
     if (done.has(type)) continue;
@@ -148,27 +152,36 @@ export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pe
       if (cost > 0 && (!best || cost < best.cost)) best = { id: tx`${type};${i}`, tier: RARITIES[i], cost };
     }
     const own = pets.find(p => p.type === type && tierIndex(p.tier) >= min);
+    // редкости, которых у питомца нет в справочнике (Rift Ferret только Epic), не считаются: закрыт, если закрыты все, что есть
+    const known = cat?.items ? RARITIES.slice(min).map((_, k) => tx`${type};${min + k}`).filter(id => cat.items[id]) : [];
+    const closed = !own && known.length > 0 && known.every(shut);
     candidates.push({
       type, minTier: RARITIES[min],
       id: best?.id || tx`${type};${min}`, tier: best?.tier || RARITIES[min], cost: best?.cost || 0,
       owned: own ? { tier: own.tier, level: own.level } : null,
+      ...(closed ? { closed: true } : {}),
     });
   }
-  // Сначала те, что уже есть у игрока, потом по цене; без цены — в конце
-  candidates.sort((a, b) => (b.owned ? 1 : 0) - (a.owned ? 1 : 0) || (a.cost || Infinity) - (b.cost || Infinity));
-  const picks = candidates.slice(0, left);
+  // Сначала те, что уже есть у игрока, потом по цене; без цены — в конце; недоступные режиму — последними
+  candidates.sort((a, b) => (a.closed ? 1 : 0) - (b.closed ? 1 : 0) || (b.owned ? 1 : 0) - (a.owned ? 1 : 0) || (a.cost || Infinity) - (b.cost || Infinity));
+  const reach = Math.min(left, candidates.filter(c => !c.closed).length);
+  const picks = candidates.filter(c => !c.closed).slice(0, left);
+  // Stranded: George зовут на свой остров через Island NPCs (справочник, npc-facts.json strandedMenu)
+  const menu = npcMenu('GEORGE_NPC', gameMode, cat);
+  const mode = profileMode(gameMode);
   // Тексты карточки отдаём с сервера, чтобы к ним можно было подобрать подсказки (textRefs)
   const text = {
-    intro: left
-      ? tx`George в Pet Care (Hub) поднимает кап Taming на 1 за каждого питомца из своего списка, всего 10, порядок любой. Осталось ${left} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`
-      : `Кап Taming максимальный: George получил всех 10 питомцев.`,
+    intro: !left ? `Кап Taming максимальный: George получил всех 10 питомцев.`
+      : reach < left ? tx`${menu ? tx`George (SkyBlock Menu → Island NPCs, условие: ${menu})` : 'George'} поднимает кап Taming на 1 за каждого питомца из своего списка, порядок любой. Осталось ${left} из 10, но ${left - reach} из них в режиме ${mode.label} не добыть: кап поднимется самое большее до ${tamingCap + reach}.`
+      : menu ? tx`George (SkyBlock Menu → Island NPCs, условие: ${menu}) поднимает кап Taming на 1 за каждого питомца из своего списка, всего 10, порядок любой. Осталось ${left} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`
+      : tx`George в Pet Care (Hub) поднимает кап Taming на 1 за каждого питомца из своего списка, всего 10, порядок любой. Осталось ${left} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`,
     // Ironman, Stranded, Bingo: аукциона нет — тот же совет, что в плане (advisor economy.js)
     note: npcOnly ? 'Подходит питомец указанной редкости или выше. Своего рабочего питомца не отдавай: добудь или скрафти отдельного.'
       : 'Подходит питомец указанной редкости или выше. Своего рабочего питомца не отдавай: дешевле купить отдельного на аукционе.',
   };
   return {
     text,
-    cap: tamingCap, max: TAMING_MAX_CAP, left,
+    cap: tamingCap, max: TAMING_MAX_CAP, left, reach,
     sacrificed: [...done],
     candidates,
     totalCost: picks.reduce((s, c) => s + (c.owned ? 0 : c.cost), 0),
@@ -194,7 +207,7 @@ export function petScoreSummary(member, opts = {}) {
   const taming = tamingCapPlan({
     tamingCap: member?.tamingCap || TAMING_BASE_CAP,
     sacrificed: member?.tamingSacrificedTypes || [],
-    pets, price: opts.price || (() => 0), npcOnly: !!opts.npcOnly,
+    pets, price: opts.price || (() => 0), npcOnly: !!opts.npcOnly, gameMode: member?.gameMode, cat: opts.catalog,
   });
   return {
     score, rarityPoints, maxedPoints, uniqueTypes: types.size, apiScore,

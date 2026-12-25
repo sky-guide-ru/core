@@ -24,6 +24,7 @@ import { gemPlan, gemCandidates } from './calc/gems.js';
 import { classify } from './analysis/item-upgrades.js';
 import { buildUpgrades } from './lib/acc-upgrades.js';
 import { petScoreSummary } from './analysis/pet-score.js';
+import { getCatalog } from './plan/catalog-link.js';
 import { enrichGuide } from './guides/refs.js';
 import { chocolateAdvice } from './analysis/chocolate.js';
 import { returningInfo } from './analysis/returning.js';
@@ -255,7 +256,7 @@ function* analyzeSteps(m) {
   try { museum = museumSummary(m, { constants: neu.constants, price: noMarket ? npcPrice : priceOf, name: itemName }); if (museum && noMarket) museum.npcOnly = true; } catch (e) { console.warn('[музей]', e.message); }
   yield 'музей';
   let petScore = null;
-  try { petScore = petScoreSummary(m, { petIds: allPetIds(), npcOnly: noMarket, price: noMarket ? npcPrice : priceOf, maxedPrice: noMarket ? () => 0 : id => { const b = prices.bin.get(id); return b?.max || 0; }, name: itemName }); if (petScore && noMarket) petScore.npcOnly = true; } catch (e) { console.warn('[pet score]', e.message); }
+  try { petScore = petScoreSummary(m, { petIds: allPetIds(), npcOnly: noMarket, catalog: getCatalog(), price: noMarket ? npcPrice : priceOf, maxedPrice: noMarket ? () => 0 : id => { const b = prices.bin.get(id); return b?.max || 0; }, name: itemName }); if (petScore && noMarket) petScore.npcOnly = true; } catch (e) { console.warn('[pet score]', e.message); }
   // Подсказки по тексту карточки «Кап Taming»
   if (petScore?.taming?.text) {
     try {
@@ -270,7 +271,7 @@ function* analyzeSteps(m) {
   // Magic Find — в куске «Снаряжения» (в /api/state не уходит)
   // Ironman, Stranded, Bingo: без рынка — цены только NPC, остальное «где добыть»
   if (gear) {
-    try { gear.mf = magicFind(m, { constants: neu.constants, price: noMarket ? id => npcCoinPrice(neu.items, id) : buyPriceOf, name: itemName, upgrades: mfUpgrades(), noMarket, obtain: id => obtainHint(neu.items, id) }); } catch (e) { console.warn('[magic find]', e.message); }
+    try { gear.mf = magicFind(m, { constants: neu.constants, price: noMarket ? id => npcCoinPrice(neu.items, id) : buyPriceOf, name: itemName, upgrades: mfUpgrades(), noMarket, obtain: id => obtainHint(neu.items, id, { gameMode: m.gameMode, cat: getCatalog() }) }); } catch (e) { console.warn('[magic find]', e.message); }
   }
   const safe = (name, fn) => { try { return fn(); } catch (e) { console.warn(tx`[${name}]`, e.message); return null; } };
   // «Обзор»: перерыв в игре и ежедневные дела; «Прогресс»: дешёвый SkyBlock XP и сундуки данжей

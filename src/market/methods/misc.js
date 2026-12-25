@@ -516,7 +516,8 @@ export const MISC_METHODS = [
     drops: ['ENCHANTED_FIG_LOG', 'ENCHANTED_MANGROVE_LOG', 'STRETCHING_STICKS', 'DEEP_ROOT'],
   },
   {
-    id: 'hunting-shards', title: 'Hunting: осколки на Bazaar', tag: 'Сбор', mode: 'active',
+    // осколки продают только на Bazaar: без рынка (Ironman, Stranded, Bingo) способа нет
+    id: 'hunting-shards', marketOnly: true, title: 'Hunting: осколки на Bazaar', tag: 'Сбор', mode: 'active',
     desc: 'Осколки (shards) на Galatea ловят лассо, сетью и ловушками, а продают на Bazaar. Здесь — самые дорогие из них с живым спросом прямо сейчас.',
     req: () => [],
     compute: ctx => {
@@ -1004,7 +1005,7 @@ MISC_METHODS.push(
     drops: ['AGATHA_COUPON', 'MIRIA_COUPON'],
   },
   {
-    id: 'shards-combat', title: 'Осколки с мобов и боссов', tag: 'Сбор', mode: 'active',
+    id: 'shards-combat', marketOnly: true, title: 'Осколки с мобов и боссов', tag: 'Сбор', mode: 'active',
     desc: 'Часть осколков падает с мобов, если ловить их Black Hole или бить с солью. Дорогие боевые осколки (Starborn, Molthorn, Apex Dragon и др.) продаются по миллиону и больше.',
     req: () => [],
     compute: ctx => {

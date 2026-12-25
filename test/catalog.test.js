@@ -216,7 +216,12 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   const sh = { constants: { DianaDrops: { diana_drops: ['GRIFFIN_FEATHER'] } } };
   const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
   const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
-  assert.deepEqual(kinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
+  // в обычной игре — только сундук F1 из вики; обмен у жителя Stranded (feature-facts villagerTrades, вики Stranded/Trades/With_Emeralds:
+  // 10 Enchanted Emerald, житель 5-го уровня) — способ одного режима island
+  const normalKinds = id => c.items[id].sources.filter(s => !c.sources[s].modes).map(s => s.split(':')[0]).sort();
+  assert.deepEqual(normalKinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
+  assert.deepEqual(c.sources['trade:RECOMBOBULATOR_3000']?.modes, ['island']);
+  assert.equal(c.sources['trade:RECOMBOBULATOR_3000'].level, 5);
   assert.equal(c.sources['dungeon_chest:RECOMBOBULATOR_3000'].where, 'floor:F1');
   assert.deepEqual(kinds('HOLLOW_WAND'), ['kuudra_chest']);
   const mut = c.sources['mutation:CHOCONUT'];
@@ -599,4 +604,20 @@ test('слой фактов владельца применяется при с�
   assert.deepEqual(c2.facts.applied, [key]);
   assert.equal(c2.facts.orphaned.length, 1);
   assert.equal(plain.facts, undefined);
+});
+
+test('обмен у жителя Stranded не прячет способ обычной игры: факт «где взять» и причина «нет способа» — по способам без modes', () => {
+  const n = { items: new Map([
+    neuItem('FLOWER_GENERATOR_1', 'Flower Minion I', { rarity: 'RARE' }),
+    neuItem('ZOMBIE_TALISMAN', 'Zombie Talisman', { rarity: 'COMMON', type: 'ACCESSORY' }),
+  ]) };
+  const h = { items: [{ id: 'FLOWER_GENERATOR_1', name: 'Flower Minion I', tier: 'RARE' }] };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: {}, now: 1 });
+  // stage-facts.json: Dark Auction; feature-facts villagerTrades: житель 4-го уровня, 64 Enchanted Emerald (вики Stranded/Trades/With_Emeralds)
+  assert.ok(c.items.FLOWER_GENERATOR_1.sources.includes('obtainment:FLOWER_GENERATOR_1'), 'обмен на Stranded не убирает Dark Auction обычной игры');
+  assert.deepEqual(c.sources['trade:FLOWER_GENERATOR_1'].modes, ['island']);
+  assert.equal(c.sources['trade:FLOWER_GENERATOR_1'].level, 4);
+  // нет в API Hypixel, а способ есть только на Stranded: для обычной игры причина «нет в API», этапа нет
+  assert.equal(c.items.ZOMBIE_TALISMAN.noSource, 'not_in_api');
+  assert.equal(c.items.ZOMBIE_TALISMAN.labels.prov.stage, 'none');
 });

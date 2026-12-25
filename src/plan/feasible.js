@@ -10,6 +10,7 @@ import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
 import { ownsItem } from '../advisor/lib/util.js';
 import { statusOf } from './route.js';
+import { branchOf } from './planner.js';
 import { DRAGONS } from '../guides/dragons-data.js';
 import { tx, both } from '../../i18n/msg.js';
 
@@ -181,7 +182,9 @@ export function feasibility(ctx, id, o) {
   const ms = MILESTONES[id] || {};
   // место цели закрыто режимом профиля (Stranded живёт только на Private Island и в Garden — справочник, modeAccess)
   const gm0 = (ctx.m || ctx.member || ctx)?.gameMode;
-  const shut = [placeOf(id), ms.branch && placeOf(`branch:${ms.branch}`), ms.place].some(pl => placeClosed(pl, gm0, getCatalog()))
+  // ветка — из графа или по виду узла (зоны Rift и Timecharm — ветка Rift, planner.js branchOf)
+  const br = ms.branch || branchOf(id);
+  const shut = [placeOf(id), br && placeOf(`branch:${br}`), ms.place].some(pl => placeClosed(pl, gm0, getCatalog()))
     // вещь берётся только в закрытых местах (Dark Auction, сундуки Crystal Hollows): все рёбра-источники графа оттуда
     || (/^item:/.test(id) && SOURCES.some(s => s.to === id) && SOURCES.filter(s => s.to === id).every(s => placeClosed(placeOf(s.from), gm0, getCatalog()))
       // …и справочник не знает открытого способа (Starter Lava Rod на Stranded даёт Odger через Island NPCs)

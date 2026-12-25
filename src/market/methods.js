@@ -305,7 +305,11 @@ const WHERE = {
   // Stranded/Mobs, отдельно не считаем), пул существ Hub и Bayou ловится только там (вики Sea Creatures#Pools;
   // Bayou на Stranded отключён в 0.25 — вики Stranded, History)
   'mobs-ghost': 'island:mining_3', 'fish-water': 'island:hub', 'fish-bayou': 'island:fishing_1', 'fish-hollows': 'island:crystal_hollows',
+  // Zealot в Dragon's Nest (The End); у Stranded свой Zealot (Stranded) — на острове с Combat 16 (вики Stranded/Mobs), его дроп и темп не посчитаны
+  'mobs-zealot': 'island:combat_3',
 };
+// Своя причина, когда место закрыто, а моб в режиме появляется на своём острове (вики Stranded/Mobs)
+const MODE_WHY = { island: { 'mobs-zealot': 'Zealot появляются на своём острове с Combat 16, доход с них не посчитан' } };
 const whereOf = id => WHERE[id] || (/^(crimson-|kuudra-)/.test(id) ? 'island:crimson_isle' : /^dungeon-/.test(id) ? 'island:dungeon_hub' : null);
 
 export function moneyMethods(member, ctx0, opts = {}) {
@@ -330,7 +334,10 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
   for (const def of METHODS) {
     if (!mode.market && (MARKET_ONLY.has(def.id) || def.marketOnly)) continue;
     const reqs = def.req(member, opts);
-    if (placeClosed(whereOf(def.id), member?.gameMode)) reqs.unshift({ text: tx`Режим ${mode.label}: только Private Island и Garden`, ok: false, mode: true });
+    if (placeClosed(whereOf(def.id), member?.gameMode)) {
+      const why = MODE_WHY[mode.id]?.[def.id];
+      reqs.unshift({ text: why ? tx`Режим ${mode.label}: ${why}` : tx`Режим ${mode.label}: только Private Island и Garden`, ok: false, mode: true });
+    }
     const hard = reqs.filter(r => !r.soft);
     const available = hard.every(r => r.ok);
     let computed = null;

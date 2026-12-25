@@ -2,6 +2,8 @@
 import { petScoreSummary, RARITIES } from '../../../analysis/pet-score.js';
 import { chocolateAdvice } from '../../../analysis/chocolate.js';
 import { fmtCoins, petName } from '../util.js';
+import { getCatalog } from '../../../plan/catalog-link.js';
+import { sourcesFor } from '../../../catalog/modes.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
@@ -9,7 +11,11 @@ export function petScoreRules(ctx, add) {
   const m = ctx.m;
   if (!m.pets?.length) return;
   // ID питомцев из NEU (тип × редкость); цены — те же, что у остального советчика
-  const petIds = Object.keys(ctx.data.petTypes || {}).flatMap(t => RARITIES.map((_, i) => tx`${t};${i}`));
+  const cat = getCatalog();
+  // без рынка — только питомцы, которых в режиме можно добыть самому (справочник, catalog/modes):
+  // Armadillo на Stranded нет — Prehistoric Egg бывает только в Crystal Hollows
+  const own = id => ctx.market || !cat?.items?.[id] || sourcesFor(id, cat, ctx.m.gameMode).obtainable;
+  const petIds = Object.keys(ctx.data.petTypes || {}).flatMap(t => RARITIES.map((_, i) => tx`${t};${i}`)).filter(own);
   const ps = petScoreSummary(m, { petIds, price: ctx.price, name: ctx.name });
   if (!ps.next) return;
   const picks = ps.plan.picks;

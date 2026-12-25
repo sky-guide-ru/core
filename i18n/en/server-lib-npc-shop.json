@@ -4,5 +4,10 @@
  " (нужно: {0})": " (requires: {0})",
  "сделать в Forge: {0}": "make in the Forge: {0}",
  "выпадает с {0}{1}{2}": "drops from {0}{1}{2}",
- "обменять у NPC {0}": "trade with NPC {0}"
+ "обменять у NPC {0}": "trade with NPC {0}",
+ "купить у NPC {0} (SkyBlock Menu → Island NPCs, условие: {1})": "buy from NPC {0} (SkyBlock Menu → Island NPCs, requirement: {1})",
+ "обменять у NPC {0} (SkyBlock Menu → Island NPCs, условие: {1})": "trade with NPC {0} (SkyBlock Menu → Island NPCs, requirement: {1})",
+ "в режиме {0} не добыть: все способы — там, куда режим не пускает": "cannot be obtained in {0} mode: all ways are in places the mode does not allow",
+ "обменять у жителя (Villager) своего острова: {0}{1}": "trade with a Villager on your island: {0}{1}",
+ " (нужен житель {0}-го уровня)": " (needs a level {0} villager)"
 }

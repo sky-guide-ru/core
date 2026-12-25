@@ -22,6 +22,29 @@ export function placeClosed(place, gameMode, cat) {
   return !!(a.islands && p.startsWith('island:') && !a.islands.includes(p.slice(7)));
 }
 
+/**
+ * Stranded: NPC с закрытого режимом острова, которого зовут на свой остров через SkyBlock Menu → Island NPCs.
+ * @param {string} npc id NPC (ZOG_NPC или npc:ZOG_NPC)
+ * @param {string} [gameMode]
+ * @param {{ nodes?: object }} [cat]
+ * @returns {string|null} условие вызова (npc-facts.json strandedMenu) или null, если NPC и так рядом или в меню его нет
+ */
+export function npcMenu(npc, gameMode, cat) {
+  const n = cat?.nodes?.[String(npc).startsWith('npc:') ? npc : `npc:${npc}`];
+  return n?.island && n.strandedMenu && placeClosed(`island:${n.island}`, gameMode) ? n.strandedMenu : null;
+}
+
+/**
+ * Как качать скилл в режиме профиля (feature-facts.json → modeAccess.<режим>.skillHowto, по вики): строки «как».
+ * [] — в этом режиме способ не проверен (Hunting на Stranded): совета нет; null — у режима своих строк нет, советы обычные.
+ * @param {string} key скилл (combat, mining…)
+ * @param {string} [gameMode]
+ */
+export function modeSkillHowto(key, gameMode) {
+  const h = ACCESS[profileMode(gameMode).id]?.skillHowto;
+  return h && Array.isArray(h[key]) ? [...h[key]] : null;
+}
+
 /** Где находится цель плана (узел справочника): сам остров или место по началу id (hotm:* — Dwarven Mines); null — не привязана к месту */
 export function placeOf(id) {
   const s = String(id || '');
@@ -52,6 +75,9 @@ export function sourceOpen(s, cat, gameMode) {
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
   if (s.kind === 'drop' && s.by && !s.modes) {
     const mob = cat?.nodes?.[`mob:${s.by}`], isl = mob?.island || mob?.panorama;
+    // моб события (Griffin Burrows — только в Mythological Ritual): место — само событие
+    const ev = (mob?.zones || []).map(z => ACCESS.zones?.[z]).find(Boolean);
+    if (ev && placeClosed(ev, gameMode)) return false;
     if (isl && !(mob.fishingXp > 0) && cat.nodes[`island:${isl}`]) return !placeClosed(`island:${isl}`, gameMode);
   }
   if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) {
@@ -71,13 +97,17 @@ export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop
  * @param {string} [gameMode] game_mode профиля: undefined/'normal', 'ironman', 'island' (Stranded), 'bingo'
  * @returns {{ mode: string, market: boolean, sources: object[], closed: number, obtainable: boolean }}
  */
-export function sourcesFor(id, cat, gameMode) {
+export function sourcesFor(id, cat, gameMode, seen = new Set()) {
   const m = profileMode(gameMode);
   const card = cat.items[id];
   if (!card) return { mode: m.id, market: m.market, sources: [], obtainable: false };
   // modes у способа — только эти режимы (дроп мобов Stranded: modes ['island'])
   const own = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
-  const sources = own.filter(s => sourceOpen(s, cat, m.id));
+  // Kat поднимает редкость питомца, который уже есть: без рынка способ открыт, только если в режиме добыть сам питомец редкостью ниже
+  // (Spirit Pet на Stranded: Epic — только из Dungeons, значит и Legendary у Kat не получить)
+  seen.add(id);
+  const katOk = s => m.market || !s.inputs?.[0]?.id || (!seen.has(s.inputs[0].id) && sourcesFor(s.inputs[0].id, cat, m.id, seen).sources.length > 0);
+  const sources = own.filter(s => sourceOpen(s, cat, m.id) && (s.kind !== 'kat' || katOk(s)));
   // В обычном профиле вещь можно ещё и купить, если её разрешено продавать на аукционе или Bazaar
   const buyable = m.market && !card.flags?.soulbound && !card.flags?.noAuction;
   // closed — сколько способов отпало из-за места (Stranded: Forge, сундуки Dungeons, NPC других островов)

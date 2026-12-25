@@ -71,5 +71,7 @@
  "общий Farming Fortune {0}": "general Farming Fortune {0}",
  "Лучшая культура: {0}, продавать как {1} ({2}). Farming Fortune {3}: общий {4}, инструмент {5}, Crop Upgrade {6}.{7} Посчитан только урожай; Pests, Jacob's Contest, дропы брони и Dicer — сверху. Темп: 19,5 блока в секунду и 90% времени в фарме.": "Best crop: {0}, sell as {1} ({2}). Farming Fortune {3}: general {4}, tool {5}, Crop Upgrade {6}.{7} Harvest only; Pests, Jacob's Contest, armor and Dicer drops come on top. Pace: 19.5 blocks per second and 90% of the time farming.",
  " Не учтены Personal Bests, Garden Chips, Garden Bestiary, Crop Analyzer, Account Upgrade и временные бонусы.": " Personal Bests, Garden Chips, Garden Bestiary, Crop Analyzer, Account Upgrade and temporary boosts are not included.",
- "Режим {0}: только Private Island и Garden": "{0} mode: only the Private Island and Garden"
+ "Режим {0}: только Private Island и Garden": "{0} mode: only the Private Island and Garden",
+ "Zealot появляются на своём острове с Combat 16, доход с них не посчитан": "Zealots spawn on your own island from Combat 16; income from them is not calculated",
+ "Режим {0}: {1}": "{0} mode: {1}"
 }
