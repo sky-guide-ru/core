@@ -962,7 +962,6 @@
  "The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.": "The End, Galatea and Glacite Mineshafts in the [list of islands](wiki/islands) are named as in the game.",
  "Оружие для Dungeons под класс": "Dungeons weapons to match your class",
  "[План](roadmap) подбирает оружие по классу, пройденным этажам и деньгам: первый меч — Super Cleaver.": "The [plan](roadmap) picks weapons by class, cleared floors and coins: the first sword is Super Cleaver.",
- "Hyper и Giant Cleaver советуются обменом у Ophelia в Dungeon Hub: так дешевле, чем на Auction House.": "Hyper and Giant Cleaver are suggested as a trade at Ophelia in the Dungeon Hub: cheaper than the Auction House.",
  "Dungeon item: что превратить у Malik": "Dungeon items: what to convert at Malik",
  "[План](roadmap) напоминает превратить снаряжение, называет цену в Essence и нужный уровень Catacombs.": "The [plan](roadmap) reminds you to convert your gear, with the Essence price and the Catacombs level it needs.",
  "Покупка Essence на Bazaar советуется только с Catacombs 20: раньше она закрыта.": "Buying Essence on the Bazaar is suggested only from Catacombs 20: it is locked before that.",
@@ -970,5 +969,6 @@
  "Путь оружия каждого класса — в гайде [Dungeons](guides/dungeons#classes).": "Every class's weapon path is in the [Dungeons](guides/dungeons#classes) guide.",
  "Драконья броня, Juju Shortbow и ещё больше сотни вещей после превращения у Malik сильнее в Dungeons.": "Dragon armor, the Juju Shortbow and over a hundred other items get stronger in Dungeons once Malik converts them.",
  "Танку советуется Reaper Mask после превращения, хилеру — Mender Crown: Mending у него больше.": "Tanks are advised a converted Reaper Mask, Healers a Mender Crown: it has more Mending.",
- "[План](roadmap) советует новичку крафт Hardened Diamond Armor, а броню дракона — следующей целью.": "The [plan](roadmap) tells beginners to craft Hardened Diamond Armor, with dragon armor as the next goal."
+ "[План](roadmap) советует новичку крафт Hardened Diamond Armor, а броню дракона — следующей целью.": "The [plan](roadmap) tells beginners to craft Hardened Diamond Armor, with dragon armor as the next goal.",
+ "Hyper и Giant Cleaver выгоднее выменять у Ophelia в Dungeon Hub, чем купить на Auction House.": "Trading up to the Hyper and Giant Cleaver at Ophelia in the Dungeon Hub is cheaper than buying them on the Auction House."
 }

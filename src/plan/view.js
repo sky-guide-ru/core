@@ -378,8 +378,10 @@ export function planView(ctx, opts = {}) {
     const ms = MILESTONES[s.id], cost = legacyFor(s.id, legacy)?.cost || (!mode.market ? 0 : ms?.set ? setCost(ctx, ms, fo.price) : fo.price(ms?.item));
     return cost > 0 && cost <= liquid && !powerGap(ctx, ms?.item)?.far;
   };
-  // броня на этажи нужна сразу, даже если Malik превратит её позже: обычная всё равно лучше прежней
-  const armorNow = s => isFightArmor(s.id) && buyNow(s);
+  // броня на этажи нужна сразу, даже если Malik превратит её позже: обычная всё равно лучше, чем без сета или в Hardened Diamond. А кто уже ходит в
+  // сете дракона или выше, тому до «своего» Catacombs новая почти ничего не даст: она — после этого рубежа
+  const hasSet = Object.entries(MILESTONES).some(([id, ms]) => isFightArmor(id) && !stopgapArmor(...(ms.check?.ladderTier || [])) && statusOf(ctx, id)?.done);
+  const armorNow = s => isFightArmor(s.id) && buyNow(s) && !(hasSet && dungeonCata(s));
   // вещь под превращение у Malik идёт после рубежа «Catacombs N» (без него в данжах её не надеть), если этот рубеж тоже в списке
   for (const s of main.filter(x => dungeonCata(x) && !armorNow(x))) {
     const need = dungeonCata(s), i = main.indexOf(s);

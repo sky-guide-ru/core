@@ -1,5 +1,4 @@
 {
- "Вики советует новичку до Juju Shortbow играть за Berserk: лучник раскрывается только с ним": "The wiki suggests newcomers play Berserk until Juju Shortbow: Archer only comes into its own with it",
  "основной лук до Terminator: два выстрела в секунду, каждый задевает до 3 мобов": "the main bow until Terminator: two shots per second, each hits up to 3 mobs",
  "Damage 319 и Strength 151, два выстрела в секунду": "319 Damage and 151 Strength, two shots per second",
  "лучший лук: 3 стрелы за выстрел, в Master Mode вики ставит его выше мечей. Crit Chance он делит на 4 — нужно 400%": "the best bow: 3 arrows per shot, and in Master Mode the wiki ranks it above swords. It divides Crit Chance by 4, so you need 400%",
@@ -12,13 +11,15 @@
  "дешёвый первый меч без требований: часть урона получают все враги в 3 блоках": "a cheap first sword with no requirements: all enemies within 3 blocks take part of the damage",
  "300 Strength, а правый клик пускает 3 розы, каждая бьёт до 5 врагов: основное оружие до F7 включительно": "300 Strength, and right-click sends out 3 roses that each hit up to 5 enemies: the main weapon up to and including F7",
  "сильнейший меч берсерка: Damage 500, Strength и Crit Damage по 100": "the strongest Berserk sword: 500 Damage, 100 Strength and 100 Crit Damage",
- "меч из Necron's Blade с 250 Defense: урон и живучесть сразу": "a Necron's Blade sword with 250 Defense: damage and survivability at once",
  "дешёвый Shortbow до F4: Rapid Fire 8 секунд пускает по 5 стрел в секунду (70% урона, перезарядка 100 секунд)": "a cheap Shortbow until F4: Rapid Fire shoots 5 arrows a second for 8 seconds (70% damage, 100-second cooldown)",
  "Damage 210 и Strength 100, но стреляет реже других Shortbow: раз в 0,75 секунды": "210 Damage and 100 Strength, but it shoots less often than other Shortbows: once every 0.75 seconds",
  "лучший лук: 3 стрелы за выстрел. Crit Chance он делит на 4 — нужно 400%": "the best bow: 3 arrows per shot. It divides Crit Chance by 4, so you need 400%",
  "Вики советует до F4 играть за Berserk (первый меч — Super Cleaver): маг раскрывается со Spirit Sceptre": "The wiki advises playing Berserk until F4 (first sword: Super Cleaver): Mage comes into its own with the Spirit Sceptre",
  "бросает глыбу земли: до 15 000 урона по площади. С питомцем Baby Yeti вики зовёт его дешёвой заменой Hyperion": "throws a chunk of terrain for up to 15,000 area damage. With a Baby Yeti pet the wiki calls it a budget Hyperion",
  "им удобнее зачищать комнаты, а Yeti Sword сильнее по мини-боссам": "it's handier for clearing rooms, while the Yeti Sword is stronger against minibosses",
- "бьёт в 2–3 раза сильнее Super Cleaver и задевает врагов в 4 блоках": "hits 2–3 times harder than the Super Cleaver and cleaves enemies within 4 blocks",
- "бьёт примерно в полтора раза сильнее Hyper Cleaver, задевает врагов в 5 блоках и не уступает более дорогой Shadow Fury": "hits about one and a half times harder than the Hyper Cleaver, cleaves enemies within 5 blocks and matches the pricier Shadow Fury"
+ "бьёт примерно в полтора раза сильнее Hyper Cleaver, задевает врагов в 5 блоках и не уступает более дорогой Shadow Fury": "hits about one and a half times harder than the Hyper Cleaver, cleaves enemies within 5 blocks and matches the pricier Shadow Fury",
+ "Вики советует новичку играть за Berserk, пока нет Juju Shortbow: Archer раскрывается только с этим луком": "The wiki suggests newcomers play Berserk until they have a Juju Shortbow: Archer only comes into its own with that bow",
+ "бьёт примерно втрое сильнее Super Cleaver и задевает врагов в 4 блоках": "hits about three times harder than the Super Cleaver and cleaves enemies within 4 blocks",
+ "бьёт сильнее Aspect of the Dragons, даже превращённого у Malik, и задевает врагов в 4 блоках": "hits harder than the Aspect of the Dragons, even one converted at Malik, and cleaves enemies within 4 blocks",
+ "меч из Necron's Blade с 250 Defense: урон и живучесть сразу. Главная атака у него — только с тремя свитками": "a sword made from Necron's Blade with 250 Defense: damage and survivability in one. Its main attack needs all three scrolls"
 }

@@ -192,5 +192,7 @@
  "Accessory Power у тебя {0}, а вики советует {1} около {2}: добери аксессуары": "You have {0} Accessory Power, but the wiki recommends about {2} {1}: get more accessories",
  "на F{0}": "for F{0}",
  "уже на F{0}": "already by F{0}",
- "Нужны броня и оружие под этаж: каждая смерть режет счёт (Score) и опыт": "You need armor and a weapon fit for the floor: every death cuts Score and XP"
+ "Нужны броня и оружие под этаж: каждая смерть режет счёт (Score) и опыт": "You need armor and a weapon fit for the floor: every death cuts Score and XP",
+ ": нужно для M{0}": ": needed for M{0}",
+ ", а для M{0} нужны и уровень {1}, и победа на M{2}": ", and M{0} needs both level {1} and a win on M{2}"
 }

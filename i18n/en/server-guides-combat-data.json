@@ -83,7 +83,6 @@
  "ещё одна «вторая жизнь» (F1/M1)": "one more \"second life\" (F1/M1)",
  "телепорт и Etherwarp по комнатам": "teleport and Etherwarp through rooms",
  "прыжок к сокоманднику": "jump to a teammate",
- "неуязвимость на боссе F7/M7": "invulnerability on the F7/M7 boss",
  "замораживает мобов, нужен на M-этажах": "freezes mobs, needed on M floors",
  "высокий прыжок через стены": "high jump over walls",
  "аксессуар для данжей": "dungeon accessory",
@@ -138,5 +137,6 @@
  "Mage чистит комнаты способностями: с F4 — Spirit Sceptre, потом Yeti Sword, в конце Hyperion с тремя свитками (Implosion, Shadow Warp, Wither Shield).": "Mages clear rooms with abilities: Spirit Sceptre from F4, then Yeti Sword, and finally Hyperion with three scrolls (Implosion, Shadow Warp, Wither Shield).",
  "Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk, Archer или Mage.": "Healers heal the party with class abilities and fight with the same weapons as Berserk, Archer or Mage.",
  "Шлем танка — Reaper Mask (Zombie Slayer 7), превращённый у Malik (Catacombs 24): живучести от него больше, чем от Mender Crown, а ещё он даёт Mending и Vitality. До превращения — шлем своего сета.": "The Tank helmet is the Reaper Mask (Zombie Slayer 7) converted by Malik (Catacombs 24): it gives more survivability than the Mender Crown, plus Mending and Vitality. Until it's converted, wear your set's own helmet.",
- "Шлем лекаря — Mender Fedora (после F3), потом Mender Crown (после F6): Mending у них больше, чем у Reaper Mask, и растёт со звёздами.": "The Healer helmet is the Mender Fedora (after F3), then the Mender Crown (after F6): they have more Mending than the Reaper Mask, and it grows with stars."
+ "Шлем лекаря — Mender Fedora (после F3), потом Mender Crown (после F6): Mending у них больше, чем у Reaper Mask, и растёт со звёздами.": "The Healer helmet is the Mender Fedora (after F3), then the Mender Crown (after F6): they have more Mending than the Reaper Mask, and it grows with stars.",
+ "Creeper Veil 10 секунд гасит удары за Vitality; бить самому в это время нельзя": "Creeper Veil absorbs hits for 10 seconds at the cost of Vitality; you can't attack meanwhile"
 }
