@@ -4,7 +4,7 @@ import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { SLAYER_INFO, SLAYER_UNLOCKS, SLAYER_RNG, SLAYER_COST, SLAYER_BOSS_XP, SLAYER_MAX_TIER } from './combat/data.js';
 import { fmtCoins, plural, num, priceText, method, methodText, sortNext, nice, priceOfDrop } from './combat/util.js';
-import { slayerPlan, VERDICT_RU, LACK_RU, lackText, timesText, fightText, lateText, DAGGER_PAIRS, daggerSteps, daggersFor, daggerNames, pairTooEarly } from '../calc/slayer-ready.js';
+import { slayerPlan, VERDICT_RU, LACK_RU, lackText, timesText, fightText, lateText, DAGGER_PAIRS, daggerSteps, daggersFor, daggerNames, daggerCraft, pairTooEarly } from '../calc/slayer-ready.js';
 import { kitUse } from '../calc/kit.js';
 import { pieceDetail, upgradeHints, kitWeapons } from '../calc/kit-detail.js';
 import { kitGemHint } from '../calc/gems.js';
@@ -145,7 +145,7 @@ function daggerSection(m, ctx) {
       const state = own.length === 2 ? (early ? tx`Оба уже есть. ${early}` : 'Оба уже есть.') : skip ? (top >= i + 2 ? tx`T${i + 2} уже пройден.` : 'Не нужны: есть кинжалы сильнее.')
         : need.length === 1 ? tx`Не хватает ${nice(ctx, need[0])}. ${early || 'Уже можно брать.'}` : early || 'Уже можно брать.';
       return { title: tx`T${i + 2}: ${p.names} — с Blaze ${p.level}`, items: p.ids, done: own.length === 2 || skip, current: own.length < 2 && !skip && !early,
-        text: [tx`Крафт: ${p.craft}.`, tx`${cost && !skip ? tx`На Auction House ~${fmtCoins(cost)}${need.length > 1 ? ' за пару' : ''}. ` : ''}${state}`] };
+        text: [tx`Крафт: ${daggerCraft(p)}.`, tx`${cost && !skip ? tx`На Auction House ~${fmtCoins(cost)}${need.length > 1 ? ' за пару' : ''}. ` : ''}${state}`] };
     }) };
 }
 
@@ -259,7 +259,7 @@ export function build(key, m, ctx) {
     if (early) next.push({ priority, title: tx`T2 пока рано: сначала ${lackText(early.lack)}, потом ${one ? 'второй кинжал' : 'кинжалы'}`,
       why: tx`И с парой ${early.best.weapon.name} T2 по твоим статам пока не потянуть — ${fightText(early.ttk)}, ${early.lack.map(l => LACK_RU[l]).join('; ')}. Что надеть и улучшить — ниже.` });
     else next.push({ priority, title: lvl < 2 ? tx`На 2 уровне возьми ${names}` : tx`Возьми ${names}`,
-      why: tx`С T2 у босса щит Hellion Shield: без кинжала с нужной Attunement урон режется на 99%. ${ashen} закрывает Ashen и Auric, ${spirit} — Spirit и Crystal, поэтому нужны оба.${t2?.hypo ? tx` T2 с ними по твоим статам — ${VERDICT_RU[t2.hypo.verdict]}${t2.hypo.lack ? tx`: не хватает ${lackText(t2.hypo.lack, true)}` : ''}.` : ''}${simple ? '' : ' С парой послабее T2 пока не потянуть.'} Крафт: ${daggers.pair.craft}${market ? ', или купи на Auction House' : ''}.`,
+      why: tx`С T2 у босса щит Hellion Shield: без кинжала с нужной Attunement урон режется на 99%. ${ashen} закрывает Ashen и Auric, ${spirit} — Spirit и Crystal, поэтому нужны оба.${t2?.hypo ? tx` T2 с ними по твоим статам — ${VERDICT_RU[t2.hypo.verdict]}${t2.hypo.lack ? tx`: не хватает ${lackText(t2.hypo.lack, true)}` : ''}.` : ''}${simple ? '' : ' С парой послабее T2 пока не потянуть.'} Крафт: ${daggerCraft(daggers.pair, daggers.need)}${market ? ', или купи на Auction House' : ''}.`,
       ...(cost ? { cost } : {}) });
   }
   // инвентарь закрыт в API — есть ли эти вещи, не видно: взять их не зовём

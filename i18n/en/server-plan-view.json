@@ -24,5 +24,6 @@
  "Для Dungeons преврати в Dungeon item у Malik ({0})": "For Dungeons, convert into a Dungeon item at Malik ({0})",
  "Дешевле всего — {0}": "The cheapest is {0}",
  "{0} {1} из {2} {3}": "{0} {1} out of {2} {3}",
- "с {0} {1}": "with {0} {1}"
+ "с {0} {1}": "with {0} {1}",
+ "нужны кинжалы, но и с ними не хватает {0}": "daggers needed, but even with them not enough {0}"
 }

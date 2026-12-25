@@ -21,12 +21,14 @@ const worse = (a, b) => (RANK[a] <= RANK[b] ? a : b);
 // Пары кинжалов Blaze-слеера по ступеням (NEU): урон, статы, бонус против Infernal у каждого из пары (по DAGGER_LINES), рецепт и требование уровня.
 export const DAGGER_PAIRS = [
   { level: 2, ids: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'], names: 'Firedust Dagger и Twilight Dagger', damage: 90, stats: { strength: 45, crit_damage: 15 }, vs: [0.2, 0.5],
-    craft: 'Firedust: 30 Silver Magmafish и 1 Molten Powder, Twilight: 5 Enchanted Sulphur и 1 Molten Powder' },
+    crafts: ['Firedust — 30 Silver Magmafish и 1 Molten Powder', 'Twilight — 5 Enchanted Sulphur и 1 Molten Powder'] },
   { level: 4, ids: ['BURSTFIRE_DAGGER', 'BURSTMAW_DAGGER'], names: 'Kindlebane Dagger и Mawdredge Dagger', damage: 130, stats: { strength: 55, crit_damage: 20, attack_speed: 10 }, vs: [0.5, 1.5],
     craft: 'улучшение прошлой пары — 8 Molten Powder и Gold Magmafish (Kindlebane) или Enchanted Sulphur Cube (Mawdredge)' },
   { level: 6, ids: ['HEARTFIRE_DAGGER', 'HEARTMAW_DAGGER'], names: 'Pyrochaos Dagger и Deathripper Dagger', damage: 160, stats: { strength: 75, crit_chance: 10, crit_damage: 25, attack_speed: 20 }, vs: [1, 2.5],
     craft: 'улучшение прошлой пары — 64 Molten Powder, 16 Inferno Vertex и 8 Gold Magmafish или 16 Enchanted Sulphur Cube' },
 ];
+/** Рецепт недостающих кинжалов пары: у первой ступени свой у каждого, дальше — улучшение прошлой пары */
+export const daggerCraft = (pair, need = pair.ids) => pair.craft || need.map(id => pair.crafts[pair.ids.indexOf(id)]).join(', ');
 /** Кинжал ступенью выше уровня Blaze Slayer в руки не взять: ступени 0…этой открыты, −1 — ни одной */
 const openStep = level => DAGGER_PAIRS.filter(p => level >= p.level).length - 1;
 /** Лучшая ступень кинжала игрока в каждой линейке (DAGGER_LINES), которой он может бить: 0…2 или −1; has — есть ли вещь, level — уровень Blaze Slayer */

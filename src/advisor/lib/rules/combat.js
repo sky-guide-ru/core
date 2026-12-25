@@ -5,7 +5,7 @@ import { MASTER_REQ, FLOOR_REQ } from '../../../catalog/nodes/progress.js';
 import { fmtCoins, fmtNum, plural, hasItem, accPower } from '../util.js';
 import { BELTS, dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';
-import { slayerPlan, VERDICT_RU, secText, fightText, lateText, lackText, timesText, daggersFor, daggerNames, pairTooEarly, DAGGER_PAIRS } from '../../../calc/slayer-ready.js';
+import { slayerPlan, VERDICT_RU, secText, fightText, lateText, lackText, timesText, daggersFor, daggerNames, daggerCraft, pairTooEarly, DAGGER_PAIRS } from '../../../calc/slayer-ready.js';
 import { QUEST_COST, SLAYER_BOSSES, slayerDamageRule, DAGGER_LINES } from '../../../calc/slayer-bosses.js';
 import { kitText, kitUse } from '../../../calc/kit.js';
 import { timecharmStatus, riftItems } from '../../../rift/index.js';
@@ -256,7 +256,6 @@ function t2Line(plan) {
   return ru`С кинжалами T2 по твоим статам: ${VERDICT_RU[h.verdict] || h.verdict}${lack}. Подробно по каждому тиру — в гайде`;
 }
 const DAGGERS_TEXT = 'Firedust Dagger (Ashen и Auric) и Twilight Dagger (Spirit и Crystal)';
-const DAGGER_CRAFT = { FIREDUST_DAGGER: 'Firedust — 30 Silver Magmafish и 1 Molten Powder', MAWDUST_DAGGER: 'Twilight — 5 Enchanted Sulphur и 1 Molten Powder' };
 
 export function slayerRules(ctx, add) {
   const s = ctx.m.slayers || {};
@@ -299,7 +298,7 @@ export function slayerRules(ctx, add) {
           early ? ru`На 2 уровне откроются ${DAGGERS_TEXT}, но T2 и с ними пока не потянуть: сначала подтяни ${lackText(early.lack)}, потом бери пару${ctx.market && daggerCost ? ru` (сейчас ~${fmtCoins(daggerCost)} за оба)` : ''}`
             : !ctx.market ? ru`На 2 уровне скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement` : ru`На 2 уровне купи на Auction House или скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement${daggerCost ? ru` (сейчас ~${fmtCoins(daggerCost)} за оба)` : ''}`,
           early ? null : t2Line(plan),
-          'Крафт: Firedust — 30 Silver Magmafish и 1 Molten Powder, Twilight — 5 Enchanted Sulphur и 1 Molten Powder; ПКМ меняет Attunement, цвет должен совпадать со щитом',
+          ru`Крафт: ${daggerCraft(DAGGER_PAIRS[0])}; ПКМ меняет Attunement, цвет должен совпадать со щитом`,
         ].filter(Boolean),
         payoff: 'Кинжалы для T2+, статы, SkyBlock XP',
         items: daggers,
@@ -321,7 +320,7 @@ export function slayerRules(ctx, add) {
         title: one ? ru`Возьми второй кинжал для Inferno Demonlord T2+: ${one}` : 'Возьми кинжалы для Inferno Demonlord T2+',
         why: one ? ru`Щит босса по очереди требует все четыре Attunement, а с одним кинжалом половину боя проходит только 1% урона. Не хватает ${one}: он закрывает ${DAGGER_LINES.find(l => l.ids.includes(noDagger[0])).attune.join(' и ')}.`
           : ru`Кинжалы открыты с Blaze Slayer ${pair.level}, а без них по T2+ проходит только 1% урона. Нужны оба: ${ashen} (Ashen и Auric) и ${spirit} (Spirit и Crystal).`,
-        how: [tx`${ctx.market ? 'Купи на Auction House или скрафти' : 'Скрафти'}: ${simple ? noDagger.map(id => DAGGER_CRAFT[id]).join(', ') : pair.craft}`, simple ? null : 'С парой послабее T2 пока не потянуть', 'ПКМ меняет Attunement, щит босса меняется каждые 8 ударов', t2Line(plan)].filter(Boolean),
+        how: [tx`${ctx.market ? 'Купи на Auction House или скрафти' : 'Скрафти'}: ${daggerCraft(pair, noDagger)}`, simple ? null : 'С парой послабее T2 пока не потянуть', 'ПКМ меняет Attunement, щит босса меняется каждые 8 ударов', t2Line(plan)].filter(Boolean),
         payoff: 'Доступ к T2–T4',
         items: noDagger, ...(ctx.market ? { cost: noDagger.reduce((n, id) => n + ctx.price(id), 0) } : {}),
         link: 'slayers',
