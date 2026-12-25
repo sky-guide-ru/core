@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.137
+## 0.5.138
 Бой со слеерами считается по формуле вики: бонусы против типа моба, сеты, питомцы, reforge, срок боя. Факты — вики (Damage Calculation: Additive и Multiplicative Sources; страницы боссов Slayer, сетов, питомцев и чар; Stats; Tier Boost) и тексты NEU, сверено 25.12.2026.
 - catalog/data: gear-enchant-facts `damage` (проценты 18 чар на урон), armor-facts `combat` (24 бонуса сетов и частей, стаки Crimson и Terror), pet-facts `combat` и `heldItems` (перки 16 питомцев, 18 вещей на питомце), slayer-facts `timeLimit` (Revenant и Tarantula 3 минуты, Sven и Voidgloom 4). Новый catalog/combat-effects превращает надетое в список прибавок, способности reforge читает из NEU `reforgestones`.
 - calc/damage: бонус оружия против типа моба множит урон, а не складывается с чарами (Reaper Falchion ×3, Sting ×4, Atomsplit ×4); Execute, Prosecute, Giant Killer, Titan Killer, Thunderlord, Smoldering — по вики; Power — на луке, Sharpness — на мече.
@@ -12,6 +12,12 @@
 - advisor/lib/util `makeCtx`: без явных констант берёт загруженные (`neu.js`). Страница «Что делать» строила контекст без них и считала бой без статов питомца, бонусов скиллов и слееров: план спорил с советами и гайдом.
 - lib/pet-lore: драконы (Golden, Jade, Rose) до 100 уровня — яйцо без статов, дальше уровни 101–200; Tier Boost не поднимает до Mythic (кроме Bingo). analysis/pet-score берёт редкость оттуда же.
 - advisor, guides: совет о втором кинжале, рецепт недостающего, срок боя в гайде слеера.
+
+## 0.5.137
+Статы питомца вместе с вещью, которую он держит, и темп стрельбы Shortbow. Факты — тексты вещей и petnums NEU, вики (Golden Dragon Pet, Tier Boost, Bonus Attack Speed).
+- catalog/data/pet-facts `heldItems` (23 вещи: Crochet Tiger Plushie +35 Attack Speed, Minos Relic +33,3% ко всем статам питомца, Antique Remedies +80% к его Strength…) и `combat` (Shining Scales у Golden Dragon, Tyrant у T-Rex); catalog/combat-effects `petStatParts`. Раньше вещь на питомце в статы не входила ни на «Обзоре», ни в расчёте боя.
+- lib/pet-lore `petNumbers`, `petTier`: числа питомца по уровню и Tier Boost в одном месте (были в трёх: calc/stats, market/activity-stats, analysis/pet-score). Golden, Jade и Rose Dragon: статы растут с 101 по 200 уровень, до 100-го их нет; карточка вики показывает взрослого дракона.
+- calc/kit `bowProps`: пауза Shortbow — из карточки предмета. В лоре своей вещи она уже ускорена, и Attack Speed засчитывался дважды.
 
 ## 0.5.136
 Оружие для Dungeons по классу, превращение в Dungeon item у Malik и первая броня по карману. Факты — вики (Tutorial: Archer, Berserk, Right-Click Mage, Tank, Healer Guide; Dungeon Items; Dungeoneering/Leveling Rewards; Essence; Malik/UI; Salvaging) и данные Hypixel, сверено 24–25.12.2026.

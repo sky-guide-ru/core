@@ -267,3 +267,34 @@ test('очки Tuning: 1 за 10 AP, Accessory Enrichment очков не даё
   assert.equal(tuningPoints({ magicalPower: 1059, inv }), 105);
   assert.equal(tuningPoints(null), 0);
 });
+
+// Числа питомцев — NEU petnums (Legendary, 100 уровень; у Golden Dragon — 200-й), вещи на них — тексты игры
+const PETNUMS = {
+  TIGER: { LEGENDARY: { 100: { statNums: { STRENGTH: 15, FEROCITY: 25, CRIT_CHANCE: 5, CRIT_DAMAGE: 50 } } } },
+  ENDER_DRAGON: { LEGENDARY: { 100: { statNums: { STRENGTH: 50, CRIT_CHANCE: 10, CRIT_DAMAGE: 50 }, otherNums: [200, 50, 30, 10] } } },
+  GOLDEN_DRAGON: { LEGENDARY: { 1: { statNums: { ATTACK_SPEED: 25, STRENGTH: 25 } }, 100: { statNums: { ATTACK_SPEED: 50, STRENGTH: 50 } }, stats_levelling_curve: '101:200:1' } },
+  TYRANNOSAURUS: { LEGENDARY: { 100: { statNums: { STRENGTH: 75, CRIT_CHANCE: 5, FEROCITY: 25 }, otherNums: [100, 10, 100] } } },
+};
+const holding = (type, level, heldItem) => ({ type, tier: 'LEGENDARY', level, heldItem, active: true });
+
+test('вещь на питомце: свои статы, процент к стату питомца, процент ко всем', () => {
+  assert.equal(petStats(holding('TIGER', 100, 'CROCHET_TIGER_PLUSHIE'), PETNUMS).attack_speed, 35);
+  near(petStats(holding('TIGER', 100, 'ANTIQUE_REMEDIES'), PETNUMS).strength, 15 * 1.8);
+  const relic = petStats(holding('ENDER_DRAGON', 100, 'MINOS_RELIC'), PETNUMS);
+  near(relic.strength, 50 * 1.333);
+  near(relic.crit_chance, 10 * 1.333);
+  // Tyrant у T-Rex 100 уровня: Combat Stats от вещи вдвое больше, а Speed — нет
+  const cupcake = petStats(holding('TYRANNOSAURUS', 100, 'PET_ITEM_SPOOKY_CUPCAKE'), PETNUMS);
+  assert.deepEqual([cupcake.strength, cupcake.speed], [75 + 30 * 2, 20]);
+  // Superior (+10% ко всем статам) растит и стат от вещи
+  const m = { pets: [holding('ENDER_DRAGON', 100, 'CROCHET_TIGER_PLUSHIE')] };
+  near(statSheet(m, { neu: { petnums: PETNUMS } }).total.attack_speed, 35 * 1.1);
+});
+
+test('Golden Dragon: до 100 уровня яйцо без статов, дальше +15 Strength за каждую цифру Gold Collection', () => {
+  assert.deepEqual(petStats(holding('GOLDEN_DRAGON', 99), PETNUMS), {});
+  const owner = gold => ({ collections: { GOLD_INGOT: gold } });
+  assert.deepEqual(petStats(holding('GOLDEN_DRAGON', 200), PETNUMS, owner(250_000_000)), { attack_speed: 50, strength: 50 + 9 * 15 });
+  near(petStats(holding('GOLDEN_DRAGON', 200, 'ANTIQUE_REMEDIES'), PETNUMS, owner(5_000)).strength, (50 + 4 * 15) * 1.8);
+  assert.equal(petStats(holding('GOLDEN_DRAGON', 200), PETNUMS).strength, 50, 'коллекция скрыта');
+});

@@ -17,6 +17,9 @@ const scale = (o, k) => Object.fromEntries(Object.entries(o).map(([s, v]) => [s,
 /** Текст игры без цветов и значков статов, пробелы — одиночные */
 export const plainLore = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
 
+/** Combat Stats (вики, Stats): их растит «+N% ко всем Combat Stats» — Superior, Renowned. Speed, Magic Find и Sea Creature Chance к ним не относятся */
+export const COMBAT_STATS = ['health', 'defense', 'true_defense', 'strength', 'crit_chance', 'crit_damage', 'attack_speed', 'ferocity', 'swing_range', 'intelligence', 'ability_damage', 'health_regen', 'vitality', 'mending'];
+
 // ---------- Чары ----------
 
 /** Урон чары: { add | per, max, by | proc, every | ferocity; with?, vs? } (gear-enchant-facts.json → damage) или null */
@@ -135,7 +138,7 @@ export function petStatParts(pet, petnums, owner = {}) {
   if (item) {
     for (const [k, v] of Object.entries(own)) { const pct = (item.all || 0) + (item.pct?.[k] || 0); if (pct) add(held, k, v * pct / 100); }
     for (const [k, v] of Object.entries(item.stats || {})) add(held, k, v);
-    for (const p of perks) if (p.heldStats) for (const k of Object.keys(held)) held[k] *= 1 + p.heldStats / 100;
+    for (const p of perks) if (p.heldStats) for (const k of COMBAT_STATS) if (held[k]) held[k] *= 1 + p.heldStats / 100;
   }
   return { own, held };
 }

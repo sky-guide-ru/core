@@ -16,7 +16,7 @@ import { tx } from '../../i18n/msg.js';
 // Health и Intelligence сверены с меню игры Your Stats Breakdown 25.11.2026 (совпадают до десятых, кроме эффектов вроде Jerry Candy).
 // Что не видно в API и поэтому не учтено: зелья и баффы, Century Cake, бонусы мэров, временные эффекты.
 // Источники с пометкой sure: false — по памяти, их подтверждает сверка с игрой.
-import { armorEffects, reforgeEffects, petEffects, petStatParts, isUndeadGear } from '../catalog/combat-effects.js';
+import { armorEffects, reforgeEffects, petEffects, petStatParts, isUndeadGear, COMBAT_STATS } from '../catalog/combat-effects.js';
 
 const COLOR = /§[0-9a-fk-or]/gi;
 const strip = s => String(s || '').replace(COLOR, '');
@@ -188,9 +188,6 @@ export function activeAccessories(items = [], upgrades = {}) {
 }
 
 // ---------- Бонусы сетов, reforge и перки питомцев ----------
-
-/** Combat Stats (вики, Stats): их растит «+N% ко всем Combat Stats» — Superior, Renowned. Speed, Magic Find и Sea Creature Chance к ним не относятся */
-export const COMBAT_STATS = ['health', 'defense', 'true_defense', 'strength', 'crit_chance', 'crit_damage', 'attack_speed', 'ferocity', 'swing_range', 'intelligence', 'ability_damage', 'health_regen', 'vitality', 'mending'];
 
 /** Действует ли прибавка. Без цели (лист статов) — только то, что работает по любому мобу и без оглядки на оружие, которого нет в руке */
 const active = (e, o) => (!e.with || e.with === o.kind) && (!e.weapon || e.weapon === o.weaponId) && (!e.place || e.place === o.target?.place)

@@ -23,6 +23,13 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-25-pet-held', date: '2026-12-25', kind: 'fix', title: 'Вещь на питомце входит в статы',
+    items: [
+      'Статы на [Обзоре](overview) учитывают вещь на питомце: Minos Relic, Antique Remedies, Crochet Tiger Plushie и другие.',
+      'Урон луков в [гайдах Slayer](guides/slayer-spider): исправлена ошибка, из-за которой Attack Speed засчитывался дважды.',
+    ],
+  },
+  {
     id: '2026-12-25-class-weapon', date: '2026-12-25', kind: 'fix', title: 'Оружие для Dungeons под класс',
     items: [
       '[План](roadmap) подбирает оружие по классу, пройденным этажам и деньгам: первый меч — Super Cleaver.',

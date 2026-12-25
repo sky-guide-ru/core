@@ -126,7 +126,7 @@
   "BEA": "Bea в Pet Care (Hub)",
   "ANGLER_MARVIN": "Angler Marvin в Fishing Outpost (Hub)"
  },
- "$combat": "Перки питомцев в бою (тексты NEU, 25.12.2026; вид прибавки — вики Damage_Calculation/Additive_Sources, у One With The Spider вид на вики не назван). {0}, {1}… — номер числа перка в NEU petnums (otherNums): само число зависит от редкости и уровня и берётся оттуда, поэтому перк, которого у редкости нет, не считается. Поля — как в armor-facts.json → combat; ещё: attacked — по мобам, которые бьют игрока; place — только на этом острове; undeadArmor — % к статам брони с пометкой «This item is Undead»; heldStats — % к статам от вещи на питомце; collection и perDigit — за каждую цифру числа в коллекции (не больше cap); bank — % за каждый миллион в банке кооператива; raise — выше потолок стата; byLevel — % урона по мобам этого уровня и выше ([уровень, %], действует последний подходящий). Не считаем условные: Apex Predator (Tiger), Close Combat (T-Rex), Long Neck (Giraffe), Sacred Strength (Griffin), Rekindle (Phoenix), Shoots a snowball (Snowman), Pack Leader (Wolf), Teleport Savvy (Enderman), Bulwark (Wisp), Death's Touch (Wither Skeleton), Bling Armor (Blaze).",
+ "$combat": "Перки питомцев в бою (тексты NEU, 25.12.2026; вид прибавки — вики Damage_Calculation/Additive_Sources, у One With The Spider вид на вики не назван). {0}, {1}… — номер числа перка в NEU petnums (otherNums): само число зависит от редкости и уровня и берётся оттуда, поэтому перк, которого у редкости нет, не считается. Поля — как в armor-facts.json → combat; ещё: attacked — по мобам, которые бьют игрока; place — только на этом острове; undeadArmor — % к статам брони с пометкой «This item is Undead»; heldStats — % к Combat Stats от вещи на питомце; collection и perDigit — за каждую цифру числа в коллекции (не больше cap); bank — % за каждый миллион в банке кооператива; raise — выше потолок стата; byLevel — % урона по мобам этого уровня и выше ([уровень, %], действует последний подходящий). Не считаем условные: Apex Predator (Tiger), Close Combat (T-Rex), Long Neck (Giraffe), Sacred Strength (Griffin), Rekindle (Phoenix), Shoots a snowball (Snowman), Pack Leader (Wolf), Teleport Savvy (Enderman), Bulwark (Wisp), Death's Touch (Wither Skeleton), Bling Armor (Blaze).",
  "combat": {
   "ENDER_DRAGON": [
    {
@@ -473,6 +473,32 @@
   "UNALLOYED_SPEED": {
    "raise": {
     "speed": 50
+   }
+  },
+  "MAGIC_FOR_PETS": {
+   "stats": {
+    "speed": 20,
+    "intelligence": 50
+   }
+  },
+  "PET_ITEM_SADDLE": {
+   "stats": {
+    "speed": 30
+   }
+  },
+  "PET_ITEM_FLYING_PIG": {
+   "stats": {
+    "speed": 20
+   }
+  },
+  "WASHED_UP_SOUVENIR": {
+   "stats": {
+    "sea_creature_chance": 5
+   }
+  },
+  "HEPHAESTUS_SOUVENIR": {
+   "stats": {
+    "sea_creature_chance": 10
    }
   }
  }

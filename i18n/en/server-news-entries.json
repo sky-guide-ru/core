@@ -984,5 +984,8 @@
  "Исправлена ошибка: бонус оружия против своего босса, бонусы сета и питомца занижались или терялись.": "Fixed an error: weapon bonuses against their boss, set and pet bonuses were too low or missing.",
  "В [наборе для боя](guides/slayer-zombie#wear) у каждого босса своё оружие, у Inferno Demonlord — пара кинжалов.": "The [fight kit](guides/slayer-zombie#wear) has its own weapon for each boss, and a pair of daggers for Inferno Demonlord.",
  "Бой дольше 3–4 минут отмечен как непосильный: босс исчезает, и квест провален.": "A fight longer than 3–4 minutes is marked as out of reach: the boss despawns and the quest fails.",
- "[План](roadmap) и гайды одинаково оценивают, по силам ли следующий тир Slayer.": "The [plan](roadmap) and the guides now agree on whether the next Slayer tier is within reach."
+ "[План](roadmap) и гайды одинаково оценивают, по силам ли следующий тир Slayer.": "The [plan](roadmap) and the guides now agree on whether the next Slayer tier is within reach.",
+ "Вещь на питомце входит в статы": "Pet items count towards stats",
+ "Статы на [Обзоре](overview) учитывают вещь на питомце: Minos Relic, Antique Remedies, Crochet Tiger Plushie и другие.": "Stats on the [Overview](overview) include the item your pet holds: Minos Relic, Antique Remedies, Crochet Tiger Plushie and others.",
+ "Урон луков в [гайдах Slayer](guides/slayer-spider): исправлена ошибка, из-за которой Attack Speed засчитывался дважды.": "Bow damage in the [Slayer guides](guides/slayer-spider): fixed an error that counted Attack Speed twice."
 }
