@@ -2,7 +2,7 @@
 // Чистые функции: на входе Map id → предмет NEU в том виде, как его разбирает src/neu.js (parseItem).
 import { itemStats } from '../../calc/stats.js';
 import { wikiDropAmount, dropAmount } from '../drop-counts.js';
-import { SERVICE_LINE } from '../watch-diff.js';
+import { SERVICE_LINE, SOULBOUND_MARK } from '../watch-diff.js';
 import { toolEnchant } from '../tool-enchants.js';
 
 // строка редкости внизу лора: «MYTHIC», «LEGENDARY DUNGEON SWORD» — вся строка заглавными; «MYTHIC rarity.» — это текст описания
@@ -106,6 +106,9 @@ export function abilitiesFromLore(lore = []) {
   return out;
 }
 
+// «* Soulbound *» — флаг вещи (c.soulbound в neuCard), а не описание. Пропускаем строкой, а не абзацем: в одном абзаце
+// с ней бывает текст — «* Soulbound * Works while in Accessory Bag!» у Survivor Cube
+const SOULBOUND_LINE = new RegExp(`^${SOULBOUND_MARK.source}$`);
 const STAT_SKIP = /^(Gear Score|Gemstones?|Teleport|Island|Mob Types|Specialty|Fuel Tank|Drill Engine|Upgrade Module|Tier|Counter|Duration)$/;
 /**
  * Верхний блок лора: статы («Shot Cooldown: 0.5s», «Hunting Fortune: +5») и строки-эффекты описания
@@ -118,6 +121,7 @@ export function loreBlocks(lore = []) {
   for (const raw of lore) {
     const l = strip(raw).trim();
     if (!l) { flush(); continue; }
+    if (SOULBOUND_LINE.test(l)) continue;
     // требование сразу после статов — ещё не конец блока: у стрел за «❣ Requires Combat Skill 25.» идёт «Stats added when shot!» (NEU 24.12)
     if (/^(❣|☠|Requires )/.test(l) && !effects.length && !para.length) continue;
     if (/^((?:Item )?Ability|Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus):|^(This item can be reforged|❣|☠|Requires |Right-click to use your class ability)/.test(l) || RARITY_FOOTER.test(l)) {

@@ -2,6 +2,10 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.134
+- catalog/watch-diff `groupKey`: добавленное или убранное целиком сравнивается по тексту (без чисел). На сайте 25.12 «добавлено «Stats added when shot!»» у 4 стрел и «Works while in Accessory Bag!» у 14 аксессуаров были одной группой: у поля, добавленного целиком, путь пустой, и в отпечаток попадала только операция.
+- catalog/sources/neu `loreBlocks`, catalog/watch-diff `SERVICE_LINE`, `SOULBOUND_MARK`: пометка «* Soulbound *» / «* Co-op Soulbound *» — служебная строка, а не описание (флаг `soulbound` карточки не меняется). Она была в `effects` у 438 вещей, у 105 — в одном абзаце с текстом («* Soulbound * Works while in Accessory Bag!» у Survivor Cube); при сравнении сборок её удаление — косметика, и внутри абзаца, поэтому все 438 правок войдут сами.
+
 ## 0.5.133
 - lib/npc-shop `obtainHint`/`npcCoinOffer`, analysis/roadmap, state: «где взять» знает режим профиля — на Stranded NPC закрытых островов отпадают, кроме зовущихся через SkyBlock Menu → Island NPCs (условие из справочника, npc-facts `strandedMenu`, catalog/modes `npcMenu`); дроп — только с мобов своего острова, обмен — у Villager своего острова, Forge закрыт; всё закрыто — «в режиме Stranded не добыть».
 - catalog/data/feature-facts `modeAccess.island.skillHowto` + catalog/modes `modeSkillHowto`: как качать скиллы на Stranded — по вики (Stranded, Stranded/Mobs, Stranded/NPCs, Stranded/Collections, Stranded_Treecapitator): генератор булыжника, Obsidian — ведро лавы на воду даёт один блок (Breaking Power 4, вёдра в /trades), саженцы — обмен с Foraging 2–10, Zealot с Combat 16; Hunting на Stranded не проверен — шага нет. advisor skills: своя копия `SKILL_HOWTO_STRANDED` убрана; рубежи «откроет» (Catacombs, Crimson Isle, Dwarven Mines) — только если режим туда пускает; Taming — «кап у George» без «до 60».
