@@ -2,7 +2,7 @@
 import { profileMode } from '../../../lib/profile-mode.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { ehp, meleeHit } from '../../../calc/damage.js';
-import { GEAR_LADDERS as LADDERS, tierOwnIds, tierGearIds, isClassWeapon, conversionOf, scrollsFor, WITHER_SCROLLS } from '../../../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, tierOwnIds, tierGearIds, tierGoalItem, isClassWeapon, conversionOf, scrollsFor, WITHER_SCROLLS } from '../../../catalog/gear.js';
 import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass, CLASS_GEAR_FACTS, WITHER_FAMILIES, ACCESSORY_POWER_FACTS, classPieceStats } from '../../../catalog/armor.js';
 import { fmtCoins, fmtNum, setPieces, plural, copiesOf, ownsItem, accPower, petName } from '../util.js';
 import { planItemUpgrades, classify, typeFromLore } from '../../../analysis/item-upgrades.js';
@@ -12,7 +12,7 @@ import { witherFamily, witherOwned, dungeonLoadout } from '../loadouts.js';
 import { ru, tx, both } from '../../../../i18n/msg.js';
 import { getTranslator } from '../../../../i18n/lang.js';
 import { getCatalog, craftOf, craftReqNode } from '../../../plan/catalog-link.js';
-import { itemPath } from '../../../plan/feasible.js';
+import { itemPath, farmHours, LONG_FARM_HOURS } from '../../../plan/feasible.js';
 import { statusOf } from '../../../plan/route.js';
 import { priceCard, npcTrade, CRAFT_WORTH } from '../../../catalog/price.js';
 import { sourcesFor, placeClosed } from '../../../catalog/modes.js';
@@ -254,11 +254,9 @@ export function powerGap(ctx, id) {
   const need = ACCESSORY_POWER_FACTS.weapons[id], ap = accPower(ctx);
   return need && ap && ap < need ? { need, ap, far: ap < need * 0.9 } : null;
 }
-// Цены нет (профиль без рынка, нет лотов): оружие, путь к которому дольше (часы из справочника, labels.path), — долгая цель, а не шаг
-// «сейчас»: Terminator ~260 ч, Hyperion ~150 ч
-const LONG_FARM_HOURS = 40;
-/** Сколько часов по справочнику добывать вещь, если это долгая цель; 0 — недолгая или неизвестно */
-const longHours = id => { const h = getCatalog()?.items?.[id]?.labels?.path?.hours || 0; return h > LONG_FARM_HOURS ? Math.round(h) : 0; };
+/** Сколько часов по справочнику добывать вещь, если это долгая цель (plan/feasible.js farmHours, так же решает «Путь»); 0 — недолгая или
+ * неизвестно. Для оружия, у которого нет цены (профиль без рынка, нет лотов): Terminator ~260 ч, Hyperion ~150 ч */
+const longHours = (ctx, id) => { const h = farmHours(ctx, id); return h > LONG_FARM_HOURS ? Math.round(h) : 0; };
 const FARM = new WeakMap();
 /** Без рынка — добывается ли вещь сейчас: путь по справочнику (plan/feasible.js itemPath, так же решает «Путь»): { ok: true } или
  * { ok: false, kind: 'cost'|'odds'|…, reason: «сундук с этой вещью стоит 2,25 млн монет…» } */
@@ -657,7 +655,7 @@ function affordableTier(ctx, l, st, i) {
   if (isClassWeapon(l)) {
     const id = weaponPick(ctx, l.tiers[i]).id, cost = weaponCost(ctx, l.tiers[i], id);
     if (powerGap(ctx, id)?.far) return false;
-    if (!cost) return !longHours(id) && (ctx.market || farmPath(ctx, id).ok);
+    if (!cost) return !longHours(ctx, id) && (ctx.market || farmPath(ctx, id).ok);
     return cost <= Math.max(ctx.liquid || 0, ctx.market ? (ctx.gear?.networth?.total || 0) * 0.15 : 0);
   }
   const c = st.tierPrice(l.tiers[i]);
@@ -699,12 +697,13 @@ function tierReachable(ctx, l, i) {
   const vs = tierVariants(ctx, cat, l.tiers[i]);
   return !vs.length || vs.some(v => v.ids.every(id => reachableNow(cat, id, below, has)));
 }
-/** Ступень ради одного везения: у каждого её варианта есть часть, которую выбивать слишком долго (plan/feasible.js itemPath, 'odds': на Sorrow
- * Armor — 72 Sorrow по 0,4% с Ghost). Без рынка сначала ступень ниже, до которой ближе (Glacite Armor — по 1% за часть). Броню и оружие для
- * боя этим не меряем: Shadow Assassin и сеты Wither падают на этажах, куда игрок и так ходит */
+/** Долгая ступень: у каждого её варианта есть часть, которую выбивать слишком долго (plan/feasible.js itemPath, 'odds'), или все недостающие части
+ * вместе — это десятки часов (на Sorrow Armor — 72 Sorrow по 0,4% с Ghost, ~45 часов). Без рынка сначала ступень ниже, до которой ближе (Glacite
+ * Armor — по 1% за часть). Броню и оружие для боя этим не меряем: Shadow Assassin и сеты Wither падают на этажах, куда игрок и так ходит */
 function oddsTier(ctx, l, i) {
   const cat = getCatalog(), vs = cat?.items && !FIGHT_LADDERS.has(l.id) && !isClassWeapon(l) ? tierVariants(ctx, cat, l.tiers[i]) : [];
-  return vs.length > 0 && vs.every(v => v.ids.some(id => ['odds', 'mode'].includes(farmPath(ctx, id).kind)));
+  const hours = v => v.ids.reduce((sum, id) => sum + (ownsItem(ctx.owned, id) ? 0 : farmHours(ctx, id)), 0);
+  return vs.length > 0 && vs.every(v => v.ids.some(id => ['odds', 'mode'].includes(farmPath(ctx, id).kind)) || hours(v) > LONG_FARM_HOURS);
 }
 /** Как часто приходит босс, с которого падает ступень (справочник, mob.spawnChance): Superior Dragon — 4% призывов, остальные драконы — по 16%;
  * 1 — от случая не зависит. Без рынка через ступень с более частым боссом не перескакиваем: сначала сет любого из трёх драконов */
@@ -823,7 +822,7 @@ function kuudraTarget(ctx, l, best) {
 /** Ступени остальных лестниц (буры, удочки, броня для добычи и рыбалки, оружие против Slayer, броня Kuudra), которые план не показывает целями:
  * ниже цели лестницы (Enderman Slayer 9 — сразу Atomsplit Katana, а не Voidwalker), Final Destination на Enderman Slayer 9, а без рынка — и
  * ступень выше цели, которую делают из недостающей вещи ниже (Divan's Drill из Titanium Drill DR-X655). Остаются цель и ступени выше неё:
- * план покажет, чего до них не хватает. Ключи — «лестница:ступень», как check.ladderTier целей (plan/ladders.js) */
+ * план покажет, чего до них не хватает. Ступень — вещью своей цели (item в plan/graph.js) */
 export function ladderSkips(ctx) {
   const skip = new Set();
   for (const l of LADDERS.ladders) {
@@ -831,7 +830,7 @@ export function ladderSkips(ctx) {
     const st = ladderState(ctx, l), best = bestHeld(ctx, l, st);
     const target = l.kind === 'kuudra-armor' ? kuudraTarget(ctx, l, best) : ladderTarget(ctx, l, { ...st, best });
     const maxed = l.id === 'ender-slayer-armor' && enderMax(ctx);
-    l.tiers.forEach((t, i) => { if (maxed || i < target || (!ctx.market && target >= 0 && i > target && tierAccess(ctx, l, t).ok && !tierReachable(ctx, l, i))) skip.add(`${l.id}:${i}`); });
+    l.tiers.forEach((t, i) => { if (maxed || i < target || (!ctx.market && target >= 0 && i > target && tierAccess(ctx, l, t).ok && !tierReachable(ctx, l, i))) skip.add(tierGoalItem(l, t)); });
   }
   return skip;
 }
@@ -870,7 +869,7 @@ const madeFrom = (l, i, id) => l.tiers.slice(i).flatMap(t => t.ids).find(x => cr
 function ownPartGoal(ctx, l, st) {
   for (let i = l.tiers.length - 1; i > st.best; i--) {
     const { id, ok } = weaponPick(ctx, l.tiers[i]), part = ok ? weaponPart(l, id) : null;
-    if (part && ownsItem(ctx.owned, part) && !powerGap(ctx, id)?.far && (ctx.market || (!longHours(id) && farmPath(ctx, id).ok))) return i;
+    if (part && ownsItem(ctx.owned, part) && !powerGap(ctx, id)?.far && (ctx.market || (!longHours(ctx, id) && farmPath(ctx, id).ok))) return i;
   }
   return -1;
 }
@@ -1068,7 +1067,7 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
     // готовая вещь по карману, а материалы всё же дешевле (Necron's Armor ~56,8 млн против ~50,8) — называем обе цены
     const ready = weapon ? deal?.cost : cost, cheaper = weapon ? deal?.craft : craft && !craft.wait && craft.cost < buyCost * 0.95 ? craft.cost : 0;
     // оружие, которое добывают: сундук не по карману или шанс мал (farmPath) и долгая цель (longHours) — не шаг «сейчас»
-    const farm = weapon && req.ok && !deal ? farmPath(ctx, pick.id) : null, hours = weapon && !deal ? longHours(pick.id) : 0;
+    const farm = weapon && req.ok && !deal ? farmPath(ctx, pick.id) : null, hours = weapon && !deal ? longHours(ctx, pick.id) : 0;
     // без рынка рецепт ждёт коллекцию, до которой материалов вещи не хватит (Aspect of the End — 25 000 Ender Pearl), или сырья нужны десятки
     // тысяч: это дни, а не часы
     const coll = !ctx.market && items.length ? craftCollection(ctx, items) : null, farColl = !!coll && (!coll.ok || coll.raw > LONG_DIG);

@@ -85,6 +85,15 @@ export const MOB_OVERRIDE = [
 /** Обычный моб: этап по уровню и часы на одного */
 const MOB_STAGE = lv => by(lv, [[10, N], [60, E], [300, M], [600, L], [Infinity, X]]);
 const MOB_HOURS = lv => (lv > 300 ? 1 / 60 : lv > 100 ? 1 / 200 : 1 / 500);
+/**
+ * Часы на дроп с обычного моба открытого мира: убийств в час по уровню — те же, что в solveStages. drops — сколько раз вещь должна выпасть.
+ * null — у моба свой темп или шанс неизвестен: призыв и событие (condition), этаж Dungeons, босс, мини-босс, морское существо.
+ */
+export function mobDropHours(mob, chance, drops = 1) {
+  const lv = Number(mob?.level) || 0;
+  if (mob?.kind !== 'mob' || !/_MONSTER$/.test(mob.id) || !lv || !mob.island || mob.condition || mob.event || mob.floor || mob.floors || !(chance > 0)) return null;
+  return (drops / chance) * MOB_HOURS(lv) * (chance < 0.05 ? RARE_SPEEDUP : 1);
+}
 /** Морские существа: часы на одно по редкости (сколько ловится в час) */
 const SC_HOURS = { COMMON: 1 / 150, UNCOMMON: 1 / 100, RARE: 1 / 40, EPIC: 1 / 15, LEGENDARY: 1 / 5, MYTHIC: 1 };
 /** Скилл → этап по уровню */

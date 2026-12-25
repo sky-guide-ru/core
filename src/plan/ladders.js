@@ -1,6 +1,6 @@
 // Цели-тиры лестниц снаряжения (`catalog/gear.js (GEAR_LADDERS)`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
-import { GEAR_LADDERS as LADDERS, isClassWeapon } from '../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, isClassWeapon, tierGoalItem } from '../catalog/gear.js';
 import { englishName } from '../names.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { tx, ru } from '../../i18n/msg.js';
@@ -39,7 +39,7 @@ export function ladderGoals() {
     if (isClassWeapon(l)) { weaponGoals(l, milestones, requires, opens); continue; }
     let prev = null, prevStage = null;
     l.tiers.forEach((t, i) => {
-      const first = (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : null) || (l.kind === 'kuudra-armor' ? `${t.prefix}${l.families[0]}_CHESTPLATE` : null);
+      const first = tierGoalItem(l, t);
       // этап — из справочника (путь добычи вещей ступени; у брони Kuudra — не раньше этапа тира Kuudra), а не по месту ступени в лестнице;
       // без данных справочника — по месту; ступень не раньше предыдущей
       const stageOf = () => {

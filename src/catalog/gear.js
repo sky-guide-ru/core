@@ -24,6 +24,8 @@ export const GEAR_LADDERS = {
 export const tierOwnIds = t => [...(t.ids || []), ...(t.also || []), ...(t.altIds || [])];
 /** Все вещи ступени, с которыми игрок ходит: и те, что слабее неё (weaker — Dragon Shortbow под Machine Gun Shortbow) */
 export const tierGearIds = t => [...tierOwnIds(t), ...(t.weaker || [])];
+/** Вещь, под которой ступень живёт целью плана (item:<id>, plan/ladders.js): первая вещь ступени, у сета — шлем, у брони Kuudra — нагрудник */
+export const tierGoalItem = (l, t) => t.ids?.[0] || (t.set ? `${t.set}_HELMET` : l.kind === 'kuudra-armor' ? `${t.prefix || ''}${l.families[0]}_CHESTPLATE` : null);
 
 /** Лестница оружия классов Dungeons (gear-ladders.json → classes): игроку нужна одна из них — своего класса */
 export const isClassWeapon = l => l?.kind === 'weapon' && Array.isArray(l.classes);

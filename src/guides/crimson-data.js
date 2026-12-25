@@ -84,6 +84,11 @@ export const QUEST_TYPES = [
   { name: 'Kuudra', ru: 'Kuudra', text: 'Пройти Kuudra нужного тира.' },
 ];
 
+// Награды квестов по рангу (вики, Faction Quests): репутация, опыт Combat, Bits
+export const QUEST_REWARDS = [['S', 125, 20000, 60], ['A', 100, 15000, 50], ['B', 75, 10000, 40], ['C', 50, 5000, 30], ['D', 30, 2000, 20]];
+/** Репутация за обычный день: пять квестов фракции (в день дают не больше; средний ранг — B) и пять мини-боссов по 20 (вики, Factions) */
+export const REP_PER_DAY = 5 * QUEST_REWARDS.find(([rank]) => rank === 'B')[1] + 5 * 20;
+
 // Мини-боссы (патч 0.13 и fandom). С каждого — материалы и шанс на Kuudra Key; лут почти всегда Co-op Soulbound.
 export const MINIBOSSES = [
   { id: 'BLADESOUL', name: 'Bladesoul', where: 'Stronghold', text: 'Огромный скелет-иссушитель.' },
@@ -107,4 +112,3 @@ export function dojoState(dojo = {}) {
     sRanks: tests.filter(t => t.rank === 'S').length,
   };
 }
-

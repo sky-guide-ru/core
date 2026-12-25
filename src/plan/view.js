@@ -11,9 +11,11 @@ import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, lackText, fightText, lateText, pairTooEarly } from '../calc/slayer-ready.js';
 import { QUEST_COST } from '../calc/slayer-bosses.js';
 import { masterReadiness } from '../calc/power.js';
-import { feasibility, stageIdx, setCost, setPick } from './feasible.js';
+import { feasibility, stageIdx, setCost, setPick, LONG_FARM_HOURS } from './feasible.js';
 import { directionOf, directionTitle, directionOrder, branchTitle } from './directions.js';
 import { godActive, godHours } from '../guides/alchemy.js';
+import { REP_PER_DAY } from '../guides/crimson-data.js';
+import { xpToLevel } from '../parse/leveling.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { questStep } from '../catalog/quests.js';
 import { obtainRu } from '../catalog/obtain-text.js';
@@ -148,7 +150,7 @@ export function planView(ctx, opts = {}) {
   // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
   // Остальные лестницы (буры, удочки, оружие против Slayer…) — так же: ступени ниже цели советов планом не показываем (advisor ladderSkips)
   const armorSkip = armorSkips(ctx), ladderSkip = ladderSkips(ctx);
-  const skippedTier = id => { const ms = MILESTONES[id]; return isFightArmor(id) ? !!ms?.set && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')) : ladderSkip.has((ms?.check?.ladderTier || []).join(':')); };
+  const skippedTier = id => { const ms = MILESTONES[id]; return isFightArmor(id) ? !!ms?.set && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')) : ladderSkip.has(ms?.item); };
   const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id) && !skippedTier(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
@@ -198,6 +200,17 @@ export function planView(ctx, opts = {}) {
     return (whole > 0 && leg.cost >= whole) || recipe(s) === true ? 'now' : 'way';
   };
   // грубая оценка времени по типу цели: минуты (настройка, покупка), часы (боссы, уровни рядом), дни (дальние уровни)
+  const hoursOf = new Map(); // цель → сколько часов добывать вещь (feasibility)
+  /** Время там, где его видно по самой цели, а не по старому шагу советов. Боевой или добывающий скилл — по тому, сколько осталось опыта: Combat
+   * 12→15 — 45 тыс., 47→50 — 11 млн; граница часов — опыт одного уровня до 30-го (1,2 млн), долго — больше 40 часов даже при миллионе в час.
+   * Репутация — больше, чем за день; победа над боссом Slayer — один квест, а не весь уровень. null — цель другого вида */
+  const levelTime = s => {
+    const id = s.forGoal || s.id, sk = /^skill:(combat|mining|farming|foraging|fishing):(\d+)$/.exec(id);
+    if (/^slayer_boss:/.test(id)) return 'часы';
+    if (/^rep:/.test(id) && s.need != null) return s.need - (s.have || 0) > REP_PER_DAY ? 'дни' : 'часы';
+    const left = sk && m.skills?.[sk[1]] ? xpToLevel(sk[1], m.skills[sk[1]], +sk[2]) : 0;
+    return !left ? null : left > 4e7 ? 'долго' : left > 1.2e6 ? 'дни' : 'часы';
+  };
   const timeOf = (s, isItem) => {
     const id = s.forGoal || s.id, gap = s.need != null && s.have != null ? s.need - s.have : null;
     if (/^(skill|catacombs|slayer|hotm|hotf|garden):/.test(id)) { const lvl = s.have ?? 0; return gap == null ? 'часы' : lvl < 10 && gap <= 5 ? 'часы' : gap <= 1 && lvl < 30 ? 'часы' : 'дни'; }
@@ -211,9 +224,9 @@ export function planView(ctx, opts = {}) {
       // покупка по карману — минуты; крафт с невзятой коллекцией/уровнем, десятки тысяч штук сырья или подъём редкости у Kat — дни
       const whole = MILESTONES[id]?.set ? setCost(ctx, MILESTONES[id], fo.price) : fo.price(it); // сет — все недостающие части, а не один шлем
       if (mode.market && style !== 'farm' && whole > 0 && whole <= liquid) return 'минуты';
-      if (!recipe(s) || collOf(s)?.raw > LONG_DIG || katDays(it) >= 1) return 'дни';
-      if (getCatalog()?.items?.[it]?.labels?.path?.hours >= 8) return 'дни'; // оценка полного пути добычи из справочника
-      return 'часы';
+      const farm = hoursOf.get(id) || 0; // весь путь добычи по справочнику (feasible.js farmHours), у сета — все недостающие части
+      if (farm > LONG_FARM_HOURS) return 'долго';
+      return farm >= 8 || !recipe(s) || collOf(s)?.raw > LONG_DIG || katDays(it) >= 1 ? 'дни' : 'часы';
     }
     return 'минуты';
   };
@@ -350,7 +363,7 @@ export function planView(ctx, opts = {}) {
     const obtain = isItem ? obtainOf(s.id.slice(5)) : null;
     // к шагам квеста — строки о самой вещи: какой сет из нескольких дешевле и превращение у Malik (note страница не показывает, а howSteps — да)
     const howSteps = [...((s.howto || info.howto) && HOWTO[MILESTONES[s.forGoal || s.id]?.howto] || []), altNote(s, leg), malikNote(s, leg)].filter(Boolean);
-    return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > 100 ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
+    return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > 100 ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : levelTime(s) || (['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem)), left: leftOf(s),
       // готовая не по карману, а способ из шага (крафт, NPC) — по карману: цена шага остаётся
       ...(isItem && mode.market && !(leg?.cost > 0 && leg.cost <= liquid) && costOf(s, true) > liquid ? { cost: null, buyPrice: costOf(s, true) } : {}),
       how: !isItem ? 'do' : leg?.npc && leg.cost <= liquid ? 'buy' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return { now: 'buy', way: 'farm-or-buy' }[handy(s, leg)] || 'farm'; /* готовую купить не по карману: шаг прошёл проверку как добыча или крафт из материалов по карману, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
@@ -388,6 +401,7 @@ export function planView(ctx, opts = {}) {
     const f = feasibility(ctx, gid, fo), leg = !f.ok && /^(cost|stage)$/.test(f.kind) ? legacyFor(gid, legacy) : null;
     if (leg?.cost > 0 && leg.cost <= liquid && (f.kind === 'cost' || MILESTONES[gid]?.ladder)) return true;
     if (!f.ok) { if (f.kind !== 'mode') skip(s, f.kind, f.reason); return false; }
+    hoursOf.set(gid, f.hours);
     return true;
   };
   const seenId = new Set();

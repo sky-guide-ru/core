@@ -3,18 +3,20 @@
 // (где падает, с каким шансом, пройдено ли это место), цена входа и редкий исход (Superior — 4% призывов).
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
+import { mobDropHours } from '../catalog/stage.js';
 import { sourcesFor, shutBy, eventOf, placeOf, placeClosed } from '../catalog/modes.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
-import { fmtCoins, plural } from '../advisor/lib/util.js';
+import { fmtCoins, plural, ownsItem } from '../advisor/lib/util.js';
 import { setNeeds } from '../advisor/lib/rules/gear.js';
 import { bossWins } from '../parse/boss-kills.js';
 import { statusOf } from './route.js';
 import { branchOf } from './planner.js';
 import { stageIn } from './stage.js';
 import { DRAGONS } from '../guides/dragons-data.js';
+import { placeOfIsland } from '../wiki/ways.js';
 import { tx, both } from '../../i18n/msg.js';
 
 const ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
@@ -23,8 +25,26 @@ const STAGE_RU = { novice: 'Начало игры', early: 'Ранняя игр�
 export const RUNS_MAX = 40;
 /** Больше стольких призывов в среднем ради нужного исхода — не «шаг сейчас» */
 export const ATTEMPTS_MAX = 5;
+/** Дольше стольких часов на весь путь добычи (оценка справочника, labels.path) — долгая цель: Terminator ~260 ч, Hyperion ~150 ч */
+export const LONG_FARM_HOURS = 40;
 /** Глубина разбора цепочки ингредиентов */
 const DEPTH_MAX = 6;
+/** Сколько часов по справочнику добывать вещь (labels.path). Не в счёт — часть рецепта, которая у игрока уже есть (со своим Necron's Blade до Hyperion
+ * остаются только Giant Fragment), и материалы с рынка, если на них хватает денег (o.market, как в sourceOk) */
+export function farmHours(ctx, item, o = {}, depth = 0) {
+  const cat = getCatalog(), path = cat?.items?.[item]?.labels?.path, src = cat?.sources?.[path?.via];
+  if (!path?.hours || !src?.inputs || depth >= DEPTH_MAX) return path?.hours || 0;
+  const costOf = i => (o.market ? o.price(i.id) || 0 : 0) * (i.count || 1);
+  const buy = src.inputs.reduce((sum, i) => sum + costOf(i), 0) <= o.liquid;
+  let left = path.hours;
+  for (const i of src.inputs) {
+    const n = i.count || 1, h = cat.items[i.id]?.labels?.path?.hours || 0;
+    if (!h) continue;
+    const rest = (n === 1 && ownsItem(ctx.owned, i.id)) || (buy && costOf(i) > 0) ? 0 : farmHours(ctx, i.id, o, depth + 1);
+    left -= (h - rest) * n / (src.count || 1);
+  }
+  return Math.max(0, left);
+}
 const SLAYER_BOSS = SLAYER_KEY_BY_BOSS;
 const SLAYER_NAME = { zombie: 'zombie', revenant: 'zombie', spider: 'spider', tarantula: 'spider', wolf: 'wolf', sven: 'wolf', enderman: 'enderman', voidgloom: 'enderman', blaze: 'blaze', inferno: 'blaze', vampire: 'vampire' };
 /** Вход в ветку: узел справочника, без которого её вещи недоступны */
@@ -54,13 +74,14 @@ function mobEdges(by) {
   return idx.get(`mob:${by}`) || { summon: null, floors: [] };
 }
 
-/** Какой сет цели-брони брать и почём: сумма частей, которых у игрока нет. У ступени из нескольких равных сетов (Mineral / Glacite Armor,
- * Strong / Unstable / Young Dragon) — самый дешёвый из тех, что игрок уже может надеть, как в «Что делать»; у брони по классу (classes) при
- * выбранном классе сет свой. { ids, cost, alt: не первый сет ступени } или null — у частей нет цены или цель не сет */
+/** Сеты цели-брони: у ступени из нескольких равных (Mineral / Glacite Armor, Strong / Unstable / Young Dragon) годится любой; у брони по классу
+ * (classes) при выбранном классе сет свой */
+const setsOf = (ctx, ms) => [ms.items, ...(ms.classes && ctx.m?.dungeons?.selectedClass ? [] : ms.altItems || [])];
+/** Какой сет цели-брони брать и почём: сумма частей, которых у игрока нет, — самый дешёвый из тех, что игрок уже может надеть, как в «Что
+ * делать». { ids, cost, alt: не первый сет ступени } или null — у частей нет цены или цель не сет */
 export function setPick(ctx, ms, price) {
   if (!ms?.set || !ms.items?.length) return null;
-  const alt = ms.classes && ctx.m?.dungeons?.selectedClass ? [] : ms.altItems || [];
-  const sets = [ms.items, ...alt].map((ids, i) => {
+  const sets = setsOf(ctx, ms).map((ids, i) => {
     const ps = setNeeds(ctx, ids).map(x => price(x));
     return { ids, alt: i > 0, cost: ps.every(x => x > 0) ? Math.round(ps.reduce((a, b) => a + b, 0)) : null };
   }).filter(x => x.cost != null);
@@ -92,11 +113,29 @@ function reqOk(ctx, req, assume = null) {
   return OK;
 }
 
+/** Остров, без которого способ не сработает: на нём стоит продавец, живёт моб или лежит сама вещь */
+function islandOf(s) {
+  const nodes = getCatalog()?.nodes || {}, place = String(s.where || '').replace(/^island:/, '');
+  const isl = nodes[`npc:${s.by}`]?.island || nodes[`mob:${s.by}`]?.island || (nodes[`island:${place}`] ? place : null);
+  return isl && nodes[`island:${isl}`] ? isl : null;
+}
+/** Остров игроку ещё закрыт (Odger стоит на Crimson Isle, а туда пускают с Combat 22) — что сначала; OK — открыт. Режиму, который на остров не
+ * пускает совсем (Stranded), открытые способы уже отобрал sourcesFor: продавца зовут к себе, а моб живёт и на своём острове */
+function islandOk(ctx, s, o) {
+  const cat = getCatalog(), isl = islandOf(s);
+  if (!isl || o.assume === `island:${isl}` || placeClosed(`island:${isl}`, (ctx.m || ctx.member || ctx)?.gameMode, cat)) return OK;
+  const need = statusOf(ctx, `island:${isl}`).blockers.find(b => b !== o.assume);
+  if (!need) return OK;
+  const node = cat.nodes[`npc:${s.by}`] || cat.nodes[`mob:${s.by}`], who = clean(node?.name || node?.title).replace(/ \(NPC\)$/, '');
+  return fail('source', who ? tx`${who} — на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}` : tx`это на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}`, { need });
+}
+
 /** need — сколько штук нужно: Spirit Sceptre крафтят из 3 Spirit Wing, а сундук за забег даёт одно */
 function sourceOk(ctx, s, o, depth, seen, need = 1) {
   // событие по желанию не сделать: способ, который работает только во время события, шагом не считается
   const ev = eventOf(s); if (ev) return fail('event', tx`только во время события ${ev}`);
   const r = reqOk(ctx, s.req, o.assume); if (!r.ok) return r;
+  const isl = islandOk(ctx, s, o); if (!isl.ok) return isl;
   // замок способа — узел справочника (Kat поднимает редкость только с нужным Taming)
   // NPC внутри этажа (Zodd — Floor V и выше): этаж не обязательно пройден, лишь бы был открыт
   if (/^floor:/.test(s.reqNode || '')) { const st = statusOf(ctx, s.reqNode); if (!st.done && !st.ready) return fail('source', tx`NPC стоит в ${s.req || ru(s.reqNode)}, а этот этаж ещё закрыт`, { need: s.reqNode }); }
@@ -144,7 +183,9 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
     if (perEye && 100 / (+perEye[1] * 8) > RUNS_MAX) return fail('odds', tx`шанс ${String(+perEye[1]).replace('.', ',')}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около ${Math.round(100 / (+perEye[1] * 8))} драконов`, { runs: Math.round(100 / (+perEye[1] * 8)) });
     // кто уже фармит этого босса сотнями, тому редкий дроп с него — рабочая цель (до 500 убийств в среднем)
     const farmed = key ? Object.values((ctx.m || ctx.member || ctx)?.slayers?.[key]?.kills || {}).reduce((a, b) => a + (Number(b) || 0), 0) >= 200 : false;
-    if (s.chance > 0 && 1 / s.chance > (farmed ? 500 : RUNS_MAX * 5)) {
+    // обычный моб умирает сотнями в час (Enderman, Ghost): у него редкость меряем часами, а не числом убийств
+    const hours = mobDropHours(mob0, s.chance, drops);
+    if (s.chance > 0 && (hours != null && 1 / s.chance > RUNS_MAX * 5 ? hours > LONG_FARM_HOURS : 1 / s.chance > (farmed ? 500 : RUNS_MAX * 5))) {
       const kills = Math.round(drops / s.chance);
       return fail('odds', tx`шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${kills} убийств${need > 1 ? tx` на ${need} шт.` : ''}`, { runs: kills });
     }
@@ -193,8 +234,9 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set(), need = 1) {
   const evt = srcs.filter(x => x.kind === 'obtainment').map(eventOf).find(Boolean);
   if (evt) return fail('event', tx`только во время события ${evt}`);
   // текст «как получить» (obtainment) рядом с настоящими способами только пересказывает их («Upgraded using more Fiery Kuudra Core»,
-  // «Dropped rarely from Kuudra»): по нему одному путь не считается открытым
-  const real = srcs.some(x => x.kind !== 'obtainment') ? srcs.filter(x => x.kind !== 'obtainment') : srcs;
+  // «Dropped rarely from Kuudra»): по нему одному путь не считается открытым. Разбор вещей (salvage) — не способ: Fossil Essence берут в
+  // Fossil Excavator и Glacite Mineshafts, а не разбирают ради неё Shattered Pendant
+  const ways = srcs.filter(x => x.kind !== 'obtainment' && x.kind !== 'salvage'), real = ways.length ? ways : srcs;
   let worst = null;
   for (const s of real) { const r = sourceOk(ctx, s, o, depth, seen, need); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
   return worst;
@@ -215,7 +257,8 @@ export const stageIdx = id => {
  * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, stage?: object, me?: number, offered?: Set<string>, assume?: string }} o offered — аксессуары из советов (planner.js);
  *   stage — этап игрока (stage.js playerStage: у каждого занятия свой) или me — индекс этапа, один на все ветки; assume — узел, который
  *   считаем выполненным: «что откроет этот шаг» (Floor III — Hyper Cleaver)
- * @returns {{ ok: true, buy?: number } | { ok: false, kind: 'stage'|'source'|'odds'|'cost', reason: string, need?: string }}
+ * @returns {{ ok: true, buy?: number, hours?: number } | { ok: false, kind: 'stage'|'source'|'odds'|'cost', reason: string, need?: string }} hours — сколько часов
+ *   добывать вещь самому (farmHours; у сета — все недостающие части)
  */
 export function feasibility(ctx, id, o) {
   const ms = MILESTONES[id] || {};
@@ -265,9 +308,22 @@ export function feasibility(ctx, id, o) {
     for (const it of items) { const parts = (craftOf(it)?.inputs || []).map(i => o.price(i.id) * (i.count || 1)); if (parts.length && parts.every(x => x > 0) && parts.reduce((x, y) => x + y, 0) <= o.liquid && itemPath(ctx, it, o).ok) return OK; }
   }
   if (o.market && o.style === 'buy' && prices.length) return fail('cost', tx`купить — ~${fmtCoins(Math.min(...prices))} монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)`);
-  let worst = null;
-  for (const it of items) { const r = itemPath(ctx, it, o); if (r.ok) return OK; worst ||= r; }
-  if (!worst) return OK;
+  // путь добычи: у сета — все недостающие части (одна часть — ещё не сет), а у ступени из нескольких равных сетов годится любой (Glacite Armor
+  // вместо Mineral); у остальных целей — любая из вещей. Боевую броню по частям не меряем (advisor oddsTier): какой дракон прилетит, такой сет и соберёшь
+  const fight = /^(starter|dungeon)-armor$/.test(ms.ladder || '');
+  let worst = null, open = false, hours = Infinity;
+  for (const ids of ms.set && ms.items?.length ? setsOf(ctx, ms).map(x => setNeeds(ctx, x)) : items.map(x => [x])) {
+    const paths = ids.map(x => itemPath(ctx, x, o)), bad = paths.find(r => !r.ok);
+    if (bad && !(fight && paths.some(r => r.ok))) { worst ||= bad; continue; }
+    open = true; hours = Math.min(hours, ids.reduce((sum, x) => sum + farmHours(ctx, x, o), 0));
+  }
+  if (!open && !worst) return OK;
+  // путь открыт, но он на десятки часов: у цели следующего этапа это ещё не шаг «сейчас» (Kuudra Pet — 200 часов Kuudra). На своём этапе долгие
+  // цели остаются — короче уже нет. Оружие классов и боевую броню ведут советы: про долгую цель они говорят сами
+  if (open && hours > LONG_FARM_HOURS && !fight && !ms.classWeapon && si > me) {
+    const h = Math.round(hours);
+    worst = fail('odds', tx`долгая цель: добывать около ${h} ${plural(h, 'часа', 'часов', 'часов')}`, { hours: h });
+  } else if (open) return { ok: true, hours };
   if (o.market && o.style !== 'farm' && prices.length) return fail('cost', tx`${worst.reason}; купить — ~${fmtCoins(Math.min(...prices))} монет, сейчас столько нет`, { need: worst.need });
   return worst;
 }

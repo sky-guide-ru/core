@@ -7,7 +7,7 @@ import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, nameOf, catIndex, noMarket, stagesView, dropUsesBy, stageOf, STAGES } from './catalog-kit.js';
 import { KUUDRA_TIERS } from './combat/data.js';
-import { DOJO_TESTS, BELTS, FACTION_TITLES, QUEST_TYPES } from './crimson-data.js';
+import { DOJO_TESTS, BELTS, FACTION_TITLES, QUEST_TYPES, QUEST_REWARDS } from './crimson-data.js';
 
 const n = v => Number(v || 0);
 const GEAR = new Set(['weapon', 'armor', 'accessory', 'equipment', 'pet']);
@@ -104,8 +104,6 @@ export function repWaysView({ faction = null }) {
   };
 }
 
-// Награды квестов по рангу (вики, Faction Quests): репутация, опыт Combat, Bits
-const QUEST_REWARDS = [['S', 125, 20000, 60], ['A', 100, 15000, 50], ['B', 75, 10000, 40], ['C', 50, 5000, 30], ['D', 30, 2000, 20]];
 export function questsView({ f = null }) {
   return {
     type: 'tiles', size: 'sm',
