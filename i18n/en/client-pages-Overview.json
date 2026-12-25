@@ -47,5 +47,7 @@
  "уровень {0}": "level {0}",
  "Hypixel показывает это, только если игрок не скрыл статус в настройках": "Hypixel shows this only if the player hasn't hidden their status in settings",
  "в игре: {0}": "in game: {0}",
- "в игре": "in game"
+ "в игре": "in game",
+ "Посчитано по данным профиля. Перки мэра и бонусы, которые копятся в бою, сюда не входят, поэтому в игре цифры могут быть выше": "Calculated from profile data. Mayor perks and bonuses that build up in a fight aren't included, so in-game numbers may be higher",
+ "Примерно: без перков мэра и бонусов, которые копятся в бою. Зелёным — прибавка от зелий, которые действуют сейчас. EHP — сколько урона выдержишь с учётом Defense.": "Approximate: without mayor perks and bonuses that build up in a fight. Green is the bonus from potions active right now. EHP is how much damage you can take, counting Defense."
 }

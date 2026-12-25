@@ -2,6 +2,17 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.137
+Бой со слеерами считается по формуле вики: бонусы против типа моба, сеты, питомцы, reforge, срок боя. Факты — вики (Damage Calculation: Additive и Multiplicative Sources; страницы боссов Slayer, сетов, питомцев и чар; Stats; Tier Boost) и тексты NEU, сверено 25.12.2026.
+- catalog/data: gear-enchant-facts `damage` (проценты 18 чар на урон), armor-facts `combat` (24 бонуса сетов и частей, стаки Crimson и Terror), pet-facts `combat` и `heldItems` (перки 16 питомцев, 18 вещей на питомце), slayer-facts `timeLimit` (Revenant и Tarantula 3 минуты, Sven и Voidgloom 4). Новый catalog/combat-effects превращает надетое в список прибавок, способности reforge читает из NEU `reforgestones`.
+- calc/damage: бонус оружия против типа моба множит урон, а не складывается с чарами (Reaper Falchion ×3, Sting ×4, Atomsplit ×4); Execute, Prosecute, Giant Killer, Titan Killer, Thunderlord, Smoldering — по вики; Power — на луке, Sharpness — на мече.
+- calc/stats: `applyEffects` — порядок прибавок: статы, проценты вместе, потолки (Mastiff: Defense не выше 300), стат из стата; постоянные бонусы сетов, reforge (Ancient, Withered, Renowned, Perfect) и перки питомца входят в лист статов, то, что копится в бою, — нет. Вещи на питомце, банк и Gold Collection для Golden Dragon.
+- calc/kit: оружие выбирается под босса; у Blaze с T2 — пара кинжалов, по одному на половину Hellion Shield (Ashen и Auric, Spirit и Crystal); Soulcry катан — по запасу маны; пауза лука — из карточки, а не из лора своей вещи (там уже учтён Attack Speed игрока); Ferocity по Voidgloom вчетверо слабее.
+- calc/slayer-ready: бой дольше срока жизни босса — «пока не потянуть»; раньше годился бой до 10 минут.
+- advisor/lib/util `makeCtx`: без явных констант берёт загруженные (`neu.js`). Страница «Что делать» строила контекст без них и считала бой без статов питомца, бонусов скиллов и слееров: план спорил с советами и гайдом.
+- lib/pet-lore: драконы (Golden, Jade, Rose) до 100 уровня — яйцо без статов, дальше уровни 101–200; Tier Boost не поднимает до Mythic (кроме Bingo). analysis/pet-score берёт редкость оттуда же.
+- advisor, guides: совет о втором кинжале, рецепт недостающего, срок боя в гайде слеера.
+
 ## 0.5.136
 Оружие для Dungeons по классу, превращение в Dungeon item у Malik и первая броня по карману. Факты — вики (Tutorial: Archer, Berserk, Right-Click Mage, Tank, Healer Guide; Dungeon Items; Dungeoneering/Leveling Rewards; Essence; Malik/UI; Salvaging) и данные Hypixel, сверено 24–25.12.2026.
 - catalog/data/gear-ladders: `dungeon-archer-weapon`, `dungeon-mage-weapon`, `dungeon-melee-weapon` переписаны по гайдам классов — у ступени `ids` (что советуем), `also` (вещи той же силы, что у игрока уже есть), `classes` (вершина: берсерку Terminator или Dark Claymore, танку Terminator или Astraea), `weaker` (вещь слабее ступени: её на ступень и меняют), `keep` (старое оружие ещё нужно: Spirit Sceptre при Yeti Sword), `pet` (Yeti Sword — с Baby Yeti), `notes`, `tip`. Требования ступеней — из данных самой вещи (этаж, Slayer, Catacombs), а не `req` руками. Списки `weapons` в armor-facts → `classes` убраны (второй список того же): путь оружия читает `classWeaponPath` в catalog/armor. Раньше советы были такие: берсерку на F6 «начни с Giant's Sword ~41 млн», любому классу до Catacombs 15 — Aspect of the End, лучнику «Juju Shortbow / Last Breath», танку — ничего, магу после F7 — Necron's Blade без свитков.

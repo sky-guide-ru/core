@@ -120,7 +120,6 @@
  ", квесты ~{0}": ", quests ~{0}",
  "Kuudra: фарми {0}": "Kuudra: farm {0}",
  "На 2 уровне скрафти {0}: два кинжала закрывают все четыре Attunement": "At level 2 craft {0}: two daggers cover all four Attunements",
- "{0}: Firedust — 30 Silver Magmafish и 1 Molten Powder, Twilight — 5 Enchanted Sulphur и 1 Molten Powder": "{0}: Firedust — 30 Silver Magmafish and 1 Molten Powder, Twilight — 5 Enchanted Sulphur and 1 Molten Powder",
  "Купи на Auction House или скрафти": "Buy on the Auction House or craft",
  "Скрафти": "Craft",
  "Путь: Barrier Street (нужно от 10:00 Rift Time) → паркур Photon Pathway (или 150 000 Motes у Phaser) → поговори с Deer": "Route: Barrier Street (needs 10:00+ Rift Time) → Photon Pathway parkour (or 150,000 Motes to Phaser) → talk to Deer",
@@ -194,5 +193,9 @@
  "уже на F{0}": "already by F{0}",
  "Нужны броня и оружие под этаж: каждая смерть режет счёт (Score) и опыт": "You need armor and a weapon fit for the floor: every death cuts Score and XP",
  ": нужно для M{0}": ": needed for M{0}",
- ", а для M{0} нужны и уровень {1}, и победа на M{2}": ", and M{0} needs both level {1} and a win on M{2}"
+ ", а для M{0} нужны и уровень {1}, и победа на M{2}": ", and M{0} needs both level {1} and a win on M{2}",
+ "Firedust — 30 Silver Magmafish и 1 Molten Powder": "Firedust — 30 Silver Magmafish and 1 Molten Powder",
+ "Twilight — 5 Enchanted Sulphur и 1 Molten Powder": "Twilight — 5 Enchanted Sulphur and 1 Molten Powder",
+ "Возьми второй кинжал для Inferno Demonlord T2+: {0}": "Get the second dagger for Inferno Demonlord T2+: {0}",
+ "Щит босса по очереди требует все четыре Attunement, а с одним кинжалом половину боя проходит только 1% урона. Не хватает {0}: он закрывает {1}.": "The boss's shield goes through all four Attunements in turn, and with one dagger only 1% of damage gets through for half the fight. You're missing {0}: it covers {1}."
 }

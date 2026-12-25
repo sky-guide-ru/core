@@ -979,5 +979,10 @@
  "Подходящие части своей брони засчитываются: цена сета — только за недостающие.": "Fitting armor pieces already owned count: the set price covers only the missing ones.",
  "Stranded: в плане только броня, которую там можно добыть.": "Stranded: the plan shows only armor obtainable there.",
  "План засчитывает собранные коллекции": "The plan counts finished collections",
- "Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.": "Fixed a bug: goals tied to collections stayed unfinished in the [plan](roadmap)."
+ "Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.": "Fixed a bug: goals tied to collections stayed unfinished in the [plan](roadmap).",
+ "Гайды Slayer: урон считается точнее": "Slayer guides: more accurate damage",
+ "Исправлена ошибка: бонус оружия против своего босса, бонусы сета и питомца занижались или терялись.": "Fixed an error: weapon bonuses against their boss, set and pet bonuses were too low or missing.",
+ "В [наборе для боя](guides/slayer-zombie#wear) у каждого босса своё оружие, у Inferno Demonlord — пара кинжалов.": "The [fight kit](guides/slayer-zombie#wear) has its own weapon for each boss, and a pair of daggers for Inferno Demonlord.",
+ "Бой дольше 3–4 минут отмечен как непосильный: босс исчезает, и квест провален.": "A fight longer than 3–4 minutes is marked as out of reach: the boss despawns and the quest fails.",
+ "[План](roadmap) и гайды одинаково оценивают, по силам ли следующий тир Slayer.": "The [plan](roadmap) and the guides now agree on whether the next Slayer tier is within reach."
 }

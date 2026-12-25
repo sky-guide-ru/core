@@ -106,5 +106,6 @@
  "{0}Нравится / Не хочу{1}{2}{3}": "{0}Like / Don't want{1}{2}{3}",
  "Нравится": "Like",
  "Не хочу": "Don't want",
- "Шаги уходят из плана сами, когда по данным игры видно, что они сделаны (данные профиля обновляются при открытии сайта и кнопкой «Обновить»).{0}{1}{2}{3}": "Steps leave the plan on their own once game data shows they are done (profile data refreshes when the site is opened and with the «Refresh» button).{0}{1}{2}{3}"
+ "Шаги уходят из плана сами, когда по данным игры видно, что они сделаны (данные профиля обновляются при открытии сайта и кнопкой «Обновить»).{0}{1}{2}{3}": "Steps leave the plan on their own once game data shows they are done (profile data refreshes when the site is opened and with the «Refresh» button).{0}{1}{2}{3}",
+ "Расчёт по данным профиля: без зелий, баффов и бонусов, которые копятся в бою": "Calculated from profile data: without potions, buffs and bonuses that build up in a fight"
 }

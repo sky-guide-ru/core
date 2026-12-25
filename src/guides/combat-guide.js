@@ -221,7 +221,7 @@ export default {
     // 2. Твой бой сейчас; гостю и игроку без оружия — формула без чисел
     if (w && world) {
       sections.push({ kind: 'text', news: 'combat-formula', title: 'Твой бой сейчас', text: [],
-        view: { type: 'tiles', items: nowTiles({ w, world, lvl, ehpNow }), note: 'По тому, что надето сейчас. Без зелий, стрел и сетовых бонусов брони: Hydra Strike у Terror и Dominus у Crimson в расчёт не входят.' } });
+        view: { type: 'tiles', items: nowTiles({ w, world, lvl, ehpNow }), note: 'По тому, что надето сейчас. Без зелий, стрел и бонусов, которые копятся в бою: Hydra Strike у Terror, Dominus у Crimson.' } });
     } else {
       sections.push({ kind: 'text', news: 'combat-formula', title: 'Как считается удар', text: [],
         view: { type: 'tiles', items: formulaTiles({ lvl, guest, ehpNow }), note: guest ? 'С выбранным игроком здесь расчёт по его оружию: удар, Crit Chance и что добирать.' : 'Удар оружием собирается в четыре шага. Магия и живучесть считаются отдельно.' } });

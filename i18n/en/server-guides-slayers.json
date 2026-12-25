@@ -45,8 +45,6 @@
  "урон": "damage",
  "живучесть": "survivability",
  "набор «{0}»{1}": "set \"{0}\"{1}",
- "нет кинжала · с ним: {0}": "no dagger · with it: {0}",
- "сначала кинжалы{0}{1}": "daggers first{0}{1}",
  ": ~{0} за пару": ": ~{0} per pair",
  ", потом {0}": ", then {0}",
  "Оружие: {0}": "Weapon: {0}",
@@ -126,7 +124,6 @@
  "Все тиры иммунны к дальнему урону и к любому урону способностей.": "All tiers are immune to ranged damage and to all ability damage.",
  "Стрелы действуют только из Juju Shortbow и Terminator; любая стрела снимает 1 удар с Hitshield. Вне щита Ferocity делится на 4. Aspect of the Dragons и Ice Spray Wand не действуют.": "Arrows only work from Juju Shortbow and Terminator; any arrow removes 1 hit from the Hitshield. Outside the shield Ferocity is divided by 4. Aspect of the Dragons and Ice Spray Wand do not work.",
  "С T2 Hellion Shield режет 99% урона из любых источников, кроме ударов кинжалами слеера с совпавшей Attunement; Ferocity через щит не работает.": "From T2 the Hellion Shield cuts 99% of damage from every source except hits from slayer daggers with the matching Attunement; Ferocity does not work through the shield.",
- "Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия; луки берутся только там, где босс принимает стрелы. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и большинства сетовых бонусов, поэтому тир, где у тебя уже есть победы, — «уже проходишь».": "Picked from your Wardrobe sets, equipment sets, pets and weapons; bows are used only where the boss takes arrows. If your saved set is almost as good, it's shown instead. The estimate is rough: no potions, healing or most set bonuses, so a tier where you already have wins counts as \"already clearing\".",
  "Осталось {0} опыта слеера (T{1} даёт {2}).{3}{4} Один квест — {5}, все — ~{6}": "{0} slayer XP left (T{1} gives {2}).{3}{4} One quest costs {5}, all of them ~{6}",
  " На нынешнем снаряжении это ~{0} ч (~{1} опыта в час).": " With your current gear that's ~{0} h (~{1} XP per hour).",
  "Цена на рынке: {0}": "Market price: {0}",
@@ -134,5 +131,10 @@
  "Один квест — {0}, все — ~{1}": "One quest costs {0}, all of them ~{1}",
  "Квест — {0}": "Quest: {0}",
  " На T{0} монет пока нет — бей T{1}: квест {2}, {3} опыта за босса.": " Not enough coins for T{0} yet — do T{1}: quest {2}, {3} XP per boss.",
- "Средний доход с одного босса T{0} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Твой Magic Find +{1} уже учтён: он увеличивает весь дроп с босса.": "Average income from one T{0} boss at current prices: chance × amount × price. Rare items don't drop every time, so a short run gives less and a long run evens out. Your Magic Find +{1} is already counted: it increases all drops from the boss."
+ "Средний доход с одного босса T{0} по ценам прямо сейчас: шанс × количество × цена. Редкие вещи падают не каждый раз, поэтому на короткой дистанции выйдет меньше, на длинной — так. Твой Magic Find +{1} уже учтён: он увеличивает весь дроп с босса.": "Average income from one T{0} boss at current prices: chance × amount × price. Rare items don't drop every time, so a short run gives less and a long run evens out. Your Magic Find +{1} is already counted: it increases all drops from the boss.",
+ "нет пары кинжалов · с ней: {0}": "no dagger pair · with it: {0}",
+ "сначала {0}{1}": "{0} first{1}",
+ "сначала кинжалы{0}": "daggers first{0}",
+ "На бой {0} мин: не успеешь — босс исчезнет, а квест провалится.": "The fight is limited to {0} min: run out of time and the boss despawns, failing the quest.",
+ "Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия; луки берутся только там, где босс принимает стрелы. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и части бонусов с условием, поэтому тир, где у тебя уже есть победы, — «уже проходишь».": "Picked from your Wardrobe sets, equipment sets, pets and weapons; bows are used only where the boss takes arrows. If your saved set is almost as good, it's shown instead. The estimate is rough: no potions, healing or some conditional bonuses, so a tier where you already have wins counts as \"already clearing\"."
 }
