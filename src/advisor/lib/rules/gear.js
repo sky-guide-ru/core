@@ -15,6 +15,7 @@ import { ru, tx, both } from '../../../../i18n/msg.js';
 import { getTranslator } from '../../../../i18n/lang.js';
 import { getCatalog, craftOf, craftReqNode } from '../../../plan/catalog-link.js';
 import { itemPath, itemWay } from '../../../plan/feasible.js';
+import { reqRu } from '../../../analysis/obtain.js';
 import { statusOf } from '../../../plan/route.js';
 import { priceCard, npcTrade } from '../../../catalog/price.js';
 import { sourcesFor, placeClosed } from '../../../catalog/modes.js';
@@ -1280,11 +1281,13 @@ function setMaterials(ctx, ids, { way = true } = {}) {
     const s = itemSources(cat, id).find(x => x.kind === 'craft');
     if (!s?.inputs?.length) return null;
     for (const x of s.inputs) sum.set(x.id, (sum.get(x.id) || 0) + (x.count || 1));
-    if (!req && s.req) req = String(s.req).replace(/^Requires:?\s*/, '');
+    if (!req && s.req) req = reqRu(s.req) || ''; // «коллекция Potato IX», как в «где взять» (lib/npc-shop obtainHint)
   }
   const o = { market: false, style: 'farm', price: () => 0, liquid: ctx.liquid || 0 };
+  // откуда падает — только у материала без рецепта (Holy Dragon Fragment, Thunder Fragment): Enchanted Sea Lumies крафтят из Sea Lumies,
+  // а не выбивают с Coralot (5%)
   const from = id => {
-    const w = way ? itemWay(ctx, id, o) : null;
+    const w = way && !itemSources(cat, id).some(x => x.kind === 'craft') ? itemWay(ctx, id, o) : null;
     const mob = w?.kind === 'drop' ? String(cat.nodes?.[`mob:${w.by}`]?.name || '').replace(/§./g, '') : '';
     return mob ? ru` (падает с ${mob})` : '';
   };
