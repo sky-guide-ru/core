@@ -43,7 +43,7 @@ const ammoniteLock = ctx => ctx?.m?.mode?.market === false && hotmLevel(ctx) < 4
 function ammoniteWhy(ctx) {
   const h = hotmLevel(ctx);
   if (!h) return null;
-  return tx`у тебя HotM ${h}: +${5 + h}% Sea Creature Chance на 100 уровне, ещё Double Hook Chance в Crystal Hollows`;
+  return tx`+${5 + h}% Sea Creature Chance на 100 уровне (у тебя HotM ${h}), ещё Double Hook Chance в Crystal Hollows`;
 }
 
 const pct = s => String(s.chanceText || `${+(s.chance * 100).toFixed(4)}%`).replace('.', ',');
@@ -160,8 +160,8 @@ export const PET_LADDERS = {
     { type: 'HERMIT_CRAB', tier: 3, stage: 2, use: 'сокровища и Hotspot', why: '+40 Fishing Speed на 30 с после сокровища, находки на 10% чаще GREAT и OUTSTANDING (Epic хватает)', how: 'Junker Joel за 32 Rusty Coin, редкость у Kat' },
     { type: 'FLYING_FISH', tier: 4, stage: 2, use: 'Fishing Speed и урон', why: '+80 Fishing Speed, у воды +100 Strength и Defense, на 20% сильнее Diver и Abyssal Armor (Sea Creature Chance не даёт)', how: 'дроп с The Loch Emperor (с 8.12.2026 всегда Common), редкость — у Kat за Enchanted Raw Cod', odds: '5% за Loch Emperor' },
     { type: 'PENGUIN', tier: 4, stage: 2, at: 'island:mineshaft', use: 'Glacite Tunnels', why: 'Fishing Speed в Glacite Tunnels, каждый улов снижает холод', how: 'Forge: Flawless Aquamarine + Webbed Fossil, 7 дней (после сдачи Webbed Fossil Dr. Stone)' },
-    { type: 'HERMIT_CRAB', tier: 5, stage: 3, use: 'сокровища и Hotspot', why: 'то же и на 20% чаще существа Hotspot', how: 'Legendary → Mythic у Kat: Scuttler Shell + 1 млн', odds: 'Scuttler Shell — 0,33% с Fiery Scuttler' },
-    { type: 'FLYING_FISH', tier: 5, stage: 3, use: 'Fishing Speed и урон', why: 'то же, но и у лавы; сильнее ещё Magma Lord Armor', how: 'Legendary → Mythic у Kat: Radioactive Vial + 1 млн' },
+    { type: 'HERMIT_CRAB', tier: 5, stage: 3, use: 'сокровища и Hotspot', why: '+40 Fishing Speed на 30 с после сокровища, лучшие находки на 10% чаще, существа Hotspot — на 20%', how: 'Legendary → Mythic у Kat: Scuttler Shell + 1 млн', odds: 'Scuttler Shell — 0,33% с Fiery Scuttler' },
+    { type: 'FLYING_FISH', tier: 5, stage: 3, use: 'Fishing Speed и урон', why: '+80 Fishing Speed, у воды и лавы +100 Strength и Defense, на 20% сильнее Diver, Abyssal и Magma Lord Armor', how: 'Legendary → Mythic у Kat: Radioactive Vial + 1 млн' },
     { type: 'MEGALODON', tier: 4, stage: 2, event: true, use: 'Fishing Festival', why: 'статы вдвое и больше акул во время Fishing Festival', way: false, how: 'дроп Common с Great White Shark (Fishing Festival), редкость — у Kat за зубы акул: 8 Great White Shark Tooth на Legendary', odds: '2,5% за Great White Shark' },
     { type: 'BABY_YETI', tier: 4, stage: 2, event: true, use: 'Jerry\'s Workshop', why: 'боевые и рыболовные статы на Jerry\'s Workshop, Magic Find по зимним существам', how: 'дроп с Yeti (рыбалка на Jerry\'s Workshop)' },
     { type: 'REINDEER', kat: false, tier: 4, stage: 1, event: true, use: 'Jerry\'s Workshop', why: 'Fishing Speed и Treasure Chance на Jerry\'s Workshop, двойной опыт питомца', how: 'Einary в Einary\'s Emporium (Jerry\'s Workshop)' },
@@ -175,7 +175,7 @@ export const PET_LADDERS = {
   ],
   slayers: [
     { type: 'TIGER', tier: 3, stage: 1, cls: ['melee', 'archer'], use: 'урон по боссам', why: 'Crit Damage и Ferocity, удары в ближнем бою режут лечение цели на 55%', how: 'Oringo (Traveling Zoo) за Enchanted Raw Chicken' },
-    { type: 'TIGER', tier: 4, stage: 2, cls: ['melee', 'archer'], use: 'урон по боссам', why: 'то же и вдвое больше урона, если в 15 блоках от цели нет других мобов', coins: 15e6, how: 'Epic → Legendary у Kat: около 15 млн + 1024 Enchanted Raw Chicken' },
+    { type: 'TIGER', tier: 4, stage: 2, cls: ['melee', 'archer'], use: 'урон по боссам', why: 'Crit Damage и Ferocity, удары режут лечение цели на 55%, урон вдвое больше, если в 15 блоках от неё нет других мобов', coins: 15e6, how: 'Epic → Legendary у Kat: около 15 млн + 1024 Enchanted Raw Chicken' },
     { type: 'TYRANNOSAURUS', tier: 4, stage: 2, cls: ['melee'], use: 'урон по боссам', why: 'вдвое больше урона по врагам не дальше 1,5 блока, статы от предмета питомца тоже вдвое', how: 'Forge: Flawless Onyx + Footprint Fossil, 7 дней (после сдачи Footprint Fossil Dr. Stone)' },
     { type: 'SHEEP', tier: 4, stage: 1, cls: ['mage'], use: 'урон по боссам', why: '+20% Ability Damage, способности на 20% дешевле по мане', how: 'крафт после Raw Mutton III: 256 Mutton + Enchanted Egg, редкость у Kat' },
     { type: 'CROW', tier: 4, stage: 2, cls: ['mage'], use: 'урон по боссам', why: '+20% Ability Damage, кулдаун способностей оружия на 15% короче, 15% шанс не тратить ману', how: 'крафт после Moonflower III: Enchanted Moonflower + Enchanted Egg, редкость у Kat' },
@@ -185,9 +185,9 @@ export const PET_LADDERS = {
     { type: 'ENDERMAN', boss: 'enderman', tier: 3, stage: 1, use: 'Voidgloom Seraph', why: 'до 30% меньше урона от Ender-мобов, Crit Damage, после телепорта +50 к урону оружия (Epic хватает: Legendary добавляет только шанс особых Zealot)', how: 'дроп с Enderman в The End (с 8.12.2026 всегда Common), редкость — у Kat' },
     { type: 'GHOUL', boss: 'zombie', tier: 3, stage: 1, xp: 'combat', use: 'Revenant Horror', why: '+50 Combat Wisdom против зомби, Health, Ferocity и Vitality (Epic хватает: Legendary усиливает только призванных мобов)', how: 'дроп с Crypt Ghoul и Golden Ghoul (с 8.12.2026 всегда Common), редкость — у Kat за Golden Powder', odds: '0,025% с Crypt Ghoul, 0,1% с Golden Ghoul' },
     { type: 'DROPLET_WISP', boss: 'blaze', kat: false, tier: 1, stage: 1, use: 'Inferno Demonlord', why: 'лечение у огненных столбов, защита от Blaze и демонов, +30 Combat Wisdom против Blaze', how: 'крафт на Blaze Slayer 1: 8 Derelict Ashe + Omega Enchanted Egg' },
-    { type: 'FROST_WISP', boss: 'blaze', kat: false, tier: 2, stage: 2, use: 'Inferno Demonlord', why: 'то же, лечит сильнее', how: 'Droplet Wisp + Wisp Upgrade Stone (Rare), нужен Blaze Slayer 3; у Kat не улучшается' },
-    { type: 'GLACIAL_WISP', boss: 'blaze', kat: false, tier: 3, stage: 2, use: 'Inferno Demonlord', why: 'то же, лечит ещё сильнее', how: 'Frost Wisp + Wisp Upgrade Stone (Epic), нужен Blaze Slayer 5; у Kat не улучшается' },
-    { type: 'SUBZERO_WISP', boss: 'blaze', kat: false, tier: 4, stage: 3, use: 'Inferno Demonlord', why: 'лучшее лечение и защита против Blaze, быстрее мана', how: 'Glacial Wisp + Wisp Upgrade Stone (Legendary), нужен Blaze Slayer 7; у Kat не улучшается' },
+    { type: 'FROST_WISP', boss: 'blaze', kat: false, tier: 2, stage: 2, use: 'Inferno Demonlord', why: 'лечит у огненных столбов на 25% Health (Droplet Wisp — на 15%), защита от Blaze и демонов, True Defense', how: 'Droplet Wisp + Wisp Upgrade Stone (Rare), нужен Blaze Slayer 3; у Kat не улучшается' },
+    { type: 'GLACIAL_WISP', boss: 'blaze', kat: false, tier: 3, stage: 2, use: 'Inferno Demonlord', why: 'лечит у огненных столбов на 40% Health (Frost Wisp — на 25%), защита от Blaze и демонов, True Defense', how: 'Frost Wisp + Wisp Upgrade Stone (Epic), нужен Blaze Slayer 5; у Kat не улучшается' },
+    { type: 'SUBZERO_WISP', boss: 'blaze', kat: false, tier: 4, stage: 3, use: 'Inferno Demonlord', why: 'лечит у огненных столбов на 50% Health, защита от Blaze и демонов, True Defense, мана восстанавливается на 40% быстрее', how: 'Glacial Wisp + Wisp Upgrade Stone (Legendary), нужен Blaze Slayer 7; у Kat не улучшается' },
   ],
   dungeons: [
     { type: 'TIGER', tier: 3, stage: 1, cls: ['berserk', 'archer'], use: 'Berserk и Archer', why: 'Strength, Crit Damage и Ferocity', how: 'Oringo (Traveling Zoo) за Enchanted Raw Chicken' },

@@ -14,7 +14,7 @@ export const EXCLUDE = [
 export const groupOf = file => file.replace(/^\.\.\/web\/src\//, 'client/').replace(/^(\.\.\/api\/)?src\//, 'server/').replace(/\.(m?js|jsx)$/, '').replace(/[\\/]/g, '-');
 
 // Данные в JSON, которые сайт показывает как есть: русские строки из них тоже идут в словарь (поля _comment — нет)
-export const DATA = ['src/catalog/data/gear-ladders.json', 'src/catalog/data/equipment-ladders.json', 'src/catalog/data/armor-facts.json', 'src/advisor/data/key-pets.json', 'src/catalog/data/stage-facts.json', 'src/catalog/data/trophy-facts.json', 'src/catalog/data/tool-enchant-facts.json', 'src/catalog/data/gear-enchant-facts.json'];
+export const DATA = ['src/catalog/data/gear-ladders.json', 'src/catalog/data/equipment-ladders.json', 'src/catalog/data/armor-facts.json', 'src/catalog/data/stage-facts.json', 'src/catalog/data/trophy-facts.json', 'src/catalog/data/tool-enchant-facts.json', 'src/catalog/data/gear-enchant-facts.json'];
 // Данные, из которых сайт показывает только часть полей (остальное — источники и заметки для сверки): файл → поля
 export const DATA_FIELDS = {
   'src/plan/data/route.json': ['title', 'why', 'note'], // «Что делать»: название цели, «зачем», первое предложение заметки

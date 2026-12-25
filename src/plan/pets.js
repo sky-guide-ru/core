@@ -19,15 +19,13 @@ const NEU = 'NEU (рецепт питомца), совпадает с guides/pet
 const { wiki: WIKI_PET, mobGoal: MOB_GOAL, npcGoal: NPC_GOAL, npcWhere: NPC_WHERE } = FACTS;
 const GENERATED = '2026-12-12';
 /**
- * Питомцы лестниц: id цели → питомец. На вид питомца одна цель — первая ступень лестницы, в занятии, где он нужен раньше всего; вторая — только если
- * другому занятию нужна другая редкость (Slug: ради Pests хватает Epic, а Slugfish ускоряет только Legendary).
+ * Питомцы лестниц: id цели → питомец. Цель своя у каждой редкости, которую называют лестницы (Tiger Epic → Legendary; Slug: ради Pests хватает Epic,
+ * а Slugfish ускоряет только Legendary), занятие и этап — где она нужна раньше всего.
  */
 const ladderPets = () => {
   const out = new Map();
   for (const [activity, list] of Object.entries(PET_LADDERS)) {
-    const first = new Map();
-    for (const p of list) if (!p.event && !p.onlyOwned && !(first.get(p.type)?.stage <= p.stage)) first.set(p.type, p);
-    for (const p of first.values()) {
+    for (const p of list.filter(x => !x.event && !x.onlyOwned)) {
       const id = petId(p.type, p.tier), r = out.get(id)?.stage <= p.stage ? null : petRecipe(p.type);
       if (r) out.set(id, { type: p.type, activity, stage: p.stage, tier: p.tier, petWhy: p.why || null, kat: p.kat !== false, ...r });
     }

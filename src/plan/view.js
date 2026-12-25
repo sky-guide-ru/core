@@ -165,7 +165,6 @@ export function planView(ctx, opts = {}) {
   const liquid = Number(ctx.liquid) || 0, market = typeof ctx.price === 'function' ? ctx.price : () => 0;
   const petGoal = s => (MILESTONES[s.forGoal || s.id]?.check?.pet ? s.forGoal || s.id : null);
   const petLadders = playerPets(ctx, { market: mode.market && style !== 'farm' });
-  // у старших ступеней (Tiger Legendary) своей цели нет: в плане — первая
   const petGoalOf = r => petGoal({ id: petId(r.type, r.tier) });
   const petOpen = new Set(petLadders.flatMap(L => L.rows.filter(r => r.open).map(petGoalOf)));
   const offClass = id => { const ms = MILESTONES[id]; return petGoal({ id }) ? !petOpen.has(id) : ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };

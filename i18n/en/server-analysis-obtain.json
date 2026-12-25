@@ -181,5 +181,6 @@
  "{0} покупка на Dark Auction": "{0} Dark Auction purchase",
  "{0} покупки на Dark Auction": "{0} Dark Auction purchases",
  "{0} покупок на Dark Auction": "{0} Dark Auction purchases",
- "«{0}» выпадает не каждый раз: за аукцион выходит 5 случайных лотов. Ставка — от {1}.": "“{0}” doesn't come up every time: an auction has 5 random lots. Bids start at {1}."
+ "«{0}» есть на каждом аукционе, это один из 5 лотов. Ставка — от {1}.": "“{0}” is in every auction: it is one of the 5 lots. Bids start at {1}.",
+ "«{0}» выпадает не каждый раз, а примерно в {1}% аукционов: лотов всего 5, и они случайные. Ставка — от {2}.": "“{0}” doesn't show up every time, only in about {1}% of auctions: there are just 5 lots and they are random. Bids start at {2}."
 }

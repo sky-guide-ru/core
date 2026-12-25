@@ -30,8 +30,6 @@
  "Radiant Fisher {0} у Gemma (Crystal Nucleus)": "Radiant Fisher {0} at Gemma (Crystal Nucleus)",
  "Перк за Diamond Essence: +2% к шансу алмазного трофея за уровень, на X это +20%. Весь путь до X стоит 11 000 Diamond Essence.{0}": "A Diamond Essence perk: +2% diamond trophy chance per level, +20% at X. The whole path to X costs 11,000 Diamond Essence.{0}",
  " Для золота так же работает Midas Lure у Marigold в Royal Mines (Gold Essence).": " For gold, Midas Lure at Marigold in the Royal Mines (Gold Essence) works the same way.",
- "Питомец Slug ускоряет Slugfish вдвое": "The Slug pet makes Slugfish twice as fast",
- "С ним Slugfish ловится уже через 10 секунд после заброса, а не через 20.": "With it, Slugfish can be caught 10 seconds after casting instead of 20.",
  "Счётчик по тирам": "Count by tier",
  "«Именно этот тир» — виды, у которых пойман ровно этот тир (нужно для Master). «Этот или выше» — как считает Odger для Novice, Adept и Expert.": "\"Exactly this tier\" means species where exactly this tier is caught (needed for Master). \"This or higher\" is how Odger counts for Novice, Adept and Expert.",
  "Именно этот тир": "Exactly this tier",
@@ -220,5 +218,7 @@
  "Trophy Fish ловится только в лаве Crimson Isle, а вход туда — с Combat {0}. Сейчас Combat {1}.": "Trophy Fish are caught only in Crimson Isle lava, and entry requires Combat {0}. You have Combat {1}.",
  "Trophy Fish на Stranded — в лаве своего острова": "Trophy Fish on Stranded: in your own island's lava",
  "Вызови Odger через SkyBlock Menu → Island NPCs (условие: {0}) и возьми у него Starter Lava Rod. Условия части видов здесь свои.": "Summon Odger via SkyBlock Menu → Island NPCs (requirement: {0}) and get a Starter Lava Rod from him. Some species have their own conditions here.",
- "Вызови Odger через SkyBlock Menu → Island NPCs и возьми у него Starter Lava Rod. Условия части видов здесь свои.": "Summon Odger via SkyBlock Menu → Island NPCs and get a Starter Lava Rod from him. Some species have their own conditions here."
+ "Вызови Odger через SkyBlock Menu → Island NPCs и возьми у него Starter Lava Rod. Условия части видов здесь свои.": "Summon Odger via SkyBlock Menu → Island NPCs and get a Starter Lava Rod from him. Some species have their own conditions here.",
+ "Legendary Slug Pet ускоряет Slugfish вдвое": "A Legendary Slug Pet makes Slugfish twice as fast",
+ "На 100 уровне питомца Slugfish клюёт через 10 секунд после заброса, а не через 20. У Epic этого перка нет.": "With a level 100 pet a Slugfish bites 10 seconds after the cast instead of 20. Epic doesn't have this perk."
 }

@@ -336,12 +336,12 @@ export function feasibility(ctx, id, o) {
   const si = stageIdx(id);
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);
-  // аксессуар по карману: этап — про то, как его добывают, а его просто покупают; без рынка так — с теми, что назвали советы
-  const own = ms.item || id.slice(5), offered = o.market
-    ? o.style !== 'farm' && getCatalog()?.items?.[own]?.category === 'ACCESSORY' && o.price(own) > 0 && o.price(own) <= o.liquid
-    : !!o.offered?.has(own);
+  // аксессуар по карману: этап — про то, как его добывают, а его просто покупают — на рынке, а без рынка у NPC или на Dark Auction; без рынка так же
+  // и с теми, что назвали советы
+  const own = ms.item || id.slice(5), paid = x => x > 0 && x <= o.liquid;
+  const bought = () => getCatalog()?.items?.[own]?.category === 'ACCESSORY' && (o.market ? o.style !== 'farm' && paid(o.price(own)) : paid(o.npc?.(own)) || paid(bidFor(ctx, own, o)?.coins));
   const me = o.stage ? stageIn(o.stage, br).index : o.me;
-  if (!rung && !offered && si > me + 1) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
+  if (!rung && si > me + 1 && !(!o.market && o.offered?.has(own)) && !bought()) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
   // редкий исход боя: нужный дракон выпадает не каждый призыв
   const dr = /^mob:(\w+)_ENDER_DRAGON_BOSS$/.exec(id);
   const dragon = dr && DRAGONS.find(d => d.key === dr[1].toLowerCase());

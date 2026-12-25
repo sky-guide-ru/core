@@ -57,7 +57,7 @@ function petOf(m, type) {
 }
 
 /** Через сколько секунд после заброса клюёт Slugfish: 20, а с Legendary Slug Pet раньше — на 100 уровне вдвое (перк Slow and Steady, вики Slug Pet; у Epic его нет) */
-function slugBite(m) {
+export function slugBite(m) {
   const pet = petOf(m, 'SLUG');
   return PACE.slugWait - (pet?.tier === 'LEGENDARY' ? (PACE.slugWait - PACE.slugPetWait) * Math.min(100, pet.level || 1) / 100 : 0);
 }
