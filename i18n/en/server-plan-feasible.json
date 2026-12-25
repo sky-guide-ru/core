@@ -7,7 +7,6 @@
  "сундук с этой вещью стоит {0} монет («{1}»), сейчас столько нет": "the chest with this item costs {0} coins (\"{1}\"), you don't have that much now",
  "шанс {0} за забег («{1}»): в среднем около {2} забегов": "{0} chance per run (\"{1}\"): about {2} runs on average",
  "падает с босса «{0}», он ещё не побеждён": "drops from the \"{0}\" boss, you haven't defeated it yet",
- "падает с «{0}», а он появляется в {1} призывов: в среднем {2} призывов{3}": "drops from \"{0}\", and it appears in {1} of summons: {2} summons on average{3}",
  " по {0} {1}": " at {0} {1}",
  "шанс {0}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около {1} драконов": "{0}% chance per Summoning Eye of your own: even with 8 eyes about {1} dragons on average",
  "шанс дропа {0}: в среднем около {1} убийств": "{0} drop chance: about {1} kills on average",
@@ -26,5 +25,7 @@
  "{0}; купить — ~{1} млн монет, сейчас столько нет": "{0}; buying costs ~{1}M coins, you don't have that much now",
  "{0} появляется только {1}": "{0} only appears {1}",
  "в режиме {0} этого не добыть: все способы — там, куда режим не пускает": "can't be obtained in {0} mode: every way is somewhere the mode doesn't allow",
- "в режиме {0} сюда не попасть": "can't go here in {0} mode"
+ "в режиме {0} сюда не попасть": "can't go here in {0} mode",
+ "падает с «{0}», а это редкий вариант моба": "drops from \"{0}\", which is a rare mob variant",
+ "падает с «{0}», а он появляется в {1} призывов: в среднем раз в {2} призывов{3}": "drops from \"{0}\", and it appears in {1} of summons: once every {2} summons on average{3}"
 }

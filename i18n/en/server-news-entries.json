@@ -956,11 +956,13 @@
  "Исправлена ошибка в расчёте [Заработка](money): на каждом этаже считался только один вид сундука, даже невыгодный.": "Fixed an error in [Money making](money): each floor counted only one kind of chest, even an unprofitable one.",
  "Заработок на Ironman, Stranded и Bingo": "Money making on Ironman, Stranded and Bingo",
  "В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.": "[Money making](money) for these profiles no longer lists Slayers, Dungeons and Kuudra: their loot only sells on the Bazaar and Auction House.",
- "Броня лекаря на пути живучести": "Healer armor on the survivability route",
  "После Superior Dragon Armor [план](roadmap) ведёт лекаря к Necromancer Lord Armor, а не к Shadow Assassin.": "After Superior Dragon Armor, the [plan](roadmap) leads a healer to Necromancer Lord Armor, not Shadow Assassin.",
  "Лекарю с Necromancer Lord Armor на F5 план советует пройти F6 и надеть его, а не покупать другой сет.": "A healer with Necromancer Lord Armor on F5 is told to clear F6 and wear it, not to buy another set.",
- "Броня танка: сравнение с чарами": "Tank armor: compared with enchantments",
  "Исправлена ошибка в расчёте: живучесть сетов танка считалась без Growth V и Protection V.": "Fixed a calculation error: tank set survivability was counted without Growth V and Protection V.",
- "На первых этажах [план](roadmap) ведёт танка к Old Dragon Armor, а Shadow Assassin оставляет для зачистки.": "On early floors the [plan](roadmap) leads a tank to Old Dragon Armor and keeps Shadow Assassin for clearing.",
- "На Ironman вместо Old Dragon Armor — Holy Dragon Armor: Old Dragon появляется лишь в 16% призывов.": "On Ironman, Holy Dragon Armor instead of Old Dragon Armor: Old Dragon spawns in only 16% of summons."
+ "Ironman: броня, которую можно добыть": "Ironman: armor you can actually obtain",
+ "Танку вместо Old Dragon Armor [план](roadmap) советует Holy Dragon Armor: её фрагменты падают в Catacombs.": "Instead of Old Dragon Armor, the [plan](roadmap) suggests Holy Dragon Armor to tanks: its fragments drop in the Catacombs.",
+ "Лекарю и берсерку — Unstable Dragon Armor: её фрагменты тоже падают в Catacombs.": "Healers and berserkers get Unstable Dragon Armor: its fragments also drop in the Catacombs.",
+ "Лекарю: Necromancer Lord Armor": "Healers: Necromancer Lord Armor",
+ "Танку: Old Dragon Armor на босса": "Tanks: Old Dragon Armor for the boss",
+ "Shadow Assassin Armor танк носит на зачистке, а на босса [план](roadmap) советует Old Dragon Armor.": "Tanks wear Shadow Assassin Armor for clearing, and the [plan](roadmap) suggests Old Dragon Armor for the boss."
 }

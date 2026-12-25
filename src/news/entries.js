@@ -14,18 +14,24 @@
 
 export const NEWS = [
   {
-    id: '2026-12-25-healer-armor', date: '2026-12-25', kind: 'fix', title: 'Броня лекаря на пути живучести',
+    id: '2026-12-25-ironman-armor', date: '2026-12-25', kind: 'better', title: 'Ironman: броня, которую можно добыть',
+    items: [
+      'Танку вместо Old Dragon Armor [план](roadmap) советует Holy Dragon Armor: её фрагменты падают в Catacombs.',
+      'Лекарю и берсерку — Unstable Dragon Armor: её фрагменты тоже падают в Catacombs.',
+    ],
+  },
+  {
+    id: '2026-12-25-healer-armor', date: '2026-12-25', kind: 'fix', title: 'Лекарю: Necromancer Lord Armor',
     items: [
       'После Superior Dragon Armor [план](roadmap) ведёт лекаря к Necromancer Lord Armor, а не к Shadow Assassin.',
       'Лекарю с Necromancer Lord Armor на F5 план советует пройти F6 и надеть его, а не покупать другой сет.',
     ],
   },
   {
-    id: '2026-12-25-tank-armor', date: '2026-12-25', kind: 'fix', title: 'Броня танка: сравнение с чарами',
+    id: '2026-12-25-tank-armor', date: '2026-12-25', kind: 'fix', title: 'Танку: Old Dragon Armor на босса',
     items: [
       'Исправлена ошибка в расчёте: живучесть сетов танка считалась без Growth V и Protection V.',
-      'На первых этажах [план](roadmap) ведёт танка к Old Dragon Armor, а Shadow Assassin оставляет для зачистки.',
-      'На Ironman вместо Old Dragon Armor — Holy Dragon Armor: Old Dragon появляется лишь в 16% призывов.',
+      'Shadow Assassin Armor танк носит на зачистке, а на босса [план](roadmap) советует Old Dragon Armor.',
     ],
   },
   {

@@ -13,8 +13,13 @@ import { ownercatMember, PRICES } from './fixtures/ownercat.js';
 // Статы частей брони — из справочника (сборка 20261224); вики: Wise_Dragon_Armor (Intelligence 125/75/75/75),
 // Necromancer_Lord_Armor (Health 200/300/250/180, Defense 160/250/220/150, Intelligence 15/10/10/10), Shadow_Assassin_Armor (Health 735, без Intelligence)
 const STATS = {"WISE_DRAGON_HELMET":{"health":70,"defense":110,"intelligence":125},"WISE_DRAGON_CHESTPLATE":{"health":120,"defense":160,"intelligence":75},"WISE_DRAGON_LEGGINGS":{"health":100,"defense":140,"intelligence":75},"WISE_DRAGON_BOOTS":{"health":60,"defense":90,"intelligence":75},"SUPERIOR_DRAGON_HELMET":{"health":90,"defense":130,"intelligence":25,"strength":10,"critical_damage":10},"SUPERIOR_DRAGON_CHESTPLATE":{"health":150,"defense":190,"intelligence":25,"strength":10,"critical_damage":10},"SUPERIOR_DRAGON_LEGGINGS":{"health":130,"defense":170,"intelligence":25,"strength":10,"critical_damage":10},"SUPERIOR_DRAGON_BOOTS":{"health":80,"defense":110,"intelligence":25,"strength":10,"critical_damage":10},"SHADOW_ASSASSIN_HELMET":{"health":160,"defense":70,"strength":25,"critical_damage":25},"SHADOW_ASSASSIN_CHESTPLATE":{"health":240,"defense":110,"strength":25,"critical_damage":25},"SHADOW_ASSASSIN_LEGGINGS":{"health":210,"defense":95,"strength":25,"critical_damage":25},"SHADOW_ASSASSIN_BOOTS":{"health":125,"defense":55,"strength":25,"critical_damage":25},"NECROMANCER_LORD_HELMET":{"health":200,"defense":160,"intelligence":15},"NECROMANCER_LORD_CHESTPLATE":{"health":300,"defense":250,"intelligence":10},"NECROMANCER_LORD_LEGGINGS":{"health":250,"defense":220,"intelligence":10},"NECROMANCER_LORD_BOOTS":{"health":180,"defense":150,"intelligence":10},"HOLY_DRAGON_HELMET":{"health":110,"defense":110,"mending":10},"HOLY_DRAGON_CHESTPLATE":{"health":180,"defense":160,"mending":10},"HOLY_DRAGON_LEGGINGS":{"health":155,"defense":140,"mending":10},"HOLY_DRAGON_BOOTS":{"health":100,"defense":90,"mending":10},"OLD_DRAGON_HELMET":{"health":90,"defense":110},"OLD_DRAGON_CHESTPLATE":{"health":150,"defense":160},"OLD_DRAGON_LEGGINGS":{"health":130,"defense":140},"OLD_DRAGON_BOOTS":{"health":80,"defense":90},"STRONG_DRAGON_HELMET":{"health":70,"defense":110,"strength":25},"STRONG_DRAGON_CHESTPLATE":{"health":120,"defense":160,"strength":25},"STRONG_DRAGON_LEGGINGS":{"health":100,"defense":140,"strength":25},"STRONG_DRAGON_BOOTS":{"health":60,"defense":90,"strength":25},"WISE_WITHER_HELMET":{"health":180,"defense":80,"intelligence":400},"WISE_WITHER_CHESTPLATE":{"health":260,"defense":120,"intelligence":250},"WISE_WITHER_LEGGINGS":{"health":230,"defense":105,"intelligence":250},"WISE_WITHER_BOOTS":{"health":145,"defense":65,"intelligence":250},"POWER_WITHER_HELMET":{"health":180,"defense":100,"intelligence":30,"strength":40,"critical_damage":30},"POWER_WITHER_CHESTPLATE":{"health":260,"defense":140,"intelligence":10,"strength":40,"critical_damage":30},"POWER_WITHER_LEGGINGS":{"health":230,"defense":125,"intelligence":10,"strength":40,"critical_damage":30},"POWER_WITHER_BOOTS":{"health":145,"defense":85,"intelligence":10,"strength":40,"critical_damage":30},"TANK_WITHER_HELMET":{"health":210,"defense":180,"intelligence":30},"TANK_WITHER_CHESTPLATE":{"health":310,"defense":275,"intelligence":20},"TANK_WITHER_LEGGINGS":{"health":260,"defense":240,"intelligence":20},"TANK_WITHER_BOOTS":{"health":190,"defense":165,"intelligence":20}};
+Object.assign(STATS, {"HARDENED_DIAMOND_HELMET":{"defense":60},"HARDENED_DIAMOND_CHESTPLATE":{"defense":120},"HARDENED_DIAMOND_LEGGINGS":{"defense":95},"HARDENED_DIAMOND_BOOTS":{"defense":55},"UNSTABLE_DRAGON_HELMET":{"defense":110,"health":70,"critical_damage":15,"critical_chance":5,"intelligence":25},"UNSTABLE_DRAGON_CHESTPLATE":{"defense":160,"health":120,"critical_damage":15,"critical_chance":5},"UNSTABLE_DRAGON_LEGGINGS":{"defense":140,"health":100,"critical_damage":15,"critical_chance":5},"UNSTABLE_DRAGON_BOOTS":{"defense":90,"health":60,"critical_damage":15,"critical_chance":5},"YOUNG_DRAGON_HELMET":{"walk_speed":20,"defense":110,"health":70},"YOUNG_DRAGON_CHESTPLATE":{"walk_speed":20,"defense":160,"health":120},"YOUNG_DRAGON_LEGGINGS":{"walk_speed":20,"defense":140,"health":100},"YOUNG_DRAGON_BOOTS":{"walk_speed":20,"defense":90,"health":60}});
 const CAT = JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8'));
 for (const [id, stats] of Object.entries(STATS)) CAT.items[id] = { ...(CAT.items[id] || { id, category: id.split('_').pop() }), stats };
+// мобы, с которых падают фрагменты драконов: имя и факты справочника (mob-facts.json — Superior Lost Adventurer редкий), как в сборке
+const MOB_FACTS = JSON.parse(fs.readFileSync(new URL('../src/catalog/data/mob-facts.json', import.meta.url), 'utf8'));
+for (const k of ['OLD', 'STRONG', 'WISE', 'UNSTABLE', 'YOUNG', 'SUPERIOR', 'PROTECTOR']) CAT.nodes[`mob:${k}_ENDER_DRAGON_BOSS`] = { id: `mob:${k}_ENDER_DRAGON_BOSS`, kind: 'mob', name: `${k[0]}${k.slice(1).toLowerCase()} Ender Dragon`, ...(MOB_FACTS[`${k}_ENDER_DRAGON_BOSS`] || {}) };
+for (const k of ['HOLY', 'UNSTABLE', 'YOUNG', 'SUPERIOR']) CAT.nodes[`mob:${k}_LOST_ADVENTURER_MINIBOSS`] = { id: `mob:${k}_LOST_ADVENTURER_MINIBOSS`, kind: 'mob', name: `${k[0]}${k.slice(1).toLowerCase()} Lost Adventurer`, ...(MOB_FACTS[`${k}_LOST_ADVENTURER_MINIBOSS`] || {}) };
 setCatalog(CAT);
 
 const F5 = { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5 }, F6 = { ...F5, 6: 2 }, F7 = { ...F6, 7: 1 };
@@ -176,15 +181,18 @@ test('«Что делать»: танку Superior Dragon засчитан за 
   assert.ok(strong.how.some(h => /^Strong Dragon Armor оставь для зачистки/.test(h)), strong.how.join(' / '));
   const sup = step(wear('tank', F6, 22, 'SUPERIOR_DRAGON'));
   assert.equal(sup.title, 'Броня для данжей: Superior Dragon Armor → Necromancer Lord Armor');
-  assert.match(sup.why, /у Necromancer Lord Armor ~11\s808 \(1\s230 Health и 860 Defense\), у Superior Dragon Armor ~6\s410 \(788 и 714; Superior Blood: \+5% к статам\)\./, sup.why);
+  // вики Superior_Dragon_Armor: «Increases all Combat stats by 5%» — к боевым статам (независимая проверка 25.12, Н7)
+  assert.match(sup.why, /у Necromancer Lord Armor ~11\s808 \(1\s230 Health и 860 Defense\), у Superior Dragon Armor ~6\s410 \(788 и 714; Superior Blood: \+5% к боевым статам\)\./, sup.why);
   // одно правило (независимая проверка 25.12, С2): оставить для зачистки — только сет Berserk, Archer или Mage (armor-facts clearWith);
   // Superior Dragon и Young Dragon ни одному из них не по пути — их можно продать
   assert.ok(sup.how.some(h => /^Старое снаряжение \(Superior Dragon Armor\) можно продать/.test(h)), sup.how.join(' / '));
   assert.ok(!sup.how.some(h => /оставь для зачистки/.test(h)), sup.how.join(' / '));
-  // незасчитанный сет не своего класса продать не советуем (класс меняют в любой момент), но и «оставь для зачистки» — только сету урона
+  // Young Dragon по EHP с чарами крепче Hardened Diamond — засчитан за первую ступень, это сет взятой ступени: «можно продать»
+  // (независимая проверка 25.12, Н5: так и на настоящем справочнике), а не «оставь для зачистки» — он не по пути Berserk, Archer и Mage
   const young = buildRoadmap(wear('tank', { 1: 5, 2: 5, 3: 5 }, 12, 'YOUNG_DRAGON'), null, null, { price: id => PRICES[id] || 1000 }).find(x => x.id === 'gear-starter-armor');
   assert.equal(young.title, 'Первая боевая броня: Young Dragon Armor → Old Dragon Armor');
-  assert.ok(!young.how.some(h => /оставь для зачистки|можно продать/.test(h)), young.how.join(' / '));
+  assert.ok(young.how.some(h => /^Старое снаряжение \(Young Dragon Armor\) можно продать/.test(h)), young.how.join(' / '));
+  assert.ok(!young.how.some(h => /оставь для зачистки/.test(h)), young.how.join(' / '));
 });
 
 test('«Что делать»: сет, который вики советует классу наравне с сетом пути, засчитан за его ступень — лекарю Necromancer Lord, танку Holy Dragon', () => {
@@ -276,8 +284,10 @@ test('«Что делать» без рынка: сет из долгого др
   const early = { 1: 5, 2: 5, 3: 5 };
   const s = roadmap(bare('tank', early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
   assert.equal(s.title, 'Первая боевая броня: начни с Holy Dragon Armor');
-  assert.match(s.why, /Old Dragon Armor — долгий дроп \(нужен Old Dragon Fragment/, s.why);
-  assert.ok(s.how.some(h => /^Добыть: Holy Dragon Armor — скрафтить весь сет: Holy Dragon Fragment ×240/.test(h)), s.how.join(' / '));
+  // сколько нужно на сет и почему это долго: дракон появляется раз в 6 призывов, а не «240 фрагментов за 6 призывов» (проверка 25.12, С2)
+  assert.match(s.why, /Old Dragon Armor — долгий дроп: на весь сет Old Dragon Fragment ×240 \(падает с «Old Ender Dragon», а он появляется в 16% призывов: в среднем раз в 6 призывов/, s.why);
+  // откуда фрагменты Holy Dragon (вики Dragon_Fragment: только с Holy Lost Adventurer)
+  assert.ok(s.how.some(h => /^Добыть: Holy Dragon Armor — скрафтить весь сет: Holy Dragon Fragment ×240 \(падает с Holy Lost Adventurer\)/.test(h)), s.how.join(' / '));
   assert.deepEqual(armorSteps('tank', { floors: early, cata: 12, mode: 'ironman' }).filter(x => /DRAGON/.test(x)), ['item:HOLY_DRAGON_HELMET'], '«Путь» — тот же сет');
   // в Shadow Assassin на F5: он по EHP не хуже 90% Holy Dragon — засчитан, дальше Necromancer Lord после F6, а не Old Dragon
   const f5 = step(bare('tank', F5, 15, { set: 'SHADOW_ASSASSIN', mode: 'ironman' }));
@@ -294,4 +304,54 @@ test('броня класса: допуск COVER — сет не со свое�
   assert.ok(r('WISE_WITHER') < COVER && r('WISE_WITHER') > 0.89, `Storm's ${r('WISE_WITHER')}`); // ~0,897
   assert.ok(r('SHADOW_ASSASSIN') < COVER, `SA ${r('SHADOW_ASSASSIN')}`); // ~0,77
   assert.ok(classScore('tank', 'SHADOW_ASSASSIN') / classScore('tank', 'HOLY_DRAGON') >= COVER, 'Shadow Assassin не хуже 90% Holy Dragon (без рынка Ironman-танку засчитан)');
+});
+
+// Повторная независимая проверка 25.12 (advice-audit-1224/ehp/review-ehp2.md): без рынка — сет, который правда добывается
+test('без рынка: Superior Dragon — долгий дроп и с Lost Adventurer (редкий вариант, вики Lost_Adventurer) — Ironman-лекарю Unstable Dragon, «Путь» тот же', () => {
+  const early = { 1: 5, 2: 5, 3: 5 };
+  // В1: лекарю советовали «начни с Superior Dragon Armor» (Combat 20, фрагменты с дракона в 4% призывов или с редкого Superior Lost Adventurer)
+  const s = roadmap(bare('healer', early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s.title, 'Первая боевая броня: начни с Unstable Dragon Armor');
+  assert.match(s.why, /Strong Dragon Armor — долгий дроп: на весь сет Strong Dragon Fragment ×240/, s.why);
+  assert.doesNotMatch(JSON.stringify(s), /Superior/);
+  assert.ok(s.how.some(h => /Unstable Dragon Fragment ×240 \(падает с Unstable Lost Adventurer\)/.test(h)), s.how.join(' / '));
+  // «Путь» показывает тот же сет, хотя это цель лучника (Н1: совет и «Путь» не спорят)
+  assert.deepEqual(armorSteps('healer', { floors: early, cata: 12, mode: 'ironman' }).filter(x => /DRAGON/.test(x)), ['item:UNSTABLE_DRAGON_HELMET']);
+  assert.deepEqual(armorSteps('berserk', { floors: early, cata: 12, mode: 'ironman' }).filter(x => /DRAGON/.test(x)), ['item:UNSTABLE_DRAGON_HELMET']);
+  // без класса — тоже не Superior Dragon и без выдуманной «цепочки крафтов»
+  const none = roadmap(bare(null, early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.doesNotMatch(JSON.stringify(none || {}), /Superior|по цепочке крафтов/);
+  // пометка «долгий дроп» называет сет, о материалах которого речь, а не всю ступень («Strong / Unstable / Young Dragon Armor — долгий дроп:
+  // на весь сет Strong Dragon Fragment ×240»), матрица 25.12
+  assert.equal(none.title, 'Первая боевая броня: начни с Unstable Dragon Armor');
+  assert.match(none.why, /Strong Dragon Armor — долгий дроп: на весь сет Strong Dragon Fragment ×240/, none.why);
+  assert.doesNotMatch(none.why, /Young Dragon Armor — долгий дроп/, none.why);
+  // свой сет ступени уже есть, выше — только долгий дроп: шага нет (было «Strong / Unstable / Young → Superior Dragon Armor» и «старое можно
+  // продать» — 240 Superior Dragon Fragment с дракона в 4% призывов)
+  for (const set of ['UNSTABLE_DRAGON', 'STRONG_DRAGON', 'YOUNG_DRAGON']) {
+    const own = roadmap(bare(null, early, 12, { set, mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+    assert.equal(own, undefined, `${set}: ${own?.title}`);
+  }
+  // с рынком лекарю — как раньше
+  assert.equal(roadmap(bare('healer', early, 12)).find(x => x.id === 'gear-starter-armor').title, 'Первая боевая броня: начни с Strong Dragon Armor');
+});
+
+test('без рынка: магу без замены — свой Wise Dragon с пометкой «долгий дроп», а не Hardened Diamond и не Storm\'s до F7', () => {
+  // С1: Ironman-магу советовали Hardened Diamond с «по цепочке крафтов — до Wise Dragon» (Wise Dragon из него не крафтят), а на F5 — Storm's
+  const s = roadmap(bare('mage', { 1: 5, 2: 5, 3: 5 }, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s.title, 'Первая боевая броня: начни с Wise Dragon Armor');
+  assert.match(s.why, /Wise Dragon Armor — долгий дроп: на весь сет Wise Dragon Fragment ×240 \(падает с «Wise Ender Dragon»/, s.why);
+  assert.doesNotMatch(s.why, /по цепочке крафтов/, s.why);
+  const f5 = step(bare('mage', F5, 15, { mode: 'ironman' }));
+  assert.equal(f5.title, 'Броня для данжей: начни с Wise Dragon Armor');
+  assert.match(f5.why, /Wise Dragon Armor — долгий дроп/, f5.why);
+});
+
+test('лекарь на F4 со своим Necromancer Lord — путь живучести назван по нему', () => {
+  // Н2: было «Универсальный ранний сет. Путь живучести (EHP).» — без слова, почему
+  const s = step(bare('healer', { 1: 5, 2: 5, 3: 5, 4: 5 }, 15, { set: 'NECROMANCER_LORD' }));
+  assert.equal(s.title, 'Броня для данжей: начни с Superior Dragon Armor');
+  assert.match(s.why, /Путь живучести \(EHP\): у тебя есть Necromancer Lord Armor \(с F6\), до него — Superior Dragon Armor\./, s.why);
+  assert.ok(s.how.some(h => /^Вместо Superior Dragon Armor подходит и Strong Dragon Armor/.test(h)), s.how.join(' / '));
+  assert.match(getTranslator().tr(s.why), /Survivability \(EHP\) route: you have Necromancer Lord Armor \(from F6\), until then — Superior Dragon Armor\./, getTranslator().tr(s.why));
 });

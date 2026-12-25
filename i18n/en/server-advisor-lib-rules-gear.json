@@ -85,7 +85,6 @@
  "До Combat 12 подойдёт Arachne's Equipment, требований у него нет. Arachne's Keeper в Spider's Den бей мечом: стрелы и магия на него не действуют": "Before Combat 12, use Arachne's Equipment: it has no requirements. Hit Arachne's Keeper in the Spider's Den with a sword, since arrows and magic don't hurt it",
  "С Combat 12 — Ender с мобов The End: статы как у полного набора Arachne's, а на End Island удваиваются": "From Combat 12, get Ender from mobs in The End: the same stats as a full Arachne's set, and they double on the End Island",
  " Дальше по цепочке крафтов — до {0}.": " Further along the crafting chain — up to {0}.",
- "; {0}: +{1}% к статам": "; {0}: +{1}% to stats",
  "~{0} ({1} Health и {2} Defense{3})": "~{0} ({1} Health and {2} Defense{3})",
  "~{0} ({1} и {2}{3})": "~{0} ({1} and {2}{3})",
  "долгий дроп": "long drop",
@@ -99,5 +98,9 @@
  " Путь живучести (EHP).": " Survivability (EHP) route.",
  " {0} — долгий дроп ({1}).": " {0} is a long drop ({1}).",
  "Добыть: {0} — скрафтить весь сет: {1}{2}": "Obtain: {0} — craft the whole set: {1}{2}",
- "{0} у тебя уже есть: надень, когда выполнишь требования": "You already have {0}: put it on once you meet the requirements"
+ "{0} у тебя уже есть: надень, когда выполнишь требования": "You already have {0}: put it on once you meet the requirements",
+ "; {0}: +{1}% к боевым статам": "; {0}: +{1}% to combat stats",
+ " Путь живучести (EHP): у тебя есть {0} ({1}), до него — {2}.": " Survivability (EHP) route: you have {0} ({1}), until then — {2}.",
+ " (падает с {0})": " (drops from {0})",
+ " {0} — долгий дроп: на весь сет {1} ({2}).": " {0} is a long drop: the whole set takes {1} ({2})."
 }

@@ -1,5 +1,5 @@
 {
-  "$comment": "noMagicFind — предметы моба, на которые Magic Find не действует (таблицы Mob Drops вики, пометка ignores_magic_find, сверено 2026-12-23; у Vanquisher — фраза «The Nether Stars from the main loot pool are not affected by Looting», Looting с 0.27.3 и есть Magic Find). Факты мобов, которых нет в NEU и вики-таблицах дропа. alsoKills — другой моб, который появляется рядом при убийстве этого, и шанс на одно убийство (поле mob.alsoKills). summonItem/summonCount/summonWhere — чем и где призывают босса (ребро summons от вещи к мобу), spawnChance — шанс, что выпадет этот вариант, spawnNote — уточнение. Ender Dragon: вики hypixelskyblock.minecraft.wiki/w/Ender_Dragon, сверено 2026-12-12 (8 Summoning Eye на алтаре Dragon's Nest; 6 вариантов по 16%, Superior 4%). event — моб появляется только во время события или при мэре (Hidden Jerry: «have a chance of appearing … while Jerry is elected as mayor», вики /w/Hidden_Jerry, сверено 2026-12-24): его дроп не путь «сейчас».",
+  "$comment": "noMagicFind — предметы моба, на которые Magic Find не действует (таблицы Mob Drops вики, пометка ignores_magic_find, сверено 2026-12-23; у Vanquisher — фраза «The Nether Stars from the main loot pool are not affected by Looting», Looting с 0.27.3 и есть Magic Find). Факты мобов, которых нет в NEU и вики-таблицах дропа. alsoKills — другой моб, который появляется рядом при убийстве этого, и шанс на одно убийство (поле mob.alsoKills). summonItem/summonCount/summonWhere — чем и где призывают босса (ребро summons от вещи к мобу), spawnChance — шанс, что выпадет этот вариант, spawnNote — уточнение. Ender Dragon: вики hypixelskyblock.minecraft.wiki/w/Ender_Dragon, сверено 2026-12-12 (8 Summoning Eye на алтаре Dragon's Nest; 6 вариантов по 16%, Superior 4%). event — моб появляется только во время события или при мэре (Hidden Jerry: «have a chance of appearing … while Jerry is elected as mayor», вики /w/Hidden_Jerry, сверено 2026-12-24): его дроп не путь «сейчас». rareVariant — редкий вариант моба, частоты в вики нет (Superior Lost Adventurer: вики /w/Lost_Adventurer, раздел Variants — «Superior Dragon Armor (Rare)», сверено 2026-12-25): его дроп — тоже не путь «сейчас».",
   "ZEALOT_MONSTER": {
     "alsoKills": {
       "ZEALOT_SPECIAL_MONSTER": 0.002381
@@ -332,5 +332,9 @@
   "GOLDEN_JERRY_CREATURE": {
     "event": "при мэре Jerry",
     "wiki": "https://hypixelskyblock.minecraft.wiki/w/Hidden_Jerry"
+  },
+  "SUPERIOR_LOST_ADVENTURER_MINIBOSS": {
+    "rareVariant": true,
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Lost_Adventurer"
   }
 }
