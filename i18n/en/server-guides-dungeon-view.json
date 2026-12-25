@@ -92,5 +92,6 @@
  "{0}, с 5 звёздами в Dungeons {1}": "{0}, with 5 stars in Dungeons {1}",
  "{0}, после Malik с 5 звёздами в Dungeons {1}": "{0}, or {1} in Dungeons after Malik with 5 stars",
  "{0} в Dungeons, с 5 звёздами {1}": "{0} in Dungeons, {1} with 5 stars",
- "{0} (ещё победа на {1})": "{0} (also needs a win on {1})"
+ "{0} (ещё победа на {1})": "{0} (also needs a win on {1})",
+ "У NPC {0}": "NPC {0}"
 }

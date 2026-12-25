@@ -10,7 +10,7 @@ import { magicFind } from '../calc/magic-find.js';
 import { getElection, getFireSales, getBingoResource } from '../hypixel.js';
 import { setElection, setFireSales, setBingo, activePerks } from '../calendar/index.js';
 import { recordElection } from '../calendar/election-store.js';
-import { fmtCoins } from '../../i18n/ru.js';
+import { fmtCoins } from '../advisor/lib/util.js';
 import * as mk from '../market/index.js';
 import { displayName, itemCategory } from '../names.js';
 import { tx } from '../../i18n/msg.js';

@@ -157,13 +157,15 @@ export function dungeonRules(ctx, add) {
     // один уровень этаж не откроет: на M4 нужна ещё победа на M3, и пока её нет, спешить с уровнем незачем
     const winFirst = next && +next[0] > 1 && !doneM(+next[0] - 1) ? +next[0] - 1 : 0;
     const left = Math.max(0, (d.catacombs.xpForNext || 0) - (d.catacombs.xpCurrent || 0));
+    // фармить зовём на этаж, который уже пройден: открытый, но «рано» (шаг «Подготовься к M4» рядом) — не лучший опыт
+    const farmM = [7, 6, 5, 4, 3].find(doneM);
     add({
       id: 'dungeon-cata', cat: 'Dungeons', priority: next && !winFirst ? 72 : 55, effort: 'долго',
       title: ru`Качай Catacombs до ${target}${!next ? '' : winFirst ? ru`: нужно для M${next[0]}` : ru`: откроет M${next[0]}`}`,
       why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${!next ? '' : winFirst ? ru`, а для M${next[0]} нужны и уровень ${next[1]}, и победа на M${winFirst}` : ru`, а ${next[1]} открывает новый Master-этаж`}.`,
       how: [
         malikFirst(ctx),
-        unlocked.filter(f => f >= 3).length ? ru`Лучший опыт сейчас: M${unlocked[unlocked.length - 1]} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
+        farmM ? ru`Лучший опыт сейчас: M${farmM} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
         CLASS_XP,
       ].filter(Boolean),
       payoff: next && !winFirst ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',

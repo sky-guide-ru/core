@@ -10,9 +10,7 @@
  "Переходи на M{0}: он тебе уже открыт": "Move to M{0}: it's already unlocked for you",
  "Начни Master Mode с M1 (открыты: M{0})": "Start Master Mode with M1 (unlocked: M{0})",
  "F7 пройден {0} {1}. M1 и M2 дают меньше опыта, чем F7, но открывают M3: там начинают падать Master Stars и опыта уже больше, чем на F7.": "F7 cleared {0} {1}. M1 and M2 give less XP than F7, but unlock M3: Master Stars start dropping there and XP is already higher than on F7.",
- "Catacombs {0} → {1}: откроет M{2}": "Catacombs {0} → {1}: unlocks M{2}",
  "До {0} уровня осталось {1} опыта.{2} Быстрее всего — {3} на S+ своим классом.": "{1} XP left to level {0}.{2} Fastest is {3} at S+ with your class.",
- " Ещё нужна победа на M{0}.": " Also needs an M{0} win.",
  "Прокачай свой сет Wither — {0}{1}": "Upgrade your Wither set: {0}{1}",
  "Ты уже в полном сете: бонус Witherborn 4/4 работает при любой смеси частей Necron, Storm, Goldor, Maxor и Wither, так что собирать «недостающие части» не нужно.{0}": "You already have a full set: the Witherborn 4/4 bonus works with any mix of Necron, Storm, Goldor, Maxor and Wither pieces, so there's no need to collect \"missing pieces\".{0}",
  " Дальше: {0}.": " Next: {0}.",
@@ -124,5 +122,7 @@
  "Средний уровень классов даёт SkyBlock XP и награды. Невыбранный класс растёт медленно: понемногу и только если им играет кто-то из группы.": "The average class level gives SkyBlock XP and rewards. An unselected class grows slowly: a little at a time, and only if someone in the party plays it.",
  "Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.": "Pick a class to see its weapons, armor and single pieces for Catacombs from the early floors to F7. ✓ means you already own it. Only the selected class gets full experience, the others get 25%.",
  "Забрать можно один сундук, поэтому «чистыми за заход» — если каждый раз на S+ брать самый выгодный: вещи и Essence по ценам прямо сейчас минус цена открытия. В плитке — сколько из этой суммы приносит сундук: его открывают, когда он выгоднее остальных. Редкие вещи падают не каждый раз: на короткой дистанции выйдет меньше.": "You can take only one chest, so “net per run” means always taking the best one on S+: items and Essence at live prices minus the opening cost. Each tile shows how much of that total the chest brings: it is opened when it beats the others. Rare items don't drop every time, so a short streak will earn less.",
- "Следующее оружие — {0}: {1}": "Next weapon — {0}: {1}"
+ "Следующее оружие — {0}: {1}": "Next weapon — {0}: {1}",
+ "Catacombs {0} → {1}: откроет {2}": "Catacombs {0} → {1}: unlocks {2}",
+ " Ещё нужна победа на {0}.": " You also need to beat {0}."
 }

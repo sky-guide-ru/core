@@ -195,7 +195,7 @@
   {
    "from": "item:HARDENED_DIAMOND_HELMET",
    "to": "floor:F0",
-   "why": "в броне проще качать Combat до 15 и дойти до Entrance, первого входа в Catacombs",
+   "why": "в броне проще качать Combat и пройти Entrance, первый вход в Catacombs",
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
   },
   {

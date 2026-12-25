@@ -143,5 +143,6 @@
  "Сундук после босса {0}{1}": "Post-boss chest {0}{1}",
  "{0} за каждый {1}": "{0} per {1}",
  "Условие покупки: {0}.": "Purchase condition: {0}.",
- "{0} ({1} из {2} шт.)": "{0} ({1} of {2})"
+ "{0} ({1} из {2} шт.)": "{0} ({1} of {2})",
+ "Bingo Points дают за цели в профиле Bingo; тратят их у NPC Bingo в Hub": "Bingo Points come from goals on a Bingo profile; spend them at the Bingo NPC in the Hub"
 }

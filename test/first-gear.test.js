@@ -131,9 +131,9 @@ test('«Путь»: броня по карману — до следующего
   const tank = route({ cls: 'tank', f: 2, cata: 10, purse: 3e6, combat: 17 }), at = re => tank.findIndex(x => re.test(x.id));
   assert.ok(at(/OLD_DRAGON/) >= 0 && at(/OLD_DRAGON/) < at(/^floor:F3$/), tank.map(x => x.id).join(' '));
   assert.equal(at(/ASPECT_OF_THE_END/), -1, 'деньги — на броню и оружие класса');
-  // «дойти до Entrance» — не причина для того, кто его прошёл
+  // «пройти Entrance» — не причина для того, кто его прошёл
   const why = o => route(o).find(x => /HARDENED_DIAMOND/.test(x.id))?.why?.[0]?.why || '';
-  assert.match(why({ cls: 'berserk', f: -1, cata: 0, purse: 1e5, combat: 8 }), /дойти до Entrance/);
+  assert.match(why({ cls: 'berserk', f: -1, cata: 0, purse: 1e5, combat: 8 }), /пройти Entrance/);
   const later = why({ cls: 'berserk', f: 1, cata: 6, purse: 1e5, combat: 16 });
   assert.ok(later && !/Entrance|следующий тир/.test(later), later);
 });

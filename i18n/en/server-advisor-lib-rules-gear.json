@@ -117,7 +117,6 @@
  "Главная атака Wither Impact появляется только с тремя свитками вместе: {0}{1}": "Its main attack, Wither Impact, only appears with all three scrolls applied: {0}{1}",
  " ({0} уже есть)": " (you already have {0})",
  "Вики советует {0} с Accessory Power от {1}, у тебя {2}: добери аксессуары": "The wiki recommends {0} from {1} Accessory Power, you have {2}: get more accessories",
- "{0} ({1}) сейчас ~{2}": "{0} ({1}) is now ~{2}",
  "Скрафтить: {0} — {1}, всего ~{2}{3}; готовая на Auction House ~{4}": "Craft: {0} — {1}, ~{2} in total{3}; ready-made on the Auction House ~{4}",
  "Купить: {0} — ~{1} на Auction House или скрафтить: материалы ~{2}": "Buy: {0} — ~{1} on the Auction House, or craft it: materials ~{2}",
  " Цена сейчас вместе со свитками ~{0}.": " The price now, scrolls included, is ~{0}.",
@@ -146,5 +145,12 @@
  "Старое снаряжение ({0}), когда перейдёшь на новое, разбери у Malik (кнопка Salvage Items): {1} {2}": "When you switch to the new gear, salvage the old gear ({0}) at Malik (Salvage Items button): {1} {2}",
  "На твоём Catacombs {0} это +{1}% к статам внутри Dungeons": "At your Catacombs {0} that is +{1}% stats inside Dungeons",
  "Когда хватит Essence, преврати в Dungeon item у Malik в Dungeon Hub: {0}. {1}": "Once you have enough Essence, convert to a Dungeon item at Malik in the Dungeon Hub: {0}. {1}",
- "Сначала преврати в Dungeon item у Malik в Dungeon Hub: {0}. {1}": "First convert to a Dungeon item at Malik in the Dungeon Hub: {0}. {1}"
+ "Сначала преврати в Dungeon item у Malik в Dungeon Hub: {0}. {1}": "First convert to a Dungeon item at Malik in the Dungeon Hub: {0}. {1}",
+ "{0}, {1} и {2}": "{0}, {1} and {2}",
+ "{0} ({1}) сейчас от ~{2}: это самый дешёвый лот, а бонус растёт с уровнем до 100-го": "{0} ({1}) is from ~{2} now: that's the cheapest listing, and the bonus grows up to level 100",
+ "{0}: добери {1}": "{0}: get the {1}",
+ " В Dungeons бьёт сильнее, чем {0}.": " Hits harder in Dungeons than the {0}.",
+ "Остальное у тебя уже подходит: {0}": "The rest of your gear already fits: {0}",
+ "{0} не меняй: вики советует носить эту вещь вместо части сета": "Keep the {0}: the wiki recommends wearing it instead of the set piece",
+ "В крафт идёт твоя броня: {0}. Не продавай её": "Your own armor goes into the craft: {0}. Don't sell it"
 }

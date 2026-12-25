@@ -103,7 +103,7 @@ function legacyFor(id, legacy) {
   if (!legacy?.length) return null;
   const rule = MILESTONES[id]?.check?.rule;
   if (rule) { const hit = legacy.find(l => [].concat(rule).includes(l.id)); return hit ? pickLegacy(hit) : null; }
-  const items = new Set([...(MILESTONES[id]?.items || []), ...(/^item:/.test(id) ? [id.slice(5)] : [])].map(i => i.split(';')[0]));
+  const items = new Set([...(MILESTONES[id]?.items || []), ...(MILESTONES[id]?.altItems || []).flat(), ...(/^item:/.test(id) ? [id.slice(5)] : [])].map(i => i.split(';')[0]));
   // старый шаг относится к цели, только когда он целиком про её вещи (шаг «Pet Score» с 22 питомцами — не про Lion)
   let hit = items.size ? legacy.find(l => l.items?.length && l.items.every(i => items.has(i.split(';')[0]))) : null;
   for (const [re, f] of LEGACY_IDS) { const m = !hit && re.exec(id); if (m) hit = legacy.find(l => f(m).includes(l.id) && sameTarget(id, l)); }
@@ -359,8 +359,10 @@ export function planView(ctx, opts = {}) {
     if (w) { weak.set(gid, w); skip(s, 'power', w.text); return false; }
     const mm = /^floor:M(\d)$/.exec(gid);
     if (mm) { let r = null; try { r = masterReadiness(m, +mm[1]); } catch { r = null; } if (r?.verdict === 'early') { skip(s, 'power', r.checks.find(c => !c.ok)?.text || 'пока рано'); return false; } }
-    const f = feasibility(ctx, gid, fo), leg = !f.ok && f.kind === 'cost' ? legacyFor(gid, legacy) : null;
-    if (leg?.cost > 0 && leg.cost <= liquid) return true; // шаг советов нашёл способ по карману (крафт из материалов, обмен у NPC)
+    // шаг советов нашёл способ по карману (крафт из материалов, обмен у NPC) или уже ведёт к этой вещи: броня с драконов новичку с 5 млн
+    // и Combat 16 по силам, хоть она и «Середина игры»
+    const f = feasibility(ctx, gid, fo), leg = !f.ok && /^(cost|stage)$/.test(f.kind) ? legacyFor(gid, legacy) : null;
+    if (leg?.cost > 0 && leg.cost <= liquid && (f.kind === 'cost' || MILESTONES[gid]?.ladder)) return true;
     if (!f.ok) { if (f.kind !== 'past' && f.kind !== 'mode') skip(s, f.kind, f.reason); return false; }
     return true;
   };
@@ -373,11 +375,11 @@ export function planView(ctx, opts = {}) {
   const setup = all.filter(isSetupId).map(decorate);
   // событие (Traveling Zoo) по желанию не сделать: шагом не предлагаем
   const main = all.filter(s => !givesOf(s) && !isSetupId(s) && !MILESTONES[s.forGoal || s.id]?.check?.event);
+  // что мешает самой цели (её невыполненные требования): «Master Mode M1: сначала Floor VII: победа»
+  const unmetNeeds = id => (REQUIRES.find(r => r.to === id)?.needs || []).map(n => ({ n, st: statusOf(ctx, n) })).filter(x => !x.st?.done).slice(0, 3).map(({ n, st }) => ({ id: n, title: nodeInfo(n).title, have: st?.have ?? null, need: st?.need ?? null }));
   // цель, которую можно взять на свои деньги сейчас: цену даёт шаг советов, иначе рынок (у брони — весь сет); рано по Accessory Power — нет
-  const buyNow = s => {
-    const ms = MILESTONES[s.id], cost = legacyFor(s.id, legacy)?.cost || (!mode.market ? 0 : ms?.set ? setCost(ctx, ms, fo.price) : fo.price(ms?.item));
-    return cost > 0 && cost <= liquid && !powerGap(ctx, ms?.item)?.far;
-  };
+  const costNow = s => { const ms = MILESTONES[s.id]; return legacyFor(s.id, legacy)?.cost || (!mode.market ? 0 : ms?.set ? setCost(ctx, ms, fo.price) : fo.price(ms?.item)) || 0; };
+  const buyNow = s => { const cost = costNow(s); return cost > 0 && cost <= liquid && !powerGap(ctx, MILESTONES[s.id]?.item)?.far; };
   // броня на этажи нужна сразу, даже если Malik превратит её позже: обычная всё равно лучше, чем без сета или в Hardened Diamond. А кто уже ходит в
   // сете дракона или выше, тому до «своего» Catacombs новая почти ничего не даст: она — после этого рубежа
   const hasSet = Object.entries(MILESTONES).some(([id, ms]) => isFightArmor(id) && !stopgapArmor(...(ms.check?.ladderTier || [])) && statusOf(ctx, id)?.done);
@@ -393,6 +395,13 @@ export function planView(ctx, opts = {}) {
   for (const s of main.filter(x => armorNow(x) || (MILESTONES[x.id]?.classWeapon && !dungeonCata(x) && buyNow(x)))) {
     const i = main.indexOf(s), j = main.findIndex(x => x.branch === s.branch && /^(floor|catacombs):/.test(x.forGoal || x.id));
     if (j >= 0 && j < i) { main.splice(i, 1); main.splice(j, 0, s); }
+  }
+  // первая броня и первый меч по карману — первыми в своём направлении, дешёвое раньше: с ними легче и Combat, и Slayer, и Entrance. Не по
+  // карману или не хватает уровня — на своём месте
+  const firstGear = main.filter(x => /^starter-/.test(MILESTONES[x.id]?.ladder || '') && buyNow(x) && !unmetNeeds(x.id).length);
+  for (const s of firstGear.sort((a, b) => costNow(b) - costNow(a))) {
+    const i = main.indexOf(s), j = main.findIndex(x => directionOf(x.branch) === directionOf(s.branch));
+    if (j < i) { main.splice(i, 1); main.splice(j, 0, s); }
   }
   // роль игрока по классу Dungeons: лучнику мечи, а бойцу ближнего боя луки — в конец ветки (не первым шагом)
   const cls = String(m.dungeons?.selectedClass || '').toLowerCase();
@@ -427,8 +436,6 @@ export function planView(ctx, opts = {}) {
   }
   const more = [];
   // следующие этапы: цели, которым что-то мешает, сгруппированы по ближайшему блокеру («сделай X — откроется A, B»)
-  // что мешает самому блокеру (его невыполненные требования): «Master Mode M1: сначала Floor VII: победа»
-  const unmetNeeds = id => (REQUIRES.find(r => r.to === id)?.needs || []).map(n => ({ n, st: statusOf(ctx, n) })).filter(x => !x.st?.done).slice(0, 3).map(({ n, st }) => ({ id: n, title: nodeInfo(n).title, have: st?.have ?? null, need: st?.need ?? null }));
   const groups = new Map();
   const inNow = new Set([...now, ...more].map(s => s.id));
   // и блокер, и цель — там, куда режим пускает (feasible.js, kind 'mode'): на Stranded нет «Heart of the Mountain 6 → Divan's Armor»

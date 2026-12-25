@@ -10,6 +10,7 @@ import { stockOf } from '../market/forge.js';
 import { howToGet } from './gathering-util.js';
 import { memberGardenLevel } from '../calc/garden-level.js';
 import { EQUIPMENT_LADDERS } from '../catalog/gear.js';
+import { getCatalog } from '../plan/catalog-link.js';
 
 export const SLOTS = [
   { key: 'necklace', name: 'Necklace' },
@@ -74,7 +75,7 @@ const EQUIP_TEXT = {
   },
   dungeons: {
     title: "Equipment для Dungeons",
-    note: "Вещи падают с боссов этажей. Starred-версия — та же вещь, улучшенная фрагментами босса.",
+    note: "Вещи лежат в сундуках награды этажей, а Bone Necklace крафтят. Starred-версию делают из обычной и 8 фрагментов босса: статов больше.",
     mix: "Вещи с разных этажей носятся вместе: у каждой свой бонус, наборов нет.",
   },
 };
@@ -340,7 +341,8 @@ function equipSectionOne(ctx, key, opts = {}) {
   };
 }
 
-/** Шаг «Что делать»: самая дешёвая доступная смена Equipment для занятия (или null). */
+/** Шаг «Что делать»: самая дешёвая доступная смена Equipment для занятия (или null). Где набор на все роли один (Dungeons), сначала вещь с
+ * главными статами роли: берсерку и лучнику Adaptive Belt, а не Balloon Snake, которая дешевле, но урона не даёт */
 export function equipNextStep(ctx, key, priority = 40, opts = {}) {
   const role = opts.role || defaultRole(ctx, key);
   const P = equipPlan(ctx, key, { ...opts, role });
@@ -348,10 +350,12 @@ export function equipNextStep(ctx, key, priority = 40, opts = {}) {
   const T = role ? tx`${P.def.title} · ${EQUIP[key].roles[role].label}` : P.def.title;
   // Без цены (Forge, NPC за Brass) — после вещей с известной ценой: их стоимость не видна
   const key2 = s => (P.market ? s.price || s.craftCost || Infinity : 0);
+  const main = (role && EQUIP[key].roles[role].stats) || [], stats = s => getCatalog()?.items?.[s.next.id]?.stats || {};
+  const offRole = s => (main.length && !main.some(k => stats(s)[k] > 0) ? 1 : 0);
   // Слот уже занят вещью соседнего пути (Backwater/Finwave/Magma Lord для Trophy Fish) — менять её ради +1% не советуем
   const keep = P.def.keepFrom && EQUIP[P.def.keepFrom]?.slots;
   const busy = s => !s.best && !!keep && (keep[s.key] || []).some(st => itemsOf(ctx, st.id).length);
-  const cand = P.slots.filter(s => s.affordable && !busy(s)).sort((a, b) => key2(a) - key2(b));
+  const cand = P.slots.filter(s => s.affordable && !busy(s)).sort((a, b) => offRole(a) - offRole(b) || key2(a) - key2(b));
   const s = cand[0];
   if (s) {
     const name = nm(ctx, s.next.id);

@@ -11,6 +11,8 @@ import { conversionOf } from '../catalog/gear.js';
 import { SLOTS } from '../catalog/armor.js';
 import { DUNGEON_ITEM_BUFF } from '../catalog/buffs.js';
 import { bossWins } from '../parse/boss-kills.js';
+import { costLine } from '../analysis/obtain.js';
+import { npcName } from './foraging-view.js';
 import { rankOf, SECRET_REQ, SPEED_MIN, SPEED_MIN_M, SCORE_ROWS, BLESSINGS } from './dungeons-rooms.js';
 
 const n = v => Number(v || 0);
@@ -233,7 +235,7 @@ export function cataLevelsView(ctx, { cata }) {
     if (e.type !== 'requires' || !/^catacombs:/.test(e.from)) continue;
     const L = Number(e.from.split(':')[1]);
     const row = by.get(L) || by.set(L, { floors: [], ids: [] }).get(L);
-    if (/^floor:/.test(e.to)) row.floors.push(e.to.slice(6));
+    if (/^floor:/.test(e.to)) { if (!row.floors.includes(e.to.slice(6))) row.floors.push(e.to.slice(6)); }
     else if (/^item:/.test(e.to) && !/^item:STARRED_/.test(e.to)) row.ids.push(e.to.slice(5));
   }
   const guest = !!ctx.m?.guest;
@@ -357,13 +359,15 @@ export function essentialsView(ctx, list) {
     items: list.map(e => {
       const have = !guest && (ctx.has(e.id) || (e.alt || []).some(a => ctx.has(a)));
       const price = market ? ctx.price(e.id) : 0;
+      // за свою валюту у NPC (Spring Boots — Bingo за 150 Bingo Points, на аукционе они за сотни миллионов): справочник
+      const shop = (cat?.items?.[e.id]?.sources || []).map(x => cat.sources?.[x]).find(s => s?.kind === 'npc_shop' && !(s.coins > 0) && s.inputs?.length);
       return {
         open: e.id, key: e.id, icon: e.id, name: cat ? nameOf(cat, e.id) : ctx.name(e.id),
         sub: STAGE_RU[stageOf(cat, e.id)] || '',
         chip: guest ? null : have ? { text: 'есть', tone: 'good' } : { text: 'нет', tone: 'warn' },
         state: have ? 'done' : undefined,
         text: e.hint,
-        ...(price && !have ? { facts: [[tx`Цена`, tx`~${fmtCoins(price)}`]] } : {}),
+        ...(!have && (price || shop) ? { facts: [...(price ? [[tx`Цена`, tx`~${fmtCoins(price)}`]] : []), ...(shop ? [[tx`У NPC ${npcName(cat, shop.by)}`, costLine(shop.inputs)]] : [])] } : {}),
       };
     }),
   };

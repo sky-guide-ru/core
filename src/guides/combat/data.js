@@ -147,7 +147,7 @@ export const SLAYER_RNG = {
 };
 
 // ---------- Dungeons ----------
-export { MASTER_REQ } from '../../catalog/nodes/progress.js';
+export { MASTER_REQ, FLOOR_REQ } from '../../catalog/nodes/progress.js';
 export const FLOORS = [
   { f: 0, boss: 'The Watcher' },
   { f: 1, boss: 'Bonzo', loot: ['BONZO_STAFF', 'BONZO_MASK'], mloot: ['MASTER_SKULL_TIER_1'] },

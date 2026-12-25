@@ -1,5 +1,6 @@
 // Помощники боевых гайдов: форматирование, ячейки с предметами, стоимость крафта, оценки заработка.
-import { fmtCoins, plural } from '../../../i18n/ru.js';
+import { plural } from '../../../i18n/ru.js';
+import { fmtCoins } from '../../advisor/lib/util.js';
 import { tx } from '../../../i18n/msg.js';
 
 export { fmtCoins, plural };

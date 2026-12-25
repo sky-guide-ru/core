@@ -1,7 +1,7 @@
 // Магазины NPC за монеты (NEU recipes type npc_shop) и короткая подсказка «где добыть» для профилей без рынка.
 // Ironman, Stranded и Bingo покупают только у NPC, всё остальное добывают и крафтят сами
 // (lib/profile-mode.js). Чистые функции над базой NEU, индекс — общий с «Как получить» (analysis/obtain.js).
-import { indexNeu } from '../analysis/obtain.js';
+import { indexNeu, reqRu } from '../analysis/obtain.js';
 import { indexFromCatalog, chanceRu, chestRank } from '../catalog/obtain-index.js';
 import { ru, tx } from '../../i18n/msg.js';
 import { fmtCoins, plural } from '../advisor/lib/util.js';
@@ -94,7 +94,7 @@ export function obtainHint(items, what, { gameMode, cat } = {}) {
   // у сета материалы — на все части: Hardened Diamond Armor — 24 Enchanted Diamond, а не 5, как на шлем
   const crafts = ids.map(x => (idx.craft.get(x) || [])[0]);
   if (crafts.every(Boolean)) {
-    const req = crafts.map(c => strip(c.crafttext).replace(/^Requires:?\s*/i, '')).find(Boolean), sum = new Map();
+    const req = crafts.map(c => reqRu(strip(c.crafttext))).find(Boolean), sum = new Map();
     crafts.forEach((c, i) => { for (const x of c.inputs) if (x.id !== ids[i]) sum.set(x.id, (sum.get(x.id) || 0) + x.count); });
     const parts = partsText(items, [...sum].map(([k, count]) => ({ id: k, count }))), need = req ? ru` (нужно: ${req})` : '';
     return { kind: 'craft', text: ids.length > 1 ? ru`скрафтить весь сет: ${parts}${need}` : ru`скрафтить: ${parts}${need}` };

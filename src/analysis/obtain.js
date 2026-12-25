@@ -61,8 +61,11 @@ const CURRENCY = {
   SKYBLOCK_PELT: { ru: 'Pelts', how: 'Pelts дают за охоту на животных по заданиям Trevor в Mushroom Desert' },
   SKYBLOCK_NORTH_STAR: { ru: 'North Stars', how: 'North Stars дают в Jerry\'s Workshop во время Season of Jerry' },
   SKYBLOCK_GEMS: { ru: 'SkyBlock Gems', how: 'SkyBlock Gems покупаются за реальные деньги в магазине Hypixel' },
+  SKYBLOCK_BINGO_POINT: { ru: 'Bingo Points', how: 'Bingo Points дают за цели в профиле Bingo; тратят их у NPC Bingo в Hub' },
 };
-const currencyOf = id => CURRENCY[id] || (/^SKYBLOCK_/.test(id) ? { ru: id.replace(/^SKYBLOCK_/, '').toLowerCase().replace(/_/g, ' ') } : null);
+CURRENCY.SKYBLOCK_GEM = CURRENCY.SKYBLOCK_GEMS; // так её зовут лавки NEU
+// у прочих валют (Carnival Token, Kernel, Silver Medal…) имя — из справочника
+const currencyOf = id => CURRENCY[id] || (/^SKYBLOCK_/.test(id) ? { ru: getCatalog()?.items?.[id]?.name || id.replace(/^SKYBLOCK_/, '').toLowerCase().replace(/_/g, ' ') } : null);
 
 // ---------- индексы по базе NEU (строятся один раз на загрузку базы) ----------
 const cache = new WeakMap();
@@ -335,7 +338,7 @@ export function costLine(cost, items) {
   return cost.map(c => {
     const cur = currencyOf(c.id);
     if (cur) return tx`${fmtCoins(c.count)} ${cur.ru}`;
-    return tx`${c.count}× ${englishName(c.id, items)}`;
+    return tx`${fmtNum(c.count)}× ${englishName(c.id, items)}`;
   }).join(' + ');
 }
 

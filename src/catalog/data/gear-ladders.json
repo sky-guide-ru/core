@@ -35,7 +35,7 @@
       "YOUNG_DRAGON"
      ],
      "name": "Strong / Unstable / Young Dragon Armor",
-     "note": "падает с драконов в The End (Dragon's Nest), нужен Combat 16, даёт урон или скорость",
+     "note": "падает с драконов в The End (Dragon's Nest), нужен Combat 16: 350 Health, 500 Defense и бонус сета",
      "req": {
       "skill": "combat",
       "level": 16
@@ -138,7 +138,10 @@
      ],
      "name": "Dreadlord Sword",
      "note": "первое оружие мага за копейки: череп на 500 урона за 40 маны, хватает до F2",
-     "tip": "Вики советует до F4 играть за Berserk (первый меч — Super Cleaver): маг раскрывается со Spirit Sceptre"
+     "tip": "Вики советует до F4 играть за Berserk (первый меч — Super Cleaver): маг раскрывается со Spirit Sceptre",
+     "tipUntil": {
+      "floor": 4
+     }
     },
     {
      "ids": [
@@ -150,7 +153,10 @@
      ],
      "name": "Bonzo's Staff",
      "note": "шары взрываются и бьют сразу группу мобов: до 1 000 урона за 90 маны",
-     "tip": "Вики советует до F4 играть за Berserk (первый меч — Super Cleaver): маг раскрывается со Spirit Sceptre"
+     "tip": "Вики советует до F4 играть за Berserk (первый меч — Super Cleaver): маг раскрывается со Spirit Sceptre",
+     "tipUntil": {
+      "floor": 4
+     }
     },
     {
      "ids": [

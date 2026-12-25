@@ -2,7 +2,7 @@
 import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { CLASSES } from '../../i18n/ru.js';
-import { MASTER_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, CLASS_PARTS } from './combat/data.js';
+import { MASTER_REQ, FLOOR_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, CLASS_PARTS } from './combat/data.js';
 import { fmtCoins, plural, num, priceText, methodText, sortNext, pieces, setPrice, nice } from './combat/util.js';
 import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
 import { weaponNext, dungeonizeRules } from '../advisor/lib/rules/gear.js';
@@ -43,7 +43,8 @@ export function build(m, ctx) {
   const mIsOpen = f => cata >= MASTER_REQ[f] && (f === 1 ? f7 > 0 : n(mf[f - 1]) > 0);
   const mOpen = [1, 2, 3, 4, 5, 6, 7].filter(mIsOpen);
   const nextM = [1, 2, 3, 4, 5, 6, 7].find(f => !n(mf[f]));
-  const nextReq = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
+  // этаж, который закрыт уровнем Catacombs: до победы на F7 — обычный (F6 — Catacombs 19), Master Mode — после неё
+  const nextReq = Object.entries(f7 ? MASTER_REQ : FLOOR_REQ).find(([, r]) => r > cata);
   const xpLeft = Math.max(0, (cataL.xpForNext || 0) - (cataL.xpCurrent || 0));
   const highestF = [7, 6, 5, 4, 3, 2, 1, 0].find(f => n(floors[f]) > 0);
   const next = [];
@@ -65,8 +66,9 @@ export function build(m, ctx) {
       why: tx`F7 пройден ${times(f7)}. M1 и M2 дают меньше опыта, чем F7, но открывают M3: там начинают падать Master Stars и опыта уже больше, чем на F7.` });
   }
   if (nextReq && cata < 50) {
-    next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет M${nextReq[0]}`,
-      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mDone.some(f => f >= 3) ? tx`M${mDone[mDone.length - 1]}` : highestF ? tx`F${highestF}` : 'Entrance'} на S+ своим классом.` });
+    const kind = f7 ? 'M' : 'F', gate = kind + nextReq[0], before = Number(nextReq[0]) - 1, prev = kind + before;
+    next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет ${gate}`,
+      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${before > 0 && !n((f7 ? mf : floors)[before]) ? tx` Ещё нужна победа на ${prev}.` : ''} Быстрее всего — ${mDone.some(f => f >= 3) ? tx`M${mDone[mDone.length - 1]}` : highestF ? tx`F${highestF}` : 'Entrance'} на S+ своим классом.` });
   }
   // без класса — Berserk: вики советует начинать с него (Tutorial:Archer Guide: лучником — с Juju Shortbow)
   const cg = CLASS_GEAR[cls] || CLASS_GEAR.berserk;
