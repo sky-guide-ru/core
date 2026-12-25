@@ -14,6 +14,29 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-kat-start', date: '2026-12-25', kind: 'better', title: 'Kat: с какой редкости начать',
+    items: [
+      'Шаг Kat в [плане](roadmap) показывает весь путь: старт, каждую ступень до нужной редкости и цену.',
+      'Исправлена ошибка в расчёте: цена через Kat не учитывала питомца, с которого начинают.',
+      'Taming для Kat и где взять Sloth Claw и Frog Treat — у Miria и Agatha, с нужной вехой магазина.',
+      'Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.',
+    ],
+  },
+  {
+    id: '2026-12-25-stranded-obtain', date: '2026-12-25', kind: 'fix', title: 'Stranded: «Как получить» без закрытых мест',
+    items: [
+      'NPC других островов — через Island NPCs с условием вызова, без походов в Hub и The Forge.',
+      'Морских существ Galatea и Backwater Bayou на Stranded не ловят, и их дроп не советуется.',
+      'Kat: старт — с мобов и жителей своего острова, а если питомца не добыть, так и написано.',
+    ],
+  },
+  {
+    id: '2026-12-25-upgraded', date: '2026-12-25', kind: 'fix', title: 'План засчитывает улучшенные вещи',
+    items: [
+      'Шаг [плана](roadmap) засчитан, если вещь уже улучшена: Figstone Splitter закрывает Fig Hew.',
+    ],
+  },
+  {
     id: '2026-12-25-chain', date: '2026-12-25', kind: 'fix', title: 'Без рынка — по цепочке крафтов',
     items: [
       'На Ironman, Stranded и Bingo [план](roadmap) начинает со ступени, из которой крафтят следующую.',

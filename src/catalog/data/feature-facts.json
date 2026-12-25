@@ -474,6 +474,14 @@
     "dungeon_chest",
     "kuudra_chest"
    ],
+   "seaClosed": {
+    "$comment": "Морских существ этих островов Stranded не ловит, хотя других ловит на своём острове: вики https://hypixelskyblock.minecraft.wiki/w/Stranded, History 0.25 — «Disabled the ability to catch Backwater Bayou and Galatea Sea Creatures on Stranded» (сверено 2026-12-25). fishing_1 — Backwater Bayou, foraging_2 и foraging_3 — Galatea (Moonglade Marsh, Torrhus Canyon).",
+    "islands": [
+     "fishing_1",
+     "foraging_2",
+     "foraging_3"
+    ]
+   },
    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
    "skillHowto": {
     "$comment": "Как качать скиллы на Stranded — только то, что пишет вики (сверено 2026-12-24): уровень мобов и темнота — Stranded#Mobs; Zealot с Combat 16 — Stranded/Mobs; Maddox (Combat 15) и Odger (Fishing 20) в Island NPCs — Stranded/NPCs; генератор булыжника, Obsidian с Breaking Power 4 и вёдра — Stranded/Collections и Stranded#Trades_Menu; саженцы за Foraging 2–10 — Stranded#Trades_Menu; Stranded Treecapitator — его страница. Hunting: вики про Stranded молчит — советов нет, шаг «Hunting N → M» на Stranded не показывается (advisor/lib/rules/skills.js).",
@@ -615,8 +623,10 @@
    "Griffin Burrows": "event:diana"
   },
   "obtainText": {
-   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded)",
+   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin)",
    "Crystal Hollows": "island:crystal_hollows",
+   "Dark Auction": "feature:dark_auction",
+   "Mythological Ritual": "event:diana",
    "Ender Nodes": "island:combat_3",
    "Trial of Fire": "island:foraging_1",
    "Trial of Blue Flames": "island:foraging_2",

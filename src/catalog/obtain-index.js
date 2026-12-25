@@ -32,8 +32,9 @@ export function indexFromCatalog(cat) {
   const node = id => cat.nodes instanceof Map ? cat.nodes.get(`mob:${id}`) : cat.nodes?.[`mob:${id}`];
   for (const s of Object.values(cat.sources)) {
     // Источники вики и ручные факты в индекс пока не идут, кроме сундуков этажей: справочник заменил ими
-    // сырой дроп босса NEU (шанс по каждому сундуку), без них у боссов Catacombs пропал бы раздел «Где падает»
-    if (s.from !== 'neu' && !(s.kind === 'dungeon_chest' && s.from === 'wiki')) continue;
+    // сырой дроп босса NEU (шанс по каждому сундуку), без них у боссов Catacombs пропал бы раздел «Где падает», —
+    // и подъёма у Kat с Common до Epic одним способом (pet-facts katChains): в NEU у Ghoul и Tarantula его нет
+    if (s.from !== 'neu' && !(s.kind === 'dungeon_chest' && s.from === 'wiki') && !(s.kind === 'kat' && s.from === 'wiki')) continue;
     const out = neuId(s.output);
     if (s.kind === 'craft') {
       push(idx.craft, out, { inputs: s.inputs.map(part), count: s.count || 1, grid: { ...s.slots, type: 'crafting' }, crafttext: s.req || '', slayerReq: s.slayerReq || null });
@@ -43,7 +44,8 @@ export function indexFromCatalog(cat) {
       push(idx.npc, out, { npc: s.by, count: s.count || 1, cost: withCoins(s.inputs, s.coins, s.coinsAt), ...(s.req ? { req: s.req } : {}) });
     } else if (s.kind === 'kat') {
       const [input, ...items] = s.inputs;
-      push(idx.kat, out, { input: neuId(input.id), coins: s.coins || 0, time: s.duration || 0, items: items.map(part) });
+      // req — уровень Taming, без которого Kat не поднимет (pet-facts katTaming); steps — несколько ступеней одним способом (вики)
+      push(idx.kat, out, { input: neuId(input.id), coins: s.coins || 0, time: s.duration || 0, items: items.map(part), ...(s.req ? { req: s.req } : {}), ...(s.steps ? { steps: s.steps } : {}) });
     } else if (s.kind === 'trade') {
       push(idx.trade, out, { npc: s.by || null, cost: s.inputs.map(part), count: s.count || 1 });
     } else if (s.kind === 'drop' || s.kind === 'dungeon_chest') {

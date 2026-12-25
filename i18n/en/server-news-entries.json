@@ -959,5 +959,16 @@
  "Забеги Dungeons считаются правильно": "Dungeon runs are counted correctly",
  "Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.": "Fixed a calculation error: \"Total runs\" and the floors cleared chart showed twice the real number.",
  "Острова в вики названы верно": "Islands in the wiki have the right names",
- "The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.": "The End, Galatea and Glacite Mineshafts in the [list of islands](wiki/islands) are named as in the game."
+ "The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.": "The End, Galatea and Glacite Mineshafts in the [list of islands](wiki/islands) are named as in the game.",
+ "План засчитывает улучшенные вещи": "The plan counts upgraded items",
+ "Шаг [плана](roadmap) засчитан, если вещь уже улучшена: Figstone Splitter закрывает Fig Hew.": "A [plan](roadmap) step counts as done once the item is upgraded: Figstone Splitter covers Fig Hew.",
+ "Kat: с какой редкости начать": "Kat: which rarity to start from",
+ "Шаг Kat в [плане](roadmap) показывает весь путь: старт, каждую ступень до нужной редкости и цену.": "The Kat step in the [plan](roadmap) shows the whole path: the start, every step up to the needed rarity and its cost.",
+ "Исправлена ошибка в расчёте: цена через Kat не учитывала питомца, с которого начинают.": "Fixed a calculation error: the cost via Kat left out the pet you start from.",
+ "Taming для Kat и где взять Sloth Claw и Frog Treat — у Miria и Agatha, с нужной вехой магазина.": "Taming for Kat and where to get Sloth Claws and Frog Treats: from Miria and Agatha, with the shop milestone needed.",
+ "Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.": "Kat costs for Frog, Rock, Squid, Zombie and Silverfish are fixed.",
+ "Stranded: «Как получить» без закрытых мест": "Stranded: \"How to get\" without closed places",
+ "NPC других островов — через Island NPCs с условием вызова, без походов в Hub и The Forge.": "NPCs from other islands come through Island NPCs with their summon requirement, with no trips to the Hub or The Forge.",
+ "Морских существ Galatea и Backwater Bayou на Stranded не ловят, и их дроп не советуется.": "Stranded can't fish up Galatea and Backwater Bayou sea creatures, so their drops aren't suggested.",
+ "Kat: старт — с мобов и жителей своего острова, а если питомца не добыть, так и написано.": "Kat: the starting pet comes from mobs and villagers on your own island, and if it can't be obtained, the site says so."
 }

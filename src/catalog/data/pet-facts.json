@@ -7,6 +7,23 @@
   "4": 20,
   "5": 25
  },
+ "katCosts": {
+  "$comment": "Цена у Kat, где NEU отстаёт от страницы питомца на вики (таблица Kat Caretaking Costs, сверено 2026-12-25): Frog — https://hypixelskyblock.minecraft.wiki/w/Frog_Pet; Rock — https://hypixelskyblock.minecraft.wiki/w/Rock_Pet (с 2026/Dec 8 только Andesite Chunk, без монет); Squid — https://hypixelskyblock.minecraft.wiki/w/Squid_Pet (0.28: без монет); Zombie — https://hypixelskyblock.minecraft.wiki/w/Zombie_Pet (2025/Jul 3); Silverfish — https://hypixelskyblock.minecraft.wiki/w/Silverfish_Pet. Ключ — id питомца после подъёма; items — всё, кроме самого питомца; поля, которых нет, остаются из NEU.",
+  "FROG;3": { "coins": 200000 },
+  "FROG;4": { "coins": 1000000 },
+  "ROCK;1": { "coins": 0, "items": [{ "id": "SMALL_ANDESITE_CHUNK", "count": 1 }], "duration": 86400 },
+  "ROCK;2": { "coins": 0, "items": [{ "id": "MEDIUM_ANDESITE_CHUNK", "count": 1 }], "duration": 172800 },
+  "ROCK;3": { "coins": 0, "items": [{ "id": "LARGE_ANDESITE_CHUNK", "count": 1 }], "duration": 259200 },
+  "ROCK;4": { "coins": 0, "items": [{ "id": "GIANT_ANDESITE_CHUNK", "count": 1 }], "duration": 345600 },
+  "SILVERFISH;2": { "coins": 2500 },
+  "SQUID;1": { "coins": 0 },
+  "SQUID;2": { "coins": 0 },
+  "SQUID;3": { "coins": 0 },
+  "SQUID;4": { "coins": 0 },
+  "ZOMBIE;2": { "coins": 2500 },
+  "ZOMBIE;3": { "coins": 5000 },
+  "ZOMBIE;4": { "coins": 10000 }
+ },
  "katChains": [
   {
    "output": "GHOUL;3",

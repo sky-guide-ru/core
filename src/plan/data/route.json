@@ -333,8 +333,8 @@
   {
    "from": "item:HELIX_CHOPPER",
    "to": "item:HONEYCOMB_NECKLACE",
-   "why": "эндгейм Foraging: аксессуары с Foraging 30",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "Helix Chopper: больше Sweep и Foraging Fortune, чем у Fig Hew и Figstone Splitter",
+   "by": "Claude, 25.12.2026 (текст «Зачем» про сам топор: статы топоров из справочника)"
   },
   {
    "from": "island:hub",

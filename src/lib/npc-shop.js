@@ -74,7 +74,7 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
     const drops = got.sources.filter(s => s.kind === 'drop');
     if (drops.length) {
       const d = drops[0];
-      return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${d.chanceText ? tx` (${d.chanceText})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
+      return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${d.chanceText ? tx` (${chanceRu(d.chanceText)})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
     }
     // обмен у жителей (Villager) своего острова — только на Stranded (вики Stranded#Villager_Trades); уровень жителя — справочник
     // (feature-facts.json → modeAccess.island.villagerTrades): выше первого его надо прокачать обменами

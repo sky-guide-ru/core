@@ -78,7 +78,9 @@ export function sourceOpen(s, cat, gameMode) {
     // моб события (Griffin Burrows — только в Mythological Ritual): место — само событие
     const ev = (mob?.zones || []).map(z => ACCESS.zones?.[z]).find(Boolean);
     if (ev && placeClosed(ev, gameMode)) return false;
-    if (isl && !(mob.fishingXp > 0) && cat.nodes[`island:${isl}`]) return !placeClosed(`island:${isl}`, gameMode);
+    // но не всех: морских существ Backwater Bayou и Galatea Stranded не ловит (feature-facts.json modeAccess.island.seaClosed)
+    if (isl && mob.fishingXp > 0) return !a.seaClosed?.islands?.includes(isl);
+    if (isl && cat.nodes[`island:${isl}`]) return !placeClosed(`island:${isl}`, gameMode);
   }
   if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) {
     const npc = cat?.nodes?.[`npc:${s.by}`];

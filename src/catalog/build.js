@@ -229,6 +229,13 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     neuSrc.push({ kind: 'kat', output: k.output, count: 1, inputs: [{ id: k.input, count: 1 }, ...k.items.map(i => ({ ...i }))], coins: k.coins, duration: k.duration,
       steps: k.steps, note: k.note, ...(k.coinsUnknown ? { coinsUnknown: true } : {}), src: k.src, from: 'wiki' });
   }
+  // Цена у Kat, где NEU отстаёт от страницы питомца на вики (data/pet-facts.json katCosts): монеты, материалы, время
+  for (const s of neuSrc) if (s.kind === 'kat' && PET_FACTS.katCosts?.[s.output]) {
+    const f = PET_FACTS.katCosts[s.output];
+    if (f.coins != null) s.coins = f.coins;
+    if (f.items) s.inputs = [s.inputs[0], ...f.items.map(i => ({ ...i }))];
+    if (f.duration) s.duration = f.duration;
+  }
   applyVillagerTrades(neuSrc, resolve);
   // Kat поднимает редкость только при нужном уровне Taming (вики «Kat»): номер редкости — в id питомца
   for (const s of neuSrc) if (s.kind === 'kat') {

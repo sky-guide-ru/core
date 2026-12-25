@@ -14,10 +14,40 @@ import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
 import { ownsItem } from '../advisor/lib/util.js';
 import { ladderState, classLadder } from '../advisor/lib/rules/gear.js';
+import { getCatalog } from './catalog-link.js';
+import { WEAPON_TYPES, ARMOR_TYPES, EQUIPMENT_TYPES, TOOL_TYPES } from '../items-ru/lib/glossary.js';
 
 const DOJO_BELT_POINTS = Object.fromEntries(CRIMSON.dojo.belts.map(b => [b.id, b.points])); // пороги поясов — факт справочника
 const DOJO_KEYS = ['mob_kb', 'wall_jump', 'archer', 'sword_swap', 'snake', 'lock_head', 'fireball']; // ключи испытаний Dojo в API (guides/crimson-data.js)
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+// Вещь, улучшенная крафтом в вещь того же вида (Fig Hew → Figstone Splitter → Helix Chopper, Talisman → Ring → Artifact):
+// у игрока улучшенная — значит, шаг за исходную уже пройден (её съел рецепт). Рёбра ingredient_of и вид вещи — из справочника.
+// Только снаряжение: у материалов, самоцветов, мутаций и предметов для питомцев «вещь того же вида» в рецепте — не улучшение
+// (Enchanted Cobblestone из Cobblestone, Four-Eyed Fish из Lucky Clover)
+const GEAR = new Set([...WEAPON_TYPES, ...ARMOR_TYPES, ...EQUIPMENT_TYPES, ...TOOL_TYPES, 'ACCESSORY', 'DEPLOYABLE', 'TRAP']);
+const UPGRADES = new WeakMap();
+function upgradesOf(id) {
+  const cat = getCatalog();
+  if (!cat?.edges || !cat.items) return [];
+  let m = UPGRADES.get(cat);
+  if (!m) {
+    const kind = x => { const t = String(cat.items[x]?.category || '').replace(/_/g, ' '); return GEAR.has(t) ? t : null; }, next = new Map();
+    for (const e of cat.edges) {
+      if (e.type !== 'ingredient_of' || !String(e.from).startsWith('item:') || !String(e.to).startsWith('item:')) continue;
+      const a = e.from.slice(5), b = e.to.slice(5);
+      if (a !== b && kind(a) && kind(a) === kind(b)) (next.get(a) || next.set(a, []).get(a)).push(b);
+    }
+    m = { next, memo: new Map() };
+    UPGRADES.set(cat, m);
+  }
+  if (!m.memo.has(id)) {
+    const out = new Set(), queue = [...(m.next.get(id) || [])];
+    while (queue.length && out.size < 50) { const x = queue.shift(); if (x === id || out.has(x)) continue; out.add(x); queue.push(...(m.next.get(x) || [])); }
+    m.memo.set(id, [...out]);
+  }
+  return m.memo.get(id);
+}
 
 /**
  * Проверка цели-рубежа по профилю. Виды: always; ladder, ladderTier (лестница снаряжения); classSet (сет брони класса); owned (есть любой из предметов);
@@ -38,7 +68,7 @@ export function checkDone(ctx, c, id) {
     return i >= 0 && ladderState(ctx, cl).best >= i;
   }
   if (c.rule) return ctx.legacy ? !ctx.legacy.some(l => [].concat(c.rule).includes(l.id)) : false; // оценщик: цель выполнена, когда правило расчёта больше не даёт шаг
-  if (c.owned) return c.owned.some(i => ownsItem(ctx.owned, i));
+  if (c.owned) return c.owned.some(i => ownsItem(ctx.owned, i) || upgradesOf(i).some(j => ownsItem(ctx.owned, j)));
   if (c.conds) return (requirementOf(id)?.needs || []).every(n => needDone(ctx, n));
   if (c.any) return c.any.some(x => checkDone(ctx, x, id));
   if (c.slayerLevel) return num(m.slayers?.[c.slayerLevel[0]]?.level) >= c.slayerLevel[1];
