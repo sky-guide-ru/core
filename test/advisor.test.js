@@ -329,7 +329,7 @@ test('боевая сводка и расчёты у шагов', () => {
   assert.ok(r.power?.world?.health > 100, 'лист статов посчитан');
   assert.ok(r.power.ehp.world.normal >= r.power.world.health);
   const cheap = r.roadmap.find(x => x.id === 'mp-cheap');
-  assert.match(cheap.calc, /^Примерно \+\d+ Crit Damage от Power Silky: урон Juju Shortbow примерно \+[\d,]+%/);
+  assert.match(cheap.calc, /^Примерно \+\d+ Crit Damage от Power Silky: урон с Juju Shortbow примерно \+[\d,]+%/);
   assert.equal(byId(buildRoadmap(ownercatMember(), ACC, GEAR, { price })).get('mp-cheap').calc, undefined, 'статов оружия не видно — цифру не выдумываем');
   for (const st of r.roadmap) if (st.calc) assert.doesNotMatch(st.calc, /undefined|NaN/);
 });

@@ -85,9 +85,9 @@ export function apGain(member, kit, gain) {
 
 const pct = x => tx`${(Math.round(Math.abs(x) * 1000) / 10).toString().replace('.', ',')}%`;
 const signed = x => tx`${x < 0 ? '−' : '+'}${pct(x)}`;
-/** «урон Livid Dagger примерно +15,2%, живучесть −2,7%»: главное — первым, второе — только если заметно; c — powerChoice или apGain, r — строка rows */
+/** «урон с Livid Dagger примерно +15,2%, живучесть −2,7%»: главное — первым, второе — только если заметно; c — powerChoice или apGain, r — строка rows */
 export function powerGainText(c, r) {
-  const what = c.kind === 'mage' ? tx`урон способности ${c.weapon}` : tx`урон ${c.weapon}`;
+  const what = c.kind === 'mage' ? tx`урон способности ${c.weapon}` : tx`урон с ${c.weapon}`;
   const dmg = c.dmgKnown ? tx`${what} примерно ${signed(r.dmg)}` : r.dmg > 0 ? tx`${what} выше` : tx`${what} ниже`;
   if (c.goal === 'ehp') return Math.abs(r.dmg) >= 0.01 ? tx`живучесть примерно ${signed(r.ehp)}, ${dmg}` : tx`живучесть примерно ${signed(r.ehp)}`;
   return Math.abs(r.ehp) >= 0.01 ? tx`${dmg}, живучесть ${signed(r.ehp)}` : dmg;
