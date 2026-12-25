@@ -976,9 +976,6 @@
  "Мобы и NPC — на своём острове: Soul of the Alpha в Birch Forest Biome, Maddox — через Island NPCs.": "Mobs and NPCs are on your own island: Soul of the Alpha in the Birch Forest Biome, Maddox via Island NPCs.",
  "Обмен у жителей назван раньше крафта: Desert Island — за 25 Emerald, без Cactus V.": "Villager trades come before crafting: Desert Island for 25 Emerald, no Cactus V needed.",
  "«Где взять» для редких вещей": "\"Where to get\" for rare items",
- "В [плане](roadmap) у вещей Dark Auction, Garden, Rift и Shen's Auction назван способ из [вики](wiki).": "In the [plan](roadmap), Dark Auction, Garden, Rift and Shen's Auction items name a way to get them from the [wiki](wiki).",
- "Путь начинается с самой вероятной редкости: Megalodon — с Common от Great White Shark.": "The path starts at the most likely rarity: Megalodon as a Common from the Great White Shark.",
- "Обмены бывают не у каждого жителя: уровень показывает, с какого они появляются.": "Not every villager offers every trade: the level shows from which villager level a trade appears.",
  "Оружие для Dungeons под класс": "Dungeon weapons to match your class",
  "[План](roadmap) подбирает оружие по классу, пройденным этажам и деньгам: первый меч — Super Cleaver.": "The [plan](roadmap) picks weapons by class, cleared floors and coins: the first sword is Super Cleaver.",
  "Dungeon item: что превратить у Malik": "Dungeon items: what to convert at Malik",
@@ -993,5 +990,7 @@
  "Подходящие части своей брони засчитываются: цена сета — только за недостающие.": "Fitting armor pieces already owned count: the set price covers only the missing ones.",
  "Stranded: в плане только броня, которую там можно добыть.": "Stranded: the plan shows only armor obtainable there.",
  "План засчитывает собранные коллекции": "The plan counts finished collections",
- "Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.": "Fixed a bug: goals tied to collections stayed unfinished in the [plan](roadmap)."
+ "Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.": "Fixed a bug: goals tied to collections stayed unfinished in the [plan](roadmap).",
+ "На Ironman в [плане](roadmap) у вещей Shen's Auction, Garden и Rift указано, где их взять.": "On Ironman, the [plan](roadmap) shows where to get Shen's Auction, Garden and Rift items.",
+ "У Megalodon Epic указано, где взять: Common с Great White Shark и Kat.": "Megalodon Epic shows where to get it: a Common from the Great White Shark, then Kat."
 }

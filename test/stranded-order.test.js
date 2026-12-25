@@ -173,6 +173,37 @@ test('вне Stranded «где взять» называет сверенный 
   assert.deepEqual(obtainHint(new Map([...items, it('HY_THING', 'Thing')]), 'HY_THING', { gameMode: 'normal', cat: hy }), { kind: 'other', text: 'добыть самому' });
 });
 
+test("Bingo и Stranded: Shen's Auction, Regalia Room и Community Shop закрыты, Ironman их видит (review-gal6 С13)", async () => {
+  // вики Shen's_Auction: «Bingo players are blocked from this feature», «Stranded players do not have access to this feature»;
+  // Regalia Room — только с Shen's Regalia (вики Regalia_Room); Community Shop на Bingo закрыт (вики Bingo) — feature-facts modeAccess
+  const F = {
+    SHEN_ROD: "Shen's Auction / Shen's Special: ставка, побеждают лучшие", DIAZ_ROD: "Shen's Special при перке Diaz: ставка, побеждают лучшие 20",
+    SHEN_CUBE: "Shen's Auction: ставка, побеждают лучшие 5",
+    REGALIA_GIFT: 'Regalia Room: 20M, до 5 в день', COOKIE: 'Community Shop: 325 Gems или Bazaar',
+    BUNDLE: 'Darker Auction при мэре Scorpius', GEM_MIX: 'Gemstone Mixture: крафт в Dwarven Mines',
+  };
+  const cat = { ...CAT, items: { ...CAT.items, ...Object.fromEntries(Object.keys(F).map(id => [id, { sources: [id] }])) },
+    sources: { ...CAT.sources, ...Object.fromEntries(Object.entries(F).map(([id, text]) => [id, { id, kind: 'obtainment', from: 'facts', output: id, count: 1, text }])) } };
+  const items = new Map([...ITEMS, ...Object.keys(F).map(id => it(id, id))]);
+  for (const id of ['SHEN_ROD', 'DIAZ_ROD', 'SHEN_CUBE', 'REGALIA_GIFT', 'COOKIE']) {
+    assert.equal(obtainHint(items, id, { gameMode: 'ironman', cat }).text, F[id], `${id}: Ironman`);
+    assert.deepEqual(obtainHint(items, id, { gameMode: 'bingo', cat }), { kind: 'other', text: 'добыть самому' }, `${id}: Bingo`);
+  }
+  // «Darker Auction» — своя подстрока (в «Dark Auction» не входит); «Gems» не ключ — «Gemstone» в Bingo не закрывается
+  assert.deepEqual(obtainHint(items, 'BUNDLE', { gameMode: 'bingo', cat }), { kind: 'other', text: 'добыть самому' });
+  assert.equal(obtainHint(items, 'GEM_MIX', { gameMode: 'bingo', cat }).text, F.GEM_MIX);
+  for (const id of ['SHEN_ROD', 'DIAZ_ROD', 'SHEN_CUBE', 'REGALIA_GIFT']) {
+    assert.equal(sourceOpen(cat.sources[id], cat, 'island'), false, `${id}: Stranded`);
+    assert.equal(sourceOpen(cat.sources[id], cat, 'ironman'), true, `${id}: Ironman`);
+  }
+  // книги Darker Auction с 7.12.2026 не добываются (вики Enchanted_Book_Bundles, History): способа нет ни у кого
+  const STAGE = (await import('../src/catalog/data/stage-facts.json', { with: { type: 'json' } })).default;
+  for (const id of ['ENCHANTED_BOOK_BUNDLE_BIG_BRAIN', 'ENCHANTED_BOOK_BUNDLE_VICIOUS']) {
+    assert.equal(STAGE[id].none, 'legacy', id);
+    assert.equal(STAGE[id].stage, undefined, id);
+  }
+});
+
 test('NPC Catacombs, Crystal Hollows и Galatea: на Stranded их магазин закрыт (review-gal5 Н16)', async () => {
   const NPC = (await import('../src/catalog/data/npc-facts.json', { with: { type: 'json' } })).default;
   const want = { DUNCAN_NPC: 'dungeon', TOMIOKA_NPC: 'dungeon', TRINITY_NPC: 'dungeon', WINONA_NPC: 'dungeon', ODAWA_NPC: 'crystal_hollows', JADE_DRAGON_NPC: 'foraging_2' };

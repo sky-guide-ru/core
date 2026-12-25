@@ -1276,15 +1276,14 @@
   "none": "legacy",
   "how": "убран из игры (был в Raffle of the Century, год 400)"
  },
+ "$comment-1225": "Сверено с вики 25.12.2026: Enchanted Book Bundle (Big Brain) и (Vicious) с 7.12.2026 не добываются (вики Enchanted_Book_Bundles, History 2026/Dec 7; Scorpius признан виновным, Darker Auction больше нет — вики Scorpius)",
  "ENCHANTED_BOOK_BUNDLE_BIG_BRAIN": {
-  "stage": "late",
-  "hours": 4,
-  "how": "Darker Auction при мэре Scorpius"
+  "none": "legacy",
+  "how": "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)"
  },
  "ENCHANTED_BOOK_BUNDLE_VICIOUS": {
-  "stage": "late",
-  "hours": 4,
-  "how": "Darker Auction при мэре Scorpius"
+  "none": "legacy",
+  "how": "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)"
  },
  "EDITOR_PENCIL": {
   "none": "admin",

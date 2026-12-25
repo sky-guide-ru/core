@@ -119,7 +119,9 @@ export const ISLANDS = {
   park: 'The Park', foraging_1: 'The Park', galatea: 'Galatea', foraging_2: 'Galatea (Moonglade Marsh)',
   spider_den: "Spider's Den", combat_1: "Spider's Den",
   deep_caverns: 'Deep Caverns', mining_2: 'Deep Caverns',
-  gold_mine: 'Gold Mine', mining_1: 'Gold Mine',
+  // mining_1 с 0.28 — Golemforge, а Gold Mine — его часть (вики Golemforge, Old_Man_Limestone: «Rock Petting Zoo (Golemforge)»);
+  // справочник зовёт остров так же (island:mining_1)
+  gold_mine: 'Gold Mine', mining_1: 'Golemforge',
   barn: 'The Barn', farming_1: 'The Farming Islands', mushroom_desert: 'Mushroom Desert',
   backwater_bayou: 'Backwater Bayou', fishing_1: 'Backwater Bayou', jerry: "Jerry's Workshop",
   winter: "Jerry's Workshop", glacite_tunnels: 'Glacite Tunnels',

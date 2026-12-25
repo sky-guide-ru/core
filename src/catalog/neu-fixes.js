@@ -1,6 +1,7 @@
 // Поправки к сырым данным NEU, сверенные с вики (catalog/data/*-facts.json). Справочник применяет их при сборке (catalog/build.js),
-// а те, кто читает NEU сам, — русская база предметов (items-ru: описание и «где взять» карточки) и индекс indexNeu (подсказка
-// «где взять», analysis/obtain.js) — берут их отсюда же: иначе описание вещи спорит с путём Kat и способами справочника.
+// а те, кто читает NEU сам, — русская база предметов (items-ru: описание и «где взять» карточки), индекс indexNeu (подсказка
+// «где взять», analysis/obtain.js) и «Заработок → Прокачка питомцев у Kat» (market/methods/misc.js katFlips) — берут их отсюда же:
+// иначе описание вещи спорит с путём Kat, способами справочника и расчётом дохода.
 import PET_FACTS from './data/pet-facts.json' with { type: 'json' };
 import DROP_FACTS from './data/drop-facts.json' with { type: 'json' };
 

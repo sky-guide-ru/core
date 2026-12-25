@@ -478,7 +478,8 @@
     "event:diana",
     "event:mining_fiesta",
     "feature:dungeon_classes",
-    "carnival"
+    "carnival",
+    "feature:shens_auction"
    ],
    "sources": [
     "forge",
@@ -674,7 +675,7 @@
     "checked": "2026-12-25",
     "ids": ["zombie", "spider", "wolf", "enderman", "blaze"]
    },
-   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
+   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Stranded", "https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Auction"],
    "skillHowto": {
     "$comment": "Как качать скиллы на Stranded — только то, что пишет вики (сверено 2026-12-24): уровень мобов и темнота — Stranded#Mobs; Zealot с Combat 16 — Stranded/Mobs; Maddox (Combat 15) и Odger (Fishing 20) в Island NPCs — Stranded/NPCs; генератор булыжника, Obsidian с Breaking Power 4 и вёдра — Stranded/Collections и Stranded#Trades_Menu; саженцы за Foraging 2–10 — Stranded#Trades_Menu; Stranded Treecapitator — его страница. Hunting: вики про Stranded молчит — советов нет, шаг «Hunting N → M» на Stranded не показывается (advisor/lib/rules/skills.js).",
     "src": [
@@ -777,9 +778,11 @@
     "feature:museum",
     "feature:museum_api",
     "feature:dark_auction",
-    "event:dark_auction"
+    "event:dark_auction",
+    "feature:shens_auction",
+    "feature:community_shop"
    ],
-   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Museum", "https://hypixelskyblock.minecraft.wiki/w/Dark_Auction"]
+   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Museum", "https://hypixelskyblock.minecraft.wiki/w/Dark_Auction", "https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Auction", "https://hypixelskyblock.minecraft.wiki/w/Bingo"]
   },
   "placeOf": {
    "hotm:": "island:mining_3",
@@ -818,9 +821,14 @@
    "Griffin Burrows": "event:diana", "Glacite Mineshaft": "island:mineshaft"
   },
   "obtainText": {
-   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Museum Milestone — награды Museum (Dust the Fish, Eon the Fish), а Museum у Stranded и Bingo закрыт (вики Museum, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). «Woods Race» — забег в The Park (квест Romero закрывает свой ключ); просто «The Park» не ключ: так пишут и тексты, где The Park — лишь один из способов («цветы в Village и The Park, Bone Meal на своём острове»), и моба, который на Stranded живёт на своём острове (Soul of the Alpha — modeAccess.island.mobs). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin)",
+   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Museum Milestone — награды Museum (Dust the Fish, Eon the Fish), а Museum у Stranded и Bingo закрыт (вики Museum, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). «Woods Race» — забег в The Park (квест Romero закрывает свой ключ); просто «The Park» не ключ: так пишут и тексты, где The Park — лишь один из способов («цветы в Village и The Park, Bone Meal на своём острове»), и моба, который на Stranded живёт на своём острове (Soul of the Alpha — modeAccess.island.mobs). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin). Shen's Auction и Shen's Special — «Bingo players are blocked from this feature», «Stranded players do not have access to this feature» (вики Shen%27s_Auction, сверено 2026-12-25); Regalia Room — только с Shen's Regalia (вики Regalia_Room), а она — из Shen's Auction (вики Shen%27s_Regalia; ещё была в Raffle of the Century); Community Shop на Bingo закрыт вместе с Gem Shop и Bazaar (вики Bingo). «Gems» не ключ: эта подстрока есть и в «Gemstone». «Darker Auction» — отдельная подстрока (в «Dark Auction» не входит): аукцион при Scorpius, с 7.12.2026 его нет (вики Scorpius)",
    "Crystal Hollows": "island:crystal_hollows",
    "Dark Auction": "feature:dark_auction",
+   "Darker Auction": "feature:dark_auction",
+   "Shen's Auction": "feature:shens_auction",
+   "Shen's Special": "feature:shens_auction",
+   "Regalia Room": "feature:shens_auction",
+   "Community Shop": "feature:community_shop",
    "Museum Milestone": "feature:museum",
    "Mythological Ritual": "event:diana",
    "Ender Nodes": "island:combat_3",

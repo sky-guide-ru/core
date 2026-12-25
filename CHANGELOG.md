@@ -48,6 +48,14 @@
   - plan/pets: «дроп с Slug» — имя моба из справочника (`mob:<id>`), а не id без суффикса («Slug Creature»).
   - Новость «Где взять» для редких вещей; пункт 4 новостей Kat и Stranded — по замечаниям; перевод (/en/: «Common drops from the Great White Shark…» без заглавной посреди фразы), четыре лишних ключа перевода убраны.
   - Тесты: test/neu-fixes (снятый дроп и цены Kat — в пути Kat и в описании карточки; строки, сверенные по вики 0.28, на месте), test/stranded-order (NPC Catacombs, факт справочника вне Stranded и в Bingo, свой моб и кто приходит сам, обмен у первого жителя), test/stranded-island (старт Kat: у редкости выше шанс дропа неизвестен). Ловятся 5 поломок из проверки (N4, N24, N26, N28, N30) и 54 своих.
+- По шестой независимой проверке (advice-audit-1224/galatea/review-gal6.md) — только неверные факты:
+  - feature-facts `modeAccess`: Shen's Auction закрыт в Bingo и на Stranded (вики Shen%27s_Auction: «Bingo players are blocked from this feature», «Stranded players do not have access to this feature»), Community Shop — в Bingo (вики Bingo); `obtainText` «Shen's Auction», «Shen's Special», «Regalia Room» (только с Shen's Regalia — вики Regalia_Room) → feature:shens_auction, «Community Shop» → feature:community_shop, «Darker Auction» → feature:dark_auction. «Где взять» в Bingo больше не называет эти места.
+  - stage-facts: Enchanted Book Bundle (Big Brain) и (Vicious) — `legacy`: с 7.12.2026 не добываются, Darker Auction больше нет (вики Enchanted_Book_Bundles, Scorpius).
+  - market/methods/misc `katFlips` («Прокачка питомцев у Kat»): цена у Kat — `katCost` (pet-facts katCosts), как у справочника и карточки: Squid Legendary без 500 тыс. монет.
+  - items-ru glossary: остров mining_1 — Golemforge, а не Gold Mine (вики Golemforge: Gold Mine — его часть; Old Man Limestone — Rock Petting Zoo, Golemforge).
+  - Новости: «Где взять» — только про Ironman (план показывает его профилям без рынка), Kat — «У Megalodon Epic указано, где взять», оговорка про уровень жителя убрана; перевод, четыре лишних ключа убраны.
+  - Влит main 0.5.136: obtainHint — сет целиком и сундуки Dungeons из main, порядок Stranded из этой ветки; Slayer-боссы Stranded — одно правило (`slayerOfMob` + `slayers.ids`), материалы своего острова — одно (`collections`/`ownWay`, список `island.own` убран); `shutMap` считает открытым закрытое не наверняка (`unsure`).
+  - Тесты: test/stranded-order (Bingo и Stranded: Shen's Auction, Regalia Room, Community Shop, Darker Auction; «Gemstone» не закрывается; книги — legacy), test/money-misc (Kat по вики в «Заработке»), test/neu-fixes (Golemforge), test/stranded-gear (правило своего острова — в `ownWay`).
 
 ## 0.5.136
 Оружие для Dungeons по классу, превращение в Dungeon item у Malik и первая броня по карману. Факты — вики (Tutorial: Archer, Berserk, Right-Click Mage, Tank, Healer Guide; Dungeon Items; Dungeoneering/Leveling Rewards; Essence; Malik/UI; Salvaging) и данные Hypixel, сверено 24–25.12.2026.

@@ -16,7 +16,7 @@ export const NEWS = [
   {
     id: '2026-12-25-where', date: '2026-12-25', kind: 'better', title: '«Где взять» для редких вещей',
     items: [
-      "В [плане](roadmap) у вещей Dark Auction, Garden, Rift и Shen's Auction назван способ из [вики](wiki).",
+      "На Ironman в [плане](roadmap) у вещей Shen's Auction, Garden и Rift указано, где их взять.",
     ],
   },
   {
@@ -25,7 +25,7 @@ export const NEWS = [
       'Ступени Kat в [вики](wiki): цена каждой, время ожидания и что уже есть в запасах.',
       'Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.',
       'Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.',
-      'Путь начинается с самой вероятной редкости: Megalodon — с Common от Great White Shark.',
+      'У Megalodon Epic указано, где взять: Common с Great White Shark и Kat.',
     ],
   },
   {
@@ -34,7 +34,6 @@ export const NEWS = [
       'Cobblestone, Coal, Leather и другие вещи коллекций в [вики](wiki) — со своего острова.',
       'Мобы и NPC — на своём острове: Soul of the Alpha в Birch Forest Biome, Maddox — через Island NPCs.',
       'Обмен у жителей назван раньше крафта: Desert Island — за 25 Emerald, без Cactus V.',
-      'Обмены бывают не у каждого жителя: уровень показывает, с какого они появляются.',
     ],
   },
   {

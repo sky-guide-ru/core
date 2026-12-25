@@ -91,3 +91,16 @@ test('справочник: строки, сверенные по вики 0.28,
   // цены Kat по странице питомца: Frog, Rock, Silverfish, Squid, Zombie
   assert.deepEqual(KAT.map(([k]) => k).sort(), ['FROG;3', 'FROG;4', 'ROCK;1', 'ROCK;2', 'ROCK;3', 'ROCK;4', 'SILVERFISH;2', 'SQUID;1', 'SQUID;2', 'SQUID;3', 'SQUID;4', 'ZOMBIE;2', 'ZOMBIE;3', 'ZOMBIE;4']);
 });
+
+test('карточка вики (items-ru): остров mining_1 — Golemforge, а не Gold Mine (вики Golemforge, Old_Man_Limestone; review-gal6 Н27)', () => {
+  // с 0.28 Gold Mine — часть Golemforge; Old Man Limestone стоит в Rock Petting Zoo (Golemforge); справочник зовёт island:mining_1 так же
+  const db = [
+    { internalname: 'OLD_MAN_LIMESTONE_NPC', displayname: '§fOld Man Limestone (NPC)', itemid: 'minecraft:skull', lore: [], island: 'mining_1',
+      recipes: [{ type: 'npc_shop', cost: ['SKYBLOCK_COIN:500'], result: 'ROCK;0' }] },
+    { internalname: 'ROCK;0', displayname: '§f[Lvl {LVL}] Rock', itemid: 'minecraft:skull', lore: ['§f§lCOMMON'] },
+  ];
+  const { items } = buildDatabase(db, {});
+  const w = items['ROCK;0'].whereToGet.find(x => x.kind === 'npc');
+  assert.match(w.textRu, /Old Man Limestone \(Golemforge\)/);
+  assert.doesNotMatch(w.textRu, /Gold Mine/);
+});
