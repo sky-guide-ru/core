@@ -43,14 +43,13 @@ export function mpCalc(ctx, gain, cost) {
 }
 
 /**
- * Power из камня, которую стоит открыть этому игроку: девять камней по карману, а без рынка — камень можно добыть самому.
+ * Power из камня, которую стоит открыть этому игроку: девять камней не дороже половины всех денег, а без рынка — камень можно добыть самому.
  * То же советует раздел «Аксессуары» (accessories/mechanics.js)
  */
 export function stoneToOpen(ctx, choice) {
   const liquid = ctx.liquid || 0;
   const cost = r => {
-    // втрое дороже всех денег — не совет, а мечта: сначала то, что по карману
-    if (ctx.market) { const p = ctx.buy(r.stone) * STONES_PER_POWER; return p > 0 && p <= liquid * 3 ? p : Infinity; }
+    if (ctx.market) return ctx.buy(r.stone) * STONES_PER_POWER || Infinity;
     try { return itemPath(ctx, r.stone, { market: false, style: 'farm', price: () => 0, liquid }, 0, new Set(), STONES_PER_POWER).ok ? 0 : Infinity; } catch { return Infinity; }
   };
   const row = stonePower(choice, cost, ctx.market ? liquid / 2 : 0);
@@ -270,13 +269,13 @@ export function accessoryRules(ctx, add) {
   recombStep(ctx, add, acc, shop.recombs, shop.cheap);
 
   tuningSteps(ctx, add, mp);
-  powerSteps(ctx, add, mp);
+  powerSteps(ctx, add, mp, shop.cheap.filter(s => s.now));
 }
 
 const POWER_PATH = 'Accessory Bag → Accessory Bag Thaumaturgy → выбери Power';
 
 /** Power у Maxwell: выбрать или сменить на лучшую из открытых (бесплатно) и открыть ту, что сильнее, — за девять одинаковых Power Stones */
-function powerSteps(ctx, add, mp) {
+function powerSteps(ctx, add, mp, shopping = []) {
   const m = ctx.m;
   let choice = null;
   try { choice = powerChoice({ ...m, magicalPower: mp }, ctx.kit?.()); } catch { choice = null; }
@@ -303,8 +302,11 @@ function powerSteps(ctx, add, mp) {
   }
   if (stone) {
     const hint = !ctx.market && ctx.obtain(stone.stone);
+    // на те же деньги аксессуары из шага выше дают больше — Power после них
+    const more = stone.cost && shopping.length ? apGain({ ...m, magicalPower: mp }, ctx.kit?.(), shopping.reduce((g, s) => g + s.gain, 0)) : null;
+    const after = more && more[choice.goal] / shopping.reduce((c, s) => c + s.pay, 0) > stone[choice.goal] / stone.cost;
     add({
-      id: 'mp-power-stone', cat: 'Аксессуары и Accessory Power', priority: stone[choice.goal] >= 0.1 ? 89 : 61, effort: ctx.market ? 'минуты, нужны монеты' : 'нужно добыть',
+      id: 'mp-power-stone', cat: 'Аксессуары и Accessory Power', priority: stone[choice.goal] < 0.1 ? 61 : after ? 85 : 89, effort: ctx.market ? 'минуты, нужны монеты' : 'нужно добыть',
       title: ru`Открой Power ${stone.name}: ${powerGainText(choice, stone)}`,
       why: ru`Maxwell в Hub открывает эту Power навсегда за ${STONES_PER_POWER} одинаковых камней.${m.selectedPower ? ru` Прибавка — к нынешней ${powerName(m)}.` : ''} ${by}`,
       how: [ctx.market ? ru`Купить: ${STONES_PER_POWER} × ${stone.stoneName} — ~${fmtCoins(stone.cost)}` : hint ? ru`Добыть: ${STONES_PER_POWER} × ${stone.stoneName} — ${hint.text}` : ru`Добудь ${STONES_PER_POWER} × ${stone.stoneName}`,

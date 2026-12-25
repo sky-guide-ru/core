@@ -8,14 +8,12 @@ import { buildUpgrades, nextUpgrade, NO_RECOMB } from '../lib/acc-upgrades.js';
 import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
 import { statOf, howOf, reqOf, lockOf, tierOf, accSteps, up1, loreAp, apFor, givesAp, bitsOf } from './acc-meta.js';
-import { AP_BY_RARITY, isAbicase } from '../catalog/powers.js';
+import { isAbicase } from '../catalog/powers.js';
 import { bagSlots } from '../calc/bag-slots.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
 import { KUUDRA_ARMOR_RE } from '../catalog/armor.js';
 
-/** Очки за аксессуар по редкости — таблица справочника (catalog/powers.js); под этим именем её берёт api (routes/item-upgrades.js) */
-export { AP_BY_RARITY as MP_BY_RARITY };
 const RARITY_ORDER = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY SPECIAL'];
 
 let upCache = null;
@@ -113,7 +111,10 @@ export function analyzeAccessories(member) {
   };
   const outside = [...lying.values()].map(it => {
     const lower = lowerOf(it.id, owned);
-    return { id: it.id, name: it.name, rarity: it.rarity, where: it.where, gain: copyAp(it) - (lower ? copyAp(owned.get(lower)) : 0), replaces: lower ? owned.get(lower).name : null, locked: lockOf(it.id, member) };
+    return {
+      id: it.id, name: it.name, rarity: it.rarity, where: it.where, gain: copyAp(it) - (lower ? copyAp(owned.get(lower)) : 0), replaces: lower ? owned.get(lower).name : null, locked: lockOf(it.id, member),
+      tier: tierOf(it.id, up, coveredBy), stat: statOf(neu.items.get(it.id)), how: howOf(it.id, mode),
+    };
   }).filter(r => r.gain > 0).sort((a, b) => b.gain - a.gain);
 
   // Недостающие и апгрейды: сколько монет за 1 AP
@@ -158,7 +159,7 @@ export function analyzeAccessories(member) {
   // План «что сделать дальше»: все шаги (купить, tier, Recombobulator, Enrichment) по цене за 1 AP — вместе с местом в сумке.
   // Свободные слоты — сколько их может быть, за вычетом своих аксессуаров, которые надо положить
   const slots = bagSlots(member);
-  const free = Math.max(0, slots.max - owned.size - outside.filter(r => !r.replaces && !r.locked).length);
+  const free = Math.max(0, slots.max - slots.used - outside.filter(r => !r.replaces && !r.locked).length);
   const { steps, enrichPrice } = accSteps({ list, missing: recs, ap, noMarket, bag: { free, bought: slots.bought } });
 
   return {
@@ -168,7 +169,8 @@ export function analyzeAccessories(member) {
     list: list.sort((a, b) => b.mp - a.mp),
     missing: recs,
     outside, // свои, но не в сумке: { id, name, where, gain, replaces?, locked? }
-    slots: { known: slots.known, max: slots.max, next: slots.next }, // места в сумке: точно не меньше known, не больше max; next — +2 слота у Jacobus
+    // места в сумке: занято used, всего точно не меньше known и не больше max; next — +2 слота у Jacobus
+    slots: { used: slots.used, known: slots.known, max: slots.max, next: slots.next },
     notRecombCount: notRecomb.length,
     recombPrice,
     enrichPrice,

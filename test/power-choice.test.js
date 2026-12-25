@@ -150,7 +150,7 @@ test('Power из камня: дешёвая вместо чуть более с�
   const far = { ...near2, rows: near2.rows.map(r => (r.key === 'scorching' ? { ...r, dmg: 0.3 } : r)) };
   assert.equal(stonePower(far, cost, 200e6).key, 'hurtful', 'заметно сильнее и по карману');
   assert.equal(stonePower(far, cost, 50e6).key, 'scorching', 'не по карману — лучшая из доступных');
-  assert.equal(stonePower(far, () => 80e6, 50e6)?.stone != null, true, 'денег не хватает ни на одну — самая дешёвая');
+  assert.equal(stonePower(far, () => 80e6, 50e6), null, 'не по карману ни одна — копить на Power не советуем');
   assert.equal(stonePower(far, () => Infinity), null, 'камни не достать');
   assert.equal(stonePower(null), null);
   const low = powerChoice(player('berserk', { skills: { combat: { level: 12 } } }), kitWith('melee'));

@@ -77,6 +77,9 @@ test('Accessory Bag: сколько слотов есть точно и скол
   assert.deepEqual([closed.red, closed.known, closed.max], [null, 24, 88], 'коллекции в API закрыты — за Redstone может быть ещё до 48');
   assert.deepEqual([slotPrice(3), slotPrice(21), slotPrice(99)], [500_000, 5_000_000, 0]);
   assert.equal(bagSlots({ bagUpgrades: 99 }).next, null);
+  // в сумке лежит больше, чем слотов видно в профиле: значит, их точно не меньше, чем аксессуаров
+  const full = bagSlots({ ...member(), inv: { talismans: Array.from({ length: s.known + 5 }, (_, i) => ({ id: `T${i}` })) } });
+  assert.deepEqual([full.used, full.known, full.max], [s.known + 5, s.known + 5, s.max]);
 });
 
 test('Accessories: Powers — выбранная отмечена, цена девяти камней', () => {

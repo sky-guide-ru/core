@@ -19,7 +19,8 @@ const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 const n = v => Number(v || 0);
 const one = v => String(Math.round(v * 10) / 10).replace('.', ',');
 
-const priceOf = (ctx, id) => (noMarket(ctx) ? 0 : ctx.price(id) || 0);
+// цена покупки девяти камней — та же, что в шаге плана «Открой Power»
+const stonesPrice = (ctx, id) => (noMarket(ctx) ? 0 : (ctx.adv?.buy?.(id) || ctx.price(id) || 0) * STONES_PER_POWER);
 const hidden = ctx => !!ctx.m?.guest || !!ctx.analysis?.acc?.hidden;
 /** Accessory Power, от которого игра считает Power и Tuning: значение профиля, без него — сумма по сумке */
 export const powerAp = ctx => n(ctx.m?.magicalPower) || n(ctx.analysis?.acc?.calculatedMp);
@@ -64,7 +65,7 @@ export function powersView(ctx, mx) {
   return {
     type: 'tiles', size: 'sm', show: 6,
     items: mx.powers.map((p, i) => {
-      const price = priceOf(ctx, p.stone) * STONES_PER_POWER;
+      const price = stonesPrice(ctx, p.stone);
       const best = goal && i === 0 && p.fits !== false && !p.selected;
       return {
         open: p.stone, key: p.power, icon: p.stone, name: p.power, sub: p.stoneName,
@@ -202,7 +203,7 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
   if (!guest && mx && !mx.selected) tips.push({ tab: 'powers', title: 'Выбери Power у Maxwell', why: 'Без выбранной Power очки Accessory Power не дают статов. Maxwell стоит в Hub, меню открывается и из Accessory Bag.' });
   if (!guest && mx?.now) tips.push({ tab: 'powers', title: mx.selected ? tx`Смени Power на ${mx.now.power}` : tx`Возьми Power ${mx.now.power}`, why: tx`Из открытых она сильнее всех: ${mx.now.text}. Смена бесплатная.`, ...(mx.now.stone ? { item: mx.now.stone } : {}) });
   if (!guest && mx?.later) {
-    const price = priceOf(ctx, mx.later.stone) * STONES_PER_POWER;
+    const price = stonesPrice(ctx, mx.later.stone);
     tips.push({ tab: 'powers', title: tx`Открой Power ${mx.later.power}`, why: tx`${mx.later.text[0].toUpperCase()}${mx.later.text.slice(1)} к нынешней. Нужно ${STONES_PER_POWER} ${mx.later.stoneName}${price ? tx`, ~${fmtCoins(price)}` : ''}.`, item: mx.later.stone });
   }
   // Пустое распределение чаще значит, что Hypixel его не отдал, а не что все очки свободны: подсказка — только когда часть уже вложена

@@ -103,8 +103,9 @@ export function reqOf(id, member) {
 
 // Место в линейке: [номер, всего] — Talisman → Ring → Artifact → Relic
 export function tierOf(id, up, coveredBy) {
-  const lower = coveredBy(id, up).size;
-  return [lower + 1, lower + 1 + (up[id] || []).length];
+  const same = x => (up[x] || []).includes(id) && (up[id] || []).includes(x); // равные версии (модели Abicase) — не ступени
+  const lower = [...coveredBy(id, up)].filter(x => !same(x)).length;
+  return [lower + 1, lower + 1 + (up[id] || []).filter(x => !same(x)).length];
 }
 
 const per = (s, slot = 0) => (s.gain > 0 && s.cost ? (s.cost + slot) / s.gain : Infinity);

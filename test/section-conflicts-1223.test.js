@@ -20,8 +20,8 @@ const fighter = (selectedPower, unlockedPowers) => ({
 });
 
 // План и «Аксессуары» с одними и теми же ценами камней: шаги про Power и разбор Maxwell
-function powerSides(m, { price = () => 1000, liquid = 1e9 } = {}) {
-  const steps = [], kit = buildKit(m, {}), ctx = { m, market: true, hasPrices: true, liquid, kit: () => kit, buy: price, price, opts: {}, acc: { steps: [], missing: [] } };
+function powerSides(m, { price = () => 1000, liquid = 1e9, steps: buys = [] } = {}) {
+  const steps = [], kit = buildKit(m, {}), ctx = { m, market: true, hasPrices: true, liquid, kit: () => kit, buy: price, price, opts: {}, acc: { steps: buys, missing: [] } };
   accessoryRules(ctx, s => steps.push(s));
   return { step: id => steps.find(s => s.id === id), mx: maxwellAnalysis(m, { kit, stone: c => stoneToOpen(ctx, c) }) };
 }
@@ -55,10 +55,14 @@ test('Power: открытая — «сейчас», закрытая сильн�
   assert.ok(stone.title.startsWith(`Открой Power ${mx.later.power}: `), stone.title);
   assert.equal(stone.cost, 9000, 'девять камней');
   assert.deepEqual(stone.items, [mx.later.stone]);
-  // камни втрое дороже всех денег — не совет
-  const poor = powerSides(m, { price: () => 1e6, liquid: 2e6 });
+  // девять камней дороже половины всех денег — не совет ни в плане, ни в «Аксессуарах»
+  const poor = powerSides(m, { price: () => 1e6, liquid: 17e6 });
   assert.equal(poor.step('mp-power-stone'), undefined);
   assert.equal(poor.mx.later, null);
+  assert.equal(powerSides(m, { price: () => 1e6, liquid: 18e6 }).step('mp-power-stone').cost, 9e6);
+  // дешёвые аксессуары дают на те же деньги больше — сначала они; дорогие — после Power
+  const order = cost => { const p = powerSides(m, { price: () => 1e6, liquid: 40e6, steps: [{ kind: 'buy', id: 'A', name: 'A', rarity: 'RARE', cost, gain: 12 }] }); return p.step('mp-power-stone').priority - p.step('mp-cheap').priority; };
+  assert.ok(order(50_000) < 0 && order(18e6) > 0, `${order(50_000)}, ${order(18e6)}`);
   // лучшая уже выбрана — менять не нужно, и открыть нечего
   const s = fighter('scorching', ['scorching']), top = powerSides(s);
   assert.ok(!top.step('mp-power-switch') && !top.mx.now);

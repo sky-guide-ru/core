@@ -58,19 +58,18 @@ export function powerChoice(member, kit) {
 
 /**
  * Какую Power открыть за девять камней: из тех, что по деньгам и заметно сильнее открытых, — почти самую сильную, но дешёвую
- * (Hurtful за 135 млн на пару процентов сильнее Scorching за 0,1 млн — берём Scorching). По деньгам нет ни одной — самую дешёвую.
+ * (Hurtful за 135 млн на пару процентов сильнее Scorching за 0,1 млн — берём Scorching). По деньгам нет ни одной — null: копить на Power
+ * раньше, чем на оружие и броню, не советуем.
  * @param {ReturnType<typeof powerChoice>} choice
  * @param {(row: object) => number} [cost]  цена девяти камней строки; Infinity — не достать. Без цен — просто самая сильная
- * @param {number} [budget]
+ * @param {number} [budget]  сколько на это не жалко
  */
 export function stonePower(choice, cost = () => 0, budget = Infinity) {
   if (!choice) return null;
   const gain = r => (r ? r[choice.goal] : 0), need = gain(choice.now) + POWER_SWITCH_GAIN;
-  const rows = choice.rows.filter(r => r.stone && !r.unlocked && r.combatOk && r.fits && gain(r) >= need).map(r => ({ r, c: cost(r) })).filter(x => x.c < Infinity);
-  const near = rows.filter(x => x.c <= budget);
-  const top = Math.max(...near.map(x => gain(x.r)));
-  const list = near.length ? near.filter(x => gain(x.r) >= top - POWER_SWITCH_GAIN) : rows;
-  return list.sort((a, b) => a.c - b.c || gain(b.r) - gain(a.r))[0]?.r || null;
+  const rows = choice.rows.filter(r => r.stone && !r.unlocked && r.combatOk && r.fits && gain(r) >= need).map(r => ({ r, c: cost(r) })).filter(x => x.c < Infinity && x.c <= budget);
+  const top = Math.max(...rows.map(x => gain(x.r)));
+  return rows.filter(x => gain(x.r) >= top - POWER_SWITCH_GAIN).sort((a, b) => a.c - b.c || gain(b.r) - gain(a.r))[0]?.r || null;
 }
 
 /** Что даст рост Accessory Power на gain при выбранной Power: { dmg, ehp, delta, goal, weapon, … } или null */

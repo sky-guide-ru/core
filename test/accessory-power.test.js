@@ -5,7 +5,7 @@ import { neu } from '../src/neu.js';
 import { prices } from '../src/prices.js';
 import { normalizeItem } from '../src/nbt.js';
 import { auctionKey } from '../src/market/auctions.js';
-import { analyzeAccessories, MP_BY_RARITY } from '../src/parse/gear.js';
+import { analyzeAccessories } from '../src/parse/gear.js';
 import { accSteps, loreAp } from '../src/parse/acc-meta.js';
 import { accessoryRules, bagNote } from '../src/advisor/lib/rules/economy.js';
 import { planItemUpgrades } from '../src/analysis/item-upgrades.js';
@@ -41,7 +41,6 @@ test('очки — из описания вещи: Recombobulator, двойно�
   // описаний нет (урезанный профиль) — по таблице справочника: Hegemony вдвое, Abicase + контакты / 2, Special — 0
   const bare = analyzeAccessories(player([own('HEGEMONY_ARTIFACT', 'LEGENDARY'), own('ABICASE_REZAR', 'RARE'), own('OLD_BUCKET', 'SPECIAL')], { abiphone: { active: ['a', 'b', 'c', 'd', 'e'] } }));
   assert.equal(bare.calculatedMp, 32 + 8 + 2);
-  assert.equal(MP_BY_RARITY.SPECIAL, 0);
 }));
 
 test('Abicase: модель — из поля model, в сумке работает один чехол, покупать предлагаем одну самую дешёвую модель', () => withBase(() => {
@@ -50,6 +49,7 @@ test('Abicase: модель — из поля model, в сумке работа�
   assert.deepEqual(auctionKey({ id: 'ABICASE_REZAR' }), { key: 'ABICASE_REZAR', group: 'ABICASE' });
   const abi = r => r.missing.filter(x => x.id.startsWith('ABICASE')).map(x => x.id);
   assert.deepEqual(abi(analyzeAccessories(player([]))), ['ABICASE_REZAR'], 'дешевле всех — одна строка');
+  assert.deepEqual(analyzeAccessories(player([])).missing.find(x => x.id === 'ABICASE_REZAR').tier, [1, 1], 'модели — не ступени линейки');
   const two = analyzeAccessories(player([own('ABICASE_SUMSUNG_1', 'RARE', 10), own('ABICASE_SUMSUNG_2', 'EPIC', 14, { recomb: true })]));
   assert.equal(two.calculatedMp, 14, 'второй чехол очков не добавляет');
   assert.deepEqual(two.list.filter(x => x.active).map(x => x.id), ['ABICASE_SUMSUNG_2']);
