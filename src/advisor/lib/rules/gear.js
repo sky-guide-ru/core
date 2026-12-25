@@ -31,6 +31,9 @@ const KUUDRA_RUN = KUUDRA_TIERS.map(t => t.key);
 const GATHERING_ARMOR = /^(FERMENTO|HELIANTHUS|SQUASH|CROPIE|MELON|FARM_SUIT|FARM_ARMOR|RANCHERS|PUMPKIN|MINERAL|GLACITE|DIVAN|SORROW|LAPIS_ARMOR|MINER_OUTFIT|ARMOR_OF_YOG|HARDENED_DIAMOND|SPONGE|ANGLER|SHARK_SCALE|DIVER|THUNDER|MAGMA_LORD|BIOHAZARD|SALMON|LUMBERJACK|FIG|ARMOR_OF_THE_RESISTANCE)/;
 const MASTER_STARS = ['FIRST_MASTER_STAR', 'SECOND_MASTER_STAR', 'THIRD_MASTER_STAR', 'FOURTH_MASTER_STAR', 'FIFTH_MASTER_STAR'];
 
+/** Enderman Slayer прокачан до конца */
+const enderMax = ctx => { const sl = ctx.m.slayers?.enderman; return (sl?.level || 0) >= (sl?.maxLevel || 9); };
+
 /** Актуальна ли лестница для этого профиля. */
 function relevant(ctx, l) {
   const m = ctx.m;
@@ -51,7 +54,7 @@ function relevant(ctx, l) {
     case 'dungeon-armor': return cata >= 15;
     case 'ender-slayer-weapon': return (m.slayers?.enderman?.level || 0) >= 1;
     // Final Destination — броня для прокачки Voidgloom; на максимальном 9 уровне её уже не советуем
-    case 'ender-slayer-armor': { const lv = m.slayers?.enderman?.level || 0; return lv >= 1 && lv < 9; }
+    case 'ender-slayer-armor': return (m.slayers?.enderman?.level || 0) >= 1 && !enderMax(ctx);
     case 'zombie-slayer-weapon': return (m.slayers?.zombie?.level || 0) >= 3;
     // До 2 уровня кинжалы ещё нельзя взять в руки: путь к ним описывает шаг «Начни Inferno Demonlord»
     case 'blaze-slayer-weapon': return (m.slayers?.blaze?.level || 0) >= 2;
@@ -807,6 +810,32 @@ export function weaponSkips(ctx) {
   return new Set([...skip].filter(x => !keep.has(x)));
 }
 
+/** Взятая ступень лестницы. Кинжалы Blaze могут быть не видны (закрытый API, лежат у друга), но победы на T2+ без них невозможны — значит,
+ * первая пара есть: не советуем её купить */
+const bestHeld = (ctx, l, st) => (l.id === 'blaze-slayer-weapon' && st.best < 0 && Object.entries(ctx.m.slayers?.blaze?.kills || {}).some(([t, k]) => Number(t) >= 2 && k > 0) ? 0 : st.best);
+/** Броня Kuudra тира N надевается только после прохождения Kuudra этого тира (а тир открывает репутация). Пока тир не пройден, улучшать броню
+ * рано: к нему ведут шаги «Kuudra» и «Добери репутацию». −1 — улучшать пока нечего */
+function kuudraTarget(ctx, l, best) {
+  const rep = Math.max(ctx.m.crimson?.barbarianRep || 0, ctx.m.crimson?.mageRep || 0), runs = ctx.m.crimson?.kuudra || {};
+  for (let i = Math.min(KUUDRA_REP.filter(r => rep >= r).length - 1, l.tiers.length - 1); i > best; i--) if ((runs[KUUDRA_RUN[i]] || 0) > 0) return i;
+  return -1;
+}
+/** Ступени остальных лестниц (буры, удочки, броня для добычи и рыбалки, оружие против Slayer, броня Kuudra), которые план не показывает целями:
+ * ниже цели лестницы (Enderman Slayer 9 — сразу Atomsplit Katana, а не Voidwalker), Final Destination на Enderman Slayer 9, а без рынка — и
+ * ступень выше цели, которую делают из недостающей вещи ниже (Divan's Drill из Titanium Drill DR-X655). Остаются цель и ступени выше неё:
+ * план покажет, чего до них не хватает. Ключи — «лестница:ступень», как check.ladderTier целей (plan/ladders.js) */
+export function ladderSkips(ctx) {
+  const skip = new Set();
+  for (const l of LADDERS.ladders) {
+    if (isClassWeapon(l) || /^(starter-weapon|starter-armor|dungeon-armor)$/.test(l.id)) continue; // weaponSkips, armorSkips
+    const st = ladderState(ctx, l), best = bestHeld(ctx, l, st);
+    const target = l.kind === 'kuudra-armor' ? kuudraTarget(ctx, l, best) : ladderTarget(ctx, l, { ...st, best });
+    const maxed = l.id === 'ender-slayer-armor' && enderMax(ctx);
+    l.tiers.forEach((t, i) => { if (maxed || i < target || (!ctx.market && target >= 0 && i > target && tierAccess(ctx, l, t).ok && !tierReachable(ctx, l, i))) skip.add(`${l.id}:${i}`); });
+  }
+  return skip;
+}
+
 /** Все недостающие условия — этаж, который у игрока следующий (пройден F2 — Hyper Cleaver после F3 показать можно; пройден F1 — рано) */
 function nextFloor(ctx, missing) {
   const top = f => Math.max(0, ...doneFloors(f));
@@ -954,28 +983,14 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
     const l = classLadder(ctx, l0);
     if (!relevant(ctx, l)) continue;
     const st = ladderState(ctx, l);
-    const { tierPrice } = st;
-    let { best } = st;
-    // Кинжалы Blaze могут быть не видны (закрытый API, лежат у друга), но победы на T2+ без них невозможны —
-    // значит, первая пара есть: не советуем её купить
-    if (l.id === 'blaze-slayer-weapon' && best < 0 && Object.entries(ctx.m.slayers?.blaze?.kills || {}).some(([t, k]) => Number(t) >= 2 && k > 0)) best = 0;
+    const { tierPrice } = st, best = bestHeld(ctx, l, st);
     // Пары кинжалов ещё нет: её советует шаг Blaze-слеера («Возьми кинжалы…»), второй шаг про то же не нужен
     if (l.id === 'blaze-slayer-weapon' && best < 0) continue;
     const fix = lastPiece(ctx, l, st);
     if (fix) { add(lastPieceStep(ctx, l, st, fix, promised, guide)); continue; }
     if (openAbove(ctx, l, best) < 0) continue;
-    let targetIdx = ladderTarget(ctx, l, { ...st, best });
-    if (l.kind === 'kuudra-armor') {
-      // Броня Kuudra тира N надевается только после прохождения Kuudra этого тира (а тир открывает репутация).
-      // Пока тир не пройден, улучшать броню рано: к нему ведут шаги «Kuudra» и «Добери репутацию»
-      const rep = Math.max(ctx.m.crimson?.barbarianRep || 0, ctx.m.crimson?.mageRep || 0);
-      const open = Math.min(KUUDRA_REP.filter(r => rep >= r).length - 1, l.tiers.length - 1);
-      const runs = ctx.m.crimson?.kuudra || {};
-      const done = i => (runs[KUUDRA_RUN[i]] || 0) > 0;
-      targetIdx = -1;
-      for (let i = open; i > best; i--) if (done(i)) { targetIdx = i; break; }
-      if (targetIdx < 0) continue;
-    }
+    const targetIdx = l.kind === 'kuudra-armor' ? kuudraTarget(ctx, l, best) : ladderTarget(ctx, l, { ...st, best });
+    if (targetIdx < 0) continue;
     // Своя броня Kuudra: не «купи», а как улучшить именно её (престиж у кузнеца), с ценой и сравнением с покупкой
     const own = l.kind === 'kuudra-armor' ? ownKuudraSet(ctx, l.families) : null;
     if (own && own.tier === best) {

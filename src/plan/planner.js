@@ -5,7 +5,7 @@ import { stateOf } from './state.js';
 import { nodeInfo } from './describe.js';
 import { goalEdges } from './tree.js';
 import { isCondition, isGoal } from './roles.js';
-import { playerStage } from './stage.js';
+import { playerStage, stageIn } from './stage.js';
 import { tx, both } from '../../i18n/msg.js';
 
 /** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
@@ -89,13 +89,13 @@ export function planFor(ctx, opts = {}) {
     const cond = st.blockers.length && st.blockers.every(b => isCondition(b) && !MILESTONES[b]) ? st.blockers[0] : null;
     if (cond) ready.push(trainStep(ctx, cond, id));
   }
-  // этап игрока: шаги рядом с его этапом важнее далёких (и «сильно ниже» — подтяжка, и «сильно выше» — рано)
+  // этап игрока в занятии цели (plan/stage.js): шаги рядом с ним важнее далёких (и «сильно ниже» — подтяжка, и «сильно выше» — рано)
   const STAGE_IDX = ['novice', 'early', 'mid', 'late', 'endgame'];
-  const me = playerStage(ctx.m || ctx.member || ctx).index ?? 0;
+  const stage = playerStage(ctx.m || ctx.member || ctx);
   const gap = s => {
-    const ms = MILESTONES[s.forGoal || s.id];
+    const id = s.forGoal || s.id, ms = MILESTONES[id], me = stageIn(stage, branchOf(id)).index;
     if (ms?.classWeapon) return 0; // оружие класса — всегда у этапа игрока: какая ступень ему нужна, решают требования и деньги (advisor weaponSkips)
-    const i = STAGE_IDX.indexOf(ms?.stage || nodeInfo(s.forGoal || s.id).stage);
+    const i = STAGE_IDX.indexOf(ms?.stage || nodeInfo(id).stage);
     return i < 0 ? 1 : Math.abs(i - me) + (i > me ? 1 : 0);
   };
   const support = s => /^collection:/.test(s.id); // коллекции — материал для других целей, сами шагом не предлагаем
@@ -106,7 +106,7 @@ export function planFor(ctx, opts = {}) {
   // ближайший блокер как отдельный этап уже виден среди ready; в next остаются шаги, где блокеров немного
   const next = blocked.sort((a, b) => a.blockers.length - b.blockers.length || cmp(a, b));
   // all — все готовые шаги по порядку важности (страница сама выбирает по направлениям игрока и проверяет «по силам»)
-  return { stage: playerStage(ctx.m || ctx.member || ctx), now, next, all: ready.filter(x => !support(x)).sort(cmp) };
+  return { stage, now, next, all: ready.filter(x => !support(x)).sort(cmp) };
 }
 
 /** Срез одной ветки: тот же расчёт, что и на странице, для блока в гайде. */

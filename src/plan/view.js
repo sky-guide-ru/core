@@ -1,6 +1,7 @@
 // Страница «Что делать»: срез маршрута для игрока с учётом режима профиля и стиля «покупать / фармить».
 // Считает planFor по графу и дописывает к шагам способ получения, «что будет дальше» (следующие этапы с блокерами) и howto.
-import { planFor, offeredAccessories } from './planner.js';
+import { planFor, offeredAccessories, branchOf } from './planner.js';
+import { stageIn } from './stage.js';
 import { nodeInfo } from './describe.js';
 import { SOURCES, MILESTONES, REQUIRES } from './graph.js';
 import { goalEdges } from './tree.js';
@@ -22,7 +23,7 @@ import { conversionOf } from '../catalog/gear.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem, fmtCoins, plural } from '../advisor/lib/util.js';
-import { armorSkips, weaponSkips, powerGap, stopgapArmor, setName, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
+import { armorSkips, weaponSkips, ladderSkips, powerGap, stopgapArmor, setName, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
 import { getTranslator } from '../../i18n/lang.js';
 import { obtainHint } from '../lib/npc-shop.js';
 import { neu } from '../neu.js';
@@ -145,21 +146,21 @@ export function planView(ctx, opts = {}) {
   const offClass = id => { const ms = MILESTONES[id]; return ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
   // ступень первой брони или брони для данжей, которую советы перескакивают (ниже цели лестницы: танку на F6 — сразу Necromancer Lord,
   // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
-  const armorSkip = armorSkips(ctx);
-  const skippedTier = id => { const ms = MILESTONES[id]; return !!ms?.set && isFightArmor(id) && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')); };
+  // Остальные лестницы (буры, удочки, оружие против Slayer…) — так же: ступени ниже цели советов планом не показываем (advisor ladderSkips)
+  const armorSkip = armorSkips(ctx), ladderSkip = ladderSkips(ctx);
+  const skippedTier = id => { const ms = MILESTONES[id]; return isFightArmor(id) ? !!ms?.set && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')) : ladderSkip.has((ms?.check?.ladderTier || []).join(':')); };
   const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id) && !skippedTier(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
   const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
-  const pIdx = Math.max(0, STAGE_ORDER.indexOf(p.stage?.id));
-  // в «Откроет» не тянем цели на два этапа и больше впереди игрока (новичку Garden не «открывает» питомца эндгейма)
-  const near = k => { const i = STAGE_ORDER.indexOf(nodeInfo(k).stage); return i < 0 || i <= pIdx + 1; };
+  // в «Откроет» не тянем цели на два этапа и больше впереди игрока в их занятии (новичку Garden не «открывает» питомца эндгейма)
+  const near = k => { const i = STAGE_ORDER.indexOf(nodeInfo(k).stage); return i < 0 || i <= stageIn(p.stage, branchOf(k)).index + 1; };
   const liquid = Number(ctx.liquid) || 0;
   // цена аксессуара — та же, что в разделе «Аксессуары» (parse/acc-meta.js wayOf): из материалов или у NPC он бывает в разы дешевле аукциона
   const market = typeof ctx.price === 'function' ? ctx.price : () => 0, accRow = new Map((ctx.acc?.missing || []).map(r => [r.id, r]));
   const price = id => { const r = accRow.get(id); return /^(craft|npc)$/.test(r?.at) && !r.locked && !r.cond && !r.wait ? r.fullPrice : market(id); };
   const offered = offeredAccessories(legacy);
-  const fo = { market: mode.market, style, price, liquid, me: pIdx, offered };
+  const fo = { market: mode.market, style, price, liquid, stage: p.stage, offered };
   // «откроет» называет только то, что после шага станет посильным: редкий дроп и дальние этапы туда не идут
   // (условие вещи, которое выполняет сам шаг, — выполнено: Hyper Cleaver берут после Floor III, и его победа Hyper Cleaver открывает)
   const feasMemo = new Map();
@@ -386,7 +387,7 @@ export function planView(ctx, opts = {}) {
     // и Combat 16 по силам, хоть она и «Середина игры»
     const f = feasibility(ctx, gid, fo), leg = !f.ok && /^(cost|stage)$/.test(f.kind) ? legacyFor(gid, legacy) : null;
     if (leg?.cost > 0 && leg.cost <= liquid && (f.kind === 'cost' || MILESTONES[gid]?.ladder)) return true;
-    if (!f.ok) { if (f.kind !== 'past' && f.kind !== 'mode') skip(s, f.kind, f.reason); return false; }
+    if (!f.ok) { if (f.kind !== 'mode') skip(s, f.kind, f.reason); return false; }
     return true;
   };
   const seenId = new Set();
@@ -519,7 +520,10 @@ export function planView(ctx, opts = {}) {
   // вещи ближайших шагов каждой ветки (что план покажет в любом направлении): «Что продать» их и их материалы не продаёт
   const goalItems = s => { const ms = MILESTONES[s.forGoal || s.id] || {}; return [...new Set([...(ms.items || []), ...(ms.item ? [ms.item] : []), ...(/^item:/.test(s.id) ? [s.id.slice(5)] : [])])].filter(x => !x.includes(';')); };
   const needs = [...byBranch.values()].flatMap(list => list.slice(0, 3)).map(s => ({ id: s.id, title: s.title?.ru ?? s.title, items: goalItems(s) })).filter(x => x.items.length);
-  return { stage: { ...p.stage, label: STAGE_RU[p.stage?.id] || p.stage?.id }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers, needs };
+  // этап в шапке — по выбранному занятию («Farming: Поздняя игра»), без выбора и у общих веток (аксессуары, питомцы) — общий
+  const shown = focusBranches.length ? stageIn(p.stage, focusBranches[0]) : p.stage, stageRu = STAGE_RU[shown.id] || shown.id;
+  const label = shown === p.stage ? stageRu : tx`${focus ? directionTitle(focus) : branchTitle(opts.branch)}: ${stageRu}`;
+  return { stage: { ...p.stage, id: shown.id, index: shown.index, label }, mode: { id: mode.id, label: mode.label, market: mode.market, ...(mode.note ? { note: mode.note } : {}) }, style, focus, directions, setup, now, extras, tips, skipped: skippedOut, next, slayers, needs };
 }
 
 /**

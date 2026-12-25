@@ -13,6 +13,7 @@ import { setNeeds } from '../advisor/lib/rules/gear.js';
 import { bossWins } from '../parse/boss-kills.js';
 import { statusOf } from './route.js';
 import { branchOf } from './planner.js';
+import { stageIn } from './stage.js';
 import { DRAGONS } from '../guides/dragons-data.js';
 import { tx, both } from '../../i18n/msg.js';
 
@@ -211,8 +212,9 @@ export const stageIdx = id => {
 /**
  * @param {object} ctx контекст игрока
  * @param {string} id цель графа
- * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, me: number, offered?: Set<string>, assume?: string }} o offered — аксессуары из советов (planner.js); me — индекс этапа
- *   игрока; assume — узел, который считаем выполненным: «что откроет этот шаг» (Floor III — Hyper Cleaver)
+ * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, stage?: object, me?: number, offered?: Set<string>, assume?: string }} o offered — аксессуары из советов (planner.js);
+ *   stage — этап игрока (stage.js playerStage: у каждого занятия свой) или me — индекс этапа, один на все ветки; assume — узел, который
+ *   считаем выполненным: «что откроет этот шаг» (Floor III — Hyper Cleaver)
  * @returns {{ ok: true, buy?: number } | { ok: false, kind: 'stage'|'source'|'odds'|'cost', reason: string, need?: string }}
  */
 export function feasibility(ctx, id, o) {
@@ -232,10 +234,8 @@ export function feasibility(ctx, id, o) {
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);
   // аксессуар из советов по карману: этап — про то, как его добывают, а его просто покупают или крафтят
   const own = ms.item || id.slice(5), offered = !!o.offered?.has(own) && (!o.market || (o.price(own) > 0 && o.price(own) <= o.liquid));
-  if (!rung && !offered && si > o.me + 1) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
-  // ступень лестницы снаряжения на два этапа ниже игрока: он её перерос, даже если носит вещь не из этой лестницы. Оружие класса — нет:
-  // цель пути выбрана по требованиям и деньгам (advisor weaponSkips), на F6 с 1 млн это Hyper Cleaver
-  if (ms.ladder && !ms.classWeapon && si >= 0 && si <= o.me - 1) return fail('past', 'ступень ниже твоего этапа');
+  const me = o.stage ? stageIn(o.stage, br).index : o.me;
+  if (!rung && !offered && si > me + 1) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
   // редкий исход боя: нужный дракон выпадает не каждый призыв
   const dr = /^mob:(\w+)_ENDER_DRAGON_BOSS$/.exec(id);
   const dragon = dr && DRAGONS.find(d => d.key === dr[1].toLowerCase());
