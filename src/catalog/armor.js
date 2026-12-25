@@ -56,7 +56,9 @@ export const KUUDRA_PRESTIGE = F.kuudra.tiers.map(t => t.prestige).filter(Boolea
 export const KUUDRA_FAMILIES = F.kuudra.families.map(f => ({ ...f, for: [...f.for] }));
 
 /** Броня и оружие по классам Dungeons: { weapons: [id…] от лучшего, armor: [[id, имя, откуда]…] от первого к лучшему } */
-export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, { weapons: [...c.weapons], armor: c.armor.map(a => [...a]) }]));
+// compare — главный стат класса для сравнения сетов брони (intelligence — урон мага, ehp — живучесть танка из Health и Defense); у остальных классов нет.
+// bossOnly — сет пути класса носят на босса, а зачищают в сете урона (танк): чужой сет не продавать
+export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, { weapons: [...c.weapons], armor: c.armor.map(a => [...a]), ...(c.compare ? { compare: c.compare } : {}), ...(c.bossOnly ? { bossOnly: true } : {}) }]));
 
 /** Имя сета Kuudra для текстов («TERROR» → «Terror»); неизвестное семейство возвращается как есть */
 export const kuudraFamilyName = base => KUUDRA_FAMILIES.some(f => f.base === base) ? base[0] + base.slice(1).toLowerCase() : base;

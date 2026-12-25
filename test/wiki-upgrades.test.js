@@ -75,3 +75,17 @@ test('миньон: топливо и улучшения с % скорости; 
   assert.equal(p.kind, 'pet');
   assert.ok(p.steps.some(s => s.key === 'pet:tier'));
 });
+
+test('мастер-звёзды в «Улучшить и применить»: игроку с M7 открыты, без F7 — закрыты, без профиля — не закрываются', () => {
+  const own = { id: 'TEST_SWORD', rarity: 'LEGENDARY', stars: 5, lore: ITEMS.TEST_SWORD.lore, enchants: {}, upgrades: [] };
+  const ms = member => wikiUpgrades(page, ctx, { own, member }).steps.filter(s => s.key.startsWith('mstar:'));
+  const m7 = ms({ dungeons: { floors: { 7: 500 }, masterFloors: { 7: 200 } } });
+  assert.equal(m7.length, 5, 'пять шагов мастер-звёзд');
+  assert.equal(m7.find(s => s.key === 'mstar:1').locked ?? null, null, 'у игрока с M7 первая мастер-звезда открыта');
+  const f6 = ms({ dungeons: { floors: { 6: 3 }, masterFloors: {} } });
+  assert.ok(f6.length === 5 && f6.every(s => /Master Mode/.test(s.locked || '')), 'без F7 — закрыты');
+  const guest = ms(null);
+  assert.equal(guest.length, 5);
+  assert.equal(guest.find(s => s.key === 'mstar:1').locked ?? null, null, 'без профиля этажей нет — не закрываем');
+  assert.equal(ms({ gameMode: 'island', dungeons: { floors: { 7: 1 }, masterFloors: {} } }).length, 0, 'на Stranded данжей нет');
+});

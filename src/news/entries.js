@@ -26,6 +26,14 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-24-dungeons', date: '2026-12-24', kind: 'fix', title: 'Советы Dungeons учитывают этаж и класс',
+    items: [
+      'Гайд [Dungeons](guides/dungeons) советует самый высокий открытый этаж, а броню Wither — после победы на F7.',
+      'Броня для данжей в [плане](roadmap) подобрана под класс: магу — Wise Dragon до F7, танку — Necromancer Lord.',
+      'Master Star в улучшениях вещи закрыта до победы на F7: вне Master Mode она не работает.',
+    ],
+  },
+  {
     id: '2026-12-24-equipment', date: '2026-12-24', kind: 'fix', title: 'Equipment: с чего начать',
     items: [
       'Для пустых слотов [план](roadmap) советует Arachne\'s Equipment, с Combat 12 — Ender, с Combat 22 — Molten.',

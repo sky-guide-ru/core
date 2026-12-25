@@ -325,19 +325,16 @@
     [
      "WISE_DRAGON_CHESTPLATE",
      "Wise Dragon Armor",
-     "первые этажи"
-    ],
-    [
-     "NECROMANCER_LORD_CHESTPLATE",
-     "Necromancer Lord Armor",
-     "с F6"
+     "до F7"
     ],
     [
      "WISE_WITHER_CHESTPLATE",
      "Storm's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "compare": "intelligence",
+   "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide"
   },
   "tank": {
    "weapons": [
@@ -363,7 +360,11 @@
      "Goldor's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "compare": "ehp",
+   "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide",
+   "bossOnly": true,
+   "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)"
   },
   "healer": {
    "weapons": [

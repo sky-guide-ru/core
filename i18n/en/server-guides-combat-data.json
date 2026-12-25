@@ -80,7 +80,6 @@
  "Berserk — ближний урон: Livid Dagger, Shadow Fury, Giant's Sword, на M7 Dark Claymore.": "Berserk is melee damage: Livid Dagger, Shadow Fury, Giant's Sword, Dark Claymore on M7.",
  "Healer держит группу живой (Wand of Atonement и т. п.) и часто стоит в Storm's Armor.": "Healer keeps the party alive (Wand of Atonement etc.) and often wears Storm's Armor.",
  "Tank держит урон и стоит в Goldor's Armor.": "Tank soaks damage and wears Goldor's Armor.",
- "спасает от смерти раз в 30 с (M4 / покупка)": "saves you from death once every 30 s (M4 / purchase)",
  "ещё одна «вторая жизнь» (F1/M1)": "one more \"second life\" (F1/M1)",
  "телепорт и Etherwarp по комнатам": "teleport and Etherwarp through rooms",
  "прыжок к сокоманднику": "jump to a teammate",
@@ -118,9 +117,7 @@
  "Шлем к Necron's Armor — Golden или Diamond Necron Head.": "The helmet for Necron's Armor is a Golden or Diamond Necron Head.",
  "Berserk — ближний урон. Flower of Truth и Giant's Sword падают с F6, Dark Claymore — с M7.": "Berserk is melee damage. Flower of Truth and Giant's Sword drop from F6, Dark Claymore from M7.",
  "с F6": "from F6",
- "Вместо шлема Storm's маги носят Wither Goggles.": "Mages wear Wither Goggles instead of Storm's Helmet.",
  "Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).": "Mages clear rooms with abilities: Spirit Sceptre first, Hyperion (Implosion, Shadow Warp, Wither Shield) at the end.",
- "Шлем танка — линия Mender (Mender Crown с F6). Reaper Mask потерял двойной Vitality и Mending в июне 2026 и устарел.": "The tank helmet is the Mender line (Mender Crown from F6). Reaper Mask lost its double Vitality and Mending in June 2026 and is outdated.",
  "Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.": "The tank takes the damage. A weapon is only for clearing nearby mobs; armor matters most.",
  "Шлем лекаря — Mender Fedora (F3), Mender Crown (F6).": "The healer helmet is Mender Fedora (F3) or Mender Crown (F6).",
  "Healer лечит группу способностями класса, а бьёт тем же оружием, что Berserk или Archer.": "Healers heal the party with class abilities and fight with the same weapons as Berserk or Archer.",
@@ -138,5 +135,8 @@
  "Демоны делятся дважды, на 2/3 и 1/3 HP. С 1/3 HP огненные ямы DDR Apocalypse (950 true damage в секунду); луч ROFLcopter у Quazii лечит его": "The demons split twice, at 2/3 and 1/3 HP. From 1/3 HP, DDR Apocalypse fire pits (950 true damage per second); Quazii's ROFLcopter beam heals it",
  "Как T3, но ямы бьют на 2 865 в секунду; у Typhoeus огненный след (1 350 true damage)": "Like T3, but the pits deal 2,865 per second; Typhoeus leaves a fire trail (1,350 true damage)",
  "Урон чар идёт сквозь щит (вики: One For All для многих — лучший выбор по DPS); Opal Gemstone в боевых слотах брони и кинжалов гасит true damage босса": "Enchantment damage goes through the shield (wiki: One For All is the best DPS pick for many); Opal Gemstone in combat slots of armor and daggers offsets the boss's true damage",
- "Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них": "Packmaster Soul: fights alongside four Alpha Chiefs and possesses one of them"
+ "Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них": "Packmaster Soul: fights alongside four Alpha Chiefs and possesses one of them",
+ "спасает от смерти раз в 30 с; носить — после победы на M4": "saves you from death once every 30 s; wearable after an M4 win",
+ "Шлем танка — Reaper Mask (Zombie Slayer 7): с июня 2026 Vitality и Mending у него в обычных статах, и со звёздами он всё ещё сильнее Mender Crown. Без Zombie Slayer 7 — Mender Crown (после F6).": "The tank helmet is the Reaper Mask (Zombie Slayer 7): since June 2026 its Vitality and Mending are regular stats, and with stars it is still stronger than the Mender Crown. Without Zombie Slayer 7, use the Mender Crown (after F6).",
+ "Вместо шлема сета маги носят Goggles: Shadow Goggles после F3, с F6 — Wither Goggles, и к Wise Dragon Armor, и к Storm's Armor. Necromancer Lord Armor (F6) — только если не хватает живучести: Health и Defense у него больше, но Intelligence намного меньше, чем у Wise Dragon.": "Mages wear Goggles instead of the set's helmet: Shadow Goggles after F3, Wither Goggles from F6, with both Wise Dragon Armor and Storm's Armor. Necromancer Lord Armor (F6) only if you lack survivability: it has more Health and Defense but much less Intelligence than Wise Dragon."
 }

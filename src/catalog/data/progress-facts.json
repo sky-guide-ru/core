@@ -78,9 +78,8 @@
     "floor:M3",
     "catacombs:30"
    ],
-   "src": "core catalog/nodes/progress.js FLOOR_CATA",
-   "checked": null,
-   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+   "src": "вики hypixelskyblock.minecraft.wiki, Catacombs/Floors: Master Mode Floor IV — Required The Catacombs Level 30",
+   "checked": "2026-12-24"
   },
   {
    "to": "floor:M5",
@@ -88,9 +87,8 @@
     "floor:M4",
     "catacombs:32"
    ],
-   "src": "core catalog/nodes/progress.js FLOOR_CATA",
-   "checked": null,
-   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+   "src": "вики hypixelskyblock.minecraft.wiki, Catacombs/Floors: Master Mode Floor V — Required The Catacombs Level 32",
+   "checked": "2026-12-24"
   },
   {
    "to": "floor:M6",
@@ -98,9 +96,8 @@
     "floor:M5",
     "catacombs:34"
    ],
-   "src": "core catalog/nodes/progress.js FLOOR_CATA",
-   "checked": null,
-   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+   "src": "вики hypixelskyblock.minecraft.wiki, Catacombs/Floors: Master Mode Floor VI — Required The Catacombs Level 34",
+   "checked": "2026-12-24"
   },
   {
    "to": "floor:M7",
@@ -108,9 +105,8 @@
     "floor:M6",
     "catacombs:36"
    ],
-   "src": "core catalog/nodes/progress.js FLOOR_CATA",
-   "checked": null,
-   "note": "вики, страницы Floor IV–VII: уровень Master Mode не указан (у M1–M3 указан); значение продолжает ряд 24, 26, 28 и взято из кода"
+   "src": "вики hypixelskyblock.minecraft.wiki, Catacombs/Floors: Master Mode Floor VII — Required The Catacombs Level 36",
+   "checked": "2026-12-24"
   },
   {
    "to": "slayer_boss:spider:1",

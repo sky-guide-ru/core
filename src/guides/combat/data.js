@@ -188,11 +188,14 @@ const CLASS_TEXT = {
     note: "Berserk — ближний урон. Flower of Truth и Giant's Sword падают с F6, Dark Claymore — с M7.",
   },
   mage: {
-    armorHint: "Вместо шлема Storm's маги носят Wither Goggles.",
+    // вики Tutorial:Right-Click_Mage_Guide (Recommended Armor Sets: Goggles вместо шлема сета — Dark → Shadow → Wither), Shadow_Goggles
+    // (после F3, +200 Intelligence), Wither_Goggles (после F6, +300 Intelligence; данные Hypixel: DUNGEON_TIER 3 и 6)
+    armorHint: "Вместо шлема сета маги носят Goggles: Shadow Goggles после F3, с F6 — Wither Goggles, и к Wise Dragon Armor, и к Storm's Armor. Necromancer Lord Armor (F6) — только если не хватает живучести: Health и Defense у него больше, но Intelligence намного меньше, чем у Wise Dragon.",
     note: 'Mage чистит комнаты способностями: сначала Spirit Sceptre, в конце Hyperion (Implosion, Shadow Warp, Wither Shield).',
   },
   tank: {
-    armorHint: 'Шлем танка — линия Mender (Mender Crown с F6). Reaper Mask потерял двойной Vitality и Mending в июне 2026 и устарел.',
+    // вики Reaper_Mask (10.06.2026: Vitality и Mending перенесены в обычные статы; со звёздами он всё ещё сильнее Mender Crown), Mender_Crown (после F6)
+    armorHint: 'Шлем танка — Reaper Mask (Zombie Slayer 7): с июня 2026 Vitality и Mending у него в обычных статах, и со звёздами он всё ещё сильнее Mender Crown. Без Zombie Slayer 7 — Mender Crown (после F6).',
     note: 'Tank держит урон на себе. Оружие ему нужно, чтобы чистить мобов рядом, главное — броня.',
   },
   healer: {
@@ -206,11 +209,11 @@ export const CLASS_GEAR = Object.fromEntries(Object.entries(CLASS_GEAR_FACTS).ma
 export const CLASS_PARTS = {
   archer: ['SKELETON_MASTER_CHESTPLATE', 'SPEED_WITHER_BOOTS'],
   mage: ['WITHER_GOGGLES'],
-  tank: ['MENDER_CROWN'],
+  tank: ['REAPER_MASK', 'MENDER_CROWN'],
   healer: ['MENDER_FEDORA', 'MENDER_CROWN'],
 };
 export const DUNGEON_ESSENTIALS = [
-  { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с (M4 / покупка)' },
+  { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с; носить — после победы на M4' },
   { id: 'BONZO_MASK', alt: ['STARRED_BONZO_MASK'], hint: 'ещё одна «вторая жизнь» (F1/M1)' },
   { id: 'ASPECT_OF_THE_VOID', hint: 'телепорт и Etherwarp по комнатам' },
   { id: 'INFINITE_SPIRIT_LEAP', alt: ['SPIRIT_LEAP'], hint: 'прыжок к сокоманднику' },

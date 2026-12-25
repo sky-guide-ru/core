@@ -438,14 +438,23 @@ function starSteps(it, cls, ctx) {
   } else steps.push({ key: 'stars', group: 'stars', title: tx`Звёзды ${'✪'.repeat(maxNormal)} (${maxNormal})`, current: tx`${stars} из ${maxNormal}`, target: String(maxNormal), done: true, cost: 0, parts: [], impact: 3, why: starWhy });
   // Мастер-звёзды (красные ➊–➎): только у Dungeon-вещей с 5 обычными звёздами (вики «First Master Star»: «used with Dungeon items»);
   // у Crimson/Kuudra звёзды 6–10 — обычные, за эссенцию
-  if (maxNormal === 5 && cls.dungeon) {
+  // На Stranded данжей нет (вики Stranded) — мастер-звёзды там не шаг
+  if (maxNormal === 5 && cls.dungeon && ctx.member?.gameMode !== 'island') {
     const ms = Math.max(0, stars - 5);
+    // Мастер-звёзды работают только в Master Mode (вики Master Star), а M1 открывает победа на F7 (справочник progress-facts: floor:M1).
+    // Замок — только при известных этажах игрока: без профиля (вики-страница вещи) их нет, там Master Mode объясняет why.
+    // Купленная вещь с ➊ Master Mode не открывает: без F7 следующие звёзды закрыты по той же причине
+    const dg = ctx.member?.dungeons;
+    const known = !!dg && (dg.floors != null || dg.masterFloors != null);
+    const mmOpen = Number(dg?.floors?.['7'] || dg?.floors?.[7] || 0) > 0 || Object.values(dg?.masterFloors || {}).some(v => Number(v) > 0);
+    const mmClosed = known && !mmOpen;
     for (let i = 0; i < 5; i++) {
       const p = ctx.priceOf(MASTER_STARS[i]);
       steps.push({
         key: tx`mstar:${i + 1}`, group: 'stars', title: tx`Мастер-звезда ${'➊➋➌➍➎'[i]}`, current: i < ms ? 'есть' : 'нет', target: 'есть', done: i < ms,
         cost: i < ms ? 0 : p || null, parts: [{ id: MASTER_STARS[i], count: 1, price: p }], impact: 3.5,
-        why: 'красная звезда: ещё +5% к статам в Master Mode', locked: i > ms ? 'сначала предыдущие' : null,
+        why: 'красная звезда: ещё +5% к статам в Master Mode',
+        locked: i < ms ? null : mmClosed ? 'действует только в Master Mode: сначала победа на F7' : i > ms ? 'сначала предыдущие' : null,
       });
     }
   }
@@ -590,12 +599,7 @@ function extraSteps(it, cls, ctx) {
       s.push({ key: 'acc_upgrade', group: 'core', title: tx`Следующая версия: ${ctx.getItem(next)?.name || title(next)}`, current: it.name || it.id, target: ctx.getItem(next)?.name || next, done: false, cost: p ? Math.max(p - own, p * 0.1) : null, parts: [{ id: next, count: 1, price: p }], impact: 5, why: sellOld ? 'больше Accessory Power; старую версию можно продать' : 'больше Accessory Power; старая версия в Museum или Soulbound, её не продать', approx: true, ...mpGain(mp) });
     }
   }
-  if (it.attributes && typeof it.attributes === 'object') {
-    for (const [name, lvl] of Object.entries(it.attributes)) {
-      if (typeof lvl !== 'number') continue;
-      s.push({ key: tx`attr:${name}`, group: 'attributes', title: tx`Атрибут ${title(name)}`, current: tx`ур. ${lvl}`, target: '10', done: lvl >= 10, cost: null, parts: [], impact: 2, note: lvl < 10 ? 'повышается объединением двух предметов с одинаковым атрибутом' : null });
-    }
-  }
+  // Атрибуты на вещах и их объединение убраны в 0.23: теперь это осколки в Hunting Box (вики «Attributes», Trivia) — шагов для вещи нет
   return s;
 }
 
