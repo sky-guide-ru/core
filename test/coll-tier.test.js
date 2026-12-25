@@ -11,6 +11,7 @@ import { slotsView } from '../src/accessories/mechanics.js';
 import { collectionRules } from '../src/advisor/lib/rules/economy.js';
 import { earlyCollectionsView } from '../src/guides/mining-view.js';
 import { itemAccess } from '../src/calc/item-access.js';
+import { stateOf } from '../src/plan/index.js';
 import { messageOf } from '../i18n/msg.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,6 +61,17 @@ test('«Коллекции», слоты сумки и план: открыты�
   collectionRules({ m, opts: { collectionTiers: { EMERALD, COAL: [50, 100] } }, price: () => 0, name: id => id }, x => out.push(x));
   assert.equal(out[0].how.length, 1);
   assert.match(String(messageOf?.(out[0].how[0])?.text || out[0].how[0]), /COAL/);
+});
+
+test('план: коллекция собрана — цель пройдена, даже если пороги тиров странице плана не передали', () => {
+  // Ender Pearl VIII — 25 000, Sand I — 50, Red Sand I (SAND:1, в целях SAND-1) — 50: пороги — ресурс Hypixel
+  const at = (collections, id, opts) => { const s = stateOf({ m: { collections, unlockedCollTiers: [] }, opts }, id); return [s.done, s.have, s.need]; };
+  assert.deepEqual(at({ ENDER_PEARL: 26000 }, 'collection:ENDER_PEARL:8'), [true, 26000, 25000]);
+  assert.deepEqual(at({ ENDER_PEARL: 16000 }, 'collection:ENDER_PEARL:8'), [false, 16000, 25000]);
+  assert.deepEqual(at({ COAL: 5 }, 'collection:ENDER_PEARL:8'), [false, 0, 25000], 'коллекции видны, а Ender Pearl не собирал');
+  assert.deepEqual(at({}, 'collection:ENDER_PEARL:8'), [false, null, 25000], 'API коллекций закрыт — «не знаем»');
+  assert.equal(at({ 'SAND:1': 60 }, 'collection:SAND-1:1')[0], true);
+  assert.deepEqual(at({ EMERALD: 60 }, 'collection:EMERALD:2', { collectionTiers: { EMERALD } }), [false, 60, 100], 'пороги вызывающего — главнее');
 });
 
 test('API коллекций закрыт: «не знаем», а не 0', () => {

@@ -10,7 +10,7 @@ import { plural } from './gathering-util.js';
 import { TUNING_PER_POINT } from '../analysis/wealth-data.js';
 import { card, STAGES, STAGE_RU, stageOf } from './catalog-kit.js';
 import { itemAccess } from '../calc/item-access.js';
-import { ROLE_ARMOR, KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
+import { ROLE_ARMOR, classWeaponPath, KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
 import { equipSection } from './equipment.js';
 import { petLadder, RARITY_NAME } from './pets.js';
 
@@ -24,7 +24,7 @@ const ROLES = [
     text: 'Меч и удары в упор. Самый простой путь: урон растёт от Strength и Crit Damage, скорость — от Attack Speed и Ferocity.',
     stats: 'Strength, Crit Damage, Crit Chance 100%, Attack Speed, Ferocity', good: 'Slayers, Dungeons (Berserk), обычные мобы' },
   { key: 'archer', name: 'Лучник', icon: 'JUJU_SHORTBOW',
-    text: 'Лук и дистанция. Статы те же, что у ближнего боя. Шортбоу стреляет без натяжения и ускоряется от Attack Speed.',
+    text: 'Лук и дистанция. Статы те же, что у ближнего боя. Shortbow стреляет без натяжения и ускоряется от Attack Speed.',
     stats: 'Strength, Crit Damage, Crit Chance 100%, Attack Speed', good: 'Dungeons (Archer), драконы, Voidgloom Seraph' },
   { key: 'mage', name: 'Маг', icon: 'HYPERION',
     text: 'Способности оружия за ману. Strength и Crit Damage на них не действуют: урон растёт от Intelligence и Ability Damage.',
@@ -34,16 +34,15 @@ const ROLES = [
     stats: 'Health, Defense, True Defense', good: 'Dungeons (Tank), Kuudra, Master Mode' },
 ];
 
-// Оружие роли от первого до лучшего. Третий элемент — подпись, если этап из справочника не подходит.
-// Луки — по вики (Tutorial:Archer Guide): шортбоу Dragon / Machine Gun → Mosquito → Juju → Terminator; Runaan's Bow — дешёвый старт
+// Оружие роли от первого до лучшего: старт до Dungeons и дальше ступени класса из справочника (gear-ladders.json) — те же, что советует «Что делать»
 const WEAPONS = {
-  melee: { path: [['UNDEAD_SWORD', 'Undead Sword'], ['ASPECT_OF_THE_END', 'Aspect of the End'], ['ASPECT_OF_THE_DRAGON', 'Aspect of the Dragons'], ['LIVID_DAGGER', 'Livid Dagger'], ['SHADOW_FURY', 'Shadow Fury'], ['GIANTS_SWORD', "Giant's Sword"], ['DARK_CLAYMORE', 'Dark Claymore']],
-    hint: "Livid Dagger и Shadow Fury падают в Catacombs F5, Giant's Sword — F6, Dark Claymore — M7." },
-  archer: { path: [['RUNAANS_BOW', "Runaan's Bow"], ['MACHINE_GUN_BOW', 'Machine Gun Shortbow'], ['DRAGON_SHORTBOW', 'Dragon Shortbow'], ['MOSQUITO_BOW', 'Mosquito Shortbow'], ['JUJU_SHORTBOW', 'Juju Shortbow'], ['TERMINATOR', 'Terminator']],
-    hint: "Runaan's Bow — дешёвый старт. Machine Gun или Dragon Shortbow — первый шортбоу. Juju Shortbow открывает Enderman Slayer 5, Terminator — Enderman Slayer 7." },
-  mage: { path: [['CRYPT_DREADLORD_SWORD', 'Dreadlord Sword'], ['FROZEN_SCYTHE', 'Frozen Scythe'], ['BAT_WAND', 'Spirit Sceptre'], ['MIDAS_STAFF', 'Midas Staff'], ['HYPERION', 'Hyperion']],
-    hint: "Spirit Sceptre падает в Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
-  tank: { path: [['ASPECT_OF_THE_END', 'Aspect of the End'], ['LIVID_DAGGER', 'Livid Dagger'], ['GIANTS_SWORD', "Giant's Sword"]],
+  melee: { start: ['UNDEAD_SWORD', 'ASPECT_OF_THE_END'], cls: 'berserk',
+    hint: 'Super, Hyper и Giant Cleaver меняет Ophelia в Dungeon Hub, Bouquet of Lies крафтят из Flower of Truth, Dark Claymore падает в M7.' },
+  archer: { start: ['RUNAANS_BOW'], cls: 'archer',
+    hint: "Runaan's Bow — дешёвый старт, Machine Gun Shortbow — первый лук без натяжения. Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow — Spider Slayer 7, Terminator — Enderman Slayer 7." },
+  mage: { start: [], cls: 'mage',
+    hint: "Spirit Sceptre крафтят из Spirit Wing с Catacombs F4, Hyperion собирают из Necron's Handle и L.A.S.R.'s Eye с Catacombs F7." },
+  tank: { start: ['ASPECT_OF_THE_END'], cls: 'tank',
     hint: 'Танку оружие нужно, чтобы держать внимание мобов: урон не главное.' },
 };
 // Броня вне Dungeons: только общие сеты (сеты Slayers — в гайдах Slayers, броня по классам — в гайде Dungeons).
@@ -89,7 +88,7 @@ function formulaTiles({ lvl, guest, ehpNow }) {
     { key: 'f2', name: tx`2. Множители`, text: 'Уровень Combat (+4% за уровень до 50, дальше +1%), Sharpness, Smite и другие чары складываются в один множитель.',
       facts: guest ? [] : [[tx`Твой Combat ${lvl}`, tx`+${pct(combatBonus(lvl), 0)} к урону`]] },
     { key: 'f3', name: tx`3. Крит`, text: 'Крит умножает удар на (1 + Crit Damage ÷ 100) и срабатывает с шансом Crit Chance. Мечу хватает 100%, Terminator делит Crit Chance на 4.' },
-    { key: 'f4', name: tx`4. Скорость`, text: 'Attack Speed сокращает паузу между ударами: мечу полезно до 82%, шортбоу — до 100%. Ferocity добавляет повторные удары.' },
+    { key: 'f4', name: tx`4. Скорость`, text: 'Attack Speed сокращает паузу между ударами: мечу полезно до 82%, Shortbow — до 100%. Ferocity добавляет повторные удары.' },
     { key: 'f5', name: tx`Магия считается иначе`, text: 'Урон способности × (1 + Intelligence ÷ 100 × множитель способности) × (1 + Ability Damage ÷ 100). Strength, Crit Damage и Ferocity на неё не действуют.' },
     { key: 'f6', name: tx`Выживаемость`, text: 'EHP = Health × (1 + Defense ÷ 100). Против True Damage вместо Defense считается True Defense.',
       facts: !guest && ehpNow ? [[tx`Твой EHP`, num(ehpNow)]] : [] },
@@ -160,9 +159,9 @@ function nowTiles({ w, world, lvl, ehpNow }) {
       facts: bow && !term ? [[tx`С Terminator было бы`, `${num(Math.round(w.ccRaw / 4))}%`]] : [] },
     bow
       ? { key: 'as', name: 'Attack Speed', value: `${num(Math.round(asv))}%`, bar: Math.min(1, Math.max(0, asv) / 100), ...(asv >= 100 ? { chip: { text: tx`максимум`, tone: 'good' } } : {}),
-        text: 'Шортбоу стреляет чаще с каждым процентом, до 100%. Обычному луку Attack Speed не помогает.', facts: [[tx`Выстрелов шортбоу в секунду`, one(20 / shotTicks)], [tx`При 100%`, '4']] }
+        text: 'Shortbow стреляет чаще с каждым процентом, до 100%. Обычному луку Attack Speed не помогает.', facts: [[tx`Выстрелов Shortbow в секунду`, one(20 / shotTicks)], [tx`При 100%`, '4']] }
       : { key: 'as', name: 'Attack Speed', value: `${num(Math.round(asv))}%`, bar: Math.min(1, Math.max(0, asv) / 82), ...(asv >= 82 ? { chip: { text: tx`максимум`, tone: 'good' } } : {}),
-        text: 'Мечу полезно до 82%: дальше число ударов не растёт. 100% нужно только шортбоу. Ferocity добавляет повторные удары.',
+        text: 'Мечу полезно до 82%: дальше число ударов не растёт. 100% нужно только Shortbow. Ferocity добавляет повторные удары.',
         facts: [[tx`Ударов в секунду`, one(meleeHitsPerSecond(asv))], ['Ferocity', num(Math.round(world.ferocity || 0))]] },
     ehpTile,
     { key: 'formula', name: tx`Как это считается`, text: '(5 + Damage оружия) × (1 + Strength ÷ 100) × (1 + Crit Damage ÷ 100) × (1 + бонусы ÷ 100). Лук считается так же, как меч.',
@@ -231,12 +230,14 @@ export default {
     if (cat) {
       // 3. Роль → снаряжение роли: оружие, броня вне Dungeons, питомцы
       const kuudra = id => (guest ? null : KUUDRA_TIERS.find(([t]) => ctx.has(t ? `${t}_${id}` : id)) || null);
+      // лук (Terminator — вершина и у Berserk, и у Tank) показываем только лучнику
+      const weaponPath = key => { const w0 = WEAPONS[key]; return [...w0.start, ...classWeaponPath(w0.cls, guest ? undefined : ctx.has)].filter(id => key === 'archer' || card(cat, id)?.category !== 'BOW'); };
       const petName = type => String(ctx.name(`${type};4`) || type).replace(/^\[Lvl \{LVL\}\] /, '');
       const options = ROLES.map(r => r.key).sort((x, y) => (y === myRole) - (x === myRole)).map(key => {
         const r = ROLES.find(x => x.key === key);
         const pets = petLadder(ctx, 'combat', { cls: key }).rows;
         const items = [
-          { key: 'w', name: tx`Оружие`, hint: WEAPONS[key].hint, path: WEAPONS[key].path.map(([id, name]) => ({ id, name, tag: STAGE_RU[stageOf(cat, id)] || '', own: (!guest && ctx.has(id)) || undefined })) },
+          { key: 'w', name: tx`Оружие`, hint: WEAPONS[key].hint, path: weaponPath(key).map(id => ({ id, name: ctx.name(id), tag: STAGE_RU[stageOf(cat, id)] || '', own: (!guest && ctx.has(id)) || undefined })) },
           { key: 'a', name: tx`Броня вне Dungeons`, hint: ARMOR[key].hint, path: ARMOR[key].path.map(([id, name, req]) => { const t = kuudra(id); return { id, name: t?.[1] ? `${t[1]} ${name}` : name, tag: req, own: !!t || undefined }; }) },
           { key: 'p', name: tx`Питомцы`, hint: 'Как прокачать питомца и какой предмет ему дать — в гайде Taming.',
             path: pets.map(x => ({ id: `${x.type};${x.tier}`, name: `${petName(x.type)} (${RARITY_NAME[x.tier]})`, tag: PET_STAGE[x.stage] || '', own: (!guest && x.has) || undefined })) },

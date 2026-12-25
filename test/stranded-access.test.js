@@ -2,7 +2,7 @@
 // закрывает места, способы получения и цели плана, куда режим не пускает. Bingo и Stranded — без Museum.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeClosed, placeOf, sourceOpen, sourcesFor } from '../src/catalog/modes.js';
+import { placeClosed, placeOf, shutBy, sourceOpen, sourcesFor } from '../src/catalog/modes.js';
 import { moneyMethods } from '../src/market/methods.js';
 
 const cat = {
@@ -45,6 +45,26 @@ test('способы получения: Forge и дроп с моба закр�
   assert.equal(x.sources.length, 0); assert.equal(x.closed, 2); assert.equal(x.obtainable, false);
   assert.equal(sourcesFor('X', cat, 'ironman').sources.length, 2);
   assert.equal(sourcesFor('Y', cat, 'island').sources.length, 1);
+});
+
+test('моб обычного острова, который живёт и на своём (вики Stranded/Mobs), — открытый источник, остальные мобы The End — нет', () => {
+  const end = { nodes: { 'island:combat_3': { island: 'combat_3' }, 'mob:SEER_MONSTER': { panorama: 'combat_3' }, 'mob:ZEALOT_BRUISER_MONSTER': { panorama: 'combat_3' } } };
+  const open = (by, mode = 'island') => sourceOpen({ kind: 'drop', by }, end, mode);
+  assert.deepEqual([open('SEER_MONSTER'), open('ZEALOT_BRUISER_MONSTER'), open('ZEALOT_BRUISER_MONSTER', 'ironman')], [true, false, true]);
+});
+
+test('shutBy: из-за какого материала вещь в режиме не добыть — до дна рецепта', () => {
+  const craft = (...ids) => ({ kind: 'craft', inputs: ids.map(id => ({ id, count: 1 })) });
+  const deep = {
+    nodes: { 'island:fishing_1': { island: 'fishing_1' }, 'npc:NEMO': { island: 'fishing_1' } },
+    items: { SNORKEL: { sources: ['nemo'] }, DIVER: { sources: ['cd'] }, ABYSS: { sources: ['ca', 'told'] }, EITHER: { sources: ['c1', 'c2'] }, DIRT: { sources: ['dig'] }, MYSTERY: { sources: [] }, FROM_MYSTERY: { sources: ['cm'] } },
+    sources: { nemo: { kind: 'npc_shop', by: 'NEMO', coins: 100 }, cd: craft('SNORKEL', 'DIRT'), ca: craft('DIVER'), told: { kind: 'obtainment', text: 'Crafted from the previous set.' }, c1: craft('SNORKEL'), c2: craft('DIRT'), dig: { kind: 'found', where: 'garden' }, cm: craft('MYSTERY') },
+  };
+  const why = (id, mode = 'island') => shutBy(id, deep, mode);
+  assert.deepEqual(['SNORKEL', 'DIVER', 'ABYSS'].map(id => why(id)), ['SNORKEL', 'SNORKEL', 'SNORKEL']);
+  assert.deepEqual(['EITHER', 'DIRT'].map(id => why(id)), [null, null], 'есть и другой рецепт');
+  assert.deepEqual(['MYSTERY', 'FROM_MYSTERY'].map(id => why(id)), [null, null], 'способов справочник не знает — это не «не добыть»');
+  assert.deepEqual(['ironman', 'normal', undefined].map(m => shutBy('ABYSS', deep, m)), [null, null, null]);
 });
 
 test('Заработок на Stranded: Crystal Hollows, Dwarven Mines, Galatea, Crimson Isle и Dungeons не готовы', () => {

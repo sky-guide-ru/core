@@ -2,12 +2,15 @@
 import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { CLASSES } from '../../i18n/ru.js';
-import { MASTER_REQ, FLOORS, WITHER_SETS, CLASS_GEAR, DUNGEON_ESSENTIALS, RECIPES, CLASS_PARTS } from './combat/data.js';
-import { fmtCoins, plural, num, priceText, craftCost, methodText, sortNext, pieces, setPrice, nice } from './combat/util.js';
-import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
+import { MASTER_REQ, FLOOR_REQ, FLOORS, CLASS_GEAR, DUNGEON_ESSENTIALS, CLASS_PARTS } from './combat/data.js';
+import { fmtCoins, plural, num, priceText, methodText, sortNext, nice } from './combat/util.js';
+import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, witherFamily, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
+import { weaponNext, armorNext, dungeonizeRules, replacedSets } from '../advisor/lib/rules/gear.js';
+import { craftOf } from '../plan/catalog-link.js';
+import { floorPower } from '../advisor/lib/rules/combat.js';
+import { classWeaponPath } from '../catalog/armor.js';
 import { planItemUpgrades } from '../analysis/item-upgrades.js';
 import { masterReadiness } from '../calc/power.js';
-import { FLOOR_CATA } from '../catalog/nodes/progress.js';
 import { itemAccess } from '../calc/item-access.js';
 import { tx } from '../../i18n/msg.js';
 import { arrowSwap } from '../calc/arrow-swap.js';
@@ -41,18 +44,20 @@ export function build(m, ctx) {
   const mIsOpen = f => cata >= MASTER_REQ[f] && (f === 1 ? f7 > 0 : n(mf[f - 1]) > 0);
   const mOpen = [1, 2, 3, 4, 5, 6, 7].filter(mIsOpen);
   const nextM = [1, 2, 3, 4, 5, 6, 7].find(f => !n(mf[f]));
-  const nextReq = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
+  // этаж, который закрыт уровнем Catacombs: до победы на F7 — обычный (F6 — Catacombs 19), Master Mode — после неё
+  const nextReq = Object.entries(f7 ? MASTER_REQ : FLOOR_REQ).find(([, r]) => r > cata);
   const xpLeft = Math.max(0, (cataL.xpForNext || 0) - (cataL.xpCurrent || 0));
   const highestF = [7, 6, 5, 4, 3, 2, 1, 0].find(f => n(floors[f]) > 0);
-  // самый высокий открытый этаж (справочник progress-facts): свой уровень Catacombs (FLOOR_CATA) и победа на предыдущем, у F1 — на Entrance;
-  // не открыт ни один — Entrance
-  const topOpenF = [7, 6, 5, 4, 3, 2, 1].find(f => cata >= FLOOR_CATA[`F${f}`] && n(floors[f - 1]) > 0) || 0;
   const next = [];
 
   // --- Что делать дальше
+  // Перед этажом — то же, что велит «Что делать»: превратить свои вещи у Malik и дотянуть Accessory Power
+  const adv = !m.guest && ctx.adv ? ctx.adv : null;
+  if (adv) dungeonizeRules(adv, s => next.push({ priority: s.priority + 22, title: s.title, why: s.why, cost: s.cost, item: s.items[0] }));
   if (!f7) {
+    const power = adv && highestF != null ? floorPower(adv, highestF + 1) : null;
     next.push({ priority: 90, title: highestF == null ? 'Начни данжи: Entrance и F1 через Party Finder в Dungeon Hub' : tx`Дойди до F7: сейчас лучший этаж F${highestF}`,
-      why: 'Master Mode открывается только после F7 и Catacombs 24.' });
+      why: tx`${power ? tx`${power}. ` : ''}${'Master Mode открывается только после F7 и Catacombs 24.'}` });
   } else if (nextM && mOpen.includes(nextM) && masterReadiness(m, nextM).verdict === 'early') {
     const r = masterReadiness(m, nextM);
     next.push({ priority: 85, title: tx`Подготовься к M${nextM}: по снаряжению пока рано`,
@@ -62,20 +67,19 @@ export function build(m, ctx) {
       why: tx`F7 пройден ${times(f7)}. M1 и M2 дают меньше опыта, чем F7, но открывают M3: там начинают падать Master Stars и опыта уже больше, чем на F7.` });
   }
   if (nextReq && cata < 50) {
-    next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет M${nextReq[0]}`,
-      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mOpen.some(f => f >= 3) ? tx`M${mOpen[mOpen.length - 1]}` : topOpenF ? tx`F${topOpenF}` : 'Entrance'} на S+ своим классом.` });
+    const kind = f7 ? 'M' : 'F', gate = kind + nextReq[0], before = Number(nextReq[0]) - 1, prev = kind + before;
+    next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет ${gate}`,
+      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${before > 0 && !n((f7 ? mf : floors)[before]) ? tx` Ещё нужна победа на ${prev}.` : ''} Быстрее всего — ${mDone.some(f => f >= 3) ? tx`M${mDone[mDone.length - 1]}` : highestF ? tx`F${highestF}` : 'Entrance'} на S+ своим классом.` });
   }
-  const cg = CLASS_GEAR[cls] || CLASS_GEAR.archer;
-  const bestWeapon = cg.weapons.find(id => ctx.has(id));
-  if (cls === 'archer' && !ctx.has('TERMINATOR')) {
-    const eman = m.slayers?.enderman?.level || 0;
-    const p = ctx.price('TERMINATOR');
-    const cc = craftCost(ctx, RECIPES.TERMINATOR);
-    next.push(eman >= 7
-      ? { priority: 78, title: tx`Terminator: требование Enderman 7 у тебя уже есть${p ? tx`, цена ~${fmtCoins(p)}` : ''}`,
-        why: tx`Главное оружие лучника в M-этажах.${cc.total ? tx` Крафт из Judgement Core, Null Blade, Braided Griffin Feather и т. д. по текущим ценам ~${fmtCoins(cc.total)}.` : ''} Сейчас у тебя ${bestWeapon ? name(bestWeapon) : 'нет лука из списка'}.`, ...(m.mode?.market === false ? {} : { cost: Math.min(...[p, cc.total].filter(x => x > 0)) || 0 }) }
-      : { priority: 70, title: tx`Подними Enderman Slayer до 7 для Terminator (сейчас ${eman})`, why: 'Без этого Terminator нельзя использовать.' });
-  }
+  // без класса — Berserk: вики советует начинать с него (Tutorial:Archer Guide: лучником — с Juju Shortbow)
+  const cg = CLASS_GEAR[cls] || CLASS_GEAR.berserk;
+  // Оружие класса — тот же шаг, что в «Что делать»: по своим вещам, требованиям и деньгам. Закрыто слеером или уровнем — что его откроет
+  const weapon = adv ? weaponNext(adv) : null;
+  if (weapon?.step) next.push({ priority: Math.min(78, weapon.step.priority), title: weapon.step.title, why: tx`${weapon.step.why}${weapon.where ? tx` ${weapon.where}.` : ''}`, cost: weapon.step.cost, item: weapon.id });
+  else if (weapon) next.push({ priority: 70, title: tx`Следующее оружие — ${weapon.name}: ${weapon.text}`, why: tx`${weapon.note}.` });
+  // Броня класса — тоже тот же шаг, что в «Что делать»: сет, недостающая часть или ничего, если менять нечего
+  const armor = adv ? armorNext(adv) : null;
+  if (armor) next.push({ priority: Math.min(74, armor.priority), title: armor.title, why: tx`${armor.why}${armor.way ? tx` ${armor.way}.` : ''}`, cost: armor.cost, item: armor.items[0] });
   // Броня Wither: смотрим не на «сколько частей Necron/Maxor по отдельности», а на сет, в котором игрок
   // реально ходит (надетый или слот гардероба). Бонус Witherborn общий для всех семейств Wither.
   const lo = dungeonLoadout(m);
@@ -84,33 +88,26 @@ export function build(m, ctx) {
   const famName = f => WITHER_FAMILIES[f]?.name || f;
   const loName = lo ? tx`${lo.label}${lo.families.length ? tx` (${familiesLabel(lo.families)})` : ''}` : '';
   const off = lo ? offClassPieces(lo, cls) : [];
-  if (lo?.witherborn) {
+  if (lo?.witherborn && !(adv && lo.families.some(f => replacedSets(adv).has(f)))) { // сет, который шаг брони велит сменить сейчас, не доводим
     const top = setPlan.rows.filter(r => r.next).slice(0, 3);
     next.push({ priority: 68,
       title: tx`Прокачай свой сет Wither — ${loName}${setPlan.cost ? tx`: ~${fmtCoins(setPlan.cost)}` : ''}`,
-      why: tx`Ты уже в полном сете: бонус Witherborn 4/4 работает при любой смеси частей Necron, Storm, Goldor, Maxor и Wither, так что собирать «недостающие части» не нужно.${top.length ? tx` Дальше: ${top.map(r => tx`${r.short} — ${r.next}`).join('; ')}.` : ' Все части уже доведены.'}` });
-    if (off.length && cls) {
-      const best = bestFamilyFor(cls);
-      next.push({ priority: 40,
-        title: tx`Для класса «${clsName}» лучше ${famName(best)}: замени ${off.map(p => tx`${SLOT_RU[p.slot]} ${WITHER_FAMILIES[p.family].short}`).join(', ')}`,
-        why: tx`Бонус сета сохранится (он общий для всей брони Wither), а ${WITHER_FAMILIES[best].short} даёт ${WITHER_FAMILIES[best].stats}. ${off.map(p => tx`${WITHER_FAMILIES[p.family].short} — ${WITHER_FAMILIES[p.family].stats}`).join('; ')}.` });
-    }
-  } else if (wo.total) {
-    const missing = SLOTS.filter(sl => !wo.bySlot[sl]);
-    const best = bestFamilyFor(cls);
-    const buy = missing.reduce((s, sl) => s + ctx.price(tx`${best}_${sl}`), 0);
+      why: tx`Бонус Witherborn 4/4 уже работает: он считается по любой смеси частей Necron, Storm, Goldor, Maxor и Wither.${armor && armor.items.some(witherFamily) ? ' Звёзды, reforge, книги и чары останутся, когда переделаешь эти части в новые.' : ''}${top.length ? tx` Дальше: ${top.map(r => tx`${r.short} — ${r.next}`).join('; ')}.` : ' Все части уже доведены.'}` });
+  } else if (!lo?.witherborn && wo.slotsCovered === SLOTS.length && !(lo?.wither === 3 && lo.pieces.length === 4)) { // три части и своя вещь в четвёртом слоте (Reaper Mask) — так и задумано
     next.push({ priority: 68,
-      title: missing.length
-        ? tx`Добери броню Wither: не хватает ${missing.map(sl => SLOT_RU[sl]).join(', ')}${buy ? tx` (~${fmtCoins(buy)} за ${famName(best)})` : ''}`
-        : tx`Собери 4 части Wither в один слот гардероба (сейчас в лучшем слоте ${lo?.wither || 0}/4)`,
-      why: missing.length
-        ? tx`Части можно смешивать: бонус Witherborn считается по любым 4 частям Necron/Storm/Goldor/Maxor/Wither. Для класса «${clsName}» лучше всего ${famName(best)} (${WITHER_FAMILIES[best].stats}).`
-        : 'Шлем, нагрудник, поножи и ботинки Wither у тебя есть, но лежат в разных местах. Бонус Witherborn включается, только когда все 4 части надеты вместе — смешивать семейства можно.' });
-  } else if (WITHER_SETS.some(s => s.for.includes(cls)) && f7 > 0) { // броню Wither надевают после победы на F7 (требование вещей, справочник floor:F7): до неё это не шаг
-    const s = WITHER_SETS.find(x => x.for.includes(cls));
-    const cost = setPrice(ctx, s.base);
-    next.push({ priority: 68, title: tx`Броня Wither для класса «${clsName}»: ${s.name}`,
-      why: tx`Броня Wither — основа M-этажей.${cost ? tx` Полный сет по текущим ценам ~${fmtCoins(cost)}.` : ''} Части падают с F7/M7, и их можно смешивать: бонус Witherborn общий для всех семейств Wither.` });
+      title: tx`Собери 4 части Wither в один слот гардероба (сейчас в лучшем слоте ${lo?.wither || 0}/4)`,
+      why: 'Шлем, нагрудник, поножи и ботинки Wither у тебя есть, но лежат в разных местах. Бонус Witherborn включается, только когда все 4 части надеты вместе — смешивать семейства можно.' });
+  }
+  if (off.length && cls && !armor) {
+    // часть другого семейства не выбрасывают: её переделывают в часть своего рецептом (своя часть и реликвии), улучшения остаются (вики,
+    // Wither Armor — witherSwap в armor-facts.json)
+    const best = bestFamilyFor(cls), relics = off.map(p => craftOf(`${best}_${p.slot}`)?.inputs.find(x => !witherFamily(x.id))).filter(Boolean);
+    const cost = adv?.market && relics.length === off.length ? relics.reduce((sum, r) => sum + r.count * (adv.buy || ctx.price)(r.id), 0) : 0;
+    const fams = [...new Set(off.map(p => p.family))], whole = off.length === SLOTS.length && fams.length === 1;
+    next.push({ priority: off.length >= 3 ? 66 : 40, cost,
+      title: whole ? tx`Для класса «${clsName}» лучше ${famName(best)}: переделай в неё свою ${famName(fams[0])}`
+        : tx`Для класса «${clsName}» лучше ${famName(best)}: переделай ${off.map(p => tx`${SLOT_RU[p.slot]} ${WITHER_FAMILIES[p.family].short}`).join(', ')}`,
+      why: tx`${WITHER_FAMILIES[best].short} — это ${WITHER_FAMILIES[best].stats}, а ${fams.map(f => tx`${WITHER_FAMILIES[f].short} — ${WITHER_FAMILIES[f].stats}`).join(', ')}. Бонус сета общий.${relics.length ? tx` На каждую часть уйдёт ${relics[0].count} × ${relics[0].name}${cost ? tx` (всего ~${fmtCoins(cost)})` : ''}, а звёзды, reforge и чары останутся.` : ''}` });
   }
   const missEss = DUNGEON_ESSENTIALS.filter(e => !ctx.has(e.id) && !(e.alt || []).some(a => ctx.has(a)));
   if (missEss.length) {
@@ -245,7 +242,7 @@ export function build(m, ctx) {
         V.master && { ...V.master, note: guest ? 'Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs.' : tx`Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs: у тебя ${cata}. «По твоим вещам» — чего не хватает для следующего этажа.` }),
       ...(V.stages ? [{ kind: 'table', news: 'dungeon-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Catacombs и то, что крафтят из их материалов. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.' } }] : []),
       view({ kind: 'table', news: 'classes', title: 'Классы', note: 'Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
-        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.' }),
+        v1 && { ...classesView(ctx, { d, cls, gear: guest ? CLASS_GEAR : Object.fromEntries(Object.entries(CLASS_GEAR).map(([k, g]) => [k, { ...g, weapons: classWeaponPath(k, ctx.has).reverse() }])), names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.' }),
       view({ kind: 'checklist', title: v1 ? 'Вещи для заходов' : tx`Снаряжение: ${clsName}`, note: cg.note, items: gearChecks },
         v1 && { ...essentialsView(ctx, DUNGEON_ESSENTIALS), note: 'Урона эти вещи не дают, но спасают от смерти и ускоряют заход. Нажми на вещь — откроется её карточка в вики.' }),
       equipSection(ctx, 'dungeons'),

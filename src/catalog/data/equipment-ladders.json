@@ -1646,6 +1646,7 @@
   "roles": {
    "dmg": {
     "label": "Berserk / Archer",
+    "stats": ["strength", "critical_damage"],
     "why": "Strength и Crit Damage",
     "reforge": {
      "name": "Strengthened",
@@ -1655,6 +1656,7 @@
    },
    "surv": {
     "label": "Tank / Healer",
+    "stats": ["defense", "health"],
     "why": "Defense и Health; Bone Necklace у Tank сильнее",
     "reforge": {
      "name": "Fortified",
@@ -1664,6 +1666,7 @@
    },
    "mage": {
     "label": "Mage",
+    "stats": ["intelligence"],
     "why": "Intelligence; Adaptive Belt даёт бонус Mage",
     "reforge": {
      "name": "Glistening",
@@ -1690,11 +1693,11 @@
     },
     {
      "id": "STARRED_BONE_NECKLACE",
-     "why": "звёзды за фрагменты босса: больше статов",
+     "why": "+45 Defense, +5% Crit Chance, Defense за врагов рядом",
      "req": {
       "floor": 4
      },
-     "how": "улучшить Bone Necklace фрагментами Thorn"
+     "how": "крафт: Bone Necklace и 8 Thorn Fragment"
     }
    ],
    "cloak": [
@@ -1707,28 +1710,28 @@
     },
     {
      "id": "STARRED_SHADOW_ASSASSIN_CLOAK",
-     "why": "звёзды за фрагменты босса: больше статов",
+     "why": "+25 Strength, +5 Speed, после телепорта удар на 10% сильнее",
      "req": {
       "floor": 5
      },
-     "how": "улучшить фрагментами Livid"
+     "how": "крафт: Shadow Assassin Cloak и 8 Livid Fragment"
     }
    ],
    "belt": [
     {
      "id": "ADAPTIVE_BELT",
-     "why": "+5 Strength, +10 Health, бонус по классу",
+     "why": "+5 Strength, +10 Health, +5 Defense, бонус по классу",
      "req": {
       "floor": 2
      }
     },
     {
      "id": "STARRED_ADAPTIVE_BELT",
-     "why": "звёзды за фрагменты босса: больше статов",
+     "why": "+10 Strength, +15 Health, +10 Defense, бонус по классу",
      "req": {
       "floor": 2
      },
-     "how": "улучшить фрагментами Scarf"
+     "how": "крафт: Adaptive Belt и 8 Scarf Fragment"
     }
    ],
    "gloves": [

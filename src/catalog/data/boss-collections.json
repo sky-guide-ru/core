@@ -1,5 +1,15 @@
 {
- "_source": "hypixelskyblock.minecraft.wiki Module:Collection/Data (Boss collections), 2026-12-09",
+ "_source": "hypixelskyblock.minecraft.wiki Module:Collection/Data (Boss collections), 2026-12-15",
+ "_rewards": "Вещи, которые Boss Collection этажей Dungeons отдаёт сама: [тир коллекции, победы над боссом, вещь]; каждую забирают один раз (вики Collections#Boss Collections, страницы Bonzo's Staff, Spirit Shortbow, Livid Dagger, Last Breath). Голов здесь нет: они в heads. Kuudra не внесён: его коллекция идёт очками за тир (вики Kuudra#Collection)",
+ "rewards": {
+  "Bonzo": { "floor": "F1", "items": [[1, 25, "RED_NOSE"], [2, 50, "BONZO_MASK"], [4, 150, "BONZO_STAFF"], [5, 250, "RECOMBOBULATOR_3000"]] },
+  "Scarf": { "floor": "F2", "items": [[1, 25, "RED_SCARF"], [2, 50, "SCARF_THESIS"], [4, 150, "STONE_BLADE"], [5, 250, "RECOMBOBULATOR_3000"]] },
+  "The Professor": { "floor": "F3", "items": [[1, 25, "SUSPICIOUS_VIAL"], [2, 50, "ADAPTIVE_LEGGINGS"], [4, 150, "ADAPTIVE_CHESTPLATE"], [5, 250, "RECOMBOBULATOR_3000"]] },
+  "Thorn": { "floor": "F4", "items": [[1, 50, "SPIRIT_DECOY"], [3, 150, "ITEM_SPIRIT_BOW"], [4, 250, "RECOMBOBULATOR_3000"], [5, 400, "THORNS_BOOTS"]] },
+  "Livid": { "floor": "F5", "items": [[1, 50, "DARK_ORB"], [3, 150, "LIVID_DAGGER"], [4, 250, "RECOMBOBULATOR_3000"], [5, 500, "LAST_BREATH"], [6, 750, "SHADOW_ASSASSIN_CHESTPLATE"]] },
+  "Sadan": { "floor": "F6", "items": [[1, 50, "GIANT_TOOTH"], [3, 150, "NECROMANCER_LORD_HELMET"], [4, 250, "RECOMBOBULATOR_3000"], [5, 500, "NECROMANCER_LORD_CHESTPLATE"], [6, 750, "NECROMANCER_SWORD"]] },
+  "Necron": { "floor": "F7", "items": [[1, 50, "WITHER_BLOOD"], [3, 150, "WITHER_HELMET"], [4, 250, "RECOMBOBULATOR_3000"], [5, 500, "WITHER_LEGGINGS"], [6, 750, "WITHER_CHESTPLATE"]] }
+ },
  "heads": {
   "GOLD_BONZO_HEAD": {
    "boss": "Bonzo",

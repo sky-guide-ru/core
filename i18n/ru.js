@@ -67,17 +67,6 @@ export function translateLoreLine(line) {
     .replace(/This item can be reforged!/, 'Этот предмет можно перековать!');
 }
 
-// Форматирование чисел по-русски: 1,2 млн, 3,4 млрд
-export function fmtCoins(n) {
-  if (n == null || isNaN(n)) return '—';
-  const a = Math.abs(n);
-  const f = (v, u) => `${(n / v).toLocaleString('ru-RU', { maximumFractionDigits: v >= 1e6 ? 2 : 1 })} ${u}`;
-  if (a >= 1e9) return f(1e9, 'млрд');
-  if (a >= 1e6) return f(1e6, 'млн');
-  if (a >= 1e3) return f(1e3, 'тыс.');
-  return Math.round(n).toLocaleString('ru-RU');
-}
-
 // Склонение: plural(5, 'раз', 'раза', 'раз')
 export function plural(n, one, few, many) {
   const a = Math.abs(n) % 100, b = a % 10;

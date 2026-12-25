@@ -55,7 +55,7 @@ export function build(m, ctx) {
       'Essence — валюта для улучшений. Она не занимает места в инвентаре: лежит на счёте профиля, у каждого вида — свой (максимум 2 млрд каждого).',
       'Главное применение — звёзды на предметах (✪). Каждая звезда даёт +2% к статам предмета, а данжевым предметам внутри Catacombs — +10% за звезду. Обычно звёзд 5; броня Kuudra и оружие Crimson Isle за Crimson Essence получают их до 10, а Infernal — до 15.',
       'Второе применение — магазины Essence (Essence Shop): перки, которые покупаются один раз и действуют навсегда. Самые полезные — Forbidden-перки за Wither Essence: статы везде, не только в данже.',
-      'На Bazaar Essence покупается только с Catacombs 20. Исключение — Forest Essence: её можно купить сразу.',
+      'На Bazaar Essence покупается только с Catacombs 20. Исключения — Forest и Fossil Essence: их можно купить сразу.',
       'Звёзды ставят в меню Essence Crafting (NPC Malik). Звёзды остаются на предмете: продаёшь предмет — Essence уходит вместе с ним (и предмет со звёздами стоит дороже).',
   ];
   if (v1) { const st = essenceStatsView(ctx, e); sections.push({ kind: 'table', title: 'Essence в цифрах', columns: ['', ''], rows: st.facts, view: st }); }

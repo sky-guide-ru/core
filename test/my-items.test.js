@@ -42,6 +42,17 @@ test('без дела: бур и лук, заменённые лучшими, и
   assert.equal(r.totals.idle, 56e6 + 45e6 + 32e6);
 });
 
+test('без дела: оружие Dungeons своего класса не трогаем, чужого — спрашиваем; лук нужен любому классу', () => {
+  const idle = cls => {
+    const m = member({ inventory: [] }); // Terminator не с собой: Mosquito Shortbow ничем не заменён
+    if (cls) m.dungeons = { selectedClass: cls };
+    return myItems(m, o).idle.map(x => x.id);
+  };
+  assert.ok(!idle('mage').includes('YETI_SWORD'), 'Yeti Sword — оружие мага');
+  assert.ok(idle('archer').includes('YETI_SWORD'));
+  for (const cls of ['mage', 'archer', null]) assert.ok(!idle(cls).includes('MOSQUITO_BOW'), 'лук из лестницы не предлагаем');
+});
+
 test('без дела: Soulbound, сданное в Museum и вещи плана не советуем', () => {
   const m = member();
   m.inv.enderChest[0].lore = ['§8§l* Soulbound *', '§6§lLEGENDARY BOW'];

@@ -174,7 +174,7 @@ export const PRIORITY = [
   { shard: 'Flaming Spider', focus: 'combat', why: 'урон по паукам: Tarantula' },
   { shard: 'Flare', focus: 'combat', why: 'урон по огненным мобам: Inferno, Kuudra' },
   { shard: 'Inferno Demonlord', focus: 'combat', why: 'Bonus Attack Speed' },
-  { shard: 'Kraken', focus: 'combat', why: 'Vitality: сильнее лечение' },
+  { shard: 'Kraken', focus: 'combat', why: 'Vitality: запас для лечащих вещей' },
   { shard: 'Water Hydra', focus: 'fishing', why: 'Fishing Speed' },
   { shard: 'Bogged', focus: 'fishing', why: 'Sea Creature Chance' },
   { shard: 'Loch Emperor', focus: 'fishing', why: 'Fishing Wisdom' },
