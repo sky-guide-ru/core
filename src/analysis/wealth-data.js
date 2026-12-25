@@ -103,6 +103,4 @@ export const POWER_STONES = [
   { power: "Healthy", stone: "VITAMIN_DEATH", stoneName: "Vitamin Death", rarity: "LEGENDARY", req: "Combat Skill 30", stats: {"Health": 323.97}, unique: {"Health": 200.0} },
 ];
 
-// Что даёт одно очко Stats Tuning (1 очко на каждые 10 Accessory Power)
-export const TUNING_PER_POINT = { health: 5, defense: 1, walk_speed: 1.5, strength: 1, critical_damage: 1, critical_chance: 0.2, intelligence: 2 };
 export const TUNING_RU = { health: 'Health', defense: 'Defense', walk_speed: 'Speed', strength: 'Strength', critical_damage: 'Crit Damage', critical_chance: 'Crit Chance', attack_speed: 'Attack Speed', intelligence: 'Intelligence' };

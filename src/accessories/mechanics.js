@@ -8,7 +8,8 @@ import { noMarket } from '../guides/catalog-kit.js';
 import { guideCtx, linkTiles } from '../guides/index.js';
 import { collTier } from '../collections/index.js';
 import { powerScale, maxwellAnalysis } from '../analysis/maxwell.js';
-import { TUNING_PER_POINT, TUNING_RU } from '../analysis/wealth-data.js';
+import { TUNING_RU } from '../analysis/wealth-data.js';
+import { TUNING_PER_POINT } from '../catalog/tuning.js';
 
 export const AP_BY_RARITY = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22, SPECIAL: 3, VERY_SPECIAL: 5 };
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'SPECIAL', 'VERY_SPECIAL'];
@@ -83,7 +84,7 @@ export function tuningView(ctx, mx) {
   const spent = new Map((mx?.tuning?.dist || mx?.dist || []).map(d => [d.key, d.points]));
   return {
     type: 'tiles', size: 'sm',
-    items: Object.entries({ ...TUNING_PER_POINT, attack_speed: 0.3 }).map(([k, per]) => {
+    items: Object.entries(TUNING_PER_POINT).map(([k, per]) => {
       const pts = n(spent.get(k));
       return {
         key: k, name: TUNING_RU[k] || k, value: tx`+${one(per)}`, sub: tx`за одно очко`,
@@ -152,7 +153,7 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
   const m = member || { guest: true, inv: {} };
   const ctx = guideCtx(m, analysis, deps);
   const guest = hidden(ctx);
-  const mx = maxwellAnalysis(m, { power: analysis?.power, constants: deps.constants });
+  const mx = maxwellAnalysis(m, { power: analysis?.power, constants: deps.constants, items: deps.items, kit: guest ? null : ctx.adv?.kit?.() });
   const sections = [];
   const add = (tab, sec, view) => { if (view) sections.push({ tab, ...sec, view }); else if (sec.rows?.length || sec.text) sections.push({ tab, ...sec }); };
 
@@ -166,8 +167,9 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
   const tv = tuningView(ctx, mx);
   sections.push({
     tab: 'tuning', kind: 'table', news: 'tuning', title: 'Tuning Points',
-    note: tx`Каждые 10 Accessory Power дают 1 Tuning Point, ещё по одному — Accessory Enrichment на Legendary и Mythic аксессуарах. Очки бесплатно перекладываются у Maxwell.${!guest && mx?.tuning ? tx` У тебя ${mx.tuning.points}${mx.tuning.spent > 0 ? tx`, свободно ${mx.tuning.free}` : ''}. ${mx.tuning.advice}` : ''}`,
+    note: tx`Каждые 10 Accessory Power дают 1 Tuning Point, ещё по одному — Accessory Enrichment на Legendary и Mythic аксессуарах. Очки бесплатно перекладываются у Maxwell.${!guest && mx?.tuning ? tx` У тебя ${mx.tuning.points}${mx.tuning.spent > 0 ? tx`, свободно ${mx.tuning.free}` : ''}.${mx.tuning.plan ? ' Раскладки под твоё оружие — ниже.' : tx` ${mx.tuning.advice}`}` : ''}`,
     columns: ['Стат', 'За одно очко'], rows: tv.items.map(t => [t.name, t.value]), view: tv,
+    ...(!guest && mx?.tuning?.plan ? { tuning: mx.tuning.plan } : {}),
   });
 
   const sv = slotsView(ctx);

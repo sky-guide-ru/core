@@ -7,7 +7,7 @@ import { combatBonus, meleeHitsPerSecond, expectedHit, meleeHit, enchantBonus } 
 import { hitGain, powerBase } from '../calc/power.js';
 import { itemStats, tuningPoints } from '../calc/stats.js';
 import { plural } from './gathering-util.js';
-import { TUNING_PER_POINT } from '../analysis/wealth-data.js';
+import { TUNING_PER_POINT } from '../catalog/tuning.js';
 import { card, STAGES, STAGE_RU, stageOf } from './catalog-kit.js';
 import { itemAccess } from '../calc/item-access.js';
 import { ROLE_ARMOR, classWeaponPath, KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';

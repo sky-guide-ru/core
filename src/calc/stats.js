@@ -1,3 +1,4 @@
+import { TUNING_PER_POINT, TUNING_AP_PER_POINT, TUNING_PER_ENRICHMENT } from '../catalog/tuning.js';
 import { tx } from '../../i18n/msg.js';
 import { petStatParts } from '../catalog/combat-effects.js';
 import { petTier } from '../lib/pet-lore.js';
@@ -118,13 +119,18 @@ export function powerStats(power, mp) {
   return { stats, unique, multiplier: mult };
 }
 
-/** Прибавка за одно очко Tuning (меню Maxwell). attack_speed — по памяти, проверить */
-export const TUNING = { health: 5, defense: 1, walk_speed: 1.5, strength: 1, critical_damage: 1, critical_chance: 0.2, attack_speed: 0.3, intelligence: 2 };
-const TUNING_KEY = { health: 'health', defense: 'defense', walk_speed: 'speed', strength: 'strength', critical_damage: 'crit_damage', critical_chance: 'crit_chance', attack_speed: 'attack_speed', intelligence: 'intelligence' };
+/** Прибавка за одно очко Tuning (меню Maxwell) — справочник, catalog/tuning.js */
+export const TUNING = TUNING_PER_POINT;
+export const TUNING_KEY = { health: 'health', defense: 'defense', walk_speed: 'speed', strength: 'strength', critical_damage: 'crit_damage', critical_chance: 'crit_chance', attack_speed: 'attack_speed', intelligence: 'intelligence' };
+
+/** Раскладка Tuning из API: { slot_0: { health: 10, ... }, highest_unlocked_slot } → { health: 10, ... } (шаблон slot_0) */
+export const tuningSlot = tuning => tuning?.slot_0 || tuning || {};
+/** Сколько очков Tuning уже вложено */
+export const tuningSpent = tuning => Object.entries(tuningSlot(tuning)).reduce((s, [k, v]) => s + (TUNING[k] && typeof v === 'number' && v > 0 ? v : 0), 0);
 
 /** Tuning: в API лежит { slot_0: { health: 10, ... }, highest_unlocked_slot } — берём активный слот */
 export function tuningStats(tuning) {
-  const slot = tuning?.slot_0 || tuning || {};
+  const slot = tuningSlot(tuning);
   const out = {};
   for (const [k, v] of Object.entries(slot)) if (TUNING[k] && Number(v) > 0) out[TUNING_KEY[k]] = TUNING[k] * Number(v);
   return out;
@@ -199,12 +205,22 @@ export function petStatBoost(pet) {
 
 // ---------- Очки Tuning ----------
 
-/** Очки Tuning: 1 за каждые 10 Accessory Power и 1 за каждый аксессуар с Accessory Enrichment (меню Stats Tuning) */
+/**
+ * Очки Tuning: 1 за каждые 10 Accessory Power и 1 за каждый аксессуар с Accessory Enrichment.
+ * Enrichment даёт очко, а не свой стат, с 0.27.3 (вики Changelog/2026/November_17; числа — справочник, catalog/tuning.js).
+ */
 export function tuningPoints(member) {
-  // 1 очко на каждые 10 AP. Accessory Enrichment даёт только свой стат, очков Tuning не добавляет
-  // (игроки с полностью распределённым Tuning: потрачено ровно AP/10)
   const mp = member?.magicalPower || 0;
-  return Math.floor(mp / 10);
+  return Math.floor(mp / TUNING_AP_PER_POINT) + enrichedAccessories(member) * TUNING_PER_ENRICHMENT;
+}
+
+/** Сколько разных аксессуаров в Accessory Bag с Accessory Enrichment (повтор одного id считается один раз, как и сам аксессуар) */
+export function enrichedAccessories(member) {
+  const ids = new Set();
+  for (const it of member?.inv?.talismans || []) {
+    if (it?.id && (it.enrichment || (it.upgrades || []).some(u => u?.kind === 'enrichment'))) ids.add(it.id);
+  }
+  return ids.size;
 }
 
 // ---------- Бонусы аксессуаров, которых нет в строках статов ----------

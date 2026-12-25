@@ -642,6 +642,10 @@
    ]
   ]
  },
+ "abilityScaling": {
+  "$comment": "Intelligence Scaling способностей магического оружия: урон × (1 + Intelligence/100 × scaling). Нет в API Hypixel, если способность даёт свиток",
+  "HYPERION": { "ability": "Wither Impact", "scaling": 0.3, "src": "вики hypixelskyblock.minecraft.wiki, Wither Scrolls: Wither Impact — Intelligence Scaling 0.3" }
+ },
  "accessoryPower": {
   "_comment": "Accessory Power, с которым вики советует идти на этаж Dungeons (floors) и брать оружие (weapons): совет гайдов, а не требование игры. Для F4, M1, M2, M4 и M6 своего числа у вики нет",
   "floors": {

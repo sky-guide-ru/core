@@ -7,5 +7,7 @@
  "Без камней доступны: {0}. Часть открывается с Combat 15. Powers из камней обычно сильнее.": "Available without stones: {0}. Some unlock at Combat 15. Powers from stones are usually stronger.",
  "Из открытых она сильнее всех: удар мечом примерно +{0}%.": "It is the strongest of your unlocked Powers: sword hit about +{0}%.",
  "Открой Power {0}": "Unlock Power {0}",
- "Удар мечом примерно +{0}% к нынешней силе. Нужно 9 {1}.": "Sword hit about +{0}% over your current Power. Needs 9 {1}."
+ "Удар мечом примерно +{0}% к нынешней силе. Нужно 9 {1}.": "Sword hit about +{0}% over your current Power. Needs 9 {1}.",
+ " У тебя {0}{1}.{2}": " You have {0}{1}.{2}",
+ " Раскладки под твоё оружие — ниже.": " Layouts for your weapon are below."
 }
