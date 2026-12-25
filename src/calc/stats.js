@@ -1,4 +1,7 @@
+import { TUNING_PER_POINT, TUNING_AP_PER_POINT, TUNING_PER_ENRICHMENT } from '../catalog/tuning.js';
 import { tx } from '../../i18n/msg.js';
+import { petStatParts } from '../catalog/combat-effects.js';
+import { petTier } from '../lib/pet-lore.js';
 // Лист статов игрока: из чего складываются Health, Strength, Crit Damage и остальные статы, с разбивкой по источникам.
 // Чистые функции: всё внешнее (NEU-константы) приходит параметром, так модуль легко проверять тестами.
 //
@@ -8,7 +11,7 @@ import { tx } from '../../i18n/msg.js';
 //    книгами и Hot Potato; серое число в скобках у данжевых вещей — значение внутри данжа);
 //  - Accessory Power: базовые статы силы × множитель от Accessory Power (29.97 · ln(1 + 0.0019·AP)^1.2), плюс уникальный бонус;
 //  - Tuning у Maxwell (1 очко на 10 AP);
-//  - питомец (NEU petnums по уровню);
+//  - питомец (NEU petnums по уровню) и вещь, которую он держит (справочник, catalog/combat-effects.js);
 //  - скиллы и слееры (NEU bonuses.json);
 //  - SkyBlock Level: +5 Health за уровень, +1 Strength за каждые 5 уровней;
 //  - Bestiary (+1 Health за этап), песни Melody's Harp (Intelligence), бонусы аксессуаров из строки «Current Bonus».
@@ -116,13 +119,18 @@ export function powerStats(power, mp) {
   return { stats, unique, multiplier: mult };
 }
 
-/** Прибавка за одно очко Tuning (меню Maxwell). attack_speed — по памяти, проверить */
-export const TUNING = { health: 5, defense: 1, walk_speed: 1.5, strength: 1, critical_damage: 1, critical_chance: 0.2, attack_speed: 0.3, intelligence: 2 };
-const TUNING_KEY = { health: 'health', defense: 'defense', walk_speed: 'speed', strength: 'strength', critical_damage: 'crit_damage', critical_chance: 'crit_chance', attack_speed: 'attack_speed', intelligence: 'intelligence' };
+/** Прибавка за одно очко Tuning (меню Maxwell) — справочник, catalog/tuning.js */
+export const TUNING = TUNING_PER_POINT;
+export const TUNING_KEY = { health: 'health', defense: 'defense', walk_speed: 'speed', strength: 'strength', critical_damage: 'crit_damage', critical_chance: 'crit_chance', attack_speed: 'attack_speed', intelligence: 'intelligence' };
+
+/** Раскладка Tuning из API: { slot_0: { health: 10, ... }, highest_unlocked_slot } → { health: 10, ... } (шаблон slot_0) */
+export const tuningSlot = tuning => tuning?.slot_0 || tuning || {};
+/** Сколько очков Tuning уже вложено */
+export const tuningSpent = tuning => Object.entries(tuningSlot(tuning)).reduce((s, [k, v]) => s + (TUNING[k] && typeof v === 'number' && v > 0 ? v : 0), 0);
 
 /** Tuning: в API лежит { slot_0: { health: 10, ... }, highest_unlocked_slot } — берём активный слот */
 export function tuningStats(tuning) {
-  const slot = tuning?.slot_0 || tuning || {};
+  const slot = tuningSlot(tuning);
   const out = {};
   for (const [k, v] of Object.entries(slot)) if (TUNING[k] && Number(v) > 0) out[TUNING_KEY[k]] = TUNING[k] * Number(v);
   return out;
@@ -154,33 +162,11 @@ export function sbLevelStats(level) {
   return lv > 0 ? { health: 5 * lv, strength: Math.floor(lv / 5) } : {};
 }
 
-const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
-
-/** Статы питомца из NEU petnums с линейной интерполяцией между уровнями */
-export function petStats(pet, petnums) {
-  if (!pet || !petnums) return {};
-  let tier = pet.tier;
-  // Tier Boost поднимает редкость на ступень
-  if (pet.heldItem === 'PET_ITEM_TIER_BOOST') tier = PET_TIERS[Math.min(PET_TIERS.indexOf(tier) + 1, PET_TIERS.length - 1)];
-  const table = petnums[pet.type]?.[tier];
-  if (!table) return {};
-  const lv = Object.keys(table).map(Number).filter(n => !Number.isNaN(n)).sort((a, b) => a - b);
-  if (!lv.length) return {};
-  const level = pet.level || 1;
-  let nums;
-  if (level <= lv[0]) nums = table[lv[0]].statNums || {};
-  else if (level >= lv[lv.length - 1]) nums = table[lv[lv.length - 1]].statNums || {};
-  else {
-    const hi = lv.find(n => n >= level), lo = lv[lv.indexOf(hi) - 1], t = (level - lo) / (hi - lo);
-    const a = table[lo].statNums || {}, b = table[hi].statNums || {};
-    nums = {};
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) nums[k] = (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * t;
-  }
-  const out = {};
-  for (const [k, v] of Object.entries(nums)) {
-    const key = k === 'BONUS_ATTACK_SPEED' ? 'attack_speed' : k.toLowerCase();
-    out[key] = (out[key] || 0) + v;
-  }
+/** Статы питомца на его уровне (NEU petnums, Tier Boost поднимает редкость) вместе с вещью, которую он держит; owner — игрок (Gold Collection для Golden Dragon) */
+export function petStats(pet, petnums, owner) {
+  const { own, held } = petStatParts(pet, petnums, owner);
+  const out = { ...own };
+  add(out, held);
   return out;
 }
 
@@ -212,20 +198,29 @@ export const BOOSTED = ['health', 'defense', 'strength', 'speed', 'crit_chance',
 /** Доля прибавки ко всем статам от перка питомца (0.1 = +10%) */
 export function petStatBoost(pet) {
   if (!pet) return 0;
-  let tier = pet.tier;
-  if (pet.heldItem === 'PET_ITEM_TIER_BOOST') tier = PET_TIERS[Math.min(PET_TIERS.indexOf(tier) + 1, PET_TIERS.length - 1)];
+  const tier = petTier(pet);
   if (pet.type === 'ENDER_DRAGON' && (tier === 'LEGENDARY' || tier === 'MYTHIC')) return 0.001 * (pet.level || 1);
   return 0;
 }
 
 // ---------- Очки Tuning ----------
 
-/** Очки Tuning: 1 за каждые 10 Accessory Power и 1 за каждый аксессуар с Accessory Enrichment (меню Stats Tuning) */
+/**
+ * Очки Tuning: 1 за каждые 10 Accessory Power и 1 за каждый аксессуар с Accessory Enrichment.
+ * Enrichment даёт очко, а не свой стат, с 0.27.3 (вики Changelog/2026/November_17; числа — справочник, catalog/tuning.js).
+ */
 export function tuningPoints(member) {
-  // 1 очко на каждые 10 AP. Accessory Enrichment даёт только свой стат, очков Tuning не добавляет
-  // (игроки с полностью распределённым Tuning: потрачено ровно AP/10)
   const mp = member?.magicalPower || 0;
-  return Math.floor(mp / 10);
+  return Math.floor(mp / TUNING_AP_PER_POINT) + enrichedAccessories(member) * TUNING_PER_ENRICHMENT;
+}
+
+/** Сколько разных аксессуаров в Accessory Bag с Accessory Enrichment (повтор одного id считается один раз, как и сам аксессуар) */
+export function enrichedAccessories(member) {
+  const ids = new Set();
+  for (const it of member?.inv?.talismans || []) {
+    if (it?.id && (it.enrichment || (it.upgrades || []).some(u => u?.kind === 'enrichment'))) ids.add(it.id);
+  }
+  return ids.size;
 }
 
 // ---------- Бонусы аксессуаров, которых нет в строках статов ----------
@@ -333,7 +328,7 @@ export function statSheet(member, o = {}) {
   push('tuning', 'Tuning (Maxwell)', tuningStats(member?.tuning));
 
   const pet = o.pet !== undefined ? o.pet : (member?.pets || []).find(p => p.active) || null;
-  if (pet) push(tx`pet:${pet.type}`, tx`Питомец ${pet.type} (${pet.tier}, ур. ${pet.level})`, petStats(pet, neu.petnums));
+  if (pet) push(tx`pet:${pet.type}`, tx`Питомец ${pet.type} (${pet.tier}, ур. ${pet.level})`, petStats(pet, neu.petnums, member));
 
   const bonus = neu.bonuses?.bonus_stats || {};
   const skills = {};

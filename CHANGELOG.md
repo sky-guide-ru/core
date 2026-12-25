@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.139
+## 0.5.140
 - catalog/data/gear-enchant-facts: у Growth и Protection `stat` и `perLevel` — сколько Health и Defense даёт уровень на вещь (вики Growth_Enchantment и Protection_Enchantment, раздел Ability: +15…105 Health, +4…30 Defense). Числа совпадают со старой таблицей `wiki/data/enchant-effects.json` — она записана в docs/code-map.md как старый дубль, тест следит, чтобы не разошлись.
 - catalog/data/armor-facts `setStats` + catalog/armor `SET_STATS`: бонусы сетов, которые меняют живучесть, — Old Blood у Old Dragon (+10 Health за уровень Growth, +2 Defense за уровень Protection; вики Old_Dragon_Armor, Enchantment Buffs) и Superior Blood (+5% ко всем статам; вики Superior_Dragon_Armor).
 - catalog/data/armor-facts `classes.*.armorAlt` + catalog/armor `CLASS_GEAR_FACTS[].armorAlt`: сеты, которые вики советует классу наравне с сетом пути — танку Holy Dragon вместо Old Dragon (Tank Guide), лекарю Superior Dragon вместо Strong Dragon и Necromancer Lord вместо Shadow Assassin (Healer Guide); пятое поле — путь класса (`ehp` — путь живучести лекаря; Strong Dragon и Shadow Assassin по вики «can be used for both routes»). `classes.tank.clearWith`: в сетах каких классов танк зачищает (Tank Guide: Berserk, Archer или Mage).
@@ -20,6 +20,19 @@
 - advisor gear `armorChoice` (новое; `armorSkips` из него): какие сеты совет пропустил и какой выбрал; plan/view `offClass` не прячет выбранный советом сет чужого класса (Ironman-лекарь в Unstable Dragon) — совет и «Путь» сходятся.
 - advisor gear: «Путь живучести (EHP): у тебя есть Necromancer Lord Armor (с F6), до него — Superior Dragon Armor» (`routeOf` отдаёт свой сет пути); Superior Blood — «+5% к боевым статам» (вики Superior_Dragon_Armor: «Increases all Combat stats by 5%»).
 - Новости «Танку: Old Dragon Armor на босса», «Лекарю: Necromancer Lord Armor» и «Ironman: броня, которую можно добыть» с переводом.
+
+## 0.5.139
+Куда вложить Tuning Points: три раскладки под оружие игрока. Факты — вики Maxwell, Stats Tuning, Changelog/2026/November_17 (0.27.3), Attack Speed, Wither Scrolls.
+- calc/tuning-plan `tuningPlan`, `tuningPlanLine`: раскладки «Больше урона / Баланс / Живучесть» под лук, меч и магию; оружие по классу Dungeons, без Slayer-оружия (лестницы catalog/gear); жадно по приросту урона или EHP, Attack Speed — порциями до следующей ступени паузы; баланс подстраивается под ступень Attack Speed; блок «уже на пределе». Расчёт — kit.js `comboStats`/`fight`, damage.js `abilityHit`, новой формулы урона нет.
+- advisor economy: шаг `mp-tuning` с полем `tuning` для сайта и `mp-tuning-shift` «Переложи Tuning Points» (та же доля в живучесть, ≥3% урона или EHP). Вкладка Tuning Points в «Аксессуарах» — `maxwellAnalysis().tuning.plan`.
+- calc/stats `tuningPoints`: +1 очко за каждую Accessory Enrichment (вики, 0.27.3: «Enrichments now simply give +1 Tuning Point»); `tuningSlot`, `tuningSpent`.
+- Справочник: feature-facts `tuning` (за очко, 1 очко за 10 Accessory Power, +1 за Enrichment, шаблоны: первый бесплатно, далее 10 000 Bits) и catalog/tuning.js; armor-facts `abilityScaling` (Hyperion, Wither Impact — Intelligence Scaling 0.3) и `abilityScalingOf`. Убран дубль `TUNING_PER_POINT` в analysis/wealth-data.
+
+## 0.5.138
+Статы питомца вместе с вещью, которую он держит, и темп стрельбы Shortbow. Факты — тексты вещей и petnums NEU, вики (Golden Dragon Pet, Tier Boost, Bonus Attack Speed).
+- catalog/data/pet-facts `heldItems` (23 вещи: Crochet Tiger Plushie +35 Attack Speed, Minos Relic +33,3% ко всем статам питомца, Antique Remedies +80% к его Strength…) и `combat` (Shining Scales у Golden Dragon, Tyrant у T-Rex); catalog/combat-effects `petStatParts`. Раньше вещь на питомце в статы не входила ни на «Обзоре», ни в расчёте боя.
+- lib/pet-lore `petNumbers`, `petTier`: числа питомца по уровню и Tier Boost в одном месте (были в трёх: calc/stats, market/activity-stats, analysis/pet-score). Golden, Jade и Rose Dragon: статы растут с 101 по 200 уровень, до 100-го их нет; карточка вики показывает взрослого дракона.
+- calc/kit `bowProps`: пауза Shortbow — из карточки предмета. В лоре своей вещи она уже ускорена, и Attack Speed засчитывался дважды.
 
 ## 0.5.137
 - analysis/obtain, способ «Kat» (`katPlan`, `katLadder`, `whereRu`): с какой редкости начать — самый дешёвый путь целиком: своя редкость, рынок, NPC, крафт или дроп плюс все ступени Kat до нужной (монеты и предметы по ценам дерева). Запас игрока у каждого старта один на весь его путь (питомец, ступени снизу вверх, последняя ступень: 40 Enchanted Ender Pearl не закрывают и 16, и 32), старты сравниваются по тому, сколько докупить; своя редкость — в цене по рынку и в «из своих запасов» один раз (раньше вычиталась дважды: «докупить на» занижено, Kat ошибочно «Дешевле всего» у Pig Epic, Spirit Legendary и др.). Цена способа — весь путь (`total` = старт + ступени + последняя); раньше считалась только последняя ступень и цена нужной редкости на аукционе, а без неё Kat выглядел дешевле, чем есть. Цены нет ни у одного старта (купоны, дроп) — ближайшая добываемая редкость, `total: null`. В шаге: «Начни с Common: NPC Miria за 20× Miria's Coupon (нужно: Miria Milestone I). Дальше Kat по одной редкости (~…): Uncommon — …», «Где взять» для материалов, которых нет у игрока и на рынке; отдельный шаг «Нужен Taming N» с уровнем игрока (справочник: `req` способа kat, pet-facts `katTaming`). Ступени вики одним способом (pet-facts `katChains`) — «Epic за 3 шага».

@@ -1,0 +1,21 @@
+{
+ "Меч": "Sword",
+ "Crit Chance {0}%: {1} делит его на {2}, выходит {3}%: крит уже в каждом выстреле.{4}": "Crit Chance {0}%: {1} divides it by {2}, that leaves {3}%: every shot already crits.{4}",
+ " Излишек нужен только для Mega Critical Hit от Overload, и очко там почти ничего не даёт.": " The excess only feeds Mega Critical Hits from Overload, and a point there gives almost nothing.",
+ "Crit Chance {0}%: выше 100% {1} не помогает.": "Crit Chance {0}%: above 100% does not help {1}.",
+ "Attack Speed {0}%: пауза между выстрелами {1} уже самая короткая.": "Attack Speed {0}%: the pause between {1} shots is already the shortest.",
+ "Attack Speed {0}%: удары уже самые частые, больше не нужно.": "Attack Speed {0}%: hits are already as frequent as they get.",
+ "{0} бьёт способностью: её урон растёт от Intelligence, а Strength и криты ей не помогают.": "{0} hits with its ability: its damage scales with Intelligence, Strength and crits do not help it.",
+ "{0} очков в Attack Speed сокращают паузу между выстрелами: {1} → {2} в секунду.": "{0} points in Attack Speed shorten the pause between shots: {1} → {2} per second.",
+ "{0} очков в Attack Speed дают больше ударов в секунду: {1} → {2}, если бить без пауз.": "{0} points in Attack Speed give more hits per second: {1} → {2}, if you hit without pauses.",
+ "{0} вместо {1} дал бы +{2}: его у тебя больше ({3} против {4} {5}), а урон растёт от их произведения, поэтому выгоднее докладывать меньший.": "{0} instead of {1} would give +{2}: you already have more of it ({3} vs {4} {5}), and damage grows from their product, so adding to the smaller one pays more.",
+ "Strength и Crit Damage растят урон через произведение, поэтому очки делятся между ними, пока они не сравняются.": "Strength and Crit Damage raise damage through their product, so points are split between them until they even out.",
+ "{0} дал бы только +{1} EHP: при твоих {2} Defense и {3} Health очко в {4} выгоднее.": "{0} would give only +{1} EHP: with your {2} Defense and {3} Health a point in {4} pays more.",
+ "Половина в урон, половина в живучесть: если урона хватает, а в Dungeons часто умираешь.": "Half into damage, half into survivability: if your damage is enough but you often die in Dungeons.",
+ "{0} в {1}": "{0} in {1}",
+ "{0}: EHP примерно +{1}": "{0}: EHP about +{1}",
+ "{0}: урон {1} примерно +{2}": "{0}: {1} damage about +{2}",
+ " Излишек нужен только для Mega Critical Hit от Overload, в расчёт он не входит.": " The excess only feeds Mega Critical Hits from Overload, which the numbers do not include.",
+ "{0} очков в Attack Speed дают больше ударов в секунду: {1} → {2}, если бить левой кнопкой без пауз.": "{0} points in Attack Speed give more hits per second: {1} → {2}, if you left-click without pauses.",
+ "{0}: урон способности {1} растёт от Intelligence": "{0}: {1} ability damage scales with Intelligence"
+}
