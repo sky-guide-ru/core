@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { buildGuide } from '../src/guides/index.js';
 import { levelUnlocks, tierDrops, spawnedMobs, stagesView, dropUses, dropUsesBy } from '../src/guides/catalog-kit.js';
 import { ownercatMember, PRICES } from './fixtures/ownercat.js';
@@ -122,4 +123,81 @@ test('гайд Revenant: «Куда идёт дроп» по материала�
   const mine = moneyView(ctx, { rows, tier: 2, questCost: 1000, mf: 100, mine: true, compare: { rows, tier: 2, questCost: 0 } });
   assert.match(mine.head[0].value, /41,2/);
   assert.equal(mine.head.length, 5); // дроп, квест, чистыми, сравнение с другим тиром, Magic Find
+});
+
+// ---------- «Что надеть» и шаги по своим вещам: оружие — тексты игры (NEU), броня — с нужными числами ----------
+const LORE = JSON.parse(fs.readFileSync(new URL('./fixtures/neu-combat.json', import.meta.url))).weapons;
+const NAME = { HEARTFIRE_DAGGER: 'Pyrochaos Dagger', HEARTMAW_DAGGER: 'Deathripper Dagger', REAPER_SWORD: 'Reaper Falchion', ASPECT_OF_THE_DRAGON: 'Aspect of the Dragons' };
+const BLADE = id => ({ id, uuid: id, name: NAME[id] || id, lore: LORE[id] || LORE.HEARTMAW_DAGGER, enchants: {} });
+const WEAR = ([health, defense, strength, crit]) => ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS']
+  .map(s => ({ id: `TEST_${s}`, name: `Test ${s}`, lore: [`§7Health: §a+${health}`, `§7Defense: §a+${defense}`, `§7Strength: §c+${strength}`, `§7Crit Damage: §c+${crit}%`, `§6§lLEGENDARY ${s}`] }));
+function hunter(key, slayer, weapons, o = {}) {
+  const done = { zombie: 2, spider: 2, wolf: 4, enderman: 3 }; // победы, которые открывают следующего босса
+  return {
+    skills: { combat: { level: 50 } }, gameMode: o.mode || 'normal', pets: [], collections: {}, dungeons: { catacombs: { level: 30 }, floors: { 7: 1 } },
+    slayers: { ...Object.fromEntries(Object.entries(done).map(([k, t]) => [k, { level: 9, kills: { [t]: 9 } }])), [key]: { maxLevel: 9, xp: 1000, xpForNext: 20000, attempts: { ...slayer.kills }, ...slayer } },
+    inv: { armor: WEAR(o.stats || [300, 200, 50, 0]), equipment: [], wardrobeSets: [], equipmentSets: [], loadouts: [], inventory: weapons.map(BLADE), enderChest: [], backpacks: { 0: (o.owned || []).map(id => ({ id, name: id, lore: [], enchants: {} })) } },
+  };
+}
+const read = (key, m, deps = {}) => {
+  const g = buildGuide(`slayer-${key}`, m, {}, { priceOf: () => 0, ...deps }), part = t => g.sections.find(s => s.title.startsWith(t)), text = c => c?.text ?? c;
+  return { step: re => g.next.find(n => re.test(n.title)), wear: T => part('Что надеть').rows[T - 1].map(text), hints: part('Что улучшить'), daggers: part('Кинжалы')?.items, all: JSON.stringify([g.next, part('Что надеть'), part('Что улучшить'), part('Кинжалы')]) };
+};
+
+test('гайд слеера: бой длиннее срока босса — время и срок рядом, пройденные тиры без оценок', () => {
+  const g = read('wolf', hunter('wolf', { level: 6, kills: { 3: 10 } }, ['ASPECT_OF_THE_DRAGON']));
+  assert.deepEqual([g.wear(3)[1], g.wear(3)[5]], ['уже проходишь', '—']);
+  assert.equal(g.wear(4)[1], 'пока не потянуть', 'время боя сказано один раз — в последней колонке');
+  assert.match(g.wear(4)[5], /^урон: бой ~\d+ мин, а босс исчезает через 4 мин$/);
+  assert.match(g.step(/^T4 по твоим статам: пока не потянуть/).why, /не хватает урона.* По расчёту бой ~\d+ мин, а босс исчезает через 4 мин\./);
+  assert.match(g.step(/боссов T3$/).title, /6 → 7/, 'фармить — тир, который проходится');
+});
+
+test('гайд слеера: статов хватает, а попытки неудачные — дело в механиках, а не в вещах', () => {
+  const g = read('zombie', hunter('zombie', { level: 7, kills: { 3: 10, 4: 40 }, attempts: { 4: 40, 5: 6 } }, ['REAPER_SWORD'], { stats: [900, 400, 400, 200] }));
+  assert.match(g.wear(5)[1], /^тяжело · бой ~\d+ с$/);
+  assert.equal(g.wear(5)[5], 'статов хватает, но побед 0 из 6 попыток: разбери механики босса');
+  const s = g.step(/^T5: статов хватает, разбери механики/);
+  assert.match(s.why, /^На T5 пока побед 0 из 6 попыток\..*TNT/, 'и какие механики — из таблицы тиров');
+  assert.match(g.hints.note, /^Статов на T5 хватает, дело в механиках босса/);
+  assert.match(g.step(/боссов T4$/).why, /T4 даёт 500/);
+});
+
+test('гайд Blaze: не хватает одного кинжала из пары — сказано какого, для каждого тира', () => {
+  const prices = { MAWDUST_DAGGER: 1e6, BURSTMAW_DAGGER: 9e6, HEARTMAW_DAGGER: 4e7 }, deps = { priceOf: id => prices[id] || 0, itemName: id => ({ MAWDUST_DAGGER: 'Twilight Dagger', BURSTMAW_DAGGER: 'Mawdredge Dagger', HEARTMAW_DAGGER: 'Deathripper Dagger' })[id] || id };
+  const one = read('blaze', hunter('blaze', { level: 7, kills: { 1: 10 } }, ['HEARTFIRE_DAGGER', 'ASPECT_OF_THE_DRAGON']), deps);
+  assert.match(one.wear(2)[1], /^нет второго кинжала · с ним: /);
+  assert.equal(one.wear(2)[3], 'Pyrochaos Dagger и Twilight Dagger (Blaze 2)');
+  assert.match(one.wear(4)[5], /^сначала Deathripper Dagger: ~40 млн/);
+  assert.ok(one.step(/^Возьми второй кинжал: Twilight Dagger$/));
+  assert.deepEqual(one.daggers.map(d => [d.current, d.text.at(-1).match(/Не хватает ([A-Z]\w+)/)?.[1]]), [[true, 'Twilight'], [true, 'Mawdredge'], [true, 'Deathripper']]);
+  // пара из разных ступеней тоже пара: младшие не нужны, а до T4 не хватает только старшего
+  const mixed = read('blaze', hunter('blaze', { level: 7, kills: { 1: 10 } }, ['HEARTFIRE_DAGGER', 'BURSTMAW_DAGGER']), deps);
+  assert.ok(!mixed.step(/^Возьми/) && !/нет (пары|второго)/.test(mixed.wear(2)[1]));
+  assert.deepEqual(mixed.daggers.map(d => d.done), [true, true, false]);
+  // до 2 уровня кинжалы в руки не взять
+  const early = read('blaze', hunter('blaze', { level: 1, kills: { 1: 5 } }, ['ASPECT_OF_THE_DRAGON']), deps);
+  assert.ok(early.step(/^На 2 уровне возьми Firedust и Twilight Dagger$/));
+  assert.deepEqual(early.daggers.map(d => d.current), [false, false, false]);
+});
+
+test('гайд слеера без рынка (Ironman): цен и Auction House нет, вместо них — как добыть', () => {
+  const recipe = { kind: 'craft', output: 'REAPER_CHESTPLATE', inputs: [{ id: 'REVENANT_CHESTPLATE', count: 1 }, { id: 'REVENANT_VISCERA', count: 64 }], req: 'Requires: Zombie Slayer 7' };
+  const cat = { ...CAT, items: { ...CAT.items, REAPER_CHESTPLATE: { id: 'REAPER_CHESTPLATE', name: 'Reaper Chestplate', kind: 'armor', set: 'REAPER', rarity: 'LEGENDARY', sources: ['c5'], labels: st('late') } }, sources: { ...CAT.sources, c5: recipe } };
+  const neu = (id, name, o = {}) => [id, { id, name, nameEn: name, lore: [], ...o }];
+  const items = new Map([neu('REVENANT_CHESTPLATE', 'Revenant Chestplate'), neu('REVENANT_VISCERA', 'Revenant Viscera'),
+    neu('REAPER_CHESTPLATE', 'Reaper Chestplate', { crafttext: 'Requires: Zombie Slayer 7', recipe: { B2: 'REVENANT_CHESTPLATE:1', C2: 'REVENANT_VISCERA:64' } })]);
+  const deps = { priceOf: () => 1e6, catalog: cat, items }, sl = { level: 7, kills: { 3: 10, 4: 40 } };
+  const iron = read('zombie', hunter('zombie', sl, ['REAPER_SWORD'], { mode: 'ironman' }), deps), normal = read('zombie', hunter('zombie', sl, ['REAPER_SWORD']), deps);
+  assert.match(normal.step(/^Уже открыто 7 уровнем/).why, /^Цена на рынке: .*1 млн/);
+  const s = iron.step(/^Уже открыто 7 уровнем/);
+  assert.match(s.why, /Reaper Chestplate — скрафтить: .*Revenant Viscera ×64 \(нужно: Zombie Slayer 7\)/);
+  assert.ok(!s.cost && !/рынк/.test(s.why));
+  assert.ok(normal.hints.items.some(i => /~1 млн/.test(i.title)) && !iron.hints.items.some(i => /~|млн/.test(i.title)), 'в подсказках тоже');
+  const blaze = read('blaze', hunter('blaze', { level: 3, kills: { 1: 10 } }, ['ASPECT_OF_THE_DRAGON'], { mode: 'ironman' }), deps);
+  assert.ok(!/Auction House|за пару/.test(blaze.all));
+  // Revenant Chestplate уже ушла в Reaper Chestplate: взять её «заново» не предлагаем
+  assert.ok(normal.step(/^Уже открыто 5 уровнем: .*Revenant Chestplate/));
+  const has = read('zombie', hunter('zombie', sl, ['REAPER_SWORD'], { owned: ['REAPER_CHESTPLATE'] }), deps);
+  assert.ok(!has.step(/^Уже открыто 5 уровнем: .*Revenant Chestplate/));
 });

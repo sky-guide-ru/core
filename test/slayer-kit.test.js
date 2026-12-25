@@ -140,6 +140,39 @@ test('Blaze T2 без кинжала: расчёт с парой кинжало�
   assert.deepEqual(daggersFor(3, has('STARRED_X', 'BURSTFIRE_DAGGER', 'HEARTMAW_DAGGER'), 6).need, []);
 });
 
+test('время боя словами: секунды, минуты и срок босса', () => {
+  assert.deepEqual([12, 89, 95, 1500, 4000, Infinity].map(fightText), ['бой ~12 с', 'бой ~89 с', 'бой ~2 мин', 'бой ~25 мин', 'бой больше получаса', 'бой больше получаса']);
+  const late = (ttk, limit = 240) => lateText({ late: true, ttk, limit });
+  assert.deepEqual([late(287), late(300), late(900), late(5000, 180)],
+    ['бой ~4 мин 50 с, а босс исчезает через 4 мин', 'бой ~5 мин, а босс исчезает через 4 мин', 'бой ~15 мин, а босс исчезает через 4 мин', 'бой больше получаса, а босс исчезает через 3 мин']);
+  assert.equal(lateText({ late: false, ttk: 100, limit: 240 }), null);
+  assert.equal(lateText(null), null);
+});
+
+test('совет по слееру: тир, который не уложить в срок босса, не зовём «попробовать», хоть опыта и впятеро больше', () => {
+  const step = (weapon, wolf) => { const m = member({ slayers: { spider: { level: 7, kills: { 2: 9 } }, wolf: { level: 6, maxLevel: 9, name: 'Sven Packmaster', ru: 'Wolf', xp: 40000, xpForNext: 100000, ...wolf } } }); m.inv.inventory = [weapon]; const out = []; slayerRules(makeCtx(m, null, null, {}), s => out.push(s)); return out.find(s => s.id === 'slayer-wolf'); };
+  const slow = step(sword('WEAK_SWORD', 300), { kills: { 3: 10 }, attempts: { 3: 10 } });
+  assert.match(slow.title, /боссов T3$/);
+  assert.match(slow.why, / T4 даёт в 5 раз больше опыта за босса, но бой (~|больше).*, а босс исчезает через 4 мин\./);
+  assert.ok(slow.how.some(h => /^Для T4 не хватает: урон \(бой/.test(h)), slow.how.join(' | '));
+  assert.doesNotMatch(slow.why, /Попробуй|ещё не проходил/);
+  // Soulcry и бонус Final Destination игрок включает сам: без них расчёт не сойдётся
+  const katana = { ...sword('ATOMSPLIT_KATANA', 700), lore: ['§7Damage: §c+700', '§6Ability: Soulcry §e§lRIGHT CLICK', '§7Gain §c+400 Ferocity §7against Endermen', '§7for §a4s§7.', '§8Mana Cost: §3200', '§8Soulflow Cost: §32', '§8Cooldown: §a4s', '§6§lLEGENDARY SWORD'] };
+  const m = member({ slayers: { wolf: { level: 7, kills: { 4: 9 } }, enderman: { level: 6, maxLevel: 9, name: 'Voidgloom Seraph', ru: 'Enderman', xp: 40000, xpForNext: 100000, kills: { 1: 1 } } } });
+  m.inv.inventory = [katana]; const out = []; slayerRules(makeCtx(m, null, null, {}), s => out.push(s));
+  assert.ok(out.find(s => s.id === 'slayer-enderman').how.some(h => /^В бою включай сам: Soulcry: ПКМ раз в 4 с, это 200 маны и 2 Soulflow/.test(h)), out.map(s => s.how.join(' | ')).join('\n'));
+});
+
+test('срок босса: пройденный тир и даже одна победа значат, что игрок успевает', () => {
+  const run = (kills, attempts = kills) => { const m = member({ slayers: { spider: { level: 7, kills: { 2: 9 } }, wolf: { level: 7, kills, attempts } } }); return slayerPlan(m, 'wolf', buildKit(m, {}), [5, 25, 100, 500, 1500]).tiers; };
+  const [fresh, once, solid] = [{ 1: 9 }, { 1: 9, 2: 9, 3: 9, 4: 1 }, { 1: 9, 2: 9, 3: 9, 4: 9 }].map(k => run(k));
+  assert.ok(fresh[3].late && fresh[3].ttk > 240, 'без побед расчёт говорит: не успеть');
+  assert.deepEqual([once[3].late, once[3].ttk], [false, 240], 'победа есть — бой уложился в срок');
+  assert.deepEqual([solid[3].verdict, solid[3].late, solid[3].ttk], ['proven', false, 240]);
+  // T5 оценивается от пройденного T4: во столько же раз быстрее голого расчёта
+  near(solid[4].ttk, fresh[4].best.f.ttk * 240 / fresh[3].best.f.ttk, 1e-6);
+});
+
 test('Blaze: победы на T4 засчитывают T2, даже если кинжалов не видно', () => {
   const m = member({ slayers: { enderman: { level: 7, kills: { 3: 10, 4: 50 } }, blaze: { level: 7, kills: { 1: 20, 2: 3, 3: 40, 4: 120 } } } });
   const p = slayerPlan(m, 'blaze', buildKit(m, {}), [5, 25, 100, 500]);

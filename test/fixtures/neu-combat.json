@@ -300,6 +300,32 @@
   ]
  },
  "petnums": {
+  "BLACK_CAT": {
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      0.2,
+      1,
+      1
+     ],
+     "statNums": {
+      "ATTACK_SPEED": 0.4,
+      "SPEED": 0.75
+     }
+    },
+    "100": {
+     "otherNums": [
+      20,
+      100,
+      100
+     ],
+     "statNums": {
+      "ATTACK_SPEED": 40,
+      "SPEED": 75
+     }
+    }
+   }
+  },
   "ENDER_DRAGON": {
    "EPIC": {
     "1": {
@@ -417,6 +443,84 @@
     }
    }
   },
+  "PIGMAN": {
+   "EPIC": {
+    "1": {
+     "otherNums": [
+      0.3,
+      0.4,
+      0.2
+     ],
+     "statNums": {
+      "FEROCITY": 0.05,
+      "DEFENSE": 0.5,
+      "STRENGTH": 0.5
+     }
+    },
+    "100": {
+     "otherNums": [
+      30,
+      40,
+      25
+     ],
+     "statNums": {
+      "FEROCITY": 5.0,
+      "DEFENSE": 50.0,
+      "STRENGTH": 50.0
+     }
+    }
+   },
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      0.3,
+      0.4,
+      0.2
+     ],
+     "statNums": {
+      "FEROCITY": 0.05,
+      "DEFENSE": 0.5,
+      "STRENGTH": 0.5
+     }
+    },
+    "100": {
+     "otherNums": [
+      30,
+      40,
+      25
+     ],
+     "statNums": {
+      "FEROCITY": 5.0,
+      "DEFENSE": 50.0,
+      "STRENGTH": 50.0
+     }
+    }
+   }
+  },
+  "SKELETON": {
+   "LEGENDARY": {
+    "1": {
+     "otherNums": [
+      0.8,
+      0.2
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 0.15,
+      "CRIT_DAMAGE": 0.3
+     }
+    },
+    "100": {
+     "otherNums": [
+      75,
+      20
+     ],
+     "statNums": {
+      "CRIT_CHANCE": 15,
+      "CRIT_DAMAGE": 30
+     }
+    }
+   }
+  },
   "TIGER": {
    "LEGENDARY": {
     "1": {
@@ -447,26 +551,32 @@
     }
    }
   },
-  "SKELETON": {
+  "TURTLE": {
    "LEGENDARY": {
     "1": {
      "otherNums": [
-      0.8,
-      0.2
+      3.3,
+      1.01,
+      0.25,
+      5.05
      ],
      "statNums": {
-      "CRIT_CHANCE": 0.15,
-      "CRIT_DAMAGE": 0.3
+      "DEFENSE": 100.5,
+      "HEALTH": 50.25,
+      "TRUE_DEFENSE": 0.15
      }
     },
     "100": {
      "otherNums": [
-      75,
-      20
+      30,
+      2.5,
+      25,
+      10
      ],
      "statNums": {
-      "CRIT_CHANCE": 15,
-      "CRIT_DAMAGE": 30
+      "DEFENSE": 150.0,
+      "HEALTH": 75.0,
+      "TRUE_DEFENSE": 15
      }
     }
    }

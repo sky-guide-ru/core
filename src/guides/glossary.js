@@ -205,9 +205,9 @@ export const GLOSSARY = {
     text: 'Щит Voidgloom Seraph снимается числом ударов, а не уроном: пока он стоит, урон по боссу почти не проходит. Поэтому быстрое оружие (Terminator, Atomsplit Katana) сбивает его лучше всего.',
   },
   attunement: {
-    names: ['аттюнмент', 'аттюнмента', 'аттюнментом', 'Attunement', 'Hellion Shield'], kind: 'mech', title: 'Hellion Shield и аттюнмент',
-    text: 'С T2 у Inferno Demonlord щит одного из четырёх цветов (Ashen, Spirit, Crystal, Auric). Урон режется на 99%, если аттюнмент кинжала не совпадает. Щит меняется каждые 8 ударов.',
-    how: ['Держи в руке кинжал блейз-слеера (Firedust/Twilight и выше).', 'Смотри на цвет щита и ПКМ кинжалом, пока цвет аттюнмента не совпадёт.'],
+    names: ['аттюнмент', 'аттюнмента', 'аттюнментом', 'Attunement', 'Hellion Shield'], kind: 'mech', title: 'Hellion Shield и Attunement',
+    text: 'С T2 у Inferno Demonlord щит одного из четырёх цветов (Ashen, Spirit, Crystal, Auric). Урон режется на 99%, если Attunement кинжала не совпадает. Щит меняется каждые 8 ударов.',
+    how: ['Возьми пару кинжалов Blaze Slayer: Firedust закрывает Ashen и Auric, Twilight — Spirit и Crystal.', 'Смотри на цвет щита и ПКМ кинжалом, пока цвет Attunement не совпадёт.'],
     items: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'],
   },
   slayer: {

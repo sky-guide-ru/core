@@ -94,7 +94,7 @@ export const SLAYER_INFO = {
     unlock: 'Нужен Voidgloom Seraph T3',
     tiers: [
       { hp: '2,5 млн', mech: 'Immolate: истинный урон каждую секунду; на 50% HP делится на Quazii и Typhoeus' },
-      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если аттюнмент кинжала не совпал; щит меняется каждые 8 ударов. С 50% HP Fire Pillars: сломай столб 8 ударами за 7 с' },
+      { hp: '10 млн', mech: 'Hellion Shield: урон режется на 99%, если Attunement кинжала не совпала; щит меняется каждые 8 ударов. С 50% HP Fire Pillars: сломай столб 8 ударами за 7 с' },
       { hp: '45 млн', mech: 'Демоны делятся дважды, на 2/3 и 1/3 HP. С 1/3 HP огненные ямы DDR Apocalypse (950 true damage в секунду); луч ROFLcopter у Quazii лечит его' },
       { hp: '150 млн', mech: 'Как T3, но ямы бьют на 2 865 в секунду; у Typhoeus огненный след (1 350 true damage)' },
     ],

@@ -135,7 +135,7 @@ function daggerSection(m, ctx) {
   const top = maxKilledTier(m.slayers?.blaze);
   // Ступень не нужна, если в обеих линейках есть кинжал сильнее (пара может быть смешанной) или её тир уже пройден
   const steps = daggerSteps(ctx.has, lvl), stronger = i => steps.every(s => s > i);
-  return { kind: 'steps', title: 'Кинжалы по тирам', note: 'С T2 урон проходит только кинжалами с нужной Attunement, поэтому нужна пара: одна закрывает Ashen и Auric, другая — Spirit и Crystal.',
+  return { kind: 'steps', title: 'Кинжалы по тирам', note: 'С T2 урон проходит только кинжалами с нужной Attunement, поэтому нужна пара: один закрывает Ashen и Auric, другой — Spirit и Crystal.',
     items: DAGGER_PAIRS.map((p, i) => {
       // нужен кинжал линейки, где нет ни его, ни кинжала сильнее
       const own = p.ids.filter(id => ctx.has(id)), need = p.ids.filter((id, line) => !ctx.has(id) && !(steps[line] > i));

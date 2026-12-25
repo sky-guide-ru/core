@@ -506,6 +506,11 @@ test('planView: слишком сильный босс Slayer не берётс�
   assert.ok(weak.skipped.some(x => x.id === 'slayer_boss:zombie:2' && x.kind === 'power'));
   const g = weak.next.find(x => x.blocker.id === 'power:slayer_boss:zombie:2');
   assert.ok(g && g.blocker.power && /Усилить сначала/.test(g.blocker.title.ru));
+  // причина — числами: сколько длится бой, какой срок у босса и свои попытки
+  const reason = t => planView(ctxOf(m), { branch: 'slayers', max: 6, slayerPlanFn: () => ({ tiers: [{ verdict: 'proven' }, { verdict: 'hard', kills: 0, attempts: 0, best: { weapon: { name: 'Undead Sword' } }, ...t }] }) }).skipped.find(x => x.id === 'slayer_boss:zombie:2').reason;
+  assert.equal(reason({ lack: ['damage'], ttk: 252, late: true, limit: 180 }), 'по расчёту не хватает урона: с Undead Sword бой ~4 мин 20 с, а босс исчезает через 3 мин');
+  assert.equal(reason({ lack: ['damage', 'survive'], ttk: 100, attempts: 1 }), '0 побед из 1 попытки; по расчёту не хватает урона и живучести: с Undead Sword бой ~2 мин');
+  assert.equal(reason({ failed: true, ttk: 40, attempts: 6 }), '0 побед из 6 попыток; по статам бой посильный (с Undead Sword бой ~40 с), но попытки пока неудачные: разбери механики босса в гайде');
 });
 
 test('«по силам»: редкий дракон, закрытый источник, этап и вход в ветку отсекают цель с причиной', async () => {

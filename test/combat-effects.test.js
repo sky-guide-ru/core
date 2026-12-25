@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { armorEffects, petEffects, petStatParts, reforgeEffects, enchantVs, mobTypeOf } from '../src/catalog/combat-effects.js';
+import { armorEffects, enchantEffects, petEffects, petStatParts, reforgeEffects, enchantVs, mobTypeOf } from '../src/catalog/combat-effects.js';
 import { applyEffects, petStats, statSheet } from '../src/calc/stats.js';
 import { enchantBonus, enchantProc } from '../src/calc/damage.js';
 import { weaponTypeBonus, weaponEffects, wornGear, comboStats, fight, bestKit, buildKit, verdict, isLate, needSurvive } from '../src/calc/kit.js';
@@ -114,6 +114,41 @@ test('порядок прибавок: статы, затем проценты �
   const w = { crit_damage: 200, defense: 500, health: 1000 };
   applyEffects(w, { lists: [armorEffects(set('MASTIFF'))], target: { types: ['undead'], hp: 1 }, kind: 'melee' });
   assert.deepEqual([w.defense, w.crit_damage], [300, 350]); near(w.health, 1000 * 1.175);
+});
+
+test('статы против своего моба: проценты их не растят (вики, Stats)', () => {
+  const pet = type => petEffects({ type, tier: 'LEGENDARY', level: 100 }, NEU.petnums);
+  const with_ = (s, ...lists) => { applyEffects(s, { lists, target: { types: ['ender', 'undead'], hp: 1e6, dps: 1 }, kind: 'melee' }); return s; };
+  // Tiger +30% Ferocity: 50 × 1,3 = 65, а +200 Final Destination против Endermen — сверху целиком
+  assert.equal(with_({ ferocity: 50 }, armorEffects(set('FINAL_DESTINATION')), pet('TIGER')).ferocity, 265);
+  // Turtle +30% Defense: 500 × 1,3 = 650, а +100 Reaper Armor против Undead — сверху
+  assert.equal(with_({ defense: 500 }, armorEffects(set('REAPER', ['CHESTPLATE', 'LEGGINGS', 'BOOTS'])), pet('TURTLE')).defense, 750);
+  // Fatal Tempo утраивает свою Ferocity, но не ту, что против одного моба
+  assert.equal(with_({ ferocity: 50 }, armorEffects(set('FINAL_DESTINATION')), enchantEffects({ ultimate_fatal_tempo: 1 })).ferocity, 50 * 3 + 200);
+});
+
+test('Warden Helmet: половина Speed идёт в урон, предел Speed поднимают Black Cat и Unalloyed Speed', () => {
+  const helmet = armorEffects([{ id: 'WARDEN_HELMET' }]), cat = heldItem => petEffects({ type: 'BLACK_CAT', tier: 'LEGENDARY', level: 100, heldItem }, NEU.petnums);
+  const gain = (speed, pet = []) => applyEffects({ speed }, { lists: [helmet, [], pet], target: { types: [], hp: 1 }, kind: 'melee' }).add;
+  // 20 × (Speed ÷ 2) ÷ 25 + 1: при 400 Speed — 161, при 500 — 201, при 550 — 221 (вики, Warden Helmet и Additive Sources)
+  assert.deepEqual([gain(400), gain(900), gain(900, cat()), gain(900, cat('UNALLOYED_SPEED'))], [161, 161, 201, 221]);
+});
+
+test('Giant Slayer у Pigman: +50% по боссам от 50 уровня, +75% от 100', () => {
+  const fx = tier => petEffects({ type: 'PIGMAN', tier, level: 100 }, NEU.petnums), gain = (level, tier = 'LEGENDARY') => applyEffects({}, { lists: [fx(tier)], target: { types: ['undead'], hp: 1, level }, kind: 'melee' }).add;
+  // Revenant Horror T1–T5 — уровни 7, 44, 137, 217, 377
+  assert.deepEqual([7, 44, 137, 217, 377].map(l => gain(l)), [0, 0, 75, 75, 75]);
+  assert.deepEqual([gain(79), gain(undefined), gain(377, 'EPIC')], [50, 0, 0]);
+});
+
+test('Sven T5 уязвим окнами, Voidgloom T4 часть боя неуязвим', () => {
+  const kit = { combatLevel: 50 }, st = { strength: 0, crit_damage: 0, crit_chance: 0, attack_speed: 0, ferocity: 0, health: 1000, defense: 0 }, w = { damage: 995, kind: 'melee', enchants: {} };
+  const run = t => fight(kit, st, w, { hp: 6e6, dps: 0, ...t }), { dps, ttk } = run({});
+  near(ttk, 6e6 / dps, 1e-9);
+  near(run({ immune: 18 }).ttk, ttk + 18, 1e-9);
+  // первые 2/3 Health снимаются только за 5 с после каждого 1 млн урона по волку: 4 млн по dps × 5 за окно
+  const windows = Math.ceil(4e6 / (dps * 5));
+  near(run({ windows: { share: 2 / 3, sec: 5, cost: 1e6 } }).ttk, (6e6 + windows * 1e6) / dps, 1e-6);
 });
 
 test('лист статов: постоянные бонусы входят, а средние по бою и бонусы против мобов — нет', () => {
