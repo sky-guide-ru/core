@@ -22,8 +22,10 @@
  "Усилить сначала: {0}": "Get stronger first: {0}",
  "+25 Wisdom ко всем скиллам, +10 Magic Find и Bits для God Potion": "+25 Wisdom to all skills, +10 Magic Find and Bits for the God Potion",
  "почти все баффы зелий на {0} ч за 1 500 Bits у Elizabeth (в Catacombs на паузе)": "almost all potion buffs for {0} h for 1,500 Bits at Elizabeth (paused in Catacombs)",
- "в Dungeons нужен Catacombs {0}": "Dungeons need Catacombs {0}",
  "+{0} Wisdom ко всем скиллам, +{1} Magic Find и Bits для God Potion": "+{0} Wisdom to all skills, +{1} Magic Find and Bits for the God Potion",
  "Дроп: {0}{1}": "Drop: {0}{1}",
- "{0}: SkyBlock Menu → Island NPCs (условие: {1})": "{0}: SkyBlock Menu → Island NPCs (condition: {1})"
+ "{0}: SkyBlock Menu → Island NPCs (условие: {1})": "{0}: SkyBlock Menu → Island NPCs (condition: {1})",
+ "Для Dungeons: с Catacombs {0} преврати в Dungeon item у Malik ({1})": "For Dungeons: from Catacombs {0}, convert into a Dungeon item at Malik ({1})",
+ "Для Dungeons преврати в Dungeon item у Malik ({0})": "For Dungeons, convert into a Dungeon item at Malik ({0})",
+ "Дешевле всего — {0}": "The cheapest is {0}"
 }

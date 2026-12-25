@@ -176,5 +176,6 @@
  " Этот обмен наверняка есть у первого вылеченного жителя, но если он погибнет, у следующего его может не быть.": " The first villager you cure is sure to have this trade, but if it dies, the next one may not.",
  " Обмен бывает не у каждого жителя и появляется с {0}-го уровня{1}.": " Not every villager has this trade, and it appears from level {0}{1}.",
  " (после {0} Emerald в обменах с ним)": " (after {0} Emerald traded with that villager)",
- " Обмен бывает не у каждого жителя.": " Not every villager has this trade."
+ " Обмен бывает не у каждого жителя.": " Not every villager has this trade.",
+ "Bingo Points дают за цели в профиле Bingo; тратят их у NPC Bingo в Hub": "Bingo Points come from goals on a Bingo profile; spend them at the Bingo NPC in the Hub"
 }

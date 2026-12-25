@@ -1,44 +1,52 @@
 {
- "$comment": "Факты об Essence, которых нет в API: где магазин перков (текст и NPC) и в какой зоне Essence нужна. Перенесено из stash/essence-info.js (сверено 23.11.2026 по вики Essence Shops, Safari — по базе NEU, в игре не сверено). Перки и цены — из NEU constants (essence-узлы справочника), звёзды — из карточек предметов.",
+ "$comment": "Факты об Essence, которых нет в API: где магазин перков (текст и NPC) и в какой зоне Essence нужна. Перенесено из stash/essence-info.js (сверено 23.11.2026 по вики Essence Shops, Safari — по базе NEU, в игре не сверено). Перки и цены — из NEU constants (essence-узлы справочника), звёзды — из карточек предметов. bazaarCata — с какого Catacombs Essence продают на Bazaar (вики Essence, Trivia: «requires The Catacombs 20, except for Forest Essence and Fossil Essence», https://hypixelskyblock.minecraft.wiki/w/Essence#Trivia, сверено 25.12.2026).",
  "WITHER": {
   "area": "Dungeons",
   "shopText": "Malik у входа в Catacombs (Dungeon Hub).",
-  "shopNpc": "MALIK_NPC"
+  "shopNpc": "MALIK_NPC",
+  "bazaarCata": 20
  },
  "UNDEAD": {
   "area": "Dungeons",
   "shopText": "Malik у входа в Catacombs (Dungeon Hub).",
-  "shopNpc": "MALIK_NPC"
+  "shopNpc": "MALIK_NPC",
+  "bazaarCata": 20
  },
  "DRAGON": {
   "area": "Край и данжи",
   "shopText": "Tyzzo у Draconic Altar в Void Slate (Край).",
-  "shopNpc": "TYZZO_NPC"
+  "shopNpc": "TYZZO_NPC",
+  "bazaarCata": 20
  },
  "SPIDER": {
   "area": "Spider's Den",
   "shopText": "Spider Tamer в Arachne's Sanctuary (Spider's Den).",
-  "shopNpc": "SPIDER_TAMER_NPC"
+  "shopNpc": "SPIDER_TAMER_NPC",
+  "bazaarCata": 20
  },
  "ICE": {
   "area": "Jerry's Workshop и шахты",
   "shopText": "Frozen Alex у Jerry Pond в Jerry's Workshop (остров открыт в Late Winter).",
-  "shopNpc": "FROZEN_ALEX_NPC"
+  "shopNpc": "FROZEN_ALEX_NPC",
+  "bazaarCata": 20
  },
  "CRIMSON": {
   "area": "Crimson Isle",
   "shopText": "Vulcan в Forgotten Skull на Crimson Isle (и в Dungeon Hub), открывается после первой победы над Kuudra.",
-  "shopNpc": "VULCAN_NPC"
+  "shopNpc": "VULCAN_NPC",
+  "bazaarCata": 20
  },
  "GOLD": {
   "area": "Crystal Hollows",
   "shopText": "Marigold в Royal Mines (Dwarven Mines).",
-  "shopNpc": "MARIGOLD_NPC"
+  "shopNpc": "MARIGOLD_NPC",
+  "bazaarCata": 20
  },
  "DIAMOND": {
   "area": "Crystal Hollows",
   "shopText": "Gemma в Crystal Nucleus (Crystal Hollows).",
-  "shopNpc": "GEMMA_NPC"
+  "shopNpc": "GEMMA_NPC",
+  "bazaarCata": 20
  },
  "FOREST": {
   "area": "Galatea",
@@ -53,6 +61,7 @@
  "SAFARI": {
   "area": "Hunting",
   "shopText": "Archie в Torrhus Canyon (по поиску по вики и базе NEU; в игре не сверено).",
-  "shopNpc": "ARCHIE_NPC"
+  "shopNpc": "ARCHIE_NPC",
+  "bazaarCata": 20
  }
 }

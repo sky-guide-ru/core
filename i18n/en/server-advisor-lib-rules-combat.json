@@ -144,7 +144,6 @@
  "живучесть (без лечения продержишься около {0}, у босса {1} урона в секунду)": "survivability (without healing you last about {0}, the boss deals {1} damage per second)",
  "Пройди Kuudra {0}: после этого {1} можно улучшить до {2} и надеть": "Clear Kuudra {0}: after that you can upgrade {1} to {2} and wear it",
  "Броню {0} улучшать пока рано: {1} надевается после Kuudra {2}, а для неё нужно {3} репутации": "It's too early to upgrade {0}: {1} can be worn after Kuudra {2}, which needs {3} reputation",
- "Нужны броня и меч под этаж: каждая смерть режет счёт (Score) и опыт": "You need armor and a sword for the floor: every death cuts Score and XP",
  "Качай Catacombs до {0}: откроет F{1}": "Level Catacombs to {0}: unlocks F{1}",
  "Сейчас Catacombs {0}, осталось {1} опыта до {2}. {3}: F{4} пускает с Catacombs {5}.": "Catacombs {0} now, {1} XP to {2}. {3}: F{4} requires Catacombs {5}.",
  "Пройден F{0}": "F{0} completed",
@@ -189,5 +188,11 @@
  "Поговори с Elle и начни её сюжет: он приведёт к Mages (Scarleton) или Barbarians (Dragontail)": "Talk to Elle and start her story: it leads you to the Mages (Scarleton) or the Barbarians (Dragontail)",
  "Сейчас {0} репутации ({1}). Броню Kuudra тира {2} можно надеть только после победы на нём.{3}": "Now {0} reputation ({1}). Kuudra armor of the {2} tier can only be worn after you beat that tier.{3}",
  "Фракция открывает Kuudra: Basic — по её сюжету, Hot и выше — за репутацию из её квестов.": "A faction unlocks Kuudra: Basic through its story, Hot and above through reputation from its quests.",
- "Квест T1 у Maddox the Slayer ({0}), бой на своём острове": "T1 quest from Maddox the Slayer ({0}), the fight is on your own island"
+ "Квест T1 у Maddox the Slayer ({0}), бой на своём острове": "T1 quest from Maddox the Slayer ({0}), the fight is on your own island",
+ "Accessory Power у тебя {0}, а вики советует {1} около {2}: добери аксессуары": "You have {0} Accessory Power, but the wiki recommends about {2} {1}: get more accessories",
+ "на F{0}": "for F{0}",
+ "уже на F{0}": "already by F{0}",
+ "Нужны броня и оружие под этаж: каждая смерть режет счёт (Score) и опыт": "You need armor and a weapon fit for the floor: every death cuts Score and XP",
+ ": нужно для M{0}": ": needed for M{0}",
+ ", а для M{0} нужны и уровень {1}, и победа на M{2}": ", and M{0} needs both level {1} and a win on M{2}"
 }

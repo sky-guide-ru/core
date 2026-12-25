@@ -7,7 +7,7 @@ import { ISLANDS, islandName } from '../lib/live-status.js';
 import { ru } from '../../i18n/msg.js';
 import fs from 'node:fs';
 
-const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
+const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, boss_collection: 6.5, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
 export const strip = s => String(s || '').replace(/§./g, '').trim();
 export const nodeOf = (cat, id) => cat.nodes?.[id] || null;
 export const itemRef = (cat, id, count) => { const c = cat.items?.[id]; return { id, name: c?.name || id, rarity: c?.rarity || null, ...(c?.kind === 'pet' ? { pet: true } : {}), ...(count && count !== 1 ? { count } : {}) }; };
@@ -266,8 +266,16 @@ export function waysFor(id, cat) {
     ways.push({ kind: 'kuudra_chest', count: 1, inputs: [], where: `kuudra:${tiers.map(t => t[0].toUpperCase() + t.slice(1)).join(', ')}`, chest: null, cost: null,
       chance: ch.length ? Math.min(...ch) : null, ...(ch.length > 1 && Math.max(...ch) !== Math.min(...ch) ? { chanceMax: Math.max(...ch) } : {}) });
   }
+  // Boss Collection: вещь наверняка, без сундука. У Recombobulator 3000 такая награда у каждого босса — одна строка
+  const bc = src.filter(s => s.kind === 'boss_collection');
+  if (bc.length) {
+    const s = bc[0], f = x => String(x.where).replace('floor:', '');
+    ways.push({ kind: 'obtainment', count: 1, inputs: [], rank: ORDER.boss_collection, text: bc.length > 1
+      ? ru`${s.kills} побед над боссом этажа, ${f(s)}–${f(bc.at(-1))}. Награда Boss Collection, у каждого босса своя: забрать можно один раз.`
+      : ru`${s.kills} побед над ${s.boss} (${f(s)}). Награда Boss Collection: забрать можно один раз.` });
+  }
   for (const s of src) {
-    if (s.kind === 'drop' || s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest' || s.kind === 'salvage') continue;
+    if (['drop', 'dungeon_chest', 'kuudra_chest', 'boss_collection', 'salvage'].includes(s.kind)) continue;
     const inputs = (s.inputs || []).map(i => itemRef(cat, i.id, i.count));
     const by = s.by ? nodeOf(cat, `npc:${s.by}`) : null;
     const npc = by ? { id: s.by, name: strip(by.title).replace(/\s*\(NPC\)$/, ''), island: by.island ? { id: by.island, name: nodeOf(cat, `island:${by.island}`)?.title || by.island } : null } : null;
@@ -295,7 +303,7 @@ export function waysFor(id, cat) {
   // одинаковые способы (NPC продаёт одно и то же в двух местах) не повторяем
   const seen = new Set();
   // Essence: сундуки за забег → главные способы → Salvage → прочие способы → дроп с мобов
-  const order = /^ESSENCE_/.test(id) ? w => (w.perRun ? 1 : w.rank ?? ESSENCE_ORDER[w.kind] ?? 4) : w => ORDER[w.kind] || 20;
+  const order = /^ESSENCE_/.test(id) ? w => (w.perRun ? 1 : w.rank ?? ESSENCE_ORDER[w.kind] ?? 4) : w => w.rank ?? ORDER[w.kind] ?? 20;
   return ways.filter(w => { const k = JSON.stringify(w); if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => order(a) - order(b));
 }

@@ -4,15 +4,18 @@
 //
 // Шаги и цены — из плана улучшений своих вещей (analysis/item-upgrades.js), только для «чистого» предмета без вложений.
 // Действие чар — таблицы вики Hypixel SkyBlock (data/enchant-effects.json, страницы «<Чара> Enchantment»),
-// звёзды: +10% к статам в Catacombs у вещей Dungeons, иначе +2% (вики «Essence»); Master Star: +5% (вики «Master Star»).
+// звёзды, Master Star и превращение в Dungeon item у Malik — справочник (catalog/buffs.js DUNGEON_ITEM_BUFF, catalog/gear.js dungeonConversion).
 // Чистые функции: цены и данные NEU приходят в ctx.
 
 import { ru } from '../../i18n/msg.js';
-import { planItemUpgrades, classify, reforgeFits, toolSetKey, enchAllowed, BLACKSMITH_ROLL } from '../analysis/item-upgrades.js';
+import { planItemUpgrades, classify, typeFromLore, reforgeFits, toolSetKey, enchAllowed, BLACKSMITH_ROLL } from '../analysis/item-upgrades.js';
 import { gemStat, GEM_STAT } from '../calc/gems.js';
 import { UPGRADES as MINION_UPGRADES, FUELS as MINION_FUELS } from '../minions/index.js';
 import EFFECTS from './data/enchant-effects.json' with { type: 'json' };
 import { toolEnchant, fullMax, notOnTools, gearEnchant, enchantName, legacyEnchant, notExclusive, toolCrop } from '../catalog/tool-enchants.js';
+import { dungeonConversion } from '../catalog/gear.js';
+import { DUNGEON_ITEM_BUFF, cataItemBonus } from '../catalog/buffs.js';
+import { getCatalog } from '../plan/catalog-link.js';
 import { cropMilestones, cropFortunes, estimateToolFortunes, loreCropFortunes } from '../market/crop-fortune.js';
 import { CROP_DATA } from '../market/crops.js';
 
@@ -145,8 +148,9 @@ function stepDelta(s, ctx, it, cls, page) {
   if (s.key === 'polarvoid') return { mining_speed: 10 * n, mining_fortune: 5 };
   if (s.key === 'divan_coating') return { mining_speed: 500 };
   if (/^drill:/.test(s.key)) return loreStats(ctx.getItem(s.parts?.[0]?.id)?.lore);
-  if (s.key === 'stars') { const k = dungeonItem(it) ? 0.1 : 0.02; const stars = Number(/\((\d+)\)/.exec(s.title)?.[1] || 5); return scale(item, k * stars); }
-  if (/^mstar:/.test(s.key)) return scale(item, 0.05);
+  if (s.key === 'stars') { const k = (dungeonItem(it) ? DUNGEON_ITEM_BUFF.star : DUNGEON_ITEM_BUFF.starOther) / 100; const stars = Number(/\((\d+)\)/.exec(s.title)?.[1] || 5); return scale(without(item, DUNGEON_ITEM_BUFF.noStars), k * stars); }
+  if (/^mstar:/.test(s.key)) return scale(without(item, DUNGEON_ITEM_BUFF.noStars), DUNGEON_ITEM_BUFF.masterStar / 100);
+  if (s.key === 'dungeonize') return scale(without(item, DUNGEON_ITEM_BUFF.noCata), cataItemBonus(dungeonizeLevel(it, ctx)) / 100);
   if (/^gem:/.test(s.key)) {
     const g = /Perfect ([A-Z][a-z]+)/.exec(s.title)?.[1]?.toUpperCase();
     const v = g && gemStat(g, 'PERFECT', it.rarity, it.id); const k = g && STAT_KEY[GEM_STAT[g]];
@@ -166,10 +170,14 @@ function stepDelta(s, ctx, it, cls, page) {
   return null;
 }
 const scale = (o, k) => Object.fromEntries(Object.entries(o).map(([a, v]) => [a, v * k]));
-const dungeonItem = it => /DUNGEON/.test(strip((it.lore || [])[(it.lore || []).length - 1] || ''));
+const without = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
+/** Уровень Catacombs, для которого считаем превращение в Dungeon item: игрока, но не ниже того, с которого превращённую вещь берут в Dungeons */
+const dungeonizeLevel = (it, ctx) => Math.max(ctx.cata || 0, dungeonConversion(it.id, getCatalog())?.cata || 0);
+const dungeonItem = it => typeFromLore(it.lore).dungeon;
 
 /** Пояснение шага по-русски: что даёт (статы и проценты) или когда работает */
-function stepText(s, delta, g, metric, it) {
+function stepText(s, delta, g, metric, it, ctx) {
+  if (s.key === 'dungeonize') { const lvl = dungeonizeLevel(it, ctx); return ru`${fmtStats(delta)} в Dungeons${lvl ? ru` на Catacombs ${lvl}` : ''}, и звезда там даёт +${DUNGEON_ITEM_BUFF.star}% вместо +${DUNGEON_ITEM_BUFF.starOther}%`; }
   if (s.key.startsWith('scroll:')) return s.key === 'scroll:IMPLOSION_SCROLL' ? 'основной урон способности Wither Impact' : 'нужен для способности Wither Impact';
   if (s.key === 'stars') return delta ? (it && dungeonItem(it) ? ru`${fmtStats(delta)} в Dungeons` : fmtStats(delta)) : 'больше статов';
   if (s.key.startsWith('mstar:')) return delta ? ru`${fmtStats(delta)} в Master Mode` : 'больше статов в Master Mode';
@@ -238,6 +246,7 @@ export function wikiUpgrades(page, ctx, { own = null, member: player = null } = 
   const member = { dungeons: { catacombs: { level: 0 }, selectedClass: roleClass, ...(pd ? { floors: pd.floors || {}, masterFloors: pd.masterFloors || {} } : {}) }, ...(player?.gameMode ? { gameMode: player.gameMode } : {}) };
   const cls = classify(it, neu, member);
   if (!['weapon', 'armor', 'equipment', 'tool', 'accessory', 'deployable'].includes(cls.kind)) return null;
+  ctx = { ...ctx, cata: pd?.catacombs?.level || 0 };
   const plan = planItemUpgrades(it, { ...ctx, member, sellOf: ctx.priceOf, petPriceOf: () => 0 });
   const metric = metricFor(cls);
   const stage = BASE[page.stage] ? page.stage : 'mid';
@@ -265,8 +274,8 @@ export function wikiUpgrades(page, ctx, { own = null, member: player = null } = 
     return {
       key: s.key, group: groupOf(s), title: s.title, name: nx.name, x: nx.x, count: nx.count, itemId: s.parts?.[0]?.id || null, cost: s.cost ?? null, locked: s.locked || null,
       gain, stats: delta && !delta.add ? delta : null,
-      text: s.key === 'reforge' && curRef?.ability ? ru`${stepText(s, delta, g, metric, it)} · у твоей ${curRef.name} свой бонус, в процентах он не учтён` : stepText(s, delta, g, metric, it),
-      essential: /^scroll:|^drill:(engine|tank)$/.test(s.key), situational: !gain && /^по ситуации/.test(stepText(s, delta, g, metric, it)),
+      text: s.key === 'reforge' && curRef?.ability ? ru`${stepText(s, delta, g, metric, it, ctx)} · у твоей ${curRef.name} свой бонус, в процентах он не учтён` : stepText(s, delta, g, metric, it, ctx),
+      essential: /^scroll:|^drill:(engine|tank)$/.test(s.key), situational: !gain && /^по ситуации/.test(stepText(s, delta, g, metric, it, ctx)),
       how: s.key === 'reforge' ? s.why : null,
     };
   });
@@ -289,6 +298,7 @@ function nameOf(s) {
   const t = s.title;
   const cnt = Number(/×(\d+)/.exec(t)?.[1] || 1);
   if (s.key.startsWith('mstar:')) return { name: 'Master Star', x: `★${Number(s.key.slice(6)) + 5}`, count: 1 };
+  if (s.key === 'dungeonize') return { name: 'Dungeon item', x: ru`у Malik`, count: 1 };
   if (s.key === 'stars') { const n = Number(/\((\d+)\)/.exec(t)?.[1] || 5); return { name: 'Звёзды', x: `★1–★${n}`, count: 1 }; }
   if (s.key.startsWith('gem:')) { const g = /Perfect ([A-Z][a-z]+)/.exec(t)?.[1] || ''; const slot = /в (\S+) слот|в слот (\S+)/.exec(t); return { name: `Perfect ${g}`, x: ru`слот ${(slot?.[1] || slot?.[2] || '').replace(/:$/, '')}`.trim(), count: 1 }; }
   if (s.key.startsWith('drill:')) return { name: t.replace(/^.*?: /, ''), x: PART_RU[s.key.slice(6)] || '', count: 1 };

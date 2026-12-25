@@ -212,7 +212,8 @@ test('описание нод: название ru/en, тип, ветка, эт�
   assert.equal(f.branch, 'dungeons');
   assert.ok(f.wiki.startsWith('https://hypixelskyblock.minecraft.wiki/'));
   assert.equal(f.verified, true);
-  assert.equal(describeNode('item:JUJU_SHORTBOW').verified, false); assert.equal(describeNode('floor:M2').verified, true); // без даты сверки
+  assert.equal(describeNode('item:HEAVY_PEARL').verified, false); assert.equal(describeNode('floor:M2').verified, true); // без даты сверки
+  assert.equal(describeNode('item:JUJU_SHORTBOW').verified, true); // условия оружия классов — из данных Hypixel (снимок с датой)
   assert.equal(describeNode('floor:M5').verified, true); // M4–M7: вики Catacombs/Floors, сверено 24.12.2026
   assert.equal(describeNode('skill:combat:15').verified, null); // лист: фактов нет
   assert.equal(describeNode('slayer_boss:wolf:2').howto, 'slayer-wolf');
@@ -518,11 +519,14 @@ test('«по силам»: редкий дракон, закрытый исто�
   const v = planView(own, { focus: 'combat', allSkipped: true });
   assert.ok(!v.now.some(s => s.id === 'mob:SUPERIOR_ENDER_DRAGON_BOSS'), 'Superior Dragon не шаг «сейчас»');
   assert.ok(v.skipped.some(x => x.id === 'mob:SUPERIOR_ENDER_DRAGON_BOSS' && x.reason));
-  assert.ok(v.skipped.some(x => x.id === 'item:GIANTS_SWORD' && /M6|Floor VI|забег/.test(x.reason)), 'Giant\'s Sword: место не пройдено или шанс мал');
+  assert.ok(v.skipped.some(x => x.id === 'item:TERMINATOR' && /Judgement Core/.test(x.reason)), 'Terminator: шанс дропа Judgement Core мал');
+  assert.ok(![...v.now, ...v.skipped].some(x => /GIANTS_SWORD|LIVID_DAGGER/.test(x.id)), "Giant's Sword и Livid Dagger — не цели: их не советуем покупать, только узнаём в вещах");
   const nb = ctxOf(newbieMember());
   const n = planView(nb, { focus: 'combat', allSkipped: true });
   assert.ok(!n.directions.find(d => d.id === 'combat').branches.some(x => x.id === 'dungeons' || x.id === 'dragons'), 'новичку Dungeons и драконы не предлагаются');
-  assert.ok(n.skipped.some(x => x.id === 'item:BONZO_STAFF' && /Entrance/.test(x.reason)));
+  // вход в ветку: до Entrance оружие для Dungeons не предлагается, хотя Super Cleaver ничего не требует
+  assert.match(feasibility(nb, 'item:SUPER_CLEAVER', { ...o, me: 1 }).reason + '', /Entrance/);
+  assert.ok(![...n.now, ...n.skipped].some(x => /CLEAVER|BONZO_STAFF|MACHINE_GUN_BOW/.test(x.id)));
   assert.ok(n.skipped.some(x => x.id === 'island:combat_3' && x.kind === 'stage'));
   assert.ok(!n.now.some(s => /^slayer:(blaze|enderman|wolf):/.test(s.id)), 'уровни Slayer без победы над боссом не советуются');
   assert.equal(itemPath(nb, 'ASPECT_OF_THE_END', { ...o, market: false, liquid: 0 }).ok, true, 'крафт из коллекции доступен');
@@ -659,7 +663,7 @@ test('«как выполнить»: состав крафта раскрыт, �
   const st = v.now.find(s => s.obtain && s.obtain.kind !== 'quest');
   assert.ok(st);
   assert.equal(st.obtain.kind, 'forge');
-  assert.deepEqual(st.obtain.steps, ['Собери ингредиенты:', '— 8× Enchanted Diamond: Bazaar, ~13 тыс. монет', '— Stick', 'Жди 7 дн.']);
+  assert.deepEqual(st.obtain.steps, ['Собери ингредиенты:', '— 8× Enchanted Diamond: Bazaar, ~12,8 тыс. монет', '— Stick', 'Жди 7 дн.']);
 });
 
 test('«как выполнить»: без рынка источник ингредиента берётся из справочника, способ не по карману не показывается', async () => {
@@ -721,7 +725,11 @@ test('стиль «покупать»: вещь дороже свободных 
   const ctx = liquid => ({ ...makeCtx(m, null, null, {}), liquid, price });
   const buy = planView(ctx(8e6), { focus: 'accessories', style: 'buy', max: 60 });
   assert.ok(!buy.now.some(s => s.id === base.id), 'при «покупать» дорогой вещи в шагах нет');
-  assert.equal(buy.skipped.find(s => s.id === base.id)?.kind, 'cost');
+  const skip = buy.skipped.find(s => s.id === base.id);
+  assert.equal(skip?.kind, 'cost');
+  assert.match(skip.reason, /купить — ~19 млн монет/);
+  const near = planView({ ...ctx(8e6), price: id => price(id) && 12.56e6 }, { focus: 'accessories', style: 'buy', max: 60 }).skipped.find(s => s.id === base.id);
+  assert.match(near.reason, /~12,56 млн монет/, 'дробь — с запятой');
   const st = planView(ctx(8e6), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => s.id === base.id);
   assert.ok(st, 'при «фармить» шаг остаётся');
   assert.equal(st.cost, null); assert.equal(st.buyPrice, 19e6);

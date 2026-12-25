@@ -115,7 +115,7 @@ test('Stranded: моб из списка мобов Stranded раньше моб
   assert.equal(nativeRank({ by: 'WIKI_SHEEP_STRANDED', modes: ['island'] }, 'island'), 0);
   assert.equal(nativeRank({ by: 'SEER_MONSTER' }, 'island'), 1);
   assert.equal(nativeRank({ by: 'WIKI_NOWHERE' }, 'island'), 2);
-  assert.equal(hint('GEM').text, 'выпадает с Seer (End Biome; 1%) и ещё 1', 'Seer живёт на Stranded, где моб вики — неизвестно');
+  assert.equal(hint('GEM').text, 'выпадает с Seer (End Biome; 1%), есть ещё 1 способ', 'Seer живёт на Stranded, где моб вики — неизвестно');
   // «Выбить»: открытый Seer (1%) первым, закрытый Old Wolf (50%) — после, с пометкой; у Ironman — по шансу
   const drops = guide('JEWEL').methods.filter(m => m.kind === 'drop');
   assert.deepEqual(drops.map(m => [m.mob, !!m.closed]), [['SEER_MONSTER', false], ['OLD_WOLF_MONSTER', true]]);
@@ -146,7 +146,7 @@ test('Stranded: мобы своего острова и кто приходит 
     nodes: { ...CAT.nodes, 'mob:SLIME_MONSTER': { name: 'Slime', panorama: 'dynamic' }, 'mob:RAIN_SLIME_MONSTER': { name: 'Rain Slime', island: 'combat_1', panorama: 'combat_1', level: 6 },
       'mob:EMERALD_SLIME_MONSTER': { name: 'Emerald Slime', panorama: 'mining_2', level: 4 }, 'island:combat_1': {}, 'island:mining_2': {},
       'collection:SLIME_BALL:1': { title: 'Slimeball I', category: 'combat' } } };
-  assert.equal(hint('SLIME_BALL', slime).text, 'выпадает с Slime (ниже Y 30; 100%) и ещё 2');
+  assert.equal(hint('SLIME_BALL', slime).text, 'выпадает с Slime (ниже Y 30; 100%), есть ещё 2 способа');
   // как добыть на своём острове (вики Stranded/Collections): Emerald, Mycelium и Sulphur (SULPHUR_ORE; SULPHUR — это Gunpowder)
   const coll = (await import('../src/catalog/data/feature-facts.json', { with: { type: 'json' } })).default.modeAccess.island.collections;
   for (const id of Object.keys(coll.how).filter(k => k[0] !== '$')) assert.ok(coll.ids.includes(id), id);

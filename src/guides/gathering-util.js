@@ -3,6 +3,7 @@ import { getItemRu } from '../items-ru/index.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { getTranslator } from '../../i18n/lang.js';
 import { unitIndex } from '../lib/num-units.js';
+import { obtainHint } from '../lib/npc-shop.js';
 
 const SHORT_UNITS = [[1e3, 'тыс.', 1, 1e4], [1e6, 'млн', 1], [1e9, 'млрд', 2]];
 
@@ -56,14 +57,30 @@ export function ladderPos(ctx, ladder) {
   return { best, have: best >= 0 ? ladder[best] : null, next: best + 1 < ladder.length ? ladder[best + 1] : null };
 }
 
-// В базе предметов скилл называется «Foraging»; в гайдах пишем Foraging, как в игре.
-const fixRu = s => String(s || '').replace(/«Foraging»/g, 'Foraging').replace(/Foraging/g, 'Foraging');
+// В базе предметов скилл называется «Foraging»; в гайдах пишем Foraging, как в игре. Шанс NEU «2.5%» по-русски — «2,5%»;
+// исправленной строке передаём ключ исходной, иначе английская версия её не найдёт
+const fixRu = s => {
+  const a = String(s || ''), b = a.replace(/«Foraging»/g, 'Foraging').replace(/(\d)\.(\d+)(?=%)/g, '$1,$2'), m = b === a ? null : messageOf(a);
+  if (m) remember(b, m);
+  return b;
+};
 
-/** Как получить предмет: текст из русской базы NEU + требования + оценка стоимости по рынку. */
+/** Вещь из сундуков Dungeons: этаж, шанс за забег и цена сундука — из справочника, как в таблице сундуков; у базы NEU шансы другие
+ * (Balloon Snake 3,774% против 7,69%). null — не из сундуков */
+function chestWay(ctx, id) {
+  const cat = ctx.catalog;
+  if (!(cat?.items?.[id]?.sources || []).some(s => cat.sources[s]?.kind === 'dungeon_chest')) return null;
+  const hint = obtainHint(ctx.items, id, { gameMode: ctx.m?.gameMode, cat });
+  return hint.kind === 'drop' ? hint.text : null;
+}
+
+/** Как получить предмет: текст из русской базы NEU (сундуки Dungeons — из справочника) + требования + оценка стоимости по рынку. */
 export function howToGet(ctx, id) {
   let r = null;
   try { r = getItemRu(id); } catch { r = null; }
   const ways = (r?.whereToGet || []).map(w => fixRu(w.textRu)).filter(Boolean);
+  const chest = r?.whereToGet?.[0]?.kind === 'drop' ? chestWay(ctx, id) : null;
+  if (chest) ways[0] = chest;
   const req = (r?.requirementsRu || []).map(fixRu);
   let cost = 0;
   const w0 = r?.whereToGet?.[0];

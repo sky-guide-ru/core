@@ -1,6 +1,5 @@
 {
  "купить у NPC {0}": "buy from NPC {0}",
- "скрафтить: {0}{1}{2}": "craft: {0}{1}{2}",
  " (нужно: {0})": " (requires: {0})",
  "сделать в Forge: {0}": "make in the Forge: {0}",
  "выпадает с {0}{1}{2}": "drops from {0}{1}{2}",
@@ -17,5 +16,18 @@
  "вероятно, с {0} своего острова (по вики Stranded с него падал {1}, а с 0.28 этот питомец падает только Common) — не проверено": "probably from {0} on your own island (per the Stranded wiki it used to drop {1}, but since 0.28 this pet only drops as Common) — not verified",
  " (есть у первого вылеченного жителя)": " (the first villager you cure has it)",
  " (бывает не у каждого жителя, с {0}-го уровня)": " (not every villager has it, from level {0})",
- " (бывает не у каждого жителя)": " (not every villager has it)"
+ " (бывает не у каждого жителя)": " (not every villager has it)",
+ ", есть ещё {0} {1}": ", {0} more {1}",
+ "способ": "way",
+ "способа": "ways",
+ "способов": "ways",
+ "; наверняка — за {0} {1} над {2} (Boss Collection), один раз": "; guaranteed once for {0} {1} over {2} (Boss Collection)",
+ "победу": "win",
+ ", есть и на {0}": ", also on {0}",
+ "скрафтить: {0}{1}": "craft: {0}{1}",
+ " на S+": " at S+",
+ " на {0} и выше": " at {0} or better",
+ "в сундуке {0} на {1}: шанс {2} за забег{3}, сундук стоит {4} монет{5}{6}": "in the {0} on {1}: {2} chance per run{3}, the chest costs {4} coins{5}{6}",
+ "в сундуках {0}: шанс части за забег{1} от {2} до {3}, сундук стоит {4} монет{5}": "in {0} chests: {2} to {3} chance per piece each run{1}, a chest costs {4} coins{5}",
+ "скрафтить весь сет: {0}{1}": "craft the whole set: {0}{1}"
 }

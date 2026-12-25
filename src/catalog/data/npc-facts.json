@@ -85,7 +85,9 @@
   },
   "MALIK_NPC": {
     "strandedMenu": "без условий",
-    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+    "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs",
+    "salvage": "кнопка Salvage Items: разбирает вещи на Essence (драконьи сеты — только Draconic Altar)",
+    "salvageSrc": "https://hypixelskyblock.minecraft.wiki/w/Malik/UI, https://hypixelskyblock.minecraft.wiki/w/Salvaging, сверено 25.12.2026"
   },
   "MAXWELL_NPC": {
     "strandedMenu": "коллекция Redstone Dust II",

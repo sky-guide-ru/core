@@ -6,6 +6,9 @@
 //
 // kind: mech (механика), stat (характеристика), place (место), event (событие), cur (валюта), npc, mob, skill.
 
+import { cataItemBonus, DUNGEON_ITEM_BUFF } from '../catalog/buffs.js';
+import { tx } from '../../i18n/msg.js';
+
 export const KIND_RU = {
   mech: 'Механика', stat: 'Характеристика', place: 'Место', event: 'Событие', cur: 'Валюта', npc: 'NPC', mob: 'Существо', skill: 'Навык', item: 'Предмет',
 };
@@ -134,7 +137,8 @@ export const GLOSSARY = {
   },
   master_star: {
     names: ['Master Stars', 'Master Star', 'мастер-звёзды'], kind: 'mech', title: 'Master Stars',
-    text: 'Звёзды 6–10 для данж-предметов (после пяти обычных звёзд за эссенцию). Каждая даёт ещё больше статов. Звёзды First–Fifth Master Star падают на M3–M7.',
+    text: tx`Звёзды 6–10 для Dungeon item, после пяти обычных звёзд за Essence. Каждая даёт ещё +${DUNGEON_ITEM_BUFF.masterStar}% к статам вещи, но только в Master Mode. First–Fifth Master Star падают на M3–M7.`,
+    how: ['Ставятся в Anvil по порядку, начиная с First Master Star.'],
     items: ['FIRST_MASTER_STAR', 'FIFTH_MASTER_STAR'],
   },
   rng_meter: {
@@ -172,6 +176,12 @@ export const GLOSSARY = {
     names: ['Catacombs'], kind: 'skill', title: 'Catacombs',
     text: 'Уровень данжей (1–50). Растёт за победы на этажах; открывает новые этажи и Master Mode, усиливает данж-предметы внутри данжа.',
   },
+  dungeon_item: {
+    // вики Dungeon Items, Dungeoneering/Leveling Rewards, Malik/UI; числа — справочник (feature-facts.json, buffs.DUNGEON_ITEM)
+    names: ['Dungeon item', 'Dungeon items', 'dungeon item', 'dungeon items', 'данж-предмет', 'данж-предмета', 'данж-предметы', 'данж-предметов'], kind: 'mech', title: 'Dungeon item',
+    text: tx`Вещь, которую внутри Dungeons усиливает твой уровень Catacombs: на 10-м её статы больше на ${cataItemBonus(10)}%, на 50-м — на ${cataItemBonus(50)}%. Звезда там даёт ей +${DUNGEON_ITEM_BUFF.star}% вместо +${DUNGEON_ITEM_BUFF.starOther}%.`,
+    how: ['Вещи из сундуков Catacombs такие сразу. Драконью броню, Juju Shortbow, Terminator и многие другие превращает Malik в Dungeon Hub: Essence Crafting → Convert to Dungeon Items.', 'Цена — Essence, обратно превратить нельзя. У многих вещей после превращения есть нужный уровень Catacombs: раньше него в Dungeons вещь не возьмёшь.'],
+  },
   dungeon_class: {
     names: ['Archer', 'Berserk', 'Mage', 'Healer', 'Tank', 'Лучник', 'Берсерк', 'Маг', 'Хилер', 'Танк'], kind: 'mech', title: 'Классы Dungeons',
     // вики Dungeoneering: невыбранные классы — по сниженной ставке и только от сокомандников, которые ими играют (числа вики не даёт)
@@ -179,8 +189,8 @@ export const GLOSSARY = {
   },
   essence: {
     names: ['эссенция', 'эссенцию', 'эссенции', 'Эссенция', 'Essence'], kind: 'cur', title: 'Essence',
-    text: 'Материал для звёзд на данж- и Kuudra-предметах. Виды: Wither, Undead, Dragon, Gold, Diamond, Ice, Spider, Crimson. Падает из сундуков данжа и Kuudra, ещё её дают при разборе (salvage) предметов.',
-    how: ['Звёзды ставятся в Dungeon Hub → Malik или в меню Essence Shop/Anvil.'],
+    text: 'Материал для звёзд на Dungeons- и Kuudra-предметах и для превращения обычной вещи в Dungeon item. Виды: Wither, Undead, Dragon, Gold, Diamond, Ice, Spider, Crimson. Падает из сундуков данжа и Kuudra, ещё её дают при разборе (salvage) предметов.',
+    how: ['Звёзды и превращение в Dungeon item — у Malik в Dungeon Hub, меню Essence Crafting.', 'Что и сколько стоит, показывает кнопка Essence Guide в том же меню.'],
   },
   true_defense: {
     names: ['True Defense', 'истинная защита', 'истинную защиту', 'Истинная защита'], kind: 'stat', title: 'True Defense',
@@ -509,7 +519,7 @@ export const GLOSSARY = {
   galatea: { names: ['Galatea', 'Moonglade Marsh'], kind: 'place', title: 'Galatea', warp: 'galatea', text: 'Новый остров Foraging: Fig, Mangrove и Helix, Hina, Heart of the Forest.' },
   garden: { names: ['Сад', 'Саду', 'Сада', 'Garden'], kind: 'place', title: 'Garden', warp: 'garden', text: 'Личный фермерский остров: участки, гости, Composter, Crop Upgrades.' },
   mushroom_desert: { names: ['Mushroom Desert', 'Oasis'], kind: 'place', title: 'Mushroom Desert', warp: 'desert', text: 'Пустыня на Farming Islands: Trevor, Oasis (вода с Oasis-существами).' },
-  dungeon_hub: { names: ['Dungeon Hub'], kind: 'place', title: 'Dungeon Hub', warp: 'dungeon_hub', text: 'Хаб данжей: вход в Catacombs, Party Finder, Malik (звёзды) и магазины эссенции.' },
+  dungeon_hub: { names: ['Dungeon Hub'], kind: 'place', title: 'Dungeon Hub', warp: 'dungeon_hub', text: 'Хаб данжей: вход в Catacombs, Party Finder, Malik (звёзды и превращение в Dungeon item) и магазины эссенции.' },
   wizard_tower: { names: ['Wizard Tower'], kind: 'place', title: 'Wizard Tower', warp: 'wizard', text: 'Башня волшебника в Хабе: вход в Рифт.' },
   stillgore: { names: ['Stillgore Château'], kind: 'place', title: 'Stillgore Château', text: 'Замок вампиров в Рифте: Vampire Slayer.' },
   fishermans_hut: { names: ['Fisherman’s Hut', 'Fisherman\'s Hut'], kind: 'place', title: 'Fisherman\'s Hut', warp: 'hub', text: 'Домик рыбака у озера в Хабе: Fishing Merchant продаёт наживку и Angler Armor.' },

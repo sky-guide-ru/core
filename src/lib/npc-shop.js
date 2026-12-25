@@ -1,10 +1,10 @@
 // Магазины NPC за монеты (NEU recipes type npc_shop) и короткая подсказка «где добыть» для профилей без рынка.
 // Ironman, Stranded и Bingo покупают только у NPC, всё остальное добывают и крафтят сами
 // (lib/profile-mode.js). Чистые функции над базой NEU, индекс — общий с «Как получить» (analysis/obtain.js).
-import { indexNeu, uncraft, selfRecipe, rarityOf } from '../analysis/obtain.js';
-import { chanceRu } from '../catalog/obtain-index.js';
+import { indexNeu, uncraft, selfRecipe, rarityOf, reqRu } from '../analysis/obtain.js';
+import { indexFromCatalog, chanceRu, chestRank } from '../catalog/obtain-index.js';
 import { ru, tx } from '../../i18n/msg.js';
-import { fmtCoins } from '../advisor/lib/util.js';
+import { fmtCoins, plural } from '../advisor/lib/util.js';
 import { placeClosed, sourcesFor, sourceOpen, npcMenu, spawnOf, nativeRank, spawnCost, doubtful, factWay } from '../catalog/modes.js';
 import { profileMode } from './profile-mode.js';
 
@@ -42,18 +42,49 @@ export const EASE = { npc: 0, craft: 1, forge: 2, drop: 3, island: 3, shop: 4, o
 // имя как в игре: без пометок вики «(Stranded)», «(Private Island)»
 const mobName = (cat, s) => strip(s.mobName || cat.nodes?.[`mob:${s.by}`]?.title || cat.nodes?.[`mob:${s.by}`]?.name || s.by).replace(/ \(Private Island\)/, '').replace(/ \(?Stranded\)?$/, '');
 
+// доля справочника 0.027279 — «2,7%»
+const share = p => tx`${(p * 100).toLocaleString('ru-RU', { maximumFractionDigits: p < 0.02 ? 2 : 1 })}%`;
+const more = n => (n > 0 ? ru`, есть ещё ${n} ${plural(n, 'способ', 'способа', 'способов')}` : '');
+const PARTS_SHOWN = 5;
+const partsText = (items, list) => list.slice(0, PARTS_SHOWN).map(x => partOf(items, x)).join(', ') + (list.length > PARTS_SHOWN ? '…' : '');
+
+/** «; наверняка — за 150 побед над Livid (Boss Collection), один раз» — вторая дорога к вещи из сундука; '' — такой награды нет */
+function collectionText(cat, id) {
+  const s = (cat?.items?.[id]?.sources || []).map(x => cat.sources[x]).find(x => x?.kind === 'boss_collection');
+  return s ? ru`; наверняка — за ${s.kills} ${plural(s.kills, 'победу', 'победы', 'побед')} над ${s.boss} (Boss Collection), один раз` : '';
+}
+
+/**
+ * Вещь (или все части сета) из сундуков награды Dungeons: этаж, шанс за забег и цена сундука (справочник, dungeon_chest).
+ * Первый источник — обычный этаж, Master Mode называем вторым. null — не из сундуков или части с разных этажей.
+ */
+function chestText(cat, dropsOf, ids) {
+  const rows = ids.map(id => dropsOf(id).filter(d => d.where && d.chests?.length));
+  if (!rows.length || rows.some(r => !r.length) || new Set(rows.map(r => r[0].where)).size > 1) return null;
+  const best = rows.map(r => r[0].chests.reduce((a, b) => ((b.chance || 0) > (a.chance || 0) ? b : a)));
+  if (best.some(c => !(c.chance > 0) || !(c.coins > 0))) return null;
+  const floor = d => String(d.where).replace('floor:', ''), also = rows[0][1] ? ru`, есть и на ${floor(rows[0][1])}` : '';
+  // сундук появляется не за каждый забег: Bedrock — только на S+
+  const ranks = new Set(best.map(c => chestRank(c.chest, rows[0][0].where))), rank = ranks.size === 1 ? [...ranks][0] : '';
+  const on = rank ? (rank === 'S+' ? ' на S+' : ru` на ${rank} и выше`) : '';
+  if (ids.length === 1) return ru`в сундуке ${best[0].chest} на ${floor(rows[0][0])}: шанс ${share(best[0].chance)} за забег${on}, сундук стоит ${fmtCoins(best[0].coins)} монет${also}${collectionText(cat, ids[0])}`;
+  const ch = best.map(c => c.chance), fee = best.map(c => c.coins), lo = Math.min(...fee), hi = Math.max(...fee);
+  return ru`в сундуках ${floor(rows[0][0])}: шанс части за забег${on} от ${share(Math.min(...ch))} до ${share(Math.max(...ch))}, сундук стоит ${lo === hi ? fmtCoins(lo) : ru`от ${fmtCoins(lo)} до ${fmtCoins(hi)}`} монет${also}`;
+}
+
 /**
  * Самый простой способ добыть предмет без Bazaar и аукциона, одной строкой.
  * С режимом профиля и справочником (o.gameMode, o.cat) на Stranded отпадают NPC закрытых островов (кроме тех, что зовут
  * через Island NPCs — тогда в тексте условие вызова), Forge и дроп с мобов вне своего острова; обмен у жителей острова — свой.
  * @param {Map} items база NEU
- * @param {string} id
+ * @param {string|string[]} what вещь или части сета: у частей один источник, шанс сундука — по всем частям
  * @param {{ gameMode?: string, cat?: { items: object, sources: object, nodes: object } }} [o]
  * @returns {{ kind: keyof EASE, text: string, coins?: number, npc?: string, npcName?: string, menu?: string, closed?: boolean, unsure?: boolean, fact?: boolean }}
  *   closed — в режиме точно не добыть; unsure — известные места закрыты, а на своём острове способ не проверен (или способ под
  *   сомнением: питомец Stranded после 0.28); fact — способ из фактов справочника, сверенный и для Stranded
  */
-export function obtainHint(items, id, { gameMode, cat } = {}) {
+export function obtainHint(items, what, { gameMode, cat } = {}) {
+  const ids = Array.isArray(what) ? what : [what], id = ids[0];
   const island = !!cat?.items && profileMode(gameMode).id === 'island';
   const coin = npcCoinOffer(items, id, island ? npc => !placeClosed(`npc:${npc}`, gameMode, cat) : null);
   if (coin) {
@@ -65,21 +96,25 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
   const idx = indexNeu(items);
   // «разобрать» блок обратно (Coal из Block of Coal, Wheat из Hay Bale) — не способ добыть: блок сам делается из этой вещи;
   // рецепт из самой себя (White Wool = Bone Meal + White Wool — покраска) — тоже
-  const craft = (idx.craft.get(id) || []).find(r => !uncraft(idx, id, r) && !selfRecipe(id, r));
+  // у сета материалы — на все части: Hardened Diamond Armor — 24 Enchanted Diamond, а не 5, как на шлем
+  const crafts = ids.map(x => (idx.craft.get(x) || []).find(r => !uncraft(idx, x, r) && !selfRecipe(x, r)));
+  const craft = crafts.every(Boolean);
   const craftHint = () => {
-    const parts = craft.inputs.filter(x => x.id !== id).slice(0, 3).map(x => partOf(items, x));
-    const req = strip(craft.crafttext).replace(/^Requires:?\s*/i, '');
-    return { kind: 'craft', text: ru`скрафтить: ${parts.join(', ')}${craft.inputs.length > 3 ? '…' : ''}${req ? ru` (нужно: ${req})` : ''}` };
+    const req = crafts.map(c => reqRu(strip(c.crafttext))).find(Boolean), sum = new Map();
+    crafts.forEach((c, i) => { for (const x of c.inputs) if (x.id !== ids[i]) sum.set(x.id, (sum.get(x.id) || 0) + x.count); });
+    const parts = partsText(items, [...sum].map(([k, count]) => ({ id: k, count }))), need = req ? ru` (нужно: ${req})` : '';
+    return { kind: 'craft', text: ids.length > 1 ? ru`скрафтить весь сет: ${parts}${need}` : ru`скрафтить: ${parts}${need}` };
   };
   const forge = placeClosed('feature:forge', gameMode) ? null : (idx.forge.get(id) || [])[0];
-  const forgeHint = () => ({ kind: 'forge', text: ru`сделать в Forge: ${forge.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}` });
+  const forgeHint = () => ({ kind: 'forge', text: ru`сделать в Forge: ${partsText(items, forge.inputs)}` });
   if (!island) {
     if (craft) return craftHint();
     if (forge) return forgeHint();
-    const drops = idx.drops.get(id) || [];
+    // дроп — из справочника (сундуки Dungeons там с этажом, шансом за забег и ценой), без него — из рецептов NEU
+    const known = indexFromCatalog(cat), dropsOf = x => known?.drops.get(x) || idx.drops.get(x) || [], drops = dropsOf(id);
     if (drops.length) {
-      const d = drops[0];
-      return { kind: 'drop', text: ru`выпадает с ${d.name}${d.chance ? tx` (${chanceRu(d.chance)})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
+      const d = drops[0], chest = chestText(cat, dropsOf, ids);
+      return { kind: 'drop', text: chest || ru`выпадает с ${d.name}${d.chance ? tx` (${chanceRu(d.chance)})` : ''}${more(drops.length - 1)}` };
     }
     const shop = (idx.npc.get(id) || [])[0];
     if (shop) return { kind: 'shop', text: ru`обменять у NPC ${nameOf(items, shop.npc).replace(/ \(NPC\)$/, '')}` };
@@ -124,7 +159,7 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
     const d = drops[0], sp = spawnOf(d.by, gameMode, cat), ch = d.chanceText ? chanceRu(d.chanceText) : '';
     // где и когда появляется моб (End Biome, вместо Spider с Combat 5 — вики Stranded/Mobs; Frosty — только в Season of Jerry) и шанс
     const note = sp && ch ? tx` (${sp}; ${ch})` : sp || ch ? tx` (${sp || ch})` : '';
-    return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${note}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
+    return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${note}${more(drops.length - 1)}` };
   }
   // питомец редкостью выше Common со страниц мобов Stranded, но с 0.28 он падает только Common (pet-facts.json commonOnly):
   // способ называем, а что его редкость падает и сейчас — не проверено. У Common способ взят у редкости выше: так и сказать

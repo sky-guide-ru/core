@@ -489,22 +489,6 @@
    "checked": "2026-12-12"
   },
   {
-   "to": "item:LIVID_DAGGER",
-   "needs": [
-    "floor:F5"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Livid Dagger / Shadow Fury — The Catacombs Floor V: dungeon_floor_clearing_requirement",
-   "checked": "2026-12-12"
-  },
-  {
-   "to": "item:GIANTS_SWORD",
-   "needs": [
-    "floor:F6"
-   ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Giant's Sword — Floor VI: dungeon_floor_clearing_requirement",
-   "checked": "2026-12-12"
-  },
-  {
    "to": "item:DARK_CLAYMORE",
    "needs": [
     "floor:M7"

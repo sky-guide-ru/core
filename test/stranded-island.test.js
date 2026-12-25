@@ -109,8 +109,8 @@ test('Stranded: вещь Combat — с моба своего острова, г�
   assert.equal(spawnOf('FROSTY_SC', 'ironman', CAT), null);
   assert.equal(hint('REVENANT_FLESH').text, 'выпадает с Revenant Horror I (100%)', 'босс Slayer: Maddox — через Island NPCs');
   // сначала родной моб режима, потом обычные — по шансу (review-gal3 С5)
-  assert.equal(hint('ENDER_THING').text, 'выпадает с Enderman (0,1%) и ещё 2');
-  assert.equal(hint('END_FRAG').text, 'выпадает с Obsidian Defender (End Biome; 5%) и ещё 1', 'из двух обычных — с большим шансом');
+  assert.equal(hint('ENDER_THING').text, 'выпадает с Enderman (0,1%), есть ещё 2 способа');
+  assert.equal(hint('END_FRAG').text, 'выпадает с Obsidian Defender (End Biome; 5%), есть ещё 1 способ', 'из двух обычных — с большим шансом');
   const got = sourcesFor('ENDER_THING', CAT, 'island');
   assert.equal(got.sources.length, 3, 'Seer и Obsidian Defender живут на Stranded в End Biome');
 });

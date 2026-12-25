@@ -218,10 +218,13 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   const sh = { constants: { DianaDrops: { diana_drops: ['GRIFFIN_FEATHER'] } } };
   const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
   const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
-  // в обычной игре — только сундук F1 из вики; обмен у жителя Stranded (feature-facts villagerTrades, вики Stranded/Trades/With_Emeralds:
+  // в обычной игре — сундук F1 из вики и награды Boss Collection; обмен у жителя Stranded (feature-facts villagerTrades, вики Stranded/Trades/With_Emeralds:
   // 10 Enchanted Emerald, житель 5-го уровня) — способ одного режима island
   const normalKinds = id => c.items[id].sources.filter(s => !c.sources[s].modes).map(s => s.split(':')[0]).sort();
-  assert.deepEqual(normalKinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
+  assert.deepEqual([...new Set(normalKinds('RECOMBOBULATOR_3000'))], ['boss_collection', 'dungeon_chest']);
+  // Boss Collection каждого из семи боссов отдаёт его за 250 побед один раз (data/boss-collections.json, вики Module:Collection/Data)
+  assert.deepEqual(c.items.RECOMBOBULATOR_3000.sources.map(s => c.sources[s]).filter(s => s.kind === 'boss_collection').map(s => [s.where, s.kills, s.once]),
+    [1, 2, 3, 4, 5, 6, 7].map(f => [`floor:F${f}`, 250, true]));
   assert.deepEqual(c.sources['trade:RECOMBOBULATOR_3000']?.modes, ['island']);
   assert.equal(c.sources['trade:RECOMBOBULATOR_3000'].level, 5);
   assert.equal(c.sources['dungeon_chest:RECOMBOBULATOR_3000'].where, 'floor:F1');

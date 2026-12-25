@@ -65,5 +65,6 @@
  "редко вместо Rain Slime в дождь": "rarely instead of Rain Slime when it rains",
  "в обменах с жителями (Villager); Emerald Minion здесь в 40 раз медленнее": "from trades with Villagers; Emerald Minions are 40 times slower here",
  "у жителя за 1 Enchanted Emerald, дальше разрастается по Dirt (копать с Silk Touch)": "from a villager for 1 Enchanted Emerald, then it spreads over Dirt (mine it with Silk Touch)",
- "у жителя за 1 Enchanted Emerald или с Corrupted морских существ (лава-рыбалка)": "from a villager for 1 Enchanted Emerald or from Corrupted sea creatures (lava fishing)"
+ "у жителя за 1 Enchanted Emerald или с Corrupted морских существ (лава-рыбалка)": "from a villager for 1 Enchanted Emerald or from Corrupted sea creatures (lava fishing)",
+ "Dungeon item внутри Dungeons, % к статам самой вещи: cata — по уровню Catacombs (0–50), star — за звезду, masterStar — за Master Star (только Master Mode); проценты складываются. Обычной вещи звезда даёт starOther. Статы из noCata уровень Catacombs не усиливает, из noStars — не усиливают и звёзды (Vitality и Health Regen — с 10.06.2026)": "A Dungeon item inside Dungeons, % of the item's own stats: cata is by Catacombs level (0–50), star is per star, masterStar is per Master Star (Master Mode only); the percentages add up. A regular item gets starOther per star. Stats in noCata aren't boosted by the Catacombs level, those in noStars aren't boosted by stars either (Vitality and Health Regen since 2026-06-10)"
 }

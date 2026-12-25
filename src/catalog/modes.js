@@ -185,7 +185,7 @@ export function doubtful(id0, cat, gameMode) {
 }
 
 /** Способы получения, которые не зависят от рынка игроков (Bazaar, аукцион, обмен) */
-export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing', 'lore', 'anvil', 'dungeon_chest', 'found', 'kuudra_chest', 'event', 'prestige', 'obtainment', 'mutation', 'hunt', 'fusion', 'brew', 'salvage']);
+export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop', 'kat', 'fishing', 'lore', 'anvil', 'dungeon_chest', 'boss_collection', 'found', 'kuudra_chest', 'event', 'prestige', 'obtainment', 'mutation', 'hunt', 'fusion', 'brew', 'salvage']);
 
 /**
  * Способы получения вещи, доступные в режиме профиля.
@@ -228,6 +228,47 @@ export function sourcesFor(id0, cat, gameMode, seen = new Set()) {
   // Common питомца, чья редкость выше по вики Stranded падает с мобов своего острова (doubtful), — тоже не «не добыть»
   const doubt = !sources.length && !m.market && /;0$/.test(id) && doubtful(id, cat, m.id).length ? 1 : 0;
   return { mode: m.id, market: m.market, sources, closed: shut.length, unsure: shut.filter(s => s.unsure || !SURE(s, ACCESS[m.id]) || below.get(s)?.unsure > 0).length + doubt, obtainable: sources.length > 0 || buyable };
+}
+
+const SHUT = new WeakMap(); // справочник → режим → Map(вещь → из-за чего её не добыть)
+function shutMap(cat, mode) {
+  if (!SHUT.has(cat)) SHUT.set(cat, new Map());
+  const memo = SHUT.get(cat);
+  if (memo.has(mode)) return memo.get(mode);
+  const ways = new Map(), open = new Set(), out = new Map();
+  for (const id of Object.keys(cat.items)) {
+    const got = sourcesFor(id, cat, mode), real = got.sources.filter(s => s.kind !== 'obtainment');
+    // текст «как получить» рядом с закрытыми способами только пересказывает их: путь им не открыт
+    ways.set(id, real.length ? real : got.closed > 0 ? [] : got.sources);
+    // способов справочник не знает — это не «не добыть»; способ закрыт не наверняка (unsure: добыча на чужом острове из вещей Minecraft,
+    // питомец 0.28 со страниц Stranded) — тоже
+    if (!ways.get(id).length && (!(got.closed > 0) || got.unsure > 0)) open.add(id);
+  }
+  const free = i => !i?.id || !ways.has(i.id) || open.has(i.id);
+  for (let more = true; more;) {
+    more = false;
+    for (const [id, ss] of ways) if (!open.has(id) && ss.some(s => (s.inputs || []).every(free))) { open.add(id); more = true; }
+  }
+  const root = (id, seen) => { // материал на дне цепочки: Abyssal Helmet ← Diver's Helmet ← Snorkeling Helmet
+    const next = seen.has(id) ? null : ways.get(id).flatMap(s => s.inputs || []).find(i => !free(i));
+    return next ? root(next.id, seen.add(id)) : id;
+  };
+  for (const id of ways.keys()) if (!open.has(id)) out.set(id, root(id, new Set()));
+  memo.set(mode, out);
+  return out;
+}
+/**
+ * Из-за чего вещь в режиме профиля не добыть ни с каким уровнем — до дна рецепта: сама вещь (все её способы там, куда режим не пускает) или
+ * материал, без которого её не сделать (Stranded: Snorkeling Armor продаёт только Nemo в Murkwater Shallows, поэтому нет и Diver's Armor).
+ * Навыки, боссов и деньги игрока не смотрит — это plan/feasible.js itemPath.
+ * @param {string} id
+ * @param {{ items: object, sources: object }} cat
+ * @param {string} [gameMode]
+ * @returns {string|null} id вещи на дне цепочки; null — добывается, продаётся на рынке или способов справочник не знает
+ */
+export function shutBy(id, cat, gameMode) {
+  const m = profileMode(gameMode);
+  return m.market || !ACCESS[m.id] || !cat?.items?.[id] ? null : shutMap(cat, m.id).get(id) || null;
 }
 
 // Событие у способа получения: метка места (where event:*), ссылка описания Hypixel (refs kind event) или слова описания.
