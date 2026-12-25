@@ -493,12 +493,14 @@
  },
  "KUUDRA;3": {
   "stage": "endgame",
-  "hours": 25,
+  "hours": 80,
+  "hoursWhy": "2 000 очков коллекции: ~400 заходов Infernal или ~2 000 Basic (темп заходов — feature-facts paces)",
   "how": "Hardened Kuudra Chunk из коллекции Kuudra IV"
  },
  "KUUDRA;4": {
   "stage": "endgame",
-  "hours": 25,
+  "hours": 200,
+  "hoursWhy": "5 000 очков коллекции: ~1 000 заходов Infernal (темп заходов — feature-facts paces)",
   "how": "Enriched Kuudra Chunk из коллекции Kuudra V"
  },
  "/^(JELLYFISH|PARROT|TURTLE);3$/": {

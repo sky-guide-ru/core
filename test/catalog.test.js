@@ -406,6 +406,18 @@ test('босс этажа Catacombs: «дроп» NEU — сундук нагр�
   assert.equal(c.items.ENCHANTED_BOOK.sources.length, 0);
 });
 
+test('сундуки Catacombs: «if not rolled … drops instead» — в сундуке всегда одна из двух вещей', async () => {
+  const { wikiSources } = await import('../src/catalog/sources/wiki.js');
+  const cards = new Map([['SHARD_A;1', 'Apex Dragon Shard'], ['SHARD_P;1', 'Power Dragon Shard']].map(([id, name]) => [id, { id, name }]));
+  // строка bucket catacombs_loot как её отдаёт вики
+  const either = other => `<span class="light-color color-green">50%</span> (if not rolled, <span style="white-space:nowrap">[[File:${other}.png|21px|link=${other}|class=spriteicon]] </span>[[${other}|${other}]] drops instead)`;
+  const row = (entry, other, chest) => ({ entry, json: JSON.stringify({ floor: '7', master_mode: 'yes', chest, cost: '500,000', average_chance_no_bonuses: other ? either(other) : '5%' }) });
+  const { sources } = wikiSources({ catacombs_loot: [row('Apex Dragon Shard', 'Power Dragon Shard', 'Emerald'), row('Power Dragon Shard', 'Apex Dragon Shard', 'Emerald'), row('Power Dragon Shard', null, 'Gold')] }, cards);
+  const by = id => sources.find(x => x.output === id).chests;
+  assert.deepEqual(by('SHARD_A;1').map(c => [c.chest, c.chance, c.orElse]), [['Emerald Chest', 0.5, 'SHARD_P;1']]);
+  assert.deepEqual(by('SHARD_P;1').map(c => [c.chest, c.chance, c.orElse]), [['Emerald Chest', 0.5, 'SHARD_A;1'], ['Gold Chest', 0.05, undefined]]);
+});
+
 test('Essence: сундуки Catacombs и Kuudra за забег, Salvage одной записью', async () => {
   const { wikiSources } = await import('../src/catalog/sources/wiki.js');
   const cards = new Map([['ESSENCE_WITHER', 'Wither Essence'], ['ESSENCE_UNDEAD', 'Undead Essence'], ['ESSENCE_CRIMSON', 'Crimson Essence'],
@@ -415,7 +427,7 @@ test('Essence: сундуки Catacombs и Kuudra за забег, Salvage од�
   const pages = {
     'The Catacombs - Floor VII/Loot': [entry('Wood', '15 Wither Essence', '{{Green|100%}} (guaranteed)'), entry('Wood', '1 Wither Essence', '{{Chance|363%}}'),
       entry('Bedrock', '50 Wither Essence', '{{Green|100%}} (guaranteed)'), entry('Bedrock', '70 Undead Essence', '{{Green|100%}} (guaranteed)')].join('\n'),
-    'Kuudra/Loot': '<tabber>\n|-|Infernal=\n{| class="wikitable"\n|+ Free Chest\n|-\n| {{Item|Crimson Essence|amount=200}}\n| 1\n|}\n\n{| class="wikitable"\n|+ Paid Chest Guaranteed\n|-\n| {{Item|Crimson Essence|amount=2000}}\n|-\n| {{Item|Kuudra Teeth|amount=3-4}}\n|}\n{{Item|Tentacle Dye}} has a {{Chance|0.005%|1|20,000}} chance to appear.\n{| class="wikitable"\n|+ Paid Chest (Slot 1 and 2)\n|-\n|{{Item|Heavy Pearl|amount=10|image=}}\n|{{Chance|0.53%}}\n|-\n|{{Item|Heavy Pearl|amount=3|image=}}\n|{{Chance|5.33%}}\n|}\n</tabber>',
+    'Kuudra/Loot': '<tabber>\n|-|Infernal=\n{| class="wikitable"\n|+ Free Chest\n|-\n| {{Item|Crimson Essence|amount=200}}\n| 1\n|}\n\n{| class="wikitable"\n|+ Paid Chest Guaranteed\n|-\n| {{Item|Crimson Essence|amount=2000}}\n|-\n| {{Item|Kuudra Teeth|amount=3-4}}\n|}\n{{Item|Tentacle Dye}} has a {{Chance|0.005%|1|20,000}} chance to appear.\n{| class="wikitable"\n|+ Paid Chest (Slot 1 and 2)\n|-\n|{{Item|Heavy Pearl|amount=10|image=}}\n|{{Chance|0.53%}}\n|-\n|{{Item|Heavy Pearl|amount=3|image=}}\n|{{Chance|5.33%}}\n|-\n|{{Item|Kuudra Teeth|amount=25|image=}}\n|{{Chance|0.53%}}\n|}\n</tabber>',
     Salvaging: '<tabber>\n|-|Gold={{TA|Gold|}}\n{|\n|-\n| {{Item|Treasure Artifact}} || {{Item|Gold Essence|amount=1,080}} || x\n|}\n|-|Wither=\n{|\n|-\n| {{Item|Shadow Assassin Cloak}} || {{Item|Wither Essence|amount=15}} || x\n|}\n</tabber>\n=== Crafted Items ===',
   };
   const { sources } = wikiSources({ pages }, cards);
@@ -430,6 +442,8 @@ test('Essence: сундуки Catacombs и Kuudra за забег, Salvage од�
   assert.equal(k.paid, 2000, 'сколько из этого даёт платный сундук');
   const kc = id => { const x = sources.find(s => s.kind === 'kuudra_chest' && s.output === id); return [x.count, x.countMax, x.chance]; };
   assert.deepEqual(kc('KUUDRA_TEETH'), [3, 4, 1], 'гарантированное в платном сундуке');
+  const teeth = sources.find(s => s.kind === 'kuudra_chest' && s.output === 'KUUDRA_TEETH').slots;
+  assert.deepEqual(teeth.map(r => [r.chance, r.count, r.countMax]), [[1, 3, 4], [0.0053, 25, undefined]], 'всегда лежащее и выпадение из слота — обе строки');
   assert.deepEqual(kc('TENTACLE_DYE'), [1, undefined, 0.00005], 'приписка под таблицей — отдельная вещь, а не шанс соседней');
   assert.deepEqual(kc('HEAVY_PEARL'), [3, undefined, 0.0533], 'количество — из строки с лучшим шансом');
   const g = sources.find(s => s.kind === 'salvage' && s.output === 'ESSENCE_GOLD');

@@ -3,10 +3,10 @@
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../src/market/methods.js'; // первым: у методов циклические импорты, как в остальных тестах
+import { METHODS } from '../src/market/methods.js'; // первым: у методов циклические импорты, как в остальных тестах
 import { parseBazaar } from '../src/market/bazaar.js';
 import { meterPerRun, bestMeterTarget } from '../src/market/drop-income.js';
-import { killsPerVanquisher, keyCost, CRIMSON_METHODS } from '../src/market/methods-crimson.js';
+import { killsPerVanquisher, CRIMSON_METHODS } from '../src/market/methods-crimson.js';
 import { combatLoot } from '../src/market/loot-view.js';
 import { pestGear } from '../src/market/crop-fortune.js';
 import { composterProfit, rareCropIncome, pestRate, pestValue, RARE_CROPS, PEST_KINDS, MISC_METHODS } from '../src/market/methods/misc.js';
@@ -49,9 +49,10 @@ test('«Охота на Vanquisher» считается по дропу спра
 });
 
 test('ключ Kuudra: 2 Nether Star считаются по цене CORRUPTED_NETHER_STAR', () => {
+  // Hot: 4 Enchanted Red Sand или Enchanted Mycelium (вики Barbarian_Emissary и Mage_Emissary, NEU), скидка 5% — с репутации 1000, которая для него и нужна
   const ctx = ctxWith({ CORRUPTED_NETHER_STAR: [300_000, 290_000, 1e5], ENCHANTED_RED_SAND: [1000, 900, 1e6], ENCHANTED_MYCELIUM: [1200, 1100, 1e6] });
-  assert.equal(kuudraKeyCost(ctx, 'hot'), 400_000 + 6 * 1000 + 2 * 300_000);
-  assert.ok(keyCost(ctx, 'hot', 'barbarians') >= 400_000 + 2 * 300_000);
+  assert.equal(kuudraKeyCost(ctx, 'hot'), 380_000 + 4 * 1000 + 2 * 300_000, 'фракции нет — дешевле из двух');
+  assert.equal(kuudraKeyCost(ctx, 'hot', { crimson: { faction: 'mages', mageRep: 3000, barbarianRep: 12_000 } }), 360_000 + 4 * 1200 + 2 * 300_000, 'своя фракция и её репутация');
 });
 
 test('Composter: Condensed Fermento (180 000 органики) только с Organic Matter Cap', () => {
@@ -142,7 +143,9 @@ test('слееры: RNG-метр прибавляет доход только с
   assert.ok(t4.meter.lift[0] > 0);
   const ctx2 = ctxWith({ NECRON_HANDLE: [500_000_000, 480_000_000, 50] });
   const f7 = floorValue(ctx2, 'F7');
-  if (f7.meter) assert.ok(f7.low >= f7.meter.lift);
+  assert.equal(f7.meter?.id, 'NECRON_HANDLE');
+  const run = METHODS.find(x => x.id === 'dungeon-f7').compute(ctx2, { dungeons: { catacombs: { level: 24 }, floors: { 6: 1 } } });
+  assert.ok(Math.abs(run.range[0] - (f7.net + f7.meter.lift) * run.actionRate[0]) < 1, 'доход в час — заход вместе с прибавкой метра');
 });
 
 test('сокровища рыбалки: 90% Good Catch, 10% Great Catch, шанс от уровня Fishing', () => {

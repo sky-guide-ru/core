@@ -198,7 +198,10 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const k = `${id}|${floor}`;
     if (!loot.has(k)) loot.set(k, { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, ...(BOSS[n] ? { by: BOSS[n] } : {}), chests: [] });
     const g = loot.get(k);
-    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: costOf(j.cost), chance, chanceMax });
+    // «50% (if not rolled, Power Dragon Shard drops instead)»: в сундуке всегда одна из двух вещей
+    const swap = /if not rolled.*\[\[([^\]|]+)[^\]]*\]\]\s*drops instead/s.exec(j.average_chance_no_bonuses || '');
+    const orElse = swap ? item(swap[1]) : null;
+    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: costOf(j.cost), chance, chanceMax, ...(orElse ? { orElse } : {}) });
   }
   for (const s of loot.values()) {
     s.chests.sort((a, b) => (b.chance || 0) - (a.chance || 0));
@@ -271,8 +274,9 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const [body, tail = ''] = t.split(/\n\|\}/);
       for (const m of body.matchAll(/\{\{Item\|([^|}]+)\|amount=(\d+)(?:-(\d+))?/g)) {
         if (/ Essence$/.test(m[1].trim())) continue;
-        const id = item(m[1].trim(), true);
-        if (id) seen.set(id, { kind: 'kuudra_chest', output: id, count: +m[2], ...(m[3] ? { countMax: +m[3] } : {}), where: `kuudra:${tier}`, chance: 1 });
+        const id = item(m[1].trim(), true), amount = { count: +m[2], ...(m[3] ? { countMax: +m[3] } : {}) };
+        // Kuudra Teeth на Infernal лежат всегда и ещё выпадают во втором слоте: нужны обе части. Строка без slot — гарантированная
+        if (id) seen.set(id, { kind: 'kuudra_chest', output: id, ...amount, where: `kuudra:${tier}`, chance: 1, ...(bySlot.has(id) ? { slots: [{ chance: 1, ...amount }, ...bySlot.get(id)] } : {}) });
       }
       const extra = /\{\{Item\|([^|}]+)\}\}\s+has a \{\{Chance\|([\d.]+%)/.exec(tail);
       const xid = extra && item(extra[1].trim(), true);
