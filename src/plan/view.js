@@ -14,7 +14,7 @@ import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, lackText, fightText, lateText, pairTooEarly } from '../calc/slayer-ready.js';
 import { QUEST_COST } from '../calc/slayer-bosses.js';
 import { masterReadiness } from '../calc/power.js';
-import { feasibility, stageIdx, setCost, setPick, LONG_FARM_HOURS } from './feasible.js';
+import { feasibility, stageIdx, setCost, setPick, bidFor, waitDays, LONG_FARM_HOURS } from './feasible.js';
 import { directionOf, directionTitle, directionOrder, branchTitle } from './directions.js';
 import { godActive, godHours } from '../guides/alchemy.js';
 import { REP_PER_DAY } from '../guides/crimson-data.js';
@@ -184,14 +184,17 @@ export function planView(ctx, opts = {}) {
   const accRow = new Map((ctx.acc?.missing || []).map(r => [r.id, r]));
   const price = id => { const r = accRow.get(id); return /^(craft|npc)$/.test(r?.at) && !r.locked && !r.cond && !r.wait ? r.fullPrice : market(id); };
   const offered = offeredAccessories(legacy);
-  const fo = { market: mode.market, style, price, liquid, stage: p.stage, offered };
+  const npcCoins = id => { const r = accRow.get(id); return r?.at === 'npc' && !blocked(r) ? r.price || 0 : 0; };
+  const fo = { market: mode.market, style, price, npc: npcCoins, liquid, stage: p.stage, offered };
   // Место в Accessory Bag — по очереди покупок раздела «Аксессуары» (parse/acc-meta.js accSteps): новому аксессуару, когда свободные слоты кончились,
   // нужен ещё слот у Jacobus, старшая версия своего места не занимает. Линия стоит в очереди одной ступенью: её место и слот — у всей линии
   const bag = ctx.acc?.slots, accSteps = (ctx.acc?.steps || []).filter(x => x.kind === 'buy' || x.kind === 'tier'), accStep = new Map(accSteps.map(x => [x.target || x.id, x]));
   const spare = (bag?.free ?? Infinity) - accSteps.filter(x => x.kind === 'buy' && !x.slot && !blocked(x)).length;
   const inLine = item => MILESTONES[`item:${item}`]?.line || [item];
-  /** Монеты за сам аксессуар, если его купят, а не добудут: рынок или материалы, без рынка — цена у NPC, который продаёт его сейчас и этому игроку; не по карману — 0 */
-  const buyFor = item => { const r = accRow.get(item), c = mode.market ? price(item) : r?.at === 'npc' && !blocked(r) ? r.price : 0; return c > 0 && c <= liquid ? c : 0; };
+  /** Монеты за саму вещь, если её купят, а не добудут: рынок или материалы; без рынка — цена у NPC, который продаёт аксессуар сейчас и этому
+   * игроку, или ставка на Dark Auction, если вещь дают только там; не по карману — 0 */
+  const bidOn = item => (mode.market ? null : bidFor(ctx, item, fo));
+  const buyFor = item => { const c = mode.market ? price(item) : npcCoins(item) || bidOn(item)?.coins; return c > 0 && c <= liquid ? c : 0; };
   /** Цена слота под аксессуар (покупка у Jacobus — сразу два); место есть, не нужно или купить уже нечего — 0 */
   const slotOf = item => {
     const r = accRow.get(item);
@@ -255,11 +258,15 @@ export function planView(ctx, opts = {}) {
     if (/^(mob|slayer_boss|floor|kuudra|dojo):|^island:combat_3$/.test(id)) return 'часы';
     if (isItem) {
       const it = s.id.slice(5), leg = legacyFor(s.forGoal || s.id, legacy);
-      if ((leg?.npc && leg.cost <= liquid) || (!mode.market && buyFor(it))) return 'минуты'; // NPC меняет вещь за монеты
+      if (leg?.npc && leg.cost <= liquid) return 'минуты'; // NPC меняет вещь за монеты
+      // без рынка: у NPC — сразу, а лот Dark Auction выходит не каждый час (Wither Artifact — в трети аукционов, Hegemony Artifact — в 3%)
+      if (!mode.market && buyFor(it)) { const bid = bidOn(it); return !bid ? 'минуты' : bid.hours > LONG_FARM_HOURS ? 'долго' : bid.hours >= 8 ? 'дни' : 'часы'; }
       if (handy(s, leg)) return handy(s, leg) === 'now' ? 'минуты' : collOf(s)?.dig > LONG_DIG ? 'дни' : 'часы';
       // покупка по карману — минуты; крафт с невзятой коллекцией/уровнем, десятки тысяч штук сырья или подъём редкости у Kat — дни
       const whole = MILESTONES[id]?.set ? setCost(ctx, MILESTONES[id], fo.price) : fo.price(it); // сет — все недостающие части, а не один шлем
       if (mode.market && style !== 'farm' && whole > 0 && whole <= liquid) return 'минуты';
+      const wait = waitDays(ctx, it);
+      if (wait != null) return wait >= 30 ? 'долго' : wait >= 1 ? 'дни' : wait > 0 ? 'часы' : 'минуты';
       const farm = hoursOf.get(id) || 0; // весь путь добычи по справочнику (feasible.js farmHours), у сета — все недостающие части
       if (farm > LONG_FARM_HOURS) return 'долго';
       return farm >= 8 || !recipe(s) || collOf(s)?.raw > LONG_DIG || katDays(it) >= 1 ? 'дни' : 'часы';

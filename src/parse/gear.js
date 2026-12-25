@@ -9,7 +9,7 @@ import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
 import { statOf, howOf, wayOf, reqOf, lockOf, tierOf, accSteps, up1, loreAp, apFor, givesAp, bitsOf, freeAccessories } from './acc-meta.js';
 import { isAbicase } from '../catalog/powers.js';
-import { ACCESSORY_BAG, FREE_ACCESSORIES, isLegacyAccessory, jacobusCost } from '../catalog/accessory-bag.js';
+import { ACCESSORY_BAG, FREE_ACCESSORIES, isLegacyAccessory, isWornAccessory, jacobusCost } from '../catalog/accessory-bag.js';
 import { bagSlots } from '../calc/bag-slots.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
@@ -129,7 +129,7 @@ export function analyzeAccessories(member, { now = Date.now() } = {}) {
   // Недостающие и апгрейды: сколько монет за 1 AP
   let recs = [];
   for (const acc of all) {
-    if (have.has(acc.id) || covered.has(acc.id) || replaced.has(acc.id) || ignored.has(acc.id) || !givesAp(acc)) continue;
+    if (have.has(acc.id) || covered.has(acc.id) || replaced.has(acc.id) || ignored.has(acc.id) || !givesAp(acc) || isWornAccessory(acc.id)) continue;
     // Отданную Erihann Rift Prism игра с 0.27.3 возвращает в сумку: покупать вторую не надо
     if (acc.id === 'RIFT_PRISM' && member.riftPrism) continue;
     // если владеем младшей версией — считаем прирост

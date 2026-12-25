@@ -110,7 +110,12 @@ export function sourceOpen(s, cat, gameMode) {
   const w = s.where ? String(s.where) : '';
   if (s.kind === 'lore') { const pl = ACCESS.lore?.[w]; return !pl || !placeClosed(pl, gameMode); }
   if (s.kind === 'obtainment' && s.text) {
-    for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) if (k[0] !== '$' && s.text.includes(k) && placeClosed(pl, gameMode)) return false;
+    // место — то, что названо первым
+    let at = Infinity, place = null;
+    for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) { const i = k[0] === '$' ? -1 : s.text.indexOf(k); if (i >= 0 && i < at) { at = i; place = pl; } }
+    if (place && placeClosed(place, gameMode)) return false;
+    // вещь отдаёт сам NPC (Vincent, Jake), а до него в этом режиме не дойти
+    if ((s.refs || []).some(r => r.kind === 'npc' && placeClosed(`npc:${String(r.id).toUpperCase()}_NPC`, gameMode, cat))) return false;
   }
   if (w.startsWith('event:')) return !placeClosed(w, gameMode);
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);

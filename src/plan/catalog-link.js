@@ -3,6 +3,7 @@
 // Без справочника источников у целей нет (план по уровням и этажам работает), но и межветочных рёбер от вещей тоже.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
 import { nodeStage, STAGES as CATALOG_STAGES } from '../catalog/stage.js';
+import { isWornAccessory } from '../catalog/accessory-bag.js';
 import COLL from '../collections/data/resource.json' with { type: 'json' };
 
 let CAT = null;
@@ -26,8 +27,8 @@ export const goneFromGame = id => { const p = CAT?.items?.[id]?.labels?.path; re
 /** Аксессуары-цели: линии из рёбер upgrades_to справочника и одиночные вещи с известным путём добычи: [{ root, chain: [id…], names: […] }], от младшей ступени к старшей */
 export function accessoryLines() {
   if (!CAT) return [];
-  // вещи вне игры (legacy: старые Personal Compactor 4000–7000 и т. п.) целью не бывают: справочник помечает их path.none
-  const gone = goneFromGame;
+  // вещи вне игры (legacy: старые Personal Compactor 4000–7000 и т. п.) целью не бывают: справочник помечает их path.none; сломанный Piggy Bank — тоже
+  const gone = id => goneFromGame(id) || isWornAccessory(id);
   const acc = id => CAT.items[id]?.category === 'ACCESSORY' && !gone(id);
   const next = new Map(), hasPrev = new Set();
   for (const e of CAT.edges || []) {

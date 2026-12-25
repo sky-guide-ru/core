@@ -733,14 +733,15 @@ export function buildObtainGuide(id, ctx) {
     }
   }
 
-  // 1б. Dark Auction: лотов и цен в API нет — только то, что предмет там бывает, и минимальная ставка
+  // 1б. Dark Auction: лотов и цен в API нет — только то, как часто предмет там бывает, и минимальная ставка
   const da = (ctx.darkAuction ?? !ctx.noMarket) ? darkAuctionOf(id) : null;
   if (da) {
     methods.push({
       kind: 'dark-auction', title: 'Выиграть на Dark Auction', total: null, minBid: da.minBid,
       steps: [
         { text: 'Dark Auction проходит каждый час в :55 (раз в 3 дня SkyBlock). Вход — у NPC Sirius в Wilderness (Hub, координаты 91 75 176), в кошельке нужно от 400 000 монет.' },
-        { text: tx`«${name}» выпадает не каждый раз: за аукцион выходит 5 случайных лотов. Ставка — от ${fmtCoins(da.minBid)}.` },
+        { text: da.chance >= 1 ? tx`«${name}» есть на каждом аукционе, это один из 5 лотов. Ставка — от ${fmtCoins(da.minBid)}.`
+          : tx`«${name}» выпадает не каждый раз, а примерно в ${fmtNum(+(da.chance * 100).toPrecision(2))}% аукционов: лотов всего 5, и они случайные. Ставка — от ${fmtCoins(da.minBid)}.` },
         ...(mk?.price ? [{ text: tx`Сравни с аукционом: там сейчас от ${fmtCoins(mk.price)}. Ставки на Dark Auction часто уходят выше.` }] : []),
       ],
     });

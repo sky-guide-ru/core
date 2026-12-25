@@ -19,6 +19,7 @@ import { branchOf } from './planner.js';
 import { stageIn } from './stage.js';
 import { DRAGONS } from '../guides/dragons-data.js';
 import { placeOfIsland } from '../wiki/ways.js';
+import { romanToInt } from '../items-ru/lib/glossary.js';
 import { tx, both } from '../../i18n/msg.js';
 
 const ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
@@ -135,11 +136,28 @@ function islandOk(ctx, s, o) {
   return fail('source', who ? tx`${who} — на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}` : tx`это на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}`, { need });
 }
 
+const bidFloor = bid => Math.max(bid.minBid, bid.purse);
+/** Вещь, которую в этом режиме дают только ставки раз в час (Nether Artifact на Dark Auction): { coins — её цена у игроков, но не ниже
+ * минимальной ставки, hours — через сколько аукционов выходит её лот }. Есть способ без ставок — null */
+export function bidFor(ctx, item, o) {
+  const bids = sourcesFor(item, getCatalog(), (ctx.m || ctx.member || ctx)?.gameMode).sources.map(bidOf);
+  if (!bids.length || !bids.every(b => b?.money === 'coins' && b.every === 'hour')) return null;
+  return { coins: Math.max(o.price(item) || 0, ...bids.map(bidFloor)), hours: 1 / Math.max(...bids.map(b => b.chance || 1)) };
+}
+/** Сколько дней вещь ещё копится или ждётся сама, без игры: 250 млн Chocolate за вычетом накопленного, третий новый мэр для VIP Voter's Badge
+ * (справочник, labels.path.wait); null — ждать её не нужно */
+export function waitDays(ctx, item) {
+  const w = getCatalog()?.items?.[item]?.labels?.path?.wait;
+  if (!w) return null;
+  const have = w.chocolate ? (ctx.m || ctx.member || ctx)?.extras?.chocolate?.chocolate || 0 : 0;
+  return w.chocolate ? w.days * Math.max(0, 1 - have / w.chocolate) : w.days;
+}
+
 /** Вещь разыгрывают ставками (catalog/auctions.js): своими силами её не добыть, только выиграть за деньги. Аукцион раз в год SkyBlock — это событие,
  * а у Dark Auction, который идёт каждый час, смотрим на деньги: ставка не ниже минимальной, а выигрывают вещь примерно за её цену у игроков */
 function bidOk(s, bid, o) {
   if (bid.every === 'year') return fail('event', bid.money === 'motes' ? tx`разыгрывают за Motes на ${bid.title} в Rift, раз в год SkyBlock` : tx`разыгрывают ставками на ${bid.title}, раз в год SkyBlock`);
-  const worth = o.price(s.output) || 0, floor = Math.max(bid.minBid, bid.purse), coins = fmtCoins(Math.max(worth, floor));
+  const worth = o.price(s.output) || 0, floor = bidFloor(bid), coins = fmtCoins(Math.max(worth, floor));
   if (Math.max(worth, floor) <= o.liquid) return OK;
   return fail('cost', worth > floor ? tx`разыгрывают ставками на ${bid.title}, стоит ~${coins} монет: сейчас столько нет` : tx`разыгрывают ставками на ${bid.title}, ставка от ${coins} монет: сейчас столько нет`, { priced: true });
 }
@@ -149,6 +167,14 @@ function cookiesFor(ctx, n, o) {
   const m = ctx.m || ctx.member || ctx, left = n - (Number(m?.bits) || 0) - (m?.cookie ? COOKIE_BUFF.bits : 0);
   const count = Math.max(0, Math.ceil(left / COOKIE_BUFF.bits));
   return { count, coins: count * (o.price('BOOSTER_COOKIE') || 0) };
+}
+
+/** Порог, который называют слова способа, а профиль показывает: «Earned upon reaching SkyBlock Level 25», «Bestiary Milestone L» */
+function wordGate(ctx, text) {
+  const m = ctx.m || ctx.member || ctx, x = /(SkyBlock Level|Bestiary Milestone) (\d+|[IVXL]+)/.exec(text || '');
+  if (!x) return OK;
+  const need = +x[2] || romanToInt(x[2]), have = x[1] === 'SkyBlock Level' ? m?.sbLevel : m?.bestiaryMilestone;
+  return have == null || have >= need ? OK : fail('req', tx`нужен ${x[1]} ${need}`);
 }
 
 /** need — сколько штук нужно: Spirit Sceptre крафтят из 3 Spirit Wing, а сундук за забег даёт одно */
@@ -164,6 +190,10 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
   if (s.reqNode && s.reqNode !== o.assume && /^(skill|hotm|slayer|catacombs):/.test(s.reqNode) && !statusOf(ctx, s.reqNode).done) return fail('req', tx`нужен ${ru(s.reqNode)}`, { need: s.reqNode });
   // «Found rarely in Jerry Box …»: путь идёт через названные вещи
   if (s.kind === 'obtainment' && !(s.inputs || []).length) {
+    // «Earned … at Jacobus enough»: слова молчат о деньгах, а раздел «Аксессуары» цену у NPC знает
+    const npc = o.npc?.(s.output) || 0;
+    if (npc > o.liquid) return fail('cost', tx`у NPC это стоит ~${fmtCoins(npc)} монет, сейчас столько нет`, { priced: true });
+    const gate = wordGate(ctx, s.text); if (!gate.ok) return gate;
     const refs = (s.refs || []).filter(x => x.kind === 'item' && x.id);
     if (!refs.length || depth >= DEPTH_MAX) return OK;
     let w = null;
@@ -285,7 +315,7 @@ export const stageIdx = id => {
 /**
  * @param {object} ctx контекст игрока
  * @param {string} id цель графа
- * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, stage?: object, me?: number, offered?: Set<string>, assume?: string }} o offered — аксессуары из советов (planner.js);
+ * @param {{ market: boolean, style: string, price: (id: string) => number, npc?: (id: string) => number, liquid: number, stage?: object, me?: number, offered?: Set<string>, assume?: string }} o offered — аксессуары из советов (planner.js);
  *   stage — этап игрока (stage.js playerStage: у каждого занятия свой) или me — индекс этапа, один на все ветки; assume — узел, который
  *   считаем выполненным: «что откроет этот шаг» (Floor III — Hyper Cleaver)
  * @returns {{ ok: true, buy?: number, hours?: number } | { ok: false, kind: 'stage'|'source'|'odds'|'cost', reason: string, need?: string }} hours — сколько часов
@@ -306,8 +336,10 @@ export function feasibility(ctx, id, o) {
   const si = stageIdx(id);
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);
-  // аксессуар из советов по карману: этап — про то, как его добывают, а его просто покупают или крафтят
-  const own = ms.item || id.slice(5), offered = !!o.offered?.has(own) && (!o.market || (o.price(own) > 0 && o.price(own) <= o.liquid));
+  // аксессуар по карману: этап — про то, как его добывают, а его просто покупают; без рынка так — с теми, что назвали советы
+  const own = ms.item || id.slice(5), offered = o.market
+    ? o.style !== 'farm' && getCatalog()?.items?.[own]?.category === 'ACCESSORY' && o.price(own) > 0 && o.price(own) <= o.liquid
+    : !!o.offered?.has(own);
   const me = o.stage ? stageIn(o.stage, br).index : o.me;
   if (!rung && !offered && si > me + 1) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
   // редкий исход боя: нужный дракон выпадает не каждый призыв

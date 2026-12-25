@@ -11,8 +11,8 @@ import { obtainRu } from '../src/catalog/obtain-text.js';
 const OLD = 'Purchased from the Darker Auction when Mayor Scorpius is in office.';
 
 test('Dark Auction: Midas Staff и Hegemony Artifact — обычные лоты, остальное с Darker Auctions — не отсюда', () => {
-  assert.deepEqual(darkAuctionOf('HEGEMONY_ARTIFACT'), { minBid: 100e6 });
-  assert.deepEqual(darkAuctionOf('MIDAS_STAFF'), { minBid: 100_000 });
+  assert.deepEqual(darkAuctionOf('HEGEMONY_ARTIFACT'), { minBid: 100e6, chance: 0.0302 });
+  assert.deepEqual(darkAuctionOf('MIDAS_STAFF'), { minBid: 100_000, chance: 0.172 });
   for (const id of ['PLASMA_NUCLEUS', 'POWER;7', 'ENCHANTMENT_SHARPNESS_7', 'GROWTH;7', 'ENCHANTED_BOOK_BUNDLE_VICIOUS']) assert.equal(darkAuctionOf(id), null, id);
   // с 0.27.2 Protection VI там нет, Growth VI есть
   assert.equal(darkAuctionOf('PROTECTION;6'), null);

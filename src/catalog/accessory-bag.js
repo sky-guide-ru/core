@@ -2,8 +2,12 @@
 // Числа — data/feature-facts.json → accessoryBag (вики, ссылки там же); здесь только чтение. Слоты игрока — calc/bag-slots.js.
 import F from './data/feature-facts.json' with { type: 'json' };
 
-/** { start, max, redstone: [[уровень, собрать, слотов]], jacobus, redstoneMiner, elizabeth, shard, lines: [[младший аксессуар, …, старший]] } */
+/** { start, max, redstone: [[уровень, собрать, слотов]], jacobus, redstoneMiner, elizabeth, shard, lines: [[младший аксессуар, …, старший]],
+ * worn: { сломанный: целый } } */
 export const ACCESSORY_BAG = Object.freeze({ ...F.accessoryBag });
+
+/** Сломанный аксессуар (Cracked и Broken Piggy Bank — это Piggy Bank после смерти): очков столько же, но добывать его незачем */
+export const isWornAccessory = id => id in ACCESSORY_BAG.worn;
 
 /** Цена k-й покупки у Jacobus (+2 слота): 100 000, 250 000, 500 000, 1 млн и дальше по +500 000, с 22-й — по 10 млн */
 export function jacobusCost(k) {

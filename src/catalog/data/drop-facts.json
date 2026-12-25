@@ -59,6 +59,7 @@
   "INTIMIDATION_RELIC|obtainment": {"removed": true, "src": "вики Intimidation Relic: крафт из 8 Scare Fragment и Intimidation Artifact, Vargul её не продаёт"},
   "CRACKED_PIGGY_BANK|obtainment": {"removed": true, "src": "вики Piggy Bank: Cracked и Broken получаются из Piggy Bank после смерти, а Enchanted Raw Porkchop её чинит"},
   "BROKEN_PIGGY_BANK|obtainment": {"removed": true, "src": "вики Piggy Bank"},
+  "KUUDRA_FOLLOWER_RELIC|obtainment": {"removed": true, "src": "вики Kuudra Follower Relic: её не продают, а поднимают из Kuudra Follower Artifact"},
   "RIFT_PRISM|obtainment": {"removed": true, "src": "Hypixel пишет только «Found in Rift»; ставка в Barrier Street — stage-facts.json (вики Rift Prism, Barrier Street)"},
   "HEGEMONY_ARTIFACT|obtainment": {"text": "Purchased at the {zone:dark_auction}.", "src": "вики Hegemony Artifact, History 2026/December 7: в обычном Dark Auction, а не в Darker Auctions; ставка от 100 млн"},
   "VICIOUS;3|BARBARIAN_DUKE_X_MINIBOSS": {"chance": 0.02, "chanceText": "2%"},

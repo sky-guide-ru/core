@@ -155,6 +155,18 @@ const COIN_HOURS = coins => coins / 1.5e6;
 const COMMODITY_HOURS = npcSell => COIN_HOURS(npcSell * 3);
 /** Вещи, а не товар: цена NPC у них условная и о труде не говорит (Emperor's Talisman — 100 монет, а в рецепте 16 Diver Fragment) */
 const GEAR_KINDS = new Set(['weapon', 'armor', 'accessory', 'equipment', 'tool', 'slayer_sword', 'sack', 'minion', 'pet_item', 'fishing_rod_part', 'rod_part', 'travel_scroll', 'deployable', 'portal', 'cosmetic']);
+/**
+ * Сырьё с условной ценой NPC: правило «Bazaar ≈ 3 × NPC» для него неверно, и время — по шансу и темпу источника (Diver Fragment: 1 с пяти
+ * The Loch Emperor, на Bazaar 2,5M, а NPC даёт 50 000). Отобрано сверкой с Bazaar 24.12.2026: рынок платит от 3 раз больше предела,
+ * а время без предела расходится с рынком не больше чем втрое вверх. Только то, что идёт в рецепты.
+ */
+const NPC_TOKEN = new Set([
+  'ALLIGATOR_SKIN', 'DIVER_FRAGMENT', 'FRIED_FEATHER', 'GREAT_WHITE_SHARK_TOOTH', 'MAGMA_LORD_FRAGMENT', 'RUSTY_COIN', 'LAVA_SHELL', 'LUMINO_FIBER',
+  'WATER_ORB', 'LAVA_WATER_ORB', 'FLAMES', 'LEATHER_CLOTH', 'THUNDER_IN_A_BOTTLE_EMPTY', 'TITANIC_EXP_BOTTLE', 'SEA_LUMIES', 'ENCHANTED_SEA_LUMIES',
+  'DRAGON_HORN', 'HOLY_DRAGON_BOOTS', 'WISE_DRAGON_BOOTS', 'GIANT_FRAGMENT_DIAMOND', 'GIANT_FRAGMENT_LASER', 'ARACHNE_FANG', 'ARACHNE_FRAGMENT',
+  'COMPACT_OOZE', 'DERELICT_ASHE', 'KADA_LEAD', 'POISON_SAMPLE', 'RED_THORNLEAF', 'VEILSHROOM_BUNCH', 'ENCHANTED_RUBY_VEILSHROOM',
+  'REFINED_TITANIUM', 'REFINED_UMBER', 'REFINED_TUNGSTEN', 'ENCHANTED_UMBER', 'ENCHANTED_TUNGSTEN', 'ENCHANTED_DANDELION', 'COMPOST', 'RING_POTION_AFFINITY',
+]);
 /** Редкий дроп: Magic Find, Looting и игра в группе — примерно вдвое быстрее голого шанса */
 const RARE_SPEEDUP = 0.5;
 
@@ -176,7 +188,7 @@ export const PATTERNS = [
   [/Raffle Milestone/i, () => ({ stage: N, branch: 'misc', event: true })],
   [/Shen Auction|Darker Auction/i, () => ({ stage: X, branch: 'misc', note: 'аукцион Shen' })],
   [/Dark Auction/i, () => ({ stage: L, branch: 'misc', note: 'Dark Auction' })],
-  [/Chocolate Shop for ([\d,]+) Chocolate/i, m => { const n = +m[1].replace(/,/g, ''); return { stage: n >= 2e9 ? X : n >= 5e8 ? L : M, branch: 'misc' }; }],
+  [/Chocolate Shop for ([\d,]+) Chocolate/i, m => { const n = +m[1].replace(/,/g, ''); return { stage: n >= 2e9 ? X : n >= 5e8 ? L : M, branch: 'misc', wait: { days: n / CURRENCY.SKYBLOCK_CHOCOLATE.perHour / 24, chocolate: n } }; }],
   [/Trick or Treat Chests|Spooky Festival/i, () => ({ stage: E, branch: 'combat', event: true })],
   [/Jerry Box/i, () => ({ stage: E, branch: 'misc', event: true })],
   [/Mythological Ritual/i, () => ({ stage: M, branch: 'combat', event: true })],
@@ -251,7 +263,7 @@ export function factsFor(facts = FACTS_RAW) {
     if (!f) return null;
     let stage = f.stage != null ? ST(f.stage) : null;
     if (f.byNum) { const n = +(m?.[1] ?? /\d+/.exec(id)?.[0] ?? 0); stage = ST(by(n, f.byNum.map(([a, b]) => [a ?? Infinity, b]))); }
-    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null, agree: f.agree || null, island: !!f.island, also: !!f.also };
+    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null, agree: f.agree || null, island: !!f.island, also: !!f.also, wait: f.days ? { days: f.days } : null };
   };
 }
 
@@ -454,7 +466,7 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
       }
       case 'lore': case 'obtainment': {
         const t = textStage(s.kind === 'lore' ? s.where : s.text);
-        return t ? { gate: max(g, t.stage), hours: EVENT_HOURS, how: 'text', why: [t.note || t.text] } : null;
+        return t ? { gate: max(g, t.stage), hours: EVENT_HOURS, how: 'text', why: [t.note || t.text], ...(t.wait ? { wait: t.wait } : {}) } : null;
       }
       default: return null;
     }
@@ -483,15 +495,15 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
         // факт сверен с вики — он точнее общих правил, поэтому заменяет остальные способы
         let gate = f.stage, hours = f.hours, ok = true;
         for (const i of f.inputs) { const v = get(i.id); if (!v) { ok = false; break; } gate = max(gate, v.gate); hours += (i.count || 1) * v.hours; }
-        if (ok) { real.length = 0; real.push([{ id: `fact:${c.id}`, kind: 'fact' }, { gate, hours, how: 'fact', check: f.check, why: [f.how].filter(Boolean) }]); }
+        if (ok) { real.length = 0; real.push([{ id: `fact:${c.id}`, kind: 'fact' }, { gate, hours, how: 'fact', check: f.check, why: [f.how].filter(Boolean), ...(f.wait ? { wait: f.wait } : {}) }]); }
       }
       const pairs = real.length ? real : list.map(s => [s, evalSource(s)]);
       for (const [s, r] of pairs) {
         if (!r) continue;
         // книги чар I–V: стол зачарований; Anvil (две книги уровнем ниже) — тоже способ
         // у собранного из материалов часы — их сумма (Drill Engine NPC берёт за 5 884 монеты, а материалов в нём на миллионы); лут боссов Slayer NPC берёт за 1 монету
-        const cap = r.commodity && !(s.inputs || []).length && !r.boss && c.npcSell > 0 && !c.flags?.soulbound && !GEAR_KINDS.has(c.kind) ? COMMODITY_HOURS(c.npcSell) : Infinity;
-        const cand = { gate: r.gate, hours: Math.min(r.hours, cap), via: s.id, how: r.how, why: r.why, commodity: !!r.commodity, check: !!r.check, ...(r.boss && r.commodity ? { boss: true } : {}) };
+        const cap = r.commodity && !NPC_TOKEN.has(c.id) && !(s.inputs || []).length && !r.boss && c.npcSell > 0 && !c.flags?.soulbound && !GEAR_KINDS.has(c.kind) ? COMMODITY_HOURS(c.npcSell) : Infinity;
+        const cand = { gate: r.gate, hours: Math.min(r.hours, cap), via: s.id, how: r.how, why: r.why, commodity: !!r.commodity, check: !!r.check, ...(r.boss && r.commodity ? { boss: true } : {}), ...(r.wait ? { wait: r.wait } : {}) };
         if (better(cand, best)) best = cand;
       }
       // лут босса Slayer набирают на старших тирах, а не на первом, с которого он падает: этап — по первому, часы — по лучшему тиру до Late
@@ -516,7 +528,7 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
     if (stage > gate) why.push(`~${Math.round(hours)} ч`);
     // agree: расчёт сверен вручную и расходится с Hypixel game_stage сознательно (почему — в тексте факта)
     const agree = factOf(c.id)?.agree || null;
-    out.set(c.id, { gate, hours, stage, via: v?.via || null, how: v ? v.how : 'requires', check: !!v?.check, why, ...(agree ? { agree } : {}) });
+    out.set(c.id, { gate, hours, stage, via: v?.via || null, how: v ? v.how : 'requires', check: !!v?.check, why, ...(v?.wait ? { wait: v.wait } : {}), ...(agree ? { agree } : {}) });
   }
   return out;
 }

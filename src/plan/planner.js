@@ -75,10 +75,12 @@ export function planFor(ctx, opts = {}) {
   // Раздел «Аксессуары» (parse/gear.js analyzeAccessories) знает, что добавит этому игроку Accessory Power, — остальное не цель: вещи только для Rift
   // (Big Brain Talisman), ступень той же редкости (Campfire God Badge II после I), вторая модель Abicase. Сумка не видна — судить не по чему
   const gains = ctx.acc && !ctx.acc.hidden ? new Set((ctx.acc.missing || []).map(r => r.id)) : null;
+  // бесплатные (Beastslayer's Codex, новые Personal Compactor) собраны в одном шаге советов — вторым шагом их не повторяем
+  const given = new Set((ctx.legacy || []).some(l => l.id === 'mp-free') ? (ctx.acc?.free || []).flatMap(f => f.ids) : []);
   /** Очередь ступени в линии аксессуара: прошлая из тех, что добавляют очки, уже есть (после Mediocre Ring of Love — сразу Modest: Rubbish той же
    * редкости). Ступень из советов — вне очереди (младшую тогда убирает view.js) */
   const lineTurn = ({ line, item }) => {
-    if (gains && !gains.has(item)) return false;
+    if ((gains && !gains.has(item)) || given.has(item)) return false;
     if (offered.has(item)) return true;
     const prev = line.slice(0, line.indexOf(item)).reverse().find(x => !gains || gains.has(x) || statusOf(ctx, `item:${x}`).done);
     return !prev || statusOf(ctx, `item:${prev}`).done;

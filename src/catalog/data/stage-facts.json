@@ -1,5 +1,5 @@
 {
- "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; also — способ показать и тогда, когда у вещи есть другой (крафт Inferno Vertex есть, но берут её у миньонов); island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
+ "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; days — сколько дней ждать или копить без игры (новые мэры); also — способ показать и тогда, когда у вещи есть другой (крафт Inferno Vertex есть, но берут её у миньонов); island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
  "KUUDRA_TEETH": {
   "stage": "mid",
   "hours": 0.25,
@@ -150,6 +150,46 @@
  "NIGHTMARE_NULLIFIER": {
   "stage": "early",
   "how": "задание Bednom"
+ },
+ "RUNEBOOK": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Runes и https://hypixelskyblock.minecraft.wiki/w/Runebook (25.12.2026): Runic бывает 0,5% мобов, Runebook падает с него в 0,1%, Magic Find не действует. Часы — 200 000 мобов в темпе обычных мобов (stage.js MOB_HOURS)",
+  "stage": "mid",
+  "hours": 200,
+  "how": "Runic Mobs: таких 0,5% мобов, шанс с каждого 0,1%"
+ },
+ "BUCKET_OF_DYE": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Bucket_of_Dye и https://hypixelskyblock.minecraft.wiki/w/Dyes (25.12.2026): Vincent берёт любую Dye, кроме купленных у Taylor и на Fire Sale. Часы — Necron Dye, 0,04% с Bedrock Chest в M7",
+  "stage": "endgame",
+  "hours": 300,
+  "how": "Vincent меняет на неё любую Dye, кроме купленных у Taylor и на Fire Sale. С дропа они очень редкие: Necron Dye — 0,04% с Bedrock Chest в M7"
+ },
+ "KUUDRA_FOLLOWER_RELIC": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Kuudra_Follower_Relic и https://hypixelskyblock.minecraft.wiki/w/Kuudra_Teeth_Plaque (25.12.2026). Часы — квест на сет и Plaque, оценка",
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Kuudra Gatekeeper поднимает Kuudra Follower Artifact: нужны весь сет Kuudra Follower и Kuudra Teeth Plaque, а для неё — Kuudra Pet 100 уровня",
+  "inputs": [
+   {
+    "id": "KUUDRA_FOLLOWER_ARTIFACT",
+    "count": 1
+   }
+  ]
+ },
+ "VOTER_BADGE_VIP": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Garden_Visitors → Mayor (25.12.2026): награда за 3-го, 5-го и 8-го разного мэра. Мэра выбирают раз в год SkyBlock (124 часа) — меньше чем за 10, 20 и 36 дней не выйдет",
+  "stage": "early",
+  "days": 10,
+  "how": "Garden: принять предложения 3 разных мэров, мэр меняется раз в 5 дней"
+ },
+ "VOTER_BADGE_ELITE": {
+  "stage": "mid",
+  "days": 20,
+  "how": "Garden: принять предложения 5 разных мэров, мэр меняется раз в 5 дней"
+ },
+ "VOTER_BADGE_SUPREME": {
+  "stage": "mid",
+  "days": 36,
+  "how": "Garden: принять предложения 8 разных мэров, мэр меняется раз в 5 дней"
  },
  "/^(BROKEN|CRACKED)_PIGGY_BANK$/": {
   "stage": "novice",
@@ -1665,12 +1705,12 @@
  "ECCENTRIC_PAINTING_BUNDLE": {
   "stage": "late",
   "hours": 4,
-  "how": "Dark Auction, 4,87% в раундах 1, 3, 4"
+  "how": "Dark Auction, ставка от 20M"
  },
  "SIRIUS_PERSONAL_PHONE_NUMBER": {
   "stage": "late",
   "hours": 4,
-  "how": "Dark Auction, раунды 1, 3, 4"
+  "how": "Dark Auction, ставка от 1M"
  },
  "DEFUSE_KIT": {
   "stage": "early",
