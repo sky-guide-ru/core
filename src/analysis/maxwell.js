@@ -46,8 +46,8 @@ export function maxwellAnalysis(member, o = {}) {
   const now = brief(choice?.now), later = brief(choice && (o.stone || stonePower)(choice));
   const tips = [];
   if (!selected) tips.push('Power не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери её, иначе Accessory Power почти ничего не даёт.');
-  if (now) tips.push(tx`Из открытых сильнее ${now.power}: ${now.text}. Смени её у Maxwell.`);
-  if (later) tips.push(tx`Собери ${STONES_PER_POWER} × ${later.stoneName}: Maxwell откроет ${later.power}, это ${later.text} к нынешней Power.`);
+  if (now) tips.push(tx`Из открытых сильнее ${now.power}: ${now.text}. Переключи Power у Maxwell.`);
+  if (later) tips.push(tx`Собери ${STONES_PER_POWER} × ${later.stoneName}: Maxwell откроет ${later.power}, это ${later.text}${selected ? ' к нынешней Power' : ''}.`);
   if (choice && selected && !now && !later) tips.push(tx`${powerOf(selected)?.name || selected} — одна из лучших Powers под ${choice.weapon}. Менять не нужно.`);
 
   // Tuning: 1 очко за 10 AP и за каждую Accessory Enrichment; раскладки под оружие — calc/tuning-plan.js

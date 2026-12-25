@@ -14,6 +14,23 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-acc-power', date: '2026-12-25', kind: 'better', title: 'Аксессуары: Power под своё оружие',
+    items: [
+      '[Powers](accessories#maxwell) сравниваются по бою со своим оружием: сколько урона и живучести даст каждая.',
+      '[План покупок](accessories#acc-planner) учитывает место в Accessory Bag, требования аксессуаров и Recombobulator.',
+      'Аксессуары из рюкзаков и Ender Chest стоят в плане первыми: их достаточно положить в сумку.',
+      'Исправлена ошибка в очках Accessory Power у Rift Prism и чехлов Abicase.',
+    ],
+  },
+  {
+    id: '2026-12-25-magic-find', date: '2026-12-25', kind: 'better', title: 'Magic Find: все источники и цена',
+    items: [
+      "В [Magic Find](gear#mf) добавлены Pulse Ring, Four-leaf Clover, Beastslayer's Codex, Pet Score и торт на 48 часов.",
+      "Necron's Ladder и Diana's Bookshelf: указано, после какого дропа они начнут работать.",
+      'Исправлена ошибка: оружие с Looting и аксессуары, которые лежат в рюкзаках, не учитывались.',
+    ],
+  },
+  {
     id: '2026-12-25-slayer-damage', date: '2026-12-25', kind: 'fix', title: 'Гайды Slayer: урон считается точнее',
     items: [
       'Исправлена ошибка: бонусы оружия, сета и питомца против босса занижались или терялись.',

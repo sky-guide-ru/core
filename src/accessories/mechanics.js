@@ -204,7 +204,7 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
   if (!guest && mx?.now) tips.push({ tab: 'powers', title: mx.selected ? tx`Смени Power на ${mx.now.power}` : tx`Возьми Power ${mx.now.power}`, why: tx`Из открытых она сильнее всех: ${mx.now.text}. Смена бесплатная.`, ...(mx.now.stone ? { item: mx.now.stone } : {}) });
   if (!guest && mx?.later) {
     const price = stonesPrice(ctx, mx.later.stone);
-    tips.push({ tab: 'powers', title: tx`Открой Power ${mx.later.power}`, why: tx`${mx.later.text[0].toUpperCase()}${mx.later.text.slice(1)} к нынешней. Нужно ${STONES_PER_POWER} ${mx.later.stoneName}${price ? tx`, ~${fmtCoins(price)}` : ''}.`, item: mx.later.stone });
+    tips.push({ tab: 'powers', title: tx`Открой Power ${mx.later.power}`, why: tx`${mx.selected ? 'К нынешней Power' : 'Против игры без Power'}: ${mx.later.text}. Нужно ${STONES_PER_POWER} ${mx.later.stoneName}${price ? tx`, ~${fmtCoins(price)}` : ''}.`, item: mx.later.stone });
   }
   // Пустое распределение чаще значит, что Hypixel его не отдал, а не что все очки свободны: подсказка — только когда часть уже вложена
   if (!guest && mx?.tuning?.free > 0 && mx.tuning.spent > 0) tips.push({ tab: 'tuning', title: tx`Распредели ${mx.tuning.free} ${plural(mx.tuning.free, 'очко', 'очка', 'очков')} Tuning`, why: 'Это бесплатные статы: очки вкладывают у Maxwell в Stats Tuning.' });

@@ -107,5 +107,16 @@
  "не считается, продать нельзя": "not counted, can't be sold",
  "продать нельзя": "can't be sold",
  "В этом профиле нет Bazaar и аукциона: в плане только то, что продают NPC за монеты. Остальные аксессуары добываются, способ — в списке «Все аксессуары», а что добыть сначала — в разделе «Что делать».": "This profile has no Bazaar or Auction House: the plan only lists what NPCs sell for coins. Other accessories have to be obtained: the way is in the «All accessories» list, and what to get first is in «What to do».",
- "NPC за монеты не продают ни одного аксессуара, которого у тебя нет.": "NPCs do not sell any accessory you are missing for coins."
+ "NPC за монеты не продают ни одного аксессуара, которого у тебя нет.": "NPCs do not sell any accessory you are missing for coins.",
+ "Положить": "Put in",
+ "Лежит не в сумке": "Not in the bag",
+ "лежит: {0}{1}": "stored in: {0}{1}",
+ " · заменит {0}": " · replaces {0}",
+ "{0} за 1 AP со слотом": "{0} per 1 AP with the slot",
+ "+ 2 слота в сумке: {0}": "+ 2 bag slots: {0}",
+ "лежит не в сумке": "not in the bag",
+ "Нужно: {0}": "Requires: {0}",
+ "В Accessory Bag занято {0}, слотов не больше {1}. Дальше место покупается у Jacobus по два слота, его цена уже в плане.": "Your Accessory Bag has {0} accessories and at most {1} slots. More space is bought from Jacobus two slots at a time; its price is already in the plan.",
+ "В Accessory Bag занято {0}, слотов от {1} до {2}: улучшения Elizabeth и Redstone Miner в профиле не видны. Перед покупкой проверь, хватит ли места.": "Your Accessory Bag has {0} accessories and between {1} and {2} slots: upgrades from Elizabeth and Redstone Miner are not visible in the profile. Check that you have room before buying.",
+ "Сначала нужно выполнить требование": "Meet the requirement first"
 }

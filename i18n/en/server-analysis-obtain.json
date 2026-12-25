@@ -99,7 +99,6 @@
  "В среднем {0} даёт ~{1} шт. — это ~{2} монет по цене {3}.{4}": "On average {0} gives ~{1}, which is ~{2} coins at the {3} price.{4}",
  "аукциона": "auction",
  " Купить 1 шт. сейчас стоит {0}.": " Buying 1 now costs {0}.",
- "Редкий дроп: Magic Find (питомцы, броня, зелья) повышает шанс.": "Rare drop: Magic Find (pets, armor, potions) raises the chance.",
  "Выбить с {0}": "Drop from {0}",
  "Отправляйся в Рифт через портал в Wizard Tower в Hub (время внутри ограничено Rift Time).": "Go to the Rift through the portal in the Wizard Tower in the Hub (time inside is limited by Rift Time).",
  "Каждая штука идёт в коллекцию Рифта {0}: тиры на {1} шт. открывают рецепты{2}": "Each one goes into the Rift collection {0}: tiers at {1} unlock recipes{2}",
@@ -177,5 +176,7 @@
  " Обмен бывает не у каждого жителя и появляется с {0}-го уровня{1}.": " Not every villager has this trade, and it appears from level {0}{1}.",
  " (после {0} Emerald в обменах с ним)": " (after {0} Emerald traded with that villager)",
  " Обмен бывает не у каждого жителя.": " Not every villager has this trade.",
- "Bingo Points дают за цели в профиле Bingo; тратят их у NPC Bingo в Hub": "Bingo Points come from goals on a Bingo profile; spend them at the Bingo NPC in the Hub"
+ "Bingo Points дают за цели в профиле Bingo; тратят их у NPC Bingo в Hub": "Bingo Points come from goals on a Bingo profile; spend them at the Bingo NPC in the Hub",
+ "Редкий дроп: шанс растёт от Magic Find — Looting на оружии, Booster Cookie, God Potion и уровень этого Slayer.": "Rare drop: the chance grows with Magic Find: Looting on your weapon, Booster Cookie, God Potion and the level of this Slayer.",
+ "Редкий дроп: шанс растёт от Magic Find — Looting на оружии, Booster Cookie, God Potion и уровень Bestiary этого моба.": "Rare drop: the chance grows with Magic Find: Looting on your weapon, Booster Cookie, God Potion and the Bestiary level of this mob."
 }
