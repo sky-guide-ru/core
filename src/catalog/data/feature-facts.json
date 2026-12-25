@@ -551,9 +551,9 @@
     }
    },
    "seaSeason": {
-    "$comment": "Когда ловятся морские существа закрытого острова на своём острове: Winter Island не посетить, но Winter Sea Creatures (Frosty, Yeti, Reindrake…) Stranded ловит на Private Island в Late Winter — вики Stranded, Season of Jerry: «Stranded players can fish up Winter Sea Creatures on the Private Island any time during Late Winter». Ключ — остров существа (panorama), значение — условие для подсказки. Проверено 2026-12-25.",
+    "$comment": "Когда ловятся морские существа закрытого острова на своём острове: Winter Island не посетить, а Winter Sea Creatures (Frosty, Yeti, Reindrake…) Stranded ловит на Private Island только во время часового Season of Jerry (24 Late Winter, календарь сайта — calendar/events.js jerry) — вики Stranded и Sea Creatures, History 0.25: «Stranded players can now only catch Jerry's Workshop Sea Creatures during the one-hour Season of Jerry event». Строка раздела Season of Jerry на странице Stranded («any time during Late Winter») написана до 0.25 и устарела. Ключ — остров существа (panorama), значение — условие для подсказки. Проверено 2026-12-25.",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
-    "winter": "только в Late Winter"
+    "winter": "только в Season of Jerry — 1 час, 24 Late Winter"
    },
    "vanilla": {
     "$comment": "Не факт игры, а честность справочника: добыча (found, hunt) и рыбалка на этих закрытых островах — обычные вещи Minecraft (листва и цветы Hub, Milk Bucket у The Barn), они бывают и на своём острове Stranded, но справочник по вещам этого не знает. Такой способ не доказывает «не добыть» — подсказка пишет «на своём острове не проверено». Добыча прочих закрытых мест (Rift, Dwarven Mines, Glacite Mineshaft, Crystal Hollows, Galatea) — их особые вещи: там «не добыть» остаётся. Свои способы режима по вики — в collections.",

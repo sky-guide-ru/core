@@ -26,7 +26,7 @@ export const NEWS = [
     id: '2026-12-25-stranded-obtain', date: '2026-12-25', kind: 'fix', title: 'Stranded: «Как получить» без закрытых мест',
     items: [
       'Cobblestone, Coal, Egg и другие вещи коллекций в [вики](wiki) — со своего острова.',
-      'Мобы — на своём острове и с условием появления: Soul of the Alpha в Birch Forest Biome, Frosty в Late Winter.',
+      'Мобы — на своём острове и с условием появления: Soul of the Alpha в Birch Forest Biome, Frosty в Season of Jerry.',
       'NPC других островов и Maddox — через Island NPCs, без походов в Hub и The Forge.',
       'Материал для Kat, которого на Stranded не добыть, «Как получить» называет первым.',
     ],

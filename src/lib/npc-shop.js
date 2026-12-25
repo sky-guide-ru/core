@@ -88,7 +88,7 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
     }
     if (drops.length) {
       const d = drops[0], sp = spawnOf(d.by, gameMode, cat), ch = d.chanceText ? chanceRu(d.chanceText) : '';
-      // где и когда появляется моб (End Biome, вместо Spider с Combat 5 — вики Stranded/Mobs; Frosty — только в Late Winter) и шанс
+      // где и когда появляется моб (End Biome, вместо Spider с Combat 5 — вики Stranded/Mobs; Frosty — только в Season of Jerry) и шанс
       const note = sp && ch ? tx` (${sp}; ${ch})` : sp || ch ? tx` (${sp || ch})` : '';
       return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${note}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
     }

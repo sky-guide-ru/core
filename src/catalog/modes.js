@@ -81,7 +81,7 @@ export function ownWay(id, gameMode, cat) {
 
 /**
  * Где и когда в режиме появляется моб закрытого острова: моб обычного острова на своём (End Biome, вместо Spider с Combat 5 —
- * feature-facts modeAccess.<режим>.mobs.spawn) или морское существо, которое ловится только в свой сезон (Late Winter — seaSeason)
+ * feature-facts modeAccess.<режим>.mobs.spawn) или морское существо, которое ловится только в своё событие (Season of Jerry — seaSeason)
  */
 export function spawnOf(mob, gameMode, cat) {
   const a = ACCESS[profileMode(gameMode).id];

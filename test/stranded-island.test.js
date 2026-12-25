@@ -1,6 +1,6 @@
 // Stranded: что добывается на своём острове (проверка review-gal3 core#334, 25.12.2026). Игрок Stranded живёт на Private Island
 // и в Garden (вики Stranded); базовые вещи коллекций он добывает сам (вики Stranded/Collections), мобы обычных островов появляются
-// у него при своих условиях (вики Stranded/Mobs), Winter Sea Creatures ловятся в Late Winter (вики Stranded, Season of Jerry),
+// у него при своих условиях (вики Stranded/Mobs), Winter Sea Creatures ловятся только в часовой Season of Jerry (вики Stranded, History 0.25),
 // боссы Slayer — через Maddox из Island NPCs (вики Stranded/NPCs). Факты — справочник: feature-facts.json → modeAccess.island.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,8 +104,8 @@ test('Stranded: вещи коллекций — на своём острове, 
 test('Stranded: вещь Combat — с моба своего острова, где и когда он появляется, и с боссов Slayer', () => {
   assert.equal(hint('ROTTEN_FLESH').text, 'выпадает с Zombie (100%)', 'родной моб Stranded, а не коллекция и не Zombie Hub');
   assert.equal(hint('WEAK_WOLF_CATALYST').text, 'выпадает с Soul of the Alpha (Birch Forest Biome; 0,5%)');
-  assert.equal(hint('ICE_HUNK').text, 'выпадает с Frosty (только в Late Winter; 100%)');
-  assert.equal(spawnOf('FROSTY_SC', 'island', CAT), 'только в Late Winter');
+  assert.equal(hint('ICE_HUNK').text, 'выпадает с Frosty (только в Season of Jerry — 1 час, 24 Late Winter; 100%)');
+  assert.equal(spawnOf('FROSTY_SC', 'island', CAT), 'только в Season of Jerry — 1 час, 24 Late Winter');
   assert.equal(spawnOf('FROSTY_SC', 'ironman', CAT), null);
   assert.equal(hint('REVENANT_FLESH').text, 'выпадает с Revenant Horror I (100%)', 'босс Slayer: Maddox — через Island NPCs');
   // сначала родной моб режима, потом обычные — по шансу (review-gal3 С5)
