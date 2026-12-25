@@ -2,11 +2,19 @@
 // (analysis/obtain.js): craft, forge, npc (магазины), drops, kat, trade. Источники, мобы и NPC — источники и узлы
 // справочника (sources/neu.js), а не вторая разборка рецептов NEU. Поля записей прежние, чтобы «Как получить» не менялось.
 
+import { tx } from '../../i18n/msg.js';
+
 const strip = s => String(s || '').replace(/§./g, '').trim();
 // NEU пишет вещи с разновидностью через «-» (WOOL-9), справочник — через «:» (WOOL:9)
 const neuId = id => String(id || '').replace(/:(\d+)$/, '-$1');
 const part = x => ({ id: neuId(x.id), count: x.count });
-const chanceRu = c => (c ? String(c).replace(/(^|[^\d])\.(\d)/g, '$10.$2').replace(/\s+per\s+(.+)$/i, ' за каждый $1') : null);
+// Шанс дропа из NEU по-русски: «.01% per Summoning Eye» → «0,01% за каждый Summoning Eye»
+const pctOf = v => v.toLocaleString('ru-RU', { maximumFractionDigits: v >= 1 ? 2 : 4 });
+export const chanceRu = c => {
+  if (!c) return null;
+  const s = String(c).replace(/(\d*\.\d+)(?=\s*%)/g, x => pctOf(Number(x))), m = /^(.*?)\s+per\s+(.+)$/i.exec(s);
+  return m ? tx`${m[1]} за каждый ${m[2]}` : s;
+};
 const memo = new WeakMap();
 // монеты в списке цены стоят там, где их записал NEU (coinsAt): порядок строк в дереве прежний
 const withCoins = (inputs, coins, at) => {

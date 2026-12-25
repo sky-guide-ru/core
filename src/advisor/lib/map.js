@@ -143,7 +143,7 @@ export function buildMap(ctx) {
       stepId: capped && k === 'taming' ? 'pets-taming-cap' : tx`skill-${k}`,
     };
   });
-  B.push(branch('skills', 'Skills', skNodes, ru`средний ${(m.skillAverage || 0).toFixed(1)}`));
+  B.push(branch('skills', 'Skills', skNodes, ru`средний ${(m.skillAverage || 0).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}`));
 
   // ===== Питомцы =====
   const best = bestPets(ctx);

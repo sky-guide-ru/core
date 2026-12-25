@@ -96,7 +96,6 @@
  "Все маски и сумка": "All masks and the bag",
  "{0} масок и Carnival Mask Bag": "{0} masks and the Carnival Mask Bag",
  "Все перки ивентов": "All event perks",
- "{0} перков для {1} ивентов": "{0} perks for {1} events",
  "{0} очков": "{0} points",
  "и 5 Carnival Tickets": "and 5 Carnival Tickets",
  "Все цели": "All goals",
@@ -106,5 +105,6 @@
  "тиров": "tiers",
  "До {0}: {1}.": "Up to {0}: {1}.",
  "Цена тиров": "Tier costs",
- "По тирам": "By tier"
+ "По тирам": "By tier",
+ "{0} {1} для {2} ивентов": "{0} {1} for {2} events"
 }

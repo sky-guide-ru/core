@@ -964,5 +964,9 @@
  "Лекарю и берсерку — Unstable Dragon Armor: её фрагменты тоже падают в Catacombs.": "Healers and berserkers get Unstable Dragon Armor: its fragments also drop in the Catacombs.",
  "Лекарю: Necromancer Lord Armor": "Healers: Necromancer Lord Armor",
  "Танку: Old Dragon Armor на босса": "Tanks: Old Dragon Armor for the boss",
- "Shadow Assassin Armor танк носит на зачистке, а на босса [план](roadmap) советует Old Dragon Armor.": "Tanks wear Shadow Assassin Armor for clearing, and the [plan](roadmap) suggests Old Dragon Armor for the boss."
+ "Shadow Assassin Armor танк носит на зачистке, а на босса [план](roadmap) советует Old Dragon Armor.": "Tanks wear Shadow Assassin Armor for clearing, and the [plan](roadmap) suggests Old Dragon Armor for the boss.",
+ "Забеги Dungeons считаются правильно": "Dungeon runs are counted correctly",
+ "Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.": "Fixed a calculation error: \"Total runs\" and the floors cleared chart showed twice the real number.",
+ "Острова в вики названы верно": "Islands in the wiki have the right names",
+ "The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.": "The End, Galatea and Glacite Mineshafts in the [list of islands](wiki/islands) are named as in the game."
 }

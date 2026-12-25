@@ -59,8 +59,6 @@
  "Выбранная мелодия арфы: {0}": "Selected harp song: {0}",
  "Макс. урон за удар": "Max damage per hit",
  "Активный квест слеера": "Active slayer quest",
- "{0} мобов": "{0} mobs",
- "{0} нор{1}": "{0} burrows{1}",
  ", цепочек {0}": ", chains {0}",
  "Задания SkyBlock-уровня": "SkyBlock level tasks",
  "символ: {0}": "emblem: {0}",
@@ -93,5 +91,8 @@
  "Возраст профиля": "Profile age",
  "{0}: {1} целей, {2} очков": "{0}: {1} goals, {2} points",
  "ивентов: {0}": "events: {0}",
- "Посещено зон": "Zones visited"
+ "Посещено зон": "Zones visited",
+ "нора": "burrow",
+ "норы": "burrows",
+ "нор": "burrows"
 }
