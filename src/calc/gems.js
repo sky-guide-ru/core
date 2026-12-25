@@ -243,15 +243,15 @@ export function gemCandidates(gear, member, classify, neuItems) {
 
 const plural = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
 
-/** Короткая строка для «Что подтянуть» в наборе: пустые и слабые слоты на этих вещах */
+/** Строка для «Что подтянуть» в наборе — пустые и слабые слоты на этих вещах, под которые есть камень для роли (Sapphire мечнику не советуем) — и её цена: { text, coins } или null */
 export function kitGemHint(items, o) {
-  const plan = gemPlan(items.map(it => ({ item: it, role: o.role || 'melee', group: 'armor' })), o);
+  const role = o.role || 'melee', plan = gemPlan(items.map(it => ({ item: it, role, group: 'armor' })), o);
   const empty = plan.summary.empty + plan.summary.locked;
-  const top = plan.moves.filter(m => m.cost != null).slice(0, 3);
+  const top = plan.moves.filter(m => m.cost != null && ROLE_GEMS[role].includes(m.gem)).slice(0, 3);
   if (!top.length) return null;
   const cost = top.reduce((s, m) => s + m.cost, 0);
   const fmt = o.fmt || (n => String(n));
-  return empty
+  return { coins: cost, text: empty
     ? ru`Гемы: ${empty} ${plural(empty, 'пустой слот', 'пустых слота', 'пустых слотов')}, выгоднее всего ${top[0].name} (${top[0].text}) — ~${fmt(cost)} за ${top.length} шт.`
-    : ru`Гемы: заменить на ${top[0].name} (${top[0].text}) — ~${fmt(cost)} за ${top.length} шт.`;
+    : ru`Гемы: заменить на ${top[0].name} (${top[0].text}) — ~${fmt(cost)} за ${top.length} шт.` };
 }

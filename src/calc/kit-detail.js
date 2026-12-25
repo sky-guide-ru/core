@@ -13,7 +13,7 @@ const COMBAT_ARMOR_REFORGES = new Set(['ancient', 'fierce', 'renowned', 'giant',
 const COMBAT_WEAPON_REFORGES = new Set(['withered', 'fabled', 'suspicious', 'dirty', 'gilded', 'spicy', 'sharp', 'legendary', 'fast', 'heroic', 'epic', 'fair', 'odd', 'gentle', 'jerry\'s', 'warped', 'bulky', 'coldfused', 'ancient']);
 // Чары, которые показываем первыми
 const ARMOR_ENCH = ['protection', 'growth', 'reflection', 'rejuvenate', 'true_protection', 'strong_mana', 'ferocious_mana'];
-const WEAPON_ENCH = ['sharpness', 'giant_killer', 'critical', 'first_strike', 'triple_strike', 'ender_slayer', 'smite', 'bane_of_arthropods', 'execute', 'prosecute', 'looting'];
+const WEAPON_ENCH = ['sharpness', 'giant_killer', 'critical', 'first_strike', 'triple_strike', 'ender_slayer', 'smite', 'bane_of_arthropods', 'butcher', 'smoldering', 'execute', 'prosecute', 'looting'];
 
 /** «Ultimate Legion III, Protection VI, Growth VI» */
 export function enchantText(ench = {}, order = []) {
@@ -42,47 +42,52 @@ export function pieceDetail(it, kind = 'armor') {
   return { id: it.id, name: strip(it.name).replace(/\s*[✪➊➋➌➍➎]+\s*/g, ' ').trim(), slot: slot ? SLOT_RU[slot] : null, text: parts.join(' · ') };
 }
 
-/** Оружие набора: одно, пара кинжалов Blaze (pair) или ничего, если его ещё нет (hypo) */
-export const kitWeapons = c => (c?.weapon && !c.weapon.hypo ? c.weapon.pair || [c.weapon] : []).map(w => w.item).filter(Boolean);
+/** Оружие набора, которое у игрока есть: одно или пара кинжалов Blaze (pair); hypo — вещь ещё не взята, её подробностей нет */
+export const kitWeapons = c => (c?.weapon?.pair || [c?.weapon]).filter(w => w && !w.hypo).map(w => w.item).filter(Boolean);
 
 /**
- * Что улучшить в наборе в первую очередь — от дешёвого к дорогому: Reforge, Hot Potato Books, чары, звёзды, Recombobulator.
+ * Что улучшить в наборе в первую очередь: сначала чара против этого босса, потом от дешёвого к дорогому — Reforge, Hot Potato Books, чары, звёзды, Recombobulator.
  * @param {{ armor?: { items }, weapon?: { item } }} c  набор из bestKit
- * @param {{ types?: string[], lack?: string[], price?: (id) => number, fmt?: (n) => string }} [o]
- * @returns {string[]} до трёх советов
+ * @param {{ types?: string[], lack?: string[], price?: (id) => number, fmt?: (n) => string, more?: { text: string, coins: number } }} [o]
+ *   price — цена на рынке (у Ironman и Stranded не передавать: покупать им негде), more — ещё один совет со своей ценой (гемы)
+ * @returns {string[]} до трёх советов и more
  */
 export function upgradeHints(c, o = {}) {
-  const price = o.price || (() => 0);
-  const fmt = o.fmt || (n => String(n));
-  const cost = (id, n = 1) => (price(id) > 0 ? tx` (~${fmt(price(id) * n)})` : '');
+  const sum = (id, n = 1) => (o.price?.(id) || 0) * n;
+  const money = coins => (coins > 0 ? tx` (~${(o.fmt || String)(coins)})` : '');
   const armor = (c?.armor?.items || []).filter(i => i?.id);
-  const weapons = kitWeapons(c);
+  // One For All снимает с оружия все остальные чары (вики) — книги на него не советуем
+  const weapons = kitWeapons(c), books = weapons.filter(w => !w.enchants?.ultimate_one_for_all);
   const ru = it => SLOT_RU[slotOf(it)] || strip(it.name);
   const list = s => s.length === 4 ? 'всех частях' : s.join(', ');
   const out = [];
+  // coins — сумма из текста: по ней и порядок; 0 — дёшево или цен нет, null — цена не известна (в конец)
+  const push = (text, coins = 0) => out.push({ text, coins });
   const badRef = armor.filter(i => !COMBAT_ARMOR_REFORGES.has(String(i.reforge || '').toLowerCase()));
   const wBadRef = weapons.some(w => !COMBAT_WEAPON_REFORGES.has(String(w.reforge || '').toLowerCase()));
-  if (badRef.length) out.push(tx`Reforge на ${list(badRef.map(ru))}: Fierce у Blacksmith дёшево, Ancient — с камнем Precursor Gear${cost('PRECURSOR_GEAR', badRef.length)}`);
-  if (wBadRef) out.push(tx`Reforge оружия: Fabled или Withered (камни Dragon Claw${cost('DRAGON_CLAW')} и Wither Blood${cost('WITHER_BLOOD')}), дёшево — Spicy у Blacksmith`);
-  const hpbNeed = [...armor, ...weapons].reduce((n, i) => n + Math.max(0, 10 - (Number(i.hpb) || 0)), 0);
-  if (hpbNeed > 0) out.push(tx`Hot Potato Book: ${hpbNeed} шт. до 10 на каждой вещи${cost('HOT_POTATO_BOOK', hpbNeed)} — Health и Defense на броне, урон на оружии`);
+  if (badRef.length) push(tx`Reforge на ${list(badRef.map(ru))}: Fierce у Blacksmith дёшево, Ancient — с камнем Precursor Gear${money(sum('PRECURSOR_GEAR', badRef.length))}`);
+  if (wBadRef) push(tx`Reforge оружия: Fabled или Withered (камни Dragon Claw${money(sum('DRAGON_CLAW'))} и Wither Blood${money(sum('WITHER_BLOOD'))}), дёшево — Spicy у Blacksmith`);
+  const hpbNeed = [...armor, ...weapons].reduce((n, i) => n + Math.max(0, 10 - (Number(i.hpb) || 0)), 0), hpb = sum('HOT_POTATO_BOOK', hpbNeed);
+  if (hpbNeed > 0) push(tx`Hot Potato Book: ${hpbNeed} шт. до 10 на каждой вещи${money(hpb)} — Health и Defense на броне, урон на оружии`, hpb);
   for (const [e, gain] of [['growth', 'Health'], ['protection', 'Defense']]) {
-    const miss = armor.filter(i => (i.enchants?.[e] || 0) < 5);
-    if (miss.length) out.push(tx`${title(e)} V на ${list(miss.map(ru))}: дешёвая книга, больше ${gain}`);
+    const miss = armor.filter(i => (i.enchants?.[e] || 0) < 5), coins = sum(tx`ENCHANTMENT_${e.toUpperCase()}_5`, miss.length);
+    if (miss.length) push(tx`${title(e)} V на ${list(miss.map(ru))}${money(coins)}: больше ${gain}`, coins);
   }
-  const typeEnch = (o.types || []).map(enchantVs).find(Boolean);
   // Smite, Bane of Arthropods и Ender Slayer ставятся вместе с Sharpness: в вики у них нет «mutually exclusive»
   // (есть у Execute/Prosecute, Protection и др.), в enchant_pools NEU они конфликтуют только с One For All
-  const swordEnch = w => ['sharpness', 'smite', 'bane_of_arthropods'].some(e => w.enchants?.[e]);
-  if (typeEnch && weapons.some(w => !(w.enchants?.[typeEnch] >= 6))) out.push(tx`${title(typeEnch)} VI на оружие${cost(tx`ENCHANTMENT_${typeEnch.toUpperCase()}_6`)}: урон против этого босса`);
-  if (!typeEnch && weapons.some(w => !swordEnch(w))) out.push('Sharpness VI на оружие: книга с Bazaar');
+  const typeEnch = (o.types || []).map(enchantVs).find(Boolean), lowBook = e => books.filter(w => !(w.enchants?.[e] >= 6)).length;
+  for (const e of [typeEnch, 'sharpness'].filter(Boolean)) {
+    const n = lowBook(e), coins = sum(tx`ENCHANTMENT_${e.toUpperCase()}_6`, n);
+    if (n) out.push({ text: tx`${title(e)} VI на оружие${money(coins)}: ${e === typeEnch ? 'урон против этого босса' : 'урон по любому мобу'}`, coins: e === typeEnch ? -1 : coins });
+  }
   const lowStars = armor.filter(i => starable(i) && (Number(i.stars) || 0) < 5);
-  if (lowStars.length) out.push(tx`Звёзды за Essence на ${list(lowStars.map(ru))}: больше статов за недорогую Essence`);
+  if (lowStars.length) push(tx`Звёзды за Essence на ${list(lowStars.map(ru))}: +2% к статам вещи за каждую`, null);
   const noRecomb = armor.filter(i => !i.recomb);
-  if (noRecomb.length) out.push(tx`Recombobulator 3000 на ${list(noRecomb.map(ru))}${cost('RECOMBOBULATOR_3000')} за штуку: +1 редкость и больше статов`);
+  if (noRecomb.length) push(tx`Recombobulator 3000 на ${list(noRecomb.map(ru))}${money(sum('RECOMBOBULATOR_3000'))} за штуку: +1 редкость и больше статов`, sum('RECOMBOBULATOR_3000'));
   // Вещи уже прокачаны — тогда советуем то, что поднимает урон или живучесть помимо брони
-  if (!out.length && o.lack?.includes('damage')) out.push('Урон сверх вещей: больше Accessory Power в Accessory Bag, зелья Strength и Critical, God Potion');
-  if (!out.length && o.lack?.includes('survive')) out.push('Живучесть сверх вещей: зелья Healing и Absorption, питомец с лечением, Wand of Atonement');
-  if (out.length === 1 && o.lack?.length === 2) out.push('Живучесть сверх вещей: зелья Healing и Absorption, питомец с лечением, Wand of Atonement');
-  return out.slice(0, 3);
+  const life = 'Живучесть сверх вещей: зелья Healing и Absorption, питомец с лечением, Wand of Atonement';
+  if (!out.length && o.lack?.includes('damage')) push('Урон сверх вещей: больше Accessory Power в Accessory Bag, зелья Strength и Critical, God Potion');
+  if (o.lack?.includes('survive') && out.length < o.lack.length) push(life);
+  const byCost = l => l.sort((a, b) => (a.coins ?? Infinity) - (b.coins ?? Infinity) || 0);
+  return byCost([...byCost(out).slice(0, 3), ...(o.more ? [o.more] : [])]).map(x => x.text);
 }

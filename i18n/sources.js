@@ -22,7 +22,7 @@ export const DATA_FIELDS = {
   'src/catalog/data/pet-facts.json': ['how', 'npcWhere'], // «Что делать»: откуда питомец
   'src/catalog/data/rift-facts.json': ['extra'], // гайд Rift: условия входа в зону
   'src/catalog/data/mutation-facts.json': ['text'], // Greenhouse: особые правила мутаций
-  'src/catalog/data/slayer-facts.json': ['t5'], // план: чем T5 отличается от прежних тиров
+  'src/catalog/data/slayer-facts.json': ['t5', 'note'], // план: чем T5 отличается от прежних тиров; гайд: чем бить босса
 };
 /** Русские строки JSON-данных; fields — только строки под этими ключами (на любой глубине) */
 export function dataStrings(json, fields = null) {

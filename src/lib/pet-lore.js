@@ -1,13 +1,14 @@
 // Числа питомцев из NEU (constants/petnums.json) и их подстановка в лор: «[Lvl {LVL}] Ender Dragon», «Сила: +{STRENGTH}», «{0}%».
 // NEU хранит значения по уровням; между ними — линейная интерполяция.
 import { tx } from '../../i18n/msg.js';
-const TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
+/** Редкости питомцев от низшей к высшей; номер — цифра в id NEU (WOLF;4) */
+export const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 const fmt = v => (Math.round(v * 10) / 10).toString();
 
 /** Редкость питомца в бою: Tier Boost поднимает её на ступень, до Mythic — только у Bingo (вики, Tier Boost) */
 export function petTier(pet) {
-  const i = TIERS.indexOf(pet?.tier), top = pet?.type === 'BINGO' ? 5 : 4;
-  return pet?.heldItem === 'PET_ITEM_TIER_BOOST' && i >= 0 && i < top ? TIERS[i + 1] : pet?.tier;
+  const i = PET_TIERS.indexOf(pet?.tier), top = pet?.type === 'BINGO' ? 5 : 4;
+  return pet?.heldItem === 'PET_ITEM_TIER_BOOST' && i >= 0 && i < top ? PET_TIERS[i + 1] : pet?.tier;
 }
 
 // Драконы (Golden, Jade, Rose): до 100 уровня это яйцо без статов и перков (вики, Golden Dragon Pet), дальше числа растут с 101 по 200 — NEU stats_levelling_curve «101:200:1»
@@ -39,7 +40,7 @@ export function petNumbers(table, at) {
  */
 export function fillPetLore(id, name, lore, petnums, at = 100) {
   const m = /^(.+);(\d)$/.exec(id || '');
-  const table = m && petnums?.[m[1]]?.[TIERS[Number(m[2])]];
+  const table = m && petnums?.[m[1]]?.[PET_TIERS[Number(m[2])]];
   const curve = curveOf(table), level = curve && at < curve.from ? curve.to : at;
   const lvlLabel = s => s.replace(/\[Lvl \{LVL\}\]/g, `[Ур. ${level}]`).replace(/\{LVL\}/g, String(level));
   // Название «[Lvl {LVL}] Sloth» — по ключу, чтобы английская версия показала «[Lvl 100] Sloth»

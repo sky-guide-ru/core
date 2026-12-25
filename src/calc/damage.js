@@ -36,7 +36,7 @@ export function enchantBonus(enchants = {}, target = {}, kind = 'melee', health 
   let pct = 0;
   for (const k in enchants) {
     const e = enchantDamage(k), lv = Number(enchants[k]) || 0;
-    if (!e || !lv || e.proc || (e.with && e.with !== kind) || (e.vs && !target.types?.some(t => e.vs.includes(t)))) continue;
+    if (!e || !lv || !(e.add || e.per) || (e.with && e.with !== kind) || (e.vs && !target.types?.some(t => e.vs.includes(t)))) continue;
     pct += e.add ? atLevel(e.add, lv) : Math.min(atLevel(e.per, lv) * UNITS[e.by](target, health), e.max ? atLevel(e.max, lv) : Infinity);
   }
   return pct / 100;

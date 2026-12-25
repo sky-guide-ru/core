@@ -662,8 +662,24 @@
   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Berserk_Guide, https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide (intro: around 300 between Floors 1-3, 550 by Floors 5 and 6, 700 by Floor 7, 950 by Master Mode F3, 1200 by Master Mode F5, and at least 1500 by Master Mode F7; Berserk Guide: Terminator in Floor VII — at least 1000), https://hypixelskyblock.minecraft.wiki/w/Tutorial:Archer_Guide (Juju Shortbow should only be used if the player has +450 Magical Power), checked 2026-12-25"
  },
  "combat": {
-  "_about": "Бонусы сетов и частей в бою, которых нет в строках статов вещи (тексты NEU и вики). Читает catalog/combat-effects.js. set — сет по id его частей (SUPERIOR_DRAGON_HELMET…), need — сколько частей нужно, perPiece — прибавка за каждую часть (с from частей); ids — конкретные вещи (all — нужны все сразу). vs — только по мобам этого типа (slayer — боссы и мини-боссы Slayer), with — melee или bow, weapon — только с этим оружием. stats — статы (damage — к Damage оружия), pct — % к своему стату, boost — % ко всем боевым статам, add — % урона в общую сумму с чарами, times — отдельный множитель урона, others — множитель урона по остальным мобам, taken — на сколько % меньше входящий урон, every — раз в столько ударов (в расчёт идёт среднее), share — какую долю времени действует. half — стат делится пополам, cap — потолок стата, derive — стат из другого стата: gain за каждые per, не больше max (pct — прибавка в процентах). petStats — % к базовым статам этого питомца. Не считаем: лечение при ударе (Mastiff, Wolfhound), Bone Shield, взмах Crimson и лишние стрелы Terror, бонусы ниже определённого Health.",
+  "_about": "Бонусы сетов и частей в бою, которых нет в строках статов вещи (тексты NEU и вики). Читает catalog/combat-effects.js. set — сет по id его частей (SUPERIOR_DRAGON_HELMET…), need — сколько частей нужно, perPiece — прибавка за каждую часть (с from частей); ids — конкретные вещи (all — нужны все сразу). vs — только по мобам этого типа (slayer — боссы и мини-боссы Slayer): статы с vs проценты не растят (вики, Stats). with — melee или bow, weapon — только с этим оружием. stats — статы (damage — к Damage оружия), pct — % к своему стату, boost — % ко всем боевым статам, add — % урона в общую сумму с чарами, times — отдельный множитель урона, others — множитель урона по остальным мобам, taken — на сколько % меньше входящий урон, every — раз в столько ударов (в расчёт идёт среднее), share — какую долю времени действует. use — что для этого делает игрок (гайд и совет показывают строкой «Включай сам»). half — стат делится пополам, cap — потолок стата, derive — стат из другого стата: gain за каждые per, не больше max (pct — прибавка в процентах). petStats — % к базовым статам этого питомца. Не считаем: лечение при ударе (Mastiff, Wolfhound), Bone Shield, две лишние стрелы Terror, бонусы ниже определённого Health, Defense от Werewolf Armor и Scoville Belt, Vanquisher Set и Rampart Armor на Crimson Isle, Ender Armor и Dragonfade Cloak на The End, Vengeful Monarch Necklace, Demonslayer Gauntlet, предел Attack Speed у Thermodynamic Armor, Crown of Avarice, пояса Dojo, Tuxedo и Berserker Armor (режут Health).",
   "effects": [
+   {
+    "name": "Vivacious Darkness",
+    "set": "FINAL_DESTINATION",
+    "need": 4,
+    "stats": {
+     "strength": 30,
+     "attack_speed": 20,
+     "speed": 10
+    },
+    "pct": {
+     "intelligence": 25
+    },
+    "fight": true,
+    "src": "while sneaking in combat, costs 2 Soulflow per 5s; https://hypixelskyblock.minecraft.wiki/w/Final_Destination_Armor, checked 2026-12-25",
+    "use": "Final Destination: крадись в бою, это 2 Soulflow за 5 с"
+   },
    {
     "name": "Vivacious Darkness",
     "set": "FINAL_DESTINATION",
@@ -673,8 +689,6 @@
     ],
     "add": 100,
     "stats": {
-     "strength": 30,
-     "attack_speed": 20,
      "ferocity": 200
     },
     "src": "while sneaking in combat, costs 2 Soulflow per 5s; https://hypixelskyblock.minecraft.wiki/w/Final_Destination_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
@@ -700,9 +714,11 @@
     "share": 0.24,
     "stats": {
      "damage": 100,
-     "strength": 100
+     "strength": 100,
+     "speed": 100
     },
-    "src": "6s out of every 25s cooldown; https://hypixelskyblock.minecraft.wiki/w/Reaper_Armor, checked 2026-12-25"
+    "src": "6s out of every 25s cooldown; https://hypixelskyblock.minecraft.wiki/w/Reaper_Armor, checked 2026-12-25",
+    "use": "Reaper Armor: присядь раз в 25 с, Enrage действует 6 с"
    },
    {
     "name": "Trolling The Reaper",
@@ -731,7 +747,7 @@
     "perPiece": true,
     "add": 50,
     "every": 3,
-    "src": "the bonus stacks per piece; https://hypixelskyblock.minecraft.wiki/w/Primordial_Armor, checked 2026-12-25"
+    "src": "the bonus stacks per piece, up to 200 with 4 pieces (Additive Sources says 150 and asks to confirm); from how many pieces it starts is not stated; https://hypixelskyblock.minecraft.wiki/w/Primordial_Armor, checked 2026-12-25"
    },
    {
     "name": "Radioactive",
@@ -918,13 +934,13 @@
     "src": "https://hypixelskyblock.minecraft.wiki/w/Strong_Dragon_Armor, checked 2026-12-25"
    },
    {
-    "name": "Witherborn",
+    "name": "Maxor's Armor",
     "set": "SPEED_WITHER",
     "from": 1,
     "perPiece": true,
     "with": "bow",
     "add": 5,
-    "src": "Maxor's Armor: arrow damage per piece; https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
+    "src": "arrow damage per piece; https://hypixelskyblock.minecraft.wiki/w/Maxor%27s_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
    },
    {
     "name": "Monster Hunter",
@@ -950,7 +966,7 @@
     "all": true,
     "times": 1.35,
     "taken": 35,
-    "src": "https://hypixelskyblock.minecraft.wiki/w/Monster_Hunter_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Multiplicative_Sources, checked 2026-12-25"
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Monster_Raider_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Multiplicative_Sources, checked 2026-12-25"
    },
    {
     "name": "Brute Force",
@@ -966,6 +982,7 @@
       "gain": 20
      }
     ],
+    "add": 1,
     "src": "the Speed cap applies before halving; https://hypixelskyblock.minecraft.wiki/w/Warden_Helmet, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
    },
    {
@@ -977,7 +994,7 @@
      "slayer"
     ],
     "times": 1.025,
-    "src": "https://hypixelskyblock.minecraft.wiki/w/Destruction_Cloak, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Multiplicative_Sources, checked 2026-12-25"
+    "src": "the text says «Deal N times damage», the wiki does not say whether it is additive; https://hypixelskyblock.minecraft.wiki/w/Destruction_Cloak, checked 2026-12-25"
    },
    {
     "name": "Unrelenting Destruction",
@@ -988,10 +1005,10 @@
      "slayer"
     ],
     "times": 1.05,
-    "src": "https://hypixelskyblock.minecraft.wiki/w/Annihilation_Cloak, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Multiplicative_Sources, checked 2026-12-25"
+    "src": "the text says «Deal N times damage», the wiki does not say whether it is additive; https://hypixelskyblock.minecraft.wiki/w/Annihilation_Cloak, checked 2026-12-25"
    }
   ],
-  "_stacks": "Стаки сетов Kuudra: копятся ударами (Dominus — ближний бой, Hydra Strike — стрелы), до max; в долгом бою держатся полные. each — прибавка одного стака по тиру сета (тир — младший из надетых); у Terror урон стака зависит от числа частей: [2, 3, 4].",
+  "_stacks": "Стаки сетов Kuudra: копятся ударами (Dominus — ближний бой, Hydra Strike — стрелы), до max; в долгом бою держатся полные. each — прибавка одного стака по тиру сета (тир — младший из надетых); у Terror урон стака зависит от числа частей: [2, 3, 4]. swipe — взмах Crimson при полных стаках, за одну часть сверх первой: каждый удар бьёт ещё раз, как прибавка к общей сумме в % (Swipe Strength × 100; у набора из 2, 3 и 4 частей — один, два и три таких шага); на Ferocity не срабатывает. Первый взмах по врагу бьёт вдвое — это не считаем.",
   "stacks": {
    "CRIMSON": {
     "name": "Dominus",
@@ -1001,31 +1018,36 @@
      "basic": {
       "stats": {
        "swing_range": 0.05
-      }
+      },
+      "swipe": 50
      },
      "hot": {
       "stats": {
        "swing_range": 0.1
-      }
+      },
+      "swipe": 62.5
      },
      "burning": {
       "stats": {
        "swing_range": 0.1,
        "ferocity": 1
-      }
+      },
+      "swipe": 75
      },
      "fiery": {
       "stats": {
        "swing_range": 0.1,
        "ferocity": 2
-      }
+      },
+      "swipe": 87.5
      },
      "infernal": {
       "stats": {
        "swing_range": 0.1,
        "ferocity": 2
       },
-      "add": 10
+      "add": 10,
+      "swipe": 100
      }
     },
     "src": "https://hypixelskyblock.minecraft.wiki/w/Crimson_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"

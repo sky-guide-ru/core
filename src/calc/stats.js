@@ -30,7 +30,7 @@ export const STATS = [
 /** Базовые статы персонажа без вещей. Intelligence без базы: в меню игры (Your Stats Breakdown) строки Base Value у неё нет */
 export const BASE = { health: 100, defense: 0, strength: 0, speed: 100, crit_chance: 30, crit_damage: 50, intelligence: 0, attack_speed: 0, ferocity: 0, true_defense: 0, ability_damage: 0, magic_find: 0, health_regen: 100, vitality: 100, mending: 100 };
 
-/** Потолки (вики, Stats): Speed 400 (выше — с Black Cat, Young Dragon и т. п.), Attack Speed 100, Ferocity 500. Crit Chance меню игры показывает и выше 100% */
+/** Потолки (вики, Stats): Speed 400 (выше — с Black Cat, Unalloyed Speed и т. п.: raise в прибавках), Attack Speed 100, Ferocity 500. Crit Chance меню игры показывает и выше 100% */
 export const CAPS = { speed: 400, attack_speed: 100, ferocity: 500 };
 
 /** Мана (вики, Mana): запас 100 + Intelligence, за секунду возвращается 2% запаса */
@@ -198,12 +198,13 @@ const active = (e, o) => (!e.with || e.with === o.kind) && (!e.weapon || e.weapo
 
 /**
  * Добавить к статам s прибавки набора (catalog/combat-effects.js). Порядок: плоские статы, затем проценты (Superior, Renowned, Archimedes складываются
- * между собой), затем «стат из стата» по порядку. Меняет s и возвращает множители боя: add — % в общую сумму с чарами, times — множитель урона,
- * taken — множитель входящего урона, crit — множитель крита.
+ * между собой), затем «стат из стата» по порядку, в конце — статы против цели (vs): их нет в /stats, и проценты их не растят (вики, Stats).
+ * Меняет s и возвращает множители боя: add — % в общую сумму с чарами, times — множитель урона, taken — множитель входящего урона, crit — множитель крита,
+ * swipe — взмах Crimson (% к той же сумме, отдельным ударом), caps — потолки статов с этим набором.
  * @param {Object} s
  * @param {Object} o
  * @param {Array<Array>} o.lists  прибавки брони, снаряжения, питомца, оружия
- * @param {Object} [o.target]  цель (fight); без неё — только то, что работает всегда
+ * @param {Object} [o.target]  цель (fight); без неё — только то, что работает всегда. sec — сколько длится бой (мана на Soulcry), нет — срок боя
  * @param {string} [o.kind]  'melee' | 'bow' — чем бьём
  * @param {string} [o.weaponId]
  * @param {{ type, own }} [o.pet]  вид питомца и его собственные статы (Brood)
@@ -211,28 +212,26 @@ const active = (e, o) => (!e.with || e.with === o.kind) && (!e.weapon || e.weapo
  * @param {(e, stats, i) => void} [o.log]  что прибавил каждый бонус; i — номер списка
  */
 export function applyEffects(s, o) {
-  const mods = { add: 0, times: 1, taken: 1, crit: 1 }, pct = [], late = [], spells = [];
+  const mods = { add: 0, times: 1, taken: 1, crit: 1, swipe: 0, caps: CAPS }, pct = [], late = [], foe = [];
   const gain = (e, stats, i, k = 1) => { add(s, stats, k); o.log?.(e, k === 1 ? stats : Object.fromEntries(Object.entries(stats).map(([x, v]) => [x, v * k])), i); };
   o.lists.forEach((list, i) => {
     for (const e of list || []) {
       if (!active(e, o)) { if (e.others && o.target) mods.times *= e.others; continue; }
-      if (e.mana) spells.push([e, i]);
+      if (e.stats && e.vs) foe.push([e, i]);
       else if (e.stats) gain(e, e.stats, i);
+      if (e.raise) mods.caps = add({ ...mods.caps }, e.raise);
       if (e.petStats?.[o.pet?.type]) gain(e, o.pet.own, i, e.petStats[o.pet.type] / 100);
       if (e.undeadArmor && o.undead) gain(e, o.undead, i, e.undeadArmor / 100);
       if (e.pct || e.boost) pct.push([e, i]);
       if (e.half || e.cap || e.derive) late.push([e, i]);
       if (e.add) mods.add += e.add;
+      if (e.byLevel) mods.add += e.byLevel.reduce((n, [level, v]) => (o.target?.level >= level ? v : n), 0);
+      if (e.swipe) mods.swipe += e.swipe;
       if (e.times) mods.times *= e.times;
       if (e.taken) mods.taken *= 1 - e.taken / 100;
       if (e.crit) mods.crit *= 1 + e.crit / 100;
     }
   });
-  // Способность за ману (Soulcry) держится, пока хватает маны: запас на весь бой и то, что восстанавливается
-  for (const [e, i] of spells) {
-    const mana = MANA.base + (s.intelligence || 0) * (1 + pct.reduce((n, [x]) => n + (x.boost || 0) + (x.pct?.intelligence || 0), 0) / 100);
-    gain(e, e.stats, i, Math.min(1, mana * (MANA.regen + 1 / (o.target?.timeLimit || 240)) / e.mana));
-  }
   if (pct.length) {
     const from = { ...s };
     for (const [e, i] of pct) {
@@ -242,7 +241,7 @@ export function applyEffects(s, o) {
     }
   }
   for (const [e, i] of late) {
-    if (e.half) gain(e, { [e.half]: Math.min(s[e.half] || 0, CAPS[e.half] ?? Infinity) / 2 - (s[e.half] || 0) }, i);
+    if (e.half) gain(e, { [e.half]: Math.min(s[e.half] || 0, mods.caps[e.half] ?? Infinity) / 2 - (s[e.half] || 0) }, i);
     for (const [k, v] of Object.entries(e.cap || {})) if (s[k] > v) gain(e, { [k]: v - s[k] }, i);
     for (const d of e.derive || []) {
       const v = Math.min(d.max ?? Infinity, (s[d.by] || 0) / d.per * d.gain);
@@ -250,6 +249,9 @@ export function applyEffects(s, o) {
       else gain(e, { [d.to]: d.pct ? (s[d.to] || 0) * v / 100 : v }, i);
     }
   }
+  // Способность за ману (Soulcry) держится, пока хватает маны: запас на весь бой и то, что восстанавливается
+  const mana = (MANA.base + (s.intelligence || 0)) * (MANA.regen + 1 / (o.target?.sec || o.target?.timeLimit || 240));
+  for (const [e, i] of foe) gain(e, e.stats, i, e.mana ? Math.min(1, mana / e.mana) : 1);
   return mods;
 }
 
@@ -399,7 +401,7 @@ export function statSheet(member, o = {}) {
   const equipment = o.equipment || inv.equipment || [], cata = member?.dungeons?.catacombs?.level || 0;
   const fx = items => [...armorEffects(items), ...reforgeEffects(items, neu.reforgestones, cata)];
   const bonuses = new Map();
-  applyEffects(raw, {
+  const { caps } = applyEffects(raw, {
     lists: [fx(armor), fx(equipment), petEffects(pet, neu.petnums, member), reforgeEffects([o.weapon], neu.reforgestones, cata)], weaponId: o.weapon?.id,
     pet: pet && { type: pet.type, own: petStatParts(pet, neu.petnums, member).own }, undead: itemsStats(armor.filter(isUndeadGear), where),
     log: (e, stats, i) => {
@@ -411,9 +413,9 @@ export function statSheet(member, o = {}) {
   for (const [key, b] of bonuses) push(key, b.label, Object.fromEntries(Object.entries(b.stats).filter(([, v]) => v)));
   const total = round(raw);
   const capped = {};
-  for (const [k, cap] of Object.entries(CAPS)) if (total[k] > cap) { capped[k] = total[k]; total[k] = cap; }
+  for (const [k, cap] of Object.entries(caps)) if (total[k] > cap) { capped[k] = total[k]; total[k] = cap; }
 
-  const missing = ['зелья и баффы', 'Century Cake', 'бонусы сетов и питомцев с условием', 'бонусы мэров', 'Booster Cookie и прочие временные эффекты'];
+  const missing = ['зелья и баффы', 'Century Cake', 'атрибуты', 'бонусы сетов и питомцев с условием', 'бонусы мэров', 'Booster Cookie и прочие временные эффекты'];
   if (where === 'dungeon') missing.push('перки Undead Essence (статы в данже)', 'двойной Accessory Power данжевых аксессуаров', 'бонусы класса');
   return { where, total, capped, sources, missing };
 }

@@ -1,15 +1,15 @@
 // «Что надеть под занятие»: перебирает сеты брони из Wardrobe, наборы снаряжения, питомцев и оружие игрока
-// и находит, в чём цель убивается быстрее всего, не умирая. Цифры примерные, как и весь лист статов: без зелий, баффов и лечения.
+// и находит, в чём цель убивается быстрее всего, не умирая. Цифры примерные, как и весь лист статов: без зелий, баффов, атрибутов и лечения.
 // Формулы — только из stats.js и damage.js, бонусы сетов, reforge и питомцев — из справочника (catalog/combat-effects.js).
-import { statSheet, itemStats, itemsStats, petStats, applyEffects, CAPS } from './stats.js';
+import { statSheet, itemStats, itemsStats, petStats, applyEffects } from './stats.js';
 import { meleeHit, expectedHit, enchantBonus, enchantProc, meleeHitsPerSecond, ehp, damageReduction } from './damage.js';
-import { armorEffects, reforgeEffects, petEffects, petStatParts, isUndeadGear, mobTypeOf, plainLore } from '../catalog/combat-effects.js';
+import { armorEffects, enchantEffects, reforgeEffects, petEffects, petStatParts, isUndeadGear, mobTypeOf, plainLore } from '../catalog/combat-effects.js';
+import { PET_TIERS } from '../lib/pet-lore.js';
 import { armorLoadouts, witherFamily, WITHER_FAMILIES } from '../advisor/lib/loadouts.js';
 import { itemAccess } from './item-access.js';
 import { tx } from '../../i18n/msg.js';
 
 const strip = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '');
-const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 
 /** Тип предмета из последней строки лора: «LEGENDARY DUNGEON SWORD» → SWORD */
 export function itemType(it) {
@@ -78,7 +78,8 @@ export function weaponEffects(lore = []) {
   const cry = all.match(/Gain \+(\d+) Ferocity against (\w+) for (\d+)s/i);
   if (cry && mobTypeOf(cry[2])) {
     const num = re => Number(all.match(re)?.[1]) || 0, sec = Number(cry[3]), every = Math.max(sec, num(/Cooldown: (\d+)s/i));
-    out.push({ name: 'Soulcry', vs: [mobTypeOf(cry[2])], stats: { ferocity: cry[1] * sec / every }, mana: num(/Mana Cost: (\d+)/i) / every });
+    const mana = num(/Mana Cost: (\d+)/i);
+    out.push({ name: 'Soulcry', vs: [mobTypeOf(cry[2])], stats: { ferocity: cry[1] * sec / every }, mana: mana / every, use: tx`Soulcry: ПКМ раз в ${every} с, это ${mana} маны и ${num(/Soulflow Cost: (\d+)/i)} Soulflow` });
   }
   return out;
 }
@@ -114,6 +115,8 @@ export function wornGear(items = [], neu = {}, cata = 0) {
   return { items, stats: itemsStats(items), fx: [...armorEffects(items), ...bulwarkEffects(items), ...reforgeEffects(items, neu.reforgestones, cata)], ...(undead.length ? { undead: itemsStats(undead) } : {}) };
 }
 
+/** Статы, которые поднимают урон */
+const OFFENSE = ['damage', 'strength', 'crit_damage', 'crit_chance', 'attack_speed', 'ferocity'];
 const add = (a, b) => { for (const k in b) if (typeof b[k] === 'number') a[k] = (a[k] || 0) + b[k]; return a; };
 
 function petLabel(p) {
@@ -137,7 +140,7 @@ export function buildKit(member, neu = {}) {
       rejected.add(item.id);
       // offense: вещь вообще может прибавить урон (иначе это чужая ветка — рыбалка, добыча — и в боевых гайдах её не показываем)
       const w = itemStats(item.lore || []).world;
-      const offense = String(item.id).includes(';') || ['damage', 'strength', 'crit_damage', 'crit_chance', 'attack_speed', 'ferocity'].some(k => w[k] > 0);
+      const offense = String(item.id).includes(';') || OFFENSE.some(k => w[k] > 0);
       blocked.push({ id: item.id, name: strip(item.name || item.id), requirements: access.missing.map(r => r.text), offense });
     }
     return access.ok;
@@ -163,13 +166,14 @@ export function buildKit(member, neu = {}) {
   const saved = inv.loadouts || [];
   const savedPets = new Set(saved.map(l => l.pet).filter(Boolean));
   const seenPet = new Set();
+  // Питомцев бывает больше сотни: берём активного, из сохранённых наборов и тех, кто помогает в бою (любой редкости — с 0.28 новые питомцы Common), сильных первыми
+  const first = p => (p.pet.active ? 3 : savedPets.has(p.uid) ? 2 : p.fx.length || OFFENSE.some(k => p.stats[k] > 0) ? 1 : 0);
   const pets = (member?.pets || [])
     .filter(p => usable({ ...p, id: `${p.type};${PET_TIERS.indexOf(p.tier)}`, name: petLabel(p) }))
-    .filter(p => p.active || savedPets.has(p.uid) || PET_TIERS.indexOf(p.tier) >= 3)
     .filter(p => { const k = p.uid || tx`${p.type}:${p.tier}:${p.exp}`; if (seenPet.has(k)) return false; seenPet.add(k); return true; })
-    .sort((a, b) => Number(b.active) - Number(a.active) || PET_TIERS.indexOf(b.tier) - PET_TIERS.indexOf(a.tier) || (b.level || 0) - (a.level || 0))
-    .slice(0, 16)
-    .map(p => ({ pet: p, uid: p.uid, label: petLabel(p), stats: petStats(p, neu.petnums, member), own: petStatParts(p, neu.petnums, member).own, fx: petEffects(p, neu.petnums, member) }));
+    .map(p => ({ pet: p, uid: p.uid, label: petLabel(p), stats: petStats(p, neu.petnums, member), own: petStatParts(p, neu.petnums, member).own, fx: petEffects(p, neu.petnums, member) }))
+    .sort((a, b) => first(b) - first(a) || PET_TIERS.indexOf(b.pet.tier) - PET_TIERS.indexOf(a.pet.tier) || (b.pet.level || 0) - (a.pet.level || 0))
+    .slice(0, 16);
   pets.push({ pet: null, uid: null, label: 'без питомца', stats: {}, fx: [] });
 
   const pool = [...(inv.inventory || []), ...(inv.enderChest || []), ...(inv.vault || []), ...Object.values(inv.backpacks || {}).flat()];
@@ -184,7 +188,7 @@ export function buildKit(member, neu = {}) {
     const damage = st.damage || 0;
     if (!damage) continue;
     delete st.damage;
-    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(type === 'BOW' ? { bow: bowProps(it.lore, neu.items?.get?.(it.id)?.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), fx: [...weaponEffects(it.lore), ...reforgeEffects([it], neu.reforgestones, cata)], item: it });
+    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(type === 'BOW' ? { bow: bowProps(it.lore, neu.items?.get?.(it.id)?.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), fx: [...weaponEffects(it.lore), ...enchantEffects(it.enchants), ...reforgeEffects([it], neu.reforgestones, cata)], item: it });
   }
   return { member, base: base.total, armors, equips, pets, weapons, saved, blocked, combatLevel: member?.skills?.combat?.level || 0 };
 }
@@ -196,61 +200,85 @@ export function buildKit(member, neu = {}) {
 export function comboStats(kit, armor, equip, pet, weapon, target = null) {
   const s = add(add(add(add({ ...kit.base }, armor?.stats), equip?.stats), pet?.stats), weapon?.stats);
   const mods = applyEffects(s, { lists: [armor?.fx, equip?.fx, pet?.fx, weapon?.fx], target, kind: weapon?.kind, weaponId: weapon?.id, undead: armor?.undead, pet: pet?.pet && { type: pet.pet.type, own: pet.own } });
-  for (const k in CAPS) if (s[k] > CAPS[k]) s[k] = CAPS[k];
+  for (const k in mods.caps) if (s[k] > mods.caps[k]) s[k] = mods.caps[k];
   s.mods = mods;
   return s;
 }
 
-/** Удар набора: { normal, crit } по цели (types, hp) или, без неё, по обычному мобу; stats — comboStats с той же целью */
-export function kitHit(kit, stats, weapon, target = {}, armorBonus = 0) {
+/** Удар набора: { normal, crit } по цели (types, hp) или, без неё, по обычному мобу; stats — comboStats с той же целью, more — ещё столько % в общую сумму */
+export function kitHit(kit, stats, weapon, target = {}, more = 0) {
   const m = stats.mods || {};
   const weaponBonus = (target.types || []).reduce((k, t) => k * (1 + (weapon.vs?.[t] || 0)), m.times ?? 1) - 1;
-  const enchants = enchantBonus(weapon.enchants, target, weapon.kind === 'bow' ? 'bow' : 'melee', stats.health) + (m.add || 0) / 100;
-  return meleeHit({ weaponDamage: weapon.damage + (stats.damage || 0), strength: stats.strength, critDamage: stats.crit_damage, combatLevel: kit.combatLevel, enchants, weaponBonus, armorBonus, critTimes: m.crit });
+  const enchants = enchantBonus(weapon.enchants, target, weapon.kind === 'bow' ? 'bow' : 'melee', stats.health) + ((m.add || 0) + more) / 100;
+  return meleeHit({ weaponDamage: weapon.damage + (stats.damage || 0), strength: stats.strength, critDamage: stats.crit_damage, combatLevel: kit.combatLevel, enchants, weaponBonus, critTimes: m.crit });
 }
+
+// Щит Voidgloom снимают удары, и паузы между ними у него нет (вики, Voidgloom Seraph): в ближнем бою это клики. 7 в секунду — оценка сайта для обычного игрока
+const SHIELD_CLICKS = 7;
+
+/**
+ * Сколько секунд бить цель, когда урон по ней идёт: её Health, полная неуязвимость (immune, секунд за бой) и окна (windows: первые share Health
+ * снимаются только за sec секунд после каждых cost урона по другому мобу — волк, в которого вселился Sven T5).
+ */
+const killSec = (t, dps) => {
+  const w = t.windows;
+  return (t.hp + (w ? Math.ceil((t.hp * w.share) / (dps * w.sec)) * w.cost : 0)) / dps + (t.immune || 0);
+};
 
 /**
  * Бой с целью: урон в секунду игрока, время убийства, сколько секунд продержишься без лечения.
  * @param {Object} stats  comboStats(kit, …, target)
- * @param {Object} target  { hp, dps, trueDps, types, shieldHits, dagger }
+ * @param {Object} target  { hp, dps, trueDps, types, level, shieldHits, dagger, immune, windows }
  */
-export function fight(kit, stats, weapon, target, armorBonus = 0) {
-  const bow = weapon.kind === 'bow' ? weapon.bow : null;
-  const hit = kitHit(kit, stats, weapon, target, armorBonus);
-  const avg = expectedHit(hit, bow ? stats.crit_chance / (bow.critDiv || 1) : stats.crit_chance) * (1 + enchantProc(weapon.enchants));
+export function fight(kit, stats, weapon, target) {
+  const bow = weapon.kind === 'bow' ? weapon.bow : null, critChance = bow ? stats.crit_chance / (bow.critDiv || 1) : stats.crit_chance;
+  const one = more => expectedHit(kitHit(kit, stats, weapon, target, more), critChance);
+  const hit = one(0), avg = hit * (1 + enchantProc(weapon.enchants));
   const hps = bow ? bowShotsPerSecond(bow, stats.attack_speed) : meleeHitsPerSecond(stats.attack_speed);
   // Ferocity работает и со стрелами (вики, Ferocity); у части боссов вне щита она режется (target.ferocityMult)
   const feroFull = target.dagger ? 0 : Math.max(0, stats.ferocity || 0) / 100;
   const fero = feroFull * (target.ferocityMult ?? 1);
-  const dps = avg * hps * (1 + fero);
-  const shieldSec = target.shieldHits ? (target.shieldHits * 3) / (hps * (1 + feroFull)) : 0;
-  const ttk = dps > 0 ? target.hp / dps + shieldSec : Infinity;
+  // Взмах Crimson — второй удар с каждым ударом игрока, Ferocity его не повторяет
+  const swipe = stats.mods?.swipe ? one(stats.mods.swipe) - hit : 0;
+  const dps = hps * (avg * (1 + fero) + swipe);
+  const shieldSec = target.shieldHits ? (target.shieldHits * 3) / ((bow ? hps : Math.max(hps, SHIELD_CLICKS)) * (1 + feroFull)) : 0;
+  const ttk = dps > 0 ? killSec(target, dps) + shieldSec : Infinity;
   const health = stats.health || 0;
   const taken = (target.dps || 0) * (1 - damageReduction(stats.defense)) * (stats.mods?.taken ?? 1)
     + (target.trueDps || 0) * (1 - damageReduction(stats.true_defense));
   const survive = taken > 0 ? health / taken : Infinity;
-  return { dps: Math.round(dps), avg: Math.round(avg), ttk, survive, ehp: ehp(health, stats.defense, stats.true_defense).normal, health: Math.round(health) };
+  return { dps: Math.round(dps), avg: Math.round(avg), hps, ttk, survive, ehp: ehp(health, stats.defense, stats.true_defense).normal, health: Math.round(health) };
 }
 
 /** Бой парой кинжалов: удары поровну, поэтому удар — средний, а пауза между ударами у каждого своя */
 function pairFight([x, y], target) {
-  const dps = (x.avg + y.avg) / (x.avg / x.dps + y.avg / y.dps);
-  return { ...(x.survive <= y.survive ? x : y), dps: Math.round(dps), avg: Math.round((x.avg + y.avg) / 2), ttk: target.hp / dps };
+  const dps = (x.dps / x.hps + y.dps / y.hps) / (1 / x.hps + 1 / y.hps);
+  return { ...(x.survive <= y.survive ? x : y), dps: Math.round(dps), avg: Math.round((x.avg + y.avg) / 2), ttk: killSec(target, dps) };
 }
 
-// Сколько секунд надо продержаться без лечения, чтобы бой считался посильным
-const needSurvive = () => 6;
+/** Сколько секунд надо продержаться без лечения, чтобы бой считался посильным: 6, а в долгом бою — хотя бы десятую его часть */
+export const needSurvive = ttk => Math.max(6, ttk / 10);
+/** Сколько секунд есть на бой: босс Slayer исчезает (timeLimit — справочник); null — срока нет или он не известен */
+const fightLimit = t => t.timeLimit || null;
+/**
+ * Во сколько раз бой короче расчётного у игрока с баффами, которых расчёт не видит: God Potion (Strength VIII, Critical, Spirit) — в 1,2–2 раза,
+ * атрибуты — до 1,2 (замер на контрольных профилях). Оценка сайта: пока бой укладывается в срок с таким запасом, он «тяжёлый», а не «не потянуть».
+ */
+const BUFFS = 2;
+/** Дольше этого бой не пройти: со сроком — срок с запасом на баффы, без срока — 10 минут */
+const tooLong = t => (fightLimit(t) ? fightLimit(t) * BUFFS : 600);
 
-/** Сколько секунд есть на бой: босс Slayer исчезает (timeLimit — справочник), у остальных дольше 10 минут — уже не бой */
-const fightLimit = t => t.timeLimit || 600;
+/** Оценка по времени боя (секунды по расчёту): easy, ok, hard, no */
+export const speedVerdict = (ttk, t) => (ttk <= 30 ? 'easy' : ttk <= 90 ? 'ok' : ttk <= tooLong(t) ? 'hard' : 'no');
+/** Бой по расчёту не укладывается в срок босса: без баффов он исчезнет раньше */
+export const isLate = (ttk, t) => !!fightLimit(t) && ttk > fightLimit(t);
 
 /** Оценка боя: easy — быстро и безопасно, ok — посильно, hard — долго или опасно, no — не пройти */
 export function verdict(f, t) {
-  const need = needSurvive(t);
-  if (!Number.isFinite(f.ttk) || f.ttk > fightLimit(t)) return 'no';
-  if (f.survive < need * 0.5) return 'no';
-  if (f.ttk <= 30 && f.survive >= need * 1.5) return 'easy';
-  if (f.ttk <= 90 && f.survive >= need) return 'ok';
+  const speed = speedVerdict(f.ttk, t);
+  if (speed === 'no' || f.survive < 3) return 'no';
+  if (speed === 'easy' && f.survive >= 9) return 'easy';
+  if (speed !== 'hard' && f.survive >= needSurvive(f.ttk)) return 'ok';
   return 'hard';
 }
 const RANK = { easy: 3, ok: 2, hard: 1, no: 0 };
@@ -273,10 +301,14 @@ const worth = c => c.f.survive * (c.late ? 0.1 : 1) / Math.max(c.f.ttk, 1);
 export function bestKit(kit, target, o = {}) {
   const weapons = kit.weapons.filter(w => weaponAllowed(w, target) && (!o.weaponFilter || o.weaponFilter(w)));
   if (!weapons.length) return { best: null, saved: [], weaponless: true };
-  const duel = (a, e, p, w) => fight(kit, comboStats(kit, a, e, p, w, target), w, target);
+  const duel = (a, e, p, w) => {
+    const run = t => fight(kit, comboStats(kit, a, e, p, w, t), w, t), f = run(target);
+    // Soulcry тратит ману весь бой, а сколько он длится, показывает сам расчёт: короткому бою запаса маны хватает на большую его часть
+    return w.fx?.some(x => x.mana) && f.ttk < (target.timeLimit || 240) ? run({ ...target, sec: f.ttk }) : f;
+  };
   const evalCombo = (a, e, p, w) => {
     const f = w.pair ? pairFight(w.pair.map(x => duel(a, e, p, x)), target) : duel(a, e, p, w);
-    return { armor: a, equip: e, pet: p, weapon: w, f, verdict: verdict(f, target), late: f.ttk > fightLimit(target) };
+    return { armor: a, equip: e, pet: p, weapon: w, f, verdict: verdict(f, target), late: isLate(f.ttk, target) };
   };
   // Полный перебор (сеты × снаряжение × питомцы × оружие) слишком долгий, а вклады почти независимы:
   // начинаем с надетого и с каждого сохранённого набора и по очереди подбираем оружие, броню, снаряжение и питомца, пока есть улучшение.
@@ -320,6 +352,9 @@ export function bestKit(kit, target, o = {}) {
   saved.sort((x, y) => (better(x, y) ? -1 : 1));
   return { best, saved, weaponless: false };
 }
+
+/** Что игрок включает сам, чтобы урон был как в расчёте (use у прибавок): Soulcry, бонус Final Destination; types — типы босса */
+export const kitUse = (c, types = []) => [...new Set([c?.armor, c?.equip, c?.pet, ...(c?.weapon?.pair || [c?.weapon])].flatMap(x => x?.fx || []).filter(e => e.use && (!e.vs || e.vs.some(t => types.includes(t)))).map(e => e.use))];
 
 /** Короткое описание набора для текста совета */
 export function kitText(c) {

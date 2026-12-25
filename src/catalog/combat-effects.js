@@ -3,13 +3,14 @@
 // бонусы камней reforge — тексты reforgestones NEU. Здесь только чтение: какие прибавки есть у этого игрока.
 //
 // Прибавка — запись с готовыми числами: { name, vs?, with?, weapon?, place?, attacked? — когда действует; stats?, pct?, boost?, add?, times?, others?, taken?,
-// crit?, half?, cap?, derive?, petStats?, undeadArmor? — что даёт } (поля описаны в armor-facts.json → combat._about). Средние (раз в N ударов, доля времени) уже посчитаны.
+// crit?, swipe?, half?, cap?, raise?, derive?, byLevel?, petStats?, undeadArmor? — что даёт } (поля описаны в armor-facts.json → combat._about и pet-facts.json → $combat).
+// Средние (раз в N ударов, доля времени) уже посчитаны.
 // fight: true — копится или срабатывает только в бою (стаки, доля времени): в лист статов не идёт. Складывает прибавки applyEffects (calc/stats.js), урон считает calc/damage.js.
 import ENCH from './data/gear-enchant-facts.json' with { type: 'json' };
 import ARMOR from './data/armor-facts.json' with { type: 'json' };
 import PETS from './data/pet-facts.json' with { type: 'json' };
 import { SLOTS, KUUDRA_TIERS, KUUDRA_ARMOR_RE } from './armor.js';
-import { petNumbers, petTier } from '../lib/pet-lore.js';
+import { petNumbers, petTier, PET_TIERS } from '../lib/pet-lore.js';
 
 const F = ARMOR.combat;
 const scale = (o, k) => Object.fromEntries(Object.entries(o).map(([s, v]) => [s, v * k]));
@@ -18,9 +19,12 @@ export const plainLore = s => String(s || '').replace(/§[0-9a-fk-or]/gi, '').re
 
 // ---------- Чары ----------
 
-/** Урон чары: { add | per, max, by | proc, every; with?, vs? } (gear-enchant-facts.json → damage) или null */
+/** Урон чары: { add | per, max, by | proc, every | ferocity; with?, vs? } (gear-enchant-facts.json → damage) или null */
 export const enchantDamage = key => ENCH.damage[key] || null;
-/** Чара против типа моба на оружие этого вида: 'infernal' → 'smoldering'; null — такой нет (у волков) */
+/** Чары оружия, которые в бою растят статы (Fatal Tempo: своя Ferocity +200%), — прибавками */
+export const enchantEffects = (enchants = {}) => Object.keys(enchants).filter(k => enchants[k] && ENCH.damage[k]?.ferocity)
+  .map(k => ({ name: k, fight: true, derive: [{ to: 'ferocity', by: 'ferocity', per: 100, gain: ENCH.damage[k].ferocity }] }));
+/** Чара против типа моба на оружие этого вида: 'infernal' → 'smoldering', 'animal' → 'butcher'; null — такой нет */
 export const enchantVs = type => Object.keys(ENCH.damage).find(k => ENCH.damage[k].vs?.[0] === type) || null;
 
 // ---------- Типы мобов ----------
@@ -46,8 +50,8 @@ function stackEffect(family, worn) {
   const own = worn.map(id => KUUDRA_ARMOR_RE.exec(id)).filter(m => m?.[2] === family);
   if (own.length < 2) return [];
   const s = F.stacks[family], tier = Math.min(...own.map(m => KUUDRA_TIERS.findIndex(t => t.prefix === (m[1] || ''))));
-  const { stats, add } = s.each[KUUDRA_TIERS[tier].key];
-  return [{ name: s.name, with: s.with, fight: true, ...(stats ? { stats: scale(stats, s.max) } : {}), ...(add ? { add: (Array.isArray(add) ? add[own.length - 2] : add) * s.max } : {}) }];
+  const { stats, add, swipe } = s.each[KUUDRA_TIERS[tier].key];
+  return [{ name: s.name, with: s.with, fight: true, ...(stats ? { stats: scale(stats, s.max) } : {}), ...(add ? { add: (Array.isArray(add) ? add[own.length - 2] : add) * s.max } : {}), ...(swipe ? { swipe: swipe * (own.length - 1) } : {}) }];
 }
 
 /** Прибавки надетых вещей (броня или снаряжение): бонусы сетов и отдельных частей */
@@ -92,12 +96,12 @@ export function reforgeEffects(items = [], stones = null, cata = 0) {
 
 // ---------- Питомцы ----------
 
-/** Подставить числа перка вместо «{0}»; у этой редкости числа нет — null (перка нет) */
+/** Подставить числа перка вместо «{0}» и выбрать значение своей редкости; у этой редкости числа нет — null (перка нет) */
 function perkNumbers(v, nums, tier) {
   if (typeof v === 'string' && /^\{\d+\}$/.test(v)) return nums?.[v.slice(1, -1)] ?? null;
   if (Array.isArray(v)) { const out = v.map(x => perkNumbers(x, nums, tier)); return out.includes(null) ? null : out; }
   if (!v || typeof v !== 'object') return v;
-  if (tier in v) return v[tier];
+  if (Object.keys(v).every(k => PET_TIERS.includes(k))) return v[tier] ?? null;
   const out = Object.entries(v).map(([k, x]) => [k, perkNumbers(x, nums, tier)]);
   return out.some(([, x]) => x == null) ? null : Object.fromEntries(out);
 }
@@ -107,11 +111,12 @@ const perksOf = (pet, petnums) => {
 };
 const digits = (n, cap) => (n > 0 ? String(Math.floor(Math.min(n, cap))).length : 0);
 
-/** Прибавки перков питомца; owner — игрок (банк кооператива для Legendary Treasure) */
+/** Прибавки перков питомца и вещи, которую он держит (потолок Speed); owner — игрок (банк кооператива для Legendary Treasure) */
 export function petEffects(pet, petnums, owner = {}) {
-  return perksOf(pet, petnums).filter(p => !p.perDigit && !p.heldStats).map(({ perk, stacks = 1, bank, max, ...e }) => ({
+  const raise = PETS.heldItems[pet?.heldItem]?.raise;
+  return [...perksOf(pet, petnums).filter(p => !p.perDigit && !p.heldStats).map(({ perk, stacks = 1, bank, max, ...e }) => ({
     name: perk, ...e, ...(stacks > 1 ? { fight: true } : {}), ...(e.stats ? { stats: scale(e.stats, stacks) } : {}), ...(bank ? { add: Math.min(Math.floor((owner?.bank || 0) / 1e6) * bank, max) } : {}),
-  }));
+  })), ...(raise ? [{ name: pet.heldItem, raise }] : [])];
 }
 
 /**
