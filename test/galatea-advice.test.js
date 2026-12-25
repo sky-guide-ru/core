@@ -8,6 +8,8 @@ import { checkDone } from '../src/plan/state.js';
 import { setCatalog as setLinkCatalog } from '../src/plan/catalog-link.js';
 import { sourcesFor } from '../src/catalog/modes.js';
 import { buildCatalog } from '../src/catalog/index.js';
+import { applyVillagerTrades } from '../src/catalog/build.js';
+import FF from '../src/catalog/data/feature-facts.json' with { type: 'json' };
 
 // мини-база NEU: Sloth Common у Miria за купоны, дальше Kat по одной редкости (как у Sloth в NEU после 0.28)
 const kat = (out, input, coins, items = []) => ({ type: 'katgrade', output: out, input, coins, time: 3600, items });
@@ -76,6 +78,48 @@ test('Kat без монет: «заплати 0 монет» не пишем', (
   const pay = stepOf(m, /^Отдай питомца/).text;
   assert.doesNotMatch(pay, /0 монет/);
   assert.match(pay, /^Отдай питомца и заплати 1× Giant Sloth Claw\./);
+});
+
+test('Kat: свой питомец пониже — в цене и в запасах один раз; аукцион дешевле докупки — он «Дешевле всего»', () => {
+  // review-gal2 В1: своя Rare вычиталась дважды — «докупить на» занижено, Kat ошибочно «Дешевле всего»
+  const pig = new Map(Object.entries({
+    'PIG;2': { id: 'PIG;2', name: 'Pig', recipes: [] },
+    'PIG;3': { id: 'PIG;3', name: 'Pig', recipes: [kat('PIG;3', 'PIG;2', 250000, ['LARGE_PIG_EAR:1'])] },
+    LARGE_PIG_EAR: { id: 'LARGE_PIG_EAR', name: "Large Pig's Ear", recipes: [] },
+  }));
+  const price = (ear) => ({ 'PIG;2': { market: 'ah', price: 1.7e6 }, 'PIG;3': { market: 'ah', price: 1.5e6 }, LARGE_PIG_EAR: { market: 'bazaar', price: ear } });
+  const member = { pets: [{ id: 'PIG;2' }] };
+  const g = buildObtainGuide('PIG;3', { items: pig, constants: {}, buy: id => price(2.7e6)[id] || null, member });
+  const m = katOf(g);
+  assert.equal(m.total, 1.7e6 + 250000 + 2.7e6, 'весь путь: своя Rare по цене аукциона + Kat');
+  assert.equal(m.fromStock, 1.7e6, 'своя Rare — в запасах один раз');
+  assert.equal(m.total - m.fromStock, 2.95e6, 'докупить — только Kat');
+  assert.equal(g.methods.find(x => x.best)?.kind, 'market', 'Epic на аукционе (1,5 млн) дешевле докупки у Kat (2,95 млн)');
+  const cheap = buildObtainGuide('PIG;3', { items: pig, constants: {}, buy: id => price(100000)[id] || null, member });
+  assert.equal(cheap.methods.find(x => x.best)?.kind, 'kat', 'Kat за 350 тыс. со своей Rare дешевле аукциона');
+  // без рынка своя редкость без цены — даром, а не «цена неизвестна»
+  const npc = new Map([...pig, ['FARMER_NPC', { id: 'FARMER_NPC', name: 'Farmer (NPC)', recipes: [{ type: 'npc_shop', cost: ['SKYBLOCK_COIN:50000'], result: 'LARGE_PIG_EAR' }] }]]);
+  const iron = katOf(buildObtainGuide('PIG;3', { items: npc, constants: {}, buy: () => null, noMarket: true, member }));
+  assert.equal(iron.total, 250000 + 50000, 'своя Rare без цены рынка — даром, путь — монеты Kat и ухо у NPC');
+  assert.equal(iron.fromStock, undefined);
+});
+
+test('Kat: свой запас идёт на весь путь один раз — 40 Enchanted Ender Pearl не закрывают и 16, и 32', () => {
+  // review-gal2 С1: у каждой ступени был свой свежий запас
+  const ender = new Map(Object.entries({
+    TRADER_NPC: { id: 'TRADER_NPC', name: 'Trader (NPC)', recipes: [{ type: 'npc_shop', cost: ['SKYBLOCK_COIN:1000'], result: 'ENDERMAN;0' }] },
+    ENCHANTED_ENDER_PEARL: { id: 'ENCHANTED_ENDER_PEARL', name: 'Enchanted Ender Pearl', recipes: [] },
+    'ENDERMAN;0': { id: 'ENDERMAN;0', name: 'Enderman', recipes: [] },
+    'ENDERMAN;1': { id: 'ENDERMAN;1', name: 'Enderman', recipes: [kat('ENDERMAN;1', 'ENDERMAN;0', 0, ['ENCHANTED_ENDER_PEARL:16'])] },
+    'ENDERMAN;2': { id: 'ENDERMAN;2', name: 'Enderman', recipes: [kat('ENDERMAN;2', 'ENDERMAN;1', 0, ['ENCHANTED_ENDER_PEARL:32'])] },
+    'ENDERMAN;3': { id: 'ENDERMAN;3', name: 'Enderman', recipes: [kat('ENDERMAN;3', 'ENDERMAN;2', 10000, ['ENCHANTED_ENDER_PEARL:8'])] },
+  }));
+  const buy = id => (id === 'ENCHANTED_ENDER_PEARL' ? { market: 'bazaar', price: 500 } : null);
+  const m = katOf(buildObtainGuide('ENDERMAN;3', { items: ender, constants: {}, buy, member: { pets: [], inv: { sacks: { ENCHANTED_ENDER_PEARL: 40 } } } }));
+  const pearls = [...m.steps[0].items, ...stepOf(m, /^Отдай питомца/).items].filter(n => n.id === 'ENCHANTED_ENDER_PEARL');
+  assert.deepEqual(pearls.map(n => [n.count, n.have || 0, n.need ?? n.count]), [[16, 16, 0], [32, 24, 8], [8, 0, 8]], 'ступени по порядку берут из одного запаса');
+  assert.equal(m.total, 1000 + (16 + 32 + 8) * 500 + 10000);
+  assert.equal(m.fromStock, 40 * 500, 'из запасов — ровно 40 штук');
 });
 
 // ---- то же по справочнику: условия покупки у NPC (вехи Miria), Taming у Kat, режим профиля ----
@@ -149,9 +193,10 @@ test('Stranded: старт, закрытый режимом (морское су
 const names2 = new Map(Object.entries({
   KAT_NPC: { id: 'KAT_NPC', name: 'Kat (NPC)' }, PIG_SHOP_NPC: { id: 'PIG_SHOP_NPC', name: 'Pig Shop (NPC)' },
   WEAK_WOLF_CATALYST: { id: 'WEAK_WOLF_CATALYST', name: 'Weak Wolf Catalyst' }, ENCHANTED_EMERALD: { id: 'ENCHANTED_EMERALD', name: 'Enchanted Emerald' },
+  MITE_GEL: { id: 'MITE_GEL', name: 'Mite Gel' },
   ...Object.fromEntries([0, 1, 2, 3, 4].flatMap(r => [[`HOUND;${r}`, { id: `HOUND;${r}`, name: 'Hound' }], [`PIG;${r}`, { id: `PIG;${r}`, name: 'Pig' }],
     [`JELLYFISH;${r}`, { id: `JELLYFISH;${r}`, name: 'Jellyfish' }], [`GRIFFIN;${r}`, { id: `GRIFFIN;${r}`, name: 'Griffin' }],
-    [`SQUID;${r}`, { id: `SQUID;${r}`, name: 'Squid' }]])),
+    [`SQUID;${r}`, { id: `SQUID;${r}`, name: 'Squid' }], [`ENDERMITE;${r}`, { id: `ENDERMITE;${r}`, name: 'Endermite' }]])),
 }));
 const SOURCES2 = Object.fromEntries([
   // Hound: Common — с волков Hub, Epic на Stranded — с волков своего острова (вики Stranded/Mobs, modes island); Weak Wolf Catalyst — в Hub
@@ -160,12 +205,19 @@ const SOURCES2 = Object.fromEntries([
   katSrc('hk1', 'HOUND;1', 'HOUND;0', 50000, 1), katSrc('hk2', 'HOUND;2', 'HOUND;1', 100000, 5), katSrc('hk3', 'HOUND;3', 'HOUND;2', 250000, 10),
   katSrc('hk4', 'HOUND;4', 'HOUND;3', 500000, 20, [{ id: 'WEAK_WOLF_CATALYST', count: 8 }]),
   neu('wc', { kind: 'drop', output: 'WEAK_WOLF_CATALYST', by: 'SOUL_OF_THE_ALPHA_MONSTER', chance: 0.005 }),
+  // Endermite: Common — с моба своего острова, Epic у Kat за Mite Gel, а он — только с Nest Endermite в Dwarven Mines
+  ['e0w', { id: 'e0w', from: 'wiki', kind: 'drop', output: 'ENDERMITE;0', by: 'WIKI_ENDERMITE_STRANDED', chance: 0.01, chanceText: '1%', modes: ['island'] }],
+  neu('e0', { kind: 'drop', output: 'ENDERMITE;0', by: 'ENDERMITE_MONSTER', chance: 0.01 }),
+  katSrc('ek1', 'ENDERMITE;1', 'ENDERMITE;0', 5000, 1), katSrc('ek2', 'ENDERMITE;2', 'ENDERMITE;1', 10000, 5),
+  katSrc('ek3', 'ENDERMITE;3', 'ENDERMITE;2', 25000, 10, [{ id: 'MITE_GEL', count: 32 }]), katSrc('ek4', 'ENDERMITE;4', 'ENDERMITE;3', 100000, 20),
+  neu('mg', { kind: 'drop', output: 'MITE_GEL', by: 'NEST_ENDERMITE_MONSTER', chance: 0.05 }),
   // Pig: Common — только у NPC Hub, которого на Stranded не позвать
   neu('p0', { kind: 'npc_shop', output: 'PIG;0', by: 'PIG_SHOP_NPC', inputs: [{ id: 'SKYBLOCK_COIN', count: 100 }] }),
   katSrc('pk1', 'PIG;1', 'PIG;0', 10000, 1), katSrc('pk2', 'PIG;2', 'PIG;1', 50000, 5),
   // Jellyfish: Epic — Dark Auction (факт справочника) или обмен у жителя на Stranded
   ['j3f', { id: 'j3f', from: 'facts', kind: 'obtainment', output: 'JELLYFISH;3', text: 'Dark Auction, ставка от 10M' }],
-  neu('j3t', { kind: 'trade', output: 'JELLYFISH;3', inputs: [{ id: 'ENCHANTED_EMERALD', count: 312 }], modes: ['island'] }),
+  // обмен — Epic по NEU, вики пишет Legendary (feature-facts villagerTrades wikiRarity, спор не решён)
+  neu('j3t', { kind: 'trade', output: 'JELLYFISH;3', inputs: [{ id: 'ENCHANTED_EMERALD', count: 312 }], modes: ['island'], level: 5, wikiRarity: 'LEGENDARY' }),
   katSrc('jk4', 'JELLYFISH;4', 'JELLYFISH;3', 15000000, 20),
   // Griffin: Common — у Diana в Mythological Ritual (факт справочника, вики Griffin_Pet); у Stranded мэров нет (вики Stranded#Mayors)
   ['g0f', { id: 'g0f', from: 'facts', kind: 'obtainment', output: 'GRIFFIN;0', text: 'Diana: 25 000 coins во время Mythological Ritual' }],
@@ -183,6 +235,9 @@ const CAT2 = {
     'mob:OLD_WOLF_MONSTER': { name: 'Old Wolf', island: 'hub' }, 'mob:SOUL_OF_THE_ALPHA_MONSTER': { name: 'Soul of the Alpha', island: 'hub' },
     'mob:WIKI_WOLF_STRANDED': { name: 'Wolf (Stranded)', island: 'dynamic' }, 'island:fishing_1': {},
     'mob:BAYOU_SLUDGE_SC': { name: 'Bayou Sludge', fishingXp: 500, island: 'fishing_1' },
+    'island:mining_3': {}, 'mob:NEST_ENDERMITE_MONSTER': { name: 'Nest Endermite', island: 'mining_3' },
+    'island:combat_3': {}, 'mob:ENDERMITE_MONSTER': { name: 'Endermite', island: 'combat_3' },
+    'mob:WIKI_ENDERMITE_STRANDED': { name: 'Endermite (Stranded)', island: 'dynamic' },
   },
   edges: [],
 };
@@ -192,15 +247,30 @@ const guide2 = (id, gameMode, darkAuction) => {
   try { return katOf(buildObtainGuide(id, { items: names2, constants: {}, buy: () => null, noMarket: true, darkAuction, member: { pets: [], gameMode } })); } finally { setLinkCatalog(null); }
 };
 
-test('Stranded: Epic с моба своего острова, материал из Hub — «не добыть»; Ironman — Common с волков Hub', () => {
+test('Stranded: Epic с моба своего острова, материал — с моба обычного острова, что живёт и на Stranded; Ironman — Common с волков Hub', () => {
+  // Soul of the Alpha на Stranded появляется в Birch Forest своего острова (вики Stranded/Mobs, feature-facts modeAccess.island.mobs)
   const st = guide2('HOUND;4', 'island');
   assert.equal(st.steps[0].text, 'Нужен питомец Hound редкости Epic. Где взять: выпадает с Wolf (0,001%).');
-  assert.equal(stepOf(st, /^Отдай питомца/).text, 'Отдай питомца и заплати 500 тыс. монет + 8× Weak Wolf Catalyst. '
-    + 'Где взять: Weak Wolf Catalyst — в режиме Stranded не добыть: все способы — там, куда режим не пускает.');
-  assert.equal(st.total, null);
+  assert.equal(stepOf(st, /^Отдай питомца/).text, 'Отдай питомца и заплати 500 тыс. монет + 8× Weak Wolf Catalyst. Где взять: Weak Wolf Catalyst — выпадает с Soul of the Alpha.');
+  assert.ok(!st.steps[0].warn);
   const iron = guide2('HOUND;4', 'ironman', true);
   assert.match(iron.steps[0].text, /^Нужен питомец Hound редкости Epic\. Начни с Common: выпадает с Old Wolf/);
   assert.match(stepOf(iron, /^Отдай питомца/).text, /Weak Wolf Catalyst — выпадает с Soul of the Alpha/);
+});
+
+test('Stranded: материал ступени не добыть — путь через Kat не пройти, сказано первым, без «Начни с…» и без цены', () => {
+  // review-gal2 С3: Endermite Legendary — Epic у Kat за Mite Gel, а Nest Endermite живёт только в Dwarven Mines
+  const st = guide2('ENDERMITE;4', 'island');
+  assert.equal(st.steps[0].text, 'Нужен питомец Endermite редкости Epic. В режиме Stranded путь через Kat не пройти: Mite Gel не добыть.');
+  assert.equal(st.steps[0].warn, true);
+  assert.equal(st.total, null);
+  const gel = st.steps[0].items.find(n => n.id === 'MITE_GEL');
+  assert.equal(gel.via, 'shut', 'в дереве у материала — «не добыть», а не дроп с моба Dwarven Mines');
+  assert.match(gel.viaRu, /^в режиме Stranded не добыть/);
+  // Ironman в Dwarven Mines ходит: путь как обычно
+  const iron = guide2('ENDERMITE;4', 'ironman', true);
+  assert.ok(!iron.steps[0].warn);
+  assert.match(iron.steps[0].text, /Дальше Kat по одной редкости .*Mite Gel — выпадает с Nest Endermite/);
 });
 
 test('Stranded: ни одной редкости не добыть — так и сказано; Ironman — старт у NPC', () => {
@@ -208,14 +278,49 @@ test('Stranded: ни одной редкости не добыть — так и
   assert.equal(st.steps[0].text, 'Нужен питомец Pig редкости Uncommon. В режиме Stranded этого питомца не добыть: все способы — там, куда режим не пускает.');
   assert.equal(st.steps[0].warn, true);
   const iron = guide2('PIG;2', 'ironman', true);
-  assert.match(iron.steps[0].text, /Начни с Common: NPC Pig Shop за 100 монет\./);
+  // NPC ивента — с условием, когда он стоит (review-gal2 Н4: Oringo, Pig Shop)
+  assert.match(iron.steps[0].text, /Начни с Common: NPC Pig Shop за 100 монет \(только в Year of the Pig\)\./);
   assert.equal(iron.steps[0].warn, undefined);
+});
+
+test('Stranded: NPC закрытого острова и Forge не советуются ни способом, ни в дереве ингредиентов; Ironman — да', () => {
+  // review-gal2 Н2: мутации npcOpen ≡ true и forgeClosed ≡ false тесты не ловили
+  const names3 = new Map(Object.entries({
+    FISH_MERCHANT_NPC: { id: 'FISH_MERCHANT_NPC', name: 'Fish Merchant (NPC)' }, BAIT: { id: 'BAIT', name: 'Fish Bait' },
+    REFINED_ORE: { id: 'REFINED_ORE', name: 'Refined Ore' }, ORE: { id: 'ORE', name: 'Ore' }, TOOL: { id: 'TOOL', name: 'Tool' },
+  }));
+  const S3 = Object.fromEntries([
+    neu('b', { kind: 'npc_shop', output: 'BAIT', by: 'FISH_MERCHANT_NPC', inputs: [{ id: 'SKYBLOCK_COIN', count: 10 }] }),
+    neu('f', { kind: 'forge', output: 'REFINED_ORE', inputs: [{ id: 'ORE', count: 2 }], duration: 3600 }),
+    neu('o', { kind: 'npc_shop', output: 'ORE', by: 'FISH_MERCHANT_NPC', inputs: [{ id: 'SKYBLOCK_COIN', count: 5 }] }),
+    neu('t', { kind: 'craft', output: 'TOOL', inputs: [{ id: 'BAIT', count: 4 }, { id: 'REFINED_ORE', count: 1 }] }),
+  ]);
+  const C3 = { sources: S3, items: Object.fromEntries(Object.values(S3).map(x => [x.output, { sources: [x.id] }])),
+    nodes: { 'npc:FISH_MERCHANT_NPC': { island: 'hub' }, 'island:hub': {}, 'island:dynamic': {} }, edges: [] };
+  const run = (id, gameMode) => { setLinkCatalog(C3); try { return buildObtainGuide(id, { items: names3, constants: {}, buy: () => null, noMarket: true, member: { pets: [], gameMode } }); } finally { setLinkCatalog(null); } };
+  const kinds = g => g.methods.map(x => x.kind);
+  assert.ok(!kinds(run('BAIT', 'island')).includes('npc'), 'Fish Merchant в Hub на Stranded не позвать');
+  assert.ok(!kinds(run('REFINED_ORE', 'island')).includes('forge'), 'The Forge на Stranded нет');
+  const tree = run('TOOL', 'island').methods.find(x => x.kind === 'craft').steps.find(x => x.tree).tree;
+  assert.deepEqual(tree.map(n => n.via), ['shut', 'shut'], 'в дереве — «не добыть», а не NPC Hub и Forge');
+  assert.ok(kinds(run('BAIT', 'ironman')).includes('npc'));
+  assert.ok(kinds(run('REFINED_ORE', 'ironman')).includes('forge'));
+  const itree = run('TOOL', 'ironman').methods.find(x => x.kind === 'craft').steps.find(x => x.tree).tree;
+  assert.deepEqual(itree.map(n => n.via), ['npc', 'forge']);
 });
 
 test('старт без цены: Dark Auction у Ironman, обмен у жителя на Stranded, у Bingo без Dark Auction — «не добыть»', () => {
   assert.equal(guide2('JELLYFISH;4', 'ironman', true).steps[0].text, 'Нужен питомец Jellyfish редкости Epic. Где взять: Dark Auction, ставка от 10 млн.');
   assert.equal(guide2('JELLYFISH;4', 'island', false).steps[0].text,
-    'Нужен питомец Jellyfish редкости Epic. Где взять: обменять у жителя (Villager) своего острова: Enchanted Emerald ×312.');
+    'Нужен питомец Jellyfish редкости Epic. Где взять: обменять у жителя (Villager) своего острова: Enchanted Emerald ×312 (нужен житель 5-го уровня); '
+    + 'по вики житель даёт сразу Legendary — проверь в меню обменов.');
+  // справочник: у трёх питомцев жителя редкость спорная — уровень и цена по вики, оговорка wikiRarity (review-gal2 С4)
+  const vt = FF.modeAccess.island.villagerTrades;
+  for (const id of ['PARROT;3', 'TURTLE;3', 'JELLYFISH;3']) assert.deepEqual(vt[id], { level: 5, inputs: [{ id: 'ENCHANTED_EMERALD', count: 312 }], wikiRarity: 'LEGENDARY' }, id);
+  const src = [{ kind: 'trade', output: 'JELLYFISH;3', inputs: [{ id: 'ENCHANTED_EMERALD', count: 312 }], modes: ['island'] }];
+  applyVillagerTrades(src, id => id, { 'JELLYFISH;3': vt['JELLYFISH;3'] });
+  assert.equal(src[0].wikiRarity, 'LEGENDARY');
+  assert.equal(src[0].output, 'JELLYFISH;3', 'обмен остаётся как в NEU');
   const bingo = guide2('JELLYFISH;4', 'bingo', false);
   assert.equal(bingo.steps[0].text, 'Нужен питомец Jellyfish редкости Epic. В режиме Bingo этого питомца не добыть: все способы — там, куда режим не пускает.');
   // справочник: текст способа «Dark Auction» — место Dark Auction, «Mythological Ritual» — Diana (feature-facts.json obtainText)

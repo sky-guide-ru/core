@@ -8,6 +8,7 @@
  "купить у NPC {0} (SkyBlock Menu → Island NPCs, условие: {1})": "buy from NPC {0} (SkyBlock Menu → Island NPCs, requirement: {1})",
  "обменять у NPC {0} (SkyBlock Menu → Island NPCs, условие: {1})": "trade with NPC {0} (SkyBlock Menu → Island NPCs, requirement: {1})",
  "в режиме {0} не добыть: все способы — там, куда режим не пускает": "cannot be obtained in {0} mode: all ways are in places the mode does not allow",
- "обменять у жителя (Villager) своего острова: {0}{1}": "trade with a Villager on your island: {0}{1}",
- " (нужен житель {0}-го уровня)": " (needs a level {0} villager)"
+ " (нужен житель {0}-го уровня)": " (needs a level {0} villager)",
+ "обменять у жителя (Villager) своего острова: {0}{1}{2}": "trade with a Villager on your island: {0}{1}{2}",
+ "; по вики житель даёт сразу {0} — проверь в меню обменов": "; the wiki says the villager gives {0} right away — check the trade menu"
 }

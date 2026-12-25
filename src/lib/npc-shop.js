@@ -79,7 +79,9 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
     // обмен у жителей (Villager) своего острова — только на Stranded (вики Stranded#Villager_Trades); уровень жителя — справочник
     // (feature-facts.json → modeAccess.island.villagerTrades): выше первого его надо прокачать обменами
     const trade = got.sources.find(s => s.kind === 'trade' && s.inputs?.length && !s.by);
-    if (trade) return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${trade.level > 1 ? ru` (нужен житель ${trade.level}-го уровня)` : ''}` };
+    // редкость спорная (вики пишет другую, чем NEU: feature-facts villagerTrades wikiRarity) — игроку оговорка, а не наша догадка
+    const alt = trade?.wikiRarity ? trade.wikiRarity[0] + trade.wikiRarity.slice(1).toLowerCase() : null;
+    if (trade) return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${trade.level > 1 ? ru` (нужен житель ${trade.level}-го уровня)` : ''}${alt ? ru`; по вики житель даёт сразу ${alt} — проверь в меню обменов` : ''}` };
     const shop = (idx.npc.get(id) || []).find(o => !placeClosed(`npc:${o.npc}`, gameMode, cat));
     if (shop) {
       const menu = npcMenu(shop.npc, gameMode, cat);

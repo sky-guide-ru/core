@@ -170,7 +170,8 @@ export function applyMutationFacts(s, facts = MUTATION_FACTS) {
  */
 export function applyVillagerTrades(src, resolve = id => id, vt = FEATURE_FACTS.modeAccess?.island?.villagerTrades || {}) {
   const of = id => (/^[A-Z]/.test(id) ? vt[id] : null);
-  for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })) }); }
+  // wikiRarity — спорная редкость: вики пишет другую, чем NEU (Parrot, Turtle, Jellyfish Pet); обмен остаётся как в NEU, игроку — оговорка
+  for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })), ...(f.wikiRarity ? { wikiRarity: f.wikiRarity } : {}) }); }
   for (const [out, f] of Object.entries(vt)) if (of(out) && !src.some(s => s.kind === 'trade' && !s.by && (resolve(s.output) || s.output) === out))
     src.push({ kind: 'trade', output: out, count: 1, inputs: f.inputs.map(i => ({ ...i })), modes: ['island'], level: f.level, src: vt.src, from: 'wiki' });
   return src;

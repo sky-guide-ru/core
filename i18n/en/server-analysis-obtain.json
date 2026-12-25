@@ -161,5 +161,8 @@
  "Нужен Taming {0}.": "Requires Taming {0}.",
  "Dark Auction при мэре Scorpius, ставка от {0}": "Dark Auction with Mayor Scorpius, bids start at {0}",
  "Dark Auction, ставка от {0}": "Dark Auction, bids start at {0}",
- "В режиме {0} этого питомца не добыть: все способы — там, куда режим не пускает.": "This pet can't be obtained in {0} mode: every way is somewhere the mode doesn't allow."
+ "В режиме {0} этого питомца не добыть: все способы — там, куда режим не пускает.": "This pet can't be obtained in {0} mode: every way is somewhere the mode doesn't allow.",
+ "{0} · шанс {1}": "{0} · chance {1}",
+ "В режиме {0} путь через Kat не пройти: {1} не добыть.": "In {0} mode the Kat path can't be completed: {1} can't be obtained.",
+ "Стоит не всегда — только во время {0}.": "Not always there — only during {0}."
 }

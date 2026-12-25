@@ -30,7 +30,7 @@ import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
 import { SLAYER_KEY_BY_BOSS, SLAYER_GUIDE_BY_KEY } from '../catalog/bosses.js';
 import { indexFromCatalog, chanceRu } from '../catalog/obtain-index.js';
 import { getCatalog } from '../plan/catalog-link.js';
-import { placeClosed, npcMenu, sourcesFor } from '../catalog/modes.js';
+import { placeClosed, npcMenu, sourcesFor, eventOf } from '../catalog/modes.js';
 import { obtainHint } from '../lib/npc-shop.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
@@ -222,7 +222,11 @@ const fmtNum = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2
 /** «×25», «×20–35» */
 export const amountRu = a => a ? tx`×${a.min === a.max ? fmtNum(a.min) : tx`${fmtNum(a.min)}–${fmtNum(a.max)}`}` : '';
 /** «×20–35 · шанс 100%» */
-export const dropLabel = (amount, chance) => [amountRu(amount), chance ? tx`шанс ${chance}` : ''].filter(Boolean).join(' · ');
+// одной строкой tx, а не склейкой: склейку английская версия не находит по ключу («×1 · шанс 5%» в «Where to get»)
+export const dropLabel = (amount, chance) => {
+  const a = amountRu(amount);
+  return a && chance ? tx`${a} · шанс ${chance}` : a || (chance ? tx`шанс ${chance}` : '');
+};
 
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 
@@ -233,11 +237,19 @@ const chanceNum = c => {
 
 // ---------- режим профиля: куда пускает (справочник, catalog/modes.js) ----------
 // Stranded живёт на своём острове: NPC других островов — только через SkyBlock Menu → Island NPCs, The Forge закрыт
+const onIsland = mode => !!mode && profileMode(mode.gm).id === 'island';
 const modeOf = ctx => { const gm = ctx.member?.gameMode; const cat = gm ? getCatalog() : null; return cat?.nodes ? { gm, cat } : null; };
 const npcOpen = (npc, ctx) => { const m = modeOf(ctx); return !m || !placeClosed(`npc:${npc}`, m.gm, m.cat); };
 const npcMenuOf = (npc, ctx) => { const m = modeOf(ctx); return m ? npcMenu(npc, m.gm, m.cat) : null; };
 const forgeClosed = ctx => { const m = modeOf(ctx); return !!m && placeClosed('feature:forge', m.gm, m.cat); };
 const npcName = (npc, ctx) => ctx.items.get(npc)?.name?.replace(/\s*\(NPC\)$/, '') || npc;
+// NPC стоит не всегда: таблица ивентов (lib/npc-fixes.js) или событие из справочника (npc-facts.json: Oringo — Traveling Zoo)
+function npcWhen(npc, ctx) {
+  const e = npcEvent(npc, ctx.items.get(npc)?.lore, ctx.now);
+  if (e) return e;
+  const n = getCatalog()?.nodes?.[`npc:${npc}`], ev = n?.event ? eventOf({ where: `event:${n.event}` }) : null;
+  return ev ? { text: tx`Стоит не всегда — только во время ${ev}.`, short: tx`только в ${ev}` } : null;
+}
 // «NPC Bea (Hub)»; на Stranded у NPC из Island NPCs — как его позвать
 function npcLabel(npc, ctx) {
   const menu = npcMenuOf(npc, ctx), it = ctx.items.get(npc);
@@ -312,7 +324,12 @@ export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = {
     const drop = bestDrop(id, idx);
     const npcAny = npcs[0];
     const rift = RIFT_COLLECTIONS[id];
+    // Stranded: дроп NEU часто с острова, куда не попасть (Frosty, Vanguard Corpse), — где взять по справочнику с режимом:
+    // мобы и жители своего острова или «не добыть» (lib/npc-shop.js obtainHint); прочее — как у всех
+    const m = !rift && !npcAny ? modeOf(ctx) : null;
+    const h = m && onIsland(m) ? obtainHint(items, id, { gameMode: m.gm, cat: m.cat }) : null;
     if (rift) Object.assign(node, { via: 'rift', viaRu: rift.short, rift: true });
+    else if (h && (h.kind === 'drop' || h.kind === 'shop' || h.closed)) Object.assign(node, { via: h.closed ? 'shut' : h.kind === 'drop' ? 'drop' : 'trade', viaRu: h.text });
     else if (drop) { const l = dropLabel(drop.amount, drop.chance); Object.assign(node, { via: 'drop', viaRu: tx`выпадает с ${drop.name}${l ? tx` (${l})` : ''}` }); }
     else if (npcAny) {
       const menu = npcMenuOf(npcAny.npc, ctx), who = npcName(npcAny.npc, ctx);
@@ -321,6 +338,8 @@ export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = {
     } else if (idx.forge.get(id) && !forgeClosed(ctx)) Object.assign(node, { via: 'forge', viaRu: 'Forge в Dwarven Mines' });
     else Object.assign(node, { viaRu: 'нет цены и рецепта — смотри карточку предмета' });
   }
+  // NPC ивента (Oringo — только в Traveling Zoo): в «где взять» — когда он стоит; у Island NPCs условие уже в подписи
+  if (node.via === 'npc' && node.npc && !npcMenuOf(node.npc, ctx)) { const w = npcWhen(node.npc, ctx)?.short; if (w) node.when = w; }
   if (have > 0) { node.have = have; node.need = need; node.from = where.map(([p, n]) => (where.length > 1 || n < have ? tx`${p} ×${n}` : p)).join(' · '); }
   // сколько докупить на эту строку с учётом запасов (для крафта — по ингредиентам)
   if (have > 0 || (node.children || []).some(c => c.rest != null)) node.rest = Math.round(restCost(node));
@@ -436,7 +455,7 @@ function npcPlace(npcId, ctx) {
   const name = npc.name.replace(/\s*\((NPC|Monster)\)$/i, '');
   const coords = npc.x != null ? [npc.x, npc.y, npc.z] : null;
   const warp = npc.island ? nearestWarp(npc.island, npc.x, npc.z, ctx.constants, { carnival: /^(DOUG|CARNIVAL_|CHANTELLE)/.test(npcId) }) : null;
-  const event = npcEvent(npcId, npc.lore, ctx.now) || undefined;
+  const event = npcWhen(npcId, ctx) || undefined;
   // Stranded: NPC другого острова зовут через Island NPCs (условие — справочник), а к недоступному не идут
   const menu = npcMenuOf(npcId, ctx) || undefined, closed = !npcOpen(npcId, ctx) || undefined;
   return { id: npcId, name, island: npc.island, islandRu: islandRu(npc.island, ctx.constants), coords, warp, note: ISLAND_NOTE[npc.island] || null, event, menu, closed };
@@ -480,16 +499,10 @@ function whereRu(n, items) {
     const kids = (n.children || []).filter(c => c.via !== 'coins');
     if (kids.length) what = tx`крафт из ${costLine(kids, items)}`;
   } else if (n.via === 'npc' && n.unit != null) what = tx`${n.viaRu} за ${fmtCoins(n.unit)} монет`;
+  if (n.when) what = tx`${what} (${n.when})`;
   return n.reqRu ? tx`${what} (нужно: ${n.reqRu})` : what;
 }
 
-const onIsland = mode => !!mode && profileMode(mode.gm).id === 'island';
-
-/**
- * «Где взять» с учётом режима: на Stranded дроп NEU часто с острова, куда не попасть (Frosty, Vanguard Corpse), поэтому дроп
- * там — по справочнику с режимом (мобы и жители своего острова или «не добыть»: lib/npc-shop.js obtainHint).
- */
-const whereIn = (n, ctx, mode) => (onIsland(mode) && n.via === 'drop' ? obtainHint(ctx.items, n.id, { gameMode: mode.gm, cat: mode.cat }).text : whereRu(n, ctx.items));
 
 /**
  * Где взять редкость питомца, которой нет в дереве цен (ни рынка, ни NPC, ни крафта, ни дропа NEU), — способ без цены:
@@ -521,6 +534,16 @@ function katShut(input, idx, ctx) {
   return closed ? tx`В режиме ${profileMode(mode.gm).label} этого питомца не добыть: все способы — там, куда режим не пускает.` : null;
 }
 
+/** Материалы, которых в режиме профиля не добыть (costTree: via 'shut'), с крафтом внутри; свои (уже есть) не в счёт: id → название */
+function shutNames(nodes, out = new Map()) {
+  for (const n of nodes) {
+    if (!n || (n.have > 0 && !n.need)) continue;
+    if (n.via === 'shut') out.set(n.id, n.name);
+    if (n.children) shutNames(n.children, out);
+  }
+  return out;
+}
+
 /** Ступени Kat вниз от питомца: [{ id, step }], step — рецепт Kat, который делает эту редкость из следующей ниже */
 function katLadder(petId, idx) {
   const out = [], seen = new Set();
@@ -532,40 +555,51 @@ function katLadder(petId, idx) {
 }
 
 /**
- * С какой редкости начать, чтобы получить питомца input дешевле всего: своя (даром), рынок, NPC, крафт или дроп —
- * плюс все ступени Kat от неё до input (монеты и предметы Kat по ценам дерева). Цена старта — из costTree: он уже выбирает
- * между рынком, NPC и крафтом. Цены нет ни у одной (купоны, дроп) — ближайшая редкость, которую можно добыть.
+ * С какой редкости начать, чтобы получить питомца target (Kat делает его из input за pay) дешевле всего: своя, рынок, NPC,
+ * крафт или дроп — плюс все ступени Kat от неё до input и последняя ступень. Цена старта — из costTree: он уже выбирает
+ * между рынком, NPC и крафтом. Запас игрока у каждого старта свой и один на весь его путь: питомец, ступени снизу вверх,
+ * последняя ступень (lib/owned.js ownedPool) — 40 Enchanted Ender Pearl не закрывают и 16, и 32. Старты сравниваются по тому,
+ * сколько докупить (цена минус свои запасы, своя редкость — даром); последняя ступень у всех одна, поэтому без её цены
+ * (купоны) сравнивается остальное. Цены нет ни у одной — ближайшая редкость, которую можно добыть.
  * Без рынка старт — только там, куда пускает режим профиля (справочник: catalog/modes.js sourcesFor). Редкость, которой нет
  * в дереве, — по способу без цены (startHint: Dark Auction, мобы и жители Stranded, факт справочника).
- * @returns {{ id: string, rarity: string|null, node: object, have: boolean, where: string|null, hint: boolean, total: number|null, steps: object[], time: number } | null}
+ * @returns {{ id: string, rarity: string|null, node: object, have: boolean, where: string|null, hint: boolean, steps: object[],
+ *   parts: object[], total: number|null, saving: number, time: number } | null}
+ *   total — весь путь (своя редкость — по цене рынка, если она есть, и она же в saving), без цены любой части — null;
+ *   saving — сколько из total покрывают свои запасы
  */
-function katPlan(input, idx, ctx, target) {
-  const ladder = katLadder(input, idx), mode = ctx.noMarket ? modeOf(ctx) : null, steps = [];
-  let chain = 0, best = null, nearest = null;
+function katPlan(input, idx, ctx, target, pay) {
+  const ladder = katLadder(input, idx), mode = ctx.noMarket ? modeOf(ctx) : null;
+  let best = null, nearest = null;
   for (let j = 0; j < ladder.length; j++) {
-    if (j > 0) {
-      const st = ladder[j - 1].step, nodes = costParts(katPay(st), ctx), t = sumTotal(nodes);
-      steps.unshift({ id: ladder[j - 1].id, rarity: rarityOf(ladder[j - 1].id), coins: st.coins || 0, items: st.items, time: st.time || 0, req: st.req || null, folded: st.steps?.length || 0, nodes });
-      chain = chain == null || t == null ? null : chain + t;
-    }
     const x = ladder[j].id;
-    // у каждого старта свой запас: старты — разные пути, а не части одного
-    const node = { ...costTree(x, 1, { ...ctx, stock: stockPool(ctx.member) }, 1, new Set([target])), name: englishName(x, ctx.items) };
+    const c2 = { ...ctx, stock: stockPool(ctx.member) };
+    const node = { ...costTree(x, 1, c2, 1, new Set([target])), name: englishName(x, ctx.items) };
     const have = node.have > 0 && !node.need;
     // без рынка редкость, которую режим не даёт добыть (морские существа Galatea на Stranded), — не старт
     const open = have || (node.via !== 'none' && (!mode || sourcesFor(x, mode.cat, mode.gm).sources.some(s => s.kind !== 'kat')));
     const hint = open ? null : startHint(x, ctx, mode);
     if (open || hint) {
-      const start = have ? 0 : hint ? null : node.total;
-      const c = { id: x, rarity: rarityOf(x), node, have, hint: !!hint, where: have ? null : hint || whereIn(node, ctx, mode), steps: steps.slice(), total: start == null || chain == null ? null : start + chain };
+      const steps = [];
+      for (let k = j - 1; k >= 0; k--) { // ступени по порядку: сначала из старта, последней — в input
+        const st = ladder[k].step;
+        steps.push({ id: ladder[k].id, rarity: rarityOf(ladder[k].id), coins: st.coins || 0, items: st.items, time: st.time || 0, req: st.req || null, folded: st.steps?.length || 0, nodes: katPay(st).map(c => costTree(c.id, c.count, c2, 1)) });
+      }
+      const parts = pay.map(c => costTree(c.id, c.count, c2, 1));
+      // своя редкость: в цене по рынку и в запасах (как свой ингредиент у крафта); без цены — просто даром
+      const start = have ? node.total ?? 0 : hint ? null : node.total;
+      const chain = sumTotal(steps.flatMap(s => s.nodes)), final = sumTotal(parts);
+      const saving = stockSaving(have && node.total == null ? [] : [node]) + steps.reduce((s, st) => s + stockSaving(st.nodes), 0) + stockSaving(parts);
+      const path = start == null || chain == null ? null : start + chain;
+      const c = { id: x, rarity: rarityOf(x), node, have, hint: !!hint, where: have ? null : hint || whereRu(node, ctx.items), steps, parts,
+        total: path == null || final == null ? null : path + final, saving, time: steps.reduce((s, st) => s + st.time, 0),
+        left: path == null ? null : path + (final ?? 0) - saving };
       nearest ||= c;
-      if (c.total != null && (!best || c.total < best.total)) best = c;
+      if (c.left != null && (!best || c.left < best.left)) best = c;
     }
     if (have) break; // своя редкость есть — ниже спускаться незачем
   }
-  const pick = best || nearest;
-  if (pick) pick.time = pick.steps.reduce((s, x) => s + x.time, 0);
-  return pick;
+  return best || nearest;
 }
 
 // Kat поднимает редкость только с нужным уровнем Taming (справочник: «Requires Taming N» у способа kat)
@@ -683,37 +717,43 @@ export function buildObtainGuide(id, ctx) {
   // 5. Улучшение питомца у Kat
   for (const r of (idx.kat.get(id) || []).slice(0, 1)) {
     const place = npcPlace('KAT_NPC', ctx);
-    const pay = katPay(r), parts = costParts(pay, ctx);
+    const pay = katPay(r);
     const prevName = englishName(r.input, items), prevRarity = rarityOf(r.input);
     // с какой редкости начать: своя, рынок, NPC, крафт, дроп — и все ступени Kat до нужной (иначе шаг «Нужен питомец … Epic» тупиковый)
-    const plan = katPlan(r.input, idx, ctx, id);
-    const pet = plan ? plan.node : { ...costTree(r.input, 1, { ...ctx, stock: stockPool(ctx.member) }, 1, new Set([id])), name: prevName };
+    const plan = katPlan(r.input, idx, ctx, id, pay);
+    // старта нет: питомец и последняя ступень — из одного запаса
+    const c2 = plan ? null : { ...ctx, stock: stockPool(ctx.member) };
+    const pet = plan ? plan.node : { ...costTree(r.input, 1, c2, 1, new Set([id])), name: prevName };
+    const parts = plan ? plan.parts : pay.map(c => costTree(c.id, c.count, c2, 1));
     const up = plan && plan.id !== r.input ? plan.steps : [];
     const upNodes = up.flatMap(s => s.nodes);
-    const mode = ctx.noMarket ? modeOf(ctx) : null;
     // где взять материалы Kat, которых нет у игрока и на рынке (Sloth Claw у Miria за купоны); без рынка — и крафт
     const where = nodes => [...new Map(nodes.filter(p => p.viaRu && !(p.have > 0 && !p.need) && !['coins', 'bazaar', 'ah', 'none', ...(ctx.noMarket ? [] : ['craft'])].includes(p.via))
-      .map(p => [p.id, tx`${p.name} — ${whereIn(p, ctx, mode)}`])).values()];
+      .map(p => [p.id, tx`${p.name} — ${whereRu(p, ctx.items)}`])).values()];
     const ah = plan?.id === r.input && !plan.have && !plan.hint && plan.node.via === 'ah';
     const text = [tx`Нужен питомец ${prevName}${prevRarity ? tx` редкости ${prevRarity}` : ''}${ah ? tx` (на аукционе от ${fmtCoins(plan.node.unit)})` : ''}.`];
-    if (plan?.id === r.input && !plan.have && !ah) text.push(tx`Где взять: ${plan.where}.`);
+    // материала пути в режиме профиля не добыть (Stranded: Mite Gel — только с Nest Endermite в Dwarven Mines): путь через Kat
+    // не пройти — так и сказать, без «Начни с…» и без цены
+    const blocked = plan ? [...shutNames([...(plan.have ? [] : [pet]), ...upNodes, ...parts]).values()] : [];
+    if (blocked.length) text.push(tx`В режиме ${profileMode(ctx.member?.gameMode).label} путь через Kat не пройти: ${blocked.join(', ')} не добыть.`);
+    else if (plan?.id === r.input && !plan.have && !ah) text.push(tx`Где взять: ${plan.where}.`);
     // ни одной редкости не добыть в режиме профиля (Stranded: питомцы из Hub, Galatea, Dungeons) — так и сказать, а не молчать
     const shut = plan ? null : katShut(r.input, idx, ctx);
     if (shut) text.push(shut);
-    if (up.length) {
+    if (up.length && !blocked.length) {
       text.push(plan.have ? tx`У тебя есть ${plan.rarity}.` : tx`Начни с ${plan.rarity}: ${plan.where}.`);
       text.push(tx`Дальше Kat по одной редкости (~${fmtDuration(plan.time)}): ${up.map(s => tx`${s.rarity}${s.folded > 1 ? tx` за ${s.folded} шага` : ''} — ${costLine(katPay(s), items)}`).join(', ')}.`);
       const w = where(upNodes);
       if (w.length) text.push(tx`Где взять: ${w.join('; ')}.`);
     }
     const taming = tamingOf(r.req); // Taming растёт с редкостью: последняя ступень — самая высокая на всём пути
-    const partsWhere = where(parts), final = sumTotal(parts);
-    const all = [pet, ...upNodes, ...parts];
+    const partsWhere = where(parts);
     methods.push({
-      // цена — весь путь: старт (своя — даром), ступени Kat до нужной редкости и последняя ступень; без цены старта — неизвестна
-      kind: 'kat', title: 'Повысить редкость питомца у Kat', total: plan?.total != null && final != null ? plan.total + final : null, fromStock: stockSaving(all) || undefined, place,
+      // цена — весь путь: старт, ступени Kat до нужной редкости и последняя ступень (без цены любой части — неизвестна);
+      // своя редкость и свои материалы — в «из своих запасов», один раз на весь путь
+      kind: 'kat', title: 'Повысить редкость питомца у Kat', total: blocked.length ? null : plan?.total ?? null, fromStock: !blocked.length && plan?.total != null ? plan.saving || undefined : undefined, place,
       steps: [
-        { text: text.join(' '), items: [pet, ...upNodes], ...(shut ? { warn: true } : {}) },
+        { text: text.join(' '), items: [pet, ...upNodes], ...(shut || blocked.length ? { warn: true } : {}) },
         ...(taming ? [{ text: tx`Нужен Taming ${taming}.`, req: tamingReq(taming, ctx) }] : []),
         ...goSteps(place),
         { text: pay.length ? tx`Отдай питомца и заплати ${costLine(pay, items)}.${partsWhere.length ? tx` Где взять: ${partsWhere.join('; ')}.` : ''}` : 'Отдай питомца.', items: parts },

@@ -74,6 +74,8 @@ export function sourceOpen(s, cat, gameMode) {
   // дроп с моба своего острова: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
   if (s.kind === 'drop' && s.by && !s.modes) {
+    // моб обычного острова, который в режиме живёт и на своём острове (Stranded: Soul of the Alpha, Voidling Extremist — вики Stranded/Mobs)
+    if (a.mobs?.ids?.includes(s.by)) return true;
     const mob = cat?.nodes?.[`mob:${s.by}`], isl = mob?.island || mob?.panorama;
     // моб события (Griffin Burrows — только в Mythological Ritual): место — само событие
     const ev = (mob?.zones || []).map(z => ACCESS.zones?.[z]).find(Boolean);

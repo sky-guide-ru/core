@@ -56,7 +56,8 @@ export function indexFromCatalog(cat) {
       const rn = strip(s.mobName);
       let name = rn && !/^[a-z]/.test(rn) ? rn : m.name;
       if (s.kind === 'dungeon_chest' && /^floor:M/.test(s.where || '') && !/Master Mode/i.test(name)) name += ' (Master Mode)';
-      const chance = s.chanceText ? chanceRu(s.chanceText) : s.chance != null ? `${+(s.chance * 100).toFixed(3)}%` : null;
+      // шанс без текста источника (лут сундука вики) — тоже по-русски, с запятой: «1,036%», а не «1.036%»
+      const chance = chanceRu(s.chanceText || (s.chance != null ? `${+(s.chance * 100).toFixed(3)}%` : null));
       for (const level of s.levels?.length ? s.levels : [s.level ?? m.level ?? null]) {
         push(idx.drops, out, { mob: s.by, name, level: level || null, chance, panorama: m.panorama || null, coins: m.coins || 0, amount, chest: s.kind === 'dungeon_chest' ? s.chest || null : null, ...(s.chests ? { chests: s.chests, prov: s.prov || null } : {}) });
       }

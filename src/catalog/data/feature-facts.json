@@ -482,6 +482,41 @@
      "foraging_3"
     ]
    },
+   "mobs": {
+    "$comment": "Мобы обычных островов, которые на Stranded появляются на своём острове (в биомах, с нужным Combat): таблица вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Mobs ссылается на их обычные страницы, а не на варианты «(Stranded)» со своим дропом (те — sources/wiki.js, modes island), сверено 2026-12-25. Дроп — с обычной страницы моба; что на Stranded он тот же, в игре не проверено. Ice Walker — это Glacite Walker (редирект вики), Magma Cube — тот, что «on the Crimson Isle and in Nether biomes on Stranded» (вики Magma_Cube). Мобы, что и так живут на Private Island (Bat, Cave Spider, Slimey Slime), сюда не входят.",
+    "ids": [
+     "MUSHROOM_COW_CREATURE",
+     "MUSHROOM_BULL_MONSTER",
+     "WEAVER_SPIDER_MONSTER",
+     "BROOD_MOTHER_MINIBOSS",
+     "FLAMING_SPIDER_MONSTER",
+     "VOIDLING_FANATIC_MONSTER",
+     "VOIDLING_EXTREMIST_MONSTER",
+     "SEER_MONSTER",
+     "OBSIDIAN_DEFENDER_MONSTER",
+     "GLACITE_WALKER_MONSTER",
+     "PACK_SPIRIT_MONSTER",
+     "HOWLING_SPIRIT_MONSTER",
+     "SOUL_OF_THE_ALPHA_MONSTER",
+     "RAIN_SLIME_MONSTER",
+     "EMERALD_SLIME_MONSTER",
+     "MAGMA_CUBE_MONSTER",
+     "KADA_KNIGHT_MONSTER",
+     "MAGMA_CUBE_RIDER_MONSTER",
+     "SMOLDERING_BLAZE_MONSTER",
+     "MILLENIA_AGED_BLAZE_MONSTER",
+     "FLARE_MONSTER",
+     "DIVE_GHAST_MONSTER",
+     "WITHER_SKELETON_MONSTER",
+     "WITHER_SPECTRE_MONSTER",
+     "GHOST_MONSTER",
+     "STAR_SENTRY_MONSTER",
+     "TREASURE_HOARDER_MONSTER",
+     "GOBLIN_MONSTER",
+     "GOLDEN_GOBLIN_CREATURE",
+     "DIAMOND_GOBLIN_CREATURE"
+    ]
+   },
    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
    "skillHowto": {
     "$comment": "Как качать скиллы на Stranded — только то, что пишет вики (сверено 2026-12-24): уровень мобов и темнота — Stranded#Mobs; Zealot с Combat 16 — Stranded/Mobs; Maddox (Combat 15) и Odger (Fishing 20) в Island NPCs — Stranded/NPCs; генератор булыжника, Obsidian с Breaking Power 4 и вёдра — Stranded/Collections и Stranded#Trades_Menu; саженцы за Foraging 2–10 — Stranded#Trades_Menu; Stranded Treecapitator — его страница. Hunting: вики про Stranded молчит — советов нет, шаг «Hunting N → M» на Stranded не показывается (advisor/lib/rules/skills.js).",
@@ -512,7 +547,7 @@
     "hunting": []
    },
    "villagerTrades": {
-    "$comment": "Обмены у жителей (Villager) своего острова на Stranded: уровень жителя и цена по вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds (сверено 2026-12-25); NEU знает не все (catalog/build.js добавляет недостающие, цену и уровень берёт отсюда). Житель получает уровень за Emerald в обменах: 2 — после 50, 3 — 450, 4 — 1500, 5 — 3000, Enchanted Emerald считается за 160 (вики Stranded#Villager_Leveling). Не взяты, вики противоречит себе: Winter Rod (по истории Stranded 18.03.2025 обмен заменён на Festive Sinker, в справочнике он legacy), Bottle of Jyrre (Lost Bottle of Jyrre не добыть с 0.19.8, у нового своего обмена в вики нет), Parrot, Turtle и Jellyfish Pet (таблица — Legendary, NEU — Epic).",
+    "$comment": "Обмены у жителей (Villager) своего острова на Stranded: уровень жителя и цена по вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds (сверено 2026-12-25); NEU знает не все (catalog/build.js добавляет недостающие, цену и уровень берёт отсюда). Житель получает уровень за Emerald в обменах: 2 — после 50, 3 — 450, 4 — 1500, 5 — 3000, Enchanted Emerald считается за 160 (вики Stranded#Villager_Leveling). Не взяты, вики противоречит себе: Winter Rod (по истории Stranded 18.03.2025 обмен заменён на Festive Sinker, в справочнике он legacy), Bottle of Jyrre (Lost Bottle of Jyrre не добыть с 0.19.8, у нового своего обмена в вики нет). Parrot, Turtle и Jellyfish Pet: цена и уровень жителя — по вики, а редкость спорная (вики — Legendary, NEU — Epic, в игре не проверено): обмен остаётся Epic по NEU, wikiRarity — что пишет вики, игроку это сказано («проверь в меню обменов»).",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds",
     "checked": "2026-12-25",
     "levelEmeralds": { "2": 50, "3": 450, "4": 1500, "5": 3000 },
@@ -574,7 +609,10 @@
     "RECOMBOBULATOR_3000": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 10 }] },
     "ROD_OF_THE_SEA": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 16 }] },
     "HELLFIRE_ROD": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 16 }] },
-    "WITHER_ARTIFACT": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 375 }] }
+    "WITHER_ARTIFACT": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 375 }] },
+    "PARROT;3": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 312 }], "wikiRarity": "LEGENDARY" },
+    "TURTLE;3": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 312 }], "wikiRarity": "LEGENDARY" },
+    "JELLYFISH;3": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 312 }], "wikiRarity": "LEGENDARY" }
    }
   },
   "bingo": {

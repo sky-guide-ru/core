@@ -963,12 +963,11 @@
  "План засчитывает улучшенные вещи": "The plan counts upgraded items",
  "Шаг [плана](roadmap) засчитан, если вещь уже улучшена: Figstone Splitter закрывает Fig Hew.": "A [plan](roadmap) step counts as done once the item is upgraded: Figstone Splitter covers Fig Hew.",
  "Kat: с какой редкости начать": "Kat: which rarity to start from",
- "Шаг Kat в [плане](roadmap) показывает весь путь: старт, каждую ступень до нужной редкости и цену.": "The Kat step in the [plan](roadmap) shows the whole path: the start, every step up to the needed rarity and its cost.",
- "Исправлена ошибка в расчёте: цена через Kat не учитывала питомца, с которого начинают.": "Fixed a calculation error: the cost via Kat left out the pet you start from.",
- "Taming для Kat и где взять Sloth Claw и Frog Treat — у Miria и Agatha, с нужной вехой магазина.": "Taming for Kat and where to get Sloth Claws and Frog Treats: from Miria and Agatha, with the shop milestone needed.",
  "Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.": "Kat costs for Frog, Rock, Squid, Zombie and Silverfish are fixed.",
  "Stranded: «Как получить» без закрытых мест": "Stranded: \"How to get\" without closed places",
- "NPC других островов — через Island NPCs с условием вызова, без походов в Hub и The Forge.": "NPCs from other islands come through Island NPCs with their summon requirement, with no trips to the Hub or The Forge.",
- "Морских существ Galatea и Backwater Bayou на Stranded не ловят, и их дроп не советуется.": "Stranded can't fish up Galatea and Backwater Bayou sea creatures, so their drops aren't suggested.",
- "Kat: старт — с мобов и жителей своего острова, а если питомца не добыть, так и написано.": "Kat: the starting pet comes from mobs and villagers on your own island, and if it can't be obtained, the site says so."
+ "Шаг Kat в [плане](roadmap) показывает весь путь: с какой редкости начать, каждую ступень и полную цену.": "The Kat step in the [plan](roadmap) shows the whole path: which rarity to start from, every step and the full price.",
+ "Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.": "It shows the Taming level needed and from which Milestone Miria and Agatha sell Sloth Claw and Frog Treat.",
+ "В «Как получить» в [Вики](wiki) NPC других островов — через Island NPCs, без походов в Hub и The Forge.": "In «How to get» in the [Wiki](wiki), NPCs from other islands come via Island NPCs, with no trips to the Hub or The Forge.",
+ "Дроп — с мобов своего острова, включая Soul of the Alpha и Voidling, без морских существ Galatea и Bayou.": "Drops come from mobs on your own island, including Soul of the Alpha and Voidling, not from Galatea and Bayou sea creatures.",
+ "Kat предупреждает, если питомца или материал ступени на Stranded не добыть.": "Kat warns when the pet or a step material can't be obtained on Stranded."
 }
