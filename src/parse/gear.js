@@ -7,8 +7,9 @@ import { PET_TIERS } from '../nbt.js';
 import { buildUpgrades, nextUpgrade, NO_RECOMB } from '../lib/acc-upgrades.js';
 import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
-import { statOf, howOf, reqOf, lockOf, tierOf, accSteps, up1, loreAp, apFor, givesAp, bitsOf } from './acc-meta.js';
+import { statOf, howOf, wayOf, reqOf, lockOf, tierOf, accSteps, up1, loreAp, apFor, givesAp, bitsOf, freeAccessories } from './acc-meta.js';
 import { isAbicase } from '../catalog/powers.js';
+import { ACCESSORY_BAG, FREE_ACCESSORIES, isLegacyAccessory, jacobusCost } from '../catalog/accessory-bag.js';
 import { bagSlots } from '../calc/bag-slots.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
@@ -37,16 +38,16 @@ function coveredBy(id, up) {
   return inv.get(id) || new Set();
 }
 
-export function analyzeAccessories(member) {
+/** @param {{ now?: number }} [o]  now — время, на которое смотрим, стоит ли NPC (тесты) */
+export function analyzeAccessories(member, { now = Date.now() } = {}) {
   // Accessory Bag не виден (выключен Inventory API): план «купить всё с нуля» был бы неправдой
   if (member.inv?.apiDisabled) {
-    return { hidden: true, calculatedMp: 0, highestMp: member.magicalPower, count: 0, list: [], missing: [], outside: [], notRecombCount: 0, recombPrice: priceOf('RECOMBOBULATOR_3000'), enrichPrice: 0, steps: [], recombGain: 0 };
+    return { hidden: true, calculatedMp: 0, highestMp: member.magicalPower, count: 0, list: [], missing: [], outside: [], free: [], notRecombCount: 0, recombPrice: priceOf('RECOMBOBULATOR_3000'), enrichPrice: 0, steps: [], recombGain: 0 };
   }
   const up = upgradesMap();
   // Ironman, Stranded, Bingo: аксессуары не купить на Bazaar и аукционе — цена только у NPC за монеты, способ без рынка
   const mode = profileMode(member.gameMode);
   const noMarket = mode.market === false;
-  const buyPrice = noMarket ? id => npcCoinPrice(neu.items, id) || 0 : priceOf;
   const ignored = new Set(neu.constants.misc?.ignored_talisman || []);
   const all = allAccessories();
   const items = (member.inv.talismans || []).filter(Boolean).filter(i => i.id);
@@ -64,13 +65,13 @@ export function analyzeAccessories(member) {
   const loses = (id, c) => peers(id, c) && (copyAp(owned.get(id)) - copyAp(owned.get(c)) || (c < id ? -1 : 1)) < 0;
   const covered = new Set();
   for (const id of owned.keys()) for (const c of coveredBy(id, up)) if (!owned.has(c) || !loses(id, c)) covered.add(c);
-  // В разборах до 0.5.141 у чехла Abiphone id без модели: он тоже закрывает остальные
+  // В старых сохранённых разборах у чехла Abiphone id без модели: он тоже закрывает остальные
   if ([...owned.keys()].some(isAbicase)) for (const a of all) if (isAbicase(a.id) && !owned.has(a.id)) covered.add(a.id);
 
   // Лежат в инвентаре, Ender Chest или рюкзаке: очков не дают, но и покупать их не надо — достаточно положить в сумку
   const accIds = new Map(all.map(a => [a.id, a]));
-  const lying = new Map();
-  for (const it of allStoredItems(member.inv)) {
+  const lying = new Map(), stored = allStoredItems(member.inv);
+  for (const it of stored) {
     if (!accIds.has(it.id) || it.where === 'Accessory Bag' || it.where.startsWith('Rift')) continue;
     if (owned.has(it.id) || covered.has(it.id) || ignored.has(it.id) || !givesAp(accIds.get(it.id))) continue;
     if (!lying.has(it.id) || copyAp(it) > copyAp(lying.get(it.id))) lying.set(it.id, it);
@@ -79,6 +80,10 @@ export function analyzeAccessories(member) {
   const replaced = new Set();
   for (const id of lying.keys()) for (const c of coveredBy(id, up)) { replaced.add(c); lying.delete(c); }
   const have = new Map([...owned, ...lying]);
+
+  // Бесплатное: Beastslayer's Codex с вехи Bestiary, новые Personal Compactor вместо списанных
+  const free = freeAccessories({ own: have, legacy: [...items, ...stored].find(i => isLegacyAccessory(i.id))?.id || null, member, mode, ap });
+  const gift = new Map(free.flatMap(f => f.ids.map(id => [id, f])));
 
   // Mythic и выше рекомб не поднимает по AP
   const recombable = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
@@ -91,8 +96,11 @@ export function analyzeAccessories(member) {
     const gain = active ? copyAp(it) : 0;
     mp += gain;
     // Пробелы для фильтров «Мои аксессуары»: следующий tier, рекомб, enrichment
-    const grows = active && !replaced.has(it.id);
-    const next = grows ? nextUpgrade(it.id, up) : null;
+    const dud = accIds.has(it.id) && !givesAp(accIds.get(it.id)); // списанный Personal Compactor: очков не даёт, улучшать нечего
+    const grows = active && !replaced.has(it.id) && !dud;
+    const over = grows ? nextUpgrade(it.id, up) : null, top = over && neu.items.get(over);
+    // «есть старшая версия» — только если она добавит очков
+    const next = over && givesAp(top) && ap(over, it.recomb && top?.rarity ? up1(top.rarity) : top?.rarity) > gain ? over : null;
     list.push({
       id: it.id, name: it.name, rarity: it.rarity, recomb: it.recomb, reforge: it.reforge,
       enrichment: it.enrichment || it.attributes?.enrichment || null, mp: gain, active, value: priceOf(it.id),
@@ -101,6 +109,7 @@ export function analyzeAccessories(member) {
       canRecomb: grows && !it.recomb && recombable.includes(it.rarity) && !NO_RECOMB.has(it.id),
       canEnrich: enrichable.includes(it.rarity) && !replaced.has(it.id),
       tier: tierOf(it.id, up, coveredBy), stat: statOf(neu.items.get(it.id)), how: howOf(it.id, mode),
+      ...(isLegacyAccessory(it.id) ? { legacy: true } : {}),
     });
   }
 
@@ -112,7 +121,7 @@ export function analyzeAccessories(member) {
   const outside = [...lying.values()].map(it => {
     const lower = lowerOf(it.id, owned);
     return {
-      id: it.id, name: it.name, rarity: it.rarity, where: it.where, gain: copyAp(it) - (lower ? copyAp(owned.get(lower)) : 0), replaces: lower ? owned.get(lower).name : null, locked: lockOf(it.id, member),
+      id: it.id, name: it.name, rarity: it.rarity, where: it.where, gain: copyAp(it) - (lower ? copyAp(owned.get(lower)) : 0), replaces: lower ? owned.get(lower).name : null, ...lockOf(it.id, member),
       tier: tierOf(it.id, up, coveredBy), stat: statOf(neu.items.get(it.id)), how: howOf(it.id, mode),
     };
   }).filter(r => r.gain > 0).sort((a, b) => b.gain - a.gain);
@@ -127,25 +136,25 @@ export function analyzeAccessories(member) {
     const lower = lowerOf(acc.id);
     // Recombobulator переходит на улучшенную версию: у рекомбнутой младшей старшая тоже будет на ступень выше
     // (так же считает шаг «tier» в accSteps — иначе план и раздел «Аксессуары» расходились)
-    const gain = ap(acc.id, lower && have.get(lower).recomb ? up1(acc.rarity) : acc.rarity) - (lower ? copyAp(have.get(lower)) : 0);
+    const handed = gift.get(acc.id), rarity = acc.id === FREE_ACCESSORIES.codex.id && handed ? handed.rarity : acc.rarity;
+    const gain = ap(acc.id, lower && have.get(lower).recomb ? up1(rarity) : rarity) - (lower ? copyAp(have.get(lower)) : 0);
     // если существует старшая версия, которую мы не покрыли — тоже ок, рекомендуем по цене
     if (gain <= 0) continue;
-    const price = buyPrice(acc.id);
+    // где взять и почём: подпись, цена и то, что мешает купить, — из одного места (wayOf)
+    const { price, swap, locked, cond, ...way } = wayOf(acc.id, { mode, member, own: have, now });
     // апгрейд обычно крафтится из младшей версии или её можно продать — считаем доплату
-    // (младшую из Museum или Soulbound не продать — тогда полная цена; без рынка младшую не продать вовсе)
-    const lowerValue = lower && !noMarket && canSellCopy(have.get(lower)) ? priceOf(lower) : 0;
+    // (младшую из Museum или Soulbound не продать — тогда полная цена; без рынка младшую не продать вовсе; NPC берёт её в обмен)
+    const lowerValue = lower && !noMarket && !swap && canSellCopy(have.get(lower)) ? priceOf(lower) : 0;
     const net = price ? Math.max(price - lowerValue, price * 0.1) : 0;
-    const locked = lockOf(acc.id, member), req = reqOf(acc.id, member);
+    const wear = handed ? {} : lockOf(acc.id, member, { locked, cond }), req = reqOf(acc.id, member);
     recs.push({
-      id: acc.id, name: acc.name, rarity: acc.rarity, gain, price: net || price, fullPrice: price,
-      perMp: net ? net / gain : null, upgradeFrom: lower ? have.get(lower).name : null,
+      id: acc.id, name: acc.name, rarity, gain, price: handed ? 0 : net || price, fullPrice: handed ? 0 : price,
+      perMp: net && !handed ? net / gain : null, upgradeFrom: lower ? have.get(lower).name : null,
       // семейство (младшие и старшие версии): из одного семейства в сумке работает только один аксессуар
       family: [...new Set([acc.id, ...coveredBy(acc.id, up), ...(up[acc.id] || [])])],
-      tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), how: howOf(acc.id, mode), req: req === locked ? null : req,
-      // требование самого аксессуара (Slayer, Catacombs): пока не выполнено, покупать рано
-      ...(locked ? { locked } : {}),
-      // цена — медиана прошлых продаж: сейчас купить не у кого
-      ...(price && !noMarket && prices.bin.size && !prices.bazaar.has(acc.id) && !prices.bin.has(acc.id) ? { noLots: true } : {}),
+      tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), ...way, req: req === wear.locked ? null : req,
+      // требование самого аксессуара (Slayer, Catacombs) или покупки у NPC: пока не выполнено, покупать рано
+      ...wear, ...(handed ? { free: handed.text } : {}),
     });
   }
   // Равные версии (модели Abicase) дают одно и то же: одна строка — самая дешёвая на рынке, без рынка — по Bits у NPC
@@ -155,12 +164,14 @@ export function analyzeAccessories(member) {
   recs.sort((a, b) => (a.perMp ?? Infinity) - (b.perMp ?? Infinity));
 
   const notRecomb = list.filter(a => a.canRecomb);
-  const recombPrice = buyPrice('RECOMBOBULATOR_3000') || null;
+  const recombPrice = (noMarket ? npcCoinPrice(neu.items, 'RECOMBOBULATOR_3000') : priceOf('RECOMBOBULATOR_3000')) || null;
   // План «что сделать дальше»: все шаги (купить, tier, Recombobulator, Enrichment) по цене за 1 AP — вместе с местом в сумке.
   // Свободные слоты — сколько их может быть, за вычетом своих аксессуаров, которые надо положить
+  // (свои вне сумки и бесплатные), вместе со слотами, которые быстро даёт коллекция Redstone
   const slots = bagSlots(member);
-  const free = Math.max(0, slots.max - slots.used - outside.filter(r => !r.replaces && !r.locked).length);
-  const { steps, enrichPrice } = accSteps({ list, missing: recs, ap, noMarket, bag: { free, bought: slots.bought } });
+  const busy = slots.used + outside.filter(r => !r.replaces && !r.locked).length + free.reduce((n, f) => n + f.slots, 0);
+  const room = Math.max(0, slots.max + (slots.grow?.more || 0) - busy);
+  const { steps, enrichPrice } = accSteps({ list, missing: recs, ap, noMarket, bag: { free: room, bought: slots.bought } });
 
   return {
     calculatedMp: mp,
@@ -168,9 +179,11 @@ export function analyzeAccessories(member) {
     count: owned.size,
     list: list.sort((a, b) => b.mp - a.mp),
     missing: recs,
-    outside, // свои, но не в сумке: { id, name, where, gain, replaces?, locked? }
-    // места в сумке: занято used, всего точно не меньше known и не больше max; next — +2 слота у Jacobus
-    slots: { used: slots.used, known: slots.known, max: slots.max, next: slots.next },
+    outside, // свои, но не в сумке: { id, name, where, gain, replaces?, locked?, cond? }
+    free, // бесплатно: { id, name, rarity, gain, ids, slots, text }
+    // места в сумке: занято used, всего точно не меньше known и не больше max; grow — сколько даст коллекция Redstone; free — сколько новых
+    // аксессуаров влезет без покупок у Jacobus; next — следующие +2 слота у него, pairs — цены этой и дальнейших покупок
+    slots: { used: slots.used, known: slots.known, max: slots.max, grow: slots.grow, free: room, next: slots.next, pairs: Array.from({ length: Math.min(60, ACCESSORY_BAG.jacobus.purchases - slots.bought) }, (_x, i) => jacobusCost(slots.bought + 1 + i)) },
     notRecombCount: notRecomb.length,
     recombPrice,
     enrichPrice,

@@ -1,10 +1,10 @@
 // Maxwell (Accessory Bag Thaumaturgy): какая Power лучше под твоё оружие и как распределить очки Tuning.
-import { POWERS, STONES_PER_POWER, powerMultiplier, powerOf, powerStats } from '../catalog/powers.js';
+import { POWERS, STONES_PER_POWER, powerMultiplier, powerOf, powerStats, powerTitle } from '../catalog/powers.js';
 import { TUNING_PER_POINT } from '../catalog/tuning.js';
 import { STAT_KEYS } from '../items-ru/lib/glossary.js';
 import { tuningPoints, tuningSlot } from '../calc/stats.js';
 import { tuningPlan, tuningPlanLine } from '../calc/tuning-plan.js';
-import { powerChoice, powerGainText, stonePower } from '../calc/power-choice.js';
+import { powerChoice, powerGainText, stonePower, isUnknownPower } from '../calc/power-choice.js';
 import { buildKit } from '../calc/kit.js';
 import { neuForCalc } from '../calc/power.js';
 import { tx } from '../../i18n/msg.js';
@@ -32,12 +32,12 @@ export function maxwellAnalysis(member, o = {}) {
   // Порядок — по пользе для своего оружия; посчитать не из чего — по требованию Combat, как в справочнике
   const byKey = new Map((choice?.rows || []).map(r => [r.key, r]));
   const order = choice ? choice.rows.map(r => powerOf(r.key)) : POWERS;
-  const powers = order.filter(p => p.stone).map(p => {
+  const all = order.map(p => {
     const r = byKey.get(p.key);
     return {
-      power: p.name, stone: p.stone, stoneName: p.stoneName, rarity: p.rarity, reqCombat: p.combat, combatOk: combat >= p.combat,
+      power: p.name, stone: p.stone || null, stoneName: p.stoneName || null, rarity: p.rarity || null, reqCombat: p.combat, combatOk: combat >= p.combat,
       stats250: named(p.at250), statsNow: named(powerStats(p.key, mp).stats), unique: named(p.unique),
-      selected: p.key === selected, unlocked: p.key === selected || unlocked.has(p.key),
+      selected: p.key === selected, unlocked: p.key === selected || unlocked.has(p.key) || (!p.stone && combat >= p.combat),
       hitGain: r && choice.dmgKnown ? share(r.dmg) : null, ehpGain: r ? share(r.ehp) : null, fits: r ? r.fits : null,
     };
   });
@@ -74,7 +74,9 @@ export function maxwellAnalysis(member, o = {}) {
     mp, scale: Math.round(powerMultiplier(mp) / powerMultiplier(250) * 100) / 100, role: mage ? 'mage' : 'melee', selected, combat,
     // под что посчитано: оружие, набор и что важнее (goal: 'dmg' — урон, 'ehp' — живучесть у Tank и Healer)
     choice: choice && { goal: choice.goal, weapon: choice.weapon, kind: choice.kind, kit: choice.kit, dmgKnown: choice.dmgKnown },
-    powers, now, later, starter: POWERS.filter(p => !p.stone).map(p => p.name),
+    // powers — из Power Stones, starters — стартовые, без камней; unknown — выбранная Power, которой в справочнике ещё нет
+    powers: all.filter(p => p.stone), starters: all.filter(p => !p.stone), now, later, starter: POWERS.filter(p => !p.stone).map(p => p.name),
+    unknown: isUnknownPower(member) ? powerTitle(member.selectedPower) : null,
     tuning: { points, spent, free, dist, perPoint: Object.entries(TUNING_PER_POINT).map(([k, v]) => ({ key: k, name: STAT_KEYS[k], v })), advice: tuningAdvice, plan },
     tips,
   };

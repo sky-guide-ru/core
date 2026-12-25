@@ -17,7 +17,7 @@ export const NEWS = [
     id: '2026-12-25-acc-power', date: '2026-12-25', kind: 'better', title: 'Аксессуары: Power под своё оружие',
     items: [
       '[Powers](accessories#maxwell) сравниваются по бою со своим оружием: сколько урона и живучести даст каждая.',
-      '[План покупок](accessories#acc-planner) учитывает место в Accessory Bag, требования аксессуаров и Recombobulator.',
+      '[План покупок](accessories#acc-planner) учитывает место в Accessory Bag, условия продавцов и крафт, если он дешевле.',
       'Аксессуары из рюкзаков и Ender Chest стоят в плане первыми: их достаточно положить в сумку.',
       'Исправлена ошибка в очках Accessory Power у Rift Prism и чехлов Abicase.',
     ],

@@ -5,6 +5,9 @@ import { profileMode } from '../lib/profile-mode.js';
 
 const INF = Number.POSITIVE_INFINITY;
 
+/** Крафт вместо готовой вещи — когда материалы заметно дешевле, хотя бы на пятую часть: ради меньшего собирать их незачем */
+export const CRAFT_WORTH = 0.8;
+
 /**
  * Вещь у NPC за монеты и предметы: самый дешёвый обмен с ценой того, что отдаёшь (Ophelia: Cleaver + 80 000 → Super Cleaver, + 800 000 →
  * Hyper Cleaver). Предмет на обмен берётся там, где дешевле: на рынке, у NPC за монеты или таким же обменом (глубина depth); свой (own) — даром.
@@ -40,8 +43,9 @@ export function npcTrade(id, cat, o = {}) {
  * @param {string} id
  * @param {{ items: object, sources: object }} cat  справочник
  * @param {{ info: (id: string) => ({ quote?: object|null, sold?: object|null, trend?: object|null }|null) }} market
- * @param {{ depth?: number, gameMode?: string, own?: (id: string) => boolean }} [opt]  gameMode профиля: без рынка (Ironman/Stranded/Bingo) цены рынка не учитываются;
- *   own — вещи игрока: своя основа в самом рецепте вещи (Necron's Blade для Hyperion) в себестоимость не входит
+ * @param {{ depth?: number, gameMode?: string, own?: (id: string) => boolean, make?: (id: string) => boolean }} [opt]  gameMode профиля: без рынка (Ironman/Stranded/Bingo) цены рынка не учитываются;
+ *   own — вещи игрока: своя основа в самом рецепте вещи (Necron's Blade для Hyperion) в себестоимость не входит;
+ *   make — какие ингредиенты можно сделать самому (по умолчанию все); остальные — только купить
  */
 export function priceCard(id, cat, market, opt = {}) {
   const card = cat.items[id];
@@ -69,7 +73,7 @@ export function priceCard(id, cat, market, opt = {}) {
       let sum = s.coins || 0;
       for (const i of s.inputs || []) {
         if (x === id && i.count === 1 && opt.own?.(i.id)) continue;
-        const unit = Math.min(buyOf(i.id) || INF, npcBuy(i.id), depth > 0 ? craftCost(i.id, depth - 1).cost : INF);
+        const unit = Math.min(buyOf(i.id) || INF, npcBuy(i.id), depth > 0 && (!opt.make || opt.make(i.id)) ? craftCost(i.id, depth - 1).cost : INF);
         sum += unit * i.count;
         if (!Number.isFinite(sum)) break;
       }

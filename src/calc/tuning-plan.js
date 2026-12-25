@@ -9,6 +9,7 @@ import { CLASS_GEAR_FACTS, abilityScalingOf } from '../catalog/armor.js';
 import { TUNING_AP_PER_POINT } from '../catalog/tuning.js';
 import { getCatalog } from '../plan/catalog-link.js';
 import { STAT_KEYS as NAME } from '../items-ru/lib/glossary.js';
+import { plural } from '../../i18n/ru.js';
 import { tx } from '../../i18n/msg.js';
 
 const DMG_KEYS = { bow: ['strength', 'critical_damage', 'critical_chance', 'attack_speed'], melee: ['strength', 'critical_damage', 'critical_chance', 'attack_speed'], mage: ['intelligence'] };
@@ -203,9 +204,10 @@ export function tuningPlan(member, kit) {
     if (top.attack_speed) {
       const hps = st => (kind === 'bow' ? bowShotsPerSecond(c.weapon.bow, st.attack_speed) : meleeHitsPerSecond(st.attack_speed));
       const after = evalA(top).stats;
+      const n = top.attack_speed, pts = plural(n, 'очко', 'очка', 'очков');
       notes.push(kind === 'bow'
-        ? tx`${top.attack_speed} очков в Attack Speed сокращают паузу между выстрелами: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)} в секунду.`
-        : tx`${top.attack_speed} очков в Attack Speed дают больше ударов в секунду: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)}, если бить левой кнопкой без пауз.`);
+        ? tx`${n} ${pts} в Attack Speed — короче пауза между выстрелами: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)} в секунду.`
+        : tx`${n} ${pts} в Attack Speed — больше ударов в секунду: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)}, если бить левой кнопкой без пауз.`);
     }
     const sc = ['strength', 'critical_damage'];
     const mainSc = sc.filter(k => top[k]).sort((a, b) => top[b] - top[a])[0];

@@ -10,6 +10,9 @@ export const POWER_SWITCH_GAIN = 0.03;
 /** Сколько живучести (у Tank и Healer — урона) можно потерять при такой смене: Bubba с её −Defense даёт много урона, но вдвое меньше живучести */
 export const POWER_MAX_LOSS = 0.1;
 
+/** Выбрана Power, которой в справочнике ещё нет (новая после обновления игры) */
+export const isUnknownPower = member => !!member?.selectedPower && !powerOf(member.selectedPower);
+
 const flat = (name, ap) => { const s = powerStats(name, ap); return s ? add(s.stats, s.unique) : {}; };
 const diff = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, (a[k] || 0) - (b[k] || 0)]));
 
@@ -35,11 +38,11 @@ const ratio = (a, b) => (b > 0 ? a / b - 1 : 0);
  * @returns {null | { goal, weapon, weaponId, kind, kit, dmgKnown, ap, current, rows, now }}
  *   rows: { key, name, stone?, stoneName?, combat, selected, unlocked, combatOk, dmg, ehp, fits, delta } — dmg и ehp: доли к нынешней Power,
  *   fits — потеря второй величины терпима; сильные первыми. now — сильнейшая из открытых, если прибавка заметна (POWER_SWITCH_GAIN), иначе null.
- *   Какую открыть за камни — stonePower
+ *   Какую открыть за камни — stonePower. null — и когда выбранной Power в справочнике ещё нет: её статы неизвестны, прибавка вышла бы завышенной
  */
 export function powerChoice(member, kit) {
   const ap = member?.magicalPower || 0;
-  const s = ap > 0 ? setupOf(member, kit) : null;
+  const s = ap > 0 && !isUnknownPower(member) ? setupOf(member, kit) : null;
   if (!s) return null;
   const { run, ...info } = s;
   const current = powerOf(member.selectedPower)?.key || null;

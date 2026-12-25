@@ -67,6 +67,10 @@ test('Power: открытая — «сейчас», закрытая сильн�
   const s = fighter('scorching', ['scorching']), top = powerSides(s);
   assert.ok(!top.step('mp-power-switch') && !top.mx.now);
   assert.ok(top.mx.later || top.mx.tips.some(t => /Менять не нужно/.test(t)));
+  // выбрана Power, которой в справочнике ещё нет: со «статами 0» любая другая казалась бы сильнее — не советуем ничего
+  const odd = powerSides(fighter('brand_new', ['brand_new', 'bloody']));
+  assert.ok(!odd.step('mp-power-switch') && !odd.step('mp-power-stone') && !odd.step('mp-power') && !odd.mx.now && !odd.mx.later);
+  assert.ok(powerSides(fighter(null, ['bloody'])).step('mp-power').title.endsWith('Bloody'), 'Power не выбрана — сравнение с игрой без Power');
 });
 
 test('Гемы: шаг плана не дороже выгодных шагов Снаряжения', () => {

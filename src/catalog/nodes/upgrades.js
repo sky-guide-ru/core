@@ -1,6 +1,7 @@
 // Что надевается на вещь и что её улучшает: чары, рефоржи (и камни), эссенции и их магазины, питомцы, миньоны, семьи аксессуаров.
 // Источники: NEU constants (enchants, reforges, reforgestones, essenceshops, pets, parents), карточки справочника. Чистые функции.
 import ESSENCE_FACTS from '../data/essence-facts.json' with { type: 'json' };
+import { rarityKey } from '../card.js';
 
 const lower = s => String(s || '').toLowerCase();
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL'];
@@ -9,7 +10,7 @@ export const FAMILY_KINDS = new Set(['accessory', 'pet', 'minion', 'enchant_book
 const PREFIX = { SMALL: 1, MEDIUM: 2, LARGE: 3, EXTRA_LARGE: 4, HOT: 1, BURNING: 2, FIERY: 3, INFERNAL: 4 };
 /** Уровень вещи в семье: [редкость, приставка (мешки, тиры Kuudra), номер (тир, уровень)] */
 export function familyRank(id, card) {
-  const r = RARITIES.indexOf(String(card?.rarity || '').replace(/\s+/g, '_'));
+  const r = RARITIES.indexOf(rarityKey(card?.rarity));
   const pre = /^(EXTRA_LARGE|SMALL|MEDIUM|LARGE|HOT|BURNING|FIERY|INFERNAL)_/.exec(id);
   const num = /[_;](\d+)$/.exec(id);
   return [r, pre ? PREFIX[pre[1]] : 0, num ? +num[1] : 0];

@@ -6,6 +6,8 @@ import { MAGIC_FIND, MF_ACCESSORIES, MF_GOAL } from '../catalog/magic-find.js';
 import { petScoreReward, computePetScore } from '../analysis/pet-score.js';
 import { ownedItems, whereOwned } from '../lib/owned.js';
 import { bestiaryFamilies, familyProgress } from './bestiary.js';
+import { fmtCoins } from '../items-ru/lib/glossary.js';
+import { shardCard } from '../catalog/ids.js';
 // Magic Find игрока: из чего он складывается, сколько до полного набора и что взять дальше (дешевле за 1 Magic Find — раньше).
 // Все числа — в справочнике (catalog/magic-find.js, реворк 0.27.3), здесь расчёт и подсказки.
 // Чистые функции: профиль, константы NEU и цены приходят параметрами.
@@ -70,7 +72,7 @@ export const cinderbatLevel = shards => attrLevel(Math.max(0, shards || 0), MAGI
 // Улучшения, которых нет в API профиля: игрок проверяет их сам. Что сделать, чтобы прибавка появилась
 const ONCE_TEXT = {
   account: x => ({ icon: 'NETHER_STAR', label: 'Magic Find в Account Upgrades', note: ru`бесплатно у ${x.npc}: ${x.mf / x.each} уровней, всего ${x.days} дн.` }),
-  divine_gift: x => ({ label: 'Divine Gift', note: ru`по +${x.each} за каждый съеденный, до ${x.mf}`, count: x.mf / x.each }),
+  divine_gift: x => ({ label: 'Divine Gift', note: ru`+${x.each} за каждый съеденный, до ${x.mf}. ${x.place}: ${fmtCoins(x.coins)} за штуку, вход с ${x.pass}`, cost: x.coins * x.mf / x.each }),
   beacon: x => ({ label: 'Beacon на Private Island', note: ru`+${String(x.each).replace('.', ',')} за уровень, до V; каждые ${x.hours} часов нужен Power Crystal` }),
   necron_ladder: x => ({ label: "Necron's Ladder", note: ru`сработает, когда найдёшь с ним в инвентаре ${x.find[1]} Necron's Handle в сундуках Dungeons` }),
   dianas_bookshelf: x => ({ label: "Diana's Bookshelf", note: ru`сработает, когда выбьешь с ним в инвентаре ${x.find[1]} книг Chimera I с Minos Inquisitor` }),
@@ -124,18 +126,18 @@ function stageOf(line, it) {
 const mfAt = (line, i) => (i < 0 ? 0 : line.steps ? line.steps[i][1] : line.rarities ? line.rarities[i][2] : line.mf);
 
 /** Что дальше по аксессуарам: своё, что лежит не в сумке, потом покупка, зарядка или веха Bestiary */
-function accessoryNext(member, carried, stored, { price, noMarket, where, shut, name, placeOf }) {
+function accessoryNext(member, carried, stored, { price, noMarket, where, shut, bids, name, placeOf }) {
   const rows = [];
   for (const line of MAGIC_FIND.accessories) {
     const best = list => list.reduce((b, it) => (stageOf(line, it) > stageOf(line, b) ? it : b), null);
     let cur = best(carried), at = stageOf(line, cur);
     const lying = best(stored), out = stageOf(line, lying);
     if (out > at) {
-      rows.push({ key: `put-${lying.id}`, id: lying.id, icon: lying.id, label: nameOf(lying), mf: r1(mfAt(line, out) - mfAt(line, at)), cost: 0, put: true, how: ru`уже есть, лежит: ${placeOf(lying.id)}. Положи в Accessory Bag` });
+      rows.push({ key: `put-${lying.id}`, id: lying.id, icon: lying.id, label: nameOf(lying), mf: r1(mfAt(line, out) - mfAt(line, at)), cost: 0, put: true, free: true, how: ru`уже есть, лежит: ${placeOf(lying.id)}. Положи в Accessory Bag` });
       cur = lying; at = out;
     }
-    const add = (id, label, mf, cost, how) => { if (cost || noMarket) rows.push({ key: id, id, icon: id, label, mf: r1(mf), cost, how }); };
-    const buy = (id, mf, how) => { if (!shut(id)) add(id, name(id), mf, price(id), noMarket ? where(id, how) : how); };
+    const add = (id, label, mf, cost, how, last) => { if (cost || noMarket) rows.push({ key: id, id, icon: id, label, mf: r1(mf), cost, how, ...(last ? { last } : {}) }); };
+    const buy = (id, mf, how) => { if (!shut(id)) add(id, name(id), mf, price(id), noMarket ? where(id, how) : how, noMarket && bids(id)); };
     if (line.steps) {
       const nxt = line.steps[at + 1];
       if (nxt) buy(nxt[0], nxt[1] - mfAt(line, at), at >= 0 ? 'улучшить аксессуар' : 'аксессуар');
@@ -152,8 +154,10 @@ function accessoryNext(member, carried, stored, { price, noMarket, where, shut, 
       const ms = member.bestiaryMilestone || 0;
       if (at < 0 && ms >= line.bestiary - 50) {
         const have = [...carried, ...stored].some(it => it.id === line.id);
-        rows.push({ key: line.id, id: line.id, icon: line.id, label: name(line.id), mf: line.mf, cost: 0,
-          how: ms < line.bestiary ? ru`станет Mythic на Bestiary Milestone ${line.bestiary}, сейчас ${ms}` : have ? ru`Bestiary Milestone ${line.bestiary} есть: подержи в инвентаре, и он станет Mythic` : ru`бесплатно у ${line.npc}: Bestiary Milestone ${line.bestiary} уже есть` });
+        const ready = ms >= line.bestiary;
+        rows.push({ key: line.id, id: line.id, icon: line.id, label: name(line.id), mf: line.mf, cost: 0, ...(ready ? { free: true } : {}),
+          how: ready ? (have ? ru`Bestiary Milestone ${line.bestiary} есть: подержи в инвентаре, и он станет Mythic` : ru`забери у ${line.npc}: Bestiary Milestone ${line.bestiary} уже есть`)
+            : have ? ru`станет Mythic на Bestiary Milestone ${line.bestiary}, сейчас ${ms}` : ru`забери у ${line.npc}: Mythic он станет на Bestiary Milestone ${line.bestiary}, сейчас ${ms}` });
       }
     } else if (at < 0) buy(line.id, line.mf, 'аксессуар');
   }
@@ -208,6 +212,8 @@ export function magicFind(member, o = {}) {
   const where = (id, dflt) => hint(id)?.text || dflt;
   // без рынка бывает и «в этом режиме не добыть» (Four-leaf Clover на Stranded) — такое не советуем
   const shut = id => noMarket && !!hint(id)?.closed;
+  // «где взять» — свободный текст справочника: Shen's Auction со ставками. Цены у такого нет, поэтому после всего остального
+  const bids = id => !!hint(id)?.fact;
 
   // Combat
   const combat = member.skills?.combat?.level || 0;
@@ -237,7 +243,7 @@ export function magicFind(member, o = {}) {
   for (const it of acc) { const v = loreMf(it.lore); if (v) { accMf += v; accNames.push(nameOf(it)); accIcon ||= it.id; } }
   push('accessories', 'Аксессуары', accMf, { icon: accIcon, note: accNames.join(', ') });
   if (!closed) next.push(...accessoryNext(member, carried, items.filter(it => !carried.includes(it)), {
-    price, noMarket, where, shut, name: id => o.name?.(id) || id,
+    price, noMarket, where, shut, bids, name: id => o.name?.(id) || id,
     placeOf: id => (o.outside || []).find(r => r.id === id)?.where || whereOwned(member.inv, id).map(([w]) => w)[0] || '',
   }));
 
@@ -257,8 +263,8 @@ export function magicFind(member, o = {}) {
   const cb = attrLevel(attributes.find(a => a.id === own.id)?.n || 0, own.rarity);
   push('cinderbat', ru`Cinderbat, уровень ${cb.level}`, cb.level * own.each, { icon: own.shard });
   if (cb.left > 0) {
-    const p = price(own.shard);
-    if (p || noMarket) next.push({ key: 'cinderbat', id: own.shard, icon: own.shard, label: ru`Cinderbat до ${own.levels} уровня (${cb.left} шт.)`, mf: (own.levels - cb.level) * own.each, cost: p * cb.left, how: 'осколки в Hunting Box' });
+    const p = price(own.shard), card = shardCard(own.shard);
+    if (p || (noMarket && !shut(card))) next.push({ key: 'cinderbat', id: own.shard, icon: own.shard, label: ru`Cinderbat до ${own.levels} уровня (${cb.left} шт.)`, mf: (own.levels - cb.level) * own.each, cost: p * cb.left, how: noMarket && !p ? where(card, 'осколки в Hunting Box') : 'осколки в Hunting Box' });
   }
 
   // Следующий порог Pet Score: сколько стоят самые дешёвые питомцы до него
@@ -297,14 +303,13 @@ export function magicFind(member, o = {}) {
   situational.sort((a, b) => b.mf - a.mf);
 
   const hidden = MAGIC_FIND.once.map(x => {
-    const { count = 1, ...text } = ONCE_TEXT[x.key](x);
-    return { key: x.key, id: x.id, icon: x.id || null, mf: x.mf, cost: x.id ? price(x.id) * count : 0, ...text };
+    return { key: x.key, id: x.id, icon: x.id || null, mf: x.mf, cost: x.id ? price(x.id) : 0, ...ONCE_TEXT[x.key](x) };
   });
 
   const total = r1(Math.min(MF_CAP, sources.reduce((s, x) => s + x.mf, 0)));
   // Своё, но не в сумке — первым; дальше дешевле всего за единицу MF; бесплатные (уровни, вехи) — после покупок; что не по карману — в конце
   for (const n of next) n.perMf = n.cost && n.mf ? Math.round(n.cost / n.mf) : 0;
-  const rank = n => (n.put ? 0 : n.cost > o.coins ? 3 : n.cost ? 1 : 2);
+  const rank = n => (n.put ? 0 : n.last || n.cost > o.coins ? 3 : n.cost ? 1 : 2);
   next.sort((a, b) => rank(a) - rank(b) || a.perMf - b.perMf || b.mf - a.mf);
 
   return {

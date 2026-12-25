@@ -52,6 +52,9 @@ function trainStep(ctx, cond, forGoal) {
 }
 const pick = ({ have, need }) => ({ have, need });
 
+/** Аксессуары, которые советы предлагают взять сейчас (шаг mp-cheap): старшую ступень купить выгоднее, чем идти к ней по одной */
+export const offeredAccessories = legacy => new Set((legacy || []).filter(l => l.id === 'mp-cheap').flatMap(l => l.items || []));
+
 /**
  * @param {object} ctx контекст игрока (как у advisor)
  * @param {{ branch?: string, max?: number }} [opts] branch — срез одной ветки (для гайда)
@@ -68,14 +71,15 @@ export function planFor(ctx, opts = {}) {
   const rungNo = id => +id.split(':').pop();
   const lowest = new Map();
   const ids = goalIds();
+  const offered = offeredAccessories(ctx.legacy);
   for (const id of ids) { const f = famOf(id); if (!f || statusOf(ctx, id).done) continue; if (!lowest.has(f) || rungNo(id) < rungNo(lowest.get(f))) lowest.set(f, id); }
   for (const id of ids) {
     const branch = branchOf(id);
     const fam = famOf(id);
     if (fam && lowest.get(fam) !== id && !opts.keepRungs) continue;
-    // линия аксессуара: следующая ступень — только когда предыдущая уже есть
+    // линия аксессуара: следующая ступень — только когда предыдущая уже есть; из советов — сразу (младшую тогда убирает view.js)
     const line = MILESTONES[id]?.line; const li = line ? line.indexOf(MILESTONES[id].item) : -1;
-    if (li > 0 && MILESTONES[`item:${line[li - 1]}`] && !statusOf(ctx, `item:${line[li - 1]}`).done) continue;
+    if (li > 0 && !offered.has(line[li]) && MILESTONES[`item:${line[li - 1]}`] && !statusOf(ctx, `item:${line[li - 1]}`).done) continue;
     if (opts.branch && branch !== opts.branch) continue;
     const st = statusOf(ctx, id);
     if (MILESTONES[id]?.check?.rule && !ctx.legacy) continue; // оценщик без расчёта старых правил профиль не проверит

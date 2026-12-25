@@ -1,5 +1,5 @@
 {
-  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Mage Emissary (вики https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary, 2026-12-24): NEU записал монеты со скидкой 5% за репутацию, здесь цена по списку. Ключи Kuudra у обоих Emissary сюда не вписывать: их таблица одна — armor-facts.json → kuudra.tiers[].emissaryKey, в источники её подставляет build.js. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction. Питомцы Sloth и Frog (Milestone I) и когти/угощения для Kat (Small–Giant: Milestone II–V) — те же страницы Miria и Agatha, сверено 2026-12-25.",
+  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Mage Emissary (вики https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary, 2026-12-24): NEU записал монеты со скидкой 5% за репутацию, здесь цена по списку. Ключи Kuudra у обоих Emissary сюда не вписывать: их таблица одна — armor-facts.json → kuudra.tiers[].emissaryKey, в источники её подставляет build.js. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction. Питомцы Sloth и Frog (Milestone I) и когти/угощения для Kat (Small–Giant: Milestone II–V) — те же страницы Miria и Agatha, сверено 2026-12-25. reqNode — то же условие узлом графа (floor:F5 — этаж открыт): Zodd стоит внутри The Catacombs, Floor V и выше (страница Zodd). event и condition — своё событие вещи, если у NPC другое: Gift Talisman у Einary «Only sold in December!» (страница Einary, 2026-12-25).",
   "SPORE_HARVESTER|MAGE_EMISSARY_NPC": {
     "coins": 100000
   },
@@ -71,6 +71,30 @@
   },
   "BINGO_RELIC|BINGO_NPC": {
     "req": "Bingo Rank IV"
+  },
+  "GENERAL_MEDALLION|ZODD_NPC": {
+    "req": "Catacombs Floor V",
+    "reqNode": "floor:F5"
+  },
+  "WHITE_GIFT_TALISMAN|EINARY_NPC": {
+    "event": "december",
+    "condition": "только в реальном декабре"
+  },
+  "GREEN_GIFT_TALISMAN|EINARY_NPC": {
+    "event": "december",
+    "condition": "только в реальном декабре"
+  },
+  "BLUE_GIFT_TALISMAN|EINARY_NPC": {
+    "event": "december",
+    "condition": "только в реальном декабре"
+  },
+  "PURPLE_GIFT_TALISMAN|EINARY_NPC": {
+    "event": "december",
+    "condition": "только в реальном декабре"
+  },
+  "GOLD_GIFT_TALISMAN|EINARY_NPC": {
+    "event": "december",
+    "condition": "только в реальном декабре"
   },
   "SHADY_RING|LUCIUS_NPC": {
     "req": "Dark Auction purchases: 1"

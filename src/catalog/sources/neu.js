@@ -4,6 +4,7 @@ import { itemStats } from '../../calc/stats.js';
 import { wikiDropAmount, dropAmount } from '../drop-counts.js';
 import { SERVICE_LINE, SOULBOUND_MARK } from '../watch-diff.js';
 import { toolEnchant } from '../tool-enchants.js';
+import { dropRemoved, isRepair } from '../neu-fixes.js';
 
 // строка редкости внизу лора: «MYTHIC», «LEGENDARY DUNGEON SWORD» — вся строка заглавными; «MYTHIC rarity.» — это текст описания
 const RARITY_FOOTER = /^(?:VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|ULTIMATE|SPECIAL|ADMIN)(?: [A-Z][A-Z0-9 _-]*)?$/;
@@ -233,7 +234,9 @@ export function neuSources(items) {
         });
       }
     }
-    for (const r of crafts) {
+    // починка — после обычного рецепта: первый рецепт вещи везде и называют
+    const repair = r => isRepair(r.overrideOutputId || it.id, grid(r));
+    for (const r of [...crafts.filter(r => !repair(r)), ...crafts.filter(repair)]) {
       const out = r.overrideOutputId || it.id;
       const inputs = grid(r);
       const key = out + JSON.stringify(inputs);
@@ -302,6 +305,7 @@ export function bookSources(items) {
         if (where && /^Enchantment Table$/i.test(where) && lv) tableMax = Math.max(tableMax, lv[1]);
         if (!where || MARKET.test(where)) continue;
         if (lv && (lvl < lv[0] || lvl > lv[1])) continue;
+        if (dropRemoved(it.id, `lore:${where}`)) continue; // текст книги отстал от игры
         out.push({ kind: 'lore', output: it.id, count: 1, where, from: 'neu' });
       }
     }

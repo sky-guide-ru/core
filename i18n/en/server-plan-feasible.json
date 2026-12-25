@@ -33,5 +33,6 @@
  "забегов": "runs",
  " на {0} шт.": " for {0} of them",
  "шанс дропа {0}: в среднем около {1} убийств{2}": "{0} drop chance: about {1} kills on average{2}",
- "нужен {0}: в режиме {1} этого не добыть: все способы — там, куда режим не пускает": "needs {0}, which can't be obtained in {1} mode: every way is somewhere the mode doesn't allow"
+ "нужен {0}: в режиме {1} этого не добыть: все способы — там, куда режим не пускает": "needs {0}, which can't be obtained in {1} mode: every way is somewhere the mode doesn't allow",
+ "NPC стоит в {0}, а этот этаж ещё закрыт": "the NPC stands in {0}, and that floor is still locked"
 }

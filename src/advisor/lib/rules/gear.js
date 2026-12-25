@@ -14,7 +14,7 @@ import { getTranslator } from '../../../../i18n/lang.js';
 import { getCatalog, craftOf, craftReqNode } from '../../../plan/catalog-link.js';
 import { itemPath } from '../../../plan/feasible.js';
 import { statusOf } from '../../../plan/route.js';
-import { priceCard, npcTrade } from '../../../catalog/price.js';
+import { priceCard, npcTrade, CRAFT_WORTH } from '../../../catalog/price.js';
 import { sourcesFor, placeClosed } from '../../../catalog/modes.js';
 import { cataItemBonus, DUNGEON_ITEM_BUFF } from '../../../catalog/buffs.js';
 import { essenceBuyCata } from '../../../catalog/essence.js';
@@ -220,7 +220,7 @@ const mainWeapon = (ctx, l, st) => (st.best < 0 ? null : heldWeapon(ctx, l.tiers
 /** Крафт вместо готовой вещи: заметно дешевле (от пятой части), а когда на готовую денег не хватает — и просто дешевле (от 5%): магу с 9 млн
  * Spirit Sceptre за 8,6 млн материалов, а не «копи на 9,9». Коллекция рецепта ещё не открыта (wait) — крафт должен быть дешевле хотя бы вдвое:
  * Hardened Diamond Armor ~31 тыс. против ~457, а не Aspect of the End ~312 против 400 */
-const craftWins = (ctx, craft, ah) => !!craft && (craft.cost < ah * (craft.wait ? 0.5 : 0.8) || (!craft.wait && ah > (ctx.liquid || 0) && craft.cost < ah * 0.95));
+const craftWins = (ctx, craft, ah) => !!craft && (craft.cost < ah * (craft.wait ? 0.5 : CRAFT_WORTH) || (!craft.wait && ah > (ctx.liquid || 0) && craft.cost < ah * 0.95));
 /**
  * Как дешевле взять оружие: готовое на Auction House, крафт из материалов (craftWins) или покупка у NPC с обменом своей вещи (Ophelia:
  * Super Cleaver + 800 тыс. → Hyper Cleaver, на аукционе ~1,5 млн). Без рынка — только NPC за монеты.

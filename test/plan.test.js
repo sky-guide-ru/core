@@ -625,6 +625,20 @@ test('«по силам»: требования вещи и её ингреди�
   assert.ok(!all.some(s => s.id === 'mob:VANQUISHER_MONSTER' && s.branch === 'kuudra'));
 });
 
+test('«по силам»: NPC внутри этажа Dungeons (Zodd — Floor V и выше) ждёт, пока этаж откроется, но не победы на нём', async () => {
+  const { itemPath } = await import('../src/plan/feasible.js');
+  const cat = getCatalog(), id = 'GENERAL_MEDALLION', o = { market: false, style: 'farm', price: () => 0, liquid: 5e6 };
+  const zodd = { id: 'zodd', kind: 'npc_shop', output: id, by: 'ZODD_NPC', inputs: [{ id: 'SKYBLOCK_COIN', count: 1e6 }], count: 1, req: 'Catacombs Floor V', reqNode: 'floor:F5' };
+  setCatalog({ ...cat, items: { ...cat.items, [id]: { ...cat.items[id], id, sources: ['zodd'] } }, sources: { ...cat.sources, zodd } });
+  try {
+    const shut = itemPath(ctxOf(newbieMember()), id, o);
+    assert.deepEqual([shut.ok, shut.need, shut.reason], [false, 'floor:F5', 'NPC стоит в Catacombs Floor V, а этот этаж ещё закрыт']);
+    const m = ownercatMember(); // F4 пройден и Catacombs 14: F5 открыт, хотя ещё не пройден
+    m.dungeons = { ...m.dungeons, catacombs: { level: 14 }, floors: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 } };
+    assert.equal(itemPath(ctxOf(m), id, o).ok, true);
+  } finally { setCatalog(cat); }
+});
+
 test('старый шаг цепляется к цели, только когда он про неё: Pet Score не про Lion, «Пройди F2» не про Catacombs 9', async () => {
   const { planView } = await import('../src/plan/index.js');
   const legacy = [
@@ -682,7 +696,7 @@ test('«как выполнить»: без рынка источник ингр
   const v = planView(ctxOf(im), { focus: 'accessories', max: 60, obtain: () => ({ methods: [{ kind: 'forge', best: true, title: 'Выковать в Forge', total: null, steps: [{ text: 'Собери ингредиенты:', tree }] }] }) });
   const st = v.now.find(s => s.obtain && s.obtain.kind === 'forge');
   assert.ok(st);
-  assert.equal(st.obtain.steps[1], '— Titanium Talisman: Forge из 2× Refined Titanium (нужно: HotM 2)');
+  assert.equal(st.obtain.steps[1], '— Titanium Talisman: сделать в Forge: Refined Titanium ×2 (нужно: Heart of the Mountain 2)');
   const poor = planView(ctxOf(newbieMember()), { focus: 'accessories', max: 60, obtain: () => ({ methods: [{ kind: 'market', best: true, title: 'Купить на аукционе', total: 5e9, steps: [{ text: 'Купи.' }] }] }) });
   assert.ok(poor.now.every(s => !s.obtain || s.obtain.kind === 'quest'));
 });
@@ -718,6 +732,10 @@ test('справочник — истина для целей-вещей: каж
 test('«как получить»: фразы Hypixel про ступени и рецепты аксессуаров по-русски', async () => {
   const { obtainRu } = await import('../src/catalog/obtain-text.js');
   assert.equal(obtainRu('Upgrade earned upon reaching Mutation Milestone IV.'), 'Следующая ступень. Награда за Mutation Milestone IV.');
+  assert.equal(obtainRu('Purchased from Zodd, who can be found rarely in The Catacombs - Floor V or above.'), 'Купить у Zodd (встречается редко): Catacombs - Floor V и выше.');
+  assert.equal(obtainRu("Crafted using Refined Mineral found rarely when mining Ores when Mayor Cole's Mining Fiesta perk is active."), 'Крафтится из: Refined Mineral, источник: добыча Ores, пока у мэра Cole перк Mining Fiesta.');
+  assert.equal(obtainRu('Earned by speaking to all 7 Dwarven Kings in the Dwarven Mines.'), 'Награда за разговор со всеми Dwarven Kings (7): Dwarven Mines.');
+  assert.equal(obtainRu('Crafted using Cropie found from farming while wearing Tater Armor.'), 'Крафтится из: Cropie, источник: Farming в Tater Armor.');
   assert.equal(obtainRu('Upgraded by reaching higher tiers of the Trial of Fire.'), 'Улучшается за следующие ступени испытания Trial of Fire.');
   assert.equal(obtainRu('Recipe unlocked from Speed Talisman.'), 'Рецепт открывает Speed Talisman.');
   assert.equal(obtainRu('Upgrade purchased from Fear Mongerer during Spooky Festivals.'), 'Следующая ступень. Купить у Fear Mongerer, когда идёт Spooky Festivals.');
@@ -742,4 +760,32 @@ test('стиль «покупать»: вещь дороже свободных 
   const st = planView(ctx(8e6), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => s.id === base.id);
   assert.ok(st, 'при «фармить» шаг остаётся');
   assert.equal(st.cost, null); assert.equal(st.buyPrice, 19e6);
+});
+
+test('«Путь» по аксессуарам: порядок и цена — как в советах, старшая ступень по карману — вместо младших', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const nb = newbieMember(), line = accessoryLines().find(l => l.chain[0] === 'COPPER_TALISMAN').chain;
+  const row = (id, at, more = {}) => ({ id, name: id, gain: 8, price: 80_000, fullPrice: 80_000, perMp: 10_000, at, ...more });
+  const acc = { missing: [row(line[1], 'craft'), row('PESTHUNTER_BADGE', 'npc'), row('COIN_TALISMAN', 'npc', { wait: 'только в Spooky Festival' })], steps: [] };
+  const legacy = [{ id: 'mp-put', title: 'Положи в Accessory Bag', why: 'x', how: ['a'] }, { id: 'mp-cheap', title: 'Докупи', why: 'x', how: ['a'], items: ['PESTHUNTER_BADGE', line[1]] }];
+  const view = liquid => planView({ ...makeCtx(nb, acc, null, { price: () => 5e6 }), liquid }, { focus: 'accessories', max: 60, legacy, allSkipped: true });
+  const rich = view(200_000), at = id => rich.now.findIndex(s => s.id === `item:${id}`), step = id => rich.now[at(id)];
+  assert.deepEqual([at('PESTHUNTER_BADGE'), at(line[1])], [0, 1], rich.now.slice(0, 4).map(s => s.id).join(' '));
+  assert.equal(at(line[0]), -1, 'Brass Ring берут сразу — Brass Talisman шагом не нужен');
+  assert.equal(step(line[1]).cost, 80_000, 'цена крафта, а не аукциона');
+  assert.equal(step(line[1]).why[0].why.replace(/\s/g, ' '), '+8 Accessory Power, ~10 тыс. монет за 1 AP');
+  // у NPC, который сейчас этого не продаёт, цена не его
+  assert.equal(step('COIN_TALISMAN').buyPrice ?? step('COIN_TALISMAN').cost, 5e6);
+  // денег на старшую нет — начинать с младшей
+  const poor = view(100);
+  assert.ok(poor.now.some(s => s.id === `item:${line[0]}`) && !poor.now.some(s => s.id === `item:${line[1]}`));
+});
+
+test('«как выполнить»: свой ингредиент — «уже есть», срок и условие NPC — рядом с его именем', async () => {
+  const { planView } = await import('../src/plan/index.js');
+  const tree = [{ id: 'A', name: 'Enchanted Diamond', count: 8, have: 8, need: 0, total: 0, via: 'bazaar', viaRu: 'Bazaar' },
+    { id: 'B', name: 'New Year Cake Bag', count: 1, total: 250_000, via: 'npc', viaRu: 'NPC Baker за 250 тыс. монет', when: 'только в New Year Celebration', reqRu: 'Social 3' }, { id: 'C', name: 'Chest', count: 1, total: null, via: 'npc', viaRu: 'NPC Builder' }];
+  const obtain = () => ({ methods: [{ kind: 'craft', best: true, title: 'Скрафтить', total: null, steps: [{ text: 'Собери ингредиенты:', tree }] }] });
+  const st = planView(ctxOf(newbieMember()), { focus: 'accessories', max: 60, obtain }).now.find(s => s.obtain?.kind === 'craft');
+  assert.deepEqual(st.obtain.steps.slice(1), ['— 8× Enchanted Diamond: уже есть', '— New Year Cake Bag: NPC Baker за 250 тыс. монет (только в New Year Celebration; нужно: Social 3), ~250 тыс. монет', '— Chest: NPC Builder']);
 });

@@ -73,6 +73,8 @@ export const NPC_EVENTS = {
 };
 
 const days = ms => Math.max(1, Math.round(ms / 86_400_000));
+/** «79 ч», «5 дн.» — сколько ждать события */
+export const waitText = ms => (ms < 48 * 3_600_000 ? tx`${Math.max(1, Math.round(ms / 3_600_000))} ч` : tx`${days(ms)} дн.`);
 
 /** Когда будет ивент «Year of the …»: { active, text } на момент now */
 export function yearlyStatus(key, now = Date.now()) {
@@ -85,11 +87,11 @@ export function yearlyStatus(key, now = Date.now()) {
     return { active: true, text: tx`Сейчас ${y.name} идёт: осталось ≈ ${days(end - now)} дн.` };
   }
   const start = sbStart(year + 12 - since, 0, 1);
-  return { active: false, text: tx`Сейчас ${y.name} нет, ближайший начнётся примерно через ${days(start - now)} дн.`, startsAt: start };
+  return { active: false, text: tx`Сейчас ${y.name} нет, ближайший начнётся примерно через ${days(start - now)} дн.`, startsAt: start, wait: waitText(start - now) };
 }
 
 /**
- * Когда NPC доступен: { text, short?: string, active?: boolean, when?: string } или null, если стоит всегда.
+ * Когда NPC доступен: { text, short?: string, active?: boolean, when?: string, wait?: string } или null, если стоит всегда; wait — сколько ждать.
  * lore — описание NPC из NEU: на случай нового ивентового NPC, которого нет в таблице.
  */
 export function npcEvent(id, lore, now = Date.now()) {
@@ -97,7 +99,7 @@ export function npcEvent(id, lore, now = Date.now()) {
   if (e) {
     if (!e.yearly) return { text: e.text, short: e.short };
     const st = yearlyStatus(e.yearly, now);
-    return { text: e.text, short: e.short, active: st.active, when: st.text };
+    return { text: e.text, short: e.short, active: st.active, when: st.text, ...(st.wait ? { wait: st.wait } : {}) };
   }
   const line = (lore || []).map(s => String(s).replace(/§./g, '')).join(' ').trim();
   if (/\bOnly appears\b|\bonly appears\b/.test(line)) return { text: tx`Стоит не всегда. В игре: «${line}»` };

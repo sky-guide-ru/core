@@ -28,7 +28,7 @@ function opts(member, methods = null) {
     moneyMethods: methods,
     collectionTiers,
     // Ironman, Stranded, Bingo: где добыть или у какого NPC купить; на Stranded — только открытые режиму способы (справочник)
-    obtain: id => obtainHint(neu.items, id, { gameMode: member?.gameMode, cat: getCatalog() }),
+    obtain: (id, count) => obtainHint(neu.items, id, { gameMode: member?.gameMode, cat: getCatalog(), count }),
     // Перки мэра и министра сейчас (Aatrox и т. п.)
     mayorPerks: (() => { try { return activePerks(); } catch { return []; } })(),
   };

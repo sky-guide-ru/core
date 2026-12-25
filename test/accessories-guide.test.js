@@ -71,10 +71,16 @@ test('Accessory Bag: сколько слотов есть точно и скол
   const s = bagSlots(member());
   // Elizabeth (+12) и Redstone Miner (+4) в профиле не видны
   assert.deepEqual([s.known, s.max, s.bought, s.next], [42, 58, 3, { slots: 2, cost: 1_000_000 }]);
+  // Redstone до 5 000 — бесплатные слоты: ещё 3 400 штук дают +12 к нынешним +18
+  assert.deepEqual(s.grow, { tier: 6, need: 5000, have: 1600, slots: 12, more: 12 });
+  // Redstone Miner просит сам Redstone, его берут только после Redstone 2: до этого его четырёх слотов нет и в «может быть»
+  const start = bagSlots({ bagUpgrades: 0, collections: { REDSTONE: 100 } });
+  assert.deepEqual([start.known, start.max, start.grow], [18, 30, { tier: 6, need: 5000, have: 100, slots: 30, more: 34 }]);
+  assert.equal(bagSlots({ collections: { REDSTONE: 5000 } }).grow, null, 'дальше — 25 000 и больше: это уже выбор');
   const shard = bagSlots({ ...member(), extras: { attributes: [{ id: 'accessory_size', n: 48 }] } });
   assert.deepEqual([shard.shard, shard.known], [10, 52], '48 Hideonring Shard — десять уровней');
   const closed = bagSlots({ ...member(), collections: {} });
-  assert.deepEqual([closed.red, closed.known, closed.max], [null, 24, 88], 'коллекции в API закрыты — за Redstone может быть ещё до 48');
+  assert.deepEqual([closed.red, closed.known, closed.max, closed.grow], [null, 24, 88, null], 'коллекции в API закрыты — за Redstone может быть ещё до 48');
   assert.deepEqual([slotPrice(3), slotPrice(21), slotPrice(99)], [500_000, 5_000_000, 0]);
   assert.equal(bagSlots({ bagUpgrades: 99 }).next, null);
   // в сумке лежит больше, чем слотов видно в профиле: значит, их точно не меньше, чем аксессуаров
@@ -88,6 +94,21 @@ test('Accessories: Powers — выбранная отмечена, цена де
   assert.equal(silky.chip.text, 'выбрана');
   assert.equal(sp(pv.items.find(t => t.key === 'Strong').facts.at(-1)[1]), '~3,6 млн', '9 камней Mandraa');
   assert.equal(pv.items.length, 23, 'все Powers из камней');
+  // стартовые — отдельным блоком: статы видны, камней не просят
+  const mx = maxwellAnalysis(member()), st = powersView(ctxOf(), mx, mx.starters);
+  assert.equal(st.items.length, 10);
+  const warrior = st.items.find(t => t.key === 'Warrior');
+  assert.match(warrior.facts.find(f => f[0] === 'При твоём Accessory Power')[1], /Strength.* · .*Crit Damage/);
+  assert.ok(!('open' in warrior) && !warrior.facts.some(f => f[0] === '9 камней'));
+});
+
+test('Accessories: выбрана Power, которой в справочнике ещё нет, — сравнения с ней не придумываем', () => {
+  const m = { ...member(), selectedPower: 'brand_new' }, r = accessoryMechanics(m, ANALYSIS(), { priceOf: id => P[id] || 0, catalog: CAT });
+  assert.match(r.sections.find(s => s.news === 'powers').note, /Сейчас выбрана Brand New: её статов на сайте ещё нет, поэтому сравнения с ней нет\.$/);
+  assert.ok(!r.tips.some(t => t.tab === 'powers'), 'ни «смени», ни «выбери Power»');
+  const mx = maxwellAnalysis(m);
+  assert.deepEqual([mx.unknown, mx.now, mx.later, mx.choice], ['Brand New', null, null, null]);
+  assert.equal(maxwellAnalysis(member()).unknown, null);
 });
 
 test('Accessories: механика для раздела — четыре вкладки, гостю без личного', () => {

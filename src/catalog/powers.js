@@ -34,6 +34,8 @@ export const POWERS = Object.freeze([
 const BY_KEY = new Map(POWERS.map(p => [p.key, p]));
 /** Power по имени из профиля («scorching», «Scorching»); неизвестная — null */
 export const powerOf = name => BY_KEY.get(String(name || '').toLowerCase()) || null;
+/** Название Power, которой в справочнике ещё нет: «new_power» из профиля → «New Power» */
+export const powerTitle = name => String(name || '').toLowerCase().split('_').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 
 /** Статы Power при данном Accessory Power: { stats, unique, multiplier }; неизвестная Power — null */
 export function powerStats(name, ap) {

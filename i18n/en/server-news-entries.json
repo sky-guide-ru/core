@@ -1006,7 +1006,7 @@
  "Видно, хватит ли времени: Revenant и Tarantula исчезают через 3 минуты, Sven и Voidgloom — через 4.": "See if there is enough time: Revenant and Tarantula despawn after 3 minutes, Sven and Voidgloom after 4.",
  "Аксессуары: Power под своё оружие": "Accessories: Powers for your weapon",
  "[Powers](accessories#maxwell) сравниваются по бою со своим оружием: сколько урона и живучести даст каждая.": "[Powers](accessories#maxwell) are compared in combat with your own weapon: how much damage and survivability each one gives.",
- "[План покупок](accessories#acc-planner) учитывает место в Accessory Bag, требования аксессуаров и Recombobulator.": "The [shopping plan](accessories#acc-planner) accounts for Accessory Bag space, accessory requirements and Recombobulators.",
+ "[План покупок](accessories#acc-planner) учитывает место в Accessory Bag, условия продавцов и крафт, если он дешевле.": "The [shopping plan](accessories#acc-planner) accounts for Accessory Bag space, sellers' conditions and crafting when it is cheaper.",
  "Аксессуары из рюкзаков и Ender Chest стоят в плане первыми: их достаточно положить в сумку.": "Accessories from Backpacks and the Ender Chest come first in the plan: they only need to go into the bag.",
  "Исправлена ошибка в очках Accessory Power у Rift Prism и чехлов Abicase.": "Fixed wrong Accessory Power for the Rift Prism and Abicase cases.",
  "Magic Find: все источники и цена": "Magic Find: every source and its price",

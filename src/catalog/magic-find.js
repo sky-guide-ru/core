@@ -3,7 +3,9 @@
 import F from './data/feature-facts.json' with { type: 'json' };
 
 /** { cap, combat: [[до уровня, за уровень]], petScore: [[Pet Score, всего]], slayer, looting: [по уровням], potion: [по уровням], attribute, accessories, once, cake } */
-export const MAGIC_FIND = Object.freeze({ ...F.magicFind });
+const CODEX = F.freeAccessories.codex; // когда Codex станет Mythic и кто его выдаёт — там же, где остальные факты о нём
+export const MAGIC_FIND = Object.freeze({ ...F.magicFind,
+  accessories: F.magicFind.accessories.map(l => (l.id === CODEX.id ? { ...l, bestiary: CODEX.steps.find(s => s[1] === l.rarity)[0], npc: CODEX.npc } : l)) });
 
 const lineMax = l => l.mf ?? (l.steps ? l.steps.at(-1)[1] : l.rarities.at(-1)[2]);
 /** Аксессуары с Magic Find на любых мобах: id → всего с такой вещью (у Pulse Ring — у заряженного до конца) */

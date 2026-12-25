@@ -40,6 +40,33 @@ test('где добыть: NPC, крафт с требованием, дроп',
   assert.equal(obtainHint(ITEMS, 'NOTHING').kind, 'other');
 });
 
+test('где добыть: NPC называет плату, срок и условие, материалы — сразу на все штуки', () => {
+  const npc = (id, name, cost, result) => item(id, { name, recipes: [{ type: 'npc_shop', cost, result }] });
+  const items = new Map([
+    npc('EINARY_NPC', 'Einary', ['NORTH_STAR:25'], 'LOOTING_NEW;6'), item('NORTH_STAR', { name: 'North Star' }),
+    npc('BAKER_NPC', 'Baker', ['SKYBLOCK_COIN:250000'], 'NEW_YEAR_CAKE_BAG'),
+    npc('ZODD_NPC', 'Zodd', ['SKYBLOCK_COIN:1000000'], 'GENERAL_MEDALLION'),
+    item('WHEAT', { name: 'Wheat' }), item('STONE', { recipe: { A1: 'WHEAT:32', A2: 'WHEAT:32' } }), item('PAIR', { recipe: { A1: 'WHEAT:10', count: 2 } }),
+  ].map(i => [i.id, i]));
+  const text = (id, o) => obtainHint(items, id, o).text;
+  assert.equal(text('LOOTING_NEW;6'), "обменять у NPC Einary: North Star ×25 (только в Jerry's Workshop)");
+  assert.equal(text('NEW_YEAR_CAKE_BAG'), 'купить у NPC Baker (только в New Year Celebration)');
+  assert.equal(text('GENERAL_MEDALLION'), 'купить у NPC Zodd (нужно: Catacombs Floor V)');
+  // девять Power Stones: Wheat на все девять, а не на один
+  assert.equal(text('STONE'), 'скрафтить: Wheat ×64');
+  assert.equal(text('STONE', { count: 9 }), 'скрафтить: Wheat ×576');
+  assert.match(text('STONE', { count: 27 }), /^скрафтить: Wheat ×1\s728$/);
+  assert.equal(text('PAIR', { count: 9 }), 'скрафтить: Wheat ×50', 'по две за раз — пять крафтов');
+});
+
+test('где добыть: охота на осколок и сундук Kuudra — из справочника', () => {
+  const cat = { nodes: { 'kuudra:burning': { title: 'Kuudra Burning' } }, items: { SHARD_X: { sources: ['a', 'b'] }, MANDRAA: { sources: ['c'] } }, sources: {
+    a: { kind: 'hunt', method: 'kill', mob: 'Cinderbat' }, b: { kind: 'hunt', method: 'huntrap', zone: 'Smoldering Tomb' }, c: { kind: 'kuudra_chest', where: 'kuudra:burning', chance: 0.0096 } } };
+  const text = id => obtainHint(ITEMS, id, { gameMode: 'ironman', cat }).text;
+  assert.equal(text('SHARD_X'), 'охота: Cinderbat, или Huntrap в Smoldering Tomb');
+  assert.equal(text('MANDRAA'), 'из сундука Kuudra с тира Burning: шанс 0,96% за забег');
+});
+
 const ACC = {
   highestMp: 1009, notRecombCount: 3, recombPrice: 6.5e6, recombGain: 15,
   steps: [{ kind: 'buy', id: 'RARE_THING', name: 'Rare Thing', gain: 8, cost: 400_000 }],

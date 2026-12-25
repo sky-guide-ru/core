@@ -221,6 +221,7 @@
  "feature:accessory_power": {
   "rule": [
    "mp-put",
+   "mp-free",
    "mp-power",
    "mp-power-switch",
    "mp-power-stone"

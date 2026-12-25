@@ -4,7 +4,8 @@ import { summonFor, APPEARS } from './data/spawn.js';
 import { CHEST_FALLBACK } from '../catalog/sources/neu.js';
 import { KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
 import { ISLANDS, islandName } from '../lib/live-status.js';
-import { ru } from '../../i18n/msg.js';
+import { ru, both } from '../../i18n/msg.js';
+import { obtainRu } from '../catalog/obtain-text.js';
 import fs from 'node:fs';
 
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, boss_collection: 6.5, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
@@ -276,6 +277,8 @@ export function waysFor(id, cat) {
   }
   for (const s of src) {
     if (['drop', 'dungeon_chest', 'kuudra_chest', 'boss_collection', 'salvage'].includes(s.kind)) continue;
+    // «Recipe unlocked from Piggy Bank» у самого Piggy Bank ничего не объясняет (как obtainmentOf в lib/item-props.js): рецепт уже в списке
+    if (s.kind === 'obtainment' && src.length > 1 && s.refs?.length && s.refs.every(r => r.kind === 'recipe_unlock')) continue;
     const inputs = (s.inputs || []).map(i => itemRef(cat, i.id, i.count));
     const by = s.by ? nodeOf(cat, `npc:${s.by}`) : null;
     const npc = by ? { id: s.by, name: strip(by.title).replace(/\s*\(NPC\)$/, ''), island: by.island ? { id: by.island, name: nodeOf(cat, `island:${by.island}`)?.title || by.island } : null } : null;
@@ -293,8 +296,8 @@ export function waysFor(id, cat) {
     }
     else if (s.kind === 'dungeon_chest' || s.kind === 'kuudra_chest') Object.assign(w, { where: s.where, chest: s.chest || null, cost: s.coins ?? null, chance: s.chance ?? null });
     else if (s.kind === 'prestige') Object.assign(w, { note: s.note || null, essence: s.essence || [] });
-    // остальное (obtainment и новые виды): текст Hypixel «где взять», если есть
-    if (s.text) w.text = s.text;
+    // остальное (obtainment и новые виды): текст Hypixel «где взять», если есть, — по-русски с английской парой для /en/
+    if (s.text) w.text = s.kind === 'obtainment' && s.from === 'hypixel' ? both(obtainRu(s.text), s.text) : s.text;
     if (s.rank != null) w.rank = s.rank;
     ways.push(w);
   }

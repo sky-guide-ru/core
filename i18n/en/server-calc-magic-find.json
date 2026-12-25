@@ -27,5 +27,8 @@
  "купить питомцев: {0} и ещё {1}": "buy pets: {0} and {1} more",
  "купить питомцев: {0}": "buy pets: {0}",
  "на {0} дн.": "for {0} days",
- "на {0} часов": "for {0} hours"
+ "на {0} часов": "for {0} hours",
+ "+{0} за каждый съеденный, до {1}. {2}: {3} за штуку, вход с {4}": "+{0} for each one eaten, up to {1}. {2}: {3} each, entry with {4}",
+ "забери у {0}: Bestiary Milestone {1} уже есть": "claim it from {0}: Bestiary Milestone {1} is already reached",
+ "забери у {0}: Mythic он станет на Bestiary Milestone {1}, сейчас {2}": "claim it from {0}: it turns Mythic at Bestiary Milestone {1}, now {2}"
 }

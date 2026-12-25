@@ -57,19 +57,19 @@ export const rulesView = () => ({ type: 'tiles', size: 'sm', items: AP_RULES.map
 
 const statsText = s => Object.entries(s || {}).filter(([, v]) => v).map(([k, v]) => tx`${v > 0 ? '+' : ''}${one(v)} ${k}`).join(' · ');
 const signed = x => tx`${x > 0 ? '+' : x < 0 ? '−' : ''}${one(Math.abs(x) * 100)}%`;
-/** Powers из Power Stones: статы при своём Accessory Power, урон и живучесть против нынешней Power, требование Combat, цена девяти камней */
-export function powersView(ctx, mx) {
-  if (!mx?.powers?.length) return null;
+/** Powers: статы при своём Accessory Power, урон и живучесть против нынешней Power, требование Combat; у тех, что из Power Stones, — цена девяти камней */
+export function powersView(ctx, mx, list = mx?.powers) {
+  if (!list?.length) return null;
   const guest = hidden(ctx);
   const goal = !guest && mx.choice?.goal;
   return {
     type: 'tiles', size: 'sm', show: 6,
-    items: mx.powers.map((p, i) => {
-      const price = stonesPrice(ctx, p.stone);
-      const best = goal && i === 0 && p.fits !== false && !p.selected;
+    items: list.map((p, i) => {
+      const price = p.stone ? stonesPrice(ctx, p.stone) : 0;
+      const best = goal && p.stone && i === 0 && p.fits !== false && !p.selected;
       return {
-        open: p.stone, key: p.power, icon: p.stone, name: p.power, sub: p.stoneName,
-        chip: guest ? { text: tx`Combat ${p.reqCombat}`, tone: 'muted' }
+        key: p.power, name: p.power, ...(p.stone ? { open: p.stone, icon: p.stone, sub: p.stoneName } : {}),
+        chip: guest ? (p.reqCombat ? { text: tx`Combat ${p.reqCombat}`, tone: 'muted' } : null)
           : p.selected ? { text: 'выбрана', tone: 'good' } : p.unlocked ? { text: 'открыта', tone: 'good' }
             : !p.combatOk ? { text: tx`нужен Combat ${p.reqCombat}`, tone: 'muted' } : best ? { text: goal === 'ehp' ? 'лучшая живучесть' : 'лучшая под твоё оружие', tone: 'warn' } : null,
         state: guest ? undefined : p.selected ? 'done' : !p.combatOk ? 'off' : best ? 'next' : undefined,
@@ -77,7 +77,7 @@ export function powersView(ctx, mx) {
           ...(goal && !p.selected && p.ehpGain != null ? [[mx.selected ? 'К нынешней Power' : 'Против игры без Power', [p.hitGain != null ? tx`урон ${signed(p.hitGain)}` : null, tx`живучесть ${signed(p.ehpGain)}`].filter(Boolean).join(', ')]] : []),
           [guest ? tx`При 250 Accessory Power` : tx`При твоём Accessory Power`, statsText(guest ? p.stats250 : p.statsNow) || '—'],
           ...(Object.keys(p.unique || {}).length ? [[tx`Постоянный бонус`, statsText(p.unique)]] : []),
-          [tx`9 камней`, price ? tx`~${fmtCoins(price)}` : tx`нет на рынке`],
+          ...(p.stone ? [[tx`9 камней`, price ? tx`~${fmtCoins(price)}` : tx`нет на рынке`]] : []),
         ],
       };
     }),
@@ -164,12 +164,16 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
 
   add('powers', {
     kind: 'table', news: 'powers', title: 'Powers: какую выбрать',
-    note: tx`Power выбирают у Maxwell (Accessory Bag → Thaumaturgy). Чтобы открыть Power из камня, Maxwell нужно отдать 9 одинаковых Power Stones.${guest || !mx?.choice ? '' : mx.choice.goal === 'ehp'
+    note: tx`Power выбирают у Maxwell (Accessory Bag → Thaumaturgy). Чтобы открыть Power из камня, Maxwell нужно отдать 9 одинаковых Power Stones.${!guest && mx?.unknown ? tx` Сейчас выбрана ${mx.unknown}: её статов на сайте ещё нет, поэтому сравнения с ней нет.` : guest || !mx?.choice ? '' : mx.choice.goal === 'ehp'
       ? ' Порядок — по живучести (Tank и Healer). Powers, с которыми урон падает больше чем на 10%, — в конце.'
       : tx` Порядок — по урону: ${mx.choice.kit || mx.choice.weapon}. Powers, с которыми живучесть падает больше чем на 10%, — в конце.`}`,
     columns: ['Power', 'Камень', 'Combat'], rows: (mx?.powers || []).map(p => [p.power, p.stoneName, String(p.reqCombat)]),
   }, powersView(ctx, mx));
-  if (mx?.starter?.length) sections.push({ tab: 'powers', kind: 'text', title: 'Стартовые Powers', text: [tx`Без камней доступны: ${mx.starter.join(', ')}. Часть открывается с Combat 15. Powers из камней обычно сильнее.`] });
+  const gated = (mx?.starters || []).filter(p => p.reqCombat > 0);
+  add('powers', {
+    kind: 'table', title: 'Стартовые Powers', note: tx`Эти Powers бесплатные, камни не нужны.${gated.length ? tx` ${gated.map(p => p.power).join(', ')} — с Combat ${gated[0].reqCombat}.` : ''}`,
+    columns: ['Power', 'Combat'], rows: (mx?.starters || []).map(p => [p.power, String(p.reqCombat || '—')]),
+  }, powersView(ctx, mx, mx?.starters));
 
   const tv = tuningView(ctx, mx);
   sections.push({

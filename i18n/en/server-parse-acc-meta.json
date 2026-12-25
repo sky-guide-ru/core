@@ -1,0 +1,6 @@
+{
+ "{0}, примерно через {1}": "{0}, in about {1}",
+ "Bestiary Milestone {0} уже есть: подержи Codex в инвентаре, и редкость вырастет до {1}": "Bestiary Milestone {0} is already reached: hold the Codex in your inventory and its rarity goes up to {1}",
+ "Bestiary Milestone {0} уже есть: забери у {1} ({2}). Если Codex потерян, его продаёт {3} за {4}": "Bestiary Milestone {0} is already reached: claim it from {1} ({2}). If the Codex is lost, {3} sells it for {4}",
+ "Списанный предмет, очков не даёт. Команда {0} меняет его на новые Personal Compactor для скиллов: до {1} шт.": "A retired item that gives no points. The {0} command exchanges it for new skill Personal Compactors: up to {1}."
+}

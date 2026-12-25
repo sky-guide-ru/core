@@ -28,6 +28,9 @@
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   },
   "BAKER_NPC": {
+    "event": "new_year_celebration",
+    "condition": "только в New Year Celebration (29–31 Late Winter, 1 час)",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Baker",
     "strandedMenu": "без условий, только в New Year Celebration",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   },
@@ -47,7 +50,14 @@
     "strandedMenu": "хотя бы у одного участника острова ранг VIP или выше",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   },
+  "COMBAT_MERCHANT_NPC": {
+    "formerly": "Adventurer",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Combat_Merchant"
+  },
   "EINARY_NPC": {
+    "event": "jerry_workshop",
+    "condition": "только пока открыт Jerry's Workshop: весь Late Winter или весь реальный декабрь",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Jerry's_Workshop",
     "strandedMenu": "без условий, только в Season of Jerry",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   },
@@ -56,6 +66,10 @@
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   },
   "FEAR_MONGERER_NPC": {
+    "event": "spooky_festival",
+    "aroundHours": 1,
+    "condition": "только в Spooky Festival (29–31 Autumn, 1 час) и ещё час до и после него",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fear_Mongerer",
     "strandedMenu": "Combat 5, только в Spooky Festival",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   },
@@ -172,5 +186,10 @@
     "island": "foraging_2",
     "place": "Dragon's Lair (Galatea)",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Jade_Dragon (Location: Dragon's Lair (Galatea), сверено 2026-12-25)"
+  },
+  "LIZ_NPC": {
+    "event": "stock_exchange",
+    "condition": "только при мэре Diaz с перком Stock Exchange",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Liz"
   }
 }

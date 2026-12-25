@@ -111,11 +111,8 @@
  "Продать сразу (кнопка «Sell Instantly») можно за {0} за штуку, после налога Bazaar ~{1}.": "Instant sell (the \"Sell Instantly\" button) gets {0} each, ~{1} after Bazaar tax.",
  "Продать: такие лоты недавно уходили в среднем за {0}, после комиссий аукциона ~{1}.": "Sell: such listings recently sold for {0} on average, ~{1} after auction fees.",
  "Продать: следующий по цене лот стоит {0}, после комиссий аукциона ~{1}.": "Sell: the next cheapest listing is {0}, ~{1} after auction fees.",
- "Dark Auction (только при мэре Scorpius)": "Dark Auction (only with Mayor Scorpius)",
  "Выиграть на Dark Auction": "Win it at the Dark Auction",
  "Dark Auction проходит каждый час в :55 (раз в 3 дня SkyBlock). Вход — у NPC Sirius в Wilderness (Hub, координаты 91 75 176), в кошельке нужно от 400 000 монет.": "The Dark Auction runs every hour at :55 (every 3 SkyBlock days). Enter at NPC Sirius in the Wilderness (Hub, coordinates 91 75 176) with at least 400,000 coins in your purse.",
- "«{0}» выпадает не каждый раз: за аукцион выходит {1} случайных лотов{2}. Ставка — от {3}.": "\"{0}\" doesn't show up every time: each auction has {1} random lots{2}. Bids start at {3}.",
- ", а этот предмет бывает только с перком Darker Auctions мэра Scorpius": ", and this item only appears with Mayor Scorpius's Darker Auctions perk",
  "Сравни с аукционом: там сейчас от {0}. Ставки на Dark Auction часто уходят выше.": "Compare with the auction house: it's from {0} there now. Dark Auction bids often go higher.",
  "Продать: дороже самого дешёвого лота ({0}) не уйдёт, после комиссий аукциона ~{1}. Дорогие продажи — это копии с улучшениями.": "Sell: it won’t go above the cheapest listing ({0}), ~{1} after auction fees. Expensive sales are upgraded copies.",
  "Босс этажа {0} в Catacombs{1}. Предмет лежит в сундуках награды после победы над боссом (чем выше оценка рана, тем лучше сундуки).": "Floor {0} boss in the Catacombs{1}. The item is in the reward chests after the boss is defeated (the higher the run score, the better the chests).",
@@ -157,7 +154,6 @@
  "Дальше Kat по одной редкости (~{0}): {1}.": "Then Kat raises it one rarity at a time (~{0}): {1}.",
  " за {0} шага": " in {0} steps",
  "Нужен Taming {0}.": "Requires Taming {0}.",
- "Dark Auction при мэре Scorpius, ставка от {0}": "Dark Auction with Mayor Scorpius, bids start at {0}",
  "Dark Auction, ставка от {0}": "Dark Auction, bids start at {0}",
  "В режиме {0} этого питомца не добыть: все способы — там, куда режим не пускает.": "This pet can't be obtained in {0} mode: every way is somewhere the mode doesn't allow.",
  "{0} · шанс {1}": "{0} · chance {1}",
@@ -178,5 +174,12 @@
  " Обмен бывает не у каждого жителя.": " Not every villager has this trade.",
  "Bingo Points дают за цели в профиле Bingo; тратят их у NPC Bingo в Hub": "Bingo Points come from goals on a Bingo profile; spend them at the Bingo NPC in the Hub",
  "Редкий дроп: шанс растёт от Magic Find — Looting на оружии, Booster Cookie, God Potion и уровень этого Slayer.": "Rare drop: the chance grows with Magic Find: Looting on your weapon, Booster Cookie, God Potion and the level of this Slayer.",
- "Редкий дроп: шанс растёт от Magic Find — Looting на оружии, Booster Cookie, God Potion и уровень Bestiary этого моба.": "Rare drop: the chance grows with Magic Find: Looting on your weapon, Booster Cookie, God Potion and the Bestiary level of this mob."
+ "Редкий дроп: шанс растёт от Magic Find — Looting на оружии, Booster Cookie, God Potion и уровень Bestiary этого моба.": "Rare drop: the chance grows with Magic Find: Looting on your weapon, Booster Cookie, God Potion and the Bestiary level of this mob.",
+ "Продаёт не всегда: {0}.": "Not always on sale: {0}.",
+ "Сейчас продаёт, осталось примерно {0}.": "On sale now, about {0} left.",
+ "Следующий раз — примерно через {0}.": "Next time in about {0}.",
+ "{0} покупка на Dark Auction": "{0} Dark Auction purchase",
+ "{0} покупки на Dark Auction": "{0} Dark Auction purchases",
+ "{0} покупок на Dark Auction": "{0} Dark Auction purchases",
+ "«{0}» выпадает не каждый раз: за аукцион выходит 5 случайных лотов. Ставка — от {1}.": "“{0}” doesn't come up every time: an auction has 5 random lots. Bids start at {1}."
 }

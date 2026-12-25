@@ -142,21 +142,41 @@ test('Pulse Ring: следующая ступень — самой дешёво�
   assert.match(row(0, { price: () => 0, noMarket: true }).how, /3 × THUNDER_IN_A_BOTTLE/);
 });
 
+test('Ironman: «бесплатно» — только своё; ставки на аукционе Shen — после всего, осколок Cinderbat — охотой', () => {
+  const HINT = { FOUR_LEAF_CLOVER: { kind: 'other', fact: true, text: "Shen's Auction: ставка монетами" }, 'LOOTING_NEW;6': { kind: 'shop', text: 'обменять у NPC Einary: North Star ×25' }, 'ATTRIBUTE_SHARD_MAGIC_FIND;1': { kind: 'drop', text: 'охота: Cinderbat' } };
+  const talisman = { id: 'ANGUISH_TALISMAN', name: 'Anguish Talisman', lore: lore(0.5) };
+  const r = magicFind({ ...base, skills: { combat: { level: 30 } }, inv: { backpacks: { 0: [talisman] } } }, { price: () => 0, noMarket: true, obtain: id => HINT[id] || { kind: 'other', text: 'добыть самому' } });
+  const by = Object.fromEntries(r.next.map(n => [n.key, n]));
+  assert.deepEqual(r.next.filter(n => n.free).map(n => n.key), ['put-ANGUISH_TALISMAN']);
+  assert.equal(r.next[0].key, 'put-ANGUISH_TALISMAN');
+  assert.equal(r.next.at(-1).key, 'FOUR_LEAF_CLOVER');
+  assert.equal(by.looting.how, 'обменять у NPC Einary: North Star ×25');
+  assert.equal(by.cinderbat.how, 'охота: Cinderbat');
+  // Stranded: туда, где живёт Cinderbat, режим не пускает — такого совета нет
+  const st = magicFind(base, { price: () => 0, noMarket: true, obtain: id => (id === 'ATTRIBUTE_SHARD_MAGIC_FIND;1' ? { kind: 'other', closed: true, text: 'не добыть' } : null) });
+  assert.ok(!st.next.some(n => n.key === 'cinderbat'));
+});
+
 test("Beastslayer's Codex: Magic Find только у Mythic, показываем за одну ступень до него", () => {
   const codex = rarity => ({ id: 'BEASTSLAYERS_CODEX', name: "Beastslayer's Codex", rarity, lore: rarity === 'MYTHIC' ? lore(1) : [] });
   const row = (ms, items = []) => magicFind({ ...base, bestiaryMilestone: ms, inv: { talismans: items } }, { price: () => 0 }).next.find(n => n.key === 'BEASTSLAYERS_CODEX');
   assert.equal(row(180, [codex('RARE')]), undefined);
   assert.match(row(262, [codex('LEGENDARY')]).how, /Bestiary Milestone 300, сейчас 262/);
   assert.match(row(305, [codex('LEGENDARY')]).how, /подержи в инвентаре/);
-  assert.match(row(305).how, /Bramass Beastslayer/);
+  assert.match(row(305).how, /забери у Bramass Beastslayer/);
+  assert.match(row(262).how, /забери у Bramass Beastslayer: Mythic он станет на Bestiary Milestone 300, сейчас 262/);
+  // бесплатно — только когда веха уже есть
+  assert.deepEqual([row(262).free, row(262, [codex('LEGENDARY')]).free, row(305).free, row(305, [codex('LEGENDARY')]).free], [undefined, undefined, true, true]);
   assert.equal(row(305, [codex('MYTHIC')]), undefined);
 });
 
 test('Чего нет в профиле: с условием и полной ценой; Bucket of Dye Magic Find не даёт', () => {
-  const r = magicFind(base, { price: id => ({ DIVINE_GIFT: 21e6, NECRONS_LADDER: 139e6 })[id] });
+  const r = magicFind(base, { price: id => ({ NECRONS_LADDER: 139e6 })[id] });
   const by = Object.fromEntries(r.hidden.map(h => [h.key, h]));
   assert.deepEqual(Object.keys(by), ['account', 'divine_gift', 'beacon', 'necron_ladder', 'dianas_bookshelf']);
-  assert.equal(by.divine_gift.cost, 5 * 21e6);
+  // Divine Gift не продают на аукционе: цена — Regalia Room, за все пять
+  assert.equal(by.divine_gift.cost, 5 * 20e6);
+  assert.match(by.divine_gift.note, /^\+1 за каждый съеденный, до 5\. Regalia Room: 20 млн за штуку, вход с Shen's Regalia$/);
   assert.equal(by.account.cost, 0);
   assert.match(by.account.note, /бесплатно у Elizabeth: 5 уровней, всего 31 дн\./);
   assert.match(by.necron_ladder.note, /3 Necron's Handle/);

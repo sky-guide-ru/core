@@ -28,5 +28,8 @@
  "Редко попадается: {0}.": "Rarely found: {0}.",
  "Редкий дроп: {0}.": "Rare drop: {0}.",
  "Дроп: {0}.": "Drop: {0}.",
- "Следующая ступень. ": "Next tier. "
+ "Следующая ступень. ": "Next tier. ",
+ "Награда за разговор со всеми {0} ({1}): {2}.": "Reward for talking to all {0} ({1}): {2}.",
+ "Выдаёт {0}: {1}.": "Given by {0}: {1}.",
+ "Подарок Jacobus за купленные у него слоты Accessory Bag.": "A gift from Jacobus for buying Accessory Bag slots from him."
 }

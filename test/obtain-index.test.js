@@ -3,9 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { indexNeu } from '../src/analysis/obtain.js';
-import { indexFromCatalog } from '../src/catalog/obtain-index.js';
+import { indexFromCatalog, mainDrop, chanceNum } from '../src/catalog/obtain-index.js';
 import { neuSources } from '../src/catalog/sources/neu.js';
-import { buildObtainGuide } from '../src/analysis/obtain.js';
+import { buildObtainGuide, selfRecipe } from '../src/analysis/obtain.js';
+import { isRepair, obtainmentText } from '../src/catalog/neu-fixes.js';
+import { obtainHint } from '../src/lib/npc-shop.js';
 import { setCatalog } from '../src/plan/catalog-link.js';
 
 const items = new Map(Object.entries({
@@ -209,4 +211,29 @@ test('среднее число попыток: при 67,9178% — 1,47, а н�
   const text = id => buildObtainGuide(id, { items: new Map(Object.entries(its)), constants: {}, collections: new Map(), buy: () => null }).methods.find(m => m.kind === 'drop').steps.map(s => s.text).join(' ');
   assert.match(text('PRIZE'), /~1,47 убийства/);
   assert.match(text('RARE'), /~15 убийств/);
+});
+
+test('какой дроп назвать одной строкой: младший тир босса Slayer, потом шанс, потом моб слабее', () => {
+  assert.deepEqual([chanceNum('0,4%'), chanceNum('100% (Combat 5)'), chanceNum('RNG'), chanceNum(null)], [0.4, 100, null, null]);
+  const flesh = [{ name: 'Atoned Champion', mob: 'ATONED_CHAMPION_MONSTER', chance: '100%', level: 1 }, { name: 'Revenant Horror V', mob: 'REVENANT_HORROR_5_BOSS', chance: '100%', level: 0 }, { name: 'Revenant Horror I', mob: 'REVENANT_HORROR_1_BOSS', chance: '100%', level: 0 }];
+  assert.equal(mainDrop(flesh).name, 'Revenant Horror I');
+  assert.equal(mainDrop([{ name: 'A', chance: '1%', level: 1 }, { name: 'B', chance: '50%', level: 40 }]).name, 'B');
+  assert.equal(mainDrop([{ name: 'A', chance: '50%', level: 40 }, { name: 'B', chance: '50%', level: 5 }, { name: 'C' }]).name, 'B');
+  assert.deepEqual([mainDrop([]), mainDrop(undefined)], [null, null]);
+  assert.equal(flesh[0].name, 'Atoned Champion', 'список не переставляется');
+});
+
+test('починка — не способ получить вещь с нуля: Piggy Bank делают из 40 Enchanted Raw Porkchop, а не из Broken Piggy Bank', () => {
+  const grid = (...cells) => Object.fromEntries(['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'].map((k, i) => [k, cells[i] || '']));
+  const fix = { type: 'crafting', ...grid('BROKEN_PIGGY_BANK:1', 'ENCHANTED_PORK:8') }, make = { type: 'crafting', ...grid('ENCHANTED_PORK:8', 'ENCHANTED_PORK:8', 'ENCHANTED_PORK:8', 'ENCHANTED_PORK:8', 'CHEST:1', 'ENCHANTED_PORK:8') };
+  const base = new Map([['PIGGY_BANK', { id: 'PIGGY_BANK', name: 'Piggy Bank', recipes: [fix, make] }], ['BROKEN_PIGGY_BANK', { id: 'BROKEN_PIGGY_BANK', name: 'Broken Piggy Bank', recipes: [] }],
+    ['ENCHANTED_PORK', { id: 'ENCHANTED_PORK', name: 'Enchanted Raw Porkchop', recipes: [] }], ['CHEST', { id: 'CHEST', name: 'Chest', recipes: [] }]]);
+  const first = l => l[0].inputs.map(i => i.id).sort();
+  assert.deepEqual(first(neuSources(base).sources.filter(s => s.kind === 'craft')), ['CHEST', 'ENCHANTED_PORK']);
+  assert.deepEqual(first(indexNeu(base).craft.get('PIGGY_BANK')), ['CHEST', 'ENCHANTED_PORK']);
+  assert.equal(neuSources(base).sources.filter(s => s.kind === 'craft').length, 2, 'рецепт починки остаётся');
+  assert.deepEqual([isRepair('PIGGY_BANK', [{ id: 'BROKEN_PIGGY_BANK' }]), isRepair('PIGGY_BANK', [{ id: 'CHEST' }]), isRepair('CHEST', [{ id: 'BROKEN_PIGGY_BANK' }])], [true, false, false]);
+  assert.equal(selfRecipe('PIGGY_BANK', { inputs: [{ id: 'BROKEN_PIGGY_BANK', count: 1 }] }), true);
+  assert.equal(obtainHint(base, 'PIGGY_BANK').text, 'скрафтить: Enchanted Raw Porkchop ×40, Chest ×1');
+  assert.equal(obtainmentText('BROKEN_PIGGY_BANK', 'Can be fixed using Enchanted Pork.'), null);
 });

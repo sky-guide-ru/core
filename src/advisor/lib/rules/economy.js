@@ -67,7 +67,11 @@ function noMarketAccessories(ctx, add, acc, mp, nextMs) {
   const reachable = r => { try { return itemPath(ctx, r.id, { market: false, style: 'farm', price: () => 0, liquid: ctx.liquid || 0 }).ok; } catch { return true; } };
   // из одной линейки — ближайшая ступень: старшую собирают из младшей (Relic of Coins — из Artifact, а не сразу из Talisman)
   const near = new Map();
-  for (const r of acc.missing.filter(usable).filter(reachable)) {
+  // условие у NPC, которого в профиле не видно, и «сейчас не продают» — отдельными строками, в счёт очков не идут
+  const wanted = acc.missing.filter(r => !r.free && !r.locked && usable(r));
+  const check = wanted.filter(r => r.cond && r.price > 0).sort((a, b) => a.price / a.gain - b.price / b.gain).slice(0, 5);
+  const wait = wanted.filter(r => r.wait && !r.cond && r.price > 0).slice(0, 3);
+  for (const r of wanted.filter(r => !r.cond && !r.wait).filter(reachable)) {
     const key = [...(r.family || [r.id])].sort()[0], cur = near.get(key);
     if (!cur || (r.tier?.[0] || 1) < (cur.tier?.[0] || 1)) near.set(key, r);
   }
@@ -92,6 +96,8 @@ function noMarketAccessories(ctx, add, acc, mp, nextMs) {
     title: ru`Добудь ${pick.length} ${plural(pick.length, 'аксессуар', 'аксессуара', 'аксессуаров')}: +${gain} AP`,
     why: ru`Сейчас ${fmtNum(mp)} AP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. В ${ctx.mode.label} аксессуары не купить на рынке, поэтому сначала те, что продаёт NPC или легко скрафтить.`,
     how: [...pick.map(r => ru`${r.name} — +${r.gain} AP: ${r.hint.text}${r.hint.kind === 'npc' ? tx` (~${fmtCoins(r.hint.coins)})` : ''}${r.upgradeFrom ? ru`, апгрейд из ${r.upgradeFrom}` : ''}`),
+      check.length ? ru`Проверь условие, в профиле его не видно: ${check.map(r => tx`${r.name} (${r.cond}, у NPC ${r.npc} ~${fmtCoins(r.price)})`).join(', ')}` : null,
+      wait.length ? waitLine(wait.map(r => ({ ...r, cost: r.price }))) : null,
       later.length ? ru`Рецепт пока закрыт: ${later.map(r => tx`${r.name} (${r.req})`).join(', ')}` : null, bagNote(ctx.m, acc.count, pick.filter(r => !r.upgradeFrom).length)].filter(Boolean),
     items: pick.map(r => r.id),
     cost: coins && pick.every(r => r.hint.kind === 'npc') ? coins : undefined,
@@ -119,7 +125,9 @@ export function bagNote(m, count, add) {
   if (!count || !add) return null;
   const s = bagSlots(m);
   if (count + add <= s.known) return null;
-  const more = s.next ? ru`следующие +${s.next.slots} слота продаёт Jacobus за ${fmtCoins(s.next.cost)}` : 'у Jacobus куплено всё';
+  const buy = s.next ? ru`следующие +${s.next.slots} слота продаёт Jacobus за ${fmtCoins(s.next.cost)}` : 'у Jacobus куплено всё';
+  // Redstone до 5 000 собирают за один заход, и слоты за него бесплатные: сначала он, потом Jacobus
+  const more = s.grow ? ru`собери ${fmtNum(s.grow.need)} Redstone (есть ${fmtNum(s.grow.have)}): коллекция даст ещё +${s.grow.slots} слотов бесплатно. Потом ${buy}` : buy;
   const free = 'Старшая версия своего аксессуара и Recombobulator нового места не занимают.';
   return count + add > s.max
     ? ru`В Accessory Bag не хватит места: занято ${count}, слотов не больше ${s.max}; ${more}. ${free}`
@@ -129,20 +137,21 @@ export function bagNote(m, count, add) {
 /**
  * На что потратить монеты ради Accessory Power до ближайшей вехи. Очередь — acc.steps (parse/acc-meta.js): по цене за 1 AP, вместе с местом в сумке.
  * now у шага — хватает ли на него денег, если покупать по порядку; pay — сколько отдать: слоты у Jacobus идут парами, вторую половину пары уже оплатил первый.
- * @returns {{ cheap: Array, dear: Array, recombs: Array, waiting: Array }}  cheap и dear — аксессуары до и после cheapLimit за 1 AP, waiting — без лотов
+ * @returns {{ cheap: Array, dear: Array, recombs: Array, waiting: Array }}  cheap и dear — аксессуары до и после cheapLimit за 1 AP, waiting — сейчас купить не у кого
  */
 function apShopping(ctx, acc, need, cheapLimit) {
-  // Аксессуар с невыполненным требованием (Slayer, Catacombs) не советуем: сначала требование
-  const steps = (acc.steps || []).filter(s => s.kind !== 'enrich' && s.gain > 0 && s.cost > 0 && !s.locked);
+  // Аксессуар с невыполненным требованием (Slayer, Catacombs) не советуем: сначала требование; условие, которого в профиле не видно, — тоже
+  const steps = (acc.steps || []).filter(s => s.kind !== 'enrich' && s.gain > 0 && s.cost > 0 && !s.locked && !s.cond);
   const cheap = [], dear = [], recombs = [], per = s => s.cost / s.gain;
   let got = 0, spare = false, wallet = ctx.liquid >= 0 ? ctx.liquid : Infinity;
   const take = (list, s) => {
     const pay = !s.slot ? s.cost : spare ? s.cost - s.slot : s.cost + s.slot, now = pay <= wallet;
-    if (now) { wallet -= pay; if (s.slot) spare = !spare; }
+    // Jacobus Register — это покупка сразу нескольких пар слотов: половин после него не остаётся
+    if (now) { wallet -= pay; if (s.slots) spare = false; else if (s.slot) spare = !spare; }
     list.push({ ...s, now, pay });
     got += s.gain;
   };
-  for (const s of steps.filter(x => !x.noLots)) {
+  for (const s of steps.filter(x => !x.noLots && !x.wait)) {
     if (s.kind === 'recomb') {
       if (s.cost > wallet) continue;
       if (got >= need) break; // дальше по списку всё дороже за 1 AP
@@ -152,9 +161,29 @@ function apShopping(ctx, acc, need, cheapLimit) {
     else if (dear.length < 8 && got < need) take(dear, s);
     else break;
   }
-  // Нет лотов: цена — по прошлым продажам, купить сейчас не у кого. В счёт не берём, называем отдельной строкой
-  const waiting = steps.filter(s => s.noLots && per(s) <= cheapLimit).slice(0, 5);
+  // Нет лотов (цена — по прошлым продажам) или NPC продаёт только в событие: купить сейчас не у кого. В счёт не берём, называем отдельной строкой
+  const waiting = steps.filter(s => (s.noLots || s.wait) && per(s) <= cheapLimit).slice(0, 5);
   return { cheap, dear, recombs, waiting };
+}
+
+/** «Сейчас этого не продают: New Year Cake Bag (~250 тыс., только в New Year Celebration, примерно через 5 дн.)» */
+const waitLine = list => ru`Сейчас этого не продают: ${list.map(s => tx`${s.name} (~${fmtCoins(s.cost)}, ${s.wait})`).join(', ')}`;
+
+/** Бесплатные аксессуары (parse/acc-meta.js freeAccessories): Codex с вехи Bestiary, новые Personal Compactor вместо списанных */
+function takeFree(ctx, add, acc) {
+  const rows = acc?.free || [];
+  if (!rows.length) return;
+  const gain = rows.reduce((g, r) => g + r.gain, 0);
+  add({
+    id: 'mp-free', cat: 'Быстрые победы', priority: 89, effort: 'минуты',
+    title: ru`Забери бесплатные аксессуары: до +${gain} AP`,
+    why: 'Монет они не стоят, а Accessory Power дают такой же, как купленные.',
+    how: [...rows.map(r => ru`${r.name}, до +${r.gain} AP. ${r.text}`), bagNote(ctx.m, acc.count, rows.reduce((n, r) => n + r.slots, 0))].filter(Boolean),
+    items: rows.map(r => r.id),
+    payoff: tx`+${gain} AP`,
+    calc: mpCalc(ctx, gain, 0) || undefined,
+    link: 'accessories',
+  });
 }
 
 /** Свои аксессуары вне сумки: очков не дают, пока не лежат в Accessory Bag */
@@ -216,6 +245,7 @@ export function accessoryRules(ctx, add) {
   const nextMs = MP_MILESTONES.find(x => x > mp);
 
   putInBag(ctx, add, acc);
+  takeFree(ctx, add, acc);
   let shop = { cheap: [], dear: [], recombs: [], waiting: [] };
   // Ironman, Stranded, Bingo: аксессуары не купить — порядок по тому, что проще добыть (NPC → крафт → дроп), а не по цене AH
   if (!ctx.market && acc?.missing?.length) noMarketAccessories(ctx, add, acc, mp, nextMs);
@@ -224,9 +254,11 @@ export function accessoryRules(ctx, add) {
     // Иначе в один шаг попадали аксессуары по 100+ млн за 1 AP, и «главным» становилась покупка на миллиарды.
     const cheapLimit = Math.max(CHEAP_MP_COINS, Math.min(CHEAP_MP_COINS * 2, (ctx.liquid || 0) * 0.005));
     shop = apShopping(ctx, acc, nextMs ? nextMs - mp : 50, cheapLimit);
-    const { cheap, dear, waiting } = shop;
+    const { cheap, dear, waiting } = shop, noLots = waiting.filter(s => !s.wait), away = waiting.filter(s => s.wait);
     const sum = list => ({ gain: list.reduce((g, s) => g + s.gain, 0), cost: list.reduce((c, s) => c + s.pay, 0) });
-    const line = s => ru`${s.name} — +${s.gain} AP, ${s.slot ? ru`~${fmtCoins(s.cost - s.slot)} и слот в сумке ~${fmtCoins(s.slot)}` : tx`~${fmtCoins(s.cost)}`} (${fmtCoins(s.cost / s.gain)} за 1 AP)${s.from ? ru`, апгрейд из ${s.from} (доплата за вычетом старой версии)` : ''}`;
+    const line = s => (s.slots
+      ? ru`${s.name} — +${s.gain} AP, подарок за 5-ю покупку у Jacobus: докупи ещё ${s.slots} слотов в сумке за ~${fmtCoins(s.cost)}`
+      : ru`${s.name} — +${s.gain} AP, ${s.slot ? ru`~${fmtCoins(s.cost - s.slot)} и слот в сумке ~${fmtCoins(s.slot)}` : tx`~${fmtCoins(s.cost)}`} (${fmtCoins(s.cost / s.gain)} за 1 AP)${s.at === 'npc' ? ru`, у NPC ${s.npc}` : s.at !== 'craft' ? '' : s.forge ? ru`, сделай в Forge: ${s.parts}` : ru`, скрафти: ${s.parts}`}${s.from && s.at !== 'craft' ? ru`, апгрейд из ${s.from} (доплата за вычетом старой версии)` : ''}`);
     // старшая версия своего аксессуара ложится на его место
     const places = list => list.filter(s => s.kind === 'buy').length;
     if (cheap.length) {
@@ -238,11 +270,12 @@ export function accessoryRules(ctx, add) {
       add({
         id: 'mp-cheap', cat: 'Аксессуары и Accessory Power', priority: 88, effort: 'минуты, нужны монеты',
         title: now.length
-          ? ru`Докупи ${now.length} ${plural(now.length, 'выгодный аксессуар', 'выгодных аксессуара', 'выгодных аксессуаров')} по карману: +${gain} AP за ~${fmtCoins(cost)}`
+          ? ru`${now.some(s => s.at === 'craft') ? 'Докупи или скрафти' : 'Докупи'} ${now.length} ${plural(now.length, 'выгодный аксессуар', 'выгодных аксессуара', 'выгодных аксессуаров')} по карману: +${gain} AP за ~${fmtCoins(cost)}`
           : ru`Выгодные аксессуары, когда появятся деньги: +${gain} AP за ~${fmtCoins(cost)}`,
         why: ru`Сейчас ${fmtNum(mp)} AP${nextMs ? ru`, до ${nextMs} не хватает ${nextMs - mp}` : ''}. Чем больше Accessory Power, тем больше статов даёт выбранная Power.`,
         how: [...list.map(line), rest ? ru`Потом, когда появятся деньги: ещё ${later.length} шт., +${rest.gain} AP за ~${fmtCoins(rest.cost)}` : null,
-          waiting.length ? ru`Сейчас нет лотов на аукционе, загляни позже: ${waiting.map(s => tx`${s.name} (~${fmtCoins(s.cost)})`).join(', ')}` : null,
+          noLots.length ? ru`Сейчас нет лотов на аукционе, загляни позже: ${noLots.map(s => tx`${s.name} (~${fmtCoins(s.cost)})`).join(', ')}` : null,
+          away.length ? waitLine(away) : null,
           bagNote(m, acc.count, places(list))].filter(Boolean),
         items: list.map(s => s.target || s.id),
         cost: cost || undefined,
@@ -301,7 +334,7 @@ function powerSteps(ctx, add, mp, shopping = []) {
     });
   }
   if (stone) {
-    const hint = !ctx.market && ctx.obtain(stone.stone);
+    const hint = !ctx.market && ctx.obtain(stone.stone, STONES_PER_POWER);
     // на те же деньги аксессуары из шага выше дают больше — Power после них
     const more = stone.cost && shopping.length ? apGain({ ...m, magicalPower: mp }, ctx.kit?.(), shopping.reduce((g, s) => g + s.gain, 0)) : null;
     const after = more && more[choice.goal] / shopping.reduce((c, s) => c + s.pay, 0) > stone[choice.goal] / stone.cost;

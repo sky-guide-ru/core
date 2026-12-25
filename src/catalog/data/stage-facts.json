@@ -102,12 +102,17 @@
  "FLEX_HELMET": {
   "stage": "late",
   "hours": 1,
-  "how": "Rift, Barrier Street: ставка, побеждают лучшие"
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 15"
  },
  "PUNCHCARD_ARTIFACT": {
   "stage": "late",
   "hours": 1,
-  "how": "Rift, Barrier Street: ставка, побеждают лучшие"
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 25"
+ },
+ "RIFT_PRISM": {
+  "stage": "late",
+  "hours": 1,
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 25"
  },
  "BETRAYAL_HEAD": {
   "stage": "early",
@@ -1281,6 +1286,12 @@
   "none": "legacy",
   "how": "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)"
  },
+ "HEGEMONY_ARTIFACT": {
+  "$src": "вики Hegemony Artifact и Dark Auction (сверено 2026-12-25): с 7.12.2026 в обычном Dark Auction, ставка от 100 млн, в раундах 1, 3 и 4 по 1%. Этап — по цене: от 100 млн — Endgame",
+  "stage": "endgame",
+  "hours": 1,
+  "how": "Dark Auction, ставка от 100M"
+ },
  "ENCHANTED_BOOK_BUNDLE_VICIOUS": {
   "none": "legacy",
   "how": "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)"
@@ -2283,7 +2294,7 @@
  "FOUR_LEAF_CLOVER": {
   "stage": "endgame",
   "hours": 1,
-  "how": "Shen's Auction: выигрывают 40 самых высоких ставок"
+  "how": "Shen's Auction, вход с Museum Milestone 10: ставка монетами, выигрывают 40 самых высоких (на Ironman — вдвое меньше)"
  },
  "$comment-1224": "Сверено с вики 24.12.2026: страница Admin-only (Admin Rank Items — admin, Exclusive Items — unreleased), категории Legacy items, Unobtainable items, Century Raffle items; способы — со страниц самих вещей. Вышла вещь из этого списка — убрать её факт, иначе этапа у неё не будет.",
  "TITAN_HELMET": {

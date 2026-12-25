@@ -4,7 +4,6 @@
  " У тебя {0}{1}. {2}": " You have {0}{1}. {2}",
  ", свободно {0}": ", {0} unspent",
  "Это бесплатные статы: очки вкладывают у Maxwell в Stats Tuning.": "These are free stats: spend the points at Maxwell under Stats Tuning.",
- "Без камней доступны: {0}. Часть открывается с Combat 15. Powers из камней обычно сильнее.": "Available without stones: {0}. Some unlock at Combat 15. Powers from stones are usually stronger.",
  "Открой Power {0}": "Unlock Power {0}",
  " У тебя {0}{1}.{2}": " You have {0}{1}.{2}",
  " Раскладки под твоё оружие — ниже.": " Layouts for your weapon are below.",
@@ -23,5 +22,8 @@
  "Сверено с вики 25.12.2026.": "Checked against the wiki on Dec 25, 2026.",
  "Возьми Power {0}": "Pick Power {0}",
  "Из открытых она сильнее всех: {0}. Смена бесплатная.": "It is the strongest of your unlocked Powers: {0}. Switching is free.",
- "{0}: {1}. Нужно {2} {3}{4}.": "{0}: {1}. Needs {2} {3}{4}."
+ "{0}: {1}. Нужно {2} {3}{4}.": "{0}: {1}. Needs {2} {3}{4}.",
+ " Сейчас выбрана {0}: её статов на сайте ещё нет, поэтому сравнения с ней нет.": " {0} is selected now: the site doesn't have its stats yet, so there is no comparison with it.",
+ "Эти Powers бесплатные, камни не нужны.{0}": "These Powers are free, no stones needed.{0}",
+ " {0} — с Combat {1}.": " {0}: from Combat {1}."
 }

@@ -3,6 +3,7 @@
 import { profileMode } from '../lib/profile-mode.js';
 import F from './data/feature-facts.json' with { type: 'json' };
 import { SLAYER_KEY_BY_BOSS } from './bosses.js';
+import { tx } from '../../i18n/msg.js';
 
 // Куда режим пускает игрока (data/feature-facts.json → modeAccess, вики Stranded): Stranded живёт только на Private Island и в Garden
 const ACCESS = F.modeAccess || {};
@@ -105,7 +106,7 @@ const SURE = (s, a) => !['found', 'hunt', 'fishing'].includes(s.kind) || !a?.van
 export function sourceOpen(s, cat, gameMode) {
   const a = ACCESS[profileMode(gameMode).id];
   if (!a || !s) return true;
-  if (a.sources?.includes(s.kind)) return false;
+  if (a.sources?.includes(s.kind === 'hunt' && s.method === 'kuudra' ? 'kuudra_chest' : s.kind)) return false;
   const w = s.where ? String(s.where) : '';
   if (s.kind === 'lore') { const pl = ACCESS.lore?.[w]; return !pl || !placeClosed(pl, gameMode); }
   if (s.kind === 'obtainment' && s.text) {
@@ -113,9 +114,9 @@ export function sourceOpen(s, cat, gameMode) {
   }
   if (w.startsWith('event:')) return !placeClosed(w, gameMode);
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
-  // дроп с моба своего острова: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
+  // дроп с моба своего острова и охота на него: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
-  if (s.kind === 'drop' && s.by && !s.modes) {
+  if ((s.kind === 'drop' || s.kind === 'hunt') && s.by && !s.modes) {
     // моб обычного острова, который в режиме живёт и на своём острове (Stranded: Soul of the Alpha, Voidling Extremist — вики Stranded/Mobs)
     if (a.mobs?.ids?.includes(s.by)) return true;
     // босс Slayer: квест у Maddox (на Stranded — через Island NPCs), босс приходит туда, где игрок бьёт мобов (feature-facts slayers)
@@ -278,8 +279,12 @@ const EVENT_TEXT = [
   [/Mining Fiesta/i, 'Mining Fiesta'], [/during December|Winter Island|Season of Jerry/i, 'Season of Jerry'], [/Grand Feast/i, 'Grand Feast'],
   [/Traveling Zoo/i, 'Traveling Zoo'], [/Year of the|Anniversary|Hoppity'?s Hunt/i, 'событие года'],
 ];
-const EVENT_ID = { traveling_zoo: 'Traveling Zoo', spooky_festival: 'Spooky Festival', spooky: 'Spooky Festival', grand_feast: 'Grand Feast', hoppity: "Hoppity's Hunt", fishing_festival: 'Fishing Festival', mining_fiesta: 'Mining Fiesta', diana: 'Mythological Ritual', jerry: 'Season of Jerry', winter: 'Season of Jerry' };
-const evName = id => EVENT_ID[id] || String(id).replace(/_/g, ' ').replace(/(^| )\w/g, c => c.toUpperCase());
+const EVENT_ID = { traveling_zoo: 'Traveling Zoo', spooky_festival: 'Spooky Festival', spooky: 'Spooky Festival', grand_feast: 'Grand Feast', hoppity: "Hoppity's Hunt", fishing_festival: 'Fishing Festival', mining_fiesta: 'Mining Fiesta', diana: 'Mythological Ritual', jerry: 'Season of Jerry', winter: 'Season of Jerry',
+  new_year_celebration: 'New Year Celebration', jerry_workshop: "Jerry's Workshop", december: 'December', stock_exchange: 'Stock Exchange у мэра Diaz' };
+/** Название события по id справочника (where event:*) */
+export const eventName = id => EVENT_ID[id] || String(id).replace(/_/g, ' ').replace(/(^| )\w/g, c => c.toUpperCase());
+/** Подпись «когда это бывает»: «только в Spooky Festival» */
+export const onlyIn = id => (id === 'december' ? 'только в реальном декабре' : tx`только в ${eventName(id)}`);
 /**
  * @param {object} s способ получения из справочника
  * @returns {string|null} название события, вне которого способ не работает
@@ -288,9 +293,9 @@ export function eventOf(s) {
   if (!s) return null;
   // Dark Auction и Jacob's Contest идут каждый час-два: это расписание, а не событие, которого ждут неделями
   const often = id => /^(dark_auction|jacob)/.test(id);
-  if (String(s.where || '').startsWith('event:')) return often(s.where.slice(6)) ? null : evName(s.where.slice(6));
+  if (String(s.where || '').startsWith('event:')) return often(s.where.slice(6)) ? null : eventName(s.where.slice(6));
   const ref = (s.refs || []).find(r => r.kind === 'event' && !often(String(r.id)));
-  if (ref) return evName(ref.id);
+  if (ref) return eventName(ref.id);
   const t = `${s.text || ''} ${s.condition || ''}`;
   for (const [re, name] of EVENT_TEXT) if (re.test(t)) return name;
   return null;
