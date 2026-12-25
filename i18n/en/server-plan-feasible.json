@@ -22,6 +22,7 @@
  "{0} появляется только {1}": "{0} only appears {1}",
  "в режиме {0} этого не добыть: все способы — там, куда режим не пускает": "can't be obtained in {0} mode: every way is somewhere the mode doesn't allow",
  "в режиме {0} сюда не попасть": "can't go here in {0} mode",
+ "в режиме {0} способ не проверен: известные места — там, куда режим не пускает": "the way is not verified in {0} mode: the known places are where the mode can't go",
  "вход стоит ~{0} монет, сейчас столько нет": "entry costs ~{0} coins, you don't have that much now",
  "купить — ~{0} монет, сейчас столько нет (при стиле «фармить» это шаг: вещь можно добыть самому)": "buying costs ~{0} coins, you don't have that much now (with the \"farm\" style this is a step: you can get the item yourself)",
  "{0}; купить — ~{1} монет, сейчас столько нет": "{0}; buying costs ~{1} coins, you don't have that much now",

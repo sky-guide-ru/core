@@ -16,10 +16,9 @@ export const NEWS = [
   {
     id: '2026-12-25-slayer-damage', date: '2026-12-25', kind: 'fix', title: 'Гайды Slayer: урон считается точнее',
     items: [
-      'Исправлена ошибка: бонус оружия против своего босса, бонусы сета и питомца занижались или терялись.',
-      'В [наборе для боя](guides/slayer-zombie#wear) у каждого босса своё оружие, у Inferno Demonlord — пара кинжалов.',
-      'Бой дольше 3–4 минут отмечен как непосильный: босс исчезает, и квест провален.',
-      '[План](roadmap) и гайды одинаково оценивают, по силам ли следующий тир Slayer.',
+      'Исправлена ошибка: бонусы оружия, сета и питомца против босса занижались или терялись.',
+      '[Что надеть](guides/slayer-zombie#wear): оружие и сет под каждого босса, у Inferno Demonlord — пара кинжалов.',
+      'Видно, хватит ли времени: Revenant и Tarantula исчезают через 3 минуты, Sven и Voidgloom — через 4.',
     ],
   },
   {
@@ -27,6 +26,35 @@ export const NEWS = [
     items: [
       'Статы на [Обзоре](overview) учитывают вещь на питомце: Minos Relic, Antique Remedies, Crochet Tiger Plushie и другие.',
       'Урон луков в [гайдах Slayer](guides/slayer-spider): исправлена ошибка, из-за которой Attack Speed засчитывался дважды.',
+    ],
+  },
+  {
+    id: '2026-12-25-where', date: '2026-12-25', kind: 'better', title: '«Где взять» для редких вещей',
+    items: [
+      "На Ironman в [плане](roadmap) у вещей Shen's Auction, Garden и Rift указано, где их взять.",
+    ],
+  },
+  {
+    id: '2026-12-25-kat-start', date: '2026-12-25', kind: 'better', title: 'Kat: с какой редкости начать',
+    items: [
+      'Ступени Kat в [вики](wiki): цена каждой, время ожидания и что уже есть в запасах.',
+      'Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.',
+      'Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.',
+      'У Megalodon Epic указано, где взять: Common с Great White Shark и Kat.',
+    ],
+  },
+  {
+    id: '2026-12-25-stranded-obtain', date: '2026-12-25', kind: 'fix', title: 'Stranded: «Как получить» без закрытых мест',
+    items: [
+      'Cobblestone, Coal, Leather и другие вещи коллекций в [вики](wiki) — со своего острова.',
+      'Мобы и NPC — на своём острове: Soul of the Alpha в Birch Forest Biome, Maddox — через Island NPCs.',
+      'Обмен у жителей назван раньше крафта: Desert Island — за 25 Emerald, без Cactus V.',
+    ],
+  },
+  {
+    id: '2026-12-25-upgraded', date: '2026-12-25', kind: 'fix', title: 'План засчитывает улучшенные вещи',
+    items: [
+      'Шаг [плана](roadmap) засчитан, если вещь уже улучшена: Figstone Splitter закрывает Fig Hew.',
     ],
   },
   {

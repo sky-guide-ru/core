@@ -12,6 +12,8 @@ import { collTier } from '../../../collections/index.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { methodTier, expectedPerHour } from '../../../market/methods.js';
 import { placeClosed, sourcesFor, npcMenu } from '../../../catalog/modes.js';
+// порядок способов без рынка: купить у NPC, скрафтить, Forge, выбить или добыть на своём острове, обменять, остальное
+import { EASE } from '../../../lib/npc-shop.js';
 import { itemPath } from '../../../plan/feasible.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
 // Какой предмет дать питомцу и где его взять — таблицы гайда Taming (guides/taming.js), а не своя копия
@@ -45,8 +47,6 @@ export function bestPowerForMelee(m, base) {
   return best;
 }
 
-// Порядок способов без рынка: купить у NPC, скрафтить, сделать в Forge, выбить, обменять, остальное
-const EASE = { npc: 0, craft: 1, forge: 2, drop: 3, shop: 4, other: 5 };
 
 /** Аксессуары для Ironman, Stranded и Bingo: что проще всего добыть, с подсказкой где. */
 function noMarketAccessories(ctx, add, acc, mp, nextMs) {
@@ -328,7 +328,7 @@ export function petRules(ctx, add) {
     const gl = m.extras?.view?.gardenLevel;
     const garden = Number(typeof gl === 'object' ? gl?.level : gl) || 0;
     // предмет, который режим профиля не даёт добыть (все способы — в закрытых местах), не советуем
-    const open = id => { if (ctx.market || !cat?.items) return true; const g = sourcesFor(id, cat, m.gameMode); return g.sources.length > 0 || !g.closed; };
+    const open = id => { if (ctx.market || !cat?.items) return true; const g = sourcesFor(id, cat, m.gameMode); return g.sources.length > 0 || !g.closed || g.unsure > 0; };
     const pick = growing ? growthBoostFor(type).id : petItemFor(active, type, { garden }).find(open);
     const info = pick && petItemInfo(pick);
     // на максимуме Growth Boost бесполезен: если под занятие питомца предмета нет (у таких в таблице нет what), шага нет

@@ -2,6 +2,7 @@
 // Вещи хранят только свои способы получения; что из них доступно, решает фильтр по режиму профиля (game_mode из API).
 import { profileMode } from '../lib/profile-mode.js';
 import F from './data/feature-facts.json' with { type: 'json' };
+import { SLAYER_KEY_BY_BOSS } from './bosses.js';
 
 // Куда режим пускает игрока (data/feature-facts.json → modeAccess, вики Stranded): Stranded живёт только на Private Island и в Garden
 const ACCESS = F.modeAccess || {};
@@ -53,6 +54,47 @@ export function placeOf(id) {
   return null;
 }
 
+/** Ключ слеера по id босса из справочника (REVENANT_HORROR_4_BOSS → zombie), иначе null */
+export function slayerOfMob(id) {
+  const m = /^([A-Z_]+?)_\d+_BOSS$/.exec(String(id || ''));
+  return (m && SLAYER_KEY_BY_BOSS[m[1]]) || null;
+}
+
+// NEU пишет разновидность через «-» (INK_SACK-3), справочник — через «:» (INK_SACK:3); пять вещей справочника и с «-» (COAL-1)
+const catKey = (id, cat) => (cat?.items?.[id] ? id : String(id || '').replace(/-(\d+)$/, ':$1'));
+
+/**
+ * Вещь, которую режим добывает на своём острове, хотя в справочнике у неё только способы других островов:
+ * коллекции Stranded по вики (feature-facts.json → modeAccess.<режим>.collections) и вещи «там же» (also: Flint, Egg).
+ * @param {{ nodes?: object }} [cat] справочник — для раздела коллекции (Farming, Mining, Combat…)
+ * @returns {{ coll: string|null, how: string|null, skill: string|null }|null} coll — вещь коллекции (своя или та, с которой добывается)
+ */
+export function ownWay(id, gameMode, cat) {
+  const c = ACCESS[profileMode(gameMode).id]?.collections;
+  if (!c || !id) return null;
+  const key = catKey(id, cat);
+  const al = c.ids?.includes(key) ? null : c.also?.[key];
+  const coll = al ? al.from || null : c.ids?.includes(key) ? key : null;
+  if (!coll && !al) return null;
+  // how — как добыть, если «на своём острове» мало: у вещи не из коллекции (also) и у вещи коллекции (how: Cactus — с Desert Island)
+  return { coll, how: al?.how || (coll === key ? c.how?.[key] : null) || null, skill: (coll && cat?.nodes?.[`collection:${coll}:1`]?.category) || null };
+}
+
+/**
+ * Где и когда в режиме появляется моб закрытого острова: моб обычного острова на своём (End Biome, вместо Spider с Combat 5 —
+ * feature-facts modeAccess.<режим>.mobs.spawn) или морское существо, которое ловится только в своё событие (Season of Jerry — seaSeason)
+ */
+export function spawnOf(mob, gameMode, cat) {
+  const a = ACCESS[profileMode(gameMode).id];
+  const n = cat?.nodes?.[`mob:${mob}`];
+  return a?.mobs?.spawn?.[mob] || (n?.fishingXp > 0 && a?.seaSeason?.[n.island || n.panorama]) || null;
+}
+
+// Закрыт ли способ наверняка. Добыча на месте (found, hunt) и рыбалка на «обычных» закрытых островах (Hub, The Barn, The Park…) — нет:
+// это вещи Minecraft (листва, цветы, Milk Bucket), на своём острове они бывают тоже, справочник по вещам этого не знает
+// (feature-facts.json → modeAccess.<режим>.vanilla). Особые места (Rift, Dwarven Mines, Crystal Hollows, Galatea) — наверняка
+const SURE = (s, a) => !['found', 'hunt', 'fishing'].includes(s.kind) || !a?.vanilla?.islands?.includes(String(s.where || '').replace(/^island:/, ''));
+
 /**
  * Работает ли способ получения там, куда пускает режим: Forge и сундуки Dungeons/Kuudra у Stranded закрыты,
  * находки и охота — по своему острову, магазин NPC — если NPC стоит на открытом острове или вызывается через Island NPCs.
@@ -70,27 +112,76 @@ export function sourceOpen(s, cat, gameMode) {
     for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) if (k[0] !== '$' && s.text.includes(k) && placeClosed(pl, gameMode)) return false;
   }
   if (w.startsWith('event:')) return !placeClosed(w, gameMode);
-  // материалы, которые в режиме растут и копаются на своём острове: брёвна, Seeds, Cobblestone (вики Stranded/Collections)
-  if (s.kind === 'found' && a.own?.ids?.includes(s.output)) return true;
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
   // дроп с моба своего острова: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
   if (s.kind === 'drop' && s.by && !s.modes) {
-    // моб обычного острова, который в режиме живёт и на своём острове (Stranded: Ice Walker в Taiga Biome — вики Stranded/Mobs)
+    // моб обычного острова, который в режиме живёт и на своём острове (Stranded: Soul of the Alpha, Voidling Extremist — вики Stranded/Mobs)
     if (a.mobs?.ids?.includes(s.by)) return true;
-    // боссов Slayer бьют на своём острове: Maddox вызывается через Island NPCs
-    if (a.slayers?.bosses?.some(b => s.by.startsWith(`${b}_`))) return true;
+    // босс Slayer: квест у Maddox (на Stranded — через Island NPCs), босс приходит туда, где игрок бьёт мобов (feature-facts slayers)
+    const sk = slayerOfMob(s.by);
+    if (sk && a.slayers?.ids?.includes(sk)) return true;
     const mob = cat?.nodes?.[`mob:${s.by}`], isl = mob?.island || mob?.panorama;
     // моб события (Griffin Burrows — только в Mythological Ritual): место — само событие
     const ev = (mob?.zones || []).map(z => ACCESS.zones?.[z]).find(Boolean);
     if (ev && placeClosed(ev, gameMode)) return false;
-    if (isl && !(mob.fishingXp > 0) && cat.nodes[`island:${isl}`]) return !placeClosed(`island:${isl}`, gameMode);
+    // но не всех: морских существ Backwater Bayou и Galatea и существ Hotspot Stranded не ловит (feature-facts.json modeAccess.island.seaClosed)
+    if (mob?.fishingXp > 0 && (mob.fishing?.areas || []).some(x => a.seaClosed?.areas?.includes(x))) return false;
+    if (isl && mob.fishingXp > 0) return !a.seaClosed?.islands?.includes(isl);
+    if (isl && cat.nodes[`island:${isl}`]) return !placeClosed(`island:${isl}`, gameMode);
   }
   if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by) {
     const npc = cat?.nodes?.[`npc:${s.by}`];
     if (npc?.island && !npc.strandedMenu) return !placeClosed(`island:${npc.island}`, gameMode);
   }
   return true;
+}
+
+/**
+ * Насколько моб дропа «свой» для режима: 0 — моб самого режима (дроп со страниц Stranded вики, modes), 1 — моб обычного острова,
+ * который живёт и на своём (modeAccess.<режим>.mobs), моб острова, куда режим и так пускает (Slime и Slimey Slime на Private Island —
+ * вики Slime_(Private_Island), Stranded/Mobs), или босс Slayer, 2 — остальные. Без этого моб закрытого места с шансом
+ * больше обгонял своего (Glacite Jewel: Glacite Caver из Glacite Mineshaft раньше Glacite Walker)
+ * @param {{ nodes?: object }} [cat] справочник — для острова моба (без него моб своего острова считается чужим)
+ */
+export function nativeRank(s, gameMode, cat) {
+  if (s?.modes) return 0;
+  const a = ACCESS[profileMode(gameMode).id], sk = s?.by ? slayerOfMob(s.by) : null;
+  // морские существа с местом «Private Island» — существа событий (Spooky Festival, Fishing Festival): не «свои», их место не остров
+  const n = cat?.nodes?.[`mob:${s?.by}`], home = n && !n.fishing && !(n.fishingXp > 0) && a?.islands?.includes(n.island || n.panorama);
+  return a?.mobs?.ids?.includes(s?.by) || (sk && a?.slayers?.ids?.includes(sk)) || home ? 1 : 2;
+}
+
+/**
+ * Насколько моб «сам приходит» в режиме (feature-facts modeAccess.<режим>.mobs, вики Stranded/Mobs): 0 — появляется сам,
+ * 1 — только вместо другого моба (Rain Slime — вместо Slime в дождь), 2 — только на поставленном блоке или из яйца
+ * (Emerald Slime — на Block of Emerald). При равном шансе «где взять» называет первым того, кто приходит сам.
+ */
+export function spawnCost(mob, gameMode) {
+  const m = ACCESS[profileMode(gameMode).id]?.mobs;
+  return m?.placed?.includes(mob) ? 2 : m?.instead?.includes(mob) ? 1 : 0;
+}
+
+/** Способ из фактов справочника (stage-facts how), который сборка ставит вещи без других способов: Megalodon Epic, Guardian Common */
+export function factWay(id, cat) {
+  return (cat?.items?.[catKey(id, cat)]?.sources || []).map(sid => cat.sources?.[sid]).find(s => s?.kind === 'obtainment' && s.from === 'facts') || null;
+}
+
+/** Сколько Emerald надо обменять с жителем Stranded, чтобы он дорос до уровня (вики Stranded#Villager_Leveling), или null */
+export function villagerLevelEmeralds(level, gameMode = 'island') {
+  return ACCESS[profileMode(gameMode).id]?.villagerTrades?.levelEmeralds?.[level] ?? null;
+}
+
+/**
+ * Способы режима, в которых справочник сам не уверен (s.unsure: питомец редкостью выше Common со страниц мобов Stranded,
+ * а с 0.28 он падает только Common — pet-facts.json commonOnly): sourcesFor не считает их открытыми, «где взять» называет с оговоркой.
+ * У Common такого питомца — те же способы его редкостей выше: с тех мобов с 0.28, вероятно, падает Common, но это не проверено
+ */
+export function doubtful(id0, cat, gameMode) {
+  const m = profileMode(gameMode), id = catKey(id0, cat);
+  const of = k => (cat?.items?.[k]?.sources || []).map(sid => cat.sources[sid]).filter(s => s?.unsure && (!s.modes || s.modes.includes(m.id)));
+  const own = of(id), [pet, r] = String(id).split(';');
+  return own.length || r !== '0' ? own : [1, 2, 3, 4, 5].flatMap(x => of(`${pet};${x}`));
 }
 
 /** Способы получения, которые не зависят от рынка игроков (Bazaar, аукцион, обмен) */
@@ -101,23 +192,42 @@ export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop
  * @param {string} id
  * @param {{ items: object, sources: object }} cat
  * @param {string} [gameMode] game_mode профиля: undefined/'normal', 'ironman', 'island' (Stranded), 'bingo'
- * @returns {{ mode: string, market: boolean, sources: object[], closed: number, obtainable: boolean }}
+ * @returns {{ mode: string, market: boolean, sources: object[], closed: number, unsure: number, obtainable: boolean }}
+ *   unsure — сколько из закрытых способов отпало не наверняка (добыча на чужом острове, способ с пометкой unsure)
  */
-export function sourcesFor(id, cat, gameMode, seen = new Set()) {
+export function sourcesFor(id0, cat, gameMode, seen = new Set()) {
   const m = profileMode(gameMode);
+  const id = catKey(id0, cat);
   const card = cat.items[id];
-  if (!card) return { mode: m.id, market: m.market, sources: [], obtainable: false };
+  if (!card) return { mode: m.id, market: m.market, sources: [], closed: 0, unsure: 0, obtainable: false };
   // modes у способа — только эти режимы (дроп мобов Stranded: modes ['island'])
   const own = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
   // Kat поднимает редкость питомца, который уже есть: без рынка способ открыт, только если в режиме добыть сам питомец редкостью ниже
   // (Spirit Pet на Stranded: Epic — только из Dungeons, значит и Legendary у Kat не получить)
   seen.add(id);
-  const katOk = s => m.market || !s.inputs?.[0]?.id || (!seen.has(s.inputs[0].id) && sourcesFor(s.inputs[0].id, cat, m.id, seen).sources.length > 0);
-  const sources = own.filter(s => sourceOpen(s, cat, m.id) && (s.kind !== 'kat' || katOk(s)));
+  // питомец ниже закрыт не наверняка (unsure) — и ступень Kat от него закрыта не наверняка
+  const below = new Map();
+  const katOk = s => {
+    if (m.market || !s.inputs?.[0]?.id) return true;
+    if (seen.has(s.inputs[0].id)) return false;
+    const g = sourcesFor(s.inputs[0].id, cat, m.id, seen);
+    below.set(s, g);
+    return g.sources.length > 0;
+  };
+  // способ, в котором справочник сам не уверен (s.unsure: питомец редкостью выше Common со страниц Stranded — с 0.28 питомцы падают
+  // Common, catalog/build.js), открытым не считается, но и «не добыть» по нему не скажешь — он в unsure
+  const sources = own.filter(s => !s.unsure && sourceOpen(s, cat, m.id) && (s.kind !== 'kat' || katOk(s)));
+  const shut = own.filter(s => !sources.includes(s));
+  // своя добыча режима по фактам (коллекции Stranded по вики): способ «на своём острове», которого в источниках справочника нет
+  const ow = ownWay(id, m.id, cat);
+  if (ow) sources.push({ id: `own:${id}`, kind: 'found', output: id, count: 1, where: 'dynamic', modes: [m.id], from: 'facts', own: ow });
   // В обычном профиле вещь можно ещё и купить, если её разрешено продавать на аукционе или Bazaar
   const buyable = m.market && !card.flags?.soulbound && !card.flags?.noAuction;
-  // closed — сколько способов отпало из-за места (Stranded: Forge, сундуки Dungeons, NPC других островов)
-  return { mode: m.id, market: m.market, sources, closed: own.length - sources.length, obtainable: sources.length > 0 || buyable };
+  // closed — сколько способов отпало из-за места (Stranded: Forge, сундуки Dungeons, NPC других островов);
+  // unsure — из них отпавших не наверняка (добыча и рыбалка на чужом острове): «не добыть» по ним не скажешь
+  // Common питомца, чья редкость выше по вики Stranded падает с мобов своего острова (doubtful), — тоже не «не добыть»
+  const doubt = !sources.length && !m.market && /;0$/.test(id) && doubtful(id, cat, m.id).length ? 1 : 0;
+  return { mode: m.id, market: m.market, sources, closed: shut.length, unsure: shut.filter(s => s.unsure || !SURE(s, ACCESS[m.id]) || below.get(s)?.unsure > 0).length + doubt, obtainable: sources.length > 0 || buyable };
 }
 
 const SHUT = new WeakMap(); // справочник → режим → Map(вещь → из-за чего её не добыть)
@@ -130,7 +240,9 @@ function shutMap(cat, mode) {
     const got = sourcesFor(id, cat, mode), real = got.sources.filter(s => s.kind !== 'obtainment');
     // текст «как получить» рядом с закрытыми способами только пересказывает их: путь им не открыт
     ways.set(id, real.length ? real : got.closed > 0 ? [] : got.sources);
-    if (!ways.get(id).length && !(got.closed > 0)) open.add(id); // способов справочник не знает — это не «не добыть»
+    // способов справочник не знает — это не «не добыть»; способ закрыт не наверняка (unsure: добыча на чужом острове из вещей Minecraft,
+    // питомец 0.28 со страниц Stranded) — тоже
+    if (!ways.get(id).length && (!(got.closed > 0) || got.unsure > 0)) open.add(id);
   }
   const free = i => !i?.id || !ways.has(i.id) || open.has(i.id);
   for (let more = true; more;) {

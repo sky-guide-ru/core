@@ -89,16 +89,16 @@ Ironman, Stranded и Bingo — режим аккаунта (`game_mode`), а н�
 
 Читают advisor («Что делать»), гайды (Dungeons, Combat, Kuudra, Equipment) и «Заработок». Решения (какой шаг предложить, какая роль у игрока, порядок при равенстве) остаются в `advisor/` и `guides/`. Новый сет, класс или ступень — сюда, сверив с вики; в `advisor/` и `guides/` факты не вписывать.
 
-## Бонусы боя: чары, сеты, питомцы (с 0.5.138)
+## Бонусы боя: чары, сеты, питомцы (с 0.5.140)
 
 Прибавки, которых нет в строках статов вещи («+100% урона по Endermen», «раз в 3 удара», «Defense не выше 300»). Факты — в данных справочника, у каждого `src` со ссылкой на вики:
 
 - `data/gear-enchant-facts.json` → `damage`: проценты чар на урон (против типа моба, по Health цели, раз в N ударов);
-- `data/armor-facts.json` → `combat`: бонусы сетов и отдельных частей, стаки Crimson и Terror;
+- `data/armor-facts.json` → `combat`: бонусы сетов и отдельных частей, стаки Crimson и Terror, `use` — что игрок включает сам;
 - `data/pet-facts.json` → `combat` (перки питомцев, числа берутся из `petnums` NEU) и `heldItems` (вещи на питомце);
-- `data/slayer-facts.json`: `timeLimit` — через сколько секунд босс исчезает.
+- `data/slayer-facts.json` → `damage`: `timeLimit` — через сколько секунд босс исчезает, `levels` — уровни босса, `immune` и `windows` — когда урон по нему не идёт.
 
-`combat-effects.js` превращает надетое в список прибавок (`armorEffects`, `reforgeEffects`, `petEffects`, `enchantDamage`); тексты способностей reforge читает из NEU. Складывает их `applyEffects` (`calc/stats.js`): статы → проценты вместе → потолки → стат из стата; урон считает `calc/damage.js` по вики (Damage Calculation): чары, Combat, сеты и перки складываются, бонус оружия против типа моба и `times` множат.
+`combat-effects.js` превращает надетое в список прибавок (`armorEffects`, `reforgeEffects`, `petEffects`, `enchantDamage`); тексты способностей reforge читает из NEU. Складывает их `applyEffects` (`calc/stats.js`): статы → проценты вместе → «стат из стата» и потолки → статы против типа моба (проценты их не растят); урон считает `calc/damage.js` по вики (Damage Calculation): чары, Combat, сеты и перки складываются, бонус оружия против типа моба и `times` множат.
 Что действует только в бою (`fight`, `vs`, стаки, доля времени), в лист статов не идёт. Новый сет, чара или перк — сюда; `if (id === …)` в `calc/` не писать. Чего не считаем, перечислено в `_about` каждого раздела.
 
 ## Достать факт из справочника (`npm run fact`)

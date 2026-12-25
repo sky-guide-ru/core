@@ -274,12 +274,19 @@ test('обмены у жителей Stranded: цена и уровень жит
   const added = src.find(x => x.kind === 'trade' && x.output === 'RECOMBOBULATOR_3000');
   assert.deepEqual(added.modes, ['island']);
   assert.equal(added.level, 5);
+  assert.equal(added.first, undefined, 'обмен не у каждого жителя — без пометки first');
+  // наверняка у первого вылеченного жителя — только Desert Island (вики Stranded); сборка переносит пометку в способ
+  assert.deepEqual(Object.keys(vt).filter(id => vt[id]?.first), ['DESERT_ISLAND']);
+  const di = [{ kind: 'trade', output: 'DESERT_ISLAND', inputs: [], modes: ['island'] }];
+  applyVillagerTrades(di, id => id, { DESERT_ISLAND: vt.DESERT_ISLAND });
+  assert.equal(di[0].first, true);
   // «где взять»: житель выше первого уровня назван
   const items = new Map([...ITEMS, ['ENCHANTED_EMERALD', item('ENCHANTED_EMERALD', { name: 'Enchanted Emerald' })]]);
   const cat = { ...CAT, items: { ...CAT.items, RECOMBOBULATOR_3000: { sources: ['trade:recomb'] } }, sources: { ...CAT.sources, 'trade:recomb': { kind: 'trade', inputs: [{ id: 'ENCHANTED_EMERALD', count: 10 }], modes: ['island'], level: 5 } } };
   const h = obtainHint(items, 'RECOMBOBULATOR_3000', { gameMode: 'island', cat });
   assert.match(h.text, /Enchanted Emerald ×10/);
-  assert.match(h.text, /житель 5-го уровня/);
+  // уровень в таблице вики — с какого обмен может появиться, и бывает он не у каждого жителя (вики Stranded/Trades/With_Emeralds)
+  assert.match(h.text, /бывает не у каждого жителя, с 5-го уровня/);
   assert.doesNotMatch(obtainHint(ITEMS, 'SKELETON_TALISMAN', { gameMode: 'island', cat: CAT }).text, /уровня/, 'житель первого уровня — без пометки');
 });
 

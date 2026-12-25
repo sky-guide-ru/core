@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { setCatalog } from '../src/plan/index.js';
-import { sourceOpen } from '../src/catalog/modes.js';
+import { sourceOpen, ownWay } from '../src/catalog/modes.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
 import { buildMap } from '../src/advisor/lib/map.js';
 import { GEAR_LADDERS } from '../src/catalog/gear.js';
@@ -39,9 +39,13 @@ const starter = GEAR_LADDERS.ladders.find(l => l.id === 'starter-armor');
 const step = (mode, sets) => { let s = null; ladderRules(ctxOf(mode, sets), x => { s = x; }, { ladders: [starter] }); return s; };
 
 test('способы получения: материалы и боссы Slayer своего острова открыты', () => {
-  // Cobblestone — из генератора, Seeds — с грядки в Garden, а место в справочнике — другой остров
-  assert.equal(sourceOpen({ kind: 'found', where: 'hub', output: 'COBBLESTONE' }, cat, 'island'), true);
-  assert.equal(sourceOpen({ kind: 'found', where: 'hub', output: 'SEEDS' }, cat, 'island'), true);
+  // Cobblestone — из генератора, Seeds — с грядки в Garden, а место в справочнике — другой остров: способ «на своём острове» даёт
+  // одно правило — коллекции Stranded (feature-facts modeAccess.island.collections, catalog/modes ownWay), а находка на Hub
+  // так и остаётся закрытой — иначе вид назвал бы игроку Stranded место, куда ему не попасть
+  assert.ok(ownWay('COBBLESTONE', 'island', cat));
+  assert.ok(ownWay('SEEDS', 'island', cat));
+  assert.equal(ownWay('COBBLESTONE', 'ironman', cat), null, 'вне Stranded своего правила нет');
+  assert.equal(sourceOpen({ kind: 'found', where: 'hub', output: 'COBBLESTONE' }, cat, 'island'), false);
   assert.equal(sourceOpen({ kind: 'found', where: 'combat_3', output: 'ENDER_STONE' }, cat, 'island'), false);
   // боссов Slayer бьют дома (Maddox — через Island NPCs), а Arachne живёт только в Spider's Den
   assert.equal(sourceOpen({ kind: 'drop', by: 'TARANTULA_BROODFATHER_4_BOSS' }, cat, 'island'), true);
