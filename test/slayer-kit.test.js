@@ -173,6 +173,41 @@ test('срок босса: пройденный тир и даже одна по
   near(solid[4].ttk, fresh[4].best.f.ttk * 240 / fresh[3].best.f.ttk, 1e-6);
 });
 
+test('Blaze: кинжалы, которых ещё нет, считаются с тем же, что вложено в своё оружие; без оружия в API — не считаются', () => {
+  const m = member({ slayers: { enderman: { level: 5, kills: { 3: 10 } }, blaze: { level: 3, kills: {} } } });
+  // Giant's Sword с книгами Potato (+20 Damage), Reforge (+50 Strength) и One For All (+500% Damage в лоре): One For All на кинжал не переносится
+  const own = { ...sword('GIANTS_SWORD', 3120, ['§7Strength: §c+150', '§7Crit Damage: §c+30%']), hpb: 10, enchants: { sharpness: 6 } };
+  m.inv.inventory = [own];
+  const items = new Map([['GIANTS_SWORD', sword('GIANTS_SWORD', 500, ['§7Strength: §c+100'])]]);
+  const [ashen, spirit] = slayerPlan(m, 'blaze', buildKit(m, { items }), [5, 25, 100, 500]).tiers[1].hypo.best.weapon.pair;
+  assert.deepEqual([ashen.damage, ashen.stats.strength, ashen.stats.crit_damage, ashen.enchants.sharpness], [90 + 20, 45 + 50, 15 + 30, 6]);
+  assert.deepEqual([spirit.damage, spirit.vs.infernal], [110, 0.5]);
+  const closed = { ...m, inv: { apiDisabled: true } };
+  assert.ok(slayerPlan(closed, 'blaze', buildKit(closed, {}), [5, 25, 100, 500]).tiers.every(t => !t.hypo));
+});
+
+test('план: Blaze T2 не потянуть и с парой кинжалов — сначала урон, пара потом; по силам — бери пару', () => {
+  const blaze = level => ({ level, maxLevel: 9, name: 'Inferno Demonlord', ru: 'Blaze', xp: 0, xpForNext: 1000, kills: { 1: 10 } });
+  const advice = (level, armor) => {
+    const m = member({ slayers: { enderman: { level: 7, maxLevel: 9, kills: { 3: 32, 4: 152 } }, blaze: blaze(level) } }), steps = [];
+    if (armor) m.inv.wardrobeSets[1].items = set('HOT_CRIMSON', armor);
+    slayerRules(makeCtx(m, null, null, { price: id => (/DAGGER/.test(id) ? 1e6 : 0) }), s => steps.push(s));
+    return steps.find(s => s.id === 'slayer-blaze');
+  };
+  assert.ok(advice(1).how.some(h => /T2 и с ними пока не потянуть: сначала подтяни урон, потом бери пару \(сейчас ~2 млн за оба\)/.test(h)));
+  const early = advice(3);
+  assert.match(early.title, /3 → 4: ~200 боссов T1$/);
+  assert.match(early.why, /T2 даёт в 5 раз больше опыта за босса, но и с парой кинжалов его пока не потянуть: не хватает урона\./);
+  assert.ok(early.how.includes('Для T2 сначала подтяни урон, потом бери Firedust Dagger и Twilight Dagger (сейчас ~2 млн)'), early.how.join('\n'));
+  const ready = advice(3, ['§7Health: §a+300', '§7Defense: §a+200', '§7Strength: §c+200', '§7Crit Damage: §c+200%', '§7Crit Chance: §c+20%']);
+  assert.match(ready.title, /^Возьми кинжалы/);
+  assert.equal(ready.cost, 2e6, 'цена пары, а не одного кинжала');
+  // первой пары мало, а открытая 6 уровнем тянет: советуем её
+  const better = advice(6);
+  assert.match(better.why, /Blaze Slayer 6.*Pyrochaos Dagger \(Ashen и Auric\) и Deathripper Dagger \(Spirit и Crystal\)/);
+  assert.ok(better.how.includes('С парой послабее T2 пока не потянуть'));
+});
+
 test('Blaze: победы на T4 засчитывают T2, даже если кинжалов не видно', () => {
   const m = member({ slayers: { enderman: { level: 7, kills: { 3: 10, 4: 50 } }, blaze: { level: 7, kills: { 1: 20, 2: 3, 3: 40, 4: 120 } } } });
   const p = slayerPlan(m, 'blaze', buildKit(m, {}), [5, 25, 100, 500]);

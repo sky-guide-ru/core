@@ -122,6 +122,16 @@ export function wornGear(items = [], neu = {}, cata = 0) {
 const OFFENSE = ['damage', 'strength', 'crit_damage', 'crit_chance', 'attack_speed', 'ferocity'];
 const add = (a, b) => { for (const k in b) if (typeof b[k] === 'number') a[k] = (a[k] || 0) + b[k]; return a; };
 
+/**
+ * Что игрок вложил в оружие сверх карточки: книги Potato, Reforge, чары вроде Critical, гемы — лор вещи минус лор предмета в NEU (card).
+ * Damage — только от книг (+2 за каждую, вики Hot Potato Book): остальное там от One For All или цены Midas Sword, на другое оружие это не переносится.
+ */
+function putIn(it, st, card) {
+  const base = card && itemStats(card).world, out = { damage: 2 * (it.hpb || 0) };
+  if (base) for (const k of OFFENSE) if (k !== 'damage' && st[k] > (base[k] || 0)) out[k] = st[k] - (base[k] || 0);
+  return out;
+}
+
 function petLabel(p) {
   const name = String(p.type || '').toLowerCase().split('_').map(w => w[0]?.toUpperCase() + w.slice(1)).join(' ');
   const tier = p.tier ? p.tier[0] + p.tier.slice(1).toLowerCase() : '';
@@ -131,7 +141,7 @@ function petLabel(p) {
 /**
  * Всё, из чего игрок собирает боевой набор: база без брони/снаряжения/питомца, сеты, снаряжение, питомцы, оружие, сохранённые наборы.
  * @param {Object} member
- * @param {Object} neu  { petnums, bonuses, upgrades, reforgestones } (neuForCalc) и items — предметы NEU (пауза лука без Attack Speed)
+ * @param {Object} neu  { petnums, bonuses, upgrades, reforgestones } (neuForCalc) и items — предметы NEU (пауза лука без Attack Speed, вложенное в оружие)
  */
 export function buildKit(member, neu = {}) {
   const inv = member?.inv || {}, cata = member?.dungeons?.catacombs?.level || 0;
@@ -187,11 +197,11 @@ export function buildKit(member, neu = {}) {
     if (!it?.id || seenW.has(it.uuid || it.id) || !(MELEE.has(type) || type === 'BOW')) continue;
     if (!usable(it)) continue;
     seenW.add(it.uuid || it.id);
-    const st = { ...itemStats(it.lore).world };
+    const st = { ...itemStats(it.lore).world }, card = neu.items?.get?.(it.id)?.lore;
     const damage = st.damage || 0;
     if (!damage) continue;
     delete st.damage;
-    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(isSlayerWeapon(it) ? { slayer: true } : {}), ...(type === 'BOW' ? { bow: bowProps(it.lore, neu.items?.get?.(it.id)?.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), fx: [...weaponEffects(it.lore), ...enchantEffects(it.enchants), ...reforgeEffects([it], neu.reforgestones, cata)], item: it });
+    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(isSlayerWeapon(it) ? { slayer: true } : {}), ...(type === 'BOW' ? { bow: bowProps(it.lore, card) } : {}), damage, stats: st, putIn: putIn(it, st, card), enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), fx: [...weaponEffects(it.lore), ...enchantEffects(it.enchants), ...reforgeEffects([it], neu.reforgestones, cata)], item: it });
   }
   return { member, base: base.total, armors, equips, pets, weapons, saved, blocked, combatLevel: member?.skills?.combat?.level || 0 };
 }

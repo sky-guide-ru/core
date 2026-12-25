@@ -93,6 +93,10 @@ test('Rift: бой с Riftstalker считается по Rift Damage и Hearts 
   assert.equal(v.items[3].state, 'next');
   assert.equal(v.items[4].state, 'off');
   assert.match(v.items[1].facts[1][1], /11 — на 11 с/);
+  // T4 открывает и Combat 15 (справочник, slayer_boss:vampire:4)
+  const low = vampireFightView(ctx, L, { hp: [625, 1100, 1800, 2400, 3000], kills: { 1: 4, 2: 2, 3: 1 }, top: 3, combat: 12 });
+  assert.equal(low.items[3].state, 'off');
+  assert.match(JSON.stringify(low.items[3]), /Combat 15/);
 });
 
 test('Rift: деньги Vampire Slayer в Motes — мобы, босс, дроп по цене Motes Grubber с бургерами', () => {

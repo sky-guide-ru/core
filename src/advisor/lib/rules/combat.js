@@ -5,7 +5,7 @@ import { MASTER_REQ, FLOOR_REQ } from '../../../catalog/nodes/progress.js';
 import { fmtCoins, fmtNum, plural, hasItem, accPower } from '../util.js';
 import { BELTS, dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';
-import { slayerPlan, VERDICT_RU, secText, fightText, lateText, daggersFor } from '../../../calc/slayer-ready.js';
+import { slayerPlan, VERDICT_RU, secText, fightText, lateText, lackText, timesText, daggersFor, daggerNames, pairTooEarly, DAGGER_PAIRS } from '../../../calc/slayer-ready.js';
 import { QUEST_COST, SLAYER_BOSSES, slayerDamageRule, DAGGER_LINES } from '../../../calc/slayer-bosses.js';
 import { kitText, kitUse } from '../../../calc/kit.js';
 import { timecharmStatus, riftItems } from '../../../rift/index.js';
@@ -248,14 +248,11 @@ function useLine(key, t) {
   const use = kitUse(t?.best, SLAYER_BOSSES[key]?.types);
   return use.length ? ru`В бою включай сам: ${use.join('; ')}` : null;
 }
-/** «в 5 раз», «в 2,5 раза» */
-const byTimes = x => { const s = x >= 10 ? String(Math.round(x)) : x.toFixed(1).replace('.', ',').replace(/,0$/, ''); return /,/.test(s) || plural(Number(s), 1, 2, 5) === 2 ? ru`в ${s} раза` : ru`в ${s} раз`; };
-
 /** «С кинжалами T2 по твоим статам: тяжело, не хватает урона» — расчёт так, будто пара уже есть */
 function t2Line(plan) {
   const h = plan?.tiers?.[1]?.hypo;
   if (!h) return null;
-  const lack = h.lack?.length ? ru`, не хватает ${h.lack.map(x => (x === 'damage' ? 'урона' : 'живучести')).join(' и ')}` : '';
+  const lack = h.lack?.length ? ru`, не хватает ${lackText(h.lack, true)}` : '';
   return ru`С кинжалами T2 по твоим статам: ${VERDICT_RU[h.verdict] || h.verdict}${lack}. Подробно по каждому тиру — в гайде`;
 }
 const DAGGERS_TEXT = 'Firedust Dagger (Ashen и Auric) и Twilight Dagger (Spirit и Crystal)';
@@ -291,7 +288,7 @@ export function slayerRules(ctx, add) {
         : ['easy', 'ok'].includes(t1.verdict) ? ru` По твоим статам T1 ${VERDICT_RU[t1.verdict]}: босс с демонами умирает примерно за ${secText(t1.ttk)}.`
           : ru` По твоим статам T1 ${VERDICT_RU[t1.verdict]}: подтяни урон или Health.`;
       const daggers = ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'];
-      const daggerCost = daggers.reduce((sum, id) => sum + ctx.price(id), 0);
+      const daggerCost = daggers.reduce((sum, id) => sum + ctx.price(id), 0), early = pairTooEarly(plan?.tiers?.[1]);
       add({
         id: 'slayer-blaze', cat: 'Slayers', priority: 82, effort: 'часы',
         title: ru`Inferno Demonlord (Blaze): ${need} ${plural(need, 'босс', 'босса', 'боссов')} T1 до 2 уровня`,
@@ -299,8 +296,9 @@ export function slayerRules(ctx, add) {
         how: [
           wearLine(t1), useLine(key, t1),
           ctx.mode?.id === 'island' ? ru`Квест T1 у Maddox the Slayer (${fmtCoins(costs[0])}), бой на своём острове` : ru`Квест T1 у Maddox the Slayer (${fmtCoins(costs[0])}), бой в ${SLAYER_WHERE.blaze}`,
-          !ctx.market ? ru`На 2 уровне скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement` : ru`На 2 уровне купи на Auction House или скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement${daggerCost ? ru` (сейчас ~${fmtCoins(daggerCost)} за оба)` : ''}`,
-          t2Line(plan),
+          early ? ru`На 2 уровне откроются ${DAGGERS_TEXT}, но T2 и с ними пока не потянуть: сначала подтяни ${lackText(early.lack)}, потом бери пару${ctx.market && daggerCost ? ru` (сейчас ~${fmtCoins(daggerCost)} за оба)` : ''}`
+            : !ctx.market ? ru`На 2 уровне скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement` : ru`На 2 уровне купи на Auction House или скрафти ${DAGGERS_TEXT}: два кинжала закрывают все четыре Attunement${daggerCost ? ru` (сейчас ~${fmtCoins(daggerCost)} за оба)` : ''}`,
+          early ? null : t2Line(plan),
           'Крафт: Firedust — 30 Silver Magmafish и 1 Molten Powder, Twilight — 5 Enchanted Sulphur и 1 Molten Powder; ПКМ меняет Attunement, цвет должен совпадать со щитом',
         ].filter(Boolean),
         payoff: 'Кинжалы для T2+, статы, SkyBlock XP',
@@ -313,18 +311,19 @@ export function slayerRules(ctx, add) {
     if (sl.level === 0 && key === 'vampire') { vampireStart(ctx, sl, add); continue; }
     if (plan?.prereq && sl.level === 0) continue; // босс ещё закрыт: его откроет шаг предыдущего слеера
 
-    // Blaze 2+ без кинжалов: главное — кинжалы. Уже есть (любая ступень по своему уровню, в любом хранилище) — совет лишний
-    const noDagger = daggersFor(2, id => hasItem(ctx, id), sl.level).need;
-    if (key === 'blaze' && plan && plan.tiers[1]?.verdict === 'no-weapon' && noDagger.length) {
-      const one = noDagger.length === 1 ? ctx.name(noDagger[0]) : null;
+    // Blaze 2+ без кинжалов: главное — кинжалы. Уже есть (любая ступень по своему уровню, в любом хранилище), T2 не потянуть и с ними или оружия не видно — совет лишний
+    const t2 = key === 'blaze' && plan?.tiers[1]?.verdict === 'no-weapon' && plan.tiers[1].hypo && !pairTooEarly(plan.tiers[1]) ? plan.tiers[1].hypo : null;
+    const { pair, need: noDagger } = t2 ? daggersFor(2, id => hasItem(ctx, id), sl.level, DAGGER_PAIRS.indexOf(t2.pair)) : { need: [] };
+    if (noDagger.length) {
+      const one = noDagger.length === 1 ? ctx.name(noDagger[0]) : null, simple = pair === DAGGER_PAIRS[0], [ashen, spirit] = daggerNames(pair);
       add({
         id: 'slayer-blaze', cat: 'Slayers', priority: 80, effort: 'минуты',
         title: one ? ru`Возьми второй кинжал для Inferno Demonlord T2+: ${one}` : 'Возьми кинжалы для Inferno Demonlord T2+',
-        why: one ? ru`Щит босса по очереди требует все четыре Attunement, а с одним кинжалом половину боя проходит только 1% урона. Не хватает ${one}: он закрывает ${DAGGER_LINES.find(l => l.ids[0] === noDagger[0]).attune.join(' и ')}.`
-          : ru`Кинжалы открыты с Blaze Slayer 2, а без них по T2+ проходит только 1% урона. Нужны оба: ${DAGGERS_TEXT}.`,
-        how: [tx`${ctx.market ? 'Купи на Auction House или скрафти' : 'Скрафти'}: ${noDagger.map(id => DAGGER_CRAFT[id]).join(', ')}`, 'ПКМ меняет Attunement, щит босса меняется каждые 8 ударов', t2Line(plan)].filter(Boolean),
+        why: one ? ru`Щит босса по очереди требует все четыре Attunement, а с одним кинжалом половину боя проходит только 1% урона. Не хватает ${one}: он закрывает ${DAGGER_LINES.find(l => l.ids.includes(noDagger[0])).attune.join(' и ')}.`
+          : ru`Кинжалы открыты с Blaze Slayer ${pair.level}, а без них по T2+ проходит только 1% урона. Нужны оба: ${ashen} (Ashen и Auric) и ${spirit} (Spirit и Crystal).`,
+        how: [tx`${ctx.market ? 'Купи на Auction House или скрафти' : 'Скрафти'}: ${simple ? noDagger.map(id => DAGGER_CRAFT[id]).join(', ') : pair.craft}`, simple ? null : 'С парой послабее T2 пока не потянуть', 'ПКМ меняет Attunement, щит босса меняется каждые 8 ударов', t2Line(plan)].filter(Boolean),
         payoff: 'Доступ к T2–T4',
-        items: noDagger,
+        items: noDagger, ...(ctx.market ? { cost: noDagger.reduce((n, id) => n + ctx.price(id), 0) } : {}),
         link: 'slayers',
       });
       continue;
@@ -352,9 +351,13 @@ export function slayerRules(ctx, add) {
       if (!nx.open && nx.needLevel > sl.level) nextNote = ru` T${nx.tier} откроется на ${nx.needLevel} уровне.`;
       else if (!nx.open && nx.needCombat > cl) nextNote = ru` T${nx.tier} откроется на Combat ${nx.needCombat}.`;
       // тир выше открыт, но бой на нём не оценить (оружия под босса в профиле не видно): сказать, сколько он сэкономит
-      else if (nx.verdict === 'no-weapon' && nx.tier > tier && nb < bosses) nextNote = ru` T${nx.tier} уже открыт: ${bossesText} вместо ${fmtNum(bosses)}, если потянешь его по урону.`;
+      else if (pairTooEarly(nx)) {
+        nextNote = ru` T${nx.tier} даёт ${timesText(mult)} больше опыта за босса, но и с парой кинжалов его пока не потянуть: не хватает ${lackText(nx.hypo.lack, true)}.`;
+        const { need } = nx.hypo, cost = ctx.market ? need.reduce((n, id) => n + ctx.price(id), 0) : 0;
+        how.push(ru`Для T${nx.tier} сначала подтяни ${lackText(nx.hypo.lack)}, потом бери ${need.map(id => ctx.name(id)).join(' и ')}${cost ? ru` (сейчас ~${fmtCoins(cost)})` : ''}`);
+      } else if (nx.verdict === 'no-weapon' && nx.tier > tier && nb < bosses) nextNote = ru` T${nx.tier} уже открыт: ${bossesText} вместо ${fmtNum(bosses)}, если потянешь его по урону.`;
       else if (nx.verdict === 'hard' || nx.verdict === 'no') {
-        const perBoss = ru`${byTimes(mult)} больше опыта за босса`, gain = ifWin && ifWin >= 1.2 ? ru`примерно ${byTimes(ifWin)} больше опыта в час` : perBoss;
+        const perBoss = ru`${timesText(mult)} больше опыта за босса`, gain = ifWin && ifWin >= 1.2 ? ru`примерно ${timesText(ifWin)} больше опыта в час` : perBoss;
         const tries = nx.attempts ? ru`на T${nx.tier} пока ${nx.kills} ${plural(nx.kills, 'победа', 'победы', 'побед')} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}` : null;
         const now = tries || ru`по твоим статам пока ${nx.verdict === 'hard' ? 'тяжело' : 'рано'}`;
         const but = late || (ifWin != null && ifWin < 1 ? ru`бой пока слишком долгий: по опыту в час T${tier} выгоднее` : null);

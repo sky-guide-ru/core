@@ -511,6 +511,10 @@ test('planView: слишком сильный босс Slayer не берётс�
   assert.equal(reason({ lack: ['damage'], ttk: 252, late: true, limit: 180 }), 'по расчёту не хватает урона: с Undead Sword бой ~4 мин 20 с, а босс исчезает через 3 мин');
   assert.equal(reason({ lack: ['damage', 'survive'], ttk: 100, attempts: 1 }), '0 побед из 1 попытки; по расчёту не хватает урона и живучести: с Undead Sword бой ~2 мин');
   assert.equal(reason({ failed: true, ttk: 40, attempts: 6 }), '0 побед из 6 попыток; по статам бой посильный (с Undead Sword бой ~40 с), но попытки пока неудачные: разбери механики босса в гайде');
+  // Inferno Demonlord без кинжалов: одной покупки мало, если с парой не хватает и урона
+  const dagger = verdict => ({ verdict: 'no-weapon', dagger: true, hypo: { verdict, lack: ['damage'] } });
+  assert.equal(reason(dagger('no')), 'нужны кинжалы, но и с ними не хватает урона');
+  assert.equal(reason(dagger('hard')), 'нужны кинжалы для этого тира');
 });
 
 test('«по силам»: редкий дракон, закрытый источник, этап и вход в ветку отсекают цель с причиной', async () => {

@@ -163,22 +163,60 @@ test('гайд слеера: статов хватает, а попытки не
   assert.match(g.step(/боссов T4$/).why, /T4 даёт 500/);
 });
 
+const PAIR = { FIREDUST_DAGGER: ['Firedust Dagger', 1.2e6], MAWDUST_DAGGER: ['Twilight Dagger', 1e6], BURSTFIRE_DAGGER: ['Kindlebane Dagger', 7e6], BURSTMAW_DAGGER: ['Mawdredge Dagger', 9e6], HEARTFIRE_DAGGER: ['Pyrochaos Dagger', 5e7], HEARTMAW_DAGGER: ['Deathripper Dagger', 4e7] };
+const DAGGER_DEPS = { priceOf: id => PAIR[id]?.[1] || 0, itemName: id => PAIR[id]?.[0] || id };
+
 test('гайд Blaze: не хватает одного кинжала из пары — сказано какого, для каждого тира', () => {
-  const prices = { MAWDUST_DAGGER: 1e6, BURSTMAW_DAGGER: 9e6, HEARTMAW_DAGGER: 4e7 }, deps = { priceOf: id => prices[id] || 0, itemName: id => ({ MAWDUST_DAGGER: 'Twilight Dagger', BURSTMAW_DAGGER: 'Mawdredge Dagger', HEARTMAW_DAGGER: 'Deathripper Dagger' })[id] || id };
-  const one = read('blaze', hunter('blaze', { level: 7, kills: { 1: 10 } }, ['HEARTFIRE_DAGGER', 'ASPECT_OF_THE_DRAGON']), deps);
+  const deps = DAGGER_DEPS, strong = { stats: [2000, 1500, 600, 500] };
+  const one = read('blaze', hunter('blaze', { level: 7, kills: { 1: 10 } }, ['HEARTFIRE_DAGGER', 'ASPECT_OF_THE_DRAGON'], strong), deps);
   assert.match(one.wear(2)[1], /^нет второго кинжала · с ним: /);
   assert.equal(one.wear(2)[3], 'Pyrochaos Dagger и Twilight Dagger (Blaze 2)');
   assert.match(one.wear(4)[5], /^сначала Deathripper Dagger: ~40 млн/);
   assert.ok(one.step(/^Возьми второй кинжал: Twilight Dagger$/));
   assert.deepEqual(one.daggers.map(d => [d.current, d.text.at(-1).match(/Не хватает ([A-Z]\w+)/)?.[1]]), [[true, 'Twilight'], [true, 'Mawdredge'], [true, 'Deathripper']]);
+  // тир не потянуть и с парой — сначала статы, кинжал потом
+  const weak = read('blaze', hunter('blaze', { level: 7, kills: { 1: 10 } }, ['HEARTFIRE_DAGGER', 'ASPECT_OF_THE_DRAGON']), deps);
+  assert.equal(weak.wear(4)[5], 'сначала урон и живучесть, потом Deathripper Dagger: ~40 млн');
+  assert.ok(weak.step(/^T2 пока рано: сначала урон, потом второй кинжал$/) && !weak.step(/^Возьми/));
   // пара из разных ступеней тоже пара: младшие не нужны, а до T4 не хватает только старшего
   const mixed = read('blaze', hunter('blaze', { level: 7, kills: { 1: 10 } }, ['HEARTFIRE_DAGGER', 'BURSTMAW_DAGGER']), deps);
   assert.ok(!mixed.step(/^Возьми/) && !/нет (пары|второго)/.test(mixed.wear(2)[1]));
   assert.deepEqual(mixed.daggers.map(d => d.done), [true, true, false]);
   // до 2 уровня кинжалы в руки не взять
-  const early = read('blaze', hunter('blaze', { level: 1, kills: { 1: 5 } }, ['ASPECT_OF_THE_DRAGON']), deps);
+  const early = read('blaze', hunter('blaze', { level: 1, kills: { 1: 5 } }, ['ASPECT_OF_THE_DRAGON'], strong), deps);
   assert.ok(early.step(/^На 2 уровне возьми Firedust и Twilight Dagger$/));
   assert.deepEqual(early.daggers.map(d => d.current), [false, false, false]);
+});
+
+test('гайд Blaze: T2 не потянуть и с парой кинжалов — сначала урон, а не покупка', () => {
+  const at = (level, stats) => { const m = hunter('blaze', { level, kills: { 1: 10 } }, ['ASPECT_OF_THE_DRAGON'], { stats }); m.purse = 5e7; return read('blaze', m, DAGGER_DEPS); };
+  for (const level of [1, 3]) {
+    const g = at(level, [500, 300, 50, 50]);
+    assert.match(g.wear(2)[1], /с ней: пока не потянуть$/);
+    assert.equal(g.wear(2)[5], 'сначала урон, потом кинжалы: ~2,2 млн за пару');
+    assert.match(g.step(/^T2 пока рано: сначала урон, потом кинжалы$/).why, /^И с парой Firedust Dagger и Twilight Dagger T2 .*не хватает урона/);
+    assert.ok(!g.step(/возьми/i));
+  }
+  // хватает уже с первой парой — её и советуем, с ценой шага
+  const ready = at(3, [500, 300, 400, 300]).step(/^Возьми Firedust и Twilight Dagger$/);
+  assert.equal(ready.cost, 2.2e6);
+  assert.match(ready.why, /T2 с ними по твоим статам — (легко|посильно|тяжело)/);
+  // с первой парой не потянуть, а открытая уровнем посильнее тянет: дело в кинжалах, а не в статах
+  const better = at(4, [500, 300, 100, 100]);
+  assert.match(better.step(/^Возьми Kindlebane Dagger и Mawdredge Dagger$/).why, /С парой послабее T2 пока не потянуть/);
+  assert.equal(better.wear(2)[3], 'Kindlebane Dagger и Mawdredge Dagger (Blaze 4)');
+});
+
+test('гайд Blaze: инвентарь закрыт в API — кинжалы могут и быть, купить их не советуем', () => {
+  const m = { ...hunter('blaze', { level: 7, kills: { 1: 10 } }, []), inv: { apiDisabled: true } };
+  const g = buildGuide('slayer-blaze', m, {}, DAGGER_DEPS);
+  assert.ok(g.next.length && !g.next.some(s => /кинжал|Dagger/.test(s.title)), JSON.stringify(g.next.map(s => s.title)));
+});
+
+test('гайд Vampire: T4 открывает и Combat 15 — до него не зовём пробовать', () => {
+  const at = combat => { const m = hunter('vampire', { level: 3, maxLevel: 5, kills: { 1: 5, 2: 5, 3: 8 } }, []); m.skills.combat.level = combat; return buildGuide('slayer-vampire', m, {}, { priceOf: () => 0 }).next.map(s => s.title); };
+  assert.ok(!at(12).some(t => /T4/.test(t)), JSON.stringify(at(12)));
+  assert.ok(at(15).some(t => /^Пробуй T4: в 2 раза больше опыта за босса$/.test(t)), JSON.stringify(at(15)));
 });
 
 test('гайд слеера без рынка (Ironman): цен и Auction House нет, вместо них — как добыть', () => {

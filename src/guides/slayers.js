@@ -4,7 +4,7 @@ import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { SLAYER_INFO, SLAYER_UNLOCKS, SLAYER_RNG, SLAYER_COST, SLAYER_BOSS_XP, SLAYER_MAX_TIER } from './combat/data.js';
 import { fmtCoins, plural, num, priceText, method, methodText, sortNext, nice, priceOfDrop } from './combat/util.js';
-import { slayerPlan, VERDICT_RU, LACK_RU, fightText, lateText, DAGGER_PAIRS, daggerSteps, daggersFor } from '../calc/slayer-ready.js';
+import { slayerPlan, VERDICT_RU, LACK_RU, lackText, timesText, fightText, lateText, DAGGER_PAIRS, daggerSteps, daggersFor, daggerNames, pairTooEarly } from '../calc/slayer-ready.js';
 import { kitUse } from '../calc/kit.js';
 import { pieceDetail, upgradeHints, kitWeapons } from '../calc/kit-detail.js';
 import { kitGemHint } from '../calc/gems.js';
@@ -32,8 +32,6 @@ const SLAYER_EQ_NOTE = {
 const TONE = { proven: 'good', easy: 'good', ok: 'warn', hard: 'bad', no: 'bad', 'no-weapon': 'bad' };
 const shortNum = n => (n >= 999_500 ? tx`${String(Math.round(n / 1e5) / 10).replace('.', ',')} млн` : n >= 1e3 ? tx`${Math.round(n / 1e3)} тыс.` : String(n));
 
-const LACK_SHORT = { damage: 'урон', survive: 'живучесть' };
-const lackText = l => (l?.length ? l.map(x => LACK_SHORT[x]).join(' и ') : '');
 /** Цена на рынке; у Ironman и Stranded рынка нет — 0, и тексты про покупку не показываются */
 const marketPrice = ctx => (ctx.adv?.market === false ? () => 0 : id => ctx.price(id) || 0);
 /** «побед 0 из 6 попыток» */
@@ -68,12 +66,14 @@ function wearRows(plan, ctx) {
     if (t.verdict === 'no-weapon' && t.hypo) {
       // не хватает одного кинжала или обоих (daggersFor): второй у игрока может быть любой ступени
       const h = t.hypo, one = h.need.length === 1, cost = h.need.reduce((n, id) => n + price(id), 0), v = VERDICT_RU[h.verdict] || h.verdict;
+      const what = one ? tx`${nice(ctx, h.need[0])}${cost ? tx`: ~${fmtCoins(cost)}` : ''}` : tx`кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}`;
       return [tx`T${t.tier}`,
         { text: one ? tx`нет второго кинжала · с ним: ${v}` : tx`нет пары кинжалов · с ней: ${v}`, tone: TONE[h.verdict] || 'muted' },
         setText(c, saved, worn),
         { text: tx`${c.weapon.name} (Blaze ${h.pair.level})`, item: h.need[0] },
         c.pet?.pet ? c.pet.label : 'без питомца',
-        tx`${one ? tx`сначала ${nice(ctx, h.need[0])}${cost ? tx`: ~${fmtCoins(cost)}` : ''}` : tx`сначала кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}`}${h.lack ? tx`, потом ${lackText(h.lack)}` : ''}`];
+        // не потянуть и с кинжалами — покупать их рано
+        !h.lack ? tx`сначала ${what}` : pairTooEarly(t) ? tx`сначала ${lackText(h.lack)}, потом ${what}` : tx`сначала ${what}, потом ${lackText(h.lack)}`];
     }
     const verdict = { text: tx`${VERDICT_RU[t.verdict] || t.verdict}${t.verdict === 'proven' || t.late ? '' : tx` · ${fightText(t.ttk)}`}`, tone: TONE[t.verdict] || 'muted' };
     // статов хватает, а попытки неудачные — дело в механиках; не успеть до срока — рядом с «урон» говорим, какой срок
@@ -245,18 +245,25 @@ export function build(key, m, ctx) {
         why: tx`${tries}${nx.lack ? tx`Для T${tryNext} ${nx.lack.map(l => LACK_RU[l]).join('; ')}.` : 'Подтяни урон и живучесть.'}${late ? tx` По расчёту ${late}.` : ''} Что надеть — в таблице ниже.` });
   } else if (tryNext && nx?.verdict !== 'no-weapon') {
     const mult = bossXp[tryNext - 1] / bossXp[farm - 1];
-    next.push({ priority: 70, title: tx`Пробуй T${tryNext}: в ${Number.isInteger(mult) ? mult : mult.toFixed(1).replace('.', ',')} раза больше опыта за босса`,
+    next.push({ priority: 70, title: tx`Пробуй T${tryNext}: ${timesText(mult)} больше опыта за босса`,
       why: tx`Ты проходишь T${top} (${num(kills(sl)[top] || 0)} ${plural(kills(sl)[top] || 0, 'победа', 'победы', 'побед')}).${(sl.attempts?.[tryNext] || 0) > (kills(sl)[tryNext] || 0) ? tx` На T${tryNext} пока ${kills(sl)[tryNext] || 0} ${plural(kills(sl)[tryNext] || 0, 'победа', 'победы', 'побед')} из ${sl.attempts[tryNext]} ${plural(sl.attempts[tryNext], 'попытки', 'попыток', 'попыток')}.` : ''}${mechOf(tryNext)}` });
   }
-  // Inferno Demonlord без пары кинжалов: с T2 нужны оба, до 2 уровня их не взять в руки
-  const daggers = key === 'blaze' && unlocked && (lvl < 2 || plan?.tiers?.[1]?.verdict === 'no-weapon') ? daggersFor(2, ctx.has, Math.max(2, lvl)) : null;
+  // Inferno Demonlord без пары кинжалов: с T2 нужны оба, до 2 уровня их не взять в руки. Расчёта с парой нет — оружия не видно (Inventory API закрыт): молчим и о кинжалах
+  const t2 = plan?.tiers?.[1], daggers = key === 'blaze' && unlocked && (lvl < 2 || (t2?.verdict === 'no-weapon' && t2.hypo))
+    ? daggersFor(2, ctx.has, Math.max(2, lvl), t2?.hypo ? DAGGER_PAIRS.indexOf(t2.hypo.pair) : 0) : null;
   const market = ctx.adv?.market !== false, old = outgrown(key, ctx);
   if (daggers?.need.length) {
-    const one = daggers.need.length === 1 ? ctxName(daggers.need[0]) : null, names = one ? tx`второй кинжал: ${one}` : 'Firedust и Twilight Dagger';
-    next.push({ priority: lvl < 2 ? 72 : 80, title: lvl < 2 ? tx`На 2 уровне возьми ${names}` : tx`Возьми ${names}`,
-      why: tx`С T2 у босса щит Hellion Shield: без кинжала с нужной Attunement урон режется на 99%. Firedust закрывает Ashen и Auric, Twilight — Spirit и Crystal, поэтому нужны оба. Крафт: ${daggers.pair.craft}${market ? ', или купи на Auction House' : ''}.` });
+    const priority = lvl < 2 ? 72 : 80, early = pairTooEarly(t2), simple = daggers.pair === DAGGER_PAIRS[0], [ashen, spirit] = daggerNames(daggers.pair);
+    const one = daggers.need.length === 1 ? ctxName(daggers.need[0]) : null, cost = daggers.need.reduce((n, id) => n + marketPrice(ctx)(id), 0), names = one ? tx`второй кинжал: ${one}` : simple ? 'Firedust и Twilight Dagger' : daggers.pair.names;
+    // T2 не потянуть и с парой: первым делом то, чего не хватает, а кинжалы — потом
+    if (early) next.push({ priority, title: tx`T2 пока рано: сначала ${lackText(early.lack)}, потом ${one ? 'второй кинжал' : 'кинжалы'}`,
+      why: tx`И с парой ${early.best.weapon.name} T2 по твоим статам пока не потянуть — ${fightText(early.ttk)}, ${early.lack.map(l => LACK_RU[l]).join('; ')}. Что надеть и улучшить — ниже.` });
+    else next.push({ priority, title: lvl < 2 ? tx`На 2 уровне возьми ${names}` : tx`Возьми ${names}`,
+      why: tx`С T2 у босса щит Hellion Shield: без кинжала с нужной Attunement урон режется на 99%. ${ashen} закрывает Ashen и Auric, ${spirit} — Spirit и Crystal, поэтому нужны оба.${t2?.hypo ? tx` T2 с ними по твоим статам — ${VERDICT_RU[t2.hypo.verdict]}${t2.hypo.lack ? tx`: не хватает ${lackText(t2.hypo.lack, true)}` : ''}.` : ''}${simple ? '' : ' С парой послабее T2 пока не потянуть.'} Крафт: ${daggers.pair.craft}${market ? ', или купи на Auction House' : ''}.`,
+      ...(cost ? { cost } : {}) });
   }
-  for (const [L, ids] of Object.entries(SLAYER_UNLOCKS[key] || {})) {
+  // инвентарь закрыт в API — есть ли эти вещи, не видно: взять их не зовём
+  for (const [L, ids] of m.inv?.apiDisabled ? [] : Object.entries(SLAYER_UNLOCKS[key] || {})) {
     if (Number(L) > lvl || Number(L) < lvl - 2) continue;
     // вещь дороже трёх нынешних запасов монет — не шаг, а мечта: не показываем (как Hellfire Rod в trophy.js)
     const liquid = Number(ctx.adv?.liquid || 0), dear = id => market && liquid > 0 && ctx.price(id) > liquid * 3;

@@ -7,7 +7,7 @@ import { goalEdges } from './tree.js';
 import { craftOf, getCatalog, craftReqNode, katDays } from './catalog-link.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
-import { slayerPlan, LACK_RU, fightText, lateText } from '../calc/slayer-ready.js';
+import { slayerPlan, lackText, fightText, lateText, pairTooEarly } from '../calc/slayer-ready.js';
 import { QUEST_COST } from '../calc/slayer-bosses.js';
 import { masterReadiness } from '../calc/power.js';
 import { feasibility, stageIdx, setCost, setPick } from './feasible.js';
@@ -354,10 +354,9 @@ export function planView(ctx, opts = {}) {
     const [, key, T] = mm;
     planOf(key);
     const t = plans[key]?.tiers?.[+T - 1];
-    if (!t || !(t.verdict === 'hard' || t.verdict === 'no' || (t.verdict === 'no-weapon' && t.dagger))) return null;
-    const lacks = (t.lack || []).map(x => ({ damage: 'урона', survive: 'живучести' }[x] || x));
-    const lack = lacks.length > 1 ? tx`${lacks.slice(0, -1).join(', ')} и ${lacks[lacks.length - 1]}` : lacks[0] || '';
-    if (t.verdict === 'no-weapon') return { verdict: t.verdict, text: 'нужны кинжалы для этого тира' };
+    if (!t || !(t.verdict === 'hard' || t.verdict === 'no' || (t.verdict === 'no-weapon' && t.dagger && !m?.inv?.apiDisabled))) return null;
+    const lack = lackText(t.lack, true), early = pairTooEarly(t);
+    if (t.verdict === 'no-weapon') return { verdict: t.verdict, text: early ? tx`нужны кинжалы, но и с ними не хватает ${lackText(early.lack, true)}` : 'нужны кинжалы для этого тира' };
     // причина с опорой на факты: свои попытки на тире и то, с каким оружием шёл расчёт (лучшее под этого босса из своих вещей)
     const tried = t.attempts > 0 ? tx`${t.kills || 0} ${plural(t.kills || 0, 'победа', 'победы', 'побед')} из ${t.attempts} ${plural(t.attempts, 'попытки', 'попыток', 'попыток')}` : null;
     const wpn = t.best?.weapon?.name ? String(t.best.weapon.name).replace(/§./g, '').replace(/[✪➊➋➌➍➎⚚]/g, '').trim() : null;
