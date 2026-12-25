@@ -22,7 +22,8 @@ const pctTxt = x => tx`${num(x * 100, 1)}%`;
 const add = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = (o[k] || 0) + v; return o; };
 const sub = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = (o[k] || 0) - v; return o; };
 
-// Оружие только для Slayer (Katana против Voidgloom, кинжалы Blaze, Falchion): ситуативное, раскладку под него не считаем
+// Оружие только для Slayer (Katana против Voidgloom, кинжалы Blaze, Falchion): ситуативное, раскладку под него не считаем.
+// Почти у всего игра пишет это сама (kit.js isSlayerWeapon: Sting, Pooch Sword), у Voidwalker Katana — нет, поэтому и список лестниц
 const SLAYER_ONLY = new Set(GEAR_LADDERS.ladders.filter(l => l.cat === 'Slayers' && l.kind === 'weapon').flatMap(l => l.tiers.flatMap(tierOwnIds)));
 // Оружие мага — только из списка класса Mage (Valkyrie, Astraea и Scylla из той же ступени — мечи Berserk и Tank)
 const MAGE_WEAPONS = new Set(CLASS_GEAR_FACTS.mage.weapons);
@@ -96,7 +97,7 @@ function comboFor(kit, w, kind) {
 function weaponsByKind(kit, base0) {
   const out = {};
   for (const w of kit.weapons) {
-    if (SLAYER_ONLY.has(w.id)) continue;
+    if (w.slayer || SLAYER_ONLY.has(w.id)) continue;
     const kind = MAGE_WEAPONS.has(w.id) ? 'mage' : w.kind;
     (out[kind] ||= []).push(w);
   }

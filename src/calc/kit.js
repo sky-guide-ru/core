@@ -18,6 +18,8 @@ export function itemType(it) {
   return m ? m[1] : null;
 }
 export const MELEE = new Set(['SWORD', 'LONGSWORD', 'DAGGER']);
+/** Оружие против своих боссов Slayer: игра пишет это в строке типа («LEGENDARY SLAYER SWORD») */
+export const isSlayerWeapon = it => /\bSLAYER\b/.test(strip((it?.lore || []).at(-1)));
 
 /**
  * Свойства лука из его лора (текст игры): shortbow, время между выстрелами, делитель Crit Chance, бьёт ли Endermen.
@@ -189,7 +191,7 @@ export function buildKit(member, neu = {}) {
     const damage = st.damage || 0;
     if (!damage) continue;
     delete st.damage;
-    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(type === 'BOW' ? { bow: bowProps(it.lore, neu.items?.get?.(it.id)?.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), fx: [...weaponEffects(it.lore), ...enchantEffects(it.enchants), ...reforgeEffects([it], neu.reforgestones, cata)], item: it });
+    weapons.push({ id: it.id, name: strip(it.name).trim(), type, kind: type === 'BOW' ? 'bow' : 'melee', ...(isSlayerWeapon(it) ? { slayer: true } : {}), ...(type === 'BOW' ? { bow: bowProps(it.lore, neu.items?.get?.(it.id)?.lore) } : {}), damage, stats: st, enchants: it.enchants || {}, vs: weaponTypeBonus(it.lore), fx: [...weaponEffects(it.lore), ...enchantEffects(it.enchants), ...reforgeEffects([it], neu.reforgestones, cata)], item: it });
   }
   return { member, base: base.total, armors, equips, pets, weapons, saved, blocked, combatLevel: member?.skills?.combat?.level || 0 };
 }
