@@ -116,3 +116,9 @@ test('остров моба или NPC закрыт — так и сказано
   assert.equal(r.ok, false); assert.match(r.reason, /Crimson Isle.*Combat 22/);
   assert.equal(feasibility(ctxOf({ skills: { combat: 30, fishing: 20 }, coins: 1e6 }), 'item:STARTER_LAVA_ROD', O({ liquid: 1e6 })).ok, true);
 });
+
+test('рецепт, который открывает Slayer: без уровня — не шаг (Voidwalker Katana — Enderman Slayer 1)', () => {
+  const of = enderman => feasibility(ctxOf({ skills: { combat: 15 }, slayers: { enderman } }), 'item:VOIDWALKER_KATANA', O({ me: 1 }));
+  assert.equal(of(0).kind, 'req'); assert.equal(of(0).need, 'slayer:enderman:1');
+  assert.ok(of(1).ok, of(1).reason);
+});

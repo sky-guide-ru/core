@@ -4,6 +4,7 @@ import { DEFAULT_BAZAAR_TAX, ahNet, extractRecipes, marketId, crafttextRu, nameO
 import { soldStats } from './auctions.js';
 import { trend } from './history.js';
 import { categoryOf } from './categories.js';
+import { recipeText } from '../items-ru/lib/glossary.js';
 import { tx } from '../../i18n/msg.js';
 
 /**
@@ -298,7 +299,7 @@ export function craftFlips(ctx, opts = {}) {
         demandDay: Math.round(demandDay * 10) / 10, suspicious,
         ingredients: Object.fromEntries(c.parts.map(p => [p.id, p.n])), parts: c.parts,
         subCrafts: c.parts.filter(p => p.via === 'craft').map(p => p.id),
-        req: crafttextRu(item.crafttext), crafttext: item.crafttext || '',
+        req: crafttextRu(recipeText(item)), crafttext: recipeText(item),
         hotm: Number(String(item.crafttext || '').match(/HotM\s+(\d+)/i)?.[1] || 0), // уровень HotM для колонки в «Заработке»
       };
       // ингредиенты тоже надо купить: не больше той же доли часового оборота каждого из них на Bazaar

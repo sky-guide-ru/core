@@ -12,7 +12,7 @@ import { priceCard, CRAFT_WORTH } from '../catalog/price.js';
 import { placeClosed } from '../catalog/modes.js';
 import { getCatalog } from '../plan/catalog-link.js';
 import { FREE_ACCESSORIES as FREE, codexRarity, registerCost } from '../catalog/accessory-bag.js';
-import { RARITY } from '../items-ru/lib/glossary.js';
+import { RARITY, recipeReq } from '../items-ru/lib/glossary.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { ru } from '../../i18n/msg.js';
 import { apOfRarity, apMultOf, isAbicase, ABICASE } from '../catalog/powers.js';
@@ -209,11 +209,7 @@ export function lockOf(id, member, way = {}) {
 export function reqOf(id, member) {
   const it = neu.items.get(id);
   if (!it || !member) return null;
-  // Одно и то же требование часто записано в обоих полях NEU: «Blaze Slayer 3» и BLAZE_3. Уровень Slayer в тексте игры важнее: поле
-  // slayer_req после патча отстаёт (Ethologist Talisman: в тексте Wolf Slayer 6, в поле WOLF_7)
-  const sl = / Slayer \d/.test(it.crafttext || '') ? null : /^([A-Z]+)_(\d+)$/.exec(it.slayer_req || '');
-  const text = [...new Set([...String(it.crafttext || '').replace(/^Requires:?\s*/i, '').trim().split(/\s*&\s*/), sl ? `${sl[1][0]}${sl[1].slice(1).toLowerCase()} Slayer ${sl[2]}` : ''])]
-    .filter(Boolean).join(' & ');
+  const text = recipeReq(it.crafttext, it.slayer_req);
   if (!text) return null;
   const r = checkCrafttext(text, member, collections());
   return r.missing.length ? reqRu(r.missing.join(' & ')) : null;

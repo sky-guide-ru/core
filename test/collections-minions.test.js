@@ -103,7 +103,7 @@ test('coopShared: остался один, но крафты ушедших за
 test('миньоны: слоты с Community Shop, пропуски тиров, замки, дешёвые крафты, доход', () => {
   assert.equal(minionSlots(109).slots, 11);
   assert.equal(actionTime(ITEMS.get('INFERNO_GENERATOR_1')), 1013);
-  assert.deepEqual(unlockReq(ITEMS, 'INFERNO'), { kind: 'slayer', name: 'Blaze', tier: 3, text: 'Blaze Slayer III' });
+  assert.deepEqual(unlockReq(ITEMS, 'INFERNO'), { kind: 'slayer', name: 'Blaze', tier: 3, text: 'Blaze Slayer 3' });
 
   const collections = analyzeCollections({ collections: { WHEAT: 100 } }, { items: ITEMS, full: true });
   const m = { minions: ['WHEAT_1', 'WHEAT_3'], extras: { communityUpgrades: { minion_slots: 2 } }, slayers: { blaze: { level: 2 } } };
@@ -121,6 +121,18 @@ test('миньоны: слоты с Community Shop, пропуски тиров,
   // Wheat III: 13 с между действиями → 86400/26 сборов × (6 + 1)
   assert.equal(wheat.perDay, Math.round(86400 / 26 * 7));
   assert.equal(a.profit[0], 'SNOW'); // 86400/26 × 4 × 3 = 39 877 > 23 262
+
+  // Уровень Slayer бывает только в поле slayer_req (Revenant, Tarantula, Voidling) или числом в тексте (Sven): рецепт закрыт, пока уровня нет
+  const slay = new Map([...ITEMS, gen('SVEN', 1, { name: 'Sven', crafttext: 'Requires: Wolf Slayer 4', recipe: { A1: 'WHEAT:1' } })]);
+  const [id, rev] = gen('REVENANT', 1, { name: 'Revenant', recipe: { A1: 'WHEAT:1' } });
+  slay.set(id, { ...rev, slayer_req: 'ZOMBIE_5' });
+  const constants = { ...CONSTANTS, misc: { ...CONSTANTS.misc, minions: { ...CONSTANTS.misc.minions, REVENANT_GENERATOR: 11, SVEN_GENERATOR: 11 } } };
+  const lockedBy = slayers => {
+    const r = analyzeMinions({ ...m, slayers }, { items: slay, constants, price, name, collections });
+    return ['REVENANT', 'SVEN'].map(t => [r.types.find(x => x.type === t).locked?.text || null, r.cheapest.some(x => x.type === t)]);
+  };
+  assert.deepEqual(lockedBy({ zombie: { level: 4 } }), [['Zombie Slayer 5', false], ['Wolf Slayer 4', false]]);
+  assert.deepEqual(lockedBy({ zombie: { level: 5 }, wolf: { level: 4 } }), [[null, true], [null, true]]);
 
   // В коопе считаются крафты всех участников
   const c = analyzeMinions({ ...m, coop: { members: [{}, {}], minions: ['WHEAT_1', 'WHEAT_2', 'WHEAT_3', 'SNOW_1'] } }, { items: ITEMS, constants: CONSTANTS, price, name, collections });

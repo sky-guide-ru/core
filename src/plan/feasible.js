@@ -243,7 +243,7 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
     const hours = mobDropHours(mob0, s.chance, drops);
     if (s.chance > 0 && (hours != null && 1 / s.chance > RUNS_MAX * 5 ? hours > LONG_FARM_HOURS : 1 / s.chance > (farmed ? 500 : RUNS_MAX * 5))) {
       const kills = Math.round(drops / s.chance);
-      return fail('odds', tx`шанс дропа ${s.chanceText || pct(s.chance)}: в среднем около ${kills} убийств${need > 1 ? tx` на ${need} шт.` : ''}`, { runs: kills });
+      return fail('odds', tx`шанс дропа ${String(s.chanceText || pct(s.chance)).replace('.', ',')}: в среднем около ${kills} ${plural(kills, 'убийства', 'убийств', 'убийств')}${need > 1 ? tx` на ${need} шт.` : ''}`, { runs: kills });
     }
     return OK;
   }

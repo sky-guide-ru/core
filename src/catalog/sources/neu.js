@@ -5,6 +5,7 @@ import { wikiDropAmount, dropAmount } from '../drop-counts.js';
 import { SERVICE_LINE, SOULBOUND_MARK } from '../watch-diff.js';
 import { toolEnchant } from '../tool-enchants.js';
 import { dropRemoved, isRepair } from '../neu-fixes.js';
+import { recipeText } from '../../items-ru/lib/glossary.js';
 
 // строка редкости внизу лора: «MYTHIC», «LEGENDARY DUNGEON SWORD» — вся строка заглавными; «MYTHIC rarity.» — это текст описания
 const RARITY_FOOTER = /^(?:VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|ULTIMATE|SPECIAL|ADMIN)(?: [A-Z][A-Z0-9 _-]*)?$/;
@@ -242,9 +243,10 @@ export function neuSources(items) {
       const key = out + JSON.stringify(inputs);
       if (!inputs.length || seen.has(key)) continue;
       seen.add(key);
-      // slots — положение ингредиентов в сетке 3×3 (по нему рисуется верстак), slayerReq — слеер, нужный для рецепта
+      // slots — положение ингредиентов в сетке 3×3 (по нему рисуется верстак), slayerReq — слеер, нужный для рецепта: у части вещей он записан
+      // только этим полем, а этап и «по силам ли» читают req
       const slots = Object.fromEntries(SLOTS.filter(k => k in r).map(k => [k, r[k]]));
-      add({ kind: 'craft', output: out, count: r.count || 1, inputs, slots, req: out === it.id && it.crafttext ? strip(it.crafttext) : undefined, ...(out === it.id && it.slayer_req ? { slayerReq: it.slayer_req } : {}) });
+      add({ kind: 'craft', output: out, count: r.count || 1, inputs, slots, req: (out === it.id && recipeText(it)) || undefined, ...(out === it.id && it.slayer_req ? { slayerReq: it.slayer_req } : {}) });
     }
   }
   sources.push(...bookSources(items));

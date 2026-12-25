@@ -2,7 +2,8 @@
 // рецепты, кузница, магазины NPC, обмен, Kat, дроп мобов (уровни, количество, сундуки).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { indexNeu } from '../src/analysis/obtain.js';
+import { indexNeu, reqRu } from '../src/analysis/obtain.js';
+import { recipeReq, recipeText } from '../src/items-ru/lib/glossary.js';
 import { indexFromCatalog, mainDrop, chanceNum } from '../src/catalog/obtain-index.js';
 import { neuSources } from '../src/catalog/sources/neu.js';
 import { buildObtainGuide, selfRecipe } from '../src/analysis/obtain.js';
@@ -236,4 +237,17 @@ test('починка — не способ получить вещь с нуля
   assert.equal(selfRecipe('PIGGY_BANK', { inputs: [{ id: 'BROKEN_PIGGY_BANK', count: 1 }] }), true);
   assert.equal(obtainHint(base, 'PIGGY_BANK').text, 'скрафтить: Enchanted Raw Porkchop ×40, Chest ×1');
   assert.equal(obtainmentText('BROKEN_PIGGY_BANK', 'Can be fixed using Enchanted Pork.'), null);
+});
+
+test('требование рецепта: уровень Slayer, который NEU пишет только полем slayer_req', () => {
+  assert.equal(recipeReq('', 'EMAN_1'), 'Enderman Slayer 1'); // Voidwalker Katana
+  assert.equal(recipeReq('Requires: Spider II', 'ZOMBIE_5'), 'Spider II & Zombie Slayer 5');
+  assert.equal(recipeReq('Requires: Wolf Slayer 6', 'WOLF_7'), 'Wolf Slayer 6'); // в тексте игры новее (Ethologist Talisman)
+  assert.equal(recipeReq('Requires: Blaze Slayer III', 'BLAZE_3'), 'Blaze Slayer 3'); // Inferno Minion: один уровень, а не два
+  assert.equal(recipeReq('Requires: Ender Pearl VII', null), 'Ender Pearl VII');
+  assert.equal(recipeReq('', null), '');
+  assert.equal(recipeText({ crafttext: '§cRequires: Wheat I' }), 'Requires: Wheat I'); // текст игры не переписываем
+  assert.equal(recipeText({ slayer_req: 'EMAN_1' }), 'Requires: Enderman Slayer 1');
+  assert.equal(recipeText({}), '');
+  assert.equal(reqRu('', 'EMAN_1'), 'Enderman Slayer 1'); // раньше выходило «Eman Slayer 1»
 });

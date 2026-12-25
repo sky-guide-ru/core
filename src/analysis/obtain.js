@@ -14,7 +14,7 @@
 // }
 
 import fs from 'node:fs';
-import { ISLANDS, fmtCoins, fmtDuration } from '../items-ru/lib/glossary.js';
+import { ISLANDS, fmtCoins, fmtDuration, recipeReq, recipeText } from '../items-ru/lib/glossary.js';
 import { checkCrafttext, fixCrafttext, roman } from '../market/requirements.js';
 import { RIFT_COLLECTIONS, riftCollectionByName } from '../rift/collections.js';
 import { englishName } from '../names.js';
@@ -119,7 +119,7 @@ export function indexNeu(items) {
       const key = out + JSON.stringify(inputs);
       if (seen.has(key)) continue;
       seen.add(key);
-      push(idx.craft, out, { inputs, count: r.count || 1, grid: r, crafttext: out === it.id ? it.crafttext : '', slayerReq: out === it.id ? it.slayer_req : null });
+      push(idx.craft, out, { inputs, count: r.count || 1, grid: r, crafttext: out === it.id ? recipeText(it) : '', slayerReq: out === it.id ? it.slayer_req : null });
     }
   }
   cache.set(items, idx);
@@ -415,11 +415,7 @@ export function costLine(cost, items) {
 
 // "Requires: String IV & HotM 3" → «коллекция String IV и Heart of the Mountain 3»
 export function reqRu(crafttext, slayerReq) {
-  let t = String(crafttext || '').replace(/^Requires:?\s*/i, '').trim();
-  if (!t && slayerReq) {
-    const m = /^([A-Z]+)_(\d+)$/.exec(slayerReq);
-    if (m) t = tx`${m[1][0]}${m[1].slice(1).toLowerCase()} Slayer ${m[2]}`;
-  }
+  const t = recipeReq(crafttext, slayerReq);
   if (!t) return null;
   return t.split(/\s*&\s*/).map(s => {
     let m;
@@ -440,7 +436,7 @@ export function shopReqRu(req) {
 function reqStatus(crafttext, slayerReq, ctx) {
   const text = reqRu(crafttext, slayerReq);
   if (!text) return null;
-  const raw = crafttext || (() => { const m = /^([A-Z]+)_(\d+)$/.exec(slayerReq || ''); return m ? tx`${m[1][0]}${m[1].slice(1).toLowerCase()} Slayer ${m[2]}` : ''; })();
+  const raw = recipeReq(crafttext, slayerReq);
   const out = { text };
   // коллекции Рифта мало кто знает: объясняем, что это и где копить
   const rifts = String(raw).replace(/^Requires:?\s*/i, '').split(/\s*&\s*/)

@@ -25,7 +25,22 @@ export const SLAYERS = {
 };
 
 /** Ключи slayer_req из NEU → русский текст */
-export const SLAYER_REQ = { ZOMBIE: 'Zombie', SPIDER: 'Spider', WOLF: 'Wolf', EMAN: 'Enderman', BLAZE: 'Blaze', VAMPIRE: 'Vampire' };
+const SLAYER_REQ = { ZOMBIE: 'Zombie', SPIDER: 'Spider', WOLF: 'Wolf', EMAN: 'Enderman', BLAZE: 'Blaze', VAMPIRE: 'Vampire' };
+/**
+ * Требование рецепта NEU целиком — «Spider II & Zombie Slayer 5» (без «Requires:») или '' — рецепт открыт всем. У части вещей уровень Slayer записан
+ * только полем slayer_req (Voidwalker Katana — EMAN_1). Где он есть и в тексте игры, верен текст: поле после патча отстаёт (Ethologist Talisman:
+ * в тексте Wolf Slayer 6, в поле WOLF_7). Уровень римскими («Blaze Slayer III» у Inferno Minion) — числом, как у остальных
+ */
+export function recipeReq(crafttext, slayerReq) {
+  const text = String(crafttext || '').replace(/§./g, '').replace(/^Requires:?\s*/i, '').trim().replace(/( Slayer )([IVX]+)$/, (_, a, n) => a + romanToInt(n));
+  const sl = /^([A-Z]+)_(\d+)$/.exec(slayerReq || '');
+  return [text, sl && SLAYER_REQ[sl[1]] && !/ Slayer (LVL )?\d/i.test(text) ? `${SLAYER_REQ[sl[1]]} Slayer ${sl[2]}` : ''].filter(Boolean).join(' & ');
+}
+/** Оно же строкой игры — «Requires: Enderman Slayer 1»: так требование лежит в req источника справочника */
+export function recipeText(it) {
+  const text = String(it.crafttext || '').replace(/§./g, '').trim(), req = recipeReq(text, it.slayer_req);
+  return text.includes(req) ? text : `Requires: ${req}`;
+}
 
 export const CLASSES = { healer: 'Healer', mage: 'Mage', berserk: 'Berserk', archer: 'Archer', tank: 'Tank' };
 
