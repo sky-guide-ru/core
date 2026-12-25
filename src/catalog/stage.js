@@ -76,6 +76,8 @@ export const MOB_OVERRIDE = [
   [/^mob:(HOLY|YOUNG|UNSTABLE|SUPERIOR|FROZEN|OLD|WISE|STRONG)_(LOST_)?ADVENTURER_MINIBOSS$/, M, 1 / 15, 'мини-босс F4+'],
   [/^mob:(ANGRY_ARCHEOLOGIST|SHADOW_ASSASSIN|KING_MIDAS)_MINIBOSS$/, M, 1 / 15, 'мини-босс F5+'],
   [/^mob:(FELS|WITHERMANCER|CRYPT_DREADLORD|CRYPT_SOULEATER|SKELETOR_PRIME|SUPER_TANK_ZOMBIE|SKELETON_LORD|ZOMBIE_LORD|ZOMBIE_COMMANDER)_MONSTER$/, M, 1 / 100, 'Catacombs F4+'],
+  // черви Crystal Hollows вылезают из блоков: 1 на 600 за Hard Stone и не чаще раза в 30 с; темп — «Заработок» (RATES.worms, 30–55 в час), Scatha — каждый пятый
+  [/^mob:STONEWORM_MONSTER$/, M, 1 / 34, 'червь Crystal Hollows'], [/^mob:SCATHA_MONSTER$/, M, 1 / 8.5, 'каждый пятый червь Crystal Hollows'],
   [/^mob:[A-Z_]+_MONSTER$/, null, null, null],   // остальное — по острову ниже
   [/^mob:RIFTSTALKER_BLOODFIEND_(\d)_BOSS$/, 'vampire', null, 'Riftstalker'],
   [/^mob:(LEECH_SUPREME_BOSS|BACTE_BOSS|WIKI_LEECH_SUPREME_LAST_HIT|WIKI_BACTE_LAST_HIT)$/, M, 1 / 6, 'босс Rift'],

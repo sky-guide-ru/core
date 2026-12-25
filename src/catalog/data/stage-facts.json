@@ -832,11 +832,6 @@
   "hours": 0,
   "how": "рецепт — награда за 1 000 побед над боссом этажа"
  },
- "/^(BURSTFIRE|BURSTMAW)_DAGGER$/": {
-  "stage": "late",
-  "hours": 0,
-  "how": "Blaze Slayer 4: Kindlebane из Gold Magmafish, Mawdredge из Enchanted Sulphur Cube"
- },
  "DEAD_PLANT": {
   "stage": "mid",
   "hours": 0.2,
