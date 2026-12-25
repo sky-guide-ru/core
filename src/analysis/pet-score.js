@@ -2,6 +2,7 @@ import { tx } from '../../i18n/msg.js';
 import { sourcesFor, npcMenu } from '../catalog/modes.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { petTier } from '../lib/pet-lore.js';
+import { MAGIC_FIND } from '../catalog/magic-find.js';
 // Pet Score и кап Taming: сколько очков сейчас, сколько до следующего порога Magic Find
 // и какие покупки дадут очки дешевле всего.
 //
@@ -11,13 +12,11 @@ import { petTier } from '../lib/pet-lore.js';
 //  - Tier Boost у питомца поднимает его редкость на ступень;
 //  - +1 очко за тип, у которого есть питомец максимального уровня;
 //  - Fractured Montezuma Soul не считается.
-// Пороги Magic Find — constants PET_REWARDS из того же SkyCrypt.
+// Пороги Magic Find — справочник (catalog/magic-find.js): вики Pet Score, совпадает с PET_REWARDS из SkyCrypt.
 
 export const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
-export const PET_SCORE_REWARDS = [
-  [10, 1], [25, 2], [50, 3], [75, 4], [100, 5], [130, 6], [175, 7],
-  [225, 8], [275, 9], [325, 10], [375, 11], [450, 12], [500, 13],
-];
+/** Пороги Pet Score: [очки, Magic Find всего] — из справочника */
+export const PET_SCORE_REWARDS = MAGIC_FIND.petScore;
 export const TAMING_BASE_CAP = 50;
 export const TAMING_MAX_CAP = 60;
 const SKIP_TYPES = new Set(['FRACTURED_MONTEZUMA_SOUL']);

@@ -4,10 +4,13 @@ import { tx } from '../../i18n/msg.js';
 
 /** Хранилища member.inv → как назвать место. Rift-инвентарь сюда не входит: из Рифта вещи не выносятся. */
 export const OWN_PLACES = {
-  inventory: 'инвентарь', armor: 'надето', equipment: 'экипировка', wardrobe: 'гардероб', enderChest: 'эндер-сундук',
+  inventory: 'инвентарь', armor: 'надето', equipment: 'экипировка', wardrobe: 'гардероб', wardrobeEquipment: 'наборы экипировки', enderChest: 'эндер-сундук',
   vault: 'личное хранилище', talismans: 'Accessory Bag', quiver: 'колчан', potions: 'Potion Bag', fishingBag: 'Fishing Bag',
   backpackItems: 'рюкзаки', sacksBag: 'Sack of Sacks', toolkit: 'Toolkit',
 };
+
+/** Все вещи игрока подряд: хранилища и содержимое рюкзаков (без Рифта). backpackItems — сами рюкзаки, а не то, что внутри */
+export const ownedItems = inv => [...Object.keys(OWN_PLACES).flatMap(k => inv?.[k] || []), ...Object.values(inv?.backpacks || {}).flat()].filter(it => it?.id);
 
 const countIn = (list, id) => (Array.isArray(list) ? list : []).reduce((n, it) => n + (it?.id === id ? Number(it.count) || 1 : 0), 0);
 

@@ -119,9 +119,12 @@ test('SkyBlock XP без рынка: без цен за XP', () => {
 test('Magic Find без рынка: аксессуары и Looting с подсказкой «где добыть»', () => {
   const m = { inv: { talismans: [], inventory: [] }, skills: { combat: { level: 30 } }, slayers: {}, extras: {}, effects: {}, cookie: false };
   const r = magicFind(m, { price: () => 0, noMarket: true, obtain: id => ({ text: `где ${id}` }) });
-  assert.ok(r.next.some(n => n.key === 'looting' && /^где ENCHANTMENT_LOOTING/.test(n.how)));
+  assert.ok(r.next.some(n => n.key === 'looting' && /^где LOOTING_NEW;6$/.test(n.how)));
   assert.ok(r.next.some(n => n.how?.startsWith('где ') && n.key !== 'looting'), 'аксессуары с MF');
   assert.equal(magicFind(m, { price: () => 0 }).next.filter(n => n.key === 'looting').length, 0, 'обычный профиль без цены — как раньше');
+  // чего в режиме не добыть (Stranded), то и не советуем
+  const isl = magicFind(m, { price: () => 0, noMarket: true, obtain: id => (id === 'FOUR_LEAF_CLOVER' ? { text: 'не добыть', closed: true } : { text: `где ${id}` }) });
+  assert.ok(!isl.next.some(n => n.key === 'FOUR_LEAF_CLOVER') && r.next.some(n => n.key === 'FOUR_LEAF_CLOVER'));
 });
 
 import { bingoGoalsLeft, bingoEventOf } from '../src/lib/live-status.js';
