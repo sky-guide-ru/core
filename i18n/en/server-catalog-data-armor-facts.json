@@ -3,5 +3,7 @@
  "Speed и Crit Damage, +5% к урону стрел за часть": "Speed and Crit Damage, +5% arrow damage per piece",
  "Intelligence (урон способностей)": "Intelligence (ability damage)",
  "Health и Defense": "Health and Defense",
- "только Health и Defense": "Health and Defense only"
+ "только Health и Defense": "Health and Defense only",
+ "Final Destination: крадись в бою, это 2 Soulflow за 5 с": "Final Destination: sneak while fighting, it costs 2 Soulflow per 5 s",
+ "Reaper Armor: присядь раз в 25 с, Enrage действует 6 с": "Reaper Armor: sneak once every 25 s, Enrage lasts 6 s"
 }

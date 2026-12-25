@@ -249,7 +249,7 @@ function useLine(key, t) {
   return use.length ? ru`В бою включай сам: ${use.join('; ')}` : null;
 }
 /** «в 5 раз», «в 2,5 раза» */
-const byTimes = x => { const s = x >= 10 ? String(Math.round(x)) : x.toFixed(1).replace('.', ',').replace(/,0$/, ''); return ru`в ${s} ${/,/.test(s) ? 'раза' : plural(Number(s), 'раз', 'раза', 'раз')}`; };
+const byTimes = x => { const s = x >= 10 ? String(Math.round(x)) : x.toFixed(1).replace('.', ',').replace(/,0$/, ''); return /,/.test(s) || plural(Number(s), 1, 2, 5) === 2 ? ru`в ${s} раза` : ru`в ${s} раз`; };
 
 /** «С кинжалами T2 по твоим статам: тяжело, не хватает урона» — расчёт так, будто пара уже есть */
 function t2Line(plan) {

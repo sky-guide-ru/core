@@ -12,5 +12,8 @@
  "посильно": "doable",
  "пока не потянуть": "not yet",
  "нет подходящего оружия": "no suitable weapon",
- "очень долго": "very slow"
+ "больше получаса": "over half an hour",
+ "бой ~{0}": "the fight takes ~{0}",
+ "бой больше получаса": "the fight takes over half an hour",
+ "{0}, а босс исчезает через {1} мин": "{0}, and the boss despawns after {1} min"
 }
