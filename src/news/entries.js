@@ -14,11 +14,18 @@
 
 export const NEWS = [
   {
-    id: '2026-12-25-tank-armor', date: '2026-12-25', kind: 'fix', title: 'Танку — Old Dragon на босса',
+    id: '2026-12-25-healer-armor', date: '2026-12-25', kind: 'fix', title: 'Броня лекаря на пути живучести',
     items: [
-      '[План](roadmap) сравнивает броню танка с Growth V и Protection V: так Old Dragon Armor крепче Shadow Assassin.',
-      'Shadow Assassin остаётся для зачистки, а Holy Dragon Armor засчитан наравне с Old Dragon.',
-      'Лекарю Necromancer Lord Armor засчитан как сет середины игры, дальше — Necron\'s Armor.',
+      'После Superior Dragon Armor [план](roadmap) ведёт лекаря к Necromancer Lord Armor, а не к Shadow Assassin.',
+      'Лекарю с Necromancer Lord Armor на F5 план советует пройти F6 и надеть его, а не покупать другой сет.',
+    ],
+  },
+  {
+    id: '2026-12-25-tank-armor', date: '2026-12-25', kind: 'fix', title: 'Броня танка: сравнение с чарами',
+    items: [
+      'Исправлена ошибка в расчёте: живучесть сетов танка считалась без Growth V и Protection V.',
+      'На первых этажах [план](roadmap) ведёт танка к Old Dragon Armor, а Shadow Assassin оставляет для зачистки.',
+      'На Ironman вместо Old Dragon Armor — Holy Dragon Armor: Old Dragon появляется лишь в 16% призывов.',
     ],
   },
   {

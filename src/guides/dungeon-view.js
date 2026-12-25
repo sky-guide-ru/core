@@ -251,7 +251,7 @@ export function cataLevelsView(ctx, { cata }) {
 
 /** Сеты, которые вики советует классу наравне с сетом пути (справочник armor-facts → armorAlt; советы засчитывают их за ту же ступень):
  * «Вместо Old Dragon Armor подходит и Holy Dragon Armor.» */
-const altHint = g => (g.armorAlt || []).map(([, name, , of]) => { const base = (g.armor || []).find(a => a[0] === of); return base ? ru`Вместо ${base[1]} подходит и ${name}.` : ''; }).filter(Boolean).join(' ');
+const altHint = g => (g.armorAlt || []).map(([, name, , of, route]) => { const base = (g.armor || []).find(a => a[0] === of); return !base ? '' : route === 'ehp' ? ru`Для живучести вместо ${base[1]} подходит и ${name}.` : ru`Вместо ${base[1]} подходит и ${name}.`; }).filter(Boolean).join(' ');
 
 /** Классы карточками: уровень, роль и цепочка оружия от простого к лучшему */
 export function classesView(ctx, { d, cls, gear, names, parts = {}, floor = 1, swap = null }) {

@@ -365,6 +365,12 @@
    "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide",
    "bossOnly": true,
    "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)",
+   "clearWith": [
+    "berserk",
+    "archer",
+    "mage"
+   ],
+   "clearWithSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage), checked 2026-12-25",
    "armorAlt": [
     [
      "HOLY_DRAGON_CHESTPLATE",
@@ -406,16 +412,18 @@
      "SUPERIOR_DRAGON_CHESTPLATE",
      "Superior Dragon Armor",
      "первые этажи",
-     "STRONG_DRAGON_CHESTPLATE"
+     "STRONG_DRAGON_CHESTPLATE",
+     "ehp"
     ],
     [
      "NECROMANCER_LORD_CHESTPLATE",
      "Necromancer Lord Armor",
      "с F6",
-     "SHADOW_ASSASSIN_CHESTPLATE"
+     "SHADOW_ASSASSIN_CHESTPLATE",
+     "ehp"
     ]
    ],
-   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Healer_Guide (Recommended Armor Sets: Effective Health Route — Early Game Superior Dragon Armor, Mid-Game Necromancer Lord Armor after Floor VI), checked 2026-12-25"
+   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Healer_Guide (Recommended Armor Sets: Effective Health Route — Early Game Superior Dragon Armor, Mid-Game Necromancer Lord Armor after Floor VI; Strong Dragon and Shadow Assassin «can be used for both routes»), checked 2026-12-25"
   }
  },
  "_setStats": "Бонусы сета, которые меняют Health и Defense, для сравнения сетов по живучести (advisor/lib/rules/gear.js, classScore): enchantPerLevel — прибавка к чаре за каждый её уровень на каждой части сета, allStats — доля ко всем боевым статам. Вики, страницы сетов, сверено 25.12.2026.",

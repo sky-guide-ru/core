@@ -14,6 +14,7 @@ import { witherFamily, witherOwned, dungeonLoadout } from '../loadouts.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
+import { itemPath } from '../../../plan/feasible.js';
 import { priceCard } from '../../../catalog/price.js';
 import { sourcesFor } from '../../../catalog/modes.js';
 
@@ -146,6 +147,68 @@ function tierAccess(ctx, ladder, tier) {
   return missing.length ? { ok: false, text: tx`нужно: ${[...new Set(missing.map(r => r.text))].join(', ')}` } : declared;
 }
 
+/** Самый высокий пройденный этаж Dungeons (−1 — ни одного) */
+const topFloor = ctx => Math.max(-1, ...Object.entries(ctx.m?.dungeons?.floors || {}).filter(([, n]) => Number(n) > 0).map(([f]) => Number(f)).filter(Number.isFinite));
+const LONG = new WeakMap();
+/** Без рынка сет — долгий дроп: ни одну его часть не добыть сразу, и первая — дело многих попыток (plan/feasible.js itemPath, kind odds:
+ * Old Dragon Fragment — с Old Dragon, а он в 16% призывов по 8 Summoning Eye). Так же решает «Путь» (feasibility: годится любая часть сета),
+ * поэтому Necromancer Lord (шлем — из сундука F6 без долгого дропа) долгим не считается. Совет и «Путь» решают одинаково.
+ * Возвращает причину из itemPath («нужен Old Dragon Fragment: …») или '' */
+function longDrop(ctx, set) {
+  if (ctx.market || !set) return '';
+  if (!LONG.has(ctx)) LONG.set(ctx, new Map());
+  const memo = LONG.get(ctx);
+  if (!memo.has(set)) {
+    memo.set(set, ''); // повторный вход (itemPath → состояние плана → ladderState) не зацикливается
+    const o = { market: false, style: 'farm', price: () => 0, liquid: ctx.liquid || 0 };
+    let long = '';
+    try {
+      const rs = SLOTS.filter(sl => getCatalog()?.items?.[`${set}_${sl}`]).map(sl => itemPath(ctx, `${set}_${sl}`, o));
+      long = rs.length > 0 && rs.every(r => !r.ok) && rs[0].kind === 'odds' ? rs[0].reason || 'долгий дроп' : '';
+    } catch { long = ''; }
+    memo.set(set, long);
+  }
+  return memo.get(set);
+}
+/** Варианты ступени брони класса: сама ступень (set и altSets) и сеты, которые вики советует наравне (alt с пометкой wiki) — у каждого sets */
+const pickVariants = t => [{ ...t, sets: [t.set, ...(t.altSets || [])].filter(Boolean) }, ...(t.alt || []).filter(a => a.wiki).map(a => ({ ...a, sets: [a.set] }))];
+/** Путь класса, по которому игрок уже идёт: у него есть сет наравне с пометкой пути (лекарь в Superior Dragon или Necromancer Lord —
+ * путь живучести, вики Tutorial: Healer Guide) */
+const routeOf = (ctx, l) => { for (const t of l.tiers) for (const a of t.alt || []) if (a.wiki && a.route && setPieces(ctx, a.set) >= 3) return a.route; return null; };
+/** Ступень брони класса без рынка, где каждый сет — долгий дроп: не цель (план её тоже пропускает) */
+const longTier = (ctx, l, i) => !ctx.market && /^(starter|dungeon)-armor$/.test(l.id) && !!l.tiers[i]?.set && pickVariants(l.tiers[i]).every(v => v.sets.every(s => longDrop(ctx, s)));
+/** Какой сет ступени брони советовать (null — саму ступень):
+ *  - свой, который наденешь после следующего этажа (лекарь с Necromancer Lord на F5): «пройди этаж и надень свой», а не «купи
+ *    промежуточный» — { …, owned: true };
+ *  - сет пути, по которому игрок уже идёт (лекарю в Superior Dragon — Necromancer Lord, а не Shadow Assassin: путь живучести);
+ *  - без рынка вместо долгого дропа — сет наравне, который добывается (Ironman-танку Holy Dragon вместо Old Dragon: фрагменты Holy падают
+ *    с Lost Adventurer в данжах, Old Dragon — с дракона в 16% призывов) */
+export function tierPick(ctx, l, i) {
+  const t = l.tiers[i];
+  if (!t?.set || !/^(starter|dungeon)-armor$/.test(l.id)) return null;
+  const vs = pickVariants(t), next = topFloor(ctx) + 1;
+  // у класса — только его сеты (сет ступени или наравне по вики), а не любой засчитанный сет Wither: лучнику Goldor's Armor не цель;
+  // без класса — любой сет ступени («надень свой Storm's Armor»)
+  const mineOf = v => (l.cls ? [v.set] : v.sets);
+  const mine = vs.find(v => v.req?.floor != null && v.req.floor === next && mineOf(v).some(x => setPieces(ctx, x) >= 3));
+  const own = mine && mineOf(mine).find(x => setPieces(ctx, x) >= 3);
+  if (mine) return { ...mine, set: own, name: getCatalog()?.items?.[`${own}_CHESTPLATE`] ? setName(own) : mine.name, ...(own !== mine.set ? { sets: [own] } : {}), owned: true, by: 'owned' };
+  const route = routeOf(ctx, l), way = route ? vs.slice(1).find(v => v.route === route) : null;
+  if (way && !longDrop(ctx, way.set)) return { ...way, by: 'route' };
+  // без рынка сет ступени — долгий дроп: сет наравне по вики, иначе другой засчитанный сет ступени, который добывается (лекарю
+  // Superior Dragon вместо Strong Dragon; Berserk — Unstable или Young Dragon)
+  const long = longDrop(ctx, t.set);
+  if (long) {
+    const alt = vs.slice(1).find(v => !longDrop(ctx, v.set));
+    if (alt) return { ...alt, by: 'long', long };
+    const x = vs[0].sets.find(y => y !== t.set && !longDrop(ctx, y));
+    return x ? { ...vs[0], set: x, name: setName(x), sets: [x], by: 'long', long } : null;
+  }
+  return null;
+}
+/** Вариант ступени — не сама ступень (сет наравне вместо её сета) */
+const altPick = (t, p) => !!p && !!t && !p.sets.includes(t.set);
+
 /** Индекс лучшего полученного тира (−1 если ничего) и цена тира. */
 export function ladderState(ctx, l, opts = {}) {
   const own = t => {
@@ -163,7 +226,9 @@ export function ladderState(ctx, l, opts = {}) {
   // пути, который у игрока есть, засчитан за самую высокую ступень, которую он не хуже по этому стату с запасом COVER (танку Superior
   // Dragon, EHP ≈6 410, — за Old Dragon, 6 840; Shadow Assassin, 5 280, — нет: Old Blood усиливает Growth и Protection на Old Dragon);
   // не дотягивает и до первой — он для «X → Y» и объяснения (Shadow Assassin у мага: Intelligence 0 против 350)
-  const scores = l.cls ? l.tiers.map(t => classScore(l.cls, t.set)) : [];
+  // очки ступени — сета, который она советует (tierPick: без рынка Ironman-танку Holy Dragon вместо Old Dragon); свой сет, который
+  // наденешь после следующего этажа, очки ступени не меняет
+  const scores = l.cls ? l.tiers.map((t, i) => { const p = tierPick(ctx, l, i); return classScore(l.cls, (p && !p.owned ? p : t).set); }) : [];
   const offs = (l.swaps || []).filter(s => own(s)).map(s => ({ ...s, score: classScore(l.cls, s.set) }));
   const cover = new Map();
   for (const s of offs) {
@@ -206,12 +271,13 @@ export function ladderState(ctx, l, opts = {}) {
 }
 
 const COMBAT_ROLES = new Set(['melee', 'tank', 'mage', 'archer', 'healer']);
-/** Сет класса урона (не танка): на его пути (Shadow Assassin, Wise Dragon…) или сет Wither для него (Maxor's — лучнику и Berserk) —
- * в таком танк зачищает (вики Tutorial: Tank Guide: «Berserk, Archer, or Mage») */
-const damageClass = k => CLASS_GEAR_FACTS[k] && !CLASS_GEAR_FACTS[k].bossOnly;
-const damageSet = set => Object.entries(CLASS_GEAR_FACTS).some(([k, c]) => damageClass(k) && c.armor.some(([chest]) => chest === `${set}_CHESTPLATE`)) || (WITHER_FAMILIES[set]?.for || []).some(damageClass);
-/** Танк оставляет сет урона для зачистки, даже если сет его пути сильнее (вики Tutorial: Tank Guide): не продавать и улучшать дальше */
-const keptForClearing = (cls, set) => !!CLASS_GEAR_FACTS[cls]?.bossOnly && !!set && damageSet(set);
+/** Сет, в котором класс зачищает, пока свой надевает на босса (armor-facts.json → classes.<класс>.clearWith; танку — сет Berserk, Archer или
+ * Mage, вики Tutorial: Tank Guide): сет на пути этих классов (Shadow Assassin, Wise Dragon…) или сет Wither для них (Maxor's — лучнику и
+ * Berserk). Такой сет танк оставляет, даже если сет его пути сильнее: не продавать и улучшать дальше */
+const clearingSet = (cls, set) => {
+  const by = (CLASS_GEAR_FACTS[cls]?.bossOnly && CLASS_GEAR_FACTS[cls].clearWith) || [];
+  return !!set && by.length > 0 && (by.some(k => (CLASS_GEAR_FACTS[k]?.armor || []).some(([chest]) => chest === `${set}_CHESTPLATE`)) || (WITHER_FAMILIES[set]?.for || []).some(k => by.includes(k)));
+};
 const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
 // меч сильнее вершины, если не слабее ни по Damage, ни по Strength (Aspect of the Dragons 225/100 против Aspect of the End 100/100)
 const strongerWeapon = (st, tops) => tops.every(t => (st?.damage || 0) >= (t?.damage || 0) && (st?.strength || 0) >= (t?.strength || 0));
@@ -283,15 +349,17 @@ const setTotals = set => {
 };
 /** Статы сета есть в справочнике хотя бы у одной части: без них сравнивать нечем (null, а не 0 — иначе любой сет «не хуже» ступени) */
 const knownStats = set => { const items = getCatalog()?.items; return !!items && SLOTS.some(sl => items[`${set}_${sl}`]?.stats); };
-// Сет не со своего пути засчитывается за ступень, если по главному стату класса он не хуже 90% её сета: на настоящих вещах звёзды,
-// reforge, Hot Potato и камни меняют статы сильнее (танку Superior Dragon ≈ Old Dragon: в данже, с базой и множителем Catacombs — 1,01)
-const COVER = 0.9;
+// Сет не со своего пути засчитывается за ступень, если по главному стату класса он не хуже 90% её сета. Это допуск, а не факт игры:
+// на настоящих вещах звёзды, reforge, Hot Potato и камни меняют статы сильнее, а база игрока сдвигает соотношения (танку Superior Dragon
+// без базы 0,94 от Old Dragon, с базой — 1,01). Сеты у границы (Storm's и Maxor's — 0,897) закреплены тестом class-armor
+export const COVER = 0.9;
 /** Книги, с которыми сравниваются сеты по живучести: главные чары брони справочника (gear-enchant-facts.json → sets.armor.core —
  * Protection и Growth) на уровне книги с Anvil (combineMax, V), у которых справочник знает стат за уровень (stat, perLevel) */
 const coreBooks = () => (gearEnchantSet('armor')?.core || []).map(k => gearEnchant(k)).filter(e => e?.stat && e.perLevel?.length && e.combineMax);
 /** Health и Defense сета для сравнения танку: статы справочника + книги coreBooks на каждой части + бонус сета (armor-facts.json → setStats:
- * Old Blood усиливает Growth и Protection, Superior Blood +5% к статам). Базу игрока не прибавляем: в данже статы вещей множит бонус
- * Catacombs, а базу нет, поэтому без неё сравнение ближе к данжу (проверено на модели треда расчётов: те же решения) */
+ * Old Blood усиливает Growth и Protection, Superior Blood +5% к боевым статам). Оба сета считаются Dungeon item с одинаковыми звёздами:
+ * бонус Catacombs и звёзды тогда множат их одинаково, а превратить сет у Malik советует сам шаг. Базу игрока не прибавляем: в данже бонус
+ * Catacombs множит статы вещей, а базу нет, поэтому без неё сравнение ближе к данжу; соотношения база сдвигает — для этого допуск COVER */
 function setWithBooks(set) {
   const items = getCatalog()?.items || {}, t = setTotals(set), sb = SET_STATS[set] || {}, books = coreBooks();
   const pieces = SLOTS.filter(sl => items[`${set}_${sl}`]).length;
@@ -307,10 +375,10 @@ export function classScore(cls, set) {
   if (!how || !set || !knownStats(set)) return null;
   return how === 'ehp' ? setWithBooks(set).ehp : setTotals(set)[how] || 0;
 }
-/** Что бонус сета прибавил к числам: «Old Blood усиливает эти книги», «Superior Blood: +5% к статам» */
-const bonusNote = b => (b.enchantPerLevel ? ru`; ${b.bonus} усиливает эти книги` : b.allStats ? ru`; ${b.bonus}: +${Math.round(b.allStats * 100)}% к статам` : '');
+/** Что бонус сета прибавил к числам: «Old Blood усиливает эти чары», «Superior Blood: +5% к статам» */
+const bonusNote = b => (b.enchantPerLevel ? ru`; ${b.bonus} усиливает эти чары` : b.allStats ? ru`; ${b.bonus}: +${Math.round(b.allStats * 100)}% к статам` : '');
 /** Почему сет другой роли не подходит классу — числами справочника: «Магу урон способностей даёт Intelligence: у X +350, у Y 0»;
- * танку — EHP с книгами: «с Protection V и Growth V на всех частях у Old Dragon Armor ~6 840 (950 Health и 620 Defense; Old Blood…)» */
+ * танку — EHP сета с чарами: «EHP сета с Protection V и Growth V на всех частях (без звёзд и бонуса Catacombs): у Old Dragon Armor ~6 840…» */
 export function classWhy(cls, from, to) {
   const how = CLASS_GEAR_FACTS[cls]?.compare;
   if (!how || !knownStats(to.set) || !knownStats(from.set)) return '';
@@ -323,8 +391,8 @@ export function classWhy(cls, from, to) {
     const books = a.books.map(e => tx`${e.name} ${roman(e.combineMax)}`).join(' и ');
     const nums = (x, full) => (full ? ru`~${fmtNum(x.ehp)} (${fmtNum(x.health)} Health и ${fmtNum(x.defense)} Defense${bonusNote(x.bonus)})` : ru`~${fmtNum(x.ehp)} (${fmtNum(x.health)} и ${fmtNum(x.defense)}${bonusNote(x.bonus)})`);
     return books
-      ? ru` Танку нужна живучесть (EHP): с ${books} на всех частях у ${to.name} ${nums(a, true)}, у ${from.name} ${nums(b, false)}.`
-      : ru` Танку нужна живучесть (EHP): у ${to.name} ${nums(a, true)}, у ${from.name} ${nums(b, false)}.`;
+      ? ru` Танку нужна живучесть. EHP сета с ${books} на всех частях (без звёзд и бонуса Catacombs): у ${to.name} ${nums(a, true)}, у ${from.name} ${nums(b, false)}.`
+      : ru` Танку нужна живучесть. EHP сета (без звёзд и бонуса Catacombs): у ${to.name} ${nums(a, true)}, у ${from.name} ${nums(b, false)}.`;
   }
   return '';
 }
@@ -359,9 +427,11 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
     let swaps = how ? scoredSets().filter(s => !mine.has(s)).map(s => ({ set: s, name: setName(s), strict: true })) : null;
     const note = where => ru`Броня для твоего класса, ${where}`;
     // сеты, которые вики советует классу наравне с сетом пути (armorAlt: танку Holy Dragon вместо Old Dragon, лекарю Necromancer Lord
-    // вместо Shadow Assassin): засчитываются за его ступень как прежний сет (alt), у любого класса
-    const altsOf = chest => altPath.filter(a => a[3] === chest).map(([ch, name, where]) => { const floor = wearFloor(ch); return { set: ch.replace(/_CHESTPLATE$/, ''), name, note: note(where), ...(floor ? { req: { floor } } : {}) }; });
-    const withAlt = (t, alt) => (alt.length ? { ...t, alt } : t);
+    // вместо Shadow Assassin): засчитываются за его ступень как прежний сет (alt), у любого класса; wiki — для подсказки «вместо … подходит и …»
+    // и для выбора сета ступени (tierPick), where — откуда, route — путь класса ('ehp' — живучесть лекаря)
+    const altsOf = chest => altPath.filter(a => a[3] === chest).map(([ch, name, where, , route]) => { const floor = wearFloor(ch); return { set: ch.replace(/_CHESTPLATE$/, ''), name, note: note(where), where, wiki: true, ...(route ? { route } : {}), ...(floor ? { req: { floor } } : {}) }; });
+    // один сет — один раз: Superior Dragon у лекаря и прежняя ступень, и сет наравне — поля первого (требование Combat 20) + пометки второго
+    const withAlt = (t, alt) => { const by = new Map(); for (const x of alt) if (x?.set) by.set(x.set, { ...x, ...(by.get(x.set) || {}) }); return by.size ? { ...t, alt: [...by.values()] } : t; };
     const tiers = [], dropped = [];
     let changed = false;
     if (l.id === 'starter-armor') {
@@ -374,7 +444,7 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
       const rest = l.tiers.slice(1).filter(t => t !== host);
       // свой сет — ступенью (берсерку и хилеру Strong Dragon как в справочнике), чужие ступени (Strong, Superior) засчитываются
       // за неё у класса без главного стата и сравниваются числами у мага и танка
-      tiers.push(withAlt({ ...(host || {}), set, name, note: host?.note || note(where), buy: set, ...(host?.req ? { req: host.req } : {}) }, [...(!how ? rest : []), ...altsOf(chest)]));
+      tiers.push(withAlt({ ...(host || {}), set, name, note: host?.note || note(where), where, buy: set, ...(host?.req ? { req: host.req } : {}) }, [...(!how ? rest : []), ...altsOf(chest)]));
     } else {
       // ступень общей лестницы по этажу, с которого носят сет: последняя, чей req.floor не выше
       const tierOf = f => l.tiers.reduce((b, t, i) => ((t.req?.floor || 0) <= (f || 0) ? i : b), 0);
@@ -386,10 +456,10 @@ export function classLadder(ctx, l, cls = ctx?.m?.dungeons?.selectedClass) {
         // сет Wither своего класса: Necron's лучнику, Storm's магу, Goldor's танку; цена — его, а не самого дешёвого сета Wither.
         // Классу с главным статом засчитывается только свой сет Wither (strict), смешанный Wither — у остальных классов
         if (t.set === c.set || (t.altSets || []).includes(c.set)) {
-          tiers.push(withAlt({ ...t, set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(how ? { altSets: [], strict: true } : { altSets: [t.set, ...(t.altSets || [])].filter(x => x !== c.set) }) }, altsOf(c.chest)));
+          tiers.push(withAlt({ ...t, set: c.set, name: c.name, note: note(c.where), where: c.where, buy: c.set, ...(how ? { altSets: [], strict: true } : { altSets: [t.set, ...(t.altSets || [])].filter(x => x !== c.set) }) }, altsOf(c.chest)));
           return;
         }
-        tiers.push(withAlt({ set: c.set, name: c.name, note: note(c.where), buy: c.set, ...(c.floor ? { req: { floor: c.floor } } : {}) }, [...(!how && t.set ? [t] : []), ...altsOf(c.chest)]));
+        tiers.push(withAlt({ set: c.set, name: c.name, note: note(c.where), where: c.where, buy: c.set, ...(c.floor ? { req: { floor: c.floor } } : {}) }, [...(!how && t.set ? [t] : []), ...altsOf(c.chest)]));
       });
     }
     // без справочника сравнивать нечем: прежний сет ступени засчитан (alt выше), а сет убранной ступени (Shadow Assassin у мага) — для «X → Y» без чисел
@@ -447,11 +517,15 @@ function reachableVariant(ctx, l, i) {
  * карману (Divan's Drill за 2 млрд при 7 млн на руках — не следующий шаг, лучше ближайший тир); следующий за взятым — всегда.
  * Без рынка тир, который крафтят из прошлого, не перескочить: Cropie Armor собирают из Tater Armor, а Cropie падает только в Tater Armor. */
 export function ladderTarget(ctx, l, st = ladderState(ctx, l)) {
+  // свой сет ступени выше, который наденешь после следующего этажа (tierPick): цель — он, промежуточный сет не покупать
+  for (let i = l.tiers.length - 1; i > st.best; i--) if (tierPick(ctx, l, i)?.owned) return i;
   for (let i = l.tiers.length - 1; i > st.best; i--) {
     if (!tierAccess(ctx, l, l.tiers[i]).ok || !(i === st.best + 1 || affordableTier(ctx, l, st, i))) continue;
     if (!ctx.market && i > st.best + 1 && !tierReachable(ctx, l, i)) continue;
+    if (longTier(ctx, l, i)) continue; // без рынка — не долгий дроп: Ironman-танку не Old Dragon, а Necromancer Lord после F6
     return i;
   }
+  for (let i = st.best + 1; i < l.tiers.length; i++) if (!longTier(ctx, l, i)) return i;
   return st.best + 1;
 }
 
@@ -461,16 +535,25 @@ export function ladderTarget(ctx, l, st = ladderState(ctx, l)) {
 export function armorSkips(ctx) {
   const skip = new Set(), keep = new Set();
   const sets = t => [t.set, ...(t.altSets || [])].filter(Boolean);
+  // сеты наравне (armorAlt) — тоже цели класса в «Пути» (plan/ladders.js classGoals); на ступени показан один сет: выбранный tierPick
+  // или сет самой ступени
+  const alts = t => (t.alt || []).filter(a => a.wiki && a.set).map(a => a.set);
   for (const id of ['starter-armor', 'dungeon-armor']) {
     const l0 = LADDERS.ladders.find(x => x.id === id);
     if (!l0) continue;
     const l = classLadder(ctx, l0), st = ladderState(ctx, l);
     if (!relevant(ctx, l)) {
-      if (id === 'starter-armor') l.tiers.forEach((t, i) => { if (i > st.best) sets(t).forEach(x => skip.add(x)); });
+      // лестница пока не советуется (броня для данжей до Catacombs 15): сеты наравне не цели, сеты ступеней — как раньше
+      l.tiers.forEach((t, i) => { if (id === 'starter-armor' && i > st.best) sets(t).forEach(x => skip.add(x)); alts(t).forEach(x => skip.add(x)); });
       continue;
     }
     const target = st.best >= l.tiers.length - 1 ? l.tiers.length : ladderTarget(ctx, l, st);
-    l.tiers.forEach((t, i) => sets(t).forEach(x => (i < target ? skip : keep).add(x)));
+    l.tiers.forEach((t, i) => {
+      const pick = i === target ? tierPick(ctx, l, i) : null, other = altPick(t, pick);
+      // ниже цели — всё; на цели — сет ступени, если выбран сет наравне (лекарю свой Necromancer Lord вместо Shadow Assassin)
+      sets(t).forEach(x => (i < target || other ? skip : keep).add(x));
+      alts(t).forEach(x => (other && pick.sets.includes(x) ? keep : skip).add(x));
+    });
   }
   return new Set([...skip].filter(x => !keep.has(x)));
 }
@@ -521,13 +604,17 @@ export function ladderRules(ctx, add) {
       continue;
     }
     const kfam = l.kind === 'kuudra-armor' ? kuudraFamilyFor(ctx, l.families) : null;
-    const next = tierLabel(l, targetIdx, kfam);
+    const tier = tierLabel(l, targetIdx, kfam);
+    // сет ступени, который советуем (tierPick): свой после следующего этажа или без рынка — сет наравне вместо долгого дропа
+    const pick = tierPick(ctx, l, targetIdx);
+    const owned = !!pick?.owned;
+    const next = altPick(tier, pick) ? { ...tier, set: pick.set, name: pick.name, note: pick.note, buy: pick.set, altSets: [], req: pick.req } : owned ? { ...tier, name: pick.name } : tier;
     const req = tierAccess(ctx, l, next);
     // Своё оружие/броня уже есть, а следующий тир закрыт уровнем слеера, скилла или HotM — покупать его рано.
     // К нему ведёт свой шаг («Revenant Horror 7 → 8 … Откроет: Halberd of the Shredded»), отдельный «Купить» не показываем.
     // Первый тир ветки (best < 0) остаётся целью: с ним понятно, зачем вообще качать слеера.
     if (best >= 0 && !req.ok && lockStepId(next.req)) continue;
-    const buyCost = tierPrice(next);
+    const buyCost = owned ? 0 : tierPrice(next);
     // что у игрока на этой ступени на самом деле: у брони Kuudra — сет под игрока, у ступени класса — засчитанный прежний сет
     const have = best >= 0 ? (l.kind === 'kuudra-armor' ? tierLabel(l, best, kfam) : st.heldTier(best)).name : null;
     // сет другой роли у игрока есть, но классу не подходит (Shadow Assassin у мага): «X → Y» и почему — числами справочника;
@@ -538,9 +625,18 @@ export function ladderRules(ctx, add) {
     const later = l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok && !affordableTier(ctx, l, st, i)) ?? null;
     // без рынка цель — начало цепочки крафтов (ladderTarget): открытый тир выше неё крафтится из прошлых, назвать, куда цепочка ведёт
     const chainTo = ctx.market || l.kind === 'kuudra-armor' ? null : l.tiers.slice(targetIdx + 1).map((t, k) => targetIdx + 1 + k).reverse().find(i => tierAccess(ctx, l, l.tiers[i]).ok) ?? null;
-    // танк носит свой сет на босса, а зачищает в сете урона (вики Tutorial: Tank Guide): засчитанный чужой сет не продавать, а сет урона
-    // другого класса, который за ступень не засчитан («Shadow Assassin Armor → Old Dragon Armor»), оставить для зачистки
-    const keepOld = !CLASS_GEAR_FACTS[cls]?.bossOnly ? null : best >= 0 ? (st.offPath?.(best) ? have : null) : keptForClearing(cls, swap?.set) ? swap.name : null;
+    // что игрок меняет этим шагом: сет взятой ступени (в том числе засчитанный сет не со своего пути) или сет не со своего пути, который
+    // за ступень не засчитан («Shadow Assassin Armor → Old Dragon Armor»). Танк носит свой сет на босса, а зачищает в сете Berserk, Archer
+    // или Mage (вики Tutorial: Tank Guide): такой сет — «оставь для зачистки». Сет взятой ступени — «можно продать»; незасчитанный сет
+    // другого класса продать не советуем: класс в Dungeons меняют в любой момент
+    const from = best >= 0 ? st.heldTier(best) : swap;
+    const keepOld = clearingSet(cls, from?.set) ? from.name : null;
+    // сеты, которые вики советует наравне с сетом ступени (armorAlt): «Для живучести вместо Shadow Assassin Armor подходит и Necromancer Lord Armor»;
+    // на пути живучести наоборот — сет ступени годится для обоих путей (вики Healer Guide): «Вместо Necromancer Lord Armor подходит и Shadow Assassin Armor»
+    const way = pick?.by === 'route' && altPick(tier, pick) ? pick.route : null;
+    const altHints = way ? (tier.where && setPieces(ctx, tier.set) < 3 ? [ru`Вместо ${next.name} подходит и ${tier.name} (${tier.where})`] : [])
+      : owned || altPick(tier, pick) ? [] : (tier.alt || []).filter(a => a.wiki && setPieces(ctx, a.set) < 3)
+        .map(a => (a.route === 'ehp' ? ru`Для живучести вместо ${tier.name} подходит и ${a.name} (${a.where})` : ru`Вместо ${tier.name} подходит и ${a.name} (${a.where})`));
     // Самые важные ветки для текущего этапа среднего профиля — данжи и Kuudra
     const base = ({ 'Снаряжение': 64, 'Dungeons': 70, 'Crimson Isle и Kuudra': 62, 'Slayers': 46, 'Mining': 36, 'Garden': 34, 'Fishing': 30 }[l.cat] ?? 40) - (best < 0 && l.kind !== 'kuudra-armor' && l.cat !== 'Dungeons' ? 6 : 0);
     const items = next.ids || (next.set ? SLOTS.map(s => tx`${next.set}_${s}`) : l.families ? SLOTS.map(s => tx`${next.prefix}${kfam || l.families[0]}_${s}`) : []);
@@ -549,25 +645,33 @@ export function ladderRules(ctx, add) {
     const bowAlt = l.style === 'melee' && l.cat === 'Slayers' && l.id !== 'blaze-slayer-weapon' && bow?.top;
     // Крафт из материалов по живым ценам (справочник, catalog/price.js) заметно дешевле готовой вещи — шаг «скрафтить»:
     // Hardened Diamond Armor на аукционе ~1,9 млн, а из 24 Enchanted Diamond ~31 тыс.
-    const craft = ctx.market && buyCost ? craftDeal(ctx, next.ids ? [next.ids[0]] : items) : null;
+    const craft = ctx.market && buyCost && !owned ? craftDeal(ctx, next.ids ? [next.ids[0]] : items) : null;
     const crafted = craft && craft.cost < buyCost * 0.8 ? craft : null;
     const cost = crafted ? crafted.cost : buyCost;
     // без рынка — вещь ступени, которую игрок может сделать сейчас (из своей вещи прошлой ступени или с нуля)
-    const via = !ctx.market && l.kind !== 'kuudra-armor' ? reachableVariant(ctx, l, targetIdx) : null;
+    const via = !ctx.market && l.kind !== 'kuudra-armor' && !pick ? reachableVariant(ctx, l, targetIdx) : null;
     add({
       id: tx`gear-${l.id}`, cat: l.cat, priority: base + (req.ok ? 8 : -12) - (bowAlt ? 15 : 0), effort: cost ? 'монеты' : 'часы',
-      title: best >= 0 ? tx`${l.titleRu}: ${have} → ${via ? via.name : next.name}` : swap ? tx`${l.titleRu}: ${swap.name} → ${next.name}` : ru`${l.titleRu}: начни с ${via ? via.name : next.name}`,
-      why: tx`${capFirst(next.note)}.${swap ? classWhy(cls, swap, next) : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}${later != null ? ru` Дальше — ${l.tiers[later].name} (~${fmtCoins(tierPrice(l.tiers[later]))}), когда хватит денег.` : ''}${chainTo != null ? ru` Дальше по цепочке крафтов — до ${l.tiers[chainTo].name}.` : ''}`,
+      title: owned ? ru`${l.titleRu}: надень свой ${next.name}` : best >= 0 ? tx`${l.titleRu}: ${have} → ${via ? via.name : next.name}` : swap ? tx`${l.titleRu}: ${swap.name} → ${next.name}` : ru`${l.titleRu}: начни с ${via ? via.name : next.name}`,
+      why: owned ? tx`${capFirst(next.note)}.${req.ok ? '' : ru` Сначала ${req.text}.`}`
+        : tx`${capFirst(next.note)}.${way === 'ehp' ? (have ? ru` Путь живучести (EHP): после ${have} — ${next.name}.` : ru` Путь живучести (EHP).`) : ''}${pick?.by === 'long' && altPick(tier, pick) ? ru` ${tier.name} — долгий дроп (${pick.long}).` : ''}${swap ? classWhy(cls, swap, next) : ''}${req.ok ? '' : ru` Сначала ${req.text}.`}${cost ? ru` Цена сейчас ~${fmtCoins(cost)}.` : ''}${later != null ? ru` Дальше — ${l.tiers[later].name} (~${fmtCoins(tierPrice(l.tiers[later]))}), когда хватит денег.` : ''}${chainTo != null ? ru` Дальше по цепочке крафтов — до ${l.tiers[chainTo].name}.` : ''}`,
       how: [
-        // Без рынка: где добыть (по первой части сета — у частей один источник), или у какого NPC купить
-        !req.ok ? tx`Сначала выполни требования: ${req.text}.` : !ctx.market && items.length ? (() => { const h = ctx.obtain(via?.id || items[0]); const nm = via ? via.name : next.name; return h?.kind === 'npc' ? ru`Купить у NPC ${h.npcName}: ${nm}` : ru`Добыть: ${nm} — ${h?.text || 'добыть самому'}`; })()
+        // Без рынка: где добыть (сет из крафта — материалы всех частей, иначе по первой части: у частей один источник), или у какого NPC купить
+        !req.ok ? tx`Сначала выполни требования: ${req.text}.` : owned ? null : !ctx.market && items.length ? (() => {
+          const h = ctx.obtain(via?.id || items[0]); const nm = via ? via.name : next.name;
+          if (h?.kind === 'npc') return ru`Купить у NPC ${h.npcName}: ${nm}`;
+          const mats = !via && next.set && (!h || h.kind === 'craft') ? setMaterials(ctx, items) : null;
+          return mats ? ru`Добыть: ${nm} — скрафтить весь сет: ${mats.text}${mats.req ? ru` (нужно: ${mats.req})` : ''}` : ru`Добыть: ${nm} — ${h?.text || 'добыть самому'}`;
+        })()
           : crafted ? ru`Скрафтить: ${next.name} — материалы ~${fmtCoins(crafted.cost)}${crafted.req ? ru` (${crafted.req})` : ''}; готовая на Auction House ~${fmtCoins(buyCost)}`
           : cost ? ru`Купить: ${next.name} — ~${fmtCoins(cost)} на Auction House` : ru`Получить: ${next.name}`,
+        ...(owned ? [ru`${next.name} у тебя уже есть: надень, когда выполнишь требования`] : []),
         ...(l.kind === 'kuudra-armor' && ctx.market ? ['Следующий тир можно получить и престижем: часть с 10 звёздами улучшается у кузнеца (Blacksmith) за эссенцию Crimson, Kuudra Teeth и монеты — часто дешевле, чем покупать готовый сет'] : []),
+        ...altHints,
         ...(keepOld ? [ru`${keepOld} оставь для зачистки: свой сет танк надевает на босса`]
           : best >= 0 && !via?.eats ? [ctx.market ? ru`Старое снаряжение (${have}) можно продать, когда перейдёшь на новое` : ru`Старое снаряжение (${have}) можно продать NPC, когда перейдёшь на новое`] : []),
         ...(bowAlt ? [ru`У тебя есть ${bow.name}: лук — свой стиль игры. Если ходишь на этого босса с луком, меч можно не брать; он нужен для ближнего боя`] : []),
-      ],
+      ].filter(Boolean),
       items,
       cost: cost || undefined,
       payoff: next.note,
@@ -575,6 +679,22 @@ export function ladderRules(ctx, add) {
       mapNode: tx`ladder:${l.id}:${targetIdx}`,
     });
   }
+}
+
+/** Без рынка — материалы крафта всего сета по справочнику: { text: «Old Dragon Fragment ×240», req } (у шлема 50, у нагрудника 80…);
+ * null — какую-то часть не скрафтить */
+function setMaterials(ctx, ids) {
+  const cat = getCatalog();
+  if (!cat?.items || !ids.length) return null;
+  const sum = new Map();
+  let req = '';
+  for (const id of ids) {
+    const s = itemSources(cat, id).find(x => x.kind === 'craft');
+    if (!s?.inputs?.length) return null;
+    for (const x of s.inputs) sum.set(x.id, (sum.get(x.id) || 0) + (x.count || 1));
+    if (!req && s.req) req = String(s.req).replace(/^Requires:?\s*/, '');
+  }
+  return { text: [...sum].map(([id, n]) => tx`${ctx.name(id)} ×${n}`).join(', '), req };
 }
 
 // Себестоимость крафта вещей ступени по справочнику и живым ценам: { cost, req } или null, если хоть одну не скрафтить
@@ -604,8 +724,10 @@ export function replacedSets(ctx) {
     const l = l0 && classLadder(ctx, l0);
     if (!l || !relevant(ctx, l)) continue;
     const st = ladderState(ctx, l);
-    // танк зачищает в сете урона (Shadow Assassin): сет не заменён, его улучшения нужны
-    const s = st.best < 0 ? (keptForClearing(l.cls, st.swap?.set) ? null : st.swap) : st.offPath?.(st.best) && !CLASS_GEAR_FACTS[l.cls]?.bossOnly ? st.heldTier(st.best) : null;
+    // что шаг велит сменить (как from в ladderRules); танк зачищает в сете Berserk, Archer или Mage (Shadow Assassin): такой сет не заменён,
+    // его улучшения нужны
+    const from = st.best < 0 ? st.swap : st.offPath?.(st.best) ? st.heldTier(st.best) : null;
+    const s = from && !clearingSet(l.cls, from.set) ? from : null;
     if (s?.set && st.best < l.tiers.length - 1) out.add(s.set);
   }
   return out;

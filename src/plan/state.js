@@ -34,7 +34,8 @@ export function checkDone(ctx, c, id) {
   if (c.classSet) {
     const l = LADDERS.ladders.find(x => x.id === 'dungeon-armor'), list = MILESTONES[id]?.classes || [], mine = m?.dungeons?.selectedClass;
     const cl = l && classLadder(ctx, l, list.includes(mine) ? mine : list[0]);
-    const i = cl ? cl.tiers.findIndex(t => t.set === c.classSet) : -1;
+    // сет наравне (armorAlt: Holy Dragon танку, Necromancer Lord лекарю) — его ступень
+    const i = cl ? cl.tiers.findIndex(t => t.set === c.classSet || (t.alt || []).some(a => a.wiki && a.set === c.classSet)) : -1;
     return i >= 0 && ladderState(ctx, cl).best >= i;
   }
   if (c.rule) return ctx.legacy ? !ctx.legacy.some(l => [].concat(c.rule).includes(l.id)) : false; // оценщик: цель выполнена, когда правило расчёта больше не даёт шаг

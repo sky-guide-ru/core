@@ -57,10 +57,11 @@ export const KUUDRA_FAMILIES = F.kuudra.families.map(f => ({ ...f, for: [...f.fo
 
 /** Броня и оружие по классам Dungeons: { weapons: [id…] от лучшего, armor: [[id, имя, откуда]…] от первого к лучшему } */
 // compare — главный стат класса для сравнения сетов брони (intelligence — урон мага, ehp — живучесть танка из Health и Defense); у остальных классов нет.
-// bossOnly — сет пути класса носят на босса, а зачищают в сете урона (танк): чужой сет не продавать.
-// armorAlt — сеты, которые вики советует классу наравне с сетом пути: [id нагрудника, имя, откуда, id нагрудника сета пути, вместо которого]
-// (танку Holy Dragon вместо Old Dragon, лекарю на пути живучести Superior Dragon и Necromancer Lord)
-export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, { weapons: [...c.weapons], armor: c.armor.map(a => [...a]), ...(c.armorAlt ? { armorAlt: c.armorAlt.map(a => [...a]) } : {}), ...(c.compare ? { compare: c.compare } : {}), ...(c.bossOnly ? { bossOnly: true } : {}) }]));
+// bossOnly — сет пути класса носят на босса, а зачищают в другом сете (танк); clearWith — в сетах каких классов зачищают (танк — Berserk,
+// Archer или Mage): такой сет не продавать.
+// armorAlt — сеты, которые вики советует классу наравне с сетом пути: [id нагрудника, имя, откуда, id нагрудника сета пути, вместо которого,
+// путь?] (танку Holy Dragon вместо Old Dragon; лекарю на пути живучести — 'ehp' — Superior Dragon и Necromancer Lord)
+export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, { weapons: [...c.weapons], armor: c.armor.map(a => [...a]), ...(c.armorAlt ? { armorAlt: c.armorAlt.map(a => [...a]) } : {}), ...(c.compare ? { compare: c.compare } : {}), ...(c.bossOnly ? { bossOnly: true } : {}), ...(c.clearWith ? { clearWith: [...c.clearWith] } : {}) }]));
 
 /** Бонусы сета, которые меняют Health и Defense (для сравнения сетов по живучести): { [сет]: { bonus, enchantPerLevel?, allStats? } } —
  * Old Blood усиливает Growth и Protection, Superior Blood даёт +5% к боевым статам (вики, страницы сетов) */

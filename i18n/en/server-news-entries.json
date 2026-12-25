@@ -956,8 +956,11 @@
  "Исправлена ошибка в расчёте [Заработка](money): на каждом этаже считался только один вид сундука, даже невыгодный.": "Fixed an error in [Money making](money): each floor counted only one kind of chest, even an unprofitable one.",
  "Заработок на Ironman, Stranded и Bingo": "Money making on Ironman, Stranded and Bingo",
  "В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.": "[Money making](money) for these profiles no longer lists Slayers, Dungeons and Kuudra: their loot only sells on the Bazaar and Auction House.",
- "Танку — Old Dragon на босса": "Tank: Old Dragon for the boss",
- "[План](roadmap) сравнивает броню танка с Growth V и Protection V: так Old Dragon Armor крепче Shadow Assassin.": "The [plan](roadmap) compares tank armor with Growth V and Protection V: this way Old Dragon Armor beats Shadow Assassin.",
- "Shadow Assassin остаётся для зачистки, а Holy Dragon Armor засчитан наравне с Old Dragon.": "Shadow Assassin stays for clearing, and Holy Dragon Armor counts the same as Old Dragon.",
- "Лекарю Necromancer Lord Armor засчитан как сет середины игры, дальше — Necron's Armor.": "For a healer, Necromancer Lord Armor counts as the mid-game set, next is Necron's Armor."
+ "Броня лекаря на пути живучести": "Healer armor on the survivability route",
+ "После Superior Dragon Armor [план](roadmap) ведёт лекаря к Necromancer Lord Armor, а не к Shadow Assassin.": "After Superior Dragon Armor, the [plan](roadmap) leads a healer to Necromancer Lord Armor, not Shadow Assassin.",
+ "Лекарю с Necromancer Lord Armor на F5 план советует пройти F6 и надеть его, а не покупать другой сет.": "A healer with Necromancer Lord Armor on F5 is told to clear F6 and wear it, not to buy another set.",
+ "Броня танка: сравнение с чарами": "Tank armor: compared with enchantments",
+ "Исправлена ошибка в расчёте: живучесть сетов танка считалась без Growth V и Protection V.": "Fixed a calculation error: tank set survivability was counted without Growth V and Protection V.",
+ "На первых этажах [план](roadmap) ведёт танка к Old Dragon Armor, а Shadow Assassin оставляет для зачистки.": "On early floors the [plan](roadmap) leads a tank to Old Dragon Armor and keeps Shadow Assassin for clearing.",
+ "На Ironman вместо Old Dragon Armor — Holy Dragon Armor: Old Dragon появляется лишь в 16% призывов.": "On Ironman, Holy Dragon Armor instead of Old Dragon Armor: Old Dragon spawns in only 16% of summons."
 }

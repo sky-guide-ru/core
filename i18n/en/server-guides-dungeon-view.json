@@ -87,5 +87,6 @@
  "шанс {0} · цена {1} · весь сундук с ней чистыми {2}": "{0} chance · price {1} · whole chest with it nets {2}",
  "Больше всего денег даёт": "Earns the most",
  "Чаще всего выгоднее": "Best pick most often",
- "Вместо {0} подходит и {1}.": "{1} also works instead of {0}."
+ "Вместо {0} подходит и {1}.": "{1} also works instead of {0}.",
+ "Для живучести вместо {0} подходит и {1}.": "For survivability, {1} also works instead of {0}."
 }

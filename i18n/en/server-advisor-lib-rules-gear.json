@@ -85,10 +85,19 @@
  "До Combat 12 подойдёт Arachne's Equipment, требований у него нет. Arachne's Keeper в Spider's Den бей мечом: стрелы и магия на него не действуют": "Before Combat 12, use Arachne's Equipment: it has no requirements. Hit Arachne's Keeper in the Spider's Den with a sword, since arrows and magic don't hurt it",
  "С Combat 12 — Ender с мобов The End: статы как у полного набора Arachne's, а на End Island удваиваются": "From Combat 12, get Ender from mobs in The End: the same stats as a full Arachne's set, and they double on the End Island",
  " Дальше по цепочке крафтов — до {0}.": " Further along the crafting chain — up to {0}.",
- "; {0} усиливает эти книги": "; {0} boosts these books",
  "; {0}: +{1}% к статам": "; {0}: +{1}% to stats",
  "~{0} ({1} Health и {2} Defense{3})": "~{0} ({1} Health and {2} Defense{3})",
  "~{0} ({1} и {2}{3})": "~{0} ({1} and {2}{3})",
- " Танку нужна живучесть (EHP): с {0} на всех частях у {1} {2}, у {3} {4}.": " A tank needs survivability (EHP): with {0} on every piece, {1} has {2}, {3} has {4}.",
- " Танку нужна живучесть (EHP): у {0} {1}, у {2} {3}.": " A tank needs survivability (EHP): {0} has {1}, {2} has {3}."
+ "долгий дроп": "long drop",
+ "; {0} усиливает эти чары": "; {0} boosts these enchantments",
+ " Танку нужна живучесть. EHP сета с {0} на всех частях (без звёзд и бонуса Catacombs): у {1} {2}, у {3} {4}.": " A tank needs survivability. Set EHP with {0} on every piece (no stars, no Catacombs bonus): {1} has {2}, {3} has {4}.",
+ " Танку нужна живучесть. EHP сета (без звёзд и бонуса Catacombs): у {0} {1}, у {2} {3}.": " A tank needs survivability. Set EHP (no stars, no Catacombs bonus): {0} has {1}, {2} has {3}.",
+ "Вместо {0} подходит и {1} ({2})": "{1} also works instead of {0} ({2})",
+ "Для живучести вместо {0} подходит и {1} ({2})": "For survivability, {1} also works instead of {0} ({2})",
+ "{0}: надень свой {1}": "{0}: put on your {1}",
+ " Путь живучести (EHP): после {0} — {1}.": " Survivability (EHP) route: after {0} comes {1}.",
+ " Путь живучести (EHP).": " Survivability (EHP) route.",
+ " {0} — долгий дроп ({1}).": " {0} is a long drop ({1}).",
+ "Добыть: {0} — скрафтить весь сет: {1}{2}": "Obtain: {0} — craft the whole set: {1}{2}",
+ "{0} у тебя уже есть: надень, когда выполнишь требования": "You already have {0}: put it on once you meet the requirements"
 }
