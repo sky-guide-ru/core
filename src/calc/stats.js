@@ -1,4 +1,5 @@
 import { TUNING_PER_POINT, TUNING_AP_PER_POINT, TUNING_PER_ENRICHMENT } from '../catalog/tuning.js';
+import { powerStats } from '../catalog/powers.js';
 import { tx } from '../../i18n/msg.js';
 // Лист статов игрока: из чего складываются Health, Strength, Crit Damage и остальные статы, с разбивкой по источникам.
 // Чистые функции: всё внешнее (NEU-константы) приходит параметром, так модуль легко проверять тестами.
@@ -7,7 +8,7 @@ import { tx } from '../../i18n/msg.js';
 //  - базовые статы игрока;
 //  - лор надетой брони, экипировки, оружия в руке и аксессуаров (в лоре уже итог с перековкой, звёздами, камнями,
 //    книгами и Hot Potato; серое число в скобках у данжевых вещей — значение внутри данжа);
-//  - Accessory Power: базовые статы силы × множитель от Accessory Power (29.97 · ln(1 + 0.0019·AP)^1.2), плюс уникальный бонус;
+//  - Accessory Power: статы выбранной Power × множитель от Accessory Power, плюс уникальный бонус (catalog/powers.js);
 //  - Tuning у Maxwell (1 очко на 10 AP);
 //  - питомец (NEU petnums по уровню) и вещь, которую он держит;
 //  - скиллы и слееры (NEU bonuses.json);
@@ -71,56 +72,7 @@ export function itemStats(lore = []) {
   return { world, dungeon };
 }
 
-// ---------- Accessory Power ----------
-
-/** Множитель статов силы от Accessory Power (вики, Accessory Power) */
-export const mpMultiplier = mp => (mp > 0 ? 29.97 * Math.pow(Math.log(1 + 0.0019 * mp), 1.2) : 0);
-
-/** Базовые статы сил (до множителя) и уникальный бонус (не растёт от AP). Вики: Accessory Powers, Power Stones */
-export const POWERS = {
-  fortuitous: { hp: 3.35, def: 1.2, str: 4.8, cc: 4.35, cd: 4.8 },
-  pretty: { hp: 1.65, def: 1.2, spd: 0.65, str: 4.8, int: 10.8, cc: 0.475, cd: 1.2 },
-  protected: { hp: 11.75, def: 10.8, str: 2.4, cc: 0.475, cd: 1.2 },
-  simple: { hp: 5.02, def: 3.6, spd: 1.2, str: 3.6, int: 5.4, cc: 1.45, cd: 3.6 },
-  warrior: { hp: 3.35, def: 1.2, str: 8.4, cc: 2.4, cd: 6 },
-  commando: { hp: 5.02, def: 2.4, str: 8.4, cc: 0.475, cd: 8.4 },
-  disciplined: { hp: 5.02, def: 2.4, str: 7.2, cc: 1.45, cd: 7.2 },
-  inspired: { hp: 1.65, def: 1.2, str: 4.8, int: 16.2, cc: 0.95, cd: 3.6 },
-  ominous: { hp: 5.02, spd: 0.95, str: 3.6, int: 6.1, cc: 1.45, cd: 3.6, as: 0.9 },
-  prepared: { hp: 12.4, def: 11.3, str: 1.95, cc: 0.4, cd: 0.95 },
-  forceful: { hp: 1.7, str: 18, cd: 4.8, $u: { fer: 4 } },
-  bloody: { str: 10.8, int: 3.6, cd: 10.8, $u: { as: 10 } },
-  bubba: { hp: 5.1, def: -9.6, str: 6, cc: 0.9, cd: 10.8, as: 1.8, tdef: 1.2 },
-  shaded: { spd: 0.6, str: 4.8, cd: 18, $u: { as: 3, fer: 3 } },
-  sanguisuge: { hp: 5.1, str: 12, cd: 4.8, vt: 1.2, $u: { int: 100 } },
-  bizarre: { str: -2.4, int: 43.2, cd: -2.4, $u: { ad: 5 } },
-  sighted: { int: 36, $u: { ad: 3 } },
-  adept: { hp: 16.8, def: 9.6, int: 3.6, $u: { hp: 100, def: 50 } },
-  crumbly: { hp: 10.1, int: 5.4, tdef: 0.6, vt: 2.4, md: 1.8, $u: { spd: 25 } },
-  itchy: { spd: 0.6, str: 7.2, cd: 8.4, as: 2.15, $u: { str: 15, cd: 15 } },
-  frozen: { def: 13.2, tdef: 1.8, $u: { str: 25, cd: 25, tdef: 10 } },
-  slender: { hp: 8.4, def: 6, spd: 0.6, str: 6, int: 7.2, cd: 6, as: 1.1, $u: { def: 100, str: 50 } },
-  demonic: { str: 5.5, int: 27.725, $u: { cd: 50 } },
-  silky: { spd: 0.6, cd: 22.8, $u: { as: 5 } },
-  hurtful: { str: 4.8, cd: 19.2, $u: { as: 15 } },
-  strong: { str: 12, cd: 12, $u: { str: 25, cd: 25 } },
-  mythical: { hp: 5.7, def: 4.05, spd: 0.95, str: 4.05, int: 6.1, cc: 1.65, cd: 4.05, $u: { hp: 150, str: 40 } },
-  pleasant: { hp: 13.45, def: 14.4 },
-  sweet: { hp: 15.1, def: 10.8, spd: 1.2, $u: { spd: 5 } },
-  scorching: { str: 8.4, cd: 9.6, as: 1.8, $u: { fer: 7 } },
-};
-const SHORT = { hp: 'health', def: 'defense', spd: 'speed', str: 'strength', int: 'intelligence', cc: 'crit_chance', cd: 'crit_damage', as: 'attack_speed', fer: 'ferocity', tdef: 'true_defense', ad: 'ability_damage', vt: 'vitality', md: 'mending' };
-
-/** Статы выбранной силы при данном AP: { stats, unique, multiplier } */
-export function powerStats(power, mp) {
-  const p = POWERS[String(power || '').toLowerCase()];
-  if (!p) return null;
-  const mult = mpMultiplier(mp);
-  const stats = {}, unique = {};
-  for (const [k, v] of Object.entries(p)) if (k !== '$u') stats[SHORT[k]] = v * mult;
-  for (const [k, v] of Object.entries(p.$u || {})) unique[SHORT[k]] = v;
-  return { stats, unique, multiplier: mult };
-}
+// ---------- Tuning ----------
 
 /** Прибавка за одно очко Tuning (меню Maxwell) — справочник, catalog/tuning.js */
 export const TUNING = TUNING_PER_POINT;

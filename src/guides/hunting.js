@@ -5,22 +5,15 @@ import { getLoreRu, getLoreEn, listByCategory, shardId } from '../items-ru/index
 import { isEn } from '../../i18n/lang.js';
 import { LEVEL_SHARDS, SYPHON_LEVEL, HUNT_XP, RARITY_RU, CATEGORY_RU, TOOLS, SOURCES, RENAMED, sourceText, PRIORITY, PRIORITY_FOCUS_RU, DAVID_TRACKS, CLOAK_RARITY } from './hunting-data.js';
 import { fmt, short, plural, cell, hasItem } from './gathering-util.js';
+import { attrLevel } from '../calc/attributes.js';
 import { tx } from '../../i18n/msg.js';
 import { stepsView } from './slayer-view.js';
 import { huntStatsView, basicsView, methodsView, toolsView, myAttrsView, priorityView, levelsView, fusionView, shardListView, shardMoneyView, huntStages } from './hunting-view.js';
 
+export { attrLevel };
 const RAR = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
 const key = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
 const attrOf = id => String(id || '').replace(/^ATTRIBUTE_SHARD_/, '').replace(/;\d+$/, '');
-
-/** Уровень атрибута по числу извлечённых осколков. */
-export function attrLevel(n, rarity) {
-  const steps = LEVEL_SHARDS[rarity] || LEVEL_SHARDS.COMMON;
-  let lvl = 0, acc = 0;
-  for (const s of steps) { if (n >= acc + s) { acc += s; lvl++; } else break; }
-  const max = steps.reduce((a, b) => a + b, 0);
-  return { level: lvl, max, left: Math.max(0, max - n), toNext: lvl < 10 ? acc + steps[lvl] - n : 0 };
-}
 
 // Каталог всех осколков из NEU (один раз на процесс)
 // Отдельно для английской версии: там описание осколка — оригинал из игры

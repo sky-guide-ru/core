@@ -52,8 +52,9 @@ export function nextUpgrade(id, up) {
 
 // Аксессуары, на которые нельзя применить Recombobulator 3000: их редкость растёт сама (за прогресс).
 // SkyCrypt (constants/accessories.js, allowsRecomb: false) + новые: Beastslayer's Codex и Voter's Badge; Runebook — по вики (25.11.2026).
+// Rift Prism с 0.27.3 — обычный аксессуар, Recombobulator на него ставится (вики Rift Prism → History).
 export const NO_RECOMB = new Set([
-  'PANDORAS_BOX', 'BOOK_OF_PROGRESSION', 'RIFT_PRISM', 'BEASTSLAYERS_CODEX',
+  'PANDORAS_BOX', 'BOOK_OF_PROGRESSION', 'BEASTSLAYERS_CODEX',
   'VOTER_BADGE', 'VOTER_BADGE_VIP', 'VOTER_BADGE_ELITE', 'VOTER_BADGE_SUPREME', 'RUNEBOOK',
 ]);
 

@@ -169,7 +169,7 @@ async function keyOfAuction(a) {
   try {
     const { item, ea } = await decodeRaw(a.item_bytes);
     const k = auctionKey(item, ea);
-    if (k) v = { key: k.key, count: item.count || 1, petMax: !!k.petMax, variant: variantKey(item) };
+    if (k) v = { key: k.key, count: item.count || 1, petMax: !!k.petMax, variant: variantKey(item), ...(k.group ? { group: k.group } : {}) };
   } catch {}
   keyCache.set(a.uuid, v);
   return v;
@@ -222,6 +222,7 @@ export async function refreshAuctions() {
         const k = await keyOfAuction(a);
         if (!k) continue;
         builder.add(k.key, a.starting_bid / k.count, a.uuid, k.petMax);
+        if (k.group) builder.add(k.group, a.starting_bid / k.count, a.uuid);
         if (k.variant) varBuilder.add(k.variant, a.starting_bid / k.count, a.uuid);
       }
     };
@@ -281,6 +282,7 @@ export async function refreshEndedAuctions() {
       if (!k) continue;
       const per = a.price / (item.count || 1), ts = a.timestamp || now;
       recordSale(prices.sold, k.key, per, ts);
+      if (k.group) recordSale(prices.sold, k.group, per, ts);
       const vk = variantKey(item);
       if (vk) recordSale(prices.sold, vk, per, ts);
       try { const q = item.count || 1; auctionHooks.sale?.(k.key, per, ts, q); if (vk) auctionHooks.sale?.(vk, per, ts, q); } catch { /* графики не важнее цен */ }

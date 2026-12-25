@@ -10,7 +10,7 @@ const PET_MAX_EXP = [5_624_785, 8_644_220, 12_626_665, 18_608_500, 25_353_230, 2
  * Ключ предмета для цен аукциона.
  * @param {{ id: string|null, pet?: any, enchants?: Record<string, number> }} item нормализованный предмет (nbt.js normalizeItem)
  * @param {any} [ea] сырые ExtraAttributes (для рун)
- * @returns {{ key: string, petMax?: boolean } | null}
+ * @returns {{ key: string, petMax?: boolean, group?: string } | null} group — второй ключ той же цены: карточка «Abicase» без модели
  */
 export function auctionKey(item, ea = {}) {
   if (!item?.id) return null;
@@ -35,6 +35,7 @@ export function auctionKey(item, ea = {}) {
     const r = Object.entries(ea.runes)[0];
     if (r) return { key: tx`${String(r[0]).toUpperCase()}_RUNE;${r[1]}` };
   }
+  if (id.startsWith('ABICASE_')) return { key: id, group: 'ABICASE' };
   return { key: id };
 }
 

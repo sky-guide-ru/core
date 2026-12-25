@@ -7,16 +7,16 @@ import { PET_TIERS } from '../nbt.js';
 import { buildUpgrades, nextUpgrade, NO_RECOMB } from '../lib/acc-upgrades.js';
 import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
-import { statOf, howOf, reqOf, tierOf, accSteps, up1 } from './acc-meta.js';
+import { statOf, howOf, reqOf, lockOf, tierOf, accSteps, up1, loreAp, apFor, givesAp, bitsOf } from './acc-meta.js';
+import { AP_BY_RARITY, isAbicase } from '../catalog/powers.js';
+import { bagSlots } from '../calc/bag-slots.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
 import { KUUDRA_ARMOR_RE } from '../catalog/armor.js';
 
-export const MP_BY_RARITY = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22, DIVINE: 22, SPECIAL: 3, 'VERY SPECIAL': 5 };
+/** Очки за аксессуар по редкости — таблица справочника (catalog/powers.js); под этим именем её берёт api (routes/item-upgrades.js) */
+export { AP_BY_RARITY as MP_BY_RARITY };
 const RARITY_ORDER = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY SPECIAL'];
-
-// Числятся в NEU как аксессуары, но в сумку не кладутся
-const NOT_IN_BAG = new Set(['RIFT_PRISM']);
 
 let upCache = null;
 function upgradesMap() {
@@ -42,7 +42,7 @@ function coveredBy(id, up) {
 export function analyzeAccessories(member) {
   // Accessory Bag не виден (выключен Inventory API): план «купить всё с нуля» был бы неправдой
   if (member.inv?.apiDisabled) {
-    return { hidden: true, calculatedMp: 0, highestMp: member.magicalPower, count: 0, list: [], missing: [], cheapestNext: [], notRecombCount: 0, recombPrice: priceOf('RECOMBOBULATOR_3000'), enrichPrice: 0, steps: [], recombGain: 0 };
+    return { hidden: true, calculatedMp: 0, highestMp: member.magicalPower, count: 0, list: [], missing: [], outside: [], notRecombCount: 0, recombPrice: priceOf('RECOMBOBULATOR_3000'), enrichPrice: 0, steps: [], recombGain: 0 };
   }
   const up = upgradesMap();
   // Ironman, Stranded, Bingo: аксессуары не купить на Bazaar и аукционе — цена только у NPC за монеты, способ без рынка
@@ -50,17 +50,26 @@ export function analyzeAccessories(member) {
   const noMarket = mode.market === false;
   const buyPrice = noMarket ? id => npcCoinPrice(neu.items, id) || 0 : priceOf;
   const ignored = new Set(neu.constants.misc?.ignored_talisman || []);
+  const all = allAccessories();
   const items = (member.inv.talismans || []).filter(Boolean).filter(i => i.id);
-  // Аксессуары в инвентаре/эндерсундуке тоже учитываются игрой только в сумке — показываем отдельно
+  // Очки своего аксессуара игра пишет в описании; описаний нет (урезанный профиль) — по редкости
+  const ap = (id, rarity) => apFor(id, rarity, member);
+  const described = items.some(i => loreAp(i.lore) != null);
+  const copyAp = it => loreAp(it.lore) ?? (described && it.lore?.length ? 0 : ap(it.id, it.rarity));
   const owned = new Map();
   for (const it of items) {
     const prev = owned.get(it.id);
     if (!prev || RARITY_ORDER.indexOf(it.rarity) > RARITY_ORDER.indexOf(prev.rarity)) owned.set(it.id, it);
   }
+  // Равные версии одного аксессуара (модели Abicase): в сумке работает одна, с большими очками
+  const peers = (a, b) => (up[a] || []).includes(b) && (up[b] || []).includes(a);
+  const loses = (id, c) => peers(id, c) && (copyAp(owned.get(id)) - copyAp(owned.get(c)) || (c < id ? -1 : 1)) < 0;
   const covered = new Set();
-  for (const id of owned.keys()) for (const c of coveredBy(id, up)) covered.add(c);
+  for (const id of owned.keys()) for (const c of coveredBy(id, up)) if (!owned.has(c) || !loses(id, c)) covered.add(c);
+  // В разборах до 0.5.141 у чехла Abiphone id без модели: он тоже закрывает остальные
+  if ([...owned.keys()].some(isAbicase)) for (const a of all) if (isAbicase(a.id) && !owned.has(a.id)) covered.add(a.id);
 
-  // Mythic и выше рекомб не поднимает по AP, Special/Very Special — отдельная шкала
+  // Mythic и выше рекомб не поднимает по AP
   const recombable = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
   // Enrichment ставится только на Legendary и выше
   const enrichable = ['LEGENDARY', 'MYTHIC', 'DIVINE'];
@@ -68,8 +77,7 @@ export function analyzeAccessories(member) {
   const list = [];
   for (const it of owned.values()) {
     const active = !covered.has(it.id) && !ignored.has(it.id);
-    let gain = active ? (MP_BY_RARITY[it.rarity] || 0) : 0;
-    if (it.id === 'HEGEMONY_ARTIFACT') gain *= 2;
+    const gain = active ? copyAp(it) : 0;
     mp += gain;
     // Пробелы для фильтров «Мои аксессуары»: следующий tier, рекомб, enrichment
     const next = active ? nextUpgrade(it.id, up) : null;
@@ -83,46 +91,68 @@ export function analyzeAccessories(member) {
       tier: tierOf(it.id, up, coveredBy), stat: statOf(neu.items.get(it.id)), how: howOf(it.id, mode),
     });
   }
-  if (member.riftPrism) mp += 11;
+
+  // Лежат в инвентаре, Ender Chest или рюкзаке: очков не дают, но и покупать их не надо — достаточно положить в сумку
+  const accIds = new Map(all.map(a => [a.id, a]));
+  const lying = new Map();
+  for (const it of allStoredItems(member.inv)) {
+    if (!accIds.has(it.id) || it.where === 'Accessory Bag' || it.where.startsWith('Rift')) continue;
+    if (owned.has(it.id) || covered.has(it.id) || ignored.has(it.id) || !givesAp(accIds.get(it.id))) continue;
+    if (!lying.has(it.id) || copyAp(it) > copyAp(lying.get(it.id))) lying.set(it.id, it);
+  }
+  for (const id of lying.keys()) for (const c of coveredBy(id, up)) { covered.add(c); lying.delete(c); }
+  const have = new Map([...owned, ...lying]);
+  // своя младшая версия — та, что сейчас работает
+  const lowerOf = (id, from = have) => [...from.keys()].find(o => o !== id && !peers(o, id) && (up[o] || []).includes(id) && list.every(a => a.id !== o || a.active));
+  const outside = [...lying.values()].map(it => {
+    const lower = lowerOf(it.id, owned);
+    return { id: it.id, name: it.name, rarity: it.rarity, where: it.where, gain: copyAp(it) - (lower ? copyAp(owned.get(lower)) : 0), replaces: lower ? owned.get(lower).name : null, locked: lockOf(it.id, member) };
+  }).filter(r => r.gain > 0).sort((a, b) => b.gain - a.gain);
 
   // Недостающие и апгрейды: сколько монет за 1 AP
-  const recs = [];
-  const all = allAccessories();
+  let recs = [];
   for (const acc of all) {
-    // Rift Prism — не аксессуар для сумки: его употребляют один раз (+11 AP), для него свой шаг mp-rift-prism
-    if (owned.has(acc.id) || covered.has(acc.id) || ignored.has(acc.id) || NOT_IN_BAG.has(acc.id)) continue;
-    if (!(MP_BY_RARITY[acc.rarity] || 0)) continue;
+    if (have.has(acc.id) || covered.has(acc.id) || ignored.has(acc.id) || !givesAp(acc)) continue;
+    // Отданную Erihann Rift Prism игра с 0.27.3 возвращает в сумку: покупать вторую не надо
+    if (acc.id === 'RIFT_PRISM' && member.riftPrism) continue;
     // если владеем младшей версией — считаем прирост
-    const lower = [...owned.keys()].find(o => (up[o] || []).includes(acc.id));
+    const lower = lowerOf(acc.id);
     // Recombobulator переходит на улучшенную версию: у рекомбнутой младшей старшая тоже будет на ступень выше
     // (так же считает шаг «tier» в accSteps — иначе план и раздел «Аксессуары» расходились)
-    const accMp = MP_BY_RARITY[lower && owned.get(lower).recomb ? up1(acc.rarity) : acc.rarity] || 0;
-    const lowerMp = lower ? (MP_BY_RARITY[owned.get(lower).rarity] || 0) : 0;
+    const gain = ap(acc.id, lower && have.get(lower).recomb ? up1(acc.rarity) : acc.rarity) - (lower ? copyAp(have.get(lower)) : 0);
     // если существует старшая версия, которую мы не покрыли — тоже ок, рекомендуем по цене
-    const gain = accMp - lowerMp;
     if (gain <= 0) continue;
     const price = buyPrice(acc.id);
     // апгрейд обычно крафтится из младшей версии или её можно продать — считаем доплату
     // (младшую из Museum или Soulbound не продать — тогда полная цена; без рынка младшую не продать вовсе)
-    const lowerValue = lower && !noMarket && canSellCopy(owned.get(lower)) ? priceOf(lower) : 0;
+    const lowerValue = lower && !noMarket && canSellCopy(have.get(lower)) ? priceOf(lower) : 0;
     const net = price ? Math.max(price - lowerValue, price * 0.1) : 0;
+    const locked = lockOf(acc.id, member), req = reqOf(acc.id, member);
     recs.push({
       id: acc.id, name: acc.name, rarity: acc.rarity, gain, price: net || price, fullPrice: price,
-      perMp: net ? net / gain : null, upgradeFrom: lower ? owned.get(lower).name : null,
+      perMp: net ? net / gain : null, upgradeFrom: lower ? have.get(lower).name : null,
       // семейство (младшие и старшие версии): из одного семейства в сумке работает только один аксессуар
       family: [...new Set([acc.id, ...coveredBy(acc.id, up), ...(up[acc.id] || [])])],
-      tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), how: howOf(acc.id, mode), req: reqOf(acc.id, member),
+      tier: tierOf(acc.id, up, coveredBy), stat: statOf(acc), how: howOf(acc.id, mode), req: req === locked ? null : req,
+      // требование самого аксессуара (Slayer, Catacombs): пока не выполнено, покупать рано
+      ...(locked ? { locked } : {}),
       // цена — медиана прошлых продаж: сейчас купить не у кого
       ...(price && !noMarket && prices.bin.size && !prices.bazaar.has(acc.id) && !prices.bin.has(acc.id) ? { noLots: true } : {}),
     });
   }
+  // Равные версии (модели Abicase) дают одно и то же: одна строка — самая дешёвая на рынке, без рынка — по Bits у NPC
+  const cheaper = (a, b) => (a.noLots ? 1 : 0) - (b.noLots ? 1 : 0) || (a.price || 1e18) - (b.price || 1e18) || bitsOf(a.id) - bitsOf(b.id) || (a.id < b.id ? -1 : 1);
+  recs = recs.filter(r => !recs.some(o => o !== r && peers(r.id, o.id) && cheaper(o, r) < 0));
   // Убираем дубли семейств: если есть и X и его апгрейд Y в рекомендациях — оставляем оба, но сортируем по цене за AP
   recs.sort((a, b) => (a.perMp ?? Infinity) - (b.perMp ?? Infinity));
 
   const notRecomb = list.filter(a => a.canRecomb);
   const recombPrice = buyPrice('RECOMBOBULATOR_3000') || null;
-  // План «что сделать дальше»: все шаги (купить, tier, Recombobulator, Enrichment) по цене за 1 AP
-  const { steps, enrichPrice } = accSteps({ list, missing: recs, mpBy: MP_BY_RARITY, noMarket });
+  // План «что сделать дальше»: все шаги (купить, tier, Recombobulator, Enrichment) по цене за 1 AP — вместе с местом в сумке.
+  // Свободные слоты — сколько их может быть, за вычетом своих аксессуаров, которые надо положить
+  const slots = bagSlots(member);
+  const free = Math.max(0, slots.max - owned.size - outside.filter(r => !r.replaces && !r.locked).length);
+  const { steps, enrichPrice } = accSteps({ list, missing: recs, ap, noMarket, bag: { free, bought: slots.bought } });
 
   return {
     calculatedMp: mp,
@@ -130,18 +160,15 @@ export function analyzeAccessories(member) {
     count: owned.size,
     list: list.sort((a, b) => b.mp - a.mp),
     missing: recs,
-    cheapestNext: recs.filter(r => r.perMp).slice(0, 40),
+    outside, // свои, но не в сумке: { id, name, where, gain, replaces?, locked? }
+    slots: { known: slots.known, max: slots.max, next: slots.next }, // места в сумке: точно не меньше known, не больше max; next — +2 слота у Jacobus
     notRecombCount: notRecomb.length,
     recombPrice,
     enrichPrice,
     npcOnly: noMarket, // Ironman, Stranded, Bingo: цены только у NPC за монеты
     steps,
     // Рекомб повышает редкость на 1 — прирост AP зависит от редкости
-    recombGain: notRecomb.reduce((s, a) => {
-      const i = RARITY_ORDER.indexOf(a.rarity);
-      const next = RARITY_ORDER[Math.min(i + 1, 5)];
-      return s + ((MP_BY_RARITY[next] || 0) - (MP_BY_RARITY[a.rarity] || 0));
-    }, 0),
+    recombGain: notRecomb.reduce((s, a) => s + ap(a.id, up1(a.rarity)) - ap(a.id, a.rarity), 0),
   };
 }
 

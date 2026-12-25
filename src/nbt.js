@@ -57,6 +57,8 @@ export function normalizeItem(raw) {
   if (id === 'PET' && ea.petInfo) {
     try { pet = JSON.parse(ea.petInfo); id = `${pet.type};${PET_TIERS.indexOf(pet.tier)}`; } catch {}
   }
+  // Чехлы Abiphone: в игре id у всех один (ABICASE), модель — в поле model; в NEU и справочнике у каждой свой id (ABICASE_SUMSUNG_1)
+  if (id === 'ABICASE' && ea.model) id = `ABICASE_${String(ea.model).toUpperCase()}`;
   return {
     id,
     name: cleanName(display.Name || ''),

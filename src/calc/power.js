@@ -1,6 +1,6 @@
 // Боевая сводка игрока для плана «Что делать»: лист статов, удар основным мечом, EHP, готовность к этажам данжа
 // и «сколько процентов урона даст прибавка статов». Всё по данным API — значит примерно: без зелий, баффов и бонусов с условием.
-import { statSheet, itemStats, powerStats, tuningStats } from './stats.js';
+import { statSheet, itemStats, tuningStats } from './stats.js';
 import { meleeHit, expectedHit, enchantBonus, ehp } from './damage.js';
 import { buildUpgrades } from '../lib/acc-upgrades.js';
 import { ACCESSORY_POWER_FACTS } from '../catalog/armor.js';
@@ -55,7 +55,7 @@ export function hitGain(base, delta) {
 }
 
 /**
- * Статы, по которым выбирать Power и Tuning: боевой набор целиком (броня, снаряжение, питомец и оружие).
+ * Статы, по которым гайды советуют Strength или Crit Damage: боевой набор целиком (броня, снаряжение, питомец и оружие).
  * Лист world без оружия и с тем, что надето сейчас (например, фермерская броня и питомец), даёт неверный Crit Chance
  * и перекос Strength/Crit Damage. Нет боевого набора — лист world плюс лучший меч.
  */
@@ -64,30 +64,6 @@ export function powerBase(snap) {
   const w = snap?.world;
   if (!w || !snap.weapon) return w || null;
   return { ...w, strength: snap.weapon.strength, crit_damage: snap.weapon.critDamage, crit_chance: snap.weapon.critChance };
-}
-
-/** С какой прибавки удара советовать другую Power: общий порог плана и раздела Accessories */
-export const POWER_SWITCH_GAIN = 0.03;
-
-/** Стартовые Powers без камней: первые пять сразу, остальные с Combat 15 (вики, Accessory Powers) */
-export const starterPowers = combat => ['fortuitous', 'pretty', 'protected', 'simple', 'warrior', ...(combat >= 15 ? ['commando', 'disciplined', 'inspired', 'ominous', 'prepared'] : [])];
-
-/** Что даст удару мечом смена выбранной Power на power при своём Accessory Power: { gain, delta }; base — powerBase() */
-export function powerSwitch(member, base, power) {
-  const mp = member?.magicalPower || 0;
-  const flat = p => { const s = powerStats(p, mp); const t = { ...(s?.stats || {}) }; for (const [k, v] of Object.entries(s?.unique || {})) t[k] = (t[k] || 0) + v; return t; };
-  const from = flat(member?.selectedPower), to = flat(power), delta = {};
-  for (const k of new Set([...Object.keys(to), ...Object.keys(from)])) delta[k] = (to[k] || 0) - (from[k] || 0);
-  return { gain: hitGain(base, delta), delta };
-}
-
-/** Прибавка статов от Power и Tuning, если Accessory Power вырастет на gain */
-export function mpGainStats(member, gain) {
-  const mp = member?.magicalPower || 0;
-  const out = {};
-  const a = powerStats(member?.selectedPower, mp), b = powerStats(member?.selectedPower, mp + gain);
-  if (a && b) for (const k of Object.keys(b.stats)) out[k] = (b.stats[k] || 0) - (a.stats[k] || 0);
-  return out;
 }
 
 // Ориентиры Accessory Power для этажей: числа вики — справочник (armor-facts.json → accessoryPower). Своего числа для M1, M2, M4 и M6

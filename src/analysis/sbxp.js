@@ -38,12 +38,12 @@ export function sbxpPlan(m, o = {}) {
   if (fairyHave < SBXP.fairyMax) rows.push({ id: 'fairy', title: 'Fairy Souls', have: fairyHave, max: SBXP.fairyMax, free: fairyFree, perXp: fairyFree ? 0 : null,
     text: fairyFree ? ru`Несданные души (${fs.unspent}) отнести Tia в Wilderness.` : 'Каждые 5 найденных душ у Tia в Wilderness — 10 XP.', href: '#/guides/collectibles' });
 
-  // Accessory Power: самый дешёвый аксессуар за 1 AP
-  const accBest = (o.acc?.cheapestNext || []).find(r => r.perMp > 0);
+  // Accessory Power: самый дешёвый шаг за 1 AP (аксессуар, старшая версия своего или Recombobulator)
+  const accBest = (o.acc?.steps || []).find(s => s.gain > 0 && s.cost > 0 && !s.noLots && !s.locked);
   if (o.noMarket) rows.push({ id: 'mp', title: 'Accessory Power', have: Number(m.magicalPower) || 0, max: null, perXp: null,
     text: '1 XP за каждый Accessory Power: новые аксессуары, что проще добыть, — в плане и в «Аксессуарах».', href: '#/accessories' });
-  else if (accBest) rows.push({ id: 'mp', title: 'Accessory Power', have: Number(m.magicalPower) || 0, max: null, perXp: Math.round(accBest.perMp / SBXP.perMp), cost: Math.round(accBest.price), gain: accBest.gain * SBXP.perMp,
-    text: ru`1 XP за каждый Accessory Power. Дешевле всего: ${accBest.name} (+${accBest.gain} AP).`, href: '#/accessories' });
+  else if (accBest) rows.push({ id: 'mp', title: 'Accessory Power', have: Number(m.magicalPower) || 0, max: null, perXp: Math.round(accBest.cost / accBest.gain / SBXP.perMp), cost: Math.round(accBest.cost), gain: accBest.gain * SBXP.perMp,
+    text: accBest.kind === 'recomb' ? ru`1 XP за каждый Accessory Power. Дешевле всего: Recombobulator 3000 на ${accBest.name} (+${accBest.gain} AP).` : ru`1 XP за каждый Accessory Power. Дешевле всего: ${accBest.name} (+${accBest.gain} AP).`, href: '#/accessories' });
 
   // Pet Score: 3 XP за очко
   const petBest = (o.petScore?.cheapest || []).find(r => r.perPoint > 0);
