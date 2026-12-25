@@ -7,6 +7,8 @@ import { fmtCoins, plural, num, priceText, craftCost, methodText, sortNext, piec
 import { dungeonLoadout, witherOwned, familiesLabel, offClassPieces, bestFamilyFor, WITHER_FAMILIES, SLOTS, SLOT_RU } from '../advisor/lib/loadouts.js';
 import { planItemUpgrades } from '../analysis/item-upgrades.js';
 import { masterReadiness } from '../calc/power.js';
+import { FLOOR_CATA } from '../catalog/nodes/progress.js';
+import { itemAccess } from '../calc/item-access.js';
 import { tx } from '../../i18n/msg.js';
 import { arrowSwap } from '../calc/arrow-swap.js';
 import { mainWeapon } from './combat-guide.js';
@@ -42,6 +44,9 @@ export function build(m, ctx) {
   const nextReq = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
   const xpLeft = Math.max(0, (cataL.xpForNext || 0) - (cataL.xpCurrent || 0));
   const highestF = [7, 6, 5, 4, 3, 2, 1, 0].find(f => n(floors[f]) > 0);
+  // самый высокий открытый этаж (справочник progress-facts): свой уровень Catacombs (FLOOR_CATA) и победа на предыдущем, у F1 — на Entrance;
+  // не открыт ни один — Entrance
+  const topOpenF = [7, 6, 5, 4, 3, 2, 1].find(f => cata >= FLOOR_CATA[`F${f}`] && n(floors[f - 1]) > 0) || 0;
   const next = [];
 
   // --- Что делать дальше
@@ -58,7 +63,7 @@ export function build(m, ctx) {
   }
   if (nextReq && cata < 50) {
     next.push({ priority: 80, title: tx`Catacombs ${cata} → ${nextReq[1]}: откроет M${nextReq[0]}`,
-      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mOpen.some(f => f >= 3) ? tx`M${mOpen[mOpen.length - 1]}` : 'F7'} на S+ своим классом.` });
+      why: tx`До ${cata + 1} уровня осталось ${num(xpLeft)} опыта.${Number(nextReq[0]) > 1 && !n(mf[Number(nextReq[0]) - 1]) ? tx` Ещё нужна победа на M${Number(nextReq[0]) - 1}.` : ''} Быстрее всего — ${mOpen.some(f => f >= 3) ? tx`M${mOpen[mOpen.length - 1]}` : topOpenF ? tx`F${topOpenF}` : 'Entrance'} на S+ своим классом.` });
   }
   const cg = CLASS_GEAR[cls] || CLASS_GEAR.archer;
   const bestWeapon = cg.weapons.find(id => ctx.has(id));
@@ -101,7 +106,7 @@ export function build(m, ctx) {
       why: missing.length
         ? tx`Части можно смешивать: бонус Witherborn считается по любым 4 частям Necron/Storm/Goldor/Maxor/Wither. Для класса «${clsName}» лучше всего ${famName(best)} (${WITHER_FAMILIES[best].stats}).`
         : 'Шлем, нагрудник, поножи и ботинки Wither у тебя есть, но лежат в разных местах. Бонус Witherborn включается, только когда все 4 части надеты вместе — смешивать семейства можно.' });
-  } else if (WITHER_SETS.some(s => s.for.includes(cls))) {
+  } else if (WITHER_SETS.some(s => s.for.includes(cls)) && f7 > 0) { // броню Wither надевают после победы на F7 (требование вещей, справочник floor:F7): до неё это не шаг
     const s = WITHER_SETS.find(x => x.for.includes(cls));
     const cost = setPrice(ctx, s.base);
     next.push({ priority: 68, title: tx`Броня Wither для класса «${clsName}»: ${s.name}`,
@@ -109,14 +114,19 @@ export function build(m, ctx) {
   }
   const missEss = DUNGEON_ESSENTIALS.filter(e => !ctx.has(e.id) && !(e.alt || []).some(a => ctx.has(a)));
   if (missEss.length) {
-    next.push({ priority: 55, title: tx`Добери данж-предметы: ${missEss.slice(0, 3).map(e => name(e.id)).join(', ')}${missEss.length > 3 ? tx` и ещё ${missEss.length - 3}` : ''}`,
+    // Сначала то, чем игрок уже может пользоваться (требования вещи — данные Hypixel, calc/item-access: Wither Cloak Sword — победа на F7,
+    // Ice Spray Wand — Catacombs 20, Spirit Mask — M4), среди них — дешёвое; у вещи с дешёвым вариантом — он сам (Spirit Leap, а не InfiniLeap)
+    const pick = e => [e.id, ...(e.alt || [])].map(id => ({ id, ok: itemAccess({ id }, m).ok, cost: ctx.price(id) || Infinity }))
+      .sort((a, b) => b.ok - a.ok || a.cost - b.cost)[0];
+    const essNext = missEss.map(pick).sort((a, b) => b.ok - a.ok || a.cost - b.cost);
+    next.push({ priority: 55, title: tx`Добери данж-предметы: ${essNext.slice(0, 3).map(v => name(v.id)).join(', ')}${missEss.length > 3 ? tx` и ещё ${missEss.length - 3}` : ''}`,
       why: 'Они не дают урона, но сильно ускоряют и упрощают заходы.' });
   }
   next.push(...scoreNext(d));
   const weak = Object.entries(d.classes || {}).filter(([k, c]) => k !== cls && c.level < cata - 10);
   if (weak.length) {
     next.push({ priority: 30, title: tx`Подтяни классы: ${weak.map(([, c]) => tx`${c.name} ${c.level}`).join(', ')}`,
-      why: 'Средний уровень классов даёт SkyBlock XP и награды, а не выбранный класс получает только 25% опыта.' });
+      why: 'Средний уровень классов даёт SkyBlock XP и награды. Невыбранный класс растёт медленно: понемногу и только если им играет кто-то из группы.' });
   }
 
   // --- Секции
@@ -234,8 +244,8 @@ export function build(m, ctx) {
       view({ kind: 'steps', news: 'master', title: v1 ? 'Master Mode: M1 → M7' : 'Путь M1 → M7', note: tx`Каждый Master-этаж открывается победой на предыдущем (M1 — после F7) и уровнем Catacombs: M1 — 24, M2 — 26, M3 — 28, M4 — 30, M5 — 32, M6 — 34, M7 — 36. У тебя ${cata}.`, items: mPath },
         V.master && { ...V.master, note: guest ? 'Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs.' : tx`Master Mode открывается после F7. Каждый этаж требует победы на предыдущем и своего уровня Catacombs: у тебя ${cata}. «По твоим вещам» — чего не хватает для следующего этажа.` }),
       ...(V.stages ? [{ kind: 'table', news: 'dungeon-path', title: 'Путь по этапам', columns: ['Этап', 'Вещи'], rows: V.stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...V.stages, note: 'Снаряжение из сундуков Catacombs и то, что крафтят из их материалов. Этап — по полному пути добычи, как в вики. Нажми на вещь — откроется её карточка.' } }] : []),
-      view({ kind: 'table', news: 'classes', title: 'Классы', note: 'Опыт получает в полной мере только выбранный класс, остальные — 25%.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
-        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — 25%.' }),
+      view({ kind: 'table', news: 'classes', title: 'Классы', note: 'Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.', columns: ['Класс', 'Уровень', 'Роль'], rows: classRows },
+        v1 && { ...classesView(ctx, { d, cls, gear: CLASS_GEAR, names: CLASSES, parts: CLASS_PARTS, swap: archerSwap, floor: highestF == null ? 1 : f7 ? 7 : Math.min(7, highestF + 1) }), note: 'Выбери класс: его оружие, броня и отдельные части для Catacombs от первых этажей до F7. ✓ — уже есть у тебя. Опыт в полной мере получает только выбранный класс, остальные — понемногу и только если этим классом играет кто-то из группы.' }),
       view({ kind: 'checklist', title: v1 ? 'Вещи для заходов' : tx`Снаряжение: ${clsName}`, note: cg.note, items: gearChecks },
         v1 && { ...essentialsView(ctx, DUNGEON_ESSENTIALS), note: 'Урона эти вещи не дают, но спасают от смерти и ускоряют заход. Нажми на вещь — откроется её карточка в вики.' }),
       equipSection(ctx, 'dungeons'),
@@ -258,7 +268,7 @@ export function build(m, ctx) {
       ...(v1 ? [{ kind: 'table', news: 'chests', title: 'Сундуки награды', columns: ['Сундук', 'Когда появляется', 'Базовая цена'], rows: chestsView().items.map(t => [t.name, t.facts[0][1], t.facts[1][1]]), view: { ...chestsView(), note: CHEST_RULES.join(' ') } }] : []),
       ...(V.uses ? [{ kind: 'table', title: 'Куда идёт лут', columns: ['Материал', 'Что из него делают'], rows: V.uses.items.map(t => [{ text: t.name, item: t.key }, t.facts.map(f => tx`${f[0]} (${f[1]})`).join('; ')]), view: { ...V.uses, note: 'На каждый материал из сундуков — что из него крафтят, сколько его нужно и на каком этапе игры вещь пригодится.' } }] : []),
       ...(V.essence ? [{ kind: 'table', news: 'essence', title: 'Essence из данжей', columns: ['Essence', 'Куда тратить'], rows: V.essence.items.map(t => [t.name, t.text]), view: { ...V.essence, note: 'Essence лежит в каждом сундуке награды: чем дороже сундук и выше этаж, тем её больше. Тратится на звёзды и на перки у Malik в Dungeon Hub.' } }] : []),
-      ...(income.length || V.money ? [{ kind: 'text', news: 'money', title: 'Заработок в данжах', text: income.length ? income : ['Доход считается по сундукам награды.'], ...(V.money ? { view: { ...V.money, note: tx`Сколько в среднем приносит один сундук на ${myFloor} по ценам прямо сейчас: шанс × цена вещей плюс Essence, минус цена открытия. Считаем, что сундук открывают, только когда он окупается. Редкие вещи падают не каждый раз: на короткой дистанции выйдет меньше.` } } : {}) }] : []),
+      ...(income.length || V.money ? [{ kind: 'text', news: 'money', title: 'Заработок в данжах', text: income.length ? income : ['Доход считается по сундукам награды.'], ...(V.money ? { view: { ...V.money, note: 'Забрать можно один сундук, поэтому «чистыми за заход» — если каждый раз на S+ брать самый выгодный: вещи и Essence по ценам прямо сейчас минус цена открытия. В плитке — сколько из этой суммы приносит сундук: его открывают, когда он выгоднее остальных. Редкие вещи падают не каждый раз: на короткой дистанции выйдет меньше.' } } : {}) }] : []),
     ],
   };
 }

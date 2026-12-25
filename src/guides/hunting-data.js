@@ -64,6 +64,8 @@ export const TOOLS = {
 //  L — Lasso, N — Fishing Net, T:место — ловушка (~ под водой, ^ под лавой), F:место — рыбалка там,
 //  K — сундук Kuudra, G — Tree Gifts (Fig и Mangrove), U:рецепт — фьюжн, P:NPC — магазин, D:источник — дроп, X:текст — как есть.
 const MW = 'Murkwater Depths~';
+// С 30.04.2026 (вики Changelog/2026/April_30) осколок Burningsoul — теперь Inferno Demonlord — падает только с босса, а ловушки Smoldering Tomb ловят Cinderbat,
+// ловушки Matriarch's Lair — Hellwisp; то же в справочнике (ATTRIBUTE_SHARD_ATTACK_SPEED, _MAGIC_FIND, _MATRIARCH_CUBS)
 export const SOURCES = {
   // Common
   Grove: 'U:лес Common + Uncommon или выше', Mist: 'U:вода Common + Uncommon или выше', Flash: 'U:бой Common + Uncommon или выше',
@@ -107,7 +109,7 @@ export const SOURCES = {
   Iguana: 'U:Gecko + лес Rare+', 'Moray Eel': 'U:Eel + вода Rare+', 'Lunar Moth': 'U:Ladybug + Bug Rare+', 'Fire Eel': 'B|S|K|U:Eel + Moray Eel',
   Bal: 'S', Hideonsack: 'U:Shulker Rare+ + Epic или выше', 'Water Hydra': 'B|S', Flare: 'B|S|K', 'Loch Emperor': 'B:The Loch Emperor|S',
   Prince: 'S', 'Komodo Dragon': 'U:Iguana + лес Rare+', Mimic: 'S', Shellwise: tx`N|T:${MW}`, 'Barbarian Duke X': 'B|S|K',
-  Toucan: 'U:Bird Epic или выше', Hellwisp: 'B|S|K', Caiman: 'U:Alligator + бой Rare+', Firefly: 'U:Praying Mantis + огненные осколки',
+  Toucan: 'U:Bird Epic или выше', Hellwisp: "B|S|K|T:Matriarch's Lair", Caiman: 'U:Alligator + бой Rare+', Firefly: 'U:Praying Mantis + огненные осколки',
   'Sea Serpent': 'U:Moray Eel + вода Rare+', Ghost: 'B|S', XYZ: 'L|S:Atom|K|T:Mystic Marsh', Leatherback: 'U:Shellwise + вода Rare+',
   Cavernshade: 'U:Cave Dweller Rare+ + Cave Dweller Epic+', Dragonfly: 'U:Firefly + Dragon', 'King Minos': 'B:Empyrean King Minos (Diana)|S',
   Sphinx: 'B:Sphinx (Diana)|S',
@@ -117,8 +119,8 @@ export const SOURCES = {
   'End Stone Protector': 'D:End Stone Protector', Naga: 'U:Sea Serpent + вода Epic+', 'Lapis Creeper': 'U:Lapis Skeleton + Ghost',
   Wartybug: 'U:Dragonfly + Lunar Moth', Spike: tx`N|T:${MW}|T:Kelpwoven Tunnels~`, Kraken: 'K', Taurus: 'B|S|K', Daemon: 'U:Kraken + Kraken|K',
   Moltenfish: 'U:Kraken + вода|K', Shinyfish: 'X:ловится рыбалкой с атрибутом Star Bait', Ananke: 'U:Kraken + Bird|K',
-  Hideonbox: 'U:Shulker Epic+ + Legendary', 'Lord Jawbus': 'B|S|K', Burningsoul: 'B:Burningsoul Demon|S|T:Smoldering Tomb',
-  Cinderbat: 'B|L|S|K', Megalith: 'U:Tortoise + вода Epic+', 'Power Dragon': 'D:Master Mode F7', Condor: 'U:Bird Legendary',
+  Hideonbox: 'U:Shulker Epic+ + Legendary', 'Lord Jawbus': 'B|S|K', Burningsoul: 'D:Inferno Demonlord T2–T4',
+  Cinderbat: 'B|L|S|K|T:Smoldering Tomb', Megalith: 'U:Tortoise + вода Epic+', 'Power Dragon': 'D:Master Mode F7', Condor: 'U:Bird Legendary',
   'Sun Fish': 'U:Shinyfish + огненные осколки', 'Apex Dragon': 'U:Power Dragon + любой|D:Master Mode F7', Dodo: 'U:Condor + Legendary',
   Jormung: 'U:Power Dragon + Kraken', Etherdrake: 'U:Apex Dragon + Kraken', 'Galaxy Fish': 'U:Sun Fish + Sun Fish',
   Molthorn: 'U:Etherdrake + Jormung', Starborn: 'U:Elemental Legendary + Galaxy Fish', Titanoboa: 'S|T:Backwater Bayou~', Thorn: 'D:Master Mode F4',

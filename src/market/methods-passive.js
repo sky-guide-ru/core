@@ -3,12 +3,16 @@
 // Методы подключаются в конец METHODS (methods.js), тексты разбора — в method-details-passive.js.
 // Механика взята из NEU-REPO (рецепты, тиры и скорость миньонов, топливо) и вики fandom; что не сверено — помечено.
 import { buyPrice, sellValue } from './flips.js';
+import { dropIncome } from './drop-income.js';
 import { extractRecipes, marketId, nameOf } from './util.js';
+import { craftCost, maxStorage, playerMinionSlots, roman } from '../minions/index.js';
 import { tx } from '../../i18n/msg.js';
+import { profileMode } from '../lib/profile-mode.js';
+import { stripColor } from '../nbt.js';
 
-const M = 1_000_000;
+const M = 1_000_000, B = 1_000_000_000;
 const fmtN = n => Number(n || 0).toLocaleString('ru-RU');
-const fmtM = n => tx`${(n / M).toLocaleString('ru-RU', { maximumFractionDigits: n >= 10 * M ? 0 : 1 })} млн`;
+const fmtM = n => n >= B ? tx`${(n / B).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млрд` : tx`${(n / M).toLocaleString('ru-RU', { maximumFractionDigits: n >= 10 * M ? 0 : 1 })} млн`;
 const fmtC = n => (Math.abs(n) >= M ? fmtM(n) : tx`${fmtN(Math.round(n))} монет`);
 const lvl = (o) => Number(o?.level || 0);
 const need = (label, cur, min, extra = {}) => ({ text: tx`${label} ${min}+`, ok: cur >= min, have: tx`у тебя ${fmtN(cur)}`, ...extra });
@@ -20,11 +24,13 @@ export const INFERNO_SPEED = [0, 1013, 982, 950, 919, 886, 855, 823, 792, 760, 7
 export const CELSIUS_PER_MINION = 0.18;
 export const CELSIUS_MAX = 10;
 // Топливо работает 24 часа: множитель скорости, 4/5 обычной добычи заменяются Crude Gabagool (лор топлива в NEU).
-// Редкие дропы (Chili Pepper, Inferno Vertex, Inferno Apex, Reaper Pepper) дают только Hypergolic-топлива.
+// Редкие дропы (Chili Pepper, Inferno Vertex, Inferno Apex, Reaper Pepper) даёт только Legendary-топливо (из Hypergolic Gabagool).
+// speed — как в описании предмета. На деле ускорение на единицу больше, 21×, 16× и 11×: игра прибавляет множитель к единице
+// (hypixelskyblock.minecraft.wiki, Inferno Minion#Bugs, сверено 24.12.2026).
 export const INFERNO_FUELS = [
-  { id: 'INFERNO_HYPERGOLIC_CRUDE_GABAGOOL', grade: 'Hypergolic', speed: 20, rare: true },
-  { id: 'INFERNO_HEAVY_CRUDE_GABAGOOL', grade: 'Heavy', speed: 15, rare: false },
-  { id: 'INFERNO_FUEL_CRUDE_GABAGOOL', grade: 'обычное', speed: 10, rare: false },
+  { id: 'INFERNO_HYPERGOLIC_CRUDE_GABAGOOL', grade: 'Hypergolic', label: 'Legendary (Hypergolic Gabagool)', speed: 20, rare: true },
+  { id: 'INFERNO_HEAVY_CRUDE_GABAGOOL', grade: 'Heavy', label: 'Epic (Heavy Gabagool)', speed: 15, rare: false },
+  { id: 'INFERNO_FUEL_CRUDE_GABAGOOL', grade: 'Fuel', label: 'Rare (Fuel Gabagool)', speed: 10, rare: false },
 ];
 // На топливе с Crude Gabagool Distillate весь основной дроп — Crude Gabagool, 1 шт. за сбор (вики, таблица дропа).
 export const SPECIALTY_SHARE = 1;
@@ -70,27 +76,22 @@ function fuelCost(ctx, id) {
 const net = (ctx, id) => sellValue(ctx, id)?.net || 0;
 
 /**
- * Доход Inferno-миньонов за сутки для каждого топлива.
+ * Доход Inferno-миньонов за сутки для каждого топлива. Спрос — общий для «Заработка» (dropIncome): дневной запас Crude Gabagool
+ * десяти миньонов больше доли, которую рынок выкупает по верхней цене, поэтому остаток считаем по цене мгновенной продажи.
  * @param {object} ctx рынок @param {{ tier?: number, count?: number, speedBonus?: number }} o
  * speedBonus — прочие прибавки скорости в долях (Flycatcher, маяк); speedMul — мэр Derpy (TURBO MINIONS, ×2)
  */
 export function infernoPlan(ctx, { tier = 10, count = CELSIUS_MAX, speedBonus = 0, speedMul = 1 } = {}) {
   tier = Math.max(1, Math.min(11, tier));
   const celsius = CELSIUS_PER_MINION * Math.min(count, CELSIUS_MAX);
-  const crude = net(ctx, 'CRUDE_GABAGOOL');
   return INFERNO_FUELS.map(f => {
     const fuel = fuelCost(ctx, f.id);
     if (!fuel) return null;
-    const actionSec = INFERNO_SPEED[tier] / ((1 + celsius + speedBonus) * f.speed * speedMul);
+    const actionSec = INFERNO_SPEED[tier] / ((1 + celsius + speedBonus) * (1 + f.speed) * speedMul);
     const harvests = 86400 / (2 * actionSec);
-    const parts = [{ id: 'CRUDE_GABAGOOL', n: harvests * SPECIALTY_SHARE, unit: crude }];
-    if (f.rare) {
-      for (const r of INFERNO_RARE) {
-        const n = harvests * r.chance * (r.id === 'INFERNO_APEX' && tier >= 10 ? 2 : 1);
-        parts.push({ id: r.id, n, unit: net(ctx, r.id), luck: !!r.luck });
-      }
-    }
-    for (const p of parts) p.value = p.n * p.unit;
+    const drops = [{ id: 'CRUDE_GABAGOOL', qty: SPECIALTY_SHARE }, ...(f.rare ? INFERNO_RARE : []).map(r => ({ ...r, qty: r.id === 'INFERNO_APEX' && tier >= 10 ? 2 : 1 }))];
+    const sold = new Map(dropIncome(ctx, drops, { perHour: harvests * count / 24 }).rows.map(r => [r.id, r.perHour * 24 / count]));
+    const parts = drops.map(d => ({ id: d.id, n: harvests * (d.chance ?? 1) * d.qty, value: sold.get(d.id) || 0, luck: !!d.luck }));
     const gross = parts.reduce((s, p) => s + p.value, 0);
     const steady = parts.filter(p => !p.luck).reduce((s, p) => s + p.value, 0);
     return {
@@ -100,6 +101,17 @@ export function infernoPlan(ctx, { tier = 10, count = CELSIUS_MAX, speedBonus = 
       parts,
     };
   }).filter(Boolean).sort((a, b) => b.perDay - a.perDay);
+}
+
+/** Крафт одного Inferno-миньона тира tier (до X) с нуля по ценам Bazaar, вместе с прошлыми тирами; null — у части нет цены. */
+export function infernoCraft(ctx, tier) {
+  let sum = 0;
+  for (let t = 1; t <= tier; t++) {
+    const c = craftCost(id => buyPrice(ctx, id)?.price || 0, id => id, ctx.items, 'INFERNO', t)?.coins;
+    if (!c) return null;
+    sum += c;
+  }
+  return sum;
 }
 
 // ---------- Matriarch ----------
@@ -146,44 +158,78 @@ export function bankInterest(balance) {
 }
 
 const perksOf = o => o?.perks || [];
+// Сундуки Minion Storage от меньшего к большему; сколько в них ячеек по 64 предмета — в лоре предмета («Storage space: 9 items»)
+const STORAGE_CHESTS = ['SMALL', 'MEDIUM', 'LARGE', 'XLARGE', 'XXLARGE'].map(s => `${s}_ENCHANTED_CHEST`);
+const chestRoom = item => 64 * Number(/Storage space:\s*(\d+)/.exec(stripColor((item?.lore || []).join('\n')))?.[1] || 0);
+/** Топливо дешевле берём, если прибыль на нём не меньше этой доли от лучшей */
+const FUEL_CLOSE = 0.9;
 
 export const PASSIVE_METHODS = [
   {
     id: 'inferno-minions', title: 'Inferno-миньоны на Gabagool', tag: 'Миньоны', mode: 'passive',
     // Derpy ускоряет миньонов вдвое, но топливо стоит столько же: учитываем в скорости, а не множителем дохода
     mayorInCompute: ['TURBO MINIONS!!!'],
-    desc: 'Inferno-миньоны на Hypergolic-топливе каждый день дают Crude Gabagool и Chili Pepper, а иногда Inferno Vertex, Reaper Pepper и очень редко Inferno Apex. Топливо дорогое и работает сутки, поэтому доход посчитан за вычетом топлива по живым ценам.',
+    desc: 'Inferno-миньоны работают сами, но топливо нужно каждый день. На Rare и Epic топливе они дают только Crude Gabagool, на Legendary — ещё Chili Pepper и редкие дропы, но оно стоит миллионы. Считаем то, что выгоднее сегодня; цена топлива уже вычтена.',
     req: m => {
-      const t = infernoTier(m);
+      const t = infernoTier(m), slots = m?.minions ? playerMinionSlots(m) : null;
       return [
-        { text: 'Blaze Slayer 3+ (рецепт Inferno Minion)', ok: lvl(m?.slayers?.blaze) >= 3 || t > 0, have: t ? tx`скрафчен тир ${t}` : tx`у тебя ${lvl(m?.slayers?.blaze)}` },
-        { text: 'Свободные слоты на 10 Inferno-миньонов (максимум Rising Celsius)', ok: true, soft: true, have: 'слоты проверь в разделе «Миньоны»' },
+        // купленный миньон работает и без Blaze Slayer 3, требование — только на крафт и улучшение (вики Inferno Minion)
+        { text: 'Blaze Slayer 3+ (крафт и улучшение Inferno Minion)', ok: lvl(m?.slayers?.blaze) >= 3 || t > 0, soft: profileMode(m?.gameMode).market, have: tx`у тебя ${lvl(m?.slayers?.blaze)}` },
+        { text: 'Inferno-миньоны на острове', ok: t > 0, soft: true, have: t ? tx`скрафчен тир ${roman(t)}; сколько их стоит, в профиле не видно` : 'пока нет' },
+        { text: '10 слотов миньонов: столько нужно для полного ускорения Rising Celsius', ok: slots == null || slots >= CELSIUS_MAX, soft: true, have: slots == null ? null : tx`у тебя ${slots}` },
       ];
     },
     compute: (ctx, m, o) => {
       const own = infernoTier(m);
-      const tier = own || 10;
-      const turbo = perksOf(o).includes('TURBO MINIONS!!!');
-      const plan = infernoPlan(ctx, { tier, count: CELSIUS_MAX, speedMul: turbo ? 2 : 1 });
-      const best = plan[0];
-      if (!best) return null;
+      // Своих нет — считаем тир I: тир X даёт примерно в полтора раза больше, но крафт десяти таких стоит миллиарды
+      const tier = own || 1;
+      const count = Math.min(CELSIUS_MAX, m?.minions ? playerMinionSlots(m) : CELSIUS_MAX);
+      const speedMul = perksOf(o).includes('TURBO MINIONS!!!') ? 2 : 1;
+      const plan = infernoPlan(ctx, { tier, count, speedMul });
+      if (!plan.length) return null;
+      // Прибыль почти та же — берём топливо дешевле: ради пары процентов не стоит каждый день рисковать десятками миллионов
+      const best = plan.filter(p => p.perDay >= plan[0].perDay * FUEL_CLOSE).sort((a, b) => a.fuelCost - b.fuelCost)[0] || plan[0];
       const perHour = best.perDay / 24, steady = best.steadyPerDay / 24;
-      const rare = best.parts.filter(p => p.id !== 'CRUDE_GABAGOOL');
+      const rare = best.parts.filter(p => p.id !== 'CRUDE_GABAGOOL' && p.value > 0);
       const line = p => tx`${nameOf(ctx, p.id)} ≈${p.n >= 1 ? fmtN(Math.round(p.n * 10) / 10) : tx`1 за ${fmtN(Math.round(1 / p.n))} дн.`} (${fmtC(p.value)})`;
-      const head = tx`${CELSIUS_MAX} миньонов тира ${tier}${own ? '' : ' (у тебя пока нет Inferno-миньонов, считаем для X)'} на топливе ${best.fuel.grade}: сбор раз в ${Math.round(86400 / best.harvests * 10) / 10} с, топливо ${fmtC(best.fuelCost)} в сутки на миньона (${best.fuelHow}).`;
+      const head = tx`${count} Inferno-миньонов тира ${roman(tier)}, топливо ${best.fuel.label}: сбор раз в ${fmtN(Math.round(86400 / best.harvests * 10) / 10)} с, топливо ${fmtC(best.fuelCost)} в сутки на миньона (${best.fuelHow}).`;
       const per = tx`За сутки с одного миньона в среднем: Crude Gabagool ≈${fmtN(Math.round(best.parts[0].n))} (${fmtC(best.parts[0].value)})${rare.length ? tx`, ${rare.map(line).join(', ')}` : ''}.`;
       const total = best.perDay > 0
-        ? tx`Итого ≈${fmtC(best.perDay)} в сутки на все ${CELSIUS_MAX}, без удачи с Inferno Apex и Gabagool the Fish ≈${fmtC(best.steadyPerDay)}.`
-        : tx`Сейчас топливо дороже добычи: минус ≈${fmtC(-best.perDay)} в сутки на все ${CELSIUS_MAX}. Ставь миньонов, когда Chili Pepper и Inferno Vertex подорожают или топливо подешевеет.`;
+        ? tx`Итого ≈${fmtC(best.perDay)} в сутки на все ${count}${rare.length ? tx`, без удачи с Inferno Apex и Gabagool the Fish ≈${fmtC(best.steadyPerDay)}` : ''}.`
+        : tx`Сейчас топливо дороже добычи: минус ≈${fmtC(-best.perDay)} в сутки на все ${count}. Ставь миньонов, когда добыча подорожает или топливо подешевеет.`;
+      // Второй вариант топлива: редкие дропы против дешёвого — разница в расходе на порядок
+      const alt = plan.find(p => p.fuel.rare !== best.fuel.rare);
+      const other = alt ? tx` Топливо ${alt.fuel.label} дало бы ${alt.perDay < 0 ? tx`минус ≈${fmtC(-alt.perDay)}` : tx`≈${fmtC(alt.perDay)}`} в сутки при расходе ${fmtC(alt.fuelCost * count)}.` : '';
+      const upTo = own ? null : { plan: infernoPlan(ctx, { tier: 10, count, speedMul })[0], cost: infernoCraft(ctx, 10) };
+      const up = upTo?.cost ? tx` Тир X дал бы ≈${fmtC(upTo.plan.perDay)} в сутки, но крафт ${count} таких миньонов стоит ≈${fmtC(upTo.cost * count)}.` : '';
+      const storage = maxStorage(ctx.items?.get?.(`INFERNO_GENERATOR_${tier}`));
+      const hoursTo = n => fmtN(Math.round(n / best.harvests * 240) / 10);
+      // какого сундука хватит до следующей заправки: топливо горит сутки, а с полным хранилищем миньон стоит
+      const chests = STORAGE_CHESTS.map(id => ({ id, room: chestRoom(ctx.items?.get?.(id)) })).filter(c => c.room);
+      const day = chests.find(c => storage + c.room >= best.harvests), big = chests.at(-1);
+      const chest = !chests.length ? '' : day ? tx`, на сутки хватит с ${nameOf(ctx, day.id)} рядом`
+        : tx`, даже с ${nameOf(ctx, big.id)} — за ≈${hoursTo(storage + big.room)} ч: забирай добычу чаще`;
+      const full = !storage ? '' : storage >= best.harvests ? tx` Хранилища миньона (${fmtN(storage)} шт.) хватает на сутки.`
+        : tx` Хранилище миньона (${fmtN(storage)} шт.) заполнится за ≈${hoursTo(storage)} ч${chest}.`;
+      // Вложения: топливо — оборот на сутки; сами миньоны — крафт, а без Blaze Slayer 3 только готовые, их цены на сайте нет
+      const craft = own ? null : infernoCraft(ctx, 1), canCraft = lvl(m?.slayers?.blaze) >= 3 || !m?.slayers;
+      const kit = [
+        ...(own ? [] : [{ text: tx`Inferno-миньоны, ${count} шт. (цена крафта)`, owned: false, capital: null, note: null,
+          cheapest: craft && canCraft ? { id: 'INFERNO_GENERATOR_1', name: nameOf(ctx, 'INFERNO_GENERATOR_1'), price: Math.round(craft * count) } : null }]),
+        { text: tx`Топливо на первые сутки, ${count} шт.`, owned: null, capital: Math.round(best.fuelCost * count), cheapest: null, note: null },
+      ];
       return {
         coinsPerHour: perHour > 0 ? perHour : null,
         range: perHour > 0 ? [Math.max(0, steady), perHour] : undefined,
-        detail: tx`${head} ${per} ${total} Шансы дропа по таблице вики, скорость с учётом Rising Celsius (+18% за миньона) без Flycatcher и маяка${turbo ? ', плюс мэр Derpy: миньоны вдвое быстрее' : ''}.`,
+        luckShare: perHour > 0 ? Math.min(1, Math.max(0, 1 - steady / perHour)) : null,
+        detail: tx`${head} ${per} ${total}${other}${up}${full} Шансы дропа и ускорение от топлива (11×, 16× и 21×) — вики Inferno Minion; скорость с учётом Rising Celsius (+18% за миньона) без Flycatcher и маяка${speedMul > 1 ? ', плюс мэр Derpy: миньоны вдвое быстрее' : ''}.`,
         top: rare.concat(best.parts[0]).filter(p => p.value > 0).sort((a, b) => b.value - a.value).slice(0, 4)
-          .map(p => ({ id: p.id, name: nameOf(ctx, p.id), perHour: p.value * CELSIUS_MAX / 24 })),
+          .map(p => ({ id: p.id, name: nameOf(ctx, p.id), perHour: p.value * count / 24 })),
+        kit,
+        startUnknown: own || (craft && canCraft) ? [] : [canCraft ? 'Inferno Minion: цены нет' : 'готовый Inferno Minion на Auction House: цены нет, а крафт открывает Blaze Slayer 3'],
       };
     },
-    drops: ['CHILI_PEPPER', 'INFERNO_VERTEX', 'INFERNO_APEX', 'REAPER_PEPPER', 'CRUDE_GABAGOOL', 'INFERNO_HYPERGOLIC_CRUDE_GABAGOOL'],
+    drops: ['CRUDE_GABAGOOL', 'CHILI_PEPPER', 'INFERNO_VERTEX', 'INFERNO_APEX', 'REAPER_PEPPER', 'INFERNO_HYPERGOLIC_CRUDE_GABAGOOL', 'INFERNO_FUEL_CRUDE_GABAGOOL'],
   },
   {
     id: 'matriarch', title: 'Matriarch: Heavy Pearl', tag: 'Ежедневно', mode: 'daily',

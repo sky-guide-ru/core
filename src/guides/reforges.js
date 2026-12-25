@@ -63,9 +63,16 @@ export function build(m, ctx) {
   const next = [];
   if (!guest && mine) {
     const bare = mine.items.filter(t => t.chip.text === 'без reforge');
-    if (bare.length) next.push({ title: tx`Поставь reforge: ${bare.slice(0, 3).map(t => t.name).join(', ')}`, priority: 70, why: tx`На этих вещах reforge нет совсем. Даже случайная у Blacksmith даёт статы за 500 монет (первая на профиле — за 10 Coal).`, item: bare[0].key });
     const better = mine.items.filter(t => t.chip.text === 'есть лучше');
-    if (better.length) next.push({ title: tx`${better[0].name}: смени reforge на ${better[0].facts[1][1].split(' · ')[0]}`, priority: 55, why: tx`Сейчас стоит ${better[0].facts[0][1]}. Под роль вещи другая reforge даёт больше.`, item: better[0].key });
+    // Blacksmith перековывает и Reforge Stones ставятся только с Mining V (вики Blacksmith, Reforging): до него шаг — сам Mining
+    const ms = m.skills?.mining;
+    const lowMining = !!ms && !ms.apiMissing && (ms.level || 0) < 5;
+    if (lowMining && (bare.length || better.length)) {
+      next.push({ title: tx`Mining ${ms.level || 0} → 5: откроет reforge у Blacksmith`, priority: 70, why: 'Blacksmith перековывает вещи и ставит Reforge Stones только с Mining V. Случайная reforge стоит 500 монет за попытку.', item: (bare[0] || better[0]).key });
+    } else {
+      if (bare.length) next.push({ title: tx`Поставь reforge: ${bare.slice(0, 3).map(t => t.name).join(', ')}`, priority: 70, why: tx`На этих вещах reforge нет совсем. Даже случайная у Blacksmith даёт статы за 500 монет.`, item: bare[0].key });
+      if (better.length) next.push({ title: tx`${better[0].name}: смени reforge на ${better[0].facts[1][1].split(' · ')[0]}`, priority: 55, why: tx`Сейчас стоит ${better[0].facts[0][1]}. Под роль вещи другая reforge даёт больше.`, item: better[0].key });
+    }
   }
   const total = st?.level.max || 0, done = st?.level.value || 0;
   return {

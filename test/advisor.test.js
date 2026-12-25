@@ -51,6 +51,28 @@ test('Master Mode: следующий этаж открывается побед
   assert.match(s.get('dungeon-cata').how[0], /M2/);
 });
 
+test('Dungeons с нуля: на Bingo группа не нужна (вики Catacombs), обычному профилю — Party Finder', () => {
+  const how = gameMode => {
+    const m = ownercatMember();
+    Object.assign(m, { gameMode });
+    Object.assign(m.dungeons, { floors: {}, masterFloors: {}, catacombs: { ...m.dungeons.catacombs, level: 0 } });
+    return byId(buildRoadmap(m, ACC, GEAR, { price })).get('dungeon-cata').how;
+  };
+  assert.match(how('normal')[0], /Party Finder.*Saul's Recommendation/);
+  assert.match(how('bingo')[0], /группа на Bingo не нужна/);
+  assert.ok(how('normal').some(x => /выбери класс, который качаешь/.test(x)) && how('normal').every(x => !/вики/.test(x)));
+});
+
+test('Kuudra Key в совете — у Emissary своей фракции и за её вещь', () => {
+  const how = faction => {
+    const m = ownercatMember();
+    Object.assign(m.crimson, { faction });
+    return byId(buildRoadmap(m, ACC, GEAR, { price })).get('kuudra').how.join('\n');
+  };
+  assert.match(how('barbarians'), /Barbarian Emissary.*(ENCHANTED_RED_SAND|Enchanted Red Sand)/);
+  assert.match(how('mages'), /Mage Emissary.*(ENCHANTED_MYCELIUM|Enchanted Mycelium)/);
+});
+
 test('Master Mode не советуется без F7, обмен фей — при 5+ несданных', () => {
   const m = ownercatMember();
   m.dungeons.floors['7'] = 0;
@@ -315,7 +337,7 @@ test('advisor: пустые слоты Equipment при вещах в Wardrobe �
       { id: 'STARRED_BONE_NECKLACE', type: 'NECKLACE', where: 'Wardrobe (Equipment)' },
       { id: 'STARRED_SHADOW_ASSASSIN_CLOAK', type: 'CLOAK', where: 'Wardrobe (Equipment)' },
     ] },
-    price: () => 1e6,
+    price: () => 1e6, market: true,
   };
   equipmentRules(ctx, s => steps.push(s));
   const wear = steps.find(s => s.id === 'gear-equipment-wear');
@@ -323,6 +345,64 @@ test('advisor: пустые слоты Equipment при вещах в Wardrobe �
   assert.deepEqual(wear.items, ['STARRED_BONE_NECKLACE', 'STARRED_SHADOW_ASSASSIN_CLOAK']);
   assert.deepEqual(buy.items, ['MOLTEN_BRACELET'], 'Molten — только на слот, для которого ничего нет');
   assert.equal(buy.cost, 1e6);
+});
+
+test('пустые слоты Equipment: Molten — купить, Ender — добыть, на Stranded только свой Enderman', async () => {
+  const { equipmentRules } = await import('../src/advisor/lib/rules/gear.js');
+  const drop = (by, chance, more = {}) => ({ kind: 'drop', by, chance, ...more });
+  setMuseumCatalog({
+    items: { ...Object.fromEntries(['NECKLACE', 'CLOAK', 'BELT', 'GLOVES'].map(x => [`ARACHNE_${x}`, { name: `Arachne's ${x}`, sources: ['k'] }])), ENDER_NECKLACE: { name: 'Ender Necklace', sources: ['n', 'ns'] }, ENDER_CLOAK: { name: 'Ender Cloak', sources: ['c'] }, ENDER_GAUNTLET: { name: 'Ender Gauntlet', sources: ['g'] } },
+    sources: { n: drop('ENDERMAN_MONSTER', 0.025), ns: drop('WIKI_ENDERMAN_STRANDED', 0.005, { modes: ['island'] }), c: drop('SEER_MONSTER', 0.025), g: { kind: 'obtainment', text: 'Ender Nodes в The End: ~3%' }, k: drop('ARACHNES_KEEPER_MINIBOSS', 0.05) },
+    nodes: { 'island:combat_1': { name: 'Spider\'s Den' }, 'mob:ARACHNES_KEEPER_MINIBOSS': { name: 'Arachne\'s Keeper', island: 'combat_1' }, 'island:combat_3': { name: 'The End' }, 'mob:ENDERMAN_MONSTER': { name: 'Enderman', island: 'combat_3' }, 'mob:SEER_MONSTER': { name: 'Seer', island: 'combat_3' }, 'mob:WIKI_ENDERMAN_STRANDED': { name: 'Enderman (Stranded)' } }, edges: [],
+  });
+  try {
+    const step = (gameMode, combat, dojoSlot = true) => {
+      const steps = [], market = gameMode === 'normal';
+      equipmentRules({ m: { gameMode, skills: { combat: { level: combat } }, inv: { equipment: [null, null, dojoSlot ? null : { id: 'DOJO_WHITE_BELT' }, null] } }, gear: { equipment: [] }, market, price: () => 1e6 }, s => steps.push(s));
+      return steps[0];
+    };
+    const early = step('normal', 8);
+    assert.deepEqual([early.items, early.cost], [['ARACHNE_NECKLACE', 'ARACHNE_CLOAK', 'ARACHNE_BELT', 'ARACHNE_GLOVES'], undefined], 'до Combat 12 — набор без требований');
+    assert.match(early.how[0], /стрелы и магия на него не действуют/);
+    assert.equal(early.how[1], 'ARACHNE_NECKLACE, ARACHNE_CLOAK, ARACHNE_BELT, ARACHNE_GLOVES — Arachne\'s Keeper, 5% на каждую');
+    assert.match(early.how[2], /С Combat 12 — Ender/);
+    const ender = step('normal', 15);
+    assert.deepEqual(ender.items.slice(0, 2), ['ENDER_NECKLACE', 'ENDER_CLOAK']);
+    assert.equal(ender.cost, undefined, 'дроп, а не покупка');
+    assert.ok(ender.how.includes('ENDER_NECKLACE — Enderman, 2,5%') && ender.how.includes('ENDER_GAUNTLET — Ender Nodes в The End: ~3%'), ender.how.join('; '));
+    const molten = step('normal', 24);
+    assert.deepEqual([molten.items, molten.cost], [['MOLTEN_NECKLACE', 'MOLTEN_CLOAK', 'MOLTEN_BELT', 'MOLTEN_BRACELET'], 4e6]);
+    assert.ok(molten.how.some(x => /White Belt/.test(x)));
+    assert.ok(!step('normal', 24, false).how.some(x => /White Belt/.test(x)), 'пояс уже есть');
+    assert.deepEqual(step('ironman', 24).items[0], 'ENDER_NECKLACE', 'без рынка Molten не купить');
+    // Stranded: The End и Crimson Isle закрыты, Enderman — свой, со своим шансом
+    const island = step('island', 24);
+    assert.deepEqual(island.items, ['ENDER_NECKLACE']);
+    assert.deepEqual(island.how.slice(0, 1), ['ENDER_NECKLACE — Enderman, 0,5%']);
+    assert.doesNotMatch(island.how.join(' '), /End Island|White Belt|Dungeons/);
+    assert.equal(step('island', 8), undefined, 'добыть нечего — шага нет');
+  } finally { setMuseumCatalog(MUSEUM_CATALOG); }
+});
+
+test('Dojo: пояс — за сумму очков, с Black Belt шага нет', () => {
+  const step = pts => {
+    const m = ownercatMember();
+    m.crimson.dojo = Object.fromEntries(['mob_kb', 'wall_jump', 'archer', 'sword_swap', 'snake', 'lock_head', 'fireball'].map((k, i) => [`dojo_points_${k}`, pts[i]]));
+    return byId(buildRoadmap(m, ACC, GEAR, { price })).get('crimson-dojo');
+  };
+  const s = step([1000, 1000, 900, 1000, 1000, 1000, 600]);
+  assert.match(s.title, /\(600, ранг/);
+  assert.match(s.why.replace(/\s/g, ' '), /В сумме 6 500 очков, до Black Belt ещё 500\. Он даёт \+35 ❤/);
+  assert.equal(step([1200, 1200, 1200, 1200, 1200, 600, 600]), undefined, '7 200 в сумме: Black Belt уже дают, хотя S не везде');
+});
+
+test('репутация Kuudra: про деньги — только если следующий тир и правда выгоднее', () => {
+  const why = next => {
+    const moneyMethods = [{ id: 'kuudra-basic', coinsPerHour: 5e6 }, { id: 'kuudra-hot', coinsPerHour: 6e6 }, { id: 'kuudra-burning', coinsPerHour: next }];
+    return byId(buildRoadmap(ownercatMember(), ACC, GEAR, { price, moneyMethods })).get('crimson-rep').why;
+  };
+  assert.match(why(4e6), /Броню Kuudra тира Burning можно надеть только после победы на нём\.$/);
+  assert.match(why(9e6), /Денег он приносит больше открытых: ~9 млн\/ч против ~6 млн\/ч/);
 });
 
 test('рыболовная броня: Diver’s Armor в инвентаре — следующий шаг от него, а не «начни с Sponge»', () => {

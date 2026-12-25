@@ -86,10 +86,10 @@ export function reforgeStatsView(ctx) {
   };
 }
 
-// Правила — вики Reforging и Reforge Stones (04.12.2026)
+// Правила — вики Reforging и Reforge Stones (04.12.2026; цена и Mining V сверены 24.12.2026: «Basic Reforges will cost the player 500 coins», 10 Coal — только до 0.28)
 export const REFORGE_RULES = [
   ['Одна reforge на вещь', 'Новая reforge заменяет прежнюю. Статы работают, только пока вещь надета или в руке, и растут с редкостью вещи.'],
-  ['Blacksmith: случайная', 'Blacksmith ставит случайную reforge из набора для этого вида вещи, шансы равны. Какая выпала, видно только после оплаты. Самая первая стоит 10 Coal.'],
+  ['Blacksmith: случайная', 'Blacksmith ставит случайную reforge из набора для этого вида вещи, шансы равны. Какая выпала, видно только после оплаты. Попытка стоит 500 монет, перековка открывается с Mining V.'],
   ['Reforge Stones: нужная', 'Камень даёт свою reforge, которой нет у Blacksmith. Ставится в Anvil: вещь слева, камень справа. То же меню есть в The Hex.'],
   ['Цена применения', 'Зависит от редкости камня, а не вещи: Common 5 тыс., Uncommon 25 тыс., Rare 100 тыс., Epic 250 тыс., Legendary 500 тыс., Mythic 1 млн.'],
   ['Требование скилла', 'У многих камней для применения нужен уровень Mining, у Salt Cube и Rusty Anchor — Fishing.'],

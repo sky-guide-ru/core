@@ -474,7 +474,100 @@
     "dungeon_chest",
     "kuudra_chest"
    ],
-   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded"
+   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
+   "skillHowto": {
+    "$comment": "Как качать скиллы на Stranded — только то, что пишет вики (сверено 2026-12-24): уровень мобов и темнота — Stranded#Mobs; Zealot с Combat 16 — Stranded/Mobs; Maddox (Combat 15) и Odger (Fishing 20) в Island NPCs — Stranded/NPCs; генератор булыжника, Obsidian с Breaking Power 4 и вёдра — Stranded/Collections и Stranded#Trades_Menu; саженцы за Foraging 2–10 — Stranded#Trades_Menu; Stranded Treecapitator — его страница. Hunting: вики про Stranded молчит — советов нет, шаг «Hunting N → M» на Stranded не показывается (advisor/lib/rules/skills.js).",
+    "src": [
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/Mobs",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded/Collections",
+     "https://hypixelskyblock.minecraft.wiki/w/Stranded_Treecapitator"
+    ],
+    "checked": "2026-12-24",
+    "combat": [
+     "Мобы своего острова: появляются в темноте, у многих уровень равен твоему уровню Combat",
+     "Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)",
+     "Zealot на острове появляется сам с Combat 16"
+    ],
+    "fishing": [
+     "Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)"
+    ],
+    "mining": [
+     "Генератор булыжника из материалов сундука на острове с Jerry: камень копается без конца",
+     "Obsidian — лава из ведра на воду: одно ведро даёт один блок; нужна кирка с Breaking Power 4, вёдра — в /trades"
+    ],
+    "foraging": [
+     "Деревья своего острова: Oak Sapling падают с листвы, остальные саженцы — обмен в /trades с Foraging 2–10",
+     "Stranded Treecapitator (крафт из Treecapitator) рубит много брёвен за удар"
+    ],
+    "hunting": []
+   },
+   "villagerTrades": {
+    "$comment": "Обмены у жителей (Villager) своего острова на Stranded: уровень жителя и цена по вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds (сверено 2026-12-25); NEU знает не все (catalog/build.js добавляет недостающие, цену и уровень берёт отсюда). Житель получает уровень за Emerald в обменах: 2 — после 50, 3 — 450, 4 — 1500, 5 — 3000, Enchanted Emerald считается за 160 (вики Stranded#Villager_Leveling). Не взяты, вики противоречит себе: Winter Rod (по истории Stranded 18.03.2025 обмен заменён на Festive Sinker, в справочнике он legacy), Bottle of Jyrre (Lost Bottle of Jyrre не добыть с 0.19.8, у нового своего обмена в вики нет), Parrot, Turtle и Jellyfish Pet (таблица — Legendary, NEU — Epic).",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds",
+    "checked": "2026-12-25",
+    "levelEmeralds": { "2": 50, "3": 450, "4": 1500, "5": 3000 },
+    "SILENT_PEARL": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 6 }] },
+    "SKELETON_TALISMAN": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 10 }] },
+    "ZOMBIE_TALISMAN": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 10 }] },
+    "ENDERMAN_MASK": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 12 }] },
+    "SMALL_POCKET_BLACK_HOLE": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 16 }] },
+    "ANVIL": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }] },
+    "DESERT_ISLAND": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }] },
+    "CHALLENGE_ROD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 32 }] },
+    "MAGMA_ROD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 32 }] },
+    "PIG_MASK": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 50 }] },
+    "SILKY_LICHEN": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 50 }] },
+    "POLISHED_PEBBLE": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 70 }] },
+    "JINGLE_BELLS": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 75 }] },
+    "CAT_TALISMAN": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 100 }] },
+    "INTIMIDATION_TALISMAN": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 100 }] },
+    "PIGS_FOOT": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 100 }] },
+    "SCAVENGER_TALISMAN": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 100 }] },
+    "WOLF_PAW": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 100 }] },
+    "ROGUE_SWORD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 120 }] },
+    "MYCEL": { "level": 1, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 1 }] },
+    "SAND:1": { "level": 1, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 1 }] },
+    "SULPHUR_ORE": { "level": 1, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 1 }] },
+    "POTATO_TALISMAN": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 200 }] },
+    "SHINY_ROD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 200 }] },
+    "ICE_BAIT": { "level": 2, "inputs": [{ "id": "EMERALD", "count": 20 }] },
+    "SOUL_STRING": { "level": 2, "inputs": [{ "id": "EMERALD", "count": 32 }] },
+    "BLOOD_GOD_CREST": { "level": 2, "inputs": [{ "id": "EMERALD", "count": 100 }] },
+    "FALLEN_STAR_HAT": { "level": 2, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 3 }] },
+    "POTATO_SPREADING": { "level": 2, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 3 }] },
+    "HAPPY_MASK": { "level": 2, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 4 }] },
+    "LYNX_TALISMAN": { "level": 2, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 6 }, { "id": "CAT_TALISMAN", "count": 1 }] },
+    "FROZEN_CHICKEN": { "level": 2, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 8 }] },
+    "HUNTER_KNIFE": { "level": 2, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 10 }] },
+    "TRUE_ESSENCE": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 5 }] },
+    "NOPE_THE_FISH": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 6 }] },
+    "SHRIMP_THE_FISH": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 6 }] },
+    "LARGE_WINTER_SACK": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 6 }] },
+    "WOOD_SINGULARITY": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 6 }] },
+    "MEDIUM_POCKET_BLACK_HOLE": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 2 }] },
+    "LEGEND_ROD": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 4 }] },
+    "INFERNO_ROD": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 4 }] },
+    "TACTICIAN_SWORD": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 9 }] },
+    "TRUE_PROTECTION;1": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 19 }] },
+    "STONK_PICKAXE": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 32 }] },
+    "MOODY_GRAPPLESHOT": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 32 }] },
+    "CHEETAH_TALISMAN": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 32 }, { "id": "LYNX_TALISMAN", "count": 1 }] },
+    "ANCIENT_CLAW": { "level": 3, "inputs": [{ "id": "EMERALD", "count": 64 }] },
+    "DANTE_TALISMAN": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 35 }] },
+    "CROOKED_ARTIFACT": { "level": 3, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 38 }] },
+    "DRAGON_HUNTER;1": { "level": 4, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 50 }] },
+    "FLOWER_GENERATOR_1": { "level": 4, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 64 }] },
+    "PET_ITEM_FARMING_SKILL_BOOST_EPIC": { "level": 4, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 75 }] },
+    "SPIRIT_MASK": { "level": 4, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 75 }] },
+    "ENDER_ARTIFACT": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 312 }] },
+    "ENCHANTED_ANCIENT_CLAW": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 2 }] },
+    "RECOMBOBULATOR_3000": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 10 }] },
+    "ROD_OF_THE_SEA": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 16 }] },
+    "HELLFIRE_ROD": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 16 }] },
+    "WITHER_ARTIFACT": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 375 }] }
+   }
   },
   "bingo": {
    "closed": [
@@ -483,7 +576,7 @@
     "feature:dark_auction",
     "event:dark_auction"
    ],
-   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Museum"
+   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Museum", "https://hypixelskyblock.minecraft.wiki/w/Dark_Auction"]
   },
   "placeOf": {
    "hotm:": "island:mining_3",
@@ -517,8 +610,14 @@
    "Riftstalker Bloodfiend": "island:rift",
    "Tree Gifts": "island:foraging_2"
   },
+  "zones": {
+   "$comment": "зона моба (поле zones узла mob:*) → место: в Griffin Burrows мобы появляются только в Mythological Ritual (перк Diana; вики Mythological_Ritual), а у Stranded мэров нет — вики Stranded",
+   "Griffin Burrows": "event:diana"
+  },
   "obtainText": {
-   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero)",
+   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded)",
+   "Crystal Hollows": "island:crystal_hollows",
+   "Ender Nodes": "island:combat_3",
    "Trial of Fire": "island:foraging_1",
    "Trial of Blue Flames": "island:foraging_2",
    "Romero": "island:foraging_1",

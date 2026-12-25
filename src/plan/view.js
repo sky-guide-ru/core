@@ -16,10 +16,12 @@ import { godActive, godHours } from '../guides/alchemy.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { questStep } from '../catalog/quests.js';
 import { obtainRu } from '../catalog/obtain-text.js';
-import { sourcesFor, placeOf, placeClosed } from '../catalog/modes.js';
+import { sourcesFor, placeOf, placeClosed, npcMenu } from '../catalog/modes.js';
+import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem } from '../advisor/lib/util.js';
+import { armorSkips } from '../advisor/lib/rules/gear.js';
 import { getTranslator } from '../../i18n/lang.js';
 
 /** Правка строки без потери её ключа перевода (tx`…`): «… ~1,1 тыс..» → «… ~1,1 тыс.» */
@@ -36,27 +38,40 @@ export const STYLES = ['auto', 'buy', 'farm'];
 // цели, которых в режиме нет совсем (Dark Auction у Stranded и Bingo)
 const NEEDS_AUCTION = new Set(['feature:dark_auction']);
 
-/** Откуда берётся цель: рёбра-источники графа (сундук этажа, дроп слеера, коллекция, Forge…) — куда идти за ней */
-const acquireOf = id => {
-  const direct = SOURCES.filter(s => s.to === id && !/^collection:/.test(s.from));
+/**
+ * Откуда берётся цель: рёбра-источники графа (сундук этажа, дроп слеера, коллекция, Forge…) — куда идти за ней.
+ * Способы там, куда режим профиля не пускает (Stranded: Forge, Dungeons, чужие острова), отпадают — catalog/modes.
+ */
+const acquireOf = (id, gameMode) => {
+  const cat = getCatalog();
+  const direct = SOURCES.filter(s => s.to === id && !/^collection:/.test(s.from) && !placeClosed(placeOf(s.from) || s.from, gameMode, cat));
+  const iid = /^item:/.test(id) ? id.slice(5) : null;
+  // способы вещи из справочника, открытые в режиме профиля
+  const srcs = iid && cat?.items?.[iid] ? sourcesFor(iid, cat, gameMode).sources : [];
   // вещь с рецептом: показываем крафт и материалы, а не поставщиков материалов дальше по цепочке (Enchanted Diamond → острова добычи)
-  const cr = /^item:/.test(id) ? craftOf(id.slice(5)) : null;
+  const cr = iid ? craftOf(iid) : null;
   if (cr) {
     const line = tx`Крафт: ${cr.inputs.slice(0, 4).map(i => `${i.count > 1 ? i.count + ' ' : ''}${i.name}`).join(' + ')}${cr.req ? reqNote(cr.req, /Slayer/.test(cr.req) ? 'need' : 'coll') : ''}`;
     return [{ from: id, kind: 'craft', title: { ru: line, en: line } }, ...direct.filter(s => !s.via).slice(0, 3).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }))];
   }
   // способ получения словами из справочника (квест, испытание): «Trial of Fire (Dark Thicket)…»
-  const fg = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).find(x => x?.kind === 'forge' && x.inputs?.length) : null;
-  if (fg) { const line = tx`Forge: ${fg.inputs.slice(0, 5).map(i => `${i.count > 1 ? i.count + ' ' : ''}${getCatalog().items?.[i.id]?.name || i.id}`).join(' + ')}${fg.req ? reqNote(fg.req) : ''}`; return [{ from: id, kind: 'forge', title: { ru: line, en: line } }]; }
-  const srcs = /^item:/.test(id) ? (getCatalog()?.items?.[id.slice(5)]?.sources || []).map(x => getCatalog().sources?.[x]).filter(Boolean) : [];
+  const fg = srcs.find(x => x.kind === 'forge' && x.inputs?.length);
+  if (fg) { const line = tx`Forge: ${fg.inputs.slice(0, 5).map(i => `${i.count > 1 ? i.count + ' ' : ''}${cat.items?.[i.id]?.name || i.id}`).join(' + ')}${fg.req ? reqNote(fg.req) : ''}`; return [{ from: id, kind: 'forge', title: { ru: line, en: line } }]; }
   const ob = srcs.find(x => x.kind === 'obtainment' && x.text);
   // способ словами — главный, только если он главный (rank) или других способов нет: Dragon Essence падает с драконов, а не только у визитёра Tyzzo
   const drops = srcs.filter(x => x.kind === 'drop' && x.by);
   if (ob && (!(ob.rank > 2) || !drops.length)) return [{ from: id, kind: 'obtainment', title: { ru: obtainRu(ob.text), en: ob.text } }];
+  // Stranded: NPC закрытого острова зовут на свой остров — SkyBlock Menu → Island NPCs, условие из npc-facts.json strandedMenu
+  const called = srcs.map(x => ((x.kind === 'npc_shop' || x.kind === 'trade') && x.by ? { x, menu: npcMenu(x.by, gameMode, cat) } : null)).find(c => c?.menu);
+  if (called) {
+    const who = String(cat.nodes?.[`npc:${called.x.by}`]?.title || called.x.by.replace(/_NPC$/, '').toLowerCase().replace(/(^|_)\w/g, c => c.slice(-1).toUpperCase())).replace(/ \(NPC\)$/, '');
+    const line = tx`${who}: SkyBlock Menu → Island NPCs (условие: ${called.menu})`;
+    return [{ from: `npc:${called.x.by}`, kind: called.x.kind, title: { ru: line, en: line } }];
+  }
   if (direct.length) return direct.slice(0, 4).map(s => ({ from: s.from, kind: s.kind, title: nodeInfo(s.from).title }));
-  if (drops.length) {
-    // варианты одного моба (Old/Wise/… Ender Dragon) — одним именем
-    const full = [...new Set(drops.map(x => String(getCatalog()?.nodes?.[`mob:${x.by}`]?.name || '').replace(/§./g, '')).filter(Boolean))];
+  // варианты одного моба (Old/Wise/… Ender Dragon) — одним именем; моб без имени в справочнике строку не даёт
+  const full = [...new Set(drops.map(x => String(cat?.nodes?.[`mob:${x.by}`]?.name || '').replace(/§./g, '')).filter(Boolean))];
+  if (full.length) {
     const base = n => n.split(' ').slice(-2).join(' ');
     const names = [...new Set(full.map(n => (full.filter(x => base(x) === base(n)).length > 1 ? base(n) : n)))];
     const line = tx`Дроп: ${names.slice(0, 4).join(', ')}${names.length > 4 ? tx` и ещё ${names.length - 4}` : ''}`;
@@ -114,7 +129,15 @@ export function planView(ctx, opts = {}) {
   const legacy = (opts.legacy || []).filter(l => !l.done);
   const p = planFor({ ...ctx, legacy }, { max: 40 });
   // место цели закрыто режимом (Stranded: только Private Island и Garden — Dungeons, Crystal Hollows, Forge, Museum): цели нет совсем
-  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode);
+  // броня для данжей по классу Dungeons (справочник armor-facts → classes, plan/ladders.js): ступень не по пути класса — не шаг
+  // (магу и танку не Superior Dragon и Shadow Assassin), сет класса — только этому классу; без класса — общая лестница
+  const myCls = (c => (CLASS_GEAR_FACTS[c] ? c : ''))(String(m.dungeons?.selectedClass || '').toLowerCase());
+  const offClass = id => { const ms = MILESTONES[id]; return !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
+  // ступень первой брони или брони для данжей, которую советы перескакивают (ниже цели лестницы: танку на F6 — сразу Necromancer Lord,
+  // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
+  const armorSkip = armorSkips(ctx);
+  const skippedTier = id => { const ms = MILESTONES[id]; return !!ms?.set && /^(starter|dungeon)-armor$/.test(ms.ladder || '') && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')); };
+  const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id) && !skippedTier(s.forGoal || s.id);
   const edges = goalEdges();
   const doneIds = new Set();
   const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
@@ -128,7 +151,7 @@ export function planView(ctx, opts = {}) {
   const canDo = k => { if (!feasMemo.has(k)) { let r = true; try { r = feasibility(ctx, k, { ...fo, me: fo.me + 0 }).ok || feasibility(ctx, k, fo).kind === 'source'; } catch { r = true; } feasMemo.set(k, r); } return feasMemo.get(k); };
   // ребро-источник считается «открывает» только когда источник даёт саму вещь цели, а не ингредиент где-то в её рецепте
   const ownSource = e => { if (e.kind !== 'source') return true; const ms = MILESTONES[e.to] || {}; const own = new Set([...(ms.items || []), ...(ms.item ? [ms.item] : []), ...(ms.pet ? [ms.pet] : []), ...(/^item:/.test(e.to) ? [e.to.slice(5), e.to.slice(5).split(';')[0]] : [])]); return !e.via || own.has(e.via); };
-  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && near(e.to) && ownSource(e) && canDo(e.to)).map(e => e.to);
+  const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && !offClass(e.to) && near(e.to) && ownSource(e) && canDo(e.to)).map(e => e.to);
   const sameFamily = (a, b) => a.split(':')[0] === b.split(':')[0] && /^(catacombs|skill|slayer|hotm|hotf|garden|slayer_boss|floor)/.test(a);
 
   // цена: предметы цели по живым ценам (вещь цели или набор из milestone.buy, например 8 Summoning Eye)
@@ -218,11 +241,11 @@ export function planView(ctx, opts = {}) {
   };
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
-    const acquire = acquireOf(s.id);
+    const acquire = acquireOf(s.id, m.gameMode);
     const leg = legacyFor(s.forGoal || s.id, legacy);
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
     const ruleLeg = MILESTONES[s.forGoal || s.id]?.check?.rule && leg ? leg : null; // цель-правило: название и «зачем» считает старый расчёт по профилю (конкретные числа)
-    const own = ruleLeg?.why || (s.why || []).find(w => !w.to || !skippedIds.has(w.to))?.why;
+    const own = ruleLeg?.why || (s.why || []).find(w => !w.to || (!skippedIds.has(w.to) && !offClass(w.to)))?.why;
     const hard = (a, b) => edges.some(e => e.from === a && e.to === b && e.kind !== 'opens');
     const hardKids = new Set(edges.filter(e => e.from === (s.forGoal || s.id) && e.kind !== 'opens').map(e => e.to));
     const useful = kids(s.forGoal || s.id).filter(k => hardKids.has(k)).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
@@ -354,9 +377,14 @@ export function planView(ctx, opts = {}) {
   const unmetNeeds = id => (REQUIRES.find(r => r.to === id)?.needs || []).map(n => ({ n, st: statusOf(ctx, n) })).filter(x => !x.st?.done).slice(0, 3).map(({ n, st }) => ({ id: n, title: nodeInfo(n).title, have: st?.have ?? null, need: st?.need ?? null }));
   const groups = new Map();
   const inNow = new Set([...now, ...more].map(s => s.id));
+  // и блокер, и цель — там, куда режим пускает (feasible.js, kind 'mode'): на Stranded нет «Heart of the Mountain 6 → Divan's Armor»
+  // и «Supreme Timecharm → зоны Rift» — Dwarven Mines и Rift ему закрыты
+  const shutMemo = new Map();
+  const modeShut = k => { if (mode.market) return false; if (!shutMemo.has(k)) { let r = false; try { r = feasibility(ctx, k, fo).kind === 'mode'; } catch { r = false; } shutMemo.set(k, r); } return shutMemo.get(k); };
   for (const s of p.next.filter(allowed)) {
     const b = s.blockers[0];
     if (!b || inNow.has(b.id) || /^collection:/.test(s.id)) continue;
+    if (!allowed({ id: b.id }) || modeShut(b.id) || modeShut(s.forGoal || s.id)) continue;
     const g = groups.get(b.id) || groups.set(b.id, { blocker: { id: b.id, title: nodeInfo(b.id).title, have: b.have, need: b.need, branch: MILESTONES[b.id]?.branch || s.branch, icon: nodeInfo(b.id).icon, ...(/^money:/.test(b.id) ? { link: 'money' } : {}), needs: unmetNeeds(b.id), ready: unmetNeeds(b.id).length === 0 }, unlocks: [] }).get(b.id);
     g.unlocks.push(s);
   }

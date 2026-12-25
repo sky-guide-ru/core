@@ -119,6 +119,9 @@ test('требования Hypixel превращаются в узлы граф
   assert.equal(reqOf({ type: 'SKILL', skill: 'COMBAT', level: 15 }).node, 'skill:combat:15');
   assert.equal(reqOf({ type: 'SLAYER', slayer_boss_type: 'zombie', level: 4 }).node, 'slayer:zombie:4');
   assert.equal(reqOf({ type: 'COLLECTION', collection: 'DIAMOND', tier: 7 }).node, 'collection:DIAMOND:7');
+  // Master Mode — в dungeon_type (Spirit Mask: MASTER_CATACOMBS 4), а не в mode
+  assert.deepEqual(reqOf({ type: 'DUNGEON_TIER', dungeon_type: 'MASTER_CATACOMBS', tier: 4 }), { type: 'floor', node: 'floor:M4', text: 'Master Mode Floor IV' });
+  assert.equal(reqOf({ type: 'DUNGEON_TIER', dungeon_type: 'CATACOMBS', tier: 6 }).node, 'floor:F6');
   assert.equal(reqOf({ type: 'ANY_OF', requirements: [{ type: 'HEART_OF_THE_MOUNTAIN', tier: 5 }] }).any[0].node, 'hotm:5');
   assert.deepEqual(obtainmentOf('Purchased from {npc:anita} in {zone:garden}.').refs, [{ kind: 'npc', id: 'anita' }, { kind: 'zone', id: 'garden' }]);
 });
@@ -213,7 +216,12 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   const sh = { constants: { DianaDrops: { diana_drops: ['GRIFFIN_FEATHER'] } } };
   const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
   const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
-  assert.deepEqual(kinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
+  // в обычной игре — только сундук F1 из вики; обмен у жителя Stranded (feature-facts villagerTrades, вики Stranded/Trades/With_Emeralds:
+  // 10 Enchanted Emerald, житель 5-го уровня) — способ одного режима island
+  const normalKinds = id => c.items[id].sources.filter(s => !c.sources[s].modes).map(s => s.split(':')[0]).sort();
+  assert.deepEqual(normalKinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
+  assert.deepEqual(c.sources['trade:RECOMBOBULATOR_3000']?.modes, ['island']);
+  assert.equal(c.sources['trade:RECOMBOBULATOR_3000'].level, 5);
   assert.equal(c.sources['dungeon_chest:RECOMBOBULATOR_3000'].where, 'floor:F1');
   assert.deepEqual(kinds('HOLLOW_WAND'), ['kuudra_chest']);
   const mut = c.sources['mutation:CHOCONUT'];
@@ -406,6 +414,18 @@ test('босс этажа Catacombs: «дроп» NEU — сундук нагр�
   assert.equal(c.items.ENCHANTED_BOOK.sources.length, 0);
 });
 
+test('сундуки Catacombs: «if not rolled … drops instead» — в сундуке всегда одна из двух вещей', async () => {
+  const { wikiSources } = await import('../src/catalog/sources/wiki.js');
+  const cards = new Map([['SHARD_A;1', 'Apex Dragon Shard'], ['SHARD_P;1', 'Power Dragon Shard']].map(([id, name]) => [id, { id, name }]));
+  // строка bucket catacombs_loot как её отдаёт вики
+  const either = other => `<span class="light-color color-green">50%</span> (if not rolled, <span style="white-space:nowrap">[[File:${other}.png|21px|link=${other}|class=spriteicon]] </span>[[${other}|${other}]] drops instead)`;
+  const row = (entry, other, chest) => ({ entry, json: JSON.stringify({ floor: '7', master_mode: 'yes', chest, cost: '500,000', average_chance_no_bonuses: other ? either(other) : '5%' }) });
+  const { sources } = wikiSources({ catacombs_loot: [row('Apex Dragon Shard', 'Power Dragon Shard', 'Emerald'), row('Power Dragon Shard', 'Apex Dragon Shard', 'Emerald'), row('Power Dragon Shard', null, 'Gold')] }, cards);
+  const by = id => sources.find(x => x.output === id).chests;
+  assert.deepEqual(by('SHARD_A;1').map(c => [c.chest, c.chance, c.orElse]), [['Emerald Chest', 0.5, 'SHARD_P;1']]);
+  assert.deepEqual(by('SHARD_P;1').map(c => [c.chest, c.chance, c.orElse]), [['Emerald Chest', 0.5, 'SHARD_A;1'], ['Gold Chest', 0.05, undefined]]);
+});
+
 test('Essence: сундуки Catacombs и Kuudra за забег, Salvage одной записью', async () => {
   const { wikiSources } = await import('../src/catalog/sources/wiki.js');
   const cards = new Map([['ESSENCE_WITHER', 'Wither Essence'], ['ESSENCE_UNDEAD', 'Undead Essence'], ['ESSENCE_CRIMSON', 'Crimson Essence'],
@@ -415,7 +435,7 @@ test('Essence: сундуки Catacombs и Kuudra за забег, Salvage од�
   const pages = {
     'The Catacombs - Floor VII/Loot': [entry('Wood', '15 Wither Essence', '{{Green|100%}} (guaranteed)'), entry('Wood', '1 Wither Essence', '{{Chance|363%}}'),
       entry('Bedrock', '50 Wither Essence', '{{Green|100%}} (guaranteed)'), entry('Bedrock', '70 Undead Essence', '{{Green|100%}} (guaranteed)')].join('\n'),
-    'Kuudra/Loot': '<tabber>\n|-|Infernal=\n{| class="wikitable"\n|+ Free Chest\n|-\n| {{Item|Crimson Essence|amount=200}}\n| 1\n|}\n\n{| class="wikitable"\n|+ Paid Chest Guaranteed\n|-\n| {{Item|Crimson Essence|amount=2000}}\n|-\n| {{Item|Kuudra Teeth|amount=3-4}}\n|}\n{{Item|Tentacle Dye}} has a {{Chance|0.005%|1|20,000}} chance to appear.\n{| class="wikitable"\n|+ Paid Chest (Slot 1 and 2)\n|-\n|{{Item|Heavy Pearl|amount=10|image=}}\n|{{Chance|0.53%}}\n|-\n|{{Item|Heavy Pearl|amount=3|image=}}\n|{{Chance|5.33%}}\n|}\n</tabber>',
+    'Kuudra/Loot': '<tabber>\n|-|Infernal=\n{| class="wikitable"\n|+ Free Chest\n|-\n| {{Item|Crimson Essence|amount=200}}\n| 1\n|}\n\n{| class="wikitable"\n|+ Paid Chest Guaranteed\n|-\n| {{Item|Crimson Essence|amount=2000}}\n|-\n| {{Item|Kuudra Teeth|amount=3-4}}\n|}\n{{Item|Tentacle Dye}} has a {{Chance|0.005%|1|20,000}} chance to appear.\n{| class="wikitable"\n|+ Paid Chest (Slot 1 and 2)\n|-\n|{{Item|Heavy Pearl|amount=10|image=}}\n|{{Chance|0.53%}}\n|-\n|{{Item|Heavy Pearl|amount=3|image=}}\n|{{Chance|5.33%}}\n|-\n|{{Item|Kuudra Teeth|amount=25|image=}}\n|{{Chance|0.53%}}\n|}\n</tabber>',
     Salvaging: '<tabber>\n|-|Gold={{TA|Gold|}}\n{|\n|-\n| {{Item|Treasure Artifact}} || {{Item|Gold Essence|amount=1,080}} || x\n|}\n|-|Wither=\n{|\n|-\n| {{Item|Shadow Assassin Cloak}} || {{Item|Wither Essence|amount=15}} || x\n|}\n</tabber>\n=== Crafted Items ===',
   };
   const { sources } = wikiSources({ pages }, cards);
@@ -430,6 +450,8 @@ test('Essence: сундуки Catacombs и Kuudra за забег, Salvage од�
   assert.equal(k.paid, 2000, 'сколько из этого даёт платный сундук');
   const kc = id => { const x = sources.find(s => s.kind === 'kuudra_chest' && s.output === id); return [x.count, x.countMax, x.chance]; };
   assert.deepEqual(kc('KUUDRA_TEETH'), [3, 4, 1], 'гарантированное в платном сундуке');
+  const teeth = sources.find(s => s.kind === 'kuudra_chest' && s.output === 'KUUDRA_TEETH').slots;
+  assert.deepEqual(teeth.map(r => [r.chance, r.count, r.countMax]), [[1, 3, 4], [0.0053, 25, undefined]], 'всегда лежащее и выпадение из слота — обе строки');
   assert.deepEqual(kc('TENTACLE_DYE'), [1, undefined, 0.00005], 'приписка под таблицей — отдельная вещь, а не шанс соседней');
   assert.deepEqual(kc('HEAVY_PEARL'), [3, undefined, 0.0533], 'количество — из строки с лучшим шансом');
   const g = sources.find(s => s.kind === 'salvage' && s.output === 'ESSENCE_GOLD');
@@ -582,4 +604,20 @@ test('слой фактов владельца применяется при с�
   assert.deepEqual(c2.facts.applied, [key]);
   assert.equal(c2.facts.orphaned.length, 1);
   assert.equal(plain.facts, undefined);
+});
+
+test('обмен у жителя Stranded не прячет способ обычной игры: факт «где взять» и причина «нет способа» — по способам без modes', () => {
+  const n = { items: new Map([
+    neuItem('FLOWER_GENERATOR_1', 'Flower Minion I', { rarity: 'RARE' }),
+    neuItem('ZOMBIE_TALISMAN', 'Zombie Talisman', { rarity: 'COMMON', type: 'ACCESSORY' }),
+  ]) };
+  const h = { items: [{ id: 'FLOWER_GENERATOR_1', name: 'Flower Minion I', tier: 'RARE' }] };
+  const c = buildCatalog({ hypixel: h, neu: n, skyhanni: {}, now: 1 });
+  // stage-facts.json: Dark Auction; feature-facts villagerTrades: житель 4-го уровня, 64 Enchanted Emerald (вики Stranded/Trades/With_Emeralds)
+  assert.ok(c.items.FLOWER_GENERATOR_1.sources.includes('obtainment:FLOWER_GENERATOR_1'), 'обмен на Stranded не убирает Dark Auction обычной игры');
+  assert.deepEqual(c.sources['trade:FLOWER_GENERATOR_1'].modes, ['island']);
+  assert.equal(c.sources['trade:FLOWER_GENERATOR_1'].level, 4);
+  // нет в API Hypixel, а способ есть только на Stranded: для обычной игры причина «нет в API», этапа нет
+  assert.equal(c.items.ZOMBIE_TALISMAN.noSource, 'not_in_api');
+  assert.equal(c.items.ZOMBIE_TALISMAN.labels.prov.stage, 'none');
 });

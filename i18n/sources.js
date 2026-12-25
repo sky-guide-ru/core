@@ -18,10 +18,11 @@ export const DATA = ['src/catalog/data/gear-ladders.json', 'src/catalog/data/equ
 // Данные, из которых сайт показывает только часть полей (остальное — источники и заметки для сверки): файл → поля
 export const DATA_FIELDS = {
   'src/plan/data/route.json': ['title', 'why', 'note'], // «Что делать»: название цели, «зачем», первое предложение заметки
-  'src/catalog/data/feature-facts.json': ['title', 'gives', 'note'], // «Что делать»: направления и дополнительные занятия
+  'src/catalog/data/feature-facts.json': ['title', 'gives', 'note', 'skillHowto'], // «Что делать»: направления и дополнительные занятия; как качать скиллы в режиме (Stranded)
   'src/catalog/data/pet-facts.json': ['how', 'npcWhere'], // «Что делать»: откуда питомец
   'src/catalog/data/rift-facts.json': ['extra'], // гайд Rift: условия входа в зону
   'src/catalog/data/mutation-facts.json': ['text'], // Greenhouse: особые правила мутаций
+  'src/catalog/data/slayer-facts.json': ['t5'], // план: чем T5 отличается от прежних тиров
 };
 /** Русские строки JSON-данных; fields — только строки под этими ключами (на любой глубине) */
 export function dataStrings(json, fields = null) {

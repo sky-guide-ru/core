@@ -14,7 +14,6 @@
  "Одна reforge на вещь": "One reforge per item",
  "Новая reforge заменяет прежнюю. Статы работают, только пока вещь надета или в руке, и растут с редкостью вещи.": "A new reforge replaces the old one. Its stats work only while the item is worn or held, and grow with the item's rarity.",
  "Blacksmith: случайная": "Blacksmith: random",
- "Blacksmith ставит случайную reforge из набора для этого вида вещи, шансы равны. Какая выпала, видно только после оплаты. Самая первая стоит 10 Coal.": "The Blacksmith applies a random reforge from the pool for that item type, all equally likely. You see which one only after paying. The very first costs 10 Coal.",
  "Reforge Stones: нужная": "Reforge Stones: the one you want",
  "Камень даёт свою reforge, которой нет у Blacksmith. Ставится в Anvil: вещь слева, камень справа. То же меню есть в The Hex.": "A stone gives its own reforge that the Blacksmith doesn't have. Applied in an Anvil: item on the left, stone on the right. The Hex has the same menu.",
  "Цена применения": "Apply cost",
@@ -37,5 +36,6 @@
  "Вещей проверено": "Items checked",
  "Можно улучшить": "Can be improved",
  "Камней с ценой": "Stones with a price",
- "Самый дорогой": "Most expensive"
+ "Самый дорогой": "Most expensive",
+ "Blacksmith ставит случайную reforge из набора для этого вида вещи, шансы равны. Какая выпала, видно только после оплаты. Попытка стоит 500 монет, перековка открывается с Mining V.": "The Blacksmith applies a random reforge from the pool for that item type, all equally likely. You see which one only after paying. Each roll costs 500 coins; reforging unlocks at Mining V."
 }

@@ -1,3 +1,21 @@
 {
-  "$comment": "Ручные соответствия id внешних источников (SkyHanni и др.) → id справочника. Добавлять через PR, когда отчёт сборки показывает «не найдено по id»."
+  "$comment": "Ручные соответствия id внешних источников (SkyHanni и др.) → id справочника. Добавлять через PR, когда отчёт сборки показывает «не найдено по id».",
+  "$shards": "SHARD_* — товары Bazaar у осколков, чей моб в названии карточки пишется иначе: https://hypixelskyblock.minecraft.wiki/w/Inferno_Demonlord_Shard и остальные страницы осколков, поле id; остальным хватает правила shardProduct (catalog/ids.js)",
+  "SHARD_PACKRAT_SKULL": "ATTRIBUTE_SHARD_FIESTA_FORTUNE;1",
+  "SHARD_ENDSTONE_PROTECTOR": "ATTRIBUTE_SHARD_FORTITUDE;1",
+  "SHARD_FLIP_FLOPPER": "ATTRIBUTE_SHARD_GOLDEN_FROG;1",
+  "SHARD_BRUISER": "ATTRIBUTE_SHARD_ENDER;1",
+  "SHARD_ABYSSAL_LANTERN": "ATTRIBUTE_SHARD_DWARVEN_SERENDIPITY;1",
+  "SHARD_SEA_SHINE": "ATTRIBUTE_SHARD_DIAMOND_FROG;1",
+  "SHARD_SEA_EMPEROR": "ATTRIBUTE_SHARD_FISHING_EXPERIENCE;1",
+  "SHARD_STRIDER_SURFER": "ATTRIBUTE_SHARD_MAGMATIC_RULER;1",
+  "SHARD_LOTUS_FISH": "ATTRIBUTE_SHARD_LOTUS_TROPHY;1",
+  "SHARD_WITHER_SPECTER": "ATTRIBUTE_SHARD_BREEZE;1",
+  "SHARD_CINDER_BAT": "ATTRIBUTE_SHARD_MAGIC_FIND;1",
+  "SHARD_BURNINGSOUL": "ATTRIBUTE_SHARD_ATTACK_SPEED;1",
+  "SHARD_CROPEETLE": "ATTRIBUTE_SHARD_CROP_BUG;1",
+  "SHARD_NIGHT_SQUID": "ATTRIBUTE_SHARD_FISHERMAN;1",
+  "SHARD_SEA_ARCHER": "ATTRIBUTE_SHARD_HUNTER;1",
+  "SHARD_TERMITE": "ATTRIBUTE_SHARD_INFILTRATION;1",
+  "SHARD_PEST": "ATTRIBUTE_SHARD_PEST_LUCK;1"
 }

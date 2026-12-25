@@ -5,22 +5,18 @@ export const PASSIVE_DETAILS = {
   'inferno-minions': {
     effort: 'afk', risk: 'high', xp: 'Опыта нет; уникальные крафты Inferno-миньонов добавляют слоты миньонов',
     steps: [
-      'Убей Inferno Demonlord T3 (Blaze Slayer 3), чтобы открыть рецепт Inferno Minion I: Blaze Minion I и 80 Derelict Ashe.',
-      'Улучшай миньонов через Molten Powder; тиры IX–XI просят Inferno Vertex и Inferno Apex, поэтому их чаще покупают на аукционе.',
-      'Поставь 10 Inferno-миньонов: каждый ускоряет все остальные на 18% (Rising Celsius, максимум +180%).',
-      'Заправь каждого Hypergolic-топливом (Hypergolic Gabagool + Crude Gabagool Distillate + Inferno Fuel Block). Обычное и Heavy топливо редких дропов не дают.',
-      'Раз в сутки меняй топливо и забирай добычу: Chili Pepper и Crude Gabagool продавай на Bazaar, Inferno Vertex и Inferno Apex — на Bazaar или аукционе.',
+      'Blaze Slayer 3 открывает рецепт Inferno Minion I: Blaze Minion I и 80 Derelict Ashe. Готовый миньон с Auction House работает и без него.',
+      'Поставь до 10 Inferno-миньонов: каждый ускоряет все на 18% (Rising Celsius, максимум +180%). Для ускорения хватает и тиров I–II, поэтому улучшай сначала одного.',
+      'Рядом с каждым поставь Minion Storage: какого размера хватит на сутки, видно в «Как посчитано». Super Compactor 3000 сжимает добычу в Very Crude Gabagool (192 к 1): сначала сравни цены на Bazaar, несжатая бывает дороже.',
+      'Заправь каждого Inferno Minion Fuel с Gabagool Distillate, оно работает 24 часа. Какое топливо выгоднее сегодня — в «Как посчитано».',
+      'Топливо меняй раз в сутки, добычу забирай, пока хранилище не заполнилось. Crude Gabagool, Chili Pepper, Inferno Vertex и Inferno Apex продавай на Bazaar.',
       'Перед заправкой открой этот разбор: если доход за вычетом топлива ушёл в минус, пропусти день.',
     ],
     risks: [
-      'Основная прибыль — редкий Inferno Apex: можно неделями получать меньше, чем стоит топливо.',
-      'Цена топлива и Chili Pepper скачет; при дорогом топливе метод уходит в минус.',
-      'Хранилище миньона маленькое: без Super Compactor и большого хранилища добыча теряется.',
-      'Нужны 10 свободных слотов миньонов, а это доход, который могли бы давать обычные миньоны.',
-    ],
-    kit: [
-      { text: 'Inferno-миньоны (10 шт.)', buy: ['INFERNO_GENERATOR_1'], note: 'цена одного' },
-      { text: 'Hypergolic-топливо на 10 миньонов на первые сутки', buy: ['INFERNO_HYPERGOLIC_CRUDE_GABAGOOL'], note: 'за одно' },
+      'Legendary-топливо окупает в основном Chili Pepper: если он подешевеет, день уйдёт в минус.',
+      'На Rare-топливе весь доход — Crude Gabagool: упадёт его цена, упадёт и доход.',
+      'Хранилище миньона маленькое: без сундука оно забьётся за час-другой, и миньон встанет.',
+      'Миньоны занимают до 10 слотов, а там могли бы стоять обычные: сравни доход со способом «Миньоны».',
     ],
   },
   matriarch: {

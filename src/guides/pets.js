@@ -200,7 +200,7 @@ export const PET_LADDERS = {
   ],
   crimson: [
     { type: 'BLAZE', tier: 4, stage: 1, use: 'Crimson Isle', why: 'боевые статы на Crimson Isle, сильнее Blaze Armor, Hot Potato Book вдвое', how: 'крафт после Blaze Rod VI: Enchanted Blaze Powder + Super Enchanted Egg' },
-    { type: 'KUUDRA', tier: 4, stage: 2, use: 'Kuudra', why: 'больше Crimson Essence, чаще Vanquisher, Fortune и Trophy Chance на Crimson Isle', how: 'коллекция Kuudra (после Kuudra I), редкость — за Kuudra Chunks' },
+    { type: 'KUUDRA', kat: false, tier: 4, stage: 2, use: 'Kuudra', why: 'больше Crimson Essence, чаще Vanquisher, Fortune и Trophy Chance на Crimson Isle', how: 'коллекция Kuudra (после Kuudra I), редкость — за Kuudra Chunks' },
   ],
 };
 

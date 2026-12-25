@@ -15,8 +15,10 @@ import { tx } from '../../i18n/msg.js';
 // Шаги, которые без рынка не имеют смысла: продать лишнее на аукционе
 const MARKET_STEPS = new Set(['money-idle']);
 const QUICK = 'Быстрые победы';
-// Stranded: игрок заперт на Private Island и в Garden — без Dungeons, Kuudra, Crimson Isle, Rift, Dwarven Mines (HOTM) и Galatea (HOTF)
-const STRANDED_AWAY = /^(dungeon-|skill-catacombs|gear-dungeon|kuudra|gear-kuudra|crimson-|rift-|mp-rift-prism|hotm|hotf|slayer-(blaze|vampire)$|gear-blaze-slayer)/;
+// Stranded: игрок заперт на Private Island и в Garden — без Dungeons, Kuudra, Crimson Isle, Rift, Dwarven Mines (HOTM) и Galatea (HOTF).
+// Blaze Slayer остаётся: Maddox вызывается через Island NPCs, Inferno Demonlord T1–T2 бьют на своём острове (вики Stranded/NPCs, Stranded/Collections — Chili Pepper);
+// Riftstalker Bloodfiend — только в Rift
+const STRANDED_AWAY = /^(dungeon-|skill-catacombs|gear-dungeon|kuudra|gear-kuudra|crimson-|rift-|mp-rift-prism|hotm|hotf|slayer-vampire$)/;
 
 // Шаг плана → гайд сайта (id гайда и блок, к которому прокрутить). Первое совпадение по началу id шага.
 const GUIDE_LINKS = [

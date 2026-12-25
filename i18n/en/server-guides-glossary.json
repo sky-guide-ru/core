@@ -113,7 +113,6 @@
  "Хилер": "Healer",
  "Танк": "Tank",
  "Классы Dungeons": "Dungeon classes",
- "В данже выбирается класс: Archer, Berserk, Mage, Healer, Tank. Полный опыт получает только выбранный, остальные — 25%.": "In a dungeon you pick a class: Archer, Berserk, Mage, Healer, Tank. Only the selected one gets full XP, the others 25%.",
  "эссенция": "essence",
  "эссенцию": "essence",
  "эссенции": "essence",
@@ -346,5 +345,6 @@
  "Дерево перков Foraging на Galatea (уровни 1–8). Опыт — Tree Gifts и Starlyn Contests, перки качаются Whispers.": "The Foraging perk tree on Galatea (levels 1–8). XP comes from Tree Gifts and Starlyn Contests; perks are leveled with Whispers.",
  "Зона Crystal Hollows: кристалл Jade.": "A Crystal Hollows zone: the Jade crystal.",
  "Увеличивает почти весь дроп с мобов, но не добычу из сундуков данжа. 100 Magic Find — вдвое больше: редкий дроп падает вдвое чаще, а гарантированного выпадает вдвое больше штук.": "Increases almost all mob drops, but not loot from dungeon chests. 100 Magic Find means twice as much: a rare drop falls twice as often, and a guaranteed one gives twice the amount.",
- "Мэр с перками для слееров: Slayer XP Buff (+25% опыта слеера), Pathfinder (+20 Magic Find, против боссов Slayer +40) и дешёвые квесты. Когда он мэр — лучшее время качать слееры.": "A mayor with Slayer perks: Slayer XP Buff (+25% Slayer XP), Pathfinder (+20 Magic Find, +40 against Slayer bosses) and cheaper quests. The best time to level Slayers is when Aatrox is mayor."
+ "Мэр с перками для слееров: Slayer XP Buff (+25% опыта слеера), Pathfinder (+20 Magic Find, против боссов Slayer +40) и дешёвые квесты. Когда он мэр — лучшее время качать слееры.": "A mayor with Slayer perks: Slayer XP Buff (+25% Slayer XP), Pathfinder (+20 Magic Find, +40 against Slayer bosses) and cheaper quests. The best time to level Slayers is when Aatrox is mayor.",
+ "В данже выбирается класс: Archer, Berserk, Mage, Healer, Tank. Полный опыт получает только выбранный, остальные — понемногу и только если этим классом играет кто-то из группы.": "In a dungeon you pick a class: Archer, Berserk, Mage, Healer, Tank. Only the selected one gets full XP; the others get a little, and only if someone in the party plays that class."
 }
