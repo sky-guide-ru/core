@@ -22,6 +22,14 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-25-tuning', date: '2026-12-25', kind: 'better', title: 'Раскладки Tuning Points под оружие',
+    items: [
+      '[План](roadmap) и вкладка [Tuning Points](accessories#maxwell) предлагают три раскладки: больше урона, баланс и живучесть.',
+      'Расчёт идёт под лук, меч или магию по классу Dungeons и отмечает статы, которые уже на пределе.',
+      'Каждая Accessory Enrichment считается за +1 Tuning Point, как в игре с 0.27.3.',
+    ],
+  },
+  {
     id: '2026-12-25-pet-held', date: '2026-12-25', kind: 'fix', title: 'Вещь на питомце входит в статы',
     items: [
       'Статы на [Обзоре](overview) учитывают вещь на питомце: Minos Relic, Antique Remedies, Crochet Tiger Plushie и другие.',

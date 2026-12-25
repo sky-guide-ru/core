@@ -1,7 +1,10 @@
 // Maxwell (Accessory Bag Thaumaturgy): какая сила лучше под твой стиль игры и как распределить очки Tuning.
-import { POWER_STONES, STARTER_POWERS, TUNING_PER_POINT, TUNING_RU } from './wealth-data.js';
-import { tuningPoints } from '../calc/stats.js';
-import { combatSnapshot, powerBase, powerSwitch, starterPowers, POWER_SWITCH_GAIN } from '../calc/power.js';
+import { POWER_STONES, STARTER_POWERS, TUNING_RU } from './wealth-data.js';
+import { TUNING_PER_POINT } from '../catalog/tuning.js';
+import { tuningPoints, tuningSlot } from '../calc/stats.js';
+import { tuningPlan, tuningPlanLine } from '../calc/tuning-plan.js';
+import { buildKit } from '../calc/kit.js';
+import { combatSnapshot, powerBase, powerSwitch, starterPowers, POWER_SWITCH_GAIN, neuForCalc } from '../calc/power.js';
 import { tx } from '../../i18n/msg.js';
 
 /**
@@ -75,25 +78,29 @@ export function maxwellAnalysis(member, o = {}) {
   } else if (cur) tips.push(tx`${cur.power} — одна из лучших сил для стиля «${ROLE[role].label}». Менять не нужно.`);
   if (!base && !cur && isStarter) tips.push(tx`Сейчас стоит стартовая сила (${selected[0].toUpperCase() + selected.slice(1)}). Силы из Power Stone заметно сильнее: см. таблицу.`);
 
-  // Tuning: 1 очко на 10 AP
-  const slot = member.tuning?.slot_0 || {};
+  // Tuning: 1 очко за 10 AP и за каждую Accessory Enrichment; раскладки под оружие — calc/tuning-plan.js
+  const slot = tuningSlot(member.tuning);
   const points = tuningPoints({ ...member, magicalPower: mp });
-  const dist = Object.entries(slot).filter(([, v]) => typeof v === 'number' && v > 0)
-    .map(([k, v]) => ({ key: k, name: TUNING_RU[k] || k, points: v, gives: TUNING_PER_POINT[k] != null ? Math.round(v * TUNING_PER_POINT[k] * 10) / 10 : null }));
+  const dist = Object.entries(slot).filter(([k, v]) => TUNING_PER_POINT[k] != null && typeof v === 'number' && v > 0)
+    .map(([k, v]) => ({ key: k, name: TUNING_RU[k] || k, points: v, gives: Math.round(v * TUNING_PER_POINT[k] * 10) / 10 }));
   const spent = dist.reduce((s, d) => s + d.points, 0);
   const free = Math.max(0, points - spent);
   if (free > 0) tips.push(tx`Не распределено ${free} очков Tuning из ${points}: это бесплатные статы. Stats Tuning в том же меню.`);
-  const tuningAdvice = role === 'mage'
+  let plan = null;
+  if (!member.guest && points > 0) {
+    try { plan = tuningPlan({ ...member, magicalPower: mp }, o.kit || buildKit(member, { ...neuForCalc(o.constants || {}), items: o.items })); } catch { plan = null; }
+  }
+  const tuningAdvice = plan ? tuningPlanLine(plan) : role === 'mage'
     ? 'Mage почти все очки — в Intelligence (2 Intelligence за очко).'
     : 'Для урона оружием делят между Strength и Crit Damage (по 1 за очко). Выгоднее докладывать в тот стат, которого у тебя меньше относительно другого: урон растёт как (1 + Strength/100) × (1 + Crit Damage/100).';
-  if (role === 'melee' && spent > 20 && dist.length === 1 && ['critical_damage', 'strength'].includes(dist[0].key)) {
-    tips.push(tx`Все ${spent} очков сейчас в ${dist[0].name}. Если ${dist[0].key === 'strength' ? 'Crit Damage' : 'Strength'} у тебя заметно меньше, часть очков лучше перенести туда.`);
-  }
+  if (plan?.shift) tips.push(plan.shift.dmgPct != null && plan.shift.dmgPct >= 0.03
+    ? tx`Tuning Points можно разложить сильнее: урон ${plan.shift.weapon} примерно +${pc(plan.shift.dmgPct)}% при той же живучести. Раскладки — во вкладке Tuning Points.`
+    : tx`Tuning Points можно разложить сильнее: EHP примерно +${pc(plan.shift.ehpPct)}% при том же уроне. Раскладки — во вкладке Tuning Points.`);
 
   return {
     mp, scale: Math.round(scale * 100) / 100, role, roleLabel: ROLE[role].label, selected, combat,
     powers, now, later, starter: STARTER_POWERS,
-    tuning: { points, spent, free, dist, perPoint: Object.entries(TUNING_PER_POINT).map(([k, v]) => ({ key: k, name: TUNING_RU[k], v })), advice: tuningAdvice },
+    tuning: { points, spent, free, dist, perPoint: Object.entries(TUNING_PER_POINT).map(([k, v]) => ({ key: k, name: TUNING_RU[k], v })), advice: tuningAdvice, plan },
     tips,
   };
 }

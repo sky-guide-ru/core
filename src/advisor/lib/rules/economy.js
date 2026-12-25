@@ -4,7 +4,9 @@ import { GEAR_LADDERS as LADDERS, tierGearIds } from '../../../catalog/gear.js';
 import { tamingCapPlan, RARITIES } from '../../../analysis/pet-score.js';
 import { fmtCoins, fmtNum, plural, prettyId, petName, bestPets, petLevel, petTierIndex, PET_TIER_RU } from '../util.js';
 import { mpGainStats, hitGain, powerBase, powerSwitch, starterPowers, POWER_SWITCH_GAIN } from '../../../calc/power.js';
-import { POWERS, tuningPoints } from '../../../calc/stats.js';
+import { POWERS, tuningPoints, tuningSpent } from '../../../calc/stats.js';
+import { tuningPlan, tuningPlanLine, TUNING_SHIFT_GAIN } from '../../../calc/tuning-plan.js';
+import { TUNING_TEMPLATES } from '../../../catalog/tuning.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 import { canSellCopy } from '../../../lib/item-props.js';
@@ -210,19 +212,7 @@ export function accessoryRules(ctx, add) {
     }
   }
 
-  const tuning = m.tuning || {};
-  const slot0 = tuning.slot_0 || {};
-  const spent = Object.values(slot0).reduce((s, v) => s + (typeof v === 'number' ? v : 0), 0);
-  const points = tuningPoints({ ...m, magicalPower: mp });
-  if (mp >= 100 && spent < points * 0.8) {
-    add({
-      id: 'mp-tuning', cat: 'Быстрые победы', priority: 78, effort: 'минуты',
-      title: ru`Распредели Tuning Points: использовано ${spent} из ~${points}`,
-      why: 'Каждые 10 AP дают 1 очко настройки (Tuning) — бесплатные статы. Нераспределённые очки ничего не дают.',
-      how: ['Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning', 'Для данжей и боя обычно вкладывают в Crit Damage и Strength'],
-      calc: tuningCalc(ctx, points - spent),
-    });
-  }
+  tuningSteps(ctx, add, mp);
   const bp = bestPowerForMelee(m, powerBase(ctx.power));
   if (!m.selectedPower && (mp >= 100 || (bp && bp.gain >= POWER_SWITCH_GAIN))) {
     add({
@@ -245,13 +235,53 @@ export function accessoryRules(ctx, add) {
   }
 }
 
-/** Расчёт для свободных очков Tuning: куда выгоднее для удара мечом */
-function tuningCalc(ctx, free) {
-  const base = powerBase(ctx.power);
-  if (!base || free <= 0) return undefined;
-  const str = hitGain(base, { strength: free }), cd = hitGain(base, { crit_damage: free });
-  const [name, g] = str >= cd ? ['Strength', str] : ['Crit Damage', cd];
-  return ru`${free} ${plural(free, 'свободное очко', 'свободных очка', 'свободных очков')} в ${name}: удар мечом примерно +${pct(g)}`;
+const CLASS_NAME = { archer: 'Archer', berserk: 'Berserk', mage: 'Mage', tank: 'Tank', healer: 'Healer' };
+const TUNING_PATH = 'Accessory Bag → Accessory Bag Thaumaturgy → Stats Tuning';
+
+/**
+ * Tuning Points: раскладки под оружие игрока (calc/tuning-plan.js) — «Распредели», если очки свободны,
+ * и «Переложи», если очки вложены, но та же доля в живучесть, разложенная иначе, даёт заметно больше.
+ */
+function tuningSteps(ctx, add, mp) {
+  const m = ctx.m;
+  const points = tuningPoints({ ...m, magicalPower: mp });
+  const spent = tuningSpent(m.tuning);
+  let plan = null;
+  try { plan = tuningPlan({ ...m, magicalPower: mp }, ctx.kit?.()); } catch { plan = null; }
+  const enrich = plan?.fromEnrich || 0;
+  const source = enrich
+    ? ru`${points - enrich} за ${fmtNum(mp)} Accessory Power и ещё ${enrich} за Accessory Enrichment`
+    : ru`1 очко за каждые ${plan?.apPerPoint || 10} Accessory Power`;
+  const w = plan?.weapons?.find(x => x.kind === plan.weapon);
+  const forWhom = w ? ru` Посчитано под твой набор: ${[CLASS_NAME[plan.cls], w.kit].filter(Boolean).join(', ')}. Цифры вне Dungeons: там статы данжевых вещей растут от Catacombs, а Tuning нет, поэтому прибавка меньше.` : '';
+  const how = [TUNING_PATH];
+  if ((plan?.weapons?.length || 0) > 1) how.push(ru`Под разное оружие можно держать разные шаблоны у Maxwell: первый бесплатно, следующие по ${fmtNum(TUNING_TEMPLATES.bits)} Bits.`);
+
+  if (mp >= 100 && spent < points * 0.8) {
+    add({
+      id: 'mp-tuning', cat: 'Быстрые победы', priority: 78, effort: 'минуты',
+      title: plan ? ru`Распредели ${points} Tuning Points: раскладки под твоё оружие` : ru`Распредели Tuning Points: использовано ${spent} из ~${points}`,
+      why: ru`Бесплатные статы у Maxwell, перекладываются в любой момент: ${source}.${spent ? ru` Сейчас вложено ${spent}.` : ''}${forWhom}`,
+      how: plan ? how : [TUNING_PATH, 'Для урона оружием очки обычно делят между Strength и Crit Damage, магу — в Intelligence'],
+      calc: plan ? tuningPlanLine(plan) || undefined : undefined,
+      tuning: plan || undefined,
+      link: 'accessories',
+    });
+    return;
+  }
+  const sh = plan?.shift;
+  if (sh) {
+    const gain = sh.dmgPct != null && sh.dmgPct >= TUNING_SHIFT_GAIN ? ru`урон ${sh.weapon} примерно +${pct(sh.dmgPct)}` : ru`EHP примерно +${pct(sh.ehpPct)}`;
+    add({
+      id: 'mp-tuning-shift', cat: 'Быстрые победы', priority: 62, effort: 'минуты',
+      title: ru`Переложи Tuning Points: ${gain}`,
+      why: ru`Очки у Maxwell перекладываются бесплатно. Если разложить их иначе, ${sh.weapon} станет сильнее, а живучесть не упадёт.${forWhom}`,
+      how,
+      calc: sh.rows.map(r => ru`${r.name}: ${r.now} → ${r.better}`).join(', '),
+      tuning: plan,
+      link: 'accessories',
+    });
+  }
 }
 
 export function petRules(ctx, add) {

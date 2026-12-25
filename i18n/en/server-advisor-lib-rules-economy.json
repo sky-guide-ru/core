@@ -120,5 +120,18 @@
  "от всех скиллов": "from all skills",
  "{0}. Питомец уже на максимуме, поэтому предмет не на опыт, а под занятие.": "{0}. The pet is already maxed, so the item is not for exp but for your activity.",
  "Что дать другим питомцам — в гайде Taming": "What to give your other pets — in the Taming guide",
- "На аукционе ~{0} или у {1} за ~{2}": "On the Auction House ~{0}, or from {1} for ~{2}"
+ "На аукционе ~{0} или у {1} за ~{2}": "On the Auction House ~{0}, or from {1} for ~{2}",
+ "{0} за {1} Accessory Power и ещё {2} за Accessory Enrichment": "{0} for {1} Accessory Power and {2} more for Accessory Enrichment",
+ "1 очко за каждые {0} Accessory Power": "1 point for every {0} Accessory Power",
+ " Посчитано под твой набор: {0}. Цифры вне Dungeons: там броня растёт от Catacombs, а Tuning нет.": " Calculated for your setup: {0}. Numbers are outside Dungeons: there armor scales with Catacombs, Tuning does not.",
+ "Под разное оружие можно держать разные шаблоны у Maxwell: первый бесплатно, следующие по {0} Bits.": "You can keep different templates at Maxwell for different weapons: the first is free, each next one costs {0} Bits.",
+ "Распредели {0} Tuning Points: раскладки под твоё оружие": "Spend {0} Tuning Points: layouts for your weapon",
+ "Бесплатные статы у Maxwell, перекладываются в любой момент: {0}.{1}{2}": "Free stats at Maxwell, you can move them any time: {0}.{1}{2}",
+ " Сейчас вложено {0}.": " {0} spent now.",
+ "Для урона оружием очки обычно делят между Strength и Crit Damage, магу — в Intelligence": "For weapon damage points are usually split between Strength and Crit Damage, for a mage into Intelligence",
+ "урон {0} примерно +{1}": "{0} damage about +{1}",
+ "EHP примерно +{0}": "EHP about +{0}",
+ "Переложи Tuning Points: {0}": "Move your Tuning Points: {0}",
+ "Очки у Maxwell перекладываются бесплатно. Если разложить их иначе, {0} станет сильнее, а живучесть не упадёт.{1}": "Points at Maxwell move for free. Laid out differently, {0} gets stronger and your survivability does not drop.{1}",
+ " Посчитано под твой набор: {0}. Цифры вне Dungeons: там статы данжевых вещей растут от Catacombs, а Tuning нет, поэтому прибавка меньше.": " Calculated for your setup: {0}. Numbers are outside Dungeons: there Dungeon items scale with Catacombs and Tuning does not, so the gain is smaller."
 }

@@ -14,6 +14,13 @@
 - guides/slayers: срок боя в карточке тира, шаг «возьми кинжалы», «Что улучшить» — по вещам этого набора: сначала чара против босса, дальше от дешёвого к дорогому; без рынка — «где взять» вместо цены. calc/kit-detail: чара против типа босса — из справочника. Attunement — как в игре. advisor и план — те же оценки и слова (`VERDICT_RU`, `LACK_RU`, `fightText`).
 - Тесты: test/combat-effects (бонусы на текстах NEU: Final Destination, Mastiff, Warden Helmet, Pigman, стаки Crimson), test/slayer-kit и test/slayer-guide (срок боя, пары кинжалов, советы без рынка), test/plan (причина «босс не по силам» с числами).
 
+## 0.5.139
+Куда вложить Tuning Points: три раскладки под оружие игрока. Факты — вики Maxwell, Stats Tuning, Changelog/2026/November_17 (0.27.3), Attack Speed, Wither Scrolls.
+- calc/tuning-plan `tuningPlan`, `tuningPlanLine`: раскладки «Больше урона / Баланс / Живучесть» под лук, меч и магию; оружие по классу Dungeons, без Slayer-оружия (лестницы catalog/gear); жадно по приросту урона или EHP, Attack Speed — порциями до следующей ступени паузы; баланс подстраивается под ступень Attack Speed; блок «уже на пределе». Расчёт — kit.js `comboStats`/`fight`, damage.js `abilityHit`, новой формулы урона нет.
+- advisor economy: шаг `mp-tuning` с полем `tuning` для сайта и `mp-tuning-shift` «Переложи Tuning Points» (та же доля в живучесть, ≥3% урона или EHP). Вкладка Tuning Points в «Аксессуарах» — `maxwellAnalysis().tuning.plan`.
+- calc/stats `tuningPoints`: +1 очко за каждую Accessory Enrichment (вики, 0.27.3: «Enrichments now simply give +1 Tuning Point»); `tuningSlot`, `tuningSpent`.
+- Справочник: feature-facts `tuning` (за очко, 1 очко за 10 Accessory Power, +1 за Enrichment, шаблоны: первый бесплатно, далее 10 000 Bits) и catalog/tuning.js; armor-facts `abilityScaling` (Hyperion, Wither Impact — Intelligence Scaling 0.3) и `abilityScalingOf`. Убран дубль `TUNING_PER_POINT` в analysis/wealth-data.
+
 ## 0.5.138
 Статы питомца вместе с вещью, которую он держит, и темп стрельбы Shortbow. Факты — тексты вещей и petnums NEU, вики (Golden Dragon Pet, Tier Boost, Bonus Attack Speed).
 - catalog/data/pet-facts `heldItems` (23 вещи: Crochet Tiger Plushie +35 Attack Speed, Minos Relic +33,3% ко всем статам питомца, Antique Remedies +80% к его Strength…) и `combat` (Shining Scales у Golden Dragon, Tyrant у T-Rex); catalog/combat-effects `petStatParts`. Раньше вещь на питомце в статы не входила ни на «Обзоре», ни в расчёте боя.
