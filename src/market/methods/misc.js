@@ -17,6 +17,7 @@ import { BITS_SHOP, COOKIE_BITS } from '../../analysis/wealth-data.js';
 import { actionTime, DROPS as MINION_DROPS, playerMinionSlots, typeName } from '../../minions/index.js';
 import { SOURCES as SHARD_SOURCES } from '../../guides/hunting-data.js';
 import { RARE_EVENTS } from '../../catalog/buffs.js';
+import { katCost } from '../../catalog/neu-fixes.js';
 import { sbDate, sbStart, YEAR } from '../../calendar/time.js';
 import { tx } from '../../../i18n/msg.js';
 import { greenhouseData } from '../../greenhouse/data.js';
@@ -245,18 +246,22 @@ export function katFlips(ctx, { limit = 5 } = {}) {
       const inB = ctx.bin.get(r.input);
       const outS = sellable(ctx, r.output);
       if (!inB?.price || !outS || outS.market !== 'Auction House') continue;
-      let cost = inB.price + Number(r.coins || 0);
+      // цена у Kat по вики там, где NEU отстаёт (Squid Legendary — без 500 тыс. монет): правило одно со справочником и карточкой
+      // вещи — catalog/neu-fixes.js katCost (данные — pet-facts.json katCosts)
+      const parts = (r.items || []).map(x => /^([^:]+)(?::([\d.]+))?$/.exec(String(x))).map(p => p && { id: p[1], count: Number(p[2] || 1) });
+      if (parts.some(x => !x)) continue;
+      const k = katCost(r.output, { coins: Number(r.coins || 0), items: parts, duration: r.time });
+      let cost = inB.price + Number(k.coins || 0);
       let ok = true;
-      for (const s of r.items || []) {
-        const p = /^([^:]+)(?::([\d.]+))?$/.exec(String(s));
-        const b = p && buyPrice(ctx, p[1]);
+      for (const x of k.items) {
+        const b = buyPrice(ctx, x.id);
         if (!b) { ok = false; break; }
-        cost += b.price * Number(p[2] || 1);
+        cost += b.price * x.count;
       }
       if (!ok) continue;
       const profit = outS.net - cost;
       if (profit <= 0 || profit > cost * 1.5) continue; // >150% — почти всегда кривая цена или редкий скин
-      const hours = r.time / 3600;
+      const hours = k.duration / 3600;
       // Kat держит одного питомца, а купить, выставить и дождаться продажи — не меньше часа; продать больше
       // доли спроса (15% продаж за сутки) не выйдет. Раньше считали прибыль / время Kat: 60 с → «60 млн/ч».
       const perDay = Math.min(24 / Math.max(hours, 1), outS.perDay || 0);

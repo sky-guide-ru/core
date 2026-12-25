@@ -53,6 +53,22 @@ test('Kat: прибыль за час по рецепту NEU, без прода
   assert.ok(f.profit > 1_500_000 && f.profit < 2_000_000, `прибыль ${f.profit}`);
 });
 
+test('Kat: цена подъёма — по вики, где NEU отстаёт: Squid Legendary без 500 тыс. монет (pet-facts katCosts, review-gal6 Н26)', () => {
+  const sold = createSoldStore();
+  // NEU просит у Kat за Squid Legendary 500 000 монет, страница питомца на вики — 0 (catalog/neu-fixes.js katCost)
+  const items = [item('SQUID;4', { recipes: [{ type: 'katgrade', coins: 500_000, time: 432_000, input: 'SQUID;3', output: 'SQUID;4', items: [] }] })];
+  const bin = new Map([['SQUID;3', { price: 2_000_000, count: 5 }], ['SQUID;4', { price: 4_000_000, count: 5 }]]);
+  for (let i = 1; i <= 4; i++) recordSale(sold, 'SQUID;4', 3_800_000, NOW - i * H);
+  const [f] = katFlips(ctxWith(items, {}, bin, sold));
+  assert.ok(f);
+  assert.equal(f.cost, 2_000_000, 'монеты Kat — по вики');
+  // у питомца без поправки — как в NEU
+  const raw = [item('ELEPHANT;3', { recipes: [{ type: 'katgrade', coins: 500_000, time: 432_000, input: 'ELEPHANT;2', output: 'ELEPHANT;3', items: [] }] })];
+  const bin2 = new Map([['ELEPHANT;2', { price: 2_000_000, count: 5 }], ['ELEPHANT;3', { price: 4_000_000, count: 5 }]]);
+  for (let i = 1; i <= 4; i++) recordSale(sold, 'ELEPHANT;3', 3_800_000, NOW - i * H);
+  assert.equal(katFlips(ctxWith(raw, {}, bin2, sold))[0].cost, 2_500_000);
+});
+
 test('Kat: короткое ожидание не даёт «миллионы в час» — доход ограничен спросом и часом на сделку', () => {
   const sold = createSoldStore();
   const items = [item('WITCH;1', { recipes: [{ type: 'katgrade', coins: 100, time: 60, input: 'WITCH;0', output: 'WITCH;1', items: [] }] })];

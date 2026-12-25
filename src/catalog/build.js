@@ -19,6 +19,7 @@ import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
 import { patchEdges } from './facts.js';
 import { KUUDRA_KEY_SHOP } from './armor.js';
+import { katCost } from './neu-fixes.js';
 import { bossCollectionSources } from './piece-bonus.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
@@ -174,9 +175,12 @@ export function applyMutationFacts(s, facts = MUTATION_FACTS) {
  */
 export function applyVillagerTrades(src, resolve = id => id, vt = FEATURE_FACTS.modeAccess?.island?.villagerTrades || {}) {
   const of = id => (/^[A-Z]/.test(id) ? vt[id] : null);
-  for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })) }); }
+  // wikiRarity — спорная редкость: вики пишет другую, чем NEU (Parrot, Turtle, Jellyfish Pet); обмен остаётся как в NEU, игроку — оговорка
+  // first — обмен наверняка есть у первого вылеченного жителя (Desert Island); прочие бывают не у каждого жителя
+  const extra = f => ({ ...(f.wikiRarity ? { wikiRarity: f.wikiRarity } : {}), ...(f.first ? { first: true } : {}) });
+  for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })), ...extra(f) }); }
   for (const [out, f] of Object.entries(vt)) if (of(out) && !src.some(s => s.kind === 'trade' && !s.by && (resolve(s.output) || s.output) === out))
-    src.push({ kind: 'trade', output: out, count: 1, inputs: f.inputs.map(i => ({ ...i })), modes: ['island'], level: f.level, src: vt.src, from: 'wiki' });
+    src.push({ kind: 'trade', output: out, count: 1, inputs: f.inputs.map(i => ({ ...i })), modes: ['island'], level: f.level, ...extra(f), src: vt.src, from: 'wiki' });
   return src;
 }
 
@@ -216,8 +220,13 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // требование к дропу знает только вики («Requires Zombie Slayer 7»): переносим его на тот же дроп из NEU
   const wikiReq = new Map(wk.sources.filter(s => s.kind === 'drop' && s.req).map(s => [`${s.output}|${s.by}`, s.req]));
   for (const s of neuSrc) if (s.kind === 'drop' && !s.req) { const r = wikiReq.get(`${resolve(s.output) || s.output}|${s.by}`); if (r) s.req = r; }
-  // Ручные поправки дропа (data/drop-facts.json): количество, шанс или требование, сверенные с вики
+  // Ручные поправки дропа (data/drop-facts.json): количество, шанс или требование, сверенные с вики; removed — дропа больше нет в игре
+  // (Megalodon с 0.28 не падает с Tiger Shark и Legendary с Great White Shark — вики Megalodon_Pet, History 0.28), а NEU его ещё держит
   for (const s of neuSrc) if (s.kind === 'drop') { const f = DROP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, f); }
+  // дроп морских существ (для рыбалки SkyHanni ниже) — вместе с убранным: Megalodon с 0.28 падает Common с той же акулы, и запись
+  // SkyHanni «Fishing Festival» — этот дроп, а не улов
+  const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
+  neuSrc = neuSrc.filter(s => !(s.kind === 'drop' && s.removed));
   for (const s of wk.sources) if (s.kind === 'kuudra_chest') { const f = DROP_FACTS[`${s.output}|${s.where}`]; if (f) Object.assign(s, f); }
   // Ручные поправки цен у NPC (data/shop-facts.json) и ключи Kuudra (armor-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
@@ -232,6 +241,12 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   for (const k of PET_FACTS.katChains) if (!neuSrc.some(s => s.kind === 'kat' && s.output === k.output && s.inputs?.[0]?.id === k.input)) {
     neuSrc.push({ kind: 'kat', output: k.output, count: 1, inputs: [{ id: k.input, count: 1 }, ...k.items.map(i => ({ ...i }))], coins: k.coins, duration: k.duration,
       steps: k.steps, note: k.note, ...(k.coinsUnknown ? { coinsUnknown: true } : {}), src: k.src, from: 'wiki' });
+  }
+  // Цена у Kat, где NEU отстаёт от страницы питомца на вики (data/pet-facts.json katCosts): монеты, материалы, время.
+  // Правило одно с русской базой предметов (items-ru) и подсказкой «где взять» — catalog/neu-fixes.js
+  for (const s of neuSrc) if (s.kind === 'kat' && PET_FACTS.katCosts?.[s.output]) {
+    const k = katCost(s.output, { coins: s.coins, items: s.inputs.slice(1), duration: s.duration });
+    Object.assign(s, { coins: k.coins, inputs: [s.inputs[0], ...k.items], duration: k.duration });
   }
   applyVillagerTrades(neuSrc, resolve);
   // Kat поднимает редкость только при нужном уровне Taming (вики «Kat»): номер редкости — в id питомца
@@ -257,11 +272,13 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     if (coords.length) s.coords = lava.length ? lava : coords;
   }
   const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
+  // Питомец, который с 0.28 падает только Common (data/pet-facts.json commonOnly, страница питомца, History 0.28): его дроп редкостью выше
+  // со Stranded-страниц мобов вики (их History — до 0.28) не проверен. Способ остаётся, но открытым не считается (catalog/modes unsure)
+  for (const s of wikiSrc) if (s.kind === 'drop' && s.modes) { const [pet, r] = String(s.output).split(';'); if (+r > 0 && PET_FACTS.commonOnly?.[pet]) s.unsure = 'pet028'; }
   const sources = [], orphanSources = [], skipped = { fishing: 0, duplicate: 0 };
   const counter = new Map();
   // Рыбалка SkyHanni — список трекера прибыли, а не улова: сжатые ENCHANTED_* поймать нельзя,
   // а дроп морских существ уже есть в NEU как drop. Оставляем только то, что ловится само.
-  const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
   const fishingOk = s => s.kind !== 'fishing' || s.category === 'Trophy Fish' || !(/^ENCHANTED_/.test(s.output) || seaDrop.has(s.output) || DROP_FACTS[`${s.output}|fishing`]?.removed);
   // Одинаковые записи (NEU иногда повторяет моба или рецепт) — одна
   const seenSrc = new Map();
@@ -301,7 +318,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     const f = factOf(c.id);
     if (f?.none) { c.noSource = f.none; c.why = { ...c.why, noSource: 'fact' }; continue; }
     if (!f?.how || (f.stage == null && !f.agree)) continue;
-    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, id: `obtainment:${c.id}` };
+    // island — способ сверен и для Stranded (Megalodon: Fishing Festival там есть, Kat — через Island NPCs): «Где взять» покажет его и там
+    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, ...(f.island ? { island: true } : {}), id: `obtainment:${c.id}` };
     sources.push(s); srcById.set(s.id, s); c.sources.push(s.id);
   }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра
