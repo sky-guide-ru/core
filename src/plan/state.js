@@ -12,6 +12,7 @@ import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { hotfLevel } from '../parse/leveling.js';
 import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
+import { RARITY } from '../guides/pets.js';
 import { ownsItem } from '../advisor/lib/util.js';
 import { ladderState, classLadder } from '../advisor/lib/rules/gear.js';
 import { getCatalog } from './catalog-link.js';
@@ -93,7 +94,7 @@ export function checkDone(ctx, c, id) {
   if (c.rift === 'cloak') return !!m.rift?.boughtCloak;
   if (c.essencePerks) return c.essencePerks.some(k => num(m.perks?.[k]) > 0); // куплен хотя бы один перк магазина
   if (c.event) return false; // событие по профилю не видно: цель-источник, в маршрут не берётся
-  if (c.pet) return (m.pets || []).some(p => p?.type === c.pet); // питомец этого вида есть, любой редкости
+  if (c.pet) return (m.pets || []).some(p => p?.type === c.pet && RARITY.indexOf(p.tier) >= (c.petTier || 0)); // питомец этого вида и нужной редкости (как в гайдах: Rare Enderman ещё поднимают до Epic)
   if (c.bestiaryKill) { const re = new RegExp(c.bestiaryKill[0]), ex = c.bestiaryKill[1] ? new RegExp(c.bestiaryKill[1]) : null; return Object.entries(m.bestiaryKills || {}).some(([k, v]) => re.test(k) && !(ex && ex.test(k)) && num(v) > 0); } // убийства по Bestiary (драконы)
   return false;
 }

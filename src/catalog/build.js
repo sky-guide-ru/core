@@ -228,7 +228,13 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // SkyHanni «Fishing Festival» — этот дроп, а не улов
   const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
   neuSrc = neuSrc.filter(s => !(s.kind === 'drop' && s.removed));
-  for (const s of wk.sources) if (s.kind === 'kuudra_chest') { const f = DROP_FACTS[`${s.output}|${s.where}`]; if (f) Object.assign(s, f); }
+  for (const s of wk.sources) if (s.kind === 'kuudra_chest') { const f = DROP_FACTS[`${s.output}|${s.where}`]; if (f && !f.sure) Object.assign(s, f); }
+  // sure — вещь лежит в платном сундуке тира всегда (страница самой вещи), а в таблице Kuudra/Loot этого нет: Kuudra Teeth. Строка без slot — гарантированная
+  for (const [key, { sure }] of Object.entries(DROP_FACTS)) if (sure) {
+    const [output, where] = key.split('|'), s = wk.sources.find(x => x.kind === 'kuudra_chest' && x.output === output && x.where === where), always = { count: sure, chance: 1 };
+    if (s) Object.assign(s, always, { slots: [always, ...(s.slots || [])] });
+    else wk.sources.push({ kind: 'kuudra_chest', output, where, ...always, from: 'wiki' });
+  }
   // Ручные поправки цен у NPC (data/shop-facts.json) и ключи Kuudra (armor-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
   // Рецепты, изменённые в игре раньше, чем в NEU (data/craft-facts.json, вики)

@@ -1,5 +1,5 @@
 {
- "$comment": "Питомцы: факты, которых нет в рецептах NEU (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): откуда берётся питомец без рецепта, какой цели отвечает NPC-продавец и моб-источник. Ключи целей — id справочника. | Питомцы и Kat, сверено с hypixelskyblock.minecraft.wiki 2026-12-12 (страницы Kat, Ghoul Pet, Tarantula Pet). katTaming — уровень Taming, без которого Kat не поднимает питомца до этой редкости (ключ — номер редкости в id: 1 Uncommon … 5 Mythic). katChains — подъём у Kat с Common до Epic, которого нет в NEU (там только Epic → Legendary): три шага Uncommon, Rare, Epic сложены в один способ. С патча 0.28 (01.12.2026) Ghoul и Tarantula падают Common, а не Epic/Legendary.",
+ "$comment": "Питомцы: факты, которых нет в рецептах NEU (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): откуда берётся питомец без рецепта, какой цели отвечает NPC-продавец и моб-источник. Ключи целей — id справочника. | Питомцы и Kat, сверено с hypixelskyblock.minecraft.wiki 2026-12-12 (страницы Kat, Ghoul Pet, Tarantula Pet). katTaming — уровень Taming, без которого Kat не поднимает питомца до этой редкости (ключ — номер редкости в id: 1 Uncommon … 5 Mythic). katChains — подъём у Kat с Common до Epic, которого нет в NEU (там только Epic → Legendary): три шага Uncommon, Rare, Epic сложены в один способ. С патча 0.28 (01.12.2026) Ghoul и Tarantula падают Common, а не Epic/Legendary. | wiki.*.slayer — уровень Slayer, с которого питомца делают; perks: без него не работают и перки купленного питомца. Wisp Pet — страницы вики Wisp Pet (Crafting; Trivia: «without the proper Blaze Slayer level, its perks wouldn't activate») и Wisp Upgrade Stone (Blaze Slayer 3, 5 и 7), сверено 2026-12-26.",
  "commonOnly": {
   "$comment": "Питомцы, которые с 0.28 падают с мобов только Common (страница питомца, History 0.28, сверено 2026-12-25). Дроп редкостью выше со страниц мобов Stranded (их таблицы — до 0.28) поэтому не проверен: catalog/build.js помечает его unsure, и «не добыть» по нему не говорим. Enderman сюда не входит: по вики Enderman_Pet на Stranded Uncommon и Rare падают тоже.",
   "GHOUL": "вики Ghoul_Pet, 0.28: «Now only drops as Common»",
@@ -107,27 +107,34 @@
   "DROPLET_WISP": {
    "slayer": {
     "boss": "blaze",
-    "level": 1
+    "level": 1,
+    "perks": true
    },
    "how": "крафт после Blaze Slayer 1"
   },
   "FROST_WISP": {
-   "from": "slayer_boss:blaze:1",
-   "kind": "slayer_drop",
-   "how": "улучшение Wisp Upgrade Stone из дропа Inferno Demonlord (тир босса вики не называет)",
-   "verified": false
+   "slayer": {
+    "boss": "blaze",
+    "level": 3,
+    "perks": true
+   },
+   "how": "Droplet Wisp + Wisp Upgrade Stone (Rare), Blaze Slayer 3"
   },
   "GLACIAL_WISP": {
-   "from": "slayer_boss:blaze:1",
-   "kind": "slayer_drop",
-   "how": "улучшение Wisp Upgrade Stone из дропа Inferno Demonlord (тир босса вики не называет)",
-   "verified": false
+   "slayer": {
+    "boss": "blaze",
+    "level": 5,
+    "perks": true
+   },
+   "how": "Frost Wisp + Wisp Upgrade Stone (Epic), Blaze Slayer 5"
   },
   "SUBZERO_WISP": {
-   "from": "slayer_boss:blaze:1",
-   "kind": "slayer_drop",
-   "how": "улучшение Wisp Upgrade Stone из дропа Inferno Demonlord (тир босса вики не называет)",
-   "verified": false
+   "slayer": {
+    "boss": "blaze",
+    "level": 7,
+    "perks": true
+   },
+   "how": "Glacial Wisp + Wisp Upgrade Stone (Legendary), Blaze Slayer 7"
   }
  },
  "mobGoal": {

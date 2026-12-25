@@ -248,7 +248,7 @@ export const PET_GOALS = [
   { key: 'sc', kit: true, title: 'Ловить Sea Creatures', when: 'обычная рыбалка: опыт Fishing, дроп и бестиарий', icon: 'PRISMARINE_SHARD',
     path: [['DOLPHIN', 4], ['AMMONITE', 4]], items: ['WASHED_UP_SOUVENIR', 'HEPHAESTUS_SOUVENIR', 'BURNT_TEXTS'] },
   { key: 'treasure', kit: true, title: 'Сокровища и Hotspot', when: 'Treasure Chance, сундуки с дна, существа Hotspot', icon: 'HOTSPOT_BAIT',
-    path: [['HERMIT_CRAB', 4], ['HERMIT_CRAB', 5]], items: ['EDIBLE_SEAWEED'] },
+    path: [['HERMIT_CRAB', 3], ['HERMIT_CRAB', 5]], items: ['EDIBLE_SEAWEED'] },
   { key: 'trophy', kit: true, title: 'Trophy Fish на лаве', when: 'Crimson Isle: золотые и алмазные Trophy Fish', icon: 'MAGMA_CREAM',
     path: [['SPINOSAURUS', 4]], side: [['KUUDRA', 'если уже есть: тоже Trophy Chance'], ['SLUG', 'только когда ловишь Slugfish']], items: ['EDIBLE_SEAWEED'] },
   { key: 'kill', title: 'Быстрее добивать существ', when: 'Fishing Speed и урон, если существа долго умирают (Sea Creature Chance не даёт)', icon: 'IRON_SWORD',

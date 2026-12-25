@@ -7,6 +7,9 @@ import { SOURCES, MILESTONES, REQUIRES } from './graph.js';
 import { goalEdges } from './tree.js';
 import { craftOf, getCatalog, craftReqNode, katDays } from './catalog-link.js';
 import { statusOf } from './route.js';
+import { petId } from './pets.js';
+import { playerPets, nextPets } from '../advisor/lib/key-pets.js';
+import { petGives, RARITY_NAME } from '../guides/pets.js';
 import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, lackText, fightText, lateText, pairTooEarly } from '../calc/slayer-ready.js';
 import { QUEST_COST } from '../calc/slayer-bosses.js';
@@ -145,7 +148,15 @@ export function planView(ctx, opts = {}) {
   // Оружие классов — только цель пути игрока и закрытые ступени выше неё (advisor weaponSkips): хилер с Hyperion идёт путём мага, а не по
   // классу. Первый меч — только пока его дают советы
   const weaponSkip = weaponSkips(ctx);
-  const offClass = id => { const ms = MILESTONES[id]; return ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
+  // Питомцы — только те, что игроку для чего-то нужны, и по одному следующему на занятие, как в гайдах (plan/pets.js petChoice): магу не Turtle,
+  // без Blaze Slayer не Droplet Wisp
+  const liquid = Number(ctx.liquid) || 0, market = typeof ctx.price === 'function' ? ctx.price : () => 0;
+  const petGoal = s => (MILESTONES[s.forGoal || s.id]?.check?.pet ? s.forGoal || s.id : null);
+  const petLadders = playerPets(ctx, { market: mode.market && style !== 'farm' });
+  // у старших ступеней (Tiger Legendary) своей цели нет: в плане — первая
+  const petGoalOf = r => petGoal({ id: petId(r.type, r.tier) });
+  const petOpen = new Set(petLadders.flatMap(L => L.rows.filter(r => r.open).map(petGoalOf)));
+  const offClass = id => { const ms = MILESTONES[id]; return petGoal({ id }) ? !petOpen.has(id) : ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
   // ступень первой брони или брони для данжей, которую советы перескакивают (ниже цели лестницы: танку на F6 — сразу Necromancer Lord,
   // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
   // Остальные лестницы (буры, удочки, оружие против Slayer…) — так же: ступени ниже цели советов планом не показываем (advisor ladderSkips)
@@ -157,9 +168,8 @@ export function planView(ctx, opts = {}) {
   const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
   // в «Откроет» не тянем цели на два этапа и больше впереди игрока в их занятии (новичку Garden не «открывает» питомца эндгейма)
   const near = k => { const i = STAGE_ORDER.indexOf(nodeInfo(k).stage); return i < 0 || i <= stageIn(p.stage, branchOf(k)).index + 1; };
-  const liquid = Number(ctx.liquid) || 0;
   // цена аксессуара — та же, что в разделе «Аксессуары» (parse/acc-meta.js wayOf): из материалов или у NPC он бывает в разы дешевле аукциона
-  const market = typeof ctx.price === 'function' ? ctx.price : () => 0, accRow = new Map((ctx.acc?.missing || []).map(r => [r.id, r]));
+  const accRow = new Map((ctx.acc?.missing || []).map(r => [r.id, r]));
   const price = id => { const r = accRow.get(id); return /^(craft|npc)$/.test(r?.at) && !r.locked && !r.cond && !r.wait ? r.fullPrice : market(id); };
   const offered = offeredAccessories(legacy);
   const fo = { market: mode.market, style, price, liquid, stage: p.stage, offered };
@@ -354,7 +364,9 @@ export function planView(ctx, opts = {}) {
       if (f?.xp > 0 && left > 0 && +slv[2] === (sl?.level || 0) + 1) { const n = Math.ceil(left / f.xp); grind = { n, tier: f.tier, left, cost: n * ((QUEST_COST[slv[1]] || QUEST_COST.default)[f.tier - 1] || 0) }; }
     }
     const grindTxt = grind ? tx`Осталось ${grind.left.toLocaleString('ru-RU')} опыта: около ${grind.n} боссов T${grind.tier}, квесты у Maddox по ~${Math.round(grind.cost / grind.n).toLocaleString('ru-RU')} монет за бой (всего ~${grind.cost.toLocaleString('ru-RU')}, платятся по одному)` : null;
-    const why1 = (generic || !why) && grindTxt ? grindTxt : why || gives || MILESTONES[s.forGoal || s.id]?.why || null;
+    // питомец: что даёт — та же строка, что в гайде (Ammonite — по HotM игрока); есть младшей редкости — не новый питомец, а подъём у Kat
+    const pet = petNext.get(s.forGoal || s.id), raise = pet?.own && pet.kat !== false ? tx`Подними ${MILESTONES[s.forGoal || s.id].title.replace(/ \(\w+\)$/, '')} до ${RARITY_NAME[pet.tier]}` : null;
+    const why1 = pet ? tx`Для чего: ${pet.uses.join(', ')}. ${petGives(pet)}` : (generic || !why) && grindTxt ? grindTxt : why || gives || MILESTONES[s.forGoal || s.id]?.why || null;
     // шаг советов начинается с той же строки и продолжает её ценой («Бьёт вдвое сильнее… Цена сейчас ~800 тыс.») — он один, без повтора
     const why2 = why1 && leg?.why?.toLowerCase().startsWith(String(why1).toLowerCase()) ? leg.why : why1;
     // что ещё мешает открываемому: шаг ставим после шагов, которые ведут к этим условиям (Catacombs 28 → M3 после M1)
@@ -363,7 +375,7 @@ export function planView(ctx, opts = {}) {
     const obtain = isItem ? obtainOf(s.id.slice(5)) : null;
     // к шагам квеста — строки о самой вещи: какой сет из нескольких дешевле и превращение у Malik (note страница не показывает, а howSteps — да)
     const howSteps = [...((s.howto || info.howto) && HOWTO[MILESTONES[s.forGoal || s.id]?.howto] || []), altNote(s, leg), malikNote(s, leg)].filter(Boolean);
-    return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > 100 ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : levelTime(s) || (['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem)), left: leftOf(s),
+    return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(ruleLeg?.title || raise ? { title: { ru: ruleLeg?.title || raise, en: ruleLeg?.title || raise } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > 100 ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : levelTime(s) || (['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem)), left: leftOf(s),
       // готовая не по карману, а способ из шага (крафт, NPC) — по карману: цена шага остаётся
       ...(isItem && mode.market && !(leg?.cost > 0 && leg.cost <= liquid) && costOf(s, true) > liquid ? { cost: null, buyPrice: costOf(s, true) } : {}),
       how: !isItem ? 'do' : leg?.npc && leg.cost <= liquid ? 'buy' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return { now: 'buy', way: 'farm-or-buy' }[handy(s, leg)] || 'farm'; /* готовую купить не по карману: шаг прошёл проверку как добыча или крафт из материалов по карману, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
@@ -408,7 +420,8 @@ export function planView(ctx, opts = {}) {
   const able = (p.all || p.now).filter(allowed).filter(s => !/^money:/.test(s.id) && !/^money:/.test(s.forGoal || '')).filter(s => !seenId.has(s.id) && seenId.add(s.id)).filter(feasible);
   // старший аксессуар линии из советов по силам — младшие ступени той же линии шагами не нужны
   const taken = new Set(able.map(s => MILESTONES[s.id]?.item).filter(x => offered.has(x)));
-  const all = able.filter(s => { const ms = MILESTONES[s.id], i = ms?.line ? ms.line.indexOf(ms.item) : -1; return i < 0 || !ms.line.slice(i + 1).some(x => taken.has(x)); });
+  const ablePets = new Set(able.map(petGoal)), petNext = new Map(nextPets(petLadders, r => ablePets.has(petGoalOf(r))).map(r => [petGoalOf(r), r]));
+  const all = able.filter(s => { const ms = MILESTONES[s.id], i = ms?.line ? ms.line.indexOf(ms.item) : -1; return (i < 0 || !ms.line.slice(i + 1).some(x => taken.has(x))) && (!petGoal(s) || petNext.has(petGoal(s))); });
   // нейтральные занятия (полезны любому игроку и не зависят от пути): отдельный блок со строкой «что даёт» из справочника
   const givesOf = s => MILESTONES[s.forGoal || s.id]?.gives || null;
   const isSetupId = s => s.id === 'feature:museum_api';

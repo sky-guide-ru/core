@@ -86,6 +86,13 @@ export function weaponRoute(ctx) {
   return all.map(l => ({ l, part: part(l) })).sort((a, b) => b.part - a.part || Number(b.l === mine) - Number(a.l === mine))[0]?.l.id || null;
 }
 
+/** Роли гайда Combat, под которые игроку нужны питомцы: по лестнице его оружия (weaponRoute), танку — ещё и живучесть; кто в Dungeons не ходил,
+ * дерётся мечом */
+export function combatRoles(ctx) {
+  const style = LADDERS.ladders.find(l => l.id === weaponRoute(ctx))?.style;
+  return [...(ctx.m?.dungeons?.selectedClass === 'tank' ? ['tank'] : []), { bow: 'archer', mage: 'mage' }[style] || 'melee'];
+}
+
 /** Шаг плана, который открывает тир с таким требованием (уровень слеера, скилла, HotM); null — требование другого вида. */
 export function lockStepId(req) {
   if (!req) return null;
