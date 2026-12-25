@@ -35,7 +35,7 @@ test('новое значение — новая проверка', () => {
 // ── Сравнение «Было → Стало» и категории (src/catalog/watch-diff.js) ──
 import fs from 'node:fs';
 import { diffValue, classify, annotate, textDiff, canonical, decisionOf, fingerprint } from '../src/catalog/index.js';
-import { loreBlocks } from '../src/catalog/sources/neu.js';
+import { loreBlocks, fromNeu } from '../src/catalog/sources/neu.js';
 
 const ab = (name, desc, kind = 'ability') => ({ kind, name, trigger: 'RIGHT CLICK', button: 'right', desc });
 
@@ -419,6 +419,28 @@ test('NEU 24.12: «❣ Requires…» после статов не обрывае
   const skin = loreBlocks(['§7This skin can be applied to §6Reaper', '§6Mask§7 and §6\uE068 Reaper Mask§7.', '', '§9§lRARE COSMETIC']);
   assert.deepEqual(skin.effects, ['This skin can be applied to Reaper Mask and Fragged Reaper Mask.']);
   assert.equal(doubledPhrase(skin.effects[0]), null);
+});
+
+test('пометка «* Soulbound *» — не описание: флаг остаётся, убрать её из описания — косметика', () => {
+  // Survivor Cube (NEU 25.12): пометка стоит в одном абзаце с «Works while in Accessory Bag!»
+  const lore = ['§7Accessory Power: §6+8', '§7Vitality: §4+3', '', '§4☠ §cRequires §5Spider Slayer 7§c.', '§8§l* §8Soulbound §8§l*', '§8Works while in Accessory Bag!', '§9§lRARE ACCESSORY'];
+  const cube = fromNeu({ id: 'SURVIVOR_CUBE', name: '§9Survivor Cube', rarity: 'RARE', lore });
+  assert.deepEqual(cube.effects, ['Works while in Accessory Bag!']);
+  assert.equal(cube.soulbound, 'SOLO');
+  assert.deepEqual(loreBlocks(['§7Bring to Alcina in the Hub.', '', '§8§l* §8Co-op Soulbound §8§l*', '§f§lCOMMON']).effects, ['Bring to Alcina in the Hub.']);
+  assert.ok(SERVICE_LINE.test('* Soulbound *') && SERVICE_LINE.test('* Co-op Soulbound *'));
+  assert.ok(!SERVICE_LINE.test('* Soulbound * Works while in Accessory Bag!'));
+  const alone = classify({ field: 'effects', before: ['Bring to Alcina in the Hub.', '* Co-op Soulbound *'], after: ['Bring to Alcina in the Hub.'] });
+  assert.deepEqual(alone, { category: 'cosmetic', reasons: ['только служебная строка «* Co-op Soulbound *»'] });
+  const inside = classify({ field: 'effects', before: ['* Soulbound * Works while in Accessory Bag!'], after: ['Works while in Accessory Bag!'] });
+  assert.deepEqual(inside, { category: 'cosmetic', reasons: ['только пометка «* Soulbound *»'] });
+  // только пометка и была: поле пустеет, но это не «пропало целиком»
+  assert.equal(classify({ field: 'effects', before: ['* Soulbound *'], after: null }).category, 'cosmetic');
+  // текст рядом с пометкой — по-прежнему правка
+  assert.equal(classify({ field: 'effects', before: null, after: ['* Soulbound * Works while in Accessory Bag!'] }).category, 'significant');
+  assert.notEqual(classify({ field: 'effects', before: ['* Soulbound * Deals +5 damage.'], after: ['Deals +8 damage.'] }).category, 'cosmetic');
+  // у полей не-текста (id, числа) пометку не трогаем
+  assert.notEqual(classify({ field: 'category', before: '* Soulbound * ORE', after: 'ORE' }).category, 'cosmetic');
 });
 
 test('заготовки лора питомцев NEU, которые были и раньше, — не «битый текст»; новая заготовка — битый', () => {
