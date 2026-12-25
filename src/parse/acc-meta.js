@@ -3,7 +3,8 @@
 import { neu, allAccessories, itemName } from '../neu.js';
 import { prices, buyPriceOf, priceOf } from '../prices.js';
 import { indexNeu, reqRu, shopReqRu, npcWhen, costLine } from '../analysis/obtain.js';
-import { checkCrafttext, collectionsFromNeu } from '../market/requirements.js';
+import { checkCrafttext, collectionsByName, collectionsFromNeu } from '../market/requirements.js';
+import { collectionsResource } from '../collections/index.js';
 import { darkAuctionOf } from '../catalog/auctions.js';
 import { itemProps, canSellCopy } from '../lib/item-props.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
@@ -188,8 +189,10 @@ export function freeAccessories({ own, legacy, member, mode, ap }) {
 }
 
 let collMemo = null;
+/** Коллекции по названию: с порогами — из ресурса Hypixel, которых в его снимке ещё нет (Helix Log) — из NEU */
 function collections() {
-  if (!collMemo || collMemo.items !== neu.items) collMemo = { items: neu.items, map: collectionsFromNeu(neu.items) };
+  const res = collectionsResource();
+  if (collMemo?.res !== res || collMemo.items !== neu.items) collMemo = { res, items: neu.items, map: new Map([...collectionsFromNeu(neu.items), ...collectionsByName(res)]) };
   return collMemo.map;
 }
 
