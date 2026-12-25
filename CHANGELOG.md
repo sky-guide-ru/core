@@ -53,6 +53,7 @@
   - stage-facts: Enchanted Book Bundle (Big Brain) и (Vicious) — `legacy`: с 7.12.2026 не добываются, Darker Auction больше нет (вики Enchanted_Book_Bundles, Scorpius).
   - market/methods/misc `katFlips` («Прокачка питомцев у Kat»): цена у Kat — `katCost` (pet-facts katCosts), как у справочника и карточки: Squid Legendary без 500 тыс. монет.
   - items-ru glossary: остров mining_1 — Golemforge, а не Gold Mine (вики Golemforge: Gold Mine — его часть; Old Man Limestone — Rock Petting Zoo, Golemforge).
+  - npc-facts `JADE_DRAGON_NPC.place`: без координат входа — у них не было источника (вики Jade_Dragon: -640 7 -22); осталось место по вики — Dragon's Lair (Galatea).
   - Новости: «Где взять» — только про Ironman (план показывает его профилям без рынка), Kat — «У Megalodon Epic указано, где взять», оговорка про уровень жителя убрана; перевод, четыре лишних ключа убраны.
   - Влит main 0.5.136: obtainHint — сет целиком и сундуки Dungeons из main, порядок Stranded из этой ветки; Slayer-боссы Stranded — одно правило (`slayerOfMob` + `slayers.ids`), материалы своего острова — одно (`collections`/`ownWay`, список `island.own` убран); `shutMap` считает открытым закрытое не наверняка (`unsure`).
   - Тесты: test/stranded-order (Bingo и Stranded: Shen's Auction, Regalia Room, Community Shop, Darker Auction; «Gemstone» не закрывается; книги — legacy), test/money-misc (Kat по вики в «Заработке»), test/neu-fixes (Golemforge), test/stranded-gear (правило своего острова — в `ownWay`).
