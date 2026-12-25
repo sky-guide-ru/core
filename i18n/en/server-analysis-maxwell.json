@@ -14,5 +14,6 @@
  "Все {0} очков сейчас в {1}. Если {2} у тебя заметно меньше, часть очков лучше перенести туда.": "All {0} points are in {1} now. If your {2} is noticeably lower, move some points there.",
  "Из открытых сильнее {0}: удар мечом примерно +{1}%. Смени её у Maxwell.": "{0} is the strongest of your unlocked Powers: sword hit about +{1}%. Switch to it at Maxwell.",
  "Когда соберёшь 9 × {0}, сильнее всего будет {1}: удар мечом примерно +{2}% к нынешней силе.": "Once you collect 9 × {0}, {1} will be the strongest: sword hit about +{2}% over your current Power.",
- "Tuning Points можно разложить сильнее: урон {0} примерно +{1}% при той же живучести. Раскладки — во вкладке Tuning Points.": "Your Tuning Points can be laid out better: {0} damage about +{1}% with the same survivability. Layouts are in the Tuning Points tab."
+ "Tuning Points можно разложить сильнее: урон {0} примерно +{1}% при той же живучести. Раскладки — во вкладке Tuning Points.": "Your Tuning Points can be laid out better: {0} damage about +{1}% with the same survivability. Layouts are in the Tuning Points tab.",
+ "Tuning Points можно разложить сильнее: EHP примерно +{0}% при том же уроне. Раскладки — во вкладке Tuning Points.": "Your Tuning Points can be laid out better: EHP about +{0}% with the same damage. Layouts are in the Tuning Points tab."
 }

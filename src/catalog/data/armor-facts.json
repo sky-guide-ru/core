@@ -458,5 +458,9 @@
     "Kuudra · поддержка"
    ]
   ]
+ },
+ "abilityScaling": {
+  "$comment": "Intelligence Scaling способностей магического оружия: урон × (1 + Intelligence/100 × scaling). Нет в API Hypixel, если способность даёт свиток",
+  "HYPERION": { "ability": "Wither Impact", "scaling": 0.3, "src": "вики hypixelskyblock.minecraft.wiki, Wither Scrolls: Wither Impact — Intelligence Scaling 0.3" }
  }
 }

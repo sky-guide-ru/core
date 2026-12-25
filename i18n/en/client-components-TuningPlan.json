@@ -5,5 +5,6 @@
  "Урон {0} примерно {1}": "{0} damage about {1}",
  " · твой класс": " · your class",
  "Раскладка": "Layout",
- "Уже на пределе, туда не вкладывай": "Already capped, don't put points there"
+ "Уже на пределе, туда не вкладывай": "Already capped, don't put points there",
+ "Урон способности {0} растёт от {1}": "{0} ability damage scales with {1}"
 }

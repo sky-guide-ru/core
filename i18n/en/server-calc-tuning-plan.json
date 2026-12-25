@@ -14,5 +14,8 @@
  "Половина в урон, половина в живучесть: если урона хватает, а в Dungeons часто умираешь.": "Half into damage, half into survivability: if your damage is enough but you often die in Dungeons.",
  "{0} в {1}": "{0} in {1}",
  "{0}: EHP примерно +{1}": "{0}: EHP about +{1}",
- "{0}: урон {1} примерно +{2}": "{0}: {1} damage about +{2}"
+ "{0}: урон {1} примерно +{2}": "{0}: {1} damage about +{2}",
+ " Излишек нужен только для Mega Critical Hit от Overload, в расчёт он не входит.": " The excess only feeds Mega Critical Hits from Overload, which the numbers do not include.",
+ "{0} очков в Attack Speed дают больше ударов в секунду: {1} → {2}, если бить левой кнопкой без пауз.": "{0} points in Attack Speed give more hits per second: {1} → {2}, if you left-click without pauses.",
+ "{0}: урон способности {1} растёт от Intelligence": "{0}: {1} ability damage scales with Intelligence"
 }

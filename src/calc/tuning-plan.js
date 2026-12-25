@@ -5,7 +5,7 @@ import { TUNING, TUNING_KEY, tuningPoints, tuningSlot, tuningSpent, tuningStats,
 import { abilityHit, meleeHitsPerSecond } from './damage.js';
 import { bestKit, comboStats, fight, kitText, bowShotsPerSecond } from './kit.js';
 import { GEAR_LADDERS, tierOwnIds } from '../catalog/gear.js';
-import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
+import { CLASS_GEAR_FACTS, abilityScalingOf } from '../catalog/armor.js';
 import { TUNING_AP_PER_POINT } from '../catalog/tuning.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -24,7 +24,8 @@ const sub = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(
 
 // Оружие только для Slayer (Katana против Voidgloom, кинжалы Blaze, Falchion): ситуативное, раскладку под него не считаем
 const SLAYER_ONLY = new Set(GEAR_LADDERS.ladders.filter(l => l.cat === 'Slayers' && l.kind === 'weapon').flatMap(l => l.tiers.flatMap(tierOwnIds)));
-const MAGE_WEAPONS = new Set([...CLASS_GEAR_FACTS.mage.weapons, ...GEAR_LADDERS.ladders.filter(l => l.style === 'mage').flatMap(l => l.tiers.flatMap(tierOwnIds))]);
+// Оружие мага — только из списка класса Mage (Valkyrie, Astraea и Scylla из той же ступени — мечи Berserk и Tank)
+const MAGE_WEAPONS = new Set(CLASS_GEAR_FACTS.mage.weapons);
 const CLASS_KIND = { archer: 'bow', berserk: 'melee', mage: 'mage' };
 const KIND_LABEL = { bow: 'Лук', melee: 'Меч', mage: 'Магия' };
 // Цель-манекен: только урон в секунду и запас здоровья, без типов мобов и бонусов против них
@@ -39,7 +40,7 @@ function evaluator(kit, base0, c, kind) {
     const st = comboStats({ ...kit, base: add(base0, tuningStats(alloc)) }, c.armor, c.equip, c.pet, c.weapon);
     const f = fight(kit, st, c.weapon, DUMMY);
     // Маг бьёт способностью: урон растёт от Intelligence (abilityHit), крит и Strength ей не помогают
-    const dmg = kind === 'mage' ? abilityHit(1e6, st.intelligence) : f.dps;
+    const dmg = kind === 'mage' ? abilityHit(1e6, st.intelligence, abilityScalingOf(c.weapon.id)?.scaling ?? 1) : f.dps;
     const out = { dmg, ehp: f.ehp, stats: st };
     cache.set(key, out);
     return out;
@@ -57,7 +58,8 @@ function greedy(evalA, start, n, keys, metric) {
   while (left > 0) {
     let best = null;
     for (const k of keys) {
-      const maxChunk = k === 'attack_speed' ? Math.min(left, 60) : 1;
+      // Ступени Attack Speed широкие (у меча 6 тиков — от 54 до 82 AS, около 93 очков): порция — до следующей ступени
+      const maxChunk = k === 'attack_speed' ? left : 1;
       for (let c = 1; c <= maxChunk; c++) {
         const v = evalA({ ...alloc, [k]: (alloc[k] || 0) + c })[metric];
         if (v > cur * (1 + 1e-9)) {
@@ -126,11 +128,12 @@ function capsFor(kind, c, evalA, start) {
   if (eff >= 100) {
     const overload = bow && Object.keys(c.weapon.enchants || {}).some(k => k === 'overload');
     out.push(bow && bow.critDiv > 1
-      ? tx`Crit Chance ${num(cc)}%: ${name} делит его на ${bow.critDiv}, выходит ${num(eff)}%: крит уже в каждом выстреле.${overload ? ' Излишек нужен только для Mega Critical Hit от Overload, и очко там почти ничего не даёт.' : ''}`
+      ? tx`Crit Chance ${num(cc)}%: ${name} делит его на ${bow.critDiv}, выходит ${num(eff)}%: крит уже в каждом выстреле.${overload ? ' Излишек нужен только для Mega Critical Hit от Overload, в расчёт он не входит.' : ''}`
       : tx`Crit Chance ${num(cc)}%: выше 100% ${name} не помогает.`);
   }
   const base = evalA(start).dmg;
-  const as = evalA({ ...start, attack_speed: (start.attack_speed || 0) + 60 }).dmg;
+  // Потолок: больше Attack Speed пауз уже не сокращает (вики Attack Speed: ближний бой — до 82, shortbow — до 100)
+  const as = evalA({ ...start, attack_speed: (start.attack_speed || 0) + 400 }).dmg;
   if (as <= base * (1 + TINY)) {
     out.push(bow ? tx`Attack Speed ${num(st.attack_speed)}%: пауза между выстрелами ${name} уже самая короткая.` : tx`Attack Speed ${num(st.attack_speed)}%: удары уже самые частые, больше не нужно.`);
   }
@@ -165,7 +168,9 @@ export function tuningPlan(member, kit) {
     const none = evalA({});
     const g = (alloc) => { const e = evalA(alloc); return { dmg: e.dmg / none.dmg - 1, ehp: e.ehp / none.ehp - 1, e }; };
     const dKeys = DMG_KEYS[kind];
-    const mk = (alloc, note) => { const r = g(alloc); return { rows: rowsOf(alloc, r.e.stats, none.stats), dmgPct: r.dmg, ehpPct: r.ehp, note }; };
+    // Масштаб способности мага неизвестен (нет в справочнике) — процент урона не показываем, раскладка та же
+    const dmgKnown = kind !== 'mage' || !!abilityScalingOf(w.id);
+    const mk = (alloc, note) => { const r = g(alloc); return { rows: rowsOf(alloc, r.e.stats, none.stats), dmgPct: dmgKnown ? r.dmg : null, ehpPct: r.ehp, note }; };
 
     // Больше урона: все очки в урон; что урону уже не помогает — в живучесть
     const d = greedy(evalA, {}, points, dKeys, 'dmg');
@@ -178,7 +183,7 @@ export function tuningPlan(member, kit) {
       const after = evalA(top).stats;
       notes.push(kind === 'bow'
         ? tx`${top.attack_speed} очков в Attack Speed сокращают паузу между выстрелами: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)} в секунду.`
-        : tx`${top.attack_speed} очков в Attack Speed дают больше ударов в секунду: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)}, если бить без пауз.`);
+        : tx`${top.attack_speed} очков в Attack Speed дают больше ударов в секунду: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)}, если бить левой кнопкой без пауз.`);
     }
     const sc = ['strength', 'critical_damage'];
     const mainSc = sc.filter(k => top[k]).sort((a, b) => top[b] - top[a])[0];
@@ -225,10 +230,11 @@ export function tuningPlan(member, kit) {
     const better = greedy(evalA, dPart.alloc, hpPts + dPart.left, HP_KEYS, 'ehp').alloc;
     const nowE = evalA(current), betE = evalA(better);
     const dmg = betE.dmg / nowE.dmg - 1, ehpG = betE.ehp / nowE.ehp - 1;
-    if ((dmg >= TUNING_SHIFT_GAIN && ehpG >= -0.01) || (ehpG >= TUNING_SHIFT_GAIN && dmg >= -0.01)) {
+    const dmgSure = main.kind !== 'mage' || !!abilityScalingOf(main.id);
+    if ((dmgSure && dmg >= TUNING_SHIFT_GAIN && ehpG >= -0.01) || (ehpG >= TUNING_SHIFT_GAIN && dmg >= -0.01)) {
       const keys = [...new Set([...Object.keys(current), ...Object.keys(clean(better))])];
       shift = {
-        weapon: main.name, kind: main.kind, dmgPct: dmg, ehpPct: ehpG,
+        weapon: main.name, kind: main.kind, dmgPct: dmgSure ? dmg : null, ehpPct: ehpG,
         rows: keys.map(k => ({ key: k, name: NAME[k], now: current[k] || 0, better: better[k] || 0 })).filter(r => r.now || r.better).sort((a, b) => b.better - a.better || b.now - a.now),
       };
     }
@@ -248,7 +254,6 @@ export function tuningPlanLine(plan) {
   const l = w?.layouts?.[plan.layout];
   if (!l?.rows?.length) return '';
   const rows = l.rows.map(r => tx`${r.points} в ${r.name}`).join(', ');
-  return plan.layout === 'hp'
-    ? tx`${rows}: EHP примерно +${pctTxt(l.ehpPct)}`
-    : tx`${rows}: урон ${w.name} примерно +${pctTxt(l.dmgPct)}`;
+  if (plan.layout === 'hp') return tx`${rows}: EHP примерно +${pctTxt(l.ehpPct)}`;
+  return l.dmgPct == null ? tx`${rows}: урон способности ${w.name} растёт от Intelligence` : tx`${rows}: урон ${w.name} примерно +${pctTxt(l.dmgPct)}`;
 }

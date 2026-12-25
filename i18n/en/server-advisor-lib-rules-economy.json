@@ -132,5 +132,6 @@
  "урон {0} примерно +{1}": "{0} damage about +{1}",
  "EHP примерно +{0}": "EHP about +{0}",
  "Переложи Tuning Points: {0}": "Move your Tuning Points: {0}",
- "Очки у Maxwell перекладываются бесплатно. Если разложить их иначе, {0} станет сильнее, а живучесть не упадёт.{1}": "Points at Maxwell move for free. Laid out differently, {0} gets stronger and your survivability does not drop.{1}"
+ "Очки у Maxwell перекладываются бесплатно. Если разложить их иначе, {0} станет сильнее, а живучесть не упадёт.{1}": "Points at Maxwell move for free. Laid out differently, {0} gets stronger and your survivability does not drop.{1}",
+ " Посчитано под твой набор: {0}. Цифры вне Dungeons: там статы данжевых вещей растут от Catacombs, а Tuning нет, поэтому прибавка меньше.": " Calculated for your setup: {0}. Numbers are outside Dungeons: there Dungeon items scale with Catacombs and Tuning does not, so the gain is smaller."
 }

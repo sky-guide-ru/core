@@ -253,7 +253,7 @@ function tuningSteps(ctx, add, mp) {
     ? ru`${points - enrich} за ${fmtNum(mp)} Accessory Power и ещё ${enrich} за Accessory Enrichment`
     : ru`1 очко за каждые ${plan?.apPerPoint || 10} Accessory Power`;
   const w = plan?.weapons?.find(x => x.kind === plan.weapon);
-  const forWhom = w ? ru` Посчитано под твой набор: ${[CLASS_NAME[plan.cls], w.kit].filter(Boolean).join(', ')}. Цифры вне Dungeons: там броня растёт от Catacombs, а Tuning нет.` : '';
+  const forWhom = w ? ru` Посчитано под твой набор: ${[CLASS_NAME[plan.cls], w.kit].filter(Boolean).join(', ')}. Цифры вне Dungeons: там статы данжевых вещей растут от Catacombs, а Tuning нет, поэтому прибавка меньше.` : '';
   const how = [TUNING_PATH];
   if ((plan?.weapons?.length || 0) > 1) how.push(ru`Под разное оружие можно держать разные шаблоны у Maxwell: первый бесплатно, следующие по ${fmtNum(TUNING_TEMPLATES.bits)} Bits.`);
 
@@ -271,7 +271,7 @@ function tuningSteps(ctx, add, mp) {
   }
   const sh = plan?.shift;
   if (sh) {
-    const gain = sh.dmgPct >= TUNING_SHIFT_GAIN ? ru`урон ${sh.weapon} примерно +${pct(sh.dmgPct)}` : ru`EHP примерно +${pct(sh.ehpPct)}`;
+    const gain = sh.dmgPct != null && sh.dmgPct >= TUNING_SHIFT_GAIN ? ru`урон ${sh.weapon} примерно +${pct(sh.dmgPct)}` : ru`EHP примерно +${pct(sh.ehpPct)}`;
     add({
       id: 'mp-tuning-shift', cat: 'Быстрые победы', priority: 62, effort: 'минуты',
       title: ru`Переложи Tuning Points: ${gain}`,

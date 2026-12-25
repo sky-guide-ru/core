@@ -68,3 +68,6 @@ export const ROLE_ARMOR = Object.fromEntries(Object.entries(F.openWorld).map(([k
 
 /** Семейство Kuudra для класса Dungeons (первое, у которого класс в for) или null */
 export const kuudraFamilyForClass = cls => KUUDRA_FAMILIES.find(f => f.for.includes(cls))?.base || null;
+
+/** Intelligence Scaling способности магического оружия ({ ability, scaling }); нет записи — масштаб неизвестен */
+export const abilityScalingOf = id => F.abilityScaling?.[id] || null;

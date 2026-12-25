@@ -93,7 +93,9 @@ export function maxwellAnalysis(member, o = {}) {
   const tuningAdvice = plan ? tuningPlanLine(plan) : role === 'mage'
     ? 'Mage почти все очки — в Intelligence (2 Intelligence за очко).'
     : 'Для урона оружием делят между Strength и Crit Damage (по 1 за очко). Выгоднее докладывать в тот стат, которого у тебя меньше относительно другого: урон растёт как (1 + Strength/100) × (1 + Crit Damage/100).';
-  if (plan?.shift) tips.push(tx`Tuning Points можно разложить сильнее: урон ${plan.shift.weapon} примерно +${pc(plan.shift.dmgPct)}% при той же живучести. Раскладки — во вкладке Tuning Points.`);
+  if (plan?.shift) tips.push(plan.shift.dmgPct != null && plan.shift.dmgPct >= 0.03
+    ? tx`Tuning Points можно разложить сильнее: урон ${plan.shift.weapon} примерно +${pc(plan.shift.dmgPct)}% при той же живучести. Раскладки — во вкладке Tuning Points.`
+    : tx`Tuning Points можно разложить сильнее: EHP примерно +${pc(plan.shift.ehpPct)}% при том же уроне. Раскладки — во вкладке Tuning Points.`);
 
   return {
     mp, scale: Math.round(scale * 100) / 100, role, roleLabel: ROLE[role].label, selected, combat,

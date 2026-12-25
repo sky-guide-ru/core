@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { tuningPlan, tuningPlanLine } from '../src/calc/tuning-plan.js';
 import { TUNING_PER_POINT } from '../src/catalog/tuning.js';
 
-function kit({ hyp = false } = {}) {
-  const w = { strength: 1536.18, crit_damage: 1605.86, crit_chance: 370.07, attack_speed: 41.78, health: 7790, defense: 2967.2, intelligence: 900 };
+function kit({ hyp = false, extra = [], base = {} } = {}) {
+  const w = { ...{ strength: 1536.18, crit_damage: 1605.86, crit_chance: 370.07, attack_speed: 41.78, health: 7790, defense: 2967.2, intelligence: 900 }, ...base };
   const pet = { pet: { type: 'ENDER_DRAGON', active: true }, uid: 'p', label: 'Ender Dragon', stats: {}, boost: 0.1 };
   const weapons = [
     { id: 'TERMINATOR', name: 'Terminator', type: 'BOW', kind: 'bow', bow: { short: true, cooldown: 0.5, critDiv: 4, ender: true }, damage: 1390.6, stats: { strength: 429.45, crit_damage: 1042.95, crit_chance: 115.5, attack_speed: 61.6 }, enchants: { overload: 5 }, vs: {} },
     { id: 'GIANTS_SWORD', name: "Giant's Sword", type: 'SWORD', kind: 'melee', damage: 500, stats: { strength: 948.9, crit_damage: 286.3 }, enchants: {}, vs: {} },
     { id: 'ATOMSPLIT_KATANA', name: 'Atomsplit Katana', type: 'SWORD', kind: 'melee', damage: 400, stats: { strength: 5000, crit_damage: 3000 }, enchants: {}, vs: { ender: 3 } },
+    ...extra,
     ...(hyp ? [{ id: 'HYPERION', name: 'Hyperion', type: 'SWORD', kind: 'melee', damage: 260, stats: { strength: 150, intelligence: 350 }, enchants: {}, vs: {} }] : []),
   ];
   return {
@@ -85,4 +86,27 @@ test('Tuning: очки уже вложены в Crit Chance и Crit Damage — �
 test('Tuning: гость или без очков — плана нет', () => {
   assert.equal(tuningPlan({ ...member('archer'), guest: true }, kit()), null);
   assert.equal(tuningPlan({ magicalPower: 5, tuning: {} }, kit()), null);
+});
+
+test('Tuning: Valkyrie — меч Berserk, а не оружие мага', () => {
+  const valk = { id: 'VALKYRIE', name: 'Valkyrie', type: 'SWORD', kind: 'melee', damage: 600, stats: { strength: 2500, crit_damage: 600 }, enchants: {}, vs: {} };
+  const p = tuningPlan(member('berserk'), kit({ extra: [valk] }));
+  assert.ok(!p.weapons.some(w => w.kind === 'mage'));
+  assert.equal(p.weapons.find(w => w.kind === 'melee').id, 'VALKYRIE');
+});
+
+test('Tuning: Attack Speed меча 55 — до следующей ступени (82) больше 60 очков, но это не «предел»', () => {
+  const p = tuningPlan(member('berserk'), kit({ base: { attack_speed: 55, crit_chance: 370 } }));
+  const sword = p.weapons.find(w => w.kind === 'melee');
+  assert.ok(!sword.caps.some(c => c.includes('Attack Speed')), sword.caps.join(' | '));
+  assert.ok((Object.fromEntries(sword.layouts.dmg.rows.map(r => [r.key, r.points])).attack_speed || 0) >= 80);
+});
+
+test('Tuning: Hyperion — Wither Impact с Intelligence Scaling 0.3 из справочника', () => {
+  const p = tuningPlan(member('mage'), kit({ hyp: true }));
+  const l = p.weapons.find(w => w.kind === 'mage').layouts.dmg;
+  // 240 Intelligence × 1,1 = 264; урон × (1 + Int/100 × 0,3)
+  const int0 = (900 / 1.1 + 350) * 1.1;
+  const expect = (1 + (int0 + 264) / 100 * 0.3) / (1 + int0 / 100 * 0.3) - 1;
+  near(l.dmgPct, expect, 0.002);
 });
