@@ -62,7 +62,7 @@ export const SLAYER_INFO = {
       { hp: '10 тыс.', mech: 'Maul бьёт по площади каждую секунду; на 50% HP зовёт 1 Alpha Pup (босс получает −25% урона, пока он жив)' },
       { hp: '500 тыс.', mech: 'Maul с 10 True Damage; Ferocious Charge — рывок с истинным уроном; на 50% HP 2 Alpha Pup' },
       { hp: '2,5 млн', mech: 'Добавляется Howl: 3 с урона по площади; Bloodfrenzy копится от попаданий и убийств щенков; на 50% HP 3 Alpha Pup' },
-      { hp: '10 млн', mech: 'То же, True Damage в Maul 200; на 50% HP 4 Alpha Pup, среди них Explosive Wolf со взрывом в 5 блоков' },
+      { hp: '10 млн', mech: 'То же, True Damage в Maul 200; на 50% HP 4 Alpha Pup: пока живы все четыре, босс неуязвим — убей хотя бы одного. Среди них Explosive Wolf со взрывом в 5 блоков' },
       { hp: '60 млн', mech: 'Packmaster Soul: сражается вместе с четырьмя Alpha Chief и вселяется в одного из них' },
     ],
     gear: [
@@ -79,7 +79,7 @@ export const SLAYER_INFO = {
       { hp: '300 тыс.', mech: 'Телепорты, щит из 15 ударов (Hitshield)' },
       { hp: '12 млн', mech: 'Yang Glyphs (маяки — встань и сломай), щит 30 ударов' },
       { hp: '50 млн', mech: 'Головы Nukekubi (бей их), щит 60 ударов' },
-      { hp: '210 млн', mech: 'Лучи Broken Heart Radiation (8 с неуязвимости), щит 100 ударов' },
+      { hp: '210 млн', mech: 'Лучи Broken Heart Radiation: трижды за бой босс 6 с неуязвим, а каждый луч бьёт на 800 True Damage; щит 100 ударов' },
     ],
     gear: [
       'Броня: Final Destination (3 уровень) — сильнее с каждым убитым эндерменом',
@@ -99,8 +99,8 @@ export const SLAYER_INFO = {
       { hp: '150 млн', mech: 'Как T3, но ямы бьют на 2 865 в секунду; у Typhoeus огненный след (1 350 true damage)' },
     ],
     gear: [
-      'Оружие: только кинжалы блейз-слеера — Firedust или Twilight (2 уровень) → Kindlebane или Mawdredge (4) → Pyrochaos или Deathripper (6)',
-      'Против щита переключай аттюнмент кинжала (ПКМ), чтобы цвет совпадал',
+      'Оружие: только кинжалы этого слеера, и нужны оба из пары — Firedust и Twilight (2 уровень) → Kindlebane и Mawdredge (4) → Pyrochaos и Deathripper (6)',
+      'Против щита переключай Attunement кинжала (ПКМ), чтобы цвет совпадал: у каждого кинжала их две',
       'Урон чар идёт сквозь щит (вики: One For All для многих — лучший выбор по DPS); Opal Gemstone в боевых слотах брони и кинжалов гасит true damage босса',
       'Броня: Crimson Armor из сундуков Kuudra — её Dominus бьёт сквозь Hellion Shield (Crimson Swipes); способности и магия режутся на 99%, поэтому Aurora и маг-сеты не нужны. На старте хватит любой сильной брони ближнего боя',
     ],

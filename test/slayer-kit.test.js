@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { weaponTypeBonus, wornGear, setName, buildKit, bestKit, kitText, bowProps, bowShotsPerSecond, fight } from '../src/calc/kit.js';
-import { slayerPlan } from '../src/calc/slayer-ready.js';
+import { slayerPlan, daggersFor, lateText, fightText } from '../src/calc/slayer-ready.js';
 import { SLAYER_BOSSES, slayerDamageRule } from '../src/calc/slayer-bosses.js';
 import { combatKitView } from '../src/calc/power.js';
 import { slayerRules } from '../src/advisor/lib/rules/combat.js';
@@ -47,7 +47,8 @@ function near(a, b, eps = 1e-9) { assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${
 test('сетовый бонус Final Destination и Bulwark — против Endermen', () => {
   const fd = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `FINAL_DESTINATION_${s}`, lore: ['§7Piece Bonus: Enderman Bulwark', '§7Kill Endermen to accumulate defense', '§7Piece Bonus: §a+120'] }));
   const bulwark = n => Array(n).fill({ name: 'Enderman Bulwark', vs: ['ender'], stats: { defense: 120 } });
-  const [full, ...pieces] = wornGear(fd).fx;
+  const [any, full, ...pieces] = wornGear(fd).fx;
+  assert.deepEqual([any.name, any.vs, any.stats.strength], ['Vivacious Darkness', undefined, 30]);
   assert.deepEqual([full.name, full.vs, full.add, full.stats.ferocity], ['Vivacious Darkness', ['ender'], 100, 200]);
   assert.deepEqual(pieces, bulwark(4));
   assert.deepEqual(wornGear(fd.slice(0, 3)).fx, bulwark(3), 'без полного сета — только Bulwark');
@@ -97,7 +98,8 @@ test('тир с победами — «уже проходишь», провал
   assert.equal(p.tiers[0].verdict, 'proven', 'тиры ниже пройденного тоже');
   assert.ok(['hard', 'no'].includes(p.tiers[4].verdict));
   assert.equal(p.farm.tier, 4);
-  assert.ok(p.tiers[4].ratio.ttk > 1);
+  assert.ok(p.tiers[4].ttk > p.tiers[3].ttk, 'время боя — рядом с временем пройденного тира');
+  assert.deepEqual([p.tiers[4].ratio.vs, p.tiers[4].ratio.survive < 1], [4, true], 'живучесть сравнивается с пройденным T4');
 });
 
 test('таблица боссов: у каждого тира есть HP и урон', () => {
@@ -127,8 +129,15 @@ test('Blaze T2 без кинжала: расчёт с парой кинжало�
   assert.equal(p.tiers[1].verdict, 'no-weapon');
   assert.ok(p.tiers[1].hypo?.best, 'есть расчёт с кинжалом');
   assert.equal(p.tiers[1].hypo.pair.ids[0], 'FIREDUST_DAGGER');
-  assert.equal(p.tiers[2].hypo.pair.level, 4);
   assert.equal(p.tiers[1].hypo.best.armor.slot, 2, 'броня под кинжал — боевой сет');
+  // пара — ступени тира, но не выше своего уровня: в руки её иначе не взять
+  assert.deepEqual(p.tiers.slice(1).map(t => t.hypo.pair.level), [2, 2, 2], 'Blaze 0–3: только первая пара');
+  const none = () => false, has = (...ids) => id => ids.includes(id);
+  assert.deepEqual([5, 7].map(level => [2, 3, 4].map(T => daggersFor(T, none, level).pair.level)), [[2, 4, 4], [2, 4, 6]]);
+  // второй кинжал может быть любой ступени, а кинжал выше своего уровня не считается
+  assert.deepEqual(daggersFor(4, has('FIREDUST_DAGGER'), 7).need, ['HEARTMAW_DAGGER']);
+  assert.deepEqual(daggersFor(2, has('HEARTFIRE_DAGGER', 'MAWDUST_DAGGER'), 3).need, ['FIREDUST_DAGGER']);
+  assert.deepEqual(daggersFor(3, has('STARRED_X', 'BURSTFIRE_DAGGER', 'HEARTMAW_DAGGER'), 6).need, []);
 });
 
 test('Blaze: победы на T4 засчитывают T2, даже если кинжалов не видно', () => {

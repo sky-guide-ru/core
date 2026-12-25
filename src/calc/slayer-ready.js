@@ -1,7 +1,7 @@
 // Готовность к тирам слееров по статам игрока: в чём идти, за сколько убьёшь босса, сколько продержишься,
 // какой тир выгоднее всего фармить. Основа — buildKit/bestKit (kit.js) и таблица боссов (slayer-bosses.js).
 import { SLAYER_BOSSES, DAGGER_LINES, tierNeeds, slayerDamageRule } from './slayer-bosses.js';
-import { bestKit, speedVerdict, isLate, needSurvive } from './kit.js';
+import { bestKit, speedVerdict, verdict as rate, isLate, needSurvive } from './kit.js';
 import { SLAYER_PACE } from '../catalog/buffs.js';
 import { tx } from '../../i18n/msg.js';
 
@@ -102,10 +102,11 @@ export function slayerPlan(member, key, kit, bossXp) {
   const proven = [...raw].reverse().find(t => t.kills >= PROVEN_KILLS) || null;
   const provenBest = proven && (proven.best || proven.hypo?.best);
   const won = provenBest && rule?.timeLimit ? Math.min(1, rule.timeLimit / provenBest.f.ttk) : 1;
-  // Урон судим по времени боя: успеет ли игрок за срок босса. Живучесть — по отношению к пройденному тиру: лечения расчёт не видит, а победы его уже учли.
-  const judge = best => {
-    const ttk = best.f.ttk * won, late = isLate(ttk, limit);
-    if (!provenBest) return { ratio: null, verdict: best.verdict, ttk, late };
+  // Урон судим по времени боя: успеет ли игрок за срок босса (победа на тире уже была — значит, успевает). Живучесть — по отношению к пройденному тиру:
+  // лечения расчёт не видит, а победы его уже учли.
+  const judge = (best, kills = 0) => {
+    const ttk = Math.min(best.f.ttk * won, kills > 0 && rule?.timeLimit ? rule.timeLimit : Infinity), late = isLate(ttk, limit);
+    if (!provenBest) return { ratio: null, verdict: rate({ ...best.f, ttk }, limit), ttk, late };
     const kS = best.f.survive / Math.max(provenBest.f.survive, 0.1);
     const surv = kS >= 0.7 ? 'easy' : kS >= 0.35 ? 'ok' : kS >= 0.15 ? 'hard' : 'no';
     const rel = worse(speedVerdict(ttk, limit), surv);
@@ -117,7 +118,7 @@ export function slayerPlan(member, key, kit, bossXp) {
     let verdict = t.model, ratio = null, late = false, ttk = t.best ? t.best.f.ttk * won : null;
     // Ниже пройденного тира — тоже «проходишь»: босс слабее, а оружие старшего тира (кинжалы Blaze) подходит и здесь
     if (t.kills >= PROVEN_KILLS || (proven && t.tier < proven.tier && t.open)) { verdict = 'proven'; ttk ??= t.hypo ? t.hypo.best.f.ttk * won : null; }
-    else if (t.best) ({ ratio, verdict, ttk, late } = judge(t.best));
+    else if (t.best) ({ ratio, verdict, ttk, late } = judge(t.best, t.kills));
     if (t.hypo) { const h = judge(t.hypo.best); t.hypo = { ...t.hypo, ...h, limit: rule?.timeLimit || null, lack: lackOf(t.hypo.best, h) }; }
     // Долгий бой без запаса живучести — не «посильно»: без лечения держишься меньше десятой части боя (бой дольше 30 с).
     const surv = t.best?.f?.survive;
@@ -167,9 +168,12 @@ export function secText(sec) {
   if (sec < 90) return tx`${Math.max(1, Math.round(sec))} с`;
   return tx`${Math.round(sec / 60)} мин`;
 }
+/** «бой ~2 мин» / «бой больше получаса» */
+export const fightText = sec => (sec <= 1800 ? tx`бой ~${secText(sec)}` : 'бой больше получаса');
 /** «бой ~5 мин 10 с, а босс исчезает через 4 мин» — по расчёту не уложиться в срок; null — укладывается. t — тир slayerPlan или его hypo */
 export function lateText(t) {
   if (!t?.late) return null;
-  const sec = Math.ceil(t.ttk / 10) * 10, time = sec > 600 ? secText(sec) : sec % 60 ? tx`${Math.floor(sec / 60)} мин ${sec % 60} с` : tx`${sec / 60} мин`;
-  return tx`бой ~${time}, а босс исчезает через ${t.limit / 60} мин`;
+  const sec = Math.ceil(t.ttk / 10) * 10;
+  const fight = sec > 600 ? fightText(sec) : tx`бой ~${sec % 60 ? tx`${Math.floor(sec / 60)} мин ${sec % 60} с` : tx`${sec / 60} мин`}`;
+  return tx`${fight}, а босс исчезает через ${t.limit / 60} мин`;
 }

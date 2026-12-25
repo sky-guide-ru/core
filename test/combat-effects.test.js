@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { armorEffects, petEffects, petStatParts, reforgeEffects, enchantVs, mobTypeOf } from '../src/catalog/combat-effects.js';
 import { applyEffects, petStats, statSheet } from '../src/calc/stats.js';
 import { enchantBonus, enchantProc } from '../src/calc/damage.js';
-import { weaponTypeBonus, weaponEffects, wornGear, comboStats, fight, bestKit, buildKit, verdict } from '../src/calc/kit.js';
+import { weaponTypeBonus, weaponEffects, wornGear, comboStats, fight, bestKit, buildKit, verdict, isLate, needSurvive } from '../src/calc/kit.js';
 import { slayerPlan } from '../src/calc/slayer-ready.js';
 import { upgradeHints } from '../src/calc/kit-detail.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
@@ -35,7 +35,7 @@ test('прочие свойства оружия: Soulcry, меньше урон
   const katana = weaponEffects(NEU.weapons.ATOMSPLIT_KATANA);
   assert.deepEqual(katana.find(e => e.taken), { name: 'Weapon', vs: ['ender'], taken: 12 });
   // +400 Ferocity на 4 с раз в 4 с, 200 маны — 50 маны в секунду
-  assert.deepEqual(katana.find(e => e.name === 'Soulcry'), { name: 'Soulcry', vs: ['ender'], stats: { ferocity: 400 }, mana: 50 });
+  assert.deepEqual(katana.find(e => e.name === 'Soulcry'), { name: 'Soulcry', vs: ['ender'], stats: { ferocity: 400 }, mana: 50, use: 'Soulcry: ПКМ раз в 4 с, это 200 маны и 2 Soulflow' });
   assert.ok(weaponEffects(NEU.weapons.STING).some(e => e.stats?.crit_chance === 100));
   const pack = weaponEffects(NEU.weapons.POOCH_SWORD).find(e => e.name === 'Pack Mentality');
   assert.equal(pack.wearing, 'Bite Proof');
@@ -43,7 +43,7 @@ test('прочие свойства оружия: Soulcry, меньше урон
 });
 
 test('чары: по типу босса, по Health и средняя доля молний', () => {
-  assert.deepEqual(['undead', 'arthropod', 'ender', 'infernal', 'animal'].map(enchantVs), ['smite', 'bane_of_arthropods', 'ender_slayer', 'smoldering', null]);
+  assert.deepEqual(['undead', 'arthropod', 'ender', 'infernal', 'animal'].map(enchantVs), ['smite', 'bane_of_arthropods', 'ender_slayer', 'smoldering', 'butcher']);
   near(enchantBonus({ sharpness: 6, smite: 7 }, { types: ['undead'] }), 0.9);
   near(enchantBonus({ sharpness: 6, smite: 7 }, { types: ['ender'] }), 0.4);
   // чара типа работает и на луке, Sharpness — только на мече
@@ -59,7 +59,11 @@ test('чары: по типу босса, по Health и средняя доля
 });
 
 test('бонусы сетов: полный сет, часть сета, чужой моб, младший тир', () => {
-  assert.equal(armorEffects(set('FINAL_DESTINATION')).find(e => e.name === 'Vivacious Darkness').stats.ferocity, 200);
+  // Final Destination: часть бонуса действует в любом бою, часть — только против Endermen (вики, Final Destination Armor)
+  const [any, ender] = armorEffects(set('FINAL_DESTINATION'));
+  assert.deepEqual([any.vs, any.stats, any.pct], [undefined, { strength: 30, attack_speed: 20, speed: 10 }, { intelligence: 25 }]);
+  assert.match(any.use, /крадись/);
+  assert.deepEqual([ender.vs, ender.add, ender.stats], [['ender'], 100, { ferocity: 200 }]);
   assert.deepEqual(armorEffects(set('FINAL_DESTINATION').slice(0, 3)), [], 'три части — бонуса нет');
   assert.equal(armorEffects(set('REAPER', ['CHESTPLATE', 'LEGGINGS', 'BOOTS'])).find(e => e.others)?.others, 0.01, 'Reaper Armor: по остальным мобам 1% урона');
   // Primordial: бонус с двух частей, за каждую часть (раз в 3 удара +50%)
@@ -67,7 +71,8 @@ test('бонусы сетов: полный сет, часть сета, чуж�
   // Terror: проценты за стак — по младшему тиру (вики Terror Armor): 3 части, Hot и Burning → Hot 5,5% × 10
   const mixed = [{ id: 'HOT_TERROR_HELMET' }, { id: 'BURNING_TERROR_CHESTPLATE' }, { id: 'BURNING_TERROR_LEGGINGS' }];
   assert.deepEqual(armorEffects(mixed).map(e => [e.name, e.with, e.add]), [['Hydra Strike', 'bow', 55]]);
-  assert.equal(armorEffects(set('BURNING_CRIMSON'))[0].stats.ferocity, 10);
+  // Dominus: Ferocity и взмах вторым ударом — по числу частей (Burning: 0,75 / 1,5 / 2,25 за стак, стаков 100)
+  assert.deepEqual([2, 3, 4].map(n => armorEffects(set('BURNING_CRIMSON').slice(0, n))[0]).map(e => [e.stats.ferocity, e.swipe]), [[10, 75], [10, 150], [10, 225]]);
 });
 
 test('reforge: прибавка за уровень Catacombs и проценты', () => {
@@ -163,10 +168,13 @@ test('Blaze T2+: половина ударов каждым кинжалом, о
 });
 
 test('босс исчезает через 3–4 минуты: более долгий бой — не победа', () => {
-  const f = { ttk: 200, survive: 100 };
-  assert.equal(verdict(f, { timeLimit: 180 }), 'no');
-  assert.equal(verdict(f, { timeLimit: 240 }), 'hard');
-  assert.equal(verdict(f, {}), 'hard', 'Inferno Demonlord: срок на вики не указан');
+  // Расчёт не видит зелий: пока бой длиннее срока не больше чем вдвое, он «тяжёлый», но помечен как не укладывающийся в срок
+  const at = (ttk, timeLimit) => [verdict({ ttk, survive: 100 }, { timeLimit }), isLate(ttk, { timeLimit })];
+  assert.deepEqual([at(80, 180), at(170, 180), at(200, 180), at(370, 180)], [['ok', false], ['hard', false], ['hard', true], ['no', true]]);
+  assert.deepEqual([at(200, 240), at(500, undefined), at(700, undefined)], [['hard', false], ['hard', false], ['no', false]], 'Inferno Demonlord: срок на вики не указан');
+  // «10 минут и 6 секунд живучести» — не посильно: чем дольше бой, тем больше держаться
+  assert.deepEqual([needSurvive(30), needSurvive(90)], [6, 9]);
+  assert.equal(verdict({ ttk: 88, survive: 7 }, {}), 'hard');
 });
 
 test('Attack Speed и лук: пауза берётся из карточки, а не из лора своей вещи', () => {
@@ -180,15 +188,23 @@ test('Attack Speed и лук: пауза берётся из карточки, �
 test('бой с Voidgloom T4 вручную: Atomsplit Katana, Final Destination, Ender Dragon', () => {
   const m = fighter([weapon('ATOMSPLIT_KATANA', { sharpness: 6, ender_slayer: 7, giant_killer: 6, execute: 5, thunderlord: 6 })],
     { armor: gear('FINAL_DESTINATION', ['§7Health: §a+300', '§7Defense: §a+100', '§7Intelligence: §b+100']), pets: [{ type: 'ENDER_DRAGON', tier: 'LEGENDARY', level: 100, active: true, uid: 'd' }] });
-  const c = pick(m, 'enderman', 4).best, W = 305, up = 1.1; // Atomsplit: 305 Damage, 100 Strength, 50 Crit Damage, 300 Intelligence; Superior +10%
+  const c = pick(m, 'enderman', 4).best, W = 305, up = 1.1; // Atomsplit: 305 Damage, 100 Strength, 50 Crit Damage, 300 Intelligence; Superior +10% к своим статам
   const strength = (100 + 50 + 30) * up, cd = (50 + 50 + 50) * up, cc = (30 + 10) * up / 100; // питомец +50 Strength, +50 Crit Damage, +10 Crit Chance; сет +30 Strength
   const sum = 1 + 0.04 * 50 + 0.4 + 0.5 + 0.45 + 0.5 /* Execute */ + 1 /* Vivacious Darkness */ + 2 /* End Strike */;
   const hit = (5 + W) * (1 + strength / 100) * sum * 4 * (1 - cc + cc * (1 + cd / 100)) * (1 + 0.5 / 3);
   near(c.f.avg / hit, 1, 1e-4);
-  // Attack Speed 20 × 1,1 = 22 → round(10 / 1,22) = 8 тиков; Soulcry: 50 маны в секунду, а есть 2% запаса в секунду и сам запас на 240 с
-  const mana = 100 + c.stats.intelligence, soulcry = 400 * Math.min(1, mana * (0.02 + 1 / 240) / 50), ferocity = (200 + soulcry) * up;
-  near(c.f.dps / (hit * 20 / 8 * (1 + ferocity / 100 / 4)), 1, 1e-4);
-  near(c.f.ttk, 210e6 / c.f.dps + 300 / (2.5 * (1 + ferocity / 100)), 0.01);
+  near(c.stats.intelligence, (buildKit(m, neu).base.intelligence + 400 + 300) * 1.35, 1e-9); // Final Destination +25% и Superior +10% складываются
+  // Attack Speed 20 × 1,1 = 22 → round(10 / 1,22) = 8 тиков. Ferocity против Endermen процентами не растёт: сет 200 и Soulcry 400 — на долю времени, на которую
+  // хватает маны (50 в секунду; есть 2% запаса в секунду и сам запас на 240 с, дольше босса нет). Вне щита Ferocity ÷4, щит — 300 ударов по 7 кликов в секунду,
+  // ещё 18 с босс неуязвим
+  const ferocity = sec => (200 + 400 * Math.min(1, (100 + c.stats.intelligence) * (0.02 + 1 / sec) / 50)) / 100;
+  const dps = hit * 20 / 8 * (1 + ferocity(240) / 4);
+  near(c.f.dps / dps, 1, 1e-4);
+  near(c.f.ttk / (210e6 / dps + 300 / (7 * (1 + ferocity(240))) + 18), 1, 1e-4);
+  // короткому бою запаса маны хватает на Soulcry целиком: 200 + 400, а потолок Ferocity — 500
+  const at = sec => comboStats(buildKit(m, neu), c.armor, c.equip, c.pet, c.weapon, { types: ['ender', 'slayer'], hp: 1e6, sec }).ferocity;
+  assert.equal(at(20), 500);
+  near(at(120), ferocity(120) * 100, 1e-6);
 });
 
 test('надетое целиком: статы частей и бонусы; бонус по чужому мобу не даёт урона', () => {

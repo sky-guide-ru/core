@@ -4,10 +4,12 @@ import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import { SLAYER_INFO, SLAYER_UNLOCKS, SLAYER_RNG, SLAYER_COST, SLAYER_BOSS_XP, SLAYER_MAX_TIER } from './combat/data.js';
 import { fmtCoins, plural, num, priceText, method, methodText, sortNext, nice, priceOfDrop } from './combat/util.js';
-import { slayerPlan, VERDICT_RU, LACK_RU, secText, DAGGER_PAIRS } from '../calc/slayer-ready.js';
+import { slayerPlan, VERDICT_RU, LACK_RU, fightText, lateText, DAGGER_PAIRS, daggerSteps, daggersFor } from '../calc/slayer-ready.js';
+import { kitUse } from '../calc/kit.js';
 import { pieceDetail, upgradeHints, kitWeapons } from '../calc/kit-detail.js';
 import { kitGemHint } from '../calc/gems.js';
 import { SLAYER_BOSSES, slayerDamageRule, tierNeeds } from '../calc/slayer-bosses.js';
+import { sourcesFor } from '../catalog/index.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
 import { timecharmStatus, riftItems } from '../rift/index.js';
@@ -32,6 +34,10 @@ const shortNum = n => (n >= 999_500 ? tx`${String(Math.round(n / 1e5) / 10).repl
 
 const LACK_SHORT = { damage: 'урон', survive: 'живучесть' };
 const lackText = l => (l?.length ? l.map(x => LACK_SHORT[x]).join(' и ') : '');
+/** Цена на рынке; у Ironman и Stranded рынка нет — 0, и тексты про покупку не показываются */
+const marketPrice = ctx => (ctx.adv?.market === false ? () => 0 : id => ctx.price(id) || 0);
+/** «побед 0 из 6 попыток» */
+const triesText = t => tx`побед ${t.kills} из ${t.attempts} ${plural(t.attempts, 'попытки', 'попыток', 'попыток')}`;
 
 /** Какой набор показать для тира: тиры ниже фарма — тем же набором; сохранённый набор, если он почти не хуже */
 function pickKit(plan, t) {
@@ -55,23 +61,24 @@ function wornName(ctx) {
 
 /** Строки таблицы «Что надеть»: для каждого тира — оценка, лучший набор из твоих вещей и что подтянуть */
 function wearRows(plan, ctx) {
-  const worn = wornName(ctx);
+  const worn = wornName(ctx), price = marketPrice(ctx);
   return plan.tiers.map(t => {
     const { c, saved } = pickKit(plan, t);
     if (!c) return [tx`T${t.tier}`, { text: VERDICT_RU[t.verdict] || t.verdict, tone: TONE[t.verdict] || 'muted' }, '—', '—', '—', '—'];
     if (t.verdict === 'no-weapon' && t.hypo) {
-      const h = t.hypo, p = h.pair;
-      const need = p.ids.filter(id => !ctx.has(id)), cost = need.reduce((n, id) => n + (ctx.price(id) || 0), 0);
+      // не хватает одного кинжала или обоих (daggersFor): второй у игрока может быть любой ступени
+      const h = t.hypo, one = h.need.length === 1, cost = h.need.reduce((n, id) => n + price(id), 0), v = VERDICT_RU[h.verdict] || h.verdict;
       return [tx`T${t.tier}`,
-        { text: tx`нет пары кинжалов · с ней: ${VERDICT_RU[h.verdict] || h.verdict}`, tone: TONE[h.verdict] || 'muted' },
+        { text: one ? tx`нет второго кинжала · с ним: ${v}` : tx`нет пары кинжалов · с ней: ${v}`, tone: TONE[h.verdict] || 'muted' },
         setText(c, saved, worn),
-        { text: tx`${p.names} (Blaze ${p.level})`, item: p.ids[0] },
+        { text: tx`${c.weapon.name} (Blaze ${h.pair.level})`, item: h.need[0] },
         c.pet?.pet ? c.pet.label : 'без питомца',
-        tx`${need.length === 1 ? tx`сначала ${nice(ctx, need[0])}${cost ? tx`: ~${fmtCoins(cost)}` : ''}` : tx`сначала кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}`}${h.lack ? tx`, потом ${lackText(h.lack)}` : ''}`];
+        tx`${one ? tx`сначала ${nice(ctx, h.need[0])}${cost ? tx`: ~${fmtCoins(cost)}` : ''}` : tx`сначала кинжалы${cost ? tx`: ~${fmtCoins(cost)} за пару` : ''}`}${h.lack ? tx`, потом ${lackText(h.lack)}` : ''}`];
     }
-    const time = t.verdict === 'proven' || t.ratio ? '' : tx` · ~${secText(c.f.ttk)}`;
-    const verdict = { text: tx`${VERDICT_RU[t.verdict] || t.verdict}${time}`, tone: TONE[t.verdict] || 'muted' };
-    const need = t.lack ? lackText(t.lack) : t.verdict === 'proven' ? '—' : 'хватает';
+    const verdict = { text: tx`${VERDICT_RU[t.verdict] || t.verdict}${t.verdict === 'proven' || t.late ? '' : tx` · ${fightText(t.ttk)}`}`, tone: TONE[t.verdict] || 'muted' };
+    // статов хватает, а попытки неудачные — дело в механиках; не успеть до срока — рядом с «урон» говорим, какой срок
+    const need = t.failed ? tx`статов хватает, но ${triesText(t)}: разбери механики босса`
+      : t.late ? tx`${lackText(t.lack)}: ${lateText(t)}` : t.lack ? lackText(t.lack) : t.verdict === 'proven' ? '—' : 'хватает';
     return [tx`T${t.tier}`, verdict, setText(c, saved, worn), { text: c.weapon.name, item: c.weapon.id }, c.pet?.pet ? c.pet.label : 'без питомца', need];
   });
 }
@@ -81,22 +88,23 @@ function kitParts(c) {
   const items = (c.armor.items || []).map(it => pieceDetail(it, 'armor')).filter(Boolean)
     .map(d => ({ title: tx`${d.slot ? d.slot[0].toUpperCase() + d.slot.slice(1) + ': ' : ''}${d.name}`, items: [d.id], text: d.text }));
   for (const w of kitWeapons(c).map(it => pieceDetail(it, 'weapon'))) items.push({ title: tx`Оружие: ${w.name}`, items: [w.id], text: w.text });
-  if (c.weapon?.hypo) items.push({ title: tx`Оружие: ${c.weapon.name}`, items: [c.weapon.id], text: 'пока нет: расчёт сделан так, будто пара уже есть' });
+  for (const w of (c.weapon?.pair || []).filter(x => x.hypo)) items.push({ title: tx`Оружие: ${w.name}`, items: [w.id], text: 'пока нет: расчёт сделан так, будто он уже есть' });
   if (c.equip && c.equip.key !== 'none') items.push({ title: tx`Снаряжение: ${c.equip.label}`, items: (c.equip.items || []).filter(i => i?.id).map(i => i.id).slice(0, 4) });
   if (c.pet?.pet) items.push({ title: tx`Питомец: ${c.pet.label}`, items: [] });
   return items;
 }
 
+/** Подпись набора: сохранённый набор игры, расчётные цифры и что включать самому, чтобы они сошлись (Soulcry, бонус Final Destination) */
+function kitNote(key, { c, saved }) {
+  const f = c.f, use = kitUse(c, SLAYER_BOSSES[key]?.types);
+  return tx`${saved ? tx`Твой сохранённый набор «${saved}». ` : ''}По расчёту: удар ~${num(f.avg)}, урон в секунду ~${num(f.dps)}, Health ${num(f.health)}, EHP ~${num(Math.round(f.ehp))}.${use.length ? tx` Включай сам: ${use.join('; ')}.` : ''}`;
+}
+
 /** Раскрытие карточек «Что надеть»: для каждого тира — его набор по частям и расчётные цифры (null, если набора нет) */
-function wearMore(plan) {
+function wearMore(plan, key) {
   return plan.tiers.map(t => {
-    const { c, saved } = pickKit(plan, t);
-    if (!c?.armor) return null;
-    const f = c.f;
-    return {
-      note: tx`${saved ? tx`Твой сохранённый набор «${saved}». ` : ''}По расчёту: удар ~${num(f.avg)}, урон в секунду ~${num(f.dps)}, Health ${num(f.health)}, EHP ~${num(Math.round(f.ehp))}.`,
-      parts: kitParts(c),
-    };
+    const k = pickKit(plan, t);
+    return k.c?.armor ? { note: kitNote(key, k), parts: kitParts(k.c) } : null;
   });
 }
 
@@ -104,39 +112,40 @@ function wearMore(plan) {
 function kitSections(plan, key, ctx) {
   const t = plan.next && plan.next.open !== false && (plan.next.best || plan.next.hypo) ? plan.next : plan.farm || plan.tiers[0];
   if (!t) return [];
-  const { c, saved } = pickKit(plan, t);
+  const k = pickKit(plan, t), c = k.c;
   if (!c?.armor) return [];
   const items = kitParts(c);
-  const lack = t.lack || t.hypo?.lack;
-  const hints = upgradeHints(c, { types: SLAYER_BOSSES[key]?.types, lack, price: id => ctx.price(id), fmt: fmtCoins });
+  const lack = t.lack || t.hypo?.lack, late = lateText(t);
   // Пустые и слабые слоты гемов на вещах набора — по ценам Bazaar и под деньги игрока (calc/gems.js)
-  const costs = ctx.constants?.gemstonecosts;
-  if (costs && ctx.adv?.market !== false && hints.length < 4) {
-    const gh = kitGemHint([...(c.armor.items || []), ...kitWeapons(c)].filter(i => i?.id), { costs, price: id => ctx.price(id), sell: id => ctx.price(id), coins: ctx.adv?.liquid || 0, role: 'melee', fmt: fmtCoins });
-    if (gh) hints.push(gh);
-  }
-  const f = c.f;
-  const note = tx`${saved ? tx`Твой сохранённый набор «${saved}». ` : ''}По расчёту: удар ~${num(f.avg)}, урон в секунду ~${num(f.dps)}, Health ${num(f.health)}, EHP ~${num(Math.round(f.ehp))}.`;
+  const costs = ctx.constants?.gemstonecosts, market = ctx.adv?.market !== false;
+  const gems = costs && market ? kitGemHint([...(c.armor.items || []), ...kitWeapons(c)].filter(i => i?.id), { costs, price: id => ctx.price(id), sell: id => ctx.price(id), coins: ctx.adv?.liquid || 0, role: 'melee', fmt: fmtCoins }) : null;
+  const hints = upgradeHints(c, { types: SLAYER_BOSSES[key]?.types, lack, fmt: fmtCoins, more: gems, ...(market ? { price: id => ctx.price(id) } : {}) });
+  const why = t.failed ? tx`Статов на T${t.tier} хватает, дело в механиках босса: ${triesText(t)}. Запас по вещам поможет.`
+    : lack ? tx`Для T${t.tier} ${lack.map(x => LACK_RU[x]).join('; ')}.${late ? tx` По расчёту ${late}.` : ''}`
+      : 'По вещам из твоего набора: чара против этого босса — первой, остальное от дешёвого к дорогому.';
   return [
-    { kind: 'steps', title: tx`Набор под T${t.tier} по частям`, note, items },
-    { kind: 'steps', title: 'Что улучшить в первую очередь', note: lack ? tx`Для T${t.tier} ${lack.map(x => LACK_RU[x]).join('; ')}.` : 'От дешёвого к дорогому, по твоим вещам из набора выше.', items: hints.map(h => ({ title: h })) },
+    { kind: 'steps', title: tx`Набор под T${t.tier} по частям`, note: kitNote(key, k), items },
+    { kind: 'steps', title: 'Что улучшить в первую очередь', note: why, items: hints.map(h => ({ title: h })) },
   ].filter(sec => sec.items.length);
 }
 
 /** Blaze: путь к кинжалам — что, с какого уровня, из чего крафт и сколько стоит */
 function daggerSection(m, ctx) {
-  const lvl = m.slayers?.blaze?.level || 0;
+  const lvl = m.slayers?.blaze?.level || 0, price = marketPrice(ctx);
   const top = maxKilledTier(m.slayers?.blaze);
-  // Пара не нужна, если есть пара сильнее или её тир уже пройден
-  const stronger = i => DAGGER_PAIRS.slice(i + 1).some(q => q.ids.every(id => ctx.has(id)));
+  // Ступень не нужна, если в обеих линейках есть кинжал сильнее (пара может быть смешанной) или её тир уже пройден
+  const steps = daggerSteps(ctx.has, lvl), stronger = i => steps.every(s => s > i);
   return { kind: 'steps', title: 'Кинжалы по тирам', note: 'С T2 урон проходит только кинжалами с нужной Attunement, поэтому нужна пара: одна закрывает Ashen и Auric, другая — Spirit и Crystal.',
     items: DAGGER_PAIRS.map((p, i) => {
-      const own = p.ids.filter(id => ctx.has(id)).length;
-      const cost = p.ids.reduce((n, id) => n + (ctx.price(id) || 0), 0);
-      const skip = own < 2 && (stronger(i) || top >= i + 2);
-      const state = own === 2 ? 'Обе уже есть.' : skip ? (stronger(i) ? 'Не нужна: есть пара сильнее.' : tx`T${i + 2} уже пройден.`) : own ? 'Одна уже есть.' : lvl < p.level ? tx`Откроется на ${p.level} уровне, сейчас ${lvl}.` : 'Уже можно брать.';
-      return { title: tx`T${i + 2}: ${p.names} — с Blaze ${p.level}`, items: p.ids, done: own === 2 || skip, current: own < 2 && !skip && lvl >= p.level,
-        text: [tx`Крафт: ${p.craft}.`, tx`${cost && !skip ? tx`На Auction House ~${fmtCoins(cost)} за пару. ` : ''}${state}`] };
+      // нужен кинжал линейки, где нет ни его, ни кинжала сильнее
+      const own = p.ids.filter(id => ctx.has(id)), need = p.ids.filter((id, line) => !ctx.has(id) && !(steps[line] > i));
+      const cost = need.reduce((n, id) => n + price(id), 0);
+      const skip = own.length < 2 && (!need.length || stronger(i) || top >= i + 2);
+      const early = lvl < p.level ? tx`Откроется на ${p.level} уровне, сейчас ${lvl}.` : '';
+      const state = own.length === 2 ? (early ? tx`Оба уже есть. ${early}` : 'Оба уже есть.') : skip ? (top >= i + 2 ? tx`T${i + 2} уже пройден.` : 'Не нужны: есть кинжалы сильнее.')
+        : need.length === 1 ? tx`Не хватает ${nice(ctx, need[0])}. ${early || 'Уже можно брать.'}` : early || 'Уже можно брать.';
+      return { title: tx`T${i + 2}: ${p.names} — с Blaze ${p.level}`, items: p.ids, done: own.length === 2 || skip, current: own.length < 2 && !skip && !early,
+        text: [tx`Крафт: ${p.craft}.`, tx`${cost && !skip ? tx`На Auction House ~${fmtCoins(cost)}${need.length > 1 ? ' за пару' : ''}. ` : ''}${state}`] };
     }) };
 }
 
@@ -157,6 +166,16 @@ function prereqDone(m, key) {
   return maxKilledTier(m.slayers?.[other]) >= tier;
 }
 
+/** Вещи слеера, из которых игрок уже скрафтил лучшую: Reaper Falchion ушёл в Halberd, Mastiff Armor — в Wolfhound (крафты справочника) */
+function outgrown(key, ctx) {
+  const all = new Set(Object.values(SLAYER_UNLOCKS[key] || {}).flat()), out = new Set();
+  const dig = id => {
+    for (const s of ctx.catalog ? sourcesFor(id, ctx.catalog).sources : []) if (s.kind === 'craft') for (const x of s.inputs || []) if (all.has(x.id) && !out.has(x.id)) { out.add(x.id); dig(x.id); }
+  };
+  for (const id of all) if (ctx.has(id)) dig(id);
+  return out;
+}
+
 export function build(key, m, ctx) {
   const ctxName = id => nice(ctx, id);
   const info = SLAYER_INFO[key];
@@ -172,17 +191,19 @@ export function build(key, m, ctx) {
   const combat = m.skills?.combat?.level || 0;
   const needs = t => tierNeeds(key, t);
   const tierAllowed = t => needs(t).slayer <= lvl && needs(t).combat <= combat && t <= Math.min(maxTier, top + 1);
-  // Тир для фарма: самый высокий пройденный; если следующий уже разрешён и уровень позволяет — предлагаем попробовать
-  const farm = Math.max(1, top);
-  const tryNext = top > 0 && top < maxTier && tierAllowed(top + 1) ? top + 1 : null;
+  const unlocked = prereqDone(m, key);
+  let plan = null;
+  if (!vamp) { try { plan = slayerPlan(m, key, typeof ctx.adv?.kit === 'function' ? ctx.adv.kit() : null, bossXp); } catch { plan = null; } }
+  // Тир для фарма — по расчёту, как в «Что делать» (advisor/lib/rules/combat.js): самый высокий, который игрок проходит или потянет по статам;
+  // без расчёта — самый высокий с победой. Тир выше предлагаем, если его уже разрешают уровни
+  const farm = Math.min(maxTier, plan?.farm?.tier || Math.max(1, top));
+  const tryNext = top > 0 && farm < maxTier && tierAllowed(farm + 1) ? farm + 1 : null;
   const left = sl.xpForNext ? Math.max(0, sl.xpForNext - (sl.xp || 0)) : 0;
   const bosses = left ? Math.ceil(left / bossXp[farm - 1]) : 0;
   const questCost = bosses * costs[farm - 1];
-  const unlocked = prereqDone(m, key);
   const nextUnlocks = SLAYER_UNLOCKS[key]?.[lvl + 1] || [];
   const next = [];
-  let plan = null;
-  if (!vamp) { try { plan = slayerPlan(m, key, typeof ctx.adv?.kit === 'function' ? ctx.adv.kit() : null, bossXp); } catch { plan = null; } }
+  const mechOf = t => { const mech = info.tiers[t - 1]?.mech; return mech && !/^(Сильнее|Высший|Первый|Всё)/.test(mech) ? tx` На T${t}: ${mech}.` : ''; };
 
   if (vamp && lvl === 0 && top === 0 && !globulateSecured(m)) {
     const charms = timecharmStatus(m.rift || {}, riftItems(m));
@@ -211,32 +232,40 @@ export function build(key, m, ctx) {
     const hrs = xph > 0 ? left / xph : null;
     next.push({ priority: 75, title: tx`${info.ru} ${lvl} → ${lvl + 1}: ~${num(bosses)} ${plural(bosses, 'босс', 'босса', 'боссов')} T${farm}`,
       why: tx`Осталось ${num(left)} опыта слеера (T${farm} даёт ${bossXp[farm - 1]}).${hrs ? tx` На нынешнем снаряжении это ~${hrs < 10 ? hrs.toFixed(1).replace('.', ',') : num(Math.round(hrs))} ч (~${num(Math.round(xph))} опыта в час).` : ''}${nextUnlocks.length ? tx` Откроет: ${nextUnlocks.map(ctxName).join(', ')}.` : ''} ${bosses > 1 ? tx`Один квест — ${vamp ? num(costs[farm - 1]) + ' Motes' : fmtCoins(costs[farm - 1])}, все — ~${vamp ? num(questCost) + ' Motes' : fmtCoins(questCost)}` : tx`Квест — ${vamp ? num(costs[farm - 1]) + ' Motes' : fmtCoins(costs[farm - 1])}`}`.replace(/\.?$/, '.')
-        + (alt ? tx` На T${farm} монет пока нет — бей T${alt}: квест ${fmtCoins(costs[alt - 1])}, ${bossXp[alt - 1]} опыта за босса.` : ''),
+        + (alt ? tx` На T${farm} монет пока нет — бей T${alt}: квест ${fmtCoins(costs[alt - 1])}, ${bossXp[alt - 1]} опыта за босса.` : '')
+        + (top > 0 && farm > top ? tx` T${farm} ты ещё не проходил, но по твоим статам это ${VERDICT_RU[plan.tiers[farm - 1].verdict]}.${mechOf(farm)}` : ''),
       ...(vamp ? {} : { cost: costs[(alt || farm) - 1] }) });
   }
   const nx = plan?.tiers?.[tryNext - 1];
   if (tryNext && nx && (nx.verdict === 'hard' || nx.verdict === 'no')) {
-    next.push({ priority: 45, title: tx`T${tryNext} по твоим статам: ${VERDICT_RU[nx.verdict]}`,
-      why: tx`${nx.attempts ? tx`Побед ${nx.kills} из ${nx.attempts} ${plural(nx.attempts, 'попытки', 'попыток', 'попыток')}. ` : ''}${nx.lack ? tx`Для T${tryNext} ${nx.lack.map(l => LACK_RU[l]).join('; ')}.` : 'Подтяни урон и живучесть.'} Что надеть — в таблице ниже.` });
+    const tries = nx.attempts ? tx`На T${tryNext} пока ${triesText(nx)}. ` : '', late = lateText(nx);
+    next.push(nx.failed
+      ? { priority: 45, title: tx`T${tryNext}: статов хватает, разбери механики`, why: tx`${tries}По расчёту бой посильный, дело в механиках босса.${mechOf(tryNext)} Что надеть — в таблице ниже.` }
+      : { priority: 45, title: tx`T${tryNext} по твоим статам: ${VERDICT_RU[nx.verdict]}`,
+        why: tx`${tries}${nx.lack ? tx`Для T${tryNext} ${nx.lack.map(l => LACK_RU[l]).join('; ')}.` : 'Подтяни урон и живучесть.'}${late ? tx` По расчёту ${late}.` : ''} Что надеть — в таблице ниже.` });
   } else if (tryNext && nx?.verdict !== 'no-weapon') {
     const mult = bossXp[tryNext - 1] / bossXp[farm - 1];
-    const mech = info.tiers[tryNext - 1]?.mech;
     next.push({ priority: 70, title: tx`Пробуй T${tryNext}: в ${Number.isInteger(mult) ? mult : mult.toFixed(1).replace('.', ',')} раза больше опыта за босса`,
-      why: tx`Ты проходишь T${top} (${num(kills(sl)[top] || 0)} ${plural(kills(sl)[top] || 0, 'победа', 'победы', 'побед')}).${(sl.attempts?.[tryNext] || 0) > (kills(sl)[tryNext] || 0) ? tx` На T${tryNext} пока ${kills(sl)[tryNext] || 0} ${plural(kills(sl)[tryNext] || 0, 'победа', 'победы', 'побед')} из ${sl.attempts[tryNext]} ${plural(sl.attempts[tryNext], 'попытки', 'попыток', 'попыток')}.` : ''}${mech && !/^(Сильнее|Высший|Первый)/.test(mech) ? tx` На T${tryNext}: ${mech}.` : ''}` });
+      why: tx`Ты проходишь T${top} (${num(kills(sl)[top] || 0)} ${plural(kills(sl)[top] || 0, 'победа', 'победы', 'побед')}).${(sl.attempts?.[tryNext] || 0) > (kills(sl)[tryNext] || 0) ? tx` На T${tryNext} пока ${kills(sl)[tryNext] || 0} ${plural(kills(sl)[tryNext] || 0, 'победа', 'победы', 'побед')} из ${sl.attempts[tryNext]} ${plural(sl.attempts[tryNext], 'попытки', 'попыток', 'попыток')}.` : ''}${mechOf(tryNext)}` });
+  }
+  // Inferno Demonlord без пары кинжалов: с T2 нужны оба, до 2 уровня их не взять в руки
+  const daggers = key === 'blaze' && unlocked && (lvl < 2 || plan?.tiers?.[1]?.verdict === 'no-weapon') ? daggersFor(2, ctx.has, Math.max(2, lvl)) : null;
+  const market = ctx.adv?.market !== false, old = outgrown(key, ctx);
+  if (daggers?.need.length) {
+    const one = daggers.need.length === 1 ? ctxName(daggers.need[0]) : null, names = one ? tx`второй кинжал: ${one}` : 'Firedust и Twilight Dagger';
+    next.push({ priority: lvl < 2 ? 72 : 80, title: lvl < 2 ? tx`На 2 уровне возьми ${names}` : tx`Возьми ${names}`,
+      why: tx`С T2 у босса щит Hellion Shield: без кинжала с нужной Attunement урон режется на 99%. Firedust закрывает Ashen и Auric, Twilight — Spirit и Crystal, поэтому нужны оба. Крафт: ${daggers.pair.craft}${market ? ', или купи на Auction House' : ''}.` });
   }
   for (const [L, ids] of Object.entries(SLAYER_UNLOCKS[key] || {})) {
-    if (Number(L) > lvl) continue;
-    const want = ids.filter(id => !ctx.has(id) && ctx.price(id) > 0 && /SWORD|KATANA|DAGGER|BOW|HELMET|CHESTPLATE|SCYTHE|AXE|TERMINATOR|STING|FOIL|SHORTBOW/.test(id));
+    if (Number(L) > lvl || Number(L) < lvl - 2) continue;
     // вещь дороже трёх нынешних запасов монет — не шаг, а мечта: не показываем (как Hellfire Rod в trophy.js)
-    const liquid = Number(ctx.adv?.liquid || 0);
-    if (liquid > 0 && m.mode?.market !== false) want.splice(0, want.length, ...want.filter(id => ctx.price(id) <= liquid * 3));
-    if (want.length && Number(L) >= lvl - 2) {
-      next.push({ priority: 40 + Number(L), title: tx`Уже открыто ${L} уровнем: ${want.slice(0, 2).map(ctxName).join(', ')}`, why: tx`Цена на рынке: ${want.slice(0, 2).map(id => tx`${ctxName(id)} ${priceText(ctx, id)}`).join(', ')}`.replace(/\.?$/, '.'),
-        ...(m.mode?.market === false ? {} : { cost: Math.min(...want.slice(0, 2).map(id => ctx.price(id))) }) });
-    }
-  }
-  if (key === 'blaze' && lvl < 2) {
-    next.push({ priority: 72, title: 'На 2 уровне возьми Firedust и Twilight Dagger', why: 'С T2 у босса щит Hellion Shield: без кинжала с нужной Attunement урон режется на 99%. Firedust закрывает Ashen и Auric, Twilight — Spirit и Crystal, поэтому нужны оба. Крафт: Firedust — 30 Silver Magmafish и 1 Molten Powder, Twilight — 5 Enchanted Sulphur и 1 Molten Powder, или купи на Auction House.' });
+    const liquid = Number(ctx.adv?.liquid || 0), dear = id => market && liquid > 0 && ctx.price(id) > liquid * 3;
+    const want = ids.filter(id => !ctx.has(id) && !old.has(id) && ctx.price(id) > 0 && !dear(id) && !(daggers?.need.length && /DAGGER/.test(id)) && /SWORD|KATANA|DAGGER|BOW|HELMET|CHESTPLATE|SCYTHE|AXE|TERMINATOR|STING|FOIL|SHORTBOW/.test(id)).slice(0, 2);
+    if (!want.length) continue;
+    next.push({ priority: 40 + Number(L), title: tx`Уже открыто ${L} уровнем: ${want.map(ctxName).join(', ')}`,
+      // без рынка (Ironman, Stranded) цена ничего не даёт: говорим, как добыть
+      why: (market ? tx`Цена на рынке: ${want.map(id => tx`${ctxName(id)} ${priceText(ctx, id)}`).join(', ')}` : want.map(id => tx`${ctxName(id)} — ${ctx.adv?.obtain?.(id)?.text || 'добыть самому'}`).join('. ')).replace(/\.?$/, '.'),
+      ...(market ? { cost: Math.min(...want.map(id => ctx.price(id))) } : {}) });
   }
   let perks = [];
   try { perks = activePerks(); } catch { perks = []; }
@@ -322,7 +351,7 @@ export function build(key, m, ctx) {
           : (m.guest ? 'Обычное снаряжение в Rift не действует: здесь свои вещи и свои статы. Лесенка в каждой плитке — от простой вещи к лучшей. После входа на сайт здесь будут твои вещи из Rift.' : 'Обычное снаряжение в Rift не действует: здесь свои вещи и свои статы. Лесенка в каждой плитке — от простой вещи к лучшей. Hypixel не отдал твой инвентарь Rift: включи Inventory API в настройках SkyBlock или зайди в Rift, и здесь появятся твои вещи.') } }] : []),
       ...(riftFight ? [{ kind: 'table', title: 'Бой по твоим вещам', columns: ['Тир', 'Бой'], rows: riftFight.items.map(t => [t.name, [t.sub, ...t.facts.map(f => tx`${f[0]}: ${f[1]}`)].join(' · ')]),
         view: { ...riftFight, note: 'Урон в Rift — это Rift Damage оружия за удар, а здоровье — Hearts. Число ударов и запас Hearts посчитаны по твоим вещам из Rift; лечение и уклонение от атак в расчёт не входят.' } }] : []),
-      ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия; луки берутся только там, где босс принимает стрелы. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, лечения и части бонусов с условием, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0, wearMore(plan)), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий и лечения.' } } : {}) }, ...kitSections(plan, key, ctx).filter((x, n) => !v1 || n > 0 || !/по частям/.test(x.title))] : []),
+      ...(plan ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи под каждый тир', note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия; луки берутся только там, где босс принимает стрелы. Если твой сохранённый набор почти не хуже — показан он. Расчёт примерный: без зелий, атрибутов, лечения и части бонусов с условием, поэтому тир, где у тебя уже есть победы, — «уже проходишь».', columns: ['Тир', 'Оценка', 'Броня', 'Оружие', 'Питомец', 'Что подтянуть'], rows: wearRows(plan, ctx), current: Math.max(0, (plan.farm?.tier || 1) - 1), ...(v1 ? { view: { ...wearView(wearRows(plan, ctx), plan.farm?.tier || 0, wearMore(plan, key)), note: 'Подобрано из твоих сетов в Wardrobe, наборов снаряжения, питомцев и оружия. Нажми на тир — раскроется набор по частям. Расчёт примерный: без зелий, атрибутов и лечения.' } } : {}) }, ...kitSections(plan, key, ctx).filter((x, n) => !v1 || n > 0 || !/по частям/.test(x.title))] : []),
       ...(!vamp && ctx.adv?.kit?.()?.blocked?.some(it => it.offense) ? [{ kind: 'table', title: 'Недоступные вещи', note: 'Боевые вещи, которые не вошли в расчёт: требования не выполнены или не подтверждены.', columns: ['Предмет', 'Требования'], rows: ctx.adv.kit().blocked.filter(it => it.offense).map(it => [{ text: it.name, item: it.id }, tx`нужно: ${it.requirements.join(', ')}`]) }] : []),
       ...(key === 'blaze' ? [(d => (v1 ? { ...d, view: stepsView(d) } : d))(daggerSection(m, ctx))] : []),
       { kind: 'steps', title: 'Снаряжение', items: info.gear.map(g => ({ title: g })), ...(v1 ? { view: gearTipsView(ctx, key, info.gear) } : {}) },
