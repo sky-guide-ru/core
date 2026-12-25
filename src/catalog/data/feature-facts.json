@@ -475,11 +475,15 @@
     "kuudra_chest"
    ],
    "seaClosed": {
-    "$comment": "Морских существ этих островов Stranded не ловит, хотя других ловит на своём острове: вики https://hypixelskyblock.minecraft.wiki/w/Stranded, History 0.25 — «Disabled the ability to catch Backwater Bayou and Galatea Sea Creatures on Stranded» (сверено 2026-12-25). fishing_1 — Backwater Bayou, foraging_2 и foraging_3 — Galatea (Moonglade Marsh, Torrhus Canyon).",
+    "$comment": "Морских существ этих островов Stranded не ловит, хотя других ловит на своём острове: вики https://hypixelskyblock.minecraft.wiki/w/Stranded, History 0.25 — «Disabled the ability to catch Backwater Bayou and Galatea Sea Creatures on Stranded» (сверено 2026-12-25). fishing_1 — Backwater Bayou, foraging_2 и foraging_3 — Galatea (Moonglade Marsh, Torrhus Canyon). areas — места ловли из справочника (mob.fishing.areas): Hotspots бывают только на Public Islands из списка вики (Spider's Den, The Park, Backwater Bayou, Jerry's Workshop, Lotus Atoll, Torrhus Canyon, Hub, Crimson Isle) и включаются разговором с Hattie в Backwater Bayou — https://hypixelskyblock.minecraft.wiki/w/Hotspots. Существа Hotspot ловятся только в Hotspot (вики https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures, Pools → Hotspot: «when fishing in Hotspots»). Своего острова в списке нет, на Public Islands Stranded не попадает, поэтому существ Water и Lava Hotspot (Fiery Scuttler, Fried Chicken, Inkling…) он не ловит — вывод из двух страниц вики, в игре не проверено.",
     "islands": [
      "fishing_1",
      "foraging_2",
      "foraging_3"
+    ],
+    "areas": [
+     "WATER_HOTSPOT",
+     "LAVA_HOTSPOT"
     ]
    },
    "mobs": {

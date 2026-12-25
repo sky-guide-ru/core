@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { obtainHint } from '../src/lib/npc-shop.js';
-import { sourcesFor, spawnOf, ownWay } from '../src/catalog/modes.js';
+import { sourcesFor, sourceOpen, spawnOf, ownWay } from '../src/catalog/modes.js';
 import { buildObtainGuide, dropLabel } from '../src/analysis/obtain.js';
 import { setCatalog as setLinkCatalog } from '../src/plan/catalog-link.js';
 import { createTranslator } from '../i18n/runtime.js';
@@ -160,4 +160,16 @@ test('dropLabel — одной строкой перевода: на /en/ не �
   const t = createTranslator({ '{0} · шанс {1}': '{0} · chance {1}', 'шанс {0}': 'chance {0}' }, { messageOf, pairOf });
   assert.equal(t.tr(dropLabel({ min: 2, max: 2 }, '5%')), '×2 · chance 5%');
   assert.equal(t.tr(dropLabel(null, '5%')), 'chance 5%');
+});
+
+test('Stranded: существ Hotspot не поймать, обычных существ лавы Crimson Isle — можно (review-gal2 Н3)', () => {
+  // Hotspots — только на Public Islands из списка вики Hotspots, своего острова там нет; лава — через Odger (вики Stranded, Lava Fishing)
+  const cat = { nodes: {
+    'island:crimson_isle': {},
+    'mob:FIERY_SCUTTLER_SC': { name: 'Fiery Scuttler', fishingXp: 300, panorama: 'crimson_isle', fishing: { areas: ['LAVA_HOTSPOT'] } },
+    'mob:MAGMA_SLUG_SC': { name: 'Magma Slug', fishingXp: 300, panorama: 'crimson_isle', fishing: { areas: ['LAVA_CRIMSON_ISLE'] } },
+  } };
+  assert.equal(sourceOpen({ kind: 'drop', by: 'FIERY_SCUTTLER_SC' }, cat, 'island'), false, 'Lava Hotspot на Stranded не бывает');
+  assert.equal(sourceOpen({ kind: 'drop', by: 'MAGMA_SLUG_SC' }, cat, 'island'), true);
+  assert.equal(sourceOpen({ kind: 'drop', by: 'FIERY_SCUTTLER_SC' }, cat, 'ironman'), true, 'в других режимах Hotspot есть');
 });
