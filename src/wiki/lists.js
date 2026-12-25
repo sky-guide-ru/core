@@ -86,7 +86,7 @@ export function wikiHome(cat, { perStage = 8 } = {}) {
   const items = Object.values(cat.items || {});
   const sections = SECTIONS.map(s => ({ id: s.id, count: items.filter(c => sectionOf(c) === s.id).length }));
   const nodes = Object.values(cat.nodes || {});
-  const world = { mobs: nodes.filter(n => n.kind === 'mob').length, npcs: nodes.filter(n => n.kind === 'npc').length, islands: nodes.filter(n => n.kind === 'island' && n.island !== 'dynamic').length };
+  const world = { mobs: nodes.filter(n => n.kind === 'mob').length, npcs: nodes.filter(n => n.kind === 'npc').length, islands: nodes.filter(n => n.kind === 'island' && n.id !== 'island:dynamic').length };
   // путь: вид → ветка → этап → { count, items: лучшие по редкости, с известным способом получения }.
   // Одна вещь в пути — один «юнит»: питомец один на все редкости (этап — самой ранней), броня — комплект целиком.
   // Ветка 'all' — все ветки сразу; служебные ветки графа (accessories, pets, minions) — не ветки игры: без другой ветки вещь в «Разном».

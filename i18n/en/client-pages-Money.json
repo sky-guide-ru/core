@@ -303,7 +303,6 @@
  "Капитал, млн: {0} {1}": "Capital, M: {0} {1}",
  "Капитал, млн": "Capital, M",
  "Лимит ордеров": "Order limit",
- "{0} ордеров": "{0} orders",
  "Занятые ордера": "Used orders",
  "Ордер": "Order",
  "Штук": "Amount",
@@ -321,8 +320,6 @@
  "Примерь другой бур, броню или питомца — и сразу увидишь доход и цену набора": "Try another drill, armor or pet and instantly see the income and the set's cost",
  "Похоже на накрутку: {0}": "Looks manipulated: {0}",
  "{0} График на «Рынке» →": "{0} Chart in the \"Market\" →",
- "Свободно ордеров: {0}, денег осталось {1}. {2}": "Free orders: {0}, money left: {1}. {2}",
- "Все {0} ордеров заняты, свободно {1}.": "All {0} orders used, {1} free.",
  " · нужно {0}": " · requires {0}",
  " — закрыто": " — locked",
  "вложить: {0}": "invest: {0}",
@@ -428,5 +425,10 @@
  "Не всё готово": "Not fully ready",
  "Можно, но не всё готово": "Possible, not fully ready",
  "Сколько нор раскапываешь за час. Без этого числа доход — при 300–500 норах в час, это оценка по другим игрокам.": "How many burrows you dig per hour. Without this number income assumes 300–500 burrows per hour, an estimate from other players.",
- "Без инструмента в руке: броня, Equipment, аксессуары, питомец, Farming, Anita, участки и бонус комплекта. Временные бонусы не входят: если в Stats больше, поставь своё число. Расчёт при ~19,5 блока/с и 90% времени в фарме, только урожай без Pests.": "Without a tool in hand: armor, Equipment, accessories, pet, Farming, Anita, plots and the set bonus. Temporary boosts are not included: if Stats shows more, enter your own number. Assumes ~19.5 blocks/s and 90% of the time farming, harvest only, no Pests."
+ "Без инструмента в руке: броня, Equipment, аксессуары, питомец, Farming, Anita, участки и бонус комплекта. Временные бонусы не входят: если в Stats больше, поставь своё число. Расчёт при ~19,5 блока/с и 90% времени в фарме, только урожай без Pests.": "Without a tool in hand: armor, Equipment, accessories, pet, Farming, Anita, plots and the set bonus. Temporary boosts are not included: if Stats shows more, enter your own number. Assumes ~19.5 blocks/s and 90% of the time farming, harvest only, no Pests.",
+ "ордер": "order",
+ "ордера": "orders",
+ "ордеров": "orders",
+ "Свободно ордеров: {0}, денег осталось {1}{2} {3}": "Free orders: {0}, money left: {1}{2} {3}",
+ "Заняты все ордера ({0}), свободно {1}{2}": "All orders used ({0}), free money: {1}{2}"
 }

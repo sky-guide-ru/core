@@ -938,5 +938,9 @@
  "Для пустых слотов [план](roadmap) советует Arachne's Equipment, с Combat 12 — Ender, с Combat 22 — Molten.": "For empty slots, the [plan](roadmap) suggests Arachne's Equipment, then Ender from Combat 12 and Molten from Combat 22.",
  "Исправлена ошибка в расчёте [Заработка](money): на каждом этаже считался только один вид сундука, даже невыгодный.": "Fixed an error in [Money making](money): each floor counted only one kind of chest, even an unprofitable one.",
  "Заработок на Ironman, Stranded и Bingo": "Money making on Ironman, Stranded and Bingo",
- "В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.": "[Money making](money) for these profiles no longer lists Slayers, Dungeons and Kuudra: their loot only sells on the Bazaar and Auction House."
+ "В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.": "[Money making](money) for these profiles no longer lists Slayers, Dungeons and Kuudra: their loot only sells on the Bazaar and Auction House.",
+ "Забеги Dungeons считаются правильно": "Dungeon runs are counted correctly",
+ "Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.": "Fixed a calculation error: \"Total runs\" and the floors cleared chart showed twice the real number.",
+ "Острова в вики названы верно": "Islands in the wiki have the right names",
+ "The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.": "The End, Galatea and Glacite Mineshafts in the [list of islands](wiki/islands) are named as in the game."
 }

@@ -14,6 +14,18 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-fixes', date: '2026-12-25', kind: 'fix', title: 'Забеги Dungeons считаются правильно',
+    items: [
+      'Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.',
+    ],
+  },
+  {
+    id: '2026-12-25-islands', date: '2026-12-25', kind: 'fix', title: 'Острова в вики названы верно',
+    items: [
+      'The End, Galatea и Glacite Mineshafts в [списке островов](wiki/islands) подписаны как в игре.',
+    ],
+  },
+  {
     id: '2026-12-24-equipment', date: '2026-12-24', kind: 'fix', title: 'Equipment: с чего начать',
     items: [
       'Для пустых слотов [план](roadmap) советует Arachne\'s Equipment, с Combat 12 — Ender, с Combat 22 — Molten.',

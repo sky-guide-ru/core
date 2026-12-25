@@ -26,6 +26,23 @@ function bucket(t, now) {
   return `w${Math.floor((t - MONDAY) / WEEK)}`;
 }
 
+/**
+ * До 24.12.2026 «пройдено этажей» (floors) в снимках было вдвое больше: к этажам прибавлялась их же сумма (`total` Hypixel).
+ * Старые точки (без fv: 2) делим пополам, чтобы график не падал в день исправления. Нечётное число удвоенным быть
+ * не может: такая точка и всё, что раньше неё, записаны до появления `total` — их не трогаем.
+ */
+export function fixRuns(points) {
+  const out = points.slice();
+  for (let i = out.length - 1; i >= 0; i--) {
+    const p = out[i];
+    if (!p || p.fv === 2 || !Number.isFinite(p.floors)) continue;
+    // и помечаем: иначе после прореживания нечётная точка исчезнет, и следующая загрузка поделит остальные
+    if (p.floors % 2) { for (let k = i; k >= 0; k--) if (out[k]) out[k] = { ...out[k], fv: 2 }; break; }
+    out[i] = { ...p, floors: p.floors / 2, fv: 2 };
+  }
+  return out;
+}
+
 /** Прореживание: история по возрастанию времени → новая история (исходный массив не меняется). */
 export function compactHistory(points, now = Date.now()) {
   const sorted = (points || []).filter(p => p && Number.isFinite(p.t)).sort((a, b) => a.t - b.t);
@@ -76,7 +93,7 @@ export function createHistoryFiles(dir) {
   return {
     load(key) {
       if (!dir) return [];
-      try { return JSON.parse(fs.readFileSync(file(key), 'utf8')).history || []; } catch { return []; }
+      try { return fixRuns(JSON.parse(fs.readFileSync(file(key), 'utf8')).history || []); } catch { return []; }
     },
     save(key, history) {
       if (!dir) return;

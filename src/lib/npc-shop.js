@@ -2,6 +2,7 @@
 // Ironman, Stranded и Bingo покупают только у NPC, всё остальное добывают и крафтят сами
 // (lib/profile-mode.js). Чистые функции над базой NEU, индекс — общий с «Как получить» (analysis/obtain.js).
 import { indexNeu } from '../analysis/obtain.js';
+import { chanceRu } from '../catalog/obtain-index.js';
 import { ru, tx } from '../../i18n/msg.js';
 import { fmtCoins } from '../advisor/lib/util.js';
 
@@ -52,7 +53,7 @@ export function obtainHint(items, id) {
   const drops = idx.drops.get(id) || [];
   if (drops.length) {
     const d = drops[0];
-    return { kind: 'drop', text: ru`выпадает с ${d.name}${d.chance ? tx` (${d.chance})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
+    return { kind: 'drop', text: ru`выпадает с ${d.name}${d.chance ? tx` (${chanceRu(d.chance)})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
   }
   const shop = (idx.npc.get(id) || [])[0];
   if (shop) return { kind: 'shop', text: ru`обменять у NPC ${nameOf(items, shop.npc).replace(/ \(NPC\)$/, '')}` };

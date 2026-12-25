@@ -401,7 +401,7 @@ export const MISC_METHODS = [
       return {
         coinsPerHour: p.perDay / DAYS,
         sourceText: 'расчёт по текущим ценам; правила композера сверены с вики',
-        detail: tx`1 Compost: продажа ${fmtC(p.value)}, сырьё ${fmtC(p.cost)} (органика выгоднее всего из ${p.om.name}, топливо — ${p.fuel.name}). Скорость ×${p.speed.toFixed(1)}, ≈${fmtN(p.perDayUnits)} Compost в сутки, если не давать композеру простаивать; доход ограничен и тем, сколько Compost рынок купит за день. По вики базово 1 Compost = 4 000 органики и 2 000 топлива раз в 10 минут; Composter Speed даёт +20% скорости за уровень, Multi Drop +3% шанс второго Compost, Cost Reduction −1% сырья (максимум 25 уровней: ×6 скорости, 75% и −25%).`,
+        detail: tx`1 Compost: продажа ${fmtC(p.value)}, сырьё ${fmtC(p.cost)} (органика выгоднее всего из ${p.om.name}, топливо — ${p.fuel.name}). Скорость ×${p.speed.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}, ≈${fmtN(p.perDayUnits)} Compost в сутки, если не давать композеру простаивать; доход ограничен и тем, сколько Compost рынок купит за день. По вики базово 1 Compost = 4 000 органики и 2 000 топлива раз в 10 минут; Composter Speed даёт +20% скорости за уровень, Multi Drop +3% шанс второго Compost, Cost Reduction −1% сырья (максимум 25 уровней: ×6 скорости, 75% и −25%).`,
       };
     },
     drops: ['COMPOST', 'BIOFUEL', 'VOLTA', 'OIL_BARREL'],

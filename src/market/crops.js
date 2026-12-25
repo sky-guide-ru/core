@@ -5,19 +5,19 @@ import FACTS from '../catalog/data/farming-facts.json' with { type: 'json' };
 
 /** Культуры. drops — базовый дроп с растения без Farming Fortune, extra — что падает заодно (справочник, farming-facts.json) */
 export const CROP_DATA = [
-  { id: 'WHEAT', ru: 'Пшеница', key: 'wheat' },
-  { id: 'CARROT_ITEM', ru: 'Морковь', key: 'carrot' },
-  { id: 'POTATO_ITEM', ru: 'Картофель', key: 'potato' },
-  { id: 'PUMPKIN', ru: 'Тыква', key: 'pumpkin' },
-  { id: 'MELON', ru: 'Арбуз', key: 'melon' },
-  { id: 'SUGAR_CANE', ru: 'Сахарный тростник', key: 'sugar_cane' },
-  { id: 'CACTUS', ru: 'Кактус', key: 'cactus' },
-  { id: 'INK_SACK:3', ru: 'Какао-бобы', key: 'cocoa_beans' },
-  { id: 'NETHER_STALK', ru: 'Незерский нарост', key: 'nether_wart' },
-  { id: 'RED_MUSHROOM', ru: 'Грибы', key: 'mushroom' },
-  { id: 'DOUBLE_PLANT', ru: 'Подсолнух', key: 'sunflower' },
-  { id: 'MOONFLOWER', ru: 'Лунный цветок', key: 'moonflower' },
-  { id: 'WILD_ROSE', ru: 'Дикая роза', key: 'wild_rose' },
+  { id: 'WHEAT', name: 'Wheat', key: 'wheat' },
+  { id: 'CARROT_ITEM', name: 'Carrot', key: 'carrot' },
+  { id: 'POTATO_ITEM', name: 'Potato', key: 'potato' },
+  { id: 'PUMPKIN', name: 'Pumpkin', key: 'pumpkin' },
+  { id: 'MELON', name: 'Melon', key: 'melon' },
+  { id: 'SUGAR_CANE', name: 'Sugar Cane', key: 'sugar_cane' },
+  { id: 'CACTUS', name: 'Cactus', key: 'cactus' },
+  { id: 'INK_SACK:3', name: 'Cocoa Beans', key: 'cocoa_beans' },
+  { id: 'NETHER_STALK', name: 'Nether Wart', key: 'nether_wart' },
+  { id: 'RED_MUSHROOM', name: 'Mushroom', key: 'mushroom' },
+  { id: 'DOUBLE_PLANT', name: 'Sunflower', key: 'sunflower' },
+  { id: 'MOONFLOWER', name: 'Moonflower', key: 'moonflower' },
+  { id: 'WILD_ROSE', name: 'Wild Rose', key: 'wild_rose' },
 ].map(c => ({ ...c, drops: FACTS.crops.base[c.id], extra: FACTS.crops.extra[c.id] || null }));
 /** Sunflower и Moonflower растут на одной ферме: днём одно, ночью другое */
 export const CROP_PAIR = FACTS.crops.pair;
@@ -121,7 +121,7 @@ export function cropProfits(ctx, fortune = 1500, opts = {}) {
     const n2 = c.extra ? blocks * c.extra[1] * (1 + ff / 100) : 0;
     const extra = n2 ? n2 * rawValue(ctx, c.extra[0], { sellMode, unitsPerHour: n2 }).unit : 0;
     return {
-      id: c.id, name: c.ru, fortune: ff, items: Math.round(items), unit: v.unit, perHour: items * v.unit + extra, ...(extra ? { extraPerHour: Math.round(extra), extraId: c.extra[0] } : {}),
+      id: c.id, name: c.name, fortune: ff, items: Math.round(items), unit: v.unit, perHour: items * v.unit + extra, ...(extra ? { extraPerHour: Math.round(extra), extraId: c.extra[0] } : {}),
       market: v.market, sellAs: v.sellAs, sellAsName: nameOf(ctx, v.sellAs),
       volumeWarning: v.tooBig ? 'Объём рынка мал для такого количества, цена может просесть.' : null,
     };
