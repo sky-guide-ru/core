@@ -118,6 +118,8 @@ export function loreBlocks(lore = []) {
   for (const raw of lore) {
     const l = strip(raw).trim();
     if (!l) { flush(); continue; }
+    // требование сразу после статов — ещё не конец блока: у стрел за «❣ Requires Combat Skill 25.» идёт «Stats added when shot!» (NEU 24.12)
+    if (/^(❣|☠|Requires )/.test(l) && !effects.length && !para.length) continue;
     if (/^((?:Item )?Ability|Full Set Bonus|Piece Bonus|Tiered Bonus|Passive|Spirit Ability|Shortbow|Extra Bonus):|^(This item can be reforged|❣|☠|Requires |Right-click to use your class ability)/.test(l) || RARITY_FOOTER.test(l)) {
       if (effects.length || para.length || Object.keys(stats).length) break; else continue;
     }
@@ -132,8 +134,10 @@ export function loreBlocks(lore = []) {
 const STAT_ALIAS = { speed: 'walk_speed', crit_chance: 'critical_chance', crit_damage: 'critical_damage', health_regen: 'health_regeneration', trophy_chance: 'trophy_fish_chance', ability_damage: 'ability_damage_percent', bonus_attack_speed: 'attack_speed' };
 // не описание: служебные подсказки лора («Right-click to equip!», «Click to view recipes!») и пометки
 const NOT_EFFECT = t => /^(Collection Item|Brewing Ingredient)$/.test(t) || SERVICE_LINE.test(t);
-// значки статов в лоре — символы из личной области Unicode (U+E000…): убираем, иначе «from  Animal mobs»
-const tidy = t => t.replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').replace(/\s+([.,!?%])/g, '$1').trim();
+// значки статов в лоре — символы из личной области Unicode (U+E000…): убираем, иначе «from  Animal mobs».
+// U+E068 — значок Fragged-версии вещи (STARRED_*, вики: Template:Fragged): «Reaper Mask and \uE068 Reaper Mask» — две разные
+// вещи, поэтому значок становится словом, иначе выходит «Reaper Mask and Reaper Mask»
+const tidy = t => t.replace(/\uE068\s*/g, 'Fragged ').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').replace(/\s+([.,!?%])/g, '$1').trim();
 
 /** Поля карточки из NEU (то, чего может не быть у Hypixel) */
 export function fromNeu(it) {

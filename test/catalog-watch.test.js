@@ -336,3 +336,84 @@ test('защита не срабатывает на настоящем спра�
   const c = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));
   assert.equal(watchGuard(c, structuredClone(c)).block, false);
 });
+
+// ── Очередь 24.12: переезд значения — не пропажа (869 правок висели «подозрительными») ──
+import { movedOps, groupKey } from '../src/catalog/index.js';
+
+// настоящие значения из очереди 24.12 (сборка 20261224-541002)
+const museumOld = { category: 'COMBAT', donationXp: { FINAL_DESTINATION: 8 }, parent: null, stage: 'EXPERT' };
+const museumNew = { category: 'COMBAT', donationXp: null, mapped: ['STARRED_FINAL_DESTINATION_HELMET'], parent: null, sets: { FINAL_DESTINATION: 8 }, stage: 'EXPERT' };
+const combat16 = { node: 'skill:combat:16', text: 'Combat 16', type: 'skill' };
+const cata = n => ({ node: `catacombs:${n}`, text: `Catacombs ${n}`, type: 'catacombs' });
+
+test('музей: donationXp → sets с теми же XP у 569 вещей — переезд, не «пропало у 569», правка Hypixel входит сама', () => {
+  const p = { items: many(6, () => ({ name: 'x', museum: museumOld, from: { museum: 'hypixel' } })) };
+  const n = { items: many(6, () => ({ name: 'x', museum: museumNew, from: { museum: 'hypixel' } })) };
+  const d = watchDiff(p, n);
+  assert.equal(d.other.length, 0);
+  assert.equal(d.hypixel.length, 6);
+  assert.notEqual(d.hypixel[0].category, 'suspicious');
+  assert.match(d.hypixel[0].reasons[0], /перенос: donationXp → sets/);
+});
+
+test('требования: Catacombs переехал в dungeonRequires (часть и всё поле) — не пропажа; без dungeonRequires — подозрительно', () => {
+  const mk = (req, dreq) => ({ name: 'x', requires: req, ...(dreq ? { dungeonRequires: dreq } : {}), from: { requires: 'hypixel', dungeonRequires: 'hypixel' } });
+  const p = { items: { ...many(5, () => mk([combat16, cata(10)])), W1: mk([cata(9)]), W2: mk([cata(9)]), W3: mk([cata(9)]), W4: mk([cata(9)]), W5: mk([cata(9)]) } };
+  const n = { items: { ...many(5, () => mk([combat16], [cata(10)])), W1: mk(null, [cata(9)]), W2: mk(null, [cata(9)]), W3: mk(null, [cata(9)]), W4: mk(null, [cata(9)]), W5: mk(null, [cata(9)]) } };
+  const d = watchDiff(p, n);
+  assert.equal(d.other.length, 0, d.other.map(c => c.reasons).join('; '));
+  assert.equal(d.hypixel.length, 10);
+  const part = d.hypixel.find(c => c.id === 'I0'), whole = d.hypixel.find(c => c.id === 'W1');
+  assert.deepEqual(part.reasons, ['перенос: «Catacombs 10» → требования в Dungeons']);
+  assert.deepEqual(whole.reasons, ['перенос: требования → требования в Dungeons']);
+  assert.equal(whole.category, 'critical', 'смысл требования изменился: только в Dungeons');
+  // то же без dungeonRequires: настоящая массовая потеря
+  const lost = { items: { ...many(5, () => mk([combat16])), W1: mk(null), W2: mk(null), W3: mk(null), W4: mk(null), W5: mk(null) } };
+  const dl = watchDiff(p, lost);
+  assert.equal(dl.hypixel.length, 0);
+  assert.ok(dl.other.every(c => c.category === 'suspicious'));
+  assert.match(dl.other.find(c => c.id === 'I0').reasons[0], /сразу у 5 вещей пропало: «Catacombs 10»/);
+  assert.match(dl.other.find(c => c.id === 'W1').reasons[0], /сразу у 5 вещей пропало: «Catacombs 9»/);
+});
+
+test('переезд — только объекты и списки: совпавшее число в другом поле не спасает пропажу', () => {
+  const c = { field: 'stats', before: { strength: 5 }, after: null };
+  const ops = diffValue(c.before, c.after, { field: 'stats' });
+  assert.equal(movedOps(c, ops, { stats: null, npcSell: 5, gameStage: 'strength' }).size, 0);
+  assert.equal(classify(c, ops, movedOps(c, ops, { npcSell: 5 })).category, 'suspicious');
+  // служебные поля карточки (from, labels, sources) — не место переезда
+  const r = { field: 'requires', before: [cata(9)], after: null };
+  const rops = diffValue(r.before, r.after, { field: 'requires' });
+  assert.equal(movedOps(r, rops, { labels: { req: [cata(9)] }, sources: [cata(9)] }).size, 0);
+  assert.equal(movedOps(r, rops, { dungeonRequires: [cata(9)] }).size, 1);
+});
+
+test('одна группа — одна и та же правка у многих вещей без учёта чисел', () => {
+  const mk = (id, n) => ({ id, name: id, field: 'requires', from: 'hypixel', before: [combat16, cata(n)], after: [combat16] });
+  const list = [mk('A', 10), mk('B', 14), { ...mk('C', 10), field: 'effects', before: ['Deals +10 damage.'], after: ['Deals +12 damage.'] }];
+  annotate(list, { cardOf: id => ({ dungeonRequires: [cata(id === 'A' ? 10 : 14)] }) });
+  assert.equal(groupKey(list[0]), groupKey(list[1]));
+  assert.notEqual(groupKey(list[0]), groupKey(list[2]));
+});
+
+test('NEU 24.12: «❣ Requires…» после статов не обрывает описание; значок Fragged (U+E068) — слово, а не повтор', () => {
+  const arrow = loreBlocks(['§7Damage: §c+40', '§7Crit Chance: §c+10%', '', '§c❣ Requires §aCombat Skill 25§c.', '§8Stats added when shot!', '§5§lEPIC ARROW']);
+  assert.deepEqual(arrow.effects, ['Stats added when shot!']);
+  assert.equal(arrow.stats.damage, 40);
+  // требование после текста по-прежнему конец блока
+  assert.deepEqual(loreBlocks(['§7Some text.', '§c❣ Requires §aCombat Skill 25§c.', '§7Other text.', '§5§lEPIC']).effects, ['Some text.']);
+  const skin = loreBlocks(['§7This skin can be applied to §6Reaper', '§6Mask§7 and §6\uE068 Reaper Mask§7.', '', '§9§lRARE COSMETIC']);
+  assert.deepEqual(skin.effects, ['This skin can be applied to Reaper Mask and Fragged Reaper Mask.']);
+  assert.equal(doubledPhrase(skin.effects[0]), null);
+});
+
+test('заготовки лора питомцев NEU, которые были и раньше, — не «битый текст»; новая заготовка — битый', () => {
+  // Megalodon 0.28 (MEGALODON;4): Magic Find ушёл из статов, перки переписаны — заготовки те же
+  const before = ['Fishing Pet', 'Strength: +{STRENGTH} Ferocity: +{FEROCITY} Magic Find: +{MAGIC_FIND} Fishing Speed: +{FISHING_SPEED}', 'Blood Scent Deal up to +{0}% Damage based on the enemy\'s missing health'];
+  const after = ['Fishing Pet', 'Strength: +{STRENGTH} Ferocity: +{FEROCITY} Fishing Speed: +{FISHING_SPEED}', 'Blood Scent Grants +{1} Magic Find on Sharks.'];
+  assert.notEqual(classify({ field: 'effects', before, after }).category, 'suspicious');
+  const broken = classify({ field: 'effects', before, after: [...after, 'Grants +{INTELLIGENCE} Intelligence.'] });
+  assert.equal(broken.category, 'suspicious');
+  assert.match(broken.reasons[0], /битый текст/);
+  assert.equal(classify({ field: 'effects', before: ['Deals +5 damage.'], after: ['Deals +undefined damage.'] }).category, 'suspicious');
+});
