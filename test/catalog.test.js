@@ -192,7 +192,8 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   const n = { items: new Map([
     neuItem('TITANIUM_ORE', 'Titanium', { rarity: 'RARE' }), neuItem('ROUGH_RUBY_GEM', 'Rough Ruby Gemstone', { rarity: 'COMMON' }),
     neuItem('RECOMBOBULATOR_3000', 'Recombobulator 3000', { rarity: 'LEGENDARY' }), neuItem('HOLLOW_WAND', 'Hollow Wand', { rarity: 'LEGENDARY' }),
-    neuItem('WATCHER_EYE', 'Watcher Eye', { rarity: 'EPIC' }), neuItem('GRIFFIN_FEATHER', 'Griffin Feather', { rarity: 'RARE' }),
+    // вымышленная вещь: у настоящей Watcher Eye есть факт «не выдаётся игрокам» (вики Admin-only, Exclusive Items), этапа у неё нет
+    neuItem('TEST_WATCHER_DROP', 'Test Watcher Drop', { rarity: 'EPIC' }), neuItem('GRIFFIN_FEATHER', 'Griffin Feather', { rarity: 'RARE' }),
     neuItem('GREEN_CANDY', 'Green Candy', { rarity: 'UNCOMMON' }),
     neuItem('REVENANT_FLESH', 'Revenant Flesh', { rarity: 'UNCOMMON' }),
     neuItem('REVENANT_GENERATOR_1', 'Revenant Minion I', { rarity: 'RARE', recipe: { A1: 'REVENANT_FLESH:80' } }),
@@ -201,7 +202,7 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   ]), constants: { leveling: { slayer_xp: { zombie: [5, 15, 200, 1000, 5000] } } } };
   const h = { items: [{ id: 'INK_SACK:2', name: 'Cactus Green', tier: 'COMMON' }] };
   const wiki = {
-    mob_drops: [{ json: JSON.stringify({ source: 'Watcher', drops: [{ name: 'Watcher Eye', chance: ['5%'] }] }) }],
+    mob_drops: [{ json: JSON.stringify({ source: 'Watcher', drops: [{ name: 'Test Watcher Drop', chance: ['5%'] }] }) }],
     mob_stats: [{ mob: 'Watcher', spawn_location: 'The Catacombs - Floor VII' }],
     catacombs_loot: [{ entry: 'Recombobulator 3000', json: JSON.stringify({ floor: '1', chest: 'Bedrock', cost: '1,000,000', average_chance_no_bonuses: '0.1%' }) }],
     locations: {
@@ -235,7 +236,7 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   assert.equal(c.sources['kuudra_chest:HOLLOW_WAND'].where, 'kuudra:burning');
   assert.deepEqual(c.items.HOLLOW_WAND.labels.branch, ['combat'], 'сундук Kuudra — не Dungeons');
   assert.ok(c.edges.some(e => e.from === 'floor:F7' && e.type === 'spawns'), 'моб вики привязан к этажу');
-  assert.equal(c.items.WATCHER_EYE.labels.stage.from, 'late', 'этап дропа — по этажу F7');
+  assert.equal(c.items.TEST_WATCHER_DROP.labels.stage.from, 'late', 'этап дропа — по этажу F7');
   const ti = c.sources['found:TITANIUM_ORE'];
   assert.equal(ti.where, 'crystal_hollows');
   assert.deepEqual(ti.req, ['skill:mining:12', 'hotm:4']);

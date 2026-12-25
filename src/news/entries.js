@@ -37,6 +37,17 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-25-ways', date: '2026-12-25', kind: 'better', title: 'Вики: как добыть редкие вещи',
+    items: [
+      'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',
+      'У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.',
+    ],
+  },
+  {
+    id: '2026-12-25-fragged', date: '2026-12-25', kind: 'fix', title: 'Гайды Slayer: одна карточка на вещь',
+    items: ['В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.'],
+  },
+  {
     id: '2026-12-25-chain', date: '2026-12-25', kind: 'fix', title: 'Без рынка — по цепочке крафтов',
     items: [
       'На Ironman, Stranded и Bingo [план](roadmap) начинает со ступени, из которой крафтят следующую.',

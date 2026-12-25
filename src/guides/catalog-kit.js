@@ -181,7 +181,14 @@ export function stagesView(ctx, ids, { here = null, hereLabel = '', kinds = ['we
   const cat = ctx.catalog;
   if (!cat) return null;
   const units = new Map();
-  for (const id of new Set(ids)) {
+  const all = new Set(ids);
+  for (const id of all) {
+    // STARRED_X (Fragged) зовётся так же, как X, и считается той же вещью (guides/index.js, has):
+    // если X в списке и сам попадает в путь (есть этап, подходящий вид), второй раз не показываем
+    if (typeof id === 'string' && id.startsWith('STARRED_') && all.has(id.slice(8))) {
+      const b = card(cat, id.slice(8));
+      if (b && S(b.labels?.stage?.from) >= 0 && kinds.includes(b.kind)) continue;
+    }
     const c = card(cat, id);
     const st = c?.labels?.stage?.from;
     if (!c || S(st) < 0 || !kinds.includes(c.kind)) continue;
