@@ -202,10 +202,18 @@ export function tuningPlan(member, kit) {
     const hAltGain = g({ [hOther]: points }).ehp;
     const hpNote = tx`${NAME[hOther]} дал бы только +${pctTxt(hAltGain)} EHP: при твоих ${num(none.stats.defense)} Defense и ${num(none.stats.health)} Health очко в ${NAME[hMain]} выгоднее.`;
 
-    // Баланс: половина в урон, половина в живучесть
-    const half = Math.floor(points / 2);
-    const bd = greedy(evalA, {}, half, dKeys, 'dmg');
-    const bAlloc = greedy(evalA, bd.alloc, points - half + bd.left, HP_KEYS, 'ehp').alloc;
+    // Баланс: около половины в урон и половины в живучесть. Ступень Attack Speed может требовать чуть больше половины
+    // (61 очко из 120), поэтому пробуем долю урона от 40 до 60%
+    const dFull = Math.max(g(dAlloc).dmg, 1e-9), hFull = Math.max(g(h).ehp, 1e-9);
+    let bAlloc = null, bScore = -Infinity;
+    for (let b = Math.round(points * 0.4); b <= Math.round(points * 0.6); b++) {
+      const bd = greedy(evalA, {}, b, dKeys, 'dmg');
+      const alloc = greedy(evalA, bd.alloc, points - b + bd.left, HP_KEYS, 'ehp').alloc;
+      const r = g(alloc);
+      // берём долю, где слабая сторона сильнее всего (обе примерно на половине пути), при равенстве — ближе к половине
+      const score = Math.min(r.dmg / dFull, r.ehp / hFull) - Math.abs(b - points / 2) * 1e-6;
+      if (score > bScore) { bScore = score; bAlloc = alloc; }
+    }
 
     const layouts = {
       dmg: mk(dAlloc, dmgNote),
