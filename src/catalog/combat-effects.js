@@ -4,7 +4,7 @@
 //
 // Прибавка — запись с готовыми числами: { name, vs?, with?, weapon?, place?, attacked? — когда действует; stats?, pct?, boost?, add?, times?, others?, taken?,
 // crit?, half?, cap?, derive?, petStats?, undeadArmor? — что даёт } (поля описаны в armor-facts.json → combat._about). Средние (раз в N ударов, доля времени) уже посчитаны.
-// Складывает прибавки applyEffects (calc/stats.js), урон считает calc/damage.js.
+// fight: true — копится или срабатывает только в бою (стаки, доля времени): в лист статов не идёт. Складывает прибавки applyEffects (calc/stats.js), урон считает calc/damage.js.
 import ENCH from './data/gear-enchant-facts.json' with { type: 'json' };
 import ARMOR from './data/armor-facts.json' with { type: 'json' };
 import PETS from './data/pet-facts.json' with { type: 'json' };
@@ -35,7 +35,7 @@ export const mobTypeOf = word => MOB_WORD[String(word || '').toLowerCase()] || n
 
 // ---------- Сеты и части ----------
 
-/** Прибавка с посчитанными средними: за каждую часть (n), раз в every ударов, share времени (fight — такая среднюю даёт только в бою, в лист статов не идёт) */
+/** Прибавка с посчитанными средними: за каждую часть (n), раз в every ударов, share времени */
 function effect({ src, need, from, perPiece, set, ids, all, every = 1, share = 1, ...e }, n = 1) {
   const k = (perPiece ? n : 1) * share;
   return { ...e, ...(share < 1 ? { fight: true } : {}), ...(e.stats ? { stats: scale(e.stats, k) } : {}), ...(e.add ? { add: e.add * k / every } : {}) };
@@ -47,7 +47,7 @@ function stackEffect(family, worn) {
   if (own.length < 2) return [];
   const s = F.stacks[family], tier = Math.min(...own.map(m => KUUDRA_TIERS.findIndex(t => t.prefix === (m[1] || ''))));
   const { stats, add } = s.each[KUUDRA_TIERS[tier].key];
-  return [{ name: s.name, with: s.with, ...(stats ? { stats: scale(stats, s.max) } : {}), ...(add ? { add: (Array.isArray(add) ? add[own.length - 2] : add) * s.max } : {}) }];
+  return [{ name: s.name, with: s.with, fight: true, ...(stats ? { stats: scale(stats, s.max) } : {}), ...(add ? { add: (Array.isArray(add) ? add[own.length - 2] : add) * s.max } : {}) }];
 }
 
 /** Прибавки надетых вещей (броня или снаряжение): бонусы сетов и отдельных частей */
@@ -110,7 +110,7 @@ const digits = (n, cap) => (n > 0 ? String(Math.floor(Math.min(n, cap))).length 
 /** Прибавки перков питомца; owner — игрок (банк кооператива для Legendary Treasure) */
 export function petEffects(pet, petnums, owner = {}) {
   return perksOf(pet, petnums).filter(p => !p.perDigit && !p.heldStats).map(({ perk, stacks = 1, bank, max, ...e }) => ({
-    name: perk, ...e, ...(e.stats ? { stats: scale(e.stats, stacks) } : {}), ...(bank ? { add: Math.min(Math.floor((owner?.bank || 0) / 1e6) * bank, max) } : {}),
+    name: perk, ...e, ...(stacks > 1 ? { fight: true } : {}), ...(e.stats ? { stats: scale(e.stats, stacks) } : {}), ...(bank ? { add: Math.min(Math.floor((owner?.bank || 0) / 1e6) * bank, max) } : {}),
   }));
 }
 

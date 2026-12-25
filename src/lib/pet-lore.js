@@ -4,8 +4,11 @@ import { tx } from '../../i18n/msg.js';
 const TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 const fmt = v => (Math.round(v * 10) / 10).toString();
 
-/** Редкость питомца в бою: Tier Boost поднимает её на ступень */
-export const petTier = pet => (pet?.heldItem === 'PET_ITEM_TIER_BOOST' ? TIERS[Math.min(TIERS.indexOf(pet.tier) + 1, TIERS.length - 1)] : pet?.tier);
+/** Редкость питомца в бою: Tier Boost поднимает её на ступень, до Mythic — только у Bingo (вики, Tier Boost) */
+export function petTier(pet) {
+  const i = TIERS.indexOf(pet?.tier), top = pet?.type === 'BINGO' ? 5 : 4;
+  return pet?.heldItem === 'PET_ITEM_TIER_BOOST' && i >= 0 && i < top ? TIERS[i + 1] : pet?.tier;
+}
 
 // Драконы (Golden, Jade, Rose): до 100 уровня это яйцо без статов и перков (вики, Golden Dragon Pet), дальше числа растут с 101 по 200 — NEU stats_levelling_curve «101:200:1»
 const curveOf = table => { const [from, to] = String(table?.stats_levelling_curve || '').split(':').map(Number); return to > from ? { from, to } : null; };

@@ -33,7 +33,7 @@ test('Golden Dragon: уровни 101–200, до них — яйцо без ч�
   assert.equal(petNumbers(table, 200).statNums.STRENGTH, 50);
 });
 
-test('Tier Boost поднимает редкость питомца', () => {
-  assert.equal(petTier({ tier: 'EPIC', heldItem: 'PET_ITEM_TIER_BOOST' }), 'LEGENDARY');
-  assert.equal(petTier({ tier: 'EPIC' }), 'EPIC');
+test('Tier Boost поднимает редкость питомца, но до Mythic — только у Bingo (вики, Tier Boost)', () => {
+  const boosted = (type, tier) => petTier({ type, tier, heldItem: 'PET_ITEM_TIER_BOOST' });
+  assert.deepEqual([boosted('TIGER', 'EPIC'), boosted('TIGER', 'LEGENDARY'), boosted('BINGO', 'LEGENDARY'), petTier({ type: 'TIGER', tier: 'EPIC' })], ['LEGENDARY', 'LEGENDARY', 'MYTHIC', 'EPIC']);
 });

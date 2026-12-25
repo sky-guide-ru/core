@@ -408,7 +408,7 @@ export function statSheet(member, o = {}) {
       add(bonuses.get(key).stats, stats);
     },
   });
-  for (const [key, b] of bonuses) push(key, b.label, b.stats);
+  for (const [key, b] of bonuses) push(key, b.label, Object.fromEntries(Object.entries(b.stats).filter(([, v]) => v)));
   const total = round(raw);
   const capped = {};
   for (const [k, cap] of Object.entries(CAPS)) if (total[k] > cap) { capped[k] = total[k]; total[k] = cap; }

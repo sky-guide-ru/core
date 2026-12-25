@@ -5,7 +5,7 @@ import { meleeHit, expectedHit, enchantBonus, ehp } from './damage.js';
 import { buildUpgrades } from '../lib/acc-upgrades.js';
 import { ACCESSORY_POWER_FACTS } from '../catalog/armor.js';
 
-import { itemType, MELEE, buildKit, bestKit, kitHit, kitText } from './kit.js';
+import { itemType, MELEE, buildKit, bestKit, comboStats, kitHit, kitText } from './kit.js';
 import { dungeonLoadout } from '../advisor/lib/loadouts.js';
 import { itemAccess } from './item-access.js';
 import { tx } from '../../i18n/msg.js';
@@ -174,8 +174,9 @@ export function combatKitView(member, neu) {
     const r = bestKit(kit, GENERIC_TARGET);
     const b = r.best;
     if (!b) return null;
-    const { mods, ...st } = b.stats;
-    const hit = kitHit(kit, b.stats, b.weapon);
+    // Статы и удар — как в меню игры с этим набором: стаки и прочее, что копится в бою, помогают выбрать набор, но сюда не идут
+    const st = comboStats(kit, b.armor, b.equip, b.pet, b.weapon), { mods, ...world } = st;
+    const hit = kitHit(kit, st, b.weapon);
     const sv = r.saved[0];
     const loadout = sv?.loadout?.name && sv.armor === b.armor && sv.f.dps >= b.f.dps * 0.85 ? sv.loadout.name : null;
     // EHP в данже: данж-сет (по частям Wither) со снаряжением и питомцем боевого набора
@@ -192,7 +193,7 @@ export function combatKitView(member, neu) {
       set: b.armor?.set || null,
       loadout,
       worn: !!b.armor?.equipped,
-      world: round(st),
+      world: round(world),
       ehp: { world: ehp(st.health, st.defense, st.true_defense) },
       weapon: { id: b.weapon.id, name: b.weapon.name, hit },
       dungeonEhp,

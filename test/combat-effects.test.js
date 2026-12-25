@@ -9,6 +9,8 @@ import { enchantBonus, enchantProc } from '../src/calc/damage.js';
 import { weaponTypeBonus, weaponEffects, wornGear, comboStats, fight, bestKit, buildKit, verdict } from '../src/calc/kit.js';
 import { slayerPlan } from '../src/calc/slayer-ready.js';
 import { upgradeHints } from '../src/calc/kit-detail.js';
+import { makeCtx } from '../src/advisor/lib/util.js';
+import { neu as loaded } from '../src/neu.js';
 
 const NEU = JSON.parse(fs.readFileSync(new URL('./fixtures/neu-combat.json', import.meta.url)));
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);
@@ -114,6 +116,9 @@ test('лист статов: постоянные бонусы входят, а 
   const m = (id, extra = {}) => ({ dungeons: { catacombs: { level: 30 } }, inv: { armor: ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `${id}_${s}`, lore, ...extra })) } });
   near(statSheet(m('SUPERIOR_DRAGON')).total.strength, 420);
   near(statSheet(m('REAPER')).total.strength, 400, 1e-9);
+  // Dominus: 10 Ferocity копятся ударами — в бою есть, в листе и в меню игры нет
+  const sword = { id: 'X', lore: ['§7Damage: §c+100', '§6§lLEGENDARY SWORD'] };
+  assert.equal(statSheet(m('BURNING_CRIMSON'), { weapon: sword }).total.ferocity, 0);
   const ancient = statSheet(m('NONE', { reforge: 'ancient' }), { neu: { reforgestones: NEU.reforgestones } });
   near(ancient.total.crit_damage, 50 + 4 * 30);
   assert.ok(ancient.sources.some(s => s.key === 'bonus:Ancient' && s.stats.crit_damage === 120));
@@ -192,4 +197,16 @@ test('надетое целиком: статы частей и бонусы; б
   const kit = buildKit(fighter([weapon('ASPECT_OF_THE_DRAGON')], { armor: gear('REAPER', ['§7Strength: §c+10']) }), neu);
   const dps = types => bestKit(kit, { hp: 1e6, dps: 1, types }).best.f.dps;
   assert.ok(dps(['ender']) < dps(['undead']) * 0.01, 'Reaper Armor: не Undead — 1% урона');
+});
+
+test('«Что делать», советы и гайд считают бой по одним данным: контекст без констант берёт загруженные', t => {
+  const was = { constants: loaded.constants, items: loaded.items };
+  t.after(() => Object.assign(loaded, was));
+  Object.assign(loaded, { constants: neu, items: new Map([['TERMINATOR', { lore: NEU.weapons.TERMINATOR }]]) });
+  const m = fighter([weapon('ATOMSPLIT_KATANA')], { armor: gear('NONE', ['§7Health: §a+300']).map(it => ({ ...it, reforge: 'ancient' })), pets: [{ type: 'ENDER_DRAGON', tier: 'LEGENDARY', level: 100, active: true, uid: 'd' }] });
+  const [page, advice] = [{ price: () => 0 }, { constants: neu, items: loaded.items }].map(o => makeCtx(m, null, null, o));
+  const best = ctx => slayerPlan(m, 'enderman', ctx.kit(), []).tiers[3].best;
+  assert.deepEqual(page.power.world, advice.power.world);
+  near(best(page).f.dps, best(advice).f.dps);
+  assert.ok(best(page).stats.crit_damage > 50 + 50 + 4 * 40, 'питомец +50 и Ancient +40 за часть учтены и на странице плана');
 });
