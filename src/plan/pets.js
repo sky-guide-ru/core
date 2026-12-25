@@ -22,6 +22,8 @@ const ladderPets = () => { const out = {}; for (const [activity, list] of Object
 
 // имя NPC из справочника (PESTHUNTER_PHILLIP → Pesthunter Phillip), а не сырой id
 const npcName = id => String(getCatalog()?.nodes?.[`npc:${id}_NPC`]?.title || getCatalog()?.nodes?.[`npc:${id}`]?.title || id.toLowerCase().replace(/(^|_)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase())).replace(/ \(NPC\)$/, '');
+// имя моба из справочника (SLUG_CREATURE → Slug), а не сырой id
+const mobName = id => String(getCatalog()?.nodes?.[`mob:${id}`]?.title || id.replace(/_(MONSTER|BOSS|MINIBOSS|SC|CREATURE)$/, '').toLowerCase().replace(/(^|_)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase()));
 export const petId = (type, tier) => `item:${type};${tier}`; // питомец справочника: вещь «ТИП;редкость»
 
 export function petGoals() {
@@ -30,7 +32,7 @@ export function petGoals() {
     const w = WIKI_PET[type];
     const p = { ...p0, ...(w?.coll ? { coll: w.coll && { ...w.coll, req: `${w.how}` } } : {}), ...(w?.slayer ? { slayer: w.slayer } : {}) };
     const id = petId(type, p.tier);
-    const how = p.coll ? tx`крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? tx`крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? tx`сундук ${p.floor}` : p.mob && !/^WIKI_/.test(p.mob) ? tx`дроп с ${p.mob.replace(/_(MONSTER|BOSS|MINIBOSS|SC)$/, '').toLowerCase().replace(/(^|_)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase())}` : p.npc ? tx`магазин NPC ${npcName(p.npc)}` : w?.how || null;
+    const how = p.coll ? tx`крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? tx`крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? tx`сундук ${p.floor}` : p.mob && !/^WIKI_/.test(p.mob) ? tx`дроп с ${mobName(p.mob)}` : p.npc ? tx`магазин NPC ${npcName(p.npc)}` : w?.how || null;
     milestones[id] = { title: `${p.name} Pet`, titleEn: `${p.name} Pet`, branch: BRANCH[p.activity] || 'taming', stage: STAGE[p.stage] || 'mid', check: { pet: type }, ...(p.icon ? { icon: p.icon } : {}), ...(w?.verified === false ? { verified: false } : {}), note: tx`${p.petWhy ? tx`${p.petWhy[0].toUpperCase() + p.petWhy.slice(1)}. ` : ''}${how ? (p.kat ? tx`Как получить: ${how}; редкость поднимает Kat` : tx`Как получить: ${how}`) : p.kat ? 'Редкость поднимает Kat' : ''}`, pet: type };
     const needs = [];
     if (p.coll) needs.push(`collection:${p.coll.id}:${p.coll.tier}`);

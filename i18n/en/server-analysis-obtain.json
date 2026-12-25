@@ -170,8 +170,11 @@
  "Где: свой остров.": "Where: your own island.",
  "Где: {0} — в режиме {1} туда не попасть.": "Where: {0} — {1} mode can't go there.",
  "В режиме {0} этого моба не встретить.": "This mob can't be found in {0} mode.",
- " Нужен житель {0}-го уровня.": " Needs a level {0} villager.",
  "Только на профиле Stranded: по вики житель (Villager) своего острова даёт {0} за {1}, а по данным NEU — {2}. Проверь в меню обменов.{3}": "Stranded profiles only: the wiki says a Villager on your island gives {0} for {1}, but NEU data says {2}. Check the trade menu.{3}",
  "Только на профиле Stranded: обмен у жителя (Villager) своего острова на {0}.{1}{2}": "Stranded profiles only: trade with a Villager on your island for {0}.{1}{2}",
- " По вики житель даёт сразу {0} — проверь в меню обменов.": " The wiki says the villager gives {0} right away — check the trade menu."
+ " По вики житель даёт сразу {0} — проверь в меню обменов.": " The wiki says the villager gives {0} right away — check the trade menu.",
+ " Этот обмен наверняка есть у первого вылеченного жителя, но если он погибнет, у следующего его может не быть.": " The first villager you cure is sure to have this trade, but if it dies, the next one may not.",
+ " Обмен бывает не у каждого жителя и появляется с {0}-го уровня{1}.": " Not every villager has this trade, and it appears from level {0}{1}.",
+ " (после {0} Emerald в обменах с ним)": " (after {0} Emerald traded with that villager)",
+ " Обмен бывает не у каждого жителя.": " Not every villager has this trade."
 }

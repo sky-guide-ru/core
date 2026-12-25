@@ -14,12 +14,18 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-where', date: '2026-12-25', kind: 'better', title: '«Где взять» для редких вещей',
+    items: [
+      "В [плане](roadmap) у вещей Dark Auction, Garden, Rift и Shen's Auction назван способ из [вики](wiki).",
+    ],
+  },
+  {
     id: '2026-12-25-kat-start', date: '2026-12-25', kind: 'better', title: 'Kat: с какой редкости начать',
     items: [
       'Ступени Kat в [вики](wiki): цена каждой, время ожидания и что уже есть в запасах.',
       'Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.',
       'Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.',
-      'Megalodon начинается с Common от Great White Shark, Guardian — с Superpairs.',
+      'Путь начинается с самой вероятной редкости: Megalodon — с Common от Great White Shark.',
     ],
   },
   {
@@ -28,7 +34,7 @@ export const NEWS = [
       'Cobblestone, Coal, Leather и другие вещи коллекций в [вики](wiki) — со своего острова.',
       'Мобы и NPC — на своём острове: Soul of the Alpha в Birch Forest Biome, Maddox — через Island NPCs.',
       'Обмен у жителей назван раньше крафта: Desert Island — за 25 Emerald, без Cactus V.',
-      'Путь Kat начинается с самой вероятной редкости, а материал, которого не добыть, назван первым.',
+      'Обмены бывают не у каждого жителя: уровень показывает, с какого они появляются.',
     ],
   },
   {

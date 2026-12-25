@@ -29,8 +29,9 @@ import { buildArmorSet } from './armor-set.js';
 import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
 import { SLAYER_KEY_BY_BOSS, SLAYER_GUIDE_BY_KEY } from '../catalog/bosses.js';
 import { indexFromCatalog, chanceRu } from '../catalog/obtain-index.js';
+import { dropRemoved, katCost } from '../catalog/neu-fixes.js';
 import { getCatalog } from '../plan/catalog-link.js';
-import { placeClosed, npcMenu, sourcesFor, eventOf, sourceOpen, spawnOf } from '../catalog/modes.js';
+import { placeClosed, npcMenu, sourcesFor, eventOf, sourceOpen, spawnOf, villagerLevelEmeralds } from '../catalog/modes.js';
 import { obtainHint } from '../lib/npc-shop.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
@@ -92,9 +93,15 @@ export function indexNeu(items) {
       } else if (r.type === 'drops') {
         for (const d of [...(r.drops || []), ...(r.drops || []).flatMap(x => x.alternatives || [])]) {
           const did = parseCount(d.id).id;
+          // дропа больше нет в игре, а NEU его держит (справочник, drop-facts removed): Megalodon с 0.28 не падает с Tiger Shark
+          if (dropRemoved(did, it.id)) continue;
           push(idx.drops, did, { mob: it.id, name: strip(r.name) || it.name, level: r.level || null, chance: chanceRu(d.chance), panorama: r.panorama || null, coins: r.coins || 0, amount: dropAmount(d) || wikiDropAmount(it, items.get(did)?.name), chest: chestNote(d.extra)?.chest || (BOSS_FLOOR[it.id] >= 5 && chestNote(d.extra) ? 'Bedrock Chest' : null) });
         }
-      } else if (r.type === 'katgrade') push(idx.kat, r.output, { input: parseCount(r.input).id, coins: r.coins || 0, time: r.time || 0, items: (r.items || []).map(parseCount) });
+      } else if (r.type === 'katgrade') {
+        // цена у Kat по вики, где NEU отстаёт (справочник, pet-facts katCosts) — та же, что у способа Kat в справочнике
+        const k = katCost(r.output, { coins: r.coins || 0, items: (r.items || []).map(parseCount), duration: r.time || 0 });
+        push(idx.kat, r.output, { input: parseCount(r.input).id, coins: k.coins, time: k.duration, items: k.items });
+      }
       else if (r.type === 'trade') {
         const res = parseCount(r.result);
         push(idx.trade, res.id, { npc: /_NPC$/.test(it.id) ? it.id : null, cost: [parseCount(r.cost)], count: res.count || 1 });
@@ -529,8 +536,14 @@ function whereRu(n, items) {
 function startHint(x, ctx, mode) {
   const da = (ctx.darkAuction ?? !ctx.noMarket) ? darkAuctionOf(x) : null;
   if (da) return da.darker ? tx`Dark Auction при мэре Scorpius, ставка от ${fmtCoins(da.minBid)}` : tx`Dark Auction, ставка от ${fmtCoins(da.minBid)}`;
-  // способ из фактов, сверенный и для Stranded (h.fact: Megalodon — Fishing Festival там есть, Kat — через Island NPCs), — тоже
-  if (onIsland(mode)) { const h = obtainHint(ctx.items, x, { gameMode: mode.gm, cat: mode.cat }); return h.kind === 'drop' || h.kind === 'shop' || h.fact ? h.text : null; }
+  // способ из фактов, сверенный и для Stranded (h.fact: Megalodon — Fishing Festival там есть, Kat — через Island NPCs), — тоже.
+  // Редкость выше Common под сомнением 0.28 (по вики Stranded падала, а с 0.28 питомец падает только Common) — не старт: путь тогда
+  // начинается с Common с той же оговоркой, а не с Epic, который сайт сам называет сомнительным (Ghoul Legendary)
+  if (onIsland(mode)) {
+    const h = obtainHint(ctx.items, x, { gameMode: mode.gm, cat: mode.cat });
+    if (h.unsure && !/;0$/.test(x)) return null;
+    return h.kind === 'drop' || h.kind === 'shop' || h.fact ? h.text : null;
+  }
   // факт — текст без места (Diana есть не везде): на Stranded ему не верим, а если режим закрыл другие способы вещи — тоже
   const cat = mode?.cat || getCatalog();
   if (!cat?.sources) return null;
@@ -904,7 +917,12 @@ export function buildObtainGuide(id, ctx) {
   const pet = id.includes(';') ? id.split(';')[0] : null;
   const wikiTrades = R && pet ? PET_RARITY.flatMap((rar, k) => `${pet};${k}` === id ? [] : (idx.trade.get(`${pet};${k}`) || []).filter(t => t.wikiRarity === R).map(t => ({ ...t, neu: rar }))) : [];
   const villager = (r, wiki) => {
-    const lvl = r.level > 1 ? tx` Нужен житель ${r.level}-го уровня.` : '';
+    // уровень в таблице вики — с какого обмен может появиться, а не «у каждого жителя этого уровня» (вики Stranded/Trades/With_Emeralds);
+    // житель растёт от Emerald в обменах с ним (вики Stranded#Villager_Leveling, справочник: villagerTrades levelEmeralds)
+    const em = r.level > 1 ? villagerLevelEmeralds(r.level) : null;
+    const lvl = r.first ? ' Этот обмен наверняка есть у первого вылеченного жителя, но если он погибнет, у следующего его может не быть.'
+      : r.level > 1 ? tx` Обмен бывает не у каждого жителя и появляется с ${r.level}-го уровня${em ? tx` (после ${fmtNum(em)} Emerald в обменах с ним)` : ''}.`
+      : ' Обмен бывает не у каждого жителя.';
     const alt = r.wikiRarity ? r.wikiRarity[0] + r.wikiRarity.slice(1).toLowerCase() : null;
     if (wiki) return tx`Только на профиле Stranded: по вики житель (Villager) своего острова даёт ${alt} за ${costLine(r.cost, items)}, а по данным NEU — ${r.neu}. Проверь в меню обменов.${lvl}`;
     return tx`Только на профиле Stranded: обмен у жителя (Villager) своего острова на ${costLine(r.cost, items)}.${lvl}${alt ? tx` По вики житель даёт сразу ${alt} — проверь в меню обменов.` : ''}`;

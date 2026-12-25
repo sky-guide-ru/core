@@ -972,9 +972,11 @@
  "Гайды Slayer: одна карточка на вещь": "Slayer guides: one card per item",
  "В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.": "In the [path by stage](guides/slayer-wolf#slayer-path), an item and its Fragged version share one card.",
  "Ступени Kat в [вики](wiki): цена каждой, время ожидания и что уже есть в запасах.": "Kat steps in the [wiki](wiki): the price of each, the wait time and what you already have in storage.",
- "Megalodon начинается с Common от Great White Shark, Guardian — с Superpairs.": "Megalodon starts from a Common from the Great White Shark, Guardian from Superpairs.",
  "Cobblestone, Coal, Leather и другие вещи коллекций в [вики](wiki) — со своего острова.": "Cobblestone, Coal, Leather and other collection items in the [wiki](wiki) come from your own island.",
  "Мобы и NPC — на своём острове: Soul of the Alpha в Birch Forest Biome, Maddox — через Island NPCs.": "Mobs and NPCs are on your own island: Soul of the Alpha in the Birch Forest Biome, Maddox via Island NPCs.",
  "Обмен у жителей назван раньше крафта: Desert Island — за 25 Emerald, без Cactus V.": "Villager trades come before crafting: Desert Island for 25 Emerald, no Cactus V needed.",
- "Путь Kat начинается с самой вероятной редкости, а материал, которого не добыть, назван первым.": "The Kat path starts from the most likely rarity, and a material you can't get is named first."
+ "«Где взять» для редких вещей": "\"Where to get\" for rare items",
+ "В [плане](roadmap) у вещей Dark Auction, Garden, Rift и Shen's Auction назван способ из [вики](wiki).": "In the [plan](roadmap), Dark Auction, Garden, Rift and Shen's Auction items name a way to get them from the [wiki](wiki).",
+ "Путь начинается с самой вероятной редкости: Megalodon — с Common от Great White Shark.": "The path starts at the most likely rarity: Megalodon as a Common from the Great White Shark.",
+ "Обмены бывают не у каждого жителя: уровень показывает, с какого они появляются.": "Not every villager offers every trade: the level shows from which villager level a trade appears."
 }

@@ -8,12 +8,14 @@
  "купить у NPC {0} (SkyBlock Menu → Island NPCs, условие: {1})": "buy from NPC {0} (SkyBlock Menu → Island NPCs, requirement: {1})",
  "обменять у NPC {0} (SkyBlock Menu → Island NPCs, условие: {1})": "trade with NPC {0} (SkyBlock Menu → Island NPCs, requirement: {1})",
  "в режиме {0} не добыть: все способы — там, куда режим не пускает": "cannot be obtained in {0} mode: all ways are in places the mode does not allow",
- " (нужен житель {0}-го уровня)": " (needs a level {0} villager)",
  "обменять у жителя (Villager) своего острова: {0}{1}{2}": "trade with a Villager on your island: {0}{1}{2}",
  "; по вики житель даёт сразу {0} — проверь в меню обменов": "; the wiki says the villager gives {0} right away — check the trade menu",
  "на своём острове: {0}": "on your own island: {0}",
  "добывается на своём острове (коллекция {0})": "gathered on your own island ({0} collection)",
  "известные места — там, куда режим {0} не пускает; на своём острове — не проверено": "known places are where {0} mode can't go; on your own island — not verified",
  "по вики Stranded падает с {0} своего острова, но с 0.28 этот питомец падает только Common — не проверено": "per the Stranded wiki it drops from {0} on your own island, but since 0.28 this pet only drops as Common — not verified",
- "вероятно, с {0} своего острова (по вики Stranded с него падал {1}, а с 0.28 этот питомец падает только Common) — не проверено": "probably from {0} on your own island (per the Stranded wiki it used to drop {1}, but since 0.28 this pet only drops as Common) — not verified"
+ "вероятно, с {0} своего острова (по вики Stranded с него падал {1}, а с 0.28 этот питомец падает только Common) — не проверено": "probably from {0} on your own island (per the Stranded wiki it used to drop {1}, but since 0.28 this pet only drops as Common) — not verified",
+ " (есть у первого вылеченного жителя)": " (the first villager you cure has it)",
+ " (бывает не у каждого жителя, с {0}-го уровня)": " (not every villager has it, from level {0})",
+ " (бывает не у каждого жителя)": " (not every villager has it)"
 }

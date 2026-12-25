@@ -312,12 +312,14 @@ test('Stranded: NPC закрытого острова и Forge не совету
 test('старт без цены: Dark Auction у Ironman, обмен у жителя на Stranded, у Bingo без Dark Auction — «не добыть»', () => {
   assert.equal(guide2('JELLYFISH;4', 'ironman', true).steps[0].text, 'Нужен питомец Jellyfish редкости Epic. Где взять: Dark Auction, ставка от 10 млн.');
   assert.equal(guide2('JELLYFISH;4', 'island', false).steps[0].text,
-    'Нужен питомец Jellyfish редкости Epic. Где взять: обменять у жителя (Villager) своего острова: Enchanted Emerald ×312 (нужен житель 5-го уровня); '
+    'Нужен питомец Jellyfish редкости Epic. Где взять: обменять у жителя (Villager) своего острова: Enchanted Emerald ×312 (бывает не у каждого жителя, с 5-го уровня); '
     + 'по вики житель даёт сразу Legendary — проверь в меню обменов. Если житель даст сразу Legendary, Kat не нужен.');
   // способ «Обмен»: уровень жителя и оговорка у Epic, а у Legendary — тот же обмен с редкостью по вики (review-gal3 С4)
   const trades = id => { setLinkCatalog(CAT2); try { return buildObtainGuide(id, { items: names2, constants: {}, buy: () => null, noMarket: true, member: { pets: [], gameMode: 'island' } }).methods.filter(m => m.kind === 'trade').map(m => m.steps.map(x => x.text).join(' ')); } finally { setLinkCatalog(null); } };
-  assert.deepEqual(trades('JELLYFISH;3'), ['Только на профиле Stranded: обмен у жителя (Villager) своего острова на 312× Enchanted Emerald. Нужен житель 5-го уровня. По вики житель даёт сразу Legendary — проверь в меню обменов.']);
-  assert.deepEqual(trades('JELLYFISH;4'), ['Только на профиле Stranded: по вики житель (Villager) своего острова даёт Legendary за 312× Enchanted Emerald, а по данным NEU — Epic. Проверь в меню обменов. Нужен житель 5-го уровня.']);
+  // уровень — с какого обмен может появиться, и сколько Emerald для этого обменять с жителем (вики Stranded: 5-й уровень — 3 000)
+  const lvl5 = 'Обмен бывает не у каждого жителя и появляется с 5-го уровня (после 3\u00a0000 Emerald в обменах с ним).';
+  assert.deepEqual(trades('JELLYFISH;3'), [`Только на профиле Stranded: обмен у жителя (Villager) своего острова на 312× Enchanted Emerald. ${lvl5} По вики житель даёт сразу Legendary — проверь в меню обменов.`]);
+  assert.deepEqual(trades('JELLYFISH;4'), [`Только на профиле Stranded: по вики житель (Villager) своего острова даёт Legendary за 312× Enchanted Emerald, а по данным NEU — Epic. Проверь в меню обменов. ${lvl5}`]);
   // у Ironman старт — Dark Auction, не житель: «Kat не нужен» не к месту
   assert.ok(!/Kat не нужен/.test(guide2('JELLYFISH;4', 'ironman', true).steps[0].text));
   // справочник: у трёх питомцев жителя редкость спорная — уровень и цена по вики, оговорка wikiRarity (review-gal2 С4)
@@ -404,4 +406,15 @@ test('справочник: цены Kat по странице питомца н
   assert.deepEqual({ coins: rock.coins, items: rock.inputs.slice(1), duration: rock.duration },
     { coins: 0, items: [{ id: 'GIANT_ANDESITE_CHUNK', count: 1 }], duration: 345600 }, 'Rock с 0.28 — только Andesite Chunk');
   assert.equal(one('SLOTH;0', 'npc_shop').req, 'Miria Milestone I');
+});
+
+test('план: питомец с дропа моба — имя моба из справочника, а не из id (Slug, а не «Slug Creature»; review-gal5 Н21)', async () => {
+  const { petGoals } = await import('../src/plan/pets.js');
+  setLinkCatalog({ items: { 'SLUG;0': { name: '[Lvl {LVL}] Slug', sources: ['d1'] } }, sources: { d1: { id: 'd1', kind: 'drop', output: 'SLUG;0', by: 'SLUG_CREATURE', chance: 0.02 } },
+    nodes: { 'mob:SLUG_CREATURE': { kind: 'mob', title: 'Slug (Pest)' } }, edges: [] });
+  try {
+    const slug = Object.entries(petGoals().milestones).find(([id]) => id.startsWith('item:SLUG;'))?.[1];
+    assert.match(slug.note, /Как получить: дроп с Slug \(Pest\); редкость поднимает Kat/, slug.note);
+    assert.doesNotMatch(slug.note, /Creature/);
+  } finally { setLinkCatalog(null); }
 });

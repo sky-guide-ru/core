@@ -139,13 +139,37 @@ export function sourceOpen(s, cat, gameMode) {
 
 /**
  * Насколько моб дропа «свой» для режима: 0 — моб самого режима (дроп со страниц Stranded вики, modes), 1 — моб обычного острова,
- * который живёт и на своём (modeAccess.<режим>.mobs), или босс Slayer, 2 — остальные. Без этого моб закрытого места с шансом
+ * который живёт и на своём (modeAccess.<режим>.mobs), моб острова, куда режим и так пускает (Slime и Slimey Slime на Private Island —
+ * вики Slime_(Private_Island), Stranded/Mobs), или босс Slayer, 2 — остальные. Без этого моб закрытого места с шансом
  * больше обгонял своего (Glacite Jewel: Glacite Caver из Glacite Mineshaft раньше Glacite Walker)
+ * @param {{ nodes?: object }} [cat] справочник — для острова моба (без него моб своего острова считается чужим)
  */
-export function nativeRank(s, gameMode) {
+export function nativeRank(s, gameMode, cat) {
   if (s?.modes) return 0;
   const a = ACCESS[profileMode(gameMode).id], sk = s?.by ? slayerOfMob(s.by) : null;
-  return a?.mobs?.ids?.includes(s?.by) || (sk && a?.slayers?.ids?.includes(sk)) ? 1 : 2;
+  // морские существа с местом «Private Island» — существа событий (Spooky Festival, Fishing Festival): не «свои», их место не остров
+  const n = cat?.nodes?.[`mob:${s?.by}`], home = n && !n.fishing && !(n.fishingXp > 0) && a?.islands?.includes(n.island || n.panorama);
+  return a?.mobs?.ids?.includes(s?.by) || (sk && a?.slayers?.ids?.includes(sk)) || home ? 1 : 2;
+}
+
+/**
+ * Насколько моб «сам приходит» в режиме (feature-facts modeAccess.<режим>.mobs, вики Stranded/Mobs): 0 — появляется сам,
+ * 1 — только вместо другого моба (Rain Slime — вместо Slime в дождь), 2 — только на поставленном блоке или из яйца
+ * (Emerald Slime — на Block of Emerald). При равном шансе «где взять» называет первым того, кто приходит сам.
+ */
+export function spawnCost(mob, gameMode) {
+  const m = ACCESS[profileMode(gameMode).id]?.mobs;
+  return m?.placed?.includes(mob) ? 2 : m?.instead?.includes(mob) ? 1 : 0;
+}
+
+/** Способ из фактов справочника (stage-facts how), который сборка ставит вещи без других способов: Megalodon Epic, Guardian Common */
+export function factWay(id, cat) {
+  return (cat?.items?.[catKey(id, cat)]?.sources || []).map(sid => cat.sources?.[sid]).find(s => s?.kind === 'obtainment' && s.from === 'facts') || null;
+}
+
+/** Сколько Emerald надо обменять с жителем Stranded, чтобы он дорос до уровня (вики Stranded#Villager_Leveling), или null */
+export function villagerLevelEmeralds(level, gameMode = 'island') {
+  return ACCESS[profileMode(gameMode).id]?.villagerTrades?.levelEmeralds?.[level] ?? null;
 }
 
 /**

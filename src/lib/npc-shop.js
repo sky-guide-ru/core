@@ -5,7 +5,7 @@ import { indexNeu, uncraft, selfRecipe, rarityOf } from '../analysis/obtain.js';
 import { chanceRu } from '../catalog/obtain-index.js';
 import { ru, tx } from '../../i18n/msg.js';
 import { fmtCoins } from '../advisor/lib/util.js';
-import { placeClosed, sourcesFor, npcMenu, spawnOf, nativeRank, doubtful } from '../catalog/modes.js';
+import { placeClosed, sourcesFor, sourceOpen, npcMenu, spawnOf, nativeRank, spawnCost, doubtful, factWay } from '../catalog/modes.js';
 import { profileMode } from './profile-mode.js';
 
 const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -83,16 +83,22 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
     }
     const shop = (idx.npc.get(id) || [])[0];
     if (shop) return { kind: 'shop', text: ru`обменять у NPC ${nameOf(items, shop.npc).replace(/ \(NPC\)$/, '')}` };
+    // способ из фактов справочника (stage-facts how), когда в NEU способа нет: Megalodon Epic — Common с Great White Shark и Kat;
+    // если режим его закрыл (Bingo: Dark Auction и Museum — feature-facts modeAccess.bingo), не называем
+    const fw = factWay(id, cat);
+    if (fw && sourceOpen(fw, cat, gameMode)) return { kind: 'other', fact: true, text: fw.text };
     return { kind: 'other', text: 'добыть самому' };
   }
   // Stranded: способы — по справочнику с учётом режима (мобы Stranded живут на своём острове, вики Stranded/Mobs). Порядок — свой:
   // коллекция острова, житель, крафт, дроп. Крафт бывает за коллекцию, которую даёт сама вещь или житель (Desert Island — Cactus V,
   // а Cactus растёт на Desert Island; Leather — коллекция, хотя крафтится из Rabbit Hide; вики Stranded/Collections)
   const got = sourcesFor(id, cat, gameMode);
-  // сначала мобы самого режима (Zombie (Stranded)), потом мобы обычных островов, которые живут и здесь, и боссы Slayer, потом прочие;
-  // среди них — с большим шансом, потом слабее (Spider раньше Voracious Spider)
+  // сначала мобы самого режима (Zombie (Stranded)), потом мобы обычных островов, которые живут и здесь, мобы Private Island и
+  // боссы Slayer, потом прочие; среди них — с большим шансом, при равном — кто приходит сам (Slime ниже Y 30 раньше Emerald Slime
+  // на Block of Emerald), потом слабее (Spider раньше Voracious Spider)
   const lvl = s => cat.nodes?.[`mob:${s.by}`]?.level ?? 999;
-  const drops = got.sources.filter(s => s.kind === 'drop').sort((a, b) => nativeRank(a, gameMode) - nativeRank(b, gameMode) || (b.chance || 0) - (a.chance || 0) || lvl(a) - lvl(b));
+  const drops = got.sources.filter(s => s.kind === 'drop').sort((a, b) => nativeRank(a, gameMode, cat) - nativeRank(b, gameMode, cat) || (b.chance || 0) - (a.chance || 0)
+    || spawnCost(a.by, gameMode) - spawnCost(b.by, gameMode) || lvl(a) - lvl(b));
   // коллекция своего острова (вики Stranded/Collections): копать, растить, рубить, ловить на своём острове — раньше дропа:
   // дроп тут бывает с мобов Spooky Festival (Pumpkin) или 1% (Carrot у Zombie), а дальше вещь всё равно растят сами.
   // Вещи Combat — с мобов, если дроп известен
@@ -106,7 +112,12 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
   const trade = got.sources.find(s => s.kind === 'trade' && s.inputs?.length && !s.by);
   // редкость спорная (вики пишет другую, чем NEU: feature-facts villagerTrades wikiRarity) — игроку оговорка, а не наша догадка
   const alt = trade?.wikiRarity ? trade.wikiRarity[0] + trade.wikiRarity.slice(1).toLowerCase() : null;
-  if (trade) return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${trade.level > 1 ? ru` (нужен житель ${trade.level}-го уровня)` : ''}${alt ? ru`; по вики житель даёт сразу ${alt} — проверь в меню обменов` : ''}` };
+  // обмен бывает не у каждого жителя: уровень в таблице вики — с какого он может появиться (вики Stranded/Trades/With_Emeralds),
+  // наверняка — только Desert Island у первого вылеченного жителя (вики Stranded; справочник: first)
+  if (trade) {
+    const lvl = trade.first ? ru` (есть у первого вылеченного жителя)` : trade.level > 1 ? ru` (бывает не у каждого жителя, с ${trade.level}-го уровня)` : ru` (бывает не у каждого жителя)`;
+    return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${lvl}${alt ? ru`; по вики житель даёт сразу ${alt} — проверь в меню обменов` : ''}` };
+  }
   if (craft) return craftHint();
   if (forge) return forgeHint();
   if (drops.length) {

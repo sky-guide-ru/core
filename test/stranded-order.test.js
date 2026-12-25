@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { obtainHint } from '../src/lib/npc-shop.js';
-import { sourcesFor, sourceOpen, doubtful, nativeRank } from '../src/catalog/modes.js';
+import { sourcesFor, sourceOpen, doubtful, nativeRank, spawnCost, villagerLevelEmeralds, placeClosed } from '../src/catalog/modes.js';
 import { buildObtainGuide, selfRecipe } from '../src/analysis/obtain.js';
 import { setCatalog as setLinkCatalog } from '../src/plan/catalog-link.js';
 import { tamingCapPlan } from '../src/analysis/pet-score.js';
@@ -43,8 +43,9 @@ const SOURCES = Object.fromEntries([
   // White Wool: покраска (Bone Meal + White Wool) — рецепт из самой себя; White Carpet — из шерсти
   src('wd', { kind: 'craft', output: 'WOOL', inputs: [{ id: 'WOOL', count: 1 }, { id: 'INK_SACK-15', count: 1 }] }),
   src('cp', { kind: 'craft', output: 'CARPET', inputs: [{ id: 'WOOL', count: 2 }] }),
-  // жители своего острова: Desert Island за 25 Emerald (1-й уровень), Claw — у жителя 2-го уровня; Claw падает и с Seer
-  src('t1', { kind: 'trade', output: 'DESERT_ISLAND', inputs: [{ id: 'EMERALD', count: 25 }], modes: ['island'], level: 1 }),
+  // жители своего острова: Desert Island за 25 Emerald (1-й уровень, наверняка у первого вылеченного жителя — first, вики Stranded),
+  // Claw — с жителя 2-го уровня, но не у каждого; Claw падает и с Seer
+  src('t1', { kind: 'trade', output: 'DESERT_ISLAND', inputs: [{ id: 'EMERALD', count: 25 }], modes: ['island'], level: 1, first: true }),
   src('t2', { kind: 'trade', output: 'CLAW', inputs: [{ id: 'EMERALD', count: 30 }], modes: ['island'], level: 2 }),
   src('c1', { kind: 'drop', output: 'CLAW', by: 'SEER_MONSTER', chance: 0.02, chanceText: '2%' }),
   // питомцы: Common — в листве чужого острова (на своём не проверено) или только в Rift (закрыт наверняка); Uncommon — у Kat
@@ -87,8 +88,12 @@ test('Stranded: своё раньше крафта — коллекция ост
   // Sand — с Desert Island, который до Cactus V даёт житель (feature-facts collections.how)
   assert.deepEqual(hint('SAND'), { kind: 'island', text: 'на своём острове: Desert Island (до Cactus V — у жителя за 25 Emerald)' });
   // житель раньше крафта (Desert Island) и раньше дропа (Claw); уровень жителя — в подсказке
-  assert.deepEqual(hint('DESERT_ISLAND'), { kind: 'shop', text: 'обменять у жителя (Villager) своего острова: Emerald ×25' });
-  assert.deepEqual(hint('CLAW'), { kind: 'shop', text: 'обменять у жителя (Villager) своего острова: Emerald ×30 (нужен житель 2-го уровня)' });
+  assert.deepEqual(hint('DESERT_ISLAND'), { kind: 'shop', text: 'обменять у жителя (Villager) своего острова: Emerald ×25 (есть у первого вылеченного жителя)' });
+  assert.deepEqual(hint('CLAW'), { kind: 'shop', text: 'обменять у жителя (Villager) своего острова: Emerald ×30 (бывает не у каждого жителя, с 2-го уровня)' });
+  // способ «Обмен» в «Как получить»: Desert Island наверняка у первого вылеченного жителя (вики Stranded), Claw — не у каждого, со 2-го уровня
+  const step = id => guide(id).methods.find(m => m.kind === 'trade').steps.map(x => x.text).join(' ');
+  assert.match(step('DESERT_ISLAND'), /Этот обмен наверняка есть у первого вылеченного жителя, но если он погибнет, у следующего его может не быть\./);
+  assert.match(step('CLAW'), /Обмен бывает не у каждого жителя и появляется с 2-го уровня \(после 50 Emerald в обменах с ним\)\./);
   // у других режимов житель Stranded не способ: крафт
   assert.equal(obtainHint(ITEMS, 'DESERT_ISLAND', { gameMode: 'ironman', cat: CAT }).kind, 'craft');
 });
@@ -118,6 +123,85 @@ test('Stranded: моб из списка мобов Stranded раньше моб
   // Glacite Mineshaft — место моба без острова: на Stranded туда не попасть (feature-facts modeAccess.zones)
   assert.equal(sourceOpen({ kind: 'drop', by: 'WIKI_CAVER' }, CAT, 'island'), false);
   assert.equal(sourceOpen({ kind: 'drop', by: 'WIKI_CAVER' }, CAT, 'ironman'), true);
+});
+
+test('Stranded: мобы своего острова и кто приходит сам — раньше (review-gal5 Н19)', async () => {
+  // моб острова, куда режим и так пускает (Slime на Private Island), — свой; морское существо с местом Private Island
+  // (Spooky Festival, Fishing Festival) — нет; без справочника — чужой
+  const cat = { nodes: { 'mob:SLIME_X': { name: 'Slime', panorama: 'dynamic' }, 'mob:SHARK_X': { name: 'Shark', panorama: 'dynamic', fishing: { areas: ['SHARK'] } },
+    'mob:REAPER_X': { name: 'Reaper', panorama: 'dynamic', fishingXp: 7800 } } };
+  assert.equal(nativeRank({ by: 'SLIME_X' }, 'island', cat), 1);
+  assert.equal(nativeRank({ by: 'SLIME_X' }, 'island'), 2);
+  assert.equal(nativeRank({ by: 'SHARK_X' }, 'island', cat), 2);
+  assert.equal(nativeRank({ by: 'REAPER_X' }, 'island', cat), 2);
+  // босс Slayer — свой: квест у Maddox через Island NPCs (feature-facts slayers)
+  assert.equal(nativeRank({ by: 'REVENANT_HORROR_4_BOSS' }, 'island'), 1);
+  // вики Stranded/Mobs: Rain Slime — только вместо Slime в дождь, Emerald Slime — только на Block of Emerald
+  assert.deepEqual(['SLIME_MONSTER', 'RAIN_SLIME_MONSTER', 'WIKI_SLIMEY_SLIME', 'EMERALD_SLIME_MONSTER'].map(m => spawnCost(m, 'island')), [0, 1, 1, 2]);
+  assert.equal(spawnCost('EMERALD_SLIME_MONSTER', 'ironman'), 0);
+  // Slimeball: шанс у всех 100% — первым Slime, который приходит сам, с условием появления
+  const ids = ['EMERALD_SLIME_MONSTER', 'RAIN_SLIME_MONSTER', 'SLIME_MONSTER'];
+  const slime = { ...CAT, items: { ...CAT.items, SLIME_BALL: { sources: ids.map(m => `sb:${m}`) } },
+    sources: { ...CAT.sources, ...Object.fromEntries(ids.map(m => [`sb:${m}`, { id: `sb:${m}`, kind: 'drop', output: 'SLIME_BALL', by: m, chance: 1, chanceText: '100%' }])) },
+    nodes: { ...CAT.nodes, 'mob:SLIME_MONSTER': { name: 'Slime', panorama: 'dynamic' }, 'mob:RAIN_SLIME_MONSTER': { name: 'Rain Slime', island: 'combat_1', panorama: 'combat_1', level: 6 },
+      'mob:EMERALD_SLIME_MONSTER': { name: 'Emerald Slime', panorama: 'mining_2', level: 4 }, 'island:combat_1': {}, 'island:mining_2': {},
+      'collection:SLIME_BALL:1': { title: 'Slimeball I', category: 'combat' } } };
+  assert.equal(hint('SLIME_BALL', slime).text, 'выпадает с Slime (ниже Y 30; 100%) и ещё 2');
+  // как добыть на своём острове (вики Stranded/Collections): Emerald, Mycelium и Sulphur (SULPHUR_ORE; SULPHUR — это Gunpowder)
+  const coll = (await import('../src/catalog/data/feature-facts.json', { with: { type: 'json' } })).default.modeAccess.island.collections;
+  for (const id of Object.keys(coll.how).filter(k => k[0] !== '$')) assert.ok(coll.ids.includes(id), id);
+  for (const id of ['EMERALD', 'MYCEL', 'SULPHUR_ORE']) assert.ok(coll.how[id], id);
+  assert.equal(coll.how.SULPHUR, undefined, 'Gunpowder — не Sulphur');
+  // житель растёт от Emerald в обменах с ним (вики Stranded#Villager_Leveling)
+  assert.deepEqual([2, 3, 4, 5].map(l => villagerLevelEmeralds(l)), [50, 450, 1500, 3000]);
+  assert.equal(villagerLevelEmeralds(1), null);
+});
+
+test('вне Stranded «где взять» называет сверенный факт справочника, а не «добыть самому» (review-gal5 Н17)', () => {
+  for (const gm of ['normal', 'ironman', 'bingo']) assert.deepEqual(obtainHint(ITEMS, 'MEG;3', { gameMode: gm, cat: CAT }), { kind: 'other', fact: true, text: MEG_HOW }, gm);
+  // место факта, которое режим закрыл (Bingo: Dark Auction и Museum — feature-facts modeAccess.bingo, obtainText), не называем
+  const fact = (id, text) => [id, { id, kind: 'obtainment', from: 'facts', output: id, count: 1, text }];
+  const cat = { ...CAT, items: { ...CAT.items, DA_PET: { sources: ['DA_PET'] }, MUSEUM_FISH: { sources: ['MUSEUM_FISH'] } },
+    sources: { ...CAT.sources, ...Object.fromEntries([fact('DA_PET', 'Dark Auction, ставка от 10M'), fact('MUSEUM_FISH', 'Museum Milestone 10')]) } };
+  const items = new Map([...ITEMS, it('DA_PET', 'Pet'), it('MUSEUM_FISH', 'Fish')]);
+  assert.equal(obtainHint(items, 'DA_PET', { gameMode: 'ironman', cat }).text, 'Dark Auction, ставка от 10M');
+  assert.equal(obtainHint(items, 'MUSEUM_FISH', { gameMode: 'normal', cat }).text, 'Museum Milestone 10');
+  for (const id of ['DA_PET', 'MUSEUM_FISH']) assert.deepEqual(obtainHint(items, id, { gameMode: 'bingo', cat }), { kind: 'other', text: 'добыть самому' }, id);
+  assert.equal(sourcesFor('MUSEUM_FISH', cat, 'island').closed, 1, 'Museum закрыт и на Stranded');
+  // только сверенный факт справочника (from facts), а не текст Hypixel без проверки
+  const hy = { ...cat, items: { ...cat.items, HY_THING: { sources: ['hy1'] } }, sources: { ...cat.sources, hy1: { id: 'hy1', kind: 'obtainment', from: 'hypixel', output: 'HY_THING', text: 'Obtained somewhere' } } };
+  assert.deepEqual(obtainHint(new Map([...items, it('HY_THING', 'Thing')]), 'HY_THING', { gameMode: 'normal', cat: hy }), { kind: 'other', text: 'добыть самому' });
+});
+
+test('NPC Catacombs, Crystal Hollows и Galatea: на Stranded их магазин закрыт (review-gal5 Н16)', async () => {
+  const NPC = (await import('../src/catalog/data/npc-facts.json', { with: { type: 'json' } })).default;
+  const want = { DUNCAN_NPC: 'dungeon', TOMIOKA_NPC: 'dungeon', TRINITY_NPC: 'dungeon', WINONA_NPC: 'dungeon', ODAWA_NPC: 'crystal_hollows', JADE_DRAGON_NPC: 'foraging_2' };
+  for (const [id, isl] of Object.entries(want)) {
+    assert.equal(NPC[id].island, isl, id);
+    assert.match(NPC[id].src, /^https:\/\/hypixelskyblock\.minecraft\.wiki\/w\//, id);
+    const cat = { nodes: { [`npc:${id}`]: { island: isl }, [`island:${isl}`]: {} } };
+    assert.equal(placeClosed(`npc:${id}`, 'island', cat), true, id);
+    assert.equal(sourceOpen({ kind: 'npc_shop', by: id }, cat, 'island'), false, id);
+    assert.equal(sourceOpen({ kind: 'npc_shop', by: id }, cat, 'ironman'), true, id);
+  }
+});
+
+test('питомец 0.28 на Stranded: путь Kat начинается с Common, а не с Epic под сомнением (review-gal5 Н18)', () => {
+  // Pup: Epic — со страницы моба Stranded (до 0.28, unsure), остальное — у Kat ступенями от Common
+  const pets = [0, 1, 2, 3, 4].map(r => it(`PUP;${r}`, 'Pup'));
+  const items = new Map([...ITEMS, ...pets]);
+  const extra = Object.fromEntries([
+    src('pu3', { kind: 'drop', output: 'PUP;3', by: 'WIKI_SPIDER_STRANDED', chance: 0.0001, chanceText: '0.01%', modes: ['island'], unsure: 'pet028' }),
+    kat('pk1', 'PUP;1', 'PUP;0', 1000), kat('pk2', 'PUP;2', 'PUP;1', 2000), kat('pk3', 'PUP;3', 'PUP;2', 3000), kat('pk4', 'PUP;4', 'PUP;3', 4000),
+  ]);
+  const cat = { ...CAT, sources: { ...CAT.sources, ...extra }, items: { ...CAT.items, ...Object.fromEntries(pets.map(([id]) => [id, { sources: Object.values(extra).filter(s => s.output === id).map(s => s.id) }])) } };
+  setLinkCatalog(cat);
+  try {
+    const g = buildObtainGuide('PUP;4', { items, constants: {}, buy: () => null, noMarket: true, member: { pets: [], gameMode: 'island' } });
+    const k = g.methods.find(m => m.kind === 'kat').steps[0].text;
+    assert.match(k, /Начни с Common: вероятно, с Spider своего острова .* Дальше Kat по одной редкости .*Epic — 3 тыс\. монет\.$/, k);
+    assert.doesNotMatch(k, /Где взять: по вики Stranded падает/, k);
+  } finally { setLinkCatalog(null); }
 });
 
 test('питомец 0.28: Epic со страницы Stranded — «не проверено», и у Common, и выше по Kat не «не добыть» (review-gal4 С9)', () => {

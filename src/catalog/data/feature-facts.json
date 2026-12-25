@@ -535,6 +535,9 @@
      "PACK_SPIRIT_MONSTER": "Birch Forest Biome",
      "HOWLING_SPIRIT_MONSTER": "Birch Forest Biome",
      "SOUL_OF_THE_ALPHA_MONSTER": "Birch Forest Biome",
+     "SLIME_MONSTER": "ниже Y 30",
+     "WIKI_RABBIT_PRIVATE_ISLAND": "Taiga, Desert или Roofed Forest Biome, днём",
+     "WIKI_SLIMEY_SLIME": "редко вместо Rain Slime в дождь",
      "RAIN_SLIME_MONSTER": "вместо Slime в дождь",
      "EMERALD_SLIME_MONSTER": "на Block of Emerald",
      "MAGMA_CUBE_MONSTER": "Nether Biome",
@@ -552,7 +555,10 @@
      "GOBLIN_MONSTER": "Taiga Biome, на Green Wool",
      "GOLDEN_GOBLIN_CREATURE": "из Goblin Egg",
      "DIAMOND_GOBLIN_CREATURE": "из Goblin Egg"
-    }
+    },
+    "$commentCost": "Кто приходит не сам — тот же столбец вики Stranded/Mobs (сверено 2026-12-25): instead — только вместо другого моба (Rain Slime вместо Slime в дождь, Slimey Slime — редко вместо Rain Slime, Weaver Spider и Broodmother — вместо Spider, Voidling Extremist — вместо Voidling Fanatic, Millennia-Aged Blaze — вместо Smoldering Blaze), placed — только на поставленном блоке или из яйца (Emerald Slime — 40% или 30% на Block of Emerald, Star Sentry, Treasure Hoarder и Goblin — на Wool своего цвета в Taiga Biome, Golden и Diamond Goblin — из Goblin Egg, Mushroom Cow — на Mycelium). При равном шансе дропа «где взять» называет первым моба, который приходит сам (catalog/modes.js spawnCost).",
+    "instead": ["RAIN_SLIME_MONSTER", "WIKI_SLIMEY_SLIME", "WEAVER_SPIDER_MONSTER", "BROOD_MOTHER_MINIBOSS", "VOIDLING_EXTREMIST_MONSTER", "MILLENIA_AGED_BLAZE_MONSTER"],
+    "placed": ["EMERALD_SLIME_MONSTER", "STAR_SENTRY_MONSTER", "TREASURE_HOARDER_MONSTER", "GOBLIN_MONSTER", "GOLDEN_GOBLIN_CREATURE", "DIAMOND_GOBLIN_CREATURE", "MUSHROOM_COW_CREATURE"]
    },
    "seaSeason": {
     "$comment": "Когда ловятся морские существа закрытого острова на своём острове: Winter Island не посетить, а Winter Sea Creatures (Frosty, Yeti, Reindrake…) Stranded ловит на Private Island только во время часового Season of Jerry (24 Late Winter, календарь сайта — calendar/events.js jerry) — вики Stranded и Sea Creatures, History 0.25: «Stranded players can now only catch Jerry's Workshop Sea Creatures during the one-hour Season of Jerry event». Строка раздела Season of Jerry на странице Stranded («any time during Late Winter») написана до 0.25 и устарела. Ключ — остров существа (panorama), значение — условие для подсказки. Проверено 2026-12-25.",
@@ -637,10 +643,13 @@
      "MAGMA_FISH"
     ],
     "how": {
-     "$comment": "Как добыть вещь коллекции, если просто «на своём острове» мало: Cactus, Sugar Cane и Sand даёт Desert Island, до Cactus V его продаёт житель 1-го уровня за 25 Emerald (вики Stranded/Collections, Stranded/Trades/With_Emeralds)",
+     "$comment": "Как добыть вещь коллекции, если просто «на своём острове» мало: Cactus, Sugar Cane и Sand даёт Desert Island, до Cactus V его продаёт житель 1-го уровня за 25 Emerald (вики Stranded/Collections, Stranded/Trades/With_Emeralds). Emerald — «Obtained by trading with Villagers», Emerald Minion на Stranded в 40 раз медленнее; Mycelium — у жителя за 1 Enchanted Emerald, дальше разрастается по Dirt, копать с Silk Touch; Sulphur (SULPHUR_ORE; SULPHUR — это Gunpowder) — у жителя за 1 Enchanted Emerald или с Corrupted Sea Creatures (лава-рыбалка) — вики Stranded/Collections, сверено 2026-12-25",
      "CACTUS": "Desert Island (до Cactus V — у жителя за 25 Emerald)",
      "SUGAR_CANE": "Desert Island (до Cactus V — у жителя за 25 Emerald)",
-     "SAND": "Desert Island (до Cactus V — у жителя за 25 Emerald)"
+     "SAND": "Desert Island (до Cactus V — у жителя за 25 Emerald)",
+     "EMERALD": "в обменах с жителями (Villager); Emerald Minion здесь в 40 раз медленнее",
+     "MYCEL": "у жителя за 1 Enchanted Emerald, дальше разрастается по Dirt (копать с Silk Touch)",
+     "SULPHUR_ORE": "у жителя за 1 Enchanted Emerald или с Corrupted морских существ (лава-рыбалка)"
     },
     "also": {
      "FLINT": { "from": "GRAVEL", "how": "падает вместо Gravel, когда TNT взрывает камень" },
@@ -683,7 +692,7 @@
     "hunting": []
    },
    "villagerTrades": {
-    "$comment": "Обмены у жителей (Villager) своего острова на Stranded: уровень жителя и цена по вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds (сверено 2026-12-25); NEU знает не все (catalog/build.js добавляет недостающие, цену и уровень берёт отсюда). Житель получает уровень за Emerald в обменах: 2 — после 50, 3 — 450, 4 — 1500, 5 — 3000, Enchanted Emerald считается за 160 (вики Stranded#Villager_Leveling). Не взяты, вики противоречит себе: Winter Rod (по истории Stranded 18.03.2025 обмен заменён на Festive Sinker, в справочнике он legacy), Bottle of Jyrre (Lost Bottle of Jyrre не добыть с 0.19.8, у нового своего обмена в вики нет). Parrot, Turtle и Jellyfish Pet: цена и уровень жителя — по вики, а редкость спорная (вики — Legendary, NEU — Epic, в игре не проверено): обмен остаётся Epic по NEU, wikiRarity — что пишет вики, игроку это сказано («проверь в меню обменов»).",
+    "$comment": "Обмены у жителей (Villager) своего острова на Stranded: уровень жителя и цена по вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds (сверено 2026-12-25); NEU знает не все (catalog/build.js добавляет недостающие, цену и уровень берёт отсюда). Житель получает уровень за Emerald в обменах: 2 — после 50, 3 — 450, 4 — 1500, 5 — 3000, Enchanted Emerald считается за 160 (вики Stranded#Villager_Leveling). Не взяты, вики противоречит себе: Winter Rod (по истории Stranded 18.03.2025 обмен заменён на Festive Sinker, в справочнике он legacy), Bottle of Jyrre (Lost Bottle of Jyrre не добыть с 0.19.8, у нового своего обмена в вики нет). first — обмен наверняка есть у первого вылеченного жителя профиля (вики Stranded: «The first Villager cured on each profile is guaranteed to have the Desert Island trade. If this Villager dies, the next does not have the same guarantee»), остальные обмены бывают не у каждого жителя: уровень в таблице вики — с какого обмен может появиться. Parrot, Turtle и Jellyfish Pet: цена и уровень жителя — по вики, а редкость спорная (вики — Legendary, NEU — Epic, в игре не проверено): обмен остаётся Epic по NEU, wikiRarity — что пишет вики, игроку это сказано («проверь в меню обменов»).",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds",
     "checked": "2026-12-25",
     "levelEmeralds": { "2": 50, "3": 450, "4": 1500, "5": 3000 },
@@ -693,7 +702,7 @@
     "ENDERMAN_MASK": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 12 }] },
     "SMALL_POCKET_BLACK_HOLE": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 16 }] },
     "ANVIL": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }] },
-    "DESERT_ISLAND": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }] },
+    "DESERT_ISLAND": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }], "first": true },
     "CHALLENGE_ROD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 32 }] },
     "MAGMA_ROD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 32 }] },
     "PIG_MASK": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 50 }] },
@@ -797,9 +806,10 @@
    "Griffin Burrows": "event:diana", "Glacite Mineshaft": "island:mineshaft"
   },
   "obtainText": {
-   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). «Woods Race» — забег в The Park (квест Romero закрывает свой ключ); просто «The Park» не ключ: так пишут и тексты, где The Park — лишь один из способов («цветы в Village и The Park, Bone Meal на своём острове»), и моба, который на Stranded живёт на своём острове (Soul of the Alpha — modeAccess.island.mobs). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin)",
+   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Museum Milestone — награды Museum (Dust the Fish, Eon the Fish), а Museum у Stranded и Bingo закрыт (вики Museum, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). «Woods Race» — забег в The Park (квест Romero закрывает свой ключ); просто «The Park» не ключ: так пишут и тексты, где The Park — лишь один из способов («цветы в Village и The Park, Bone Meal на своём острове»), и моба, который на Stranded живёт на своём острове (Soul of the Alpha — modeAccess.island.mobs). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin)",
    "Crystal Hollows": "island:crystal_hollows",
    "Dark Auction": "feature:dark_auction",
+   "Museum Milestone": "feature:museum",
    "Mythological Ritual": "event:diana",
    "Ender Nodes": "island:combat_3",
    "Trial of Fire": "island:foraging_1",

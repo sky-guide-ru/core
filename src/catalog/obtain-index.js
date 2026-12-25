@@ -48,7 +48,7 @@ export function indexFromCatalog(cat) {
       push(idx.kat, out, { input: neuId(input.id), coins: s.coins || 0, time: s.duration || 0, items: items.map(part), ...(s.req ? { req: s.req } : {}), ...(s.steps ? { steps: s.steps } : {}) });
     } else if (s.kind === 'trade') {
       // житель Stranded: уровень жителя и редкость по вики, если она спорит с NEU (feature-facts villagerTrades, catalog/build.js)
-      push(idx.trade, out, { npc: s.by || null, cost: s.inputs.map(part), count: s.count || 1, ...(s.level ? { level: s.level } : {}), ...(s.wikiRarity ? { wikiRarity: s.wikiRarity } : {}) });
+      push(idx.trade, out, { npc: s.by || null, cost: s.inputs.map(part), count: s.count || 1, ...(s.level ? { level: s.level } : {}), ...(s.wikiRarity ? { wikiRarity: s.wikiRarity } : {}), ...(s.first ? { first: true } : {}) });
     } else if (s.kind === 'drop' || s.kind === 'dungeon_chest') {
       const m = node(s.by);
       if (!m) continue;

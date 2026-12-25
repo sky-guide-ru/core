@@ -19,6 +19,7 @@ import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
 import { patchEdges } from './facts.js';
 import { KUUDRA_KEY_SHOP } from './armor.js';
+import { katCost } from './neu-fixes.js';
 
 const DROP_FACTS = JSON.parse(fs.readFileSync(new URL('./data/drop-facts.json', import.meta.url), 'utf8'));
 // Когда и чем число сверено с самой вики (не с нашим справочником); пересборка справочника сверкой не считается
@@ -174,9 +175,11 @@ export function applyMutationFacts(s, facts = MUTATION_FACTS) {
 export function applyVillagerTrades(src, resolve = id => id, vt = FEATURE_FACTS.modeAccess?.island?.villagerTrades || {}) {
   const of = id => (/^[A-Z]/.test(id) ? vt[id] : null);
   // wikiRarity — спорная редкость: вики пишет другую, чем NEU (Parrot, Turtle, Jellyfish Pet); обмен остаётся как в NEU, игроку — оговорка
-  for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })), ...(f.wikiRarity ? { wikiRarity: f.wikiRarity } : {}) }); }
+  // first — обмен наверняка есть у первого вылеченного жителя (Desert Island); прочие бывают не у каждого жителя
+  const extra = f => ({ ...(f.wikiRarity ? { wikiRarity: f.wikiRarity } : {}), ...(f.first ? { first: true } : {}) });
+  for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })), ...extra(f) }); }
   for (const [out, f] of Object.entries(vt)) if (of(out) && !src.some(s => s.kind === 'trade' && !s.by && (resolve(s.output) || s.output) === out))
-    src.push({ kind: 'trade', output: out, count: 1, inputs: f.inputs.map(i => ({ ...i })), modes: ['island'], level: f.level, src: vt.src, from: 'wiki' });
+    src.push({ kind: 'trade', output: out, count: 1, inputs: f.inputs.map(i => ({ ...i })), modes: ['island'], level: f.level, ...extra(f), src: vt.src, from: 'wiki' });
   return src;
 }
 
@@ -238,12 +241,11 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     neuSrc.push({ kind: 'kat', output: k.output, count: 1, inputs: [{ id: k.input, count: 1 }, ...k.items.map(i => ({ ...i }))], coins: k.coins, duration: k.duration,
       steps: k.steps, note: k.note, ...(k.coinsUnknown ? { coinsUnknown: true } : {}), src: k.src, from: 'wiki' });
   }
-  // Цена у Kat, где NEU отстаёт от страницы питомца на вики (data/pet-facts.json katCosts): монеты, материалы, время
+  // Цена у Kat, где NEU отстаёт от страницы питомца на вики (data/pet-facts.json katCosts): монеты, материалы, время.
+  // Правило одно с русской базой предметов (items-ru) и подсказкой «где взять» — catalog/neu-fixes.js
   for (const s of neuSrc) if (s.kind === 'kat' && PET_FACTS.katCosts?.[s.output]) {
-    const f = PET_FACTS.katCosts[s.output];
-    if (f.coins != null) s.coins = f.coins;
-    if (f.items) s.inputs = [s.inputs[0], ...f.items.map(i => ({ ...i }))];
-    if (f.duration) s.duration = f.duration;
+    const k = katCost(s.output, { coins: s.coins, items: s.inputs.slice(1), duration: s.duration });
+    Object.assign(s, { coins: k.coins, inputs: [s.inputs[0], ...k.items], duration: k.duration });
   }
   applyVillagerTrades(neuSrc, resolve);
   // Kat поднимает редкость только при нужном уровне Taming (вики «Kat»): номер редкости — в id питомца
