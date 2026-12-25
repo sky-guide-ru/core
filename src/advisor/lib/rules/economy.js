@@ -20,7 +20,7 @@ import { methodTier, expectedPerHour } from '../../../market/methods.js';
 import { sourcesFor, npcMenu } from '../../../catalog/modes.js';
 // порядок способов без рынка: купить у NPC, скрафтить, Forge, выбить или добыть на своём острове, обменять, остальное
 import { EASE } from '../../../lib/npc-shop.js';
-import { itemPath } from '../../../plan/feasible.js';
+import { itemPath, farmHours } from '../../../plan/feasible.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
 // Какой предмет дать питомцу и где его взять — таблицы гайда Taming (guides/taming.js), а не своя копия
 import { growthBoostFor, petItemFor, petItemInfo, isMax as petAtMax } from '../../../guides/taming.js';
@@ -79,8 +79,12 @@ function noMarketAccessories(ctx, add, acc, mp, nextMs) {
   const all = [...near.values()].map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }));
   // рецепт ещё закрыт (коллекция, Slayer) — не «скрафтить сейчас», а отдельной строкой
   const shutRecipe = r => r.hint.kind === 'craft' && r.req;
+  // сначала готовое у NPC, дешёвое за 1 AP; дальше — где меньше часов добычи на 1 AP (Bat Talisman с летучих мышей быстрее, чем скрафтить Anguish
+  // Talisman из фрагментов на десять часов). До трёх минут за 1 AP — одинаково быстро, тогда решает способ
+  const npc = r => r.hint.kind === 'npc', slow = new Map(all.map(r => [r, npc(r) ? 0 : Math.max(0.05, farmHours(ctx, r.id, { market: false, liquid: ctx.liquid || 0 }) / r.gain)]));
   const rows = all.filter(r => !shutRecipe(r))
-    .sort((a, b) => (EASE[a.hint.kind] ?? 9) - (EASE[b.hint.kind] ?? 9) || (a.hint.coins || 0) / a.gain - (b.hint.coins || 0) / b.gain || b.gain - a.gain);
+    .sort((a, b) => Number(npc(b)) - Number(npc(a)) || (a.hint.coins || 0) / a.gain - (b.hint.coins || 0) / b.gain || slow.get(a) - slow.get(b)
+      || (EASE[a.hint.kind] ?? 9) - (EASE[b.hint.kind] ?? 9) || b.gain - a.gain);
   const pick = [];
   let got = 0;
   for (const r of rows) {

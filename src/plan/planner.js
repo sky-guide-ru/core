@@ -72,14 +72,23 @@ export function planFor(ctx, opts = {}) {
   const lowest = new Map();
   const ids = goalIds();
   const offered = offeredAccessories(ctx.legacy);
+  // Раздел «Аксессуары» (parse/gear.js analyzeAccessories) знает, что добавит этому игроку Accessory Power, — остальное не цель: вещи только для Rift
+  // (Big Brain Talisman), ступень той же редкости (Campfire God Badge II после I), вторая модель Abicase. Сумка не видна — судить не по чему
+  const gains = ctx.acc && !ctx.acc.hidden ? new Set((ctx.acc.missing || []).map(r => r.id)) : null;
+  /** Очередь ступени в линии аксессуара: прошлая из тех, что добавляют очки, уже есть (после Mediocre Ring of Love — сразу Modest: Rubbish той же
+   * редкости). Ступень из советов — вне очереди (младшую тогда убирает view.js) */
+  const lineTurn = ({ line, item }) => {
+    if (gains && !gains.has(item)) return false;
+    if (offered.has(item)) return true;
+    const prev = line.slice(0, line.indexOf(item)).reverse().find(x => !gains || gains.has(x) || statusOf(ctx, `item:${x}`).done);
+    return !prev || statusOf(ctx, `item:${prev}`).done;
+  };
   for (const id of ids) { const f = famOf(id); if (!f || statusOf(ctx, id).done) continue; if (!lowest.has(f) || rungNo(id) < rungNo(lowest.get(f))) lowest.set(f, id); }
   for (const id of ids) {
     const branch = branchOf(id);
     const fam = famOf(id);
     if (fam && lowest.get(fam) !== id && !opts.keepRungs) continue;
-    // линия аксессуара: следующая ступень — только когда предыдущая уже есть; из советов — сразу (младшую тогда убирает view.js)
-    const line = MILESTONES[id]?.line; const li = line ? line.indexOf(MILESTONES[id].item) : -1;
-    if (li > 0 && !offered.has(line[li]) && MILESTONES[`item:${line[li - 1]}`] && !statusOf(ctx, `item:${line[li - 1]}`).done) continue;
+    if (MILESTONES[id]?.line && !lineTurn(MILESTONES[id])) continue;
     if (opts.branch && branch !== opts.branch) continue;
     const st = statusOf(ctx, id);
     if (MILESTONES[id]?.check?.rule && !ctx.legacy) continue; // оценщик без расчёта старых правил профиль не проверит

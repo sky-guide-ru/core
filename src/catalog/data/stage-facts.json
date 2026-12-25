@@ -1,5 +1,5 @@
 {
- "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
+ "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; also — способ показать и тогда, когда у вещи есть другой (крафт Inferno Vertex есть, но берут её у миньонов); island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
  "KUUDRA_TEETH": {
   "stage": "mid",
   "hours": 0.25,
@@ -515,10 +515,20 @@
   "hoursWhy": "5 000 очков коллекции: ~1 000 заходов Infernal (темп заходов — feature-facts paces)",
   "how": "Enriched Kuudra Chunk из коллекции Kuudra V"
  },
- "/^(JELLYFISH|PARROT|TURTLE);3$/": {
+ "JELLYFISH;3": {
   "stage": "late",
   "hours": 2,
   "how": "Dark Auction, ставка от 10M"
+ },
+ "PARROT;3": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dark Auction, ставка от 1M"
+ },
+ "TURTLE;3": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dark Auction, ставка от 500k"
  },
  "GOLEM;3": {
   "stage": "mid",
@@ -720,7 +730,7 @@
   "hours": 5,
   "how": "Draconic Altar: ~10,8% за пожертвованную Dragon Armor"
  },
- "/^[A-Z]+_FOSSIL$/": {
+ "/^(?!CLAW_)[A-Z]+_FOSSIL$/": {
   "stage": "late",
   "hours": 5,
   "how": "Glacite Mineshafts: Fossil Excavator"
@@ -734,7 +744,13 @@
  "PRE_DIGESTION_FISH": {
   "stage": "mid",
   "hours": 1,
-  "how": "Rift: Tasty Cat Food для Siamese Lynx"
+  "how": "Rift: Tasty Cat Food для Siamese Lynx",
+  "inputs": [
+   {
+    "id": "DEAD_CAT_FOOD",
+    "count": 1
+   }
+  ]
  },
  "/^CENTURY_(RING|ARTIFACT)$/": {
   "none": "limited",
@@ -744,6 +760,18 @@
   "stage": "late",
   "hours": 1,
   "how": "Inferno Minion на Hypergolic-топливе: 1 шт., когда топливо кончается"
+ },
+ "INFERNO_VERTEX": {
+  "stage": "late",
+  "hours": 4.4,
+  "how": "Inferno Minion с Hypergolic: 1 на 5 950 урожаев",
+  "also": true,
+  "$src": "вики Inferno_Minion (Drops: 1 к 5 950 с Hypergolic Gabagool; «задумано по паре штук в день» у полного набора миньонов, с 0.19.5 — в 2,8 раза чаще) и Inferno_Vertex (сверено 2026-12-25). Часы — той же мерой, что Chili Pepper: 1 к 136 — 0,1 часа"
+ },
+ "INFERNO_APEX": {
+  "how": "Inferno Minion с Hypergolic: 1 на 1 309 091 урожай, Minion X и XI делают сразу 2",
+  "also": true,
+  "$src": "вики Inferno_Minion (Drops, Apex Minion) и Inferno_Apex (сверено 2026-12-25). Крафт из 64 Inferno Vertex быстрее, поэтому этап и часы — по крафту"
  },
  "PHOENIX;7": {
   "stage": "endgame",
@@ -1081,7 +1109,7 @@
  "DEAD_CAT_FOOD": {
   "stage": "mid",
   "hours": 1,
-  "how": "Rift: Barrier Street"
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 60"
  },
  "/^(COAL|IRON|GOLD)_ORE$/": {
   "stage": "novice",
@@ -1131,11 +1159,6 @@
   "stage": "late",
   "hours": 2,
   "how": "Dark Auction: Eccentric Painting Bundle от 20M"
- },
- "PRECIOUS_PEARL": {
-  "stage": "late",
-  "hours": 30,
-  "how": "Crystal Nucleus: ~1 на 610 наград"
  },
  "ROCK_CANDY": {
   "stage": "early",
@@ -1637,7 +1660,7 @@
  "PLACEABLE_FAIRY_SOUL_RIFT": {
   "stage": "late",
   "hours": 2,
-  "how": "Rift, Barrier Street: ставка, побеждают лучшие 25"
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 15"
  },
  "ECCENTRIC_PAINTING_BUNDLE": {
   "stage": "late",

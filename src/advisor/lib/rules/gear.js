@@ -828,8 +828,9 @@ function kuudraTarget(ctx, l, best) {
 }
 /** Ступени остальных лестниц (буры, удочки, броня для добычи и рыбалки, оружие против Slayer, броня Kuudra), которые план не показывает целями:
  * ниже цели лестницы (Enderman Slayer 9 — сразу Atomsplit Katana, а не Voidwalker), Final Destination на Enderman Slayer 9, а без рынка — и
- * ступень выше цели, которую делают из недостающей вещи ниже (Divan's Drill из Titanium Drill DR-X655). Остаются цель и ступени выше неё:
- * план покажет, чего до них не хватает. Ступень — вещью своей цели (item в plan/graph.js) */
+ * ступень выше цели, которую делают из недостающей вещи ниже (Divan's Drill из Titanium Drill DR-X655). Советы берут пока ступень подешевле, а
+ * копить велят на цель (ladderTarget) — ступеней между ними тоже нет. Остаются цель и ступени выше неё: план покажет, чего до них не хватает.
+ * Ступень — вещью своей цели (item в plan/graph.js) */
 export function ladderSkips(ctx) {
   const skip = new Set();
   for (const l of LADDERS.ladders) {
@@ -837,7 +838,8 @@ export function ladderSkips(ctx) {
     const st = ladderState(ctx, l), best = bestHeld(ctx, l, st);
     const target = l.kind === 'kuudra-armor' ? kuudraTarget(ctx, l, best) : ladderTarget(ctx, l, { ...st, best });
     const maxed = l.id === 'ender-slayer-armor' && enderMax(ctx);
-    l.tiers.forEach((t, i) => { if (maxed || i < target || (!ctx.market && target >= 0 && i > target && tierAccess(ctx, l, t).ok && !tierReachable(ctx, l, i))) skip.add(tierGoalItem(l, t)); });
+    const goal = ctx.market && l.kind !== 'kuudra-armor' ? ladderGoal(ctx, l, { ...st, best }) : target;
+    l.tiers.forEach((t, i) => { if (maxed || i < target || (i > target && i < goal) || (!ctx.market && target >= 0 && i > target && tierAccess(ctx, l, t).ok && !tierReachable(ctx, l, i))) skip.add(tierGoalItem(l, t)); });
   }
   return skip;
 }

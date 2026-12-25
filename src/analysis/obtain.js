@@ -21,7 +21,7 @@ import { englishName } from '../names.js';
 import { SLAYER_COST, SLAYER_INFO, MASTER_REQ } from '../guides/combat/data.js';
 import { collTier } from '../collections/index.js';
 import { tx, messageOf, remember } from '../../i18n/msg.js';
-import { darkAuctionOf } from './dark-auction.js';
+import { darkAuctionOf } from '../catalog/auctions.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent, waitText } from '../lib/npc-fixes.js';
@@ -545,7 +545,7 @@ function whereRu(n, items) {
 
 /**
  * Где взять редкость питомца, которой нет в дереве цен (ни рынка, ни NPC, ни крафта, ни дропа NEU), — способ без цены:
- * Dark Auction (analysis/dark-auction.js); на Stranded — моб или житель своего острова (справочник с режимом, obtainHint);
+ * Dark Auction (catalog/auctions.js); на Stranded — моб или житель своего острова (справочник с режимом, obtainHint);
  * иначе способ из фактов справочника (data/stage-facts.json: Griffin у Diana), если режим его не закрыл — правило plan/feasible.
  */
 function startHint(x, ctx, mode) {

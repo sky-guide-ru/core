@@ -5,6 +5,8 @@
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
 import { mobDropHours } from '../catalog/stage.js';
 import { sourcesFor, shutBy, eventOf, placeOf, placeClosed } from '../catalog/modes.js';
+import { bidOf } from '../catalog/auctions.js';
+import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
@@ -30,17 +32,20 @@ export const LONG_FARM_HOURS = 40;
 /** Глубина разбора цепочки ингредиентов */
 const DEPTH_MAX = 6;
 /** Сколько часов по справочнику добывать вещь (labels.path). Не в счёт — часть рецепта, которая у игрока уже есть (со своим Necron's Blade до Hyperion
- * остаются только Giant Fragment), и материалы с рынка, если на них хватает денег (o.market, как в sourceOk) */
-export function farmHours(ctx, item, o = {}, depth = 0) {
+ * остаются только Giant Fragment), и материалы с рынка, пока на них хватает денег (o.market, как в sourceOk). need — сколько штук нужно выше по
+ * рецепту: один Enchanted Sugar Cane по карману всем, а 256 на Speed Relic — нет; purse — кошелёк, общий на все материалы вещи (у сета — на все части) */
+export function farmHours(ctx, item, o = {}, depth = 0, need = 1, purse = { coins: o.liquid || 0 }) {
   const cat = getCatalog(), path = cat?.items?.[item]?.labels?.path, src = cat?.sources?.[path?.via];
   if (!path?.hours || !src?.inputs || depth >= DEPTH_MAX) return path?.hours || 0;
-  const costOf = i => (o.market ? o.price(i.id) || 0 : 0) * (i.count || 1);
-  const buy = src.inputs.reduce((sum, i) => sum + costOf(i), 0) <= o.liquid;
+  const times = need / (src.count || 1), own = i => (i.count || 1) === 1 && ownsItem(ctx.owned, i.id);
+  const costOf = i => (o.market && !own(i) ? o.price(i.id) || 0 : 0) * (i.count || 1) * times;
+  const cost = src.inputs.reduce((sum, i) => sum + costOf(i), 0), buy = cost > 0 && cost <= purse.coins;
+  if (buy) purse.coins -= cost;
   let left = path.hours;
   for (const i of src.inputs) {
     const n = i.count || 1, h = cat.items[i.id]?.labels?.path?.hours || 0;
     if (!h) continue;
-    const rest = (n === 1 && ownsItem(ctx.owned, i.id)) || (buy && costOf(i) > 0) ? 0 : farmHours(ctx, i.id, o, depth + 1);
+    const rest = own(i) || (buy && costOf(i) > 0) ? 0 : farmHours(ctx, i.id, o, depth + 1, n * times, purse);
     left -= (h - rest) * n / (src.count || 1);
   }
   return Math.max(0, left);
@@ -130,10 +135,27 @@ function islandOk(ctx, s, o) {
   return fail('source', who ? tx`${who} — на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}` : tx`это на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}`, { need });
 }
 
+/** Вещь разыгрывают ставками (catalog/auctions.js): своими силами её не добыть, только выиграть за деньги. Аукцион раз в год SkyBlock — это событие,
+ * а у Dark Auction, который идёт каждый час, смотрим на деньги: ставка не ниже минимальной, а выигрывают вещь примерно за её цену у игроков */
+function bidOk(s, bid, o) {
+  if (bid.every === 'year') return fail('event', bid.money === 'motes' ? tx`разыгрывают за Motes на ${bid.title} в Rift, раз в год SkyBlock` : tx`разыгрывают ставками на ${bid.title}, раз в год SkyBlock`);
+  const worth = o.price(s.output) || 0, floor = Math.max(bid.minBid, bid.purse), coins = fmtCoins(Math.max(worth, floor));
+  if (Math.max(worth, floor) <= o.liquid) return OK;
+  return fail('cost', worth > floor ? tx`разыгрывают ставками на ${bid.title}, стоит ~${coins} монет: сейчас столько нет` : tx`разыгрывают ставками на ${bid.title}, ставка от ${coins} монет: сейчас столько нет`, { priced: true });
+}
+/** Bits начисляет только Booster Cookie, а его в любом режиме берут на Bazaar за монеты (вики Bits, Booster Cookie): сколько печенья не хватает на n Bits.
+ * Действующее печенье своё ещё начислит; прибавку ранга Fame профиль не показывает, поэтому печенья может хватить и меньшего числа */
+function cookiesFor(ctx, n, o) {
+  const m = ctx.m || ctx.member || ctx, left = n - (Number(m?.bits) || 0) - (m?.cookie ? COOKIE_BUFF.bits : 0);
+  const count = Math.max(0, Math.ceil(left / COOKIE_BUFF.bits));
+  return { count, coins: count * (o.price('BOOSTER_COOKIE') || 0) };
+}
+
 /** need — сколько штук нужно: Spirit Sceptre крафтят из 3 Spirit Wing, а сундук за забег даёт одно */
 function sourceOk(ctx, s, o, depth, seen, need = 1) {
   // событие по желанию не сделать: способ, который работает только во время события, шагом не считается
   const ev = eventOf(s); if (ev) return fail('event', tx`только во время события ${ev}`);
+  const bid = bidOf(s); if (bid) return bidOk(s, bid, o);
   const r = reqOk(ctx, s.req, o.assume); if (!r.ok) return r;
   const isl = islandOk(ctx, s, o); if (!isl.ok) return isl;
   // замок способа — узел справочника (Kat поднимает редкость только с нужным Taming)
@@ -160,6 +182,10 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
       return fail('odds', tx`шанс ${pct(ch)} за забег («${ru(s.where)}»): в среднем около ${runs} ${plural(runs, 'забега', 'забегов', 'забегов')}${need > 1 ? tx` на ${need} шт.` : ''}`, { runs });
     }
     return OK;
+  }
+  // награда за заход (Crystal Nucleus: Divan's Alloy — 0,09%): редкую считаем заходами, как сундуки данжа
+  if (s.kind === 'found' && s.chance > 0 && drops / s.chance > RUNS_MAX) {
+    return fail('odds', s.sure ? tx`шанс ${pct(s.chance)} за заход в ${s.zone}, наверняка — через ${s.sure.toLocaleString('ru-RU')} ${plural(s.sure, 'заход', 'захода', 'заходов')}` : tx`шанс ${pct(s.chance)} за заход в ${s.zone}: в среднем около ${Math.round(drops / s.chance)} заходов`, { runs: Math.round(drops / s.chance) });
   }
   // Boss Collection: вещь отдают наверняка после стольких побед над боссом — считаем, сколько осталось
   if (s.kind === 'boss_collection') {
@@ -197,6 +223,11 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
   const each = i => Math.ceil(need * (i.count || 1) / (s.count || 1));
   const sub = i => { const r2 = itemPath(ctx, i.id, o, depth + 1, new Set(seen), each(i)); return r2.ok ? r2 : /^нужен /.test(r2.reason) ? r2 : fail(r2.kind, tx`нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id).replace(/^\[Lvl [^\]]*\]\s*/, '')}: ${r2.reason}`, { need: r2.need, runs: r2.runs }); };
   let cost = s.coins > 0 ? s.coins : 0; const priced = [];
+  const bits = (s.inputs || []).reduce((sum, i) => sum + (i.id === 'SKYBLOCK_BIT' ? each(i) : 0), 0);
+  if (bits) {
+    const c = cookiesFor(ctx, bits, o); cost += c.coins;
+    if (c.coins > o.liquid) return fail('cost', tx`нужно ${bits.toLocaleString('ru-RU')} Bits, это до ${c.count} Booster Cookie (~${fmtCoins(c.coins)} монет), сейчас столько нет`);
+  }
   for (const i of s.inputs || []) {
     const p = o.market ? o.price(i.id) : 0;
     if (p > 0) { cost += p * (i.count || 1); priced.push(i); continue; } // материал есть на рынке
@@ -315,7 +346,8 @@ export function feasibility(ctx, id, o) {
   for (const ids of ms.set && ms.items?.length ? setsOf(ctx, ms).map(x => setNeeds(ctx, x)) : items.map(x => [x])) {
     const paths = ids.map(x => itemPath(ctx, x, o)), bad = paths.find(r => !r.ok);
     if (bad && !(fight && paths.some(r => r.ok))) { worst ||= bad; continue; }
-    open = true; hours = Math.min(hours, ids.reduce((sum, x) => sum + farmHours(ctx, x, o), 0));
+    const purse = { coins: o.liquid || 0 };
+    open = true; hours = Math.min(hours, ids.reduce((sum, x) => sum + farmHours(ctx, x, o, 0, 1, purse), 0));
   }
   if (!open && !worst) return OK;
   // путь открыт, но он на десятки часов: у цели следующего этапа это ещё не шаг «сейчас» (Kuudra Pet — 200 часов Kuudra). На своём этапе долгие
@@ -324,6 +356,6 @@ export function feasibility(ctx, id, o) {
     const h = Math.round(hours);
     worst = fail('odds', tx`долгая цель: добывать около ${h} ${plural(h, 'часа', 'часов', 'часов')}`, { hours: h });
   } else if (open) return { ok: true, hours };
-  if (o.market && o.style !== 'farm' && prices.length) return fail('cost', tx`${worst.reason}; купить — ~${fmtCoins(Math.min(...prices))} монет, сейчас столько нет`, { need: worst.need });
+  if (o.market && o.style !== 'farm' && prices.length && !worst.priced) return fail('cost', tx`${worst.reason}; купить — ~${fmtCoins(Math.min(...prices))} монет, сейчас столько нет`, { need: worst.need });
   return worst;
 }

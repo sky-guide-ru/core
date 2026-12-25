@@ -71,15 +71,17 @@ export function makeCard(id, h, n) {
     const extra = Object.entries(N.stats).filter(([k]) => card.stats[k] == null);
     if (extra.length) { card.stats = { ...card.stats, ...Object.fromEntries(extra) }; from.stats = 'hypixel+neu'; }
   }
-  // Поправки статов по вики (data/stat-facts.json)
-  if (STAT_FACTS[id] && card.stats) { card.stats = { ...card.stats, ...STAT_FACTS[id] }; from.stats = (from.stats || '') + '+wiki'; }
+  // Поправки редкости и статов по вики (data/stat-facts.json)
+  const { rarity: rarityFix, ...statFix } = STAT_FACTS[id] || {};
+  if (rarityFix) { card.rarity = rarityFix; from.rarity = 'wiki'; }
+  if (card.stats && Object.keys(statFix).length) { card.stats = { ...card.stats, ...statFix }; from.stats = (from.stats || '') + '+wiki'; }
   // Спор источников: что NEU говорит иначе, чем Hypixel (редкость, статы). Победившее значение — в карточке, проигравшее — в card.alt,
   // чтобы владелец видел спор и мог решить сам (catalog/disputes.js). Разное написание одной редкости спором не считается.
   const alt = {};
-  if (H.rarity && N.rarity && rarityKey(H.rarity) !== rarityKey(N.rarity)) alt.rarity = { neu: N.rarity };
+  // что поправлено по вики (STAT_FACTS), не спор: значение уже сверено
+  if (H.rarity && N.rarity && !rarityFix && rarityKey(H.rarity) !== rarityKey(N.rarity)) alt.rarity = { neu: N.rarity };
   if (H.stats && N.stats) {
-    // стат, который поправлен по вики (STAT_FACTS), не спор: значение уже сверено
-    const d = Object.fromEntries(Object.entries(H.stats).filter(([k, v]) => N.stats[k] != null && N.stats[k] !== v && STAT_FACTS[id]?.[k] == null).map(([k]) => [k, N.stats[k]]));
+    const d = Object.fromEntries(Object.entries(H.stats).filter(([k, v]) => N.stats[k] != null && N.stats[k] !== v && statFix[k] == null).map(([k]) => [k, N.stats[k]]));
     if (Object.keys(d).length) alt.stats = { neu: d };
   }
   for (const k of ['tieredStats', 'requires', 'dungeonRequires', 'gemSlots', 'stars', 'dungeon', 'salvage', 'prestige', 'minion', 'skillXp', 'gearScore', 'abilityScaling',

@@ -2,7 +2,7 @@
 // Числа — data/feature-facts.json → accessoryBag (вики, ссылки там же); здесь только чтение. Слоты игрока — calc/bag-slots.js.
 import F from './data/feature-facts.json' with { type: 'json' };
 
-/** { start, max, redstone: [[уровень, собрать, слотов]], jacobus, redstoneMiner, elizabeth, shard } */
+/** { start, max, redstone: [[уровень, собрать, слотов]], jacobus, redstoneMiner, elizabeth, shard, lines: [[младший аксессуар, …, старший]] } */
 export const ACCESSORY_BAG = Object.freeze({ ...F.accessoryBag });
 
 /** Цена k-й покупки у Jacobus (+2 слота): 100 000, 250 000, 500 000, 1 млн и дальше по +500 000, с 22-й — по 10 млн */

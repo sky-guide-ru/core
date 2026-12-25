@@ -4,7 +4,7 @@ import { neu, allAccessories, itemName } from '../neu.js';
 import { prices, buyPriceOf, priceOf } from '../prices.js';
 import { indexNeu, reqRu, shopReqRu, npcWhen, costLine } from '../analysis/obtain.js';
 import { checkCrafttext, collectionsFromNeu } from '../market/requirements.js';
-import { darkAuctionOf } from '../analysis/dark-auction.js';
+import { darkAuctionOf } from '../catalog/auctions.js';
 import { itemProps, canSellCopy } from '../lib/item-props.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
 import { offerTerms, floorReqs } from '../catalog/shops.js';

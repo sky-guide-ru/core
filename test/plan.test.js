@@ -766,7 +766,8 @@ test('«Путь» по аксессуарам: порядок и цена — �
   const { planView } = await import('../src/plan/index.js');
   const nb = newbieMember(), line = accessoryLines().find(l => l.chain[0] === 'COPPER_TALISMAN').chain;
   const row = (id, at, more = {}) => ({ id, name: id, gain: 8, price: 80_000, fullPrice: 80_000, perMp: 10_000, at, ...more });
-  const acc = { missing: [row(line[1], 'craft'), row('PESTHUNTER_BADGE', 'npc'), row('COIN_TALISMAN', 'npc', { wait: 'только в Spooky Festival' })], steps: [] };
+  // в разделе «Аксессуары» — каждая ступень линии, которая добавит очков (parse/gear.js analyzeAccessories), младшая тоже
+  const acc = { missing: [row(line[0], 'craft', { gain: 3, price: 20_000, fullPrice: 20_000, perMp: 6_667 }), row(line[1], 'craft'), row('PESTHUNTER_BADGE', 'npc'), row('COIN_TALISMAN', 'npc', { wait: 'только в Spooky Festival' })], steps: [] };
   const legacy = [{ id: 'mp-put', title: 'Положи в Accessory Bag', why: 'x', how: ['a'] }, { id: 'mp-cheap', title: 'Докупи', why: 'x', how: ['a'], items: ['PESTHUNTER_BADGE', line[1]] }];
   const view = liquid => planView({ ...makeCtx(nb, acc, null, { price: () => 5e6 }), liquid }, { focus: 'accessories', max: 60, legacy, allSkipped: true });
   const rich = view(200_000), at = id => rich.now.findIndex(s => s.id === `item:${id}`), step = id => rich.now[at(id)];

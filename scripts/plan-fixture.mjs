@@ -33,6 +33,9 @@ const items = {}, sources = {};
 const accEdges = cat.edges.filter(e => e.type === 'upgrades_to' && cat.items[e.from.slice(5)]?.category === 'ACCESSORY' && cat.items[e.to.slice(5)]?.category === 'ACCESSORY');
 for (const e of accEdges) for (const x of [e.from, e.to]) want.add(x.slice(5)); // линии аксессуаров: сами вещи и их цепочки крафта
 for (const t of Object.values(PET_LADDERS).flat().map(p => p.type)) for (let r = 0; r <= 4; r++) walk(`${t};${r}`, 0);
+// что уже лежит в срезе, остаётся: тестам нужны и вещи, которые целями больше не стоят (Auger Rod, Last Breath), и узлы Essence
+const file = new URL('../test/fixtures/plan-catalog.json', import.meta.url), was = JSON.parse(fs.readFileSync(file, 'utf8'));
+for (const id of Object.keys(was.items)) walk(id, 0);
 for (const id of want) {
   items[id] = { id, name: cat.items[id].name, category: cat.items[id].category, labels: { stage: cat.items[id].labels?.stage, ...(cat.items[id].labels?.path ? { path: cat.items[id].labels.path } : {}) }, ...(cat.items[id].requires ? { requires: cat.items[id].requires } : {}), sources: cat.items[id].sources || [] };
   for (const sid of items[id].sources) sources[sid] = cat.sources[sid];
@@ -40,8 +43,8 @@ for (const id of want) {
 const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → моб: откуда падают дропы мобов
 const nodes = {};
 const goalNodes = Object.values(cat.nodes).filter(n => GOAL_KINDS.has(n.kind) || (META_KINDS.includes(n.kind) && n.branch)); // фракция, репутация, Dojo, зоны Rift
-for (const n of goalNodes) nodes[n.id] = n;
+for (const n of [...goalNodes, ...Object.keys(was.nodes).map(id => cat.nodes[id]).filter(n => n?.kind)]) nodes[n.id] = n;
 const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'next') && (nodes[e.to] || e.progress));
 for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, island: cat.nodes[`npc:${s.by}`].island };
-fs.writeFileSync(new URL('../test/fixtures/plan-catalog.json', import.meta.url), JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges, ...accEdges, ...cat.edges.filter(e => e.type === 'summons')] }) + '\n');
+fs.writeFileSync(file, JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges, ...accEdges, ...cat.edges.filter(e => e.type === 'summons')] }) + '\n');
 console.log('items', want.size, 'sources', Object.keys(sources).length);
