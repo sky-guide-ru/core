@@ -56,8 +56,8 @@ test('броня класса: у мага нет Necromancer Lord — Wise Drag
   assert.equal(ladder('berserk').tiers[1].name, 'Shadow Assassin Armor');
   // сеты не с пути мага и танка (Superior Dragon, Shadow Assassin…) — не «прежний сет ступени» (alt), а сравнение по главному стату класса (swaps)
   assert.ok(!ladder('mage').tiers[0].alt);
-  // у танка alt — только сет, который вики советует наравне с Old Dragon (Tutorial: Tank Guide — Holy Dragon); Superior Dragon сравнивается числами
-  assert.deepEqual((ladder('tank').tiers[0].alt || []).map(t => t.set), ['HOLY_DRAGON']);
+  // танку вики называет рядом с Old Dragon ещё Holy Dragon (armorAlt), а Adaptive в Dungeons не слабее (armorSame) — только они «прежние»
+  assert.deepEqual(ladder('tank').tiers[0].alt.map(t => t.set), ['HOLY_DRAGON', 'ADAPTIVE']);
   assert.ok(ladder('tank').swaps.some(s => s.set === 'SUPERIOR_DRAGON'));
   assert.ok(ladder('mage').swaps.some(s => s.set === 'SHADOW_ASSASSIN'));
   // у лучника сравнения нет: прежний сет ступени засчитан как раньше
@@ -282,8 +282,13 @@ test('«Что делать» без рынка: сет из долгого др
   // совет звал Ironman-танка в Old Dragon («Old Dragon Fragment ×50» — на шлем), а «Путь» пропускал его: фрагменты падают только
   // с Old Dragon, а он в 16% призывов (справочник: источник фрагмента, plan/feasible.js itemPath)
   const early = { 1: 5, 2: 5, 3: 5 };
-  const s = roadmap(bare('tank', early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
-  assert.equal(s.title, 'Первая боевая броня: начни с Holy Dragon Armor');
+  // без брони — сначала Hardened Diamond (крафт сразу; main 0.5.136 «Первая броня без долгих накоплений»), а «Дальше» называет тот сет,
+  // который совет выберет следующим, — Holy Dragon, а не Old Dragon (слияние с main 25.12)
+  const s0 = roadmap(bare('tank', early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s0.title, 'Первая боевая броня: начни с Hardened Diamond Armor');
+  assert.match(s0.why, /Дальше — Holy Dragon Armor\./, s0.why);
+  const s = roadmap(bare('tank', early, 12, { set: 'HARDENED_DIAMOND', mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s.title, 'Первая боевая броня: Hardened Diamond Armor → Holy Dragon Armor');
   // сколько нужно на сет и почему это долго: дракон появляется раз в 6 призывов, а не «240 фрагментов за 6 призывов» (проверка 25.12, С2)
   assert.match(s.why, /Old Dragon Armor — долгий дроп: на весь сет Old Dragon Fragment ×240 \(падает с «Old Ender Dragon», а он появляется в 16% призывов: в среднем раз в 6 призывов/, s.why);
   // откуда фрагменты Holy Dragon (вики Dragon_Fragment: только с Holy Lost Adventurer)
@@ -310,8 +315,13 @@ test('броня класса: допуск COVER — сет не со свое�
 test('без рынка: Superior Dragon — долгий дроп и с Lost Adventurer (редкий вариант, вики Lost_Adventurer) — Ironman-лекарю Unstable Dragon, «Путь» тот же', () => {
   const early = { 1: 5, 2: 5, 3: 5 };
   // В1: лекарю советовали «начни с Superior Dragon Armor» (Combat 20, фрагменты с дракона в 4% призывов или с редкого Superior Lost Adventurer)
-  const s = roadmap(bare('healer', early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
-  assert.equal(s.title, 'Первая боевая броня: начни с Unstable Dragon Armor');
+  // без брони — сначала Hardened Diamond (main 0.5.136), «Дальше» — Unstable Dragon; с Hardened Diamond — шаг к Unstable Dragon
+  const s0 = roadmap(bare('healer', early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s0.title, 'Первая боевая броня: начни с Hardened Diamond Armor');
+  assert.match(s0.why, /Дальше — Unstable Dragon Armor\./, s0.why);
+  assert.doesNotMatch(JSON.stringify(s0), /Superior/);
+  const s = roadmap(bare('healer', early, 12, { set: 'HARDENED_DIAMOND', mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s.title, 'Первая боевая броня: Hardened Diamond Armor → Unstable Dragon Armor');
   assert.match(s.why, /Strong Dragon Armor — долгий дроп: на весь сет Strong Dragon Fragment ×240/, s.why);
   assert.doesNotMatch(JSON.stringify(s), /Superior/);
   assert.ok(s.how.some(h => /Unstable Dragon Fragment ×240 \(падает с Unstable Lost Adventurer\)/.test(h)), s.how.join(' / '));
@@ -319,11 +329,14 @@ test('без рынка: Superior Dragon — долгий дроп и с Lost Ad
   assert.deepEqual(armorSteps('healer', { floors: early, cata: 12, mode: 'ironman' }).filter(x => /DRAGON/.test(x)), ['item:UNSTABLE_DRAGON_HELMET']);
   assert.deepEqual(armorSteps('berserk', { floors: early, cata: 12, mode: 'ironman' }).filter(x => /DRAGON/.test(x)), ['item:UNSTABLE_DRAGON_HELMET']);
   // без класса — тоже не Superior Dragon и без выдуманной «цепочки крафтов»
-  const none = roadmap(bare(null, early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  const none0 = roadmap(bare(null, early, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.doesNotMatch(JSON.stringify(none0 || {}), /Superior|по цепочке крафтов/);
+  assert.match(none0.why, /Дальше — Unstable Dragon Armor\./, none0.why);
+  const none = roadmap(bare(null, early, 12, { set: 'HARDENED_DIAMOND', mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
   assert.doesNotMatch(JSON.stringify(none || {}), /Superior|по цепочке крафтов/);
   // пометка «долгий дроп» называет сет, о материалах которого речь, а не всю ступень («Strong / Unstable / Young Dragon Armor — долгий дроп:
   // на весь сет Strong Dragon Fragment ×240»), матрица 25.12
-  assert.equal(none.title, 'Первая боевая броня: начни с Unstable Dragon Armor');
+  assert.equal(none.title, 'Первая боевая броня: Hardened Diamond Armor → Unstable Dragon Armor');
   assert.match(none.why, /Strong Dragon Armor — долгий дроп: на весь сет Strong Dragon Fragment ×240/, none.why);
   assert.doesNotMatch(none.why, /Young Dragon Armor — долгий дроп/, none.why);
   // свой сет ступени уже есть, выше — только долгий дроп: шага нет (было «Strong / Unstable / Young → Superior Dragon Armor» и «старое можно
@@ -336,10 +349,15 @@ test('без рынка: Superior Dragon — долгий дроп и с Lost Ad
   assert.equal(roadmap(bare('healer', early, 12)).find(x => x.id === 'gear-starter-armor').title, 'Первая боевая броня: начни с Strong Dragon Armor');
 });
 
-test('без рынка: магу без замены — свой Wise Dragon с пометкой «долгий дроп», а не Hardened Diamond и не Storm\'s до F7', () => {
+test('без рынка: магу без замены — свой Wise Dragon с пометкой «долгий дроп» (после Hardened Diamond), а не Storm\'s до F7', () => {
   // С1: Ironman-магу советовали Hardened Diamond с «по цепочке крафтов — до Wise Dragon» (Wise Dragon из него не крафтят), а на F5 — Storm's
-  const s = roadmap(bare('mage', { 1: 5, 2: 5, 3: 5 }, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
-  assert.equal(s.title, 'Первая боевая броня: начни с Wise Dragon Armor');
+  // без брони — сначала Hardened Diamond (main 0.5.136): «Дальше — Wise Dragon Armor», без выдуманной цепочки крафтов
+  const s0 = roadmap(bare('mage', { 1: 5, 2: 5, 3: 5 }, 12, { mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s0.title, 'Первая боевая броня: начни с Hardened Diamond Armor');
+  assert.match(s0.why, /Дальше — Wise Dragon Armor\./, s0.why);
+  assert.doesNotMatch(s0.why, /по цепочке крафтов/, s0.why);
+  const s = roadmap(bare('mage', { 1: 5, 2: 5, 3: 5 }, 12, { set: 'HARDENED_DIAMOND', mode: 'ironman' })).find(x => x.id === 'gear-starter-armor');
+  assert.equal(s.title, 'Первая боевая броня: Hardened Diamond Armor → Wise Dragon Armor');
   assert.match(s.why, /Wise Dragon Armor — долгий дроп: на весь сет Wise Dragon Fragment ×240 \(падает с «Wise Ender Dragon»/, s.why);
   assert.doesNotMatch(s.why, /по цепочке крафтов/, s.why);
   const f5 = step(bare('mage', F5, 15, { mode: 'ironman' }));

@@ -8,10 +8,13 @@ import { profileMode } from '../../lib/profile-mode.js';
 import { unitIndex } from '../../lib/num-units.js';
 
 const COIN_UNITS = [[1e3, 'тыс.', 1], [1e6, 'млн', 2], [1e9, 'млрд', 2]];
+// единица — в самом шаблоне: по ключу «{0} млн» английская версия пишет «8.75M», а не «8.75 M»
+const COIN_TEXT = [x => tx`${x} тыс.`, x => tx`${x} млн`, x => tx`${x} млрд`];
 
 /**
  * @typedef {Object} AdvisorOptions
  * @property {(id: string) => number} [price]  Цена предмета в монетах (по умолчанию 0 — без цен). Ядро передаёт priceOf.
+ * @property {(id: string) => number} [buyPrice]  Цена покупки сейчас (Instant Buy). Ядро передаёт buyPriceOf.
  * @property {(id: string) => (string|null|undefined)} [itemName]  Имя предмета по id (из neu.items).
  * @property {Object} [constants]  neu.constants (leveling, pets, misc, fairy_souls). Если нет — берутся встроенные копии.
  * @property {Array<Object>} [moneyMethods]  Результат moneyMethods(member) из модуля prices.
@@ -37,10 +40,12 @@ export function makeCtx(member, acc, gear, opts = {}) {
     fairySoulsMax: c.fairy_souls?.['Max Souls'] || NEU_MIN.fairySoulsMax,
   };
   const rawPrice = typeof opts.price === 'function' ? opts.price : null;
-  const price = id => {
-    if (!rawPrice || !id) return 0;
-    try { const v = Number(rawPrice(id)); return Number.isFinite(v) && v > 0 ? v : 0; } catch { return 0; }
+  const ask = (of, id) => {
+    if (!of || !id) return 0;
+    try { const v = Number(of(id)); return Number.isFinite(v) && v > 0 ? v : 0; } catch { return 0; }
   };
+  const price = id => ask(rawPrice, id);
+  const buyPrice = typeof opts.buyPrice === 'function' ? opts.buyPrice : null;
   const owned = collectOwned(member);
   const liquid = (member.purse || 0) + (member.bank || 0) + (member.personalBank || 0);
   // Боевая сводка по движку расчёта (лист статов, удар, EHP). Сломалась — план работает и без неё
@@ -62,6 +67,8 @@ export function makeCtx(member, acc, gear, opts = {}) {
     opts,
     data,
     price,
+    // цена покупки сейчас (Instant Buy на Bazaar): материалы крафта и гемы; price для них — цена продажи, она ниже на спред
+    buy: id => ask(buyPrice, id) || price(id),
     hasPrices: !!rawPrice,
     // Ironman, Stranded, Bingo: нет Bazaar и аукциона — правила пишут свой вариант текста (добыть, а не купить)
     mode: profileMode(member.gameMode),
@@ -89,11 +96,14 @@ export function fmtCoins(n) {
   const a = Math.abs(n);
   const i = unitIndex(a, COIN_UNITS);
   if (i < 0) return Math.round(n).toLocaleString('ru-RU');
-  const [v, u, d] = COIN_UNITS[i];
-  return tx`${(n / v).toLocaleString('ru-RU', { maximumFractionDigits: d })} ${u}`;
+  const [v, , d] = COIN_UNITS[i];
+  return COIN_TEXT[i]((n / v).toLocaleString('ru-RU', { maximumFractionDigits: d }));
 }
 
 export const fmtNum = n => Math.round(n || 0).toLocaleString('ru-RU');
+
+/** Accessory Power игрока: значение профиля, без него — сумма по сумке; 0 — аксессуаров нет или они скрыты */
+export const accPower = ctx => ctx.m.magicalPower || ctx.acc?.calculatedMp || 0;
 
 /** Склонение: plural(5, 'раз', 'раза', 'раз'). */
 export function plural(n, one, few, many) {

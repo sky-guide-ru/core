@@ -35,6 +35,75 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-25-where', date: '2026-12-25', kind: 'better', title: '«Где взять» для редких вещей',
+    items: [
+      "На Ironman в [плане](roadmap) у вещей Shen's Auction, Garden и Rift указано, где их взять.",
+    ],
+  },
+  {
+    id: '2026-12-25-kat-start', date: '2026-12-25', kind: 'better', title: 'Kat: с какой редкости начать',
+    items: [
+      'Ступени Kat в [вики](wiki): цена каждой, время ожидания и что уже есть в запасах.',
+      'Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.',
+      'Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.',
+      'У Megalodon Epic указано, где взять: Common с Great White Shark и Kat.',
+    ],
+  },
+  {
+    id: '2026-12-25-stranded-obtain', date: '2026-12-25', kind: 'fix', title: 'Stranded: «Как получить» без закрытых мест',
+    items: [
+      'Cobblestone, Coal, Leather и другие вещи коллекций в [вики](wiki) — со своего острова.',
+      'Мобы и NPC — на своём острове: Soul of the Alpha в Birch Forest Biome, Maddox — через Island NPCs.',
+      'Обмен у жителей назван раньше крафта: Desert Island — за 25 Emerald, без Cactus V.',
+    ],
+  },
+  {
+    id: '2026-12-25-upgraded', date: '2026-12-25', kind: 'fix', title: 'План засчитывает улучшенные вещи',
+    items: [
+      'Шаг [плана](roadmap) засчитан, если вещь уже улучшена: Figstone Splitter закрывает Fig Hew.',
+    ],
+  },
+  {
+    id: '2026-12-25-class-weapon', date: '2026-12-25', kind: 'fix', title: 'Оружие для Dungeons под класс',
+    items: [
+      '[План](roadmap) подбирает оружие по классу, пройденным этажам и деньгам: первый меч — Super Cleaver.',
+      'Путь оружия каждого класса — в гайде [Dungeons](guides/dungeons#classes).',
+      'Hyper и Giant Cleaver выгоднее выменять у Ophelia в Dungeon Hub, чем купить на Auction House.',
+    ],
+  },
+  {
+    id: '2026-12-25-malik', date: '2026-12-25', kind: 'new', title: 'Dungeon item: что превратить у Malik',
+    items: [
+      'Драконья броня, Juju Shortbow и ещё больше сотни вещей после превращения у Malik сильнее в Dungeons.',
+      '[План](roadmap) напоминает превратить снаряжение, называет цену в Essence и нужный уровень Catacombs.',
+      'Шлем танка — Reaper Mask после превращения, шлем хилера — Mender Crown: Mending у неё больше.',
+      'Покупка Essence на Bazaar советуется только с Catacombs 20: раньше она закрыта.',
+    ],
+  },
+  {
+    id: '2026-12-25-first-armor', date: '2026-12-25', kind: 'fix', title: 'Первая броня без долгих накоплений',
+    items: [
+      '[План](roadmap) советует новичку крафт Hardened Diamond Armor, а броню дракона — следующей целью.',
+      'Подходящие части своей брони засчитываются: цена сета — только за недостающие.',
+      'Stranded: в плане только броня, которую там можно добыть.',
+    ],
+  },
+  {
+    id: '2026-12-25-plan-collections', date: '2026-12-25', kind: 'fix', title: 'План засчитывает собранные коллекции',
+    items: ['Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.'],
+  },
+  {
+    id: '2026-12-25-ways', date: '2026-12-25', kind: 'better', title: 'Вики: как добыть редкие вещи',
+    items: [
+      'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',
+      'У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.',
+    ],
+  },
+  {
+    id: '2026-12-25-fragged', date: '2026-12-25', kind: 'fix', title: 'Гайды Slayer: одна карточка на вещь',
+    items: ['В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.'],
+  },
+  {
     id: '2026-12-25-chain', date: '2026-12-25', kind: 'fix', title: 'Без рынка — по цепочке крафтов',
     items: [
       'На Ironman, Stranded и Bingo [план](roadmap) начинает со ступени, из которой крафтят следующую.',

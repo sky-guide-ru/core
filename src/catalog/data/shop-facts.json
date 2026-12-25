@@ -1,5 +1,5 @@
 {
-  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Mage Emissary (вики https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary, 2026-12-24): NEU записал монеты со скидкой 5% за репутацию, здесь цена по списку. Ключи Kuudra у обоих Emissary сюда не вписывать: их таблица одна — armor-facts.json → kuudra.tiers[].emissaryKey, в источники её подставляет build.js. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction.",
+  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Mage Emissary (вики https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary, 2026-12-24): NEU записал монеты со скидкой 5% за репутацию, здесь цена по списку. Ключи Kuudra у обоих Emissary сюда не вписывать: их таблица одна — armor-facts.json → kuudra.tiers[].emissaryKey, в источники её подставляет build.js. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction. Питомцы Sloth и Frog (Milestone I) и когти/угощения для Kat (Small–Giant: Milestone II–V) — те же страницы Miria и Agatha, сверено 2026-12-25.",
   "SPORE_HARVESTER|MAGE_EMISSARY_NPC": {
     "coins": 100000
   },
@@ -80,5 +80,35 @@
   },
   "SEAL_OF_THE_FAMILY|LUCIUS_NPC": {
     "req": "Dark Auction purchases: 7"
+  },
+  "SLOTH;0|MIRIA_NPC": {
+    "req": "Miria Milestone I"
+  },
+  "SMALL_SLOTH_CLAW|MIRIA_NPC": {
+    "req": "Miria Milestone II"
+  },
+  "MEDIUM_SLOTH_CLAW|MIRIA_NPC": {
+    "req": "Miria Milestone III"
+  },
+  "LARGE_SLOTH_CLAW|MIRIA_NPC": {
+    "req": "Miria Milestone IV"
+  },
+  "GIANT_SLOTH_CLAW|MIRIA_NPC": {
+    "req": "Miria Milestone V"
+  },
+  "FROG;0|AGATHA_NPC": {
+    "req": "Agatha Milestone I"
+  },
+  "SMALL_FROG_TREAT|AGATHA_NPC": {
+    "req": "Agatha Milestone II"
+  },
+  "MEDIUM_FROG_TREAT|AGATHA_NPC": {
+    "req": "Agatha Milestone III"
+  },
+  "LARGE_FROG_TREAT|AGATHA_NPC": {
+    "req": "Agatha Milestone IV"
+  },
+  "GIANT_FROG_TREAT|AGATHA_NPC": {
+    "req": "Agatha Milestone V"
   }
 }

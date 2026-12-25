@@ -195,7 +195,7 @@
   {
    "from": "item:HARDENED_DIAMOND_HELMET",
    "to": "floor:F0",
-   "why": "в броне проще качать Combat до 15 и дойти до Entrance, первого входа в Catacombs",
+   "why": "в броне проще качать Combat и пройти Entrance, первый вход в Catacombs",
    "by": "владелец, 29.11.2026 (plan-stages/structure.md)"
   },
   {
@@ -333,8 +333,8 @@
   {
    "from": "item:HELIX_CHOPPER",
    "to": "item:HONEYCOMB_NECKLACE",
-   "why": "эндгейм Foraging: аксессуары с Foraging 30",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "Helix Chopper: больше Sweep и Foraging Fortune, чем у Fig Hew и Figstone Splitter",
+   "by": "Claude, 25.12.2026 (текст «Зачем» про сам топор: статы топоров из справочника)"
   },
   {
    "from": "island:hub",
@@ -866,17 +866,8 @@
   "item:BONZO_STAFF": {
    "icon": "BONZO_STAFF"
   },
-  "item:MIDAS_STAFF": {
-   "icon": "MIDAS_STAFF"
-  },
   "item:HYPERION": {
    "icon": "HYPERION"
-  },
-  "item:LIVID_DAGGER": {
-   "icon": "LIVID_DAGGER"
-  },
-  "item:GIANTS_SWORD": {
-   "icon": "GIANTS_SWORD"
   },
   "item:DARK_CLAYMORE": {
    "icon": "DARK_CLAYMORE"

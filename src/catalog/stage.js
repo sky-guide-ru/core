@@ -17,7 +17,8 @@ export const STAGES = ['novice', 'early', 'mid', 'late', 'endgame'];
 /**
  * Факты о добыче, которых нет в данных Hypixel/NEU/вики-таблиц (сверено со страницами вики): data/stage-facts.json.
  * Ключ — id вещи или /регулярка/ по id; stage — этап или byNum [[до номера, этап], …] по первому числу из id;
- * hours — оценка часов; how — как добыть (для отчёта); inputs — что ещё нужно (вещи справочника, учитываются в пути).
+ * hours — оценка часов; how — как добыть (для отчёта); inputs — что ещё нужно (вещи справочника, учитываются в пути);
+ * island — способ сверен и для Stranded (вики Stranded).
  */
 const N = 0, E = 1, M = 2, L = 3, X = 4;
 const ST = s => (typeof s === 'number' ? s : STAGES.indexOf(s));
@@ -234,7 +235,7 @@ export function factsFor(facts = FACTS_RAW) {
     if (!f) return null;
     let stage = f.stage != null ? ST(f.stage) : null;
     if (f.byNum) { const n = +(m?.[1] ?? /\d+/.exec(id)?.[0] ?? 0); stage = ST(by(n, f.byNum.map(([a, b]) => [a ?? Infinity, b]))); }
-    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null, agree: f.agree || null };
+    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null, agree: f.agree || null, island: !!f.island };
   };
 }
 

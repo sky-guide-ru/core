@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalog, priceCard, createResolver, sourcesFor } from '../src/catalog/index.js';
 import { reqOf, obtainmentOf } from '../src/catalog/sources/hypixel.js';
+import { doubtful } from '../src/catalog/modes.js';
 
 // Мини-выборка в форме настоящих данных: Hypixel items/collections/skills, NEU (как src/neu.js parseItem), SkyHanni
 const hypixel = {
@@ -192,7 +193,8 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   const n = { items: new Map([
     neuItem('TITANIUM_ORE', 'Titanium', { rarity: 'RARE' }), neuItem('ROUGH_RUBY_GEM', 'Rough Ruby Gemstone', { rarity: 'COMMON' }),
     neuItem('RECOMBOBULATOR_3000', 'Recombobulator 3000', { rarity: 'LEGENDARY' }), neuItem('HOLLOW_WAND', 'Hollow Wand', { rarity: 'LEGENDARY' }),
-    neuItem('WATCHER_EYE', 'Watcher Eye', { rarity: 'EPIC' }), neuItem('GRIFFIN_FEATHER', 'Griffin Feather', { rarity: 'RARE' }),
+    // вымышленная вещь: у настоящей Watcher Eye есть факт «не выдаётся игрокам» (вики Admin-only, Exclusive Items), этапа у неё нет
+    neuItem('TEST_WATCHER_DROP', 'Test Watcher Drop', { rarity: 'EPIC' }), neuItem('GRIFFIN_FEATHER', 'Griffin Feather', { rarity: 'RARE' }),
     neuItem('GREEN_CANDY', 'Green Candy', { rarity: 'UNCOMMON' }),
     neuItem('REVENANT_FLESH', 'Revenant Flesh', { rarity: 'UNCOMMON' }),
     neuItem('REVENANT_GENERATOR_1', 'Revenant Minion I', { rarity: 'RARE', recipe: { A1: 'REVENANT_FLESH:80' } }),
@@ -201,7 +203,7 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   ]), constants: { leveling: { slayer_xp: { zombie: [5, 15, 200, 1000, 5000] } } } };
   const h = { items: [{ id: 'INK_SACK:2', name: 'Cactus Green', tier: 'COMMON' }] };
   const wiki = {
-    mob_drops: [{ json: JSON.stringify({ source: 'Watcher', drops: [{ name: 'Watcher Eye', chance: ['5%'] }] }) }],
+    mob_drops: [{ json: JSON.stringify({ source: 'Watcher', drops: [{ name: 'Test Watcher Drop', chance: ['5%'] }] }) }],
     mob_stats: [{ mob: 'Watcher', spawn_location: 'The Catacombs - Floor VII' }],
     catacombs_loot: [{ entry: 'Recombobulator 3000', json: JSON.stringify({ floor: '1', chest: 'Bedrock', cost: '1,000,000', average_chance_no_bonuses: '0.1%' }) }],
     locations: {
@@ -216,10 +218,13 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   const sh = { constants: { DianaDrops: { diana_drops: ['GRIFFIN_FEATHER'] } } };
   const c = buildCatalog({ hypixel: h, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
   const kinds = id => c.items[id].sources.map(s => s.split(':')[0]).sort();
-  // в обычной игре — только сундук F1 из вики; обмен у жителя Stranded (feature-facts villagerTrades, вики Stranded/Trades/With_Emeralds:
+  // в обычной игре — сундук F1 из вики и награды Boss Collection; обмен у жителя Stranded (feature-facts villagerTrades, вики Stranded/Trades/With_Emeralds:
   // 10 Enchanted Emerald, житель 5-го уровня) — способ одного режима island
   const normalKinds = id => c.items[id].sources.filter(s => !c.sources[s].modes).map(s => s.split(':')[0]).sort();
-  assert.deepEqual(normalKinds('RECOMBOBULATOR_3000'), ['dungeon_chest']);
+  assert.deepEqual([...new Set(normalKinds('RECOMBOBULATOR_3000'))], ['boss_collection', 'dungeon_chest']);
+  // Boss Collection каждого из семи боссов отдаёт его за 250 побед один раз (data/boss-collections.json, вики Module:Collection/Data)
+  assert.deepEqual(c.items.RECOMBOBULATOR_3000.sources.map(s => c.sources[s]).filter(s => s.kind === 'boss_collection').map(s => [s.where, s.kills, s.once]),
+    [1, 2, 3, 4, 5, 6, 7].map(f => [`floor:F${f}`, 250, true]));
   assert.deepEqual(c.sources['trade:RECOMBOBULATOR_3000']?.modes, ['island']);
   assert.equal(c.sources['trade:RECOMBOBULATOR_3000'].level, 5);
   assert.equal(c.sources['dungeon_chest:RECOMBOBULATOR_3000'].where, 'floor:F1');
@@ -232,7 +237,7 @@ test('вики: дроп моба, сундуки Catacombs и Kuudra, добы�
   assert.equal(c.sources['kuudra_chest:HOLLOW_WAND'].where, 'kuudra:burning');
   assert.deepEqual(c.items.HOLLOW_WAND.labels.branch, ['combat'], 'сундук Kuudra — не Dungeons');
   assert.ok(c.edges.some(e => e.from === 'floor:F7' && e.type === 'spawns'), 'моб вики привязан к этажу');
-  assert.equal(c.items.WATCHER_EYE.labels.stage.from, 'late', 'этап дропа — по этажу F7');
+  assert.equal(c.items.TEST_WATCHER_DROP.labels.stage.from, 'late', 'этап дропа — по этажу F7');
   const ti = c.sources['found:TITANIUM_ORE'];
   assert.equal(ti.where, 'crystal_hollows');
   assert.deepEqual(ti.req, ['skill:mining:12', 'hotm:4']);
@@ -565,16 +570,26 @@ test('дыры из ревью «Что делать»: дроп Stranded, Kat C
     neuItem('TIA_THE_FAIRY_NPC', 'Tia the Fairy', { island: 'hub', x: 1, y: 2, z: 3 }),
     neuItem('SUMMONING_EYE', 'Summoning Eye', { rarity: 'EPIC' }), neuItem('REMNANT_OF_THE_EYE', 'Remnant of the Eye'),
     neuItem('SUPERIOR_ENDER_DRAGON_BOSS', 'Superior Ender Dragon', { recipes: [{ type: 'drops', name: '§cSuperior Ender Dragon', level: 367, drops: [] }] }),
+    neuItem('ROTTEN_FLESH', 'Rotten Flesh'),
   ]), constants: { fairy_souls: { 'Max Souls': 295, hub: ['1,2,3'] }, islands: { area_names: { hub: 'Hub', combat_3: 'The End' } } } };
   const h = { skills: { skills: { TAMING: { levels: [1, 5, 10, 20, 25].map(level => ({ level, unlocks: [] })) } } } };
-  const wiki = { mob_drops: [{ json: JSON.stringify({ source: 'Crypt Ghoul', variant: '(Stranded)', drops: [{ name: '$e$ Ghoul Pet', chance: ['0.003%'] }] }) }] };
+  const wiki = { mob_drops: [{ json: JSON.stringify({ source: 'Crypt Ghoul', variant: '(Stranded)', drops: [{ name: '$e$ Ghoul Pet', chance: ['0.003%'] }, { name: 'Rotten Flesh', chance: ['100%'] }] }) }] };
   const c = buildCatalog({ hypixel: h, neu: n, wiki: { data: wiki }, now: 1 });
   // дроп мобов Stranded — только для профиля Stranded, этап обычного игрока от него не считается
   const st = Object.values(c.sources).find(s => s.output === 'GHOUL;3' && s.kind === 'drop');
   assert.deepEqual(st.modes, ['island']);
   assert.ok(!sourcesFor('GHOUL;3', c).sources.some(s => s.kind === 'drop'));
   assert.ok(!sourcesFor('GHOUL;3', c, 'ironman').sources.some(s => s.kind === 'drop'));
-  assert.ok(sourcesFor('GHOUL;3', c, 'island').sources.some(s => s.kind === 'drop'));
+  const flesh = Object.values(c.sources).find(s => s.output === 'ROTTEN_FLESH' && s.kind === 'drop');
+  assert.deepEqual(flesh.modes, ['island']);
+  assert.ok(sourcesFor('ROTTEN_FLESH', c, 'island').sources.includes(flesh), 'дроп моба Stranded на Stranded открыт');
+  assert.ok(!sourcesFor('ROTTEN_FLESH', c, 'ironman').sources.includes(flesh));
+  // Ghoul с 0.28 падает только Common (вики Ghoul_Pet, pet-facts commonOnly): Epic со страницы Stranded (её таблица — до 0.28)
+  // остаётся способом, но под сомнением — не открыт, и «не добыть» по нему не скажешь
+  assert.equal(st.unsure, 'pet028');
+  assert.ok(!sourcesFor('GHOUL;3', c, 'island').sources.includes(st));
+  assert.deepEqual(doubtful('GHOUL;3', c, 'island'), [st]);
+  assert.deepEqual(doubtful('GHOUL;3', c, 'ironman'), [], 'способ только Stranded');
   // Kat: Common → Epic из фактов вики, Epic → Legendary из NEU; уровень Taming — замок
   const chain = Object.values(c.sources).find(s => s.kind === 'kat' && s.output === 'GHOUL;3');
   assert.equal(chain.inputs[0].id, 'GHOUL;0');
@@ -592,6 +607,38 @@ test('дыры из ревью «Что делать»: дроп Stranded, Kat C
   assert.equal(c.nodes['npc:ORINGO_NPC'].event, 'traveling_zoo');
   const sup = c.edges.find(e => e.from === 'item:SUMMONING_EYE' && e.to === 'mob:SUPERIOR_ENDER_DRAGON_BOSS' && e.type === 'summons');
   assert.equal(sup.count, 8); assert.equal(sup.chance, 0.04);
+});
+
+test('питомцы 0.28 и мобы вики под именем NEU: убранный дроп не возвращается уловом, Common не садится на Epic', () => {
+  const n = { items: new Map([
+    neuItem('MEGALODON;3', 'Megalodon', { rarity: 'EPIC' }), neuItem('MEGALODON;4', 'Megalodon', { rarity: 'LEGENDARY' }),
+    neuItem('TIGER_SHARK_SC', 'Tiger Shark', { recipes: [{ type: 'drops', name: '§bTiger Shark', level: 30, drops: [{ id: 'MEGALODON;3', chance: '0.05%' }] }] }),
+    neuItem('GUARDIAN;2', 'Guardian', { rarity: 'RARE' }),
+    neuItem('WETWING_SC', 'Wet Wing', { recipes: [{ type: 'drops', name: '§aWet Wing', level: 10, drops: [] }] }),
+    neuItem('SEA_LUMIES', 'Sea Lumies'), neuItem('ATTRIBUTE_SHARD_W;1', 'Wing Shard', { rarity: 'COMMON' }),
+  ]) };
+  const sh = { constants: { FishingProfitItems: { categories: { 'Fishing Festival': ['MEGALODON;3'], Water: ['GUARDIAN;2'] } } } };
+  const wiki = {
+    mob_drops: [
+      { json: JSON.stringify({ source: 'Great White Shark', drops: [{ name: '$c$ Megalodon Pet', chance: ['2.5%'] }] }) },
+      { json: JSON.stringify({ source: 'Wetwing', drops: [{ name: 'Sea Lumies', chance: ['5%'] }] }) },
+    ],
+    shardPages: { 'Wing Shard': '== Obtaining ==\n=== Hunting ===\nFrom killing a {{MobSprite|Wetwing}}.\n' },
+  };
+  const c = buildCatalog({ hypixel: { items: [] }, neu: n, skyhanni: sh, wiki: { data: wiki }, now: 1 });
+  const out = id => Object.values(c.sources).filter(s => s.output === id);
+  // Megalodon с 0.28 не падает с Tiger Shark (drop-facts removed); запись SkyHanni «Fishing Festival» — дроп акулы, а не улов
+  assert.ok(!out('MEGALODON;3').some(s => s.kind === 'drop' || s.kind === 'fishing'), JSON.stringify(out('MEGALODON;3')));
+  // Common с Great White Shark в NEU нет (только Epic и Legendary): строка вики не садится на Epic или Legendary
+  assert.ok(!out('MEGALODON;3').concat(out('MEGALODON;4')).some(s => s.from === 'wiki'));
+  // способ Epic — из фактов (stage-facts: Common с Great White Shark, дальше Kat), сверенный и для Stranded
+  assert.equal(out('MEGALODON;3').find(s => s.kind === 'obtainment' && s.from === 'facts')?.island, true);
+  // Guardian с 2025 — награда Superpairs, а не улов (drop-facts removed)
+  assert.ok(!out('GUARDIAN;2').some(s => s.kind === 'fishing'));
+  // Wetwing вики — Wet Wing NEU: моб один, и в дропе, и в охоте за шардом
+  assert.equal(out('SEA_LUMIES').find(s => s.kind === 'drop')?.by, 'WETWING_SC');
+  assert.equal(out('ATTRIBUTE_SHARD_W;1').find(s => s.kind === 'hunt')?.by, 'WETWING_SC');
+  assert.ok(!c.nodes['mob:WIKI_WETWING']);
 });
 
 test('слой фактов владельца применяется при сборке: ребро убрано, отчёт сохранён, остальное не тронуто', () => {

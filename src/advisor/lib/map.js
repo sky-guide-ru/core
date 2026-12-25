@@ -1,9 +1,9 @@
 // Карта прогрессии: ветки с вехами, которые сайт рисует как дерево/дорожную карту.
-import { GEAR_LADDERS as LADDERS } from '../../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, isClassWeapon } from '../../catalog/gear.js';
 import KEY_PETS from '../data/key-pets.json' with { type: 'json' };
 import { MASTER_REQ, KUUDRA_TIERS } from './rules/combat.js';
 import { MP_MILESTONES, MINION_SLOTS } from './rules/economy.js';
-import { ladderState, tierLabel, reqMet, lockStepId, classLadder } from './rules/gear.js';
+import { ladderState, tierLabel, reqMet, lockStepId, classLadder, weaponRoute, weaponLock, openAbove } from './rules/gear.js';
 import { analyzeMuseum } from '../../museum/analyze.js';
 import { bestPets, petTierIndex, PET_TIER_RU, fmtNum, clamp, plural, prettyId } from './util.js';
 import { hotfLevel } from '../../parse/leveling.js';
@@ -109,23 +109,21 @@ export function buildMap(ctx) {
   B.push(branch('accessories', 'Аксессуары и Accessory Power', mpNodes, tx`${fmtNum(mp)} AP`));
 
   // ===== Снаряжение =====
-  const gearNodes = [];
+  const gearNodes = [], route = weaponRoute(ctx);
   for (const l0 of LADDERS.ladders) {
     const l = classLadder(ctx, l0); // броня для данжей — по пути класса, как в плане (rules/gear.js)
     const st = ladderState(ctx, l, { own: true }); // на карте — только то, что у игрока на самом деле есть
     const { best } = st;
-    // показываем только ветки, где что-то есть, или ключевые для этапа
-    if (best < 0 && !['dungeon-archer-weapon', 'dungeon-armor', 'kuudra-armor', 'blaze-slayer-weapon'].includes(l.id)) continue;
-    if (l.id === 'dungeon-archer-weapon' && m.dungeons?.selectedClass && !l.classes.includes(m.dungeons.selectedClass)) continue;
-    if (l.id === 'dungeon-mage-weapon' && best < 0) continue;
-    const max = l.tiers.length;
+    // оружие для Dungeons — только лестница своего пути; остальные ветки — где что-то есть или ключевые для этапа
+    if (isClassWeapon(l) ? l.id !== route : best < 0 && !['dungeon-armor', 'kuudra-armor', 'blaze-slayer-weapon'].includes(l.id)) continue;
+    const max = l.tiers.length, up = openAbove(ctx, l, best); // up — следующий тир, до которого режим профиля пускает (Stranded — не до всех)
     gearNodes.push({
       id: tx`ladder:${l.id}`, title: l.titleRu,
-      status: best >= max - 1 ? 'done' : 'current',
-      progress: (best + 1) / max,
-      detail: tx`${best >= 0 ? st.heldTier(best).name : st.swap?.name || 'нет'}${best < max - 1 ? tx` → ${tierLabel(l, best + 1).name}` : ''}`,
+      status: up < 0 ? 'done' : 'current',
+      progress: up < 0 ? 1 : (best + 1) / max,
+      detail: tx`${best >= 0 ? st.heldTier(best).name : st.swap?.name || 'нет'}${up >= 0 ? tx` → ${tierLabel(l, up).name}` : ''}`,
       // Следующий тир закрыт уровнем (слеер, скилл, HotM) — ведём к шагу, который этот уровень даёт
-      stepId: (best >= 0 && best < max - 1 && !reqMet(ctx, l.tiers[best + 1].req).ok && lockStepId(l.tiers[best + 1].req)) || tx`gear-${l.id}`,
+      stepId: (best >= 0 && up >= 0 && (isClassWeapon(l) ? weaponLock(ctx, l.tiers[up]) : !reqMet(ctx, l.tiers[up].req).ok && lockStepId(l.tiers[up].req))) || tx`gear-${l.id}`,
     });
   }
   if (gearNodes.length) B.push(branch('gear', 'Снаряжение', gearNodes, ru`${gearNodes.filter(n => n.status === 'done').length} из ${gearNodes.length} веток на максимуме`));

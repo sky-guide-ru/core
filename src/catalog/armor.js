@@ -3,6 +3,7 @@
 // Wither Armor; сверено 06.12.2026, престиж и тиры Kuudra — 23.11.2026). Здесь только чтение; решения («что надеть дальше») — в advisor/ и guides/.
 // Роль самой вещи по статам и тексту бонуса считает labels.js (card.labels.role); этот файл говорит, КАКОЙ СЕТ советует вики КАКОМУ КЛАССУ.
 import F from './data/armor-facts.json' with { type: 'json' };
+import LADDERS from './data/gear-ladders.json' with { type: 'json' };
 
 export const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 
@@ -55,13 +56,36 @@ export const KUUDRA_PRESTIGE = F.kuudra.tiers.map(t => t.prestige).filter(Boolea
 /** Сеты Kuudra: base, bonus (бонус сета), role (подпись), roleShort (коротко), for (классы Dungeons), style */
 export const KUUDRA_FAMILIES = F.kuudra.families.map(f => ({ ...f, for: [...f.for] }));
 
+/** Оружие класса Dungeons от первого к лучшему — ступени его лестницы (gear-ladders.json → classes у лестницы и у ступени): то, что советуем
+ * (ids; в последней ступени главное оружие стоит последним), и вещи той же ступени, что у игрока уже есть (also; has — проверка вещи) */
+export const classWeaponPath = (cls, has = () => false) => LADDERS.ladders.filter(l => l.kind === 'weapon' && l.classes?.includes(cls))
+  .flatMap(l => l.tiers.filter(t => !t.classes || t.classes.includes(cls)))
+  .flatMap((t, i, all) => [...(t.also || []).filter(id => has(id)), ...(i === all.length - 1 ? [...t.ids].reverse() : t.ids)]);
+
 /** Броня и оружие по классам Dungeons: { weapons: [id…] от лучшего, armor: [[id, имя, откуда]…] от первого к лучшему } */
 // compare — главный стат класса для сравнения сетов брони (intelligence — урон мага, ehp — живучесть танка из Health и Defense); у остальных классов нет.
 // bossOnly — сет пути класса носят на босса, а зачищают в другом сете (танк); clearWith — в сетах каких классов зачищают (танк — Berserk,
 // Archer или Mage): такой сет не продавать.
 // armorAlt — сеты, которые вики советует классу наравне с сетом пути: [id нагрудника, имя, откуда, id нагрудника сета пути, вместо которого,
-// путь?] (танку Holy Dragon вместо Old Dragon; лекарю на пути живучести — 'ehp' — Superior Dragon и Necromancer Lord)
-export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, { weapons: [...c.weapons], armor: c.armor.map(a => [...a]), ...(c.armorAlt ? { armorAlt: c.armorAlt.map(a => [...a]) } : {}), ...(c.compare ? { compare: c.compare } : {}), ...(c.bossOnly ? { bossOnly: true } : {}), ...(c.clearWith ? { clearWith: [...c.clearWith] } : {}) }]));
+// путь?] (танку Holy Dragon вместо Old Dragon; лекарю на пути живучести — 'ehp' — Superior Dragon и Necromancer Lord).
+// armorSame — сеты, которые класс не меняет на сет пути: [id нагрудника, id нагрудника сета пути], они не слабее, но сами не цель (Adaptive).
+// parts — части, которые вики советует классу вместо части сета: { id, as? — только наравне с частью этого сета, а не любого, with? — только
+// с этим оружием, guide? — показать в гайде «Классы» }; bossHeads — и Golden/Diamond Head своего этажа (card.labels.piece.doubleFloor)
+export const CLASS_GEAR_FACTS = Object.fromEntries(Object.entries(F.classes).map(([k, c]) => [k, {
+  weapons: classWeaponPath(k).reverse(), armor: c.armor.map(a => [...a]), ...(c.armorAlt ? { armorAlt: c.armorAlt.map(a => [...a]) } : {}), ...(c.armorSame ? { armorSame: c.armorSame.map(a => [...a]) } : {}),
+  ...(c.compare ? { compare: c.compare } : {}), ...(c.bossOnly ? { bossOnly: true } : {}), ...(c.clearWith ? { clearWith: [...c.clearWith] } : {}), parts: (c.parts || []).map(x => ({ ...x })), ...(c.bossHeads ? { bossHeads: true } : {}),
+}]));
+
+/** Статы, которые каждая часть сета даёт выбранному классу внутри Dungeons сверх карточки предмета (Adaptive Armor: магу +50 Intelligence): { стат: сколько } */
+export const classPieceStats = (set, cls) => F.classStats[set]?.[cls] || {};
+
+/** Accessory Power, с которым вики советует идти на этаж Dungeons (floors: F1…F7, M3, M5, M7) и брать оружие (weapons: id → сколько) */
+export const ACCESSORY_POWER_FACTS = F.accessoryPower;
+/** Совет вики для обычного этажа f: { at, mp } — at: этаж, для которого названо число (у F4 своего нет, берём F3) */
+export const floorAccessoryPower = f => {
+  const at = Array.from({ length: f }, (_, i) => f - i).find(k => F.accessoryPower.floors[`F${k}`]);
+  return at ? { at, mp: F.accessoryPower.floors[`F${at}`] } : null;
+};
 
 /** Бонусы сета, которые меняют Health и Defense (для сравнения сетов по живучести): { [сет]: { bonus, enchantPerLevel?, allStats? } } —
  * Old Blood усиливает Growth и Protection, Superior Blood даёт +5% к боевым статам (вики, страницы сетов) */

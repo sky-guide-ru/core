@@ -2,6 +2,7 @@
 // Раньше то же читалось из NEU constants (essenceshops.json, essencecosts.json) и копии stash/data/essenceshops.json
 // (удалена): это был второй граф того же. Перки и цены NEU попадают в узлы при сборке (catalog/nodes/upgrades.js),
 // звёзды — из upgrade_costs Hypixel (card.stars).
+import ESSENCE_FACTS from './data/essence-facts.json' with { type: 'json' };
 
 const nodesOf = cat => (cat?.nodes instanceof Map ? [...cat.nodes.values()] : Object.values(cat?.nodes || {}));
 const memo = new WeakMap();
@@ -53,3 +54,6 @@ export function essenceItemCount(cat, type) {
   }
   return m[type] || 0;
 }
+
+/** С какого уровня Catacombs Essence этого типа ('DRAGON') можно купить на Bazaar; 0 — требования нет */
+export const essenceBuyCata = type => ESSENCE_FACTS[String(type).toUpperCase()]?.bazaarCata || 0;

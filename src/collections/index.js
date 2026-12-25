@@ -85,7 +85,7 @@ function minionGenFor(name, items) {
 
 let thresholds = null, thresholdsOf = null;
 /** Пороги тиров коллекции [100, 250, …] из ресурса Hypixel (или снимка) */
-function tiersOf(id) {
+export function tiersOf(id) {
   const res = collectionsResource();
   if (thresholdsOf !== res) {
     thresholdsOf = res; thresholds = new Map();

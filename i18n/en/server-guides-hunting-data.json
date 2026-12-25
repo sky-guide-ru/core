@@ -127,7 +127,6 @@
  "урон по Эндерам: Voidgloom, Zealot": "damage to Enders: Voidgloom, Zealots",
  "урон по паукам: Tarantula": "damage to spiders: Tarantula",
  "урон по огненным мобам: Inferno, Kuudra": "damage to fire mobs: Inferno, Kuudra",
- "Vitality: сильнее лечение": "Vitality: stronger healing",
  "шанс Trophy Fish": "Trophy Fish chance",
  "двойной улов на Crimson Isle": "double catch on Crimson Isle",
  "Fortune на Farming, добычу и Foraging сразу": "Fortune for Farming, mining and Foraging at once",
@@ -241,5 +240,6 @@
  "Praying Mantis + огненные осколки": "Praying Mantis + fire shards",
  "U:Shinyfish + огненные осколки": "U:Shinyfish + fire shards",
  "Shinyfish + огненные осколки": "Shinyfish + fire shards",
- "U:Newt + вода": "U:Newt + water"
+ "U:Newt + вода": "U:Newt + water",
+ "Vitality: запас для лечащих вещей": "Vitality: the resource healing items use"
 }

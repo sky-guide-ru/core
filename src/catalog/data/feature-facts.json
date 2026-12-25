@@ -450,10 +450,20 @@
    "magicFind": 20,
    "slayerMagicFind": 40,
    "src": "https://hypixelskyblock.minecraft.wiki/w/Aatrox — с 0.27.3 +20 Magic Find, на боссах Slayer вдвое больше; сверено 23.12.2026"
+  },
+  "DUNGEON_ITEM": {
+   "title": "Dungeon item внутри Dungeons, % к статам самой вещи: cata — по уровню Catacombs (0–50), star — за звезду, masterStar — за Master Star (только Master Mode); проценты складываются. Обычной вещи звезда даёт starOther. Статы из noCata уровень Catacombs не усиливает, из noStars — не усиливают и звёзды (Vitality и Health Regen — с 10.06.2026)",
+   "cata": [10, 15, 20, 25, 31, 38, 46, 55, 65, 75, 85, 95, 105, 115, 125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245, 255, 265, 275, 285, 295, 305, 315, 325, 335, 345, 355, 365, 375, 385, 395, 405, 415, 425, 435, 445, 455, 465, 475, 485],
+   "star": 10,
+   "masterStar": 5,
+   "starOther": 2,
+   "noCata": ["crit_chance", "attack_speed", "ability_damage", "ferocity", "true_defense", "magic_find", "mending", "fishing_speed", "sea_creature_chance", "alchemy_wisdom", "vitality", "health_regen", "swing_range", "pet_growth"],
+   "noStars": ["vitality", "health_regen", "swing_range", "pet_growth"],
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Dungeoneering/Leveling_Rewards — столбец Dungeon Item Stats; https://hypixelskyblock.minecraft.wiki/w/Catacombs — Dungeonizing and Essence, таблица Stats affected on Dungeon items (что складывается и какие статы усиливаются); https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/June_10 — «Health Regen and Vitality stats no longer scale on dungeonized items»; https://hypixelskyblock.minecraft.wiki/w/Essence — звезда +2%, у Dungeon item в Catacombs +10%; сверено 24.12.2026"
   }
  },
  "modeAccess": {
-  "$comment": "Куда пускает режим профиля (game_mode). island = Stranded: только Private Island (island:dynamic) и Garden; NPC других островов — только те, что вызываются через Island NPCs (npc-facts.json strandedMenu); мобы Stranded спавнятся на своём острове (вики Stranded/Mobs). Нет The Forge, Dungeons, Dark Auction, Museum, мэров (Mythological Ritual только в Hub) и Carnival — вики https://hypixelskyblock.minecraft.wiki/w/Stranded, сверено 2026-12-24. bingo: Museum и Dark Auction закрыты (вики Museum, Dark Auction). placeOf — где находится цель плана по началу её id; lore — места из текста «где взять» (поле where способа lore).",
+  "$comment": "Куда пускает режим профиля (game_mode). island = Stranded: только Private Island (island:dynamic) и Garden; NPC других островов — только те, что вызываются через Island NPCs (npc-facts.json strandedMenu); мобы Stranded спавнятся на своём острове (вики Stranded/Mobs). Нет The Forge, Dungeons, Dark Auction, Museum, мэров (Mythological Ritual только в Hub, Mining Fiesta — на общих островах) и Carnival — вики https://hypixelskyblock.minecraft.wiki/w/Stranded, сверено 2026-12-24. bingo: Museum и Dark Auction закрыты (вики Museum, Dark Auction). placeOf — где находится цель плана по началу её id; lore — места из текста «где взять» (поле where способа lore).",
   "island": {
    "islands": [
     "dynamic",
@@ -466,15 +476,206 @@
     "feature:dark_auction",
     "event:dark_auction",
     "event:diana",
+    "event:mining_fiesta",
     "feature:dungeon_classes",
-    "carnival"
+    "carnival",
+    "feature:shens_auction"
    ],
    "sources": [
     "forge",
     "dungeon_chest",
+    "boss_collection",
     "kuudra_chest"
    ],
-   "wiki": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
+   "seaClosed": {
+    "$comment": "Морских существ этих островов Stranded не ловит, хотя других ловит на своём острове: вики https://hypixelskyblock.minecraft.wiki/w/Stranded, History 0.25 — «Disabled the ability to catch Backwater Bayou and Galatea Sea Creatures on Stranded» (сверено 2026-12-25). fishing_1 — Backwater Bayou, foraging_2 и foraging_3 — Galatea (Moonglade Marsh, Torrhus Canyon). areas — места ловли из справочника (mob.fishing.areas): Hotspots бывают только на Public Islands из списка вики (Spider's Den, The Park, Backwater Bayou, Jerry's Workshop, Lotus Atoll, Torrhus Canyon, Hub, Crimson Isle) и включаются разговором с Hattie в Backwater Bayou — https://hypixelskyblock.minecraft.wiki/w/Hotspots. Существа Hotspot ловятся только в Hotspot (вики https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures, Pools → Hotspot: «when fishing in Hotspots»). Своего острова в списке нет, на Public Islands Stranded не попадает, поэтому существ Water и Lava Hotspot (Fiery Scuttler, Fried Chicken, Inkling…) он не ловит — вывод из двух страниц вики, в игре не проверено.",
+    "islands": [
+     "fishing_1",
+     "foraging_2",
+     "foraging_3"
+    ],
+    "areas": [
+     "WATER_HOTSPOT",
+     "LAVA_HOTSPOT"
+    ]
+   },
+   "mobs": {
+    "$comment": "Мобы обычных островов, которые на Stranded появляются на своём острове (в биомах, с нужным Combat): таблица вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Mobs ссылается на их обычные страницы, а не на варианты «(Stranded)» со своим дропом (те — sources/wiki.js, modes island), сверено 2026-12-25. Дроп — с обычной страницы моба; что на Stranded он тот же, в игре не проверено. Ice Walker — это Glacite Walker (редирект вики), Magma Cube — тот, что «on the Crimson Isle and in Nether biomes on Stranded» (вики Magma_Cube). Мобы, что и так живут на Private Island (Bat, Cave Spider, Slimey Slime), сюда не входят.",
+    "ids": [
+     "MUSHROOM_COW_CREATURE",
+     "MUSHROOM_BULL_MONSTER",
+     "WEAVER_SPIDER_MONSTER",
+     "BROOD_MOTHER_MINIBOSS",
+     "FLAMING_SPIDER_MONSTER",
+     "VOIDLING_FANATIC_MONSTER",
+     "VOIDLING_EXTREMIST_MONSTER",
+     "SEER_MONSTER",
+     "OBSIDIAN_DEFENDER_MONSTER",
+     "GLACITE_WALKER_MONSTER",
+     "PACK_SPIRIT_MONSTER",
+     "HOWLING_SPIRIT_MONSTER",
+     "SOUL_OF_THE_ALPHA_MONSTER",
+     "RAIN_SLIME_MONSTER",
+     "EMERALD_SLIME_MONSTER",
+     "MAGMA_CUBE_MONSTER",
+     "KADA_KNIGHT_MONSTER",
+     "MAGMA_CUBE_RIDER_MONSTER",
+     "SMOLDERING_BLAZE_MONSTER",
+     "MILLENIA_AGED_BLAZE_MONSTER",
+     "FLARE_MONSTER",
+     "DIVE_GHAST_MONSTER",
+     "WITHER_SKELETON_MONSTER",
+     "WITHER_SPECTRE_MONSTER",
+     "GHOST_MONSTER",
+     "STAR_SENTRY_MONSTER",
+     "TREASURE_HOARDER_MONSTER",
+     "GOBLIN_MONSTER",
+     "GOLDEN_GOBLIN_CREATURE",
+     "DIAMOND_GOBLIN_CREATURE"
+    ],
+    "spawn": {
+     "$comment": "Где и с какого Combat моб появляется на Stranded — столбец Spawning Requirements той же таблицы вики Stranded/Mobs (сверено 2026-12-25). Пишется в «где взять» рядом с мобом: без биома (End Biome Stick и др.) или Combat моба не встретить. Millennia-Aged Blaze заменяет Smoldering Blaze, Voidling Extremist — Voidling Fanatic, Weaver Spider и Broodmother — Spider.",
+     "MUSHROOM_COW_CREATURE": "на Mycelium",
+     "MUSHROOM_BULL_MONSTER": "Mushroom Biome, Combat 22",
+     "WEAVER_SPIDER_MONSTER": "вместо Spider, Combat 5",
+     "BROOD_MOTHER_MINIBOSS": "вместо Spider, Combat 11",
+     "FLAMING_SPIDER_MONSTER": "Nether Biome, Combat 22",
+     "VOIDLING_FANATIC_MONSTER": "End Biome, ниже Y 40",
+     "VOIDLING_EXTREMIST_MONSTER": "End Biome, вместо Voidling Fanatic",
+     "SEER_MONSTER": "End Biome",
+     "OBSIDIAN_DEFENDER_MONSTER": "End Biome",
+     "GLACITE_WALKER_MONSTER": "Taiga Biome",
+     "PACK_SPIRIT_MONSTER": "Birch Forest Biome",
+     "HOWLING_SPIRIT_MONSTER": "Birch Forest Biome",
+     "SOUL_OF_THE_ALPHA_MONSTER": "Birch Forest Biome",
+     "SLIME_MONSTER": "ниже Y 30",
+     "WIKI_RABBIT_PRIVATE_ISLAND": "Taiga, Desert или Roofed Forest Biome, днём",
+     "WIKI_SLIMEY_SLIME": "редко вместо Rain Slime в дождь",
+     "RAIN_SLIME_MONSTER": "вместо Slime в дождь",
+     "EMERALD_SLIME_MONSTER": "на Block of Emerald",
+     "MAGMA_CUBE_MONSTER": "Nether Biome",
+     "KADA_KNIGHT_MONSTER": "Mushroom Biome, Combat 22",
+     "MAGMA_CUBE_RIDER_MONSTER": "Nether Biome, Combat 22",
+     "SMOLDERING_BLAZE_MONSTER": "Nether Biome, Combat 30",
+     "MILLENIA_AGED_BLAZE_MONSTER": "Nether Biome, Combat 30",
+     "FLARE_MONSTER": "Nether Biome, Combat 28",
+     "DIVE_GHAST_MONSTER": "Nether Biome, Combat 22",
+     "WITHER_SKELETON_MONSTER": "Mushroom Biome, Combat 22",
+     "WITHER_SPECTRE_MONSTER": "Mushroom Biome, Combat 22",
+     "GHOST_MONSTER": "Plains Biome, Combat 30",
+     "STAR_SENTRY_MONSTER": "Taiga Biome, на Purple Wool",
+     "TREASURE_HOARDER_MONSTER": "Taiga Biome, на Yellow Wool",
+     "GOBLIN_MONSTER": "Taiga Biome, на Green Wool",
+     "GOLDEN_GOBLIN_CREATURE": "из Goblin Egg",
+     "DIAMOND_GOBLIN_CREATURE": "из Goblin Egg"
+    },
+    "$commentCost": "Кто приходит не сам — тот же столбец вики Stranded/Mobs (сверено 2026-12-25): instead — только вместо другого моба (Rain Slime вместо Slime в дождь, Slimey Slime — редко вместо Rain Slime, Weaver Spider и Broodmother — вместо Spider, Voidling Extremist — вместо Voidling Fanatic, Millennia-Aged Blaze — вместо Smoldering Blaze), placed — только на поставленном блоке или из яйца (Emerald Slime — 40% или 30% на Block of Emerald, Star Sentry, Treasure Hoarder и Goblin — на Wool своего цвета в Taiga Biome, Golden и Diamond Goblin — из Goblin Egg, Mushroom Cow — на Mycelium). При равном шансе дропа «где взять» называет первым моба, который приходит сам (catalog/modes.js spawnCost).",
+    "instead": ["RAIN_SLIME_MONSTER", "WIKI_SLIMEY_SLIME", "WEAVER_SPIDER_MONSTER", "BROOD_MOTHER_MINIBOSS", "VOIDLING_EXTREMIST_MONSTER", "MILLENIA_AGED_BLAZE_MONSTER"],
+    "placed": ["EMERALD_SLIME_MONSTER", "STAR_SENTRY_MONSTER", "TREASURE_HOARDER_MONSTER", "GOBLIN_MONSTER", "GOLDEN_GOBLIN_CREATURE", "DIAMOND_GOBLIN_CREATURE", "MUSHROOM_COW_CREATURE"]
+   },
+   "seaSeason": {
+    "$comment": "Когда ловятся морские существа закрытого острова на своём острове: Winter Island не посетить, а Winter Sea Creatures (Frosty, Yeti, Reindrake…) Stranded ловит на Private Island только во время часового Season of Jerry (24 Late Winter, календарь сайта — calendar/events.js jerry) — вики Stranded и Sea Creatures, History 0.25: «Stranded players can now only catch Jerry's Workshop Sea Creatures during the one-hour Season of Jerry event». Строка раздела Season of Jerry на странице Stranded («any time during Late Winter») написана до 0.25 и устарела. Ключ — остров существа (panorama), значение — условие для подсказки. Проверено 2026-12-25.",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Stranded",
+    "winter": "только в Season of Jerry — 1 час, 24 Late Winter"
+   },
+   "vanilla": {
+    "$comment": "Не факт игры, а честность справочника: добыча (found, hunt) и рыбалка на этих закрытых островах — обычные вещи Minecraft (листва и цветы Hub, Milk Bucket у The Barn), они бывают и на своём острове Stranded, но справочник по вещам этого не знает. Такой способ не доказывает «не добыть» — подсказка пишет «на своём острове не проверено». Добыча прочих закрытых мест (Rift, Dwarven Mines, Glacite Mineshaft, Crystal Hollows, Galatea) — их особые вещи: там «не добыть» остаётся. Свои способы режима по вики — в collections.",
+    "islands": ["hub", "farming_1", "foraging_1", "mining_1", "mining_2"]
+   },
+   "collections": {
+    "$comment": "Коллекции, которые на Stranded добываются на своём острове или в Garden: таблица вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Collections (сверено 2026-12-25; страница Stranded зовёт её таблицей по всем коллекциям) — камень и генератор булыжника, острова-заготовки (Desert Island, Roofed Forest Island…), саженцы и /trades, миньоны, мобы своего острова, жители, лава-рыбалка, Pests в Garden. id — вещь коллекции, у Mushroom — оба гриба. Gemstone не взят: по вики — лишь некоторые виды, с морских существ Crystal Hollows. Коллекций, которых в таблице нет (Glacite, Tungsten, Umber, Lotus, брёвна и цветы Galatea, Sunflower, Moonflower, Wild Rose, Rift), здесь нет — на Stranded они не проверены. also — вещи не из коллекций, которые та же таблица или вики вещи называет добываемыми на острове: Flint — строка Gravel («Sometimes Flint drops instead of Gravel»), Egg — вики Egg (курицы Private Island от Chicken Minion несут яйца).",
+    "src": ["https://hypixelskyblock.minecraft.wiki/w/Stranded/Collections", "https://hypixelskyblock.minecraft.wiki/w/Egg"],
+    "checked": "2026-12-25",
+    "ids": [
+     "CACTUS",
+     "CARROT_ITEM",
+     "INK_SACK:3",
+     "FEATHER",
+     "LEATHER",
+     "MELON",
+     "RED_MUSHROOM",
+     "BROWN_MUSHROOM",
+     "MUTTON",
+     "NETHER_STALK",
+     "POTATO_ITEM",
+     "PUMPKIN",
+     "RAW_CHICKEN",
+     "PORK",
+     "RABBIT",
+     "SEEDS",
+     "SUGAR_CANE",
+     "WHEAT",
+     "COAL",
+     "COBBLESTONE",
+     "DIAMOND",
+     "EMERALD",
+     "ENDER_STONE",
+     "GLOWSTONE_DUST",
+     "GOLD_INGOT",
+     "GRAVEL",
+     "HARD_STONE",
+     "ICE",
+     "IRON_INGOT",
+     "INK_SACK:4",
+     "MITHRIL_ORE",
+     "MYCEL",
+     "QUARTZ",
+     "NETHERRACK",
+     "OBSIDIAN",
+     "SAND:1",
+     "REDSTONE",
+     "SAND",
+     "SULPHUR_ORE",
+     "BLAZE_ROD",
+     "BONE",
+     "CHILI_PEPPER",
+     "ENDER_PEARL",
+     "GHAST_TEAR",
+     "SULPHUR",
+     "MAGMA_CREAM",
+     "ROTTEN_FLESH",
+     "SLIME_BALL",
+     "SPIDER_EYE",
+     "STRING",
+     "LOG",
+     "LOG:2",
+     "LOG:1",
+     "LOG_2:1",
+     "LOG_2",
+     "LOG:3",
+     "RAW_FISH",
+     "RAW_FISH:1",
+     "RAW_FISH:3",
+     "RAW_FISH:2",
+     "SPONGE",
+     "PRISMARINE_CRYSTALS",
+     "PRISMARINE_SHARD",
+     "CLAY_BALL",
+     "INK_SACK",
+     "WATER_LILY",
+     "MAGMA_FISH"
+    ],
+    "how": {
+     "$comment": "Как добыть вещь коллекции, если просто «на своём острове» мало: Cactus, Sugar Cane и Sand даёт Desert Island, до Cactus V его продаёт житель 1-го уровня за 25 Emerald (вики Stranded/Collections, Stranded/Trades/With_Emeralds). Emerald — «Obtained by trading with Villagers», Emerald Minion на Stranded в 40 раз медленнее; Mycelium — у жителя за 1 Enchanted Emerald, дальше разрастается по Dirt, копать с Silk Touch; Sulphur (SULPHUR_ORE; SULPHUR — это Gunpowder) — у жителя за 1 Enchanted Emerald или с Corrupted Sea Creatures (лава-рыбалка) — вики Stranded/Collections, сверено 2026-12-25",
+     "CACTUS": "Desert Island (до Cactus V — у жителя за 25 Emerald)",
+     "SUGAR_CANE": "Desert Island (до Cactus V — у жителя за 25 Emerald)",
+     "SAND": "Desert Island (до Cactus V — у жителя за 25 Emerald)",
+     "EMERALD": "в обменах с жителями (Villager); Emerald Minion здесь в 40 раз медленнее",
+     "MYCEL": "у жителя за 1 Enchanted Emerald, дальше разрастается по Dirt (копать с Silk Touch)",
+     "SULPHUR_ORE": "у жителя за 1 Enchanted Emerald или с Corrupted морских существ (лава-рыбалка)"
+    },
+    "also": {
+     "FLINT": { "from": "GRAVEL", "how": "падает вместо Gravel, когда TNT взрывает камень" },
+     "EGG": { "from": "RAW_CHICKEN", "how": "несут курицы от Chicken Minion" }
+    }
+   },
+   "slayers": {
+    "$comment": "Боссы Slayer на Stranded: Maddox зовётся через SkyBlock Menu → Island NPCs с Combat 15 (вики Stranded/NPCs), квест и босс — на своём острове (вики Stranded: «place down certain NPCs… such as Jacob and Maddox the Slayer, to make their respective content available»; Stranded/Collections, Chili Pepper — Inferno Demonlord I–IV). Riftstalker Bloodfiend — только в Rift, а в Rift Stranded не попасть. Ключи слееров — catalog/bosses.js.",
+    "src": ["https://hypixelskyblock.minecraft.wiki/w/Stranded", "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs", "https://hypixelskyblock.minecraft.wiki/w/Stranded/Collections"],
+    "checked": "2026-12-25",
+    "ids": ["zombie", "spider", "wolf", "enderman", "blaze"]
+   },
+   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Stranded", "https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Auction"],
    "skillHowto": {
     "$comment": "Как качать скиллы на Stranded — только то, что пишет вики (сверено 2026-12-24): уровень мобов и темнота — Stranded#Mobs; Zealot с Combat 16 — Stranded/Mobs; Maddox (Combat 15) и Odger (Fishing 20) в Island NPCs — Stranded/NPCs; генератор булыжника, Obsidian с Breaking Power 4 и вёдра — Stranded/Collections и Stranded#Trades_Menu; саженцы за Foraging 2–10 — Stranded#Trades_Menu; Stranded Treecapitator — его страница. Hunting: вики про Stranded молчит — советов нет, шаг «Hunting N → M» на Stranded не показывается (advisor/lib/rules/skills.js).",
     "src": [
@@ -504,7 +705,7 @@
     "hunting": []
    },
    "villagerTrades": {
-    "$comment": "Обмены у жителей (Villager) своего острова на Stranded: уровень жителя и цена по вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds (сверено 2026-12-25); NEU знает не все (catalog/build.js добавляет недостающие, цену и уровень берёт отсюда). Житель получает уровень за Emerald в обменах: 2 — после 50, 3 — 450, 4 — 1500, 5 — 3000, Enchanted Emerald считается за 160 (вики Stranded#Villager_Leveling). Не взяты, вики противоречит себе: Winter Rod (по истории Stranded 18.03.2025 обмен заменён на Festive Sinker, в справочнике он legacy), Bottle of Jyrre (Lost Bottle of Jyrre не добыть с 0.19.8, у нового своего обмена в вики нет), Parrot, Turtle и Jellyfish Pet (таблица — Legendary, NEU — Epic).",
+    "$comment": "Обмены у жителей (Villager) своего острова на Stranded: уровень жителя и цена по вики https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds (сверено 2026-12-25); NEU знает не все (catalog/build.js добавляет недостающие, цену и уровень берёт отсюда). Житель получает уровень за Emerald в обменах: 2 — после 50, 3 — 450, 4 — 1500, 5 — 3000, Enchanted Emerald считается за 160 (вики Stranded#Villager_Leveling). Не взяты, вики противоречит себе: Winter Rod (по истории Stranded 18.03.2025 обмен заменён на Festive Sinker, в справочнике он legacy), Bottle of Jyrre (Lost Bottle of Jyrre не добыть с 0.19.8, у нового своего обмена в вики нет). first — обмен наверняка есть у первого вылеченного жителя профиля (вики Stranded: «The first Villager cured on each profile is guaranteed to have the Desert Island trade. If this Villager dies, the next does not have the same guarantee»), остальные обмены бывают не у каждого жителя: уровень в таблице вики — с какого обмен может появиться. Parrot, Turtle и Jellyfish Pet: цена и уровень жителя — по вики, а редкость спорная (вики — Legendary, NEU — Epic, в игре не проверено): обмен остаётся Epic по NEU, wikiRarity — что пишет вики, игроку это сказано («проверь в меню обменов»).",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Stranded/Trades/With_Emeralds",
     "checked": "2026-12-25",
     "levelEmeralds": { "2": 50, "3": 450, "4": 1500, "5": 3000 },
@@ -514,7 +715,7 @@
     "ENDERMAN_MASK": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 12 }] },
     "SMALL_POCKET_BLACK_HOLE": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 16 }] },
     "ANVIL": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }] },
-    "DESERT_ISLAND": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }] },
+    "DESERT_ISLAND": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 25 }], "first": true },
     "CHALLENGE_ROD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 32 }] },
     "MAGMA_ROD": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 32 }] },
     "PIG_MASK": { "level": 1, "inputs": [{ "id": "EMERALD", "count": 50 }] },
@@ -566,7 +767,10 @@
     "RECOMBOBULATOR_3000": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 10 }] },
     "ROD_OF_THE_SEA": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 16 }] },
     "HELLFIRE_ROD": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 16 }] },
-    "WITHER_ARTIFACT": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 375 }] }
+    "WITHER_ARTIFACT": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 375 }] },
+    "PARROT;3": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 312 }], "wikiRarity": "LEGENDARY" },
+    "TURTLE;3": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 312 }], "wikiRarity": "LEGENDARY" },
+    "JELLYFISH;3": { "level": 5, "inputs": [{ "id": "ENCHANTED_EMERALD", "count": 312 }], "wikiRarity": "LEGENDARY" }
    }
   },
   "bingo": {
@@ -574,9 +778,11 @@
     "feature:museum",
     "feature:museum_api",
     "feature:dark_auction",
-    "event:dark_auction"
+    "event:dark_auction",
+    "feature:shens_auction",
+    "feature:community_shop"
    ],
-   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Museum", "https://hypixelskyblock.minecraft.wiki/w/Dark_Auction"]
+   "wiki": ["https://hypixelskyblock.minecraft.wiki/w/Museum", "https://hypixelskyblock.minecraft.wiki/w/Dark_Auction", "https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Auction", "https://hypixelskyblock.minecraft.wiki/w/Bingo"]
   },
   "placeOf": {
    "hotm:": "island:mining_3",
@@ -611,17 +817,25 @@
    "Tree Gifts": "island:foraging_2"
   },
   "zones": {
-   "$comment": "зона моба (поле zones узла mob:*) → место: в Griffin Burrows мобы появляются только в Mythological Ritual (перк Diana; вики Mythological_Ritual), а у Stranded мэров нет — вики Stranded",
-   "Griffin Burrows": "event:diana"
+   "$comment": "зона моба (поле zones узла mob:*) → место: в Griffin Burrows мобы появляются только в Mythological Ritual (перк Diana; вики Mythological_Ritual), а у Stranded мэров нет — вики Stranded. Glacite Mineshaft — шахты, где живут Glacite Caver и другие мобы шахт (вики Glacite_Caver), а Stranded не покидает Private Island и Garden (вики Stranded): зона закрывает и моба без своего места (дубль вики)",
+   "Griffin Burrows": "event:diana", "Glacite Mineshaft": "island:mineshaft"
   },
   "obtainText": {
-   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded)",
+   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Museum Milestone — награды Museum (Dust the Fish, Eon the Fish), а Museum у Stranded и Bingo закрыт (вики Museum, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). «Woods Race» — забег в The Park (квест Romero закрывает свой ключ); просто «The Park» не ключ: так пишут и тексты, где The Park — лишь один из способов («цветы в Village и The Park, Bone Meal на своём острове»), и моба, который на Stranded живёт на своём острове (Soul of the Alpha — modeAccess.island.mobs). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin). Shen's Auction и Shen's Special — «Bingo players are blocked from this feature», «Stranded players do not have access to this feature» (вики Shen%27s_Auction, сверено 2026-12-25); Regalia Room — только с Shen's Regalia (вики Regalia_Room), а она — из Shen's Auction (вики Shen%27s_Regalia; ещё была в Raffle of the Century); Community Shop на Bingo закрыт вместе с Gem Shop и Bazaar (вики Bingo). «Gems» не ключ: эта подстрока есть и в «Gemstone». «Darker Auction» — отдельная подстрока (в «Dark Auction» не входит): аукцион при Scorpius, с 7.12.2026 его нет (вики Scorpius)",
    "Crystal Hollows": "island:crystal_hollows",
+   "Dark Auction": "feature:dark_auction",
+   "Darker Auction": "feature:dark_auction",
+   "Shen's Auction": "feature:shens_auction",
+   "Shen's Special": "feature:shens_auction",
+   "Regalia Room": "feature:shens_auction",
+   "Community Shop": "feature:community_shop",
+   "Museum Milestone": "feature:museum",
+   "Mythological Ritual": "event:diana",
    "Ender Nodes": "island:combat_3",
    "Trial of Fire": "island:foraging_1",
    "Trial of Blue Flames": "island:foraging_2",
    "Romero": "island:foraging_1",
-   "The Park": "island:foraging_1"
+   "Woods Race": "island:foraging_1"
   }
  }
 }

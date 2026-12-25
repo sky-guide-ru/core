@@ -41,8 +41,8 @@ test('данжи: смешанный сет из гардероба — «про
   assert.doesNotMatch(all, /Necron's Armor 2\/4|Maxor's Armor 1\/4/);
   const titles = g.next.map(n => n.title).join(' | ');
   assert.match(titles, /Прокачай свой сет Wither — слот гардероба 5 \(Necron \+ Maxor \+ Storm\)/);
-  // Storm-ботинки лучнику лучше заменить, бонус сохранится
-  assert.match(titles, /замени ботинки Storm/);
+  // Storm-ботинки лучнику лучше переделать в Necron's (вики Wither Armor: Precursor Relic), бонус сохранится
+  assert.match(titles, /Necron's Armor: переделай ботинки Storm/);
   const table = g.sections.find(s => s.title.startsWith('Твой сет'));
   assert.equal(table.rows.length, 4);
   assert.match(g.sections.find(s => s.title === 'Как быстрее качать Catacombs').text[1], /Witherborn 4\/4 активен/);
@@ -55,6 +55,18 @@ test('данжи: частей Wither хватает, но они в разны�
   m.inv.enderChest = [mixed[2], mixed[3]];
   const g = buildGuide('dungeons', m, {}, deps);
   assert.match(g.next.map(n => n.title).join(' | '), /Собери 4 части Wither в один слот гардероба/);
+});
+
+test('данжи: Reaper Mask и три части Goldor\'s — так и носят; берсерку в целой Goldor\'s Armor — переделать её в Necron\'s', () => {
+  const worn = (cls, items) => {
+    const m = member();
+    m.dungeons.selectedClass = cls; m.inv.wardrobeSets = [{ slot: 1, names: [], equipped: true, items }]; m.inv.armor = items;
+    m.inv.enderChest = [it('TANK_WITHER_HELMET')];
+    return buildGuide('dungeons', m, {}, deps).next.map(n => n.title).join(' | ');
+  };
+  const goldor = ['CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => it(`TANK_WITHER_${s}`));
+  assert.doesNotMatch(worn('tank', [it('REAPER_MASK'), ...goldor]), /Собери 4 части Wither|переделай/);
+  assert.match(worn('berserk', [it('TANK_WITHER_HELMET'), ...goldor]), /Для класса «Berserk» лучше Necron's Armor: переделай в неё свою Goldor's Armor/);
 });
 
 test('«Что делать»: смешанный Wither считается полученным тиром брони для данжей', () => {

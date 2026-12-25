@@ -3,6 +3,7 @@
 import { statSheet, itemStats, powerStats, tuningStats } from './stats.js';
 import { meleeHit, expectedHit, enchantBonus, ehp } from './damage.js';
 import { buildUpgrades } from '../lib/acc-upgrades.js';
+import { ACCESSORY_POWER_FACTS } from '../catalog/armor.js';
 
 import { itemType, MELEE, buildKit, bestKit, kitText } from './kit.js';
 import { dungeonLoadout } from '../advisor/lib/loadouts.js';
@@ -89,8 +90,9 @@ export function mpGainStats(member, gain) {
   return out;
 }
 
-// Ориентиры Accessory Power для этажей (Berserk Guide на вики; M1–M2 по сложности близки к F7)
-export const FLOOR_MP = { F5: 550, F6: 550, F7: 700, M1: 700, M2: 700, M3: 950, M4: 1050, M5: 1200, M6: 1350, M7: 1500 };
+// Ориентиры Accessory Power для этажей: числа вики — справочник (armor-facts.json → accessoryPower). Своего числа для M1, M2, M4 и M6
+// у вики нет, здесь оценка сайта между соседними этажами (M1 и M2 по сложности близки к F7)
+export const FLOOR_MP = { ...ACCESSORY_POWER_FACTS.floors, M1: 700, M2: 700, M4: 1050, M6: 1350 };
 
 /**
  * Готовность к этажу Master Mode: Accessory Power, звёзды брони, EHP в данже.
@@ -107,7 +109,7 @@ export function masterReadiness(member, floor, snap) {
   const stars = dungeonArmor.length ? Math.min(...dungeonArmor.map(it => it.stars || 0)) : 0;
   const checks = [
     { ok: mp >= needMp, part: Math.min(1, mp / needMp), text: tx`Accessory Power ${mp} из ~${needMp}, с которыми обычно идут на ${key}` },
-    { ok: dungeonArmor.length >= 4 && stars >= 5, part: dungeonArmor.length >= 4 ? Math.min(1, stars / 5) : dungeonArmor.length / 8, text: dungeonArmor.length >= 4 ? tx`данж-броня: звёзд ${stars} из 5` : 'надета не данж-броня: в данже её статы не растут от Catacombs' },
+    { ok: dungeonArmor.length >= 4 && stars >= 5, part: dungeonArmor.length >= 4 ? Math.min(1, stars / 5) : dungeonArmor.length / 8, text: dungeonArmor.length >= 4 ? tx`данж-броня: звёзд ${stars} из 5` : tx`Dungeon item на всех частях брони (сейчас ${dungeonArmor.length} из 4): у обычных вещей статы в Dungeons не растут от Catacombs` },
   ];
   if (floor >= 3) {
     const ms = dungeonArmor.length ? Math.min(...dungeonArmor.map(it => Math.max(0, (it.stars || 0) - 5))) : 0;

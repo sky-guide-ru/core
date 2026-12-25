@@ -87,6 +87,13 @@
  "шанс {0} · цена {1} · весь сундук с ней чистыми {2}": "{0} chance · price {1} · whole chest with it nets {2}",
  "Больше всего денег даёт": "Earns the most",
  "Чаще всего выгоднее": "Best pick most often",
+ "Превратить у Malik": "Convert at Malik",
+ "Обычная вещь внутри Dungeons слабее: бонус уровня Catacombs и +{0}% за звезду получает только Dungeon item. Malik в Dungeon Hub превращает её за Essence, навсегда. Раньше указанного уровня не превращай: в Dungeons вещь не возьмёшь.": "A regular item is weaker inside Dungeons: only a Dungeon item gets the Catacombs level bonus and +{0}% per star. Malik in the Dungeon Hub converts it for Essence, permanently. Don't convert it below the level shown: Dungeons won't accept the item.",
+ "{0}, с 5 звёздами в Dungeons {1}": "{0}, with 5 stars in Dungeons {1}",
+ "{0}, после Malik с 5 звёздами в Dungeons {1}": "{0}, or {1} in Dungeons after Malik with 5 stars",
+ "{0} в Dungeons, с 5 звёздами {1}": "{0} in Dungeons, {1} with 5 stars",
+ "{0} (ещё победа на {1})": "{0} (also needs a win on {1})",
+ "У NPC {0}": "NPC {0}",
  "Вместо {0} подходит и {1}.": "{1} also works instead of {0}.",
  "Для живучести вместо {0} подходит и {1}.": "For survivability, {1} also works instead of {0}."
 }

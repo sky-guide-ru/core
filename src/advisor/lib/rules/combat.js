@@ -1,8 +1,8 @@
 // Dungeons, слееры, Crimson Isle и Kuudra.
-import { GEAR_LADDERS as LADDERS } from '../../../catalog/gear.js';
-import { KUUDRA_TIERS, KUUDRA_EMISSARY } from '../../../catalog/armor.js';
-import { FLOOR_CATA } from '../../../catalog/nodes/progress.js';
-import { fmtCoins, fmtNum, plural, hasItem } from '../util.js';
+import { GEAR_LADDERS as LADDERS, isClassWeapon } from '../../../catalog/gear.js';
+import { KUUDRA_TIERS, KUUDRA_EMISSARY, floorAccessoryPower } from '../../../catalog/armor.js';
+import { MASTER_REQ, FLOOR_REQ } from '../../../catalog/nodes/progress.js';
+import { fmtCoins, fmtNum, plural, hasItem, accPower } from '../util.js';
 import { BELTS, dojoState } from '../../../guides/crimson-data.js';
 import { masterReadiness } from '../../../calc/power.js';
 import { slayerPlan, VERDICT_RU, secText } from '../../../calc/slayer-ready.js';
@@ -11,13 +11,13 @@ const SLAYER_DPS = Object.fromEntries(Object.entries(SLAYER_BOSSES).map(([k, b])
 import { kitText } from '../../../calc/kit.js';
 import { timecharmStatus, riftItems } from '../../../rift/index.js';
 import { ownKuudraSet, kuudraSetName } from './kuudra-upgrade.js';
+import { weaponRoute, classLadder, malikFirst, firstWeaponLine } from './gear.js';
+import { needsFromItem } from '../../../plan/derive.js';
 import { ru } from '../../../../i18n/msg.js';
 import { tx } from '../../../../i18n/msg.js';
 
-const floorReq = kind => Object.fromEntries(Object.entries(FLOOR_CATA).filter(([f]) => f[0] === kind && f !== 'F0').map(([f, c]) => [Number(f.slice(1)), c]));
-export const MASTER_REQ = floorReq('M');
-// Обычные этажи (справочник, catalog/nodes/progress.js): Entrance — Combat 15, F1–F7 — уровень Catacombs; этаж открывается и победой на предыдущем
-export const FLOOR_REQ = floorReq('F');
+// Уровни Catacombs для этажей — справочник (catalog/nodes/progress.js); этаж открывается и победой на предыдущем
+export { MASTER_REQ, FLOOR_REQ };
 export { KUUDRA_TIERS };
 // Полный опыт идёт выбранному классу, за классы сокомандников — по сниженной ставке (вики Dungeoneering); класс меняют в стартовой комнате (вики Catacombs)
 const CLASS_XP = 'В стартовой комнате выбери класс, который качаешь: полный опыт получает только он';
@@ -73,16 +73,29 @@ function vampireStart(ctx, sl, add) {
   });
 }
 
-/** Какие предметы из лестниц открывает данный уровень слеера. */
-function unlocksAt(slayer, level) {
-  const out = [];
-  for (const l of LADDERS.ladders) for (const t of l.tiers) if (t.req?.slayer === slayer && t.req.level === level) out.push(t.name);
+/** Какие предметы из лестниц открывает данный уровень слеера. Оружие для Dungeons — только своего пути и по требованию самой вещи: лучнику
+ * Enderman Slayer 5 открывает Juju Shortbow, берсерку — нет */
+function unlocksAt(ctx, slayer, level) {
+  const out = [], route = weaponRoute(ctx);
+  for (const l of LADDERS.ladders) {
+    if (isClassWeapon(l)) {
+      if (l.id === route) for (const id of classLadder(ctx, l).tiers.flatMap(t => t.ids)) if (needsFromItem(id)?.includes(`slayer:${slayer}:${level}`)) out.push(ctx.name(id));
+    } else for (const t of l.tiers) if (t.req?.slayer === slayer && t.req.level === level) out.push(t.name);
+  }
   return out;
 }
 
 // Master Stars падают только с боссов M3–M7: First — M3 (The Professor), … Fifth — M7 (Necron). На M1–M2 их нет.
 const MASTER_STAR_IDS = { 3: 'FIRST_MASTER_STAR', 4: 'SECOND_MASTER_STAR', 5: 'THIRD_MASTER_STAR', 6: 'FOURTH_MASTER_STAR', 7: 'FIFTH_MASTER_STAR' };
 const MASTER_STAR_BY_FLOOR = { 3: 'First Master Star', 4: 'Second Master Star', 5: 'Third Master Star', 6: 'Fourth Master Star', 7: 'Fifth Master Star' };
+
+/** Accessory Power заметно ниже того, что вики советует на обычный этаж f, — строка об этом, иначе null */
+export function floorPower(ctx, f) {
+  const ap = floorAccessoryPower(f), mp = accPower(ctx);
+  return ap && mp && mp < ap.mp * 0.9 ? ru`Accessory Power у тебя ${fmtNum(mp)}, а вики советует ${ap.at === f ? tx`на F${f}` : ru`уже на F${ap.at}`} около ${fmtNum(ap.mp)}: добери аксессуары` : null;
+}
+/** Чем готовиться к обычному этажу f: превращение своих вещей у Malik и Accessory Power */
+const floorPrep = (ctx, f) => [malikFirst(ctx), floorPower(ctx, f)].filter(Boolean);
 
 export function dungeonRules(ctx, add) {
   const d = ctx.m.dungeons;
@@ -115,7 +128,7 @@ export function dungeonRules(ctx, add) {
         id: 'dungeon-master-prep', cat: 'Dungeons', priority: 60, effort: 'долго',
         title: ru`Подготовься к M${next}: сейчас рано`,
         why: ru`Уровень Catacombs уже позволяет зайти на M${next}, но по снаряжению пока рано: мобы и боссы там намного крепче, чем на F${next}.${ehpLine} ${stepping ? 'Пока выгоднее фармить F7: он даёт больше опыта, чем M1 и M2.' : ru`Пока выгоднее фармить M${next - 1}, где ты уже проходишь.`}`,
-        how: [...gaps.map(g => ru`Не хватает: ${g}`), stepping ? 'Продолжай F7 на S+ и закрывай шаги по Accessory Power и снаряжению выше' : ru`Продолжай M${next - 1} и закрывай шаги по Accessory Power и снаряжению выше`],
+        how: [malikFirst(ctx), ...gaps.map(g => ru`Не хватает: ${g}`), stepping ? 'Продолжай F7 на S+ и закрывай шаги по Accessory Power и снаряжению выше' : ru`Продолжай M${next - 1} и закрывай шаги по Accessory Power и снаряжению выше`].filter(Boolean),
         calc: ru`Готовность к M${next} примерно ${Math.round(r.score * 100)}%`,
         link: 'dungeons',
       });
@@ -125,11 +138,11 @@ export function dungeonRules(ctx, add) {
         title: unlocked.some(doneM) ? ru`Пройди M${next}: следующий открытый этаж Master Mode` : ru`Начни Master Mode с M${next}`,
         why: why + ehpLine,
         how: [
-          ...(gaps.length ? gaps.map(g => ru`Подтяни: ${g}`) : []),
+          malikFirst(ctx), ...gaps.map(g => ru`Подтяни: ${g}`),
           ru`Dungeon Hub → Party Finder (или вход в Catacombs) → выбери Master Mode, этаж M${next}`,
           ru`Механики те же, что на F${next}, но мобы и боссы сильнее`,
           'На первых заходах помогает Kismet Feather для перекрутки сундука',
-        ],
+        ].filter(Boolean),
         calc: ru`Готовность к M${next} примерно ${Math.round(r.score * 100)}%${r.verdict === 'ready' ? ': снаряжение подходит' : ': почти готов'}`,
         items: [next >= 3 ? MASTER_STAR_IDS[next] : 'RECOMBOBULATOR_3000', 'KISMET_FEATHER'],
         payoff: stepping ? 'Доступ к M3 и Master Stars' : 'Больше опыта Catacombs и доход с сундуков',
@@ -141,16 +154,21 @@ export function dungeonRules(ctx, add) {
   if (cata < 50 && f7 > 0) {
     const next = Object.entries(MASTER_REQ).find(([, r]) => r > cata);
     const target = next ? next[1] : Math.min(50, cata + 1);
+    // один уровень этаж не откроет: на M4 нужна ещё победа на M3, и пока её нет, спешить с уровнем незачем
+    const winFirst = next && +next[0] > 1 && !doneM(+next[0] - 1) ? +next[0] - 1 : 0;
     const left = Math.max(0, (d.catacombs.xpForNext || 0) - (d.catacombs.xpCurrent || 0));
+    // фармить зовём на этаж, который уже пройден: открытый, но «рано» (шаг «Подготовься к M4» рядом) — не лучший опыт
+    const farmM = [7, 6, 5, 4, 3].find(doneM);
     add({
-      id: 'dungeon-cata', cat: 'Dungeons', priority: next ? 72 : 55, effort: 'долго',
-      title: ru`Качай Catacombs до ${target}${next ? ru`: откроет M${next[0]}` : ''}`,
-      why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${next ? ru`, а ${next[1]} открывает новый Master-этаж` : ''}.`,
+      id: 'dungeon-cata', cat: 'Dungeons', priority: next && !winFirst ? 72 : 55, effort: 'долго',
+      title: ru`Качай Catacombs до ${target}${!next ? '' : winFirst ? ru`: нужно для M${next[0]}` : ru`: откроет M${next[0]}`}`,
+      why: ru`Сейчас ${cata} (${Math.round((d.catacombs.progress || 0) * 100)}% до ${cata + 1}, осталось ${fmtNum(left)} опыта). Каждый уровень Catacombs усиливает всё данж-снаряжение${!next ? '' : winFirst ? ru`, а для M${next[0]} нужны и уровень ${next[1]}, и победа на M${winFirst}` : ru`, а ${next[1]} открывает новый Master-этаж`}.`,
       how: [
-        unlocked.filter(f => f >= 3).length ? ru`Лучший опыт сейчас: M${unlocked[unlocked.length - 1]} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
+        malikFirst(ctx),
+        farmM ? ru`Лучший опыт сейчас: M${farmM} на S+ (если хватает снаряжения)` : 'Лучший опыт сейчас: F7 на S+ (M1 и M2 дают меньше опыта, чем F7)',
         CLASS_XP,
-      ],
-      payoff: next ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
+      ].filter(Boolean),
+      payoff: next && !winFirst ? ru`Доступ к M${next[0]}` : 'Сильнее данж-снаряжение',
       link: 'dungeons',
     });
   } else if (!f7) {
@@ -161,7 +179,7 @@ export function dungeonRules(ctx, add) {
     const need = FLOOR_REQ[nextF];
     const combat = ctx.m.skills?.combat?.level ?? 99;
     const left = Math.max(0, (d.catacombs.xpForNext || 0) - (d.catacombs.xpCurrent || 0));
-    const gearLine = 'Нужны броня и меч под этаж: каждая смерть режет счёт (Score) и опыт';
+    const gearLine = 'Нужны броня и оружие под этаж: каждая смерть режет счёт (Score) и опыт';
     if (cata === 0 && !best && combat < 15) {
       // Вход в данжи закрыт: путь к нему — Combat 15 (шаг скилла), отдельный шаг Catacombs не нужен
     } else if (cata < need) {
@@ -173,9 +191,11 @@ export function dungeonRules(ctx, add) {
           best ? ru`Повторяй F${best}: чем выше ранг (S, S+), тем больше опыта`
             : ctx.mode?.id === 'bingo' ? 'Начни с Entrance: вход в Dungeon Hub, группа на Bingo не нужна'
               : 'Начни с Entrance: вход в Dungeon Hub, группа через Party Finder (в одиночку пускают после F3: Saul\'s Recommendation отдать Mort)',
+          ...floorPrep(ctx, nextF),
+          best ? '' : firstWeaponLine(ctx),
           gearLine,
           CLASS_XP,
-        ],
+        ].filter(Boolean),
         payoff: ru`Доступ к F${nextF}`,
         link: 'dungeons',
       });
@@ -185,6 +205,7 @@ export function dungeonRules(ctx, add) {
         title: best ? ru`Пройди F${nextF}: следующий этаж Catacombs` : ru`Начни Dungeons: пройди F1`,
         why: ru`Catacombs ${cata} уже пускает на F${nextF}. Новый этаж даёт больше опыта Catacombs и новый лут.`,
         how: [
+          ...floorPrep(ctx, nextF),
           ru`Dungeon Hub → Party Finder (или вход в Catacombs) → F${nextF}`,
           gearLine,
           CLASS_XP,
@@ -251,7 +272,7 @@ export function slayerRules(ctx, add) {
     const doneTiers = Object.entries(sl.kills || {}).filter(([, k]) => k > 0).map(([t]) => Number(t));
     const top = doneTiers.length ? Math.max(...doneTiers) : 0;
     const left = Math.max(0, (sl.xpForNext || 0) - (sl.xp || 0));
-    const unlocks = unlocksAt(key, sl.level + 1);
+    const unlocks = unlocksAt(ctx, key, sl.level + 1);
 
     // Blaze до 2 уровня: T2+ без кинжалов не пробить, а кинжалы берутся в руки только со 2 уровня
     if (key === 'blaze' && sl.level < 2) {

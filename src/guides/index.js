@@ -6,6 +6,8 @@ import { makeCtx, budgetStep, ownsItem } from '../advisor/lib/util.js';
 import { coinCostOf } from './catalog-kit.js';
 import { enrichGuide } from './refs.js';
 import { sendNoMember, loadMember } from '../lib/view-error.js';
+import { obtainHint } from '../lib/npc-shop.js';
+import { getCatalog } from '../plan/catalog-link.js';
 import { howtoSection } from './howto.js';
 import { finalizeGuide } from './after.js';
 import { wikiNoticeSection } from '../wiki/watch.js';
@@ -83,12 +85,14 @@ export const GROUPS = {
  * Контекст для build(): профиль, анализ, цены и помощники advisor.
  * @param {Object} member  state.member
  * @param {Object} analysis  state.analysis ({ acc, gear, roadmap, map, plan, summary, methods })
- * @param {Object} deps  { priceOf, priceInfo, itemName, constants }
+ * @param {Object} deps  { priceOf, buyPriceOf, priceInfo, itemName, constants }
  */
 const safeGet = f => { try { return f(); } catch { return null; } };
 
 export function guideCtx(member, analysis = {}, deps = {}) {
-  const adv = makeCtx(member, analysis?.acc, analysis?.gear, { price: deps.priceOf, itemName: deps.itemName, constants: deps.constants, items: deps.items });
+  // те же цены покупки и «где добыть», что у советов (analysis/roadmap.js): шаг оружия класса в гайде и в «Что делать» — один и тот же
+  const adv = makeCtx(member, analysis?.acc, analysis?.gear, { price: deps.priceOf, buyPrice: deps.buyPriceOf, itemName: deps.itemName, constants: deps.constants, items: deps.items,
+    obtain: id => obtainHint(deps.items, id, { gameMode: member?.gameMode, cat: getCatalog() }) });
   return {
     m: member,
     analysis: analysis || {},

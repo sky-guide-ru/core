@@ -1,6 +1,7 @@
 // Цели-тиры лестниц снаряжения (`catalog/gear.js (GEAR_LADDERS)`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
-import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, isClassWeapon } from '../catalog/gear.js';
+import { englishName } from '../names.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { tx, ru } from '../../i18n/msg.js';
 import { stepStage, conditionStage, laterStage, getCatalog } from './catalog-link.js';
@@ -35,6 +36,7 @@ export function ladderGoals() {
   const milestones = {}, requires = [], opens = [];
   for (const l of LADDERS.ladders) {
     if (SKIP.has(l.id)) continue;
+    if (isClassWeapon(l)) { weaponGoals(l, milestones, requires, opens); continue; }
     let prev = null, prevStage = null;
     l.tiers.forEach((t, i) => {
       const first = (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : null) || (l.kind === 'kuudra-armor' ? `${t.prefix}${l.families[0]}_CHESTPLATE` : null);
@@ -53,6 +55,7 @@ export function ladderGoals() {
         item: first || undefined,
         items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
         ...(isSet(t) ? { set: true } : {}),
+        ...(isSet(t) && t.altSets?.length ? { altItems: t.altSets.map(x => SLOTS.map(sl => `${x}_${sl}`)) } : {}), // другие сеты той же ступени (Unstable и Young Dragon)
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);
@@ -76,6 +79,36 @@ export function ladderGoals() {
   }
   classGoals(milestones, requires, opens);
   return { milestones, requires, opens };
+}
+
+/** Оружие классов для Dungeons: каждая вещь ступени, которую советуем (ids), — своя цель, и у каждой свои условия — из требований вещи
+ * (этаж, слеер, а внутри Dungeons и Catacombs): Juju Shortbow открывает Enderman Slayer 5, Mosquito Shortbow той же ступени — Spider Slayer 7.
+ * Одна вещь бывает в нескольких лестницах (Terminator — вершина у лучника и у берсерка): классы складываются, а взятой она считается по
+ * любой из них. Что показать игроку, решает plan/view.js по его пути (advisor weaponSkips). */
+function weaponGoals(l, milestones, requires, opens) {
+  let prev = null, prevStage = null;
+  l.tiers.forEach((t, i) => {
+    const check = { ladderTier: [l.id, i] }, classes = t.classes || l.classes;
+    let next = prevStage;
+    t.ids.forEach((item, k) => {
+      const id = `item:${item}`, had = milestones[id], name = k ? String(getCatalog()?.items?.[item]?.name || englishName(item)).replace(/§./g, '') : t.name;
+      const stage = stepStage([item], prevStage, STAGES[Math.min(STAGES.length - 1, Math.floor((i / l.tiers.length) * STAGES.length))]);
+      if (!k) next = stage;
+      if (had) {
+        had.classes = [...new Set([...had.classes, ...classes])];
+        had.check = { any: [...(had.check.any || [had.check]), check] };
+      } else {
+        milestones[id] = { title: name, titleEn: name, branch: BRANCH(l.id), stage, check, note: t.notes?.[item] || t.note, ladder: l.id, item, items: [item], classes, classWeapon: true };
+        const needs = needsFromItem(item, { dungeon: true }) || [];
+        if (needs.length) requires.push({ to: id, needs, src: `Hypixel resources items (${item}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
+      }
+      if (prev !== id) opens.push(prev
+        ? { from: prev, to: id, why: tx`следующий тир: ${name}`.slice(0, 100), by: BY }
+        : { from: 'island:hub', to: id, why: tx`доступно с нуля: лестница «${l.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
+    });
+    // вершины разных классов (Dark Claymore у берсерка, Astraea у танка) растут из одной ступени — после Bouquet of Lies, а не друг за другом
+    if (!t.classes) { prev = `item:${t.ids[0]}`; prevStage = next; }
+  });
 }
 
 /** Броня для данжей по классу (справочник armor-facts.json → classes; вики Tutorial: <класс> Guide). Ступени лестниц помечены классами,

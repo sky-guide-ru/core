@@ -4,7 +4,7 @@
 //   moves — подорожало и подешевело у игрока за сутки и неделю: только живой рынок, сумма в монетах по его количеству.
 //   sacks — самое дорогое из мешков (из готового расчёта «Что продать»).
 // Чистая функция: цены и словари приходят в o, без express и без глобальных цен.
-import { GEAR_LADDERS as LADDERS, tierOwnIds } from '../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, tierGearIds, isClassWeapon } from '../catalog/gear.js';
 import { allStoredItems, itemType } from '../parse/gear.js';
 import { isGuiItem } from '../lib/gui-items.js';
 import { canSellCopy } from '../lib/item-props.js';
@@ -29,19 +29,22 @@ const REPLACEABLE = /^(DRILL|PICKAXE|GAUNTLET|BOW)$/;
 const IDLE_PLACES = /^(Backpack \d+|Ender Chest)$/;
 const ACTIVE_PLACES = new Set(['Инвентарь', 'Броня', 'Экипировка', 'Wardrobe', 'Wardrobe (Equipment)']);
 
-// Рабочее снаряжение из лестниц прогрессии: без явной замены продавать его не советуем
-let ladderGear = null;
-function isLadderGear(id) {
-  if (!ladderGear) {
+// Рабочее снаряжение из лестниц прогрессии: без явной замены продавать его не советуем. Мечи и посохи Dungeons — только своего класса
+// (Yeti Sword у лучника — повод спросить), а лук бывает нужен любому классу
+const ladderGear = new Map(); // класс → { ids, prefixes }
+function isLadderGear(id, cls = '') {
+  if (!ladderGear.has(cls)) {
     const ids = new Set(), prefixes = [];
     for (const l of LADDERS.ladders) for (const t of l.tiers) {
-      for (const x of tierOwnIds(t)) ids.add(x);
+      if (isClassWeapon(l) && l.style !== 'bow' && !(t.classes || l.classes).includes(cls)) continue;
+      for (const x of tierGearIds(t)) ids.add(x);
       for (const set of [t.set, ...(t.altSets || [])].filter(Boolean)) prefixes.push(set + '_');
       for (const f of l.families || []) prefixes.push(`${t.prefix || ''}${f}_`);
     }
-    ladderGear = { ids, prefixes };
+    ladderGear.set(cls, { ids, prefixes });
   }
-  return ladderGear.ids.has(id) || ladderGear.prefixes.some(p => id.startsWith(p));
+  const g = ladderGear.get(cls);
+  return g.ids.has(id) || g.prefixes.some(p => id.startsWith(p));
 }
 
 const cleanType = t => String(t || '').replace(/^(?:a )?(VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL)\s*/, '').replace(/^DUNGEON\s+/, '').trim();
@@ -95,7 +98,7 @@ export function myItems(member, o = {}) {
       if (better) { kind = 'rep'; reason = ru`Заменён: у тебя ${stripName(better.it.name) || o.name?.(better.it.id) || better.it.id}`; }
     }
     if (!reason) {
-      if (isLadderGear(it.id)) continue; // рабочее снаряжение без замены не трогаем
+      if (isLadderGear(it.id, member.dungeons?.selectedClass || '')) continue; // рабочее снаряжение без замены не трогаем
       reason = ru`Не нужен для плана: проверь, пользуешься ли`;
     }
     idle.push({

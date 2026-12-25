@@ -51,15 +51,16 @@ export const waysOf = (ctx, id) => (ctx?.catalog ? sourcesFor(id, ctx.catalog, c
 
 /**
  * Сколько монет стоит вещь без рынка игроков — по способам получения справочника: магазин NPC (coins за штуку,
- * другие входы вроде Rusty Coin — не монеты; за Bits, Copper и т. п. — не считаем) или факт «N coins» (Diana: 25 000 coins …). null — монетами без рынка не купить.
+ * вход, который тоже продаёт NPC, — со своей ценой: Super Cleaver за Hyper Cleaver; другие входы вроде Rusty Coin — не монеты; за Bits,
+ * Copper и т. п. — не считаем) или факт «N coins» (Diana: 25 000 coins …). null — монетами без рынка не купить.
  * @returns {{ coins: number, text: string } | null}
  */
-export function coinCostOf(ctx, id) {
+export function coinCostOf(ctx, id, depth = 0) {
   let best = null;
   for (const s of waysOf(ctx, id)) {
     let c = null;
     // валюта вместо монет (Bits, Copper, Motes: SKYBLOCK_*) — это не «дешевле», а другая цена: такой способ не считаем
-    if (s.kind === 'npc_shop' && !(s.inputs || []).some(x => /^SKYBLOCK_/.test(x.id))) c = (s.coins || 0) / (s.count || 1);
+    if (s.kind === 'npc_shop' && !(s.inputs || []).some(x => /^SKYBLOCK_/.test(x.id))) c = ((s.coins || 0) + (depth < 4 ? s.inputs || [] : []).reduce((a, x) => a + (coinCostOf(ctx, x.id, depth + 1)?.coins || 0) * (x.count || 1), 0)) / (s.count || 1);
     else if (s.kind === 'obtainment') { const m = /([\d\s\u00a0,]+)\s*coins/i.exec(s.text || ''); if (m) c = Number(m[1].replace(/[^\d]/g, '')); }
     if (c != null && Number.isFinite(c) && (!best || c < best.coins)) best = { coins: c, text: s.text || '' };
   }
@@ -180,7 +181,14 @@ export function stagesView(ctx, ids, { here = null, hereLabel = '', kinds = ['we
   const cat = ctx.catalog;
   if (!cat) return null;
   const units = new Map();
-  for (const id of new Set(ids)) {
+  const all = new Set(ids);
+  for (const id of all) {
+    // STARRED_X (Fragged) зовётся так же, как X, и считается той же вещью (guides/index.js, has):
+    // если X в списке и сам попадает в путь (есть этап, подходящий вид), второй раз не показываем
+    if (typeof id === 'string' && id.startsWith('STARRED_') && all.has(id.slice(8))) {
+      const b = card(cat, id.slice(8));
+      if (b && S(b.labels?.stage?.from) >= 0 && kinds.includes(b.kind)) continue;
+    }
     const c = card(cat, id);
     const st = c?.labels?.stage?.from;
     if (!c || S(st) < 0 || !kinds.includes(c.kind)) continue;

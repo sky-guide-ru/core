@@ -11,6 +11,8 @@ import { stripColor, normalizeGlyphs, translateLore, translateLoreLine } from '.
 import { TYPE_GENDER, agreeAdj, RARITY_WORDS_RU } from './glossary.js';
 import { tx } from '../../../i18n/msg.js';
 import { NPC_COORDS } from '../../lib/npc-fixes.js';
+import { dropRemoved, katCost } from '../../catalog/neu-fixes.js';
+import { factsFor } from '../../catalog/stage.js';
 export { agreeAdj };
 
 /**
@@ -195,6 +197,7 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
   /** @type {Map<string, WhereToGet[]>} */
   const where = new Map();
   const usedIn = new Map();
+  const gone = new Set(); // вещи, чей дроп из NEU справочник убрал (drop-facts removed)
   const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
   const costText = arr => arr.map(c => {
     if (c.id === 'SKYBLOCK_COIN') return tx`${fmtCoins(c.count)} монет`;
@@ -298,6 +301,8 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
           const lvl = r.level ? tx`, ур. ${r.level}` : '';
           for (const d of r.drops || []) {
             const id = parseCount(d.id).id;
+            // дропа больше нет в игре (справочник, drop-facts removed): Megalodon с 0.28 не падает с Tiger Shark
+            if (dropRemoved(id, it.id)) { gone.add(id); continue; }
             const chance = d.chance ? String(d.chance).replace(/^\./, '0.').replace(/ per (.+)$/, (_, x) => tx` за каждый ${x}`) : '';
             const amt = dropAmountRu(d) || (w => w ? `×${w.min === w.max ? w.min : `${w.min}–${w.max}`}` : '')(wikiDropAmount(it, nameOf(id)));
             const ch = `${amt ? `, ${amt}` : ''}${chance ? tx`, шанс ${chance}` : ''}`;
@@ -315,12 +320,13 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
           break;
         }
         case 'katgrade': {
-          const items = (r.items || []).map(parseCount);
           const from = parseCount(r.input).id;
           const tier = PET_TIERS[Number(from.split(';')[1])] || '';
-          const cost = [{ id: 'SKYBLOCK_COIN', count: r.coins || 0 }, ...items];
-          push(where, r.output, { kind: 'other', subkind: 'kat', source: 'KAT_NPC', cost, duration: r.time,
-            textRu: tx`Улучшение у Kat (Хаб) из редкости «${RARITY[tier] || tier}»: ${costText(cost)}${r.time ? tx`, ждать ${fmtDuration(r.time)}` : ''}` });
+          // цена по вики, где NEU отстаёт (справочник, pet-facts katCosts): Rock — только Andesite Chunk, Squid — без монет
+          const k = katCost(r.output, { coins: r.coins || 0, items: (r.items || []).map(parseCount), duration: r.time || 0 });
+          const cost = [...(k.coins ? [{ id: 'SKYBLOCK_COIN', count: k.coins }] : []), ...k.items];
+          push(where, r.output, { kind: 'other', subkind: 'kat', source: 'KAT_NPC', cost, duration: k.duration,
+            textRu: tx`Улучшение у Kat (Хаб) из редкости «${RARITY[tier] || tier}»: ${costText(cost)}${k.duration ? tx`, ждать ${fmtDuration(k.duration)}` : ''}` });
           break;
         }
         default: break;
@@ -356,6 +362,7 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
   // ── проход 3: записи ──
   const items = {};
   const lore = {};
+  const factOf = factsFor();
   for (const it of src.values()) {
     const { rarity: r0, type, dungeon } = parseRarityType(it.lore);
     const isBook = it.mcId === 'minecraft:enchanted_book' && /;\d+$/.test(it.id);
@@ -415,6 +422,12 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
       }
     }
     if (cur.whereToGet) wtg = [...cur.whereToGet, ...wtg];
+    // весь дроп NEU убран справочником (Megalodon Epic с 0.28 не падает с Tiger Shark) — способ из его фактов (stage-facts how),
+    // тот же текст и то же правило, что «Где взять» справочника (catalog/build.js, способ obtainment из фактов)
+    if (!wtg.length && gone.has(it.id)) {
+      const f = factOf(it.id);
+      if (f?.how && !f.none && (f.stage != null || f.agree)) wtg.push({ kind: 'other', subkind: 'fact', source: 'WIKI_CHECKED', textRu: f.how });
+    }
     const wikiFirst = it.infoType === 'WIKI_URL' ? (it.info.find(u => /minecraft\.wiki|wiki\.hypixel\.net/.test(u)) || it.info[0] || null) : null;
     if (!wtg.length && !['npc', 'mob'].includes(category)) wtg.push({ kind: 'other', subkind: 'unknown', source: wikiFirst ? 'WIKI' : null, textRu: 'Способ получения не указан в базе NEU — подробности на вики' + (wikiFirst ? '' : ' Hypixel SkyBlock') });
     // дубликаты и шум: дропы сортируем по шансу (сначала самые вероятные)
@@ -455,7 +468,8 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
     if (first) {
       // требование уже названо выше — не повторяем «Нужно: …» в способе получения
       const how = requirementsRu.length ? first.textRu.replace(/\.?\s*Нужно: [^.]+\.?$/, '') : first.textRu;
-      parts.push(tx`Как получить: ${how[0].toLowerCase()}${how.slice(1)}${/[.!]$/.test(how) ? '' : '.'}`);
+      // с маленькой — только русское слово: игровой термин остаётся как в игре («Common падает с …», а не «common»)
+      parts.push(tx`Как получить: ${/^[А-ЯЁ]/.test(how) ? how[0].toLowerCase() : how[0]}${how.slice(1)}${/[.!]$/.test(how) ? '' : '.'}`);
     }
     if (cur.tipRu) parts.push(cur.tipRu);
 
