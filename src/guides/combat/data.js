@@ -194,14 +194,9 @@ const CLASS_TEXT = {
   },
 };
 export const CLASS_GEAR = Object.fromEntries(Object.entries(CLASS_GEAR_FACTS).map(([k, f]) => [k, { ...f, ...CLASS_TEXT[k] }]));
-// Какие отдельные части советует вики по классам (Tutorial: <класс> Guide) — выбор редакторский; что они дают (бонус стрелам,
-// ×2 статов, Ability Damage, лечение), берётся из лора NEU: card.labels.piece и card.stats. Golden/Diamond Head — из справочника целиком.
-export const CLASS_PARTS = {
-  archer: ['SKELETON_MASTER_CHESTPLATE', 'SPEED_WITHER_BOOTS'],
-  mage: ['WITHER_GOGGLES'],
-  tank: ['REAPER_MASK', 'MENDER_CROWN'],
-  healer: ['MENDER_FEDORA', 'MENDER_CROWN'],
-};
+// Какие отдельные части показать классу: факты вики — в справочнике (armor-facts.json → classes.parts, отмеченные guide); что они дают (бонус
+// стрелам, ×2 статов, Ability Damage, лечение), берётся из лора NEU: card.labels.piece и card.stats. Golden/Diamond Head — из справочника целиком.
+export const CLASS_PARTS = Object.fromEntries(Object.entries(CLASS_GEAR_FACTS).map(([k, c]) => [k, c.parts.filter(x => x.guide).map(x => x.id)]));
 export const DUNGEON_ESSENTIALS = [
   { id: 'SPIRIT_MASK', hint: 'спасает от смерти раз в 30 с; носить — после победы на M4' },
   { id: 'BONZO_MASK', alt: ['STARRED_BONZO_MASK'], hint: 'ещё одна «вторая жизнь» (F1/M1)' },

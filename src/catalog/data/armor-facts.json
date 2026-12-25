@@ -276,7 +276,44 @@
      "Necron's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "armorAlt": [
+    [
+     "SKELETON_SOLDIER_CHESTPLATE",
+     "Skeleton Soldier Armor",
+     "первые этажи",
+     "UNSTABLE_DRAGON_CHESTPLATE"
+    ]
+   ],
+   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Archer_Guide (Recommended Armor Sets, Early Game: Skeleton Soldier Armor «is a decent Archer set. While it may have worse stats than Unstable Dragon Armor, it vastly improves damage dealt with arrows»), checked 2026-12-25",
+   "armorSame": [
+    [
+     "SKELETON_MASTER_CHESTPLATE",
+     "UNSTABLE_DRAGON_CHESTPLATE"
+    ],
+    [
+     "ADAPTIVE_CHESTPLATE",
+     "UNSTABLE_DRAGON_CHESTPLATE"
+    ]
+   ],
+   "armorSameSrc": "https://hypixelskyblock.minecraft.wiki/w/Skeleton_Master_Armor (Crit Damage 88 against 67 of Skeleton Soldier, the same +5% arrow damage per piece and +25% for the set), https://hypixelskyblock.minecraft.wiki/w/Adaptive_Armor (Archer: +5 Crit Chance and +15 Crit Damage per piece: the set gives 60 Strength, 60 Crit Damage and 20 Crit Chance against 60 Crit Damage and 20 Crit Chance of Unstable Dragon), checked 2026-12-25",
+   "bossHeads": true,
+   "parts": [
+    {
+     "id": "SKELETON_MASTER_CHESTPLATE",
+     "with": "TERMINATOR",
+     "guide": true
+    },
+    {
+     "id": "SPEED_WITHER_BOOTS",
+     "guide": true
+    },
+    {
+     "id": "THORNS_BOOTS",
+     "as": "UNSTABLE_DRAGON_CHESTPLATE"
+    }
+   ],
+   "partsSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Archer_Guide (3/4 Necron's Armor and Maxor's Boots; Golden and Diamond Heads «should always be substituted for the helmet you currently use»; Skeleton Master Chestplate — Late Game, arrow-saving perk; Spirit Boots — Early Game), https://hypixelskyblock.minecraft.wiki/w/Tutorial:Berserk_Guide (Skeleton Master Chestplate — with Terminator), checked 2026-12-25"
   },
   "berserk": {
    "armor": [
@@ -295,7 +332,41 @@
      "Necron's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "armorAlt": [
+    [
+     "FROZEN_BLAZE_CHESTPLATE",
+     "Frozen Blaze Armor",
+     "до F7",
+     "SHADOW_ASSASSIN_CHESTPLATE"
+    ]
+   ],
+   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Berserk_Guide (Recommended Armor Sets, Mid-Game: next to Shadow Assassin Armor; «Necron's Armor still has the upper hand in damage when using a strong pet»), checked 2026-12-25",
+   "armorSame": [
+    [
+     "ADAPTIVE_CHESTPLATE",
+     "STRONG_DRAGON_CHESTPLATE"
+    ]
+   ],
+   "armorSameSrc": "https://hypixelskyblock.minecraft.wiki/w/Adaptive_Armor (Berserk: +20 Strength per piece: the set gives 140 Strength against 100 of Strong Dragon; no conversion at Malik), checked 2026-12-25",
+   "bossHeads": true,
+   "parts": [
+    {
+     "id": "PRIMORDIAL_HELMET"
+    },
+    {
+     "id": "SKELETON_MASTER_CHESTPLATE",
+     "with": "TERMINATOR"
+    },
+    {
+     "id": "SPEED_WITHER_BOOTS"
+    },
+    {
+     "id": "ZOMBIE_KNIGHT_CHESTPLATE",
+     "as": "SHADOW_ASSASSIN_CHESTPLATE"
+    }
+   ],
+   "partsSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Berserk_Guide (Necron's Armor: «Most people only use 3/4 or 2/4 pieces», helmet — Primordial Helmet, Diamond Necron Head; boots — Maxor's Boots; with Terminator the chestplate — Skeleton Master Chestplate; Shadow Assassin: if you can't afford the chestplate, a Zombie Knight Chestplate «can make a good substitute»; Warden Helmet «should be avoided», it cannot be dungeonized), checked 2026-12-25"
   },
   "mage": {
    "armor": [
@@ -311,7 +382,20 @@
     ]
    ],
    "compare": "intelligence",
-   "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide"
+   "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide",
+   "parts": [
+    {
+     "id": "WITHER_GOGGLES",
+     "guide": true
+    },
+    {
+     "id": "SHADOW_GOGGLES"
+    },
+    {
+     "id": "DARK_GOGGLES"
+    }
+   ],
+   "partsSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide (Goggles instead of the set's helmet: Shadow Goggles with 3 pieces of Wise Dragon Armor, Wither Goggles with 3 pieces of Storm's Armor), checked 2026-12-25"
   },
   "tank": {
    "armor": [
@@ -334,7 +418,52 @@
    "compare": "ehp",
    "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide",
    "bossOnly": true,
-   "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)"
+   "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)",
+   "clearWith": [
+    "berserk",
+    "archer",
+    "mage"
+   ],
+   "clearWithSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage), checked 2026-12-25",
+   "armorAlt": [
+    [
+     "HOLY_DRAGON_CHESTPLATE",
+     "Holy Dragon Armor",
+     "первые этажи",
+     "OLD_DRAGON_CHESTPLATE"
+    ]
+   ],
+   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Recommended Armor Sets: Early Game — Old Dragon Armor or Holy Dragon Armor, «incredibly viable for Tanks due to its high EHP»), checked 2026-12-25",
+   "armorSame": [
+    [
+     "ADAPTIVE_CHESTPLATE",
+     "OLD_DRAGON_CHESTPLATE"
+    ]
+   ],
+   "armorSameSrc": "https://hypixelskyblock.minecraft.wiki/w/Adaptive_Armor (Tank: +30 Defense per piece and −5% damage per piece from the enemy that has just hit: EHP of the set 2,395, up to 2,990 with that protection, against 2,700 of Old Dragon; no conversion at Malik), checked 2026-12-25",
+   "parts": [
+    {
+     "id": "REAPER_MASK",
+     "guide": true
+    },
+    {
+     "id": "MENDER_CROWN",
+     "guide": true
+    },
+    {
+     "id": "PERFECT_CHESTPLATE_11",
+     "as": "NECROMANCER_LORD_CHESTPLATE"
+    },
+    {
+     "id": "PERFECT_CHESTPLATE_12",
+     "as": "NECROMANCER_LORD_CHESTPLATE"
+    },
+    {
+     "id": "PERFECT_CHESTPLATE_13",
+     "as": "NECROMANCER_LORD_CHESTPLATE"
+    }
+   ],
+   "partsSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Reaper Mask is «the definitive Tank helmet», Mender Crown is weaker; Necromancer Lord Chestplate can be swapped out for a Perfect Chestplate, Tier XI or higher), checked 2026-12-25"
   },
   "healer": {
    "armor": [
@@ -353,8 +482,95 @@
      "Necron's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "armorAlt": [
+    [
+     "SUPERIOR_DRAGON_CHESTPLATE",
+     "Superior Dragon Armor",
+     "первые этажи",
+     "STRONG_DRAGON_CHESTPLATE",
+     "ehp"
+    ],
+    [
+     "NECROMANCER_LORD_CHESTPLATE",
+     "Necromancer Lord Armor",
+     "с F6",
+     "SHADOW_ASSASSIN_CHESTPLATE",
+     "ehp"
+    ]
+   ],
+   "armorAltSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Healer_Guide (Recommended Armor Sets: Effective Health Route — Early Game Superior Dragon Armor, Mid-Game Necromancer Lord Armor after Floor VI; Strong Dragon and Shadow Assassin «can be used for both routes»), checked 2026-12-25",
+   "armorSame": [
+    [
+     "HOLY_DRAGON_CHESTPLATE",
+     "STRONG_DRAGON_CHESTPLATE"
+    ],
+    [
+     "ADAPTIVE_CHESTPLATE",
+     "STRONG_DRAGON_CHESTPLATE"
+    ]
+   ],
+   "armorSameSrc": "https://hypixelskyblock.minecraft.wiki/w/Holy_Dragon_Armor (focused on Healing: +10 Mending per piece and the most Health among dragon sets, 545 against 350 of Strong Dragon; EHP 3,270 against 3,150 of Superior Dragon from the EHP route), https://hypixelskyblock.minecraft.wiki/w/Adaptive_Armor (Healer: +5 Mending and +40 Health per piece: the set gives 675 Health, 245 Defense, 60 Strength and 20 Mending against 350 Health, 500 Defense and 100 Strength of Strong Dragon; no conversion at Malik), checked 2026-12-25",
+   "bossHeads": true,
+   "parts": [
+    {
+     "id": "MENDER_FEDORA",
+     "guide": true
+    },
+    {
+     "id": "MENDER_CROWN",
+     "guide": true
+    },
+    {
+     "id": "MENDER_HELMET"
+    },
+    {
+     "id": "REAPER_MASK"
+    },
+    {
+     "id": "PRIMORDIAL_HELMET"
+    },
+    {
+     "id": "SPEED_WITHER_BOOTS"
+    },
+    {
+     "id": "PERFECT_CHESTPLATE_11",
+     "as": "NECROMANCER_LORD_CHESTPLATE"
+    },
+    {
+     "id": "PERFECT_CHESTPLATE_12",
+     "as": "NECROMANCER_LORD_CHESTPLATE"
+    },
+    {
+     "id": "PERFECT_CHESTPLATE_13",
+     "as": "NECROMANCER_LORD_CHESTPLATE"
+    }
+   ],
+   "partsSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Healer_Guide (helmet — Mender Fedora, Mender Crown or Reaper Mask; for damage — Primordial Helmet or Diamond Necron Head; Necron's Armor with Maxor's Boots; Necromancer Lord Chestplate can be swapped out for a Perfect Chestplate — Tier XI or higher), checked 2026-12-25"
   }
+ },
+ "classStats": {
+  "_comment": "Статы, которые часть сета даёт внутри Dungeons выбранному классу сверх карточки предмета: { сет: { класс: { стат: сколько за часть } } }",
+  "ADAPTIVE": {
+   "archer": {
+    "critical_chance": 5,
+    "critical_damage": 15
+   },
+   "berserk": {
+    "strength": 20
+   },
+   "healer": {
+    "health": 40,
+    "mending": 5
+   },
+   "mage": {
+    "intelligence": 50
+   },
+   "tank": {
+    "defense": 30
+   }
+  },
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Adaptive_Armor (While inside the Catacombs, each piece of Adaptive Armor gains increased stats depending on the user's selected Class), checked 2026-12-25"
  },
  "openWorld": {
   "melee": [

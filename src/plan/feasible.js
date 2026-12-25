@@ -8,7 +8,8 @@ import { profileMode } from '../lib/profile-mode.js';
 import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
 import { nodeInfo } from './describe.js';
-import { ownsItem, fmtCoins, plural } from '../advisor/lib/util.js';
+import { fmtCoins, plural } from '../advisor/lib/util.js';
+import { setNeeds } from '../advisor/lib/rules/gear.js';
 import { bossWins } from '../parse/boss-kills.js';
 import { statusOf } from './route.js';
 import { branchOf } from './planner.js';
@@ -59,7 +60,7 @@ export function setPick(ctx, ms, price) {
   if (!ms?.set || !ms.items?.length) return null;
   const alt = ms.classes && ctx.m?.dungeons?.selectedClass ? [] : ms.altItems || [];
   const sets = [ms.items, ...alt].map((ids, i) => {
-    const ps = ids.filter(x => !ownsItem(ctx.owned, x)).map(x => price(x));
+    const ps = setNeeds(ctx, ids).map(x => price(x));
     return { ids, alt: i > 0, cost: ps.every(x => x > 0) ? Math.round(ps.reduce((a, b) => a + b, 0)) : null };
   }).filter(x => x.cost != null);
   if (sets.length < 2) return sets[0] || null;

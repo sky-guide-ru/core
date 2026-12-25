@@ -70,10 +70,14 @@ export function sourceOpen(s, cat, gameMode) {
     for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) if (k[0] !== '$' && s.text.includes(k) && placeClosed(pl, gameMode)) return false;
   }
   if (w.startsWith('event:')) return !placeClosed(w, gameMode);
+  // материалы, которые в режиме растут и копаются на своём острове: брёвна, Seeds, Cobblestone (вики Stranded/Collections)
+  if (s.kind === 'found' && a.own?.ids?.includes(s.output)) return true;
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
   // дроп с моба своего острова: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
   if (s.kind === 'drop' && s.by && !s.modes) {
+    // боссов Slayer бьют на своём острове: Maddox вызывается через Island NPCs
+    if (a.slayers?.bosses?.some(b => s.by.startsWith(`${b}_`))) return true;
     const mob = cat?.nodes?.[`mob:${s.by}`], isl = mob?.island || mob?.panorama;
     // моб события (Griffin Burrows — только в Mythological Ritual): место — само событие
     const ev = (mob?.zones || []).map(z => ACCESS.zones?.[z]).find(Boolean);
