@@ -59,6 +59,14 @@
 - market/drop-income `chestReasons` — ради чего открывать сундук, одна на карточку «Сундуки: открывать или нет» и гайд Dungeons; `bestChest`: `by.reroll` — прибавка Kismet Feather сверх обязательного лута, `by.alone` убран. `dungeonChests.worth` — вещи сундука `main`; в плитках гайда — доля сундука в доходе захода. В разбивке дохода Dungeons прибавка RNG-метра — в строке его предмета, сумма строк равна доходу в час.
 - guides/hunting-data: осколок Inferno Demonlord (Burningsoul) падает только с босса, ловушки Smoldering Tomb — Cinderbat, Matriarch's Lair — Hellwisp (вики Changelog 30.04.2026, то же в справочнике). guides/crimson: первый бой — Kuudra Basic, одной репутации тирам мало. slayer-facts: «Boom!» у Zombie T5.
 
+## 0.5.130
+- parse/profile: `dungeons.floors`, `masterFloors` без ключа `total` — забеги (Сравнение, гайд Dungeons, снимки истории) считались дважды; history `fixRuns` делит старые точки `floors` (без `fv: 2`) пополам при загрузке.
+- wiki/ways `placeOfIsland`: имя острова из lib/live-status `ISLANDS`, а не из цели плана («Первый Ender Dragon» — The End, «Glacite Tunnels» — Glacite Mineshafts). `ISLANDS`: Torrhus Canyon, Kuudra's Hollow.
+- market/crops: названия культур по-английски (`name` вместо `ru`).
+- i18n: точка после «тыс.», «млн …» не удваивается (`joinDot`); числа без русских слов в английской версии — «0.32%», «11,111 coins».
+- Шансы NEU с запятой (`chanceRu` — одна функция в catalog/obtain-index); Skill Average, уровень классов, множители — с запятой.
+- market/methods/mining: понятный текст, когда ключа трупа нет в продаже. Переводы к правкам web (множественные числа, Сравнение, «Новый год (1 января)»).
+
 ## 0.5.129
 - catalog/watch-diff `movedOps`, `annotate(list, { cardOf })`: убранное, которое переехало — под другим ключом того же поля (museum: donationXp → sets) или в другое поле новой карточки (requires → dungeonRequires), — не пропажа: не «подозрительно» и не идёт в счёт массовой потери; причина «перенос: … → …». Только объекты и списки: совпавшее число или строка — не переезд. watch.js ищет по новой карточке. Из-за ложной «массовой пропажи» 692 правки музея и Catacombs (очередь 24.12) висели на проверке.
 - catalog/watch-diff `groupKey`: отпечаток одной и той же правки у многих вещей без учёта чисел — странице одна строка и одно решение на группу.

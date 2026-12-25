@@ -3,6 +3,7 @@
 import { summonFor, APPEARS } from './data/spawn.js';
 import { CHEST_FALLBACK } from '../catalog/sources/neu.js';
 import { KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
+import { ISLANDS, islandName } from '../lib/live-status.js';
 import { ru } from '../../i18n/msg.js';
 import fs from 'node:fs';
 
@@ -21,13 +22,18 @@ export function parseChance(s, cat) {
   return { chance: Number(m[1]) / 100, per, perName: m[2].trim() };
 }
 
+/** Название острова, как в игре: у ноды справочника вместо него бывает цель плана («Первый Ender Dragon» — это The End) */
+export const placeOfIsland = (cat, id) => ISLANDS[id] || nodeOf(cat, `island:${id}`)?.title || islandName(id);
+
 /** Сырой ключ места из справочника («island:crimson_isle», «event:spooky», «mining_3», «lava») → название, как в игре */
 const LIQUID = { any: 'любой водоём', water: 'вода', lava: 'лава' };
 export function placeName(cat, where) {
   const w = String(where || '');
   if (!w) return null;
   if (LIQUID[w]) return LIQUID[w];
-  const node = nodeOf(cat, w) || nodeOf(cat, `island:${w}`);
+  const isl = /^(?:island:)?(\w+)$/.exec(w)?.[1];
+  if (isl && nodeOf(cat, `island:${isl}`)) return placeOfIsland(cat, isl);
+  const node = nodeOf(cat, w);
   if (node?.title) return node.title;
   // ключа нет в графе: «island:lotus_atoll» → «Lotus Atoll»; свободный текст («Runic mobs») остаётся как есть
   const m = /^(?:island|event):(.+)$/.exec(w);
@@ -100,7 +106,7 @@ export function mobInfo(cat, mobId) {
   const spawns = spawnIndex(cat).get(`mob:${mobId}`) || [];
   const floors = spawns.filter(f => f.startsWith('floor:')).map(f => f.slice(6));
   const slayer = spawns.find(f => f.startsWith('slayer_boss:'))?.slice(12) || null;
-  return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: isl.title } : null, floors, slayer };
+  return { id: mobId, name: n.name || n.title || mobId, level: n.level ?? null, island: isl ? { id: n.panorama, name: placeOfIsland(cat, n.panorama) } : null, floors, slayer };
 }
 
 const KUUDRA_TIERS = KUUDRA_TIER_FACTS.map(t => t.key);

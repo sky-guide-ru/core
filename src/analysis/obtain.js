@@ -28,7 +28,7 @@ import { npcEvent } from '../lib/npc-fixes.js';
 import { buildArmorSet } from './armor-set.js';
 import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
 import { SLAYER_KEY_BY_BOSS, SLAYER_GUIDE_BY_KEY } from '../catalog/bosses.js';
-import { indexFromCatalog } from '../catalog/obtain-index.js';
+import { indexFromCatalog, chanceRu } from '../catalog/obtain-index.js';
 import { getCatalog } from '../plan/catalog-link.js';
 import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
 export { wikiDropAmount, dropAmount }; // количество по вики лежит в справочнике (catalog/drop-counts.js)
@@ -223,12 +223,6 @@ export const dropLabel = (amount, chance) => [amountRu(amount), chance ? tx`ша
 
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 
-// «.01% per Summoning Eye» из NEU → «0.01% за каждый Summoning Eye»
-const chanceRu = c => {
-  if (!c) return null;
-  const s = String(c).replace(/(^|[^\d])\.(\d)/g, '$10.$2'), m = /^(.*?)\s+per\s+(.+)$/i.exec(s);
-  return m ? tx`${m[1]} за каждый ${m[2]}` : s;
-};
 const chanceNum = c => {
   const m = /([\d.,]+)\s*%/.exec(String(c || ''));
   return m ? parseFloat(m[1].replace(',', '.')) : null;
