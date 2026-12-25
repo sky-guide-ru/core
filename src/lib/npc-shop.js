@@ -1,11 +1,11 @@
 // Магазины NPC за монеты (NEU recipes type npc_shop) и короткая подсказка «где добыть» для профилей без рынка.
 // Ironman, Stranded и Bingo покупают только у NPC, всё остальное добывают и крафтят сами
 // (lib/profile-mode.js). Чистые функции над базой NEU, индекс — общий с «Как получить» (analysis/obtain.js).
-import { indexNeu, uncraft } from '../analysis/obtain.js';
+import { indexNeu, uncraft, selfRecipe, rarityOf } from '../analysis/obtain.js';
 import { chanceRu } from '../catalog/obtain-index.js';
 import { ru, tx } from '../../i18n/msg.js';
 import { fmtCoins } from '../advisor/lib/util.js';
-import { placeClosed, sourcesFor, npcMenu, spawnOf } from '../catalog/modes.js';
+import { placeClosed, sourcesFor, npcMenu, spawnOf, nativeRank, doubtful } from '../catalog/modes.js';
 import { profileMode } from './profile-mode.js';
 
 const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -49,8 +49,9 @@ const mobName = (cat, s) => strip(s.mobName || cat.nodes?.[`mob:${s.by}`]?.title
  * @param {Map} items база NEU
  * @param {string} id
  * @param {{ gameMode?: string, cat?: { items: object, sources: object, nodes: object } }} [o]
- * @returns {{ kind: keyof EASE, text: string, coins?: number, npc?: string, npcName?: string, menu?: string, closed?: boolean, unsure?: boolean }}
- *   closed — в режиме точно не добыть; unsure — известные места закрыты, а на своём острове способ не проверен
+ * @returns {{ kind: keyof EASE, text: string, coins?: number, npc?: string, npcName?: string, menu?: string, closed?: boolean, unsure?: boolean, fact?: boolean }}
+ *   closed — в режиме точно не добыть; unsure — известные места закрыты, а на своём острове способ не проверен (или способ под
+ *   сомнением: питомец Stranded после 0.28); fact — способ из фактов справочника, сверенный и для Stranded
  */
 export function obtainHint(items, id, { gameMode, cat } = {}) {
   const island = !!cat?.items && profileMode(gameMode).id === 'island';
@@ -62,63 +63,82 @@ export function obtainHint(items, id, { gameMode, cat } = {}) {
   }
   if (!items?.size || !id) return { kind: 'other', text: 'добыть самому' };
   const idx = indexNeu(items);
-  // «разобрать» блок обратно (Coal из Block of Coal, Wheat из Hay Bale) — не способ добыть: блок сам делается из этой вещи
-  const craft = (idx.craft.get(id) || []).find(r => !uncraft(idx, id, r));
-  if (craft) {
+  // «разобрать» блок обратно (Coal из Block of Coal, Wheat из Hay Bale) — не способ добыть: блок сам делается из этой вещи;
+  // рецепт из самой себя (White Wool = Bone Meal + White Wool — покраска) — тоже
+  const craft = (idx.craft.get(id) || []).find(r => !uncraft(idx, id, r) && !selfRecipe(id, r));
+  const craftHint = () => {
     const parts = craft.inputs.filter(x => x.id !== id).slice(0, 3).map(x => partOf(items, x));
     const req = strip(craft.crafttext).replace(/^Requires:?\s*/i, '');
     return { kind: 'craft', text: ru`скрафтить: ${parts.join(', ')}${craft.inputs.length > 3 ? '…' : ''}${req ? ru` (нужно: ${req})` : ''}` };
-  }
-  const forge = (idx.forge.get(id) || [])[0];
-  if (forge && !placeClosed('feature:forge', gameMode)) return { kind: 'forge', text: ru`сделать в Forge: ${forge.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}` };
-  if (island) {
-    // Stranded: дроп и обмен — по справочнику с учётом режима (мобы Stranded живут на своём острове, вики Stranded/Mobs)
-    const got = sourcesFor(id, cat, gameMode);
-    // сначала мобы самого режима (Zombie (Stranded)), потом мобы обычных островов, которые живут и здесь, и боссы Slayer;
-    // среди них — с большим шансом, потом слабее (Spider раньше Voracious Spider)
-    const lvl = s => cat.nodes?.[`mob:${s.by}`]?.level ?? 999;
-    const drops = got.sources.filter(s => s.kind === 'drop').sort((a, b) => (b.modes ? 1 : 0) - (a.modes ? 1 : 0) || (b.chance || 0) - (a.chance || 0) || lvl(a) - lvl(b));
-    // коллекция своего острова (вики Stranded/Collections): копать, растить, рубить, ловить на своём острове — раньше дропа:
-    // дроп тут бывает с мобов Spooky Festival (Pumpkin) или 1% (Carrot у Zombie), а дальше вещь всё равно растят сами.
-    // Вещи Combat — с мобов, если дроп известен
-    const own = got.sources.find(s => s.own)?.own;
-    if (own && !(drops.length && own.skill === 'combat')) {
-      const coll = strip(cat.nodes?.[`collection:${own.coll}:1`]?.title).replace(/ [IVXL]+$/, '') || nameOf(items, String(own.coll).replace(/:(\d+)$/, '-$1'));
-      return { kind: 'island', text: own.how ? ru`на своём острове: ${own.how}` : ru`добывается на своём острове (коллекция ${coll})` };
-    }
+  };
+  const forge = placeClosed('feature:forge', gameMode) ? null : (idx.forge.get(id) || [])[0];
+  const forgeHint = () => ({ kind: 'forge', text: ru`сделать в Forge: ${forge.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}` });
+  if (!island) {
+    if (craft) return craftHint();
+    if (forge) return forgeHint();
+    const drops = idx.drops.get(id) || [];
     if (drops.length) {
-      const d = drops[0], sp = spawnOf(d.by, gameMode, cat), ch = d.chanceText ? chanceRu(d.chanceText) : '';
-      // где и когда появляется моб (End Biome, вместо Spider с Combat 5 — вики Stranded/Mobs; Frosty — только в Season of Jerry) и шанс
-      const note = sp && ch ? tx` (${sp}; ${ch})` : sp || ch ? tx` (${sp || ch})` : '';
-      return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${note}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
+      const d = drops[0];
+      return { kind: 'drop', text: ru`выпадает с ${d.name}${d.chance ? tx` (${chanceRu(d.chance)})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
     }
-    // обмен у жителей (Villager) своего острова — только на Stranded (вики Stranded#Villager_Trades); уровень жителя — справочник
-    // (feature-facts.json → modeAccess.island.villagerTrades): выше первого его надо прокачать обменами
-    const trade = got.sources.find(s => s.kind === 'trade' && s.inputs?.length && !s.by);
-    // редкость спорная (вики пишет другую, чем NEU: feature-facts villagerTrades wikiRarity) — игроку оговорка, а не наша догадка
-    const alt = trade?.wikiRarity ? trade.wikiRarity[0] + trade.wikiRarity.slice(1).toLowerCase() : null;
-    if (trade) return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${trade.level > 1 ? ru` (нужен житель ${trade.level}-го уровня)` : ''}${alt ? ru`; по вики житель даёт сразу ${alt} — проверь в меню обменов` : ''}` };
-    const shop = (idx.npc.get(id) || []).find(o => !placeClosed(`npc:${o.npc}`, gameMode, cat));
-    if (shop) {
-      const menu = npcMenu(shop.npc, gameMode, cat);
-      const who = nameOf(items, shop.npc).replace(/ \(NPC\)$/, '');
-      return { kind: 'shop', text: menu ? ru`обменять у NPC ${who} (SkyBlock Menu → Island NPCs, условие: ${menu})` : ru`обменять у NPC ${who}` };
-    }
-    // все способы — там, куда режим не пускает (Forge, Dungeons, другие острова). «Не добыть» — только если это известно наверняка:
-    // добыча и рыбалка на чужом острове бывают и на своём (Dirt, листва), справочник этого просто не знает — так и говорим
-    if (!got.sources.length && got.closed > 0) {
-      const label = profileMode(gameMode).label;
-      return got.unsure ? { kind: 'other', unsure: true, text: ru`известные места — там, куда режим ${label} не пускает; на своём острове — не проверено` }
-        : { kind: 'other', closed: true, text: ru`в режиме ${label} не добыть: все способы — там, куда режим не пускает` };
-    }
+    const shop = (idx.npc.get(id) || [])[0];
+    if (shop) return { kind: 'shop', text: ru`обменять у NPC ${nameOf(items, shop.npc).replace(/ \(NPC\)$/, '')}` };
     return { kind: 'other', text: 'добыть самому' };
   }
-  const drops = idx.drops.get(id) || [];
-  if (drops.length) {
-    const d = drops[0];
-    return { kind: 'drop', text: ru`выпадает с ${d.name}${d.chance ? tx` (${chanceRu(d.chance)})` : ''}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
+  // Stranded: способы — по справочнику с учётом режима (мобы Stranded живут на своём острове, вики Stranded/Mobs). Порядок — свой:
+  // коллекция острова, житель, крафт, дроп. Крафт бывает за коллекцию, которую даёт сама вещь или житель (Desert Island — Cactus V,
+  // а Cactus растёт на Desert Island; Leather — коллекция, хотя крафтится из Rabbit Hide; вики Stranded/Collections)
+  const got = sourcesFor(id, cat, gameMode);
+  // сначала мобы самого режима (Zombie (Stranded)), потом мобы обычных островов, которые живут и здесь, и боссы Slayer, потом прочие;
+  // среди них — с большим шансом, потом слабее (Spider раньше Voracious Spider)
+  const lvl = s => cat.nodes?.[`mob:${s.by}`]?.level ?? 999;
+  const drops = got.sources.filter(s => s.kind === 'drop').sort((a, b) => nativeRank(a, gameMode) - nativeRank(b, gameMode) || (b.chance || 0) - (a.chance || 0) || lvl(a) - lvl(b));
+  // коллекция своего острова (вики Stranded/Collections): копать, растить, рубить, ловить на своём острове — раньше дропа:
+  // дроп тут бывает с мобов Spooky Festival (Pumpkin) или 1% (Carrot у Zombie), а дальше вещь всё равно растят сами.
+  // Вещи Combat — с мобов, если дроп известен
+  const own = got.sources.find(s => s.own)?.own;
+  if (own && !(drops.length && own.skill === 'combat')) {
+    const coll = strip(cat.nodes?.[`collection:${own.coll}:1`]?.title).replace(/ [IVXL]+$/, '') || nameOf(items, String(own.coll).replace(/:(\d+)$/, '-$1'));
+    return { kind: 'island', text: own.how ? ru`на своём острове: ${own.how}` : ru`добывается на своём острове (коллекция ${coll})` };
   }
-  const shop = (idx.npc.get(id) || [])[0];
-  if (shop) return { kind: 'shop', text: ru`обменять у NPC ${nameOf(items, shop.npc).replace(/ \(NPC\)$/, '')}` };
+  // обмен у жителей (Villager) своего острова — только на Stranded (вики Stranded#Villager_Trades); уровень жителя — справочник
+  // (feature-facts.json → modeAccess.island.villagerTrades): выше первого его надо прокачать обменами
+  const trade = got.sources.find(s => s.kind === 'trade' && s.inputs?.length && !s.by);
+  // редкость спорная (вики пишет другую, чем NEU: feature-facts villagerTrades wikiRarity) — игроку оговорка, а не наша догадка
+  const alt = trade?.wikiRarity ? trade.wikiRarity[0] + trade.wikiRarity.slice(1).toLowerCase() : null;
+  if (trade) return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${trade.level > 1 ? ru` (нужен житель ${trade.level}-го уровня)` : ''}${alt ? ru`; по вики житель даёт сразу ${alt} — проверь в меню обменов` : ''}` };
+  if (craft) return craftHint();
+  if (forge) return forgeHint();
+  if (drops.length) {
+    const d = drops[0], sp = spawnOf(d.by, gameMode, cat), ch = d.chanceText ? chanceRu(d.chanceText) : '';
+    // где и когда появляется моб (End Biome, вместо Spider с Combat 5 — вики Stranded/Mobs; Frosty — только в Season of Jerry) и шанс
+    const note = sp && ch ? tx` (${sp}; ${ch})` : sp || ch ? tx` (${sp || ch})` : '';
+    return { kind: 'drop', text: ru`выпадает с ${mobName(cat, d)}${note}${drops.length > 1 ? ru` и ещё ${drops.length - 1}` : ''}` };
+  }
+  // питомец редкостью выше Common со страниц мобов Stranded, но с 0.28 он падает только Common (pet-facts.json commonOnly):
+  // способ называем, а что его редкость падает и сейчас — не проверено. У Common способ взят у редкости выше: так и сказать
+  const doubt = doubtful(id, cat, gameMode).find(s => s.kind === 'drop');
+  if (doubt) {
+    const was = doubt.output !== id ? rarityOf(doubt.output) : null;
+    return { kind: 'drop', unsure: true, text: was
+      ? ru`вероятно, с ${mobName(cat, doubt)} своего острова (по вики Stranded с него падал ${was}, а с 0.28 этот питомец падает только Common) — не проверено`
+      : ru`по вики Stranded падает с ${mobName(cat, doubt)} своего острова, но с 0.28 этот питомец падает только Common — не проверено` };
+  }
+  const shop = (idx.npc.get(id) || []).find(o => !placeClosed(`npc:${o.npc}`, gameMode, cat));
+  if (shop) {
+    const menu = npcMenu(shop.npc, gameMode, cat);
+    const who = nameOf(items, shop.npc).replace(/ \(NPC\)$/, '');
+    return { kind: 'shop', text: menu ? ru`обменять у NPC ${who} (SkyBlock Menu → Island NPCs, условие: ${menu})` : ru`обменять у NPC ${who}` };
+  }
+  // способ из фактов справочника, сверенный и для Stranded (stage-facts island: Megalodon — Fishing Festival и Kat)
+  const fact = got.sources.find(s => s.kind === 'obtainment' && s.from === 'facts' && s.island);
+  if (fact) return { kind: 'other', fact: true, text: fact.text };
+  // все способы — там, куда режим не пускает (Forge, Dungeons, другие острова). «Не добыть» — только если это известно наверняка:
+  // добыча и рыбалка на чужом острове бывают и на своём (Dirt, листва), справочник этого просто не знает — так и говорим
+  if (!got.sources.length && got.closed > 0) {
+    const label = profileMode(gameMode).label;
+    return got.unsure ? { kind: 'other', unsure: true, text: ru`известные места — там, куда режим ${label} не пускает; на своём острове — не проверено` }
+      : { kind: 'other', closed: true, text: ru`в режиме ${label} не добыть: все способы — там, куда режим не пускает` };
+  }
   return { kind: 'other', text: 'добыть самому' };
 }

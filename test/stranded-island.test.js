@@ -150,6 +150,17 @@ test('Kat на Stranded без цен: старт с самой вероятно
   assert.match(m.steps[0].text, /Дальше Kat по одной редкости/);
 });
 
+test('Kat на Stranded: Epic под сомнением (с 0.28 падает только Common) не перебивает Common с Soul of the Alpha', () => {
+  // pet-facts commonOnly: Epic со страницы Wolf (Stranded) — таблица до 0.28; редкость без открытого способа уступает той,
+  // которую добыть точно можно
+  SOURCES.h3.unsure = 'pet028';
+  try {
+    const m = guide('HOUND;4').methods.find(x => x.kind === 'kat');
+    assert.match(m.steps[0].text, /Начни с Common: выпадает с Soul of the Alpha \(Birch Forest Biome; 0,05%\)\./);
+    assert.doesNotMatch(m.steps[0].text, /не проверено/);
+  } finally { delete SOURCES.h3.unsure; }
+});
+
 test('NPC ивента из справочника: «только во время Traveling Zoo» в шаге способа NPC', () => {
   const npc = guide('ZOO_TREAT', 'ironman').methods.find(m => m.kind === 'npc');
   assert.ok(npc, 'способ NPC есть');

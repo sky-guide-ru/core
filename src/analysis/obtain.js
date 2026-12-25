@@ -262,6 +262,9 @@ function npcLabel(npc, ctx) {
 }
 
 // ---------- дерево ингредиентов ----------
+/** Рецепт из самой себя (White Wool = Bone Meal + White Wool — покраска в NEU): не способ получить вещь */
+export const selfRecipe = (id, r) => r.inputs.some(x => x.id === id);
+
 /** Рецепт «разобрать обратно»: одна вещь даёт несколько (Block of Coal → 9 Coal), а сама делается из того, что даёт */
 export function uncraft(idx, id, r) {
   return r.inputs.length === 1 && (r.count || 1) > 1 && (idx.craft.get(r.inputs[0].id) || []).some(q => q.inputs.some(c => c.id === id));
@@ -303,8 +306,8 @@ export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = {
     opts.push({ via: 'npc', unit: o.cost.reduce((s, c) => s + c.count, 0) / (o.count || 1), viaRu: npcLabel(o.npc, ctx), npc: o.npc, req: o.req || null });
   }
   // без рынка «разобрать» блок обратно (Coal из Block of Coal) — не способ: блок делают из этих же вещей. С рынком это бывает
-  // дешевле (купить блок и разобрать), поэтому там рецепт остаётся
-  const recipes = idx.craft.get(id) || [];
+  // дешевле (купить блок и разобрать), поэтому там рецепт остаётся. Рецепт из самой себя (White Wool) — не способ нигде
+  const recipes = (idx.craft.get(id) || []).filter(r => !selfRecipe(id, r));
   const recipe = (ctx.noMarket ? recipes.find(r => !uncraft(idx, id, r)) : recipes[0]) || null;
   let craft = null;
   if (recipe && depth < 3 && !seen.has(id) && budget.n < 160) {
@@ -496,7 +499,7 @@ function costParts(cost, ctx, times = 1) {
   return cost.map(c => costTree(c.id, c.count * times, c2, 1));
 }
 
-const rarityOf = id => PET_RARITY[Number(String(id).split(';')[1])] || null;
+export const rarityOf = id => PET_RARITY[Number(String(id).split(';')[1])] || null;
 // что Kat берёт за ступень: монеты и предметы (у части питомцев монет нет — Bee)
 const katPay = st => [{ id: 'SKYBLOCK_COIN', count: st.coins || 0 }, ...st.items].filter(c => c.count > 0);
 const tamingOf = req => Number(/Taming (\d+)/.exec(req || '')?.[1] || 0);
@@ -526,7 +529,8 @@ function whereRu(n, items) {
 function startHint(x, ctx, mode) {
   const da = (ctx.darkAuction ?? !ctx.noMarket) ? darkAuctionOf(x) : null;
   if (da) return da.darker ? tx`Dark Auction при мэре Scorpius, ставка от ${fmtCoins(da.minBid)}` : tx`Dark Auction, ставка от ${fmtCoins(da.minBid)}`;
-  if (onIsland(mode)) { const h = obtainHint(ctx.items, x, { gameMode: mode.gm, cat: mode.cat }); return h.kind === 'drop' || h.kind === 'shop' ? h.text : null; }
+  // способ из фактов, сверенный и для Stranded (h.fact: Megalodon — Fishing Festival там есть, Kat — через Island NPCs), — тоже
+  if (onIsland(mode)) { const h = obtainHint(ctx.items, x, { gameMode: mode.gm, cat: mode.cat }); return h.kind === 'drop' || h.kind === 'shop' || h.fact ? h.text : null; }
   // факт — текст без места (Diana есть не везде): на Stranded ему не верим, а если режим закрыл другие способы вещи — тоже
   const cat = mode?.cat || getCatalog();
   if (!cat?.sources) return null;
@@ -637,8 +641,9 @@ function likeliest(cands, ctx, mode) {
   const free = cands.filter(c => !shutNames([...(c.have ? [] : [c.node]), ...c.steps.flatMap(s => s.nodes)]).size);
   const pool = free.length ? free : cands;
   let pick = pool[0] || null, po = pick && odds(pick);
-  // ниже — только если в 10 раз вероятнее: каждая ступень Kat — ещё монеты, материалы и дни ожидания
-  for (const c of pool.slice(1)) { const o = odds(c); if (o != null && po != null && o >= 10 * po) { pick = c; po = o; } }
+  // ниже — только если в 10 раз вероятнее: каждая ступень Kat — ещё монеты, материалы и дни ожидания. Ближайшая редкость без
+  // открытого способа (дроп под сомнением: Epic Hound с Wolf по вики Stranded до 0.28) уступает редкости, которую добыть точно можно
+  for (const c of pool.slice(1)) { const o = odds(c); if (o != null && (po == null || o >= 10 * po)) { pick = c; po = o; } }
   return pick;
 }
 
