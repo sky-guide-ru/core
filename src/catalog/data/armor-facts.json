@@ -3,7 +3,7 @@
   "POWER_WITHER": {
    "short": "Necron",
    "name": "Necron's Armor",
-   "stats": "сила и крит. урон",
+   "stats": "Strength и Crit Damage",
    "for": [
     "berserk",
     "archer",
@@ -18,7 +18,7 @@
   "SPEED_WITHER": {
    "short": "Maxor",
    "name": "Maxor's Armor",
-   "stats": "скорость и крит. урон, +5% к урону стрел за часть",
+   "stats": "Speed и Crit Damage, +5% к урону стрел за часть",
    "for": [
     "berserk",
     "archer"
@@ -28,7 +28,7 @@
   "WISE_WITHER": {
    "short": "Storm",
    "name": "Storm's Armor",
-   "stats": "интеллект (урон способностей)",
+   "stats": "Intelligence (урон способностей)",
    "for": [
     "mage"
    ],
@@ -39,7 +39,7 @@
   "TANK_WITHER": {
    "short": "Goldor",
    "name": "Goldor's Armor",
-   "stats": "защита и здоровье",
+   "stats": "Health и Defense",
    "for": [
     "tank"
    ],
@@ -50,10 +50,15 @@
   "WITHER": {
    "short": "Wither",
    "name": "Wither Armor",
-   "stats": "только здоровье и защита",
+   "stats": "только Health и Defense",
    "for": [],
    "main": []
   }
+ },
+ "witherSwap": {
+  "_comment": "Часть Wither любого семейства переделывают в часть другого рецептом той части: своя часть и 8 реликвий босса (сам рецепт — в справочнике); улучшения остаются",
+  "keepsUpgrades": true,
+  "src": "https://hypixelskyblock.minecraft.wiki/w/Wither_Armor (Upgrading the armor preserves existing upgrades, including Stars, reforges, Hot Potato Books, and enchantments. Wither Armor variants can also be converted between one another using the appropriate Precursor Relic), checked 2026-12-25"
  },
  "kuudra": {
   "$emissaryKey": "emissaryKey — [монеты по списку, штук вещи своей фракции] у Emissary, плюс 2 Nether Star (id CORRUPTED_NETHER_STAR). Число вещей снизили в 0.20.9: https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/November_13; сейчас 2/4/16/40/80 — вики https://hypixelskyblock.minecraft.wiki/w/Barbarian_Emissary и https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary (Shop), NEU BARBARIAN_EMISSARY_NPC и MAGE_EMISSARY_NPC; сверено 2026-12-24",

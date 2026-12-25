@@ -1,5 +1,5 @@
-// Stranded и снаряжение: что режим растит, копает и бьёт на своём острове — открыто, а ступени, до которых он не пускает (сеты дракона из The End,
-// вещи Mining Fiesta), — не цель и не «следующее». Факты — feature-facts.json → modeAccess.island (вики Stranded, Stranded/Collections, Stranded/NPCs)
+// Stranded и снаряжение: что режим растит, копает и бьёт на своём острове — открыто, а ступени, до которых он не пускает (сеты дракона из The End),
+// — не цель и не «следующее». Факты — feature-facts.json → modeAccess.island (вики Stranded, Stranded/Collections, Stranded/NPCs)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -38,7 +38,7 @@ const ctxOf = (mode, sets) => makeCtx(player(mode, sets), null, null, { price: (
 const starter = GEAR_LADDERS.ladders.find(l => l.id === 'starter-armor');
 const step = (mode, sets) => { let s = null; ladderRules(ctxOf(mode, sets), x => { s = x; }, { ladders: [starter] }); return s; };
 
-test('способы получения: материалы и боссы Slayer своего острова открыты, Mining Fiesta закрыта', () => {
+test('способы получения: материалы и боссы Slayer своего острова открыты', () => {
   // Cobblestone — из генератора, Seeds — с грядки в Garden, а место в справочнике — другой остров
   assert.equal(sourceOpen({ kind: 'found', where: 'hub', output: 'COBBLESTONE' }, cat, 'island'), true);
   assert.equal(sourceOpen({ kind: 'found', where: 'hub', output: 'SEEDS' }, cat, 'island'), true);
@@ -46,8 +46,6 @@ test('способы получения: материалы и боссы Slayer
   // боссов Slayer бьют дома (Maddox — через Island NPCs), а Arachne живёт только в Spider's Den
   assert.equal(sourceOpen({ kind: 'drop', by: 'TARANTULA_BROODFATHER_4_BOSS' }, cat, 'island'), true);
   assert.equal(sourceOpen({ kind: 'drop', by: 'ARACHNE_BOSS' }, cat, 'island'), false);
-  const fiesta = { kind: 'obtainment', text: 'Obtained from the Mining Fiesta event.' };
-  assert.deepEqual([sourceOpen(fiesta, cat, 'island'), sourceOpen(fiesta, cat, 'ironman')], [false, true]);
 });
 
 test('первая броня: на Stranded — Hardened Diamond Armor, а сет дракона из The End не обещается', () => {

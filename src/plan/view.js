@@ -22,7 +22,7 @@ import { conversionOf } from '../catalog/gear.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem, fmtCoins } from '../advisor/lib/util.js';
-import { armorSkips, weaponSkips, powerGap, stopgapArmor, setName } from '../advisor/lib/rules/gear.js';
+import { armorSkips, weaponSkips, powerGap, stopgapArmor, setName, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
 import { getTranslator } from '../../i18n/lang.js';
 import { prettyId } from '../names.js';
 
@@ -175,6 +175,21 @@ export function planView(ctx, opts = {}) {
     if (whole > liquid) { const parts = (craftOf(s.id.slice(5))?.inputs || []).map(i => ctx.price(i.id) * (i.count || 1)); const sum = parts.length && parts.every(x => x > 0) ? Math.round(parts.reduce((a, b) => a + b, 0)) : null; if (sum && sum < whole) return sum; }
     return whole;
   };
+  const collOf = s => craftCollection(ctx, MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]);
+  /** Требование рецепта: true — выполнено или его нет, 'way' — коллекция откроется, пока копишь материалы (Hardened Diamond), false — ещё далеко */
+  const recipe = s => {
+    const coll = collOf(s);
+    if (coll) return coll.left === 0 || (coll.ok && 'way');
+    const rq = craftReqNode(s.id.slice(5));
+    return !rq || !!statusOf(ctx, rq).done;
+  };
+  /** Цена шага советов по карману: 'now' — купить вещь или материалы на неё, 'way' — материалы есть на что купить (Hardened Diamond Armor: сам сет
+   * ~460 тыс., а 24 Enchanted Diamond ~31 тыс.), но рецепт сперва откроет своя добыча; null — не по карману, рынка нет или игрок добывает сам */
+  const handy = (s, leg) => {
+    if (!mode.market || style === 'farm' || !(leg?.cost > 0 && leg.cost <= liquid)) return null;
+    const ms = MILESTONES[s.forGoal || s.id], whole = ms?.set ? setCost(ctx, ms, fo.price) : fo.price(s.id.slice(5));
+    return (whole > 0 && leg.cost >= whole) || recipe(s) === true ? 'now' : 'way';
+  };
   // грубая оценка времени по типу цели: минуты (настройка, покупка), часы (боссы, уровни рядом), дни (дальние уровни)
   const timeOf = (s, isItem) => {
     const id = s.forGoal || s.id, gap = s.need != null && s.have != null ? s.need - s.have : null;
@@ -185,11 +200,11 @@ export function planView(ctx, opts = {}) {
     if (isItem) {
       const it = s.id.slice(5), leg = legacyFor(s.forGoal || s.id, legacy);
       if (leg?.npc && leg.cost <= liquid) return 'минуты'; // NPC меняет вещь за монеты
-      // покупка по карману — минуты; крафт с невзятой коллекцией/уровнем или подъём редкости у Kat — дни
+      if (handy(s, leg)) return handy(s, leg) === 'now' ? 'минуты' : collOf(s)?.dig > LONG_DIG ? 'дни' : 'часы';
+      // покупка по карману — минуты; крафт с невзятой коллекцией/уровнем, десятки тысяч штук сырья или подъём редкости у Kat — дни
       const whole = MILESTONES[id]?.set ? setCost(ctx, MILESTONES[id], fo.price) : fo.price(it); // сет — все недостающие части, а не один шлем
       if (mode.market && style !== 'farm' && whole > 0 && whole <= liquid) return 'минуты';
-      const rq = craftReqNode(it);
-      if ((rq && !statusOf(ctx, rq).done) || katDays(it) >= 1) return 'дни';
+      if (!recipe(s) || collOf(s)?.raw > LONG_DIG || katDays(it) >= 1) return 'дни';
       if (getCatalog()?.items?.[it]?.labels?.path?.hours >= 8) return 'дни'; // оценка полного пути добычи из справочника
       return 'часы';
     }
@@ -329,7 +344,7 @@ export function planView(ctx, opts = {}) {
     return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(ruleLeg?.title ? { title: { ru: ruleLeg.title, en: ruleLeg.title } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: info.icon, stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > 100 ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem), left: leftOf(s),
       // готовая не по карману, а способ из шага (крафт, NPC) — по карману: цена шага остаётся
       ...(isItem && mode.market && !(leg?.cost > 0 && leg.cost <= liquid) && costOf(s, true) > liquid ? { cost: null, buyPrice: costOf(s, true) } : {}),
-      how: !isItem ? 'do' : leg?.npc && leg.cost <= liquid ? 'buy' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return 'farm'; /* купить не по карману: шаг прошёл проверку как добыча, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
+      how: !isItem ? 'do' : leg?.npc && leg.cost <= liquid ? 'buy' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return { now: 'buy', way: 'farm-or-buy' }[handy(s, leg)] || 'farm'; /* готовую купить не по карману: шаг прошёл проверку как добыча или крафт из материалов по карману, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
   const weak = new Map();
@@ -396,10 +411,13 @@ export function planView(ctx, opts = {}) {
     const i = main.indexOf(s), j = main.findIndex(x => x.branch === s.branch && /^(floor|catacombs):/.test(x.forGoal || x.id));
     if (j >= 0 && j < i) { main.splice(i, 1); main.splice(j, 0, s); }
   }
-  // первая броня и первый меч по карману — первыми в своём направлении, дешёвое раньше: с ними легче и Combat, и Slayer, и Entrance. Не по
-  // карману или не хватает уровня — на своём месте
-  const firstGear = main.filter(x => /^starter-/.test(MILESTONES[x.id]?.ladder || '') && buyNow(x) && !unmetNeeds(x.id).length);
-  for (const s of firstGear.sort((a, b) => costNow(b) - costNow(a))) {
+  // первая броня и первый меч по карману — первыми в своём направлении, дешёвое раньше: с ними легче и Combat, и Slayer, и Entrance. Самую первую
+  // броню (Hardened Diamond) и без денег крафтят из накопанных алмазов: ни боя, ни рынка для неё не нужно. Остальное не по карману или не
+  // хватает уровня — на своём месте
+  const byHand = s => stopgapArmor(...(MILESTONES[s.id]?.check?.ladderTier || [])) && !!craftOf(MILESTONES[s.id].item);
+  const firstGear = main.filter(x => /^starter-/.test(MILESTONES[x.id]?.ladder || '') && (buyNow(x) || byHand(x)) && !unmetNeeds(x.id).length)
+    .sort((a, b) => buyNow(b) - buyNow(a) || costNow(a) - costNow(b));
+  for (const s of [...firstGear].reverse()) {
     const i = main.indexOf(s), j = main.findIndex(x => directionOf(x.branch) === directionOf(s.branch));
     if (j < i) { main.splice(i, 1); main.splice(j, 0, s); }
   }
@@ -419,10 +437,10 @@ export function planView(ctx, opts = {}) {
   const focus = dirs.has(want) ? want : null;
   const focusBranches = opts.branch ? (byBranch.has(opts.branch) ? [opts.branch] : []) : focus ? dirs.get(focus).map(x => x.id) : [];
   const inFocus = b => (opts.branch ? b === opts.branch : !!focus && directionOf(b) === focus);
-  // шаги только по выбранному направлению: сначала ближайший шаг каждой его ветки, потом следующие
+  // шаги только по выбранному направлению: первая броня и меч (firstGear), потом ближайший шаг каждой его ветки, потом следующие
   const max = opts.max ?? (focusBranches.length > 1 ? 6 : 4);
-  const picked = [];
-  for (let i = 0; picked.length < max && focusBranches.some(b => byBranch.get(b)[i]); i++) for (const b of focusBranches) { const st = byBranch.get(b)[i]; if (st && picked.length < max) picked.push(st); }
+  const picked = firstGear.filter(s => focusBranches.includes(s.branch)).slice(0, max), queue = new Map(focusBranches.map(b => [b, byBranch.get(b).filter(s => !picked.includes(s))]));
+  for (let i = 0; picked.length < max && focusBranches.some(b => queue.get(b)[i]); i++) for (const b of focusBranches) { const st = queue.get(b)[i]; if (st && picked.length < max) picked.push(st); }
   const now = picked.map(decorate).map(x => ({ ...x, branchTitle: branchTitle(x.branch) }));
   {
     const leadsTo = (from, to, d = 0) => from === to || (d < 4 && edges.some(e => e.to === to && (e.kind === 'requires' || e.kind === 'opens') && leadsTo(from, e.from, d + 1)));

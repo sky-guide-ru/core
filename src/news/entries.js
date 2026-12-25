@@ -39,6 +39,10 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-25-plan-collections', date: '2026-12-25', kind: 'fix', title: 'План засчитывает собранные коллекции',
+    items: ['Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.'],
+  },
+  {
     id: '2026-12-25-ways', date: '2026-12-25', kind: 'better', title: 'Вики: как добыть редкие вещи',
     items: [
       'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',

@@ -14,7 +14,8 @@ import { GEAR_LADDERS, isClassWeapon } from '../src/catalog/gear.js';
 
 const cat = JSON.parse(fs.readFileSync(new URL('./fixtures/plan-catalog.json', import.meta.url), 'utf8'));
 // статы Equipment из сундуков Dungeons — данные Hypixel (сборка 24.12.2026)
-for (const [id, name, stats, floor] of [['BALLOON_SNAKE', 'Balloon Snake', { health: 10, intelligence: 10 }, 1], ['ADAPTIVE_BELT', 'Adaptive Belt', { strength: 5, health: 10, defense: 5 }, 2], ['SHADOW_ASSASSIN_CLOAK', 'Shadow Assassin Cloak', { strength: 20, walk_speed: 3 }, 5]]) {
+for (const [id, name, stats, floor] of [['BALLOON_SNAKE', 'Balloon Snake', { health: 10, intelligence: 10 }, 1], ['ADAPTIVE_BELT', 'Adaptive Belt', { strength: 5, health: 10, defense: 5 }, 2], ['SHADOW_ASSASSIN_CLOAK', 'Shadow Assassin Cloak', { strength: 20, walk_speed: 3 }, 5],
+  ['BONE_NECKLACE', 'Bone Necklace', { defense: 35, critical_chance: 3 }, 4]]) {
   cat.items[id] = { ...(cat.items[id] || { id, name, sources: [] }), stats, dungeon: { item: true }, requires: [{ type: 'floor', node: `floor:F${floor}`, text: `Catacombs Floor ${floor}` }] };
 }
 setCatalog(cat);
@@ -64,13 +65,26 @@ test('полезные вещи: рядом с ценой аукциона — �
 
 test('Equipment для Dungeons: берсерку — вещь с Strength или Crit Damage, а не самая дешёвая; магу и танку — своя', () => {
   const prices = { BALLOON_SNAKE: 120e3, ADAPTIVE_BELT: 399e3, SHADOW_ASSASSIN_CLOAK: 1.6e6, BONE_NECKLACE: 9.1e6, STARRED_BONE_NECKLACE: 20e6, STARRED_SHADOW_ASSASSIN_CLOAK: 20e6, STARRED_ADAPTIVE_BELT: 20e6 };
-  const step = (cls, liquid = 10e6) => {
-    const m = player({ cls, f: 5, cata: 20 });
-    return equipNextStep({ m, owned: new Map(), items: null, catalog: cat, adv: { market: true, liquid }, price: id => prices[id] || 0, name: id => cat.items[id]?.name || id }, 'dungeons')?.item;
+  const row = (cls, liquid = 10e6, { worn = [], chest = [] } = {}) => {
+    const m = player({ cls, f: 5, cata: 20 }), it = id => ({ id, name: cat.items[id].name, count: 1, lore: [] });
+    m.inv.equipment = worn.map(it);
+    return equipNextStep({ m, owned: new Map(chest.map(id => [id, [{ ...it(id), where: 'Ender Chest' }]])), items: null, catalog: cat, adv: { market: true, liquid }, price: id => prices[id] || 0, name: id => cat.items[id]?.name || id }, 'dungeons');
   };
+  const step = (...a) => row(...a)?.item;
   assert.equal(step('berserk'), 'ADAPTIVE_BELT', 'самая дешёвая из полезных роли');
   assert.equal(step('mage'), 'BALLOON_SNAKE');
   assert.equal(step('berserk', 1e6), 'BALLOON_SNAKE', 'на полезную не хватает — что по карману');
+  // танку и лекарю Balloon Snake — только до Bone Necklace (вики, Tank и Healer Guide): сначала пояс, который останется
+  for (const cls of ['tank', 'healer']) assert.equal(step(cls), 'ADAPTIVE_BELT', cls);
+  const snake = row('tank', 10e6, { worn: ['ADAPTIVE_BELT', 'SHADOW_ASSASSIN_CLOAK'] });
+  assert.equal(snake.item, 'BALLOON_SNAKE');
+  assert.match(nb(snake.why), /Это на время: дальше Bone Necklace \(~9,1 млн\)\./);
+  assert.doesNotMatch(row('mage').why, /Это на время/, 'маг с ней и останется');
+  assert.equal(step('tank', 40e6, { worn: ['ADAPTIVE_BELT', 'SHADOW_ASSASSIN_CLOAK'] }), 'BONE_NECKLACE', 'хватает — сразу она');
+  // своя вещь лежит в сундуке — сначала надеть её
+  const mine = row('tank', 10e6, { worn: ['BALLOON_SNAKE'], chest: ['BONE_NECKLACE'] });
+  assert.equal(mine.title, 'Equipment для Dungeons · Tank / Healer: смени Balloon Snake на Bone Necklace');
+  assert.match(mine.why, /уже есть: Ender Chest/);
 });
 
 test('магу про «до F4 играй за Berserk» говорят только до F4', () => {

@@ -3,7 +3,7 @@
 // (где падает, с каким шансом, пройдено ли это место), цена входа и редкий исход (Superior — 4% призывов).
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
-import { sourcesFor, eventOf, placeOf, placeClosed } from '../catalog/modes.js';
+import { sourcesFor, shutBy, eventOf, placeOf, placeClosed } from '../catalog/modes.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { MILESTONES, SOURCES } from './graph.js';
 import { getCatalog, craftOf } from './catalog-link.js';
@@ -173,6 +173,10 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set(), need = 1) {
   // справочник знает, что обычным путём вещь не получить (Bingo Talisman — только на профиле Bingo)
   const path = it.labels?.path;
   if (path?.how === 'none' && path.none !== gm) return fail('source', path.why?.[0] || 'обычным путём эту вещь не получить');
+  // режим не пускает к материалу на дне рецепта (Stranded: Refined Mithril — только The Forge, поэтому и Vorpal Katana) — раньше уровней и
+  // боссов, которых игроку пока не хватает: они бы это только спрятали
+  const shut = shutBy(item, getCatalog(), gm);
+  if (shut && shut !== item) return fail('mode', tx`нужен ${clean(getCatalog().items[shut]?.name || shut)}: в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
   if (depth > 0) { const rq = requiresOk(ctx, item, o.assume); if (!rq.ok) return rq; }
   const got = sourcesFor(item, getCatalog(), gm), srcs = got.sources;
   // все способы вещи — там, куда режим не пускает (Stranded: Forge, Dungeons, другие острова)

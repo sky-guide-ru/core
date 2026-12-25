@@ -7,7 +7,7 @@ import { setCatalog, MILESTONES } from '../src/plan/index.js';
 import { setCost } from '../src/plan/feasible.js';
 import { makeCtx } from '../src/advisor/lib/util.js';
 import { GEAR_LADDERS } from '../src/catalog/gear.js';
-import { ladderRules, armorSkips, replacedSets } from '../src/advisor/lib/rules/gear.js';
+import { ladderRules, armorSkips, replacedSets, craftCollection } from '../src/advisor/lib/rules/gear.js';
 import { dungeonRules } from '../src/advisor/lib/rules/combat.js';
 import { obtainHint } from '../src/lib/npc-shop.js';
 import { planView } from '../src/plan/index.js';
@@ -20,8 +20,8 @@ const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 const set = (id, each) => Object.fromEntries(SLOTS.map(s => [`${id}_${s}`, each]));
 const PRICE = { ...set('HARDENED_DIAMOND', 114e3), ENCHANTED_DIAMOND: 1300, ...set('STRONG_DRAGON', 680e3), ...set('UNSTABLE_DRAGON', 440e3), ...set('YOUNG_DRAGON', 450e3), ...set('SUPERIOR_DRAGON', 5e6),
   ...set('WISE_DRAGON', 1.1e6), ...set('WISE_WITHER', 22e6), MAGMA_ROD: 44e3, INFERNO_ROD: 5.7e6, HELLFIRE_ROD: 34e6 };
-const player = ({ cls = null, purse = 0, armor = null, mode = 'normal', skills = {}, f = 0, cata = 0 } = {}) => ({
-  gameMode: mode, purse, skills: { combat: { name: 'Combat', level: 20 }, ...Object.fromEntries(Object.entries(skills).map(([k, level]) => [k, { name: k, level }])) }, slayers: {}, pets: [],
+const player = ({ cls = null, purse = 0, armor = null, mode = 'normal', skills = {}, f = 0, cata = 0, coll = null } = {}) => ({
+  gameMode: mode, purse, collections: coll, skills: { combat: { name: 'Combat', level: 20 }, ...Object.fromEntries(Object.entries(skills).map(([k, level]) => [k, { name: k, level }])) }, slayers: {}, pets: [],
   dungeons: { selectedClass: cls, catacombs: { level: cata }, classes: {}, floors: Object.fromEntries(Array.from({ length: f }, (_, i) => [i + 1, 5])), masterFloors: {} },
   inv: { inventory: [], armor: armor ? SLOTS.map(s => ({ id: `${armor}_${s}`, name: armor, count: 1, lore: [] })) : [], equipment: [], wardrobeSets: [] },
 });
@@ -48,6 +48,36 @@ test('первая броня: уже есть броня не хуже — це
   const iron = step('starter-armor', { mode: 'ironman' });
   assert.match(iron.title, /начни с Hardened Diamond Armor/);
   assert.match(iron.why, /Дальше — Superior Dragon Armor\.$/); // без цены: рынка нет
+});
+
+test('рецепт открывает коллекция: крафт советуют, только если она открыта или откроется, пока копишь материалы', () => {
+  Object.assign(PRICE, { ASPECT_OF_THE_END: 4e5, ENCHANTED_EYE_OF_ENDER: 9700 }); // крафт — 32 Enchanted Eye of Ender и Enchanted Diamond, ~311,7 тыс.
+  const how = (id, coll, purse = 1e6) => step(id, { purse, coll }).how[0].replace(/\s/g, ' ');
+  assert.match(how('starter-weapon', { ENDER_PEARL: 25000 }), /^Скрафтить: Aspect of the End — материалы ~311,7 тыс\.; готовая на Auction House ~400 тыс/);
+  // Ender Pearl VIII — 25 000, а на меч уходит 10 240: до рецепта 9 000 или неизвестно сколько — купить готовый, крафт не упоминать
+  for (const coll of [{ ENDER_PEARL: 5000 }, { ENDER_PEARL: 16000 }, null]) assert.equal(how('starter-weapon', coll), 'Купить: Aspect of the End — ~400 тыс. на Auction House', JSON.stringify(coll));
+  // Diamond V — 2 500, а на сет уходит 3 840: материалы сами откроют рецепт, и крафт вчетверо дешевле аукциона
+  assert.match(how('starter-armor', { DIAMOND: 100 }), /^Скрафтить: Hardened Diamond Armor — материалы ~31,2 тыс\. \(нужна коллекция Diamond V, осталось собрать 2 400\)/);
+  assert.match(how('starter-armor', { DIAMOND: 2500 }), /^Скрафтить: Hardened Diamond Armor — материалы ~31,2 тыс\.; готовая/);
+  delete PRICE.ASPECT_OF_THE_END; delete PRICE.ENCHANTED_EYE_OF_ENDER;
+  // сколько копать самому, чтобы открыть рецепт (dig), и сколько сырья уйдёт на вещи (raw)
+  const need = (ids, coll) => craftCollection(ctxOf({ coll }), ids), diamond = SLOTS.map(s => `HARDENED_DIAMOND_${s}`);
+  assert.deepEqual(need(diamond, { DIAMOND: 100 }), { ok: true, left: 2400, dig: 2400, raw: 3840 });
+  assert.deepEqual(need(diamond, null), { ok: true, left: null, dig: 2500, raw: 3840 });
+  assert.deepEqual(need(diamond, { DIAMOND: 9000 }), { ok: true, left: 0, dig: 0, raw: 3840 });
+  assert.deepEqual(need(['ASPECT_OF_THE_END'], { ENDER_PEARL: 16000 }), { ok: true, left: 9000, dig: 9000, raw: 10240 });
+  assert.deepEqual(need(['ASPECT_OF_THE_END'], { ENDER_PEARL: 5000 }), { ok: false, left: 20000, dig: 20000, raw: 10240 });
+  assert.equal(need(['STRONG_DRAGON_HELMET'], null), null, 'рецепт коллекции не просит');
+});
+
+test('без рынка: сначала сет дракона, который прилетает чаще, а Superior (4% призывов) — потом', () => {
+  // доли призывов — вики Ender Dragon, Spawning: Superior 4%, остальные драконы по 16%
+  for (const [t, spawnChance] of [['STRONG', 0.16], ['UNSTABLE', 0.16], ['YOUNG', 0.16], ['SUPERIOR', 0.04]]) cat.nodes[`mob:${t}_ENDER_DRAGON_BOSS`] = { id: `mob:${t}_ENDER_DRAGON_BOSS`, kind: 'mob', name: t, panorama: 'combat_3', spawnChance };
+  const iron = armor => step('starter-armor', { mode: 'ironman', armor });
+  assert.match(iron('HARDENED_DIAMOND').title, /Hardened Diamond Armor → Strong \/ Unstable \/ Young Dragon Armor/);
+  assert.match(iron('HARDENED_DIAMOND').why, /Дальше — Superior Dragon Armor\./);
+  assert.match(iron('UNSTABLE_DRAGON').title, /→ Superior Dragon Armor/);
+  for (const t of ['STRONG', 'UNSTABLE', 'YOUNG', 'SUPERIOR']) delete cat.nodes[`mob:${t}_ENDER_DRAGON_BOSS`];
 });
 
 test('маг после F7 и рыбак: сначала то, на что хватает, а дорогая цель — «дальше»', () => {

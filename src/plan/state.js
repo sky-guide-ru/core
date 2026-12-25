@@ -4,7 +4,7 @@
 //   kuudra:<тир> (пройден хоть раз)   rep:any:<N> (в любой фракции)   hotm:<ур>   mp:<N>   money:<N> (на руках и в банке)
 //   island:<id> — доступ: выполнены все требования из графа (посещение по профилю не видно)
 //   ms:<id> — именованные узлы из `MILESTONES`
-import { collTier } from '../collections/index.js';
+import { collTier, tiersOf } from '../collections/index.js';
 import { visitedAreas } from '../rift/index.js';
 import CRIMSON from '../catalog/data/crimson-facts.json' with { type: 'json' };
 import { MILESTONES, requirementOf } from './graph.js';
@@ -107,9 +107,10 @@ export function stateOf(ctx, id) {
       return flag('island', !req || req.needs.every(n => needDone(ctx, n)));
     }
     case 'sb': return counter('sb', num(m.sbLevel), num(p[1]));
-    case 'collection': { // collection:<ID>:<тир> — порог тира из opts.collectionTiers (ресурс Hypixel); без порогов не засчитываем
-      const th = ctx.opts?.collectionTiers?.[p[1]]?.[num(p[2]) - 1];
-      const c = collTier(m, p[1], ctx.opts?.collectionTiers?.[p[1]] || []);
+    case 'collection': { // collection:<ID>:<тир> (SAND-1 — это SAND:1): пороги из opts.collectionTiers (ресурс Hypixel), страница плана их не передаёт — тот же ресурс в collections
+      const cid = p[1].replace('-', ':'), tiers = ctx.opts?.collectionTiers?.[cid] || tiersOf(cid);
+      const th = tiers[num(p[2]) - 1];
+      const c = collTier(m, cid, tiers);
       const done = th != null && (c?.tier || 0) >= num(p[2]);
       const have = done ? Math.max(c.amount, th) : c?.seen ? c.amount : null; // открытый тир — порог пройден, даже если числа не видно
       return { done, have, need: th ?? null, kind: 'collection' };

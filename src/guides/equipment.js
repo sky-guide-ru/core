@@ -341,28 +341,33 @@ function equipSectionOne(ctx, key, opts = {}) {
   };
 }
 
-/** Шаг «Что делать»: самая дешёвая доступная смена Equipment для занятия (или null). Где набор на все роли один (Dungeons), сначала вещь с
- * главными статами роли: берсерку и лучнику Adaptive Belt, а не Balloon Snake, которая дешевле, но урона не даёт */
+/** Шаг «Что делать»: самая дешёвая доступная смена Equipment для занятия (или null); своя вещь из Wardrobe — раньше покупок. Где набор на все
+ * роли один (Dungeons), сначала вещь с главными статами роли: берсерку и лучнику Adaptive Belt, а не Balloon Snake, которая дешевле, но урона
+ * не даёт. Временная вещь — после тех, что останутся: танку и лекарю Balloon Snake только до Bone Necklace (вики, Tank и Healer Guide) */
 export function equipNextStep(ctx, key, priority = 40, opts = {}) {
   const role = opts.role || defaultRole(ctx, key);
   const P = equipPlan(ctx, key, { ...opts, role });
   if (!P) return null;
   const T = role ? tx`${P.def.title} · ${EQUIP[key].roles[role].label}` : P.def.title;
   // Без цены (Forge, NPC за Brass) — после вещей с известной ценой: их стоимость не видна
-  const key2 = s => (P.market ? s.price || s.craftCost || Infinity : 0);
-  const main = (role && EQUIP[key].roles[role].stats) || [], stats = s => getCatalog()?.items?.[s.next.id]?.stats || {};
-  const offRole = s => (main.length && !main.some(k => stats(s)[k] > 0) ? 1 : 0);
+  const key2 = s => (P.market && !s.next.has ? s.price || s.craftCost || Infinity : 0);
+  const main = (role && EQUIP[key].roles[role].stats) || [], gain = id => main.reduce((sum, k) => sum + (getCatalog()?.items?.[id]?.stats?.[k] || 0), 0);
+  const offRole = s => (main.length && !gain(s.next.id) ? 1 : 0);
+  // вещь сильнее, которую игрок уже может надеть: не хватает только денег
+  const better = s => (main.length && P.market ? s.rows.find(r => r.i > s.next.i && !r.event && !r.alt && r.req.ok && gain(r.id) > gain(s.next.id)) : null);
   // Слот уже занят вещью соседнего пути (Backwater/Finwave/Magma Lord для Trophy Fish) — менять её ради +1% не советуем
   const keep = P.def.keepFrom && EQUIP[P.def.keepFrom]?.slots;
   const busy = s => !s.best && !!keep && (keep[s.key] || []).some(st => itemsOf(ctx, st.id).length);
-  const cand = P.slots.filter(s => s.affordable && !busy(s)).sort((a, b) => offRole(a) - offRole(b) || key2(a) - key2(b));
+  const cand = P.slots.filter(s => s.affordable && !busy(s)).sort((a, b) => offRole(a) - offRole(b) || Number(!!better(a)) - Number(!!better(b)) || key2(a) - key2(b));
   const s = cand[0];
   if (s) {
     const name = nm(ctx, s.next.id);
     const cost = P.market && s.price ? dot(tx` На аукционе от ${fmtCoins(s.price)}`) : '';
+    const then = better(s), price = then ? ctx.price(then.id) : 0;
+    const till = then ? tx` Это на время: дальше ${nm(ctx, then.id)}${price ? ` (~${fmtCoins(price)})` : ''}.` : '';
     return {
       title: s.best ? tx`${T}: смени ${nm(ctx, s.best.id)} на ${name}` : tx`${T}: надень ${name}`,
-      why: tx`${s.name}: ${s.next.why}.${s.how ? tx` Где взять: ${s.how}.` : ''}${cost}`,
+      why: tx`${s.name}: ${s.next.why}.${s.how ? tx` Где взять: ${s.how}.` : ''}${cost}${till}`,
       priority, item: s.next.id,
     };
   }

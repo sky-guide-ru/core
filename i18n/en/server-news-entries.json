@@ -977,5 +977,7 @@
  "В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.": "In the [path by stage](guides/slayer-wolf#slayer-path), an item and its Fragged version share one card.",
  "Шлем танка — Reaper Mask после превращения, шлем хилера — Mender Crown: Mending у неё больше.": "The Tank helmet is a converted Reaper Mask, the Healer helmet is the Mender Crown: it has more Mending.",
  "Подходящие части своей брони засчитываются: цена сета — только за недостающие.": "Fitting armor pieces already owned count: the set price covers only the missing ones.",
- "Stranded: в плане только броня, которую там можно добыть.": "Stranded: the plan shows only armor obtainable there."
+ "Stranded: в плане только броня, которую там можно добыть.": "Stranded: the plan shows only armor obtainable there.",
+ "План засчитывает собранные коллекции": "The plan counts finished collections",
+ "Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.": "Fixed a bug: goals tied to collections stayed unfinished in the [plan](roadmap)."
 }

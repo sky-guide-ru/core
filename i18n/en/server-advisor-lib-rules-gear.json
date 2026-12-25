@@ -152,5 +152,12 @@
  " В Dungeons бьёт сильнее, чем {0}.": " Hits harder in Dungeons than the {0}.",
  "Остальное у тебя уже подходит: {0}": "The rest of your gear already fits: {0}",
  "{0} не меняй: вики советует носить эту вещь вместо части сета": "Keep the {0}: the wiki recommends wearing it instead of the set piece",
- "В крафт идёт твоя броня: {0}. Не продавай её": "Your own armor goes into the craft: {0}. Don't sell it"
+ "В крафт идёт твоя броня: {0}. Не продавай её": "Your own armor goes into the craft: {0}. Don't sell it",
+ "Три части уже на месте, слабая — {0}.": "Three pieces are already right, the weak one is {0}.",
+ "Три части уже на месте, не хватает одной.": "Three pieces are already right, one is missing.",
+ " С новой: {0}.": " With the new one: {0}.",
+ "Скрафтить: {0} — материалы ~{1}{2}; готовые на Auction House ~{3}": "Craft: {0} — materials ~{1}{2}; ready-made on the Auction House ~{3}",
+ "{0} не продавай: с Catacombs {1} (у тебя {2}) преврати эту вещь у Malik и носи вместо части сета": "Don't sell {0}: from Catacombs {1} (you have {2}) convert it at Malik and wear it instead of the set piece",
+ "{0} не продавай: это основа для крафта {1}": "Don't sell {0}: it's the base for crafting {1}",
+ "нужна коллекция {0}, осталось собрать {1}": "needs the {0} collection, {1} left to collect"
 }

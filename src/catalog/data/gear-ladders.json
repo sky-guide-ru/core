@@ -724,7 +724,7 @@
       "TAURUS_HELMET"
      ],
      "name": "Slug / Moogma / Flaming / Taurus",
-     "note": "лавовая рыбалка в Crimson Isle: части с Magma Slug, Moogma, Lava Flame и Taurus",
+     "note": "лавовая рыбалка: части с Magma Slug, Moogma, Lava Flame и Taurus",
      "req": {
       "skill": "fishing",
       "level": 27
@@ -736,7 +736,7 @@
       "MAGMA_LORD"
      ],
      "name": "Thunder / Magma Lord Armor",
-     "note": "лавовая рыбалка в Crimson Isle",
+     "note": "лавовая рыбалка: крафт из Thunder Fragment или Magma Lord Fragment",
      "req": {
       "skill": "fishing",
       "level": 36

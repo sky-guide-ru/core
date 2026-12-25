@@ -1,3 +1,7 @@
 {
- "до F7": "until F7"
+ "до F7": "until F7",
+ "Speed и Crit Damage, +5% к урону стрел за часть": "Speed and Crit Damage, +5% arrow damage per piece",
+ "Intelligence (урон способностей)": "Intelligence (ability damage)",
+ "Health и Defense": "Health and Defense",
+ "только Health и Defense": "Health and Defense only"
 }

@@ -34,9 +34,6 @@ export const sortNext = next => next.filter(Boolean).sort((a, b) => b.priority -
 export function pieces(ctx, base) {
   return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ctx.has(`${base}_${s}`)).length;
 }
-export function setPrice(ctx, base) {
-  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].reduce((s, p) => s + (ctx.has(`${base}_${p}`) ? 0 : ctx.price(tx`${base}_${p}`)), 0);
-}
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const BOOK_RE = /^((?:ULTIMATE_)?[A-Z_]+);(\d{1,2})$/;
