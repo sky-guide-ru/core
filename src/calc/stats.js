@@ -1,4 +1,6 @@
 import { tx } from '../../i18n/msg.js';
+import { petStatParts } from '../catalog/combat-effects.js';
+import { petTier } from '../lib/pet-lore.js';
 // Лист статов игрока: из чего складываются Health, Strength, Crit Damage и остальные статы, с разбивкой по источникам.
 // Чистые функции: всё внешнее (NEU-константы) приходит параметром, так модуль легко проверять тестами.
 //
@@ -8,7 +10,7 @@ import { tx } from '../../i18n/msg.js';
 //    книгами и Hot Potato; серое число в скобках у данжевых вещей — значение внутри данжа);
 //  - Accessory Power: базовые статы силы × множитель от Accessory Power (29.97 · ln(1 + 0.0019·AP)^1.2), плюс уникальный бонус;
 //  - Tuning у Maxwell (1 очко на 10 AP);
-//  - питомец (NEU petnums по уровню);
+//  - питомец (NEU petnums по уровню) и вещь, которую он держит (справочник, catalog/combat-effects.js);
 //  - скиллы и слееры (NEU bonuses.json);
 //  - SkyBlock Level: +5 Health за уровень, +1 Strength за каждые 5 уровней;
 //  - Bestiary (+1 Health за этап), песни Melody's Harp (Intelligence), бонусы аксессуаров из строки «Current Bonus».
@@ -154,33 +156,11 @@ export function sbLevelStats(level) {
   return lv > 0 ? { health: 5 * lv, strength: Math.floor(lv / 5) } : {};
 }
 
-const PET_TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
-
-/** Статы питомца из NEU petnums с линейной интерполяцией между уровнями */
-export function petStats(pet, petnums) {
-  if (!pet || !petnums) return {};
-  let tier = pet.tier;
-  // Tier Boost поднимает редкость на ступень
-  if (pet.heldItem === 'PET_ITEM_TIER_BOOST') tier = PET_TIERS[Math.min(PET_TIERS.indexOf(tier) + 1, PET_TIERS.length - 1)];
-  const table = petnums[pet.type]?.[tier];
-  if (!table) return {};
-  const lv = Object.keys(table).map(Number).filter(n => !Number.isNaN(n)).sort((a, b) => a - b);
-  if (!lv.length) return {};
-  const level = pet.level || 1;
-  let nums;
-  if (level <= lv[0]) nums = table[lv[0]].statNums || {};
-  else if (level >= lv[lv.length - 1]) nums = table[lv[lv.length - 1]].statNums || {};
-  else {
-    const hi = lv.find(n => n >= level), lo = lv[lv.indexOf(hi) - 1], t = (level - lo) / (hi - lo);
-    const a = table[lo].statNums || {}, b = table[hi].statNums || {};
-    nums = {};
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) nums[k] = (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * t;
-  }
-  const out = {};
-  for (const [k, v] of Object.entries(nums)) {
-    const key = k === 'BONUS_ATTACK_SPEED' ? 'attack_speed' : k.toLowerCase();
-    out[key] = (out[key] || 0) + v;
-  }
+/** Статы питомца на его уровне (NEU petnums, Tier Boost поднимает редкость) вместе с вещью, которую он держит; owner — игрок (Gold Collection для Golden Dragon) */
+export function petStats(pet, petnums, owner) {
+  const { own, held } = petStatParts(pet, petnums, owner);
+  const out = { ...own };
+  add(out, held);
   return out;
 }
 
@@ -212,8 +192,7 @@ export const BOOSTED = ['health', 'defense', 'strength', 'speed', 'crit_chance',
 /** Доля прибавки ко всем статам от перка питомца (0.1 = +10%) */
 export function petStatBoost(pet) {
   if (!pet) return 0;
-  let tier = pet.tier;
-  if (pet.heldItem === 'PET_ITEM_TIER_BOOST') tier = PET_TIERS[Math.min(PET_TIERS.indexOf(tier) + 1, PET_TIERS.length - 1)];
+  const tier = petTier(pet);
   if (pet.type === 'ENDER_DRAGON' && (tier === 'LEGENDARY' || tier === 'MYTHIC')) return 0.001 * (pet.level || 1);
   return 0;
 }
@@ -333,7 +312,7 @@ export function statSheet(member, o = {}) {
   push('tuning', 'Tuning (Maxwell)', tuningStats(member?.tuning));
 
   const pet = o.pet !== undefined ? o.pet : (member?.pets || []).find(p => p.active) || null;
-  if (pet) push(tx`pet:${pet.type}`, tx`Питомец ${pet.type} (${pet.tier}, ур. ${pet.level})`, petStats(pet, neu.petnums));
+  if (pet) push(tx`pet:${pet.type}`, tx`Питомец ${pet.type} (${pet.tier}, ур. ${pet.level})`, petStats(pet, neu.petnums, member));
 
   const bonus = neu.bonuses?.bonus_stats || {};
   const skills = {};

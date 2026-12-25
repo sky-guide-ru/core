@@ -213,6 +213,16 @@ test('лук: свойства из лора и темп стрельбы', () =
   assert.equal(bowShotsPerSecond({ short: false }, 100), 1);
 });
 
+test('пауза Shortbow — из карточки предмета: в лоре своей вещи она уже ускорена Attack Speed', () => {
+  const lore = pause => TERMINATOR.lore.map(l => l.replace('0.5s', pause));
+  const m = member();
+  m.inv.inventory = [{ ...TERMINATOR, lore: lore('0.25s') }]; // так выглядит лук при 100 Attack Speed
+  const bow = items => buildKit(m, { items }).weapons[0].bow;
+  assert.equal(bow(new Map([[TERMINATOR.id, { lore: lore('0.5s') }]])).cooldown, 0.5);
+  assert.equal(bow(new Map([[TERMINATOR.id, { lore: lore('0.75s') }]])).cooldown, 0.75, 'Spirit Shortbow медленнее обычного');
+  assert.equal(bow(undefined).cooldown, 0.5, 'карточки нет — обычная пауза Shortbow');
+});
+
 test('факты урона боссов лежат в справочнике со ссылкой на вики', () => {
   for (const key of Object.keys(SLAYER_BOSSES)) {
     const r = slayerDamageRule(key);

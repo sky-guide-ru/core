@@ -2,6 +2,12 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.137
+Статы питомца вместе с вещью, которую он держит, и темп стрельбы Shortbow. Факты — тексты вещей и petnums NEU, вики (Golden Dragon Pet, Tier Boost, Bonus Attack Speed).
+- catalog/data/pet-facts `heldItems` (23 вещи: Crochet Tiger Plushie +35 Attack Speed, Minos Relic +33,3% ко всем статам питомца, Antique Remedies +80% к его Strength…) и `combat` (Shining Scales у Golden Dragon, Tyrant у T-Rex); catalog/combat-effects `petStatParts`. Раньше вещь на питомце в статы не входила ни на «Обзоре», ни в расчёте боя.
+- lib/pet-lore `petNumbers`, `petTier`: числа питомца по уровню и Tier Boost в одном месте (были в трёх: calc/stats, market/activity-stats, analysis/pet-score). Golden, Jade и Rose Dragon: статы растут с 101 по 200 уровень, до 100-го их нет; карточка вики показывает взрослого дракона.
+- calc/kit `bowProps`: пауза Shortbow — из карточки предмета. В лоре своей вещи она уже ускорена, и Attack Speed засчитывался дважды.
+
 ## 0.5.136
 Оружие для Dungeons по классу, превращение в Dungeon item у Malik и первая броня по карману. Факты — вики (Tutorial: Archer, Berserk, Right-Click Mage, Tank, Healer Guide; Dungeon Items; Dungeoneering/Leveling Rewards; Essence; Malik/UI; Salvaging) и данные Hypixel, сверено 24–25.12.2026.
 - catalog/data/gear-ladders: `dungeon-archer-weapon`, `dungeon-mage-weapon`, `dungeon-melee-weapon` переписаны по гайдам классов — у ступени `ids` (что советуем), `also` (вещи той же силы, что у игрока уже есть), `classes` (вершина: берсерку Terminator или Dark Claymore, танку Terminator или Astraea), `weaker` (вещь слабее ступени: её на ступень и меняют), `keep` (старое оружие ещё нужно: Spirit Sceptre при Yeti Sword), `pet` (Yeti Sword — с Baby Yeti), `notes`, `tip`. Требования ступеней — из данных самой вещи (этаж, Slayer, Catacombs), а не `req` руками. Списки `weapons` в armor-facts → `classes` убраны (второй список того же): путь оружия читает `classWeaponPath` в catalog/armor. Раньше советы были такие: берсерку на F6 «начни с Giant's Sword ~41 млн», любому классу до Catacombs 15 — Aspect of the End, лучнику «Juju Shortbow / Last Breath», танку — ничего, магу после F7 — Necron's Blade без свитков.

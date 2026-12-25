@@ -979,5 +979,8 @@
  "Подходящие части своей брони засчитываются: цена сета — только за недостающие.": "Fitting armor pieces already owned count: the set price covers only the missing ones.",
  "Stranded: в плане только броня, которую там можно добыть.": "Stranded: the plan shows only armor obtainable there.",
  "План засчитывает собранные коллекции": "The plan counts finished collections",
- "Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.": "Fixed a bug: goals tied to collections stayed unfinished in the [plan](roadmap)."
+ "Исправлена ошибка: цели с коллекциями в [плане](roadmap) оставались невыполненными.": "Fixed a bug: goals tied to collections stayed unfinished in the [plan](roadmap).",
+ "Вещь на питомце входит в статы": "Pet items count towards stats",
+ "Статы на [Обзоре](overview) учитывают вещь на питомце: Minos Relic, Antique Remedies, Crochet Tiger Plushie и другие.": "Stats on the [Overview](overview) include the item your pet holds: Minos Relic, Antique Remedies, Crochet Tiger Plushie and others.",
+ "Урон луков в [гайдах Slayer](guides/slayer-spider): исправлена ошибка, из-за которой Attack Speed засчитывался дважды.": "Bow damage in the [Slayer guides](guides/slayer-spider): fixed an error that counted Attack Speed twice."
 }
