@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-tuning', date: '2026-12-25', kind: 'better', title: 'Раскладки Tuning Points под оружие',
+    items: [
+      '[План](roadmap) и вкладка [Tuning Points](accessories#maxwell) предлагают три раскладки: больше урона, баланс и живучесть.',
+      'Расчёт идёт под лук, меч или магию по классу Dungeons и отмечает статы, которые уже на пределе.',
+      'Каждая Accessory Enrichment считается за +1 Tuning Point, как в игре с 0.27.3.',
+    ],
+  },
+  {
     id: '2026-12-25-ways', date: '2026-12-25', kind: 'better', title: 'Вики: как добыть редкие вещи',
     items: [
       'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',

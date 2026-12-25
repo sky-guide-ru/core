@@ -452,6 +452,14 @@
    "src": "https://hypixelskyblock.minecraft.wiki/w/Aatrox — с 0.27.3 +20 Magic Find, на боссах Slayer вдвое больше; сверено 23.12.2026"
   }
  },
+ "tuning": {
+  "$comment": "Stats Tuning у Maxwell: сколько стата за очко, откуда очки, шаблоны. Читает catalog/tuning.js",
+  "perPoint": { "health": 5, "defense": 1, "walk_speed": 1.5, "strength": 1, "critical_damage": 1, "critical_chance": 0.2, "attack_speed": 0.3, "intelligence": 2 },
+  "apPerPoint": 10,
+  "perEnrichment": 1,
+  "templates": { "free": 1, "bits": 10000 },
+  "src": "вики hypixelskyblock.minecraft.wiki: Maxwell → Stats Tuning (таблица «Stat Per Tuning Point», 1 очко за 10 Accessory Power, первый шаблон бесплатно, следующие по 10 000 Bits — история 0.19.9 и 0.26); Changelog/2026/November_17 (0.27.3): «Enrichments now simply give +1 Tuning Point rather than specific stats»"
+ },
  "modeAccess": {
   "$comment": "Куда пускает режим профиля (game_mode). island = Stranded: только Private Island (island:dynamic) и Garden; NPC других островов — только те, что вызываются через Island NPCs (npc-facts.json strandedMenu); мобы Stranded спавнятся на своём острове (вики Stranded/Mobs). Нет The Forge, Dungeons, Dark Auction, Museum, мэров (Mythological Ritual только в Hub) и Carnival — вики https://hypixelskyblock.minecraft.wiki/w/Stranded, сверено 2026-12-24. bingo: Museum и Dark Auction закрыты (вики Museum, Dark Auction). placeOf — где находится цель плана по началу её id; lore — места из текста «где взять» (поле where способа lore).",
   "island": {

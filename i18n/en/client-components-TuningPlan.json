@@ -1,0 +1,9 @@
+{
+ "Баланс": "Balance",
+ "EHP примерно {0}": "EHP about {0}",
+ "Урон примерно {0}, EHP {1}": "Damage about {0}, EHP {1}",
+ "Урон {0} примерно {1}": "{0} damage about {1}",
+ " · твой класс": " · your class",
+ "Раскладка": "Layout",
+ "Уже на пределе, туда не вкладывай": "Already capped, don't put points there"
+}

@@ -257,9 +257,10 @@ test('Voidgloom Seraph 7: +9 Intelligence (в NEU меньше, сверено �
   assert.equal(slayerTable(neuTable, 'zombie'), neuTable);
 });
 
-test('очки Tuning: 1 за 10 AP, Accessory Enrichment очков не даёт', () => {
+// Вики Changelog/2026/November_17 (0.27.3): «Enrichments now simply give +1 Tuning Point rather than specific stats»
+test('очки Tuning: 1 за 10 AP и 1 за каждую Accessory Enrichment', () => {
   assert.equal(tuningPoints({ magicalPower: 1059 }), 105);
-  const inv = { talismans: [{ id: 'A', enrichment: 'intelligence' }, { id: 'B', upgrades: [{ kind: 'enrichment' }] }, { id: 'C' }] };
-  assert.equal(tuningPoints({ magicalPower: 1059, inv }), 105);
+  const inv = { talismans: [{ id: 'A', enrichment: 'intelligence' }, { id: 'B', upgrades: [{ kind: 'enrichment' }] }, { id: 'C' }, { id: 'A', enrichment: 'intelligence' }] };
+  assert.equal(tuningPoints({ magicalPower: 1059, inv }), 107);
   assert.equal(tuningPoints(null), 0);
 });
