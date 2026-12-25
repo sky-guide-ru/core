@@ -142,5 +142,35 @@
     "island": "crystal_hollows",
     "place": "Dragon's Lair в Mithril Deposits, Crystal Hollows",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Golden_Dragon_Pet"
+  },
+  "DUNCAN_NPC": {
+    "island": "dungeon",
+    "place": "The Catacombs, комната 1x1",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Duncan (Location: The Catacombs, сверено 2026-12-25)"
+  },
+  "TOMIOKA_NPC": {
+    "island": "dungeon",
+    "place": "The Catacombs, любой этаж (появляется не в каждом забеге)",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Tomioka (Location: The Catacombs, сверено 2026-12-25)"
+  },
+  "TRINITY_NPC": {
+    "island": "dungeon",
+    "place": "The Catacombs, комната Trinity (по вики Floor VI и выше, не подтверждено)",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Trinity (Location: The Catacombs, сверено 2026-12-25)"
+  },
+  "WINONA_NPC": {
+    "island": "dungeon",
+    "place": "The Catacombs, любой этаж, за треснувшей стеной (не в каждом забеге)",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Winona (Location: The Catacombs, сверено 2026-12-25)"
+  },
+  "ODAWA_NPC": {
+    "island": "crystal_hollows",
+    "place": "Jungle, Crystal Hollows",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Odawa (Location: Jungle, сверено 2026-12-25)"
+  },
+  "JADE_DRAGON_NPC": {
+    "island": "foraging_2",
+    "place": "Dragon's Lair (Galatea)",
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Jade_Dragon (Location: Dragon's Lair (Galatea), сверено 2026-12-25)"
   }
 }

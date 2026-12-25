@@ -6,9 +6,12 @@
 import { newbieMember } from '../../test/fixtures/newbie.js';
 import { ownercatMember } from '../../test/fixtures/ownercat.js';
 import { profileMode } from '../lib/profile-mode.js';
+import { PET_TIERS } from '../nbt.js';
 
 const INV = { inventory: [], armor: [], equipment: [], wardrobe: [], wardrobeSets: [], equipmentSets: [], wardrobeEquipment: [], loadouts: [], backpackItems: [], enderChest: [], vault: [], talismans: [], quiver: [], potions: [], fishingBag: [], sacksBag: [], toolkit: [], sacks: {}, rift: [], apiDisabled: false };
-const anon = m => ({ ...m, mode: profileMode(m.gameMode), uuid: '00000000000000000000000000000000', profileId: '00000000000000000000000000000000', profileName: 'Control', coopMembers: 1, inv: { ...INV, ...(m.inv || {}) } });
+// питомец — с id «TYPE;редкость», как у живого профиля (parse/profile.js): по нему «Как получить» и план находят своего питомца
+const petId = p => (p.id ? p : { ...p, id: `${p.type};${PET_TIERS.indexOf(p.tier)}` });
+const anon = m => ({ ...m, mode: profileMode(m.gameMode), uuid: '00000000000000000000000000000000', profileId: '00000000000000000000000000000000', profileName: 'Control', coopMembers: 1, inv: { ...INV, ...(m.inv || {}) }, ...(Array.isArray(m.pets) ? { pets: m.pets.map(petId) } : {}) });
 const lvl = (level, maxLevel) => ({ level, maxLevel, xp: 0, xpCurrent: 0, xpForNext: level >= maxLevel ? 0 : 100_000, progress: level >= maxLevel ? 1 : 0.3, apiMissing: false });
 
 /** Середина игры (синтетика): скиллы ~25, Catacombs 15, Slayer 3–5, ~20 млн монет, HOTM 5, Garden 6 участков */

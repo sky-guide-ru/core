@@ -175,14 +175,17 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set(), need = 1) {
   if (path?.how === 'none' && path.none !== gm) return fail('source', path.why?.[0] || 'обычным путём эту вещь не получить');
   // режим не пускает к материалу на дне рецепта (Stranded: Refined Mithril — только The Forge, поэтому и Vorpal Katana) — раньше уровней и
   // боссов, которых игроку пока не хватает: они бы это только спрятали
-  const shut = shutBy(item, getCatalog(), gm);
-  if (shut && shut !== item) return fail('mode', tx`нужен ${clean(getCatalog().items[shut]?.name || shut)}: в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
+  const root = shutBy(item, getCatalog(), gm);
+  if (root && root !== item) return fail('mode', tx`нужен ${clean(getCatalog().items[root]?.name || root)}: в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
   if (depth > 0) { const rq = requiresOk(ctx, item, o.assume); if (!rq.ok) return rq; }
   const got = sourcesFor(item, getCatalog(), gm), srcs = got.sources;
-  // все способы вещи — там, куда режим не пускает (Stranded: Forge, Dungeons, другие острова)
-  if (!srcs.length && got.closed > 0) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
+  // все способы вещи — там, куда режим не пускает (Stranded: Forge, Dungeons, другие острова). Шагом плана такое не ставим, но
+  // «не добыть» — только наверняка: добыча на чужом острове (Dirt, листва) бывает и на своём, справочник этого не знает (catalog/modes.js unsure)
+  const shut = () => fail('mode', got.unsure ? tx`в режиме ${profileMode(gm).label} способ не проверен: известные места — там, куда режим не пускает`
+    : tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
+  if (!srcs.length && got.closed > 0) return shut();
   if (!srcs.length) return OK;
-  if (got.closed > 0 && srcs.every(x => x.kind === 'obtainment')) return fail('mode', tx`в режиме ${profileMode(gm).label} этого не добыть: все способы — там, куда режим не пускает`);
+  if (got.closed > 0 && srcs.every(x => x.kind === 'obtainment')) return shut();
   // описание вещи называет событие (Hypixel: «Purchased … during Spooky Festivals»): вся вещь — с события, как бы её потом ни собирали
   const evt = srcs.filter(x => x.kind === 'obtainment').map(eventOf).find(Boolean);
   if (evt) return fail('event', tx`только во время события ${evt}`);

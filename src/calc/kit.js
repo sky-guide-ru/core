@@ -31,7 +31,8 @@ export function bowProps(lore = [], base = null) {
   return { short: /Shortbow: Instantly shoots/i.test(text), cooldown: pause((base || []).map(strip).join('\n')) || Math.max(0.5, pause(text)), critDiv: div ? Number(div[1]) : 1, ender: /Can damage endermen/i.test(text) };
 }
 /**
- * Выстрелов в секунду. Shortbow: пауза ceil(тики паузы / (1 + Attack Speed/100)) тиков (вики, Bonus Attack Speed — работает на стрелы вне Dungeons).
+ * Выстрелов в секунду. Shortbow: пауза ceil(тики паузы / (1 + Attack Speed/100)) тиков (вики, Attack Speed → Shortbows; пороги проверены в игре 30.05.2024).
+ * Таблицы Fire Rate на страницах Terminator, Juju и Artisanal Shortbow (предел с 67 Attack Speed) — август 2021, до правки стрельбы 12.09.2023: им не верить.
  * Обычный лук: полный урон только с полного натяжения, около 1 выстрела в секунду.
  */
 export function bowShotsPerSecond(bow, attackSpeed) {
