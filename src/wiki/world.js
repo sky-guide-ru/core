@@ -1,11 +1,11 @@
 // Мир в вики: мобы, NPC и острова из графа справочника. Чистые функции; тексты шагов — на сайте по полю kind.
-import { strip, nodeOf, itemRef, parseChance, mobInfo, spawnIndex, bestDrop, floorRanges } from './ways.js';
+import { strip, nodeOf, placeOfIsland, itemRef, parseChance, mobInfo, spawnIndex, bestDrop, floorRanges } from './ways.js';
 import { summonFor, APPEARS } from './data/spawn.js';
 
 const RAR = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL'];
 const rank = r => Math.max(0, RAR.indexOf(String(r || '').toUpperCase().replace(/\s+/g, '_')));
 const npcName = n => strip(n?.title || n?.id || '').replace(/\s*\((?:Rift )?NPC\)$/, '');
-const islandRef = (cat, id) => (id ? { id, name: nodeOf(cat, `island:${id}`)?.title || id } : null);
+const islandRef = (cat, id) => (id ? { id, name: placeOfIsland(cat, id) } : null);
 const ROMAN = /\s+[IVX]+$/;
 
 // индексы по справочнику: считаем один раз на объект справочника
@@ -21,7 +21,7 @@ function idx(cat) {
     else if (s.kind === 'trade' && s.by) push(tradeBy, s.by, s);
   }
   const nodes = Object.values(cat.nodes || {});
-  const v = { dropsBy, shopBy, tradeBy, mobs: nodes.filter(n => n.kind === 'mob'), npcs: nodes.filter(n => n.kind === 'npc'), islands: nodes.filter(n => n.kind === 'island' && n.island !== 'dynamic'), warps: nodes.filter(n => n.kind === 'warp') };
+  const v = { dropsBy, shopBy, tradeBy, mobs: nodes.filter(n => n.kind === 'mob'), npcs: nodes.filter(n => n.kind === 'npc'), islands: nodes.filter(n => n.kind === 'island' && n.id !== 'island:dynamic'), warps: nodes.filter(n => n.kind === 'warp') };
   Object.defineProperty(cat, '_worldIdx', { value: v, enumerable: false });
   return v;
 }
@@ -124,7 +124,7 @@ export function npcPage(id, cat) {
 /** Список островов: [{ id, name, mobs, npcs, souls, warps }] */
 export function islandList(cat) {
   const I = idx(cat);
-  return I.islands.map(n => ({ id: n.island, name: n.title, mobs: I.mobs.filter(m => m.panorama === n.island).length, npcs: I.npcs.filter(m => m.island === n.island).length,
+  return I.islands.map(n => ({ id: n.island, name: placeOfIsland(cat, n.island), mobs: I.mobs.filter(m => m.panorama === n.island).length, npcs: I.npcs.filter(m => m.island === n.island).length,
     souls: nodeOf(cat, `fairy_souls:${n.island}`)?.count || 0, warps: I.warps.filter(w => w.island === n.island).length }));
 }
 
@@ -202,7 +202,7 @@ export function islandPage(id, cat) {
   highlights.sort((a, b) => rank(b.item.rarity) - rank(a.item.rarity) || a.item.name.localeCompare(b.item.name));
   const travel = (cat.edges || []).filter(e => e.type === 'travel' && e.to === `island:${id}`).map(e => ({ from: islandRef(cat, e.from.slice(7)), via: e.via || null, pos: e.x != null ? { x: e.x, y: e.y, z: e.z } : null }));
   return {
-    id, name: n.title, requires: n.requires || [], souls: nodeOf(cat, `fairy_souls:${id}`)?.count || 0,
+    id, name: placeOfIsland(cat, id), requires: n.requires || [], souls: nodeOf(cat, `fairy_souls:${id}`)?.count || 0,
     warps: I.warps.filter(w => w.island === id).map(w => ({ warp: w.warp, pos: w.x != null ? { x: w.x, y: w.y, z: w.z } : null })),
     travel, mobGroups, mobCount: mobs.length,
     npcs: npcList(cat).filter(x => x[2] === id).map(([nid, name, , , shop]) => { const p = nodeOf(cat, `npc:${nid}`); return { id: nid, name, shop, ...(p?.x != null && p?.z != null ? { pos: { x: p.x, y: p.y, z: p.z } } : {}) }; }),

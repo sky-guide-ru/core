@@ -120,7 +120,7 @@ export function carnivalStatsView(ctx, masks, perks, { guest = false } = {}) {
       { key: 'game', icon: 'CARNIVAL_TICKET', label: tx`Одна игра`, text: tx`${TICKETS_PER_GAME} Tickets`, sub: tx`1 Carnival Token за каждые ${POINTS_PER_TOKEN} очков` },
       { key: 'goals', icon: 'BOOK_AND_QUILL', label: tx`Цели за год`, text: tx`${fmt(GOAL_TOKENS)} Tokens`, sub: tx`${GOALS.length} целей и ещё ${GOAL_TICKETS} Carnival Tickets` },
       { key: 'masks', icon: 'CARNIVAL_MASK_BAG', label: tx`Все маски и сумка`, text: tx`${fmt(maskCost)} Tokens`, sub: tx`${wear.length} масок и Carnival Mask Bag` },
-      { key: 'perks', icon: 'ENCHANTED_BOOK', label: tx`Все перки ивентов`, text: tx`${fmt(perkCost)} Tokens`, sub: tx`${sum(perks.map(e => e.perks.length))} перков для ${perks.length} ивентов` },
+      { key: 'perks', icon: 'ENCHANTED_BOOK', label: tx`Все перки ивентов`, text: tx`${fmt(perkCost)} Tokens`, sub: tx`${sum(perks.map(e => e.perks.length))} ${plural(sum(perks.map(e => e.perks.length)), 'перк', 'перка', 'перков')} для ${perks.length} ивентов` },
     ],
   };
 }

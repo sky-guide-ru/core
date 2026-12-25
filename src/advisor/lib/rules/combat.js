@@ -201,7 +201,7 @@ export function dungeonRules(ctx, add) {
     add({
       id: 'dungeon-classes', cat: 'Dungeons', priority: 34, effort: 'долго',
       title: ru`Подтяни отстающие классы: ${weak.map(([, c]) => tx`${c.name} ${c.level}`).join(', ')}`,
-      why: ru`Средний уровень классов ${d.classAverage.toFixed(1)}. Он нужен для достижений и SkyBlock XP, а в группе иногда не хватает именно этого класса.`,
+      why: ru`Средний уровень классов ${d.classAverage.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}. Он нужен для достижений и SkyBlock XP, а в группе иногда не хватает именно этого класса.`,
       how: [
         (() => { // этажи, которые игрок уже проходит: F5–F7 или M1 советовать тому, кто дальше F4 не был, нельзя
           const topF = [7, 6, 5, 4, 3, 2, 1].find(f => Number(d.floors?.[f] || 0) > 0);
