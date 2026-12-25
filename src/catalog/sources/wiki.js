@@ -198,7 +198,10 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     const k = `${id}|${floor}`;
     if (!loot.has(k)) loot.set(k, { kind: 'dungeon_chest', output: id, count: 1, where: `floor:${floor}`, ...(BOSS[n] ? { by: BOSS[n] } : {}), chests: [] });
     const g = loot.get(k);
-    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: costOf(j.cost), chance, chanceMax });
+    // «50% (if not rolled, Power Dragon Shard drops instead)»: в сундуке всегда одна из двух вещей
+    const swap = /if not rolled.*\[\[([^\]|]+)[^\]]*\]\]\s*drops instead/s.exec(j.average_chance_no_bonuses || '');
+    const orElse = swap ? item(swap[1]) : null;
+    if (!g.chests.some(c => c.chest === chestName(j.chest))) g.chests.push({ chest: chestName(j.chest), coins: costOf(j.cost), chance, chanceMax, ...(orElse ? { orElse } : {}) });
   }
   for (const s of loot.values()) {
     s.chests.sort((a, b) => (b.chance || 0) - (a.chance || 0));
@@ -271,8 +274,9 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const [body, tail = ''] = t.split(/\n\|\}/);
       for (const m of body.matchAll(/\{\{Item\|([^|}]+)\|amount=(\d+)(?:-(\d+))?/g)) {
         if (/ Essence$/.test(m[1].trim())) continue;
-        const id = item(m[1].trim(), true);
-        if (id) seen.set(id, { kind: 'kuudra_chest', output: id, count: +m[2], ...(m[3] ? { countMax: +m[3] } : {}), where: `kuudra:${tier}`, chance: 1 });
+        const id = item(m[1].trim(), true), amount = { count: +m[2], ...(m[3] ? { countMax: +m[3] } : {}) };
+        // Kuudra Teeth на Infernal лежат всегда и ещё выпадают во втором слоте: нужны обе части. Строка без slot — гарантированная
+        if (id) seen.set(id, { kind: 'kuudra_chest', output: id, ...amount, where: `kuudra:${tier}`, chance: 1, ...(bySlot.has(id) ? { slots: [{ chance: 1, ...amount }, ...bySlot.get(id)] } : {}) });
       }
       const extra = /\{\{Item\|([^|}]+)\}\}\s+has a \{\{Chance\|([\d.]+%)/.exec(tail);
       const xid = extra && item(extra[1].trim(), true);
@@ -344,8 +348,10 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
   for (const raw of ['GREEN_CANDY', 'PURPLE_CANDY']) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:spooky' });
   // Jacob's Farming Contest: медали и Jacob's Ticket
   for (const raw of ['JACOBS_TICKET', 'SKYBLOCK_BRONZE_MEDAL', 'SKYBLOCK_SILVER_MEDAL', 'SKYBLOCK_GOLD_MEDAL']) if (cards.has(raw)) add({ kind: 'event', output: raw, count: 1, where: 'event:jacob' });
-  // редкие урожаи в Garden (SkyHanni ArmorDrops): Cropie — в Melon Armor, Squash — в Cropie, Fermento — в Squash
-  for (const [raw, armor, stage] of (data.specialCrops || [])) if (cards.has(raw)) add({ kind: 'found', output: raw, count: 1, where: 'garden', zone: `${armor} Armor`, req: [], stage });
+  // редкие урожаи в Garden (SkyHanni ArmorDrops): Cropie — в Tater Armor, Squash — в Cropie, Fermento — в Squash.
+  // SkyHanni зовёт сет по id (MELON), а в игре он Tater: имя — со шлема из базы (MELON_HELMET — Tater Helmet)
+  const setName = armor => clean(cards.get(`${armor.toUpperCase()}_HELMET`)?.name || '').replace(/§./g, '').replace(/ Helmet$/, '') || armor;
+  for (const [raw, armor, stage] of (data.specialCrops || [])) if (cards.has(raw)) add({ kind: 'found', output: raw, count: 1, where: 'garden', zone: `${setName(armor)} Armor`, req: [], stage });
   // мутации Greenhouse (страница Mutations): что должно расти рядом, на какой почве; вещи-соседи не тратятся
   const mt = data.pages?.Mutations;
   if (mt) for (const row of String(mt).split(/\n\|-\n/)) {

@@ -13,7 +13,6 @@
  "Варка зелий с усилителями (Enchanted Sugar Cane, Enchanted Blaze Rod)": "Brewing potions with boosters (Enchanted Sugar Cane, Enchanted Blaze Rod)",
  "Ингредиенты дешевле купить на Bazaar, чем добывать": "Ingredients are cheaper to buy on the Bazaar than to gather",
  "Опыт Taming идёт с любого опыта скиллов через активного питомца": "Taming XP comes from any skill XP through your active pet",
- "Сначала подними кап до 60 (шаг в «Питомцах»)": "First raise the cap to 60 (step in \"Pets\")",
  "Крафт на верстаке: самый дешёвый путь — массовый крафт из Bazaar-материалов": "Crafting at a workbench: the cheapest path is bulk crafting from Bazaar materials",
  "Commissions в Dwarven Mines и Glacite Tunnels": "Commissions in the Dwarven Mines and Glacite Tunnels",
  "Gemstone mining в Crystal Hollows": "Gemstone mining in the Crystal Hollows",
@@ -116,5 +115,14 @@
  "Собрано {0} из {1}. Каждые 5 новых фей — ещё один обмен у Tia: SkyBlock XP, а на некоторых обменах слот Backpack.": "Collected {0} of {1}. Every 5 new souls is another exchange with Tia: SkyBlock XP, and some exchanges also unlock a Backpack slot.",
  " Этот скилл сильно отстаёт от остальных.": " This skill lags far behind the others.",
  "Купи Booster Cookie на Bazaar (SkyBlock Menu → Island NPCs, с SkyBlock Level 7: там продаётся только он) и съешь": "Buy a Booster Cookie on the Bazaar (SkyBlock Menu → Island NPCs, from SkyBlock Level 7: it is the only item sold there) and eat it",
- "Купи Booster Cookie на Bazaar (в этом режиме там продаётся только он) и съешь": "Buy a Booster Cookie on the Bazaar (in this mode it is the only item sold there) and eat it"
+ "Купи Booster Cookie на Bazaar (в этом режиме там продаётся только он) и съешь": "Buy a Booster Cookie on the Bazaar (in this mode it is the only item sold there) and eat it",
+ "Slayer-боссы: Maddox вызывается через SkyBlock Menu → Island NPCs (с Combat 15)": "Slayer bosses: summon Maddox via SkyBlock Menu → Island NPCs (from Combat 15)",
+ "Вода своего острова; лава — со Starter Lava Rod от Odger (Island NPCs, с Fishing 20)": "Water on your own island; lava with the Starter Lava Rod from Odger (Island NPCs, from Fishing 20)",
+ "Мобы своего острова: появляются в темноте, у многих уровень равен твоему уровню Combat": "Mobs on your own island: they spawn in darkness, and many match your Combat level",
+ "Zealot на острове появляется сам с Combat 16": "Zealots spawn on the island by themselves from Combat 16",
+ "Генератор булыжника из материалов сундука на острове с Jerry: камень копается без конца": "Cobblestone generator from the materials in the chest on the island with Jerry: endless stone to mine",
+ "Obsidian — лава из ведра на воду: одно ведро даёт один блок; нужна кирка с Breaking Power 4, вёдра — в /trades": "Obsidian — pour lava from a bucket onto water: one bucket makes one block; you need a pickaxe with Breaking Power 4, buckets come from /trades",
+ "Деревья своего острова: Oak Sapling падают с листвы, остальные саженцы — обмен в /trades с Foraging 2–10": "Trees on your own island: Oak Saplings drop from leaves, other saplings are traded in /trades from Foraging 2–10",
+ "Stranded Treecapitator (крафт из Treecapitator) рубит много брёвен за удар": "Stranded Treecapitator (crafted from a Treecapitator) breaks many logs in one hit",
+ "На {0} упрёшься в кап: подними его у George (шаг в «Питомцах»)": "At {0} you hit the cap: raise it with George (step in \"Pets\")"
 }

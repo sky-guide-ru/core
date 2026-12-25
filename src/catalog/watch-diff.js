@@ -148,8 +148,14 @@ export const CATEGORIES = {
 const CRITICAL_FIELDS = new Set(['*item', 'stats', 'tieredStats', 'requires', 'abilities', 'setBonus', 'gemSlots', 'stars', 'slayerReq', 'rarity', 'npcSell']);
 // поля, исчезновение которых целиком — потеря данных, а не правка
 const LOSS_FIELDS = new Set(['stats', 'tieredStats', 'requires', 'abilities', 'setBonus', 'gemSlots', 'museum', 'obtainment', 'effects']);
-/** Служебные подсказки лора («Right-click to equip!», «This item can be reforged!») — не факты игры */
-export const SERVICE_LINE = /^(?:(?:Right|Left)[- ]?[Cc]lick (?:to (?:equip|open|consume|configure|view recipes|view rarity scaling|add this pet to your pet menu)|on your summoned pet to (?:apply this skin|give it this item|feed it)|to send to Hunting Box! Shift Right-click to move all)|Click to (?:consume|open|view recipes))!?$/;
+/**
+ * Служебные строки лора — не факты игры: подсказки («Right-click to equip!») и пометка «* Soulbound *» / «* Co-op Soulbound *»
+ * (на карточке это флаг soulbound, на странице вещи — метка «Soulbound»)
+ */
+export const SERVICE_LINE = /^(?:(?:(?:Right|Left)[- ]?[Cc]lick (?:to (?:equip|open|consume|configure|view recipes|view rarity scaling|add this pet to your pet menu)|on your summoned pet to (?:apply this skin|give it this item|feed it)|to send to Hunting Box! Shift Right-click to move all)|Click to (?:consume|open|view recipes))!?|\* (?:Co-op )?Soulbound \*)$/;
+// пометка Soulbound внутри абзаца: в лоре NEU она бывает в одном абзаце со следующей строкой — «* Soulbound * Works while in Accessory Bag!»
+export const SOULBOUND_MARK = /\* (?:Co-op )?Soulbound \*/;
+const unmark = s => clean(s.replace(new RegExp(SOULBOUND_MARK.source, 'g'), ' '));
 const numbers = s => (clean(s).match(/[+-]?\d[\d,]*(?:\.\d+)?%?/g) || []).join(' ');
 const strings = v => (v == null ? [] : typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : isObj(v) ? Object.values(v).flatMap(strings) : []);
 // без служебных строк, регистра, пробелов, точки в конце и порядка строк
@@ -158,7 +164,7 @@ const strings = v => (v == null ? [] : typeof v === 'string' ? [v] : Array.isArr
 const TEXT_FIELDS = new Set(['name', 'effects', 'obtainment', 'setBonus', 'abilities']);
 const norm = (v, text) => {
   if (v == null || (Array.isArray(v) && !v.length)) return null;
-  if (typeof v === 'string') { const t = clean(v).replace(/[.!]+$/, ''); return text ? t.toLowerCase() : t; }
+  if (typeof v === 'string') { const t = (text ? unmark(clean(v)) : clean(v)).replace(/[.!]+$/, ''); return text ? t.toLowerCase() : t; }
   if (Array.isArray(v)) {
     const l = v.filter(x => !(typeof x === 'string' && SERVICE_LINE.test(clean(x)))).map(x => norm(x, text));
     if (!l.length) return null;
@@ -246,7 +252,8 @@ export function classify(ch, ops = diffValue(ch.before, ch.after, { field: ch.fi
   // косметика: то же самое без служебных строк, регистра, пробелов и порядка
   if (cosmetic) {
     const svc = [...strings(after), ...strings(before)].map(clean).filter(s => SERVICE_LINE.test(s));
-    const why = svc.length ? `только служебная строка ${q(svc[0])}` : ops.length && ops.every(o => o.op === 'moved') ? 'только порядок' : 'только оформление (пробелы, регистр, точка)';
+    const mark = !svc.length && [...strings(after), ...strings(before)].some(s => SOULBOUND_MARK.test(clean(s)));
+    const why = svc.length ? `только служебная строка ${q(svc[0])}` : mark ? 'только пометка «* Soulbound *»' : ops.length && ops.every(o => o.op === 'moved') ? 'только порядок' : 'только оформление (пробелы, регистр, точка)';
     return { category: 'cosmetic', reasons: [why] };
   }
   const nb = numbers(strings(before).join(' ')), na = numbers(strings(after).join(' '));
@@ -310,7 +317,10 @@ export function annotate(list, { cardOf } = {}) {
  */
 export function groupKey(ch) {
   const mask = s => String(s ?? '').replace(/\d[\d,.]*/g, '#');
-  const ops = (ch.diff || []).map(o => `${o.op}:${mask(o.path.join(' · '))}${o.op === 'changed' ? `:${mask(o.before)}→${mask(o.after)}` : ''}`);
+  // что добавлено или убрано — часть правки: у поля, добавленного целиком, путь пустой, и без текста
+  // «Stats added when shot!» у стрел и «Works while in Accessory Bag!» у аксессуаров были одной группой
+  const what = o => (o.op === 'changed' ? `:${mask(o.before)}→${mask(o.after)}` : o.op === 'added' ? `:${mask(o.after)}` : o.op === 'removed' ? `:${mask(o.before)}` : '');
+  const ops = (ch.diff || []).map(o => `${o.op}:${mask(o.path.join(' · '))}${what(o)}`);
   return [ch.field, ch.from, ch.category, ...(ch.reasons || []).map(mask), ...ops].join('|');
 }
 

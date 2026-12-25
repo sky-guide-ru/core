@@ -305,7 +305,11 @@ const WHERE = {
   // Stranded/Mobs, отдельно не считаем), пул существ Hub и Bayou ловится только там (вики Sea Creatures#Pools;
   // Bayou на Stranded отключён в 0.25 — вики Stranded, History)
   'mobs-ghost': 'island:mining_3', 'fish-water': 'island:hub', 'fish-bayou': 'island:fishing_1', 'fish-hollows': 'island:crystal_hollows',
+  // Zealot в Dragon's Nest (The End); у Stranded свой Zealot (Stranded) — на острове с Combat 16 (вики Stranded/Mobs), его дроп и темп не посчитаны
+  'mobs-zealot': 'island:combat_3',
 };
+// Своя причина, когда место закрыто, а моб в режиме появляется на своём острове (вики Stranded/Mobs)
+const MODE_WHY = { island: { 'mobs-zealot': 'Zealot появляются на своём острове с Combat 16, доход с них не посчитан' } };
 const whereOf = id => WHERE[id] || (/^(crimson-|kuudra-)/.test(id) ? 'island:crimson_isle' : /^dungeon-/.test(id) ? 'island:dungeon_hub' : null);
 
 export function moneyMethods(member, ctx0, opts = {}) {
@@ -330,7 +334,10 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
   for (const def of METHODS) {
     if (!mode.market && (MARKET_ONLY.has(def.id) || def.marketOnly)) continue;
     const reqs = def.req(member, opts);
-    if (placeClosed(whereOf(def.id), member?.gameMode)) reqs.unshift({ text: tx`Режим ${mode.label}: только Private Island и Garden`, ok: false, mode: true });
+    if (placeClosed(whereOf(def.id), member?.gameMode)) {
+      const why = MODE_WHY[mode.id]?.[def.id];
+      reqs.unshift({ text: why ? tx`Режим ${mode.label}: ${why}` : tx`Режим ${mode.label}: только Private Island и Garden`, ok: false, mode: true });
+    }
     const hard = reqs.filter(r => !r.soft);
     const available = hard.every(r => r.ok);
     let computed = null;
@@ -396,12 +403,13 @@ export function* moneyMethodsSteps(member, ctx0, opts = {}) {
     const invClosed = !member?.inv || !!member.inv.apiDisabled;
     const det = METHOD_DETAILS[def.id] || def.details || {};
     // Стартовый набор: что уже есть, что докупить и по какой цене. Требования с buy уже в upgrade — их не дублируем.
-    const kit = (det.kit || []).map(k => {
+    const kit = computed?.kit || (det.kit || []).map(k => {
       const owned = k.own ? hasAny(member, k.own) : null;
       const offers = (k.buy || []).map(id => ({ id, name: nameOf(ctx, id), price: marketPrice(ctx, id) })).filter(x => x.price).sort((a, b) => a.price - b.price);
       return { text: k.text, owned: k.own && invClosed ? null : owned, capital: k.capital || null, cheapest: owned ? null : offers[0] || null, note: k.note || null };
     });
     const startUnknown = [
+      ...(computed?.startUnknown || []),
       ...upgrade.filter(u => !u.cheapest).map(u => tx`${u.text}: цены нет`),
       ...kit.filter(k => k.owned === false && !k.cheapest && (det.kit || []).find(d => d.text === k.text)?.buy?.length).map(k => tx`${k.text}: цены нет`),
       ...(invClosed && (kit.some(k => k.owned === null && (det.kit || []).find(d => d.text === k.text)?.own) || reqs.some(r => r.buy)) ? ['инвентарь закрыт в API: не видно, что уже есть'] : []),

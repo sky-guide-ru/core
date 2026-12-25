@@ -40,12 +40,12 @@ export const nextRank = p => [...DOJO_RANKS].reverse().find(([, min]) => min > (
 // Пояса Dojo (экипировка в слот пояса). Статы — из лора NEU; очки (сумма лучших результатов всех испытаний)
 // и опыт Combat за пояс — fandom «Dojo» и «Black Belt», сверено 23.11.2026. Белый дают без порога очков.
 export const BELTS = [
-  { id: 'DOJO_WHITE_BELT', name: 'White', ru: 'Белый', points: 0, xp: 0, stats: '+10 ❤, +5 ❈, −0,5% урона' },
-  { id: 'DOJO_YELLOW_BELT', name: 'Yellow', ru: 'Жёлтый', points: 1000, xp: 80_000, stats: '+15 ❤, +5 ❈, −1% урона' },
-  { id: 'DOJO_GREEN_BELT', name: 'Green', ru: 'Зелёный', points: 2000, xp: 100_000, stats: '+20 ❤, +10 ❈, −3% урона' },
-  { id: 'DOJO_BLUE_BELT', name: 'Blue', ru: 'Синий', points: 4000, xp: 120_000, stats: '+25 ❤, +15 ❈, −4% урона' },
-  { id: 'DOJO_BROWN_BELT', name: 'Brown', ru: 'Коричневый', points: 6000, xp: 140_000, stats: '+30 ❤, +20 ❈, −5% урона' },
-  { id: 'DOJO_BLACK_BELT', name: 'Black', ru: 'Чёрный', points: 7000, xp: 160_000, stats: '+35 ❤, +25 ❈, −6% урона' },
+  { id: 'DOJO_WHITE_BELT', name: 'White', ru: 'Белый', points: 0, xp: 0, stats: '+10 ❤, +5 ❈, −0,5% получаемого урона' },
+  { id: 'DOJO_YELLOW_BELT', name: 'Yellow', ru: 'Жёлтый', points: 1000, xp: 80_000, stats: '+15 ❤, +5 ❈, −1% получаемого урона' },
+  { id: 'DOJO_GREEN_BELT', name: 'Green', ru: 'Зелёный', points: 2000, xp: 100_000, stats: '+20 ❤, +10 ❈, −3% получаемого урона' },
+  { id: 'DOJO_BLUE_BELT', name: 'Blue', ru: 'Синий', points: 4000, xp: 120_000, stats: '+25 ❤, +15 ❈, −4% получаемого урона' },
+  { id: 'DOJO_BROWN_BELT', name: 'Brown', ru: 'Коричневый', points: 6000, xp: 140_000, stats: '+30 ❤, +20 ❈, −5% получаемого урона' },
+  { id: 'DOJO_BLACK_BELT', name: 'Black', ru: 'Чёрный', points: 7000, xp: 160_000, stats: '+35 ❤, +25 ❈, −6% получаемого урона' },
 ];
 
 // Титулы фракции по репутации (fandom «Faction»): совпадают с порогами тиров Kuudra. sbxp — опыт SkyBlock за титул.
@@ -57,15 +57,17 @@ export const FACTION_TITLES = [
   { name: 'Hero', ru: 'Герой', rep: 12000, sbxp: 40 },
 ];
 
-// Kuudra Key у Emissary своей фракции (fandom «Kuudra Key»): Barbarians берут Enchanted Red Sand, Mages — Enchanted Mycelium,
-// плюс 2 Nether Star и монеты. Репутация для покупки — как для тира. drop — шанс с мини-босса (Magma Boss — вдвое выше).
+// Kuudra Key: шанс с мини-босса (Magma Boss — вдвое выше), вики «Kuudra Keys». Цена у Emissary — справочник, catalog/armor.js kuudraKeyOffer
 export const KUUDRA_KEYS = [
-  { tier: 'basic', mat: 2, coins: 200_000, drop: '6% (Magma Boss 12%)' },
-  { tier: 'hot', mat: 6, coins: 400_000, drop: '4% (Magma Boss 8%)' },
-  { tier: 'burning', mat: 20, coins: 750_000, drop: null },
-  { tier: 'fiery', mat: 60, coins: 1_500_000, drop: null },
-  { tier: 'infernal', mat: 120, coins: 3_000_000, drop: null },
+  { tier: 'basic', drop: '6% (Magma Boss 12%)' },
+  { tier: 'hot', drop: '4% (Magma Boss 8%)' },
+  { tier: 'burning', drop: null },
+  { tier: 'fiery', drop: null },
+  { tier: 'infernal', drop: null },
 ];
+
+/** Репутация с этой фракцией (по умолчанию — со своей): по ней Emissary продаёт ключи и считает скидку. Тиры Kuudra открывает репутация любой */
+export const factionRep = (crimson, faction = crimson?.faction) => Number((faction === 'mages' ? crimson?.mageRep : crimson?.barbarianRep) || 0);
 
 export const FACTIONS = {
   barbarians: { name: 'Barbarians', ru: 'Варвары', town: 'Dragontail', rescue: 'Cathedral', who: 'пиглины' },

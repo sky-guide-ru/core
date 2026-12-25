@@ -6,6 +6,7 @@
 //     (server/neu.js: neu.items + neu.constants), чтобы данные всегда были свежими.
 
 import { variableInfo } from '../lib/variable-stats.js';
+import { shardCard } from '../catalog/ids.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -128,8 +129,6 @@ export function normalizeId(id) {
   return id;
 }
 
-// В API/Bazaar и в базе названия иногда расходятся или моба переименовали
-const SHARD_ALIASES = { SEA_EMPEROR: 'LOCH_EMPEROR', BRUISER: 'ZEALOT_BRUISER', PACKRAT_SKULL: 'PACKRAT', ABYSSAL_LANTERN: 'ABYSSAL_LANTERNFISH' };
 // Bazaar-ID, которые не совпадают с ID в NEU (старое имя товара)
 const ID_ALIASES = { ENCHANTED_CARROT_ON_A_STICK: 'ENCHANTED_CARROT_STICK' };
 
@@ -150,7 +149,10 @@ export function shardId(type) {
   }
   const idx = state.shards;
   const t = String(type || '').toUpperCase();
-  for (const k of [t, t.replace(/SPECTER/g, 'SPECTRE'), SHARD_ALIASES[t]]) if (k && idx.has(k)) return idx.get(k);
+  // переименованные мобы: в API и на Bazaar остались старые имена — таблица справочника (catalog/data/id-aliases.json)
+  const renamed = shardCard(`SHARD_${t}`);
+  if (renamed && state.items[renamed]) return renamed;
+  for (const k of [t, t.replace(/SPECTER/g, 'SPECTRE')]) if (idx.has(k)) return idx.get(k);
   // В Bazaar-ID слова разделены иначе, чем в названии: CINDER_BAT ↔ «Cinderbat», ENDSTONE_PROTECTOR ↔ «End Stone Protector»
   const flat = k => k.replace(/_/g, '');
   const same = [...idx.keys()].filter(k => flat(k) === flat(t));

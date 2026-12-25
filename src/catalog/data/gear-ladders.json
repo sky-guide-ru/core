@@ -28,10 +28,10 @@
     {
      "set": "SUPERIOR_DRAGON",
      "name": "Superior Dragon Armor",
-     "note": "сет драконов на все статы сразу, его хватает до F5–F6; лучнику выгоднее сразу копить на Shadow Assassin Armor",
+     "note": "сет драконов на все статы сразу, его хватает до F5–F6",
      "req": {
       "skill": "combat",
-      "level": 16
+      "level": 20
      }
     }
    ]
@@ -213,6 +213,7 @@
       "SPEED_WITHER"
      ],
      "name": "Necron's Armor (или другой сет Wither)",
+     "buy": "POWER_WITHER",
      "note": "броня F7: Necron для ближнего боя и лучника (лучнику — с Maxor's Boots), Storm для мага, Goldor для танка",
      "req": {
       "floor": 7
@@ -511,13 +512,13 @@
    "tiers": [
     {
      "set": "MELON",
-     "name": "Melon Armor",
-     "note": "первый сет из Garden"
+     "name": "Tater Armor",
+     "note": "в ней с Wheat, Carrot и Potato падает Cropie — материал Cropie Armor"
     },
     {
      "set": "CROPIE",
      "name": "Cropie Armor",
-     "note": "улучшение Melon"
+     "note": "улучшение Tater"
     },
     {
      "set": "SQUASH",

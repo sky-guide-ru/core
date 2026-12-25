@@ -14,7 +14,7 @@ import { combatLoot } from '../loot-view.js';
 import FARMING from '../../catalog/data/farming-facts.json' with { type: 'json' };
 import { nowAndNext } from '../../calendar/index.js';
 import { BITS_SHOP, COOKIE_BITS } from '../../analysis/wealth-data.js';
-import { actionTime, DROPS as MINION_DROPS, minionSlots, typeName, COMMUNITY_SLOTS_MAX } from '../../minions/index.js';
+import { actionTime, DROPS as MINION_DROPS, playerMinionSlots, typeName } from '../../minions/index.js';
 import { SOURCES as SHARD_SOURCES } from '../../guides/hunting-data.js';
 import { RARE_EVENTS } from '../../catalog/buffs.js';
 import { sbDate, sbStart, YEAR } from '../../calendar/time.js';
@@ -273,8 +273,7 @@ export function minionIncome(ctx, m) {
     const r = /^(.+)_(\d+)$/.exec(String(s));
     if (r) crafted.set(r[1], Math.max(crafted.get(r[1]) || 0, Number(r[2])));
   }
-  const unique = (m?.coop?.minions || m?.minions || []).length;
-  const slots = minionSlots(unique).slots + Math.min(COMMUNITY_SLOTS_MAX, Number(m?.extras?.communityUpgrades?.minion_slots || 0));
+  const slots = playerMinionSlots(m);
   const rows = [];
   for (const [type, tier] of crafted) {
     const drops = MINION_DROPS[type];
@@ -517,7 +516,8 @@ export const MISC_METHODS = [
     drops: ['ENCHANTED_FIG_LOG', 'ENCHANTED_MANGROVE_LOG', 'STRETCHING_STICKS', 'DEEP_ROOT'],
   },
   {
-    id: 'hunting-shards', title: 'Hunting: осколки на Bazaar', tag: 'Сбор', mode: 'active',
+    // осколки продают только на Bazaar: без рынка (Ironman, Stranded, Bingo) способа нет
+    id: 'hunting-shards', marketOnly: true, title: 'Hunting: осколки на Bazaar', tag: 'Сбор', mode: 'active',
     desc: 'Осколки (shards) на Galatea ловят лассо, сетью и ловушками, а продают на Bazaar. Здесь — самые дорогие из них с живым спросом прямо сейчас.',
     req: () => [],
     compute: ctx => {
@@ -1005,7 +1005,7 @@ MISC_METHODS.push(
     drops: ['AGATHA_COUPON', 'MIRIA_COUPON'],
   },
   {
-    id: 'shards-combat', title: 'Осколки с мобов и боссов', tag: 'Сбор', mode: 'active',
+    id: 'shards-combat', marketOnly: true, title: 'Осколки с мобов и боссов', tag: 'Сбор', mode: 'active',
     desc: 'Часть осколков падает с мобов, если ловить их Black Hole или бить с солью. Дорогие боевые осколки (Starborn, Molthorn, Apex Dragon и др.) продаются по миллиону и больше.',
     req: () => [],
     compute: ctx => {

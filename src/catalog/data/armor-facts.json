@@ -56,6 +56,38 @@
   }
  },
  "kuudra": {
+  "$emissaryKey": "emissaryKey — [монеты по списку, штук вещи своей фракции] у Emissary, плюс 2 Nether Star (id CORRUPTED_NETHER_STAR). Число вещей снизили в 0.20.9: https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/November_13; сейчас 2/4/16/40/80 — вики https://hypixelskyblock.minecraft.wiki/w/Barbarian_Emissary и https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary (Shop), NEU BARBARIAN_EMISSARY_NPC и MAGE_EMISSARY_NPC; сверено 2026-12-24",
+  "emissary": {
+   "barbarians": {
+    "npc": "BARBARIAN_EMISSARY_NPC",
+    "name": "Barbarian Emissary",
+    "item": "ENCHANTED_RED_SAND"
+   },
+   "mages": {
+    "npc": "MAGE_EMISSARY_NPC",
+    "name": "Mage Emissary",
+    "item": "ENCHANTED_MYCELIUM"
+   }
+  },
+  "$emissaryDiscount": "emissaryDiscount — [репутация со своей фракцией, % скидки с монет]: вики Barbarian_Emissary и Mage_Emissary (Discounts), сверено 2026-12-24. Ключ тира продают с репутации тира у этой же фракции, поэтому по цене списка купить можно только Basic",
+  "emissaryDiscount": [
+   [
+    1000,
+    5
+   ],
+   [
+    3000,
+    10
+   ],
+   [
+    7000,
+    15
+   ],
+   [
+    12000,
+    20
+   ]
+  ],
   "tiers": [
    {
     "key": "basic",
@@ -96,7 +128,7 @@
     },
     "emissaryKey": [
      400000,
-     6
+     4
     ],
     "run": {
      "sbxp": 40,
@@ -120,7 +152,7 @@
     },
     "emissaryKey": [
      750000,
-     20
+     16
     ],
     "run": {
      "sbxp": 60,
@@ -144,7 +176,7 @@
     },
     "emissaryKey": [
      1500000,
-     60
+     40
     ],
     "run": {
      "sbxp": 80,
@@ -164,7 +196,7 @@
     "prestige": null,
     "emissaryKey": [
      3000000,
-     120
+     80
     ],
     "run": {
      "sbxp": 100,
@@ -293,19 +325,16 @@
     [
      "WISE_DRAGON_CHESTPLATE",
      "Wise Dragon Armor",
-     "первые этажи"
-    ],
-    [
-     "NECROMANCER_LORD_CHESTPLATE",
-     "Necromancer Lord Armor",
-     "с F6"
+     "до F7"
     ],
     [
      "WISE_WITHER_CHESTPLATE",
      "Storm's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "compare": "intelligence",
+   "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide"
   },
   "tank": {
    "weapons": [
@@ -331,7 +360,11 @@
      "Goldor's Armor",
      "с F7"
     ]
-   ]
+   ],
+   "compare": "ehp",
+   "compareSrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide",
+   "bossOnly": true,
+   "bossOnlySrc": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Tank_Guide (Armor: While clearing, you'll likely be using an armor set oriented to Berserk, Archer, or Mage)"
   },
   "healer": {
    "weapons": [

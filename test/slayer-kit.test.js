@@ -184,6 +184,11 @@ test('Revenant 7: T5 по опыту в час, свои попытки уточ
   assert.match(lost.step.why, /0 побед из 6 попыток/);
   assert.doesNotMatch(lost.step.why, /без победы/);
   assert.ok(lost.step.how.some(h => /Atoned Horror/.test(h)));
+  // у каждого слеера своя подсказка к T5 — из справочника; ниже 7 уровня её нет
+  const tips = (key, level = 7) => { const z = { ...zombie(0, 6), level }; const m = member({ slayers: { zombie: z, spider: z, wolf: z, enderman: z } }); const out = []; slayerRules(makeCtx(m, null, null, {}), s => out.push(s)); return out.find(s => s.id === `slayer-${key}`).how.join(' '); };
+  assert.match(tips('spider'), /Conjoined Brood/);
+  assert.match(tips('wolf'), /Alpha Chiefs/);
+  for (const [key, level] of [['enderman', 7], ['spider', 6], ['wolf', 6]]) assert.doesNotMatch(tips(key, level), /Horror|Brood|Alpha/, key);
   // 4 победы из 5 — уже фармит T5
   const won = run(zombie(4, 5));
   assert.match(won.step.title, /T5$/);

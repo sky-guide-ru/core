@@ -233,7 +233,9 @@ export function wikiUpgrades(page, ctx, { own = null, member: player = null } = 
   const mine = it !== null && own?.id === page.id;
   // Роль — от самой вещи (сет Necron — ближний бой), а не от класса игрока
   const roleClass = { melee: 'berserk', archer: 'archer', mage: 'mage', tank: 'tank', healer: 'healer' }[(page.role || [])[0]] || 'berserk';
-  const member = { dungeons: { catacombs: { level: 0 }, selectedClass: roleClass } };
+  // этажи и режим профиля игрока — для замка мастер-звёзд (работают только в Master Mode, на Stranded данжей нет); без профиля их нет
+  const pd = player?.dungeons;
+  const member = { dungeons: { catacombs: { level: 0 }, selectedClass: roleClass, ...(pd ? { floors: pd.floors || {}, masterFloors: pd.masterFloors || {} } : {}) }, ...(player?.gameMode ? { gameMode: player.gameMode } : {}) };
   const cls = classify(it, neu, member);
   if (!['weapon', 'armor', 'equipment', 'tool', 'accessory', 'deployable'].includes(cls.kind)) return null;
   const plan = planItemUpgrades(it, { ...ctx, member, sellOf: ctx.priceOf, petPriceOf: () => 0 });

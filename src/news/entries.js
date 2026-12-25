@@ -14,6 +14,39 @@
 
 export const NEWS = [
   {
+    id: '2026-12-25-ways', date: '2026-12-25', kind: 'better', title: 'Вики: как добыть редкие вещи',
+    items: [
+      'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',
+      'У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.',
+    ],
+  },
+  {
+    id: '2026-12-25-fragged', date: '2026-12-25', kind: 'fix', title: 'Гайды Slayer: одна карточка на вещь',
+    items: ['В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.'],
+  },
+  {
+    id: '2026-12-25-chain', date: '2026-12-25', kind: 'fix', title: 'Без рынка — по цепочке крафтов',
+    items: [
+      'На Ironman, Stranded и Bingo [план](roadmap) начинает со ступени, из которой крафтят следующую.',
+      'Tater Armor идёт раньше Cropie Armor, а Voidwalker Katana — раньше Atomsplit Katana.',
+    ],
+  },
+  {
+    id: '2026-12-25-stranded', date: '2026-12-25', kind: 'fix', title: 'Stranded: советы про свой остров',
+    items: [
+      'Скиллы качаются на своём острове: генератор булыжника, саженцы из /trades, Zealot с Combat 16.',
+      '«Где взять» называет обмен у жителя острова с его уровнем или NPC из Island NPCs с условием вызова.',
+      '[Кап Taming](pets) и Pet Score учитывают питомцев, которых здесь не добыть: Spirit, Bal, Armadillo.',
+      'Blaze Slayer в советах: Inferno Demonlord бьют на своём острове, Maddox — через Island NPCs.',
+    ],
+  },
+  {
+    id: '2026-12-25-pet-item', date: '2026-12-25', kind: 'better', title: 'Growth Boost для активного питомца',
+    items: [
+      '[План](roadmap) называет Growth Boost скилла питомца: Common — у Zog в Pet Care за 1 000 монет.',
+    ],
+  },
+  {
     id: '2026-12-25-fixes', date: '2026-12-25', kind: 'fix', title: 'Забеги Dungeons считаются правильно',
     items: [
       'Исправлена ошибка в расчёте: «Всего забегов» и график пройденных этажей показывали вдвое больше.',
@@ -26,15 +59,52 @@ export const NEWS = [
     ],
   },
   {
-    id: '2026-12-24-ways', date: '2026-12-24', kind: 'better', title: 'Вики: как добыть редкие вещи',
+    id: '2026-12-24-dungeons', date: '2026-12-24', kind: 'fix', title: 'Советы Dungeons учитывают этаж и класс',
     items: [
-      'Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.',
-      'У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.',
+      'Гайд [Dungeons](guides/dungeons) советует самый высокий открытый этаж, а броню Wither — после победы на F7.',
+      'Броня для данжей в [плане](roadmap) подобрана под класс: магу — Wise Dragon до F7, танку — Necromancer Lord.',
+      'Master Star в улучшениях вещи закрыта до победы на F7: вне Master Mode она не работает.',
     ],
   },
   {
-    id: '2026-12-24-fragged', date: '2026-12-24', kind: 'fix', title: 'Гайды Slayer: одна карточка на вещь',
-    items: ['В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.'],
+    id: '2026-12-24-equipment', date: '2026-12-24', kind: 'fix', title: 'Equipment: с чего начать',
+    items: [
+      'Для пустых слотов [план](roadmap) советует Arachne\'s Equipment, с Combat 12 — Ender, с Combat 22 — Molten.',
+      '[Black Belt](guides/crimson#belts) дают за 7 000 очков Dojo в сумме: S во всех испытаниях не нужен.',
+    ],
+  },
+  {
+    id: '2026-12-24-chests', date: '2026-12-24', kind: 'fix', title: 'Доход Dungeons: самый выгодный сундук',
+    items: [
+      'Исправлена ошибка в расчёте [Заработка](money): на каждом этаже считался только один вид сундука, даже невыгодный.',
+      'Essence из сундука входит в доход, второй сундук — тоже, если он окупает Dungeon Chest Key.',
+      'Гайд [Dungeons](guides/dungeons#money) показывает тот же доход с этажа, что и Заработок.',
+    ],
+  },
+  {
+    id: '2026-12-24-no-market', date: '2026-12-24', kind: 'fix', title: 'Заработок на Ironman, Stranded и Bingo',
+    items: ['В [Заработке](money) этих профилей нет Slayers, Dungeons и Kuudra: их лут продают только на Bazaar и Auction House.'],
+  },
+  {
+    id: '2026-12-24-inferno', date: '2026-12-24', kind: 'fix', title: 'Inferno-миньоны: цена старта и топливо',
+    items: [
+      'Исправлена ошибка в расчёте [Заработка](money): без своих Inferno-миньонов доход считался как на тире X.',
+      'Перед стартом видно цену топлива на сутки, а с Blaze Slayer 3 — и цену крафта миньонов.',
+      'Топливо подбирается по прибыли: дешёвое Rare или Legendary, на котором бывает Chili Pepper.',
+    ],
+  },
+  {
+    id: '2026-12-24-kuudra', date: '2026-12-24', kind: 'fix', title: 'Доход Kuudra считается верно',
+    items: [
+      'Исправлена ошибка в расчёте [Заработка](money): Kuudra Burning и Fiery выходили в минус.',
+      'Ключ вычитается, только если лут платного сундука дороже него.',
+      'Attribute Shards из сундуков Kuudra и Dungeons входят в доход.',
+      'Исправлена цена Kuudra Key: у Emissary своей фракции, скидка за репутацию — до 20%.',
+    ],
+  },
+  {
+    id: '2026-12-24-kuudra-pet', date: '2026-12-24', kind: 'fix', title: 'Kuudra Pet: как поднять редкость',
+    items: ['Редкость Kuudra Pet в [плане](roadmap) поднимают Kuudra Chunk из коллекции Kuudra, а не Kat.'],
   },
   {
     id: '2026-12-24-smooth', date: '2026-12-24', kind: 'better', title: 'План и гайды плавнее на телефоне',

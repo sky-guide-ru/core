@@ -81,11 +81,11 @@ test('каждый факт графа имеет источник, каждое
   assert.equal(new Set(REQUIRES.map(r => r.to)).size, REQUIRES.length, 'узел описан дважды');
 });
 
-test('несверенные факты видны в отчёте: M4–M7 (вики не называет уровень), у каждого есть пометка', () => {
+test('несверенные факты видны в отчёте, у каждого есть пометка; M4–M7 сверены (вики Catacombs/Floors, 24.12.2026)', () => {
   const list = unverified();
   const ids = list.map(u => u.to);
-  for (const f of ['floor:M4', 'floor:M7']) assert.ok(ids.includes(f), f);
-  assert.ok(!ids.includes('floor:M1') && !ids.includes('floor:M3') && !ids.includes('floor:F7') && !ids.includes('island:crimson_isle') && !ids.includes('item:DIVAN_DRILL'), 'сверенное не в отчёте');
+  assert.ok(list.length > 0, 'отчёт о несверенном не пустой');
+  for (const f of ['floor:M1', 'floor:M3', 'floor:M4', 'floor:M7', 'floor:F7', 'island:crimson_isle', 'item:DIVAN_DRILL']) assert.ok(!ids.includes(f), `сверенное не в отчёте: ${f}`);
   for (const u of list) assert.ok(u.note, u.to);
 });
 
@@ -212,7 +212,8 @@ test('описание нод: название ru/en, тип, ветка, эт�
   assert.equal(f.branch, 'dungeons');
   assert.ok(f.wiki.startsWith('https://hypixelskyblock.minecraft.wiki/'));
   assert.equal(f.verified, true);
-  assert.equal(describeNode('floor:M5').verified, false); assert.equal(describeNode('floor:M2').verified, true); // без даты сверки
+  assert.equal(describeNode('item:JUJU_SHORTBOW').verified, false); assert.equal(describeNode('floor:M2').verified, true); // без даты сверки
+  assert.equal(describeNode('floor:M5').verified, true); // M4–M7: вики Catacombs/Floors, сверено 24.12.2026
   assert.equal(describeNode('skill:combat:15').verified, null); // лист: фактов нет
   assert.equal(describeNode('slayer_boss:wolf:2').howto, 'slayer-wolf');
   assert.equal(describeNode('item:HARDENED_DIAMOND_HELMET').derived, false);

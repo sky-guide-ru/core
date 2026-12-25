@@ -11,8 +11,11 @@ import { canSellCopy } from '../../../lib/item-props.js';
 import { collTier } from '../../../collections/index.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { methodTier, expectedPerHour } from '../../../market/methods.js';
-import { placeClosed } from '../../../catalog/modes.js';
+import { placeClosed, sourcesFor, npcMenu } from '../../../catalog/modes.js';
 import { itemPath } from '../../../plan/feasible.js';
+import { getCatalog } from '../../../plan/catalog-link.js';
+// Какой предмет дать питомцу и где его взять — таблицы гайда Taming (guides/taming.js), а не своя копия
+import { growthBoostFor, petItemFor, petItemInfo, isMax as petAtMax } from '../../../guides/taming.js';
 
 const pct = x => tx`${(Math.round(x * 1000) / 10).toString().replace('.', ',')}%`;
 const statLine = d => [['strength', 'Strength'], ['crit_damage', 'Crit Damage'], ['crit_chance', 'Crit Chance'], ['health', 'Health'], ['defense', 'Defense'], ['intelligence', 'Intelligence']]
@@ -289,39 +292,70 @@ export function petRules(ctx, add) {
     });
   }
 
-  // Кап Taming: квест George в Pet Care — 10 конкретных питомцев не ниже нужной редкости
+  // Кап Taming: квест George в Pet Care — 10 конкретных питомцев не ниже нужной редкости.
+  // Stranded: George зовут через Island NPCs, а питомцев из закрытых мест (Rift, Dungeons) не добыть — по справочнику
+  const cat = ctx.opts?.catalog || getCatalog();
   if ((m.tamingCap || 50) < 60) {
-    const plan = tamingCapPlan({ tamingCap: m.tamingCap || 50, sacrificed: m.tamingSacrificedTypes || [], pets: m.pets || [], price: ctx.price });
-    const left = plan.left;
-    const line = c => ru`${petName(prettyId(c.type))} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : ctx.market && c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
-    add({
+    const plan = tamingCapPlan({ tamingCap: m.tamingCap || 50, sacrificed: m.tamingSacrificedTypes || [], pets: m.pets || [], price: ctx.price, gameMode: m.gameMode, cat });
+    const reach = plan.reach ?? plan.left;
+    const george = npcMenu('GEORGE_NPC', m.gameMode, cat);
+    const line = c => ru`${petName(prettyId(c.type))} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : c.closed ? ru` — в режиме ${ctx.mode.label} не добыть` : ctx.market && c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
+    if (reach > 0) add({
       // Сдать 10 питомцев — дорого; пока Taming далеко от капа, это последнее, о чём стоит думать
       id: 'pets-taming-cap', cat: 'Питомцы', priority: (m.skills?.taming?.level || 0) >= (m.tamingCap || 50) - 5 ? 66 : 15, effort: 'монеты',
-      title: ru`Подними кап Taming: ${m.tamingCap} → 60`,
-      why: ru`George в Pet Care поднимает кап Taming на 1 за каждого питомца из своего списка (всего 10). Сдано ${m.tamingSacrificed || 0} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`,
+      title: ru`Подними кап Taming: ${m.tamingCap || 50} → ${(m.tamingCap || 50) + reach}`,
+      why: george
+        ? ru`George поднимает кап Taming на 1 за каждого питомца из своего списка (всего 10). Сдано ${m.tamingSacrificed || 0} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`
+        : ru`George в Pet Care поднимает кап Taming на 1 за каждого питомца из своего списка (всего 10). Сдано ${m.tamingSacrificed || 0} из 10. Уровень Taming усиливает всех питомцев и даёт SkyBlock XP.`,
       how: [
-        'Hub → Pet Care → George: отдай ему питомца из списка (продажа George), порядок любой',
+        george ? ru`Вызови George через SkyBlock Menu → Island NPCs (условие: ${george}) и отдай ему питомца из списка (продажа George), порядок любой`
+          : 'Hub → Pet Care → George: отдай ему питомца из списка (продажа George), порядок любой',
         ...plan.candidates.map(c => ru`Нужен: ${line(c)}`),
         ctx.market ? 'Своего рабочего питомца не отдавай: дешевле купить отдельного на аукционе' : 'Своего рабочего питомца не отдавай: добудь или скрафти отдельного',
       ],
-      payoff: ru`+${left} к капу Taming`,
+      payoff: ru`+${reach} к капу Taming`,
       link: 'pets',
     });
   }
 
-  // Предмет у активного питомца
+  // Предмет у активного питомца — конкретный, как в гайде Taming: пока питомец растёт, Growth Boost его скилла
+  // (All Skills Exp Boost, если своего нет); на максимуме опыт не нужен — предмет под занятие (guides/taming.js petItemFor).
+  // Цена — у NPC, если он продаёт дешевле рынка (Zog: 1 000 монет против сотен тысяч на аукционе); на Stranded — с условием Island NPCs
   if (active && !active.heldItem) {
-    add({
-      id: 'pets-held-item', cat: 'Быстрые победы', priority: 72, effort: 'минуты',
-      title: ru`Дай активному питомцу (${petName(prettyId(active.type))}) предмет`,
-      why: 'Pet Item усиливает питомца или ускоряет его прокачку. Пустой слот — потерянный бонус.',
-      how: [
-        ru`Для прокачки — Exp Boost своего скилла${ctx.price('PET_ITEM_ALL_SKILLS_BOOST_COMMON') ? ru` (All Skills Exp Boost от ~${fmtCoins(ctx.price('PET_ITEM_ALL_SKILLS_BOOST_COMMON'))})` : ''}; для боя — предмет под статы питомца`,
-        'Дорогие предметы вроде Tier Boost — потом, когда хватает денег',
-      ],
-      items: ['PET_ITEM_ALL_SKILLS_BOOST_COMMON'],
-      cost: ctx.price('PET_ITEM_ALL_SKILLS_BOOST_COMMON') || undefined,
-    });
+    const type = ctx.data.petTypes?.[active.type];
+    // растёт, пока не набрал опыт до максимума (guides/taming.js isMax): драконы — до 200, а не до 100, как обрезает petLevel
+    const growing = !petAtMax(active);
+    const gl = m.extras?.view?.gardenLevel;
+    const garden = Number(typeof gl === 'object' ? gl?.level : gl) || 0;
+    // предмет, который режим профиля не даёт добыть (все способы — в закрытых местах), не советуем
+    const open = id => { if (ctx.market || !cat?.items) return true; const g = sourcesFor(id, cat, m.gameMode); return g.sources.length > 0 || !g.closed; };
+    const pick = growing ? growthBoostFor(type).id : petItemFor(active, type, { garden }).find(open);
+    const info = pick && petItemInfo(pick);
+    // на максимуме Growth Boost бесполезен: если под занятие питомца предмета нет (у таких в таблице нет what), шага нет
+    if (pick && info && (growing || info.what) && open(pick)) {
+      const hint = ctx.obtain(pick);
+      const npc = hint?.kind === 'npc' ? hint : null;
+      const market = ctx.market ? ctx.price(pick) : 0;
+      const coins = npc && (!market || npc.coins <= market) ? npc.coins : 0;
+      // на аукционе дешевле, но и у NPC за копейки (Zog: 1 000 монет) — оба способа быстрые, называем оба с ценой
+      const alsoNpc = !coins && market > 0 && npc?.coins > 0;
+      const where = coins
+        ? (npc.menu ? ru`Купи у ${npc.npcName}: вызови его через SkyBlock Menu → Island NPCs (условие: ${npc.menu}), ~${fmtCoins(coins)}`
+          : ru`Купи у ${info.how} за ~${fmtCoins(coins)}`)
+        : alsoNpc ? ru`На аукционе ~${fmtCoins(market)} или у ${info.how} за ~${fmtCoins(npc.coins)}`
+        : market ? ru`На аукционе ~${fmtCoins(market)} или добыть самому: ${info.how}` : ru`Где взять: ${hint && hint.kind !== 'other' ? hint.text : info.how}`;
+      const skill = info.skill && info.skill !== 'ALL' ? info.skill[0] + info.skill.slice(1).toLowerCase() : null;
+      add({
+        id: 'pets-held-item', cat: coins || alsoNpc ? 'Быстрые победы' : 'Питомцы', priority: 72, effort: coins || alsoNpc ? 'минуты' : market ? 'монеты' : 'нужно добыть',
+        title: ru`Дай активному питомцу (${petName(prettyId(active.type))}) ${ctx.name(pick)}`,
+        why: growing
+          ? ru`+${info.pct} Pet Growth: +${info.pct}% опыта питомцу ${skill ? ru`от ${skill}` : 'от всех скиллов'}. Пустой слот — потерянный бонус.`
+          : ru`${info.what[0].toUpperCase() + info.what.slice(1)}. Питомец уже на максимуме, поэтому предмет не на опыт, а под занятие.`,
+        how: [where, 'Что дать другим питомцам — в гайде Taming'],
+        items: [pick],
+        cost: (coins || market) || undefined,
+      });
+    }
   }
 
   // Pet Score: уникальные типы
