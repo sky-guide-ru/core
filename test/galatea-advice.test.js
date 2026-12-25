@@ -205,7 +205,7 @@ const SOURCES2 = Object.fromEntries([
   katSrc('hk1', 'HOUND;1', 'HOUND;0', 50000, 1), katSrc('hk2', 'HOUND;2', 'HOUND;1', 100000, 5), katSrc('hk3', 'HOUND;3', 'HOUND;2', 250000, 10),
   katSrc('hk4', 'HOUND;4', 'HOUND;3', 500000, 20, [{ id: 'WEAK_WOLF_CATALYST', count: 8 }]),
   neu('wc', { kind: 'drop', output: 'WEAK_WOLF_CATALYST', by: 'SOUL_OF_THE_ALPHA_MONSTER', chance: 0.005 }),
-  // Endermite: Common — с моба своего острова, Epic у Kat за Mite Gel, а он — только с Nest Endermite в Dwarven Mines
+  // Endermite: Common — с моба своего острова, Epic у Kat за Mite Gel, а он — только с Nest Endermite у Ender Nodes в The End (справочник: panorama combat_3)
   ['e0w', { id: 'e0w', from: 'wiki', kind: 'drop', output: 'ENDERMITE;0', by: 'WIKI_ENDERMITE_STRANDED', chance: 0.01, chanceText: '1%', modes: ['island'] }],
   neu('e0', { kind: 'drop', output: 'ENDERMITE;0', by: 'ENDERMITE_MONSTER', chance: 0.01 }),
   katSrc('ek1', 'ENDERMITE;1', 'ENDERMITE;0', 5000, 1), katSrc('ek2', 'ENDERMITE;2', 'ENDERMITE;1', 10000, 5),
@@ -235,7 +235,7 @@ const CAT2 = {
     'mob:OLD_WOLF_MONSTER': { name: 'Old Wolf', island: 'hub' }, 'mob:SOUL_OF_THE_ALPHA_MONSTER': { name: 'Soul of the Alpha', island: 'hub' },
     'mob:WIKI_WOLF_STRANDED': { name: 'Wolf (Stranded)', island: 'dynamic' }, 'island:fishing_1': {},
     'mob:BAYOU_SLUDGE_SC': { name: 'Bayou Sludge', fishingXp: 500, island: 'fishing_1' },
-    'island:mining_3': {}, 'mob:NEST_ENDERMITE_MONSTER': { name: 'Nest Endermite', island: 'mining_3' },
+    'mob:NEST_ENDERMITE_MONSTER': { name: 'Nest Endermite', island: null, panorama: 'combat_3', zones: ['Mining Ender Nodes'] },
     'island:combat_3': {}, 'mob:ENDERMITE_MONSTER': { name: 'Endermite', island: 'combat_3' },
     'mob:WIKI_ENDERMITE_STRANDED': { name: 'Endermite (Stranded)', island: 'dynamic' },
   },
@@ -251,7 +251,7 @@ test('Stranded: Epic с моба своего острова, материал �
   // Soul of the Alpha на Stranded появляется в Birch Forest своего острова (вики Stranded/Mobs, feature-facts modeAccess.island.mobs)
   const st = guide2('HOUND;4', 'island');
   assert.equal(st.steps[0].text, 'Нужен питомец Hound редкости Epic. Где взять: выпадает с Wolf (0,001%).');
-  assert.equal(stepOf(st, /^Отдай питомца/).text, 'Отдай питомца и заплати 500 тыс. монет + 8× Weak Wolf Catalyst. Где взять: Weak Wolf Catalyst — выпадает с Soul of the Alpha.');
+  assert.equal(stepOf(st, /^Отдай питомца/).text, 'Отдай питомца и заплати 500 тыс. монет + 8× Weak Wolf Catalyst. Где взять: Weak Wolf Catalyst — выпадает с Soul of the Alpha (Birch Forest Biome).');
   assert.ok(!st.steps[0].warn);
   const iron = guide2('HOUND;4', 'ironman', true);
   assert.match(iron.steps[0].text, /^Нужен питомец Hound редкости Epic\. Начни с Common: выпадает с Old Wolf/);
@@ -259,15 +259,15 @@ test('Stranded: Epic с моба своего острова, материал �
 });
 
 test('Stranded: материал ступени не добыть — путь через Kat не пройти, сказано первым, без «Начни с…» и без цены', () => {
-  // review-gal2 С3: Endermite Legendary — Epic у Kat за Mite Gel, а Nest Endermite живёт только в Dwarven Mines
+  // review-gal2 С3: Endermite Legendary — Epic у Kat за Mite Gel, а Nest Endermite живёт только у Ender Nodes в The End
   const st = guide2('ENDERMITE;4', 'island');
   assert.equal(st.steps[0].text, 'Нужен питомец Endermite редкости Epic. В режиме Stranded путь через Kat не пройти: Mite Gel не добыть.');
   assert.equal(st.steps[0].warn, true);
   assert.equal(st.total, null);
   const gel = st.steps[0].items.find(n => n.id === 'MITE_GEL');
-  assert.equal(gel.via, 'shut', 'в дереве у материала — «не добыть», а не дроп с моба Dwarven Mines');
+  assert.equal(gel.via, 'shut', 'в дереве у материала — «не добыть», а не дроп с моба The End');
   assert.match(gel.viaRu, /^в режиме Stranded не добыть/);
-  // Ironman в Dwarven Mines ходит: путь как обычно
+  // Ironman в The End ходит: путь как обычно
   const iron = guide2('ENDERMITE;4', 'ironman', true);
   assert.ok(!iron.steps[0].warn);
   assert.match(iron.steps[0].text, /Дальше Kat по одной редкости .*Mite Gel — выпадает с Nest Endermite/);
@@ -313,7 +313,13 @@ test('старт без цены: Dark Auction у Ironman, обмен у жит�
   assert.equal(guide2('JELLYFISH;4', 'ironman', true).steps[0].text, 'Нужен питомец Jellyfish редкости Epic. Где взять: Dark Auction, ставка от 10 млн.');
   assert.equal(guide2('JELLYFISH;4', 'island', false).steps[0].text,
     'Нужен питомец Jellyfish редкости Epic. Где взять: обменять у жителя (Villager) своего острова: Enchanted Emerald ×312 (нужен житель 5-го уровня); '
-    + 'по вики житель даёт сразу Legendary — проверь в меню обменов.');
+    + 'по вики житель даёт сразу Legendary — проверь в меню обменов. Если житель даст сразу Legendary, Kat не нужен.');
+  // способ «Обмен»: уровень жителя и оговорка у Epic, а у Legendary — тот же обмен с редкостью по вики (review-gal3 С4)
+  const trades = id => { setLinkCatalog(CAT2); try { return buildObtainGuide(id, { items: names2, constants: {}, buy: () => null, noMarket: true, member: { pets: [], gameMode: 'island' } }).methods.filter(m => m.kind === 'trade').map(m => m.steps.map(x => x.text).join(' ')); } finally { setLinkCatalog(null); } };
+  assert.deepEqual(trades('JELLYFISH;3'), ['Только на профиле Stranded: обмен у жителя (Villager) своего острова на 312× Enchanted Emerald. Нужен житель 5-го уровня. По вики житель даёт сразу Legendary — проверь в меню обменов.']);
+  assert.deepEqual(trades('JELLYFISH;4'), ['Только на профиле Stranded: по вики житель (Villager) своего острова даёт Legendary за 312× Enchanted Emerald, а по данным NEU — Epic. Проверь в меню обменов. Нужен житель 5-го уровня.']);
+  // у Ironman старт — Dark Auction, не житель: «Kat не нужен» не к месту
+  assert.ok(!/Kat не нужен/.test(guide2('JELLYFISH;4', 'ironman', true).steps[0].text));
   // справочник: у трёх питомцев жителя редкость спорная — уровень и цена по вики, оговорка wikiRarity (review-gal2 С4)
   const vt = FF.modeAccess.island.villagerTrades;
   for (const id of ['PARROT;3', 'TURTLE;3', 'JELLYFISH;3']) assert.deepEqual(vt[id], { level: 5, inputs: [{ id: 'ENCHANTED_EMERALD', count: 312 }], wikiRarity: 'LEGENDARY' }, id);

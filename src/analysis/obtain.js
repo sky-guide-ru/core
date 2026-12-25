@@ -30,7 +30,7 @@ import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
 import { SLAYER_KEY_BY_BOSS, SLAYER_GUIDE_BY_KEY } from '../catalog/bosses.js';
 import { indexFromCatalog, chanceRu } from '../catalog/obtain-index.js';
 import { getCatalog } from '../plan/catalog-link.js';
-import { placeClosed, npcMenu, sourcesFor, eventOf } from '../catalog/modes.js';
+import { placeClosed, npcMenu, sourcesFor, eventOf, sourceOpen, spawnOf } from '../catalog/modes.js';
 import { obtainHint } from '../lib/npc-shop.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
@@ -157,10 +157,12 @@ const DRAGONS = /_ENDER_DRAGON_BOSS$/;
 const JERRY = /^(GREEN|BLUE|PURPLE|GOLDEN)_JERRY_CREATURE$/;
 
 /**
- * Что это за источник и что нужно, чтобы до него добраться.
+ * Что это за источник и что нужно, чтобы до него добраться: босс этажа, Slayer, событие, морское существо.
+ * @param {{ maddox?: string|null }} [opt] maddox — профиль Stranded: Maddox зовут через Island NPCs с этим условием (npc-facts strandedMenu),
+ *   квест и босс — на своём острове (вики Stranded: «place down… Maddox the Slayer, to make their respective content available»)
  * @returns {{ how: string, req?: string, ok?: boolean|null, guide?: string, event?: string }}
  */
-export function mobContext(mobId, name, member) {
+export function mobContext(mobId, name, member, opt = {}) {
   let m;
   const isMaster = /Master Mode/i.test(name || '');
   if (DUNGEON_BOSS[mobId]) {
@@ -194,7 +196,9 @@ export function mobContext(mobId, name, member) {
     const cost = costs[tier - 1];
     const cur = key === 'vampire' ? 'Motes' : 'монет';
     const out = {
-      how: tx`Slayer-босс ${info.title || name} ${ROMAN[tier]}: квест берут ${key === 'vampire' ? 'у Maddox the Slayer в Rift (Stillgore Château)' : 'у Maddox the Slayer (Hub, или по Maddox Batphone)'}${cost ? tx`, квест стоит ${fmtCoins(cost)} ${cur}` : ''}. Где бить: ${info.where || 'по месту обитания босса'}.`,
+      how: opt.maddox && key !== 'vampire'
+        ? tx`Slayer-босс ${info.title || name} ${ROMAN[tier]}: квест берут у Maddox the Slayer (SkyBlock Menu → Island NPCs, условие: ${opt.maddox})${cost ? tx`, квест стоит ${fmtCoins(cost)} ${cur}` : ''}. Где бить: свой остров.`
+        : tx`Slayer-босс ${info.title || name} ${ROMAN[tier]}: квест берут ${key === 'vampire' ? 'у Maddox the Slayer в Rift (Stillgore Château)' : 'у Maddox the Slayer (Hub, или по Maddox Batphone)'}${cost ? tx`, квест стоит ${fmtCoins(cost)} ${cur}` : ''}. Где бить: ${info.where || 'по месту обитания босса'}.`,
       guide: SLAYER_GUIDE[key],
     };
     const unlock = info.unlock && !/сразу/.test(info.unlock) ? info.unlock.replace(/^Нужен /, '') : null;
@@ -258,6 +262,11 @@ function npcLabel(npc, ctx) {
 }
 
 // ---------- дерево ингредиентов ----------
+/** Рецепт «разобрать обратно»: одна вещь даёт несколько (Block of Coal → 9 Coal), а сама делается из того, что даёт */
+export function uncraft(idx, id, r) {
+  return r.inputs.length === 1 && (r.count || 1) > 1 && (idx.craft.get(r.inputs[0].id) || []).some(q => q.inputs.some(c => c.id === id));
+}
+
 /**
  * Самый дешёвый способ получить count штук: купить, взять у NPC за монеты или скрафтить.
  * @returns {Node} { id, name, count, unit, total, via, viaRu, children?, alt? }
@@ -293,7 +302,10 @@ export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = {
   for (const o of npcCoin) {
     opts.push({ via: 'npc', unit: o.cost.reduce((s, c) => s + c.count, 0) / (o.count || 1), viaRu: npcLabel(o.npc, ctx), npc: o.npc, req: o.req || null });
   }
-  const recipe = (idx.craft.get(id) || [])[0] || null;
+  // без рынка «разобрать» блок обратно (Coal из Block of Coal) — не способ: блок делают из этих же вещей. С рынком это бывает
+  // дешевле (купить блок и разобрать), поэтому там рецепт остаётся
+  const recipes = idx.craft.get(id) || [];
+  const recipe = (ctx.noMarket ? recipes.find(r => !uncraft(idx, id, r)) : recipes[0]) || null;
   let craft = null;
   if (recipe && depth < 3 && !seen.has(id) && budget.n < 160) {
     const s2 = new Set(seen).add(id);
@@ -324,19 +336,21 @@ export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = {
     const drop = bestDrop(id, idx);
     const npcAny = npcs[0];
     const rift = RIFT_COLLECTIONS[id];
-    // Stranded: дроп NEU часто с острова, куда не попасть (Frosty, Vanguard Corpse), — где взять по справочнику с режимом:
-    // мобы и жители своего острова или «не добыть» (lib/npc-shop.js obtainHint); прочее — как у всех
+    // Stranded: дроп NEU часто с острова, куда не попасть (Vanguard Corpse в Glacite Mineshaft, Nest Endermite в The End), — где взять по справочнику с режимом:
+    // коллекция, мобы и жители своего острова или «не добыть» (lib/npc-shop.js obtainHint). Чего справочник с режимом не знает,
+    // то и NEU не подскажет: его дроп — с мобов закрытых островов; прочее — как у всех
     const m = !rift && !npcAny ? modeOf(ctx) : null;
     const h = m && onIsland(m) ? obtainHint(items, id, { gameMode: m.gm, cat: m.cat }) : null;
+    const HVIA = { drop: 'drop', shop: 'trade', island: 'island' };
     if (rift) Object.assign(node, { via: 'rift', viaRu: rift.short, rift: true });
-    else if (h && (h.kind === 'drop' || h.kind === 'shop' || h.closed)) Object.assign(node, { via: h.closed ? 'shut' : h.kind === 'drop' ? 'drop' : 'trade', viaRu: h.text });
-    else if (drop) { const l = dropLabel(drop.amount, drop.chance); Object.assign(node, { via: 'drop', viaRu: tx`выпадает с ${drop.name}${l ? tx` (${l})` : ''}` }); }
+    else if (h && (HVIA[h.kind] || h.closed)) Object.assign(node, { via: h.closed ? 'shut' : HVIA[h.kind], viaRu: h.text });
+    else if (drop && !h) { const l = dropLabel(drop.amount, drop.chance); Object.assign(node, { via: 'drop', viaRu: tx`выпадает с ${drop.name}${l ? tx` (${l})` : ''}` }); }
     else if (npcAny) {
       const menu = npcMenuOf(npcAny.npc, ctx), who = npcName(npcAny.npc, ctx);
       Object.assign(node, { via: 'npc', npc: npcAny.npc, viaRu: menu ? tx`NPC ${who} за ${costLine(npcAny.cost, items)} (SkyBlock Menu → Island NPCs, условие: ${menu})` : tx`NPC ${who} за ${costLine(npcAny.cost, items)}` });
       if (npcAny.req) node.reqRu = npcAny.req;
     } else if (idx.forge.get(id) && !forgeClosed(ctx)) Object.assign(node, { via: 'forge', viaRu: 'Forge в Dwarven Mines' });
-    else Object.assign(node, { viaRu: 'нет цены и рецепта — смотри карточку предмета' });
+    else Object.assign(node, { viaRu: h?.unsure ? h.text : 'нет цены и рецепта — смотри карточку предмета' });
   }
   // NPC ивента (Oringo — только в Traveling Zoo): в «где взять» — когда он стоит; у Island NPCs условие уже в подписи
   if (node.via === 'npc' && node.npc && !npcMenuOf(node.npc, ctx)) { const w = npcWhen(node.npc, ctx)?.short; if (w) node.when = w; }
@@ -528,6 +542,8 @@ function katShut(input, idx, ctx) {
   let closed = 0;
   for (const { id } of katLadder(input, idx)) {
     const got = sourcesFor(id, mode.cat, mode.gm), own = got.sources.filter(s => s.kind !== 'kat');
+    // отпала добыча на чужом острове — не наверняка закрыто (то же бывает и на своём): «не добыть» не говорим
+    if (got.unsure) return null;
     closed += got.closed;
     if (own.length && !(got.closed > 0 && own.every(s => s.kind === 'obtainment'))) return null;
   }
@@ -570,7 +586,8 @@ function katLadder(petId, idx) {
  */
 function katPlan(input, idx, ctx, target, pay) {
   const ladder = katLadder(input, idx), mode = ctx.noMarket ? modeOf(ctx) : null;
-  let best = null, nearest = null;
+  let best = null;
+  const cands = [];
   for (let j = 0; j < ladder.length; j++) {
     const x = ladder[j].id;
     const c2 = { ...ctx, stock: stockPool(ctx.member) };
@@ -594,12 +611,35 @@ function katPlan(input, idx, ctx, target, pay) {
       const c = { id: x, rarity: rarityOf(x), node, have, hint: !!hint, where: have ? null : hint || whereRu(node, ctx.items), steps, parts,
         total: path == null || final == null ? null : path + final, saving, time: steps.reduce((s, st) => s + st.time, 0),
         left: path == null ? null : path + (final ?? 0) - saving };
-      nearest ||= c;
+      cands.push(c);
       if (c.left != null && (!best || c.left < best.left)) best = c;
     }
     if (have) break; // своя редкость есть — ниже спускаться незачем
   }
-  return best || nearest;
+  return best || likeliest(cands, ctx, mode);
+}
+
+/**
+ * Старт без цены (Stranded: всё с мобов и своего острова): ближайшая редкость, если только редкость ниже не добывается
+ * намного вероятнее — Epic Hound с Wolf (0,001%) против Common с Soul of the Alpha (0,05%) и ступеней Kat за монеты и
+ * Weak Wolf Catalyst. Шанс старта — лучший открытый дроп в режиме профиля (справочник: sourcesFor); крафт, NPC, обмен,
+ * добыча на своём острове и своя редкость — наверняка. Путь, где материал ступени не добыть, — только если других нет.
+ */
+function likeliest(cands, ctx, mode) {
+  const odds = c => {
+    if (c.have) return 1;
+    if (!mode?.cat?.items) return null;
+    const own = sourcesFor(c.id, mode.cat, mode.gm).sources.filter(s => s.kind !== 'kat');
+    if (own.some(s => s.kind !== 'drop')) return 1;
+    const ch = own.map(s => Number(s.chance)).filter(x => x > 0);
+    return ch.length ? Math.max(...ch) : null;
+  };
+  const free = cands.filter(c => !shutNames([...(c.have ? [] : [c.node]), ...c.steps.flatMap(s => s.nodes)]).size);
+  const pool = free.length ? free : cands;
+  let pick = pool[0] || null, po = pick && odds(pick);
+  // ниже — только если в 10 раз вероятнее: каждая ступень Kat — ещё монеты, материалы и дни ожидания
+  for (const c of pool.slice(1)) { const o = odds(c); if (o != null && po != null && o >= 10 * po) { pick = c; po = o; } }
+  return pick;
 }
 
 // Kat поднимает редкость только с нужным уровнем Taming (справочник: «Requires Taming N» у способа kat)
@@ -732,11 +772,14 @@ export function buildObtainGuide(id, ctx) {
       .map(p => [p.id, tx`${p.name} — ${whereRu(p, ctx.items)}`])).values()];
     const ah = plan?.id === r.input && !plan.have && !plan.hint && plan.node.via === 'ah';
     const text = [tx`Нужен питомец ${prevName}${prevRarity ? tx` редкости ${prevRarity}` : ''}${ah ? tx` (на аукционе от ${fmtCoins(plan.node.unit)})` : ''}.`];
-    // материала пути в режиме профиля не добыть (Stranded: Mite Gel — только с Nest Endermite в Dwarven Mines): путь через Kat
+    // материала пути в режиме профиля не добыть (Stranded: Mite Gel — только с Nest Endermite у Ender Nodes в The End): путь через Kat
     // не пройти — так и сказать, без «Начни с…» и без цены
     const blocked = plan ? [...shutNames([...(plan.have ? [] : [pet]), ...upNodes, ...parts]).values()] : [];
     if (blocked.length) text.push(tx`В режиме ${profileMode(ctx.member?.gameMode).label} путь через Kat не пройти: ${blocked.join(', ')} не добыть.`);
     else if (plan?.id === r.input && !plan.have && !ah) text.push(tx`Где взять: ${plan.where}.`);
+    // житель по вики даёт сразу нужную редкость (Jellyfish Legendary): тогда Kat не нужен — сказать прямо, а не вести за 15 млн
+    const wikiGift = plan?.node?.via === 'trade' && !plan.have && (idx.trade.get(plan.id) || []).find(t => t.wikiRarity && t.wikiRarity === rarityOf(id)?.toUpperCase());
+    if (wikiGift && !blocked.length) text.push(tx`Если житель даст сразу ${rarityOf(id)}, Kat не нужен.`);
     // ни одной редкости не добыть в режиме профиля (Stranded: питомцы из Hub, Galatea, Dungeons) — так и сказать, а не молчать
     const shut = plan ? null : katShut(r.input, idx, ctx);
     if (shut) text.push(shut);
@@ -771,20 +814,30 @@ export function buildObtainGuide(id, ctx) {
     if (!prev) byMob.set(k, { ...d, levels: d.level ? [d.level] : [] });
     else if (d.level && !prev.levels.includes(d.level)) prev.levels.push(d.level);
   }
-  const byChance = [...byMob.values()].sort((a, b) => (chanceNum(b.chance) ?? -1) - (chanceNum(a.chance) ?? -1));
+  // Stranded: игрок живёт на своём острове (вики Stranded) — мобы, которые там появляются (справочник с режимом: catalog/modes
+  // sourceOpen), идут первыми и без телепорта, с условием появления (вики Stranded/Mobs); моб закрытого острова — с пометкой
+  const im = modeOf(ctx), isl = onIsland(im) ? im : null;
+  const openOn = d => !isl || sourceOpen({ kind: 'drop', by: d.mob, ...(d.modes ? { modes: d.modes } : {}) }, isl.cat, isl.gm);
+  const byChance0 = [...byMob.values()].sort((a, b) => (chanceNum(b.chance) ?? -1) - (chanceNum(a.chance) ?? -1));
+  const byChance = isl ? [...byChance0.filter(openOn), ...byChance0.filter(d => !openOn(d))] : byChance0;
   // сундуки боссов Catacombs — этаж и режим (F/M) показываем все; обрезаем только обычных мобов
   const mobs = [...byChance.filter(d => DUNGEON_BOSS[d.mob]), ...byChance.filter(d => !DUNGEON_BOSS[d.mob]).slice(0, 5)];
   for (const d of mobs) {
-    const c = mobContext(d.mob, d.name, ctx.member);
+    const c = mobContext(d.mob, d.name, ctx.member, isl ? { maddox: npcMenu('MADDOX_THE_SLAYER_NPC', isl.gm, isl.cat) } : {});
     const pct = chanceNum(d.chance);
     const where = islandRu(d.panorama, ctx.constants);
     const warp = MAIN_WARP[d.panorama] ? { warp: MAIN_WARP[d.panorama] } : null;
     const steps = [];
     if (c.how) steps.push({ text: c.how });
     const slayer = c.guide && c.guide.startsWith('slayer-');
-    if (where && !DUNGEON_BOSS[d.mob] && !slayer) steps.push({ text: tx`Где: ${where}${warp ? tx` (телепорт /warp ${warp.warp})` : ''}.`, note: ISLAND_NOTE[d.panorama] || undefined });
+    const shut = isl && !openOn(d);
+    if (isl && !DUNGEON_BOSS[d.mob] && !slayer && !shut) {
+      const sp = spawnOf(d.mob, isl.gm, isl.cat);
+      steps.push({ text: sp ? tx`Где: свой остров (${sp}).` : 'Где: свой остров.' });
+    } else if (shut) steps.push({ text: where ? tx`Где: ${where} — в режиме ${profileMode(isl.gm).label} туда не попасть.` : tx`В режиме ${profileMode(isl.gm).label} этого моба не встретить.`, warn: true });
+    else if (where && !DUNGEON_BOSS[d.mob] && !slayer) steps.push({ text: tx`Где: ${where}${warp ? tx` (телепорт /warp ${warp.warp})` : ''}.`, note: ISLAND_NOTE[d.panorama] || undefined });
     if (c.req) steps.push({ text: tx`Нужно: ${c.req}.`, req: { text: c.req, ok: c.ok ?? null, have: c.have } });
-    else if (c.have) steps.push({ text: c.have[0].toUpperCase() + c.have.slice(1) + '.' });
+    else if (c.have) steps.push({ text: c.have[0].toUpperCase() + c.have.slice(1) + (c.have.endsWith('.') ? '' : '.') }); // «5 ур.» без второй точки
     if (c.event) steps.push({ text: c.event, warn: true });
     const lv = d.levels.sort((a, b) => a - b);
     // среднее число попыток: до 10 — с сотыми (67,9% → 1,47, а не 1), дальше целым
@@ -806,7 +859,7 @@ export function buildObtainGuide(id, ctx) {
       steps.push({ text: tx`В среднем ${what} даёт ~${fmtNum(per >= 10 ? Math.round(per) : Math.round(per * 100) / 100)} шт. — это ~${fmtCoins(per * mk.price)} монет по цене ${mk.market === 'bazaar' ? 'Bazaar' : 'аукциона'}.${per < 1 ? (mk.noLots ? tx` На аукционе 1 шт. уходит в среднем за ${fmtCoins(mk.price)}.` : tx` Купить 1 шт. сейчас стоит ${fmtCoins(mk.price)}.`) : ''}` });
     }
     if (pct != null && pct < 5 && !DUNGEON_BOSS[d.mob]) steps.push({ text: 'Редкий дроп: Magic Find (питомцы, броня, зелья) повышает шанс.' });
-    methods.push({ kind: 'drop', title: bf ? tx`Сундук после босса ${bf}${d.chest ? tx` (${d.chest})` : ''}` : tx`Выбить с ${d.name}`, chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, ...(boss ? { floor: DUNGEON_BOSS[d.mob], mode: bf[0] } : {}), ...(d.chests ? { chests: d.chests, chestsProv: d.prov } : {}), steps });
+    methods.push({ kind: 'drop', title: bf ? tx`Сундук после босса ${bf}${d.chest ? tx` (${d.chest})` : ''}` : tx`Выбить с ${d.name}`, ...(shut ? { closed: true } : {}), chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, ...(boss ? { floor: DUNGEON_BOSS[d.mob], mode: bf[0] } : {}), ...(d.chests ? { chests: d.chests, chestsProv: d.prov } : {}), steps });
   }
 
   // 6б. Предмет коллекции Рифта: на рынке его нет, добывается только руками
@@ -839,13 +892,24 @@ export function buildObtainGuide(id, ctx) {
     methods.unshift({ kind: 'drop', title: gc.nucleus ? 'Найти в Crystal Hollows' : 'Найти кристалл', guide: 'mining', steps });
   }
 
-  // 7. Обмен (режим Stranded и торговцы)
-  for (const r of (idx.trade.get(id) || []).slice(0, 2)) {
+  // 7. Обмен (режим Stranded и торговцы). Житель Stranded — с уровнем, а где вики называет другую редкость, чем NEU
+  // (feature-facts villagerTrades wikiRarity: Jellyfish — Epic у NEU, Legendary по вики), — с оговоркой, и тот же обмен
+  // показываем у редкости по вики: игрок проверит меню обменов сам, а не идёт к Kat за 15 млн
+  const R = rarityOf(id)?.toUpperCase();
+  const pet = id.includes(';') ? id.split(';')[0] : null;
+  const wikiTrades = R && pet ? PET_RARITY.flatMap((rar, k) => `${pet};${k}` === id ? [] : (idx.trade.get(`${pet};${k}`) || []).filter(t => t.wikiRarity === R).map(t => ({ ...t, neu: rar }))) : [];
+  const villager = (r, wiki) => {
+    const lvl = r.level > 1 ? tx` Нужен житель ${r.level}-го уровня.` : '';
+    const alt = r.wikiRarity ? r.wikiRarity[0] + r.wikiRarity.slice(1).toLowerCase() : null;
+    if (wiki) return tx`Только на профиле Stranded: по вики житель (Villager) своего острова даёт ${alt} за ${costLine(r.cost, items)}, а по данным NEU — ${r.neu}. Проверь в меню обменов.${lvl}`;
+    return tx`Только на профиле Stranded: обмен у жителя (Villager) своего острова на ${costLine(r.cost, items)}.${lvl}${alt ? tx` По вики житель даёт сразу ${alt} — проверь в меню обменов.` : ''}`;
+  };
+  for (const [r, wiki] of [...(idx.trade.get(id) || []).slice(0, 2).map(r => [r, false]), ...wikiTrades.slice(0, 1).map(r => [r, true])]) {
     const place = r.npc ? npcPlace(r.npc, ctx) : null;
     methods.push({
       kind: 'trade', title: place ? tx`Обменять у NPC ${place.name}` : 'Обмен (режим Stranded)', place,
       steps: place ? [...goSteps(place), { text: tx`Обменяй ${costLine(r.cost, items)}.` }]
-        : [{ text: tx`Только на профиле Stranded: обмен у торговца на ${costLine(r.cost, items)}.`, warn: true }],
+        : [{ text: villager(r, wiki), warn: true }],
     });
   }
 
@@ -862,7 +926,9 @@ export function buildObtainGuide(id, ctx) {
   for (const m of methods) for (const st of m.steps || []) if (typeof st.text === 'string') { const fixed = st.text.replace(/(тыс|млн|млрд|трлн)\.\./g, '$1.'); if (fixed !== st.text) { const k = messageOf(st.text); if (k) remember(fixed, k); st.text = fixed; } }
   // кусок брони: весь сет — остальные куски, цены, что нужно надеть, крафт каждого (analysis/armor-set.js)
   const set = ctx.noSet ? null : buildArmorSet(id, ctx, pid => (pid === id ? { methods } : buildObtainGuide(pid, { ...ctx, noSet: true })), idx);
-  return { id, name, wiki: wikiLinks(it, name), methods, cheapest: cheapest ? { kind: cheapest.kind, title: cheapest.title, total: cheapest.total } : null, ...(set ? { set } : {}) };
+  // выбран по «сколько докупить» (left): сайт показывает ту же сумму, а не полную цену пути рядом с аукционом (review-gal3 С7)
+  const cheap = cheapest ? { kind: cheapest.kind, title: cheapest.title, total: cheapest.total, ...(cheapest.fromStock ? { fromStock: cheapest.fromStock, left: left(cheapest) } : {}) } : null;
+  return { id, name, wiki: wikiLinks(it, name), methods, cheapest: cheap, ...(set ? { set } : {}) };
 }
 
 /** Две цены способа «купить на рынке» для строки способа: купить, продать и откуда цена продажи */

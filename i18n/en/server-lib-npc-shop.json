@@ -10,5 +10,8 @@
  "в режиме {0} не добыть: все способы — там, куда режим не пускает": "cannot be obtained in {0} mode: all ways are in places the mode does not allow",
  " (нужен житель {0}-го уровня)": " (needs a level {0} villager)",
  "обменять у жителя (Villager) своего острова: {0}{1}{2}": "trade with a Villager on your island: {0}{1}{2}",
- "; по вики житель даёт сразу {0} — проверь в меню обменов": "; the wiki says the villager gives {0} right away — check the trade menu"
+ "; по вики житель даёт сразу {0} — проверь в меню обменов": "; the wiki says the villager gives {0} right away — check the trade menu",
+ "на своём острове: {0}": "on your own island: {0}",
+ "добывается на своём острове (коллекция {0})": "gathered on your own island ({0} collection)",
+ "известные места — там, куда режим {0} не пускает; на своём острове — не проверено": "known places are where {0} mode can't go; on your own island — not verified"
 }

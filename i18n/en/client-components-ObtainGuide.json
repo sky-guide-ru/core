@@ -49,5 +49,6 @@
  "Справочник собран {0}; пересборка не означает сверку.": "Catalog built {0}; a rebuild is not a check.",
  "С макс. бонусами": "With max bonuses",
  "«Базовый шанс» — без бонусов. «С макс. бонусами» — с максимальными бонусами (S+, Treasure Talisman и другие); он бывает и ниже базового — так указано на вики. Числа не складываются и не смешиваются.": "“Base chance” is without bonuses. “With max bonuses” is with maximum bonuses (S+, Treasure Talisman and others); it can be lower than the base chance, as listed on the wiki. The numbers are never added or mixed.",
- "Эти значения с вики не сверены.": "These values have not been checked against the wiki."
+ "Эти значения с вики не сверены.": "These values have not been checked against the wiki.",
+ "Дешевле всего сейчас: {0} — докупить на {1} монет, остальное есть в запасах": "Cheapest right now: {0} — buy the rest for {1} coins, the rest is already in your storage"
 }

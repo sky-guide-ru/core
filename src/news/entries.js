@@ -16,17 +16,19 @@ export const NEWS = [
   {
     id: '2026-12-25-kat-start', date: '2026-12-25', kind: 'better', title: 'Kat: с какой редкости начать',
     items: [
-      'Шаг Kat в [плане](roadmap) показывает весь путь: с какой редкости начать, каждую ступень и полную цену.',
+      '«Как получить» питомца в [вики](wiki) показывает путь через Kat: с какой редкости начать, все ступени и цену.',
       'Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.',
       'Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.',
+      'На Stranded путь начинается с самой вероятной редкости, а Legendary Jellyfish, Parrot и Turtle по вики даёт житель.',
     ],
   },
   {
     id: '2026-12-25-stranded-obtain', date: '2026-12-25', kind: 'fix', title: 'Stranded: «Как получить» без закрытых мест',
     items: [
-      'В «Как получить» в [Вики](wiki) NPC других островов — через Island NPCs, без походов в Hub и The Forge.',
-      'Дроп — с мобов своего острова, включая Soul of the Alpha и Voidling, без морских существ Galatea и Bayou.',
-      'Kat предупреждает, если питомца или материал ступени на Stranded не добыть.',
+      'Cobblestone, Coal, Egg и другие вещи коллекций в [вики](wiki) — со своего острова.',
+      'Мобы — на своём острове и с условием появления: Soul of the Alpha в Birch Forest Biome, Frosty в Late Winter.',
+      'NPC других островов и Maddox — через Island NPCs, без походов в Hub и The Forge.',
+      'Материал для Kat, которого на Stranded не добыть, «Как получить» называет первым.',
     ],
   },
   {

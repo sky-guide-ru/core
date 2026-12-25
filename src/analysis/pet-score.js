@@ -142,7 +142,7 @@ export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pe
   const left = Math.max(0, TAMING_MAX_CAP - tamingCap);
   const done = new Set(sacrificed.map(t => String(t).toUpperCase()));
   // Режим профиля (Stranded): питомец, все способы получить которого справочник держит в закрытых местах (Rift, Dungeons), не сдать
-  const shut = id => { if (!cat?.items) return false; const g = sourcesFor(id, cat, gameMode); return !g.sources.length && g.closed > 0; };
+  const shut = id => { if (!cat?.items) return false; const g = sourcesFor(id, cat, gameMode); return !g.sources.length && g.closed > 0 && !g.unsure; };
   const candidates = [];
   for (const { type, min } of TAMING_PETS) {
     if (done.has(type)) continue;

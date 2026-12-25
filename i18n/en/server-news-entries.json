@@ -965,14 +965,16 @@
  "Kat: с какой редкости начать": "Kat: which rarity to start from",
  "Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.": "Kat costs for Frog, Rock, Squid, Zombie and Silverfish are fixed.",
  "Stranded: «Как получить» без закрытых мест": "Stranded: \"How to get\" without closed places",
- "Шаг Kat в [плане](roadmap) показывает весь путь: с какой редкости начать, каждую ступень и полную цену.": "The Kat step in the [plan](roadmap) shows the whole path: which rarity to start from, every step and the full price.",
  "Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.": "It shows the Taming level needed and from which Milestone Miria and Agatha sell Sloth Claw and Frog Treat.",
- "В «Как получить» в [Вики](wiki) NPC других островов — через Island NPCs, без походов в Hub и The Forge.": "In «How to get» in the [Wiki](wiki), NPCs from other islands come via Island NPCs, with no trips to the Hub or The Forge.",
- "Дроп — с мобов своего острова, включая Soul of the Alpha и Voidling, без морских существ Galatea и Bayou.": "Drops come from mobs on your own island, including Soul of the Alpha and Voidling, not from Galatea and Bayou sea creatures.",
- "Kat предупреждает, если питомца или материал ступени на Stranded не добыть.": "Kat warns when the pet or a step material can't be obtained on Stranded.",
  "Вики: как добыть редкие вещи": "Wiki: how to get rare items",
  "Карточки [вики](wiki) показывают, где взять Green Bandana, Frozen Spider, Pufferfish Hat и Bait из коробок.": "Item cards in the [wiki](wiki) show where to get Green Bandana, Frozen Spider, Pufferfish Hat and Bait from Bait boxes.",
  "У Sven Fragment и других Fragment боссов Slayer указаны мини-боссы и атрибут Fragment Extract.": "Sven Fragment and other Slayer boss Fragments list the minibosses and the Fragment Extract attribute.",
  "Гайды Slayer: одна карточка на вещь": "Slayer guides: one card per item",
- "В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.": "In the [path by stage](guides/slayer-wolf#slayer-path), an item and its Fragged version share one card."
+ "В [пути по этапам](guides/slayer-wolf#slayer-path) обычная и Fragged-версия вещи — одна карточка.": "In the [path by stage](guides/slayer-wolf#slayer-path), an item and its Fragged version share one card.",
+ "«Как получить» питомца в [вики](wiki) показывает путь через Kat: с какой редкости начать, все ступени и цену.": "A pet's \"How to get\" in the [wiki](wiki) shows the Kat path: which rarity to start from, every step and the price.",
+ "На Stranded путь начинается с самой вероятной редкости, а Legendary Jellyfish, Parrot и Turtle по вики даёт житель.": "On Stranded the path starts from the most likely rarity, and the wiki says a villager gives Legendary Jellyfish, Parrot and Turtle.",
+ "Cobblestone, Coal, Egg и другие вещи коллекций в [вики](wiki) — со своего острова.": "Cobblestone, Coal, Egg and other collection items in the [wiki](wiki) come from your own island.",
+ "Мобы — на своём острове и с условием появления: Soul of the Alpha в Birch Forest Biome, Frosty в Late Winter.": "Mobs are on your own island, with their spawn conditions: Soul of the Alpha in the Birch Forest Biome, Frosty in Late Winter.",
+ "NPC других островов и Maddox — через Island NPCs, без походов в Hub и The Forge.": "NPCs from other islands and Maddox come through Island NPCs, with no trips to the Hub or The Forge.",
+ "Материал для Kat, которого на Stranded не добыть, «Как получить» называет первым.": "Kat materials that can't be obtained on Stranded are named first in \"How to get\"."
 }

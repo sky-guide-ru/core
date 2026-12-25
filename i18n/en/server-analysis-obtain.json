@@ -108,7 +108,6 @@
  "Обменять у NPC {0}": "Trade with the NPC {0}",
  "Обмен (режим Stranded)": "Trade (Stranded mode)",
  "Обменяй {0}.": "Trade {0}.",
- "Только на профиле Stranded: обмен у торговца на {0}.": "Stranded profiles only: trade at the merchant for {0}.",
  "коллекция Рифта {0} {1}": "Rift collection {0} {1}",
  "Продать сразу (кнопка «Sell Instantly») можно за {0} за штуку, после налога Bazaar ~{1}.": "Instant sell (the \"Sell Instantly\" button) gets {0} each, ~{1} after Bazaar tax.",
  "Продать: такие лоты недавно уходили в среднем за {0}, после комиссий аукциона ~{1}.": "Sell: such listings recently sold for {0} on average, ~{1} after auction fees.",
@@ -164,5 +163,15 @@
  "В режиме {0} этого питомца не добыть: все способы — там, куда режим не пускает.": "This pet can't be obtained in {0} mode: every way is somewhere the mode doesn't allow.",
  "{0} · шанс {1}": "{0} · chance {1}",
  "В режиме {0} путь через Kat не пройти: {1} не добыть.": "In {0} mode the Kat path can't be completed: {1} can't be obtained.",
- "Стоит не всегда — только во время {0}.": "Not always there — only during {0}."
+ "Стоит не всегда — только во время {0}.": "Not always there — only during {0}.",
+ "Slayer-босс {0} {1}: квест берут у Maddox the Slayer (SkyBlock Menu → Island NPCs, условие: {2}){3}. Где бить: свой остров.": "Slayer boss {0} {1}: the quest is taken from Maddox the Slayer (SkyBlock Menu → Island NPCs, requirement: {2}){3}. Where to fight: your own island.",
+ "Если житель даст сразу {0}, Kat не нужен.": "If the villager gives {0} right away, you don't need Kat.",
+ "Где: свой остров ({0}).": "Where: your own island ({0}).",
+ "Где: свой остров.": "Where: your own island.",
+ "Где: {0} — в режиме {1} туда не попасть.": "Where: {0} — {1} mode can't go there.",
+ "В режиме {0} этого моба не встретить.": "This mob can't be found in {0} mode.",
+ " Нужен житель {0}-го уровня.": " Needs a level {0} villager.",
+ "Только на профиле Stranded: по вики житель (Villager) своего острова даёт {0} за {1}, а по данным NEU — {2}. Проверь в меню обменов.{3}": "Stranded profiles only: the wiki says a Villager on your island gives {0} for {1}, but NEU data says {2}. Check the trade menu.{3}",
+ "Только на профиле Stranded: обмен у жителя (Villager) своего острова на {0}.{1}{2}": "Stranded profiles only: trade with a Villager on your island for {0}.{1}{2}",
+ " По вики житель даёт сразу {0} — проверь в меню обменов.": " The wiki says the villager gives {0} right away — check the trade menu."
 }
