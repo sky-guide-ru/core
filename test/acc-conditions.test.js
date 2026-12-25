@@ -66,8 +66,8 @@ test('howOf: soulbound — не «аукцион»; без лотов — noLots
 
 test('mp-cheap: без лотов — отдельной строкой и не в сумме', () => {
   const steps = [];
-  const row = (id, price, x = {}) => ({ id, name: id, rarity: 'RARE', gain: 8, price, perMp: price / 8, ...x });
-  const ctx = { m: { magicalPower: 1060, inv: { talismans: [] } }, market: true, hasPrices: true, liquid: 9e6, price: () => 0, acc: { cheapestNext: [row('GONE', 40000, { noLots: true }), row('HERE', 300000)], missing: [] } };
+  const row = (id, cost, x = {}) => ({ kind: 'buy', id, name: id, rarity: 'RARE', gain: 8, cost, ...x });
+  const ctx = { m: { magicalPower: 1060, inv: { talismans: [] } }, market: true, hasPrices: true, liquid: 9e6, price: () => 0, buy: () => 0, acc: { steps: [row('GONE', 40000, { noLots: true }), row('HERE', 300000)], missing: [] } };
   accessoryRules(ctx, s => steps.push(s));
   const s = steps.find(x => x.id === 'mp-cheap');
   assert.deepEqual(s.items, ['HERE']);

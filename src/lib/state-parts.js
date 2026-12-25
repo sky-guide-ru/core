@@ -72,7 +72,7 @@ export function lightAnalysis(a) {
   const { gear, acc, chocolate, petScore, map, wiki, ...rest } = a;
   if (gear) rest.gear = { networth: gear.networth, itemCount: gear.itemCount, topItems: (gear.topItems || []).slice(0, 10) };
   if (acc) {
-    const { missing, list, steps, ...nums } = acc;
+    const { missing, list, steps, outside, ...nums } = acc;
     rest.acc = nums; // count, notRecombCount, recombPrice, calculatedMp…
   }
   return rest;

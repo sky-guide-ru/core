@@ -69,6 +69,19 @@ export function analyzeAccessories(member) {
   // В разборах до 0.5.141 у чехла Abiphone id без модели: он тоже закрывает остальные
   if ([...owned.keys()].some(isAbicase)) for (const a of all) if (isAbicase(a.id) && !owned.has(a.id)) covered.add(a.id);
 
+  // Лежат в инвентаре, Ender Chest или рюкзаке: очков не дают, но и покупать их не надо — достаточно положить в сумку
+  const accIds = new Map(all.map(a => [a.id, a]));
+  const lying = new Map();
+  for (const it of allStoredItems(member.inv)) {
+    if (!accIds.has(it.id) || it.where === 'Accessory Bag' || it.where.startsWith('Rift')) continue;
+    if (owned.has(it.id) || covered.has(it.id) || ignored.has(it.id) || !givesAp(accIds.get(it.id))) continue;
+    if (!lying.has(it.id) || copyAp(it) > copyAp(lying.get(it.id))) lying.set(it.id, it);
+  }
+  // младшая версия в сумке, которую заменит лежащая старшая: улучшать её незачем
+  const replaced = new Set();
+  for (const id of lying.keys()) for (const c of coveredBy(id, up)) { replaced.add(c); lying.delete(c); }
+  const have = new Map([...owned, ...lying]);
+
   // Mythic и выше рекомб не поднимает по AP
   const recombable = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
   // Enrichment ставится только на Legendary и выше
@@ -80,30 +93,24 @@ export function analyzeAccessories(member) {
     const gain = active ? copyAp(it) : 0;
     mp += gain;
     // Пробелы для фильтров «Мои аксессуары»: следующий tier, рекомб, enrichment
-    const next = active ? nextUpgrade(it.id, up) : null;
+    const grows = active && !replaced.has(it.id);
+    const next = grows ? nextUpgrade(it.id, up) : null;
     list.push({
       id: it.id, name: it.name, rarity: it.rarity, recomb: it.recomb, reforge: it.reforge,
       enrichment: it.enrichment || it.attributes?.enrichment || null, mp: gain, active, value: priceOf(it.id),
       sellable: canSellCopy(it), // сданный в Museum (одолжен обратно) или Soulbound — «можно продать» не пишем
       next: next ? { id: next, name: itemName(next), rarity: neu.items.get(next)?.rarity || null } : null,
-      canRecomb: active && !it.recomb && recombable.includes(it.rarity) && !NO_RECOMB.has(it.id),
-      canEnrich: enrichable.includes(it.rarity),
+      canRecomb: grows && !it.recomb && recombable.includes(it.rarity) && !NO_RECOMB.has(it.id),
+      canEnrich: enrichable.includes(it.rarity) && !replaced.has(it.id),
       tier: tierOf(it.id, up, coveredBy), stat: statOf(neu.items.get(it.id)), how: howOf(it.id, mode),
     });
   }
 
-  // Лежат в инвентаре, Ender Chest или рюкзаке: очков не дают, но и покупать их не надо — достаточно положить в сумку
-  const accIds = new Map(all.map(a => [a.id, a]));
-  const lying = new Map();
-  for (const it of allStoredItems(member.inv)) {
-    if (!accIds.has(it.id) || it.where === 'Accessory Bag' || it.where.startsWith('Rift')) continue;
-    if (owned.has(it.id) || covered.has(it.id) || ignored.has(it.id) || !givesAp(accIds.get(it.id))) continue;
-    if (!lying.has(it.id) || copyAp(it) > copyAp(lying.get(it.id))) lying.set(it.id, it);
-  }
-  for (const id of lying.keys()) for (const c of coveredBy(id, up)) { covered.add(c); lying.delete(c); }
-  const have = new Map([...owned, ...lying]);
-  // своя младшая версия — та, что сейчас работает
-  const lowerOf = (id, from = have) => [...from.keys()].find(o => o !== id && !peers(o, id) && (up[o] || []).includes(id) && list.every(a => a.id !== o || a.active));
+  // своя младшая версия, от которой считается прирост, — самая старшая из своих: младшие при ней очков не дают
+  const lowerOf = (id, from = have) => {
+    const own = [...from.keys()].filter(o => o !== id && !peers(o, id) && (up[o] || []).includes(id));
+    return own.find(o => !own.some(p => p !== o && !peers(p, o) && (up[o] || []).includes(p)));
+  };
   const outside = [...lying.values()].map(it => {
     const lower = lowerOf(it.id, owned);
     return { id: it.id, name: it.name, rarity: it.rarity, where: it.where, gain: copyAp(it) - (lower ? copyAp(owned.get(lower)) : 0), replaces: lower ? owned.get(lower).name : null, locked: lockOf(it.id, member) };
@@ -112,7 +119,7 @@ export function analyzeAccessories(member) {
   // Недостающие и апгрейды: сколько монет за 1 AP
   let recs = [];
   for (const acc of all) {
-    if (have.has(acc.id) || covered.has(acc.id) || ignored.has(acc.id) || !givesAp(acc)) continue;
+    if (have.has(acc.id) || covered.has(acc.id) || replaced.has(acc.id) || ignored.has(acc.id) || !givesAp(acc)) continue;
     // Отданную Erihann Rift Prism игра с 0.27.3 возвращает в сумку: покупать вторую не надо
     if (acc.id === 'RIFT_PRISM' && member.riftPrism) continue;
     // если владеем младшей версией — считаем прирост

@@ -16,6 +16,7 @@ import { toolEnchant, fullMax, notOnTools, gearEnchant, enchantName, legacyEncha
 import { dungeonConversion } from '../catalog/gear.js';
 import { DUNGEON_ITEM_BUFF, cataItemBonus } from '../catalog/buffs.js';
 import { getCatalog } from '../plan/catalog-link.js';
+import { apOfRarity, apMultOf } from '../catalog/powers.js';
 import { cropMilestones, cropFortunes, estimateToolFortunes, loreCropFortunes } from '../market/crop-fortune.js';
 import { CROP_DATA } from '../market/crops.js';
 
@@ -310,11 +311,10 @@ function nameOf(s) {
 // Порядок «Выгодное»: прибавка за монету; без цены — после, по прибавке
 const rank = s => (s.gain ? s.gain.score / (1 + (s.cost || 5e7) / 1e6) : s.essential ? 0.5 : 0);
 
-const MP_BY_RARITY = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22, DIVINE: 22 };
 function recombDelta(it, cls, ctx, rarity, metric, base) {
   const next = RARITIES[RARITIES.indexOf(rarity) + 1];
   if (!next) return null;
-  if (cls.kind === 'accessory') return { magical_power: (MP_BY_RARITY[next] || 0) - (MP_BY_RARITY[rarity] || 0) };
+  if (cls.kind === 'accessory') return { magical_power: (apOfRarity(next) - apOfRarity(rarity)) * apMultOf(it.id) };
   const a = reforgeStats(it, cls, ctx, rarity, metric, base), b = reforgeStats(it, cls, ctx, next, metric, base);
   if (!b) return null;
   const d = { ...b.stats };

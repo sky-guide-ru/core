@@ -1,5 +1,5 @@
 // Maxwell (Accessory Bag Thaumaturgy): какая Power лучше под твоё оружие и как распределить очки Tuning.
-import { POWERS, powerMultiplier, powerOf, powerStats } from '../catalog/powers.js';
+import { POWERS, STONES_PER_POWER, powerMultiplier, powerOf, powerStats } from '../catalog/powers.js';
 import { TUNING_PER_POINT } from '../catalog/tuning.js';
 import { STAT_KEYS } from '../items-ru/lib/glossary.js';
 import { tuningPoints, tuningSlot } from '../calc/stats.js';
@@ -47,7 +47,7 @@ export function maxwellAnalysis(member, o = {}) {
   const tips = [];
   if (!selected) tips.push('Power не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери её, иначе Accessory Power почти ничего не даёт.');
   if (now) tips.push(tx`Из открытых сильнее ${now.power}: ${now.text}. Смени её у Maxwell.`);
-  if (later) tips.push(tx`Когда соберёшь 9 × ${later.stoneName}, сильнее всего будет ${later.power}: ${later.text} к нынешней Power.`);
+  if (later) tips.push(tx`Собери ${STONES_PER_POWER} × ${later.stoneName}: Maxwell откроет ${later.power}, это ${later.text} к нынешней Power.`);
   if (choice && selected && !now && !later) tips.push(tx`${powerOf(selected)?.name || selected} — одна из лучших Powers под ${choice.weapon}. Менять не нужно.`);
 
   // Tuning: 1 очко за 10 AP и за каждую Accessory Enrichment; раскладки под оружие — calc/tuning-plan.js

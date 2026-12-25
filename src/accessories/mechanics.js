@@ -127,7 +127,7 @@ export function slotsView(ctx) {
         text: tx`Продаёт по +2 слота за монеты: от 100 тыс., с 22-й покупки по 10 млн.`,
       },
       { key: 'miner', name: 'Redstone Miner', value: tx`+${B.redstoneMiner.slots}`, text: tx`С Redstone 2 просит 128, 256, 512 и 1 024 Redstone: по +1 слоту за каждую сдачу.` },
-      { key: 'elizabeth', name: 'Elizabeth', value: tx`до +${B.elizabeth.slots}`, text: tx`Улучшение аккаунта, бесплатное: шесть ступеней по +2 слота, всего 60 дней ожидания.` },
+      { key: 'elizabeth', name: 'Elizabeth', value: tx`до +${B.elizabeth.slots}`, text: 'Бесплатное улучшение в Community Shop: шесть ступеней по +2 слота, всего 60 дней ожидания.' },
       {
         key: 'shard', name: 'Accessory Size', value: tx`до +${B.shard.slots}`,
         ...(s?.shard ? { chip: { text: tx`+${s.shard}`, tone: s.shard >= B.shard.slots ? 'good' : 'muted' }, state: s.shard >= B.shard.slots ? 'done' : undefined, bar: s.shard / B.shard.slots } : {}),
@@ -181,7 +181,7 @@ export function accessoryMechanics(member, analysis = {}, deps = {}) {
   const sv = slotsView(ctx);
   sections.push({
     tab: 'slots', kind: 'table', news: 'slots', title: 'Слоты Accessory Bag',
-    note: 'Когда слоты кончаются, новый аксессуар в сумку не положить. Максимум в игре — 290 слотов.',
+    note: tx`Когда слоты кончаются, новый аксессуар в сумку не положить. Максимум в игре — ${ACCESSORY_BAG.max} слотов.`,
     columns: ['Источник', 'Слоты'], rows: sv.items.map(t => [t.name, t.value]), view: sv,
   });
 

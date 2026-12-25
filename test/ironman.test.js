@@ -42,7 +42,7 @@ test('где добыть: NPC, крафт с требованием, дроп',
 
 const ACC = {
   highestMp: 1009, notRecombCount: 3, recombPrice: 6.5e6, recombGain: 15,
-  cheapestNext: [{ id: 'RARE_THING', name: 'Rare Thing', gain: 8, price: 400_000, perMp: 50_000 }],
+  steps: [{ kind: 'buy', id: 'RARE_THING', name: 'Rare Thing', gain: 8, cost: 400_000 }],
   missing: [
     { id: 'RARE_THING', name: 'Rare Thing', gain: 8, price: 400_000, perMp: 50_000 },
     { id: 'FARMING_TALISMAN', name: 'Farming Talisman', gain: 3, price: 900_000, perMp: 300_000 },
@@ -110,7 +110,7 @@ test('«Как получить» без рынка: нет Bazaar и аукци
 
 test('SkyBlock XP без рынка: без цен за XP', () => {
   const m = { sbLevel: 100, magicalPower: 500, fairySouls: { exchanges: 40, unspent: 0 }, skills: {} };
-  const o = { acc: { cheapestNext: [{ name: 'Talisman', gain: 3, price: 30000, perMp: 10000 }] }, petScore: { score: 50, cheapest: [{ id: 'BEE;0', name: 'Bee', points: 1, cost: 6000, perPoint: 6000 }] }, museumBest: { id: 'X', name: 'X', cost: 5e5, gain: 5, perXp: 1e5 } };
+  const o = { acc: { steps: [{ kind: 'buy', name: 'Talisman', gain: 3, cost: 30000 }] }, petScore: { score: 50, cheapest: [{ id: 'BEE;0', name: 'Bee', points: 1, cost: 6000, perPoint: 6000 }] }, museumBest: { id: 'X', name: 'X', cost: 5e5, gain: 5, perXp: 1e5 } };
   const p = sbxpPlan(m, { ...o, noMarket: true });
   for (const r of p.rows) { assert.equal(r.cost ?? null, null, r.id); assert.ok(!(r.perXp > 0), r.id); }
   assert.ok(['mp', 'pets', 'museum'].every(id => p.rows.some(r => r.id === id)));

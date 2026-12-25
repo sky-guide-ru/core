@@ -13,7 +13,8 @@
 // Knockback, а из взаимоисключающих чар (Sharpness / Smite / Bane) берём ту, что уже стоит, иначе основную.
 
 import { toolEnchant, toolEnchantSet, toolCrop, isTurbo, gearEnchant, gearEnchantSet, legacyEnchant, enchantName, gearApplies, gearAppliesKeys as GEAR_APPLIES, notExclusive } from '../catalog/tool-enchants.js';
-import { buildUpgrades, nextUpgrade } from '../lib/acc-upgrades.js';
+import { buildUpgrades, nextUpgrade, NO_RECOMB } from '../lib/acc-upgrades.js';
+import { apOfRarity, apMultOf } from '../catalog/powers.js';
 import { SLOT_GEMS as GEM_SLOTS_ALLOWED, ROLE_GEMS, GEM_STAT, gemStat, statText } from '../calc/gems.js';
 import { tx } from '../../i18n/msg.js';
 import { canSellCopy } from '../lib/item-props.js';
@@ -558,7 +559,7 @@ const DRILL_PARTS = [
 // +1 очко Tuning (вики «Accessory Enrichment»). Старые обогащения в профиле остаются под своими ID.
 const ENRICH_ID = 'ACCESSORY_ENRICHMENT';
 const ENRICH_RARITIES = new Set(['LEGENDARY', 'MYTHIC']);
-const MP_BY_RARITY = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22, DIVINE: 22, SPECIAL: 3, 'VERY SPECIAL': 5 };
+const apOf = (id, rarityIdx) => apOfRarity(RARITIES[Math.min(rarityIdx, 6)]) * apMultOf(id);
 /** Польза шага в Accessory Power: «+4 Accessory Power · 1,2 млн за 1 AP» (цена за 1 AP считается на клиенте из cost) */
 const mpGain = n => (n > 0 ? { gain: { mp: n } } : {});
 
@@ -580,8 +581,9 @@ function extraSteps(it, cls, ctx) {
   const rarityIdx = RARITIES.indexOf(it.rarity);
   // Divine поднимается только у Centauri на Alpha-сервере; Deployable не рекомбуются (вики «Recombobulator 3000»:
   // только Armor, Weapons, Tools, Accessories)
-  if (cls.kind !== 'pet' && cls.kind !== 'deployable' && it.rarity && rarityIdx >= 0 && rarityIdx < 6) {
-    const accGain = cls.kind === 'accessory' && !it.recomb ? (MP_BY_RARITY[RARITIES[Math.min(rarityIdx + 1, 5)]] || 0) - (MP_BY_RARITY[it.rarity] || 0) : 0;
+  // и не аксессуары, чья редкость растёт сама (NO_RECOMB: Beastslayer's Codex, Runebook…)
+  if (cls.kind !== 'pet' && cls.kind !== 'deployable' && !NO_RECOMB.has(it.id) && it.rarity && rarityIdx >= 0 && rarityIdx < 6) {
+    const accGain = cls.kind === 'accessory' && !it.recomb ? apOf(it.id, rarityIdx + 1) - apOf(it.id, rarityIdx) : 0;
     s.push(simple('recomb', 'core', 'Recombobulator 3000 (+1 редкость)', it.recomb ? 1 : 0, 1, 'RECOMBOBULATOR_3000', ctx, cls.kind === 'accessory' ? 4 : 7,
       { why: cls.kind === 'accessory' ? 'больше Accessory Power' : 'выше редкость — сильнее Reforge и Gemstones', ...mpGain(accGain) }));
   }
@@ -625,13 +627,13 @@ function extraSteps(it, cls, ctx) {
       });
     }
     const rawUp = ctx.constants?.misc?.talisman_upgrades;
-    const next = rawUp?.[it.id]?.[0] || nextUpgrade(it.id, upgradesFor(rawUp));
+    const next = nextUpgrade(it.id, upgradesFor(rawUp)); // модели Abicase друг друга не улучшают — у них null
     if (next) {
       // сданную в Museum или Soulbound старую версию не продать: доплата — полная цена
       const sellOld = canSellCopy(it);
       const p = ctx.priceOf(next), own = sellOld ? (ctx.sellOf || ctx.priceOf)(it.id) : 0;
       const nextRarity = ctx.getItem(next)?.rarity;
-      const mp = nextRarity ? (MP_BY_RARITY[RARITIES[Math.min(RARITIES.indexOf(nextRarity) + (it.recomb ? 1 : 0), 6)]] || 0) - (MP_BY_RARITY[it.rarity] || 0) : 0;
+      const mp = nextRarity ? apOf(next, RARITIES.indexOf(nextRarity) + (it.recomb ? 1 : 0)) - apOf(it.id, rarityIdx) : 0;
       s.push({ key: 'acc_upgrade', group: 'core', title: tx`Следующая версия: ${ctx.getItem(next)?.name || title(next)}`, current: it.name || it.id, target: ctx.getItem(next)?.name || next, done: false, cost: p ? Math.max(p - own, p * 0.1) : null, parts: [{ id: next, count: 1, price: p }], impact: 5, why: sellOld ? 'больше Accessory Power; старую версию можно продать' : 'больше Accessory Power; старая версия в Museum или Soulbound, её не продать', approx: true, ...mpGain(mp) });
     }
   }

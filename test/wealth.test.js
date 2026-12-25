@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { interestFor, bankAnalysis, nextInterestAt, bankTier, maxInterest } from '../src/analysis/bank.js';
 import { bitsAnalysis } from '../src/analysis/bits.js';
-import { maxwellAnalysis, powerScale } from '../src/analysis/maxwell.js';
-import { BANK_TIERS, SB_EPOCH, SB_SEASON, POWER_STONES } from '../src/analysis/wealth-data.js';
+import { maxwellAnalysis } from '../src/analysis/maxwell.js';
+import { BANK_TIERS, SB_EPOCH, SB_SEASON } from '../src/analysis/wealth-data.js';
+import { POWERS } from '../src/catalog/powers.js';
 import { ownercatMember } from './fixtures/ownercat.js';
 
 const T = Object.fromEntries(BANK_TIERS.map(t => [t.id, t]));
@@ -92,7 +93,8 @@ test('maxwellAnalysis: Silky у лучника, очки Tuning', () => {
   assert.equal(r.tuning.points, 100);
   assert.equal(r.tuning.spent, 100);
   assert.equal(r.tuning.free, 0);
-  assert.ok(Math.abs(powerScale(250) - 1) < 1e-9);
+  assert.equal(maxwellAnalysis({ ...ownercatMember(), magicalPower: 250 }).scale, 1);
   assert.ok(r.scale > 3);
-  assert.equal(POWER_STONES.length, r.powers.length);
+  assert.equal(r.powers.length, POWERS.filter(p => p.stone).length, 'в списке все Powers из камней');
+  assert.equal(r.starter.length, 10);
 });

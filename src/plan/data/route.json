@@ -807,7 +807,7 @@
   {
    "from": "feature:accessory_bag",
    "to": "feature:accessory_power",
-   "why": "Power Stone даёт стат от Magical Power; его выбирают в Accessory Bag",
+   "why": "Power даёт статы за Accessory Power; её выбирают в Accessory Bag",
    "by": "Claude, 12.12.2026 (правила старого плана → цели; на согласование)"
   },
   {
