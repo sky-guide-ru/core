@@ -22,6 +22,35 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-25-where', date: '2026-12-25', kind: 'better', title: '«Где взять» для редких вещей',
+    items: [
+      "На Ironman в [плане](roadmap) у вещей Shen's Auction, Garden и Rift указано, где их взять.",
+    ],
+  },
+  {
+    id: '2026-12-25-kat-start', date: '2026-12-25', kind: 'better', title: 'Kat: с какой редкости начать',
+    items: [
+      'Ступени Kat в [вики](wiki): цена каждой, время ожидания и что уже есть в запасах.',
+      'Видно, какой нужен Taming и с какого Milestone Miria и Agatha продают Sloth Claw и Frog Treat.',
+      'Цены Kat у Frog, Rock, Squid, Zombie и Silverfish исправлены.',
+      'У Megalodon Epic указано, где взять: Common с Great White Shark и Kat.',
+    ],
+  },
+  {
+    id: '2026-12-25-stranded-obtain', date: '2026-12-25', kind: 'fix', title: 'Stranded: «Как получить» без закрытых мест',
+    items: [
+      'Cobblestone, Coal, Leather и другие вещи коллекций в [вики](wiki) — со своего острова.',
+      'Мобы и NPC — на своём острове: Soul of the Alpha в Birch Forest Biome, Maddox — через Island NPCs.',
+      'Обмен у жителей назван раньше крафта: Desert Island — за 25 Emerald, без Cactus V.',
+    ],
+  },
+  {
+    id: '2026-12-25-upgraded', date: '2026-12-25', kind: 'fix', title: 'План засчитывает улучшенные вещи',
+    items: [
+      'Шаг [плана](roadmap) засчитан, если вещь уже улучшена: Figstone Splitter закрывает Fig Hew.',
+    ],
+  },
+  {
     id: '2026-12-25-class-weapon', date: '2026-12-25', kind: 'fix', title: 'Оружие для Dungeons под класс',
     items: [
       '[План](roadmap) подбирает оружие по классу, пройденным этажам и деньгам: первый меч — Super Cleaver.',

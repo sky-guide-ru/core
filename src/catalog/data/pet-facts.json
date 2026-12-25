@@ -1,11 +1,34 @@
 {
  "$comment": "Питомцы: факты, которых нет в рецептах NEU (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): откуда берётся питомец без рецепта, какой цели отвечает NPC-продавец и моб-источник. Ключи целей — id справочника. | Питомцы и Kat, сверено с hypixelskyblock.minecraft.wiki 2026-12-12 (страницы Kat, Ghoul Pet, Tarantula Pet). katTaming — уровень Taming, без которого Kat не поднимает питомца до этой редкости (ключ — номер редкости в id: 1 Uncommon … 5 Mythic). katChains — подъём у Kat с Common до Epic, которого нет в NEU (там только Epic → Legendary): три шага Uncommon, Rare, Epic сложены в один способ. С патча 0.28 (01.12.2026) Ghoul и Tarantula падают Common, а не Epic/Legendary.",
+ "commonOnly": {
+  "$comment": "Питомцы, которые с 0.28 падают с мобов только Common (страница питомца, History 0.28, сверено 2026-12-25). Дроп редкостью выше со страниц мобов Stranded (их таблицы — до 0.28) поэтому не проверен: catalog/build.js помечает его unsure, и «не добыть» по нему не говорим. Enderman сюда не входит: по вики Enderman_Pet на Stranded Uncommon и Rare падают тоже.",
+  "GHOUL": "вики Ghoul_Pet, 0.28: «Now only drops as Common»",
+  "HOUND": "вики Hound_Pet, 0.28: «Now drops as Common instead of Epic and Legendary»",
+  "TARANTULA": "вики Tarantula_Pet, 0.28: «Now drops a Common instead of Epic and Legendary»"
+ },
  "katTaming": {
   "1": 1,
   "2": 5,
   "3": 10,
   "4": 20,
   "5": 25
+ },
+ "katCosts": {
+  "$comment": "Цена у Kat, где NEU отстаёт от страницы питомца на вики (таблица Kat Caretaking Costs, сверено 2026-12-25): Frog — https://hypixelskyblock.minecraft.wiki/w/Frog_Pet; Rock — https://hypixelskyblock.minecraft.wiki/w/Rock_Pet (с 2026/Dec 8 только Andesite Chunk, без монет); Squid — https://hypixelskyblock.minecraft.wiki/w/Squid_Pet (0.28: без монет); Zombie — https://hypixelskyblock.minecraft.wiki/w/Zombie_Pet (2025/Jul 3); Silverfish — https://hypixelskyblock.minecraft.wiki/w/Silverfish_Pet. Ключ — id питомца после подъёма; items — всё, кроме самого питомца; поля, которых нет, остаются из NEU.",
+  "FROG;3": { "coins": 200000 },
+  "FROG;4": { "coins": 1000000 },
+  "ROCK;1": { "coins": 0, "items": [{ "id": "SMALL_ANDESITE_CHUNK", "count": 1 }], "duration": 86400 },
+  "ROCK;2": { "coins": 0, "items": [{ "id": "MEDIUM_ANDESITE_CHUNK", "count": 1 }], "duration": 172800 },
+  "ROCK;3": { "coins": 0, "items": [{ "id": "LARGE_ANDESITE_CHUNK", "count": 1 }], "duration": 259200 },
+  "ROCK;4": { "coins": 0, "items": [{ "id": "GIANT_ANDESITE_CHUNK", "count": 1 }], "duration": 345600 },
+  "SILVERFISH;2": { "coins": 2500 },
+  "SQUID;1": { "coins": 0 },
+  "SQUID;2": { "coins": 0 },
+  "SQUID;3": { "coins": 0 },
+  "SQUID;4": { "coins": 0 },
+  "ZOMBIE;2": { "coins": 2500 },
+  "ZOMBIE;3": { "coins": 5000 },
+  "ZOMBIE;4": { "coins": 10000 }
  },
  "katChains": [
   {

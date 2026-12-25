@@ -106,7 +106,10 @@ const ALIAS = {
   'Cave Frog': 'CAVE_FROG_BRONZE', 'Highlands Frog': 'HIGHLANDS_FROG_BRONZE', 'Puddle Jumper Trophy Frog': 'PUDDLE_JUMPER_BRONZE',
 };
 // мобы, которых вики и NEU зовут по-разному: без этого моб двоится, а у копии вики нет места
-const MOB_ALIAS = { 'Atoned Horror Tier V': 'REVENANT_HORROR_5_BOSS', 'Frozen Adventurer': 'FROZEN_ADVENTURER_MINIBOSS', 'Woke Golem': 'GOLEM_MONSTER', 'Angry Archaeologist': 'ANGRY_ARCHEOLOGIST_MINIBOSS' };
+// (уровень, монеты и опыт у пар совпадают): Glacite Caver — GLACITE_CAVER_200, в NEU «Glacite Mage» (вики Glacite_Caver, Glacite Mineshafts);
+// Empyrean Manticore — Manticore с приставкой за Mythic Griffin (вики Manticore, Griffin Burrows); Wetwing — WETWING_CHICKEN, в NEU «Wet Wing» (вики Wetwing, Moonglade Marsh)
+const MOB_ALIAS = { 'Atoned Horror Tier V': 'REVENANT_HORROR_5_BOSS', 'Frozen Adventurer': 'FROZEN_ADVENTURER_MINIBOSS', 'Woke Golem': 'GOLEM_MONSTER', 'Angry Archaeologist': 'ANGRY_ARCHEOLOGIST_MINIBOSS',
+  'Glacite Caver': 'GLACITE_CAVER_MONSTER', 'Empyrean Manticore': 'MANTICORE_MONSTER', 'Wetwing': 'WETWING_SC' };
 export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois = []) {
   const byName = new Map();
   const norm = x => String(x || '').replace(/§./g, '').replace(/^◆\s*/, '').replace(/[’']/g, "'").trim().toLowerCase();
@@ -126,6 +129,9 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
     else if (ALIAS[n] && cards.has(ALIAS[n])) ids = [ALIAS[n]];
     else ids = names.all(n) || names.all(n.replace(/ Pet$/, '')) || names.all(`${n} I`);
     if (!ids?.length) { if (!quiet) unresolved.push(clean(raw)); return null; }
+    // питомец редкости, которой нет среди карточек, — не другая редкость: Megalodon Common после 0.28 (в NEU только Epic и Legendary)
+    // иначе дроп Common с Great White Shark садился на Epic
+    if (rar && ids.every(i => /;\d+$/.test(i))) { const hit = ids.find(i => names.rarity(i) === rar); if (!hit && !quiet) unresolved.push(clean(raw)); return hit || null; }
     if (ids.length > 1 && rar) return ids.find(i => names.rarity(i) === rar) || ids[0];
     // «Shadow Assassin Cloak» — и обычная вещь, и STARRED_ (вариант за Essence): вики пишет про обычную
     return ids.find(i => !i.startsWith('STARRED_')) || ids[0];
@@ -457,7 +463,8 @@ export function wikiSources(data = {}, cards = new Map(), mobs = new Map(), pois
       const mob = /\{\{MobSprite\|([^|}]+)/.exec(body)?.[1]?.trim();
       const zn = /\{\{Zone\|([^|}]+)/i.exec(body)?.[1]?.trim();
       const method = head === 'Hunting' ? 'kill' : head === 'Huntraps' ? 'huntrap' : squash(head).toLowerCase();
-      const by = method === 'kill' && mob ? mobByName.get(mob.toLowerCase())?.id : undefined;
+      // имя вики, которое NEU пишет иначе (Wetwing — WETWING_SC «Wet Wing»): MOB_ALIAS, как у дропа
+      const by = method === 'kill' && mob ? mobs.get(MOB_ALIAS[mob])?.id || mobByName.get(mob.toLowerCase())?.id : undefined;
       // только факты: моб, зона, шанс, нужная вещь (наживка, Huntrap) — без текста вики
       const ch = /\{\{Chance\|([\d.]+%)/.exec(body)?.[1];
       const need = [...body.matchAll(/\{\{Item\|([^|}]+)/g)].map(m => item(m[1].trim(), true)).filter(Boolean);

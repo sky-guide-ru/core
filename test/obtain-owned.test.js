@@ -31,6 +31,21 @@ test('Forge: бур из рюкзака помечен «есть» и не вх
   assert.equal(d0.have, undefined);
 });
 
+// Сводка «Дешевле всего» несёт ту же сумму, по которой выбран способ: сколько докупить, а не полную цену пути
+// (раньше Forge за 2,1 млрд «дешевле» аукциона за 1,9 млрд — выбран по «докупить», а показан полной ценой)
+test('«Дешевле всего»: способ выбран по «докупить», и сводка показывает ту же сумму', () => {
+  const member = { inv: { backpacks: { 0: [{ id: 'TITANIUM_DRILL_4', count: 1 }] }, sacks: {} } };
+  const buyAh = id => id === 'DIVAN_DRILL' ? { price: 1.9e9, market: 'ah' } : buy(id);
+  const g = buildObtainGuide('DIVAN_DRILL', { items, constants: {}, buy: buyAh, member });
+  assert.equal(g.cheapest.kind, 'forge');
+  assert.equal(g.cheapest.total, 475e6 + 1.57e9 + 50e6, 'полная цена пути — для справки');
+  assert.equal(g.cheapest.fromStock, 475e6);
+  assert.equal(g.cheapest.left, 1.57e9 + 50e6, 'докупить меньше аукциона — потому и «дешевле всего»');
+  const g0 = buildObtainGuide('DIVAN_DRILL', { items, constants: {}, buy: buyAh });
+  assert.equal(g0.cheapest.kind, 'market', 'без запасов аукцион дешевле');
+  assert.equal(g0.cheapest.left, undefined, 'без запасов — только полная цена');
+});
+
 test('whereOwned: все хранилища, мешки и питомцы; запас тратится один раз', () => {
   const inv = { inventory: [{ id: 'X', count: 2 }], enderChest: [{ id: 'X', count: 3 }], wardrobe: [{ id: 'X' }], sacks: { X: 10 },
     backpacks: { 2: [{ id: 'X', count: 1 }] }, rift: [{ id: 'X', count: 99 }] };

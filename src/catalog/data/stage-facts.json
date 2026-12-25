@@ -1,5 +1,5 @@
 {
- "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs.",
+ "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
  "KUUDRA_TEETH": {
   "stage": "mid",
   "hours": 0.25,
@@ -419,6 +419,18 @@
   "stage": "early",
   "hours": 100,
   "how": "Fishing: веха 10 000 Sea Creatures"
+ },
+ "MEGALODON;3": {
+  "stage": "mid",
+  "hours": 130,
+  "how": "Common падает с Great White Shark (Fishing 24, Fishing Festival; 2,5%), до Epic — у Kat за 16 Nurse Shark Tooth, 16 Blue Shark Tooth, 16 Tiger Shark Tooth и 400 000 монет",
+  "island": true,
+  "$src": "вики Megalodon_Pet (0.28: Common с Great White Shark 2,5%, с Tiger Shark не падает; ступени Kat 50 000 + 100 000 + 250 000 монет), Great_White_Shark (вес 100 — 2,01% улова Shark, Fishing 24), Fishing_Festival (Sharks заменяют 15% улова), Stranded (Fishing Festival — Available, Kat — Island NPCs). Часы: 1 / (15% × 2,01% × 2,5%) ≈ 13 300 существ, по 100 в час, как у DOLPHIN"
+ },
+ "GUARDIAN;0": {
+  "stage": "early",
+  "how": "награда Superpairs у Experimentation Table (с Enchanting 10); какой редкости — не проверено",
+  "$src": "вики Guardian_Pet (Obtaining: Superpairs; 2025 — убран из улова Water Fishing), Experiments (Superpairs: Guardian Pet среди наград, ставка Beginner — Enchanting 10). Редкость награды вики не пишет; часов нет — по умолчанию"
  },
  "ARMADILLO;0": {
   "stage": "mid",
@@ -1264,15 +1276,14 @@
   "none": "legacy",
   "how": "убран из игры (был в Raffle of the Century, год 400)"
  },
+ "$comment-1225": "Сверено с вики 25.12.2026: Enchanted Book Bundle (Big Brain) и (Vicious) с 7.12.2026 не добываются (вики Enchanted_Book_Bundles, History 2026/Dec 7; Scorpius признан виновным, Darker Auction больше нет — вики Scorpius)",
  "ENCHANTED_BOOK_BUNDLE_BIG_BRAIN": {
-  "stage": "late",
-  "hours": 4,
-  "how": "Darker Auction при мэре Scorpius"
+  "none": "legacy",
+  "how": "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)"
  },
  "ENCHANTED_BOOK_BUNDLE_VICIOUS": {
-  "stage": "late",
-  "hours": 4,
-  "how": "Darker Auction при мэре Scorpius"
+  "none": "legacy",
+  "how": "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)"
  },
  "EDITOR_PENCIL": {
   "none": "admin",
