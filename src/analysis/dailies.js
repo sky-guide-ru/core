@@ -2,6 +2,7 @@
 // Сброс дня в SkyBlock — полночь по Нью-Йорку (America/New_York).
 import { ru } from '../../i18n/msg.js';
 import { fetchurPuzzlerDailies } from './daily-npcs.js';
+import { matriarchReset } from '../catalog/buffs.js';
 
 const DAY = 86400_000;
 
@@ -39,11 +40,10 @@ export function dailiesOf(m, now = Date.now(), ctx = {}) {
     items.push({ id: 'crimson', title: 'Crimson Isle: квесты фракции', done: n >= total, progress: [n, total], text: n >= total ? 'Квесты на сегодня сданы.' : ru`Сдано ${n} из ${total}. Доска квестов — в лагере фракции.`, href: '#/guides/crimson' });
   }
 
-  // Matriarch: раз в 24 часа после прошлой попытки (Heavy Pearls)
+  // Matriarch: Heavy Pearl раз в сутки, со своим сбросом (справочник, matriarchReset)
   if (m.crimson?.faction && d.matriarch) {
-    const ready = d.matriarch + DAY;
-    const done = ready > now;
-    items.push({ id: 'matriarch', title: 'Matriarch', done, ready: done ? ready : null, text: done ? 'Heavy Pearls уже собраны, Matriarch снова доступна позже.' : 'Matriarch доступна: Heavy Pearls в Belly of the Beast.', href: '#/guides/crimson' });
+    const from = matriarchReset(now), done = d.matriarch >= from;
+    items.push({ id: 'matriarch', title: 'Matriarch', done, ready: done ? from + DAY : null, text: done ? 'Heavy Pearls уже собраны, Matriarch снова доступна позже.' : 'Matriarch доступна: Heavy Pearls в Belly of the Beast.', href: '#/guides/crimson' });
   }
 
   // Garden: посетители ждут у Desk

@@ -5,10 +5,8 @@ import { HOWTO } from '../guides/howto.js';
 import { graphFor } from './graph.js';
 import { branchOf } from './planner.js';
 import { roleOf } from './roles.js';
-import { catalogNode, getCatalog } from './catalog-link.js';
-import COLL from '../collections/data/resource.json' with { type: 'json' };
+import { catalogNode, collections, conditionStage, getCatalog } from './catalog-link.js';
 import { tx } from '../../i18n/msg.js';
-const COLL_NAME = new Map(); for (const c of Object.values(COLL.collections)) for (const [k, v] of Object.entries(c.items)) COLL_NAME.set(k.replace(':', '-'), v.name);
 const clean = s => String(s || '').replace(/§./g, '');
 const human = s => String(s).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
@@ -27,17 +25,17 @@ function parse(id) {
   if ((m = id.match(/^skill:(\w+):(\d+)$/))) { const s = SKILL[m[1]] || m[1]; return { kind: 'state', title: { ru: `${s} ${m[2]}`, en: `${s} ${m[2]}` }, icon: SKILL_ICON[m[1]] || null, wiki: WIKI + s, stage: stageOfLevel(+m[2], [15, 25, 40, 50]) }; }
   if ((m = id.match(/^catacombs:(\d+)$/))) return { kind: 'state', title: { ru: `Catacombs ${m[1]}`, en: `Catacombs ${m[1]}` }, icon: 'DUNGEON_STONE', wiki: WIKI + 'The_Catacombs', stage: stageOfLevel(+m[1], [5, 14, 24, 36]) };
   if ((m = id.match(/^floor:(F\d|M\d)$/))) { const w = FLOOR_WORD[m[1]] || `Master Mode ${m[1]}`; return { kind: 'state', title: { ru: tx`${w}: победа`, en: `${w}: cleared` }, icon: 'DUNGEON_STONE', wiki: WIKI + 'The_Catacombs', stage: m[1][0] === 'M' ? (+m[1][1] >= 5 ? 'endgame' : 'late') : (+m[1][1] >= 6 ? 'mid' : 'early') }; }
-  if ((m = id.match(/^slayer_boss:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: tx`${SLAYER[m[1]][0]} T${m[2]}: победа`, en: `${SLAYER[m[1]][0]} T${m[2]} defeated` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 4, 5]), howto: `slayer-${m[1]}` };
+  if ((m = id.match(/^slayer_boss:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: tx`${SLAYER[m[1]][0]} T${m[2]}: победа`, en: `${SLAYER[m[1]][0]} T${m[2]} defeated` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: conditionStage(id), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^slayer:(\w+):(\d)$/)) && SLAYER[m[1]]) return { kind: 'state', title: { ru: `${SLAYER[m[1]][0].split(' ')[0]} Slayer ${m[2]}`, en: `${SLAYER[m[1]][0].split(' ')[0]} Slayer level ${m[2]}` }, icon: SLAYER[m[1]][1], wiki: WIKI + 'Slayer', stage: stageOfLevel(+m[2], [3, 5, 7]), howto: `slayer-${m[1]}` };
   if ((m = id.match(/^sb:(\d+)$/))) return { kind: 'state', title: { ru: `SkyBlock Level ${m[1]}`, en: `SkyBlock Level ${m[1]}` }, icon: 'NETHER_STAR', wiki: WIKI + 'SkyBlock_Levels', stage: 'novice' };
-  if ((m = id.match(/^collection:([\w-]+):(\d+)$/))) { const n = COLL_NAME.get(m[1]) || human(m[1]); return { kind: 'state', title: { ru: tx`Коллекция ${n} ${m[2]}`, en: `${n} collection tier ${m[2]}` }, icon: m[1], wiki: WIKI + 'Collections', stage: stageOfLevel(+m[2], [3, 6, 8]) }; }
+  if ((m = id.match(/^collection:([\w-]+):(\d+)$/))) { const n = collections().get(m[1])?.name || human(m[1]); return { kind: 'state', title: { ru: tx`Коллекция ${n} ${m[2]}`, en: `${n} collection tier ${m[2]}` }, icon: m[1], wiki: WIKI + 'Collections', stage: stageOfLevel(+m[2], [3, 6, 8]) }; }
   if ((m = id.match(/^trophy:(novice|adept)$/))) return { kind: 'state', title: { ru: tx`Звание ${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher`, en: `${m[1] === 'novice' ? 'Novice' : 'Adept'} Trophy Fisher` }, icon: m[1] === 'novice' ? 'GOLDEN_FISH_BRONZE' : 'GOLDEN_FISH_SILVER', wiki: WIKI + 'Odger', stage: m[1] === 'novice' ? 'mid' : 'late' };
   if ((m = id.match(/^kuudra:(\w+)$/)) && KUUDRA[m[1]]) return { kind: 'state', title: { ru: tx`Kuudra ${KUUDRA[m[1]]}: победа`, en: `Kuudra ${KUUDRA[m[1]]} cleared` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Kuudra', stage: ['mid', 'late', 'late', 'endgame', 'endgame'][Object.keys(KUUDRA).indexOf(m[1])], howto: 'kuudra' };
-  if ((m = id.match(/^rep:any:(\d+)$/))) return { kind: 'state', title: { ru: tx`Репутация ${m[1]}`, en: `${m[1]} reputation` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Crimson_Isle', stage: 'mid' };
+  if ((m = id.match(/^rep:any:(\d+)$/))) return { kind: 'state', title: { ru: tx`Репутация ${m[1]}`, en: `${m[1]} reputation` }, icon: 'MAGMA_CREAM', wiki: WIKI + 'Crimson_Isle', stage: conditionStage(`reputation:any:${m[1]}`) };
   if ((m = id.match(/^island:(\w+)$/))) { const n = { crimson: 'Crimson Isle', dwarven: 'Dwarven Mines', crystal: 'Crystal Hollows' }[m[1]] || m[1]; return { kind: 'access', title: { ru: tx`Доступ: ${n}`, en: `Access: ${n}` }, icon: 'MAP', wiki: WIKI + n.replace(/ /g, '_'), stage: m[1] === 'crimson' ? 'mid' : 'early' }; }
   if ((m = id.match(/^money:(\d+)$/))) { const n = +m[1] >= 1e6 ? `${m[1] / 1e6}M` : `${Math.round(m[1] / 1e3)}K`; return { kind: 'state', title: { ru: tx`Монеты: ${n}`, en: `Coins: ${n}` }, icon: 'GOLD_INGOT', wiki: WIKI + 'Coins', stage: 'early' }; }
   if ((m = id.match(/^mp:(\d+)$/))) return { kind: 'state', title: { ru: `Accessory Power ${m[1]}`, en: `Accessory Power ${m[1]}` }, icon: 'ACCESSORY_ENRICHMENT', wiki: WIKI + 'Magical_Power', stage: stageOfLevel(+m[1], [100, 400, 800]) };
-  if ((m = id.match(/^hotm:(\d+)$/))) return { kind: 'state', title: { ru: `HotM ${m[1]}`, en: `HotM ${m[1]}` }, icon: 'DIAMOND_PICKAXE', wiki: WIKI + 'Heart_of_the_Mountain', stage: stageOfLevel(+m[1], [3, 5, 8]) };
+  if ((m = id.match(/^hotm:(\d+)$/))) return { kind: 'state', title: { ru: `HotM ${m[1]}`, en: `HotM ${m[1]}` }, icon: 'DIAMOND_PICKAXE', wiki: WIKI + 'Heart_of_the_Mountain', stage: conditionStage(id) };
   return null;
 }
 

@@ -4,6 +4,9 @@
 // New Year Celebration, Cult of the Fallen Star, Dark Auction, Jacob's Farming Contest).
 import { sbDate, sbStart, DAY, HOUR, MONTH, YEAR } from './time.js';
 
+/** Когда открыт Jerry's Workshop и как туда попасть (вики Jerry's Workshop, сверено 26.12.2026): одна фраза на весь сайт, сами даты — IN_CALENDAR */
+export const WORKSHOP_OPEN = "Jerry's Workshop открыт весь Late Winter (последний месяц года SkyBlock) и весь реальный декабрь: вход — SkyBlock Menu или /warp winter.";
+
 // tier: 'big' — редкое и важное (советчик реагирует на старт), 'small' — частое (каждый час, только список «скоро»)
 // days: [месяц 0..11, первый день, последний день] — события года
 export const YEARLY = [
@@ -20,7 +23,7 @@ export const YEARLY = [
     what: 'Oringo в Hub продаёт редких питомцев.',
     tip: 'Oringo стоит в Hub 3 дня SkyBlock (1 реальный час): 3 питомца, один из них легендарный по очереди.' },
   { id: 'workshop', name: 'Мастерская Jerry открыта', en: "Jerry's Workshop", icon: 'SNOW_BALL', color: '#8fd3ff', tier: 'big', days: [[11, 1, 31]],
-    what: 'Зимний остров Jerry открыт весь Late Winter (около 10 часов).',
+    what: 'Зимний остров Jerry открыт весь Late Winter (около 10 часов), а в реальном декабре — всё время.',
     tip: 'На острове зимняя рыбалка (Frozen Steve, Yeti, Reindrake), ледяная пещера и подарки. Хорошее время для рыбалки и коллекции льда.' },
   { id: 'jerry', name: 'Сезон Jerry', en: 'Season of Jerry', icon: 'WHITE_GIFT', color: '#ef5350', tier: 'big', days: [[11, 24, 26]],
     what: 'Защита мастерской Jerry: 5 волн за 1 реальный час.',
@@ -83,7 +86,7 @@ export function yearlyIn(year) {
 const IN_CALENDAR = {
   new_year_celebration: { yearly: ['newyear'] }, spooky_festival: { yearly: ['spooky'] }, traveling_zoo: { yearly: ['zoo-summer', 'zoo-winter'] },
   // остров открыт весь Late Winter и весь реальный декабрь (вики Jerry's Workshop); часть товаров — только в реальном декабре
-  jerry_workshop: { yearly: ['workshop'], realMonth: 11 }, december: { realMonth: 11 },
+  jerry_workshop: { yearly: ['workshop'], realMonth: 11 }, december: { realMonth: 11 }, season_of_jerry: { yearly: ['jerry'] },
 };
 /**
  * Идёт ли событие справочника и когда ближайшее; null — по датам не посчитать (мэр, ивент без расписания).

@@ -1,48 +1,59 @@
 // Гайд по эссенциям: что это за валюта, где брать каждую, на что тратить (звёзды и перки Essence Shop)
 // и что из этого можно купить прямо сейчас. Расчёт — server/stash/index.js (analyzeEssence).
-import { analyzeEssence } from '../stash/index.js';
+import { analyzeEssence, essencePerks } from '../stash/index.js';
+import { getCatalog } from '../plan/catalog-link.js';
 import { fmt, short, plural, cell, topNext } from './gathering-util.js';
 import { tx } from '../../i18n/msg.js';
 import { essenceStatsView, essenceTypesView, essenceInfoView, perksView, starsView, floorEssenceView, essenceWays } from './essence-view.js';
 import { linesView } from './dungeon-view.js';
 
-// Кому полезен перк магазина Essence (решение гайда, не факт игры: описания перков — stash/essence-info.js).
-// all — всем; class:X — только своему классу Dungeons; иначе занятие, которым игрок должен заниматься.
+// Кому нужен перк магазина Essence — решение гайда (что он даёт — справочник, catalog/data/essence-facts.json): on — занятию игрока, stat — всем, но своему
+// классу Dungeons в первую очередь, xp — опыт своего класса. Перка в таблице нет — польза узкая (одно событие, один вид добычи): такой — последним
+const HIT = ['berserk', 'archer'], LIVE = ['tank', 'healer'], CAST = ['mage'];
 const PERK_FOR = {
-  permanent_health: 'all', permanent_defense: 'all', permanent_strength: 'all', permanent_speed: 'all',
-  permanent_intelligence: 'class:mage', catacombs_intelligence: 'class:mage', cold_efficiency: 'class:mage',
-  toxophilite: 'class:archer', unbridled_rage: 'class:berserk', heart_of_gold: 'class:healer', diamond_in_the_rough: 'class:tank',
-  catacombs_boss_luck: 'dungeons', catacombs_looting: 'dungeons', revive_stone: 'dungeons', catacombs_health: 'dungeons',
-  catacombs_defense: 'dungeons', catacombs_strength: 'dungeons', catacombs_crit_damage: 'dungeons', forbidden_blessing: 'dungeons', dungeonbreaker_secrets: 'dungeons',
-  strongarm_kuudra: 'kuudra', fresh_tools_kuudra: 'kuudra', headstart_kuudra: 'kuudra', master_kuudra: 'kuudra',
-  treasures_of_the_earth: 'mining', dwarven_training: 'mining', eager_miner: 'mining', rhinestone_infusion: 'mining',
-  under_pressure: 'mining', high_roller: 'mining', return_to_sender: 'mining', chilled_to_the_bone: 'mining',
-  midas_lure: 'trophy', radiant_fisher: 'trophy',
-  flat_damage_vs_ender: 'end', mana_after_ender_kill: 'end', inc_zealots_odds: 'end', combat_wisdom_in_end: 'end',
-  crimson_training: 'kuudra',
-  axed: 'foraging', lumberjack: 'foraging', forest_training: 'foraging', trapped: 'foraging',
+  permanent_strength: p => p.stat(HIT), permanent_intelligence: p => p.stat(CAST), permanent_health: p => p.stat(LIVE), permanent_defense: p => p.stat(LIVE),
+  forbidden_blessing: p => p.on('dungeons'), dungeonbreaker_secrets: p => p.on('dungeons'),
+  catacombs_strength: p => p.on('dungeons') && p.stat(HIT), catacombs_crit_damage: p => p.on('dungeons') && p.stat(HIT), catacombs_intelligence: p => p.on('dungeons') && p.stat(CAST),
+  catacombs_health: p => p.on('dungeons') && p.stat(LIVE), catacombs_defense: p => p.on('dungeons') && p.stat(LIVE),
+  catacombs_boss_luck: p => p.on('dungeons'), catacombs_looting: p => p.on('dungeons'), revive_stone: p => p.on('dungeons'), cooled_forges: p => p.on('dungeons'),
+  unbridled_rage: p => p.xp('berserk'), toxophilite: p => p.xp('archer'), cold_efficiency: p => p.xp('mage'), heart_of_gold: p => p.xp('healer'), diamond_in_the_rough: p => p.xp('tank'),
+  strongarm_kuudra: p => p.on('kuudra'), fresh_tools_kuudra: p => p.on('kuudra'), headstart_kuudra: p => p.on('kuudra'), master_kuudra: p => p.on('kuudra'), crimson_training: p => p.on('kuudra'),
+  bane: p => p.on('spiders'), vermin_control: p => p.on('spiders'), spider_training: p => p.on('spiders'),
+  inc_zealots_odds: p => p.on('end'), combat_wisdom_in_end: p => p.on('end'), fero_vs_dragons: p => p.on('dragons'), edrag_cd: p => p.pet('ENDER_DRAGON'),
+  eager_miner: p => p.on('mining'), dwarven_training: p => p.on('mining'), rhinestone_infusion: p => p.on('mining'), high_roller: p => p.on('nucleus'),
+  dwarven_expertise: p => p.on('glacite'), frozen_skin: p => p.on('glacite'),
+  midas_lure: p => p.on('trophy'), radiant_fisher: p => p.on('trophy'), chilled_to_the_bone: p => p.on('trophy'),
+  lumberjack: p => p.on('foraging'), forest_training: p => p.on('foraging'), axed: p => p.on('foraging'),
 };
 const low = t => (/^[А-ЯЁ]/.test(t) && !/^[А-ЯЁ]{2}/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
-/** key перка → 0 (не нужен), 1 (неясно), 2 (занятие игрока), 3 (всем или свой класс) */
+/** key перка → 0 (не нужен), 1 (узкая польза или чужой класс), 2 (занятие игрока), 3 (стат своего класса) */
 function perkUse(m) {
-  const cls = String(m.dungeons?.selectedClass || '').toLowerCase();
-  const cata = m.dungeons?.catacombs?.level || 0;
-  const k = m.crimson?.kuudra || m.kuudra || {};
+  const cls = String(m.dungeons?.selectedClass || '').toLowerCase(), some = o => Object.values(o || {}).some(n => Number(n) > 0);
   const doing = {
-    dungeons: cata >= 5,
-    kuudra: Object.values(k).some(n => Number(n) > 0),
+    dungeons: (m.dungeons?.catacombs?.level || 0) >= 5,
+    kuudra: some(m.crimson?.kuudra),
     mining: (m.mining?.hotm?.level || 0) >= 3,
-    trophy: Object.keys(m.crimson?.trophyFish || m.trophyFish || {}).length > 0,
+    nucleus: (m.mining?.nucleusRuns || 0) > 0,
+    glacite: (m.mining?.powder?.glacite || 0) > 0,
+    trophy: Object.keys(m.crimson?.trophyFish || {}).length > 0,
     foraging: (m.hotfXp || 0) > 0,
-    end: (m.slayers?.enderman?.xp || 0) > 0, // Voidgloom: эндермены в Крае
+    spiders: (m.slayers?.spider?.xp || 0) > 0,
+    end: (m.slayers?.enderman?.xp || 0) > 0, // Voidgloom: Enderman в The End
+    dragons: Object.entries(m.bestiaryKills || {}).some(([k, v]) => /_dragon_100$/.test(k) && !/^(master_|reindrake)/.test(k) && Number(v) > 0),
   };
-  return key => {
-    const f = PERK_FOR[key];
-    if (!f) return 1;
-    if (f === 'all') return 3;
-    if (f.startsWith('class:')) return cls && f === `class:${cls}` ? 3 : 0;
-    return doing[f] ? 2 : 0;
+  const who = {
+    on: k => (doing[k] ? 2 : 0),
+    stat: list => (list.includes(cls) ? 3 : cls ? 1 : 2),
+    xp: c => (cls === c && doing.dungeons ? 2 : 0),
+    pet: type => ((m.pets || []).some(p => p?.type === type) ? 2 : 0),
   };
+  return key => (PERK_FOR[key] ? PERK_FOR[key](who) || 0 : 1);
+}
+const byUse = use => (a, b) => use(b.key) - use(a.key) || a.next - b.next;
+/** Перки магазина этого вида Essence ('GOLD'), которые нужны самому игроку — его классу и занятиям: ещё не докачанные, от полезного к дешёвому */
+export function usefulPerks(m, type, cat = getCatalog()) {
+  const use = perkUse(m);
+  return essencePerks(cat, type, m.perks).filter(p => p.next != null && use(p.key) >= 2).sort(byUse(use));
 }
 
 export function build(m, ctx) {
@@ -54,7 +65,7 @@ export function build(m, ctx) {
   const what = [
       'Essence — валюта для улучшений. Она не занимает места в инвентаре: лежит на счёте профиля, у каждого вида — свой (максимум 2 млрд каждого).',
       'Главное применение — звёзды на предметах (✪). Каждая звезда даёт +2% к статам предмета, а данжевым предметам внутри Catacombs — +10% за звезду. Обычно звёзд 5; броня Kuudra и оружие Crimson Isle за Crimson Essence получают их до 10, а Infernal — до 15.',
-      'Второе применение — магазины Essence (Essence Shop): перки, которые покупаются один раз и действуют навсегда. Самые полезные — Forbidden-перки за Wither Essence: статы везде, не только в данже.',
+      'Второе применение — магазины Essence (Essence Shop): перки, которые покупаются один раз и действуют навсегда. Какой нужнее, зависит от занятия: шахтёру — Eager Miner и Rhinestone Infusion, лесорубу — Lumberjack, в Dungeons — статы за Undead Essence. Forbidden-перки за Wither Essence дают статы везде, но понемногу.',
       'На Bazaar Essence покупается только с Catacombs 20. Исключения — Forest и Fossil Essence: их можно купить сразу.',
       'Звёзды ставят в меню Essence Crafting (NPC Malik). Звёзды остаются на предмете: продаёшь предмет — Essence уходит вместе с ним (и предмет со звёздами стоит дороже).',
   ];
@@ -93,7 +104,7 @@ export function build(m, ctx) {
     if (t.perks.length) {
       sections.push(view({
         kind: 'table', title: tx`Перки за ${t.ru} Essence`,
-        note: 'Цены уровней — по NEU. Описание дано, где эффект ясен; точные проценты — в меню перка в игре.',
+        note: 'Перк покупается один раз и действует навсегда. Цены уровней — из данных игры, что даёт перк — вики.',
         columns: ['Перк', 'Уровень', 'Следующий', 'До конца', 'Что даёт'],
         rows: t.perks.map(p => [
           p.name,
@@ -102,7 +113,7 @@ export function build(m, ctx) {
           p.left ? fmt(p.left) : '—',
           cell(p.ru || '—', { tone: p.ru ? undefined : 'muted' }),
         ]),
-      }, { ...perksView(ctx, t), note: 'Перк покупается один раз и действует навсегда. Цены уровней — из данных игры.' }));
+      }, { ...perksView(ctx, t), note: 'Перк покупается один раз и действует навсегда. Цены уровней — из данных игры, что даёт перк — вики.' }));
     }
   }
 
@@ -126,13 +137,13 @@ export function build(m, ctx) {
   const use = perkUse(m);
   for (const t of e.types) {
     // Перки по пользе для игрока (класс и занятия), а не по дешевизне; чужой класс и чужие занятия — не советуем
-    const can = t.perks.filter(p => p.affordable && use(p.key) > 0).sort((a, b) => use(b.key) - use(a.key) || a.next - b.next);
+    const can = t.perks.filter(p => p.affordable && use(p.key) > 0).sort(byUse(use));
     if (can.length) {
       const top = can.slice(0, 3);
       next.push({
         title: tx`${t.ru} Essence: возьми ${top.map(p => tx`${p.name} ${p.level + 1}`).join(', ')}`,
         priority: (t.type === 'WITHER' ? 70 : 45) + (use(top[0].key) >= 3 ? 5 : 0),
-        why: tx`${top.map(p => tx`${p.name} — ${low(String(p.ru || '').replace(/\.$/, ''))} (${fmt(p.next)})`).join('; ')}. Есть ${fmt(t.amount)}${can.length > top.length ? tx`; по карману ещё ${can.length - top.length} ${plural(can.length - top.length, 'перк', 'перка', 'перков')}` : ''}.`,
+        why: tx`${top.map(p => tx`${p.name} — ${low(p.ru || '')} (${fmt(p.next)})`).join('; ')}. Есть ${fmt(t.amount)}${can.length > top.length ? tx`; по карману ещё ${can.length - top.length} ${plural(can.length - top.length, 'перк', 'перка', 'перков')}` : ''}.`,
         item: t.id,
       });
     }

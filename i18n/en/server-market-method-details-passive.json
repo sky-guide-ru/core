@@ -6,7 +6,6 @@
  "Внутри статы сбрасываются до базовых: быстро бей кучи Heavy Pearl, по 3 удара на кучу, каждая даёт одну жемчужину.": "Inside, stats reset to base: quickly hit the Heavy Pearl piles, 3 hits per pile, each gives one pearl.",
  "Пока поднимается кислота, выбирайся наверх, ударяя «миндалины» (столбы из свиней под потолком).": "While the acid rises, climb out by hitting the \"tonsils\" (pig pillars under the ceiling).",
  "Продай жемчуг на Bazaar или оставь на улучшение брони и оружия Kuudra.": "Sell the pearls on the Bazaar or keep them to upgrade Kuudra armor and weapons.",
- "Повторяй раз в сутки: жемчуг обновляется в 20:00 по Нью-Йорку, в требованиях видно, сколько ждать.": "Repeat once a day: pearls refresh at 8 PM New York time; the requirements show how long to wait.",
  "Монет немного: это ежедневная мелочь, а не основной заработок.": "Not many coins: it's a small daily bonus, not the main income.",
  "Если умереть в кислоте, следующая попытка только через 10 минут.": "If you die in the acid, the next attempt is only in 10 minutes.",
  "Пропущенный день не копится.": "A missed day doesn't accumulate.",
@@ -32,5 +31,6 @@
  "На Rare-топливе весь доход — Crude Gabagool: упадёт его цена, упадёт и доход.": "On Rare fuel all the income is Crude Gabagool: if its price falls, so does the income.",
  "Хранилище миньона маленькое: без сундука оно забьётся за час-другой, и миньон встанет.": "The minion's storage is small: without a chest it fills up within an hour or two and the minion stops.",
  "Миньоны занимают до 10 слотов, а там могли бы стоять обычные: сравни доход со способом «Миньоны».": "The minions take up to 10 slots where regular ones could stand: compare the income with the “Minions” method.",
- "Рядом с каждым поставь Minion Storage: какого размера хватит на сутки, видно в «Как посчитано». Super Compactor 3000 сжимает добычу в Very Crude Gabagool (192 к 1): сначала сравни цены на Bazaar, несжатая бывает дороже.": "Put Minion Storage next to each one: “How it is calculated” shows which size lasts a day. A Super Compactor 3000 compresses the output into Very Crude Gabagool (192 to 1): compare Bazaar prices first, the uncompressed one is sometimes worth more."
+ "Рядом с каждым поставь Minion Storage: какого размера хватит на сутки, видно в «Как посчитано». Super Compactor 3000 сжимает добычу в Very Crude Gabagool (192 к 1): сначала сравни цены на Bazaar, несжатая бывает дороже.": "Put Minion Storage next to each one: “How it is calculated” shows which size lasts a day. A Super Compactor 3000 compresses the output into Very Crude Gabagool (192 to 1): compare Bazaar prices first, the uncompressed one is sometimes worth more.",
+ "Повторяй раз в сутки: жемчуг обновляется в полночь по UTC, в требованиях видно, сколько ждать.": "Repeat once a day: the pearls reset at midnight UTC, the requirements show how long to wait."
 }

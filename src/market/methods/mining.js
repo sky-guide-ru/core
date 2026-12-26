@@ -299,7 +299,7 @@ export const RATES = {
   gemRough: [600_000, 1_400_000],
   metal: [15_000, 40_000],             // Umber / Tungsten / Glacite в час, если вещей не видно
   mineshafts: [2, 4],                  // шахт в час, если вещей не видно
-  nucleus: [1.5, 2.5],                 // ранов Crystal Nucleus в час, если детали и ключ покупать
+  nucleus: MINING_FACTS.nucleus.runsPerHour, // ранов Crystal Nucleus в час, если детали и ключ покупать (справочник)
   worms: [30, 55],                     // червей в час (кулдаун 30 с, максимум 120)
   goblins: [200, 400],                 // убийств гоблинов в час
 };

@@ -12,6 +12,17 @@ const DAMAGE_FACTS = SLAYER_FACTS.damage || {};
 /** Правила боя с боссом из справочника: { arrows: 'none'|'ender'|'all', ferocityMult?, daggerFromTier?, timeLimit?, levels, immune?: { тир: сек }, windows?: { тир: { share, sec, cost } }, place?, note, wiki } */
 export const slayerDamageRule = key => DAMAGE_FACTS[key] || null;
 
+/**
+ * Чем игрок бьёт босса слеера: своей ролью (archer, mage), если босс такой урон принимает, иначе ближним боем. Под неё нужны питомцы.
+ * null — обычное снаряжение и питомцы там не действуют (Vampire в Rift) или роль неизвестна (гость).
+ */
+export function slayerRole(key, role) {
+  const d = slayerDamageRule(key);
+  if (!d) return null;
+  const shut = d.daggerFromTier || (role === 'archer' ? d.arrows === 'none' : role === 'mage' && d.ability === 'none' && d.abilityFromTier === 1);
+  return shut ? 'melee' : role || null;
+}
+
 export const SLAYER_BOSSES = {
   zombie: {
     name: 'Revenant Horror', types: ['undead'],

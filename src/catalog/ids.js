@@ -17,6 +17,12 @@ export const shardProduct = card => SHARD_PRODUCTS.get(card.id)
 /** Обратно: карточка осколка по товару Bazaar, если моб в названии карточки зовётся иначе (SHARD_BURNINGSOUL — Inferno Demonlord Shard); иначе null */
 export const shardCard = product => (String(product).startsWith('SHARD_') && MANUAL[product]) || null;
 
+/**
+ * Источник дропа, который не моб, хотя NEU держит его в одной таблице с мобами: 'tree' — Tree Gift за срубленное дерево, 'corpse' — Frozen Corpse в
+ * Glacite Mineshaft, 'gift' — подарок, который дарят другому игроку; null — моб
+ */
+export const lootKind = by => (/_TREE_GIFTS$/.test(by) ? 'tree' : /^SKYBLOCK_CORPSE_/.test(by) ? 'corpse' : /^(WHITE|GREEN|RED|PARTY)_GIFT$/.test(by) ? 'gift' : null);
+
 /** Узел графа для вещи */
 export const itemNode = id => `item:${id}`;
 

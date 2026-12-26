@@ -23,6 +23,20 @@ export function offerTerms(id, npc, node = null) {
   };
 }
 
+/** Событие, вне которого NPC не зовут на Stranded через Island NPCs: Einary — только в Season of Jerry, хотя в Jerry's Workshop стоит весь декабрь */
+export const strandedEvent = npc => NPC[npc]?.strandedEvent || null;
+
+/**
+ * Цена вещи у NPC по списку: где NEU записал её со скидкой или не с теми вещами — из shop-facts.json (coins, inputs), как и в сборке справочника.
+ * @param {{ id: string, count: number }[]} cost цена из рецепта NEU, монеты — SKYBLOCK_COIN
+ */
+export function shopCost(id, npc, cost) {
+  const f = SHOP[`${id}|${npc}`];
+  if (!f || (f.coins == null && !f.inputs)) return cost;
+  const coin = x => x.id === 'SKYBLOCK_COIN', coins = f.coins ?? cost.filter(coin).reduce((n, x) => n + x.count, 0);
+  return [...(coins ? [{ id: 'SKYBLOCK_COIN', count: coins }] : []), ...(f.inputs || cost.filter(x => !coin(x))).map(x => ({ ...x }))];
+}
+
 /**
  * Замок floor:F5 («этаж открыт») требованиями в формате Hypixel — их проверяет calc/item-access.js: Catacombs 14 и пройденный F4.
  * Другие узлы и этаж без фактов — пустой список.

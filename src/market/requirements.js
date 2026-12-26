@@ -44,7 +44,7 @@ export function collectionsFromNeu(items) {
   if (items && typeof items === 'object' && fromNeuMemo.has(items)) return fromNeuMemo.get(items);
   const out = new Map();
   for (const [id, it] of items || []) {
-    if (!/^[A-Z0-9_:]+$/.test(id) || /^(ENCHANTED_|.*_GENERATOR_)/.test(id)) continue;
+    if (!/^[A-Z0-9_:-]+$/.test(id) || /^(ENCHANTED_|.*_GENERATOR_)/.test(id)) continue; // с дефисом — Birch Log (LOG-2), Lapis Lazuli (INK_SACK-4)
     const name = String(it?.name || '').replace(/§./g, '').trim().toLowerCase();
     if (name && !out.has(name)) out.set(name, { id: id.replace(/-(\d+)$/, ':$1'), tiers: [] });
   }

@@ -113,7 +113,7 @@ export function factCard(cat, id, { gameMode, edgeCap = 12 } = {}) {
     L.push(`# ${strip(c.name)}  [${c.id}]  ${c.rarity || ''} · ${c.kind || ''}${c.category ? ` · ${c.category}` : ''}`);
     const st = lb.stage ? `${lb.stage.from || '—'}${lb.stage.to ? ` → ${lb.stage.to}` : ''}` : '—';
     L.push(`Этап: ${st} · ветка: ${(lb.branch || []).join(', ') || '—'}${lb.role?.length ? ` · роль: ${lb.role.join(', ')}` : ''}${lb.keep ? ` · keep: ${lb.keep}` : ''}`);
-    if (lb.path) L.push(`Путь добычи: ${lb.path.how} → ${lb.path.gate}${lb.path.hours ? `, ~${lb.path.hours} ч` : ''}${lb.path.why?.length ? ` (${lb.path.why.join('; ')})` : ''}${lb.prov?.stage ? ` · prov: ${lb.prov.stage}, conf ${lb.conf}` : ''}`);
+    if (lb.path) L.push(`Путь добычи: ${lb.path.how} → ${lb.path.gate}${lb.path.hours >= 0.1 ? `, ~${lb.path.hours} ч` : ''}${lb.path.wait ? `, ждать ~${lb.path.wait.days} дн.` : ''}${lb.path.why?.length ? ` (${lb.path.why.join('; ')})` : ''}${lb.prov?.stage ? ` · prov: ${lb.prov.stage}, conf ${lb.conf}` : ''}`);
     if (c.noSource) L.push(`Нет способа получения: ${c.noSource}`);
     if (c.requires?.length) L.push(`Требования: ${c.requires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);
     if (c.dungeonRequires?.length) L.push(`${DUNGEON_REQ[dungeonReqKind(c)]}: ${c.dungeonRequires.map(r => `${r.text || nameOf(cat, r.node)} [${r.node}]`).join('; ')}`);

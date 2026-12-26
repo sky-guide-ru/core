@@ -33,7 +33,7 @@ export * as maxwell from './analysis/maxwell.js';      // Accessory Bag, Power S
 export * as petScore from './analysis/pet-score.js';   // Pet Score и Taming
 export * as itemUpgrades from './analysis/item-upgrades.js'; // reforges и улучшения вещи
 export * as accUpgrades from './lib/acc-upgrades.js';  // следующие улучшения аксессуаров
-export * as darkAuction from './analysis/dark-auction.js';
+export * as darkAuction from './catalog/auctions.js';
 export * as wealth from './analysis/wealth-data.js';   // таблицы: банк, Bits, Fame, Power Stones
 export * as compare from './compare.js';               // сводка для сравнения игроков
 export * as rift from './rift/index.js';               // Rift: души, Timecharms, Enigma

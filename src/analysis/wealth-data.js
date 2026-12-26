@@ -5,6 +5,7 @@
 // - цены Community Shop в Bits: kr45732/skyblock-plus-data BitPrices.json (июль 2024);
 // - множители Bits за Fame: SkyHanni-REPO constants/FameRank.json;
 // - силы Maxwell: лор Power Stone в NEU items (статы при 250 Accessory Power).
+import { COOKIE_BUFF } from '../catalog/buffs.js';
 
 // Проценты платятся раз в сезон SkyBlock (3 месяца = 31 час), каждая ступень — свой процент на свой кусок баланса.
 // max — потолок баланса счёта, upgradeCoins — примерная стоимость перехода с предыдущего счёта (монеты + предметы по ценам 2021).
@@ -28,7 +29,7 @@ export const SB_DAY = 20 * 60_000;
 export const SB_MONTH = 31 * SB_DAY;
 export const SB_SEASON = 3 * SB_MONTH; // 31 час
 
-export const COOKIE_BITS = 4800; // Bits за одно печенье до множителя Fame
+export const COOKIE_BITS = COOKIE_BUFF.bits; // Bits за одно печенье до множителя Fame (справочник, feature-facts buffs)
 
 export const FAME_RANKS = [
   ['New player', 0, 1.0], ['Settler', 20e3, 1.1], ['Citizen', 80e3, 1.2], ['Contributor', 200e3, 1.3], ['Philanthropist', 400e3, 1.4],

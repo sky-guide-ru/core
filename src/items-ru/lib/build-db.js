@@ -3,7 +3,7 @@
 // словарь ванильных названий Minecraft (en → ru). На выход — объект { items: {id: ItemRu}, lore: {id: string[]} }.
 
 import {
-  RARITY, ITEM_TYPES, CATEGORIES, STATS, SLAYER_REQ, ISLANDS, ENCHANTS_RU,
+  RARITY, ITEM_TYPES, CATEGORIES, STATS, recipeReq, ISLANDS, ENCHANTS_RU,
   WEAPON_TYPES, ARMOR_TYPES, EQUIPMENT_TYPES, TOOL_TYPES, fmtCoins, fmtDuration, intToRoman,
 } from './glossary.js';
 import { wikiDropAmount } from '../../analysis/obtain.js';
@@ -220,12 +220,9 @@ export function buildDatabase(rawItems, { constants = {}, vanillaRu = {}, curate
   };
 
   const reqFromCrafttext = (t, slayerReq) => {
-    if (slayerReq && !t) {
-      const m = /^([A-Z]+)_(\d+)$/.exec(slayerReq);
-      if (m && SLAYER_REQ[m[1]]) return `${SLAYER_REQ[m[1]]} Slayer ${m[2]}`;
-    }
-    if (!t) return null;
-    return t.replace(/^Requires:?\s*/, '').split(/\s*&\s*/).map(s => {
+    const req = recipeReq(t, slayerReq);
+    if (!req) return null;
+    return req.split(/\s*&\s*/).map(s => {
       let m;
       if ((m = /^HotM (\d+)$/.exec(s))) return `Heart of the Mountain ${m[1]}`;
       if ((m = /^HotF (\d+)$/.exec(s))) return `Heart of the Forest ${m[1]}`;

@@ -610,6 +610,9 @@ test('«по силам»: требования вещи и её ингреди�
   assert.equal(eventOf({ where: 'event:traveling_zoo' }), 'Traveling Zoo');
   assert.equal(eventOf({ refs: [{ kind: 'event', id: 'spooky_festival' }] }), 'Spooky Festival');
   assert.equal(eventOf({ where: 'event:dark_auction' }), null);
+  // 10.11.2026 ни одно из них по календарю не идёт, а в реальном декабре открыт Jerry's Workshop — Einary продаёт White Gift Talisman
+  own.now = ic.now = Date.parse('2026-11-10T12:00:00Z');
+  assert.equal(itemPath({ ...own, now: Date.parse('2026-12-20T12:00:00Z') }, 'WHITE_GIFT_TALISMAN', o).ok, true);
   for (const id of ['CANDY_TALISMAN', 'WHITE_GIFT_TALISMAN', 'FRESHLY_BAKED_TALISMAN', 'BEASTMASTER_CREST_COMMON', 'REFINED_MINERAL', 'TIGER;4']) {
     const r = itemPath(own, id, o);
     assert.ok(!r.ok && r.kind === 'event', `${id}: ${JSON.stringify(r)}`);
@@ -745,17 +748,18 @@ test('«как получить»: фразы Hypixel про ступени и �
 test('стиль «покупать»: вещь дороже свободных монет не шаг; иначе цена покупки отдельно от цены шага', async () => {
   const { planView } = await import('../src/plan/view.js');
   const m = ownercatMember();
-  // цель берём из самого плана: первый шаг-вещь направления без цены
-  const base = planView(makeCtx(m, null, null, {}), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => /^item:/.test(s.id));
+  // цель берём из самого плана: первый шаг-вещь направления, которую не крафтят и не продают NPC (их цену план знает и без рынка)
+  const cat = getCatalog(), found = s => /^item:/.test(s.id) && !(cat.items[s.id.slice(5)]?.sources || []).some(x => /^(craft|forge|npc_shop|trade)$/.test(cat.sources[x]?.kind));
+  const base = planView(makeCtx(m, null, null, {}), { focus: 'accessories', style: 'farm', max: 60 }).now.find(found);
   assert.ok(base, 'в Accessories есть шаг-вещь');
   const price = id => (`item:${id}` === base.id ? 19e6 : 0);
   const ctx = liquid => ({ ...makeCtx(m, null, null, {}), liquid, price });
-  const buy = planView(ctx(8e6), { focus: 'accessories', style: 'buy', max: 60 });
+  const buy = planView(ctx(8e6), { focus: 'accessories', style: 'buy', max: 60, allSkipped: true });
   assert.ok(!buy.now.some(s => s.id === base.id), 'при «покупать» дорогой вещи в шагах нет');
   const skip = buy.skipped.find(s => s.id === base.id);
   assert.equal(skip?.kind, 'cost');
   assert.match(skip.reason, /купить — ~19 млн монет/);
-  const near = planView({ ...ctx(8e6), price: id => price(id) && 12.56e6 }, { focus: 'accessories', style: 'buy', max: 60 }).skipped.find(s => s.id === base.id);
+  const near = planView({ ...ctx(8e6), price: id => price(id) && 12.56e6 }, { focus: 'accessories', style: 'buy', max: 60, allSkipped: true }).skipped.find(s => s.id === base.id);
   assert.match(near.reason, /~12,56 млн монет/, 'дробь — с запятой');
   const st = planView(ctx(8e6), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => s.id === base.id);
   assert.ok(st, 'при «фармить» шаг остаётся');
@@ -766,7 +770,8 @@ test('«Путь» по аксессуарам: порядок и цена — �
   const { planView } = await import('../src/plan/index.js');
   const nb = newbieMember(), line = accessoryLines().find(l => l.chain[0] === 'COPPER_TALISMAN').chain;
   const row = (id, at, more = {}) => ({ id, name: id, gain: 8, price: 80_000, fullPrice: 80_000, perMp: 10_000, at, ...more });
-  const acc = { missing: [row(line[1], 'craft'), row('PESTHUNTER_BADGE', 'npc'), row('COIN_TALISMAN', 'npc', { wait: 'только в Spooky Festival' })], steps: [] };
+  // в разделе «Аксессуары» — каждая ступень линии, которая добавит очков (parse/gear.js analyzeAccessories), младшая тоже
+  const acc = { missing: [row(line[0], 'craft', { gain: 3, price: 20_000, fullPrice: 20_000, perMp: 6_667 }), row(line[1], 'craft'), row('PESTHUNTER_BADGE', 'npc'), row('COIN_TALISMAN', 'npc', { wait: 'только в Spooky Festival' })], steps: [] };
   const legacy = [{ id: 'mp-put', title: 'Положи в Accessory Bag', why: 'x', how: ['a'] }, { id: 'mp-cheap', title: 'Докупи', why: 'x', how: ['a'], items: ['PESTHUNTER_BADGE', line[1]] }];
   const view = liquid => planView({ ...makeCtx(nb, acc, null, { price: () => 5e6 }), liquid }, { focus: 'accessories', max: 60, legacy, allSkipped: true });
   const rich = view(200_000), at = id => rich.now.findIndex(s => s.id === `item:${id}`), step = id => rich.now[at(id)];
@@ -774,8 +779,10 @@ test('«Путь» по аксессуарам: порядок и цена — �
   assert.equal(at(line[0]), -1, 'Brass Ring берут сразу — Brass Talisman шагом не нужен');
   assert.equal(step(line[1]).cost, 80_000, 'цена крафта, а не аукциона');
   assert.equal(step(line[1]).why[0].why.replace(/\s/g, ' '), '+8 Accessory Power, ~10 тыс. монет за 1 AP');
-  // у NPC, который сейчас этого не продаёт, цена не его
-  assert.equal(step('COIN_TALISMAN').buyPrice ?? step('COIN_TALISMAN').cost, 5e6);
+  // у NPC, который сейчас этого не продаёт, цена не его, а рыночная; она не по карману — цена материалов: 128 Emerald у NPC по 12 монет
+  const able = view(6e6).now.find(s => s.id === 'item:COIN_TALISMAN');
+  assert.equal(able.buyPrice ?? able.cost, 5e6);
+  assert.equal(step('COIN_TALISMAN').buyPrice ?? step('COIN_TALISMAN').cost, 128 * 12);
   // денег на старшую нет — начинать с младшей
   const poor = view(100);
   assert.ok(poor.now.some(s => s.id === `item:${line[0]}`) && !poor.now.some(s => s.id === `item:${line[1]}`));

@@ -1,8 +1,9 @@
 // Аксессуары и Accessory Power, питомцы, миньоны, коллекции, заработок и план покупок.
-import KEY_PETS from '../../data/key-pets.json' with { type: 'json' };
-import { GEAR_LADDERS as LADDERS, tierGearIds } from '../../../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, tierGearIds, tierSets } from '../../../catalog/gear.js';
 import { tamingCapPlan, RARITIES } from '../../../analysis/pet-score.js';
-import { fmtCoins, fmtNum, plural, prettyId, petName, bestPets, petLevel, petTierIndex, PET_TIER_RU } from '../util.js';
+import { fmtCoins, fmtNum, plural, prettyId, petName, bestPets, petLevel, PET_TIER_RU } from '../util.js';
+import { keyPets } from '../key-pets.js';
+import { petGives, petLabel, petRaise, AT_100 } from '../../../guides/pets.js';
 import { powerChoice, powerGainText, apGain, stonePower } from '../../../calc/power-choice.js';
 import { tuningPoints, tuningSpent } from '../../../calc/stats.js';
 import { tuningPlan, tuningPlanLine, TUNING_SHIFT_GAIN } from '../../../calc/tuning-plan.js';
@@ -16,10 +17,10 @@ import { canSellCopy } from '../../../lib/item-props.js';
 import { collTier } from '../../../collections/index.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { methodTier, expectedPerHour } from '../../../market/methods.js';
-import { placeClosed, sourcesFor, npcMenu } from '../../../catalog/modes.js';
+import { sourcesFor, npcMenu } from '../../../catalog/modes.js';
 // порядок способов без рынка: купить у NPC, скрафтить, Forge, выбить или добыть на своём острове, обменять, остальное
 import { EASE } from '../../../lib/npc-shop.js';
-import { itemPath } from '../../../plan/feasible.js';
+import { itemPath, farmHours } from '../../../plan/feasible.js';
 import { getCatalog } from '../../../plan/catalog-link.js';
 // Какой предмет дать питомцу и где его взять — таблицы гайда Taming (guides/taming.js), а не своя копия
 import { growthBoostFor, petItemFor, petItemInfo, isMax as petAtMax } from '../../../guides/taming.js';
@@ -78,8 +79,12 @@ function noMarketAccessories(ctx, add, acc, mp, nextMs) {
   const all = [...near.values()].map(r => ({ ...r, hint: ctx.obtain(r.id) || { kind: 'other', text: 'добыть самому' } }));
   // рецепт ещё закрыт (коллекция, Slayer) — не «скрафтить сейчас», а отдельной строкой
   const shutRecipe = r => r.hint.kind === 'craft' && r.req;
+  // сначала готовое у NPC, дешёвое за 1 AP; дальше — где меньше часов добычи на 1 AP (Bat Talisman с летучих мышей быстрее, чем скрафтить Anguish
+  // Talisman из фрагментов на десять часов). До трёх минут за 1 AP — одинаково быстро, тогда решает способ
+  const npc = r => r.hint.kind === 'npc', slow = new Map(all.map(r => [r, npc(r) ? 0 : Math.max(0.05, farmHours(ctx, r.id, { market: false, liquid: ctx.liquid || 0 }) / r.gain)]));
   const rows = all.filter(r => !shutRecipe(r))
-    .sort((a, b) => (EASE[a.hint.kind] ?? 9) - (EASE[b.hint.kind] ?? 9) || (a.hint.coins || 0) / a.gain - (b.hint.coins || 0) / b.gain || b.gain - a.gain);
+    .sort((a, b) => Number(npc(b)) - Number(npc(a)) || (a.hint.coins || 0) / a.gain - (b.hint.coins || 0) / b.gain || slow.get(a) - slow.get(b)
+      || (EASE[a.hint.kind] ?? 9) - (EASE[b.hint.kind] ?? 9) || b.gain - a.gain);
   const pick = [];
   let got = 0;
   for (const r of rows) {
@@ -404,37 +409,20 @@ function tuningSteps(ctx, add, mp) {
 export function petRules(ctx, add) {
   const m = ctx.m;
   const best = bestPets(ctx);
-  const sk = k => m.skills?.[k]?.level || 0;
   const active = (m.pets || []).find(p => p.active);
-  const goals = new Set(['combat']);
-  if ((m.dungeons?.catacombs?.level || 0) >= 15) goals.add('dungeons');
-  if (Object.values(m.slayers || {}).some(s => s.level >= 4)) goals.add('slayer');
-  if (m.crimson?.faction) goals.add('crimson');
-  if (sk('farming') >= 30) goals.add('farming');
-  if (sk('mining') >= 30) goals.add('mining');
-  if (sk('fishing') >= 20) goals.add('fishing');
-  if (sk('foraging') < 50) goals.add('foraging');
-  if ((ctx.liquid || 0) >= 1e9 || sk('combat') >= 45) goals.add('late');
+  const { missing, main } = keyPets(ctx), title = type => petName(petLabel(ctx, type)); // имя из игры: T-Rex, а не Tyrannosaurus
 
-  // Недостающие ключевые питомцы
-  const missing = KEY_PETS.pets.filter(p => goals.has(p.when) && !placeClosed(p.place, m.gameMode)).filter(p => {
-    const ok = t => { const have = best.get(t); return have && petTierIndex(have.tier) >= p.tier; };
-    return ![p.type, ...(p.alt || [])].some(ok);
-  });
+  // Недостающие ключевые питомцы: следующий для каждого занятия — тот же, что в гайдах и «Пути»
   if (missing.length) {
-    const rows = missing.map(p => ({ ...p, price: ctx.price(tx`${p.type};${p.tier}`) }));
-    rows.sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
+    const rows = [...missing].sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
     add({
       id: 'pets-missing', cat: 'Питомцы', priority: 60, effort: ctx.market ? 'монеты' : 'нужно добыть',
       title: ru`Недостающие ключевые питомцы: ${rows.length}`,
-      why: 'Под каждое занятие есть питомец, который даёт заметный прирост. Ниже — те, которых у тебя нет или которые ниже нужной редкости.',
-      how: rows.map(p => {
-        const hint = !ctx.market && ctx.obtain(tx`${p.type};${p.tier}`);
-        return tx`${petName(prettyId(p.type))} (${PET_TIER_RU[p.tier]}) — ${p.role}: ${p.why}${ctx.market ? (p.price ? tx`, ~${fmtCoins(p.price)}` : '') : hint && hint.kind !== 'other' ? ru`; где взять: ${hint.text}` : ''}`;
-      }),
-      items: rows.map(p => tx`${p.type};${p.tier}`),
+      why: 'Под каждое занятие есть питомец, который даёт заметный прирост. Ниже — следующий для каждого твоего занятия, как в гайдах.',
+      how: [...rows.map(r => tx`${title(r.type)} (${PET_TIER_RU[r.tier]}) — ${r.uses.join(', ')}. ${petGives(r, false)}${r.own ? tx` У тебя ${petRaise(r)}.` : ''}${ctx.market && r.price ? ru` На аукционе ~${fmtCoins(r.price)}.` : ru` Где взять: ${r.how}.`}`), AT_100],
+      items: rows.map(r => tx`${r.type};${r.tier}`),
       // Цена самого дешёвого из списка: если не по карману даже он, шаг уходит вниз как покупка «накопить»
-      cost: rows[0]?.price || undefined,
+      cost: rows[0].price || undefined,
       link: 'pets',
     });
   }
@@ -446,7 +434,7 @@ export function petRules(ctx, add) {
     const plan = tamingCapPlan({ tamingCap: m.tamingCap || 50, sacrificed: m.tamingSacrificedTypes || [], pets: m.pets || [], price: ctx.price, gameMode: m.gameMode, cat });
     const reach = plan.reach ?? plan.left;
     const george = npcMenu('GEORGE_NPC', m.gameMode, cat);
-    const line = c => ru`${petName(prettyId(c.type))} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : c.closed ? ru` — в режиме ${ctx.mode.label} не добыть` : ctx.market && c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
+    const line = c => ru`${title(c.type)} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : c.closed ? ru` — в режиме ${ctx.mode.label} не добыть` : ctx.market && c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
     if (reach > 0) add({
       // Сдать 10 питомцев — дорого; пока Taming далеко от капа, это последнее, о чём стоит думать
       id: 'pets-taming-cap', cat: 'Питомцы', priority: (m.skills?.taming?.level || 0) >= (m.tamingCap || 50) - 5 ? 66 : 15, effort: 'монеты',
@@ -494,7 +482,7 @@ export function petRules(ctx, add) {
       const skill = info.skill && info.skill !== 'ALL' ? info.skill[0] + info.skill.slice(1).toLowerCase() : null;
       add({
         id: 'pets-held-item', cat: coins || alsoNpc ? 'Быстрые победы' : 'Питомцы', priority: 72, effort: coins || alsoNpc ? 'минуты' : market ? 'монеты' : 'нужно добыть',
-        title: ru`Дай активному питомцу (${petName(prettyId(active.type))}) ${ctx.name(pick)}`,
+        title: ru`Дай активному питомцу (${title(active.type)}) ${ctx.name(pick)}`,
         why: growing
           ? ru`+${info.pct} Pet Growth: +${info.pct}% опыта питомцу ${skill ? ru`от ${skill}` : 'от всех скиллов'}. Пустой слот — потерянный бонус.`
           : ru`${info.what[0].toUpperCase() + info.what.slice(1)}. Питомец уже на максимуме, поэтому предмет не на опыт, а под занятие.`,
@@ -507,13 +495,13 @@ export function petRules(ctx, add) {
 
   // Pet Score: уникальные типы
   const lvl100 = [...best.values()].filter(p => petLevel(ctx, p) >= 100).length;
-  const lowLeg = [...best.values()].filter(p => petTierIndex(p.tier) >= 4 && petLevel(ctx, p) < 100 && goals.has(KEY_PETS.pets.find(k => k.type === p.type)?.when));
-  if (lowLeg.length) {
+  const low = main.map(r => r.own).filter(p => petLevel(ctx, p) < 100);
+  if (low.length) {
     add({
       id: 'pets-level', cat: 'Питомцы', priority: 40, effort: 'часы',
-      title: ru`Докачай важных легендарных питомцев до 100: ${lowLeg.length} шт.`,
+      title: ru`Докачай главных питомцев до 100: ${low.length} шт.`,
       why: ru`Питомец даёт полный бонус только на 100 уровне. Сейчас на 100 уровне: ${lvl100} из ${best.size} типов.`,
-      how: lowLeg.slice(0, 8).map(p => ru`${petName(prettyId(p.type))} — ${petLevel(ctx, p)} ур.`).concat(['Качай на основном занятии; питомец в слоте Exp Share (/pets) получает часть опыта, предмет Exp Share добавляет +15%']),
+      how: low.slice(0, 8).map(p => ru`${title(p.type)} — ${petLevel(ctx, p)} ур.`).concat(['Качай на основном занятии; питомец в слоте Exp Share (/pets) получает часть опыта, предмет Exp Share добавляет +15%']),
       link: 'pets',
     });
   }
@@ -625,7 +613,7 @@ export function moneyRules(ctx, add) {
   const gearIds = new Set(), gearPrefixes = [];
   for (const l of LADDERS.ladders) for (const t of l.tiers) {
     for (const id of tierGearIds(t)) gearIds.add(id);
-    for (const set of [t.set, ...(t.altSets || [])].filter(Boolean)) gearPrefixes.push(set + '_');
+    for (const set of tierSets(t)) gearPrefixes.push(set + '_');
     for (const f of l.families || []) gearPrefixes.push(tx`${t.prefix || ''}${f}_`);
   }
   const isGear = id => gearIds.has(id) || gearPrefixes.some(p => id.startsWith(p));

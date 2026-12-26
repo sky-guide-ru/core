@@ -129,7 +129,7 @@ test('рыбалка: «Довести сетап» — reforge, чары удо
   assert.equal(pets.view.goals.find(g => g.key === 'sc').pick.type, 'AMMONITE');
   assert.deepEqual(pets.view.goals.find(g => g.key === 'sc').path.map(x => x.state), ['past', 'have']);
   const armor = g.sections.find(x => x.title === 'Броня');
-  assert.ok(armor.view.slots.length === 2);
+  assert.deepEqual(armor.view.slots.map(x => x.key), ['armor'], 'броня одна и для воды, и для лавы: Sea Creature Chance от них не зависит');
   assert.ok(g.next.some(n => /на Pitchin'/.test(n.title)), 'шаг: перековать удочку');
 });
 

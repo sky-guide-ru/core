@@ -1,9 +1,16 @@
 {
- "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
+ "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; days — сколько дней ждать или копить без игры (новые мэры); also — способ показать и тогда, когда у вещи есть другой (крафт Inferno Vertex есть, но берут её у миньонов); gift — первую такую вещь дарят, дальше её продают (забрал ли игрок свою, по профилю не видно); island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
  "KUUDRA_TEETH": {
   "stage": "mid",
   "hours": 0.25,
   "how": "Kuudra: платный сундук, 1 шт. уже с Basic (вики)"
+ },
+ "HEAVY_PEARL": {
+  "stage": "mid",
+  "hours": 0.03,
+  "how": "The Matriarch на Crimson Isle: 3 шт. в реальные сутки, Matriarch's Perfume даёт ещё по 3, до 4 раз в сутки",
+  "also": true,
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Heavy_Pearl и https://hypixelskyblock.minecraft.wiki/w/The_Matriarch (сверено 2026-12-26). Часы — один короткий заход на 3 жемчужины; сколько их выходит в сутки — feature-facts.json matriarch"
  },
  "/^ARMOR_OF_MAGMA_/": {
   "none": "legacy",
@@ -150,6 +157,46 @@
  "NIGHTMARE_NULLIFIER": {
   "stage": "early",
   "how": "задание Bednom"
+ },
+ "RUNEBOOK": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Runes и https://hypixelskyblock.minecraft.wiki/w/Runebook (25.12.2026): Runic бывает 0,5% мобов, Runebook падает с него в 0,1%, Magic Find не действует. Часы — 200 000 мобов в темпе обычных мобов (stage.js MOB_HOURS)",
+  "stage": "mid",
+  "hours": 200,
+  "how": "Runic Mobs: таких 0,5% мобов, шанс с каждого 0,1%"
+ },
+ "BUCKET_OF_DYE": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Bucket_of_Dye и https://hypixelskyblock.minecraft.wiki/w/Dyes (25.12.2026): Vincent берёт любую Dye, кроме купленных у Taylor и на Fire Sale. Часы — Necron Dye, 0,04% с Bedrock Chest в M7",
+  "stage": "endgame",
+  "hours": 300,
+  "how": "Vincent меняет на неё любую Dye, кроме купленных у Taylor и на Fire Sale. С дропа они очень редкие: Necron Dye — 0,04% с Bedrock Chest в M7"
+ },
+ "KUUDRA_FOLLOWER_RELIC": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Kuudra_Follower_Relic и https://hypixelskyblock.minecraft.wiki/w/Kuudra_Teeth_Plaque (25.12.2026). Часы — квест на сет и Plaque, оценка",
+  "stage": "endgame",
+  "hours": 3,
+  "how": "Kuudra Gatekeeper поднимает Kuudra Follower Artifact: нужны весь сет Kuudra Follower и Kuudra Teeth Plaque, а для неё — Kuudra Pet 100 уровня",
+  "inputs": [
+   {
+    "id": "KUUDRA_FOLLOWER_ARTIFACT",
+    "count": 1
+   }
+  ]
+ },
+ "VOTER_BADGE_VIP": {
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Garden_Visitors → Mayor (25.12.2026): награда за 3-го, 5-го и 8-го разного мэра. Мэра выбирают раз в год SkyBlock (124 часа) — меньше чем за 10, 20 и 36 дней не выйдет",
+  "stage": "early",
+  "days": 10,
+  "how": "Garden: принять предложения 3 разных мэров, мэр меняется раз в 5 дней"
+ },
+ "VOTER_BADGE_ELITE": {
+  "stage": "mid",
+  "days": 20,
+  "how": "Garden: принять предложения 5 разных мэров, мэр меняется раз в 5 дней"
+ },
+ "VOTER_BADGE_SUPREME": {
+  "stage": "mid",
+  "days": 36,
+  "how": "Garden: принять предложения 8 разных мэров, мэр меняется раз в 5 дней"
  },
  "/^(BROKEN|CRACKED)_PIGGY_BANK$/": {
   "stage": "novice",
@@ -515,10 +562,20 @@
   "hoursWhy": "5 000 очков коллекции: ~1 000 заходов Infernal (темп заходов — feature-facts paces)",
   "how": "Enriched Kuudra Chunk из коллекции Kuudra V"
  },
- "/^(JELLYFISH|PARROT|TURTLE);3$/": {
+ "JELLYFISH;3": {
   "stage": "late",
   "hours": 2,
   "how": "Dark Auction, ставка от 10M"
+ },
+ "PARROT;3": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dark Auction, ставка от 1M"
+ },
+ "TURTLE;3": {
+  "stage": "late",
+  "hours": 2,
+  "how": "Dark Auction, ставка от 500k"
  },
  "GOLEM;3": {
   "stage": "mid",
@@ -720,7 +777,7 @@
   "hours": 5,
   "how": "Draconic Altar: ~10,8% за пожертвованную Dragon Armor"
  },
- "/^[A-Z]+_FOSSIL$/": {
+ "/^(?!CLAW_)[A-Z]+_FOSSIL$/": {
   "stage": "late",
   "hours": 5,
   "how": "Glacite Mineshafts: Fossil Excavator"
@@ -734,7 +791,13 @@
  "PRE_DIGESTION_FISH": {
   "stage": "mid",
   "hours": 1,
-  "how": "Rift: Tasty Cat Food для Siamese Lynx"
+  "how": "Rift: Tasty Cat Food для Siamese Lynx",
+  "inputs": [
+   {
+    "id": "DEAD_CAT_FOOD",
+    "count": 1
+   }
+  ]
  },
  "/^CENTURY_(RING|ARTIFACT)$/": {
   "none": "limited",
@@ -744,6 +807,18 @@
   "stage": "late",
   "hours": 1,
   "how": "Inferno Minion на Hypergolic-топливе: 1 шт., когда топливо кончается"
+ },
+ "INFERNO_VERTEX": {
+  "stage": "late",
+  "hours": 4.4,
+  "how": "Inferno Minion с Hypergolic: 1 на 5 950 урожаев",
+  "also": true,
+  "$src": "вики Inferno_Minion (Drops: 1 к 5 950 с Hypergolic Gabagool; «задумано по паре штук в день» у полного набора миньонов, с 0.19.5 — в 2,8 раза чаще) и Inferno_Vertex (сверено 2026-12-25). Часы — той же мерой, что Chili Pepper: 1 к 136 — 0,1 часа"
+ },
+ "INFERNO_APEX": {
+  "how": "Inferno Minion с Hypergolic: 1 на 1 309 091 урожай, Minion X и XI делают сразу 2",
+  "also": true,
+  "$src": "вики Inferno_Minion (Drops, Apex Minion) и Inferno_Apex (сверено 2026-12-25). Крафт из 64 Inferno Vertex быстрее, поэтому этап и часы — по крафту"
  },
  "PHOENIX;7": {
   "stage": "endgame",
@@ -763,11 +838,6 @@
   "stage": "endgame",
   "hours": 0,
   "how": "рецепт — награда за 1 000 побед над боссом этажа"
- },
- "/^(BURSTFIRE|BURSTMAW)_DAGGER$/": {
-  "stage": "late",
-  "hours": 0,
-  "how": "Blaze Slayer 4: Kindlebane из Gold Magmafish, Mawdredge из Enchanted Sulphur Cube"
  },
  "DEAD_PLANT": {
   "stage": "mid",
@@ -843,9 +913,15 @@
   "how": "Garden: редкий посетитель Spaceman"
  },
  "/^SALMON_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/": {
-  "stage": "early",
-  "hours": 1,
-  "how": "крафт из Enchanted Raw Salmon (Raw Salmon VI)"
+  "none": "legacy",
+  "how": "прежний Salmon Armor (Epic): с 29.11.2020 крафтят другой, Rare",
+  "$src": "вики Salmon_Armor (History: 29.11.2020 — новый рецепт и редкость Rare, прежние части больше не получить; нынешние id — SALMON_HELMET_NEW…), сверено 26.12.2026"
+ },
+ "STARTER_LAVA_ROD": {
+  "how": "Odger на Crimson Isle даёт первую удочку бесплатно, новую продаёт за 10 000 монет",
+  "also": true,
+  "gift": true,
+  "$src": "вики Starter_Lava_Rod (Obtaining: при первом разговоре — бесплатно; магазин Odger — 10 000 монет), сверено 26.12.2026"
  },
  "/^(CASHMERE_JACKET|OXFORD_SHOES|SATIN_TROUSERS|VELVET_TOP_HAT)$/": {
   "stage": "mid",
@@ -1081,7 +1157,7 @@
  "DEAD_CAT_FOOD": {
   "stage": "mid",
   "hours": 1,
-  "how": "Rift: Barrier Street"
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 60"
  },
  "/^(COAL|IRON|GOLD)_ORE$/": {
   "stage": "novice",
@@ -1131,11 +1207,6 @@
   "stage": "late",
   "hours": 2,
   "how": "Dark Auction: Eccentric Painting Bundle от 20M"
- },
- "PRECIOUS_PEARL": {
-  "stage": "late",
-  "hours": 30,
-  "how": "Crystal Nucleus: ~1 на 610 наград"
  },
  "ROCK_CANDY": {
   "stage": "early",
@@ -1443,7 +1514,8 @@
  "RUSTY_SHIP_ENGINE": {
   "stage": "novice",
   "hours": 0.3,
-  "how": "Fisherman's Hut: улов во время задания Fisherman Gerald"
+  "how": "Fishing Outpost (Hub): дают за все Chapters",
+  "$src": "вики Rusty_Ship_Engine (Obtaining; History 0.28: раньше — задание Fisherman Gerald), сверено 26.12.2026"
  },
  "MOBY_DUCK_COLLECTOR_EDITION": {
   "stage": "mid",
@@ -1637,17 +1709,17 @@
  "PLACEABLE_FAIRY_SOUL_RIFT": {
   "stage": "late",
   "hours": 2,
-  "how": "Rift, Barrier Street: ставка, побеждают лучшие 25"
+  "how": "Rift, Barrier Street: ставка, побеждают лучшие 15"
  },
  "ECCENTRIC_PAINTING_BUNDLE": {
   "stage": "late",
   "hours": 4,
-  "how": "Dark Auction, 4,87% в раундах 1, 3, 4"
+  "how": "Dark Auction, ставка от 20M"
  },
  "SIRIUS_PERSONAL_PHONE_NUMBER": {
   "stage": "late",
   "hours": 4,
-  "how": "Dark Auction, раунды 1, 3, 4"
+  "how": "Dark Auction, ставка от 1M"
  },
  "DEFUSE_KIT": {
   "stage": "early",

@@ -18,7 +18,6 @@
  "Звёзды за эту эссенцию ставятся на {0} {1} (по NEU).": "Stars for this essence go on {0} {1} (per NEU).",
  "Звёзд за эту эссенцию нет.": "There are no stars for this essence.",
  "Перки за {0} Essence": "{0} Essence perks",
- "Цены уровней — по NEU. Описание дано, где эффект ясен; точные проценты — в меню перка в игре.": "Level prices are from NEU. Descriptions are given where the effect is clear; exact percentages are in the perk menu in the game.",
  "Перк": "Perk",
  "До конца": "To max",
  "куплен": "bought",
@@ -38,7 +37,6 @@
  "Статы навсегда и везде: {0}. Wither Essence дают сундуки поздних данжей.": "Permanent stats everywhere: {0}. Wither Essence comes from late dungeon chests.",
  "{0} {1} эссенции на {2}, перков прокачано {3} из {4}": "{0} {1} of essence worth {2}, {3} of {4} perks maxed",
  "Essence пока нет: первые дадут данжи и Crystal Hollows": "No essence yet: the first will come from dungeons and the Crystal Hollows",
- "Второе применение — магазины Essence (Essence Shop): перки, которые покупаются один раз и действуют навсегда. Самые полезные — Forbidden-перки за Wither Essence: статы везде, не только в данже.": "The second use is Essence shops (Essence Shop): perks bought once that last forever. The most useful are the Forbidden perks for Wither Essence: stats everywhere, not just in dungeons.",
  "Звёзды ставят в меню Essence Crafting (NPC Malik). Звёзды остаются на предмете: продаёшь предмет — Essence уходит вместе с ним (и предмет со звёздами стоит дороже).": "Stars are added in the Essence Crafting menu (NPC Malik). Stars stay on the item: sell the item and the Essence goes with it (and a starred item costs more).",
  "Essence в цифрах": "Essence in numbers",
  "Что такое Essence": "What Essence is",
@@ -50,12 +48,13 @@
  "Сколько Essence лежит в сундуке награды: от дешёвого сундука до самого дорогого. Данные справочника.": "How much Essence a reward chest holds: from the cheapest chest to the most expensive. Item database data.",
  "Звёзды за эту Essence ставятся на {0} {1} (по NEU).": "Stars for this Essence go on {0} {1} (per NEU).",
  "Звёзд за эту Essence нет.": "No stars use this Essence.",
- "Перк покупается один раз и действует навсегда. Цены уровней — из данных игры.": "A perk is bought once and lasts forever. Level prices come from game data.",
  "Твои предметы, у которых звёзд меньше максимума. Подсвечены те, на следующую звезду которых Essence уже хватает.": "Your items with fewer stars than the maximum. Highlighted ones already have enough Essence for the next star.",
  "{0} {1} Essence на {2}, перков прокачано {3} из {4}": "{0} {1} of Essence worth {2}, {3} of {4} perks leveled",
  "{0} Essence: возьми {1}": "{0} Essence: take {1}",
  "{0}. Есть {1}{2}.": "{0}. You have {1}{2}.",
  ", хватит ещё на {0}": ", enough for {0} more",
  "; по карману ещё {0} {1}": "; {0} more {1} affordable",
- "На Bazaar Essence покупается только с Catacombs 20. Исключения — Forest и Fossil Essence: их можно купить сразу.": "Essence can be bought on the Bazaar only from Catacombs 20. The exceptions are Forest and Fossil Essence: they can be bought right away."
+ "На Bazaar Essence покупается только с Catacombs 20. Исключения — Forest и Fossil Essence: их можно купить сразу.": "Essence can be bought on the Bazaar only from Catacombs 20. The exceptions are Forest and Fossil Essence: they can be bought right away.",
+ "Второе применение — магазины Essence (Essence Shop): перки, которые покупаются один раз и действуют навсегда. Какой нужнее, зависит от занятия: шахтёру — Eager Miner и Rhinestone Infusion, лесорубу — Lumberjack, в Dungeons — статы за Undead Essence. Forbidden-перки за Wither Essence дают статы везде, но понемногу.": "The second use is Essence shops (Essence Shop): perks bought once that last forever. Which one matters depends on what you do: Eager Miner and Rhinestone Infusion for miners, Lumberjack for foragers, stats for Undead Essence in Dungeons. The Forbidden perks for Wither Essence give stats everywhere, but only a little.",
+ "Перк покупается один раз и действует навсегда. Цены уровней — из данных игры, что даёт перк — вики.": "A perk is bought once and lasts forever. Level prices come from game data, what each perk gives from the wiki."
 }

@@ -12,6 +12,7 @@ import { GEAR_LADDERS as LADDERS } from '../catalog/gear.js';
 import { hotfLevel } from '../parse/leveling.js';
 import { gardenLevel } from '../calc/garden-level.js';
 import { TROPHY_INFO } from '../guides/trophy-data.js';
+import { RARITY } from '../guides/pets.js';
 import { ownsItem } from '../advisor/lib/util.js';
 import { ladderState, classLadder } from '../advisor/lib/rules/gear.js';
 import { getCatalog } from './catalog-link.js';
@@ -90,7 +91,7 @@ export function checkDone(ctx, c, id) {
   if (c.skill) return num(m.skills?.[c.skill[0]]?.level) >= c.skill[1];
   if (c.museum) return num(m.museum?.count) > 0;                       // Museum: есть хотя бы одно пожертвование
   if (c.bestiary != null) return num(m.bestiaryMilestone) >= c.bestiary; // Bestiary: забранная веха
-  if (c.garden === 'started') return num(m.garden?.experience) > 0 || num(m.garden?.unlockedPlots) > 0;
+  if (c.garden === 'started') return num(m.garden?.experience) > 0 || num(m.garden?.unlockedPlots) > 0 || num(m.garden?.copper) > 0;
   if (c.gardenPlots != null) return num(m.garden?.unlockedPlots) >= c.gardenPlots;
   if (c.crystals) return num(m.mining?.nucleusRuns) > 0 || Object.values(m.mining?.crystals || {}).some(x => num(x.found) > 0); // заход в Crystal Hollows
   if (c.kills) { const k = m.fishing?.kills || {}; return Object.keys(k).some(n => c.kills.some(p => n.startsWith(p)) && num(k[n]) > 0); }
@@ -103,10 +104,17 @@ export function checkDone(ctx, c, id) {
   if (c.rift === 'cloak') return !!m.rift?.boughtCloak;
   if (c.essencePerks) return c.essencePerks.some(k => num(m.perks?.[k]) > 0); // куплен хотя бы один перк магазина
   if (c.event) return false; // событие по профилю не видно: цель-источник, в маршрут не берётся
-  if (c.pet) return (m.pets || []).some(p => p?.type === c.pet); // питомец этого вида есть, любой редкости
+  if (c.pet) return (m.pets || []).some(p => p?.type === c.pet && RARITY.indexOf(p.tier) >= (c.petTier || 0)); // питомец этого вида и нужной редкости (как в гайдах: Rare Enderman ещё поднимают до Epic)
   if (c.bestiaryKill) { const re = new RegExp(c.bestiaryKill[0]), ex = c.bestiaryKill[1] ? new RegExp(c.bestiaryKill[1]) : null; return Object.entries(m.bestiaryKills || {}).some(([k, v]) => re.test(k) && !(ex && ex.test(k)) && num(v) > 0); } // убийства по Bestiary (драконы)
   return false;
 }
+
+// Проверки по вещам игрока. Inventory API выключен — есть ли у него вещь, не видно: «нет» значит «не знаем», а не «ещё не взял» (kind 'untracked'),
+// и в маршрут такая цель не идёт. Иначе «Путь» звал бы покупать весь Accessory Bag и оружие, которые у игрока, может быть, давно есть
+const BY_ITEMS = ['owned', 'ladder', 'ladderTier', 'classSet'];
+// Уровень и участки Garden приходят отдельным ответом Hypixel: не пришёл, а Copper в профиле есть — Garden открыт, но уровень не виден
+const gardenUnseen = m => m?.garden?.experience == null && num(m?.garden?.copper) > 0;
+const unseen = (ctx, c) => (!!ctx.m?.inv?.apiDisabled && BY_ITEMS.some(k => c[k])) || ((c.gardenLevel != null || c.gardenPlots != null) && gardenUnseen(ctx.m)) || !!c.any?.some(x => unseen(ctx, x));
 
 /**
  * Состояние узла по профилю.
@@ -118,8 +126,9 @@ export function stateOf(ctx, id) {
   const p = String(id).split(':');
   const counter = (kind, have, need) => ({ done: have >= need, have, need, kind });
   const flag = (kind, done) => ({ done: !!done, have: null, need: null, kind });
+  const goal = (c, kind = 'milestone') => { const done = checkDone(ctx, c, id); return flag(!done && unseen(ctx, c) ? 'untracked' : kind, done); };
   switch (p[0]) {
-    case 'skill': if (MILESTONES[id]?.check && !MILESTONES[id].check.skill) return flag('milestone', checkDone(ctx, MILESTONES[id].check, id)); return counter('skill', num(m.skills?.[p[1]]?.level), num(p[2]));
+    case 'skill': if (MILESTONES[id]?.check && !MILESTONES[id].check.skill) return goal(MILESTONES[id].check); return counter('skill', num(m.skills?.[p[1]]?.level), num(p[2]));
     case 'catacombs': return counter('catacombs', num(m.dungeons?.catacombs?.level), num(p[1]));
     case 'floor': {
       const master = p[1][0] === 'M';
@@ -142,7 +151,7 @@ export function stateOf(ctx, id) {
     case 'money': return counter('money', num(ctx.liquid), num(p[1]));
     case 'island': {
       const ms = MILESTONES[id];
-      if (ms?.check && !ms.check.conds) return flag('milestone', checkDone(ctx, ms.check, id)); // у острова-цели своя проверка (Garden, Dragons…)
+      if (ms?.check && !ms.check.conds) return goal(ms.check); // у острова-цели своя проверка (Garden, Dragons…)
       const req = requirementOf(id);
       return flag('island', !req || req.needs.every(n => needDone(ctx, n)));
     }
@@ -164,9 +173,9 @@ export function stateOf(ctx, id) {
       return flag('unknown', false);
     }
     case 'item': { // вещь справочника: у цели (ступень лестницы, линия аксессуара) своя проверка; таймчарм Rift — по Gallery, остальное — в инвентаре/хранилищах
-      if (MILESTONES[id]?.check) return flag('milestone', checkDone(ctx, MILESTONES[id].check, id));
+      if (MILESTONES[id]?.check) return goal(MILESTONES[id].check);
       const t = /^RIFT_TROPHY_(\w+)$/.exec(p[1]);
-      return flag('item', checkDone(ctx, t ? { riftCharm: t[1].toLowerCase() } : { owned: [p[1]] }, id));
+      return goal(t ? { riftCharm: t[1].toLowerCase() } : { owned: [p[1]] }, 'item');
     }
     case 'rift_zone': return flag('rift_zone', checkDone(ctx, { riftArea: p[1] }, id)); // зона посещена
     case 'crimson': return flag('faction', !!m.crimson?.faction); // выбрана фракция Crimson Isle
@@ -184,7 +193,7 @@ export function stateOf(ctx, id) {
     case 'ms': {
       const ms = MILESTONES[id];
       if (!ms?.check) return flag('untracked', false); // выполненность по профилю не видна
-      return flag('milestone', checkDone(ctx, ms.check, id));
+      return goal(ms.check);
     }
     default: return flag('unknown', false);
   }

@@ -1,25 +1,24 @@
 // Линейки улучшений аксессуаров и аксессуары без рекомба. Чистые функции, без загрузки NEU.
+import { ACCESSORY_BAG } from '../catalog/accessory-bag.js';
 
 // Линейки улучшений аксессуаров: { младший: [все старшие] }. В NEU (misc.talisman_upgrades) у новых линеек
 // бывают дыры: например, PESTHUNTER_BADGE → [RING, ARTIFACT, RELIC], но ключа PESTHUNTER_ARTIFACT → [RELIC] нет,
 // и Relic не «закрывал» Artifact. Поэтому достраиваем: список старших в строке идёт по возрастанию
 // (каждый следующий старше предыдущего), плюс транзитивное замыкание. Списки «цветов» одного предмета
 // (Abicase, шляпы) взаимные — их порядок не трогаем.
-// Дыры в NEU, которые buildUpgrades не достроит (у младшей ступени нет своего ключа вовсе). Проверено 09.12.2026
-// перебором всех имён X_RING/X_ARTIFACT/X_RELIC против базы: дыры три: Haste Talisman → Ring → Artifact, Wolf Ring → Artifact (в NEU Wolf кончается на Ring) и вся линейка Fish Affinity
-// (Talisman → Ring → Artifact → Relic → Heirloom, 0.28; в NEU ни одной связи; порядок по редкости и Accessory Power 3/5/8/12/16).
-export const UPGRADE_GAPS = { HASTE_TALISMAN: ['HASTE_RING', 'HASTE_ARTIFACT'], WOLF_RING: ['WOLF_ARTIFACT'],
-  FISH_AFFINITY_TALISMAN: ['FISH_AFFINITY_RING', 'FISH_AFFINITY_ARTIFACT', 'FISH_AFFINITY_RELIC', 'FISH_AFFINITY_HEIRLOOM'],
-  FISH_AFFINITY_RING: ['FISH_AFFINITY_ARTIFACT', 'FISH_AFFINITY_RELIC', 'FISH_AFFINITY_HEIRLOOM'],
-  FISH_AFFINITY_ARTIFACT: ['FISH_AFFINITY_RELIC', 'FISH_AFFINITY_HEIRLOOM'],
-  FISH_AFFINITY_RELIC: ['FISH_AFFINITY_HEIRLOOM'],
-};
+// Чего в NEU нет вовсе (Haste Talisman, Wolf Artifact, вся линейка Fish Affinity) или стоит не в том порядке (Powder of the People) —
+// в справочнике: catalog/data/feature-facts.json → accessoryBag.lines.
 
-/** Дополняет misc.talisman_upgrades недостающими линейками (на месте, без перезаписи того, что есть в NEU). */
+/** Дополняет misc.talisman_upgrades линейками справочника на месте: нет ключа — добавляет, ступени не по порядку — исправляет, остальное из NEU не трогает. */
 export function patchTalismanUpgrades(misc) {
   if (!misc) return misc;
   const t = misc.talisman_upgrades || (misc.talisman_upgrades = {});
-  for (const [low, highs] of Object.entries(UPGRADE_GAPS)) if (!t[low]) t[low] = [...highs];
+  for (const line of ACCESSORY_BAG.lines) line.forEach((low, i) => {
+    const above = line.slice(i + 1), has = (t[low] || []).filter(id => line.includes(id));
+    if (t[low] && has.join() === above.filter(id => has.includes(id)).join()) return;
+    const next = [...above, ...(t[low] || []).filter(id => !line.includes(id))];
+    if (next.length) t[low] = next; else delete t[low];
+  });
   return misc;
 }
 

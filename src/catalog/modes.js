@@ -110,7 +110,12 @@ export function sourceOpen(s, cat, gameMode) {
   const w = s.where ? String(s.where) : '';
   if (s.kind === 'lore') { const pl = ACCESS.lore?.[w]; return !pl || !placeClosed(pl, gameMode); }
   if (s.kind === 'obtainment' && s.text) {
-    for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) if (k[0] !== '$' && s.text.includes(k) && placeClosed(pl, gameMode)) return false;
+    // место — то, что названо первым
+    let at = Infinity, place = null;
+    for (const [k, pl] of Object.entries(ACCESS.obtainText || {})) { const i = k[0] === '$' ? -1 : s.text.indexOf(k); if (i >= 0 && i < at) { at = i; place = pl; } }
+    if (place && placeClosed(place, gameMode)) return false;
+    // вещь отдаёт сам NPC (Vincent, Jake), а до него в этом режиме не дойти
+    if ((s.refs || []).some(r => r.kind === 'npc' && placeClosed(`npc:${String(r.id).toUpperCase()}_NPC`, gameMode, cat))) return false;
   }
   if (w.startsWith('event:')) return !placeClosed(w, gameMode);
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
@@ -199,7 +204,7 @@ export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop
 export function sourcesFor(id0, cat, gameMode, seen = new Set()) {
   const m = profileMode(gameMode);
   const id = catKey(id0, cat);
-  const card = cat.items[id];
+  const card = cat?.items?.[id]; // справочник ещё не загружен — способов не знаем
   if (!card) return { mode: m.id, market: m.market, sources: [], closed: 0, unsure: 0, obtainable: false };
   // modes у способа — только эти режимы (дроп мобов Stranded: modes ['island'])
   const own = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
@@ -280,7 +285,7 @@ const EVENT_TEXT = [
   [/Traveling Zoo/i, 'Traveling Zoo'], [/Year of the|Anniversary|Hoppity'?s Hunt/i, 'событие года'],
 ];
 const EVENT_ID = { traveling_zoo: 'Traveling Zoo', spooky_festival: 'Spooky Festival', spooky: 'Spooky Festival', grand_feast: 'Grand Feast', hoppity: "Hoppity's Hunt", fishing_festival: 'Fishing Festival', mining_fiesta: 'Mining Fiesta', diana: 'Mythological Ritual', jerry: 'Season of Jerry', winter: 'Season of Jerry',
-  new_year_celebration: 'New Year Celebration', jerry_workshop: "Jerry's Workshop", december: 'December', stock_exchange: 'Stock Exchange у мэра Diaz' };
+  new_year_celebration: 'New Year Celebration', jerry_workshop: "Jerry's Workshop", season_of_jerry: 'Season of Jerry', december: 'December', stock_exchange: 'Stock Exchange у мэра Diaz' };
 /** Название события по id справочника (where event:*) */
 export const eventName = id => EVENT_ID[id] || String(id).replace(/_/g, ' ').replace(/(^| )\w/g, c => c.toUpperCase());
 /** Подпись «когда это бывает»: «только в Spooky Festival» */

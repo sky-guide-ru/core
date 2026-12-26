@@ -1,22 +1,14 @@
 // Данные гайда по Foraging (Galatea). Источник — NEU-REPO (предметы, рецепты, лор, магазины NPC),
 // сверено 2026-11-23 для патча 0.27.x. Официальная вики не обновляется с июля 2026, поэтому всё,
 // что можно, берём из NEU: имена, требования, статы, шансы дропа из Tree Gifts, цены магазинов.
+import { GEAR_LADDERS } from '../catalog/gear.js';
 
-// Топоры Galatea по возрастанию. frenzy — способность «Frenzy»: +1 Sweep за N брёвен на Galatea, до max.
-export const AXES = [
-  { id: 'FIG_AXE', req: 12, sweep: 15, fortune: 20, frenzy: [2_000, 20], recipe: '30× Enchanted Fig Log + 8× Stretching Sticks' },
-  { id: 'FIGSTONE_AXE', req: 15, sweep: 25, fortune: 35, frenzy: [10_000, 20], gems: 2, recipe: '4× Figstone + Fig Hew' },
-  { id: 'HELIX_CHOPPER', req: 20, sweep: 50, fortune: 50, frenzy: [20_000, 40], gems: 2, recipe: '3× Helixis + Figstone Splitter + 8× Flexbone' },
-];
+// Топоры и броня Galatea — ступени лестниц справочника (gear-ladders.json: foraging-axe, foraging-armor), статы — из карточек вещей
+const tiersOf = id => GEAR_LADDERS.ladders.find(l => l.id === id).tiers;
+export const AXES = tiersOf('foraging-axe').map(t => ({ id: t.ids[0], name: t.name, req: t.req.level }));
+export const ARMOR = tiersOf('foraging-armor').map(t => ({ name: t.name, req: t.req.level, ids: ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => `${t.set}_${s}`) }));
 // Запасные топоры: бросок топора, без Frenzy
 export const SIDE_AXES = ['SERIOUSLY_DAMAGED_AXE', 'DECENT_AXE', 'TREECAPITATOR_AXE'];
-
-// Сеты брони: статы на одну часть; craft — сколько материала на шлем/нагрудник/поножи/ботинки
-export const ARMOR = [
-  { name: 'Canopy', req: 12, sweep: 6, fortune: 0, ids: ['CANOPY_HELMET', 'CANOPY_CHESTPLATE', 'CANOPY_LEGGINGS', 'CANOPY_BOOTS'], npcCoins: 116_400 + 135_800 + 126_100 + 106_700, how: 'у NPC Amaury (Moonglade Marsh) за монеты' },
-  { name: 'Fig', req: 15, sweep: 10, fortune: 30, ids: ['FIG_HELMET', 'FIG_CHESTPLATE', 'FIG_LEGGINGS', 'FIG_BOOTS'], mat: 'FIGSTONE', craft: [5, 8, 7, 4], how: 'крафт: Figstone + та же часть Canopy (шлем 5, нагрудник 8, поножи 7, ботинки 4)' },
-  { name: 'Helix', req: 25, sweep: 20, fortune: 45, ids: ['HELIX_ARMOR_HELMET', 'HELIX_ARMOR_CHESTPLATE', 'HELIX_ARMOR_LEGGINGS', 'HELIX_ARMOR_BOOTS'], mat: 'HELIXIS', craft: [5, 7, 6, 4], how: 'крафт: Helixis + та же часть Fig (шлем 5, нагрудник 7, поножи 6, ботинки 4)' },
-];
 
 // Снаряжение (equipment): лестницы по слотам
 export const EQUIP = [

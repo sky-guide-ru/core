@@ -2,6 +2,7 @@
 // Чистые функции над готовым справочником (buildCatalog). Тексты шагов собирает сайт по полю kind.
 import { summonFor, APPEARS } from './data/spawn.js';
 import { CHEST_FALLBACK } from '../catalog/sources/neu.js';
+import { lootKind } from '../catalog/ids.js';
 import { KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
 import { ISLANDS, islandName } from '../lib/live-status.js';
 import { ru, both } from '../../i18n/msg.js';
@@ -207,7 +208,7 @@ export function waysFor(id, cat) {
     }
     ways.push({ kind: 'drop', ...base, steps: [
       ...preSteps(cat, first.id),
-      { kind: 'kill', mobs: g.mobs, group, island: first.island, slayer: first.slayer, floors: floorRanges(first.floors), ...base },
+      { kind: 'kill', ...(lootKind(first.id) ? { what: lootKind(first.id) } : {}), mobs: g.mobs, group, island: first.island, slayer: first.slayer, floors: floorRanges(first.floors), ...base },
     ] });
   }
   // Сундук Catacombs: один сундук на всех этажах — один способ («Пройди F7 или M7 → открой Bedrock Chest»), шанс — от и до

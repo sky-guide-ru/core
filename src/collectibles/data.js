@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tx } from '../../i18n/msg.js';
+import { WORKSHOP_OPEN } from '../calendar/events.js';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data');
 const read = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
@@ -45,7 +46,7 @@ export const ISLANDS = {
   dungeon_hub: { name: 'Dungeon Hub', ru: 'Dungeon Hub',
     tip: 'Все феи на поверхности хаба данжей и в его постройках, обычно за 5 минут.' },
   winter: { name: "Jerry's Workshop", ru: 'Мастерская Джерри',
-    tip: 'Открыта только в Late Winter (последний месяц года SkyBlock), вход через портал в Hub. Запланируй заранее — иначе ждать год.' },
+    tip: WORKSHOP_OPEN },
   fishing_1: { name: 'Backwater Bayou', ru: 'Болото',
     tip: 'Феи у воды, на сваях домиков и на деревьях над болотом.' },
   foraging_2: { name: 'Galatea', ru: 'Галатея',

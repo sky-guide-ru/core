@@ -28,7 +28,6 @@
  "пройден": "done",
  "убит недавно": "killed recently",
  "давно не убит": "not killed for a while",
- "Где: глубина Blazing Volcano. В сутки (реальные) — 3 Heavy Pearl, больше не выпадет.": "Where: deep in the Blazing Volcano. Per real day: 3 Heavy Pearls, no more will drop.",
  "Heavy Pearl нужен на звёзды 8–10 брони Kuudra (2–5 штук на звезду): копи заранее, даже если броня пока на низких звёздах.": "Heavy Pearls are needed for stars 8–10 on Kuudra armor (2–5 per star): save them early, even if your armor has few stars yet.",
  "Ты был у неё {0} {1} назад.": "You visited her {0} {1} ago.",
  "час": "hour",
@@ -104,5 +103,6 @@
  "Пояса выдаёт Master Tao в Dojo за сумму лучших результатов всех семи испытаний (у тебя {0}). Белый дают сразу, чёрный — за 7 000: очки сверх 1 000 в одном испытании тоже считаются. Каждый новый пояс — ещё и опыт Combat.": "Master Tao in the Dojo gives belts for the sum of your best results in all seven trials (you have {0}). The white one comes right away, the black one takes 7,000: points above 1,000 in one trial count too. Each new belt also gives Combat XP.",
  "Пройди Kuudra Basic": "Beat Kuudra Basic",
  "К первому бою ведёт Elle в конце сюжета фракции. Репутации хватает уже и на Hot, но он откроется только после победы на Basic. Kuudra — главный источник Crimson Essence и Kuudra Teeth, подробности в гайде Kuudra.": "Elle leads you to the first fight at the end of the faction story. Your reputation is already enough for Hot, but it only opens after a win on Basic. Kuudra is the main source of Crimson Essence and Kuudra Teeth; see the Kuudra guide for details.",
- " Репутации хватает на все тиры Kuudra.": " Your reputation is enough for every Kuudra tier."
+ " Репутации хватает на все тиры Kuudra.": " Your reputation is enough for every Kuudra tier.",
+ "Где: глубина Blazing Volcano. В реальные сутки — 3 Heavy Pearl, Matriarch’s Perfume (Bits Shop) даёт ещё по 3, до 4 раз в день.": "Where: deep in the Blazing Volcano. 3 Heavy Pearls per real day; Matriarch’s Perfume (Bits Shop) gives 3 more each time, up to 4 times a day."
 }

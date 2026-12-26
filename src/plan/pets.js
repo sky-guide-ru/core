@@ -1,7 +1,7 @@
 // Питомцы как цели графа: по одной цели на питомца из лестниц guides/pets.js (порядок и занятие — оттуда).
 // Откуда питомец берётся — рецепты NEU в справочнике (catalog-link.petRecipe) и факты вики catalog/data/pet-facts.json.
 // Родитель — то, из чего питомец реально получается (коллекция для крафта, HotM для Forge, этаж, босс); без источника — старт линейки занятия.
-import { PET_LADDERS } from '../guides/pets.js';
+import { PET_LADDERS, RARITY_NAME } from '../guides/pets.js';
 import { petRecipe, getCatalog } from './catalog-link.js';
 import FACTS from '../catalog/data/pet-facts.json' with { type: 'json' };
 import { tx } from '../../i18n/msg.js';
@@ -18,7 +18,20 @@ const ANCHOR = { mining: 'island:mining_3', farming: 'island:garden', foraging: 
 const NEU = 'NEU (рецепт питомца), совпадает с guides/pets.js (вики, 28.11.2026)';
 const { wiki: WIKI_PET, mobGoal: MOB_GOAL, npcGoal: NPC_GOAL, npcWhere: NPC_WHERE } = FACTS;
 const GENERATED = '2026-12-12';
-const ladderPets = () => { const out = {}; for (const [activity, list] of Object.entries(PET_LADDERS)) for (const p of list) { if (p.event || p.onlyOwned) continue; if (out[p.type] && out[p.type].stage <= p.stage) continue; const r = petRecipe(p.type); if (r) out[p.type] = { activity, stage: p.stage, tier: p.tier, petWhy: p.why || null, kat: p.kat !== false, ...r }; } return out; };
+/**
+ * Питомцы лестниц: id цели → питомец. Цель своя у каждой редкости, которую называют лестницы (Tiger Epic → Legendary; Slug: ради Pests хватает Epic,
+ * а Slugfish ускоряет только Legendary), занятие и этап — где она нужна раньше всего.
+ */
+const ladderPets = () => {
+  const out = new Map();
+  for (const [activity, list] of Object.entries(PET_LADDERS)) {
+    for (const p of list.filter(x => !x.event && !x.onlyOwned)) {
+      const id = petId(p.type, p.tier), r = out.get(id)?.stage <= p.stage ? null : petRecipe(p.type);
+      if (r) out.set(id, { type: p.type, activity, stage: p.stage, tier: p.tier, petWhy: p.why || null, kat: p.kat !== false, ...r });
+    }
+  }
+  return out;
+};
 
 // имя NPC из справочника (PESTHUNTER_PHILLIP → Pesthunter Phillip), а не сырой id
 const npcName = id => String(getCatalog()?.nodes?.[`npc:${id}_NPC`]?.title || getCatalog()?.nodes?.[`npc:${id}`]?.title || id.toLowerCase().replace(/(^|_)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase())).replace(/ \(NPC\)$/, '');
@@ -28,16 +41,17 @@ export const petId = (type, tier) => `item:${type};${tier}`; // питомец �
 
 export function petGoals() {
   const milestones = {}, requires = [], opens = [], sources = [];
-  for (const [type, p0] of Object.entries(ladderPets())) {
-    const w = WIKI_PET[type];
+  for (const [id, p0] of ladderPets()) {
+    const { type } = p0, w = WIKI_PET[type];
     const p = { ...p0, ...(w?.coll ? { coll: w.coll && { ...w.coll, req: `${w.how}` } } : {}), ...(w?.slayer ? { slayer: w.slayer } : {}) };
-    const id = petId(type, p.tier);
-    const how = p.coll ? tx`крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? tx`крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? tx`сундук ${p.floor}` : p.mob && !/^WIKI_/.test(p.mob) ? tx`дроп с ${mobName(p.mob)}` : p.npc ? tx`магазин NPC ${npcName(p.npc)}` : w?.how || null;
-    milestones[id] = { title: `${p.name} Pet`, titleEn: `${p.name} Pet`, branch: BRANCH[p.activity] || 'taming', stage: STAGE[p.stage] || 'mid', check: { pet: type }, ...(p.icon ? { icon: p.icon } : {}), ...(w?.verified === false ? { verified: false } : {}), note: tx`${p.petWhy ? tx`${p.petWhy[0].toUpperCase() + p.petWhy.slice(1)}. ` : ''}${how ? (p.kat ? tx`Как получить: ${how}; редкость поднимает Kat` : tx`Как получить: ${how}`) : p.kat ? 'Редкость поднимает Kat' : ''}`, pet: type };
+    const how = p.coll ? tx`крафт после коллекции (${p.coll.req})` : p.hotm ? `Forge, HotM ${p.hotm}` : p.slayer ? w?.how || tx`крафт после ${p.slayer.boss} Slayer ${p.slayer.level}` : p.floor ? tx`сундук ${p.floor}` : p.mob && !/^WIKI_/.test(p.mob) ? tx`дроп с ${mobName(p.mob)}` : p.npc ? tx`магазин NPC ${npcName(p.npc)}` : w?.how || null;
+    const title = `${p.name} Pet (${RARITY_NAME[p.tier]})`; // редкость — в названии: цена и перк — у неё
+    milestones[id] = { title, titleEn: title, branch: BRANCH[p.activity] || 'taming', stage: STAGE[p.stage] || 'mid', check: { pet: type, petTier: p.tier }, ...(p.icon ? { icon: p.icon } : {}), ...(w?.verified === false ? { verified: false } : {}), note: tx`${p.petWhy ? tx`${p.petWhy[0].toUpperCase() + p.petWhy.slice(1)}. ` : ''}${how ? (p.kat ? tx`Как получить: ${how}; редкость поднимает Kat` : tx`Как получить: ${how}`) : p.kat ? 'Редкость поднимает Kat' : ''}`, pet: type };
     const needs = [];
     if (p.coll) needs.push(`collection:${p.coll.id}:${p.coll.tier}`);
     if (p.slayer) needs.push(`slayer:${p.slayer.boss}:${p.slayer.level}`);
-    if (needs.length) requires.push({ to: id, needs, src: NEU, checked: GENERATED });
+    // коллекция нужна только рецепту: кто покупает питомца на аукционе, тому она не мешает (route.js statusOf). Slayer нужен и купленному Wisp, у Mosquito не проверено
+    if (needs.length) requires.push({ to: id, needs, craft: needs.filter(n => n.startsWith('collection:')), src: NEU, checked: GENERATED });
     let parent = false;
     if (p.hotm) { sources.push({ from: `hotm:${p.hotm}`, to: id, kind: 'forge', via: type, src: `NEU, ${GENERATED}` }); parent = true; }
     if (p.floor) { sources.push({ from: p.floor, to: id, kind: 'dungeon_chest', via: type, src: `NEU, ${GENERATED}` }); parent = true; }

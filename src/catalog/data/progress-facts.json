@@ -537,8 +537,8 @@
    "needs": [
     "skill:fishing:5"
    ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: открывается с Fishing 5",
-   "checked": "2026-12-12"
+   "src": "вики hypixelskyblock.minecraft.wiki, Ship Navigator: Backwater Bayou — Fishing 5 и Rusty Ship Engine для Captain Baha (с 0.28 его дают за все Chapters в Fishing Outpost, страница Rusty Ship Engine)",
+   "checked": "2026-12-26"
   },
   {
    "to": "island:mineshaft",
@@ -547,6 +547,14 @@
    ],
    "src": "вики hypixelskyblock.minecraft.wiki, Glacite Tunnels: требуется HotM 7",
    "checked": "2026-12-12"
+  },
+  {
+   "to": "island:foraging_3",
+   "needs": [
+    "hotf:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Torrhus Canyon: вход из Moonglade Marsh после Heart of the Forest 4",
+   "checked": "2026-12-26"
   },
   {
    "to": "mob:VANQUISHER_MONSTER",
@@ -825,7 +833,7 @@
    "titleEn": "Backwater Bayou",
    "branch": "fishing",
    "stage": "early",
-   "note": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: Fishing 5 и разговор с Captain Baha в Fishing Outpost (разговор по профилю не виден)"
+   "note": "вики hypixelskyblock.minecraft.wiki, Backwater Bayou: Fishing 5 и Rusty Ship Engine за все Chapters в Fishing Outpost — его отдают Captain Baha, на остров ходит его корабль (Chapters по профилю не видны)"
   },
   "island:mineshaft": {
    "title": "Glacite Tunnels",

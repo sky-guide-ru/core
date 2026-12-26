@@ -5,7 +5,7 @@ import { stateOf } from './state.js';
 import { nodeInfo } from './describe.js';
 import { goalEdges } from './tree.js';
 import { isCondition, isGoal } from './roles.js';
-import { playerStage } from './stage.js';
+import { playerStage, stageIn } from './stage.js';
 import { tx, both } from '../../i18n/msg.js';
 
 /** Ветка узла: по ней срез для гайда и «один шаг на ветку» на странице. */
@@ -72,14 +72,25 @@ export function planFor(ctx, opts = {}) {
   const lowest = new Map();
   const ids = goalIds();
   const offered = offeredAccessories(ctx.legacy);
+  // Раздел «Аксессуары» (parse/gear.js analyzeAccessories) знает, что добавит этому игроку Accessory Power, — остальное не цель: вещи только для Rift
+  // (Big Brain Talisman), ступень той же редкости (Campfire God Badge II после I), вторая модель Abicase. Сумка не видна — судить не по чему
+  const gains = ctx.acc && !ctx.acc.hidden ? new Set((ctx.acc.missing || []).map(r => r.id)) : null;
+  // бесплатные (Beastslayer's Codex, новые Personal Compactor) собраны в одном шаге советов — вторым шагом их не повторяем
+  const given = new Set((ctx.legacy || []).some(l => l.id === 'mp-free') ? (ctx.acc?.free || []).flatMap(f => f.ids) : []);
+  /** Очередь ступени в линии аксессуара: прошлая из тех, что добавляют очки, уже есть (после Mediocre Ring of Love — сразу Modest: Rubbish той же
+   * редкости). Ступень из советов — вне очереди (младшую тогда убирает view.js) */
+  const lineTurn = ({ line, item }) => {
+    if ((gains && !gains.has(item)) || given.has(item)) return false;
+    if (offered.has(item)) return true;
+    const prev = line.slice(0, line.indexOf(item)).reverse().find(x => !gains || gains.has(x) || statusOf(ctx, `item:${x}`).done);
+    return !prev || statusOf(ctx, `item:${prev}`).done;
+  };
   for (const id of ids) { const f = famOf(id); if (!f || statusOf(ctx, id).done) continue; if (!lowest.has(f) || rungNo(id) < rungNo(lowest.get(f))) lowest.set(f, id); }
   for (const id of ids) {
     const branch = branchOf(id);
     const fam = famOf(id);
     if (fam && lowest.get(fam) !== id && !opts.keepRungs) continue;
-    // линия аксессуара: следующая ступень — только когда предыдущая уже есть; из советов — сразу (младшую тогда убирает view.js)
-    const line = MILESTONES[id]?.line; const li = line ? line.indexOf(MILESTONES[id].item) : -1;
-    if (li > 0 && !offered.has(line[li]) && MILESTONES[`item:${line[li - 1]}`] && !statusOf(ctx, `item:${line[li - 1]}`).done) continue;
+    if (MILESTONES[id]?.line && !lineTurn(MILESTONES[id])) continue;
     if (opts.branch && branch !== opts.branch) continue;
     const st = statusOf(ctx, id);
     if (MILESTONES[id]?.check?.rule && !ctx.legacy) continue; // оценщик без расчёта старых правил профиль не проверит
@@ -89,13 +100,13 @@ export function planFor(ctx, opts = {}) {
     const cond = st.blockers.length && st.blockers.every(b => isCondition(b) && !MILESTONES[b]) ? st.blockers[0] : null;
     if (cond) ready.push(trainStep(ctx, cond, id));
   }
-  // этап игрока: шаги рядом с его этапом важнее далёких (и «сильно ниже» — подтяжка, и «сильно выше» — рано)
+  // этап игрока в занятии цели (plan/stage.js): шаги рядом с ним важнее далёких (и «сильно ниже» — подтяжка, и «сильно выше» — рано)
   const STAGE_IDX = ['novice', 'early', 'mid', 'late', 'endgame'];
-  const me = playerStage(ctx.m || ctx.member || ctx).index ?? 0;
+  const stage = playerStage(ctx.m || ctx.member || ctx);
   const gap = s => {
-    const ms = MILESTONES[s.forGoal || s.id];
+    const id = s.forGoal || s.id, ms = MILESTONES[id], me = stageIn(stage, branchOf(id)).index;
     if (ms?.classWeapon) return 0; // оружие класса — всегда у этапа игрока: какая ступень ему нужна, решают требования и деньги (advisor weaponSkips)
-    const i = STAGE_IDX.indexOf(ms?.stage || nodeInfo(s.forGoal || s.id).stage);
+    const i = STAGE_IDX.indexOf(ms?.stage || nodeInfo(id).stage);
     return i < 0 ? 1 : Math.abs(i - me) + (i > me ? 1 : 0);
   };
   const support = s => /^collection:/.test(s.id); // коллекции — материал для других целей, сами шагом не предлагаем
@@ -106,7 +117,7 @@ export function planFor(ctx, opts = {}) {
   // ближайший блокер как отдельный этап уже виден среди ready; в next остаются шаги, где блокеров немного
   const next = blocked.sort((a, b) => a.blockers.length - b.blockers.length || cmp(a, b));
   // all — все готовые шаги по порядку важности (страница сама выбирает по направлениям игрока и проверяет «по силам»)
-  return { stage: playerStage(ctx.m || ctx.member || ctx), now, next, all: ready.filter(x => !support(x)).sort(cmp) };
+  return { stage, now, next, all: ready.filter(x => !support(x)).sort(cmp) };
 }
 
 /** Срез одной ветки: тот же расчёт, что и на странице, для блока в гайде. */

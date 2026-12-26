@@ -1,20 +1,20 @@
 // Цели-тиры лестниц снаряжения (`catalog/gear.js (GEAR_LADDERS)`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
-import { GEAR_LADDERS as LADDERS, isClassWeapon } from '../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, isClassWeapon, isPair, isPieces, tierGoalItem } from '../catalog/gear.js';
 import { englishName } from '../names.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { tx, ru } from '../../i18n/msg.js';
 import { stepStage, conditionStage, laterStage, getCatalog } from './catalog-link.js';
 import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
 
-const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';
+const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : /^foraging/.test(id) ? 'foraging' : 'combat';
 const SKIP = new Set();
 const STAGES = ['early', 'mid', 'late', 'endgame'];
 const KUUDRA_TIER = { '': 'basic', HOT_: 'hot', BURNING_: 'burning', FIERY_: 'fiery', INFERNAL_: 'infernal' };
 const tierItems = (l, t) => t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : l.kind === 'kuudra-armor' ? l.families.map(f => `${t.prefix || ''}${f}_CHESTPLATE`) : []);
 const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
-// ступень — сет брони (нужны все части): set в данных или ids из 3+ частей брони разных слотов (лавовая броня из частей разных мобов)
-const isSet = t => !!t.set || ((ids => ids.length >= 3 && ids.every(c => SLOTS.includes(c)) && new Set(ids).size === ids.length)((t.ids || []).map(x => getCatalog()?.items?.[x]?.category)));
+// ступень — сет (нужны все вещи): set в данных, части разных мобов (Slug Boots, Moogma Leggings…) или пара кинжалов
+const isSet = t => !!t.set || isPieces(t) || isPair(t);
 const BY = 'Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)';
 
 const needsOf = req => {
@@ -39,7 +39,7 @@ export function ladderGoals() {
     if (isClassWeapon(l)) { weaponGoals(l, milestones, requires, opens); continue; }
     let prev = null, prevStage = null;
     l.tiers.forEach((t, i) => {
-      const first = (t.ids || [])[0] || (t.set ? `${t.set}_HELMET` : null) || (l.kind === 'kuudra-armor' ? `${t.prefix}${l.families[0]}_CHESTPLATE` : null);
+      const first = tierGoalItem(l, t);
       // этап — из справочника (путь добычи вещей ступени; у брони Kuudra — не раньше этапа тира Kuudra), а не по месту ступени в лестнице;
       // без данных справочника — по месту; ступень не раньше предыдущей
       const stageOf = () => {
@@ -56,6 +56,8 @@ export function ladderGoals() {
         items: t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []),
         ...(isSet(t) ? { set: true } : {}),
         ...(isSet(t) && t.altSets?.length ? { altItems: t.altSets.map(x => SLOTS.map(sl => `${x}_${sl}`)) } : {}), // другие сеты той же ступени (Unstable и Young Dragon)
+        // броня Kuudra: сет — все четыре части, а какого семейства — решает класс игрока (advisor kuudraDeal, feasible.js setsOf)
+        ...(l.kind === 'kuudra-armor' ? (([own, ...rest]) => ({ set: true, byClass: true, items: own, altItems: rest }))(l.families.map(f => SLOTS.map(sl => `${t.prefix || ''}${f}_${sl}`))) : {}),
       };
       // условия вещей тира из данных игры (для набора брони — по его частям)
       const items = t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : []);

@@ -7,6 +7,7 @@ import { ru, tx } from '../../i18n/msg.js';
 import { fmtCoins, fmtNum, plural } from '../advisor/lib/util.js';
 import { placeClosed, sourcesFor, sourceOpen, npcMenu, spawnOf, nativeRank, spawnCost, doubtful, factWay, onlyIn } from '../catalog/modes.js';
 import { offerTerms } from '../catalog/shops.js';
+import { placeOfIsland } from '../wiki/ways.js';
 import { profileMode } from './profile-mode.js';
 
 const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -87,6 +88,15 @@ function kuudraText(cat, ids) {
   return ids.length > 1 ? ru`части — из сундуков Kuudra с тира ${tier}`
     : first[0].chance ? ru`из сундука Kuudra с тира ${tier}: шанс ${share(first[0].chance)} за забег` : ru`из сундука Kuudra с тира ${tier}`;
 }
+/** Находка (справочник, found): награда за заход в Crystal Nucleus — с шансом за заход, прочее — место и остров, где лежит. null — мест справочник не знает */
+function foundText(cat, id) {
+  const rows = (cat?.items?.[id]?.sources || []).map(x => cat.sources[x]).filter(s => s?.kind === 'found' && s.where), [at] = rows;
+  if (!at) return null;
+  const run = rows.find(s => s.run && s.chance > 0);
+  if (run) return ru`награда за заход в ${run.zone}: шанс ${share(run.chance)}`;
+  const island = placeOfIsland(cat, at.where);
+  return ru`найти: ${at.zone && at.zone !== island ? tx`${at.zone} (${island})` : island}`;
+}
 /** Осколок атрибута: на кого охотиться и где ставить Huntrap (справочник, hunt). null — охотой не добыть */
 function huntText(cat, id) {
   const rows = (cat?.items?.[id]?.sources || []).map(x => cat.sources[x]).filter(s => s?.kind === 'hunt');
@@ -108,7 +118,9 @@ function huntText(cat, id) {
 export function obtainHint(items, what, { gameMode, cat, count = 1 } = {}) {
   const ids = Array.isArray(what) ? what : [what], id = ids[0];
   const island = !!cat?.items && profileMode(gameMode).id === 'island';
-  const coin = npcCoinOffer(items, id, island ? npc => !placeClosed(`npc:${npc}`, gameMode, cat) : null);
+  // у сета цена — за все части (Angler Armor у Fishing Merchant — 4 × 100 монет); нет хоть одной из них — это не покупка сета
+  const offers = ids.map(x => npcCoinOffer(items, x, island ? npc => !placeClosed(`npc:${npc}`, gameMode, cat) : null));
+  const coin = offers.every(o => o && o.npc === offers[0].npc) ? { ...offers[0], coins: offers.reduce((sum, o) => sum + o.coins, 0) } : null;
   if (coin) {
     const menu = island ? npcMenu(coin.npc, gameMode, cat) : null;
     return { kind: 'npc', coins: coin.coins, npc: coin.npc, npcName: coin.npcName, ...(menu ? { menu } : {}),
@@ -121,10 +133,15 @@ export function obtainHint(items, what, { gameMode, cat, count = 1 } = {}) {
   // у сета материалы — на все части: Hardened Diamond Armor — 24 Enchanted Diamond, а не 5, как на шлем
   const crafts = ids.map(x => (idx.craft.get(x) || []).find(r => !uncraft(idx, x, r) && !selfRecipe(x, r)));
   const craft = crafts.every(Boolean), times = r => Math.ceil(count / (r.count || 1));
+  // материалы или плата за все части вместе: ways — способ каждой части, inputs — что он просит
+  const partsOf = (ways, inputs) => {
+    const sum = new Map();
+    ways.forEach((w, i) => { for (const x of inputs(w)) if (x.id !== ids[i]) sum.set(x.id, (sum.get(x.id) || 0) + x.count * times(w)); });
+    return partsText(items, [...sum].map(([k, count]) => ({ id: k, count })));
+  };
   const craftHint = () => {
-    const req = crafts.map(c => reqRu(strip(c.crafttext))).find(Boolean), sum = new Map();
-    crafts.forEach((c, i) => { for (const x of c.inputs) if (x.id !== ids[i]) sum.set(x.id, (sum.get(x.id) || 0) + x.count * times(c)); });
-    const parts = partsText(items, [...sum].map(([k, count]) => ({ id: k, count }))), need = req ? ru` (нужно: ${req})` : '';
+    const req = crafts.map(c => reqRu(strip(c.crafttext))).find(Boolean);
+    const parts = partsOf(crafts, c => c.inputs), need = req ? ru` (нужно: ${req})` : '';
     return { kind: 'craft', text: ids.length > 1 ? ru`скрафтить весь сет: ${parts}${need}` : ru`скрафтить: ${parts}${need}` };
   };
   const forge = placeClosed('feature:forge', gameMode) ? null : (idx.forge.get(id) || [])[0];
@@ -143,14 +160,14 @@ export function obtainHint(items, what, { gameMode, cat, count = 1 } = {}) {
       const d = mainDrop(drops), chest = chestText(cat, dropsOf, ids);
       return { kind: 'drop', text: chest || ru`выпадает с ${d.name}${d.chance ? tx` (${chanceRu(d.chance)})` : ''}${more(drops.length - 1)}` };
     }
-    const shop = (idx.npc.get(id) || [])[0];
-    if (shop) return { kind: 'shop', text: tx`${ru`обменять у NPC ${nameOf(items, shop.npc).replace(/ \(NPC\)$/, '')}: ${partsText(items, shop.cost.map(x => ({ ...x, count: x.count * times(shop) })))}`}${termsText(id, shop)}` };
+    const shops = ids.map(x => (idx.npc.get(x) || [])[0]), [shop] = shops;
+    if (shops.every(x => x && x.npc === shop.npc)) return { kind: 'shop', text: tx`${ru`обменять у NPC ${nameOf(items, shop.npc).replace(/ \(NPC\)$/, '')}: ${partsOf(shops, x => x.cost)}`}${termsText(id, shop)}` };
     // способ из фактов справочника (stage-facts how), когда в NEU способа нет: Megalodon Epic — Common с Great White Shark и Kat;
     // если режим его закрыл (Bingo: Dark Auction и Museum — feature-facts modeAccess.bingo), не называем
     const fw = factWay(id, cat);
     if (fw && sourceOpen(fw, cat, gameMode)) return { kind: 'other', fact: true, text: fw.text };
     const kuudra = kuudraText(cat, ids);
-    return kuudra ? { kind: 'drop', text: kuudra } : { kind: 'other', text: 'добыть самому' };
+    return kuudra ? { kind: 'drop', text: kuudra } : { kind: 'other', text: foundText(cat, id) || 'добыть самому' };
   }
   // Stranded: способы — по справочнику с учётом режима (мобы Stranded живут на своём острове, вики Stranded/Mobs). Порядок — свой:
   // коллекция острова, житель, крафт, дроп. Крафт бывает за коллекцию, которую даёт сама вещь или житель (Desert Island — Cactus V,

@@ -15,11 +15,8 @@
  "Дособрать {0}/4": "Complete the set {0}/4",
  "Нет: {0}.": "Missing: {0}.",
  "{0}/4 частей у тебя": "you have {0}/4 pieces",
- "Броня для лавы": "Lava armor",
- "Броня для воды": "Water armor",
  "{0}/4 частей": "{0}/4 pieces",
  "Уже есть {0}/4 частей.": "You already have {0}/4 pieces.",
- "Сет считается твоим с 2 частей. Части разных лавовых сетов можно смешивать: каждая даёт свой Sea Creature Chance.": "A set counts as yours from 2 pieces. Pieces of different lava sets can be mixed: each gives its own Sea Creature Chance.",
  "{0} видов на бронзу+": "{0} species at bronze+",
  "{0}+ у всех 18": "{0}+ on all 18",
  "Trophy Fish и награды Odger": "Trophy Fish and Odger rewards",
@@ -28,7 +25,6 @@
  "Уровни — по вики; «?» — требование пока нигде не описано. Убийства — из бестиария профиля.": "Levels are from the wiki; “?” means the requirement isn't documented yet. Kills come from your profile's bestiary.",
  "идёт · закончится {0}": "live · ends {0}",
  "начнётся {0}": "starts {0}",
- "Ловится в любой воде. Phantom Fisher и Grim Reaper — только в эти 3 дня.": "Caught in any water. Phantom Fisher and Grim Reaper — only during these 3 days.",
  "Ice Bait и Frozen Bait работают только здесь.": "Ice Bait and Frozen Bait only work here.",
  "первые 3 дня месяца, если мэр Marina": "first 3 days of the month when Marina is mayor",
  "Shark Bait: +20% к шансу акул.": "Shark Bait: +20% shark chance.",
@@ -58,5 +54,9 @@
  "У каждой задачи свой путь питомцев: от простого к лучшему. Ниже текущего шаги можно пропустить.": "Each job has its own pet path, from simple to best. Steps below your current one can be skipped.",
  "Хватает 2–3 питомцев: один на Sea Creatures, второй на сокровища или Trophy Fish, остальные — под события. Меняй в Pets menu, а Autopet Rules в нём ставят нужного сами при входе на остров.": "2–3 pets are enough: one for Sea Creatures, one for treasure or Trophy Fish, the rest for events. Swap them in the Pets menu; its Autopet Rules equip the right one when you join an island.",
  "нужен Fishing {0}": "needs Fishing {0}",
- "{0} опыта Fishing за убийство": "{0} Fishing XP per kill"
+ "{0} опыта Fishing за убийство": "{0} Fishing XP per kill",
+ "Броня для рыбалки": "Fishing armor",
+ "Sea Creature Chance работает и в воде, и в лаве, поэтому броня для них одна. Сет считается твоим с 2 частей. Части разных лавовых сетов можно смешивать: каждая даёт свой Sea Creature Chance.": "Sea Creature Chance works in both water and lava, so one armor set covers both. A set counts as yours from 2 pieces. Pieces of different lava sets can be mixed: each one gives its own Sea Creature Chance.",
+ "Ловится в любой воде: весь фестиваль, за час до него и час после.": "Caught in any water: throughout the festival, an hour before it and an hour after it.",
+ "Late Winter и реальный декабрь": "Late Winter and real-life December"
 }

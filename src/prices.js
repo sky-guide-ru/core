@@ -343,6 +343,11 @@ export function buyPriceOf(id) {
   return soldStats(prices.sold, id)?.median || 0;
 }
 
+/** Сколько штук можно купить сейчас: Bazaar — сколько угодно, на аукционе — по одной с лота, по числу лотов. */
+export function lotsOf(id) {
+  return prices.bazaar.has(id) ? Infinity : prices.bin.get(id)?.count || 0;
+}
+
 /** Две живые цены «купить / продать» (server/market/quote.js) или null — на рынке не торгуется. */
 export function quoteOf(id) {
   if (!id) return null;

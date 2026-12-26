@@ -10,6 +10,7 @@ import { sellValue, buyPrice, DEMAND_SHARE } from '../flips.js';
 import { nameOf } from '../util.js';
 import { hasAny } from '../methods.js';
 import { sbDate } from '../../calendar/time.js';
+import { eventWindow } from '../../calendar/events.js';
 import { SEA_CREATURES, TROPHY_LOCKED } from './fishing-data.js';
 import { tx } from '../../../i18n/msg.js';
 
@@ -238,11 +239,11 @@ const bestOf = list => list.filter(Boolean).sort((a, b) => b.coinsPerHour - a.co
 const sharkScale = m => ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(p => hasAny(m, [`SHARK_SCALE_${p}`])).length;
 const WATER_RODS = ['ROD_OF_THE_SEA', 'LEGEND_ROD', 'CHAMP_ROD', 'ROD_OF_LEGENDS', 'ROD_OF_CHAMPIONS', 'GIANT_FISHING_ROD'];
 
-/** Идёт ли событие сейчас по календарю SkyBlock: Spooky Festival — 29–31 Autumn, Jerry's Workshop — весь Late Winter. */
+/** Идёт ли событие сейчас: Spooky Festival — 29–31 Autumn, Jerry's Workshop — весь Late Winter и весь реальный декабрь (calendar/events.js) */
 function eventNow(now, id) {
   const d = sbDate(now ?? Date.now());
   if (id === 'spooky') return d.month === 7 && d.day >= 29;
-  if (id === 'winter') return d.month === 11;
+  if (id === 'winter') return eventWindow('jerry_workshop', now ?? Date.now()).open;
   if (id === 'festival') return d.day <= 3; // Fishing Festival — первые 3 дня каждого месяца (server/calendar/events.js)
   return false;
 }
@@ -360,7 +361,7 @@ export const FISHING_METHODS = [
   },
   {
     id: 'fish-winter', title: "Jerry's Workshop: Yeti и Reindrake", tag: 'Fishing', mode: 'active',
-    desc: "Весь Late Winter (около 10 часов) открыт остров Jerry: Frozen Steve, Frosty, Grinch, Nutcracker, Yeti (питомец Baby Yeti) и Reindrake (подарки, книга Prosperity). Ice Essence продаётся и идёт в перки.",
+    desc: "Весь Late Winter (около 10 часов) и весь реальный декабрь открыт остров Jerry: Frozen Steve, Frosty, Grinch, Nutcracker, Yeti (питомец Baby Yeti) и Reindrake (подарки, книга Prosperity). Ice Essence продаётся и идёт в перки.",
     req: (m, o) => [need('Fishing', fishingLvl(m), 1), eventReq(o, 'winter', "Открыт Jerry's Workshop")],
     compute: (ctx, m) => fishCompute(ctx, m, { zones: ['winter'], pace: 'winter', bait: null,
       intro: 'Лови в воде пещеры острова.' }),
@@ -507,12 +508,12 @@ export const FISHING_DETAILS = {
   'fish-winter': {
     effort: 'semi', risk: 'low', xp: 'Опыт Fishing (Yeti — 4 050 за штуку)',
     steps: [
-      'Пока открыт Jerry\'s Workshop (весь Late Winter), лови в воде острова.',
+      'Пока открыт Jerry\'s Workshop, лови в воде острова.',
       'Возьми Frozen Bait: Yeti и Reindrake попадаются чаще.',
       'Yeti даёт питомца Baby Yeti и Hilt of True Ice, Reindrake — подарки и книгу Prosperity.',
       'Ice Essence продавай на Bazaar или трать на перки, подарки открывай или продавай.',
     ],
-    risks: ['Остров открыт только около 10 часов в году SkyBlock (раз в 5 реальных суток).', 'Reindrake сильный, нужен хороший урон.'],
+    risks: ['Кроме реального декабря, остров открыт только около 10 часов в году SkyBlock (раз в 5 реальных суток).', 'Reindrake сильный, нужен хороший урон.'],
     kit: fishKit,
   },
   'fish-festival': {

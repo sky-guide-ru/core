@@ -1,4 +1,5 @@
 import { tx } from '../../i18n/msg.js';
+import { GEAR_LADDERS, isPieces, tierSets } from '../catalog/gear.js';
 // Справочные данные гайда по рыбалке.
 // Удочки, броня, детали удочек и наживки: id, требования и описания сверены с репозиторием NEU (items/*.json, ноябрь 2026).
 // Sea Creatures: список и ключи бестиария из NEU constants/bestiary.json. Требования Fishing сверены 23.11.2026
@@ -13,8 +14,8 @@ export const RODS = [
   { id: 'CHAMP_ROD', lvl: 15, kind: 'water', note: '+8% Sea Creature Chance' },
   { id: 'LEGEND_ROD', lvl: 20, kind: 'water', note: '+12% Sea Creature Chance' },
   { id: 'ROD_OF_THE_SEA', lvl: 24, kind: 'water', note: '+15% Sea Creature Chance, 2 слота Gemstone' },
-  { id: 'STARTER_LAVA_ROD', lvl: 10, kind: 'lava', note: 'первая удочка для лавы; без зачарований нужна для Vanille' },
-  { id: 'POLISHED_TOPAZ_ROD', lvl: 19, kind: 'lava', note: 'нужен ещё Heart of the Mountain 5' },
+  { id: 'STARTER_LAVA_ROD', lvl: 10, kind: 'lava', note: 'первая удочка для лавы: Odger на Crimson Isle даёт её бесплатно; без зачарований нужна для Vanille' }, // справочник: stage-facts STARTER_LAVA_ROD
+  { id: 'POLISHED_TOPAZ_ROD', lvl: 19, kind: 'lava', note: 'необязательная: пригодится, если до Magma Rod ещё далеко; куют в The Forge' }, // вики: Tutorial:Fishing_Guide
   { id: 'MAGMA_ROD', lvl: 27, kind: 'lava', note: '+10% Sea Creature Chance, +15 Trophy Chance' },
   { id: 'INFERNO_ROD', lvl: 30, kind: 'lava', note: '+15% Sea Creature Chance, +20 Trophy Chance' },
   { id: 'HELLFIRE_ROD', lvl: 35, kind: 'lava', note: '+20% Sea Creature Chance, +25 Trophy Chance, 2 слота Gemstone' },
@@ -35,22 +36,28 @@ export const ROD_PARTS = [
   { id: 'FESTIVE_SINKER', lvl: 5, slot: 'Грузило', text: 'шанс поймать подарки в Season of Jerry' },
 ];
 
-/** Броня для рыбалки по порядку. set — префикс id частей (HELMET/CHESTPLATE/LEGGINGS/BOOTS). */
+/** Броня для рыбалки по порядку. set — префикс id частей (HELMET/CHESTPLATE/LEGGINGS/BOOTS). Sea Creature Chance действует и в воде, и в лаве
+ * (вики, Sea_Creature_Chance), поэтому путь один — ступени лестницы fishing-armor справочника (onArmorPath). */
 export const ARMOR = [
-  { set: 'ANGLER', name: 'Angler Armor', lvl: 0, kind: 'water', note: 'Fishing Merchant в Fisherman’s Hut (Hub), 100 монет за часть' },
-  { set: 'BACKWATER', name: 'Backwater Armor', lvl: 5, kind: 'water', note: 'Junker Joel в Backwater Bayou: Angler-часть + 4 Rusty Coin' },
-  { set: 'SALMON', name: 'Salmon Armor', lvl: 13, kind: 'water', note: 'крафт из Enchanted Raw Salmon (коллекция Raw Salmon VI)' },
-  { set: 'SPONGE', name: 'Sponge Armor', lvl: 17, kind: 'water', note: 'крафт из 8 Enchanted Wet Sponge на нагрудник (коллекция Sponge IX)' },
-  { set: 'DIVER', name: "Diver's Armor", lvl: 20, kind: 'water', ids: ['DIVER_HELMET', 'DIVER_CHESTPLATE', 'DIVER_LEGGINGS', 'DIVER_BOOTS'], note: 'крафт: часть Snorkeling Armor + Gill Membrane + Enchanted Sea Lumies' },
-  { set: 'ABYSSAL', name: 'Abyssal Armor', lvl: 22, kind: 'water', note: 'крафт: часть Diver\'s Armor + Gill Membrane + Enchanted Sea Lumies + Emperor\'s Skull' },
-  { set: 'SHARK_SCALE', name: 'Shark Scale Armor', lvl: 24, kind: 'water', note: 'апгрейд Sponge Armor: Enchanted Shark Fin (Fishing Festival)' },
-  { set: 'LAVA_MIX', name: 'Slug Boots + Moogma Leggings + Flaming Chestplate + Taurus Helmet', lvl: 27, kind: 'lava',
-    ids: ['SLUG_BOOTS', 'MOOGMA_LEGGINGS', 'FLAMING_CHESTPLATE', 'TAURUS_HELMET'], note: 'по частям с Magma Slug (27), Moogma (28), Lava Flame (33), Taurus (35)' },
-  { set: 'THUNDER', name: 'Thunder Armor', lvl: 36, kind: 'lava', note: 'крафт из Thunder Fragment (с Thunder)' },
-  { set: 'MAGMA_LORD', name: 'Magma Lord Armor', lvl: 45, kind: 'lava', note: 'крафт из Magma Lord Fragment (с Lord Jawbus)' },
+  { set: 'ANGLER', name: 'Angler Armor', lvl: 0, note: 'Fishing Merchant в Fishing Outpost (Hub), 100 монет за часть' },
+  { set: 'BACKWATER', name: 'Backwater Armor', lvl: 5, note: 'Junker Joel в Backwater Bayou: Angler-часть + 4 Rusty Coin' },
+  { set: 'SALMON', name: 'Salmon Armor', lvl: 13, ids: ['SALMON_HELMET_NEW', 'SALMON_CHESTPLATE_NEW', 'SALMON_LEGGINGS_NEW', 'SALMON_BOOTS_NEW'], note: 'можно пропустить: Sea Creature Chance 6 — меньше, чем у Backwater Armor' },
+  { set: 'SPONGE', name: 'Sponge Armor', lvl: 17, note: 'отдельно не нужна: Sea Creature Chance 8, как у Backwater Armor. Это заготовка для Shark Scale Armor — 24 Enchanted Wet Sponge (коллекция Sponge IX)' },
+  { set: 'DIVER', name: "Diver's Armor", lvl: 20, ids: ['DIVER_HELMET', 'DIVER_CHESTPLATE', 'DIVER_LEGGINGS', 'DIVER_BOOTS'], note: 'для ныряния и сокровищ: под водой добавляет Treasure Chance, а Sea Creature Chance — 8, как у Backwater Armor' },
+  { set: 'ABYSSAL', name: 'Abyssal Armor', lvl: 22, note: 'для ныряния и сокровищ, улучшение Diver\'s Armor: Sea Creature Chance та же, 8' },
+  { set: 'SHARK_SCALE', name: 'Shark Scale Armor', lvl: 24, note: 'из Sponge Armor и 8 Enchanted Shark Fin (акулы на Fishing Festival)' },
+  { set: 'LAVA_MIX', name: 'Lava Sea Creature Armor', lvl: 27,
+    ids: ['SLUG_BOOTS', 'MOOGMA_LEGGINGS', 'FLAMING_CHESTPLATE', 'TAURUS_HELMET'], note: 'по частям: Slug Boots с Magma Slug (27), Moogma Leggings с Moogma (28), Flaming Chestplate с Lava Flame (33), Taurus Helmet с Taurus (35)' },
+  { set: 'THUNDER', name: 'Thunder Armor', lvl: 36, note: 'крафт из Thunder Fragment (с Thunder)' },
+  { set: 'MAGMA_LORD', name: 'Magma Lord Armor', lvl: 45, note: 'крафт из Magma Lord Fragment (с Lord Jawbus)' },
 ];
 export const PIECES = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 export const armorIds = a => a.ids || PIECES.map(p => tx`${a.set}_${p}`);
+const PATH = GEAR_LADDERS.ladders.find(l => l.id === 'fishing-armor').tiers;
+/** Ступень справочника, за которую засчитан сет: Salmon Armor — как Angler, Sponge, Diver's и Abyssal Armor — как Backwater */
+export const armorTier = a => PATH.findIndex(t => (isPieces(t) ? t.ids.every(id => armorIds(a).includes(id)) : tierSets(t).includes(a.set)));
+/** Сет — сама ступень пути, а не замена ей: только такие гайд ведёт по порядку и советует */
+export const onArmorPath = a => (PATH[armorTier(a)]?.set || a.set) === a.set;
 
 /** Снаряжение (плащ/пояс/перчатки) с Fishing Speed. */
 export const EQUIPMENT = [

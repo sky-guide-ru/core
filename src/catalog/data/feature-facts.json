@@ -332,7 +332,7 @@
   "equipment_slots": {
    "title": "Equipment: пустые слоты",
    "titleEn": "Equipment slots",
-   "branch": "accessories",
+   "branch": "combat",
    "stage": "early",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
@@ -341,7 +341,7 @@
   "gear_upgrades": {
    "title": "Улучшение основного снаряжения",
    "titleEn": "Gear upgrades",
-   "branch": "accessories",
+   "branch": "combat",
    "stage": "late",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
@@ -443,7 +443,8 @@
    "days": 4,
    "wisdom": 25,
    "magicFind": 10,
-   "src": "https://hypixelskyblock.minecraft.wiki/w/Booster_Cookie — Magic Find снижен с +15 до +10 в 0.27.3 (патчноут https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17); сверено 23.12.2026"
+   "bits": 4800,
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Bits — 4 800 Bits с печенья до множителя Fame и Museum, сверено 25.12.2026; https://hypixelskyblock.minecraft.wiki/w/Booster_Cookie — на Bazaar печенье продают в любом режиме профиля; Magic Find снижен с +15 до +10 в 0.27.3 (патчноут https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17); сверено 23.12.2026"
   },
   "PATHFINDER": {
    "title": "Pathfinder (Aatrox)",
@@ -518,7 +519,7 @@
   "src": "вики hypixelskyblock.minecraft.wiki: Accessory Power/Mechanics (очки за редкость, множитель; правка 21.12.2026), Powers/List of Accessory Powers (стартовые Powers и Combat 15), Power Stones (9 камней у Maxwell); статы камней — описания предметов в игре (NEU, 24.12.2026): Itchy изменена в 0.28, Sanguisuge в 0.26.1, Labgrown добавлена в 0.28; Hegemony Artifact и Abicases — страницы предметов"
  },
  "accessoryBag": {
-  "$comment": "Слоты Accessory Bag. Каждая линейка аксессуаров занимает один слот, старшая версия встаёт на место младшей. redstone — [уровень коллекции Redstone, сколько собрать, слотов всего]; jacobus — цены покупок по порядку: first, дальше from4 и по step больше до cap; elizabeth — улучшение аккаунта, redstoneMiner — сдача Redstone: в профиле Hypixel их не видно. Читает catalog/accessory-bag.js",
+  "$comment": "Слоты Accessory Bag. Каждая линейка аксессуаров занимает один слот, старшая версия встаёт на место младшей; lines — линейки от младшей к старшей, которых нет в NEU (misc.talisman_upgrades) или где порядок ступеней там неверный (lib/acc-upgrades.js). redstone — [уровень коллекции Redstone, сколько собрать, слотов всего]; jacobus — цены покупок по порядку: first, дальше from4 и по step больше до cap; elizabeth — улучшение аккаунта, redstoneMiner — сдача Redstone: в профиле Hypixel их не видно. Читает catalog/accessory-bag.js",
   "start": 18,
   "max": 290,
   "redstone": [[2, 250, 6], [3, 750, 12], [4, 1500, 18], [5, 2500, 24], [6, 5000, 30], [7, 25000, 36], [8, 100000, 42], [9, 250000, 48]],
@@ -526,6 +527,15 @@
   "redstoneMiner": { "slots": 4, "redstone": 2, "asks": [128, 256, 512, 1024] },
   "elizabeth": { "slots": 12, "steps": 6, "days": 60 },
   "shard": { "attribute": "ACCESSORY_SIZE", "item": "ATTRIBUTE_SHARD_ACCESSORY_SIZE;1", "rarity": "RARE", "slots": 10, "count": 48 },
+  "lines": [
+   ["HASTE_TALISMAN", "HASTE_RING", "HASTE_ARTIFACT"],
+   ["WOLF_TALISMAN", "WOLF_RING", "WOLF_ARTIFACT"],
+   ["FISH_AFFINITY_TALISMAN", "FISH_AFFINITY_RING", "FISH_AFFINITY_ARTIFACT", "FISH_AFFINITY_RELIC", "FISH_AFFINITY_HEIRLOOM"],
+   ["POWDER_OF_ONE", "POWDER_OF_THE_FEW", "POWDER_OF_THE_MANY", "POWDER_OF_THE_PEOPLE"]
+  ],
+  "worn": { "CRACKED_PIGGY_BANK": "PIGGY_BANK", "BROKEN_PIGGY_BANK": "PIGGY_BANK" },
+  "wornSrc": "https://hypixelskyblock.minecraft.wiki/w/Piggy_Bank: после смерти Piggy Bank трескается, потом ломается; очков дают столько же, 8 Enchanted Raw Porkchop чинят (25.12.2026)",
+  "linesSrc": "вики hypixelskyblock.minecraft.wiki, поля upgrades_from и upgrades_to на страницах Haste Ring, Wolf Artifact, Fish Affinity Ring и Fish Affinity Heirloom, Powder of the Many и Powder of the People (25.12.2026)",
   "src": "вики hypixelskyblock.minecraft.wiki: Accessory Bag → Accessory Bag Slots (18 слотов с начала — с 0.27.3, Redstone, Jacobus, Redstone Miner, Hideonring Shard, максимум 290), Account & Profile Upgrades → Account Upgrades → Accessory Bag (шесть бесплатных ступеней по +2, правка 09.12.2026)"
  },
  "freeAccessories": {
@@ -559,6 +569,29 @@
   ],
   "cake": { "id": "EPOCH_CAKE_BLACK", "mf": 1, "hours": 48 },
   "src": "вики hypixelskyblock.minecraft.wiki: Magic Find (список источников), Changelog/2026/November 17 (0.27.3: потолок 500, Combat, Slayer, Looting, Booster Cookie, Pulse Ring +0.5/1/1.5/2, Beacon +0.5 за уровень), Pet Score, Pulse Ring (заряд и бутылки), Four-leaf Clover, Beastslayer's Codex, Necron's Ladder (3 Necron's Handle из Dungeon Reward Chests), Diana's Bookshelf (6 Chimera I с Minos Inquisitor), Divine Gift (до 5, 20 млн за штуку в Regalia Room, вход с Shen's Regalia), Account & Profile Upgrades (Magic Find: 5 уровней бесплатно, 1+2+4+8+16 дней), Attributes (Magic Find старше Hunting — без требования), Century Cakes; тексты предметов NEU 24.12.2026. Bucket of Dye даёт 0: +1 было только на Alpha и убрано 22.10.2026"
+ },
+ "matriarch": {
+  "$comment": "The Matriarch на Crimson Isle: Heavy Pearl раз в сутки. perReset — жемчужин за сброс, resetUtcHour — час сброса по UTC; perfume — Matriarch's Perfume сразу даёт ещё gives штук, до usesPerDay раз в сутки. Читает catalog/buffs.js",
+  "item": "HEAVY_PEARL", "perReset": 3, "resetUtcHour": 0,
+  "perfume": { "id": "MATRIARCH_PARFUM", "gives": 3, "usesPerDay": 4 },
+  "src": "https://hypixelskyblock.minecraft.wiki/w/The_Matriarch (Behavior: 3 в день; Tips: сброс в 12AM UTC, а не в полночь по Нью-Йорку) и https://hypixelskyblock.minecraft.wiki/w/Matriarch%27s_Perfume; сверено 26.12.2026"
+ },
+ "auctions": {
+  "$comment": "Аукционы по ставкам: вещь достаётся тому, кто поставил больше, проигравшим ставку возвращают. money — чем ставят, every — как часто (hour — раз в час, year — раз в год SkyBlock, около 5 дней), match — как место названо в способе справочника, bids — минимальная ставка, chance — доля аукционов, где лот вообще выходит (Overall Chance). Какие вещи идут на Dark Auction, знает только эта таблица: API у него нет, ни текущих лотов, ни цен",
+  "dark_auction": {
+   "title": "Dark Auction", "money": "coins", "every": "hour", "purse": 400000, "match": ["Dark Auction", "dark_auction"],
+   "bids": { "ENDER_ARTIFACT": 2e7, "WITHER_ARTIFACT": 1e7, "NETHER_ARTIFACT": 1e7, "MIDAS_SWORD": 1e5, "MAGIC_8_BALL": 2e7, "SIRIUS_PERSONAL_PHONE_NUMBER": 1e6, "HOCUS_POCUS_CIPHER": 1e7, "HUB_DA_TRAVEL_SCROLL": 1e6, "ECCENTRIC_PAINTING_BUNDLE": 2e7, "DYE_DARK_PURPLE": 2e7, "FLOWER_GENERATOR_1": 2.5e6, "TURTLE;3": 5e5, "PARROT;3": 1e6, "JELLYFISH;3": 1e7, "TURTLE;4": 1e6, "PARROT;4": 1e6, "JELLYFISH;4": 1e7, "MIDAS_STAFF": 1e5, "HEGEMONY_ARTIFACT": 1e8, "EXECUTE;6": 5e5, "GIANT_KILLER;6": 5e5, "POWER;6": 5e5, "PROSECUTE;6": 5e5, "GROWTH;6": 5e5, "VICIOUS;5": 1e7 },
+   "chance": { "ENDER_ARTIFACT": 0.3211, "WITHER_ARTIFACT": 0.3211, "NETHER_ARTIFACT": 0.3211, "MIDAS_SWORD": 0.2244, "MAGIC_8_BALL": 0.172, "SIRIUS_PERSONAL_PHONE_NUMBER": 0.172, "HOCUS_POCUS_CIPHER": 0.172, "HUB_DA_TRAVEL_SCROLL": 0.1171, "ECCENTRIC_PAINTING_BUNDLE": 0.1171, "DYE_DARK_PURPLE": 0.0075, "FLOWER_GENERATOR_1": 1, "TURTLE;3": 0.2244, "PARROT;3": 0.2244, "JELLYFISH;3": 0.2244, "TURTLE;4": 0.0597, "PARROT;4": 0.0597, "JELLYFISH;4": 0.0597, "MIDAS_STAFF": 0.172, "HEGEMONY_ARTIFACT": 0.0302, "EXECUTE;6": 0.1667, "GIANT_KILLER;6": 0.1667, "POWER;6": 0.1667, "PROSECUTE;6": 0.1667, "GROWTH;6": 0.1667, "VICIOUS;5": 0.1667 },
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Dark_Auction — таблица Auctioned Items, пять вещей за аукцион, вход с 400 000 монет в кошельке; сверено 25.12.2026. Darker Auctions мэра Scorpius убраны 7.12.2026 (вики «The Trial of Scorpius»)"
+  },
+  "shens_auction": {
+   "title": "Shen's Auction", "money": "coins", "every": "year", "match": ["Shen's Auction", "Shen Auction", "Shen's Special", "shen_auction"],
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Auction — новый аукцион каждый год SkyBlock, вход с Museum Milestone 10 (Shen's Special — с 20); у Ironman свой, вещей вдвое меньше; у Bingo и Stranded его нет; сверено 25.12.2026"
+  },
+  "barrier_street": {
+   "title": "Barrier Street", "money": "motes", "every": "year", "match": ["Barrier Street"],
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Barrier_Street — аукцион в Rift каждый год SkyBlock, ставки в Motes, вход с Globulate Timecharm и 10:00 Rift Time; сверено 25.12.2026"
+  }
  },
  "modeAccess": {
   "$comment": "Куда пускает режим профиля (game_mode). island = Stranded: только Private Island (island:dynamic) и Garden; NPC других островов — только те, что вызываются через Island NPCs (npc-facts.json strandedMenu); мобы Stranded спавнятся на своём острове (вики Stranded/Mobs). Нет The Forge, Dungeons, Dark Auction, Museum, мэров (Mythological Ritual только в Hub, Mining Fiesta — на общих островах) и Carnival — вики https://hypixelskyblock.minecraft.wiki/w/Stranded, сверено 2026-12-24. bingo: Museum и Dark Auction закрыты (вики Museum, Dark Auction). placeOf — где находится цель плана по началу её id; lore — места из текста «где взять» (поле where способа lore).",
@@ -919,11 +952,12 @@
    "Griffin Burrows": "event:diana", "Glacite Mineshaft": "island:mineshaft"
   },
   "obtainText": {
-   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Museum Milestone — награды Museum (Dust the Fish, Eon the Fish), а Museum у Stranded и Bingo закрыт (вики Museum, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). «Woods Race» — забег в The Park (квест Romero закрывает свой ключ); просто «The Park» не ключ: так пишут и тексты, где The Park — лишь один из способов («цветы в Village и The Park, Bone Meal на своём острове»), и моба, который на Stranded живёт на своём острове (Soul of the Alpha — modeAccess.island.mobs). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin). Shen's Auction и Shen's Special — «Bingo players are blocked from this feature», «Stranded players do not have access to this feature» (вики Shen%27s_Auction, сверено 2026-12-25); Regalia Room — только с Shen's Regalia (вики Regalia_Room), а она — из Shen's Auction (вики Shen%27s_Regalia; ещё была в Raffle of the Century); Community Shop на Bingo закрыт вместе с Gem Shop и Bazaar (вики Bingo). «Gems» не ключ: эта подстрока есть и в «Gemstone». «Darker Auction» — отдельная подстрока (в «Dark Auction» не входит): аукцион при Scorpius, с 7.12.2026 его нет (вики Scorpius)",
+   "$comment": "места из текста способа obtainment (Hypixel): подстрока → место. Места остальных островов закрывают способ на Stranded: игрок не покидает Private Island и Garden (вики Stranded; Frozen Corpse — вики Frozen_Corpses, Glacite Mineshafts). Названо несколько мест — решает первое: «Garden: награда посетителя Odger, открывается разговором на Crimson Isle» — это Garden, а разговор Stranded не нужен (вики Stranded). Trials of Fire — Dark Thicket, The Park (вики Trials_of_Fire); Trial of Blue Flames — South Reaches, Galatea (вики Trial_of_Blue_Flames); квест Romero — The Park (вики Romero); Crystal Hollows — Prehistoric Egg (Armadillo), Gemstone Crystals, Scatha, Goblin Holdout есть только там (вики Prehistoric_Egg), а у Stranded на остров не попасть — с ним приходят только морские существа Crystal Hollows (вики Stranded). Dark Auction — как у lore: у Stranded и Bingo его нет (вики Dark_Auction, Stranded); Museum Milestone — награды Museum (Dust the Fish, Eon the Fish), а Museum у Stranded и Bingo закрыт (вики Museum, Stranded); Mythological Ritual — перк мэра Diana, а у Stranded мэров нет (вики Stranded). «Woods Race» — забег в The Park (квест Romero закрывает свой ключ); просто «The Park» не ключ: так пишут и тексты, где The Park — лишь один из способов («цветы в Village и The Park, Bone Meal на своём острове»), и моба, который на Stranded живёт на своём острове (Soul of the Alpha — modeAccess.island.mobs). Так закрываются «Purchased at the Dark Auction», «Dark Auction, ставка от 10M» (Jellyfish) и «Diana: … во время Mythological Ritual» (Griffin). Shen's Auction и Shen's Special — «Bingo players are blocked from this feature», «Stranded players do not have access to this feature» (вики Shen%27s_Auction, сверено 2026-12-25); Regalia Room — только с Shen's Regalia (вики Regalia_Room), а она — из Shen's Auction (вики Shen%27s_Regalia; ещё была в Raffle of the Century); Community Shop на Bingo закрыт вместе с Gem Shop и Bazaar (вики Bingo). «Gems» не ключ: эта подстрока есть и в «Gemstone». «Darker Auction» — отдельная подстрока (в «Dark Auction» не входит): аукцион при Scorpius, с 7.12.2026 его нет (вики Scorpius)",
    "Crystal Hollows": "island:crystal_hollows",
    "Dark Auction": "feature:dark_auction",
    "Darker Auction": "feature:dark_auction",
    "Shen's Auction": "feature:shens_auction",
+   "Shen Auction": "feature:shens_auction",
    "Shen's Special": "feature:shens_auction",
    "Regalia Room": "feature:shens_auction",
    "Community Shop": "feature:community_shop",
@@ -933,7 +967,19 @@
    "Trial of Fire": "island:foraging_1",
    "Trial of Blue Flames": "island:foraging_2",
    "Romero": "island:foraging_1",
-   "Woods Race": "island:foraging_1"
+   "Woods Race": "island:foraging_1",
+   "Garden": "island:garden",
+   "Found in Rift": "island:rift", "Rift:": "island:rift", "Rift, ": "island:rift", "в Rift": "island:rift",
+   "Catacombs": "island:dungeon_hub", "Dungeon Secrets": "island:dungeon_hub", "Dungeon Hub": "island:dungeon_hub", "Floor ": "island:dungeon_hub", "Bedrock Chest": "island:dungeon_hub",
+   "Kuudra": "island:crimson_isle", "Crimson Isle": "island:crimson_isle", "Smoldering Tomb": "island:crimson_isle",
+   "Dwarven ": "island:mining_3", "Commission Milestone": "island:mining_3", "Mines of Divan": "island:crystal_hollows",
+   "Frozen Corpse": "island:mineshaft", "Glacite Mineshaft": "island:mineshaft", "Fossil Excavator": "island:mineshaft",
+   "in Forge at": "feature:forge", "in the forge at": "feature:forge",
+   "Moonglade Marsh": "island:foraging_2", "Galatea": "island:foraging_2", "Agatha's Contest": "island:foraging_2", "Torrhus Canyon": "island:foraging_3", "Critter Safari": "island:safari", "Lotus Atoll": "island:lotus_atoll",
+   "Backwater Bayou": "island:fishing_1", "Mushroom Desert": "island:farming_1", "Spiders Den": "island:combat_1", "Spider's Den": "island:combat_1", "End Race": "island:combat_3", "Enderman Sanctuary": "island:combat_3", "(The End)": "island:combat_3",
+   "Glacial Cave": "island:winter", "Jerry's Workshop": "island:winter", "Frozen Treasure": "island:winter", "Generow": "island:winter",
+   "Community Center": "island:hub", "Security Hall": "island:hub", "Stonks Auction": "island:hub", "Hub:": "island:hub", "Hub, ": "island:hub",
+   "Deep Caverns": "island:mining_2", "Golemforge": "island:mining_1", "Carnival": "carnival"
   }
  }
 }

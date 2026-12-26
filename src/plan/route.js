@@ -2,6 +2,9 @@
 import { requirementOf, OPENS } from './graph.js';
 import { stateOf, needDone } from './state.js';
 
+/** Вещь продаётся: условия её рецепта (коллекция, Slayer) тогда нужны только тому, кто делает её сам */
+const onSale = (ctx, id) => ctx.market !== false && typeof ctx.price === 'function' && ctx.price(id.replace(/^item:/, '')) > 0;
+
 /**
  * @returns {{ id: string, done: boolean, have: number|null, need: number|null,
  *   ready: boolean, blockers: string[] }}
@@ -12,9 +15,9 @@ export function statusOf(ctx, id, seen = new Set()) {
   const st = stateOf(ctx, id);
   if (st.done) return { id, ...st, ready: false, blockers: [] };
   const req = requirementOf(id);
-  const blockers = [];
+  const blockers = [], bought = !!req?.craft && onSale(ctx, id);
   for (const need of req?.needs || []) {
-    if (needDone(ctx, need)) continue;
+    if ((bought && req.craft.includes(need)) || needDone(ctx, need)) continue;
     // `any`: подсказываем первый вариант, остальные видны в самом требовании
     const target = typeof need === 'string' ? need : need.any[0];
     if (seen.has(target)) continue;

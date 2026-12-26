@@ -1,15 +1,11 @@
 // Связи между ветками, выведенные из данных: откуда берутся вещи цели (NEU: сундуки этажей, дроп слееров, рецепты → коллекции)
 // и какие цели дают уровни, нужные другим целям (скилл, Catacombs, Slayer). Вызывается при сборке графа, до слоя правок владельца.
-import { itemSources, conditionStage } from './catalog-link.js';
-import COLL from '../collections/data/resource.json' with { type: 'json' };
+import { itemSources, conditionStage, collections } from './catalog-link.js';
 import { tx } from '../../i18n/msg.js';
 
 const BY = 'Claude, 12.12.2026 (связи между ветками; на согласование)';
 const CAT_BRANCH = { FARMING: 'farming', MINING: 'mining', COMBAT: 'combat', FORAGING: 'foraging', FISHING: 'fishing', RIFT: 'rift' };
 const CAT_RU = { FARMING: 'Farming', MINING: 'Mining', COMBAT: 'Combat', FORAGING: 'Foraging', FISHING: 'Fishing', RIFT: 'Rift' };
-const norm = id => String(id).replace(':', '-');
-const COLL_BY_ID = new Map();
-for (const [cat, c] of Object.entries(COLL.collections)) for (const [id, v] of Object.entries(c.items)) COLL_BY_ID.set(norm(id), { cat, name: v.name });
 
 const flat = needs => needs.flatMap(n => (typeof n === 'string' ? [n] : n.any));
 
@@ -52,7 +48,7 @@ export function expandGraph(g) {
   for (const [b, set] of Object.entries(used.slayer)) {
     const lv = [...set].sort((a, b2) => a - b2);
     for (const n of lv) g.milestones[`slayer:${b}:${n}`] ||= { title: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, titleEn: `${b[0].toUpperCase() + b.slice(1)} Slayer ${n}`, branch: 'slayers', stage: conditionStage(`slayer:${b}:${n}`) || (n < 3 ? 'early' : n < 6 ? 'mid' : n < 8 ? 'late' : 'endgame'), check: { slayerLevel: [b, n] }, derived: true };
-    chain(lv, n => `slayer:${b}:${n}`, `slayer_boss:${b}:1`, tx`уровень Slayer растёт с убийств боссов ${b}`, n => tx`${b[0].toUpperCase() + b.slice(1)} Slayer ${n}: следующий рубеж уровня`);
+    chain(lv, n => `slayer:${b}:${n}`, `slayer_boss:${b}:1`, tx`опыт ${b[0].toUpperCase() + b.slice(1)} Slayer идёт с побед над этим боссом`, n => tx`${b[0].toUpperCase() + b.slice(1)} Slayer ${n}: следующий рубеж уровня`);
   }
   const cl = [...used.cata].sort((a, b) => a - b);
   for (const n of cl) g.milestones[`catacombs:${n}`] ||= { title: `Catacombs ${n}`, titleEn: `Catacombs ${n}`, branch: 'dungeons', stage: conditionStage(`catacombs:${n}`) || (n < 9 ? 'early' : n < 24 ? 'mid' : n < 36 ? 'late' : 'endgame'), check: { cata: n }, derived: true };
@@ -81,12 +77,12 @@ export function expandGraph(g) {
   // условие «коллекция N» → источник: цель коллекции (первый тир), чтобы у цели был предок-коллекция
   for (const r of g.requires.values()) for (const n of flat(r.needs)) {
     const m = /^collection:([\w-]+):\d+$/.exec(n);
-    if (m && COLL_BY_ID.has(m[1])) sources.push({ from: `collection:${m[1]}:1`, to: r.to, kind: 'collection', via: m[1], src: `условие ${n}` });
+    if (m && collections().has(m[1])) sources.push({ from: `collection:${m[1]}:1`, to: r.to, kind: 'collection', via: m[1], src: `условие ${n}` });
   }
   // 3. коллекции: цель на каждую нужную коллекцию, доступна с нуля
   for (const s of sources) {
     const m = /^collection:([\w-]+):1$/.exec(s.from);
-    const info = m && COLL_BY_ID.get(m[1]);
+    const info = m && collections().get(m[1]);
     if (!info || g.milestones[s.from]) continue;
     g.milestones[s.from] = { title: tx`Коллекция: ${info.name}`, titleEn: `${info.name} collection`, branch: CAT_BRANCH[info.cat], stage: 'early', check: { col: m[1] }, derived: true };
     const skill = Object.keys(g.milestones).filter(k => k.startsWith(`skill:${info.cat.toLowerCase()}:`)).sort((a, b) => +a.split(':')[2] - +b.split(':')[2])[0];

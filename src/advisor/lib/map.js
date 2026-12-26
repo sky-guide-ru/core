@@ -1,11 +1,12 @@
 // Карта прогрессии: ветки с вехами, которые сайт рисует как дерево/дорожную карту.
 import { GEAR_LADDERS as LADDERS, isClassWeapon } from '../../catalog/gear.js';
-import KEY_PETS from '../data/key-pets.json' with { type: 'json' };
+import { keyPets } from './key-pets.js';
+import { petLabel } from '../../guides/pets.js';
 import { MASTER_REQ, KUUDRA_TIERS } from './rules/combat.js';
 import { MP_MILESTONES, MINION_SLOTS } from './rules/economy.js';
 import { ladderState, tierLabel, reqMet, lockStepId, classLadder, weaponRoute, weaponLock, openAbove } from './rules/gear.js';
 import { analyzeMuseum } from '../../museum/analyze.js';
-import { bestPets, petTierIndex, PET_TIER_RU, fmtNum, clamp, plural, prettyId } from './util.js';
+import { bestPets, PET_TIER_RU, fmtNum, clamp, plural } from './util.js';
 import { hotfLevel } from '../../parse/leveling.js';
 import { ru } from '../../../i18n/msg.js';
 import { tx } from '../../../i18n/msg.js';
@@ -149,12 +150,12 @@ export function buildMap(ctx) {
     id: 'pets:taming-cap', title: `Кап Taming 60`, status: (m.tamingCap || 50) >= 60 ? 'done' : 'current',
     progress: ((m.tamingCap || 50) - 50) / 10, detail: ru`сейчас ${m.tamingCap || 50}`, stepId: 'pets-taming-cap',
   }];
-  for (const p of KEY_PETS.pets) {
-    const have = best.get(p.type);
+  const { missing, main } = keyPets(ctx);
+  for (const r of [...main, ...missing]) {
     petNodes.push({
-      id: tx`pets:${p.type}`, title: tx`${prettyId(p.type)} (${p.role})`,
-      status: have && petTierIndex(have.tier) >= p.tier ? 'done' : 'available',
-      detail: have ? ru`есть: ${PET_TIER_RU[petTierIndex(have.tier)]}` : ru`нужен ${PET_TIER_RU[p.tier]}`,
+      id: tx`pets:${r.type}`, title: tx`${petLabel(ctx, r.type)} (${r.uses.join(', ')})`,
+      status: r.has ? 'done' : 'available',
+      detail: r.own ? ru`есть: ${PET_TIER_RU[r.ownTier]}` : ru`нужен ${PET_TIER_RU[r.tier]}`,
       stepId: 'pets-missing',
     });
   }

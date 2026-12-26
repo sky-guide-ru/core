@@ -92,6 +92,12 @@ export const activeNodes = nodes => Object.fromEntries(Object.entries(nodes || {
 /** Купленные, но выключенные перки. */
 export const disabledNodes = nodes => Object.keys(nodes || {}).filter(id => Number(nodes[id]) > 0 && typeof nodes[id] !== 'boolean' && nodes[`toggle_${id}`] === false);
 
+/** Перки ряда дерева — то, что открывает уровень HotM или HotF, слева направо */
+export const tierPerks = (kind, tier) => {
+  const all = Object.values(TREES[kind]), rows = Math.max(...all.map(p => p.y)) + 1;
+  return all.filter(p => rows - p.y === tier).sort((a, b) => a.x - b.x).map(p => p.name);
+};
+
 /**
  * Собирает дерево: перки с уровнями, стоимостью и описаниями.
  * @param {'hotm'|'hotf'} kind

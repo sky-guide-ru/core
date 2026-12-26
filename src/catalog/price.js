@@ -4,6 +4,8 @@
 import { profileMode } from '../lib/profile-mode.js';
 
 const INF = Number.POSITIVE_INFINITY;
+/** Во столько монет оцениваем дорогу до NPC не из Hub: Fishing Rod за 50 монет у Fishing Merchant ближе, чем за 20 на Lotus Atoll */
+const WALK = 1000;
 
 /** Крафт вместо готовой вещи — когда материалы заметно дешевле, хотя бы на пятую часть: ради меньшего собирать их незачем */
 export const CRAFT_WORTH = 0.8;
@@ -13,17 +15,18 @@ export const CRAFT_WORTH = 0.8;
  * Hyper Cleaver). Предмет на обмен берётся там, где дешевле: на рынке, у NPC за монеты или таким же обменом (глубина depth); свой (own) — даром.
  * @param {string} id
  * @param {{ items: object, sources: object }} cat  справочник
- * @param {{ price?: (id: string) => number, own?: (id: string) => boolean, depth?: number }} [o]  price — цена покупки на рынке, 0 — рынка нет
- * @returns {{ cost: number, steps: { id: string, npc: string, coins: number }[], buys: { id: string, count: number, cost: number }[], own: string[] }|null}
- *   cost — всего монет; steps — покупки у NPC по порядку (последняя — id); buys — что для обмена взять на рынке; own — свои вещи на обмен;
- *   null — у NPC не продаётся или предмет на обмен негде купить
+ * @param {{ price?: (id: string) => number, own?: (id: string) => boolean, open?: (npc: string, id: string) => boolean, depth?: number }} [o]  price — цена
+ *   покупки на рынке, 0 — рынка нет; open — продаст ли NPC эту вещь игроку сейчас
+ * @returns {{ cost: number, steps: { id: string, npc: string, coins: number, gives: { id: string, count: number }[] }[], buys: { id: string, count: number, cost: number }[], own: string[] }|null}
+ *   cost — всего монет; steps — покупки у NPC по порядку (последняя — id), gives — что отдают кроме монет; buys — что для обмена взять на рынке;
+ *   own — свои вещи на обмен; null — у NPC не продаётся или предмет на обмен негде купить
  */
 export function npcTrade(id, cat, o = {}) {
-  const { price = () => 0, own = () => false, depth = 4 } = o;
-  let best = null;
+  const { price = () => 0, own = () => false, open = () => true, depth = 4 } = o;
+  let best = null, near = INF;
   for (const sid of cat?.items?.[id]?.sources || []) {
     const s = cat.sources?.[sid];
-    if (s?.kind !== 'npc_shop' || !s.by || !(s.coins > 0 || s.inputs?.length)) continue;
+    if (s?.kind !== 'npc_shop' || !s.by || !(s.coins > 0 || s.inputs?.length) || !open(s.by, id)) continue;
     let cost = s.coins || 0;
     const steps = [], buys = [], mine = [];
     for (const i of s.inputs || []) {
@@ -34,7 +37,10 @@ export function npcTrade(id, cat, o = {}) {
       else { cost += market * count; buys.push({ id: i.id, count, cost: market * count }); }
     }
     cost = Math.round(cost / (s.count || 1));
-    if (cost > 0 && Number.isFinite(cost) && (!best || cost < best.cost)) best = { cost, steps: [...steps, { id, npc: s.by, coins: Math.round((s.coins || 0) / (s.count || 1)) }], buys, own: mine };
+    const way = cost + (cat.nodes?.[`npc:${s.by}`]?.island === 'hub' ? 0 : WALK);
+    if (!(cost > 0 && Number.isFinite(cost) && way < near)) continue;
+    near = way;
+    best = { cost, steps: [...steps, { id, npc: s.by, coins: Math.round((s.coins || 0) / (s.count || 1)), gives: (s.inputs || []).map(i => ({ id: i.id, count: i.count || 1 })) }], buys, own: mine };
   }
   return best;
 }
@@ -61,26 +67,30 @@ export function priceCard(id, cat, market, opt = {}) {
     }
     return best;
   };
-  // Себестоимость: самый дешёвый крафт/кузница, ингредиенты — min(рынок, NPC, свой крафт) на глубину depth
+  // Себестоимость: самый дешёвый крафт/кузница, ингредиенты — min(рынок, NPC, свой крафт) на глубину depth. Ковать ингредиент самому — часы на каждую
+  // штуку (Refined Mithril — 6): если его можно купить, в счёт идёт покупка, как и в «Как получить» (analysis/obtain.js costTree). duration — сколько
+  // секунд ждать Forge: сама вещь и ингредиенты, которых не купить
   const craftCost = (x, depth) => {
     const key = `${x}|${depth}`;
     if (memo.has(key)) return memo.get(key);
-    memo.set(key, INF);
-    let best = INF, how = null;
+    memo.set(key, { cost: INF });
+    let best = INF, how = null, duration = 0;
+    const ready = x !== id && (buyOf(x) > 0 || Number.isFinite(npcBuy(x)));
     for (const sid of cat.items[x]?.sources || []) {
       const s = cat.sources[sid];
-      if (!s || (s.kind !== 'craft' && s.kind !== 'forge')) continue;
-      let sum = s.coins || 0;
+      if (!s || (s.kind !== 'craft' && s.kind !== 'forge') || (ready && s.kind === 'forge')) continue;
+      let sum = s.coins || 0, wait = 0;
       for (const i of s.inputs || []) {
         if (x === id && i.count === 1 && opt.own?.(i.id)) continue;
-        const unit = Math.min(buyOf(i.id) || INF, npcBuy(i.id), depth > 0 && (!opt.make || opt.make(i.id)) ? craftCost(i.id, depth - 1).cost : INF);
-        sum += unit * i.count;
+        const bought = Math.min(buyOf(i.id) || INF, npcBuy(i.id)), made = depth > 0 && (!opt.make || opt.make(i.id)) ? craftCost(i.id, depth - 1) : null;
+        if (made?.cost < bought) wait = Math.max(wait, made.duration || 0);
+        sum += Math.min(bought, made?.cost ?? INF) * i.count;
         if (!Number.isFinite(sum)) break;
       }
       const per = sum / (s.count || 1);
-      if (per < best) { best = per; how = sid; }
+      if (per < best) { best = per; how = sid; duration = (s.kind === 'forge' ? s.duration || 0 : 0) + wait; }
     }
-    const r = { cost: best, via: how };
+    const r = { cost: best, via: how, duration };
     memo.set(key, r);
     return r;
   };
@@ -98,7 +108,7 @@ export function priceCard(id, cat, market, opt = {}) {
     averageSold: info.sold?.median || null,
     npcSell: card.npcSell || 0,
     npcBuy: Number.isFinite(npc) ? npc : null,
-    craft: Number.isFinite(craft.cost) ? { cost: Math.round(craft.cost), via: craft.via, vsMarket: market_?.buy ? Math.round(craft.cost - market_.buy) : null } : null,
+    craft: Number.isFinite(craft.cost) ? { cost: Math.round(craft.cost), via: craft.via, vsMarket: market_?.buy ? Math.round(craft.cost - market_.buy) : null, ...(craft.duration ? { duration: craft.duration } : {}) } : null,
     upgrades: {
       stars: (card.stars || []).map((step, i) => ({ star: i + 1, cost: Math.round(costSum(step)) })),
       gemSlots: (card.gemSlots || []).map(s => ({ type: s.type, unlock: Math.round(costSum(s.unlock)) })),

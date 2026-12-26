@@ -36,9 +36,21 @@ const NPC_FACTS = JSON.parse(fs.readFileSync(new URL('./data/npc-facts.json', im
 const RIFT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/rift-facts.json', import.meta.url), 'utf8'));
 const TROPHY_FACTS = JSON.parse(fs.readFileSync(new URL('./data/trophy-facts.json', import.meta.url), 'utf8'));
 const PET_FACTS = JSON.parse(fs.readFileSync(new URL('./data/pet-facts.json', import.meta.url), 'utf8'));
+const NUCLEUS = JSON.parse(fs.readFileSync(new URL('./data/mining-facts.json', import.meta.url), 'utf8')).nucleus;
 const MUTATION_FACTS = JSON.parse(fs.readFileSync(new URL('./data/mutation-facts.json', import.meta.url), 'utf8'));
 export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
+
+/** Вещи, которые в Crystal Hollows дают только за заход в Crystal Nucleus (data/mining-facts.json → nucleus.only): шанс за заход — хотя бы раз из
+ * средних бросков связки по таблице весов, count — сколько штук за раз (Bob-omb — 20), sure — через сколько заходов вещь наверняка даст RNG-метр.
+ * По карточке места на вики они «находки» без шанса, будто Divan Fragment лежит на земле */
+function nucleusFinds() {
+  const total = NUCLEUS.loot.reduce((a, l) => a + l[2], 0), rolls = (NUCLEUS.rolls[0] + NUCLEUS.rolls[1]) / 2;
+  return NUCLEUS.only.map(id => {
+    const rows = NUCLEUS.loot.filter(l => l[0] === id), w = rows.reduce((a, l) => a + l[2], 0), p = w / total, n = Math.round(rows.reduce((a, l) => a + l[1] * l[2], 0) / w);
+    return { output: id, zone: 'Crystal Nucleus', run: 'nucleus', chance: +(1 - (1 - p) ** rolls).toPrecision(4), ...(n > 1 ? { count: n } : {}), ...(NUCLEUS.meter[id] ? { sure: Math.ceil(NUCLEUS.meter[id] / NUCLEUS.xpPerRun) } : {}) };
+  });
+}
 
 /**
  * @param {{
@@ -228,7 +240,19 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   // SkyHanni «Fishing Festival» — этот дроп, а не улов
   const seaDrop = new Set(neuSrc.filter(s => s.kind === 'drop' && (mobs.get(s.by)?.fishing || /_SC$/.test(s.by))).map(s => resolve(s.output) || s.output));
   neuSrc = neuSrc.filter(s => !(s.kind === 'drop' && s.removed));
-  for (const s of wk.sources) if (s.kind === 'kuudra_chest') { const f = DROP_FACTS[`${s.output}|${s.where}`]; if (f) Object.assign(s, f); }
+  for (const s of wk.sources) if (s.kind === 'kuudra_chest') { const f = DROP_FACTS[`${s.output}|${s.where}`]; if (f && !f.sure) Object.assign(s, f); }
+  // sure — вещь лежит в платном сундуке тира всегда (страница самой вещи), а в таблице Kuudra/Loot этого нет: Kuudra Teeth. Строка без slot — гарантированная
+  for (const [key, { sure }] of Object.entries(DROP_FACTS)) if (sure) {
+    const [output, where] = key.split('|'), s = wk.sources.find(x => x.kind === 'kuudra_chest' && x.output === output && x.where === where), always = { count: sure, chance: 1 };
+    if (s) Object.assign(s, always, { slots: [always, ...(s.slots || [])] });
+    else wk.sources.push({ kind: 'kuudra_chest', output, where, ...always, from: 'wiki' });
+  }
+  // Награды Crystal Nucleus: шанс за заход вместо «лежит в Crystal Hollows»; чего карточка места не назвала (Precious Pearl), добавляем
+  const nucleusAt = wk.sources.find(s => s.kind === 'found' && s.zone === 'Crystal Nucleus');
+  if (nucleusAt) for (const f of nucleusFinds()) {
+    const s = wk.sources.find(x => x.kind === 'found' && x.output === f.output && x.where === nucleusAt.where);
+    if (s) Object.assign(s, f); else if (cards.has(f.output)) wk.sources.push({ kind: 'found', count: 1, where: nucleusAt.where, req: [...new Set(nucleusAt.req)], from: 'wiki', ...f });
+  }
   // Ручные поправки цен у NPC (data/shop-facts.json) и ключи Kuudra (armor-facts.json): состав и монеты, сверенные с вики
   for (const s of neuSrc) if (s.kind === 'npc_shop') { const f = SHOP_FACTS[`${resolve(s.output) || s.output}|${s.by}`]; if (f) Object.assign(s, { ...f, inputs: f.inputs ? f.inputs.map(i => ({ ...i })) : s.inputs }); }
   // Рецепты, изменённые в игре раньше, чем в NEU (data/craft-facts.json, вики)
@@ -272,7 +296,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     const lava = coords.filter(c => c.kind !== 'zone');
     if (coords.length) s.coords = lava.length ? lava : coords;
   }
-  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
+  // Рецепт вики — у нынешней вещи: прежней с тем же именем (старые Salmon Boots, Epic) он не достаётся
+  const factOf = factsFor();
+  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) && factOf(s.output)?.none !== 'legacy' : true);
   // Питомец, который с 0.28 падает только Common (data/pet-facts.json commonOnly, страница питомца, History 0.28): его дроп редкостью выше
   // со Stranded-страниц мобов вики (их History — до 0.28) не проверен. Способ остаётся, но открытым не считается (catalog/modes unsure)
   for (const s of wikiSrc) if (s.kind === 'drop' && s.modes) { const [pet, r] = String(s.output).split(';'); if (+r > 0 && PET_FACTS.commonOnly?.[pet]) s.unsure = 'pet028'; }
@@ -309,18 +335,17 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   }
   // Способ, которого нет в таблицах данных, но он сверен с вики (data/stage-facts.json): вики покажет его текстом «где взять»,
   // а факт «вне игры» (legacy, разовое событие) — причиной
-  const factOf = factsFor();
   // способ только режима (обмен у жителя Stranded — modes: ['island']) обычному профилю вещь не даёт: факт и причина «нет способа»
   // считаются по способам обычной игры (Flower Minion: обмен на Stranded не прячет Dark Auction из stage-facts)
   const srcById = new Map(sources.map(s => [s.id, s]));
   const normalCount = c => c.sources.filter(id => !srcById.get(id)?.modes).length;
   for (const c of cards.values()) {
-    if (normalCount(c)) continue;
     const f = factOf(c.id);
+    if (normalCount(c) && !f?.also) continue;
     if (f?.none) { c.noSource = f.none; c.why = { ...c.why, noSource: 'fact' }; continue; }
-    if (!f?.how || (f.stage == null && !f.agree)) continue;
+    if (!f?.how || (f.stage == null && !f.agree && !f.also)) continue;
     // island — способ сверен и для Stranded (Megalodon: Fishing Festival там есть, Kat — через Island NPCs): «Где взять» покажет его и там
-    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, ...(f.island ? { island: true } : {}), id: `obtainment:${c.id}` };
+    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, ...(f.island ? { island: true } : {}), ...(f.gift ? { gift: true } : {}), id: `obtainment:${c.id}` };
     sources.push(s); srcById.set(s.id, s); c.sources.push(s.id);
   }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра

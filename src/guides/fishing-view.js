@@ -2,7 +2,7 @@
 // сайта (web/src/guides/blocks/Blocks.jsx), а rows/text остаются запасным видом для SEO-страниц и старых клиентов.
 import { tx } from '../../i18n/msg.js';
 import {
-  RODS, ROD_PARTS, ARMOR, armorIds, TIERS, TIER_RU, ROD_REFORGE, ARMOR_REFORGE, ROD_ENCHANTS, SC_WEAPON, GIANT_ROD,
+  RODS, ROD_PARTS, armorIds, armorTier, onArmorPath, TIERS, TIER_RU, ROD_REFORGE, ARMOR_REFORGE, ROD_ENCHANTS, SC_WEAPON, GIANT_ROD,
 } from './fishing-data.js';
 import { fmtCoins } from '../advisor/lib/util.js';
 import { nameOf as catName } from './catalog-kit.js';
@@ -53,10 +53,11 @@ const rodReq = (r, lvl, hotm) => {
   return { req: r.id === 'POLISHED_TOPAZ_ROD' ? tx`Fishing ${r.lvl} и HotM 5` : tx`Fishing ${r.lvl}`, reqOk: ok };
 };
 
-function rodSlot(ctx, kind, lvl, hotm) {
+/** goal — удочка, которую советует «Что делать» (advisor ladderNext), и её цена; до лавовой лестницы первая — Starter Lava Rod */
+function rodSlot(ctx, kind, lvl, hotm, goal) {
   const list = RODS.filter(r => r.kind === kind);
   const have = [...list].reverse().find(r => ctx.has(r.id)) || null;
-  const nextRod = list.find(r => r.lvl > (have?.lvl ?? -1) && !ctx.has(r.id)) || null;
+  const nextRod = list.find(r => r.id === goal?.id) || null;
   const inst = have ? bestInstance(ctx, have.id) : null;
   const price = id => ctx.price(id) || null;
   const upgrades = [];
@@ -91,7 +92,7 @@ function rodSlot(ctx, kind, lvl, hotm) {
     state, tag: TAG[state],
     now: have ? { id: have.id, name: ctx.name(have.id), why: have.note, where: inst?.where || null } : null,
     upgrades,
-    next: nextRod ? { id: nextRod.id, name: ctx.name(nextRod.id), why: nextRod.note, req: nq.req, reqOk: nq.reqOk, price: price(nextRod.id) } : null,
+    next: nextRod ? { id: nextRod.id, name: ctx.name(nextRod.id), why: nextRod.note, req: nq.req, reqOk: nq.reqOk, price: goal.cost || null } : null,
     ladder,
   };
 }
@@ -119,7 +120,7 @@ function extrasOf(ctx, lvl) {
   ];
 }
 
-export function rodBlock(ctx, lvl, rowsFallback) {
+export function rodBlock(ctx, lvl, rowsFallback, goals) {
   const hotm = Number(ctx.m?.mining?.hotm?.level || 0);
   return {
     kind: 'table', title: 'Удочка и что в неё поставить', news: 'setup',
@@ -128,20 +129,20 @@ export function rodBlock(ctx, lvl, rowsFallback) {
     rows: rowsFallback,
     view: {
       type: 'gear',
-      slots: [rodSlot(ctx, 'water', lvl, hotm), rodSlot(ctx, 'lava', lvl, hotm)],
+      slots: [rodSlot(ctx, 'water', lvl, hotm, goals.water), rodSlot(ctx, 'lava', lvl, hotm, goals.lava)],
       parts: rodParts(ctx, lvl),
       extras: extrasOf(ctx, lvl),
     },
   };
 }
 
-// ---------- броня: вода и лава ----------
-function armorSlot(ctx, kind, lvl, armor) {
-  const list = armor.filter(a => a.kind === kind);
-  const have = [...list].reverse().find(a => a.owned >= 2) || null;
-  const next = list.find(a => a.lvl > (have?.lvl ?? -1) && a.owned < 4) || null;
+// ---------- броня: один путь и для воды, и для лавы ----------
+/** Лучший свой сет: выше по пути справочника, а на одной ступени — тот, что нужен с большего уровня (Abyssal Armor, а не Sponge) */
+export const bestArmor = armor => armor.filter(a => a.owned >= 2).sort((a, b) => armorTier(b) - armorTier(a) || b.lvl - a.lvl)[0] || null;
+/** goal — сет, который советует «Что делать» (advisor ladderNext), cost — его цена */
+function armorSlot(ctx, lvl, armor, goal, cost) {
+  const have = bestArmor(armor), next = goal || null, list = armor.filter(a => onArmorPath(a) || a === have);
   const chest = a => armorIds(a)[1];
-  const setPrice = a => { const p = armorIds(a).map(id => ctx.price(id) || 0); return p.every(Boolean) ? p.reduce((s, x) => s + x, 0) : null; };
   const upgrades = [];
   if (have) {
     const miss = armorIds(have).filter(id => !ctx.has(id));
@@ -153,27 +154,26 @@ function armorSlot(ctx, kind, lvl, armor) {
     }
   }
   const ladder = list.map(a => ({
-    id: chest(a), name: a.name, state: have === a ? 'have' : next === a ? 'next' : a.owned >= 2 || a.lvl < (have?.lvl ?? -1) ? 'past' : 'ahead',
+    id: chest(a), name: a.name, state: have === a ? 'have' : next === a ? 'next' : a.owned >= 2 || armorTier(a) < (have ? armorTier(have) : -1) ? 'past' : 'ahead',
     why: tx`${a.owned}/4 частей у тебя`, req: a.lvl ? tx`Fishing ${a.lvl}` : null, reqOk: lvl >= (a.lvl || 0), made: a.note || null,
   }));
   const state = slotState(have, next && { reqOk: lvl >= next.lvl });
   return {
-    key: kind, ico: kind === 'lava' ? '🔥' : '🌊',
-    name: kind === 'lava' ? 'Броня для лавы' : 'Броня для воды',
+    key: 'armor', ico: '🌊', name: 'Броня для рыбалки',
     state, tag: TAG[state],
     now: have ? { id: chest(have), name: have.name, why: tx`${have.owned}/4 частей`, where: null } : null,
     upgrades,
-    next: next ? { id: chest(next), name: next.name, why: next.note, req: next.lvl ? tx`Fishing ${next.lvl}` : null, reqOk: lvl >= next.lvl, how: next.owned ? tx`Уже есть ${next.owned}/4 частей.` : null, price: setPrice(next) } : null,
+    next: next ? { id: chest(next), name: next.name, why: next.note, req: next.lvl ? tx`Fishing ${next.lvl}` : null, reqOk: lvl >= next.lvl, how: next.owned ? tx`Уже есть ${next.owned}/4 частей.` : null, price: cost } : null,
     ladder,
   };
 }
 
-export function armorBlock(ctx, lvl, armor, rowsFallback, current) {
+export function armorBlock(ctx, lvl, armor, rowsFallback, goal, cost) {
   return {
-    kind: 'table', title: 'Броня', columns: ['Сет', 'Где', 'Fishing', 'Откуда', 'Частей у тебя'],
-    rows: rowsFallback, current,
-    note: 'Сет считается твоим с 2 частей. Части разных лавовых сетов можно смешивать: каждая даёт свой Sea Creature Chance.',
-    view: { type: 'gear', slots: [armorSlot(ctx, 'water', lvl, armor), armorSlot(ctx, 'lava', lvl, armor)] },
+    kind: 'table', title: 'Броня', columns: ['Сет', 'Fishing', 'Откуда', 'Частей у тебя'],
+    rows: rowsFallback, current: goal ? armor.indexOf(goal) : undefined,
+    note: 'Sea Creature Chance работает и в воде, и в лаве, поэтому броня для них одна. Сет считается твоим с 2 частей. Части разных лавовых сетов можно смешивать: каждая даёт свой Sea Creature Chance.',
+    view: { type: 'gear', slots: [armorSlot(ctx, lvl, armor, goal, cost)] },
   };
 }
 
@@ -248,7 +248,7 @@ export const PET_GOALS = [
   { key: 'sc', kit: true, title: 'Ловить Sea Creatures', when: 'обычная рыбалка: опыт Fishing, дроп и бестиарий', icon: 'PRISMARINE_SHARD',
     path: [['DOLPHIN', 4], ['AMMONITE', 4]], items: ['WASHED_UP_SOUVENIR', 'HEPHAESTUS_SOUVENIR', 'BURNT_TEXTS'] },
   { key: 'treasure', kit: true, title: 'Сокровища и Hotspot', when: 'Treasure Chance, сундуки с дна, существа Hotspot', icon: 'HOTSPOT_BAIT',
-    path: [['HERMIT_CRAB', 4], ['HERMIT_CRAB', 5]], items: ['EDIBLE_SEAWEED'] },
+    path: [['HERMIT_CRAB', 3], ['HERMIT_CRAB', 5]], items: ['EDIBLE_SEAWEED'] },
   { key: 'trophy', kit: true, title: 'Trophy Fish на лаве', when: 'Crimson Isle: золотые и алмазные Trophy Fish', icon: 'MAGMA_CREAM',
     path: [['SPINOSAURUS', 4]], side: [['KUUDRA', 'если уже есть: тоже Trophy Chance'], ['SLUG', 'только когда ловишь Slugfish']], items: ['EDIBLE_SEAWEED'] },
   { key: 'kill', title: 'Быстрее добивать существ', when: 'Fishing Speed и урон, если существа долго умирают (Sea Creature Chance не даёт)', icon: 'IRON_SWORD',
@@ -257,7 +257,7 @@ export const PET_GOALS = [
   { key: 'glacite', title: 'Glacite Tunnels', when: 'рыбалка в шахтах Dwarven Mines', icon: 'ICE', path: [['PENGUIN', 4]], items: [] },
   { key: 'festival', event: true, title: 'Fishing Festival', when: 'первые 3 дня месяца при мэре Marina', icon: 'SHARK_FIN',
     path: [['MEGALODON', 4]], items: ['WASHED_UP_SOUVENIR'] },
-  { key: 'jerry', event: true, title: "Jerry's Workshop", when: 'Late Winter', icon: 'SNOW_BLOCK', path: [['REINDEER', 4], ['BABY_YETI', 4]], items: [] },
+  { key: 'jerry', event: true, title: "Jerry's Workshop", when: 'Late Winter и реальный декабрь', icon: 'SNOW_BLOCK', path: [['REINDEER', 4], ['BABY_YETI', 4]], items: [] },
   { key: 'spooky', event: true, title: 'Spooky Festival', when: 'Autumn 29–31', icon: 'JACK_O_LANTERN', path: [['BAT', 4]], items: [] },
   { key: 'seal', event: true, title: 'Year of the Seal', when: 'раз в несколько лет SkyBlock', icon: 'PRISMARINE_CRYSTALS', path: [['SEAL', 4]], items: [] },
 ];
@@ -324,8 +324,8 @@ export function eventsBlock(ctx, lvl, creatures, info) {
       type: 'events',
       items: [
         { key: 'spooky', name: 'Spooky Festival', when: 'Autumn 29–31', icon: 'JACK_O_LANTERN', status: st(info.spooky), mobs: mobs('spooky'),
-          tip: 'Ловится в любой воде. Phantom Fisher и Grim Reaper — только в эти 3 дня.', items: ['SPOOKY_BAIT', 'PHANTOM_HOOK'] },
-        { key: 'winter', name: "Jerry's Workshop", when: 'Late Winter', icon: 'ICE', status: st(info.jerry), mobs: mobs('winter'),
+          tip: 'Ловится в любой воде: весь фестиваль, за час до него и час после.', items: ['SPOOKY_BAIT', 'PHANTOM_HOOK'] },
+        { key: 'winter', name: "Jerry's Workshop", when: 'Late Winter и реальный декабрь', icon: 'ICE', status: st(info.jerry), mobs: mobs('winter'),
           tip: 'Ice Bait и Frozen Bait работают только здесь.', items: ['ICE_BAIT', 'FROZEN_BAIT'] },
         { key: 'festival', name: 'Fishing Festival', when: 'первые 3 дня месяца, если мэр Marina', icon: 'SHARK_FIN', status: null, mobs: mobs('festival'),
           tip: 'Shark Bait: +20% к шансу акул.', items: ['SHARK_BAIT'] },

@@ -8,6 +8,7 @@
 
 import { cataItemBonus, DUNGEON_ITEM_BUFF } from '../catalog/buffs.js';
 import { tx } from '../../i18n/msg.js';
+import { WORKSHOP_OPEN } from '../calendar/events.js';
 
 export const KIND_RU = {
   mech: 'Механика', stat: 'Характеристика', place: 'Место', event: 'Событие', cur: 'Валюта', npc: 'NPC', mob: 'Существо', skill: 'Навык', item: 'Предмет',
@@ -102,8 +103,8 @@ export const GLOSSARY = {
   },
   jerry_workshop: {
     names: ['Jerry\'s Workshop', 'Jerry’s Workshop'], kind: 'place', title: 'Jerry\'s Workshop', warp: 'winter',
-    text: 'Зимний остров. Открыт только в месяц Late Winter. Там клюют зимние существа (Frozen Steve, Frosty, Grinch, Yeti, Reindrake), а Ice Bait и Frozen Bait работают только здесь.',
-    how: ['Дождись Late Winter, зайди через портал в Hub или /warp winter.'],
+    text: 'Зимний остров: там клюют зимние существа (Frozen Steve, Frosty, Grinch, Yeti, Reindrake), а Ice Bait и Frozen Bait работают только здесь.',
+    how: [WORKSHOP_OPEN],
   },
   season_of_jerry: {
     names: ['Season of Jerry'], kind: 'event', title: 'Season of Jerry',
@@ -522,6 +523,6 @@ export const GLOSSARY = {
   dungeon_hub: { names: ['Dungeon Hub'], kind: 'place', title: 'Dungeon Hub', warp: 'dungeon_hub', text: 'Хаб данжей: вход в Catacombs, Party Finder, Malik (звёзды и превращение в Dungeon item) и магазины эссенции.' },
   wizard_tower: { names: ['Wizard Tower'], kind: 'place', title: 'Wizard Tower', warp: 'wizard', text: 'Башня волшебника в Хабе: вход в Рифт.' },
   stillgore: { names: ['Stillgore Château'], kind: 'place', title: 'Stillgore Château', text: 'Замок вампиров в Рифте: Vampire Slayer.' },
-  fishermans_hut: { names: ['Fisherman’s Hut', 'Fisherman\'s Hut'], kind: 'place', title: 'Fisherman\'s Hut', warp: 'hub', text: 'Домик рыбака у озера в Хабе: Fishing Merchant продаёт наживку и Angler Armor.' },
+  fishing_outpost: { names: ['Fishing Outpost', 'Fisherman’s Hut', 'Fisherman\'s Hut'], kind: 'place', title: 'Fishing Outpost', warp: 'hub', text: 'Место у воды в Hub, где начинают рыбачить: Fishing Merchant продаёт наживку и Angler Armor, Captain Baha возит на корабле в Backwater Bayou и Lotus Atoll. Прежнее название — Fisherman\'s Hut.' },
   plhlegblast_pool: { names: ['Plhlegblast Pool'], kind: 'place', title: 'Plhlegblast Pool', text: 'Особый лавовый пруд на Crimson Isle (за водопадом Blazing Volcano), где ловится Plhlegblast.' },
 };

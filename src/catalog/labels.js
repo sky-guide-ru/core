@@ -379,7 +379,9 @@ export function applyLabels(cards, edges, nodes, manual = MANUAL, sources = null
       L.prov.stage = r.how === 'fact' ? 'fact' : r.how === 'text' ? 'text' : r.how === 'requires' ? 'requires' : 'path';
       // текст «где взять» разбирают выверенные шаблоны (PATTERNS в stage.js, сверены с вики 04.12) — этап надёжный, но без цифр
       L.conf = r.how === 'fact' ? (r.check ? 0.5 : 0.9) : r.how === 'text' ? 0.65 : r.how === 'requires' ? 0.6 : 0.8;
-      L.path = { how: r.how, via: r.via, gate: PATH_STAGES[r.gate], hours: Math.round(r.hours * 10) / 10, why: r.why };
+      // hours — с Bazaar (дороже рынка вещь не считаем), own — своим трудом, если сайт знает его темп (заходы в Crystal Nucleus): для профилей без рынка
+      const h = x => (x < 1 ? +x.toPrecision(2) : Math.round(x * 10) / 10);
+      L.path = { how: r.how, via: r.via, gate: PATH_STAGES[r.gate], hours: h(r.hours), ...(r.own ? { own: h(r.own) } : {}), why: r.why, ...(r.wait?.days >= 1 ? { wait: { ...r.wait, days: Math.round(r.wait.days) } } : {}) };
       L.why = (L.why || []).filter(w => w !== 'stage:conflict' && w !== 'stage:check');
       if (r.check) L.why.push('stage:check');   // факт-оценка: вики не даёт точного порога — проверить вручную
       const hy = c.gameStage && GAME_STAGE[c.gameStage];

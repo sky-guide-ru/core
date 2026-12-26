@@ -1,0 +1,11 @@
+{
+ "Перк {0} ({1})": "{0} perk ({1})",
+ "{0} {1} стоят ~{2} монет, сейчас столько нет": "{0} {1} costs ~{2} coins, more than you have now",
+ "Своей {0} хватает: нужно {1}, есть {2}": "You already have enough {0}: {1} needed, {2} owned",
+ "Докупи на Bazaar {0} {1} (~{2}): нужно {3}, есть {4}": "Buy {0} more {1} on the Bazaar (~{2}): {3} needed, {4} owned",
+ "Купи на Bazaar {0} {1} (~{2})": "Buy {0} {1} on the Bazaar (~{2})",
+ "Нужно {0} {1}, есть {2}": "You need {0} {1}, {2} owned",
+ "Нужно {0} {1}": "You need {0} {1}",
+ "Это первый уровень из {0}. До последнего — ещё {1}": "This is the first of {0} levels. The rest take {1} more",
+ "Там же пригодится {0} ({1} {2}). {3}": "{0} is useful there too ({1} {2}). {3}"
+}

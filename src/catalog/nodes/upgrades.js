@@ -1,7 +1,8 @@
 // Что надевается на вещь и что её улучшает: чары, рефоржи (и камни), эссенции и их магазины, питомцы, миньоны, семьи аксессуаров.
-// Источники: NEU constants (enchants, reforges, reforgestones, essenceshops, pets, parents), карточки справочника. Чистые функции.
+// Источники: NEU constants (enchants, reforges, reforgestones, essenceshops, pets, parents, misc.talisman_upgrades), карточки справочника. Чистые функции.
 import ESSENCE_FACTS from '../data/essence-facts.json' with { type: 'json' };
 import { rarityKey } from '../card.js';
+import { buildUpgrades, nextUpgrade } from '../../lib/acc-upgrades.js';
 
 const lower = s => String(s || '').toLowerCase();
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL'];
@@ -47,7 +48,8 @@ export function upgradeNodes(constants = {}, cards = new Map()) {
   // Эссенции и что за них покупается
   for (const [ess, shop] of Object.entries(constants.essenceshops || {})) {
     const type = ess.replace(/^ESSENCE_/, '');
-    nodes.push({ id: `essence:${type}`, kind: 'essence', item: ess, title: type + ' Essence', ...(ESSENCE_FACTS[type] || {}), shop: Object.entries(shop).map(([k, v]) => ({ id: k, name: v.name, costs: v.costs })) });
+    const { perks = {}, ...facts } = ESSENCE_FACTS[type] || {};
+    nodes.push({ id: `essence:${type}`, kind: 'essence', item: ess, title: type + ' Essence', ...facts, shop: Object.entries(shop).map(([k, v]) => ({ id: k, name: v.name, costs: v.costs, ...perks[k] })) });
     if (cards.has(ess)) edges.push({ from: `item:${ess}`, to: `essence:${ess.replace(/^ESSENCE_/, '')}`, type: 'is' });
   }
   // Питомцы: вид → предметы питомца по редкости (NEU id «ВИД;редкость»)
@@ -56,14 +58,25 @@ export function upgradeNodes(constants = {}, cards = new Map()) {
     for (let r = 0; r <= 5; r++) if (cards.has(`${type};${r}`)) edges.push({ from: `item:${type};${r}`, to: `pet:${type}`, type: 'is' });
   }
   // Семьи вещей. NEU parents.json только группирует варианты одной вещи для списка (порядок любой, а красители, скины,
-  // цвета шерсти, Wither → Necron/Storm — просто соседи). Улучшение — только там, где растёт редкость или тир.
+  // цвета шерсти, Wither → Necron/Storm — просто соседи). Улучшение — только там, где растёт редкость или тир. Прежняя версия вещи, которой
+  // больше не получить (старый Salmon Helmet, Epic), — не ступень для нынешней.
+  const gone = id => cards.get(id)?.noSource === 'legacy';
   for (const [parent, kids] of Object.entries(constants.parents || {})) {
-    const group = [parent, ...(kids || [])].filter(id => FAMILY_KINDS.has(cards.get(id)?.kind));
+    const all = [parent, ...(kids || [])].filter(id => FAMILY_KINDS.has(cards.get(id)?.kind)), group = all.every(gone) ? all : all.filter(id => !gone(id));
     const ranked = group.map(id => ({ id, r: familyRank(id, cards.get(id)) })).sort((a, b) => cmpRank(a.r, b.r));
     for (let i = 1; i < ranked.length; i++) {
       if (cmpRank(ranked[i - 1].r, ranked[i].r) === 0) continue;   // тот же уровень — вариант, не улучшение
       edges.push({ from: `item:${ranked[i - 1].id}`, to: `item:${ranked[i].id}`, type: 'upgrades_to', via: 'family' });
     }
+  }
+  // Линейки аксессуаров, которых нет в parents.json (Fish Affinity, Wolf Artifact): те же, по которым считаются слоты и очки сумки
+  const up = buildUpgrades(constants.misc?.talisman_upgrades), rank = id => familyRank(id, cards.get(id));
+  const linked = new Set(edges.filter(e => e.via === 'family').flatMap(e => [`<${e.to}`, `>${e.from}`]));
+  for (const id of Object.keys(up)) {
+    const next = nextUpgrade(id, up);
+    if (cards.get(id)?.kind !== 'accessory' || cards.get(next)?.kind !== 'accessory' || cmpRank(rank(id), rank(next)) >= 0) continue;
+    if (linked.has(`>item:${id}`) || linked.has(`<item:${next}`)) continue;
+    edges.push({ from: `item:${id}`, to: `item:${next}`, type: 'upgrades_to', via: 'family' });
   }
   // Миньоны: тип → тиры
   const minions = new Map();

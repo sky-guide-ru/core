@@ -63,6 +63,9 @@ export function skillLevel(skill, xp, capOverride) {
   return out;
 }
 
+/** Сколько опыта осталось скиллу до уровня; state — его уровень и опыт внутри уровня (skillLevel) */
+export const xpToLevel = (skill, state, level) => Math.max(0, skillTable(skill).slice(state?.level || 0, level).reduce((sum, x) => sum + x, 0) - (state?.xpCurrent || 0));
+
 export function cataLevel(xp) {
   const L = neu.constants.leveling || {};
   return levelFrom(xp || 0, L.catacombs || FALLBACK_CATA, 50);

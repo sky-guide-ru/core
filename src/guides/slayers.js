@@ -8,7 +8,8 @@ import { slayerPlan, VERDICT_RU, LACK_RU, lackText, timesText, fightText, lateTe
 import { kitUse } from '../calc/kit.js';
 import { pieceDetail, upgradeHints, kitWeapons } from '../calc/kit-detail.js';
 import { kitGemHint } from '../calc/gems.js';
-import { SLAYER_BOSSES, slayerDamageRule, tierNeeds } from '../calc/slayer-bosses.js';
+import { SLAYER_BOSSES, slayerDamageRule, slayerRole, tierNeeds } from '../calc/slayer-bosses.js';
+import { combatRoles } from '../advisor/lib/rules/gear.js';
 import { sourcesFor } from '../catalog/index.js';
 import { activePerks } from '../calendar/index.js';
 import { tx } from '../../i18n/msg.js';
@@ -335,6 +336,8 @@ export function build(key, m, ctx) {
   };
 
   const dmgRule = vamp ? null : slayerDamageRule(key);
+  // питомцы — под урон игрока, если босс такой принимает: магу для Sven Packmaster и Inferno Demonlord нужен питомец ближнего боя
+  const petRole = slayerRole(key, m.guest || !ctx.adv?.m ? null : combatRoles(ctx.adv).at(-1)) || undefined;
   const eqStep = vamp ? null : equipNextStep(ctx, 'slayers', 44, { boss: key });
   if (eqStep) next.push(eqStep);
   const mt = method(ctx, tx`slayer-${key}`);
@@ -350,7 +353,7 @@ export function build(key, m, ctx) {
       { kind: 'table', title: 'Тиры босса', note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.', columns: ['Тир', 'HP', 'Механика', 'Квест', 'Опыт', 'Твои убийства'], rows: tierRows, current: farm - 1, ...(v1 ? { view: { ...views.tiers, note: 'HP и механики — по вики; опыт и цена квеста — по данным NEU.' } } : {}) },
       ...(dmgRule ? [{ kind: 'text', title: 'Чем бить', text: [dmgRule.note, dmgRule.timeLimit ? tx`На бой ${dmgRule.timeLimit / 60} мин: не успеешь — босс исчезнет, а квест провалится.` : null, dmgRule.eggSacs?.note].filter(Boolean) }] : []),
       ...(stages ? [{ kind: 'table', news: 'slayer-path', title: 'Путь по этапам', note: 'Вещи этого слеера: за уровни, из дропа босса и из его материалов. Этап — по полному пути добычи, как в вики.', columns: ['Этап', 'Вещи'], rows: stages.stages.filter(x => x.count).map(x => [x.key, x.items.map(i => i.name).join(', ')]), view: { ...stages, note: 'Вещи за уровни, из дропа босса и из его материалов. Нажми на вещь — откроется её карточка в вики.' } }] : []),
-      ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key, note: SLAYER_EQ_NOTE[key] }), petCards(petLadderSection(ctx, 'slayers', { boss: key, title: 'Питомцы для слееров' }), v1)]),
+      ...(vamp ? [] : [equipSection(ctx, 'slayers', { boss: key, note: SLAYER_EQ_NOTE[key] }), petCards(petLadderSection(ctx, 'slayers', { boss: key, cls: petRole, title: 'Питомцы для слееров' }), v1)]),
       ...(riftGear ? [{ kind: 'table', news: 'wear', title: 'Что надеть: твои вещи Rift', columns: ['Слот', 'Сейчас', 'Дальше'],
         rows: riftGear.items.map(t => [t.name, t.sub || '—', t.hint || '—']),
         view: { ...riftGear, note: RL.api && !m.guest

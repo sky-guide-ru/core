@@ -128,3 +128,65 @@ test('факт agree оставляет посчитанный этап и по�
   assert.equal(g('OLD').stage, null);
   assert.equal(g('OLD').none, 'legacy');
 });
+
+// ---------- Часы пути: рынок, монеты, боссы, черви, ожидание ----------
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.02 * b, `${msg || ''} ${a} ≈ ${b}`);
+
+test('предел «3 × цена NPC» — только у сырья: вещь с ценой NPC «для вида» и редкое сырьё считаются по-настоящему', () => {
+  const nodes = {
+    'mob:ZOMBIE': { kind: 'mob', name: 'Zombie', level: 10, island: 'hub' },
+    'mob:THE_LOCH_EMPEROR_SC': { id: 'mob:THE_LOCH_EMPEROR_SC', kind: 'sea_creature', name: 'The Loch Emperor', level: 101, fishing: { rarity: 'LEGENDARY', rare: true } },
+  };
+  const g = solve([card('FLESH', { npcSell: 2 }), card('DIVER_FRAGMENT', { npcSell: 50000 }), card('EMPEROR_TALISMAN', { kind: 'accessory', npcSell: 100 })], {
+    'drop:FLESH': { id: 'drop:FLESH', kind: 'drop', output: 'FLESH', by: 'ZOMBIE', chance: 0.1 },
+    'drop:DIVER_FRAGMENT': { id: 'drop:DIVER_FRAGMENT', kind: 'drop', output: 'DIVER_FRAGMENT', by: 'THE_LOCH_EMPEROR_SC', chance: 0.2 },
+    'craft:EMPEROR_TALISMAN': { id: 'craft:EMPEROR_TALISMAN', kind: 'craft', output: 'EMPEROR_TALISMAN', inputs: [{ id: 'DIVER_FRAGMENT', count: 4 }] },
+  }, { nodes });
+  assert.ok(g('FLESH').hours <= 6 / 1.5e6 + 1e-9, 'обычное сырьё — не дороже трёх цен NPC');
+  near(g('DIVER_FRAGMENT').hours, 1, 'Loch Emperor — 5 в час, фрагмент с каждого пятого');
+  near(g('EMPEROR_TALISMAN').hours, 4, 'аксессуар: цена NPC 100 монет о работе не говорит');
+});
+
+test('монеты у NPC: сырьё — это часы заработка, готовая вещь — этап по цене, без часов', () => {
+  const g = solve([card('BLAZE_POWDER_X'), card('BLADE', { kind: 'weapon' })], {
+    'npc_shop:BLAZE_POWDER_X': { id: 'npc_shop:BLAZE_POWDER_X', kind: 'npc_shop', output: 'BLAZE_POWDER_X', coins: 150_000 },
+    'npc_shop:BLADE': { id: 'npc_shop:BLADE', kind: 'npc_shop', output: 'BLADE', coins: 6e6 },
+  });
+  near(g('BLAZE_POWDER_X').hours, 0.1);
+  assert.equal(g('BLADE').hours, 0); assert.equal(g('BLADE').st, 'mid');
+});
+
+test('лут босса Slayer: этап по первому тиру, часы — по лучшему до Поздней игры, в среднем количестве', () => {
+  const nodes = {}, edges = [], sources = {};
+  for (const t of [1, 2, 3, 4]) {
+    nodes[`slayer_boss:zombie:${t}`] = { kind: 'slayer_boss' }; nodes[`mob:REVENANT_HORROR_${t}_BOSS`] = { kind: 'mob', name: 'Revenant Horror', level: 100 * t };
+    edges.push({ type: 'spawns', from: `slayer_boss:zombie:${t}`, to: `mob:REVENANT_HORROR_${t}_BOSS` });
+    sources[`drop:RF#${t}`] = { id: `drop:RF#${t}`, kind: 'drop', output: 'RF', by: `REVENANT_HORROR_${t}_BOSS`, chance: 1, amount: { min: t * 10, max: t * 20 } };
+  }
+  const r = solve([card('RF', { npcSell: 1 })], sources, { nodes, edges })('RF');
+  assert.equal(r.gate, solve([card('RF')], { 'drop:RF#1': sources['drop:RF#1'] }, { nodes, edges })('RF').gate, 'этап — по T1');
+  assert.ok(r.hours > 0 && r.hours < 1 / 40 / 15, `быстрее, чем с T1 (15 шт. за бой): ${r.hours}`);
+  assert.ok(r.hours > 3 / 1.5e6, 'предел «3 × NPC» лут босса не режет');
+});
+
+test('черви Crystal Hollows: Scatha — каждый пятый из 30–55 червей в час, а не 500 в час', () => {
+  const nodes = { 'mob:SCATHA_MONSTER': { id: 'mob:SCATHA_MONSTER', kind: 'mob', name: 'Scatha', level: 181, island: 'crystal_hollows' } };
+  const g = solve([card('SCATHA;0', { kind: 'pet' })], { 'drop:SCATHA;0': { id: 'drop:SCATHA;0', kind: 'drop', output: 'SCATHA;0', by: 'SCATHA_MONSTER', chance: 0.0075 } }, { nodes });
+  near(g('SCATHA;0').hours, 1 / 8.5 / 0.0075 / 2, 'Magic Find вдвое ускоряет');
+  assert.equal(g('SCATHA;0').gate, 2);
+});
+
+test('награда только из Crystal Nucleus: часы — по шансу за заход', () => {
+  const s = { id: 'found:X', kind: 'found', run: 'nucleus', output: 'X', chance: 0.00094, zone: 'Crystal Nucleus', where: 'crystal_hollows' };
+  const g = solve([card('X')], { 'found:X': s });
+  assert.ok(g('X').hours > 200 && g('X').hours < 400, `Divan's Alloy — сотни часов: ${g('X').hours}`);
+});
+
+test('ждать — не работать: дни ожидания идут отдельно от часов', () => {
+  const facts = { BADGE: { stage: 'mid', hours: 1, days: 20, how: 'мэр меняется раз в 5 дней' }, PART: { stage: 'late', hours: 30, how: 'x' }, WHOLE: { stage: 'early', hours: 3, inputs: [{ id: 'PART', count: 1 }], how: 'y' } };
+  const g = solve([card('BADGE', { kind: 'accessory' }), card('PART'), card('WHOLE', { kind: 'accessory' }), card('STICK', { kind: 'accessory' })],
+    { 'obtainment:STICK': { id: 'obtainment:STICK', kind: 'obtainment', output: 'STICK', text: 'Purchased from the Chocolate Shop for 250,000,000 Chocolate.' } }, { facts });
+  assert.deepEqual(g('BADGE').wait, { days: 20 }); assert.equal(g('BADGE').hours, 1);
+  assert.equal(g('WHOLE').hours, 33); assert.equal(g('WHOLE').gate, 3, 'этап — самой трудной части');
+  assert.equal(g('STICK').wait.chocolate, 250e6); assert.ok(g('STICK').wait.days > 1, 'Chocolate копится днями');
+});

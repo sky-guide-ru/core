@@ -27,12 +27,21 @@
    "item": "DIVAN_DRILL"
   },
   "item:STARTER_LAVA_ROD": {
-   "title": "Starter Lava Rod (Vanille)",
-   "titleEn": "Starter Lava Rod (Vanille)",
+   "title": "Starter Lava Rod",
+   "titleEn": "Starter Lava Rod",
+   "note": "Первая удочка для лавы. Vanille (Trophy Fish) клюёт только на неё и только без зачарований",
    "branch": "fishing",
    "check": {
-    "owned": [
-     "STARTER_LAVA_ROD"
+    "any": [
+     {
+      "owned": [
+       "STARTER_LAVA_ROD",
+       "POLISHED_TOPAZ_ROD"
+      ]
+     },
+     {
+      "ladder": "fishing-lava-rod"
+     }
     ]
    },
    "item": "STARTER_LAVA_ROD"
@@ -73,58 +82,43 @@
     ]
    }
   },
-  "item:FIG_AXE": {
-   "title": "Fig Hew и Canopy",
-   "titleEn": "Fig Hew and Canopy",
-   "branch": "foraging",
-   "check": {
-    "owned": [
-     "FIG_AXE"
-    ]
-   },
-   "item": "FIG_AXE"
-  },
-  "item:FIGSTONE_AXE": {
-   "title": "Figstone Splitter и броня Fig",
-   "titleEn": "Figstone Splitter and Fig armor",
-   "branch": "foraging",
-   "check": {
-    "owned": [
-     "FIGSTONE_AXE"
-    ]
-   },
-   "item": "FIGSTONE_AXE"
-  },
-  "item:HELIX_CHOPPER": {
-   "title": "Helix Chopper и броня Helix",
-   "titleEn": "Helix Chopper and Helix armor",
-   "branch": "foraging",
-   "check": {
-    "owned": [
-     "HELIX_CHOPPER"
-    ]
-   },
-   "item": "HELIX_CHOPPER"
-  },
   "item:HONEYCOMB_NECKLACE": {
-   "title": "Honeycomb Necklace и Veilshroom Bracelet",
-   "titleEn": "Honeycomb Necklace and Veilshroom Bracelet",
+   "title": "Honeycomb Necklace",
+   "titleEn": "Honeycomb Necklace",
    "branch": "foraging",
    "check": {
     "owned": [
-     "HONEYCOMB_NECKLACE",
-     "VEILSHROOM_BRACELET"
+     "HONEYCOMB_NECKLACE"
     ]
    },
    "item": "HONEYCOMB_NECKLACE"
   },
-  "item:BLOODBADGE": {
-   "title": "Bloodbadge и Vampiric Timecharm",
-   "titleEn": "Bloodbadge and Vampiric Timecharm",
-   "branch": "rift",
+  "item:VEILSHROOM_BRACELET": {
+   "title": "Veilshroom Bracelet",
+   "titleEn": "Veilshroom Bracelet",
+   "branch": "foraging",
    "check": {
     "owned": [
-     "BLOODBADGE"
+     "VEILSHROOM_BRACELET"
+    ]
+   },
+   "item": "VEILSHROOM_BRACELET"
+  },
+  "item:BLOODBADGE": {
+   "title": "Bloodbadge",
+   "titleEn": "Bloodbadge",
+   "branch": "rift",
+   "check": {
+    "any": [
+     {
+      "owned": [
+       "BLOODBADGE",
+       "VAMPIRE_DENTIST_RELIC"
+      ]
+     },
+     {
+      "riftCharm": "vampiric"
+     }
     ]
    },
    "item": "BLOODBADGE"
@@ -273,14 +267,8 @@
   {
    "from": "island:crystal_hollows",
    "to": "item:SORROW_HELMET",
-   "why": "Sorrow Armor — броня майнера с HotM 5",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:SORROW_HELMET",
-   "to": "item:DIVAN_DRILL",
-   "why": "Divan's Drill — лучший бур, нужен HotM 7",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "там гемы, Gemstone Powder и Crystal Nucleus: из него части бура и брони Divan",
+   "by": "Claude, 26.12.2026 (проверка «зачем»: текст отвечает, что даёт сам шаг)"
   },
   {
    "from": "island:crimson_isle",
@@ -291,8 +279,8 @@
   {
    "from": "item:STARTER_LAVA_ROD",
    "to": "item:TROPHY_LINE",
-   "why": "Trophy Line поднимает шанс Trophy Fish",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "с ней рыбачат в лаве: там Trophy Fish и лавовые существа",
+   "by": "Claude, 26.12.2026 (проверка «зачем»: текст отвечает, что даёт сам шаг)"
   },
   {
    "from": "item:TROPHY_LINE",
@@ -313,28 +301,16 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "island:hub",
-   "to": "item:FIG_AXE",
-   "why": "Foraging начинается с Fig Hew и Canopy",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:FIG_AXE",
-   "to": "item:FIGSTONE_AXE",
-   "why": "Figstone Splitter — следующий топор после Fig Hew",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:FIGSTONE_AXE",
-   "to": "item:HELIX_CHOPPER",
-   "why": "Helix Chopper — следующий топор после Figstone",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:HELIX_CHOPPER",
+   "from": "item:HELIX_ARMOR_HELMET",
    "to": "item:HONEYCOMB_NECKLACE",
-   "why": "Helix Chopper: больше Sweep и Foraging Fortune, чем у Fig Hew и Figstone Splitter",
-   "by": "Claude, 25.12.2026 (текст «Зачем» про сам топор: статы топоров из справочника)"
+   "why": "дорогое Equipment для Foraging — после топора и брони Helix",
+   "by": "Claude, 26.12.2026 (вики Tutorial:Foraging_Guide: ожерелье и браслет дорогие, сначала топор и броня)"
+  },
+  {
+   "from": "item:HELIX_ARMOR_HELMET",
+   "to": "item:VEILSHROOM_BRACELET",
+   "why": "дорогое Equipment для Foraging — после топора и брони Helix",
+   "by": "Claude, 26.12.2026 (вики Tutorial:Foraging_Guide: ожерелье и браслет дорогие, сначала топор и броня)"
   },
   {
    "from": "island:hub",
@@ -357,7 +333,7 @@
   {
    "from": "slayer_boss:vampire:1",
    "to": "item:BLOODBADGE",
-   "why": "Vampire Slayer 3 открывает Bloodbadge и Vampiric Timecharm",
+   "why": "рецепт — с Vampire Slayer 3: 6 штук идут в Vampiric Timecharm, 8 — в Vampire Dentist Relic",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
@@ -387,8 +363,8 @@
   {
    "from": "island:garden",
    "to": "feature:garden_plots",
-   "why": "участки Garden — следующий шаг после открытия Garden",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "своя ферма: участки под культуры, посетители с наградами и Crop Upgrades",
+   "by": "Claude, 26.12.2026 (проверка «зачем»: текст отвечает, что даёт сам шаг)"
   },
   {
    "from": "island:hub",
@@ -905,17 +881,14 @@
   "item:ANGLER_HELMET": {
    "icon": "ANGLER_CHESTPLATE"
   },
-  "item:SALMON_HELMET": {
-   "icon": "SALMON_CHESTPLATE"
+  "item:BACKWATER_HELMET": {
+   "icon": "BACKWATER_CHESTPLATE"
   },
   "item:SPONGE_HELMET": {
    "icon": "SPONGE_CHESTPLATE"
   },
-  "item:DIVER_HELMET": {
-   "icon": "DIVER_CHESTPLATE"
-  },
-  "item:ABYSSAL_HELMET": {
-   "icon": "ABYSSAL_CHESTPLATE"
+  "item:SHARK_SCALE_HELMET": {
+   "icon": "SHARK_SCALE_CHESTPLATE"
   },
   "item:SLUG_BOOTS": {
    "icon": "MOOGMA_LEGGINGS"
@@ -923,10 +896,25 @@
   "item:THUNDER_HELMET": {
    "icon": "THUNDER_CHESTPLATE"
   },
+  "item:MAGMA_LORD_HELMET": {
+   "icon": "MAGMA_LORD_CHESTPLATE"
+  },
+  "item:CHALLENGE_ROD": {
+   "icon": "CHALLENGE_ROD"
+  },
+  "item:CHAMP_ROD": {
+   "icon": "CHAMP_ROD"
+  },
+  "item:LEGEND_ROD": {
+   "icon": "LEGEND_ROD"
+  },
   "item:ROD_OF_THE_SEA": {
    "icon": "ROD_OF_THE_SEA"
   },
   "item:MAGMA_ROD": {
+   "icon": "MAGMA_ROD"
+  },
+  "item:INFERNO_ROD": {
    "icon": "INFERNO_ROD"
   },
   "item:HELLFIRE_ROD": {
@@ -1009,6 +997,9 @@
   },
   "item:HONEYCOMB_NECKLACE": {
    "icon": "HONEYCOMB_NECKLACE"
+  },
+  "item:VEILSHROOM_BRACELET": {
+   "icon": "VEILSHROOM_BRACELET"
   },
   "island:garden": {
    "icon": "WHEAT",

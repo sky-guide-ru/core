@@ -196,6 +196,18 @@ test('рецепт: уровень Slayer в тексте игры важнее 
   assert.match(reqOf('HUNTER_TALISMAN', { slayers: { wolf: { level: 5 } } }), /Wolf Slayer 6/);
 }));
 
+test('рецепт: коллекция закрыта, даже если её предмет в NEU пишется с номером (Lapis Lazuli — INK_SACK-4) или в снимке Hypixel её ещё нет', () => withBase(() => {
+  const ring = req => neu.items.set('SPEED_TALISMAN', { ...neu.items.get('SPEED_TALISMAN'), crafttext: `Requires: ${req}` });
+  ring('Lapis Lazuli IV');
+  assert.match(reqOf('SPEED_TALISMAN', player()), /Lapis Lazuli IV/);
+  assert.equal(reqOf('SPEED_TALISMAN', player([], { collections: { 'INK_SACK:4': 5_000 } })), null); // порог — из ресурса Hypixel
+  neu.items.set('LOG-9', acc('LOG-9', 'COMMON', 'Moon Log', {}));
+  neu.items = new Map(neu.items); // база обновилась — словарь коллекций тоже
+  ring('Moon Log II');
+  assert.match(reqOf('SPEED_TALISMAN', player([], { unlockedCollTiers: ['LOG:9_1'] })), /Moon Log II/);
+  assert.equal(reqOf('SPEED_TALISMAN', player([], { unlockedCollTiers: ['LOG:9_2'] })), null);
+}));
+
 test('крафт: материалы заметно дешевле готового — цена, рецепт и способ о крафте', () => {
   const ring = { SPEED_TALISMAN: 1, ENCHANTED_SUGAR: 2 }, base = { SPEED_TALISMAN: { SUGAR: 48 }, LONELY_RING: ring, ENCHANTED_SUGAR: { SUGAR: 160 }, INTIMIDATION_TALISMAN: { SUGAR: 10 } };
   withRecipes(base, { SUGAR: 500, ENCHANTED_SUGAR: 90_000 }, () => {

@@ -21,7 +21,7 @@ import { nameOf as catName } from './catalog-kit.js';
 const TROPHY_PET_GOALS = [
   { key: 'tfc', kit: true, title: 'Золотые и алмазные трофеи', when: 'Trophy Chance на Crimson Isle', icon: 'GOLDEN_FISH_DIAMOND',
     path: [['SPINOSAURUS', 4]], side: [['KUUDRA', 'если уже есть: тоже Trophy Chance']], items: ['EDIBLE_SEAWEED'] },
-  { key: 'slug', title: 'Slugfish', when: 'ловится через 10 секунд вместо 20', icon: 'SLUGFISH_BRONZE', path: [['SLUG', 3]], items: [] },
+  { key: 'slug', title: 'Slugfish', when: 'ловится через 10 секунд вместо 20', icon: 'SLUGFISH_BRONZE', path: [['SLUG', 4]], items: [] },
 ];
 const PIECES = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 const PERK_COST_STEP = 200; // уровень N перков Essence Shop стоит 200·N эссенции (вики, Essence Shops/Diamond)
@@ -54,6 +54,12 @@ const KIND_HINT = { accessory: 'аксессуар; из одной линейк
 function petOf(m, type) {
   const R = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
   return (m.pets || []).filter(p => p.type === type).sort((a, b) => R.indexOf(b.tier) - R.indexOf(a.tier) || (b.level || 0) - (a.level || 0))[0] || null;
+}
+
+/** Через сколько секунд после заброса клюёт Slugfish: 20, а с Legendary Slug Pet раньше — на 100 уровне вдвое (перк Slow and Steady, вики Slug Pet; у Epic его нет) */
+export function slugBite(m) {
+  const pet = petOf(m, 'SLUG');
+  return PACE.slugWait - (pet?.tier === 'LEGENDARY' ? (PACE.slugWait - PACE.slugPetWait) * Math.min(100, pet.level || 1) / 100 : 0);
 }
 
 /** Вещи справочника со статом Trophy Chance, кроме удочек, Hunter Armor и зубов Odger (они считаются отдельно). */
@@ -171,7 +177,7 @@ function effort(f, goal, odds, tfc, opts = {}) {
     catches = obf2 + obf1 + corrupted;
   }
   const speed = opts.speed ?? PACE.defaultSpeed;
-  const rate = catchesPerHour(speed, f.slow ? (opts.slugPet ? PACE.slugPetWait : PACE.slugWait) : 0);
+  const rate = catchesPerHour(speed, f.slow ? opts.slugWait ?? PACE.slugWait : 0);
   return { need, catches, hours: catches / rate, chain };
 }
 
@@ -245,7 +251,7 @@ export function lavaFishingSpeed(ctx, tfc) {
  * saved — на сколько часов сократится план до Master, если добавить только это улучшение.
  * Порядок: сначала то, что можно взять уже сейчас (от дешёвого), потом закрытое требованиями, в конце — что уже стоит.
  */
-export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugPet = false, vanille = null } = {}) {
+export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugWait, vanille = null } = {}) {
   const inst = rodItem(ctx, rod.id);
   const info = LAVA_RODS[rod.id] || {};
   const base = rod.plan.totals.master;
@@ -254,7 +260,7 @@ export function rodUpgrades(m, ctx, fish, rod, { lvl = 0, slugPet = false, vanil
   // all — улучшение не привязано к удочке (наживка): ускоряет и Vanille на Starter Lava Rod
   const sim = ({ tfc = 0, speed = 0, charm = rod.tfc.charm, all = false }) => {
     const van = all && vanille ? { ...vanille, tfc: Math.min(TFC_CAP, vanille.tfc + tfc), speed: vanille.speed + speed } : vanille;
-    const t = trophyPlan(fish, { ...rod.tfc, total: Math.min(TFC_CAP, rod.tfc.total + tfc), charm }, { slugPet, vanille: van, speed: rod.pace.speed + speed }).totals.master;
+    const t = trophyPlan(fish, { ...rod.tfc, total: Math.min(TFC_CAP, rod.tfc.total + tfc), charm }, { slugWait, vanille: van, speed: rod.pace.speed + speed }).totals.master;
     return Math.max(0, base - t);
   };
   const out = [];
@@ -333,14 +339,14 @@ export default {
     // координаты мест ловли — из справочника (точки лавы в зонах вида, гейзеры с вики)
     const fish = fishState(tf).map(x => ({ ...x, coords: ctx.catalog?.sources?.[`fishing:${fishId(x.key)}`]?.coords || [], map: ctx.catalog?.maps?.crimson_isle ? 'crimson_isle' : null }));
     const tfc = trophyChance(m, ctx);
-    const slugPet = !!petOf(m, 'SLUG');
+    const slugWait = slugBite(m);
     // План считается для каждой лавовой удочки игрока; по умолчанию та, с которой Master ближе всего
     const vanille = vanilleSetup(m, ctx);
-    const rodPlans = rodChoices(m, ctx, fish, { slugPet, vanille });
+    const rodPlans = rodChoices(m, ctx, fish, { slugWait, vanille });
     const chosen = rodPlans[0] || null;
     const tfcPlan = chosen?.tfc || tfc;
     const pace = chosen?.pace || lavaFishingSpeed(ctx, tfc);
-    const { steps, odds, totals } = chosen?.plan || trophyPlan(fish, tfc, { slugPet, vanille, speed: pace.speed });
+    const { steps, odds, totals } = chosen?.plan || trophyPlan(fish, tfc, { slugWait, vanille, speed: pace.speed });
     const lvl = m.skills?.fishing?.level || 0;
     const name = id => ctx.name(id);
     const price = id => ctx.price(id);
@@ -358,13 +364,13 @@ export default {
     }
     for (const r of ranks.slice(1)) if (r.ready && r.claimed !== true) next.push({ title: tx`Забери награду «${r.name}» у Odger`, why: tx`Условие выполнено (${r.have}/${r.count}). ${r.reward}.`, priority: 95 });
     // Новые виды: два самых быстрых — отдельными шагами, остальные одним, чтобы план не состоял из одних «Поймай»
-    const missingSorted = missing.map(x => ({ x, h: effort(x, 'bronze', odds, tfc.total, { slugPet, vanille, speed: pace.speed })?.hours || 0 })).sort((a, b) => a.h - b.h).map(o => o.x);
+    const missingSorted = missing.map(x => ({ x, h: effort(x, 'bronze', odds, tfc.total, { slugWait, vanille, speed: pace.speed })?.hours || 0 })).sort((a, b) => a.h - b.h).map(o => o.x);
     if (missingSorted.length > 2) {
       const rest = missingSorted.slice(2);
       next.push({ title: tx`Ещё ${rest.length} ${rest.length < 5 ? 'новых вида' : 'новых видов'}: ${rest.slice(0, 3).map(x => x.name).join(', ')}${rest.length > 3 ? '…' : ''}`, why: tx`Где: ${rest.slice(0, 4).map(x => tx`${x.name} — ${x.spot}`).join('; ')}. Все условия — в блоке «Все 18 видов».`, priority: 85, item: fishId(rest[0].key) });
     }
     for (const x of missingSorted.slice(0, 2)) {
-      const e = effort(x, 'bronze', odds, tfc.total, { slugPet, vanille, speed: pace.speed });
+      const e = effort(x, 'bronze', odds, tfc.total, { slugWait, vanille, speed: pace.speed });
       next.push({
         title: tx`Поймай ${x.name} — этого вида у тебя ещё нет`,
         why: tx`${x.cond}${e?.chain ? tx` В среднем это ~${fmtNum(e.chain.obf2 || 0)} Obfuscated 2 как наживки (их самих ~${fmtNum(e.chain.obf1)} уловов на Obfuscated 1).` : e ? tx` В среднем ~${fmtNum(Math.ceil(e.catches))} уловов (${hoursText(e.hours)}).` : ''}`,
@@ -384,7 +390,7 @@ export default {
     const diamondEss = Number(m.essence?.DIAMOND || 0), radNext = PERK_COST_STEP * (tfc.radiant + 1);
     const radLeft = PERK_COST_STEP * (55 - (tfc.radiant * (tfc.radiant + 1)) / 2);
     if (tfc.radiant < 10 && diamondEss >= radNext && fish.some(x => !x.tiers.diamond)) next.push({ title: tx`Radiant Fisher ${tfc.radiant} → ${tfc.radiant + 1}: перк для Trophy Fish`, why: tx`Продаётся у Gemma в Crystal Nucleus (Crystal Hollows), но работает на рыбалке: +2% к шансу алмазного трофея за уровень, до +20% на X. Следующий уровень стоит ${fmtNum(radNext)} Diamond Essence, у тебя ${fmtNum(diamondEss)}; до X нужно ещё ${fmtNum(radLeft)}.`, priority: 58, item: 'ESSENCE_DIAMOND' });
-    if (!slugPet && fish.find(x => x.key === 'slugfish' && !x.tiers.diamond)) next.push({ title: 'Питомец Slug ускоряет Slugfish вдвое', why: 'С ним Slugfish ловится уже через 10 секунд после заброса, а не через 20.', priority: 40 });
+    if (slugWait === PACE.slugWait && fish.find(x => x.key === 'slugfish' && !x.tiers.diamond)) next.push({ title: 'Legendary Slug Pet ускоряет Slugfish вдвое', why: 'На 100 уровне питомца Slugfish клюёт через 10 секунд после заброса, а не через 20. У Epic этого перка нет.', priority: 40, item: 'SLUG;4' });
     next.sort((a, b) => b.priority - a.priority);
 
     // ---------- секции (rows/text — для SEO, view — блоки сайта) ----------
@@ -442,7 +448,7 @@ export default {
 
     // Улучшения удочки, с которой считается план: что стоит, что добавить и сколько часов до Master это снимет
     if (chosen) {
-      const ups = rodUpgrades(m, ctx, fish, chosen, { lvl, slugPet, vanille });
+      const ups = rodUpgrades(m, ctx, fish, chosen, { lvl, slugWait, vanille });
       const rodName = name(chosen.id);
       sections.push({
         kind: 'table', title: 'Удочка: что улучшить', news: 'rod',

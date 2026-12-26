@@ -1,6 +1,9 @@
 // Лестницы снаряжения: какие вещи и сеты идут по ступеням брони/оружия/инструментов и что нужно для каждой (уровень скилла, слеера, HotM, этаж),
 // и ступени Equipment (Necklace, Cloak, Belt, Gloves) по занятиям и ролям. Данные — data/gear-ladders.json и data/equipment-ladders.json
-// (вики и NEU, сверено 23–28.11.2026). Здесь только чтение; порядок «что покупать дальше» решают advisor/ и guides/equipment.js.
+// (вики и NEU, сверено 23–28.11.2026, рыбалка — 26.12.2026). Здесь только чтение; порядок «что покупать дальше» решают advisor/ и guides/equipment.js.
+// Ступень: set (сет брони), altSets (равные ему), alt (сеты { set, name }, которые советом не идут, но ступень закрывают), ids (вещи на выбор или
+// части разных мобов — isPieces), note (что даёт и откуда), from (note для того, у кого уже есть этот сет или оружие), keepOwn (почему свой сет
+// ступени не продавать, уходя выше), keep — то же у оружия: { вещь: почему }.
 import RAW from './data/gear-ladders.json' with { type: 'json' };
 import EQUIP from './data/equipment-ladders.json' with { type: 'json' };
 import { KUUDRA_TIERS } from './armor.js';
@@ -17,6 +20,23 @@ export const GEAR_LADDERS = {
   }),
 };
 
+const SLOT_END = /_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)(?:_NEW)?$/;
+/** Место брони по id вещи: SLUG_BOOTS → BOOTS, SALMON_HELMET_NEW → HELMET; null — не броня */
+export const armorSlot = id => SLOT_END.exec(id || '')?.[1] || null;
+/**
+ * Ступень из частей брони разных мобов (Slug Boots, Moogma Leggings, Flaming Chestplate, Taurus Helmet): носят их вместе, но добывают и
+ * надевают каждую со своего уровня. Обычные ids ступени — наоборот, вещи на выбор: хватает любой
+ */
+export const isPieces = t => !t?.set && (t?.ids?.length || 0) >= 3 && new Set(t.ids.map(armorSlot).filter(Boolean)).size === t.ids.length;
+/** Ступень — пара вещей, которые нужны обе (pair: кинжалы Blaze — у одного Attunement Ashen и Auric, у другого Spirit и Crystal) */
+export const isPair = t => !!t?.pair;
+const SET_NAMES = new Map(GEAR_LADDERS.ladders.flatMap(l => l.tiers.flatMap(t => [...(t.set && !t.altSets?.length ? [[t.set, t.name]] : []), ...(t.alt || []).map(x => [x.set, x.name])])));
+/** Имя сета брони по ступеням лестниц: части зовут по-разному (Canopy Mask, Canopy Shirt; Fig Cap, Figmail), а сет — Canopy Armor и Fig Armor.
+ * null — ступени с этим сетом нет, или в ней названы сразу несколько (Strong / Unstable / Young Dragon Armor) */
+export const ladderSetName = set => SET_NAMES.get(set) || null;
+/** Сеты ступени: её сет, равные ему (altSets) и те, что советом не идут, но засчитаны за неё (alt: Diver's Armor за Sponge Armor) */
+export const tierSets = t => [t, ...(t?.alt || [])].flatMap(x => [x?.set, ...(x?.altSets || [])]).filter(Boolean);
+
 /**
  * Вещи, по которым тир лестницы считается полученным: ids (их и советуем), also — вещи того же уровня, которые советом не идут (Livid Dagger
  * и Shadow Fury за Giant Cleaver), и altIds — старые вещи, которых в игре больше не получить (у карточки noSource legacy).
@@ -24,6 +44,8 @@ export const GEAR_LADDERS = {
 export const tierOwnIds = t => [...(t.ids || []), ...(t.also || []), ...(t.altIds || [])];
 /** Все вещи ступени, с которыми игрок ходит: и те, что слабее неё (weaker — Dragon Shortbow под Machine Gun Shortbow) */
 export const tierGearIds = t => [...tierOwnIds(t), ...(t.weaker || [])];
+/** Вещь, под которой ступень живёт целью плана (item:<id>, plan/ladders.js): первая вещь ступени, у сета — шлем, у брони Kuudra — нагрудник */
+export const tierGoalItem = (l, t) => t.ids?.[0] || (t.set ? `${t.set}_HELMET` : l.kind === 'kuudra-armor' ? `${t.prefix || ''}${l.families[0]}_CHESTPLATE` : null);
 
 /** Лестница оружия классов Dungeons (gear-ladders.json → classes): игроку нужна одна из них — своего класса */
 export const isClassWeapon = l => l?.kind === 'weapon' && Array.isArray(l.classes);

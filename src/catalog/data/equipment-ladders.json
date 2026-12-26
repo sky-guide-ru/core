@@ -319,7 +319,7 @@
     },
     {
      "id": "HONEYCOMB_NECKLACE",
-     "why": "+25 Foraging Fortune, +2 Sweep",
+     "why": "+25 Foraging Fortune, +5 Sweep",
      "req": {
       "skill": "foraging",
       "lvl": 30
@@ -363,7 +363,7 @@
     },
     {
      "id": "VEILSHROOM_BRACELET",
-     "why": "+25 Foraging Fortune, +2 Sweep",
+     "why": "+25 Foraging Fortune, +5 Sweep",
      "req": {
       "skill": "foraging",
       "lvl": 30

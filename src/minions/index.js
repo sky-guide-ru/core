@@ -4,6 +4,7 @@
 import { extractRecipes, marketId } from '../market/util.js';
 import { stripColor } from '../nbt.js';
 import { profileMode } from '../lib/profile-mode.js';
+import { recipeReq, romanToInt } from '../items-ru/lib/glossary.js';
 
 // Уникальных крафтов → слотов миньонов (без Community Shop). Из Hypixel: 5 слотов на старте, последний — 27-й на 700 (вики, сверено 05.12.2026: до 32 слотов вместе с Community Shop).
 export const SLOT_STEPS = [[0, 5], [5, 6], [15, 7], [30, 8], [50, 9], [75, 10], [100, 11], [125, 12], [150, 13], [175, 14], [200, 15], [225, 16], [250, 17], [275, 18], [300, 19], [350, 20], [400, 21], [450, 22], [500, 23], [550, 24], [600, 25], [650, 26], [700, 27]];
@@ -72,18 +73,15 @@ export function craftCost(price, name, items, type, tier) {
   return { coins: unknown ? null : Math.round(sum), parts };
 }
 
-/** Кто открывает рецепт: «Requires: Wheat I» на первом тире → { kind: 'collection', name: 'Wheat', tier: 1 }. */
+/** Кто открывает рецепт: «Requires: Wheat I» на первом тире → { kind: 'collection', name: 'Wheat', tier: 1 }, «Wolf Slayer 4» → { kind: 'slayer', … } */
 export function unlockReq(items, type) {
-  const t = String(items?.get?.(`${type}_GENERATOR_1`)?.crafttext || '').replace(/^Requires:\s*/, '').trim();
+  const it = items?.get?.(`${type}_GENERATOR_1`), t = recipeReq(it?.crafttext, it?.slayer_req);
   if (!t) return null;
-  const r = /^(.+?) (Slayer )?([IVX]+)$/.exec(t);
+  const r = /^(.+?) (Slayer )?([IVX]+|\d+)$/.exec(t);
   if (!r) return { kind: 'other', text: t };
-  const tier = ROMAN.indexOf(r[3]);
-  return r[2] ? { kind: 'slayer', name: r[1], tier, text: t } : { kind: 'collection', name: r[1], tier, text: t };
+  return { kind: r[2] ? 'slayer' : 'collection', name: r[1], tier: Number(r[3]) || romanToInt(r[3]), text: t };
 }
 
-// Миньоны слееров без требования в NEU: уровень слеера — по fandom (Revenant/Tarantula/Voidling Minion, сверено 23.11.2026)
-const SLAYER_MINIONS = { REVENANT: 'нужен Zombie Slayer 5', TARANTULA: 'нужен Spider Slayer 5', VOIDLING: 'нужен Enderman Slayer 4' };
 const SLAYER_KEY = { Zombie: 'zombie', Spider: 'spider', Wolf: 'wolf', Enderman: 'enderman', Blaze: 'blaze', Vampire: 'vampire' };
 
 const parseCrafted = list => {
@@ -131,7 +129,7 @@ export function analyzeMinions(m, o = {}) {
     // Пропуски: скрафчен XI, но нет V — значит V ещё даст уникальный крафт (бывает после покупки миньона на аукционе)
     const missing = [];
     for (let t = 1; t <= Math.min(top, max); t++) if (!set.has(t)) missing.push(t);
-    const req = unlockReq(items, type) || SLAYER_MINIONS[type] || null;
+    const req = unlockReq(items, type);
     let locked = null;
     const colOk = o.collections?.status === 'ok';
     if (req?.kind === 'slayer' && !set.size) {

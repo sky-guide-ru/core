@@ -235,7 +235,7 @@ test('Boss Collection: вещь из сундука отдают и наверн
   const c = structuredClone(cat), src = bossCollectionSources(new Map(Object.entries(c.items)));
   assert.deepEqual(src.filter(s => ['BONZO_STAFF', 'ITEM_SPIRIT_BOW', 'LIVID_DAGGER', 'LAST_BREATH'].includes(s.output)).map(s => [s.output, s.where, s.tier, s.kills]),
     [['BONZO_STAFF', 'floor:F1', 4, 150], ['ITEM_SPIRIT_BOW', 'floor:F4', 3, 150], ['LIVID_DAGGER', 'floor:F5', 3, 150], ['LAST_BREATH', 'floor:F5', 5, 500]]);
-  for (const s of src) { const id = `boss_collection:${s.output}:${s.where}`; c.sources[id] = { ...s, id }; c.items[s.output].sources.push(id); }
+  for (const s of src) assert.ok(c.items[s.output].sources.some(id => c.sources[id].kind === 'boss_collection'), `${s.output}: награды Boss Collection нет в срезе справочника`);
   c.nodes['mob:LIVID_BOSS'] = { id: 'mob:LIVID_BOSS', kind: 'mob', name: 'Livid' };
   for (const s of Object.values(c.sources)) if (s.output === 'LIVID_DAGGER' && s.kind === 'dungeon_chest') s.by = 'LIVID_BOSS';
   assert.match(obtainHint(new Map([['LIVID_DAGGER', { name: 'Livid Dagger' }]]), 'LIVID_DAGGER', { gameMode: 'ironman', cat: c }).text,

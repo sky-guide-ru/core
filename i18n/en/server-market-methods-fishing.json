@@ -59,7 +59,6 @@
  "Посчитано с твоим Spooky Hook: хэллоуинские существа вдвое чаще.": "Calculated with your Spooky Hook: Halloween creatures twice as often.",
  "Без Spooky Hook: с ним хэллоуинские существа попадались бы вдвое чаще.": "Without a Spooky Hook: with it, Halloween creatures would come twice as often.",
  "Jerry's Workshop: Yeti и Reindrake": "Jerry's Workshop: Yeti and Reindrake",
- "Весь Late Winter (около 10 часов) открыт остров Jerry: Frozen Steve, Frosty, Grinch, Nutcracker, Yeti (питомец Baby Yeti) и Reindrake (подарки, книга Prosperity). Ice Essence продаётся и идёт в перки.": "All of Late Winter (about 10 hours) Jerry's island is open: Frozen Steve, Frosty, Grinch, Nutcracker, Yeti (Baby Yeti pet) and Reindrake (gifts, Prosperity book). Ice Essence sells and goes into perks.",
  "Открыт Jerry's Workshop": "Jerry's Workshop is open",
  "Лови в воде пещеры острова.": "Fish in the water of the island's cave.",
  "Fishing Festival: акулы": "Fishing Festival: sharks",
@@ -135,11 +134,9 @@
  "Событие длится всего час реального времени.": "The event lasts only an hour of real time.",
  "Цены конфет во время фестиваля падают: продавай позже.": "Candy prices fall during the festival: sell later.",
  "Опыт Fishing (Yeti — 4 050 за штуку)": "Fishing XP (Yeti gives 4,050 each)",
- "Пока открыт Jerry's Workshop (весь Late Winter), лови в воде острова.": "While Jerry's Workshop is open (all of Late Winter), fish in the island's water.",
  "Возьми Frozen Bait: Yeti и Reindrake попадаются чаще.": "Take Frozen Bait: Yeti and Reindrake come more often.",
  "Yeti даёт питомца Baby Yeti и Hilt of True Ice, Reindrake — подарки и книгу Prosperity.": "Yeti gives the Baby Yeti pet and Hilt of True Ice, Reindrake gives gifts and the Prosperity book.",
  "Ice Essence продавай на Bazaar или трать на перки, подарки открывай или продавай.": "Sell Ice Essence on the Bazaar or spend it on perks; open or sell gifts.",
- "Остров открыт только около 10 часов в году SkyBlock (раз в 5 реальных суток).": "The island is open only about 10 hours per SkyBlock year (once every 5 real days).",
  "Reindrake сильный, нужен хороший урон.": "Reindrake is strong: you need good damage.",
  "Когда мэр Marina, первые 3 дня каждого месяца SkyBlock идёт Fishing Festival.": "When Marina is mayor, the Fishing Festival runs for the first 3 days of each SkyBlock month.",
  "Возьми Shark Bait и лови в любой воде: появляются Nurse, Blue, Tiger и Great White Shark.": "Take Shark Bait and fish in any water: Nurse, Blue, Tiger and Great White Sharks appear.",
@@ -180,5 +177,8 @@
  "Посчитано для обычной воды (Private Island и др.).": "Calculated for regular water (Private Island and others).",
  "Акулы заменяют улов с шансом 15%, твоя Shark Scale Armor ({0} из 4) добавляет {1}%.": "Sharks replace the catch with a 15% chance; your Shark Scale Armor ({0} of 4) adds {1}%.",
  "Акулы заменяют улов с шансом 15%, полный сет Shark Scale Armor добавил бы 20%.": "Sharks replace the catch with a 15% chance; a full Shark Scale Armor set would add 20%.",
- "Доход приблизительный: темп, снаряжение и Sea Creature Chance взяты типовые, а не твои.": "Approximate income: pace, gear and Sea Creature Chance are typical values, not yours."
+ "Доход приблизительный: темп, снаряжение и Sea Creature Chance взяты типовые, а не твои.": "Approximate income: pace, gear and Sea Creature Chance are typical values, not yours.",
+ "Весь Late Winter (около 10 часов) и весь реальный декабрь открыт остров Jerry: Frozen Steve, Frosty, Grinch, Nutcracker, Yeti (питомец Baby Yeti) и Reindrake (подарки, книга Prosperity). Ice Essence продаётся и идёт в перки.": "Jerry's island is open all of Late Winter (about 10 hours) and all of real-life December: Frozen Steve, Frosty, Grinch, Nutcracker, Yeti (Baby Yeti pet) and Reindrake (gifts, Prosperity book). Ice Essence sells and pays for perks.",
+ "Пока открыт Jerry's Workshop, лови в воде острова.": "While Jerry's Workshop is open, fish in the island's water.",
+ "Кроме реального декабря, остров открыт только около 10 часов в году SkyBlock (раз в 5 реальных суток).": "Outside real-life December, the island is open only about 10 hours per SkyBlock year (once every 5 real days)."
 }

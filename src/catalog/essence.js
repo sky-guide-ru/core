@@ -12,12 +12,12 @@ const essenceNodes = cat => {
   return nodeMemo.get(cat);
 };
 
-/** Магазины перков: { ESSENCE_WITHER: { perkId: { name, costs: [..] } } } */
+/** Магазины перков: { ESSENCE_WITHER: { perkId: { name, costs: [..], each? — сколько даёт каждый уровень, levels? — сколько всего на каждом, pct? — это проценты } } } */
 export function essenceShops(cat) {
   if (!cat?.nodes) return {};
   if (memo.has(cat)) return memo.get(cat);
   const out = {};
-  for (const n of essenceNodes(cat).values()) if (n.shop) out[n.item] = Object.fromEntries(n.shop.map(p => [p.id, { name: p.name, costs: p.costs }]));
+  for (const n of essenceNodes(cat).values()) if (n.shop) out[n.item] = Object.fromEntries(n.shop.map(({ id, ...p }) => [id, p]));
   memo.set(cat, out);
   return out;
 }

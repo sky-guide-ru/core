@@ -84,7 +84,7 @@ test('справочник: строки, сверенные по вики 0.28,
     // Dark Auction после 0.27.2 и суда над Scorpius (7.12.2026): вики Protection, Sharpness, The_Trial_of_Scorpius
     'PROTECTION;6|lore:Dark Auction', 'SHARPNESS;6|lore:Dark Auction', 'POWER;7|lore:Scorpius',
     // текст Hypixel «как получить» отстал от игры: аксессуар теперь крафт (History на страницах вики), это починка или одно «Found in Rift»
-    ...['FISH_AFFINITY_TALISMAN', 'MINE_TALISMAN', 'SCAVENGER_TALISMAN', 'INTIMIDATION_RELIC', 'CRACKED_PIGGY_BANK', 'BROKEN_PIGGY_BANK', 'RIFT_PRISM'].map(id => `${id}|obtainment`)];
+    ...['FISH_AFFINITY_TALISMAN', 'MINE_TALISMAN', 'SCAVENGER_TALISMAN', 'INTIMIDATION_RELIC', 'CRACKED_PIGGY_BANK', 'BROKEN_PIGGY_BANK', 'RIFT_PRISM', 'KUUDRA_FOLLOWER_RELIC'].map(id => `${id}|obtainment`)];
   assert.deepEqual(REMOVED.map(x => x.join('|')).sort(), want.sort());
   // питомцы, которые с 0.28 падают с мобов только Common (страницы питомцев, History 0.28)
   assert.deepEqual(Object.keys(PET_FACTS.commonOnly).filter(k => /^[A-Z]/.test(k)).sort(), ['GHOUL', 'HOUND', 'TARANTULA']);

@@ -27,7 +27,8 @@
 | `wiki/` | Страницы вики на справочнике (предмет, моб, NPC, остров), «путь по этапам», личный слой | `item.js` itemPage; `ways.js` waysFor (как получить); `world.js` mobPage/npcPage/islandPage/islandRoute; `lists.js` wikiHome; `upgrades.js`; `player.js` wikiMe; `watch.js` проверка вики |
 | `items-ru/` | Русская база названий для поиска (~9000) | `index.js`, `build-worker.js` |
 | `guides/` | 30 гайдов: `GUIDES`, `GROUPS` в `index.js`; файл `<id>.js` + `<id>-view.js`/`-data.js` | `catalog-kit.js` — **читать справочник из гайда**; `howto.js` «как это делать — пошагово» (общий); `after.js` finalize; `sources.js` ссылки на вики; `refs.js`, `glossary.js` (механики), `terms.js` (автотермины); `branch-view.js` срез ветки; `README.md` формат гайда |
-| `advisor/`, `analysis/roadmap.js` | «Что делать» (действующий движок): правила и карта | `advisor/index.js`; `lib/rules/*` правила (`kuudra-upgrade.js` — старый дубль); `lib/map.js`, `lib/hotm.js`, `lib/loadouts.js` (сеты игрока из гардероба, семейства Wither читает из `catalog/armor.js`); лестницы читает из `catalog/gear.js` |
+| `advisor/`, `analysis/roadmap.js` | «Что делать» (действующий движок): правила и карта | `advisor/index.js`; `lib/rules/*` правила (`kuudra-upgrade.js` — старый дубль); `lib/map.js`, `lib/hotm.js`, `lib/loadouts.js` (сеты игрока из гардероба, семейства Wither читает из `catalog/armor.js`); лестницы читает из `catalog/gear.js`. Решения по снаряжению — `lib/rules/gear.js`, их же берут «Путь» и гайды: `ladderNext`, `ladderTarget`, `ladderSkips` (следующая ступень), `goodsWay`/`craftWins`/`craftLine` (готовое, крафт, Forge, NPC), `kuudraDeal`, `essenceBill`; питомцы по назначению — `lib/key-pets.js` |
+| `plan/` | «Что делать» (страница «Путь») и срез ветки в гайдах: граф целей на справочнике, порядок, «по силам ли», этап | `index.js` planView, branchView; `view.js` порядок шагов, «зачем», способ шага (`wayOf`: готовое, крафт, Forge, Kat, NPC); `feasible.js` — `feasibility`, `itemPath`/`itemWay` (путь добычи до дна), `farmHours`, `waitDays`, `setsOf`/`setPick`, `bidFor` (Dark Auction), `sellerOpen`; `stage.js` — этап по занятиям (`playerStage`, `stageIn`, `combatStage`); `ladders.js`, `pets.js`, `essence-step.js` — цели из лестниц, питомцев и перков Essence; `catalog-link.js` `collections`, `makeTime`; `data/route.json` — решения маршрута |
 | `roadmap/` | Корзина покупок, ферма, скрытые шаги | `cart.js`, `farm.js`, `hidden.js` |
 | `parse/` | Разбор профиля Hypixel | `profile.js`, `gear.js` (analyzeGear, analyzeAccessories), `leveling.js`, `extras-view.js`, `acc-meta.js`, `upgrades.js` |
 | `calc/` | Формулы без данных профиля | `stats.js` (лист статов, `applyEffects`), `damage.js` (удар по формуле вики), `kit.js` (набор под босса: `buildKit`, `bestKit`, `fight`), `kit-detail.js`, `gems.js`, `magic-find.js`, `power.js` (Accessory Power), `slayer-bosses.js`, `slayer-ready.js` (по силам ли тир), `item-access.js`. Бонусы сетов, чар, питомцев и reforge в бою — `catalog/combat-effects.js` |
@@ -46,7 +47,7 @@
 | `../i18n/` | Переводы `en/*.json`, тег `ru`, `msg.js`, `vite.js` | `node scripts/i18n.mjs todo` → `put` |
 | `../docs/` | `architecture.md`, `catalog.md` (схема справочника), `wiki.md`, `guide-template.md`, `progress-engine.md`, `money-catalog.md` | — |
 
-Новый модуль «Что делать» (`plan/`) строится на справочнике: в нём только решения маршрута, этап игрока и проверки профиля (см. §1). Если ветка с ним ещё не слита, смотри открытые PR в core.
+`plan/` строится на справочнике: в нём только решения маршрута, этап игрока и проверки профиля (см. §1).
 
 ## 3. api (`api/src`)
 
@@ -85,6 +86,10 @@
 | `analysis/item-upgrades.js` `ENCH_SETS` (оружие, броня), `wiki/upgrades.js` `LEVELED`, `parse/upgrades.js` `ENCH_UPGRADES` (Endcap), `guides/farming-view.js` `CROPS[].tools`, список чар в `guides/enchanting.js` | какие чары брать, стекающиеся чары, Endcap, инструмент культуры | инструменты **перенесены 20.12.2026** в `catalog/tool-enchants.js` + `data/tool-enchant-facts.json`, оружие, броня и снаряжение — туда же + `data/gear-enchant-facts.json` (`ENCH_SETS` удалён); Endcap для оценки (`parse/upgrades.js`), подписи `WHEN` в `wiki/upgrades.js` и список культур гайда Farming пока остались |
 | `wiki/data/enchant-effects.json` (114 чар по таблицам вики; читают `wiki/upgrades.js` со своей `STAT_ENCH` и `market/crop-fortune.js`) | сколько стата или урона даёт чара на каждом уровне | `catalog/data/gear-enchant-facts.json` (`stat`, `perLevel`): с 0.5.140 там Growth и Protection, совпадение со старой таблицей проверяет `test/armor-facts.test.js`; остальные чары пока в старой таблице |
 | эффекты вещей на питомце: `guides/taming.js` `PET_ITEMS`, `wiki/upgrades.js` `petEffect`, `guides/diana-view.js`, `analysis/item-upgrades.js`; пары кинжалов: `calc/slayer-ready.js`, `guides/slayer-view.js`; способность reforge: `wiki/upgrades.js`, `parse/gear.js` | факты боя руками и разбор тех же текстов NEU | `catalog/combat-effects.js` + `data/pet-facts.json` (`heldItems`), `calc/slayer-bosses.js` (`DAGGER_LINES`) |
+| рыбалка: `guides/fishing-data.js` `RODS`, `ARMOR`, список удочек в `market/methods/fishing.js`; шахта: `guides/mining.js` `DRILLS`, `ARMOR`; ферма: `guides/farming-view.js` `armorNext` | ступени снаряжения руками (порядок и следующая ступень уже из лестниц) | `data/gear-ladders.json`, `ladderNext` |
+| `plan/describe.js` (имена боссов, предметы-иконки), копии `STAGE_RU` (`plan/view.js`, `plan/feasible.js`, web) | подписи узлов и этапов | `catalog/labels.js` `nodeLabel`, `STAGES` |
+| `guides/warps.js`, `lib/npc-fixes.js` `YEARLY`, `nextWindow` в `guides/fishing.js` | телепорты и окна событий | `catalog` (NPC, острова), `calendar/events.js` `eventWindow` |
+| шансы Inferno Minion в `market/methods-passive.js`, таблицы трупов Glacite Mineshafts, `BITS_SHOP`, `FAME_RANKS` | дроп и цены руками | `catalog/data/*-facts.json` |
 
 Нашёл ещё один дубль: не копируй, напиши в отчёте и добавь строку сюда.
 

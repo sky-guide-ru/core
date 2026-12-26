@@ -16,6 +16,7 @@ const COIN_TEXT = [x => tx`${x} тыс.`, x => tx`${x} млн`, x => tx`${x} м�
  * @typedef {Object} AdvisorOptions
  * @property {(id: string) => number} [price]  Цена предмета в монетах (по умолчанию 0 — без цен). Ядро передаёт priceOf.
  * @property {(id: string) => number} [buyPrice]  Цена покупки сейчас (Instant Buy). Ядро передаёт buyPriceOf.
+ * @property {(id: string) => number} [lots]  Сколько штук продают сейчас (prices.js lotsOf). Не передали — не знаем, считаем, что хватает.
  * @property {(id: string) => (string|null|undefined)} [itemName]  Имя предмета по id (из neu.items).
  * @property {Object} [constants]  neu.constants (leveling, pets, misc, fairy_souls). По умолчанию — загруженные сервером (neu.js): страница плана и советы
  *   считают бой по одним числам. Не загружены — встроенные копии.
@@ -41,6 +42,7 @@ export function makeCtx(member, acc, gear, opts = {}) {
     hotf: c.leveling?.HOTF || NEU_MIN.hotf,
     minionMaxTier: c.misc?.minions || NEU_MIN.minionMaxTier,
     fairySoulsMax: c.fairy_souls?.['Max Souls'] || NEU_MIN.fairySoulsMax,
+    essenceCosts: c.essencecosts || {}, // Essence и монеты за звёзды вещей
   };
   const rawPrice = typeof opts.price === 'function' ? opts.price : null;
   const ask = (of, id) => {
@@ -72,6 +74,7 @@ export function makeCtx(member, acc, gear, opts = {}) {
     price,
     // цена покупки сейчас (Instant Buy на Bazaar): материалы крафта и гемы; price для них — цена продажи, она ниже на спред
     buy: id => ask(buyPrice, id) || price(id),
+    lots: id => opts.lots?.(id) ?? Infinity,
     hasPrices: !!rawPrice,
     // Ironman, Stranded, Bingo: нет Bazaar и аукциона — правила пишут свой вариант текста (добыть, а не купить)
     mode: profileMode(member.gameMode),
@@ -151,9 +154,10 @@ export const copiesOf = (owned, id) => [...(owned?.get?.(id) || []), ...(owned?.
 export const ownsItem = (owned, id) => !!owned && (owned.has(id) || owned.has(`STARRED_${id}`));
 export const hasItem = (ctx, id) => ownsItem(ctx.owned, id);
 
-/** Сколько частей сета брони есть у игрока (максимум по каждому слоту). */
+/** Сколько частей сета брони есть у игрока (максимум по каждому слоту). У Salmon Armor нынешние части — SALMON_HELMET_NEW, прежние с 29.11.2020 не
+ * крафтят (вики Salmon_Armor): годятся и те и другие */
 export function setPieces(ctx, base) {
-  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ownsItem(ctx.owned, `${base}_${s}`)).length;
+  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ownsItem(ctx.owned, `${base}_${s}`) || ownsItem(ctx.owned, `${base}_${s}_NEW`)).length;
 }
 
 const PET_TIER_INDEX = { COMMON: 0, UNCOMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4, MYTHIC: 5 };

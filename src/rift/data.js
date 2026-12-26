@@ -123,7 +123,7 @@ export const TIMECHARMS = [
   { type: 'slime', id: 'RIFT_TROPHY_SLIME', name: 'Globulate Timecharm', area: 'colosseum',
     how: 'Крафт: 8 Bacte Fragment (групповой босс Bacte) и 20 Shy Crux. Открывает Vampire Slayer.' },
   { type: 'vampiric', id: 'RIFT_TROPHY_VAMPIRIC', name: 'Vampiric Timecharm', area: 'stillgore_chateau',
-    how: 'Крафт из Bloodbadge и 3 Wilted Berberis Bunch; рецепт открывается на Vampire Slayer 3.' },
+    how: 'Крафт из 6 Bloodbadge и 3 Wilted Berberis Bunch; рецепт открывается на Vampire Slayer 3.' },
   { type: 'mountain', id: 'RIFT_TROPHY_MOUNTAIN', name: 'Celestial Timecharm', area: 'mountaintop',
     how: 'Последний таймчарм: помоги всем Eleanor на вершине и пройди испытания Shen.' },
 ];

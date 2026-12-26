@@ -76,8 +76,6 @@
  "Зубы и плавники акул продаются, из Shark Fin делается Shark Scale Armor.": "Shark teeth and fins sell, and Shark Fins make Shark Scale Armor.",
  "Хэллоуин SkyBlock: дни 29–31 месяца Autumn. В любой воде клюют существа Spooky: Scarecrow, Nightmare, Werewolf, Phantom Fisher, Grim Reaper.": "SkyBlock Halloween: days 29–31 of the Autumn month. Spooky creatures bite in any water: Scarecrow, Nightmare, Werewolf, Phantom Fisher, Grim Reaper.",
  "Бери Spooky Bait и Spooky Hook, рыбачь в любой воде, лучше ночью.": "Take Spooky Bait and a Spooky Hook and fish in any water, ideally at night.",
- "Зимний остров. Открыт только в месяц Late Winter. Там клюют зимние существа (Frozen Steve, Frosty, Grinch, Yeti, Reindrake), а Ice Bait и Frozen Bait работают только здесь.": "The winter island. Open only in the Late Winter month. Winter creatures bite there (Frozen Steve, Frosty, Grinch, Yeti, Reindrake), and Ice Bait and Frozen Bait only work here.",
- "Дождись Late Winter, зайди через портал в Hub или /warp winter.": "Wait for Late Winter, enter through the portal in the Hub or /warp winter.",
  "Зимнее событие в Jerry's Workshop (дни 24–26 Late Winter): защита острова, подарки и North Stars.": "A winter event in Jerry's Workshop (days 24–26 of Late Winter): island defense, gifts and North Stars.",
  "Шанс ударить ещё раз сразу же: 50 Ferocity — 50% шанс на второй удар, 100 — второй удар всегда, сверх 100 — шанс на третий. Полезен против существ и мобов с большим HP.": "The chance to strike again right away: 50 Ferocity is a 50% chance of a second hit, 100 always gives a second hit, above 100 a chance at a third. Useful against creatures and high-HP mobs.",
  "Повышает шанс редких дропов с мобов (не из сундуков данжа). 100 Magic Find = редкий дроп вдвое чаще.": "Raises the chance of rare drops from mobs (not from dungeon chests). 100 Magic Find = rare drops twice as often.",
@@ -289,7 +287,6 @@
  "Пустыня на Farming Islands: Trevor, Oasis (вода с Oasis-существами).": "A desert on the Farming Islands: Trevor, the Oasis (water with Oasis creatures).",
  "Башня волшебника в Хабе: вход в Рифт.": "The wizard's tower in the Hub: the Rift entrance.",
  "Замок вампиров в Рифте: Vampire Slayer.": "The vampire castle in the Rift: Vampire Slayer.",
- "Домик рыбака у озера в Хабе: Fishing Merchant продаёт наживку и Angler Armor.": "The fisherman's hut by the Hub lake: the Fishing Merchant sells bait and Angler Armor.",
  "Особый лавовый пруд на Crimson Isle (за водопадом Blazing Volcano), где ловится Plhlegblast.": "A special lava pond on Crimson Isle (behind the Blazing Volcano waterfall) where Plhlegblast is caught.",
  "Фракции Crimson Isle": "Crimson Isle factions",
  "На Crimson Isle две фракции: Mages (город Scarleton) и Barbarians (Dragontail). Выбираешь одну; её квесты и магазин дают репутацию, броню и доступ к Kuudra.": "Crimson Isle has two factions: Mages (Scarleton) and Barbarians (Dragontail). You pick one; its quests and shop give reputation, armor and access to Kuudra.",
@@ -355,5 +352,7 @@
  "Hellion Shield и Attunement": "Hellion Shield and Attunement",
  "С T2 у Inferno Demonlord щит одного из четырёх цветов (Ashen, Spirit, Crystal, Auric). Урон режется на 99%, если Attunement кинжала не совпадает. Щит меняется каждые 8 ударов.": "From T2 Inferno Demonlord has a shield of one of four colors (Ashen, Spirit, Crystal, Auric). Damage is cut by 99% if the dagger's Attunement does not match. The shield changes every 8 hits.",
  "Возьми пару кинжалов Blaze Slayer: Firedust закрывает Ashen и Auric, Twilight — Spirit и Crystal.": "Bring a pair of Blaze Slayer daggers: Firedust covers Ashen and Auric, Twilight covers Spirit and Crystal.",
- "Смотри на цвет щита и ПКМ кинжалом, пока цвет Attunement не совпадёт.": "Watch the shield color and right-click with the dagger until the Attunement color matches."
+ "Смотри на цвет щита и ПКМ кинжалом, пока цвет Attunement не совпадёт.": "Watch the shield color and right-click with the dagger until the Attunement color matches.",
+ "Зимний остров: там клюют зимние существа (Frozen Steve, Frosty, Grinch, Yeti, Reindrake), а Ice Bait и Frozen Bait работают только здесь.": "The winter island: winter creatures bite there (Frozen Steve, Frosty, Grinch, Yeti, Reindrake), and Ice Bait and Frozen Bait work only here.",
+ "Место у воды в Hub, где начинают рыбачить: Fishing Merchant продаёт наживку и Angler Armor, Captain Baha возит на корабле в Backwater Bayou и Lotus Atoll. Прежнее название — Fisherman's Hut.": "The waterside spot in the Hub where fishing starts: the Fishing Merchant sells bait and Angler Armor, and Captain Baha sails to Backwater Bayou and Lotus Atoll. It used to be called Fisherman's Hut."
 }

@@ -107,7 +107,7 @@ test('гайд по Foraging: топор, Sloth, осколки, Agatha и за�
   const g = foraging.build(m, { ...guideCtx(m, {}, { priceOf: id => prices[id] || 0, constants: NEU }) });
   assert.equal(foraging.group, 'foraging');
   const titles = g.next.map(n => n.title).join('\n');
-  assert.match(titles, /первый топор Galatea/);
+  assert.match(titles, /Топор для Galatea: начни с Helix Chopper/); // Foraging 24, топоров нет: тот же шаг, что в «Что делать»
   assert.match(titles, /Sloth/);
   assert.match(g.summary, /нет топора Galatea/);
   // без справочника гайд собирается простыми таблицами; полный вид проверяет foraging-hunting-view.test.js

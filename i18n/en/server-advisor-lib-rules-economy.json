@@ -28,7 +28,6 @@
  "свободных очков": "free points",
  "монеты": "coins",
  "Недостающие ключевые питомцы: {0}": "Missing key pets: {0}",
- "Под каждое занятие есть питомец, который даёт заметный прирост. Ниже — те, которых у тебя нет или которые ниже нужной редкости.": "Each activity has a pet that gives a noticeable boost. Below are the ones you don't have or have below the needed rarity.",
  "{0} ({1} или выше){2}": "{0} ({1} or higher){2}",
  " — уже есть у тебя": " — you already have it",
  "Подними кап Taming: {0} → 60": "Raise the Taming cap: {0} → 60",
@@ -42,7 +41,6 @@
  "Для прокачки — Exp Boost своего скилла{0}; для боя — предмет под статы питомца": "For leveling, the Exp Boost for its skill{0}; for combat, an item for the pet's stats",
  " (All Skills Exp Boost от ~{0})": " (All Skills Exp Boost from ~{0})",
  "Дорогие предметы вроде Tier Boost — потом, когда хватает денег": "Expensive items like Tier Boost later, when you have the money",
- "Докачай важных легендарных питомцев до 100: {0} шт.": "Level important legendary pets to 100: {0}",
  "Питомец даёт полный бонус только на 100 уровне. Сейчас на 100 уровне: {0} из {1} типов.": "A pet gives its full bonus only at level 100. Now at level 100: {0} of {1} types.",
  "{0} — {1} ур.": "{0}: lvl {1}",
  "Скрафти {0} {1} миньонов: откроется {2}-й слот": "Craft {0} {1} of minions: unlocks slot {2}",
@@ -74,7 +72,6 @@
  "Сейчас {0} AP{1}. В {2} аксессуары не купить на рынке, поэтому сначала те, что продаёт NPC или легко скрафтить.": "Now {0} AP{1}. In {2} accessories can't be bought on the market, so first the ones an NPC sells or that are easy to craft.",
  ", апгрейд из {0}": ", upgrade from {0}",
  "Recombobulator 3000 поднимает редкость на ступень. В {0} его не купить{1}. Сначала добывай новые аксессуары, рекомб — когда они закончатся.": "Recombobulator 3000 raises rarity by one tier. In {0} it can't be bought{1}. Obtain new accessories first, recombobulate when they run out.",
- "; где взять: {0}": "; where to get: {0}",
  "Своего рабочего питомца не отдавай: добудь или скрафти отдельного": "Don't give away your working pet: obtain or craft a separate one",
  "Засчитывается каждый новый тир каждого типа; низкие тиры самые дешёвые — материалы копят сами миньоны и мешки Sacks": "Every new tier of every type counts; low tiers are cheapest — minions and Sacks collect the materials for you",
  "Качай на основном занятии; питомец в слоте Exp Share (/pets) получает часть опыта, предмет Exp Share добавляет +15%": "Level them in your main activity; a pet in an Exp Share slot (/pets) gets part of the XP, and the Exp Share item adds +15%",
@@ -166,5 +163,9 @@
  ", скрафти: {0}": ", craft it: {0}",
  "{0} {1} {2} по карману: +{3} AP за ~{4}": "{0} {1} {2} you can afford: +{3} AP for ~{4}",
  "Докупи или скрафти": "Buy or craft",
- "Докупи": "Buy"
+ "Докупи": "Buy",
+ "Под каждое занятие есть питомец, который даёт заметный прирост. Ниже — следующий для каждого твоего занятия, как в гайдах.": "Every activity has a pet that gives a noticeable boost. Below is the next one for each of your activities, same as in the guides.",
+ " У тебя {0}.": " You have {0}.",
+ " На аукционе ~{0}.": " ~{0} on the Auction House.",
+ "Докачай главных питомцев до 100: {0} шт.": "Level your key pets to 100: {0} left"
 }

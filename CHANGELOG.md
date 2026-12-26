@@ -2,6 +2,20 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.143
+«Что делать» предлагает то, что по силам: проверяет остров, событие, шанс дропа, часы добычи и деньги; этап — свой у каждого занятия; снаряжение, питомцы и перки Essence — те же, что в советах и гайдах. Факты — вики (Essence Shops, Jerry's Workshop, Crystal Nucleus, Heavy Pearl, страницы NPC, брони, удочек и топоров), рецепты NEU и ресурсы Hypixel, сверено 24–26.12.2026.
+- plan/stage: этап отдельно для боя, Mining, Farming, Fishing, Foraging и Hunting (`branches`), Slayer 7+ — поздняя игра. Рубежи боссов Slayer, репутации и HotM — из справочника.
+- plan/feasible: путь добычи до дна (`itemPath`), часы добычи (`farmHours`), закрытые режимом острова и NPC, события, условия продавцов, ставки Dark Auction (`bidFor`), место в Accessory Bag. У сета считаются все недостающие части, из равных сетов — тот, что добывается сейчас.
+- plan/view: шаг-вещь — один способ (готовое, крафт, Forge, Kat или NPC), его цена и срок, второй способ — строкой ниже; крафт считает материалы по цене покупки. Быстрое и дешёвое раньше долгого; уровень Catacombs, за которым всё ждёт закрытого этажа, — в конце своей ветки. Закрытый Inventory API и не пришедший Garden — «не знаем», а не «ещё не взял».
+- Лестницы снаряжения: «Что делать», советы, гайды Fishing и Foraging берут одну следующую ступень (advisor/lib/rules/gear `ladderNext`, `ladderSkips`, `goodsWay`). Удочки для воды и лавы — две лестницы, броня для рыбалки — одна; топоры Fig Hew, Figstone Splitter, Helix Chopper; кинжалы для Inferno Demonlord — парой.
+- Броня Kuudra (`kuudraDeal`): сет своего класса, цена всех частей, готовый или поднять свой; Heavy Pearl без рынка — 3 в сутки.
+- Питомцы: цели по назначению (plan/pets, guides/pets, advisor/lib/key-pets), у каждой редкости — своя; `advisor/data/key-pets.json` убран.
+- Essence: числа перков — essence-facts.json `perks`; «Что делать» называет перк по классу и занятиям, цену уровня и где взять Essence (plan/essence-step); в «Essence и перках» видно, сколько перк даёт за уровень.
+- Jerry's Workshop: весь Late Winter и весь реальный декабрь — одно окно (`eventWindow`) и один текст (`WORKSHOP_OPEN`) для гайдов, Заработка, календаря и «где взять».
+- Рецепты: уровень Slayer из `slayer_req` NEU (`recipeReq`) и коллекции с порогами из ресурса Hypixel (`collections`): Voidwalker Katana, Experience Ring и слеер-миньоны больше не открыты всем.
+- Справочник: лестницы (gear-ladders), перки Essence, ставки аукционов (`auctions`), награды Crystal Nucleus, магазины и условия NPC, морские существа событий, питомцы по назначению, этапы боссов.
+- `makeCtx` принимает `lots` (сколько лотов у вещи): без него разбор вещей ради Essence считается так, будто лотов хватает.
+
 ## 0.5.142
 Accessory Power, Powers у Maxwell и Magic Find считаются по нынешним правилам, план покупок аксессуаров знает условия продавцов, крафт и место в сумке. Факты — вики (Accessory Power, Accessory Bag, Maxwell, Powers, Rift Prism, Abicase, Magic Find, Dark Auction, The Trial of Scorpius, Barrier Street, страницы NPC и аксессуаров) и рецепты NEU, сверено 25.12.2026.
 - Справочник: feature-facts `powers` (AP по редкости, Hegemony Artifact ×2, Abicase, множитель статов, 9 камней, 10 стартовых Powers, статы 23 камней), `accessoryBag` (18 слотов с начала, Redstone, Jacobus, Redstone Miner, Elizabeth, Hideonring Shard; максимум 290), `magicFind` (потолок 500, Combat, Pet Score, Looting, Cinderbat, аксессуары, разовые источники, торт); читают их catalog/powers.js, catalog/accessory-bag.js, catalog/magic-find.js. Убраны копии: MP_BY_RARITY и камни в analysis/wealth-data, своя таблица в calc/stats и calc/power.

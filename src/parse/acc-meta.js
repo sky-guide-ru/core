@@ -3,8 +3,9 @@
 import { neu, allAccessories, itemName } from '../neu.js';
 import { prices, buyPriceOf, priceOf } from '../prices.js';
 import { indexNeu, reqRu, shopReqRu, npcWhen, costLine } from '../analysis/obtain.js';
-import { checkCrafttext, collectionsFromNeu } from '../market/requirements.js';
-import { darkAuctionOf } from '../analysis/dark-auction.js';
+import { checkCrafttext, collectionsByName, collectionsFromNeu } from '../market/requirements.js';
+import { collectionsResource } from '../collections/index.js';
+import { darkAuctionOf } from '../catalog/auctions.js';
 import { itemProps, canSellCopy } from '../lib/item-props.js';
 import { npcCoinPrice } from '../lib/npc-shop.js';
 import { offerTerms, floorReqs } from '../catalog/shops.js';
@@ -12,7 +13,7 @@ import { priceCard, CRAFT_WORTH } from '../catalog/price.js';
 import { placeClosed } from '../catalog/modes.js';
 import { getCatalog } from '../plan/catalog-link.js';
 import { FREE_ACCESSORIES as FREE, codexRarity, registerCost } from '../catalog/accessory-bag.js';
-import { RARITY } from '../items-ru/lib/glossary.js';
+import { RARITY, recipeReq } from '../items-ru/lib/glossary.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { ru } from '../../i18n/msg.js';
 import { apOfRarity, apMultOf, isAbicase, ABICASE } from '../catalog/powers.js';
@@ -112,7 +113,7 @@ const matPrice = id => buyPriceOf(id) || priceOf(id) || 0;
 /**
  * Скрафтить самому (себестоимость — справочник, catalog/price.js). Материалы, которые есть на Bazaar, — готовыми: делать Enchanted из сырья
  * дешевле, но это десятки тысяч штук. Чего на Bazaar нет (младшие версии), — купить или тоже скрафтить; свою младшую версию рецепт берёт в обмен.
- * @returns {{ price: number, parts: string, forge?: true, swap?: true }|null}  null — рецепта нет, он ещё закрыт (reqOf) или у материала нет цены
+ * @returns {{ price: number, parts: string, forge?: true, duration?: number, swap?: true }|null}  duration — сколько ковать, с; null — рецепта нет, он ещё закрыт (reqOf) или у материала нет цены
  */
 function craftWay(id, member, own) {
   const cat = getCatalog();
@@ -121,14 +122,14 @@ function craftWay(id, member, own) {
   const c = priceCard(id, cat, market, { depth: 3, own: has, make: x => !prices.bazaar.has(x) && !reqOf(x, member) })?.craft;
   if (!c?.cost) return null;
   const { kind, inputs } = cat.sources[c.via];
-  return { price: c.cost, parts: inputs.map(x => `${x.count > 1 ? `${fmtNum(x.count)}× ` : ''}${itemName(x.id)}`).join(' + '), ...(kind === 'forge' ? { forge: true } : {}), ...(inputs.some(x => x.count === 1 && has(x.id)) ? { swap: true } : {}) };
+  return { price: c.cost, parts: inputs.map(x => `${x.count > 1 ? `${fmtNum(x.count)}× ` : ''}${itemName(x.id)}`).join(' + '), ...(kind === 'forge' ? { forge: true } : {}), ...(c.duration ? { duration: c.duration } : {}), ...(inputs.some(x => x.count === 1 && has(x.id)) ? { swap: true } : {}) };
 }
 
 /**
  * Где взять аксессуар и почём — одним ответом, чтобы подпись, цена и условие были об одном и том же способе.
  * @param {string} id
  * @param {{ mode?: object, member?: object, own?: Map, now?: number }} [o]  own — свои аксессуары: младшую версию NPC берёт в обмен
- * @returns {{ how: string, at: 'npc'|'craft'|'bazaar'|'ah'|null, price: number, npc?: string, pay?: string, parts?: string, forge?: boolean, swap?: boolean, buys?: number, locked?: string, cond?: string, wait?: string, noLots?: boolean }}
+ * @returns {{ how: string, at: 'npc'|'craft'|'bazaar'|'ah'|null, price: number, npc?: string, pay?: string, parts?: string, forge?: boolean, duration?: number, swap?: boolean, buys?: number, locked?: string, cond?: string, wait?: string, noLots?: boolean }}
  *   how — откуда берётся (howOf), at — где действует цена price: craft — материалы заметно дешевле готового (CRAFT_WORTH) или готового не купить,
  *   parts — рецепт, forge — его делают в Forge; npc — у кого, pay — чем он берёт, если не монетами;
  *   swap — в цену уже входит обмен своей младшей версии; buys — сколько покупок слотов у Jacobus осталось до подарка;
@@ -188,8 +189,10 @@ export function freeAccessories({ own, legacy, member, mode, ap }) {
 }
 
 let collMemo = null;
+/** Коллекции по названию: с порогами — из ресурса Hypixel, которых в его снимке ещё нет (Helix Log) — из NEU */
 function collections() {
-  if (!collMemo || collMemo.items !== neu.items) collMemo = { items: neu.items, map: collectionsFromNeu(neu.items) };
+  const res = collectionsResource();
+  if (collMemo?.res !== res || collMemo.items !== neu.items) collMemo = { res, items: neu.items, map: new Map([...collectionsFromNeu(neu.items), ...collectionsByName(res)]) };
   return collMemo.map;
 }
 
@@ -209,11 +212,7 @@ export function lockOf(id, member, way = {}) {
 export function reqOf(id, member) {
   const it = neu.items.get(id);
   if (!it || !member) return null;
-  // Одно и то же требование часто записано в обоих полях NEU: «Blaze Slayer 3» и BLAZE_3. Уровень Slayer в тексте игры важнее: поле
-  // slayer_req после патча отстаёт (Ethologist Talisman: в тексте Wolf Slayer 6, в поле WOLF_7)
-  const sl = / Slayer \d/.test(it.crafttext || '') ? null : /^([A-Z]+)_(\d+)$/.exec(it.slayer_req || '');
-  const text = [...new Set([...String(it.crafttext || '').replace(/^Requires:?\s*/i, '').trim().split(/\s*&\s*/), sl ? `${sl[1][0]}${sl[1].slice(1).toLowerCase()} Slayer ${sl[2]}` : ''])]
-    .filter(Boolean).join(' & ');
+  const text = recipeReq(it.crafttext, it.slayer_req);
   if (!text) return null;
   const r = checkCrafttext(text, member, collections());
   return r.missing.length ? reqRu(r.missing.join(' & ')) : null;

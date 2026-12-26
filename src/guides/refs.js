@@ -13,7 +13,7 @@ import { indexNeu, islandRu, nearestWarp, costLine, reqRu } from '../analysis/ob
 import { GLOSSARY } from './glossary.js';
 import { CREATURES } from './fishing-data.js';
 import { buildTerms } from './terms.js';
-import COLLECTIONS from '../collections/data/resource.json' with { type: 'json' };
+import { collections } from '../plan/catalog-link.js';
 import { tx } from '../../i18n/msg.js';
 import { unitIndex } from '../lib/num-units.js';
 
@@ -121,9 +121,9 @@ function entryOf(items, constants) {
   }
   // Ресурсы коллекций (Wheat, Melon, Sunflower, Emerald…) — ссылки, даже если это COMMON из одного слова:
   // их называют советы плана, Garden, миньоны и коллекции. Неоднозначные слова (Coal, Iron, Diamond…) держит STOP.
-  for (const name of COLLECTION_NAMES) {
-    const id = COLLECTION_ITEM[name.id] || name.id.replace(':', '-');
-    if (items.has(id) && !STOP.has(name.name)) set(name.name, `i:${id}`, 1.05);
+  for (const [coll, { name }] of collections()) {
+    const id = COLLECTION_ITEM[coll] || coll;
+    if (items.has(id) && !STOP.has(name)) set(name, `i:${id}`, 1.05);
   }
   for (const [name, id] of Object.entries({ ...COLLECTION_ALIAS, ...FAMILY_ALIAS })) if (items.has(id)) set(name, `i:${id}`, 1.05);
   // Питомцы: «Wolf Pet» — всегда питомец. Просто «Wolf», «Chicken», «Enderman» — это моб, если он есть в NEU
@@ -141,8 +141,7 @@ function entryOf(items, constants) {
   return lex;
 }
 
-// Ресурсы всех коллекций игры: { id, name }. У грибов в NEU своя «коллекционная» запись — карточку берём у Red Mushroom.
-const COLLECTION_NAMES = Object.values(COLLECTIONS.collections || {}).flatMap(c => Object.entries(c.items || {}).map(([id, v]) => ({ id, name: v.name })));
+// У грибов в NEU своя «коллекционная» запись — карточку берём у Red Mushroom
 const COLLECTION_ITEM = { MUSHROOM_COLLECTION: 'RED_MUSHROOM' };
 // Короткие имена, которыми культуры называет сама игра (Crop Upgrades, Jacob's Contest, Crop Milestones)
 const COLLECTION_ALIAS = { Melon: 'MELON', Cocoa: 'INK_SACK-3' };
