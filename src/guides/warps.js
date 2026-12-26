@@ -1,6 +1,6 @@
 // Телепорты /warp и Travel Scrolls: что нужно игроку, чтобы команда сработала.
 //
-// Правила (вики, страница Travel Scrolls: hypixelskyblock.minecraft.wiki и fandom, сверено 28.11.2026):
+// Правила (вики, https://hypixelskyblock.minecraft.wiki/w/Travel_Scrolls, сверено 26.12.2026):
 // - /warp и меню Fast Travel доступны всем, ранг для самой команды не нужен.
 // - Hub и Private Island открыты всегда; остальные места открываются Travel Scroll (свиток съедается, варп — навсегда).
 // - RARE-свитки может использовать любой игрок, EPIC — только MVP+ и выше. VIP, VIP+ и MVP для телепортов ничего не меняют.
@@ -13,7 +13,7 @@ import { WARPS_SNAPSHOT } from '../collectibles/data.js';
 
 // Свитки: warp → [место, редкость, откуда свиток]. Источники — таблица на странице Travel Scrolls.
 const SCROLLS = {
-  museum: ['Museum', 'RARE', 'Крафт, рецепт открывает Museum'],
+  museum: ['Museum', 'RARE', 'Награда Museum Milestone 5'],
   wizard: ['Wizard Tower', 'RARE', 'Grumblefoot, 11 111 coins'],
   rift: ['The Rift', 'RARE', 'Roger в The Rift, 5 000 Motes'],
   barn: ['The Barn', 'RARE', 'Крафт, коллекция Potato VI'],
@@ -25,18 +25,26 @@ const SCROLLS = {
   deep: ['Deep Caverns', 'RARE', 'Награда за Chapter I в Deep Caverns'],
   mines: ['Dwarven Mines', 'RARE', 'Награда Commission Milestone IV'],
   forge: ['The Forge', 'RARE', 'Куётся в The Forge'],
-  crystals: ['Crystal Nucleus', 'RARE', 'Награда Commission Milestone VI'],
+  nucleus: ['Crystal Nucleus', 'RARE', 'Награда Commission Milestone VI'],
   spider: ['Spider\'s Den', 'RARE', 'Крафт, коллекция Gravel VIII'],
   end: ['The End', 'RARE', 'Крафт, коллекция End Stone VIII'],
   nether: ['Crimson Isle', 'RARE', 'Крафт, коллекция Glowstone Dust IV'],
   basecamp: ['Dwarven Base Camp', 'RARE', 'Куётся в The Forge'],
-  bayou: ['Backwater Bayou', 'RARE', 'Junker Joel, нужен Fishing V'],
+  bayou: ['Backwater Bayou', 'RARE', 'Награда за Chapter II на Backwater Bayou'],
+  lotus: ['Lotus Atoll', 'RARE', 'Награда за Chapter II на Lotus Atoll'],
+  glowing: ['Glowing Mushroom Cave', 'RARE', 'Moby, 64 Full Chum Bucket и 32 Glowing Mushroom'],
+  torrhus: ['Torrhus Canyon', 'RARE', 'Крафт, коллекция Helix Log I'],
+  spring: ['Torrhus Springs', 'RARE', 'Крафт, коллекция Ruby Veilshroom I'],
+  safari: ['Critter Safari', 'RARE', 'Награда за Chapter III в Torrhus Canyon'],
   castle: ['Hub Castle', 'EPIC', 'Lonely Philosopher, 150 000 coins'],
   da: ['Dark Auction', 'EPIC', 'Sirius на Dark Auction, по лучшей ставке'],
   crypts: ['Hub Crypts', 'EPIC', 'Крафт, нужен Zombie Slayer IV'],
   jungle: ['Jungle Island', 'EPIC', 'Joyful Viking, 70 000 coins'],
-  howl: ['Howling Cave', 'EPIC', 'Редкий дроп с Soul of the Alpha и Howling Spirit'],
-  nest: ['Top of Nest', 'EPIC', 'Редкий дроп с Broodmother и Spider Jockey'],
+  howl: ['Howling Cave', 'RARE', 'Редкий дроп с Pack Spirit'],
+  soul: ['Soul Cave', 'RARE', 'Редкий дроп с Howling Spirit'],
+  spirit: ['Spirit Cave', 'RARE', 'Редкий дроп с Wild Spirit'],
+  restless: ['Restless Cave', 'RARE', 'Редкий дроп с Poochtergeist и Restless Spirit'],
+  nest: ['Top of Nest', 'EPIC', 'Редкий дроп с Broodmother и пауков рядом с ней'],
   arachne: ['Arachne\'s Sanctuary', 'EPIC', 'Spider Tamer, 5 000 Spider Essence'],
   drag: ['Dragon\'s Nest', 'EPIC', 'Дроп Unstable Dragon, нужно 250+ Dragon Weight'],
   void: ['Void Sepulture', 'EPIC', 'Крафт, нужен Enderman Slayer IV'],
@@ -46,15 +54,15 @@ const SCROLLS = {
   dragontail: ['Dragontail', 'EPIC', null],
 };
 
-// Открыты без свитка: точка появления, свой остров, места, которые открываются первым визитом или по сезону
+// Открыты без свитка: точка появления, свой остров, места, которые открываются первым визитом, вместе с островом (Crystal Hollows) или по сезону
 const FREE = {
-  hub: 'Hub', home: 'Private Island', garden: 'Garden', dungeon_hub: 'Dungeon Hub', galatea: 'Galatea', winter: 'Jerry\'s Workshop', carnival: 'Carnival',
+  hub: 'Hub', home: 'Private Island', crystals: 'Crystal Hollows', garden: 'Garden', dungeon_hub: 'Dungeon Hub', galatea: 'Galatea', winter: 'Jerry\'s Workshop', carnival: 'Carnival',
 };
 
 // Главный варп острова: от него идут пешком, если до нужного места свитка нет
 const ISLAND_BASE = {
   hub: 'hub', crimson_isle: 'nether', combat_3: 'end', combat_1: 'spider', foraging_1: 'park', farming_1: 'barn',
-  mining_3: 'mines', foraging_2: 'galatea',
+  mining_3: 'mines', foraging_2: 'galatea', foraging_3: 'torrhus',
 };
 
 // Как попасть на остров без его свитка (только проверенные дороги)
@@ -62,11 +70,18 @@ const ROUTE = {
   nether: 'Лаунчпад в глубине Spider\'s Den ведёт на Crimson Isle.',
   deep: 'Пройди Chapters на Golemforge: после них открывается Deep Caverns.',
   mines: 'Пройди Chapter IV в Deep Caverns: он открывает Dwarven Mines.',
-  crystals: 'Войди в Crystal Hollows из Dwarven Mines (нужен Crystal Hollows Pass) и иди к центру.',
+  nucleus: 'Войди в Crystal Hollows из Dwarven Mines (нужен Crystal Hollows Pass) и иди к центру.',
+  // корабль (https://hypixelskyblock.minecraft.wiki/w/Ship_Navigator); Galatea — https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon
+  bayou: 'Пройди все Chapters в Fishing Outpost и отдай Rusty Ship Engine NPC Captain Baha: на остров ходит его корабль (нужен Fishing V).',
+  lotus: 'Плыви на корабле из Fishing Outpost: нужен Fishing X, сначала поговори с Captain Baha и Researcher Gilbert.',
+  torrhus: 'Вход из Moonglade Marsh, нужен Heart of the Forest 4.',
+  safari: 'Вход в Torrhus Canyon, в Critter Safari Entrance.',
   rift: 'В The Rift ведёт портал в Wizard Tower в Hub.',
 };
 
 const SCARLETON_DRAGONTAIL = new Set(['scarleton', 'dragontail']);
+// В данных NEU у Crystal Hollows и Crystal Nucleus одна запись, а в игре команды разные: /warp crystals открывает сам остров, /warp nucleus — свиток
+const ALIASES = { cn: 'nucleus', nuc: 'nucleus', moby: 'glowing', springs: 'spring', crittersafari: 'safari', critter_safari: 'safari' };
 
 export function warpTable(constants) {
   const list = constants?.islands?.island_warps || WARPS_SNAPSHOT;
@@ -87,6 +102,7 @@ export function warpTable(constants) {
     out[warp] = e;
   }
   // Синонимы команд (/warp crypt = /warp crypts) ведут на ту же запись
+  for (const [a, warp] of Object.entries(ALIASES)) out[a] = out[warp];
   for (const w of list) for (const a of w.aliases || []) if (out[w.warp] && !out[a]) out[a] = out[w.warp];
   return out;
 }

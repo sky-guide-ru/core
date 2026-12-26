@@ -7,6 +7,7 @@ import { ru, tx } from '../../i18n/msg.js';
 import { fmtCoins, fmtNum, plural } from '../advisor/lib/util.js';
 import { placeClosed, sourcesFor, sourceOpen, npcMenu, spawnOf, nativeRank, spawnCost, doubtful, factWay, onlyIn } from '../catalog/modes.js';
 import { offerTerms } from '../catalog/shops.js';
+import { placeOfIsland } from '../wiki/ways.js';
 import { profileMode } from './profile-mode.js';
 
 const strip = s => String(s || '').replace(/§./g, '').trim();
@@ -87,6 +88,15 @@ function kuudraText(cat, ids) {
   return ids.length > 1 ? ru`части — из сундуков Kuudra с тира ${tier}`
     : first[0].chance ? ru`из сундука Kuudra с тира ${tier}: шанс ${share(first[0].chance)} за забег` : ru`из сундука Kuudra с тира ${tier}`;
 }
+/** Находка (справочник, found): награда за заход в Crystal Nucleus — с шансом за заход, прочее — место и остров, где лежит. null — мест справочник не знает */
+function foundText(cat, id) {
+  const rows = (cat?.items?.[id]?.sources || []).map(x => cat.sources[x]).filter(s => s?.kind === 'found' && s.where), [at] = rows;
+  if (!at) return null;
+  const run = rows.find(s => s.run && s.chance > 0);
+  if (run) return ru`награда за заход в ${run.zone}: шанс ${share(run.chance)}`;
+  const island = placeOfIsland(cat, at.where);
+  return ru`найти: ${at.zone && at.zone !== island ? tx`${at.zone} (${island})` : island}`;
+}
 /** Осколок атрибута: на кого охотиться и где ставить Huntrap (справочник, hunt). null — охотой не добыть */
 function huntText(cat, id) {
   const rows = (cat?.items?.[id]?.sources || []).map(x => cat.sources[x]).filter(s => s?.kind === 'hunt');
@@ -157,7 +167,7 @@ export function obtainHint(items, what, { gameMode, cat, count = 1 } = {}) {
     const fw = factWay(id, cat);
     if (fw && sourceOpen(fw, cat, gameMode)) return { kind: 'other', fact: true, text: fw.text };
     const kuudra = kuudraText(cat, ids);
-    return kuudra ? { kind: 'drop', text: kuudra } : { kind: 'other', text: 'добыть самому' };
+    return kuudra ? { kind: 'drop', text: kuudra } : { kind: 'other', text: foundText(cat, id) || 'добыть самому' };
   }
   // Stranded: способы — по справочнику с учётом режима (мобы Stranded живут на своём острове, вики Stranded/Mobs). Порядок — свой:
   // коллекция острова, житель, крафт, дроп. Крафт бывает за коллекцию, которую даёт сама вещь или житель (Desert Island — Cactus V,

@@ -42,13 +42,13 @@ export const SCHEMA = 1;
 /** Источники, которые не требуют рынка: с ними вещь доступна в Ironman */
 
 /** Вещи, которые в Crystal Hollows дают только за заход в Crystal Nucleus (data/mining-facts.json → nucleus.only): шанс за заход — хотя бы раз из
- * средних бросков связки по таблице весов, sure — через сколько заходов вещь наверняка даст RNG-метр. По карточке места на вики они «находки»
- * без шанса, будто Divan's Alloy лежит на земле */
+ * средних бросков связки по таблице весов, count — сколько штук за раз (Bob-omb — 20), sure — через сколько заходов вещь наверняка даст RNG-метр.
+ * По карточке места на вики они «находки» без шанса, будто Divan Fragment лежит на земле */
 function nucleusFinds() {
   const total = NUCLEUS.loot.reduce((a, l) => a + l[2], 0), rolls = (NUCLEUS.rolls[0] + NUCLEUS.rolls[1]) / 2;
   return NUCLEUS.only.map(id => {
-    const p = NUCLEUS.loot.filter(l => l[0] === id).reduce((a, l) => a + l[2], 0) / total;
-    return { output: id, zone: 'Crystal Nucleus', run: 'nucleus', chance: +(1 - (1 - p) ** rolls).toPrecision(4), ...(NUCLEUS.meter[id] ? { sure: Math.ceil(NUCLEUS.meter[id] / NUCLEUS.xpPerRun) } : {}) };
+    const rows = NUCLEUS.loot.filter(l => l[0] === id), w = rows.reduce((a, l) => a + l[2], 0), p = w / total, n = Math.round(rows.reduce((a, l) => a + l[1] * l[2], 0) / w);
+    return { output: id, zone: 'Crystal Nucleus', run: 'nucleus', chance: +(1 - (1 - p) ** rolls).toPrecision(4), ...(n > 1 ? { count: n } : {}), ...(NUCLEUS.meter[id] ? { sure: Math.ceil(NUCLEUS.meter[id] / NUCLEUS.xpPerRun) } : {}) };
   });
 }
 
@@ -345,7 +345,7 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     if (f?.none) { c.noSource = f.none; c.why = { ...c.why, noSource: 'fact' }; continue; }
     if (!f?.how || (f.stage == null && !f.agree && !f.also)) continue;
     // island — способ сверен и для Stranded (Megalodon: Fishing Festival там есть, Kat — через Island NPCs): «Где взять» покажет его и там
-    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, ...(f.island ? { island: true } : {}), id: `obtainment:${c.id}` };
+    const s = { kind: 'obtainment', output: c.id, count: 1, ...(f.inputs?.length ? { inputs: f.inputs } : {}), from: 'facts', text: f.how, ...(f.island ? { island: true } : {}), ...(f.gift ? { gift: true } : {}), id: `obtainment:${c.id}` };
     sources.push(s); srcById.set(s.id, s); c.sources.push(s.id);
   }
   // Почему способа получения нет: вики покажет причину вместо пустого «как получить»; без причины — настоящая дыра

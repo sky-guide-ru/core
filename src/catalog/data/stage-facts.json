@@ -1,5 +1,5 @@
 {
- "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; days — сколько дней ждать или копить без игры (новые мэры); also — способ показать и тогда, когда у вещи есть другой (крафт Inferno Vertex есть, но берут её у миньонов); island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
+ "$comment": "Как добываются вещи, которых нет в таблицах данных (сверено с вики). Ключ — id или /регулярка/. stage | byNum, hours, how, inputs; days — сколько дней ждать или копить без игры (новые мэры); also — способ показать и тогда, когда у вещи есть другой (крафт Inferno Vertex есть, но берут её у миньонов); gift — первую такую вещь дарят, дальше её продают (забрал ли игрок свою, по профилю не видно); island — способ сверен и для Stranded (вики Stranded): «Где взять» у Kat покажет его и там; $src — откуда факт и оценка часов.",
  "KUUDRA_TEETH": {
   "stage": "mid",
   "hours": 0.25,
@@ -920,6 +920,7 @@
  "STARTER_LAVA_ROD": {
   "how": "Odger на Crimson Isle даёт первую удочку бесплатно, новую продаёт за 10 000 монет",
   "also": true,
+  "gift": true,
   "$src": "вики Starter_Lava_Rod (Obtaining: при первом разговоре — бесплатно; магазин Odger — 10 000 монет), сверено 26.12.2026"
  },
  "/^(CASHMERE_JACKET|OXFORD_SHOES|SATIN_TROUSERS|VELVET_TOP_HAT)$/": {
@@ -1513,7 +1514,8 @@
  "RUSTY_SHIP_ENGINE": {
   "stage": "novice",
   "hours": 0.3,
-  "how": "Fisherman's Hut: улов во время задания Fisherman Gerald"
+  "how": "Fishing Outpost (Hub): дают за все Chapters",
+  "$src": "вики Rusty_Ship_Engine (Obtaining; History 0.28: раньше — задание Fisherman Gerald), сверено 26.12.2026"
  },
  "MOBY_DUCK_COLLECTOR_EDITION": {
   "stage": "mid",

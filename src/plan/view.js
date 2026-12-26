@@ -53,6 +53,7 @@ export const STYLES = ['auto', 'buy', 'farm'];
 // цели, которых в режиме нет совсем (Dark Auction у Stranded и Bingo)
 const NEEDS_AUCTION = new Set(['feature:dark_auction']);
 const GRIND_LONG = 100; // больше стольких боссов Slayer до уровня — «долго»
+const GATHERING = ['mining', 'farming', 'foraging', 'fishing']; // занятия-добыча: уровень в них растёт от инструмента и брони
 
 /**
  * Откуда берётся цель: рёбра-источники графа (сундук этажа, дроп слеера, коллекция, Forge…) — куда идти за ней.
@@ -215,6 +216,8 @@ export function planView(ctx, opts = {}) {
   const buyStep = s => { const parts = needOf(s).map(buyFor), sum = parts.reduce((a, b) => a + b, 0); return parts.length && parts.every(x => x > 0) && sum <= liquid ? sum : 0; };
   /** Шаг — покупка у NPC: у него есть всё, и там дешевле рынка */
   const fromNpc = s => buyStep(s) > 0 && needOf(s).every(id => atNpc(id) > 0 && (!mode.market || atNpc(id) === price(id)));
+  /** Первую такую вещь дарят (Odger — Starter Lava Rod): это не покупка, цены у шага нет. На Stranded этот способ закрыт — там её продают */
+  const gift = s => /^item:/.test(s.id) && sourcesFor(s.id.slice(5), getCatalog(), m.gameMode).sources.some(x => x.gift);
   /** Аксессуар продаёт NPC, а условия в профиле не видно (Shady Ring у Lucius — после первой покупки на Dark Auction): это покупка, с ценой и условием */
   const ifMet = id => { const r = /^item:/.test(id) ? accRow.get(id.slice(5)) : null; return r?.at === 'npc' && r.npc && r.cond && !r.locked && !r.wait && r.price > 0 && r.price <= liquid ? r : null; };
   /** Цена слота под аксессуар (покупка у Jacobus — сразу два); место есть, не нужно или купить уже нечего — 0 */
@@ -283,7 +286,7 @@ export function planView(ctx, opts = {}) {
     if (/^(mob|slayer_boss|floor|kuudra|dojo):|^island:combat_3$/.test(id)) return 'часы';
     if (isItem) {
       const it = s.id.slice(5), leg = legacyFor(s.forGoal || s.id, legacy);
-      if (leg?.npc && leg.cost <= liquid) return 'минуты'; // NPC меняет вещь за монеты
+      if ((leg?.npc && leg.cost <= liquid) || gift(s)) return 'минуты'; // NPC меняет вещь за монеты или дарит
       // без рынка: у NPC — сразу, а лот Dark Auction выходит не каждый час (Wither Artifact — в трети аукционов, Hegemony Artifact — в 3%)
       if (!mode.market && buyStep(s)) { const bid = bidOn(it); return !bid ? 'минуты' : bid.hours > LONG_FARM_HOURS ? 'долго' : bid.hours >= DAYS_FROM ? 'дни' : 'часы'; }
       if (handy(s, leg)) return handy(s, leg) === 'now' ? 'минуты' : collOf(s)?.dig > LONG_DIG ? 'дни' : 'часы';
@@ -484,7 +487,7 @@ export function planView(ctx, opts = {}) {
       // готовая не по карману, а способ из шага (крафт, NPC) — по карману: цена шага остаётся
       ...(isItem && mode.market && !(leg?.cost > 0 && leg.cost <= liquid) && costOf(s, true) > liquid ? { cost: null, buyPrice: costOf(s, true) } : {}),
       how: !isItem ? 'do' : kuudra ? (!mode.market || style === 'farm' ? 'farm' : kuudra.plan.cheaper === 'buy' ? 'buy' : 'do') : (leg?.npc && leg.cost <= liquid) || (!mode.market && buyStep(s)) || (style !== 'farm' && fromNpc(s)) ? 'buy' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return { now: 'buy', way: 'farm-or-buy' }[handy(s, leg)] || 'farm'; /* готовую купить не по карману: шаг прошёл проверку как добыча или крафт из материалов по карману, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })(),
-      ...(sold ? { cost: sold.price, how: 'buy', time: 'часы' } : {}) };
+      ...(sold ? { cost: sold.price, how: 'buy', time: 'часы' } : gift(s) ? { cost: null, how: 'gift' } : {}) };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
   const weak = new Map();
@@ -576,6 +579,14 @@ export function planView(ctx, opts = {}) {
     if (at < 0) continue;
     const rest = main.filter((x, i) => i > at && x.branch === b);
     for (const s of [...rest.filter(quick), ...rest.filter(x => /^slayer_boss:/.test(x.id))].reverse()) { main.splice(main.indexOf(s), 1); main.splice(at, 0, s); }
+  }
+  // в занятиях-добыче снаряжение по карману (или на несколько часов) — раньше уровней и званий: удочкой и бронёй их и зарабатывают. Дешёвое —
+  // первым; дорога на остров (Crystal Hollows) остаётся перед ним
+  for (const b of GATHERING) {
+    const at = main.findIndex(s => s.branch === b && !/^island:/.test(s.id)), gear = main.filter(s => s.branch === b && !petGoal(s) && quick(s));
+    if (!gear.length) continue;
+    for (const s of gear) main.splice(main.indexOf(s), 1);
+    main.splice(at, 0, ...ladderOrder(gear.sort((x, y) => costNow(x) - costNow(y) || (hoursOf.get(x.id) || 0) - (hoursOf.get(y.id) || 0))));
   }
   // пустые слоты Equipment и улучшения своих вещей по карману — первыми в своей ветке: это минуты и сразу статы, а следующий уровень Combat — дни
   for (const id of ['feature:hotm_powder', 'feature:gear_upgrades', 'feature:equipment_slots']) {

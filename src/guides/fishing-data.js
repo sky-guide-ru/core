@@ -39,13 +39,13 @@ export const ROD_PARTS = [
 /** Броня для рыбалки по порядку. set — префикс id частей (HELMET/CHESTPLATE/LEGGINGS/BOOTS). Sea Creature Chance действует и в воде, и в лаве
  * (вики, Sea_Creature_Chance), поэтому путь один — ступени лестницы fishing-armor справочника (onArmorPath). */
 export const ARMOR = [
-  { set: 'ANGLER', name: 'Angler Armor', lvl: 0, note: 'Fishing Merchant в Fisherman’s Hut (Hub), 100 монет за часть' },
+  { set: 'ANGLER', name: 'Angler Armor', lvl: 0, note: 'Fishing Merchant в Fishing Outpost (Hub), 100 монет за часть' },
   { set: 'BACKWATER', name: 'Backwater Armor', lvl: 5, note: 'Junker Joel в Backwater Bayou: Angler-часть + 4 Rusty Coin' },
   { set: 'SALMON', name: 'Salmon Armor', lvl: 13, ids: ['SALMON_HELMET_NEW', 'SALMON_CHESTPLATE_NEW', 'SALMON_LEGGINGS_NEW', 'SALMON_BOOTS_NEW'], note: 'можно пропустить: Sea Creature Chance 6 — меньше, чем у Backwater Armor' },
-  { set: 'SPONGE', name: 'Sponge Armor', lvl: 17, note: 'крафт из 8 Enchanted Wet Sponge на нагрудник (коллекция Sponge IX)' },
-  { set: 'DIVER', name: "Diver's Armor", lvl: 20, ids: ['DIVER_HELMET', 'DIVER_CHESTPLATE', 'DIVER_LEGGINGS', 'DIVER_BOOTS'], note: 'для ныряния и сокровищ: под водой добавляет Treasure Chance, а Sea Creature Chance — 8, как у Sponge Armor' },
+  { set: 'SPONGE', name: 'Sponge Armor', lvl: 17, note: 'отдельно не нужна: Sea Creature Chance 8, как у Backwater Armor. Это заготовка для Shark Scale Armor — 24 Enchanted Wet Sponge (коллекция Sponge IX)' },
+  { set: 'DIVER', name: "Diver's Armor", lvl: 20, ids: ['DIVER_HELMET', 'DIVER_CHESTPLATE', 'DIVER_LEGGINGS', 'DIVER_BOOTS'], note: 'для ныряния и сокровищ: под водой добавляет Treasure Chance, а Sea Creature Chance — 8, как у Backwater Armor' },
   { set: 'ABYSSAL', name: 'Abyssal Armor', lvl: 22, note: 'для ныряния и сокровищ, улучшение Diver\'s Armor: Sea Creature Chance та же, 8' },
-  { set: 'SHARK_SCALE', name: 'Shark Scale Armor', lvl: 24, note: 'апгрейд Sponge Armor: Enchanted Shark Fin (Fishing Festival)' },
+  { set: 'SHARK_SCALE', name: 'Shark Scale Armor', lvl: 24, note: 'из Sponge Armor и 8 Enchanted Shark Fin (акулы на Fishing Festival)' },
   { set: 'LAVA_MIX', name: 'Lava Sea Creature Armor', lvl: 27,
     ids: ['SLUG_BOOTS', 'MOOGMA_LEGGINGS', 'FLAMING_CHESTPLATE', 'TAURUS_HELMET'], note: 'по частям: Slug Boots с Magma Slug (27), Moogma Leggings с Moogma (28), Flaming Chestplate с Lava Flame (33), Taurus Helmet с Taurus (35)' },
   { set: 'THUNDER', name: 'Thunder Armor', lvl: 36, note: 'крафт из Thunder Fragment (с Thunder)' },
@@ -54,7 +54,7 @@ export const ARMOR = [
 export const PIECES = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
 export const armorIds = a => a.ids || PIECES.map(p => tx`${a.set}_${p}`);
 const PATH = GEAR_LADDERS.ladders.find(l => l.id === 'fishing-armor').tiers;
-/** Ступень справочника, за которую засчитан сет: Salmon Armor — как Angler, Diver's и Abyssal Armor — как Sponge */
+/** Ступень справочника, за которую засчитан сет: Salmon Armor — как Angler, Sponge, Diver's и Abyssal Armor — как Backwater */
 export const armorTier = a => PATH.findIndex(t => (isPieces(t) ? t.ids.every(id => armorIds(a).includes(id)) : tierSets(t).includes(a.set)));
 /** Сет — сама ступень пути, а не замена ей: только такие гайд ведёт по порядку и советует */
 export const onArmorPath = a => (PATH[armorTier(a)]?.set || a.set) === a.set;

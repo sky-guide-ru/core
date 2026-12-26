@@ -44,10 +44,15 @@ test('броня: одна лестница на воду и лаву — с Fis
   const thunder = steps({ fishing: 36, own: set('SPONGE'), purse: 5e6 })['fishing-armor'];
   assert.match(thunder.title, /Sponge Armor → Thunder Armor/);
   assert.equal(thunder.cost, 24 * 54e3, 'крафт из 24 Thunder Fragment, а не 16,6 млн на аукционе');
-  // Backwater — Sea Creature Chance 8: Salmon (6) и Diver's (8) за ней не идут, дальше Sponge и Shark Scale
-  const next = steps({ fishing: 20, own: set('BACKWATER'), purse: 20e6 })['fishing-armor'];
-  assert.match(next.title, /Backwater Armor → Sponge Armor/);
+  // Backwater — Sea Creature Chance 8: Salmon (6), Sponge и Diver's (по 8) за ней не идут, следующая — Shark Scale (10) с Fishing 24
+  assert.equal(steps({ fishing: 20, own: set('BACKWATER'), purse: 20e6 })['fishing-armor'], undefined, 'Sponge Armor за 15,3 млн к улову ничего не прибавит');
+  const next = steps({ fishing: 24, own: set('BACKWATER'), purse: 20e6 })['fishing-armor'];
+  assert.match(next.title, /Backwater Armor → Shark Scale Armor/);
   assert.ok(next.how.some(x => /Backwater Armor не продавай: .*Treasure Chance/.test(x)), next.how.join('\n'));
+  // своя Sponge Armor уходит в крафт: платить остаётся за 8 Enchanted Shark Fin
+  const own = steps({ fishing: 24, own: set('SPONGE'), purse: 5e6 })['fishing-armor'];
+  assert.equal(own.cost, 8 * 33e3);
+  assert.ok(own.how.some(x => /В крафт идёт твоя броня: Sponge Armor/.test(x)), own.how.join('\n'));
   // Salmon Armor — нынешняя (SALMON_HELMET_NEW) и прежняя: ниже Backwater, поэтому дальше — Backwater
   for (const end of ['', '_NEW']) {
     const ctx = ctxOf({ fishing: 14, own: set('SALMON', end) });
@@ -132,7 +137,7 @@ test('npcTrade: закрытый продавец — не в счёт, прод
   assert.equal(npcTrade('FISHING_ROD', cat, { own, open: () => false }), null);
 });
 
-test('Ironman: Backwater Armor — раньше Sponge Armor (614 тыс. Sponge), Divan\'s Armor на HotM 6 — вместо более долгой Sorrow', () => {
+test('Ironman: Backwater Armor — раньше Shark Scale (Sponge Armor для неё — 614 тыс. Sponge), Sorrow Armor на HotM 6 — раньше более долгой Divan\'s', () => {
   const armor = steps({ fishing: 20, mode: 'ironman' })['fishing-armor'];
   assert.match(armor.title, /Backwater Armor/);
   assert.equal(armor.cost, undefined, 'цены аукциона у Ironman нет');
@@ -171,6 +176,19 @@ test('«Путь»: удочка — не место дропа, готовая 
   }
 });
 
+test('«Путь»: удочка и броня по карману — раньше уровней и званий, дешёвое первым; Starter Lava Rod дарит Odger — цены нет', () => {
+  const order = (o, ...ids) => { const now = route(o).now.map(s => s.id), at = ids.map(id => now.findIndex(x => x === id || x.replace(/:\d+$/, '') === id)); assert.ok(at.every(i => i >= 0), `${ids} — ${now}`); return at; };
+  const inOrder = at => assert.deepEqual(at, [...at].sort((a, b) => a - b));
+  inOrder(order({ fishing: 12, purse: 5e6 }, 'item:STARTER_LAVA_ROD', 'item:CHALLENGE_ROD', 'item:BACKWATER_HELMET', 'skill:fishing'));
+  inOrder(order({ fishing: 40, purse: 60e6 }, 'item:STARTER_LAVA_ROD', 'item:HELLFIRE_ROD', 'trophy:novice'));
+  const rod = route({ fishing: 12, purse: 5e6 }).now.find(s => s.id === 'item:STARTER_LAVA_ROD');
+  assert.deepEqual([rod.cost, rod.how, rod.time], [null, 'gift', 'минуты']);
+  // на Stranded Odger приходит через Island NPCs и удочку продаёт: бесплатная — только на Crimson Isle
+  cat.nodes['npc:ODGER_NPC'].strandedMenu = 'Fishing 20'; // npc-facts.json; в срезе справочника этого поля нет
+  const alone = route({ fishing: 20, purse: 5e6, mode: 'island' }).now.find(s => s.id === 'item:STARTER_LAVA_ROD');
+  assert.deepEqual([alone.cost, alone.how], [10000, 'buy']);
+});
+
 test('питомцы Trophy Fishing — только тем, кто ловит Trophy Fish: нужна лавовая удочка или улов', () => {
   const has = o => playerPets(ctxOf(o)).some(l => l.key === 'trophy');
   assert.equal(has({ fishing: 30, own: ['ROD_OF_THE_SEA'] }), false);
@@ -186,8 +204,8 @@ test('гайд Fishing: те же шаги, что в «Что делать»; T
   assert.equal(block(rich, 'armor').next.id, 'THUNDER_CHESTPLATE');
   assert.equal(block(rich, 'lava').next.id, 'MAGMA_ROD');
   assert.ok(rich.next.some(n => /Thunder Armor/.test(n.title)));
-  // Fishing 20 и Backwater: дальше Sponge, а не Salmon или Diver's
-  assert.equal(block(guide({ fishing: 20, own: set('BACKWATER') }), 'armor').next.id, 'SPONGE_CHESTPLATE');
+  // Fishing 20 и Backwater: дальше Shark Scale, а не Salmon, Sponge или Diver's
+  assert.equal(block(guide({ fishing: 20, own: set('BACKWATER') }), 'armor').next.id, 'SHARK_SCALE_CHESTPLATE');
   // Topaz Rod — необязательная: своя Topaz Rod на Fishing 20 цель не двигает — это Magma Rod
   assert.equal(block(guide({ fishing: 28, own: ['POLISHED_TOPAZ_ROD'] }), 'lava').next.id, 'MAGMA_ROD');
   // Combat 24 — Crimson Isle открыт, Odger рядом; с Combat 10 до него не дойти

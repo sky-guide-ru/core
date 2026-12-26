@@ -356,8 +356,9 @@ export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = {
     // Stranded: дроп NEU часто с острова, куда не попасть (Vanguard Corpse в Glacite Mineshaft, Nest Endermite в The End), — где взять по справочнику с режимом:
     // коллекция, мобы и жители своего острова или «не добыть» (lib/npc-shop.js obtainHint). Чего справочник с режимом не знает,
     // то и NEU не подскажет: его дроп — с мобов закрытых островов; прочее — как у всех
-    const m = !rift && !npcAny ? modeOf(ctx) : null;
-    const h = m && onIsland(m) ? obtainHint(items, id, { gameMode: m.gm, cat: m.cat }) : null;
+    // Без рынка, когда нет ни дропа, ни Forge, — та же подсказка справочника (Divan Fragment — награда за заход в Crystal Nucleus)
+    const m = !rift && !npcAny ? modeOf(ctx) : null, bare = m && !drop && !idx.forge.get(id);
+    const h = m && (onIsland(m) || bare) ? obtainHint(items, id, { gameMode: m.gm, cat: m.cat }) : null;
     const HVIA = { drop: 'drop', shop: 'trade', island: 'island' };
     if (rift) Object.assign(node, { via: 'rift', viaRu: rift.short, rift: true });
     else if (h && (HVIA[h.kind] || h.closed)) Object.assign(node, { via: h.closed ? 'shut' : HVIA[h.kind], viaRu: h.text });
@@ -367,7 +368,7 @@ export function costTree(id, count, ctx, depth = 0, seen = new Set(), budget = {
       Object.assign(node, { via: 'npc', npc: npcAny.npc, viaRu: menu ? tx`NPC ${who} за ${costLine(npcAny.cost, items)} (SkyBlock Menu → Island NPCs, условие: ${menu})` : tx`NPC ${who} за ${costLine(npcAny.cost, items)}` });
       if (npcAny.req) node.reqRu = shopReqRu(npcAny.req);
     } else if (idx.forge.get(id) && !forgeClosed(ctx)) Object.assign(node, { via: 'forge', viaRu: 'Forge в Dwarven Mines' });
-    else Object.assign(node, { viaRu: h?.unsure ? h.text : 'нет цены и рецепта — смотри карточку предмета' });
+    else Object.assign(node, { viaRu: h && (h.unsure || (bare && !onIsland(m) && h.text !== 'добыть самому')) ? h.text : 'нет цены и рецепта — смотри карточку предмета' });
   }
   // NPC ивента (Oringo — только в Traveling Zoo): в «где взять» — когда он стоит; у Island NPCs условие уже в подписи
   if (node.via === 'npc' && node.npc && !npcMenuOf(node.npc, ctx)) { const w = npcWhen(node.npc, ctx, id)?.short; if (w) node.when = w; }

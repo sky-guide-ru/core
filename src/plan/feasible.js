@@ -42,15 +42,17 @@ const ownPart = (ctx, i) => (i.count || 1) === 1 && ownsItem(ctx.owned, i.id);
  * остаются только Giant Fragment), и материалы с рынка, пока на них хватает денег (o.market, как в sourceOk). need — сколько штук нужно выше по
  * рецепту: один Enchanted Sugar Cane по карману всем, а 256 на Speed Relic — нет; purse — кошелёк, общий на все материалы вещи (у сета — на все части) */
 export function farmHours(ctx, item, o = {}, depth = 0, need = 1, purse = { coins: o.liquid || 0 }) {
-  const cat = getCatalog(), path = cat?.items?.[item]?.labels?.path, src = cat?.sources?.[path?.via];
-  if (!path?.hours || !src?.inputs || depth >= DEPTH_MAX) return path?.hours || 0;
+  // без рынка — часы своим трудом (labels.path.own), а не по цене Bazaar
+  const cat = getCatalog(), hoursOf = id => { const p = cat?.items?.[id]?.labels?.path; return (ctx.market ? p?.hours : p?.own ?? p?.hours) || 0; };
+  const path = cat?.items?.[item]?.labels?.path, src = cat?.sources?.[path?.via];
+  if (!hoursOf(item) || !src?.inputs || depth >= DEPTH_MAX) return hoursOf(item);
   const times = need / (src.count || 1), own = i => ownPart(ctx, i);
   const costOf = i => (o.market && !own(i) ? o.price(i.id) || 0 : 0) * (i.count || 1) * times;
   const cost = src.inputs.reduce((sum, i) => sum + costOf(i), 0), buy = cost > 0 && cost <= purse.coins;
   if (buy) purse.coins -= cost;
-  let left = path.hours;
+  let left = hoursOf(item);
   for (const i of src.inputs) {
-    const n = i.count || 1, h = cat.items[i.id]?.labels?.path?.hours || 0;
+    const n = i.count || 1, h = hoursOf(i.id);
     if (!h) continue;
     const rest = own(i) || (buy && costOf(i) > 0) ? 0 : farmHours(ctx, i.id, o, depth + 1, n * times, purse);
     left -= (h - rest) * n / (src.count || 1);

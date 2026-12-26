@@ -265,7 +265,7 @@ export function factsFor(facts = FACTS_RAW) {
     if (!f) return null;
     let stage = f.stage != null ? ST(f.stage) : null;
     if (f.byNum) { const n = +(m?.[1] ?? /\d+/.exec(id)?.[0] ?? 0); stage = ST(by(n, f.byNum.map(([a, b]) => [a ?? Infinity, b]))); }
-    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null, agree: f.agree || null, island: !!f.island, also: !!f.also, wait: f.days ? { days: f.days } : null };
+    return { stage, hours: f.hours ?? EVENT_HOURS, how: f.how || '', inputs: f.inputs || [], branch: f.branch || null, check: !!f.check, none: f.none || null, agree: f.agree || null, island: !!f.island, also: !!f.also, gift: !!f.gift, wait: f.days ? { days: f.days } : null };
   };
 }
 
@@ -392,11 +392,11 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
         if ((s.inputs || []).some(i => STORE_CURRENCY.has(i.id))) return null;
         // меню Trades без NPC открывается, когда вещь уже добыта: это не первый способ получения
         if (s.kind === 'trade' && !s.by) return null;
-        let gate = g, hours = 0, commodity = s.kind !== 'kat', unknown = 0;
+        let gate = g, hours = 0, extra = 0, commodity = s.kind !== 'kat', unknown = 0;
         for (const i of s.inputs || []) {
           const v = get(i.id);
           if (!v) { unknown++; continue; }   // ингредиент пока неизвестен
-          gate = max(gate, v.gate); hours += i.count * v.hours; if (!v.commodity) commodity = false;
+          gate = max(gate, v.gate); hours += i.count * v.hours; if (v.own) extra += i.count * (v.own - v.hours); if (!v.commodity) commodity = false;
         }
         // Essence за престиж (Kuudra: Hot → Burning → Fiery → Infernal) — те же часы, что у валюты Essence
         for (const e of s.essence || []) {
@@ -415,7 +415,7 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
         if (s.kind === 'mutation') gate = max(gate, nodeStage('garden:7', nodes));
         if (s.kind === 'fusion' && !(s.inputs || []).length) gate = max(gate, islandStage(s.where));
         if (gate == null) gate = N;
-        return { gate, hours: hours * per, how: s.kind, commodity: commodity && !unknown, why: unknown ? [...why, 'часть ингредиентов без данных'] : why };
+        return { gate, hours: hours * per, ...(extra ? { own: (hours + extra) * per } : {}), how: s.kind, commodity: commodity && !unknown, why: unknown ? [...why, 'часть ингредиентов без данных'] : why };
       }
       case 'drop': {
         const mi = mobInfo(`mob:${s.by}`);
@@ -458,8 +458,10 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
       }
       case 'found': {
         const st = max(islandStage(s.where) ?? (s.where === 'dynamic' ? N : null), s.stage != null ? ST(s.stage) : null, ...(s.req || []).map(r => nodeStage(r, nodes)));
-        // награда за заход в Crystal Nucleus (Divan's Alloy — 0,09%): часы захода ÷ шанс; редкую RNG-метр приближает примерно вдвое
-        if (st != null && s.run === 'nucleus') return { gate: max(g, st), hours: (NUCLEUS_HOURS / s.chance) * (s.chance < 0.05 ? RARE_SPEEDUP : 1), how: 'found', commodity: s.chance >= 0.05, why: [s.zone, `шанс ${+(s.chance * 100).toPrecision(2)}%`] };
+        // награда за заход в Crystal Nucleus (Divan's Alloy — 0,09%): часы захода ÷ шанс; редкую RNG-метр приближает примерно вдвое. own — столько же и без
+        // Bazaar: темп заходов известен, и цена вещи на рынке его не сокращает (Divan Fragment — ~1,8 ч заходов, а купить — четверть часа дохода)
+        const run = s.run === 'nucleus' ? (NUCLEUS_HOURS / s.chance) * (s.chance < 0.05 ? RARE_SPEEDUP : 1) * per : 0;
+        if (st != null && run) return { gate: max(g, st), hours: run, own: run, how: 'found', commodity: s.chance >= 0.05, why: [s.zone, `шанс ${+(s.chance * 100).toPrecision(2)}%`] };
         return st == null ? null : { gate: max(g, st), hours: RAW_HOURS, how: 'found', commodity: true, why: [s.where, s.zone].filter(Boolean) };
       }
       case 'event': {
@@ -495,9 +497,9 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
       const f = factOf(c.id);
       if (f && f.stage != null) {
         // факт сверен с вики — он точнее общих правил, поэтому заменяет остальные способы
-        let gate = f.stage, hours = f.hours, ok = true;
-        for (const i of f.inputs) { const v = get(i.id); if (!v) { ok = false; break; } gate = max(gate, v.gate); hours += (i.count || 1) * v.hours; }
-        if (ok) { real.length = 0; real.push([{ id: `fact:${c.id}`, kind: 'fact' }, { gate, hours, how: 'fact', check: f.check, why: [f.how].filter(Boolean), ...(f.wait ? { wait: f.wait } : {}) }]); }
+        let gate = f.stage, hours = f.hours, extra = 0, ok = true;
+        for (const i of f.inputs) { const v = get(i.id); if (!v) { ok = false; break; } gate = max(gate, v.gate); hours += (i.count || 1) * v.hours; if (v.own) extra += (i.count || 1) * (v.own - v.hours); }
+        if (ok) { real.length = 0; real.push([{ id: `fact:${c.id}`, kind: 'fact' }, { gate, hours, ...(extra ? { own: hours + extra } : {}), how: 'fact', check: f.check, why: [f.how].filter(Boolean), ...(f.wait ? { wait: f.wait } : {}) }]); }
       }
       const pairs = real.length ? real : list.map(s => [s, evalSource(s)]);
       for (const [s, r] of pairs) {
@@ -505,12 +507,12 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
         // книги чар I–V: стол зачарований; Anvil (две книги уровнем ниже) — тоже способ
         // у собранного из материалов часы — их сумма (Drill Engine NPC берёт за 5 884 монеты, а материалов в нём на миллионы); лут боссов Slayer NPC берёт за 1 монету
         const cap = r.commodity && !NPC_TOKEN.has(c.id) && !(s.inputs || []).length && !r.boss && c.npcSell > 0 && !c.flags?.soulbound && !GEAR_KINDS.has(c.kind) ? COMMODITY_HOURS(c.npcSell) : Infinity;
-        const cand = { gate: r.gate, hours: Math.min(r.hours, cap), via: s.id, how: r.how, why: r.why, commodity: !!r.commodity, check: !!r.check, ...(r.boss && r.commodity ? { boss: true } : {}), ...(r.wait ? { wait: r.wait } : {}) };
+        const cand = { gate: r.gate, hours: Math.min(r.hours, cap), ...(r.own > Math.min(r.hours, cap) * 1.05 ? { own: r.own } : {}), via: s.id, how: r.how, why: r.why, commodity: !!r.commodity, check: !!r.check, ...(r.boss && r.commodity ? { boss: true } : {}), ...(r.wait ? { wait: r.wait } : {}) };
         if (better(cand, best)) best = cand;
       }
       // лут босса Slayer набирают на старших тирах, а не на первом, с которого он падает: этап — по первому, часы — по лучшему тиру до Late
       if (best?.boss) best.hours = Math.min(...pairs.filter(([, r]) => r?.boss && r.commodity && r.gate <= Math.max(best.gate, L)).map(([, r]) => r.hours));
-      if (best && (!prev || prev.gate !== best.gate || Math.abs(prev.hours - best.hours) > 1e-9 * (1 + prev.hours) || prev.via !== best.via)) { val.set(c.id, best); changed = true; }
+      if (best && (!prev || prev.gate !== best.gate || Math.abs(prev.hours - best.hours) > 1e-9 * (1 + prev.hours) || Math.abs((prev.own || 0) - (best.own || 0)) > 1e-9 * (1 + (prev.own || 0)) || prev.via !== best.via)) { val.set(c.id, best); changed = true; }
     }
     if (!changed) break;
   }
@@ -530,7 +532,7 @@ export function solveStages(cards, sources, nodes, edges, { facts } = {}) {
     if (stage > gate) why.push(`~${Math.round(hours)} ч`);
     // agree: расчёт сверен вручную и расходится с Hypixel game_stage сознательно (почему — в тексте факта)
     const agree = factOf(c.id)?.agree || null;
-    out.set(c.id, { gate, hours, stage, via: v?.via || null, how: v ? v.how : 'requires', check: !!v?.check, why, ...(v?.wait ? { wait: v.wait } : {}), ...(agree ? { agree } : {}) });
+    out.set(c.id, { gate, hours, ...(v?.own ? { own: v.own } : {}), stage, via: v?.via || null, how: v ? v.how : 'requires', check: !!v?.check, why, ...(v?.wait ? { wait: v.wait } : {}), ...(agree ? { agree } : {}) });
   }
   return out;
 }

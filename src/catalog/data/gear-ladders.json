@@ -692,20 +692,12 @@
       "skill": "fishing",
       "level": 5
      },
-     "keepOwn": "у неё лучшая среди брони Treasure Chance, она пригодится для ловли сокровищ"
-    },
-    {
-     "set": "SPONGE",
-     "name": "Sponge Armor",
-     "note": "Sea Creature Chance 8, в воде удваивает Defense, а потом из неё делают Shark Scale Armor",
-     "from": {
-      "BACKWATER": "Sea Creature Chance та же, 8, но в воде удваивает Defense, а потом из неё делают Shark Scale Armor"
-     },
-     "req": {
-      "skill": "fishing",
-      "level": 17
-     },
+     "keepOwn": "у неё лучшая среди брони Treasure Chance, она пригодится для ловли сокровищ",
      "alt": [
+      {
+       "set": "SPONGE",
+       "name": "Sponge Armor"
+      },
       {
        "set": "ABYSSAL",
        "name": "Abyssal Armor"
@@ -719,7 +711,7 @@
     {
      "set": "SHARK_SCALE",
      "name": "Shark Scale Armor",
-     "note": "Sea Creature Chance 10 — лучшая броня до лавовой рыбалки; Shark Fin для неё — с акул на Fishing Festival",
+     "note": "Sea Creature Chance 10 — лучшая броня до лавовой рыбалки; делают из Sponge Armor, Shark Fin для неё — с акул на Fishing Festival",
      "req": {
       "skill": "fishing",
       "level": 24
