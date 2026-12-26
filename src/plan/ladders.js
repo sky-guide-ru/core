@@ -121,24 +121,32 @@ function classGoals(milestones, requires, opens) {
   if (!dl) return;
   for (const [cls, c] of Object.entries(CLASS_GEAR_FACTS)) {
     let prev = null;
-    for (const [chest, name, where] of c.armor) {
+    const before = new Map(); // нагрудник сета пути → цель перед ним (откуда открывается сет наравне)
+    const goal = (chest, name, where, from) => {
       const set = chest.replace(/_CHESTPLATE$/, ''), id = `item:${set}_HELMET`;
-      // у сета уже есть своя ступень (основной сет ступени) — помечаем её классом
-      const host = milestones[id] ? id : null;
-      if (host) { if (!(milestones[host].classes ||= []).includes(cls)) milestones[host].classes.push(cls); prev = host; continue; }
+      // у сета уже есть своя ступень (основной сет ступени или сет другого класса) — помечаем её классом
+      if (milestones[id]) { if (!(milestones[id].classes ||= []).includes(cls)) milestones[id].classes.push(cls); return id; }
       const items = SLOTS.map(x => `${set}_${x}`);
-      if (getCatalog()?.items && !items.every(x => getCatalog().items[x])) continue; // цель-вещь — только из справочника
+      if (getCatalog()?.items && !items.every(x => getCatalog().items[x])) return null; // цель-вещь — только из справочника
       milestones[id] = {
         title: name, titleEn: name, branch: BRANCH(dl.id), stage: stepStage(items, null, 'mid'),
         check: { classSet: set }, note: ru`Броня для твоего класса, ${where}`, ladder: dl.id, item: `${set}_HELMET`, items, set: true, classes: [cls], classOnly: true,
       };
       const needs = [...new Set(items.map(needsFromItem).filter(Boolean).flatMap(n => n.filter(x => !x.startsWith('collection:'))))];
       if (needs.length) requires.push({ to: id, needs, src: `Hypixel resources items (${items[0]}), снимок ${ITEMS_CHECKED}`, checked: ITEMS_CHECKED, derived: true });
-      opens.push(prev
-        ? { from: prev, to: id, why: tx`следующий тир: ${name}`.slice(0, 100), by: BY }
+      opens.push(from
+        ? { from, to: id, why: tx`следующий тир: ${name}`.slice(0, 100), by: BY }
         : { from: 'island:hub', to: id, why: tx`доступно с нуля: лестница «${dl.titleRu}»`.slice(0, 100), by: BY, optionalStart: true });
-      prev = id;
+      return id;
+    };
+    for (const [chest, name, where] of c.armor) {
+      before.set(chest, prev);
+      prev = goal(chest, name, where, prev) || prev;
     }
+    // сеты, которые вики советует классу наравне с сетом пути (armorAlt: танку Holy Dragon вместо Old Dragon, лекарю на пути живучести
+    // Superior Dragon и Necromancer Lord) — тоже цели класса. На ступени «Путь» показывает один сет — тот, что выбрал советчик
+    // (advisor armorSkips по tierPick), остальные прячет
+    for (const [chest, name, where, host] of c.armorAlt || []) goal(chest, name, where, before.get(host) || null);
   }
   // ступень лестницы данжей не по пути ни одного класса (Superior Dragon) — только игроку без класса
   for (const t of dl.tiers) { const k = `item:${t.set}_HELMET`; if (t.set && milestones[k] && !milestones[k].classes) milestones[k].classes = []; }

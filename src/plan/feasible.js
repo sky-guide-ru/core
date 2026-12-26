@@ -128,6 +128,9 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
   if (s.kind === 'drop') {
     // моб только при мэре или во время события (Hidden Jerry — мэр Jerry; справочник, mob-facts.json event)
     const mob0 = getCatalog()?.nodes?.[`mob:${s.by}`]; if (mob0?.event) return fail('event', tx`${clean(mob0.name || s.by)} появляется только ${mob0.event}`);
+    // редкий вариант моба, частоты которого нет (Superior Lost Adventurer — справочник, mob-facts.json rareVariant; вики Lost_Adventurer,
+    // Variants: «(Rare)»): его дроп — не путь «сейчас», как и вариант дракона в 4% призывов
+    if (mob0?.rareVariant) return fail('odds', tx`падает с «${clean(mob0.name || s.by)}», а это редкий вариант моба`);
     const b = /^(\w+?)_(\d)_BOSS$/.exec(s.by || ''); const key = b && SLAYER_BOSS[b[1]];
     if (key && !statusOf(ctx, `slayer_boss:${key}:${b[2]}`).done) return fail('source', tx`падает с босса «${ru(`slayer_boss:${key}:${b[2]}`)}», он ещё не побеждён`, { need: `slayer_boss:${key}:${b[2]}` });
     const me = mobEdges(s.by);
@@ -135,7 +138,7 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
     if (me.floors.length && !me.floors.some(f => reached(ctx, f))) return fail('source', tx`падает в «${ru(me.floors[0])}», а это место ещё не пройдено`, { need: me.floors[0] });
     // босс по призыву выпадает не каждый раз (Superior Dragon — 4% призывов): шанс призыва × шанс дропа
     const sc = me.summon?.chance;
-    if (sc > 0 && 1 / (sc * (s.chance || 1)) > ATTEMPTS_MAX) { const n = Math.round(1 / (sc * (s.chance || 1))); return fail('odds', tx`падает с «${clean(getCatalog()?.nodes?.[`mob:${s.by}`]?.name || ru(`mob:${s.by}`))}», а он появляется в ${pct(sc)} призывов: в среднем ${n} призывов${me.summon.count > 1 ? tx` по ${me.summon.count} ${clean(getCatalog()?.items?.[me.summon.from.slice(5)]?.name || '')}`.trimEnd() : ''}`, { runs: n }); }
+    if (sc > 0 && 1 / (sc * (s.chance || 1)) > ATTEMPTS_MAX) { const n = Math.round(1 / (sc * (s.chance || 1))); return fail('odds', tx`падает с «${clean(getCatalog()?.nodes?.[`mob:${s.by}`]?.name || ru(`mob:${s.by}`))}», а он появляется в ${pct(sc)} призывов: в среднем раз в ${n} призывов${me.summon.count > 1 ? tx` по ${me.summon.count} ${clean(getCatalog()?.items?.[me.summon.from.slice(5)]?.name || '')}`.trimEnd() : ''}`, { runs: n }); }
     // «.025% per Summoning Eye» (дроп с дракона): шанс при полном призыве из 8 глаз
     const perEye = !s.chance && /([\d.]+)% per Summoning Eye/.exec(s.chanceText || '');
     if (perEye && 100 / (+perEye[1] * 8) > RUNS_MAX) return fail('odds', tx`шанс ${String(+perEye[1]).replace('.', ',')}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около ${Math.round(100 / (+perEye[1] * 8))} драконов`, { runs: Math.round(100 / (+perEye[1] * 8)) });
@@ -151,7 +154,7 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
   if (s.coins > o.liquid) return fail('cost', tx`этот способ стоит ${fmtCoins(s.coins)} монет, сейчас столько нет`);
   if (depth >= DEPTH_MAX) return OK;
   const each = i => Math.ceil(need * (i.count || 1) / (s.count || 1));
-  const sub = i => { const r2 = itemPath(ctx, i.id, o, depth + 1, new Set(seen), each(i)); return r2.ok ? r2 : /^нужен /.test(r2.reason) ? r2 : fail(r2.kind, tx`нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id).replace(/^\[Lvl [^\]]*\]\s*/, '')}: ${r2.reason}`, { need: r2.need, runs: r2.runs }); };
+  const sub = i => { const r2 = itemPath(ctx, i.id, o, depth + 1, new Set(seen), each(i)); return r2.ok ? r2 : /^нужен /.test(r2.reason) ? r2 : fail(r2.kind, tx`нужен ${clean(getCatalog()?.items?.[i.id]?.name || i.id).replace(/^\[Lvl [^\]]*\]\s*/, '')}: ${r2.reason}`, { need: r2.need, runs: r2.runs, via: i.id, why: r2.reason }); };
   let cost = s.coins > 0 ? s.coins : 0; const priced = [];
   for (const i of s.inputs || []) {
     const p = o.market ? o.price(i.id) : 0;
@@ -195,6 +198,15 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set(), need = 1) {
   let worst = null;
   for (const s of real) { const r = sourceOk(ctx, s, o, depth, seen, need); if (r.ok) return OK; if (!worst || (r.kind === 'odds' && (worst.kind !== 'odds' || (r.runs || 1e9) < (worst.runs || 1e9)))) worst = r; } // из причин показываем ближайшую: место открыто, но шанс мал
   return worst;
+}
+
+/** Каким способом вещь добывается сейчас: первый источник справочника, который годится игроку (как в itemPath), или null.
+ * Для подписи «Holy Dragon Fragment ×240 (падает с Holy Lost Adventurer)» — источник, а не долгий путь (Old Dragon в 16% призывов) */
+export function itemWay(ctx, item, o) {
+  const gm = (ctx.m || ctx.member || ctx)?.gameMode;
+  const srcs = sourcesFor(item, getCatalog(), gm)?.sources || [];
+  const real = srcs.some(x => x.kind !== 'obtainment') ? srcs.filter(x => x.kind !== 'obtainment') : srcs;
+  return real.find(s => { try { return sourceOk(ctx, s, o, 0, new Set([item])).ok; } catch { return false; } }) || null;
 }
 
 export const stageIdx = id => {

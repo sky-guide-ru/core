@@ -6,7 +6,6 @@
  "падает в «{0}», а это место ещё не пройдено": "drops in \"{0}\", and you haven't cleared it yet",
  "сундук с этой вещью стоит {0} монет («{1}»), сейчас столько нет": "the chest with this item costs {0} coins (\"{1}\"), you don't have that much now",
  "падает с босса «{0}», он ещё не побеждён": "drops from the \"{0}\" boss, you haven't defeated it yet",
- "падает с «{0}», а он появляется в {1} призывов: в среднем {2} призывов{3}": "drops from \"{0}\", and it appears in {1} of summons: {2} summons on average{3}",
  " по {0} {1}": " at {0} {1}",
  "шанс {0}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около {1} драконов": "{0}% chance per Summoning Eye of your own: even with 8 eyes about {1} dragons on average",
  "этот способ стоит {0} монет, сейчас столько нет": "this method costs {0} coins, you don't have that much now",
@@ -33,5 +32,7 @@
  "забегов": "runs",
  " на {0} шт.": " for {0} of them",
  "шанс дропа {0}: в среднем около {1} убийств{2}": "{0} drop chance: about {1} kills on average{2}",
- "нужен {0}: в режиме {1} этого не добыть: все способы — там, куда режим не пускает": "needs {0}, which can't be obtained in {1} mode: every way is somewhere the mode doesn't allow"
+ "нужен {0}: в режиме {1} этого не добыть: все способы — там, куда режим не пускает": "needs {0}, which can't be obtained in {1} mode: every way is somewhere the mode doesn't allow",
+ "падает с «{0}», а это редкий вариант моба": "drops from \"{0}\", which is a rare mob variant",
+ "падает с «{0}», а он появляется в {1} призывов: в среднем раз в {2} призывов{3}": "drops from \"{0}\", and it appears in {1} of summons: once every {2} summons on average{3}"
 }
