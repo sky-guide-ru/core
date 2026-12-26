@@ -9,6 +9,7 @@ import { essenceShops, essenceNode, essenceStarCosts, essenceItemCount } from '.
 import { getCatalog } from '../plan/catalog-link.js';
 import { ESSENCE_INFO, PERK_RU, PERK_NAME_RU, ESSENCE_ORDER } from './essence-info.js';
 import { tx } from '../../i18n/msg.js';
+import { WORKSHOP_OPEN } from '../calendar/events.js';
 import { profileMode } from '../lib/profile-mode.js';
 
 const local = f => { try { return JSON.parse(readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8')); } catch { return null; } };
@@ -186,7 +187,7 @@ export function analyzeSackLadder(member, o = {}) {
 }
 
 // Где стоит NPC магазина: остров, координаты и ближайший /warp (по NEU)
-const SEASONAL = { winter: "Остров открыт только в Late Winter (зима SkyBlock), вход через порталы в Hub или /warp winter." };
+const SEASONAL = { winter: WORKSHOP_OPEN };
 function shopPlace(npcId, o) {
   const n = npcId && o.items?.get?.(npcId);
   if (!n?.island) return null;
@@ -201,6 +202,26 @@ function shopPlace(npcId, o) {
 }
 
 const essencePrice = (o, type) => o.price?.(tx`ESSENCE_${type}`) || 0;
+
+const signed = (n, pct) => `${n < 0 ? '−' : '+'}${Math.abs(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}${pct ? '%' : ''}`;
+/** Что даёт перк магазина Essence: «Mining Speed на шахтёрских островах: +10 за уровень, до +100». Слова — essence-info.js, числа — справочник
+ * (catalog/essence.js); p — перк из essenceShops */
+export function perkText(key, p) {
+  const what = PERK_RU[key], max = p?.costs?.length || 0;
+  if (!what) return null;
+  if (p.levels) return tx`${what}: ${p.levels.map(n => signed(n, p.pct)).join(' / ')} по уровням`;
+  if (!p.each) return what;
+  return max > 1 ? tx`${what}: ${signed(p.each, p.pct)} за уровень, до ${signed(p.each * max, p.pct)}` : tx`${what}: ${signed(p.each, p.pct)}`;
+}
+
+/** Перки магазина этого вида Essence ('GOLD') с уровнями игрока: { key, name, ruName, ru, level, max, next, left, total }[]; next — цена следующего
+ * уровня, left — сколько Essence до конца; owned — { id: уровень } из профиля */
+export function essencePerks(cat, type, owned = {}) {
+  return Object.entries(essenceShops(cat)[`ESSENCE_${type}`] || {}).map(([key, p]) => {
+    const c = p.costs || [], sum = list => list.reduce((s, x) => s + x, 0), level = Math.min(c.length, Number(owned[key]) || 0);
+    return { key, name: p.name, ruName: PERK_NAME_RU[key] || null, ru: perkText(key, p), level, max: c.length, next: level < c.length ? c[level] : null, left: sum(c.slice(level)), total: sum(c) };
+  });
+}
 
 /**
  * Разбор эссенций: запас, стоимость, перки магазина и звёзды на своих предметах.
@@ -221,13 +242,7 @@ export function analyzeEssence(member, o = {}) {
     const price = noMarket ? null : essencePrice(o, type);
     const node = essenceNode(cat, type);
     const info = ESSENCE_INFO[type] || { ru: type, what: '', get: [], use: [], shop: null };
-    const perks = Object.entries(shops[tx`ESSENCE_${type}`] || {}).map(([key, p]) => {
-      const c = p.costs || [];
-      const level = Math.min(c.length, Number(perksOwned[key]) || 0);
-      const next = level < c.length ? c[level] : null;
-      const left = c.slice(level).reduce((s, x) => s + x, 0);
-      return { key, name: p.name, ruName: PERK_NAME_RU[key] || null, ru: PERK_RU[key] || null, level, max: c.length, next, left, total: c.reduce((s, x) => s + x, 0), affordable: next != null && amount >= next };
-    });
+    const perks = essencePerks(cat, type, perksOwned).map(p => ({ ...p, affordable: p.next != null && amount >= p.next }));
     // Сколько уровней перков можно купить прямо сейчас, если каждый раз брать самый дешёвый следующий уровень
     let pool = amount, buyable = 0;
     const lv = Object.fromEntries(perks.map(p => [p.key, p.level]));

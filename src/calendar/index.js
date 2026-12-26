@@ -6,7 +6,7 @@
 //   calendarBrief(now)      — коротко для советчика (что идёт сейчас и что скоро)
 //   GET /api/calendar?year= — маршрут
 import { sbDate, sbStart, MONTHS, DAY, MONTH, YEAR } from './time.js';
-import { yearlyIn, cultIn, hourlyNext, nextTermChange, electionWindow, perkEvents, CULT, HOURLY, PERK_EVENTS } from './events.js';
+import { yearlyIn, cultIn, hourlyNext, nextTermChange, electionWindow, eventWindow, perkEvents, CULT, HOURLY, PERK_EVENTS } from './events.js';
 import { mayorView, PERKS, perkTitle, stripCodes } from './mayors.js';
 import { MAYOR_RULES } from '../market/mayor-boost.js';
 import { tx } from '../../i18n/msg.js';
@@ -85,7 +85,9 @@ const pub = e => ({ id: e.id, name: e.name, ...(e.en ? { en: e.en } : {}), icon:
 function allEvents(now) {
   const { year, month } = sbDate(now);
   const termEnd = nextTermChange(now);
-  const ev = [...yearlyIn(year), ...yearlyIn(year + 1)];
+  // Jerry's Workshop открыт не только весь Late Winter, но и весь реальный декабрь: пока он открыт — одна запись с настоящим концом
+  const ws = eventWindow('jerry_workshop', now), late = [...yearlyIn(year), ...yearlyIn(year + 1)], open = ws.open && late.find(e => e.id === 'workshop');
+  const ev = open ? [{ ...open, start: ws.at, end: ws.until }, ...late.filter(e => e.id !== 'workshop' || e.start >= ws.until)] : late;
   if (state.raw?.mayor) ev.push(...perkEvents(activePerks(), termEnd - YEAR, termEnd));
   for (let i = 0; i < 2; i++) { const mm = (month + i) % 12, yy = year + Math.floor((month + i) / 12); ev.push(...cultIn(yy, mm)); }
   ev.push(...hourlyNext(now, 3));

@@ -16,7 +16,8 @@ export function essenceWays(ctx, t) {
   const lines = [], mobs = [];
   for (const w of waysFor(t.id, cat) || []) {
     if (w.text) lines.push(w.text);
-    else if (w.kind === 'drop') for (const st of w.steps || []) for (const mob of st.mobs || []) if (mob.name && !mobs.includes(mob.name)) mobs.push(mob.name);
+    // Fig Tree Gift, Lapis Corpse и White Gift — не мобы (wiki/ways.js, what): срубленные деревья уже названы строкой выше
+    else if (w.kind === 'drop') for (const st of (w.steps || []).filter(x => !x.what)) for (const mob of st.mobs || []) if (mob.name && !mobs.includes(mob.name)) mobs.push(mob.name);
   }
   if (mobs.length) lines.push(tx`Дроп с мобов: ${mobs.slice(0, 6).join(', ')}${mobs.length > 6 ? tx` и ещё ${mobs.length - 6}` : ''}.`);
   if (!noMarket(ctx)) lines.push(...t.info.get.filter(g => /^Bazaar\b/.test(g)));

@@ -285,7 +285,7 @@ const EVENT_TEXT = [
   [/Traveling Zoo/i, 'Traveling Zoo'], [/Year of the|Anniversary|Hoppity'?s Hunt/i, 'событие года'],
 ];
 const EVENT_ID = { traveling_zoo: 'Traveling Zoo', spooky_festival: 'Spooky Festival', spooky: 'Spooky Festival', grand_feast: 'Grand Feast', hoppity: "Hoppity's Hunt", fishing_festival: 'Fishing Festival', mining_fiesta: 'Mining Fiesta', diana: 'Mythological Ritual', jerry: 'Season of Jerry', winter: 'Season of Jerry',
-  new_year_celebration: 'New Year Celebration', jerry_workshop: "Jerry's Workshop", december: 'December', stock_exchange: 'Stock Exchange у мэра Diaz' };
+  new_year_celebration: 'New Year Celebration', jerry_workshop: "Jerry's Workshop", season_of_jerry: 'Season of Jerry', december: 'December', stock_exchange: 'Stock Exchange у мэра Diaz' };
 /** Название события по id справочника (where event:*) */
 export const eventName = id => EVENT_ID[id] || String(id).replace(/_/g, ' ').replace(/(^| )\w/g, c => c.toUpperCase());
 /** Подпись «когда это бывает»: «только в Spooky Festival» */

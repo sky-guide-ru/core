@@ -1,67 +1,160 @@
 {
- "$comment": "Факты об Essence, которых нет в API: где магазин перков (текст и NPC) и в какой зоне Essence нужна. Перенесено из stash/essence-info.js (сверено 23.11.2026 по вики Essence Shops, Safari — по базе NEU, в игре не сверено). Перки и цены — из NEU constants (essence-узлы справочника), звёзды — из карточек предметов. bazaarCata — с какого Catacombs Essence продают на Bazaar (вики Essence, Trivia: «requires The Catacombs 20, except for Forest Essence and Fossil Essence», https://hypixelskyblock.minecraft.wiki/w/Essence#Trivia, сверено 25.12.2026).",
+ "$comment": "Факты об Essence, которых нет в API: где магазин перков (текст и NPC) и в какой зоне Essence нужна. Перенесено из stash/essence-info.js (сверено 23.11.2026 по вики Essence Shops, Safari — по базе NEU, в игре не сверено). Перки и цены — из NEU constants (essence-узлы справочника), звёзды — из карточек предметов. bazaarCata — с какого Catacombs Essence продают на Bazaar (вики Essence, Trivia: «requires The Catacombs 20, except for Forest Essence and Fossil Essence», https://hypixelskyblock.minecraft.wiki/w/Essence#Trivia, сверено 25.12.2026). perks — что даёт перк магазина (в NEU только цены): each — столько за каждый уровень, levels — всего на каждом уровне, pct — это проценты, name — имя из игры, если в NEU опечатка. Источник — таблицы вики Essence Shops/<Undead, Wither, Dragon, Spider, Ice, Crimson, Gold, Diamond, Forest, Fossil, Safari> (https://hypixelskyblock.minecraft.wiki/w/Essence_Shops), сверено 26.12.2026; перки без чисел (Help of the Fairies, Kuudra Master, High Roller…) здесь не названы.",
  "WITHER": {
   "area": "Dungeons",
   "shopText": "Malik у входа в Catacombs (Dungeon Hub).",
   "shopNpc": "MALIK_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "permanent_health": { "each": 2 },
+   "permanent_defense": { "each": 1 },
+   "permanent_speed": { "each": 1 },
+   "permanent_intelligence": { "each": 2 },
+   "permanent_strength": { "each": 1 },
+   "forbidden_blessing": { "each": 1, "pct": true },
+   "dungeonbreaker_secrets": { "each": 1, "name": "Echoes of the Lost" }
+  }
  },
  "UNDEAD": {
   "area": "Dungeons",
   "shopText": "Malik у входа в Catacombs (Dungeon Hub).",
   "shopNpc": "MALIK_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "catacombs_boss_luck": { "levels": [1, 3, 5, 10], "pct": true },
+   "catacombs_looting": { "each": 2, "pct": true },
+   "catacombs_health": { "each": 25 },
+   "catacombs_defense": { "each": 10 },
+   "catacombs_strength": { "each": 10 },
+   "catacombs_intelligence": { "each": 15 },
+   "catacombs_crit_damage": { "each": 10 }
+  }
  },
  "DRAGON": {
-  "area": "Край и данжи",
-  "shopText": "Tyzzo у Draconic Altar в Void Slate (Край).",
+  "area": "The End и Dungeons",
+  "shopText": "Tyzzo у Draconic Altar в Void Slate (The End).",
   "shopNpc": "TYZZO_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "flat_damage_vs_ender": { "each": 500 },
+   "mana_after_ender_kill": { "each": 2 },
+   "fero_vs_dragons": { "each": 2 },
+   "inc_zealots_odds": { "each": 2, "pct": true },
+   "combat_wisdom_in_end": { "levels": [3, 5, 7] },
+   "edrag_cd": { "each": 2, "pct": true },
+   "dragon_reforges_buff": { "each": 2 },
+   "increased_sup_chances": { "each": 5, "pct": true },
+   "unbridled_rage": { "each": 2, "pct": true }
+  }
  },
  "SPIDER": {
   "area": "Spider's Den",
   "shopText": "Spider Tamer в Arachne's Sanctuary (Spider's Den).",
   "shopNpc": "SPIDER_TAMER_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "empowered_agility": { "each": -1, "pct": true },
+   "vermin_control": { "each": -3, "pct": true },
+   "bane": { "each": 3, "pct": true },
+   "spider_training": { "levels": [3, 5, 10] },
+   "toxophilite": { "each": 2, "pct": true }
+  }
  },
  "ICE": {
   "area": "Jerry's Workshop и шахты",
-  "shopText": "Frozen Alex у Jerry Pond в Jerry's Workshop (остров открыт в Late Winter).",
+  "shopText": "Frozen Alex у Jerry Pond в Jerry's Workshop (остров открыт весь Late Winter и весь реальный декабрь).",
   "shopNpc": "FROZEN_ALEX_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "cold_efficiency": { "each": 2, "pct": true },
+   "cooled_forges": { "each": 4, "pct": true },
+   "frozen_skin": { "each": 1 },
+   "season_of_joy": { "each": 1, "pct": true },
+   "drake_piper": { "each": 10, "pct": true }
+  }
  },
  "CRIMSON": {
   "area": "Crimson Isle",
   "shopText": "Vulcan в Forgotten Skull на Crimson Isle (и в Dungeon Hub), открывается после первой победы над Kuudra.",
   "shopNpc": "VULCAN_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "strongarm_kuudra": { "levels": [10, 25], "pct": true },
+   "fresh_tools_kuudra": { "levels": [5, 7.5, 10, 12.5, 15], "pct": true },
+   "headstart_kuudra": { "each": 10 },
+   "fungus_fortuna": { "each": 2 },
+   "harena_fortuna": { "each": 2 },
+   "crimson_training": { "levels": [3, 5, 10] },
+   "wither_piper": { "each": 2, "pct": true }
+  }
  },
  "GOLD": {
   "area": "Crystal Hollows",
   "shopText": "Marigold в Royal Mines (Dwarven Mines).",
   "shopNpc": "MARIGOLD_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "heart_of_gold": { "each": 2, "pct": true },
+   "treasures_of_the_earth": { "each": 2, "pct": true },
+   "dwarven_training": { "levels": [3, 5, 10] },
+   "unbreaking": { "each": 1 },
+   "eager_miner": { "each": 10 },
+   "midas_lure": { "each": 2, "pct": true }
+  }
  },
  "DIAMOND": {
   "area": "Crystal Hollows",
   "shopText": "Gemma в Crystal Nucleus (Crystal Hollows).",
   "shopNpc": "GEMMA_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "radiant_fisher": { "each": 2, "pct": true },
+   "diamond_in_the_rough": { "each": 2, "pct": true },
+   "rhinestone_infusion": { "each": 2 },
+   "under_pressure": { "each": 5 },
+   "return_to_sender": { "each": 10, "pct": true }
+  }
  },
  "FOREST": {
   "area": "Galatea",
   "shopText": "Rosemary в Murkwater Outpost (Galatea).",
-  "shopNpc": "ROSEMARY_NPC"
+  "shopNpc": "ROSEMARY_NPC",
+  "perks": {
+   "trapped": { "each": 1, "pct": true },
+   "axed": { "each": 2, "pct": true },
+   "extreme_pressure": { "each": 3 },
+   "lumberjack": { "each": 2 },
+   "tasty": { "each": 2, "pct": true },
+   "forest_training": { "each": 2 }
+  }
  },
  "FOSSIL": {
   "area": "Glacite Tunnels",
   "shopText": "Researcher Beryl на верхнем этаже Fossil Research Center (Dwarven Base Camp, у входа в Glacite Tunnels).",
-  "shopNpc": "RESEARCHER_BERYL_NPC"
+  "shopNpc": "RESEARCHER_BERYL_NPC",
+  "perks": {
+   "prehistorian": { "each": 1, "pct": true },
+   "resourceful": { "each": 1, "pct": true },
+   "chilled_to_the_bone": { "each": 2, "pct": true },
+   "dwarven_expertise": { "each": 2 },
+   "sleight_of_hand": { "each": 1 },
+   "cut_loose": { "each": 0.5 }
+  }
  },
  "SAFARI": {
   "area": "Hunting",
-  "shopText": "Archie в Torrhus Canyon (по поиску по вики и базе NEU; в игре не сверено).",
+  "shopText": "Archie у входа в Critter Safari (Torrhus Canyon).",
   "shopNpc": "ARCHIE_NPC",
-  "bazaarCata": 20
+  "bazaarCata": 20,
+  "perks": {
+   "critter_catcher": { "each": 1 },
+   "floortunate": { "each": 1 },
+   "fresh_footprints": { "each": 1 },
+   "hunting_hotspot": { "each": 5 },
+   "thawing": { "each": 2.5 },
+   "deep_diver": { "each": 2 },
+   "quickdraw": { "each": 5, "pct": true },
+   "amateur_hour": { "each": 1 }
+  }
  }
 }

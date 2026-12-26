@@ -59,6 +59,7 @@
     "condition": "только пока открыт Jerry's Workshop: весь Late Winter или весь реальный декабрь",
     "wiki": "https://hypixelskyblock.minecraft.wiki/w/Jerry's_Workshop",
     "strandedMenu": "без условий, только в Season of Jerry",
+    "strandedEvent": "season_of_jerry",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
   },
   "ELIZABETH_NPC": {
@@ -72,6 +73,11 @@
     "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fear_Mongerer",
     "strandedMenu": "Combat 5, только в Spooky Festival",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "FROZEN_ALEX_NPC": {
+    "event": "jerry_workshop",
+    "condition": "только пока открыт Jerry's Workshop: весь Late Winter или весь реальный декабрь",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Frozen_Alex"
   },
   "GEORGE_NPC": {
     "strandedMenu": "Taming 20",
@@ -130,6 +136,11 @@
   "RUSTY_NPC": {
     "strandedMenu": "без условий",
     "strandedSrc": "https://hypixelskyblock.minecraft.wiki/w/Stranded/NPCs"
+  },
+  "SHERRY_NPC": {
+    "event": "jerry_workshop",
+    "condition": "только пока открыт Jerry's Workshop: весь Late Winter или весь реальный декабрь",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sherry"
   },
   "SMITHMONGER_NPC": {
     "strandedMenu": "коллекция Obsidian X",

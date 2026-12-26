@@ -610,6 +610,9 @@ test('«по силам»: требования вещи и её ингреди�
   assert.equal(eventOf({ where: 'event:traveling_zoo' }), 'Traveling Zoo');
   assert.equal(eventOf({ refs: [{ kind: 'event', id: 'spooky_festival' }] }), 'Spooky Festival');
   assert.equal(eventOf({ where: 'event:dark_auction' }), null);
+  // 10.11.2026 ни одно из них по календарю не идёт, а в реальном декабре открыт Jerry's Workshop — Einary продаёт White Gift Talisman
+  own.now = ic.now = Date.parse('2026-11-10T12:00:00Z');
+  assert.equal(itemPath({ ...own, now: Date.parse('2026-12-20T12:00:00Z') }, 'WHITE_GIFT_TALISMAN', o).ok, true);
   for (const id of ['CANDY_TALISMAN', 'WHITE_GIFT_TALISMAN', 'FRESHLY_BAKED_TALISMAN', 'BEASTMASTER_CREST_COMMON', 'REFINED_MINERAL', 'TIGER;4']) {
     const r = itemPath(own, id, o);
     assert.ok(!r.ok && r.kind === 'event', `${id}: ${JSON.stringify(r)}`);

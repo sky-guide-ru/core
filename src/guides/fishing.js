@@ -13,6 +13,7 @@ import { lc, ladderStep } from './gathering-util.js';
 import { ladderNext } from '../advisor/lib/rules/gear.js';
 import { sellerOpen } from '../plan/feasible.js';
 import { placeClosed } from '../catalog/modes.js';
+import { eventWindow } from '../calendar/events.js';
 import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock, seaDropsView } from './fishing-view.js';
 import { unlockLevelsView, branchStagesView } from './branch-view.js';
 import { analyzeCollections, collTier } from '../collections/index.js';
@@ -160,7 +161,7 @@ export default {
     // События
     const spooky = nextWindow(now, 7, 29, 31);      // Autumn 29–31
     const spookyFish = nextWindow(now, 7, 26, 34);  // существа ловятся ещё час до фестиваля и час после (вики Sea_Creatures)
-    const jerry = nextWindow(now, 11, 1, 31);       // Late Winter: Jerry's Workshop открыт
+    const ws = eventWindow('jerry_workshop', now), jerry = { active: ws.open, start: ws.at, end: ws.until };
     const sb = sbDate(now);
 
     // ---------- что делать дальше ----------
@@ -203,7 +204,7 @@ export default {
       next.push({ title: tx`Качай Fishing до ${sk.maxLevel}`, why: 'Уровни Fishing дают здоровье и Treasure Chance, а также опыт SkyBlock.', priority: 30 });
     }
     if (spookyFish?.active) next.push({ title: spooky?.active ? 'Идёт Spooky Festival — лови Spooky существ' : 'Лови Spooky существ: они уже в воде', why: 'Phantom Fisher и Grim Reaper ловятся весь Spooky Festival, за час до него и час после; Spooky Bait и Spooky Hook повышают шанс.', track: 'event', priority: 90 });
-    if (jerry?.active) next.push({ title: "Открыт Jerry's Workshop — зимняя рыбалка", why: 'Yeti и Reindrake ловятся только в Late Winter. Ice/Frozen Bait работают только там.', track: 'event', priority: 88 });
+    if (jerry?.active) next.push({ title: "Открыт Jerry's Workshop — зимняя рыбалка", why: 'Yeti и Reindrake ловятся только там. Ice Bait и Frozen Bait на других островах не работают.', track: 'event', priority: 88 });
     // Довести сетап: reforge удочки, предмет питомцу, оружие против существ
     const rodBest = bestRodItem(ctx);
     if (lvl >= 30 && rodBest?.item && rodBest.item.reforge !== ROD_REFORGE.reforge) {
@@ -326,7 +327,7 @@ export default {
     const ev = (w, title) => w ? (w.active ? tx`${title}: идёт сейчас, закончится ${inHours(w.end - now)}` : tx`${title}: начнётся ${inHours(w.start - now)}`) : null;
     const evText = [
         ev(spooky, 'Spooky Festival (Autumn 29–31)') + '. Scarecrow (9), Nightmare (14), Werewolf (17), Phantom Fisher (21), Grim Reaper (26) — в любой воде, а ещё за час до фестиваля и час после него. Бери Spooky Bait и Spooky Hook.',
-        ev(jerry, "Jerry's Workshop (Late Winter)") + '. Frozen Steve, Frosty, Grinch, Yeti (25), Reindrake (35). Ice Bait и Frozen Bait работают только там.',
+        ev(jerry, "Jerry's Workshop (Late Winter и реальный декабрь)") + '. Frozen Steve, Frosty, Grinch, Yeti (25), Reindrake (35). Ice Bait и Frozen Bait работают только там.',
         'Fishing Festival — первые 3 дня каждого месяца SkyBlock, когда мэр Marina; у Foxy бывает дополнительный (Extra Event). Акулы: Nurse (5), Blue (10), Tiger (18), Great White (24); Shark Bait +20% к шансу акул.',
         'Хотспоты — светящиеся места на воде и лаве: в них свои существа и бонусы. Hotspot Bait, Hotspot Hook и Hotspot Sinker усиливают.',
     ];

@@ -23,6 +23,9 @@ export function offerTerms(id, npc, node = null) {
   };
 }
 
+/** Событие, вне которого NPC не зовут на Stranded через Island NPCs: Einary — только в Season of Jerry, хотя в Jerry's Workshop стоит весь декабрь */
+export const strandedEvent = npc => NPC[npc]?.strandedEvent || null;
+
 /**
  * Цена вещи у NPC по списку: где NEU записал её со скидкой или не с теми вещами — из shop-facts.json (coins, inputs), как и в сборке справочника.
  * @param {{ id: string, count: number }[]} cost цена из рецепта NEU, монеты — SKYBLOCK_COIN

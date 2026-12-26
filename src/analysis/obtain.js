@@ -25,8 +25,8 @@ import { darkAuctionOf } from '../catalog/auctions.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent, waitText } from '../lib/npc-fixes.js';
-import { offerTerms, shopCost } from '../catalog/shops.js';
-import { eventWindow } from '../calendar/events.js';
+import { offerTerms, shopCost, strandedEvent } from '../catalog/shops.js';
+import { eventWindow, WORKSHOP_OPEN } from '../calendar/events.js';
 import { buildArmorSet } from './armor-set.js';
 import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
 import { SLAYER_KEY_BY_BOSS, SLAYER_GUIDE_BY_KEY } from '../catalog/bosses.js';
@@ -37,6 +37,7 @@ import { placeClosed, npcMenu, sourcesFor, eventName, onlyIn, sourceOpen, spawnO
 import { obtainHint } from '../lib/npc-shop.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { wikiDropAmount, dropAmount } from '../catalog/drop-counts.js';
+import { lootKind } from '../catalog/ids.js';
 export { wikiDropAmount, dropAmount }; // количество по вики лежит в справочнике (catalog/drop-counts.js)
 
 // «[Lvl {LVL}] Bee» → «Bee»: шаблон уровня из названий питомцев NEU не показываем
@@ -65,7 +66,7 @@ const CURRENCY = {
   SKYBLOCK_COPPER: { ru: 'Brass', how: 'Brass дают посетители Garden (Visitors) за выполненные заказы' },
   SKYBLOCK_MOTE: { ru: 'Motes', how: 'Motes — валюта Rift: за мобов, продажу предметов и задания в Rift' },
   SKYBLOCK_PELT: { ru: 'Pelts', how: 'Pelts дают за охоту на животных по заданиям Trevor в Mushroom Desert' },
-  SKYBLOCK_NORTH_STAR: { ru: 'North Stars', how: 'North Stars дают в Jerry\'s Workshop во время Season of Jerry' },
+  SKYBLOCK_NORTH_STAR: { ru: 'North Stars', how: 'North Stars иногда лежат в подарках: White Gift — 10% (1 шт.), Green Gift — 30% (1–3), Red Gift — 50% (1–5); их получают оба: и кто подарил, и кто открыл' },
   SKYBLOCK_GEMS: { ru: 'SkyBlock Gems', how: 'SkyBlock Gems покупаются за реальные деньги в магазине Hypixel' },
   SKYBLOCK_BINGO_POINT: { ru: 'Bingo Points', how: 'Bingo Points дают за цели в профиле Bingo; тратят их у NPC Bingo в Hub' },
 };
@@ -150,7 +151,7 @@ const MAIN_WARP = { hub: 'hub', combat_1: 'spider', combat_3: 'end', crimson_isl
 
 // Сезонные и особые места: когда туда вообще можно попасть
 const ISLAND_NOTE = {
-  winter: 'Jerry\'s Workshop открыт только в месяц Late Winter (зима SkyBlock): попасть туда можно через порталы в Hub.',
+  winter: WORKSHOP_OPEN,
   rift: 'В Rift попадают через портал в Wizard Tower в Hub (нужен Rift-доступ).',
   dungeon: 'Это данж: заходи через Dungeon Hub (/warp dungeon_hub), группу собирают в Party Finder.',
   kuudra: 'Kuudra — босс-бой на Crimson Isle, заходят у NPC Elle в Dragontail.',
@@ -165,6 +166,13 @@ const DIANA = /^(MINOS_|MINOTAUR_|GAIA_CONSTRUCT_|SIAMESE_LYNXES_|HARPY_|SPHINX_
 const SPOOKY = /^(HEADLESS_HORSEMAN|TRICK_OR_TREATER|WITHER_GOURD|PHANTOM_SPIRIT|SCARY_JERRY|CRAZY_WITCH|WRAITH)_/;
 const DRAGONS = /_ENDER_DRAGON_BOSS$/;
 const JERRY = /^(GREEN|BLUE|PURPLE|GOLDEN)_JERRY_CREATURE$/;
+
+// Источники дропа, которые не мобы (catalog/ids.js lootKind): что с ними делают и чем считают попытки. Вики: Tree Gift, Frozen Corpses, Gifts
+const LOOT = {
+  tree: { how: 'Tree Gift дают за дерево, срубленное целиком, если твоя доля рубки — от 10%. С 20% наград в полтора раза больше, с 33% — вдвое.', act: n => tx`Руби деревья, за каждое дают ${n}`, one: 'одно дерево', many: ['дерево', 'дерева', 'деревьев'], from: n => tx`Получить из ${n}` },
+  corpse: { act: n => tx`Открывай ${n}`, one: 'один труп', many: ['труп', 'трупа', 'трупов'], from: n => tx`Достать из ${n}` },
+  gift: { how: 'Подарок ставят другому игроку (правый клик по нему), он открывает, а награду получают оба.', act: n => tx`Дари ${n} другим игрокам`, one: 'один подарок', many: ['подарок', 'подарка', 'подарков'], from: n => tx`Достать из ${n}` },
+};
 
 /**
  * Что это за источник и что нужно, чтобы до него добраться: босс этажа, Slayer, событие, морское существо.
@@ -225,8 +233,8 @@ export function mobContext(mobId, name, member, opt = {}) {
   if (JERRY.test(mobId)) return { how: 'Jerry, который выпрыгивает из удочки или кирки.', event: 'Только при мэре Jerry (перк Jerrypocalypse).' };
   const when = getCatalog()?.nodes?.[`mob:${mobId}`]?.event; // акулы, существа Spooky Festival: справочник, mob-facts.json
   if (/_SC$/.test(mobId)) return when ? { how: 'Sea Creature: ловится удочкой в воде.', event: tx`Только ${when}.` } : { how: 'Sea Creature: ловится удочкой в этой локации.' };
-  if (/^SKYBLOCK_CORPSE_/.test(mobId)) return { how: 'Труп в Glacite Mineshaft: открывается ключом, лут — из трупа.' };
-  if (/_GIFTS$/.test(mobId)) return { how: 'Подарок, который падает при рубке деревьев на Galatea.' };
+  const loot = lootKind(mobId);
+  if (loot) return { how: loot === 'corpse' ? (/LAPIS/.test(mobId) ? 'Лежит в Glacite Mineshaft, открывается без ключа.' : 'Лежит в Glacite Mineshaft, открывается своим ключом, ключ тратится.') : LOOT[loot].how };
   if (/_MINIBOSS$/.test(mobId)) return { how: 'Мини-босс.' };
   return { how: '' };
 }
@@ -262,7 +270,8 @@ export function npcWhen(npc, ctx, item = null) {
   if (e) return e;
   const t = offerTerms(item, npc, getCatalog()?.nodes?.[`npc:${npc}`]);
   if (!t.event) return null;
-  const now = ctx.now || Date.now(), w = eventWindow(t.event, now, t.around);
+  // на Stranded его ещё и зовут не всегда (Einary — только в Season of Jerry): срок — по этому событию
+  const now = ctx.now || Date.now(), called = npcMenuOf(npc, ctx) != null && strandedEvent(npc), w = called ? eventWindow(called, now) : eventWindow(t.event, now, t.around);
   return {
     text: t.condition ? tx`Продаёт не всегда: ${t.condition}.` : tx`Стоит не всегда — только во время ${eventName(t.event)}.`, short: onlyIn(t.event),
     ...(w ? { active: w.open, when: w.open ? tx`Сейчас продаёт, осталось примерно ${waitText(w.until - now)}.` : tx`Следующий раз — примерно через ${waitText(w.at - now)}.`, ...(w.open ? {} : { wait: waitText(w.at - now) }) } : {}),
@@ -875,26 +884,27 @@ export function buildObtainGuide(id, ctx) {
     const tries0 = pct && pct < 100 ? 100 / pct : null;
     const tries = tries0 == null ? null : tries0 < 10 ? Math.max(1, Math.round(tries0 * 100) / 100) : Math.round(tries0);
     const pl = (n, a, b, c) => (Number.isInteger(n) ? plural(n, a, b, c) : b); // дробное число — родительный единственного: «1,47 рана»
-    const boss = !!DUNGEON_BOSS[d.mob];
+    const boss = !!DUNGEON_BOSS[d.mob], loot = LOOT[lootKind(d.mob)];
     // босс этажа: вещь не «выбивается», а лежит в сундуке награды после боя (F7 и M7 — разные шансы)
     const bf = boss ? `${/Master Mode/i.test(d.name) ? 'M' : 'F'}${DUNGEON_BOSS[d.mob]}` : null;
     const amt = d.amount ? tx` по ${amountRu(d.amount).slice(1)} шт.` : '';
     steps.push({ text: boss
       ? tx`Проходи ${bf} и открывай ${d.chest || tx`сундуки награды`}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${pl(tries, 'ран', 'рана', 'ранов')} на один дроп` : ''}.`
+      : loot ? tx`${loot.act(d.name)}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${pl(tries, ...loot.many)} на один дроп` : ''}.`
       : tx`${slayer ? 'Побеждай' : 'Убивай'} ${d.name}${lv.length && !slayer ? tx` (ур. ${lv.join('/')})` : ''}: ${amt ? tx`падает${amt}, ` : ''}шанс ${d.chance || 'не указан'}${tries ? tx` — в среднем ~${tries.toLocaleString('ru-RU')} ${slayer ? pl(tries, 'босс', 'босса', 'боссов') : pl(tries, 'убийство', 'убийства', 'убийств')} на один дроп` : ''}.` });
     // сколько в среднем приносит один заход по цене рынка — чтобы сравнить с покупкой
     // без известного количества оценку не показываем: подставленная «1 шт.» врёт для дропа пачками (Revenant Flesh и т.п.)
     const per = pct != null && d.amount ? (d.amount.min + d.amount.max) / 2 * pct / 100 : null;
     if (per && mk?.price) {
-      const what = boss ? 'один ран' : slayer ? 'один босс' : 'одно убийство';
+      const what = boss ? 'один ран' : slayer ? 'один босс' : loot?.one || 'одно убийство';
       steps.push({ text: tx`В среднем ${what} даёт ~${fmtNum(per >= 10 ? Math.round(per) : Math.round(per * 100) / 100)} шт. — это ~${fmtCoins(per * mk.price)} монет по цене ${mk.market === 'bazaar' ? 'Bazaar' : 'аукциона'}.${per < 1 ? (mk.noLots ? tx` На аукционе 1 шт. уходит в среднем за ${fmtCoins(mk.price)}.` : tx` Купить 1 шт. сейчас стоит ${fmtCoins(mk.price)}.`) : ''}` });
     }
     // чем поднять шанс; на часть дропа Magic Find не действует (справочник, mob.noMagicFind), в Рифте — почти на весь
     const noMf = d.panorama === 'rift' || getCatalog()?.nodes?.[`mob:${d.mob}`]?.noMagicFind?.includes(id);
-    if (pct != null && pct < 5 && !DUNGEON_BOSS[d.mob] && !noMf) steps.push({ text: slayer
+    if (pct != null && pct < 5 && !DUNGEON_BOSS[d.mob] && !loot && !noMf) steps.push({ text: slayer
       ? 'Редкий дроп: шанс растёт от Magic Find — Looting на оружии, Booster Cookie, God Potion и уровень этого Slayer.'
       : 'Редкий дроп: шанс растёт от Magic Find — Looting на оружии, Booster Cookie, God Potion и уровень Bestiary этого моба.' });
-    methods.push({ kind: 'drop', title: bf ? tx`Сундук после босса ${bf}${d.chest ? tx` (${d.chest})` : ''}` : tx`Выбить с ${d.name}`, ...(shut ? { closed: true } : {}), chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, ...(boss ? { floor: DUNGEON_BOSS[d.mob], mode: bf[0] } : {}), ...(d.chests ? { chests: d.chests, chestsProv: d.prov } : {}), steps });
+    methods.push({ kind: 'drop', title: bf ? tx`Сундук после босса ${bf}${d.chest ? tx` (${d.chest})` : ''}` : loot ? loot.from(d.name) : tx`Выбить с ${d.name}`, ...(shut ? { closed: true } : {}), chance: d.chance, amount: d.amount || null, amountRu: amountRu(d.amount) || null, perRun: per, mob: d.mob, guide: c.guide, island: d.panorama, ...(boss ? { floor: DUNGEON_BOSS[d.mob], mode: bf[0] } : {}), ...(d.chests ? { chests: d.chests, chestsProv: d.prov } : {}), steps });
   }
 
   // 6б. Предмет коллекции Рифта: на рынке его нет, добывается только руками

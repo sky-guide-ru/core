@@ -1418,7 +1418,7 @@ function craftDeal(ctx, ids, own = null, only = false) {
 // ---------- Malik: обычная вещь → Dungeon item ----------
 
 const cataOf = ctx => ctx.m.dungeons?.catacombs?.level || 0;
-const essName = type => prettyId(`ESSENCE_${type}`);
+export const essName = type => prettyId(`ESSENCE_${type}`);
 /** Что разбирают на Essence этого вида (Salvage, справочник): { id, essence, altar }[]; altar — вещь берёт только Draconic Altar (части драконьих
  * сетов), остальные разбирает Malik (npc-facts.json) */
 function salvageInputs(type) {
@@ -1426,20 +1426,23 @@ function salvageInputs(type) {
   return (src?.inputs || []).filter(x => x.essence > 0).map(x => ({ id: x.id, essence: x.essence, altar: altar && !cat.items[x.id]?.salvage }));
 }
 /** Сколько Essence не хватает игроку и как её взять: докупить на Bazaar, если рынок есть и хватает Catacombs (справочник, essenceBuyCata), иначе
- * разобрать (Salvage, справочник) вещи, у которых 1 шт. сейчас дешевле всего; без рынка — добыть. { have, left, cost, buy, salvage }.
+ * разобрать (Salvage, справочник) вещи, у которых 1 шт. сейчас дешевле всего: столько лотов на аукционе должно быть (Zombie Soldier Leggings ×67 за
+ * копейки не купить — их там 11), и дороже самой Essence на Bazaar они выйти не должны (Treasure Talisman ×7 ради 100 Gold Essence — 3,9 млн против
+ * 70 тыс.); таких вещей или рынка нет — добыть. { have, left, cost, buy, salvage }.
  * spent — сколько своей Essence уже ушло на другую вещь.
  * salvage: n вещей id по price; order — столько они стоят заявкой на покупку (Ender Monocle: 24 тыс. против 159 тыс. сразу); altar — см. salvageInputs */
-function essenceBill(ctx, type, amount, spent = 0) {
+export function essenceBill(ctx, type, amount, spent = 0) {
   const have = Math.min(amount, Math.max(0, (ctx.m.essence?.[type] || 0) - spent)), left = amount - have;
   if (!left || !ctx.market) return { have, left, cost: 0 };
-  if (cataOf(ctx) >= essenceBuyCata(type)) return { have, left, cost: left * ctx.buy(`ESSENCE_${type}`), buy: true };
-  const best = salvageInputs(type).map(i => ({ id: i.id, each: i.essence, price: ctx.price(i.id), altar: i.altar })).filter(i => i.price > 0).sort((x, y) => x.price / x.each - y.price / y.each)[0];
-  const n = best ? Math.ceil(left / best.each) : 0;
-  return { have, left, cost: n * (best?.price || 0), salvage: best ? { ...best, n, order: ctx.buy(best.id) > best.price * 1.1 } : null };
+  const cost = left * ctx.buy(`ESSENCE_${type}`);
+  if (cataOf(ctx) >= essenceBuyCata(type)) return { have, left, cost, buy: true };
+  const best = salvageInputs(type).map(i => ({ id: i.id, each: i.essence, n: Math.ceil(left / i.essence), price: ctx.price(i.id), altar: i.altar }))
+    .filter(i => i.price > 0 && i.n <= ctx.lots(i.id) && (!cost || i.n * i.price <= cost)).sort((x, y) => x.price / x.each - y.price / y.each)[0];
+  return { have, left, cost: best ? best.n * best.price : 0, salvage: best ? { ...best, order: ctx.buy(best.id) > best.price * 1.1 } : null };
 }
 /** «205 Dragon Essence (~1,1 млн)»: цена — только если её можно докупить. Своя Essence — там же: «(докупить 145: ~787,8 тыс.)», а где её не купить —
  * «(есть 60)» */
-function essenceText(ctx, { essence, amount }, spent = 0) {
+export function essenceText(ctx, { essence, amount }, spent = 0) {
   const { have, left, buy, cost } = essenceBill(ctx, essence, amount, spent), what = tx`${fmtNum(amount)} ${essName(essence)}`;
   if (!left) return ru`${what} (своей хватает)`;
   if (buy && cost) return have ? ru`${what} (докупить ${fmtNum(left)}: ~${fmtCoins(cost)})` : tx`${what} (~${fmtCoins(cost)})`;
@@ -1456,11 +1459,11 @@ const listItem = g => {
   return en === g ? t : both(t, bare(en));
 };
 /** Откуда Essence, если на Bazaar её не купить: разбор вещей и способы из справки (stash/essence-info.js) */
-function essenceHow(ctx, type, { left, buy, cost, salvage: x }) {
+export function essenceHow(ctx, type, { left, buy, cost, salvage: x }) {
   if (!left || buy) return [];
   const get = (ESSENCE_INFO[type]?.get || []).filter(g => !/^Bazaar/.test(g) && !(x && /^Salvage/.test(g))).map(listItem).reduce((a, g) => (a ? tx`${a}; ${g}` : g), ''); // по одной: у каждой фразы свой перевод
   return [
-    ctx.market && ru`${essName(type)} на Bazaar продают с Catacombs ${essenceBuyCata(type)} (у тебя ${cataOf(ctx)})${x ? tx`. ${salvageText(ctx, x, cost)}` : ''}`,
+    ctx.market && cataOf(ctx) < essenceBuyCata(type) && ru`${essName(type)} на Bazaar продают с Catacombs ${essenceBuyCata(type)} (у тебя ${cataOf(ctx)})${x ? tx`. ${salvageText(ctx, x, cost)}` : ''}`,
     get && (x ? ru`Ещё ${essName(type)} дают: ${get}` : ru`Где взять ${essName(type)}: ${get}`),
   ].filter(Boolean);
 }

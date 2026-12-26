@@ -92,6 +92,7 @@ const safeGet = f => { try { return f(); } catch { return null; } };
 export function guideCtx(member, analysis = {}, deps = {}) {
   // те же цены покупки и «где добыть», что у советов (analysis/roadmap.js): шаг оружия класса в гайде и в «Что делать» — один и тот же
   const adv = makeCtx(member, analysis?.acc, analysis?.gear, { price: deps.priceOf, buyPrice: deps.buyPriceOf, itemName: deps.itemName, constants: deps.constants, items: deps.items,
+    lots: id => { const p = deps.priceInfo?.(id); return p ? (p.bazaar ? Infinity : p.bin?.count || 0) : null; },
     obtain: id => obtainHint(deps.items, id, { gameMode: member?.gameMode, cat: getCatalog() }) });
   return {
     m: member,

@@ -16,6 +16,7 @@ const COIN_TEXT = [x => tx`${x} тыс.`, x => tx`${x} млн`, x => tx`${x} м�
  * @typedef {Object} AdvisorOptions
  * @property {(id: string) => number} [price]  Цена предмета в монетах (по умолчанию 0 — без цен). Ядро передаёт priceOf.
  * @property {(id: string) => number} [buyPrice]  Цена покупки сейчас (Instant Buy). Ядро передаёт buyPriceOf.
+ * @property {(id: string) => number} [lots]  Сколько штук продают сейчас (prices.js lotsOf). Не передали — не знаем, считаем, что хватает.
  * @property {(id: string) => (string|null|undefined)} [itemName]  Имя предмета по id (из neu.items).
  * @property {Object} [constants]  neu.constants (leveling, pets, misc, fairy_souls). По умолчанию — загруженные сервером (neu.js): страница плана и советы
  *   считают бой по одним числам. Не загружены — встроенные копии.
@@ -73,6 +74,7 @@ export function makeCtx(member, acc, gear, opts = {}) {
     price,
     // цена покупки сейчас (Instant Buy на Bazaar): материалы крафта и гемы; price для них — цена продажи, она ниже на спред
     buy: id => ask(buyPrice, id) || price(id),
+    lots: id => opts.lots?.(id) ?? Infinity,
     hasPrices: !!rawPrice,
     // Ironman, Stranded, Bingo: нет Bazaar и аукциона — правила пишут свой вариант текста (добыть, а не купить)
     mode: profileMode(member.gameMode),

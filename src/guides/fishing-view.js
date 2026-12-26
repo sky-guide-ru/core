@@ -257,7 +257,7 @@ export const PET_GOALS = [
   { key: 'glacite', title: 'Glacite Tunnels', when: 'рыбалка в шахтах Dwarven Mines', icon: 'ICE', path: [['PENGUIN', 4]], items: [] },
   { key: 'festival', event: true, title: 'Fishing Festival', when: 'первые 3 дня месяца при мэре Marina', icon: 'SHARK_FIN',
     path: [['MEGALODON', 4]], items: ['WASHED_UP_SOUVENIR'] },
-  { key: 'jerry', event: true, title: "Jerry's Workshop", when: 'Late Winter', icon: 'SNOW_BLOCK', path: [['REINDEER', 4], ['BABY_YETI', 4]], items: [] },
+  { key: 'jerry', event: true, title: "Jerry's Workshop", when: 'Late Winter и реальный декабрь', icon: 'SNOW_BLOCK', path: [['REINDEER', 4], ['BABY_YETI', 4]], items: [] },
   { key: 'spooky', event: true, title: 'Spooky Festival', when: 'Autumn 29–31', icon: 'JACK_O_LANTERN', path: [['BAT', 4]], items: [] },
   { key: 'seal', event: true, title: 'Year of the Seal', when: 'раз в несколько лет SkyBlock', icon: 'PRISMARINE_CRYSTALS', path: [['SEAL', 4]], items: [] },
 ];
@@ -325,7 +325,7 @@ export function eventsBlock(ctx, lvl, creatures, info) {
       items: [
         { key: 'spooky', name: 'Spooky Festival', when: 'Autumn 29–31', icon: 'JACK_O_LANTERN', status: st(info.spooky), mobs: mobs('spooky'),
           tip: 'Ловится в любой воде: весь фестиваль, за час до него и час после.', items: ['SPOOKY_BAIT', 'PHANTOM_HOOK'] },
-        { key: 'winter', name: "Jerry's Workshop", when: 'Late Winter', icon: 'ICE', status: st(info.jerry), mobs: mobs('winter'),
+        { key: 'winter', name: "Jerry's Workshop", when: 'Late Winter и реальный декабрь', icon: 'ICE', status: st(info.jerry), mobs: mobs('winter'),
           tip: 'Ice Bait и Frozen Bait работают только здесь.', items: ['ICE_BAIT', 'FROZEN_BAIT'] },
         { key: 'festival', name: 'Fishing Festival', when: 'первые 3 дня месяца, если мэр Marina', icon: 'SHARK_FIN', status: null, mobs: mobs('festival'),
           tip: 'Shark Bait: +20% к шансу акул.', items: ['SHARK_BAIT'] },

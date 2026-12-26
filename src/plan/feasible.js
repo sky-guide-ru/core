@@ -4,9 +4,10 @@
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
 import { mobDropHours } from '../catalog/stage.js';
-import { sourcesFor, shutBy, eventOf, placeOf, placeClosed, npcMenu } from '../catalog/modes.js';
+import { sourcesFor, shutBy, eventOf, onlyIn, eventName, placeOf, placeClosed, npcMenu } from '../catalog/modes.js';
 import { bidOf } from '../catalog/auctions.js';
-import { offerTerms, floorReqs } from '../catalog/shops.js';
+import { offerTerms, floorReqs, strandedEvent } from '../catalog/shops.js';
+import { eventWindow } from '../calendar/events.js';
 import { itemAccess } from '../calc/item-access.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { profileMode } from '../lib/profile-mode.js';
@@ -136,6 +137,14 @@ function islandOf(s) {
   const isl = nodes[`npc:${s.by}`]?.island || nodes[`mob:${s.by}`]?.island || (nodes[`island:${place}`] ? place : null);
   return isl && nodes[`island:${isl}`] ? isl : null;
 }
+/** Событие, от которого зависит продавец или способ, сейчас идёт (Jerry's Workshop — весь Late Winter и весь реальный декабрь); по датам не посчитать — нет */
+const eventOn = (ctx, { event, around }) => !!eventWindow(event, ctx.now, around)?.open;
+/** На Stranded продавца зовут через Island NPCs, и не всегда (catalog/shops.js strandedEvent): событие, которого ещё ждать, или null */
+const menuEvent = (ctx, npc) => {
+  const e = npc && npcMenu(npc, (ctx.m || ctx.member || ctx)?.gameMode, getCatalog()) != null && strandedEvent(npc);
+  return e && !eventOn(ctx, { event: e }) ? e : null;
+};
+const sellerName = (cat, by) => { const n = cat.nodes[`npc:${by}`] || cat.nodes[`mob:${by}`]; return clean(n?.name || n?.title).replace(/ \(NPC\)$/, ''); };
 /** Остров игроку ещё закрыт (Odger стоит на Crimson Isle, а туда пускают с Combat 22) — что сначала; OK — открыт. Режиму, который на остров не
  * пускает совсем (Stranded), открытые способы уже отобрал sourcesFor: продавца зовут к себе, а моб живёт и на своём острове */
 function islandOk(ctx, s, o) {
@@ -143,15 +152,25 @@ function islandOk(ctx, s, o) {
   if (!isl || o.assume === `island:${isl}` || placeClosed(`island:${isl}`, (ctx.m || ctx.member || ctx)?.gameMode, cat)) return OK;
   const need = statusOf(ctx, `island:${isl}`).blockers.find(b => b !== o.assume);
   if (!need) return OK;
-  const node = cat.nodes[`npc:${s.by}`] || cat.nodes[`mob:${s.by}`], who = clean(node?.name || node?.title).replace(/ \(NPC\)$/, '');
+  const who = sellerName(cat, s.by);
   return fail('source', who ? tx`${who} — на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}` : tx`это на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}`, { need });
 }
 
+/** Почему к продавцу сейчас не попасть: режим не пускает, остров ещё закрыт или стоит он там только во время события (Frozen Alex — пока открыт Jerry's
+ * Workshop); null — можно */
+export function sellerShut(ctx, npc) {
+  const cat = getCatalog(), m = ctx.m || ctx.member || ctx, terms = offerTerms(null, npc, cat?.nodes?.[`npc:${npc}`]);
+  if (placeClosed(`npc:${npc}`, m?.gameMode, cat)) return fail('mode', tx`в режиме ${profileMode(m?.gameMode).label} сюда не попасть`);
+  if (terms.event && !eventOn(ctx, terms)) return fail('event', tx`${sellerName(cat, npc)} — ${terms.condition || onlyIn(terms.event)}`);
+  if (menuEvent(ctx, npc)) return fail('event', tx`${sellerName(cat, npc)} — ${onlyIn(menuEvent(ctx, npc))}`);
+  const isl = islandOk(ctx, { by: npc }, {});
+  return isl.ok ? null : isl;
+}
 /** Продаст ли NPC вещь этому игроку сейчас: режим к нему пускает (на Stranded его зовут через Island NPCs, иногда с условием — Fishing 20 у Odger), остров
- * открыт, торгует он не только во время события, а его условия (catalog/shops.js offerTerms) выполнены. Чего в профиле не видно — не обещаем */
+ * открыт, событие, без которого он не торгует, идёт, а его условия (catalog/shops.js offerTerms) выполнены. Чего в профиле не видно — не обещаем */
 export function sellerOpen(ctx, npc, id) {
   const cat = getCatalog(), m = ctx.m || ctx.member || ctx, terms = offerTerms(id, npc, cat?.nodes?.[`npc:${npc}`]);
-  if (terms.event || placeClosed(`npc:${npc}`, m?.gameMode, cat) || !islandOk(ctx, { by: npc }, {}).ok) return false;
+  if ((terms.event && !eventOn(ctx, terms)) || menuEvent(ctx, npc) || placeClosed(`npc:${npc}`, m?.gameMode, cat) || !islandOk(ctx, { by: npc }, {}).ok) return false;
   const menu = /^([A-Z][a-z]+) (\d+)$/.exec(npcMenu(npc, m?.gameMode, cat) || '');
   if (menu && !((m?.skills?.[menu[1].toLowerCase()]?.level || 0) >= +menu[2])) return false;
   return terms.reqNode ? itemAccess({ requirements: floorReqs(terms.reqNode) }, m).ok : !terms.req;
@@ -198,10 +217,12 @@ function wordGate(ctx, text) {
   return have == null || have >= need ? OK : fail('req', tx`нужен ${x[1]} ${need}`);
 }
 
+/** Способ привязан к событию справочника (where event:*), и оно сейчас идёт: White Gift Talisman у Einary — весь реальный декабрь */
+const sourceOn = (ctx, s) => /^event:/.test(s.where || '') && eventOn(ctx, { event: s.where.slice(6), around: s.by ? offerTerms(s.output, s.by).around : 0 }) && !menuEvent(ctx, s.by);
 /** need — сколько штук нужно: Spirit Sceptre крафтят из 3 Spirit Wing, а сундук за забег даёт одно */
 function sourceOk(ctx, s, o, depth, seen, need = 1) {
-  // событие по желанию не сделать: способ, который работает только во время события, шагом не считается
-  const ev = eventOf(s); if (ev) return fail('event', tx`только во время события ${ev}`);
+  // событие по желанию не сделать: способ, который работает только во время события, — шаг, только пока оно идёт
+  const ev = eventOf(s); if (ev && !sourceOn(ctx, s)) return fail('event', tx`только во время события ${menuEvent(ctx, s.by) ? eventName(menuEvent(ctx, s.by)) : ev}`);
   const bid = bidOf(s); if (bid) return bidOk(s, bid, o);
   const r = reqOk(ctx, s.req, o.assume); if (!r.ok) return r;
   const isl = islandOk(ctx, s, o); if (!isl.ok) return isl;
@@ -315,7 +336,7 @@ export function itemPath(ctx, item, o, depth = 0, seen = new Set(), need = 1) {
   if (got.closed > 0 && srcs.every(x => x.kind === 'obtainment')) return shut();
   // описание вещи называет событие (Hypixel: «Purchased … during Spooky Festivals»): вся вещь — с события, как бы её потом ни собирали
   const evt = srcs.filter(x => x.kind === 'obtainment').map(eventOf).find(Boolean);
-  if (evt) return fail('event', tx`только во время события ${evt}`);
+  if (evt && !srcs.some(x => sourceOn(ctx, x))) return fail('event', tx`только во время события ${evt}`);
   // текст «как получить» (obtainment) рядом с настоящими способами только пересказывает их («Upgraded using more Fiery Kuudra Core»,
   // «Dropped rarely from Kuudra»): по нему одному путь не считается открытым. Разбор вещей (salvage) — не способ: Fossil Essence берут в
   // Fossil Excavator и Glacite Mineshafts, а не разбирают ради неё Shattered Pendant

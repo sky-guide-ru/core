@@ -55,6 +55,8 @@ const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'ne
 const drops = new Set([...gear].flatMap(id => items[id]?.sources || []).map(sid => sources[sid]));
 for (const e of goalEdges) if (/^island:/.test(e.to) && cat.nodes[e.to]) nodes[e.to] ||= cat.nodes[e.to];
 for (const s of Object.values(sources)) { const n = s.kind === 'drop' && cat.nodes[`mob:${s.by}`]; if (n && (n.event || drops.has(s))) nodes[n.id] = { id: n.id, name: n.name, island: n.island, ...(n.event ? { event: n.event } : {}) }; }
-for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, title: cat.nodes[`npc:${s.by}`].title, island: cat.nodes[`npc:${s.by}`].island };
+// продавцы вещей среза и магазинов перков за Essence: где стоят, когда торгуют и как их зовут на Stranded
+const sellers = [...Object.values(sources).filter(s => s.kind === 'npc_shop').map(s => s.by), ...Object.values(nodes).map(n => n.shopNpc).filter(Boolean)];
+for (const n of new Set(sellers.map(by => cat.nodes[`npc:${by}`]).filter(Boolean))) nodes[n.id] = Object.fromEntries(['id', 'title', 'island', 'event', 'condition', 'strandedMenu'].filter(k => n[k] != null).map(k => [k, n[k]]));
 fs.writeFileSync(file, JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges, ...accEdges, ...cat.edges.filter(e => e.type === 'summons')] }) + '\n');
 console.log('items', want.size, 'sources', Object.keys(sources).length);

@@ -48,7 +48,8 @@ export function upgradeNodes(constants = {}, cards = new Map()) {
   // Эссенции и что за них покупается
   for (const [ess, shop] of Object.entries(constants.essenceshops || {})) {
     const type = ess.replace(/^ESSENCE_/, '');
-    nodes.push({ id: `essence:${type}`, kind: 'essence', item: ess, title: type + ' Essence', ...(ESSENCE_FACTS[type] || {}), shop: Object.entries(shop).map(([k, v]) => ({ id: k, name: v.name, costs: v.costs })) });
+    const { perks = {}, ...facts } = ESSENCE_FACTS[type] || {};
+    nodes.push({ id: `essence:${type}`, kind: 'essence', item: ess, title: type + ' Essence', ...facts, shop: Object.entries(shop).map(([k, v]) => ({ id: k, name: v.name, costs: v.costs, ...perks[k] })) });
     if (cards.has(ess)) edges.push({ from: `item:${ess}`, to: `essence:${ess.replace(/^ESSENCE_/, '')}`, type: 'is' });
   }
   // Питомцы: вид → предметы питомца по редкости (NEU id «ВИД;редкость»)
