@@ -448,18 +448,21 @@
   {
    "to": "slayer_boss:vampire:4",
    "needs": [
-    "slayer_boss:vampire:3"
+    "slayer_boss:vampire:3",
+    "skill:combat:15"
    ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 15 (кроме Vampire), победа на предыдущем тире",
-   "checked": "2026-12-12"
+   "src": "вики hypixelskyblock.minecraft.wiki, Riftstalker Bloodfiend, «Spawning»: T4 — победа на T3 и Combat 15",
+   "checked": "2026-12-25",
+   "note": "общая таблица Slayer пишет «Combat 15, кроме Vampire»; верим странице самого босса"
   },
   {
    "to": "slayer_boss:vampire:5",
    "needs": [
-    "slayer_boss:vampire:4"
+    "slayer_boss:vampire:4",
+    "skill:combat:25"
    ],
-   "src": "вики hypixelskyblock.minecraft.wiki, Slayer, «Tier»: Combat 25 (кроме Vampire), победа на предыдущем тире, Slayer 7 для T5 (кроме Vampire)",
-   "checked": "2026-12-12"
+   "src": "вики hypixelskyblock.minecraft.wiki, Riftstalker Bloodfiend, «Spawning»: T5 — победа на T4 и Combat 25; Slayer, «Tier»: Combat 25 для всех, Slayer 7 — кроме Vampire",
+   "checked": "2026-12-25"
   },
   {
    "to": "floor:M1",

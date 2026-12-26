@@ -2,14 +2,14 @@
 // Источник — вики hypixelskyblock.minecraft.wiki (страницы боссов, ?action=raw); Spider и Enderman сверены 11.12.2026.
 // hp — сколько всего урона нужно нанести за бой (у Inferno Demonlord вместе с демонами Quazii и Typhoeus).
 // dps — обычный урон босса в секунду (режется Defense), trueDps — true damage в секунду (режется True Defense),
-// shieldHits — удары по Hitshield у Voidgloom (по ~3 щита за бой, урон в это время не идёт).
+// shieldHits — удары по Hitshield у Voidgloom (щит встаёт трижды за бой, урон в это время не идёт).
 // dagger — урон проходит только кинжалами Blaze-слеера с нужной Attunement (Hellion Shield −99%), Ferocity не работает.
 
 import SLAYER_FACTS from '../catalog/data/slayer-facts.json' with { type: 'json' };
 import PROGRESS_FACTS from '../catalog/data/progress-facts.json' with { type: 'json' };
-// Какой урон принимает босс (стрелы, Ferocity вне щита) — факты справочника: catalog/data/slayer-facts.json, раздел damage
+// Как босс принимает урон и сколько есть времени — факты справочника: catalog/data/slayer-facts.json, раздел damage
 const DAMAGE_FACTS = SLAYER_FACTS.damage || {};
-/** Правила урона по боссу из справочника: { arrows: 'none'|'ender'|'all', ferocityMult?, note, wiki } */
+/** Правила боя с боссом из справочника: { arrows: 'none'|'ender'|'all', ferocityMult?, daggerFromTier?, timeLimit?, levels, immune?: { тир: сек }, windows?: { тир: { share, sec, cost } }, place?, note, wiki } */
 export const slayerDamageRule = key => DAMAGE_FACTS[key] || null;
 
 export const SLAYER_BOSSES = {
@@ -30,8 +30,8 @@ export const SLAYER_BOSSES = {
       { hp: 50_000, dps: 80 },
       { hp: 1_000_000, dps: 300 },
       { hp: 2_500_000, dps: 600 },
-      // T5: 10M (2 200 в секунду), затем Conjoined Brood 20M (4 400) — берём среднее по времени боя
-      { hp: 30_000_000, dps: 3300 },
+      // T5: 10M (2 200 в секунду), затем Conjoined Brood 20M (4 400) — среднее по времени боя: (2 200 × 1 + 4 400 × 2) / 3
+      { hp: 30_000_000, dps: 3667 },
     ],
   },
   wolf: {
@@ -71,11 +71,11 @@ export const SLAYER_BOSSES = {
   },
 };
 
-/** Кинжалы Blaze-слеера и их Attunement (вики, страницы кинжалов) */
-export const BLAZE_DAGGERS = {
-  FIREDUST_DAGGER: ['Ashen', 'Auric'], BURSTFIRE_DAGGER: ['Ashen', 'Auric'], HEARTFIRE_DAGGER: ['Ashen', 'Auric'],
-  MAWDUST_DAGGER: ['Spirit', 'Crystal'], BURSTMAW_DAGGER: ['Spirit', 'Crystal'], HEARTMAW_DAGGER: ['Spirit', 'Crystal'],
-};
+/** Две линейки кинжалов Blaze-слеера по ступеням и их Attunement (вики, страницы кинжалов): под щит босса нужен кинжал из каждой */
+export const DAGGER_LINES = [
+  { attune: ['Ashen', 'Auric'], ids: ['FIREDUST_DAGGER', 'BURSTFIRE_DAGGER', 'HEARTFIRE_DAGGER'] },
+  { attune: ['Spirit', 'Crystal'], ids: ['MAWDUST_DAGGER', 'BURSTMAW_DAGGER', 'HEARTMAW_DAGGER'] },
+];
 
 /**
  * Требования тира кроме «пройди предыдущий»: уровень Combat и уровень этого слеера.

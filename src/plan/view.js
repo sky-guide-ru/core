@@ -7,7 +7,7 @@ import { goalEdges } from './tree.js';
 import { craftOf, getCatalog, craftReqNode, katDays } from './catalog-link.js';
 import { statusOf } from './route.js';
 import { HOWTO } from '../guides/howto.js';
-import { slayerPlan, LACK_RU } from '../calc/slayer-ready.js';
+import { slayerPlan, lackText, fightText, lateText, pairTooEarly } from '../calc/slayer-ready.js';
 import { QUEST_COST } from '../calc/slayer-bosses.js';
 import { masterReadiness } from '../calc/power.js';
 import { feasibility, stageIdx, setCost, setPick } from './feasible.js';
@@ -21,7 +21,7 @@ import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
 import { conversionOf } from '../catalog/gear.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
-import { ownsItem, fmtCoins } from '../advisor/lib/util.js';
+import { ownsItem, fmtCoins, plural } from '../advisor/lib/util.js';
 import { armorChoice, weaponSkips, powerGap, stopgapArmor, setName, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
 import { getTranslator } from '../../i18n/lang.js';
 import { prettyId } from '../names.js';
@@ -359,15 +359,15 @@ export function planView(ctx, opts = {}) {
     const [, key, T] = mm;
     planOf(key);
     const t = plans[key]?.tiers?.[+T - 1];
-    if (!t || !(t.verdict === 'hard' || t.verdict === 'no' || (t.verdict === 'no-weapon' && t.dagger))) return null;
-    const lacks = (t.lack || []).map(x => ({ damage: 'урона', survive: 'живучести' }[x] || x));
-    const lack = lacks.length > 1 ? tx`${lacks.slice(0, -1).join(', ')} и ${lacks[lacks.length - 1]}` : lacks[0] || '';
-    if (t.verdict === 'no-weapon') return { verdict: t.verdict, text: 'нужны кинжалы для этого тира' };
+    if (!t || !(t.verdict === 'hard' || t.verdict === 'no' || (t.verdict === 'no-weapon' && t.dagger && !m?.inv?.apiDisabled))) return null;
+    const lack = lackText(t.lack, true), early = pairTooEarly(t);
+    if (t.verdict === 'no-weapon') return { verdict: t.verdict, text: early ? tx`нужны кинжалы, но и с ними не хватает ${lackText(early.lack, true)}` : 'нужны кинжалы для этого тира' };
     // причина с опорой на факты: свои попытки на тире и то, с каким оружием шёл расчёт (лучшее под этого босса из своих вещей)
-    const tried = t.attempts > 0 ? tx`${t.kills || 0} побед из ${t.attempts} попыток` : null;
+    const tried = t.attempts > 0 ? tx`${t.kills || 0} ${plural(t.kills || 0, 'победа', 'победы', 'побед')} из ${t.attempts} ${plural(t.attempts, 'попытки', 'попыток', 'попыток')}` : null;
     const wpn = t.best?.weapon?.name ? String(t.best.weapon.name).replace(/§./g, '').replace(/[✪➊➋➌➍➎⚚]/g, '').trim() : null;
-    const sec = Number.isFinite(t.ttk) ? (t.ttk < 90 ? tx`около ${Math.max(1, Math.round(t.ttk))} с` : tx`около ${Math.round(t.ttk / 60)} мин`) : null;
-    const model = lack ? tx`по расчёту не хватает ${lack}${wpn ? tx` (считал с ${wpn}${sec ? tx`: бой ${sec}` : ''})` : ''}` : (t.attempts - (t.kills || 0) >= 2 ? tx`по статам бой посильный${wpn ? tx` (считал с ${wpn}${sec ? `: ${sec}` : ''})` : ''}, но попытки пока неудачные: разбери механики босса в гайде` : 'по расчёту пока не потянуть');
+    const fight = wpn && Number.isFinite(t.ttk) ? tx`с ${wpn} ${lateText(t) || fightText(t.ttk)}` : null;
+    const model = t.failed ? tx`по статам бой посильный${fight ? tx` (${fight})` : ''}, но попытки пока неудачные: разбери механики босса в гайде`
+      : lack ? tx`по расчёту не хватает ${lack}${fight ? tx`: ${fight}` : ''}` : 'по расчёту пока не потянуть';
     return { verdict: t.verdict, text: tried ? tx`${tried}; ${model}` : model };
   };
   // «по силам»: слабый бой (Slayer, Master Mode), этап, путь добычи и шансы по справочнику, цена входа — см. feasible.js

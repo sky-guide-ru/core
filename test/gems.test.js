@@ -112,5 +112,6 @@ test('гемы: шаг плана и подсказка для набора', ()
   assert.ok(steps[0].cost > 0);
   assert.match(steps[0].how[0], /Gemstone Gauntlet, Jade слот: вставить Fine Jade Gemstone \(\+25 Mining Fortune\)/);
   const hint = kitGemHint([{ id: 'HYPERION', rarity: 'LEGENDARY', gems: {} }], { costs: COSTS, price, coins: 60e6, fmt: n => String(n) });
-  assert.match(hint, /^Гемы: 2 пустых слота/);
+  assert.match(hint.text, /^Гемы: 2 пустых слота/);
+  assert.ok(hint.coins > 0 && hint.text.includes(String(hint.coins)), 'цена — та же, что в тексте: по ней подсказка встаёт в общий порядок');
 });

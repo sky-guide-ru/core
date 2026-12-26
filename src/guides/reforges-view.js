@@ -5,6 +5,7 @@ import { tx } from '../../i18n/msg.js';
 import { fmtCoins } from './combat/util.js';
 import { card, nameOf, noMarket } from './catalog-kit.js';
 import { classify, bestReforge } from '../analysis/item-upgrades.js';
+import { modKey } from '../catalog/combat-effects.js';
 
 const n = v => Number(v || 0);
 const STAGE_RU = { novice: 'Начало', early: 'Ранняя', mid: 'Середина', late: 'Поздняя', endgame: 'Endgame' };
@@ -12,7 +13,6 @@ const STAGE_ORDER = ['novice', 'early', 'mid', 'late', 'endgame'];
 const STAT = { crit_chance: 'Crit Chance', crit_damage: 'Crit Damage', bonus_attack_speed: 'Attack Speed', attack_speed: 'Attack Speed', walk_speed: 'Speed', speed: 'Speed' };
 const statName = k => STAT[k] || k.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 export const statsText = s => Object.entries(s || {}).filter(([, v]) => v).map(([k, v]) => `${v > 0 ? '+' : ''}${String(v).replace('.', ',')} ${statName(k)}`).join(' · ');
-const modKey = s => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[\s-]+/g, '_');
 
 /** Виды вещей: ключ, заголовок, какие appliesTo из справочника сюда идут */
 export const GROUPS = [

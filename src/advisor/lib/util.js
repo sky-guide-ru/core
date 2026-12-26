@@ -1,6 +1,7 @@
 // Общие помощники модуля advisor: цены, форматирование, предметы игрока, уровни питомцев.
 import NEU_MIN from '../data/neu-min.json' with { type: 'json' };
 import { englishName } from '../../names.js';
+import { neu } from '../../neu.js';
 import { combatSnapshot, neuForCalc } from '../../calc/power.js';
 import { buildKit } from '../../calc/kit.js';
 import { tx } from '../../../i18n/msg.js';
@@ -16,7 +17,9 @@ const COIN_TEXT = [x => tx`${x} тыс.`, x => tx`${x} млн`, x => tx`${x} м�
  * @property {(id: string) => number} [price]  Цена предмета в монетах (по умолчанию 0 — без цен). Ядро передаёт priceOf.
  * @property {(id: string) => number} [buyPrice]  Цена покупки сейчас (Instant Buy). Ядро передаёт buyPriceOf.
  * @property {(id: string) => (string|null|undefined)} [itemName]  Имя предмета по id (из neu.items).
- * @property {Object} [constants]  neu.constants (leveling, pets, misc, fairy_souls). Если нет — берутся встроенные копии.
+ * @property {Object} [constants]  neu.constants (leveling, pets, misc, fairy_souls). По умолчанию — загруженные сервером (neu.js): страница плана и советы
+ *   считают бой по одним числам. Не загружены — встроенные копии.
+ * @property {Map} [items]  neu.items, по умолчанию — тоже из neu.js
  * @property {Array<Object>} [moneyMethods]  Результат moneyMethods(member) из модуля prices.
  * @property {Object<string, number[]>} [collectionTiers]  id коллекции → пороги тиров (из /v2/resources/skyblock/collections).
  * @property {number} [now]  Метка времени (для тестов).
@@ -26,7 +29,7 @@ const COIN_TEXT = [x => tx`${x} тыс.`, x => tx`${x} млн`, x => tx`${x} м�
 
 /** Собирает контекст с безопасными значениями по умолчанию. */
 export function makeCtx(member, acc, gear, opts = {}) {
-  const c = opts.constants || {};
+  const c = opts.constants || neu.constants;
   const data = {
     petLevels: c.pets?.pet_levels || NEU_MIN.petLevels,
     petRarityOffset: c.pets?.pet_rarity_offset || NEU_MIN.petRarityOffset,
@@ -54,7 +57,7 @@ export function makeCtx(member, acc, gear, opts = {}) {
   // Всё, из чего игрок собирает боевой набор (Wardrobe, снаряжение, питомцы, оружие) — считается один раз, по требованию
   let kit;
   const getKit = () => {
-    if (kit === undefined) { try { kit = buildKit(member, { ...neuForCalc(c), items: opts.items }); } catch { kit = null; } }
+    if (kit === undefined) { try { kit = buildKit(member, { ...neuForCalc(c), items: opts.items || neu.items }); } catch { kit = null; } }
     return kit;
   };
   return {

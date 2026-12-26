@@ -8,13 +8,15 @@
  "Перки Essence Shop (Forbidden …)": "Essence Shop perks (Forbidden …)",
  "Bestiary, этапов: {0}": "Bestiary, milestones: {0}",
  "зелья и баффы": "potions and buffs",
- "сетовые бонусы брони": "armor set bonuses",
  "бонусы мэров": "mayor bonuses",
  "Booster Cookie и прочие временные эффекты": "Booster Cookie and other temporary effects",
  "перки Undead Essence (статы в данже)": "Undead Essence perks (dungeon stats)",
  "двойной Accessory Power данжевых аксессуаров": "double Accessory Power of dungeon accessories",
  "бонусы класса": "class bonuses",
  "Песни Melody's Harp": "Melody's Harp songs",
- "Перк питомца {0}: +{1}% к статам": "Pet perk {0}: +{1}% stats",
- "Power {0} (×{1} от {2} Accessory Power)": "Power {0} (×{1} from {2} Accessory Power)"
+ "Power {0} (×{1} от {2} Accessory Power)": "Power {0} (×{1} from {2} Accessory Power)",
+ "Перки питомца {0}": "{0} pet perks",
+ "Бонус {0}": "{0} bonus",
+ "бонусы сетов и питомцев с условием": "conditional set and pet bonuses",
+ "атрибуты": "attributes"
 }

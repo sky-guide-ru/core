@@ -3,11 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tuningPlan, tuningPlanLine } from '../src/calc/tuning-plan.js';
+import { buildKit } from '../src/calc/kit.js';
 import { TUNING_PER_POINT } from '../src/catalog/tuning.js';
 
 function kit({ hyp = false, extra = [], base = {} } = {}) {
   const w = { ...{ strength: 1536.18, crit_damage: 1605.86, crit_chance: 370.07, attack_speed: 41.78, health: 7790, defense: 2967.2, intelligence: 900 }, ...base };
-  const pet = { pet: { type: 'ENDER_DRAGON', active: true }, uid: 'p', label: 'Ender Dragon', stats: {}, boost: 0.1 };
+  const pet = { pet: { type: 'ENDER_DRAGON', active: true }, uid: 'p', label: 'Ender Dragon', stats: {}, fx: [{ name: 'Superior', boost: 10 }] };
   const weapons = [
     { id: 'TERMINATOR', name: 'Terminator', type: 'BOW', kind: 'bow', bow: { short: true, cooldown: 0.5, critDiv: 4, ender: true }, damage: 1390.6, stats: { strength: 429.45, crit_damage: 1042.95, crit_chance: 115.5, attack_speed: 61.6 }, enchants: { overload: 5 }, vs: {} },
     { id: 'GIANTS_SWORD', name: "Giant's Sword", type: 'SWORD', kind: 'melee', damage: 500, stats: { strength: 948.9, crit_damage: 286.3 }, enchants: {}, vs: {} },
@@ -19,7 +20,7 @@ function kit({ hyp = false, extra = [], base = {} } = {}) {
     base: Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v / 1.1])), combatLevel: 48,
     armors: [{ key: 'w5', slot: 5, label: 'Wardrobe 5', set: 'Necron', equipped: true, items: [], stats: {}, vs: {} }],
     equips: [{ key: 'none', slot: null, label: 'без снаряжения', items: [], stats: {} }],
-    pets: [pet, { pet: null, uid: null, label: 'без питомца', stats: {}, boost: 0 }],
+    pets: [pet, { pet: null, uid: null, label: 'без питомца', stats: {}, fx: [] }],
     weapons, saved: [], blocked: [],
   };
 }
@@ -57,6 +58,11 @@ test('Tuning: Archer — лук, Strength меньше Crit Damage → все о
 test('Tuning: Slayer-оружие (Katana) в раскладки не идёт, меч — по классу Berserk', () => {
   const p = tuningPlan(member('berserk'), kit());
   assert.ok(!p.weapons.some(w => w.id === 'ATOMSPLIT_KATANA'));
+  // Sting нет в лестницах, но игра сама зовёт его SLAYER SWORD
+  const lore = t => ['§7Damage: §c+900', `§6§lLEGENDARY ${t}`], own = t => buildKit({ inv: { inventory: [{ id: 'TEST_STING', name: 'Sting', lore: lore(t), enchants: {} }] } }).weapons[0];
+  assert.deepEqual([own('SLAYER SWORD').slayer, own('SWORD').slayer, own('SLAYER SWORD').kind], [true, undefined, 'melee']);
+  const sting = { ...own('SLAYER SWORD'), damage: 9000, vs: {} };
+  assert.equal(tuningPlan(member('berserk'), kit({ extra: [sting] })).weapons.find(w => w.kind === 'melee').id, 'GIANTS_SWORD');
   const sword = p.weapons.find(w => w.kind === 'melee');
   assert.equal(sword.id, 'GIANTS_SWORD');
   assert.equal(p.weapon, 'melee');

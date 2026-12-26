@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { weaponTypeBonus, armorVs, setName, buildKit, bestKit, kitText, bowProps, bowShotsPerSecond, fight } from '../src/calc/kit.js';
-import { slayerPlan } from '../src/calc/slayer-ready.js';
+import { weaponTypeBonus, wornGear, setName, buildKit, bestKit, kitText, bowProps, bowShotsPerSecond, fight } from '../src/calc/kit.js';
+import { slayerPlan, daggersFor, lateText, fightText } from '../src/calc/slayer-ready.js';
 import { SLAYER_BOSSES, slayerDamageRule } from '../src/calc/slayer-bosses.js';
 import { combatKitView } from '../src/calc/power.js';
 import { slayerRules } from '../src/advisor/lib/rules/combat.js';
@@ -46,11 +46,12 @@ function near(a, b, eps = 1e-9) { assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${
 
 test('сетовый бонус Final Destination и Bulwark — против Endermen', () => {
   const fd = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(s => ({ id: `FINAL_DESTINATION_${s}`, lore: ['§7Piece Bonus: Enderman Bulwark', '§7Kill Endermen to accumulate defense', '§7Piece Bonus: §a+120'] }));
-  const vs = armorVs(fd);
-  assert.equal(vs.ender.mult, 1);
-  assert.equal(vs.ender.stats.ferocity, 200);
-  assert.equal(vs.ender.stats.defense, 480);
-  assert.deepEqual(armorVs(fd.slice(0, 3)).ender.stats, { defense: 360 }, 'без полного сета — только Bulwark');
+  const bulwark = n => Array(n).fill({ name: 'Enderman Bulwark', vs: ['ender'], stats: { defense: 120 } });
+  const [any, full, ...pieces] = wornGear(fd).fx;
+  assert.deepEqual([any.name, any.vs, any.stats.strength], ['Vivacious Darkness', undefined, 30]);
+  assert.deepEqual([full.name, full.vs, full.add, full.stats.ferocity], ['Vivacious Darkness', ['ender'], 100, 200]);
+  assert.deepEqual(pieces, bulwark(4));
+  assert.deepEqual(wornGear(fd.slice(0, 3)).fx, bulwark(3), 'без полного сета — только Bulwark');
 });
 
 test('название сета по id частей, Wither вперемешку', () => {
@@ -97,7 +98,8 @@ test('тир с победами — «уже проходишь», провал
   assert.equal(p.tiers[0].verdict, 'proven', 'тиры ниже пройденного тоже');
   assert.ok(['hard', 'no'].includes(p.tiers[4].verdict));
   assert.equal(p.farm.tier, 4);
-  assert.ok(p.tiers[4].ratio.ttk > 1);
+  assert.ok(p.tiers[4].ttk > p.tiers[3].ttk, 'время боя — рядом с временем пройденного тира');
+  assert.deepEqual([p.tiers[4].ratio.vs, p.tiers[4].ratio.survive < 1], [4, true], 'живучесть сравнивается с пройденным T4');
 });
 
 test('таблица боссов: у каждого тира есть HP и урон', () => {
@@ -127,8 +129,83 @@ test('Blaze T2 без кинжала: расчёт с парой кинжало�
   assert.equal(p.tiers[1].verdict, 'no-weapon');
   assert.ok(p.tiers[1].hypo?.best, 'есть расчёт с кинжалом');
   assert.equal(p.tiers[1].hypo.pair.ids[0], 'FIREDUST_DAGGER');
-  assert.equal(p.tiers[2].hypo.pair.level, 4);
   assert.equal(p.tiers[1].hypo.best.armor.slot, 2, 'броня под кинжал — боевой сет');
+  // пара — ступени тира, но не выше своего уровня: в руки её иначе не взять
+  assert.deepEqual(p.tiers.slice(1).map(t => t.hypo.pair.level), [2, 2, 2], 'Blaze 0–3: только первая пара');
+  const none = () => false, has = (...ids) => id => ids.includes(id);
+  assert.deepEqual([5, 7].map(level => [2, 3, 4].map(T => daggersFor(T, none, level).pair.level)), [[2, 4, 4], [2, 4, 6]]);
+  // второй кинжал может быть любой ступени, а кинжал выше своего уровня не считается
+  assert.deepEqual(daggersFor(4, has('FIREDUST_DAGGER'), 7).need, ['HEARTMAW_DAGGER']);
+  assert.deepEqual(daggersFor(2, has('HEARTFIRE_DAGGER', 'MAWDUST_DAGGER'), 3).need, ['FIREDUST_DAGGER']);
+  assert.deepEqual(daggersFor(3, has('STARRED_X', 'BURSTFIRE_DAGGER', 'HEARTMAW_DAGGER'), 6).need, []);
+});
+
+test('время боя словами: секунды, минуты и срок босса', () => {
+  assert.deepEqual([12, 89, 95, 1500, 4000, Infinity].map(fightText), ['бой ~12 с', 'бой ~89 с', 'бой ~2 мин', 'бой ~25 мин', 'бой больше получаса', 'бой больше получаса']);
+  const late = (ttk, limit = 240) => lateText({ late: true, ttk, limit });
+  assert.deepEqual([late(287), late(300), late(900), late(5000, 180)],
+    ['бой ~4 мин 50 с, а босс исчезает через 4 мин', 'бой ~5 мин, а босс исчезает через 4 мин', 'бой ~15 мин, а босс исчезает через 4 мин', 'бой больше получаса, а босс исчезает через 3 мин']);
+  assert.equal(lateText({ late: false, ttk: 100, limit: 240 }), null);
+  assert.equal(lateText(null), null);
+});
+
+test('совет по слееру: тир, который не уложить в срок босса, не зовём «попробовать», хоть опыта и впятеро больше', () => {
+  const step = (weapon, wolf) => { const m = member({ slayers: { spider: { level: 7, kills: { 2: 9 } }, wolf: { level: 6, maxLevel: 9, name: 'Sven Packmaster', ru: 'Wolf', xp: 40000, xpForNext: 100000, ...wolf } } }); m.inv.inventory = [weapon]; const out = []; slayerRules(makeCtx(m, null, null, {}), s => out.push(s)); return out.find(s => s.id === 'slayer-wolf'); };
+  const slow = step(sword('WEAK_SWORD', 300), { kills: { 3: 10 }, attempts: { 3: 10 } });
+  assert.match(slow.title, /боссов T3$/);
+  assert.match(slow.why, / T4 даёт в 5 раз больше опыта за босса, но бой (~|больше).*, а босс исчезает через 4 мин\./);
+  assert.ok(slow.how.some(h => /^Для T4 не хватает: урон \(бой/.test(h)), slow.how.join(' | '));
+  assert.doesNotMatch(slow.why, /Попробуй|ещё не проходил/);
+  // Soulcry и бонус Final Destination игрок включает сам: без них расчёт не сойдётся
+  const katana = { ...sword('ATOMSPLIT_KATANA', 700), lore: ['§7Damage: §c+700', '§6Ability: Soulcry §e§lRIGHT CLICK', '§7Gain §c+400 Ferocity §7against Endermen', '§7for §a4s§7.', '§8Mana Cost: §3200', '§8Soulflow Cost: §32', '§8Cooldown: §a4s', '§6§lLEGENDARY SWORD'] };
+  const m = member({ slayers: { wolf: { level: 7, kills: { 4: 9 } }, enderman: { level: 6, maxLevel: 9, name: 'Voidgloom Seraph', ru: 'Enderman', xp: 40000, xpForNext: 100000, kills: { 1: 1 } } } });
+  m.inv.inventory = [katana]; const out = []; slayerRules(makeCtx(m, null, null, {}), s => out.push(s));
+  assert.ok(out.find(s => s.id === 'slayer-enderman').how.some(h => /^В бою включай сам: Soulcry: ПКМ раз в 4 с, это 200 маны и 2 Soulflow/.test(h)), out.map(s => s.how.join(' | ')).join('\n'));
+});
+
+test('срок босса: пройденный тир и даже одна победа значат, что игрок успевает', () => {
+  const run = (kills, attempts = kills) => { const m = member({ slayers: { spider: { level: 7, kills: { 2: 9 } }, wolf: { level: 7, kills, attempts } } }); return slayerPlan(m, 'wolf', buildKit(m, {}), [5, 25, 100, 500, 1500]).tiers; };
+  const [fresh, once, solid] = [{ 1: 9 }, { 1: 9, 2: 9, 3: 9, 4: 1 }, { 1: 9, 2: 9, 3: 9, 4: 9 }].map(k => run(k));
+  assert.ok(fresh[3].late && fresh[3].ttk > 240, 'без побед расчёт говорит: не успеть');
+  assert.deepEqual([once[3].late, once[3].ttk], [false, 240], 'победа есть — бой уложился в срок');
+  assert.deepEqual([solid[3].verdict, solid[3].late, solid[3].ttk], ['proven', false, 240]);
+  // T5 оценивается от пройденного T4: во столько же раз быстрее голого расчёта
+  near(solid[4].ttk, fresh[4].best.f.ttk * 240 / fresh[3].best.f.ttk, 1e-6);
+});
+
+test('Blaze: кинжалы, которых ещё нет, считаются с тем же, что вложено в своё оружие; без оружия в API — не считаются', () => {
+  const m = member({ slayers: { enderman: { level: 5, kills: { 3: 10 } }, blaze: { level: 3, kills: {} } } });
+  // Giant's Sword с книгами Potato (+20 Damage), Reforge (+50 Strength) и One For All (+500% Damage в лоре): One For All на кинжал не переносится
+  const own = { ...sword('GIANTS_SWORD', 3120, ['§7Strength: §c+150', '§7Crit Damage: §c+30%']), hpb: 10, enchants: { sharpness: 6 } };
+  m.inv.inventory = [own];
+  const items = new Map([['GIANTS_SWORD', sword('GIANTS_SWORD', 500, ['§7Strength: §c+100'])]]);
+  const [ashen, spirit] = slayerPlan(m, 'blaze', buildKit(m, { items }), [5, 25, 100, 500]).tiers[1].hypo.best.weapon.pair;
+  assert.deepEqual([ashen.damage, ashen.stats.strength, ashen.stats.crit_damage, ashen.enchants.sharpness], [90 + 20, 45 + 50, 15 + 30, 6]);
+  assert.deepEqual([spirit.damage, spirit.vs.infernal], [110, 0.5]);
+  const closed = { ...m, inv: { apiDisabled: true } };
+  assert.ok(slayerPlan(closed, 'blaze', buildKit(closed, {}), [5, 25, 100, 500]).tiers.every(t => !t.hypo));
+});
+
+test('план: Blaze T2 не потянуть и с парой кинжалов — сначала урон, пара потом; по силам — бери пару', () => {
+  const blaze = level => ({ level, maxLevel: 9, name: 'Inferno Demonlord', ru: 'Blaze', xp: 0, xpForNext: 1000, kills: { 1: 10 } });
+  const advice = (level, armor) => {
+    const m = member({ slayers: { enderman: { level: 7, maxLevel: 9, kills: { 3: 32, 4: 152 } }, blaze: blaze(level) } }), steps = [];
+    if (armor) m.inv.wardrobeSets[1].items = set('HOT_CRIMSON', armor);
+    slayerRules(makeCtx(m, null, null, { price: id => (/DAGGER/.test(id) ? 1e6 : 0) }), s => steps.push(s));
+    return steps.find(s => s.id === 'slayer-blaze');
+  };
+  assert.ok(advice(1).how.some(h => /T2 и с ними пока не потянуть: сначала подтяни урон, потом бери пару \(сейчас ~2 млн за оба\)/.test(h)));
+  const early = advice(3);
+  assert.match(early.title, /3 → 4: ~200 боссов T1$/);
+  assert.match(early.why, /T2 даёт в 5 раз больше опыта за босса, но и с парой кинжалов его пока не потянуть: не хватает урона\./);
+  assert.ok(early.how.includes('Для T2 сначала подтяни урон, потом бери Firedust Dagger и Twilight Dagger (сейчас ~2 млн)'), early.how.join('\n'));
+  const ready = advice(3, ['§7Health: §a+300', '§7Defense: §a+200', '§7Strength: §c+200', '§7Crit Damage: §c+200%', '§7Crit Chance: §c+20%']);
+  assert.match(ready.title, /^Возьми кинжалы/);
+  assert.equal(ready.cost, 2e6, 'цена пары, а не одного кинжала');
+  // первой пары мало, а открытая 6 уровнем тянет: советуем её
+  const better = advice(6);
+  assert.match(better.why, /Blaze Slayer 6.*Pyrochaos Dagger \(Ashen и Auric\) и Deathripper Dagger \(Spirit и Crystal\)/);
+  assert.ok(better.how.includes('С парой послабее T2 пока не потянуть'));
 });
 
 test('Blaze: победы на T4 засчитывают T2, даже если кинжалов не видно', () => {

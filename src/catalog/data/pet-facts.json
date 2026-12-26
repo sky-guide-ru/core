@@ -149,8 +149,29 @@
   "BEA": "Bea в Pet Care (Hub)",
   "ANGLER_MARVIN": "Angler Marvin в Fishing Outpost (Hub)"
  },
- "$combat": "Перки питомцев, которые меняют его статы (тексты NEU, 25.12.2026). «{0}», «{1}»… — номер числа перка в NEU petnums (otherNums): само число зависит от редкости и уровня. heldStats — % к Combat Stats от вещи на питомце; collection и perDigit — за каждую цифру числа в коллекции (не больше cap).",
+ "$combat": "Перки питомцев в бою (тексты NEU, 25.12.2026; вид прибавки — вики Damage_Calculation/Additive_Sources, у One With The Spider вид на вики не назван). {0}, {1}… — номер числа перка в NEU petnums (otherNums): само число зависит от редкости и уровня и берётся оттуда, поэтому перк, которого у редкости нет, не считается. Поля — как в armor-facts.json → combat; ещё: attacked — по мобам, которые бьют игрока; place — только на этом острове; undeadArmor — % к статам брони с пометкой «This item is Undead»; heldStats — % к Combat Stats от вещи на питомце; collection и perDigit — за каждую цифру числа в коллекции (не больше cap); bank — % за каждый миллион в банке кооператива; raise — выше потолок стата; byLevel — % урона по мобам этого уровня и выше ([уровень, %], действует последний подходящий). Не считаем условные: Apex Predator (Tiger), Close Combat (T-Rex), Long Neck (Giraffe), Sacred Strength (Griffin), Rekindle (Phoenix), Shoots a snowball (Snowman), Pack Leader (Wolf), Teleport Savvy (Enderman), Bulwark (Wisp), Death's Touch (Wither Skeleton), Bling Armor (Blaze).",
  "combat": {
+  "ENDER_DRAGON": [
+   {
+    "perk": "End Strike",
+    "vs": [
+     "ender"
+    ],
+    "add": "{0}"
+   },
+   {
+    "perk": "One With The Dragon",
+    "weapon": "ASPECT_OF_THE_DRAGON",
+    "stats": {
+     "damage": "{1}",
+     "strength": "{2}"
+    }
+   },
+   {
+    "perk": "Superior",
+    "boost": "{3}"
+   }
+  ],
   "GOLDEN_DRAGON": [
    {
     "perk": "Shining Scales",
@@ -159,6 +180,186 @@
     "perDigit": {
      "strength": 15
     }
+   },
+   {
+    "perk": "Dragon's Greed",
+    "derive": [
+     {
+      "to": "strength",
+      "by": "magic_find",
+      "per": 5,
+      "gain": "{1}",
+      "max": "{2}",
+      "pct": true
+     }
+    ]
+   },
+   {
+    "perk": "Legendary Treasure",
+    "bank": "{3}",
+    "max": "{4}"
+   }
+  ],
+  "LION": [
+   {
+    "perk": "Primal Force",
+    "stats": {
+     "damage": "{0}",
+     "strength": "{1}"
+    }
+   },
+   {
+    "perk": "King of the Jungle",
+    "attacked": true,
+    "add": "{3}"
+   }
+  ],
+  "ZOMBIE": [
+   {
+    "perk": "Bite Shield",
+    "vs": [
+     "undead"
+    ],
+    "taken": "{0}"
+   },
+   {
+    "perk": "Rotten Blade",
+    "vs": [
+     "undead"
+    ],
+    "add": "{1}"
+   },
+   {
+    "perk": "Living Dead",
+    "undeadArmor": "{2}"
+   }
+  ],
+  "SPIDER": [
+   {
+    "perk": "One With The Spider",
+    "vs": [
+     "arthropod"
+    ],
+    "add": "{0}"
+   }
+  ],
+  "WITHER_SKELETON": [
+   {
+    "perk": "Stronger Bones",
+    "vs": [
+     "skeletal"
+    ],
+    "taken": "{0}"
+   },
+   {
+    "perk": "Wither Blood",
+    "vs": [
+     "wither"
+    ],
+    "add": "{1}"
+   }
+  ],
+  "SKELETON": [
+   {
+    "perk": "Bone Arrows",
+    "with": "bow",
+    "add": "{0}"
+   },
+   {
+    "perk": "Combo",
+    "with": "bow",
+    "stacks": "{1}",
+    "stats": {
+     "strength": 3
+    }
+   }
+  ],
+  "TIGER": [
+   {
+    "perk": "Merciless Swipe",
+    "pct": {
+     "ferocity": "{0}"
+    }
+   }
+  ],
+  "ENDERMAN": [
+   {
+    "perk": "Enderian",
+    "vs": [
+     "ender"
+    ],
+    "taken": "{0}"
+   }
+  ],
+  "WOLF": [
+   {
+    "perk": "Alpha Dog",
+    "vs": [
+     "animal"
+    ],
+    "taken": "{0}"
+   }
+  ],
+  "SNOWMAN": [
+   {
+    "perk": "Blizzard",
+    "taken": "{1}"
+   },
+   {
+    "perk": "Frostbite",
+    "taken": "{2}"
+   }
+  ],
+  "TURTLE": [
+   {
+    "perk": "Turtle Tactics",
+    "pct": {
+     "defense": "{0}"
+    }
+   }
+  ],
+  "BLUE_WHALE": [
+   {
+    "perk": "Archimedes",
+    "pct": {
+     "health": "{2}"
+    }
+   },
+   {
+    "perk": "Bulk",
+    "derive": [
+     {
+      "to": "defense",
+      "by": "health",
+      "per": {
+       "RARE": 30,
+       "EPIC": 25,
+       "LEGENDARY": 20
+      },
+      "gain": "{1}"
+     }
+    ]
+   }
+  ],
+  "ANKYLOSAURUS": [
+   {
+    "perk": "Armored Tank",
+    "derive": [
+     {
+      "to": "strength",
+      "by": "defense",
+      "per": 100,
+      "gain": "{0}",
+      "max": 500
+     }
+    ]
+   }
+  ],
+  "BLAZE": [
+   {
+    "perk": "Nether Embodiment",
+    "place": "crimson_isle",
+    "boost": "{0}"
    }
   ],
   "TYRANNOSAURUS": [
@@ -166,9 +367,42 @@
     "perk": "Tyrant",
     "heldStats": "{2}"
    }
+  ],
+  "PIGMAN": [
+   {
+    "perk": "Pork Master",
+    "weapon": "PIGMAN_SWORD",
+    "stats": {
+     "damage": "{1}",
+     "strength": "{2}"
+    }
+   },
+   {
+    "perk": "Giant Slayer",
+    "byLevel": {
+     "LEGENDARY": [
+      [
+       50,
+       50
+      ],
+      [
+       100,
+       75
+      ]
+     ]
+    }
+   }
+  ],
+  "BLACK_CAT": [
+   {
+    "perk": "Hunter",
+    "raise": {
+     "speed": "{2}"
+    }
+   }
   ]
  },
- "$heldItems": "Вещь на питомце: stats — статы игроку, pct — % к этому стату самого питомца, all — % ко всем статам питомца (тексты NEU, 25.12.2026). Tier Boost (редкость выше) — lib/pet-lore.js, petTier. Не считаем: Reaper Gem (8 Ferocity на 5 с после убийства), Unalloyed Speed (потолок Speed +50), Fortune и Mining Speed.",
+ "$heldItems": "Вещь на питомце: stats — статы игроку, pct — % к этому стату самого питомца, all — % ко всем статам питомца, raise — выше потолок стата игрока (тексты NEU, 25.12.2026). Tier Boost (редкость выше) — lib/pet-lore.js, petTier; Reaper Gem (8 Ferocity на 5 с после убийства) в бою с одним боссом не работает.",
  "heldItems": {
   "ANTIQUE_REMEDIES": {
    "pct": {
@@ -257,6 +491,11 @@
   "PET_ITEM_TEXTBOOK": {
    "pct": {
     "intelligence": 100
+   }
+  },
+  "UNALLOYED_SPEED": {
+   "raise": {
+    "speed": 50
    }
   },
   "MAGIC_FOR_PETS": {

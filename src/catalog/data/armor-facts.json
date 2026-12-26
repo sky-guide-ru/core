@@ -680,5 +680,441 @@
    "TERMINATOR": 1000
   },
   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Berserk_Guide, https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide (intro: around 300 between Floors 1-3, 550 by Floors 5 and 6, 700 by Floor 7, 950 by Master Mode F3, 1200 by Master Mode F5, and at least 1500 by Master Mode F7; Berserk Guide: Terminator in Floor VII — at least 1000), https://hypixelskyblock.minecraft.wiki/w/Tutorial:Archer_Guide (Juju Shortbow should only be used if the player has +450 Magical Power), checked 2026-12-25"
+ },
+ "combat": {
+  "_about": "Бонусы сетов и частей в бою, которых нет в строках статов вещи (тексты NEU и вики). Читает catalog/combat-effects.js. set — сет по id его частей (SUPERIOR_DRAGON_HELMET…), need — сколько частей нужно, perPiece — прибавка за каждую часть (с from частей); ids — конкретные вещи (all — нужны все сразу). vs — только по мобам этого типа (slayer — боссы и мини-боссы Slayer): статы с vs проценты не растят (вики, Stats). with — melee или bow, weapon — только с этим оружием. stats — статы (damage — к Damage оружия), pct — % к своему стату, boost — % ко всем боевым статам, add — % урона в общую сумму с чарами, times — отдельный множитель урона, others — множитель урона по остальным мобам, taken — на сколько % меньше входящий урон, every — раз в столько ударов (в расчёт идёт среднее), share — какую долю времени действует. use — что для этого делает игрок (гайд и совет показывают строкой «Включай сам»). half — стат делится пополам, cap — потолок стата, derive — стат из другого стата: gain за каждые per, не больше max (pct — прибавка в процентах). petStats — % к базовым статам этого питомца. Не считаем: лечение при ударе (Mastiff, Wolfhound), Bone Shield, две лишние стрелы Terror, бонусы ниже определённого Health, Defense от Werewolf Armor и Scoville Belt, Vanquisher Set и Rampart Armor на Crimson Isle, Ender Armor и Dragonfade Cloak на The End, Vengeful Monarch Necklace, Demonslayer Gauntlet, предел Attack Speed у Thermodynamic Armor, Crown of Avarice, пояса Dojo, Tuxedo и Berserker Armor (режут Health).",
+  "effects": [
+   {
+    "name": "Vivacious Darkness",
+    "set": "FINAL_DESTINATION",
+    "need": 4,
+    "stats": {
+     "strength": 30,
+     "attack_speed": 20,
+     "speed": 10
+    },
+    "pct": {
+     "intelligence": 25
+    },
+    "fight": true,
+    "src": "while sneaking in combat, costs 2 Soulflow per 5s; https://hypixelskyblock.minecraft.wiki/w/Final_Destination_Armor, checked 2026-12-25",
+    "use": "Final Destination: крадись в бою, это 2 Soulflow за 5 с"
+   },
+   {
+    "name": "Vivacious Darkness",
+    "set": "FINAL_DESTINATION",
+    "need": 4,
+    "vs": [
+     "ender"
+    ],
+    "add": 100,
+    "stats": {
+     "ferocity": 200
+    },
+    "src": "while sneaking in combat, costs 2 Soulflow per 5s; https://hypixelskyblock.minecraft.wiki/w/Final_Destination_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
+   },
+   {
+    "name": "Trolling The Reaper",
+    "set": "REAPER",
+    "need": 3,
+    "vs": [
+     "undead"
+    ],
+    "add": 100,
+    "others": 0.01,
+    "stats": {
+     "defense": 100
+    },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Reaper_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Multiplicative_Sources, checked 2026-12-25"
+   },
+   {
+    "name": "Enrage",
+    "set": "REAPER",
+    "need": 3,
+    "share": 0.24,
+    "stats": {
+     "damage": 100,
+     "strength": 100,
+     "speed": 100
+    },
+    "src": "6s out of every 25s cooldown; https://hypixelskyblock.minecraft.wiki/w/Reaper_Armor, checked 2026-12-25",
+    "use": "Reaper Armor: присядь раз в 25 с, Enrage действует 6 с"
+   },
+   {
+    "name": "Trolling The Reaper",
+    "set": "REVENANT",
+    "need": 3,
+    "vs": [
+     "undead"
+    ],
+    "stats": {
+     "defense": 100
+    },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Revenant_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Octodexterity",
+    "set": "TARANTULA",
+    "need": 4,
+    "add": 100,
+    "every": 4,
+    "src": "text of the item; the wiki measured +200 instead of +100 in October 2026 and calls it a possible bug; https://hypixelskyblock.minecraft.wiki/w/Tarantula_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
+   },
+   {
+    "name": "Octodexterity",
+    "set": "PRIMORDIAL",
+    "from": 2,
+    "perPiece": true,
+    "add": 50,
+    "every": 3,
+    "src": "the bonus stacks per piece, up to 200 with 4 pieces (Additive Sources says 150 and asks to confirm); from how many pieces it starts is not stated; https://hypixelskyblock.minecraft.wiki/w/Primordial_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Radioactive",
+    "ids": [
+     "TARANTULA_HELMET"
+    ],
+    "derive": [
+     {
+      "to": "crit_damage",
+      "by": "strength",
+      "per": 10,
+      "gain": 1,
+      "max": 100
+     }
+    ],
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Radioactive",
+    "ids": [
+     "PRIMORDIAL_HELMET"
+    ],
+    "derive": [
+     {
+      "to": "crit_damage",
+      "by": "strength",
+      "per": 10,
+      "gain": 1.5,
+      "max": 150
+     }
+    ],
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Primordial_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Brood",
+    "ids": [
+     "TARANTULA_LEGGINGS"
+    ],
+    "petStats": {
+     "TARANTULA": 50
+    },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Brood",
+    "ids": [
+     "PRIMORDIAL_LEGGINGS"
+    ],
+    "petStats": {
+     "TARANTULA": 100
+    },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Primordial_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Absolute Unit",
+    "ids": [
+     "HELMET_OF_THE_PACK",
+     "CHESTPLATE_OF_THE_PACK",
+     "LEGGINGS_OF_THE_PACK",
+     "BOOTS_OF_THE_PACK"
+    ],
+    "all": true,
+    "cap": {
+     "defense": 200
+    },
+    "derive": [
+     {
+      "to": "crit_damage",
+      "by": "defense",
+      "per": 2,
+      "gain": 1
+     },
+     {
+      "to": "health",
+      "by": "crit_damage",
+      "per": 25,
+      "gain": 0.5,
+      "max": 20,
+      "pct": true
+     }
+    ],
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Armor_of_the_Pack, checked 2026-12-25"
+   },
+   {
+    "name": "Bite Proof",
+    "ids": [
+     "HELMET_OF_THE_PACK",
+     "CHESTPLATE_OF_THE_PACK",
+     "LEGGINGS_OF_THE_PACK",
+     "BOOTS_OF_THE_PACK"
+    ],
+    "all": true,
+    "vs": [
+     "animal"
+    ],
+    "taken": 5,
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Armor_of_the_Pack, checked 2026-12-25"
+   },
+   {
+    "name": "Absolute Unit",
+    "set": "MASTIFF",
+    "need": 4,
+    "cap": {
+     "defense": 300
+    },
+    "derive": [
+     {
+      "to": "crit_damage",
+      "by": "defense",
+      "per": 2,
+      "gain": 1
+     },
+     {
+      "to": "health",
+      "by": "crit_damage",
+      "per": 20,
+      "gain": 1,
+      "max": 40,
+      "pct": true
+     }
+    ],
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Mastiff_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Bite Proof",
+    "set": "MASTIFF",
+    "need": 4,
+    "vs": [
+     "animal"
+    ],
+    "taken": 10,
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Mastiff_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Absolute Unit",
+    "set": "WOLFHOUND",
+    "need": 4,
+    "cap": {
+     "defense": 400
+    },
+    "derive": [
+     {
+      "to": "crit_damage",
+      "by": "defense",
+      "per": 2,
+      "gain": 1
+     },
+     {
+      "to": "health",
+      "by": "crit_damage",
+      "per": 20,
+      "gain": 1,
+      "max": 50,
+      "pct": true
+     }
+    ],
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Wolfhound_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Bite Proof",
+    "set": "WOLFHOUND",
+    "need": 4,
+    "vs": [
+     "animal"
+    ],
+    "taken": 15,
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Wolfhound_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Superior Blood",
+    "set": "SUPERIOR_DRAGON",
+    "need": 4,
+    "boost": 5,
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Superior_Dragon_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Strong Blood",
+    "set": "STRONG_DRAGON",
+    "need": 4,
+    "weapon": "ASPECT_OF_THE_END",
+    "stats": {
+     "damage": 75
+    },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Strong_Dragon_Armor, checked 2026-12-25"
+   },
+   {
+    "name": "Maxor's Armor",
+    "set": "SPEED_WITHER",
+    "from": 1,
+    "perPiece": true,
+    "with": "bow",
+    "add": 5,
+    "src": "arrow damage per piece; https://hypixelskyblock.minecraft.wiki/w/Maxor%27s_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
+   },
+   {
+    "name": "Monster Hunter",
+    "ids": [
+     "SKELETON_HELMET",
+     "GUARDIAN_CHESTPLATE",
+     "CREEPER_LEGGINGS",
+     "SPIDER_BOOTS"
+    ],
+    "all": true,
+    "times": 1.25,
+    "taken": 25,
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Monster_Hunter_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Multiplicative_Sources, checked 2026-12-25"
+   },
+   {
+    "name": "Monster Raider",
+    "ids": [
+     "SKELETON_HELMET",
+     "GUARDIAN_CHESTPLATE",
+     "CREEPER_LEGGINGS",
+     "TARANTULA_BOOTS"
+    ],
+    "all": true,
+    "times": 1.35,
+    "taken": 35,
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Monster_Raider_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Multiplicative_Sources, checked 2026-12-25"
+   },
+   {
+    "name": "Brute Force",
+    "ids": [
+     "WARDEN_HELMET"
+    ],
+    "half": "speed",
+    "derive": [
+     {
+      "to": "damage_add",
+      "by": "speed",
+      "per": 25,
+      "gain": 20
+     }
+    ],
+    "add": 1,
+    "src": "the Speed cap applies before halving; https://hypixelskyblock.minecraft.wiki/w/Warden_Helmet, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
+   },
+   {
+    "name": "Unending Destruction",
+    "ids": [
+     "DESTRUCTION_CLOAK"
+    ],
+    "vs": [
+     "slayer"
+    ],
+    "times": 1.025,
+    "src": "the text says «Deal N times damage», the wiki does not say whether it is additive; https://hypixelskyblock.minecraft.wiki/w/Destruction_Cloak, checked 2026-12-25"
+   },
+   {
+    "name": "Unrelenting Destruction",
+    "ids": [
+     "ANNIHILATION_CLOAK"
+    ],
+    "vs": [
+     "slayer"
+    ],
+    "times": 1.05,
+    "src": "the text says «Deal N times damage», the wiki does not say whether it is additive; https://hypixelskyblock.minecraft.wiki/w/Annihilation_Cloak, checked 2026-12-25"
+   }
+  ],
+  "_stacks": "Стаки сетов Kuudra: копятся ударами (Dominus — ближний бой, Hydra Strike — стрелы), до max; в долгом бою держатся полные. each — прибавка одного стака по тиру сета (тир — младший из надетых); у Terror урон стака зависит от числа частей: [2, 3, 4]. swipe — взмах Crimson при полных стаках, за одну часть сверх первой: каждый удар бьёт ещё раз, как прибавка к общей сумме в % (Swipe Strength × 100; у набора из 2, 3 и 4 частей — один, два и три таких шага); на Ferocity не срабатывает. Первый взмах по врагу бьёт вдвое — это не считаем.",
+  "stacks": {
+   "CRIMSON": {
+    "name": "Dominus",
+    "max": 10,
+    "with": "melee",
+    "each": {
+     "basic": {
+      "stats": {
+       "swing_range": 0.05
+      },
+      "swipe": 50
+     },
+     "hot": {
+      "stats": {
+       "swing_range": 0.1
+      },
+      "swipe": 62.5
+     },
+     "burning": {
+      "stats": {
+       "swing_range": 0.1,
+       "ferocity": 1
+      },
+      "swipe": 75
+     },
+     "fiery": {
+      "stats": {
+       "swing_range": 0.1,
+       "ferocity": 2
+      },
+      "swipe": 87.5
+     },
+     "infernal": {
+      "stats": {
+       "swing_range": 0.1,
+       "ferocity": 2
+      },
+      "add": 10,
+      "swipe": 100
+     }
+    },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Crimson_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
+   },
+   "TERROR": {
+    "name": "Hydra Strike",
+    "max": 10,
+    "with": "bow",
+    "each": {
+     "basic": {
+      "add": [
+       2,
+       4,
+       6
+      ]
+     },
+     "hot": {
+      "add": [
+       2.75,
+       5.5,
+       8.25
+      ]
+     },
+     "burning": {
+      "add": [
+       3.5,
+       7,
+       10.5
+      ]
+     },
+     "fiery": {
+      "add": [
+       4.25,
+       8.5,
+       12.75
+      ]
+     },
+     "infernal": {
+      "add": [
+       5,
+       10,
+       15
+      ]
+     }
+    },
+    "src": "https://hypixelskyblock.minecraft.wiki/w/Terror_Armor, https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation/Additive_Sources, checked 2026-12-25"
+   }
+  }
  }
 }

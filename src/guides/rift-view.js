@@ -3,6 +3,7 @@
 import { tx } from '../../i18n/msg.js';
 import { num, plural, fmtCoins } from './combat/util.js';
 import { card, nameOf, noMarket } from './catalog-kit.js';
+import { tierNeeds } from '../calc/slayer-bosses.js';
 import { riftSlotOptions, riftWeapons, riftSellable, riftItemStats, RIFT_SLOTS, RIFT_BASE_HEARTS, RIFT_BASE_TIME } from '../rift/gear.js';
 
 export const clock = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.round(Math.max(0, s) % 60)).padStart(2, '0')}`;
@@ -147,7 +148,6 @@ export function riftGearView(ctx, L, { focus = 'time' } = {}) {
 
 // Coagulation: сколько Hearts в секунду босс снимает с того, кто его вызвал (вики, Riftstalker Bloodfiend)
 const DRAIN = [0.5, 1, 1, 1, 1.5];
-const TIER_COMBAT = { 4: 15, 5: 25 };
 const REF_WEAPON = ['SILVER_LACED_KARAMBIT', 'SILVER_LACED_KARAMBIT', 'SILVER_LACED_KARAMBIT', 'SILVER_LACED_KARAMBIT', 'SILVERTWIST_KARAMBIT'];
 
 /**
@@ -166,7 +166,7 @@ export function vampireFightView(ctx, L, { hp, kills = {}, top = 0, combat = 0 }
     const stake = guest ? T >= 2 : !!L.finisher;
     const hits = dmg > 0 ? Math.ceil(h * (stake ? 0.8 : 1) / dmg) : 0;
     const hearts = guest ? RIFT_BASE_HEARTS : L.stats.hearts;
-    const needCombat = TIER_COMBAT[T] || 0;
+    const needCombat = tierNeeds('vampire', T).combat;
     const locked = !guest && !k && (T > top + 1 || combat < needCombat);
     const chip = guest ? null : k ? { text: tx`побед ${num(k)}`, tone: 'good' } : locked ? { text: tx`закрыт`, tone: 'muted' } : !dmg ? { text: tx`нужно оружие Rift`, tone: 'bad' } : { text: tx`следующий`, tone: 'warn' };
     const heal = guest ? '' : [L.melon ? tx`${nameOf(cat, L.melon.id)}: ${L.melon.heal} Hearts за 50 Mana` : '', L.weapon && /KARAMBIT/.test(L.weapon.id) ? tx`Karambit: 0,5 Hearts за удар` : ''].filter(Boolean).join('; ');

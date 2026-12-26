@@ -859,5 +859,264 @@
         "cayenne"
       ]
     }
+  },
+  "_damage": "Сколько урона даёт чара по уровням (вики Damage_Calculation/Additive_Sources и страницы чар, сверено 25.12.2026 с текстами книг NEU). Ключ — id чары в игре (arcane — это Woodsplitter). add — % в общую сумму с Combat и другими чарами; with — только в ближнем бою (melee) или стрелами (bow); vs — только по мобам этого типа (нет — по всем). per и max — % за единицу и потолок, by — что считаем: above — на сколько % Health цели больше Health игрока, defense — каждые 100 Defense цели, missing и left — % потерянного и оставшегося Health цели (в среднем за бой по 50). proc и every — молния раз в every ударов на столько % от удара. ferocity — на сколько % в долгом бою растёт своя Ferocity (Fatal Tempo набирает потолок за 4–20 ударов и держит 3 с; Ferocity против одного типа мобов не растит). Не считаем: First Strike и Triple-Strike (только первые удары), Venomous и Fire Aspect (урон во времени), Combo, Swarm, Snipe, Habanero Tactics (складывается ли по частям — не проверено), Inferno, Overload, Duplex, Rend, Soul Eater, Legion, Chimera (попадают ли её статы в строки вещи — не проверено), Refrigerate, Last Stand, Lethality, Counter-Strike. Critical, Vicious и другие чары со статом уже входят в строки статов вещи. Книги Sharpness VI и VII в NEU подписаны 45 и 65: это старые числа, на вики 40 и 50.",
+  "damage": {
+    "sharpness": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40,
+        50
+      ],
+      "with": "melee"
+    },
+    "power": {
+      "add": [
+        8,
+        16,
+        24,
+        32,
+        40,
+        50,
+        65
+      ],
+      "with": "bow"
+    },
+    "smite": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40,
+        50
+      ],
+      "vs": [
+        "undead",
+        "wither",
+        "skeletal"
+      ]
+    },
+    "bane_of_arthropods": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40,
+        50
+      ],
+      "vs": [
+        "arthropod"
+      ]
+    },
+    "ender_slayer": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40,
+        50
+      ],
+      "vs": [
+        "ender"
+      ]
+    },
+    "cubism": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40
+      ],
+      "vs": [
+        "cubic"
+      ]
+    },
+    "dragon_hunter": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40
+      ],
+      "vs": [
+        "airborne"
+      ]
+    },
+    "arcane": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40
+      ],
+      "vs": [
+        "woodland"
+      ]
+    },
+    "impaling": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30
+      ],
+      "vs": [
+        "aquatic"
+      ]
+    },
+    "smoldering": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40
+      ],
+      "vs": [
+        "infernal"
+      ]
+    },
+    "butcher": {
+      "add": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40,
+        50
+      ],
+      "vs": [
+        "animal"
+      ]
+    },
+    "magmarizer": {
+      "add": [
+        10,
+        20,
+        30,
+        40,
+        60,
+        80
+      ],
+      "vs": [
+        "magmatic"
+      ]
+    },
+    "giant_killer": {
+      "per": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.6,
+        0.9,
+        1.2
+      ],
+      "max": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        45,
+        65
+      ],
+      "by": "above"
+    },
+    "titan_killer": {
+      "per": [
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        20
+      ],
+      "max": [
+        6,
+        12,
+        18,
+        24,
+        40,
+        60,
+        80
+      ],
+      "by": "defense"
+    },
+    "execute": {
+      "per": [
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1,
+        1.25
+      ],
+      "by": "missing"
+    },
+    "prosecute": {
+      "per": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.7,
+        1
+      ],
+      "by": "left"
+    },
+    "thunderlord": {
+      "proc": [
+        8,
+        16,
+        24,
+        32,
+        40,
+        50,
+        60
+      ],
+      "every": 3
+    },
+    "thunderbolt": {
+      "proc": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        25,
+        30
+      ],
+      "every": 3
+    },
+    "ultimate_one_for_all": {
+      "add": [
+        500
+      ],
+      "with": "melee"
+    },
+    "ultimate_fatal_tempo": {
+      "ferocity": 200
+    }
   }
 }

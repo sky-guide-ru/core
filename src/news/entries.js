@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-26-slayer-damage', date: '2026-12-26', kind: 'fix', title: 'Гайды Slayer: урон считается точнее',
+    items: [
+      'Исправлена ошибка: бонусы оружия, сета и питомца против босса занижались или терялись.',
+      '[Что надеть](guides/slayer-zombie#wear): оружие и сет под каждого босса, у Inferno Demonlord — пара кинжалов.',
+      'Видно, хватит ли времени: Revenant и Tarantula исчезают через 3 минуты, Sven и Voidgloom — через 4.',
+    ],
+  },
+  {
     id: '2026-12-25-ironman-armor', date: '2026-12-25', kind: 'better', title: 'Ironman: броня, которую можно добыть',
     items: [
       'Танку вместо Old Dragon Armor [план](roadmap) советует Holy Dragon Armor: её фрагменты падают в Catacombs.',

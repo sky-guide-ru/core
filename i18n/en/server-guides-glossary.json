@@ -128,10 +128,6 @@
  "аттюнмент": "attunement",
  "аттюнмента": "attunement",
  "аттюнментом": "attunement",
- "Hellion Shield и аттюнмент": "Hellion Shield and attunement",
- "С T2 у Inferno Demonlord щит одного из четырёх цветов (Ashen, Spirit, Crystal, Auric). Урон режется на 99%, если аттюнмент кинжала не совпадает. Щит меняется каждые 8 ударов.": "From T2 the Inferno Demonlord has a shield in one of four colors (Ashen, Spirit, Crystal, Auric). Damage is cut by 99% if the dagger's attunement doesn't match. The shield changes every 8 hits.",
- "Держи в руке кинжал блейз-слеера (Firedust/Twilight и выше).": "Hold a Blaze Slayer dagger (Firedust/Twilight and up).",
- "Смотри на цвет щита и ПКМ кинжалом, пока цвет аттюнмента не совпадёт.": "Watch the shield color and right-click the dagger until the attunement color matches.",
  "Уровень слеера растёт за убитых боссов этого вида (квесты у Maddox the Slayer). Уровни открывают рецепты, Batphone, новые тиры и дают постоянные статы. «Wolf Slayer 3» — это 3 уровень слеера волков (Sven Packmaster).": "Slayer level grows with kills of that boss type (quests from Maddox the Slayer). Levels unlock recipes, the Batphone, new tiers and give permanent stats. \"Wolf Slayer 3\" means wolf slayer level 3 (Sven Packmaster).",
  "опыт слеера": "Slayer XP",
  "опыта слеера": "Slayer XP",
@@ -355,5 +351,9 @@
  "Материал для звёзд на Dungeons- и Kuudra-предметах и для превращения обычной вещи в Dungeon item. Виды: Wither, Undead, Dragon, Gold, Diamond, Ice, Spider, Crimson. Падает из сундуков данжа и Kuudra, ещё её дают при разборе (salvage) предметов.": "The material for stars on dungeon and Kuudra items and for converting a regular item into a Dungeon item. Types: Wither, Undead, Dragon, Gold, Diamond, Ice, Spider, Crimson. Drops from dungeon and Kuudra chests, and also from salvaging items.",
  "Звёзды и превращение в Dungeon item — у Malik в Dungeon Hub, меню Essence Crafting.": "Stars and Dungeon item conversion: at Malik in the Dungeon Hub, the Essence Crafting menu.",
  "Что и сколько стоит, показывает кнопка Essence Guide в том же меню.": "The Essence Guide button in the same menu shows what everything costs.",
- "Хаб данжей: вход в Catacombs, Party Finder, Malik (звёзды и превращение в Dungeon item) и магазины эссенции.": "The dungeon hub: the Catacombs entrance, Party Finder, Malik (stars and Dungeon item conversion) and essence shops."
+ "Хаб данжей: вход в Catacombs, Party Finder, Malik (звёзды и превращение в Dungeon item) и магазины эссенции.": "The dungeon hub: the Catacombs entrance, Party Finder, Malik (stars and Dungeon item conversion) and essence shops.",
+ "Hellion Shield и Attunement": "Hellion Shield and Attunement",
+ "С T2 у Inferno Demonlord щит одного из четырёх цветов (Ashen, Spirit, Crystal, Auric). Урон режется на 99%, если Attunement кинжала не совпадает. Щит меняется каждые 8 ударов.": "From T2 Inferno Demonlord has a shield of one of four colors (Ashen, Spirit, Crystal, Auric). Damage is cut by 99% if the dagger's Attunement does not match. The shield changes every 8 hits.",
+ "Возьми пару кинжалов Blaze Slayer: Firedust закрывает Ashen и Auric, Twilight — Spirit и Crystal.": "Bring a pair of Blaze Slayer daggers: Firedust covers Ashen and Auric, Twilight covers Spirit and Crystal.",
+ "Смотри на цвет щита и ПКМ кинжалом, пока цвет Attunement не совпадёт.": "Watch the shield color and right-click with the dagger until the Attunement color matches."
 }
