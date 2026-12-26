@@ -204,7 +204,7 @@ export const OWN_SOURCES = new Set(['craft', 'forge', 'npc_shop', 'trade', 'drop
 export function sourcesFor(id0, cat, gameMode, seen = new Set()) {
   const m = profileMode(gameMode);
   const id = catKey(id0, cat);
-  const card = cat.items[id];
+  const card = cat?.items?.[id]; // справочник ещё не загружен — способов не знаем
   if (!card) return { mode: m.id, market: m.market, sources: [], closed: 0, unsure: 0, obtainable: false };
   // modes у способа — только эти режимы (дроп мобов Stranded: modes ['island'])
   const own = (card.sources || []).map(sid => cat.sources[sid]).filter(s => s && (m.market || OWN_SOURCES.has(s.kind)) && (!s.modes || s.modes.includes(m.id)));
