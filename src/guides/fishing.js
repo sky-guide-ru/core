@@ -9,7 +9,7 @@ import {
 import { PET_ITEMS } from './taming.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
-import { lc } from './gathering-util.js';
+import { lc, ladderStep } from './gathering-util.js';
 import { ladderNext } from '../advisor/lib/rules/gear.js';
 import { sellerOpen } from '../plan/feasible.js';
 import { placeClosed } from '../catalog/modes.js';
@@ -177,7 +177,7 @@ export default {
     }
     // Удочки и броня — те же шаги, что в «Что делать»: по своим вещам, требованиям и деньгам. Лавовая удочка — без цены «копить»: на Hellfire Rod
     // идут Inferno Rod и 80 Gold Magmafish (справочник), их ловят сами
-    const gearStep = (g, o) => { const s = g.ok && g.step; if (s) next.push({ title: s.title, why: tx`${s.why}${s.way ? tx` ${s.way}.` : ''}`, item: s.items[0], cost: costOf(g, []), named: true, ...o }); };
+    const gearStep = (g, o) => { const s = ladderStep(ctx, g); if (s) next.push({ ...s, ...o }); };
     gearStep(gear.lava, { track: 'lava', priority: 85, cost: 0 });
     gearStep(gear.water, { track: 'water', priority: 82 });
     gearStep(gear.armor, { priority: 80 });

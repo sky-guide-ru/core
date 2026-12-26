@@ -25,7 +25,7 @@ import { darkAuctionOf } from '../catalog/auctions.js';
 import { ownedPool, takeOwned } from '../lib/owned.js';
 import { gemCrystal, crystalFound } from '../guides/crystals.js';
 import { npcEvent, waitText } from '../lib/npc-fixes.js';
-import { offerTerms } from '../catalog/shops.js';
+import { offerTerms, shopCost } from '../catalog/shops.js';
 import { eventWindow } from '../calendar/events.js';
 import { buildArmorSet } from './armor-set.js';
 import { chestNote, BOSS_FLOOR } from '../catalog/sources/neu.js';
@@ -94,7 +94,7 @@ export function indexNeu(items) {
       else if (r.type === 'forge') push(idx.forge, r.overrideOutputId || it.id, { inputs: (r.inputs || []).map(parseCount), duration: r.duration || 0, count: r.count || 1, crafttext: it.crafttext });
       else if (r.type === 'npc_shop') {
         const res = parseCount(r.result);
-        push(idx.npc, res.id, { npc: it.id, count: res.count || 1, cost: (r.cost || []).map(parseCount) });
+        push(idx.npc, res.id, { npc: it.id, count: res.count || 1, cost: shopCost(res.id, it.id, (r.cost || []).map(parseCount)) });
       } else if (r.type === 'drops') {
         for (const d of [...(r.drops || []), ...(r.drops || []).flatMap(x => x.alternatives || [])]) {
           const did = parseCount(d.id).id;
@@ -618,7 +618,10 @@ function katPlan(input, idx, ctx, target, pay) {
     const x = ladder[j].id;
     const c2 = { ...ctx, stock: stockPool(ctx.member) };
     const node = { ...costTree(x, 1, c2, 1, new Set([target])), name: englishName(x, ctx.items) };
-    const have = node.have > 0 && !node.need;
+    const have = node.have > 0 && !node.need, craft = !have && node.via === 'craft' ? idx.craft.get(x)?.[0] : null;
+    // рецепт старта закрыт или по профилю не видно, открыт ли (Sheep — Raw Mutton III): берём готового на рынке, если он есть
+    const req = craft && reqStatus(fixCrafttext(craft.crafttext, node.name, ctx.collections), craft.slayerReq, ctx), closed = !!req && req.ok !== true;
+    if (closed && /^(ah|bazaar)$/.test(node.alt?.via)) Object.assign(node, { via: node.alt.via, viaRu: node.alt.viaRu, unit: node.alt.unit, total: node.alt.unit, children: undefined, reqRu: undefined, alt: undefined });
     // без рынка редкость, которую режим не даёт добыть (морские существа Galatea на Stranded), — не старт
     const open = have || (node.via !== 'none' && (!mode || sourcesFor(x, mode.cat, mode.gm).sources.some(s => s.kind !== 'kat')));
     const hint = open ? null : startHint(x, ctx, mode);
@@ -634,7 +637,7 @@ function katPlan(input, idx, ctx, target, pay) {
       const chain = sumTotal(steps.flatMap(s => s.nodes)), final = sumTotal(parts);
       const saving = stockSaving(have && node.total == null ? [] : [node]) + steps.reduce((s, st) => s + stockSaving(st.nodes), 0) + stockSaving(parts);
       const path = start == null || chain == null ? null : start + chain;
-      const c = { id: x, rarity: rarityOf(x), node, have, hint: !!hint, where: have ? null : hint || whereRu(node, ctx.items), steps, parts,
+      const c = { id: x, rarity: rarityOf(x), node, have, req: closed && node.via === 'craft' ? req : null, hint: !!hint, where: have ? null : hint || whereRu(node, ctx.items), steps, parts,
         total: path == null || final == null ? null : path + final, saving, time: steps.reduce((s, st) => s + st.time, 0),
         left: path == null ? null : path + (final ?? 0) - saving };
       cands.push(c);
@@ -705,7 +708,7 @@ export function buildObtainGuide(id, ctx) {
           { text: 'Открой Bazaar: команда /bz (нужен активный Booster Cookie) или NPC Bazaar в Hub.' },
           { text: tx`Найди «${name}» поиском и купи сразу (кнопка «Buy Instantly») — сейчас ${fmtCoins(mk.price)} монет за штуку.` },
           ...(mk.order ? [{ text: tx`Дешевле — выставить заявку на покупку (кнопка «Create Buy Order»): примерно ${fmtCoins(mk.order)} за штуку, но придётся подождать, пока кто-то продаст.` }] : []),
-          ...(mk.sell ? [{ text: tx`Продать сразу (кнопка «Sell Instantly») можно за ${fmtCoins(mk.sell)} за штуку, после налога Bazaar ~${fmtCoins(mk.sellNet)}.` }] : []),
+          ...(mk.sell ? [{ sell: true, text: tx`Продать сразу (кнопка «Sell Instantly») можно за ${fmtCoins(mk.sell)} за штуку, после налога Bazaar ~${fmtCoins(mk.sellNet)}.` }] : []),
         ],
       });
     } else {
@@ -717,7 +720,7 @@ export function buildObtainGuide(id, ctx) {
             ? { text: tx`Сейчас BIN-лотов с «${name}» нет, но вещь продаётся: за неделю ${fmtNum(mk.sold7 || 0)} шт., в среднем по ${fmtCoins(mk.price)}. Загляни позже — новые лоты появляются регулярно.` }
             : { text: tx`Найди «${name}» и выбери лот с пометкой BIN (Buy It Now) — самый дешёвый сейчас ${fmtCoins(mk.price)}${mk.count ? tx`, всего лотов: ${mk.count}` : ''}.` },
           { text: 'Проверь в описании лота зачарования, Reforge и звёзды: дешёвый лот часто «голый».' },
-          ...(mk.sell && !mk.noLots ? [{ text: mk.sellFrom === 'sales'
+          ...(mk.sell && !mk.noLots ? [{ sell: true, text: mk.sellFrom === 'sales'
             ? tx`Продать: такие лоты недавно уходили в среднем за ${fmtCoins(mk.sell)}, после комиссий аукциона ~${fmtCoins(mk.sellNet)}.`
             : mk.sellFrom === 'cap'
               ? tx`Продать: дороже самого дешёвого лота (${fmtCoins(mk.sell)}) не уйдёт, после комиссий аукциона ~${fmtCoins(mk.sellNet)}. Дорогие продажи — это копии с улучшениями.`
@@ -747,7 +750,7 @@ export function buildObtainGuide(id, ctx) {
     const parts = costParts(o.cost, ctx);
     const total = sumTotal(parts);
     methods.push({
-      kind: 'npc', title: tx`Купить у NPC ${place.name}${place.event?.short ? tx` (${place.event.short})` : ''}`, total, fromStock: stockSaving(parts) || undefined, place,
+      kind: 'npc', title: tx`Купить у NPC ${place.name}${place.event?.short ? tx` (${place.event.short})` : ''}`, total, fromStock: stockSaving(parts) || undefined, place, ...(o.req ? { cond: shopReqRu(o.req) } : {}),
       steps: [
         ...goSteps(place),
         ...(o.req ? [{ text: tx`Условие покупки: ${shopReqRu(o.req)}.`, warn: true }] : []),
@@ -822,9 +825,9 @@ export function buildObtainGuide(id, ctx) {
     methods.push({
       // цена — весь путь: старт, ступени Kat до нужной редкости и последняя ступень (без цены любой части — неизвестна);
       // своя редкость и свои материалы — в «из своих запасов», один раз на весь путь
-      kind: 'kat', title: 'Повысить редкость питомца у Kat', total: blocked.length ? null : plan?.total ?? null, fromStock: !blocked.length && plan?.total != null ? plan.saving || undefined : undefined, place,
+      kind: 'kat', title: 'Повысить редкость питомца у Kat', total: blocked.length ? null : plan?.total ?? null, fromStock: !blocked.length && plan?.total != null ? plan.saving || undefined : undefined, place, duration: (plan?.time || 0) + (r.time || 0),
       steps: [
-        { text: text.join(' '), items: [pet, ...upNodes], ...(shut || blocked.length ? { warn: true } : {}) },
+        { text: text.join(' '), items: [pet, ...upNodes], ...(plan?.req && !blocked.length ? { req: plan.req } : {}), ...(shut || blocked.length ? { warn: true } : {}) },
         ...(taming ? [{ text: tx`Нужен Taming ${taming}.`, req: tamingReq(taming, ctx) }] : []),
         ...goSteps(place),
         { text: pay.length ? tx`Отдай питомца и заплати ${costLine(pay, items)}.${partsWhere.length ? tx` Где взять: ${partsWhere.join('; ')}.` : ''}` : 'Отдай питомца.', items: parts },

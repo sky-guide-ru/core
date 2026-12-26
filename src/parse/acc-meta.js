@@ -113,7 +113,7 @@ const matPrice = id => buyPriceOf(id) || priceOf(id) || 0;
 /**
  * Скрафтить самому (себестоимость — справочник, catalog/price.js). Материалы, которые есть на Bazaar, — готовыми: делать Enchanted из сырья
  * дешевле, но это десятки тысяч штук. Чего на Bazaar нет (младшие версии), — купить или тоже скрафтить; свою младшую версию рецепт берёт в обмен.
- * @returns {{ price: number, parts: string, forge?: true, swap?: true }|null}  null — рецепта нет, он ещё закрыт (reqOf) или у материала нет цены
+ * @returns {{ price: number, parts: string, forge?: true, duration?: number, swap?: true }|null}  duration — сколько ковать, с; null — рецепта нет, он ещё закрыт (reqOf) или у материала нет цены
  */
 function craftWay(id, member, own) {
   const cat = getCatalog();
@@ -122,14 +122,14 @@ function craftWay(id, member, own) {
   const c = priceCard(id, cat, market, { depth: 3, own: has, make: x => !prices.bazaar.has(x) && !reqOf(x, member) })?.craft;
   if (!c?.cost) return null;
   const { kind, inputs } = cat.sources[c.via];
-  return { price: c.cost, parts: inputs.map(x => `${x.count > 1 ? `${fmtNum(x.count)}× ` : ''}${itemName(x.id)}`).join(' + '), ...(kind === 'forge' ? { forge: true } : {}), ...(inputs.some(x => x.count === 1 && has(x.id)) ? { swap: true } : {}) };
+  return { price: c.cost, parts: inputs.map(x => `${x.count > 1 ? `${fmtNum(x.count)}× ` : ''}${itemName(x.id)}`).join(' + '), ...(kind === 'forge' ? { forge: true } : {}), ...(c.duration ? { duration: c.duration } : {}), ...(inputs.some(x => x.count === 1 && has(x.id)) ? { swap: true } : {}) };
 }
 
 /**
  * Где взять аксессуар и почём — одним ответом, чтобы подпись, цена и условие были об одном и том же способе.
  * @param {string} id
  * @param {{ mode?: object, member?: object, own?: Map, now?: number }} [o]  own — свои аксессуары: младшую версию NPC берёт в обмен
- * @returns {{ how: string, at: 'npc'|'craft'|'bazaar'|'ah'|null, price: number, npc?: string, pay?: string, parts?: string, forge?: boolean, swap?: boolean, buys?: number, locked?: string, cond?: string, wait?: string, noLots?: boolean }}
+ * @returns {{ how: string, at: 'npc'|'craft'|'bazaar'|'ah'|null, price: number, npc?: string, pay?: string, parts?: string, forge?: boolean, duration?: number, swap?: boolean, buys?: number, locked?: string, cond?: string, wait?: string, noLots?: boolean }}
  *   how — откуда берётся (howOf), at — где действует цена price: craft — материалы заметно дешевле готового (CRAFT_WORTH) или готового не купить,
  *   parts — рецепт, forge — его делают в Forge; npc — у кого, pay — чем он берёт, если не монетами;
  *   swap — в цену уже входит обмен своей младшей версии; buys — сколько покупок слотов у Jacobus осталось до подарка;

@@ -109,6 +109,16 @@ export function howText(ctx, id) {
   return en !== ru ? both(ru, en) : ru;
 }
 
+/**
+ * Шаг лестницы снаряжения для «Что делать» гайда — тот же, что в «Что делать» сайта (advisor ladderNext): по своим вещам, требованиям и деньгам.
+ * g — ответ ladderNext; требований ещё нет — null. Без рынка ценой остаются только монеты NPC
+ */
+export function ladderStep(ctx, g) {
+  const s = g?.ok ? g.step : null;
+  if (!s) return null;
+  return { title: s.title, why: tx`${s.why}${s.way ? tx` ${s.way}.` : ''}`, item: s.items[0], cost: (ctx.m?.mode?.market === false && !s.npc ? null : s.cost) || null, named: true };
+}
+
 /** Константы NEU (hotmlayout, hotflayout, garden, misc), если ядро их передало. */
 export const constants = ctx => ctx.adv?.opts?.constants || {};
 

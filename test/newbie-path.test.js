@@ -47,12 +47,12 @@ test('денег нет и на крафт брони — она всё равн
 test('время шага: купить готовое — минуты, скрафтить — минуты с открытой коллекцией, а пока её открываешь — часы', () => {
   const at = (coll, id, purse = 1e6) => { const s = steps({ purse, combat: 17, coll }).find(x => x.id === `item:${id}`); return [s.how, s.time, s.cost]; };
   // Diamond V — 2 500 алмазов, а на весь сет их уходит 3 840: коллекция откроется, пока копишь материалы
-  assert.deepEqual(at({ DIAMOND: 100 }, 'HARDENED_DIAMOND_HELMET'), ['farm-or-buy', 'часы', 31200]);
-  assert.deepEqual(at({ DIAMOND: 2500 }, 'HARDENED_DIAMOND_HELMET'), ['farm-or-buy', 'минуты', 31200]);
+  assert.deepEqual(at({ DIAMOND: 100 }, 'HARDENED_DIAMOND_HELMET'), ['make', 'часы', 31200]);
+  assert.deepEqual(at({ DIAMOND: 2500 }, 'HARDENED_DIAMOND_HELMET'), ['make', 'минуты', 31200]);
   // Ender Pearl VIII — 25 000, а на меч уходит 10 240: пока рецепт закрыт, меч покупают, и это минуты
   assert.deepEqual(at({ ENDER_PEARL: 16000 }, 'ASPECT_OF_THE_END'), ['farm-or-buy', 'минуты', 4e5]);
   assert.deepEqual(at(null, 'ASPECT_OF_THE_END'), ['farm-or-buy', 'минуты', 4e5]);
-  assert.deepEqual(at({ ENDER_PEARL: 25000 }, 'ASPECT_OF_THE_END'), ['farm-or-buy', 'минуты', 32 * 9700 + 1300]);
+  assert.deepEqual(at({ ENDER_PEARL: 25000 }, 'ASPECT_OF_THE_END'), ['make', 'минуты', 32 * 9700 + 1300]);
 });
 
 test('5 млн и Combat 17: сет дракона в «Пути» есть, хотя по этапу он «Середина игры»', () => {

@@ -322,7 +322,7 @@ export function slayerRules(ctx, add) {
           : ru`Кинжалы открыты с Blaze Slayer ${pair.level}, а без них по T2+ проходит только 1% урона. Нужны оба: ${ashen} (Ashen и Auric) и ${spirit} (Spirit и Crystal).`,
         how: [tx`${ctx.market ? 'Купи на Auction House или скрафти' : 'Скрафти'}: ${daggerCraft(pair, noDagger)}`, simple ? null : 'С парой послабее T2 пока не потянуть', 'ПКМ меняет Attunement, щит босса меняется каждые 8 ударов', t2Line(plan)].filter(Boolean),
         payoff: 'Доступ к T2–T4',
-        items: noDagger, ...(ctx.market ? { cost: noDagger.reduce((n, id) => n + ctx.price(id), 0) } : {}),
+        items: noDagger, ...(ctx.market ? { cost: noDagger.reduce((n, id) => n + ctx.price(id), 0), via: 'ah' } : {}),
         link: 'slayers',
       });
       continue;

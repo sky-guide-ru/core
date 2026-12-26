@@ -67,26 +67,30 @@ export function priceCard(id, cat, market, opt = {}) {
     }
     return best;
   };
-  // Себестоимость: самый дешёвый крафт/кузница, ингредиенты — min(рынок, NPC, свой крафт) на глубину depth
+  // Себестоимость: самый дешёвый крафт/кузница, ингредиенты — min(рынок, NPC, свой крафт) на глубину depth. Ковать ингредиент самому — часы на каждую
+  // штуку (Refined Mithril — 6): если его можно купить, в счёт идёт покупка, как и в «Как получить» (analysis/obtain.js costTree). duration — сколько
+  // секунд ждать Forge: сама вещь и ингредиенты, которых не купить
   const craftCost = (x, depth) => {
     const key = `${x}|${depth}`;
     if (memo.has(key)) return memo.get(key);
-    memo.set(key, INF);
-    let best = INF, how = null;
+    memo.set(key, { cost: INF });
+    let best = INF, how = null, duration = 0;
+    const ready = x !== id && (buyOf(x) > 0 || Number.isFinite(npcBuy(x)));
     for (const sid of cat.items[x]?.sources || []) {
       const s = cat.sources[sid];
-      if (!s || (s.kind !== 'craft' && s.kind !== 'forge')) continue;
-      let sum = s.coins || 0;
+      if (!s || (s.kind !== 'craft' && s.kind !== 'forge') || (ready && s.kind === 'forge')) continue;
+      let sum = s.coins || 0, wait = 0;
       for (const i of s.inputs || []) {
         if (x === id && i.count === 1 && opt.own?.(i.id)) continue;
-        const unit = Math.min(buyOf(i.id) || INF, npcBuy(i.id), depth > 0 && (!opt.make || opt.make(i.id)) ? craftCost(i.id, depth - 1).cost : INF);
-        sum += unit * i.count;
+        const bought = Math.min(buyOf(i.id) || INF, npcBuy(i.id)), made = depth > 0 && (!opt.make || opt.make(i.id)) ? craftCost(i.id, depth - 1) : null;
+        if (made?.cost < bought) wait = Math.max(wait, made.duration || 0);
+        sum += Math.min(bought, made?.cost ?? INF) * i.count;
         if (!Number.isFinite(sum)) break;
       }
       const per = sum / (s.count || 1);
-      if (per < best) { best = per; how = sid; }
+      if (per < best) { best = per; how = sid; duration = (s.kind === 'forge' ? s.duration || 0 : 0) + wait; }
     }
-    const r = { cost: best, via: how };
+    const r = { cost: best, via: how, duration };
     memo.set(key, r);
     return r;
   };
@@ -104,7 +108,7 @@ export function priceCard(id, cat, market, opt = {}) {
     averageSold: info.sold?.median || null,
     npcSell: card.npcSell || 0,
     npcBuy: Number.isFinite(npc) ? npc : null,
-    craft: Number.isFinite(craft.cost) ? { cost: Math.round(craft.cost), via: craft.via, vsMarket: market_?.buy ? Math.round(craft.cost - market_.buy) : null } : null,
+    craft: Number.isFinite(craft.cost) ? { cost: Math.round(craft.cost), via: craft.via, vsMarket: market_?.buy ? Math.round(craft.cost - market_.buy) : null, ...(craft.duration ? { duration: craft.duration } : {}) } : null,
     upgrades: {
       stars: (card.stars || []).map((step, i) => ({ star: i + 1, cost: Math.round(costSum(step)) })),
       gemSlots: (card.gemSlots || []).map(s => ({ type: s.type, unlock: Math.round(costSum(s.unlock)) })),

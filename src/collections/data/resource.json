@@ -1,7 +1,8 @@
 {
+  "$comment": "Снимок ресурса Hypixel /v2/resources/skyblock/collections: MINING — после переделки ранних коллекций в 0.28 (08.12.2026), остальное — 0.27.3 (03.12.2026)",
   "success": true,
-  "lastUpdated": 1782746719693,
-  "version": "0.25.0.40",
+  "lastUpdated": 1796272659763,
+  "version": "0.27.3.24",
   "collections": {
     "FARMING": {
       "name": "Farming",
@@ -18,7 +19,7 @@
             {
               "tier": 2,
               "amountRequired": 200,
-              "unlocks": ["+20 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+50 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
@@ -53,7 +54,7 @@
             {
               "tier": 9,
               "amountRequired": 100000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+30,000 Farming Experience", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -84,7 +85,7 @@
             {
               "tier": 5,
               "amountRequired": 100000,
-              "unlocks": ["+20,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+50,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
@@ -125,12 +126,12 @@
             {
               "tier": 4,
               "amountRequired": 1750,
-              "unlocks": ["Enchanted Carrot Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Carrot Recipe", "Personal Farming Compactor 4000 Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
               "amountRequired": 5000,
-              "unlocks": ["Enchanted Carrot on a Stick Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["+5,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
@@ -145,12 +146,12 @@
             {
               "tier": 8,
               "amountRequired": 50000,
-              "unlocks": ["Superb Carrot Candy Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Sprout Helmet Recipe", "Sprout Chestplate Recipe", "Sprout Leggings Recipe", "Sprout Boots Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
               "amountRequired": 100000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Superb Carrot Candy Recipe", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -227,7 +228,7 @@
             {
               "tier": 5,
               "amountRequired": 100000,
-              "unlocks": ["+25,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+50,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
@@ -293,7 +294,7 @@
             {
               "tier": 9,
               "amountRequired": 50000,
-              "unlocks": ["+5,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+50,000 Farming Experience", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -370,37 +371,37 @@
             {
               "tier": 3,
               "amountRequired": 500,
-              "unlocks": ["Enchanted Sugar Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Sugar Recipe", "Speedster Helmet Recipe", "Speedster Chestplate Recipe", "Speedster Leggings Recipe", "Speedster Boots Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
               "amountRequired": 1000,
-              "unlocks": ["Speedster Helmet Recipe", "Speedster Chestplate Recipe", "Speedster Leggings Recipe", "Speedster Boots Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["+1,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
               "amountRequired": 2000,
-              "unlocks": ["Enchanted Paper Recipe", "Speed Ring Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Speed Ring Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
               "amountRequired": 5000,
-              "unlocks": ["Enchanted Bookshelf Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Paper Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
               "amountRequired": 10000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Magic For Pets In A Hurry Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 8,
               "amountRequired": 20000,
-              "unlocks": ["Enchanted Sugar Cane Recipe", "Speed Artifact Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Sugar Cane Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
               "amountRequired": 50000,
-              "unlocks": ["+25,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Speed Artifact Recipe", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -416,7 +417,7 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["Pumpkin Helmet Recipe", "Pumpkin Chestplate Recipe", "Pumpkin Leggings Recipe", "Pumpkin Boots Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Farmer Orb Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
@@ -436,7 +437,7 @@
             {
               "tier": 6,
               "amountRequired": 5000,
-              "unlocks": ["Farmer Orb Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["+5,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
@@ -477,32 +478,32 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["Harvesting Exp Discount (-25%)", "+4 SkyBlock XP"]
+              "unlocks": ["Beginner Agronomy Sack Recipe", "Farmhand Helmet Recipe", "Farmhand Chestplate Recipe", "Farmhand Leggings Recipe", "Farmhand Boots Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
               "amountRequired": 250,
-              "unlocks": ["Farm Suit Helmet Recipe", "Farm Suit Chestplate Recipe", "Farm Suit Leggings Recipe", "Farm Suit Boots Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Harvesting Exp Discount (-25%)", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
               "amountRequired": 500,
-              "unlocks": ["Farming Talisman Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Wheat Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
               "amountRequired": 1000,
-              "unlocks": ["Enchanted Wheat Recipe", "Enchanted Bread Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Small Agronomy Sack Recipe", "Enchanted Bread Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
               "amountRequired": 2500,
-              "unlocks": ["Farming Island Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Haymaker Helmet Recipe", "Haymaker Chestplate Recipe", "Haymaker Leggings Recipe", "Haymaker Boots Recipe", "Farming Island Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
               "amountRequired": 10000,
-              "unlocks": ["Small Agronomy Sack Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Farming Talisman Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 8,
@@ -512,7 +513,7 @@
             {
               "tier": 9,
               "amountRequired": 25000,
-              "unlocks": ["Farm Armor Helmet Recipe", "Farm Armor Chestplate Recipe", "Farm Armor Leggings Recipe", "Farm Armor Boots Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["+25,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 10,
@@ -614,7 +615,7 @@
             {
               "tier": 9,
               "amountRequired": 50000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+50,000 Farming Experience", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -630,7 +631,7 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["+100 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Rabbit Helmet Recipe", "Rabbit Chestplate Recipe", "Rabbit Leggings Recipe", "Rabbit Boots Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
@@ -645,7 +646,7 @@
             {
               "tier": 5,
               "amountRequired": 2500,
-              "unlocks": ["Luck Exp Discount (-25%)", "+4 SkyBlock XP"]
+              "unlocks": ["+5,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
@@ -665,7 +666,7 @@
             {
               "tier": 9,
               "amountRequired": 50000,
-              "unlocks": ["Rabbit Helmet Recipe", "Rabbit Chestplate Recipe", "Rabbit Leggings Recipe", "Rabbit Boots Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["+50,000 Farming Experience", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -681,7 +682,7 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["Small Potion Bag", "+4 SkyBlock XP"]
+              "unlocks": ["Potion Bag", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
@@ -696,12 +697,12 @@
             {
               "tier": 5,
               "amountRequired": 2500,
-              "unlocks": ["Medium Potion Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+9 Potion Bag Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
               "amountRequired": 5000,
-              "unlocks": ["+500 Alchemy Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+1,500 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
@@ -711,7 +712,7 @@
             {
               "tier": 8,
               "amountRequired": 25000,
-              "unlocks": ["Large Potion Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+9 Potion Bag Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
@@ -721,7 +722,7 @@
             {
               "tier": 10,
               "amountRequired": 75000,
-              "unlocks": ["Giant Potion Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+9 Potion Bag Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 11,
@@ -731,7 +732,7 @@
             {
               "tier": 12,
               "amountRequired": 250000,
-              "unlocks": ["Massive Potion Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+9 Potion Bag Slots", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -747,7 +748,7 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["+10 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Beginner Husbandry Sack Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
@@ -803,12 +804,12 @@
             {
               "tier": 2,
               "amountRequired": 500,
-              "unlocks": ["+50 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+100 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
               "amountRequired": 1250,
-              "unlocks": ["+125 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+250 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
@@ -828,17 +829,17 @@
             {
               "tier": 7,
               "amountRequired": 50000,
-              "unlocks": ["+5,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 8,
               "amountRequired": 100000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+20,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
               "amountRequired": 250000,
-              "unlocks": ["Melon Helmet Recipe", "Melon Chestplate Recipe", "Melon Leggings Recipe", "Melon Boots Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["+50,000 Farming Experience", "Juicy Nozzle Recipe", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -889,7 +890,7 @@
             {
               "tier": 9,
               "amountRequired": 100000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Tater Helmet Recipe", "Tater Chestplate Recipe", "Tater Leggings Recipe", "Tater Boots Recipe", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -915,7 +916,7 @@
             {
               "tier": 4,
               "amountRequired": 500,
-              "unlocks": ["Enchanted Leather Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Leather Recipe", "Personal Husbandry Compactor 4000 Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
@@ -945,7 +946,7 @@
             {
               "tier": 10,
               "amountRequired": 50000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+50,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 11,
@@ -966,7 +967,7 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["+500 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+100 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
@@ -976,7 +977,7 @@
             {
               "tier": 4,
               "amountRequired": 1000,
-              "unlocks": ["+2,500 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+1,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
@@ -986,7 +987,7 @@
             {
               "tier": 6,
               "amountRequired": 5000,
-              "unlocks": ["+10,000 Farming Experience", "+4 SkyBlock XP"]
+              "unlocks": ["+5,000 Farming Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
@@ -2459,27 +2460,27 @@
             },
             {
               "tier": 5,
-              "amountRequired": 1000,
+              "amountRequired": 500,
               "unlocks": ["Enchanted Book (Cayenne IV) Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
-              "amountRequired": 2500,
+              "amountRequired": 1000,
               "unlocks": ["Stuffed Chili Pepper Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
-              "amountRequired": 5000,
+              "amountRequired": 2500,
               "unlocks": ["Jalapeno Book Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 8,
-              "amountRequired": 10000,
+              "amountRequired": 5000,
               "unlocks": ["Enchanted Book (Habanero Tactics IV) Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
-              "amountRequired": 20000,
+              "amountRequired": 10000,
               "unlocks": ["Enchanted Book (Tabasco II) Recipe", "+4 SkyBlock XP"]
             }
           ]
@@ -2685,7 +2686,7 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["Zombie Pickaxe Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Beginner Combat Sack Recipe", "Zombie Pickaxe Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
@@ -2746,12 +2747,12 @@
             {
               "tier": 3,
               "amountRequired": 250,
-              "unlocks": ["Spider Hat Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Spider Hat Recipe", "Enchanted Spider Eye Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
               "amountRequired": 1000,
-              "unlocks": ["Enchanted Spider Eye Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Personal Combat Compactor 4000 Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
@@ -2914,7 +2915,7 @@
             {
               "tier": 6,
               "amountRequired": 5000,
-              "unlocks": ["Infinite Quiver Exp Discount (-25%)", "Large Quiver Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["Infinite Quiver Exp Discount (-25%)", "+9 Quiver Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
@@ -2929,7 +2930,7 @@
             {
               "tier": 9,
               "amountRequired": 50000,
-              "unlocks": ["Giant Quiver Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+9 Quiver Slots", "+4 SkyBlock XP"]
             }
           ]
         }
@@ -2940,7 +2941,7 @@
       "items": {
         "SEA_LUMIES": {
           "name": "Sea Lumies",
-          "maxTiers": 9,
+          "maxTiers": 10,
           "tiers": [
             {
               "tier": 1,
@@ -2986,6 +2987,11 @@
               "tier": 9,
               "amountRequired": 5000,
               "unlocks": ["Turbo Fishing Net Recipe", "Pressure Artifact Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 10,
+              "amountRequired": 10000,
+              "unlocks": ["Gigantic Fishing Net Recipe", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -3040,6 +3046,57 @@
             }
           ]
         },
+        "RUBY_VEILSHROOM": {
+          "name": "Ruby Veilshroom",
+          "maxTiers": 9,
+          "tiers": [
+            {
+              "tier": 1,
+              "amountRequired": 25,
+              "unlocks": ["Travel Scroll to Torrhus Springs Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 2,
+              "amountRequired": 100,
+              "unlocks": ["Enchanted Ruby Veilshroom Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 3,
+              "amountRequired": 250,
+              "unlocks": ["Accretion Talisman Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 4,
+              "amountRequired": 500,
+              "unlocks": ["June Bug Shard Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 5,
+              "amountRequired": 1000,
+              "unlocks": ["Accretion Ring Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 6,
+              "amountRequired": 2500,
+              "unlocks": ["Veilshroom Bunch Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 7,
+              "amountRequired": 5000,
+              "unlocks": ["Accretion Artifact Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 8,
+              "amountRequired": 10000,
+              "unlocks": ["Large Pocket Black Hole Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 9,
+              "amountRequired": 25000,
+              "unlocks": ["Veilshroom Bracelet Recipe", "+4 SkyBlock XP"]
+            }
+          ]
+        },
         "LOG:1": {
           "name": "Spruce Log",
           "maxTiers": 9,
@@ -3062,7 +3119,7 @@
             {
               "tier": 4,
               "amountRequired": 500,
-              "unlocks": ["+500 Foraging Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Personal Foraging Compactor 4000 Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
@@ -3133,7 +3190,7 @@
             {
               "tier": 8,
               "amountRequired": 800,
-              "unlocks": ["+50,000 Hunting Experience", "+50,000 Foraging Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Marshroom Recipe", "+50,000 Hunting Experience", "+50,000 Foraging Experience", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
@@ -3205,12 +3262,12 @@
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["Birch Leaves Trade", "+4 SkyBlock XP"]
+              "unlocks": ["Beginner Foraging Sack Recipe", "Birch Leaves Trade", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
               "amountRequired": 250,
-              "unlocks": ["Enchanted Birch Log Recipe", "Portal to Birch Park Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Portal to Birch Park Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
@@ -3220,12 +3277,12 @@
             {
               "tier": 5,
               "amountRequired": 1000,
-              "unlocks": ["Birch Forest Biome Stick Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Small Foraging Sack Recipe", "Enchanted Birch Log Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
               "amountRequired": 2000,
-              "unlocks": ["Small Foraging Sack Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Birch Forest Biome Stick Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
@@ -3297,7 +3354,7 @@
             {
               "tier": 4,
               "amountRequired": 5000,
-              "unlocks": ["Mangrove Vine Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Moonglade Belt Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
@@ -3323,6 +3380,57 @@
               "tier": 9,
               "amountRequired": 150000,
               "unlocks": ["+110,000 Foraging Experience", "+1 Foraging Level Cap", "+4 SkyBlock XP"]
+            }
+          ]
+        },
+        "HELIX_LOG": {
+          "name": "Helix Log",
+          "maxTiers": 9,
+          "tiers": [
+            {
+              "tier": 1,
+              "amountRequired": 500,
+              "unlocks": ["Travel Scroll to Torrhus Canyon Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 2,
+              "amountRequired": 1000,
+              "unlocks": ["Enchanted Helix Log Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 3,
+              "amountRequired": 2500,
+              "unlocks": ["Lumberjack Talisman Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 4,
+              "amountRequired": 5000,
+              "unlocks": ["Portal to the Torrhus Canyon Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 5,
+              "amountRequired": 10000,
+              "unlocks": ["Lumberjack Ring Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 6,
+              "amountRequired": 25000,
+              "unlocks": ["Helixis Recipe", "Helix Chopper Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 7,
+              "amountRequired": 50000,
+              "unlocks": ["Hawk Shard Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 8,
+              "amountRequired": 100000,
+              "unlocks": ["Lumberjack Artifact Recipe", "Helix Helmet Recipe", "Helix Chestplate Recipe", "Helix Leggings Recipe", "Helix Boots Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 9,
+              "amountRequired": 250000,
+              "unlocks": ["+150,000 Foraging Experience", "+1 Foraging Level Cap", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -3374,6 +3482,57 @@
               "tier": 9,
               "amountRequired": 25000,
               "unlocks": ["Large Storage Recipe", "+4 SkyBlock XP"]
+            }
+          ]
+        },
+        "HONEYCOMB": {
+          "name": "Honeycomb",
+          "maxTiers": 9,
+          "tiers": [
+            {
+              "tier": 1,
+              "amountRequired": 50,
+              "unlocks": ["Honeycomb Talisman Recipe", "Fun-Sized Pot of Honeycomb Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 2,
+              "amountRequired": 200,
+              "unlocks": ["Enchanted Honeycomb Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 3,
+              "amountRequired": 500,
+              "unlocks": ["Honeycomb Ring Recipe", "Family-Sized Pot of Honeycomb Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 4,
+              "amountRequired": 1000,
+              "unlocks": ["Honey Badger Shard Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 5,
+              "amountRequired": 2000,
+              "unlocks": ["Honeycomb Artifact Recipe", "Jumbo Pot of Honeycomb Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 6,
+              "amountRequired": 5000,
+              "unlocks": ["Enchanted Honeycomb Block Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 7,
+              "amountRequired": 10000,
+              "unlocks": ["Queen Bee Shard Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 8,
+              "amountRequired": 20000,
+              "unlocks": ["Bee Saliva Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 9,
+              "amountRequired": 50000,
+              "unlocks": ["Honeycomb Necklace Recipe", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -3705,7 +3864,7 @@
             {
               "tier": 3,
               "amountRequired": 100,
-              "unlocks": ["Small Fishing Bag", "+4 SkyBlock XP"]
+              "unlocks": ["Small Bait Sack Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
@@ -3715,7 +3874,7 @@
             {
               "tier": 5,
               "amountRequired": 500,
-              "unlocks": ["+2,500 Fishing Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Medium Bait Sack Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
@@ -3725,7 +3884,7 @@
             {
               "tier": 7,
               "amountRequired": 2500,
-              "unlocks": ["Medium Fishing Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["Large Bait Sack Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 8,
@@ -3735,17 +3894,17 @@
             {
               "tier": 9,
               "amountRequired": 30000,
-              "unlocks": ["Large Fishing Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+4 SkyBlock XP"]
             },
             {
               "tier": 10,
               "amountRequired": 45000,
-              "unlocks": ["Giant Fishing Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+4 SkyBlock XP"]
             },
             {
               "tier": 11,
               "amountRequired": 60000,
-              "unlocks": ["Massive Fishing Bag Upgrade (+9 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+4 SkyBlock XP"]
             }
           ]
         },
@@ -3756,32 +3915,32 @@
             {
               "tier": 1,
               "amountRequired": 20,
-              "unlocks": ["Pufferfish Hat Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Spiked Bait Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 2,
               "amountRequired": 50,
-              "unlocks": ["Enchanted Pufferfish Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Beginner Fishing Sack Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
               "amountRequired": 100,
-              "unlocks": ["Cleave Exp Discount (-25%)", "+4 SkyBlock XP"]
+              "unlocks": ["Pufferfish Hat Recipe", "Spiked Hook Exp Discount (-25%)", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
               "amountRequired": 150,
-              "unlocks": ["Depth Strider Exp Discount (-25%)", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Pufferfish Recipe", "Cleave Exp Discount (-25%)", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
               "amountRequired": 400,
-              "unlocks": ["Spiked Bait Recipe", "Small Fishing Sack Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Small Fishing Sack Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
               "amountRequired": 800,
-              "unlocks": ["Spiked Hook Exp Discount (-25%)", "+4 SkyBlock XP"]
+              "unlocks": ["Depth Strider Exp Discount (-25%)", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
@@ -3893,27 +4052,27 @@
             {
               "tier": 5,
               "amountRequired": 200,
-              "unlocks": ["Medium Sack of Sacks Upgrade (+4 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+4 Small Sack of Sacks Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
               "amountRequired": 400,
-              "unlocks": ["Large Sack of Sacks Upgrade (+4 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+4 Small Sack of Sacks Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
               "amountRequired": 800,
-              "unlocks": ["Tropical Cloak Recipe", "Greater Sack of Sacks Upgrade (+4 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["Tropical Cloak Recipe", "+4 Small Sack of Sacks Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 8,
               "amountRequired": 1600,
-              "unlocks": ["Giant Sack of Sacks Upgrade (+4 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+4 Small Sack of Sacks Slots", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
               "amountRequired": 4000,
-              "unlocks": ["Massive Sack of Sacks Upgrade (+5 slots)", "+4 SkyBlock XP"]
+              "unlocks": ["+5 Small Sack of Sacks Slots", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -4077,42 +4236,52 @@
         },
         "CLAY_BALL": {
           "name": "Clay Ball",
-          "maxTiers": 7,
+          "maxTiers": 9,
           "tiers": [
             {
               "tier": 1,
-              "amountRequired": 50,
+              "amountRequired": 25,
               "unlocks": ["Clay Minion Recipes", "+4 SkyBlock XP"]
             },
             {
               "tier": 2,
               "amountRequired": 100,
-              "unlocks": ["Enchanted Clay Ball Recipe", "+4 SkyBlock XP"]
+              "unlocks": ["Frail Exp Discount (-25%)", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
               "amountRequired": 250,
-              "unlocks": ["Respiration Exp Discount (-25%)", "+4 SkyBlock XP"]
+              "unlocks": ["Enchanted Clay Ball Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
-              "amountRequired": 1000,
-              "unlocks": ["Frail Exp Discount (-25%)", "+4 SkyBlock XP"]
+              "amountRequired": 500,
+              "unlocks": ["Clay Bracelet Recipe", "Personal Fishing Compactor 4000 Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
-              "amountRequired": 1500,
-              "unlocks": ["Clay Bracelet Recipe", "+4 SkyBlock XP"]
+              "amountRequired": 1000,
+              "unlocks": ["Hotspot Talisman Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
               "amountRequired": 2500,
-              "unlocks": ["+2,500 Fishing Experience", "+4 SkyBlock XP"]
+              "unlocks": ["Respiration Exp Discount (-25%)", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
               "amountRequired": 5000,
+              "unlocks": ["Hotspot Ring Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 8,
+              "amountRequired": 10000,
               "unlocks": ["Enchanted Clay Block Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 9,
+              "amountRequired": 25000,
+              "unlocks": ["Hotspot Artifact Recipe", "+4 SkyBlock XP"]
             }
           ]
         },
@@ -4200,7 +4369,7 @@
         },
         "METAL_HEART": {
           "name": "Living Metal Heart",
-          "maxTiers": 4,
+          "maxTiers": 5,
           "tiers": [
             {
               "tier": 1,
@@ -4209,16 +4378,21 @@
             },
             {
               "tier": 2,
-              "amountRequired": 20,
+              "amountRequired": 10,
               "unlocks": ["Living Metal Anchor Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 3,
-              "amountRequired": 60,
-              "unlocks": ["Bluetooth Ring Recipe", "+4 SkyBlock XP"]
+              "amountRequired": 25,
+              "unlocks": ["Nothing-in-a-Bottle Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 4,
+              "amountRequired": 50,
+              "unlocks": ["Bluetooth Ring Recipe", "+4 SkyBlock XP"]
+            },
+            {
+              "tier": 5,
               "amountRequired": 100,
               "unlocks": ["Polarvoid Book Recipe", "+4 SkyBlock XP"]
             }
@@ -4297,32 +4471,32 @@
             },
             {
               "tier": 4,
-              "amountRequired": 5000,
+              "amountRequired": 2500,
               "unlocks": ["Enchanted Book (Transylvanian IV) Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 5,
-              "amountRequired": 15000,
+              "amountRequired": 5000,
               "unlocks": ["Displaced Leech Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 6,
-              "amountRequired": 30000,
+              "amountRequired": 10000,
               "unlocks": ["Blood Donor Ring Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 7,
-              "amountRequired": 75000,
+              "amountRequired": 25000,
               "unlocks": ["Full-Jaw Fanging Kit Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 8,
-              "amountRequired": 150000,
+              "amountRequired": 50000,
               "unlocks": ["Presumed Gallon of Red Paint Recipe", "+4 SkyBlock XP"]
             },
             {
               "tier": 9,
-              "amountRequired": 250000,
+              "amountRequired": 100000,
               "unlocks": ["Hemobomb Recipe", "Blood Donor Artifact Recipe", "+4 SkyBlock XP"]
             }
           ]

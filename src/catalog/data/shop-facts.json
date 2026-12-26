@@ -1,5 +1,5 @@
 {
-  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Mage Emissary (вики https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary, 2026-12-24): NEU записал монеты со скидкой 5% за репутацию, здесь цена по списку. Ключи Kuudra у обоих Emissary сюда не вписывать: их таблица одна — armor-facts.json → kuudra.tiers[].emissaryKey, в источники её подставляет build.js. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction. Питомцы Sloth и Frog (Milestone I) и когти/угощения для Kat (Small–Giant: Milestone II–V) — те же страницы Miria и Agatha, сверено 2026-12-25. reqNode — то же условие узлом графа (floor:F5 — этаж открыт): Zodd стоит внутри The Catacombs, Floor V и выше (страница Zodd). event и condition — своё событие вещи, если у NPC другое: Gift Talisman у Einary «Only sold in December!» (страница Einary, 2026-12-25).",
+  "$comment": "Ручные поправки цен у NPC, где NEU расходится с вики. Ключ — «вещь|NPC». Mage Emissary (вики https://hypixelskyblock.minecraft.wiki/w/Mage_Emissary, 2026-12-24): NEU записал монеты со скидкой 5% за репутацию, здесь цена по списку. Ключи Kuudra у обоих Emissary сюда не вписывать: их таблица одна — armor-facts.json → kuudra.tiers[].emissaryKey, в источники её подставляет build.js. Oringo (Traveling Zoo, 2026-12-12): у NEU Common Lion за 128 Raw Beef (вики 64), Common Monkey и Elephant за бревно акации (вики — джунгли и тёмный дуб). Поле req — условие покупки у NPC, которого нет в NEU (2026-12-23, страницы Miria, Agatha, Bingo, Lucius, Odger): вехи магазина, Bingo Rank, число покупок на Dark Auction. Питомцы Sloth и Frog (Milestone I) и когти/угощения для Kat (Small–Giant: Milestone II–V) — те же страницы Miria и Agatha, сверено 2026-12-25. reqNode — то же условие узлом графа (floor:F5 — этаж открыт): Zodd стоит внутри The Catacombs, Floor V и выше (страница Zodd). event и condition — своё событие вещи, если у NPC другое: Gift Talisman у Einary «Only sold in December!» (страница Einary, 2026-12-25). Amaury и Nemo (страницы Amaury и Nemo, 2026-12-26): NEU записал Canopy Armor и Respiration IV со скидкой 3%, здесь цена по списку; Decent Axe — это 1 000 000 монет и Seriously Damaged Axe; у Snorkeling Armor вики и NEU расходятся (50 тыс. за часть против 40–80), она оставлена как в NEU.",
   "SPORE_HARVESTER|MAGE_EMISSARY_NPC": {
     "coins": 100000
   },
@@ -134,5 +134,28 @@
   },
   "GIANT_FROG_TREAT|AGATHA_NPC": {
     "req": "Agatha Milestone V"
+  },
+  "CANOPY_HELMET|AMAURY_NPC": {
+    "coins": 120000
+  },
+  "CANOPY_CHESTPLATE|AMAURY_NPC": {
+    "coins": 140000
+  },
+  "CANOPY_LEGGINGS|AMAURY_NPC": {
+    "coins": 130000
+  },
+  "CANOPY_BOOTS|AMAURY_NPC": {
+    "coins": 110000
+  },
+  "DECENT_AXE|AMAURY_NPC": {
+    "inputs": [
+      {
+        "id": "SERIOUSLY_DAMAGED_AXE",
+        "count": 1
+      }
+    ]
+  },
+  "RESPIRATION;4|NEMO_NPC": {
+    "coins": 4000000
   }
 }

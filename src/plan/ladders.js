@@ -1,20 +1,20 @@
 // Цели-тиры лестниц снаряжения (`catalog/gear.js (GEAR_LADDERS)`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
-import { GEAR_LADDERS as LADDERS, isClassWeapon, isPieces, tierGoalItem } from '../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, isClassWeapon, isPair, isPieces, tierGoalItem } from '../catalog/gear.js';
 import { englishName } from '../names.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { tx, ru } from '../../i18n/msg.js';
 import { stepStage, conditionStage, laterStage, getCatalog } from './catalog-link.js';
 import { CLASS_GEAR_FACTS } from '../catalog/armor.js';
 
-const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : 'combat';
+const BRANCH = id => /^dungeon-/.test(id) ? 'dungeons' : /slayer/.test(id) ? 'slayers' : /^kuudra/.test(id) ? 'kuudra' : /^mining/.test(id) ? 'mining' : /^farming/.test(id) ? 'farming' : /^fishing/.test(id) ? 'fishing' : /^foraging/.test(id) ? 'foraging' : 'combat';
 const SKIP = new Set();
 const STAGES = ['early', 'mid', 'late', 'endgame'];
 const KUUDRA_TIER = { '': 'basic', HOT_: 'hot', BURNING_: 'burning', FIERY_: 'fiery', INFERNAL_: 'infernal' };
 const tierItems = (l, t) => t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : l.kind === 'kuudra-armor' ? l.families.map(f => `${t.prefix || ''}${f}_CHESTPLATE`) : []);
 const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
-// ступень — сет брони (нужны все части): set в данных или части разных мобов (Slug Boots, Moogma Leggings…)
-const isSet = t => !!t.set || isPieces(t);
+// ступень — сет (нужны все вещи): set в данных, части разных мобов (Slug Boots, Moogma Leggings…) или пара кинжалов
+const isSet = t => !!t.set || isPieces(t) || isPair(t);
 const BY = 'Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)';
 
 const needsOf = req => {

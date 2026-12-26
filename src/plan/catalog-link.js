@@ -70,8 +70,16 @@ export function catalogRequires() {
 }
 
 const norm = id => String(id).replace(':', '-');
-const colOf = new Map(); // id вещи → категория коллекции
-for (const [cat, c] of Object.entries(COLL.collections)) for (const id of Object.keys(c.items)) colOf.set(norm(id), cat);
+let COLLS = null, COLLS_OF; // коллекции и справочник, по которому собраны
+/** Коллекции игры: id, как в рецептах и целях («LOG-2») → { name: 'Birch Log', cat: 'FORAGING' } — по узлам collection:* справочника, он берёт их у
+ * Hypixel каждый день; чего в нём нет (или он не подключён) — из снимка того же ресурса */
+export function collections() {
+  if (COLLS && COLLS_OF === CAT) return COLLS;
+  COLLS = new Map(); COLLS_OF = CAT;
+  for (const [cat, c] of Object.entries(COLL.collections)) for (const [id, v] of Object.entries(c.items)) COLLS.set(norm(id), { name: v.name, cat });
+  for (const n of catalogNodesOfKind('collection_tier')) if (n.tier === 1 && n.item) COLLS.set(norm(n.item), { name: n.title.replace(/ I$/, ''), cat: String(n.category).toUpperCase() });
+  return COLLS;
+}
 
 const BOSS = SLAYER_KEY_BY_BOSS;
 // моб справочника → цель маршрута, где его встречают (решение о маршруте, не факт о вещи)
@@ -115,7 +123,7 @@ function trace(id, depth, seen, out, via) {
       for (const inp of s.inputs || []) trace(inp.id, depth + 1, seen, out, via || inp.id);
     }
   }
-  if (colOf.has(norm(id)) && depth > 0) out.push({ from: `collection:${norm(id)}:1`, kind: 'collection', via });
+  if (collections().has(norm(id)) && depth > 0) out.push({ from: `collection:${norm(id)}:1`, kind: 'collection', via });
 }
 
 /**
@@ -143,8 +151,13 @@ export function itemSources(id, skip = []) {
 }
 
 const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12 };
-const collByName = new Map();
-for (const co of Object.values(COLL.collections)) for (const [id, v] of Object.entries(co.items)) collByName.set(v.name.toLowerCase(), id.replace(':', '-'));
+let COLL_NAMES = null, COLL_NAMES_OF = null;
+/** id коллекции по имени из рецепта: «Helix Log» → HELIX_LOG; undefined — такой коллекции нет */
+const collByName = name => {
+  const all = collections();
+  if (COLL_NAMES_OF !== all) { COLL_NAMES = new Map([...all].map(([id, c]) => [c.name.toLowerCase(), id])); COLL_NAMES_OF = all; }
+  return COLL_NAMES.get(name.toLowerCase());
+};
 /** Откуда берётся питомец (рецепты NEU в справочнике на всех редкостях): { coll, slayer, floor, npc, mob, hotm, icon, name } или null, если питомца нет в справочнике */
 export function petRecipe(type) {
   if (!CAT) return null;
@@ -156,7 +169,7 @@ export function petRecipe(type) {
     for (const s of sourcesOf(id)) {
       let m;
       if (s.kind === 'craft' && (m = /Requires:? (\w+) Slayer (\d+)$/.exec(s.req || ''))) rec.slayer = { boss: m[1].toLowerCase(), level: +m[2] };
-      else if (s.kind === 'craft' && (m = /Requires:? (.+) ([IVX]+)$/.exec(s.req || ''))) { const cid = collByName.get(m[1].toLowerCase()); if (cid && ROMAN[m[2]]) rec.coll = { id: cid, tier: ROMAN[m[2]], req: s.req }; }
+      else if (s.kind === 'craft' && (m = /Requires:? (.+) ([IVX]+)$/.exec(s.req || ''))) { const cid = collByName(m[1]); if (cid && ROMAN[m[2]]) rec.coll = { id: cid, tier: ROMAN[m[2]], req: s.req }; }
       else if (s.kind === 'dungeon_chest' && /^floor:[FM]\d$/.test(s.where || '')) rec.floor ||= s.where;
       else if (s.kind === 'npc_shop' && s.by) rec.npc = s.by.replace(/_NPC$/, '');
       else if (s.kind === 'forge') { const h = /HotM (\d+)/.exec(s.req || ''); if (h) rec.hotm = +h[1]; }
@@ -196,8 +209,12 @@ export function craftReqNode(id) {
   let m;
   if ((m = /Requires:? (\w+) Slayer (\d+)$/.exec(req))) return `slayer:${({ revenant: 'zombie', tarantula: 'spider', sven: 'wolf', voidgloom: 'enderman', inferno: 'blaze' })[m[1].toLowerCase()] || m[1].toLowerCase()}:${m[2]}`;
   if ((m = /HotM (\d+)/.exec(req))) return `hotm:${m[1]}`;
-  if ((m = /Requires:? (.+) ([IVX]+)$/.exec(req))) { const cid = collByName.get(m[1].toLowerCase()); return cid && ROMAN[m[2]] ? `collection:${cid}:${ROMAN[m[2]]}` : null; }
+  if ((m = /Requires:? (.+) ([IVX]+)$/.exec(req))) { const cid = collByName(m[1]); return cid && ROMAN[m[2]] ? `collection:${cid}:${ROMAN[m[2]]}` : null; }
   return null;
 }
-/** Самый долгий срок у Kat по пути к вещи, в днях (0 — Kat не нужен) */
-export const katDays = id => Math.round(Math.max(0, ...(CAT?.items?.[id]?.sources || []).map(x => CAT.sources?.[x]).filter(x => x?.kind === 'kat').map(x => x.duration || 0)) / 86400);
+/** Сколько секунд на пути к вещи ждать Kat и Forge: сама вещь и то, из чего её делают (справочник, labels.path.via). 0 — ждать нечего */
+export function makeTime(id, depth = 6) {
+  const s = CAT?.sources?.[CAT?.items?.[id]?.labels?.path?.via];
+  if (!depth || !/^(kat|forge|craft)$/.test(s?.kind || '')) return 0;
+  return (s.kind === 'craft' ? 0 : s.duration || 0) + Math.max(0, ...(s.inputs || []).map(i => makeTime(i.id, depth - 1)));
+}

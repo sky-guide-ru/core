@@ -58,8 +58,9 @@ test('стат в тексте назван верно: «Fishing Speed 80» —
     for (const [name, plus, n] of found) {
       seen++;
       if (stats.some(s => s[byName.get(name)] === n)) continue;
-      // «+800 Mining Speed на гемах», «+10 Magic Find за сет» — из текста способности: у вещи или у каждой из четырёх частей
-      const said = plus && [n, n / 4].some(v => lore.includes(`+${v.toLocaleString('en-US')} ${name}`));
+      // «+800 Mining Speed на гемах», «+10 Magic Find за сет», «+1 Sweep за каждые 2 000 брёвен» — из текста способности: у вещи или у каждой из
+      // четырёх частей
+      const said = plus && [n, n / 4].some(v => ['+', 'Gains '].some(x => lore.includes(`${x}${v.toLocaleString('en-US')} ${name}`)));
       if (!said && !(name === 'Health' && lore.includes(`Heal ${n}❤`))) bad.push(`${name} ${n} — ${at}`);
     }
   }
@@ -70,7 +71,7 @@ test('стат в тексте назван верно: «Fishing Speed 80» —
 test('ступени идут от слабой к сильной', () => {
   const best = (t, k) => Math.max(...statsOf(t).map(s => s[k] || 0));
   for (const [id, ...stats] of [['fishing-armor', 'sea_creature_chance'], ['fishing-rod', 'sea_creature_chance', 'fishing_speed'], ['fishing-lava-rod', 'sea_creature_chance', 'fishing_speed'],
-    ['farming-armor', 'farming_fortune'], ['mining-armor', 'mining_speed', 'mining_fortune'], ['mining-drill', 'breaking_power']]) {
+    ['farming-armor', 'farming_fortune'], ['foraging-axe', 'sweep', 'foraging_fortune'], ['foraging-armor', 'sweep', 'foraging_fortune'], ['mining-armor', 'mining_speed', 'mining_fortune'], ['mining-drill', 'breaking_power']]) {
     for (const k of stats) { const row = ladder(id).tiers.map(t => best(t, k)); assert.deepEqual(row, [...row].sort((a, b) => a - b), `${id}: ${k} ${row}`); assert.ok(row.at(-1) > 0, id); }
   }
   for (const l of GEAR_LADDERS.ladders) {

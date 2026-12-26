@@ -466,7 +466,8 @@
       "FIREDUST_DAGGER",
       "MAWDUST_DAGGER"
      ],
-     "name": "Firedust Dagger / Twilight Dagger",
+     "pair": true,
+     "name": "Firedust Dagger и Twilight Dagger",
      "note": "только кинжалы пробивают щит Hellion Shield, он у Inferno Demonlord со второго тира; урон по Infernal ×1,2 и ×1,5",
      "req": {
       "slayer": "blaze",
@@ -478,7 +479,8 @@
       "BURSTFIRE_DAGGER",
       "BURSTMAW_DAGGER"
      ],
-     "name": "Kindlebane Dagger / Mawdredge Dagger",
+     "pair": true,
+     "name": "Kindlebane Dagger и Mawdredge Dagger",
      "note": "урон по Infernal ×1,5 и ×2,5 — у первой пары ×1,2 и ×1,5",
      "req": {
       "slayer": "blaze",
@@ -490,7 +492,8 @@
       "HEARTFIRE_DAGGER",
       "HEARTMAW_DAGGER"
      ],
-     "name": "Pyrochaos Dagger / Deathripper Dagger",
+     "pair": true,
+     "name": "Pyrochaos Dagger и Deathripper Dagger",
      "note": "урон по Infernal ×2 и ×3,5: лучшая пара кинжалов",
      "req": {
       "slayer": "blaze",
@@ -663,6 +666,87 @@
      "set": "HELIANTHUS",
      "name": "Helianthus Armor",
      "note": "лучший сет фермера: Farming Fortune 150"
+    }
+   ]
+  },
+  {
+   "id": "foraging-axe",
+   "cat": "Foraging и Galatea",
+   "kind": "tool",
+   "titleRu": "Топор для Galatea",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Foraging_Guide",
+   "tiers": [
+    {
+     "ids": [
+      "FIG_AXE"
+     ],
+     "also": [
+      "DECENT_AXE"
+     ],
+     "name": "Fig Hew",
+     "note": "Sweep 15 и Foraging Fortune 20, а с Frenzy ещё +1 Sweep за каждые 2 000 брёвен на Galatea — до +20",
+     "req": {
+      "skill": "foraging",
+      "level": 12
+     }
+    },
+    {
+     "ids": [
+      "FIGSTONE_AXE"
+     ],
+     "name": "Figstone Splitter",
+     "note": "лучший топор, пока закрыт Torrhus Canyon: Sweep 25 и Foraging Fortune 35, а с Super Frenzy ещё +1 Sweep за каждые 10 000 брёвен на Galatea — до +20",
+     "req": {
+      "skill": "foraging",
+      "level": 15
+     }
+    },
+    {
+     "ids": [
+      "HELIX_CHOPPER"
+     ],
+     "name": "Helix Chopper",
+     "note": "лучший топор: Sweep 50 и Foraging Fortune 50, а с Mega Frenzy ещё +1 Sweep за каждые 20 000 брёвен на Galatea — до +40",
+     "req": {
+      "skill": "foraging",
+      "level": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "foraging-armor",
+   "cat": "Foraging и Galatea",
+   "kind": "armor",
+   "titleRu": "Броня для Foraging",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Foraging_Guide",
+   "tiers": [
+    {
+     "set": "CANOPY",
+     "name": "Canopy Armor",
+     "note": "первая броня для Galatea: Sweep 24 за сет",
+     "req": {
+      "skill": "foraging",
+      "level": 12
+     }
+    },
+    {
+     "set": "FIG",
+     "name": "Fig Armor",
+     "note": "Sweep 40 и Foraging Fortune 120 за сет",
+     "req": {
+      "skill": "foraging",
+      "level": 15
+     }
+    },
+    {
+     "set": "HELIX_ARMOR",
+     "name": "Helix Armor",
+     "note": "лучшая броня для Foraging: Sweep 80 и Foraging Fortune 180 за сет",
+     "req": {
+      "skill": "foraging",
+      "level": 25
+     }
     }
    ]
   },

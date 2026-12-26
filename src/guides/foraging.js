@@ -5,11 +5,12 @@ import { treePerks } from '../advisor/lib/hotm.js';
 import { getItemRu } from '../items-ru/index.js';
 import { petLadderSection } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
-import { fmt, short, hasItem, bestPet, ladderPos, howText, constants, cell, topNext, lc } from './gathering-util.js';
+import { fmt, short, hasItem, bestPet, ladderPos, ladderStep, constants, cell, topNext, lc } from './gathering-util.js';
+import { ladderNext } from '../advisor/lib/rules/gear.js';
 import { noMarket } from './catalog-kit.js';
 import { petsView, stepsView } from './slayer-view.js';
 import { FORAGING_CAP, TREES, forState, forStatsView, treesView, sourcesView, axesView, armorView, shardsView, contestsView, shopView, giftsView, giftDropsView, levelsView, forStages, logMoneyView } from './foraging-view.js';
-import { AXES, SIDE_AXES, ARMOR, EQUIP, PETS, BOOSTS, SHARDS, AGATHA_SHOP, MIRIA_SHOP, GIFT_DROPS, SKILL_GATES, LOGS } from './foraging-data.js';
+import { AXES, ARMOR, EQUIP, PETS, BOOSTS, SHARDS, AGATHA_SHOP, MIRIA_SHOP, GIFT_DROPS, SKILL_GATES, LOGS } from './foraging-data.js';
 import { tx } from '../../i18n/msg.js';
 
 // Интерактивное дерево HotF делает общий модуль деревьев (server/guides/trees). Пока его нет в ветке —
@@ -83,10 +84,7 @@ export default {
 
     // ---------- Снаряжение игрока ----------
     const axe = ladderPos(ctx, AXES.map(a => a.id));
-    const axeInfo = axe.best >= 0 ? AXES[axe.best] : null;
-    const axeNext = axe.best + 1 < AXES.length ? AXES[axe.best + 1] : null;
     const axeItem = axe.have ? ownedItem(ctx, axe.have) : null;
-    const sideAxe = SIDE_AXES.filter(id => hasItem(ctx, id));
     const armor = ARMOR.map(a => ({ ...a, have: a.ids.map(id => hasItem(ctx, id)) })).map(a => ({ ...a, n: a.have.filter(Boolean).length }));
     const topArmor = armor.reduce((mx, a, i) => (a.n >= 2 ? i : mx), -1);
     const eq = EQUIP.map(e => ({ ...e, pos: ladderPos(ctx, e.ladder) }));
@@ -130,21 +128,11 @@ export default {
       });
     }
 
-    // Топор
-    if (!axeInfo) {
-      const a = AXES[0];
-      next.push({
-        title: sLvl >= a.req ? tx`Скрафти первый топор Galatea: ${ctx.name(a.id)}` : tx`Foraging ${sLvl} → ${a.req}, чтобы взять ${ctx.name(a.id)}`, priority: 80,
-        why: tx`${sideAxe.length ? tx`Сейчас у тебя только ${sideAxe.map(id => ctx.name(id)).join(', ')} — без Frenzy и с малым Fortune. ` : ''}${ctx.name(a.id)}: +${a.sweep} Sweep, +${a.fortune} Foraging Fortune и Frenzy (+1 Sweep за каждые ${fmt(a.frenzy[0])} брёвен, до +${a.frenzy[1]}). ${howText(ctx, a.id)}.`,
-        item: a.id,
-      });
-    } else if (axeNext) {
-      const can = sLvl >= axeNext.req;
-      next.push({
-        title: can ? tx`Улучши топор: ${ctx.name(axe.have)} → ${ctx.name(axeNext.id)}` : tx`Foraging ${sLvl} → ${axeNext.req} для ${ctx.name(axeNext.id)}`, priority: can ? 64 : 50,
-        why: tx`+${axeNext.sweep - axeInfo.sweep} Sweep и +${axeNext.fortune - axeInfo.fortune} Fortune к топору. ${howText(ctx, axeNext.id)}. Счётчик брёвен (Frenzy) при апгрейде начинается заново, так что не тяни.`,
-        item: axeNext.id,
-      });
+    // Топор и броня — те же шаги, что в «Что делать»; уровня для следующей ступени не хватает — до какого качать
+    for (const [id, first, later] of [['foraging-axe', 80, 64], ['foraging-armor', 58, 46]]) {
+      const g = ctx.adv ? ladderNext(ctx.adv, id) : null, step = ladderStep(ctx, g), up = g?.next;
+      if (step) next.push({ ...step, priority: g.i ? later : first });
+      else if (up && sLvl < up.req.level) next.push({ title: tx`Foraging ${sLvl} → ${up.req.level}, чтобы взять ${up.name}`, priority: g.i ? 50 : first, why: tx`${up.name}: ${up.note}.`, item: up.ids?.[0] || `${up.set}_CHESTPLATE` });
     }
     if (axeItem) {
       const fix = [];
@@ -153,17 +141,6 @@ export default {
       if (fix.length) next.push({ title: tx`Докрути топор ${ctx.name(axe.have)}`, priority: 52, why: tx`Не хватает: ${fix.join('; ')}. Плюс бустеры Foraging Fortune или Sweep (Sawyer, 50 тыс.).`, item: axe.have });
     }
 
-    // Броня
-    if (topArmor < ARMOR.length - 1) {
-      const nx = ARMOR[topArmor + 1];
-      const can = sLvl >= nx.req;
-      const cost = nx.mat ? nx.craft.reduce((s, n) => s + n, 0) * ctx.price(nx.mat) : nx.npcCoins;
-      next.push({
-        title: can ? tx`Броня Foraging: ${nx.name}` : tx`Foraging ${sLvl} → ${nx.req} для брони ${nx.name}`, priority: topArmor < 0 ? 58 : 46,
-        why: tx`+${nx.sweep} Sweep${nx.fortune ? tx` и +${nx.fortune} Fortune` : ''} за каждую часть. ${nx.how[0].toUpperCase() + nx.how.slice(1)}${cost ? tx`, весь сет ~${short(cost)} монет` : ''}. Нужен Foraging ${nx.req}.`,
-        item: nx.ids[1],
-      });
-    }
     const eqStep = equipNextStep(ctx, 'foraging', 40);
     if (eqStep) next.push(eqStep);
 
@@ -265,14 +242,14 @@ export default {
 
     add({
       kind: 'table', news: 'axes', title: 'Топоры',
-      note: 'Топоры Galatea улучшаются по цепочке и копят Sweep через Frenzy. Счётчик брёвен при улучшении начинается заново. Запасные топоры годятся для броска, пока нет Fig Hew. Нажми на плитку, чтобы открыть карточку.',
-      rows: v1 ? undefined : AXES.map(x => [ctx.name(x.id), tx`+${x.sweep} Sweep, +${x.fortune} Fortune`]),
+      note: 'Топоры Galatea улучшаются по цепочке и копят Sweep через Frenzy. Запасные топоры годятся для броска, пока нет Fig Hew. Нажми на плитку, чтобы открыть карточку.',
+      rows: v1 ? undefined : AXES.map(x => [ctx.name(x.id), tx`+${stat(x.id, 'Sweep')} Sweep, +${stat(x.id, 'Foraging Fortune')} Fortune`]),
     }, v1 && axesView(ctx, st));
 
     add({
       kind: 'table', news: 'armor', title: 'Броня Foraging',
       note: 'Комплекты из справочника от слабого к сильному. Число на плитке — статы четырёх частей. Каждый следующий комплект Galatea крафтится из предыдущего.',
-      rows: v1 ? undefined : armor.map(x => [tx`Броня ${x.name}`, tx`+${x.sweep} Sweep${x.fortune ? tx`, +${x.fortune} Fortune` : ''} за часть`]),
+      rows: v1 ? undefined : armor.map(x => [x.name, tx`+${stat(x.ids[0], 'Sweep')} Sweep${stat(x.ids[0], 'Foraging Fortune') ? tx`, +${stat(x.ids[0], 'Foraging Fortune')} Fortune` : ''} за часть`]),
     }, v1 && armorView(ctx, st));
 
     sections.push(equipSection(ctx, 'foraging'));

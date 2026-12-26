@@ -82,58 +82,43 @@
     ]
    }
   },
-  "item:FIG_AXE": {
-   "title": "Fig Hew и Canopy",
-   "titleEn": "Fig Hew and Canopy",
-   "branch": "foraging",
-   "check": {
-    "owned": [
-     "FIG_AXE"
-    ]
-   },
-   "item": "FIG_AXE"
-  },
-  "item:FIGSTONE_AXE": {
-   "title": "Figstone Splitter и броня Fig",
-   "titleEn": "Figstone Splitter and Fig armor",
-   "branch": "foraging",
-   "check": {
-    "owned": [
-     "FIGSTONE_AXE"
-    ]
-   },
-   "item": "FIGSTONE_AXE"
-  },
-  "item:HELIX_CHOPPER": {
-   "title": "Helix Chopper и броня Helix",
-   "titleEn": "Helix Chopper and Helix armor",
-   "branch": "foraging",
-   "check": {
-    "owned": [
-     "HELIX_CHOPPER"
-    ]
-   },
-   "item": "HELIX_CHOPPER"
-  },
   "item:HONEYCOMB_NECKLACE": {
-   "title": "Honeycomb Necklace и Veilshroom Bracelet",
-   "titleEn": "Honeycomb Necklace and Veilshroom Bracelet",
+   "title": "Honeycomb Necklace",
+   "titleEn": "Honeycomb Necklace",
    "branch": "foraging",
    "check": {
     "owned": [
-     "HONEYCOMB_NECKLACE",
-     "VEILSHROOM_BRACELET"
+     "HONEYCOMB_NECKLACE"
     ]
    },
    "item": "HONEYCOMB_NECKLACE"
   },
-  "item:BLOODBADGE": {
-   "title": "Bloodbadge и Vampiric Timecharm",
-   "titleEn": "Bloodbadge and Vampiric Timecharm",
-   "branch": "rift",
+  "item:VEILSHROOM_BRACELET": {
+   "title": "Veilshroom Bracelet",
+   "titleEn": "Veilshroom Bracelet",
+   "branch": "foraging",
    "check": {
     "owned": [
-     "BLOODBADGE"
+     "VEILSHROOM_BRACELET"
+    ]
+   },
+   "item": "VEILSHROOM_BRACELET"
+  },
+  "item:BLOODBADGE": {
+   "title": "Bloodbadge",
+   "titleEn": "Bloodbadge",
+   "branch": "rift",
+   "check": {
+    "any": [
+     {
+      "owned": [
+       "BLOODBADGE",
+       "VAMPIRE_DENTIST_RELIC"
+      ]
+     },
+     {
+      "riftCharm": "vampiric"
+     }
     ]
    },
    "item": "BLOODBADGE"
@@ -316,28 +301,16 @@
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
-   "from": "island:hub",
-   "to": "item:FIG_AXE",
-   "why": "Foraging начинается с Fig Hew и Canopy",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:FIG_AXE",
-   "to": "item:FIGSTONE_AXE",
-   "why": "Figstone Splitter — следующий топор после Fig Hew",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:FIGSTONE_AXE",
-   "to": "item:HELIX_CHOPPER",
-   "why": "Helix Chopper — следующий топор после Figstone",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:HELIX_CHOPPER",
+   "from": "item:HELIX_ARMOR_HELMET",
    "to": "item:HONEYCOMB_NECKLACE",
-   "why": "Helix Chopper: больше Sweep и Foraging Fortune, чем у Fig Hew и Figstone Splitter",
-   "by": "Claude, 25.12.2026 (текст «Зачем» про сам топор: статы топоров из справочника)"
+   "why": "дорогое Equipment для Foraging — после топора и брони Helix",
+   "by": "Claude, 26.12.2026 (вики Tutorial:Foraging_Guide: ожерелье и браслет дорогие, сначала топор и броня)"
+  },
+  {
+   "from": "item:HELIX_ARMOR_HELMET",
+   "to": "item:VEILSHROOM_BRACELET",
+   "why": "дорогое Equipment для Foraging — после топора и брони Helix",
+   "by": "Claude, 26.12.2026 (вики Tutorial:Foraging_Guide: ожерелье и браслет дорогие, сначала топор и броня)"
   },
   {
    "from": "island:hub",
@@ -360,7 +333,7 @@
   {
    "from": "slayer_boss:vampire:1",
    "to": "item:BLOODBADGE",
-   "why": "Vampire Slayer 3 открывает Bloodbadge и Vampiric Timecharm",
+   "why": "рецепт — с Vampire Slayer 3: 6 штук идут в Vampiric Timecharm, 8 — в Vampire Dentist Relic",
    "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
   },
   {
@@ -1024,6 +997,9 @@
   },
   "item:HONEYCOMB_NECKLACE": {
    "icon": "HONEYCOMB_NECKLACE"
+  },
+  "item:VEILSHROOM_BRACELET": {
+   "icon": "VEILSHROOM_BRACELET"
   },
   "island:garden": {
    "icon": "WHEAT",

@@ -29,7 +29,7 @@ test('уровень Garden и Heart of the Forest: «зачем» — то, ч�
   const steps = ['farming', 'foraging'].flatMap(focus => planView(ctxOf(m), { focus, max: 200 }).now), by = id => steps.find(s => s.id === id);
   assert.match(whyOf(by('garden:2')), /^Откроет: Carrot, Crop Upgrades до уровня 1, Composter: Speed/);
   assert.match(whyOf(by('hotf:3')), /^\+2 Token of the Forest и новые перки: Deep Waters, Hunters Luck, Galatea's Might/);
-  assert.match(whyOf(steps.find(s => s.id === 'item:FIG_AXE')), /^Топор: Sweep 15 и Foraging Fortune 20/);
+  assert.match(whyOf(steps.find(s => /^item:(FIG_AXE|FIGSTONE_AXE|HELIX_CHOPPER)$/.test(s.id))), /Sweep \d+ и Foraging Fortune \d+, а с (Super |Mega )?Frenzy ещё \+1 Sweep/);
 });
 
 test('ни одно «зачем» не говорит только о следующей ступени, заметки лестниц не обрезаны', () => {

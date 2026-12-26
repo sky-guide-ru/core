@@ -5,11 +5,12 @@
 // контестов, сколько даёт каждый источник) — вики, сверено 05.12.2026.
 import { tx } from '../../i18n/msg.js';
 import { num, fmtCoins } from './combat/util.js';
-import { card, nameOf, noMarket, stagesView, hereByLevel, catIndex, dropsView } from './catalog-kit.js';
+import { card, nameOf, noMarket, coinCostOf, stagesView, hereByLevel, catIndex, dropsView } from './catalog-kit.js';
 import { hasItem, howText, bestPet } from './gathering-util.js';
 import { collTier } from '../collections/index.js';
 import { unlockItems, notable, nm } from './farming-view.js';
 import { cloakProgress, catalog as shardCatalog, attrLevel } from './hunting.js';
+import { ladderSetName } from '../catalog/gear.js';
 
 export const FORAGING_CAP = 57; // вики, Foraging: 50 обычных уровней и 7 за коллекции и вехи контестов
 const n = v => Number(v || 0);
@@ -253,16 +254,15 @@ export function armorView(ctx, st) {
   const sets = st.gear.sets;
   if (!sets.length) return null;
   const g = st.guest;
-  const setName = s => nameOf(cat, s.chest.id).replace(/ (Chestplate|Tunic|Shirt)$/, '').replace(/^Figmail$/, 'Fig') + ' Armor';
   return {
     type: 'tiles', size: 'sm',
     items: sets.map((s, i) => {
-      const price = s.ids.map(id => priceOf(ctx, id));
+      const price = s.ids.map(id => { const own = [priceOf(ctx, id), coinCostOf(ctx, id)?.coins].filter(Boolean); return own.length ? Math.min(...own) : 0; }); // Canopy Armor у Amaury вчетверо дешевле, чем на аукционе
       const full = price.every(Boolean) ? price.reduce((a, b) => a + b, 0) : 0;
       const have = st.setHave[i];
       const next = i === st.setTop + 1 && s.req > 0;
       return {
-        open: s.chest.id, key: s.base, icon: s.chest.id, name: setName(s), sub: s.reqText || tx`без требований`,
+        open: s.chest.id, key: s.base, icon: s.chest.id, name: tx`${forSetName(cat, s)} Armor`, sub: s.reqText || tx`без требований`,
         value: [s.sweep ? tx`+${s.sweep} Sweep` : null, s.fortune ? tx`+${s.fortune} Fortune` : null].filter(Boolean).join(', '),
         ...(g ? {} : { chip: have === 4 ? { text: '4/4', tone: 'good' } : have ? { text: `${have}/4`, tone: 'warn' } : next ? { text: tx`следующий`, tone: 'good' } : null, state: have === 4 ? 'done' : next ? 'next' : undefined }),
         facts: [
@@ -275,7 +275,8 @@ export function armorView(ctx, st) {
     }),
   };
 }
-export const forSetName = (cat, s) => nameOf(cat, s.chest.id).replace(/ (Chestplate|Tunic|Shirt)$/, '').replace(/^Figmail$/, 'Fig');
+/** Имя комплекта без «Armor»: Canopy, Fig, Helix */
+export const forSetName = (cat, s) => (ladderSetName(s.base) || nameOf(cat, s.chest.id)).replace(/ (Armor|Chestplate|Tunic|Shirt)$/, '');
 
 // Осколки, которые работают на Foraging: по словам в эффекте из справочника
 const SHARD_RE = /Sweep|Foraging Fortune|Foraging Wisdom|Fig Fortune|Mangrove Fortune|Helix Fortune|Tree Gifts|your Axe|Timber|Chop an extra|Toughness|Frog Pet/i;

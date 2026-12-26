@@ -28,6 +28,12 @@ export const armorSlot = id => SLOT_END.exec(id || '')?.[1] || null;
  * надевают каждую со своего уровня. Обычные ids ступени — наоборот, вещи на выбор: хватает любой
  */
 export const isPieces = t => !t?.set && (t?.ids?.length || 0) >= 3 && new Set(t.ids.map(armorSlot).filter(Boolean)).size === t.ids.length;
+/** Ступень — пара вещей, которые нужны обе (pair: кинжалы Blaze — у одного Attunement Ashen и Auric, у другого Spirit и Crystal) */
+export const isPair = t => !!t?.pair;
+const SET_NAMES = new Map(GEAR_LADDERS.ladders.flatMap(l => l.tiers.flatMap(t => [...(t.set && !t.altSets?.length ? [[t.set, t.name]] : []), ...(t.alt || []).map(x => [x.set, x.name])])));
+/** Имя сета брони по ступеням лестниц: части зовут по-разному (Canopy Mask, Canopy Shirt; Fig Cap, Figmail), а сет — Canopy Armor и Fig Armor.
+ * null — ступени с этим сетом нет, или в ней названы сразу несколько (Strong / Unstable / Young Dragon Armor) */
+export const ladderSetName = set => SET_NAMES.get(set) || null;
 /** Сеты ступени: её сет, равные ему (altSets) и те, что советом не идут, но засчитаны за неё (alt: Diver's Armor за Sponge Armor) */
 export const tierSets = t => [t, ...(t?.alt || [])].flatMap(x => [x?.set, ...(x?.altSets || [])]).filter(Boolean);
 
