@@ -577,6 +577,22 @@
   },
   "src": "https://hypixelskyblock.minecraft.wiki/w/Adaptive_Armor (While inside the Catacombs, each piece of Adaptive Armor gains increased stats depending on the user's selected Class), checked 2026-12-25"
  },
+ "_setStats": "Бонусы сета, которые меняют Health и Defense, для сравнения сетов по живучести (advisor/lib/rules/gear.js, classScore): enchantPerLevel — прибавка к чаре за каждый её уровень на каждой части сета, allStats — доля ко всем боевым статам. Вики, страницы сетов, сверено 25.12.2026.",
+ "setStats": {
+  "OLD_DRAGON": {
+   "bonus": "Old Blood",
+   "enchantPerLevel": {
+    "growth": 10,
+    "protection": 2
+   },
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Old_Dragon_Armor (Enchantment Buffs: Growth +10 Health per level, Protection +2 Defense per level)"
+  },
+  "SUPERIOR_DRAGON": {
+   "bonus": "Superior Blood",
+   "allStats": 0.05,
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Superior_Dragon_Armor (Superior Blood: Increases all Combat stats by 5%)"
+  }
+ },
  "openWorld": {
   "melee": [
    [
