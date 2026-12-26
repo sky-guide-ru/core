@@ -69,7 +69,6 @@
  "Камень в слоте даёт стат вещи навсегда. Самые выгодные {0} {1} — ~{2} на Bazaar.{3}": "A gem in a slot gives the item's stat for good. The best {0} {1} cost ~{2} on the Bazaar.{3}",
  " Качество подобрано под твои деньги.": " Quality is picked to fit your coins.",
  " Пока дороже 20% твоих денег: вернись к шагу позже.": " Costs over 20% of your coins for now: come back to this step later.",
- "Скрафтить: {0} — материалы ~{1}{2}; готовая на Auction House ~{3}": "Craft: {0} — materials ~{1}{2}; ready-made on the Auction House ~{3}",
  "нужна коллекция {0}": "needs the {0} collection",
  "На Stranded Kuudra и Dojo недоступны: экипировку бери из своих занятий": "On Stranded, Kuudra and the Dojo are unavailable: get equipment from your own activities",
  "Броня для твоего класса, {0}": "Armor for your class, {0}",
@@ -115,7 +114,6 @@
  "Главная атака Wither Impact появляется только с тремя свитками вместе: {0}{1}": "Its main attack, Wither Impact, only appears with all three scrolls applied: {0}{1}",
  " ({0} уже есть)": " (you already have {0})",
  "Вики советует {0} с Accessory Power от {1}, у тебя {2}: добери аксессуары": "The wiki recommends {0} from {1} Accessory Power, you have {2}: get more accessories",
- "Скрафтить: {0} — {1}, всего ~{2}{3}; готовая на Auction House ~{4}": "Craft: {0} — {1}, ~{2} in total{3}; ready-made on the Auction House ~{4}",
  "Купить: {0} — ~{1} на Auction House или скрафтить: материалы ~{2}": "Buy: {0} — ~{1} on the Auction House, or craft it: materials ~{2}",
  " Цена сейчас вместе со свитками ~{0}.": " The price now, scrolls included, is ~{0}.",
  " Цена сейчас ~{0}, с превращением у Malik ~{1}.": " The price now is ~{0}, or ~{1} with Malik's conversion.",
@@ -154,7 +152,6 @@
  "Три части уже на месте, слабая — {0}.": "Three pieces are already right, the weak one is {0}.",
  "Три части уже на месте, не хватает одной.": "Three pieces are already right, one is missing.",
  " С новой: {0}.": " With the new one: {0}.",
- "Скрафтить: {0} — материалы ~{1}{2}; готовые на Auction House ~{3}": "Craft: {0} — materials ~{1}{2}; ready-made on the Auction House ~{3}",
  "{0} не продавай: с Catacombs {1} (у тебя {2}) преврати эту вещь у Malik и носи вместо части сета": "Don't sell {0}: from Catacombs {1} (you have {2}) convert it at Malik and wear it instead of the set piece",
  "{0} не продавай: это основа для крафта {1}": "Don't sell {0}: it's the base for crafting {1}",
  "нужна коллекция {0}, осталось собрать {1}": "needs the {0} collection, {1} left to collect",
@@ -184,5 +181,13 @@
  " Путь живучести (EHP): у тебя есть {0} ({1}), до него — {2}.": " Survivability (EHP) route: you have {0} ({1}), until then — {2}.",
  " (падает с {0})": " (drops from {0})",
  " {0} — долгий дроп: на весь сет {1} ({2}).": " {0} is a long drop: the whole set takes {1} ({2}).",
- "Добыть: {0} — скрафтить: {1}{2}": "Obtain: {0} — craft: {1}{2}"
+ "Добыть: {0} — скрафтить: {1}{2}": "Obtain: {0} — craft: {1}{2}",
+ "Купить: {0} — ~{1} на Auction House или выковать в Forge: материалы ~{2}, {3}": "Buy: {0} — ~{1} on the Auction House, or forge it: materials ~{2}, {3}",
+ "Скрафтить: {0} — {1}, всего ~{2}": "Craft: {0} — {1}, ~{2} in total",
+ "Скрафтить: {0} — материалы ~{1}": "Craft: {0} — materials ~{1}",
+ "Выковать в Forge: {0} — {1}, всего ~{2}, {3}": "Forge: {0} — {1}, ~{2} in total, {3}",
+ "Выковать в Forge: {0} — материалы ~{1}, {2} на каждую вещь": "Forge: {0} — materials ~{1}, {2} per item",
+ "Выковать в Forge: {0} — материалы ~{1}, {2}": "Forge: {0} — materials ~{1}, {2}",
+ "; готовые на Auction House ~{0}": "; ready-made on the Auction House ~{0}",
+ "; готовая на Auction House ~{0}": "; ready-made on the Auction House ~{0}"
 }

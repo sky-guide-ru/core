@@ -39,5 +39,14 @@
  "Купить у NPC {0} (нужно: {1})": "Buy from NPC {0} (requires: {1})",
  "Осталось {0} опыта: хватит одного босса T{1}, квест у Maddox ~{2} монет": "{0} XP left: one T{1} boss is enough, the Maddox quest costs ~{2} coins",
  "Осталось {0} опыта: ~{1} {2} T{3}, квесты у Maddox по ~{4} монет за бой (всего ~{5}, платятся по одному)": "{0} XP left: ~{1} T{3} {2}, Maddox quests at ~{4} coins per fight (~{5} in total, paid one at a time)",
- "Сначала возьми кинжалы: без них по T2 и старше проходит только 1% урона. С ними до уровня ~{0} {1} T{2}, квесты у Maddox по ~{3} монет за бой": "Get the daggers first: without them only 1% of damage goes through at T2 and above. With them the level takes ~{0} T{2} {1}, Maddox quests cost ~{3} coins per fight"
+ "Сначала возьми кинжалы: без них по T2 и старше проходит только 1% урона. С ними до уровня ~{0} {1} T{2}, квесты у Maddox по ~{3} монет за бой": "Get the daggers first: without them only 1% of damage goes through at T2 and above. With them the level takes ~{0} T{2} {1}, Maddox quests cost ~{3} coins per fight",
+ "Дешевле у NPC {0}{1}: ~{2}": "Cheaper from the NPC {0}{1}: ~{2}",
+ "Дешевле взять младшую редкость и поднять у Kat: ~{0} за всё, {1}": "Cheaper: get a lower rarity and upgrade it at Kat, ~{0} in total, {1}",
+ "Дешевле выковать в Forge: материалы ~{0}, {1}": "Cheaper to forge: materials ~{0}, {1}",
+ "Дешевле скрафтить: материалы ~{0}": "Cheaper to craft: materials ~{0}",
+ "Или купить готовое: ~{0}, без ожидания": "Or buy it ready-made: ~{0}, no waiting",
+ "Или купить готовое: ~{0}": "Or buy it ready-made: ~{0}",
+ "— {0}{1}: Bazaar, ~{2} монет (самому из сырья — ~{3})": "— {0}{1}: Bazaar, ~{2} coins (made from raw materials: ~{3})",
+ "Взять у NPC {0}": "Get it from the NPC {0}",
+ "второй кинжал так же": "the second dagger the same way"
 }

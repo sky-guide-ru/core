@@ -88,5 +88,7 @@
  "за улов": "per catch",
  "Гейзер, x y z": "Geyser, x y z",
  "Координаты, x y z": "Coordinates, x y z",
- " метка зоны": " zone marker"
+ " метка зоны": " zone marker",
+ "Руби деревья: {0}{1}": "Chop trees: {0}{1}",
+ "Открывай {0}{1}": "Open {0}{1}"
 }

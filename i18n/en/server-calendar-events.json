@@ -10,7 +10,6 @@
  "С мобов падают Green и Purple Candy, ночью шанс выше. Конфеты меняются у Fear Mongerer в Hub на хэллоуинские предметы и питомцев.": "Mobs drop Green and Purple Candy, the chance is higher at night. Candy is exchanged at the Fear Mongerer in the Hub for Halloween items and pets.",
  "Oringo стоит в Hub 3 дня SkyBlock (1 реальный час): 3 питомца, один из них легендарный по очереди.": "Oringo stays in the Hub for 3 SkyBlock days (1 real hour): 3 pets, one of them legendary in rotation.",
  "Мастерская Jerry открыта": "Jerry's Workshop is open",
- "Зимний остров Jerry открыт весь Late Winter (около 10 часов).": "Jerry's winter island is open all of Late Winter (about 10 hours).",
  "На острове зимняя рыбалка (Frozen Steve, Yeti, Reindrake), ледяная пещера и подарки. Хорошее время для рыбалки и коллекции льда.": "The island has winter fishing (Frozen Steve, Yeti, Reindrake), an ice cave and gifts. A good time for fishing and the ice collection.",
  "Сезон Jerry": "Season of Jerry",
  "Защита мастерской Jerry: 5 волн за 1 реальный час.": "Defending Jerry's workshop: 5 waves in 1 real hour.",
@@ -38,5 +37,7 @@
  "Мини-игры в Hub.": "Minigames in the Hub.",
  "Мини-игры карнавала дают Carnival Ticket: на них меняются косметика и полезные предметы.": "Carnival minigames give Carnival Tickets: they're exchanged for cosmetics and useful items.",
  "+25% Mining Fortune, Refined Mineral и Glossy Gemstone.": "+25% Mining Fortune, Refined Mineral and Glossy Gemstone.",
- "Весь срок мэра на публичных островах: +25% Mining Fortune и +25 Mining Wisdom, из руды падает Refined Mineral, из гемов — Glossy Gemstone. Fiesta Flask у Brynmor в Dwarven Tavern удваивает шанс на них.": "For the whole term on public islands: +25% Mining Fortune and +25 Mining Wisdom, ores drop Refined Mineral and gemstones drop Glossy Gemstone. A Fiesta Flask from Brynmor in the Dwarven Tavern doubles the chance."
+ "Весь срок мэра на публичных островах: +25% Mining Fortune и +25 Mining Wisdom, из руды падает Refined Mineral, из гемов — Glossy Gemstone. Fiesta Flask у Brynmor в Dwarven Tavern удваивает шанс на них.": "For the whole term on public islands: +25% Mining Fortune and +25 Mining Wisdom, ores drop Refined Mineral and gemstones drop Glossy Gemstone. A Fiesta Flask from Brynmor in the Dwarven Tavern doubles the chance.",
+ "Jerry's Workshop открыт весь Late Winter (последний месяц года SkyBlock) и весь реальный декабрь: вход — SkyBlock Menu или /warp winter.": "Jerry's Workshop is open all of Late Winter (the last month of the SkyBlock year) and all of real-life December: enter via the SkyBlock Menu or /warp winter.",
+ "Зимний остров Jerry открыт весь Late Winter (около 10 часов), а в реальном декабре — всё время.": "Jerry's winter island is open all of Late Winter (about 10 hours), and the whole of real-life December."
 }

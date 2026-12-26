@@ -13,10 +13,7 @@
  "бонусы Хотспота ×2": "Hotspot bonuses ×2",
  "10% шанс не потратить наживку": "10% chance not to consume bait",
  "шанс поймать подарки в Season of Jerry": "chance to catch gifts during the Season of Jerry",
- "Fishing Merchant в Fisherman’s Hut (Hub), 100 монет за часть": "Fishing Merchant in the Fisherman's Hut (Hub), 100 coins per piece",
  "Junker Joel в Backwater Bayou: Angler-часть + 4 Rusty Coin": "Junker Joel in Backwater Bayou: an Angler piece + 4 Rusty Coins",
- "крафт из 8 Enchanted Wet Sponge на нагрудник (коллекция Sponge IX)": "crafted from 8 Enchanted Wet Sponge for the chestplate (Sponge IX collection)",
- "апгрейд Sponge Armor: Enchanted Shark Fin (Fishing Festival)": "Sponge Armor upgrade: Enchanted Shark Fin (Fishing Festival)",
  "крафт из Thunder Shards (с Thunder)": "crafted from Thunder Shards (from Thunder)",
  "крафт из Magma Lord Fragment (с Lord Jawbus)": "crafted from Magma Lord Fragments (from Lord Jawbus)",
  "любая вода": "any water",
@@ -99,5 +96,9 @@
  "можно пропустить: Sea Creature Chance 6 — меньше, чем у Backwater Armor": "can be skipped: 6 Sea Creature Chance, less than Backwater Armor",
  "для ныряния и сокровищ: под водой добавляет Treasure Chance, а Sea Creature Chance — 8, как у Sponge Armor": "for diving and treasure: adds Treasure Chance underwater; its Sea Creature Chance is 8, the same as Sponge Armor",
  "для ныряния и сокровищ, улучшение Diver's Armor: Sea Creature Chance та же, 8": "for diving and treasure, an upgrade of Diver's Armor: the same 8 Sea Creature Chance",
- "по частям: Slug Boots с Magma Slug (27), Moogma Leggings с Moogma (28), Flaming Chestplate с Lava Flame (33), Taurus Helmet с Taurus (35)": "piece by piece: Slug Boots from Magma Slug (27), Moogma Leggings from Moogma (28), Flaming Chestplate from Lava Flame (33), Taurus Helmet from Taurus (35)"
+ "по частям: Slug Boots с Magma Slug (27), Moogma Leggings с Moogma (28), Flaming Chestplate с Lava Flame (33), Taurus Helmet с Taurus (35)": "piece by piece: Slug Boots from Magma Slug (27), Moogma Leggings from Moogma (28), Flaming Chestplate from Lava Flame (33), Taurus Helmet from Taurus (35)",
+ "Fishing Merchant в Fishing Outpost (Hub), 100 монет за часть": "Fishing Merchant at the Fishing Outpost (Hub), 100 coins per piece",
+ "отдельно не нужна: Sea Creature Chance 8, как у Backwater Armor. Это заготовка для Shark Scale Armor — 24 Enchanted Wet Sponge (коллекция Sponge IX)": "not needed on its own: Sea Creature Chance 8, same as Backwater Armor. It is the base for Shark Scale Armor: 24 Enchanted Wet Sponge (Sponge IX collection)",
+ "для ныряния и сокровищ: под водой добавляет Treasure Chance, а Sea Creature Chance — 8, как у Backwater Armor": "for diving and treasure: adds Treasure Chance underwater; Sea Creature Chance is 8, same as Backwater Armor",
+ "из Sponge Armor и 8 Enchanted Shark Fin (акулы на Fishing Festival)": "from Sponge Armor and 8 Enchanted Shark Fin (sharks during the Fishing Festival)"
 }

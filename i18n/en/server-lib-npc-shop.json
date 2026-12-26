@@ -37,5 +37,7 @@
  "охота: {0}, или Huntrap в {1}": "hunting: {0}, or a Huntrap in {1}",
  "Huntrap в {0}": "a Huntrap in {0}",
  "сделать в Forge: {0} (нужно: {1})": "make in the Forge: {0} (requires: {1})",
- "обменять у NPC {0}: {1}": "trade with NPC {0}: {1}"
+ "обменять у NPC {0}: {1}": "trade with NPC {0}: {1}",
+ "награда за заход в {0}: шанс {1}": "reward for a {0} run: chance {1}",
+ "найти: {0}": "find it: {0}"
 }
