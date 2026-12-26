@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  itemStats, mpMultiplier, powerStats, tuningStats, levelBonus, sbLevelStats, petStats, activeAccessories, statSheet, compareWithGame,
+  itemStats, tuningStats, levelBonus, sbLevelStats, petStats, activeAccessories, statSheet, compareWithGame,
   tuningPoints, bonusLineStats, harpIntelligence, slayerTable,
 } from '../src/calc/stats.js';
+import { powerMultiplier, powerStats } from '../src/catalog/powers.js';
 import { combatBonus, enchantBonus, meleeHit, expectedHit, meleeHitsPerSecond, meleeDps, abilityHit, ehp, damageReduction } from '../src/calc/damage.js';
 
 const near = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);
@@ -17,8 +18,8 @@ test('лор: итог вне данжа и серое число в скобк�
 
 test('множитель Accessory Power совпадает со статами камней при 250 AP', () => {
   // Forceful: 18 Strength базово, в игре при 250 AP — 173.56
-  near(mpMultiplier(250) * 18, 173.56, 0.05);
-  assert.equal(mpMultiplier(0), 0);
+  near(powerMultiplier(250) * 18, 173.56, 0.05);
+  assert.equal(powerMultiplier(0), 0);
   const p = powerStats('Forceful', 250);
   near(p.stats.strength, 173.56, 0.05);
   assert.deepEqual(p.unique, { ferocity: 4 });
@@ -91,14 +92,14 @@ test('лист статов Steve: сумма источников', () => {
   // Crit Damage: база 50 + кольцо один раз 5 + сила 46.28 + питомец 51
   near(sh.total.crit_damage, 50 + 5 + 46.28 + 51, 0.05);
   assert.equal(sh.total.ferocity, 4 + 25);
-  assert.equal(sh.total.health, 100 + 245 + 16.39 + 500);
+  near(sh.total.health, 100 + 245 + 16.2 + 500, 0.05); // 16.2 Health — число на самом камне (Acacia Birdhouse) при 250 AP
   assert.ok(sh.sources.find(s => s.key === 'power').label.includes('250 Accessory Power'));
   assert.ok(sh.missing.length > 0);
 });
 
 test('лист статов в данже берёт данжевое значение', () => {
   const sh = statSheet(steve, { neu, where: 'dungeon' });
-  near(sh.total.health, 100 + 852.6 + 16.39 + 500, 0.05);
+  near(sh.total.health, 100 + 852.6 + 16.2 + 500, 0.05);
 });
 
 test('оружие в руке: его Damage не попадает в лист, а статы — да', () => {
@@ -157,7 +158,7 @@ test('способность и EHP', () => {
 });
 
 // ---------- боевая сводка ----------
-import { itemType, bestMelee, hitGain, mpGainStats, masterReadiness, combatSnapshot } from '../src/calc/power.js';
+import { itemType, bestMelee, hitGain, masterReadiness, combatSnapshot } from '../src/calc/power.js';
 
 test('тип предмета по последней строке лора', () => {
   assert.equal(itemType({ lore: ['x', '§6§lLEGENDARY DUNGEON SWORD'] }), 'SWORD');
@@ -184,10 +185,11 @@ test('прирост удара от Strength и Crit Damage', () => {
   near(hitGain({ strength: 100, crit_damage: 100, crit_chance: 150 }, { crit_damage: 100, crit_chance: -50 }), 0.5);
 });
 
-test('прибавка статов силы от роста AP', () => {
-  const d = mpGainStats({ magicalPower: 250, selectedPower: 'forceful' }, 50);
-  assert.ok(d.strength > 0 && d.crit_damage > 0);
-  assert.deepEqual(mpGainStats({ magicalPower: 250 }, 50), {});
+test('прибавка статов Power от роста AP: растут статы камня, постоянный бонус — нет', () => {
+  const a = powerStats('forceful', 250), b = powerStats('forceful', 300);
+  assert.ok(b.stats.strength > a.stats.strength && b.stats.crit_damage > a.stats.crit_damage);
+  assert.deepEqual(b.unique, a.unique);
+  assert.deepEqual(powerStats('forceful', 0).stats, { health: 0, strength: 0, crit_damage: 0 }, 'без аксессуаров — только постоянный бонус');
 });
 
 test('готовность к M1: AP и звёзды данж-брони', () => {

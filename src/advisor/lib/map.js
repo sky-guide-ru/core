@@ -196,7 +196,7 @@ export function buildMap(ctx) {
   const souls = m.rift?.enigmaSouls ?? 0;
   const riftNodes = [10, 20, 30, 40, 52].map(x => ({ id: tx`rift:souls${x}`, title: tx`${x} Enigma Souls`, status: souls >= x ? 'done' : 'available', stepId: 'rift-souls' }));
   // Rift Prism стоит больше миллиарда — на карте только как уже пройденная веха, а не как «следующий шаг»
-  if (m.riftPrism) riftNodes.push({ id: 'rift:prism', title: 'Rift Prism (+11 AP)', status: 'done' });
+  if (m.riftPrism || (m.inv?.talismans || []).some(i => i?.id === 'RIFT_PRISM')) riftNodes.push({ id: 'rift:prism', title: 'Rift Prism', status: 'done' });
   const vamp = m.slayers?.vampire;
   if (vamp) riftNodes.push({ id: 'rift:vampire', title: tx`Vampire Slayer ${vamp.maxLevel}`, status: vamp.level >= vamp.maxLevel ? 'done' : 'available', detail: ru`сейчас ${vamp.level}`, stepId: 'slayer-vampire' });
   B.push(branch('rift', 'Rift', markCurrent(riftNodes), tx`${souls}/52 Enigma Souls`));

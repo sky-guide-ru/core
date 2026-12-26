@@ -4,7 +4,7 @@ import { statePart, partVersions, lightAnalysis, lightMember, PARTS } from '../s
 
 const analysis = {
   gear: { networth: { total: 5 }, itemCount: 3, topItems: Array.from({ length: 30 }, (_, i) => ({ id: `I${i}` })), armorSets: [{ id: 'X' }], worn: { armor: [] } },
-  acc: { count: 2, recombPrice: 9, list: [{ id: 'A' }], cheapestNext: [], missing: [{ id: 'B', family: ['B2', 'B1'] }] },
+  acc: { count: 2, recombPrice: 9, list: [{ id: 'A' }], steps: [], outside: [{ id: 'C' }], missing: [{ id: 'B', family: ['B2', 'B1'] }] },
   chocolate: { eggs: [] }, petScore: { score: 1 }, map: { branches: [1] }, wiki: { sb: 5, owned: ['A'] }, roadmap: [{ id: 's' }], summary: { headline: 'x' },
 };
 const member = { uuid: 'u', extras: { view: {} }, unlockedCollTiers: ['A_1'], bankTransactions: [1], pets: [] };

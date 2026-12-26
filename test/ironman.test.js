@@ -40,9 +40,36 @@ test('где добыть: NPC, крафт с требованием, дроп',
   assert.equal(obtainHint(ITEMS, 'NOTHING').kind, 'other');
 });
 
+test('где добыть: NPC называет плату, срок и условие, материалы — сразу на все штуки', () => {
+  const npc = (id, name, cost, result) => item(id, { name, recipes: [{ type: 'npc_shop', cost, result }] });
+  const items = new Map([
+    npc('EINARY_NPC', 'Einary', ['NORTH_STAR:25'], 'LOOTING_NEW;6'), item('NORTH_STAR', { name: 'North Star' }),
+    npc('BAKER_NPC', 'Baker', ['SKYBLOCK_COIN:250000'], 'NEW_YEAR_CAKE_BAG'),
+    npc('ZODD_NPC', 'Zodd', ['SKYBLOCK_COIN:1000000'], 'GENERAL_MEDALLION'),
+    item('WHEAT', { name: 'Wheat' }), item('STONE', { recipe: { A1: 'WHEAT:32', A2: 'WHEAT:32' } }), item('PAIR', { recipe: { A1: 'WHEAT:10', count: 2 } }),
+  ].map(i => [i.id, i]));
+  const text = (id, o) => obtainHint(items, id, o).text;
+  assert.equal(text('LOOTING_NEW;6'), "обменять у NPC Einary: North Star ×25 (только в Jerry's Workshop)");
+  assert.equal(text('NEW_YEAR_CAKE_BAG'), 'купить у NPC Baker (только в New Year Celebration)');
+  assert.equal(text('GENERAL_MEDALLION'), 'купить у NPC Zodd (нужно: Catacombs Floor V)');
+  // девять Power Stones: Wheat на все девять, а не на один
+  assert.equal(text('STONE'), 'скрафтить: Wheat ×64');
+  assert.equal(text('STONE', { count: 9 }), 'скрафтить: Wheat ×576');
+  assert.match(text('STONE', { count: 27 }), /^скрафтить: Wheat ×1\s728$/);
+  assert.equal(text('PAIR', { count: 9 }), 'скрафтить: Wheat ×50', 'по две за раз — пять крафтов');
+});
+
+test('где добыть: охота на осколок и сундук Kuudra — из справочника', () => {
+  const cat = { nodes: { 'kuudra:burning': { title: 'Kuudra Burning' } }, items: { SHARD_X: { sources: ['a', 'b'] }, MANDRAA: { sources: ['c'] } }, sources: {
+    a: { kind: 'hunt', method: 'kill', mob: 'Cinderbat' }, b: { kind: 'hunt', method: 'huntrap', zone: 'Smoldering Tomb' }, c: { kind: 'kuudra_chest', where: 'kuudra:burning', chance: 0.0096 } } };
+  const text = id => obtainHint(ITEMS, id, { gameMode: 'ironman', cat }).text;
+  assert.equal(text('SHARD_X'), 'охота: Cinderbat, или Huntrap в Smoldering Tomb');
+  assert.equal(text('MANDRAA'), 'из сундука Kuudra с тира Burning: шанс 0,96% за забег');
+});
+
 const ACC = {
   highestMp: 1009, notRecombCount: 3, recombPrice: 6.5e6, recombGain: 15,
-  cheapestNext: [{ id: 'RARE_THING', name: 'Rare Thing', gain: 8, price: 400_000, perMp: 50_000 }],
+  steps: [{ kind: 'buy', id: 'RARE_THING', name: 'Rare Thing', gain: 8, cost: 400_000 }],
   missing: [
     { id: 'RARE_THING', name: 'Rare Thing', gain: 8, price: 400_000, perMp: 50_000 },
     { id: 'FARMING_TALISMAN', name: 'Farming Talisman', gain: 3, price: 900_000, perMp: 300_000 },
@@ -110,7 +137,7 @@ test('«Как получить» без рынка: нет Bazaar и аукци
 
 test('SkyBlock XP без рынка: без цен за XP', () => {
   const m = { sbLevel: 100, magicalPower: 500, fairySouls: { exchanges: 40, unspent: 0 }, skills: {} };
-  const o = { acc: { cheapestNext: [{ name: 'Talisman', gain: 3, price: 30000, perMp: 10000 }] }, petScore: { score: 50, cheapest: [{ id: 'BEE;0', name: 'Bee', points: 1, cost: 6000, perPoint: 6000 }] }, museumBest: { id: 'X', name: 'X', cost: 5e5, gain: 5, perXp: 1e5 } };
+  const o = { acc: { steps: [{ kind: 'buy', name: 'Talisman', gain: 3, cost: 30000 }] }, petScore: { score: 50, cheapest: [{ id: 'BEE;0', name: 'Bee', points: 1, cost: 6000, perPoint: 6000 }] }, museumBest: { id: 'X', name: 'X', cost: 5e5, gain: 5, perXp: 1e5 } };
   const p = sbxpPlan(m, { ...o, noMarket: true });
   for (const r of p.rows) { assert.equal(r.cost ?? null, null, r.id); assert.ok(!(r.perXp > 0), r.id); }
   assert.ok(['mp', 'pets', 'museum'].every(id => p.rows.some(r => r.id === id)));
@@ -119,9 +146,12 @@ test('SkyBlock XP без рынка: без цен за XP', () => {
 test('Magic Find без рынка: аксессуары и Looting с подсказкой «где добыть»', () => {
   const m = { inv: { talismans: [], inventory: [] }, skills: { combat: { level: 30 } }, slayers: {}, extras: {}, effects: {}, cookie: false };
   const r = magicFind(m, { price: () => 0, noMarket: true, obtain: id => ({ text: `где ${id}` }) });
-  assert.ok(r.next.some(n => n.key === 'looting' && /^где ENCHANTMENT_LOOTING/.test(n.how)));
+  assert.ok(r.next.some(n => n.key === 'looting' && /^где LOOTING_NEW;6$/.test(n.how)));
   assert.ok(r.next.some(n => n.how?.startsWith('где ') && n.key !== 'looting'), 'аксессуары с MF');
   assert.equal(magicFind(m, { price: () => 0 }).next.filter(n => n.key === 'looting').length, 0, 'обычный профиль без цены — как раньше');
+  // чего в режиме не добыть (Stranded), то и не советуем
+  const isl = magicFind(m, { price: () => 0, noMarket: true, obtain: id => (id === 'FOUR_LEAF_CLOVER' ? { text: 'не добыть', closed: true } : { text: `где ${id}` }) });
+  assert.ok(!isl.next.some(n => n.key === 'FOUR_LEAF_CLOVER') && r.next.some(n => n.key === 'FOUR_LEAF_CLOVER'));
 });
 
 import { bingoGoalsLeft, bingoEventOf } from '../src/lib/live-status.js';

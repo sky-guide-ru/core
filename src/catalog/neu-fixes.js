@@ -4,9 +4,31 @@
 // иначе описание вещи спорит с путём Kat, способами справочника и расчётом дохода.
 import PET_FACTS from './data/pet-facts.json' with { type: 'json' };
 import DROP_FACTS from './data/drop-facts.json' with { type: 'json' };
+import STAGE_FACTS from './data/stage-facts.json' with { type: 'json' };
+import NPC_FACTS from './data/npc-facts.json' with { type: 'json' };
 
 /** Дропа больше нет в игре, а NEU его держит (drop-facts.json removed: Megalodon с 0.28 не падает с Tiger Shark) */
 export const dropRemoved = (output, by) => !!DROP_FACTS[`${output}|${by}`]?.removed;
+
+// NPC сменил имя, а тексты Hypixel ещё со старым (npc-facts.json formerly: Adventurer → Combat Merchant)
+const key = s => s.toLowerCase().replace(/\s+/g, '_');
+const RENAMED = new Map(Object.entries(NPC_FACTS).filter(([, f]) => f.formerly).map(([id, f]) => [key(f.formerly), key(id).replace(/_npc$/, '')]));
+/** Текст Hypixel «как получить», который отстал от игры, — исправленный (drop-facts.json «вещь|obtainment»: Hegemony Artifact с 7.12.2026 — в обычном Dark Auction);
+ * null — это не «как получить» (removed: «Can be fixed using Enchanted Pork» у Cracked Piggy Bank) */
+export function obtainmentText(id, text) {
+  const f = text && DROP_FACTS[`${id}|obtainment`];
+  if (!text || f?.removed) return null;
+  return f?.text || text.replace(/\{npc:(\w+)/g, (all, npc) => (RENAMED.has(npc) ? `{npc:${RENAMED.get(npc)}` : all));
+}
+
+// Что получается только из готовой вещи (stage-facts.json, inputs): Piggy Bank → Cracked и Broken Piggy Bank
+const MADE_FROM = new Map();
+for (const [key, f] of Object.entries(STAGE_FACTS)) for (const i of f.inputs || []) {
+  const re = key.startsWith('/') ? new RegExp(key.slice(1, key.lastIndexOf('/'))) : null;
+  MADE_FROM.set(i.id, [...(MADE_FROM.get(i.id) || []), id => (re ? re.test(id) : id === key)]);
+}
+/** Рецепт-починка: одна из его вещей сама получается из готовой (Broken Piggy Bank + 8 Enchanted Raw Porkchop → Piggy Bank). С нуля вещь так не сделать */
+export const isRepair = (output, inputs) => (MADE_FROM.get(output) || []).some(is => inputs.some(i => is(i.id)));
 
 /**
  * Цена подъёма у Kat по вики там, где NEU отстаёт (pet-facts.json katCosts; ключ — питомец после подъёма).

@@ -18,6 +18,17 @@ export const chanceRu = c => {
 /** Ранг забега, без которого сундук награды не появляется: Emerald — от 230 очков (A), Obsidian — от 270 (S), Bedrock — от 300 (S+); на F7 хватает
  * победы, Bedrock — и там S+, а M7, пройденный до конца, даёт все (вики Dungeon_Reward_Chest, сверено 25.12.2026). '' — ранг не важен */
 export const chestRank = (chest, where) => (where === 'floor:M7' ? '' : chest === 'Bedrock Chest' ? 'S+' : /:[FM]7$/.test(where || '') ? '' : { 'Emerald Chest': 'A', 'Obsidian Chest': 'S' }[chest] || '');
+/** Процент из текста шанса («0,4%», «100%»); процента нет — null */
+export const chanceNum = c => { const m = /([\d.,]+)\s*%/.exec(String(c || '')); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+/**
+ * Какой дроп назвать, когда места на одну строку. Вещь падает с босса Slayer — младший тир, с которого она падает: его открывают первым
+ * (Revenant Flesh — с Revenant Horror, а не с мини-босса Atoned Champion из квеста V тира). Иначе — выше шанс, при равном моб слабее.
+ * Список пуст — null
+ */
+export function mainDrop(rows) {
+  const tier = d => Number(/_(\d)_BOSS$/.exec(d.mob || '')?.[1] || 9);
+  return (rows || []).slice().sort((a, b) => tier(a) - tier(b) || (chanceNum(b.chance) ?? -1) - (chanceNum(a.chance) ?? -1) || (a.level ?? 999) - (b.level ?? 999))[0] || null;
+}
 const memo = new WeakMap();
 // монеты в списке цены стоят там, где их записал NEU (coinsAt): порядок строк в дереве прежний
 const withCoins = (inputs, coins, at) => {

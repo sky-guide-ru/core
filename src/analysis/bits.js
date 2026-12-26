@@ -1,6 +1,7 @@
 // Bits: сколько монет стоит 1 Bit в каждом товаре Community Shop, что выгодно продать, что взять себе.
 import { BITS_SHOP, COOKIE_BITS, FAME_RANKS } from './wealth-data.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
+import { ABICASE, isAbicase } from '../catalog/powers.js';
 import { tx } from '../../i18n/msg.js';
 
 /** Сколько действует Booster Cookie; бонусы — ради них печенье и берут */
@@ -73,15 +74,16 @@ function ownedIds(member) {
   for (const v of Object.values(inv.backpacks || {})) add(v);
   return s;
 }
-const FAMILY = { BITS_TALISMAN: ['BITS_TALISMAN', 'BITS_RING', 'BITS_ARTIFACT'], ABICASE_SUMSUNG_1: ['ABICASE_SUMSUNG_1', 'ABICASE_SUMSUNG_2'] };
-const hasFamily = (owned, id) => (FAMILY[id] || [id]).some(x => owned.has(x));
+const FAMILY = { BITS_TALISMAN: ['BITS_TALISMAN', 'BITS_RING', 'BITS_ARTIFACT'] };
+// у Abicase много моделей, в сумке работает одна
+const hasFamily = (owned, id) => (isAbicase(id) ? [...owned].some(isAbicase) : (FAMILY[id] || [id]).some(x => owned.has(x)));
 
 function personalPicks(m, items, owned) {
   const by = Object.fromEntries(items.map(i => [i.id, i]));
   const out = [];
   const push = (id, why) => { if (by[id]) out.push({ ...by[id], why }); };
   if (!hasFamily(owned, 'BITS_TALISMAN')) push('BITS_TALISMAN', 'У тебя нет Bits Talisman: это ещё один аксессуар в сумку, то есть +Accessory Power.');
-  if (!hasFamily(owned, 'ABICASE_SUMSUNG_1')) push('ABICASE_SUMSUNG_1', 'Чехол абифона тоже считается аксессуаром: +Accessory Power.');
+  if (!hasFamily(owned, 'ABICASE_SUMSUNG_1')) push('ABICASE_SUMSUNG_1', tx`Чехол Abiphone — тоже аксессуар: Accessory Power за сам чехол и ещё +1 за каждые ${ABICASE.contacts} контакта Abiphone.`);
   const master = Object.keys(m.dungeons?.masterFloors || {}).map(Number).filter(n => n >= 5 && (m.dungeons.masterFloors[n] || 0) > 0);
   if (master.length) push('KISMET_FEATHER', tx`Ты проходишь Master Mode (M${Math.max(...master)}): перебросить сундук ради дорогого дропа обычно выгоднее, чем продать перо.`);
   push('GOD_POTION_2', 'Все эффекты зелий разом. Полезно на любом этапе, особенно для фарма и слеера.');

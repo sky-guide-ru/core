@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalog, priceCard, createResolver, sourcesFor } from '../src/catalog/index.js';
-import { reqOf, obtainmentOf } from '../src/catalog/sources/hypixel.js';
+import { reqOf, obtainmentOf, fromHypixel } from '../src/catalog/sources/hypixel.js';
+import { familyRank } from '../src/catalog/nodes/upgrades.js';
+import { onlyIn } from '../src/catalog/modes.js';
 import { doubtful } from '../src/catalog/modes.js';
 
 // Мини-выборка в форме настоящих данных: Hypixel items/collections/skills, NEU (как src/neu.js parseItem), SkyHanni
@@ -667,4 +669,13 @@ test('обмен у жителя Stranded не прячет способ обы�
   // нет в API Hypixel, а способ есть только на Stranded: для обычной игры причина «нет в API», этапа нет
   assert.equal(c.items.ZOMBIE_TALISMAN.noSource, 'not_in_api');
   assert.equal(c.items.ZOMBIE_TALISMAN.labels.prov.stage, 'none');
+});
+
+test('ответ Hypixel, отставший от игры: старое имя NPC, редкость SUPREME и порядок ступеней', () => {
+  const card = fromHypixel({ id: 'HAMMER', name: 'Hammer', tier: 'SUPREME', obtainment: 'Purchased from {npc:adventurer} in {zone:village}.' });
+  assert.deepEqual(card.obtainment, { text: 'Purchased from Combat Merchant in Village.', refs: [{ kind: 'npc', id: 'combat_merchant' }, { kind: 'zone', id: 'village' }] });
+  assert.equal(card.rarity, 'DIVINE', 'Celestial Starstone — вершина линии Crux');
+  const rank = (id, rarity) => familyRank(id, { rarity }).join('.');
+  assert.deepEqual([rank('CRUX_TALISMAN_7', 'DIVINE'), rank('CRUX_TALISMAN_7', 'SUPREME'), rank('CRUX_TALISMAN_6', 'MYTHIC')], ['6.0.7', '6.0.7', '5.0.6']);
+  assert.deepEqual([onlyIn('spooky_festival'), onlyIn('december'), onlyIn('stock_exchange')], ['только в Spooky Festival', 'только в реальном декабре', 'только в Stock Exchange у мэра Diaz']);
 });

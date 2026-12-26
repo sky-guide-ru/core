@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { floorRanges } from '../src/wiki/ways.js';
 import { itemPage, waysFor, parseChance, groupName, abilityTextFromLore, playerFromMember, statList, abilityDamage } from '../src/wiki/index.js';
+import { pairOf } from '../i18n/msg.js';
 
 // Мини-справочник в форме buildCatalog(): драконы и Zealot, сундук данжа, крафт, NPC
 const D = n => `${n}_ENDER_DRAGON_BOSS`;
@@ -189,6 +190,20 @@ test('Prestige Kuudra и текст Hypixel «где взять» не теря�
   const [p] = waysFor('HOT_TERROR_HELMET', cat);
   assert.equal(p.note, '10 stars'); assert.deepEqual(p.essence, [{ type: 'CRIMSON', amount: 150 }]);
   assert.equal(waysFor('X', cat)[0].text, 'Purchased at the Dark Auction.');
+  // текст Hypixel на карточке — по-русски, английская версия показывает его как есть (Pulse Ring: «Crafted using Orbs of Energy obtained from…»)
+  const hyp = text => { cat.sources['obtainment:X'] = { kind: 'obtainment', output: 'X', from: 'hypixel', text }; return waysFor('X', cat)[0].text; };
+  const orb = 'Crafted using Orbs of Energy obtained from killing Fire Eels in the Crimson Isle.';
+  assert.equal(hyp(orb), 'Крафтится из: Orbs of Energy, источник: Fire Eels, Crimson Isle.');
+  assert.equal(pairOf(hyp(orb)), orb);
+  assert.equal(hyp('Upgraded using items purchased from Liz at the Trade Center!'), 'Улучшается с помощью предметов, продаёт Liz, Trade Center.');
+  assert.equal(hyp('Earned upon reaching Bestiary Milestone L and talking to Bramass Beastslayer.'), 'Награда за Bestiary Milestone L, выдаёт Bramass Beastslayer.');
+  assert.equal(hyp('Upgraded using Nurse Shark Teeth obtained during Fishing Festivals.'), 'Улучшается с помощью: Nurse Shark Teeth, источник: Fishing Festivals.');
+  assert.equal(hyp('Upgrade earned by completing all objectives in three of the Dungeon Hub races.'), 'Следующая ступень. Награда за все задания трёх гонок в Dungeon Hub.');
+  assert.equal(hyp('Purchased from the Bingo Shop during the first week of each month.'), 'Купить у Bingo Shop в первую неделю месяца.');
+  // «Recipe unlocked from X» у самого X ничего не объясняет: рядом с рецептом не показываем
+  cat.sources['craft:X'] = { kind: 'craft', output: 'X', inputs: [{ id: 'TERROR_HELMET', count: 1 }] }; cat.items.X.sources = ['craft:X', 'obtainment:X'];
+  cat.sources['obtainment:X'] = { kind: 'obtainment', output: 'X', from: 'hypixel', text: 'Recipe unlocked from X.', refs: [{ kind: 'recipe_unlock', id: 'X' }] };
+  assert.deepEqual(waysFor('X', cat).map(w => w.kind), ['craft']);
 });
 
 test('anvilChain: книга чар — сколько штук каждого уровня нужно', async () => {

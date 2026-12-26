@@ -73,34 +73,3 @@ export const BITS_SHOP = [
   { id: 'DYE_PURE_WHITE', bits: 250000, use: 'Pure White Dye: самая дорогая краска для брони, обычно берут на продажу' },
   { id: 'ACCESSORY_ENRICHMENT', bits: 5000, use: 'Accessory Enrichment: +1 очко Tuning на Legendary или Mythic аксессуаре' },
 ];
-
-// Силы, которые выдаются сразу (без Power Stone). Статы у Maxwell меняются, поэтому без цифр
-export const STARTER_POWERS = ['Fortuitous', 'Pretty', 'Protected', 'Simple', 'Warrior', 'Commando', 'Disciplined', 'Inspired', 'Ominous', 'Prepared'];
-
-// Силы из Power Stone (9 камней комбинируются у Thaumaturgist в Hub). Статы при 250 Accessory Power
-export const POWER_STONES = [
-  { power: "Forceful", stone: "ACACIA_BIRDHOUSE", stoneName: "Acacia Birdhouse", rarity: "RARE", req: "Combat Skill 20", stats: {"Health": 16.2, "Strength": 173.56, "Crit Damage": 46.28}, unique: {"Ferocity": 4.0} },
-  { power: "Bloody", stone: "BEATING_HEART", stoneName: "Beating Heart", rarity: "RARE", req: "Combat Skill 20", stats: {"Strength": 104.13, "Crit Damage": 104.13, "Intelligence": 34.71}, unique: {"Attack Speed": 10.0} },
-  { power: "Bubba", stone: "BUBBA_BLISTER", stoneName: "Bubba Blister", rarity: "LEGENDARY", req: "Combat Skill 25", stats: {"Health": 48.6, "Defense": -92.56, "True Defense": 7.87, "Strength": 57.85, "Crit Chance": 9.26, "Crit Damage": 104.13, "Attack Speed": 17.36}, unique: {} },
-  { power: "Crumbly", stone: "CHOCOLATE_CHIP", stoneName: "Fang-tastic Chocolate Chip", rarity: "LEGENDARY", req: "Combat Skill 20", stats: {"Health": 97.19, "True Defense": 15.74, "Crit Chance": 4.63, "Attack Speed": 6.94, "Intelligence": 52.07}, unique: {"Speed": 25.0} },
-  { power: "Shaded", stone: "DARK_ORB", stoneName: "Dark Orb", rarity: "RARE", req: "Combat Skill 20", stats: {"Strength": 46.28, "Crit Damage": 173.56, "Speed": 5.79}, unique: {"Attack Speed": 3.0, "Ferocity": 3.0} },
-  { power: "Sanguisuge", stone: "DISPLACED_LEECH", stoneName: "Displaced Leech", rarity: "UNCOMMON", req: "Combat Skill 10", stats: {"Health": 32.4, "Strength": 138.85, "Crit Chance": 9.26, "Crit Damage": 46.28}, unique: {"Intelligence": 100.0} },
-  { power: "Bizarre", stone: "ECCENTRIC_PAINTING", stoneName: "Eccentric Painting", rarity: "LEGENDARY", req: "Combat Skill 25", stats: {"Strength": -23.14, "Crit Damage": -23.14, "Intelligence": 416.54}, unique: {"Ability Damage": 5.0} },
-  { power: "Sighted", stone: "ENDER_MONOCLE", stoneName: "Ender Monocle", rarity: "RARE", req: "Combat Skill 15", stats: {"Intelligence": 347.11}, unique: {"Ability Damage": 3.0} },
-  { power: "Adept", stone: "END_STONE_SHULKER", stoneName: "End Stone Shulker", rarity: "RARE", req: "Combat Skill 20", stats: {"Health": 161.99, "Defense": 92.56, "Intelligence": 34.71}, unique: {"Health": 100.0, "Defense": 50.0} },
-  { power: "Itchy", stone: "FURBALL", stoneName: "Furball", rarity: "RARE", req: "Combat Skill 20", stats: {"Strength": 69.42, "Crit Damage": 80.99, "Attack Speed": 20.83, "Speed": 5.79}, unique: {"Strength": 15.0, "Crit Damage": 15.0} },
-  { power: "Frozen", stone: "GLACITE_SHARD", stoneName: "Glacite Chunk", rarity: "LEGENDARY", req: "Combat Skill 20", stats: {"Defense": 127.27, "True Defense": 17.7}, unique: {"True Defense": 10.0, "Strength": 25.0, "Crit Damage": 25.0} },
-  { power: "Slender", stone: "HAZMAT_ENDERMAN", stoneName: "Hazmat Enderman", rarity: "LEGENDARY", req: "Combat Skill 30", stats: {"Health": 80.99, "Defense": 57.85, "Strength": 57.85, "Crit Damage": 57.85, "Attack Speed": 10.41, "Intelligence": 86.78, "Speed": 5.79}, unique: {"Defense": 100.0, "Strength": 50.0} },
-  { power: "Demonic", stone: "HORNS_OF_TORMENT", stoneName: "Horns of Torment", rarity: "EPIC", req: "Combat Skill 25", stats: {"Strength": 53.22, "Intelligence": 267.28}, unique: {"Crit Damage": 50.0} },
-  { power: "Silky", stone: "LUXURIOUS_SPOOL", stoneName: "Luxurious Spool", rarity: "UNCOMMON", req: "Combat Skill 15", stats: {"Crit Damage": 219.84, "Speed": 5.79}, unique: {"Attack Speed": 5.0} },
-  { power: "Hurtful", stone: "MAGMA_URCHIN", stoneName: "Magma Urchin", rarity: "EPIC", req: "Combat Skill 25", stats: {"Strength": 46.28, "Crit Damage": 185.13}, unique: {"Attack Speed": 15.0} },
-  { power: "Strong", stone: "MANDRAA", stoneName: "Mandraa", rarity: "RARE", req: "Combat Skill 30", stats: {"Strength": 115.7, "Crit Damage": 115.7}, unique: {"Strength": 25.0, "Crit Damage": 25.0} },
-  { power: "Mythical", stone: "OBSIDIAN_TABLET", stoneName: "Obsidian Tablet", rarity: "RARE", req: "Combat Skill 20", stats: {"Health": 55.08, "Defense": 39.34, "Strength": 39.34, "Crit Chance": 15.74, "Crit Damage": 39.34, "Intelligence": 59.01, "Speed": 9.26}, unique: {"Health": 150.0, "Strength": 40.0} },
-  { power: "Pleasant", stone: "PRECIOUS_PEARL", stoneName: "Precious Pearl", rarity: "EPIC", req: "Combat Skill 25", stats: {"Health": 129.59, "Defense": 138.85}, unique: {} },
-  { power: "Sweet", stone: "ROCK_CANDY", stoneName: "Rock Candy", rarity: "UNCOMMON", req: "Combat Skill 15", stats: {"Health": 145.79, "Defense": 104.13, "Speed": 11.57}, unique: {"Speed": 5.0} },
-  { power: "Scorching", stone: "SCORCHED_BOOKS", stoneName: "Scorched Books", rarity: "MYTHIC", req: "Combat Skill 35", stats: {"Strength": 80.99, "Crit Damage": 92.56, "Attack Speed": 17.36}, unique: {"Ferocity": 7.0} },
-  { power: "Buttery", stone: "SUNFLOWER_BUTTER", stoneName: "Sunflower Butter", rarity: "RARE", req: "Combat Skill 20", stats: {"Attack Speed": 20.83, "Speed": 23.14}, unique: {"Attack Speed": 5.0} },
-  { power: "Healthy", stone: "VITAMIN_DEATH", stoneName: "Vitamin Death", rarity: "LEGENDARY", req: "Combat Skill 30", stats: {"Health": 323.97}, unique: {"Health": 200.0} },
-];
-
-export const TUNING_RU = { health: 'Health', defense: 'Defense', walk_speed: 'Speed', strength: 'Strength', critical_damage: 'Crit Damage', critical_chance: 'Crit Chance', attack_speed: 'Attack Speed', intelligence: 'Intelligence' };

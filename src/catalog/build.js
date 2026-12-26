@@ -19,6 +19,7 @@ import { factsFor } from './stage.js';
 import { essenceSources } from './sources/essence.js';
 import { patchEdges } from './facts.js';
 import { KUUDRA_KEY_SHOP } from './armor.js';
+import { offerTerms } from './shops.js';
 import { katCost } from './neu-fixes.js';
 import { bossCollectionSources } from './piece-bonus.js';
 
@@ -254,8 +255,8 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     const lv = PET_FACTS.katTaming[String(s.output).split(';')[1]];
     if (lv) { s.reqNode = `skill:taming:${lv}`; s.req ||= `Requires Taming ${lv}`; }
   }
-  // NPC только на время события (data/npc-facts.json): его магазин — способ события, а не постоянный
-  for (const s of neuSrc) if (s.kind === 'npc_shop' && NPC_FACTS[s.by]?.event) Object.assign(s, { where: `event:${NPC_FACTS[s.by].event}`, condition: NPC_FACTS[s.by].condition });
+  // NPC только на время события (data/npc-facts.json; у одной вещи событие бывает своё — shop-facts.json): это способ события, а не постоянный
+  for (const s of neuSrc) if (s.kind === 'npc_shop') { const t = offerTerms(resolve(s.output) || s.output, s.by); delete s.event; if (t.event) Object.assign(s, { where: `event:${t.event}`, condition: t.condition }); }
   // Trophy Fish (data/trophy-facts.json): зоны, точное условие и наживка с вики; шанс вида — из SkyHanni, а где его нет — с вики
   for (const s of sh.sources) if (s.category === 'Trophy Fish') {
     const m = /^(.+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(resolve(s.output) || s.output);

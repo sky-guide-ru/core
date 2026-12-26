@@ -269,7 +269,7 @@ export function makeToolHandlers(deps) {
         magicalPower: a.highestMp ?? a.calculatedMp, count: a.count,
         withoutRecomb: a.notRecombCount, recombPrice: fmtCoins(a.recombPrice), mpFromRecombAll: a.recombGain,
         owned: (a.list || []).slice(0, 60).map(x => [cleanName(x.name).clean, x.rarity, x.reforge, x.recomb ? 'recomb' : '', x.enrichment ? `enrich ${x.enrichment}` : '', x.active ? '' : 'не активен'].filter(Boolean).join(' · ')),
-        cheapestNext: (a.cheapestNext || []).slice(0, 12).map(r => ({ name: r.name, rarity: r.rarity, mp: r.gain, price: fmtCoins(r.price), perMp: r.perMp ? fmtCoins(r.perMp) : null, upgradeFrom: r.upgradeFrom || undefined })),
+        cheapestNext: (a.steps || []).filter(s => s.gain > 0 && s.cost > 0 && !s.noLots && !s.locked).slice(0, 12).map(s => ({ name: s.name, rarity: s.rarity, recomb: s.kind === 'recomb' || undefined, mp: s.gain, price: fmtCoins(s.cost), perMp: fmtCoins(s.cost / s.gain), upgradeFrom: s.from })),
       };
     },
     get_money_methods() {

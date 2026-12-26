@@ -81,9 +81,9 @@ const CAT = {
 };
 for (const s of Object.values(SOURCES)) CAT.items[s.output].sources.push(s.id);
 const hint = id => obtainHint(ITEMS, id, { gameMode: 'island', cat: CAT });
-const guide = (id, gameMode = 'island') => {
+const guide = (id, gameMode = 'island', now = undefined) => {
   setLinkCatalog(CAT);
-  try { return buildObtainGuide(id, { items: ITEMS, constants: {}, buy: () => null, noMarket: gameMode !== 'normal', member: { pets: [], gameMode } }); } finally { setLinkCatalog(null); }
+  try { return buildObtainGuide(id, { items: ITEMS, constants: {}, buy: () => null, noMarket: gameMode !== 'normal', member: { pets: [], gameMode }, now }); } finally { setLinkCatalog(null); }
 };
 
 test('Stranded: вещи коллекций — на своём острове, а не «не добыть» и не «скрафтить: Block of Coal»', () => {
@@ -171,10 +171,17 @@ test('Kat на Stranded: редкость с дропом без известн�
   } finally { Object.assign(SOURCES.h3, { chance, chanceText }); }
 });
 
-test('NPC ивента из справочника: «только во время Traveling Zoo» в шаге способа NPC', () => {
-  const npc = guide('ZOO_TREAT', 'ironman').methods.find(m => m.kind === 'npc');
-  assert.ok(npc, 'способ NPC есть');
-  assert.equal(npc.steps[0].text, 'Стоит не всегда — только во время Traveling Zoo.');
+test('NPC ивента из справочника: «только во время Traveling Zoo» и когда ближайший — в шаге способа NPC', () => {
+  // Zoo — 1–3 числа Early Summer и Early Winter: 26.12.2026 20:55–21:55 UTC
+  const npc = at => guide('ZOO_TREAT', 'ironman', at).methods.find(m => m.kind === 'npc');
+  const away = npc(Date.UTC(2026, 11, 25, 18));
+  assert.ok(away, 'способ NPC есть');
+  assert.equal(away.title, 'Купить у NPC Zoo Keeper (только в Traveling Zoo)');
+  assert.equal(away.steps[0].text, 'Стоит не всегда — только во время Traveling Zoo. Следующий раз — примерно через 27 ч.');
+  assert.equal(away.place.event.active, false);
+  const open = npc(Date.UTC(2026, 11, 26, 21));
+  assert.equal(open.steps[0].text, 'Стоит не всегда — только во время Traveling Zoo. Сейчас продаёт, осталось примерно 1 ч.');
+  assert.equal(open.place.event.active, true);
 });
 
 test('dropLabel — одной строкой перевода: на /en/ не остаётся «шанс»', () => {

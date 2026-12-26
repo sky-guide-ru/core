@@ -1,10 +1,9 @@
 // Общая таблица id для справочника: Hypixel, NEU и SkyHanni называют одну и ту же вещь по-разному.
 // NEU: книги чар и шарды — «LURE;1», питомцы — «BLAZE;4», варианты по damage — «RAW_FISH-1».
 // SkyHanni: «LURE», «ATTRIBUTE_SHARD_X;1», «RAW_FISH-1». Ручные исключения — data/id-aliases.json.
-import fs from 'node:fs';
+import ALIASES from './data/id-aliases.json' with { type: 'json' };
 
-const MANUAL = JSON.parse(fs.readFileSync(new URL('./data/id-aliases.json', import.meta.url), 'utf8'));
-for (const k of Object.keys(MANUAL)) if (k.startsWith('$')) delete MANUAL[k];
+const MANUAL = Object.fromEntries(Object.entries(ALIASES).filter(([k]) => !k.startsWith('$')));
 
 const SHARD_PRODUCTS = new Map(Object.entries(MANUAL).filter(([raw]) => raw.startsWith('SHARD_')).map(([raw, id]) => [id, raw]));
 /**

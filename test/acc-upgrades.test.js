@@ -27,7 +27,8 @@ test('цвета одного предмета (взаимные списки) �
 });
 
 test('аксессуары без рекомба', () => {
-  for (const id of ['PANDORAS_BOX', 'BOOK_OF_PROGRESSION', 'BEASTSLAYERS_CODEX', 'VOTER_BADGE', 'VOTER_BADGE_SUPREME', 'RIFT_PRISM']) assert.ok(NO_RECOMB.has(id), id);
+  for (const id of ['PANDORAS_BOX', 'BOOK_OF_PROGRESSION', 'BEASTSLAYERS_CODEX', 'VOTER_BADGE', 'VOTER_BADGE_SUPREME', 'RUNEBOOK']) assert.ok(NO_RECOMB.has(id), id);
+  assert.ok(!NO_RECOMB.has('RIFT_PRISM'), 'с 0.27.3 — обычный аксессуар, рекомб ставится');
 });
 
 test('дыра NEU: у Haste Talisman нет линейки, патч достраивает Ring и Artifact', () => {

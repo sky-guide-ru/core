@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { sbDate, sbStart, DAY, YEAR } from '../src/calendar/time.js';
-import { hourlyNext, electionWindow, nextTermChange, perkEvents, yearlyIn } from '../src/calendar/events.js';
+import { hourlyNext, electionWindow, nextTermChange, perkEvents, yearlyIn, eventWindow } from '../src/calendar/events.js';
 import { setElection, calendarView, calendarBrief, briefLines, spansInYear, activePerks } from '../src/calendar/index.js';
 import { mayorView } from '../src/calendar/mayors.js';
 import { makeSnapshot, diffSnapshots } from '../src/live-advisor/lib/watcher.js';
@@ -54,6 +54,23 @@ test('годовые события на своих днях', () => {
   assert.equal(spooky.end - spooky.start, 3 * DAY);
   const hop = y.find(e => e.id === 'hoppity');
   assert.equal(hop.end - hop.start, 93 * DAY, 'Hoppity — вся весна, 3 месяца');
+});
+
+test('события справочника в календаре: идёт ли сейчас и когда ближайшее', () => {
+  const now = Date.UTC(2026, 11, 25, 18), at = (id, t = now, around) => { const w = eventWindow(id, t, around); return w && [w.open, new Date(w.at).toISOString().slice(0, 16), new Date(w.until).toISOString().slice(0, 16)]; };
+  // 25.12.2026 — Early Spring 534 года SkyBlock: New Year Celebration была пять часов назад
+  assert.deepEqual(at('new_year_celebration'), [false, '2026-12-30T16:55', '2026-12-30T17:55']);
+  assert.deepEqual(at('spooky_festival'), [false, '2026-12-28T23:35', '2026-12-29T00:35']);
+  // Fear Mongerer приходит за час до Spooky Festival и уходит через час после него
+  const near = Date.UTC(2026, 11, 28, 23);
+  assert.equal(eventWindow('spooky_festival', near).open, false);
+  assert.deepEqual(at('spooky_festival', near, 1), [true, '2026-12-28T22:35', '2026-12-29T01:35']);
+  // Jerry's Workshop открыт весь реальный декабрь и весь Late Winter, Gift Talisman — только в реальном декабре
+  assert.deepEqual(at('jerry_workshop'), [true, '2026-12-01T00:00', '2027-01-01T00:00']);
+  const feb = Date.UTC(2027, 1, 10);
+  assert.deepEqual(at('jerry_workshop', feb), [true, '2027-02-09T15:35', '2027-02-10T01:55'], 'в другие месяцы — Late Winter, раз в год SkyBlock');
+  assert.deepEqual(at('december', feb), [false, '2027-12-01T00:00', '2028-01-01T00:00']);
+  assert.equal(eventWindow('stock_exchange', now), null, 'зависит от мэра: по датам не посчитать');
 });
 
 test('перки → события: Mythological Ritual весь срок, Fishing Festival 1–3 числа', () => {

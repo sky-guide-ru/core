@@ -97,6 +97,8 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
   const ev = eventOf(s); if (ev) return fail('event', tx`только во время события ${ev}`);
   const r = reqOk(ctx, s.req, o.assume); if (!r.ok) return r;
   // замок способа — узел справочника (Kat поднимает редкость только с нужным Taming)
+  // NPC внутри этажа (Zodd — Floor V и выше): этаж не обязательно пройден, лишь бы был открыт
+  if (/^floor:/.test(s.reqNode || '')) { const st = statusOf(ctx, s.reqNode); if (!st.done && !st.ready) return fail('source', tx`NPC стоит в ${s.req || ru(s.reqNode)}, а этот этаж ещё закрыт`, { need: s.reqNode }); }
   if (s.reqNode && s.reqNode !== o.assume && /^(skill|hotm|slayer|catacombs):/.test(s.reqNode) && !statusOf(ctx, s.reqNode).done) return fail('req', tx`нужен ${ru(s.reqNode)}`, { need: s.reqNode });
   // «Found rarely in Jerry Box …»: путь идёт через названные вещи
   if (s.kind === 'obtainment' && !(s.inputs || []).length) {
@@ -221,7 +223,7 @@ export const stageIdx = id => {
 /**
  * @param {object} ctx контекст игрока
  * @param {string} id цель графа
- * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, me: number, assume?: string }} o me — индекс этапа
+ * @param {{ market: boolean, style: string, price: (id: string) => number, liquid: number, me: number, offered?: Set<string>, assume?: string }} o offered — аксессуары из советов (planner.js); me — индекс этапа
  *   игрока; assume — узел, который считаем выполненным: «что откроет этот шаг» (Floor III — Hyper Cleaver)
  * @returns {{ ok: true, buy?: number } | { ok: false, kind: 'stage'|'source'|'odds'|'cost', reason: string, need?: string }}
  */
@@ -240,7 +242,9 @@ export function feasibility(ctx, id, o) {
   const si = stageIdx(id);
   // линии уровней (скиллы, Slayer, Catacombs, HotM, Garden) идут рубеж за рубежом: ближайший рубеж всегда по силам, этап у них не ворота
   const rung = /^(skill|slayer|catacombs|hotm|hotf|garden|collection|money|rep):/.test(id);
-  if (!rung && si > o.me + 1) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
+  // аксессуар из советов по карману: этап — про то, как его добывают, а его просто покупают или крафтят
+  const own = ms.item || id.slice(5), offered = !!o.offered?.has(own) && (!o.market || (o.price(own) > 0 && o.price(own) <= o.liquid));
+  if (!rung && !offered && si > o.me + 1) return fail('stage', tx`цель этапа «${STAGE_RU[ORDER[si]]}», до неё ещё далеко`);
   // ступень лестницы снаряжения на два этапа ниже игрока: он её перерос, даже если носит вещь не из этой лестницы. Оружие класса — нет:
   // цель пути выбрана по требованиям и деньгам (advisor weaponSkips), на F6 с 1 млн это Hyper Cleaver
   if (ms.ladder && !ms.classWeapon && si >= 0 && si <= o.me - 1) return fail('past', 'ступень ниже твоего этапа');

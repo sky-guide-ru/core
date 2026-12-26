@@ -91,7 +91,6 @@
  "Скрафти из него товар (Caducous Feeder, Berberis Fuel Injector, Exportable Carrots, Agaricus Chumcap) прямо в Рифте.": "Craft the goods from it (Caducous Feeder, Berberis Fuel Injector, Exportable Carrots, Agaricus Chumcap) right in the Rift.",
  "Выйди с товаром: у него метка Rift-Transferable, поэтому он переносится в обычный мир. Продай на Bazaar или аукционе.": "Leave with the goods: they're marked Rift-Transferable, so they carry over to the normal world. Sell on the Bazaar or auction house.",
  "Рынок у этих товаров маленький: много сразу не продашь, цена проседает.": "These goods have a small market: you can't sell a lot at once without the price sagging.",
- "Время в Рифте кончается. Души Enigma и Rift Prism увеличивают его.": "Rift time runs out. Enigma Souls and the Rift Prism extend it.",
  "Темп сбора на вики не сверен, поэтому сайт показывает цену за единицу, а не доход в час.": "The gathering pace isn't checked against the wiki, so the site shows price per unit, not hourly income.",
  "Опыт Farming и Garden": "Farming and Garden XP",
  "Возьми пылесос из SkyMart (Skymart Vacuum, лучше — Infini-Vacuum).": "Get a vacuum from SkyMart (Skymart Vacuum, better the Infini-Vacuum).",
@@ -362,5 +361,6 @@
  "на рынке ингредиентов сейчас нет": "no ingredients on the market right now",
  "Ингредиенты ивента сейчас никто не продаёт: цены появятся, когда он начнётся.": "Nobody is selling the event ingredients right now: prices will appear when it starts.",
  "Year of the Witch, раз в 12 лет SkyBlock": "Year of the Witch, once every 12 SkyBlock years",
- "Сначала отдай ингредиенты Alcina за Witches Stew: каждый даёт постоянный бафф один раз на профиль. Остальные меняй у Agnes.": "First give ingredients to Alcina for Witches Stew: each one grants a permanent buff once per profile. Trade the rest with Agnes."
+ "Сначала отдай ингредиенты Alcina за Witches Stew: каждый даёт постоянный бафф один раз на профиль. Остальные меняй у Agnes.": "First give ingredients to Alcina for Witches Stew: each one grants a permanent buff once per profile. Trade the rest with Agnes.",
+ "Время в Rift кончается. Его увеличивают Enigma Souls.": "Time in the Rift runs out. Enigma Souls increase it."
 }

@@ -1,13 +1,17 @@
-// Usage requirements, not recipe unlocks. Snapshot: public Hypixel item resource;
+// Usage requirements, not recipe unlocks. Live Hypixel item resource first (lib/item-props.js), the shipped snapshot without it;
 // an instance's lore takes precedence for floor-dependent dungeon drops.
 import DATA from './data/item-requirements.json' with { type: 'json' };
 import { collProgress } from '../market/requirements.js';
 import { wearReqs } from './wear-requirements.js';
 import { tx } from '../../i18n/msg.js';
 import { memberGardenLevel } from './garden-level.js';
+import { resourceReqs } from '../lib/item-props.js';
+import { trophyRank } from '../catalog/sources/hypixel.js';
 
 const title = s => String(s || '').toLowerCase().replace(/(?:^|_)(\w)/g, (_, c) => ` ${c.toUpperCase()}`).trim();
 const result = (key, text, have, need) => ({ key, text, ok: have == null ? null : Number(have) >= need });
+// этажа нет среди пройденных — это ноль побед, а не «в профиле не видно»
+const runs = (floors, tier) => (floors ? Number(floors[tier]) || 0 : null);
 const classKey = s => String(s || '').toLowerCase().replace('berserker', 'berserk');
 function structured(r, m) {
   const level = r.level ?? r.tier;
@@ -18,9 +22,9 @@ function structured(r, m) {
     case 'SLAYER': return result(`slayer:${r.slayer_boss_type}`, `${title(r.slayer_boss_type)} Slayer ${level}`, m?.slayers?.[r.slayer_boss_type]?.level ?? (m?.slayers ? 0 : null), level);
     case 'DUNGEON_TIER': {
       const master = /MASTER/i.test(r.dungeon_type), key = `${master ? 'M' : 'F'}${r.tier}`;
-      return result(`floor:${key}`, tx`пройти ${key}`, (master ? m?.dungeons?.masterFloors : m?.dungeons?.floors)?.[r.tier], 1);
+      return result(`floor:${key}`, tx`пройти ${key}`, runs(master ? m?.dungeons?.masterFloors : m?.dungeons?.floors, r.tier), 1);
     }
-    case 'DUNGEON_BOSS_COLLECTION': return result(`boss:${r.tier}`, tx`${title(r.dungeon_type)} ${r.tier}: побед ${r.amount}`, m?.dungeons?.floors?.[r.tier], r.amount);
+    case 'DUNGEON_BOSS_COLLECTION': return result(`boss:${r.tier}`, tx`${title(r.dungeon_type)} ${r.tier}: побед ${r.amount}`, runs(m?.dungeons?.floors, r.tier), r.amount);
     case 'HEART_OF_THE_MOUNTAIN': return result('hotm', `Heart of the Mountain ${r.tier}`, m?.mining?.hotm?.level, r.tier);
     case 'GARDEN_LEVEL': return result('garden', `Garden ${level}`, memberGardenLevel(m), level);
     case 'KUUDRA_COMPLETION': {
@@ -41,7 +45,7 @@ function structured(r, m) {
       // Лавовые награды Odger (Hunter Armor): API хранит номера полученных наград 1..4 (Bronze..Diamond)
       const n = ({ BRONZE: 1, SILVER: 2, GOLD: 3, DIAMOND: 4 })[r.reward];
       const got = r.trophy_type === 'LAVA' && n && Array.isArray(m?.fishing?.trophyFish?.rewards) ? m.fishing.trophyFish.rewards.map(Number).includes(n) : null;
-      return { key: JSON.stringify(r), text: `Trophy Fishing: ${title(r.trophy_type)} ${title(r.reward)}`, ok: got };
+      return { key: JSON.stringify(r), text: trophyRank(r), ok: got };
     }
     case 'TARGET_PRACTICE': return { key: JSON.stringify(r), text: `Target Practice ${r.mode}`, ok: null };
     case 'CHAPTER_TIER': return { key: JSON.stringify(r), text: `${title(r.chapter)} ${r.tier}`, ok: null };
@@ -62,7 +66,7 @@ function loreKey(raw) {
 }
 
 export function itemAccess(item, member, { items, where = 'world', collections } = {}) {
-  const meta = items?.get?.(item?.id), fallback = DATA.items[item?.id] || {};
+  const meta = items?.get?.(item?.id), fallback = resourceReqs(item?.id) || DATA.items[item?.id] || {};
   const resource = item?.requirements ? item : meta?.requirements ? meta : fallback;
   const conditional = meta?.catacombs_requirements || fallback.catacombs_requirements || [];
   const converted = item?.dungeonized === true || /\bDUNGEON\b/.test(String((item?.lore || []).at(-1) || '').replace(/§./g, ''));

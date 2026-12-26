@@ -1,6 +1,7 @@
-// Что бывает на Dark Auction (вики «Dark Auction», проверено 26.11.2026). API у Dark Auction нет: ни текущих лотов, ни цен
+// Что бывает на Dark Auction (вики «Dark Auction», проверено 25.12.2026). API у Dark Auction нет: ни текущих лотов, ни цен
 // сайт не получит, поэтому здесь только список предметов и минимальная ставка — для способа «Как получить».
-//   darker: true — только при мэре Scorpius (перк Darker Auctions: 8 лотов вместо 5).
+// Darker Auctions мэра Scorpius убраны 7.12.2026 (вики «The Trial of Scorpius»): Midas Staff и Hegemony Artifact перешли сюда,
+// остальное — в другие места (Power VII — Superior Dragon, Plasma Nucleus — Sven Packmaster…), их знает справочник.
 // Каждый лот выпадает случайно: в один аукцион выходит 5 предметов из списка.
 
 const M = 1_000_000;
@@ -11,16 +12,12 @@ const ITEMS = {
   DYE_DARK_PURPLE: { minBid: 20 * M, rare: true }, FLOWER_GENERATOR_1: { minBid: 2.5 * M },
   'TURTLE;3': { minBid: 500_000 }, 'PARROT;3': { minBid: M }, 'JELLYFISH;3': { minBid: 10 * M },
   'TURTLE;4': { minBid: M }, 'PARROT;4': { minBid: M }, 'JELLYFISH;4': { minBid: 10 * M },
+  MIDAS_STAFF: { minBid: 100_000 }, HEGEMONY_ARTIFACT: { minBid: 100 * M },
   'EXECUTE;6': { minBid: 500_000 }, 'GIANT_KILLER;6': { minBid: 500_000 }, 'POWER;6': { minBid: 500_000 },
-  'PROSECUTE;6': { minBid: 500_000 }, 'PROTECTION;6': { minBid: 500_000 }, 'VICIOUS;5': { minBid: 10 * M },
-  // Darker Auctions (мэр Scorpius)
-  MIDAS_STAFF: { minBid: 100_000, darker: true }, HEGEMONY_ARTIFACT: { minBid: 100 * M, darker: true }, PLASMA_NUCLEUS: { minBid: 20 * M, darker: true },
-  ENCHANTED_BOOK_BUNDLE_VICIOUS: { minBid: 10 * M, darker: true }, ENCHANTED_BOOK_BUNDLE_BIG_BRAIN: { minBid: 10 * M, darker: true },
-  'COUNTER_STRIKE;5': { minBid: 10 * M, darker: true }, 'GIANT_KILLER;7': { minBid: 10 * M, darker: true }, 'GROWTH;7': { minBid: 10 * M, darker: true },
-  'POWER;7': { minBid: 10 * M, darker: true }, 'PROTECTION;7': { minBid: 10 * M, darker: true }, 'SHARPNESS;7': { minBid: 10 * M, darker: true },
+  'PROSECUTE;6': { minBid: 500_000 }, 'GROWTH;6': { minBid: 500_000 }, 'VICIOUS;5': { minBid: 10 * M },
 };
 
-/** Бывает ли предмет на Dark Auction: { minBid, darker, rare } или null. Принимает и Bazaar-ID книги (ENCHANTMENT_POWER_6). */
+/** Бывает ли предмет на Dark Auction: { minBid, rare } или null. Принимает и Bazaar-ID книги (ENCHANTMENT_POWER_6). */
 export function darkAuctionOf(id) {
   const s = String(id || '');
   const b = /^ENCHANTMENT_(.+)_(\d+)$/.exec(s);

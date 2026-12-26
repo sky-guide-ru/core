@@ -7,9 +7,11 @@ import { bestKit, comboStats, fight, kitText, bowShotsPerSecond } from './kit.js
 import { GEAR_LADDERS, tierOwnIds } from '../catalog/gear.js';
 import { CLASS_GEAR_FACTS, abilityScalingOf } from '../catalog/armor.js';
 import { TUNING_AP_PER_POINT } from '../catalog/tuning.js';
+import { getCatalog } from '../plan/catalog-link.js';
+import { STAT_KEYS as NAME } from '../items-ru/lib/glossary.js';
+import { plural } from '../../i18n/ru.js';
 import { tx } from '../../i18n/msg.js';
 
-const NAME = { health: 'Health', defense: 'Defense', walk_speed: 'Speed', strength: 'Strength', critical_damage: 'Crit Damage', critical_chance: 'Crit Chance', attack_speed: 'Attack Speed', intelligence: 'Intelligence' };
 const DMG_KEYS = { bow: ['strength', 'critical_damage', 'critical_chance', 'attack_speed'], melee: ['strength', 'critical_damage', 'critical_chance', 'attack_speed'], mage: ['intelligence'] };
 const HP_KEYS = ['health', 'defense'];
 // Прибавка меньше этой доли — «на пределе»: очко почти ничего не даёт
@@ -19,8 +21,8 @@ export const TUNING_SHIFT_GAIN = 0.03;
 
 const num = (x, d = 0) => (Math.round((x || 0) * 10 ** d) / 10 ** d).toLocaleString('ru-RU', { maximumFractionDigits: d });
 const pctTxt = x => tx`${num(x * 100, 1)}%`;
-const add = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = (o[k] || 0) + v; return o; };
-const sub = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = (o[k] || 0) - v; return o; };
+export const add = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = (o[k] || 0) + v; return o; };
+export const sub = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = (o[k] || 0) - v; return o; };
 
 // Оружие только для Slayer (Katana против Voidgloom, кинжалы Blaze, Falchion): ситуативное, раскладку под него не считаем.
 // Почти у всего игра пишет это сама (kit.js isSlayerWeapon: Sting, Pooch Sword), у Voidwalker Katana — нет, поэтому и список лестниц
@@ -32,19 +34,26 @@ const KIND_LABEL = { bow: 'Лук', melee: 'Меч', mage: 'Магия' };
 // Цель-манекен: только урон в секунду и запас здоровья, без типов мобов и бонусов против них
 const DUMMY = { hp: 1, dps: 1, types: [], arrows: 'all' };
 
-/** Раскладка очков → статы игрока (с перком питомца и потолками — через comboStats) */
+/** Intelligence Scaling способности оружия: свитки — armor-facts, остальное — карточка справочника (Hypixel); null — неизвестно */
+export const abilityScale = id => abilityScalingOf(id)?.scaling ?? getCatalog()?.items?.[id]?.abilityScaling ?? null;
+
+/**
+ * Урон и EHP набора c = { armor, equip, pet, weapon } при базе статов base (с перком питомца и потолками — через comboStats).
+ * Маг бьёт способностью: её урон растёт от Intelligence и Ability Damage (abilityHit), крит и Strength ей не помогают.
+ */
+export function fightOf(kit, base, c, kind) {
+  const stats = comboStats({ ...kit, base }, c.armor, c.equip, c.pet, c.weapon);
+  const f = fight(kit, stats, c.weapon, DUMMY);
+  return { dmg: kind === 'mage' ? abilityHit(1e6, stats.intelligence, abilityScale(c.weapon.id) ?? 1, stats.ability_damage) : f.dps, ehp: f.ehp, stats };
+}
+
+/** Раскладка очков → урон, EHP и статы игрока */
 function evaluator(kit, base0, c, kind) {
   const cache = new Map();
   return alloc => {
     const key = Object.keys(alloc).sort().map(k => k + alloc[k]).join();
-    if (cache.has(key)) return cache.get(key);
-    const st = comboStats({ ...kit, base: add(base0, tuningStats(alloc)) }, c.armor, c.equip, c.pet, c.weapon);
-    const f = fight(kit, st, c.weapon, DUMMY);
-    // Маг бьёт способностью: урон растёт от Intelligence (abilityHit), крит и Strength ей не помогают
-    const dmg = kind === 'mage' ? abilityHit(1e6, st.intelligence, abilityScalingOf(c.weapon.id)?.scaling ?? 1) : f.dps;
-    const out = { dmg, ehp: f.ehp, stats: st };
-    cache.set(key, out);
-    return out;
+    if (!cache.has(key)) cache.set(key, fightOf(kit, add(base0, tuningStats(alloc)), c, kind));
+    return cache.get(key);
   };
 }
 
@@ -117,6 +126,25 @@ function weaponsByKind(kit, base0) {
   return pick;
 }
 
+const setupMemo = new WeakMap(); // набор под оружие ищется перебором: у одного kit его спрашивают и Tuning, и выбор Power
+/**
+ * Оружие, под которое считаются Tuning и Power: лук, меч и магия — самое сильное каждого вида, main — по классу Dungeons,
+ * без класса (или у Tank/Healer) — самое сильное по урону из лука и меча. base0 — статы без Tuning.
+ * @returns {null | { base0, cls, pick, kinds, main }}
+ */
+export function weaponSetups(member, kit) {
+  let hit = setupMemo.get(kit);
+  if (!hit || hit.tuning !== member.tuning) {
+    const base0 = sub(kit.base, tuningStats(member.tuning));
+    setupMemo.set(kit, (hit = { tuning: member.tuning, base0, pick: weaponsByKind(kit, base0) }));
+  }
+  const { base0, pick } = hit, cls = member.dungeons?.selectedClass || null;
+  const kinds = ['bow', 'melee', 'mage'].filter(k => pick[k]);
+  if (!kinds.length) return null;
+  const strongest = ['bow', 'melee'].filter(k => pick[k]).sort((a, b) => pick[b].score - pick[a].score)[0] || kinds[0];
+  return { base0, cls, pick, kinds, main: pick[CLASS_KIND[cls]] ? CLASS_KIND[cls] : strongest };
+}
+
 /** Что уже упёрлось в потолок под это оружие: очко туда почти ничего не даёт */
 function capsFor(kind, c, evalA, start) {
   const out = [];
@@ -153,15 +181,9 @@ export function tuningPlan(member, kit) {
   const enrich = enrichedAccessories(member);
   const current = clean(Object.fromEntries(Object.entries(tuningSlot(member.tuning)).filter(([, v]) => typeof v === 'number')));
   const spent = tuningSpent(member.tuning);
-  const base0 = sub(kit.base, tuningStats(member.tuning));
-  const cls = member.dungeons?.selectedClass || null;
-  const pick = weaponsByKind(kit, base0);
-  const kinds = ['bow', 'melee', 'mage'].filter(k => pick[k]);
-  if (!kinds.length) return null;
-
-  // Рекомендуемое оружие: по классу Dungeons; без класса (или у Tank/Healer) — самое сильное по урону из лука и меча
-  const strongest = ['bow', 'melee'].filter(k => pick[k]).sort((a, b) => pick[b].score - pick[a].score)[0] || kinds[0];
-  const recKind = pick[CLASS_KIND[cls]] ? CLASS_KIND[cls] : strongest;
+  const setup = weaponSetups(member, kit);
+  if (!setup) return null;
+  const { base0, cls, pick, kinds, main: recKind } = setup;
 
   const weapons = kinds.map(kind => {
     const { w, c } = pick[kind];
@@ -170,7 +192,7 @@ export function tuningPlan(member, kit) {
     const g = (alloc) => { const e = evalA(alloc); return { dmg: e.dmg / none.dmg - 1, ehp: e.ehp / none.ehp - 1, e }; };
     const dKeys = DMG_KEYS[kind];
     // Масштаб способности мага неизвестен (нет в справочнике) — процент урона не показываем, раскладка та же
-    const dmgKnown = kind !== 'mage' || !!abilityScalingOf(w.id);
+    const dmgKnown = kind !== 'mage' || abilityScale(w.id) != null;
     const mk = (alloc, note) => { const r = g(alloc); return { rows: rowsOf(alloc, r.e.stats, none.stats), dmgPct: dmgKnown ? r.dmg : null, ehpPct: r.ehp, note }; };
 
     // Больше урона: все очки в урон; что урону уже не помогает — в живучесть
@@ -182,9 +204,10 @@ export function tuningPlan(member, kit) {
     if (top.attack_speed) {
       const hps = st => (kind === 'bow' ? bowShotsPerSecond(c.weapon.bow, st.attack_speed) : meleeHitsPerSecond(st.attack_speed));
       const after = evalA(top).stats;
+      const n = top.attack_speed, pts = plural(n, 'очко', 'очка', 'очков');
       notes.push(kind === 'bow'
-        ? tx`${top.attack_speed} очков в Attack Speed сокращают паузу между выстрелами: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)} в секунду.`
-        : tx`${top.attack_speed} очков в Attack Speed дают больше ударов в секунду: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)}, если бить левой кнопкой без пауз.`);
+        ? tx`${n} ${pts} в Attack Speed — короче пауза между выстрелами: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)} в секунду.`
+        : tx`${n} ${pts} в Attack Speed — больше ударов в секунду: ${num(hps(none.stats), 1)} → ${num(hps(after), 1)}, если бить левой кнопкой без пауз.`);
     }
     const sc = ['strength', 'critical_damage'];
     const mainSc = sc.filter(k => top[k]).sort((a, b) => top[b] - top[a])[0];
@@ -239,7 +262,7 @@ export function tuningPlan(member, kit) {
     const better = greedy(evalA, dPart.alloc, hpPts + dPart.left, HP_KEYS, 'ehp').alloc;
     const nowE = evalA(current), betE = evalA(better);
     const dmg = betE.dmg / nowE.dmg - 1, ehpG = betE.ehp / nowE.ehp - 1;
-    const dmgSure = main.kind !== 'mage' || !!abilityScalingOf(main.id);
+    const dmgSure = main.kind !== 'mage' || abilityScale(main.id) != null;
     if ((dmgSure && dmg >= TUNING_SHIFT_GAIN && ehpG >= -0.01) || (ehpG >= TUNING_SHIFT_GAIN && dmg >= -0.01)) {
       const keys = [...new Set([...Object.keys(current), ...Object.keys(clean(better))])];
       shift = {

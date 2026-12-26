@@ -7,7 +7,7 @@ import MUSEUM_CATALOG from './fixtures/museum-catalog.json' with { type: 'json' 
 setMuseumCatalog(MUSEUM_CATALOG);
 
 const price = id => PRICES[id] || 0;
-const ACC = { highestMp: 1009, cheapestNext: [{ id: 'X_RING', name: 'X Ring', gain: 8, price: 400_000, perMp: 50_000 }], notRecombCount: 3, recombPrice: 6.5e6, recombGain: 15 };
+const ACC = { highestMp: 1009, steps: [{ kind: 'buy', id: 'X_RING', name: 'X Ring', gain: 8, cost: 400_000 }], notRecombCount: 3, recombPrice: 6.5e6, recombGain: 15 };
 const GEAR = { topItems: [{ name: 'Old Sword', where: 'Рюкзак 2', value: 30e6 }] };
 const byId = steps => new Map(steps.map(s => [s.id, s]));
 
@@ -231,9 +231,9 @@ test('«Главное сейчас» — не покупка, на котору
   m.skillAverage = 44.5; m.bank = 2.91e9;
   m.museum = { status: 'ok', keys: ['FANCY_SWORD'], borrowing: [], special: [], value: 0, appraisal: false };
   m.inv.inventory = [...(m.inv.inventory || []), { id: 'ROGUE_SWORD' }];
-  const acc = { highestMp: 1948, cheapestNext: [
+  const acc = { highestMp: 1948, steps: [
     ['BURSTSTOPPER_TALISMAN', 8, 46.3e6], ['COIN_ARTIFACT', 3, 84.9e6], ['BINGO_RING', 5, 410e6], ['ARTIFACT_OF_CONTROL', 16, 1.98e9], ['RIFT_PRISM', 8, 1.5e9],
-  ].map(([id, gain, p]) => ({ id, name: id, gain, price: p, perMp: p / gain })) };
+  ].map(([id, gain, cost]) => ({ kind: 'buy', id, name: id, gain, cost })).sort((a, b) => a.cost / a.gain - b.cost / b.gain) };
   const cheapPrice = id => ({ ROGUE_SWORD: 5000, ZOMBIE_PICKAXE: 3, SWORD_OF_BAD_HEALTH: 50_000, ICY_SINKER: 30_000 })[id] || 20_000;
   const r = advise(m, acc, null, { price: cheapPrice });
   const s = byId(r.roadmap);
@@ -249,7 +249,8 @@ test('«Главное сейчас» — не покупка, на котору
   assert.match(s.get('skill-fishing').why, /отстаёт/);
 });
 
-test('дорогие покупки не попадают в «Быстрые победы»: Rift Prism, пустой и развитый профиль', () => {
+test('дорогие покупки не попадают в «Быстрые победы»: Rift Prism — обычный дорогой аксессуар, пустой и развитый профиль', () => {
+  const PRISM = { ...ACC, steps: [...ACC.steps, { kind: 'buy', id: 'RIFT_PRISM', name: 'Rift Prism', gain: 8, cost: 1.35e9 }] };
   const P = { ...PRICES, RIFT_PRISM: 1.35e9, BOOSTER_COOKIE: 4e6, PET_ITEM_ALL_SKILLS_BOOST_COMMON: 60e3, MOLTEN_BELT: 3e6 };
   const pr = id => P[id] || 0;
   const fresh = {
@@ -258,8 +259,8 @@ test('дорогие покупки не попадают в «Быстрые п
     pets: [{ type: 'BEE', tier: 'COMMON', active: true, exp: 0 }], inv: { equipment: [] }, rift: {}, garden: {}, museum: {},
   };
   const cases = [
-    ['новый профиль', fresh, { highestMp: 0, cheapestNext: [] }],
-    ['развитый без призмы', { ...ownercatMember(), riftPrism: false }, ACC],
+    ['новый профиль', fresh, { highestMp: 0, steps: [] }],
+    ['развитый без призмы', { ...ownercatMember(), riftPrism: false }, PRISM],
   ];
   for (const [name, m, acc] of cases) {
     const st = buildRoadmap(m, acc, GEAR, { price: pr });
@@ -268,20 +269,21 @@ test('дорогие покупки не попадают в «Быстрые п
       if (s.cat === 'Быстрые победы') assert.ok(!(s.cost > liquid * 0.5), `${name}: «${s.title}» стоит ${s.cost} при ${liquid}`);
       if (s.needsSaving) assert.doesNotMatch(s.effort, /минут/, `${name}: «${s.title}» — «минуты», а надо копить`);
     }
-    assert.ok(!st.some(s => s.id === 'mp-rift-prism'), `${name}: Rift Prism за 1,35 млрд советуется`);
+    assert.ok(!st.some(s => s.priority >= 50 && s.items?.includes('RIFT_PRISM')), `${name}: Rift Prism за 1,35 млрд — не из первых шагов`);
+    assert.ok(!st.some(s => /Употреби|\+11/.test([s.title, s.why, ...s.how].join(' '))), `${name}: призму больше не употребляют`);
   }
   // Новый профиль: печенье за 4 млн при 0 монет — уже не «быстрая победа»
-  const cookie = buildRoadmap(fresh, { highestMp: 0, cheapestNext: [] }, GEAR, { price: pr }).find(s => s.id === 'cookie');
+  const cookie = buildRoadmap(fresh, { highestMp: 0, steps: [] }, GEAR, { price: pr }).find(s => s.id === 'cookie');
   assert.equal(cookie.cat, 'Покупки');
-  // Богатый игрок: призма — дорогой шаг про аксессуары, а не «минуты»
-  const rich = byId(buildRoadmap({ ...ownercatMember(), riftPrism: false, purse: 3e9 }, ACC, GEAR, { price: pr }));
-  assert.equal(rich.get('mp-rift-prism').cat, 'Аксессуары и Accessory Power');
-  assert.equal(rich.get('mp-rift-prism').cost, 1.35e9);
-  assert.ok(rich.get('mp-rift-prism').priority < 50);
-  // Призма уже лежит в инвентаре — тогда это быстрая победа
-  const has = ownercatMember();
-  has.riftPrism = false; has.inv.inventory = [...(has.inv.inventory || []), { id: 'RIFT_PRISM', name: 'Rift Prism' }];
-  assert.equal(byId(buildRoadmap(has, ACC, GEAR, { price: pr })).get('mp-rift-prism').cat, 'Быстрые победы');
+  // Богатый игрок: призма — среди дорогих аксессуаров «на потом», а не «минуты»
+  const rich = byId(buildRoadmap({ ...ownercatMember(), riftPrism: false, purse: 3e9 }, PRISM, GEAR, { price: pr })).get('mp-expensive');
+  assert.equal(rich.cat, 'Аксессуары и Accessory Power');
+  assert.deepEqual([rich.items, rich.cost], [['RIFT_PRISM'], 1.35e9]);
+  assert.ok(rich.priority < 50);
+  // Свой аксессуар лежит в инвентаре — положить в сумку бесплатно: быстрая победа
+  const put = byId(buildRoadmap(ownercatMember(), { ...ACC, outside: [{ id: 'RIFT_PRISM', name: 'Rift Prism', where: 'Инвентарь', gain: 8 }, { id: 'LOCKED', name: 'Locked', where: 'Инвентарь', gain: 5, locked: 'Zombie Slayer 7' }] }, GEAR, { price: pr })).get('mp-put');
+  assert.equal(put.cat, 'Быстрые победы');
+  assert.deepEqual([put.items, put.cost, put.payoff], [['RIFT_PRISM'], undefined, '+8 AP'], 'с невыполненным требованием — не советуем');
 });
 
 test('имена питомцев без шаблона «[Lvl {LVL}]»: у своих — уровень, у покупок — редкость', () => {
@@ -320,11 +322,15 @@ test('Master Mode: M1 честно описан как ступенька к M3'
 });
 
 test('боевая сводка и расчёты у шагов', () => {
-  const r = advise(ownercatMember(), ACC, GEAR, { price });
+  const m = ownercatMember();
+  const bow = m.inv.inventory.find(i => i.id === 'JUJU_SHORTBOW');
+  bow.lore = ['§7Damage: §c+310', '§7Strength: §c+40', '§7Crit Chance: §c+10%', '§7Crit Damage: §c+110%', ...bow.lore];
+  const r = advise(m, ACC, GEAR, { price });
   assert.ok(r.power?.world?.health > 100, 'лист статов посчитан');
   assert.ok(r.power.ehp.world.normal >= r.power.world.health);
   const cheap = r.roadmap.find(x => x.id === 'mp-cheap');
-  assert.match(cheap.calc, /Power Silky: удар мечом \+[\d,]+%/);
+  assert.match(cheap.calc, /^Примерно \+\d+ Crit Damage от Power Silky: урон с Juju Shortbow примерно \+[\d,]+%/);
+  assert.equal(byId(buildRoadmap(ownercatMember(), ACC, GEAR, { price })).get('mp-cheap').calc, undefined, 'статов оружия не видно — цифру не выдумываем');
   for (const st of r.roadmap) if (st.calc) assert.doesNotMatch(st.calc, /undefined|NaN/);
 });
 

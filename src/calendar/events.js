@@ -79,6 +79,29 @@ export function yearlyIn(year) {
   return out;
 }
 
+// События справочника (where event:*) в этом календаре: события года SkyBlock и месяц реального года
+const IN_CALENDAR = {
+  new_year_celebration: { yearly: ['newyear'] }, spooky_festival: { yearly: ['spooky'] }, traveling_zoo: { yearly: ['zoo-summer', 'zoo-winter'] },
+  // остров открыт весь Late Winter и весь реальный декабрь (вики Jerry's Workshop); часть товаров — только в реальном декабре
+  jerry_workshop: { yearly: ['workshop'], realMonth: 11 }, december: { realMonth: 11 },
+};
+/**
+ * Идёт ли событие справочника и когда ближайшее; null — по датам не посчитать (мэр, ивент без расписания).
+ * @param {string} id  id события справочника (spooky_festival)
+ * @param {number} [now]
+ * @param {number} [around] сколько реальных часов до и после события тоже считать (Fear Mongerer приходит за час и уходит через час)
+ * @returns {{ open: boolean, at: number, until: number } | null} начало и конец нынешнего или ближайшего
+ */
+export function eventWindow(id, now = Date.now(), around = 0) {
+  const e = IN_CALENDAR[id];
+  if (!e) return null;
+  const pad = around * 3_600_000, { year } = sbDate(now), real = new Date(now).getUTCFullYear(), list = [];
+  for (const y of [year - 1, year, year + 1]) for (const x of yearlyIn(y)) if (e.yearly?.includes(x.id)) list.push([x.start - pad, x.end + pad]);
+  if (e.realMonth != null) for (const y of [real, real + 1]) list.push([Date.UTC(y, e.realMonth, 1), Date.UTC(y, e.realMonth + 1, 1)]);
+  const [at, until] = list.filter(x => x[1] > now).sort((a, b) => a[0] - b[0])[0];
+  return { open: at <= now, at, until };
+}
+
 /** Вхождения Cult of the Fallen Star в месяц. */
 export function cultIn(year, month) {
   return CULT.days.map(d => { const s = sbStart(year, month, d); return { ...CULT, start: s, end: s + CULT.hours * HOUR }; });

@@ -2,6 +2,7 @@
 // Данные Hypixel берём как есть, только переименовываем ключи в наш стиль и переводим требования в узлы графа.
 
 import { noAuction } from '../../lib/item-props.js';
+import { obtainmentText } from '../neu-fixes.js';
 
 const lower = s => String(s || '').toLowerCase();
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -20,7 +21,9 @@ export const KNOWN_KEYS = new Set([
   'hide_from_viewrecipe_command', 'editioned', 'is_upgradeable_without_soulbinding', 'safari_only', 'recipes', 'rarity', 'game_stage',
 ]);
 
-const FROG_RANK = { BRONZE: 'Novice', SILVER: 'Adept', GOLD: 'Expert', DIAMOND: 'Master' };
+const TROPHY_RANK = { BRONZE: 'Novice', SILVER: 'Adept', GOLD: 'Expert', DIAMOND: 'Master' };
+/** Звание из требования TROPHY_FISHING: у Odger за Trophy Fish — «Novice Trophy Fisher», у Researcher Ribery за Trophy Frogs — «Novice Frog Collector» */
+export const trophyRank = r => `${TROPHY_RANK[r.reward] || cap(r.reward)} ${r.trophy_type === 'FROG' ? 'Frog Collector' : 'Trophy Fisher'}`;
 /** Требование Hypixel → { node, type, text } (node — id узла графа, к которому ведёт ребро «требует») */
 export function reqOf(r) {
   if (!r || !r.type) return null;
@@ -40,7 +43,7 @@ export function reqOf(r) {
     // KUUDRA_COMPLETION без тира (NONE) — первое прохождение, то есть Basic
     case 'KUUDRA_COMPLETION': { const t = !r.kuudra_tier || /^none$/i.test(r.kuudra_tier) ? 'basic' : lower(r.kuudra_tier); return { type: 'kuudra', node: `kuudra:${t}`, text: `Kuudra ${cap(t)}` }; }
     // trophy_type FROG — звания Frog Collector у Researcher Ribery (Lotus Atoll), а не Trophy Fisher у Odger (вики Researcher Ribery)
-    case 'TROPHY_FISHING': if (r.trophy_type === 'FROG' && FROG_RANK[r.reward]) return { type: 'trophy_frog', node: `trophy_frog:${lower(r.reward)}`, text: `${FROG_RANK[r.reward]} Frog Collector` };
+    case 'TROPHY_FISHING': if (r.trophy_type === 'FROG' && TROPHY_RANK[r.reward]) return { type: 'trophy_frog', node: `trophy_frog:${lower(r.reward)}`, text: trophyRank(r) };
       return { type: 'trophy', node: `trophy:${lower(r.reward || r.trophy_type || 'any')}`, text: `Trophy Fishing ${cap(r.reward || r.trophy_type || '')}`.trim() };
     case 'TARGET_PRACTICE': return { type: 'target_practice', node: `target_practice:${lower(r.mode)}`, text: `Target Practice ${cap(r.mode)}` };
     // tier — номер этажа (босс этажа), amount — сколько раз его убить
@@ -75,7 +78,7 @@ export function fromHypixel(h) {
   const c = {};
   const put = (k, v) => { if (v !== undefined && v !== null && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) c[k] = v; };
   put('name', h.name);
-  put('rarity', h.tier);
+  put('rarity', h.tier === 'SUPREME' ? 'DIVINE' : h.tier); // SUPREME — старое имя DIVINE в API (Celestial Starstone)
   put('category', h.category);
   put('material', h.material);
   if (h.stats) put('stats', Object.fromEntries(Object.entries(h.stats).map(([k, v]) => [lower(k), v])));
@@ -99,7 +102,7 @@ export function fromHypixel(h) {
   put('gearScore', h.gear_score);
   put('abilityScaling', h.ability_damage_scaling);
   put('itemSpecific', h.item_specific);
-  put('obtainment', obtainmentOf(h.obtainment));
+  put('obtainment', obtainmentOf(obtainmentText(h.id, h.obtainment)));
   put('riftObtainment', obtainmentOf(h.rift_obtainment));
   const md = h.museum_data;
   // sets — записи-сеты брони, в которые входит вещь ({ SET: xp }; вещь бывает в двух сетах), mapped — синонимы (STARRED_X → X).

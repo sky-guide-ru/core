@@ -1,19 +1,13 @@
 {
- "бой и данжи (урон оружием)": "combat and dungeons (weapon damage)",
- "маг (урон способностями)": "mage (ability damage)",
- "Сила не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери силу, иначе Accessory Power почти ничего не даёт.": "No power selected: open Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) and pick a power, otherwise Accessory Power gives almost nothing.",
- "Для стиля «{0}» {1} даёт больше ({2} против {3} очков Strength+Crit Damage{4}). {5}": "For the \"{0}\" style {1} gives more ({2} vs {3} Strength+Crit Damage points{4}). {5}",
- "Она уже открыта — просто переключись у Maxwell.": "It's already unlocked — just switch at Maxwell.",
- "Нужно 9 × {0} у Thaumaturgist в Hub{1}.": "Requires 9 × {0} at the Thaumaturgist in the Hub{1}.",
- " и Combat {0}": " and Combat {0}",
- "{0} — одна из лучших сил для стиля «{1}». Менять не нужно.": "{0} is one of the best powers for the \"{1}\" style. No need to change it.",
- "Сейчас стоит стартовая сила ({0}). Силы из Power Stone заметно сильнее: см. таблицу.": "A starter power is selected ({0}). Powers from Power Stones are noticeably stronger: see the table.",
  "Не распределено {0} очков Tuning из {1}: это бесплатные статы. Stats Tuning в том же меню.": "{0} of {1} Tuning points unassigned: these are free stats. Stats Tuning is in the same menu.",
  "Mage почти все очки — в Intelligence (2 Intelligence за очко).": "Mage puts almost all points into Intelligence (2 Intelligence per point).",
  "Для урона оружием делят между Strength и Crit Damage (по 1 за очко). Выгоднее докладывать в тот стат, которого у тебя меньше относительно другого: урон растёт как (1 + Strength/100) × (1 + Crit Damage/100).": "For weapon damage, split between Strength and Crit Damage (1 per point). It's better to add to the stat that's lower relative to the other: damage grows as (1 + Strength/100) × (1 + Crit Damage/100).",
  "Все {0} очков сейчас в {1}. Если {2} у тебя заметно меньше, часть очков лучше перенести туда.": "All {0} points are in {1} now. If your {2} is noticeably lower, move some points there.",
- "Из открытых сильнее {0}: удар мечом примерно +{1}%. Смени её у Maxwell.": "{0} is the strongest of your unlocked Powers: sword hit about +{1}%. Switch to it at Maxwell.",
- "Когда соберёшь 9 × {0}, сильнее всего будет {1}: удар мечом примерно +{2}% к нынешней силе.": "Once you collect 9 × {0}, {1} will be the strongest: sword hit about +{2}% over your current Power.",
  "Tuning Points можно разложить сильнее: урон {0} примерно +{1}% при той же живучести. Раскладки — во вкладке Tuning Points.": "Your Tuning Points can be laid out better: {0} damage about +{1}% with the same survivability. Layouts are in the Tuning Points tab.",
- "Tuning Points можно разложить сильнее: EHP примерно +{0}% при том же уроне. Раскладки — во вкладке Tuning Points.": "Your Tuning Points can be laid out better: EHP about +{0}% with the same damage. Layouts are in the Tuning Points tab."
+ "Tuning Points можно разложить сильнее: EHP примерно +{0}% при том же уроне. Раскладки — во вкладке Tuning Points.": "Your Tuning Points can be laid out better: EHP about +{0}% with the same damage. Layouts are in the Tuning Points tab.",
+ "Power не выбрана: открой Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) и выбери её, иначе Accessory Power почти ничего не даёт.": "No Power selected: open Accessory Bag → Accessory Bag Thaumaturgy (Maxwell) and pick one, otherwise Accessory Power gives almost nothing.",
+ "Из открытых сильнее {0}: {1}. Переключи Power у Maxwell.": "{0} is stronger among your unlocked Powers: {1}. Switch your Power at Maxwell.",
+ "{0} — одна из лучших Powers под {1}. Менять не нужно.": "{0} is one of the best Powers for {1}. No need to switch.",
+ "Собери {0} × {1}: Maxwell откроет {2}, это {3}{4}.": "Collect {0} × {1}: Maxwell will unlock {2}, that is {3}{4}.",
+ " к нынешней Power": " versus your current Power"
 }

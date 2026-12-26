@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slotsView, jacobusCost, powersView, accessoryMechanics } from '../src/accessories/mechanics.js';
+import { slotsView, powersView, rarityView, accessoryMechanics, AP_RULES } from '../src/accessories/mechanics.js';
+import { ACCESSORY_BAG, jacobusCost } from '../src/catalog/accessory-bag.js';
+import { bagSlots, slotPrice } from '../src/calc/bag-slots.js';
 import { reforgeIndex, groupView, reforgeStatsView, stonesMoneyView, statsText } from '../src/guides/reforges-view.js';
 import { maxwellAnalysis } from '../src/analysis/maxwell.js';
 import { buildGuide } from '../src/guides/index.js';
@@ -55,6 +57,9 @@ const sp = v => String(v).replace(/\s/g, ' ');
 
 test('Accessories: слоты сумки — коллекция Redstone и Jacobus из профиля', () => {
   assert.deepEqual([1, 2, 3, 4, 5, 18, 22, 60].map(jacobusCost), [100_000, 250_000, 500_000, 1_000_000, 1_500_000, 8_000_000, 10_000_000, 10_000_000]);
+  const J = ACCESSORY_BAG.jacobus;
+  assert.equal(Array.from({ length: J.purchases }, (_, i) => jacobusCost(i + 1)).reduce((a, b) => a + b, 0), 875_350_000, 'все 99 покупок — как на вики');
+  assert.equal(ACCESSORY_BAG.start + ACCESSORY_BAG.redstone.at(-1)[2] + J.slots * J.purchases + ACCESSORY_BAG.redstoneMiner.slots + ACCESSORY_BAG.elizabeth.slots + ACCESSORY_BAG.shard.slots, ACCESSORY_BAG.max, 'все источники вместе — 290');
   const v = slotsView(ctxOf());
   assert.equal(v.head[0].value, '42', '18 + Redstone 4 (+18) + 3 покупки (+6)');
   assert.equal(v.items.find(t => t.key === 'redstone').chip.text, '+18');
@@ -62,11 +67,48 @@ test('Accessories: слоты сумки — коллекция Redstone и Jaco
   assert.equal(sp(v.items.find(t => t.key === 'jacobus').facts[0][1]), '1 млн');
 });
 
+test('Accessory Bag: сколько слотов есть точно и сколько может быть, цена места для нового аксессуара', () => {
+  const s = bagSlots(member());
+  // Elizabeth (+12) и Redstone Miner (+4) в профиле не видны
+  assert.deepEqual([s.known, s.max, s.bought, s.next], [42, 58, 3, { slots: 2, cost: 1_000_000 }]);
+  // Redstone до 5 000 — бесплатные слоты: ещё 3 400 штук дают +12 к нынешним +18
+  assert.deepEqual(s.grow, { tier: 6, need: 5000, have: 1600, slots: 12, more: 12 });
+  // Redstone Miner просит сам Redstone, его берут только после Redstone 2: до этого его четырёх слотов нет и в «может быть»
+  const start = bagSlots({ bagUpgrades: 0, collections: { REDSTONE: 100 } });
+  assert.deepEqual([start.known, start.max, start.grow], [18, 30, { tier: 6, need: 5000, have: 100, slots: 30, more: 34 }]);
+  assert.equal(bagSlots({ collections: { REDSTONE: 5000 } }).grow, null, 'дальше — 25 000 и больше: это уже выбор');
+  const shard = bagSlots({ ...member(), extras: { attributes: [{ id: 'accessory_size', n: 48 }] } });
+  assert.deepEqual([shard.shard, shard.known], [10, 52], '48 Hideonring Shard — десять уровней');
+  const closed = bagSlots({ ...member(), collections: {} });
+  assert.deepEqual([closed.red, closed.known, closed.max, closed.grow], [null, 24, 88, null], 'коллекции в API закрыты — за Redstone может быть ещё до 48');
+  assert.deepEqual([slotPrice(3), slotPrice(21), slotPrice(99)], [500_000, 5_000_000, 0]);
+  assert.equal(bagSlots({ bagUpgrades: 99 }).next, null);
+  // в сумке лежит больше, чем слотов видно в профиле: значит, их точно не меньше, чем аксессуаров
+  const full = bagSlots({ ...member(), inv: { talismans: Array.from({ length: s.known + 5 }, (_, i) => ({ id: `T${i}` })) } });
+  assert.deepEqual([full.used, full.known, full.max], [s.known + 5, s.known + 5, s.max]);
+});
+
 test('Accessories: Powers — выбранная отмечена, цена девяти камней', () => {
   const pv = powersView(ctxOf(), maxwellAnalysis(member()));
   const silky = pv.items.find(t => t.key === 'Silky');
   assert.equal(silky.chip.text, 'выбрана');
   assert.equal(sp(pv.items.find(t => t.key === 'Strong').facts.at(-1)[1]), '~3,6 млн', '9 камней Mandraa');
+  assert.equal(pv.items.length, 23, 'все Powers из камней');
+  // стартовые — отдельным блоком: статы видны, камней не просят
+  const mx = maxwellAnalysis(member()), st = powersView(ctxOf(), mx, mx.starters);
+  assert.equal(st.items.length, 10);
+  const warrior = st.items.find(t => t.key === 'Warrior');
+  assert.match(warrior.facts.find(f => f[0] === 'При твоём Accessory Power')[1], /Strength.* · .*Crit Damage/);
+  assert.ok(!('open' in warrior) && !warrior.facts.some(f => f[0] === '9 камней'));
+});
+
+test('Accessories: выбрана Power, которой в справочнике ещё нет, — сравнения с ней не придумываем', () => {
+  const m = { ...member(), selectedPower: 'brand_new' }, r = accessoryMechanics(m, ANALYSIS(), { priceOf: id => P[id] || 0, catalog: CAT });
+  assert.match(r.sections.find(s => s.news === 'powers').note, /Сейчас выбрана Brand New: её статов на сайте ещё нет, поэтому сравнения с ней нет\.$/);
+  assert.ok(!r.tips.some(t => t.tab === 'powers'), 'ни «смени», ни «выбери Power»');
+  const mx = maxwellAnalysis(m);
+  assert.deepEqual([mx.unknown, mx.now, mx.later, mx.choice], ['Brand New', null, null, null]);
+  assert.equal(maxwellAnalysis(member()).unknown, null);
 });
 
 test('Accessories: механика для раздела — четыре вкладки, гостю без личного', () => {
@@ -83,6 +125,9 @@ test('Accessories: механика для раздела — четыре вк�
   assert.deepEqual(g.tips, []);
   assert.doesNotMatch(g.sections.find(s => s.news === 'tuning').note, /У тебя/);
   assert.ok(g.sections.find(s => s.news === 'powers').view.items.length > 0, 'гость видит список Powers');
+  // очки — только редкости, которые у аксессуаров бывают: Special с 0.27.3 даёт 0
+  assert.deepEqual(rarityView(ctxOf()).items.map(t => [t.key, t.value]), [['COMMON', '+3'], ['UNCOMMON', '+5'], ['RARE', '+8'], ['EPIC', '+12'], ['LEGENDARY', '+16'], ['MYTHIC', '+22']]);
+  assert.match(AP_RULES.find(x => x[0] === 'Rift Prism')[1], /лежит в сумке, даёт 8/);
 });
 
 test('Reforges: список из справочника, камень с ценой применения, своя reforge отмечена', () => {

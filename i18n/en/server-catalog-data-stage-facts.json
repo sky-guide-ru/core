@@ -6,7 +6,6 @@
  "праздничная версия Crown of Avarice": "holiday version of Crown of Avarice",
  "только на профиле Bingo": "Bingo profiles only",
  "Shen's Auction / Shen's Special: ставка, побеждают лучшие": "Shen's Auction / Shen's Special: bid, top bidders win",
- "Rift, Barrier Street: ставка, побеждают лучшие": "Rift, Barrier Street: bid, top bidders win",
  "Jake: прийти в Cow Hat, когда у него в доме корова": "Jake: come wearing a Cow Hat while a cow is in his house",
  "Dungeon Hub: гонка на 4/4 (Guildford)": "Dungeon Hub: race at 4/4 (Guildford)",
  "Dungeon Hub: две гонки на 4/4": "Dungeon Hub: two races at 4/4",
@@ -331,7 +330,7 @@
  "Critter Safari: Sparkling Critter, всегда": "Critter Safari: Sparkling Critter, always",
  "Red Gift: 0,10% (~1 на 970 подарков)": "Red Gift: 0.10% (~1 in 970 gifts)",
  "Inferno Demonlord II+ при Blaze Slayer 3": "Inferno Demonlord II+ with Blaze Slayer 3",
- "Shen's Auction: выигрывают 40 самых высоких ставок (вики, Four-leaf Clover)": "Shen's Auction: the 40 highest bids win (wiki, Four-leaf Clover)",
+ "Shen's Auction: выигрывают 40 самых высоких ставок": "Shen's Auction: the 40 highest bids win",
  "2 000 очков коллекции: ~400 заходов Infernal или ~2 000 Basic (темп заходов — feature-facts paces)": "2,000 collection points: ~400 Infernal runs or ~2,000 Basic (run pace — feature-facts paces)",
  "5 000 очков коллекции: ~1 000 заходов Infernal (темп заходов — feature-facts paces)": "5,000 collection points: ~1,000 Infernal runs (run pace — feature-facts paces)",
  "только у сотрудников Hypixel (вики: Admin-only)": "Hypixel staff only (wiki: Admin-only)",
@@ -370,5 +369,7 @@
  "с 0.28 не выдаётся: разделён на High Class Archfiend Helmet, Four-leaf Clover и Clover Crown Skin (вики)": "not given since 0.28: split into High Class Archfiend Helmet, Four-leaf Clover and Clover Crown Skin (wiki)",
  "Common падает с Great White Shark (Fishing 24, Fishing Festival; 2,5%), до Epic — у Kat за 16 Nurse Shark Tooth, 16 Blue Shark Tooth, 16 Tiger Shark Tooth и 400 000 монет": "Common drops from the Great White Shark (Fishing 24, Fishing Festival; 2.5%), up to Epic at Kat for 16 Nurse Shark Tooth, 16 Blue Shark Tooth, 16 Tiger Shark Tooth and 400,000 coins",
  "награда Superpairs у Experimentation Table (с Enchanting 10); какой редкости — не проверено": "a Superpairs reward at the Experimentation Table (from Enchanting 10); which rarity is not verified",
- "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)": "removed from the game on 7.12.2026 (was at the Darker Auction under Mayor Scorpius)"
+ "убран из игры 7.12.2026 (был в Darker Auction при мэре Scorpius)": "removed from the game on 7.12.2026 (was at the Darker Auction under Mayor Scorpius)",
+ "Dark Auction, ставка от 100M": "Dark Auction, bids start at 100M",
+ "Shen's Auction, вход с Museum Milestone 10: ставка монетами, выигрывают 40 самых высоких (на Ironman — вдвое меньше)": "Shen's Auction, entry from Museum Milestone 10: bid coins, the 40 highest bids win (half as many on Ironman)"
 }

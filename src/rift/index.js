@@ -134,8 +134,9 @@ export function analyzeRift(m, { marks = {}, petLevel } = {}) {
   const add = (priority, title, why) => next.push({ priority, title, why });
   if (!rift.boughtCloak) add(95, 'Купи Enigma Cloak у Enigma за 100 Motes', 'Enigma стоит у подножия Wizard Tower в Rift. Каждая найденная Enigma Soul добавляет плащу +20 с Rift Time.');
   for (const c of charms.filter(c => c.inBag)) add(92, tx`Отнеси ${c.name} в галерею Elise`, 'Таймчарм уже у тебя, но засчитывается только после того, как его поставят в Rift Gallery.');
-  // Призму советуем, только если она уже у игрока: на аукционе она стоит больше миллиарда
-  if (!m?.riftPrism && m?.inv && hasAnywhere(m, 'RIFT_PRISM')) add(90, 'Употреби Rift Prism', 'Призма уже у тебя: навсегда +11 Accessory Power и бесплатный вход в Rift.');
+  // Призму советуем, только если она уже у игрока: на аукционе она стоит больше миллиарда. С 0.27.3 это обычный аксессуар (вики Rift Prism → History)
+  const prismInBag = (m?.inv?.talismans || []).some(i => i?.id === 'RIFT_PRISM');
+  if (m?.inv && !prismInBag && hasAnywhere(m, 'RIFT_PRISM')) add(90, 'Положи Rift Prism в Accessory Bag', 'Призма уже у тебя. Это аксессуар: в сумке он даёт Accessory Power, а вход в Rift с ним бесплатный.');
   // Души в текущих доступных зонах
   const easy = souls.list.filter(s => s.status !== 'found' && visited.has(s.area));
   const left = easy.length - (souls.unexplained ? Math.min(souls.unexplained, easy.filter(s => s.status === 'maybe').length) : 0);
@@ -166,7 +167,7 @@ export function analyzeRift(m, { marks = {}, petLevel } = {}) {
   return {
     motes, souls, eyes, cats, charms, vamp, areas, current: current?.id || null, next, shop,
     montezuma: mont ? { tier: mont.tier, level: montLv?.level ?? null, maxLevel: montLv?.maxLevel ?? 100, active: !!mont.active } : null,
-    catDetector: !!rift.catDetector, boughtCloak: !!rift.boughtCloak, prism: !!m?.riftPrism,
+    catDetector: !!rift.catDetector, boughtCloak: !!rift.boughtCloak, prism: !!m?.riftPrism || prismInBag,
     riftTimeFromSouls: souls.found * 20,
   };
 }

@@ -76,7 +76,7 @@ export function makeCtx(member, acc, gear, opts = {}) {
     // Ironman, Stranded, Bingo: нет Bazaar и аукциона — правила пишут свой вариант текста (добыть, а не купить)
     mode: profileMode(member.gameMode),
     market: profileMode(member.gameMode).market,
-    obtain: id => { try { return (opts.obtain && id && opts.obtain(id)) || null; } catch { return null; } },
+    obtain: (id, count) => { try { return (opts.obtain && id && opts.obtain(id, count)) || null; } catch { return null; } },
     // Питомцы в NEU называются «[Lvl {LVL}] Megalodon»: шаблон уровня не показываем, где бы ни взялось имя
     name: id => String((opts.itemName && opts.itemName(id)) || englishName(id)).replace(/§./g, '').replace(/^\[Lvl \{LVL\}\]\s*/, ''),
     owned,
