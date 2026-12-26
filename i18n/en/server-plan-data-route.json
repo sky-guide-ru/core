@@ -24,10 +24,7 @@
  "Mining начинается с Dwarven Mines": "Mining starts in the Dwarven Mines",
  "The Forge открывается с HotM 2, он появляется в Dwarven Mines": "The Forge opens at HotM 2, in the Dwarven Mines",
  "Crystal Hollows нужен HotM 4 — следующий рубеж после Forge": "Crystal Hollows needs HotM 4, the next milestone after the Forge",
- "Sorrow Armor — броня майнера с HotM 5": "Sorrow Armor is miner armor from HotM 5",
- "Divan's Drill — лучший бур, нужен HotM 7": "Divan's Drill is the best drill, needs HotM 7",
  "Starter Lava Rod бесплатно даёт Odger на Crimson Isle": "Odger gives the Starter Lava Rod for free on the Crimson Isle",
- "Trophy Line поднимает шанс Trophy Fish": "Trophy Line raises the Trophy Fish chance",
  "Enchantment Charm V даёт шанс серебра, золота и алмаза": "Enchantment Charm V gives a chance of silver, gold and diamond",
  "с Trophy Line ловят в лаве Crimson Isle, там Thunder": "with the Trophy Line you fish in Crimson Isle lava, where Thunder is",
  "Lord Jawbus — следующий босс лавы после Thunder": "Lord Jawbus is the next lava boss after Thunder",
@@ -42,7 +39,6 @@
  "Crimson Isle открывается с Combat 22: новая зона и Kuudra": "Crimson Isle opens at Combat 22: a new area and Kuudra",
  "Kuudra Basic — первая цель на Crimson Isle": "Kuudra Basic is the first goal on the Crimson Isle",
  "доступно с нуля: Garden открывается с SkyBlock Level 5, его даёт любая игра": "available from the start: the Garden opens at SkyBlock Level 5, any play gives it",
- "участки Garden — следующий шаг после открытия Garden": "Garden plots are the next step after the Garden opens",
  "Hunting начинается на Galatea": "Hunting starts on Galatea",
  "доступно с нуля: Museum открыт всем, пожертвования копят SkyBlock XP": "available from the start: the Museum is open to everyone, donations add SkyBlock XP",
  "доступно с нуля: Bestiary открывает Bramass в Spiders Den": "available from the start: Bestiary unlocks Bramass in the Spider's Den",
@@ -104,5 +100,9 @@
  "Enigma Souls собирают в Rift после входа": "Enigma Souls are collected in the Rift after entering",
  "Hot открывают победа на Basic, основной квест Crimson Isle и 1 000 репутации фракции": "Hot is unlocked by a Basic win, the Crimson Isle main quest and 1,000 faction reputation",
  "Helix Chopper: больше Sweep и Foraging Fortune, чем у Fig Hew и Figstone Splitter": "Helix Chopper: more Sweep and Foraging Fortune than Fig Hew and Figstone Splitter",
- "Power даёт статы за Accessory Power; её выбирают в Accessory Bag": "A Power gives stats for Accessory Power; you pick it in the Accessory Bag"
+ "Power даёт статы за Accessory Power; её выбирают в Accessory Bag": "A Power gives stats for Accessory Power; you pick it in the Accessory Bag",
+ "Первая удочка для лавы. Vanille (Trophy Fish) клюёт только на неё и только без зачарований": "The first lava rod. Vanille (a Trophy Fish) only bites on this rod, and only without enchantments",
+ "там гемы, Gemstone Powder и Crystal Nucleus: из него части бура и брони Divan": "it has gemstones, Gemstone Powder and the Crystal Nucleus, which gives the parts for Divan's Drill and Divan's Armor",
+ "с ней рыбачат в лаве: там Trophy Fish и лавовые существа": "it lets you fish in lava, where the Trophy Fish and lava Sea Creatures are",
+ "своя ферма: участки под культуры, посетители с наградами и Crop Upgrades": "a farm of your own: plots for crops, visitors with rewards and Crop Upgrades"
 }

@@ -57,9 +57,11 @@ export function upgradeNodes(constants = {}, cards = new Map()) {
     for (let r = 0; r <= 5; r++) if (cards.has(`${type};${r}`)) edges.push({ from: `item:${type};${r}`, to: `pet:${type}`, type: 'is' });
   }
   // Семьи вещей. NEU parents.json только группирует варианты одной вещи для списка (порядок любой, а красители, скины,
-  // цвета шерсти, Wither → Necron/Storm — просто соседи). Улучшение — только там, где растёт редкость или тир.
+  // цвета шерсти, Wither → Necron/Storm — просто соседи). Улучшение — только там, где растёт редкость или тир. Прежняя версия вещи, которой
+  // больше не получить (старый Salmon Helmet, Epic), — не ступень для нынешней.
+  const gone = id => cards.get(id)?.noSource === 'legacy';
   for (const [parent, kids] of Object.entries(constants.parents || {})) {
-    const group = [parent, ...(kids || [])].filter(id => FAMILY_KINDS.has(cards.get(id)?.kind));
+    const all = [parent, ...(kids || [])].filter(id => FAMILY_KINDS.has(cards.get(id)?.kind)), group = all.every(gone) ? all : all.filter(id => !gone(id));
     const ranked = group.map(id => ({ id, r: familyRank(id, cards.get(id)) })).sort((a, b) => cmpRank(a.r, b.r));
     for (let i = 1; i < ranked.length; i++) {
       if (cmpRank(ranked[i - 1].r, ranked[i].r) === 0) continue;   // тот же уровень — вариант, не улучшение

@@ -362,14 +362,14 @@
       "VOIDWALKER_KATANA"
      ],
      "name": "Voidwalker Katana",
-     "note": "без требований"
+     "note": "+150% урона по эндерменам, уровень Slayer для неё не нужен"
     },
     {
      "ids": [
       "VOIDEDGE_KATANA"
      ],
      "name": "Voidedge Katana",
-     "note": "Enderman Slayer 3",
+     "note": "+200% урона по эндерменам, а способность Soulcry на 4 секунды даёт +200 Ferocity против них",
      "req": {
       "slayer": "enderman",
       "level": 3
@@ -380,7 +380,7 @@
       "VORPAL_KATANA"
      ],
      "name": "Vorpal Katana",
-     "note": "Enderman Slayer 5",
+     "note": "+250% урона по эндерменам, Soulcry даёт +300 Ferocity против них",
      "req": {
       "slayer": "enderman",
       "level": 5
@@ -391,7 +391,7 @@
       "ATOMSPLIT_KATANA"
      ],
      "name": "Atomsplit Katana",
-     "note": "Enderman Slayer 6, лучший урон по эндерменам",
+     "note": "+300% урона по эндерменам, Soulcry даёт +400 Ferocity против них: лучшая катана",
      "req": {
       "slayer": "enderman",
       "level": 6
@@ -408,7 +408,7 @@
     {
      "set": "FINAL_DESTINATION",
      "name": "Final Destination Armor",
-     "note": "растёт от убийств эндерменов, топ для Voidgloom T4"
+     "note": "если присесть, сет тратит Soulflow и даёт +100% урона и +200 Ferocity против эндерменов, а за их убийства копит Defense — до +1 600"
     }
    ]
   },
@@ -424,7 +424,7 @@
       "REVENANT_SWORD"
      ],
      "name": "Revenant Falchion",
-     "note": "Zombie Slayer 3",
+     "note": "+150% урона по Undead",
      "req": {
       "slayer": "zombie",
       "level": 3
@@ -435,7 +435,7 @@
       "REAPER_SWORD"
      ],
      "name": "Reaper Falchion",
-     "note": "Zombie Slayer 6",
+     "note": "+200% урона по Undead и лечит 10 Health за удар",
      "req": {
       "slayer": "zombie",
       "level": 6
@@ -446,7 +446,7 @@
       "AXE_OF_THE_SHREDDED"
      ],
      "name": "Halberd of the Shredded",
-     "note": "Zombie Slayer 8, лечит при ударе",
+     "note": "+250% урона по Undead и лечит 25 Health за удар",
      "req": {
       "slayer": "zombie",
       "level": 8
@@ -467,7 +467,7 @@
       "MAWDUST_DAGGER"
      ],
      "name": "Firedust Dagger / Twilight Dagger",
-     "note": "Blaze Slayer 2",
+     "note": "только кинжалы пробивают щит Hellion Shield, он у Inferno Demonlord со второго тира; урон по Infernal ×1,2 и ×1,5",
      "req": {
       "slayer": "blaze",
       "level": 2
@@ -479,7 +479,7 @@
       "BURSTMAW_DAGGER"
      ],
      "name": "Kindlebane Dagger / Mawdredge Dagger",
-     "note": "Blaze Slayer 4",
+     "note": "урон по Infernal ×1,5 и ×2,5 — у первой пары ×1,2 и ×1,5",
      "req": {
       "slayer": "blaze",
       "level": 4
@@ -491,7 +491,7 @@
       "HEARTMAW_DAGGER"
      ],
      "name": "Pyrochaos Dagger / Deathripper Dagger",
-     "note": "Blaze Slayer 6, для T4",
+     "note": "урон по Infernal ×2 и ×3,5: лучшая пара кинжалов",
      "req": {
       "slayer": "blaze",
       "level": 6
@@ -545,7 +545,7 @@
       "MITHRIL_DRILL_1"
      ],
      "name": "Mithril Drill SX-R226",
-     "note": "старт в Dwarven Mines",
+     "note": "Breaking Power 5 — хватает на Mithril и Titanium, а Mithril Powder с ним на 20% больше",
      "req": {
       "hotm": 2
      }
@@ -555,7 +555,7 @@
       "MITHRIL_DRILL_2"
      ],
      "name": "Mithril Drill SX-R326",
-     "note": "Mithril и Titanium",
+     "note": "Breaking Power 6 — можно добывать и Ruby, а Mithril Powder с ним на 40% больше",
      "req": {
       "hotm": 3
      }
@@ -566,7 +566,7 @@
       "GEMSTONE_DRILL_2"
      ],
      "name": "Ruby Drill TX-15 / Gemstone Drill LT-522",
-     "note": "первые гемы",
+     "note": "первые буры для гемов: +800 Mining Speed на гемах, Breaking Power 7, а у Gemstone Drill LT-522 — 8, хватает и на Topaz",
      "req": {
       "hotm": 4
      }
@@ -579,7 +579,7 @@
       "TITANIUM_DRILL_3"
      ],
      "name": "Topaz Drill KGR-12 / Titanium DR-X355–X555",
-     "note": "середина",
+     "note": "Topaz Drill KGR-12 — для гемов, Titanium Drill — для руды и металлов; у KGR-12 и DR-X555 Breaking Power 9: можно добывать Jasper, Umber, Tungsten и Glacite",
      "req": {
       "hotm": 5
      }
@@ -590,7 +590,7 @@
       "TITANIUM_DRILL_4"
      ],
      "name": "Jasper Drill X / Titanium DR-X655",
-     "note": "сильные буры",
+     "note": "Jasper Drill X — для гемов, Gemstone Powder с ним на 20% больше; у DR-X655 Mining Speed 1 600 и Mining Fortune 120",
      "req": {
       "hotm": 6
      }
@@ -600,7 +600,7 @@
       "DIVAN_DRILL"
      ],
      "name": "Divan's Drill",
-     "note": "топ для гемов",
+     "note": "лучший бур: Breaking Power 10, Mining Speed 1 800 и Mining Fortune 150",
      "req": {
       "hotm": 7
      }
@@ -619,17 +619,17 @@
       "GLACITE"
      ],
      "name": "Mineral / Glacite Armor",
-     "note": "ранняя"
+     "note": "у Glacite Armor +2 Mining Speed за каждый уровень Mining и Mining Fortune 20, у Mineral Armor — Block Fortune 100"
     },
     {
      "set": "SORROW",
      "name": "Sorrow Armor",
-     "note": "Mining Wisdom"
+     "note": "Mining Speed 200 и Mining Fortune 80 за сет — больше, чем у Glacite Armor на любом уровне Mining"
     },
     {
      "set": "DIVAN",
      "name": "Divan's Armor",
-     "note": "максимум Mining Fortune для гемов"
+     "note": "лучшая броня майнера: Mining Speed 320, Mining Fortune 120 и по пять слотов под гемы в каждой части"
     }
    ]
   },
@@ -642,27 +642,27 @@
     {
      "set": "MELON",
      "name": "Tater Armor",
-     "note": "в ней с Wheat, Carrot и Potato падает Cropie — материал Cropie Armor"
+     "note": "Farming Fortune 70 за сет, и в ней с Wheat, Carrot и Potato падает Cropie — материал Cropie Armor"
     },
     {
      "set": "CROPIE",
      "name": "Cropie Armor",
-     "note": "улучшение Tater"
+     "note": "Farming Fortune 90 за сет, и в ней с Pumpkin, Melon и Cocoa Beans падает Squash — материал Squash Armor"
     },
     {
      "set": "SQUASH",
      "name": "Squash Armor",
-     "note": "улучшение Cropie"
+     "note": "Farming Fortune 110 за сет, и в ней с Sugar Cane, Cactus, Mushroom и Nether Wart падает Fermento — материал Fermento Armor"
     },
     {
      "set": "FERMENTO",
      "name": "Fermento Armor",
-     "note": "улучшение Squash"
+     "note": "Farming Fortune 130 за сет, и в ней с Wild Rose, Sunflower и Moonflower падает Helianthus — материал Helianthus Armor"
     },
     {
      "set": "HELIANTHUS",
      "name": "Helianthus Armor",
-     "note": "улучшение Fermento: лучший сет Farming Fortune"
+     "note": "лучший сет фермера: Farming Fortune 150"
     }
    ]
   },
@@ -671,49 +671,58 @@
    "cat": "Fishing",
    "kind": "armor",
    "titleRu": "Рыболовная броня",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Fishing_Guide",
    "tiers": [
     {
      "set": "ANGLER",
      "name": "Angler Armor",
-     "note": "стартовая: Fishing Merchant в Fisherman’s Hut (Hub)"
+     "note": "первая рыболовная броня: Sea Creature Chance 4 за сет",
+     "alt": [
+      {
+       "set": "SALMON",
+       "name": "Salmon Armor"
+      }
+     ]
     },
     {
-     "set": "SALMON",
-     "name": "Salmon Armor",
-     "note": "крафт из Enchanted Raw Salmon",
+     "set": "BACKWATER",
+     "name": "Backwater Armor",
+     "note": "Sea Creature Chance 8 — вдвое больше, чем у Angler Armor",
      "req": {
       "skill": "fishing",
-      "level": 13
-     }
+      "level": 5
+     },
+     "keepOwn": "у неё лучшая среди брони Treasure Chance, она пригодится для ловли сокровищ"
     },
     {
      "set": "SPONGE",
      "name": "Sponge Armor",
-     "note": "крафт из Enchanted Wet Sponge",
+     "note": "Sea Creature Chance 8, в воде удваивает Defense, а потом из неё делают Shark Scale Armor",
+     "from": {
+      "BACKWATER": "Sea Creature Chance та же, 8, но в воде удваивает Defense, а потом из неё делают Shark Scale Armor"
+     },
      "req": {
       "skill": "fishing",
       "level": 17
-     }
+     },
+     "alt": [
+      {
+       "set": "ABYSSAL",
+       "name": "Abyssal Armor"
+      },
+      {
+       "set": "DIVER",
+       "name": "Diver's Armor"
+      }
+     ]
     },
     {
-     "set": "DIVER",
-     "name": "Diver's Armor",
-     "note": "крафт: часть Snorkeling Armor, Gill Membrane и Enchanted Sea Lumies",
+     "set": "SHARK_SCALE",
+     "name": "Shark Scale Armor",
+     "note": "Sea Creature Chance 10 — лучшая броня до лавовой рыбалки; Shark Fin для неё — с акул на Fishing Festival",
      "req": {
       "skill": "fishing",
-      "level": 20
-     }
-    },
-    {
-     "set": "ABYSSAL",
-     "altSets": [
-      "SHARK_SCALE"
-     ],
-     "name": "Abyssal / Shark Scale Armor",
-     "note": "Legendary для обычной воды: Abyssal — улучшение Diver’s Armor, Shark Scale — с Great White Shark на Fishing Festival",
-     "req": {
-      "skill": "fishing",
-      "level": 22
+      "level": 24
      }
     },
     {
@@ -723,8 +732,11 @@
       "FLAMING_CHESTPLATE",
       "TAURUS_HELMET"
      ],
-     "name": "Slug / Moogma / Flaming / Taurus",
-     "note": "лавовая рыбалка: части с Magma Slug, Moogma, Lava Flame и Taurus",
+     "name": "Lava Sea Creature Armor",
+     "note": "Sea Creature Chance +3 за каждую часть, падают с лавовых существ",
+     "from": {
+      "SHARK_SCALE": "Sea Creature Chance 12 за все части вместо 10. Но Shark Scale Armor после Recombobulator 3000 и с reforge Submerged ещё лучше: с ней эти части можно пропустить"
+     },
      "req": {
       "skill": "fishing",
       "level": 27
@@ -732,14 +744,20 @@
     },
     {
      "set": "THUNDER",
-     "altSets": [
-      "MAGMA_LORD"
-     ],
-     "name": "Thunder / Magma Lord Armor",
-     "note": "лавовая рыбалка: крафт из Thunder Fragment или Magma Lord Fragment",
+     "name": "Thunder Armor",
+     "note": "Sea Creature Chance 16 за сет; фрагменты для неё падают с лавового существа Thunder",
      "req": {
       "skill": "fishing",
       "level": 36
+     }
+    },
+    {
+     "set": "MAGMA_LORD",
+     "name": "Magma Lord Armor",
+     "note": "Sea Creature Chance 18 за сет и +10 Magic Find на лавовых существах; фрагменты для неё падают с Lord Jawbus",
+     "req": {
+      "skill": "fishing",
+      "level": 45
      }
     }
    ]
@@ -748,8 +766,42 @@
    "id": "fishing-rod",
    "cat": "Fishing",
    "kind": "tool",
-   "titleRu": "Удочка",
+   "titleRu": "Удочка для воды",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Fishing_Guide",
    "tiers": [
+    {
+     "ids": [
+      "CHALLENGE_ROD"
+     ],
+     "name": "Challenging Rod",
+     "note": "первая хорошая удочка: Fishing Speed 35 и Sea Creature Chance 4",
+     "req": {
+      "skill": "fishing",
+      "level": 5
+     }
+    },
+    {
+     "ids": [
+      "CHAMP_ROD"
+     ],
+     "name": "Rod of Champions",
+     "note": "Fishing Speed 50 и Sea Creature Chance 8",
+     "req": {
+      "skill": "fishing",
+      "level": 15
+     }
+    },
+    {
+     "ids": [
+      "LEGEND_ROD"
+     ],
+     "name": "Rod of Legends",
+     "note": "Fishing Speed 65 и Sea Creature Chance 12",
+     "req": {
+      "skill": "fishing",
+      "level": 20
+     }
+    },
     {
      "ids": [
       "ROD_OF_THE_SEA"
@@ -758,18 +810,27 @@
       "AUGER_ROD"
      ],
      "name": "Rod of the Sea",
-     "note": "обычная вода",
+     "note": "лучшая удочка для воды: Fishing Speed 80 и Sea Creature Chance 15; Shark Fin и Great White Shark Tooth для неё — с акул на Fishing Festival",
      "req": {
       "skill": "fishing",
       "level": 24
      }
-    },
+    }
+   ]
+  },
+  {
+   "id": "fishing-lava-rod",
+   "cat": "Fishing",
+   "kind": "tool",
+   "titleRu": "Лавовая удочка",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Fishing_Guide",
+   "tiers": [
     {
      "ids": [
       "MAGMA_ROD"
      ],
      "name": "Magma Rod",
-     "note": "лавовая удочка сильнее Starter Lava Rod",
+     "note": "Fishing Speed 40 и Sea Creature Chance 10 — у Starter Lava Rod только Fishing Speed 10",
      "req": {
       "skill": "fishing",
       "level": 27
@@ -780,7 +841,7 @@
       "INFERNO_ROD"
      ],
      "name": "Inferno Rod",
-     "note": "крафт из Magma Rod и 16 Gold Magmafish",
+     "note": "Fishing Speed 50 и Sea Creature Chance 15",
      "req": {
       "skill": "fishing",
       "level": 30
@@ -791,7 +852,7 @@
       "HELLFIRE_ROD"
      ],
      "name": "Hellfire Rod",
-     "note": "топ для лавы",
+     "note": "лучшая удочка для лавы: Fishing Speed 60 и Sea Creature Chance 20",
      "req": {
       "skill": "fishing",
       "level": 35

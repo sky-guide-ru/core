@@ -33,5 +33,7 @@
  "в Accessory Bag не хватит места: ещё {0} слота у Jacobus стоят {1} монет{2}, сейчас столько нет": "not enough room in the Accessory Bag: {0} more slots from Jacobus cost {1} coins{2}, you don't have that much now",
  ", вместе с самим аксессуаром ~{0}": ", ~{0} with the accessory itself",
  "остальные части так же": "the other pieces the same way",
- "потом остальные части": "then the other pieces"
+ "потом остальные части": "then the other pieces",
+ "+{0} Token of the Forest и новые перки: {1}": "+{0} Tokens of the Forest and new perks: {1}",
+ "Топор: Sweep {0} и Foraging Fortune {1}": "An axe with {0} Sweep and {1} Foraging Fortune"
 }

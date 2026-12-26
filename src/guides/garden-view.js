@@ -55,6 +55,11 @@ const LEVEL_EXTRA = {
   1: ['Участки первой группы'], 2: ['Composter: Speed'], 3: ['Участки второй группы'], 4: ['Composter: Multi Drop'],
   5: ['Pests и пылесосы', 'Участки третьей группы'], 6: ['Composter: Fuel Cap'], 7: ['Greenhouse и мутации', 'Участки четвёртой группы'],
 };
+/** Что открывает уровень Garden, кроме вещей: культуры, уровень Crop Upgrades, прочее (LEVEL_EXTRA) и Pests. То же — «зачем» у шага плана */
+export const gardenOpens = L => ({
+  crops: CROPS.filter(c => c.garden === L).map(c => c.name), tier: CROP_UPG_GARDEN.indexOf(L) + 1, extra: LEVEL_EXTRA[L] || [],
+  pests: PESTS.filter(p => p[2] === L && L > 5).map(p => p[0]),
+});
 /** Уровни Garden: опыт до уровня, новая культура, уровень Crop Upgrades, Pests и вещи справочника с этим требованием */
 export function gardenLevelsView(ctx, st) {
   const cat = ctx.catalog;
@@ -63,15 +68,13 @@ export function gardenLevelsView(ctx, st) {
   return {
     type: 'tiles', size: 'sm', show: 6,
     items: Array.from({ length: st.gl.max }, (_, i) => i + 1).map(L => {
-      const crops = CROPS.filter(c => c.garden === L).map(c => c.name);
-      const tier = CROP_UPG_GARDEN.indexOf(L) + 1;
+      const { crops, tier, extra, pests } = gardenOpens(L);
       const ids = cat ? notable(cat, un[L] || []) : [];
       const ok = !st.guest && st.gl.level >= L;
-      const pests = PESTS.filter(p => p[2] === L && L > 5).map(p => p[0]);
       const list = [
         ...(crops.length ? [tx`Культура: ${crops.join(', ')}`] : []),
         ...(tier ? [tx`Crop Upgrades до уровня ${tier}`] : []),
-        ...(LEVEL_EXTRA[L] || []),
+        ...extra,
         ...(pests.length ? [tx`Pests: ${pests.join(', ')}`] : []),
         ...(ids.length ? [tx`Вещи: ${ids.slice(0, 3).map(id => nm(ctx, id)).join(', ')}${(un[L] || []).length > 3 ? tx` и ещё ${(un[L] || []).length - 3}` : ''}`] : []),
       ];

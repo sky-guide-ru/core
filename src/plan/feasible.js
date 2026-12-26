@@ -4,8 +4,10 @@
 // Все числа — из справочника (sources: chance, where, req) и фактов гайдов (dragons-data), своих чисел здесь нет.
 import { SLAYER_KEY_BY_BOSS } from '../catalog/bosses.js';
 import { mobDropHours } from '../catalog/stage.js';
-import { sourcesFor, shutBy, eventOf, placeOf, placeClosed } from '../catalog/modes.js';
+import { sourcesFor, shutBy, eventOf, placeOf, placeClosed, npcMenu } from '../catalog/modes.js';
 import { bidOf } from '../catalog/auctions.js';
+import { offerTerms, floorReqs } from '../catalog/shops.js';
+import { itemAccess } from '../calc/item-access.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { MILESTONES, SOURCES } from './graph.js';
@@ -30,15 +32,19 @@ export const RUNS_MAX = 40;
 export const ATTEMPTS_MAX = 5;
 /** Дольше стольких часов на весь путь добычи (оценка справочника, labels.path) — долгая цель: Terminator ~260 ч, Hyperion ~150 ч */
 export const LONG_FARM_HOURS = 40;
+/** С этого числа часов добычи шаг — уже «дни», а не «часы» */
+export const DAYS_FROM = 8;
 /** Глубина разбора цепочки ингредиентов */
 const DEPTH_MAX = 6;
+/** Часть рецепта, которая у игрока уже есть: Necron's Blade для Hyperion, Rod of Legends для Rod of the Sea */
+const ownPart = (ctx, i) => (i.count || 1) === 1 && ownsItem(ctx.owned, i.id);
 /** Сколько часов по справочнику добывать вещь (labels.path). Не в счёт — часть рецепта, которая у игрока уже есть (со своим Necron's Blade до Hyperion
  * остаются только Giant Fragment), и материалы с рынка, пока на них хватает денег (o.market, как в sourceOk). need — сколько штук нужно выше по
  * рецепту: один Enchanted Sugar Cane по карману всем, а 256 на Speed Relic — нет; purse — кошелёк, общий на все материалы вещи (у сета — на все части) */
 export function farmHours(ctx, item, o = {}, depth = 0, need = 1, purse = { coins: o.liquid || 0 }) {
   const cat = getCatalog(), path = cat?.items?.[item]?.labels?.path, src = cat?.sources?.[path?.via];
   if (!path?.hours || !src?.inputs || depth >= DEPTH_MAX) return path?.hours || 0;
-  const times = need / (src.count || 1), own = i => (i.count || 1) === 1 && ownsItem(ctx.owned, i.id);
+  const times = need / (src.count || 1), own = i => ownPart(ctx, i);
   const costOf = i => (o.market && !own(i) ? o.price(i.id) || 0 : 0) * (i.count || 1) * times;
   const cost = src.inputs.reduce((sum, i) => sum + costOf(i), 0), buy = cost > 0 && cost <= purse.coins;
   if (buy) purse.coins -= cost;
@@ -137,6 +143,16 @@ function islandOk(ctx, s, o) {
   if (!need) return OK;
   const node = cat.nodes[`npc:${s.by}`] || cat.nodes[`mob:${s.by}`], who = clean(node?.name || node?.title).replace(/ \(NPC\)$/, '');
   return fail('source', who ? tx`${who} — на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}` : tx`это на острове ${placeOfIsland(cat, isl)}, он откроется с ${ru(need)}`, { need });
+}
+
+/** Продаст ли NPC вещь этому игроку сейчас: режим к нему пускает (на Stranded его зовут через Island NPCs, иногда с условием — Fishing 20 у Odger), остров
+ * открыт, торгует он не только во время события, а его условия (catalog/shops.js offerTerms) выполнены. Чего в профиле не видно — не обещаем */
+export function sellerOpen(ctx, npc, id) {
+  const cat = getCatalog(), m = ctx.m || ctx.member || ctx, terms = offerTerms(id, npc, cat?.nodes?.[`npc:${npc}`]);
+  if (terms.event || placeClosed(`npc:${npc}`, m?.gameMode, cat) || !islandOk(ctx, { by: npc }, {}).ok) return false;
+  const menu = /^([A-Z][a-z]+) (\d+)$/.exec(npcMenu(npc, m?.gameMode, cat) || '');
+  if (menu && !((m?.skills?.[menu[1].toLowerCase()]?.level || 0) >= +menu[2])) return false;
+  return terms.reqNode ? itemAccess({ requirements: floorReqs(terms.reqNode) }, m).ok : !terms.req;
 }
 
 const bidFloor = bid => Math.max(bid.minBid, bid.purse);
@@ -262,12 +278,13 @@ function sourceOk(ctx, s, o, depth, seen, need = 1) {
     if (c.coins > o.liquid) return fail('cost', tx`нужно ${bits.toLocaleString('ru-RU')} Bits, это до ${c.count} Booster Cookie (~${fmtCoins(c.coins)} монет), сейчас столько нет`);
   }
   for (const i of s.inputs || []) {
+    if (ownPart(ctx, i)) continue;
     const p = o.market ? o.price(i.id) : 0;
     if (p > 0) { cost += p * (i.count || 1); priced.push(i); continue; } // материал есть на рынке
     const r2 = sub(i); if (!r2.ok) return r2;
   }
   // материалы с рынка не по карману: способ годится, только если каждый из них можно добыть самому
-  if (cost > o.liquid) for (const i of priced) { const r2 = itemPath(ctx, i.id, { ...o, market: false }, depth + 1, new Set(seen), each(i)); if (!r2.ok) return fail('cost', tx`материалы стоят ~${fmtCoins(cost)} монет, сейчас столько нет`); }
+  if (cost > o.liquid) for (const i of priced) { const r2 = itemPath(ctx, i.id, { ...o, market: false }, depth + 1, new Set(seen), each(i)); if (!r2.ok) return fail('cost', tx`материалы стоят ~${fmtCoins(cost)} монет, сейчас столько нет`, { cost }); }
   return OK;
 }
 
@@ -391,6 +408,9 @@ export function feasibility(ctx, id, o) {
     const h = Math.round(hours);
     worst = fail('odds', tx`долгая цель: добывать около ${h} ${plural(h, 'часа', 'часов', 'часов')}`, { hours: h });
   } else if (open) return { ok: true, hours };
-  if (o.market && o.style !== 'farm' && prices.length && !worst.priced) return fail('cost', tx`${worst.reason}; купить — ~${fmtCoins(Math.min(...prices))} монет, сейчас столько нет`, { need: worst.need });
+  if (o.market && o.style !== 'farm' && prices.length && !worst.priced) {
+    const ready = fmtCoins(Math.min(...prices)), dear = worst.cost >= Math.min(...prices) * 0.99; // материалы не дешевле готовой вещи — хватит одной цены
+    return fail('cost', dear ? tx`купить — ~${ready} монет, сейчас столько нет` : tx`${worst.reason}; купить — ~${ready} монет, сейчас столько нет`, { need: worst.need });
+  }
   return worst;
 }

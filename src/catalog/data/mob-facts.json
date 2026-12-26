@@ -332,5 +332,41 @@
   "GOLDEN_JERRY_CREATURE": {
     "event": "при мэре Jerry",
     "wiki": "https://hypixelskyblock.minecraft.wiki/w/Hidden_Jerry"
+  },
+  "NURSE_SHARK_SC": {
+    "event": "во время Fishing Festival",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fishing_Festival"
+  },
+  "BLUE_SHARK_SC": {
+    "event": "во время Fishing Festival",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fishing_Festival"
+  },
+  "TIGER_SHARK_SC": {
+    "event": "во время Fishing Festival",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fishing_Festival"
+  },
+  "GREAT_WHITE_SHARK_SC": {
+    "event": "во время Fishing Festival",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Fishing_Festival"
+  },
+  "SCARECROW_SC": {
+    "event": "во время Spooky Festival и по часу до и после него",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "NIGHTMARE_SC": {
+    "event": "во время Spooky Festival и по часу до и после него",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "WEREWOLF_SC": {
+    "event": "во время Spooky Festival и по часу до и после него",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "PHANTOM_FISHER_SC": {
+    "event": "во время Spooky Festival и по часу до и после него",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "GRIM_REAPER_SC": {
+    "event": "во время Spooky Festival и по часу до и после него",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
   }
 }

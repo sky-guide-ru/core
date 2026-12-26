@@ -745,17 +745,18 @@ test('«как получить»: фразы Hypixel про ступени и �
 test('стиль «покупать»: вещь дороже свободных монет не шаг; иначе цена покупки отдельно от цены шага', async () => {
   const { planView } = await import('../src/plan/view.js');
   const m = ownercatMember();
-  // цель берём из самого плана: первый шаг-вещь направления без цены
-  const base = planView(makeCtx(m, null, null, {}), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => /^item:/.test(s.id));
+  // цель берём из самого плана: первый шаг-вещь направления, которую не крафтят и не продают NPC (их цену план знает и без рынка)
+  const cat = getCatalog(), found = s => /^item:/.test(s.id) && !(cat.items[s.id.slice(5)]?.sources || []).some(x => /^(craft|forge|npc_shop|trade)$/.test(cat.sources[x]?.kind));
+  const base = planView(makeCtx(m, null, null, {}), { focus: 'accessories', style: 'farm', max: 60 }).now.find(found);
   assert.ok(base, 'в Accessories есть шаг-вещь');
   const price = id => (`item:${id}` === base.id ? 19e6 : 0);
   const ctx = liquid => ({ ...makeCtx(m, null, null, {}), liquid, price });
-  const buy = planView(ctx(8e6), { focus: 'accessories', style: 'buy', max: 60 });
+  const buy = planView(ctx(8e6), { focus: 'accessories', style: 'buy', max: 60, allSkipped: true });
   assert.ok(!buy.now.some(s => s.id === base.id), 'при «покупать» дорогой вещи в шагах нет');
   const skip = buy.skipped.find(s => s.id === base.id);
   assert.equal(skip?.kind, 'cost');
   assert.match(skip.reason, /купить — ~19 млн монет/);
-  const near = planView({ ...ctx(8e6), price: id => price(id) && 12.56e6 }, { focus: 'accessories', style: 'buy', max: 60 }).skipped.find(s => s.id === base.id);
+  const near = planView({ ...ctx(8e6), price: id => price(id) && 12.56e6 }, { focus: 'accessories', style: 'buy', max: 60, allSkipped: true }).skipped.find(s => s.id === base.id);
   assert.match(near.reason, /~12,56 млн монет/, 'дробь — с запятой');
   const st = planView(ctx(8e6), { focus: 'accessories', style: 'farm', max: 60 }).now.find(s => s.id === base.id);
   assert.ok(st, 'при «фармить» шаг остаётся');
@@ -775,8 +776,10 @@ test('«Путь» по аксессуарам: порядок и цена — �
   assert.equal(at(line[0]), -1, 'Brass Ring берут сразу — Brass Talisman шагом не нужен');
   assert.equal(step(line[1]).cost, 80_000, 'цена крафта, а не аукциона');
   assert.equal(step(line[1]).why[0].why.replace(/\s/g, ' '), '+8 Accessory Power, ~10 тыс. монет за 1 AP');
-  // у NPC, который сейчас этого не продаёт, цена не его
-  assert.equal(step('COIN_TALISMAN').buyPrice ?? step('COIN_TALISMAN').cost, 5e6);
+  // у NPC, который сейчас этого не продаёт, цена не его, а рыночная; она не по карману — цена материалов: 128 Emerald у NPC по 12 монет
+  const able = view(6e6).now.find(s => s.id === 'item:COIN_TALISMAN');
+  assert.equal(able.buyPrice ?? able.cost, 5e6);
+  assert.equal(step('COIN_TALISMAN').buyPrice ?? step('COIN_TALISMAN').cost, 128 * 12);
   // денег на старшую нет — начинать с младшей
   const poor = view(100);
   assert.ok(poor.now.some(s => s.id === `item:${line[0]}`) && !poor.now.some(s => s.id === `item:${line[1]}`));

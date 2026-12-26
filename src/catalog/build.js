@@ -296,7 +296,9 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
     const lava = coords.filter(c => c.kind !== 'zone');
     if (coords.length) s.coords = lava.length ? lava : coords;
   }
-  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) : true);
+  // Рецепт вики — у нынешней вещи: прежней с тем же именем (старые Salmon Boots, Epic) он не достаётся
+  const factOf = factsFor();
+  const wikiSrc = wk.sources.filter(s => s.kind === 'drop' ? !neuDrop.has(`${s.output}|${s.by}`) : s.kind === 'craft' ? !neuCraft.has(s.output) && factOf(s.output)?.none !== 'legacy' : true);
   // Питомец, который с 0.28 падает только Common (data/pet-facts.json commonOnly, страница питомца, History 0.28): его дроп редкостью выше
   // со Stranded-страниц мобов вики (их History — до 0.28) не проверен. Способ остаётся, но открытым не считается (catalog/modes unsure)
   for (const s of wikiSrc) if (s.kind === 'drop' && s.modes) { const [pet, r] = String(s.output).split(';'); if (+r > 0 && PET_FACTS.commonOnly?.[pet]) s.unsure = 'pet028'; }
@@ -333,7 +335,6 @@ export function buildCatalog({ hypixel = {}, neu = { items: new Map() }, skyhann
   }
   // Способ, которого нет в таблицах данных, но он сверен с вики (data/stage-facts.json): вики покажет его текстом «где взять»,
   // а факт «вне игры» (legacy, разовое событие) — причиной
-  const factOf = factsFor();
   // способ только режима (обмен у жителя Stranded — modes: ['island']) обычному профилю вещь не даёт: факт и причина «нет способа»
   // считаются по способам обычной игры (Flower Minion: обмен на Stranded не прячет Dark Auction из stage-facts)
   const srcById = new Map(sources.map(s => [s.id, s]));

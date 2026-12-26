@@ -14,10 +14,12 @@ import { HOWTO } from '../guides/howto.js';
 import { slayerPlan, lackText, fightText, lateText, pairTooEarly } from '../calc/slayer-ready.js';
 import { QUEST_COST } from '../calc/slayer-bosses.js';
 import { masterReadiness } from '../calc/power.js';
-import { feasibility, stageIdx, setCost, setPick, setsOf, kuudraOf, bidFor, waitDays, LONG_FARM_HOURS } from './feasible.js';
+import { feasibility, stageIdx, setCost, setPick, setsOf, kuudraOf, bidFor, waitDays, LONG_FARM_HOURS, DAYS_FROM } from './feasible.js';
 import { directionOf, directionTitle, directionOrder, branchTitle } from './directions.js';
 import { godActive, godHours } from '../guides/alchemy.js';
 import { REP_PER_DAY } from '../guides/crimson-data.js';
+import { gardenOpens } from '../guides/garden-view.js';
+import { tierPerks, hotfTokens } from '../guides/trees/index.js';
 import { xpToLevel } from '../parse/leveling.js';
 import { blocked } from '../parse/acc-meta.js';
 import { COOKIE_BUFF } from '../catalog/buffs.js';
@@ -29,7 +31,7 @@ import { conversionOf, GEAR_LADDERS, tierGoalItem } from '../catalog/gear.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem, fmtCoins, plural } from '../advisor/lib/util.js';
-import { armorSkips, weaponSkips, ladderSkips, powerGap, stopgapArmor, setName, setNeeds, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
+import { armorSkips, weaponSkips, ladderSkips, powerGap, stopgapArmor, setName, setNeeds, npcDeal, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
 import { kuudraFreshLines } from '../advisor/lib/rules/kuudra-upgrade.js';
 import { getTranslator } from '../../i18n/lang.js';
 import { obtainHint } from '../lib/npc-shop.js';
@@ -56,7 +58,8 @@ const NEEDS_AUCTION = new Set(['feature:dark_auction']);
  */
 const acquireOf = (id, gameMode) => {
   const cat = getCatalog();
-  const direct = SOURCES.filter(s => s.to === id && !/^collection:/.test(s.from) && !placeClosed(placeOf(s.from) || s.from, gameMode, cat));
+  // удочка — не место: у Slug Boots называем Magma Slug, с которого они падают, а не Starter Lava Rod (catalog-link.js, якоря мобов)
+  const direct = SOURCES.filter(s => s.to === id && !/^collection:/.test(s.from) && !(s.kind === 'mob_drop' && /^item:/.test(s.from)) && !placeClosed(placeOf(s.from) || s.from, gameMode, cat));
   const iid = /^item:/.test(id) ? id.slice(5) : null;
   // способы вещи из справочника, открытые в режиме профиля
   const srcs = iid && cat?.items?.[iid] ? sourcesFor(iid, cat, gameMode).sources : [];
@@ -184,19 +187,32 @@ export function planView(ctx, opts = {}) {
   const near = k => { const i = STAGE_ORDER.indexOf(nodeInfo(k).stage); return i < 0 || i <= stageIn(p.stage, branchOf(k)).index + 1; };
   // цена аксессуара — та же, что в разделе «Аксессуары» (parse/acc-meta.js wayOf): из материалов или у NPC он бывает в разы дешевле аукциона
   const accRow = new Map((ctx.acc?.missing || []).map(r => [r.id, r]));
-  const price = id => { const r = accRow.get(id); return /^(craft|npc)$/.test(r?.at) && !r.locked && !r.cond && !r.wait ? r.fullPrice : market(id); };
+  // остальные вещи — по карточке аукциона или у NPC, если там дешевле или лотов нет (advisor npcDeal): Angler Armor — 400 монет у Fishing Merchant,
+  // Challenging Rod — обмен у Junker Joel, Starter Lava Rod — у Odger
+  const npcMemo = new Map();
+  const atNpc = id => { if (accRow.has(id) || id.includes(';')) return 0; if (!npcMemo.has(id)) npcMemo.set(id, npcDeal(ctx, [id])?.cost || 0); return npcMemo.get(id); };
+  const price = id => {
+    const r = accRow.get(id), ah = market(id), npc = mode.market ? atNpc(id) : 0;
+    return /^(craft|npc)$/.test(r?.at) && !r.locked && !r.cond && !r.wait ? r.fullPrice : npc > 0 && !(ah > 0 && ah <= npc) ? npc : ah;
+  };
   const offered = offeredAccessories(legacy);
-  const npcCoins = id => { const r = accRow.get(id); return r?.at === 'npc' && !blocked(r) ? r.price || 0 : 0; };
+  const npcCoins = id => { const r = accRow.get(id); return r ? (r.at === 'npc' && !blocked(r) ? r.price || 0 : 0) : atNpc(id); };
   const fo = { market: mode.market, style, price, npc: npcCoins, liquid, stage: p.stage, offered };
   // Место в Accessory Bag — по очереди покупок раздела «Аксессуары» (parse/acc-meta.js accSteps): новому аксессуару, когда свободные слоты кончились,
   // нужен ещё слот у Jacobus, старшая версия своего места не занимает. Линия стоит в очереди одной ступенью: её место и слот — у всей линии
   const bag = ctx.acc?.slots, accSteps = (ctx.acc?.steps || []).filter(x => x.kind === 'buy' || x.kind === 'tier'), accStep = new Map(accSteps.map(x => [x.target || x.id, x]));
   const spare = (bag?.free ?? Infinity) - accSteps.filter(x => x.kind === 'buy' && !x.slot && !blocked(x)).length;
   const inLine = item => MILESTONES[`item:${item}`]?.line || [item];
-  /** Монеты за саму вещь, если её купят, а не добудут: рынок или материалы; без рынка — цена у NPC, который продаёт аксессуар сейчас и этому
-   * игроку, или ставка на Dark Auction, если вещь дают только там; не по карману — 0 */
+  /** Монеты за саму вещь, если её купят, а не добудут: рынок или материалы; без рынка — цена у NPC, который продаёт её сейчас и этому игроку,
+   * или ставка на Dark Auction, если вещь дают только там; не по карману — 0 */
   const bidOn = item => (mode.market ? null : bidFor(ctx, item, fo));
   const buyFor = item => { const c = mode.market ? price(item) : npcCoins(item) || bidOn(item)?.coins; return c > 0 && c <= liquid ? c : 0; };
+  /** Что взять для цели-вещи: у сета брони — все недостающие части, иначе саму вещь */
+  const needOf = s => { const ms = MILESTONES[s.forGoal || s.id]; return ms?.set ? setNeeds(ctx, setsOf(ctx, ms)[0]) : [s.id.slice(5)]; };
+  /** Монеты за весь шаг (Angler Armor — 4 × 100); не по карману или часть не купить — 0 */
+  const buyStep = s => { const parts = needOf(s).map(buyFor), sum = parts.reduce((a, b) => a + b, 0); return parts.length && parts.every(x => x > 0) && sum <= liquid ? sum : 0; };
+  /** Шаг — покупка у NPC: у него есть всё, и там дешевле рынка */
+  const fromNpc = s => buyStep(s) > 0 && needOf(s).every(id => atNpc(id) > 0 && (!mode.market || atNpc(id) === price(id)));
   /** Цена слота под аксессуар (покупка у Jacobus — сразу два); место есть, не нужно или купить уже нечего — 0 */
   const slotOf = item => {
     const r = accRow.get(item);
@@ -215,7 +231,7 @@ export function planView(ctx, opts = {}) {
 
   // цена: предметы цели по живым ценам (вещь цели или набор из milestone.buy, например 8 Summoning Eye)
   const costOf = (s, isItem) => {
-    if (!mode.market) return (isItem && buyFor(s.id.slice(5))) || null;
+    if (!mode.market) return (isItem && buyStep(s)) || null;
     const buy = MILESTONES[s.forGoal || s.id]?.buy;
     if (buy) { const parts = Object.entries(buy).map(([id, n]) => price(id) * n); return parts.every(x => x > 0) ? Math.round(parts.reduce((a, b) => a + b, 0)) : null; }
     if (!isItem) return null;
@@ -262,7 +278,7 @@ export function planView(ctx, opts = {}) {
       const it = s.id.slice(5), leg = legacyFor(s.forGoal || s.id, legacy);
       if (leg?.npc && leg.cost <= liquid) return 'минуты'; // NPC меняет вещь за монеты
       // без рынка: у NPC — сразу, а лот Dark Auction выходит не каждый час (Wither Artifact — в трети аукционов, Hegemony Artifact — в 3%)
-      if (!mode.market && buyFor(it)) { const bid = bidOn(it); return !bid ? 'минуты' : bid.hours > LONG_FARM_HOURS ? 'долго' : bid.hours >= 8 ? 'дни' : 'часы'; }
+      if (!mode.market && buyStep(s)) { const bid = bidOn(it); return !bid ? 'минуты' : bid.hours > LONG_FARM_HOURS ? 'долго' : bid.hours >= DAYS_FROM ? 'дни' : 'часы'; }
       if (handy(s, leg)) return handy(s, leg) === 'now' ? 'минуты' : collOf(s)?.dig > LONG_DIG ? 'дни' : 'часы';
       // покупка по карману — минуты; крафт с невзятой коллекцией/уровнем, десятки тысяч штук сырья или подъём редкости у Kat — дни
       const whole = MILESTONES[id]?.set ? setCost(ctx, MILESTONES[id], fo.price) : fo.price(it); // сет — все недостающие части, а не один шлем
@@ -271,7 +287,7 @@ export function planView(ctx, opts = {}) {
       if (wait != null) return wait >= 30 ? 'долго' : wait >= 1 ? 'дни' : wait > 0 ? 'часы' : 'минуты';
       const farm = hoursOf.get(id) || 0; // весь путь добычи по справочнику (feasible.js farmHours), у сета — все недостающие части
       if (farm > LONG_FARM_HOURS) return 'долго';
-      return farm >= 8 || !recipe(s) || collOf(s)?.raw > LONG_DIG || katDays(it) >= 1 ? 'дни' : 'часы';
+      return farm >= DAYS_FROM || !recipe(s) || collOf(s)?.raw > LONG_DIG || katDays(it) >= 1 ? 'дни' : 'часы';
     }
     return 'минуты';
   };
@@ -347,23 +363,36 @@ export function planView(ctx, opts = {}) {
     const ids = (mode.market && style !== 'farm' && setPick(ctx, ms, fo.price)?.ids) || setsOf(ctx, ms)[0], need = setNeeds(ctx, ids), id = need[0] || ids[0];
     return { id, name: ctx.name(id), rest: Math.max(0, need.length - 1), same: new Set(ids.map(x => x.replace(/_[A-Z]+$/, ''))).size === 1 };
   };
+  /** «Зачем» у уровня Garden, Heart of the Forest и топора Galatea — что даёт он сам: те же данные, что в гайдах, и статы карточки справочника */
+  const levelGives = id => {
+    const [, kind, n] = /^(garden|hotf):(\d+)$/.exec(id) || [], L = Number(n);
+    if (kind === 'garden') {
+      const o = gardenOpens(L), list = [...o.crops, ...(o.tier ? [tx`Crop Upgrades до уровня ${o.tier}`] : []), ...o.extra, ...(o.pests.length ? [tx`Pests: ${o.pests.join(', ')}`] : [])];
+      const all = to => list.map(to).join(', ');
+      return list.length ? tx`Откроет: ${both(all(x => x), all(x => getTranslator().tr(x)))}` : null;
+    }
+    if (kind === 'hotf') { const perks = tierPerks('hotf', L); return perks.length ? tx`+${hotfTokens(L) - hotfTokens(L - 1)} Token of the Forest и новые перки: ${perks.join(', ')}` : null; }
+    const axe = /^item:/.test(id) ? getCatalog()?.items?.[id.slice(5)]?.stats : null;
+    return axe?.sweep ? tx`Топор: Sweep ${axe.sweep} и Foraging Fortune ${axe.foraging_fortune || 0}` : null;
+  };
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
     const acquire = acquireOf(s.id, m.gameMode);
     const leg = legacyFor(s.forGoal || s.id, legacy);
     // «зачем»: решение маршрута (opens), иначе — что откроется за целью (не следующий уровень той же ступени)
     const ruleLeg = MILESTONES[s.forGoal || s.id]?.check?.rule && leg ? leg : null; // цель-правило: название и «зачем» считает старый расчёт по профилю (конкретные числа)
-    // причина — только про то, что ещё впереди: «в броне проще дойти до Entrance» не для того, кто его прошёл. У брони и оружия для Dungeons
-    // «следующий тир: …» — если другой причины нет
-    const fightGear = MILESTONES[s.forGoal || s.id]?.classWeapon || isFightArmor(s.forGoal || s.id);
-    const isGeneric = t => /следующий (тир|рубеж|уровень)|следующая ступень|^питомец /.test(t || '');
-    const reasons = (s.why || []).filter(w => !w.to || (!skippedIds.has(w.to) && !offClass(w.to) && !statusOf(ctx, w.to)?.done)).map(w => w.why);
-    const own = ruleLeg?.why || (fightGear && reasons.find(t => !isGeneric(t))) || reasons[0];
+    // причина — только про то, что ещё впереди: «в броне проще дойти до Entrance» не для того, кто его прошёл. У снаряжения «следующий тир: …» —
+    // если другой причины нет
+    const ladderGear = !!MILESTONES[s.forGoal || s.id]?.ladder;
+    // «Garden 3: …» у шага Garden 2 и «дальше Figstone Splitter» у Fig Hew — это про следующую ступень, а не ответ на «зачем»
+    const isGeneric = w => /следующий (тир|рубеж|уровень|топор)|следующая ступень|^питомец /.test(w?.why || '') || (!!w?.to && sameFamily(s.forGoal || s.id, w.to));
+    const reasons = (s.why || []).filter(w => !w.to || (!skippedIds.has(w.to) && !offClass(w.to) && !placeClosed(placeOf(w.to), m.gameMode) && !statusOf(ctx, w.to)?.done));
+    const reason = (ruleLeg?.why && { why: ruleLeg.why }) || (ladderGear && reasons.find(w => !isGeneric(w))) || reasons[0], own = reason?.why;
     const hard = (a, b) => edges.some(e => e.from === a && e.to === b && e.kind !== 'opens');
     const isGear = k => !!MILESTONES[k]?.ladder; // вещь из лестниц снаряжения (gear-ladders.json)
     const hardKids = new Set(edges.filter(e => e.from === (s.forGoal || s.id) && e.kind !== 'opens').map(e => e.to));
     const useful = kids(s.forGoal || s.id).filter(k => hardKids.has(k)).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
-    const generic = isGeneric(own);
+    const generic = isGeneric(reason);
     // аксессуар: сколько Accessory Power он даст и почём (расчёт раздела «Аксессуары») — это и есть ответ на «зачем»
     const row = isItem ? accRow.get(s.id.slice(5)) : null;
     const slot = row ? slotOf(row.id) : 0;
@@ -398,10 +427,10 @@ export function planView(ctx, opts = {}) {
     const aheadTxt = () => { const r = ahead(); return r; };
     const noteTxt = (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '');
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
-    const gives = noteTxt ? firstLine(noteTxt) : null;
+    const gives = ladderGear ? noteTxt || null : noteTxt ? firstLine(noteTxt) : null; // заметка ступени — вся: «Sea Creature Chance 10 — …»
     if (gives && gives !== noteTxt) { const raw = MILESTONES[s.forGoal || s.id].note, en = getTranslator().tr(raw); if (en !== raw) both(gives, firstLine(en.replace(/^wiki hypixelskyblock\.minecraft\.wiki,\s*/, ''))); } // на /en/ — та же строка из английской заметки
-    // «следующий тир: Hyper Cleaver» — не ответ на «зачем»: у брони и оружия для Dungeons вместо него строка «что даёт»
-    const why = own && !generic ? own : apTxt ? apTxt : useful.length ? tx`Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : (generic && (aheadTxt() || lvl || (fightGear && (leg?.why || gives)))) || own || lvl || (/^slayer_boss:/.test(s.forGoal || s.id) ? 'Старший тир даёт больше опыта Slayer за бой и свой дроп' : null);
+    // «следующий тир: Hyper Cleaver» — не ответ на «зачем»: у снаряжения вместо него строка «что даёт»
+    const why = own && !generic ? own : apTxt ? apTxt : (generic && levelGives(s.forGoal || s.id)) || (useful.length ? tx`Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : null) || (generic && (aheadTxt() || lvl || (ladderGear && (leg?.why || gives)))) || own || lvl || (/^slayer_boss:/.test(s.forGoal || s.id) ? 'Старший тир даёт больше опыта Slayer за бой и свой дроп' : null);
     // уровень Slayer: сколько осталось по факту — опыт, боссы на тире, который игрок уже фармит, и цена квестов
     const slv = /^slayer:(\w+):(\d+)$/.exec(s.forGoal || s.id);
     let grind = null;
@@ -428,7 +457,7 @@ export function planView(ctx, opts = {}) {
     return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(name1 ? { title: { ru: name1, en: name1 } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: kuudra ? kuudra.ids[1] : info.icon, ...(kuudra ? { item: kuudra.ids[1] } : {}), stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > 100 ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : levelTime(s) || (!kuudra && ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem)), left: leftOf(s),
       // готовая не по карману, а способ из шага (крафт, NPC) — по карману: цена шага остаётся
       ...(isItem && mode.market && !(leg?.cost > 0 && leg.cost <= liquid) && costOf(s, true) > liquid ? { cost: null, buyPrice: costOf(s, true) } : {}),
-      how: !isItem ? 'do' : (leg?.npc && leg.cost <= liquid) || (!mode.market && buyFor(s.id.slice(5))) ? 'buy' : (() => { const priced = mode.market && (kuudra ? kuudra.cost > 0 : (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0)); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return { now: 'buy', way: 'farm-or-buy' }[handy(s, leg)] || 'farm'; /* готовую купить не по карману: шаг прошёл проверку как добыча или крафт из материалов по карману, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
+      how: !isItem ? 'do' : kuudra ? (!mode.market || style === 'farm' ? 'farm' : kuudra.plan.cheaper === 'buy' ? 'buy' : 'do') : (leg?.npc && leg.cost <= liquid) || (!mode.market && buyStep(s)) || (style !== 'farm' && fromNpc(s)) ? 'buy' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return { now: 'buy', way: 'farm-or-buy' }[handy(s, leg)] || 'farm'; /* готовую купить не по карману: шаг прошёл проверку как добыча или крафт из материалов по карману, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })() };
   };
   // сила как условие: босса Slayer, на которого не хватает урона/живучести (по slayerPlan), в «сейчас» не берём — вместо него «сначала усилить»
   const weak = new Map();

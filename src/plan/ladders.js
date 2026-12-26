@@ -1,6 +1,6 @@
 // Цели-тиры лестниц снаряжения (`catalog/gear.js (GEAR_LADDERS)`): каждый тир — цель «получить вещь», порядок тиров — рёбра.
 // Условия тира (`req`) переводятся в условия графа. Лестницы старого движка не сверялись с вики в этом PR, поэтому checked: null.
-import { GEAR_LADDERS as LADDERS, isClassWeapon, tierGoalItem } from '../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, isClassWeapon, isPieces, tierGoalItem } from '../catalog/gear.js';
 import { englishName } from '../names.js';
 import { needsFromItem, ITEMS_CHECKED } from './derive.js';
 import { tx, ru } from '../../i18n/msg.js';
@@ -13,8 +13,8 @@ const STAGES = ['early', 'mid', 'late', 'endgame'];
 const KUUDRA_TIER = { '': 'basic', HOT_: 'hot', BURNING_: 'burning', FIERY_: 'fiery', INFERNAL_: 'infernal' };
 const tierItems = (l, t) => t.ids || (t.set ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${t.set}_${x}`) : l.kind === 'kuudra-armor' ? l.families.map(f => `${t.prefix || ''}${f}_CHESTPLATE`) : []);
 const SLOTS = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
-// ступень — сет брони (нужны все части): set в данных или ids из 3+ частей брони разных слотов (лавовая броня из частей разных мобов)
-const isSet = t => !!t.set || ((ids => ids.length >= 3 && ids.every(c => SLOTS.includes(c)) && new Set(ids).size === ids.length)((t.ids || []).map(x => getCatalog()?.items?.[x]?.category)));
+// ступень — сет брони (нужны все части): set в данных или части разных мобов (Slug Boots, Moogma Leggings…)
+const isSet = t => !!t.set || isPieces(t);
 const BY = 'Claude, 12.12.2026 (тиры лестниц снаряжения; на согласование)';
 
 const needsOf = req => {

@@ -158,5 +158,13 @@
  "Скрафтить: {0} — материалы ~{1}{2}; готовые на Auction House ~{3}": "Craft: {0} — materials ~{1}{2}; ready-made on the Auction House ~{3}",
  "{0} не продавай: с Catacombs {1} (у тебя {2}) преврати эту вещь у Malik и носи вместо части сета": "Don't sell {0}: from Catacombs {1} (you have {2}) convert it at Malik and wear it instead of the set piece",
  "{0} не продавай: это основа для крафта {1}": "Don't sell {0}: it's the base for crafting {1}",
- "нужна коллекция {0}, осталось собрать {1}": "needs the {0} collection, {1} left to collect"
+ "нужна коллекция {0}, осталось собрать {1}": "needs the {0} collection, {1} left to collect",
+ "{0}, {1}, {2} и {3}": "{0}, {1}, {2} and {3}",
+ "Купить у {0}{1}: {2} — {3} монет": "Buy from {0}{1}: {2} — {3} coins",
+ "Обменять у {0}{1}: {2} → {3}": "Trade with {0}{1}: {2} → {3}",
+ "Всего ~{0}; готовое на Auction House ~{1}": "~{0} in total; ready-made on the Auction House ~{1}",
+ "Всего ~{0}": "~{0} in total",
+ "Готовое на Auction House ~{0}": "Ready-made on the Auction House ~{0}",
+ "Скрафтить: {0} — материалы ~{1}{2}": "Craft: {0} — materials ~{1}{2}",
+ "Остальные части — позже: {0}": "The other pieces come later: {0}"
 }

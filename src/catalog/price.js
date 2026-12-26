@@ -4,6 +4,8 @@
 import { profileMode } from '../lib/profile-mode.js';
 
 const INF = Number.POSITIVE_INFINITY;
+/** Во столько монет оцениваем дорогу до NPC не из Hub: Fishing Rod за 50 монет у Fishing Merchant ближе, чем за 20 на Lotus Atoll */
+const WALK = 1000;
 
 /** Крафт вместо готовой вещи — когда материалы заметно дешевле, хотя бы на пятую часть: ради меньшего собирать их незачем */
 export const CRAFT_WORTH = 0.8;
@@ -13,17 +15,18 @@ export const CRAFT_WORTH = 0.8;
  * Hyper Cleaver). Предмет на обмен берётся там, где дешевле: на рынке, у NPC за монеты или таким же обменом (глубина depth); свой (own) — даром.
  * @param {string} id
  * @param {{ items: object, sources: object }} cat  справочник
- * @param {{ price?: (id: string) => number, own?: (id: string) => boolean, depth?: number }} [o]  price — цена покупки на рынке, 0 — рынка нет
- * @returns {{ cost: number, steps: { id: string, npc: string, coins: number }[], buys: { id: string, count: number, cost: number }[], own: string[] }|null}
- *   cost — всего монет; steps — покупки у NPC по порядку (последняя — id); buys — что для обмена взять на рынке; own — свои вещи на обмен;
- *   null — у NPC не продаётся или предмет на обмен негде купить
+ * @param {{ price?: (id: string) => number, own?: (id: string) => boolean, open?: (npc: string, id: string) => boolean, depth?: number }} [o]  price — цена
+ *   покупки на рынке, 0 — рынка нет; open — продаст ли NPC эту вещь игроку сейчас
+ * @returns {{ cost: number, steps: { id: string, npc: string, coins: number, gives: { id: string, count: number }[] }[], buys: { id: string, count: number, cost: number }[], own: string[] }|null}
+ *   cost — всего монет; steps — покупки у NPC по порядку (последняя — id), gives — что отдают кроме монет; buys — что для обмена взять на рынке;
+ *   own — свои вещи на обмен; null — у NPC не продаётся или предмет на обмен негде купить
  */
 export function npcTrade(id, cat, o = {}) {
-  const { price = () => 0, own = () => false, depth = 4 } = o;
-  let best = null;
+  const { price = () => 0, own = () => false, open = () => true, depth = 4 } = o;
+  let best = null, near = INF;
   for (const sid of cat?.items?.[id]?.sources || []) {
     const s = cat.sources?.[sid];
-    if (s?.kind !== 'npc_shop' || !s.by || !(s.coins > 0 || s.inputs?.length)) continue;
+    if (s?.kind !== 'npc_shop' || !s.by || !(s.coins > 0 || s.inputs?.length) || !open(s.by, id)) continue;
     let cost = s.coins || 0;
     const steps = [], buys = [], mine = [];
     for (const i of s.inputs || []) {
@@ -34,7 +37,10 @@ export function npcTrade(id, cat, o = {}) {
       else { cost += market * count; buys.push({ id: i.id, count, cost: market * count }); }
     }
     cost = Math.round(cost / (s.count || 1));
-    if (cost > 0 && Number.isFinite(cost) && (!best || cost < best.cost)) best = { cost, steps: [...steps, { id, npc: s.by, coins: Math.round((s.coins || 0) / (s.count || 1)) }], buys, own: mine };
+    const way = cost + (cat.nodes?.[`npc:${s.by}`]?.island === 'hub' ? 0 : WALK);
+    if (!(cost > 0 && Number.isFinite(cost) && way < near)) continue;
+    near = way;
+    best = { cost, steps: [...steps, { id, npc: s.by, coins: Math.round((s.coins || 0) / (s.count || 1)), gives: (s.inputs || []).map(i => ({ id: i.id, count: i.count || 1 })) }], buys, own: mine };
   }
   return best;
 }

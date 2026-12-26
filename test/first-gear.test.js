@@ -53,7 +53,7 @@ test('первая броня: уже есть броня не хуже — це
 test('рецепт открывает коллекция: крафт советуют, только если она открыта или откроется, пока копишь материалы', () => {
   Object.assign(PRICE, { ASPECT_OF_THE_END: 4e5, ENCHANTED_EYE_OF_ENDER: 9700 }); // крафт — 32 Enchanted Eye of Ender и Enchanted Diamond, ~311,7 тыс.
   const how = (id, coll, purse = 1e6) => step(id, { purse, coll }).how[0].replace(/\s/g, ' ');
-  assert.match(how('starter-weapon', { ENDER_PEARL: 25000 }), /^Скрафтить: Aspect of the End — материалы ~311,7 тыс\.; готовая на Auction House ~400 тыс/);
+  assert.match(how('starter-weapon', { ENDER_PEARL: 25000 }), /^Скрафтить: Aspect of the End — Enchanted Eye of Ender ×32, Enchanted Diamond ×1, всего ~311,7 тыс\.; готовая на Auction House ~400 тыс/);
   // Ender Pearl VIII — 25 000, а на меч уходит 10 240: до рецепта 9 000 или неизвестно сколько — купить готовый, крафт не упоминать
   for (const coll of [{ ENDER_PEARL: 5000 }, { ENDER_PEARL: 16000 }, null]) assert.equal(how('starter-weapon', coll), 'Купить: Aspect of the End — ~400 тыс. на Auction House', JSON.stringify(coll));
   // Diamond V — 2 500, а на сет уходит 3 840: материалы сами откроют рецепт, и крафт вчетверо дешевле аукциона
@@ -84,7 +84,7 @@ test('маг после F7 и рыбак: сначала то, на что хв�
   const mage = step('dungeon-armor', { cls: 'mage', f: 7, cata: 28, purse: 38e6 });
   assert.match(mage.title, /начни с Wise Dragon Armor/);
   assert.match(mage.why, /Дальше — Storm's Armor \(~88 млн\), когда хватит денег/);
-  const rod = step('fishing-rod', { purse: 3e6, skills: { fishing: 30, combat: 30 } });
+  const rod = step('fishing-lava-rod', { purse: 3e6, skills: { fishing: 30, combat: 30 } });
   assert.match(rod.title, /начни с Magma Rod/);
   assert.match(rod.why, /Дальше — Inferno Rod \(~5,7 млн\)/);
 });
@@ -95,12 +95,11 @@ test('ступень из нескольких равных сетов: шаг �
   assert.deepEqual(dragon.items, SLOTS.map(s => `UNSTABLE_DRAGON_${s}`));
   // у класса сет свой: берсерку Strong Dragon, хоть он и дороже
   assert.match(step('starter-armor', { cls: 'berserk', purse: 3e6 }).how[0], /^Купить: Strong Dragon Armor — ~2,72 млн/);
-  Object.assign(PRICE, set('ABYSSAL', 8.5e6), set('SHARK_SCALE', 4e6));
-  cat.items.SHARK_SCALE_CHESTPLATE ||= { id: 'SHARK_SCALE_CHESTPLATE', name: 'Shark Scale Chestplate', sources: [] }; // в мини-справочнике тестов этого сета нет
-  // Shark Scale Armor дешевле, но её носят с Fishing 24, Abyssal — с 22
-  const fish = level => step('fishing-armor', { purse: 60e6, skills: { fishing: level } }).how[0];
-  assert.match(fish(22), /^Купить: Abyssal Armor — ~34 млн/);
-  assert.match(fish(24), /^Купить: Shark Scale Armor — ~16 млн/);
+  // Young Dragon Armor ещё дешевле, но её пока не надеть: называем самый дешёвый сет из открытых
+  const cheapYoung = id => (/^YOUNG_DRAGON_/.test(id) ? 100e3 : PRICE[id] || 0), items = new Map(SLOTS.map(s => [`YOUNG_DRAGON_${s}`, { requirements: [{ type: 'SKILL', skill: 'COMBAT', level: 40 }] }]));
+  const buy = more => { let s = null; ladderRules(makeCtx(player({ purse: 2e6 }), null, null, { price: cheapYoung, itemName: id => cat.items[id]?.name, ...more }), x => { s = x; }, { ladders: GEAR_LADDERS.ladders.filter(l => l.id === 'starter-armor') }); return s.how[0]; };
+  assert.match(buy({ items }), /^Купить: Unstable Dragon Armor — ~1,76 млн/);
+  assert.match(buy(), /^Купить: Young Dragon Armor — ~400 тыс/);
 });
 
 test('цена ступени из нескольких сетов в плане — самого дешёвого, как в совете; у брони по классу — сета класса', () => {

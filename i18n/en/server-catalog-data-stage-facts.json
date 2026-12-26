@@ -108,7 +108,6 @@
  "Ember Ash: сет выдали на один день до 0.12, теперь только обмен": "Ember Ash: set given out for one day before 0.12, now trade only",
  "выдавал администратор за постройки на острове": "given by an admin for island builds",
  "Garden: редкий посетитель Spaceman": "Garden: rare visitor Spaceman",
- "крафт из Enchanted Raw Salmon (Raw Salmon VI)": "crafted from Enchanted Raw Salmon (Raw Salmon VI)",
  "Garden: награда посетителя Seymour": "Garden: visitor Seymour's reward",
  "Rift: квест Madame Eleanor Q. Goldsworth (The Mountaintop)": "Rift: Madame Eleanor Q. Goldsworth's quest (The Mountaintop)",
  "награда Molbert за квест Mole Problems": "Molbert's reward for the Mole Problems quest",
@@ -380,5 +379,7 @@
  "Inferno Minion с Hypergolic: 1 на 1 309 091 урожай, Minion X и XI делают сразу 2": "Inferno Minion with Hypergolic: 1 in 1,309,091 harvests, Minion X and XI make 2 at once",
  "Rift, Barrier Street: ставка, побеждают лучшие 60": "Rift, Barrier Street: bid, the top 60 win",
  "Dark Auction, ставка от 20M": "Dark Auction, bids start at 20M",
- "The Matriarch на Crimson Isle: 3 шт. в реальные сутки, Matriarch's Perfume даёт ещё по 3, до 4 раз в сутки": "The Matriarch on the Crimson Isle: 3 per real day, Matriarch's Perfume gives 3 more each time, up to 4 times a day"
+ "The Matriarch на Crimson Isle: 3 шт. в реальные сутки, Matriarch's Perfume даёт ещё по 3, до 4 раз в сутки": "The Matriarch on the Crimson Isle: 3 per real day, Matriarch's Perfume gives 3 more each time, up to 4 times a day",
+ "прежний Salmon Armor (Epic): с 29.11.2020 крафтят другой, Rare": "the old Epic Salmon Armor: since 29.11.2020 a different one, Rare, is crafted",
+ "Odger на Crimson Isle даёт первую удочку бесплатно, новую продаёт за 10 000 монет": "Odger on Crimson Isle gives the first rod for free and sells a new one for 10,000 coins"
 }

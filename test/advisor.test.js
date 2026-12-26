@@ -412,7 +412,7 @@ test('репутация Kuudra: про деньги — только если �
   assert.match(why(9e6), /Денег он приносит больше открытых: ~9 млн\/ч против ~6 млн\/ч/);
 });
 
-test('рыболовная броня: Diver’s Armor в инвентаре — следующий шаг от него, а не «начни с Sponge»', () => {
+test('рыболовная броня: Diver’s Armor в инвентаре — следующий шаг выше неё, а не «начни с Sponge»', () => {
   const m = ownercatMember();
   m.skills.fishing = { ...m.skills.fishing, level: 30, name: 'Fishing' };
   // чистим рыболовную броню из всех хранилищ, потом кладём только Diver’s
@@ -423,8 +423,9 @@ test('рыболовная броня: Diver’s Armor в инвентаре —
   m.inv.inventory = [...(m.inv.inventory || []), ...diver];
   const s = byId(buildRoadmap(m, ACC, GEAR, { price })).get('gear-fishing-armor');
   assert.ok(s, 'шаг про рыболовную броню есть');
-  assert.match(s.title, /Diver's Armor → /);
-  assert.doesNotMatch(s.title, /начни с|Sponge/);
+  // с Fishing 30 из частей с лавовых существ можно надеть две: Slug Boots (27) и Moogma Leggings (28)
+  assert.match(s.title, /добери Slug Boots и Moogma Leggings/);
+  assert.doesNotMatch(JSON.stringify(s), /начни с|Sponge/);
   const n = buildProgressMap(m, ACC, GEAR, { price }).branches.flatMap(b => b.nodes).find(x => x.id === 'ladder:fishing-armor');
   assert.match(n?.detail || '', /Diver's Armor/);
 });

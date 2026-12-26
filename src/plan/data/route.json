@@ -27,12 +27,21 @@
    "item": "DIVAN_DRILL"
   },
   "item:STARTER_LAVA_ROD": {
-   "title": "Starter Lava Rod (Vanille)",
-   "titleEn": "Starter Lava Rod (Vanille)",
+   "title": "Starter Lava Rod",
+   "titleEn": "Starter Lava Rod",
+   "note": "Первая удочка для лавы. Vanille (Trophy Fish) клюёт только на неё и только без зачарований",
    "branch": "fishing",
    "check": {
-    "owned": [
-     "STARTER_LAVA_ROD"
+    "any": [
+     {
+      "owned": [
+       "STARTER_LAVA_ROD",
+       "POLISHED_TOPAZ_ROD"
+      ]
+     },
+     {
+      "ladder": "fishing-lava-rod"
+     }
     ]
    },
    "item": "STARTER_LAVA_ROD"
@@ -273,14 +282,8 @@
   {
    "from": "island:crystal_hollows",
    "to": "item:SORROW_HELMET",
-   "why": "Sorrow Armor — броня майнера с HotM 5",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
-  },
-  {
-   "from": "item:SORROW_HELMET",
-   "to": "item:DIVAN_DRILL",
-   "why": "Divan's Drill — лучший бур, нужен HotM 7",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "там гемы, Gemstone Powder и Crystal Nucleus: из него части бура и брони Divan",
+   "by": "Claude, 26.12.2026 (проверка «зачем»: текст отвечает, что даёт сам шаг)"
   },
   {
    "from": "island:crimson_isle",
@@ -291,8 +294,8 @@
   {
    "from": "item:STARTER_LAVA_ROD",
    "to": "item:TROPHY_LINE",
-   "why": "Trophy Line поднимает шанс Trophy Fish",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "с ней рыбачат в лаве: там Trophy Fish и лавовые существа",
+   "by": "Claude, 26.12.2026 (проверка «зачем»: текст отвечает, что даёт сам шаг)"
   },
   {
    "from": "item:TROPHY_LINE",
@@ -387,8 +390,8 @@
   {
    "from": "island:garden",
    "to": "feature:garden_plots",
-   "why": "участки Garden — следующий шаг после открытия Garden",
-   "by": "Claude, 12.12.2026 (каркас всех веток по просьбе владельца; на согласование)"
+   "why": "своя ферма: участки под культуры, посетители с наградами и Crop Upgrades",
+   "by": "Claude, 26.12.2026 (проверка «зачем»: текст отвечает, что даёт сам шаг)"
   },
   {
    "from": "island:hub",
@@ -905,17 +908,14 @@
   "item:ANGLER_HELMET": {
    "icon": "ANGLER_CHESTPLATE"
   },
-  "item:SALMON_HELMET": {
-   "icon": "SALMON_CHESTPLATE"
+  "item:BACKWATER_HELMET": {
+   "icon": "BACKWATER_CHESTPLATE"
   },
   "item:SPONGE_HELMET": {
    "icon": "SPONGE_CHESTPLATE"
   },
-  "item:DIVER_HELMET": {
-   "icon": "DIVER_CHESTPLATE"
-  },
-  "item:ABYSSAL_HELMET": {
-   "icon": "ABYSSAL_CHESTPLATE"
+  "item:SHARK_SCALE_HELMET": {
+   "icon": "SHARK_SCALE_CHESTPLATE"
   },
   "item:SLUG_BOOTS": {
    "icon": "MOOGMA_LEGGINGS"
@@ -923,10 +923,25 @@
   "item:THUNDER_HELMET": {
    "icon": "THUNDER_CHESTPLATE"
   },
+  "item:MAGMA_LORD_HELMET": {
+   "icon": "MAGMA_LORD_CHESTPLATE"
+  },
+  "item:CHALLENGE_ROD": {
+   "icon": "CHALLENGE_ROD"
+  },
+  "item:CHAMP_ROD": {
+   "icon": "CHAMP_ROD"
+  },
+  "item:LEGEND_ROD": {
+   "icon": "LEGEND_ROD"
+  },
   "item:ROD_OF_THE_SEA": {
    "icon": "ROD_OF_THE_SEA"
   },
   "item:MAGMA_ROD": {
+   "icon": "MAGMA_ROD"
+  },
+  "item:INFERNO_ROD": {
    "icon": "INFERNO_ROD"
   },
   "item:HELLFIRE_ROD": {

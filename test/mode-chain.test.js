@@ -99,9 +99,9 @@ test('«Что делать» на Stranded: «как получить» без 
       for (const a of s.acquire || []) assert.ok(!placeClosed(placeOf(a.from) || a.from, 'island', cat), `${s.id}: ${a.from}`);
     }
   }
-  // обычный профиль — как раньше: Odger на Crimson Isle
+  // обычный профиль: Odger на Crimson Isle, первая удочка — в подарок
   const norm = plan.planView(makeCtx(profile('stranded', 'normal'), null, null, {}), { focus: 'fishing' }).now.find(s => s.id === 'item:STARTER_LAVA_ROD');
-  if (norm) assert.equal(norm.acquire[0].from, 'island:crimson_isle');
+  if (norm) assert.match(norm.acquire[0].title.ru, /^Odger на Crimson Isle даёт первую удочку бесплатно/);
 });
 
 test('Blaze Slayer на Stranded: совет не прячется, бой — на своём острове', async () => {

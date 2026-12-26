@@ -152,9 +152,10 @@ export const copiesOf = (owned, id) => [...(owned?.get?.(id) || []), ...(owned?.
 export const ownsItem = (owned, id) => !!owned && (owned.has(id) || owned.has(`STARRED_${id}`));
 export const hasItem = (ctx, id) => ownsItem(ctx.owned, id);
 
-/** Сколько частей сета брони есть у игрока (максимум по каждому слоту). */
+/** Сколько частей сета брони есть у игрока (максимум по каждому слоту). У Salmon Armor нынешние части — SALMON_HELMET_NEW, прежние с 29.11.2020 не
+ * крафтят (вики Salmon_Armor): годятся и те и другие */
 export function setPieces(ctx, base) {
-  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ownsItem(ctx.owned, `${base}_${s}`)).length;
+  return ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].filter(s => ownsItem(ctx.owned, `${base}_${s}`) || ownsItem(ctx.owned, `${base}_${s}_NEW`)).length;
 }
 
 const PET_TIER_INDEX = { COMMON: 0, UNCOMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4, MYTHIC: 5 };

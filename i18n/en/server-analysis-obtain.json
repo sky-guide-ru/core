@@ -32,10 +32,6 @@
  "Только пока мэр — Diana (ивент Mythological Ritual).": "Only while Diana is mayor (Mythological Ritual event).",
  "Моб Spooky Festival.": "A Spooky Festival mob.",
  "Только во время Spooky Festival (осень SkyBlock).": "Only during the Spooky Festival (SkyBlock autumn).",
- "Sea Creature Spooky Festival: ловится удочкой.": "A Spooky Festival Sea Creature: caught with a rod.",
- "Только во время Spooky Festival.": "Only during the Spooky Festival.",
- "Акула Fishing Festival: ловится удочкой.": "A Fishing Festival shark: caught with a rod.",
- "Только во время Fishing Festival (мэр Marina или перк Fishing Festival).": "Only during the Fishing Festival (mayor Marina or the Fishing Festival perk).",
  "Jerry, который выпрыгивает из удочки или кирки.": "A Jerry that pops out of a rod or pickaxe.",
  "Только при мэре Jerry (перк Jerrypocalypse).": "Only with mayor Jerry (Jerrypocalypse perk).",
  "Sea Creature: ловится удочкой в этой локации.": "Sea Creature: caught with a rod at this location.",
@@ -182,5 +178,7 @@
  "{0} покупки на Dark Auction": "{0} Dark Auction purchases",
  "{0} покупок на Dark Auction": "{0} Dark Auction purchases",
  "«{0}» есть на каждом аукционе, это один из 5 лотов. Ставка — от {1}.": "“{0}” is in every auction: it is one of the 5 lots. Bids start at {1}.",
- "«{0}» выпадает не каждый раз, а примерно в {1}% аукционов: лотов всего 5, и они случайные. Ставка — от {2}.": "“{0}” doesn't show up every time, only in about {1}% of auctions: there are just 5 lots and they are random. Bids start at {2}."
+ "«{0}» выпадает не каждый раз, а примерно в {1}% аукционов: лотов всего 5, и они случайные. Ставка — от {2}.": "“{0}” doesn't show up every time, only in about {1}% of auctions: there are just 5 lots and they are random. Bids start at {2}.",
+ "Sea Creature: ловится удочкой в воде.": "Sea Creature: caught with a fishing rod in water.",
+ "Только {0}.": "Only {0}."
 }

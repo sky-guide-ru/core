@@ -549,6 +549,14 @@
    "checked": "2026-12-12"
   },
   {
+   "to": "island:foraging_3",
+   "needs": [
+    "hotf:4"
+   ],
+   "src": "вики hypixelskyblock.minecraft.wiki, Torrhus Canyon: вход из Moonglade Marsh после Heart of the Forest 4",
+   "checked": "2026-12-26"
+  },
+  {
    "to": "mob:VANQUISHER_MONSTER",
    "needs": [
     "island:crimson_isle"

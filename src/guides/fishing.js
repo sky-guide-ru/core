@@ -2,7 +2,7 @@
 import { petLadder, petLadderSection, petNextStep } from './pets.js';
 import { equipSection, equipNextStep } from './equipment.js';
 import {
-  RODS, ARMOR, armorIds, CREATURES, ZONES, TROPHY_FISH, TIERS, TROPHY_RANKS,
+  RODS, ARMOR, armorIds, armorTier, onArmorPath, CREATURES, ZONES, TROPHY_FISH, TIERS, TROPHY_RANKS,
   DROPS, FISHING_PETS, COLLECTIONS, trophyTierCounts,
   ROD_REFORGE, SC_WEAPON,
 } from './fishing-data.js';
@@ -10,7 +10,9 @@ import { PET_ITEMS } from './taming.js';
 import { fmtCoins, fmtNum } from '../advisor/lib/util.js';
 import { tx } from '../../i18n/msg.js';
 import { lc } from './gathering-util.js';
-import { coinCostOf } from './catalog-kit.js';
+import { ladderNext } from '../advisor/lib/rules/gear.js';
+import { sellerOpen } from '../plan/feasible.js';
+import { placeClosed } from '../catalog/modes.js';
 import { rodBlock, armorBlock, trophyBlock, creaturesBlock, petsBlock, eventsBlock, marketBlock, methodsBlock, collectionsBlock, seaDropsView } from './fishing-view.js';
 import { unlockLevelsView, branchStagesView } from './branch-view.js';
 import { analyzeCollections, collTier } from '../collections/index.js';
@@ -84,7 +86,7 @@ export function fishingStyle({ kills = {}, trophies = 0, lvl = 0, hasLava = fals
   return lava / (lava + water) >= 0.65 ? 'lava' : 'both';
 }
 const TRACK_TITLE = { lava: t => tx`Лава: ${t}`, water: t => tx`Вода: ${t}`, trophy: t => tx`Trophy Fish: ${t}` };
-/** Шаги чужого места рыбалки уходят вниз, из них остаётся по одному; у каждого шага в заголовке видно, для какой он рыбалки. */
+/** Шаги чужого места рыбалки уходят вниз, из них остаётся по одному; у каждого шага в заголовке видно, для какой он рыбалки (named — уже сказано в нём самом). */
 export function arrangeFishingSteps(next, style) {
   const off = t => (style === 'water' && (t === 'lava' || t === 'trophy')) || (style === 'lava' && t === 'water');
   const seen = new Set();
@@ -92,14 +94,14 @@ export function arrangeFishingSteps(next, style) {
     .map(n => ({ ...n, priority: n.priority - (off(n.track) ? 60 : 0) }))
     .sort((a, b) => b.priority - a.priority)
     .filter(n => !off(n.track) || (!seen.has(n.track) && seen.add(n.track)))
-    .map(n => (TRACK_TITLE[n.track] ? { ...n, title: TRACK_TITLE[n.track](lc(n.title)) } : n));
+    .map(({ named, ...n }) => (TRACK_TITLE[n.track] && !named ? { ...n, title: TRACK_TITLE[n.track](lc(n.title)) } : n));
 }
 
 function ownedRod(ctx) {
   return RODS.filter(r => ctx.has(r.id));
 }
 function armorOwned(ctx, a) {
-  return armorIds(a).filter(id => ctx.has(id)).length;
+  return armorIds(a).filter(id => ctx.has(id) || ctx.has(id.replace(/_NEW$/, ''))).length; // старая Salmon Armor (Epic, больше не добыть) — тот же сет
 }
 
 // Самая сильная удочка из имеющихся (лава важнее воды) и её экземпляр с наибольшим числом чар
@@ -133,15 +135,23 @@ export default {
     const rods = ownedRod(ctx);
     const bestWater = [...RODS].reverse().find(r => r.kind === 'water' && ctx.has(r.id));
     const bestLava = [...RODS].reverse().find(r => r.kind === 'lava' && ctx.has(r.id));
-    const nextLava = RODS.find(r => r.kind === 'lava' && r.lvl > (bestLava?.lvl ?? -1) && !ctx.has(r.id));
-    const nextWater = RODS.find(r => r.kind === 'water' && r.lvl > (bestWater?.lvl ?? -1) && !ctx.has(r.id));
+    // Что дальше — по лестницам справочника, как в «Что делать» (advisor ladderNext)
+    const gear = { water: ladderNext(ctx.adv, 'fishing-rod'), lava: ladderNext(ctx.adv, 'fishing-lava-rod'), armor: ladderNext(ctx.adv, 'fishing-armor') };
+    // лавовая лестница начинается с Magma Rod (Fishing 27): до неё — бесплатная Starter Lava Rod
+    const starter = !bestLava && !gear.lava.ok ? RODS.find(r => r.kind === 'lava') : null;
+    // цена — из шага: у Angler Armor это 400 монет у NPC; без рынка — только монеты NPC. Ступень ещё закрыта, шага нет — цена аукциона
+    const costOf = (g, ids) => {
+      if (m.mode?.market === false) return (g.ok && g.step?.npc && g.step.cost) || null;
+      if (g.ok) return g.step?.cost || null;
+      const all = ids.map(price);
+      return all.length && all.every(Boolean) ? all.reduce((a, b) => a + b, 0) : null;
+    };
+    const rodGoal = g => (g.next ? { id: g.next.ids[0], cost: costOf(g, [g.next.ids[0]]) } : null);
+    const rodGoals = { water: rodGoal(gear.water), lava: starter ? { id: starter.id } : rodGoal(gear.lava) };
 
     // Броня
     const armor = ARMOR.map(a => ({ ...a, owned: armorOwned(ctx, a) }));
-    const bestLavaArmor = [...armor].reverse().find(a => a.kind === 'lava' && a.owned >= 2);
-    const nextLavaArmor = armor.find(a => a.kind === 'lava' && a.lvl > (bestLavaArmor?.lvl ?? -1) && a.owned < 4);
-    const bestWaterArmor = [...armor].reverse().find(a => a.kind === 'water' && a.owned >= 2);
-    const nextWaterArmor = [...armor].reverse().find(a => a.kind === 'water' && a.lvl <= lvl && a.lvl > (bestWaterArmor?.lvl ?? -1) && a.owned < 4);
+    const armorGoal = armor.find(a => onArmorPath(a) && armorTier(a) === gear.armor.i) || null;
     const style = fishingStyle({ kills, trophies: tf.fish.reduce((n, x) => n + (x.total || 0), 0), lvl, hasLava: !!bestLava && bestLava.lvl >= 27, hasWater: !!bestWater });
 
     // Существа, которых можно ловить сейчас, и ближайшие разблокировки
@@ -149,6 +159,7 @@ export default {
 
     // События
     const spooky = nextWindow(now, 7, 29, 31);      // Autumn 29–31
+    const spookyFish = nextWindow(now, 7, 26, 34);  // существа ловятся ещё час до фестиваля и час после (вики Sea_Creatures)
     const jerry = nextWindow(now, 11, 1, 31);       // Late Winter: Jerry's Workshop открыт
     const sb = sbDate(now);
 
@@ -161,27 +172,15 @@ export default {
     if (!tf.rewardsKnown && novice.ready) {
       next.push({ title: 'Проверь награды Trophy Fisher у Odger', why: tx`Для Novice хватает (${novice.have} видов на бронзу+), а API не показал, забрана ли награда. Без неё не ловится Thunder.`, track: 'trophy', priority: 70 });
     }
-    if (lvl >= 35 && !ctx.has('HELLFIRE_ROD')) {
-      next.push({ title: 'Улучши удочку до Hellfire Rod', why: tx`Fishing ${lvl} ≥ 35. Hellfire Rod: +20% Sea Creature Chance и +25 Trophy Chance против +15%/+20 у Inferno Rod.${price('HELLFIRE_ROD') ? tx` Цена сейчас около ${fmtCoins(price('HELLFIRE_ROD'))}.` : ''}`, track: 'lava', priority: 85 }); // крафт из Inferno Rod и 80× Gold Magmafish (справочник HELLFIRE_ROD): ловится самому, без цены «копить»
-    } else if (nextLava && lvl >= nextLava.lvl) {
-      next.push({ title: tx`Возьми ${name(nextLava.id)} для лавы`, why: tx`Требует Fishing ${nextLava.lvl}, у тебя ${lvl}. ${nextLava.note}.`, track: 'lava', priority: 80 });
+    if (starter && lvl >= starter.lvl && sellerOpen(ctx.adv, 'ODGER_NPC', starter.id)) {
+      next.push({ title: tx`Возьми ${name(starter.id)} для лавы`, why: placeClosed('island:crimson_isle', m.gameMode) ? tx`Первая удочка для лавы: ${ctx.adv.obtain(starter.id)?.text || ''}.` : 'Первая удочка для лавы: Odger на Crimson Isle даёт её бесплатно. Vanille клюёт только на неё, без зачарований.', track: 'lava', priority: 80, item: starter.id });
     }
-    if (nextLavaArmor && lvl >= nextLavaArmor.lvl) {
-      const thunder = nextLavaArmor.set === 'THUNDER';
-      next.push({
-        title: tx`Собери ${nextLavaArmor.name} (${nextLavaArmor.owned}/4)`,
-        why: thunder ? tx`Fishing ${lvl} уже открывает Thunder: лови его в лаве Crimson Isle, Thunder Fragment идёт на крафт сета (+4% SCC за часть против 3% у лавовых частей).` : nextLavaArmor.note || '',
-        track: 'lava', priority: 80,
-      });
-    }
-    // Лучшая удочка для воды, доступная по уровню: не предлагаем стартовую тому, кто уже перерос её
-    const waterGoal = [...RODS].reverse().find(r => r.kind === 'water' && r.lvl <= lvl && r.lvl > (bestWater?.lvl ?? -1) && !ctx.has(r.id));
-    if (waterGoal && lvl >= waterGoal.lvl) {
-      next.push({ title: tx`Возьми ${name(waterGoal.id)}`, why: tx`Требует Fishing ${waterGoal.lvl}, у тебя ${lvl}. ${waterGoal.note}.${price(waterGoal.id) && !coinCostOf(ctx, waterGoal.id) ? tx` Цена сейчас около ${fmtCoins(price(waterGoal.id))}.` : ''}`, track: 'water', priority: 82, item: waterGoal.id, cost: cost(waterGoal.id) });
-    }
-    if (nextWaterArmor && lvl >= nextWaterArmor.lvl) {
-      next.push({ title: tx`Собери ${nextWaterArmor.name} (${nextWaterArmor.owned}/4)`, why: nextWaterArmor.note || '', track: 'water', priority: 78 });
-    }
+    // Удочки и броня — те же шаги, что в «Что делать»: по своим вещам, требованиям и деньгам. Лавовая удочка — без цены «копить»: на Hellfire Rod
+    // идут Inferno Rod и 80 Gold Magmafish (справочник), их ловят сами
+    const gearStep = (g, o) => { const s = g.ok && g.step; if (s) next.push({ title: s.title, why: tx`${s.why}${s.way ? tx` ${s.way}.` : ''}`, item: s.items[0], cost: costOf(g, []), named: true, ...o }); };
+    gearStep(gear.lava, { track: 'lava', priority: 85, cost: 0 });
+    gearStep(gear.water, { track: 'water', priority: 82 });
+    gearStep(gear.armor, { priority: 80 });
     const missBronze = tf.fish.filter(x => !x.atLeast.bronze);
     if (missBronze.length) {
       const names = missBronze.map(x => x.name);
@@ -203,7 +202,7 @@ export default {
     } else if (lvl < sk.maxLevel) {
       next.push({ title: tx`Качай Fishing до ${sk.maxLevel}`, why: 'Уровни Fishing дают здоровье и Treasure Chance, а также опыт SkyBlock.', priority: 30 });
     }
-    if (spooky?.active) next.push({ title: 'Идёт Spooky Festival — лови Spooky существ', why: 'Phantom Fisher и Grim Reaper ловятся только сейчас; Spooky Bait и Spooky Hook повышают шанс.', track: 'event', priority: 90 });
+    if (spookyFish?.active) next.push({ title: spooky?.active ? 'Идёт Spooky Festival — лови Spooky существ' : 'Лови Spooky существ: они уже в воде', why: 'Phantom Fisher и Grim Reaper ловятся весь Spooky Festival, за час до него и час после; Spooky Bait и Spooky Hook повышают шанс.', track: 'event', priority: 90 });
     if (jerry?.active) next.push({ title: "Открыт Jerry's Workshop — зимняя рыбалка", why: 'Yeti и Reindrake ловятся только в Late Winter. Ice/Frozen Bait работают только там.', track: 'event', priority: 88 });
     // Довести сетап: reforge удочки, предмет питомцу, оружие против существ
     const rodBest = bestRodItem(ctx);
@@ -262,9 +261,9 @@ export default {
       kind: 'steps', title: 'Путь по уровням', view: { type: 'path', lvl, max: sk.maxLevel || 50 },
       note: 'Отмечено по твоему уровню Fishing. Клик по значку открывает рецепт и цену.',
       items: [
-        st(0, 10, '1–10: вода, первые существа', 'Любая вода у Fisherman’s Hut в Hub или в Backwater Bayou. Challenging Rod с 5 уровня, Backwater Armor с 5.', ['CHALLENGE_ROD', 'BACKWATER_CHESTPLATE']),
-        st(10, 20, '10–20: Rod of Champions и Sponge/Salmon', 'Sea Witch, Rider of the Deep, Catfish. Rod of Champions с 15, Salmon Armor с 13, Sponge Armor с 17. Fishing Festival: акулы с 5 уровня.', ['CHAMP_ROD', 'SPONGE_CHESTPLATE']),
-        st(20, 27, '20–27: Rod of the Sea, Shark Scale, Spooky', 'The Loch Emperor на 20 (Moonglade Marsh, Galatea), Diver’s Armor, Rod of Legends → Rod of the Sea (24). Shark Scale Armor (24) — апгрейд Sponge Armor, нужны Enchanted Shark Fin. На Spooky Festival: Phantom Fisher (21), Grim Reaper (26).', ['ROD_OF_THE_SEA', 'SHARK_SCALE_CHESTPLATE']),
+        st(0, 10, '1–10: вода, первые существа', 'Любая вода у Fisherman’s Hut в Hub или в Backwater Bayou. Angler Armor у Fishing Merchant — 400 монет за сет. С 5 уровня — Challenging Rod и Backwater Armor у Junker Joel.', ['ANGLER_CHESTPLATE', 'CHALLENGE_ROD', 'BACKWATER_CHESTPLATE']),
+        st(10, 20, '10–20: Rod of Champions и Sponge Armor', 'Sea Witch, Rider of the Deep, Catfish. Rod of Champions с 15, Sponge Armor с 17. Fishing Festival: акулы с 5 уровня.', ['CHAMP_ROD', 'SPONGE_CHESTPLATE']),
+        st(20, 27, '20–27: Rod of the Sea, Shark Scale, Spooky', 'The Loch Emperor на 20 (Moonglade Marsh, Galatea). Rod of Legends с 20, из неё — Rod of the Sea (24). Shark Scale Armor (24) — апгрейд Sponge Armor, нужны Enchanted Shark Fin. На Spooky Festival: Phantom Fisher (21), Grim Reaper (26).', ['ROD_OF_THE_SEA', 'SHARK_SCALE_CHESTPLATE']),
         st(27, 36, '27–36: лава Crimson Isle', 'Magma Rod (27) → Inferno Rod (30) → Hellfire Rod (35). Броню собираешь по частям с лавовых существ: Slug Boots, Moogma Leggings, Flaming Chestplate, Taurus Helmet. Параллельно Trophy Fish у Odger.', ['MAGMA_ROD', 'INFERNO_ROD', 'HELLFIRE_ROD']),
         st(36, 45, '36–45: Thunder и Thunder Armor', 'Thunder ловится после награды Novice Trophy Fisher. Из Thunder Fragment — Thunder Armor (36). Цель — 45 и награда Adept, чтобы открыть Lord Jawbus.', ['THUNDER_CHESTPLATE', 'THUNDER_SHARDS']),
         st(45, 50, '45–50: Lord Jawbus и Magma Lord', 'Magma Lord Armor (45) из Magma Lord Fragment. Radioactive Vial — самый дорогой дроп. Дальше бестиарий и Expert/Master Trophy Fisher.', ['MAGMA_LORD_CHESTPLATE', 'MAGMA_LORD_FRAGMENT']),
@@ -279,16 +278,15 @@ export default {
       r.note,
       price(r.id) ? fmtCoins(price(r.id)) : '—',
       ctx.has(r.id) ? { text: 'есть', tone: 'good' } : { text: 'нет', tone: 'muted' },
-    ])));
+    ]), rodGoals));
 
     // Броня
     sections.push(armorBlock(ctx, lvl, armor, armor.map(a => [
       { text: a.name, item: armorIds(a)[1] },
-      a.kind === 'lava' ? 'лава' : 'вода',
       { text: String(a.lvl || '—'), tone: lvl >= a.lvl ? 'good' : 'bad' },
       a.note || '—',
       { text: `${a.owned}/4`, tone: a.owned >= 4 ? 'good' : a.owned ? 'warn' : 'muted' },
-    ]), nextLavaArmor ? armor.indexOf(nextLavaArmor) : undefined));
+    ]), armorGoal, armorGoal && costOf(gear.armor, armorIds(armorGoal))));
 
     sections.push(equipSection(ctx, 'fishing'));
     sections.push(petsBlock(ctx, petLadderSection(ctx, 'fishing'), FISH_PET_ITEMS, FISHING_PETS,
@@ -327,9 +325,9 @@ export default {
     // События
     const ev = (w, title) => w ? (w.active ? tx`${title}: идёт сейчас, закончится ${inHours(w.end - now)}` : tx`${title}: начнётся ${inHours(w.start - now)}`) : null;
     const evText = [
-        ev(spooky, 'Spooky Festival (Autumn 29–31)') + '. Scarecrow (9), Nightmare (14), Werewolf (17), Phantom Fisher (21), Grim Reaper (26) — в любой воде. Бери Spooky Bait и Spooky Hook.',
+        ev(spooky, 'Spooky Festival (Autumn 29–31)') + '. Scarecrow (9), Nightmare (14), Werewolf (17), Phantom Fisher (21), Grim Reaper (26) — в любой воде, а ещё за час до фестиваля и час после него. Бери Spooky Bait и Spooky Hook.',
         ev(jerry, "Jerry's Workshop (Late Winter)") + '. Frozen Steve, Frosty, Grinch, Yeti (25), Reindrake (35). Ice Bait и Frozen Bait работают только там.',
-        'Fishing Festival — первые 3 дня каждого месяца SkyBlock, когда мэр Marina. Акулы: Nurse (5), Blue (10), Tiger (18), Great White (24); Shark Bait +20% к шансу акул.',
+        'Fishing Festival — первые 3 дня каждого месяца SkyBlock, когда мэр Marina; у Foxy бывает дополнительный (Extra Event). Акулы: Nurse (5), Blue (10), Tiger (18), Great White (24); Shark Bait +20% к шансу акул.',
         'Хотспоты — светящиеся места на воде и лаве: в них свои существа и бонусы. Hotspot Bait, Hotspot Hook и Hotspot Sinker усиливают.',
     ];
     sections.push(eventsBlock(ctx, lvl, CREATURES, { now, inHours, spooky, jerry, note: tx`Сейчас в SkyBlock: ${sb.day} ${MONTHS[sb.month]}, год ${sb.year}.`, text: evText }));

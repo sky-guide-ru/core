@@ -5,6 +5,7 @@ import { loadNeu, neu } from '../src/neu.js';
 import { loadWiki } from '../src/wiki.js';
 import { buildCatalog } from '../src/catalog/index.js';
 import { PET_LADDERS } from '../src/guides/pets.js';
+import { GEAR_LADDERS, tierGearIds, tierSets } from '../src/catalog/gear.js';
 import { GOAL_KINDS, META_KINDS } from '../src/plan/catalog-link.js';
 import { setCatalog, MILESTONES } from '../src/plan/graph.js';
 
@@ -16,6 +17,7 @@ if (!snap) console.warn('снимка справочника нет: вещи в
 else for (const [id, c] of Object.entries(cat.items)) {
   const sc = snap.items[id]; if (!sc) continue;
   if (!c.requires && sc.requires) c.requires = sc.requires;
+  if (sc.stats) c.stats = sc.stats; // статы — тоже из Hypixel resources: в описаниях NEU есть не все
   // описание «как получить» от Hypixel (в нём метка события): Purchased … during Spooky Festivals
   for (const sid of sc.sources || []) { const x = snap.sources[sid]; if (x?.kind === 'obtainment' && x.from === 'hypixel' && !cat.sources[sid]) { cat.sources[sid] = x; (c.sources ||= []).push(sid); } }
 }
@@ -36,8 +38,11 @@ for (const t of Object.values(PET_LADDERS).flat().map(p => p.type)) for (let r =
 // что уже лежит в срезе, остаётся: тестам нужны и вещи, которые целями больше не стоят (Auger Rod, Last Breath), и узлы Essence
 const file = new URL('../test/fixtures/plan-catalog.json', import.meta.url), was = JSON.parse(fs.readFileSync(file, 'utf8'));
 for (const id of Object.keys(was.items)) walk(id, 0);
+// вещи лестниц — ещё со статами, эффектами и способностями: с ними gear-notes.test.js сверяет числа в note
+const gear = new Set(GEAR_LADDERS.ladders.flatMap(l => l.tiers.flatMap(t => [...tierGearIds(t), ...tierSets(t).flatMap(s => ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => `${s}_${x}`))])));
+const notes = GEAR_LADDERS.ladders.flatMap(l => l.tiers.map(t => t.note)).join(' '); // и те, что текст ступени называет для сравнения (Starter Lava Rod), и топоры Galatea
 for (const id of want) {
-  items[id] = { id, name: cat.items[id].name, category: cat.items[id].category, labels: { stage: cat.items[id].labels?.stage, ...(cat.items[id].labels?.path ? { path: cat.items[id].labels.path } : {}) }, ...(cat.items[id].requires ? { requires: cat.items[id].requires } : {}), sources: cat.items[id].sources || [] };
+  items[id] = { id, name: cat.items[id].name, category: cat.items[id].category, labels: { stage: cat.items[id].labels?.stage, ...(cat.items[id].labels?.path ? { path: cat.items[id].labels.path } : {}) }, ...(cat.items[id].requires ? { requires: cat.items[id].requires } : {}), ...(gear.has(id) || cat.items[id].stats?.sweep || notes.includes(cat.items[id].name) ? { stats: cat.items[id].stats, effects: cat.items[id].effects, abilities: cat.items[id].abilities } : {}), sources: cat.items[id].sources || [] };
   for (const sid of items[id].sources) sources[sid] = cat.sources[sid];
 }
 const spawns = cat.edges.filter(e => e.type === 'spawns'); // этаж → моб: откуда падают дропы мобов
@@ -45,6 +50,11 @@ const nodes = {};
 const goalNodes = Object.values(cat.nodes).filter(n => GOAL_KINDS.has(n.kind) || (META_KINDS.includes(n.kind) && n.branch)); // фракция, репутация, Dojo, зоны Rift
 for (const n of [...goalNodes, ...Object.keys(was.nodes).map(id => cat.nodes[id]).filter(n => n?.kind)]) nodes[n.id] = n;
 const goalEdges = cat.edges.filter(e => (e.type === 'requires' || e.type === 'next') && (nodes[e.to] || e.progress));
-for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, island: cat.nodes[`npc:${s.by}`].island };
+// острова, вход на которые надо открыть, мобы, которые приходят только на событие (акулы Fishing Festival), — от них зависит «по силам ли» — и мобы,
+// с которых падают вещи лестниц
+const drops = new Set([...gear].flatMap(id => items[id]?.sources || []).map(sid => sources[sid]));
+for (const e of goalEdges) if (/^island:/.test(e.to) && cat.nodes[e.to]) nodes[e.to] ||= cat.nodes[e.to];
+for (const s of Object.values(sources)) { const n = s.kind === 'drop' && cat.nodes[`mob:${s.by}`]; if (n && (n.event || drops.has(s))) nodes[n.id] = { id: n.id, name: n.name, island: n.island, ...(n.event ? { event: n.event } : {}) }; }
+for (const s of Object.values(sources)) if (s.kind === 'npc_shop' && cat.nodes[`npc:${s.by}`]) nodes[`npc:${s.by}`] = { id: `npc:${s.by}`, title: cat.nodes[`npc:${s.by}`].title, island: cat.nodes[`npc:${s.by}`].island };
 fs.writeFileSync(file, JSON.stringify({ items, sources, nodes, edges: [...spawns, ...goalEdges, ...accEdges, ...cat.edges.filter(e => e.type === 'summons')] }) + '\n');
 console.log('items', want.size, 'sources', Object.keys(sources).length);

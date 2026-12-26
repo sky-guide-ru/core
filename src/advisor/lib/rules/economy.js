@@ -1,5 +1,5 @@
 // Аксессуары и Accessory Power, питомцы, миньоны, коллекции, заработок и план покупок.
-import { GEAR_LADDERS as LADDERS, tierGearIds } from '../../../catalog/gear.js';
+import { GEAR_LADDERS as LADDERS, tierGearIds, tierSets } from '../../../catalog/gear.js';
 import { tamingCapPlan, RARITIES } from '../../../analysis/pet-score.js';
 import { fmtCoins, fmtNum, plural, prettyId, petName, bestPets, petLevel, PET_TIER_RU } from '../util.js';
 import { keyPets } from '../key-pets.js';
@@ -613,7 +613,7 @@ export function moneyRules(ctx, add) {
   const gearIds = new Set(), gearPrefixes = [];
   for (const l of LADDERS.ladders) for (const t of l.tiers) {
     for (const id of tierGearIds(t)) gearIds.add(id);
-    for (const set of [t.set, ...(t.altSets || [])].filter(Boolean)) gearPrefixes.push(set + '_');
+    for (const set of tierSets(t)) gearPrefixes.push(set + '_');
     for (const f of l.families || []) gearPrefixes.push(tx`${t.prefix || ''}${f}_`);
   }
   const isGear = id => gearIds.has(id) || gearPrefixes.some(p => id.startsWith(p));

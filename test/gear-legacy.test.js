@@ -27,9 +27,10 @@ const fisher = inv => ({ skills: { fishing: { level: 26 }, combat: { level: 10 }
 
 test('удочки: Auger Rod у игрока засчитывает тир, но советом не идёт', () => {
   const l = GEAR_LADDERS.ladders.find(x => x.id === 'fishing-rod');
-  assert.deepEqual(l.tiers[0].ids, ['ROD_OF_THE_SEA']);
-  assert.ok(tierOwnIds(l.tiers[0]).includes('AUGER_ROD'));
-  assert.equal(ladderState(makeCtx(fisher([rod('AUGER_ROD')])), l).best, 0, 'старая удочка того же уровня');
+  const sea = l.tiers.findIndex(t => t.ids.includes('ROD_OF_THE_SEA'));
+  assert.deepEqual(l.tiers[sea].ids, ['ROD_OF_THE_SEA']);
+  assert.ok(tierOwnIds(l.tiers[sea]).includes('AUGER_ROD'));
+  assert.equal(ladderState(makeCtx(fisher([rod('AUGER_ROD')])), l).best, sea, 'старая удочка того же уровня');
   assert.equal(ladderState(makeCtx(fisher([])), l).best, -1);
   const steps = [];
   ladderRules(makeCtx(fisher([])), s => steps.push(s));

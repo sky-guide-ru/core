@@ -163,8 +163,6 @@ const SLAYER_BOSS = SLAYER_KEY_BY_BOSS;
 const SLAYER_GUIDE = SLAYER_GUIDE_BY_KEY;
 const DIANA = /^(MINOS_|MINOTAUR_|GAIA_CONSTRUCT_|SIAMESE_LYNXES_|HARPY_|SPHINX_|STRANDED_NYMPH_|CRETAN_BULL_|MANTICORE_|KING_MINOS_)/;
 const SPOOKY = /^(HEADLESS_HORSEMAN|TRICK_OR_TREATER|WITHER_GOURD|PHANTOM_SPIRIT|SCARY_JERRY|CRAZY_WITCH|WRAITH)_/;
-const SPOOKY_SC = /^(SCARECROW|NIGHTMARE|WEREWOLF|PHANTOM_FISHER|GRIM_REAPER)_SC$/;
-const SHARK_SC = /^(NURSE|BLUE|TIGER|GREAT_WHITE)_SHARK_SC$/;
 const DRAGONS = /_ENDER_DRAGON_BOSS$/;
 const JERRY = /^(GREEN|BLUE|PURPLE|GOLDEN)_JERRY_CREATURE$/;
 
@@ -224,10 +222,9 @@ export function mobContext(mobId, name, member, opt = {}) {
   if (DRAGONS.test(mobId)) return { how: 'Дракон Энда: призывается на Dragon\'s Nest в The End, когда игроки кладут 8 Summoning Eye в алтарь. Награда зависит от вклада в урон.' };
   if (DIANA.test(mobId)) return { how: 'Моб Mythological Ritual: появляется из грифоновых нор (Griffin Burrow), которые ищут с Ancestral Spade.', event: 'Только пока мэр — Diana (ивент Mythological Ritual).' };
   if (SPOOKY.test(mobId)) return { how: 'Моб Spooky Festival.', event: 'Только во время Spooky Festival (осень SkyBlock).' };
-  if (SPOOKY_SC.test(mobId)) return { how: 'Sea Creature Spooky Festival: ловится удочкой.', event: 'Только во время Spooky Festival.' };
-  if (SHARK_SC.test(mobId)) return { how: 'Акула Fishing Festival: ловится удочкой.', event: 'Только во время Fishing Festival (мэр Marina или перк Fishing Festival).' };
   if (JERRY.test(mobId)) return { how: 'Jerry, который выпрыгивает из удочки или кирки.', event: 'Только при мэре Jerry (перк Jerrypocalypse).' };
-  if (/_SC$/.test(mobId)) return { how: 'Sea Creature: ловится удочкой в этой локации.' };
+  const when = getCatalog()?.nodes?.[`mob:${mobId}`]?.event; // акулы, существа Spooky Festival: справочник, mob-facts.json
+  if (/_SC$/.test(mobId)) return when ? { how: 'Sea Creature: ловится удочкой в воде.', event: tx`Только ${when}.` } : { how: 'Sea Creature: ловится удочкой в этой локации.' };
   if (/^SKYBLOCK_CORPSE_/.test(mobId)) return { how: 'Труп в Glacite Mineshaft: открывается ключом, лут — из трупа.' };
   if (/_GIFTS$/.test(mobId)) return { how: 'Подарок, который падает при рубке деревьев на Galatea.' };
   if (/_MINIBOSS$/.test(mobId)) return { how: 'Мини-босс.' };
