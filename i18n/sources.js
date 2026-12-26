@@ -20,6 +20,8 @@ export const DATA_FIELDS = {
   'src/plan/data/route.json': ['title', 'why', 'note'], // «Что делать»: название цели, «зачем», первое предложение заметки
   'src/catalog/data/feature-facts.json': ['title', 'gives', 'note', 'skillHowto', 'spawn', 'seaSeason', 'also', 'how'], // «Что делать»: направления и дополнительные занятия; как качать скиллы в режиме (Stranded); где появляется моб и что ещё добывается на своём острове (Stranded, «где взять»)
   'src/catalog/data/pet-facts.json': ['how', 'npcWhere'], // «Что делать»: откуда питомец
+  'src/catalog/data/npc-facts.json': ['condition', 'place'], // «Продаёт не всегда: …», где стоит NPC
+  'src/catalog/data/quest-facts.json': ['place', 'ask', 'hint'], // шаги квеста Romero and Juliette
   'src/catalog/data/rift-facts.json': ['extra'], // гайд Rift: условия входа в зону
   'src/catalog/data/mutation-facts.json': ['text'], // Greenhouse: особые правила мутаций
   'src/catalog/data/mob-facts.json': ['event'], // «появляется только …»: акулы, существа Spooky Festival, мобы мэра Jerry

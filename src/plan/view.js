@@ -561,10 +561,13 @@ export function planView(ctx, opts = {}) {
       return more.length ? tx`${shortName(nameOf(k))} · нужно ${more.map(shortName).join(', ')}` : nameOf(k);
     }).join(', ');
     const aheadTxt = () => { const r = ahead(); return r; };
-    const noteTxt = (MILESTONES[s.forGoal || s.id]?.note || '').replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '');
+    // заметка цели без «вики …, » в начале; на /en/ — та же заметка из словаря, тоже без него
+    const note = MILESTONES[s.forGoal || s.id]?.note || '', noteEn = getTranslator().tr(note).replace(/^wiki hypixelskyblock\.minecraft\.wiki,\s*/, '');
+    const noteTxt = note.replace(/^вики hypixelskyblock\.minecraft\.wiki,\s*/, '');
+    if (noteEn !== note) both(noteTxt, noteEn);
     // пустое «зачем»: одна строка «что даёт» из заметки цели (первое предложение)
     const gives = ladderGear ? noteTxt || null : noteTxt ? firstLine(noteTxt) : null; // заметка ступени — вся: «Sea Creature Chance 10 — …»
-    if (gives && gives !== noteTxt) { const raw = MILESTONES[s.forGoal || s.id].note, en = getTranslator().tr(raw); if (en !== raw) both(gives, firstLine(en.replace(/^wiki hypixelskyblock\.minecraft\.wiki,\s*/, ''))); } // на /en/ — та же строка из английской заметки
+    if (gives && gives !== noteTxt && noteEn !== note) both(gives, firstLine(noteEn)); // на /en/ — та же строка из английской заметки
     // «следующий тир: Hyper Cleaver» — не ответ на «зачем»: у снаряжения вместо него строка «что даёт»
     const why = perk ? perk.why : own && !generic ? own : apTxt ? apTxt : (generic && levelGives(s.forGoal || s.id)) || (useful.length ? tx`Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : null) || (generic && (aheadTxt() || lvl || (ladderGear && (leg?.why || gives)))) || own || lvl || (/^slayer_boss:/.test(s.forGoal || s.id) ? 'Старший тир даёт больше опыта Slayer за бой и свой дроп' : null);
     // уровень Slayer: сколько осталось по факту — опыт, боссы на тире, который игрок уже фармит, и цена квестов
