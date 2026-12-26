@@ -22,7 +22,7 @@ import { conversionOf } from '../catalog/gear.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem, fmtCoins, plural } from '../advisor/lib/util.js';
-import { armorSkips, weaponSkips, powerGap, stopgapArmor, setName, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
+import { armorChoice, weaponSkips, powerGap, stopgapArmor, setName, craftCollection, LONG_DIG } from '../advisor/lib/rules/gear.js';
 import { getTranslator } from '../../i18n/lang.js';
 import { obtainHint } from '../lib/npc-shop.js';
 import { neu } from '../neu.js';
@@ -142,10 +142,15 @@ export function planView(ctx, opts = {}) {
   // Оружие классов — только цель пути игрока и закрытые ступени выше неё (advisor weaponSkips): хилер с Hyperion идёт путём мага, а не по
   // классу. Первый меч — только пока его дают советы
   const weaponSkip = weaponSkips(ctx);
-  const offClass = id => { const ms = MILESTONES[id]; return ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
   // ступень первой брони или брони для данжей, которую советы перескакивают (ниже цели лестницы: танку на F6 — сразу Necromancer Lord,
-  // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
-  const armorSkip = armorSkips(ctx);
+  // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorChoice);
+  // сет, который совет выбрал вместо сета ступени (без рынка Ironman-берсерку Unstable Dragon — цель лучника), виден и не своему классу
+  const armor = armorChoice(ctx), armorSkip = armor.skip;
+  const offClass = id => {
+    const ms = MILESTONES[id];
+    if (ms?.set && armor.picked.has(String(ms.item || '').replace(/_HELMET$/, ''))) return false;
+    return ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly);
+  };
   const skippedTier = id => { const ms = MILESTONES[id]; return !!ms?.set && isFightArmor(id) && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')); };
   const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id) && !skippedTier(s.forGoal || s.id);
   const edges = goalEdges();

@@ -14,7 +14,7 @@
 
 export const NEWS = [
   {
-    id: '2026-12-25-acc-power', date: '2026-12-25', kind: 'better', title: 'Аксессуары: Power под своё оружие',
+    id: '2026-12-26-acc-power', date: '2026-12-26', kind: 'better', title: 'Аксессуары: Power под своё оружие',
     items: [
       '[Powers](accessories#maxwell) сравниваются по бою со своим оружием: сколько урона и живучести даст каждая.',
       '[План покупок](accessories#acc-planner) учитывает место в Accessory Bag, условия продавцов и крафт, если он дешевле.',
@@ -23,7 +23,7 @@ export const NEWS = [
     ],
   },
   {
-    id: '2026-12-25-magic-find', date: '2026-12-25', kind: 'better', title: 'Magic Find: все источники и цена',
+    id: '2026-12-26-magic-find', date: '2026-12-26', kind: 'better', title: 'Magic Find: все источники и цена',
     items: [
       "В [Magic Find](gear#mf) добавлены Pulse Ring, Four-leaf Clover, Beastslayer's Codex, Pet Score и торт на 48 часов.",
       "Necron's Ladder и Diana's Bookshelf: указано, после какого дропа они начнут работать.",
@@ -31,11 +31,33 @@ export const NEWS = [
     ],
   },
   {
-    id: '2026-12-25-slayer-damage', date: '2026-12-25', kind: 'fix', title: 'Гайды Slayer: урон считается точнее',
+    id: '2026-12-26-slayer-damage', date: '2026-12-26', kind: 'fix', title: 'Гайды Slayer: урон считается точнее',
     items: [
       'Исправлена ошибка: бонусы оружия, сета и питомца против босса занижались или терялись.',
       '[Что надеть](guides/slayer-zombie#wear): оружие и сет под каждого босса, у Inferno Demonlord — пара кинжалов.',
       'Видно, хватит ли времени: Revenant и Tarantula исчезают через 3 минуты, Sven и Voidgloom — через 4.',
+    ],
+  },
+  {
+    id: '2026-12-25-ironman-armor', date: '2026-12-25', kind: 'better', title: 'Ironman: броня, которую можно добыть',
+    items: [
+      'Танку вместо Old Dragon Armor [план](roadmap) советует Holy Dragon Armor: её фрагменты падают в Catacombs.',
+      'Лекарю и берсерку — Unstable Dragon Armor: её фрагменты тоже падают в Catacombs.',
+      'Old, Holy, Wise и Protector Dragon Armor план засчитывает и не советует менять их на Hardened Diamond Armor.',
+    ],
+  },
+  {
+    id: '2026-12-25-healer-armor', date: '2026-12-25', kind: 'fix', title: 'Лекарю: Necromancer Lord Armor',
+    items: [
+      'После Superior Dragon Armor [план](roadmap) ведёт лекаря к Necromancer Lord Armor, а не к Shadow Assassin.',
+      'Лекарю с Necromancer Lord Armor на F5 план советует пройти F6 и надеть его, а не покупать другой сет.',
+    ],
+  },
+  {
+    id: '2026-12-25-tank-armor', date: '2026-12-25', kind: 'fix', title: 'Танку: Old Dragon Armor на босса',
+    items: [
+      'Исправлена ошибка в расчёте: живучесть сетов танка считалась без Growth V и Protection V.',
+      'Shadow Assassin Armor танк носит на зачистке, а на босса [план](roadmap) советует Old Dragon Armor.',
     ],
   },
   {

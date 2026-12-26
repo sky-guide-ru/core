@@ -1,10 +1,12 @@
 // Справочник брони и ролей (catalog/armor.js, catalog/gear.js): таблицы согласованы между собой и с тем, что читают advisor и гайды.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WITHER_FAMILIES, WITHER_SETS, KUUDRA_TIERS, KUUDRA_PRESTIGE, KUUDRA_FAMILIES, CLASS_GEAR_FACTS, ROLE_ARMOR, kuudraFamilyForClass, kuudraFamilyName } from '../src/catalog/armor.js';
+import { WITHER_FAMILIES, WITHER_SETS, KUUDRA_TIERS, KUUDRA_PRESTIGE, KUUDRA_FAMILIES, CLASS_GEAR_FACTS, ROLE_ARMOR, SET_STATS, kuudraFamilyForClass, kuudraFamilyName } from '../src/catalog/armor.js';
+import { gearEnchant, gearEnchantSet } from '../src/catalog/tool-enchants.js';
 import { GEAR_LADDERS, EQUIPMENT_LADDERS } from '../src/catalog/gear.js';
 import { bestFamilyFor } from '../src/advisor/lib/loadouts.js';
 import { CLASS_GEAR } from '../src/guides/combat/data.js';
+import EFFECTS from '../src/wiki/data/enchant-effects.json' with { type: 'json' };
 
 const CLASSES = ['archer', 'berserk', 'mage', 'tank', 'healer'];
 
@@ -49,6 +51,31 @@ test('классы Dungeons: оружие и цепочка брони у все
     const w = c.armor.map(a => a[0]).find(id => /_WITHER_CHESTPLATE$/.test(id));
     assert.equal(w, `${bestFamilyFor(k)}_CHESTPLATE`, k);
   }
+});
+
+test('живучесть сетов: книги брони со статом за уровень, бонусы сетов и сеты наравне с путём класса — из вики', () => {
+  // вики Growth и Protection (Ability): +15…105 Health и +4…30 Defense на вещь; советуют их сайт и вики (gear-enchant-facts sets.armor.core)
+  for (const k of ['growth', 'protection']) {
+    const e = gearEnchant(k);
+    assert.equal(e.perLevel.length, e.max, k);
+    assert.ok(e.perLevel.every((v, i) => !i || v > e.perLevel[i - 1]), k);
+    assert.ok(gearEnchantSet('armor').core.includes(k), k);
+  }
+  assert.deepEqual([gearEnchant('growth').stat, gearEnchant('growth').perLevel[4]], ['health', 75]);
+  assert.deepEqual([gearEnchant('protection').stat, gearEnchant('protection').perLevel[4]], ['defense', 20]);
+  // старый дубль wiki/data/enchant-effects.json (docs/code-map.md, раздел 6): пока не перенесён, числа не должны разойтись
+  for (const k of ['growth', 'protection']) assert.deepEqual(gearEnchant(k).perLevel, EFFECTS[k].values, `${k}: справочник и старая таблица вики`);
+  // вики Old_Dragon_Armor (Enchantment Buffs) и Superior_Dragon_Armor (Superior Blood)
+  assert.deepEqual(SET_STATS.OLD_DRAGON, { bonus: 'Old Blood', enchantPerLevel: { growth: 10, protection: 2 } });
+  assert.deepEqual(SET_STATS.SUPERIOR_DRAGON, { bonus: 'Superior Blood', allStats: 0.05 });
+  // сет наравне с сетом пути: [нагрудник, имя, откуда, нагрудник сета пути] — вместо сета, который на пути класса есть
+  for (const [k, c] of Object.entries(CLASS_GEAR_FACTS)) for (const [id, name, from, of] of c.armorAlt || []) {
+    assert.ok(/_CHESTPLATE$/.test(id) && name && from, `${k}: ${id}`);
+    assert.ok(c.armor.some(a => a[0] === of), `${k}: ${id} вместо ${of}`);
+    assert.ok(!c.armor.some(a => a[0] === id), `${k}: ${id} уже на пути`);
+  }
+  assert.deepEqual(CLASS_GEAR_FACTS.tank.armorAlt.map(a => a[0]), ['HOLY_DRAGON_CHESTPLATE']);
+  assert.deepEqual(CLASS_GEAR_FACTS.healer.armorAlt.map(a => [a[0], a[3]]), [['SUPERIOR_DRAGON_CHESTPLATE', 'STRONG_DRAGON_CHESTPLATE'], ['NECROMANCER_LORD_CHESTPLATE', 'SHADOW_ASSASSIN_CHESTPLATE']]);
 });
 
 test('роли открытого мира: нагрудники сетов Kuudra по роли совпадают с классом сета (лучнику — Terror, не Crimson)', () => {

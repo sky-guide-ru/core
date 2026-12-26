@@ -93,5 +93,7 @@
  "{0}, после Malik с 5 звёздами в Dungeons {1}": "{0}, or {1} in Dungeons after Malik with 5 stars",
  "{0} в Dungeons, с 5 звёздами {1}": "{0} in Dungeons, {1} with 5 stars",
  "{0} (ещё победа на {1})": "{0} (also needs a win on {1})",
- "У NPC {0}": "NPC {0}"
+ "У NPC {0}": "NPC {0}",
+ "Вместо {0} подходит и {1}.": "{1} also works instead of {0}.",
+ "Для живучести вместо {0} подходит и {1}.": "For survivability, {1} also works instead of {0}."
 }

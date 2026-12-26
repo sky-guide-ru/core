@@ -152,14 +152,17 @@ test('«Что делать»: рано, уже превращено, режим
   assert.match(later.how.join('\n'), /Juju Shortbow — с Catacombs 15 \(у тебя 14\)/);
 });
 
-test('совет купить сет: с какого Catacombs превратить; без рынка у ступени из нескольких сетов — диапазон', () => {
+test('совет купить сет: с какого Catacombs превратить; без рынка — уровень того сета, который совет выбрал', () => {
   const armor = (cls, o = {}) => { let s = null; ladderRules(ctxOf({ cls, cata: 7, floors: 1, purse: 3e6, ...o }), x => { s = x; }, { ladders: GEAR_LADDERS.ladders.filter(l => l.id === 'starter-armor') }); return s.how.join('\n'); };
   Object.assign(PRICE, setPrice('UNSTABLE_DRAGON', 44e4)); // цена ступени — самого дешёвого сета, и уровень тоже его: Unstable 10, Strong 12
   assert.match(armor(null), /Купить: Unstable Dragon Armor[^]*С Catacombs 10 \(у тебя 7\) преврати Unstable Dragon Armor/);
   assert.match(armor('berserk'), /С Catacombs 12 \(у тебя 7\) преврати Strong Dragon Armor/);
   assert.match(armor('tank'), /С Catacombs 10 \(у тебя 7\) преврати Old Dragon Armor в Dungeon item у Malik в Dungeon Hub: 205 Dragon Essence\./);
-  // Ironman соберёт тот сет, что выпадет
-  assert.match(armor(null, { mode: 'ironman', set: 'HARDENED_DIAMOND', combat: 17 }), /С Catacombs 10–12 \(у тебя 7\) преврати Strong \/ Unstable \/ Young Dragon Armor/);
+  // Ironman — Unstable Dragon Armor: её фрагменты падают и с Unstable Lost Adventurer в Catacombs, Strong — только со Strong Ender Dragon
+  // (вики Lost Adventurer, Drops). Уровень — её, Catacombs 10, а не диапазон ступени «10–12»
+  const iron = armor(null, { mode: 'ironman', set: 'HARDENED_DIAMOND', combat: 17 });
+  assert.match(iron, /С Catacombs 10 \(у тебя 7\) преврати Unstable Dragon Armor/);
+  assert.doesNotMatch(iron, /10–12|Strong \/ Unstable/);
 });
 
 test('гайд Dungeons: что и за сколько превращать — по классу; Mending и Vitality у шлемов хилера и танка', () => {

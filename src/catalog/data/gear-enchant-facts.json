@@ -1,5 +1,5 @@
 {
-  "_about": "Чары оружия, брони и снаряжения: как чара называется в игре сейчас, какой уровень даёт книга, чем добивать выше (Endcap), что даёт, какие чары убраны из игры. Ключ — id чары в API (ENCHANTMENT_<KEY>): после переименований id остался старым (syphon = Drain, dragon_hunter = Gravity, aiming = Dragon Tracer, ultimate_reiterate = Duplex). Сверено с hypixelskyblock.minecraft.wiki 20.12.2026: страницы Enchantments/Sword, Enchantments/Bow, Enchantments/Armor, Enchantments/Equipment, Endcaps и страницы чар (ссылка wiki у каждой). Уровни сверены с книгами NEU (<KEY>;<уровень>). Чары инструментов — в tool-enchant-facts.json.",
+  "_about": "Чары оружия, брони и снаряжения: как чара называется в игре сейчас, какой уровень даёт книга, чем добивать выше (Endcap), что даёт, какие чары убраны из игры. Ключ — id чары в API (ENCHANTMENT_<KEY>): после переименований id остался старым (syphon = Drain, dragon_hunter = Gravity, aiming = Dragon Tracer, ultimate_reiterate = Duplex). Сверено с hypixelskyblock.minecraft.wiki 20.12.2026: страницы Enchantments/Sword, Enchantments/Bow, Enchantments/Armor, Enchantments/Equipment, Endcaps и страницы чар (ссылка wiki у каждой). Уровни сверены с книгами NEU (<KEY>;<уровень>). Чары инструментов — в tool-enchant-facts.json. stat и perLevel — какой стат (ключ как в stats карточки) и сколько его даёт чара на одной вещи на уровнях I…max: раздел Ability страницы чары, сверено 25.12.2026.",
   "checked": "2026-12-20",
   "enchants": {
     "sharpness": {
@@ -380,6 +380,8 @@
       "max": 7,
       "combineMax": 5,
       "what": "Defense",
+      "stat": "defense",
+      "perLevel": [4, 8, 12, 16, 20, 25, 30],
       "from": "VI — Experiments или Tomioka; VII — Experiments или End Stone Protector (1%)",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Protection"
     },
@@ -409,6 +411,8 @@
       "max": 7,
       "combineMax": 5,
       "what": "Health",
+      "stat": "health",
+      "perLevel": [15, 30, 45, 60, 75, 90, 105],
       "from": "VI — Experiments или Dark Auction; VII — Experiments или магазин Archie",
       "wiki": "https://hypixelskyblock.minecraft.wiki/w/Growth"
     },
