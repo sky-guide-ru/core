@@ -120,3 +120,12 @@ test('Stranded: словесный способ на закрытом остро
 test('у каждого лота Dark Auction есть доля аукционов', () => {
   for (const id of DARK_AUCTION_IDS) { const d = darkAuctionOf(id); assert.ok(d.minBid > 0 && d.chance > 0 && d.chance <= 1, id); }
 });
+
+test('условие NPC, которого в профиле не видно (покупка на Dark Auction), — покупка с ценой и условием, а не «добыть самому»', () => {
+  const rows = [row('SHADY_RING', { price: 5e5, gain: 5, perMp: 1e5, at: 'npc', npc: 'Lucius', how: 'npc', cond: '1 покупка на Dark Auction' })];
+  for (const mode of ['normal', 'ironman']) {
+    const s = view({ rows, mode, coins: 2e6 }).get('SHADY_RING');
+    assert.deepEqual([s?.how, s?.cost, s?.time], ['buy', 5e5, 'часы'], mode);
+    assert.equal(s.acquire[0].title.ru, 'Купить у NPC Lucius (нужно: 1 покупка на Dark Auction)');
+  }
+});

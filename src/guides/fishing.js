@@ -173,7 +173,7 @@ export default {
       next.push({ title: 'Проверь награды Trophy Fisher у Odger', why: tx`Для Novice хватает (${novice.have} видов на бронзу+), а API не показал, забрана ли награда. Без неё не ловится Thunder.`, track: 'trophy', priority: 70 });
     }
     if (starter && lvl >= starter.lvl && sellerOpen(ctx.adv, 'ODGER_NPC', starter.id)) {
-      next.push({ title: tx`Возьми ${name(starter.id)} для лавы`, why: placeClosed('island:crimson_isle', m.gameMode) ? tx`Первая удочка для лавы: ${ctx.adv.obtain(starter.id)?.text || ''}.` : 'Первая удочка для лавы: Odger на Crimson Isle даёт её бесплатно. Vanille клюёт только на неё, без зачарований.', track: 'lava', priority: 80, item: starter.id });
+      next.push({ title: tx`Возьми ${name(starter.id)}`, why: placeClosed('island:crimson_isle', m.gameMode) ? tx`Первая удочка для лавы: ${ctx.adv.obtain(starter.id)?.text || ''}.` : 'Первая удочка для лавы: Odger на Crimson Isle даёт её бесплатно. Vanille клюёт только на неё, без зачарований.', track: 'lava', priority: 80, item: starter.id });
     }
     // Удочки и броня — те же шаги, что в «Что делать»: по своим вещам, требованиям и деньгам. Лавовая удочка — без цены «копить»: на Hellfire Rod
     // идут Inferno Rod и 80 Gold Magmafish (справочник), их ловят сами

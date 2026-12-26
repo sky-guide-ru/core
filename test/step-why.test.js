@@ -48,3 +48,20 @@ test('ни одно «зачем» не говорит только о след�
   }
   assert.ok(seen > 5, `проверено ${seen}`);
 });
+
+test('«Откроет» — только то, до чего без этого шага не дойти; у этажа без своих вещей — что откроет следующий', () => {
+  const m = structuredClone(CONTROL_PROFILES.find(p => p.id === 'mid').member()), d = m.dungeons;
+  m.dungeons = { ...d, catacombs: { ...d.catacombs, level: 6 }, floors: { 0: 3, 1: 5, 2: 5 }, masterFloors: {} };
+  const f3 = planView(ctxOf(m), { focus: 'combat', max: 200 }).now.find(s => s.id === 'floor:F3');
+  assert.ok(f3, 'победа на Floor III — в шагах');
+  assert.doesNotMatch(whyOf(f3), /Essence (Wither|Gold)/, 'эти Essence добывают и без Floor III');
+  assert.match(whyOf(f3), /^Откроет на Floor IV: /);
+});
+
+test('уровень Slayer: сколько боссов осталось — с верным окончанием, один босс — без «всего … по одному»', () => {
+  const left = n => { const m = structuredClone(CONTROL_PROFILES.find(p => p.id === 'mid').member()), z = m.slayers.zombie; m.slayers.zombie = { ...z, level: 5, xp: 0, xpForNext: n, kills: { 1: 50, 2: 50, 3: 50, 4: 50 } }; return m; };
+  const why = n => { const s = planView({ ...ctxOf(left(n)), kit: () => ({}) }, { focus: 'combat', max: 200, slayerPlanFn: (_m, key) => (key === 'zombie' ? { farm: { tier: 4, xp: 500 }, tiers: [] } : null) }).now.find(x => x.id === 'slayer:zombie:6'); return whyOf(s || {}); };
+  assert.match(why(400), /хватит одного босса T4, квест у Maddox ~50\D?000 монет$/);
+  assert.match(why(1000), /~2 босса T4, квесты у Maddox по ~50\D?000 монет за бой \(всего ~100\D?000, платятся по одному\)/);
+  assert.match(why(10000), /~20 боссов T4/);
+});

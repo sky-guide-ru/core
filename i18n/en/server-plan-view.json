@@ -9,7 +9,6 @@
  "{0} · нужно {1}": "{0} · needs {1}",
  "Откроет: {0}": "Unlocks: {0}",
  "Старший тир даёт больше опыта Slayer за бой и свой дроп": "A higher tier gives more Slayer XP per fight and its own drops",
- "Осталось {0} опыта: около {1} боссов T{2}, квесты у Maddox по ~{3} монет за бой (всего ~{4}, платятся по одному)": "{0} XP left: about {1} T{2} bosses, Maddox quests at ~{3} coins per fight (~{4} in total, paid one at a time)",
  "нужны кинжалы для этого тира": "this tier needs daggers",
  "по расчёту не хватает {0}{1}": "by the calculation you lack {0}{1}",
  "по статам бой посильный{0}, но попытки пока неудачные: разбери механики босса в гайде": "by stats the fight is doable{0}, but attempts fail so far: study the boss mechanics in the guide",
@@ -35,5 +34,9 @@
  "остальные части так же": "the other pieces the same way",
  "потом остальные части": "then the other pieces",
  "+{0} Token of the Forest и новые перки: {1}": "+{0} Tokens of the Forest and new perks: {1}",
- "Топор: Sweep {0} и Foraging Fortune {1}": "An axe with {0} Sweep and {1} Foraging Fortune"
+ "Топор: Sweep {0} и Foraging Fortune {1}": "An axe with {0} Sweep and {1} Foraging Fortune",
+ "{0} у каждой вещи": "{0} on each item",
+ "Купить у NPC {0} (нужно: {1})": "Buy from NPC {0} (requires: {1})",
+ "Осталось {0} опыта: хватит одного босса T{1}, квест у Maddox ~{2} монет": "{0} XP left: one T{1} boss is enough, the Maddox quest costs ~{2} coins",
+ "Осталось {0} опыта: ~{1} {2} T{3}, квесты у Maddox по ~{4} монет за бой (всего ~{5}, платятся по одному)": "{0} XP left: ~{1} T{3} {2}, Maddox quests at ~{4} coins per fight (~{5} in total, paid one at a time)"
 }

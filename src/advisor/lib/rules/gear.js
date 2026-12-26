@@ -2,6 +2,7 @@
 import { profileMode } from '../../../lib/profile-mode.js';
 import { itemAccess } from '../../../calc/item-access.js';
 import { ehp, meleeHit } from '../../../calc/damage.js';
+import { slayerRole } from '../../../calc/slayer-bosses.js';
 import { GEAR_LADDERS as LADDERS, tierOwnIds, tierGearIds, tierGoalItem, tierSets, armorSlot, isPieces, isClassWeapon, conversionOf, scrollsFor, WITHER_SCROLLS } from '../../../catalog/gear.js';
 import { SLOTS, KUUDRA_TIERS, KUUDRA_FAMILIES, kuudraFamilyName, kuudraFamilyForClass, CLASS_GEAR_FACTS, WITHER_FAMILIES, ACCESSORY_POWER_FACTS, classPieceStats } from '../../../catalog/armor.js';
 import { fmtCoins, fmtNum, setPieces, plural, copiesOf, ownsItem, accPower, petName } from '../util.js';
@@ -585,6 +586,15 @@ function ownedBow(ctx) {
   return { idx: best, name: id ? ctx.name(id) : l.tiers[best].name, top: best >= l.tiers.length - 2 }; // top — Juju Shortbow и выше
 }
 
+/**
+ * Заменяет ли игроку лук меч этой лестницы: босс принимает стрелы, и есть Juju Shortbow или лук сильнее. Revenant Horror к стрелам иммунен, а
+ * Inferno Demonlord пробивают только кинжалы своей Attunement (slayer-facts.json damage) — там меч нужен и лучнику.
+ */
+export function bowInstead(ctx, ladderId) {
+  const l = LADDERS.ladders.find(x => x.id === ladderId && x.cat === 'Slayers' && x.style === 'melee'), boss = l?.tiers.find(t => t.req?.slayer)?.req.slayer;
+  return !!boss && slayerRole(boss, 'archer') === 'archer' && !!ownedBow(ctx)?.top;
+}
+
 // Этаж, после победы на котором сет можно надеть, — из требований вещи (данные Hypixel, calc/item-access): «Catacombs Floor VI» → 6
 const NO_FLOORS = { dungeons: { floors: {}, masterFloors: {} } };
 const wearFloor = chest => Number(itemAccess({ id: chest }, NO_FLOORS).missing.map(c => /^floor:F(\d)$/.exec(c.key || '')?.[1]).find(Boolean)) || null;
@@ -1094,6 +1104,8 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
     const { tierPrice } = st, best = bestHeld(ctx, l, st);
     // Пары кинжалов ещё нет: её советует шаг Blaze-слеера («Возьми кинжалы…»), второй шаг про то же не нужен
     if (l.id === 'blaze-slayer-weapon' && best < 0) continue;
+    // Inventory API выключен и ни одной вещи лестницы не видно: «начни с …» — догадка, вещь у игрока может быть. Гайд показывает всю лестницу и шаг
+    if (!guide && ctx.m.inv?.apiDisabled && best < 0) continue;
     const fix = lastPiece(ctx, l, st);
     if (fix) { add(lastPieceStep(ctx, l, st, fix, promised, guide)); continue; }
     if (openAbove(ctx, l, best) < 0) continue;
@@ -1164,9 +1176,8 @@ export function ladderRules(ctx, add, { ladders = LADDERS.ladders, guide = false
     const pieces = isPieces(next) ? piecesOf(ctx, l, targetIdx) : null;
     const fill = set ? fillTier(ctx, l, targetIdx, set) : pieces ? { ids: nextPieces(ctx, l, targetIdx), own: pieces.own, parts: [] } : null, goods = fill && fill.ids.length < SLOTS.length ? partsList(ctx, fill.ids) : whole;
     const items = fill ? fill.ids : next.ids || (l.families ? SLOTS.map(s => tx`${next.prefix}${kfam || l.families[0]}_${s}`) : []);
-    // Меч против слеера при сильном луке (Juju, Terminator): лук и ближний бой — разные стили, меч не обязателен.
-    // Кинжалы Inferno Demonlord исключение: без нужной Attunement урон по щиту босса режется на 99%
-    const bowAlt = l.style === 'melee' && l.cat === 'Slayers' && l.id !== 'blaze-slayer-weapon' && bow?.top;
+    // меч против слеера при сильном луке (Juju, Terminator): лук и ближний бой — разные стили, меч не обязателен
+    const bowAlt = bowInstead(ctx, l.id);
     // Крафт из материалов по живым ценам (справочник, catalog/price.js) выгоднее готовой вещи (craftWins) — шаг «скрафтить»:
     // Hardened Diamond Armor на аукционе ~1,9 млн, а из 24 Enchanted Diamond ~31 тыс.
     const craft = kuudra ? null : weapon ? (deal?.kind === 'craft' ? deal : null) : ctx.market ? goodsCraft(ctx, l, targetIdx, items) : null;

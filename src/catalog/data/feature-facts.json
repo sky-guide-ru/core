@@ -332,7 +332,7 @@
   "equipment_slots": {
    "title": "Equipment: пустые слоты",
    "titleEn": "Equipment slots",
-   "branch": "accessories",
+   "branch": "combat",
    "stage": "early",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
@@ -341,7 +341,7 @@
   "gear_upgrades": {
    "title": "Улучшение основного снаряжения",
    "titleEn": "Gear upgrades",
-   "branch": "accessories",
+   "branch": "combat",
    "stage": "late",
    "requires": [],
    "src": "правило плана «Что делать» (advisor/lib/rules): оценщик считает по профилю; факты и числа — в самом расчёте",
