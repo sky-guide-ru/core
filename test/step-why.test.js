@@ -65,3 +65,20 @@ test('уровень Slayer: сколько боссов осталось — с
   assert.match(why(1000), /~2 босса T4, квесты у Maddox по ~50\D?000 монет за бой \(всего ~100\D?000, платятся по одному\)/);
   assert.match(why(10000), /~20 боссов T4/);
 });
+
+test('Blaze Slayer без кинжалов: сначала кинжалы, а цена и время уровня — это бои, а не покупка', () => {
+  const m = structuredClone(CONTROL_PROFILES.find(p => p.id === 'late').member());
+  m.purse = 50e6; m.slayers.blaze = { level: 2, maxLevel: 9, xp: 30, xpForNext: 250, kills: { 1: 6 }, attempts: {} };
+  const t = (tier, o) => ({ tier, open: tier < 3, dagger: tier > 1, xp: [5, 25, 100, 500][tier - 1], kills: 0, attempts: 0, verdict: 'no-weapon', ...o });
+  const tiers = [t(1, { verdict: 'proven', kills: 6 }), t(2, { hypo: { verdict: 'ok' } }), t(3, { hypo: { verdict: 'ok' } }), t(4, { hypo: { verdict: 'hard' } })];
+  const view = o => planView({ ...makeCtx(m, null, null, { price: () => 2e6, itemName: id => cat.items[id]?.name }), kit: () => ({}) }, { focus: 'combat', max: 200, slayerPlanFn: (_, key) => ({ farm: key === 'blaze' ? tiers[0] : null, tiers: key === 'blaze' ? tiers : [] }), ...o });
+  const legacy = [{ id: 'slayer-blaze', title: 'Возьми кинжалы для Inferno Demonlord T2+', effort: 'минуты', cost: 4e6, items: ['FIREDUST_DAGGER', 'MAWDUST_DAGGER'], how: [], why: 'Кинжалы открыты с Blaze Slayer 2' }];
+  const lane = view({ legacy }).now.filter(s => s.branch === 'slayers'), level = lane.find(s => s.id === 'slayer:blaze:3'), dagger = lane.find(s => /DAGGER/.test(s.id));
+  assert.match(level.why[0].why, /Сначала возьми кинжалы.*~9 боссов T2, квесты у Maddox по ~25\s000 монет/);
+  assert.equal(level.cost, 9 * 25000); assert.equal(level.time, 'часы');
+  assert.ok(dagger && lane.indexOf(dagger) < lane.indexOf(level), 'кинжалы — раньше уровня, для которого они нужны');
+  // тир с кинжалами не посчитать (босс закрыт победой над Voidgloom) — причина из совета, но не его цена и не «минуты»
+  for (const x of tiers) x.open = false;
+  const blocked = view({ legacy, slayerPlanFn: () => ({ farm: null, tiers }) }).now.find(s => s.id === 'slayer:blaze:3');
+  assert.match(blocked.why[0].why, /Кинжалы открыты/); assert.equal(blocked.time, 'часы'); assert.ok(!(blocked.cost > 0));
+});

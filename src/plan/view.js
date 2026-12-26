@@ -388,15 +388,20 @@ export function planView(ctx, opts = {}) {
     const list = [...new Set(ids.map(of))];
     return list.length === 1 && list[0] ? (ids.length > 1 ? tx`${list[0]} у каждой вещи` : list[0]) : null;
   };
-  /** Уровень Slayer: сколько опыта осталось, сколько это боссов на тире, который игрок уже фармит, и цена квестов; null — не уровень или боссов не посчитать */
+  /** Уровень Slayer: сколько опыта осталось, сколько это боссов на тире, который игрок уже фармит, и цена квестов; null — не уровень или боссов не
+   * посчитать. Inferno Demonlord без кинжалов — на тире, который пойдёт с ними (slayer-ready.js hypo) */
   const grindOf = id => {
     const [, key, lvl] = /^slayer:(\w+):(\d+)$/.exec(id) || [];
     if (!key || key === 'vampire') return null;
-    const sl = m.slayers?.[key], f = planOf(key)?.farm, left = (sl?.xpForNext || 0) - (sl?.xp || 0);
+    const sl = m.slayers?.[key], plan = planOf(key), left = (sl?.xpForNext || 0) - (sl?.xp || 0);
+    const armed = plan?.tiers?.filter(t => t.open && /^(easy|ok)$/.test(t.hypo?.verdict)).at(-1), f = armed?.tier > (plan?.farm?.tier || 0) ? armed : plan?.farm;
     if (!(f?.xp > 0 && left > 0) || +lvl !== (sl?.level || 0) + 1) return null;
     const n = Math.ceil(left / f.xp);
-    return { n, tier: f.tier, left, cost: n * ((QUEST_COST[key] || QUEST_COST.default)[f.tier - 1] || 0) };
+    return { n, tier: f.tier, left, cost: n * ((QUEST_COST[key] || QUEST_COST.default)[f.tier - 1] || 0), daggers: f === armed };
   };
+  /** Кинжалов для Inferno Demonlord нет, взять их уже можно, и с ними T2 по силам: сначала они, потом бои до следующего уровня Blaze Slayer */
+  const daggersFirst = id => /^slayer:blaze:/.test(id) && (m.slayers?.blaze?.level || 0) >= 2 && !m.inv?.apiDisabled && planOf('blaze')?.tiers?.[1]?.verdict === 'no-weapon'
+    && !!(grindOf(id)?.daggers || legacyFor(id, legacy)?.items?.length);
   const decorate = s => {
     const info = nodeInfo(s.id), isItem = /^item:/.test(s.id) && s.type !== 'train';
     const sold = ifMet(s.id), soldHow = sold && tx`Купить у NPC ${sold.npc} (нужно: ${sold.cond})`;
@@ -456,11 +461,13 @@ export function planView(ctx, opts = {}) {
     const why = own && !generic ? own : apTxt ? apTxt : (generic && levelGives(s.forGoal || s.id)) || (useful.length ? tx`Откроет: ${opensTxt(s.forGoal || s.id, useful)}` : null) || (generic && (aheadTxt() || lvl || (ladderGear && (leg?.why || gives)))) || own || lvl || (/^slayer_boss:/.test(s.forGoal || s.id) ? 'Старший тир даёт больше опыта Slayer за бой и свой дроп' : null);
     // уровень Slayer: сколько осталось по факту — опыт, боссы на тире, который игрок уже фармит, и цена квестов
     const grind = grindOf(s.forGoal || s.id);
-    const grindTxt = !grind ? null : grind.n === 1 ? tx`Осталось ${grind.left.toLocaleString('ru-RU')} опыта: хватит одного босса T${grind.tier}, квест у Maddox ~${grind.cost.toLocaleString('ru-RU')} монет`
+    const bare = daggersFirst(s.forGoal || s.id);
+    const grindTxt = !grind ? null : grind.daggers ? tx`Сначала возьми кинжалы: без них по T2 и старше проходит только 1% урона. С ними до уровня ~${grind.n.toLocaleString('ru-RU')} ${plural(grind.n, 'босс', 'босса', 'боссов')} T${grind.tier}, квесты у Maddox по ~${Math.round(grind.cost / grind.n).toLocaleString('ru-RU')} монет за бой`
+      : grind.n === 1 ? tx`Осталось ${grind.left.toLocaleString('ru-RU')} опыта: хватит одного босса T${grind.tier}, квест у Maddox ~${grind.cost.toLocaleString('ru-RU')} монет`
       : tx`Осталось ${grind.left.toLocaleString('ru-RU')} опыта: ~${grind.n.toLocaleString('ru-RU')} ${plural(grind.n, 'босс', 'босса', 'боссов')} T${grind.tier}, квесты у Maddox по ~${Math.round(grind.cost / grind.n).toLocaleString('ru-RU')} монет за бой (всего ~${grind.cost.toLocaleString('ru-RU')}, платятся по одному)`;
     // питомец: что даёт — та же строка, что в гайде (Ammonite — по HotM игрока); есть младшей редкости — не новый питомец, а подъём у Kat
     const pet = petNext.get(s.forGoal || s.id), raise = pet?.own && pet.kat !== false ? tx`Подними ${MILESTONES[s.forGoal || s.id].title.replace(/ \(\w+\)$/, '')} до ${RARITY_NAME[pet.tier]}` : null;
-    const why1 = pet ? tx`Для чего: ${pet.uses.join(', ')}. ${petGives(pet)}` : (generic || !why) && grindTxt ? grindTxt : why || gives || MILESTONES[s.forGoal || s.id]?.why || aheadTxt() || itemGives(s) || null;
+    const why1 = pet ? tx`Для чего: ${pet.uses.join(', ')}. ${petGives(pet)}` : bare ? grindTxt || leg?.why : (generic || !why) && grindTxt ? grindTxt : why || gives || MILESTONES[s.forGoal || s.id]?.why || aheadTxt() || itemGives(s) || null;
     // шаг советов начинается с той же строки и продолжает её ценой («Бьёт вдвое сильнее… Цена сейчас ~800 тыс.») — он один, без повтора
     const why2 = why1 && leg?.why?.toLowerCase().startsWith(String(why1).toLowerCase()) ? leg.why : why1;
     // что ещё мешает открываемому: шаг ставим после шагов, которые ведут к этим условиям (Catacombs 28 → M3 после M1)
@@ -473,7 +480,7 @@ export function planView(ctx, opts = {}) {
     // к шагам квеста — строки о самой вещи: какой сет из нескольких дешевле и превращение у Malik (note страница не показывает, а howSteps — да)
     const howSteps = [...((s.howto || info.howto) && HOWTO[MILESTONES[s.forGoal || s.id]?.howto] || []), altNote(s, leg), malikNote(s, leg), ...(kuudra && !leg ? (kuudra.own ? kuudra.plan.lines : kuudraFreshLines(ctx, kuudra.plan, kuudra.name)) : [])].filter(Boolean);
     const name1 = ruleLeg?.title || raise || kuudra?.name;
-    return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(name1 ? { title: { ru: name1, en: name1 } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: kuudra ? kuudra.ids[1] : info.icon, ...(kuudra ? { item: kuudra.ids[1] } : {}), stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > GRIND_LONG ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : levelTime(s) || (!kuudra && ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem)), left: leftOf(s),
+    return { ...s, ...(after.length ? { _after: after } : {}), ...(obtain ? { obtain } : {}), ...(name1 ? { title: { ru: name1, en: name1 } } : {}), why: why2 ? [{ to: null, why: why2 }] : [], howto: s.howto || info.howto, howSteps: howSteps.length ? howSteps : null, note: noteTxt || null, icon: kuudra ? kuudra.ids[1] : info.icon, ...(kuudra ? { item: kuudra.ids[1] } : {}), stageRu: STAGE_RU[STAGE_ORDER[stageIdx(s.forGoal || s.id)]] || STAGE_RU[info.stage] || null, legacy: leg, acquire, cost: grind?.cost > 0 ? grind.cost : leg?.cost > 0 && !bare ? leg.cost : costOf(s, isItem), time: grind ? (grind.n > GRIND_LONG ? 'долго' : grind.n > 20 ? 'дни' : 'часы') : bare ? 'часы' : levelTime(s) || (!kuudra && ['минуты', 'часы', 'дни', 'долго'].includes(leg?.effort) ? leg.effort : timeOf(s, isItem)), left: leftOf(s),
       // готовая не по карману, а способ из шага (крафт, NPC) — по карману: цена шага остаётся
       ...(isItem && mode.market && !(leg?.cost > 0 && leg.cost <= liquid) && costOf(s, true) > liquid ? { cost: null, buyPrice: costOf(s, true) } : {}),
       how: !isItem ? 'do' : kuudra ? (!mode.market || style === 'farm' ? 'farm' : kuudra.plan.cheaper === 'buy' ? 'buy' : 'do') : (leg?.npc && leg.cost <= liquid) || (!mode.market && buyStep(s)) || (style !== 'farm' && fromNpc(s)) ? 'buy' : (() => { const priced = mode.market && (MILESTONES[s.forGoal || s.id]?.items || [s.id.slice(5)]).some(x => fo.price(x) > 0); const cheap = setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price) > 0 ? [setCost(ctx, MILESTONES[s.forGoal || s.id], fo.price)] : (MILESTONES[s.forGoal || s.id]?.items?.length ? MILESTONES[s.forGoal || s.id].items : [s.id.slice(5)]).map(x => fo.price(x)).filter(x => x > 0); if (priced && style !== 'buy' && Math.min(...cheap) > liquid) return { now: 'buy', way: 'farm-or-buy' }[handy(s, leg)] || 'farm'; /* готовую купить не по карману: шаг прошёл проверку как добыча или крафт из материалов по карману, так его и подписываем */ return !priced ? (acquire.length ? 'farm' : 'do') : style === 'farm' ? 'farm' : style === 'buy' ? 'buy' : acquire.length ? 'farm-or-buy' : 'buy'; })(),
@@ -562,7 +569,7 @@ export function planView(ctx, opts = {}) {
   // вещь по карману (или на несколько часов), а за ней и первая победа над старшим тиром босса — раньше долгого фарма в своей ветке: с Final
   // Destination Armor и Tarantula Pet сотни боссов до следующего уровня Slayer идут быстрее, T5 даёт втрое больше опыта, чем T4
   const quick = s => /^item:/.test(s.id) && !dungeonCata(s) && (buyNow(s) || (/^(минуты|часы)$/.test(timeOf(s, true)) && !powerGap(ctx, MILESTONES[s.id]?.item)?.far));
-  const slow = s => grindOf(s.forGoal || s.id)?.n > GRIND_LONG || (/^item:/.test(s.id) ? !buyNow(s) && hoursOf.get(s.forGoal || s.id) > LONG_FARM_HOURS : legacyFor(s.forGoal || s.id, legacy)?.effort === 'долго');
+  const slow = s => grindOf(s.forGoal || s.id)?.n > GRIND_LONG || daggersFirst(s.forGoal || s.id) || (/^item:/.test(s.id) ? !buyNow(s) && hoursOf.get(s.forGoal || s.id) > LONG_FARM_HOURS : legacyFor(s.forGoal || s.id, legacy)?.effort === 'долго');
   for (const b of new Set(main.map(s => s.branch))) {
     if (b === 'accessories') continue; // у аксессуаров своя очередь — ниже
     const at = main.findIndex(s => s.branch === b && slow(s));
