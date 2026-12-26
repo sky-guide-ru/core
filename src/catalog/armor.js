@@ -87,6 +87,10 @@ export const floorAccessoryPower = f => {
   return at ? { at, mp: F.accessoryPower.floors[`F${at}`] } : null;
 };
 
+/** Бонусы сета, которые меняют Health и Defense (для сравнения сетов по живучести): { [сет]: { bonus, enchantPerLevel?, allStats? } } —
+ * Old Blood усиливает Growth и Protection, Superior Blood даёт +5% к боевым статам (вики, страницы сетов) */
+export const SET_STATS = Object.fromEntries(Object.entries(F.setStats || {}).map(([k, s]) => [k, { bonus: s.bonus, ...(s.enchantPerLevel ? { enchantPerLevel: { ...s.enchantPerLevel } } : {}), ...(s.allStats ? { allStats: s.allStats } : {}) }]));
+
 /** Имя сета Kuudra для текстов («TERROR» → «Terror»); неизвестное семейство возвращается как есть */
 export const kuudraFamilyName = base => KUUDRA_FAMILIES.some(f => f.base === base) ? base[0] + base.slice(1).toLowerCase() : base;
 

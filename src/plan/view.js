@@ -35,7 +35,7 @@ import { conversionOf, GEAR_LADDERS, tierGoalItem } from '../catalog/gear.js';
 import { profileMode } from '../lib/profile-mode.js';
 import { tx, both, messageOf, remember } from '../../i18n/msg.js';
 import { ownsItem, fmtCoins, plural } from '../advisor/lib/util.js';
-import { armorSkips, weaponSkips, ladderSkips, bowInstead, powerGap, stopgapArmor, setName, setNeeds, npcDeal, goodsWay, craftWins, craftCollection, LONG_DIG, DAY } from '../advisor/lib/rules/gear.js';
+import { armorChoice, weaponSkips, ladderSkips, bowInstead, powerGap, stopgapArmor, setName, setNeeds, npcDeal, goodsWay, craftWins, craftCollection, LONG_DIG, DAY } from '../advisor/lib/rules/gear.js';
 import { kuudraFreshLines } from '../advisor/lib/rules/kuudra-upgrade.js';
 import { getTranslator } from '../../i18n/lang.js';
 import { obtainHint } from '../lib/npc-shop.js';
@@ -184,11 +184,18 @@ export function planView(ctx, opts = {}) {
   const petLadders = playerPets(ctx, { market: mode.market && style !== 'farm' });
   const petGoalOf = r => petGoal({ id: petId(r.type, r.tier) });
   const petOpen = new Set(petLadders.flatMap(L => L.rows.filter(r => r.open).map(petGoalOf)));
-  const offClass = id => { const ms = MILESTONES[id]; return perkOf(id)?.none ? true : petGoal({ id }) ? !petOpen.has(id) : ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly); };
   // ступень первой брони или брони для данжей, которую советы перескакивают (ниже цели лестницы: танку на F6 — сразу Necromancer Lord,
-  // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorSkips)
+  // а не Old Dragon; на Catacombs 15+ первая броня уже не нужна) — не шаг, чтобы «Путь» и советы не спорили (advisor armorChoice);
+  // сет, который совет выбрал вместо сета ступени (без рынка Ironman-берсерку Unstable Dragon — цель лучника), виден и не своему классу.
   // Остальные лестницы (буры, удочки, оружие против Slayer…) — так же: ступени ниже цели советов планом не показываем (advisor ladderSkips)
-  const armorSkip = armorSkips(ctx), ladderSkip = ladderSkips(ctx);
+  const armor = armorChoice(ctx), armorSkip = armor.skip, ladderSkip = ladderSkips(ctx);
+  const offClass = id => {
+    const ms = MILESTONES[id];
+    if (perkOf(id)?.none) return true;
+    if (petGoal({ id })) return !petOpen.has(id);
+    if (ms?.set && armor.picked.has(String(ms.item || '').replace(/_HELMET$/, ''))) return false;
+    return ms?.classWeapon || ms?.ladder === 'starter-weapon' ? weaponSkip.has(ms.item) : !!ms?.classes && (myCls ? !ms.classes.includes(myCls) : !!ms.classOnly);
+  };
   const skippedTier = id => { const ms = MILESTONES[id]; return isFightArmor(id) ? !!ms?.set && armorSkip.has(String(ms.item || '').replace(/_HELMET$/, '')) : ladderSkip.has(ms?.item); };
   const allowed = s => (mode.darkAuction || !NEEDS_AUCTION.has(s.forGoal || s.id)) && !placeClosed(placeOf(s.forGoal || s.id), m.gameMode) && !offClass(s.forGoal || s.id) && !skippedTier(s.forGoal || s.id);
   const edges = goalEdges();

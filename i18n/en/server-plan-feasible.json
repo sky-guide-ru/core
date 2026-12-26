@@ -6,7 +6,6 @@
  "падает в «{0}», а это место ещё не пройдено": "drops in \"{0}\", and you haven't cleared it yet",
  "сундук с этой вещью стоит {0} монет («{1}»), сейчас столько нет": "the chest with this item costs {0} coins (\"{1}\"), you don't have that much now",
  "падает с босса «{0}», он ещё не побеждён": "drops from the \"{0}\" boss, you haven't defeated it yet",
- "падает с «{0}», а он появляется в {1} призывов: в среднем {2} призывов{3}": "drops from \"{0}\", and it appears in {1} of summons: {2} summons on average{3}",
  " по {0} {1}": " at {0} {1}",
  "шанс {0}% за каждый свой Summoning Eye: даже с 8 глазами в среднем около {1} драконов": "{0}% chance per Summoning Eye of your own: even with 8 eyes about {1} dragons on average",
  "этот способ стоит {0} монет, сейчас столько нет": "this method costs {0} coins, you don't have that much now",
@@ -46,5 +45,7 @@
  "шанс {0} за заход в {1}: в среднем около {2} заходов": "{0} chance per {1} run: about {2} runs on average",
  "нужно {0} Bits, это до {1} Booster Cookie (~{2} монет), сейчас столько нет": "needs {0} Bits, up to {1} Booster Cookies (~{2} coins), you don't have that much now",
  "долгая цель: добывать около {0} {1}": "a long-term goal: about {0} {1} of farming",
- "купить — ~{0} монет, сейчас столько нет": "buying it costs ~{0} coins, you don't have that much now"
+ "купить — ~{0} монет, сейчас столько нет": "buying it costs ~{0} coins, you don't have that much now",
+ "падает с «{0}», а это редкий вариант моба": "drops from \"{0}\", which is a rare mob variant",
+ "падает с «{0}», а он появляется в {1} призывов: в среднем раз в {2} призывов{3}": "drops from \"{0}\", and it appears in {1} of summons: once every {2} summons on average{3}"
 }

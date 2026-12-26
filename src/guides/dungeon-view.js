@@ -1,7 +1,7 @@
 // «Шаблон гайда v1» для Dungeons: этажи, лут сундуков, Essence, деньги и путь по этапам — из справочника
 // (источники dungeon_chest, рёбра catacombs:N → floor:X), рекорды и вещи игрока — из профиля.
 // Без справочника каждая функция возвращает null, и гайд показывает прежние таблицы.
-import { tx } from '../../i18n/msg.js';
+import { tx, ru } from '../../i18n/msg.js';
 import { num, fmtCoins, plural } from './combat/util.js';
 import { card, setOwned, nameOf, stageOf, noMarket, stagesView, dropUsesBy, branchesOf, STAGES } from './catalog-kit.js';
 import { combatLoot, marketIdOf } from '../market/loot-view.js';
@@ -258,6 +258,10 @@ export function cataLevelsView(ctx, { cata }) {
   return items.length ? { type: 'tiles', size: 'sm', items, show: 9 } : null;
 }
 
+/** Сеты, которые вики советует классу наравне с сетом пути (справочник armor-facts → armorAlt; советы засчитывают их за ту же ступень):
+ * «Вместо Old Dragon Armor подходит и Holy Dragon Armor.» */
+const altHint = g => (g.armorAlt || []).map(([, name, , of, route]) => { const base = (g.armor || []).find(a => a[0] === of); return !base ? '' : route === 'ehp' ? ru`Для живучести вместо ${base[1]} подходит и ${name}.` : ru`Вместо ${base[1]} подходит и ${name}.`; }).filter(Boolean).join(' ');
+
 /** Классы карточками: уровень, роль и цепочка оружия от простого к лучшему */
 export function classesView(ctx, { d, cls, gear, names, parts = {}, floor = 1, swap = null }) {
   const cat = ctx.catalog;
@@ -268,7 +272,7 @@ export function classesView(ctx, { d, cls, gear, names, parts = {}, floor = 1, s
     const path = [...g.weapons].reverse().filter(id => !cat || card(cat, id)), malik = malikItems(cat, g, parts[k]);
     const items = [
       { key: 'w', name: tx`Оружие`, path: path.map((id, i) => ({ id, name: cat ? nameOf(cat, id) : id, tag: STAGE_RU[stageOf(cat, id)] || (i === 0 ? tx`старт` : i === path.length - 1 ? tx`лучшее` : tx`дальше`), own: (!guest && ctx.has?.(id)) || undefined })) },
-      ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: g.armorHint, path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
+      ...(g.armor ? [{ key: 'a', name: tx`Броня`, hint: [g.armorHint, altHint(g)].filter(Boolean).join(' '), path: g.armor.map(([id, name, tag]) => { const set = guest ? null : setOwned(ctx, id); return { id, name, tag: set?.worn ? tx`надето ${set.worn}/${set.total}` : tag, own: (set?.pieces > 0) || undefined }; }) }] : []),
       ...(partItems(cat, parts[k]).length ? [{ key: 'p', name: tx`Отдельные части`, hint: tx`Работают без полного сета: берутся к любому сету.`, path: partItems(cat, parts[k]).map(x => ({ ...x, own: (!guest && ctx.has?.(x.id)) || undefined })) }] : []),
       ...(malik.length ? [{ key: 'm', name: tx`Превратить у Malik`, hint: tx`Обычная вещь внутри Dungeons слабее: бонус уровня Catacombs и +${DUNGEON_ITEM_BUFF.star}% за звезду получает только Dungeon item. Malik в Dungeon Hub превращает её за Essence, навсегда. Раньше указанного уровня не превращай: в Dungeons вещь не возьмёшь.`, path: malik }] : []),
       ...(headItems(cat).length ? [{ key: 'h', name: tx`Шлем по этажу`, hint: tx`Golden Head — награда Boss Collection (100 убийств босса этажа), потом покупается у Ophelia за 1 Gold Essence. Diamond Head: Golden Head и 8 Enchanted Diamond Block после 1000 убийств. Статы шлема ×2 только на своём этаже.`, path: headItems(cat).map(h => { const goldOwn = !guest && !!ctx.has?.(h.gold), diaOwn = !guest && !!ctx.has?.(h.diamond); const id = diaOwn ? h.diamond : h.gold; const exact = d.bossKills?.[h.floor] != null, wins = bossWins(d, h.floor); const st = guest ? '' : headStatus({ own: diaOwn ? 'diamond' : goldOwn ? 'gold' : null, goldOwn: goldOwn || diaOwn, wins, exact, h }); return { id, name: nameOf(cat, id), tag: [h.floor === floor ? tx`F${h.floor} · твой этаж` : tx`F${h.floor}`, st].filter(Boolean).join(' · '), own: (goldOwn || diaOwn) || undefined }; }) }] : []),
