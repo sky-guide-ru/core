@@ -429,12 +429,14 @@ export function feasibility(ctx, id, o) {
   // путь добычи: у сета — все недостающие части (одна часть — ещё не сет), а у ступени из нескольких равных сетов годится любой (Glacite Armor
   // вместо Mineral); у остальных целей — любая из вещей. Боевую броню по частям не меряем (advisor oddsTier): какой дракон прилетит, такой сет и соберёшь
   const fight = /^(starter|dungeon)-armor$/.test(ms.ladder || '');
-  let worst = null, open = false, hours = Infinity;
-  for (const ids of ms.set && ms.items?.length ? setsOf(ctx, ms).map(x => setNeeds(ctx, x)) : items.map(x => [x])) {
-    const paths = ids.map(x => itemPath(ctx, x, o)), bad = paths.find(r => !r.ok);
+  const isSet = !!(ms.set && ms.items?.length);
+  let worst = null, open = false, hours = Infinity, farm = null; // farm — сет, который добывается сейчас быстрее остальных: про него и «Как»
+  for (const all of isSet ? setsOf(ctx, ms) : items.map(x => [x])) {
+    const ids = isSet ? setNeeds(ctx, all) : all, paths = ids.map(x => itemPath(ctx, x, o)), bad = paths.find(r => !r.ok);
     if (bad && !(fight && paths.some(r => r.ok))) { worst ||= bad; continue; }
     const purse = { coins: o.liquid || 0 };
-    open = true; hours = Math.min(hours, ids.reduce((sum, x) => sum + farmHours(ctx, x, o, 0, 1, purse), 0));
+    const h = ids.reduce((sum, x) => sum + farmHours(ctx, x, o, 0, 1, purse), 0);
+    open = true; if (h < hours) { hours = h; farm = all; }
   }
   if (!open && !worst) return OK;
   // путь открыт, но он на десятки часов: у цели следующего этапа это ещё не шаг «сейчас» (Kuudra Pet — 200 часов Kuudra). На своём этапе долгие
@@ -442,7 +444,7 @@ export function feasibility(ctx, id, o) {
   if (open && hours > LONG_FARM_HOURS && !fight && !ms.classWeapon && si > me) {
     const h = Math.round(hours);
     worst = fail('odds', tx`долгая цель: добывать около ${h} ${plural(h, 'часа', 'часов', 'часов')}`, { hours: h });
-  } else if (open) return { ok: true, hours };
+  } else if (open) return { ok: true, hours, ...(isSet && farm ? { set: farm } : {}) };
   if (o.market && o.style !== 'farm' && prices.length && !worst.priced) {
     const ready = fmtCoins(Math.min(...prices)), dear = worst.cost >= Math.min(...prices) * 0.99; // материалы не дешевле готовой вещи — хватит одной цены
     return fail('cost', dear ? tx`купить — ~${ready} монет, сейчас столько нет` : tx`${worst.reason}; купить — ~${ready} монет, сейчас столько нет`, { need: worst.need });

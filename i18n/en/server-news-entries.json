@@ -1022,5 +1022,22 @@
  "Magic Find: все источники и цена": "Magic Find: every source and its price",
  "В [Magic Find](gear#mf) добавлены Pulse Ring, Four-leaf Clover, Beastslayer's Codex, Pet Score и торт на 48 часов.": "[Magic Find](gear#mf) now lists the Pulse Ring, Four-leaf Clover, Beastslayer's Codex, Pet Score and the 48-hour cake.",
  "Necron's Ladder и Diana's Bookshelf: указано, после какого дропа они начнут работать.": "Necron's Ladder and Diana's Bookshelf show which drops they need before they start working.",
- "Исправлена ошибка: оружие с Looting и аксессуары, которые лежат в рюкзаках, не учитывались.": "Fixed a bug where weapons with Looting and accessories stored in Backpacks were not counted."
+ "Исправлена ошибка: оружие с Looting и аксессуары, которые лежат в рюкзаках, не учитывались.": "Fixed a bug where weapons with Looting and accessories stored in Backpacks were not counted.",
+ "План: шаги по силам": "Plan: steps within your reach",
+ "[План](roadmap) проверяет, открыт ли остров, идёт ли событие, реальны ли шанс дропа и время добычи.": "[The plan](roadmap) checks that the island is open, the event is on, and the drop chance and farming time are realistic.",
+ "Быстрые и дешёвые шаги стоят раньше долгих; у каждого один способ, его цена и срок.": "Quick and cheap steps come before long ones; each shows one way to do it, its price and time.",
+ "Этап развития считается отдельно для Combat, Farming, Mining, Fishing, Foraging и Hunting.": "Your stage is worked out separately for Combat, Farming, Mining, Fishing, Foraging and Hunting.",
+ "Исправлена ошибка: вещи и миньоны с условием по Slayer считались доступными без нужного уровня.": "Fixed an error: items and minions with a Slayer requirement counted as available without the level.",
+ "Броня Kuudra: цена всего сета": "Kuudra armor: price of the full set",
+ "Исправлена ошибка в расчёте: [план](roadmap) показывал цену одной части или чужого сета.": "Fixed a calculation error: [the plan](roadmap) showed the price of one piece or of another class's set.",
+ "Видно, что выгоднее: готовый сет своего класса или свой, поднятый звёздами и престижем.": "You can see which is better: a ready set for your class or your own, raised with stars and prestige.",
+ "Essence: какой перк взять следующим": "Essence: which perk to take next",
+ "[План](roadmap) называет перк под класс и занятия, цену его уровня и где взять Essence.": "[The plan](roadmap) names a perk for your class and activities, the price of its level and where to get the Essence.",
+ "В [Essence и перках](stash/essence#essence) видно, сколько перк даёт за уровень и всего.": "[Essence and perks](stash/essence#essence) shows what a perk gives per level and in total.",
+ "Jerry's Workshop открыт весь декабрь": "Jerry's Workshop is open all December",
+ "Исправлена ошибка: гайд [Fishing](guides/fishing) и [Заработок](money) считали остров закрытым до Late Winter.": "Fixed an error: the [Fishing](guides/fishing) guide and [Money making](money) treated the island as closed until Late Winter.",
+ "Вход — SkyBlock Menu или /warp winter.": "Enter through the SkyBlock Menu or with /warp winter.",
+ "Fishing: удочки и броня по порядку": "Fishing: rods and armor in order",
+ "[Гайд](guides/fishing) и [план](roadmap) ведут одним путём: удочки для воды, удочки для лавы и одна броня.": "[The guide](guides/fishing) and [the plan](roadmap) follow one path: water rods, lava rods and a single armor.",
+ "Starter Lava Rod стоит первой: Odger на Crimson Isle даёт её бесплатно.": "Starter Lava Rod comes first: Odger on the Crimson Isle gives it for free."
 }

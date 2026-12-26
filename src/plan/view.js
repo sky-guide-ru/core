@@ -328,6 +328,16 @@ export function planView(ctx, opts = {}) {
   const farmNow = k => { if (!farmMemo.has(k)) { let r = false; try { r = feasibility(ctx, k, { ...fo, market: false, style: 'farm' }).ok; } catch { r = false; } farmMemo.set(k, r); } return farmMemo.get(k); };
   const kids = id => edges.filter(e => e.from === id && !doneIds.has(e.to) && !offClass(e.to) && near(e.to) && ownSource(e) && canDo(e.to, id) && !(e.kind === 'source' && farmNow(e.to))).map(e => e.to);
   const sameFamily = (a, b) => a.split(':')[0] === b.split(':')[0] && /^(catacombs|skill|slayer|hotm|hotf|garden|slayer_boss|floor)/.test(a);
+  /** Что откроет сама цель: чьё требование она закрывает — без ступеней той же линии и того, что игроку пока не по силам */
+  const opensOf = id => { const hard = new Set(edges.filter(e => e.from === id && e.kind !== 'opens').map(e => e.to)); return kids(id).filter(k => hard.has(k) && !sameFamily(id, k) && !skippedIds.has(k)); };
+  /** Другие невыполненные требования цели, кроме шага from */
+  const needsElse = (id, from) => [...new Set(edges.filter(e => e.to === id && e.from !== from && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => e.from))];
+  /** Всё, что ведёт к цели: её требования и «открывает» — на четыре ступени назад */
+  const leadersOf = id => {
+    const out = new Set([id]);
+    for (let d = 0, layer = [id]; d < 4 && layer.length; d++) { layer = [...new Set(edges.filter(e => layer.includes(e.to) && /^(requires|opens)$/.test(e.kind) && !out.has(e.from)).map(e => e.from))]; for (const x of layer) out.add(x); }
+    return out;
+  };
 
   // цена: предметы цели по живым ценам (вещь цели или набор из milestone.buy, например 8 Summoning Eye)
   const costOf = (s, isItem) => {
@@ -361,7 +371,7 @@ export function planView(ctx, opts = {}) {
     return (whole > 0 && leg.cost >= whole) || recipe(s) === true ? 'now' : 'way';
   };
   // грубая оценка времени по типу цели: минуты (настройка, покупка), часы (боссы, уровни рядом), дни (дальние уровни)
-  const hoursOf = new Map(); // цель → сколько часов добывать вещь (feasibility)
+  const hoursOf = new Map(), farmSet = new Map(); // цель → сколько часов добывать вещь и какой из равных сетов добывают (feasibility)
   /** Время там, где его видно по самой цели, а не по старому шагу советов. Боевой или добывающий скилл — по тому, сколько осталось опыта: Combat
    * 12→15 — 45 тыс., 47→50 — 11 млн; граница часов — опыт одного уровня до 30-го (1,2 млн), долго — больше 40 часов даже при миллионе в час.
    * Репутация — больше, чем за день; победа над боссом Slayer — один квест, а не весь уровень. null — цель другого вида */
@@ -398,7 +408,7 @@ export function planView(ctx, opts = {}) {
       const coll = collOf(s); // рецепт ждёт коллекцию: 5 000 Fig Log на Fig Hew — вечер, 25 000 Ender Pearl на Aspect of the End — дни
       return farm >= DAYS_FROM || (coll ? coll.dig > LONG_DIG || coll.raw > LONG_DIG : !recipe(s)) || makeTime(it) >= DAY ? 'дни' : 'часы';
     }
-    return 'минуты';
+    return /^feature:/.test(id) && legacyFor(id, legacy)?.effort === 'нужно добыть' ? 'дни' : 'минуты'; // без рынка книги и Recombobulator на пять вещей — не минуты
   };
   // «что осталось» у цели-предмета из сета брони: N/4 частей
   const leftOf = s => {
@@ -476,7 +486,7 @@ export function planView(ctx, opts = {}) {
   const setPart = s => {
     const ms = MILESTONES[s.forGoal || s.id];
     if (!ms?.set || !ms.items?.length) return null;
-    const ids = (mode.market && style !== 'farm' && setPick(ctx, ms, fo.price)?.ids) || setsOf(ctx, ms)[0], need = setNeeds(ctx, ids), id = need[0] || ids[0];
+    const ids = (mode.market && style !== 'farm' && setPick(ctx, ms, fo.price)?.ids) || farmSet.get(s.forGoal || s.id) || setsOf(ctx, ms)[0], need = setNeeds(ctx, ids), id = need[0] || ids[0];
     return { id, name: ctx.name(id), rest: Math.max(0, need.length - 1), pair: ids.length === 2, same: new Set(ids.map(x => x.replace(/_[A-Z]+$/, ''))).size === 1 };
   };
   /** «Зачем» у уровня Garden и Heart of the Forest — что даёт он сам: те же данные, что в гайдах */
@@ -526,8 +536,7 @@ export function planView(ctx, opts = {}) {
     const reason = (ruleLeg?.why && { why: ruleLeg.why }) || (ladderGear && reasons.find(w => !isGeneric(w))) || reasons[0], own = reason?.why;
     const hard = (a, b) => edges.some(e => e.from === a && e.to === b && e.kind !== 'opens');
     const isGear = k => !!MILESTONES[k]?.ladder; // вещь из лестниц снаряжения (gear-ladders.json)
-    const hardKids = new Set(edges.filter(e => e.from === (s.forGoal || s.id) && e.kind !== 'opens').map(e => e.to));
-    const useful = kids(s.forGoal || s.id).filter(k => hardKids.has(k)).filter(k => !sameFamily(s.forGoal || s.id, k) && !skippedIds.has(k));
+    const useful = opensOf(s.forGoal || s.id);
     const generic = isGeneric(reason);
     // аксессуар: сколько Accessory Power он даст и почём (расчёт раздела «Аксессуары») — это и есть ответ на «зачем»
     const row = isItem ? accRow.get(s.id.slice(5)) : null;
@@ -557,7 +566,7 @@ export function planView(ctx, opts = {}) {
     const lvl = /^skill:/.test(s.forGoal || s.id) ? 'Каждый уровень даёт статы и SkyBlock XP' : null;
     // «Откроет X (ещё нужно Y)»: другие невыполненные условия открываемого
     const opensTxt = (from, ids) => ids.slice(0, 3).map(k => {
-      const more = [...new Set(edges.filter(e => e.to === k && e.from !== from && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => nameOf(e.from)))].slice(0, 2);
+      const more = [...new Set(needsElse(k, from).map(nameOf))].slice(0, 2);
       return more.length ? tx`${shortName(nameOf(k))} · нужно ${more.map(shortName).join(', ')}` : nameOf(k);
     }).join(', ');
     const aheadTxt = () => { const r = ahead(); return r; };
@@ -582,7 +591,7 @@ export function planView(ctx, opts = {}) {
     // шаг советов начинается с той же строки и продолжает её ценой («Бьёт вдвое сильнее… Цена сейчас ~800 тыс.») — он один, без повтора
     const why2 = why1 && leg?.why?.toLowerCase().startsWith(String(why1).toLowerCase()) ? leg.why : why1;
     // что ещё мешает открываемому: шаг ставим после шагов, которые ведут к этим условиям (Catacombs 28 → M3 после M1)
-    const after = !own || generic ? [...new Set(useful.flatMap(k => edges.filter(e => e.to === k && e.from !== (s.forGoal || s.id) && e.kind === 'requires' && !statusOf(ctx, e.from)?.done).map(e => e.from)))] : [];
+    const after = !own || generic ? [...new Set(useful.flatMap(k => needsElse(k, s.forGoal || s.id)))] : [];
     // «как выполнить» по шагам: шаг квеста из справочника или готовый разбор «как получить» (NPC, место, варп, цена) от того, кто его считает
     // броня Kuudra — под класс игрока: имя, картинка и «как» — его сета, а не Crimson; разбор одной части не нужен, сет собирают целиком
     const kuudra = kuudraOf(ctx, MILESTONES[s.forGoal || s.id]), part = isItem && !kuudra ? setPart(s) : null;
@@ -636,7 +645,7 @@ export function planView(ctx, opts = {}) {
     // новый аксессуар — вместе с местом под него: слоты у Jacobus продаются парами
     const item = MILESTONES[gid]?.item, own = item && slotOf(item) ? buyFor(item) : null;
     if (own != null && own + bag.next.cost > liquid) { skippedIds.add(gid); noRoom.push({ s, own }); return false; }
-    hoursOf.set(gid, f.hours);
+    hoursOf.set(gid, f.hours); if (f.set) farmSet.set(gid, f.set);
     return true;
   };
   const noRoom = [];
@@ -668,6 +677,13 @@ export function planView(ctx, opts = {}) {
   // сете дракона или выше, тому до «своего» Catacombs новая почти ничего не даст: она — после этого рубежа
   const hasSet = Object.entries(MILESTONES).some(([id, ms]) => isFightArmor(id) && !stopgapArmor(...(ms.check?.ladderTier || [])) && statusOf(ctx, id)?.done);
   const armorNow = s => isFightArmor(s.id) && buyNow(s) && !(hasSet && dungeonCata(s));
+  // уровень Catacombs, за которым всё ждёт ещё чего-то, а к нему не ведёт ни один шаг (M4 ждёт M3, а M3 пока не по силам), — после остальных
+  // шагов своей ветки
+  for (const s of main.filter(x => /^catacombs:/.test(x.id))) {
+    const opens = opensOf(s.id), led = n => { const lead = leadersOf(n); return main.some(x => x !== s && lead.has(x.forGoal || x.id)); };
+    const i = main.indexOf(s), j = main.findLastIndex(x => x.branch === s.branch);
+    if (j > i && opens.length && opens.every(k => needsElse(k, s.id).some(n => !led(n)))) { main.splice(i, 1); main.splice(j, 0, s); }
+  }
   // вещь под превращение у Malik идёт после рубежа «Catacombs N» (без него в данжах её не надеть), если этот рубеж тоже в списке
   for (const s of main.filter(x => dungeonCata(x) && !armorNow(x))) {
     const need = dungeonCata(s), i = main.indexOf(s);
@@ -764,11 +780,11 @@ export function planView(ctx, opts = {}) {
   for (let i = 0; picked.length < max && focusBranches.some(b => queue.get(b)[i]); i++) for (const b of focusBranches) { const st = queue.get(b)[i]; if (st && picked.length < max) picked.push(st); }
   const now = picked.map(decorate).map(x => ({ ...x, branchTitle: branchTitle(x.branch) }));
   {
-    const leadsTo = (from, to, d = 0) => from === to || (d < 4 && edges.some(e => e.to === to && (e.kind === 'requires' || e.kind === 'opens') && leadsTo(from, e.from, d + 1)));
     for (let i = 0; i < now.length; i++) {
       const st = now[i]; if (!st._after) continue;
+      const lead = st._after.map(leadersOf);
       let j = -1;
-      for (let k = i + 1; k < now.length; k++) if (now[k].branch === st.branch && st._after.some(a => leadsTo(now[k].forGoal || now[k].id, a))) j = k;
+      for (let k = i + 1; k < now.length; k++) if (now[k].branch === st.branch && lead.some(x => x.has(now[k].forGoal || now[k].id))) j = k;
       const { _after, ...clean } = st;
       if (j > i) { now.splice(j + 1, 0, clean); now.splice(i, 1); i--; } else now[i] = clean;
     }

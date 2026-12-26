@@ -28,7 +28,6 @@
  "Улучшения уже имеющихся вещей почти всегда дешевле, чем следующий сет, а прибавка к урону и защите заметная.{0}": "Upgrading what you already have is almost always cheaper than the next set, and the damage and defense gain is noticeable.{0}",
  " Всего ~{0}.": " Total ~{0}.",
  "Больше урона и защиты без смены сета": "More damage and defense without changing the set",
- "Заполни пустые слоты экипировки: {0} из 4": "Fill the empty equipment slots: {0} of 4",
  "Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.": "Necklace, cloak, belt and gloves give stats just like armor. An empty slot means lost stats.",
  "Ранний вариант: экипировка из Rift и Dojo (Black Belt), Crimson Isle — Molten-экипировка из Kuudra": "Early option: equipment from the Rift and the Dojo (Black Belt); on the Crimson Isle — Molten equipment from Kuudra",
  "Для данжей стандарт — Molten-сет или его улучшения с атрибутами": "For dungeons the standard is the Molten set or its upgrades with attributes",
@@ -189,5 +188,6 @@
  "Выковать в Forge: {0} — материалы ~{1}, {2} на каждую вещь": "Forge: {0} — materials ~{1}, {2} per item",
  "Выковать в Forge: {0} — материалы ~{1}, {2}": "Forge: {0} — materials ~{1}, {2}",
  "; готовые на Auction House ~{0}": "; ready-made on the Auction House ~{0}",
- "; готовая на Auction House ~{0}": "; ready-made on the Auction House ~{0}"
+ "; готовая на Auction House ~{0}": "; ready-made on the Auction House ~{0}",
+ "Заполни {0} {1} экипировки": "Fill {0} {1} in your equipment"
 }

@@ -2017,7 +2017,7 @@ export function equipmentRules(ctx, add) {
   const ways = [...byMob].map(([from, names]) => tx`${names.join(', ')}${from ? tx` — ${from}${names.length > 1 ? ' на каждую' : ''}` : ''}`);
   add({
     id: 'gear-equipment', cat: 'Снаряжение', priority: buy.length ? 70 : 52, effort: buy.length ? 'минуты, нужны монеты' : 'часы',
-    title: ru`Заполни пустые слоты экипировки: ${none.length} из 4`,
+    title: ru`Заполни ${none.length} ${plural(none.length, 'пустой слот', 'пустых слота', 'пустых слотов')} экипировки`,
     why: 'Ожерелье, плащ, пояс и перчатки дают статы так же, как броня. Пустой слот — потерянные характеристики.',
     how: [
       ...(buy.length ? ['Для боя купи Molten на Auction House: каждая часть даёт Strength, Health и Defense']

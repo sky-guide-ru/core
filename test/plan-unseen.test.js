@@ -51,7 +51,7 @@ test('Garden: уровень не пришёл, а Copper есть — Garden о
 test('что делается за минуты — первым в своей ветке: powder в перки, пустые слоты Equipment по карману', () => {
   const m = base('mid'), legacy = [
     { id: 'hotm-powder', cat: 'Mining', title: 'Вложи powder в перки HotM: ~1 000 000', why: 'Пока powder лежит, он ничего не даёт', effort: 'минуты' },
-    { id: 'gear-equipment', cat: 'Снаряжение', title: 'Заполни пустые слоты экипировки: 4 из 4', why: 'Статы так же, как у брони', effort: 'минуты', cost: 4e6 },
+    { id: 'gear-equipment', cat: 'Снаряжение', title: 'Заполни 4 пустых слота экипировки', why: 'Статы так же, как у брони', effort: 'минуты', cost: 4e6 },
   ];
   const lane = (focus, branch, liquid) => { m.purse = liquid; m.personalBank = 0; m.bank = null; return planView(ctxOf(m), { focus, max: 200, legacy }).now.filter(s => s.branch === branch).map(s => s.id); };
   assert.equal(lane('mining', 'mining', 5e6)[0], 'feature:hotm_powder');
