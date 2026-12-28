@@ -475,6 +475,7 @@
  "MEGALODON;0": {
   "stage": "mid",
   "hours": 130,
+  "how": "падает с Great White Shark (Fishing 24, Fishing Festival; 2,5%)",
   "$src": "те же расчёт и вики, что у MEGALODON;3: Common — 2,5% с Great White Shark, а он лишь 2,01% улова Shark, которые сами 15% улова в Fishing Festival; ≈ 13 300 существ, по 100 в час. Общее правило дропа считало 4 ч (2,5% с улова Legendary), и столько же получали Uncommon и Rare у Kat"
  },
  "MEGALODON;3": {

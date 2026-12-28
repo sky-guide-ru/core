@@ -49,18 +49,13 @@ test('dropCopyLines: своя пустая строка в начале опис
   assert.deepEqual(dropCopyLines(['', '§7Full Set Bonus: Follower', '', '§7Hunter: §c[ADMIN] Nick', '', '§8Edition #1', '', R]), ['', '§7Full Set Bonus: Follower', '', R]);
 });
 
-test('разбор NEU: Crag вместо Kuudra Gatekeeper и его место по вики, описание без ника', () => {
+test('разбор NEU: описание письма Dean без ника', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'neu-'));
   try {
     fs.mkdirSync(path.join(dir, 'items')); fs.mkdirSync(path.join(dir, 'constants'));
     const put = j => fs.writeFileSync(path.join(dir, 'items', `${j.internalname}.json`), JSON.stringify(j));
-    put({ internalname: 'KUUDRA_GATEKEEPER_NPC', displayname: '§9Kuudra Gatekeeper (NPC)', itemid: 'minecraft:skull', lore: [''], island: 'crimson_isle', x: -371, y: 114, z: -1038 });
     put({ internalname: 'DEAN_LETTER_OF_RECOMMENDATION', displayname: '§9Letter of Recommendation', itemid: 'minecraft:paper', lore: ['§7A letter of recommendation from', '§7Dean advocating for §bNick', '§b§7to join the §5Mage §7faction!', '', '§9§lRARE'] });
-    const { items } = loadNeuDir(dir), crag = items.get('KUUDRA_GATEKEEPER_NPC');
-    // вики Crag, History: переименован 4.11.2025 и перенесён с -1037.5 на -1042
-    assert.equal(crag.name, 'Crag (NPC)');
-    assert.equal(crag.rawName, '§9Crag (NPC)');
-    assert.deepEqual([crag.x, crag.y, crag.z], [-371, 114, -1042]);
+    const { items } = loadNeuDir(dir);
     assert.ok(!items.get('DEAN_LETTER_OF_RECOMMENDATION').lore.join(' ').includes('Nick'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

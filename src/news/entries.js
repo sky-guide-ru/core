@@ -16,8 +16,8 @@ export const NEWS = [
   {
     id: '2026-12-28-wiki-ways', date: '2026-12-28', kind: 'fix', title: '«Где взять» в вики точнее',
     items: [
-      'У Megalodon Uncommon и Rare в [вики](wiki) указано, где взять: шаги Kat за Shark Tooth и монеты.',
-      'Товары Vargul и Tyashoi Alchemist помечены: продаются только во время Great Spook.',
+      'Товары Vargul, Oringo, Fear Mongerer и других NPC в [вики](wiki) — с пометкой, когда их купить.',
+      'Megalodon Uncommon и Rare: путь через Kat за Shark Tooth и монеты.',
     ],
   },
   {

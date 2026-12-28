@@ -7,6 +7,7 @@ import { KUUDRA_TIERS as KUUDRA_TIER_FACTS } from '../catalog/armor.js';
 import { ISLANDS, islandName } from '../lib/live-status.js';
 import { ru, both } from '../../i18n/msg.js';
 import { obtainRu } from '../catalog/obtain-text.js';
+import { onlyIn } from '../catalog/modes.js';
 import fs from 'node:fs';
 
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, boss_collection: 6.5, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
@@ -289,6 +290,10 @@ export function waysFor(id, cat) {
     else if (s.kind === 'npc_shop') Object.assign(w, { coins: s.coins || 0, npc }, npcSpot(cat, by));
     else if (s.kind === 'trade') Object.assign(w, { npc }, npcSpot(cat, by));
     else if (s.kind === 'kat') Object.assign(w, { coins: s.coins || 0, duration: s.duration || 0 });
+    // NPC торгует не всегда (справочник: event у NPC или у вещи → where 'event:…' и condition, catalog/shops.js offerTerms) — когда, как на карточке вещи
+    if ((s.kind === 'npc_shop' || s.kind === 'trade') && s.by && /^event:/.test(s.where || '')) w.notes = [ru`Продаёт не всегда: ${s.condition || onlyIn(s.where.slice(6))}.`];
+    // обмен жителя Stranded, которого нет в таблице обменов вики, а есть в её истории (feature-facts villagerTrades was): цена — со строки вещи, которую он заменил
+    if (s.kind === 'trade' && !s.by && s.was) w.notes = [ru`Только на Stranded, у жителя (Villager) своего острова. Цена — со старой строки вики, где этот обмен давал ${itemRef(cat, s.was).name}: проверь в меню обменов.`];
     else if (['lore', 'event', 'found', 'fishing'].includes(s.kind)) {
       Object.assign(w, { where: s.where || null, place: placeName(cat, s.where), zone: s.zone || null, chance: s.chance ?? null });
       // «lava», «water», «any» — не место, а где плавает поплавок

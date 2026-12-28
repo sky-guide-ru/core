@@ -38,8 +38,6 @@ export const NPC_COORDS = {
   VANESSA_NPC: [-305, 76, -80],
   GUSTAVE_NPC: [-364, 89, 44],
   ADVENTURER_SAUL_NPC: [-55, 119, -4],
-  // Crimson Isle, Forgotten Skull: Crag (в NEU — Kuudra Gatekeeper) перенесён 4.11.2025 (вики Crag, History)
-  KUUDRA_GATEKEEPER_NPC: [-371, 114, -1042],
 };
 
 // Ивенты «Year of the …»: раз в 12 лет SkyBlock, длятся весь год (≈ 5 суток). first — год SkyBlock первого раза.
@@ -52,7 +50,6 @@ const YEARLY = {
 const yearly = key => ({ yearly: key, short: tx`только в ${YEARLY[key].name}`, text: tx`Стоит в Hub только в ${YEARLY[key].name}: этот ивент идёт целый год SkyBlock (≈ 5 суток) раз в 12 лет SkyBlock (≈ 62 дня).` });
 const carnival = { short: 'только во время Carnival', text: 'Стоит только во время Carnival — пока мэр Foxy.' };
 const cult = { text: 'Появляется только на собраниях Cult of the Fallen Star в Dwarven Mines.' };
-const spook = { short: 'только в октябре', text: 'Стоит только во время The Great Spook — в реальном октябре.' };
 const bingo = { short: 'только в дни Bingo', text: 'Стоит только во время Bingo — первые 7 дней каждого месяца.' };
 
 export const NPC_EVENTS = {
@@ -66,8 +63,7 @@ export const NPC_EVENTS = {
   CARNIVAL_FISHERMAN_NPC: carnival, CARNIVAL_PIRATEMAN_NPC: carnival, CHANTELLE_NPC: carnival,
   FEAST_BAKER_SCOTT_NPC: { short: 'только в Grand Feast', text: 'Стоит только во время Grand Feast — пока у власти Finnegan с этим перком.' },
   FEAST_CHEF_TED_NPC: { text: 'Стоит только во время ивента Harvest Feast.' },
-  TYASHOI_ALCHEMIST_NPC: spook,
-  VARGUL_NPC: spook,
+  // Vargul и Tyashoi Alchemist (Great Spook) — в справочнике (catalog/data/npc-facts.json event): он главнее этой таблицы
   BRARNAS_NPC: cult, DALIR_NPC: cult, THONDIN_NPC: cult,
   GREGORY_NPC: { text: 'Появляется только во время боя с Ender Dragon в Dragon\'s Nest (и у Jerry Pond, когда поймали Reindrake).' },
   LUDLETH_NPC: { text: 'Появляется в Hub только после его заказа в Garden: нужен Garden 15 и 100 разных посетителей.' },

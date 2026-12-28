@@ -2,7 +2,7 @@
 // и NPC, которых перенесли при перестройке Hub, а в NEU они ещё на старом месте
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildObtainGuide } from '../src/analysis/obtain.js';
+import { buildObtainGuide, npcWhen } from '../src/analysis/obtain.js';
 import { npcEvent, yearlyStatus, NPC_COORDS, fixNpcCoords } from '../src/lib/npc-fixes.js';
 import { sbStart } from '../src/calendar/time.js';
 
@@ -63,4 +63,17 @@ test('NPC, перенесённые при перестройке Hub, беру�
   assert.deepEqual(fixNpcCoords({ id: 'LUDLETH_NPC', x: 14, y: 76, z: -212 }), { id: 'LUDLETH_NPC', x: 81, y: 59, z: -113 });
   assert.deepEqual(fixNpcCoords({ id: 'KAT_NPC', x: 10, y: 72, z: -54 }), { id: 'KAT_NPC', x: 10, y: 72, z: -54 });
   for (const c of Object.values(NPC_COORDS)) assert.ok(c.length === 3 && c.every(Number.isInteger));
+});
+
+test('Vargul и Tyashoi Alchemist: когда торгуют — по справочнику (npc-facts), а не «в октябре» из описания NEU', () => {
+  // в NEU: «Only appears during The Great Spook in October.», а в 2026 Great Spook шёл с 14 октября по 2 ноября (вики Great_Spook)
+  const lore = ['§7Only appears during The Great Spook', '§7in October.'];
+  const its = new Map(['VARGUL_NPC', 'TYASHOI_ALCHEMIST_NPC'].map(id => [id, { id, name: `${id} (NPC)`, lore, recipes: [] }]));
+  for (const npc of its.keys()) {
+    const w = npcWhen(npc, { items: its, now: NOW });
+    assert.equal(w.text, 'Продаёт не всегда: только в Great Spook (раз в год около Хэллоуина, две–три недели).', npc);
+    assert.equal(w.short, 'только в Great Spook', npc);
+    // Great Spook в календаре сайта нет: «сейчас продаёт» и «через N дн.» не обещаем
+    assert.equal(w.active, undefined, npc);
+  }
 });

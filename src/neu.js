@@ -7,7 +7,6 @@ import { stripColor } from './nbt.js';
 import { englishName } from './names.js';
 import { fixNpcCoords } from './lib/npc-fixes.js';
 import { patchTalismanUpgrades } from './lib/acc-upgrades.js';
-import { npcRename } from './catalog/neu-fixes.js';
 
 const ZIP_URL = 'https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/archive/refs/heads/master.zip';
 const RAW = 'https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/';
@@ -23,15 +22,7 @@ export const neu = {
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY SPECIAL', 'ULTIMATE', 'ADMIN'];
 
 function parseItem(j) {
-  return fixNpcName(fixNpcCoords(parseItemRaw(j)));
-}
-
-/** NPC переименовали, а NEU держит старое имя (catalog/neu-fixes.js npcRename): «Kuudra Gatekeeper (NPC)» → «Crag (NPC)» */
-function fixNpcName(it) {
-  const now = it?.id && npcRename(it.id);
-  if (!now) return it;
-  const was = it.name.replace(/ \(NPC\)$/, '');
-  return { ...it, name: it.name.replace(was, now), rawName: String(it.rawName || '').replace(was, now) };
+  return fixNpcCoords(parseItemRaw(j));
 }
 
 // Строки одной копии вещи, а не самой вещи: NEU снимал описание с чьей-то копии — кто нашёл, купил, получил или подарил, номер копии,

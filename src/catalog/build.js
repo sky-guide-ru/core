@@ -190,7 +190,8 @@ export function applyVillagerTrades(src, resolve = id => id, vt = FEATURE_FACTS.
   const of = id => (/^[A-Z]/.test(id) ? vt[id] : null);
   // wikiRarity — спорная редкость: вики пишет другую, чем NEU (Parrot, Turtle, Jellyfish Pet); обмен остаётся как в NEU, игроку — оговорка
   // first — обмен наверняка есть у первого вылеченного жителя (Desert Island); прочие бывают не у каждого жителя
-  const extra = f => ({ ...(f.wikiRarity ? { wikiRarity: f.wikiRarity } : {}), ...(f.first ? { first: true } : {}) });
+  // was — обмена нет в таблице вики, а в её истории он заменил вещь was (Festive Sinker вместо Winter Rod): цена и уровень — с той строки, игроку оговорка
+  const extra = f => ({ ...(f.wikiRarity ? { wikiRarity: f.wikiRarity } : {}), ...(f.first ? { first: true } : {}), ...(f.was ? { was: f.was } : {}) });
   for (const s of src) if (s.kind === 'trade' && !s.by) { const f = of(resolve(s.output) || s.output); if (f) Object.assign(s, { level: f.level, inputs: f.inputs.map(i => ({ ...i })), ...extra(f) }); }
   for (const [out, f] of Object.entries(vt)) if (of(out) && !src.some(s => s.kind === 'trade' && !s.by && (resolve(s.output) || s.output) === out))
     src.push({ kind: 'trade', output: out, count: 1, inputs: f.inputs.map(i => ({ ...i })), modes: ['island'], level: f.level, ...extra(f), src: vt.src, from: 'wiki' });

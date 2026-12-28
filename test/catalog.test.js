@@ -5,6 +5,8 @@ import { reqOf, obtainmentOf, fromHypixel } from '../src/catalog/sources/hypixel
 import { familyRank } from '../src/catalog/nodes/upgrades.js';
 import { onlyIn, sourceOpen } from '../src/catalog/modes.js';
 import { doubtful } from '../src/catalog/modes.js';
+import { waysFor } from '../src/wiki/ways.js';
+import { obtainHint } from '../src/lib/npc-shop.js';
 
 // Мини-выборка в форме настоящих данных: Hypixel items/collections/skills, NEU (как src/neu.js parseItem), SkyHanni
 const hypixel = {
@@ -645,7 +647,7 @@ test('питомцы 0.28 и мобы вики под именем NEU: убра
   assert.ok(!c.nodes['mob:WIKI_WETWING']);
 });
 
-test('разбор очереди 28.12 по вики: Megalodon у Kat по шагу, Vargul и Tyashoi Alchemist только в Great Spook, NPC событий на Stranded, Crag', () => {
+test('разбор очереди 28.12 по вики: Megalodon у Kat по шагу, Vargul и Tyashoi Alchemist только в Great Spook, NPC событий на Stranded, Festive Sinker у жителя, Crag', () => {
   const pet = (r, rarity) => neuItem(`MEGALODON;${r}`, 'Megalodon', { rarity });
   const n = { items: new Map([
     pet(0, 'COMMON'), pet(1, 'UNCOMMON'), pet(2, 'RARE'), pet(3, 'EPIC'),
@@ -657,7 +659,9 @@ test('разбор очереди 28.12 по вики: Megalodon у Kat по ш�
     neuItem('TYASHOI_ALCHEMIST_NPC', 'Tyashoi Alchemist', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'GREAT_SPOOK_SWORD', cost: ['DARK_CANDY:1'] }] }),
     neuItem('FROZEN_ALEX_NPC', 'Frozen Alex', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'ICE_HUNK', cost: ['WHITE_GIFT:1'] }] }),
     neuItem('EINARY_NPC', 'Einary', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'RED_GIFT', cost: ['WHITE_GIFT:1'] }] }),
-    neuItem('KUUDRA_GATEKEEPER_NPC', 'Kuudra Gatekeeper', { island: 'crimson_isle', x: 1, y: 2, z: 3 }),
+    neuItem('FESTIVE_SINKER', 'Festive Sinker'), neuItem('WINTER_ROD', 'Winter Rod'), neuItem('ENCHANTED_EMERALD', 'Enchanted Emerald'),
+    neuItem('SHERRY_NPC', 'Sherry', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'FESTIVE_SINKER', cost: ['SKYBLOCK_COIN:40000'] }] }),
+    neuItem('SPONGE', 'Sponge'), neuItem('FISH_MERCHANT_NPC', 'Fish Merchant', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'SPONGE', cost: ['SKYBLOCK_COIN:40'] }] }),
   ]) };
   const h = { items: [{ id: 'KUUDRA_FOLLOWER_RELIC', name: 'Kuudra Follower Relic', category: 'ACCESSORY', tier: 'LEGENDARY' }],
     skills: { skills: { TAMING: { levels: [1, 5, 10, 20, 25].map(level => ({ level, unlocks: [] })) } } } };
@@ -673,7 +677,7 @@ test('разбор очереди 28.12 по вики: Megalodon у Kat по ш�
   // Epic → Legendary есть в NEU: шаг вики его не дублирует
   assert.deepEqual(kat('MEGALODON;4').map(s => [s.from, s.inputs.map(i => i.id).join()]), [['neu', 'MEGALODON;3,GREAT_WHITE_SHARK_TOOTH']]);
   // часы Common — по оценке вики (stage-facts, как у Epic): ~130 ч, а не 4 ч общего правила дропа; Uncommon и Rare у Kat считаются от неё
-  assert.deepEqual([c.items['MEGALODON;0'].labels.path.how, c.items['MEGALODON;0'].labels.path.hours], ['fact', 130]);
+  assert.deepEqual([c.items['MEGALODON;0'].labels.path.how, c.items['MEGALODON;0'].labels.path.hours, c.items['MEGALODON;0'].labels.path.why], ['fact', 130, ['падает с Great White Shark (Fishing 24, Fishing Festival; 2,5%)', '~130 ч']]);
   // у Epic остаётся сверенный путь целиком (stage-facts also): Common с Great White Shark и шаги Kat
   assert.match(c.sources['obtainment:MEGALODON;3']?.text || '', /^Common падает с Great White Shark/);
   // Vargul и Tyashoi Alchemist торгуют только во время Great Spook (вики Great_Spook, Vargul_the_Unearthed, Tyashoi_Alchemist)
@@ -689,8 +693,22 @@ test('разбор очереди 28.12 по вики: Megalodon у Kat по ш�
     assert.equal(sourceOpen(shop(id), c, 'island'), stranded, id);
     assert.equal(sourceOpen(shop(id), c, 'normal'), true, id);
   }
-  // Kuudra Gatekeeper с ноября 2025 — Crag (вики Crag, History): имя ставит разбор NEU (test/neu-copy-lines.test.js), справочник знает новое
-  assert.equal(c.nodes['npc:KUUDRA_GATEKEEPER_NPC'].renamed, 'Crag');
+  // «Где взять» в вики говорит, когда NPC торгует, — тем же условием, что справочник; у обычного способа пометки нет
+  const way = (id, kind) => waysFor(id, c).find(w => w.kind === kind);
+  assert.deepEqual(way('SCARE_FRAGMENT', 'npc_shop').notes, ['Продаёт не всегда: только в Great Spook (раз в год около Хэллоуина, две–три недели).']);
+  assert.match(way('RED_GIFT', 'npc_shop').notes[0], /^Продаёт не всегда: только пока открыт Jerry's Workshop/);
+  assert.equal(way('MEGALODON;1', 'kat').notes, undefined);
+  assert.equal(way('SPONGE', 'npc_shop').notes, undefined);
+  // Festive Sinker: Sherry на Stranded не позвать (Winter Island закрыт), а жители по истории вики дают его вместо Winter Rod —
+  // способ есть, цена со строки Winter Rod, и это сказано (feature-facts villagerTrades was)
+  const tr = Object.values(c.sources).find(s => s.kind === 'trade' && s.output === 'FESTIVE_SINKER');
+  assert.deepEqual([tr.level, tr.was, tr.modes, tr.inputs], [3, 'WINTER_ROD', ['island'], [{ id: 'ENCHANTED_EMERALD', count: 5 }]]);
+  assert.deepEqual(sourcesFor('FESTIVE_SINKER', c, 'island').sources.map(s => s.kind), ['trade']);
+  assert.deepEqual(sourcesFor('FESTIVE_SINKER', c, 'normal').sources.map(s => s.kind), ['npc_shop']);
+  assert.match(way('FESTIVE_SINKER', 'trade').notes[0], /^Только на Stranded, у жителя \(Villager\) своего острова\. Цена — со старой строки вики, где этот обмен давал Winter Rod: проверь в меню обменов\.$/);
+  assert.equal(obtainHint(n.items, 'FESTIVE_SINKER', { gameMode: 'island', cat: c }).text,
+    'обменять у жителя (Villager) своего острова: Enchanted Emerald ×5 (бывает не у каждого жителя, с 3-го уровня); цена — со старой строки вики (там Winter Rod), проверь в меню обменов');
+  // Kuudra Gatekeeper с ноября 2025 — Crag (вики Crag, History); в NEU есть и сам Crag (CRAG_NPC), старую запись не трогаем
   assert.match(c.sources['obtainment:KUUDRA_FOLLOWER_RELIC']?.text || '', /^Crag \(раньше Kuudra Gatekeeper\) поднимает Kuudra Follower Artifact/);
 });
 
