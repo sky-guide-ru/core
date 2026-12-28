@@ -29,6 +29,7 @@ test('очередь для карточки: с текущего дня, все
     const now = sbStart(488, 11, day) + 7 * 60_000, v = kingsView('KING_TALISMAN', now);
     assert.equal(v.start, sbStart(488, 11, day));
     assert.equal(v.step, DAY);
+    assert.deepEqual(v.rebuy, { npc: 'Rusty', coins: 500000 });
     assert.equal(+v.order[0], kingAt(now));
     assert.equal(+v.order[40], kingAt(now + 40 * DAY));
     assert.equal(new Set(v.order.slice(0, 11)).size, 7);

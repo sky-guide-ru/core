@@ -12,10 +12,10 @@ export const kingAt = (now = Date.now()) => (KINGS.firstOfMonth + sbDate(now).da
 
 /**
  * Очередь королей для карточки вещи, которую дают за разговор со всеми семью (KINGS.reward), иначе null.
- * start — начало текущего дня SkyBlock, step — сколько король правит (мс), order — номера в names подряд, день за днём.
+ * rebuy — у кого и за сколько купить снова, если вещь уже была. start — начало текущего дня SkyBlock, step — сколько король правит (мс), order — номера в names подряд, день за днём.
  */
 export function kingsView(id, now = Date.now()) {
   if (id !== KINGS.reward) return null;
   const start = EPOCH + Math.floor((now - EPOCH) / DAY) * DAY;
-  return { names: KINGS.names, start, step: DAY, order: Array.from({ length: AHEAD }, (_, i) => kingAt(start + i * DAY)).join('') };
+  return { names: KINGS.names, rebuy: KINGS.rebuy, start, step: DAY, order: Array.from({ length: AHEAD }, (_, i) => kingAt(start + i * DAY)).join('') };
 }

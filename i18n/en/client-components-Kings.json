@@ -5,11 +5,13 @@
  "через {0}, в {1}": "in {0}, at {1}",
  "Осталось поговорить: {0} из {1}": "Left to talk to: {0} of {1}",
  "Отмечены все семь королей": "All seven Kings ticked",
- "Сейчас король — {0}, ещё {1}.": "The King now is {0}, {1} left.",
- "Сейчас король — {0}, с ним разговора ещё не было. Осталось {1}.": "The King now is {0}, and you have not spoken to him yet. {1} left.",
- "Сейчас король — {0}, он уже отмечен. Ближайший нужный — {1}, {2}.": "The King now is {0}, already ticked. The next one you need is {1}, {2}.",
- "King Talisman приходит в инвентарь сам. Его нет — значит, один из разговоров не засчитан: королём тогда был уже другой.": "The King Talisman lands in your inventory by itself. If it is not there, one of the talks did not count: someone else was already King.",
+ "Сейчас король — {0}, ещё {1}.": "The current King is {0}, {1} left.",
+ "Сейчас король — {0}, с ним разговора ещё не было. Осталось {1}.": "The current King is {0}, and you have not spoken to him yet. {1} left.",
+ "Сейчас король — {0}, он уже отмечен. Ближайший нужный — {1}, {2}.": "The current King is {0}, already ticked. The next one you need is {1}, {2}.",
+ "King Talisman приходит в инвентарь сам. Не пришёл — проверь отметки. Уже был и пропал — {0} продаёт его снова за {1} монет.": "The King Talisman lands in your inventory by itself. If it did not, check your ticks. If you had it and lost it, {0} sells it again for {1} coins.",
  "Отметить, с кем уже был разговор, можно в своём профиле.": "You can tick the Kings you have spoken to in your own profile.",
- "Hypixel не сообщает, с кем из королей был разговор, поэтому отметки ставятся вручную. Не помнишь — поговори с нынешним: о новом короле игра напишет в чат, сколько их уже.": "Hypixel does not tell which Kings you have spoken to, so tick them yourself. Not sure? Talk to the current one: for a new King the game says in chat how many you have met.",
- "Снять отметки": "Clear ticks"
+ "Hypixel не сообщает, с кем из королей был разговор, поэтому отметки ставятся вручную. Не помнишь, с кем уже был? Поговори с нынешним и отметь его: если он новый, игра напишет в чат, сколько королей уже есть.": "Hypixel does not tell which Kings you have spoken to, so tick them yourself. Not sure? Talk to the current one and tick him: if he is new, the game says in chat how many Kings you have met.",
+ "Снять отметки": "Clear ticks",
+ "Расписание устарело. Обнови страницу.": "The schedule is out of date. Refresh the page.",
+ "Inventory API выключен, поэтому не видно, есть ли уже King Talisman.": "Inventory API is off, so it is not visible whether the King Talisman is already owned."
 }
