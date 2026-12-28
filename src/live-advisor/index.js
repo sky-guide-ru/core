@@ -439,7 +439,7 @@ export function createLiveAdvisor(opts = {}) {
         const about = view ? { member: view.member, analysis: view.analysis } : { member: st.member, analysis: st.analysis };
         const check = text => auditAnswer(text, { deps, ...about });
         let r;
-        try { r = await askChat(c, { model, digest: digestG, history, question: q, handlers: h, effort: 'medium', maxToolRounds: 3, maxTokens: o.deep ? 2000 : 2500, onEvent: o.onEvent, lang: o.lang === 'en' ? 'en' : 'ru', check }); } finally { pendingAsks.delete(rec); }
+        try { r = await askChat(c, { model, digest: digestG, history, question: q, handlers: h, effort: 'medium', maxToolRounds: 3, maxTokens: 2500, onEvent: o.onEvent, lang: o.lang === 'en' ? 'en' : 'ru', check }); } finally { pendingAsks.delete(rec); }
         const ms = Date.now() - t0;
         const usd = budget.record('chat', r.usage, model, now);
         if (rec.gone) {

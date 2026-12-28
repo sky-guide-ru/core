@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve, factCard, why, nameOf } from '../src/catalog/fact.js';
+import { resolve, factCard, why, nameOf, aliasIds, confident, mechanicCard } from '../src/catalog/fact.js';
 
 // Мини-справочник в форме buildCatalog(): вещь с дропом, остров с требованиями, этаж
 const cat = {
@@ -71,4 +71,52 @@ test('why: дроп с босса, которого призывают, ведё
   assert.match(w, /призыв: 8× Summoning Eye, шанс этого варианта 4% \(рекомб-глаза поднимают шанс\)/);
   assert.match(w, /8× Summoning Eye \[SUMMONING_EYE\]/);
   assert.match(w, /с Zealot/);
+});
+
+test('resolve: частые написания этажей, Master Mode, тиров Slayer и Kuudra ведут к своему узлу', () => {
+  const c = { items: {}, sources: {}, edges: [], nodes: {
+    'floor:F0': { title: 'Entrance' }, 'floor:F7': { title: 'F7' }, 'floor:M1': { title: 'M1' }, 'floor:M3': { title: 'M3' },
+    'slayer_boss:blaze:1': { title: 'Inferno Demonlord I' }, 'slayer_boss:blaze:2': { title: 'Inferno Demonlord II' }, 'slayer_boss:wolf:4': { title: 'Sven Packmaster IV' },
+    'slayer:zombie:5': { title: 'Zombie Slayer 5' }, 'slayer_boss:zombie:5': { title: 'Revenant Horror V' },
+    'kuudra:basic': { title: 'Kuudra Basic' }, 'kuudra:infernal': { title: 'Kuudra Infernal' }, 'island:kuudra': { title: "Kuudra's Hollow" }, 'pet:KUUDRA': { title: 'KUUDRA' },
+  } };
+  const top = q => resolve(c, q)[0]?.id;
+  for (const q of ['Floor VII', 'floor 7', 'Catacombs Floor VII', 'этаж 7']) assert.equal(top(q), 'floor:F7', q);
+  assert.equal(top('floor 0'), 'floor:F0');
+  for (const q of ['Master Mode', 'Master Mode 1', 'MM1']) assert.equal(top(q), 'floor:M1', q);
+  for (const q of ['Master Mode 3', 'мастер мод 3', 'Master Mode Floor III']) assert.equal(top(q), 'floor:M3', q);
+  for (const q of ['Inferno Demonlord T2', 'Blaze Slayer tier 2', 'Blaze T2', 'Inferno Demonlord II']) assert.equal(top(q), 'slayer_boss:blaze:2', q);
+  assert.equal(top('Sven T4'), 'slayer_boss:wolf:4');
+  assert.equal(top('Revenant Horror V'), 'slayer_boss:zombie:5');
+  assert.equal(top('Zombie Slayer 5'), 'slayer:zombie:5', 'уровень слеера, а не тир босса');
+  assert.deepEqual(aliasIds(c, 'Kuudra'), ['kuudra:basic', 'island:kuudra'], 'босс, а не питомец');
+  assert.equal(top('Kuudra T5'), 'kuudra:infernal');
+  assert.equal(top('Infernal Kuudra'), 'kuudra:infernal');
+  assert.deepEqual(aliasIds(c, 'Master Mode 9'), []);
+  assert.deepEqual(aliasIds(c, 'Hot'), [], 'одно слово тира без Kuudra — не Kuudra');
+});
+
+test('confident: отвечать только при уверенном совпадении, иначе — список на выбор', () => {
+  assert.equal(confident(resolve(cat, 'floor vii'), 'floor vii').id, 'floor:F7');
+  assert.equal(confident(resolve(cat, 'Summoning Eye'), 'Summoning Eye').id, 'SUMMONING_EYE');
+  // поиск items-ru: русский запрос — да; английский — только если слова запроса начинают слова названия
+  assert.equal(confident([{ id: 'HYPERION', why: 'поиск' }], 'гиперион', cat).id, 'HYPERION');
+  assert.equal(confident([{ id: 'HYPERION', why: 'поиск' }], 'Hyperio', cat).id, 'HYPERION');
+  assert.equal(confident([{ id: 'SUMMONING_EYE', why: 'поиск' }], 'Master Mode', cat), null);
+  assert.equal(confident([{ id: 'HYPERION', why: 'название (часть)' }], 'yperi', cat), null);
+  // «все слова»: один такой узел — да, несколько — выбор
+  assert.equal(confident([{ id: 'a', why: 'все слова' }], 'x y').id, 'a');
+  assert.equal(confident([{ id: 'a', why: 'все слова' }, { id: 'b', why: 'все слова' }], 'x y'), null);
+  assert.equal(confident([], 'x'), null);
+});
+
+test('why: обрезанная цепочка говорит, что дальше есть ещё; mechanicCard не берёт случайные совпадения', () => {
+  const w = why(cat, 'HYPERION', { depth: 1 });
+  assert.match(w, /дальше цепочка не показана \(глубина 1\)/);
+  assert.doesNotMatch(why(cat, 'HYPERION'), /не показана/);
+  // одинаковые рёбра requires — одна строка
+  const dup = { ...cat, edges: [...cat.edges, { from: 'skill:combat:15', to: 'floor:F7', type: 'requires' }] };
+  assert.equal(why(dup, 'floor:F7').match(/Combat 15/g).length, 1);
+  assert.equal(mechanicCard(cat, 'Zeal'), '', 'часть названия — не карточка');
+  assert.match(mechanicCard(cat, 'the end'), /The End/);
 });

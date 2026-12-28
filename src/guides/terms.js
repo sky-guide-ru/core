@@ -14,9 +14,11 @@ import { STAT_NAMES } from '../items-ru/lib/terms.js';
 import { MAYORS, PERK_RU } from '../calendar/mayors.js';
 import { tx } from '../../i18n/msg.js';
 import { AREAS as RIFT_AREAS } from '../rift/data.js';
+import { CAP_RAISE } from '../lib/profile-mode.js';
+import NPC_FACTS from '../catalog/data/npc-facts.json' with { type: 'json' };
 
 const SKILL_RU = {
-  farming: 'Навык фермерства: растёт за урожай. После 50 кап поднимается до 60 у Anita за медали Jacob\'s Contest.',
+  farming: 'Навык фермерства: растёт за урожай. Даёт Health и Farming Fortune.',
   mining: 'Навык добычи: растёт за руды, камень и гемы. Даёт Defense и Mining Fortune.',
   combat: 'Навык боя: растёт за убийства мобов. Даёт Crit Chance и открывает многое снаряжение.',
   foraging: 'Навык рубки деревьев: даёт Strength и Foraging Fortune.',
@@ -38,7 +40,7 @@ const STAT_RU = {
   'Max Health': 'Максимальный запас здоровья.',
   'Defense': 'Снижает входящий урон. 100 Defense ≈ −50% урона.',
   'True Defense': 'Защищает от истинного урона (True Damage), который обычная Defense не режет.',
-  'Strength': 'Увеличивает урон оружием: каждые 5 Strength дают +1% урона.',
+  'Strength': 'Увеличивает урон оружием и стрелами: каждая единица Strength даёт +1% урона.',
   'Speed': 'Скорость передвижения. Обычный предел 400.',
   'Crit Chance': 'Шанс, что удар будет критическим. Больше 100% смысла нет.',
   'Crit Damage': 'Насколько сильнее бьёт критический удар. Главный стат урона вместе со Strength.',
@@ -87,7 +89,7 @@ const STAT_RU = {
   'Hearts': 'Здоровье внутри Rift.',
   'Mining Speed Boost': 'Способность кирки: на время сильно ускоряет добычу.',
   'Combat Wisdom': 'Больше опыта Combat.',
-  'Soulflow': 'Топливо для Soulflow Engine и щитов в Rift.',
+  'Soulflow': 'Запас, как мана, для способностей предметов Enderman Slayer и для Overflow Mana. Пополняется, если съесть Soulflow: её делают миньоны с Soulflow Engine.',
   'Fig Fortune': 'Больше брёвен Fig Log с каждого дерева Fig (Galatea).',
   'Mangrove Fortune': 'Больше брёвен Mangrove Log с каждого дерева Mangrove (Galatea).',
   'Helix Fortune': 'Больше добычи с деревьев Helix в Torrhus Canyon.',
@@ -137,7 +139,7 @@ const MENUS = {
   rift: { names: ['The Rift', 'Rift', 'Рифт', 'Рифте', 'Рифта'], kind: 'place', title: 'The Rift', warp: 'rift',
     text: 'Отдельное измерение через Wizard Tower в Hub. Своя валюта Motes, время пребывания (Rift Time), Enigma Souls и Vampire Slayer.' },
   accessory_bag: { names: ['Accessory Bag', 'Talisman Bag'], kind: 'mech', title: 'Accessory Bag',
-    text: 'Сумка для аксессуаров (talismans, rings, artifacts). Работают только аксессуары внутри неё; каждый даёт Accessory Power. Слоты растут с Redstone Collection и Pigman-квестами.' },
+    text: 'Сумка для аксессуаров (talismans, rings, artifacts). Работают только аксессуары внутри неё; каждый даёт Accessory Power. Слоты дают коллекция Redstone Dust, Redstone Miner, Jacobus за монеты и улучшения профиля у Elizabeth.' },
   wardrobe: { names: ['Wardrobe'], kind: 'mech', title: 'Wardrobe', text: 'Гардероб: хранит наборы брони и надевает их в один клик. Меню через SkyBlock Menu или /wardrobe.' },
   ender_chest: { names: ['Ender Chest'], kind: 'mech', title: 'Ender Chest', text: 'Личное хранилище, доступное с любого острова. Страницы докупаются за Gems.' },
   auction_house: { names: ['Auction House', 'Auction', 'аукцион', 'аукционе', 'аукциона', 'Аукцион'], kind: 'place', title: 'Auction House', warp: 'hub',
@@ -152,8 +154,8 @@ const MENUS = {
   minions: { names: ['Minions', 'Minion', 'миньоны', 'Миньоны', 'миньонов', 'миньонам'], kind: 'mech', title: 'Minions',
     text: 'Миньоны работают на твоём острове без тебя. Уникальные крафты миньонов дают больше слотов.' },
   skyblock_level: { names: ['SkyBlock Level', 'SkyBlock Levels', 'SB Level'], kind: 'mech', title: 'SkyBlock Level', text: 'Уровень SkyBlock: 100 SkyBlock XP = 1 уровень. Опыт дают задания в меню SkyBlock Leveling почти за всё.' },
-  fairy_souls: { names: ['Fairy Souls', 'Fairy Soul', 'души фей', 'Души фей', 'душ фей'], kind: 'mech', title: 'Fairy Souls',
-    text: 'Спрятанные души на островах. Каждые 5 сдаются Tia the Fairy в Wilderness (Hub) за Health, Defense, Strength и Speed.' },
+  // текст с числами из справочника (Tia the Fairy) собирает buildTerms
+  fairy_souls: { names: ['Fairy Souls', 'Fairy Soul', 'души фей', 'Души фей', 'душ фей'], kind: 'mech', title: 'Fairy Souls' },
   community_center: { names: ['Community Center', 'Elizabeth'], kind: 'place', title: 'Community Center', warp: 'hub', text: 'Магазин в Hub: Booster Cookie, Bits Shop, улучшения аккаунта, выборы мэра.' },
   bits: { names: ['Bits'], kind: 'cur', title: 'Bits', text: 'Валюта Bits: копится, пока действует Booster Cookie. Тратится у Elizabeth в Community Center.' },
   gems: { names: ['SkyBlock Gems'], kind: 'cur', title: 'SkyBlock Gems', text: 'Валюта за реальные деньги. Тратится на Booster Cookie, страницы Ender Chest и косметику.' },
@@ -169,7 +171,8 @@ const MENUS = {
     text: 'Книги улучшения: каждая даёт оружию +2 Strength и +2 Damage, броне +4 Health и +2 Defense. До 10 Hot и 5 Fuming.' },
   recomb: { names: ['Recombobulator 3000', 'Recombobulator', 'recomb'], kind: 'mech', title: 'Recombobulator 3000', text: 'Поднимает редкость предмета на ступень: больше статов и Accessory Power у аксессуаров.' },
   stars: { names: ['Dungeon Stars', 'звёзды', 'звёзд', 'Звёзды'], kind: 'mech', title: 'Звёзды предмета', text: 'Улучшение предметов данжей за Essence: каждая звезда +10% статов в данже. 5 звёзд обычные, дальше Master Stars.' },
-  attribute_shards: { names: ['Attribute Shards', 'Attribute Shard', 'Attributes'], kind: 'mech', title: 'Attributes', text: 'Атрибуты на снаряжении Kuudra и Crimson Isle. Повышаются слиянием и шардами.' },
+  attribute_shards: { names: ['Attribute Shards', 'Attribute Shard', 'Attributes'], kind: 'mech', title: 'Attributes',
+    text: 'Постоянные бонусы из Attribute Shards. Шарды дают Hunting, боссы и сундуки Kuudra и данжей; поглощение шарда (Syphon) поднимает атрибут до 10 уровня.' },
 };
 
 // Зоны внутри островов: игра называет их на табло, советы и гайды — в тексте. Зоны Рифта берутся из rift/data.js.
@@ -209,7 +212,11 @@ export function buildTerms(constants = {}) {
   for (const [k, cap] of Object.entries(caps)) {
     if (k in SKILL_NAME || !SKILL_RU[k]) continue;
     const name = k[0].toUpperCase() + k.slice(1);
-    add(tx`skill.${k}`, { names: [name, tx`${name} Skill`, tx`${name} XP`], kind: 'skill', title: name, text: tx`${SKILL_RU[k]} Максимум — ${k === 'farming' ? 60 : cap} уровень.` });
+    // Farming и Taming: сначала кап 50, настоящий максимум и как его поднять — из lib/profile-mode.js (CAP_RAISE)
+    const raise = CAP_RAISE[k];
+    const max = Math.max(cap, raise?.max || 0);
+    const text = raise ? tx`${SKILL_RU[k]} Максимум — ${max} уровень: кап ${raise.base} поднимается ${raise.how}.` : tx`${SKILL_RU[k]} Максимум — ${max} уровень.`;
+    add(tx`skill.${k}`, { names: [name, tx`${name} Skill`, tx`${name} XP`], kind: 'skill', title: name, text });
   }
 
   // Статы
@@ -229,8 +236,12 @@ export function buildTerms(constants = {}) {
     add(tx`perk.${perk}`, { names: [perk], kind: 'mech', title: perk, text: tx`Перк мэра: ${ru.toLowerCase()}. ${what}` });
   }
 
-  // Разделы и меню
-  for (const [k, e] of Object.entries(MENUS)) add(tx`menu.${k}`, e);
+  // Разделы и меню. Fairy Souls — числа из справочника (npc-facts.json → TIA_THE_FAIRY_NPC, вики Fairy_Soul)
+  const tia = NPC_FACTS.TIA_THE_FAIRY_NPC || {};
+  const fairyText = tia.fairySoulsTotal
+    ? tx`Спрятанные души на островах, всего ${tia.fairySoulsTotal}. Каждые ${tia.soulsPerExchange} сдаются Tia the Fairy в Wilderness (Hub): ${tia.skyblockXpPerExchange} SkyBlock XP за обмен, а часть обменов открывает слот Backpack.`
+    : null;
+  for (const [k, e] of Object.entries(MENUS)) add(tx`menu.${k}`, k === 'fairy_souls' ? { ...e, text: fairyText } : e);
 
   // Острова (имена, которые уже есть в меню выше, — пропускаем)
   const taken = new Set([...m.values()].flatMap(e => e.names));

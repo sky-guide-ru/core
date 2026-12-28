@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-28-hints', date: '2026-12-28', kind: 'fix', title: 'Подсказки к терминам сверены с вики',
+    items: [
+      'Strength даёт +1% урона оружием и стрелами за каждую единицу.',
+      'Fairy Souls: всего 295, каждые 5 сдаются Tia the Fairy за 10 SkyBlock XP.',
+      'Taming и Farming на [Прогрессе](skills#skills): максимум 60, кап поднимают George и Anita.',
+      'Accessory Bag, Attributes и Soulflow: откуда берутся слоты, шарды и запас.',
+    ],
+  },
+  {
     id: '2026-12-26-plan-feasible', date: '2026-12-26', kind: 'better', title: 'План: шаги по силам',
     items: [
       '[План](roadmap) проверяет, открыт ли остров, идёт ли событие, реальны ли шанс дропа и время добычи.',

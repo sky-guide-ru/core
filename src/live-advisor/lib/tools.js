@@ -5,7 +5,7 @@ import { allItems, compactItem, compareWeapons, cleanName, stripReforge, wornSta
 import { armorLoadouts, describeLoadout, dungeonLoadout, familiesLabel, SLOTS, SLOT_RU } from '../../advisor/lib/loadouts.js';
 import { tx } from '../../../i18n/msg.js';
 import { wikiItemBrief, wikiItemSearch, wikiWorldSearch, wikiWorldPage } from './wiki.js';
-import { resolve, why, nameOf, mechanicCard } from '../../catalog/fact.js';
+import { resolve, why, nameOf, mechanicCard, confident } from '../../catalog/fact.js';
 import { glossaryHits } from '../../guides/glossary.js';
 import { CLASS_GEAR, CLASS_PARTS } from '../../guides/combat/data.js';
 import { partTag } from '../../guides/dungeon-view.js';
@@ -13,6 +13,7 @@ import { ACCESSORY_POWER_FACTS, abilityScalingOf } from '../../catalog/armor.js'
 import { CLASSES } from '../../items-ru/lib/glossary.js';
 import { itemStats } from '../../calc/stats.js';
 import { abilityHit } from '../../calc/damage.js';
+import { abilitiesFromLore } from '../../catalog/sources/neu.js';
 
 /** Порядок и текст определений фиксированы: они входят в кэшируемый префикс. */
 export const TOOLS = [
@@ -229,12 +230,16 @@ export function makeToolHandlers(deps) {
     requirements({ query }) {
       const cat = catalog();
       if (!cat) return { error: 'Справочник ещё собирается, попробуй через пару минут' };
-      const hits = resolve(cat, String(query || ''), { limit: 6 });
-      if (!hits.length) return `В справочнике сайта ничего не нашлось по «${query}». Попробуй английское название из игры или wiki_search.`;
-      const id = hits[0].id;
+      const q = String(query || '').trim();
+      const hits = resolve(cat, q, { limit: 6 });
+      if (!hits.length) return `В справочнике сайта ничего не нашлось по «${q}». Попробуй английское название из игры или wiki_search.`;
+      const list = hs => hs.slice(0, 5).map(h => `${nameOf(cat, h.id)} (${h.id})`).join(', ');
+      // неуверенное совпадение («Master Mode» → Minister, «Hellion Shield» → Iron Golem) — не цепочка про чужое, а выбор
+      const hit = confident(hits, q, cat);
+      if (!hit) return `Точного совпадения с «${q}» в справочнике нет, ближайшие: ${list(hits)}. Если нужное среди них — вызови requirements с его id. Если нет — скажи игроку, что требования не проверены, и не придумывай их.`;
       const mode = member()?.gameMode;
-      const other = hits.slice(1, 4).map(h => `${nameOf(cat, h.id)} (${h.id})`).join(', ');
-      return cut(`${why(cat, id, { gameMode: mode && mode !== 'normal' ? mode : undefined, depth: 5 })}${other ? `\n\nПохожие: ${other}` : ''}`, 3000);
+      const other = list(hits.filter(h => h.id !== hit.id).slice(0, 3));
+      return cut(`${why(cat, hit.id, { gameMode: mode && mode !== 'normal' ? mode : undefined, depth: 5 })}${other ? `\n\nПохожие: ${other}` : ''}`, 3000);
     },
     class_gear({ class: asked }) {
       const m = member();
@@ -255,22 +260,34 @@ export function makeToolHandlers(deps) {
       const pw = deps.getAnalysis()?.power || {};
       const sheet = pw.dungeon || pw.world || null;
       const kinds = { archer: ['bow'], berserk: ['melee', 'hybrid'], tank: ['melee', 'hybrid'], mage: ['mage', 'hybrid'], healer: ['melee', 'hybrid', 'bow', 'mage'] }[cls];
-      const weapons = m ? compareWeapons(m, { value, catalog: cat }).weapons.filter(w => kinds.includes(w.kind)).slice(0, 6) : [];
-      const playerWeapons = weapons.map(w => {
+      // весь список: оружие мага в сравнении идёт последним и не должно отрезаться
+      const weapons = m ? compareWeapons(m, { value, catalog: cat, limit: Infinity }).weapons.filter(w => kinds.includes(w.kind)) : [];
+      const describe = w => {
         const out = { name: w.name, id: w.id, where: w.where, kind: w.role };
         if (w.estimate) out.hit = `удар ~${w.estimate.hit}, крит ~${w.estimate.crit} (оценка с надетой бронёй, без скиллов и питомца)`;
         if (w.kind === 'mage' || w.kind === 'hybrid') {
-          const ab = (cat?.items?.[w.id]?.abilities || []).find(a => a.damage && a.button === 'right');
-          const scale = ab?.scaling ?? abilityScalingOf(w.id)?.scaling ?? null;
           const own = allItems(m).find(i => i.id === w.id);
+          const right = a => a.damage && a.button === 'right';
+          const catAb = (cat?.items?.[w.id]?.abilities || []).filter(right);
+          // сначала лор вещи игрока: в нём свитки (у Hyperion без свитков способности нет вовсе), потом справочник
+          const ab = abilitiesFromLore(own?.lore || []).find(right) || catAb[0] || null;
+          const known = abilityScalingOf(w.id);
+          const scale = catAb.find(a => a.name === ab?.name)?.scaling ?? (known && (!ab || known.ability === ab.name) ? known.scaling : null);
           const ws = itemStats(own?.lore || []).dungeon;
           const int = (sheet?.intelligence || 0) + (ws.intelligence || 0), ad = (sheet?.ability_damage || 0) + (ws.ability_damage || 0);
-          if (ab && scale != null) out.ability = `${ab.name}: ${ab.damage} × (1 + Intelligence/100 × ${scale}) × (1 + Ability Damage/100) ≈ ${abilityHit(ab.damage, int, scale, ad)} при Intelligence ${int} и Ability Damage ${ad}% (без бонусов класса и Blessings)`;
-          else if (scale != null) out.ability = `${abilityScalingOf(w.id)?.ability || 'способность'}: масштаб от Intelligence ${scale}; базового урона в справочнике нет`;
-          else out.ability = 'урона способности в справочнике нет';
+          const cost = ab ? [ab.manaCost != null && `Mana Cost ${ab.manaCost}`, ab.cooldown && `Cooldown ${ab.cooldown} с`].filter(Boolean).join(', ') : '';
+          if (ab && scale != null) out.ability = `${ab.name}: ${ab.damage} × (1 + Intelligence/100 × ${scale}) × (1 + Ability Damage/100) ≈ ${abilityHit(ab.damage, int, scale, ad)} за одно применение при Intelligence ${int} и Ability Damage ${ad}% (без бонусов класса, Catacombs и Blessings)${cost ? `; ${cost}` : ''}`;
+          else if (ab) out.ability = `${ab.name}: базовый урон ${ab.damage}; масштаба от Intelligence в справочнике нет${cost ? `; ${cost}` : ''}`;
+          else if (scale != null) out.ability = `${known?.ability || 'способность'}: масштаб от Intelligence ${scale}; в лоре вещи игрока способности с уроном нет`;
+          else out.ability = 'урона способности нет ни в лоре вещи, ни в справочнике';
         }
         return out;
-      });
+      };
+      // магу гибриды (Giant's Sword, Midas Staff) — отдельно: это меч, а способность бьёт раз в Cooldown
+      const main = cls === 'mage' ? weapons.filter(w => w.kind === 'mage') : weapons;
+      const side = cls === 'mage' ? weapons.filter(w => w.kind === 'hybrid') : [];
+      const playerWeapons = main.slice(0, 6).map(describe);
+      const hybridWeapons = side.slice(0, 4).map(describe);
       return {
         player,
         class: CLASSES[cls],
@@ -286,12 +303,13 @@ export function makeToolHandlers(deps) {
           note: 'Совет гайдов вики, а не требование игры. Accessory Power до июля 2026 называлась Magical Power.',
         },
         damage: {
-          hit: 'Удар: (5 + Damage оружия) × (1 + Strength/100) × (1 + 0,04 × уровень Combat до 50 + чары + проценты брони и питомца); крит × (1 + Crit Damage/100)',
+          hit: 'Удар: (5 + Damage оружия) × (1 + Strength/100) × (1 + 0,04 × уровень Combat до 50 + 0,01 за каждый уровень Combat выше 50 + чары + проценты брони и питомца); крит × (1 + Crit Damage/100)',
           bow: 'Стрела: та же формула со статами лука; сайт считает одну стрелу за выстрел; лор вроде «Divides your Crit Chance by 4» делит шанс крита',
           ability: 'Способность: база × (1 + Intelligence/100 × масштаб способности) × (1 + Ability Damage/100); Strength и Crit Damage в эту формулу не входят, Ferocity к магии не применяется',
         },
         stats: sheet ? { where: pw.dungeon ? 'в Dungeons' : 'вне Dungeons', strength: sheet.strength, critDamage: sheet.crit_damage, critChance: sheet.crit_chance, intelligence: sheet.intelligence, abilityDamage: sheet.ability_damage, health: sheet.health, defense: sheet.defense, note: 'примерно, без оружия, зелий и баффов' } : undefined,
         playerWeapons,
+        ...(hybridWeapons.length ? { hybridWeapons, hybridNote: 'Ближний бой со способностью: урон способности — за одно применение, между ними смотри Cooldown и Mana Cost. Сравнивать с оружием мага напрямую нельзя.' } : {}),
         source: 'Справочник сайта: оружие и броня классов по гайдам классов вики (как в гайде Dungeons → «Классы»); формулы урона — вики Damage Calculation.',
       };
     },

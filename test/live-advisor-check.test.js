@@ -80,14 +80,91 @@ test('проверка ответа: статы предмета сверяют�
   assert.match(r[0].why, /Intelligence 50/);
   assert.match(r[2].why, /нет Damage/);
   // верные статы, проценты за уровень и прибавки от перековки — чисто
-  const ok = '[[MIDAS_STAFF|Midas Staff]] — +130 Damage, +150 Strength, +50 Intelligence. [[TERMINATOR|Terminator]]: +250% Crit Damage, +40% Attack Speed. [[HYPERION|Hyperion]] с перековкой Heroic даёт ещё +40 Crit Damage.';
+  const ok = '[[MIDAS_STAFF|Midas Staff]] — +130 Damage, +150 Strength, +50 Intelligence. [[TERMINATOR|Terminator]]: +250% Crit Damage, +40% Attack Speed. [[HYPERION|Hyperion]] с перековкой Heroic даёт ещё +40 Strength.';
   assert.deepEqual(auditAnswer(ok, { deps }), []);
+  // завышенные статы: в полтора раза больше лора — уже ошибка (раньше пропускалось до трёх раз)
+  assert.deepEqual(texts(auditAnswer('[[TERMINATOR|Terminator]]: +500 Damage и +100 Strength.', { deps })), ['Terminator: 500 Damage', 'Terminator: 100 Strength']);
+  assert.deepEqual(texts(auditAnswer("[[POWER_WITHER_CHESTPLATE|Necron's Chestplate]] — +100 Strength, +90 Crit Damage.", { deps })), ["Necron's Chestplate: 100 Strength", "Necron's Chestplate: 90 Crit Damage"]);
+});
+
+// Справочник в миниатюре для проверки: перековка с её статами по редкостям, вещь с требованием Slayer, узлы мобов
+const checkCat = {
+  items: {
+    JUJU_SHORTBOW: { id: 'JUJU_SHORTBOW', name: 'Juju Shortbow', requires: [{ type: 'slayer', node: 'slayer:enderman:5', text: 'Enderman Slayer 5' }] },
+    TERMINATOR: { id: 'TERMINATOR', name: 'Terminator', requires: [{ type: 'slayer', node: 'slayer:enderman:7', text: 'Enderman Slayer 7' }] },
+  },
+  nodes: {
+    'reforge:heroic': { id: 'reforge:heroic', kind: 'reforge', title: 'Heroic', stats: { EPIC: { strength: 32, attack_speed: 3, intelligence: 80 }, LEGENDARY: { strength: 40, attack_speed: 5, intelligence: 100 } } },
+    'reforge:fabled': { id: 'reforge:fabled', kind: 'reforge', title: 'Fabled', stats: { LEGENDARY: { strength: 60, crit_damage: 35 } } },
+    'slayer:enderman:5': { id: 'slayer:enderman:5', kind: 'slayer_level', title: 'Enderman Slayer 5' },
+    'slayer:enderman:7': { id: 'slayer:enderman:7', kind: 'slayer_level', title: 'Enderman Slayer 7' },
+    'mob:ZEALOT': { id: 'mob:ZEALOT', kind: 'mob', title: 'Zealot' },
+  },
+  edges: [],
+};
+neu.set('JUJU_SHORTBOW', { name: '§5Juju Shortbow', lore: ['§7Damage: §c+310', '§7Strength: §c+40', '§7Crit Chance: §c+10%', '§7Crit Damage: §c+110%', '', '§5§lEPIC BOW'] });
+neu.set('HOT_TERROR_CHESTPLATE', { name: '§6Hot Terror Chestplate', lore: ['§7Health: §a+150', '§7Defense: §a+130', '', '§6§lLEGENDARY CHESTPLATE'] });
+
+test('проверка ответа: верное не помечается — прибавки, улучшения, цели, остаток, сеты, Power', () => {
+  const member = ownercatMember(); // Combat 47, Catacombs 27, Mage 15, Revenant 8/9, HotM 10, Fairy Souls 245
+  const ctx = { deps: { ...deps, catalog: () => checkCat }, member, analysis: { museum: { status: 'none' } } };
+  const clean = [
+    // прибавка и сравнение — не стат самой вещи
+    '[[HYPERION|Hyperion]] даёт на +50 Strength больше, чем Valkyrie.',
+    '[[MIDAS_STAFF|Midas Staff]] с 10 HPB: +20 Strength и +20 Damage сверху.',
+    // перековка с верным статом
+    '[[HYPERION|Hyperion]] с перековкой Heroic: +40 Strength.',
+    'Перековка Fabled даёт +35 Crit Damage на Legendary.',
+    // цели и требования
+    '- **Combat 50** — следующий рубеж.',
+    'Цель — Catacombs 30, потом M3.',
+    'Combat 30 нужен для F5.',
+    // остаток Fairy Souls
+    `Осталось 50 из ${FAIRY_TOTAL} душ.`,
+    // жирные фразы с вещью внутри и сеты без апострофа
+    '**Следующий шаг — Hot Terror Armor**',
+    "**Копи на Necron's Armor**",
+    "**Terminator + Necron's Armor**",
+    'Necron Armor — лучший сет для Berserk.',
+    // Power у Maxwell
+    'Выбери Silky Power у Maxwell.',
+    // верное требование
+    '[[JUJU_SHORTBOW|Juju Shortbow]] требует Enderman Slayer 5.',
+    // моб по ссылке — не выдуманный предмет
+    'Бей [[ZEALOT|Zealot]] в The End.',
+    // верные числа профиля в разных формах
+    'Combat 47 у тебя, до 50 немного.',
+    'У тебя Mage 15 и Zombie Slayer 8.',
+  ];
+  for (const t of clean) assert.deepEqual(auditAnswer(t, ctx), [], t);
+});
+
+test('проверка ответа: ловит выдуманное — перековки, питомцев, требования и числа профиля в любой форме', () => {
+  const member = ownercatMember();
+  const ctx = { deps: { ...deps, catalog: () => checkCat }, member, analysis: { museum: { status: 'none' } } };
+  const one = (t, re, kind) => { const r = auditAnswer(t, ctx); assert.equal(r.length, 1, `${t} → ${JSON.stringify(r)}`); assert.match(r[0].text, re); if (kind) assert.equal(r[0].kind, kind); return r[0]; };
+  // перековка без такого стата и выдуманная перековка
+  assert.match(one('[[HYPERION|Hyperion]] с перековкой Heroic даёт ещё +40 Crit Damage.', /^Heroic: 40 Crit Damage$/, 'reforge').why, /нет Crit Damage.*Strength/);
+  assert.match(one('Возьми перековку Sharpshooter на лук.', /^Sharpshooter$/, 'reforge').why, /перековки в справочнике нет/);
+  assert.match(one('Перековка Fabled даёт +120 Crit Damage.', /^Fabled: 120 Crit Damage$/, 'reforge').why, /от 35 до 35/);
+  // выдуманный питомец по ссылке
+  one('Возьми питомца [[SKELETON_DRAGON;4|Skeleton Dragon]].', /^Skeleton Dragon$/, 'item');
+  // требование не как в справочнике
+  assert.match(one('[[JUJU_SHORTBOW|Juju Shortbow]] требует Enderman Slayer 7.', /^Juju Shortbow: Enderman 7$/, 'requirement').why, /Enderman Slayer 5/);
+  // числа профиля: после числа, классы, слееры, HotM
+  assert.match(one('Combat 50 у тебя уже есть.', /^Combat 50$/, 'profile').why, /в профиле Combat 47/);
+  assert.match(one('У тебя Mage 30.', /^Mage 30$/, 'profile').why, /в профиле Mage 15/);
+  assert.match(one('У тебя Zombie Slayer 5.', /^Zombie Slayer 5$/, 'profile').why, /в профиле Zombie Slayer 8/);
+  assert.match(one('У тебя HotM 7.', /^HotM 7$/, 'profile').why, /в профиле HotM 10/);
+  one('Enderman Slayer 12 даёт +3% урона.', /^Enderman Slayer 12$/, 'profile');
+  // Taming 60 — настоящий максимум (кап поднимается у George), не ошибка
+  assert.deepEqual(auditAnswer('Taming 60 — максимум.', ctx), []);
 });
 
 test('замечания для модели и пометка под ответом', () => {
   const issues = [{ kind: 'stat', text: 'Spell Power', why: 'такого стата в игре нет' }, { kind: 'item', text: 'Nether Chestplate', why: 'такого предмета в базе сайта нет' }];
   assert.equal(issuesForModel(issues), '- «Spell Power»: такого стата в игре нет\n- «Nether Chestplate»: такого предмета в базе сайта нет');
-  assert.equal(leftoverNote(issues), '\n\n(Не проверено по справочнику сайта: Spell Power, Nether Chestplate.)');
+  assert.equal(leftoverNote(issues), '\n\n(Сайт не подтвердил: Spell Power — такого стата в игре нет; Nether Chestplate — такого предмета в базе сайта нет.)');
   assert.equal(leftoverNote(issues, 'en'), "\n\n(Not verified against the site's reference: Spell Power, Nether Chestplate.)");
   assert.equal(leftoverNote([]), '');
 });
@@ -138,17 +215,17 @@ test('чат: что осталось после переделки или пр�
   // переделка оставила выдумку
   const s1 = scripted([{ content: thinkText('Качай Spell Power.') }, { content: thinkText('Качай Spell Power, это главное.') }]);
   const r1 = await ask(s1.client);
-  assert.equal(r1.answer, 'Качай Spell Power, это главное.\n\n(Не проверено по справочнику сайта: Spell Power.)');
+  assert.equal(r1.answer, 'Качай Spell Power, это главное.\n\n(Сайт не подтвердил: Spell Power — такого стата в игре нет (нет в списке статов сайта).)');
   assert.deepEqual(r1.audit, { issues: ['Spell Power'], revised: true, left: ['Spell Power'] });
   // переделка упала — первый ответ с пометкой, ошибки нет
   const s2 = scripted([{ content: thinkText('Качай Spell Power.') }, new Error('сеть')]);
   const r2 = await ask(s2.client);
-  assert.equal(r2.answer, 'Качай Spell Power.\n\n(Не проверено по справочнику сайта: Spell Power.)');
+  assert.equal(r2.answer, 'Качай Spell Power.\n\n(Сайт не подтвердил: Spell Power — такого стата в игре нет (нет в списке статов сайта).)');
   assert.equal(r2.audit.revised, false);
   assert.equal(r2.error, undefined);
   // отказ при переделке — тоже первый ответ
   const s3 = scripted([{ content: thinkText('Качай Spell Power.') }, { content: [], stop: 'refusal' }]);
-  assert.match((await ask(s3.client)).answer, /^Качай Spell Power\.\n\n\(Не проверено/);
+  assert.match((await ask(s3.client)).answer, /^Качай Spell Power\.\n\n\(Сайт не подтвердил/);
   // английская версия
   const s4 = scripted([{ content: thinkText('Level Spell Power.') }, new Error('net')]);
   assert.equal((await ask(s4.client, { lang: 'en' })).answer, "Level Spell Power.\n\n(Not verified against the site's reference: Spell Power.)");
@@ -162,6 +239,24 @@ test('чат: что осталось после переделки или пр�
   const s6 = scripted([{ content: thinkText('Качай Spell Power.') }]);
   const r6 = await ask(s6.client, { check: () => { throw new Error('баг'); } });
   assert.equal(r6.answer, 'Качай Spell Power.');
+  // обрезанный ответ: проверяется без оборванной фразы, не переписывается, пометка после многоточия
+  const s7 = scripted([{ content: thinkText('Качай Spell Power.\nПотом бери Nether Ches'), stop: 'max_tokens' }]);
+  const r7 = await ask(s7.client);
+  assert.equal(s7.calls.length, 1, 'без пересказа');
+  assert.equal(r7.answer, 'Качай Spell Power.\nПотом бери Nether Ches…\n\n(Сайт не подтвердил: Spell Power — такого стата в игре нет (нет в списке статов сайта).)');
+  assert.deepEqual(r7.audit, { issues: ['Spell Power'], revised: false, left: ['Spell Power'] });
+  assert.equal(r7.error, 'Ответ обрезан по лимиту длины.');
+});
+
+test('чат: просьба переписать — сверить с данными, верное оставить', async () => {
+  const s = scripted([{ content: thinkText('Качай Spell Power.') }, { content: thinkText('Качай Intelligence.') }]);
+  await ask(s.client);
+  const revise = s.calls[1].messages.at(-1).content;
+  assert.match(revise, /сверь со сводкой и ответами инструментов/);
+  assert.match(revise, /если данные выше прямо подтверждают сказанное — оставь/);
+  const e = scripted([{ content: thinkText('Level Spell Power.') }, { content: thinkText('Level Intelligence.') }]);
+  await ask(e.client, { lang: 'en' });
+  assert.match(e.calls[1].messages.at(-1).content, /if the data above directly confirms it, keep it/);
 });
 
 test('чат: инструмент с готовым текстом уходит модели как есть, а не строкой JSON', async () => {
@@ -309,6 +404,9 @@ test('инструменты: механика, требования до дна
   assert.match(req, /Combat 15/);
   assert.match(req, /8× Summoning Eye/);
   assert.match(h.requirements({ query: 'такого нет xyz' }), /ничего не нашлось/);
+  // написание как в игре ведёт к узлу, а неточное совпадение — не цепочка про чужое, а выбор
+  assert.match(h.requirements({ query: 'Floor 7' }), /Combat 15/);
+  assert.match(h.requirements({ query: 'Combat' }), /^Точного совпадения с «Combat» в справочнике нет, ближайшие: Combat 15 \(skill:combat:15\)\..*не придумывай/);
 
   const archer = h.class_gear({ class: 'archer' });
   assert.equal(archer.player.selected, 'Archer');
@@ -330,6 +428,39 @@ test('инструменты: механика, требования до дна
   assert.equal(byId.TERMINATOR.kind, 'bow');
   assert.equal(byId.HYPERION.kind, 'mage');
   assert.equal(byId.HYPERION.estimate, null);
+});
+
+test('класс мага: урон способности из лора вещи игрока (свитки Hyperion), гибриды с кулдауном отдельно', () => {
+  const m = ownercatMember();
+  const item = (id, name, lore) => ({ id, name, rarity: 'LEGENDARY', lore, enchants: {}, upgrades: [], count: 1, stars: 0, hpb: 0 });
+  // как в настоящем справочнике: у Hyperion своих способностей нет — Wither Impact дают свитки, и он есть только в лоре вещи
+  const real = {
+    ...cat,
+    items: {
+      HYPERION: { ...cat.items.HYPERION, abilities: [] },
+      GIANTS_SWORD: { id: 'GIANTS_SWORD', name: "Giant's Sword", kind: 'weapon', labels: { role: ['melee', 'mage'] }, abilities: [{ name: "Giant's Slam", button: 'right', damage: 100000, scaling: 0.05, cooldown: 30, manaCost: 100 }] },
+    },
+  };
+  const hyperion = ['§7Damage: §c+260', '§7Strength: §c+150', '§7Intelligence: §a+350', '§7Gear Score: §d870', '', '§6Ability: Wither Impact §e§lRIGHT CLICK',
+    '§7Teleport §a10 blocks§7 ahead of you. Then implode dealing §c10,000 §7damage to nearby enemies.', '§8Mana Cost: §3300', '', '§6§lLEGENDARY DUNGEON SWORD'];
+  const giants = ['§7Damage: §c+500', '§7Strength: §c+60', '', "§6Ability: Giant's Slam §e§lRIGHT CLICK", '§7Slam your sword into the ground dealing §c100,000 §7damage to nearby enemies.',
+    '§8Mana Cost: §3100', '§8Cooldown: §a30s', '', '§6§lLEGENDARY DUNGEON SWORD'];
+  // много мечей впереди: оружие мага в сравнении идёт последним, но классу мага видно всё
+  const swords = Array.from({ length: 13 }, (_, i) => item(`SWORD_${i}`, `Sword ${i}`, ['§7Damage: §c+100', '', '§9§lRARE SWORD']));
+  m.inv.inventory = [...swords, item('GIANTS_SWORD', "Giant's Sword", giants), item('HYPERION', 'Hyperion', hyperion)];
+  const an = analyze(m);
+  const h = makeToolHandlers({ getAnalysis: () => an, getMember: () => m, catalog: () => real, priceOf: () => 0, searchItems: () => [], getItemRu: () => null });
+  const mage = h.class_gear({ class: 'mage' });
+  assert.deepEqual(mage.playerWeapons.map(w => w.id), ['HYPERION']);
+  assert.match(mage.playerWeapons[0].ability, /^Wither Impact: 10000 × \(1 \+ Intelligence\/100 × 0\.3\) .* ≈ \d+ за одно применение .*; Mana Cost 300$/);
+  assert.deepEqual(mage.hybridWeapons.map(w => w.id), ['GIANTS_SWORD']);
+  assert.match(mage.hybridWeapons[0].ability, /^Giant's Slam: 100000 × \(1 \+ Intelligence\/100 × 0\.05\).*; Mana Cost 100, Cooldown 30 с$/);
+  assert.match(mage.hybridNote, /Cooldown/);
+  // сравнение оружия: Gear Score — не стат, шанс крита подписан как «от вещей»
+  const cmp = h.compare_weapons();
+  assert.ok(cmp.weapons.every(w => !w.stats?.['Gear Score']));
+  assert.ok(cmp.weapons.filter(w => w.estimate).every(w => 'critChanceFromGear' in w.estimate && !('critChance' in w.estimate)));
+  assert.match(cmp.note, /настоящий шанс крита выше/);
 });
 
 // ---------- ссылки на предметы ----------

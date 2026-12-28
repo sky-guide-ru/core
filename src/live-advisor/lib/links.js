@@ -127,26 +127,28 @@ export function labelFits(itemName, label) {
 
 /**
  * Ссылки в ответе: проверяет каждую [[ID|Название]], жирные и обычные названия. unknown — подписи ссылок и жирные названия вида
- * «… Chestplate», «… Artifact», которых нет в базе предметов (их ищет проверка ответа, check.js).
+ * «… Chestplate», «… Artifact», которых нет в базе предметов; badIds — ссылки с id, которого нет ни в базе, ни в NEU
+ * ([[SKELETON_DRAGON;4|Skeleton Dragon]]). И то и другое досматривает проверка ответа (check.js): сеты, мобы, NPC.
  * @param {string} text
  * @param {{ getItemRu?: (id: string) => any, searchItems?: (q: string, o?: object) => any[], neuItems?: () => Map }} deps
- * @returns {{ text: string, unknown: string[] }}
+ * @returns {{ text: string, unknown: string[], badIds: { id: string, label: string }[] }}
  */
 // Последние разборы: проверка ответа (check.js) и показ (linkItems) разбирают один и тот же текст
 const recent = new WeakMap();
 export function resolveLinks(text, deps = {}) {
-  if (!text || typeof text !== 'string') return { text, unknown: [] };
+  if (!text || typeof text !== 'string') return { text, unknown: [], badIds: [] };
   const memo = recent.get(deps) || new Map();
-  if (memo.has(text)) { const r = memo.get(text); return { text: r.text, unknown: [...r.unknown] }; }
+  if (memo.has(text)) { const r = memo.get(text); return { text: r.text, unknown: [...r.unknown], badIds: [...r.badIds] }; }
   const r = resolveLinksNow(text, deps);
   memo.set(text, r);
   if (memo.size > 8) memo.delete(memo.keys().next().value);
   recent.set(deps, memo);
-  return { text: r.text, unknown: [...r.unknown] };
+  return { text: r.text, unknown: [...r.unknown], badIds: [...r.badIds] };
 }
 
 function resolveLinksNow(text, deps) {
   const unknown = [];
+  const badIds = [];
   const idx = (() => { try { return nameIndex(deps.neuItems?.()); } catch { return null; } })();
   const neuName = id => { try { return deps.neuItems?.()?.get(id)?.name || null; } catch { return null; } };
   const byId = id => {
@@ -195,12 +197,14 @@ function resolveLinksNow(text, deps) {
     const guess = slayerNext ? null : byName(lab || rawId);
     if (guess && !generic(guess)) return link(guess, lab);
     miss(lab || rawId);
+    // id в виде id предмета, которого нет ни в базе, ни в NEU: модель могла его выдумать (кто это — решает check.js)
+    if (idx && /^[A-Z0-9_]+(?:;\d+)?$/.test(id) && !neuName(id)) badIds.push({ id, label: (lab || rawId).trim() });
     return `**${(lab || rawId).trim()}**`;
   });
   // Жирное точное название → ссылка целиком (без звёздочек)
   out = out.replace(BOLD, (m, name) => { const it = byName(name); if (it && !generic(it)) return link(it, name.trim()); miss(name); return m; });
   // Остальные названия в тексте
-  return { text: linkPlainNames(out, idx), unknown };
+  return { text: linkPlainNames(out, idx), unknown, badIds };
 }
 
 /** Ответ советчика с кликабельными предметами (см. resolveLinks) */

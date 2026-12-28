@@ -71,9 +71,10 @@ export async function requestAdvice(client, { model, digest, delta, effort = 'lo
 }
 
 // Просьба переписать ответ, если проверка (check.js) нашла выдуманное
+// Замечание — повод перепроверить, а не приказ вычеркнуть: верное по данным выше остаётся
 const REVISE = {
-  ru: list => `Проверка сайта нашла в ответе места, которых нет в данных:\n${list}\nПерепиши ответ целиком: исправь эти места по сводке и ответам инструментов выше или убери их; если факта нет, так и скажи («в справочнике сайта этого нет»). Остальное оставь как было. Про проверку не пиши.`,
-  en: list => `The site's check found things in the answer that are not in the data:\n${list}\nRewrite the whole answer: fix them using the summary and tool results above, or remove them; if a fact is missing, say so ("the site's reference doesn't have this"). Keep the rest as it was. Don't mention the check.`,
+  ru: list => `Проверка сайта сверила ответ с данными и нашла расхождения:\n${list}\nПерепиши ответ целиком. Каждое место сверь со сводкой и ответами инструментов выше: если данные говорят иначе — исправь по данным; если подтверждения нет — убери или скажи, что в справочнике сайта этого нет; если данные выше прямо подтверждают сказанное — оставь. Остальное оставь как было. Про проверку не пиши.`,
+  en: list => `The site's check compared the answer with the data and found mismatches:\n${list}\nRewrite the whole answer. Check each one against the summary and tool results above: if the data says otherwise, fix it from the data; if nothing confirms it, remove it or say the site's reference doesn't have it; if the data above directly confirms it, keep it. Keep the rest as it was. Don't mention the check.`,
 };
 
 /**
@@ -149,12 +150,13 @@ export async function askChat(client, { model, digest, history = [], question, h
         }
         if (!answer) return { answer: '', empty: true, usage, model: servedBy, toolCalls, error: 'Советчик не успел сформулировать ответ. Попробуй ещё раз или задай вопрос короче.' };
       }
-      // Проверка ответа: выдуманные предметы, статы, числа профиля. Один пересказ без инструментов, остаток — пометкой
-      let audit;
-      const issues = !cut && check ? safeCheck(check, answer) : [];
+      // Проверка ответа: выдуманные предметы, статы, числа профиля. Один пересказ без инструментов, остаток — пометкой.
+      // Обрезанный ответ тоже проверяем (без оборванной последней фразы), но не переписываем: пересказ упёрся бы в тот же лимит
+      let audit, note = '';
+      const issues = check ? safeCheck(check, cut ? answer.replace(/[^\n.!?]*$/, '') : answer) : [];
       if (issues.length) {
         audit = { issues: issues.map(i => i.text), revised: false, left: [] };
-        if (resp.content?.length && textOf(resp) === answer) {
+        if (!cut && resp.content?.length && textOf(resp) === answer) {
           emit({ type: 'tool', name: 'check_answer' });
           const fix = await create(client, {
             model, max_tokens: maxTokens, output_config: { effort },
@@ -170,9 +172,9 @@ export async function askChat(client, { model, digest, history = [], question, h
         }
         const left = audit.revised ? safeCheck(check, answer) : issues;
         audit.left = left.map(i => i.text);
-        answer += leftoverNote(left, lang);
+        note = leftoverNote(left, lang);
       }
-      return { answer: answer + (cut ? '…' : ''), usage, model: servedBy, toolCalls, ...(audit ? { audit } : {}), ...(cut ? { error: 'Ответ обрезан по лимиту длины.' } : {}) };
+      return { answer: answer + (cut ? '…' : '') + note, usage, model: servedBy, toolCalls, ...(audit ? { audit } : {}), ...(cut ? { error: 'Ответ обрезан по лимиту длины.' } : {}) };
     }
     // Выполняем все вызовы инструментов и возвращаем результаты одним сообщением
     messages.push({ role: 'assistant', content: resp.content });

@@ -78,5 +78,9 @@
  "смотрю требования": "checking requirements",
  "смотрю класс": "checking the class",
  "проверяю ответ": "checking the answer",
- "Разбор профиля на переделке. Спроси советчика в чате: он отвечает по профилю и справочнику сайта.": "Profile review is being reworked. Ask the advisor in the chat: it answers from the profile and the site's reference."
+ "Разбор профиля на переделке. Спроси советчика в чате: он отвечает по профилю и справочнику сайта.": "Profile review is being reworked. Ask the advisor in the chat: it answers from the profile and the site's reference.",
+ "уточняю ответ": "refining the answer",
+ "Открыт профиль {0}{1}: {2}": "Showing profile {0}{1}: {2}",
+ "чат про него.": "chat about it.",
+ "разбор и чат про него.": "review and chat about it."
 }

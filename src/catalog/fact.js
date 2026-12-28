@@ -26,7 +26,58 @@ export function nameOf(cat, id) {
 }
 const tag = (cat, id) => { const n = nameOf(cat, id); return n && n !== id ? `${n} [${id.replace(/^item:/, '')}]` : id; };
 
-/** Найти кандидатов по запросу: точный id вещи или узла → «вид:id» → русские/английские названия вещей (items-ru) → названия узлов. [{id, why}] */
+// Частые написания, которых нет в названиях узлов: «Floor VII», «Catacombs Floor 7», «этаж 7», «Master Mode 3», «мастер мод»,
+// «Sven T4», «Blaze Slayer tier 2», «Inferno Demonlord II», «Kuudra T5», «Infernal Kuudra», «Kuudra» (босс, а не питомец KUUDRA).
+// Ведут только к узлам, которые есть в справочнике; своих фактов здесь нет.
+const ROMAN_N = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
+const numOf = s => (/^\d$/.test(s) ? Number(s) : ROMAN_N[s] ?? null);
+const NUM = '([0-9]|i{1,3}|iv|vi{0,2})';
+const FLOOR_RE = new RegExp(`^(?:the )?(?:catacombs |катакомбы )?(?:floor|этаж) ?${NUM}$`);
+const MASTER_RE = new RegExp(`^(?:catacombs )?(?:master ?mode|mm|мастер ?мод[а-яё]*)(?: floor)?(?: ?${NUM})?$`);
+const KUUDRA_RE = /^(?:kuudra (?:t|tier |тир )?([1-5])|(basic|hot|burning|fiery|infernal) kuudra|kuudra)$/;
+const KUUDRA_TIERS = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
+const TIER_MARKED = new RegExp(`^(.+?) (?:t|tier |тир )${NUM}$`);
+const TIER_PLAIN = new RegExp(`^(.+?) ${NUM}$`);
+const bossCache = new WeakMap();
+/** Боссы Slayer по тирам: slayer_boss:<вид>:<тир> и как их называют («inferno demonlord», «inferno», «blaze», «blaze slayer») */
+function slayerBosses(cat) {
+  let list = bossCache.get(cat);
+  if (!list) {
+    list = [];
+    for (const [id, n] of Object.entries(cat.nodes)) {
+      const p = /^slayer_boss:([a-z]+):(\d)$/.exec(id);
+      if (!p) continue;
+      const title = norm(n.title || n.name).replace(/ (?:i{1,3}|iv|vi{0,2})$/, '');
+      const first = title.split(' ')[0];
+      list.push({ id, tier: Number(p[2]), title, names: new Set([title, first, p[1], `${p[1]} slayer`, `${first} slayer`]) });
+    }
+    bossCache.set(cat, list);
+  }
+  return list;
+}
+/** Узлы по частому написанию (см. выше): [id] или [] */
+export function aliasIds(cat, query) {
+  const q = norm(query).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
+  const has = id => (cat.nodes?.[id] ? [id] : []);
+  let m;
+  if ((m = FLOOR_RE.exec(q))) return has(`floor:F${numOf(m[1])}`);
+  if ((m = MASTER_RE.exec(q))) return has(`floor:M${m[1] ? numOf(m[1]) : 1}`); // «Master Mode» без номера — с чего он начинается (M1)
+  if ((m = KUUDRA_RE.exec(q))) {
+    const t = m[1] ? KUUDRA_TIERS[Number(m[1]) - 1] : m[2] || 'basic';
+    return [...has(`kuudra:${t}`), ...(m[1] || m[2] ? [] : has('island:kuudra'))];
+  }
+  // тир босса: с «t/tier» — по любому названию слеера; без него — только полное имя босса («Zombie Slayer 5» — уровень слеера, не тир)
+  const tm = TIER_MARKED.exec(q), pm = !tm && TIER_PLAIN.exec(q);
+  if (tm || pm) {
+    const [, base, n] = tm || pm;
+    const tier = numOf(n);
+    const b = slayerBosses(cat).find(x => x.tier === tier && (tm ? x.names.has(base) : x.title === base));
+    if (b) return [b.id];
+  }
+  return [];
+}
+
+/** Найти кандидатов по запросу: точный id вещи или узла → «вид:id» → частое написание (aliasIds) → русские/английские названия вещей (items-ru) → названия узлов. [{id, why}] */
 export function resolve(cat, query, { limit = 8 } = {}) {
   const q = String(query).trim();
   if (!q) return [];
@@ -39,6 +90,7 @@ export function resolve(cat, query, { limit = 8 } = {}) {
   if (/^item:/i.test(q) && cat.items[q.slice(5).toUpperCase()]) add(q.slice(5).toUpperCase(), 'id');
   const lq = q.toLowerCase();
   for (const id of Object.keys(cat.nodes)) if (id.toLowerCase() === lq) add(id, 'узел');
+  for (const id of aliasIds(cat, q)) add(id, 'синоним');
   // «island:crystal_hollows» набрали как «crystal hollows» или «crystal_hollows»: суффикс id узла
   const nid = lq.replace(/\s+/g, '_');
   const nq = norm(q);
@@ -74,6 +126,28 @@ export function resolve(cat, query, { limit = 8 } = {}) {
   for (const h of hits) { const id = h.id || h.item?.id; if (id && cat.items[id]) add(id, 'поиск'); }
   for (const [r, id] of nodeHits) if (r >= 1) add(id, r === 1 ? 'название (часть)' : 'все слова');
   return out;
+}
+
+// Совпадения, по которым можно отвечать без уточнения: точный id, синоним, точное название
+const SURE = new Set(['id', 'узел', 'синоним', 'название']);
+/**
+ * Первый кандидат resolve, если совпадение уверенное; иначе null (спросить, что имелось в виду, а не отвечать про чужое:
+ * «Master Mode» → Minister, «Floor 7» → Angler VI). «Все слова» — только если такой узел один. Поиск items-ru — для русского
+ * запроса (русские названия, транслит и жаргон ищутся только так) и для английского, если каждое слово запроса — начало
+ * слова в названии найденного («Hyperio» → Hyperion, «Summon Eye» → Summoning Eye).
+ */
+export function confident(hits, query, cat) {
+  const h = hits?.[0];
+  if (!h) return null;
+  if (SURE.has(h.why)) return h;
+  if (h.why === 'все слова' && hits.filter(x => x.why === 'все слова').length === 1) return h;
+  if (h.why === 'поиск') {
+    if (/[а-яё]/i.test(String(query))) return h;
+    const name = cat ? norm(nameOf(cat, h.id)).split(/[\s'_-]+/) : [];
+    const words = norm(query).split(/[\s_:]+/).filter(w => w.length >= 3);
+    if (name.length && words.length && words.every(w => name.some(nw => nw.startsWith(w)))) return h;
+  }
+  return null;
 }
 
 const REQ_KEYS = ['req', 'condition', 'where', 'zone', 'note', 'method', 'need', 'chest', 'surface'];
@@ -183,7 +257,12 @@ export function why(cat, id, { gameMode, depth = 7 } = {}) {
     if (seen.has(nid)) { out.push(`${head} (уже выше)`); return; }
     seen.add(nid);
     out.push(head);
-    if (d >= depth) return;
+    if (d >= depth) {
+      // дальше не идём, но говорим об этом: обрезанная цепочка не должна читаться как «больше ничего не нужно»
+      const more = card ? card.requires?.length || card.sources?.length : cat.edges.some(e => e.to === nid && e.type === 'requires');
+      if (more) out.push(`${ind}  … дальше цепочка не показана (глубина ${depth}): ${key}`);
+      return;
+    }
     const sub = `${ind}  `;
     if (card) {
       for (const r of card.requires || []) { out.push(`${sub}требует:`); walk(r.node, d + 1, `${sub}  `, 1); }
@@ -202,7 +281,8 @@ export function why(cat, id, { gameMode, depth = 7 } = {}) {
       if (best.where && cat.nodes[best.where]) walk(best.where, d + 1, `${sub}  `, 1);
       for (const i of best.inputs || []) walk(`item:${i.id}`, d + 1, `${sub}  `, i.count || 1);
     } else {
-      for (const e of cat.edges) if (e.to === nid && e.type === 'requires') { out.push(`${sub}требует:`); walk(e.from, d + 1, `${sub}  `, 1); }
+      // одно требование — одна строка: в справочнике бывают два одинаковых ребра (жёсткое и из вики)
+      for (const from of new Set(cat.edges.filter(e => e.to === nid && e.type === 'requires').map(e => e.from))) { out.push(`${sub}требует:`); walk(from, d + 1, `${sub}  `, 1); }
       const loc = cat.edges.find(e => e.from === nid && e.type === 'located_in');
       if (loc) out.push(`${sub}находится: ${nameOf(cat, loc.to)}`);
     }
@@ -218,7 +298,8 @@ export function why(cat, id, { gameMode, depth = 7 } = {}) {
  */
 export function mechanicCard(cat, query, { edgeCap = 10 } = {}) {
   const out = glossaryHits(query).map(glossaryText);
-  const nodes = cat && String(query || '').trim().length >= 2 ? resolve(cat, String(query), { limit: 3 }).filter(h => cat.nodes[h.id]) : [];
+  // только узлы с уверенным совпадением (или все слова запроса): «Master Mode» не должен приносить карточку Minister
+  const nodes = cat && String(query || '').trim().length >= 2 ? resolve(cat, String(query), { limit: 3 }).filter(h => cat.nodes[h.id] && (SURE.has(h.why) || h.why === 'все слова')) : [];
   const seen = new Set();
   for (const h of nodes.slice(0, 2)) {
     out.push(factCard(cat, h.id, { edgeCap }));

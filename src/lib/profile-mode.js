@@ -15,10 +15,11 @@ export function profileMode(gameMode) {
   return { id, ...MODES[id] };
 }
 
-// Skills, у которых кап по умолчанию ниже настоящего максимума, и как его поднять
+// Skills, у которых кап по умолчанию (base) ниже настоящего максимума, и как его поднять
+// (вики Farming и Taming; справочник: feature-facts.json → taming_cap)
 export const CAP_RAISE = {
-  farming: { max: 60, how: 'у NPC Anita (рядом с Jacob) за медали Jacob\'s Farming Contest' },
-  taming: { max: 60, how: 'отдав George в Pet Care 10 питомцев из его списка (каждый +1 к капу)' },
+  farming: { base: 50, max: 60, how: 'у NPC Anita (рядом с Jacob) за медали Jacob\'s Farming Contest' },
+  taming: { base: 50, max: 60, how: 'у George в Pet Care за питомцев из его списка (каждый +1 к капу, всего 10)' },
 };
 
 // Платные ранги Hypixel из /player: что показать. На геймплей SkyBlock ранг почти не влияет

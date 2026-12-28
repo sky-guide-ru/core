@@ -7,6 +7,9 @@ import { armorLoadouts, describeLoadout, dungeonLoadout, familiesLabel, offClass
 import { tx } from '../../../i18n/msg.js';
 import { SKILLS, CLASSES } from '../../../i18n/ru.js';
 import NPC_FACTS from '../../catalog/data/npc-facts.json' with { type: 'json' };
+import { powerOf, powerTitle } from '../../catalog/powers.js';
+import { petName } from '../../parse/gear.js';
+import { TOTAL_SOULS as ENIGMA_TOTAL } from '../../rift/index.js';
 
 const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 // «27 (35% до 28)»: прогресс до следующего уровня. Запись «27+35%» модель читала как «+35% к статам»
@@ -65,7 +68,7 @@ export function buildDigest(member, analysis = {}, opt = {}) {
   }
   if (m.mining) L.push(`Mining: HotM ${m.mining.hotm?.level ?? '?'}, Powder mithril ${fmtCoins(m.mining.powder?.mithril)}, gemstone ${fmtCoins(m.mining.powder?.gemstone)}, glacite ${fmtCoins(m.mining.powder?.glacite)}.`);
   if (m.garden) L.push(tx`Garden: copper ${fmtCoins(m.garden.copper)}, участков ${m.garden.unlockedPlots ?? '?'}/24.`);
-  L.push(`Accessory Power ${m.magicalPower ?? '?'}${m.selectedPower ? tx`, сила ${m.selectedPower}` : ''}. Rift: Enigma Souls ${m.rift?.enigmaSouls ?? '?'}/52, motes ${fmtCoins(m.rift?.motes)}.`);
+  L.push(`Accessory Power ${m.magicalPower ?? '?'}${m.selectedPower ? tx`, Power у Maxwell: ${powerOf(m.selectedPower)?.name || powerTitle(m.selectedPower)}` : ''}. Rift: Enigma Souls ${m.rift?.enigmaSouls ?? '?'}/${ENIGMA_TOTAL}, motes ${fmtCoins(m.rift?.motes)}.`);
   // Музей: без этой строки модель выдумывала «Museum 1000/1001»
   const mu = analysis.museum;
   L.push(mu?.status === 'ok' ? tx`Museum: сдано ${mu.donated} из ${mu.total}.` : mu?.status === 'off' ? 'Museum: игрок скрыл музей в настройках API, чисел нет — о музее чисел не называй.' : 'Museum: данных нет — о музее чисел не называй.');
@@ -97,11 +100,11 @@ export function buildDigest(member, analysis = {}, opt = {}) {
   const ws = Object.entries(cw.wornStats).filter(([k]) => ['Strength', 'Crit Chance', 'Crit Damage', 'Health', 'Defense', 'Intelligence'].includes(k)).map(([k, v]) => `${k} ${v}`).join(', ');
   if (ws) L.push(tx`Статы надетой брони и экипировки (из лора): ${ws}.`);
   // Лук — урон одной стрелы, оружие мага — способность (её считает class_gear), а не удар: иначе Terminator выглядел «мечом»
-  const weapons = cw.weapons.slice(0, 6).map(w => tx`${w.name}${w.stars ? ` (${w.stars})` : ''}${w.reforge ? ` [${w.reforge}]` : ''}: ${w.kind === 'bow' ? 'лук, ' : w.kind === 'hybrid' ? 'удар и способность, ' : ''}Damage ${w.stats?.Damage ?? '?'}, Strength ${w.stats?.Strength ?? 0}, ${w.estimate ? tx`${w.kind === 'bow' ? 'стрела' : 'удар'} ~${w.estimate.hit}, крит ~${w.estimate.crit}` : 'оружие мага: бьёт способностью, удар не считаем'} (${w.where})`);
+  const weapons = cw.weapons.slice(0, 6).map(w => tx`${w.name}${w.stars ? ` (${w.stars})` : ''}${w.reforge ? ` [${w.reforge}]` : ''}: ${w.kind === 'bow' ? 'лук, ' : w.kind === 'hybrid' ? 'удар и способность, ' : ''}Damage ${w.stats?.Damage ?? '?'}, Strength ${w.stats?.Strength ?? 0}, ${w.estimate && w.stats?.Damage == null ? 'урон не оценить: в лоре нет Damage' : w.estimate ? tx`${w.kind === 'bow' ? 'стрела' : 'удар'} ~${w.estimate.hit}, крит ~${w.estimate.crit}` : 'оружие мага: бьёт способностью, удар не считаем'} (${w.where})`);
   if (weapons.length) L.push(tx`Оружие по урону (оценка с текущей бронёй, без скиллов, питомца и способностей): ${weapons.join('; ')}.`);
   else if (analysis.gear?.weapons?.length) L.push(tx`Оружие (все хранилища, по цене): ${analysis.gear.weapons.slice(0, 8).map(short).join(', ')}.`);
   L.push('Подробности (статы из лора, перековка, книги, зачарования, камни, гардероб, мешки, питомцы, аксессуары) — через инструменты get_gear, compare_weapons, find_items, get_pets, get_accessories. Класс и урон способностей — class_gear; факты игры — get_item, mechanic, requirements.');
-  const pets = (m.pets || []).slice().sort((a, b) => (b.active - a.active) || (b.exp - a.exp)).slice(0, 6).map(p => `${p.type} ${p.tier}${p.active ? ' (активен)' : ''}`);
+  const pets = (m.pets || []).slice().sort((a, b) => (b.active - a.active) || (b.exp - a.exp)).slice(0, 6).map(p => `${petName(p.type)} ${p.tier}${p.level ? tx` ур. ${p.level}` : ''}${p.active ? ' (активен)' : ''}`);
   if (pets.length) L.push(tx`Питомцы (лучшие): ${pets.join(', ')}.`);
   if (analysis.acc?.missing?.length != null) L.push(tx`Аксессуары: не хватает ${analysis.acc.missing.length} шт.`);
 
