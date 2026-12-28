@@ -117,7 +117,8 @@ export function sourceOpen(s, cat, gameMode) {
     // вещь отдаёт сам NPC (Vincent, Jake), а до него в этом режиме не дойти
     if ((s.refs || []).some(r => r.kind === 'npc' && placeClosed(`npc:${String(r.id).toUpperCase()}_NPC`, gameMode, cat))) return false;
   }
-  if (w.startsWith('event:')) return !placeClosed(w, gameMode);
+  // магазин события — ещё и там, где стоит его NPC: Vargul и Frozen Alex Stranded к себе не зовёт (вики Stranded/NPCs), Einary — зовёт (strandedMenu)
+  if (w.startsWith('event:')) return !placeClosed(w, gameMode) && !((s.kind === 'npc_shop' || s.kind === 'trade') && s.by && placeClosed(`npc:${s.by}`, gameMode, cat));
   if (w && cat?.nodes?.[`island:${w}`]) return !placeClosed(`island:${w}`, gameMode);
   // дроп с моба своего острова и охота на него: у моба вне открытых мест есть свой вариант режима (Zealot (Stranded)) со способом modes — он остаётся;
   // морских существ рыбалка Stranded ловит и на своём острове (вики Stranded, Fishing)
@@ -285,7 +286,7 @@ const EVENT_TEXT = [
   [/Traveling Zoo/i, 'Traveling Zoo'], [/Year of the|Anniversary|Hoppity'?s Hunt/i, 'событие года'],
 ];
 const EVENT_ID = { traveling_zoo: 'Traveling Zoo', spooky_festival: 'Spooky Festival', spooky: 'Spooky Festival', grand_feast: 'Grand Feast', hoppity: "Hoppity's Hunt", fishing_festival: 'Fishing Festival', mining_fiesta: 'Mining Fiesta', diana: 'Mythological Ritual', jerry: 'Season of Jerry', winter: 'Season of Jerry',
-  new_year_celebration: 'New Year Celebration', jerry_workshop: "Jerry's Workshop", season_of_jerry: 'Season of Jerry', december: 'December', stock_exchange: 'Stock Exchange у мэра Diaz', great_spook: 'The Great Spook' };
+  new_year_celebration: 'New Year Celebration', jerry_workshop: "Jerry's Workshop", season_of_jerry: 'Season of Jerry', december: 'December', stock_exchange: 'Stock Exchange у мэра Diaz', great_spook: 'Great Spook' };
 /** Название события по id справочника (where event:*) */
 export const eventName = id => EVENT_ID[id] || String(id).replace(/_/g, ' ').replace(/(^| )\w/g, c => c.toUpperCase());
 /** Подпись «когда это бывает»: «только в Spooky Festival» */

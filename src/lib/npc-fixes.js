@@ -38,6 +38,8 @@ export const NPC_COORDS = {
   VANESSA_NPC: [-305, 76, -80],
   GUSTAVE_NPC: [-364, 89, 44],
   ADVENTURER_SAUL_NPC: [-55, 119, -4],
+  // Crimson Isle, Forgotten Skull: Crag (в NEU — Kuudra Gatekeeper) перенесён 4.11.2025 (вики Crag, History)
+  KUUDRA_GATEKEEPER_NPC: [-371, 114, -1042],
 };
 
 // Ивенты «Year of the …»: раз в 12 лет SkyBlock, длятся весь год (≈ 5 суток). first — год SkyBlock первого раза.

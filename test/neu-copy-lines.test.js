@@ -1,7 +1,10 @@
 // Описание NEU без строк одной копии (src/neu.js dropCopyLines): ник, номер копии, аукцион, место в таблице — не про вещь
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dropCopyLines } from '../src/neu.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { dropCopyLines, loadNeuDir } from '../src/neu.js';
 
 const R = '§6§lLEGENDARY';
 
@@ -28,4 +31,36 @@ test('dropCopyLines: обычный текст вещи не трогает', ()
   ]) assert.equal(dropCopyLines(lore), lore, lore[0]);
   // строку редкости не убирает, даже если абзац копии стоит вплотную к ней
   assert.deepEqual(dropCopyLines(['§7Text.', '', '§8Edition #3', R]), ['§7Text.', '', R]);
+});
+
+test('dropCopyLines: копия, которую узнают по самой вещи, — ник посреди фразы и статы от Fear', () => {
+  // Letter of Recommendation: ник без ранга посреди фразы — уходят только слова с ним, фраза остаётся целой
+  assert.deepEqual(dropCopyLines(['§7A letter of recommendation from', '§7Dean advocating for §bNick', '§b§7to join the §5Mage §7faction!', '', '§9§lRARE'], 'DEAN_LETTER_OF_RECOMMENDATION'),
+    ['§7A letter of recommendation from', '§7Dean', '§b§7to join the §5Mage §7faction!', '', '§9§lRARE']);
+  // Great Spook Sword: Damage и Strength в описании — от Fear той копии, базовых статов нет (вики Great_Spook_Sword)
+  const sword = ['§7Damage: §c+6', '§7Strength: §c+6', '', '§7Gains §c+1 Damage §7and §c+1 Strength', '§7for every §5Fear §7you have.', '', `${R} SWORD`];
+  assert.deepEqual(dropCopyLines(sword, 'GREAT_SPOOK_SWORD'), sword.slice(3));
+  // у других вещей такие строки — их собственные статы
+  assert.equal(dropCopyLines(sword, 'ASPECT_OF_THE_END'), sword);
+  assert.deepEqual(dropCopyLines(['§7Text.', '', '§7Gifted by §d[INNIT] Nick', '', R]), ['§7Text.', '', R]);
+});
+
+test('dropCopyLines: своя пустая строка в начале описания остаётся, лишние на месте убранного — нет', () => {
+  assert.deepEqual(dropCopyLines(['', '§7Full Set Bonus: Follower', '', '§7Hunter: §c[ADMIN] Nick', '', '§8Edition #1', '', R]), ['', '§7Full Set Bonus: Follower', '', R]);
+});
+
+test('разбор NEU: Crag вместо Kuudra Gatekeeper и его место по вики, описание без ника', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'neu-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'items')); fs.mkdirSync(path.join(dir, 'constants'));
+    const put = j => fs.writeFileSync(path.join(dir, 'items', `${j.internalname}.json`), JSON.stringify(j));
+    put({ internalname: 'KUUDRA_GATEKEEPER_NPC', displayname: '§9Kuudra Gatekeeper (NPC)', itemid: 'minecraft:skull', lore: [''], island: 'crimson_isle', x: -371, y: 114, z: -1038 });
+    put({ internalname: 'DEAN_LETTER_OF_RECOMMENDATION', displayname: '§9Letter of Recommendation', itemid: 'minecraft:paper', lore: ['§7A letter of recommendation from', '§7Dean advocating for §bNick', '§b§7to join the §5Mage §7faction!', '', '§9§lRARE'] });
+    const { items } = loadNeuDir(dir), crag = items.get('KUUDRA_GATEKEEPER_NPC');
+    // вики Crag, History: переименован 4.11.2025 и перенесён с -1037.5 на -1042
+    assert.equal(crag.name, 'Crag (NPC)');
+    assert.equal(crag.rawName, '§9Crag (NPC)');
+    assert.deepEqual([crag.x, crag.y, crag.z], [-371, 114, -1042]);
+    assert.ok(!items.get('DEAN_LETTER_OF_RECOMMENDATION').lore.join(' ').includes('Nick'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

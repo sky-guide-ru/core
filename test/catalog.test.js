@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildCatalog, priceCard, createResolver, sourcesFor } from '../src/catalog/index.js';
 import { reqOf, obtainmentOf, fromHypixel } from '../src/catalog/sources/hypixel.js';
 import { familyRank } from '../src/catalog/nodes/upgrades.js';
-import { onlyIn } from '../src/catalog/modes.js';
+import { onlyIn, sourceOpen } from '../src/catalog/modes.js';
 import { doubtful } from '../src/catalog/modes.js';
 
 // Мини-выборка в форме настоящих данных: Hypixel items/collections/skills, NEU (как src/neu.js parseItem), SkyHanni
@@ -645,7 +645,7 @@ test('питомцы 0.28 и мобы вики под именем NEU: убра
   assert.ok(!c.nodes['mob:WIKI_WETWING']);
 });
 
-test('разбор очереди 28.12 по вики: Megalodon у Kat по шагу, Vargul только в The Great Spook, Crag вместо Kuudra Gatekeeper', () => {
+test('разбор очереди 28.12 по вики: Megalodon у Kat по шагу, Vargul и Tyashoi Alchemist только в Great Spook, NPC событий на Stranded, Crag', () => {
   const pet = (r, rarity) => neuItem(`MEGALODON;${r}`, 'Megalodon', { rarity });
   const n = { items: new Map([
     pet(0, 'COMMON'), pet(1, 'UNCOMMON'), pet(2, 'RARE'), pet(3, 'EPIC'),
@@ -653,6 +653,10 @@ test('разбор очереди 28.12 по вики: Megalodon у Kat по ш�
     ...['NURSE', 'BLUE', 'TIGER', 'GREAT_WHITE'].map(t => neuItem(`${t}_SHARK_TOOTH`, `${t} Shark Tooth`)),
     neuItem('DARK_CANDY', 'Dark Candy'), neuItem('SCARE_FRAGMENT', 'Scare Fragment'),
     neuItem('VARGUL_NPC', 'Vargul', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'SCARE_FRAGMENT', cost: ['DARK_CANDY:10'] }] }),
+    neuItem('GREAT_SPOOK_SWORD', 'Great Spook Sword'), neuItem('ICE_HUNK', 'Ice Hunk'), neuItem('WHITE_GIFT', 'White Gift'), neuItem('RED_GIFT', 'Red Gift'),
+    neuItem('TYASHOI_ALCHEMIST_NPC', 'Tyashoi Alchemist', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'GREAT_SPOOK_SWORD', cost: ['DARK_CANDY:1'] }] }),
+    neuItem('FROZEN_ALEX_NPC', 'Frozen Alex', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'ICE_HUNK', cost: ['WHITE_GIFT:1'] }] }),
+    neuItem('EINARY_NPC', 'Einary', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'RED_GIFT', cost: ['WHITE_GIFT:1'] }] }),
     neuItem('KUUDRA_GATEKEEPER_NPC', 'Kuudra Gatekeeper', { island: 'crimson_isle', x: 1, y: 2, z: 3 }),
   ]) };
   const h = { items: [{ id: 'KUUDRA_FOLLOWER_RELIC', name: 'Kuudra Follower Relic', category: 'ACCESSORY', tier: 'LEGENDARY' }],
@@ -667,16 +671,26 @@ test('разбор очереди 28.12 по вики: Megalodon у Kat по ш�
     assert.deepEqual([s.coins, s.duration, s.reqNode, s.from], [coins, time, `skill:taming:${taming}`, 'wiki']);
   }
   // Epic → Legendary есть в NEU: шаг вики его не дублирует
-  assert.deepEqual(kat('MEGALODON;4').map(s => s.from), ['neu']);
+  assert.deepEqual(kat('MEGALODON;4').map(s => [s.from, s.inputs.map(i => i.id).join()]), [['neu', 'MEGALODON;3,GREAT_WHITE_SHARK_TOOTH']]);
+  // часы Common — по оценке вики (stage-facts, как у Epic): ~130 ч, а не 4 ч общего правила дропа; Uncommon и Rare у Kat считаются от неё
+  assert.deepEqual([c.items['MEGALODON;0'].labels.path.how, c.items['MEGALODON;0'].labels.path.hours], ['fact', 130]);
   // у Epic остаётся сверенный путь целиком (stage-facts also): Common с Great White Shark и шаги Kat
   assert.match(c.sources['obtainment:MEGALODON;3']?.text || '', /^Common падает с Great White Shark/);
-  // Vargul торгует только во время The Great Spook (вики Vargul_the_Unearthed, Great_Spook)
-  const frag = Object.values(c.sources).find(s => s.kind === 'npc_shop' && s.output === 'SCARE_FRAGMENT');
-  assert.equal(frag.where, 'event:great_spook');
-  assert.match(frag.condition, /^только в The Great Spook/);
-  assert.equal(onlyIn('great_spook'), 'только в The Great Spook');
-  // Kuudra Gatekeeper с ноября 2025 — Crag (вики Crag, History); в NEU имя старое
-  assert.equal(c.nodes['npc:KUUDRA_GATEKEEPER_NPC'].title, 'Crag (NPC)');
+  // Vargul и Tyashoi Alchemist торгуют только во время Great Spook (вики Great_Spook, Vargul_the_Unearthed, Tyashoi_Alchemist)
+  const shop = id => Object.values(c.sources).find(s => s.kind === 'npc_shop' && s.output === id);
+  for (const id of ['SCARE_FRAGMENT', 'GREAT_SPOOK_SWORD']) {
+    assert.equal(shop(id).where, 'event:great_spook', id);
+    assert.equal(shop(id).condition, 'только в Great Spook (раз в год около Хэллоуина, две–три недели)', id);
+  }
+  assert.equal(onlyIn('great_spook'), 'только в Great Spook');
+  // магазин события на Stranded — там, где стоит NPC: Vargul, Tyashoi Alchemist и Frozen Alex в Island NPCs нет, Einary есть (вики Stranded/NPCs)
+  for (const [id, stranded] of [['SCARE_FRAGMENT', false], ['GREAT_SPOOK_SWORD', false], ['ICE_HUNK', false], ['RED_GIFT', true]]) {
+    assert.match(shop(id).where, /^event:/, id);
+    assert.equal(sourceOpen(shop(id), c, 'island'), stranded, id);
+    assert.equal(sourceOpen(shop(id), c, 'normal'), true, id);
+  }
+  // Kuudra Gatekeeper с ноября 2025 — Crag (вики Crag, History): имя ставит разбор NEU (test/neu-copy-lines.test.js), справочник знает новое
+  assert.equal(c.nodes['npc:KUUDRA_GATEKEEPER_NPC'].renamed, 'Crag');
   assert.match(c.sources['obtainment:KUUDRA_FOLLOWER_RELIC']?.text || '', /^Crag \(раньше Kuudra Gatekeeper\) поднимает Kuudra Follower Artifact/);
 });
 

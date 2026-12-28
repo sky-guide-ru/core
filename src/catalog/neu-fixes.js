@@ -13,6 +13,8 @@ export const dropRemoved = (output, by) => !!DROP_FACTS[`${output}|${by}`]?.remo
 // NPC сменил имя, а тексты Hypixel ещё со старым (npc-facts.json formerly: Adventurer → Combat Merchant)
 const key = s => s.toLowerCase().replace(/\s+/g, '_');
 const RENAMED = new Map(Object.entries(NPC_FACTS).filter(([, f]) => f.formerly).map(([id, f]) => [key(f.formerly), key(id).replace(/_npc$/, '')]));
+/** Нынешнее имя NPC, если NEU держит старое (npc-facts.json renamed: Kuudra Gatekeeper → Crag), или null */
+export const npcRename = id => NPC_FACTS[id]?.renamed || null;
 /** Текст Hypixel «как получить», который отстал от игры, — исправленный (drop-facts.json «вещь|obtainment»: Hegemony Artifact с 7.12.2026 — в обычном Dark Auction);
  * null — это не «как получить» (removed: «Can be fixed using Enchanted Pork» у Cracked Piggy Bank) */
 export function obtainmentText(id, text) {

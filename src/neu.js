@@ -7,6 +7,7 @@ import { stripColor } from './nbt.js';
 import { englishName } from './names.js';
 import { fixNpcCoords } from './lib/npc-fixes.js';
 import { patchTalismanUpgrades } from './lib/acc-upgrades.js';
+import { npcRename } from './catalog/neu-fixes.js';
 
 const ZIP_URL = 'https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/archive/refs/heads/master.zip';
 const RAW = 'https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/';
@@ -22,7 +23,15 @@ export const neu = {
 const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY SPECIAL', 'ULTIMATE', 'ADMIN'];
 
 function parseItem(j) {
-  return fixNpcCoords(parseItemRaw(j));
+  return fixNpcName(fixNpcCoords(parseItemRaw(j)));
+}
+
+/** NPC переименовали, а NEU держит старое имя (catalog/neu-fixes.js npcRename): «Kuudra Gatekeeper (NPC)» → «Crag (NPC)» */
+function fixNpcName(it) {
+  const now = it?.id && npcRename(it.id);
+  if (!now) return it;
+  const was = it.name.replace(/ \(NPC\)$/, '');
+  return { ...it, name: it.name.replace(was, now), rawName: String(it.rawName || '').replace(was, now) };
 }
 
 // Строки одной копии вещи, а не самой вещи: NEU снимал описание с чьей-то копии — кто нашёл, купил, получил или подарил, номер копии,
@@ -32,37 +41,51 @@ const COPY_LINE = new RegExp([
   /^Earned by \[/.source,
   /^(?:Edition|Auction|Bid|(?:Leaderboard )?Position):? ?#/.source, // Edition #543, Edition: #???, Bid #3, Position: #10
   /^Edition \d/.source,
-  /\[(?:VIP|MVP|YOUTUBE|ADMIN|GM|MOD|HELPER|OWNER|PIG)[^\]]*\] ?\w/.source, // ник с рангом в любом месте строки
+  /\[(?:VIP|MVP|YOUTUBE|ADMIN|GM|MOD|HELPER|OWNER|PIG|INNIT|MOJANG|EVENTS|STAFF)[^\]]*\] ?\w/.source, // ник с рангом в любом месте строки
 ].join('|'));
 
+// Одна копия там, где COPY_LINE её не узнаёт: cut — вырезать слова из строки, line — ещё строки одной копии (абзац уходит, как у COPY_LINE)
+const COPY_ITEM = {
+  // ник без ранга посреди фразы: «… from Dean advocating for <ник> to join the Mage faction!» → «… from Dean to join the Mage faction!»
+  DEAN_LETTER_OF_RECOMMENDATION: { cut: / advocating for .*$/ },
+  // базовых статов нет, Damage и Strength — по +1 за каждый Fear владельца (вики Great_Spook_Sword): «+6» — копия с 6 Fear
+  GREAT_SPOOK_SWORD: { line: /^(?:Damage|Strength): / },
+};
+
 /**
- * Описание без абзацев одной копии (COPY_LINE): абзац уходит целиком — с «Total Contributions», датой, очками и местом;
+ * Описание без абзацев одной копии (COPY_LINE, COPY_ITEM): абзац уходит целиком — с «Total Contributions», датой, очками и местом;
  * строка редкости в конце остаётся всегда.
  * @param {string[]} lore строки описания NEU (с §-цветами)
+ * @param {string} [id] id вещи — для COPY_ITEM
  * @returns {string[]} тот же массив, если убирать нечего
  */
-export function dropCopyLines(lore) {
-  const plain = lore.map(l => stripColor(String(l)).trim());
-  if (!plain.some(l => COPY_LINE.test(l))) return lore;
+export function dropCopyLines(lore, id) {
+  const fix = COPY_ITEM[id];
+  if (fix?.cut) lore = lore.map(l => String(l).replace(fix.cut, ''));
+  const plain = lore.map(l => stripColor(String(l)).trim()), copy = l => COPY_LINE.test(l) || !!fix?.line?.test(l);
+  if (!plain.some(copy)) return lore;
   const last = plain.length - 1, drop = new Set();
   for (let i = 0; i <= last;) {
     if (!plain[i]) { i++; continue; }
     let j = i;
     while (j <= last && plain[j]) j++;
-    if (plain.slice(i, j).some(l => COPY_LINE.test(l))) for (let k = i; k < j; k++) if (k !== last) drop.add(k);
+    if (plain.slice(i, j).some(copy)) for (let k = i; k < j; k++) if (k !== last) drop.add(k);
     i = j;
   }
   const out = [];
+  let cut = false; // перед этой строкой убран абзац
   for (let k = 0; k <= last; k++) {
-    // без двух пустых строк подряд и без пустой в начале — там, где стоял убранный абзац
-    if (drop.has(k) || (!plain[k] && (!out.length || !stripColor(String(out[out.length - 1])).trim()))) continue;
+    if (drop.has(k)) { cut = true; continue; }
+    // там, где стоял убранный абзац, — без пустой строки в начале и без двух подряд; свои пустые строки описания остаются
+    if (!plain[k] && cut && (!out.length || !stripColor(String(out[out.length - 1])).trim())) continue;
+    if (plain[k]) cut = false;
     out.push(lore[k]);
   }
   return out;
 }
 
 function parseItemRaw(j) {
-  const lore = dropCopyLines(j.lore || []);
+  const lore = dropCopyLines(j.lore || [], j.internalname);
   const last = stripColor(lore[lore.length - 1] || '');
   const rarity = RARITIES.slice().reverse().find(r => last.startsWith(r) || last.startsWith('a ' + r)) || null;
   const type = last.replace(/^(?:a )?(VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)\s*/, '').replace(/^DUNGEON\s+/, '').trim() || null;
