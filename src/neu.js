@@ -25,8 +25,58 @@ function parseItem(j) {
   return fixNpcCoords(parseItemRaw(j));
 }
 
+// Строки одной копии вещи, а не самой вещи: NEU снимал описание с чьей-то копии — кто нашёл, купил, получил или подарил, номер копии,
+// аукцион, место в таблице. Это ник игрока и чужие числа: ни в описание на сайте, ни в справочник им не надо
+const COPY_LINE = new RegExp([
+  /^(?:Awarded [Tt]o|To|From|Discoverer|Hunter|Purchased by|Purchased b|Earned by|Found by|Player):/.source, // «Purchased b:» — так у Priceless the Fish
+  /^Earned by \[/.source,
+  /^(?:Edition|Auction|Bid|(?:Leaderboard )?Position):? ?#/.source, // Edition #543, Edition: #???, Bid #3, Position: #10
+  /^Edition \d/.source,
+  /\[(?:VIP|MVP|YOUTUBE|ADMIN|GM|MOD|HELPER|OWNER|PIG|INNIT|MOJANG|EVENTS|STAFF)[^\]]*\] ?\w/.source, // ник с рангом в любом месте строки
+].join('|'));
+
+// Одна копия там, где COPY_LINE её не узнаёт: cut — вырезать слова из строки, line — ещё строки одной копии (абзац уходит, как у COPY_LINE)
+const COPY_ITEM = {
+  // ник без ранга посреди фразы: «… from Dean advocating for <ник> to join the Mage faction!» → «… from Dean to join the Mage faction!»
+  DEAN_LETTER_OF_RECOMMENDATION: { cut: / advocating for .*$/ },
+  // базовых статов нет, Damage и Strength — по +1 за каждый Fear владельца (вики Great_Spook_Sword): «+6» — копия с 6 Fear
+  GREAT_SPOOK_SWORD: { line: /^(?:Damage|Strength): / },
+};
+
+/**
+ * Описание без абзацев одной копии (COPY_LINE, COPY_ITEM): абзац уходит целиком — с «Total Contributions», датой, очками и местом;
+ * строка редкости в конце остаётся всегда.
+ * @param {string[]} lore строки описания NEU (с §-цветами)
+ * @param {string} [id] id вещи — для COPY_ITEM
+ * @returns {string[]} тот же массив, если убирать нечего
+ */
+export function dropCopyLines(lore, id) {
+  const fix = COPY_ITEM[id];
+  if (fix?.cut) lore = lore.map(l => String(l).replace(fix.cut, ''));
+  const plain = lore.map(l => stripColor(String(l)).trim()), copy = l => COPY_LINE.test(l) || !!fix?.line?.test(l);
+  if (!plain.some(copy)) return lore;
+  const last = plain.length - 1, drop = new Set();
+  for (let i = 0; i <= last;) {
+    if (!plain[i]) { i++; continue; }
+    let j = i;
+    while (j <= last && plain[j]) j++;
+    if (plain.slice(i, j).some(copy)) for (let k = i; k < j; k++) if (k !== last) drop.add(k);
+    i = j;
+  }
+  const out = [];
+  let cut = false; // перед этой строкой убран абзац
+  for (let k = 0; k <= last; k++) {
+    if (drop.has(k)) { cut = true; continue; }
+    // там, где стоял убранный абзац, — без пустой строки в начале и без двух подряд; свои пустые строки описания остаются
+    if (!plain[k] && cut && (!out.length || !stripColor(String(out[out.length - 1])).trim())) continue;
+    if (plain[k]) cut = false;
+    out.push(lore[k]);
+  }
+  return out;
+}
+
 function parseItemRaw(j) {
-  const lore = j.lore || [];
+  const lore = dropCopyLines(j.lore || [], j.internalname);
   const last = stripColor(lore[lore.length - 1] || '');
   const rarity = RARITIES.slice().reverse().find(r => last.startsWith(r) || last.startsWith('a ' + r)) || null;
   const type = last.replace(/^(?:a )?(VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)\s*/, '').replace(/^DUNGEON\s+/, '').trim() || null;

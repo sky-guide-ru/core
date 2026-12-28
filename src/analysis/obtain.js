@@ -261,15 +261,14 @@ const npcMenuOf = (npc, ctx) => { const m = modeOf(ctx); return m ? npcMenu(npc,
 const forgeClosed = ctx => { const m = modeOf(ctx); return !!m && placeClosed('feature:forge', m.gm, m.cat); };
 const npcName = (npc, ctx) => ctx.items.get(npc)?.name?.replace(/\s*\(NPC\)$/, '') || npc;
 /**
- * NPC стоит не всегда: таблица ивентов (lib/npc-fixes.js) или событие из справочника (catalog/shops.js: Oringo — Traveling Zoo; у вещи
- * бывает своё: Gift Talisman у Einary — только в декабре). active — на месте ли он сейчас, когда это видно по календарю.
+ * NPC стоит не всегда: событие из справочника (catalog/shops.js: Oringo — Traveling Zoo; у вещи бывает своё: Gift Talisman у Einary —
+ * только в декабре) или, если справочник его не знает, таблица ивентов (lib/npc-fixes.js) и строка «Only appears…» из NEU.
+ * active — на месте ли он сейчас, когда это видно по календарю.
  * @returns {{ text: string, short?: string, active?: boolean, when?: string, wait?: string } | null}  wait — сколько ждать, если сейчас его нет
  */
 export function npcWhen(npc, ctx, item = null) {
-  const e = npcEvent(npc, ctx.items.get(npc)?.lore, ctx.now);
-  if (e) return e;
   const t = offerTerms(item, npc, getCatalog()?.nodes?.[`npc:${npc}`]);
-  if (!t.event) return null;
+  if (!t.event) return npcEvent(npc, ctx.items.get(npc)?.lore, ctx.now);
   // на Stranded его ещё и зовут не всегда (Einary — только в Season of Jerry): срок — по этому событию
   const now = ctx.now || Date.now(), called = npcMenuOf(npc, ctx) != null && strandedEvent(npc), w = called ? eventWindow(called, now) : eventWindow(t.event, now, t.around);
   return {

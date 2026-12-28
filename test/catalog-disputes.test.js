@@ -105,6 +105,15 @@ test('makeCard: спор Hypixel и NEU попадает в card.alt, совпа
   assert.equal(makeCard('X', hy('X', 'RARE', { STRENGTH: 10 }), null).alt, undefined);
 });
 
+test('makeCard: Great Spook Sword без базовых статов (вики, stat-facts) — +6 из описания NEU не стат и не спор', async () => {
+  const { statList } = await import('../src/wiki/item.js');
+  const neu = { id: 'GREAT_SPOOK_SWORD', displayname: 'Great Spook Sword', lore: ['§7Damage: §c+6', '§7Strength: §c+6', '', '§6§lLEGENDARY SWORD'] };
+  const c = makeCard('GREAT_SPOOK_SWORD', { id: 'GREAT_SPOOK_SWORD', name: 'Great Spook Sword', tier: 'LEGENDARY', category: 'SWORD', stats: { DAMAGE: 0 } }, neu);
+  assert.deepEqual(c.stats, { damage: 0, strength: 0 });
+  assert.equal(c.alt, undefined);
+  assert.deepEqual(statList(c.stats), []);
+});
+
 test('своё значение: редкость из словаря, стат — число (запятая — тоже), пусто — нельзя', async () => {
   const { validateDecision } = await import('../src/catalog/disputes.js');
   const r = { field: 'rarity' }, st = { field: 'stats' };
