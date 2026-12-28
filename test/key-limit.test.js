@@ -211,3 +211,39 @@ test('state: автоопроса своего профиля нет — ни п
   const saved = { member: state.member };
   try { state.member = {}; await st.ownerBackgroundTick(); } finally { Object.assign(state, saved); }
 });
+
+test('createKeyUsage: по часам UTC, пик за любые 5 минут подряд, самый людный и тихий час; переживает перезапуск', async () => {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ku-')), 'usage.json');
+  let now = Date.UTC(2026, 11, 28, 3, 58);
+  const u = createKeyUsage({ file, clock: () => now, saveDelayMs: 0 });
+  for (let i = 0; i < 4; i++) { u.count('profiles'); now += 60_000; } // 03:58–04:01: 4 за 5 минут, через границу часа
+  now += 3 * 3600_000; u.count('garden');                              // 07:02 — одиночный
+  now += 10 * 60_000; u.count('player');                               // через 10 минут — окно уже пустое
+  const [d] = u.summary(1);
+  assert.equal(d.total, 6);
+  assert.equal(d.peak5m.n, 4, 'пик — по скользящему окну, а не по часу');
+  assert.equal(d.hoursUtc[3], 2); assert.equal(d.hoursUtc[4], 2); assert.equal(d.hoursUtc[7], 2);
+  assert.deepEqual(d.busiestHourUtc, { hour: 3, calls: 2 });
+  assert.equal(d.quietestHourUtc.calls, 0);
+  assert.ok(d.quietestHourUtc.hour < new Date(now).getUTCHours(), 'будущие часы сегодня не считаются тихими');
+  u.flush();
+  await new Promise(r => setTimeout(r, 20));
+  const again = createKeyUsage({ file, clock: () => now });
+  assert.equal(again.summary(1)[0].peak5m.n, 4, 'после перезапуска пик и часы на месте');
+  assert.equal(again.summary(1)[0].hoursUtc[7], 2);
+});
+
+test('createKeyUsage: день из старого файла без часов не ломает подсчёт', async () => {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ku-')), 'usage.json');
+  const now = Date.UTC(2026, 11, 28, 5, 0);
+  fs.writeFileSync(file, JSON.stringify({ days: { '2026-12-28': { total: 10, kind: {}, who: {}, limited: 0, deduped: 0 } } }));
+  const u = createKeyUsage({ file, clock: () => now });
+  assert.equal(u.summary(1)[0].hoursUtc, null, 'старый день — часов нет');
+  u.count('profiles');
+  const [d] = u.summary(1);
+  assert.equal(d.total, 11);
+  assert.equal(d.hoursUtc[5], 1);
+  assert.equal(d.peak5m.n, 1);
+});
