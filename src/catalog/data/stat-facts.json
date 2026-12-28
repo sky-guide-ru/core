@@ -1,6 +1,7 @@
 {
-  "$comment": "Поправки, где данные Hypixel/NEU отстают от вики. Ключ — id вещи, значение — статы поверх каталога и rarity, если отстала редкость. Сверено с hypixelskyblock.minecraft.wiki 2026-12-11; Fish Affinity Talisman — его страница, History 2026/Nov 18 (0.28): стал Common, Fishing Speed 5 вместо 10, сверено 2026-12-25.",
+  "$comment": "Поправки, где данные Hypixel/NEU отстают от вики. Ключ — id вещи, значение — статы поверх каталога и rarity, если отстала редкость. Сверено с hypixelskyblock.minecraft.wiki 2026-12-11; Fish Affinity Talisman — его страница, History 2026/Nov 18 (0.28): стал Common, Fishing Speed 5 вместо 10, сверено 2026-12-25. Great Spook Sword — его страница (Trivia: оружие без базовых статов; +1 Damage и +1 Strength за каждый Fear): в описании NEU — числа чьей-то копии с 6 Fear, сверено 2026-12-28.",
   "DESTRUCTION_CLOAK": { "strength": 20, "critical_damage": 20 },
   "ANNIHILATION_CLOAK": { "strength": 25, "critical_damage": 25 },
-  "FISH_AFFINITY_TALISMAN": { "rarity": "COMMON", "fishing_speed": 5 }
+  "FISH_AFFINITY_TALISMAN": { "rarity": "COMMON", "fishing_speed": 5 },
+  "GREAT_SPOOK_SWORD": { "damage": 0, "strength": 0 }
 }

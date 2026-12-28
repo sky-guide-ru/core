@@ -631,8 +631,10 @@ test('питомцы 0.28 и мобы вики под именем NEU: убра
   const out = id => Object.values(c.sources).filter(s => s.output === id);
   // Megalodon с 0.28 не падает с Tiger Shark (drop-facts removed); запись SkyHanni «Fishing Festival» — дроп акулы, а не улов
   assert.ok(!out('MEGALODON;3').some(s => s.kind === 'drop' || s.kind === 'fishing'), JSON.stringify(out('MEGALODON;3')));
-  // Common с Great White Shark в NEU нет (только Epic и Legendary): строка вики не садится на Epic или Legendary
-  assert.ok(!out('MEGALODON;3').concat(out('MEGALODON;4')).some(s => s.from === 'wiki'));
+  // Common с Great White Shark в NEU нет (только Epic и Legendary): строка вики не садится на Epic или Legendary.
+  // Из вики у Epic только шаг Kat с Rare (pet-facts katChains), у Legendary — ничего
+  assert.deepEqual(out('MEGALODON;3').filter(s => s.from === 'wiki').map(s => [s.kind, s.inputs[0].id]), [['kat', 'MEGALODON;2']]);
+  assert.ok(!out('MEGALODON;4').some(s => s.from === 'wiki'));
   // способ Epic — из фактов (stage-facts: Common с Great White Shark, дальше Kat), сверенный и для Stranded
   assert.equal(out('MEGALODON;3').find(s => s.kind === 'obtainment' && s.from === 'facts')?.island, true);
   // Guardian с 2025 — награда Superpairs, а не улов (drop-facts removed)
@@ -641,6 +643,41 @@ test('питомцы 0.28 и мобы вики под именем NEU: убра
   assert.equal(out('SEA_LUMIES').find(s => s.kind === 'drop')?.by, 'WETWING_SC');
   assert.equal(out('ATTRIBUTE_SHARD_W;1').find(s => s.kind === 'hunt')?.by, 'WETWING_SC');
   assert.ok(!c.nodes['mob:WIKI_WETWING']);
+});
+
+test('разбор очереди 28.12 по вики: Megalodon у Kat по шагу, Vargul только в The Great Spook, Crag вместо Kuudra Gatekeeper', () => {
+  const pet = (r, rarity) => neuItem(`MEGALODON;${r}`, 'Megalodon', { rarity });
+  const n = { items: new Map([
+    pet(0, 'COMMON'), pet(1, 'UNCOMMON'), pet(2, 'RARE'), pet(3, 'EPIC'),
+    neuItem('MEGALODON;4', 'Megalodon', { rarity: 'LEGENDARY', recipes: [{ type: 'katgrade', input: 'MEGALODON;3', output: 'MEGALODON;4', items: ['GREAT_WHITE_SHARK_TOOTH:8'], coins: 500000, time: 604800 }] }),
+    ...['NURSE', 'BLUE', 'TIGER', 'GREAT_WHITE'].map(t => neuItem(`${t}_SHARK_TOOTH`, `${t} Shark Tooth`)),
+    neuItem('DARK_CANDY', 'Dark Candy'), neuItem('SCARE_FRAGMENT', 'Scare Fragment'),
+    neuItem('VARGUL_NPC', 'Vargul', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'SCARE_FRAGMENT', cost: ['DARK_CANDY:10'] }] }),
+    neuItem('KUUDRA_GATEKEEPER_NPC', 'Kuudra Gatekeeper', { island: 'crimson_isle', x: 1, y: 2, z: 3 }),
+  ]) };
+  const h = { items: [{ id: 'KUUDRA_FOLLOWER_RELIC', name: 'Kuudra Follower Relic', category: 'ACCESSORY', tier: 'LEGENDARY' }],
+    skills: { skills: { TAMING: { levels: [1, 5, 10, 20, 25].map(level => ({ level, unlocks: [] })) } } } };
+  const c = buildCatalog({ hypixel: h, neu: n, now: 1 });
+  const kat = id => Object.values(c.sources).filter(s => s.kind === 'kat' && s.output === id);
+  // вики Megalodon_Pet, Pet Sitting: у каждой редкости свой шаг Kat и свой уровень Taming — у Uncommon и Rare есть способ
+  for (const [r, tooth, coins, time, taming] of [[1, 'NURSE', 50000, 3600, 1], [2, 'BLUE', 100000, 21600, 5], [3, 'TIGER', 250000, 86400, 10]]) {
+    const [s, ...more] = kat(`MEGALODON;${r}`);
+    assert.equal(more.length, 0, `MEGALODON;${r}`);
+    assert.deepEqual(s.inputs, [{ id: `MEGALODON;${r - 1}`, count: 1 }, { id: `${tooth}_SHARK_TOOTH`, count: 16 }]);
+    assert.deepEqual([s.coins, s.duration, s.reqNode, s.from], [coins, time, `skill:taming:${taming}`, 'wiki']);
+  }
+  // Epic → Legendary есть в NEU: шаг вики его не дублирует
+  assert.deepEqual(kat('MEGALODON;4').map(s => s.from), ['neu']);
+  // у Epic остаётся сверенный путь целиком (stage-facts also): Common с Great White Shark и шаги Kat
+  assert.match(c.sources['obtainment:MEGALODON;3']?.text || '', /^Common падает с Great White Shark/);
+  // Vargul торгует только во время The Great Spook (вики Vargul_the_Unearthed, Great_Spook)
+  const frag = Object.values(c.sources).find(s => s.kind === 'npc_shop' && s.output === 'SCARE_FRAGMENT');
+  assert.equal(frag.where, 'event:great_spook');
+  assert.match(frag.condition, /^только в The Great Spook/);
+  assert.equal(onlyIn('great_spook'), 'только в The Great Spook');
+  // Kuudra Gatekeeper с ноября 2025 — Crag (вики Crag, History); в NEU имя старое
+  assert.equal(c.nodes['npc:KUUDRA_GATEKEEPER_NPC'].title, 'Crag (NPC)');
+  assert.match(c.sources['obtainment:KUUDRA_FOLLOWER_RELIC']?.text || '', /^Crag \(раньше Kuudra Gatekeeper\) поднимает Kuudra Follower Artifact/);
 });
 
 test('слой фактов владельца применяется при сборке: ребро убрано, отчёт сохранён, остальное не тронуто', () => {

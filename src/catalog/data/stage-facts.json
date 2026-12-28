@@ -171,10 +171,10 @@
   "how": "Vincent меняет на неё любую Dye, кроме купленных у Taylor и на Fire Sale. С дропа они очень редкие: Necron Dye — 0,04% с Bedrock Chest в M7"
  },
  "KUUDRA_FOLLOWER_RELIC": {
-  "$src": "https://hypixelskyblock.minecraft.wiki/w/Kuudra_Follower_Relic и https://hypixelskyblock.minecraft.wiki/w/Kuudra_Teeth_Plaque (25.12.2026). Часы — квест на сет и Plaque, оценка",
+  "$src": "https://hypixelskyblock.minecraft.wiki/w/Kuudra_Follower_Relic и https://hypixelskyblock.minecraft.wiki/w/Kuudra_Teeth_Plaque (25.12.2026); имя Crag — https://hypixelskyblock.minecraft.wiki/w/Crag (History 2025/Nov 4, 28.12.2026). Часы — квест на сет и Plaque, оценка",
   "stage": "endgame",
   "hours": 3,
-  "how": "Kuudra Gatekeeper поднимает Kuudra Follower Artifact: нужны весь сет Kuudra Follower и Kuudra Teeth Plaque, а для неё — Kuudra Pet 100 уровня",
+  "how": "Crag (раньше Kuudra Gatekeeper) поднимает Kuudra Follower Artifact: нужны весь сет Kuudra Follower и Kuudra Teeth Plaque, а для неё — Kuudra Pet 100 уровня",
   "inputs": [
    {
     "id": "KUUDRA_FOLLOWER_ARTIFACT",
@@ -475,6 +475,7 @@
  "MEGALODON;3": {
   "stage": "mid",
   "hours": 130,
+  "also": true,
   "how": "Common падает с Great White Shark (Fishing 24, Fishing Festival; 2,5%), до Epic — у Kat за 16 Nurse Shark Tooth, 16 Blue Shark Tooth, 16 Tiger Shark Tooth и 400 000 монет",
   "island": true,
   "$src": "вики Megalodon_Pet (0.28: Common с Great White Shark 2,5%, с Tiger Shark не падает; ступени Kat 50 000 + 100 000 + 250 000 монет), Great_White_Shark (вес 100 — 2,01% улова Shark, Fishing 24), Fishing_Festival (Sharks заменяют 15% улова), Stranded (Fishing Festival — Available, Kat — Island NPCs). Часы: 1 / (15% × 2,01% × 2,5%) ≈ 13 300 существ, по 100 в час, как у DOLPHIN"
