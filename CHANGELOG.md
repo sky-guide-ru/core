@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.144
+## 0.5.145
 ИИ-советчик: факты игры берёт из справочника, а не из памяти; ответ до показа проверяется по данным сайта, выдуманное модель переписывает, остаток помечается «не проверено». Разбор профиля на «Обзоре» выключен до переделки, чат работает. Факты — вики (Fairy Soul, Witherborn у сетов Wither, Accessory Power), лор NEU, сверено 25–28.12.2026.
 - live-advisor/lib/check.js `auditAnswer`: предметы и статы, которых нет в базе NEU и списке статов сайта; статы предмета против лора NEU и вещей игрока; числа профиля (HotM, скиллы, Catacombs, Slayer, Fairy Souls, музей, networth, Accessory Power). llm.js `askChat({ check })`: один пересказ без инструментов, `audit` в ответе, событие `check_answer`.
 - Чат: Haiku на effort `medium`, до 3 раундов инструментов, 2500 токенов; память — 30 минут текущей беседы без отказов. Новые инструменты `mechanic`, `requirements`, `class_gear`; текстовый ответ инструмента уходит модели без JSON-кавычек.
@@ -15,6 +15,9 @@
 - `class_gear` для мага: способность берётся из лора вещи игрока (свитки Hyperion: Wither Impact), потом из справочника; Mana Cost и Cooldown; гибриды (Giant's Sword, Midas Staff) — отдельным списком; формула удара с +1% за уровень Combat выше 50. `compareWeapons({ limit })`, `critChanceFromGear` вместо `critChance`, Gear Score не стат.
 - Подсказки к терминам (guides/terms.js) по вики: Strength — +1% урона за единицу, Fairy Souls — число и обмен у Tia из справочника (npc-facts), кап Taming и Farming — `CAP_RAISE` (lib/profile-mode.js, кап Taming у George — питомцы из списка), Accessory Bag (слоты), Attributes (шарды), Soulflow. Новость «Подсказки к терминам сверены с вики».
 - Сводка: Power у Maxwell по названию, питомцы по названию с уровнем, оружие без Damage в лоре — «урон не оценить», Enigma Souls — из `rift` (`TOTAL_SOULS`).
+
+## 0.5.144
+- market/methods, i18n: в «Заработке» свои записи игрока называются «замеры», а не «сессии» (метка источника дохода, подсказка темпа Diana; EN — records). Ключи хранения и формат `sessions` не менялись.
 
 ## 0.5.143
 «Что делать» предлагает то, что по силам: проверяет остров, событие, шанс дропа, часы добычи и деньги; этап — свой у каждого занятия; снаряжение, питомцы и перки Essence — те же, что в советах и гайдах. Факты — вики (Essence Shops, Jerry's Workshop, Crystal Nucleus, Heavy Pearl, страницы NPC, брони, удочек и топоров), рецепты NEU и ресурсы Hypixel, сверено 24–26.12.2026.
