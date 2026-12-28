@@ -42,12 +42,12 @@ export function buildDigest(member, analysis = {}, opt = {}) {
   const skills = Object.entries(m.skills || {}).filter(([, s]) => !s.apiMissing);
   const sk = skills.map(([k, s]) => `${SKILLS[k] || s.name || '?'} ${lv(s)}`);
   if (sk.length) L.push(tx`Skills: ${sk.join(', ')}. Средний ${m.skillAverage ?? '?'}.`);
-  // Кап — не максимум: Taming 50 при капе 50 растёт дальше, как только кап поднимут (опыт сверх капа копится)
+  // Кап — не максимум: Taming 50 при капе 50 — ещё не 60. Сколько уровней даёт опыт сверх капа — по данным профиля (overflow), без обещаний
   for (const [k, s] of skills) {
     if (!s.capMax || s.level < (s.maxLevel ?? 0)) continue;
     const name = SKILLS[k] || s.name;
     const can = Math.min(s.capMax, Math.floor(s.overflow?.level || s.level));
-    L.push(tx`${name} ${s.level} — это кап, а не максимум (${s.capMax}): опыт копится и сверх капа${can > s.level ? tx`, его уже хватает на ${can}: уровень вырастет, как только кап поднимут` : ''}. Как поднять: ${s.capHow}.`);
+    L.push(tx`${name} ${s.level} — это кап, а не максимум (${s.capMax})${can > s.level ? tx`; опыта по данным профиля хватает на ${can}` : ''}. Как поднять кап: ${s.capHow}.`);
   }
 
   const sl = Object.entries(m.slayers || {}).map(([, s]) => `${s.name || '?'} ${s.level}/${s.maxLevel}`);

@@ -87,20 +87,35 @@ test('проверка ответа: статы предмета сверяют�
   assert.deepEqual(texts(auditAnswer("[[POWER_WITHER_CHESTPLATE|Necron's Chestplate]] — +100 Strength, +90 Crit Damage.", { deps })), ["Necron's Chestplate: 100 Strength", "Necron's Chestplate: 90 Crit Damage"]);
 });
 
-// Справочник в миниатюре для проверки: перековка с её статами по редкостям, вещь с требованием Slayer, узлы мобов
+// Справочник в миниатюре для проверки: перековки с их статами по редкостям (как reforge:* справочника, сверено 28.12.2026),
+// камни с бонусом за уровень Catacombs (описание камня NEU), вещь с требованием Slayer, этаж F5 с требованиями, питомец, узлы мобов
 const checkCat = {
   items: {
     JUJU_SHORTBOW: { id: 'JUJU_SHORTBOW', name: 'Juju Shortbow', requires: [{ type: 'slayer', node: 'slayer:enderman:5', text: 'Enderman Slayer 5' }] },
     TERMINATOR: { id: 'TERMINATOR', name: 'Terminator', requires: [{ type: 'slayer', node: 'slayer:enderman:7', text: 'Enderman Slayer 7' }] },
+    WITHER_BLOOD: { id: 'WITHER_BLOOD', name: 'Wither Blood', effects: ['Applies the Withered reforge when combined with a Melee Weapon.', 'Withered Bonus Grants +1 Strength per Catacombs skill level you have.'] },
+    PRECURSOR_GEAR: { id: 'PRECURSOR_GEAR', name: 'Precursor Gear', effects: ['Applies the Ancient reforge when combined with Armor.', 'Ancient Bonus Grants +1 Crit Damage per Catacombs skill level you have.'] },
   },
   nodes: {
-    'reforge:heroic': { id: 'reforge:heroic', kind: 'reforge', title: 'Heroic', stats: { EPIC: { strength: 32, attack_speed: 3, intelligence: 80 }, LEGENDARY: { strength: 40, attack_speed: 5, intelligence: 100 } } },
-    'reforge:fabled': { id: 'reforge:fabled', kind: 'reforge', title: 'Fabled', stats: { LEGENDARY: { strength: 60, crit_damage: 35 } } },
+    'reforge:heroic': { id: 'reforge:heroic', kind: 'reforge', title: 'Heroic', appliesTo: 'SWORD/ROD', stats: { EPIC: { strength: 32, attack_speed: 3, intelligence: 80 }, LEGENDARY: { strength: 40, attack_speed: 5, intelligence: 100 } } },
+    'reforge:fabled': { id: 'reforge:fabled', kind: 'reforge', title: 'Fabled', appliesTo: 'SWORD', stats: { COMMON: { strength: 30, crit_damage: 15 }, EPIC: { strength: 50, crit_damage: 32 }, LEGENDARY: { strength: 60, crit_damage: 40 }, DIVINE: { strength: 90, crit_damage: 65 } } },
+    'reforge:precise': { id: 'reforge:precise', kind: 'reforge', title: 'Precise', appliesTo: 'BOW', stats: { EPIC: { strength: 18, crit_chance: 11, crit_damage: 32 }, LEGENDARY: { strength: 25, crit_chance: 13, crit_damage: 50 } } },
+    'reforge:withered': { id: 'reforge:withered', kind: 'reforge', title: 'Withered', appliesTo: 'SWORD', stats: { EPIC: { strength: 110 }, LEGENDARY: { strength: 135 } } },
+    'reforge:ancient': { id: 'reforge:ancient', kind: 'reforge', title: 'Ancient', appliesTo: 'ARMOR', stats: { LEGENDARY: { health: 7, defense: 7, strength: 25, crit_chance: 12, intelligence: 20 } } },
     'slayer:enderman:5': { id: 'slayer:enderman:5', kind: 'slayer_level', title: 'Enderman Slayer 5' },
     'slayer:enderman:7': { id: 'slayer:enderman:7', kind: 'slayer_level', title: 'Enderman Slayer 7' },
     'mob:ZEALOT': { id: 'mob:ZEALOT', kind: 'mob', title: 'Zealot' },
+    'floor:F4': { id: 'floor:F4', kind: 'floor', title: 'F4' },
+    'floor:F5': { id: 'floor:F5', kind: 'floor', title: 'F5' },
+    'catacombs:14': { id: 'catacombs:14', kind: 'catacombs_level', title: 'Catacombs 14' },
+    'pet:GOLDEN_DRAGON': { id: 'pet:GOLDEN_DRAGON', kind: 'pet', pet: 'GOLDEN_DRAGON', title: 'GOLDEN_DRAGON' },
   },
-  edges: [],
+  edges: [
+    { from: 'item:WITHER_BLOOD', to: 'reforge:withered', type: 'applies' },
+    { from: 'item:PRECURSOR_GEAR', to: 'reforge:ancient', type: 'applies' },
+    { from: 'catacombs:14', to: 'floor:F5', type: 'requires', hard: true },
+    { from: 'floor:F4', to: 'floor:F5', type: 'requires', hard: true },
+  ],
 };
 neu.set('JUJU_SHORTBOW', { name: '§5Juju Shortbow', lore: ['§7Damage: §c+310', '§7Strength: §c+40', '§7Crit Chance: §c+10%', '§7Crit Damage: §c+110%', '', '§5§lEPIC BOW'] });
 neu.set('HOT_TERROR_CHESTPLATE', { name: '§6Hot Terror Chestplate', lore: ['§7Health: §a+150', '§7Defense: §a+130', '', '§6§lLEGENDARY CHESTPLATE'] });
@@ -114,11 +129,11 @@ test('проверка ответа: верное не помечается — 
     '[[MIDAS_STAFF|Midas Staff]] с 10 HPB: +20 Strength и +20 Damage сверху.',
     // перековка с верным статом
     '[[HYPERION|Hyperion]] с перековкой Heroic: +40 Strength.',
-    'Перековка Fabled даёт +35 Crit Damage на Legendary.',
+    'Перековка Fabled даёт +40 Crit Damage на Legendary.',
     // цели и требования
     '- **Combat 50** — следующий рубеж.',
     'Цель — Catacombs 30, потом M3.',
-    'Combat 30 нужен для F5.',
+    'Для F5 нужен Catacombs 14.',
     // остаток Fairy Souls
     `Осталось 50 из ${FAIRY_TOTAL} душ.`,
     // жирные фразы с вещью внутри и сеты без апострофа
@@ -146,11 +161,13 @@ test('проверка ответа: ловит выдуманное — пер�
   // перековка без такого стата и выдуманная перековка
   assert.match(one('[[HYPERION|Hyperion]] с перековкой Heroic даёт ещё +40 Crit Damage.', /^Heroic: 40 Crit Damage$/, 'reforge').why, /нет Crit Damage.*Strength/);
   assert.match(one('Возьми перековку Sharpshooter на лук.', /^Sharpshooter$/, 'reforge').why, /перековки в справочнике нет/);
-  assert.match(one('Перековка Fabled даёт +120 Crit Damage.', /^Fabled: 120 Crit Damage$/, 'reforge').why, /от 35 до 35/);
+  assert.match(one('Перековка Fabled даёт +120 Crit Damage.', /^Fabled: 120 Crit Damage$/, 'reforge').why, /от 15 до 65/);
   // выдуманный питомец по ссылке
   one('Возьми питомца [[SKELETON_DRAGON;4|Skeleton Dragon]].', /^Skeleton Dragon$/, 'item');
   // требование не как в справочнике
   assert.match(one('[[JUJU_SHORTBOW|Juju Shortbow]] требует Enderman Slayer 7.', /^Juju Shortbow: Enderman 7$/, 'requirement').why, /Enderman Slayer 5/);
+  // требование этажа не как в справочнике (раньше эта фраза считалась верной)
+  assert.match(one('Combat 30 нужен для F5.', /^F5: Combat 30$/, 'requirement').why, /F5 требует Catacombs 14, F4/);
   // числа профиля: после числа, классы, слееры, HotM
   assert.match(one('Combat 50 у тебя уже есть.', /^Combat 50$/, 'profile').why, /в профиле Combat 47/);
   assert.match(one('У тебя Mage 30.', /^Mage 30$/, 'profile').why, /в профиле Mage 15/);
@@ -159,6 +176,51 @@ test('проверка ответа: ловит выдуманное — пер�
   one('Enderman Slayer 12 даёт +3% урона.', /^Enderman Slayer 12$/, 'profile');
   // Taming 60 — настоящий максимум (кап поднимается у George), не ошибка
   assert.deepEqual(auditAnswer('Taming 60 — максимум.', ctx), []);
+});
+
+test('проверка ответа: перековка в любой фразе, бонус за уровень Catacombs, HotM и вехи — не ошибки; уровни, AP, Fairy Souls, питомцы — ловятся', () => {
+  const member = ownercatMember(); // Combat 47, Catacombs 27, Archer 27, Accessory Power 1009, Fairy Souls 245
+  const ctx = { deps: { ...deps, catalog: () => checkCat }, member, analysis: { museum: { status: 'none' } } };
+  const clean = [
+    'Перекуй [[HYPERION|Hyperion]] на Heroic: +40 Strength и +100 Intelligence.',
+    'Поставь на [[HYPERION|Hyperion]] Heroic: +40 Strength.',
+    'Reforge your [[HYPERION|Hyperion]] to Heroic for +40 Strength and +100 Intelligence.',
+    '[[HYPERION|Hyperion]] с Fabled получит +60 Strength и +40 Crit Damage.',
+    '[[TERMINATOR|Terminator]] на Precise даёт +25 Strength и +50 Crit Damage.',
+    // «на Legendary» — редкость, а не перековка
+    'Перековка Fabled на Legendary даёт +60 Strength.',
+    // прибавка за уровень Catacombs — из описания камня (Wither Blood, Precursor Gear)
+    'Перековка Withered даёт +1 Strength за каждый уровень Catacombs.',
+    'Перековка Ancient даёт +1 Crit Damage за уровень Catacombs.',
+    // HotM: не уровень
+    'Перк в HotM даёт +50 Mining Speed за уровень.',
+    'В Heart of the Mountain 17 перков.',
+    // веха в жирном пункте — цель, а не число профиля
+    '- **Catacombs 30** — M3 и Shadow Assassin',
+    // питомцы справочника и NEU
+    'Возьми питомца Golden Dragon.',
+    'Blaze pet подойдёт для Kuudra.',
+  ];
+  for (const t of clean) assert.deepEqual(auditAnswer(t, ctx), [], t);
+  const caught = [
+    ['У тебя 45 Combat.', /^Combat 45$/, /в профиле Combat 47/],
+    ['Combat у тебя 45.', /^Combat 45$/, /в профиле Combat 47/],
+    ['Твой Catacombs — 25.', /^Catacombs 25$/, /в профиле Catacombs 27/],
+    ['Ты на 25 уровне Catacombs.', /^Catacombs 25$/, /в профиле Catacombs 27/],
+    ['Класс Archer у тебя 25.', /^Archer 25$/, /в профиле Archer 27/],
+    ['У тебя Accessory Power 1200.', /1200/, /1009/],
+    [`Осталось 60 из ${FAIRY_TOTAL} Fairy Souls.`, /осталось 60/, new RegExp(`собрано 245, осталось ${FAIRY_TOTAL - 245}`)],
+    ['Перекуй аксессуары на Itchy.', /^Itchy$/, /перековки в справочнике нет/],
+    ['Перекуй [[HYPERION|Hyperion]] на Sharpshooter.', /^Sharpshooter$/, /перековки в справочнике нет/],
+    ['[[HYPERION|Hyperion]] с перековкой Heroic: +500 Strength.', /^Heroic: 500 Strength$/, /у Hyperion без перековки 150/],
+    ['Возьми питомца **Skeleton Dragon** для Dungeons.', /^Skeleton Dragon$/, /питомца в справочнике сайта нет/],
+  ];
+  for (const [t, text, why] of caught) {
+    const r = auditAnswer(t, ctx);
+    assert.equal(r.length, 1, `${t} → ${JSON.stringify(r)}`);
+    assert.match(r[0].text, text, t);
+    assert.match(r[0].why, why, t);
+  }
 });
 
 test('замечания для модели и пометка под ответом', () => {
@@ -211,7 +273,7 @@ test('чат: нашлась выдумка — модель один раз п�
   assert.equal(r.usage.output_tokens, 100, 'оба вызова в расходах');
 });
 
-test('чат: что осталось после переделки или при её сбое — помечено «не проверено»', async () => {
+test('чат: что осталось после переделки или при её сбое — помечено «Сайт не подтвердил»', async () => {
   // переделка оставила выдумку
   const s1 = scripted([{ content: thinkText('Качай Spell Power.') }, { content: thinkText('Качай Spell Power, это главное.') }]);
   const r1 = await ask(s1.client);
@@ -340,7 +402,8 @@ test('сводка: «27 (35% до 28)», Fairy Souls из справочник�
   assert.match(d, /Museum: сдано 187 из 647\./);
   assert.match(d, /класс Archer; классы: Healer 12, Mage 15, Berserk 17, Archer 27, Tank 10/);
   assert.match(d, /Skills: Farming 60, Mining 60/);
-  assert.match(d, /Taming 50 — это кап, а не максимум \(60\): опыт копится и сверх капа, его уже хватает на 52: уровень вырастет, как только кап поднимут\. Как поднять: питомцы у Kat\./);
+  assert.match(d, /Taming 50 — это кап, а не максимум \(60\); опыта по данным профиля хватает на 52\. Как поднять кап: питомцы у Kat\./);
+  assert.doesNotMatch(d, /опыт копится|кап поднимут/);
   assert.match(buildDigest(m, { ...an, museum: { status: 'off' } }, o), /Museum: игрок скрыл музей в настройках API, чисел нет/);
   assert.match(buildDigest(m, an, o), /Museum: данных нет — о музее чисел не называй/);
 });
@@ -371,7 +434,7 @@ test('куда ушло время: кап — «упёрся в кап», ма�
   ];
   const lines = timeUseLines(timeUse(pts, m, { now })).join('\n');
   assert.match(lines, /Farming \d+% \(\+[^)]*, скилл на максимуме: опыт идёт попутно с занятием, уровней не даёт\)/);
-  assert.match(lines, /Taming \d+% \(\+[^)]*, упёрся в кап: опыт копится и даст уровни, когда кап поднимут\)/);
+  assert.match(lines, /Taming \d+% \(\+[^)]*, упёрся в кап: опыт сверх капа по данным профиля растёт\)/);
   assert.doesNotMatch(lines, /ушло в скиллы на максимуме/);
 });
 
@@ -397,7 +460,9 @@ test('инструменты: механика, требования до дна
   const mech = h.mechanic({ query: 'Witherborn' });
   assert.equal(typeof mech, 'string');
   assert.match(mech, /Witherborn/);
-  assert.match(h.mechanic({ query: 'Абракадабра Spell' }), /В справочнике сайта нет «Абракадабра Spell»/);
+  assert.match(h.mechanic({ query: 'Abracadabra Spell' }), /В справочнике сайта нет «Abracadabra Spell»/);
+  // по-русски словарь почти ничего не знает: просьба повторить по-английски, а не «такого нет»
+  assert.match(h.mechanic({ query: 'Абракадабра' }), /По-русски «Абракадабра» в словаре не нашлось: повтори mechanic с английским названием/);
   assert.match(h.mechanic({ query: 'x' }).error, /2 символа/);
 
   const req = h.requirements({ query: 'Hyperion' });
@@ -461,6 +526,36 @@ test('класс мага: урон способности из лора вещ�
   assert.ok(cmp.weapons.every(w => !w.stats?.['Gear Score']));
   assert.ok(cmp.weapons.filter(w => w.estimate).every(w => 'critChanceFromGear' in w.estimate && !('critChance' in w.estimate)));
   assert.match(cmp.note, /настоящий шанс крита выше/);
+});
+
+test('класс мага: Fire Veil Wand — урон в секунду, Midas Staff — без бонуса Greed', () => {
+  const m = ownercatMember();
+  const item = (id, name, lore) => ({ id, name, rarity: 'LEGENDARY', lore, enchants: {}, upgrades: [], count: 1, stars: 0, hpb: 0 });
+  // лор NEU (сверено 28.12.2026)
+  const veil = ['§7Damage: §c+50', '§7Intelligence: §b+200', '', '§6Ability: Fire Veil §e§lRIGHT CLICK', '§7Creates a veil of fire around you for §a5s§7,',
+    '§7dealing §c15,000 §7damage per second to mobs', '§7within.', '§8Mana Cost: §b300', '§8Cooldown: §a1s', '', '§5§lEPIC WAND'];
+  const midas = ['§7Damage: §c+130', '§7Strength: §c+150', '§7Intelligence: §b+50', '', '§6Ability: Molten Wave §e§lRIGHT CLICK', '§7Cast a wave of molten gold in the direction',
+    '§7you are facing! Deals up to §c12,000 §7damage.', '§8Mana Cost: §b500', '§8Cooldown: §a1s', '', '§6Ability: Greed', '§7The §3ability damage bonus §7of this item',
+    '§7is dependent on the price paid for it', '§7at the  §5Dark Auction§7!', '§7The maximum bonus of this item is', '§326,000 §7if the bid was §6100,000,000', '§6Coins §7or higher!', '', '§6§lLEGENDARY SWORD'];
+  const c = {
+    ...cat,
+    items: {
+      ...cat.items,
+      FIRE_VEIL_WAND: { id: 'FIRE_VEIL_WAND', name: 'Fire Veil Wand', kind: 'weapon', labels: { role: ['mage'] }, abilities: [{ name: 'Fire Veil', button: 'right', damage: 15000, scaling: 0.3, manaCost: 300, cooldown: 1, desc: 'Creates a veil of fire around you for 5s, dealing 15,000 damage per second to mobs within.' }] },
+      MIDAS_STAFF: { id: 'MIDAS_STAFF', name: 'Midas Staff', kind: 'weapon', labels: { role: ['melee', 'mage'] }, abilities: [
+        { name: 'Molten Wave', button: 'right', damage: 12000, scaling: 0.3, manaCost: 500, cooldown: 1, desc: 'Cast a wave of molten gold in the direction you are facing! Deals up to 12,000 damage.' },
+        { name: 'Greed', button: 'passive', desc: 'The ability damage bonus of this item is dependent on the price paid for it at the Dark Auction! The maximum bonus of this item is 26,000 if the bid was 100,000,000 Coins or higher!' },
+      ] },
+    },
+  };
+  m.inv.inventory = [item('FIRE_VEIL_WAND', 'Fire Veil Wand', veil), item('MIDAS_STAFF', 'Midas Staff', midas)];
+  const an = analyze(m);
+  const h = makeToolHandlers({ getAnalysis: () => an, getMember: () => m, catalog: () => c, priceOf: () => 0, searchItems: () => [], getItemRu: () => null });
+  const mage = h.class_gear({ class: 'mage' });
+  assert.match(mage.playerWeapons.find(w => w.id === 'FIRE_VEIL_WAND').ability, /^Fire Veil: 15000 × \(1 \+ Intelligence\/100 × 0\.3\) .* ≈ \d+ в секунду \(5 с\) при Intelligence/);
+  const midasOut = mage.hybridWeapons.find(w => w.id === 'MIDAS_STAFF');
+  assert.match(midasOut.ability, /^Molten Wave: 12000 × .* ≈ \d+ за одно применение .*; без Greed: прибавка к урону способности зависит от цены покупки на Dark Auction \(по лору до 26,000\)$/);
+  assert.doesNotMatch(mage.hybridNote, /нельзя/);
 });
 
 // ---------- ссылки на предметы ----------

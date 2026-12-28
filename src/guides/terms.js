@@ -215,7 +215,7 @@ export function buildTerms(constants = {}) {
     // Farming и Taming: сначала кап 50, настоящий максимум и как его поднять — из lib/profile-mode.js (CAP_RAISE)
     const raise = CAP_RAISE[k];
     const max = Math.max(cap, raise?.max || 0);
-    const text = raise ? tx`${SKILL_RU[k]} Максимум — ${max} уровень: кап ${raise.base} поднимается ${raise.how}.` : tx`${SKILL_RU[k]} Максимум — ${max} уровень.`;
+    const text = raise ? tx`${SKILL_RU[k]} Максимальный уровень — ${max}: кап ${raise.base} поднимается ${raise.how}.` : tx`${SKILL_RU[k]} Максимальный уровень — ${max}.`;
     add(tx`skill.${k}`, { names: [name, tx`${name} Skill`, tx`${name} XP`], kind: 'skill', title: name, text });
   }
 

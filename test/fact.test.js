@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve, factCard, why, nameOf, aliasIds, confident, mechanicCard } from '../src/catalog/fact.js';
+import { resolve, factCard, why, nameOf, aliasIds, confident, mechanicCard, requirementsText } from '../src/catalog/fact.js';
 
 // Мини-справочник в форме buildCatalog(): вещь с дропом, остров с требованиями, этаж
 const cat = {
@@ -119,4 +119,79 @@ test('why: обрезанная цепочка говорит, что дальш
   assert.equal(why(dup, 'floor:F7').match(/Combat 15/g).length, 1);
   assert.equal(mechanicCard(cat, 'Zeal'), '', 'часть названия — не карточка');
   assert.match(mechanicCard(cat, 'the end'), /The End/);
+});
+
+test('resolve: уровни HotM, HotF и Catacombs, короткие имена боссов, «мм7», «T5 Kuudra»', () => {
+  const c = { items: {}, sources: {}, edges: [], nodes: {
+    'hotm:7': { title: 'Heart of the Mountain 7' }, 'hotf:3': { title: 'Heart of the Forest 3' }, 'catacombs:30': { title: 'Catacombs 30' }, 'floor:M7': { title: 'M7' },
+    'slayer_boss:wolf:4': { title: 'Sven Packmaster IV' }, 'slayer_boss:zombie:5': { title: 'Revenant Horror V' }, 'slayer_boss:spider:4': { title: 'Tarantula Broodfather IV' },
+    'slayer_boss:enderman:4': { title: 'Voidgloom Seraph IV' }, 'slayer_boss:blaze:2': { title: 'Inferno Demonlord II' }, 'slayer:zombie:5': { title: 'Zombie Slayer 5' },
+    'kuudra:infernal': { title: 'Kuudra Infernal' },
+  } };
+  const top = q => resolve(c, q)[0]?.id;
+  for (const q of ['HotM 7', 'Heart of the Mountain tier 7', 'хотм 7']) assert.equal(top(q), 'hotm:7', q);
+  assert.equal(top('HotF 3'), 'hotf:3');
+  for (const q of ['Cata 30', 'Catacombs 30', 'ката 30']) assert.equal(top(q), 'catacombs:30', q);
+  assert.equal(top('мм7'), 'floor:M7');
+  assert.equal(top('Sven 4'), 'slayer_boss:wolf:4');
+  for (const q of ['Rev 5', 'T5 Rev', 'Revenant 5']) assert.equal(top(q), 'slayer_boss:zombie:5', q);
+  assert.equal(top('Zombie Slayer 5'), 'slayer:zombie:5', 'уровень слеера, а не тир босса');
+  assert.equal(top('Tara 4'), 'slayer_boss:spider:4');
+  assert.equal(top('Eman 4'), 'slayer_boss:enderman:4');
+  assert.equal(top('Blaze 2'), 'slayer_boss:blaze:2');
+  assert.equal(top('T5 Kuudra'), 'kuudra:infernal');
+  assert.deepEqual(aliasIds(c, 'Sven 9'), [], 'тира нет — не угадываем');
+});
+
+test('confident: точки карты — не ответ, число запроса — в названии, кириллица — жаргон или транслит, ⚚ — только по просьбе', () => {
+  const c = { items: {
+    HYPERION: { id: 'HYPERION', name: 'Hyperion' }, HOPPER: { id: 'HOPPER', name: 'Hopper' }, ASPECT_OF_THE_END: { id: 'ASPECT_OF_THE_END', name: 'Aspect of the End' },
+    TERMINATOR: { id: 'TERMINATOR', name: 'Terminator' }, STARRED_TERMINATOR: { id: 'STARRED_TERMINATOR', name: '⚚ Terminator' }, WOLF_GENERATOR_4: { id: 'WOLF_GENERATOR_4', name: 'Wolf Minion IV' },
+  }, nodes: { 'poi:aote': { id: 'poi:aote', title: 'aote' } }, sources: {}, edges: [] };
+  // «aote» у SkyHanni — точка на карте; ответ — вещь
+  assert.equal(confident([{ id: 'poi:aote', why: 'название' }], 'aote', c), null);
+  assert.equal(confident([{ id: 'poi:aote', why: 'название' }, { id: 'ASPECT_OF_THE_END', why: 'поиск' }], 'AOTE', c).id, 'ASPECT_OF_THE_END');
+  // жаргон: «хупер» — Hyperion, а не Hopper по созвучию
+  assert.equal(confident([{ id: 'HYPERION', why: 'поиск' }], 'хупер', c).id, 'HYPERION');
+  assert.equal(confident([{ id: 'HOPPER', why: 'поиск' }], 'хупер', c), null);
+  // кириллица в транслите — начало названия; звёздный вариант — только если о нём спросили
+  assert.equal(confident([{ id: 'STARRED_TERMINATOR', why: 'поиск' }, { id: 'TERMINATOR', why: 'поиск' }], 'терминатор', c).id, 'TERMINATOR');
+  assert.equal(confident([{ id: 'STARRED_TERMINATOR', why: 'поиск' }, { id: 'TERMINATOR', why: 'поиск' }], 'starred terminator', c).id, 'STARRED_TERMINATOR');
+  // число из запроса должно быть в названии: «Sven 5» — не Wolf Minion IV
+  assert.equal(confident([{ id: 'WOLF_GENERATOR_4', why: 'поиск' }], 'Sven 5', c), null);
+});
+
+test('requirementsText: сет — части, питомец — его вещь, босс — где появляется, пусто — «в справочнике нет»', () => {
+  const c = {
+    items: {
+      WISE_DRAGON_HELMET: { id: 'WISE_DRAGON_HELMET', name: 'Wise Dragon Helmet', sources: [], labels: {}, from: {} },
+      WISE_DRAGON_CHESTPLATE: { id: 'WISE_DRAGON_CHESTPLATE', name: 'Wise Dragon Chestplate', requires: [{ node: 'skill:combat:15', text: 'Combat 15' }], sources: ['craft:W'], labels: {}, from: {} },
+      WISE_FRAGMENT: { id: 'WISE_FRAGMENT', name: 'Wise Dragon Fragment', sources: [], labels: {}, from: {} },
+      'GOLDEN_DRAGON;4': { id: 'GOLDEN_DRAGON;4', name: '[Lvl {LVL}] Golden Dragon', requires: [{ node: 'skill:combat:15', text: 'Combat 15' }], sources: [], labels: {}, from: {} },
+    },
+    sources: { 'craft:W': { kind: 'craft', output: 'WISE_DRAGON_CHESTPLATE', count: 1, inputs: [{ id: 'WISE_FRAGMENT', count: 80 }], from: 'neu', id: 'craft:W' } },
+    nodes: {
+      'set:WISE_DRAGON': { id: 'set:WISE_DRAGON', kind: 'armor_set', title: 'Wise Dragon', parts: ['WISE_DRAGON_HELMET', 'WISE_DRAGON_CHESTPLATE'] },
+      'pet:GOLDEN_DRAGON': { id: 'pet:GOLDEN_DRAGON', kind: 'pet', pet: 'GOLDEN_DRAGON', title: 'GOLDEN_DRAGON' },
+      'mob:LIVID_BOSS': { id: 'mob:LIVID_BOSS', kind: 'mob', title: 'Livid' },
+      'floor:F5': { id: 'floor:F5', kind: 'floor', title: 'F5' },
+      'catacombs:14': { id: 'catacombs:14', kind: 'catacombs_level', title: 'Catacombs 14' },
+      'hotm:7': { id: 'hotm:7', kind: 'hotm_level', title: 'Heart of the Mountain 7' },
+      'skill:combat:15': { id: 'skill:combat:15', kind: 'skill_level', title: 'Combat 15' },
+    },
+    edges: [
+      { from: 'floor:F5', to: 'mob:LIVID_BOSS', type: 'spawns' },
+      { from: 'catacombs:14', to: 'floor:F5', type: 'requires', hard: true },
+    ],
+  };
+  const set = requirementsText(c, 'set:WISE_DRAGON');
+  assert.match(set, /сет: .*Wise Dragon Helmet.*Wise Dragon Chestplate/);
+  assert.match(set, /Требования частей: Combat 15/);
+  assert.match(set, /Цепочка для Wise Dragon Chestplate:/);
+  assert.match(set, /80× Wise Dragon Fragment/);
+  assert.match(requirementsText(c, 'pet:GOLDEN_DRAGON'), /питомец, цепочка для его вещи:[\s\S]*Combat 15/);
+  const livid = requirementsText(c, 'mob:LIVID_BOSS');
+  assert.match(livid, /Встречается: .*F5/);
+  assert.match(livid, /Catacombs 14/);
+  assert.match(requirementsText(c, 'hotm:7'), /нет ни требований, ни способов получения.*скажи, что в справочнике сайта этого нет/);
 });

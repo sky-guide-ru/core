@@ -5,7 +5,7 @@ import { nodeLabel } from './labels.js';
 import { essenceBuyCata } from './essence.js';
 import { dungeonReqKind } from './gear.js';
 import { prettyId } from '../names.js';
-import { searchItems } from '../items-ru/index.js';
+import { searchItems, getNames, translit, ALIASES } from '../items-ru/index.js';
 import { glossaryHits, glossaryText } from '../guides/glossary.js';
 
 const DUNGEON_REQ = { item: 'Только в Dungeons', convert: 'Только как Dungeon item (после превращения у Malik)', old: 'Только у старых копий Dungeon item (превратить больше нельзя)' };
@@ -26,18 +26,24 @@ export function nameOf(cat, id) {
 }
 const tag = (cat, id) => { const n = nameOf(cat, id); return n && n !== id ? `${n} [${id.replace(/^item:/, '')}]` : id; };
 
-// Частые написания, которых нет в названиях узлов: «Floor VII», «Catacombs Floor 7», «этаж 7», «Master Mode 3», «мастер мод»,
-// «Sven T4», «Blaze Slayer tier 2», «Inferno Demonlord II», «Kuudra T5», «Infernal Kuudra», «Kuudra» (босс, а не питомец KUUDRA).
-// Ведут только к узлам, которые есть в справочнике; своих фактов здесь нет.
+// Частые написания, которых нет в названиях узлов: «Floor VII», «Catacombs Floor 7», «этаж 7», «Master Mode 3», «мастер мод», «мм7»,
+// «Sven T4», «Sven 4», «Rev 5», «T5 Rev», «Blaze Slayer tier 2», «Inferno Demonlord II», «Kuudra T5», «T5 Kuudra», «Infernal Kuudra»,
+// «Kuudra» (босс, а не питомец KUUDRA), «HotM 7», «Cata 30». Ведут только к узлам, которые есть в справочнике; своих фактов здесь нет.
 const ROMAN_N = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
 const numOf = s => (/^\d$/.test(s) ? Number(s) : ROMAN_N[s] ?? null);
 const NUM = '([0-9]|i{1,3}|iv|vi{0,2})';
 const FLOOR_RE = new RegExp(`^(?:the )?(?:catacombs |катакомбы )?(?:floor|этаж) ?${NUM}$`);
-const MASTER_RE = new RegExp(`^(?:catacombs )?(?:master ?mode|mm|мастер ?мод[а-яё]*)(?: floor)?(?: ?${NUM})?$`);
-const KUUDRA_RE = /^(?:kuudra (?:t|tier |тир )?([1-5])|(basic|hot|burning|fiery|infernal) kuudra|kuudra)$/;
+const MASTER_RE = new RegExp(`^(?:catacombs )?(?:master ?mode|mm|мм|мастер ?мод[а-яё]*)(?: floor)?(?: ?${NUM})?$`);
+const KUUDRA_RE = /^(?:kuudra (?:t|tier |тир )?([1-5])|(?:t|tier |тир )([1-5]) kuudra|(basic|hot|burning|fiery|infernal) kuudra|kuudra)$/;
 const KUUDRA_TIERS = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
 const TIER_MARKED = new RegExp(`^(.+?) (?:t|tier |тир )${NUM}$`);
+const TIER_FIRST = new RegExp(`^(?:t|tier |тир )${NUM} (.+)$`);
 const TIER_PLAIN = new RegExp(`^(.+?) ${NUM}$`);
+// уровни HotM и HotF, Catacombs: «HotM 7», «Heart of the Mountain tier 7», «Cata 30»
+const LEVEL_RE = /^(hotm|heart of the mountain|хотм|hotf|heart of the forest|cata|catacombs|катакомбы|ката)(?: (?:tier|level|lvl|уровень|тир))? ?(\d{1,2})$/;
+const LEVEL_NODE = { hotm: 'hotm', 'heart of the mountain': 'hotm', хотм: 'hotm', hotf: 'hotf', 'heart of the forest': 'hotf', cata: 'catacombs', catacombs: 'catacombs', катакомбы: 'catacombs', ката: 'catacombs' };
+// Короткие имена боссов Slayer у игроков: «Rev 5», «Tara 4», «Eman T4», «Blaze 2», «Vamp 3» (без «slayer»: «Zombie Slayer 5» — уровень слеера)
+const BOSS_SHORT = { zombie: ['rev'], spider: ['tara'], enderman: ['eman'], blaze: ['blaze'], vampire: ['vamp'], wolf: ['sven'] };
 const bossCache = new WeakMap();
 /** Боссы Slayer по тирам: slayer_boss:<вид>:<тир> и как их называют («inferno demonlord», «inferno», «blaze», «blaze slayer») */
 function slayerBosses(cat) {
@@ -49,7 +55,8 @@ function slayerBosses(cat) {
       if (!p) continue;
       const title = norm(n.title || n.name).replace(/ (?:i{1,3}|iv|vi{0,2})$/, '');
       const first = title.split(' ')[0];
-      list.push({ id, tier: Number(p[2]), title, names: new Set([title, first, p[1], `${p[1]} slayer`, `${first} slayer`]) });
+      const short = BOSS_SHORT[p[1]] || [];
+      list.push({ id, tier: Number(p[2]), title, names: new Set([title, first, p[1], `${p[1]} slayer`, `${first} slayer`, ...short]), plain: new Set([title, first, ...short]) });
     }
     bossCache.set(cat, list);
   }
@@ -63,15 +70,18 @@ export function aliasIds(cat, query) {
   if ((m = FLOOR_RE.exec(q))) return has(`floor:F${numOf(m[1])}`);
   if ((m = MASTER_RE.exec(q))) return has(`floor:M${m[1] ? numOf(m[1]) : 1}`); // «Master Mode» без номера — с чего он начинается (M1)
   if ((m = KUUDRA_RE.exec(q))) {
-    const t = m[1] ? KUUDRA_TIERS[Number(m[1]) - 1] : m[2] || 'basic';
-    return [...has(`kuudra:${t}`), ...(m[1] || m[2] ? [] : has('island:kuudra'))];
+    const n = m[1] || m[2];
+    const t = n ? KUUDRA_TIERS[Number(n) - 1] : m[3] || 'basic';
+    return [...has(`kuudra:${t}`), ...(n || m[3] ? [] : has('island:kuudra'))];
   }
-  // тир босса: с «t/tier» — по любому названию слеера; без него — только полное имя босса («Zombie Slayer 5» — уровень слеера, не тир)
-  const tm = TIER_MARKED.exec(q), pm = !tm && TIER_PLAIN.exec(q);
-  if (tm || pm) {
-    const [, base, n] = tm || pm;
+  if ((m = LEVEL_RE.exec(q))) return has(`${LEVEL_NODE[m[1]]}:${Number(m[2])}`);
+  // тир босса: с «t/tier» (до или после имени) — по любому названию слеера; без него — имя босса, первое слово («Sven 4», «Revenant 5»)
+  // или короткое («Rev 5», «Tara 4»), но не «Zombie Slayer 5» — это уровень слеера, не тир
+  const fm = TIER_FIRST.exec(q), tm = !fm && TIER_MARKED.exec(q), pm = !fm && !tm && TIER_PLAIN.exec(q);
+  if (fm || tm || pm) {
+    const [base, n] = fm ? [fm[2], fm[1]] : (tm || pm).slice(1);
     const tier = numOf(n);
-    const b = slayerBosses(cat).find(x => x.tier === tier && (tm ? x.names.has(base) : x.title === base));
+    const b = slayerBosses(cat).find(x => x.tier === tier && (pm ? x.plain : x.names).has(base));
     if (b) return [b.id];
   }
   return [];
@@ -130,24 +140,48 @@ export function resolve(cat, query, { limit = 8 } = {}) {
 
 // Совпадения, по которым можно отвечать без уточнения: точный id, синоним, точное название
 const SURE = new Set(['id', 'узел', 'синоним', 'название']);
+const ROMAN_ALL = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
+/** Числа в запросе или названии: «Sven 4», «Kuudra T6», «F8», «Minion IV» → [4], [6], [8], [4]. Римская цифра — не первым словом («x y», «I need» — не числа) */
+const numbersIn = s => norm(s).split(/[\s_:;'-]+/).filter(Boolean).map((w, i) => {
+  const d = /^(?:[a-zа-яё]{1,2})?(\d{1,3})$/.exec(w);
+  return d ? Number(d[1]) : (i > 0 ? ROMAN_ALL[w] : null) ?? null;
+}).filter(n => n != null);
+/** Каждое слово запроса (от 3 букв) — начало слова в названии: «Hyperio» → Hyperion, «Summon Eye» → Summoning Eye */
+const prefixesOf = (q, name) => {
+  const nw = norm(name).split(/[\s'_-]+/);
+  const words = norm(q).split(/[\s_:]+/).filter(w => w.length >= 3);
+  return nw.length > 0 && words.length > 0 && words.every(w => nw.some(x => x.startsWith(w)));
+};
 /**
  * Первый кандидат resolve, если совпадение уверенное; иначе null (спросить, что имелось в виду, а не отвечать про чужое:
- * «Master Mode» → Minister, «Floor 7» → Angler VI). «Все слова» — только если такой узел один. Поиск items-ru — для русского
- * запроса (русские названия, транслит и жаргон ищутся только так) и для английского, если каждое слово запроса — начало
- * слова в названии найденного («Hyperio» → Hyperion, «Summon Eye» → Summoning Eye).
+ * «Master Mode» → Minister, «Floor 7» → Angler VI, «Sven 5» → Sven Fragment). Точки карты (poi:, «aote» у SkyHanni) — не ответ.
+ * «Все слова» — только если такой узел один. Поиск items-ru — если запрос: жаргон сайта (ALIASES: «хупер», «терма», «AOTE»),
+ * русское название вещи целиком, или каждое слово запроса (для кириллицы — в транслите) — начало слова в названии;
+ * число из запроса («Kuudra T6», «Sven 4») должно быть и в названии. Звёздный вариант (⚚) — только если о нём спросили.
  */
 export function confident(hits, query, cat) {
-  const h = hits?.[0];
+  const list = (hits || []).filter(x => !String(x.id).startsWith('poi:'));
+  let h = list[0];
   if (!h) return null;
+  if (/^STARRED_/.test(h.id) && !/starred|⚚|звёзд|звезд/i.test(String(query))) h = list.find(x => x.id === h.id.slice(8)) || h;
   if (SURE.has(h.why)) return h;
-  if (h.why === 'все слова' && hits.filter(x => x.why === 'все слова').length === 1) return h;
-  if (h.why === 'поиск') {
-    if (/[а-яё]/i.test(String(query))) return h;
-    const name = cat ? norm(nameOf(cat, h.id)).split(/[\s'_-]+/) : [];
-    const words = norm(query).split(/[\s_:]+/).filter(w => w.length >= 3);
-    if (name.length && words.length && words.every(w => name.some(nw => nw.startsWith(w)))) return h;
+  const name = cat ? nameOf(cat, h.id) : h.id;
+  const nums = numbersIn(query);
+  const numsOk = !nums.length || nums.every(n => numbersIn(name).includes(n));
+  if (h.why === 'все слова') return numsOk && list.filter(x => x.why === 'все слова').length === 1 ? h : null;
+  if (h.why !== 'поиск') return null;
+  const q = norm(query);
+  const alias = ALIASES[q];
+  // «starred terminator» → ⚚ Terminator: слово про звезду — не часть названия
+  const words = /^STARRED_/.test(h.id) ? q.replace(/starred|⚚|звёздн[а-яё]*|звездн[а-яё]*/g, ' ').replace(/\s+/g, ' ').trim() : q;
+  if (alias === h.id || (Array.isArray(alias) && alias.length === 1 && alias[0] === h.id)) return h;
+  if (!numsOk) return null;
+  if (/[а-яё]/i.test(q)) {
+    let ru = '';
+    try { ru = norm(getNames(h.id)?.nameRu); } catch { ru = ''; }
+    return ru === q || prefixesOf(translit(words), name) ? h : null;
   }
-  return null;
+  return prefixesOf(words, name) ? h : null;
 }
 
 const REQ_KEYS = ['req', 'condition', 'where', 'zone', 'note', 'method', 'need', 'chest', 'surface'];
@@ -289,6 +323,33 @@ export function why(cat, id, { gameMode, depth = 7 } = {}) {
   };
   walk(cat.items[id] ? `item:${id}` : id, 0, '', 1);
   return out.join('\n');
+}
+
+/**
+ * Цепочка требований для ответа (советчик и /mcp): why(), а у узлов без своих рёбер — то, что за ними стоит: сет → требования
+ * частей и цепочка нагрудника; питомец (pet:X) → его вещь (X;4); моб или босс → где он появляется и цепочка туда.
+ * Пустая цепочка — с пометкой «в справочнике нет», чтобы ответ не превратился в «требований нет».
+ */
+export function requirementsText(cat, id, { gameMode, depth = 7 } = {}) {
+  const opts = { gameMode, depth };
+  const node = cat.nodes[id];
+  if (node?.kind === 'armor_set' && node.parts?.length) {
+    const parts = node.parts.filter(x => cat.items[x]);
+    const main = parts.find(x => /_CHESTPLATE$/.test(x)) || parts[0];
+    if (main) {
+      const reqs = [...new Set(parts.flatMap(x => [...(cat.items[x].requires || []), ...(cat.items[x].dungeonRequires || [])].map(r => r.text || nameOf(cat, r.node))))];
+      return [`${tag(cat, id)} — сет: ${parts.map(x => tag(cat, x)).join(', ')}`, `Требования частей: ${reqs.length ? reqs.join('; ') : 'в справочнике нет'}`, '', `Цепочка для ${nameOf(cat, main)}:`, why(cat, main, opts)].join('\n');
+    }
+  }
+  if (node?.kind === 'pet' && node.pet) {
+    const item = [4, 5, 3, 2, 1, 0].map(t => `${node.pet};${t}`).find(x => cat.items[x]);
+    if (item) return `${tag(cat, id)} — питомец, цепочка для его вещи:\n${why(cat, item, opts)}`;
+  }
+  const text = why(cat, id, opts);
+  if (text.includes('\n')) return text;
+  const where = [...new Set((cat.edges || []).filter(e => e.type === 'spawns' && e.to === id).map(e => e.from))].filter(x => cat.nodes[x]);
+  if (where.length) return `${text}\nВстречается: ${where.slice(0, 4).map(x => tag(cat, x)).join(', ')}\n\n${why(cat, where[0], opts)}`;
+  return `${text}\nВ справочнике у «${nameOf(cat, id)}» нет ни требований, ни способов получения. Это не значит, что их нет в игре: не говори, что требований нет, — скажи, что в справочнике сайта этого нет.`;
 }
 
 /**

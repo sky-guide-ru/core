@@ -55,7 +55,7 @@ const NUM = '(\\d+(?:,\\d{3})*(?:[.,]\\d+)?)'; // «1,000» — тысячи, «
 const CLAIM_A = new RegExp(`([+-])\\s?${NUM}\\s*%?\\s*(${STAT_WORDS})(?![\\w'])`, 'gi'); // «+80 Int», «+8% Attack Speed»
 const CLAIM_B = new RegExp(`(?<![\\w'])(${STAT_WORDS})\\s*(?::\\s*[+-]?|[+])\\s?${NUM}`, 'gi'); // «Strength: 150», «Strength +150»
 // Откуда у вещи бывают статы сверх лора: перековка, камни, звёзды, книги — в такой фразе статы вещи не сверяем
-const UPGRADE = /перековк|reforge|камн|камен|gem|звёзд|звезд|star|HPB|Hot Potato|Fuming|книг|book|зачар|enchant|recomb|рекомб|питом|pet\b/i;
+const UPGRADE = /перековк|перекуй|перекова|перекуёшь|перекуешь|reforg|улучш|upgraded|maxed|fully|камн|камен|gem|звёзд|звезд|star|HPB|Hot Potato|Fuming|книг|book|зачар|enchant|recomb|рекомб|питом|pet\b/i;
 // Прибавка или сравнение, а не стат вещи: «даёт ещё +40», «на 50 больше», «в сумме +300», «+20, чем у Valkyrie»
 const RELATIVE = /(ещё|еще|больше|меньше|разниц|прирост|прибав|добав|сверху|поверх|итого|в сумме|всего|вместе|с учётом|с учетом|чем|против|\bvs\b|\bmore\b|\bless\b|\bextra\b|on top|in total|\btotal\b|difference|\bthan\b)/i;
 const LINK_G = /\[\[([^\]|\n]{1,80})(?:\|([^\]\n]{1,80}))?\]\]/g;
@@ -63,11 +63,13 @@ const num = s => Number(/,\d{3}(?!\d)/.test(s) ? s.replace(/,/g, '') : s.replace
 const titleCase = w => w.replace(/\b\w/g, ch => ch.toUpperCase());
 
 // Числа профиля
-const POSS = /(у тебя|у вас|у него|у неё|у нее|у друга|у игрока|тво[йяеи]|ваш[аеи]?|сейчас|текущ|your|you have|you're|you are|currently)/i;
-const POSS_AFTER = /^\s*(?:[-–—:]\s*)?(?:у тебя|у вас|у него|у неё|у нее|у друга|сейчас|currently|you have|right now)/i;
+const POSS = /(у тебя|у вас|у него|у неё|у нее|у друга|у игрока|тво[йяеи]|ваш[аеи]?|сейчас|текущ|(?<![а-яё])ты\s+(?:уже\s+)?на(?![а-яё])|your|you have|you're|you are|currently)/i;
+const POSS_AFTER = /^\s*(?:(?:уровень|уровня|level|lvl|ур\.?)\s*)?(?:[-–—:]\s*)?(?:у тебя|у вас|у него|у неё|у нее|у друга|сейчас|currently|you have|right now)/i;
 const REQ = /(нуж|треб|откро|открыва|минимум|хотя бы|(^|[\s(])(с|от|до|после|ради|для)\s|need|require|unlock|at least|minimum|from |after |until |reach)/i;
 // Цель, а не то, что есть: «следующий рубеж — Combat 30», «Combat 30 — цель», «подними до…»
 const GOAL = /(цел[ьиюе]|рубеж|подним|подтян|качай|прокач|докач|догна|дотян|следующ|ближайш|станет|будет|target|goal|next|aim|get to|push)/i;
+// Веха в жирном пункте: «- **Catacombs 30** — M3 и Shadow Assassin» — что откроется на уровне, а не уровень игрока
+const MILESTONE = /(?<![\w])[FM][1-7](?![\w])|\bFloor\b|Master Mode|этаж|\[\[|unlock|открыва|откроет|доступ/i;
 const CLAUSE_END = /[.!?;\n]/;
 // «Стата Spell Power в игре нет» — это как раз верный ответ, а не выдумка
 const NEG = /((?<![а-яё])нету?(?![а-яё])|не существует|не бывает|выдуман|doesn't exist|does not exist|no such|isn't a real|is not a real|not a real)/i;
@@ -105,7 +107,8 @@ function profileClaim(text, start, end) {
   if (REQ.test(before) || GOAL.test(before) || REQ.test(after) || GOAL.test(after)) return false;
   if (POSS.test(before) || POSS_AFTER.test(after)) return true;
   const line = lineAt(text, start);
-  return boldBullet(text, start) && !GOAL.test(line) && !REQ.test(line.slice(line.indexOf('**')));
+  const rest = line.slice(line.indexOf('**'));
+  return boldBullet(text, start) && !GOAL.test(line) && !REQ.test(rest) && !MILESTONE.test(rest);
 }
 /** «3,5 млрд», «6.6B», «350M», «1 234 567» → число */
 function amount(num, unit) {
@@ -126,6 +129,22 @@ function itemParts(label) {
   return s.split(/\s*(?:\+|\/|,|→|->|&)\s*|\s+(?:и|или|and|or|vs\.?|против)\s+/i)
     .map(p => (/((?:[A-Z][\w'’.-]*\s+){0,4}[A-Z][\w'’.-]*)\s*$/.exec(p.trim()) || [])[1])
     .filter(Boolean);
+}
+
+// «питомца Golden Dragon», «питомец **Skeleton Dragon**», «Golden Dragon pet» (pet и питом — строчными: «Pet Score» не питомец)
+const PET_NAME = "([A-Z][\\w'’]*(?:[ \\t]+[A-Z][\\w'’]*){0,2})";
+const PET_RE = new RegExp(`(?<![\\p{L}])(?:[Пп]итом[а-яё]*|пет[ауы]?|pets?)[ \\t]+${PET_NAME}|${PET_NAME}[ \\t]+(?:pet|питом)(?![\\p{L}])`, 'gu');
+const petCache = new WeakMap();
+/** Виды питомцев: узлы pet:* справочника и питомцы NEU (GOLDEN_DRAGON;4 → GOLDEN_DRAGON) */
+function petTypes(cat, items) {
+  const key = cat || items;
+  if (!key) return new Set();
+  if (petCache.has(key)) return petCache.get(key);
+  const s = new Set();
+  for (const n of Object.values(cat?.nodes || {})) if (n.kind === 'pet' && n.pet) s.add(n.pet);
+  try { for (const id of items?.keys?.() || []) { const p = /^([A-Z0-9_]+);\d$/.exec(id); if (p) s.add(p[1]); } } catch { /* без NEU — только справочник */ }
+  petCache.set(key, s);
+  return s;
 }
 
 // Справочник: перековки (reforge:*) по названию, требования вещей
@@ -227,6 +246,18 @@ export function auditAnswer(answer, ctx = {}) {
     add(kind, words.slice(-3).join(' '), why);
   };
   if (idx) for (const m of plain.matchAll(ITEM_PHRASE)) phrase(m, knownItemFuzzy, 'item', ITEM_WHY); // без базы предметов не помечаем
+  // Питомцы без ссылки: «Возьми питомца **Skeleton Dragon**», «Golden Dragon pet» — против питомцев справочника (pet:GOLDEN_DRAGON) и NEU (GOLDEN_DRAGON;4)
+  const pets = petTypes(cat, (() => { try { return deps.neuItems?.(); } catch { return null; } })());
+  if (pets.size) {
+    for (const p of text.replace(/\*\*/g, '').replace(LINK, ' ').matchAll(PET_RE)) {
+      const words = (p[1] || p[2]).trim().split(/[ \t]+/);
+      while (words.length && LEAD.has(words[0].toLowerCase())) words.shift();
+      const name = words.join(' ');
+      if (!name || pets.has(name.toUpperCase().replace(/['’]/g, '').replace(/[ -]+/g, '_'))) continue;
+      if (knownItemFuzzy(name) || inLexicon(name) || nodeTitle(name)) continue;
+      add('item', name, 'такого питомца в справочнике сайта нет');
+    }
+  }
 
   // 2. Статы, которых нет в игре. Power у Maxwell («Silky Power») — настоящее название
   const isPower = s => { const p = /^(\w+) Power$/i.exec(String(s).trim()); return !!(p && powerOf(p[1])); };
@@ -240,11 +271,13 @@ export function auditAnswer(answer, ctx = {}) {
     // HotM: уровни 1–10, в том числе «HotM 11–12», «HotM 10 — можно до 12»; «у тебя HotM 7» — против профиля
     const hotm = m.mining?.hotm;
     const hotmMax = hotm?.maxLevel || 10;
+    // уровень — число сразу за словом («HotM 12», «HotM level 11») и вторая граница («HotM 10–12», «HotM 10 — можно до 12»);
+    // «Перк в HotM даёт +50 Mining Speed», «в Heart of the Mountain 17 перков» — не уровень
+    const COUNT = '(?![\\d%]|[.,]\\d|\\s*\\/|\\s*(?:перк|perk|слот|slot|очк|point|токен|token|узл|node|powder|порош|upgrade|апгрейд)|\\s*(?:k|K|M|млн|тыс|млрд|B)(?![a-zа-яё]))';
     for (const h of text.matchAll(/(?<![\p{L}])(HotM|HOTM|Heart of the Mountain)(?![\p{L}])([^.;,\n]{0,40})/gu)) {
-      for (const n of h[2].matchAll(/(?<![\d.,])(\d{1,3})(?![\d%]|[.,]\d|\s\d|\s*(?:%|k|K|M|млн|тыс|млрд|B)(?![a-zа-яё]))/gi)) {
-        if (Number(n[1]) > hotmMax) add('profile', `HotM ${n[1]}`, `у HotM уровни 1–${hotmMax}`);
-      }
-      const first = /^\s*(?:(?:level|уровень|lvl|ур\.?|tier|тир)\s*)?(\d{1,2})(?![\d%]|[.,]\d|\s*\/)/i.exec(h[2]);
+      const first = new RegExp(`^\\s*(?:(?:level|уровень|lvl|ур\\.?|tier|тир)\\s*)?(\\d{1,2})${COUNT}`, 'i').exec(h[2]);
+      const upTo = first && new RegExp(`^\\s*(?:[-–—]\\s*)?(?:[\\p{L}]+\\s+){0,2}?(?:до|to|up to|[-–—])\\s*(\\d{1,2})${COUNT}`, 'iu').exec(h[2].slice(first[0].length));
+      for (const n of [first?.[1], upTo?.[1]].filter(Boolean)) if (Number(n) > hotmMax) add('profile', `HotM ${n}`, `у HotM уровни 1–${hotmMax}`);
       if (first && hotm?.level != null) {
         const n = Number(first[1]);
         if (n <= hotmMax && n !== hotm.level && profileClaim(text, h.index, h.index + h[1].length + first[0].length)) add('profile', `HotM ${n}`, `в профиле HotM ${hotm.level}`);
@@ -257,14 +290,31 @@ export function auditAnswer(answer, ctx = {}) {
       ...(m.dungeons?.catacombs ? [['Catacombs', { ...m.dungeons.catacombs, maxLevel: 50 }]] : []),
       ...Object.entries(m.dungeons?.classes || {}).map(([k, c]) => [CLASSES[k], { level: c?.level, maxLevel: 50 }]),
     ];
+    const LV = '(?:level|уровень|lvl|ур\\.?)';
+    const END = '(?![\\d%]|[.,]\\d|\\s*(?:%|\\/))';
     for (const [name, s] of levels) {
       if (!name || s?.level == null) continue;
       const max = Math.max(s.maxLevel || 0, s.capMax || 0); // Taming и Farming: кап поднимается до 60
-      const re = new RegExp(`${WB}${esc(name)}(?:\\s+(?:level|уровень|lvl|ур\\.?))?\\s+(\\d{1,3})(?![\\d%]|[.,]\\d|\\s*(?:%|\\/))`, 'gu');
-      for (const x of text.matchAll(re)) {
-        const n = Number(x[1]);
-        if (max && n > max) add('profile', `${name} ${n}`, `у ${name} максимум ${max}`);
-        else if (n !== s.level && profileClaim(text, x.index, x.index + x[0].length)) add('profile', `${name} ${n}`, `в профиле ${name} ${s.level}`);
+      const N = esc(name);
+      const forms = [
+        // «Combat 45», «Combat level 45»: невозможный уровень помечается всегда
+        [new RegExp(`${WB}${N}(?:\\s+${LV})?\\s+(\\d{1,3})${END}`, 'gu'), true],
+        // «Combat у тебя 45», «Твой Catacombs — 25», «Your Catacombs level is 25», «Класс Archer у тебя 25»
+        [new RegExp(`${WB}${N}(?:\\s+${LV})?\\s*(?:(?:у тебя|у вас|сейчас|currently|is)\\s*)?(?:[—–:]\\s*)?(?:${LV}\\s*)?(\\d{1,3})${END}(?!\\s*(?!уров(?:ень|н)|level|lvl|ур\\.)[\\p{L}])`, 'giu'), false],
+        // «У тебя 45 Combat», «Ты на 25 уровне Catacombs» (не «50 Combat XP» и не «2 Combat-предмета»)
+        [new RegExp(`(?<![\\d.,])(\\d{1,2})(?:-?(?:й|ый|ом|м))?\\s+(?:(?:уров(?:ень|н[а-яё]*)|level|lvl)\\s+)?(?:в\\s+|of\\s+|in\\s+)?${N}(?![\\p{L}\\p{N}_-])(?!\\s*(?:XP|exp|опыт))`, 'giu'), false],
+      ];
+      for (const [re, always] of forms) {
+        for (const x of text.matchAll(re)) {
+          const n = Number(x[1]);
+          const end = x.index + x[0].length;
+          // «у тебя» внутри совпадения — уже утверждение о профиле, если рядом нет требования или цели
+          const claim = POSS.test(x[0])
+            ? !(REQ.test(clauseBefore(text, x.index)) || GOAL.test(clauseBefore(text, x.index)) || REQ.test(nearAfter(text, end)) || GOAL.test(nearAfter(text, end)))
+            : profileClaim(text, x.index, end);
+          if (max && n > max && (always || claim)) add('profile', `${name} ${n}`, `у ${name} максимум ${max}`);
+          else if (n !== s.level && claim) add('profile', `${name} ${n}`, `в профиле ${name} ${s.level}`);
+        }
       }
     }
     // Slayers: «Blaze 0/9», «Revenant 7/9»; уровень — «Zombie Slayer 7», «Enderman Slayer level 5» («Revenant Horror 5» — тир босса)
@@ -296,6 +346,8 @@ export function auditAnswer(answer, ctx = {}) {
       const got = m.fairySouls?.collected;
       if (FAIRY_TOTAL && Number(x[2]) !== FAIRY_TOTAL) add('profile', `${x[1]}/${x[2]} Fairy Souls`, `всего Fairy Souls ${FAIRY_TOTAL}${got != null ? `, в профиле ${got}` : ''}`);
       else if (!rest && got != null && Number(x[1]) !== got) add('profile', `${x[1]}/${x[2]} Fairy Souls`, `в профиле ${got}/${FAIRY_TOTAL}`);
+      // «Осталось 60 из 295»: остаток — всего минус собранное
+      else if (rest && got != null && FAIRY_TOTAL && Number(x[1]) !== FAIRY_TOTAL - got) add('profile', `осталось ${x[1]} из ${x[2]} Fairy Souls`, `в профиле собрано ${got}, осталось ${FAIRY_TOTAL - got}`);
     }
     // Музей: числа без данных или не те
     const mu = ctx.analysis?.museum;
@@ -315,20 +367,24 @@ export function auditAnswer(answer, ctx = {}) {
     // Accessory Power в утверждении о профиле: «у тебя 1060 AP», «1060 AP у тебя»
     if (m.magicalPower > 0) {
       // «+284 AP», «~100–135 AP», «→ 1180 AP» — прирост и цели, а не профиль
-      for (const x of text.matchAll(/(?<![\d.,])(\d{3,4})\s*(?:AP|MP|Accessory Power|Magical Power)\b/g)) {
+      // «1060 AP у тебя» и «у тебя Accessory Power 1200», «Your Accessory Power is 1200»
+      const AP_FORMS = [/(?<![\d.,])(\d{3,4})\s*(?:AP|MP|Accessory Power|Magical Power)\b/g, /\b(?:AP|MP|Accessory Power|Magical Power)\s*(?:(?:у тебя|сейчас|is|currently)\s*)?(?:[—–:=]\s*)?(\d{3,4})(?![\d%]|[.,]\d)/g];
+      for (const re of AP_FORMS) for (const x of text.matchAll(re)) {
         const n = Number(x[1]);
-        const before = clauseBefore(text, x.index);
-        if (/[-–~≈+→]\s*$/.test(before) || REQ.test(before) || GOAL.test(before)) continue;
-        if (!POSS.test(before) && !POSS_AFTER.test(nearAfter(text, x.index + x[0].length))) continue;
+        const before = clauseBefore(text, x.index), after = nearAfter(text, x.index + x[0].length);
+        if (/[-–~≈+→]\s*$/.test(before) || REQ.test(before) || GOAL.test(before) || REQ.test(after) || GOAL.test(after)) continue;
+        if (!POSS.test(before) && !POSS.test(x[0]) && !POSS_AFTER.test(after)) continue;
         if (Math.abs(n - m.magicalPower) > Math.max(5, m.magicalPower * 0.01)) add('profile', `${n} AP`, `в профиле ${m.magicalPower} Accessory Power`);
       }
     }
   }
   // 4–6. Статы предметов, перековки и требования вещей — в тексте с распознанными ссылками
   const linked = links.text || text;
-  try { itemStatClaims(linked, deps, m, add); } catch { /* без базы NEU не проверяем */ }
-  try { reforgeClaims(linked, deps, cat, { knownItemFuzzy, inLexicon }, add); } catch { /* без справочника не проверяем */ }
+  const R = reforgeIndex(cat);
+  try { itemStatClaims(linked, deps, m, add, R); } catch { /* без базы NEU не проверяем */ }
+  try { reforgeClaims(linked, deps, cat, m, { knownItemFuzzy, inLexicon }, add); } catch { /* без справочника не проверяем */ }
   try { requirementClaims(linked, cat, add); } catch { /* без справочника не проверяем */ }
+  try { floorClaims(linked, cat, add); } catch { /* без справочника не проверяем */ }
   return issues.slice(0, 10);
 }
 
@@ -342,7 +398,7 @@ function claimsIn(seg) {
 const statWord = key => titleCase(Object.entries(STAT_KEY).find(([w, k]) => k === key && w.length > 3)?.[0] || key.replace(/_/g, ' '));
 
 /** Статы, которые ответ приписывает предмету («[[MIDAS_STAFF|Midas Staff]] — +100 Damage»), против лора NEU и вещей игрока с этим id */
-function itemStatClaims(text, deps, member, add) {
+function itemStatClaims(text, deps, member, add, R = new Map()) {
   const items = deps.neuItems?.();
   if (!items?.get) return;
   const own = id => (member ? allItems(member).filter(i => i.id === id && i.lore) : []).map(i => itemStats(i.lore));
@@ -356,8 +412,10 @@ function itemStatClaims(text, deps, member, add) {
       let seg = line.slice(l.index + l[0].length, links[i + 1]?.index ?? line.length).slice(0, 160);
       const stop = /[.!?;](?!\d)/.exec(seg);
       if (stop) seg = seg.slice(0, stop.index);
-      // перековка, камни, звёзды, книги: статы вещи в такой фразе уже не лорные — не сверяем (перековку смотрит reforgeClaims)
-      if (UPGRADE.test(seg)) return;
+      // перековка, камни, звёзды, книги где угодно во фразе («Перекуй [[…]] на Heroic: +40 Strength», «[[…]] с Fabled — +60 Strength»):
+      // статы вещи там уже не лорные — не сверяем (перековку смотрит reforgeClaims)
+      const clause = clauseBefore(line, l.index) + seg;
+      if (UPGRADE.test(clause) || namesReforge(clause, R)) return;
       // «Wise Dragon Armor» — может быть про весь сет: сравниваем и с нагрудником, и с суммой частей
       const parts = /_CHESTPLATE$/.test(id) && /armor|set|сет|брон/i.test(label) ? ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(p => lore(id.replace(/_CHESTPLATE$/, `_${p}`))).filter(Boolean) : [];
       const sum = parts.length > 1 ? parts.reduce((acc, p) => { for (const [k, v] of Object.entries(p.world)) acc[k] = (acc[k] || 0) + v; return acc; }, {}) : null;
@@ -375,44 +433,118 @@ function itemStatClaims(text, deps, member, add) {
   }
 }
 
-// «перековка Heroic», «reforge to Fabled», «Withered reforge», «перековку на Spiritual»
-const REFORGE_MENTION = /(?:[Пп]ерековк[а-яё]*|[Rr]eforge[sd]?)\s+(?:на\s+|to\s+|with\s+)?[«"“]?([A-Z][A-Za-z'’]{2,})|([A-Z][A-Za-z'’]{2,})\s+(?:reforge|перековк)/g;
-/** Перековки: такой нет в справочнике — пометка; статы, которые ей приписаны, — против её статов по редкостям */
-function reforgeClaims(text, deps, cat, { knownItemFuzzy, inLexicon }, add) {
+// Перековка в тексте. С глаголом или словом «перековка» название может быть и выдуманным: «перековка Heroic», «Перекуй [[…]] на Heroic»,
+// «Reforge your … to Fabled», «Withered reforge». Без них — только известные справочнику: «[[HYPERION|Hyperion]] с Fabled»,
+// «Terminator на Precise», «Поставь на [[…]] Heroic». Название — одно слово с заглавной, не начало имени («Wise Dragon Armor» — сет)
+const RF_VERB = '(?:[Пп]ерековк[а-яё]*|[Пп]ерекуй(?:те)?|[Пп]ерекова[а-яё]*|[Пп]ерекуёшь|[Пп]ерекуешь|[Rr]eforg(?:e|es|ed|ing))';
+const RF_NAME = "[«\"“]?([A-Z][A-Za-z'’]{2,})(?![A-Za-z'’]|[ \\t]+[A-Z])";
+const RF_EXPLICIT = [
+  new RegExp(`${RF_VERB}[ \\t]+${RF_NAME}`, 'g'),
+  new RegExp(`${RF_VERB}[^.!?;\\n]{0,60}?[ \\t](?:на|to|into|with)[ \\t]+${RF_NAME}`, 'g'),
+  new RegExp("(?<![A-Za-z'’])([A-Z][A-Za-z'’]{2,})[ \\t]+(?:reforge|перековк)", 'g'),
+];
+const RF_KNOWN = [
+  new RegExp(`(?:\\]\\]|[\\p{L}'’])[ \\t]+(?:с|со|with|на)[ \\t]+(?:перековкой[ \\t]+)?${RF_NAME}`, 'gu'),
+  new RegExp(`[Пп]оставь(?:те)?[ \\t]+(?:на[ \\t]+(?:\\[\\[[^\\]\\n]*\\]\\]|[A-Z][\\w'’ ]{0,30}?)[ \\t]+)?${RF_NAME}`, 'g'),
+];
+// «+1 Strength за каждый уровень Catacombs» (Withered, Ancient) — прибавка за уровень, а не стат перековки
+const PER_LEVEL = /^\s*(?:за|per|each|кажд|\/)/i;
+
+const perLevelCache = new WeakMap();
+/**
+ * Статы «за уровень Catacombs» у перековки: из описания её камня в справочнике (Wither Blood → Withered: «Grants +1 Strength
+ * per Catacombs skill level», Precursor Gear → Ancient: Crit Damage). Map: стат → прибавка за уровень
+ */
+function perLevelStats(cat, reforgeId) {
+  let idx = perLevelCache.get(cat);
+  if (!idx) {
+    idx = new Map();
+    for (const e of cat?.edges || []) {
+      if (e.type !== 'applies' || !String(e.to).startsWith('reforge:')) continue;
+      const card = cat.items?.[String(e.from).replace(/^item:/, '')];
+      for (const t of card?.effects || []) {
+        for (const m of String(t).matchAll(/Grants \+([\d.]+) ([A-Z][A-Za-z ]+?) per Catacombs/g)) {
+          const key = STAT_KEY[m[2].toLowerCase()];
+          if (key) (idx.get(e.to) || idx.set(e.to, new Map()).get(e.to)).set(key, Number(m[1]));
+        }
+      }
+    }
+    perLevelCache.set(cat, idx);
+  }
+  return idx.get(reforgeId) || new Map();
+}
+/** Упоминания перековок: [{ name, at, explicit }] (at — где стоит название) */
+function reforgeMentions(text, R) {
+  const out = [];
+  const push = (m, explicit) => {
+    const name = m[1].replace(/’/g, '\'');
+    const at = m.index + m[0].lastIndexOf(m[1]);
+    if (!out.some(x => x.at === at)) out.push({ name, at, explicit });
+  };
+  // «перековка Legendary» — перековка; «Перековка Fabled на Legendary», «[[…]] с Legendary» — редкость
+  RF_EXPLICIT.forEach((re, i) => { for (const m of text.matchAll(re)) if (i !== 1 || !RARITY_WORDS.has(m[1].toLowerCase())) push(m, true); });
+  for (const re of RF_KNOWN) for (const m of text.matchAll(re)) {
+    const low = m[1].replace(/’/g, '\'').toLowerCase();
+    if (R.has(low) && !RARITY_WORDS.has(low)) push(m, false);
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+/** Есть ли во фразе перековка справочника (не редкость: «Legendary» — и редкость, и перековка) */
+function namesReforge(clause, R) {
+  for (const w of clause.replace(LINK, ' ').matchAll(/(?<![A-Za-z'’])([A-Z][A-Za-z'’]{2,})(?![A-Za-z'’]|[ \t]+[A-Z])/g)) {
+    const low = w[1].replace(/’/g, '\'').toLowerCase();
+    if (R.has(low) && !RARITY_WORDS.has(low)) return true;
+  }
+  return false;
+}
+
+/** Перековки: такой нет в справочнике — пометка; статы, которые ей приписаны, — против её статов по редкостям (и суммы со статами вещи) */
+function reforgeClaims(text, deps, cat, member, { knownItemFuzzy, inLexicon }, add) {
   const R = reforgeIndex(cat);
   if (!R.size) return;
   const items = deps.neuItems?.();
-  for (const m of text.matchAll(REFORGE_MENTION)) {
-    const name = (m[1] || m[2]).replace(/’/g, '\'');
+  for (const { name, at, explicit } of reforgeMentions(text, R)) {
     const low = name.toLowerCase();
     const r = R.get(low);
     if (!r) {
       // не перековка, а вещь, редкость, стат, NPC или просто слово («Sword reforge», «reforge Hyperion», «перековка Legendary»)
-      if (LEAD.has(low) || NOT_REFORGE.has(low) || RARITY_WORDS.has(low) || STAT_SET.has(low) || knownItemFuzzy(name) || inLexicon(name)) continue;
+      if (!explicit || LEAD.has(low) || NOT_REFORGE.has(low) || RARITY_WORDS.has(low) || STAT_SET.has(low) || knownItemFuzzy(name) || inLexicon(name)) continue;
       add('reforge', name, 'такой перековки в справочнике нет');
       continue;
     }
-    const after = m.index + m[0].length;
+    const after = at + name.length;
     const end = text.slice(after).search(/[.!?;\n](?!\d)/);
     const seg = text.slice(after, end < 0 ? undefined : after + end).slice(0, 160);
-    // вещь в той же фразе: статы могут быть её собственными — такие не приписываем перековке
-    const lastLink = [...clauseBefore(text, m.index).matchAll(LINK_G)].pop() || [...seg.matchAll(LINK_G)][0];
-    const itemLore = lastLink && items?.get ? items.get(lastLink[1].trim())?.lore : null;
+    // вещь в той же фразе: «Перекуй [[HYPERION|Hyperion]] на Heroic», «[[HYPERION|Hyperion]] с Fabled», «Fabled на [[…]]»
+    const lastLink = [...clauseBefore(text, at).matchAll(LINK_G)].pop() || [...seg.matchAll(LINK_G)][0];
+    const itemId = lastLink?.[1].trim();
+    const itemLore = itemId && items?.get ? items.get(itemId)?.lore : null;
     const itemBase = itemLore ? itemStats(itemLore).world : null;
-    const has = new Set(Object.values(r.stats || {}).flatMap(o => Object.keys(o || {})));
+    const own = itemId && member ? allItems(member).filter(i => i.id === itemId && i.lore).map(i => itemStats(i.lore).world) : [];
+    const per = perLevelStats(cat, r.id);
+    const has = new Set([...Object.values(r.stats || {}).flatMap(o => Object.keys(o || {})), ...per.keys()]);
     if (!has.size) continue;
     for (const c of claimsIn(seg)) {
       const key = STAT_KEY[c.word.toLowerCase()];
-      if (!key || !Number.isFinite(c.v)) continue;
+      if (!key || !Number.isFinite(c.v) || PER_LEVEL.test(seg.slice(c.at, c.at + 12))) continue;
+      // прибавка за уровень Catacombs (до 50 уровня, на броне — до 4 частей) поверх статов по редкости
+      if (per.has(key)) {
+        const top = per.get(key) * 50 * (/ARMOR/i.test(String(r.appliesTo)) ? 4 : 1) + Math.max(0, ...Object.values(r.stats || {}).map(o => o?.[key] || 0));
+        if (c.v > top * 1.5) add('reforge', `${r.title}: ${c.v} ${c.word}`, `у перековки ${r.title} ${statWord(key)} — +${per.get(key)} за уровень Catacombs`);
+        continue;
+      }
       if (!has.has(key)) {
-        if (itemBase?.[key]) continue;
+        if (itemBase?.[key] || own.some(o => o[key])) continue; // стат самой вещи
         add('reforge', `${r.title}: ${c.v} ${c.word}`, `у перековки ${r.title} нет ${statWord(key)}, по справочнику: ${[...has].map(statWord).join(', ')}`);
         continue;
       }
-      if (lastLink) continue; // сумма вещи и перековки — не сверяем
+      // перековка сама по себе, вещь без перековки, вещь с перековкой, вещь игрока (в её лоре перековка уже есть)
       const vals = Object.values(r.stats).map(o => o?.[key]).filter(v => typeof v === 'number' && v > 0);
-      if (vals.length && (c.v > Math.max(...vals) * 1.5 || c.v < Math.min(...vals) * 0.65)) {
-        add('reforge', `${r.title}: ${c.v} ${c.word}`, `у перековки ${r.title} ${statWord(key)} от ${Math.min(...vals)} до ${Math.max(...vals)} (по редкости)`);
+      const base = itemBase?.[key] || 0;
+      const sums = base ? [base, ...vals.map(v => base + v)] : [];
+      const all = [...vals, ...sums, ...own.map(o => o[key]).filter(v => v > 0)];
+      if (all.length && (c.v > Math.max(...all) * 1.5 || c.v < Math.min(...all) * 0.65)) {
+        add('reforge', `${r.title}: ${c.v} ${c.word}`, `у перековки ${r.title} ${statWord(key)} от ${Math.min(...vals)} до ${Math.max(...vals)} (по редкости)${base ? `, у ${lastLink[2] || itemId} без перековки ${base}` : ''}`);
       }
     }
   }
@@ -438,6 +570,43 @@ function requirementClaims(text, cat, add) {
         add('requirement', `${label}: ${x[1]} ${n}`, `по справочнику ${label} требует ${known.map(node => nameOf(cat, node)).join(', ')}`);
       }
     });
+  }
+}
+
+// Этажи Catacombs: «Combat 30 нужен для F5», «для F5 нужен Catacombs 20», «F5 требует Catacombs 20» — против требований этажа в справочнике
+const FLOOR_TOKEN = '(?:(?<fk>[FM])(?<fa>[1-7])|(?:Floor|этаж[а-яё]*)\\s+(?<fb>[1-7]))(?![\\p{L}\\p{N}])';
+const REQ_SKILL = `(?<skill>${REQ_NAMES})(?:\\s+slayer)?(?:\\s+(?:level|уровень|lvl|ур\\.?))?\\s+(?<n>\\d{1,2})(?!\\d)`;
+const FLOOR_CLAIMS = [
+  new RegExp(`${WB}${REQ_SKILL}\\s+(?:нуж[а-яё]*|требу[а-яё]*|needed|required|is required)\\s+(?:для|for|to enter|to unlock)\\s+${FLOOR_TOKEN}`, 'giu'),
+  new RegExp(`(?:для|for)\\s+${FLOOR_TOKEN}\\s+(?:нуж[а-яё]*|требу[а-яё]*|need(?:s|ed)?|require[sd]?)\\s+${REQ_SKILL}`, 'giu'),
+  new RegExp(`${WB}${FLOOR_TOKEN}\\s+(?:требует|нужен|needs|requires|открывается\\s+(?:с|на|после)|unlocks\\s+at)\\s+${REQ_SKILL}`, 'giu'),
+];
+const floorReqCache = new WeakMap();
+/** Требования этажа: id узлов, из которых идёт requires в floor:<код> */
+function floorReqs(cat, code) {
+  let idx = floorReqCache.get(cat);
+  if (!idx) {
+    idx = new Map();
+    for (const e of cat.edges || []) {
+      if (e.type !== 'requires' || !/^floor:/.test(e.to)) continue;
+      const list = idx.get(e.to) || idx.set(e.to, []).get(e.to);
+      if (!list.includes(e.from)) list.push(e.from);
+    }
+    floorReqCache.set(cat, idx);
+  }
+  return idx.get(`floor:${code}`) || [];
+}
+function floorClaims(text, cat, add) {
+  if (!cat?.edges?.length) return;
+  for (const re of FLOOR_CLAIMS) for (const x of text.matchAll(re)) {
+    const g = x.groups;
+    const code = `${(g.fk || 'F').toUpperCase()}${g.fa || g.fb}`;
+    const reqs = floorReqs(cat, code);
+    const prefix = REQ_PREFIX.get(g.skill.toLowerCase());
+    if (!reqs.length || !prefix) continue;
+    const n = Number(g.n);
+    if (reqs.some(id => id.startsWith(prefix) && Number(id.slice(prefix.length)) === n)) continue;
+    add('requirement', `${code}: ${g.skill} ${n}`, `по справочнику ${code} требует ${reqs.map(id => nameOf(cat, id)).join(', ')}`);
   }
 }
 

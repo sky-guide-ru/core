@@ -45,7 +45,7 @@ export function timeUse(points, member, o = {}) {
   const skills = Object.keys(b.skills || {}).filter(k => !SKIP_SKILLS.has(k)).map(k => {
     const xp = Math.max(0, num(b.skills[k]) - num(a.skills?.[k]));
     const s = sk[k] || {};
-    // Кап (Taming 50 при капе 50, Farming до медалей) — не максимум: опыт копится и даст уровни, когда кап поднимут
+    // Кап (Taming 50 при капе 50, Farming до медалей) — не максимум; опыт сверх капа в данных API растёт (иначе xp здесь был бы 0)
     const top = s.maxLevel != null && s.level >= s.maxLevel;
     return { key: k, name: SKILLS[k] || s.name || k, xp, level: s.level ?? null, maxed: top && !s.capMax, capped: top && !!s.capMax };
   }).filter(s => s.xp > 0).sort((x, y) => y.xp - x.xp);
@@ -81,7 +81,7 @@ export function timeUseLines(t) {
   const L = [tx`За ${t.days} дн.: заметная активность примерно ${t.activeHours} ч.`];
   if (t.skills.length) {
     // Без вывода «опыт уходит в никуда»: максимум качается попутно с заработком (Garden, добыча), 6 из 8 разборов на нём ошибались
-    L.push(tx`Опыт скиллов: ${t.skills.slice(0, 6).map(s => `${s.name} ${pctTxt(s.share)} (+${fmtCoins(s.xp)} XP${s.maxed ? ', скилл на максимуме: опыт идёт попутно с занятием, уровней не даёт' : s.capped ? ', упёрся в кап: опыт копится и даст уровни, когда кап поднимут' : ''})`).join(', ')}.`);
+    L.push(tx`Опыт скиллов: ${t.skills.slice(0, 6).map(s => `${s.name} ${pctTxt(s.share)} (+${fmtCoins(s.xp)} XP${s.maxed ? ', скилл на максимуме: опыт идёт попутно с занятием, уровней не даёт' : s.capped ? ', упёрся в кап: опыт сверх капа по данным профиля растёт' : ''})`).join(', ')}.`);
   } else L.push('Опыт скиллов не рос.');
   L.push(t.slayers.length ? tx`Слееры: ${t.slayers.map(s => `${s.name} +${fmtCoins(s.xp)} XP`).join(', ')}.` : 'Слееров не било.');
   L.push(`Dungeons: ${t.runs ? tx`${t.runs} ранов` : 'ранов не было'}${t.cata > 0 ? tx`, Catacombs +${t.cata} ур.` : ''}. Kuudra: ${t.kuudra ? tx`${t.kuudra} заходов` : 'не ходил'}.`);

@@ -5,7 +5,7 @@ import { allItems, compactItem, compareWeapons, cleanName, stripReforge, wornSta
 import { armorLoadouts, describeLoadout, dungeonLoadout, familiesLabel, SLOTS, SLOT_RU } from '../../advisor/lib/loadouts.js';
 import { tx } from '../../../i18n/msg.js';
 import { wikiItemBrief, wikiItemSearch, wikiWorldSearch, wikiWorldPage } from './wiki.js';
-import { resolve, why, nameOf, mechanicCard, confident } from '../../catalog/fact.js';
+import { resolve, nameOf, mechanicCard, confident, requirementsText } from '../../catalog/fact.js';
 import { glossaryHits } from '../../guides/glossary.js';
 import { CLASS_GEAR, CLASS_PARTS } from '../../guides/combat/data.js';
 import { partTag } from '../../guides/dungeon-view.js';
@@ -27,7 +27,7 @@ export const TOOLS = [
     name: 'mechanic',
     description: 'Механика, бонус сета, перк, стат, валюта или термин SkyBlock: что это и как работает — из словаря подсказок и справочника сайта (Witherborn, Fairy Souls, Accessory Power, Ability Damage, мэр Paul). Чего тут нет, того нет в справочнике сайта.',
     strict: true,
-    input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'Название механики, стата или термина: как в игре (английское) или по-русски' } } },
+    input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'Название механики, стата или термина по-английски, как в игре (Strength, Witherborn, Mayor Paul): русские названия словарь почти не знает' } } },
   },
   {
     name: 'requirements',
@@ -224,6 +224,7 @@ export function makeToolHandlers(deps) {
         parts.push(`## ${r.title} (${r.kind || 'term'})\n${r.text}${r.items?.length ? `\nПредметы: ${r.items.join(', ')}` : ''}`);
       }
       const text = parts.filter(Boolean).join('\n\n');
+      if (!text && /[а-яё]/i.test(q)) return `По-русски «${q}» в словаре не нашлось: повтори mechanic с английским названием, как в игре (сила — Strength, мэр Пол — Paul, феи — Fairy Souls).`;
       if (!text) return `В справочнике сайта нет «${q}». Если это предмет — get_item, моб или NPC — wiki_search. Иначе скажи игроку, что в справочнике этого нет.`;
       return cut(text, 3000);
     },
@@ -239,7 +240,7 @@ export function makeToolHandlers(deps) {
       if (!hit) return `Точного совпадения с «${q}» в справочнике нет, ближайшие: ${list(hits)}. Если нужное среди них — вызови requirements с его id. Если нет — скажи игроку, что требования не проверены, и не придумывай их.`;
       const mode = member()?.gameMode;
       const other = list(hits.filter(h => h.id !== hit.id).slice(0, 3));
-      return cut(`${why(cat, hit.id, { gameMode: mode && mode !== 'normal' ? mode : undefined, depth: 5 })}${other ? `\n\nПохожие: ${other}` : ''}`, 3000);
+      return cut(`${requirementsText(cat, hit.id, { gameMode: mode && mode !== 'normal' ? mode : undefined, depth: 5 })}${other ? `\n\nПохожие: ${other}` : ''}`, 3000);
     },
     class_gear({ class: asked }) {
       const m = member();
@@ -276,8 +277,16 @@ export function makeToolHandlers(deps) {
           const ws = itemStats(own?.lore || []).dungeon;
           const int = (sheet?.intelligence || 0) + (ws.intelligence || 0), ad = (sheet?.ability_damage || 0) + (ws.ability_damage || 0);
           const cost = ab ? [ab.manaCost != null && `Mana Cost ${ab.manaCost}`, ab.cooldown && `Cooldown ${ab.cooldown} с`].filter(Boolean).join(', ') : '';
-          if (ab && scale != null) out.ability = `${ab.name}: ${ab.damage} × (1 + Intelligence/100 × ${scale}) × (1 + Ability Damage/100) ≈ ${abilityHit(ab.damage, int, scale, ad)} за одно применение при Intelligence ${int} и Ability Damage ${ad}% (без бонусов класса, Catacombs и Blessings)${cost ? `; ${cost}` : ''}`;
-          else if (ab) out.ability = `${ab.name}: базовый урон ${ab.damage}; масштаба от Intelligence в справочнике нет${cost ? `; ${cost}` : ''}`;
+          // «dealing 15,000 damage per second … for 5s» (Fire Veil Wand) — урон в секунду, а не за применение
+          const perSec = /per second|every second|each second/i.test(ab?.desc || '');
+          const dur = perSec && /for (\d+(?:\.\d+)?)\s?s\b/i.exec(ab.desc)?.[1];
+          const per = perSec ? `в секунду${dur ? ` (${dur} с)` : ''}` : 'за одно применение';
+          // Greed (Midas Staff): прибавка к урону способности по цене покупки на Dark Auction — в оценку не входит
+          const greed = [...abilitiesFromLore(own?.lore || []), ...(cat?.items?.[w.id]?.abilities || [])].find(a => /dependent on the price paid/i.test(a.desc || ''));
+          const greedMax = greed && /maximum bonus of this item is ([\d,]+)/i.exec(greed.desc)?.[1];
+          const extra = greed ? `; без ${greed.name}: прибавка к урону способности зависит от цены покупки на Dark Auction${greedMax ? ` (по лору до ${greedMax})` : ''}` : '';
+          if (ab && scale != null) out.ability = `${ab.name}: ${ab.damage} × (1 + Intelligence/100 × ${scale}) × (1 + Ability Damage/100) ≈ ${abilityHit(ab.damage, int, scale, ad)} ${per} при Intelligence ${int} и Ability Damage ${ad}% (без бонусов класса, Catacombs и Blessings)${cost ? `; ${cost}` : ''}${extra}`;
+          else if (ab) out.ability = `${ab.name}: базовый урон ${ab.damage} ${per}; масштаба от Intelligence в справочнике нет${cost ? `; ${cost}` : ''}${extra}`;
           else if (scale != null) out.ability = `${known?.ability || 'способность'}: масштаб от Intelligence ${scale}; в лоре вещи игрока способности с уроном нет`;
           else out.ability = 'урона способности нет ни в лоре вещи, ни в справочнике';
         }
@@ -309,7 +318,7 @@ export function makeToolHandlers(deps) {
         },
         stats: sheet ? { where: pw.dungeon ? 'в Dungeons' : 'вне Dungeons', strength: sheet.strength, critDamage: sheet.crit_damage, critChance: sheet.crit_chance, intelligence: sheet.intelligence, abilityDamage: sheet.ability_damage, health: sheet.health, defense: sheet.defense, note: 'примерно, без оружия, зелий и баффов' } : undefined,
         playerWeapons,
-        ...(hybridWeapons.length ? { hybridWeapons, hybridNote: 'Ближний бой со способностью: урон способности — за одно применение, между ними смотри Cooldown и Mana Cost. Сравнивать с оружием мага напрямую нельзя.' } : {}),
+        ...(hybridWeapons.length ? { hybridWeapons, hybridNote: 'Мечи со способностью (роль и ближний бой, и маг): урон способности — за одно применение, как часто её можно применять — по Cooldown и Mana Cost.' } : {}),
         source: 'Справочник сайта: оружие и броня классов по гайдам классов вики (как в гайде Dungeons → «Классы»); формулы урона — вики Damage Calculation.',
       };
     },
